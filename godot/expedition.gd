@@ -25,7 +25,7 @@ var lens := 1.0
 var sky := CanvasLayer.new()
 var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
-var underground := false
+var climate := preload("res://field_climate.gd").new()
 var curtain := preload("res://story_curtain.gd").new()
 var booted := false
 var path := MeshInstance3D.new()
@@ -58,6 +58,8 @@ func _ready() -> void:
 	lamp.omni_range = 2.5
 	add_child(weather)
 	weather.setup(mill, camera, true)
+	add_child(climate)
+	climate.setup(weather)
 	add_child(feedback)
 	add_child(path)
 	path.mesh = guide
@@ -103,7 +105,7 @@ func formation() -> void:
 
 
 func change_light() -> void:
-	if not underground:
+	if climate.active.is_empty():
 		weather.set_look(weather.current + 1)
 
 
@@ -255,24 +257,20 @@ func receive(data: Dictionary) -> void:
 	notice.text = ""
 	if not booted:
 		setup_world(data.world)
+	if (
+		not state.is_empty()
+		and (state.party.size() < data.party.size() or data.level > state.level)
+	):
+		feedback.fanfare()
 	var was_fighting: bool = state.get("combat", false)
 	state = data
 	region.refresh(data)
 	var hero := point(data.party[int(data.leader)])
-	if underground != (hero.x > 150):
-		underground = hero.x > 150
-		weather.set_look(weather.current)
-		if underground:
-			weather.mist.hide()
-			weather.motes.show()
-			weather.motes.color = Color("92dedb")
-			weather.sun.light_energy = 0.33
-			weather.sun.light_color = Color("91aac9")
-			weather.sky.ambient_light_color = Color("8fa8ce")
-			weather.sky.ambient_light_energy = 0.47
-			weather.sky.fog_light_color = Color("142337")
-			weather.sky.background_color = Color("09101b")
-			weather.sky.fog_density = 0.012
+	climate.update(
+		hero,
+		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
+		feedback.muted
+	)
 	var enemy_focus: Variant = null
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:

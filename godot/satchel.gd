@@ -19,29 +19,9 @@ const PAGES := {
 	"shop": "Trade",
 	"quests": "Journal"
 }
-const RARITY := {
-	"common": "ede2cf",
-	"uncommon": "7edf9b",
-	"rare": "77beff",
-	"epic": "cb9cff",
-	"legendary": "ffad55",
-	"artifact": "ffdc67"
-}
-const ART := {
-	"blade": preload("res://items/blade.svg"),
-	"staff": preload("res://items/staff.svg"),
-	"armor": preload("res://items/armor.svg"),
-	"robe": preload("res://items/robe.svg"),
-	"potion": preload("res://items/potion.svg"),
-	"charm": preload("res://items/charm.svg"),
-	"ore": preload("res://items/ore.svg"),
-	"gem": preload("res://items/gem.svg"),
-	"food": preload("res://items/food.svg"),
-	"fish": preload("res://items/fish.svg"),
-	"herb": preload("res://items/herb.svg"),
-	"crop": preload("res://items/crop.svg"),
-	"bag": preload("res://icons/bag.svg"),
-}
+const HUD := preload("res://field_hud.gd")
+const ART := HUD.ART
+const RARITY := HUD.RARITY
 const LAND := {
 	"alden": preload("res://icons/alden_land.svg"),
 	"rook": preload("res://icons/rook_land.svg"),
@@ -53,7 +33,6 @@ const LAND := {
 	"oren": preload("res://icons/oren_land.svg"),
 	"sol": preload("res://icons/sol_land.svg"),
 }
-const HUD := preload("res://field_hud.gd")
 const CREST := preload("res://icons/scroll.svg")
 const FILTERS := {
 	"roster": ["Hero stories", "Contracts"],
@@ -626,10 +605,6 @@ func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if _story():
 		_leave_mission()
 		return
-	if not e.available:
-		lines.append("Complete this hero’s story and assemble a party of three.")
-	if not state.get("can_swap", false):
-		lines.append("Visit camp or an inn to take a contract.")
 	_action("contract:" + e.id, "Begin contract", e.available and state.get("can_swap", false))
 
 

@@ -1,0 +1,87 @@
+extends Node
+## Sun, haze, particles and original stereo loops follow the current world.
+const PALETTES := {
+	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
+	"rook": ["ff955a", "de927e", "8e3e2b", "ff782d", 1.24, 0.011, "caldera"],
+	"mira": ["ffeed3", "bfdbcd", "bfc692", "fff588", 1.54, 0.004, "grove"],
+	"brin": ["bedbff", "a7c2eb", "505366", "84dcff", 1.31, 0.009, "cavern"],
+	"kest": ["ffdf9d", "c0d5de", "93a98f", "fde593", 1.75, 0.005, "grove"],
+	"fenn": ["75fffa", "72d2eb", "006980", "befbff", 1.48, 0.023, "reef"],
+	"vara": ["d1d5ff", "b3bfff", "9498d4", "ebeeff", 1.21, 0.016, "cavern"],
+	"oren": ["7bdfdb", "b7b6fc", "396572", "afff96", 1.26, 0.012, "grove"],
+	"sol": ["ffc177", "b7afd8", "865745", "ffac3c", 1.39, 0.007, "caldera"],
+	"vault": ["91aac9", "8fa8ce", "142337", "92dedb", 0.39, 0.012, "cavern"]
+}
+var players: Dictionary = {}
+var environment
+var active := ""
+var sound := ""
+var damped := false
+
+
+func setup(weather: Node3D) -> void:
+	environment = weather
+	for name_id in ["river", "grove", "reef", "cavern", "caldera"]:
+		var stream: AudioStreamOggVorbis = load("res://audio/" + name_id + ".ogg")
+		stream.loop = true
+		var layer := AudioStreamPlayer.new()
+		add_child(layer)
+		layer.stream = stream
+		layer.volume_db = -70
+		players[name_id] = layer
+
+
+func update(pos: Vector3, id: String, muted: bool) -> void:
+	var zone := "vault" if pos.x > 150 else id
+	if zone != active:
+		active = zone
+		change()
+	var ambience: String = PALETTES[zone][6] if zone else ("river" if absf(pos.x) < 7 else "grove")
+	if ambience == sound and muted == damped:
+		return
+	damped = muted
+	sound = ambience
+	for key in players:
+		var layer: AudioStreamPlayer = players[key]
+		var play: bool = key == sound and not muted
+		if play and not layer.playing:
+			layer.play()
+		var fade := layer.create_tween()
+		fade.tween_property(layer, "volume_db", -10.0 if play else -70.0, 0.12 if muted else 1.3)
+		if not play:
+			fade.tween_callback(
+				func():
+					if key != sound or damped:
+						layer.stop()
+			)
+
+
+func change() -> void:
+	environment.set_look(environment.current)
+	var flecks: CPUParticles3D = environment.motes
+	flecks.gravity = Vector3(0.035, 0.12, 0)
+	flecks.amount = 110
+	flecks.mesh.size = Vector2(0.034, 0.034)
+	if not active or not PALETTES.has(active):
+		return
+	var palette: Array = PALETTES[active]
+	environment.mist.hide()
+	environment.sun.light_color = Color(palette[0])
+	environment.sun.light_energy = palette[4]
+	environment.sky.ambient_light_color = Color(palette[1])
+	environment.sky.ambient_light_energy = 0.58 if active == "vault" else 0.89
+	environment.sky.fog_light_color = Color(palette[2])
+	environment.sky.background_color = Color(palette[2]).darkened(0.38)
+	environment.sky.fog_density = palette[5]
+	flecks.show()
+	flecks.color = Color(palette[3])
+	if active == "vara":
+		flecks.amount = 390
+		flecks.gravity = Vector3(0.11, -0.23, 0.0)
+	elif active == "fenn":
+		flecks.gravity = Vector3(-0.05, 0.31, 0.0)
+		flecks.mesh.size = Vector2(0.059, 0.061)
+	elif active == "rook":
+		flecks.amount = 270
+		flecks.gravity = Vector3(0.21, 0.48, 0)
+	flecks.restart()

@@ -8,7 +8,39 @@ signal bag
 signal journal
 signal cycle_target
 
+const RARITY := {
+	"common": "ede2cf",
+	"uncommon": "7edf9b",
+	"rare": "77beff",
+	"epic": "cb9cff",
+	"legendary": "ffad55",
+	"artifact": "ffdc67"
+}
+const ART := {
+	"blade": preload("res://items/blade.svg"),
+	"staff": preload("res://items/staff.svg"),
+	"armor": preload("res://items/armor.svg"),
+	"robe": preload("res://items/robe.svg"),
+	"potion": preload("res://items/potion.svg"),
+	"charm": preload("res://items/charm.svg"),
+	"ore": preload("res://items/ore.svg"),
+	"gem": preload("res://items/gem.svg"),
+	"food": preload("res://items/food.svg"),
+	"fish": preload("res://items/fish.svg"),
+	"herb": preload("res://items/herb.svg"),
+	"crop": preload("res://items/crop.svg"),
+	"bag": preload("res://icons/bag.svg"),
+}
 const ICONS := {
+	"rally": preload("res://icons/rally.svg"),
+	"caldera": preload("res://icons/caldera.svg"),
+	"moonwell": preload("res://icons/moonwell.svg"),
+	"bedrock": preload("res://icons/bedrock.svg"),
+	"gale": preload("res://icons/gale.svg"),
+	"tide": preload("res://icons/tide.svg"),
+	"rime": preload("res://icons/rime.svg"),
+	"roots": preload("res://icons/roots.svg"),
+	"quake": preload("res://icons/quake.svg"),
 	"ward": preload("res://icons/ward.svg"),
 	"chain": preload("res://icons/chain.svg"),
 	"barrier": preload("res://icons/barrier.svg"),
@@ -23,7 +55,7 @@ const ICONS := {
 	"rush": preload("res://icons/rush.svg"),
 	"potion": preload("res://icons/potion.svg"),
 	"retreat": preload("res://icons/retreat.svg"),
-	"bag": preload("res://icons/bag.svg")
+	"bag": ART.bag
 }
 const GOLD := Color("ffd486")
 const LIGHT := Color("fff2cc")
@@ -70,6 +102,11 @@ var skills: Array = []
 var options: Array = []
 var hovered := -1
 var age := 0.0
+var reward_art: Texture2D
+var reward_title := ""
+var reward_detail := ""
+var reward_color := GOLD
+var reward_left := 0.0
 var toast := ""
 var toast_left := 0.0
 var font: Font
@@ -80,7 +117,7 @@ func _ready() -> void:
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
 	sheet.draw.connect(_paint)
-	for i in 8:
+	for i in 9:
 		var b := Button.new()
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
@@ -183,7 +220,67 @@ func notify(message: String) -> void:
 	sheet.queue_redraw()
 
 
+func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> void:
+	reward_art = art
+	reward_title = title
+	reward_detail = detail
+	reward_color = color
+	reward_left = 2.8
+
+
+func _gain(data: Dictionary) -> void:
+	if info.is_empty():
+		return
+	if data.leader != info.leader and data.party.size() == info.party.size():
+		var m: Dictionary = data.party[int(data.leader)]
+		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
+		_notice(
+			PORTRAITS.get(m.get("hero_id", ""), CRESTS[int(data.leader)]),
+			m.name + " leads",
+			m.role + "   ·   " + skill
+		)
+	var old: Dictionary = {}
+	var names := PackedStringArray()
+	var feature: Dictionary = {}
+	for item in info.get("inventory", []) if info.get("inventory") else []:
+		old[item.id] = maxi(1, item.quantity)
+	for item in data.get("inventory", []) if data.get("inventory") else []:
+		var count: int = maxi(1, item.quantity) - old.get(item.id, 0)
+		if count <= 0:
+			continue
+		if feature.is_empty() or item.slot:
+			feature = item
+		names.append("+%d %s" % [count, item.name])
+	var rank := "Level %d" % data.level if data.level > info.level else ""
+	if feature:
+		var rarity: String = feature.rarity
+		var caption: String = (
+			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your satchel"
+		)
+		_notice(
+			ART.get(feature.icon, ART.bag),
+			"   ·   ".join(names),
+			rank if rank else caption,
+			Color(RARITY.get(rarity, "eee5d0"))
+		)
+	elif rank:
+		_notice(SCROLL, rank, "Your party grows stronger")
+	var pending: Dictionary = {}
+	for q in info.get("quests", []) if info.get("quests") else []:
+		if not q.done:
+			pending[q.id] = true
+	for q in data.get("quests", []) if data.get("quests") else []:
+		if q.done and pending.has(q.id):
+			_notice(
+				ART.get(feature.get("icon", ""), ART.charm),
+				"Complete   ·   " + q.name,
+				q.reward if names.is_empty() else "   ·   ".join(names)
+			)
+			break
+
+
 func refresh(data: Dictionary) -> void:
+	_gain(data)
 	if data.get("message", "") != info.get("message", ""):
 		notify(data.message)
 	info = data
@@ -253,15 +350,16 @@ func _layout() -> void:
 	_place(
 		target, tx, 128 if portrait else 14, 344, 73 if foe else 39, "Cycle nearby enemies  [Tab]"
 	)
-	var pitch := minf(69, (w - 40) / 9.0)
-	var x := (w - pitch * 9) * 0.5
+	var length := mini(hotkeys.size(), skills.size())
+	var pitch := minf(66, (w - 40) / float(length + 1))
+	var x := (w - pitch * (length + 1)) * 0.5
 	for i in hotkeys.size():
 		var b := hotkeys[i]
 		if i >= skills.size():
 			b.hide()
 			continue
 		_place(b, x + i * pitch, h - 96, pitch - 6, pitch - 6, "")
-	_place(pack, x + pitch * 8 + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
+	_place(pack, x + pitch * length + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
 	var base := h - 226 if portrait else h - 18
 	for i in nearby.size():
 		if i >= options.size():
@@ -274,6 +372,9 @@ func _layout() -> void:
 
 func _process(delta: float) -> void:
 	age += delta
+	if reward_left > 0:
+		reward_left -= delta
+		sheet.queue_redraw()
 	if toast_left > 0:
 		toast_left -= delta
 	# Animate cooldowns smoothly between authoritative snapshots.
@@ -382,7 +483,27 @@ func _member(i: int) -> void:
 	sheet.draw_texture_rect(PORTRAITS.get(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
 	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
+	if not touch:
+		var badge := Rect2(x - 3, y + 45, 26, 20)
+		_box(badge, GOLD if info.leader == i else BRASS, INK, 3)
+		_text(badge, "F%d" % (i + 1), 13, GOLD if info.leader == i else LIGHT)
 	if info.leader == i:
+		var center := tip + Vector2(0, -26)
+		var crown := PackedVector2Array(
+			[
+				Vector2(-11, -6),
+				Vector2(-5, -1),
+				Vector2(0, -8),
+				Vector2(5, -1),
+				Vector2(11, -6),
+				Vector2(8, 4),
+				Vector2(-8, 4)
+			]
+		)
+		for j in crown.size():
+			crown[j] += center
+		sheet.draw_colored_polygon(crown, GOLD)
+		sheet.draw_circle(center, 2.4, Color("993022"))
 		sheet.draw_colored_polygon(
 			PackedVector2Array(
 				[
@@ -487,25 +608,35 @@ func _tooltip() -> void:
 	var s: Dictionary = skills[hovered]
 	var r := hotkeys[hovered].get_rect()
 	var x := clampf(r.get_center().x - 205, 10, sheet.size.x - 420)
-	var y := r.position.y - 120
+	var y := r.position.y - 140
 	var who: String = info.party[int(s.owner)].name if s.owner < info.party.size() else ""
 	var cost: String = "%d mana  ·  %.1fs cooldown" % [s.cost, s.cooldown]
 	if s.duration > 0:
 		cost += "  ·  %.1fs cast" % s.duration
-	_box(Rect2(x, y, 410, 109), GOLD)
+	_box(Rect2(x, y, 410, 131), GOLD)
 	_text(Rect2(x + 10, y + 6, 390, 24), "%s     [%d]" % [s.name, hovered + 1], 18, GOLD)
-	_text(Rect2(x + 10, y + 31, 390, 24), s.description, 14, LIGHT)
-	_text(Rect2(x + 10, y + 56, 390, 21), cost, 14, Color("87d3ff"))
+	var first: String = s.description
+	var second := ""
+	while (
+		first.contains(" ")
+		and font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 390
+	):
+		var split := first.rfind(" ")
+		second = first.substr(split) + second
+		first = first.left(split)
+	_text(Rect2(x + 10, y + (42 if second.is_empty() else 31), 390, 22), first, 14, LIGHT)
+	_text(Rect2(x + 10, y + 52, 390, 22), second.strip_edges(), 14, LIGHT)
+	_text(Rect2(x + 10, y + 78, 390, 21), cost, 14, Color("87d3ff"))
 	var detail := _requirement(s) if s.locked else who
 	if not s.locked and s.get("range", 0) > 0:
 		detail += "   ·   %.1f m" % s.range
-	_text(Rect2(x + 10, y + 78, 390, 23), detail, 14, Color("ff9a79") if s.locked else GOLD)
+	_text(Rect2(x + 10, y + 100, 390, 23), detail, 14, Color("ff9a79") if s.locked else GOLD)
 
 
 func _hotbar() -> void:
 	var rail := hotkeys[0].get_rect().merge(pack.get_rect()).grow(6)
 	_box(rail, BRASS, Color("100d14"))
-	if sheet.size.x >= 1250:
+	if sheet.size.x >= 1340:
 		_scrolls(rail, 42)
 
 	for i in mini(skills.size(), hotkeys.size()):
@@ -573,8 +704,8 @@ func _guide() -> void:
 		hint.append("Tap the map or bag to explore.")
 	elif foe:
 		hint.append("Click foe or Tab to switch targets")
-		hint.append("1–8   Skills     ·     Esc   Clear target")
-		hint.append("Attacks start in range.")
+		hint.append("1–9   Skills    ·    F1–F3   Lead")
+		hint.append("Auto-attack in range    ·    Esc   Clear")
 	else:
 		hint.append("Click or WASD to travel")
 		hint.append("Click names to visit    ·    E   Interact")
@@ -584,6 +715,36 @@ func _guide() -> void:
 			break
 		_text(area, line, 14, Color("ecdfc7"), HORIZONTAL_ALIGNMENT_LEFT)
 		area.position.y += 22
+
+
+func _reward() -> void:
+	var size := sheet.size
+	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 12
+	var r := Rect2(size.x * 0.5 - 223, size.y - 238 + rise, 446, 60)
+	if size.x < 940:
+		r.position.y -= 128 + options.size() * 49
+	_box(r, reward_color)
+	sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(7, 6), Vector2(48, 48)), false)
+	_text(
+		Rect2(r.position + Vector2(65, 4), Vector2(370, 26)),
+		reward_title,
+		17,
+		reward_color,
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+	_text(
+		Rect2(r.position + Vector2(65, 29), Vector2(370, 25)),
+		reward_detail,
+		14,
+		LIGHT,
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+	sheet.draw_line(
+		r.position + Vector2(6, 58),
+		r.position + Vector2(6 + 434 * reward_left / 2.8, 58),
+		reward_color,
+		2
+	)
 
 
 func _paint() -> void:
@@ -628,7 +789,9 @@ func _paint() -> void:
 	if toast_left > 0 and toast and hovered < 0:
 		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
 		if w < 940:
-			r.position.y -= options.size() * 49
+			r.position.y -= 128 + options.size() * 49
 		_text(r, toast, 17, GOLD)
 
+	if reward_left > 0 and hovered < 0:
+		_reward()
 	_tooltip()

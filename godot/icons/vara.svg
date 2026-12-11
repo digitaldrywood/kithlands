@@ -2,7 +2,7 @@
 <defs>
 <radialGradient id="field"><stop stop-color="#7667bb"/><stop offset="1" stop-color="#101321"/></radialGradient>
 <linearGradient id="cape" x2=".1" y2="1"><stop stop-color="#7667bb"/><stop offset=".55" stop-color="#312779"/><stop offset="1" stop-color="#100b1a"/></linearGradient>
-<linearGradient id="face" x2=".25" y2="1"><stop stop-color="#f4c4a1"/><stop offset=".66" stop-color="#f4c4a1"/><stop offset="1" stop-color="#965370"/></linearGradient>
+<linearGradient id="face" x2=".25" y2="1"><stop stop-color="#d0efff"/><stop offset=".66" stop-color="#d0efff"/><stop offset="1" stop-color="#506bbe"/></linearGradient>
 </defs>
 <circle cx="50" cy="50" r="49" fill="url(#field)"/>
 <path d="M25 72 17 36 26 20 48 11 72 21 79 33 77 76Z" fill="#9b97b7"/>
@@ -24,4 +24,8 @@
 <path fill="#8adfff" d="M38 56 49 60 63 54 51 66ZM24 33 16 24 18 51 27 49ZM79 34 87 25 85 54 76 44Z"/>
 <path fill="#57418a" d="M48 22 54 30 48 38 42 30Z"/>
 <path fill="#e2ffff" d="M48 24 51 30 48 35 45 30Z"/>
+
+<path fill="#c6dffe" d="M30 46 3 33Q12 56 29 57ZM70 46 97 33Q88 56 71 57Z"/>
+<path fill="#7b8dea" d="M29 49 10 39 27 55ZM71 49 90 39 73 55Z"/>
+<circle cx="21" cy="54" r="2.5" fill="#ffdd6b"/><circle cx="79" cy="54" r="2.5" fill="#ffdd6b"/>
 </svg>

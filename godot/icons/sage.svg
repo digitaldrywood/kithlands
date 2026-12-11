@@ -24,4 +24,8 @@
 <path d="M51 20 57 32 50 45 44 32Z" fill="#87fbd7" stroke="#ffc34a" stroke-width="2"/>
 <path d="M29 59 38 54 36 59ZM63 54 71 57 67 59Z" fill="#fff4b8"/>
 <path d="M48 72 42 68 58 68Z" fill="#9b4740"/>
+
+<path fill="#ffce99" d="M30 46 3 33Q12 56 29 57ZM70 46 97 33Q88 56 71 57Z"/>
+<path fill="#e69871" d="M29 49 10 39 27 55ZM71 49 90 39 73 55Z"/>
+<circle cx="21" cy="54" r="2.5" fill="#ffdd6b"/><circle cx="79" cy="54" r="2.5" fill="#ffdd6b"/>
 </svg>

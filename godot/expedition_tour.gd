@@ -2,6 +2,21 @@ extends Node
 
 var game
 var prefix: String
+var film := false
+var start_ms := 0
+var frame_number := 0
+
+
+func _process(_dt: float) -> void:
+	if not film:
+		return
+	var due := int((Time.get_ticks_msec() - start_ms) * 0.012)
+	if due < frame_number:
+		return
+	frame_number = due + 1
+	await RenderingServer.frame_post_draw
+	if is_inside_tree():
+		get_viewport().get_texture().get_image().save_jpg(prefix + "-film/%06d.jpg" % due, 0.88)
 
 
 func shot(label: String) -> void:
@@ -36,7 +51,11 @@ func key(code: Key) -> void:
 func run(parent: Node, file: String) -> void:
 	game = parent
 	prefix = file
-	await pause(2)
+	if OS.get_environment("FIELD_FILM"):
+		DirAccess.make_dir_recursive_absolute(prefix + "-film")
+		start_ms = Time.get_ticks_msec()
+		film = true
+	await pause(3)
 	if not game.booted:
 		await shot("failed")
 		get_tree().quit(1)
@@ -94,6 +113,10 @@ func explore_origins() -> void:
 	for id in OS.get_environment("FIELD_ORIGINS").split(","):
 		game.order("story:" + id)
 		await pause(1.4)
+		await shot(id + "-intro")
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		await pause(0.45)
 		await shot(id + "-arrival")
 		if game.state.story.id != id:
 			push_error("Failed to enter " + id)
@@ -125,7 +148,10 @@ func explore_origins() -> void:
 				previous = task
 				game.order(task)
 			await pause(0.55)
-		await pause(0.6)
+		await pause(1.3)
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		await pause(0.35)
 		await shot(id + "-company")
 		print(
 			"CHAPTER ",
@@ -144,6 +170,8 @@ func explore_origins() -> void:
 			push_error("Incomplete " + id)
 			get_tree().quit(1)
 			return
+	if OS.get_environment("FIELD_ADVENTURE"):
+		await adventure()
 	get_tree().quit()
 
 
@@ -152,13 +180,84 @@ func act(frame: Dictionary) -> void:
 		return
 	var windup: bool = frame.enemies.any(func(e): return e.id == frame.target and e.remaining > 0)
 	var urgent: bool = frame.party.any(func(m): return m.hp > 0 and m.hp < m.max_hp * 0.45)
-	for i in [4, 1, 3, 6, 0, 2, 5]:
+	for i in [4, 1, 3, 6, 8, 0, 2, 5]:
 		if i in [4, 1] and not windup:
 			continue
 		if i in [3, 6] and not urgent:
 			continue
 		var skill: Dictionary = frame.skills[i]
-		if skill.locked or skill.remaining > 0:
+		if skill.locked or skill.remaining > 0 or skill.cost > frame.party[int(skill.owner)].mana:
 			continue
 		await key(KEY_1 + i)
 		return
+
+
+func adventure() -> void:
+	var road := OS.get_environment("FIELD_ADVENTURE").split(",")
+	var combat_index := 0
+	var scene := ""
+	for id in road:
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		game.bag.handle_escape()
+		if ":" in id:
+			game.order(id)
+			await pause(.6)
+			await shot(id.replace(":", "-") + "-" + str(frame_number))
+			continue
+		if id == "wear":
+			for gear in game.state.inventory:
+				if gear.slot and not gear.equipped:
+					game.order("equip:" + gear.id)
+					await pause(.25)
+			await key(KEY_C)
+			await pause(.4)
+			await shot("sheet")
+			continue
+		var site: Dictionary = {}
+		for node in game.world.sites:
+			if node.id == id:
+				site = node
+		if not site:
+			push_error("Unknown test site " + id)
+			return
+		var dest := Vector3(site.x, 0, site.z)
+		var moving := false
+		for tick in 340:
+			var state: Dictionary = game.state
+			if state.combat:
+				if moving:
+					combat_index += 1
+					await shot("encounter-" + str(combat_index))
+				moving = false
+				if game.center.x > 285 and state.target:
+					var foe: Dictionary = {}
+					for e in state.enemies:
+						if e.id == state.target:
+							foe = e
+					if (
+						foe
+						and (
+							str(foe.phase) != scene or (foe.radius > 0 and not scene.ends_with("!"))
+						)
+					):
+						scene = str(foe.phase) + ("!" if foe.radius > 0 else "")
+						await shot("queen-" + scene + "-" + str(tick))
+				await act(state)
+			elif not moving:
+				game.order("use:" + id)
+				moving = true
+			elif not state.path and not state.gathering:
+				if game.center.distance_to(dest) < 2.7 or site.kind == "dungeon":
+					break
+				if tick % 5 == 0:
+					moving = false
+			await pause(0.45)
+		await pause(0.75)
+		await shot("stop-" + id)
+		if game.center.distance_to(dest) > 3 and site.kind != "dungeon":
+			push_error("Missed " + id)
+			return
+		if id == "vault_seal":
+			await pause(1)
+	print("END TOUR ", game.state.level, " ", game.state.gold, " ", game.state.message)
