@@ -92,7 +92,8 @@ export function updateDungeonEntry(scene) {
     }
   }
 
-  const route = getPathMode() && !scene.explorationHUD ? dungeonRouteForScene(scene) : null;
+  const route =
+    getPathMode() && !scene.explorationHUD ? dungeonRouteForScene(scene) : null;
   if (!route) {
     scene.dungeonRouteButton?.destroy();
     scene.dungeonRouteButton = null;
