@@ -106,3 +106,31 @@ func TestFieldHighLevelSoloStillBasic(t *testing.T) {
 		f.endSolo()
 	}
 }
+
+// An origin must be playable as the very first adventure, including after
+// choosing another career before recruiting the hero.
+func TestFieldAlternateCareerOrigins(t *testing.T) {
+	if testing.Short() {
+		t.Skip("alternate career playthroughs")
+	}
+	for _, hero := range fresh(t).heroes {
+		for _, option := range hero.Classes {
+			if option.ID == hero.Trait {
+				continue
+			}
+			t.Run(hero.ID+"_"+option.ID, func(t *testing.T) {
+				f := fresh(t)
+				v := pulse(f, fieldCommand{Action: "class:" + hero.ID + ":" + option.ID})
+				if f.hero(hero.ID).ClassID != option.ID {
+					t.Fatal("career change rejected", v.Message)
+				}
+				c := campaign{t: t, f: f, v: v, low: 100, relaxed: true}
+				c.mission("story", hero.ID)
+				if !f.unlocked(hero.ID) || f.soloID() != "" {
+					t.Fatal("failed to return with hero")
+				}
+				t.Logf("%.1fs • minimum health %d%%", f.Elapsed, c.low)
+			})
+		}
+	}
+}

@@ -1,4 +1,5 @@
 {
+  "armor_types": ["Cloth","Leather","Mail","Plate"],
   "materials": [
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
@@ -72,6 +73,10 @@
     {"id":"sunburst","name":"Amber sunrise","station":"forge","needs":{"silver":2,"amber":1},"output":"sunrise","profession":"Blacksmithing","level":3},
     {"id":"mossrobe","name":"Lantern vestment","station":"craft","needs":{"moss":1,"flax":2},"output":"lantern","profession":"Weaving","level":2},
     {"id":"reedrobe","name":"Night mantle","station":"craft","needs":{"reed":1,"flax":2},"output":"night","profession":"Weaving","level":2},
+    {"id":"forgecrag","name":"Crag plate · Tank","station":"forge","needs":{"iron":3,"silver":2},"output":"cragplate","profession":"Blacksmithing","level":3},
+    {"id":"forgepine","name":"Pine mail · DPS","station":"forge","needs":{"iron":2,"flax":2},"output":"pinecoat","profession":"Blacksmithing","level":2},
+    {"id":"sewreed","name":"Reed leather · Healer","station":"craft","needs":{"reed":2,"moss":2,"flax":1},"output":"reedcoat","profession":"Weaving","level":2},
+    {"id":"sewfrost","name":"Frost leather · DPS","station":"craft","needs":{"reed":2,"crystal":1,"flax":2},"output":"frostcoat","profession":"Weaving","level":2},
     {"id":"brew","name":"Distill 3 potions","station":"alchemy","needs":{"mint":1,"sage":1},"output":"potion","profession":"Alchemy","level":1},
     {"id":"tonic","name":"Ember tonic · +4 power","station":"alchemy","needs":{"mint":1,"redcap":1},"output":"Ember","profession":"Alchemy","level":1},
     {"id":"dew","name":"Lunar dew · mana regen","station":"alchemy","needs":{"blossom":1,"sage":1},"output":"Moonlight","profession":"Alchemy","level":2},
@@ -85,13 +90,17 @@
   ],
   "equipment":[
     {"id":"stonecut","name":"Stonecut edge","icon":"blade","slot":"main_hand","role":"Tank","power":3},
-    {"id":"bracken","name":"Bracken mail","icon":"armor","slot":"body","role":"Tank","armor":4},
+    {"id":"bracken","name":"Bracken mail","icon":"armor","slot":"body","armor_type":"Mail","role":"Tank","armor":4},
     {"id":"starfall","name":"Starfall branch","icon":"staff","slot":"main_hand","role":"DPS","power":4},
     {"id":"sunrise","name":"Amber sunrise","icon":"charm","slot":"charm","role":"Tank","power":2,"armor":2},
-    {"id":"lantern","name":"Lantern vestment","icon":"robe","slot":"body","role":"Healer","armor":3,"power":1},
-    {"id":"night","name":"Night mantle","icon":"robe","slot":"body","role":"DPS","armor":2,"power":2},
+    {"id":"lantern","name":"Lantern vestment","icon":"robe","slot":"body","armor_type":"Cloth","role":"Healer","armor":3,"power":1},
+    {"id":"night","name":"Night mantle","icon":"robe","slot":"body","armor_type":"Cloth","role":"DPS","armor":2,"power":2},
     {"id":"linden","name":"Linden crook","icon":"staff","slot":"main_hand","role":"Healer","power":3},
     {"id":"feather","name":"Springtide seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1},
+    {"id":"cragplate","name":"Crag plate","icon":"armor","slot":"body","armor_type":"Plate","role":"Tank","armor":7},
+    {"id":"pinecoat","name":"Pine mail","icon":"armor","slot":"body","armor_type":"Mail","role":"DPS","armor":5,"power":1},
+    {"id":"reedcoat","name":"Reed leather","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2},
+    {"id":"frostcoat","name":"Frost leather","icon":"armor","slot":"body","armor_type":"Leather","role":"DPS","armor":3,"power":3},
     {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],

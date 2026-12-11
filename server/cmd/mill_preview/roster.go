@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`
 	Classes      []classCard  `json:"classes"`
 	ClassID      string       `json:"class_id"`
@@ -201,6 +202,7 @@ func (f *fieldSession) swap(id string) {
 	}
 	f.Lineup[i] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.stowArmor()
 	f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 	f.Mana[i] = 100
 	f.Progress.Message = h.Name + " • " + h.Title
@@ -272,6 +274,7 @@ func (f *fieldSession) endSolo() {
 		}
 	}
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.stowArmor()
 	f.Progress.HP = team.HP
 	f.Mana = team.Mana
 	f.Leader = team.Leader

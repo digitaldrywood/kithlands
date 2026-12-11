@@ -12,6 +12,8 @@ import (
 )
 
 type fieldItem struct {
+	ArmorType   string `json:"armor_type,omitempty"`
+	Requirement string `json:"requirement,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Icon        string `json:"icon"`
@@ -113,6 +115,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	ArmorTypes           []string `json:"armor_types"`
 	Seeds                []seedKind
 	Plots                map[string]string
 	Icons                map[string]string
@@ -146,6 +149,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if err := f.checkArmor(); err != nil {
+		return err
 	}
 	for _, item := range e.Materials {
 		if cost, ok := e.Vendor[item.ID]; ok && cost <= item.Value {
@@ -253,7 +259,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			v.Shop = append(v.Shop, m)
 		}
 	}
-	v.Inventory = append(v.Inventory, f.Equipment...)
+	for _, g := range f.Equipment {
+		g.Requirement = f.requirement(g)
+		if g.Requirement != "" {
+			g.Equipped = false
+		}
+		v.Inventory = append(v.Inventory, g)
+	}
 	for _, name := range f.economy.Professions {
 		v.Professions = append(v.Professions, profession{f.economy.Icons[name], name, f.tradeLevel(name), f.Trades[name] % 5})
 	}
@@ -283,7 +295,7 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 		armor += rank
 	}
 	for _, m := range f.Equipment {
-		if m.Equipped && m.Role == f.Company[member].Role {
+		if m.Equipped && m.Role == f.Company[member].Role && f.requirement(m) == "" {
 			power += m.Power
 			armor += m.Armor
 		}
@@ -399,8 +411,8 @@ func (f *fieldSession) commerce(command string) {
 			if m.ID != id {
 				continue
 			}
-			if !slices.ContainsFunc(f.Company[:s.Size], func(c struct{ Name, Role, Class string }) bool { return c.Role == m.Role }) {
-				s.Message = "Recruit a " + m.Role + " first."
+			if reason := f.requirement(m); reason != "" {
+				s.Message = reason
 				return
 			}
 			for j, g := range f.Equipment {

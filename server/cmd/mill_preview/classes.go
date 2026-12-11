@@ -7,6 +7,7 @@ import (
 )
 
 type classCard struct {
+	ArmorType   string `json:"armor_type"`
 	ID          string `json:"id"`
 	Title       string `json:"title"`
 	Signature   string `json:"signature"`
@@ -22,6 +23,7 @@ func (f *fieldSession) specialize(h fieldHero, path string) fieldHero {
 	}
 	for _, t := range f.heroes {
 		if t.Trait == path {
+			h.ArmorType = t.ArmorType
 			h.Description = t.Description
 			h.ClassID, h.Class, h.Title, h.Role, h.Trait, h.Signature = path, t.Class, t.Title, t.Role, t.Trait, t.Signature
 			return h
@@ -46,7 +48,7 @@ func (f *fieldSession) initClasses() error {
 			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
 				return fmt.Errorf("invalid class %q for %s", path, h.ID)
 			}
-			h.Classes = append(h.Classes, classCard{path, t.Title, t.Signature, t.Role, t.Description})
+			h.Classes = append(h.Classes, classCard{t.ArmorType, path, t.Title, t.Signature, t.Role, t.Description})
 		}
 		f.heroes[i] = h
 	}
@@ -121,6 +123,7 @@ func (f *fieldSession) changeClass(action string) {
 		f.Progress.Size++
 	}
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.stowArmor()
 	f.resetActions()
 	f.Progress.HP = [3]int{}
 	for i := range f.Progress.Size {

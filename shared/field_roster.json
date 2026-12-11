@@ -19,7 +19,8 @@
       "cleave",
       "chain",
       "spring"
-    ]
+    ],
+    "armor_type": "Mail"
   },
   {
     "id": "rook",
@@ -41,7 +42,8 @@
       "flame",
       "ward",
       "leech"
-    ]
+    ],
+    "armor_type": "Cloth"
   },
   {
     "id": "mira",
@@ -63,7 +65,8 @@
       "spring",
       "chain",
       "bloom"
-    ]
+    ],
+    "armor_type": "Cloth"
   },
   {
     "id": "brin",
@@ -85,7 +88,8 @@
       "ward",
       "cleave",
       "flame"
-    ]
+    ],
+    "armor_type": "Plate"
   },
   {
     "id": "kest",
@@ -107,7 +111,8 @@
       "chain",
       "frost",
       "bloom"
-    ]
+    ],
+    "armor_type": "Mail"
   },
   {
     "id": "fenn",
@@ -129,7 +134,8 @@
       "barrier",
       "spring",
       "frost"
-    ]
+    ],
+    "armor_type": "Leather"
   },
   {
     "id": "vara",
@@ -151,7 +157,8 @@
       "frost",
       "leech",
       "barrier"
-    ]
+    ],
+    "armor_type": "Leather"
   },
   {
     "id": "oren",
@@ -173,7 +180,8 @@
       "bloom",
       "cleave",
       "ward"
-    ]
+    ],
+    "armor_type": "Leather"
   },
   {
     "id": "sol",
@@ -195,6 +203,7 @@
       "leech",
       "ward",
       "flame"
-    ]
+    ],
+    "armor_type": "Plate"
   }
 ]

@@ -194,6 +194,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		saved.Foes = f.Foes
 		f.expedition = saved
+		if err = f.restoreArmor(); err != nil {
+			return nil, err
+		}
 		for i, p := range f.Members {
 			f.Members[i], _ = f.mesh.project(p)
 		}

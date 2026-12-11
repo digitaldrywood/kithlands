@@ -10,13 +10,13 @@ import (
 // unequipped backup in each role and slot. Include the actual instance ids,
 // not item names, so matching affixes cannot sell the wrong piece.
 func (f *fieldSession) surplus() []string {
-	type group struct{ Role, Slot string }
+	type group struct{ Role, Slot, Material string }
 	best := map[group]fieldItem{}
 	for _, g := range f.Equipment {
 		if g.Equipped {
 			continue
 		}
-		k := group{g.Role, g.Slot}
+		k := group{g.Role, g.Slot, g.ArmorType}
 		prev := best[k]
 		score := g.Power + g.Armor
 		before := prev.Power + prev.Armor
@@ -26,7 +26,7 @@ func (f *fieldSession) surplus() []string {
 	}
 	ids := []string{}
 	for _, g := range f.Equipment {
-		if g.Equipped || best[group{g.Role, g.Slot}].ID == g.ID {
+		if g.Equipped || best[group{g.Role, g.Slot, g.ArmorType}].ID == g.ID {
 			continue
 		}
 		switch g.Rarity {
