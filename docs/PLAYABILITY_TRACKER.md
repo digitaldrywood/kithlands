@@ -1,5 +1,7 @@
 # Playability work tracker
 
+- Naturally purchased Leather Armor keeps its icon through shop, gear, equip and save/Continue at desktop, default and phone sizes; all 12 screenshots were inspected. See `NATURAL_ARMOR_ART_PROOF.md` for the seeded route and mixed-input limits. Broader natural acquisition and full playability acceptance remain open.
+
 - Tested a total-preserving 100/220/220 Act 1 XP schedule in an isolated server copy. Both 100-seed standard simulations pass their gates, but candidate aggressive victory was 96% versus 99% baseline, the low-encounter promotion gate still fails, and the current save loader would undo the new first reward. No live reward change was accepted. See `OPENING_XP_CURVE_STUDY.md`; save migration and human-paced testing remain open.
 
 - Old Mill treasure and successful adventure-save notices now clear after a reading hold, with reduced-motion support; clues and errors remain available until replaced. The real seeded cache/battle route passes desktop, phone and reduced-motion checks, and a later clue survives an earlier reward timer. The guided touch opening and discovery regressions pass. See `DUNGEON_REWARD_NOTICE_PROOF.md`; full presentation and unassisted opening acceptance remain open.
@@ -254,7 +256,7 @@ The Heron Pool detour now connects an optional visible threat → guarded smithi
 - [ ] Finish resource habitat/landmark art acceptance on the actual quest route. Larger original props, compatible forest underlay, canopy visibility and phone framing now pass inspected route proof; real closed-page renewal and identities/deadlines remain verified. Repeated canopy stamps, geometric roads and sparse landmark/path composition still require an authored pass (`GATHERING_RESOURCE_ART_PROOF.md`).
 - [ ] Recheck locality Back/Cancel, one journal/menu, temporary notifications and scene transitions for stale overlays.
 - [x] Verify named canonical sword/gem/axe/staff art, Gem mutations/rejections, saved builds and scoped crafting/equipment keyboard choices at desktop/default/phone sizes; see `MENU_CHOICE_NAVIGATION_PROOF.md` for68 distinct cases and fixture limits.
-- [ ] Finish remaining armor/accessory icon coverage, other menu collections and integrated natural-acquisition acceptance; stale hover tooltip priority is now verified in `EQUIPMENT_TOOLTIP_INPUT_PROOF.md`.
+- [ ] Finish other menu collections and integrated natural-acquisition acceptance; the full armor/accessory catalog has canonical icons with controlled equip and shop proof in `EQUIPMENT_CATALOG_ART_PROOF.md`, and stale hover tooltip priority is verified in `EQUIPMENT_TOOLTIP_INPUT_PROOF.md`.
 - [x] Verify newest save selection and optional history with multiple snapshots of one adventure.
 - [x] Play and time an automated normal fresh route with encounters enabled, no debug grants, real starting money and levels; document what shopping/spell purchasing/XP is actually reachable.
 - [x] Verify a natural campaign level-up through normal travel and quest interactions; the campaign reward currently supplies 180 XP per living member and can reach level three. The two-fight Old Mill detour alone still yields only 24 XP per member.
@@ -274,9 +276,9 @@ The active goal is the complete user-pasted request, not only this checklist. Ex
 
 - Gathering and shop requirement wording is verified in `EQUIPMENT_GATHERING_REQUIREMENTS_PROOF.md`. A naturally offered underlevel shop item still needs native acceptance; the level boundary is currently unit verified.
 
-- All46 weapon records now have explicit canonical icons;33 additions and99 real equips are verified in `WEAPON_CATALOG_ART_PROOF.md`. Remaining armor/accessory fallback art is still open. Existing Arcane Staff, Hand Axe, Mythril Axe, crafted swords and gems remain accepted.
+- All46 weapon records now have explicit canonical icons;33 additions and99 real equips are verified in `WEAPON_CATALOG_ART_PROOF.md`. Armor and accessory fallback art was subsequently completed in `EQUIPMENT_CATALOG_ART_PROOF.md`. Existing Arcane Staff, Hand Axe, Mythril Axe, crafted swords and gems remain accepted.
 
-- Finish secondary equipment metadata/spell-card fonts. Wizard and ordinary defeat-screen acceptance is recorded above. Victory receipt acceptance is recorded above. Primary Character summary acceptance is recorded above. Weapon icon coverage is now accepted; finish armor/accessory fallback icons rather than accepting filled-slot letter tiles as finished artwork.
+- Finish secondary equipment metadata/spell-card fonts. Wizard and ordinary defeat-screen acceptance is recorded above. Victory receipt acceptance is recorded above. Primary Character summary acceptance is recorded above. Weapon and armor/accessory icon catalog coverage is accepted under the fixture limits in the corresponding proof documents; integrated natural acquisition remains open.
 
 - Complete dense single-target critical and counter/more-than-two-hit result-label acceptance beyond the verified Warrior two-hit/mixed-critical/server-Miss, Cinder default/Fast and five-target Blaze references. Review small floating action titles and victory-detail text separately.
 
