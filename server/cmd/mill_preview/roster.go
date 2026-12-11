@@ -200,6 +200,8 @@ func (f *fieldSession) resetActions() {
 	f.CastTarget = ""
 	f.Attack = [3]float64{}
 	f.Shield = 0
+	f.Pool = emberPool{}
+	f.Haste = 0
 	f.Target = ""
 	f.pending = ""
 	f.engaging = ""

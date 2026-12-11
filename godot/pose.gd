@@ -1,5 +1,6 @@
 extends RefCounted
 
+
 # Animate pivot meshes inside the imported scene, leaving the root free for navigation.
 static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: bool) -> void:
 	if bat:
@@ -19,13 +20,22 @@ static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: 
 	traveler.position.y = -0.072 * step * step
 	traveler.rotation.y = step * 0.08 - attack * 0.31
 	traveler.get_node("Cowl").rotation.x = breath * 0.036 + attack * 0.10
+	var tail := traveler.get_node_or_null("Tail") as Node3D
+	if tail:
+		traveler.position.y = 0.12 + breath * 0.055
+		traveler.rotation.x = 0.24 if walking else 0.03
+		tail.rotation.y = sin(time * 5.4) * (0.39 if walking else 0.17)
+		tail.rotation.x = 0.08 + breath * 0.075
+		tail.get_node("Fluke").rotation.y = sin(time * 5.4 - 1.25) * 0.35
+		tail.get_node("Fluke").rotation.x = cos(time * 4.8) * 0.18
 	for side in ["L", "R"]:
 		var sign_side := 1.0 if side == "L" else -1.0
 		var stride := step * sign_side
 		var bend := maxf(0, cos(phase) * sign_side) * 0.72 if walking else 0.0
-		var thigh := traveler.get_node("Thigh" + side) as Node3D
-		thigh.rotation.x = stride * 0.44 - bend * 0.6
-		thigh.get_node("Boot" + side).rotation.x = bend
+		if not tail:
+			var thigh := traveler.get_node("Thigh" + side) as Node3D
+			thigh.rotation.x = stride * 0.44 - bend * 0.6
+			thigh.get_node("Boot" + side).rotation.x = bend
 		var arm := traveler.get_node("Glove" + side) as Node3D
 		arm.rotation.x = -stride * 0.43 - attack * (1.48 if side == "R" else 0.14)
 		var elbow := -0.13 - absf(stride) * 0.15

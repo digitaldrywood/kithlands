@@ -11,7 +11,9 @@ const FOREST := ["Alder", "Maple", "Fir", "Fir"]
 const TIMBER := [
 	"Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary", "Crossing", "Banner", "Cache"
 ]
-const TREES := ["Maple", "Alder", "Fir", "Fern", "Daisy", "Foxglove", "Tuft", "Wheat"]
+const TREES := [
+	"Maple", "Alder", "Fir", "Fern", "Kelp", "Reeds", "Daisy", "Foxglove", "Tuft", "Wheat"
+]
 const LANDMARKS := {
 	"chest": "Cache",
 	"forge": "Anvil",
@@ -37,17 +39,17 @@ const PRODUCE := {
 # ground, road, light, home, destination, canopy, understory, settlement ornament
 const BIOMES := {
 	"alden": ["456538", "95693f", "ffab50", "Lodge", "Watch", "Alder", "Fern", "Beacon"],
-	"rook": ["553129", "9e5432", "ff6424", "Kiln", "Maple", "Maple", "Sunroot", "Ember"],
+	"rook": ["302634", "65403b", "ff6424", "Kiln", "Maple", "Cinder", "Basalt", "Ember"],
 	"mira": ["6e9344", "c4a66c", "ffd490", "Bower", "Glasshouse", "Rosewood", "Flax", "Spring"],
 	"brin": ["424454", "7b7986", "5dccff", "Foundry", "Portal", "Slate", "Azurite", "Ore"],
 	"kest": ["20432d", "725735", "ffa954", "Ranger", "Watch", "Fir", "Fern", "Banner"],
-	"fenn":
-	["314739", "887554", "96ffcf", "Glasshouse", "Apothecary", "Alder", "Glowcaps", "Elixirs"],
-	"vara": ["3b3555", "71637c", "cfabff", "Inn", "Arch", "Silverleaf", "Foxglove", "Column"],
-	"oren": ["184544", "426b61", "5de5ff", "Stilthouse", "Rune", "Silverleaf", "Reeds", "Spirit"],
-	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Sanctuary", "Column", "Rune", "Spirit"]
+	"fenn": ["3c777c", "bba885", "5ffff9", "Glasshouse", "Glasshouse", "Kelp", "Coral", "Fan"],
+	"vara": ["7591ac", "adc8d3", "cfabff", "Inn", "Arch", "Silverleaf", "Frost", "Column"],
+	"oren": ["39582d", "7b6740", "baf87e", "Nesthouse", "Heartwood", "Alder", "Reeds", "Spirit"],
+	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Sanctuary", "Column", "Candles", "Spirit"]
 }
 
+var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var prologues: Dictionary = {}
 
@@ -69,14 +71,16 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
 		templates.free()
-	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool"]:
+	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
 		material.set_shader_parameter("grain", weather.noise)
+		material.set_shader_parameter("lava", kind == "Lava")
+		material.set_shader_parameter("reef", kind == "Reef")
 		material.set_shader_parameter("pool", kind == "Pool")
 		material.set_shader_parameter("foliage", kind == "Plant")
 		material.set_shader_parameter("timber", kind == "Wood")
-		material.set_shader_parameter("ground", kind == "Ground")
+		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
 		weather.surfaces.append(material)
 		materials[kind] = material
 	weather.set_look(weather.current)
@@ -260,6 +264,8 @@ func follow(point: Vector3) -> void:
 		material.set_shader_parameter("subject", point)
 
 	var t := Time.get_ticks_msec() * 0.001
+	for wheel in millwheels:
+		wheel.rotation.z = t * 0.27
 	for npc in villagers:
 		var diff := point - npc.position
 		if diff.length_squared() > 125.0:
@@ -472,40 +478,16 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var styles: Array = BIOMES[id]
 	var focus: Vector2 = chapter.center
 	var rooms: Array = chapter.rooms
-	var water := id in ["alden", "oren", "sol"]
+	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
 	terrain(id, chapter, water)
 	var building: Array[Vector2] = []
 	for room in rooms:
 		var rect: Rect2 = room.rect
 		if minf(rect.size.x, rect.size.y) < 10:
-			continue
-		var main: bool = room.key in ["refuge", "summit"]
-		for side in [0, 1, -1]:
-			var p := rect.get_center() + Vector2(0, -rect.size.y / 2 - 2.81)
-			if side != 0:
-				p = rect.get_center() + Vector2(side * (rect.size.x / 2 + 2.85), -2.7)
-			if distance_to_floor(p, rooms) < 2.56:
-				continue
-			var occupied := false
-			for other in building:
-				if p.distance_to(other) < 5:
-					occupied = true
-			if occupied:
-				continue
-			var house: String = styles[4] if room.key == "summit" else styles[3]
-			if side != 0 and not main:
-				continue
-			place(house, p.x, p.y, 1.0 if side == 0 else 0.82, -side * PI / 2)
-			building.append(p)
-			if water:
-				place("Slate", p.x, p.y, 2.95, 0, -1.91)
-			var door := p + Vector2(0, 2.52).rotated(side * PI / 2)
-			lamp(door.x, door.y, Color(styles[2]), 3.1)
-			var ornament := door + Vector2(1.72, 0).rotated(side * PI / 2)
-			place(styles[7], ornament.x, ornament.y, 0.81, 0)
-			if not main or building.size() > 9:
-				break
+			byway(id, rect, rooms)
+		else:
+			neighborhood(id, room, rooms, building)
 	for i in range(-21, 22):
 		for j in range(-21, 22):
 			var p := (
@@ -520,7 +502,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			var n := rng.randf()
 			if dist < 0.8:
 				if n < 0.43:
-					place("Litter" if id != "brin" else "Pebbles", p.x, p.y, k, a)
+					var litter: String = (
+						{"rook": "Embers", "brin": "Pebbles", "fenn": "Starfish", "vara": "Pebbles"}
+						. get(id, "Litter")
+					)
+					place(litter, p.x, p.y, k, a)
 				continue
 			var blocked := false
 			for other in building:
@@ -528,8 +514,26 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					blocked = true
 			if blocked:
 				continue
+			if id == "rook":
+				if n < 0.34:
+					place("Basalt", p.x, p.y, k * 0.87, a, -0.44)
+				elif n > 0.74:
+					place("Cinder", p.x, p.y, k, a, -0.27)
+				continue
+			if id == "fenn":
+				if n < 0.39:
+					place("Kelp", p.x, p.y, k * 1.34, a)
+				elif n > 0.6:
+					place("Coral" if n < 0.84 else "Fan", p.x, p.y, k * 1.38, a)
+				else:
+					place("Slate", p.x, p.y, k, a)
+				if n < 0.12:
+					place("Scallop", p.x + 0.42, p.y + 0.55, k * 0.74, a)
+				continue
 			if water and dist > 1.3 and n < 0.59:
-				if n < 0.15:
+				if n < 0.046 and id == "oren":
+					place("Skiff", p.x, p.y, k, a, -0.24)
+				elif n < 0.15:
 					place("Lilies", p.x, p.y, k, a, -0.216)
 				elif n < 0.34:
 					place("Reeds", p.x, p.y, k, a, -0.29)
@@ -572,13 +576,15 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
 				bank = minf(bank, maxf(edges.x, edges.y))
-				if rect.size.x >= rect.size.y or rect.size.y >= 10:
+				if rect.size.x == rect.size.y:
+					path = minf(path, offset.length() * 0.72)
+				elif rect.size.x > rect.size.y:
 					path = minf(path, maxf(edges.x, offset.y))
-				if rect.size.y >= rect.size.x or rect.size.x >= 10:
+				else:
 					path = minf(path, maxf(edges.y, offset.x))
 			var h := -0.018
 			if water:
-				h -= clampf(bank, 0, 1) * 0.66
+				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * 0.66
 			var mix := clampf(2.24 - path + wave * 0.51 + rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
@@ -599,7 +605,7 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 	var land := MeshInstance3D.new()
 	land.mesh = mesh
-	land.material_override = materials.Ground
+	land.material_override = materials.Reef if id == "fenn" else materials.Ground
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
 	if water:
@@ -609,6 +615,243 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 		plane.subdivide_width = 92
 		plane.subdivide_depth = 92
 		lake.mesh = plane
-		lake.material_override = materials.Pool
+		lake.material_override = materials.Lava if id == "rook" else materials.Pool
 		lake.position = Vector3(focus.x, -0.244, focus.y)
 		add_child(lake)
+
+
+# Collect footprints after the road union is known. Doorways can then face
+# any branch without placing a house across a walkable opening.
+func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[Vector2]) -> void:
+	var styles: Array = BIOMES[id]
+	var rect: Rect2 = room.rect
+	var plaza := rect.get_center()
+	var village: bool = room.key in ["refuge", "summit"]
+	var built := 0
+	for i in [0, -1, 1, -2, 2]:
+		var angle: float = i * PI / 2.0 if absi(i) < 2 else 0.0
+		var toward := Vector2.DOWN.rotated(angle)
+		var along := Vector2.RIGHT.rotated(angle)
+		var p := plaza - toward * 9.9
+		if absi(i) == 2:
+			p.x += signi(i) * 5.42
+		if id == "sol":
+			p -= toward * 1.24
+		if distance_to_floor(p, rooms) < (3.55 if id == "sol" else 2.53):
+			continue
+		var ok := true
+		for other in buildings:
+			if p.distance_to(other) < 5.27:
+				ok = false
+		if not ok:
+			continue
+		var main: bool = room.key == "summit" and built == 0
+		var house: String = styles[4] if main else styles[3]
+		var scale_factor := 0.86 if i != 0 else 1.0
+		buildings.append(p)
+		if id == "sol":
+			scale_factor *= 1.42
+		place(house, p.x, p.y, scale_factor, -angle)
+		if id == "rook":
+			for dx in [-1, 1]:
+				place("Slate", p.x + dx, p.y, 2.24, 0, -1.55)
+		if id in ["oren", "alden", "sol"]:
+			for u in range(-2, 3):
+				for v in [-1, 1]:
+					place("Planks", p.x + v, p.y + u * 1.32, 1, 0, -0.132)
+		var door := p + toward * (3.64 if id == "sol" else 2.42)
+		lamp(door.x, door.y, Color(styles[2]), 3.5)
+		var ornament := door + along * 1.77
+		place(styles[7], ornament.x, ornament.y, 0.82, -angle)
+		var accent := door - along * 1.6
+		match id:
+			"alden":
+				if built == 0 and not main:
+					var wheel := prop("FamilyWheel", door.x, door.y)
+					wheel.position.y = 1.41
+					wheel.rotation.y = -angle
+					millwheels.append(wheel)
+			"rook":
+				place("Coal", accent.x, accent.y, 0.87, 0)
+				lamp(accent.x, accent.y, Color("ff7626"), 3.4, 1.1)
+			"mira":
+				place("Botanist", accent.x, accent.y, 0.86, -angle)
+			"kest":
+				place("Roost", accent.x, accent.y, 0.97, -angle)
+			"brin":
+				place("Anvil", accent.x, accent.y, 0.76, -angle)
+			"fenn":
+				place("Scallop", accent.x, accent.y, 1, -angle)
+			"vara":
+				place("Frost", accent.x, accent.y, 1, 0)
+			"oren":
+				place("Reeds", accent.x, accent.y, 0.93, 0)
+			"sol":
+				place("Ember", accent.x, accent.y, 0.88, 0)
+		built += 1
+		if built >= (3 if village else 1):
+			break
+	if village:
+		var west := plaza + Vector2(-3.9, -3.95)
+		var east := plaza + Vector2(4.8, 4.4)
+		match id:
+			"alden":
+				place("Banner", west.x, west.y, 0.94, 0)
+				place("Hay", east.x, east.y, 0.84, 0.14)
+			"rook":
+				place("Coal", west.x, west.y, 1, 0)
+				place("Sapling", east.x, east.y, 1, 0.22)
+				place("Bushel", east.x - 0.78, east.y + 0.1, 0.87, 0)
+			"mira":
+				place("Spring", west.x, west.y, 0.82, 0)
+				place("Botanist", east.x, east.y, 0.83, -0.73)
+			"brin":
+				place("Council", west.x, west.y, 0.88, 0)
+				place("Anvil", east.x, east.y, 1, 0.32)
+			"kest":
+				place("Roost", west.x, west.y, 1, 0)
+				place("Banner", west.x - 0.89, west.y, 0.84, 0)
+				place("Kettle", east.x, east.y, 1, 0)
+				place("Fence", west.x, west.y - 0.59, 1, 0)
+				place("Fir", east.x + 1, east.y + 0.84, 0.8, 0.5)
+			"fenn":
+				place("Scallop", west.x, west.y, 1, 0)
+				place("Coral", west.x - 0.84, west.y - 0.72, 0.92, 0)
+				place("Fan", east.x, east.y, 0.88, -0.43)
+			"vara":
+				place("Rune", west.x, west.y, 0.72, 0)
+				place("Frost", east.x, east.y, 1, 0)
+			"oren":
+				place("Glowcaps", west.x, west.y, 1.2, -0.34)
+				place("Reeds", west.x - 1, west.y - 0.16, 1, 0)
+				place("Reeds", east.x, east.y, 1.4, 0)
+			"sol":
+				place("Ember", west.x, west.y, 1.14, 0)
+				place("Candles", west.x, west.y + 0.44, 1, 0)
+				place("Banner", east.x, east.y, 0.98, 0)
+		lamp(west.x + 0.66, west.y + 0.35, Color(styles[2]), 4, 1.94)
+		lamp(east.x - 0.36, east.y - 0.35, Color(styles[2]), 2.8, 1.61)
+	# Low floral borders and lamps frame the first view of a settlement.
+	for side in [-1, 1]:
+		var x: float = plaza.x + side * 5.7
+		var z := plaza.y - 5.52
+		var deco: String = {
+			"alden": "Banner",
+			"rook": "Bushel",
+			"mira": "Botanist",
+			"brin": "Ore",
+			"kest": "Roost",
+			"fenn": "Kelp",
+			"vara": "Frost",
+			"oren": "Reeds",
+			"sol": "Candles"
+		}[id]
+		place(deco, x, z, 0.87, side * 0.13)
+		if village:
+			place(
+				"Beacon" if id not in ["sol", "vara", "oren", "fenn"] else "Spirit",
+				x + side * 0.76,
+				z + 0.87,
+				0.91,
+				0
+			)
+			lamp(x, z + 0.49, Color(styles[2]), 3, 1.75)
+	for k in 105:
+		var p := plaza + Vector2(rng.randf_range(-6.84, 6.84), rng.randf_range(-6.84, 6.84))
+		if absf(p.x - plaza.x) < 2.73 or absf(p.y - plaza.y) < 2.73:
+			continue
+		var groundcover: String = "Tuft"
+		match id:
+			"mira":
+				groundcover = ["Daisy", "Flax", "Sage", "Sunroot"][k % 4]
+			"fenn":
+				groundcover = ["Kelp", "Starfish", "Coral", "Scallop", "Fan"][k % 5]
+			"vara", "brin", "sol":
+				groundcover = "Pebbles"
+			"rook":
+				groundcover = "Embers" if k % 3 == 0 else "Pebbles"
+			"oren":
+				groundcover = "Moon" if k % 4 else "Reeds"
+			"kest":
+				groundcover = "Fern"
+		place(groundcover, p.x, p.y, rng.randf_range(0.38, 0.86), rng.randf() * TAU)
+	if id == "oren":
+		for i in range(-1, 2):
+			for j in range(-2, 3):
+				place("Planks", plaza.x + i * 2.0, plaza.y + j * 1.33, 1, 0, -0.102)
+	if id in ["sol", "vara", "brin", "alden"]:
+		var kind: String = "Flag2" if id in ["sol", "vara", "brin"] else "Paving"
+		for i in range(-2, 3):
+			for j in range(-2, 3):
+				place(
+					kind,
+					plaza.x + i * (2.28 if kind == "Paving" else 1.0),
+					plaza.y + j * (1.34 if kind == "Paving" else 1.0),
+					1,
+					0
+				)
+
+
+func byway(id: String, rect: Rect2, rooms: Array) -> void:
+	var along := Vector2.RIGHT if rect.size.x > rect.size.y else Vector2.DOWN
+	var cross := along.orthogonal()
+	var yaw := PI / 2 if along == Vector2.RIGHT else 0.0
+	var mid := rect.get_center()
+	for side in [-1, 1]:
+		var p := mid + cross * float(side) * 2.96
+		if distance_to_floor(p, rooms) < 0.39:
+			continue
+		var prop_name: String = {
+			"alden": "Beacon",
+			"rook": "Ember",
+			"mira": "Botanist",
+			"brin": "Azurite",
+			"kest": "Roost",
+			"fenn": "Coral",
+			"vara": "Frost",
+			"oren": "Spirit",
+			"sol": "Column"
+		}[id]
+		place(prop_name, p.x, p.y, 0.87, yaw)
+		if side == 1:
+			lamp(p.x, p.y, Color(BIOMES[id][2]), 2.3)
+	var length := maxf(rect.size.x, rect.size.y)
+	if id == "fenn":
+		for k in range(-3, 4):
+			var p := mid + along * k * 1.3 + cross * 2.67 * (-1 if k % 2 else 1)
+			place("Fan" if k % 2 else "Scallop", p.x, p.y, 0.76, yaw)
+	if id in ["brin", "oren", "sol", "vara"]:
+		var step: float = {"brin": 2.4, "oren": 1.33, "sol": 1, "vara": 1}[id]
+		var part: String = {"brin": "Track", "oren": "Planks", "sol": "Flag3", "vara": "Flag0"}[id]
+		for i in floori((length - 5) / step):
+			var p := mid + along * ((i + 0.5) * step - (length - 5) / 2)
+			place(part, p.x, p.y, 1, yaw, -0.114 if id == "brin" else -0.102 if id == "oren" else 0)
+	for i in ceili((length - 11) * 1.54):
+		for side in [-1, 1]:
+			var p := (
+				mid
+				+ along * ((i * 0.65) - (length - 11) * 0.5)
+				+ cross * float(side) * rng.randf_range(2.61, 2.96)
+			)
+			if distance_to_floor(p, rooms) < 0.24:
+				continue
+			place(
+				"Slate" if id in ["brin", "sol"] else "Stone",
+				p.x,
+				p.y,
+				rng.randf_range(0.41, 0.88),
+				rng.randf() * TAU,
+				-0.27
+			)
+			if i % 3 == 0:
+				place(
+					(
+						"Reeds"
+						if id == "oren"
+						else "Kelp" if id == "fenn" else "Embers" if id == "rook" else "Fern"
+					),
+					p.x,
+					p.y,
+					0.71,
+					rng.randf() * TAU
+				)

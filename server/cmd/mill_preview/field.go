@@ -38,6 +38,12 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
 		return nil, err
 	}
+	for _, hero := range f.heroes {
+		s := f.rules.Ancestry[hero.ID]
+		if s.ID == "" || s.Cooldown <= 0 || s.Seconds <= 0 || s.Radius <= 0 {
+			return nil, fmt.Errorf("invalid ancestry skill for %q", hero.ID)
+		}
+	}
 	for _, skill := range f.rules.Skills {
 		if skill.Owner < 0 || skill.Owner >= enemyID || skill.ID == "" || skill.Cooldown <= 0 {
 			return nil, fmt.Errorf("invalid field skill %q", skill.ID)
@@ -335,6 +341,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if init {
 		frame.World = f.raw
 	}
+	if f.Haste > 0 {
+		frame.Boons = append(frame.Boons, "Rallied")
+	}
 	if f.Shield > 0 {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
@@ -359,6 +368,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Skills[i].Remaining = f.Cooldowns[skill.ID]
 		frame.Skills[i].Locked = f.locked(skill)
 	}
+	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)

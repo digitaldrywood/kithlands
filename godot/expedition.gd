@@ -26,6 +26,7 @@ var sky := CanvasLayer.new()
 var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
 var underground := false
+var curtain := preload("res://story_curtain.gd").new()
 var booted := false
 var path := MeshInstance3D.new()
 var guide := ImmediateMesh.new()
@@ -81,6 +82,7 @@ func _ready() -> void:
 	notice.add_theme_constant_override("outline_size", 5)
 	notice.text = "Arriving in Kingfisher Vale…"
 	add_child(bag)
+	add_child(curtain)
 	bag.ordered.connect(order)
 	if hud.has_signal("journal"):
 		hud.connect("journal", show_bag.bind("quests"))
@@ -133,6 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			order(state.skills[index].id)
 			return
 		match event.keycode:
+			KEY_F1, KEY_F2, KEY_F3:
+				link.intent.leader = event.keycode - KEY_F1
 			KEY_TAB:
 				link.intent.target = "next"
 			KEY_ESCAPE:
@@ -311,6 +315,7 @@ func receive(data: Dictionary) -> void:
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs
 	bag.refresh(data)
+	curtain.refresh(data)
 	if data.combat and not was_fighting and bag.visible:
 		bag.handle_escape()
 	hud.refresh(data)

@@ -69,8 +69,9 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
-	Origin struct{ Health, Damage float64 }
-	Traits map[string]struct {
+	Ancestry map[string]ancestralSkill
+	Origin   struct{ Health, Damage float64 }
+	Traits   map[string]struct {
 		Icon, Description string
 		Power             int
 		Interval          float64
@@ -118,10 +119,14 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
-	Actor  string `json:"actor"`
-	Target string `json:"target"`
-	Amount int    `json:"amount"`
-	Kind   string `json:"kind"`
+	X        float64 `json:"x"`
+	Z        float64 `json:"z"`
+	Radius   float64 `json:"radius,omitempty"`
+	Duration float64 `json:"duration,omitempty"`
+	Actor    string  `json:"actor"`
+	Target   string  `json:"target"`
+	Amount   int     `json:"amount"`
+	Kind     string  `json:"kind"`
 }
 
 type fieldOption struct {
@@ -166,6 +171,7 @@ type fieldFrame struct {
 }
 
 type foeState struct {
+	Bind float64
 	fieldEnemy
 	Returning, Chasing bool
 	Reverse            bool
@@ -174,6 +180,8 @@ type foeState struct {
 }
 
 type expedition struct {
+	Haste    float64
+	Pool     emberPool
 	Contract *contractRun
 	fieldRoster
 	fieldStories

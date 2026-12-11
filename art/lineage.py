@@ -1,4 +1,4 @@
-"""Generate the six regional companions on the common articulated traveler rig."""
+"""Generate the regional companions on the common articulated traveler rig."""
 
 import sys
 from math import cos, sin, tau
@@ -6,7 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from actors import brass, dark, gold, leather, pigment, silver
-from companions import companion
+from ancestries import birth
+from companions import companion, leaf_crown
 
 
 class Regalia:
@@ -19,9 +20,13 @@ class Regalia:
         ]
 
     def medallion(self, cloth, fold):
-        n = {"brin": 6, "fenn": 8, "vara": 4, "kest": 3, "oren": 5, "sol": 10}[
-            self.name
-        ]
+        n = {
+            "mira": 5,
+            "brin": 6,
+            "vara": 4,
+            "kest": 3,
+            "sol": 10,
+        }[self.name]
         for i in range(n):
             a = tau * i / n
             outer = fold(0.49 * sin(a), 0.44 + 0.16 * cos(a))
@@ -53,11 +58,6 @@ class Regalia:
                     8,
                 )
             arm.oval(self.gleam, 0.394 * s, 1.47, 0.115, 0.028, 0.04, 0.029)
-        if self.name == "fenn":
-            for i in range(3):
-                z = 0.11 - 0.11 * i
-                wrist.oval(gold, 0.37 * s, 0.966, z, 0.032, 0.084, 0.036)
-                wrist.oval(self.gleam, 0.37 * s, 0.94, z, 0.039, 0.054, 0.039)
         if self.name == "kest" and s == 1:
             # Folded falcon perched on the glove.
             wrist.oval(leather, 0.35, 0.988, 0.24, 0.083, 0.142, 0.096)
@@ -83,22 +83,38 @@ class Regalia:
                     0.026,
                     0.001,
                 )
-        if self.name == "oren":
-            for i in range(6):
-                a = tau * i / 6
-                wrist.oval(
-                    self.gleam,
-                    x + 0.08 * cos(a),
-                    0.85 + 0.08 * sin(a),
-                    0.21,
-                    0.026,
-                    0.036,
-                    0.022,
-                    7,
-                )
 
     def finish(self, head, root):
+        if self.name == "mira":
+            leaf_crown(head)
+        if self.name == "kest":
+            head.rod(gold, (0, 1.663, 0.1), (0, 1.614, 0.238), 0.064, 0.007)
         for s in (-1, 1):
+            if self.name == "mira":
+                head.rod(
+                    self.skin,
+                    (s * 0.103, 1.666, 0),
+                    (s * 0.24, 1.784, -0.055),
+                    0.045,
+                    0.002,
+                )
+            if self.name == "sol":
+                head.oval(self.skin, 0, 1.606, 0.081, 0.134, 0.098, 0.109)
+                head.rod(
+                    gold,
+                    (s * 0.082, 1.56, 0.163),
+                    (s * 0.115, 1.703, 0.207),
+                    0.034,
+                    0.001,
+                )
+                head.rod(
+                    self.skin,
+                    (s * 0.095, 1.67, -0.014),
+                    (s * 0.248, 1.69, -0.092),
+                    0.052,
+                    0.012,
+                )
+
             if self.name == "brin":
                 for i in range(5):
                     head.rod(
@@ -122,42 +138,7 @@ class Regalia:
                         0.002,
                     )
                 head.oval(self.gleam, s * 0.046, 1.68, 0.119, 0.018, 0.007, 0.005)
-            if self.name == "fenn":
-                head.oval(brass, s * 0.059, 1.685, 0.127, 0.069, 0.066, 0.031)
-                head.oval(self.gleam, s * 0.059, 1.685, 0.144, 0.049, 0.045, 0.028)
-                head.rod(
-                    self.trim,
-                    (s * 0.033, 1.825, 0),
-                    (s * 0.16, 1.842, -0.199),
-                    0.062,
-                    0.031,
-                )
-                root.rod(
-                    leather, (s * 0.15, 1.04, 0), (s * 0.25, 0.87, 0.14), 0.059, 0.081
-                )
-                root.oval(self.gleam, s * 0.238, 0.874, 0.202, 0.033, 0.033, 0.03)
-            if self.name == "oren":
-                a = (s * 0.072, 1.75, 0)
-                for i, b in enumerate(
-                    [
-                        (0.20, 1.88, -0.05),
-                        (0.24, 2.06, -0.095),
-                        (0.39, 2.17, -0.135),
-                        (0.435, 2.29, -0.16),
-                    ]
-                ):
-                    b = (s * b[0], b[1], b[2])
-                    head.rod(brass, a, b, 0.046 - i * 0.009, 0.03 - i * 0.009)
-                    if i > 0:
-                        head.rod(
-                            gold,
-                            a,
-                            (a[0] - 0.08 * s, a[1] + 0.168, a[2] + 0.05),
-                            0.027,
-                            0.003,
-                        )
-                    a = b
-            if self.name in ("vara", "oren", "kest"):
+            if self.name in ("vara", "kest"):
                 head.rod(
                     self.skin,
                     (s * 0.092, 1.665, 0),
@@ -203,9 +184,11 @@ class Regalia:
 for spec in [
     ("brin", "9c2923 ce5537 41425a f99439 b17b62 c64c26", 0.55),
     ("kest", "37502a 91af56 16312d fccd68 b77848 291e1c", 0.77),
-    ("fenn", "086c73 5eb8b7 164052 f8b035 739c98 263537", 0.62),
+    ("mira", "f6e0b5 2b985f 0d5747 7dffd9 e9ac79 e3b47a", 0.95),
     ("vara", "352676 7687da 231c4c 86ebff 9791cc e0edef", 1.03),
-    ("oren", "145944 87b744 3a4026 b6ff84 a87c49 652e20", 1.08),
     ("sol", "231e33 ad803d 131123 ff983c 58485a 130d25", 1.16),
 ]:
     companion(False, Regalia(*spec))
+
+for name in ("rook", "fenn", "oren"):
+    birth(name)

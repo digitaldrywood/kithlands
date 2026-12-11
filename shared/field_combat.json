@@ -11,6 +11,17 @@
     {"id":"potion","name":"Potion","icon":"potion","description":"Restore the most injured party member.","owner":0,"cost":0,"cooldown":12,"duration":0,"unlock_level":1,"range":0},
     {"id":"retreat","name":"Recall","icon":"retreat","description":"Recall the party to safety at camp.","owner":0,"cost":0,"cooldown":25,"duration":1.2,"unlock_level":1,"range":0}
   ],
+  "ancestry":{
+    "alden":{"id":"rally","name":"Watch Cord","icon":"rally","description":"Rally the night watch. Allies attack 60% faster for 8 seconds.","cost":14,"cooldown":22,"unlock_level":1,"seconds":8,"radius":5},
+    "rook":{"id":"caldera","name":"Heart of the Kiln","icon":"caldera","description":"Erupt beneath a foe. The ground burns for five pulses, once a second.","cost":26,"cooldown":20,"unlock_level":1,"range":9,"radius":3,"seconds":5,"strength":7},
+    "mira":{"id":"moonwell","name":"Moonwell","icon":"moonwell","description":"Draw on the luminous spring. Restore 35 mana to each living ally.","cost":0,"cooldown":28,"unlock_level":1,"radius":5,"seconds":2,"strength":35},
+    "brin":{"id":"bedrock","name":"Council Stone","icon":"bedrock","description":"Call on the quarry clans to guard the party for 6 seconds.","cost":19,"cooldown":24,"unlock_level":1,"radius":5,"seconds":6},
+    "kest":{"id":"gale","name":"First Flight","icon":"gale","description":"A wingbeat strikes nearby foes, breaks casts and pushes them back.","cost":16,"cooldown":15,"unlock_level":1,"radius":5,"seconds":1,"strength":17},
+    "fenn":{"id":"tide","name":"Glasshouse Tide","icon":"tide","description":"A surge of coral magic heals and guards the party for 3 seconds.","cost":21,"cooldown":24,"unlock_level":1,"radius":5,"seconds":3,"strength":14},
+    "vara":{"id":"rime","name":"Frozen Ledger","icon":"rime","description":"Seal a promise in ice. Strike and freeze foes near the target for 3 seconds.","cost":20,"cooldown":19,"unlock_level":1,"range":9,"radius":3.4,"seconds":3,"strength":15},
+    "oren":{"id":"roots","name":"Living Bridge","icon":"roots","description":"Knotted roots damage nearby foes and hold them in place for 5 seconds.","cost":18,"cooldown":18,"unlock_level":1,"radius":6,"seconds":5,"strength":17},
+    "sol":{"id":"quake","name":"Cloister Bell","icon":"quake","description":"Shake the ground beneath the dusk watch. Nearby foes take damage and are stunned for 2 seconds.","cost":22,"cooldown":20,"unlock_level":1,"radius":4,"seconds":2,"strength":24}
+  },
   "traits":{
     "ward":{"power":3,"interval":1.0,"icon":"ward","description":"Slam a target and guard the party for 1.6 seconds."},
     "leech":{"icon":"leech","description":"Drain one third of the damage dealt as health."},

@@ -18,6 +18,7 @@ from region import (
     box,
     brass,
     export,
+    face,
     flower,
     gem,
     leaf,
@@ -336,10 +337,270 @@ def homes():
     bake("Stilthouse")
 
 
+def culture():
+    # A family watch wheel turns on a horizontal axle.
+    shaft((0, 0, -0.52), (0, 0, 0.52), 0.253, steel, 10)
+    shaft((0, 0, 0.49), (0, 0, 0.58), 0.214, brass, 8)
+    for i in range(16):
+        a = tau * i / 16
+        dx, dy = radial(a).x, radial(a).z
+        d = V((dx, dy, 0))
+        e = V((-dy, dx, 0))
+        for side in [-1, 1]:
+            offset = V((0, 0, 0.286 * side))
+            t = d * 1.66 + offset
+            shaft(offset, t, 0.077, pick(oak), 5)
+            shaft(t - e * 0.337, t + e * 0.337, 0.112, pick(oak), 5)
+            gem(t + offset * 0.39, 0.071, 0.086, brass)
+        box(d * 1.74, (0.424, 0.115, 0.81), pick(oak), 0, a + tau / 4)
+    bake("FamilyWheel")
+    shaft(up * -0.27, up * 2.27, 0.42, "3d2831", 7, 0.18)
+    for i in range(8):
+        a = radial(i * 2.4)
+        start = up * u(0.68, 1.96)
+        tip = start + a * u(0.51, 1.15) + up * u(0.37, 0.64)
+        shaft(start, tip, 0.134, "432235", 6, 0.074)
+        shaft(tip, tip + up * u(0.27, 0.83) + a * 0.12, 0.078, "392330", 6, 0.027)
+        gem(tip, 0.087, 0.083, warm)
+        if i % 2:
+            leaves(tip + up * 0.09, pick(["943a28", "962023", "d84a1a"]))
+    bake("Cinder")
+    for i in range(6):
+        d = radial(i * tau / 6)
+        shaft(d * 0.262, d * 0.369 + up * 0.41, 0.15, pick(oak), 6)
+        gem(d * 0.319 + up * 0.63, 0.16, 0.28, pick(["d43a18", "e66a24", warm]))
+    shaft((0, 0.294, 0), (0, 0.433, 0), 0.571, brass, 12)
+    gem(up * 0.54, 0.298, 0.37, warm)
+    bake("Coal")
+    for side in [-1, 1]:
+        shaft((side * 0.97, 0, 0), (side * 0.97, 1.83, 0), 0.105, pick(oak), 6)
+    for j in range(3):
+        h = 0.19 + j * 0.48
+        box((0, h, 0), (2.18, 0.11, 0.66), pick(oak))
+        for x in [-0.66, -0.22, 0.22, 0.66]:
+            p = V((x, h, 0))
+            shaft(p, p + up * 0.24, 0.127, "a24c39", 8, 0.181)
+            shaft(p + up * 0.207, p + up * 0.25, 0.194, brass, 8)
+            for k in range(6):
+                d = radial(k * 2.4)
+                blade(
+                    p + up * 0.23,
+                    d * 0.289 + up * u(0.08, 0.19),
+                    d.cross(up) * 0.086,
+                    pick(leaf),
+                )
+            gem(
+                p + up * 0.431,
+                0.119,
+                0.142,
+                pick(["ce4f78", "efc31f", "c59edd", "dce3a8"]),
+            )
+    bake("Botanist")
+    shaft(up * 0.02, up * 0.7, 0.541, steel, 8, 0.424)
+    shaft(up * 0.6, up * 0.789, 1.41, "485067", 12)
+    shaft(up * 0.79, up * 0.851, 1.34, "9ca4b0", 12)
+    for j in range(7):
+        d = radial(j * tau / 7)
+        p = d * 1.75
+        shaft(p, p + up * 0.43, 0.313, pick(slate), 7)
+        shaft(p + up * 0.404, p + up * 0.48, 0.347, brass, 7)
+        gem(d * 1.071 + up * 0.88, 0.108, 0.084, "65d8ed")
+    bake("Council")
+    shaft(up * -0.17, up * 2.039, 0.206, pick(bark), 7, 0.169)
+    for j in range(23):
+        d = radial(j * 2.4)
+        e = up.cross(d)
+        p = d * u(0.5, 0.71) + up * u(1.95, 2.24)
+        shaft(p - e * 0.493, p + e * 0.493, 0.061, pick(oak), 5)
+    shaft(up * 1.897, up * 2.117, 0.513, "926139", 12, 0.662)
+    for i in range(3):
+        oval(up * 2.264 + radial(i * 2.095) * 0.26, 0.171, 0.258, 0.174, "e5deb9")
+    bake("Roost")
+    for i in range(5):
+        d = radial(i * 2.4)
+        p = d * u(0.16, 0.58)
+        v = p + up * u(0.87, 1.626)
+        shaft(p - up * 0.31, v, 0.165, "7b99c1", 5, 0.244)
+        shaft(v, v + up * 0.402, 0.245, "b7d7f3", 5, 0.01)
+    bake("Frost")
+    for side in [-1, 1]:
+        for i in range(14):
+            x = (i - 6.5) * 0.24
+            z = side * (0.62 - 0.22 * x * x)
+            y = 0.19 + 0.098 * x * x
+            box(
+                (x, y, z), (0.295, 0.56, 0.115), pick(oak), side * (-0.44) * x, 0.13 * x
+            )
+            box(
+                (x, y + 0.27, z),
+                (0.295, 0.071, 0.119),
+                brass,
+                side * (-0.44) * x,
+                0.13 * x,
+            )
+    for j in range(12):
+        x = (j - 5.5) * 0.236
+        box((x, 0.056, 0), (0.24, 0.11, 1.18 - 0.442 * x * x), pick(bark))
+    for x in [-0.7, 0.53]:
+        box((x, 0.413, 0), (0.284, 0.081, 1.04), pick(oak))
+    shaft((-1.47, 0.41, 0), (-1.59, 1.71, 0), 0.046, pick(oak), 6)
+    gem((-1.58, 1.54, 0), 0.149, 0.269, "73e4f1")
+    bake("Skiff")
+    for x in [-1, 1]:
+        box((0, 0.036, x * 0.52), (2.09, 0.073, 0.122), pick(oak))
+    for i in range(7):
+        box((0, 0.074, (i - 3) * 0.19), (1.95, 0.09, 0.17), pick(oak))
+    bake("Planks")
+    for j in range(8):
+        p = radial(j * 2.4) * u(0.361, 0.972)
+        shaft(p, p + up * u(0.28, 0.871), 0.087, "f3dba9", 7)
+    bake("Candles")
+
+
+def reef():
+    for i in range(7):
+        d = radial(i * 2.4)
+        h = u(0.78, 2.93)
+        p = d * u(0.18, 0.55) - up * 0.043
+        for j in range(10):
+            k = (j + 1) / 10
+            q = d * (0.38 + k * 0.36 + 0.134 * radial(j * 0.72).x) + up * h * k
+            side = d.cross(up) * 0.087 * (1.14 - k * 0.78)
+            face(
+                pick(["38794b", "588657", "628849", "276448"]),
+                p - side,
+                p + side,
+                q + side,
+                q - side,
+            )
+            if j % 2 == 0:
+                blade(q, d * 0.29 + up * 0.29, side, pick(leaf))
+            p = q
+    bake("Kelp")
+    for name, base, top in [("Coral", "b83a56", "ef8a71"), ("Fan", "7868bc", "cc87ce")]:
+        for j in range(6):
+            d = radial(j * 2.4)
+            mid = d * u(0.23, 0.72) + up * u(0.49, 1.36)
+            shaft(up * -0.1, mid, 0.14, base, 6, 0.097)
+            for i in range(3):
+                e = radial(i * 2.09)
+                tip = mid + e * u(0.22, 0.51) + up * u(0.28, 0.64)
+                shaft(mid, tip, 0.088, base, 6, 0.047)
+                for k in range(2):
+                    f = radial(k * 3.1 + i)
+                    t = tip + f * 0.151 + up * u(0.2, 0.41)
+                    shaft(tip, t, 0.053, top, 5, 0.042)
+                    gem(t, 0.059, 0.084, top)
+        bake(name)
+    for j in range(13):
+        d = radial(0.36 + j * 0.203)
+        p = V((d.x, 0, d.z))
+        for k in [1, -1]:
+            root = V((0, 0.18, -0.58))
+            t = root + V(
+                (
+                    d.x * 0.926,
+                    d.z * (0.78 if k == 1 else 0.14),
+                    d.z * (0.72 if k == 1 else 1.19),
+                )
+            )
+            mid = root.lerp(t, 0.54) + up * (0.19 * k)
+            shaft(root, mid, 0.063, "d6abc3", 6, 0.092)
+            shaft(mid, t, 0.092, pick(["f1e3cf", "c6b1ce", "ffcda9"]), 6, 0.121)
+    oval((0, 0.413, 0.25), 0.224, 0.22, 0.22, "75f4fe")
+    bake("Scallop")
+    for i in range(5):
+        d = radial(i * tau / 5)
+        gem(d * 0.044 + up * 0.042, 0.069, 0.043, "b45045")
+        blade(up * 0.037, d * 0.291, d.cross(up) * 0.072, "ea754b")
+    bake("Starfish")
+    for i in range(10):
+        p = radial(i * 2.4) * u(0.27, 1.26)
+        h = u(0.5, 2.56)
+        shaft(p - up * 0.7, p + up * h, 0.391, pick(["312736", "2a2633", "392939"]), 6)
+        shaft(
+            p + up * (h - 0.25),
+            p + up * (h - 0.178),
+            0.399,
+            warm if i % 3 == 0 else "7b2e28",
+            6,
+        )
+    bake("Basalt")
+    for j in range(9):
+        d = radial(j * 2.4)
+        p = d * u(0.25, 0.51)
+        gem(p + up * 0.032, 0.103, 0.076, "9a3522" if j % 4 else warm)
+    bake("Embers")
+
+
+def tree_village():
+    moss = ["335632", "55863d", "729a42", "4a6a35", "84984a"]
+    for name, scale in [("Heartwood", 1.42), ("Nesthouse", 0.88)]:
+        point = up * -0.79
+        for i in range(6):
+            tip = radial(i * 1.14) * 0.38 + up * (i + 1) * 1.26 * scale
+            shaft(
+                point,
+                tip,
+                (1.7 - i * 0.18) * scale,
+                pick(bark),
+                11,
+                (1.56 - i * 0.18) * scale,
+            )
+            point = tip
+        for i in range(11):
+            d = radial(i * 2.4)
+            root = d * 2.3 * scale
+            shaft(up * 2.04 * scale, root, 0.59 * scale, pick(bark), 7, 0.19 * scale)
+            branch = up * u(3.2, 5.2) * scale
+            joint = branch + d * u(1.07, 1.91) * scale + up * 0.79
+            tip = joint + d * 1.01 * scale + up * u(1.17, 1.92)
+            shaft(branch, joint, 0.46 * scale, pick(bark), 7, 0.321 * scale)
+            shaft(joint, tip, 0.319 * scale, pick(bark), 6, 0.139)
+            for k in range(3):
+                cap = tip + radial(k * 2.095) * 0.79
+                oval(cap, 1.26 * scale, 0.876 * scale, 1.14 * scale, pick(moss))
+                leaves(cap + up * 0.69, pick(moss))
+            if i % 2:
+                end = tip - up * u(1.25, 2.54)
+                shaft(tip, end, 0.017, pick(leaf), 4)
+                gem(end, 0.133, 0.242, warm)
+        for i in range(31):
+            d = radial(i * 0.31)
+            h = i * 0.158 + 0.047
+            box(d * 1.85 + up * h, (1.16, 0.114, 0.641), pick(oak), i * 0.31)
+            if i % 2:
+                shaft(
+                    d * 2.32 + up * h, d * 2.32 + up * (h + 0.71), 0.042, pick(oak), 5
+                )
+                gem(d * 2.32 + up * (h + 0.74), 0.081, 0.12, warm)
+        for i in range(2 if name == "Heartwood" else 1):
+            p = V((1.42 * i, 1.96 + i * 2.44, 1.34 - 1.1 * i))
+            shaft(p - up * 0.15, p, 1.61, pick(oak), 12)
+            shaft(p, p + up * 1.39, 1.11, "bc8754", 12)
+            for j in range(10):
+                d = radial(j * tau / 10)
+                shaft(p + d * 1.115 + up * 0.44, p + d * 1.115 + up, 0.108, warm, 6)
+            for j in range(3):
+                shaft(
+                    p + up * (1.31 + j * 0.38),
+                    p + up * (1.79 + j * 0.38),
+                    1.61 - j * 0.47,
+                    pick(moss),
+                    12,
+                    1.05 - j * 0.47,
+                )
+            gem(p + up * 2.78, 0.172, 0.33, brass)
+        bake(name)
+
+
 rng.seed(2473)
 reset()
 garden()
 grove()
 landmarks()
 homes()
+culture()
+reef()
+tree_village()
 export("region_origins")

@@ -26,7 +26,7 @@ static func model(info: Dictionary) -> String:
 	if info.has("kind"):
 		return info.kind
 	var id: String = info.hero_id
-	return {"alden": "hero", "rook": "dps", "mira": "healer"}.get(id, id)
+	return "hero" if id == "alden" else id
 
 
 func spawn(info: Dictionary, enemy: bool) -> void:
@@ -37,6 +37,11 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	rig = load("res://assets/%s.glb" % kind).instantiate()
 	add_child(rig)
 	rig.scale = Vector3.ONE * {"brin": 0.84, "sol": 1.09, "fenn": 0.89, "oren": 1.03}.get(kind, 1.0)
+	if kind == "sol":
+		rig.scale = Vector3(1.48, 1.21, 1.39)
+		anchor_height = 2.79
+	if kind == "oren":
+		anchor_height = 2.67
 	if kind == "brin":
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15

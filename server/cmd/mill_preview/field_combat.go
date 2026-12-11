@@ -52,6 +52,10 @@ func (f *fieldSession) locked(s fieldSkill) bool {
 }
 
 func (f *fieldSession) cast(id string) {
+	if s := f.ancestralAbility(); s.ID == id {
+		f.useHeritage(s)
+		return
+	}
 	for _, skill := range f.rules.Skills {
 		if skill.ID != id {
 			continue
@@ -95,8 +99,8 @@ func (f *fieldSession) finishCast() {
 	level := f.Progress.level()
 	switch id {
 	case "guard":
-		f.Shield = 4
-		f.events = append(f.events, fieldEvent{"0", "0", 0, "guard"})
+		f.Shield = max(4, f.Shield)
+		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":
 		if i := f.injured(f.Progress); i >= 0 {
 			f.Progress.Potions--
@@ -134,6 +138,9 @@ func (f *fieldSession) recall() {
 		}
 	}
 	f.path = nil
+	f.Pool = emberPool{}
+	f.Haste = 0
+	f.Shield = 0
 	f.pending = ""
 	f.engaging = ""
 	f.Target = ""
@@ -167,7 +174,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	power, _, _ := f.bonus(actor)
 	amount = min(e.HP, amount+power)
 	e.HP -= amount
-	f.events = append(f.events, fieldEvent{strconv.Itoa(actor), e.ID, amount, kind})
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind})
 	if e.HP > 0 {
 		return
 	}
@@ -219,7 +226,7 @@ func (f *fieldSession) heal(source, target, amount int) {
 	}
 	event := f.aid(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
-		f.events = append(f.events, fieldEvent{strconv.Itoa(source), strconv.Itoa(target), event.Amount, "mend"})
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend"})
 	}
 }
 
@@ -230,6 +237,7 @@ func (e *foeState) disengage() {
 	e.Status = "Returning"
 	e.endWindup()
 	e.Stun = 0
+	e.Bind = 0
 	e.Hits = 0
 	e.Phase = 1
 	e.Timer = 0
@@ -294,6 +302,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 	}
+	e.Bind = max(0, e.Bind-dt)
 	if e.Stun > 0 {
 		e.Stun -= dt
 		e.Status = "Stunned"
@@ -326,6 +335,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	} else {
 		e.Timer -= dt
 		if e.dist(pos) > 1.55 || !f.mesh.clear(e.point, pos) {
+			if e.Bind > 0 {
+				e.Status = "Rooted"
+				return
+			}
 			e.Status = "Pursuing"
 			e.point = f.mesh.approach(e.point, pos, spec.Speed*dt)
 			return
@@ -368,7 +381,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
-	f.events = append(f.events, fieldEvent{e.ID, strconv.Itoa(victim), amount, "hit"})
+	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"})
 	if f.Progress.HP[f.Leader] > 0 {
 		return false
 	}
@@ -388,6 +401,8 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 
 func (f *fieldSession) fight(dt float64) {
 	f.Elapsed += dt
+	f.Haste = max(0, f.Haste-dt)
+	f.emberTick(dt)
 	if f.Progress.Picked && f.Refill["mint"] > 0 && f.Elapsed >= f.Refill["mint"] {
 		f.Progress.Picked = false
 	}
@@ -427,7 +442,11 @@ func (f *fieldSession) fight(dt float64) {
 	for i := range f.Progress.Size {
 		_, _, regen := f.bonus(i)
 		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
-		f.Attack[i] = max(0, f.Attack[i]-dt)
+		speed := 1.0
+		if f.Haste > 0 {
+			speed = 1.6
+		}
+		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 {
 			continue
 		}

@@ -268,7 +268,7 @@ func _roads() -> void:
 	# Link the centres of adjacent clearings through their shared openings.
 	var zones: Array = []
 	for area in world.areas:
-		if absf(area.x - origin().x) > 88:
+		if area.get("story", "") != story.get("id", "") or area.x > 150:
 			continue
 		var extent := Vector2(area.w, area.d)
 		zones.append(Rect2(world_point(area) - extent / 2, extent))
@@ -511,6 +511,7 @@ func _panel() -> void:
 		for pin in pins:
 			if (
 				pin.site.prop == "gate"
+				or pin.site.id.ends_with("_-2")
 				or frame.get("story", {}).get("action", "") == "use:" + pin.site.id
 			):
 				rows.append(pin.site.id)
@@ -548,7 +549,11 @@ func _panel() -> void:
 			_symbol(box.get_center() - Vector2(78, 0), _badge(site.get("prop", site.kind)))
 			_caption(
 				box.get_center() + Vector2(9, 5),
-				"Track objective" if story and site.prop != "gate" else site.name,
+				(
+					"Track objective"
+					if story and site.prop != "gate" and not site.id.ends_with("_-2")
+					else site.name
+				),
 				14,
 				IVORY,
 				0

@@ -6,6 +6,8 @@ uniform bool foliage;
 uniform bool timber;
 uniform bool ground;
 uniform bool pool;
+uniform bool lava;
+uniform bool reef;
 uniform vec3 subject;
 varying vec3 position;
 varying vec3 axis;
@@ -43,6 +45,23 @@ void fragment(){
 		ALBEDO=mix(vec3(0.009,0.052,0.076),vec3(0.08,0.44,0.46),smoothstep(0.34,0.78,ripples*0.6+caustic*0.4));
 		ROUGHNESS=0.38;
 		SPECULAR=0.09;
+	}
+	if(lava){
+		vec2 stream=position.xz*vec2(0.26,0.33);
+		float crust=texture(grain,stream+vec2(-0.08,0.11)*TIME).r;
+		float heat=texture(grain,stream*0.62+vec2(0.09,-0.05)*TIME+crust*0.31).r;
+		float edge=smoothstep(0.49,0.8,heat+crust*0.12);
+		ALBEDO=vec3(0.065,0.002,0.003);
+		EMISSION=mix(vec3(0.58,0.017,0.0),vec3(1.55,0.58,0.011),edge)*smoothstep(0.31,0.45,crust+heat*0.18);
+		ROUGHNESS=0.8;
+	}
+	if(reef){
+		vec2 uv=position.xz*vec2(0.28,0.36);
+		float a=texture(grain,uv+TIME*vec2(0.038,0.051)+detail*0.11).r;
+		float b=texture(grain,uv*0.71-TIME*vec2(0.027,0.043)).r;
+		float foam=1.0-smoothstep(0.0,0.058,abs(a+b-1.01));
+		EMISSION=vec3(0.032,0.14,0.159)*foam;
+		ROUGHNESS=0.76;
 	}
 	if(!FRONT_FACING) NORMAL = -NORMAL;
 }
