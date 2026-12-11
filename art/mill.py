@@ -102,6 +102,12 @@ for side in (-1, 1):
             y = (j - 41) * 0.205
             lane = abs(y - trail(x))
             bank = min(1, max(0, lane - 1.03))
+            # Set the workbench, raised bed, and herb patch flush with the trail.
+            if side == -1 and (
+                (2.85 < x < 7.65 and 0 < y < 2.55)
+                or (2.62 < x < 4.25 and -2.36 < y < 0)
+            ):
+                bank = 0
             bump = 0.08 + 0.11 * sin(x * 2.5 + y) * cos(y * 2.3)
             z = -0.018 + bank * (bump + u(-0.042, 0.042))
             if x < 1.7:
@@ -161,6 +167,13 @@ for side in (-1, 1):
         if abs(y) < 1.6 or (x > 0 and x < 6.6 and 0 < y < 6):
             continue
         w = u(0.19, 0.91)
+        # Set back the larger boulders from the lane and garden.
+        if -8.1 < x < -2.0 and 0 < y < 3.25:
+            y += 2.1
+        if -4.8 < x < -2.1 and -3.1 < y < 0:
+            y -= 1.4
+        if abs(y) < 1.04 + w * 1.3:
+            y += 0.8 if y > 0 else -0.8
         crag(x, y, -0.1, w, u(0.5, 1.1) * w)
         crag(x + w * 0.7, y - w * 0.3, -0.07, w * 0.42, w * 0.41)
     for j in range(200):
@@ -233,8 +246,10 @@ for i in range(480):
     # Keep the mill steps and the initial player's silhouette clear.
     if 2.26 < x < 5.25 and y > 0:
         x += 3
-    if -5.1 < x < -4 and 1.32 < y < 2.6:
-        x -= 1.7
+    if -7.8 < x < -2.7 and 1.32 < y < 2.8:
+        y += 1.36
+    if -4.3 < x < -2.52 and -2.4 < y < -1.3:
+        y -= 1.03
     origin = V((x, y, 0))
     if i % 5 == 0:
         fern(origin, u(0.33, 0.68))
@@ -347,7 +362,7 @@ def maple(x, y, h, colors):
 
 
 for x, y, h in [
-    (-5.6, 2.65, 4.4),
+    (-5.6, 4.3, 4.4),
     (-2.75, 6.1, 4.3),
     (7.6, 3.45, 4.6),
     (-8.7, 3.2, 4.1),
@@ -385,15 +400,15 @@ for i in range(32):
             face(crown_color, end, end + width, crown + up * 0.93)
 
 for x, y, z in [
-    (-3.35, -1.56, 0.07),
+    (-2.53, -1.57, 0.035),
     (-6.1, -1.7, 0.08),
-    (-5.7, 1.44, 0.06),
-    (-3.3, 1.62, 0.07),
+    (-5.7, 2.73, 0.06),
+    (-2.75, 1.78, 0.01),
     (-2.12, -2.23, 0.35),
     (2, -2.45, 0.27),
     (4.9, -1.96, 0.33),
     (5.82, 1.45, 0.08),
-    (-6.6, 1.47, 0.07),
+    (-7.63, 1.54, 0.02),
     (-4.64, -2.2, 0.33),
     (-1.8, 2.54, 0.17),
     (7.67, 1.78, 0.17),
