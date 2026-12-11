@@ -213,3 +213,34 @@ func TestFieldEngageOrder(t *testing.T) {
 	pulse(f, fieldCommand{Action: "engage:" + id})
 	waitFor(t, f, func() bool { return f.Foes[0].HP < f.Foes[0].MaxHP })
 }
+
+func TestFieldSkillGuidance(t *testing.T) {
+	f := fresh(t)
+	v := f.frame(false)
+	if v.Skills[2].Role != "DPS" || !v.Skills[2].Locked || v.Skills[2].Reason == "" || v.Skills[8].ShortName == "" {
+		t.Fatal(v.Skills)
+	}
+	f.Mana[0] = 0
+	v = f.frame(false)
+	if !v.Skills[0].Locked || !v.Skills[8].Locked || v.Skills[7].Locked {
+		t.Fatal("mana or retreat check")
+	}
+}
+
+func TestFieldRestCannotFarm(t *testing.T) {
+	f := fresh(t)
+	use(t, f, "plot")
+	use(t, f, "mint")
+	for range 3 {
+		use(t, f, "camp")
+		use(t, f, "mint")
+	}
+	if f.Progress.Herbs != 1 || f.Progress.Growth == ripe {
+		t.Fatal("rest farm loop")
+	}
+	f.Elapsed += 30
+	use(t, f, "mint")
+	if f.Progress.Herbs != 2 || f.Progress.Growth != ripe {
+		t.Fatal("failed to regrow")
+	}
+}

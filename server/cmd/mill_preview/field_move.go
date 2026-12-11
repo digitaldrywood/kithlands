@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"strconv"
+	"strings"
 )
 
 func (m navMesh) approach(a, b point, dist float64) point {
@@ -65,13 +66,29 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
-	if site.Kind == "story" && f.Contract != nil {
-		if site.ID == f.contractGoal().ID {
-			return option{ID: site.ID, Label: f.contractStage().Objective}, true
+	if site.Kind == "story" {
+		id := f.soloID()
+		if f.Contract != nil {
+			id = f.Contract.ID
 		}
-		return option{ID: site.ID, Label: site.Name}, site.ID == f.story(f.Contract.ID).stepID(-1)
+		if id == "" {
+			return option{}, false
+		}
+		step, ok := strings.CutPrefix(site.ID, "origin_"+id+"_")
+		if !ok {
+			return option{}, false
+		}
+		opt := option{ID: site.ID, Label: site.Name}
+		if step == "-1" || step == "-2" {
+			return opt, true
+		}
+		if f.Contract != nil {
+			opt.Label = f.contractStage().Objective
+			return opt, site.ID == f.contractGoal().ID
+		}
+		return opt, step == strconv.Itoa(f.Chapters[id])
 	}
-	if site.Kind == "story" || site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
+	if site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}
 	action := site.Kind
@@ -153,18 +170,22 @@ func (f *fieldSession) interact() {
 		if f.useFacility(site, action.ID) {
 			return
 		}
-		size := f.Progress.Size
-		f.apply(&f.Progress, action.ID)
-		if action.ID == "gather" {
-			f.give("mint", f.harvestBonus("Herbalism"))
+		switch action.ID {
+		case "gather":
+			f.apply(&f.Progress, action.ID)
+			extra := f.harvestBonus("Herbalism")
+			f.give("mint", extra)
 			f.practice("Herbalism", 1)
 			f.questItem("mint", 1)
 			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay
-		}
-		if size != f.Progress.Size {
-			f.Members[size] = f.anchor()
-		}
-		if action.ID == "rest" {
+			f.Progress.Message = "Gathered " + strconv.Itoa(1+extra) + " " + f.Herb + ". Regrows over time or after victory."
+		case "rest":
+			// Rest heals, but repeated rests must not reset node timers or count
+			// as chores toward the next harvest.
+			picked := f.Progress.Picked
+			f.rest(&f.Progress)
+			f.Progress.Picked = picked
+			f.Progress.Message = "Party restored."
 			for i := range f.Mana {
 				f.Mana[i] = 100
 			}

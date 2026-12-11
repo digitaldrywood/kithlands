@@ -9,7 +9,7 @@ import (
 
 func TestFieldSurplus(t *testing.T) {
 	f := fresh(t)
-	f.Progress.XP = 500
+	f.Progress.XP = f.rules.Levels[9]
 	f.Seed = 55
 	f.Gold = 200
 	for range 60 {
@@ -64,7 +64,7 @@ func TestFieldSurplus(t *testing.T) {
 func TestFieldTradeLoop(t *testing.T) {
 	for _, id := range []string{"oreblade", "brew"} {
 		f := fresh(t)
-		f.Progress.XP = 500
+		f.Progress.XP = f.rules.Levels[9]
 		f.Gold = 100
 		f.Progress.Potions = 0
 		f.warp(f.place("market").point)

@@ -9,6 +9,7 @@ import (
 )
 
 type storyDef struct {
+	Council                   councilDef
 	ID, Name, Intro           string
 	Resident, Model, Greeting string
 	Points                    []point
@@ -195,7 +196,8 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		return
 	}
 	if id == d.stepID(-2) {
-		f.Progress.Message = d.Resident + " • " + d.Greeting
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.Progress.Message = d.Resident
 		return
 	}
 	if id == d.stepID(-1) {

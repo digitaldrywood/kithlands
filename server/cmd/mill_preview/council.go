@@ -1,0 +1,76 @@
+package main
+
+import "strconv"
+
+type councilDef struct {
+	Question, Response, Item string
+	Answers                  []string
+	Correct                  int
+}
+type answer struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+type councilCard struct {
+	Name     string   `json:"name"`
+	HeroID   string   `json:"hero_id"`
+	Clue     string   `json:"clue"`
+	Question string   `json:"question"`
+	Replies  []answer `json:"replies"`
+	Response string   `json:"response"`
+	Solved   bool     `json:"solved"`
+	Reward   string   `json:"reward"`
+}
+
+func (f *fieldSession) conversation() *councilCard {
+	d := f.story(f.soloID())
+	if d.ID == "" || !f.near(f.place(d.stepID(-2))) {
+		return nil
+	}
+	cfg := d.Council
+	c := &councilCard{HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
+	for _, gear := range f.economy.Equipment {
+		if gear.ID == cfg.Item {
+			c.Reward = gear.Name
+			break
+		}
+	}
+	if c.Solved {
+		c.Response = cfg.Response
+		return c
+	}
+	for i, label := range cfg.Answers {
+		id := d.ID + "-" + strconv.Itoa(i)
+		if f.Marks["tried:"+id] != 0 {
+			c.Response = "Think about our custom and try again."
+			continue
+		}
+		c.Replies = append(c.Replies, answer{ID: id, Label: label})
+	}
+	return c
+}
+
+func (f *fieldSession) reply(action string) {
+	for _, e := range f.Foes {
+		if e.Chasing {
+			return
+		}
+	}
+	c := f.conversation()
+	if c == nil || c.Solved {
+		return
+	}
+	cfg := f.story(c.HeroID).Council
+	for _, a := range c.Replies {
+		if action != "reply:"+a.ID {
+			continue
+		}
+		if a.ID != c.HeroID+"-"+strconv.Itoa(cfg.Correct) {
+			f.questItem("tried:"+a.ID, 1)
+			return
+		}
+		f.questItem("council:"+c.HeroID, 1)
+		f.Progress.Message = c.Name + " • " + f.rollGear(cfg.Item, 1)
+		return
+	}
+}

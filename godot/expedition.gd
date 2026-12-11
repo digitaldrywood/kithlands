@@ -28,6 +28,7 @@ var sky := CanvasLayer.new()
 var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
 var climate := preload("res://field_climate.gd").new()
+var council := preload("res://council.gd").new()
 var curtain := preload("res://story_curtain.gd").new()
 var booted := false
 var path := MeshInstance3D.new()
@@ -88,6 +89,8 @@ func _ready() -> void:
 	notice.text = "Arriving in Kingfisher Vale…"
 	add_child(bag)
 	add_child(curtain)
+	add_child(council)
+	council.ordered.connect(order)
 	bag.ordered.connect(order)
 	if hud.has_signal("journal"):
 		hud.connect("journal", show_bag.bind("quests"))
@@ -134,7 +137,7 @@ func order(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not booted:
+	if not booted or council.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
@@ -334,6 +337,7 @@ func receive(data: Dictionary) -> void:
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs
 	bag.refresh(data)
+	council.refresh(data)
 	curtain.refresh(data)
 	if data.path.is_empty() and not link.intent.has("go"):
 		atlas.waypoint = null
@@ -382,6 +386,9 @@ func play_event(hit: Dictionary) -> void:
 	if hit.get("radius", 0) > 0:
 		powers.play(hit)
 		feedback.cue(280, 580)
+		return
+	if hit.kind == "council":
+		council.show_dialogue()
 		return
 	if hit.kind == "open":
 		for site in world.sites:
@@ -443,7 +450,7 @@ func _process(dt: float) -> void:
 	)
 	if "stick" in hud:
 		link.axis += hud.stick
-	if bag.visible or atlas.expanded:
+	if bag.visible or atlas.expanded or council.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
 	if booted:

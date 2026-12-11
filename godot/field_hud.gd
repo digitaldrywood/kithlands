@@ -252,6 +252,8 @@ func _site_action(option: Dictionary) -> String:
 	var site: Dictionary = sites.get(option.id, {})
 	if site.is_empty():
 		return option.label
+	if site.get("prop", "") == "npc":
+		return "Talk to " + site.name
 	var verb: String = (
 		{
 			"npc": "Talk to",

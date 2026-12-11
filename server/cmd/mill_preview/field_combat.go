@@ -41,14 +41,43 @@ func (f *fieldSession) selectTarget(id string) {
 	}
 }
 
-func (f *fieldSession) locked(s fieldSkill) bool {
-	if s.ID == "retreat" {
-		return false
+// Keep target and cooldown hints separate from hard locks. The player can
+// still cycle to a new target while an ability is waiting for one.
+func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
+	s.Remaining = f.Cooldowns[s.ID]
+	if s.ShortName == "" {
+		s.ShortName = s.Name
 	}
-	if s.ID == "potion" {
-		return f.Progress.Potions == 0
+	if s.Owner < f.Progress.Size {
+		s.Role = f.Company[s.Owner].Role
 	}
-	return s.Owner >= f.Progress.Size || s.Unlock > f.Progress.level() || f.Progress.HP[s.Owner] <= 0
+	target := f.foe(f.Target)
+	switch {
+	case s.Owner >= f.Progress.Size:
+		s.Reason = "Recruit a " + s.Role + " hero."
+	case s.Unlock > f.level():
+		s.Reason = "Unlocks at level " + strconv.Itoa(s.Unlock) + "."
+	case f.Progress.HP[s.Owner] <= 0:
+		s.Reason = f.Company[s.Owner].Name + " is down."
+	case s.ID == "potion" && f.Progress.Potions <= 0:
+		s.Reason = "No potions left."
+	case f.Mana[s.Owner] < float64(s.Cost):
+		s.Reason = "Not enough mana."
+	}
+	s.Locked = s.Reason != ""
+	if !s.Locked {
+		switch {
+		case s.Remaining > 0:
+			s.Reason = s.Name + " is recharging."
+		case f.Casting.Remaining > 0:
+			s.Reason = "Finish casting first."
+		case s.Range > 0 && target == nil:
+			s.Reason = "Select an enemy first."
+		case s.Range > 0 && (f.Members[s.Owner].dist(target.point) > s.Range || !f.mesh.clear(f.Members[s.Owner], target.point)):
+			s.Reason = "Move closer for a clear shot."
+		}
+	}
+	return s
 }
 
 func (f *fieldSession) cast(id string) {
@@ -60,23 +89,12 @@ func (f *fieldSession) cast(id string) {
 		if skill.ID != id {
 			continue
 		}
-		skill = f.ability(skill)
-		target := f.foe(f.Target)
+		skill = f.readiness(f.ability(skill))
 		switch {
-		case f.locked(skill):
-			f.Progress.Message = "Ability unavailable."
-		case f.Casting.Remaining > 0:
-			f.Progress.Message = "Finish casting first."
-		case f.Cooldowns[id] > 0:
-			f.Progress.Message = skill.Name + " is recharging."
-		case f.Mana[skill.Owner] < float64(skill.Cost):
-			f.Progress.Message = "Not enough mana."
+		case skill.Reason != "":
+			f.Progress.Message = skill.Reason
 		case id == "potion" && f.injured(f.Progress) < 0:
 			f.Progress.Message = "Everyone is healthy."
-		case skill.Range > 0 && target == nil:
-			f.Progress.Message = "Select an enemy first."
-		case skill.Range > 0 && (f.Members[skill.Owner].dist(target.point) > skill.Range || !f.mesh.clear(f.Members[skill.Owner], target.point)):
-			f.Progress.Message = "Move closer for a clear shot."
 		default:
 			f.Mana[skill.Owner] -= float64(skill.Cost)
 			f.Cooldowns[id] = skill.Cooldown
@@ -96,7 +114,7 @@ func (f *fieldSession) finishCast() {
 	id, target := f.CastID, f.foe(f.CastTarget)
 	f.Casting = fieldCast{}
 	f.CastID, f.CastTarget = "", ""
-	level := f.Progress.level()
+	level := f.level()
 	switch id {
 	case "guard":
 		f.Shield = max(4, f.Shield)
@@ -118,6 +136,9 @@ func (f *fieldSession) finishCast() {
 		if target != nil {
 			target.endWindup()
 			target.Stun = 2
+			if target.Phase > 1 {
+				target.Stun = .8
+			}
 			target.Timer = 1.5
 			f.hit(target, tank, 4+level, id)
 		}
@@ -163,7 +184,7 @@ func (f *fieldSession) recall() {
 
 func (f *fieldSession) power() int {
 	m := f.member(f.Progress, tank)
-	return 2 + f.Progress.level() + m.STR/6 + m.WeaponPower/3
+	return 2 + f.level() + m.STR/6 + m.WeaponPower/3
 }
 
 func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
@@ -453,7 +474,7 @@ func (f *fieldSession) fight(dt float64) {
 		role := f.roleOrder(f.Company[i].Role)
 		if role == healer {
 			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Home == nil || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
-				f.heal(i, ally, 7+f.Progress.level())
+				f.heal(i, ally, 7+f.level())
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
 				continue
@@ -471,11 +492,11 @@ func (f *fieldSession) fight(dt float64) {
 				f.Attack[i] = cadence
 			}
 		case role == striker && distance < 8 && f.Mana[i] >= 4:
-			f.hit(target, i, 7+f.Progress.level()*2, "spark")
+			f.hit(target, i, 7+f.level()*2, "spark")
 			f.Mana[i] -= 4
 			f.Attack[i] = 1.85
 		case role == healer && distance < 7:
-			power := 4 + f.Progress.level()
+			power := 4 + f.level()
 			if f.Home != nil {
 				power += 6
 			}
@@ -493,7 +514,7 @@ func (f *fieldSession) fight(dt float64) {
 
 func (f *fieldSession) awardXP(n int) {
 	s := &f.Progress
-	level := s.level()
+	level := f.level()
 	s.XP += n
 	for _, id := range f.Lineup[:s.Size] {
 		f.gainMastery(id, n)
@@ -501,13 +522,13 @@ func (f *fieldSession) awardXP(n int) {
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
 			if hp > 0 {
-				f.Home.HP[i] += hpPerLevel * (s.level() - level)
+				f.Home.HP[i] += hpPerLevel * (f.level() - level)
 			}
 		}
 	}
 	for i := range s.Size {
 		if s.HP[i] > 0 {
-			s.HP[i] += hpPerLevel * (s.level() - level)
+			s.HP[i] += hpPerLevel * (f.level() - level)
 		}
 	}
 	f.dirty = true

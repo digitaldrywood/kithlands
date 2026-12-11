@@ -8,7 +8,8 @@
     "roads": [[0, 1], [1, 2], [1, 3], [1, 4]],
     "resident": "Ferryman Ivo",
     "model": "Trader",
-    "greeting": "When the river is too high for boats, we pull a rope from the watchtower. That knot on your wrist is my family."
+    "greeting": "When the river is too high for boats, we pull a rope from the watchtower. That knot on your wrist is my family.",
+    "council": {"question": "The ford is gone and there’s a child on the far bank. What do we use?", "answers": ["The watchtower rope", "An empty flour sack", "The ferry bell"], "correct": 0, "response": "One knot for every family. Tonight your knot held.", "item": "sunrise"}
   },
   {
     "id": "rook",
@@ -19,7 +20,8 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]],
     "resident": "Coalkin Ash",
     "model": "Miner",
-    "greeting": "We never sell the first apple. We bury it under a new hearth to keep the old orchard close."
+    "greeting": "We never sell the first apple. We bury it under a new hearth to keep the old orchard close.",
+    "council": {"question": "The kiln is cold. This coal is the last one in the valley. Where does it belong?", "answers": ["In the foreman’s kiln", "In my travelling jar", "Under the oldest living root"], "correct": 2, "response": "A kiln warms one house. The mother tree will light a hundred.", "item": "shard"}
   },
   {
     "id": "mira",
@@ -30,7 +32,8 @@
     "roads": [[0, 1], [1, 2], [1, 3], [2, 5], [5, 4], [3, 6], [6, 4]],
     "resident": "Well singer Lyra",
     "model": "Weaver",
-    "greeting": "Every spring has its own note. Hear the hollow one? That well needs tending."
+    "greeting": "Every spring has its own note. Hear the hollow one? That well needs tending.",
+    "council": {"question": "Two fountains sing. One sounds clear and high, one low and hollow. Where do we start?", "answers": ["The high one", "The hollow one", "Leave both until dusk"], "correct": 1, "response": "Listen closely. Beneath that empty note is a buried channel.", "item": "feather"}
   },
   {
     "id": "brin",
@@ -41,7 +44,8 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [2, 6]],
     "resident": "Carver Tarn",
     "model": "Miner",
-    "greeting": "The first stone is for our table. The second is for the empty chair beside it."
+    "greeting": "The first stone is for our table. The second is for the empty chair beside it.",
+    "council": {"question": "We have an extra slab from the first cut. Who gets a seat?", "answers": ["The eldest miner", "The richest trader", "Someone still missing"], "correct": 2, "response": "Leave a place for the absent. No shift is forgotten.", "item": "bracken"}
   },
   {
     "id": "kest",
@@ -52,7 +56,8 @@
     "roads": [[0, 1], [1, 2], [1, 3], [3, 5], [5, 4], [2, 6]],
     "resident": "Roost mother Sen",
     "model": "Hermit",
-    "greeting": "Watch the falcon’s tail. A fan means wind. A narrow line means prey."
+    "greeting": "Watch the falcon’s tail. A fan means wind. A narrow line means prey.",
+    "council": {"question": "The falcon folds its tail and drops fast. Which signal do you send?", "answers": ["She has spotted prey", "Shelter from the wind", "Call the fledglings home"], "correct": 0, "response": "Two whistles. The ground scouts are moving already.", "item": "starfall"}
   },
   {
     "id": "fenn",
@@ -63,7 +68,8 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1], [0, 5], [5, 6], [6, 1]],
     "resident": "Blower Pip",
     "model": "Trader",
-    "greeting": "My mark is a curl of smoke. Even a shattered bottle carries a piece of its maker."
+    "greeting": "My mark is a curl of smoke. Even a shattered bottle carries a piece of its maker.",
+    "council": {"question": "A medicine bottle broke. How can we tell which apprentice sealed it?", "answers": ["Read the paper label", "Look for their bubble pattern", "Taste the contents"], "correct": 1, "response": "Three small bubbles and one large. I sealed that vial myself.", "item": "lantern"}
   },
   {
     "id": "vara",
@@ -74,7 +80,8 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 5], [5, 6], [6, 4], [5, 1]],
     "resident": "Scribe Vey",
     "model": "Warden",
-    "greeting": "A signature lasts until the ice melts. That is why the rich keep their ledgers underground."
+    "greeting": "A signature lasts until the ice melts. That is why the rich keep their ledgers underground.",
+    "council": {"question": "A flood is coming. How do we keep the names of the missing?", "answers": ["Set the tablets by the fire", "Lower them into the cold vault", "Wash off the ink"], "correct": 1, "response": "Ice kept their names safe. We will speak them until they come home.", "item": "night"}
   },
   {
     "id": "oren",
@@ -85,7 +92,8 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 5], [5, 4], [2, 6], [6, 7], [7, 4]],
     "resident": "Boatwright Nel",
     "model": "Weaver",
-    "greeting": "A reed island grows with the family. When a child is born we plant a ring around the house."
+    "greeting": "A reed island grows with the family. When a child is born we plant a ring around the house.",
+    "council": {"question": "A child has joined the household. What do we add to the island?", "answers": ["A circle of reeds", "A stone boundary", "A copper weather vane"], "correct": 0, "response": "The island will grow with the child. Take this cutting from my own branch.", "item": "linden"}
   },
   {
     "id": "sol",
@@ -96,6 +104,7 @@
     "roads": [[0, 1], [1, 2], [2, 3], [3, 5], [5, 4], [0, 6], [6, 7], [7, 4]],
     "resident": "Bell keeper Vos",
     "model": "Hermit",
-    "greeting": "The common flame remembers the hands that warmed it. Yours is still there."
+    "greeting": "The common flame remembers the hands that warmed it. Yours is still there.",
+    "council": {"question": "A traveller shivers outside the gate. Our cloister has no kindling left. What do we offer?", "answers": ["A jar of ash", "A piece of cold gold", "A share of our warmth"], "correct": 2, "response": "Now you understand why we keep one flame for the whole order.", "item": "stonecut"}
   }
 ]}

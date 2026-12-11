@@ -312,7 +312,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	}
 	quality = min(quality, len(e.Rarities)-1)
 	m.Rarity = e.Rarities[quality]
-	m.Level = f.Progress.level()
+	m.Level = f.level()
 	m.Quantity = 1
 	m.ID = fmt.Sprintf("gear-%d", f.Serial)
 	m.Value = 6 + quality*7 + m.Level

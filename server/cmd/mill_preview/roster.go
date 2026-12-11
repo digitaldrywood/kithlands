@@ -290,6 +290,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 // Skill bindings are stable across swaps. Resolve each role to its current
 // party index so a healer can be the only adventurer or the second recruit.
 func (f *fieldSession) ability(s fieldSkill) fieldSkill {
+	s.Role = f.heroes[s.Owner].Role
 	switch s.ID {
 	case "potion", "retreat":
 		s.Owner = f.Leader

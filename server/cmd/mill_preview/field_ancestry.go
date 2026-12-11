@@ -20,8 +20,7 @@ type emberPool struct {
 func (f *fieldSession) ancestralAbility() ancestralSkill {
 	s := f.rules.Ancestry[f.Lineup[f.Leader]]
 	s.Owner = f.Leader
-	s.Remaining = f.Cooldowns[s.ID]
-	s.Locked = f.locked(s.fieldSkill)
+	s.fieldSkill = f.readiness(s.fieldSkill)
 	return s
 }
 
@@ -29,24 +28,8 @@ func (f *fieldSession) ancestralAbility() ancestralSkill {
 // cooldown follows its own id across leader changes.
 func (f *fieldSession) useHeritage(s ancestralSkill) {
 	target := f.foe(f.Target)
-	switch {
-	case s.Locked:
-		f.Progress.Message = "Ability unavailable."
-		return
-	case f.Casting.Remaining > 0:
-		f.Progress.Message = "Finish casting first."
-		return
-	case s.Remaining > 0:
-		f.Progress.Message = s.Name + " is recharging."
-		return
-	case f.Mana[f.Leader] < float64(s.Cost):
-		f.Progress.Message = "Not enough mana."
-		return
-	case s.Range > 0 && target == nil:
-		f.Progress.Message = "Select an enemy first."
-		return
-	case s.Range > 0 && (f.anchor().dist(target.point) > s.Range || !f.mesh.clear(f.anchor(), target.point)):
-		f.Progress.Message = "Move closer for a clear shot."
+	if s.Reason != "" {
+		f.Progress.Message = s.Reason
 		return
 	}
 	owner := f.Leader
@@ -78,7 +61,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			if s.ID == "moonwell" {
 				f.Mana[i] = min(100, f.Mana[i]+float64(s.Strength))
 			} else {
-				f.heal(owner, i, s.Strength+f.Progress.level())
+				f.heal(owner, i, s.Strength+f.level())
 			}
 		}
 	case "caldera":
@@ -104,7 +87,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 					e.point = f.mesh.slide(e.point, delta.mul(2.8/length))
 				}
 			}
-			f.hit(e, owner, s.Strength+f.Progress.level(), "attack")
+			f.hit(e, owner, s.Strength+f.level(), "attack")
 		}
 	}
 }
@@ -128,7 +111,7 @@ func (f *fieldSession) emberTick(dt float64) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.HP > 0 && !e.Returning && e.dist(pool.Center) <= s.Radius && f.mesh.clear(pool.Center, e.point) {
-			f.hit(e, pool.Owner, s.Strength+f.Progress.level(), "attack")
+			f.hit(e, pool.Owner, s.Strength+f.level(), "attack")
 			if pool.Ticks == 0 && pool.Hero == "" {
 				return
 			}

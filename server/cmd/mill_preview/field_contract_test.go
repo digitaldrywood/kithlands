@@ -14,7 +14,7 @@ func contractParty(t *testing.T, id string) *fieldSession {
 	f.unlock(id)
 	f.swap(id)
 	f.Chapters = map[string]int{id: len(f.story(id).Steps)}
-	f.Progress.XP = 120
+	f.Progress.XP = f.rules.Levels[5]
 	f.Progress.Weave = 2
 	f.rest(&f.Progress)
 	f.rollGear("stonecut", 1)
@@ -37,7 +37,7 @@ func runContract(t *testing.T, d contractDef, tier int) {
 	f := contractParty(t, d.ID)
 	if tier > 1 {
 		f.questItem("contract:"+d.ID, tier-1)
-		f.Progress.XP = 216
+		f.Progress.XP = f.rules.Levels[9]
 		f.Progress.Weave = 4
 		f.rest(&f.Progress)
 		for _, id := range []string{"bracken", "starfall", "linden"} {

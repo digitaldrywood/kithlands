@@ -1,0 +1,319 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// A complete playthrough using the same commands and server clock as the
+// client. No position changes, XP grants or inventory shortcuts. This is a
+// lower-bound pacing check, not a measurement of human reading or exploration.
+type campaign struct {
+	relaxed                                   bool
+	t                                         *testing.T
+	f                                         *fieldSession
+	v                                         fieldFrame
+	actions, ticks, combat, encounters, downs int
+	low                                       int
+	walked                                    float64
+}
+
+func (c *campaign) tick(action string) {
+	before := c.f.anchor()
+	v := pulse(c.f, fieldCommand{Action: action})
+	c.ticks++
+	if action != "" {
+		c.actions++
+	}
+	if v.Combat {
+		c.combat++
+		if !c.v.Combat {
+			c.encounters++
+		}
+	}
+	if d := c.f.anchor().dist(before); d < 1 {
+		c.walked += d
+	}
+	for i, m := range v.Party {
+		if m.HP == 0 && i < len(c.v.Party) && c.v.Party[i].HP > 0 {
+			c.downs++
+		}
+		c.low = min(c.low, 100*m.HP/m.MaxHP)
+	}
+	c.v = v
+}
+func (c *campaign) turn(action string) {
+	c.tick(action)
+	idle := 8
+	if c.relaxed {
+		idle = 14
+	}
+	for range idle {
+		c.tick("")
+	}
+}
+func (c *campaign) fight() {
+	v := c.v
+	if v.Remaining > 0 {
+		c.turn("")
+		return
+	}
+	heavy := false
+	for _, e := range v.Enemies {
+		if e.ID == v.Target {
+			heavy = e.Remaining > 0
+			break
+		}
+	}
+	urgent := false
+	for _, m := range v.Party {
+		if m.HP > 0 && m.HP*2 < m.MaxHP {
+			urgent = true
+		}
+	}
+	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {
+		s := v.Skills[slot]
+		if c.relaxed && slot == 4 && c.actions%2 == 1 {
+			continue
+		}
+		if s.Locked || s.Reason != "" {
+			continue
+		}
+		if (slot == 4 || slot == 1) && !heavy {
+			continue
+		}
+		if (slot == 3 || slot == 6) && !urgent {
+			continue
+		}
+		c.turn(s.ID)
+		return
+	}
+	c.turn("")
+}
+func (c *campaign) fail(reason string) {
+	c.t.Helper()
+	c.t.Fatalf("%s at %.1fs %v, %q / %q, target %q, HP %v, pending %s", reason, c.f.Elapsed, c.f.anchor(), c.v.Objective, c.v.Message, c.f.Target, c.f.Progress.HP, c.f.pending)
+}
+func (c *campaign) visit(id string) {
+	c.t.Helper()
+	issued := false
+	for range 180 {
+		if (id == "vault_seal" && c.f.anchor().X > 285) || (id == "vault_return" && c.f.anchor().X < 150) || (id == "gateway" && c.f.anchor().X > 150) {
+			return
+		}
+		if c.v.Combat {
+			issued = false
+			c.fight()
+			continue
+		}
+		if c.f.pending != "" {
+			c.turn("")
+			continue
+		}
+		if issued {
+			if c.v.Message == "No path to that site." {
+				c.fail("unreachable " + id)
+			}
+			return
+		}
+		c.turn("use:" + id)
+		issued = true
+	}
+	c.fail("timeout visiting " + id)
+}
+func (c *campaign) mission(kind, id string) {
+	c.t.Helper()
+	c.turn(kind + ":" + id)
+	if c.v.Story.ID != id {
+		c.fail("cannot enter " + id)
+	}
+	for range 360 {
+		switch {
+		case c.v.Story.ID == "":
+			if kind == "story" && c.f.Chapters[id] < len(c.f.story(id).Steps) || kind == "contract" && c.f.Marks["contract:"+id] < 1 {
+				c.fail("defeat in " + kind + " " + id)
+			}
+			return
+		case c.v.Combat:
+			c.fight()
+		case c.f.pending != "" || c.v.Remaining > 0 || c.f.Contract != nil && c.f.Contract.Delay > 0:
+			c.turn("")
+		default:
+			c.turn(c.v.Story.Action)
+		}
+	}
+	c.fail("timeout in " + kind + " " + id)
+}
+func (c *campaign) claim(id string) {
+	c.t.Helper()
+	c.turn("quest:" + id)
+	if !c.f.done(id) {
+		c.fail("unclaimed " + id)
+	}
+}
+func (c *campaign) report(label string) {
+	c.t.Helper()
+	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold)
+}
+
+func TestFieldCampaign(t *testing.T)        { runFieldCampaign(t, false) }
+func TestFieldCampaignRelaxed(t *testing.T) { runFieldCampaign(t, true) }
+func runFieldCampaign(t *testing.T, relaxed bool) {
+	if testing.Short() {
+		t.Skip("full campaign")
+	}
+	// A freshly created expedition provides a fixed layout seed. The simulation
+	// never uses the local desktop save, even if the launcher is running.
+	g := testGame(t)
+	tmp := filepath.Join(t.TempDir(), "campaign.json")
+	initial, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	initial.Seed = 2048
+	initial.Foes = nil // Regenerate the first patrol positions using that same seed.
+	if err = initial.save(tmp); err != nil {
+		t.Fatal(err)
+	}
+	f, err := g.newField(fieldShared, tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &campaign{relaxed: relaxed, t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
+	c.visit("plot")
+	c.visit("mint")
+	for _, h := range f.heroes[:3] {
+		c.mission("story", h.ID)
+	}
+	c.report("Founding party")
+	c.visit("plot")
+	c.visit("bench")
+	c.turn("make:coat")
+	if f.Progress.Weave < 1 {
+		c.fail("failed to weave")
+	}
+	c.visit("mint")
+	c.visit("millrace")
+	c.visit("warden")
+	c.claim("letter")
+	c.claim("watch")
+	c.visit("hearth")
+	c.turn("make:broth")
+	c.visit("warden")
+	c.claim("soup")
+	c.visit("market")
+	c.turn("buy:mint")
+	c.turn("buy:sage")
+	c.turn("buy:iron")
+	c.turn("buy:iron")
+	c.visit("smith")
+	c.turn("make:oreblade")
+	if f.Trades["Blacksmithing"] == 0 {
+		c.fail("failed to forge")
+	}
+	c.turn("equip:" + f.Equipment[len(f.Equipment)-1].ID)
+	c.visit("distillery")
+	c.turn("make:brew")
+	c.visit("well")
+	c.visit("farm")
+	c.visit("orchard")
+	c.visit("herbbed")
+	c.visit("farmer")
+	c.claim("brew")
+	c.visit("apiary")
+	c.visit("apple")
+	c.visit("moss")
+	c.visit("abbey")
+	c.visit("cache")
+	c.visit("farm")
+	c.visit("orchard")
+	c.visit("herbbed")
+	c.visit("hermit")
+	c.claim("nettle")
+	c.visit("crossing")
+	c.visit("iron")
+	c.visit("shaft")
+	c.claim("mine")
+	c.claim("smith")
+	c.visit("silver")
+	c.visit("crystal")
+	c.report("Valley trades")
+	c.visit("gateway")
+	c.visit("dawn")
+	c.visit("strongbox")
+	c.visit("dusk")
+	c.visit("reliquary")
+	c.visit("vault_seal")
+	for _, e := range c.v.Enemies {
+		if e.Kind == "boss" {
+			c.turn("engage:" + e.ID)
+			break
+		}
+	}
+	for range 130 {
+		if f.Progress.BossWins == 1 {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+		} else {
+			c.turn("")
+		}
+	}
+	if f.Progress.BossWins != 1 {
+		c.fail("queen survived")
+	}
+	c.report("Belfry")
+	c.visit("vault_return")
+	c.visit("shaft")
+	c.claim("bells")
+	c.visit("hermit")
+	c.claim("cache")
+	c.visit("warden")
+	c.claim("queen")
+	c.visit("market")
+	c.turn("buy:flax")
+	c.visit("farmer")
+	c.claim("cloth")
+	c.visit("camp")
+	for _, h := range f.heroes[3:] {
+		c.mission("story", h.ID)
+	}
+	c.report("All origins")
+	contracts := 0
+	for _, h := range f.heroes {
+		c.visit("camp")
+		c.turn("swap:" + h.ID)
+		if !relaxed {
+			c.turn("mastery:" + h.ID + ":valor")
+		}
+		c.mission("contract", h.ID)
+		contracts++
+		if contracts == 5 {
+			c.report("Five contracts")
+		}
+	}
+	for _, p := range c.v.Professions {
+		if p.Level == 1 && p.XP == 0 {
+			c.fail("unused profession: " + p.Name)
+		}
+	}
+	for _, quest := range f.questBook {
+		if !f.done(quest.ID) {
+			c.fail("unfinished quest: " + quest.ID)
+		}
+	}
+	c.report("All first contracts")
+	if !c.relaxed {
+		for _, h := range f.heroes {
+			c.visit("camp")
+			c.turn("swap:" + h.ID)
+			c.mission("contract", h.ID)
+			if f.Marks["contract:"+h.ID] != 2 {
+				c.fail("repeat failed " + h.ID)
+			}
+		}
+		c.report("All second contracts")
+	}
+}

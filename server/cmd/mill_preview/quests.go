@@ -29,6 +29,7 @@ type journalEntry struct {
 	Done        bool   `json:"done"`
 }
 type questView struct {
+	Council  *councilCard   `json:"council,omitempty"`
 	Quests   []journalEntry `json:"quests"`
 	Dialogue string         `json:"dialogue"`
 }
@@ -80,6 +81,7 @@ func (f *fieldSession) progress(q questDef) int {
 	return f.Marks[q.Event]
 }
 func (f *fieldSession) questFrame(frame *fieldFrame) {
+	frame.Council = f.conversation()
 	inside := f.anchor().X > 150
 	for _, q := range f.questBook {
 		if !f.done(q.After) {
@@ -112,6 +114,13 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		if !row.Done {
 			row.Action = "use:" + dest.ID
 			row.Label = "Go to " + dest.Name
+			if dest.Kind == "dungeon" {
+				row.Label = dest.Name
+			}
+			if f.soloID() != "" || f.Contract != nil {
+				row.Action = ""
+				row.Label = "Available in the Vale"
+			}
 			if f.near(npc) {
 				if frame.Dialogue == "" || row.Ready {
 					frame.Dialogue = q.Description

@@ -9,7 +9,7 @@ func belfryTrial(t *testing.T, level int) (*fieldSession, *foeState) {
 	f.unlock("mira")
 	f.Progress.Wins = 7
 	f.Progress.Battles = 7
-	f.Progress.XP = (level - 1) * 24
+	f.Progress.XP = f.rules.Levels[level-1]
 	f.Seed = 100
 	f.rollGear("stonecut", 1)
 	f.Equipment[0].Equipped = true
@@ -85,6 +85,58 @@ func TestFieldBelfryBalance(t *testing.T) {
 			if !active && level <= 8 && e.HP == 0 {
 				t.Error("idle low-level party should struggle")
 			}
+		}
+	}
+}
+
+// Deliberately isolate the boss here. The full campaign test covers walking
+// into this room through actual story, vault and navigation commands.
+func TestFieldBelfryTeams(t *testing.T) {
+	if testing.Short() {
+		t.Skip("party matrix")
+	}
+	heroes := fresh(t).heroes
+	var roles [3][]string
+	for i, h := range heroes {
+		for j, role := range heroes[:3] {
+			if h.Role == role.Role {
+				roles[j] = append(roles[j], heroes[i].ID)
+			}
+		}
+	}
+	for _, relaxed := range []bool{false, true} {
+		won, downs, tries := 0, 0, 0
+		low := 100
+		elapsed := 0.0
+		for _, a := range roles[0] {
+			for _, b := range roles[1] {
+				for _, d := range roles[2] {
+					f, e := belfryTrial(t, 6)
+					f.warp(f.rules.Spawn)
+					for _, id := range []string{a, b, d} {
+						f.unlock(id)
+						f.swap(id)
+					}
+					f.warp(e.add(point{-1.4, 0}))
+					c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxed: relaxed}
+					for f.Elapsed < 100 && c.v.Combat {
+						c.fight()
+					}
+					tries++
+					downs += c.downs
+					low = min(low, c.low)
+					if e.HP == 0 {
+						won++
+						elapsed += f.Elapsed
+					} else {
+						t.Logf("relaxed=%t wipe: %v after %.1fs", relaxed, f.Lineup, f.Elapsed)
+					}
+				}
+			}
+		}
+		t.Logf("relaxed=%t wins=%d/%d downs=%d min HP %d%% mean winning time %.1fs", relaxed, won, tries, downs, low, elapsed/float64(max(1, won)))
+		if !relaxed && won < tries {
+			t.Error("an attentive party should succeed")
 		}
 	}
 }

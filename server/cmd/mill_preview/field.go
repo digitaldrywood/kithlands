@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -38,6 +39,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
 		return nil, err
 	}
+	if err = f.checkLevels(); err != nil {
+		return nil, err
+	}
 	for _, hero := range f.heroes {
 		s := f.rules.Ancestry[hero.ID]
 		if s.ID == "" || s.Cooldown <= 0 || s.Seconds <= 0 || s.Radius <= 0 {
@@ -51,7 +55,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	initial := state{Version: 1, Size: 1, Potions: 2}
 	g.rest(&initial)
-	f.expedition = expedition{Version: 2, Progress: initial, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
+	f.expedition = expedition{fieldGrowth: fieldGrowth{CurveVersion: 1}, Version: 2, Progress: initial, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
 	if err = f.buildVault(dir, path); err != nil {
 		return nil, err
 	}
@@ -128,12 +132,21 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		old.EnemyHP = 0
 		old.Message = "Welcome back to camp."
 		f.Progress = old
+		f.CurveVersion = 0
+		if err = f.migrateLevels(&f.expedition); err != nil {
+			return nil, err
+		}
 		f.Masteries = nil
 		f.fieldRoster = fieldRoster{}
 		if err = f.loadRoster(&f.fieldRoster, old.Size); err != nil {
 			return nil, err
 		}
 	case 2:
+		if err = f.migrateLevels(&saved); err != nil {
+			return nil, err
+		}
+		f.fieldGrowth = saved.fieldGrowth
+		f.Progress = saved.Progress
 		if err = f.loadRoster(&saved.fieldRoster, saved.Progress.Size); err != nil {
 			return nil, err
 		}
@@ -147,7 +160,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		check := saved.Progress
 		check.Wins = max(check.Wins, check.Size-1)
 		check.Battles = max(check.Battles, check.Wins)
-		if !f.valid(check) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
+		if check.XP < 0 || !f.valid(f.stats(check)) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
 			return nil, errors.New("invalid field save")
 		}
 		// Reconcile by stable id when art and patrol positions change.
@@ -301,6 +314,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.contractAction(id)
 	} else if strings.HasPrefix(c.Action, "story:") {
 		f.storyAction(c.Action)
+	} else if strings.HasPrefix(c.Action, "reply:") {
+		f.reply(c.Action)
 	} else if strings.HasPrefix(c.Action, "quest:") {
 		f.questAction(c.Action)
 	} else if strings.Contains(c.Action, ":") {
@@ -338,7 +353,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
 	frame := fieldFrame{fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
-		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: s.level(), XP: s.XP, Gold: f.Gold,
+		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
 	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
@@ -372,10 +387,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Combat = frame.Combat || e.Chasing
 	}
 	for i, skill := range frame.Skills {
-		skill = f.ability(skill)
-		frame.Skills[i] = skill
-		frame.Skills[i].Remaining = f.Cooldowns[skill.ID]
-		frame.Skills[i].Locked = f.locked(skill)
+		frame.Skills[i] = f.readiness(f.ability(skill))
 	}
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	for _, site := range f.world.Sites {
@@ -386,6 +398,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 	}
+	slices.SortStableFunc(frame.Nearby, func(a, b fieldOption) int {
+		return cmp.Compare(f.anchor().dist(f.place(a.ID).point), f.anchor().dist(f.place(b.ID).point))
+	})
 	switch {
 	case frame.Combat:
 		frame.Objective = "Watch enemy casts • Guard or interrupt"

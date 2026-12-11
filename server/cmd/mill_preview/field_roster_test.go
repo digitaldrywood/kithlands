@@ -137,3 +137,45 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 		})
 	}
 }
+
+func TestFieldActiveObjective(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	check := func(want string) {
+		t.Helper()
+		n := 0
+		for _, s := range f.world.Sites {
+			if s.Kind != "story" {
+				continue
+			}
+			if _, ok := f.siteAction(s); ok {
+				if s.ID != d.stepID(-1) && s.ID != d.stepID(-2) && s.ID != want {
+					t.Fatal("stale objective", s.ID)
+				}
+				n++
+			}
+		}
+		if n != 3 {
+			t.Fatal("expected resident, exit and objective", n)
+		}
+	}
+	pulse(f, fieldCommand{Action: "story:alden"})
+	check(d.stepID(0))
+	use(t, f, d.stepID(-2))
+	if f.Chapters["alden"] != 0 {
+		t.Fatal("resident advanced story")
+	}
+	use(t, f, d.stepID(0))
+	check(d.stepID(1))
+	f = contractParty(t, "alden")
+	f.contractAction("alden")
+	check(f.contractGoal().ID)
+	use(t, f, d.stepID(-2))
+	if f.Contract.Index != 0 || f.Contract.Wave != 0 {
+		t.Fatal("resident advanced contract")
+	}
+	use(t, f, d.stepID(-1))
+	if f.Contract != nil {
+		t.Fatal("contract exit failed")
+	}
+}

@@ -54,6 +54,9 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	ShortName   string  `json:"short_name"`
+	Role        string  `json:"role"`
+	Reason      string  `json:"reason"`
 	ID          string  `json:"id"`
 	Name        string  `json:"name"`
 	Icon        string  `json:"icon"`
@@ -69,6 +72,7 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Levels   []int
 	Mastery  masteryRules
 	Ancestry map[string]ancestralSkill
 	Origin   struct{ Health, Damage float64 }
@@ -136,6 +140,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	NextLevelXP int `json:"next_level_xp"`
 	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`
@@ -181,6 +186,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	fieldGrowth
 	Masteries map[string]masteryTrack
 	Haste     float64
 	Pool      emberPool

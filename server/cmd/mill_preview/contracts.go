@@ -211,6 +211,10 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	if f.Contract == nil {
 		return false
 	}
+	if d := f.story(f.Contract.ID); s.ID == d.stepID(-2) {
+		f.Progress.Message = d.Resident + " • " + d.Greeting
+		return true
+	}
 	if s.ID == f.story(f.Contract.ID).stepID(-1) {
 		f.contractAction("leave")
 		return true
@@ -241,7 +245,7 @@ func (f *fieldSession) spawnWave() {
 			continue
 		}
 		spec := f.rules.Foes[kind]
-		level := min(8, 2+c.Tier+f.Progress.level()/3)
+		level := min(8, 2+c.Tier+f.level()/3)
 		hp := spec.HP + 50 + level*11 + 25*(c.Tier-1)
 		name := spec.Name
 		if stage.Elite != "" {
