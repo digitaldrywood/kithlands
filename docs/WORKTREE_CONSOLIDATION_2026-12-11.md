@@ -48,3 +48,16 @@ General remote CI uses self-hosted runners, with no registered repository
 runner. Old visual reruns failed at setup after ubuntu-latest moved beyond
 pinned Playwright support. The integrated branch retains PR #339's supported
 ubuntu-24.04 pin and no-upload workflow; fresh hosted checks run separately.
+
+Final local gates: full Go race suite passed (API package 568.286 seconds),
+DB integration passed and dropped its isolated database, and all 22 targeted
+browser cases passed: 13 navigation/spell/loadout/map cases plus nine saved-build
+recovery and gathering/crafting cases. Crafted equipment survived save/load
+and real battle at 1440, 610, 390 and 800 pixel widths. Twelve walk atlases
+passed their native geometry contract. Current hosted visual run: 48864506574.
+
+Inspected integration proof includes the 390px hint map and spell screen,
+all eight saved-build confirmation/pending/failure/recovery screenshots in
+client/tmp/review-builds-failure-1797019268029, and crafted gear/gem/battle
+proof in client/tmp/gathering-1797019278263. These remain local, not Actions
+artifact uploads.
