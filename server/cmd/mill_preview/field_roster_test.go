@@ -21,7 +21,7 @@ func TestFieldSoloHeroes(t *testing.T) {
 			}
 			var signature fieldSkill
 			for _, s := range v.Skills {
-				if s.Name == h.Signature {
+				if s.Basic && s.UpgradeName == h.Signature {
 					signature = s
 					break
 				}
@@ -53,23 +53,12 @@ func TestFieldSoloHeroes(t *testing.T) {
 			if f.Cooldowns[signature.ID] <= 0 {
 				t.Fatal("did not cast")
 			}
-			switch h.Trait {
-			case "leech", "spring", "bloom":
+			if h.Role == f.heroes[healer].Role {
 				if f.Progress.HP[0] <= before {
-					t.Fatal("no healing")
+					t.Fatal("no single heal")
 				}
-			case "frost":
-				if e.Stun <= 0 {
-					t.Fatal("no freeze")
-				}
-			case "ward", "barrier":
-				if f.Shield <= 0 {
-					t.Fatal("no guard")
-				}
-			default:
-				if e.HP >= 90 {
-					t.Fatal("no damage")
-				}
+			} else if e.HP >= 90 {
+				t.Fatal("no damage")
 			}
 			f.unlock(h.ID)
 			f.endSolo()

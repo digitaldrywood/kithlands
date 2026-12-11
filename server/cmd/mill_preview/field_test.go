@@ -107,7 +107,7 @@ func TestFieldSelectionAndClock(t *testing.T) {
 	if f.Target != "" {
 		t.Fatal(f.Target)
 	}
-	f.Progress.XP = 30
+	f.Progress.XP = f.rules.Levels[2]
 	f.Foes[0].point = f.anchor().add(point{1, 0})
 	f.Foes[0].Hits = 1
 	f.Foes[0].Chasing = true

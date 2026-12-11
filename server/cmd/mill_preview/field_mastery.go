@@ -36,6 +36,9 @@ func (f *fieldSession) checkMastery() error {
 		return fmt.Errorf("missing mastery thresholds")
 	}
 	for _, h := range f.heroes {
+		if h.Passive.Profession != "" && !slices.Contains(f.economy.Professions, h.Passive.Profession) {
+			return fmt.Errorf("invalid ancestry profession for %s", h.ID)
+		}
 		if !slices.Contains(f.economy.Professions, r.Professions[h.ID]) {
 			return fmt.Errorf("missing profession for %s", h.ID)
 		}
@@ -129,6 +132,12 @@ func (f *fieldSession) harvestBonus(profession string) int {
 // The highest active Guild specialist mentors the entire company.
 func (f *fieldSession) practice(profession string, n int) int {
 	xp := n + f.guildRank(profession)
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		if f.hero(id).Passive.Profession == profession {
+			xp++
+			break
+		}
+	}
 	f.Trades[profession] += xp
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if f.rules.Mastery.Professions[id] == profession {

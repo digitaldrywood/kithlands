@@ -34,8 +34,8 @@ func TestFieldMastery(t *testing.T) {
 	use(t, f, "plot")
 	f.Elapsed += 30
 	use(t, f, "plot")
-	if f.Progress.Crops != 2 || f.Trades["Farming"] != 5 {
-		t.Fatal("missing guild bonus")
+	if f.Progress.Crops != 2 || f.Trades["Farming"] != 6 {
+		t.Fatal("missing guild or River calendar bonus")
 	}
 	path := filepath.Join(t.TempDir(), "save.json")
 	if err := f.save(path); err != nil {

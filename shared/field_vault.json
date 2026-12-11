@@ -7,11 +7,11 @@
   ],
   "branches":[
     [
-      {"id":"loom","kind":"forge","name":"The Copper Loom","enemy":"goblin","level":4},
+      {"id":"loom","kind":"forge","name":"The Copper Loom","enemy":"goblin","level":4,"pack":[{"id":"lookout","kind":"bat","x":-1.6,"z":1,"to_x":1.6,"to_z":1,"level":3}]},
       {"id":"dawn","kind":"shrine","name":"The First Watch","enemy":"wolf","level":5,"site":{"id":"dawn","kind":"sigil","name":"Dawn bell","z":-3}}
     ],
     [
-      {"id":"pool","kind":"cistern","name":"Flooded Cloister","enemy":"slime","level":5},
+      {"id":"pool","kind":"cistern","name":"Flooded Cloister","enemy":"slime","level":5,"pack":[{"id":"mirror","kind":"slime","x":-1.6,"z":-1,"to_x":1.6,"to_z":-1,"level":4}]},
       {"id":"dusk","kind":"shrine","name":"The Last Watch","enemy":"bat","level":6,"site":{"id":"dusk","kind":"sigil","name":"Dusk bell","z":3}}
     ],
     [{"id":"toll","kind":"forge","name":"The Tollhouse","enemy":"goblin","level":5,"site":{"id":"strongbox","kind":"chest","name":"Toll keeper’s chest","x":3}}],

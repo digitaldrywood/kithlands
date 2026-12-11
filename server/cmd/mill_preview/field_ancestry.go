@@ -97,7 +97,7 @@ func (f *fieldSession) emberTick(dt float64) {
 	if pool.Ticks <= 0 {
 		return
 	}
-	if pool.Owner < 0 || pool.Owner >= f.Progress.Size || pool.Hero != f.Lineup[pool.Owner] {
+	if !f.signatures() || f.level() < f.rules.Ancestry[pool.Hero].Unlock || pool.Owner < 0 || pool.Owner >= f.Progress.Size || pool.Hero != f.Lineup[pool.Owner] {
 		*pool = emberPool{}
 		return
 	}

@@ -45,6 +45,7 @@ func (f *fieldSession) selectTarget(id string) {
 // Keep target and cooldown hints separate from hard locks. The player can
 // still cycle to a new target while an ability is waiting for one.
 func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
+	s.MinParty = max(s.MinParty, 1)
 	s.Remaining = f.Cooldowns[s.ID]
 	if s.ShortName == "" {
 		s.ShortName = s.Name
@@ -58,6 +59,12 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 		s.Reason = "Recruit a " + s.Role + " hero."
 	case s.Unlock > f.level():
 		s.Reason = "Unlocks at level " + strconv.Itoa(s.Unlock) + "."
+	case s.MinParty > f.Progress.Size:
+		s.Reason = "Requires a full party."
+	}
+	s.Learned = s.Reason == ""
+	switch {
+	case !s.Learned:
 	case f.Progress.HP[s.Owner] <= 0:
 		s.Reason = f.Company[s.Owner].Name + " is down."
 	case s.ID == "potion" && f.Progress.Potions <= 0:
@@ -72,6 +79,8 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 			s.Reason = s.Name + " is recharging."
 		case f.Casting.Remaining > 0:
 			s.Reason = "Finish casting first."
+		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
+			s.Reason = "Everyone is healthy."
 		case s.Range > 0 && target == nil:
 			s.Reason = "Select an enemy first."
 		case s.Range > 0 && (f.Members[s.Owner].dist(target.point) > s.Range || !f.mesh.clear(f.Members[s.Owner], target.point)):
@@ -257,6 +266,7 @@ func (f *fieldSession) heal(source, target, amount int) {
 	if source == f.roleIndex(healer) {
 		p, _, _ := f.bonus(source)
 		amount += p / 2
+		amount += f.hero(f.Lineup[source]).Passive.Healing
 	}
 	event := f.aid(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
@@ -320,6 +330,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
+		if p.Group != "" {
+			for j, ally := range f.Foes {
+				if ally.Chasing && f.world.Patrols[j].Group == p.Group {
+					spec.Aggro = max(8, spec.Aggro)
+					break
+				}
+			}
+		}
 		if e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
 			f.patrol(i, dt)
 			return
@@ -423,7 +441,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if heavy {
 		amount *= 2
 	}
-	if f.Shield > 0 {
+	if f.guarded(victim) {
 		amount = max(1, amount/4)
 	}
 	amount = min(amount, f.Progress.HP[victim])

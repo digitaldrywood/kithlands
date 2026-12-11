@@ -25,6 +25,7 @@ type fieldSite struct {
 }
 
 type patrol struct {
+	Group string `json:"group,omitempty"`
 	point
 	ID    string  `json:"id"`
 	Kind  string  `json:"kind"`
@@ -54,29 +55,40 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
-	ShortName   string  `json:"short_name"`
-	Role        string  `json:"role"`
-	Reason      string  `json:"reason"`
-	ID          string  `json:"id"`
-	Name        string  `json:"name"`
-	Icon        string  `json:"icon"`
-	Description string  `json:"description"`
-	Owner       int     `json:"owner"`
-	Cost        int     `json:"cost"`
-	Cooldown    float64 `json:"cooldown"`
-	Remaining   float64 `json:"remaining"`
-	Duration    float64 `json:"duration"`
-	Range       float64 `json:"range"`
-	Unlock      int     `json:"unlock_level"`
-	Locked      bool    `json:"locked"`
+	Basic              bool    `json:"basic"`
+	Learned            bool    `json:"learned"`
+	AOE                bool    `json:"aoe"`
+	MinParty           int     `json:"min_party"`
+	UpgradeParty       int     `json:"upgrade_party"`
+	UpgradeLevel       int     `json:"upgrade_level"`
+	UpgradeName        string  `json:"upgrade_name"`
+	UpgradeDescription string  `json:"upgrade_description"`
+	Upgraded           bool    `json:"upgraded"`
+	ShortName          string  `json:"short_name"`
+	Role               string  `json:"role"`
+	Reason             string  `json:"reason"`
+	ID                 string  `json:"id"`
+	Name               string  `json:"name"`
+	Icon               string  `json:"icon"`
+	Description        string  `json:"description"`
+	Owner              int     `json:"owner"`
+	Cost               int     `json:"cost"`
+	Cooldown           float64 `json:"cooldown"`
+	Remaining          float64 `json:"remaining"`
+	Duration           float64 `json:"duration"`
+	Range              float64 `json:"range"`
+	Unlock             int     `json:"unlock_level"`
+	Locked             bool    `json:"locked"`
 }
 
 type fieldRules struct {
-	Levels   []int
-	Mastery  masteryRules
-	Ancestry map[string]ancestralSkill
-	Origin   struct{ Health, Damage float64 }
-	Traits   map[string]struct {
+	SignatureLevel int                   `json:"signature_level"`
+	BasicSkills    map[string]fieldSkill `json:"basic_skills"`
+	Levels         []int
+	Mastery        masteryRules
+	Ancestry       map[string]ancestralSkill
+	Origin         struct{ Health, Damage float64 }
+	Traits         map[string]struct {
 		Icon, Description string
 		Power             int
 		Interval          float64

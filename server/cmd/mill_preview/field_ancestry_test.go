@@ -6,7 +6,10 @@ func TestFieldAncestry(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		t.Run(h.ID, func(t *testing.T) {
 			f := fresh(t)
+			f.unlock("rook")
+			f.unlock("mira")
 			f.unlock(h.ID)
+			f.awardXP(f.rules.Levels[5])
 			f.swap(h.ID)
 			leader := f.roleIndex(f.roleOrder(h.Role))
 			v := pulse(f, fieldCommand{Leader: &leader})

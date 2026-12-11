@@ -140,3 +140,28 @@ func TestFieldBelfryTeams(t *testing.T) {
 		}
 	}
 }
+
+func TestFieldVaultPacks(t *testing.T) {
+	f := fresh(t)
+	count := 0
+	for i, p := range f.world.Patrols {
+		if p.Group == "" || p.Group != p.ID {
+			continue
+		}
+		count++
+		f.warp(p.add(point{2.8, 0}))
+		pulse(f, fieldCommand{})
+		if !f.Foes[i].Chasing || !f.Foes[i+1].Chasing {
+			t.Fatalf("%s pack failed to engage", p.ID)
+		}
+		for _, member := range f.world.Patrols[i : i+2] {
+			if !f.mesh.clear(member.point, point{member.ToX, member.ToZ}) {
+				t.Fatal("blocked patrol", member.ID)
+			}
+		}
+		f.recall()
+	}
+	if count != 2 {
+		t.Fatal("expected two vault packs", count)
+	}
+}

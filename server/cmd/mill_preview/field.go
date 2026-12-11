@@ -323,6 +323,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.contractAction(id)
 	} else if strings.HasPrefix(c.Action, "story:") {
 		f.storyAction(c.Action)
+	} else if strings.HasPrefix(c.Action, "class:") {
+		f.changeClass(strings.TrimPrefix(c.Action, "class:"))
 	} else if strings.HasPrefix(c.Action, "frontier:") {
 		f.frontierAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
@@ -388,7 +390,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		status := ""
 		if m.HP <= 0 {
 			status = "Down"
-		} else if f.Shield > 0 {
+		} else if f.guarded(i) {
 			status = "Guarded"
 		}
 		p, a, _ := f.bonus(i)

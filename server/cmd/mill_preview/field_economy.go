@@ -273,7 +273,10 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 	if f.count(f.rescue.Reward.ID) > 0 {
 		mana++
 	}
-	power = f.rules.Traits[f.hero(id).Trait].Power
+	h := f.hero(id)
+	power = f.rules.Traits[h.Trait].Power + h.Passive.Power
+	armor += h.Passive.Armor
+	mana += h.Passive.Mana
 	if f.Masteries[id].Path == "valor" {
 		rank := f.masteryRank(id)
 		power += 2 * rank

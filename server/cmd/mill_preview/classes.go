@@ -1,0 +1,131 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+type classCard struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Signature   string `json:"signature"`
+	Role        string `json:"role"`
+	Description string `json:"description"`
+}
+
+// The nine original careers are the teaching templates. Only career fields
+// transfer. Ancestry, origin, trades and earned progress stay with the hero.
+func (f *fieldSession) specialize(h fieldHero, path string) fieldHero {
+	if path == "" {
+		return h
+	}
+	for _, t := range f.heroes {
+		if t.Trait == path {
+			h.Description = t.Description
+			h.ClassID, h.Class, h.Title, h.Role, h.Trait, h.Signature = path, t.Class, t.Title, t.Role, t.Trait, t.Signature
+			return h
+		}
+	}
+	return fieldHero{}
+}
+
+func (f *fieldSession) initClasses() error {
+	known := map[string]bool{}
+	for i, h := range f.heroes {
+		if len(h.Paths) < 2 || len(h.Paths) >= len(f.heroes) || h.Paths[0] != h.Trait || known[h.Trait] {
+			return fmt.Errorf("invalid classes for %s", h.ID)
+		}
+		known[h.Trait] = true
+		h.ClassID = h.Trait
+		if err := h.Passive.describe(); err != nil {
+			return err
+		}
+		for j, path := range h.Paths {
+			t := f.specialize(h, path)
+			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
+				return fmt.Errorf("invalid class %q for %s", path, h.ID)
+			}
+			h.Classes = append(h.Classes, classCard{path, t.Title, t.Signature, t.Role, t.Description})
+		}
+		f.heroes[i] = h
+	}
+	return nil
+}
+
+func (f *fieldSession) validateChoices(choices map[string]string) error {
+	for id, path := range choices {
+		if !slices.Contains(f.hero(id).Paths, path) {
+			return fmt.Errorf("invalid class choice for %s", id)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) changeClass(action string) {
+	id, path, _ := strings.Cut(action, ":")
+	h := f.hero(id)
+	if !f.canSwap() {
+		f.Progress.Message = "Choose a class at camp."
+		return
+	}
+	if !slices.Contains(h.Paths, path) {
+		f.Progress.Message = "That class is unavailable."
+		return
+	}
+	if h.ClassID == path {
+		return
+	}
+	if f.ClassChoices == nil {
+		f.ClassChoices = map[string]string{}
+	}
+	f.ClassChoices[id] = path
+	h = f.hero(id)
+	f.Progress.Message = h.Name + " • " + h.Title
+	f.dirty = true
+	if !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+		return
+	}
+	// Keep other active members whenever their roles still fit, then draw
+	// from the reserve. The chosen hero has priority over the previous role holder.
+	anchor, lead := f.anchor(), f.Lineup[f.Leader]
+	var roles [3]string
+	offer := func(candidate string) {
+		if !f.unlocked(candidate) {
+			return
+		}
+		role := f.roleOrder(f.hero(candidate).Role)
+		if role >= 0 && roles[role] == "" {
+			roles[role] = candidate
+		}
+	}
+	offer(id)
+	for _, member := range f.Lineup[:f.Progress.Size] {
+		offer(member)
+	}
+	for _, candidate := range f.heroes {
+		offer(candidate.ID)
+	}
+	f.Lineup = [3]string{}
+	f.Progress.Size = 0
+	f.Leader = 0
+	for _, member := range roles {
+		if member == "" {
+			continue
+		}
+		i := f.Progress.Size
+		f.Lineup[i] = member
+		if member == lead {
+			f.Leader = i
+		}
+		f.Progress.Size++
+	}
+	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.resetActions()
+	f.Progress.HP = [3]int{}
+	for i := range f.Progress.Size {
+		f.Members[i] = anchor
+		f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
+		f.Mana[i] = 100
+	}
+}

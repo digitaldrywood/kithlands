@@ -10,6 +10,12 @@ import (
 )
 
 type fieldHero struct {
+	Paths        []string     `json:"paths,omitempty"`
+	Classes      []classCard  `json:"classes"`
+	ClassID      string       `json:"class_id"`
+	LineageSkill string       `json:"lineage_skill"`
+	LineageLevel int          `json:"lineage_level"`
+	Passive      fieldPassive `json:"passive"`
 	masteryView
 	Ancestry    string `json:"ancestry"`
 	Homeland    string `json:"homeland"`
@@ -33,9 +39,10 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
-	Lineup   [3]string
-	Unlocked map[string]bool
-	Home     *homeTeam
+	ClassChoices map[string]string `json:"class_choices,omitempty"`
+	Lineup       [3]string
+	Unlocked     map[string]bool
+	Home         *homeTeam
 }
 
 func (f *fieldSession) initRoster(dir string) error {
@@ -59,12 +66,12 @@ func (f *fieldSession) initRoster(dir string) error {
 		}
 		unique[h.ID] = true
 	}
-	return nil
+	return f.initClasses()
 }
 func (f *fieldSession) hero(id string) fieldHero {
 	for _, h := range f.heroes {
 		if h.ID == id {
-			return h
+			return f.specialize(h, f.ClassChoices[id])
 		}
 	}
 	return fieldHero{}
@@ -91,6 +98,10 @@ func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
 	if n < 1 || n > 3 {
 		return errors.New("invalid party size")
 	}
+	if err := f.validateChoices(r.ClassChoices); err != nil {
+		return err
+	}
+	f.ClassChoices = r.ClassChoices
 	if r.Unlocked == nil {
 		r.Unlocked = map[string]bool{}
 	}
@@ -277,6 +288,10 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	v.CanSwap = f.canSwap()
 	v.Roster = slices.Clone(f.heroes)
 	for i, h := range v.Roster {
+		v.Roster[i] = f.hero(h.ID)
+		lineage := f.rules.Ancestry[h.ID]
+		v.Roster[i].LineageSkill = lineage.Name
+		v.Roster[i].LineageLevel = lineage.Unlock
 		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
@@ -290,12 +305,16 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 // Skill bindings are stable across swaps. Resolve each role to its current
 // party index so a healer can be the only adventurer or the second recruit.
 func (f *fieldSession) ability(s fieldSkill) fieldSkill {
-	s.Role = f.heroes[s.Owner].Role
+	hero := f.heroes[s.Owner]
+	s.Role = hero.Role
 	switch s.ID {
 	case "potion", "retreat":
 		s.Owner = f.Leader
 		return s
 	case "guard", "interrupt":
+		if s.ID == "guard" {
+			s.AOE = f.signatures()
+		}
 		if f.Home != nil {
 			s.Owner = 0
 			return s
@@ -304,26 +323,47 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 	i := f.roleIndex(s.Owner)
 	if i < 0 {
 		s.Owner = enemyID
-		return s
+	} else {
+		s.Owner = i
+		hero = f.hero(f.Lineup[i])
 	}
-	s.Owner = i
-	switch s.ID {
-	case "slash", "spark", "mend":
-		hero := f.hero(f.Lineup[i])
+	if basic, ok := f.rules.BasicSkills[s.ID]; ok {
 		s.Name = hero.Signature
 		if mod, ok := f.rules.Traits[hero.Trait]; ok {
 			s.Icon = mod.Icon
 			s.Description = mod.Description
 		}
-		if f.Home != nil {
-			s.Unlock = 1
+		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
+		s.UpgradeLevel, s.UpgradeParty = f.rules.SignatureLevel, enemyID
+		s.Upgraded = f.signatures() && i >= 0
+		if !s.Upgraded {
+			s.Basic = true
+			s.Name, s.Description, s.Icon = basic.Name, basic.Description, s.ID
+			s.Cost, s.Cooldown, s.Duration = basic.Cost, basic.Cooldown, basic.Duration
+		} else {
+			switch hero.Trait {
+			case "cleave", "chain", "spring", "barrier", "bloom", "ward":
+				s.AOE = true
+			}
 		}
 	}
 	return s
 }
+
+func (f *fieldSession) signatures() bool {
+	return f.Home == nil && f.Progress.Size == enemyID && f.level() >= f.rules.SignatureLevel
+}
+func (f *fieldSession) guarded(i int) bool { return f.Shield > 0 && (i == tank || f.signatures()) }
+
 func (f *fieldSession) castMend(level int) {
 	i := f.roleIndex(healer)
 	if i < 0 || f.Progress.HP[i] <= 0 {
+		return
+	}
+	if !f.signatures() {
+		if target := f.injured(f.Progress); target >= 0 {
+			f.heal(i, target, 10+level)
+		}
 		return
 	}
 	trait := f.hero(f.Lineup[i]).Trait
@@ -350,6 +390,10 @@ func (f *fieldSession) castSpark(target *foeState, level int) {
 	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
 		return
 	}
+	if !f.signatures() {
+		f.hit(target, i, 14+2*level, "spark")
+		return
+	}
 	switch f.hero(f.Lineup[i]).Trait {
 	case "chain":
 		f.hit(target, i, 19+3*level, "spark")
@@ -372,6 +416,10 @@ func (f *fieldSession) castSlash(target *foeState) {
 	if target == nil {
 		return
 	}
+	if !f.signatures() {
+		f.hit(target, tank, 8+f.power(), "slash")
+		return
+	}
 	switch f.hero(f.Lineup[tank]).Trait {
 	case "ward":
 		f.Shield = max(f.Shield, 1.6)
@@ -390,7 +438,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 	}
 }
 
-func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int, solo bool) bool {
+func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 	last := -1
 	gap := false
 	for i, id := range team {
@@ -406,7 +454,7 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int, solo b
 		}
 		h := f.hero(id)
 		role := f.roleOrder(h.Role)
-		if role <= last || i == 0 && !solo && role != tank || hp[i] < 0 {
+		if role <= last || hp[i] < 0 {
 			return false
 		}
 		last = role
@@ -416,12 +464,12 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int, solo b
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
 	if s.Gold < 0 || s.Elapsed < 0 || s.Serial < 0 || s.Progress.Wins < 0 || s.Progress.Battles < s.Progress.Wins || s.Progress.EnemyHP != 0 ||
-		!f.validLineup(s.Lineup, s.Leader, s.Progress.HP, s.Home != nil) {
+		!f.validLineup(s.Lineup, s.Leader, s.Progress.HP) {
 		return errors.New("invalid expedition progress")
 	}
 	if s.Home != nil {
 		h := s.Home
-		if s.Progress.Size != 1 || !f.validLineup(h.Lineup, h.Leader, h.HP, false) || h.HP[h.Leader] == 0 || h.Cooldowns == nil {
+		if s.Progress.Size != 1 || !f.validLineup(h.Lineup, h.Leader, h.HP) || h.HP[h.Leader] == 0 || h.Cooldowns == nil {
 			return errors.New("invalid home party")
 		}
 	}

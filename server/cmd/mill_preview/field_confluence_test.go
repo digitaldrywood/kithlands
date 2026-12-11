@@ -106,3 +106,63 @@ func TestFieldArchiveWard(t *testing.T) {
 		t.Fatal("missing memory drain")
 	}
 }
+
+func TestFieldConfluenceResumeEveryStation(t *testing.T) {
+	if testing.Short() {
+		t.Skip("full rescue replay")
+	}
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.Battles = 2
+	f.Progress.Wins = 2
+	f.Progress.BossWins = 1
+	f.awardXP(f.rules.Levels[9])
+	v := pulse(f, fieldCommand{Action: "frontier:go"})
+	c := campaign{t: t, f: f, v: v, low: 100}
+	path := filepath.Join(t.TempDir(), "checkpoints.json")
+	saved := map[string]bool{}
+	for range 800 {
+		if !c.v.Frontier.Active {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+			continue
+		}
+		if c.f.pending != "" || c.v.Remaining > 0 {
+			c.turn("")
+			continue
+		}
+		cp := c.v.Frontier.Checkpoint
+		if !saved[cp] {
+			before := c.v.Frontier
+			if err := c.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			c.f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.turn("frontier:leave")
+			c.turn("frontier:go")
+			if c.v.Frontier.NextSite != before.NextSite || c.v.Frontier.Checkpoint != cp || !c.f.near(c.f.place(cp)) {
+				c.fail("checkpoint did not resume")
+			}
+			if c.f.frontierSite(c.f.place("cf18")); c.v.Frontier.NextSite != "cf18" && c.f.Rescue.Index != before.Stage-1 {
+				c.fail("skipped directly to reward")
+			}
+			saved[cp] = true
+		}
+		c.turn(c.v.Frontier.Action)
+	}
+	if !c.v.Frontier.Done || len(saved) != 5 || c.f.count("reefglass") != 1 {
+		c.fail("checkpoint playthrough")
+	}
+	before := c.f.Gold
+	c.turn("frontier:go")
+	if c.f.Rescue.Active || c.f.Gold != before || c.f.count("reefglass") != 1 {
+		t.Fatal("reward replay")
+	}
+}

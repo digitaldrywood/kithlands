@@ -1,11 +1,200 @@
 [
-  {"id": "alden", "name": "Alden", "class": "warrior", "role": "Tank", "title": "Mill Warden", "signature": "Crescent", "trait": "cleave", "description": "Stand between the wheel and the creatures from the eastern bank. A sweeping strike keeps packs at bay.", "ancestry": "Riverfolk Human", "culture": "Mill families keep night watch in turns. Each watch cord bears a knot for every family on the river.", "homeland": "Kingfisher Weir"},
-  {"id": "rook", "name": "Rook", "class": "cinder", "role": "DPS", "title": "Ember Mage", "signature": "Wildfire", "trait": "flame", "description": "Rescue the last living embers of an orchard burned by thieves. Cast scorching fire from range.", "ancestry": "Lava Cinderkin", "culture": "Born inside basalt shells, the Cinderkin carry molten sap from the oldest tree to light each new family hearth.", "homeland": "Ashfall Orchard"},
-  {"id": "mira", "name": "Mira", "class": "mender", "role": "Healer", "title": "Springkeeper", "signature": "Springwell", "trait": "spring", "description": "Lift the blight on the spring garden. Restore the whole company in one cast.", "ancestry": "Brightleaf Elf", "culture": "Springkeepers grow their homes around wells. Their healers learn the names of every plant before they take a patient.", "homeland": "Briarwell Garden"},
-  {"id": "brin", "name": "Brin", "class": "brawler", "role": "Tank", "title": "Stonebreaker", "signature": "Granite fist", "trait": "ward", "description": "Hold the quarry pass while the shift escapes. Turn a heavy strike into protection.", "ancestry": "Cragborn Dwarf", "culture": "Quarry clans share a table carved from the first stone of each hall. Even the youngest voices count in council.", "homeland": "Splitstone Pass"},
-  {"id": "kest", "name": "Kest", "class": "wayfarer", "role": "DPS", "title": "Pine Hunter", "signature": "Ricochet", "trait": "chain", "description": "Track a stolen clutch of eggs through the high pines. A ranged strike jumps between enemies.", "ancestry": "Skyrill Birdfolk", "culture": "Cliff roosts are governed by falconers. A fledgling’s first flight marks the start of the trading year.", "homeland": "The High Pines"},
-  {"id": "fenn", "name": "Fenn", "class": "mender", "role": "Healer", "title": "Field Alchemist", "signature": "Glass veil", "trait": "barrier", "description": "Rebuild the lost antidote from a ruined apothecary. Combine healing and a protective barrier.", "ancestry": "Tideglass Merfolk", "culture": "Undersea guilds grow their glasshouses from coral. An apprentice signs each medicine with a pattern of tiny air bubbles.", "homeland": "Glasshouse Hollow"},
-  {"id": "vara", "name": "Vara", "class": "rogue", "role": "DPS", "title": "Frostblade", "signature": "Cold snap", "trait": "frost", "description": "Break a smuggling ring in the fogbound ruins. Chill the enemy to halt its attacks.", "ancestry": "Rime Elf", "culture": "Ice scribes keep promises in frozen ledgers. A thaw can set a debtor free or erase a family from history.", "homeland": "The Veiled Court"},
-  {"id": "oren", "name": "Oren", "class": "wayfarer", "role": "Healer", "title": "Fen Druid", "signature": "Briar bloom", "trait": "bloom", "description": "Bring the moonfen reeds back into flower. Healing magic also harms nearby enemies.", "ancestry": "Reedhart Treant", "culture": "Treant elders grow their own villages, weaving roots into bridges and listening to the marsh through the soles of their feet.", "homeland": "Moonfen Crossing"},
-  {"id": "sol", "name": "Sol", "class": "warrior", "role": "Tank", "title": "Dusk Knight", "signature": "Eclipse", "trait": "leech", "description": "Find the lost vow below the monastery. Sustain the front line by draining life from a foe.", "ancestry": "Nightforged Ogre", "culture": "The ogres of the cloister temper gold in volcanic springs. At dusk each knight gives a measure of warmth to the common flame.", "homeland": "The Drowned Cloister"}
+  {
+    "id": "alden",
+    "name": "Alden",
+    "class": "warrior",
+    "role": "Tank",
+    "title": "Mill Warden",
+    "signature": "Crescent",
+    "trait": "cleave",
+    "description": "A sweeping strike keeps packs at bay.",
+    "ancestry": "Riverfolk Human",
+    "culture": "Mill families keep night watch in turns. Each watch cord bears a knot for every family on the river.",
+    "homeland": "Kingfisher Weir",
+    "passive": {
+      "name": "River calendar",
+      "profession": "Farming"
+    },
+    "paths": [
+      "cleave",
+      "chain",
+      "spring"
+    ]
+  },
+  {
+    "id": "rook",
+    "name": "Rook",
+    "class": "cinder",
+    "role": "DPS",
+    "title": "Ember Mage",
+    "signature": "Wildfire",
+    "trait": "flame",
+    "description": "Cast scorching fire from range.",
+    "ancestry": "Lava Cinderkin",
+    "culture": "Born inside basalt shells, the Cinderkin carry molten sap from the oldest tree to light each new family hearth.",
+    "homeland": "Ashfall Orchard",
+    "passive": {
+      "name": "Coal heart",
+      "power": 1
+    },
+    "paths": [
+      "flame",
+      "ward",
+      "leech"
+    ]
+  },
+  {
+    "id": "mira",
+    "name": "Mira",
+    "class": "mender",
+    "role": "Healer",
+    "title": "Springkeeper",
+    "signature": "Springwell",
+    "trait": "spring",
+    "description": "Restore the whole company in one cast.",
+    "ancestry": "Brightleaf Elf",
+    "culture": "Springkeepers grow their homes around wells. Their healers learn the names of every plant before they take a patient.",
+    "homeland": "Briarwell Garden",
+    "passive": {
+      "name": "Dew touch",
+      "healing": 1
+    },
+    "paths": [
+      "spring",
+      "chain",
+      "bloom"
+    ]
+  },
+  {
+    "id": "brin",
+    "name": "Brin",
+    "class": "brawler",
+    "role": "Tank",
+    "title": "Stonebreaker",
+    "signature": "Granite fist",
+    "trait": "ward",
+    "description": "Turn a heavy strike into protection.",
+    "ancestry": "Cragborn Dwarf",
+    "culture": "Quarry clans share a table carved from the first stone of each hall. Even the youngest voices count in council.",
+    "homeland": "Splitstone Pass",
+    "passive": {
+      "name": "Stone sense",
+      "profession": "Mining"
+    },
+    "paths": [
+      "ward",
+      "cleave",
+      "flame"
+    ]
+  },
+  {
+    "id": "kest",
+    "name": "Kest",
+    "class": "wayfarer",
+    "role": "DPS",
+    "title": "Pine Hunter",
+    "signature": "Ricochet",
+    "trait": "chain",
+    "description": "A ranged strike jumps between enemies.",
+    "ancestry": "Skyrill Birdfolk",
+    "culture": "Cliff roosts are governed by falconers. A fledgling’s first flight marks the start of the trading year.",
+    "homeland": "The High Pines",
+    "passive": {
+      "name": "Far sight",
+      "profession": "Fishing"
+    },
+    "paths": [
+      "chain",
+      "frost",
+      "bloom"
+    ]
+  },
+  {
+    "id": "fenn",
+    "name": "Fenn",
+    "class": "mender",
+    "role": "Healer",
+    "title": "Field Alchemist",
+    "signature": "Glass veil",
+    "trait": "barrier",
+    "description": "Combine healing and a protective barrier.",
+    "ancestry": "Tideglass Merfolk",
+    "culture": "Undersea guilds grow their glasshouses from coral. An apprentice signs each medicine with a pattern of tiny air bubbles.",
+    "homeland": "Glasshouse Hollow",
+    "passive": {
+      "name": "Tidal lore",
+      "profession": "Alchemy"
+    },
+    "paths": [
+      "barrier",
+      "spring",
+      "frost"
+    ]
+  },
+  {
+    "id": "vara",
+    "name": "Vara",
+    "class": "rogue",
+    "role": "DPS",
+    "title": "Frostblade",
+    "signature": "Cold snap",
+    "trait": "frost",
+    "description": "Chill the enemy to halt its attacks.",
+    "ancestry": "Rime Elf",
+    "culture": "Ice scribes keep promises in frozen ledgers. A thaw can set a debtor free or erase a family from history.",
+    "homeland": "The Veiled Court",
+    "passive": {
+      "name": "Cold focus",
+      "mana": 1
+    },
+    "paths": [
+      "frost",
+      "leech",
+      "barrier"
+    ]
+  },
+  {
+    "id": "oren",
+    "name": "Oren",
+    "class": "wayfarer",
+    "role": "Healer",
+    "title": "Fen Druid",
+    "signature": "Briar bloom",
+    "trait": "bloom",
+    "description": "Healing magic also harms nearby enemies.",
+    "ancestry": "Reedhart Treant",
+    "culture": "Treant elders grow their own villages, weaving roots into bridges and listening to the marsh through the soles of their feet.",
+    "homeland": "Moonfen Crossing",
+    "passive": {
+      "name": "Root lore",
+      "profession": "Herbalism"
+    },
+    "paths": [
+      "bloom",
+      "cleave",
+      "ward"
+    ]
+  },
+  {
+    "id": "sol",
+    "name": "Sol",
+    "class": "warrior",
+    "role": "Tank",
+    "title": "Dusk Knight",
+    "signature": "Eclipse",
+    "trait": "leech",
+    "description": "Sustain the front line by draining life from a foe.",
+    "ancestry": "Nightforged Ogre",
+    "culture": "The ogres of the cloister temper gold in volcanic springs. At dusk each knight gives a measure of warmth to the common flame.",
+    "homeland": "The Drowned Cloister",
+    "passive": {
+      "name": "Iron hide",
+      "armor": 1
+    },
+    "paths": [
+      "leech",
+      "ward",
+      "flame"
+    ]
+  }
 ]
