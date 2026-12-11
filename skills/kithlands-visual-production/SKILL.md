@@ -13,6 +13,7 @@ visual acceptance.
 
 1. Read `AGENTS.md`, the relevant design section, and the current runtime code.
 2. Read only the references needed for the task:
+   - Godot models, lighting, gear and camera proofs: `../../docs/EXPEDITION_ART.md`
    - characters: `references/character-pipeline.md`
    - maps, towns, buildings, or interiors: `references/environment-pipeline.md`
    - UI, screenshots, animation, or final approval: `references/validation.md`

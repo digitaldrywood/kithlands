@@ -13,14 +13,18 @@ const INLAY := {"Tank": "354e70", "DPS": "643058", "Healer": "286258"}
 const ENCHANT := """
 shader_type spatial;
 render_mode cull_disabled;
+varying vec3 surface;
+uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
+void vertex(){surface=VERTEX;}
 void fragment(){
-	vec3 tint=COLOR.rgb;
-	ALBEDO=tint;
-	METALLIC=0.48;
-	ROUGHNESS=0.36;
-	if(!FRONT_FACING) NORMAL=-NORMAL;
-	float beat=0.78+sin(TIME*3.5+UV.y)*0.16;
-	EMISSION=tint*(0.26+UV.x*beat);
+	vec4 patina=texture(relief, surface.xy*1.45+surface.z*0.42);
+	float metal=step(0.05,UV.x)*(1.0-step(0.5,UV.x));
+	ALBEDO=COLOR.rgb*(0.65+0.68*patina.a)*patina.b;
+	METALLIC=mix(0.06,0.72,metal);
+	ROUGHNESS=mix(0.73,0.33,metal)+0.25*(0.5-patina.a);
+	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
+	float beat=0.18+sin(TIME*2.5+UV.y)*0.04;
+	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
 }
 """
 var _paint := ShaderMaterial.new()
@@ -38,6 +42,7 @@ var _gold: Color
 var _cloth: Color
 var _grade := 0
 var _role := ""
+var _armor := ""
 
 
 func setup(rig: Node3D) -> void:
@@ -49,6 +54,7 @@ func setup(rig: Node3D) -> void:
 	var shader := Shader.new()
 	shader.code = ENCHANT
 	_paint.shader = shader
+	_paint.set_shader_parameter("relief", preload("res://surfaces/oak.png"))
 	_slim = _body.has_node("Tail")
 	_strong = absf(_body.get_node("GloveL").position.x) > 0.286
 	for side in ["L", "R"]:
@@ -60,6 +66,7 @@ func setup(rig: Node3D) -> void:
 	if absf(_body.get_node("GloveL").position.x) > 0.31:
 		# Keep the sigil above the treant's canopy.
 		_crest.position = Vector3(-0.823, 2.235, -0.29)
+	_crest.scale = Vector3.ONE * 0.77
 	_crest.rotation = Vector3(-0.156, 0.0, 0.527)
 	_orb = _mount(_body, "Familiar")
 	_anchors.charm = _orb
@@ -86,10 +93,16 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 	for item in inventory:
 		if item.get("equipped", false) and item.role == role:
 			equipped[item.slot] = item.rarity
+			if item.slot == "body":
+				equipped.armor = item.get("armor_type", "")
 	if _worn == equipped and _role == role:
 		return
 	for slot in ["body", "main_hand", "charm"]:
-		if _role == role and equipped.get(slot) == _worn.get(slot):
+		if (
+			_role == role
+			and _armor == equipped.get("armor", "")
+			and equipped.get(slot) == _worn.get(slot)
+		):
 			continue
 		var rarity: String = equipped.get(slot, "")
 		_grade = maxi(0, TINT.keys().find(rarity))
@@ -112,10 +125,11 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 			var sign_side := 1.0 if side == "R" else -1.0
 			_begin()
 			if slot == "body":
-				_shoulder(sign_side, role)
+				_shoulder(sign_side, equipped.get("armor", ""))
 			else:
-				_cuff(sign_side, role)
+				_cuff(sign_side)
 			node.mesh = _art.commit()
+	_armor = equipped.get("armor", "")
 	_worn = equipped
 	_role = role
 	_art = null
@@ -177,61 +191,70 @@ func _band(start: Vector3, end: Vector3, r: float, tip: float, color: Color, glo
 		_face(start + a * r, end + b * tip, end + a * tip, color, glow)
 
 
-func _shoulder(side: float, role: String) -> void:
-	var scale_factor := 0.74 if _slim else 1.11 if _strong else 1.0
-	var p := Vector3(side * 0.056, 0.025, 0)
-	var d := Vector3(side * 0.47, 0.884, 0)
-	var w := (0.184 + _grade * 0.005) * scale_factor
-	var crest := p + d * w * 0.71
-	_band(p - d * w * 0.52, p - d * w * 0.38, w * 0.61, w * 1.05, _gold, 0.11)
-	_band(p - d * w * 0.38, crest, w, w * 0.74, _cloth)
-	_band(p - d * w * 0.38, p - d * w * 0.18, w * 1.05, w * 1.06, _gold, 0.26)
-	_band(p - d * w * 0.16, p, w * 1.014, w * 0.99, _dye, 0.57)
-	_band(crest, crest + d * w * 0.27, w * 0.78, w * 0.01, _gold, 0.12)
-	_gem(p + Vector3.BACK * w * 0.924, d * 0.094, 0.064, _dye, 0.86)
-	_gem(p + Vector3.FORWARD * w * 0.924, d * 0.094, 0.064, _dye, 0.86)
-	if _grade < 1:
-		return
-	var count := 1 + mini(2, _grade >> 1)
-	for i in count:
-		var offset := i - (count - 1) * 0.5
-		var tip := crest + Vector3(0, 0, offset * w * 0.82)
-		match role:
-			"Tank":
-				var lip := Vector3(side * 0.089, 0.116, 0)
-				_gem(tip + lip * 0.47, lip, 0.081, _dye, 0.53)
-			"Healer":
-				var leaf := Vector3(side * 0.147, 0.084, offset * 0.096) * scale_factor
-				_gem(tip + leaf * 0.47, leaf, 0.063, _dye)
-			_:
-				var facet := Vector3(side * 0.092, 0.141, offset * 0.113) * scale_factor
-				_gem(tip + facet * 0.39, facet, 0.059, _dye, 0.9)
+# Rolled borders overlap the previous lame. Enamel and studs carry rarity.
+func _shoulder(side: float, armor: String) -> void:
+	var plate := armor in ["Plate", "Mail"]
+	var p := Vector3(side * 0.034, -0.015, 0)
+	var d := Vector3(side * 0.34, 0.94, 0).normalized()
+	var tangent := Vector3(d.y, -d.x, 0)
+	var w := 0.176 * (0.78 if _slim else 1.11 if _strong else 1.0)
+	var finish := Color("70513c") if armor == "Leather" else _cloth
+	if plate:
+		finish = Color("82919b") if armor == "Plate" else Color("586778")
+	var metal := 0.2 if plate else 0.0
+	var layers := 3 if armor == "Plate" else 1 if armor == "Cloth" else 2
+	for i in layers:
+		var lip := p - d * w * (0.24 + i * 0.31)
+		var radius := w * (1.05 - i * 0.074)
+		_band(lip, lip + d * w * 0.39, radius, radius * 0.89, finish, metal)
+		_band(lip - d * w * 0.045, lip, radius * 0.94, radius * 1.02, _gold, 0.2)
+		_band(lip, lip + d * w * 0.051, radius * 1.02, radius, _gold, 0.2)
+		for j in 10:
+			var t := j * TAU / 10
+			var normal := tangent * cos(t) + Vector3.BACK * sin(t)
+			var stud := lip + d * w * 0.14 + normal * radius * 0.969
+			_band(stud, stud + normal * 0.006, 0.009, 0.007, _gold, 0.16)
+			_band(stud + normal * 0.006, stud + normal * 0.01, 0.007, 0.0, _gold, 0.16)
+	for j in 8:
+		var a := j * PI / 16
+		var b := (j + 1) * PI / 16
+		var base := p + d * w * 0.13
+		_band(
+			base + d * w * sin(a) * 0.82,
+			base + d * w * sin(b) * 0.82,
+			w * cos(a),
+			w * cos(b),
+			finish,
+			metal
+		)
+	var rim := p + d * w * 0.11
+	_band(rim, rim + d * w * 0.059, w * 1.03, w * 1.02, _gold, 0.2)
+	for sign_z in [-1.0, 1.0]:
+		var center: Vector3 = p + Vector3.BACK * sign_z * w
+		_gem(center, d * w * 0.41, w * 0.26, _gold, 0.21)
+		_gem(center + Vector3.BACK * sign_z * w * 0.11, d * w * 0.28, w * 0.19, _dye, 0.83)
 
 
-func _cuff(side: float, role: String) -> void:
-	var d := Vector3(side * 0.064, -0.909, 0.41).normalized()
-	var p := d * 0.188
-	var w := 0.092 if _slim else 0.166 if _strong else 0.128
-	_band(p - d * 0.092, p + d * 0.088, w, w * 1.05, _cloth)
-	for i in [-1, 1]:
-		var edge := p + d * float(i) * 0.082
-		_band(edge - d * 0.017, edge + d * 0.017, w * 1.08, w * 1.113, _gold, 0.32)
-	_band(p - d * 0.108, p - d * 0.099, w * 0.63, w * 1.08, _gold, 0.11)
-	_band(p + d * 0.099, p + d * 0.113, w * 1.113, w * 0.62, _gold, 0.11)
-	_band(p - d * 0.035, p + d * 0.035, w * 1.091, w * 1.091, _dye, 0.87)
+func _cuff(side: float) -> void:
+	var d := Vector3(side * 0.068, -0.932, 0.36).normalized()
+	var p := d * 0.165
+	var w := 0.081 if _slim else 0.117 if _strong else 0.102
+	_band(p - d * 0.109, p + d * 0.102, w * 1.1, w * 0.85, Color("613c29"))
+	for j in 4:
+		var edge := p + d * (j * 0.05 - 0.10)
+		var r := w * (1.16 - j * 0.073)
+		_band(edge, edge + d * 0.048, r, r * 0.94, _cloth, 0.13)
+		_band(edge - d * 0.005, edge + d * 0.006, r, r * 1.01, _gold, 0.24)
+		_gem(edge + Vector3.BACK * r + d * 0.024, d * 0.012, 0.009, _gold, 0.17)
+	_band(p + d * 0.096, p + d * 0.108, w * 0.92, w * 0.83, _gold, 0.17)
 	var outer := p + Vector3.RIGHT * w * side
-	_gem(outer, d * 0.098, 0.062, _dye, 0.81)
-	if _grade < 2:
-		return
-	for i in 2 if _grade >= 4 else 1:
-		var charm := p + Vector3(side * (w + 0.081), 0.015, 0.072 - 0.144 * i)
-		var axis := d * 0.067 if role == "Tank" else Vector3(side * 0.047, 0.081, -0.014)
-		_gem(charm, axis, 0.043, _dye, 1.1)
+	_gem(outer, d * 0.074, 0.034, _gold, 0.24)
+	_gem(outer + Vector3.RIGHT * side * 0.018, d * 0.049, 0.025, _dye, 0.83)
 
 
 func _charm(role: String) -> void:
 	var axis := Vector3.UP
-	var core := 0.117 + 0.011 * _grade
+	var core := 0.084 + 0.008 * _grade
 	var n := 4 if role == "Tank" else 6 if role == "Healer" else 3
 	_gem(Vector3.ZERO, axis * core, core * 0.67, _dye, 1.34)
 	for j in n:

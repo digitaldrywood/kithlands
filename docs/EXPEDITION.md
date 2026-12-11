@@ -6,6 +6,8 @@ The Phaser game remains in place.
 
 ## Play from this checkout
 
+See the [3D art and camera guide](EXPEDITION_ART.md) for visual controls, renderers and proof.
+
 Use Godot 4.7.2 with matching web templates, Go as specified by server/go.mod
 and the checked-in models. Blender is needed only to regenerate assets.
 

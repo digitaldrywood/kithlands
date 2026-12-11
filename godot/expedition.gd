@@ -25,6 +25,7 @@ var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
 var lens := 1.0
+var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
@@ -48,6 +49,16 @@ func prop(file: String, point := Vector3.ZERO) -> Node3D:
 
 func _ready() -> void:
 	camera.fov = 37
+	if OS.has_feature("web") or OS.has_feature("mobile"):
+		camera.far = 42.0
+		get_viewport().mesh_lod_threshold = 2.0
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		optics = CameraAttributesPractical.new()
+		optics.dof_blur_far_distance = 5.1
+		optics.dof_blur_far_transition = 5.5
+		optics.dof_blur_amount = 0.095
+		camera.attributes = optics
 	mill = prop("mill")
 	for n in ["Earth", "Grove", "Basalt"]:
 		mill.find_child(n, true, false).hide()
@@ -179,6 +190,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				change_light()
 			KEY_F:
 				formation()
+			KEY_Z:
+				lens = 0.315 if lens > 0.52 else 1.0
 			KEY_H:
 				hud.visible = not hud.visible
 				sky.visible = hud.visible
@@ -190,7 +203,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		lens = clampf(
-			lens + (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075), 0.73, 1.38
+			lens + (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075), 0.315, 1.38
 		)
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -540,6 +553,10 @@ func _process(dt: float) -> void:
 	weather.motes.position = center + Vector3.UP
 	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
 	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)
-	var focus := center + Vector3(0, 0.52, -0.45)
-	camera.position = focus + Vector3(-4.4, 8.25, 11.65) * lens
+	# Keep the same compass heading as the camera lowers to eye level.
+	var close := 1.0 - smoothstep(0.315, 0.73, lens)
+	if optics and optics.dof_blur_far_enabled != (lens < 0.4):
+		optics.dof_blur_far_enabled = lens < 0.4
+	var focus := center + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
+	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * lens
 	camera.look_at(focus)

@@ -80,6 +80,11 @@ func run(parent: Node, file: String) -> void:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_VISUAL"):
+		var visual := preload("res://visual_benchmark.gd").new()
+		add_child(visual)
+		await visual.record(game, self)
+		return
 	await shot("camp")
 	if OS.get_environment("FIELD_FIND"):
 		await discovery()

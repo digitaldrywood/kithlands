@@ -48,4 +48,7 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
 sleep 0.3
 kill -0 "$pid"
+if [[ "$(uname -s)" == Darwin && "${FIELD_QUALITY:-high}" == high ]]; then
+  set -- --rendering-method forward_plus --rendering-driver metal "$@"
+fi
 godot --path "$out/game" "$@"

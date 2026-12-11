@@ -78,6 +78,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
+		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
+		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
 		material.set_shader_parameter("grain", weather.noise)
 		material.set_shader_parameter("lava", kind == "Lava")
 		material.set_shader_parameter("reef", kind == "Reef")

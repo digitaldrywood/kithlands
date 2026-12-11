@@ -239,31 +239,44 @@ def maple(colors):
 
 
 def leaves(tip, c):
-    for i in range(8):
+    # Clusters of pendant sprays, with a few detached leaves at the edge.
+    for i in range(12):
         a = radial(i * 2.4)
-        p = tip + a * u(0.04, 0.59) + up * u(-0.18, 0.31)
-        for j in range(5):
-            d = radial(j * 2.4 + u(-0.2, 0.2))
-            blade(
-                p,
-                d * u(0.34, 0.61) + up * u(-0.42, 0.14),
-                up.cross(d) * u(0.12, 0.25),
-                c,
-            )
+        p = tip + a * u(0.06, 0.53) + up * u(-0.2, 0.36)
+        for j in range(9):
+            d = radial(j * 2.4 + u(-0.3, 0.3))
+            length = u(0.20, 0.49)
+            v = d * length + up * u(-0.27, 0.16)
+            blade(p + v * 0.17, v, up.cross(d) * length * u(0.19, 0.35), c)
+            if j % 2 == 0:
+                blade(p + v * 0.82, v * 0.53 - up * 0.06, up.cross(d) * 0.054, c)
 
 
 def spruce():
     shaft((0, -0.22, 0), (0, 5.2, 0), 0.24, "4b3126", 6, 0.04)
-    for i in range(7):
-        p = up * (1.3 + 0.59 * i)
-        span = 1.62 - 0.2 * i
-        for j in range(14):
-            d = radial(j * tau / 14 + i)
-            end = p + d * span * u(0.72, 1.13) - up * u(0.08, 0.4)
-            side = up.cross(d) * span * 0.36
+    for i in range(11):
+        span = 1.54 - 0.125 * i
+        for j in range(10):
+            p = up * (1.25 + 0.382 * i + u(-0.13, 0.16))
+            d = radial(j * tau / 10 + i)
+            limb = d * span * u(0.79, 1.17) + up * (i * 0.068 - 0.32)
+            side = up.cross(d)
             c = pick(teal)
-            face(c, end - side, end, p + up * 0.81)
-            face(c, end, end + side, p + up * 0.81)
+            blade(p, limb, side * span * 0.19, c)
+            for k in range(5):
+                t = k * 0.185
+                for sign in [-1, 1]:
+                    v = (
+                        limb * 0.29
+                        + side * sign * span * (0.34 - 0.21 * t)
+                        - up * u(0.03, 0.32)
+                    )
+                    blade(
+                        p + limb * t,
+                        v,
+                        (side + d * sign) * span * (0.087 - 0.043 * t),
+                        pick(teal),
+                    )
 
 
 def nature():

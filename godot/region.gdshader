@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float wet;
 uniform bool foliage;
 uniform bool timber;
@@ -63,5 +65,19 @@ void fragment(){
 		EMISSION=vec3(0.032,0.14,0.159)*foam;
 		ROUGHNESS=0.76;
 	}
-	if(!FRONT_FACING) NORMAL = -NORMAL;
+	vec3 n = axis;
+	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
+	if(foliage){
+		ALBEDO *= mix(vec3(0.54,0.59,0.50),vec3(0.82,0.96,0.89),smoothstep(0.0,4.2,position.y));
+	} else if(!reef && !lava && !pool){
+		vec4 relief = timber ? texture(oak,p*vec2(0.68,0.45)) : texture(moraine,p*0.32);
+		vec2 tilt = relief.rg*2.0-1.0;
+		vec3 bump = n.y>max(n.x,n.z) ? vec3(tilt.x,0.,tilt.y) :
+			(n.x>n.z ? vec3(0.,tilt.y,tilt.x) : vec3(tilt,0.));
+		vec3 slope = (VIEW_MATRIX*vec4(bump,0.)).xyz;
+		NORMAL = normalize(NORMAL + slope*(timber ? 0.62 : 0.76));
+		AO = relief.b;
+		ALBEDO *= mix(0.24,1.74,relief.a)*relief.b;
+		ROUGHNESS = clamp(ROUGHNESS+0.32*(0.52-relief.a),0.19,0.98);
+	}
 }

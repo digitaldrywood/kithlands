@@ -100,12 +100,12 @@ func _build_stage() -> void:
 	light_env.background_color = Color.TRANSPARENT
 	light_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	light_env.ambient_light_color = Color("e1ebff")
-	light_env.ambient_light_energy = 0.83
+	light_env.ambient_light_energy = 0.55
 	camera.environment = light_env
 	for i in 3:
 		var light := DirectionalLight3D.new()
 		light.light_color = [Color("ffe6c5"), Color("90dfff"), Color("ffa460")][i]
-		light.light_energy = [1.57, 1.61, 0.94][i]
+		light.light_energy = [1.78, 1.33, 0.48][i]
 		light.rotation_degrees = [Vector3(-37, -31, 0), Vector3(-22, 142, 0), Vector3(-18, 61, 0)][i]
 		figures.add_child(light)
 	for i in 4:

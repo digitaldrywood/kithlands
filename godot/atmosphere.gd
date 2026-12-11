@@ -27,6 +27,8 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 			continue
 		var surface := ShaderMaterial.new()
 		surface.shader = preload("res://patina.gdshader")
+		surface.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
+		surface.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
 		surface.set_shader_parameter("grain", noise)
 		surface.set_shader_parameter(
 			"timber", mesh.name in [&"MillWorks", &"MillWheel", &"MillValley"]
@@ -48,12 +50,28 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	sky.background_mode = Environment.BG_COLOR
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.adjustment_enabled = true
-	sky.adjustment_saturation = 0.89
+	sky.adjustment_saturation = 0.81
+	sky.sky = Sky.new()
+	sky.sky.sky_material = ProceduralSkyMaterial.new()
+	sky.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		sky.tonemap_mode = Environment.TONE_MAPPER_ACES
+		sky.tonemap_exposure = 0.94
+		sky.ssao_enabled = true
+		sky.ssao_radius = 0.67
+		sky.ssao_intensity = 2.15
+		sky.ssao_light_affect = 0.36
+		sky.glow_enabled = true
+		sky.glow_intensity = 0.31
+		sun.light_angular_distance = 0.65
 	sky.fog_enabled = true
 	camera.environment = sky
 	add_child(sun)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 32
+	if OS.has_feature("web") or OS.has_feature("mobile"):
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 24
 	for point in LANTERNS:
 		var lamp := OmniLight3D.new()
 		add_child(lamp)
@@ -63,7 +81,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		lamps.append(lamp)
 		var halo := MeshInstance3D.new()
 		halo.mesh = QuadMesh.new()
-		halo.mesh.size = Vector2(2.3, 2.3)
+		halo.mesh.size = Vector2(1.45, 1.45)
 		var glow := ShaderMaterial.new()
 		glow.shader = preload("res://halo.gdshader")
 		halo.material_override = glow
@@ -109,11 +127,19 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	motes.position = Vector3(0, 1, -1)
 	motes.gravity = Vector3(0.035, 0.12, 0)
 	motes.mesh = QuadMesh.new()
-	motes.mesh.size = Vector2(0.034, 0.034)
+	motes.mesh.size = Vector2(0.061, 0.061)
 	var dust := StandardMaterial3D.new()
 	dust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dust.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	dust.vertex_color_use_as_albedo = true
+	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var falloff := GradientTexture2D.new()
+	falloff.fill = GradientTexture2D.FILL_RADIAL
+	falloff.fill_from = Vector2(0.5, 0.5)
+	falloff.fill_to = Vector2(1, 0.5)
+	falloff.gradient = Gradient.new()
+	falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	dust.albedo_texture = falloff
 	motes.mesh.material = dust
 	set_look(0)
 
@@ -121,19 +147,21 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 func set_look(index: int) -> void:
 	current = wrapi(index, 0, LOOKS.size())
 	sky.ambient_light_color = Color(["a8c4eb", "bdceed", "849fff"][current])
-	sky.ambient_light_energy = [0.6, 0.78, 0.52][current]
+	sky.ambient_light_energy = [0.64, 0.71, 0.49][current]
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		sky.ambient_light_energy *= 1.26
 	sky.fog_light_color = Color(["586784", "b99a6f", "36477b"][current])
 	sky.background_color = sky.fog_light_color
 	sky.fog_density = [0.006, 0.002, 0.008][current]
 	sun.rotation_degrees = [Vector3(-42, -48, 0), Vector3(-53, -24, 0), Vector3(-54, 30, 0)][current]
-	sun.light_color = Color(["bbd4ff", "ffce83", "779fff"][current])
-	sun.light_energy = [0.76, 1.32, 0.78][current]
+	sun.light_color = Color(["bbd4ff", "ffdfb2", "779fff"][current])
+	sun.light_energy = [0.76, 1.64, 0.78][current]
 	for lamp in lamps:
-		lamp.light_energy = [5.2, 1.6, 4.4][current]
+		lamp.light_energy = [4.1, 0.72, 3.5][current]
 	for surface in surfaces:
 		surface.set_shader_parameter("wet", [1.0, 0.13, 0.56][current])
 	water.set_shader_parameter("deep", Color(["07192d", "093037", "06173c"][current]))
-	water.set_shader_parameter("crest", Color(["387187", "429d99", "419bcb"][current]))
+	water.set_shader_parameter("crest", Color(["387187", "44746b", "419bcb"][current]))
 	mist.visible = current != 1
 	motes.visible = current != 0
 	motes.color = Color("ffce64") if current == 1 else Color("52faff")

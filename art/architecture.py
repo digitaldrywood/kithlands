@@ -68,6 +68,19 @@ def lamp(x, y, z):
             (0.201, 0.3, steel),
         ]:
             beam((x, y, z + h * s), (w, w, 0.034), c, trim=brass)
+    # Crossed brass wire protects each glass face.
+    for side in (-1, 1):
+        for normal in (front * side, right * side):
+            lat = normal.cross(z_axis)
+            center = V((x, y, z)) + normal * 0.111
+            for sign in (-1, 1):
+                prism(
+                    center - lat * 0.098 + z_axis * sign * 0.117,
+                    center + lat * 0.098 - z_axis * sign * 0.117,
+                    0.007,
+                    bronze,
+                    4,
+                )
     prism((x, y, z + 0.21), (x, y, z + 0.31), 0.225, strap, 4, 0.065, (1, 1, 0))
     prism((x, y, z + 0.31), (x, y, z + 0.355), 0.045, brass, 8, 0.025)
     for i in range(10):
@@ -76,6 +89,9 @@ def lamp(x, y, z):
             return x + 0.055 * cos(t), y, z + 0.4 + 0.055 * sin(t)
 
         prism(point(i * tau / 10), point((i + 1) * tau / 10), 0.009, steel, 5)
+
+
+exec((Path(__file__).parent / "mill_detail.py").read_text(), globals())  # noqa: S102
 
 
 def crossing():
@@ -125,12 +141,8 @@ def crossing():
 
 
 def windows():
-    global batch
     for x in (2.62, 5.38):
         beam((x, 2.18, 1.56), (0.85, 0.19, 1.12), pick(old_oak))
-        batch = glow
-        box((x, 2.062, 1.56), (0.71, 0.04, 0.94), "ffac4c")
-        batch = static
         for s in (-1, 1):
             box((x + s * 0.121, 2.035, 1.56), (0.038, 0.04, 1), "4d3025")
             box((x, 2.035, 1.56 + s * 0.155), (0.74, 0.04, 0.037), "4d3025")
@@ -174,26 +186,23 @@ def door():
     for j in range(12):
         prism(ring(j * tau / 12), ring((j + 1) * tau / 12), 0.018, brass, 6)
     for j in range(3):
-        beam(
-            (4, 1.118 + j * 0.33, 0.02 + j * 0.05),
-            (1.74, 0.39, 0.12),
-            pick(masonry),
-            edge=0.022,
-            trim="87837c",
-        )
+        left = 3.13
+        for stop in (u(3.48, 3.77), u(4.17, 4.44), 4.87):
+            h = 0.02 + j * 0.05 + u(-0.004, 0.004)
+            beam(
+                ((left + stop) / 2, 1.118 + j * 0.33, h),
+                (stop - left - 0.006, 0.39, 0.12),
+                pick(masonry),
+                edge=0.018,
+                trim="87837c",
+            )
+            left = stop
 
 
 def mill_house():
     box((4, 4, 1.58), (4, 3.4, 3.16), "b38b63")
     for j in range(3):
-        for i in range(8):
-            beam(
-                (2.25 + i * 0.5, 2.27, 0.096 + j * 0.185),
-                (0.493, u(0.2, 0.26), 0.181),
-                pick(masonry),
-                edge=0.022,
-                trim="888175",
-            )
+        masonry_course(4, 2.31, 0.096 + j * 0.185, 4.09, 0.185, 0.155, masonry)
         for x in (2, 6):
             for i in range(7):
                 beam(
@@ -239,12 +248,8 @@ def roof():
             for j in range(14):
                 k = 0.1 + i * 0.226 + u(-0.021, 0.021)
                 y = 1.943 + j * 0.322 + (i % 2) * 0.126
-                box(
-                    (4 + s * k, y, 5.344 - k + u(-0.012, 0.012)),
-                    (0.481, 0.318, 0.073),
-                    pick(slate),
-                    0,
-                    s * 0.658,
+                scales(
+                    s, 4 + s * k, y, 5.386 - k + u(-0.008, 0.008), 0.159, pick(slate)
                 )
                 if s == -1 and u(0, 1) < 0.16:
                     for _ in range(4):
@@ -339,3 +344,9 @@ def paddle_wheel():
 crossing()
 mill_house()
 paddle_wheel()
+wheelwright()
+casements()
+rose()
+crown()
+joinery()
+handrail()
