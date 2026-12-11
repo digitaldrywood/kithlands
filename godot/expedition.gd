@@ -415,6 +415,8 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if not target or target.position.distance_to(center) > 18:
 		return
+	if hit.amount > 0 and target.bones:
+		target.bones.recoil()
 	var tint := (
 		Color("80ffb3")
 		if hit.amount < 0

@@ -1,7 +1,9 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
 const Pose = preload("res://pose.gd")
-const HEIGHTS = {"wolf": 1.63, "bat": 1.91, "boss": 2.65, "slime": 1.13, "goblin": 1.94}
+const HEIGHTS = {
+	"archivist": 3.36, "wolf": 1.63, "bat": 1.91, "boss": 2.65, "slime": 1.13, "goblin": 1.94
+}
 var rig: Node3D
 var body: Node3D
 var kind: String
@@ -19,6 +21,7 @@ var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
 var gathering := false
+var bones
 var attire: Node3D
 var warning: MeshInstance3D
 
@@ -47,6 +50,9 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if not hostile:
+		bones = preload("res://field_skeleton.gd").new()
+		rig.add_child(bones)
+		bones.setup(rig, kind)
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)
@@ -124,14 +130,16 @@ func _process(dt: float) -> void:
 	var hit := sin(attack * PI)
 	if gathering:
 		hit = absf(sin(phase * 6))
-	rig.rotation.x = lerp_angle(
-		rig.rotation.x, 0.52 + hit * 0.2 if gathering else 0.0, 1 - exp(-dt * 11)
-	)
-	rig.position.z = hit * 0.38 if kind != "boss" else hit * 0.63
+	if hostile:
+		rig.position.z = hit * 0.38 if kind != "boss" else hit * 0.63
+	else:
+		bones.animate(dt, motion, hit, gathering)
 	rig.rotation.z = lerp_angle(rig.rotation.z, 1.42 if down else 0.0, 1.0 - exp(-dt * 7))
 	if down:
 		return
-	if not hostile or kind == "bat":
+	if not hostile:
+		return
+	if kind == "bat":
 		Pose.pose(rig, phase, motion > 0.17, hit, hostile)
 		return
 	var gait := sin(phase * 10) * motion
@@ -140,6 +148,13 @@ func _process(dt: float) -> void:
 			rig.position.y = absf(gait) * 0.32
 			rig.scale.y = 1.0 + sin(phase * 4) * 0.09 + hit * 0.39 - 0.19 * absf(gait)
 			rig.scale.x = 1.0 - 0.22 * hit + 0.08 * absf(gait)
+		"archivist":
+			rig.position.y = 0.18 + 0.13 * sin(phase * 2) - hit * 0.17
+			body.get_node("Orbit").rotation.y = phase * 0.85 + hit
+			for i in 8:
+				var angle := TAU * (i + 0.5) / 8
+				var lift := 0.29 * sin(phase * 3 + angle * 2) + 0.64 * hit
+				body.get_node("Arm%d" % i).rotation = Vector3(-sin(angle), 0, cos(angle)) * lift
 		"boss":
 			rig.position.y = 0.19 * sin(phase * 2.8) - 0.2 * hit
 			body.get_node("WingL").rotation.y = sin(phase * 8) * 0.72
