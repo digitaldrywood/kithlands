@@ -32,6 +32,8 @@ var climate := preload("res://field_climate.gd").new()
 var council := preload("res://council.gd").new()
 var curtain := preload("res://story_curtain.gd").new()
 var booted := false
+var founding
+var resources := {}
 var path := MeshInstance3D.new()
 var guide := ImmediateMesh.new()
 @onready var camera: Camera3D = $Camera
@@ -80,6 +82,7 @@ func _ready() -> void:
 	hud.formation.connect(formation)
 	hud.cycle_light.connect(change_light)
 	hud.bag.connect(show_bag)
+	hud.recruit.connect(bag.show_recruits)
 	add_child(sky)
 	sky.layer = 3
 	sky.add_child(atlas)
@@ -140,7 +143,7 @@ func order(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not booted or council.visible:
+	if not booted or founding or council.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
@@ -180,8 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.visible = not hud.visible
 				sky.visible = hud.visible
 			KEY_E:
-				if state.nearby:
-					order("use:" + state.nearby[0].id)
+				hud.interact_first()
 			KEY_V:
 				feedback.muted = not feedback.muted
 	if bag.visible or atlas.expanded or not event is InputEventMouseButton or not event.pressed:
@@ -218,14 +220,35 @@ func handle_click(event: InputEventMouseButton) -> void:
 		return
 	var site: String = ""
 	nearest = 47.0 / lens
+	for id in resources:
+		var spot: Vector3 = resources[id]
+		if (
+			id not in state.available
+			or spot.distance_to(center) > 9
+			or camera.is_position_behind(spot)
+		):
+			continue
+		var d := camera.unproject_position(spot).distance_to(mouse)
+		if d < nearest:
+			nearest = d
+			site = id
 	for id in markers:
 		var marker: Label3D = markers[id]
-		if not marker.visible:
+		if (
+			not marker.visible
+			and (id not in state.available or marker.position.distance_to(center) > 7.4)
+		):
+			continue
+		if camera.is_position_behind(marker.position):
 			continue
 		var distance := minf(
 			camera.unproject_position(marker.position).distance_to(mouse),
 			camera.unproject_position(marker.position - Vector3.UP * 1.2).distance_to(mouse)
 		)
+		if not marker.visible:
+			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
+				mouse
+			)
 		if distance < nearest:
 			nearest = distance
 			site = id
@@ -241,6 +264,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 func setup_world(data: Dictionary) -> void:
 	world = data
+	for site in data.sites:
+		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
 	atlas.world = data
 	region = load("res://region.gd").new()
 	add_child(region)
@@ -249,9 +274,22 @@ func setup_world(data: Dictionary) -> void:
 	add_child(frontier)
 	frontier.setup(world, weather)
 	for site in world.sites:
+		sites[site.id] = site
+		if site.resource:
+			var spot := point(site) + Vector3(0, 0.38, -0.46)
+			if site.kind == "plant":
+				spot = point(site) + Vector3(0, 0.2, -1.2 if site.id == "plot" else -0.76)
+			elif site.id == "mint":
+				spot = herbs.position + Vector3.UP * 0.45
+			elif site.kind == "fish":
+				spot = point(site)
+				spot.x = signf(spot.x) * 0.8
+				spot.y = -0.243
+				region.add_fishing_pool(site.id, spot)
+			resources[site.id] = spot
+			continue
 		var marker := Label3D.new()
 		markers[site.id] = marker
-		sites[site.id] = site
 		add_child(marker)
 		marker.text = site.name
 		marker.position = Vector3(site.x, 1.5, site.z)
@@ -270,6 +308,24 @@ func point(data: Dictionary) -> Vector3:
 
 func receive(data: Dictionary) -> void:
 	notice.text = ""
+	if data.get("creating", false):
+		if not founding:
+			founding = load("res://founding.gd").new()
+			add_child(founding)
+			founding.ordered.connect(order)
+			hud.hide()
+			sky.hide()
+			curtain.refresh(data)
+		founding.refresh(data)
+		return
+	if not booted and not data.has("world"):
+		link.initialized = false
+		return
+	if founding:
+		founding.queue_free()
+		founding = null
+		hud.show()
+		sky.show()
 	if not booted:
 		setup_world(data.world)
 	if (
@@ -341,8 +397,9 @@ func receive(data: Dictionary) -> void:
 			if data.story.action == "use:" + id:
 				marker.text = data.story.objective
 				marker.modulate = Color("ffe189")
-		elif site.kind in ["chest", "herbs", "gather", "fish", "mine"]:
-			marker.visible = id in data.available
+		else:
+			# Only people and mission objectives need nameplates.
+			marker.visible = site.kind in ["npc", "merchant"] and not data.combat
 		if site.kind == "npc" or site.get("prop") == "npc":
 			marker.position.y = 2.46
 		if data.combat and marker.position.distance_to(hero) < 3.6:
@@ -358,6 +415,8 @@ func receive(data: Dictionary) -> void:
 	if data.combat and not was_fighting and bag.visible:
 		bag.handle_escape()
 	hud.refresh(data)
+
+	atlas.tracked = hud.tracked
 	atlas.update_state(data)
 	draw_route(hero, data.path)
 	for hit in data.events:
@@ -466,7 +525,7 @@ func _process(dt: float) -> void:
 	)
 	if "stick" in hud:
 		link.axis += hud.stick
-	if bag.visible or atlas.expanded or council.visible:
+	if not booted or founding or bag.visible or atlas.expanded or council.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
 	if booted:

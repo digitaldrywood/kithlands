@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">
+<defs>
+ <linearGradient id="gold" x2="0.24" y2="1">
+  <stop stop-color="#ffeda1"/><stop offset=".24" stop-color="#cc8e49"/>
+  <stop offset=".38" stop-color="#754027"/><stop offset=".58" stop-color="#f5cf75"/>
+  <stop offset=".83" stop-color="#b36c3b"/><stop offset="1" stop-color="#fdd891"/>
+ </linearGradient>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#314951"/><stop offset="1" stop-color="#0e131e"/></linearGradient>
+</defs>
+<circle cx="24" cy="24" r="20" fill="#11292e"/><circle cx="24" cy="24" r="14" fill="#6edfe5"/><circle cx="20" cy="19" r="6" fill="#e9ffff"/>
+</svg>

@@ -9,9 +9,9 @@ case "$mode" in
   mac|web|build) ;;
   *) echo "Usage: $0 [mac|web|build] [Godot options]" >&2; exit 2 ;;
 esac
-port=18771
-slot=crownwater
-if [[ "$mode" == mac ]]; then port=18769; slot=expedition-mac; fi
+port=18772
+slot=founders
+if [[ "$mode" == mac ]]; then port=18769; slot=founders-mac; fi
 export FIELD_PORT=${FIELD_PORT:-$port}
 if [[ ! "$FIELD_PORT" =~ ^[1-9][0-9]{3,4}$ ]] || (( FIELD_PORT > 65535 )); then exit 2; fi
 if [[ "$FIELD_PORT" == 18767 ]]; then echo "Reserved for the Old Mill." >&2; exit 1; fi
@@ -19,10 +19,6 @@ out="$PWD/client/tmp/expedition-$FIELD_PORT"
 mkdir -p "$out/game" "$out/web"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
-seed="$legacy"
-if [[ "$mode" == web && -f "$HOME/Library/Application Support/Kithlands/expedition.json" ]]; then
-  seed="$HOME/Library/Application Support/Kithlands/expedition.json"
-fi
 if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
   save=$(mktemp -d)/qa.json
   if [[ -n "${FIELD_PROOF:-}" && -n "${FIELD_SCENARIO:-}" ]]; then
@@ -31,9 +27,8 @@ if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
 elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
   echo "Choose a separate expedition save." >&2
   exit 1
-elif [[ ! -e "$save" && -z "${FIELD_SAVE:-}" && -f "$seed" ]]; then
+else
   mkdir -p "$(dirname "$save")"
-  cp -n "$seed" "$save"
 fi
 # Isolate import cache, main scene, QA recordings and HTTP root per instance.
 rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
@@ -41,6 +36,8 @@ sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill
 (cd server && go build -o "$out/field" ./cmd/mill_preview)
 godot --headless --path "$out/game" --import
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
+# QA tours may opt into the same blank creation flow as an ordinary launch.
+if [[ -z "${FIELD_PROOF:-}" || -n "${FIELD_FOUNDER:-}" ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
   if [[ "$mode" == build ]]; then exit 0; fi

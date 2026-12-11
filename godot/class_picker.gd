@@ -127,3 +127,22 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 				Color("69bc9c") if selected else Color("53636d")
 			)
 		)
+
+
+# Prefer a reserve member who can fill a missing role immediately.
+func recommend(data: Dictionary) -> String:
+	for unlocked in [true, false]:
+		for hero in data.roster:
+			if hero.active or hero.available != unlocked:
+				continue
+			if data.party.size() < 3 and data.party.any(func(m): return m.role == hero.role):
+				continue
+			return hero.id
+	return ""
+
+
+func swap_label(hero: Dictionary, party: Array) -> String:
+	for member in party:
+		if member.role == hero.role:
+			return "Replace " + member.name
+	return "Join party"

@@ -5,6 +5,7 @@ signal select_member(index: int)
 signal formation
 signal cycle_light
 signal bag
+signal recruit
 signal journal
 signal powers
 signal cycle_target
@@ -234,12 +235,24 @@ func _activate(i: int) -> void:
 			ordered.emit(skill.id)
 
 
+func interact_first() -> void:
+	if options:
+		_interact_id(options[0].id)
+
+
+func _interact_id(id: String) -> void:
+	if id == "@roster":
+		recruit.emit()
+	else:
+		ordered.emit("use:" + id)
+
+
 func _interact(i: int) -> void:
 	# A moving party can change the nearest site during a press.
 	var pressed_id: String = nearby[i].get_meta("pressed_id", "")
 	for option in options:
 		if option.id == pressed_id:
-			ordered.emit("use:" + pressed_id)
+			_interact_id(pressed_id)
 			break
 
 
@@ -276,18 +289,12 @@ func _site_action(option: Dictionary) -> String:
 			"forge": "Forge at",
 			"cook": "Cook at",
 			"alchemy": "Brew at",
-			"gather": "Gather",
-			"herbs": "Gather",
-			"fish": "Fish for",
-			"mine": "Mine",
 			"rest": option.label + " at",
 			"recruit": "Visit"
 		}
 		. get(site.kind, "")
 	)
-	if site.kind == "plant":
-		return option.label + "   ·   " + site.name
-	if verb and (option.label == site.name or site.kind in ["rest", "gather", "herbs"]):
+	if verb and (option.label == site.name or site.kind == "rest"):
 		return verb + " " + site.name
 	return option.label
 
@@ -420,7 +427,14 @@ func refresh(data: Dictionary) -> void:
 			foe = enemy
 			break
 	skills = data.skills
-	options = data.nearby if data.nearby else []
+	options = []
+	for option in data.nearby if data.nearby else []:
+		if not sites.get(option.id, {}).get("resource", false):
+			options.append(option)
+	if data.get("can_swap", false):
+		options.append(
+			{"id": "@roster", "label": "+   Add hero" if data.party.size() < 3 else "Manage party"}
+		)
 	while nearby.size() < options.size():
 		var b := Button.new()
 		_button(b, _interact.bind(nearby.size()))
@@ -862,7 +876,7 @@ func _guide() -> void:
 		hint.append("goal or leave this mission.")
 	elif touch:
 		hint.append("Drag the stick or tap to travel.")
-		hint.append("Tap enemies to focus attacks." if foe else "Tap a name to visit or gather.")
+		hint.append("Tap enemies to focus attacks." if foe else "Tap plants or ore to gather.")
 		hint.append("Hold a skill to inspect it." if foe else "Tap the map or bag to explore.")
 	elif foe:
 		hint.append("Click foe or Tab to switch targets")
@@ -877,7 +891,7 @@ func _guide() -> void:
 		hint.append("Auto-attack in range    ·    Esc   Clear")
 	else:
 		hint.append("Click or WASD to travel")
-		hint.append("Click names to visit    ·    E   Interact")
+		hint.append("Click plants or ore to gather")
 		hint.append("M   Map    ·    B   Bag    ·    R   Roster")
 	for line in hint:
 		if touch and area.end.y > joystick.position.y - 4:

@@ -21,7 +21,7 @@ func _ready() -> void:
 	else:
 		headers.append("X-Field-Compression: gzip")
 		var port := OS.get_environment("FIELD_PORT")
-		endpoint = "http://127.0.0.1:%s/step" % ("18771" if port.is_empty() else port)
+		endpoint = "http://127.0.0.1:%s/step" % ("18772" if port.is_empty() else port)
 	request_completed.connect(receive)
 
 
@@ -48,7 +48,7 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 		retry()
 		return
 	var data = JSON.parse_string(body.get_string_from_utf8())
-	if not data is Dictionary or not data.has("party") or data.party.is_empty():
+	if not data is Dictionary or (not data.get("creating", false) and not data.get("party", [])):
 		retry()
 		return
 	initialized = true

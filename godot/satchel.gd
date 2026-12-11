@@ -5,10 +5,7 @@ extends CanvasLayer
 signal ordered(id: String)
 signal closed
 
-const KEPT := (
-	"This sale keeps equipped, legendary and artifact items, plus the strongest "
-	+ "spare for each role and slot."
-)
+const KEPT := "Keeps worn gear, rarest tiers and the best spare per role, slot and material."
 const GOLD := Color("f3ce87")
 const PAPER := Color("eee5d0")
 const MUTED := Color("b7c4cb")
@@ -272,6 +269,11 @@ func _layout() -> void:
 	_place(lore, 22, 112, dw - 40, dh - 201)
 	_place_actions()
 	_place(notice, 20, h - 48, w - 40, 36)
+
+
+func show_recruits() -> void:
+	show_page("roster")
+	_select("roster/" + picker.recommend(state))
 
 
 func show_page(id: String) -> void:
@@ -735,16 +737,13 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.active:
 		lines.append("In your party.")
 	elif not e.available:
-		lines.append("Complete this story to unlock " + e.name + ".")
+		lines.append("Choose a class and finish the story to recruit " + e.name + ".")
 	elif state.get("can_swap", false):
-		var slot := "Join party"
-		for m in _array("party"):
-			if m.role == e.role:
-				slot = "Replace " + m.name
-		_alternate("swap:" + e.id, slot)
+		_alternate("swap:" + e.id, picker.swap_label(e, state.party))
 	if not state.get("can_swap", false):
 		lines.append("Visit camp or an inn to begin a story or change the party.")
-	_action("story:" + e.id, "Play story", state.get("can_swap", false))
+	var label := "Play story" if e.available else "Start recruitment story"
+	_action("story:" + e.id, label, state.can_swap)
 
 
 func _mastery_details(e: Dictionary, lines: PackedStringArray) -> void:

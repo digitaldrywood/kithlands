@@ -56,11 +56,35 @@ func run(parent: Node, file: String) -> void:
 		start_ms = Time.get_ticks_msec()
 		film = true
 	await pause(3)
+	if OS.get_environment("FIELD_FOUNDER") and game.founding:
+		await shot("creation")
+		game.founding._choose(4)
+		game.founding._specialize(0)
+		game.founding.nickname.text = "Robin"
+		await pause(1)
+		await shot("chosen")
+		game.founding._enter()
+		await pause(1)
+		await shot("opening")
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		await pause(1)
+		assert(game.state.party.size() == 1 and game.state.party[0].name == "Robin")
+		await shot("homeland")
+		game.order("story:leave")
+		await pause(1)
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		await pause(.6)
 	if not game.booted:
 		await shot("failed")
 		get_tree().quit(1)
 		return
 	await shot("camp")
+	if OS.get_environment("FIELD_FIND"):
+		await discovery()
+		get_tree().quit()
+		return
 	if OS.get_environment("FIELD_CLASSES"):
 		await choose_classes()
 	if OS.get_environment("FIELD_ADVENTURE") and not OS.get_environment("FIELD_ORIGINS"):
@@ -352,3 +376,30 @@ func choose_classes() -> void:
 		if game.bag.visible:
 			game.bag.handle_escape()
 		await pause(.4)
+
+
+func discovery() -> void:
+	if "options" in game.atlas:
+		game.atlas.options.display()
+		await pause(.6)
+		await shot("settings")
+		game.atlas.options.hide()
+	for i in game.hud.options.size():
+		if game.hud.options[i].id == "@roster":
+			game.hud.nearby[i].button_down.emit()
+			game.hud.nearby[i].pressed.emit()
+			await pause(.5)
+			await shot("recruit")
+			game.bag.handle_escape()
+			break
+	for id in ["mint", "plot", "millrace"]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = true
+		event.position = game.camera.unproject_position(game.resources[id])
+		game.handle_click(event)
+		await pause(2.5)
+		await shot("found-" + id)
+	await key(KEY_M)
+	await pause(.6)
+	await shot("big-map")

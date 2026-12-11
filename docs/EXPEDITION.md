@@ -13,34 +13,34 @@ and the checked-in models. Blender is needed only to regenerate assets.
   `./scripts/expedition.command mac`. It runs a local Go service on 18769
   and closes it when the Godot window exits.
 - Run `./scripts/expedition.command web`, then open
-  [the local expedition](http://127.0.0.1:18771/). Keep the server running.
+  [the local expedition](http://127.0.0.1:18772/). Keep the server running.
   The client requires WebGL 2 and uses the same origin for Go requests.
   A static export alone cannot run the simulation.
 - Each local version has one company. Web saves in
-  `~/Library/Application Support/Kithlands/crownwater.json`. Mac uses
-  `expedition-mac.json` in the same directory to prevent concurrent writers.
-  The browser initially copies the earlier expedition.json when available.
-  Otherwise each new slot starts from a copy of old-mill.json if present.
-  Existing files stay independent. The previous 18768 release is separate.
-  For an independent adventure supply a new FIELD_SAVE path. Use FIELD_PORT
-  to isolate simultaneous instances. Never direct automation at a player save.
+  `~/Library/Application Support/Kithlands/founders.json`. Mac uses
+  `founders-mac.json` in the same directory. Both begin at creation when
+  their file is missing. A new file is written only after confirmation.
+  Previous Crownwater, Expedition and Old Mill files stay independent.
+  Supply a fresh FIELD_SAVE path and FIELD_PORT for another company.
+  Never direct automation at a player save.
 
 ## First journey
 
-1. Walk east across the bridge with WASD or click on the ground. Patrols
-   detect you. Click or Tab to select an opponent. Right-click to approach.
-   Use 1–8 for company abilities and 9 for your leader's ancestry power.
-   The red circle is a warning. Move out, guard or interrupt before impact.
-2. Return to camp and press R. Choose a portrait, open Classes, pick a class
-   and play that character’s origin. J shows the current objective and can route you there. Leaving
-   retains completed steps. Alden is playable at the start.
-3. Complete a damage dealer and a healer story. The first recruit in each
-   role joins automatically. At camp or an inn, swap any unlocked character
-   into that role. F1–F3 or the portraits change who leads. F switches
-   formation. For a return visit with the company, try R → Contracts.
+1. Choose an ancestry and one of three classes. Drag to rotate the preview.
+   Enter a name or leave the default, then select Begin adventure. Your first
+   hero starts alone, at level one in their homeland. Press J for the next
+   objective. Leaving an origin preserves completed steps.
+2. At camp or an inn, choose **Add hero** or press R. Choose a portrait,
+   open Classes and start a recruitment story. Complete it to unlock the
+   companion. A new role joins automatically. For an occupied role, choose
+   Replace in the roster. Each named hero can join only once.
+3. Walk with WASD or click the ground. Enemies detect the company. Click or
+   Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
+   ancestry. Move out of warning circles. F changes formation and F1–F3
+   switch leader. R → Contracts returns to homelands with a group.
 4. M opens the travel atlas. Click a landmark or a walkable destination.
-   Combat can interrupt travel. E uses the first nearby action. Click a
-   different interaction by name. Open B for the bag and C for the company.
+   Combat can interrupt travel. E uses the first nearby action. Click
+   a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
 5. Gather mint, plant flax and return when it ripens. Use K to review
    recipes. Visit the matching station before crafting. Trade with Bram.
    Talk to Warden Elin west of the mill for the village story.
@@ -53,6 +53,14 @@ and the checked-in models. Blender is needed only to regenerate assets.
 
 Use the mouse wheel to zoom, L to cycle outdoor light, V to mute and H
 to hide the HUD. Escape backs out of panels or clears targeting.
+
+## Tracking
+
+Use the minimap settings to change transparency and quest guidance.
+Party positions remain visible. Hostile tracking requires a Pine Hunter
+in the active company. The gathering locator hints at a search area,
+leaving the precise spot for the player to find. A first manual harvest
+trains that trade. Active specialists can spot their resources earlier.
 
 ## Choose a class
 

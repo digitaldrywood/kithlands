@@ -1,0 +1,200 @@
+extends RefCounted
+
+const ASSETS := preload("res://compass_options.gd").TEXTURES
+const MOSS := Color("bbef76")
+const GOLD := Color("fff0ab")
+const INK := Color("0e1720")
+
+var menu := Rect2()
+var zoom := Rect2()
+var regions: Array[Dictionary] = []
+var resource_points: Array[Vector2] = []
+var target_id := ""
+var bearing := Vector2.ZERO
+var hostiles: Array[Vector2] = []
+var destinations: Array[Vector2] = []
+
+
+func resource(site: Dictionary) -> bool:
+	return site.get("resource", false) or site.kind in ["mine", "fish", "gather", "herbs", "plant"]
+
+
+func in_region(point: Vector2) -> bool:
+	for region in regions:
+		if point.distance_to(region.at) < region.radius:
+			return true
+	return false
+
+
+func is_resource_point(point: Vector2) -> bool:
+	for node in resource_points:
+		if node.distance_to(point) < .9:
+			return true
+	return false
+
+
+func inspect(a) -> void:
+	resource_points.clear()
+	hostiles.clear()
+	if a.options.enemies and a.options.allowed and a.frame.get("enemies"):
+		for foe in a.frame.enemies:
+			var location: Vector2 = a.project(a.world_point(foe))
+			if foe.hp > 0 and _visible(a, location, 9):
+				hostiles.append(location)
+	target_id = ""
+	bearing = Vector2.ZERO
+	var action: String = a.tracked.get("action", "")
+	var next: String = (
+		action.substr(4) if action.begins_with("use:") else a.tracked.get("next_site", "")
+	)
+	for site in a.world.sites:
+		if not a._on_layer(site):
+			continue
+		if resource(site):
+			resource_points.append(a.world_point(site))
+		elif a.options.objective and next and next == site.id:
+			target_id = next
+			bearing = a.world_point(site) - a.center
+
+
+func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
+	a.draw_texture_rect(
+		ASSETS.get(kind, ASSETS.quest), Rect2(p - Vector2.ONE * d / 2, Vector2.ONE * d), false, tint
+	)
+
+
+func _visible(a, p: Vector2, r: float) -> bool:
+	if a.expanded:
+		return a.map.grow(-r).has_point(p)
+	return a.map.get_center().distance_to(p) < 82 - r
+
+
+func _avoid(pos: Vector2, occupied: Array[Vector2], gap: float, a) -> Vector2:
+	for i in 28:
+		var candidate := pos + Vector2.from_angle(i * 2.4) * sqrt(i) * 5.5
+		if not _visible(a, candidate, gap * .55):
+			continue
+		var free := true
+		for p in occupied:
+			if candidate.distance_to(p) < gap:
+				free = false
+				break
+		if free:
+			return candidate
+	return Vector2.INF
+
+
+func party(a) -> void:
+	var here: Vector2 = a.project(a.center)
+	var occupied: Array[Vector2] = [here]
+	for i in a.frame.party.size():
+		if i == a.frame.leader:
+			continue
+		var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
+		var at := _avoid(pos, occupied, 13, a)
+		if at == Vector2.INF:
+			continue
+		occupied.append(at)
+		a.draw_line(pos, at, INK, 1.5, true)
+		icon(a, "ally", at, 14)
+	icon(a, "leader", here, 24)
+
+
+func gathering(a) -> void:
+	regions.clear()
+	if not a.options.gathering or not a.frame.get("trackable"):
+		return
+	var visited := {}
+	for site in a.world.sites:
+		if not resource(site) or not a._on_layer(site) or not site.id in a.frame.trackable:
+			continue
+		var point: Vector2 = a.world_point(site)
+		if point.distance_to(a.center) > 28:
+			continue
+		# Fixed search cells stay put as the observer moves.
+		var cell: Vector2 = (point / 12).floor() * 12 + Vector2(6, 6)
+		if visited.has(cell):
+			continue
+		visited[cell] = true
+		var at: Vector2 = a.project(cell)
+		var r: float = a.factor * 9
+		if a.expanded:
+			if not a.map.has_point(at):
+				continue
+		else:
+			var offset: Vector2 = at - a.map.get_center()
+			if offset.length() > 110:
+				continue
+			at = a.map.get_center() + offset.limit_length(55)
+			r = 26
+		var away: Vector2 = at - a.project(a.center)
+		var emblem := at
+		if away.length() < 23:
+			emblem += (
+				away.normalized() * minf(r, 23.0 - away.length())
+				if away.length() > 1
+				else Vector2.UP * r
+			)
+		regions.append({"at": at, "radius": r, "emblem": emblem})
+		for i in 4:
+			a.draw_circle(at, r * (1.0 - .19 * i), Color(MOSS, .07), true, -1, true)
+		for i in 14:
+			a.draw_arc(at, r, TAU * i / 14, TAU * (i + .58) / 14, 6, Color(MOSS, .87), 1.8, true)
+		icon(a, "leaf", emblem, 20)
+
+
+func local(a) -> void:
+	destinations.clear()
+	destinations.append(a.map.get_center())
+	if a.options.objective and bearing.length() > 1.2:
+		destinations.append(a.map.get_center() + bearing.rotated(a.COMPASS).normalized() * 72)
+	for region in regions:
+		destinations.append(region.emblem)
+	for site in a.world.sites:
+		if (
+			not a._on_layer(site)
+			or resource(site)
+			or (site.kind == "chest" and not a.found.has(site.id))
+		):
+			continue
+		var pos: Vector2 = a.project(a.world_point(site))
+		if not _visible(a, pos, 8):
+			continue
+		var at := _avoid(pos, destinations, 20, a)
+		if at == Vector2.INF:
+			continue
+		destinations.append(at)
+		if at.distance_to(pos) > 12:
+			a.draw_line(pos, at, Color("efcd866b"), 1, true)
+		icon(a, a._badge(site.get("prop", site.kind)), at, 21)
+
+
+func rim(a) -> void:
+	var p: Vector2 = a.map.get_center()
+	icon(a, "rose", p, 200, Color(Color.WHITE, .4 + .6 * a.options.opacity))
+	var north := p + Vector2.UP.rotated(a.COMPASS) * 87
+	a._caption(north + Vector2.DOWN * 5, "N", 15, GOLD)
+	if a.options.objective and bearing.length() > 1.2:
+		var direction := bearing.rotated(a.COMPASS).normalized()
+		a.draw_set_transform(p + direction * 72, direction.angle() + PI * .5)
+		icon(a, "route", Vector2.ZERO, 26)
+		a.draw_set_transform(Vector2.ZERO)
+	a._caption(p + Vector2.DOWN * 114, a.heading if a.heading else "Kingfisher Vale", 14, a.GOLD)
+
+
+func controls(a) -> void:
+	if a.expanded:
+		menu = (
+			Rect2(a.window.position + Vector2(70, 10), Vector2(58, 58))
+			if a.portrait
+			else Rect2(a.map.end.x + 15, a.window.position.y + 13, 46, 46)
+		)
+	elif a.size.x > 250:
+		menu = Rect2(214, 5, 103, 103)
+		zoom = Rect2(214, 111, 103, 103)
+	else:
+		menu = Rect2(-2, 152, 44, 44)
+		zoom = Rect2(158, 152, 44, 44)
+	icon(a, "tune", menu.get_center(), menu.size.x)
+	if not a.expanded:
+		icon(a, "lens", zoom.get_center(), zoom.size.x)

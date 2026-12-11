@@ -143,7 +143,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	rng.seed = 507
 	woods()
-	riverbed()
+	_riverbed()
 	settlements()
 	if world.has("vault"):
 		dungeon(world.vault)
@@ -233,7 +233,7 @@ func woods() -> void:
 		place(kind, x, z, rng.randf_range(0.33, 0.87), rng.randf() * TAU)
 
 
-func riverbed() -> void:
+func _riverbed() -> void:
 	for i in range(-240, 241):
 		var z := i * 0.31
 		if absf(z) < 1.53 or absf(absf(z) - 36) < 2.35:
@@ -869,3 +869,18 @@ func byway(id: String, rect: Rect2, rooms: Array) -> void:
 					0.71,
 					rng.randf() * TAU
 				)
+
+
+func add_fishing_pool(id: String, at: Vector3) -> void:
+	var pool := MeshInstance3D.new()
+	var surface := PlaneMesh.new()
+	surface.size = Vector2(1.58, 1.58)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://shoal.gdshader")
+	surface.material = paint
+	pool.mesh = surface
+	pool.position = at
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pool.visibility_range_end = 25
+	add_child(pool)
+	harvest[id] = pool
