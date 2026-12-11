@@ -19,6 +19,7 @@ import (
 func main() {
 	shared := flag.String("shared", "../shared", "path to shared game data")
 	save := flag.String("save", "", "local adventure JSON file (empty keeps progress in memory)")
+	web := flag.String("web", "", "optional Godot web export directory")
 	flag.Parse()
 	g, err := loadGame(*shared)
 	if err != nil {
@@ -27,6 +28,9 @@ func main() {
 	h, err := g.handler(*save)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *web != "" {
+		h = withWeb(h, *web)
 	}
 	s := http.Server{Addr: "127.0.0.1:18767", Handler: h, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("Old Mill preview on http://%s", s.Addr)
@@ -169,4 +173,12 @@ func writeFrame(w http.ResponseWriter, f frame) {
 	if err := json.NewEncoder(w).Encode(f); err != nil {
 		log.Printf("write frame: %v", err)
 	}
+}
+
+func withWeb(api http.Handler, dir string) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET /state", api)
+	mux.Handle("POST /act", api)
+	mux.Handle("GET /", http.FileServer(http.Dir(dir)))
+	return mux
 }

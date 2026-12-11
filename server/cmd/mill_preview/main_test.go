@@ -230,3 +230,26 @@ func TestGrowingAndCrafting(t *testing.T) {
 		t.Fatal("woven equipment did not affect combat")
 	}
 }
+
+func TestWebPreview(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("Mill"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	api, err := testGame(t).handler("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := withWeb(api, dir)
+	for _, tc := range []struct{ method, path, body, want string }{
+		{"GET", "/", "", "Mill"},
+		{"GET", "/state", "", "party"},
+		{"POST", "/act", `{"action":"plant"}`, `"planted":true`},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body)))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), tc.want) {
+			t.Fatalf("%s %s: %d %s", tc.method, tc.path, w.Code, w.Body.String())
+		}
+	}
+}

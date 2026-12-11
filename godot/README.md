@@ -2,6 +2,8 @@
 
 From this checkout on macOS, double-click `scripts/old-mill.command` or run it in Terminal. The launcher needs Go and Godot 4.7.2 on PATH. It builds the local Go server, imports the models and opens the game. Close the game to shut down the server on 127.0.0.1 port 18767.
 
+For a browser panel, install the matching Godot Web export templates and run `./scripts/old-mill-web.command`. Leave the server running and open [The Old Mill](http://127.0.0.1:18767/) in Codex. Use **Reconnect** if the initial request times out. Stop the server with Ctrl+C before switching launchers. Both use the same port and local save.
+
 The server saves after each accepted action, including mid-fight, to `~/Library/Application Support/Kithlands/old-mill.json`. Position, formation, lighting and selected leader are local presentation choices and reset on launch. To play a fresh run without changing the default adventure, choose a separate file with `MILL_SAVE="$(mktemp -d)/run.json" ./scripts/old-mill.command`. No database or account is required.
 
 ## First expedition
@@ -18,7 +20,7 @@ The server saves after each accepted action, including mid-fight, to `~/Library/
 - Select a party card or press Tab to change the walking leader. Use F or the formation button to alternate between wedge and column. Combat uses fixed role positions.
 - Use 1, 2 and 3 for After the Rain, Autumn in Cadott and Enchanted Twilight. H toggles the interface. M toggles sound cues.
 
-This single-player prototype covers one trail between camp and the mill. The Go preview uses the existing combat, magic and equipment data with separate preview progression in `shared/mill_preview.json`. It does not connect to the Phaser campaign. Android and browser deployment still require a reachable backend and platform testing.
+This single-player prototype covers one trail between camp and the mill. The Go preview uses the existing combat, magic and equipment data with separate preview progression in `shared/mill_preview.json`. It does not connect to the Phaser campaign. The browser version runs locally on the Mac. Remote hosting and Android still require a reachable backend and platform testing.
 
 ## Source and verification
 
