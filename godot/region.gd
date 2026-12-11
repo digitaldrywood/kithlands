@@ -3,6 +3,7 @@ extends Node3D
 # Foliage and small stones are deterministic, renderer-only dressing.
 const CELL := 13.0
 const KIT := preload("res://assets/region.glb")
+const VAULT := preload("res://assets/region_vault.glb")
 const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
@@ -21,6 +22,11 @@ const LANDMARKS := {
 	"gather": "Shrooms"
 }
 const SPECIAL := {"apple": "Apples", "apiary": "Hive", "farm": "Wheat"}
+const PEOPLE := {
+	"warden": "Warden", "market": "Trader", "hermit": "Hermit", "shaft": "Miner", "farmer": "Weaver"
+}
+var villagers: Array[MeshInstance3D] = []
+var harvest: Dictionary = {}
 var library: Dictionary = {}
 var materials: Dictionary = {}
 var batches: Dictionary = {}
@@ -30,10 +36,11 @@ var scatter: Array[Rect2] = []
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
-	var templates := KIT.instantiate()
-	for item in templates.find_children("*", "MeshInstance3D", true, false):
-		library[str(item.name)] = item.mesh
-	templates.free()
+	for pack in [KIT, VAULT]:
+		var templates: Node = pack.instantiate()
+		for item in templates.find_children("*", "MeshInstance3D", true, false):
+			library[str(item.name)] = item.mesh
+		templates.free()
 	for kind in ["Ground", "Plant", "Rock", "Wood"]:
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
@@ -60,17 +67,33 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			entry.kind, entry.x, entry.z, entry.get("size", 1.0), deg_to_rad(entry.get("angle", 0))
 		)
 	for site in world.sites:
+		if site.kind == "sigil":
+			place("Bell", site.x, site.z - 0.4, 1.0, 0)
+			lamp(site.x, site.z + 0.57, Color("ffba59"), 4)
+			continue
+		if site.id in ["vault_exit", "vault_return", "vault_seal"]:
+			var x: float = site.x + (0.92 if site.id == "vault_return" else 0.0)
+			place("Prism", x, site.z, 1.0, 0)
+			place("Seal", x, site.z, 0.52, 0, 0.016)
+			lamp(x, site.z, Color("4bdcff"), 3.25)
+			continue
 		if site.id == "mint":
 			continue
+		if PEOPLE.has(site.id):
+			villagers.append(prop(PEOPLE[site.id], site.x, site.z - 0.38))
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
-		if not kind.is_empty():
+		if kind.is_empty():
+			continue
+		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:
+			harvest[site.id] = prop(kind, site.x, site.z - 0.46)
+		else:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	rng.seed = 507
 	woods()
 	riverbed()
-	for i in 6:
-		for k in 4:
-			place("Wheat", -44 + i, -42 + k, 0.89, rng.randf() * TAU)
+	settlements()
+	if world.has("vault"):
+		dungeon(world.vault)
 	for key in batches:
 		var transforms: Array = batches[key]
 		var kind: String = key[0]
@@ -179,3 +202,162 @@ func riverbed() -> void:
 func follow(point: Vector3) -> void:
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
+
+	var t := Time.get_ticks_msec() * 0.001
+	for npc in villagers:
+		var diff := point - npc.position
+		if diff.length_squared() > 125.0:
+			continue
+		npc.scale.y = 1.0 + 0.011 * sin(t * 2.9 + npc.position.x)
+		if diff.length_squared() > 0.2:
+			npc.rotation.y = lerp_angle(
+				npc.rotation.y,
+				atan2(diff.x, diff.z),
+				clampf(get_process_delta_time() * 4.5, 0.0, 1.0)
+			)
+
+
+func prop(kind: String, x: float, z: float) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.mesh = library[kind]
+	item.material_override = materials.Rock
+	item.position = Vector3(x, 0, z)
+	item.visibility_range_end = 30
+	add_child(item)
+	return item
+
+
+func refresh(data: Dictionary) -> void:
+	var active: Array = data.get("available", [])
+	for id in harvest:
+		var item: MeshInstance3D = harvest[id]
+		if id == "farm":
+			item.visible = data.planted or data.ripe
+			item.scale = Vector3.ONE if data.ripe else Vector3(0.63, 0.36, 0.63)
+		else:
+			item.visible = id in active
+
+
+func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 2.06) -> void:
+	var glow := OmniLight3D.new()
+	glow.light_color = tint
+	glow.light_energy = energy
+	glow.omni_range = 5.7
+	glow.omni_attenuation = 1.35
+	glow.position = Vector3(x, height, z)
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 22
+	glow.distance_fade_length = 6
+	add_child(glow)
+
+
+func settlements() -> void:
+	for x in range(-50, -30):
+		if x in range(-45, -37):
+			continue
+		for z in range(-43, -37):
+			place("Wheat", x, z, rng.randf_range(0.83, 1.12), rng.randf() * TAU)
+	for x in [-49, -47, -37, -35, -33, -31]:
+		place("Fence", x, -37.5, 1.0, 0)
+	for p in [Vector2(-44, -39), Vector2(-45, -39), Vector2(-52, -38)]:
+		place("Hay", p.x, p.y, 0.94, 0.17)
+	for p in [Vector2(-34.6, -5), Vector2(-35.4, -5.1), Vector2(-51.8, -37.2)]:
+		place("Bushel", p.x, p.y, 0.92, 0)
+	for x in range(-5, 5):
+		for z in range(-4, 3):
+			place("Paving", -34 + (x + 0.5) * 2.28, (z + 0.5) * 1.34, 1.0, 0)
+	for x in [-43.6, -38.55, -30.3, -23.76, -56.5, -38.3]:
+		var z: float = -5.34 if x > -50 and x != -38.3 else -37.6
+		place("Beacon", x, z, 1, 0)
+		lamp(x, z, Color("ff9b43"))
+	for bridge in [-36, 36]:
+		for side in [-2.4, 2.4]:
+			place("Beacon", side, bridge - 1.93, 1, 0)
+			lamp(side, bridge - 1.93, Color("ffa549"))
+	for x in [59.3, 64.7]:
+		place("Rune", x, -57.8, 0.85, 0)
+		lamp(x, -57.1, Color("69e6ff"), 2.6)
+	for i in range(3):
+		place("Track", 46, -38.6 + i * 2.4, 1, 0, -0.106)
+	lamp(46, -38.8, Color("ff7631"), 4)
+
+
+func dungeon(pieces: Array) -> void:
+	# Build the union once. Shared edges disappear even when passages overlap.
+	var tiles: Dictionary = {}
+	for room in pieces:
+		var origin := Vector2i(room.x - room.w * 0.5, room.z - room.d * 0.5)
+		for dx in int(room.w):
+			for dz in int(room.d):
+				tiles[origin + Vector2i(dx, dz)] = room.kind
+		if room.kind == "passage":
+			arcade(room)
+		else:
+			chamber(room)
+	var axes: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+	for cell: Vector2i in tiles:
+		var center := Vector2(cell) + Vector2(0.5, 0.5)
+		var variant := rng.randi() % 4
+		place("Flag%d" % variant, center.x, center.y, 1, PI * 0.5 * (rng.randi() % 4))
+		for step in axes:
+			if tiles.has(cell + step):
+				continue
+			var p := center + Vector2(step) * 0.99
+			var high: bool = step in [Vector2i.UP, Vector2i.RIGHT] and tiles[cell] != "passage"
+			place("Bastion" if high else "Parapet", p.x, p.y, 1, PI * 0.5 * step.x)
+	var bed := MeshInstance3D.new()
+	var slab := PlaneMesh.new()
+	slab.size = Vector2(180, 180)
+	var darkness := StandardMaterial3D.new()
+	darkness.albedo_color = Color("060913")
+	slab.material = darkness
+	bed.mesh = slab
+	bed.position = Vector3(250, -1.1, 0)
+	add_child(bed)
+
+
+func arcade(room: Dictionary) -> void:
+	var center := Vector2(room.x, room.z)
+	var along := Vector2.RIGHT if room.w > room.d else Vector2.DOWN
+	var span := along.orthogonal()
+	var yaw := PI * 0.5 if room.w > room.d else 0.0
+	for end in [-1, 1]:
+		var p := center + along * float(end) * (maxf(room.w, room.d) / 2 - 0.56)
+		place("Arcade", p.x, p.y, 1, yaw)
+		for side in [-1, 1]:
+			var foot := p + span * float(side) * 2.49
+			place("Column", foot.x, foot.y, 1, yaw)
+	for side in [-1, 1]:
+		var flame := center + span * float(side) * 2.5
+		place("Ember", flame.x, flame.y, 1, 0, 0.89)
+		lamp(flame.x, flame.y, Color("ff8a36"), 4.4)
+	place("Seal", center.x, center.y, 0.46, 0, 0.011)
+
+
+func chamber(room: Dictionary) -> void:
+	var motifs := {
+		"shrine": "Sun",
+		"forge": "Forge",
+		"cistern": "Tide",
+		"vault": "Crown",
+		"entrance": "Seal",
+		"hall": "Sun"
+	}
+	var motif: String = motifs.get(room.kind, "Seal")
+	place(motif, room.x, room.z, 1.56 if room.kind == "vault" else 1, 0, 0.007)
+	var blue: bool = room.kind in ["cistern", "shrine", "vault"]
+	var tint := Color("48dafa") if blue else Color("ff8639")
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			var wall: float = room.z + sz * (room.d / 2 + 0.49)
+			var x: float = room.x + sx * (room.w / 2 - 2)
+			if sz < 0:
+				place("Indigo" if blue else "Wine", room.x + sx * 3.15, wall + 0.432, 1, 0)
+				place("Spirit" if blue else "Ember", x, wall + 0.56, 0.58, 0, 1.13)
+			else:
+				place("Spirit" if blue else "Ember", x, wall, 0.79, 0, 0.89)
+			lamp(x, wall - sz * 0.85, tint, 5)
+			if sz < 0:
+				place("Column", room.x + sx * (room.w / 2 + 0.49), wall, 1, 0)
+			var edge: float = room.x + sx * (room.w / 2 + 0.49)
+			place("Column", edge, room.z + sz * 4, 1, 0)

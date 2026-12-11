@@ -352,7 +352,10 @@ func _target() -> void:
 	var bar := Rect2(x + 10, y + 34, 324, 17)
 	_bar(bar, foe.hp, foe.max_hp, Color("ba3732"))
 	_text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
-	_text(Rect2(x + 8, y + 52, 328, 19), foe.status, 13, GOLD)
+	var status: String = foe.status
+	if foe.get("phase", 1) > 1:
+		status = ("Phase %d" % foe.phase) + ("    ·    " + status if status else "")
+	_text(Rect2(x + 8, y + 52, 328, 19), status, 13, GOLD)
 	_cast(Rect2(x + 24, y + 78, 296, 27), foe, Color("d76224"))
 
 

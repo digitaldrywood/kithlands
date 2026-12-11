@@ -20,7 +20,7 @@ void fragment(){
 	if(!ground && position.y>0.25){
 		vec3 local = (VIEW_MATRIX*vec4(position-subject,0.0)).xyz;
 		float r = length((local.xy-vec2(0.0,0.65))*vec2(0.78,1.0));
-		float cover = (1.0-smoothstep(1.52,2.5,r))*smoothstep(0.35,1.5,local.z);
+		float cover = (1.0-smoothstep(1.12,1.68,r))*smoothstep(0.35,1.5,local.z);
 		float h = fract(52.982*fract(dot(FRAGCOORD.xy,vec2(0.06711,0.00583))));
 		if (cover>h) discard;
 	}

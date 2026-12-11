@@ -1,0 +1,550 @@
+extends CanvasLayer
+
+## The server supplies inventory IDs, costs, quest options and craft eligibility.
+## Reuse row controls across simulation ticks so scrolling and presses survive refresh.
+signal ordered(id: String)
+signal closed
+
+const GOLD := Color("f3ce87")
+const PAPER := Color("eee5d0")
+const MUTED := Color("b7c4cb")
+const BRASS := Color("94693b")
+const DEEP := Color("101821")
+const PAGES := {
+	"bag": "Satchel", "party": "Company", "craft": "Crafting", "shop": "Trade", "quests": "Journal"
+}
+const RARITY := {
+	"common": "ede2cf",
+	"uncommon": "7edf9b",
+	"rare": "77beff",
+	"epic": "cb9cff",
+	"legendary": "ffad55",
+	"artifact": "ffdc67"
+}
+const ART := {
+	"blade": preload("res://items/blade.svg"),
+	"staff": preload("res://items/staff.svg"),
+	"armor": preload("res://items/armor.svg"),
+	"robe": preload("res://items/robe.svg"),
+	"potion": preload("res://items/potion.svg"),
+	"charm": preload("res://items/charm.svg"),
+	"ore": preload("res://items/ore.svg"),
+	"gem": preload("res://items/gem.svg"),
+	"food": preload("res://items/food.svg"),
+	"fish": preload("res://items/fish.svg"),
+	"herb": preload("res://items/herb.svg"),
+	"crop": preload("res://items/crop.svg"),
+	"bag": preload("res://icons/bag.svg"),
+	"vanguard": preload("res://icons/vanguard.svg"),
+	"ember": preload("res://icons/ember.svg"),
+	"sage": preload("res://icons/sage.svg"),
+}
+const PORTRAITS := ["vanguard", "ember", "sage"]
+const CREST := preload("res://icons/scroll.svg")
+const FILTERS := {
+	"bag": ["All", "Gear", "Goods", "Worn"],
+	"craft": ["Recipes", "At station", "Professions"],
+	"shop": ["Buy", "Sell"],
+	"quests": ["All", "Open", "Complete"]
+}
+var state: Dictionary = {}
+var page := "bag"
+var category := 0
+var selection := ""
+var shade := ColorRect.new()
+var frame := Panel.new()
+var tabs := HBoxContainer.new()
+var filters := HBoxContainer.new()
+var ornament := TextureRect.new()
+var title := Label.new()
+var coins := Label.new()
+var notice := Label.new()
+var close_button := Button.new()
+var scroll := ScrollContainer.new()
+var list := VBoxContainer.new()
+var details := Panel.new()
+var illustration := TextureRect.new()
+var heading := Label.new()
+var subtitle := Label.new()
+var lore := RichTextLabel.new()
+var action := Button.new()
+var action_id := ""
+var rows: Dictionary = {}
+var items: Dictionary = {}
+var highlight := StyleBoxFlat.new()
+var resting := StyleBoxFlat.new()
+
+
+func _plate(bg: Color, edge: Color, radius := 6) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = edge
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	return style
+
+
+func _button(b: Button, caption: String, callback: Callable) -> void:
+	b.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	b.text = caption
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_color_override("font_color", PAPER)
+	b.add_theme_color_override("font_disabled_color", MUTED)
+	b.add_theme_stylebox_override("normal", resting)
+	b.add_theme_stylebox_override("hover", _plate(Color("293e4a"), GOLD))
+	b.add_theme_stylebox_override("pressed", _plate(Color("102633"), GOLD))
+	b.add_theme_stylebox_override("disabled", _plate(Color("151c25"), Color("4a4e52")))
+	b.pressed.connect(callback)
+
+
+func _label(l: Label, pt: int, tint: Color) -> void:
+	l.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	l.add_theme_font_size_override("font_size", pt)
+	l.add_theme_color_override("font_color", tint)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	layer = 20
+	hide()
+	resting = _plate(Color("17232e"), Color("36434b"))
+	highlight = _plate(Color("214345"), GOLD)
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color("03070ca3")
+	shade.mouse_force_pass_scroll_events = false
+	shade.add_child(frame)
+	var panel := _plate(DEEP, BRASS, 12)
+	panel.set_border_width_all(2)
+	panel.shadow_color = Color("04070ac0")
+	panel.shadow_size = 18
+	frame.add_theme_stylebox_override("panel", panel)
+	frame.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	ornament.texture = CREST
+	ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for control in [ornament, title, coins, close_button, tabs, filters, scroll, details, notice]:
+		frame.add_child(control)
+	_label(title, 25, GOLD)
+	_label(coins, 19, GOLD)
+	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_label(notice, 16, PAPER)
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(close_button, "×", handle_escape)
+	close_button.add_theme_font_size_override("font_size", 27)
+	close_button.tooltip_text = "Close  [Esc]"
+	for id in PAGES:
+		var b := Button.new()
+		_button(b, PAGES[id], show_page.bind(id))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(b)
+	tabs.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 5)
+	details.add_theme_stylebox_override("panel", _plate(Color("0c121a"), BRASS))
+	for control in [illustration, heading, subtitle, lore, action]:
+		details.add_child(control)
+	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_label(heading, 20, PAPER)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.max_lines_visible = 2
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label(subtitle, 16, MUTED)
+	lore.bbcode_enabled = true
+	lore.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	lore.add_theme_font_size_override("normal_font_size", 18)
+	lore.add_theme_color_override("default_color", PAPER)
+	lore.add_theme_constant_override("line_separation", 2)
+	_button(action, "", _perform)
+	action.add_theme_stylebox_override("normal", highlight)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func _perform() -> void:
+	if action_id:
+		ordered.emit(action_id)
+		if action_id.begins_with("use:"):
+			handle_escape()
+
+
+func handle_escape() -> void:
+	if visible:
+		hide()
+		closed.emit()
+
+
+func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
+	c.position = Vector2(x, y).round()
+	c.size = Vector2(w, h).round()
+
+
+func _layout() -> void:
+	if not visible:
+		return
+	var viewport := get_viewport().get_visible_rect().size
+	var tall := viewport.y > viewport.x * 1.22
+	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
+	var w := minf(992, viewport.x / frame.scale.x - 28)
+	var h := minf(1120 if tall else 646, viewport.y / frame.scale.y - 30)
+	frame.size = Vector2(w, h)
+	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
+	_place(ornament, 20, 10, 46, 46)
+	_place(title, 75, 12, w - 300, 43)
+	_place(coins, w - 221, 12, 137, 43)
+	_place(close_button, w - 67, 11, 49, 44)
+	_place(tabs, 20, 65, w - 40, 48)
+	_place(filters, 20, 125, w - 40 if tall else 440, 42)
+	var offset := 55 if page == "party" else 0
+	_place(scroll, 20, 180 - offset, w - 40 if tall else 440, (380 if tall else h - 238) + offset)
+	if tall:
+		_place(details, 20, 574, w - 40, h - 632)
+	else:
+		_place(details, 478, 125, w - 498, h - 183)
+	var dw := details.size.x
+	var dh := details.size.y
+	_place(illustration, 20, 19, 74, 74)
+	_place(heading, 108, 9, dw - 122, 56)
+	_place(subtitle, 108, 68, dw - 122, 26)
+	_place(lore, 22, 112, dw - 40, dh - 201)
+	_place(action, 21, dh - 68, dw - 42, 47)
+	_place(notice, 20, h - 48, w - 40, 36)
+
+
+func show_page(id: String) -> void:
+	if not PAGES.has(id):
+		return
+	page = id
+	show()
+	_layout()
+	title.text = PAGES[page]
+	for i in tabs.get_child_count():
+		var tab := tabs.get_child(i)
+		tab.add_theme_stylebox_override("normal", highlight if PAGES.keys()[i] == id else resting)
+	for old in filters.get_children():
+		filters.remove_child(old)
+		old.queue_free()
+	for name in FILTERS.get(page, []):
+		var b := Button.new()
+		_button(b, name, _filter.bind(filters.get_child_count()))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		filters.add_child(b)
+	_filter(1 if page == "craft" and state.get("station", "") else 0)
+
+
+func _filter(index: int) -> void:
+	category = index
+	selection = ""
+	scroll.scroll_vertical = 0
+	for i in filters.get_child_count():
+		filters.get_child(i).add_theme_stylebox_override(
+			"normal", highlight if i == category else resting
+		)
+	_update()
+
+
+func refresh(data: Dictionary) -> void:
+	state = data
+	if visible:
+		_update()
+
+
+func _array(key: String) -> Array:
+	var entries = state.get(key)
+	return entries if entries is Array else []
+
+
+func _source() -> Array:
+	match page:
+		"party":
+			return _array("party")
+		"quests":
+			return _array("quests")
+		"craft":
+			return _array("professions" if category == 2 else "recipes")
+		"shop":
+			if category == 0:
+				return _array("shop")
+	return _array("inventory")
+
+
+func _include(record: Dictionary) -> bool:
+	match page:
+		"bag":
+			match category:
+				1, 2:
+					return (record.slot != "") == (category == 1)
+				3:
+					return record.equipped
+		"shop":
+			if category == 1:
+				return not record.equipped
+		"quests":
+			if category != 0:
+				return record.done == (category == 2)
+		"craft":
+			if category == 1:
+				return record.station == state.get("station", "")
+	return true
+
+
+func _row(key: String) -> Button:
+	var b := Button.new()
+	_button(b, "", _select.bind(key))
+	b.custom_minimum_size = Vector2(0, 69)
+	list.add_child(b)
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(icon)
+	_place(icon, 10, 8, 53, 53)
+	for i in 2:
+		var caption := Label.new()
+		b.add_child(caption)
+		_label(caption, 18 if i == 0 else 15, PAPER if i == 0 else MUTED)
+		caption.anchor_right = 1
+		caption.offset_left = 75
+		caption.offset_right = -12
+		caption.offset_top = 7 + i * 28
+		caption.offset_bottom = 35 + i * 28
+	return b
+
+
+func _select(key: String) -> void:
+	if items.has(key):
+		selection = key
+		lore.scroll_to_line(0)
+		_update()
+
+
+func _update() -> void:
+	if state.is_empty():
+		return
+	coins.text = "%d gold" % state.gold
+	notice.text = state.message
+	notice.tooltip_text = notice.text
+	items.clear()
+	for record in _source():
+		if _include(record):
+			var key := page + "/" + str(record.get("id", record.name))
+			items[key] = record
+	if not items.has(selection):
+		selection = "" if items.is_empty() else items.keys()[0]
+	for key in rows.keys():
+		if not items.has(key):
+			list.remove_child(rows[key])
+			rows[key].queue_free()
+			rows.erase(key)
+	var index := 0
+	for key in items:
+		var entry: Dictionary = items[key]
+		if not rows.has(key):
+			rows[key] = _row(key)
+		var row: Button = rows[key]
+		if row.get_index() != index:
+			list.move_child(row, index)
+		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
+		var art := _art(entry)
+		var caption := _subtitle(entry)
+		var color := _color(entry)
+		row.get_child(0).texture = art
+		row.get_child(1).text = entry.name
+		row.get_child(1).add_theme_color_override("font_color", color)
+		row.get_child(2).text = caption
+		row.tooltip_text = entry.name + "\n" + _hint(entry)
+		if key == selection:
+			heading.text = entry.name
+			heading.tooltip_text = heading.text
+			heading.add_theme_color_override("font_color", color)
+			illustration.texture = art
+			subtitle.text = caption
+			_detail(entry)
+		index += 1
+	if items.is_empty():
+		heading.tooltip_text = ""
+		heading.add_theme_color_override("font_color", PAPER)
+		heading.text = "No entries"
+		illustration.texture = ART.bag
+		subtitle.text = ""
+		var message := "Nothing here yet. Explore the Vale or change the filter."
+		if page == "shop" and not state.get("vendor", false):
+			message = "Visit a merchant to trade."
+		if page == "craft" and category == 1 and not state.get("station", ""):
+			message = "Visit a crafting station or browse all recipes."
+		_set_text(message)
+		_action("", "")
+
+
+func _art(e: Dictionary) -> Texture2D:
+	if page == "party":
+		return ART[PORTRAITS[int(e.id)]]
+	if page == "quests":
+		return ART.charm
+	if page == "craft":
+		return ART.get(e.get("icon", ""), ART.gem)
+	return ART.get(e.get("icon", ""), ART.bag)
+
+
+func _color(e: Dictionary) -> Color:
+	if e.get("ready", false):
+		return GOLD
+	return Color(RARITY.get(e.get("rarity", ""), "eee5d0"))
+
+
+func _subtitle(e: Dictionary) -> String:
+	match page:
+		"party":
+			return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), state.level]
+		"quests":
+			return "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+		"craft":
+			if category == 2:
+				return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
+			return (
+				"%s    ·    Lv %d    ·    %s" % [e.profession, e.level, str(e.station).capitalize()]
+			)
+		"shop":
+			return "%d gold    ·    %s" % [e.value, "Buy" if category == 0 else "Sell one"]
+	return _inventory_subtitle(e)
+
+
+func _inventory_subtitle(e: Dictionary) -> String:
+	if e.slot:
+		return (
+			"%s    ·    %s    ·    %s"
+			% [
+				str(e.rarity).capitalize(),
+				e.role,
+				"Worn" if e.equipped else str(e.slot).capitalize()
+			]
+		)
+	return "Quantity  %d    ·    %d gold each" % [e.quantity, e.value]
+
+
+func _hint(e: Dictionary) -> String:
+	if e.get("slot", ""):
+		return "%+d power    %+d armor\n%s" % [e.power, e.armor, e.description]
+	return e.get("description", e.get("ingredients", _subtitle(e)))
+
+
+func _action(id: String, caption: String, enabled := true) -> void:
+	action_id = id
+	action.text = caption
+	action.disabled = not enabled
+	action.visible = not caption.is_empty()
+
+
+func _set_text(content: String) -> void:
+	if lore.text != content:
+		var old := lore.get_v_scroll_bar().value
+		lore.text = content
+		lore.get_v_scroll_bar().value = old
+
+
+func _equipment(role: String, slot: String) -> Dictionary:
+	for item in _array("inventory"):
+		if item.equipped and item.role == role and item.slot == slot:
+			return item
+	return {}
+
+
+func _delta(n: int) -> String:
+	return "[color=%s]%+d[/color]" % ["#8de0b2" if n >= 0 else "#ff9684", n]
+
+
+func _detail(e: Dictionary) -> void:
+	action_id = ""
+	var lines := PackedStringArray()
+	match page:
+		"quests":
+			if state.get("dialogue", ""):
+				lines.append("[i]" + state.dialogue + "[/i]")
+			lines.append(e.description)
+			lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
+			lines.append("Reward    " + e.reward)
+			if e.action:
+				_action(e.action, e.label)
+		"party":
+			lines.append(
+				"Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana]
+			)
+			lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
+			for slot in ["main_hand", "body", "charm"]:
+				var equipped := _equipment(e.role, slot)
+				lines.append(
+					(
+						"[color=#f3ce87]%s[/color]     %s"
+						% [
+							slot.capitalize(),
+							equipped.get("name", "Starting kit" if slot != "charm" else "Empty")
+						]
+					)
+				)
+		"craft":
+			if category == 2:
+				lines.append("Level %d   ·   %d / 5 XP" % [e.level, e.xp])
+				for recipe in _array("recipes"):
+					if recipe.profession == e.name:
+						lines.append("Lv %d    %s" % [recipe.level, recipe.name])
+				if lines.size() == 1:
+					lines.append("Gather resources around the Vale to advance this profession.")
+			else:
+				lines.append("[color=#f3ce87]Ingredients[/color]\n" + e.ingredients)
+				for profession in _array("professions"):
+					if profession.name == e.profession:
+						lines.append("Your %s level    %d" % [e.profession, profession.level])
+				var here: bool = e.station == state.get("station", "")
+				if not here:
+					lines.append(
+						"Visit the %s station to make this recipe." % str(e.station).capitalize()
+					)
+				_action(
+					"make:" + e.id,
+					"Craft" if e.can_make else "Requirements unmet",
+					here and e.can_make
+				)
+		_:
+			lines.append(e.description)
+			if e.slot:
+				lines.append(
+					"Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()]
+				)
+				lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+				if not e.equipped:
+					var worn := _equipment(e.role, e.slot)
+					lines.append(
+						(
+							"Compared with "
+							+ worn.get("name", "empty slot")
+							+ "\nPower  "
+							+ _delta(e.power - worn.get("power", 0))
+							+ "     Armor  "
+							+ _delta(e.armor - worn.get("armor", 0))
+						)
+					)
+			if page == "shop":
+				var buy := category == 0
+				var merchant: bool = state.get("vendor", false)
+				if not merchant:
+					lines.append("Visit a merchant to trade.")
+				_action(
+					("buy:" if buy else "sell:") + e.id,
+					("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value,
+					merchant and (not buy or state.gold >= e.value)
+				)
+			elif e.slot:
+				_action("equip:" + e.id, "Equipped" if e.equipped else "Equip", not e.equipped)
+			else:
+				lines.append(
+					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
+				)
+	if action_id.is_empty():
+		action.hide()
+	lore.size.y = details.size.y - (201 if action.visible else 138)
+	_set_text("\n\n".join(lines))

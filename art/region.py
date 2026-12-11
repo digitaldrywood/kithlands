@@ -16,7 +16,7 @@ import bpy
 import numpy as np
 from mathutils import Vector as V
 
-root = Path(__file__).resolve().parents[1]
+root = Path(os.getenv("REGION_ROOT", Path(__file__).resolve().parents[1]))
 out = Path(os.getenv("REGION_OUT", root / "godot" / "assets"))
 world = json.loads((root / "shared/field_world.json").read_text())
 rng = Random(3819)
@@ -370,8 +370,8 @@ def house(name, width, depth, height, paint, colors, overhang=False):
                     -side * tilt + side * 0.05,
                 )
     shaft((0, h + 2, -d - 0.46), (0, h + 2, d + 0.46), 0.16, umber, 8)
+    box((0, h + 0.8, d + 0.05), (0.17, 1.7, 0.22), umber)
     for j in range(7):
-        box((0, h + 0.8, d + 0.05), (0.17, 1.7, 0.22), umber) if j == 0 else None
         box(((j - 3) * 0.165, 1, d + 0.19), (0.158, 2.04, 0.13), pick(oak))
     for y in [0.36, 1.66]:
         box((0, y, d + 0.29), (1.22, 0.13, 0.08), steel)
@@ -390,6 +390,30 @@ def house(name, width, depth, height, paint, colors, overhang=False):
     for j in range(6):
         box((-w * 0.6, h + 0.36 * j, -0.61), (0.61, 0.35, 0.61), pick(masonry))
     box((-w * 0.6, h + 2.15, -0.61), (0.87, 0.28, 0.87), dark)
+    for side in [-1, 1]:
+        for x in [0.67, w - 0.21]:
+            box((side * x, 1.38, d + 0.18), (0.106, 2.16, 0.082), pick(oak))
+        for j in range(4):
+            gem((side * 0.49, 0.37 + 1.28 * (j % 2), d + 0.341), 0.03, 0.03, brass)
+        if name in ["Inn", "Apothecary", "Cabin"]:
+            box((side * w * 0.62, 0.89, d + 0.32), (1.04, 0.21, 0.23), pick(oak))
+            for k in range(11):
+                p = V((side * w * 0.62 + u(-0.49, 0.49), 1.025, d + 0.31))
+                blade(
+                    p,
+                    radial(k) * 0.14 + up * 0.16,
+                    radial(k + 1.57) * 0.067,
+                    pick(leaf),
+                )
+                gem(
+                    p + up * u(0.05, 0.18),
+                    0.068,
+                    0.072,
+                    pick(["ab3d56", "ce8c47", "dca5bd"]),
+                )
+        if name == "Barn":
+            shaft((0, 0.15, d + 0.389), (side * 1.6, 2.27, d + 0.329), 0.066, umber, 4)
+    box((0, 0.068, d + 0.29), (1.61, 0.127, 0.64), pick(masonry))
     bake(name)
 
 
@@ -518,8 +542,8 @@ def props():
         shaft((0, h, 0), (0, h + 0.14, 0), 0.54, steel, 9)
     gem((0, 3.16, 0), 0.4, 0.76, "73e6e2")
     bake("Rune")
+    shaft((0, 0, 0), (0, 0.79, 0), 0.49, pick(oak), 10)
     for j in range(3):
-        shaft((0, 0, 0), (0, 0.79, 0), 0.49, pick(oak), 10)
         shaft((0, 0.16 + 0.23 * j, 0), (0, 0.23 + 0.23 * j, 0), 0.515, brass, 10)
     bake("Hive")
     for i in range(5):
@@ -528,9 +552,150 @@ def props():
     bake("Apples")
 
 
+def oval(p, w, h, d, c):
+    previous = []
+    for y, span in [(-0.98, 0.15), (-0.6, 0.78), (0, 1), (0.7, 0.76), (0.98, 0.17)]:
+        row = [
+            V(p)
+            + V((cos(tau * i / 12) * w * span, h * y, sin(tau * i / 12) * d * span))
+            for i in range(12)
+        ]
+        if previous:
+            for i in range(12):
+                face(c, previous[i - 1], previous[i], row[i], row[i - 1])
+        previous = row
+
+
+def resident(name, cloak, sash, hair, skin, hat):
+    # Tailored silhouettes for the people of Hearthvale.
+    for side in [-1, 1]:
+        s = side * 0.11
+        oval((s, 0.085, 0.04), 0.086, 0.084, 0.15, umber)
+        shaft((s, 0.1, 0), (s, 0.53, 0), 0.076, umber, 8, 0.091)
+        shaft((s, 0.47, 0), (s, 0.53, 0), 0.097, brass, 8)
+        shaft((s, 0.52, 0), (s, 0.91, 0), 0.09, steel, 9, 0.12)
+        shoulder = V((side * 0.21, 1.36, 0))
+        elbow = V((side * 0.292, 1.055, 0.07))
+        hand = V((side * 0.21, 0.92, 0.22))
+        shaft(shoulder, elbow, 0.11, cloak, 10, 0.085)
+        oval(shoulder, 0.133, 0.122, 0.13, sash)
+        shaft(elbow, hand, 0.081, sash, 9, 0.054)
+        shaft(hand, hand + (elbow - hand) * 0.23, 0.072, brass, 9, 0.073)
+        oval(hand, 0.059, 0.082, 0.074, skin)
+    shaft((0, 0.64, 0), (0, 1.03, 0), 0.284, cloak, 12, 0.178)
+    shaft((0, 0.66, 0), (0, 0.712, 0), 0.284, brass, 12, 0.275)
+    shaft((0, 0.96, 0), (0, 1.40, 0), 0.17, cloak, 12, 0.224)
+    shaft((0, 0.971, 0), (0, 1.066, 0), 0.214, dark, 12, 0.205)
+    box((0, 1.018, 0.204), (0.119, 0.092, 0.023), brass)
+    shaft((-0.144, 1.42, 0.16), (0.15, 1.067, 0.152), 0.044, sash, 7)
+    shaft((0, 1.40, 0), (0, 1.6, 0), 0.074, skin, 10)
+    oval((0, 1.434, 0), 0.222, 0.084, 0.211, sash)
+    gem((0, 1.395, 0.205), 0.056, 0.087, brass)
+    oval((0, 1.648, 0), 0.125, 0.166, 0.135, skin)
+    oval((0, 1.737, -0.039), 0.145, 0.118, 0.159, hair)
+    for s in [-1, 1]:
+        oval((s * 0.053, 1.668, 0.123), 0.019, 0.012, 0.008, "211622")
+        shaft((s * 0.028, 1.702, 0.124), (s * 0.085, 1.713, 0.093), 0.01, hair, 6)
+        oval((s * 0.11, 1.685, -0.051), 0.045, 0.115, 0.134, hair)
+        if name in ["Warden", "Weaver", "Miner"]:
+            for j in range(7):
+                gem(
+                    (s * (0.118 + 0.01 * j), 1.599 - 0.061 * j, 0.021 * j),
+                    0.047,
+                    0.069,
+                    hair,
+                )
+            gem((s * 0.191, 1.16, 0.182), 0.031, 0.059, brass)
+    gem((0, 1.633, 0.133), 0.023, 0.029, skin)
+    shaft((-0.025, 1.591, 0.129), (0.025, 1.591, 0.129), 0.006, "813834", 6)
+    if name in ["Hermit", "Trader"]:
+        shaft((0, 1.581, 0.072), (0, 1.25, 0.239), 0.116, hair, 9, 0.012)
+        for i in [-1, 1]:
+            oval((i * 0.053, 1.596, 0.135), 0.059, 0.035, 0.047, hair)
+    if name in ["Weaver", "Hermit"]:
+        shaft((0, 1.767, -0.035), (0, 1.788, -0.035), 0.35, hat, 18)
+        shaft((0, 1.774, 0), (0, 1.96, 0), 0.177, hat, 15, 0.103)
+        shaft((0, 1.792, 0), (0, 1.836, 0), 0.176, sash, 16, 0.169)
+        for j in range(3):
+            gem((-0.163 + j * 0.031, 1.84, 0.108), 0.04, 0.055, "d65538")
+    elif name == "Miner":
+        oval((0, 1.752, 0), 0.162, 0.129, 0.161, hat)
+        shaft((0, 1.729, 0), (0, 1.76, 0), 0.178, brass, 14)
+        gem((0, 1.756, 0.174), 0.05, 0.062, warm)
+    else:
+        oval((0, 1.811, -0.04), 0.183, 0.115, 0.151, hat)
+        shaft((0, 1.744, 0), (0, 1.795, 0), 0.162, brass, 16)
+        gem((0, 1.802, 0.144), 0.045, 0.062, "73e6e2")
+    bake(name)
+
+
+def details():
+    resident("Warden", "355482", "8e4340", "432d22", "af6549", "823832")
+    resident("Weaver", "477356", "ede2b5", "af5925", "cd865a", "dcac5b")
+    resident("Trader", "772539", "dc8e3f", "472627", "804b39", "5c2c65")
+    resident("Hermit", "655886", "367173", "d4d1c7", "b57b58", "50465d")
+    resident("Miner", "674326", "487886", "332b2a", "e0a86f", "435568")
+    for j in range(6):
+        for k in range(4):
+            box(
+                ((j - 2.5) * 0.38 + 0.09 * (k % 2), -0.022, (k - 1.5) * 0.335),
+                (0.366, 0.059, 0.322),
+                pick(["665e54", "766452", "665d57", "6f6663", "6d6154"]),
+                u(-0.015, 0.015),
+            )
+    bake("Paving")
+    shaft((0, 0, 0), (0, 2.24, 0), 0.086, "604431", 7)
+    for y in [0.13, 0.22, 1.59, 1.81]:
+        shaft((0, y, 0), (0, y + 0.07, 0), 0.125, brass, 7)
+    shaft((0, 1.94, 0), (0, 2.31, 0), 0.16, warm, 6)
+    shaft((0, 2.29, 0), (0, 2.51, 0), 0.28, steel, 6, 0.035)
+    shaft((0, 1.86, 0), (0, 1.97, 0), 0.19, steel, 6)
+    for i in range(6):
+        p = radial(i * tau / 6) * 0.17
+        shaft(p + up * 1.96, p + up * 2.32, 0.018, steel, 4)
+    gem((0, 2.53, 0), 0.045, 0.087, brass)
+    bake("Beacon")
+    for j in range(12):
+        d = radial(j * tau / 12)
+        a = d * 0.327
+        b = d * 0.39 + up * 0.49
+        shaft(a, b, 0.093, pick(oak), 5)
+    for h in [0.093, 0.42]:
+        shaft((0, h, 0), (0, h + 0.054, 0), 0.441 if h < 0.3 else 0.48, steel, 12)
+    for i in range(37):
+        p = radial(i * 2.4) * u(0, 0.32)
+        gem(
+            p + up * u(0.49, 0.61),
+            0.087,
+            0.094,
+            pick(["b53428", "cf4228", "97a13b", "dda339"]),
+        )
+    bake("Bushel")
+    for x in [-1, 1]:
+        box((x * 0.95, 0.43, 0), (0.123, 0.84, 0.123), pick(oak))
+    for h in [0.31, 0.71]:
+        box((0, h, 0), (2, 0.124, 0.083), pick(oak))
+    bake("Fence")
+    for side in [-1, 1]:
+        box((0.44 * side, 0.11, 0), (0.081, 0.12, 2.4), steel)
+    for j in range(6):
+        box((0, 0.044, (j - 2.5) * 0.4), (1.32, 0.08, 0.17), pick(bark))
+    bake("Track")
+    for i in range(6):
+        box(
+            (0, 0.44, i * 0.21 - 0.53),
+            (1.26, 0.85, 0.203),
+            pick(["bf8c39", "9f7537", "c9953c"]),
+        )
+    for x in [-0.38, 0.38]:
+        box((x, 0.45, 0), (0.054, 0.89, 1.31), "684b27")
+    bake("Hay")
+
+
 def kit():
     reset()
     nature()
+    details()
     props()
     house("Inn", 5.84, 4.61, 4.08, "c29068", slate, True)
     house("Bazaar", 4.7, 3.73, 2.79, "d2b880", teal, True)
@@ -595,5 +760,192 @@ def ground():
     export("region_ground")
 
 
+def vault():
+    """The drowned king's basalt masonry, sunken sockets and sun compass."""
+    reset()
+    basalt = ["303746", "3f4356", "545465", "56596b", "5d6273", "494d60"]
+    pale = ["727680", "615e65", "787782", "585c6d"]
+    bronze = "936939"
+    gold = "e2ad5e"
+    aqua = "48f2f7"
+    night = "131d2e"
+    for variant in range(4):
+        box((0, -0.195, 0), (1, 0.29, 1), night)
+        for j in range(variant % 2 + 1):
+            z = (j - 0.5) * 0.5 if variant % 2 else 0
+            depth = 0.484 if variant % 2 else 0.984
+            color = pick(["656778", "707282", "616674", "696a79"])
+            box((0, -0.046, z), (0.986, 0.068, depth), color)
+            box((0, -0.022, z), (0.95, 0.034, depth - 0.034), color)
+        bake(f"Flag{variant}")
+    for h, name in [(2, "Parapet"), (8, "Bastion")]:
+        box((0, h * 0.226 - 0.5, 0), (1, h * 0.45 + 1.0, 0.72), night)
+        for i in range(h):
+            depth = u(0.74, 0.85)
+            if i % 3 == 1:
+                for x in [-0.25, 0.25]:
+                    box((x, i * 0.45 + 0.22, 0), (0.488, 0.428, depth), pick(basalt))
+            else:
+                box((0, i * 0.45 + 0.22, 0), (0.988, 0.43, depth), pick(basalt))
+        for y in [0.06, h * 0.45 - 0.07]:
+            box((0, y, 0), (0.994, 0.132, 0.92), pick(pale))
+        box((0, h * 0.45 - 0.21, 0), (1, 0.046, 0.874), bronze)
+        bake(name)
+    # Fluted columns and a segmented arcade, aligned with 4 m passages.
+    for y, h, w, c in [
+        (0, 0.38, 0.94, steel),
+        (0.38, 0.11, 0.81, bronze),
+        (0.49, 2.83, 0.71, steel),
+        (3.32, 0.17, 0.79, bronze),
+        (3.49, 0.4, 0.97, steel),
+    ]:
+        box((0, y + h / 2, 0), (w, h, w), c)
+    for i in range(4):
+        for side in [-0.22, 0.22]:
+            mid = radial(i * pi / 2) * 0.38 + radial(i * pi / 2 + pi / 2) * side
+            shaft(mid + up * 0.49, mid + up * 3.32, 0.079, pick(pale), 6)
+        mid = radial(i * pi / 2) * 0.372 + up * 2.42
+        gem(mid, 0.154, 0.51, bronze)
+        gem(mid + radial(i * pi / 2) * 0.08, 0.104, 0.33, aqua)
+    bake("Column")
+    for i in range(15):
+        angle = pi * (i + 0.5) / 15
+        offset = V((2.294 * cos(angle), 2.17 + 1.59 * sin(angle), 0))
+        pitch = atan2(-2.294 * sin(angle), 1.59 * cos(angle))
+        width = (
+            2.0
+            * sin(pi / 30)
+            * ((2.294 * sin(angle)) ** 2 + (1.59 * cos(angle)) ** 2) ** 0.5
+        )
+        box(offset, (width, 0.55, 0.71), pick(pale), 0, pitch + pi / 2)
+        for side in [-1, 1]:
+            box(
+                offset + V((0, 0, side * 0.37)),
+                (width, 0.095, 0.064),
+                bronze,
+                0,
+                pitch + pi / 2,
+            )
+    for side in [-1, 1]:
+        gem((0, 3.76, side * 0.414), 0.24, 0.55, gold)
+        gem((0, 3.76, side * 0.54), 0.172, 0.36, aqua)
+    bake("Arcade")
+    for c, name in [(warm, "Ember"), (aqua, "Spirit")]:
+        shaft((0, 0, 0), (0, 1.22, 0), 0.27, steel, 8, 0.14)
+        shaft((0, 1.17, 0), (0, 1.65, 0), 0.15, bronze, 8, 0.47)
+        shaft((0, 1.52, 0), (0, 1.66, 0), 0.47, steel, 8)
+        for i in range(8):
+            offset = radial(i * tau / 8)
+            shaft(
+                offset * 0.26 + up * 1.5,
+                offset * 0.465 + up * 1.95,
+                0.068,
+                gold,
+                4,
+                0.007,
+            )
+            gem(offset * 0.166 + up * u(1.72, 1.83), 0.134, u(0.22, 0.52), c, 5)
+        gem((0, 1.96, 0), 0.18, 0.47, c)
+        bake(name)
+    for motif, count, trim, spark in [
+        ("Forge", 6, "8a3930", warm),
+        ("Tide", 8, "29617b", aqua),
+        ("Sun", 12, "44203c", gold),
+        ("Crown", 5, "673452", warm),
+        ("Seal", 4, "263758", aqua),
+    ]:
+        # Thin inlaid rings leave the underlying stone visible.
+        for radius, width, color in [
+            (0.56, 0.12, bronze),
+            (0.66, 0.027, spark),
+            (2.04, 0.14, trim),
+            (2.19, 0.06, gold),
+            (2.46, 0.19, trim),
+            (2.61, 0.043, bronze),
+        ]:
+            for j in range(96):
+                a = radial(j * tau / 96)
+                b = radial((j + 1) * tau / 96)
+                face(
+                    color,
+                    a * radius,
+                    a * (radius + width),
+                    b * (radius + width),
+                    b * radius,
+                )
+        for j in range(count):
+            angle = tau * j / count
+            a = radial(angle)
+            b = radial(angle + pi / 2)
+            for side, c in [(1, gold), (-1, bronze)]:
+                face(c, a * 0.74, a * 1.16 + b * side * 0.23, a * 2.01)
+            for k in range(3):
+                box(
+                    a * 2.349 + b * ((k - 1) * 0.074),
+                    (0.142 if k == 1 else 0.092, 0.007, 0.034),
+                    spark,
+                    angle,
+                )
+        bake(motif)
+    shaft((0, 0, 0), (0, 0.14, 0), 0.54, steel, 8)
+    shaft((0, 0.14, 0), (0, 0.31, 0), 0.48, bronze, 8, 0.32)
+    shaft((0, 0.31, 0), (0, 0.84, 0), 0.27, steel, 8, 0.22)
+    shaft((0, 0.82, 0), (0, 0.98, 0), 0.24, gold, 8, 0.41)
+    gem((0, 1.52, 0), 0.24, 0.46, aqua)
+    for i in range(6):
+        point = radial(i * tau / 6) * 0.378
+        gem(point + up * 1.08, 0.058, 0.24, bronze)
+    bake("Prism")
+    for side in [-1, 1]:
+        x = side * 0.718
+        box((x, 1.18, 0), (0.17, 2.36, 0.17), umber)
+        shaft((x, 0, 0), (x, 0.36, 0), 0.23, steel, 8, 0.19)
+        for y in [0.42, 1.83, 2.21]:
+            box((x, y, 0), (0.214, 0.11, 0.214), gold)
+        shaft((x, 1.51, 0), (x * 0.38, 2.17, 0), 0.066, oak[0])
+    box((0, 2.19, 0), (1.94, 0.21, 0.25), umber)
+    shaft((0, 0.63, 0), (0, 2.21, 0), 0.053, bronze)
+    gem((0, 0.68, 0), 0.105, 0.17, aqua)
+    for y, h, r, tip, c in [
+        (0.83, 0.091, 0.558, 0.565, gold),
+        (0.92, 0.3, 0.568, 0.379, bronze),
+        (1.22, 0.47, 0.377, 0.301, bronze),
+        (1.69, 0.17, 0.3, 0.156, gold),
+        (1.86, 0.22, 0.106, 0.077, bronze),
+    ]:
+        shaft((0, y, 0), (0, y + h, 0), r, c, 16, tip)
+    for i in range(12):
+        gem(
+            radial(i * tau / 12) * 0.341 + up * 1.424,
+            0.067,
+            0.18,
+            gold if i % 2 == 0 else aqua,
+        )
+    bake("Bell")
+
+    # The narrow faces of each standard project only a few centimetres from the
+    # wall. Each keep hangs the colors of the family that held it.
+    for name, cloth in [("Indigo", "252a64"), ("Wine", "692639")]:
+        box((0, 2.98, 0), (1.45, 0.073, 0.087), bronze)
+        for side in [-1, 1]:
+            gem((0.72 * side, 2.98, 0), 0.09, 0.14, gold)
+        for i in range(12):
+            x = (i - 5.5) * 0.091
+            height = 1.78 - abs(x) * 0.74
+            z = 0.033 + 0.033 * sin(i * 1.27)
+            box(
+                (x, 2.967 - height * 0.5, z),
+                (0.093, height, 0.045),
+                gold if i in [0, 11] else cloth,
+            )
+            box((x, 3.02 - height, z + 0.023), (0.093, 0.055, 0.019), bronze)
+        gem((0, 2.2, 0.1), 0.148, 0.47, gold)
+        for side in [-1, 1]:
+            gem((side * 0.208, 2.36, 0.1), 0.093, 0.217, bronze)
+        bake(name)
+    export("region_vault")
+
+
 kit()
 ground()
+vault()
