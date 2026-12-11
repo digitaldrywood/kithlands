@@ -19,6 +19,7 @@ var herbs: Node3D
 var crop: Node3D
 var actors: Dictionary = {}
 var markers: Dictionary = {}
+var sites: Dictionary = {}
 var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
@@ -126,8 +127,10 @@ func navigate(p: Vector2) -> void:
 
 
 func order(id: String) -> void:
-	link.intent.action = id
-	link.delay = 0
+	if id.begins_with("use:") and sites.has(id.substr(4)):
+		var site: Dictionary = sites[id.substr(4)]
+		atlas.waypoint = Vector2(site.x, site.z)
+	link.enqueue(id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -239,6 +242,7 @@ func setup_world(data: Dictionary) -> void:
 	for site in world.sites:
 		var marker := Label3D.new()
 		markers[site.id] = marker
+		sites[site.id] = site
 		add_child(marker)
 		marker.text = site.name
 		marker.position = Vector3(site.x, 1.5, site.z)
@@ -305,17 +309,34 @@ func receive(data: Dictionary) -> void:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
 	for i in data.party.size():
+		actors[data.party[i].id].attire.refresh(data.inventory, data.party[i].role)
 		actors[data.party[i].id].gathering = (
 			i == int(data.leader) and data.get("gathering", "") != ""
 		)
 	for id in markers:
 		var marker: Label3D = markers[id]
+		var site: Dictionary = sites[id]
 		marker.visible = marker.position.distance_to(hero) < 7.4
+		if not marker.visible:
+			continue
+		if site.kind == "story":
+			marker.visible = id in data.available and not data.combat
+			if data.story.action == "use:" + id:
+				marker.text = data.story.objective
+				marker.modulate = Color("ffe189")
+		elif site.kind in ["chest", "herbs", "gather", "fish", "mine"]:
+			marker.visible = id in data.available
+		if site.kind == "npc" or site.get("prop") == "npc":
+			marker.position.y = 2.46
+		if data.combat and marker.position.distance_to(hero) < 3.6:
+			marker.hide()
 	crop.visible = data.planted or data.ripe
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	curtain.refresh(data)
+	if data.path.is_empty() and not link.intent.has("go"):
+		atlas.waypoint = null
 	if data.combat and not was_fighting and bag.visible:
 		bag.handle_escape()
 	hud.refresh(data)

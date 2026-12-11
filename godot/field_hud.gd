@@ -107,6 +107,8 @@ var reward_title := ""
 var reward_detail := ""
 var reward_color := GOLD
 var reward_left := 0.0
+var sites: Dictionary = {}
+var touch_tip_left := 0.0
 var toast := ""
 var toast_left := 0.0
 var font: Font
@@ -121,7 +123,7 @@ func _ready() -> void:
 		var b := Button.new()
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
-		b.mouse_entered.connect(func(): hovered = i)
+		b.mouse_entered.connect(_preview.bind(i))
 		b.mouse_exited.connect(func(): hovered = -1)
 	for i in 3:
 		var b := Button.new()
@@ -192,26 +194,87 @@ func _move_stick(event: InputEvent) -> void:
 	sheet.queue_redraw()
 
 
+func _preview(i: int) -> void:
+	hovered = i
+	touch_tip_left = 2.7 if touch else 0.0
+	sheet.queue_redraw()
+
+
 func _activate(i: int) -> void:
 	if i < skills.size():
 		var skill: Dictionary = skills[i]
 		if skill.locked:
+			if touch:
+				_preview(i)
 			notify(_requirement(skill))
 		else:
 			ordered.emit(skill.id)
 
 
 func _interact(i: int) -> void:
-	if i < options.size():
-		ordered.emit("use:" + str(options[i].id))
+	# A moving party can change the nearest site during a press.
+	var pressed_id: String = nearby[i].get_meta("pressed_id", "")
+	for option in options:
+		if option.id == pressed_id:
+			ordered.emit("use:" + pressed_id)
+			break
 
 
 func _requirement(s: Dictionary) -> String:
-	if int(s.unlock_level) > int(info.level):
-		return "Unlocks at level %d" % s.unlock_level
-	if int(s.owner) >= info.party.size():
-		return "Recruit another companion"
-	return "Unavailable"
+	if s.owner >= info.party.size() and s.get("role", ""):
+		if info.get("story") and info.story.id and not info.get("contract_id", ""):
+			return "%s role unavailable in this solo story." % s.role
+		if s.get("reason", ""):
+			return s.reason + ("   ·   Roster" if touch else "   ·   R   Roster")
+	if s.get("reason", ""):
+		return s.reason
+	if s.locked:
+		return "Unavailable"
+	return "Ready"
+
+
+func _source(s: Dictionary) -> String:
+	var role: String = s.get("role", "")
+	if s.owner >= 0 and s.owner < info.party.size():
+		var m: Dictionary = info.party[int(s.owner)]
+		return "%s    ·    %s    ·    %s" % [m.name, m.get("class_name", m.role), m.role]
+	if info.get("roster"):
+		var choices := PackedStringArray()
+		for hero in info.roster:
+			if hero.role == role:
+				choices.append(hero.title)
+		if choices:
+			return " / ".join(choices)
+	return role
+
+
+func _site_action(option: Dictionary) -> String:
+	var site: Dictionary = sites.get(option.id, {})
+	if site.is_empty():
+		return option.label
+	var verb: String = (
+		{
+			"npc": "Talk to",
+			"council": "Talk to",
+			"merchant": "Trade at",
+			"craft": "Craft at",
+			"forge": "Forge at",
+			"cook": "Cook at",
+			"alchemy": "Brew at",
+			"gather": "Gather",
+			"herbs": "Gather",
+			"fish": "Fish for",
+			"mine": "Mine",
+			"rest": option.label + " at",
+			"recruit": "Visit"
+		}
+		. get(site.kind, "")
+	)
+	if site.kind == "plant":
+		return option.label + "   ·   " + site.name
+	if verb and (option.label == site.name or site.kind in ["rest", "gather", "herbs"]):
+		return verb + " " + site.name
+	return option.label
 
 
 func notify(message: String) -> void:
@@ -231,6 +294,11 @@ func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> vo
 func _gain(data: Dictionary) -> void:
 	if info.is_empty():
 		return
+	if (
+		data.get("story", {}) != info.get("story", {})
+		and (info.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""))
+	):
+		reward_left = 0
 	if data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
@@ -281,8 +349,14 @@ func _gain(data: Dictionary) -> void:
 
 func refresh(data: Dictionary) -> void:
 	_gain(data)
+	if data.get("world") and data.world.get("sites"):
+		for site in data.world.sites:
+			sites[site.id] = site
 	if data.get("message", "") != info.get("message", ""):
-		notify(data.message)
+		var text: String = data.message
+		if data.get("story") and data.story.get("id", ""):
+			text = text.trim_suffix("  •  " + str(data.story.objective))
+		notify(text)
 	info = data
 	tracked = {}
 	if info.get("story") and info.story.get("id", ""):
@@ -309,6 +383,7 @@ func refresh(data: Dictionary) -> void:
 	while nearby.size() < options.size():
 		var b := Button.new()
 		_button(b, _interact.bind(nearby.size()))
+		b.button_down.connect(func(): b.set_meta("pressed_id", b.get_meta("site_id", "")))
 		nearby.append(b)
 	age = 0
 	_layout()
@@ -365,13 +440,18 @@ func _layout() -> void:
 		if i >= options.size():
 			nearby[i].hide()
 		else:
-			var label: String = options[i].label
-			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, label)
+			nearby[i].set_meta("site_id", options[i].id)
+			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, "")
 	sheet.queue_redraw()
 
 
 func _process(delta: float) -> void:
 	age += delta
+	if touch_tip_left > 0:
+		touch_tip_left -= delta
+		if touch_tip_left <= 0:
+			hovered = -1
+			sheet.queue_redraw()
 	if reward_left > 0:
 		reward_left -= delta
 		sheet.queue_redraw()
@@ -483,7 +563,7 @@ func _member(i: int) -> void:
 	sheet.draw_texture_rect(PORTRAITS.get(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
 	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
-	if not touch:
+	if not touch and info.party.size() > 1:
 		var badge := Rect2(x - 3, y + 45, 26, 20)
 		_box(badge, GOLD if info.leader == i else BRASS, INK, 3)
 		_text(badge, "F%d" % (i + 1), 13, GOLD if info.leader == i else LIGHT)
@@ -602,35 +682,57 @@ func _icon(b: Button, id: String, key: String, locked: bool) -> void:
 	_text(badge, key, 14)
 
 
+func _lines(text: String, width: float, pt: int) -> PackedStringArray:
+	var rest := ""
+	while (
+		text.contains(" ")
+		and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width
+	):
+		var split := text.rfind(" ")
+		rest = text.substr(split) + rest
+		text = text.left(split)
+	return PackedStringArray([text, rest.strip_edges()])
+
+
 func _tooltip() -> void:
 	if hovered < 0 or hovered >= skills.size() or info.cast:
 		return
 	var s: Dictionary = skills[hovered]
 	var r := hotkeys[hovered].get_rect()
-	var x := clampf(r.get_center().x - 205, 10, sheet.size.x - 420)
-	var y := r.position.y - 140
-	var who: String = info.party[int(s.owner)].name if s.owner < info.party.size() else ""
-	var cost: String = "%d mana  ·  %.1fs cooldown" % [s.cost, s.cooldown]
+	var edge := 297 if sheet.size.x > 940 else 10
+	var x := clampf(r.get_center().x - 224, edge, sheet.size.x - edge - 448)
+	var y := r.position.y - 172
+	if sheet.size.x < 940:
+		y -= 174 + options.size() * 49
+	var pane := Rect2(x, y, 448, 162)
+	var edge_color := Color("d88972") if s.locked else GOLD
+	_box(pane, edge_color)
+	var art: Texture2D = ICONS.get(s.icon, ICONS.bag)
+	sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
+	var name: String = s.name if touch else "%s    [%d]" % [s.name, hovered + 1]
+	_text(Rect2(x + 69, y + 6, 367, 26), name, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(Rect2(x + 69, y + 32, 367, 23), _source(s), 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	var description := _lines(s.description, 420, 14)
+	for i in 2:
+		_text(
+			Rect2(x + 13, y + (71 if description[1].is_empty() else 61) + i * 20, 422, 21),
+			description[i],
+			14,
+			LIGHT,
+			HORIZONTAL_ALIGNMENT_LEFT
+		)
+	var cost := "%d mana  ·  %.1fs cooldown" % [s.cost, s.cooldown]
 	if s.duration > 0:
 		cost += "  ·  %.1fs cast" % s.duration
-	_box(Rect2(x, y, 410, 131), GOLD)
-	_text(Rect2(x + 10, y + 6, 390, 24), "%s     [%d]" % [s.name, hovered + 1], 18, GOLD)
-	var first: String = s.description
-	var second := ""
-	while (
-		first.contains(" ")
-		and font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 390
-	):
-		var split := first.rfind(" ")
-		second = first.substr(split) + second
-		first = first.left(split)
-	_text(Rect2(x + 10, y + (42 if second.is_empty() else 31), 390, 22), first, 14, LIGHT)
-	_text(Rect2(x + 10, y + 52, 390, 22), second.strip_edges(), 14, LIGHT)
-	_text(Rect2(x + 10, y + 78, 390, 21), cost, 14, Color("87d3ff"))
-	var detail := _requirement(s) if s.locked else who
-	if not s.locked and s.get("range", 0) > 0:
-		detail += "   ·   %.1f m" % s.range
-	_text(Rect2(x + 10, y + 100, 390, 23), detail, 14, Color("ff9a79") if s.locked else GOLD)
+	if s.get("range", 0) > 0:
+		cost += "  ·  %.1f m" % s.range
+	_text(Rect2(x + 13, y + 103, 422, 23), cost, 14, Color("87d3ff"), HORIZONTAL_ALIGNMENT_LEFT)
+	sheet.draw_line(Vector2(x + 13, y + 129), Vector2(x + 434, y + 129), BRASS, 1)
+	var hint := _requirement(s)
+	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
+	if s.remaining > age:
+		hint += "   %.1fs" % maxf(0, s.remaining - age)
+	_text(Rect2(x + 13, y + 132, 422, 26), hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _hotbar() -> void:
@@ -648,7 +750,14 @@ func _hotbar() -> void:
 		if remaining > 0 and s.cooldown > 0:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
 		var caption := Rect2(r.position.x - 3, r.end.y + 5, r.size.x + 6, 23)
-		_text(caption, s.name, 13, Color("c5b9ab") if s.locked else LIGHT)
+		var name: String = s.short_name if s.get("short_name", "") else s.name
+		var pt := 13
+		while (
+			pt > 10
+			and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
+		):
+			pt -= 1
+		_text(caption, name, pt, Color("c5b9ab") if s.locked else (GOLD if i == 8 else LIGHT))
 	_icon(pack, "bag", "B", false)
 	_text(
 		Rect2(pack.position.x - 4, pack.position.y + pack.size.y + 5, pack.size.x + 8, 23),
@@ -682,17 +791,10 @@ func _guide() -> void:
 		objective = tracked.label if tracked.get("ready", false) else tracked.objective
 		objective = str(tracked.progress).replace(" ", "") + "    " + objective
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
-	var next := ""
-	while (
-		objective.contains(" ")
-		and font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > area.size.x
-	):
-		var split := objective.rfind(" ")
-		next = objective.substr(split) + next
-		objective = objective.left(split)
-	_text(area, objective, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	var lines := _lines(objective, area.size.x, 15)
+	_text(area, lines[0], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	area.position.y += 21
-	_text(area, next.strip_edges(), 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(area, lines[1], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	area.position.y += 35
 	var hint := PackedStringArray()
 	if info.get("story") and info.story.get("id", "") and not foe:
@@ -704,7 +806,12 @@ func _guide() -> void:
 		hint.append("Tap the map or bag to explore.")
 	elif foe:
 		hint.append("Click foe or Tab to switch targets")
-		hint.append("1–9   Skills    ·    F1–F3   Lead")
+		var leader: Dictionary = info.party[int(info.leader)]
+		if info.party.size() == 1:
+			if skills.size() > 8:
+				hint.append("9   " + skills[8].name + "    ·    " + leader.name)
+		else:
+			hint.append("1–9   Skills    ·    F1–F%d   Lead" % info.party.size())
 		hint.append("Auto-attack in range    ·    Esc   Clear")
 	else:
 		hint.append("Click or WASD to travel")
@@ -718,33 +825,49 @@ func _guide() -> void:
 
 
 func _reward() -> void:
+	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
-	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 12
-	var r := Rect2(size.x * 0.5 - 223, size.y - 238 + rise, 446, 60)
-	if size.x < 940:
-		r.position.y -= 128 + options.size() * 49
+	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
+	var width := minf(356, hotkeys[0].position.x - 37)
+	var r := Rect2(16, size.y - 96 + rise, width, 76)
+	if touch:
+		r = Rect2(size.x - 300, 244 + rise, 282, 76)
 	_box(r, reward_color)
-	sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(7, 6), Vector2(48, 48)), false)
-	_text(
-		Rect2(r.position + Vector2(65, 4), Vector2(370, 26)),
-		reward_title,
-		17,
-		reward_color,
-		HORIZONTAL_ALIGNMENT_LEFT
-	)
-	_text(
-		Rect2(r.position + Vector2(65, 29), Vector2(370, 25)),
-		reward_detail,
-		14,
-		LIGHT,
-		HORIZONTAL_ALIGNMENT_LEFT
-	)
+	sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
+	var body := Rect2(r.position + Vector2(66, 5), Vector2(r.size.x - 74, 21))
+	var lines := _lines(reward_title, body.size.x, 15)
+	if lines[1].is_empty():
+		body.position.y += 10
+	_text(body, lines[0], 15, reward_color, HORIZONTAL_ALIGNMENT_LEFT)
+	if lines[1]:
+		body.position.y += 19
+		_text(body, lines[1], 15, reward_color, HORIZONTAL_ALIGNMENT_LEFT)
+	body.position.y += 21
+	_text(body, reward_detail, 13, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	sheet.draw_line(
-		r.position + Vector2(6, 58),
-		r.position + Vector2(6 + 434 * reward_left / 2.8, 58),
+		r.position + Vector2(6, 74),
+		r.position + Vector2(6 + (r.size.x - 12) * reward_left / 2.8, 74),
 		reward_color,
 		2
 	)
+
+
+func _prompt(i: int) -> void:
+	var b := nearby[i]
+	var r := b.get_rect()
+	_box(r, GOLD if b.is_hovered() else BRASS)
+	if i == 0 and not touch:
+		_box(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), BRASS)
+		_text(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), "E", 15, GOLD)
+		r.position.x += 35
+		r.size.x -= 35
+	var lines := _lines(_site_action(options[i]), r.size.x - 10, 15)
+	var line := Rect2(r.position + Vector2(5, 2), Vector2(r.size.x - 10, 20))
+	if lines[1].is_empty():
+		line.position.y += 10
+	_text(line, lines[0], 15, LIGHT)
+	line.position.y += 20
+	_text(line, lines[1], 15, LIGHT)
 
 
 func _paint() -> void:
@@ -762,18 +885,15 @@ func _paint() -> void:
 	_text(light.get_rect(), "Sky" if touch else "L  ·  Sky", 15)
 	_target()
 	var area := Rect2(14, march.position.y + 48, 285, 25)
-	_text(area, "Lv %d   ·   %d XP" % [info.level, info.xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	var xp := "%d" % info.xp
+	if info.get("next_level_xp", 0) > 0:
+		xp += " / %d" % info.next_level_xp
+	_text(area, "Lv %d   ·   %s XP" % [info.level, xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	_guide()
 	if touch:
 		_draw_stick()
 	for i in options.size():
-		var b := nearby[i]
-		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-		_text(
-			b.get_rect().grow(-4),
-			("E   ·   " if i == 0 and not touch else "") + options[i].label,
-			15
-		)
+		_prompt(i)
 	_hotbar()
 	_cast(Rect2(w * 0.5 - 153, h - 135, 306, 25), info, Color("346ab3"))
 	if (
@@ -790,7 +910,12 @@ func _paint() -> void:
 		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
 		if w < 940:
 			r.position.y -= 128 + options.size() * 49
-		_text(r, toast, 17, GOLD)
+		var lines := _lines(toast, r.size.x, 16)
+		if lines[1]:
+			r.position.y -= 17
+		_text(r, lines[0], 16, GOLD)
+		r.position.y += 20
+		_text(r, lines[1], 16, GOLD)
 
 	if reward_left > 0 and hovered < 0:
 		_reward()

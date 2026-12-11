@@ -21,6 +21,9 @@ save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
 if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
   save=$(mktemp -d)/qa.json
+  if [[ -n "${FIELD_PROOF:-}" && -n "${FIELD_SCENARIO:-}" ]]; then
+    cp "$FIELD_SCENARIO" "$save"
+  fi
 elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
   echo "Choose a separate expedition save." >&2
   exit 1

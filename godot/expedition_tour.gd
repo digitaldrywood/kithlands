@@ -61,6 +61,10 @@ func run(parent: Node, file: String) -> void:
 		get_tree().quit(1)
 		return
 	await shot("camp")
+	if OS.get_environment("FIELD_ADVENTURE") and not OS.get_environment("FIELD_ORIGINS"):
+		await adventure()
+		get_tree().quit()
+		return
 	if OS.get_environment("FIELD_ORIGINS"):
 		await explore_origins()
 		return
@@ -230,7 +234,7 @@ func adventure() -> void:
 					combat_index += 1
 					await shot("encounter-" + str(combat_index))
 				moving = false
-				if game.center.x > 285 and state.target:
+				if game.center.x > 285 and state.target and tick % 3 == 0:
 					var foe: Dictionary = {}
 					for e in state.enemies:
 						if e.id == state.target:
@@ -248,7 +252,13 @@ func adventure() -> void:
 				game.order("use:" + id)
 				moving = true
 			elif not state.path and not state.gathering:
-				if game.center.distance_to(dest) < 2.7 or site.kind == "dungeon":
+				if (
+					id == "vault_seal" and game.center.x > 285
+					or id == "gateway" and game.center.x > 150
+					or id in ["vault_return", "vault_exit"] and game.center.x < 150
+				):
+					break
+				if game.center.distance_to(dest) < 2.7 and site.kind != "dungeon":
 					break
 				if tick % 5 == 0:
 					moving = false

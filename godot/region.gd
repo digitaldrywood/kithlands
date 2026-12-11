@@ -49,6 +49,7 @@ const BIOMES := {
 	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Sanctuary", "Column", "Candles", "Spirit"]
 }
 
+var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var prologues: Dictionary = {}
@@ -64,8 +65,11 @@ var scatter: Array[Rect2] = []
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
+	add_child(residents)
 	for story in world.get("origins", []):
-		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "built": false}
+		prologues[story.id] = {
+			"center": Vector2(story.x, story.z), "rooms": [], "residents": [], "built": false
+		}
 	for pack in [KIT, VAULT, ORIGINS]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
@@ -260,6 +264,7 @@ func follow(point: Vector3) -> void:
 				landscape(id, chapter)
 				chapter.built = true
 				flush()
+	residents.follow(point)
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 
@@ -456,7 +461,7 @@ func story_site(site: Dictionary) -> void:
 			place("Seal", x, z, 0.53, 0, 0.011)
 			lamp(x, z, Color("54dafa"), 2.9)
 		"npc":
-			villagers.append(prop(site.get("model", "Warden"), x, z - 0.43))
+			prologues[site.story].residents.append(site)
 		"trail":
 			place("Tide" if site.story in ["oren", "sol"] else "Sun", x, z, 0.61, 0, 0.012)
 		_:
@@ -482,6 +487,15 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	rng.seed = id.hash()
 	terrain(id, chapter, water)
 	var building: Array[Vector2] = []
+	for lane in residents.populate(id, chapter.residents, rooms):
+		building.append(lane)
+		for offset in [-1, 1]:
+			var flooring: String = "Flag2" if id in ["rook", "brin", "sol", "vara"] else "Planks"
+			if flooring == "Flag2":
+				for i in [0.5, 1.5, 2.5]:
+					place(flooring, lane.x + offset * i, lane.y, 1, 0, 0.023)
+			else:
+				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
 	for room in rooms:
 		var rect: Rect2 = room.rect
 		if minf(rect.size.x, rect.size.y) < 10:

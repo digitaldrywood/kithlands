@@ -8,6 +8,7 @@ var intent := {}
 var axis := Vector2.ZERO
 var delay := 0.0
 var in_flight := false
+var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 
 
@@ -29,12 +30,14 @@ func _process(dt: float) -> void:
 	if in_flight or delay > 0:
 		return
 	var payload := intent.duplicate()
+	if not orders.is_empty():
+		payload.action = orders.pop_front()
 	payload.init = not initialized
 	payload.dx = axis.x
 	payload.dz = axis.y
 	intent.clear()
 	in_flight = true
-	delay = 0.095
+	delay = 0.095 if orders.is_empty() else 0.0
 	if request(endpoint, headers, HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
 		retry()
 
@@ -55,10 +58,28 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 func retry() -> void:
 	in_flight = false
 	initialized = false
+	orders.clear()
+	intent.clear()
 	delay = 1.25
 	disconnected.emit()
 
 
+func enqueue(id: String) -> void:
+	if id.begins_with("use:") or id.begins_with("engage:"):
+		cancel_navigation()
+		intent.erase("go")
+	if orders.size() < 3:
+		orders.append(id)
+	delay = 0
+
+
+func cancel_navigation() -> void:
+	for i in range(orders.size() - 1, -1, -1):
+		if orders[i].begins_with("use:") or orders[i].begins_with("engage:"):
+			orders.remove_at(i)
+
+
 func navigate(pos: Vector2) -> void:
+	cancel_navigation()
 	intent.merge({"go": true, "x": pos.x, "z": pos.y}, true)
 	delay = 0.0

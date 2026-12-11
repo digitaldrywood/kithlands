@@ -19,6 +19,7 @@ var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
 var gathering := false
+var attire: Node3D
 var warning: MeshInstance3D
 
 
@@ -45,6 +46,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	if kind == "brin":
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
+	if not hostile:
+		attire = preload("res://field_attire.gd").new()
+		rig.add_child(attire)
+		attire.setup(rig)
 	body = rig.find_child("Beast", true, false)
 	phase = float(hash(actor_id) % 777)
 	goal = Vector3(info.x, 0, info.z)

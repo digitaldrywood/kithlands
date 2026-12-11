@@ -47,6 +47,7 @@ const FILTERS := {
 	"quests": ["All", "Open", "Complete"]
 }
 var state: Dictionary = {}
+var site_names: Dictionary = {}
 var page := "bag"
 var category := 0
 var selection := ""
@@ -298,6 +299,9 @@ func _filter(index: int) -> void:
 
 func refresh(data: Dictionary) -> void:
 	state = data
+	if data.get("world") and data.world.get("sites"):
+		for site in data.world.sites:
+			site_names[site.id] = site.name
 	if visible:
 		_update()
 
@@ -557,7 +561,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 				% [e.level, "Unlimited" if e.quantity < 0 else "%d in bag" % e.quantity]
 			)
 		return (
-			str(e.plot).capitalize()
+			str(site_names.get(e.plot, str(e.plot).capitalize()))
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
@@ -847,7 +851,7 @@ func _detail(e: Dictionary) -> void:
 				var plot: String = state.get("plot", "")
 				lines.append(
 					(
-						"Plot    " + plot.capitalize()
+						"Plot    " + str(site_names.get(plot, plot.capitalize()))
 						if plot
 						else "Stand near an open plot to sow seeds."
 					)
