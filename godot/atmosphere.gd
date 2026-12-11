@@ -1,0 +1,139 @@
+extends Node3D
+
+const LOOKS = ["After the Rain", "Autumn in Cadott", "Enchanted Twilight"]
+const LANTERNS = [Vector3(-2.05, 1.5, -1.12), Vector3(2.05, 1.5, -1.12), Vector3(3.2, 1.65, -1.86)]
+var sun := DirectionalLight3D.new()
+var sky := Environment.new()
+var lamps: Array[OmniLight3D] = []
+var surfaces: Array[ShaderMaterial] = []
+var water := ShaderMaterial.new()
+var noise := NoiseTexture2D.new()
+var motes := CPUParticles3D.new()
+var current := 0
+var mist := Node3D.new()
+
+
+func setup(valley: Node3D, camera: Camera3D) -> void:
+	var source := FastNoiseLite.new()
+	source.frequency = 0.024
+	source.fractal_octaves = 5
+	noise.seamless = true
+	noise.noise = source
+	for mesh in valley.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name == &"Lamplight":
+			var glass := ShaderMaterial.new()
+			glass.shader = preload("res://glass.gdshader")
+			mesh.material_override = glass
+			continue
+		var surface := ShaderMaterial.new()
+		surface.shader = preload("res://patina.gdshader")
+		surface.set_shader_parameter("grain", noise)
+		surface.set_shader_parameter(
+			"timber", mesh.name in [&"MillWorks", &"MillWheel", &"MillValley"]
+		)
+		surface.set_shader_parameter("foliage", mesh.name == &"Grove")
+		mesh.material_override = surface
+		surfaces.append(surface)
+	var creek := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(3.2, 40)
+	plane.subdivide_width = 32
+	plane.subdivide_depth = 256
+	water.shader = preload("res://river.gdshader")
+	water.set_shader_parameter("grain", noise)
+	plane.material = water
+	creek.mesh = plane
+	creek.position.y = -0.30
+	add_child(creek)
+	sky.background_mode = Environment.BG_COLOR
+	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	sky.adjustment_enabled = true
+	sky.adjustment_saturation = 0.89
+	sky.fog_enabled = true
+	camera.environment = sky
+	add_child(sun)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 32
+	for point in LANTERNS:
+		var lamp := OmniLight3D.new()
+		add_child(lamp)
+		lamp.position = point + Vector3(0, 0, 0.29)
+		lamp.light_color = Color("ff983a")
+		lamp.omni_range = 3.35
+		lamps.append(lamp)
+		var halo := MeshInstance3D.new()
+		halo.mesh = QuadMesh.new()
+		halo.mesh.size = Vector2(2.3, 2.3)
+		var glow := ShaderMaterial.new()
+		glow.shader = preload("res://halo.gdshader")
+		halo.material_override = glow
+		halo.position = point + Vector3(0, 0.09, 0.18)
+		add_child(halo)
+	# Spray coming off the river side of the paddle wheel.
+	var spray := CPUParticles3D.new()
+	add_child(spray)
+	spray.position = Vector3(1.12, 0.27, -2.91)
+	spray.direction = Vector3(-0.25, 0.3, 1)
+	spray.spread = 36
+	spray.initial_velocity_min = 0.35
+	spray.initial_velocity_max = 1.3
+	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	spray.emission_box_extents = Vector3(0.33, 0.12, 0.08)
+	spray.amount = 84
+	spray.lifetime = 0.55
+	spray.mesh = QuadMesh.new()
+	spray.mesh.size = Vector2(0.014, 0.055)
+	var bead := StandardMaterial3D.new()
+	bead.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bead.albedo_color = Color("cdefff")
+	spray.mesh.material = bead
+	add_child(mist)
+	var vapor := ShaderMaterial.new()
+	vapor.shader = preload("res://mist.gdshader")
+	vapor.set_shader_parameter("grain", noise)
+	for point in [
+		Vector3(-2, 0.48, -3.5), Vector3(0, 0.7, -6), Vector3(6.2, 0.6, -1.55), Vector3(0, 0.1, 3.3)
+	]:
+		var patch := MeshInstance3D.new()
+		patch.mesh = QuadMesh.new()
+		patch.mesh.size = Vector2(6, 1.65)
+		patch.material_override = vapor
+		patch.position = point
+		mist.add_child(patch)
+	add_child(motes)
+	motes.amount = 110
+	motes.lifetime = 6
+	motes.preprocess = 6
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(7, 1, 5)
+	motes.position = Vector3(0, 1, -1)
+	motes.gravity = Vector3(0.035, 0.12, 0)
+	motes.mesh = QuadMesh.new()
+	motes.mesh.size = Vector2(0.034, 0.034)
+	var dust := StandardMaterial3D.new()
+	dust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	dust.vertex_color_use_as_albedo = true
+	motes.mesh.material = dust
+	set_look(0)
+
+
+func set_look(index: int) -> void:
+	current = wrapi(index, 0, LOOKS.size())
+	sky.ambient_light_color = Color(["a8c4eb", "bdceed", "849fff"][current])
+	sky.ambient_light_energy = [0.6, 0.78, 0.52][current]
+	sky.fog_light_color = Color(["586784", "b99a6f", "36477b"][current])
+	sky.background_color = sky.fog_light_color
+	sky.fog_density = [0.006, 0.002, 0.008][current]
+	sun.rotation_degrees = [Vector3(-42, -48, 0), Vector3(-53, -24, 0), Vector3(-54, 30, 0)][current]
+	sun.light_color = Color(["bbd4ff", "ffce83", "779fff"][current])
+	sun.light_energy = [0.76, 1.32, 0.78][current]
+	for lamp in lamps:
+		lamp.light_energy = [5.2, 1.6, 4.4][current]
+	for surface in surfaces:
+		surface.set_shader_parameter("wet", [1.0, 0.13, 0.56][current])
+	water.set_shader_parameter("deep", Color(["07192d", "093037", "06173c"][current]))
+	water.set_shader_parameter("crest", Color(["387187", "429d99", "419bcb"][current]))
+	mist.visible = current != 1
+	motes.visible = current != 0
+	motes.color = Color("ffce64") if current == 1 else Color("52faff")
