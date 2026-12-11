@@ -135,6 +135,7 @@ func (f *fieldSession) recall() {
 	}
 	f.path = nil
 	f.pending = ""
+	f.engaging = ""
 	f.Target = ""
 	f.Recovery = 0
 	f.rest(&f.Progress)
@@ -147,6 +148,9 @@ func (f *fieldSession) recall() {
 	f.CastTarget = ""
 	f.Progress.Message = "The company regrouped at camp."
 	f.storyDefeat()
+	if f.Contract != nil {
+		f.leaveContract(false)
+	}
 	f.dirty = true
 }
 
@@ -174,6 +178,10 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if f.Contract.owns(e.ID) {
+		f.contractKill(e)
+		return
 	}
 	s := &f.Progress
 	s.Wins++
@@ -229,8 +237,18 @@ func (e *foeState) disengage() {
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
-	p := f.world.Patrols[i]
+	p := f.currentPatrol(i)
 	spec := f.rules.Foes[e.Kind]
+	if f.Contract.owns(e.ID) {
+		if e.HP == 0 {
+			return
+		}
+		spec.Aggro = e.Aggro
+		if f.contractStage().Elite != "" {
+			spec.Phases = f.rules.Foes["boss"].Phases
+			spec.Power += 2
+		}
+	}
 	if e.HP == 0 {
 		e.Respawn = max(0, e.Respawn-dt)
 		if e.Respawn <= 0 {
@@ -255,6 +273,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Timer = 1.25
 		f.path = nil
 		f.pending = ""
+		f.engaging = ""
 		f.Progress.Message = e.Name + " spotted you!"
 	}
 	if e.dist(f.anchor()) > 11 || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
@@ -358,6 +377,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 			f.Leader = j
 			f.path = nil
 			f.pending = ""
+			f.engaging = ""
 			return false
 		}
 	}

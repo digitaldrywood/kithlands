@@ -130,6 +130,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`
 	CanSwap bool        `json:"can_swap"`
@@ -173,6 +174,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Contract *contractRun
 	fieldRoster
 	fieldStories
 	fieldBank
@@ -199,12 +201,14 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
-	heroes     []fieldHero
-	storyDefs  []storyDef
-	gathering  string
-	gatherCast fieldCast
-	economy    economyRules
-	questBook  []questDef
+	contractBook []contractDef
+	engaging     string
+	heroes       []fieldHero
+	storyDefs    []storyDef
+	gathering    string
+	gatherCast   fieldCast
+	economy      economyRules
+	questBook    []questDef
 	*game
 	rules fieldRules
 	world fieldWorld

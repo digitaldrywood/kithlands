@@ -65,6 +65,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
+	if site.Kind == "story" && f.Contract != nil {
+		if site.ID == f.contractGoal().ID {
+			return option{ID: site.ID, Label: f.contractStage().Objective}, true
+		}
+		return option{ID: site.ID, Label: site.Name}, site.ID == f.story(f.Contract.ID).stepID(-1)
+	}
 	if site.Kind == "story" || site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}
@@ -129,7 +135,7 @@ func (f *fieldSession) interact() {
 			f.Progress.Message = site.Name
 			return
 		}
-		if f.questSite(site) {
+		if f.contractSite(site) || f.questSite(site) {
 			return
 		}
 		action, ok := f.siteAction(site)
@@ -168,7 +174,7 @@ func (f *fieldSession) interact() {
 }
 
 func (f *fieldSession) patrol(i int, dt float64) {
-	e, p := &f.Foes[i], f.world.Patrols[i]
+	e, p := &f.Foes[i], f.currentPatrol(i)
 	if e.Pause > 0 {
 		e.Pause -= dt
 		return
@@ -183,4 +189,64 @@ func (f *fieldSession) patrol(i int, dt float64) {
 	}
 	e.Status = "Patrol"
 	e.point = f.mesh.approach(e.point, goal, dt*(1.17+0.16*math.Sin(float64(i)+f.Elapsed*0.5)))
+}
+
+// Engage is a deliberate attack order. Merely inspecting an enemy or
+// cycling targets must never move the party into a fight.
+func (f *fieldSession) engage(id string) {
+	e := f.foe(id)
+	if e == nil || e.dist(f.anchor()) > 26 {
+		f.Progress.Message = "Target out of reach."
+		return
+	}
+	f.pending = ""
+	f.engaging = id
+	f.Target = id
+	f.path = nil
+	f.approachTarget()
+}
+func (f *fieldSession) approachTarget() {
+	if f.engaging == "" {
+		return
+	}
+	e := f.foe(f.engaging)
+	if e == nil || e.dist(f.anchor()) > 28 {
+		f.engaging = ""
+		f.path = nil
+		return
+	}
+	reach := 2.1
+	switch f.roleOrder(f.Company[f.Leader].Role) {
+	case striker:
+		reach = 7.5
+	case healer:
+		reach = 6.5
+	}
+	if e.dist(f.anchor()) <= reach && f.mesh.clear(e.point, f.anchor()) {
+		if !e.Chasing {
+			e.Chasing = true
+			e.Timer = 1.25
+		}
+		f.engaging = ""
+		f.path = nil
+		return
+	}
+	if len(f.path) == 0 || f.path[len(f.path)-1].dist(e.point) > .65 {
+		f.path = f.mesh.route(f.anchor(), e.point)
+		if len(f.path) == 0 {
+			f.engaging = ""
+			f.Target = ""
+			f.Progress.Message = "No path to that target."
+		}
+	}
+}
+
+func (f *fieldSession) currentPatrol(i int) patrol {
+	p := f.world.Patrols[i]
+	if f.Contract.owns(p.ID) {
+		p.point = f.contractGoal().point
+		p.ToX = p.X + 1
+		p.ToZ = p.Z + 1
+	}
+	return p
 }

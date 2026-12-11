@@ -193,3 +193,23 @@ func TestFieldHTTP(t *testing.T) {
 		t.Fatal("wire contract mismatch")
 	}
 }
+
+func TestFieldEngageOrder(t *testing.T) {
+	f := fresh(t)
+	id := f.Foes[0].ID
+	start := f.anchor()
+	pulse(f, fieldCommand{Target: id})
+	if f.anchor() != start || f.Foes[0].Chasing {
+		t.Fatal("selection started combat")
+	}
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	if f.anchor() == start || f.Target != id {
+		t.Fatal("attack order failed")
+	}
+	pulse(f, fieldCommand{DX: -1})
+	if f.engaging != "" || len(f.path) > 0 {
+		t.Fatal("manual movement must override attack order")
+	}
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	waitFor(t, f, func() bool { return f.Foes[0].HP < f.Foes[0].MaxHP })
+}

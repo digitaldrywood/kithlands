@@ -157,7 +157,7 @@ func (f *fieldSession) unlock(id string) {
 	f.Mana[pos] = 100
 }
 func (f *fieldSession) canSwap() bool {
-	if f.Home != nil || f.Casting.Remaining > 0 {
+	if f.Home != nil || f.Contract != nil || f.Casting.Remaining > 0 {
 		return false
 	}
 	for _, e := range f.Foes {
@@ -202,6 +202,7 @@ func (f *fieldSession) resetActions() {
 	f.Shield = 0
 	f.Target = ""
 	f.pending = ""
+	f.engaging = ""
 	f.gathering = ""
 	f.path = nil
 	f.dirty = true
@@ -213,6 +214,23 @@ func (f *fieldSession) beginSolo(id string) bool {
 	for _, e := range f.Foes {
 		if e.Chasing {
 			return false
+		}
+	}
+	// A quick replay should not wait on the previous run's respawn timers.
+	d := f.story(id)
+	for j := range d.Steps {
+		if f.Chapters[id] > j && f.Chapters[id] < len(d.Steps) {
+			continue
+		}
+		step := d.stepID(j)
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.ID == step && e.HP == 0 {
+				e.disengage()
+				e.point = f.world.Patrols[i].point
+				e.Respawn = 0
+				e.Returning = false
+			}
 		}
 	}
 	f.Home = &homeTeam{f.Lineup, f.Leader, f.Progress.HP, f.Mana, f.Cooldowns}
@@ -365,4 +383,75 @@ func (f *fieldSession) castSlash(target *foeState) {
 			}
 		}
 	}
+}
+
+func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int, solo bool) bool {
+	last := -1
+	gap := false
+	for i, id := range team {
+		if id == "" {
+			gap = true
+			if hp[i] != 0 {
+				return false
+			}
+			continue
+		}
+		if gap {
+			return false
+		}
+		h := f.hero(id)
+		role := f.roleOrder(h.Role)
+		if role <= last || i == 0 && !solo && role != tank || hp[i] < 0 {
+			return false
+		}
+		last = role
+	}
+	return leader >= 0 && leader < len(team) && team[leader] != ""
+}
+
+func (f *fieldSession) checkExpedition(s *expedition) error {
+	if s.Gold < 0 || s.Elapsed < 0 || s.Serial < 0 || s.Progress.Wins < 0 || s.Progress.Battles < s.Progress.Wins || s.Progress.EnemyHP != 0 ||
+		!f.validLineup(s.Lineup, s.Leader, s.Progress.HP, s.Home != nil) {
+		return errors.New("invalid expedition progress")
+	}
+	if s.Home != nil {
+		h := s.Home
+		if s.Progress.Size != 1 || !f.validLineup(h.Lineup, h.Leader, h.HP, false) || h.HP[h.Leader] == 0 || h.Cooldowns == nil {
+			return errors.New("invalid home party")
+		}
+	}
+	for i, id := range s.Lineup {
+		if (i < s.Progress.Size) != (id != "") || s.Mana[i] < 0 || s.Mana[i] > 100 {
+			return errors.New("invalid party state")
+		}
+	}
+	if s.Refill == nil {
+		s.Refill = map[string]float64{}
+	}
+	if s.Trades == nil {
+		s.Trades = map[string]int{}
+	}
+	if s.Buffs == nil {
+		s.Buffs = map[string]float64{}
+	}
+	for _, items := range []map[string]int{s.Goods, s.Trades} {
+		for _, quantity := range items {
+			if quantity < 0 {
+				return errors.New("invalid inventory")
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for _, g := range s.Equipment {
+		if seen[g.ID] || g.ID == "" || g.Level < 1 || g.Power < 0 || g.Armor < 0 || g.Value < 0 {
+			return errors.New("invalid equipment")
+		}
+		seen[g.ID] = true
+	}
+	for _, e := range s.Foes {
+		if e.HP < 0 || e.MaxHP <= 0 || e.HP > e.MaxHP {
+			return errors.New("invalid patrol health")
+		}
+	}
+	return nil
 }

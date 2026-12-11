@@ -87,6 +87,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initContracts(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initQuests(dir); err != nil {
 		return nil, err
 	}
@@ -123,6 +126,12 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.loadRoster(&saved.fieldRoster, saved.Progress.Size); err != nil {
 			return nil, err
 		}
+		if err = f.validateContract(&saved); err != nil {
+			return nil, err
+		}
+		if err = f.checkExpedition(&saved); err != nil {
+			return nil, err
+		}
 		// Prologues gate recruiting, not the legacy battle count.
 		check := saved.Progress
 		check.Wins = max(check.Wins, check.Size-1)
@@ -133,8 +142,13 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		// Reconcile by stable id when art and patrol positions change.
 		for i, next := range f.Foes {
 			for _, old := range saved.Foes {
+				if old.ID == next.ID && saved.Contract.owns(old.ID) {
+					f.Foes[i] = old
+					break
+				}
 				if old.ID == next.ID && old.Kind == next.Kind {
 					old.point, _ = f.mesh.project(old.point)
+					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
 					old.MaxHP = next.MaxHP
 					old.HP = min(old.HP, next.MaxHP)
 					f.Foes[i] = old
@@ -246,12 +260,20 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.path = f.mesh.route(f.anchor(), c.point)
 		f.pending = ""
 	}
+	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") || c.Target != "" && c.Target != f.engaging {
+		if f.engaging != "" && !c.Go {
+			f.path = nil
+		}
+		f.engaging = ""
+	}
 	if f.direction != (point{}) || c.Go || c.Action != "" {
 		f.gathering = ""
 		f.gatherCast = fieldCast{}
 	}
 	f.selectTarget(c.Target)
-	if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
+	if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
+		f.engage(id)
+	} else if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
 		for _, s := range f.world.Sites {
 			if s.ID == id {
 				f.pending = id
@@ -261,6 +283,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		}
 	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
 		f.swap(id)
+	} else if id, ok := strings.CutPrefix(c.Action, "contract:"); ok {
+		f.contractAction(id)
 	} else if strings.HasPrefix(c.Action, "story:") {
 		f.storyAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "quest:") {
@@ -273,8 +297,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	dtGather := dt
 	for dt > 0 {
 		h := min(dt, 0.05)
+		f.approachTarget()
 		f.move(h)
 		f.fight(h)
+		f.contractTick(h)
 		dt -= h
 	}
 	if f.gathering != "" {
@@ -356,5 +382,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)
 	f.storyFrame(&frame)
+	f.contractFrame(&frame)
 	return frame
 }

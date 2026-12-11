@@ -75,9 +75,10 @@ func (f *fieldSession) initStories(dir string) error {
 		origins = append(origins, tile(d.ID, d.ID, d.Name, "", center, 72, 72))
 		for j, p := range d.Points {
 			key := fmt.Sprintf("room_%d", j)
-			if j == 0 {
+			switch j {
+			case 0:
 				key = "refuge"
-			} else if j == 4 {
+			case 4:
 				key = "summit"
 			}
 			areas = append(areas, tile(d.ID+"_"+key, d.ID, d.Name, "", center.add(p), 14, 14))
@@ -103,7 +104,8 @@ func (f *fieldSession) initStories(dir string) error {
 		sites = append(sites, person)
 		for j, step := range d.Steps {
 			p := center.add(d.Points[j])
-			if j == 0 {
+			switch j {
+			case 0:
 				p = p.add(point{3, 2})
 			}
 			prop := step[0]

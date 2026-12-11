@@ -1,0 +1,337 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+)
+
+type contractStage struct {
+	Room, Waves                     int
+	Objective, Kind, Partner, Elite string
+	Seconds                         float64
+}
+type contractDef struct {
+	ID, Name, Description, Relic string
+	Stages                       []contractStage
+}
+type contractCard struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Objective   string `json:"objective"`
+	Bonus       string `json:"bonus"`
+	Reward      string `json:"reward"`
+	Tier        int    `json:"tier"`
+	Clears      int    `json:"clears"`
+	Available   bool   `json:"available"`
+	Active      bool   `json:"active"`
+}
+type contractView struct {
+	Contracts  []contractCard `json:"contracts"`
+	ContractID string         `json:"contract_id"`
+}
+
+// The party revisits a completed origin. Its original patrols are suspended
+// and restored on exit, even when a session resumes in the middle of a wave.
+type contractRun struct {
+	ID                string
+	Tier, Index, Wave int
+	Backup            [2]foeState
+	Delay             float64
+	Channel           float64
+}
+
+func (f *fieldSession) initContracts(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_contracts.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &f.contractBook); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for _, d := range f.contractBook {
+		hero := f.hero(d.ID)
+		if seen[d.ID] || hero.ID == "" || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
+			return fmt.Errorf("invalid contract %q", d.ID)
+		}
+		seen[d.ID] = true
+		for _, i := range []int{1, 3} {
+			if f.foe(f.story(d.ID).stepID(i)) == nil {
+				return fmt.Errorf("missing patrol for contract %q", d.ID)
+			}
+		}
+		for _, s := range d.Stages {
+			_, enemy := f.rules.Foes[s.Kind]
+			_, other := f.rules.Foes[s.Partner]
+			if s.Objective == "" || s.Room < 0 || s.Room >= len(f.story(d.ID).Steps) || enemy == (s.Seconds > 0) || s.Partner != "" && !other {
+				return fmt.Errorf("invalid stage for %q", d.ID)
+			}
+		}
+	}
+	return nil
+}
+func (f *fieldSession) contract(id string) contractDef {
+	for _, d := range f.contractBook {
+		if d.ID == id {
+			return d
+		}
+	}
+	return contractDef{}
+}
+func (f *fieldSession) contractStage() contractStage {
+	return f.contract(f.Contract.ID).Stages[f.Contract.Index]
+}
+func (f *fieldSession) contractGoal() fieldSite {
+	return f.place(f.story(f.Contract.ID).stepID(f.contractStage().Room))
+}
+func (c *contractRun) owns(id string) bool {
+	return c != nil && (id == c.Backup[0].ID || id == c.Backup[1].ID)
+}
+func (f *fieldSession) contractEnemies() [2]*foeState {
+	var pair [2]*foeState
+	for i := range f.Foes {
+		for j, e := range f.Contract.Backup {
+			if f.Foes[i].ID == e.ID {
+				pair[j] = &f.Foes[i]
+			}
+		}
+	}
+	return pair
+}
+func (f *fieldSession) validateContract(s *expedition) error {
+	c := s.Contract
+	if c == nil {
+		return nil
+	}
+	d := f.contract(c.ID)
+	if s.Home != nil || s.Progress.Size != 3 || c.Index < 0 || c.Index >= len(d.Stages) || c.Tier < 1 || c.Tier > 3 {
+		return errors.New("invalid active contract")
+	}
+	for j, e := range c.Backup {
+		if e.ID != f.story(c.ID).stepID(1+2*j) || !slices.ContainsFunc(s.Foes, func(a foeState) bool { return a.ID == e.ID && f.rules.Foes[a.Kind].HP > 0 }) {
+			return errors.New("invalid contract patrol")
+		}
+	}
+	return nil
+}
+func (f *fieldSession) contractReady(d contractDef) bool {
+	return f.unlocked(d.ID) && f.Chapters[d.ID] >= len(f.story(d.ID).Steps) && f.Progress.Size == 3 && f.canSwap()
+}
+func (f *fieldSession) contractAction(id string) {
+	if id == "leave" {
+		if f.Contract == nil {
+			return
+		}
+		for _, e := range f.Foes {
+			if e.Chasing {
+				f.Progress.Message = "Escape the fight or use Recall."
+				return
+			}
+		}
+		f.leaveContract(false)
+		return
+	}
+	d := f.contract(id)
+	if d.ID == "" || !f.contractReady(d) {
+		f.Progress.Message = "Complete this story, then bring three heroes to camp."
+		return
+	}
+	c := &contractRun{ID: id, Tier: min(3, 1+f.Marks["contract:"+id])}
+	for i, e := range []int{1, 3} {
+		target := f.story(id).stepID(e)
+		for j := range f.Foes {
+			enemy := &f.Foes[j]
+			if enemy.ID == target {
+				c.Backup[i] = *enemy
+				enemy.HP = 0
+				enemy.Chasing = false
+				enemy.endWindup()
+			}
+		}
+	}
+	f.Contract = c
+	f.resetActions()
+	f.warp(f.story(id).Start)
+	f.Progress.Message = d.Name + " • " + f.contractStage().Objective
+}
+func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
+	gold := 30 * tier
+	quality := tier + 1
+	if slices.Contains(f.Lineup[:], d.ID) {
+		gold += 20
+		quality++
+	}
+	return 24 + 12*tier, gold, quality
+}
+
+func (f *fieldSession) leaveContract(won bool) {
+	c := f.Contract
+	if c == nil {
+		return
+	}
+	for i, e := range f.contractEnemies() {
+		*e = c.Backup[i]
+	}
+	f.Contract = nil
+	f.resetActions()
+	f.warp(f.rules.Spawn)
+	if !won {
+		f.Progress.Message = "Contract ended • Back at camp."
+		return
+	}
+	d := f.contract(c.ID)
+	xp, gold, quality := f.contractReward(d, c.Tier)
+	f.questItem("contract:"+d.ID, 1)
+	f.awardXP(xp)
+	f.Gold += gold
+	reward := f.rollGear(d.Relic, quality)
+	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
+}
+func (f *fieldSession) nextContractStage() {
+	c := f.Contract
+	c.Wave = 0
+	c.Channel = 0
+	c.Delay = 0
+	c.Index++
+	if c.Index >= len(f.contract(c.ID).Stages) {
+		f.leaveContract(true)
+		return
+	}
+	f.Progress.Message = f.contractStage().Objective
+	f.dirty = true
+}
+
+func (f *fieldSession) contractSite(s fieldSite) bool {
+	if f.Contract == nil {
+		return false
+	}
+	if s.ID == f.story(f.Contract.ID).stepID(-1) {
+		f.contractAction("leave")
+		return true
+	}
+	stage := f.contractStage()
+	if s.ID != f.contractGoal().ID || f.Contract.Wave > 0 {
+		f.Progress.Message = stage.Objective
+		return true
+	}
+	if stage.Seconds > 0 {
+		f.Contract.Channel = stage.Seconds
+		f.Progress.Message = stage.Objective
+	} else {
+		f.spawnWave()
+	}
+	f.dirty = true
+	return true
+}
+func (f *fieldSession) spawnWave() {
+	c := f.Contract
+	c.Wave++
+	c.Delay = 0
+	stage := f.contractStage()
+	origin := f.contractGoal().point
+	for i, e := range f.contractEnemies() {
+		kind := []string{stage.Kind, stage.Partner}[i]
+		if kind == "" {
+			continue
+		}
+		spec := f.rules.Foes[kind]
+		level := min(8, 2+c.Tier+f.Progress.level()/3)
+		hp := spec.HP + 50 + level*11 + 25*(c.Tier-1)
+		name := spec.Name
+		if stage.Elite != "" {
+			hp = 460 + 95*level + 140*(c.Tier-1)
+			name = stage.Elite
+		}
+		pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*i-1) * 1.6}))
+		*e = foeState{fieldEnemy: fieldEnemy{ID: e.ID, point: pos, Kind: kind, Name: name, Level: level, HP: hp, MaxHP: hp, Aggro: 7, Status: "Pursuing"}, Chasing: true, Timer: 1.2 + float64(i)*.6}
+		if i == 0 {
+			f.Target = e.ID
+		}
+	}
+	f.Progress.Message = stage.Objective
+	f.dirty = true
+}
+func (f *fieldSession) contractKill(e *foeState) {
+	e.Respawn = 0
+	for _, foe := range f.contractEnemies() {
+		if foe.HP > 0 {
+			return
+		}
+	}
+	c := f.Contract
+	if c.Wave < max(1, f.contractStage().Waves) {
+		c.Delay = 2.5
+		f.Progress.Message = "Reinforcements approaching!"
+	} else {
+		f.nextContractStage()
+	}
+	f.dirty = true
+}
+func (f *fieldSession) contractTick(dt float64) {
+	c := f.Contract
+	if c == nil {
+		return
+	}
+	if c.Delay > 0 {
+		c.Delay -= dt
+		if c.Delay <= 0 {
+			f.spawnWave()
+		}
+	} else if c.Channel > 0 {
+		if !f.near(f.contractGoal()) || f.direction != (point{}) || len(f.path) > 0 || f.Casting.Remaining > 0 {
+			c.Channel = 0
+			f.Progress.Message = "Interrupted • Try again."
+			return
+		}
+		c.Channel -= dt
+		if c.Channel <= 0 {
+			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: f.contractGoal().ID, Kind: "gather"})
+			f.nextContractStage()
+		}
+	}
+}
+func (f *fieldSession) contractFrame(v *fieldFrame) {
+	v.Contracts = []contractCard{}
+	c := f.Contract
+	if c != nil {
+		v.ContractID = c.ID
+		d := f.contract(c.ID)
+		stage := f.contractStage()
+		goal := f.contractGoal()
+		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
+		if stage.Waves > 1 && c.Wave > 0 {
+			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
+		}
+		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Objective = stage.Objective
+		if c.Channel > 0 {
+			v.fieldCast = fieldCast{stage.Objective, c.Channel, stage.Seconds}
+			v.Gathering = goal.ID
+		}
+	}
+	for _, d := range f.contractBook {
+		clears := f.Marks["contract:"+d.ID]
+		tier := min(3, clears+1)
+		xp, gold, _ := f.contractReward(d, tier)
+		name := ""
+		for _, m := range f.economy.Equipment {
+			if m.ID == d.Relic {
+				name = m.Name
+			}
+		}
+		objective := "Start at camp with a full party."
+		if f.Chapters[d.ID] < len(f.story(d.ID).Steps) {
+			objective = "Finish " + f.hero(d.ID).Name + "’s story."
+		}
+		if v.ContractID == d.ID {
+			objective = v.Objective
+		}
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+	}
+}
