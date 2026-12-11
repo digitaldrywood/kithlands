@@ -1,0 +1,10 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+void fragment() {
+	float d=length(UV*2.0-1.0);
+	float pulse=fract(TIME*1.6);
+	float edge=smoothstep(.91,.98,d);
+	float wave=1.0-smoothstep(.0,.06,abs(d-pulse));
+	ALBEDO=mix(vec3(.97,.015,.004),vec3(1.,.52,.12),edge+wave*.25);
+	ALPHA=(1.0-smoothstep(.98,1.,d))*(.24+.58*edge+.23*wave);
+}

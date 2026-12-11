@@ -350,7 +350,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	_, armor, _ := f.bonus(victim)
 	amount := max(1, power-(m.ArmorAbsorb+armor)/3)
 	if heavy {
-		amount *= 3
+		amount *= 2
 	}
 	if f.Shield > 0 {
 		amount = max(1, amount/4)

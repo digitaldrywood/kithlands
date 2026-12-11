@@ -1,0 +1,415 @@
+extends Node3D
+
+const Actor = preload("res://field_actor.gd")
+const Lens = preload("res://atlas.gd")
+const Link = preload("res://field_link.gd")
+const Atmosphere = preload("res://atmosphere.gd")
+const Feedback = preload("res://feedback.gd")
+var link := Link.new()
+var atlas := Lens.new()
+var weather := Atmosphere.new()
+var feedback := Feedback.new()
+var region
+var hud
+var mill: Node3D
+var wheel: Node3D
+var camp: Node3D
+var herbs: Node3D
+var crop: Node3D
+var actors: Dictionary = {}
+var markers: Dictionary = {}
+var world: Dictionary = {}
+var state: Dictionary = {}
+var center := Vector3(-5, 0, 0)
+var lens := 1.0
+var sky := CanvasLayer.new()
+var notice := Label.new()
+var bag := preload("res://satchel.gd").new()
+var underground := false
+var booted := false
+var path := MeshInstance3D.new()
+var guide := ImmediateMesh.new()
+@onready var camera: Camera3D = $Camera
+
+
+func prop(file: String, point := Vector3.ZERO) -> Node3D:
+	var model: Node3D = load("res://assets/" + file + ".glb").instantiate()
+	add_child(model)
+	model.position = point
+	return model
+
+
+func _ready() -> void:
+	camera.fov = 37
+	mill = prop("mill")
+	for n in ["Earth", "Grove", "Basalt"]:
+		mill.find_child(n, true, false).hide()
+	wheel = mill.find_child("MillWheel", true, false)
+	camp = prop("camp", Vector3(-6, 0, -1.65))
+	prop("plot", Vector3(-4, 0, -1.65))
+	crop = prop("crop", Vector3(-4, 0, -1.65))
+	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
+	var lamp := OmniLight3D.new()
+	add_child(lamp)
+	lamp.position = Vector3(-6.48, 1.35, -1.17)
+	lamp.light_color = Color("ff983a")
+	lamp.light_energy = 1.5
+	lamp.omni_range = 2.5
+	add_child(weather)
+	weather.setup(mill, camera, true)
+	add_child(feedback)
+	add_child(path)
+	path.mesh = guide
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color("f6df92")
+	path.material_override = paint
+	hud = load("res://field_hud.gd").new()
+	add_child(hud)
+	hud.ordered.connect(order)
+	hud.select_member.connect(func(i: int): link.intent.leader = i)
+	hud.cycle_target.connect(func(): link.intent.target = "next")
+	hud.formation.connect(formation)
+	hud.cycle_light.connect(change_light)
+	hud.bag.connect(show_bag)
+	add_child(sky)
+	sky.layer = 3
+	sky.add_child(atlas)
+	atlas.destination.connect(navigate)
+	sky.add_child(notice)
+	notice.position = Vector2(30, 185)
+	notice.add_theme_constant_override("outline_size", 5)
+	notice.text = "Arriving in Kingfisher Vale…"
+	add_child(bag)
+	bag.ordered.connect(order)
+	if hud.has_signal("journal"):
+		hud.connect("journal", show_bag.bind("quests"))
+	if atlas.has_signal("interact"):
+		atlas.connect("interact", func(id: String): order("use:" + id))
+	link.snapshot.connect(receive)
+	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
+	add_child(link)
+	if OS.get_environment("FIELD_PROOF"):
+		var tour := preload("res://expedition_tour.gd").new()
+		add_child(tour)
+		tour.run(self, OS.get_environment("FIELD_PROOF"))
+
+
+func formation() -> void:
+	if not state.is_empty():
+		link.intent.formation = "column" if state.formation == "wedge" else "wedge"
+
+
+func change_light() -> void:
+	if not underground:
+		weather.set_look(weather.current + 1)
+
+
+func show_bag(page: String = "bag") -> void:
+	if atlas.expanded:
+		atlas.toggle()
+	if bag.visible and bag.page == page:
+		bag.handle_escape()
+	else:
+		bag.show_page(page)
+
+
+func navigate(p: Vector2) -> void:
+	atlas.waypoint = p
+	link.navigate(p)
+
+
+func order(id: String) -> void:
+	link.intent.action = id
+	link.delay = 0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not booted:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index: int = event.keycode - KEY_1
+		if index >= 0 and index < state.skills.size():
+			order(state.skills[index].id)
+			return
+		match event.keycode:
+			KEY_TAB:
+				link.intent.target = "next"
+			KEY_ESCAPE:
+				if atlas.expanded:
+					atlas.toggle()
+				elif bag.visible:
+					bag.handle_escape()
+				else:
+					link.intent.target = "clear"
+			KEY_M:
+				bag.handle_escape()
+				atlas.toggle()
+			KEY_J:
+				show_bag("quests")
+			KEY_C:
+				show_bag("party")
+			KEY_K:
+				show_bag("craft")
+			KEY_B:
+				show_bag()
+			KEY_L:
+				change_light()
+			KEY_F:
+				formation()
+			KEY_H:
+				hud.visible = not hud.visible
+				sky.visible = hud.visible
+			KEY_E:
+				if state.nearby:
+					order("use:" + state.nearby[0].id)
+			KEY_V:
+				feedback.muted = not feedback.muted
+	if bag.visible or atlas.expanded or not event is InputEventMouseButton or not event.pressed:
+		return
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		lens = clampf(
+			lens + (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075), 0.73, 1.38
+		)
+		return
+	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
+	handle_click(event)
+
+
+func handle_click(event: InputEventMouseButton) -> void:
+	var mouse: Vector2 = event.position
+	var target := ""
+	var nearest := 63.0 / lens
+	for a in actors.values():
+		if not a.visible or not a.hostile:
+			continue
+		var dist := (
+			camera
+			. unproject_position(a.position + Vector3.UP * a.anchor_height * 0.54)
+			. distance_to(mouse)
+		)
+		if dist < nearest:
+			nearest = dist
+			target = a.actor_id
+	if target:
+		link.intent.target = target
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			navigate(Vector2(actors[target].position.x, actors[target].position.z))
+		return
+	var site: String = ""
+	nearest = 47.0 / lens
+	for id in markers:
+		var marker: Label3D = markers[id]
+		if not marker.visible:
+			continue
+		var distance := minf(
+			camera.unproject_position(marker.position).distance_to(mouse),
+			camera.unproject_position(marker.position - Vector3.UP * 1.2).distance_to(mouse)
+		)
+		if distance < nearest:
+			nearest = distance
+			site = id
+	if site:
+		order("use:" + site)
+		return
+	var point = Plane(Vector3.UP, 0).intersects_ray(
+		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
+	)
+	if point != null:
+		navigate(Vector2(point.x, point.z))
+
+
+func setup_world(data: Dictionary) -> void:
+	world = data
+	atlas.world = data
+	region = load("res://region.gd").new()
+	add_child(region)
+	region.setup(world, weather)
+	for site in world.sites:
+		var marker := Label3D.new()
+		markers[site.id] = marker
+		add_child(marker)
+		marker.text = site.name
+		marker.position = Vector3(site.x, 1.5, site.z)
+		marker.no_depth_test = true
+		marker.font_size = 28
+		marker.outline_size = 8
+		marker.pixel_size = 0.0062
+		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		marker.modulate = Color("ffe2a1")
+	booted = true
+
+
+func point(data: Dictionary) -> Vector3:
+	return Vector3(data.x, 0, data.z)
+
+
+func receive(data: Dictionary) -> void:
+	notice.text = ""
+	if not booted:
+		setup_world(data.world)
+	var was_fighting: bool = state.get("combat", false)
+	state = data
+	region.refresh(data)
+	var hero := point(data.party[int(data.leader)])
+	if underground != (hero.x > 150):
+		underground = hero.x > 150
+		weather.set_look(weather.current)
+		if underground:
+			weather.mist.hide()
+			weather.motes.show()
+			weather.motes.color = Color("92dedb")
+			weather.sun.light_energy = 0.33
+			weather.sun.light_color = Color("91aac9")
+			weather.sky.ambient_light_color = Color("8fa8ce")
+			weather.sky.ambient_light_energy = 0.47
+			weather.sky.fog_light_color = Color("142337")
+			weather.sky.background_color = Color("09101b")
+			weather.sky.fog_density = 0.012
+	var enemy_focus: Variant = null
+	for e in data.enemies:
+		if e.id == data.target and e.hp > 0:
+			enemy_focus = point(e)
+	for group in [data.party, data.enemies]:
+		for entity in group:
+			var hostile: bool = entity.has("kind")
+			var dist := point(entity).distance_to(hero)
+			if not actors.has(entity.id):
+				var actor := Actor.new()
+				add_child(actor)
+				actor.spawn(entity, hostile)
+				actors[entity.id] = actor
+			var selected: bool = (
+				entity.id == data.target
+				if hostile
+				else entity.id == data.party[int(data.leader)].id
+			)
+			var focus: Variant = null
+			if hostile and dist < 2.6:
+				focus = hero
+			if not hostile and data.combat:
+				focus = enemy_focus
+			actors[entity.id].update(entity, selected, dist, focus)
+	for i in data.party.size():
+		actors[data.party[i].id].gathering = (
+			i == int(data.leader) and data.get("gathering", "") != ""
+		)
+	for id in markers:
+		var marker: Label3D = markers[id]
+		marker.visible = marker.position.distance_to(hero) < 7.4
+	crop.visible = data.planted or data.ripe
+	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
+	herbs.visible = data.herbs
+	bag.refresh(data)
+	if data.combat and not was_fighting and bag.visible:
+		bag.handle_escape()
+	hud.refresh(data)
+	atlas.update_state(data)
+	draw_route(hero, data.path)
+	for hit in data.events:
+		play_event(hit)
+
+
+func draw_route(start: Vector3, route: Array) -> void:
+	guide.clear_surfaces()
+	if route.is_empty():
+		return
+	var started := false
+	var cursor := start
+	for p in route:
+		var end := point(p)
+		var dir := cursor.direction_to(end)
+		var offset := dir.cross(Vector3.UP) * 0.042
+		while cursor.distance_to(end) > 0.32 and cursor.distance_to(start) < 18:
+			if not started:
+				started = true
+				guide.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			var middle := cursor + Vector3.UP * 0.084
+			for v in [
+				middle - offset,
+				middle + offset,
+				middle + dir * 0.16,
+				middle + offset,
+				middle - offset,
+				middle + dir * 0.16
+			]:
+				guide.surface_add_vertex(v)
+			cursor += dir * 0.39
+		cursor = end
+		if cursor.distance_to(start) > 18:
+			break
+	if started:
+		guide.surface_end()
+
+
+func play_event(hit: Dictionary) -> void:
+	if hit.kind == "open":
+		for site in world.sites:
+			if site.id == hit.target:
+				bag.show_page(
+					{"npc": "quests", "merchant": "shop", "plant": "garden"}.get(site.kind, "craft")
+				)
+				break
+		return
+	var source = actors.get(hit.actor)
+	var target = actors.get(hit.target)
+	if source and source.visible:
+		source.attack = 1.0
+	if hit.kind == "gather":
+		feedback.cue(410, 240)
+		return
+	if not target or target.position.distance_to(center) > 18:
+		return
+	var tint := (
+		Color("80ffb3")
+		if hit.amount < 0
+		else (Color("ff8871") if not target.hostile else Color("ffe282"))
+	)
+	if source and source.position.distance_to(target.position) > 2.7:
+		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint)
+	feedback.cue(630 if hit.amount < 0 else 138, 180 if hit.amount < 0 else -225)
+	var pop := Label3D.new()
+	add_child(pop)
+	pop.text = "%+d" % -int(hit.amount) if hit.amount != 0 else hit.kind.capitalize()
+	pop.position = target.position + Vector3(0, target.anchor_height, 0)
+	pop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	pop.font_size = 48
+	pop.outline_size = 12
+	pop.pixel_size = 0.007
+	pop.no_depth_test = true
+	pop.modulate = tint
+	var tween := create_tween().set_parallel()
+	tween.tween_property(pop, "position:y", pop.position.y + 1.2, 0.8)
+	tween.tween_property(pop, "modulate:a", 0.0, 0.5).set_delay(0.3)
+	tween.chain().tween_callback(pop.queue_free)
+
+
+func _process(dt: float) -> void:
+	wheel.rotate_x(dt * 0.48)
+	link.axis = (
+		Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		+ Vector2(
+			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+		)
+	)
+	if "stick" in hud:
+		link.axis += hud.stick
+	if bag.visible or atlas.expanded:
+		link.axis = Vector2.ZERO
+	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
+	if booted:
+		var actor: Node3D = actors[state.party[int(state.leader)].id]
+		center = (
+			center.lerp(actor.position, 1 - exp(-dt * 7.0))
+			if center.distance_to(actor.position) < 10
+			else actor.position
+		)
+		region.follow(center)
+	weather.motes.position = center + Vector3.UP
+	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
+	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)
+	var focus := center + Vector3(0, 0.52, -0.45)
+	camera.position = focus + Vector3(-4.4, 8.25, 11.65) * lens
+	camera.look_at(focus)

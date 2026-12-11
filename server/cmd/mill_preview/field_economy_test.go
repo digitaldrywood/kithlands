@@ -1,0 +1,135 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestFieldGathering(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	for id, n := range f.economy.Nodes {
+		if id == "mint" {
+			continue
+		}
+		f.warp(f.place(id).point)
+		got := pulse(f, fieldCommand{Action: "use:" + id})
+		if got.Gathering != id || got.Duration <= 0 {
+			t.Fatal(id, "no gathering channel")
+		}
+		pulse(f, fieldCommand{DZ: 1})
+		if f.count(n.Item) != 0 || f.pending != "" {
+			t.Fatal("movement did not cancel gathering")
+		}
+		use(t, f, id)
+		if f.count(n.Item) == 0 || f.Refill[id] <= f.Elapsed || f.Trades[n.Profession] == 0 {
+			t.Fatal("missing resources", id)
+		}
+		before := f.count(n.Item)
+		use(t, f, id)
+		if f.count(n.Item) != before {
+			t.Fatal("duplicate harvest before regeneration", id)
+		}
+		f.Elapsed = f.Refill[id]
+		use(t, f, id)
+		if f.count(n.Item) == before {
+			t.Fatal("missing regeneration", id)
+		}
+	}
+}
+func TestFieldShopAndEquipment(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.Gold = 50
+	pulse(f, fieldCommand{Action: "buy:iron"})
+	if f.count("iron") != 0 {
+		t.Fatal("remote trade")
+	}
+	f.warp(f.place("market").point)
+	for range 2 {
+		pulse(f, fieldCommand{Action: "buy:iron"})
+	}
+	if f.count("iron") != 2 || f.Gold != 28 {
+		t.Fatal("buy")
+	}
+	pulse(f, fieldCommand{Action: "make:oreblade"})
+	if f.count("iron") != 2 {
+		t.Fatal("remote craft")
+	}
+	f.warp(f.place("smith").point)
+	v := pulse(f, fieldCommand{Action: "make:oreblade"})
+	if len(f.Equipment) != 1 || f.count("iron") != 0 || f.Equipment[0].Affix == "" {
+		t.Fatal("bad craft", f.Progress.Message)
+	}
+	id := f.Equipment[0].ID
+	got := pulse(f, fieldCommand{Action: "equip:" + id})
+	if !f.Equipment[0].Equipped || got.Party[0].Power <= v.Party[0].Power {
+		t.Fatal("gear bonuses")
+	}
+	f.warp(f.place("market").point)
+	pulse(f, fieldCommand{Action: "sell:" + id})
+	if len(f.Equipment) != 1 {
+		t.Fatal("sold equipped loot")
+	}
+	path := filepath.Join(t.TempDir(), "save.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	b, err := f.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b.Equipment) != 1 || b.Equipment[0] != f.Equipment[0] || b.Trades["Blacksmithing"] != 2 || b.Gold != 28 {
+		t.Fatal("lost gear or progress")
+	}
+	pulse(f, fieldCommand{Action: "equip:" + id})
+	pulse(f, fieldCommand{Action: "sell:" + id})
+	if len(f.Equipment) != 0 || f.Gold <= 28 {
+		t.Fatal("sell")
+	}
+}
+func TestFieldRecipes(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	for _, r := range f.economy.Recipes {
+		var station fieldSite
+		for _, s := range f.world.Sites {
+			if s.Kind == r.Station {
+				station = s
+				break
+			}
+		}
+		if station.ID == "" {
+			t.Fatal("no station", r.ID)
+		}
+		f.warp(station.point)
+		f.Trades[r.Profession] = (r.Level - 1) * 5
+		for id, n := range r.Needs {
+			f.give(id, n)
+		}
+		before := f.Trades[r.Profession]
+		pulse(f, fieldCommand{Action: "make:" + r.ID})
+		if f.Trades[r.Profession] <= before {
+			t.Fatal("recipe failed", r.ID, f.Progress.Message)
+		}
+		if _, ok := f.economy.Effects[r.Output]; ok && f.Buffs[r.Output] <= f.Elapsed {
+			t.Fatal("missing boon", r.ID)
+		}
+	}
+}
+func TestFieldTreasures(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	for _, s := range f.world.Sites {
+		if s.Kind != "chest" {
+			continue
+		}
+		f.warp(s.point)
+		n := len(f.Equipment)
+		use(t, f, s.ID)
+		use(t, f, s.ID)
+		if len(f.Equipment) != n+1 {
+			t.Fatal("expected one-time chest", s.ID)
+		}
+	}
+}

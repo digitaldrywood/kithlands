@@ -18,7 +18,8 @@ var rim := StandardMaterial3D.new()
 var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
-var reached := false
+var gathering := false
+var warning: MeshInstance3D
 
 
 func spawn(info: Dictionary, enemy: bool) -> void:
@@ -69,6 +70,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 	if not visible or goal.distance_to(position) > 4.8:
 		position = goal
 	visible = dist < 23 and not (hostile and down)
+	if hostile:
+		telegraph(info)
 	if not visible:
 		return
 	facing_target = focus != null
@@ -98,6 +101,11 @@ func _process(dt: float) -> void:
 	phase += dt * (1.0 + 0.33 * motion)
 	attack = move_toward(attack, 0, dt * 2.7)
 	var hit := sin(attack * PI)
+	if gathering:
+		hit = absf(sin(phase * 6))
+	rig.rotation.x = lerp_angle(
+		rig.rotation.x, 0.52 + hit * 0.2 if gathering else 0.0, 1 - exp(-dt * 11)
+	)
 	rig.position.z = hit * 0.38 if kind != "boss" else hit * 0.63
 	rig.rotation.z = lerp_angle(rig.rotation.z, 1.42 if down else 0.0, 1.0 - exp(-dt * 7))
 	if down:
@@ -127,3 +135,22 @@ func _process(dt: float) -> void:
 			else:
 				body.get_node("HandL").rotation.x = -0.5 * gait - hit
 				body.get_node("HandR").rotation.x = 0.5 * gait - hit * 1.5
+
+
+func telegraph(info: Dictionary) -> void:
+	if not visible or info.get("radius", 0.0) <= 0:
+		if warning:
+			warning.hide()
+		return
+	if not warning:
+		warning = MeshInstance3D.new()
+		add_child(warning)
+		warning.top_level = true
+		warning.mesh = PlaneMesh.new()
+		warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var paint := ShaderMaterial.new()
+		paint.shader = preload("res://danger.gdshader")
+		warning.material_override = paint
+	warning.show()
+	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
+	warning.scale = Vector3(info.radius, 1, info.radius)

@@ -1,0 +1,68 @@
+extends HTTPRequest
+## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
+signal snapshot(data: Dictionary)
+signal disconnected
+var endpoint := ""
+var initialized := false
+var intent := {}
+var axis := Vector2.ZERO
+var delay := 0.0
+var in_flight := false
+
+
+func _ready() -> void:
+	timeout = 12.0
+	if OS.has_feature("web"):
+		endpoint = str(JavaScriptBridge.get_interface("window").location.origin) + "/step"
+	else:
+		var port := OS.get_environment("FIELD_PORT")
+		endpoint = "http://127.0.0.1:%s/step" % ("18768" if port.is_empty() else port)
+	request_completed.connect(receive)
+
+
+func _process(dt: float) -> void:
+	delay -= dt
+	if in_flight or delay > 0:
+		return
+	var payload := intent.duplicate()
+	payload.init = not initialized
+	payload.dx = axis.x
+	payload.dz = axis.y
+	intent.clear()
+	in_flight = true
+	delay = 0.095
+	if (
+		request(
+			endpoint,
+			["Content-Type: application/json"],
+			HTTPClient.METHOD_POST,
+			JSON.stringify(payload)
+		)
+		!= OK
+	):
+		retry()
+
+
+func receive(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	in_flight = false
+	if result != RESULT_SUCCESS or code != 200:
+		retry()
+		return
+	var data = JSON.parse_string(body.get_string_from_utf8())
+	if not data is Dictionary or not data.has("party") or data.party.is_empty():
+		retry()
+		return
+	initialized = true
+	snapshot.emit(data)
+
+
+func retry() -> void:
+	in_flight = false
+	initialized = false
+	delay = 1.25
+	disconnected.emit()
+
+
+func navigate(pos: Vector2) -> void:
+	intent.merge({"go": true, "x": pos.x, "z": pos.y}, true)
+	delay = 0.0

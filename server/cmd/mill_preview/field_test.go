@@ -39,7 +39,6 @@ func use(t *testing.T, f *fieldSession, id string) {
 	t.Helper()
 	pulse(f, fieldCommand{Action: "use:" + id})
 	waitFor(t, f, func() bool { return f.pending == "" })
-	t.Log(id, f.anchor(), f.Progress.Message)
 }
 
 func TestFieldAdventure(t *testing.T) {
@@ -73,6 +72,10 @@ func TestFieldAdventure(t *testing.T) {
 	use(t, f, "recruit")
 	use(t, f, "plot")
 	use(t, f, "bench")
+	if f.Progress.Weave != 0 || len(f.events) == 0 || f.events[len(f.events)-1].Kind != "open" {
+		t.Fatal("opening bench should only offer recipes")
+	}
+	pulse(f, fieldCommand{Action: "make:coat"})
 	if f.Progress.Size != 2 || f.Progress.Weave != 1 {
 		t.Fatal(f.Progress)
 	}

@@ -1,0 +1,47 @@
+#!/bin/bash
+# Run the new field independently of the original Old Mill and Phaser clients.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin"
+mode=${1:-mac}
+if [[ $# -gt 0 ]]; then shift; fi
+case "$mode" in
+  mac|web|build) ;;
+  *) echo "Usage: $0 [mac|web|build] [Godot options]" >&2; exit 2 ;;
+esac
+port=18768
+slot=expedition
+if [[ "$mode" == mac ]]; then port=18769; slot=expedition-mac; fi
+export FIELD_PORT=${FIELD_PORT:-$port}
+if [[ ! "$FIELD_PORT" =~ ^[1-9][0-9]{3,4}$ ]] || (( FIELD_PORT > 65535 )); then exit 2; fi
+if [[ "$FIELD_PORT" == 18767 ]]; then echo "Reserved for the Old Mill." >&2; exit 1; fi
+out="$PWD/client/tmp/expedition-$FIELD_PORT"
+mkdir -p "$out/game" "$out/web"
+save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
+legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
+if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
+  save=$(mktemp -d)/qa.json
+elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
+  echo "Choose a separate expedition save." >&2
+  exit 1
+elif [[ ! -e "$save" && -z "${FIELD_SAVE:-}" && -f "$legacy" ]]; then
+  mkdir -p "$(dirname "$save")"
+  cp -n "$legacy" "$save"
+fi
+# Isolate import cache, main scene, QA recordings and HTTP root per instance.
+rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
+sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands • Expedition/' "$out/game/project.godot"
+(cd server && go build -o "$out/field" ./cmd/mill_preview)
+godot --headless --path "$out/game" --import
+args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
+if [[ "$mode" != mac ]]; then
+  godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
+  if [[ "$mode" == build ]]; then exit 0; fi
+  exec "$out/field" "${args[@]}" -web "$out/web"
+fi
+"$out/field" "${args[@]}" &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+sleep 0.3
+kill -0 "$pid"
+godot --path "$out/game" "$@"

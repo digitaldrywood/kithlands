@@ -13,7 +13,7 @@ var current := 0
 var mist := Node3D.new()
 
 
-func setup(valley: Node3D, camera: Camera3D) -> void:
+func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	var source := FastNoiseLite.new()
 	source.frequency = 0.024
 	source.fractal_octaves = 5
@@ -36,9 +36,9 @@ func setup(valley: Node3D, camera: Camera3D) -> void:
 		surfaces.append(surface)
 	var creek := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(3.2, 40)
+	plane.size = Vector2(3.3, 184) if extended else Vector2(3.2, 40)
 	plane.subdivide_width = 32
-	plane.subdivide_depth = 256
+	plane.subdivide_depth = 1024 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
 	plane.material = water
