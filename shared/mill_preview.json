@@ -1,0 +1,34 @@
+{
+  "company": [
+    { "name": "Alden", "role": "Tank", "class": "warrior" },
+    { "name": "Rook", "role": "DPS", "class": "cinder" },
+    { "name": "Mira", "role": "Healer", "class": "mender" }
+  ],
+  "monster": "mill_bat",
+  "difficulty": "normal",
+  "waves": [
+    { "name": "Mill Bat", "hp_bonus": 14, "power": 6 },
+    { "name": "Rafter Stalker", "hp_bonus": 64, "power": 12 },
+    { "name": "The Belfry Queen", "hp_bonus": 153, "power": 19 }
+  ],
+  "loot": ["iron_sword", "steel_sword", "sunforged_oathblade", "flame_blade", "rune_blade", "hero_edge"],
+  "potion": "potion",
+  "strike": "spark",
+  "mend": "cure",
+  "herb": "Mint",
+  "crop": "Flax",
+  "craft": "Thornweave",
+  "actions": [
+    { "id": "fight", "label": "Hunt", "x": 1.65, "z": 0 },
+    { "id": "recruit", "label": "Recruit", "x": -6, "z": -0.45 },
+    { "id": "rest", "label": "Rest", "x": -6, "z": -0.45 },
+    { "id": "craft", "label": "Weave gear", "x": -6, "z": -0.45 },
+    { "id": "gather", "label": "Gather mint", "x": -3.4, "z": 0.68 },
+    { "id": "plant", "label": "Plant flax", "x": -4, "z": -0.52 },
+    { "id": "harvest", "label": "Harvest flax", "x": -4, "z": -0.52 },
+    { "id": "attack", "label": "Attack" },
+    { "id": "guard", "label": "Guard" },
+    { "id": "potion", "label": "Potion" },
+    { "id": "retreat", "label": "Retreat" }
+  ]
+}

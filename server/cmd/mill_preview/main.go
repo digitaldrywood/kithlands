@@ -1,132 +1,172 @@
-// Command mill_preview serves a single, repeatable local encounter for the
-// Godot prototype. It has no accounts, persistent state or database.
+// Command mill_preview serves one local Old Mill adventure to the Godot client.
 package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
+	"fmt"
 	"log"
-	"math/rand/v2"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
-	"github.com/digitaldrywood/kithlands/internal/balance"
-	"github.com/digitaldrywood/kithlands/internal/character"
-	"github.com/digitaldrywood/kithlands/internal/combat"
 	"github.com/digitaldrywood/kithlands/internal/gamedata"
-	"github.com/digitaldrywood/kithlands/internal/inventory"
 )
 
 func main() {
 	shared := flag.String("shared", "../shared", "path to shared game data")
+	save := flag.String("save", "", "local adventure JSON file (empty keeps progress in memory)")
 	flag.Parse()
-	s := http.Server{Addr: "127.0.0.1:18767", Handler: handler(gamedata.Load(*shared)), ReadHeaderTimeout: 5 * time.Second}
+	g, err := loadGame(*shared)
+	if err != nil {
+		log.Fatal(err)
+	}
+	h, err := g.handler(*save)
+	if err != nil {
+		log.Fatal(err)
+	}
+	s := http.Server{Addr: "127.0.0.1:18767", Handler: h, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("Old Mill preview on http://%s", s.Addr)
 	log.Fatal(s.ListenAndServe())
 }
 
-type frame struct {
-	HeroName   string `json:"hero_name"`
-	EnemyName  string `json:"enemy_name"`
-	HeroHP     int    `json:"hero_hp"`
-	EnemyHP    int    `json:"enemy_hp"`
-	HeroMax    int    `json:"hero_max"`
-	EnemyMax   int    `json:"enemy_max"`
-	Dealt      int    `json:"dealt"`
-	Taken      int    `json:"taken"`
-	HeroActed  bool   `json:"hero_acted"`
-	EnemyActed bool   `json:"enemy_acted"`
-	EnemyFirst bool   `json:"enemy_first"`
-	Result     string `json:"result"`
-}
-
-type encounter struct {
-	hero, enemy *combat.Combatant
-	round       int
-	rng         *rand.Rand
-}
-
-func start(gd *gamedata.GameData) *encounter {
-	class := gd.ClassByID("warrior")
-	c := character.New(class.Name, class.ID, class)
-	inv := inventory.New()
-	inv.Equipment[0].Loadout = make(map[string]inventory.EquippedItemRef)
-	for slot, id := range class.StartingLoadout {
-		inv.Equipment[0].Loadout[slot] = inventory.EquippedItemRef{ItemID: id}
+type game struct {
+	data                      *gamedata.GameData
+	Company                   []struct{ Name, Role, Class string }
+	Monster, Difficulty       string
+	Potion, Herb, Crop, Craft string
+	Strike, Mend              string
+	Loot                      []string
+	Waves                     []struct {
+		Name    string
+		HPBonus int `json:"hp_bonus"`
+		Power   int
 	}
-	monster := gd.MonsterByID("mill_bat")
-	enemy := balance.ScaleMonster(monster, 1, c.Level, balance.GetDifficulty("normal"))
-	enemy.MonsterID = monster.ID
-	return &encounter{hero: combat.NewPlayer(0, c, inv, gd), enemy: enemy, rng: rand.New(rand.NewPCG(0, 0))}
+	Actions []option
 }
 
-func (e *encounter) snapshot() frame {
-	return frame{HeroName: e.hero.Name, EnemyName: e.enemy.Name, HeroHP: e.hero.CurrentHP, EnemyHP: e.enemy.CurrentHP, HeroMax: e.hero.MaxHP, EnemyMax: e.enemy.MaxHP}
-}
-
-func (e *encounter) attack(gd *gamedata.GameData) frame {
-	party, enemies := []*combat.Combatant{e.hero}, []*combat.Combatant{e.enemy}
-	actions := []combat.Action{{ActorID: e.hero.ID, Kind: combat.ActionAttack, TargetID: e.enemy.ID}}
-	if a, ok := combat.PlanEnemyAction(e.enemy, party, gd.MonsterByID(e.enemy.MonsterID), e.round, e.rng); ok {
-		actions = append(actions, a)
+func loadGame(shared string) (*game, error) {
+	body, err := os.ReadFile(filepath.Join(shared, "mill_preview.json"))
+	if err != nil {
+		return nil, err
 	}
-	e.round++
-	before := e.snapshot()
-	results := combat.ResolveTurn(party, enemies, actions, &gd.Stats.Combat, e.rng)
-	f := e.snapshot()
-	f.Dealt = before.EnemyHP - f.EnemyHP
-	f.Taken = before.HeroHP - f.HeroHP
-	for i, r := range results {
-		switch r.ActorID {
-		case e.enemy.ID:
-			f.EnemyActed = true
-			f.EnemyFirst = i == 0
-		case e.hero.ID:
-			f.HeroActed = true
+	g := &game{data: gamedata.Load(shared)}
+	if err = json.Unmarshal(body, g); err != nil {
+		return nil, err
+	}
+	if len(g.Company) != enemyID || len(g.Waves) != enemyID || len(g.Loot) < enemyID ||
+		g.data.MonsterByID(g.Monster) == nil || g.data.ConsumableByID(g.Potion) == nil ||
+		g.data.SpellByID(g.Strike) == nil || g.data.SpellByID(g.Mend) == nil {
+		return nil, errors.New("invalid party, waves or item data in mill_preview.json")
+	}
+	for _, m := range g.Company {
+		if g.data.ClassByID(m.Class) == nil {
+			return nil, fmt.Errorf("unknown preview class %q", m.Class)
 		}
 	}
-	switch {
-	case combat.CheckVictory(enemies):
-		f.Result = "won"
-	case combat.CheckDefeat(party):
-		f.Result = "lost"
+	if g.data.WeaponByID(g.weapon(state{})) == nil {
+		return nil, errors.New("preview tank has no starting weapon")
 	}
-	return f
+	for _, id := range g.Loot {
+		if g.data.WeaponByID(id) == nil {
+			return nil, fmt.Errorf("unknown preview loot %q", id)
+		}
+	}
+	for _, id := range []string{"fight", "rest", "gather", "plant", "harvest", "recruit", "craft", "attack", "guard", "retreat", "potion"} {
+		if g.option(id).ID == "" {
+			return nil, fmt.Errorf("missing preview action %q", id)
+		}
+	}
+	return g, nil
 }
 
-func handler(gd *gamedata.GameData) http.Handler {
+// State is a value type so a failed write never leaves a partially applied turn.
+func (g *game) handler(path string) (http.Handler, error) {
+	s := state{Version: 1, Size: 1, Potions: 1}
+	s.HP[0] = g.member(s, 0).MaxHP
+	if path != "" {
+		b, err := os.ReadFile(path)
+		switch {
+		case errors.Is(err, os.ErrNotExist):
+		case err != nil:
+			return nil, err
+		default:
+			var saved state
+			if err = json.Unmarshal(b, &saved); err != nil {
+				return nil, fmt.Errorf("read adventure: %w", err)
+			}
+			if !g.valid(saved) {
+				return nil, errors.New("invalid or incompatible Old Mill save")
+			}
+			s = saved
+		}
+	}
 	var mu sync.Mutex
-	var current *encounter
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /start", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
-		current = start(gd)
-		f := current.snapshot()
+		f := g.snapshot(s, nil)
 		mu.Unlock()
 		writeFrame(w, f)
 	})
-	mux.HandleFunc("POST /attack", func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		if current == nil {
-			mu.Unlock()
-			http.Error(w, "start an encounter first", http.StatusConflict)
+	mux.HandleFunc("POST /act", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Action string `json:"action"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&req); err != nil || req.Action == "" {
+			http.Error(w, "invalid action", http.StatusBadRequest)
 			return
 		}
-		f := current.attack(gd)
-		if f.Result != "" {
-			current = nil
+		mu.Lock()
+		defer mu.Unlock()
+		next := s
+		events, ok := g.apply(&next, req.Action)
+		if !ok {
+			http.Error(w, "action unavailable", http.StatusConflict)
+			return
 		}
-		mu.Unlock()
-		writeFrame(w, f)
+		if path != "" {
+			if err := persist(path, next); err != nil {
+				log.Printf("save: %v", err)
+				http.Error(w, "could not save adventure", http.StatusInternalServerError)
+				return
+			}
+		}
+		s = next
+		writeFrame(w, g.snapshot(s, events))
 	})
-	return mux
+	return mux, nil
+}
+
+func persist(path string, s state) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	file, err := os.CreateTemp(dir, ".mill-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err := os.Remove(file.Name()); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("remove temporary save: %v", err)
+		}
+	}()
+	encodeErr := json.NewEncoder(file).Encode(s)
+	closeErr := file.Close()
+	if err := errors.Join(encodeErr, closeErr); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), path)
 }
 
 func writeFrame(w http.ResponseWriter, f frame) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	if err := json.NewEncoder(w).Encode(f); err != nil {
-		log.Printf("write encounter: %v", err)
+		log.Printf("write frame: %v", err)
 	}
 }

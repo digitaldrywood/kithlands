@@ -4,50 +4,229 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
-
-	"github.com/digitaldrywood/kithlands/internal/gamedata"
 )
 
-func TestEncounter(t *testing.T) {
-	h := handler(gamedata.Load("../../../shared"))
-	request := func(method, path string, status int) frame {
-		t.Helper()
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest(method, path, nil))
-		if w.Code != status {
-			t.Fatalf("%s %s: got %d, want %d", method, path, w.Code, status)
+func testGame(t *testing.T) *game {
+	t.Helper()
+	g, err := loadGame("../../../shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+type client struct {
+	t *testing.T
+	h http.Handler
+}
+
+func preview(t *testing.T, g *game, save string) client {
+	t.Helper()
+	h, err := g.handler(save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client{t, h}
+}
+
+func (c client) request(id string, want int) frame {
+	c.t.Helper()
+	r := httptest.NewRequest("GET", "/state", nil)
+	if id != "" {
+		r = httptest.NewRequest("POST", "/act", strings.NewReader(`{"action":"`+id+`"}`))
+	}
+	w := httptest.NewRecorder()
+	c.h.ServeHTTP(w, r)
+	if w.Code != want {
+		c.t.Fatalf("%s status %d, want %d: %s", id, w.Code, want, w.Body.String())
+	}
+	var f frame
+	if want == http.StatusOK {
+		if err := json.Unmarshal(w.Body.Bytes(), &f); err != nil {
+			c.t.Fatal(err)
 		}
-		var f frame
-		if status == http.StatusOK {
-			if err := json.Unmarshal(w.Body.Bytes(), &f); err != nil {
-				t.Fatal(err)
+		if len(f.Actions) == 0 || len(f.Actions) > 6 || f.Events == nil {
+			c.t.Fatalf("invalid frame %+v", f)
+		}
+	}
+	return f
+}
+
+func (c client) act(id string) frame {
+	c.t.Helper()
+	return c.request(id, http.StatusOK)
+}
+
+func (c client) win(wins int) frame {
+	c.t.Helper()
+	f := c.act("fight")
+	if f.Enemy == nil {
+		c.t.Fatal("encounter did not start")
+	}
+	healing, damage := false, false
+	for turn := 1; f.Enemy != nil && turn <= 20; turn++ {
+		f = c.act("attack")
+		c.t.Logf("fight %d turn %d hp %d events %+v %s", wins, turn, f.Party[0].HP, f.Events, f.Message)
+		for _, e := range f.Events {
+			if e.Actor == healer && e.Amount < 0 {
+				healing = true
+			}
+			if e.Actor == striker && e.Amount > 0 {
+				damage = true
 			}
 		}
-		return f
 	}
-	request("POST", "/attack", http.StatusConflict)
-	initial := request("GET", "/start", http.StatusOK)
-	if initial.HeroHP <= 0 || initial.HeroHP != initial.HeroMax || initial.EnemyHP <= 0 || initial.EnemyHP != initial.EnemyMax {
-		t.Fatalf("bad initial state %+v", initial)
+	if f.Wins != wins || f.Enemy != nil || f.GearRank < wins {
+		c.t.Fatalf("failed encounter %d: %+v", wins, f)
 	}
-	prev := initial
-	for range 50 {
-		f := request("POST", "/attack", http.StatusOK)
-		t.Logf("%+v", f)
-		if prev.HeroHP-f.Taken != f.HeroHP || prev.EnemyHP-f.Dealt != f.EnemyHP || (!f.HeroActed && !f.EnemyActed) {
-			t.Fatalf("invalid transition %+v -> %+v", prev, f)
-		}
-		prev = f
-		if f.Result != "" {
+	if len(f.Party) > 1 && !damage || len(f.Party) == 3 && !healing {
+		c.t.Fatalf("no companion actions for party of %d", len(f.Party))
+	}
+	return f
+}
+
+func TestAdventure(t *testing.T) {
+	g := testGame(t)
+	path := filepath.Join(t.TempDir(), "progress", "save.json")
+	c := preview(t, g, path)
+	first := c.act("")
+	if len(first.Party) != 1 || first.Enemy != nil || first.Level != 1 || first.GearRank != 0 {
+		t.Fatalf("unexpected start %+v", first)
+	}
+	for _, id := range []string{"attack", "recruit", "craft", "harvest", "potion", "invalid"} {
+		c.request(id, http.StatusConflict)
+	}
+	c.act("plant")
+	c.request("harvest", http.StatusConflict)
+	c.act("gather")
+	c.request("gather", http.StatusConflict)
+	f := c.win(1)
+	if !f.Planted || !f.Ripe || !f.Herbs {
+		t.Fatalf("expected ripe crops after fight %+v", f)
+	}
+	c.act("recruit")
+	c.request("recruit", http.StatusConflict)
+	c.act("harvest")
+	crafted := c.act("craft")
+	if crafted.GearRank != 2 || crafted.Planted || crafted.Gear == f.Gear {
+		t.Fatalf("craft failed %+v", crafted)
+	}
+	c.request("craft", http.StatusConflict)
+	c.act("rest")
+	c.win(2)
+	c.act("recruit")
+	f = c.act("rest")
+	if !f.Boss || f.Level < 2 || len(f.Party) != 3 {
+		t.Fatalf("unexpected boss party %+v", f)
+	}
+	c.win(3)
+	wanted := c.act("")
+	got := preview(t, g, path).act("")
+	if !reflect.DeepEqual(wanted, got) {
+		t.Fatalf("persistent state mismatch %+v %+v", wanted, got)
+	}
+	c.act("rest")
+	c.win(4)
+}
+
+func TestCombatSave(t *testing.T) {
+	g := testGame(t)
+	path := filepath.Join(t.TempDir(), "save")
+	c := preview(t, g, path)
+	c.act("fight")
+	c.request("craft", http.StatusConflict)
+	c.request("rest", http.StatusConflict)
+	c.request("potion", http.StatusConflict)
+	for range 4 {
+		f := c.act("guard")
+		if f.Party[0].HP < f.Party[0].MaxHP {
 			break
 		}
 	}
-	if prev.Result != "won" || prev.EnemyHP != 0 {
-		t.Fatalf("unexpected outcome %+v", prev)
+	before := c.act("")
+	if before.Enemy == nil {
+		t.Fatal("unexpected combat end")
 	}
-	request("POST", "/attack", http.StatusConflict)
-	if got := request("GET", "/start", http.StatusOK); got != initial {
-		t.Fatalf("unexpected restart %+v", got)
+	other := preview(t, g, path)
+	if got := other.act(""); !reflect.DeepEqual(before, got) {
+		t.Fatalf("combat state lost %+v", got)
+	}
+	a, b := c.act("potion"), other.act("potion")
+	if len(a.Events) == 0 || a.Events[0].Amount >= 0 || !reflect.DeepEqual(a, b) {
+		t.Fatalf("potion or replay failed %+v %+v", a, b)
+	}
+	if got := c.act("retreat"); got.Enemy != nil || got.Wins != 0 {
+		t.Fatal("retreat granted reward")
+	}
+}
+
+func TestDefeat(t *testing.T) {
+	c := preview(t, testGame(t), "")
+	f := c.act("fight")
+	for round := 0; round < 60 && f.Enemy != nil; round++ {
+		f = c.act("guard")
+	}
+	if f.Enemy != nil || f.Wins != 0 || f.Party[0].HP != f.Party[0].MaxHP {
+		t.Fatalf("defeat did not recover %+v", f)
+	}
+	c.act("fight")
+}
+
+func TestSaveFailure(t *testing.T) {
+	g := testGame(t)
+	path := filepath.Join(t.TempDir(), "save")
+	c := preview(t, g, path)
+	if err := os.Mkdir(path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	c.request("plant", http.StatusInternalServerError)
+	if c.act("").Planted {
+		t.Fatal("uncommitted change was applied")
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"Version":1,"Size":7}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := g.handler(path); err == nil {
+		t.Fatal("accepted invalid save")
+	}
+}
+
+func TestLootUpgrades(t *testing.T) {
+	g := testGame(t)
+	prev := g.data.WeaponByID(g.weapon(state{}))
+	for rank := 1; rank <= len(g.Loot); rank++ {
+		next := g.data.WeaponByID(g.weapon(state{Weapon: rank}))
+		if next.Power <= prev.Power || next.HitPct < prev.HitPct || next.CritPct < prev.CritPct {
+			t.Errorf("rank %d %q is not a strict upgrade over %q", rank, next.Name, prev.Name)
+		}
+		prev = next
+	}
+}
+
+func TestGrowingAndCrafting(t *testing.T) {
+	g := testGame(t)
+	s := state{Size: 1, HP: [enemyID]int{10}}
+	before := g.member(s, tank)
+	for cycle := 1; cycle <= maxWeave+1; cycle++ {
+		for _, id := range []string{"plant", "gather", "rest", "harvest", "craft"} {
+			if _, ok := g.apply(&s, id); !ok {
+				t.Fatalf("cycle %d: cannot %s", cycle, id)
+			}
+		}
+		if s.Herbs != 0 || s.Crops != 0 || s.Potions != cycle || s.Weave != min(cycle, maxWeave) {
+			t.Fatalf("bad resource balance: %+v", s)
+		}
+	}
+	after := g.member(s, tank)
+	if after.ArmorAbsorb != before.ArmorAbsorb+maxWeave || after.WeaponPower != before.WeaponPower+2*maxWeave {
+		t.Fatal("woven equipment did not affect combat")
 	}
 }
