@@ -13,13 +13,23 @@ static func pose(actor: Node3D, time: float, walking: bool, attack: float, bat: 
 		return
 
 	var traveler := actor.find_child("Traveler", true, false) as Node3D
-	var step := sin(time * 12.0) if walking else 0.0
+	var phase := time * 10.5
+	var step := sin(phase) if walking else 0.0
 	var breath := sin(time * 3.2)
-	traveler.position.y = -0.048 * step * step
-	traveler.rotation.y = step * 0.095 - attack * 0.36
+	traveler.position.y = -0.072 * step * step
+	traveler.rotation.y = step * 0.08 - attack * 0.31
 	traveler.get_node("Cowl").rotation.x = breath * 0.036 + attack * 0.10
-	traveler.get_node("BootL").rotation.x = step * 0.48
-	traveler.get_node("BootR").rotation.x = -step * 0.48
-	traveler.get_node("GloveL").rotation.x = step * 0.46 - attack * 1.1
-	traveler.get_node("GloveR").rotation.x = -step * 0.46 - attack * 1.6
-	traveler.get_node("Mantle").rotation.x = 0.055 * breath + absf(step) * 0.28 + attack * 0.25
+	for side in ["L", "R"]:
+		var sign_side := 1.0 if side == "L" else -1.0
+		var stride := step * sign_side
+		var bend := maxf(0, cos(phase) * sign_side) * 0.72 if walking else 0.0
+		var thigh := traveler.get_node("Thigh" + side) as Node3D
+		thigh.rotation.x = stride * 0.44 - bend * 0.6
+		thigh.get_node("Boot" + side).rotation.x = bend
+		var arm := traveler.get_node("Glove" + side) as Node3D
+		arm.rotation.x = -stride * 0.43 - attack * (1.48 if side == "R" else 0.14)
+		var elbow := -0.13 - absf(stride) * 0.15
+		arm.get_node("Wrist" + side).rotation.x = elbow - (attack * 1.26 if side == "L" else 0.0)
+	var cloth := traveler.get_node("Mantle") as Node3D
+	cloth.rotation.x = 0.042 * breath + absf(step) * 0.081 + attack * 0.19
+	cloth.rotation.z = 0.048 * sin(time * 3.2 + 0.85) + step * 0.053
