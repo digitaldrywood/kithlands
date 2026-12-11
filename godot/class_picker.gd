@@ -117,7 +117,7 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 				if m.role == c.role and m.hero_id != hero.id:
 					detail += "   ·   Reserves " + m.name
 		var armor: String = "    ·    Up to " + c.armor_type if c.get("armor_type") else ""
-		var line: String = ("✓  " if selected else "") + c.title + "    ·    " + c.role + armor
+		var line: String = ("•  " if selected else "") + c.title + "    ·    " + c.role + armor
 		b.text = line + "\n" + detail + "\n" + c.description
 		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override(

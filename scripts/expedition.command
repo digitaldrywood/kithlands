@@ -9,8 +9,8 @@ case "$mode" in
   mac|web|build) ;;
   *) echo "Usage: $0 [mac|web|build] [Godot options]" >&2; exit 2 ;;
 esac
-port=18768
-slot=expedition
+port=18771
+slot=crownwater
 if [[ "$mode" == mac ]]; then port=18769; slot=expedition-mac; fi
 export FIELD_PORT=${FIELD_PORT:-$port}
 if [[ ! "$FIELD_PORT" =~ ^[1-9][0-9]{3,4}$ ]] || (( FIELD_PORT > 65535 )); then exit 2; fi
@@ -19,6 +19,10 @@ out="$PWD/client/tmp/expedition-$FIELD_PORT"
 mkdir -p "$out/game" "$out/web"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
+seed="$legacy"
+if [[ "$mode" == web && -f "$HOME/Library/Application Support/Kithlands/expedition.json" ]]; then
+  seed="$HOME/Library/Application Support/Kithlands/expedition.json"
+fi
 if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
   save=$(mktemp -d)/qa.json
   if [[ -n "${FIELD_PROOF:-}" && -n "${FIELD_SCENARIO:-}" ]]; then
@@ -27,9 +31,9 @@ if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
 elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
   echo "Choose a separate expedition save." >&2
   exit 1
-elif [[ ! -e "$save" && -z "${FIELD_SAVE:-}" && -f "$legacy" ]]; then
+elif [[ ! -e "$save" && -z "${FIELD_SAVE:-}" && -f "$seed" ]]; then
   mkdir -p "$(dirname "$save")"
-  cp -n "$legacy" "$save"
+  cp -n "$seed" "$save"
 fi
 # Isolate import cache, main scene, QA recordings and HTTP root per instance.
 rsync -a --delete --exclude=.godot/ godot/ "$out/game/"

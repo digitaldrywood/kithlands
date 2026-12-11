@@ -676,13 +676,11 @@ func _target() -> void:
 		_scrolls(r, 42)
 	var x := r.position.x
 	var y := r.position.y
-	_text(
-		Rect2(x + 9, y + 4, 265, 28),
-		"%s   ·   Lv %d" % [foe.name, foe.level],
-		19,
-		Color("ffd2ad"),
-		HORIZONTAL_ALIGNMENT_LEFT
-	)
+	var caption := "%s  ·  Lv %d" % [foe.name, foe.level]
+	var pt := 19
+	while pt > 14 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > 262:
+		pt -= 1
+	_text(Rect2(x + 9, y + 4, 262, 28), caption, pt, Color("ffd2ad"), HORIZONTAL_ALIGNMENT_LEFT)
 	_text(Rect2(x + 272, y + 5, 64, 25), "Next  ›" if touch else "TAB  ›", 14, GOLD)
 	var bar := Rect2(x + 10, y + 34, 324, 17)
 	_bar(bar, foe.hp, foe.max_hp, Color("ba3732"))

@@ -446,6 +446,12 @@ func _update() -> void:
 			items[key] = record
 	if not items.has(selection):
 		selection = "" if items.is_empty() else items.keys()[0]
+		if page == "party":
+			for key in items:
+				var item: Dictionary = items[key]
+				if item.get("owner", int(item.id)) == state.leader and item.get("learned", true):
+					selection = key
+					break
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
 		if page == "quests" and category != 2:

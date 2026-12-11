@@ -21,7 +21,7 @@ func _ready() -> void:
 	else:
 		headers.append("X-Field-Compression: gzip")
 		var port := OS.get_environment("FIELD_PORT")
-		endpoint = "http://127.0.0.1:%s/step" % ("18768" if port.is_empty() else port)
+		endpoint = "http://127.0.0.1:%s/step" % ("18771" if port.is_empty() else port)
 	request_completed.connect(receive)
 
 
