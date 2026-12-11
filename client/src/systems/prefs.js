@@ -6,6 +6,7 @@
 const STORAGE_KEY = "kithlands_prefs";
 
 let prefs = null;
+let pathMode = false;
 
 function load() {
   if (prefs) return prefs;
@@ -199,10 +200,20 @@ export function walkStepMs() {
 }
 
 export function clearPrefs() {
+  pathMode = false;
   prefs = {};
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (e) {
     /* ignore */
   }
+}
+
+// Navigation assistance is session-only and starts off on every reload.
+export function getPathMode() {
+  return pathMode;
+}
+
+export function setPathMode(enabled) {
+  pathMode = enabled === true;
 }
