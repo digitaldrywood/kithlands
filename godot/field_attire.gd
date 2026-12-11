@@ -1,6 +1,6 @@
 extends Node3D
 ## Cosmetic attachments follow the existing animated rig pivots. A change in
-## equipped role/slot/quality is the only thing that rebuilds geometry.
+## class, role, slot or quality is the only thing that rebuilds geometry.
 const TINT := {
 	"common": "ede2cf",
 	"uncommon": "7edf9b",
@@ -29,6 +29,8 @@ var _worn: Dictionary = {}
 var _body: Node3D
 var _slim := false
 var _strong := false
+var _title := ""
+var _crest: MeshInstance3D
 var _orb: MeshInstance3D
 var _art: SurfaceTool
 var _dye: Color
@@ -53,6 +55,12 @@ func setup(rig: Node3D) -> void:
 		var arm: Node3D = _body.get_node("Glove" + side)
 		_anchors["body" + side] = _mount(arm, "Epaulette")
 		_anchors["main_hand" + side] = _mount(arm.get_node("Wrist" + side), "Cuff")
+	_crest = _mount(_body, "GuildSign")
+	_crest.position = Vector3(-0.716 if _strong else -0.607, 1.956, -0.34 if _strong else -0.287)
+	if absf(_body.get_node("GloveL").position.x) > 0.31:
+		# Keep the sigil above the treant's canopy.
+		_crest.position = Vector3(-0.823, 2.235, -0.29)
+	_crest.rotation = Vector3(-0.156, 0.0, 0.527)
 	_orb = _mount(_body, "Familiar")
 	_anchors.charm = _orb
 	set_process(false)
@@ -68,9 +76,12 @@ func _mount(pivot: Node3D, label: String) -> MeshInstance3D:
 	return node
 
 
-func refresh(inventory: Array, role: String) -> void:
+func refresh(inventory: Array, role: String, title: String = "") -> void:
 	if not _body:
 		return
+	if title != _title:
+		_title = title
+		_crest.visible = _insignia(title)
 	var equipped: Dictionary = {}
 	for item in inventory:
 		if item.get("equipped", false) and item.role == role:
@@ -234,3 +245,97 @@ func _charm(role: String) -> void:
 	if _grade >= 4:
 		_gem(axis * core * 1.47, axis * 0.051, 0.042, _dye, 1)
 		_gem(-axis * core * 1.47, axis * 0.051, 0.042, _dye, 1)
+
+
+# A single mesh, attached behind the left shoulder opposite the equipped
+# familiar. Change it only when the server sends a different class title.
+func _insignia(title: String) -> bool:
+	var brass := Color("dcab54")
+	var wood := Color("663d27")
+	var light := Color("fff4b6")
+	var up := Vector3.UP
+	var right := Vector3.RIGHT
+	var face := Vector3.BACK
+	var p := Vector3.ZERO
+	_begin()
+	match title:
+		"Mill Warden":
+			# Brass waterwheel with blue enamel vanes.
+			_arc(0.20, 0.025, brass)
+			for i in 6:
+				var d := up.rotated(face, TAU * i / 6)
+				_gem(d * 0.138, d * 0.109, 0.049, Color("68b7ff"))
+			_gem(p, face * 0.083, 0.081, light)
+		"Ember Mage":
+			_arc(0.164, 0.032, brass, PI, TAU)
+			for i in [-1.0, 1.0]:
+				_gem(
+					Vector3(0.105 * i, 0.056, 0),
+					Vector3(i * 0.069, 0.178, 0),
+					0.071,
+					Color("ff5b2b")
+				)
+			_gem(up * 0.078, up * 0.248, 0.095, Color("ffae27"), 1.12)
+			_gem(p, face * 0.11, 0.068, light)
+		"Springkeeper":
+			for i in 5:
+				var d := up.rotated(face, TAU * i / 5)
+				_gem(d * 0.136, d * 0.121, 0.092, Color("ff96bf"))
+			_gem(p, face * 0.095, 0.099, Color("ffed71"))
+		"Stonebreaker":
+			_gem(p, face * 0.119, 0.261, brass, 0.29)
+			_gem(p, face * 0.181, 0.184, Color("6ee2d9"))
+			for i in [-1.0, 1.0]:
+				_gem(right * i * 0.166, up * 0.153, 0.092, Color("73839a"), 0.26)
+		"Pine Hunter":
+			for i in [-1.0, 0.0, 1.0]:
+				var d := up.rotated(face, i * 0.38)
+				var feather := Color("b1d643") if i else Color("fff0ab")
+				_gem(d * 0.197 - up * 0.16, d * 0.217, 0.068, feather)
+				_band(-up * 0.16, d * 0.463 - up * 0.16, 0.019, 0.004, brass)
+		"Field Alchemist":
+			_gem(-up * 0.034, up * 0.192, 0.174, Color("00e7ce"), 0.99)
+			_band(up * 0.088, up * 0.216, 0.055, 0.064, brass, 0.28)
+			_gem(up * 0.226, up * 0.061, 0.083, Color("ff997a"))
+			_arc(0.189, 0.018, light, PI * 0.87, PI * 2.13)
+		"Frostblade":
+			for i in 6:
+				var d := up.rotated(face, TAU * i / 6)
+				_gem(d * 0.105, d * 0.145, 0.049, Color("8fdbff"))
+				var edge := d.cross(face) * 0.067
+				_gem(d * 0.14, edge, 0.027, light)
+			_gem(p, face * 0.11, 0.085, Color("4173e6"))
+		"Fen Druid":
+			for i in [-1.0, 1.0]:
+				var stem := Vector3(i * 0.159, 0.031, 0.0)
+				_band(-up * 0.186, stem, 0.047, 0.014, wood)
+				_gem(stem, Vector3(0.092 * i, 0.127, 0), 0.076, Color("7dea85"))
+			_gem(up * 0.148, up * 0.177, 0.094, Color("ffce4b"))
+			_gem(p, face * 0.069, 0.058, brass)
+		"Dusk Knight":
+			_arc(0.173, 0.052, Color("b692fa"), PI * 0.72, PI * 2.28)
+			_gem(up * 0.062, up * 0.139, 0.054, light)
+			_gem(up * 0.062, right * 0.106, 0.042, light)
+		_:
+			_art = null
+			return false
+	_band(-up * 1.05 - face * 0.043, -up * 0.147, 0.029, 0.033, wood)
+	_band(-up * 0.278, -up * 0.168, 0.051, 0.045, brass, 0.24)
+	_crest.mesh = _art.commit()
+	_art = null
+	return true
+
+
+func _arc(radius: float, width: float, tint: Color, start := 0.0, end := TAU) -> void:
+	var points := PackedVector3Array()
+	for i in 17:
+		var d := Vector3.RIGHT.rotated(Vector3.BACK, lerpf(start, end, i / 16.0))
+		for j in 4:
+			var t := TAU * j / 4
+			points.append(d * (radius + width * cos(t)) + Vector3.BACK * width * sin(t))
+	for i in 16:
+		for j in 4:
+			var a := i * 4 + j
+			var b := i * 4 + (j + 1) % 4
+			_face(points[a], points[b], points[a + 4], tint, 0.42)
+			_face(points[b], points[b + 4], points[a + 4], tint, 0.42)

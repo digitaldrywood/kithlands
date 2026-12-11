@@ -16,6 +16,7 @@ const RARITY := {
 	"legendary": "ffad55",
 	"artifact": "ffdc67"
 }
+const COMPASS_ICON := preload("res://icons/compass.svg")
 const ART := {
 	"blade": preload("res://items/blade.svg"),
 	"staff": preload("res://items/staff.svg"),
@@ -222,7 +223,12 @@ func _interact(i: int) -> void:
 
 func _requirement(s: Dictionary) -> String:
 	if s.owner >= info.party.size() and s.get("role", ""):
-		if info.get("story") and info.story.id and not info.get("contract_id", ""):
+		if (
+			info.get("story")
+			and info.story.id
+			and not info.get("contract_id", "")
+			and not _frontier_active()
+		):
 			return "%s role unavailable in this solo story." % s.role
 		if s.get("reason", ""):
 			return s.reason + ("   ·   Roster" if touch else "   ·   R   Roster")
@@ -349,6 +355,10 @@ func _gain(data: Dictionary) -> void:
 			break
 
 
+func _frontier_active() -> bool:
+	return info.get("frontier") != null and info.frontier.get("active", false)
+
+
 func refresh(data: Dictionary) -> void:
 	_gain(data)
 	if data.get("world") and data.world.get("sites"):
@@ -361,7 +371,10 @@ func refresh(data: Dictionary) -> void:
 		notify(text)
 	info = data
 	tracked = {}
-	if info.get("story") and info.story.get("id", ""):
+	var frontier = info.get("frontier")
+	if _frontier_active():
+		tracked = frontier
+	elif info.get("story") and info.story.get("id", ""):
 		tracked = info.story
 	elif info.get("quests"):
 		for quest in info.quests:
@@ -375,6 +388,15 @@ func refresh(data: Dictionary) -> void:
 				tracked = quest
 			if quest.action.begins_with("quest:"):
 				break
+	if (
+		frontier
+		and frontier.available
+		and not frontier.done
+		and not _frontier_active()
+		and not tracked.get("ready", false)
+		and not (info.get("story") and info.story.id)
+	):
+		tracked = frontier
 	foe = {}
 	for enemy in data.enemies if data.enemies else []:
 		if enemy.id == data.target and enemy.hp > 0:
@@ -799,7 +821,18 @@ func _guide() -> void:
 	_text(area, lines[1], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	area.position.y += 35
 	var hint := PackedStringArray()
-	if info.get("story") and info.story.get("id", "") and not foe:
+	if _frontier_active() and not foe:
+		var id: String = info.frontier.next_site
+		if sites.has(id):
+			hint.append(sites[id].name)
+		hint.append(
+			(
+				"Open the map to track the route."
+				if touch
+				else "M   Map    ·    J   Expedition journal"
+			)
+		)
+	elif info.get("story") and info.story.get("id", "") and not foe:
 		hint.append("Open the journal to find the next")
 		hint.append("goal or leave this mission.")
 	elif touch:

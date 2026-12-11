@@ -204,6 +204,9 @@ func adventure() -> void:
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		game.bag.handle_escape()
+		if id == "rescue":
+			await rescue()
+			continue
 		if ":" in id:
 			game.order(id)
 			await pause(.6)
@@ -234,7 +237,7 @@ func adventure() -> void:
 					combat_index += 1
 					await shot("encounter-" + str(combat_index))
 				moving = false
-				if game.center.x > 285 and state.target and tick % 3 == 0:
+				if 285 < game.center.x and game.center.x < 400 and state.target and tick % 3 == 0:
 					var foe: Dictionary = {}
 					for e in state.enemies:
 						if e.id == state.target:
@@ -271,3 +274,56 @@ func adventure() -> void:
 		if id == "vault_seal":
 			await pause(1)
 	print("END TOUR ", game.state.level, " ", game.state.gold, " ", game.state.message)
+
+
+# Follow the same objective command offered by the journal. Keep gathering
+# uninterrupted and re-evaluate the selected enemy when a warden falls.
+func rescue() -> void:
+	var last := ""
+	var seen := {}
+	for tick in 1650:
+		var state: Dictionary = game.state
+		var mission: Dictionary = state.frontier
+		if mission.done:
+			await pause(1)
+			await shot("home")
+			return
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		if not mission.active:
+			if tick % 10 == 0:
+				game.order(mission.action)
+		elif state.combat:
+			for e in state.enemies:
+				if e.id == state.target:
+					var tag := str(e.id) + "-" + str(e.phase) + ("-cast" if e.radius > 0 else "")
+					if not seen.has(tag):
+						await shot(tag)
+						seen[tag] = true
+					if e.id == "cf_boss":
+						for enemy in state.enemies:
+							if enemy.id in ["cf_left", "cf_right"] and enemy.hp > 0:
+								game.order("engage:" + enemy.id)
+								break
+			await act(state)
+		elif not state.gathering:
+			if last != mission.next_site:
+				last = mission.next_site
+				await shot(last)
+				if last == "cf01":
+					await key(KEY_J)
+					await pause(.35)
+					await shot("rescue-journal")
+					game.bag.handle_escape()
+					await key(KEY_M)
+					await pause(.35)
+					await shot("rescue-map")
+					await key(KEY_M)
+				game.order(mission.action)
+			elif not state.path and tick % 4 == 0:
+				game.order(mission.action)
+		elif not seen.has(state.gathering):
+			seen[state.gathering] = true
+			await shot("work-" + state.gathering)
+		await pause(.47)
+	push_error("Unfinished expedition at " + last)

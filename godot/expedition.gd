@@ -11,6 +11,7 @@ var weather := Atmosphere.new()
 var feedback := Feedback.new()
 var powers := preload("res://ancestry_effects.gd").new()
 var region
+var frontier
 var hud
 var mill: Node3D
 var wheel: Node3D
@@ -92,6 +93,8 @@ func _ready() -> void:
 	add_child(council)
 	council.ordered.connect(order)
 	bag.ordered.connect(order)
+	if hud.has_signal("powers"):
+		hud.connect("powers", show_bag.bind("powers"))
 	if hud.has_signal("journal"):
 		hud.connect("journal", show_bag.bind("quests"))
 	if atlas.has_signal("interact"):
@@ -242,6 +245,9 @@ func setup_world(data: Dictionary) -> void:
 	region = load("res://region.gd").new()
 	add_child(region)
 	region.setup(world, weather)
+	frontier = load("res://frontier.gd").new()
+	add_child(frontier)
+	frontier.setup(world, weather)
 	for site in world.sites:
 		var marker := Label3D.new()
 		markers[site.id] = marker
@@ -274,6 +280,7 @@ func receive(data: Dictionary) -> void:
 	var was_fighting: bool = state.get("combat", false)
 	state = data
 	region.refresh(data)
+	frontier.refresh(data)
 	var hero := point(data.party[int(data.leader)])
 	climate.update(
 		hero,
@@ -292,6 +299,8 @@ func receive(data: Dictionary) -> void:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
 			var dist := point(entity).distance_to(hero)
+			if hostile and dist > 26 and not actors.has(entity.id):
+				continue
 			if actors.has(entity.id) and actors[entity.id].kind != Actor.model(entity):
 				actors[entity.id].queue_free()
 				actors.erase(entity.id)
@@ -312,7 +321,9 @@ func receive(data: Dictionary) -> void:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
 	for i in data.party.size():
-		actors[data.party[i].id].attire.refresh(data.inventory, data.party[i].role)
+		actors[data.party[i].id].attire.refresh(
+			data.inventory, data.party[i].role, data.party[i].class_name
+		)
 		actors[data.party[i].id].gathering = (
 			i == int(data.leader) and data.get("gathering", "") != ""
 		)
@@ -322,7 +333,10 @@ func receive(data: Dictionary) -> void:
 		marker.visible = marker.position.distance_to(hero) < 7.4
 		if not marker.visible:
 			continue
-		if site.kind == "story":
+		if site.kind == "frontier":
+			marker.visible = not data.combat and (id == "cf00" or data.frontier.next_site == id)
+			marker.position.y = 2.55
+		elif site.kind == "story":
 			marker.visible = id in data.available and not data.combat
 			if data.story.action == "use:" + id:
 				marker.text = data.story.objective
@@ -463,6 +477,7 @@ func _process(dt: float) -> void:
 			else actor.position
 		)
 		region.follow(center)
+		frontier.follow(center)
 	weather.motes.position = center + Vector3.UP
 	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
 	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)

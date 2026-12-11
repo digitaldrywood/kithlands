@@ -27,6 +27,7 @@ const HUD := preload("res://field_hud.gd")
 const ART := HUD.ART
 const RARITY := HUD.RARITY
 const LAND := {
+	"confluence": preload("res://icons/confluence_land.svg"),
 	"alden": preload("res://icons/alden_land.svg"),
 	"rook": preload("res://icons/rook_land.svg"),
 	"mira": preload("res://icons/mira_land.svg"),
@@ -44,7 +45,7 @@ const FILTERS := {
 	"craft": ["Recipes", "At station", "Professions"],
 	"garden": ["Seeds", "Crops"],
 	"shop": ["Buy", "Sell", "Surplus"],
-	"quests": ["All", "Open", "Complete"]
+	"quests": ["All", "Open", "Complete", "Expedition"]
 }
 var state: Dictionary = {}
 var site_names: Dictionary = {}
@@ -203,7 +204,12 @@ func _perform(alternate: bool) -> void:
 		_update()
 	if id:
 		ordered.emit(id)
-		if id.begins_with("use:") or id.begins_with("story:") or id.begins_with("contract:"):
+		if (
+			id.begins_with("use:")
+			or id.begins_with("story:")
+			or id.begins_with("contract:")
+			or id.begins_with("frontier:")
+		):
 			handle_escape()
 
 
@@ -316,15 +322,29 @@ func _story() -> Dictionary:
 	return story if story and story.get("id", "") else {}
 
 
+func _journal() -> Array:
+	var entry: Dictionary = {}
+	if state.get("frontier") and state.frontier.get("name", ""):
+		entry = state.frontier.duplicate()
+		entry.merge({"ready": false, "id": "confluence", "expedition": true})
+	if category == 3:
+		return [entry] if entry else []
+	if entry and entry.active:
+		return [entry] + _array("quests")
+	var story := _story()
+	if story:
+		var current := story.duplicate()
+		current.merge({"ready": false, "done": false, "prologue": true})
+		return [current] + _array("quests")
+	if entry and (entry.available or entry.done):
+		return [entry] + _array("quests")
+	return _array("quests")
+
+
 func _source() -> Array:
 	match page:
 		"quests":
-			var story := _story()
-			if story:
-				var entry := story.duplicate()
-				entry.merge({"ready": false, "done": false, "prologue": true})
-				return [entry] + _array("quests")
-			return _array("quests")
+			return _journal()
 		"garden":
 			return _array("seeds" if category == 0 else "crops")
 		"craft":
@@ -347,7 +367,7 @@ func _include(record: Dictionary) -> bool:
 			if category != 0:
 				return not record.equipped and (category == 1 or record.id in _array("surplus"))
 		"quests":
-			if category != 0:
+			if category in [1, 2]:
 				return record.done == (category == 2)
 		"craft":
 			if category == 1:
@@ -418,7 +438,11 @@ func _update() -> void:
 		if page == "quests" and category != 2:
 			for key in items:
 				var q: Dictionary = items[key]
-				if q.get("prologue", false) or q.action.begins_with("quest:"):
+				if (
+					q.get("prologue", false)
+					or q.get("active", false)
+					or q.action.begins_with("quest:")
+				):
 					selection = key
 					break
 				if (
@@ -515,7 +539,7 @@ func _art(e: Dictionary) -> Texture2D:
 	if page == "roster" or e.get("prologue", false):
 		return HUD.PORTRAITS.get(e.id, ART.charm)
 	if page == "quests":
-		return ART.charm
+		return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
 	if page == "craft":
 		return ART.get(e.get("icon", ""), ART.gem)
 	return ART.get(e.get("icon", ""), ART.bag)
@@ -533,9 +557,13 @@ func _subtitle(e: Dictionary) -> String:
 			return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), state.level]
 		"quests":
 			return (
-				("Contract" if state.get("contract_id", "") else "Hero story")
-				if e.get("prologue", false)
-				else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+				"Expedition   ·   " + str(e.progress)
+				if e.get("expedition", false)
+				else (
+					("Contract" if state.get("contract_id", "") else "Hero story")
+					if e.get("prologue", false)
+					else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+				)
 			)
 		"craft":
 			if category == 2:
@@ -622,7 +650,9 @@ func _hero(id: String) -> Dictionary:
 
 
 func _leave_mission() -> void:
-	if state.get("contract_id", ""):
+	if state.get("frontier") and state.frontier.active:
+		_alternate("frontier:leave", "Back to camp")
+	elif state.get("contract_id", ""):
 		_alternate("contract:leave", "Leave contract")
 	else:
 		_alternate("story:leave", "Leave story")
@@ -772,11 +802,33 @@ func _surplus(lines: PackedStringArray) -> void:
 	_alternate("cancel_review", "Cancel")
 
 
+func _expedition(e: Dictionary, lines: PackedStringArray) -> void:
+	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
+	if e.get("escort", ""):
+		lines.append("[color=#8de0b2]Escort[/color]   " + e.escort)
+	lines.append(e.description)
+	if e.reward:
+		lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	if e.checkpoint and site_names.has(e.checkpoint):
+		lines.append("Checkpoint   " + site_names[e.checkpoint])
+	for field in ["rescued", "repaired"]:
+		if not e.get(field):
+			continue
+		var places := PackedStringArray()
+		for id in e[field]:
+			places.append(site_names.get(id, id))
+		lines.append(field.capitalize() + "    " + ", ".join(places))
+	if e.action:
+		_action(e.action, e.label)
+	if e.active and e.action != "frontier:leave":
+		_leave_mission()
+
+
 func _detail(e: Dictionary) -> void:
 	action_id = ""
 	secondary_id = ""
 	var lines := PackedStringArray()
-	var hero_page: bool = page == "roster" or e.get("prologue", false)
+	var hero_page: bool = page == "roster" or e.get("prologue", false) or e.get("expedition", false)
 	var landscape = LAND.get(e.get("id", ""))
 	panorama.visible = hero_page and landscape != null
 	if panorama.visible:
@@ -791,7 +843,9 @@ func _detail(e: Dictionary) -> void:
 			else:
 				_hero_details(e, lines)
 		"quests":
-			if e.get("prologue", false):
+			if e.get("expedition", false):
+				_expedition(e, lines)
+			elif e.get("prologue", false):
 				_story_choices(e, lines)
 			else:
 				if state.get("dialogue", "") and state.dialogue != e.description:

@@ -1,0 +1,506 @@
+extends "res://region.gd"
+## The Confluence shares the valley's Blender library and occlusion materials.
+## Terrain and incidental dressing stream around the party in 20 metre tiles.
+const TILE := 20
+const HOUSES := {
+	"reef": ["Glasshouse", "Lodge", "Stilthouse", "Kiln", "Watch"],
+	"grove": ["Bower", "Foundry", "Nesthouse", "Ranger", "Apothecary"],
+	"ember": ["Foundry", "Watch", "Kiln", "Stilthouse", "Sanctuary"],
+	"archive": ["Sanctuary", "Glasshouse", "Inn", "Watch", "Arch"]
+}
+const SOIL := ["538e89", "5e8744", "41323b", "5c7289"]
+const ROAD := ["d0b47d", "bc8b57", "9b5544", "a6adbc"]
+const LIGHTS := ["58dffa", "fff1a3", "ff7d33", "89baff"]
+const SHORES := [
+	["Coral", "Fan", "Kelp", "Reeds", "Scallop", "Skiff"],
+	["Rosewood", "Alder", "Fir", "Glowcaps", "Reeds", "Fern"],
+	["Basalt", "Slate", "Azurite", "Cinder", "Maple", "Basalt"],
+	["Frost", "Column", "Slate", "Silverleaf", "Frost", "Rune"]
+]
+const DETAILS := [
+	["Pebbles", "Starfish", "Reeds", "Coral", "Scallop"],
+	["Litter", "Daisy", "Tuft", "Fern", "Foxglove"],
+	["Pebbles", "Embers", "Slate", "Pebbles", "Sunroot"],
+	["Pebbles", "Frost", "Candles", "Moon", "Fern"]
+]
+const SYMBOLS := ["Tide", "Sun", "Forge", "Crown"]
+const CREWS := {
+	"cf01": "alden",
+	"cf03": "fenn",
+	"cf05": "mira",
+	"cf07": "brin",
+	"cf09": "oren",
+	"cf11": "kest",
+	"cf12": "sol",
+	"cf14": "rook",
+	"cf17": "vara"
+}
+var _world: Dictionary
+var _weather: Node3D
+var _boundary: Rect2
+var _areas: Array[Rect2] = []
+var _tiles: Dictionary = {}
+var _progress: Dictionary = {}
+var _markers: Dictionary = {}
+var _globes: Array[Node3D] = []
+var _soil: Array[Color] = []
+var _roads: Array[Color] = []
+var _focus: Node3D
+var _initialized := false
+
+
+func setup(world: Dictionary, weather: Node3D) -> void:
+	add_child(residents)
+	_world = world
+	_weather = weather
+	hide()
+	if not world.has("frontier"):
+		return
+	_boundary = _rectangle(world.frontier)
+	for area in world.areas:
+		if area.get("frontier", false):
+			_areas.append(_rectangle(area))
+	for c in SOIL:
+		_soil.append(Color(c).srgb_to_linear())
+	for c in ROAD:
+		_roads.append(Color(c).srgb_to_linear())
+
+
+func _rectangle(area: Dictionary) -> Rect2:
+	var extent := Vector2(area.w, area.d)
+	return Rect2(Vector2(area.x, area.z) - extent / 2, extent)
+
+
+func _initialize_land() -> void:
+	_initialized = true
+	for pack in [KIT, VAULT, ORIGINS]:
+		var templates: Node = pack.instantiate()
+		for item in templates.find_children("*", "MeshInstance3D", true, false):
+			library[str(item.name)] = item.mesh
+		templates.free()
+	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
+		var mat := ShaderMaterial.new()
+		mat.shader = OCCLUSION
+		mat.set_shader_parameter("grain", _weather.noise)
+		mat.set_shader_parameter("lava", kind == "Lava")
+		mat.set_shader_parameter("reef", kind == "Reef")
+		mat.set_shader_parameter("pool", kind == "Pool")
+		mat.set_shader_parameter("foliage", kind == "Plant")
+		mat.set_shader_parameter("timber", kind == "Wood")
+		mat.set_shader_parameter("ground", kind in ["Ground", "Reef"])
+		_weather.surfaces.append(mat)
+		materials[kind] = mat
+	rng.seed = 1489
+	for way in _world.areas:
+		if way.get("frontier", false) and way.w != way.d:
+			_route(way)
+	for block in _world.blocks:
+		var p := Vector2(block.x, block.z)
+		if not _boundary.has_point(p):
+			continue
+		var band := _district(p.y)
+		var homes: Array = HOUSES[["reef", "grove", "ember", "archive"][band]]
+		var index := (
+			(roundi((p.x - 480) / 80) + band + (0 if p.x < roundf(p.x / 80) * 80 else 2))
+			% homes.size()
+		)
+		var home: String = homes[index]
+		var scale_factor := 0.765 if home in ["Lodge", "Inn", "Apothecary", "Foundry"] else 0.88
+		place(home, p.x, p.y, scale_factor, 0)
+		place("Banner" if band != 2 else "Ember", p.x - 1.94, p.y + 2.24, 0.82, 0)
+		lamp(p.x, p.y + 2.46, Color(LIGHTS[band]), 3.2)
+		scatter.append(_rectangle(block).grow(0.42))
+	for site in _world.sites:
+		if site.kind == "frontier":
+			_landmark(site)
+	flush()
+	_focus = Node3D.new()
+	add_child(_focus)
+	_focus.add_child(_ring(0.92, 0.043, Color("f7d984")))
+	_focus.add_child(_ring(1.08, 0.018, Color("fee9ac")))
+	_sync()
+
+
+func refresh(data: Dictionary) -> void:
+	_progress = data.get("frontier", {})
+	if _initialized:
+		_sync()
+
+
+func _sync() -> void:
+	var repaired: Array = _progress.get("repaired", [])
+	var rescued: Array = _progress.get("rescued", [])
+	var target: String = _progress.get("next_site", "")
+	_focus.visible = _markers.has(target)
+	for id in _markers:
+		var marker: Dictionary = _markers[id]
+		if id == target:
+			_focus.position = marker.position + Vector3.UP * 0.046
+		if marker.has("damaged"):
+			marker.damaged.visible = not repaired.has(id)
+		if marker.has("fixed"):
+			marker.fixed.visible = repaired.has(id)
+		if marker.has("cage"):
+			marker.cage.visible = not rescued.has(id)
+		if marker.has("lights"):
+			for i in 3:
+				marker.lights[i].visible = rescued.size() > i
+
+
+func follow(point: Vector3) -> void:
+	var p := Vector2(point.x, point.z)
+	visible = _boundary.has_point(p)
+	if not visible:
+		return
+	if not _initialized:
+		_initialize_land()
+	for material in materials.values():
+		material.set_shader_parameter("subject", point)
+	var saved: Array = _progress.get("rescued", [])
+	var escort: String = (
+		str(saved.back())
+		if not saved.is_empty() and not _progress.get("escort", "").is_empty()
+		else ""
+	)
+	for uid in ["cf03", "cf07", "cf11"]:
+		if not _markers.has(uid):
+			continue
+		var crew: Dictionary = _markers[uid]
+		var actor: Dictionary = crew.actor
+		if uid == escort:
+			var dest := point + Vector3(1.02, 0, 1.4)
+			var leader: Node3D = actor.rig
+			if leader.position.distance_squared_to(dest) > 64:
+				leader.position = dest
+			leader.position = leader.position.lerp(dest, 1 - exp(-get_process_delta_time() * 4.3))
+			actor.home = leader.position
+		else:
+			actor.home = crew.home
+			actor.rig.position = crew.home
+	residents.follow(point)
+	_stream(p)
+	var t := Time.get_ticks_msec() * 0.001
+	_focus.scale = Vector3.ONE * (1.0 + sin(t * 3.2) * 0.08)
+	for globe in _globes:
+		if globe.position.distance_squared_to(point) > 600:
+			continue
+		globe.rotation = Vector3(t * 0.48, t * 0.81, 0.51)
+		globe.position.y = 1.95 + sin(t * 2.1) * 0.14
+
+
+func _district(z: float) -> int:
+	return clampi(floori((z + 160) / 80), 0, 3)
+
+
+func _stream(p: Vector2) -> void:
+	var key := Vector2i((p / TILE).floor())
+	# Load the nearby cells before they can enter the camera frustum.
+	for x in range(key.x - 1, key.x + 2):
+		for z in range(key.y - 1, key.y + 2):
+			var cell := Vector2i(x, z)
+			if _tiles.has(cell):
+				continue
+			var pos := Vector2(cell) * TILE
+			var bounds := Rect2(pos, Vector2.ONE * TILE)
+			var nearby: Array[Rect2] = []
+			for area in _areas:
+				if bounds.grow(14).intersects(area):
+					nearby.append(area)
+			_tiles[cell] = _tile(cell, nearby)
+	for cell: Vector2i in _tiles.keys():
+		if (cell - key).length_squared() >= 13:
+			_tiles[cell].queue_free()
+			_tiles.erase(cell)
+
+
+func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
+	var corner := Vector2(cell) * TILE
+	var band := _district(corner.y + TILE / 2)
+	var root := Node3D.new()
+	add_child(root)
+	_ground(root, corner, band, nearby)
+	var start := get_child_count()
+	rng.seed = hash(cell)
+	_wilds(corner, band, nearby)
+	flush()
+	# Own only this tile's batch instances. Fixed landmarks survive unloads.
+	while get_child_count() > start:
+		get_child(start).reparent(root, false)
+	return root
+
+
+func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var normals := PackedVector3Array()
+	var tris := PackedInt32Array()
+	for j in TILE + 1:
+		for i in TILE + 1:
+			var p := corner + Vector2(i, j)
+			var bank := 100.0
+			var lane := 100.0
+			for area in nearby:
+				var offset := (p - area.get_center()).abs()
+				var edge := offset - area.size * 0.5
+				bank = minf(bank, maxf(edge.x, edge.y))
+				if area.size.x == area.size.y:
+					lane = minf(lane, offset.length() * 0.37)
+				elif area.size.x > area.size.y:
+					lane = minf(lane, maxf(edge.x, offset.y))
+				else:
+					lane = minf(lane, maxf(offset.x, edge.y))
+			var wave := sin(p.x * 0.82) * cos(p.y * 0.62) + 0.31 * sin(p.y * 2.4 + p.x)
+			var shore := clampf((bank - 0.42 + wave * 0.24) * 0.78, 0, 1)
+			var height := -0.022 - shore * 0.86
+			var trail := smoothstep(3.21, 0.43, lane + wave * 0.62)
+			var blend := clampf((p.y + 160) / 80 - 0.5, 0, 3)
+			var a := floori(blend)
+			var b := mini(a + 1, 3)
+			var weight := smoothstep(0.29, 0.71, blend - a)
+			var color := _soil[a].lerp(_soil[b], weight).lerp(
+				_roads[a].lerp(_roads[b], weight), trail
+			)
+			var light := clampf(0.92 + wave * 0.21 - shore * 0.48, 0.39, 1.26)
+			points.append(Vector3(p.x, height, p.y))
+			colors.append(Color(color.r * light, color.g * light, color.b * light))
+			normals.append(Vector3.UP)
+			if i > 0 and j > 0:
+				var n := j * (TILE + 1) + i
+				tris.append_array(
+					PackedInt32Array([n - TILE - 2, n - TILE - 1, n, n - TILE - 2, n, n - 1])
+				)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = tris
+	var earth := MeshInstance3D.new()
+	earth.mesh = ArrayMesh.new()
+	earth.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	earth.material_override = materials.Reef if band == 0 else materials.Ground
+	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(earth)
+	var water := MeshInstance3D.new()
+	water.mesh = PlaneMesh.new()
+	water.mesh.size = Vector2.ONE * TILE
+	water.material_override = materials.Lava if band == 2 else materials.Pool
+	water.position = Vector3(corner.x + TILE / 2, -0.34, corner.y + TILE / 2)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(water)
+
+
+func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+	for i in 14:
+		for j in 14:
+			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 14.0)
+			if contains(scatter, p):
+				continue
+			var nearest := 100.0
+			var path := 100.0
+			for area in nearby:
+				var dist := (p - area.get_center()).abs()
+				var edge := dist - area.size / 2
+				nearest = minf(nearest, maxf(edge.x, edge.y))
+				if area.size.x == area.size.y:
+					path = minf(path, dist.length() * 0.49)
+				elif area.size.x > area.size.y:
+					path = minf(path, maxf(edge.x, dist.y))
+				else:
+					path = minf(path, maxf(edge.y, dist.x))
+			var roll := rng.randf()
+			var angle := rng.randf() * TAU
+			var scale_factor := rng.randf_range(0.67, 1.27)
+			if nearest > 0.8:
+				if nearest > 10 or roll < 0.21:
+					continue
+				var kind: String = SHORES[band][rng.randi() % 6]
+				var y := -0.43
+				if kind == "Skiff":
+					if roll > 0.46:
+						continue
+					y = -0.348
+				elif kind == "Column":
+					scale_factor *= 1.31
+				place(kind, p.x, p.y, scale_factor, angle, y)
+			elif nearest > -0.76:
+				place("Slate" if band > 1 else "Stone", p.x, p.y, scale_factor * 0.74, angle, -0.31)
+			elif path > 2.11 and roll > 0.39:
+				var kind: String = DETAILS[band][rng.randi() % 5]
+				place(kind, p.x, p.y, scale_factor * (0.47 if band == 3 else 0.59), angle)
+			elif roll < 0.19:
+				place("Litter" if band == 1 else "Pebbles", p.x, p.y, scale_factor * 0.52, angle)
+
+
+func _ring(radius: float, width: float, tint: Color) -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius - width
+	mesh.outer_radius = radius + width
+	mesh.rings = 40
+	mesh.ring_segments = 5
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = tint
+	paint.emission_enabled = true
+	paint.emission = tint
+	paint.emission_energy_multiplier = 0.71
+	paint.metallic = 0.56
+	mesh.material = paint
+	ring.mesh = mesh
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visibility_range_end = 29
+	return ring
+
+
+func _sphere(p: Vector3) -> void:
+	var frame := Node3D.new()
+	add_child(frame)
+	frame.position = p
+	for i in 3:
+		var ring := _ring(0.51 + i * 0.13, 0.025, Color("76eff2" if i == 1 else "e7a547"))
+		ring.rotation = Vector3(0.64 * i, 0, 0.91 * i)
+		frame.add_child(ring)
+	_globes.append(frame)
+
+
+func _rescue_cage(p: Vector3) -> Node3D:
+	var cage := Node3D.new()
+	add_child(cage)
+	cage.position = p
+	var mesh := CylinderMesh.new()
+	mesh.height = 2.32
+	mesh.top_radius = 0.032
+	mesh.bottom_radius = 0.055
+	mesh.radial_segments = 6
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("906a53")
+	steel.metallic = 0.61
+	mesh.material = steel
+	for j in 9:
+		var bar := MeshInstance3D.new()
+		bar.mesh = mesh
+		bar.position = Vector3(sin(j * TAU / 9.0) * 0.86, 1.16, cos(j * TAU / 9.0) * 0.86)
+		bar.visibility_range_end = 26
+		cage.add_child(bar)
+	for h in [0.11, 0.38, 2.17, 2.32]:
+		var band := _ring(0.873, 0.043, Color("b68243"))
+		band.position.y = h
+		cage.add_child(band)
+	return cage
+
+
+func _landmark(site: Dictionary) -> void:
+	var x: float = site.x
+	var z: float = site.z
+	var band := _district(z)
+	var center := Vector3(x, 0, z)
+	var marker: Dictionary = {"position": center}
+	_markers[site.id] = marker
+	var motif: String = SYMBOLS[band]
+	scatter.append(Rect2(x - 3, z - 3, 6, 6))
+	place(motif, x, z, 1.63 if site.prop == "boss" else 0.92, 0, 0.015)
+	if CREWS.has(site.id):
+		var near: bool = site.prop == "rescue"
+		var person := {
+			"id": site.id + "_-2", "x": x if near else x - 1.79, "z": z, "model": "Trader"
+		}
+		residents.populate(CREWS[site.id], [person], [])
+		marker.actor = residents.locals.back()
+		marker.home = marker.actor.home
+	match site.prop:
+		"exit", "return", "archive":
+			place("Prism", x, z - 0.51, 1.14, 0)
+			_sphere(center + Vector3.FORWARD * 0.51)
+			lamp(x, z, Color("70e7ff"), 4)
+		"camp":
+			place("Banner", x + 1.96, z - 1.09, 1.02, 0)
+			place("Kettle", x + 1.42, z + 0.52, 1, 0)
+			marker.lights = []
+			for j in 3:
+				var bx := x + (j - 1) * 1.17
+				place("Flag2", bx, z - 2.04, 1, 0, 0.014)
+				marker.lights.append(prop("Beacon", bx, z - 2.04))
+		"rescue":
+			marker.cage = _rescue_cage(center + Vector3.FORWARD * 0.41)
+			for dx in [-1.94, 1.94]:
+				place("Spirit", x + dx, z - 0.36, 0.84, 0)
+				lamp(x + dx, z, Color(LIGHTS[band]), 2.8)
+		"station", "watch":
+			place("Spring" if site.prop == "station" else "Banner", x + 0.72, z - 0.66, 1.05, 0)
+			place("Beacon", x + 2.21, z - 0.97, 0.94, 0)
+			place("Elixirs", x + 1.65, z + 1.29, 1, 0)
+			lamp(x, z, Color(LIGHTS[band]), 3.1)
+		"signal", "gate", "bridge", "forge":
+			if site.prop == "gate":
+				place("Arch", x, z - 3.23, 1.08, 0)
+				for i in [-1, 1]:
+					place("Column", x + 2.53 * i, z - 2.71, 1.19, 0)
+			elif site.prop == "bridge":
+				for i in range(-3, 4):
+					for j in [-1, 1]:
+						place("Planks", x + i * 2.04, z + j * 0.68, 1.02, 0, -0.076)
+				for i in [-1, 1]:
+					place("Watch", x + 5.02 * i, z - 3.17, 0.66, 0)
+			elif site.prop == "forge":
+				place("Anvil", x + 1.19, z + 0.75, 1, 0.5)
+			marker.fixed = prop("Spirit" if band == 3 else "Ember", x, z - 0.71)
+			marker.damaged = prop("Ore" if site.prop == "forge" else "Slate", x, z - 0.71)
+			lamp(x, z, Color(LIGHTS[band]), 3.15)
+		"salvage":
+			place("Cache", x, z - 0.48, 1.34, 0)
+			place("Ore", x + 1.48, z - 0.52, 0.9, 0)
+			for i in [-1, 0, 1]:
+				place("Track", x - 1.6, z + i * 2.4, 1, 0, -0.11)
+		"escort", "crossing":
+			place("Banner", x - 2, z - 1.22, 1, 0)
+			place("Skiff" if site.prop == "crossing" else "Bushel", x + 1.09, z - 1, 1, 0.31)
+		"boss":
+			scatter.append(Rect2(x - 7, z - 7, 14, 14))
+			for i in 8:
+				var d := Vector2.from_angle(TAU * i / 8)
+				var p := Vector2(x, z) + d * 9.2
+				place("Seal", p.x, p.y, 0.41, 0, 0.023)
+				if i % 2:
+					place("Rune", p.x, p.y, 0.94, 0)
+					lamp(p.x, p.y, Color("83dfff"), 4.2)
+			for i in [-1, 1]:
+				place("Sanctuary", x + 6.4 * i, z - 15.73, 1.23, 0)
+			place("Arch", x, z - 15.4, 1.51, 0)
+
+
+func _route(way: Dictionary) -> void:
+	var center := Vector2(way.x, way.z)
+	var along := Vector2.RIGHT if way.w > way.d else Vector2.DOWN
+	var side := along.orthogonal()
+	var yaw := PI / 2 if way.w > way.d else 0.0
+	# Four pairs of lamps mark the approach through each causeway.
+	for t in [-19, -7, 7, 19]:
+		var p := center + along * float(t)
+		var band := _district(p.y)
+		for sign_side in [-1, 1]:
+			var post := p + side * float(sign_side) * 4.91
+			var light: String = ["Spirit", "Beacon", "Ember", "Spirit"][band]
+			place(light, post.x, post.y, 0.95, yaw)
+			place("Flag1", post.x, post.y, 1, 0, 0.011)
+			if sign_side == 1:
+				lamp(post.x, post.y, Color(LIGHTS[band]), 2.34)
+		if absi(t) == 19:
+			place(SYMBOLS[band], p.x, p.y, 0.51, 0, 0.012)
+	for i in range(-12, 13):
+		var p := center + along * i * 1.96
+		var band := _district(p.y)
+		if band == 1:
+			place("Planks", p.x, p.y, 1, yaw, -0.089)
+		elif band == 3:
+			place("Flag1", p.x, p.y, 1, yaw, 0.001)
+			place("Flag0", p.x + along.x * 0.98, p.y + along.y * 0.98, 1, yaw, 0.001)
+		for sign_side in [-1, 1]:
+			var edge := p + side * float(sign_side) * 5.43
+			place(
+				"Slate" if band > 1 else "Stone",
+				edge.x,
+				edge.y,
+				rng.randf_range(0.66, 1.39),
+				rng.randf() * TAU,
+				-0.46
+			)

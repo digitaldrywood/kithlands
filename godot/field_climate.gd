@@ -33,6 +33,8 @@ func setup(weather: Node3D) -> void:
 
 func update(pos: Vector3, id: String, muted: bool) -> void:
 	var zone := "vault" if pos.x > 150 else id
+	if pos.x > 400:
+		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
 	if zone != active:
 		active = zone
 		change()
