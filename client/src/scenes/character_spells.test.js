@@ -29,6 +29,9 @@ const state = () => {
 describe("character spell casting", () => {
   it("explains battle-only, low MP, KO, and unnecessary casts", () => {
     const gs = state().scene.gameState;
+    expect(
+      fieldCastReason(gs, { hp: 10, mp: 10, status: "silence" }, cure),
+    ).toBe("Caster is silenced");
     expect(fieldCastReason(gs, gs.party[0], { effect: "damage" })).toBe(
       "Battle only",
     );

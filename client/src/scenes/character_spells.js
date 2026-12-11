@@ -11,6 +11,7 @@ export function fieldCastReason(gameState, caster, spell) {
   if (!isFieldCastableSpell(spell)) return "Battle only";
   if (["combat", "defeat", "victory", "promotion"].includes(gameState.phase))
     return "Unavailable here";
+  if (caster.status === "silence") return "Caster is silenced";
   if (caster.hp <= 0) return "Caster is KO";
   if ((caster.mp ?? 0) < (spell.mp_cost ?? 0)) return "Not enough MP";
   if (!gameState.party.some((target) => canTargetFieldSpell(spell, target)))
