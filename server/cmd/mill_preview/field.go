@@ -1,0 +1,318 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+func (g *game) newField(dir, path string) (*fieldSession, error) {
+	f := &fieldSession{game: g}
+	raw, err := os.ReadFile(filepath.Join(dir, "field_world.json"))
+	if err != nil {
+		return nil, err
+	}
+	f.raw = raw
+	if err = json.Unmarshal(raw, &f.world); err != nil {
+		return nil, err
+	}
+	rules, err := os.ReadFile(filepath.Join(dir, "field_combat.json"))
+	if err != nil {
+		return nil, err
+	}
+	if err = json.Unmarshal(rules, &f.rules); err != nil {
+		return nil, err
+	}
+	for _, skill := range f.rules.Skills {
+		if skill.Owner < 0 || skill.Owner >= enemyID || skill.ID == "" || skill.Cooldown <= 0 {
+			return nil, fmt.Errorf("invalid field skill %q", skill.ID)
+		}
+	}
+	initial := state{Version: 1, Size: 1, Potions: 2}
+	g.rest(&initial)
+	f.expedition = expedition{Version: 2, Progress: initial, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
+	if err = f.buildVault(dir, path); err != nil {
+		return nil, err
+	}
+	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
+	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
+		return nil, errors.New("empty field")
+	}
+	if spawn, _ := f.mesh.project(f.rules.Spawn); spawn != f.rules.Spawn {
+		return nil, errors.New("blocked spawn")
+	}
+	for i := range f.Members {
+		f.Members[i] = f.rules.Spawn
+		f.Mana[i] = 100
+	}
+	seen := map[string]bool{}
+	for _, p := range f.world.Patrols {
+		spec, ok := f.rules.Foes[p.Kind]
+		if !ok || g.data.MonsterByID(spec.Monster) == nil || p.ID == "" || seen[p.ID] || p.Level < 1 {
+			return nil, fmt.Errorf("invalid patrol %q", p.ID)
+		}
+		seen[p.ID] = true
+		for _, phase := range spec.Phases {
+			if phase.Frequency < 2 || phase.Windup <= 0 || phase.Radius <= 0 || phase.Interval <= 0 {
+				return nil, fmt.Errorf("invalid phase for %q", p.ID)
+			}
+		}
+		hp := spec.HP + 12*(p.Level-1)
+		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
+	}
+	if err = f.initEconomy(dir); err != nil {
+		return nil, err
+	}
+	if err = f.initQuests(dir); err != nil {
+		return nil, err
+	}
+	if path == "" {
+		return f, nil
+	}
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return f, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	saved := expedition{fieldBank: f.fieldBank, fieldQuests: f.fieldQuests}
+	if err = json.Unmarshal(b, &saved); err != nil {
+		return nil, err
+	}
+	switch saved.Version {
+	case 1:
+		// Only a copy of the legacy save is supplied by the launcher. Resolve
+		// obsolete turn-based combat by returning the party to camp.
+		var old state
+		if err = json.Unmarshal(b, &old); err != nil || !g.valid(old) {
+			return nil, errors.New("invalid legacy expedition")
+		}
+		old.EnemyHP = 0
+		old.Message = "Welcome back to camp."
+		f.Progress = old
+	case 2:
+		if !g.valid(saved.Progress) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
+			return nil, errors.New("invalid field save")
+		}
+		// Reconcile by stable id when art and patrol positions change.
+		for i, next := range f.Foes {
+			for _, old := range saved.Foes {
+				if old.ID == next.ID && old.Kind == next.Kind {
+					old.point, _ = f.mesh.project(old.point)
+					old.MaxHP = next.MaxHP
+					old.HP = min(old.HP, next.MaxHP)
+					f.Foes[i] = old
+					break
+				}
+			}
+		}
+		if saved.Seed == 0 {
+			saved.Seed = f.Seed
+		}
+		saved.Foes = f.Foes
+		f.expedition = saved
+		for i, p := range f.Members {
+			f.Members[i], _ = f.mesh.project(p)
+		}
+	default:
+		return nil, errors.New("unknown expedition save version")
+	}
+	if f.Progress.HP[f.Leader] == 0 {
+		for i := range f.Progress.Size {
+			if f.Progress.HP[i] > 0 {
+				f.Leader = i
+				break
+			}
+		}
+	}
+	return f, nil
+}
+
+func (f *fieldSession) save(path string) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, ".field-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if e := os.Remove(tmp.Name()); e != nil && !errors.Is(e, os.ErrNotExist) {
+			log.Printf("clean field save: %v", e)
+		}
+	}()
+	if err = errors.Join(json.NewEncoder(tmp).Encode(f.expedition), tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
+	f, err := g.newField(sharedDir, savePath)
+	if err != nil {
+		return nil, err
+	}
+	var lock sync.Mutex
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /step", func(w http.ResponseWriter, r *http.Request) {
+		var cmd fieldCommand
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&cmd); err != nil {
+			http.Error(w, "invalid field command", http.StatusBadRequest)
+			return
+		}
+		lock.Lock()
+		now := time.Now()
+		frame := f.step(cmd, now)
+		if savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
+			if err := f.save(savePath); err != nil {
+				log.Printf("field save: %v", err)
+				frame.Message = "Save failed. Check available disk space."
+			} else {
+				f.saved = now
+				f.dirty = false
+			}
+		}
+		lock.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		if err := json.NewEncoder(w).Encode(frame); err != nil {
+			log.Printf("field response: %v", err)
+		}
+	})
+	return mux, nil
+}
+
+func (f *fieldSession) anchor() point { return f.Members[f.Leader] }
+func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
+	dt := min(0.4, max(0.0, now.Sub(f.last).Seconds()))
+	if f.last.IsZero() {
+		dt = 0
+	}
+	f.last = now
+	f.events = []fieldEvent{}
+	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
+		f.Leader = *c.Leader
+		f.path = nil
+	}
+	if c.Formation == "wedge" || c.Formation == "column" {
+		f.Formation = c.Formation
+	}
+	f.direction = point{c.DX, c.DZ}
+	if f.direction.dist(point{}) > 1 {
+		f.direction = point{}.toward(f.direction, 1)
+	}
+	if f.direction != (point{}) {
+		f.path = nil
+		f.pending = ""
+	} else if c.Go {
+		f.path = f.mesh.route(f.anchor(), c.point)
+		f.pending = ""
+	}
+	if f.direction != (point{}) || c.Go || c.Action != "" {
+		f.gathering = ""
+		f.gatherCast = fieldCast{}
+	}
+	f.selectTarget(c.Target)
+	if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
+		for _, s := range f.world.Sites {
+			if s.ID == id {
+				f.pending = id
+				f.path = f.mesh.route(f.anchor(), s.point)
+				break
+			}
+		}
+	} else if strings.HasPrefix(c.Action, "quest:") {
+		f.questAction(c.Action)
+	} else if strings.Contains(c.Action, ":") {
+		f.commerce(c.Action)
+	} else if c.Action != "" {
+		f.cast(c.Action)
+	}
+	dtGather := dt
+	for dt > 0 {
+		h := min(dt, 0.05)
+		f.move(h)
+		f.fight(h)
+		dt -= h
+	}
+	if f.gathering != "" {
+		if f.pending == "" {
+			f.gathering = ""
+		} else {
+			f.gatherCast.Remaining -= dtGather
+		}
+	}
+	f.interact()
+	return f.frame(c.Init)
+}
+
+func (f *fieldSession) frame(init bool) fieldFrame {
+	s := f.Progress
+	prev := f.snapshot(s, nil)
+	frame := fieldFrame{fieldCast: f.Casting, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Leader: f.Leader, Formation: f.Formation,
+		Target: f.Target, Skills: slices.Clone(f.rules.Skills), Events: f.events, Nearby: []fieldOption{}, Level: s.level(), XP: s.XP, Gold: f.Gold,
+		Gear: prev.Gear, GearRank: prev.GearRank, Bag: prev.Bag, Message: s.Message, Objective: prev.Objective,
+		Planted: prev.Planted, Ripe: prev.Ripe, Herbs: prev.Herbs, Boons: []string{}, Available: []string{}, Path: append([]point{}, f.path...)}
+	frame.marketView = marketView{Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}}
+	if f.gathering != "" {
+		frame.Gathering = f.gathering
+		frame.fieldCast = f.gatherCast
+	}
+	if init {
+		frame.World = f.raw
+	}
+	if f.Shield > 0 {
+		frame.Boons = append(frame.Boons, "Guarded")
+	}
+	for i, m := range prev.Party {
+		status := ""
+		if m.HP <= 0 {
+			status = "Down"
+		} else if f.Shield > 0 {
+			status = "Guarded"
+		}
+		frame.Party = append(frame.Party, fieldMember{point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+	}
+	for _, e := range f.Foes {
+		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
+		frame.Combat = frame.Combat || e.Chasing
+	}
+	for i, skill := range frame.Skills {
+		frame.Skills[i].Remaining = f.Cooldowns[skill.ID]
+		frame.Skills[i].Locked = f.locked(skill)
+	}
+	for _, site := range f.world.Sites {
+		if action, ok := f.siteAction(site); ok {
+			frame.Available = append(frame.Available, site.ID)
+			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
+				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
+			}
+		}
+	}
+	if !s.recruiting() {
+		switch {
+		case frame.Combat:
+			frame.Objective = "Watch enemy casts • Guard or interrupt"
+		case s.Size < 3:
+			frame.Objective = "Defeat a roaming foe to recruit " + f.Company[s.Size].Name
+		case s.BossWins == 0:
+			frame.Objective = "Seek the ruler of the sunken halls"
+		default:
+			frame.Objective = "Explore the valley and hunt for relics"
+		}
+	}
+	f.economyFrame(&frame)
+	f.questFrame(&frame)
+	return frame
+}

@@ -1,0 +1,199 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+type questDef struct {
+	ID, Name, After, NPC, Description, Objective, Event, Item, To string
+	Goal, XP, Gold, Quality                                       int
+}
+type fieldQuests struct {
+	Seed  int64          `json:"seed"`
+	Marks map[string]int `json:"marks,omitempty"`
+}
+type journalEntry struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Objective   string `json:"objective"`
+	Progress    string `json:"progress"`
+	Reward      string `json:"reward"`
+	Action      string `json:"action"`
+	Label       string `json:"label"`
+	Ready       bool   `json:"ready"`
+	Done        bool   `json:"done"`
+}
+type questView struct {
+	Quests   []journalEntry `json:"quests"`
+	Dialogue string         `json:"dialogue"`
+}
+
+func (f *fieldSession) initQuests(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_quests.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &f.questBook); err != nil {
+		return err
+	}
+	known := map[string]bool{"": true}
+	for _, q := range f.questBook {
+		if known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || (q.Event == "") == (q.Item == "") {
+			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		known[q.ID] = true
+	}
+	return nil
+}
+func (f *fieldSession) place(id string) fieldSite {
+	for _, s := range f.world.Sites {
+		if s.ID == id {
+			return s
+		}
+	}
+	return fieldSite{}
+}
+func (f *fieldSession) near(s fieldSite) bool {
+	return f.anchor().dist(s.point) <= 1.9 && f.mesh.clear(f.anchor(), s.point)
+}
+func (f *fieldSession) questItem(id string, amount int) {
+	if f.Marks == nil {
+		f.Marks = map[string]int{}
+	}
+	f.Marks[id] += amount
+	f.dirty = true
+}
+func (f *fieldSession) questKill(e *foeState) { f.questItem("kill:"+e.Kind, 1) }
+func (f *fieldSession) done(id string) bool   { return id == "" || f.Marks["done:"+id] > 0 }
+func (f *fieldSession) progress(q questDef) int {
+	if q.Item != "" {
+		return f.count(q.Item)
+	}
+	return f.Marks[q.Event]
+}
+func (f *fieldSession) questFrame(frame *fieldFrame) {
+	inside := f.anchor().X > 150
+	for _, q := range f.questBook {
+		if !f.done(q.After) {
+			continue
+		}
+		n := min(q.Goal, f.progress(q))
+		npc := f.place(q.NPC)
+		row := journalEntry{ID: q.ID, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		if q.Quality > 0 {
+			row.Reward += " · equipment"
+		}
+		dest := f.place(q.To)
+		if row.Ready {
+			dest = npc
+		}
+		if inside {
+			dest = f.place("vault_exit")
+			if f.anchor().X > 285 {
+				dest = f.place("vault_return")
+			} else if q.ID == "bells" || q.ID == "queen" {
+				dest = f.place("vault_seal")
+				for _, bell := range []string{"dawn", "dusk"} {
+					if f.Marks["visit:"+bell] == 0 {
+						dest = f.place(bell)
+						break
+					}
+				}
+			}
+		}
+		if !row.Done {
+			row.Action = "use:" + dest.ID
+			row.Label = "Go to " + dest.Name
+			if f.near(npc) {
+				if frame.Dialogue == "" || row.Ready {
+					frame.Dialogue = q.Description
+				}
+				if row.Ready {
+					row.Action = "quest:" + q.ID
+					row.Label = "Claim from " + npc.Name
+				}
+			}
+		} else {
+			row.Progress = "Complete"
+			row.Ready = false
+		}
+		frame.Quests = append(frame.Quests, row)
+	}
+}
+func (f *fieldSession) questAction(action string) bool {
+	for _, e := range f.Foes {
+		if e.Chasing {
+			return false
+		}
+	}
+	for _, q := range f.questBook {
+		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {
+			continue
+		}
+		if q.Item != "" && !f.take(q.Item, q.Goal) {
+			return false
+		}
+		f.questItem("done:"+q.ID, 1)
+		f.awardXP(q.XP)
+		f.Gold += q.Gold
+		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
+		if q.Quality > 0 {
+			f.Progress.Message += "  •  " + f.rollGear("", q.Quality)
+		}
+		return true
+	}
+	return false
+}
+func (f *fieldSession) warp(p point) {
+	for i := range f.Members {
+		f.Members[i] = p
+	}
+	f.path = nil
+	f.Target = ""
+	f.pending = ""
+	f.dirty = true
+}
+func (f *fieldSession) questSite(s fieldSite) bool {
+	key := "visit:" + s.ID
+	switch s.Kind {
+	case "npc":
+		f.questItem(key, 1)
+		f.Progress.Message = s.Name + "  •  J for the journal"
+		for _, q := range f.questBook {
+			if q.NPC == s.ID && f.done(q.After) && !f.done(q.ID) {
+				f.Progress.Message = strings.Split(q.Description, ". ")[0] + "  •  J"
+				break
+			}
+		}
+	case "sigil":
+		if f.Marks[key] == 0 {
+			f.questItem("bells", 1)
+			f.questItem(key, 1)
+		}
+		f.Progress.Message = fmt.Sprintf("%s rings  •  %d / 2", s.Name, f.Marks["bells"])
+	case "dungeon":
+		switch s.ID {
+		case "gateway":
+			f.warp(point{208, 0})
+			f.Progress.Message = "Ring both bells to unseal the belfry."
+		case "vault_exit", "vault_return":
+			f.warp(f.place("gateway").point)
+			f.Progress.Message = "Back in the mine"
+		case "vault_seal":
+			if f.Marks["bells"] < 2 {
+				f.Progress.Message = "Ring the Dawn and Dusk bells first."
+			} else {
+				f.warp(point{291, 0})
+				f.Progress.Message = "The Belfry Queen stirs."
+			}
+		}
+	default:
+		return false
+	}
+	return true
+}

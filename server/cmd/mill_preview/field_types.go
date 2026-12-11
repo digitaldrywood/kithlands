@@ -1,0 +1,205 @@
+package main
+
+import (
+	"encoding/json"
+	"time"
+)
+
+type fieldCommand struct {
+	DX float64 `json:"dx"`
+	DZ float64 `json:"dz"`
+	Go bool    `json:"go"`
+	point
+	Target    string `json:"target"`
+	Action    string `json:"action"`
+	Leader    *int   `json:"leader"`
+	Formation string `json:"formation"`
+	Init      bool   `json:"init"`
+}
+
+type fieldSite struct {
+	point
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Kind string `json:"kind"`
+}
+
+type patrol struct {
+	point
+	ID    string  `json:"id"`
+	Kind  string  `json:"kind"`
+	Level int     `json:"level"`
+	ToX   float64 `json:"to_x"`
+	ToZ   float64 `json:"to_z"`
+}
+
+type fieldWorld struct {
+	Areas   []fieldRect
+	Blocks  []fieldRect
+	Sites   []fieldSite
+	Patrols []patrol
+}
+
+type fieldPhase struct {
+	Name                                string
+	Threshold, Windup, Radius, Interval float64
+	Power, Frequency                    int
+}
+type foeSpec struct {
+	Phases                          []fieldPhase
+	Name, Monster, Cast             string
+	HP, Power, XP, Gold             int
+	Aggro, Speed, Interval, Respawn float64
+	Boss                            bool
+}
+
+type fieldSkill struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Icon        string  `json:"icon"`
+	Description string  `json:"description"`
+	Owner       int     `json:"owner"`
+	Cost        int     `json:"cost"`
+	Cooldown    float64 `json:"cooldown"`
+	Remaining   float64 `json:"remaining"`
+	Duration    float64 `json:"duration"`
+	Range       float64 `json:"range"`
+	Unlock      int     `json:"unlock_level"`
+	Locked      bool    `json:"locked"`
+}
+
+type fieldRules struct {
+	Spawn  point
+	Skills []fieldSkill
+	Foes   map[string]foeSpec
+}
+
+type fieldCast struct {
+	Cast      string  `json:"cast"`
+	Remaining float64 `json:"remaining"`
+	Duration  float64 `json:"duration"`
+}
+
+type fieldMember struct {
+	Power     int    `json:"power"`
+	Armor     int    `json:"armor"`
+	ClassName string `json:"class_name"`
+	point
+	unit
+	ID      string `json:"id"`
+	Mana    int    `json:"mana"`
+	MaxMana int    `json:"max_mana"`
+	Status  string `json:"status"`
+}
+
+type fieldEnemy struct {
+	AOEX   float64 `json:"aoe_x"`
+	AOEZ   float64 `json:"aoe_z"`
+	Radius float64 `json:"radius"`
+	Phase  int     `json:"phase"`
+	point
+	fieldCast
+	ID      string  `json:"id"`
+	Kind    string  `json:"kind"`
+	Name    string  `json:"name"`
+	HP      int     `json:"hp"`
+	MaxHP   int     `json:"max_hp"`
+	Level   int     `json:"level"`
+	Status  string  `json:"status"`
+	Respawn float64 `json:"respawn"`
+	Aggro   float64 `json:"aggro"`
+}
+
+type fieldEvent struct {
+	Actor  string `json:"actor"`
+	Target string `json:"target"`
+	Amount int    `json:"amount"`
+	Kind   string `json:"kind"`
+}
+
+type fieldOption struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+type fieldFrame struct {
+	Gathering string `json:"gathering"`
+	marketView
+	questView
+	fieldCast
+	Party     []fieldMember   `json:"party"`
+	Enemies   []fieldEnemy    `json:"enemies"`
+	Leader    int             `json:"leader"`
+	Formation string          `json:"formation"`
+	Target    string          `json:"target"`
+	Skills    []fieldSkill    `json:"skills"`
+	Events    []fieldEvent    `json:"events"`
+	Nearby    []fieldOption   `json:"nearby"`
+	World     json.RawMessage `json:"world,omitempty"`
+	Level     int             `json:"level"`
+	XP        int             `json:"xp"`
+	Gold      int             `json:"gold"`
+	Gear      string          `json:"gear"`
+	GearRank  int             `json:"gear_rank"`
+	Bag       string          `json:"bag"`
+	Message   string          `json:"message"`
+	Objective string          `json:"objective"`
+	Planted   bool            `json:"planted"`
+	Ripe      bool            `json:"ripe"`
+	Herbs     bool            `json:"herbs"`
+	Boons     []string        `json:"boons"`
+	Available []string        `json:"available"`
+	Combat    bool            `json:"combat"`
+	Path      []point         `json:"path"`
+}
+
+type foeState struct {
+	fieldEnemy
+	Returning, Chasing bool
+	Reverse            bool
+	Timer, Stun, Pause float64
+	Hits               int
+}
+
+type expedition struct {
+	fieldBank
+	fieldQuests
+	Version            int
+	Progress           state
+	Members            [3]point
+	Leader             int
+	Formation          string
+	Facing             point
+	Target             string
+	Mana               [3]float64
+	Attack             [3]float64
+	Gold               int
+	Foes               []foeState
+	Cooldowns          map[string]float64
+	Shield             float64
+	Recovery           float64
+	Casting            fieldCast
+	CastID, CastTarget string
+	Elapsed            float64
+}
+
+// A single user's input drives the simulated clock. There is no client
+// timestamp, and idle browser tabs cannot run years of catch-up ticks.
+type fieldSession struct {
+	gathering  string
+	gatherCast fieldCast
+	economy    economyRules
+	questBook  []questDef
+	*game
+	rules fieldRules
+	world fieldWorld
+	raw   json.RawMessage
+	mesh  navMesh
+	expedition
+	last, saved time.Time
+	path        []point
+	direction   point
+	pending     string
+	events      []fieldEvent
+	dirty       bool
+}

@@ -1,0 +1,191 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+const fieldShared = "../../../shared"
+
+func fresh(t *testing.T) *fieldSession {
+	t.Helper()
+	f, err := testGame(t).newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.step(fieldCommand{}, time.Unix(1, 0))
+	return f
+}
+func pulse(f *fieldSession, c fieldCommand) fieldFrame {
+	return f.step(c, f.last.Add(100*time.Millisecond))
+}
+func waitFor(t *testing.T, f *fieldSession, ok func() bool) {
+	t.Helper()
+	for range 300 {
+		if ok() {
+			return
+		}
+		pulse(f, fieldCommand{})
+	}
+	t.Fatalf("timed out at %v, target %q, hp %v, message %q", f.anchor(), f.Target, f.Progress.HP, f.Progress.Message)
+}
+func use(t *testing.T, f *fieldSession, id string) {
+	t.Helper()
+	pulse(f, fieldCommand{Action: "use:" + id})
+	waitFor(t, f, func() bool { return f.pending == "" })
+	t.Log(id, f.anchor(), f.Progress.Message)
+}
+
+func TestFieldAdventure(t *testing.T) {
+	f := fresh(t)
+	at := f.Foes[0].point
+	pulse(f, fieldCommand{})
+	if at == f.Foes[0].point {
+		t.Fatal("patrol did not move")
+	}
+	use(t, f, "plot")
+	use(t, f, "mint")
+	pulse(f, fieldCommand{Go: true, point: point{6, 0}})
+	waitFor(t, f, func() bool { return f.Foes[0].Chasing })
+	if f.Target != f.Foes[0].ID {
+		t.Fatal("must automatically select aggro", f.Target)
+	}
+	waitFor(t, f, func() bool { return f.Foes[0].HP < f.Foes[0].MaxHP })
+	pulse(f, fieldCommand{Action: "slash"})
+	if f.Cooldowns["slash"] <= 0 || f.Mana[0] >= 100 {
+		t.Fatal("no cost")
+	}
+	mana := f.Mana[0]
+	pulse(f, fieldCommand{Action: "slash"})
+	if f.Mana[0] < mana {
+		t.Fatal("cast through cooldown")
+	}
+	waitFor(t, f, func() bool { return f.Progress.Wins == 1 })
+	if f.Foes[0].Respawn <= 0 || f.Gold <= 0 || f.Progress.XP <= 0 {
+		t.Fatal(f.Foes[0])
+	}
+	use(t, f, "recruit")
+	use(t, f, "plot")
+	use(t, f, "bench")
+	if f.Progress.Size != 2 || f.Progress.Weave != 1 {
+		t.Fatal(f.Progress)
+	}
+	for range 600 {
+		pulse(f, fieldCommand{})
+	}
+	if f.Foes[0].HP <= 0 || f.Foes[0].Chasing {
+		t.Fatal("respawn", f.Foes[0])
+	}
+}
+
+func TestFieldSelectionAndClock(t *testing.T) {
+	f := fresh(t)
+	id := f.Foes[0].ID
+	if got := pulse(f, fieldCommand{Target: "next"}).Target; got != id {
+		t.Fatal(got)
+	}
+	before := f.anchor()
+	f.step(fieldCommand{DX: 1, DZ: 1}, f.last.Add(24*time.Hour))
+	if d := before.dist(f.anchor()); d > 1.841 || d == 0 {
+		t.Fatal("idle catchup or speed", d)
+	}
+	f.step(fieldCommand{DX: 1}, f.last)
+	if f.anchor().dist(before) > 1.841 {
+		t.Fatal("client clock authority")
+	}
+	pulse(f, fieldCommand{Target: "clear"})
+	if f.Target != "" {
+		t.Fatal(f.Target)
+	}
+	f.Progress.XP = 30
+	f.Foes[0].point = f.anchor().add(point{1, 0})
+	f.Foes[0].Hits = 1
+	f.Foes[0].Chasing = true
+	pulse(f, fieldCommand{Target: id})
+	if f.Foes[0].Remaining <= 0 {
+		t.Fatal("no telegraph")
+	}
+	pulse(f, fieldCommand{Action: "interrupt"})
+	if f.Foes[0].Remaining > 0 || f.Foes[0].Stun <= 0 {
+		t.Fatal("no interruption")
+	}
+	pulse(f, fieldCommand{Action: "guard"})
+	if f.Shield <= 0 {
+		t.Fatal("no shield")
+	}
+}
+
+func TestFieldLeashAndDefeat(t *testing.T) {
+	f := fresh(t)
+	f.Foes[0].Chasing = true
+	f.Foes[0].point = point{7, 0}
+	pulse(f, fieldCommand{})
+	if !f.Foes[0].Returning {
+		t.Fatal("no leash")
+	}
+	f.Foes[0].Returning = false
+	f.Foes[0].Chasing = true
+	f.Foes[0].point = f.anchor()
+	f.Progress.HP[0] = 1
+	pulse(f, fieldCommand{})
+	if f.Progress.HP[0] <= 1 || f.Foes[0].Chasing || f.anchor() != f.rules.Spawn {
+		t.Fatal("no recovery")
+	}
+}
+
+func TestFieldSaves(t *testing.T) {
+	g := testGame(t)
+	path := filepath.Join(t.TempDir(), "expedition.json")
+	original := state{Version: 1, Size: 2, Wins: 1, Battles: 1, HP: [3]int{0, 10, 0}, Weapon: 1, XP: 12}
+	if err := persist(path, original); err != nil {
+		t.Fatal(err)
+	}
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Progress.XP != 12 || f.Leader != 1 || f.Progress.Size != 2 {
+		t.Fatal(f.Progress)
+	}
+	f.step(fieldCommand{Action: "guard"}, time.Unix(1, 0))
+	pulse(f, fieldCommand{DX: 1})
+	if err = f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	b, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Foes[0] != f.Foes[0] || b.Progress != f.Progress || f.Members != b.Members {
+		t.Fatal("save mismatch")
+	}
+	if err = os.WriteFile(path, []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = g.newField(fieldShared, path); err == nil {
+		t.Fatal("corrupt save accepted")
+	}
+}
+
+func TestFieldHTTP(t *testing.T) {
+	h, err := testGame(t).fieldHandler(fieldShared, filepath.Join(t.TempDir(), "session.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(`{"init":true,"action":"use:plot","dt":30,"xp":10000}`))
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	var frame fieldFrame
+	if err = json.Unmarshal(w.Body.Bytes(), &frame); err != nil {
+		t.Fatal(err)
+	}
+	if len(frame.World) == 0 || len(frame.Party) != 1 || !frame.Planted || frame.XP != 0 || frame.Events == nil || frame.Enemies[0].X == 0 {
+		t.Fatal("wire contract mismatch")
+	}
+}

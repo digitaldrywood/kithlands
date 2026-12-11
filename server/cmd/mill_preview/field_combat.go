@@ -1,0 +1,465 @@
+package main
+
+import (
+	"cmp"
+	"slices"
+	"strconv"
+)
+
+func (f *fieldSession) foe(id string) *foeState {
+	for i := range f.Foes {
+		if f.Foes[i].ID == id && f.Foes[i].HP > 0 && !f.Foes[i].Returning {
+			return &f.Foes[i]
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) selectTarget(id string) {
+	switch id {
+	case "":
+		return
+	case "clear":
+		f.Target = ""
+	case "next":
+		var choices []*foeState
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.HP > 0 && !e.Returning && e.dist(f.anchor()) < 14 {
+				choices = append(choices, e)
+			}
+		}
+		slices.SortStableFunc(choices, func(a, b *foeState) int { return cmp.Compare(a.dist(f.anchor()), b.dist(f.anchor())) })
+		if len(choices) > 0 {
+			index := slices.Index(choices, f.foe(f.Target))
+			f.Target = choices[(index+1)%len(choices)].ID
+		}
+	default:
+		if e := f.foe(id); e != nil && e.dist(f.anchor()) <= 18 {
+			f.Target = e.ID
+		}
+	}
+}
+
+func (f *fieldSession) locked(s fieldSkill) bool {
+	if s.ID == "retreat" {
+		return false
+	}
+	if s.ID == "potion" {
+		return f.Progress.Potions == 0
+	}
+	return s.Owner >= f.Progress.Size || s.Unlock > f.Progress.level() || f.Progress.HP[s.Owner] <= 0
+}
+
+func (f *fieldSession) cast(id string) {
+	for _, skill := range f.rules.Skills {
+		if skill.ID != id {
+			continue
+		}
+		target := f.foe(f.Target)
+		switch {
+		case f.locked(skill):
+			f.Progress.Message = "Ability unavailable."
+		case f.Casting.Remaining > 0:
+			f.Progress.Message = "Finish casting first."
+		case f.Cooldowns[id] > 0:
+			f.Progress.Message = skill.Name + " is recharging."
+		case f.Mana[skill.Owner] < float64(skill.Cost):
+			f.Progress.Message = "Not enough mana."
+		case id == "potion" && f.injured(f.Progress) < 0:
+			f.Progress.Message = "Everyone is healthy."
+		case skill.Range > 0 && target == nil:
+			f.Progress.Message = "Select an enemy first."
+		case skill.Range > 0 && (f.Members[skill.Owner].dist(target.point) > skill.Range || !f.mesh.clear(f.Members[skill.Owner], target.point)):
+			f.Progress.Message = "Move closer for a clear shot."
+		default:
+			f.Mana[skill.Owner] -= float64(skill.Cost)
+			f.Cooldowns[id] = skill.Cooldown
+			f.Progress.Message = skill.Name
+			f.dirty = true
+			f.CastID, f.CastTarget = id, f.Target
+			f.Casting = fieldCast{skill.Name, skill.Duration, skill.Duration}
+			if skill.Duration == 0 {
+				f.finishCast()
+			}
+		}
+		return
+	}
+}
+
+func (f *fieldSession) finishCast() {
+	id, target := f.CastID, f.foe(f.CastTarget)
+	f.Casting = fieldCast{}
+	f.CastID, f.CastTarget = "", ""
+	level := f.Progress.level()
+	switch id {
+	case "guard":
+		f.Shield = 4
+		f.events = append(f.events, fieldEvent{"0", "0", 0, "guard"})
+	case "potion":
+		if i := f.injured(f.Progress); i >= 0 {
+			f.Progress.Potions--
+			f.heal(i, i, f.data.ConsumableByID(f.Potion).Value)
+		}
+	case "retreat":
+		f.recall()
+	case "mend":
+		if f.Progress.HP[healer] > 0 {
+			for i := range f.Progress.Size {
+				f.heal(healer, i, 16+level*2)
+			}
+		}
+	case "spark":
+		if target != nil && f.Progress.HP[striker] > 0 && target.dist(f.Members[striker]) < 11 && f.mesh.clear(f.Members[striker], target.point) {
+			f.hit(target, striker, 24+4*level, id)
+		}
+	case "slash":
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.dist(f.Members[tank]) <= 2.55 && f.mesh.clear(e.point, f.Members[tank]) {
+				f.hit(e, tank, 12+f.power(), id)
+			}
+		}
+	case "interrupt":
+		if target != nil {
+			target.endWindup()
+			target.Stun = 2
+			target.Timer = 1.5
+			f.hit(target, tank, 4+level, id)
+		}
+	case "rush":
+		if target != nil {
+			f.path = nil
+			f.Members[tank] = f.Members[tank].toward(target.point, max(0, target.dist(f.Members[tank])-1.1))
+			f.hit(target, tank, f.power()+8, id)
+		}
+	}
+}
+
+func (f *fieldSession) recall() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.Chasing {
+			e.disengage()
+		}
+	}
+	f.path = nil
+	f.pending = ""
+	f.Target = ""
+	f.Recovery = 0
+	f.rest(&f.Progress)
+	for i := range f.Members {
+		f.Members[i] = f.rules.Spawn
+		f.Mana[i] = 100
+	}
+	f.Casting = fieldCast{}
+	f.CastID = ""
+	f.CastTarget = ""
+	f.Progress.Message = "The company regrouped at camp."
+	f.dirty = true
+}
+
+func (f *fieldSession) power() int {
+	m := f.member(f.Progress, tank)
+	return 2 + f.Progress.level() + m.STR/6 + m.WeaponPower/3
+}
+
+func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
+	if e.HP <= 0 || e.Returning {
+		return
+	}
+	e.Chasing = true
+	power, _, _ := f.bonus(actor)
+	amount = min(e.HP, amount+power)
+	e.HP -= amount
+	f.events = append(f.events, fieldEvent{strconv.Itoa(actor), e.ID, amount, kind})
+	if e.HP > 0 {
+		return
+	}
+	spec := f.rules.Foes[e.Kind]
+	e.Status = "Defeated"
+	e.Respawn = spec.Respawn
+	e.Chasing = false
+	e.endWindup()
+	if f.Target == e.ID {
+		f.Target = ""
+	}
+	s := &f.Progress
+	s.Wins++
+	s.Battles++
+	if spec.Boss {
+		s.BossWins++
+	}
+	f.awardXP(spec.XP)
+	s.Picked = false
+	if s.Growth > 0 {
+		s.Growth = ripe
+	}
+	f.Gold += spec.Gold
+	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
+	if rank := min(len(f.Loot), s.Size+max(0, s.BossWins-1)); rank > s.Weapon {
+		s.Weapon = rank
+		s.Message += " • " + f.data.WeaponByID(f.weapon(*s)).Name
+	} else if s.Wins%3 == 0 {
+		s.Potions++
+	}
+	if spec.Boss {
+		s.Message += " • " + f.rollGear("", 3)
+	} else if s.Wins%2 == 1 {
+		s.Message += " • " + f.rollGear("", 0)
+	}
+	f.questKill(e)
+	f.dirty = true
+}
+
+func (f *fieldSession) heal(source, target, amount int) {
+	if f.Progress.HP[target] <= 0 {
+		return
+	}
+	if source == healer {
+		p, _, _ := f.bonus(source)
+		amount += p / 2
+	}
+	event := f.aid(&f.Progress, source, target, amount)
+	if event.Amount != 0 {
+		f.events = append(f.events, fieldEvent{strconv.Itoa(source), strconv.Itoa(target), event.Amount, "mend"})
+	}
+}
+
+func (e *foeState) disengage() {
+	e.Chasing = false
+	e.Returning = true
+	e.HP = e.MaxHP
+	e.Status = "Returning"
+	e.endWindup()
+	e.Stun = 0
+	e.Hits = 0
+	e.Phase = 1
+	e.Timer = 0
+}
+
+func (f *fieldSession) advanceFoe(i int, dt float64) {
+	e := &f.Foes[i]
+	p := f.world.Patrols[i]
+	spec := f.rules.Foes[e.Kind]
+	if e.HP == 0 {
+		e.Respawn = max(0, e.Respawn-dt)
+		if e.Respawn <= 0 {
+			e.disengage()
+			e.point = p.point
+		}
+		return
+	}
+	if e.Returning {
+		e.point = f.mesh.approach(e.point, p.point, dt*5)
+		if e.dist(p.point) < 0.05 {
+			e.Returning = false
+		}
+		return
+	}
+	if !e.Chasing {
+		if e.dist(f.anchor()) > spec.Aggro || !f.mesh.clear(e.point, f.anchor()) {
+			f.patrol(i, dt)
+			return
+		}
+		e.Chasing = true
+		e.Timer = 1.25
+		f.path = nil
+		f.pending = ""
+		f.Progress.Message = e.Name + " spotted you!"
+	}
+	if e.dist(f.anchor()) > 11 || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
+		e.disengage()
+		return
+	}
+	phase := fieldPhase{Name: spec.Cast, Radius: 2.35, Windup: 1.6, Frequency: 3, Interval: spec.Interval}
+	for index, p := range spec.Phases {
+		if 100*float64(e.HP) <= p.Threshold*float64(e.MaxHP) {
+			phase = p
+			if e.Phase < index+1 {
+				e.Phase = index + 1
+				if e.Phase > 1 {
+					e.Hits = 1
+					e.Timer = min(e.Timer, .5)
+					f.Progress.Message = e.Name + " • " + phase.Name
+				}
+			}
+		}
+	}
+	if e.Stun > 0 {
+		e.Stun -= dt
+		e.Status = "Stunned"
+		return
+	}
+	victim := tank
+	if f.Progress.HP[tank] <= 0 || f.Members[tank].dist(f.anchor()) > 4 {
+		victim = f.Leader
+	}
+	pos := f.Members[victim]
+	heavy := e.Remaining > 0
+	if heavy {
+		e.Remaining = max(0, e.Remaining-dt)
+		if e.Remaining > 0 {
+			return
+		}
+		e.Timer = phase.Interval
+		center := point{e.AOEX, e.AOEZ}
+		radius := e.Radius
+		e.endWindup()
+		e.Status = "Attacking"
+		for j := range f.Progress.Size {
+			if f.Progress.HP[j] > 0 && f.Members[j].dist(center) <= radius && f.mesh.clear(center, f.Members[j]) {
+				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
+					return
+				}
+			}
+		}
+		return
+	} else {
+		e.Timer -= dt
+		if e.dist(pos) > 1.55 || !f.mesh.clear(e.point, pos) {
+			e.Status = "Pursuing"
+			e.point = f.mesh.approach(e.point, pos, spec.Speed*dt)
+			return
+		}
+		e.Status = "Attacking"
+		if e.Timer > 0 {
+			return
+		}
+		e.Hits++
+		if (e.Hits-2)%phase.Frequency == 0 {
+			e.fieldCast = fieldCast{phase.Name, phase.Windup, phase.Windup}
+			e.AOEX, e.AOEZ, e.Radius = pos.X, pos.Z, phase.Radius
+			e.Status = "Casting"
+			return
+		}
+	}
+	e.Timer = phase.Interval
+	f.hurt(e, victim, spec.Power+e.Level+phase.Power, false)
+}
+
+func (e *foeState) endWindup() {
+	e.fieldCast = fieldCast{}
+	e.AOEX, e.AOEZ, e.Radius = 0, 0, 0
+}
+
+// hurt returns true on party defeat so an area strike cannot hit the
+// newly restored company after a recall.
+func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
+	m := f.member(f.Progress, victim)
+	_, armor, _ := f.bonus(victim)
+	amount := max(1, power-(m.ArmorAbsorb+armor)/3)
+	if heavy {
+		amount *= 3
+	}
+	if f.Shield > 0 {
+		amount = max(1, amount/4)
+	}
+	amount = min(amount, f.Progress.HP[victim])
+	f.Progress.HP[victim] -= amount
+	f.events = append(f.events, fieldEvent{e.ID, strconv.Itoa(victim), amount, "hit"})
+	if f.Progress.HP[f.Leader] > 0 {
+		return false
+	}
+	for j := range f.Progress.Size {
+		if f.Progress.HP[j] > 0 {
+			f.Leader = j
+			f.path = nil
+			f.pending = ""
+			return false
+		}
+	}
+	f.recall()
+	f.Progress.Message = "Defeated • Recovered at camp."
+	return true
+}
+
+func (f *fieldSession) fight(dt float64) {
+	f.Elapsed += dt
+	if f.Progress.Picked && f.Refill["mint"] > 0 && f.Elapsed >= f.Refill["mint"] {
+		f.Progress.Picked = false
+	}
+	f.Shield = max(0, f.Shield-dt)
+	for id, t := range f.Cooldowns {
+		f.Cooldowns[id] = max(0, t-dt)
+	}
+	if f.Casting.Remaining > 0 {
+		f.Casting.Remaining -= dt
+		if f.Casting.Remaining <= 0 {
+			f.finishCast()
+		}
+	}
+	var closest *foeState
+	for i := range f.Foes {
+		f.advanceFoe(i, dt)
+		e := &f.Foes[i]
+		if e.Chasing && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
+			closest = e
+		}
+	}
+	target := f.foe(f.Target)
+	if target == nil || target.dist(f.anchor()) > 18 {
+		f.Target = ""
+		if closest != nil {
+			f.Target = closest.ID
+		}
+		target = closest
+	}
+	if target != nil && !target.Chasing && closest != nil {
+		target = closest
+	}
+	f.Recovery += dt
+	if closest != nil {
+		f.Recovery = 0
+	}
+	for i := range f.Progress.Size {
+		_, _, regen := f.bonus(i)
+		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
+		f.Attack[i] = max(0, f.Attack[i]-dt)
+		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 {
+			continue
+		}
+		if i == healer {
+			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 {
+				f.heal(i, ally, 7+f.Progress.level())
+				f.Attack[i] = 3.2
+				f.Mana[i] -= 7
+				continue
+			}
+		}
+		if target == nil || target.HP == 0 || !target.Chasing || !f.mesh.clear(f.Members[i], target.point) {
+			continue
+		}
+		distance := target.dist(f.Members[i])
+		switch {
+		case i == tank && distance < 2.3:
+			f.hit(target, i, f.power(), "attack")
+			f.Attack[i] = 1.45
+		case i == striker && distance < 8 && f.Mana[i] >= 4:
+			f.hit(target, i, 7+f.Progress.level()*2, "spark")
+			f.Mana[i] -= 4
+			f.Attack[i] = 1.85
+		case i == healer && distance < 7:
+			f.hit(target, i, 4+f.Progress.level(), "attack")
+			f.Attack[i] = 1.4
+		}
+	}
+	if f.Recovery > 4 {
+		for i := range f.Progress.Size {
+			f.heal(i, i, 2)
+		}
+		f.Recovery = 3
+	}
+}
+
+func (f *fieldSession) awardXP(n int) {
+	s := &f.Progress
+	level := s.level()
+	s.XP += n
+	for i := range s.Size {
+		if s.HP[i] > 0 {
+			s.HP[i] += hpPerLevel * (s.level() - level)
+		}
+	}
+	f.dirty = true
+}

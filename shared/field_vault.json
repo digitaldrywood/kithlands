@@ -1,0 +1,22 @@
+{
+  "entrance": {"id":"foyer","kind":"entrance","name":"The Sluice","site":{"id":"vault_exit","name":"Return to the mine","kind":"dungeon","x":-4}},
+  "spine":[
+    {"id":"nave","kind":"hall","name":"Hall of Ropes","enemy":"bat","level":4},
+    {"id":"flood","kind":"cistern","name":"The Undertow","enemy":"slime","level":5},
+    {"id":"seal","kind":"hall","name":"The Silent Door","site":{"id":"vault_seal","name":"Sound both bells","kind":"dungeon","x":2}}
+  ],
+  "branches":[
+    [
+      {"id":"loom","kind":"forge","name":"The Copper Loom","enemy":"goblin","level":4},
+      {"id":"dawn","kind":"shrine","name":"The First Watch","enemy":"wolf","level":5,"site":{"id":"dawn","kind":"sigil","name":"Dawn bell","z":-3}}
+    ],
+    [
+      {"id":"pool","kind":"cistern","name":"Flooded Cloister","enemy":"slime","level":5},
+      {"id":"dusk","kind":"shrine","name":"The Last Watch","enemy":"bat","level":6,"site":{"id":"dusk","kind":"sigil","name":"Dusk bell","z":3}}
+    ],
+    [{"id":"toll","kind":"forge","name":"The Tollhouse","enemy":"goblin","level":5,"site":{"id":"strongbox","kind":"chest","name":"Toll keeper’s chest","x":3}}],
+    [{"id":"choir","kind":"hall","name":"Choir Loft","enemy":"wolf","level":6,"site":{"id":"reliquary","kind":"chest","name":"Chorister’s cache","x":-3}}]
+  ],
+  "final":{"id":"belfry","kind":"vault","name":"The Inverted Belfry","enemy":"boss","level":7,"site":{"id":"vault_return","kind":"dungeon","name":"Back to the mine","x":-7,"z":5}},
+  "sentinel":"goblin"
+}

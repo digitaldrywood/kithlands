@@ -1,0 +1,26 @@
+{
+  "spawn":{"x":-5,"z":0},
+  "skills":[
+    {"id":"slash","name":"Crescent","icon":"slash","description":"Alden sweeps every foe within reach.","owner":0,"cost":9,"cooldown":3,"duration":0,"unlock_level":1,"range":2.55},
+    {"id":"guard","name":"Bulwark","icon":"guard","description":"Block 75% of incoming damage for 4 seconds.","owner":0,"cost":12,"cooldown":9,"duration":0,"unlock_level":1,"range":0},
+    {"id":"spark","name":"Wildfire","icon":"spark","description":"Rook hurls a blazing ember at the selected enemy.","owner":1,"cost":18,"cooldown":5,"duration":1.1,"unlock_level":1,"range":9},
+    {"id":"mend","name":"Springwell","icon":"mend","description":"Mira restores health to all living allies.","owner":2,"cost":23,"cooldown":8,"duration":1.2,"unlock_level":2,"range":0},
+    {"id":"interrupt","name":"Daze","icon":"interrupt","description":"Break a wind-up and stun the target for 2 seconds.","owner":0,"cost":8,"cooldown":7,"duration":0,"unlock_level":2,"range":5},
+    {"id":"rush","name":"Rush","icon":"rush","description":"Dash to the target and strike. Needs an open path.","owner":0,"cost":14,"cooldown":7,"duration":0,"unlock_level":3,"range":8},
+    {"id":"potion","name":"Potion","icon":"potion","description":"Restore the most injured party member.","owner":0,"cost":0,"cooldown":12,"duration":0,"unlock_level":1,"range":0},
+    {"id":"retreat","name":"Recall","icon":"retreat","description":"Recall the party to safety at camp.","owner":0,"cost":0,"cooldown":25,"duration":1.2,"unlock_level":1,"range":0}
+  ],
+  "foes":{
+    "bat":{"name":"Mill Bat","monster":"mill_bat","cast":"Diving strike","hp":45,"power":4,"aggro":4.4,"speed":2.4,"interval":2.1,"respawn":46,"xp":12,"gold":6},
+    "slime":{"name":"Moss Jelly","monster":"slime","cast":"Acid surge","hp":54,"power":4,"aggro":4,"speed":1.8,"interval":2.6,"respawn":42,"xp":13,"gold":7},
+    "wolf":{"name":"Briar Wolf","monster":"wolf","cast":"Howling leap","hp":76,"power":6,"aggro":5.5,"speed":3.25,"interval":2,"respawn":55,"xp":16,"gold":10},
+    "goblin":{"name":"Copper Thief","monster":"goblin","cast":"Rockfall","hp":86,"power":7,"aggro":5,"speed":2.5,"interval":2.4,"respawn":60,"xp":19,"gold":14},
+    "boss":{"name":"The Belfry Queen","monster":"mill_bat","cast":"Bell of dusk","hp":890,"power":10,"aggro":6,"speed":2.8,"interval":2.1,"respawn":120,"xp":42,"gold":60,"boss":true,
+      "phases":[
+        {"name":"Bell of dusk","threshold":100,"radius":2.6,"windup":2.3,"interval":2.1,"frequency":3,"power":0},
+        {"name":"Shattered chime","threshold":65,"radius":3,"windup":1.9,"interval":1.9,"frequency":2,"power":2},
+        {"name":"Final toll","threshold":28,"radius":3.4,"windup":1.7,"interval":1.55,"frequency":2,"power":3}
+      ]
+    }
+  }
+}

@@ -1,0 +1,181 @@
+package main
+
+import (
+	"math"
+	"strconv"
+)
+
+func (m navMesh) approach(a, b point, dist float64) point {
+	if m.clear(a, b) {
+		return a.toward(b, dist)
+	}
+	path := m.route(a, b)
+	if len(path) == 0 {
+		return a
+	}
+	return a.toward(path[0], dist)
+}
+
+func (f *fieldSession) move(dt float64) {
+	a := f.anchor()
+	next := a
+	speed := 4.6
+	if f.Casting.Remaining > 0 {
+		speed = 2.2
+	}
+	if f.direction != (point{}) {
+		next = f.mesh.slide(a, f.direction.mul(dt*speed))
+	} else if len(f.path) > 0 {
+		next = a.toward(f.path[0], speed*dt)
+		if next == f.path[0] {
+			f.path = f.path[1:]
+		}
+	}
+	if next != a {
+		f.Facing = next.sub(a).mul(1 / next.dist(a))
+		f.Members[f.Leader] = next
+	}
+	side := point{-f.Facing.Z, f.Facing.X}
+	for j := 1; j < f.Progress.Size; j++ {
+		i := (f.Leader + j) % f.Progress.Size
+		if f.Progress.HP[i] == 0 {
+			continue
+		}
+		off := f.Facing.mul(-1.25 * float64(j))
+		if f.Formation == "wedge" {
+			off = f.Facing.mul(-1.18).add(side.mul(0.67 * float64(2*j-3)))
+		}
+		goal, _ := f.mesh.project(next.add(off))
+		if !f.mesh.clear(next, goal) || goal.dist(next) < 0.55 {
+			goal = next
+		}
+		if i == tank {
+			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < 2.85 && f.mesh.clear(next, target.point) {
+				goal = target.toward(next, 1.1)
+			}
+		}
+		f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+	}
+}
+
+func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
+		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
+	}
+	if site.Kind == "chest" {
+		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
+	}
+	if site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" && site.Kind != "craft" {
+		return option{ID: site.ID, Label: site.Name}, true
+	}
+	action := site.Kind
+	if action == "plant" && f.Progress.Growth == ripe {
+		action = "harvest"
+	}
+	if action == "herbs" {
+		action = "gather"
+	}
+	for _, o := range f.options(f.Progress) {
+		if o.ID == action {
+			return o, true
+		}
+	}
+	if site.Kind == "craft" {
+		return option{ID: site.ID, Label: site.Name}, true
+	}
+	return option{}, false
+}
+
+func (f *fieldSession) interact() {
+	if f.pending == "" {
+		return
+	}
+	for _, site := range f.world.Sites {
+		if site.ID != f.pending {
+			continue
+		}
+		if f.anchor().dist(site.point) > 1.9 || !f.mesh.clear(f.anchor(), site.point) {
+			if len(f.path) == 0 {
+				f.pending = ""
+				f.Progress.Message = "No path to that site."
+			}
+			return
+		}
+		f.path = nil
+		f.pending = ""
+		for _, e := range f.Foes {
+			if e.Chasing {
+				f.Progress.Message = "Leave combat to interact."
+				return
+			}
+		}
+		if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" && f.Refill[site.ID] <= f.Elapsed {
+			if f.Casting.Remaining > 0 {
+				f.Progress.Message = "Finish casting first."
+				return
+			}
+			if f.gathering == "" {
+				f.gathering = site.ID
+				f.gatherCast = fieldCast{site.Name, 1.1, 1.1}
+			}
+			if f.gatherCast.Remaining > 0 {
+				f.pending = site.ID
+				return
+			}
+			f.gathering = ""
+		}
+		if f.questSite(site) {
+			return
+		}
+		action, ok := f.siteAction(site)
+		if !ok {
+			f.Progress.Message = "Nothing to use here yet."
+			return
+		}
+		if _, ok := f.economy.Nodes[site.ID]; ok || site.Kind == "plant" {
+			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "gather"})
+		}
+		if f.useFacility(site, action.ID) {
+			return
+		}
+		size := f.Progress.Size
+		f.apply(&f.Progress, action.ID)
+		switch action.ID {
+		case "harvest":
+			f.Trades["Farming"] += 2
+			f.questItem("flax", 1)
+		case "gather":
+			f.Trades["Herbalism"]++
+			f.questItem("mint", 1)
+			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay
+		}
+		if size != f.Progress.Size {
+			f.Members[size] = f.anchor()
+		}
+		if action.ID == "rest" {
+			for i := range f.Mana {
+				f.Mana[i] = 100
+			}
+		}
+		f.dirty = true
+		return
+	}
+}
+
+func (f *fieldSession) patrol(i int, dt float64) {
+	e, p := &f.Foes[i], f.world.Patrols[i]
+	if e.Pause > 0 {
+		e.Pause -= dt
+		return
+	}
+	goal := point{p.ToX, p.ToZ}
+	if e.Reverse {
+		goal = p.point
+	}
+	if e.dist(goal) < 0.06 {
+		e.Reverse = !e.Reverse
+		e.Pause = 0.7 + 0.5*math.Sin(f.Elapsed+float64(i))
+	}
+	e.Status = "Patrol"
+	e.point = f.mesh.approach(e.point, goal, dt*(1.17+0.16*math.Sin(float64(i)+f.Elapsed*0.5)))
+}
