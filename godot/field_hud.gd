@@ -5,6 +5,7 @@ signal select_member(index: int)
 signal formation
 signal cycle_light
 signal bag
+signal journal
 signal cycle_target
 
 const ICONS := {
@@ -38,6 +39,14 @@ var target := Button.new()
 var light := Button.new()
 var march := Button.new()
 var pack := Button.new()
+var journal_button := Button.new()
+var fold := Button.new()
+var collapsed := false
+var tracked: Dictionary = {}
+var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+var joystick := Control.new()
+var stick := Vector2.ZERO
+var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
 var skills: Array = []
@@ -68,6 +77,13 @@ func _ready() -> void:
 	_button(light, cycle_light.emit)
 	_button(march, formation.emit)
 	_button(pack, bag.emit)
+	_button(journal_button, journal.emit)
+	_button(fold, _fold)
+	sheet.add_child(joystick)
+	joystick.visible = false
+	joystick.gui_input.connect(_move_stick)
+	joystick.visibility_changed.connect(_release_stick)
+	get_window().focus_exited.connect(_release_stick)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -83,6 +99,43 @@ func _button(b: Button, callback: Callable) -> void:
 	b.pressed.connect(callback)
 	b.mouse_entered.connect(sheet.queue_redraw)
 	b.mouse_exited.connect(sheet.queue_redraw)
+
+
+func _fold() -> void:
+	collapsed = not collapsed
+	_layout()
+
+
+func _release_stick() -> void:
+	stick = Vector2.ZERO
+	finger = -1
+	sheet.queue_redraw()
+
+
+func _move_stick(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and finger == -1:
+			finger = event.index
+		if event.index != finger:
+			return
+		if not event.pressed or event.canceled:
+			_release_stick()
+			return
+	elif event is InputEventScreenDrag:
+		if event.index != finger:
+			return
+	elif finger == -1 and event is InputEventMouseButton:
+		if not event.pressed:
+			_release_stick()
+			return
+	elif finger == -1 and event is InputEventMouseMotion:
+		if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			return
+	else:
+		return
+	var offset: Vector2 = event.position - joystick.size * 0.5
+	stick = offset.limit_length(46.0) / 46.0 if offset.length() > 9 else Vector2.ZERO
+	sheet.queue_redraw()
 
 
 func _activate(i: int) -> void:
@@ -117,6 +170,19 @@ func refresh(data: Dictionary) -> void:
 	if data.get("message", "") != info.get("message", ""):
 		notify(data.message)
 	info = data
+	tracked = {}
+	if info.get("quests"):
+		for quest in info.quests:
+			if quest.done:
+				continue
+			if (
+				tracked.is_empty()
+				or (quest.ready and not tracked.ready)
+				or quest.action.begins_with("quest:")
+			):
+				tracked = quest
+			if quest.action.begins_with("quest:"):
+				break
 	foe = {}
 	for enemy in data.enemies if data.enemies else []:
 		if enemy.id == data.target and enemy.hp > 0:
@@ -156,6 +222,12 @@ func _layout() -> void:
 		_place(members[i], 16, 15 + i * 70, 248, 64, "%s  ·  %s\nLead the party" % [m.name, m.role])
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
 	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
+	var dy := march.position.y + 76
+	_place(journal_button, 17, dy, 233, 39 if collapsed else 90, "Open the journal  [J]")
+	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
+	joystick.visible = touch
+	joystick.size = Vector2.ONE * 144
+	joystick.position = Vector2(34, h - (294 if portrait else 201))
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
@@ -334,7 +406,7 @@ func _target() -> void:
 	var r := target.get_rect()
 	if foe.is_empty():
 		_box(r, GOLD if target.is_hovered() else BRASS)
-		_text(r, "Tab    ·    Select enemy", 16, GOLD)
+		_text(r, "Tap to select enemy" if touch else "Tab    ·    Select enemy", 16, GOLD)
 		return
 	_box(r, GOLD if target.is_hovered() else Color("da8055"))
 	if sheet.size.x > 860:
@@ -348,7 +420,7 @@ func _target() -> void:
 		Color("ffd2ad"),
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
-	_text(Rect2(x + 272, y + 5, 64, 25), "TAB  ›", 14, GOLD)
+	_text(Rect2(x + 272, y + 5, 64, 25), "Next  ›" if touch else "TAB  ›", 14, GOLD)
 	var bar := Rect2(x + 10, y + 34, 324, 17)
 	_bar(bar, foe.hp, foe.max_hp, Color("ba3732"))
 	_text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
@@ -383,6 +455,8 @@ func _icon(b: Button, id: String, key: String, locked: bool) -> void:
 		sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, LIGHT, 3, true)
 		_box(Rect2(c.x - 10, c.y - 2, 20, 14), LIGHT, INK, 2)
 		sheet.draw_circle(c + Vector2(0, 4), 2, GOLD)
+	if touch:
+		return
 	var badge := Rect2(r.position.x - 2, r.position.y - 3, 20, 20)
 	_box(badge, BRASS, INK, 3)
 	_text(badge, key, 14)
@@ -434,6 +508,62 @@ func _hotbar() -> void:
 	)
 
 
+func _draw_stick() -> void:
+	var c := joystick.get_rect().get_center()
+	sheet.draw_circle(c, 67, Color("0c101884"))
+	sheet.draw_arc(c, 66, 0, TAU, 48, Color("eac27faa"), 2.0, true)
+	var knob := c + stick * 42
+	sheet.draw_circle(knob, 24, Color("12343aca"))
+	sheet.draw_arc(knob, 24, 0, TAU, 32, GOLD, 2.0, true)
+
+
+func _guide() -> void:
+	var area := journal_button.get_rect()
+	var header := Rect2(area.position, Vector2(area.size.x, 39))
+	_box(header, GOLD if journal_button.is_hovered() else BRASS)
+	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)
+	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
+	var caption := "Journal" if tracked.is_empty() or collapsed else str(tracked.name)
+	_text(header.grow(-4), ("J  ·  " if not touch else "") + caption, 15, GOLD)
+	if collapsed:
+		return
+	var objective: String = info.objective
+	if not tracked.is_empty():
+		objective = tracked.label if tracked.ready else tracked.objective
+		objective = str(tracked.progress).replace(" ", "") + "    " + objective
+	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
+	var next := ""
+	while (
+		objective.contains(" ")
+		and font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > area.size.x
+	):
+		var split := objective.rfind(" ")
+		next = objective.substr(split) + next
+		objective = objective.left(split)
+	_text(area, objective, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	area.position.y += 21
+	_text(area, next.strip_edges(), 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	area.position.y += 35
+	var hint := PackedStringArray()
+	if touch:
+		hint.append("Drag the stick or tap to travel.")
+		hint.append("Tap enemies to focus attacks." if foe else "Tap a name to visit or gather.")
+		hint.append("Tap the map or bag to explore.")
+	elif foe:
+		hint.append("Click foe or Tab to switch targets")
+		hint.append("1–8   Skills     ·     Esc   Clear target")
+		hint.append("Attacks start in range.")
+	else:
+		hint.append("Click or WASD to travel")
+		hint.append("Click names to visit    ·    E   Interact")
+		hint.append("M   Map    ·    B   Bag    ·    Tab   Target")
+	for line in hint:
+		if touch and area.end.y > joystick.position.y - 4:
+			break
+		_text(area, line, 14, Color("ecdfc7"), HORIZONTAL_ALIGNMENT_LEFT)
+		area.position.y += 22
+
+
 func _paint() -> void:
 	if info.is_empty():
 		if toast:
@@ -445,30 +575,26 @@ func _paint() -> void:
 		_member(i)
 	for b in [march, light]:
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-	_text(march.get_rect(), "F   ·   " + str(info.formation).capitalize(), 15)
-	_text(light.get_rect(), "L  ·  Sky", 15)
+	_text(march.get_rect(), ("" if touch else "F   ·   ") + str(info.formation).capitalize(), 15)
+	_text(light.get_rect(), "Sky" if touch else "L  ·  Sky", 15)
 	_target()
 	var area := Rect2(14, march.position.y + 48, 285, 25)
 	_text(area, "Lv %d   ·   %d XP" % [info.level, info.xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	area.position.y += 26
-	var first: String = info.objective
-	var next: String = ""
-	while (
-		first.contains(" ")
-		and font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > area.size.x
-	):
-		var split := first.rfind(" ")
-		next = first.substr(split) + next
-		first = first.left(split)
-	_text(area, first, 16, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	area.position.y += 21
-	_text(area, next.strip_edges(), 16, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	_guide()
+	if touch:
+		_draw_stick()
 	for i in options.size():
 		var b := nearby[i]
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-		_text(b.get_rect().grow(-4), ("E   ·   " if i == 0 else "") + options[i].label, 15)
+		_text(
+			b.get_rect().grow(-4),
+			("E   ·   " if i == 0 and not touch else "") + options[i].label,
+			15
+		)
 	_hotbar()
 	_cast(Rect2(w * 0.5 - 153, h - 135, 306, 25), info, Color("346ab3"))
+	if not collapsed and tracked and not foe and not info.cast and hovered < 0 and toast_left <= 0:
+		_text(Rect2(w * 0.5 - 280, h - 137, 560, 26), info.objective, 16, GOLD)
 	if toast_left > 0 and toast and hovered < 0:
 		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
 		if w < 940:

@@ -28,6 +28,7 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	StationName string         `json:"station_name"`
 	Icon        string         `json:"icon"`
 	ID          string         `json:"id"`
 	Name        string         `json:"name"`
@@ -47,6 +48,7 @@ type profession struct {
 }
 
 type fieldBank struct {
+	Beds      map[string]farmBed
 	Goods     map[string]int
 	Equipment []fieldItem
 	Trades    map[string]int
@@ -56,6 +58,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	StationName string        `json:"station_name"`
 	Inventory   []fieldItem   `json:"inventory"`
 	Shop        []fieldItem   `json:"shop"`
 	Professions []profession  `json:"professions"`
@@ -109,6 +112,8 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Seeds                []seedKind
+	Plots                map[string]string
 	Icons                map[string]string
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
@@ -164,6 +169,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 			parts = append(parts, fmt.Sprintf("%d %s", n, m.Name))
 		}
 		slices.Sort(parts)
+		e.Recipes[i].StationName = e.Stations[r.Station]
 		e.Recipes[i].Icon = e.Icons[r.Profession]
 		for _, g := range e.Equipment {
 			if g.ID == r.Output {
@@ -172,7 +178,10 @@ func (f *fieldSession) initEconomy(dir string) error {
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
 	}
-	f.fieldBank = fieldBank{Trades: map[string]int{}, Goods: map[string]int{}, Refill: map[string]float64{}, Buffs: map[string]float64{}}
+	if err = f.checkGarden(); err != nil {
+		return err
+	}
+	f.fieldBank = fieldBank{Beds: map[string]farmBed{}, Trades: map[string]int{}, Goods: map[string]int{}, Refill: map[string]float64{}, Buffs: map[string]float64{}}
 	return nil
 }
 
@@ -218,6 +227,15 @@ func (f *fieldSession) facilities() (string, bool) {
 }
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Station, v.Vendor = f.facilities()
+	v.StationName = f.economy.Stations[v.Station]
+	for _, g := range f.Equipment {
+		if g.Equipped {
+			v.GearRank += 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))
+			if g.Slot == "main_hand" && g.Role == f.Company[tank].Role {
+				v.Gear = g.Name
+			}
+		}
+	}
 	for _, m := range f.economy.Materials {
 		m.Rarity = "common"
 		m.Quantity = f.count(m.ID)
@@ -326,6 +344,8 @@ func (f *fieldSession) commerce(command string) {
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "seed":
+		f.sow(f.freeBed(), id)
 	case "make":
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
@@ -433,13 +453,6 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.questItem("chest", 1)
 	case site.Kind == "merchant":
 		s.Message = site.Name + " • Open your satchel to trade."
-	case action == "craft":
-		for _, r := range f.economy.Recipes {
-			if r.Output == "weave" {
-				f.makeRecipe(r)
-				break
-			}
-		}
 	case f.economy.Stations[site.Kind] != "":
 		s.Message = f.economy.Stations[site.Kind] + " • Open your satchel for recipes."
 	default:

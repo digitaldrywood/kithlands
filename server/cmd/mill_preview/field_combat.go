@@ -197,11 +197,9 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	f.Gold += spec.Gold
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
-	if rank := min(len(f.Loot), s.Size+max(0, s.BossWins-1)); rank > s.Weapon {
-		s.Weapon = rank
-		s.Message += " • " + f.data.WeaponByID(f.weapon(*s)).Name
-	} else if s.Wins%3 == 0 {
-		s.Potions++
+	if s.Wins%3 == 0 {
+		f.give("potion", 1)
+		s.Message += " • Potion"
 	}
 	if spec.Boss {
 		s.Message += " • " + f.rollGear("", 3)

@@ -65,12 +65,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
-	if site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" && site.Kind != "craft" {
+	if site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}
 	action := site.Kind
-	if action == "plant" && f.Progress.Growth == ripe {
-		action = "harvest"
+	if action == "plant" {
+		return option{ID: site.ID, Label: f.bedLabel(site.ID)}, true
 	}
 	if action == "herbs" {
 		action = "gather"
@@ -79,9 +79,6 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		if o.ID == action {
 			return o, true
 		}
-	}
-	if site.Kind == "craft" {
-		return option{ID: site.ID, Label: site.Name}, true
 	}
 	return option{}, false
 }
@@ -124,6 +121,10 @@ func (f *fieldSession) interact() {
 			}
 			f.gathering = ""
 		}
+		switch site.Kind {
+		case "merchant", "npc", "forge", "alchemy", "cook", "craft":
+			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "open"})
+		}
 		if f.questSite(site) {
 			return
 		}
@@ -132,7 +133,11 @@ func (f *fieldSession) interact() {
 			f.Progress.Message = "Nothing to use here yet."
 			return
 		}
-		if _, ok := f.economy.Nodes[site.ID]; ok || site.Kind == "plant" {
+		if site.Kind == "plant" {
+			f.tend(site.ID)
+			return
+		}
+		if _, ok := f.economy.Nodes[site.ID]; ok {
 			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "gather"})
 		}
 		if f.useFacility(site, action.ID) {
@@ -140,11 +145,7 @@ func (f *fieldSession) interact() {
 		}
 		size := f.Progress.Size
 		f.apply(&f.Progress, action.ID)
-		switch action.ID {
-		case "harvest":
-			f.Trades["Farming"] += 2
-			f.questItem("flax", 1)
-		case "gather":
+		if action.ID == "gather" {
 			f.Trades["Herbalism"]++
 			f.questItem("mint", 1)
 			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay

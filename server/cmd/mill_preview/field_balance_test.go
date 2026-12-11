@@ -9,7 +9,9 @@ func belfryTrial(t *testing.T, level int) (*fieldSession, *foeState) {
 	f.Progress.Wins = 7
 	f.Progress.Battles = 7
 	f.Progress.XP = (level - 1) * 24
-	f.Progress.Weapon = 3
+	f.Seed = 100
+	f.rollGear("stonecut", 1)
+	f.Equipment[0].Equipped = true
 	f.Progress.Weave = 2
 	f.rest(&f.Progress)
 	for i := range f.Foes {

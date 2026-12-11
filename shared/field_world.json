@@ -88,6 +88,8 @@
     {"id":"distillery","kind":"alchemy","name":"Juniper Apothecary","x":-25,"z":3},
     {"id":"hearth","kind":"cook","name":"Hearthvale Kitchen","x":-42,"z":2.5},
     {"id":"farm","kind":"plant","name":"Sunspool Fields","x":-43,"z":-36},
+    {"id":"orchard","kind":"plant","name":"Cider Row","x":-36,"z":-35},
+    {"id":"herbbed","kind":"plant","name":"Sage Terrace","x":-49,"z":-35},
     {"id":"farmer","kind":"npc","name":"Tess the Weaver","x":-54,"z":-35},
     {"id":"apiary","kind":"gather","name":"Honeycomb","x":-59,"z":-55},
     {"id":"apple","kind":"gather","name":"Wild apple","x":-62,"z":-0.5},

@@ -200,6 +200,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		dt = 0
 	}
 	f.last = now
+	f.grow()
 	f.events = []fieldEvent{}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.Leader = *c.Leader
@@ -253,7 +254,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 			f.gatherCast.Remaining -= dtGather
 		}
 	}
+	f.grow()
 	f.interact()
+	f.grow()
 	return f.frame(c.Init)
 }
 
@@ -313,6 +316,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 	}
 	f.economyFrame(&frame)
+	f.gardenFrame(&frame)
 	f.questFrame(&frame)
 	return frame
 }

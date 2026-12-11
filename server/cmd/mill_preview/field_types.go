@@ -123,6 +123,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	gardenView
 	Gathering string `json:"gathering"`
 	marketView
 	questView

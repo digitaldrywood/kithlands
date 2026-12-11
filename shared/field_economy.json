@@ -17,16 +17,32 @@
     {"id":"reed","name":"Night reed","icon":"herb","value":4,"description":"A marsh plant used in spellweaving."},
     {"id":"amber","name":"Amber","icon":"gem","value":10,"description":"An ancient stone suitable for a charm."},
     {"id":"moss","name":"Lantern nettle","icon":"herb","value":5,"description":"Reinforces healer robes."},
+    {"id":"pumpkin","name":"Golden squash","icon":"crop","value":5,"description":"Use in a hearty field stew or sell at the market."},
+    {"id":"sunroot","name":"Sunroot","icon":"herb","value":9,"description":"Farming specialty. Brew with moonblossom or set into a charm."},
+    {"id":"pumpkin_seed","name":"Squash seeds","icon":"crop","value":2,"description":"Plant in any open plot. Pick three golden squash."},
+    {"id":"blossom_seed","name":"Moonblossom seeds","icon":"herb","value":3,"description":"Requires Farming 2. Grow moonblossom at home."},
+    {"id":"sunroot_seed","name":"Sunroot seeds","icon":"herb","value":4,"description":"Requires Farming 3. Grow hard-to-find sunroot."},
     {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"A common river fish, best served with mint."}
   ],
   "effects":{
+    "Harvest":{"power":3,"armor":2,"duration":200},
+    "Equinox":{"power":4,"mana":2,"duration":210},
     "Ember":{"power":4,"duration":150},
     "Suncomb":{"power":6,"duration":180},
     "Well fed":{"armor":3,"duration":150},
     "Festival":{"armor":6,"duration":180},
     "Moonlight":{"mana":3,"duration":150}
   },
-  "vendor":{"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13},
+  "vendor":{"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13,"pumpkin_seed":7,"blossom_seed":9,"sunroot_seed":13},
+  "plots":{"plot":"flax","farm":"flax","herbbed":"sage","orchard":"apple"},
+  "seeds":[
+    {"id":"flax","name":"Flax","icon":"crop","description":"24s • Weave gear and brew potions.","duration":24,"level":1,"yield":1},
+    {"id":"sage","name":"Wild sage","icon":"herb","description":"30s • Gather two leaves for alchemy.","duration":30,"level":1,"yield":2},
+    {"id":"apple","name":"Russet apple","icon":"food","description":"45s • Pick two apples for cooking.","duration":45,"level":1,"yield":2},
+    {"id":"pumpkin","name":"Golden squash","icon":"crop","description":"50s • Grow three squash. Seeds sold at market.","stock":"pumpkin_seed","duration":50,"level":1,"yield":3},
+    {"id":"blossom","name":"Moonblossom","icon":"herb","description":"60s • Pick two flowers. Seeds sold at market.","stock":"blossom_seed","duration":60,"level":2,"yield":2},
+    {"id":"sunroot","name":"Sunroot","icon":"herb","description":"80s • Harvest two roots. Seeds sold at market.","stock":"sunroot_seed","duration":80,"level":3,"yield":2}
+  ],
   "nodes":{
     "mint":{"item":"mint","profession":"Herbalism","delay":25},
     "apiary":{"item":"honey","profession":"Farming","delay":65},
@@ -62,6 +78,9 @@
     {"id":"broth","name":"Mint broth · restore party","station":"cook","needs":{"brook":1,"mint":1},"output":"restore","profession":"Cooking","level":1},
     {"id":"fish","name":"Herbed trout · +3 armor","station":"cook","needs":{"trout":1,"sage":1},"output":"Well fed","profession":"Cooking","level":1},
     {"id":"pie","name":"Suncomb pie · +6 power","station":"cook","needs":{"honey":1,"apple":1},"output":"Suncomb","profession":"Cooking","level":2},
+    {"id":"stew","name":"Field stew · +3 power, +2 armor","station":"cook","needs":{"pumpkin":1,"sage":1},"output":"Harvest","profession":"Cooking","level":1},
+    {"id":"equinox","name":"Equinox · +4 power, mana regen","station":"alchemy","needs":{"sunroot":1,"blossom":1},"output":"Equinox","profession":"Alchemy","level":2},
+    {"id":"springseal","name":"Springtide seal","station":"craft","needs":{"sunroot":1,"flax":1,"honey":1},"output":"feather","profession":"Weaving","level":3},
     {"id":"pike","name":"Festival feast · +6 armor","station":"cook","needs":{"pike":1,"apple":1},"output":"Festival","profession":"Cooking","level":3}
   ],
   "equipment":[
@@ -72,7 +91,7 @@
     {"id":"lantern","name":"Lantern vestment","icon":"robe","slot":"body","role":"Healer","armor":3,"power":1},
     {"id":"night","name":"Night mantle","icon":"robe","slot":"body","role":"DPS","armor":2,"power":2},
     {"id":"linden","name":"Linden crook","icon":"staff","slot":"main_hand","role":"Healer","power":3},
-    {"id":"feather","name":"Goldfinch seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1},
+    {"id":"feather","name":"Springtide seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1},
     {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],

@@ -1,0 +1,188 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+type seedKind struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Icon        string  `json:"icon"`
+	Description string  `json:"description"`
+	Stock       string  `json:"stock"`
+	Duration    float64 `json:"duration"`
+	Yield       int     `json:"yield"`
+	Level       int     `json:"level"`
+	Quantity    int     `json:"quantity"`
+	CanPlant    bool    `json:"can_plant"`
+}
+
+type farmBed struct {
+	ID      string
+	Due     float64
+	Watered bool
+}
+type cropView struct {
+	ID        string  `json:"id"`
+	Plot      string  `json:"plot"`
+	Name      string  `json:"name"`
+	Icon      string  `json:"icon"`
+	Duration  float64 `json:"duration"`
+	Remaining float64 `json:"remaining"`
+	Ripe      bool    `json:"ripe"`
+	Watered   bool    `json:"watered"`
+}
+type gardenView struct {
+	Plot  string     `json:"plot"`
+	Crops []cropView `json:"crops"`
+	Seeds []seedKind `json:"seeds"`
+}
+
+func (f *fieldSession) seed(id string) seedKind {
+	for _, s := range f.economy.Seeds {
+		if s.ID == id {
+			return s
+		}
+	}
+	return seedKind{}
+}
+func (f *fieldSession) checkGarden() error {
+	for _, s := range f.economy.Seeds {
+		if s.ID == "" || s.Duration <= 0 || s.Yield <= 0 || s.Level < 1 || f.material(s.ID).ID == "" || s.Stock != "" && f.material(s.Stock).ID == "" {
+			return fmt.Errorf("invalid seed %q", s.ID)
+		}
+	}
+	for _, site := range f.world.Sites {
+		if site.Kind == "plant" {
+			s := f.seed(f.economy.Plots[site.ID])
+			if s.ID == "" || s.Level != 1 || s.Stock != "" {
+				return fmt.Errorf("invalid default seed for %q", site.ID)
+			}
+		}
+	}
+	return nil
+}
+
+// Mirror the camp bed into the Old Mill progress fields. Its introductory
+// crop can also mature after two chores or one victory, including old saves.
+func (f *fieldSession) grow() {
+	if f.Beds == nil {
+		f.Beds = map[string]farmBed{}
+	}
+	if f.Progress.Growth == 0 {
+		return
+	}
+	b, ok := f.Beds["plot"]
+	if !ok {
+		id := f.economy.Plots["plot"]
+		b = farmBed{ID: id, Due: f.Elapsed + f.seed(id).Duration}
+	}
+	if f.Progress.Growth == ripe {
+		b.Due = min(b.Due, f.Elapsed)
+	}
+	if b.Due <= f.Elapsed {
+		f.Progress.Growth = ripe
+	}
+	f.Beds["plot"] = b
+}
+func (f *fieldSession) freeBed() string {
+	best := 2.3
+	id := ""
+	for _, s := range f.world.Sites {
+		if s.Kind != "plant" {
+			continue
+		}
+		if _, ok := f.Beds[s.ID]; ok {
+			continue
+		}
+		if d := f.anchor().dist(s.point); d <= best && f.mesh.clear(f.anchor(), s.point) {
+			best = d
+			id = s.ID
+		}
+	}
+	return id
+}
+
+func (f *fieldSession) gardenFrame(v *fieldFrame) {
+	v.gardenView = gardenView{Plot: f.freeBed(), Seeds: []seedKind{}, Crops: []cropView{}}
+	for _, s := range f.economy.Seeds {
+		s.Quantity = -1
+		if s.Stock != "" {
+			s.Quantity = f.count(s.Stock)
+		}
+		s.CanPlant = !v.Combat && s.Quantity != 0 && v.Plot != "" && f.tradeLevel("Farming") >= s.Level
+		v.Seeds = append(v.Seeds, s)
+	}
+	for _, site := range f.world.Sites {
+		b, ok := f.Beds[site.ID]
+		if !ok {
+			continue
+		}
+		s := f.seed(b.ID)
+		v.Crops = append(v.Crops, cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered})
+	}
+}
+func (f *fieldSession) bedLabel(plot string) string {
+	b, ok := f.Beds[plot]
+	if !ok {
+		return "Plant " + f.seed(f.economy.Plots[plot]).Name
+	}
+	s := f.seed(b.ID)
+	if b.Due <= f.Elapsed {
+		return "Harvest " + s.Name
+	}
+	if !b.Watered {
+		return "Water " + s.Name
+	}
+	return fmt.Sprintf("%s • %.0fs", s.Name, b.Due-f.Elapsed)
+}
+
+func (f *fieldSession) sow(plot, id string) {
+	s := f.seed(id)
+	switch {
+	case plot == "" || f.Beds[plot].ID != "":
+		f.Progress.Message = "Stand by an empty plot first."
+	case s.ID == "" || f.tradeLevel("Farming") < s.Level:
+		f.Progress.Message = "Improve Farming to grow this crop."
+	case s.Stock != "" && !f.take(s.Stock, 1):
+		f.Progress.Message = "Buy seeds at the market."
+	default:
+		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + s.Duration}
+		if plot == "plot" {
+			f.Progress.Growth = 1
+		}
+		f.Progress.Message = fmt.Sprintf("%s planted • %.0fs • Water to speed growth.", s.Name, s.Duration)
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather"})
+		f.questItem("seed:"+id, 1)
+	}
+}
+
+func (f *fieldSession) tend(plot string) {
+	b, ok := f.Beds[plot]
+	if !ok {
+		f.sow(plot, f.economy.Plots[plot])
+		return
+	}
+	s := f.seed(b.ID)
+	if b.Due > f.Elapsed {
+		if !b.Watered {
+			b.Watered = true
+			b.Due = max(f.Elapsed, b.Due-s.Duration*.25)
+			f.Beds[plot] = b
+			f.dirty = true
+		}
+		f.Progress.Message = f.bedLabel(plot)
+	} else {
+		n := s.Yield + min(2, f.tradeLevel("Farming")/4)
+		f.give(s.ID, n)
+		f.Trades["Farming"] += 2
+		f.questItem("harvest:"+s.ID, n)
+		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +2", n, s.Name)
+		delete(f.Beds, plot)
+		if plot == "plot" {
+			f.Progress.Growth = 0
+		}
+	}
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather"})
+}

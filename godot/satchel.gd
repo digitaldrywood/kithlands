@@ -11,7 +11,12 @@ const MUTED := Color("b7c4cb")
 const BRASS := Color("94693b")
 const DEEP := Color("101821")
 const PAGES := {
-	"bag": "Satchel", "party": "Company", "craft": "Crafting", "shop": "Trade", "quests": "Journal"
+	"bag": "Satchel",
+	"party": "Company",
+	"craft": "Crafting",
+	"garden": "Garden",
+	"shop": "Trade",
+	"quests": "Journal"
 }
 const RARITY := {
 	"common": "ede2cf",
@@ -44,6 +49,7 @@ const CREST := preload("res://icons/scroll.svg")
 const FILTERS := {
 	"bag": ["All", "Gear", "Goods", "Worn"],
 	"craft": ["Recipes", "At station", "Professions"],
+	"garden": ["Seeds", "Crops"],
 	"shop": ["Buy", "Sell"],
 	"quests": ["All", "Open", "Complete"]
 }
@@ -266,6 +272,8 @@ func _source() -> Array:
 			return _array("party")
 		"quests":
 			return _array("quests")
+		"garden":
+			return _array("seeds" if category == 0 else "crops")
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
@@ -332,10 +340,22 @@ func _update() -> void:
 	items.clear()
 	for record in _source():
 		if _include(record):
-			var key := page + "/" + str(record.get("id", record.name))
+			var key := page + "/" + str(record.get("plot", record.get("id", record.name)))
 			items[key] = record
 	if not items.has(selection):
 		selection = "" if items.is_empty() else items.keys()[0]
+		if page == "quests" and category != 2:
+			for key in items:
+				var q: Dictionary = items[key]
+				if q.action.begins_with("quest:"):
+					selection = key
+					break
+				if (
+					not q.done
+					and (items[selection].done or (q.ready and not items[selection].ready))
+				):
+					selection = key
+			call_deferred("_reveal_selection")
 	for key in rows.keys():
 		if not items.has(key):
 			list.remove_child(rows[key])
@@ -373,12 +393,19 @@ func _update() -> void:
 		illustration.texture = ART.bag
 		subtitle.text = ""
 		var message := "Nothing here yet. Explore the Vale or change the filter."
+		if page == "garden":
+			message = "Choose a seed near an open plot to start a crop."
 		if page == "shop" and not state.get("vendor", false):
 			message = "Visit a merchant to trade."
 		if page == "craft" and category == 1 and not state.get("station", ""):
 			message = "Visit a crafting station or browse all recipes."
 		_set_text(message)
 		_action("", "")
+
+
+func _reveal_selection() -> void:
+	if rows.has(selection):
+		scroll.ensure_control_visible(rows[selection])
 
 
 func _art(e: Dictionary) -> Texture2D:
@@ -392,7 +419,7 @@ func _art(e: Dictionary) -> Texture2D:
 
 
 func _color(e: Dictionary) -> Color:
-	if e.get("ready", false):
+	if e.get("ready", false) or e.get("ripe", false):
 		return GOLD
 	return Color(RARITY.get(e.get("rarity", ""), "eee5d0"))
 
@@ -411,10 +438,21 @@ func _subtitle(e: Dictionary) -> String:
 			)
 		"shop":
 			return "%d gold    ·    %s" % [e.value, "Buy" if category == 0 else "Sell one"]
-	return _inventory_subtitle(e)
+	return _goods_subtitle(e)
 
 
-func _inventory_subtitle(e: Dictionary) -> String:
+func _goods_subtitle(e: Dictionary) -> String:
+	if page == "garden":
+		if category == 0:
+			return (
+				"Farming Lv %d    ·    %s"
+				% [e.level, "Unlimited" if e.quantity < 0 else "%d in bag" % e.quantity]
+			)
+		return (
+			str(e.plot).capitalize()
+			+ "   ·   "
+			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
+		)
 	if e.slot:
 		return (
 			"%s    ·    %s    ·    %s"
@@ -509,6 +547,25 @@ func _detail(e: Dictionary) -> void:
 					"Craft" if e.can_make else "Requirements unmet",
 					here and e.can_make
 				)
+		"garden":
+			if category == 0:
+				lines.append(e.description)
+				var plot: String = state.get("plot", "")
+				lines.append(
+					(
+						"Plot    " + plot.capitalize()
+						if plot
+						else "Stand near an open plot to sow seeds."
+					)
+				)
+				if e.quantity == 0:
+					lines.append("Buy seeds at the market.")
+				_action("seed:" + e.id, "Plant", e.can_plant and not plot.is_empty())
+			else:
+				var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
+				lines.append("Growth    %d%%" % floori(100 * percent))
+				lines.append("Ready to gather." if e.ripe else "Return when the crop is ripe.")
+				_action("use:" + e.plot, "Harvest" if e.ripe else "Visit plot")
 		_:
 			lines.append(e.description)
 			if e.slot:
