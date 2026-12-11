@@ -23,7 +23,7 @@ cream = pigment("Pear", "da9368")
 umber = pigment("Umber", "ae6141")
 
 
-def face(cowl, skin, hair, healer):
+def face(cowl, skin, hair, healer, custom=False):
     cowl.rings(
         skin,
         (0, 1.561, 0.038, 0.048, 0.044),
@@ -54,6 +54,8 @@ def face(cowl, skin, hair, healer):
                 if healer
                 else (dark if i % 2 == 0 else ash)
             )
+            if custom:
+                col = hair
             cowl.rod(
                 col,
                 (x * 0.074, 1.805, z * 0.09 - 0.012),
@@ -128,11 +130,11 @@ def leaf_crown(cowl):
             )
 
 
-def mantle(root, healer):
+def mantle(root, healer, style=None):
     cloth = Part("Mantle", (0, 1.51, -0.117), root)
 
     def fold(u, v):
-        drape = 0.97 if healer else 1.17
+        drape = style.length if style else (0.97 if healer else 1.17)
         hem = 0.23 * abs(u) if healer else -0.1 * abs(u)
         return (
             u * (0.19 + 0.16 * v),
@@ -149,6 +151,8 @@ def mantle(root, healer):
                 if healer
                 else (poppy if abs(a) > 0.56 else garnet)
             )
+            if style:
+                color = style.trim if abs(a) > 0.66 else style.main
             if j == 15 or i in (0, 27):
                 color = linen if healer else ash
             if j == 14 or i in (1, 26):
@@ -157,6 +161,9 @@ def mantle(root, healer):
             cloth.face(color, *corners)
             lining = [(x, y, z + 0.006) for x, y, z in reversed(corners)]
             cloth.face(pine if healer else ash, *lining)
+    if style:
+        style.medallion(cloth, fold)
+        return
     if not healer:
         for sign in (-1, 1):
             for i in range(3):
@@ -179,12 +186,20 @@ def mantle(root, healer):
     cloth.oval(jade, *fold(0, 0.209), 0.033, 0.055, 0.036, 8)
 
 
-def companion(healer):
+def companion(healer, style=None):
     root = Part("Traveler", (0, 0, 0))
     main, trim, base, gleam = (
         (linen, moss, pine, jade) if healer else (garnet, poppy, soot, torch)
     )
     skin = cream if healer else umber
+    if style:
+        main, trim, base, gleam, skin = (
+            style.main,
+            style.trim,
+            style.base,
+            style.gleam,
+            style.skin,
+        )
     root.rings(
         [gold, trim, main, main, base, gold, main, main, trim],
         (0, 0.665, 0, 0.254, 0.187),
@@ -244,7 +259,9 @@ def companion(healer):
             (x * 1.22, 1.165, -0.024, 0.082, 0.082),
         )
         wrist.oval(leather, x * 1.31, 0.861, 0.104, 0.06, 0.079, 0.066)
-        if s == 1:
+        if style:
+            style.outfit(arm, wrist, s)
+        elif s == 1:
             # A suspended seed or ember and its orbiting golden sparks.
             wrist.oval(gleam, 0.38, 0.823, 0.241, 0.071, 0.091, 0.071, 8)
             for i in range(6):
@@ -260,6 +277,12 @@ def companion(healer):
                     6,
                 )
     head = Part("Cowl", (0, 1.555, 0), root)
+    if style:
+        face(head, skin, style.hair, healer, True)
+        style.finish(head, root)
+        mantle(root, healer, style)
+        export(style.name)
+        return
     face(head, skin, sand if healer else dark, healer)
     if healer:
         leaf_crown(head)
@@ -269,5 +292,6 @@ def companion(healer):
     export("healer" if healer else "dps")
 
 
-companion(False)
-companion(True)
+if __name__ == "__main__":
+    companion(False)
+    companion(True)

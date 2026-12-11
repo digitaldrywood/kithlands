@@ -9,6 +9,12 @@ signal journal
 signal cycle_target
 
 const ICONS := {
+	"ward": preload("res://icons/ward.svg"),
+	"chain": preload("res://icons/chain.svg"),
+	"barrier": preload("res://icons/barrier.svg"),
+	"frost": preload("res://icons/frost.svg"),
+	"bloom": preload("res://icons/bloom.svg"),
+	"leech": preload("res://icons/leech.svg"),
 	"slash": preload("res://icons/slash.svg"),
 	"guard": preload("res://icons/guard.svg"),
 	"spark": preload("res://icons/spark.svg"),
@@ -30,6 +36,17 @@ const CRESTS := [
 	preload("res://icons/ember.svg"),
 	preload("res://icons/sage.svg")
 ]
+const PORTRAITS := {
+	"alden": CRESTS[0],
+	"rook": CRESTS[1],
+	"mira": CRESTS[2],
+	"brin": preload("res://icons/brin.svg"),
+	"kest": preload("res://icons/kest.svg"),
+	"fenn": preload("res://icons/fenn.svg"),
+	"vara": preload("res://icons/vara.svg"),
+	"oren": preload("res://icons/oren.svg"),
+	"sol": preload("res://icons/sol.svg"),
+}
 const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
 var hotkeys: Array[Button] = []
@@ -171,7 +188,9 @@ func refresh(data: Dictionary) -> void:
 		notify(data.message)
 	info = data
 	tracked = {}
-	if info.get("quests"):
+	if info.get("story") and info.story.get("id", ""):
+		tracked = info.story
+	elif info.get("quests"):
 		for quest in info.quests:
 			if quest.done:
 				continue
@@ -360,7 +379,7 @@ func _member(i: int) -> void:
 	var accent: Color = ACCENTS[i]
 	_box(r, GOLD if b.is_hovered() or info.leader == i else BRASS)
 	var crest := Rect2(x + 6, y + 6, 52, 52)
-	sheet.draw_texture_rect(CRESTS[i], crest, false)
+	sheet.draw_texture_rect(PORTRAITS.get(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
 	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
 	if info.leader == i:
@@ -529,7 +548,7 @@ func _guide() -> void:
 		return
 	var objective: String = info.objective
 	if not tracked.is_empty():
-		objective = tracked.label if tracked.ready else tracked.objective
+		objective = tracked.label if tracked.get("ready", false) else tracked.objective
 		objective = str(tracked.progress).replace(" ", "") + "    " + objective
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
 	var next := ""
@@ -545,7 +564,10 @@ func _guide() -> void:
 	_text(area, next.strip_edges(), 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	area.position.y += 35
 	var hint := PackedStringArray()
-	if touch:
+	if info.get("story") and info.story.get("id", "") and not foe:
+		hint.append("Open the journal to find the next")
+		hint.append("goal or leave this mission.")
+	elif touch:
 		hint.append("Drag the stick or tap to travel.")
 		hint.append("Tap enemies to focus attacks." if foe else "Tap a name to visit or gather.")
 		hint.append("Tap the map or bag to explore.")
@@ -556,7 +578,7 @@ func _guide() -> void:
 	else:
 		hint.append("Click or WASD to travel")
 		hint.append("Click names to visit    ·    E   Interact")
-		hint.append("M   Map    ·    B   Bag    ·    Tab   Target")
+		hint.append("M   Map    ·    B   Bag    ·    R   Roster")
 	for line in hint:
 		if touch and area.end.y > joystick.position.y - 4:
 			break
@@ -593,7 +615,15 @@ func _paint() -> void:
 		)
 	_hotbar()
 	_cast(Rect2(w * 0.5 - 153, h - 135, 306, 25), info, Color("346ab3"))
-	if not collapsed and tracked and not foe and not info.cast and hovered < 0 and toast_left <= 0:
+	if (
+		not collapsed
+		and tracked
+		and tracked.objective != info.objective
+		and not foe
+		and not info.cast
+		and hovered < 0
+		and toast_left <= 0
+	):
 		_text(Rect2(w * 0.5 - 280, h - 137, 560, 26), info.objective, 16, GOLD)
 	if toast_left > 0 and toast and hovered < 0:
 		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)

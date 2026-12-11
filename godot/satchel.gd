@@ -12,7 +12,8 @@ const BRASS := Color("94693b")
 const DEEP := Color("101821")
 const PAGES := {
 	"bag": "Satchel",
-	"party": "Company",
+	"party": "Party",
+	"roster": "Roster",
 	"craft": "Crafting",
 	"garden": "Garden",
 	"shop": "Trade",
@@ -40,13 +41,22 @@ const ART := {
 	"herb": preload("res://items/herb.svg"),
 	"crop": preload("res://items/crop.svg"),
 	"bag": preload("res://icons/bag.svg"),
-	"vanguard": preload("res://icons/vanguard.svg"),
-	"ember": preload("res://icons/ember.svg"),
-	"sage": preload("res://icons/sage.svg"),
 }
-const PORTRAITS := ["vanguard", "ember", "sage"]
+const LAND := {
+	"alden": preload("res://icons/alden_land.svg"),
+	"rook": preload("res://icons/rook_land.svg"),
+	"mira": preload("res://icons/mira_land.svg"),
+	"brin": preload("res://icons/brin_land.svg"),
+	"kest": preload("res://icons/kest_land.svg"),
+	"fenn": preload("res://icons/fenn_land.svg"),
+	"vara": preload("res://icons/vara_land.svg"),
+	"oren": preload("res://icons/oren_land.svg"),
+	"sol": preload("res://icons/sol_land.svg"),
+}
+const HUD := preload("res://field_hud.gd")
 const CREST := preload("res://icons/scroll.svg")
 const FILTERS := {
+	"roster": ["Hero stories", "Contracts"],
 	"bag": ["All", "Gear", "Goods", "Worn"],
 	"craft": ["Recipes", "At station", "Professions"],
 	"garden": ["Seeds", "Crops"],
@@ -67,14 +77,17 @@ var coins := Label.new()
 var notice := Label.new()
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
-var list := VBoxContainer.new()
+var list := GridContainer.new()
 var details := Panel.new()
+var panorama := TextureRect.new()
 var illustration := TextureRect.new()
 var heading := Label.new()
 var subtitle := Label.new()
 var lore := RichTextLabel.new()
 var action := Button.new()
 var action_id := ""
+var secondary := Button.new()
+var secondary_id := ""
 var rows: Dictionary = {}
 var items: Dictionary = {}
 var highlight := StyleBoxFlat.new()
@@ -151,9 +164,16 @@ func _ready() -> void:
 	scroll.add_child(list)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 5)
+	list.add_theme_constant_override("h_separation", 6)
+	list.add_theme_constant_override("v_separation", 5)
 	details.add_theme_stylebox_override("panel", _plate(Color("0c121a"), BRASS))
-	for control in [illustration, heading, subtitle, lore, action]:
+	panorama.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	panorama.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panorama.hide()
+	for l in [heading, subtitle]:
+		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_color_override("font_outline_color", Color("0c1018"))
+	for control in [panorama, illustration, heading, subtitle, lore, action, secondary]:
 		details.add_child(control)
 	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -167,17 +187,29 @@ func _ready() -> void:
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)
 	lore.add_theme_constant_override("line_separation", 2)
-	_button(action, "", _perform)
+	_button(secondary, "", _perform.bind(true))
+	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
-func _perform() -> void:
-	if action_id:
-		ordered.emit(action_id)
-		if action_id.begins_with("use:"):
+func _perform(alternate: bool) -> void:
+	var id := secondary_id if alternate else action_id
+	if id:
+		ordered.emit(id)
+		if id.begins_with("use:") or id.begins_with("story:") or id.begins_with("contract:"):
 			handle_escape()
+
+
+func _place_actions() -> void:
+	var w := details.size.x - 42
+	var h := details.size.y
+	if secondary.visible and action.visible:
+		w = (w - 10) * 0.5
+	_place(action, 21, h - 68, w, 47)
+	_place(secondary, details.size.x - 21 - w, h - 68, w, 47)
+	lore.size.y = h - (201 if action.visible or secondary.visible else 138)
 
 
 func handle_escape() -> void:
@@ -215,11 +247,12 @@ func _layout() -> void:
 		_place(details, 478, 125, w - 498, h - 183)
 	var dw := details.size.x
 	var dh := details.size.y
+	_place(panorama, 2, 2, dw - 4, 100)
 	_place(illustration, 20, 19, 74, 74)
 	_place(heading, 108, 9, dw - 122, 56)
 	_place(subtitle, 108, 68, dw - 122, 26)
 	_place(lore, 22, 112, dw - 40, dh - 201)
-	_place(action, 21, dh - 68, dw - 42, 47)
+	_place_actions()
 	_place(notice, 20, h - 48, w - 40, 36)
 
 
@@ -227,6 +260,7 @@ func show_page(id: String) -> void:
 	if not PAGES.has(id):
 		return
 	page = id
+	list.columns = 3 if page == "roster" else 1
 	show()
 	_layout()
 	title.text = PAGES[page]
@@ -241,7 +275,9 @@ func show_page(id: String) -> void:
 		_button(b, name, _filter.bind(filters.get_child_count()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		filters.add_child(b)
-	_filter(1 if page == "craft" and state.get("station", "") else 0)
+	var at_station: bool = page == "craft" and state.get("station", "") != ""
+	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
+	_filter(1 if at_station or mission else 0)
 
 
 func _filter(index: int) -> void:
@@ -266,20 +302,28 @@ func _array(key: String) -> Array:
 	return entries if entries is Array else []
 
 
+func _story() -> Dictionary:
+	var story = state.get("story")
+	return story if story and story.get("id", "") else {}
+
+
 func _source() -> Array:
 	match page:
-		"party":
-			return _array("party")
 		"quests":
+			var story := _story()
+			if story:
+				var entry := story.duplicate()
+				entry.merge({"ready": false, "done": false, "prologue": true})
+				return [entry] + _array("quests")
 			return _array("quests")
 		"garden":
 			return _array("seeds" if category == 0 else "crops")
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
-			if category == 0:
-				return _array("shop")
-	return _array("inventory")
+			return _array("shop" if category == 0 else "inventory")
+	var key := "contracts" if page == "roster" and category == 1 else page
+	return _array("inventory" if key == "bag" else key)
 
 
 func _include(record: Dictionary) -> bool:
@@ -307,6 +351,7 @@ func _row(key: String) -> Button:
 	_button(b, "", _select.bind(key))
 	b.custom_minimum_size = Vector2(0, 69)
 	list.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var icon := TextureRect.new()
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -321,6 +366,20 @@ func _row(key: String) -> Button:
 		caption.offset_right = -12
 		caption.offset_top = 7 + i * 28
 		caption.offset_bottom = 35 + i * 28
+	if page == "roster":
+		b.custom_minimum_size = Vector2(0, 122)
+		icon.anchor_left = 0.5
+		icon.anchor_right = 0.5
+		_place(icon, -33, 4, 66, 66)
+		icon.offset_left = -33
+		icon.offset_right = 33
+		for i in 2:
+			var l := b.get_child(i + 1) as Label
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.offset_left = 3
+			l.offset_right = -3
+			l.offset_top = 68 + i * 24
+			l.offset_bottom = 94 + i * 24
 	return b
 
 
@@ -344,10 +403,12 @@ func _update() -> void:
 			items[key] = record
 	if not items.has(selection):
 		selection = "" if items.is_empty() else items.keys()[0]
+		if page == "roster" and _story() and items.has("roster/" + _story().id):
+			selection = "roster/" + _story().id
 		if page == "quests" and category != 2:
 			for key in items:
 				var q: Dictionary = items[key]
-				if q.action.begins_with("quest:"):
+				if q.get("prologue", false) or q.action.begins_with("quest:"):
 					selection = key
 					break
 				if (
@@ -377,6 +438,26 @@ func _update() -> void:
 		row.get_child(1).text = entry.name
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
+		if page == "roster":
+			if category == 1:
+				row.get_child(1).text = _hero(entry.id).get("name", entry.name)
+				row.get_child(2).text = (
+					"Tier %d  ·  %s"
+					% [
+						entry.tier,
+						"Active" if entry.active else ("Ready" if entry.available else "Locked")
+					]
+				)
+			else:
+				row.get_child(2).text = (
+					entry.role
+					+ (
+						"  ·  Active"
+						if entry.active
+						else ("  ·  Ready" if entry.available else "  ·  Story")
+					)
+				)
+			row.get_child(0).modulate = Color.WHITE if entry.available else Color("bdb7bc")
 		row.tooltip_text = entry.name + "\n" + _hint(entry)
 		if key == selection:
 			heading.text = entry.name
@@ -387,6 +468,7 @@ func _update() -> void:
 			_detail(entry)
 		index += 1
 	if items.is_empty():
+		panorama.hide()
 		heading.tooltip_text = ""
 		heading.add_theme_color_override("font_color", PAPER)
 		heading.text = "No entries"
@@ -401,6 +483,7 @@ func _update() -> void:
 			message = "Visit a crafting station or browse all recipes."
 		_set_text(message)
 		_action("", "")
+		secondary.hide()
 
 
 func _reveal_selection() -> void:
@@ -410,7 +493,9 @@ func _reveal_selection() -> void:
 
 func _art(e: Dictionary) -> Texture2D:
 	if page == "party":
-		return ART[PORTRAITS[int(e.id)]]
+		return HUD.PORTRAITS.get(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
+	if page == "roster" or e.get("prologue", false):
+		return HUD.PORTRAITS.get(e.id, ART.charm)
 	if page == "quests":
 		return ART.charm
 	if page == "craft":
@@ -419,7 +504,7 @@ func _art(e: Dictionary) -> Texture2D:
 
 
 func _color(e: Dictionary) -> Color:
-	if e.get("ready", false) or e.get("ripe", false):
+	if e.get("active", false) or e.get("ready", false) or e.get("ripe", false):
 		return GOLD
 	return Color(RARITY.get(e.get("rarity", ""), "eee5d0"))
 
@@ -429,12 +514,17 @@ func _subtitle(e: Dictionary) -> String:
 		"party":
 			return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), state.level]
 		"quests":
-			return "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+			return (
+				("Contract" if state.get("contract_id", "") else "Hero story")
+				if e.get("prologue", false)
+				else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+			)
 		"craft":
 			if category == 2:
 				return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
 			return (
-				"%s    ·    Lv %d    ·    %s" % [e.profession, e.level, str(e.station).capitalize()]
+				"%s    ·    Lv %d    ·    %s"
+				% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]
 			)
 		"shop":
 			return "%d gold    ·    %s" % [e.value, "Buy" if category == 0 else "Sell one"]
@@ -442,6 +532,10 @@ func _subtitle(e: Dictionary) -> String:
 
 
 func _goods_subtitle(e: Dictionary) -> String:
+	if page == "roster":
+		if category == 1:
+			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
+		return e.title + "   ·   " + e.role
 	if page == "garden":
 		if category == 0:
 			return (
@@ -496,18 +590,123 @@ func _delta(n: int) -> String:
 	return "[color=%s]%+d[/color]" % ["#8de0b2" if n >= 0 else "#ff9684", n]
 
 
+func _alternate(id: String, caption: String) -> void:
+	secondary_id = id
+	secondary.text = caption
+	secondary.show()
+
+
+func _hero(id: String) -> Dictionary:
+	for hero in _array("roster"):
+		if hero.id == id:
+			return hero
+	return {}
+
+
+func _leave_mission() -> void:
+	if state.get("contract_id", ""):
+		_alternate("contract:leave", "Leave contract")
+	else:
+		_alternate("story:leave", "Leave story")
+
+
+func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
+	if e.active and _story():
+		_story_choices(_story(), lines)
+		return
+	var hero := _hero(e.id)
+	lines.append(
+		"[color=#f3ce87]%s   ·   %s[/color]" % [hero.get("homeland", ""), hero.get("name", "")]
+	)
+	lines.append(e.description)
+	lines.append("[color=#f3ce87]Goal[/color]   " + e.objective)
+	lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	if e.bonus:
+		lines.append("[color=#f3ce87]Bonus[/color]   " + e.bonus)
+	if _story():
+		_leave_mission()
+		return
+	if not e.available:
+		lines.append("Complete this hero’s story and assemble a party of three.")
+	if not state.get("can_swap", false):
+		lines.append("Visit camp or an inn to take a contract.")
+	_action("contract:" + e.id, "Begin contract", e.available and state.get("can_swap", false))
+
+
+func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
+	if hero.get("homeland", ""):
+		lines.append("[color=#f3ce87]%s[/color]    ·    %s" % [hero.homeland, hero.ancestry])
+		lines.append("[color=#d4dedc]" + hero.culture + "[/color]")
+
+
+func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
+	lines.append(story.description)
+	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
+	if not state.get("contract_id", ""):
+		lines.append("You keep your progress if you leave.")
+	for hero in _array("roster"):
+		if hero.id == story.id:
+			_heritage(hero, lines)
+			break
+	if story.action and not story.action.ends_with(":leave"):
+		_action(story.action, story.label)
+	_leave_mission()
+
+
+func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
+	var story := _story()
+	if story and story.id == e.id:
+		_story_choices(story, lines)
+		return
+	_heritage(e, lines)
+	lines.append("[color=#f3ce87]Signature    " + e.signature + "[/color]")
+	lines.append(e.description)
+	if story:
+		lines.append("Leave the current mission to play a story.")
+		_leave_mission()
+		return
+	if e.active:
+		lines.append("In your party.")
+	elif not e.available:
+		lines.append("Complete this story to unlock " + e.name + ".")
+	elif state.get("can_swap", false):
+		var slot := "Join party"
+		for m in _array("party"):
+			if m.role == e.role:
+				slot = "Replace " + m.name
+		_alternate("swap:" + e.id, slot)
+	if not state.get("can_swap", false):
+		lines.append("Visit camp or an inn to begin a story or change the party.")
+	_action("story:" + e.id, "Play story", state.get("can_swap", false))
+
+
 func _detail(e: Dictionary) -> void:
 	action_id = ""
+	secondary_id = ""
 	var lines := PackedStringArray()
+	var hero_page: bool = page == "roster" or e.get("prologue", false)
+	var landscape = LAND.get(e.get("id", ""))
+	panorama.visible = hero_page and landscape != null
+	if panorama.visible:
+		panorama.texture = landscape
+	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page else 18)
 	match page:
+		"roster":
+			if category == 1:
+				_contract_details(e, lines)
+			else:
+				_hero_details(e, lines)
 		"quests":
-			if state.get("dialogue", ""):
-				lines.append("[i]" + state.dialogue + "[/i]")
-			lines.append(e.description)
-			lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
-			lines.append("Reward    " + e.reward)
-			if e.action:
-				_action(e.action, e.label)
+			if e.get("prologue", false):
+				_story_choices(e, lines)
+			else:
+				if state.get("dialogue", "") and state.dialogue != e.description:
+					lines.append("[i]" + state.dialogue + "[/i]")
+				lines.append(e.description)
+				lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
+				lines.append("Reward    " + e.reward)
+				if e.action:
+					_action(e.action, e.label)
 		"party":
 			lines.append(
 				"Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana]
@@ -540,7 +739,10 @@ func _detail(e: Dictionary) -> void:
 				var here: bool = e.station == state.get("station", "")
 				if not here:
 					lines.append(
-						"Visit the %s station to make this recipe." % str(e.station).capitalize()
+						(
+							"Visit %s to make this recipe."
+							% e.get("station_name", str(e.station).capitalize())
+						)
 					)
 				_action(
 					"make:" + e.id,
@@ -550,6 +752,8 @@ func _detail(e: Dictionary) -> void:
 		"garden":
 			if category == 0:
 				lines.append(e.description)
+				if e.get("duration", 0):
+					lines.append("Growth    %d s     ·     Yield    %d+" % [e.duration, e.yield])
 				var plot: String = state.get("plot", "")
 				lines.append(
 					(
@@ -564,8 +768,18 @@ func _detail(e: Dictionary) -> void:
 			else:
 				var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
 				lines.append("Growth    %d%%" % floori(100 * percent))
-				lines.append("Ready to gather." if e.ripe else "Return when the crop is ripe.")
-				_action("use:" + e.plot, "Harvest" if e.ripe else "Visit plot")
+				var watered: bool = e.get("watered", false)
+				lines.append(
+					(
+						"Ready to gather."
+						if e.ripe
+						else ("Watered" if watered else "Water this planting to speed its growth.")
+					)
+				)
+				_action(
+					"use:" + e.plot,
+					"Harvest" if e.ripe else ("Visit plot" if watered else "Water crop")
+				)
 		_:
 			lines.append(e.description)
 			if e.slot:
@@ -603,5 +817,7 @@ func _detail(e: Dictionary) -> void:
 				)
 	if action_id.is_empty():
 		action.hide()
-	lore.size.y = details.size.y - (201 if action.visible else 138)
-	_set_text("\n\n".join(lines))
+	if secondary_id.is_empty():
+		secondary.hide()
+	_place_actions()
+	_set_text(("\n" if hero_page else "\n\n").join(lines))

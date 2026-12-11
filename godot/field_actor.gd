@@ -22,13 +22,24 @@ var gathering := false
 var warning: MeshInstance3D
 
 
+static func model(info: Dictionary) -> String:
+	if info.has("kind"):
+		return info.kind
+	var id: String = info.hero_id
+	return {"alden": "hero", "rook": "dps", "mira": "healer"}.get(id, id)
+
+
 func spawn(info: Dictionary, enemy: bool) -> void:
 	hostile = enemy
-	kind = info.kind if enemy else ["hero", "dps", "healer"][int(info.id)]
+	kind = model(info)
 	actor_id = info.id
 	anchor_height = HEIGHTS.get(kind, 2.36)
 	rig = load("res://assets/%s.glb" % kind).instantiate()
 	add_child(rig)
+	rig.scale = Vector3.ONE * {"brin": 0.84, "sol": 1.09, "fenn": 0.89, "oren": 1.03}.get(kind, 1.0)
+	if kind == "brin":
+		rig.scale.x = 1.2
+		rig.scale.z = 1.15
 	body = rig.find_child("Beast", true, false)
 	phase = float(hash(actor_id) % 777)
 	goal = Vector3(info.x, 0, info.z)

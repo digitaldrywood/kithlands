@@ -147,6 +147,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				atlas.toggle()
 			KEY_J:
 				show_bag("quests")
+			KEY_R:
+				show_bag("roster")
 			KEY_C:
 				show_bag("party")
 			KEY_K:
@@ -195,7 +197,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if target:
 		link.intent.target = target
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			navigate(Vector2(actors[target].position.x, actors[target].position.z))
+			order("engage:" + target)
 		return
 	var site: String = ""
 	nearest = 47.0 / lens
@@ -271,10 +273,17 @@ func receive(data: Dictionary) -> void:
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:
 			enemy_focus = point(e)
+	for id in actors.keys():
+		if not actors[id].hostile and int(id) >= data.party.size():
+			actors[id].queue_free()
+			actors.erase(id)
 	for group in [data.party, data.enemies]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
 			var dist := point(entity).distance_to(hero)
+			if actors.has(entity.id) and actors[entity.id].kind != Actor.model(entity):
+				actors[entity.id].queue_free()
+				actors.erase(entity.id)
 			if not actors.has(entity.id):
 				var actor := Actor.new()
 				add_child(actor)
@@ -348,7 +357,15 @@ func play_event(hit: Dictionary) -> void:
 		for site in world.sites:
 			if site.id == hit.target:
 				bag.show_page(
-					{"npc": "quests", "merchant": "shop", "plant": "garden"}.get(site.kind, "craft")
+					(
+						{
+							"npc": "quests",
+							"merchant": "shop",
+							"plant": "garden",
+							"recruit": "roster"
+						}
+						. get(site.kind, "craft")
+					)
 				)
 				break
 		return

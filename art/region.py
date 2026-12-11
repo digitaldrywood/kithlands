@@ -946,6 +946,7 @@ def vault():
     export("region_vault")
 
 
-kit()
-ground()
-vault()
+if __name__ == "__main__":
+    kit()
+    ground()
+    vault()

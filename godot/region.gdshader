@@ -5,6 +5,7 @@ uniform float wet;
 uniform bool foliage;
 uniform bool timber;
 uniform bool ground;
+uniform bool pool;
 uniform vec3 subject;
 varying vec3 position;
 varying vec3 axis;
@@ -34,5 +35,14 @@ void fragment(){
 	SPECULAR=0.15+0.23*sheen;
 	if (COLOR.r>0.98 && COLOR.g>0.35) EMISSION=vec3(1.0,0.46,0.07)*0.9;
 	else if(COLOR.g>0.75 && COLOR.b>0.67) EMISSION=vec3(0.04,0.62,0.67)*0.74;
+	if(pool){
+		EMISSION=vec3(0.0);
+		vec2 flow=position.xz*vec2(0.24,0.75);
+		float ripples=texture(grain,flow+vec2(TIME*0.08,-TIME*0.17)).r;
+		float caustic=texture(grain,flow*0.53+vec2(-TIME*0.08,TIME*0.03)).r;
+		ALBEDO=mix(vec3(0.009,0.052,0.076),vec3(0.08,0.44,0.46),smoothstep(0.34,0.78,ripples*0.6+caustic*0.4));
+		ROUGHNESS=0.38;
+		SPECULAR=0.09;
+	}
 	if(!FRONT_FACING) NORMAL = -NORMAL;
 }

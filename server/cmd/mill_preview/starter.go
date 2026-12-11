@@ -9,9 +9,12 @@ import (
 )
 
 type storyDef struct {
-	ID, Name, Intro string
-	Steps           [][3]string
-	Start           point
+	ID, Name, Intro           string
+	Resident, Model, Greeting string
+	Points                    []point
+	Roads                     [][2]int
+	Steps                     [][3]string
+	Start                     point
 }
 type fieldStories struct {
 	Chapters map[string]int `json:"chapters,omitempty"`
@@ -32,10 +35,6 @@ type storyCard struct {
 func (d storyDef) stepID(i int) string { return fmt.Sprintf("origin_%s_%d", d.ID, i) }
 func (f *fieldSession) initStories(dir string) error {
 	var book struct {
-		Layout []struct {
-			fieldRect
-			ID string
-		}
 		Stories []storyDef
 	}
 	b, err := os.ReadFile(filepath.Join(dir, "field_origins.json"))
@@ -66,35 +65,47 @@ func (f *fieldSession) initStories(dir string) error {
 		buf, _ := json.Marshal(item)
 		return buf
 	}
-	coords := []point{{-22, 3}, {0, 0}, {0, -25}, {0, 25}, {25, 0}}
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
-		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != len(coords) {
+		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
 		}
 		seen[d.ID] = true
 		center := point{-300 - 100*float64(i), 0}
 		origins = append(origins, tile(d.ID, d.ID, d.Name, "", center, 72, 72))
-		project := func(p point) point {
-			if i%3 == 2 {
-				p.Z = -p.Z
+		for j, p := range d.Points {
+			key := fmt.Sprintf("room_%d", j)
+			if j == 0 {
+				key = "refuge"
+			} else if j == 4 {
+				key = "summit"
 			}
-			for range i % 4 {
-				p = point{-p.Z, p.X}
-			}
-			return center.add(p)
+			areas = append(areas, tile(d.ID+"_"+key, d.ID, d.Name, "", center.add(p), 14, 14))
 		}
-		for _, a := range book.Layout {
-			w, depth := a.W, a.D
-			if i%2 != 0 {
-				w, depth = depth, w
+		for j, road := range d.Roads {
+			if road[0] < 0 || road[1] < 0 || road[0] >= len(d.Points) || road[1] >= len(d.Points) {
+				return fmt.Errorf("invalid origin road %s", d.ID)
 			}
-			areas = append(areas, tile(d.ID+"_"+a.ID, d.ID, d.Name, "", project(a.point), w, depth))
+			a, b := d.Points[road[0]], d.Points[road[1]]
+			width, depth := a.dist(b), 5.0
+			if a.X == b.X {
+				width, depth = depth, width
+			} else if a.Z != b.Z {
+				return fmt.Errorf("diagonal origin road %s", d.ID)
+			}
+			areas = append(areas, tile(fmt.Sprintf("%s_path_%d", d.ID, j), d.ID, d.Name, "", center.add(a.add(b).mul(.5)), width, depth))
 		}
-		d.Start = project(point{-26, 0})
-		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", project(point{-29, 1}), 0, 0))
+		hearth := center.add(d.Points[0])
+		d.Start = hearth.add(point{-1, 0})
+		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))
+		resident := hearth.add(point{2, -4})
+		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
+		sites = append(sites, person)
 		for j, step := range d.Steps {
-			p := project(coords[j])
+			p := center.add(d.Points[j])
+			if j == 0 {
+				p = p.add(point{3, 2})
+			}
 			prop := step[0]
 			if _, enemy := f.rules.Foes[prop]; enemy {
 				f.world.Patrols = append(f.world.Patrols, patrol{point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
@@ -179,6 +190,10 @@ func (f *fieldSession) storyDefeat() {
 func (f *fieldSession) advanceStory(id string, kill bool) {
 	d := f.story(f.soloID())
 	if d.ID == "" {
+		return
+	}
+	if id == d.stepID(-2) {
+		f.Progress.Message = d.Resident + " • " + d.Greeting
 		return
 	}
 	if id == d.stepID(-1) {

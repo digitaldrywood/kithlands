@@ -3,6 +3,7 @@ extends Node3D
 # Foliage and small stones are deterministic, renderer-only dressing.
 const CELL := 13.0
 const KIT := preload("res://assets/region.glb")
+const ORIGINS := preload("res://assets/region_origins.glb")
 const VAULT := preload("res://assets/region_vault.glb")
 const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
@@ -21,10 +22,35 @@ const LANDMARKS := {
 	"herbs": "Foxglove",
 	"gather": "Shrooms"
 }
-const SPECIAL := {"apple": "Apples", "apiary": "Hive", "farm": "Wheat"}
+const SPECIAL := {"apple": "Apples", "apiary": "Hive"}
 const PEOPLE := {
 	"warden": "Warden", "market": "Trader", "hermit": "Hermit", "shaft": "Miner", "farmer": "Weaver"
 }
+const PRODUCE := {
+	"flax": "Flax",
+	"sage": "Sage",
+	"apple": "Sapling",
+	"pumpkin": "Squash",
+	"blossom": "Moon",
+	"sunroot": "Sunroot"
+}
+# ground, road, light, home, destination, canopy, understory, settlement ornament
+const BIOMES := {
+	"alden": ["456538", "95693f", "ffab50", "Lodge", "Watch", "Alder", "Fern", "Beacon"],
+	"rook": ["553129", "9e5432", "ff6424", "Kiln", "Maple", "Maple", "Sunroot", "Ember"],
+	"mira": ["6e9344", "c4a66c", "ffd490", "Bower", "Glasshouse", "Rosewood", "Flax", "Spring"],
+	"brin": ["424454", "7b7986", "5dccff", "Foundry", "Portal", "Slate", "Azurite", "Ore"],
+	"kest": ["20432d", "725735", "ffa954", "Ranger", "Watch", "Fir", "Fern", "Banner"],
+	"fenn":
+	["314739", "887554", "96ffcf", "Glasshouse", "Apothecary", "Alder", "Glowcaps", "Elixirs"],
+	"vara": ["3b3555", "71637c", "cfabff", "Inn", "Arch", "Silverleaf", "Foxglove", "Column"],
+	"oren": ["184544", "426b61", "5de5ff", "Stilthouse", "Rune", "Silverleaf", "Reeds", "Spirit"],
+	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Sanctuary", "Column", "Rune", "Spirit"]
+}
+
+var beds: Dictionary = {}
+var prologues: Dictionary = {}
+
 var villagers: Array[MeshInstance3D] = []
 var harvest: Dictionary = {}
 var library: Dictionary = {}
@@ -36,15 +62,18 @@ var scatter: Array[Rect2] = []
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
-	for pack in [KIT, VAULT]:
+	for story in world.get("origins", []):
+		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "built": false}
+	for pack in [KIT, VAULT, ORIGINS]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
 		templates.free()
-	for kind in ["Ground", "Plant", "Rock", "Wood"]:
+	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool"]:
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
 		material.set_shader_parameter("grain", weather.noise)
+		material.set_shader_parameter("pool", kind == "Pool")
 		material.set_shader_parameter("foliage", kind == "Plant")
 		material.set_shader_parameter("timber", kind == "Wood")
 		material.set_shader_parameter("ground", kind == "Ground")
@@ -58,7 +87,13 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for zone in world.areas:
 		var extent := Vector2(zone.w, zone.d)
-		masks.append(Rect2(Vector2(zone.x, zone.z) - extent / 2, extent).grow(0.58))
+		var rect := Rect2(Vector2(zone.x, zone.z) - extent / 2, extent)
+		if zone.has("story"):
+			prologues[zone.story].rooms.append(
+				{"key": zone.id.trim_prefix(zone.story + "_"), "rect": rect}
+			)
+		elif zone.x < 150:
+			masks.append(rect.grow(0.58))
 	for block in world.blocks:
 		var extent := Vector2(block.w, block.d)
 		scatter.append(Rect2(Vector2(block.x, block.z) - extent / 2, extent))
@@ -67,6 +102,16 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			entry.kind, entry.x, entry.z, entry.get("size", 1.0), deg_to_rad(entry.get("angle", 0))
 		)
 	for site in world.sites:
+		if site.kind == "story":
+			story_site(site)
+			continue
+		if site.kind == "plant" and site.id != "plot":
+			var bed := prop("Seedbed", site.x, site.z - 0.76)
+			var plant := prop("Flax", site.x, site.z - 0.76)
+			plant.position.y = 0.112
+			plant.hide()
+			beds[site.id] = {"bed": bed, "plant": plant}
+			continue
 		if site.kind == "sigil":
 			place("Bell", site.x, site.z - 0.4, 1.0, 0)
 			lamp(site.x, site.z + 0.57, Color("ffba59"), 4)
@@ -94,6 +139,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	settlements()
 	if world.has("vault"):
 		dungeon(world.vault)
+	flush()
+
+
+func flush() -> void:
 	for key in batches:
 		var transforms: Array = batches[key]
 		var kind: String = key[0]
@@ -200,6 +249,13 @@ func riverbed() -> void:
 
 
 func follow(point: Vector3) -> void:
+	if point.x < -150:
+		for id in prologues:
+			var chapter: Dictionary = prologues[id]
+			if not chapter.built and absf(chapter.center.x - point.x) < 48:
+				landscape(id, chapter)
+				chapter.built = true
+				flush()
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 
@@ -231,11 +287,32 @@ func refresh(data: Dictionary) -> void:
 	var active: Array = data.get("available", [])
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
-		if id == "farm":
-			item.visible = data.planted or data.ripe
-			item.scale = Vector3.ONE if data.ripe else Vector3(0.63, 0.36, 0.63)
-		else:
-			item.visible = id in active
+		item.visible = id in active
+	for id in beds:
+		var record: Dictionary = beds[id]
+		var plant: MeshInstance3D = record.plant
+		var bed: MeshInstance3D = record.bed
+		var watered := false
+		var occupied := false
+		for crop in data.get("crops", []):
+			if crop.plot != id:
+				continue
+			occupied = true
+			watered = crop.watered
+			var model: Mesh = library[PRODUCE.get(crop.id, "Flax")]
+			if plant.mesh != model:
+				plant.mesh = model
+			var grow := clampf(1.0 - crop.remaining / maxf(0.1, crop.duration), 0, 1)
+			plant.scale = (
+				Vector3.ONE
+				if crop.ripe
+				else Vector3(0.68 + 0.26 * grow, 0.23 + 0.61 * grow, 0.68 + 0.26 * grow)
+			)
+			break
+		plant.visible = occupied
+		var soil: Mesh = library["Irrigated" if watered else "Seedbed"]
+		if bed.mesh != soil:
+			bed.mesh = soil
 
 
 func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 2.06) -> void:
@@ -361,3 +438,177 @@ func chamber(room: Dictionary) -> void:
 				place("Column", room.x + sx * (room.w / 2 + 0.49), wall, 1, 0)
 			var edge: float = room.x + sx * (room.w / 2 + 0.49)
 			place("Column", edge, room.z + sz * 4, 1, 0)
+
+
+func story_site(site: Dictionary) -> void:
+	var x: float = site.x
+	var z: float = site.z
+	var color := Color(BIOMES[site.story][2])
+	match site.prop:
+		"gate":
+			place("Prism", x, z, 1, 0)
+			place("Seal", x, z, 0.53, 0, 0.011)
+			lamp(x, z, Color("54dafa"), 2.9)
+		"npc":
+			villagers.append(prop(site.get("model", "Warden"), x, z - 0.43))
+		"trail":
+			place("Tide" if site.story in ["oren", "sol"] else "Sun", x, z, 0.61, 0, 0.012)
+		_:
+			var pieces := {"ore": "Ore", "flower": "Moon", "altar": "Prism", "treasure": "Cache"}
+			place(pieces.get(site.prop, "Rune"), x, z - 0.47, 1, 0)
+			lamp(x, z, color, 2.9)
+
+
+func distance_to_floor(p: Vector2, rooms: Array) -> float:
+	var best := 100.0
+	for room in rooms:
+		var rect: Rect2 = room.rect
+		var gap := (p - rect.get_center()).abs() - rect.size / 2
+		best = minf(best, maxf(gap.x, gap.y))
+	return best
+
+
+func landscape(id: String, chapter: Dictionary) -> void:
+	var styles: Array = BIOMES[id]
+	var focus: Vector2 = chapter.center
+	var rooms: Array = chapter.rooms
+	var water := id in ["alden", "oren", "sol"]
+	rng.seed = id.hash()
+	terrain(id, chapter, water)
+	var building: Array[Vector2] = []
+	for room in rooms:
+		var rect: Rect2 = room.rect
+		if minf(rect.size.x, rect.size.y) < 10:
+			continue
+		var main: bool = room.key in ["refuge", "summit"]
+		for side in [0, 1, -1]:
+			var p := rect.get_center() + Vector2(0, -rect.size.y / 2 - 2.81)
+			if side != 0:
+				p = rect.get_center() + Vector2(side * (rect.size.x / 2 + 2.85), -2.7)
+			if distance_to_floor(p, rooms) < 2.56:
+				continue
+			var occupied := false
+			for other in building:
+				if p.distance_to(other) < 5:
+					occupied = true
+			if occupied:
+				continue
+			var house: String = styles[4] if room.key == "summit" else styles[3]
+			if side != 0 and not main:
+				continue
+			place(house, p.x, p.y, 1.0 if side == 0 else 0.82, -side * PI / 2)
+			building.append(p)
+			if water:
+				place("Slate", p.x, p.y, 2.95, 0, -1.91)
+			var door := p + Vector2(0, 2.52).rotated(side * PI / 2)
+			lamp(door.x, door.y, Color(styles[2]), 3.1)
+			var ornament := door + Vector2(1.72, 0).rotated(side * PI / 2)
+			place(styles[7], ornament.x, ornament.y, 0.81, 0)
+			if not main or building.size() > 9:
+				break
+	for i in range(-21, 22):
+		for j in range(-21, 22):
+			var p := (
+				focus
+				+ Vector2(
+					i * 2.1 + rng.randf_range(-0.79, 0.79), j * 2.1 + rng.randf_range(-0.79, 0.79)
+				)
+			)
+			var dist := distance_to_floor(p, rooms)
+			var a := rng.randf() * TAU
+			var k := rng.randf_range(0.74, 1.32)
+			var n := rng.randf()
+			if dist < 0.8:
+				if n < 0.43:
+					place("Litter" if id != "brin" else "Pebbles", p.x, p.y, k, a)
+				continue
+			var blocked := false
+			for other in building:
+				if p.distance_to(other) < 3.14:
+					blocked = true
+			if blocked:
+				continue
+			if water and dist > 1.3 and n < 0.59:
+				if n < 0.15:
+					place("Lilies", p.x, p.y, k, a, -0.216)
+				elif n < 0.34:
+					place("Reeds", p.x, p.y, k, a, -0.29)
+				continue
+			if n > 0.67:
+				place(styles[5], p.x, p.y, k * (2.6 if id == "brin" else 1.04), a)
+			elif n < 0.31:
+				place(
+					"Slate" if id in ["vara", "sol", "brin"] else "Stone",
+					p.x,
+					p.y,
+					k * (2.13 if id == "brin" else 0.89),
+					a
+				)
+			if dist < 4 or n < 0.38:
+				place(styles[6], p.x + 0.51, p.y + 0.56, k * 0.84, a)
+				place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a)
+
+
+func terrain(id: String, chapter: Dictionary, water: bool) -> void:
+	var focus: Vector2 = chapter.center
+	var soil := Color(BIOMES[id][0]).srgb_to_linear()
+	var road := Color(BIOMES[id][1]).srgb_to_linear()
+	var mesh := ArrayMesh.new()
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var normals := PackedVector3Array()
+	var triangles := PackedInt32Array()
+	const N := 93
+	for j in N:
+		for i in N:
+			var p := focus + Vector2(i - 46, j - 46)
+			var bank := 100.0
+			var path := 100.0
+			var wave := sin(p.x * 0.59) * cos(p.y * 0.54)
+			for room in chapter.rooms:
+				var rect: Rect2 = room.rect
+				var offset := (p - rect.get_center()).abs()
+				var edges := offset - rect.size / 2
+				bank = minf(bank, maxf(edges.x, edges.y))
+				if rect.size.x >= rect.size.y or rect.size.y >= 10:
+					path = minf(path, maxf(edges.x, offset.y))
+				if rect.size.y >= rect.size.x or rect.size.x >= 10:
+					path = minf(path, maxf(edges.y, offset.x))
+			var h := -0.018
+			if water:
+				h -= clampf(bank, 0, 1) * 0.66
+			var mix := clampf(2.24 - path + wave * 0.51 + rng.randf_range(-0.42, 0.42), 0, 1)
+			var tint := soil.lerp(road, mix)
+			var value := clampf(
+				0.86 + wave * 0.34 + rng.randf_range(-0.18, 0.18) - clampf(bank * 0.1, 0, 0.4),
+				0.34,
+				1.38
+			)
+			colors.append(Color(tint.r * value, tint.g * value, tint.b * value))
+			points.append(Vector3(p.x, h, p.y))
+			normals.append(Vector3.UP)
+			if i > 0 and j > 0:
+				var n := j * N + i
+				triangles.append_array(PackedInt32Array([n - N - 1, n - N, n, n - N - 1, n, n - 1]))
+	data[Mesh.ARRAY_VERTEX] = points
+	data[Mesh.ARRAY_INDEX] = triangles
+	data[Mesh.ARRAY_NORMAL] = normals
+	data[Mesh.ARRAY_COLOR] = colors
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	var land := MeshInstance3D.new()
+	land.mesh = mesh
+	land.material_override = materials.Ground
+	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(land)
+	if water:
+		var lake := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(92, 92)
+		plane.subdivide_width = 92
+		plane.subdivide_depth = 92
+		lake.mesh = plane
+		lake.material_override = materials.Pool
+		lake.position = Vector3(focus.x, -0.244, focus.y)
+		add_child(lake)

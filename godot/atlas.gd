@@ -1,19 +1,58 @@
 extends Control
-## Navigation overlay projected in the same orientation as the play camera.
+## Two projections of the same server map. Only cosmetic discoveries live here.
 signal destination(point: Vector2)
-const GOLD := Color("efcc87")
-const TEAL := Color("36554f")
-const SCALE := 3.45
+signal interact(id: String)
+
+const GOLD := Color("eac17b")
+const INK := Color("101c21")
+const IVORY := Color("ffedc8")
+const AQUA := Color("82e5e0")
 const COMPASS := -0.361
+const TITLE_AREAS := [
+	"apiary",
+	"village",
+	"hermit",
+	"farm",
+	"mine",
+	"academy",
+	"fort",
+	"altar",
+	"glen",
+	"tomb",
+	"lowland",
+	"moors",
+	"mill",
+	"wild",
+	"vault"
+]
+const PALETTE := {
+	"house": "ffcd72",
+	"folk": "81c8ff",
+	"leaf": "98eeac",
+	"portal": "e2aeff",
+	"chest": "fff099",
+	"danger": "ff7260",
+	"party": "85f3ff"
+}
+
 var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var expanded := false
 var heading := ""
 var waypoint: Variant = null
-var factor := SCALE
+var factor := 4.0
 var mouse := Vector2.ZERO
-var hover := ""
+var map := Rect2()
+var window := Rect2()
+var story: Dictionary = {}
+var sketches: Array[Vector3] = []
+var terrain: Dictionary = {}
+var pins: Array[Dictionary] = []
+var found: Dictionary = {}
+var shortcuts: Dictionary = {}
+var close := Rect2()
+var hover: Dictionary = {}
 
 
 func _ready() -> void:
@@ -25,16 +64,26 @@ func _ready() -> void:
 
 func layout() -> void:
 	var screen := get_viewport_rect().size
-	var edge := minf(screen.x - 50, screen.y - 72) if expanded else 170.0
-	size = Vector2.ONE * edge
-	position = (screen - size) / 2 if expanded else Vector2(screen.x - edge - 17, 12)
-	factor = edge / 162.0 if expanded else SCALE
+	if expanded:
+		size = screen
+		position = Vector2.ZERO
+		var h := minf(screen.y - 44, minf((screen.x - 260) / 1.135, 920))
+		var dimensions := Vector2(h * 1.135 + 230, h)
+		window = Rect2(((screen - dimensions) / 2).round(), dimensions.round())
+		map = Rect2(window.position + Vector2(10, 10), window.size - Vector2(240, 20))
+	else:
+		size = Vector2(196, 218)
+		position = Vector2(screen.x - size.x - 16, 13)
+		window = Rect2(Vector2.ZERO, size)
+		map = Rect2(5, 5, 186, 182)
 	queue_redraw()
 
 
 func toggle() -> void:
 	expanded = not expanded
+	hover = {}
 	layout()
+	mouse = get_local_mouse_position()
 
 
 func world_point(obj: Dictionary) -> Vector2:
@@ -42,132 +91,540 @@ func world_point(obj: Dictionary) -> Vector2:
 
 
 func origin() -> Vector2:
+	if not story.is_empty():
+		return world_point(story)
 	return Vector2(252, 0) if center.x > 150 else Vector2.ZERO
 
 
 func project(p: Vector2) -> Vector2:
 	if expanded:
-		return size / 2 + (p - origin()) * factor
-	return size / 2 + (p - center).rotated(COMPASS) * factor
+		return map.get_center() + (p - origin()) * factor
+	return map.get_center() + (p - center).rotated(COMPASS) * factor
+
+
+func unproject(p: Vector2) -> Vector2:
+	var delta := (p - map.get_center()) / factor
+	return origin() + delta if expanded else center + delta.rotated(-COMPASS)
 
 
 func update_state(data: Dictionary) -> void:
 	frame = data
-	var old_zone := origin()
+	var old := origin()
 	center = world_point(data.party[int(data.leader)])
-	if old_zone != origin():
+	story = {}
+	for section in world.get("origins", []):
+		if absf(center.x - section.x) < 48:
+			story = section
+			break
+	if old != origin():
+		sketches.clear()
 		waypoint = null
 	heading = ""
 	for area in world.areas:
-		if (
-			(world_point(area) - center).abs().x <= area.w / 2
-			and absf(area.z - center.y) <= area.d / 2
-		):
+		var d := (world_point(area) - center).abs()
+		if d.x <= area.w * 0.5 and d.y <= area.d * 0.5:
 			heading = area.name
 			break
+	for site in world.sites:
+		if site.kind == "chest" and center.distance_to(world_point(site)) < 10:
+			found[site.id] = true
 	if waypoint != null and center.distance_to(waypoint) < 0.85:
 		waypoint = null
 	queue_redraw()
 
 
+func _hit(p: Vector2) -> Dictionary:
+	for box: Rect2 in shortcuts:
+		if box.has_point(p):
+			return shortcuts[box]
+	var pick: Dictionary = {}
+	var best := 13.0
+	for pin in pins:
+		var d := p.distance_to(pin.at)
+		if d < best:
+			pick = pin.site
+			best = d
+	return pick
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse = event.position
+		if expanded:
+			queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT or not expanded:
 			toggle()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			var pos: Vector2 = (event.position - size / 2) / factor + origin()
-			for site in world.sites:
-				if event.position.distance_to(project(world_point(site))) < 9:
-					pos = world_point(site)
-					break
-			destination.emit(pos)
-			toggle()
+			var p: Vector2 = event.position
+			var selected := _hit(p)
+			if close.has_point(p) or not window.has_point(p):
+				toggle()
+			elif not selected.is_empty():
+				waypoint = world_point(selected)
+				interact.emit(selected.id)
+				toggle()
+			elif map.has_point(p):
+				destination.emit(unproject(p))
+				toggle()
 		accept_event()
 
 
-func caption(at: Vector2, word: String, font_size: int, color: Color) -> void:
-	var font := ThemeDB.fallback_font
-	var p := (
-		at - Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x / 2, 0)
+# A small painted relief generated once per layer. The exact floor mask is sampled
+# before shading, keeping branches and crossings aligned with the navmesh.
+func _relief() -> ImageTexture:
+	const N := 384
+	var below := center.x > 150
+	var millriver := not below and story.is_empty()
+	var mask := Image.create_empty(N, N, false, Image.FORMAT_L8)
+	for area in world.areas:
+		var extent := Vector2(area.w, area.d)
+		var corner := (world_point(area) - origin() - extent * 0.5) * 2 + Vector2.ONE * N / 2
+		var r := Rect2i(corner.round(), (extent * 2).round())
+		if Rect2i(0, 0, N, N).encloses(r):
+			mask.fill_rect(r, Color.WHITE)
+	var noise := FastNoiseLite.new()
+	noise.seed = 432
+	noise.frequency = 0.045
+	var layer := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
+	var forest := Color("193b36") if not below else Color("0e2232")
+	var bright := Color("4c6651") if not below else Color("163a4c")
+	var field := Color("a8905c") if not below else Color("556e78")
+	var river := Color("327580")
+	for j in N:
+		for i in N:
+			var n := noise.get_noise_2d(i, j)
+			var delta := Vector2(i - N / 2, j - N / 2) * 0.5
+			var color := forest.lerp(bright, clampf(0.47 + n, 0, 1))
+			var level := mask.get_pixel(i, j).r
+			if not below:
+				var fringe := (
+					mask
+					. get_pixel(
+						clampi(i + roundi(n * 5), 0, N - 1),
+						clampi(j + roundi(noise.get_noise_2d(j, i) * 5), 0, N - 1)
+					)
+					. r
+				)
+				level = level * 0.47 + fringe * 0.53
+			if level > 0.0:
+				var dirt := field.lerp(
+					Color("5b7d54") if not below else Color("31536c"), clampf(0.51 + n * 0.84, 0, 1)
+				)
+				color = color.lerp(dirt, level)
+			elif millriver and delta.x - delta.y > 52:
+				color = color.lerp(Color("725e5c"), 0.62 + n * 0.17)
+			if millriver and absf(delta.x) < 1.9:
+				color = river.lerp(Color("6bc2bd"), 0.48 if absf(delta.x) > 1.4 else n * 0.51)
+			layer.set_pixel(
+				i, j, color * (0.97 + n * 0.31 + noise.get_noise_2d(i * 11, j * 11) * 0.14)
+			)
+	return ImageTexture.create_from_image(layer)
+
+
+func _backdrop() -> void:
+	if not terrain.has(origin()):
+		terrain[origin()] = _relief()
+	var pts := PackedVector2Array(
+		[
+			map.position,
+			Vector2(map.end.x, map.position.y),
+			map.end,
+			Vector2(map.position.x, map.end.y)
+		]
 	)
-	draw_string_outline(font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color("101418"))
-	draw_string(font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	var uv := PackedVector2Array()
+	for pt in pts:
+		uv.append((unproject(pt) - origin()) / 192 + Vector2.ONE * 0.5)
+	draw_colored_polygon(pts, Color.WHITE, uv, terrain[origin()])
+	if center.x > 150:
+		if expanded:
+			for area in world.vault:
+				var extent := Vector2(area.w, area.d) * factor
+				draw_rect(
+					Rect2(project(world_point(area)) - extent / 2, extent),
+					Color("96b5b487"),
+					false,
+					1.25
+				)
+		return
+	if expanded:
+		_woodlands()
+		_roads()
+	else:
+		for block in world.blocks:
+			var p := project(world_point(block))
+			if map.grow(-9).has_point(p):
+				draw_circle(p, clampf(block.w * 0.98, 2, 8), Color("27352e"))
+	for z in [-36, 0, 36]:
+		var p := project(Vector2(0, z))
+		if map.grow(-14).has_point(p):
+			var axis := Vector2.RIGHT.rotated(0 if expanded else COMPASS)
+			draw_line(p - axis * 2.6 * factor, p + axis * 2.6 * factor, INK, 8)
+			draw_line(p - axis * 2.6 * factor, p + axis * 2.6 * factor, GOLD, 5)
+
+
+func _roads() -> void:
+	# Link the centres of adjacent clearings through their shared openings.
+	var zones: Array = []
+	for area in world.areas:
+		if absf(area.x - origin().x) > 88:
+			continue
+		var extent := Vector2(area.w, area.d)
+		zones.append(Rect2(world_point(area) - extent / 2, extent))
+	for i in zones.size():
+		var a: Rect2 = zones[i]
+		for j in i:
+			var b: Rect2 = zones[j]
+			if not a.intersects(b, true):
+				continue
+			var join := a.grow(0.02).intersection(b.grow(0.02)).get_center()
+			for zone: Rect2 in [a, b]:
+				var start := project(zone.get_center())
+				var end := project(join)
+				var mid := (start + end) / 2 + (start - end).orthogonal() * 0.09
+				draw_polyline(
+					PackedVector2Array([start, mid, end]),
+					Color("dbba79c0"),
+					maxf(1.6, factor * 0.52),
+					true
+				)
+
+
+func _sketch() -> void:
+	var scale_factor := 0.59 if story else 1.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 584
+	for i in 870:
+		var p := (
+			origin() + Vector2(rng.randf_range(-75, 75), rng.randf_range(-65, 65)) * scale_factor
+		)
+		if absf(p.x) < 3.5:
+			continue
+		var covered := false
+		for area in world.areas:
+			var offset := (world_point(area) - p).abs()
+			if offset.x <= area.w / 2 + 0.6 and offset.y <= area.d / 2 + 0.6:
+				covered = true
+				break
+		if covered:
+			continue
+		sketches.append(Vector3(p.x, p.y, rng.randf_range(0.92, 1.95) * scale_factor))
+
+
+func _woodlands() -> void:
+	if sketches.is_empty():
+		_sketch()
+	for item in sketches:
+		var p := Vector2(item.x, item.y)
+		var peak: bool = p.x - p.y > 50 or story.get("id", "") == "brin"
+		var q := project(p)
+		var s := factor * item.z * (1.55 if peak else 1.0)
+		if not map.grow(-s * 2).has_point(q):
+			continue
+		var w := s * (1.17 if peak else 0.64)
+		var left := q - Vector2(w, 0)
+		var right := q + Vector2(w, 0)
+		var tip := q - Vector2(0, s * 1.82)
+		draw_colored_polygon(
+			PackedVector2Array([left, right, tip]), Color("323342") if peak else Color("122f2a")
+		)
+		draw_colored_polygon(
+			PackedVector2Array([left, q, tip]), Color("98917c") if peak else Color("678155")
+		)
+		if peak:
+			draw_colored_polygon(
+				PackedVector2Array(
+					[tip.lerp(left, 0.36), tip.lerp(q, 0.28), tip.lerp(right, 0.4), tip]
+				),
+				Color("e1dcc9")
+			)
+
+
+func _badge(kind: String) -> String:
+	if kind in ["npc", "merchant", "recruit"]:
+		return "folk"
+	if kind in ["flower", "ore", "gather", "herbs", "mine", "plant", "fish"]:
+		return "leaf"
+	if kind == "trail":
+		return "danger"
+	if kind in ["gate", "altar", "dungeon", "sigil"]:
+		return "portal"
+	if kind in ["chest", "treasure"]:
+		return "chest"
+	return "house"
+
+
+func _diamond(p: Vector2, r: float, c: Color) -> void:
+	draw_colored_polygon(
+		PackedVector2Array(
+			[p + Vector2.UP * r, p + Vector2.RIGHT * r, p + Vector2.DOWN * r, p + Vector2.LEFT * r]
+		),
+		c
+	)
+
+
+func _symbol(p: Vector2, kind: String) -> void:
+	var c := Color(PALETTE[kind])
+	draw_circle(p, 10, INK, true, -1, true)
+	draw_circle(p, 9, c, false, 1.2, true)
+	match kind:
+		"leaf":
+			draw_colored_polygon(
+				PackedVector2Array(
+					[p + Vector2(-3, 3), p + Vector2(-3, -2), p + Vector2(5, -5), p + Vector2(3, 3)]
+				),
+				c
+			)
+			draw_line(p + Vector2(-5, 5), p + Vector2(1, -1), c, 1.7, true)
+		"folk":
+			draw_circle(p + Vector2.UP * 3, 2.5, c)
+			draw_arc(p + Vector2.DOWN * 5, 4, PI, TAU, 10, c, 2.5, true)
+		"house":
+			draw_rect(Rect2(p - Vector2(4, 1), Vector2(8, 6)), c)
+			draw_colored_polygon(
+				PackedVector2Array([p + Vector2(-6, 0), p + Vector2(0, -6), p + Vector2(6, 0)]), c
+			)
+			draw_rect(Rect2(p + Vector2(-1, 1), Vector2(2, 4)), INK)
+		"chest":
+			draw_rect(Rect2(p - Vector2(5, 4), Vector2(10, 8)), c)
+			draw_line(p - Vector2(5, 1), p + Vector2(5, -1), INK, 1.5)
+		"danger", "portal":
+			_diamond(p, 6, c)
+			_diamond(p, 2.6, INK)
+		"party":
+			draw_circle(p, 4, c)
+
+
+func _arrange() -> void:
+	pins.clear()
+	shortcuts.clear()
+	for site in world.sites:
+		var pos := project(world_point(site))
+		if not map.grow(-5).has_point(pos) or (site.kind == "chest" and not found.has(site.id)):
+			continue
+		if not expanded:
+			draw_circle(pos, 3.1, INK)
+			draw_circle(pos, 2.2, Color(PALETTE[_badge(site.get("prop", site.kind))]))
+			continue
+		var candidate := pos
+		for k in 100:
+			if k > 0:
+				candidate = pos + Vector2.from_angle(k * 2.4) * sqrt(k) * 6.5
+			if not map.grow(-12).has_point(candidate):
+				continue
+			var free := candidate.distance_to(project(center)) > 19
+			for pin in pins:
+				if candidate.distance_to(pin.at) < 22:
+					free = false
+					break
+			if free:
+				break
+		pins.append({"site": site, "at": candidate})
+		draw_line(pos, candidate, Color("f9de9fbd"), 1.3, true)
+
+
+func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) -> void:
+	var font := ThemeDB.fallback_font
+	var limit := 196 if at.x > map.end.x or not expanded else 260
+	while pt > 10 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > limit:
+		pt -= 1
+	var p := (
+		(at - Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x / 2, 0))
+		. round()
+	)
+	if outline:
+		draw_string_outline(
+			font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt, outline, Color("10161d")
+		)
+	draw_string(font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt, c)
+
+
+func _titles() -> void:
+	if story:
+		for pin in pins:
+			var current: bool = frame.get("story", {}).get("action", "") == "use:" + pin.site.id
+			if current:
+				draw_circle(pin.at, 16, GOLD, false, 2, true)
+				_caption(pin.at + Vector2(0, 30), "Objective", 14, IVORY)
+		return
+	var used: Array[Rect2] = []
+	for pin in pins:
+		used.append(Rect2(pin.at - Vector2.ONE * 11, Vector2.ONE * 22))
+	used.append(Rect2(project(center) - Vector2.ONE * 10, Vector2.ONE * 20))
+	var font := ThemeDB.fallback_font
+	for area in world.areas:
+		if (
+			not area.has("story")
+			and not area.id in TITLE_AREAS
+			and (area.x < 150 or area.kind == "passage")
+		):
+			continue
+		var pos := project(world_point(area))
+		if not map.has_point(pos):
+			continue
+		var title: String = area.name if area.id != "vault" else "Sunken Vault"
+		var pt := clampi(roundi(factor * 3), 13, 16)
+		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 9
+		for offset in [-20, 20, -32, 32, -46, 46, 0, -60, 60]:
+			var p := pos + Vector2.DOWN * float(offset)
+			p.x = clampf(p.x, map.position.x + width / 2 + 5, map.end.x - width / 2 - 5)
+			var box := Rect2(p - Vector2(width / 2, 12), Vector2(width, 24))
+			if not map.grow(-5).encloses(box):
+				continue
+			var clear := true
+			for reserved in used:
+				if reserved.intersects(box):
+					clear = false
+					break
+			if clear:
+				used.append(box)
+				_caption(p + Vector2.DOWN * 5, title, pt, IVORY, 5)
+				break
+
+
+func _compass(p: Vector2, s: float) -> void:
+	draw_circle(p, s * 0.8, Color("0b171d"))
+	draw_circle(p, s * 0.8, GOLD, false, 1, true)
+	draw_circle(p, s * 0.61, Color("866d45"), false, 1, true)
+	for k in 8:
+		var d := Vector2.UP.rotated(k * PI / 4)
+		var tip := p + d * s * (0.55 if k % 2 == 1 else 0.97)
+		var arm := d.orthogonal() * s * 0.16
+		draw_colored_polygon(PackedVector2Array([p, p + arm, tip]), IVORY)
+		draw_colored_polygon(PackedVector2Array([p, p - arm, tip]), Color("b68b4c"))
+	_diamond(p, 4, GOLD)
+	_caption(p - Vector2(0, s + 3), "N", 12, GOLD)
+
+
+func _panel() -> void:
+	var x := map.end.x + 115
+	var y := map.position.y
+	var below := center.x > 150
+	var rows: PackedStringArray = (
+		["vault_exit", "dawn", "dusk", "vault_seal", "vault_return"]
+		if below
+		else ["camp", "warden", "market", "farm", "gateway"]
+	)
+	if story:
+		rows.clear()
+		for pin in pins:
+			if (
+				pin.site.prop == "gate"
+				or frame.get("story", {}).get("action", "") == "use:" + pin.site.id
+			):
+				rows.append(pin.site.id)
+	close = Rect2(window.end.x - 37, window.position.y + 7, 30, 30)
+	_caption(close.get_center() + Vector2.DOWN * 6, "×", 21, GOLD)
+	_compass(Vector2(x, y + 55), 30)
+	_caption(
+		Vector2(x, y + 116),
+		story.name if story else "Sunken Vault" if below else "Kingfisher Vale",
+		18 if story else 22,
+		IVORY
+	)
+	_caption(
+		Vector2(x, y + 139),
+		frame.get("story", {}).get("progress", "") if story else heading,
+		14,
+		AQUA
+	)
+	var h := (map.size.y - 204) / 13.5
+	for i in 2:
+		var at := Vector2(x, y + 155 + (0 if i == 0 else h * 6.7))
+		draw_line(at - Vector2(93, 0), at + Vector2(93, 0), Color("886936"), 1)
+		_diamond(at, 4, GOLD)
+		_caption(
+			at + Vector2.DOWN * h * 0.8, "T R A V E L" if i == 0 else "M A P   K E Y", 12, GOLD
+		)
+	for i in rows.size():
+		for site in world.sites:
+			if site.id != rows[i]:
+				continue
+			var box := Rect2(x - 94, y + 155 + (i + 1.14) * h, 188, h - 3)
+			shortcuts[box] = site
+			draw_rect(box, Color("405653") if box.has_point(mouse) else Color("22343a"))
+			draw_rect(box, Color("716445"), false, 1)
+			_symbol(box.get_center() - Vector2(78, 0), _badge(site.get("prop", site.kind)))
+			_caption(
+				box.get_center() + Vector2(9, 5),
+				"Track objective" if story and site.prop != "gate" else site.name,
+				14,
+				IVORY,
+				0
+			)
+	var keys := ["house", "folk", "leaf", "portal", "chest", "danger"]
+	var labels := [
+		"Camp & trade", "People", "Resources", "Gates & bells", "Found treasure", "Hostile"
+	]
+	for i in keys.size():
+		var p := Vector2(x, y + 155 + (8.25 + i * 0.87) * h)
+		_symbol(p - Vector2(76, 0), keys[i])
+		draw_string(
+			ThemeDB.fallback_font,
+			p + Vector2(-55, 5),
+			labels[i],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			14,
+			IVORY
+		)
+	hover = _hit(mouse)
+	_caption(Vector2(x, map.end.y - 20), hover.name if hover else "Click map to travel", 15, GOLD)
+	_caption(Vector2(x, map.end.y), "M  ·  Close map", 13, Color("acb9b6"))
+
+
+func _tracks() -> void:
+	var prev := project(center)
+	for step in frame.get("path", []):
+		var p := project(world_point(step))
+		if map.has_point(prev) and map.has_point(p):
+			draw_line(prev, p, Color("ffe389"), 2.4, true)
+		prev = p
+	if waypoint != null:
+		var end := project(waypoint)
+		var rel := end - map.get_center()
+		if not expanded:
+			end = map.get_center() + rel * minf(1, 82 / maxf(1, maxf(absf(rel.x), absf(rel.y))))
+		draw_circle(end, 7, IVORY, false, 2, true)
+	for foe in frame.enemies:
+		var p := project(world_point(foe))
+		if foe.hp > 0 and map.grow(-5).has_point(p):
+			_diamond(p, 5.5, INK)
+			_diamond(p, 4, Color(PALETTE.danger))
+	for actor in frame.party:
+		var p := project(world_point(actor))
+		if map.grow(-6).has_point(p):
+			draw_circle(p, 4, AQUA)
+	var here := project(center)
+	draw_circle(here, 8, INK)
+	draw_circle(here, 7, AQUA, false, 1.5, true)
+	draw_circle(here, 4, Color.WHITE)
 
 
 func _draw() -> void:
 	if frame.is_empty():
 		return
-	var mid := size / 2
-	var box := Rect2(Vector2.ZERO, size)
-	draw_rect(box, Color("091719ed"))
-	# Clip paths to the panel manually; the title and legend still extend outside.
-	for area in world.areas:
-		var origin := world_point(area)
-		var half := Vector2(area.w, area.d) * 0.5
-		var poly := PackedVector2Array()
-		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			poly.append(project(origin + corner * half))
-		for part in Geometry2D.intersect_polygons(
-			poly, PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
-		):
-			if part.size() >= 3:
-				draw_colored_polygon(part, TEAL)
-	for block in world.blocks:
-		var spot := project(world_point(block))
-		if box.grow(-6).has_point(spot):
-			draw_circle(spot, clampf(block.w * factor * 0.35, 2, 6), Color("122726"))
-	hover = ""
-	for site in world.sites:
-		var p := project(world_point(site))
-		if not box.grow(-4).has_point(p):
-			continue
-		var color := GOLD
-		if site.kind in ["gather", "herbs", "mine", "plant", "fish"]:
-			color = Color("80d9ab")
-		if site.kind == "dungeon":
-			color = Color("cc9eff")
-		var r := 5 if expanded else 3
-		draw_colored_polygon(
-			PackedVector2Array(
-				[
-					p + Vector2.UP * r,
-					p + Vector2.RIGHT * r,
-					p + Vector2.DOWN * r,
-					p + Vector2.LEFT * r
-				]
-			),
-			color
-		)
-		if mouse.distance_to(p) < 10:
-			hover = site.name
-		if expanded and site.kind in ["sigil", "dungeon", "rest", "npc", "fish"]:
-			caption(p + Vector2(0, -9), site.name, 13, color)
-	for foe in frame.enemies:
-		var p := project(world_point(foe))
-		if foe.hp > 0 and box.grow(-4).has_point(p):
-			draw_circle(p, 3.5, Color("ff7159"))
-	if waypoint != null:
-		var end := project(waypoint)
-		if not expanded:
-			var rel := end - mid
-			end = mid + rel * minf(1, 78 / maxf(1, maxf(absf(rel.x), absf(rel.y))))
-		draw_arc(end, 6, 0, TAU, 20, GOLD, 2)
-	for actor in frame.party:
-		draw_circle(project(world_point(actor)), 4, Color("b3f4ff"))
-	draw_circle(project(center), 5, Color.WHITE)
-	draw_rect(box, GOLD, false, 1.5)
+	factor = map.size.y / (81 if story else 116 if center.x > 150 else 138) if expanded else 4.65
 	if expanded:
-		caption(
-			Vector2(mid.x, 23), "SUNKEN VAULT" if center.x > 150 else "KINGFISHER VALE", 18, GOLD
-		)
-		caption(
-			Vector2(mid.x, size.y - 11),
-			hover if hover else "Click to travel    ·    M to close",
-			15,
-			GOLD
-		)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("07111abd"))
+	draw_rect(window, INK)
+	draw_rect(window.grow(-1), GOLD, false, 1.5)
+	draw_rect(window.grow(-4), Color("836b41"), false, 1)
+	_backdrop()
+	_arrange()
+	_tracks()
+	draw_rect(map, Color("b29a6e"), false, 1.5)
+	if expanded:
+		_panel()
+		_titles()
+		for pin in pins:
+			if pin.site == hover:
+				draw_circle(pin.at, 13, IVORY, false, 2, true)
+			_symbol(pin.at, _badge(pin.site.get("prop", pin.site.kind)))
 	else:
-		caption(mid + Vector2.UP.rotated(COMPASS) * 72, "N", 12, GOLD)
-		caption(Vector2(mid.x, 190), heading if heading else "Kingfisher Vale", 15, GOLD)
+		var north := map.get_center() + Vector2.UP.rotated(COMPASS) * 78
+		_caption(north + Vector2.DOWN * 5, "N", 14, GOLD)
+		_caption(
+			Vector2(size.x / 2, size.y - 10), heading if heading else "Kingfisher Vale", 14, GOLD
+		)
