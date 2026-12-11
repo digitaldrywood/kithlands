@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://mill.gd" id="1"]
+
+[node name="Mill" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+
+[node name="Request" type="HTTPRequest" parent="."]
+timeout = 4.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
