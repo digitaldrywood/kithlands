@@ -152,8 +152,11 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	Frontier    rescueView `json:"frontier"`
-	NextLevelXP int        `json:"next_level_xp"`
+	Creating        bool       `json:"creating"`
+	CanTrackEnemies bool       `json:"can_track_enemies"`
+	Trackable       []string   `json:"trackable"`
+	Frontier        rescueView `json:"frontier"`
+	NextLevelXP     int        `json:"next_level_xp"`
 	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`
@@ -231,6 +234,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	creating     bool
 	rescue       rescuePlan
 	contractBook []contractDef
 	engaging     string

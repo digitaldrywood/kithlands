@@ -53,13 +53,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, fmt.Errorf("invalid field skill %q", skill.ID)
 		}
 	}
-	initial := state{Version: 1, Size: 1, Potions: 2}
-	g.rest(&initial)
-	f.expedition = expedition{fieldGrowth: fieldGrowth{CurveVersion: 1}, Version: 2, Progress: initial, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
+	f.expedition = expedition{fieldGrowth: fieldGrowth{CurveVersion: 1}, Version: 2, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
 	if err = f.buildVault(dir, path); err != nil {
-		return nil, err
-	}
-	if err = f.loadRoster(&f.fieldRoster, 1); err != nil {
 		return nil, err
 	}
 	if err = f.initStories(dir); err != nil {
@@ -103,7 +98,6 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.checkMastery(); err != nil {
 		return nil, err
 	}
-	f.migrateMastery()
 	if err = f.initConfluence(dir); err != nil {
 		return nil, err
 	}
@@ -114,11 +108,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	if path == "" {
-		return f, nil
+		return f.startField()
 	}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return f, nil
+		return f.startField()
 	}
 	if err != nil {
 		return nil, err
@@ -216,6 +210,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 }
 
 func (f *fieldSession) save(path string) error {
+	if f.creating {
+		return errors.New("choose a founder before saving")
+	}
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
@@ -251,7 +248,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		lock.Lock()
 		now := time.Now()
 		frame := f.step(cmd, now)
-		if savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
+		if !f.creating && savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
 			if err := f.save(savePath); err != nil {
 				log.Printf("field save: %v", err)
 				frame.Message = "Save failed. Check available disk space."
@@ -277,6 +274,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		dt = 0
 	}
 	f.last = now
+	if f.creating {
+		return f.creationStep(c)
+	}
+	if strings.HasPrefix(c.Action, "create:") {
+		c = fieldCommand{Init: true}
+	}
 	f.grow()
 	f.events = []fieldEvent{}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
@@ -363,13 +366,16 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 }
 
 func (f *fieldSession) frame(init bool) fieldFrame {
+	if f.creating {
+		return f.creationFrame(init, "")
+	}
 	s := f.Progress
 	gear := ""
 	if base := f.data.WeaponByID(f.weapon(s)); base != nil {
 		gear = base.Name
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
-	frame := fieldFrame{fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
+	frame := fieldFrame{Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
@@ -388,6 +394,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
 	for i := range s.Size {
+		if f.hero(f.Lineup[i]).Trait == "chain" {
+			frame.CanTrackEnemies = true
+		}
 		member := f.member(s, i)
 		m := unit{member.Name, f.Company[i].Role, s.HP[i], member.MaxHP}
 		status := ""
@@ -410,6 +419,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)
+			if f.tracks(site) {
+				frame.Trackable = append(frame.Trackable, site.ID)
+			}
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
 				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
 			}

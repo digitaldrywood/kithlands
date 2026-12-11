@@ -20,6 +20,7 @@ func main() {
 	shared := flag.String("shared", "../shared", "path to shared game data")
 	save := flag.String("save", "", "local adventure JSON file (empty keeps progress in memory)")
 	web := flag.String("web", "", "optional Godot web export directory")
+	create := flag.Bool("create", false, "choose a founder for a new real-time expedition")
 	field := flag.Bool("field", false, "run the real-time expedition")
 	port := flag.Int("port", 18767, "loopback server port")
 	flag.Parse()
@@ -29,6 +30,7 @@ func main() {
 	}
 	var h http.Handler
 	if *field {
+		g.chooseFounder = *create
 		h, err = g.fieldHandler(*shared, *save)
 	} else {
 		h, err = g.handler(*save)
@@ -45,6 +47,7 @@ func main() {
 }
 
 type game struct {
+	chooseFounder             bool
 	data                      *gamedata.GameData
 	Company                   []struct{ Name, Role, Class string }
 	Monster, Difficulty       string

@@ -1,0 +1,135 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestFounderHTTP(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "field.json")
+	h, err := g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	post := func(cmd string) fieldFrame {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(cmd)))
+		var v fieldFrame
+		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	v := post(`{"init":true}`)
+	if len(v.World) == 0 || len(v.Roster) != 9 || v.CanSwap || v.Level != 0 || v.CanTrackEnemies || v.Trackable == nil || v.Party == nil || v.Skills == nil {
+		t.Fatal("incomplete creation frame")
+	}
+	for _, h := range v.Roster {
+		if h.Active || h.Available || len(h.Classes) == 0 {
+			t.Fatal(h.ID)
+		}
+	}
+	for _, a := range []string{"", "use:mint", "story:alden", "class:alden:chain", "create:nobody:chain", "create:alden:flame", "create:alden:chain:X", "create:alden:chain:--", "create:alden:chain:Test123", "create:alden:chain:LongLongLongName"} {
+		v = post(`{"action":"` + a + `"}`)
+		if !v.Creating || len(v.Party) != 0 || len(v.Skills) != 0 || v.Gold != 0 || v.XP != 0 || len(v.Inventory) != 0 {
+			t.Fatal("bypassed creation", a)
+		}
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Fatal("unexpected save", err)
+		}
+	}
+	v = post(`{"action":"create:kest:chain:Wren-Ash"}`)
+	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies {
+		t.Fatal("missing origin", v.Message, v.Party)
+	}
+	h, err = g.fieldHandler(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v = post(`{"action":"create:alden:cleave"}`)
+	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available {
+		t.Fatal("recreated existing save")
+	}
+}
+
+func TestFounderOrigins(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	for _, h := range fresh(t).heroes {
+		for _, path := range h.Paths {
+			t.Run(h.ID+"_"+path, func(t *testing.T) {
+				f, err := g.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				v := pulse(f, fieldCommand{Action: "create:" + h.ID + ":" + path})
+				if v.Creating || v.Level != 1 || f.Progress.Potions != 0 || len(f.Unlocked) != 1 || !f.unlocked(h.ID) || f.hero(h.ID).ClassID != path || v.Story.ID != h.ID || v.CanTrackEnemies != (path == "chain") {
+					t.Fatal("wrong start", v.Message, f.Unlocked)
+				}
+				d := f.story(h.ID)
+				for i := range d.Steps {
+					playChapter(t, f, d, i)
+				}
+				if f.Home != nil || f.Lineup != [3]string{h.ID} || len(f.Unlocked) != 1 || f.Progress.Size != 1 {
+					t.Fatal("extra hero", f.Lineup, f.Unlocked)
+				}
+				if h.ID == "kest" && path == "chain" {
+					if !f.storyAction("story:alden") {
+						t.Fatal("Alden unavailable")
+					}
+					d = f.story("alden")
+					for i := range d.Steps {
+						playChapter(t, f, d, i)
+					}
+					if f.Lineup != [3]string{"alden", "kest"} || f.Leader != 1 || !f.unlocked("alden") {
+						t.Fatal("Alden not recruited", f.Lineup)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestFounderTradeTracking(t *testing.T) {
+	f := fresh(t)
+	view := func() fieldFrame { return f.frame(false) }
+	if view().CanTrackEnemies || !slices.Contains(view().Trackable, "apple") || slices.Contains(view().Trackable, "mint") {
+		t.Fatal(view().Trackable)
+	}
+	use(t, f, "mint")
+	if !slices.Contains(view().Trackable, "well") || slices.Contains(view().Trackable, "mint") || slices.Contains(view().Trackable, "iron") {
+		t.Fatal(view().Trackable)
+	}
+	f.warp(f.rules.Spawn)
+	f.unlock("kest")
+	if !view().CanTrackEnemies || !slices.Contains(view().Trackable, "jetty") {
+		t.Fatal("missing tracker")
+	}
+	f.Refill["jetty"] = f.Elapsed + 1
+	if slices.Contains(view().Trackable, "jetty") {
+		t.Fatal("depleted node tracked")
+	}
+	f.Elapsed += 2
+	if !slices.Contains(view().Trackable, "jetty") {
+		t.Fatal("regrown node missing")
+	}
+	f.unlock("rook")
+	f.swap("rook")
+	if view().CanTrackEnemies || slices.Contains(view().Trackable, "jetty") {
+		t.Fatal("reserve tracking")
+	}
+	f.changeClass("alden:chain")
+	if !view().CanTrackEnemies {
+		t.Fatal("class specialization did not grant tracking")
+	}
+}

@@ -40,6 +40,8 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
+	Founder      string            `json:"founder,omitempty"`
+	FounderName  string            `json:"founder_name,omitempty"`
 	ClassChoices map[string]string `json:"class_choices,omitempty"`
 	Lineup       [3]string
 	Unlocked     map[string]bool
@@ -72,6 +74,9 @@ func (f *fieldSession) initRoster(dir string) error {
 func (f *fieldSession) hero(id string) fieldHero {
 	for _, h := range f.heroes {
 		if h.ID == id {
+			if id == f.Founder && f.FounderName != "" {
+				h.Name = f.FounderName
+			}
 			return f.specialize(h, f.ClassChoices[id])
 		}
 	}
@@ -102,6 +107,10 @@ func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
 	if err := f.validateChoices(r.ClassChoices); err != nil {
 		return err
 	}
+	if r.Founder != "" && (!r.Unlocked[r.Founder] || f.hero(r.Founder).ID == "" || r.Lineup[0] == "") || !validFounderName(r.FounderName) {
+		return errors.New("invalid founder")
+	}
+	f.Founder, f.FounderName = r.Founder, r.FounderName
 	f.ClassChoices = r.ClassChoices
 	if r.Unlocked == nil {
 		r.Unlocked = map[string]bool{}

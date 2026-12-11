@@ -524,7 +524,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		role := f.roleOrder(f.Company[i].Role)
 		if role == healer {
-			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Home == nil || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
+			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
 				f.heal(i, ally, 7+f.level())
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
@@ -548,7 +548,7 @@ func (f *fieldSession) fight(dt float64) {
 			f.Attack[i] = 1.85
 		case role == healer && distance < 7:
 			power := 4 + f.level()
-			if f.Home != nil {
+			if f.Progress.Size == 1 {
 				power += 6
 			}
 			f.hit(target, i, power, "attack")
