@@ -69,6 +69,7 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Mastery  masteryRules
 	Ancestry map[string]ancestralSkill
 	Origin   struct{ Health, Damage float64 }
 	Traits   map[string]struct {
@@ -180,9 +181,10 @@ type foeState struct {
 }
 
 type expedition struct {
-	Haste    float64
-	Pool     emberPool
-	Contract *contractRun
+	Masteries map[string]masteryTrack
+	Haste     float64
+	Pool      emberPool
+	Contract  *contractRun
 	fieldRoster
 	fieldStories
 	fieldBank

@@ -156,7 +156,8 @@ func (f *fieldSession) interact() {
 		size := f.Progress.Size
 		f.apply(&f.Progress, action.ID)
 		if action.ID == "gather" {
-			f.Trades["Herbalism"]++
+			f.give("mint", f.harvestBonus("Herbalism"))
+			f.practice("Herbalism", 1)
 			f.questItem("mint", 1)
 			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay
 		}

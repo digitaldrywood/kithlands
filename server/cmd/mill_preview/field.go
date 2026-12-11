@@ -93,6 +93,10 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if err = f.checkMastery(); err != nil {
+		return nil, err
+	}
+	f.migrateMastery()
 	if err = f.initContracts(dir); err != nil {
 		return nil, err
 	}
@@ -124,6 +128,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		old.EnemyHP = 0
 		old.Message = "Welcome back to camp."
 		f.Progress = old
+		f.Masteries = nil
 		f.fieldRoster = fieldRoster{}
 		if err = f.loadRoster(&f.fieldRoster, old.Size); err != nil {
 			return nil, err
@@ -173,6 +178,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}
+	f.migrateMastery()
 	if f.Progress.HP[f.Leader] == 0 {
 		for i := range f.Progress.Size {
 			if f.Progress.HP[i] > 0 {
@@ -232,7 +238,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		lock.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		if err := json.NewEncoder(w).Encode(frame); err != nil {
+		if err := writeField(w, r, frame); err != nil {
 			log.Printf("field response: %v", err)
 		}
 	})
@@ -287,6 +293,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 				break
 			}
 		}
+	} else if choice, ok := strings.CutPrefix(c.Action, "mastery:"); ok {
+		f.chooseMastery(choice)
 	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
 		f.swap(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "contract:"); ok {
@@ -329,11 +337,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		gear = base.Name
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
-	frame := fieldFrame{fieldCast: f.Casting, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Leader: f.Leader, Formation: f.Formation,
-		Target: f.Target, Skills: slices.Clone(f.rules.Skills), Events: f.events, Nearby: []fieldOption{}, Level: s.level(), XP: s.XP, Gold: f.Gold,
+	frame := fieldFrame{fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
+		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: s.level(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
-		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: []string{}, Path: append([]point{}, f.path...)}
-	frame.marketView = marketView{Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}}
+		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
+	frame.marketView = marketView{Inventory: make([]fieldItem, 0, len(f.Equipment)+len(f.economy.Materials)), Shop: []fieldItem{}, Recipes: make([]fieldRecipe, 0, len(f.economy.Recipes)), Professions: make([]profession, 0, len(f.economy.Professions))}
 	if f.gathering != "" {
 		frame.Gathering = f.gathering
 		frame.fieldCast = f.gatherCast
@@ -356,7 +364,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		} else if f.Shield > 0 {
 			status = "Guarded"
 		}
-		frame.Party = append(frame.Party, fieldMember{point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+		p, a, _ := f.bonus(i)
+		frame.Party = append(frame.Party, fieldMember{Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 	}
 	for _, e := range f.Foes {
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)

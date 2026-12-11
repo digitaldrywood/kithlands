@@ -1,0 +1,399 @@
+extends Node3D
+## One cached local-space mesh per ability and radius. The authoritative event
+## supplies its origin and lifetime. No hit tests or damage ticks run here.
+enum Motion { STILL, ROTATE, SURGE, EMBER, RISE, SPIN, SURF, TREMOR, GROW, FLOAT }
+const TINTS := {
+	"rally": ["ffd370", "fff6c5"],
+	"caldera": ["ff650b", "ffca49"],
+	"moonwell": ["a88aff", "efceff"],
+	"bedrock": ["5989da", "ffcc70"],
+	"gale": ["27c8a4", "a4ffdf"],
+	"tide": ["28badf", "79ffff"],
+	"rime": ["72a0ff", "eeffff"],
+	"roots": ["64d365", "dcff78"],
+	"quake": ["d48c38", "fff6a1"]
+}
+const SCRIPT := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float age;
+uniform float lifetime;
+uniform vec3 ink : source_color;
+uniform vec3 light : source_color;
+varying float opacity;
+
+void vertex(){
+	float t=age;
+	float phase=UV2.y;
+	int mode=int(UV2.x+0.5);
+	float fade=1.0-smoothstep(max(lifetime-0.40,lifetime*0.66),lifetime,t);
+	float strike=exp(-max(t-0.34,0.0)*1.7);
+	float show=smoothstep(0.0,0.23,t);
+	float spin=0.0;
+	float a=1.0;
+	vec3 p=VERTEX;
+	if(mode==1){
+		spin=t*0.33;
+	}else if(mode==2){
+		float wave=fract(t);
+		p.xz*=mix(0.06,1.0,1.0-pow(1.0-wave,2.0));
+		a=1.0-smoothstep(0.45,1.0,wave);
+	}else if(mode==3){
+		float travel=fract(t+phase);
+		p.xz*=0.6+0.48*travel;
+		p.y+=travel*(1.0-travel)*6.3;
+		a=sin(3.14159*travel);
+	}else if(mode==4){
+		float travel=fract(t*0.63+phase);
+		p.y+=travel*2.3;
+		spin=t*0.42;
+		a=sin(3.14159*travel);
+	}else if(mode==5){
+		spin=t*3.5;
+		p.xz*=0.63+0.37*smoothstep(0.0,0.61,t);
+	}else if(mode==6){
+		spin=-t*1.58;
+		p.y+=0.08*sin(t*5.0+phase*6.283);
+	}else if(mode==7){
+		p.y*=0.86+0.31*sin(6.283*(t+phase));
+		p.xz*=1.0+0.028*sin(t*24.0+phase*3.6)*strike;
+	}else if(mode==8){
+		p.y*=smoothstep(0.0,0.38,t-phase*0.19);
+	}else if(mode==9){
+		p.y+=0.12*sin(t*3.7+phase*6.283);
+		spin=-t*0.29;
+	}
+	float c=cos(spin);
+	float s=sin(spin);
+	p.xz=mat2(vec2(c,-s),vec2(s,c))*p.xz*(0.35+0.65*show);
+	p.y*=fade;
+	VERTEX=p;
+	opacity=a*fade*show*(0.66+0.34*strike);
+}
+
+void fragment(){
+	ALBEDO=mix(ink,light,UV.x)*(1.0+UV.x*0.32);
+	ALPHA=clamp(opacity*UV.y,0.0,1.0);
+}
+"""
+
+var _shader := Shader.new()
+var _cache: Dictionary = {}
+var _points := PackedVector3Array()
+var _color := PackedVector2Array()
+var _motion := PackedVector2Array()
+var _stroke := Vector2.ZERO
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_shader.code = SCRIPT
+
+
+func play(event: Dictionary) -> void:
+	var kind: String = event.get("kind", "")
+	var radius: float = event.get("radius", 0.0)
+	if not TINTS.has(kind) or radius <= 0:
+		return
+	var life := maxf(0.65, event.get("duration", 1.0))
+	var key := [kind, radius]
+	if not _cache.has(key):
+		_cache[key] = _build(kind, radius)
+	var paint := ShaderMaterial.new()
+	paint.shader = _shader
+	paint.set_shader_parameter("ink", Color(TINTS[kind][0]))
+	paint.set_shader_parameter("light", Color(TINTS[kind][1]))
+	paint.set_shader_parameter("lifetime", life)
+	var rune := MeshInstance3D.new()
+	rune.mesh = _cache[key]
+	rune.material_override = paint
+	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rune.position = Vector3(event.x, 0.081, event.z)
+	rune.extra_cull_margin = 3.0
+	add_child(rune)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(TINTS[kind][0])
+	glow.position.y = 1.41
+	glow.omni_range = radius * 1.37
+	glow.light_energy = 4.5
+	rune.add_child(glow)
+	var duration := rune.create_tween()
+	duration.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0.0, life, life)
+	duration.parallel().tween_property(glow, "light_energy", 0.0, minf(life, 0.87))
+	duration.tween_callback(rune.queue_free)
+
+
+func _direction(angle: float) -> Vector3:
+	return Vector3(cos(angle), 0, sin(angle))
+
+
+func _mode(code: Motion, phase := 0.0) -> void:
+	_stroke = Vector2(code, phase)
+
+
+func _triangle(a: Vector3, b: Vector3, c: Vector3, shade: float, alpha: float) -> void:
+	for p in [a, b, c]:
+		_points.append(p)
+		_color.append(Vector2(shade, alpha))
+		_motion.append(_stroke)
+
+
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, shade: float, alpha: float) -> void:
+	_triangle(a, b, c, shade, alpha)
+	_triangle(a, c, d, shade, alpha)
+
+
+func _line(a: Vector3, b: Vector3, width: float, shade := 0.75, opacity := 0.92) -> void:
+	var n := (b - a).cross(Vector3.UP).normalized() * width * 0.5
+	_quad(a + n, a - n, b - n, b + n, shade, opacity)
+
+
+func _ring(r: float, w: float, shade: float, alpha: float, broken := false) -> void:
+	for i in 120:
+		if broken and i % 10 > 6:
+			continue
+		var p := _direction(TAU * i / 120)
+		var q := _direction(TAU * (i + 1) / 120)
+		_quad(p * r, q * r, q * (r - w), p * (r - w), shade, alpha)
+
+
+func _gem(p: Vector3, h: Vector3, width: float, shade := 0.8) -> void:
+	var a := h.normalized()
+	var b := a.cross(Vector3.FORWARD)
+	if b.length_squared() < 0.01:
+		b = a.cross(Vector3.LEFT)
+	b = b.normalized() * width
+	var c := b.cross(a)
+	var verts := [p + b, p + c, p - b, p - c]
+	for i in 4:
+		_triangle(verts[i], verts[i - 1], p + h, shade if i % 2 else 0.12, 0.95)
+		_triangle(verts[i], verts[i - 1], p - h, 0.31 if i % 2 else shade, 0.81)
+
+
+func _build(kind: String, r: float) -> ArrayMesh:
+	_rng.seed = kind.hash()
+	_mode(Motion.STILL)
+	_ring(r, 0.052, 0.45, 0.98)
+	_ring(r, 0.27, 0.04, 0.14)
+	_mode(Motion.ROTATE)
+	_ring(r - 0.17, 0.031, 0.97, 0.86, true)
+	_ring(r * 0.38, 0.038, 0.53, 0.8)
+	_ring(r * 0.38, r * 0.38, 0.26, 0.07)
+	for i in 12:
+		var d := _direction(TAU * i / 12)
+		var p := d * (r - 0.17)
+		var side := d.cross(Vector3.UP)
+		_quad(p + d * 0.151, p + side * 0.094, p - d * 0.268, p - side * 0.094, 0.72, 1)
+	_mode(Motion.SURGE)
+	_ring(r, 0.1, 0.54, 0.65)
+	_ring(r - 0.1, 0.41, 0.32, 0.15)
+	match kind:
+		"rally":
+			_rally(r)
+		"caldera":
+			_caldera(r)
+		"moonwell":
+			_petals(r)
+		"bedrock":
+			_barrier(r)
+		"gale":
+			_wings(r)
+		"tide":
+			_surf(r)
+		"rime":
+			_ice(r)
+		"roots":
+			_roots(r)
+		"quake":
+			_quake(r)
+	for j in 48:
+		var phase := _rng.randf()
+		_mode(Motion.EMBER if kind in ["quake", "caldera"] else Motion.RISE, phase)
+		var p := _direction(j * 2.4) * _rng.randf_range(0.16 * r, 0.96 * r)
+		var w := _rng.randf_range(0.024, 0.063)
+		_gem(p, Vector3.UP * w * 2.2, w, 1)
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = _points
+	data[Mesh.ARRAY_TEX_UV] = _color
+	data[Mesh.ARRAY_TEX_UV2] = _motion
+	var model := ArrayMesh.new()
+	model.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	_points.clear()
+	_color.clear()
+	_motion.clear()
+	return model
+
+
+func _rally(r: float) -> void:
+	_mode(Motion.ROTATE)
+	for i in 96:
+		var t := TAU * i / 96
+		var d := _direction(t)
+		var e := _direction(t + TAU / 96)
+		for side in [-1, 1]:
+			_line(
+				d * r * (0.68 + 0.067 * side * sin(t * 6)),
+				e * r * (0.68 + 0.067 * side * sin((t + TAU / 96) * 6)),
+				0.066
+			)
+	for j in 6:
+		_mode(Motion.FLOAT, j / 6.0)
+		var d := _direction(j * TAU / 6)
+		var side := d.cross(Vector3.UP)
+		for k in 2:
+			var top := d * r * 0.59 + Vector3.UP * (0.81 + 0.29 * k)
+			for s in [-1, 1]:
+				var end: Vector3 = top + side * 0.411 * s - Vector3.UP * 0.26
+				_quad(top, end, end - Vector3.UP * 0.15, top - Vector3.UP * 0.15, k * 0.79, 0.98)
+
+
+func _caldera(r: float) -> void:
+	for j in 13:
+		_mode(Motion.TREMOR, j / 13.0)
+		var p := _direction(j * TAU / 13) * r * 0.63
+		var axis := p.normalized() * 0.13 + Vector3.UP * (0.48 + 0.32 * (j % 2))
+		_gem(p + axis, axis, 0.23, 0.42)
+		_line(p * 0.43, p * 1.41, 0.06)
+		var q := _direction((j + 1) * TAU / 13) * r * 0.63
+		_triangle(p, q, p.lerp(q, 0.5) + Vector3.UP * (0.41 + 0.23 * (j % 2)), 0.06, 0.67)
+		for i in 3:
+			_mode(Motion.EMBER, _rng.randf())
+			var lava := p.lerp(q, i / 3.0) + Vector3.UP * _rng.randf_range(0.01, 0.5)
+			_gem(lava, Vector3.UP * 0.114, 0.046, 0.79)
+	for i in 3:
+		_mode(Motion.ROTATE)
+		_ring(r * (0.5 + i * 0.111), 0.164, 0.03, 0.36, true)
+
+
+func _petals(r: float) -> void:
+	_mode(Motion.FLOAT)
+	for i in 9:
+		var d := _direction(TAU * i / 9)
+		var side := d.cross(Vector3.UP)
+		var mid := d * r * 0.485 + Vector3.UP * 0.22
+		var tip := d * r * 0.764 + Vector3.UP * 0.97
+		for s in [-1, 1]:
+			var edge: Vector3 = mid + side * 0.72 * s
+			_triangle(d * 0.77, edge, mid, 0.14, 0.64)
+			_triangle(mid, edge, tip, 0.91 if s == 1 else 0.44, 0.6)
+			_line(edge, tip, 0.042)
+		_gem(tip, Vector3.UP * 0.11, 0.057, 1)
+
+
+func _barrier(r: float) -> void:
+	_mode(Motion.GROW)
+	for i in 8:
+		var d := _direction(TAU * i / 8)
+		var side := d.cross(Vector3.UP)
+		var crest := d * r * 0.7 + Vector3.UP * 0.94
+		var corners := [
+			crest + Vector3.UP * 0.89,
+			crest + side * 0.61 + Vector3.UP * 0.45,
+			crest + side * 0.53 - Vector3.UP * 0.37,
+			crest - Vector3.UP * 0.91,
+			crest - side * 0.53 - Vector3.UP * 0.37,
+			crest - side * 0.61 + Vector3.UP * 0.45
+		]
+		for k in 6:
+			var a: Vector3 = corners[k]
+			var b: Vector3 = corners[k - 1]
+			_triangle(crest + d * 0.21, a, b, 0, 0.26 if k % 2 else 0.45)
+			_quad(a, b, b.lerp(crest, 0.081), a.lerp(crest, 0.081), 0.84, 0.93)
+		_gem(crest + d * 0.24, Vector3.UP * 0.34, 0.14, 1)
+
+
+func _wings(r: float) -> void:
+	_mode(Motion.SPIN)
+	for j in 3:
+		var base := TAU * j / 3
+		for k in 10:
+			var t := k / 10.0
+			var d := _direction(base + t * 1.27)
+			var root := d * r * (0.22 + t * 0.28) + Vector3.UP * 0.46
+			var tip := (
+				_direction(base + t * 1.8 + 0.42) * r * (0.61 + t * 0.42)
+				+ Vector3.UP * (0.68 + t * 1.14)
+			)
+			var middle := root.lerp(tip, 0.46) + Vector3.UP * 0.32
+			var edge: Vector3 = d.cross(Vector3.UP) * 0.23
+			_quad(root, middle + edge, tip, middle, 0.02, 0.57)
+			_quad(root, middle - edge, tip, middle, 0.77, 0.69)
+			_line(root, middle, 0.04)
+			_line(middle, tip, 0.04)
+
+
+func _surf(r: float) -> void:
+	for j in 4:
+		_mode(Motion.SURF, j / 4.0)
+		var prev := Vector3.ZERO
+		var low := Vector3.ZERO
+		for k in 27:
+			var t := k / 26.0
+			var a := TAU * j / 4 + t * 1.56
+			var d := _direction(a)
+			var foot := d * r * (0.91 - 0.44 * t)
+			var high := d * r * (0.91 - 0.51 * t) + Vector3.UP * (0.12 + 1.27 * sin(PI * t))
+			if k > 0:
+				_quad(low, prev, high, foot, 0.06, 0.39)
+				_line(prev, high, 0.108, 0.98)
+				_line(prev * 0.83, high * 0.83, 0.044, 0.66)
+			if k % 3 == 0:
+				_gem(high + Vector3.UP * 0.23, Vector3.UP * 0.076, 0.074, 0.95)
+			prev = high
+			low = foot
+
+
+func _ice(r: float) -> void:
+	for j in 6:
+		_mode(Motion.GROW, j / 6.0)
+		var d := _direction(TAU * j / 6)
+		var side := d.cross(Vector3.UP)
+		_line(d * 0.35, d * r, 0.071)
+		for limb in [-1, 1]:
+			for k in 2:
+				var base := d * r * (0.32 + k * 0.249)
+				var edge: Vector3 = d * 0.46 + side * 0.47 * limb
+				_line(base, base + edge, 0.067)
+			var shard: Vector3 = d * r * 0.704 + side * limb * 0.23 + Vector3.UP * 0.531
+			_gem(shard, side * limb * 0.26 + Vector3.UP * 0.57, 0.148, 0.66)
+		_gem(d * r * 0.72 + Vector3.UP * 0.87, d * 0.32 + Vector3.UP * 0.99, 0.236, 1)
+
+
+func _roots(r: float) -> void:
+	for i in 9:
+		_mode(Motion.GROW, i / 9.0)
+		var a := TAU * i / 9
+		var last := _direction(a) * 0.61
+		for k in 18:
+			var t := (k + 1) / 18.0
+			var d := _direction(a + 0.27 * sin(t * 6.0))
+			var side := d.cross(Vector3.UP)
+			var p := (
+				d * r * (0.11 + 0.74 * t)
+				+ Vector3.UP * (0.21 + 0.16 * cos(t * 11.0) + t * t * 0.84)
+			)
+			_line(last, p, 0.219 - 0.114 * t, 0.06)
+			_line(last + Vector3.UP * 0.018, p + Vector3.UP * 0.018, 0.046, 0.91)
+			if k % 4 == 1:
+				var tip := p + side * 0.46 * (-1 if k % 8 == 1 else 1) + Vector3.UP * 0.447
+				var mid := p.lerp(tip, 0.55)
+				_quad(p, mid - d * 0.17, tip, mid + d * 0.17, 0.53, 0.93)
+			last = p
+
+
+func _quake(r: float) -> void:
+	_mode(Motion.STILL)
+	for i in 11:
+		var a := TAU * i / 11
+		var prev := _direction(a) * 0.47
+		for k in 7:
+			var d := _direction(a + _rng.randf_range(-0.188, 0.188))
+			var p := d * r * (k + 2) / 8.0
+			_line(prev, p, 0.24, 0.13, 0.44)
+			_line(prev, p, 0.069, 1.0, 1.0)
+			if k == 4:
+				_mode(Motion.TREMOR, i / 11.0)
+				_gem(p + Vector3.UP * 0.43, d * 0.32 + Vector3.UP * 0.26, 0.23, 0.27)
+				_mode(Motion.STILL)
+			prev = p

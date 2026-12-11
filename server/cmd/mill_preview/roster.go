@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	masteryView
 	Ancestry    string `json:"ancestry"`
 	Homeland    string `json:"homeland"`
 	Culture     string `json:"culture"`
@@ -276,6 +277,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	v.CanSwap = f.canSwap()
 	v.Roster = slices.Clone(f.heroes)
 	for i, h := range v.Roster {
+		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
 	}

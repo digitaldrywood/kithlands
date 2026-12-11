@@ -9,6 +9,7 @@ var link := Link.new()
 var atlas := Lens.new()
 var weather := Atmosphere.new()
 var feedback := Feedback.new()
+var powers := preload("res://ancestry_effects.gd").new()
 var region
 var hud
 var mill: Node3D
@@ -61,6 +62,7 @@ func _ready() -> void:
 	add_child(climate)
 	climate.setup(weather)
 	add_child(feedback)
+	add_child(powers)
 	add_child(path)
 	path.mesh = guide
 	var paint := StandardMaterial3D.new()
@@ -356,6 +358,10 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.get("radius", 0) > 0:
+		powers.play(hit)
+		feedback.cue(280, 580)
+		return
 	if hit.kind == "open":
 		for site in world.sites:
 			if site.id == hit.target:

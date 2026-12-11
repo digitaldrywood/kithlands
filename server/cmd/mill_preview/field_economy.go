@@ -262,16 +262,15 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	slices.Sort(v.Boons)
-	for i := range v.Party {
-		p, a, _ := f.bonus(i)
-		m := f.member(f.Progress, i)
-		v.Party[i].Power = p + m.WeaponPower
-		v.Party[i].Armor = a + m.ArmorAbsorb
-		v.Party[i].ClassName = f.data.ClassByID(f.Company[i].Class).Name
-	}
 }
 func (f *fieldSession) bonus(member int) (power, armor, mana int) {
-	power = f.rules.Traits[f.hero(f.Lineup[member]).Trait].Power
+	id := f.Lineup[member]
+	power = f.rules.Traits[f.hero(id).Trait].Power
+	if f.Masteries[id].Path == "valor" {
+		rank := f.masteryRank(id)
+		power += 2 * rank
+		armor += rank
+	}
 	for _, m := range f.Equipment {
 		if m.Equipped && m.Role == f.Company[member].Role {
 			power += m.Power
@@ -433,13 +432,21 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 			}
 		default:
 			if effect, ok := f.economy.Effects[r.Output]; ok {
-				f.Buffs[r.Output] = f.Elapsed + effect.Duration
+				duration := effect.Duration
+				if rank := f.guildRank(r.Profession); rank >= 2 {
+					duration += 30 * float64(rank)
+				}
+				f.Buffs[r.Output] = f.Elapsed + duration
 			} else {
-				s.Message = "Crafted " + f.rollGear(r.Output, 1)
+				quality := 1
+				if rank := f.guildRank(r.Profession); rank >= 2 {
+					quality = rank
+				}
+				s.Message = "Crafted " + f.rollGear(r.Output, quality)
 			}
 		}
 	}
-	f.Trades[r.Profession] += 2
+	f.practice(r.Profession, 2)
 	f.questItem("craft:"+r.ID, 1)
 	f.dirty = true
 }
@@ -461,11 +468,11 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		if !ok || action == "gather" {
 			return false
 		}
-		count := 1 + min(2, f.tradeLevel(n.Profession)/3)
+		count := 1 + min(2, f.tradeLevel(n.Profession)/3) + f.harvestBonus(n.Profession)
 		f.give(n.Item, count)
-		f.Trades[n.Profession]++
+		xp := f.practice(n.Profession, 1)
 		f.Refill[site.ID] = f.Elapsed + n.Delay
-		s.Message = fmt.Sprintf("+%d %s • %s +1", count, f.material(n.Item).Name, n.Profession)
+		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 	}
 	f.dirty = true
 	return true

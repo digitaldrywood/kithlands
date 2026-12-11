@@ -495,6 +495,9 @@ func (f *fieldSession) awardXP(n int) {
 	s := &f.Progress
 	level := s.level()
 	s.XP += n
+	for _, id := range f.Lineup[:s.Size] {
+		f.gainMastery(id, n)
+	}
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
 			if hp > 0 {

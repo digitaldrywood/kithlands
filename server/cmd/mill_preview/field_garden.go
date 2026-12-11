@@ -174,11 +174,11 @@ func (f *fieldSession) tend(plot string) {
 		}
 		f.Progress.Message = f.bedLabel(plot)
 	} else {
-		n := s.Yield + min(2, f.tradeLevel("Farming")/4)
+		n := s.Yield + min(2, f.tradeLevel("Farming")/4) + f.harvestBonus("Farming")
 		f.give(s.ID, n)
-		f.Trades["Farming"] += 2
+		xp := f.practice("Farming", 2)
 		f.questItem("harvest:"+s.ID, n)
-		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +2", n, s.Name)
+		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +%d", n, s.Name, xp)
 		delete(f.Beds, plot)
 		if plot == "plot" {
 			f.Progress.Growth = 0
