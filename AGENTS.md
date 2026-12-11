@@ -1,5 +1,12 @@
 # Kithlands Agent Guide
 
+> **Current direction, December 2026.** [ADR 006](docs/decisions/ADR-006-authored-expedition.md)
+> and the [expedition ledger](docs/EXPEDITION.md) govern new development.
+> Godot renders the authored 3D world and sends player input to Go. Real-time
+> combat replaces explicit encounter entry. Hometown mapping, Phaser scene
+> requirements and sprite tooling below apply only to the preserved 2D game.
+
+
 This is the operational source of truth for Codex, Claude, OpenClaw, and other
 coding agents working in this repository.
 
@@ -26,7 +33,7 @@ These are not optional.
 
 - The server is authoritative. Combat, progression, saves, quest state, and
   mechanics belong in Go.
-- The Phaser client is a renderer and input layer. Do not move game rules into
+- Godot and Phaser are renderers and input layers. Do not move game rules into
   the client.
 - All content belongs in `shared/`. Do not hardcode classes, spells, monsters,
   items, quest templates, flavors, or transportation data in Go or JS.
@@ -122,7 +129,14 @@ Minimum validation depends on what changed.
 - `make balance-sim` or `make simulate` if combat, progression, quests, or
   transport pacing changed
 
-### Client Or Visible UX
+### Godot expedition
+
+- Use a separate local server and disposable saves for QA.
+- Run Godot import, script checks and the web export. Exercise real flows on
+  Mac and in the browser. Inspect stills and a motion sequence before approval.
+- Keep Blender source under art/ and export runtime models to godot/assets/.
+
+### Phaser Client Or Visible UX
 
 - `cd client && npm test` or targeted `vitest` command
 - `cd client && npm run build` or `make client-build`
@@ -213,6 +227,9 @@ state:
 - `./scripts/run_playwright_local.sh e2e/<spec>.spec.js`
 
 ## 10. Repo Map
+
+- `godot/`: 3D expedition and Old Mill client
+- `art/`: original Blender generators
 
 - `server/`: Go backend and authoritative game logic
 - `server/internal/`: combat, progression, balance, locality, inventory,

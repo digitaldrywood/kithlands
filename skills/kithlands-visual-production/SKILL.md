@@ -24,8 +24,10 @@ visual acceptance.
 
 ## Non-Negotiable Rules
 
-- Keep Phaser as the browser-first runtime. Do not propose an engine rewrite to
-  solve an asset, map-authoring, or validation failure.
+- Follow ADR 006 for the Godot expedition. Build original 3D models from
+  editable sources, test on Mac and web, and inspect lighting, movement,
+  camera occlusion, silhouettes and interactions in the actual scene.
+- Sprite, atlas, Tiled and Phaser-specific instructions apply to legacy 2D work.
 - Do not add a subscription or hosted-service dependency. Prefer free local
   tools. Use an already-authorized image API only as an optional drafting tool.
 - Never generate a whole production sprite sheet from text alone.

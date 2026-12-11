@@ -1,8 +1,15 @@
 # KITHLANDS
 
-> **Your town. Your people. Your saga.**
+> **Current direction, December 2026.** [ADR 006](decisions/ADR-006-authored-expedition.md)
+> and the [expedition ledger](EXPEDITION.md) govern new development.
+> Godot renders the authored 3D world and sends player input to Go. Real-time
+> combat replaces explicit encounter entry. Hometown mapping, Phaser scene
+> requirements and sprite tooling below apply only to the preserved 2D game.
+
+
+> **Your company. Your journey. Your saga.**
 >
-> *An 8-bit JRPG built from your hometown.*
+> *A party-based 3D fantasy RPG in an authored world.*
 
 ---
 
@@ -14,7 +21,11 @@
 
 ---
 
-## How to read this document
+## Legacy campaign specification
+
+Retain the following as design history and reference for reusable systems.
+
+### How to read this document
 
 This document is the design source of truth for Kithlands. It is written to be ingested by a large language model (Claude, GPT, local Gemma, etc.) and used to scaffold code, generate content tables, and answer implementation questions. It is also written to be read top-to-bottom by a human collaborator with no prior context.
 

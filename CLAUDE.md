@@ -1,5 +1,12 @@
 # Kithlands — AI worker orientation
 
+> **Current direction, December 2026.** [ADR 006](docs/decisions/ADR-006-authored-expedition.md)
+> and the [expedition ledger](docs/EXPEDITION.md) govern new development.
+> Godot renders the authored 3D world and sends player input to Go. Real-time
+> combat replaces explicit encounter entry. Hometown mapping, Phaser scene
+> requirements and sprite tooling below apply only to the preserved 2D game.
+
+
 `CLAUDE.md` remains the shared Claude-facing orientation file for this repo.
 For broader repo workflow, validation, and agent coordination rules, also read:
 
