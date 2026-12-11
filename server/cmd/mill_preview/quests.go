@@ -68,8 +68,11 @@ func (f *fieldSession) questItem(id string, amount int) {
 	f.Marks[id] += amount
 	f.dirty = true
 }
-func (f *fieldSession) questKill(e *foeState) { f.questItem("kill:"+e.Kind, 1) }
-func (f *fieldSession) done(id string) bool   { return id == "" || f.Marks["done:"+id] > 0 }
+func (f *fieldSession) questKill(e *foeState) {
+	f.questItem("kill:"+e.Kind, 1)
+	f.advanceStory(e.ID, true)
+}
+func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
 func (f *fieldSession) progress(q questDef) int {
 	if q.Item != "" {
 		return f.count(q.Item)
@@ -161,6 +164,9 @@ func (f *fieldSession) warp(p point) {
 func (f *fieldSession) questSite(s fieldSite) bool {
 	key := "visit:" + s.ID
 	switch s.Kind {
+	case "story":
+		f.advanceStory(s.ID, false)
+		return true
 	case "npc":
 		f.questItem(key, 1)
 		f.Progress.Message = s.Name + "  •  J for the journal"

@@ -65,7 +65,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
-	if site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
+	if site.Kind == "story" || site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}
 	action := site.Kind
@@ -122,8 +122,12 @@ func (f *fieldSession) interact() {
 			f.gathering = ""
 		}
 		switch site.Kind {
-		case "merchant", "npc", "forge", "alchemy", "cook", "craft":
+		case "recruit", "merchant", "npc", "forge", "alchemy", "cook", "craft":
 			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "open"})
+		}
+		if site.Kind == "recruit" {
+			f.Progress.Message = site.Name
+			return
 		}
 		if f.questSite(site) {
 			return

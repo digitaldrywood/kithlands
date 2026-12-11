@@ -56,6 +56,7 @@ func (f *fieldSession) cast(id string) {
 		if skill.ID != id {
 			continue
 		}
+		skill = f.ability(skill)
 		target := f.foe(f.Target)
 		switch {
 		case f.locked(skill):
@@ -104,22 +105,11 @@ func (f *fieldSession) finishCast() {
 	case "retreat":
 		f.recall()
 	case "mend":
-		if f.Progress.HP[healer] > 0 {
-			for i := range f.Progress.Size {
-				f.heal(healer, i, 16+level*2)
-			}
-		}
+		f.castMend(level)
 	case "spark":
-		if target != nil && f.Progress.HP[striker] > 0 && target.dist(f.Members[striker]) < 11 && f.mesh.clear(f.Members[striker], target.point) {
-			f.hit(target, striker, 24+4*level, id)
-		}
+		f.castSpark(target, level)
 	case "slash":
-		for i := range f.Foes {
-			e := &f.Foes[i]
-			if e.dist(f.Members[tank]) <= 2.55 && f.mesh.clear(e.point, f.Members[tank]) {
-				f.hit(e, tank, 12+f.power(), id)
-			}
-		}
+		f.castSlash(target)
 	case "interrupt":
 		if target != nil {
 			target.endWindup()
@@ -156,6 +146,7 @@ func (f *fieldSession) recall() {
 	f.CastID = ""
 	f.CastTarget = ""
 	f.Progress.Message = "The company regrouped at camp."
+	f.storyDefeat()
 	f.dirty = true
 }
 
@@ -214,7 +205,7 @@ func (f *fieldSession) heal(source, target, amount int) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
-	if source == healer {
+	if source == f.roleIndex(healer) {
 		p, _, _ := f.bonus(source)
 		amount += p / 2
 	}
@@ -346,6 +337,9 @@ func (e *foeState) endWindup() {
 func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	m := f.member(f.Progress, victim)
 	_, armor, _ := f.bonus(victim)
+	if f.Home != nil {
+		power = int(float64(power) * f.rules.Origin.Damage)
+	}
 	amount := max(1, power-(m.ArmorAbsorb+armor)/3)
 	if heavy {
 		amount *= 2
@@ -417,8 +411,9 @@ func (f *fieldSession) fight(dt float64) {
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 {
 			continue
 		}
-		if i == healer {
-			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 {
+		role := f.roleOrder(f.Company[i].Role)
+		if role == healer {
+			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Home == nil || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
 				f.heal(i, ally, 7+f.Progress.level())
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
@@ -430,15 +425,22 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		distance := target.dist(f.Members[i])
 		switch {
-		case i == tank && distance < 2.3:
+		case role == tank && distance < 2.3:
 			f.hit(target, i, f.power(), "attack")
 			f.Attack[i] = 1.45
-		case i == striker && distance < 8 && f.Mana[i] >= 4:
+			if cadence := f.rules.Traits[f.hero(f.Lineup[i]).Trait].Interval; cadence > 0 {
+				f.Attack[i] = cadence
+			}
+		case role == striker && distance < 8 && f.Mana[i] >= 4:
 			f.hit(target, i, 7+f.Progress.level()*2, "spark")
 			f.Mana[i] -= 4
 			f.Attack[i] = 1.85
-		case i == healer && distance < 7:
-			f.hit(target, i, 4+f.Progress.level(), "attack")
+		case role == healer && distance < 7:
+			power := 4 + f.Progress.level()
+			if f.Home != nil {
+				power += 6
+			}
+			f.hit(target, i, power, "attack")
 			f.Attack[i] = 1.4
 		}
 	}
@@ -454,6 +456,13 @@ func (f *fieldSession) awardXP(n int) {
 	s := &f.Progress
 	level := s.level()
 	s.XP += n
+	if f.Home != nil {
+		for i, hp := range f.Home.HP {
+			if hp > 0 {
+				f.Home.HP[i] += hpPerLevel * (s.level() - level)
+			}
+		}
+	}
 	for i := range s.Size {
 		if s.HP[i] > 0 {
 			s.HP[i] += hpPerLevel * (s.level() - level)

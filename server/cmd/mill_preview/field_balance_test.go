@@ -5,7 +5,8 @@ import "testing"
 func belfryTrial(t *testing.T, level int) (*fieldSession, *foeState) {
 	t.Helper()
 	f := fresh(t)
-	f.Progress.Size = 3
+	f.unlock("rook")
+	f.unlock("mira")
 	f.Progress.Wins = 7
 	f.Progress.Battles = 7
 	f.Progress.XP = (level - 1) * 24

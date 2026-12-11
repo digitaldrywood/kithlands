@@ -1,0 +1,368 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+)
+
+type fieldHero struct {
+	Ancestry    string `json:"ancestry"`
+	Homeland    string `json:"homeland"`
+	Culture     string `json:"culture"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Class       string `json:"class"`
+	Role        string `json:"role"`
+	Title       string `json:"title"`
+	Trait       string `json:"trait"`
+	Signature   string `json:"signature"`
+	Description string `json:"description"`
+	Available   bool   `json:"available"`
+	Active      bool   `json:"active"`
+}
+type homeTeam struct {
+	Lineup    [3]string
+	Leader    int
+	HP        [3]int
+	Mana      [3]float64
+	Cooldowns map[string]float64
+}
+type fieldRoster struct {
+	Lineup   [3]string
+	Unlocked map[string]bool
+	Home     *homeTeam
+}
+
+func (f *fieldSession) initRoster(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "field_roster.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &f.heroes); err != nil {
+		return err
+	}
+	if len(f.heroes) < 3 {
+		return errors.New("missing starting party")
+	}
+	unique := map[string]bool{}
+	for i, h := range f.heroes {
+		if h.ID == "" || unique[h.ID] || f.data.ClassByID(h.Class) == nil || f.roleOrder(h.Role) < 0 || h.Signature == "" {
+			return fmt.Errorf("invalid hero %q", h.ID)
+		}
+		if i < 3 && h.Role != f.Company[i].Role {
+			return fmt.Errorf("unexpected default role %q", h.Role)
+		}
+		unique[h.ID] = true
+	}
+	return nil
+}
+func (f *fieldSession) hero(id string) fieldHero {
+	for _, h := range f.heroes {
+		if h.ID == id {
+			return h
+		}
+	}
+	return fieldHero{}
+}
+func (f *fieldSession) roleOrder(role string) int {
+	for i, h := range f.heroes[:3] {
+		if h.Role == role {
+			return i
+		}
+	}
+	return -1
+}
+func (f *fieldSession) roleIndex(role int) int {
+	for i, c := range f.Company[:f.Progress.Size] {
+		if c.Role == f.heroes[role].Role {
+			return i
+		}
+	}
+	return -1
+}
+
+// Old saves implicitly selected the first hero for each recruited role.
+func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
+	if n < 1 || n > 3 {
+		return errors.New("invalid party size")
+	}
+	if r.Unlocked == nil {
+		r.Unlocked = map[string]bool{}
+	}
+	if r.Lineup[0] == "" {
+		for i := range n {
+			h := f.heroes[i]
+			r.Lineup[i] = h.ID
+			r.Unlocked[h.ID] = true
+		}
+	}
+	seen := map[string]bool{}
+	for i, id := range r.Lineup[:n] {
+		h := f.hero(id)
+		if h.ID == "" || seen[h.Role] {
+			return fmt.Errorf("invalid lineup member %q", id)
+		}
+		f.Company[i].Class = h.Class
+		f.Company[i].Name = h.Name
+		f.Company[i].Role = h.Role
+		seen[h.Role] = true
+	}
+	return nil
+}
+func (f *fieldSession) unlocked(id string) bool { return f.Unlocked[id] }
+func (f *fieldSession) soloID() string {
+	if f.Home != nil {
+		return f.Lineup[0]
+	}
+	return ""
+}
+
+// A support character can join before a damage dealer. Preserve the
+// existing member's stats and identity as slots are inserted or shifted.
+func (f *fieldSession) unlock(id string) {
+	h := f.hero(id)
+	if h.ID == "" {
+		return
+	}
+	f.Unlocked[id] = true
+	f.dirty = true
+	if f.Home != nil || f.Progress.Size >= 3 {
+		return
+	}
+	role := f.roleOrder(h.Role)
+	if f.roleIndex(role) >= 0 {
+		return
+	}
+	pos := f.Progress.Size
+	p := f.anchor()
+	for pos > 0 && f.roleOrder(f.Company[pos-1].Role) > role {
+		f.Lineup[pos] = f.Lineup[pos-1]
+		f.Progress.HP[pos] = f.Progress.HP[pos-1]
+		f.Mana[pos] = f.Mana[pos-1]
+		f.Members[pos] = f.Members[pos-1]
+		pos--
+	}
+	if f.Leader >= pos {
+		f.Leader++
+	}
+	f.Progress.Size++
+	f.Lineup[pos] = id
+	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.Progress.HP[pos] = f.member(f.Progress, pos).MaxHP
+	f.Members[pos] = p
+	f.Mana[pos] = 100
+}
+func (f *fieldSession) canSwap() bool {
+	if f.Home != nil || f.Casting.Remaining > 0 {
+		return false
+	}
+	for _, e := range f.Foes {
+		if e.Chasing {
+			return false
+		}
+	}
+	for _, s := range f.world.Sites {
+		if (s.Kind == "rest" || s.Kind == "recruit") && f.anchor().dist(s.point) <= 4 && f.mesh.clear(f.anchor(), s.point) {
+			return true
+		}
+	}
+	return false
+}
+func (f *fieldSession) swap(id string) {
+	if !f.canSwap() {
+		f.Progress.Message = "Return to camp to change the company."
+		return
+	}
+	h := f.hero(id)
+	if h.ID == "" || !f.unlocked(id) {
+		f.Progress.Message = "Complete this hero’s story first."
+		return
+	}
+	i := f.roleIndex(f.roleOrder(h.Role))
+	if i < 0 {
+		f.unlock(id)
+		return
+	}
+	f.Lineup[i] = id
+	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
+	f.Mana[i] = 100
+	f.Progress.Message = h.Name + " • " + h.Title
+	f.dirty = true
+}
+func (f *fieldSession) resetActions() {
+	f.Casting = fieldCast{}
+	f.CastID = ""
+	f.CastTarget = ""
+	f.Attack = [3]float64{}
+	f.Shield = 0
+	f.Target = ""
+	f.pending = ""
+	f.gathering = ""
+	f.path = nil
+	f.dirty = true
+}
+func (f *fieldSession) beginSolo(id string) bool {
+	if f.Home != nil || f.hero(id).ID == "" {
+		return false
+	}
+	for _, e := range f.Foes {
+		if e.Chasing {
+			return false
+		}
+	}
+	f.Home = &homeTeam{f.Lineup, f.Leader, f.Progress.HP, f.Mana, f.Cooldowns}
+	f.Lineup = [3]string{id}
+	f.Progress.Size = 1
+	f.Leader = 0
+	_ = f.loadRoster(&f.fieldRoster, 1)
+	f.Progress.HP = [3]int{f.member(f.Progress, 0).MaxHP}
+	f.Mana = [3]float64{100}
+	f.Cooldowns = map[string]float64{}
+	f.resetActions()
+	return true
+}
+func (f *fieldSession) endSolo() {
+	if f.Home == nil {
+		return
+	}
+	team := f.Home
+	f.Home = nil
+	f.Lineup = team.Lineup
+	f.Progress.Size = 0
+	for _, id := range f.Lineup {
+		if id != "" {
+			f.Progress.Size++
+		}
+	}
+	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.Progress.HP = team.HP
+	f.Mana = team.Mana
+	f.Leader = team.Leader
+	f.Cooldowns = team.Cooldowns
+	f.resetActions()
+	for _, h := range f.heroes {
+		if f.unlocked(h.ID) {
+			f.unlock(h.ID)
+		}
+	}
+}
+
+func (f *fieldSession) rosterFrame(v *fieldFrame) {
+	v.CanSwap = f.canSwap()
+	v.Roster = slices.Clone(f.heroes)
+	for i, h := range v.Roster {
+		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
+		v.Roster[i].Available = f.unlocked(h.ID)
+	}
+	for i := range v.Party {
+		v.Party[i].HeroID = f.Lineup[i]
+		v.Party[i].ClassName = f.hero(f.Lineup[i]).Title
+	}
+}
+
+// Skill bindings are stable across swaps. Resolve each role to its current
+// party index so a healer can be the only adventurer or the second recruit.
+func (f *fieldSession) ability(s fieldSkill) fieldSkill {
+	switch s.ID {
+	case "potion", "retreat":
+		s.Owner = f.Leader
+		return s
+	case "guard", "interrupt":
+		if f.Home != nil {
+			s.Owner = 0
+			return s
+		}
+	}
+	i := f.roleIndex(s.Owner)
+	if i < 0 {
+		s.Owner = enemyID
+		return s
+	}
+	s.Owner = i
+	switch s.ID {
+	case "slash", "spark", "mend":
+		hero := f.hero(f.Lineup[i])
+		s.Name = hero.Signature
+		if mod, ok := f.rules.Traits[hero.Trait]; ok {
+			s.Icon = mod.Icon
+			s.Description = mod.Description
+		}
+		if f.Home != nil {
+			s.Unlock = 1
+		}
+	}
+	return s
+}
+func (f *fieldSession) castMend(level int) {
+	i := f.roleIndex(healer)
+	if i < 0 || f.Progress.HP[i] <= 0 {
+		return
+	}
+	trait := f.hero(f.Lineup[i]).Trait
+	amount := 16 + level*2
+	switch trait {
+	case "barrier":
+		amount = 9 + level
+		f.Shield = max(f.Shield, 2.8)
+	case "bloom":
+		amount = 11 + level
+		for j := range f.Foes {
+			e := &f.Foes[j]
+			if e.Chasing && e.dist(f.Members[i]) <= 7 && f.mesh.clear(e.point, f.Members[i]) {
+				f.hit(e, i, 10+2*level, "bloom")
+			}
+		}
+	}
+	for j := range f.Progress.Size {
+		f.heal(i, j, amount)
+	}
+}
+func (f *fieldSession) castSpark(target *foeState, level int) {
+	i := f.roleIndex(striker)
+	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
+		return
+	}
+	switch f.hero(f.Lineup[i]).Trait {
+	case "chain":
+		f.hit(target, i, 19+3*level, "spark")
+		for j := range f.Foes {
+			e := &f.Foes[j]
+			if e != target && e.HP > 0 && e.Chasing && e.dist(target.point) <= 5 && f.mesh.clear(e.point, target.point) {
+				f.hit(e, i, 15+level*2, "spark")
+				break
+			}
+		}
+	case "frost":
+		target.Stun = 1.8
+		target.endWindup()
+		f.hit(target, i, 17+3*level, "spark")
+	default:
+		f.hit(target, i, 24+4*level, "spark")
+	}
+}
+func (f *fieldSession) castSlash(target *foeState) {
+	if target == nil {
+		return
+	}
+	switch f.hero(f.Lineup[tank]).Trait {
+	case "ward":
+		f.Shield = max(f.Shield, 1.6)
+		f.hit(target, tank, 8+f.power(), "slash")
+	case "leech":
+		amount := target.HP
+		f.hit(target, tank, 10+f.power(), "slash")
+		f.heal(tank, tank, (amount-target.HP)/3)
+	default:
+		for j := range f.Foes {
+			e := &f.Foes[j]
+			if e.dist(f.Members[tank]) <= 2.55 && f.mesh.clear(e.point, f.Members[tank]) {
+				f.hit(e, tank, 12+f.power(), "slash")
+			}
+		}
+	}
+}

@@ -1,0 +1,139 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestFieldSoloHeroes(t *testing.T) {
+	for _, h := range fresh(t).heroes {
+		t.Run(h.ID, func(t *testing.T) {
+			f := fresh(t)
+			if !f.beginSolo(h.ID) {
+				t.Fatal("could not start solo")
+			}
+			if f.beginSolo(h.ID) {
+				t.Fatal("nested story")
+			}
+			v := f.frame(false)
+			if len(v.Party) != 1 || v.Party[0].HeroID != h.ID || v.Party[0].Role != h.Role || v.CanSwap {
+				t.Fatal("wrong active hero", v.Party)
+			}
+			var signature fieldSkill
+			for _, s := range v.Skills {
+				if s.Name == h.Signature {
+					signature = s
+					break
+				}
+			}
+			if signature.ID == "" || signature.Owner != 0 || signature.Locked {
+				t.Fatal("unusable signature", signature)
+			}
+			path := filepath.Join(t.TempDir(), "solo.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			b, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if b.soloID() != h.ID || b.Company[0].Name != h.Name {
+				t.Fatal("lost solo lineup")
+			}
+			e := &f.Foes[0]
+			e.point = f.anchor().add(point{1, 0})
+			e.HP = 100
+			e.MaxHP = 100
+			e.Chasing = true
+			e.Timer = 5
+			f.Progress.HP[0] -= 8
+			before := f.Progress.HP[0]
+			pulse(f, fieldCommand{Target: e.ID, Action: signature.ID})
+			waitFor(t, f, func() bool { return f.Casting.Remaining <= 0 })
+			if f.Cooldowns[signature.ID] <= 0 {
+				t.Fatal("did not cast")
+			}
+			switch h.Trait {
+			case "leech", "spring", "bloom":
+				if f.Progress.HP[0] <= before {
+					t.Fatal("no healing")
+				}
+			case "frost":
+				if e.Stun <= 0 {
+					t.Fatal("no freeze")
+				}
+			case "ward", "barrier":
+				if f.Shield <= 0 {
+					t.Fatal("no guard")
+				}
+			default:
+				if e.HP >= 90 {
+					t.Fatal("no damage")
+				}
+			}
+			f.unlock(h.ID)
+			f.endSolo()
+			if f.soloID() != "" || !f.unlocked(h.ID) || f.Lineup[0] != "alden" {
+				t.Fatal("no return")
+			}
+		})
+	}
+}
+
+func TestFieldPartySwap(t *testing.T) {
+	f := fresh(t)
+	f.swap("brin")
+	if f.Lineup[0] != "alden" {
+		t.Fatal("swapped locked hero")
+	}
+	f.unlock("oren")
+	f.Progress.XP = 24
+	if f.Progress.Size != 2 || f.Lineup[1] != "oren" || f.frame(false).Skills[3].Owner != 1 {
+		t.Fatal("support before damage")
+	}
+	f.Leader = 1
+	f.unlock("vara")
+	if f.Progress.Size != 3 || f.Lineup != [3]string{"alden", "vara", "oren"} || f.Leader != 2 {
+		t.Fatal(f.Lineup)
+	}
+	f.unlock("brin")
+	pulse(f, fieldCommand{Action: "swap:brin"})
+	if f.Lineup[0] != "brin" || f.Company[0].Class != "brawler" {
+		t.Fatal("wrong swap")
+	}
+	f.Foes[0].Chasing = true
+	f.swap("alden")
+	if f.Lineup[0] != "brin" {
+		t.Fatal("swapped during combat")
+	}
+}
+
+func TestFieldFirstStoryAuto(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			pulse(f, fieldCommand{Action: "story:" + d.ID})
+			low := f.Progress.HP[0]
+			attacks := 0
+			for i := range d.Steps {
+				pulse(f, fieldCommand{Action: "use:" + d.stepID(i)})
+				for tick := 0; tick < 500 && f.Chapters[d.ID] == i && f.soloID() != ""; tick++ {
+					v := pulse(f, fieldCommand{})
+					low = min(low, f.Progress.HP[0])
+					for _, e := range v.Events {
+						if e.Actor == "0" && e.Amount > 0 {
+							attacks++
+						}
+					}
+				}
+				if f.Chapters[d.ID] <= i {
+					t.Fatalf("story failed at %d, %v, %s", i, f.anchor(), f.Progress.Message)
+				}
+			}
+			if attacks == 0 {
+				t.Fatal("missing basic attacks")
+			}
+			t.Logf("%.1fs, %d attacks, minimum health %d", f.Elapsed, attacks, low)
+		})
+	}
+}

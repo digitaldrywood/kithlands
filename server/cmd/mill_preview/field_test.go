@@ -70,6 +70,7 @@ func TestFieldAdventure(t *testing.T) {
 		t.Fatal(f.Foes[0])
 	}
 	use(t, f, "recruit")
+	f.unlock("rook")
 	use(t, f, "plot")
 	use(t, f, "bench")
 	if f.Progress.Weave != 0 || len(f.events) == 0 || f.events[len(f.events)-1].Kind != "open" {

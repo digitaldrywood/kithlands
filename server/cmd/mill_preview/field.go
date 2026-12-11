@@ -16,7 +16,13 @@ import (
 )
 
 func (g *game) newField(dir, path string) (*fieldSession, error) {
-	f := &fieldSession{game: g}
+	// Each expedition can have a different lineup. Never edit the legacy game.
+	local := *g
+	local.Company = slices.Clone(g.Company)
+	f := &fieldSession{game: &local}
+	if err := f.initRoster(dir); err != nil {
+		return nil, err
+	}
 	raw, err := os.ReadFile(filepath.Join(dir, "field_world.json"))
 	if err != nil {
 		return nil, err
@@ -43,6 +49,12 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.buildVault(dir, path); err != nil {
 		return nil, err
 	}
+	if err = f.loadRoster(&f.fieldRoster, 1); err != nil {
+		return nil, err
+	}
+	if err = f.initStories(dir); err != nil {
+		return nil, err
+	}
 	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
@@ -67,6 +79,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			}
 		}
 		hp := spec.HP + 12*(p.Level-1)
+		if strings.HasPrefix(p.ID, "origin_") {
+			hp = max(1, int(float64(hp)*f.rules.Origin.Health))
+		}
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
 	}
 	if err = f.initEconomy(dir); err != nil {
@@ -100,8 +115,19 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		old.EnemyHP = 0
 		old.Message = "Welcome back to camp."
 		f.Progress = old
+		f.fieldRoster = fieldRoster{}
+		if err = f.loadRoster(&f.fieldRoster, old.Size); err != nil {
+			return nil, err
+		}
 	case 2:
-		if !g.valid(saved.Progress) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
+		if err = f.loadRoster(&saved.fieldRoster, saved.Progress.Size); err != nil {
+			return nil, err
+		}
+		// Prologues gate recruiting, not the legacy battle count.
+		check := saved.Progress
+		check.Wins = max(check.Wins, check.Size-1)
+		check.Battles = max(check.Battles, check.Wins)
+		if !f.valid(check) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
 			return nil, errors.New("invalid field save")
 		}
 		// Reconcile by stable id when art and patrol positions change.
@@ -233,6 +259,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 				break
 			}
 		}
+	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
+		f.swap(id)
+	} else if strings.HasPrefix(c.Action, "story:") {
+		f.storyAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "quest:") {
 		f.questAction(c.Action)
 	} else if strings.Contains(c.Action, ":") {
@@ -262,11 +292,15 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 
 func (f *fieldSession) frame(init bool) fieldFrame {
 	s := f.Progress
-	prev := f.snapshot(s, nil)
+	gear := ""
+	if base := f.data.WeaponByID(f.weapon(s)); base != nil {
+		gear = base.Name
+	}
+	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
 	frame := fieldFrame{fieldCast: f.Casting, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: slices.Clone(f.rules.Skills), Events: f.events, Nearby: []fieldOption{}, Level: s.level(), XP: s.XP, Gold: f.Gold,
-		Gear: prev.Gear, GearRank: prev.GearRank, Bag: prev.Bag, Message: s.Message, Objective: prev.Objective,
-		Planted: prev.Planted, Ripe: prev.Ripe, Herbs: prev.Herbs, Boons: []string{}, Available: []string{}, Path: append([]point{}, f.path...)}
+		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
+		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: []string{}, Path: append([]point{}, f.path...)}
 	frame.marketView = marketView{Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}}
 	if f.gathering != "" {
 		frame.Gathering = f.gathering
@@ -278,7 +312,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.Shield > 0 {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
-	for i, m := range prev.Party {
+	for i := range s.Size {
+		member := f.member(s, i)
+		m := unit{member.Name, f.Company[i].Role, s.HP[i], member.MaxHP}
 		status := ""
 		if m.HP <= 0 {
 			status = "Down"
@@ -292,6 +328,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Combat = frame.Combat || e.Chasing
 	}
 	for i, skill := range frame.Skills {
+		skill = f.ability(skill)
+		frame.Skills[i] = skill
 		frame.Skills[i].Remaining = f.Cooldowns[skill.ID]
 		frame.Skills[i].Locked = f.locked(skill)
 	}
@@ -303,20 +341,20 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			}
 		}
 	}
-	if !s.recruiting() {
-		switch {
-		case frame.Combat:
-			frame.Objective = "Watch enemy casts • Guard or interrupt"
-		case s.Size < 3:
-			frame.Objective = "Defeat a roaming foe to recruit " + f.Company[s.Size].Name
-		case s.BossWins == 0:
-			frame.Objective = "Seek the ruler of the sunken halls"
-		default:
-			frame.Objective = "Explore the valley and hunt for relics"
-		}
+	switch {
+	case frame.Combat:
+		frame.Objective = "Watch enemy casts • Guard or interrupt"
+	case s.Size < 3:
+		frame.Objective = "Play a hero’s story at the company banner"
+	case s.BossWins == 0:
+		frame.Objective = "Seek the ruler of the sunken halls"
+	default:
+		frame.Objective = "Explore the valley and hunt for relics"
 	}
 	f.economyFrame(&frame)
 	f.gardenFrame(&frame)
+	f.rosterFrame(&frame)
 	f.questFrame(&frame)
+	f.storyFrame(&frame)
 	return frame
 }

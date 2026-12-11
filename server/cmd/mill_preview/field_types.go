@@ -69,6 +69,12 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Origin struct{ Health, Damage float64 }
+	Traits map[string]struct {
+		Icon, Description string
+		Power             int
+		Interval          float64
+	}
 	Spawn  point
 	Skills []fieldSkill
 	Foes   map[string]foeSpec
@@ -81,6 +87,7 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	HeroID    string `json:"hero_id"`
 	Power     int    `json:"power"`
 	Armor     int    `json:"armor"`
 	ClassName string `json:"class_name"`
@@ -123,6 +130,9 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	storyView
+	Roster  []fieldHero `json:"roster"`
+	CanSwap bool        `json:"can_swap"`
 	gardenView
 	Gathering string `json:"gathering"`
 	marketView
@@ -163,6 +173,8 @@ type foeState struct {
 }
 
 type expedition struct {
+	fieldRoster
+	fieldStories
 	fieldBank
 	fieldQuests
 	Version            int
@@ -187,6 +199,8 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	heroes     []fieldHero
+	storyDefs  []storyDef
 	gathering  string
 	gatherCast fieldCast
 	economy    economyRules

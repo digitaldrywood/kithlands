@@ -271,6 +271,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 }
 func (f *fieldSession) bonus(member int) (power, armor, mana int) {
+	power = f.rules.Traits[f.hero(f.Lineup[member]).Trait].Power
 	for _, m := range f.Equipment {
 		if m.Equipped && m.Role == f.Company[member].Role {
 			power += m.Power
