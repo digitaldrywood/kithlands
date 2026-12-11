@@ -1,0 +1,475 @@
+extends CanvasLayer
+
+signal ordered(id: String)
+signal select_member(index: int)
+signal formation
+signal cycle_light
+signal bag
+signal cycle_target
+
+const ICONS := {
+	"slash": preload("res://icons/slash.svg"),
+	"guard": preload("res://icons/guard.svg"),
+	"spark": preload("res://icons/spark.svg"),
+	"mend": preload("res://icons/mend.svg"),
+	"interrupt": preload("res://icons/interrupt.svg"),
+	"rush": preload("res://icons/rush.svg"),
+	"potion": preload("res://icons/potion.svg"),
+	"retreat": preload("res://icons/retreat.svg"),
+	"bag": preload("res://icons/bag.svg")
+}
+const GOLD := Color("ffd486")
+const LIGHT := Color("fff2cc")
+const BRASS := Color("a77843")
+const INK := Color("0c1018f2")
+const DARK := Color("07090e")
+const ACCENTS := [Color("78caff"), Color("ffaf73"), Color("89ebba")]
+const CRESTS := [
+	preload("res://icons/vanguard.svg"),
+	preload("res://icons/ember.svg"),
+	preload("res://icons/sage.svg")
+]
+const SCROLL := preload("res://icons/scroll.svg")
+var sheet := Control.new()
+var hotkeys: Array[Button] = []
+var members: Array[Button] = []
+var nearby: Array[Button] = []
+var target := Button.new()
+var light := Button.new()
+var march := Button.new()
+var pack := Button.new()
+var info: Dictionary = {}
+var foe: Dictionary = {}
+var skills: Array = []
+var options: Array = []
+var hovered := -1
+var age := 0.0
+var toast := ""
+var toast_left := 0.0
+var font: Font
+
+
+func _ready() -> void:
+	add_child(sheet)
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	font = sheet.get_theme_default_font()
+	sheet.draw.connect(_paint)
+	for i in 8:
+		var b := Button.new()
+		hotkeys.append(b)
+		_button(b, _activate.bind(i))
+		b.mouse_entered.connect(func(): hovered = i)
+		b.mouse_exited.connect(func(): hovered = -1)
+	for i in 3:
+		var b := Button.new()
+		members.append(b)
+		_button(b, select_member.emit.bind(i))
+	_button(target, cycle_target.emit)
+	_button(light, cycle_light.emit)
+	_button(march, formation.emit)
+	_button(pack, bag.emit)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func _button(b: Button, callback: Callable) -> void:
+	sheet.add_child(b)
+	b.visible = false
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var empty := StyleBoxEmpty.new()
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, empty)
+	b.pressed.connect(callback)
+	b.mouse_entered.connect(sheet.queue_redraw)
+	b.mouse_exited.connect(sheet.queue_redraw)
+
+
+func _activate(i: int) -> void:
+	if i < skills.size():
+		var skill: Dictionary = skills[i]
+		if skill.locked:
+			notify(_requirement(skill))
+		else:
+			ordered.emit(skill.id)
+
+
+func _interact(i: int) -> void:
+	if i < options.size():
+		ordered.emit("use:" + str(options[i].id))
+
+
+func _requirement(s: Dictionary) -> String:
+	if int(s.unlock_level) > int(info.level):
+		return "Unlocks at level %d" % s.unlock_level
+	if int(s.owner) >= info.party.size():
+		return "Recruit another companion"
+	return "Unavailable"
+
+
+func notify(message: String) -> void:
+	toast = message
+	toast_left = 3.4
+	sheet.queue_redraw()
+
+
+func refresh(data: Dictionary) -> void:
+	if data.get("message", "") != info.get("message", ""):
+		notify(data.message)
+	info = data
+	foe = {}
+	for enemy in data.enemies if data.enemies else []:
+		if enemy.id == data.target and enemy.hp > 0:
+			foe = enemy
+			break
+	skills = data.skills
+	options = data.nearby if data.nearby else []
+	while nearby.size() < options.size():
+		var b := Button.new()
+		_button(b, _interact.bind(nearby.size()))
+		nearby.append(b)
+	age = 0
+	_layout()
+
+
+func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> void:
+	b.position = Vector2(x, y).round()
+	b.size = Vector2(w, h).round()
+	b.tooltip_text = tip
+	b.visible = true
+
+
+func _layout() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var portrait := view.y > view.x * 1.25
+	sheet.scale = Vector2.ONE * (1.86 if portrait else 1.0)
+	sheet.size = view / sheet.scale
+	var w := sheet.size.x
+	var h := sheet.size.y
+	if info.is_empty():
+		return
+	for i in members.size():
+		if i >= info.party.size():
+			members[i].hide()
+			continue
+		var m: Dictionary = info.party[i]
+		_place(members[i], 16, 15 + i * 70, 248, 64, "%s  ·  %s\nLead the party" % [m.name, m.role])
+	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
+	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
+	var tx := (w - 344) * 0.5
+	if portrait:
+		tx = w - 362
+	_place(
+		target, tx, 128 if portrait else 14, 344, 73 if foe else 39, "Cycle nearby enemies  [Tab]"
+	)
+	var pitch := minf(69, (w - 40) / 9.0)
+	var x := (w - pitch * 9) * 0.5
+	for i in hotkeys.size():
+		var b := hotkeys[i]
+		if i >= skills.size():
+			b.hide()
+			continue
+		_place(b, x + i * pitch, h - 96, pitch - 6, pitch - 6, "")
+	_place(pack, x + pitch * 8 + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
+	var base := h - 226 if portrait else h - 18
+	for i in nearby.size():
+		if i >= options.size():
+			nearby[i].hide()
+		else:
+			var label: String = options[i].label
+			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, label)
+	sheet.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	age += delta
+	if toast_left > 0:
+		toast_left -= delta
+	# Animate cooldowns smoothly between authoritative snapshots.
+	if not info.is_empty() and (info.cast or foe.get("cast", "")):
+		sheet.queue_redraw()
+	elif not skills.is_empty():
+		for s in skills:
+			if s.remaining > age - delta:
+				sheet.queue_redraw()
+				break
+
+
+func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
+	var a := r.position
+	var b := r.end
+	var p := PackedVector2Array(
+		[
+			a + Vector2(cut, 0),
+			Vector2(b.x - cut, a.y),
+			Vector2(b.x, a.y + cut),
+			b - Vector2(0, cut),
+			b - Vector2(cut, 0),
+			Vector2(a.x + cut, b.y),
+			Vector2(a.x, b.y - cut),
+			a + Vector2(0, cut),
+			a + Vector2(cut, 0)
+		]
+	)
+	sheet.draw_colored_polygon(p, bg)
+	sheet.draw_polyline(p, DARK, 4.0, true)
+	sheet.draw_polyline(p, edge, 1.35, true)
+	sheet.draw_line(p[0] + Vector2(0, 2), p[1] + Vector2(0, 2), Color("ffdf9738"), 1)
+
+
+func _text(
+	r: Rect2, message: String, pt: int, ink := LIGHT, align := HORIZONTAL_ALIGNMENT_CENTER
+) -> void:
+	var pos := (
+		Vector2(r.position.x, r.get_center().y + font.get_ascent(pt) - font.get_height(pt) * 0.5)
+		. round()
+	)
+	var line := message
+	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > r.size.x:
+		while (
+			line.length() > 1
+			and font.get_string_size(line + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > r.size.x
+		):
+			line = line.left(-1)
+		line += "…"
+	sheet.draw_string_outline(
+		font,
+		pos,
+		line,
+		align,
+		r.size.x,
+		pt,
+		4,
+		DARK,
+		3,
+		TextServer.DIRECTION_AUTO,
+		TextServer.ORIENTATION_HORIZONTAL,
+		1.5
+	)
+	sheet.draw_string(
+		font,
+		pos,
+		line,
+		align,
+		r.size.x,
+		pt,
+		ink,
+		3,
+		TextServer.DIRECTION_AUTO,
+		TextServer.ORIENTATION_HORIZONTAL,
+		1.5
+	)
+
+
+func _bar(r: Rect2, value: float, limit: float, fill: Color) -> void:
+	sheet.draw_rect(r.grow(1), DARK)
+	sheet.draw_rect(r, fill.darkened(0.79))
+	r.size.x *= clampf(value / maxf(limit, 0.01), 0, 1)
+	if r.size.x <= 0:
+		return
+	sheet.draw_rect(r, fill)
+	r.size.y *= 0.36
+	sheet.draw_rect(r, Color("ffffff35"))
+
+
+func _scrolls(r: Rect2, edge: float) -> void:
+	var half := edge / 2
+	var y := r.get_center().y - half
+	sheet.draw_texture_rect(SCROLL, Rect2(r.position.x - edge + 3, y, edge, edge), false)
+	sheet.draw_texture_rect(SCROLL, Rect2(r.end.x - 3, y, -edge, edge), false)
+
+
+func _member(i: int) -> void:
+	var m: Dictionary = info.party[i]
+	var b := members[i]
+	var r := b.get_rect()
+	var x := r.position.x
+	var y := r.position.y
+	var accent: Color = ACCENTS[i]
+	_box(r, GOLD if b.is_hovered() or info.leader == i else BRASS)
+	var crest := Rect2(x + 6, y + 6, 52, 52)
+	sheet.draw_texture_rect(CRESTS[i], crest, false)
+	var tip := crest.get_center()
+	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
+	if info.leader == i:
+		sheet.draw_colored_polygon(
+			PackedVector2Array(
+				[
+					tip + Vector2(-29, -7),
+					tip + Vector2(-21, 0),
+					tip + Vector2(-29, 7),
+					tip + Vector2(-36, 0)
+				]
+			),
+			GOLD
+		)
+		sheet.draw_circle(tip + Vector2(-28, 0), 3, accent)
+	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(
+		Rect2(x + 150, y + 1, 90, 23),
+		m.status if m.status else m.role,
+		14,
+		accent,
+		HORIZONTAL_ALIGNMENT_RIGHT
+	)
+	for resource in 2:
+		var life := resource == 0
+		var bar := Rect2(x + 65, y + 26 + resource * 17, 173, 15)
+		var amount: int = m.hp if life else m.mana
+		var limit: int = m.max_hp if life else m.max_mana
+		_bar(bar, amount, limit, Color("218554") if life else Color("2467ae"))
+		_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
+
+
+func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
+	if not from.cast or from.duration <= 0:
+		return
+	_box(r)
+	var remaining := maxf(0, float(from.remaining) - age)
+	_bar(r.grow(-3), from.duration - remaining, from.duration, fill)
+	_text(r, "%s    %.1fs" % [from.cast, remaining], 15)
+
+
+func _target() -> void:
+	var r := target.get_rect()
+	if foe.is_empty():
+		_box(r, GOLD if target.is_hovered() else BRASS)
+		_text(r, "Tab    ·    Select enemy", 16, GOLD)
+		return
+	_box(r, GOLD if target.is_hovered() else Color("da8055"))
+	if sheet.size.x > 860:
+		_scrolls(r, 42)
+	var x := r.position.x
+	var y := r.position.y
+	_text(
+		Rect2(x + 9, y + 4, 265, 28),
+		"%s   ·   Lv %d" % [foe.name, foe.level],
+		19,
+		Color("ffd2ad"),
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+	_text(Rect2(x + 272, y + 5, 64, 25), "TAB  ›", 14, GOLD)
+	var bar := Rect2(x + 10, y + 34, 324, 17)
+	_bar(bar, foe.hp, foe.max_hp, Color("ba3732"))
+	_text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
+	_text(Rect2(x + 8, y + 52, 328, 19), foe.status, 13, GOLD)
+	_cast(Rect2(x + 24, y + 78, 296, 27), foe, Color("d76224"))
+
+
+func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
+	var c := r.get_center()
+	var p := PackedVector2Array([c])
+	var steps := maxi(1, ceili(48 * fraction))
+	for i in steps + 1:
+		var turn := Vector2.UP.rotated(TAU * fraction * i / steps)
+		var d := r.size.x * 0.5 / maxf(absf(turn.x), absf(turn.y))
+		p.append(c + turn * d)
+	sheet.draw_colored_polygon(p, Color("050711cf"))
+	sheet.draw_line(c, p[-1], GOLD, 1.5, true)
+	_text(r, "%.1f" % seconds if seconds < 2 else str(ceili(seconds)), 23, Color.WHITE)
+
+
+func _icon(b: Button, id: String, key: String, locked: bool) -> void:
+	var r := b.get_rect()
+	var art: Texture2D = ICONS.get(id, ICONS.bag)
+	_box(r, GOLD if b.is_hovered() else BRASS, INK, 5)
+	var tint := Color("85818d") if locked else Color.WHITE
+	sheet.draw_texture_rect(art, r.grow(-3), false, tint)
+	if locked:
+		var c := r.get_center()
+		sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, LIGHT, 3, true)
+		_box(Rect2(c.x - 10, c.y - 2, 20, 14), LIGHT, INK, 2)
+		sheet.draw_circle(c + Vector2(0, 4), 2, GOLD)
+	var badge := Rect2(r.position.x - 2, r.position.y - 3, 20, 20)
+	_box(badge, BRASS, INK, 3)
+	_text(badge, key, 14)
+
+
+func _tooltip() -> void:
+	if hovered < 0 or hovered >= skills.size() or info.cast:
+		return
+	var s: Dictionary = skills[hovered]
+	var r := hotkeys[hovered].get_rect()
+	var x := clampf(r.get_center().x - 205, 10, sheet.size.x - 420)
+	var y := r.position.y - 120
+	var who: String = info.party[int(s.owner)].name if s.owner < info.party.size() else ""
+	var cost: String = "%d mana  ·  %.1fs cooldown" % [s.cost, s.cooldown]
+	if s.duration > 0:
+		cost += "  ·  %.1fs cast" % s.duration
+	_box(Rect2(x, y, 410, 109), GOLD)
+	_text(Rect2(x + 10, y + 6, 390, 24), "%s     [%d]" % [s.name, hovered + 1], 18, GOLD)
+	_text(Rect2(x + 10, y + 31, 390, 24), s.description, 14, LIGHT)
+	_text(Rect2(x + 10, y + 56, 390, 21), cost, 14, Color("87d3ff"))
+	var detail := _requirement(s) if s.locked else who
+	if not s.locked and s.get("range", 0) > 0:
+		detail += "   ·   %.1f m" % s.range
+	_text(Rect2(x + 10, y + 78, 390, 23), detail, 14, Color("ff9a79") if s.locked else GOLD)
+
+
+func _hotbar() -> void:
+	var rail := hotkeys[0].get_rect().merge(pack.get_rect()).grow(6)
+	_box(rail, BRASS, Color("100d14"))
+	if sheet.size.x >= 1250:
+		_scrolls(rail, 42)
+
+	for i in mini(skills.size(), hotkeys.size()):
+		var b := hotkeys[i]
+		var s: Dictionary = skills[i]
+		_icon(b, s.icon, str(i + 1), s.locked)
+		var r := b.get_rect()
+		var remaining := maxf(0, s.remaining - age)
+		if remaining > 0 and s.cooldown > 0:
+			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
+		var caption := Rect2(r.position.x - 3, r.end.y + 5, r.size.x + 6, 23)
+		_text(caption, s.name, 13, Color("c5b9ab") if s.locked else LIGHT)
+	_icon(pack, "bag", "B", false)
+	_text(
+		Rect2(pack.position.x - 4, pack.position.y + pack.size.y + 5, pack.size.x + 8, 23),
+		"%d g" % info.gold,
+		14,
+		GOLD
+	)
+
+
+func _paint() -> void:
+	if info.is_empty():
+		if toast:
+			_text(Rect2(20, 40, sheet.size.x - 40, 42), toast, 18, GOLD)
+		return
+	var w := sheet.size.x
+	var h := sheet.size.y
+	for i in info.party.size():
+		_member(i)
+	for b in [march, light]:
+		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
+	_text(march.get_rect(), "F   ·   " + str(info.formation).capitalize(), 15)
+	_text(light.get_rect(), "L  ·  Sky", 15)
+	_target()
+	var area := Rect2(14, march.position.y + 48, 285, 25)
+	_text(area, "Lv %d   ·   %d XP" % [info.level, info.xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	area.position.y += 26
+	var first: String = info.objective
+	var next: String = ""
+	while (
+		first.contains(" ")
+		and font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > area.size.x
+	):
+		var split := first.rfind(" ")
+		next = first.substr(split) + next
+		first = first.left(split)
+	_text(area, first, 16, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	area.position.y += 21
+	_text(area, next.strip_edges(), 16, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	for i in options.size():
+		var b := nearby[i]
+		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
+		_text(b.get_rect().grow(-4), ("E   ·   " if i == 0 else "") + options[i].label, 15)
+	_hotbar()
+	_cast(Rect2(w * 0.5 - 153, h - 135, 306, 25), info, Color("346ab3"))
+	if toast_left > 0 and toast and hovered < 0:
+		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
+		if w < 940:
+			r.position.y -= options.size() * 49
+		_text(r, toast, 17, GOLD)
+
+	_tooltip()

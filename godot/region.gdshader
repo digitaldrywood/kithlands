@@ -1,0 +1,38 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float wet;
+uniform bool foliage;
+uniform bool timber;
+uniform bool ground;
+uniform vec3 subject;
+varying vec3 position;
+varying vec3 axis;
+void vertex(){
+	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	axis = abs((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
+	if(foliage){
+		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*sin(TIME*1.5+position.z*1.7+position.x);
+	}
+}
+void fragment(){
+	// Cut a soft-edged aperture through scenery between the camera and party.
+	if(!ground && position.y>0.25){
+		vec3 local = (VIEW_MATRIX*vec4(position-subject,0.0)).xyz;
+		float r = length((local.xy-vec2(0.0,0.65))*vec2(0.78,1.0));
+		float cover = (1.0-smoothstep(1.52,2.5,r))*smoothstep(0.35,1.5,local.z);
+		float h = fract(52.982*fract(dot(FRAGCOORD.xy,vec2(0.06711,0.00583))));
+		if (cover>h) discard;
+	}
+	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
+	float stain = texture(grain,p*0.25).r;
+	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;
+	float grit = texture(grain,p*2.9).r;
+	float sheen=wet*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*(foliage ? 0.17:1.0);
+	ALBEDO = COLOR.rgb*clamp(0.88*stain+0.94*detail+0.64*grit-0.25,0.56,1.46)*(1.0-0.22*sheen);
+	ROUGHNESS=mix(0.9,0.26,sheen);
+	SPECULAR=0.15+0.23*sheen;
+	if (COLOR.r>0.98 && COLOR.g>0.35) EMISSION=vec3(1.0,0.46,0.07)*0.9;
+	else if(COLOR.g>0.75 && COLOR.b>0.67) EMISSION=vec3(0.04,0.62,0.67)*0.74;
+	if(!FRONT_FACING) NORMAL = -NORMAL;
+}
