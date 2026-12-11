@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://mill.gd" id="1"]
+[ext_resource type="Script" path="res://party_hud.gd" id="2"]
 
 [node name="Mill" type="Node3D"]
 script = ExtResource("1")
@@ -11,3 +12,4 @@ script = ExtResource("1")
 timeout = 4.0
 
 [node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("2")

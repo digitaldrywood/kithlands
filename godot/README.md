@@ -1,29 +1,42 @@
-# The Old Mill prototype
+# The Old Mill
 
-Run `./scripts/old-mill.command` from the repository root on macOS with Go and Godot 4.7.2 available. The launcher imports the models and starts a single local encounter server on 127.0.0.1 port 18767. Close the game to stop it. No database or login is needed.
+From this checkout on macOS, double-click `scripts/old-mill.command` or run it in Terminal. The launcher needs Go and Godot 4.7.2 on PATH. It builds the local Go server, imports the models and opens the game. Close the game to shut down the server on 127.0.0.1 port 18767.
 
-Use A/D, left/right, or click along the trail. Space, Enter or the button advances the walk and selects Attack on each turn. Replay resets the encounter. The server uses the existing Go combat implementation and shared class and monster records with a fixed random seed.
+The server saves after each accepted action, including mid-fight, to `~/Library/Application Support/Kithlands/old-mill.json`. Position, formation, lighting and selected leader are local presentation choices and reset on launch. To play a fresh run without changing the default adventure, choose a separate file with `MILL_SAVE="$(mktemp -d)/run.json" ./scripts/old-mill.command`. No database or account is required.
 
-Press **1** for After the Rain, **2** for Autumn in Cadott or **3** for Enchanted Twilight. The upper right button cycles through the three looks during exploration or combat. Press **H** to hide or restore the interface. Replay returns to After the Rain. These are manual previews of the same scene under different conditions.
+## First expedition
 
-The Compatibility renderer keeps browser and Android in scope. Only the Mac editor runtime has been tested. Exported clients will need a reachable backend URL and platform-specific configuration. Movement is constrained to the bridge path. There is no inventory, progression, save, sound, interior or connection to a campaign.
+1. Plant flax at the camp garden and gather mint across the trail. Two camp chores or one victory ripens the crop.
+2. Hunt the Mill Bat. Use Attack and watch for the warning to Guard. A potion treats the most injured living ally.
+3. Recruit Rook, harvest flax and weave gear. Each weave consumes a mint and a flax. The first five strengthen Alden's armor and power. Each craft also brews a potion.
+4. Rest to restore the company and regrow mint. Beat the Rafter Stalker and recruit Mira.
+5. Hunt the Belfry Queen. Alden holds the front line while standing, Rook casts Spark and Mira heals automatically. Repeat the hunt for stronger drops. Loot upgrades equip automatically.
+
+## Controls
+
+- Walk along the trail with WASD, the arrow keys or a ground click. Click stations or use the action bar to walk over and interact. Space or Enter selects the highlighted action.
+- Select a party card or press Tab to change the walking leader. Use F or the formation button to alternate between wedge and column. Combat uses fixed role positions.
+- Use 1, 2 and 3 for After the Rain, Autumn in Cadott and Enchanted Twilight. H toggles the interface. M toggles sound cues.
+
+This single-player prototype covers one trail between camp and the mill. The Go preview uses the existing combat, magic and equipment data with separate preview progression in `shared/mill_preview.json`. It does not connect to the Phaser campaign. Android and browser deployment still require a reachable backend and platform testing.
 
 ## Source and verification
 
-The three GLBs are original models. The mill generator loads the local architecture.py alongside it. Keep the exported mesh names stable. Earth, Grove, Basalt, MillWorks and MillWheel use vertex colors with procedural surface detail. Lamplight uses emissive glass. Godot adds the current, mist, spray and particle effects at runtime. Rebuild from the repository root with Blender 4.2 and reimport with Godot.
+The GLBs are original models. The mill generator loads the sibling architecture.py. Keep baked mesh names stable for the material assignments in atmosphere.gd. Rebuild from the repository root with Blender 4.2.
 
 ```sh
-blender -b --factory-startup --python art/actors.py
-blender -b --factory-startup --python art/mill.py
+for source in actors companions camp mill; do
+  blender -b --factory-startup --python-exit-code 1 --python "art/$source.py"
+done
 godot --headless --path godot --import
 ```
 
-To play through the encounter automatically and inspect the rendered output, run the following with a graphical display. Each run gets a new directory.
+Run the scripted gameplay tour with a graphical display. Proof mode always uses a temporary save.
 
 ```sh
 out=$(mktemp -d)
-MILL_PROOF="$out/mill" ./scripts/old-mill.command --write-movie "$out/play.avi" --fixed-fps 30 --quit-after 540
+MILL_PROOF="$out/mill" ./scripts/old-mill.command --write-movie "$out/play.avi" --fixed-fps 30 --quit-after 3200
 echo "$out"
 ```
 
-Inspect the trail, look0 through look2, walk, battle, strike and end PNGs plus the movie. Check that the hero remains visible, the bridge is clear, the camera transitions smoothly and the server result matches the HUD.
+Look for OLD MILL COMPLETE and three wins. Inspect the camp, crops, crafted gear, recruits, formation, boss, victory and movie. Confirm a clean path, distinct party members, readable health bars and the correct equipped loot.

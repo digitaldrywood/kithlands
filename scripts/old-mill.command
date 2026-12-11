@@ -11,7 +11,10 @@ cleanup() {
 trap cleanup EXIT
 (cd server && go build -o "$tmp/preview" ./cmd/mill_preview)
 godot --headless --path godot --import
-"$tmp/preview" -shared ./shared &
+save="${MILL_SAVE:-$HOME/Library/Application Support/Kithlands/old-mill.json}"
+if [ -n "${MILL_PROOF:-}" ]; then save="$tmp/demo.json"; fi
+mkdir -p "$(dirname "$save")"
+"$tmp/preview" -shared ./shared -save "$save" &
 pid=$!
 sleep 0.3
 kill -0 "$pid"
