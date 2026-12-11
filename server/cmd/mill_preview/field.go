@@ -65,6 +65,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initStories(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initFrontier(dir); err != nil {
+		return nil, err
+	}
 	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
@@ -101,6 +104,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	f.migrateMastery()
+	if err = f.initConfluence(dir); err != nil {
+		return nil, err
+	}
 	if err = f.initContracts(dir); err != nil {
 		return nil, err
 	}
@@ -149,6 +155,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.Progress = saved.Progress
 		if err = f.loadRoster(&saved.fieldRoster, saved.Progress.Size); err != nil {
 			return nil, err
+		}
+		if saved.Rescue.Index < 0 || saved.Rescue.Index > len(f.rescue.Stages) || saved.Rescue.Active && (saved.Rescue.Index == len(f.rescue.Stages) || saved.Rescue.Secured == nil || saved.Home != nil || saved.Contract != nil) {
+			return nil, errors.New("invalid rescue state")
 		}
 		if err = f.validateContract(&saved); err != nil {
 			return nil, err
@@ -314,6 +323,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.contractAction(id)
 	} else if strings.HasPrefix(c.Action, "story:") {
 		f.storyAction(c.Action)
+	} else if strings.HasPrefix(c.Action, "frontier:") {
+		f.frontierAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
 	} else if strings.HasPrefix(c.Action, "quest:") {
@@ -330,6 +341,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.move(h)
 		f.fight(h)
 		f.contractTick(h)
+		f.frontierTick(h)
 		dt -= h
 	}
 	if f.gathering != "" {
@@ -417,5 +429,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.questFrame(&frame)
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
+	f.frontierFrame(&frame)
 	return frame
 }

@@ -270,6 +270,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 }
 func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 	id := f.Lineup[member]
+	if f.count(f.rescue.Reward.ID) > 0 {
+		mana++
+	}
 	power = f.rules.Traits[f.hero(id).Trait].Power
 	if f.Masteries[id].Path == "valor" {
 		rank := f.masteryRank(id)

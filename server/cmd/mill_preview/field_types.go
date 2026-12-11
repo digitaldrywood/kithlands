@@ -140,7 +140,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	NextLevelXP int `json:"next_level_xp"`
+	Frontier    rescueView `json:"frontier"`
+	NextLevelXP int        `json:"next_level_xp"`
 	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`
@@ -186,6 +187,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Rescue rescueState
 	fieldGrowth
 	Masteries map[string]masteryTrack
 	Haste     float64
@@ -217,6 +219,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	rescue       rescuePlan
 	contractBook []contractDef
 	engaging     string
 	heroes       []fieldHero

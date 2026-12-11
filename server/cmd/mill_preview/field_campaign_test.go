@@ -305,6 +305,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		}
 	}
 	c.report("All first contracts")
+	c.rescue()
+	c.report("Confluence")
 	if !c.relaxed {
 		for _, h := range f.heroes {
 			c.visit("camp")

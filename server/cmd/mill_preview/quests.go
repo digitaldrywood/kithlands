@@ -82,7 +82,7 @@ func (f *fieldSession) progress(q questDef) int {
 }
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.Council = f.conversation()
-	inside := f.anchor().X > 150
+	inside := f.anchor().X > 150 && f.anchor().X < 400
 	for _, q := range f.questBook {
 		if !f.done(q.After) {
 			continue
@@ -117,7 +117,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			if dest.Kind == "dungeon" {
 				row.Label = dest.Name
 			}
-			if f.soloID() != "" || f.Contract != nil {
+			if f.soloID() != "" || f.Contract != nil || f.anchor().X > 400 {
 				row.Action = ""
 				row.Label = "Available in the Vale"
 			}

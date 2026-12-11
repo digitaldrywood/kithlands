@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 func (f *fieldSession) foe(id string) *foeState {
@@ -176,6 +177,9 @@ func (f *fieldSession) recall() {
 	f.CastTarget = ""
 	f.Progress.Message = "The company regrouped at camp."
 	f.storyDefeat()
+	if f.Rescue.Active {
+		f.exitFrontier()
+	}
 	if f.Contract != nil {
 		f.leaveContract(false)
 	}
@@ -189,6 +193,11 @@ func (f *fieldSession) power() int {
 
 func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if e.HP <= 0 || e.Returning {
+		return
+	}
+	if e.Kind == "archivist" && f.frontierWard() != "" {
+		f.Target = f.frontierWard()
+		f.Progress.Message = "Defeat the archive wardens first."
 		return
 	}
 	e.Chasing = true
@@ -206,6 +215,10 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	e.endWindup()
 	if f.Target == e.ID {
 		f.Target = ""
+	}
+	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
+		f.Rescue.Secured[e.ID] = true
+		e.Respawn = 0
 	}
 	if f.Contract.owns(e.ID) {
 		f.contractKill(e)
@@ -266,8 +279,21 @@ func (e *foeState) disengage() {
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if strings.HasPrefix(e.ID, "cf_") && e.HP == 0 {
+		return
+	}
 	p := f.currentPatrol(i)
 	spec := f.rules.Foes[e.Kind]
+	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
+		if e.Kind == "archivist" && f.frontierWard() != "" {
+			e.Status = "Warded"
+			e.Chasing = false
+			return
+		}
+		if f.frontierStage().Elite {
+			spec.Phases = f.rules.Foes["boss"].Phases
+		}
+	}
 	if f.Contract.owns(e.ID) {
 		if e.HP == 0 {
 			return
@@ -402,6 +428,13 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	}
 	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if e.Kind == "archivist" && e.Phase >= 2 && heavy {
+		drained := min(amount, e.MaxHP-e.HP)
+		e.HP += drained
+		if drained > 0 {
+			f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -drained, Kind: "mend"})
+		}
+	}
 	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"})
 	if f.Progress.HP[f.Leader] > 0 {
 		return false

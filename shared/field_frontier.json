@@ -1,0 +1,873 @@
+{
+  "frontier": {
+    "id": "confluence",
+    "name": "The Confluence",
+    "x": 600,
+    "z": 0,
+    "w": 300,
+    "d": 300
+  },
+  "areas": [
+    {
+      "id": "isle1",
+      "district": "reef",
+      "frontier": true,
+      "name": "Saltwind landing",
+      "x": 480,
+      "z": -120,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "isle2",
+      "district": "reef",
+      "frontier": true,
+      "name": "Sounding horn",
+      "x": 560,
+      "z": -120,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway2",
+      "district": "reef",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 520,
+      "z": -120,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle3",
+      "district": "reef",
+      "frontier": true,
+      "name": "Pearl divers",
+      "x": 640,
+      "z": -120,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway3",
+      "district": "reef",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 600,
+      "z": -120,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle4",
+      "district": "reef",
+      "frontier": true,
+      "name": "Coral crossing",
+      "x": 720,
+      "z": -120,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway4",
+      "district": "reef",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 680,
+      "z": -120,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle5",
+      "district": "grove",
+      "frontier": true,
+      "name": "Root pump",
+      "x": 720,
+      "z": -40,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway5",
+      "district": "grove",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 720,
+      "z": -80,
+      "w": 10,
+      "d": 80
+    },
+    {
+      "id": "isle6",
+      "district": "grove",
+      "frontier": true,
+      "name": "Sunken winch",
+      "x": 640,
+      "z": -40,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway6",
+      "district": "grove",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 680,
+      "z": -40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle7",
+      "district": "grove",
+      "frontier": true,
+      "name": "Sap tenders",
+      "x": 560,
+      "z": -40,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway7",
+      "district": "grove",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 600,
+      "z": -40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle8",
+      "district": "grove",
+      "frontier": true,
+      "name": "Caravan halt",
+      "x": 480,
+      "z": -40,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway8",
+      "district": "grove",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 520,
+      "z": -40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle9",
+      "district": "ember",
+      "frontier": true,
+      "name": "Fire cistern",
+      "x": 480,
+      "z": 40,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway9",
+      "district": "ember",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 480,
+      "z": 0,
+      "w": 10,
+      "d": 80
+    },
+    {
+      "id": "isle10",
+      "district": "ember",
+      "frontier": true,
+      "name": "Slag sluice",
+      "x": 560,
+      "z": 40,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway10",
+      "district": "ember",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 520,
+      "z": 40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle11",
+      "district": "ember",
+      "frontier": true,
+      "name": "Kiln keepers",
+      "x": 640,
+      "z": 40,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway11",
+      "district": "ember",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 600,
+      "z": 40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle12",
+      "district": "ember",
+      "frontier": true,
+      "name": "Basalt forge",
+      "x": 720,
+      "z": 40,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway12",
+      "district": "ember",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 680,
+      "z": 40,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle13",
+      "district": "archive",
+      "frontier": true,
+      "name": "Chain bridge",
+      "x": 720,
+      "z": 120,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway13",
+      "district": "archive",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 720,
+      "z": 80,
+      "w": 10,
+      "d": 80
+    },
+    {
+      "id": "isle14",
+      "district": "archive",
+      "frontier": true,
+      "name": "Flood watch",
+      "x": 640,
+      "z": 120,
+      "w": 32,
+      "d": 32
+    },
+    {
+      "id": "causeway14",
+      "district": "archive",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 680,
+      "z": 120,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle15",
+      "district": "archive",
+      "frontier": true,
+      "name": "Sealed stacks",
+      "x": 560,
+      "z": 120,
+      "w": 26,
+      "d": 26
+    },
+    {
+      "id": "causeway15",
+      "district": "archive",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 600,
+      "z": 120,
+      "w": 80,
+      "d": 10
+    },
+    {
+      "id": "isle16",
+      "district": "archive",
+      "frontier": true,
+      "name": "Undertow Archivist",
+      "x": 480,
+      "z": 120,
+      "w": 42,
+      "d": 42
+    },
+    {
+      "id": "causeway16",
+      "district": "archive",
+      "frontier": true,
+      "name": "Causeway",
+      "x": 520,
+      "z": 120,
+      "w": 80,
+      "d": 10
+    }
+  ],
+  "sites": [
+    {
+      "id": "cf00",
+      "x": 474,
+      "z": -120,
+      "kind": "frontier",
+      "name": "Ferry home",
+      "prop": "exit"
+    },
+    {
+      "id": "cf01",
+      "x": 480,
+      "z": -120,
+      "kind": "frontier",
+      "name": "Saltwind landing",
+      "prop": "camp"
+    },
+    {
+      "id": "cf02",
+      "x": 560,
+      "z": -120,
+      "kind": "frontier",
+      "name": "Sounding horn",
+      "prop": "signal"
+    },
+    {
+      "id": "cf03",
+      "x": 640,
+      "z": -120,
+      "kind": "frontier",
+      "name": "Pearl divers",
+      "prop": "rescue"
+    },
+    {
+      "id": "cf04",
+      "x": 720,
+      "z": -120,
+      "kind": "frontier",
+      "name": "Coral crossing",
+      "prop": "crossing"
+    },
+    {
+      "id": "cf05",
+      "x": 720,
+      "z": -40,
+      "kind": "frontier",
+      "name": "Root pump",
+      "prop": "station"
+    },
+    {
+      "id": "cf06",
+      "x": 640,
+      "z": -40,
+      "kind": "frontier",
+      "name": "Sunken winch",
+      "prop": "salvage"
+    },
+    {
+      "id": "cf07",
+      "x": 560,
+      "z": -40,
+      "kind": "frontier",
+      "name": "Sap tenders",
+      "prop": "rescue"
+    },
+    {
+      "id": "cf08",
+      "x": 480,
+      "z": -40,
+      "kind": "frontier",
+      "name": "Caravan halt",
+      "prop": "escort"
+    },
+    {
+      "id": "cf09",
+      "x": 480,
+      "z": 40,
+      "kind": "frontier",
+      "name": "Fire cistern",
+      "prop": "station"
+    },
+    {
+      "id": "cf10",
+      "x": 560,
+      "z": 40,
+      "kind": "frontier",
+      "name": "Slag sluice",
+      "prop": "salvage"
+    },
+    {
+      "id": "cf11",
+      "x": 640,
+      "z": 40,
+      "kind": "frontier",
+      "name": "Kiln keepers",
+      "prop": "rescue"
+    },
+    {
+      "id": "cf12",
+      "x": 720,
+      "z": 40,
+      "kind": "frontier",
+      "name": "Basalt forge",
+      "prop": "forge"
+    },
+    {
+      "id": "cf13",
+      "x": 720,
+      "z": 120,
+      "kind": "frontier",
+      "name": "Chain bridge",
+      "prop": "bridge"
+    },
+    {
+      "id": "cf14",
+      "x": 640,
+      "z": 120,
+      "kind": "frontier",
+      "name": "Flood watch",
+      "prop": "watch"
+    },
+    {
+      "id": "cf15",
+      "x": 560,
+      "z": 120,
+      "kind": "frontier",
+      "name": "Sealed stacks",
+      "prop": "gate"
+    },
+    {
+      "id": "cf16",
+      "x": 480,
+      "z": 120,
+      "kind": "frontier",
+      "name": "Undertow Archivist",
+      "prop": "boss"
+    },
+    {
+      "id": "cf17",
+      "x": 467,
+      "z": 126,
+      "kind": "frontier",
+      "name": "Tide ledger",
+      "prop": "archive"
+    },
+    {
+      "id": "cf18",
+      "x": 467,
+      "z": 112,
+      "kind": "frontier",
+      "name": "Return beacon",
+      "prop": "return"
+    }
+  ],
+  "patrols": [
+    {
+      "id": "cf_pat02",
+      "kind": "bat",
+      "x": 552,
+      "z": -120,
+      "to_x": 563,
+      "to_z": -122,
+      "level": 6
+    },
+    {
+      "id": "cf_pat03",
+      "kind": "goblin",
+      "x": 632,
+      "z": -120,
+      "to_x": 643,
+      "to_z": -122,
+      "level": 7
+    },
+    {
+      "id": "cf_pat04",
+      "kind": "wolf",
+      "x": 712,
+      "z": -120,
+      "to_x": 723,
+      "to_z": -122,
+      "level": 7
+    },
+    {
+      "id": "cf_pat05",
+      "kind": "slime",
+      "x": 720,
+      "z": -48,
+      "to_x": 723,
+      "to_z": -42,
+      "level": 6
+    },
+    {
+      "id": "cf_pat06",
+      "kind": "goblin",
+      "x": 648,
+      "z": -40,
+      "to_x": 643,
+      "to_z": -42,
+      "level": 8
+    },
+    {
+      "id": "cf_pat07",
+      "kind": "wolf",
+      "x": 568,
+      "z": -40,
+      "to_x": 563,
+      "to_z": -42,
+      "level": 8
+    },
+    {
+      "id": "cf_pat08",
+      "kind": "bat",
+      "x": 488,
+      "z": -40,
+      "to_x": 483,
+      "to_z": -42,
+      "level": 7
+    },
+    {
+      "id": "cf_pat09",
+      "kind": "slime",
+      "x": 480,
+      "z": 32,
+      "to_x": 483,
+      "to_z": 38,
+      "level": 7
+    },
+    {
+      "id": "cf_pat10",
+      "kind": "wolf",
+      "x": 552,
+      "z": 40,
+      "to_x": 563,
+      "to_z": 38,
+      "level": 8
+    },
+    {
+      "id": "cf_pat11",
+      "kind": "slime",
+      "x": 632,
+      "z": 40,
+      "to_x": 643,
+      "to_z": 38,
+      "level": 8
+    },
+    {
+      "id": "cf_pat12",
+      "kind": "goblin",
+      "x": 712,
+      "z": 40,
+      "to_x": 723,
+      "to_z": 38,
+      "level": 8
+    },
+    {
+      "id": "cf_pat13",
+      "kind": "bat",
+      "x": 720,
+      "z": 112,
+      "to_x": 723,
+      "to_z": 118,
+      "level": 9
+    },
+    {
+      "id": "cf_pat14",
+      "kind": "wolf",
+      "x": 648,
+      "z": 120,
+      "to_x": 643,
+      "to_z": 118,
+      "level": 9
+    },
+    {
+      "id": "cf_pat15",
+      "kind": "goblin",
+      "x": 568,
+      "z": 120,
+      "to_x": 563,
+      "to_z": 118,
+      "level": 9
+    },
+    {
+      "id": "cf_boss",
+      "kind": "archivist",
+      "x": 480,
+      "z": 120,
+      "to_x": 480,
+      "to_z": 120,
+      "level": 10
+    },
+    {
+      "id": "cf_left",
+      "kind": "slime",
+      "x": 485,
+      "z": 116,
+      "to_x": 485,
+      "to_z": 116,
+      "level": 7
+    },
+    {
+      "id": "cf_right",
+      "kind": "bat",
+      "x": 485,
+      "z": 124,
+      "to_x": 485,
+      "to_z": 124,
+      "level": 7
+    }
+  ],
+  "blocks": [
+    {
+      "id": "block0_-1",
+      "x": 472.25,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block0_1",
+      "x": 487.75,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block1_-1",
+      "x": 552.25,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block1_1",
+      "x": 567.75,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block2_-1",
+      "x": 632.25,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block2_1",
+      "x": 647.75,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block3_-1",
+      "x": 712.25,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block3_1",
+      "x": 727.75,
+      "z": -127.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block4_-1",
+      "x": 712.25,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block4_1",
+      "x": 727.75,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block5_-1",
+      "x": 632.25,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block5_1",
+      "x": 647.75,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block6_-1",
+      "x": 552.25,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block6_1",
+      "x": 567.75,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block7_-1",
+      "x": 472.25,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block7_1",
+      "x": 487.75,
+      "z": -47.75,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block8_-1",
+      "x": 472.25,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block8_1",
+      "x": 487.75,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block9_-1",
+      "x": 552.25,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block9_1",
+      "x": 567.75,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block10_-1",
+      "x": 632.25,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block10_1",
+      "x": 647.75,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block11_-1",
+      "x": 712.25,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block11_1",
+      "x": 727.75,
+      "z": 32.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block12_-1",
+      "x": 712.25,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block12_1",
+      "x": 727.75,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block13_-1",
+      "x": 632.25,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block13_1",
+      "x": 647.75,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block14_-1",
+      "x": 552.25,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    },
+    {
+      "id": "block14_1",
+      "x": 567.75,
+      "z": 112.25,
+      "w": 5.2,
+      "d": 5.2,
+      "frontier": true
+    }
+  ]
+}

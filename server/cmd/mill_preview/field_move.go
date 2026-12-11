@@ -66,6 +66,13 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
+	if site.Kind == "frontier" {
+		if site.ID == "cf00" {
+			return option{ID: site.ID, Label: site.Name}, f.Rescue.Active
+		}
+		s := f.frontierStage()
+		return option{ID: site.ID, Label: s.Objective}, f.Rescue.Active && site.ID == s.ID
+	}
 	if site.Kind == "story" {
 		id := f.soloID()
 		if f.Contract != nil {
@@ -152,7 +159,7 @@ func (f *fieldSession) interact() {
 			f.Progress.Message = site.Name
 			return
 		}
-		if f.contractSite(site) || f.questSite(site) {
+		if f.frontierSite(site) || f.contractSite(site) || f.questSite(site) {
 			return
 		}
 		action, ok := f.siteAction(site)
