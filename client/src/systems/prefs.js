@@ -6,6 +6,7 @@
 const STORAGE_KEY = "kithlands_prefs";
 
 let prefs = null;
+let pathMode = false;
 
 function load() {
   if (prefs) return prefs;
@@ -199,6 +200,7 @@ export function walkStepMs() {
 }
 
 export function clearPrefs() {
+  pathMode = false;
   prefs = {};
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -207,11 +209,11 @@ export function clearPrefs() {
   }
 }
 
-// Navigation assistance is a UI preference, never saved campaign state.
+// Navigation assistance is session-only and starts off on every reload.
 export function getPathMode() {
-  return getPref("pathMode", false) === true;
+  return pathMode;
 }
 
 export function setPathMode(enabled) {
-  setPref("pathMode", enabled === true);
+  pathMode = enabled === true;
 }
