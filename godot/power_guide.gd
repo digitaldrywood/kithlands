@@ -1,0 +1,104 @@
+extends RefCounted
+
+
+static func tag(s: Dictionary, info: Dictionary) -> String:
+	if s.get("learned", not s.locked):
+		return "!" if s.locked else ""
+	if s.owner >= info.party.size():
+		return s.role
+	if info.level < s.unlock_level:
+		return "Lv %d" % s.unlock_level
+	return "%d heroes" % s.min_party
+
+
+static func source(s: Dictionary, info: Dictionary) -> String:
+	if s.owner >= 0 and s.owner < info.party.size():
+		var m: Dictionary = info.party[int(s.owner)]
+		return "%s    ·    %s    ·    %s" % [m.name, m.get("class_name", m.role), m.role]
+	return "%s needed    ·    Choose a class in Roster" % s.role
+
+
+static func thresholds(level: int, count: int) -> String:
+	return "Lv %d" % level + ("   ·   %d heroes" % count if count > 1 else "")
+
+
+static func status(s: Dictionary) -> String:
+	if s.get("learned", not s.locked):
+		return s.role + "   ·   " + ("Signature" if s.get("upgraded") else "Learned")
+	return s.role + "   ·   " + thresholds(s.unlock_level, s.get("min_party", 1))
+
+
+static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
+	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
+	lines.append(s.description)
+	var data := "%d mana   ·   %.1fs cooldown" % [s.cost, s.cooldown]
+	if s.duration > 0:
+		data += "   ·   %.1fs cast" % s.duration
+	if s.range > 0:
+		data += "   ·   %.1f m" % s.range
+	lines.append("[color=#93d8ff]" + data + "[/color]")
+	if s.get("reason"):
+		lines.append("[color=#ffc1a3]" + s.reason + "[/color]")
+	if s.get("basic") and s.get("upgrade_name"):
+		lines.append(
+			(
+				"[color=#f3ce87]Next   ·   %s   ·   %s[/color]\n%s"
+				% [
+					s.upgrade_name,
+					thresholds(s.upgrade_level, s.upgrade_party),
+					s.upgrade_description
+				]
+			)
+		)
+
+
+static func heritage(hero: Dictionary, lines: PackedStringArray) -> void:
+	if hero.get("passive"):
+		lines.append(
+			(
+				"[color=#a5e3b4]Passive   ·   %s[/color]    %s"
+				% [hero.passive.name, hero.passive.description]
+			)
+		)
+	if hero.get("armor_type"):
+		lines.append("[color=#f3ce87]Armor[/color]    Up to " + hero.armor_type)
+	if hero.get("lineage_skill"):
+		lines.append(
+			(
+				"[color=#f3ce87]Ancestry   ·   %s[/color]    Lv %d"
+				% [hero.lineage_skill, hero.lineage_level]
+			)
+		)
+
+
+static func gains(old: Dictionary, data: Dictionary) -> Array[int]:
+	var gained: Array[int] = []
+	if old.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""):
+		return gained
+	for i in mini(old.skills.size(), data.skills.size()):
+		var before: Dictionary = old.skills[i]
+		var s: Dictionary = data.skills[i]
+		if (
+			(s.get("learned") and not before.get("learned"))
+			or (s.get("upgraded") and not before.get("upgraded"))
+		):
+			gained.append(i)
+	return gained
+
+
+static func sheet(
+	e: Dictionary, hero: Dictionary, equipment: Callable, lines: PackedStringArray
+) -> void:
+	lines.append("Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana])
+	lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
+	for slot in ["main_hand", "body", "charm"]:
+		var item: Dictionary = equipment.call(e.role, slot)
+		var gear: String = item.get("name", "Starting kit" if slot != "charm" else "Empty")
+		lines.append("[color=#f3ce87]%s[/color]   %s" % [slot.capitalize(), gear])
+	heritage(hero, lines)
+
+
+static func subtitle(e: Dictionary, level: int, category: int) -> String:
+	if category == 1:
+		return status(e)
+	return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), level]

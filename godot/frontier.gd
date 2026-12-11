@@ -35,6 +35,7 @@ const CREWS := {
 	"cf14": "rook",
 	"cf17": "vara"
 }
+const POSE = preload("res://pose.gd")
 var _world: Dictionary
 var _weather: Node3D
 var _boundary: Rect2
@@ -47,6 +48,8 @@ var _soil: Array[Color] = []
 var _roads: Array[Color] = []
 var _focus: Node3D
 var _initialized := false
+var _escort_last := Vector3.ZERO
+var _escort_heading := Vector3.RIGHT
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -162,17 +165,31 @@ func follow(point: Vector3) -> void:
 		if not saved.is_empty() and not _progress.get("escort", "").is_empty()
 		else ""
 	)
+	var direction := point - _escort_last
+	if direction.length_squared() > 0.000004 and direction.length_squared() < 9:
+		var yaw := lerp_angle(
+			atan2(_escort_heading.x, _escort_heading.z),
+			atan2(direction.x, direction.z),
+			1 - exp(-get_process_delta_time() * 7.1)
+		)
+		_escort_heading = Vector3(sin(yaw), 0, cos(yaw))
+	_escort_last = point
+	var walking: Node3D
+	var facing := 0.0
 	for uid in ["cf03", "cf07", "cf11"]:
 		if not _markers.has(uid):
 			continue
 		var crew: Dictionary = _markers[uid]
 		var actor: Dictionary = crew.actor
 		if uid == escort:
-			var dest := point + Vector3(1.02, 0, 1.4)
+			var dest := point - _escort_heading * 2.24 + _escort_heading.cross(Vector3.UP) * 1.04
 			var leader: Node3D = actor.rig
 			if leader.position.distance_squared_to(dest) > 64:
 				leader.position = dest
-			leader.position = leader.position.lerp(dest, 1 - exp(-get_process_delta_time() * 4.3))
+			if leader.position.distance_squared_to(dest) > 0.024:
+				walking = leader
+				facing = atan2(dest.x - leader.position.x, dest.z - leader.position.z)
+			leader.position = leader.position.lerp(dest, 1 - exp(-get_process_delta_time() * 5.9))
 			actor.home = leader.position
 		else:
 			actor.home = crew.home
@@ -180,6 +197,11 @@ func follow(point: Vector3) -> void:
 	residents.follow(point)
 	_stream(p)
 	var t := Time.get_ticks_msec() * 0.001
+	if walking:
+		walking.rotation.y = lerp_angle(
+			walking.rotation.y, facing, 1 - exp(-get_process_delta_time() * 13.0)
+		)
+		POSE.pose(walking, t, true, 0.0, false)
 	_focus.scale = Vector3.ONE * (1.0 + sin(t * 3.2) * 0.08)
 	for globe in _globes:
 		if globe.position.distance_squared_to(point) > 600:
@@ -327,7 +349,13 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 				place("Slate" if band > 1 else "Stone", p.x, p.y, scale_factor * 0.74, angle, -0.31)
 			elif path > 2.11 and roll > 0.39:
 				var kind: String = DETAILS[band][rng.randi() % 5]
-				place(kind, p.x, p.y, scale_factor * (0.47 if band == 3 else 0.59), angle)
+				place(
+					kind,
+					p.x,
+					p.y,
+					scale_factor * (0.47 if band == 3 or kind == "Coral" else 0.59),
+					angle
+				)
 			elif roll < 0.19:
 				place("Litter" if band == 1 else "Pebbles", p.x, p.y, scale_factor * 0.52, angle)
 
@@ -361,6 +389,41 @@ func _sphere(p: Vector3) -> void:
 		ring.rotation = Vector3(0.64 * i, 0, 0.91 * i)
 		frame.add_child(ring)
 	_globes.append(frame)
+
+
+# The brass conch flares up from a pair of low carved stone supports.
+func _horn(p: Vector3) -> void:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color("df983a")
+	brass.metallic = 0.66
+	brass.roughness = 0.34
+	brass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var step := Vector3(0.73, 0.46, 0.36).normalized()
+	var axis := Vector3.UP.cross(step).normalized()
+	var orientation := Basis(axis, acos(step.y))
+	var start := p + Vector3(-0.68, 0.68, -0.29)
+	var widths := [0.082, 0.083, 0.149, 0.287, 0.579]
+	for i in 4:
+		var segment := MeshInstance3D.new()
+		var tube := CylinderMesh.new()
+		tube.height = 0.538
+		tube.bottom_radius = widths[i]
+		tube.top_radius = widths[i + 1]
+		tube.cap_top = false
+		tube.cap_bottom = i == 0
+		tube.radial_segments = 14
+		tube.material = brass
+		segment.mesh = tube
+		segment.visibility_range_end = 28
+		segment.transform = Transform3D(orientation, start + step * 0.538 * (i + 0.5))
+		add_child(segment)
+		var rim := _ring(widths[i + 1], 0.035, Color("eaaf49"))
+		rim.transform = Transform3D(orientation, start + step * 0.538 * (i + 1))
+		add_child(rim)
+	for i in [0.36, 1.31]:
+		var base: Vector3 = start + step * i
+		var support := prop("Column", base.x, base.z)
+		support.scale = Vector3(0.24, base.y / support.mesh.get_aabb().size.y, 0.24)
 
 
 func _rescue_cage(p: Vector3) -> Node3D:
@@ -397,63 +460,92 @@ func _landmark(site: Dictionary) -> void:
 	var marker: Dictionary = {"position": center}
 	_markers[site.id] = marker
 	var motif: String = SYMBOLS[band]
-	scatter.append(Rect2(x - 3, z - 3, 6, 6))
+	# Leave the target circle and through roads clear. The three north
+	# approaches open onto an offset station beside the central causeway.
+	var side := 3.16 if site.prop in ["station", "bridge"] else 0.0
+	if site.id == "cf09":
+		side = -side
+	elif site.prop in ["signal", "rescue", "salvage"]:
+		side = -1.34 if band == 1 else 2.22
+	elif site.prop == "bridge":
+		scatter.append(Rect2(x - 8, z - 2, 16, 4))
+	scatter.append(Rect2(x - 4.6, z - 4.3, 9.2, 7.5))
 	place(motif, x, z, 1.63 if site.prop == "boss" else 0.92, 0, 0.015)
 	if CREWS.has(site.id):
 		var near: bool = site.prop == "rescue"
 		var person := {
-			"id": site.id + "_-2", "x": x if near else x - 1.79, "z": z, "model": "Trader"
+			"id": site.id + "_-2",
+			"x": x + side if near else x - 2.26 if side >= 0 else x + 2.26,
+			"z": z - 2.02 if near else z - 1.76,
+			"model": "Trader"
 		}
 		residents.populate(CREWS[site.id], [person], [])
 		marker.actor = residents.locals.back()
 		marker.home = marker.actor.home
 	match site.prop:
 		"exit", "return", "archive":
-			place("Prism", x, z - 0.51, 1.14, 0)
-			_sphere(center + Vector3.FORWARD * 0.51)
+			place("Prism", x, z - 2.51, 1.14, 0)
+			_sphere(center + Vector3.FORWARD * 2.51)
 			lamp(x, z, Color("70e7ff"), 4)
 		"camp":
-			place("Banner", x + 1.96, z - 1.09, 1.02, 0)
-			place("Kettle", x + 1.42, z + 0.52, 1, 0)
+			place("Banner", x + 2.52, z - 2.94, 1.02, 0)
+			place("Kettle", x + 2.46, z - 1.77, 1, 0)
 			marker.lights = []
 			for j in 3:
 				var bx := x + (j - 1) * 1.17
-				place("Flag2", bx, z - 2.04, 1, 0, 0.014)
-				marker.lights.append(prop("Beacon", bx, z - 2.04))
+				place("Flag2", bx, z - 2.62, 1, 0, 0.014)
+				marker.lights.append(prop("Beacon", bx, z - 2.62))
 		"rescue":
-			marker.cage = _rescue_cage(center + Vector3.FORWARD * 0.41)
+			marker.cage = _rescue_cage(marker.home)
 			for dx in [-1.94, 1.94]:
-				place("Spirit", x + dx, z - 0.36, 0.84, 0)
-				lamp(x + dx, z, Color(LIGHTS[band]), 2.8)
+				place("Spirit", x + side + dx, z - 2.36, 0.84, 0)
+				lamp(x + side + dx, z - 2.36, Color(LIGHTS[band]), 2.8)
 		"station", "watch":
-			place("Spring" if site.prop == "station" else "Banner", x + 0.72, z - 0.66, 1.05, 0)
-			place("Beacon", x + 2.21, z - 0.97, 0.94, 0)
-			place("Elixirs", x + 1.65, z + 1.29, 1, 0)
+			place(
+				"Spring" if site.prop == "station" else "Banner", x + side + 0.23, z - 2.54, 1.05, 0
+			)
+			place("Beacon", x + side + 1.64, z - 3.51, 0.94, 0)
+			place("Elixirs", x + (2.39 if side >= 0 else -2.39), z - 1.24, 1, 0)
 			lamp(x, z, Color(LIGHTS[band]), 3.1)
-		"signal", "gate", "bridge", "forge":
-			if site.prop == "gate":
-				place("Arch", x, z - 3.23, 1.08, 0)
-				for i in [-1, 1]:
-					place("Column", x + 2.53 * i, z - 2.71, 1.19, 0)
-			elif site.prop == "bridge":
-				for i in range(-3, 4):
-					for j in [-1, 1]:
-						place("Planks", x + i * 2.04, z + j * 0.68, 1.02, 0, -0.076)
-				for i in [-1, 1]:
-					place("Watch", x + 5.02 * i, z - 3.17, 0.66, 0)
-			elif site.prop == "forge":
-				place("Anvil", x + 1.19, z + 0.75, 1, 0.5)
-			marker.fixed = prop("Spirit" if band == 3 else "Ember", x, z - 0.71)
-			marker.damaged = prop("Ore" if site.prop == "forge" else "Slate", x, z - 0.71)
+		"gate":
+			marker.damaged = prop("Arch", x, z - 3.23)
+			marker.fixed = prop("Arcade", x, z - 3.23)
+			for i in [-1, 1]:
+				place("Column", x + 2.73 * i, z - 2.71, 1.19, 0)
+			lamp(x, z - 2, Color(LIGHTS[band]), 3.15)
+		"bridge":
+			marker.fixed = Node3D.new()
+			add_child(marker.fixed)
+			for i in range(-3, 4):
+				for j in [-1, 1]:
+					var board := prop("Planks", x + i * 2.04, z + j * 0.68)
+					board.position.y = -0.076
+					board.scale = Vector3.ONE * 1.02
+					board.material_override = materials.Wood
+					if abs(i) <= 1:
+						board.reparent(marker.fixed, false)
+			for i in [-1, 1]:
+				place("Watch", x + 5.02 * i, z - 3.17, 0.66, 0)
+			marker.damaged = prop("Cache", x + side, z - 2.37)
+			prop("Spirit", x + side, z - 2.37).reparent(marker.fixed, false)
 			lamp(x, z, Color(LIGHTS[band]), 3.15)
+		"forge":
+			place("Anvil", x + 2.16, z - 1.98, 1, 0.5)
+			marker.fixed = prop("Ember", x, z - 2.37)
+			marker.damaged = prop("Ore", x, z - 2.37)
+			lamp(x, z, Color(LIGHTS[band]), 3.15)
+		"signal":
+			_horn(Vector3(x + side, 0, z - 2.37))
+			marker.fixed = prop("Spirit", x + side - 1.87, z - 2.37)
+			lamp(x + side, z - 2.37, Color(LIGHTS[band]), 3.15)
 		"salvage":
-			place("Cache", x, z - 0.48, 1.34, 0)
-			place("Ore", x + 1.48, z - 0.52, 0.9, 0)
+			place("Cache", x + side, z - 2.42, 1.34, 0)
+			place("Ore", x + side + 1.62, z - 2.46, 0.9, 0)
 			for i in [-1, 0, 1]:
 				place("Track", x - 1.6, z + i * 2.4, 1, 0, -0.11)
 		"escort", "crossing":
-			place("Banner", x - 2, z - 1.22, 1, 0)
-			place("Skiff" if site.prop == "crossing" else "Bushel", x + 1.09, z - 1, 1, 0.31)
+			place("Banner", x - 2, z - 2.12, 1, 0)
+			place("Skiff" if site.prop == "crossing" else "Bushel", x + 1.09, z - 2.69, 1, 0.31)
 		"boss":
 			scatter.append(Rect2(x - 7, z - 7, 14, 14))
 			for i in 8:

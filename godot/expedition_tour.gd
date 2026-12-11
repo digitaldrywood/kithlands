@@ -61,6 +61,8 @@ func run(parent: Node, file: String) -> void:
 		get_tree().quit(1)
 		return
 	await shot("camp")
+	if OS.get_environment("FIELD_CLASSES"):
+		await choose_classes()
 	if OS.get_environment("FIELD_ADVENTURE") and not OS.get_environment("FIELD_ORIGINS"):
 		await adventure()
 		get_tree().quit()
@@ -327,3 +329,26 @@ func rescue() -> void:
 			await shot("work-" + state.gathering)
 		await pause(.47)
 	push_error("Unfinished expedition at " + last)
+
+
+func choose_classes() -> void:
+	game.bag.show_page("powers")
+	await pause(.6)
+	await shot("basics")
+	game.bag.handle_escape()
+	for id in OS.get_environment("FIELD_CLASSES").split(","):
+		await key(KEY_R)
+		await pause(.4)
+		game.bag._select("roster/" + id)
+		await pause(.6)
+		await shot(id + "-ancestry")
+		game.bag.picker.toggle.pressed.emit()
+		await pause(1.4)
+		await shot(id + "-options")
+		game.bag.picker.buttons[1].pressed.emit()
+		await pause(1.3)
+		await shot(id + "-changed")
+		game.bag.handle_escape()
+		if game.bag.visible:
+			game.bag.handle_escape()
+		await pause(.4)

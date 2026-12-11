@@ -6,8 +6,10 @@ signal formation
 signal cycle_light
 signal bag
 signal journal
+signal powers
 signal cycle_target
 
+const GUIDE := preload("res://power_guide.gd")
 const RARITY := {
 	"common": "ede2cf",
 	"uncommon": "7edf9b",
@@ -87,6 +89,11 @@ var members: Array[Button] = []
 var nearby: Array[Button] = []
 var target := Button.new()
 var light := Button.new()
+var power_button := Button.new()
+var inspecting := false
+var hold_serial := 0
+var gains: Array[int] = []
+var glow := 0.0
 var march := Button.new()
 var pack := Button.new()
 var journal_button := Button.new()
@@ -125,6 +132,7 @@ func _ready() -> void:
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
 		b.mouse_entered.connect(_preview.bind(i))
+		b.button_down.connect(_hold.bind(i))
 		b.mouse_exited.connect(func(): hovered = -1)
 	for i in 3:
 		var b := Button.new()
@@ -132,6 +140,7 @@ func _ready() -> void:
 		_button(b, select_member.emit.bind(i))
 	_button(target, cycle_target.emit)
 	_button(light, cycle_light.emit)
+	_button(power_button, powers.emit)
 	_button(march, formation.emit)
 	_button(pack, bag.emit)
 	_button(journal_button, journal.emit)
@@ -201,7 +210,20 @@ func _preview(i: int) -> void:
 	sheet.queue_redraw()
 
 
+func _hold(i: int) -> void:
+	inspecting = false
+	if touch:
+		hold_serial += 1
+		var serial := hold_serial
+		await get_tree().create_timer(0.45).timeout
+		if serial == hold_serial and hotkeys[i].is_pressed():
+			_preview(i)
+			inspecting = true
+
+
 func _activate(i: int) -> void:
+	if inspecting:
+		return
 	if i < skills.size():
 		var skill: Dictionary = skills[i]
 		if skill.locked:
@@ -237,21 +259,6 @@ func _requirement(s: Dictionary) -> String:
 	if s.locked:
 		return "Unavailable"
 	return "Ready"
-
-
-func _source(s: Dictionary) -> String:
-	var role: String = s.get("role", "")
-	if s.owner >= 0 and s.owner < info.party.size():
-		var m: Dictionary = info.party[int(s.owner)]
-		return "%s    ·    %s    ·    %s" % [m.name, m.get("class_name", m.role), m.role]
-	if info.get("roster"):
-		var choices := PackedStringArray()
-		for hero in info.roster:
-			if hero.role == role:
-				choices.append(hero.title)
-		if choices:
-			return " / ".join(choices)
-	return role
 
 
 func _site_action(option: Dictionary) -> String:
@@ -307,6 +314,16 @@ func _gain(data: Dictionary) -> void:
 		and (info.get("story", {}).get("id", "") != data.get("story", {}).get("id", ""))
 	):
 		reward_left = 0
+	var learned := GUIDE.gains(info, data)
+	if learned:
+		gains = learned
+		glow = 3.0
+		var power: Dictionary = data.skills[learned[0]]
+		var title: String = (
+			power.name + (" +%d" % (learned.size() - 1) if learned.size() > 1 else "")
+		)
+		_notice(ICONS.get(power.icon, SCROLL), "Lv %d   ·   New power" % data.level, title)
+		return
 	if data.leader != info.leader and data.party.size() == info.party.size():
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
@@ -435,6 +452,7 @@ func _layout() -> void:
 			continue
 		var m: Dictionary = info.party[i]
 		_place(members[i], 16, 15 + i * 70, 248, 64, "%s  ·  %s\nLead the party" % [m.name, m.role])
+	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
 	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
 	var dy := march.position.y + 76
@@ -470,6 +488,7 @@ func _layout() -> void:
 
 
 func _process(delta: float) -> void:
+	glow = maxf(0, glow - delta)
 	age += delta
 	if touch_tip_left > 0:
 		touch_tip_left -= delta
@@ -735,7 +754,9 @@ func _tooltip() -> void:
 	sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
 	var name: String = s.name if touch else "%s    [%d]" % [s.name, hovered + 1]
 	_text(Rect2(x + 69, y + 6, 367, 26), name, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	_text(Rect2(x + 69, y + 32, 367, 23), _source(s), 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(
+		Rect2(x + 69, y + 32, 367, 23), GUIDE.source(s, info), 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT
+	)
 	var description := _lines(s.description, 420, 14)
 	for i in 2:
 		_text(
@@ -768,12 +789,18 @@ func _hotbar() -> void:
 	for i in mini(skills.size(), hotkeys.size()):
 		var b := hotkeys[i]
 		var s: Dictionary = skills[i]
-		_icon(b, s.icon, str(i + 1), s.locked)
+		_icon(b, s.icon, str(i + 1), not s.get("learned", not s.locked))
 		var r := b.get_rect()
 		var remaining := maxf(0, s.remaining - age)
 		if remaining > 0 and s.cooldown > 0:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
 		var caption := Rect2(r.position.x - 3, r.end.y + 5, r.size.x + 6, 23)
+		var tag := GUIDE.tag(s, info)
+		if glow > 0 and i in gains:
+			sheet.draw_rect(r.grow(1), GOLD, false, 2 + sin(glow * 10))
+		if tag:
+			caption.position.y -= 5
+			_text(Rect2(r.position.x, r.end.y + 18, r.size.x, 16), tag, 12, GOLD)
 		var name: String = s.short_name if s.get("short_name", "") else s.name
 		var pt := 13
 		while (
@@ -838,13 +865,15 @@ func _guide() -> void:
 	elif touch:
 		hint.append("Drag the stick or tap to travel.")
 		hint.append("Tap enemies to focus attacks." if foe else "Tap a name to visit or gather.")
-		hint.append("Tap the map or bag to explore.")
+		hint.append("Hold a skill to inspect it." if foe else "Tap the map or bag to explore.")
 	elif foe:
 		hint.append("Click foe or Tab to switch targets")
-		var leader: Dictionary = info.party[int(info.leader)]
 		if info.party.size() == 1:
-			if skills.size() > 8:
-				hint.append("9   " + skills[8].name + "    ·    " + leader.name)
+			for i in skills.size():
+				var s: Dictionary = skills[i]
+				if s.get("basic") and s.get("learned"):
+					hint.append("%d   %s    ·    %s" % [i + 1, s.name, s.role])
+					break
 		else:
 			hint.append("1–9   Skills    ·    F1–F%d   Lead" % info.party.size())
 		hint.append("Auto-attack in range    ·    Esc   Clear")
@@ -924,6 +953,7 @@ func _paint() -> void:
 	if info.get("next_level_xp", 0) > 0:
 		xp += " / %d" % info.next_level_xp
 	_text(area, "Lv %d   ·   %s XP" % [info.level, xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
 	_guide()
 	if touch:
 		_draw_stick()

@@ -39,7 +39,9 @@ const LAND := {
 	"sol": preload("res://icons/sol_land.svg"),
 }
 const CREST := preload("res://icons/scroll.svg")
+const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
+	"party": ["Heroes", "Powers"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn"],
 	"craft": ["Recipes", "At station", "Professions"],
@@ -47,6 +49,7 @@ const FILTERS := {
 	"shop": ["Buy", "Sell", "Surplus"],
 	"quests": ["All", "Open", "Complete", "Expedition"]
 }
+var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var site_names: Dictionary = {}
 var page := "bag"
@@ -162,6 +165,8 @@ func _ready() -> void:
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
 	for control in [panorama, illustration, heading, subtitle, lore, action, secondary]:
 		details.add_child(control)
+	details.add_child(picker)
+	picker.ordered.connect(ordered.emit)
 	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_label(heading, 20, PAPER)
@@ -224,6 +229,9 @@ func _place_actions() -> void:
 
 
 func handle_escape() -> void:
+	if picker.visible and picker.body.visible:
+		picker._expand(false)
+		return
 	if visible:
 		hide()
 		closed.emit()
@@ -250,8 +258,7 @@ func _layout() -> void:
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
 	_place(filters, 20, 125, w - 40 if tall else 440, 42)
-	var offset := 55 if page == "party" else 0
-	_place(scroll, 20, 180 - offset, w - 40 if tall else 440, (380 if tall else h - 238) + offset)
+	_place(scroll, 20, 180, w - 40 if tall else 440, 380 if tall else h - 238)
 	if tall:
 		_place(details, 20, 574, w - 40, h - 632)
 	else:
@@ -268,6 +275,10 @@ func _layout() -> void:
 
 
 func show_page(id: String) -> void:
+	var powers := id == "powers"
+	if powers:
+		id = "party"
+	picker.refresh({}, state)
 	if not PAGES.has(id):
 		return
 	page = id
@@ -288,7 +299,7 @@ func show_page(id: String) -> void:
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
-	_filter(1 if at_station or mission else 0)
+	_filter(1 if at_station or mission or powers else 0)
 
 
 func _filter(index: int) -> void:
@@ -342,6 +353,8 @@ func _journal() -> Array:
 
 
 func _source() -> Array:
+	if page == "party" and category == 1:
+		return _array("skills")
 	match page:
 		"quests":
 			return _journal()
@@ -507,6 +520,7 @@ func _update() -> void:
 			_detail(entry)
 		index += 1
 	if items.is_empty():
+		picker.refresh({}, state)
 		panorama.hide()
 		heading.tooltip_text = ""
 		heading.add_theme_color_override("font_color", PAPER)
@@ -535,6 +549,8 @@ func _reveal_selection() -> void:
 
 func _art(e: Dictionary) -> Texture2D:
 	if page == "party":
+		if category == 1:
+			return HUD.ICONS.get(e.icon, ART.bag)
 		return HUD.PORTRAITS.get(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
 	if page == "roster" or e.get("prologue", false):
 		return HUD.PORTRAITS.get(e.id, ART.charm)
@@ -554,7 +570,7 @@ func _color(e: Dictionary) -> Color:
 func _subtitle(e: Dictionary) -> String:
 	match page:
 		"party":
-			return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), state.level]
+			return GUIDE.subtitle(e, state.level, category)
 		"quests":
 			return (
 				"Expedition   ·   " + str(e.progress)
@@ -681,6 +697,7 @@ func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 	if hero.get("homeland", ""):
 		lines.append("[color=#f3ce87]%s[/color]    ·    %s" % [hero.homeland, hero.ancestry])
 		lines.append("[color=#d4dedc]" + hero.culture + "[/color]")
+	GUIDE.heritage(hero, lines)
 
 
 func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
@@ -825,6 +842,7 @@ func _expedition(e: Dictionary, lines: PackedStringArray) -> void:
 
 
 func _detail(e: Dictionary) -> void:
+	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
 	secondary_id = ""
 	var lines := PackedStringArray()
@@ -856,21 +874,10 @@ func _detail(e: Dictionary) -> void:
 				if e.action:
 					_action(e.action, e.label)
 		"party":
-			lines.append(
-				"Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana]
-			)
-			lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
-			for slot in ["main_hand", "body", "charm"]:
-				var equipped := _equipment(e.role, slot)
-				lines.append(
-					(
-						"[color=#f3ce87]%s[/color]     %s"
-						% [
-							slot.capitalize(),
-							equipped.get("name", "Starting kit" if slot != "charm" else "Empty")
-						]
-					)
-				)
+			if category == 1:
+				GUIDE.detail(e, state, lines)
+			else:
+				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)
 		"craft":
 			if category == 2:
 				lines.append("Level %d   ·   %d / 5 XP" % [e.level, e.xp])
@@ -929,13 +936,18 @@ func _detail(e: Dictionary) -> void:
 					"Harvest" if e.ripe else ("Visit plot" if watered else "Water crop")
 				)
 		_:
-			lines.append(e.description)
+			if e.description:
+				lines.append(e.description)
 			if e.slot:
 				lines.append(
 					"Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()]
 				)
 				lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+				if e.get("armor_type"):
+					lines.append("Material    " + e.armor_type)
 				if not e.equipped:
+					if e.get("requirement"):
+						lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
 					var worn := _equipment(e.role, e.slot)
 					lines.append(
 						(
@@ -960,7 +972,11 @@ func _detail(e: Dictionary) -> void:
 					merchant and (not buy or state.gold >= e.value)
 				)
 			elif e.slot:
-				_action("equip:" + e.id, "Equipped" if e.equipped else "Equip", not e.equipped)
+				_action(
+					"equip:" + e.id,
+					"Unequip" if e.equipped else "Equip",
+					e.equipped or not e.get("requirement")
+				)
 			else:
 				lines.append(
 					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
@@ -970,4 +986,8 @@ func _detail(e: Dictionary) -> void:
 	if secondary_id.is_empty():
 		secondary.hide()
 	_place_actions()
-	_set_text(("\n" if hero_page else "\n\n").join(lines))
+	_set_text(
+		("\n" if hero_page or e.get("slot") or page == "party" and category == 0 else "\n\n").join(
+			lines
+		)
+	)
