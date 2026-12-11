@@ -355,6 +355,9 @@ for (const [width, height] of [
     );
     await page.keyboard.press("Tab");
     await page
+      .getByRole("button", { name: "Path mode: Off", exact: true })
+      .click();
+    await page
       .getByRole("button", { name: /Follow route to The Old Mill/ })
       .click();
     await page
