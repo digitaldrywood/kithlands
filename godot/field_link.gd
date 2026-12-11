@@ -8,13 +8,17 @@ var intent := {}
 var axis := Vector2.ZERO
 var delay := 0.0
 var in_flight := false
+var headers := PackedStringArray(["Content-Type: application/json"])
 
 
 func _ready() -> void:
 	timeout = 12.0
 	if OS.has_feature("web"):
+		# The browser already decompresses Fetch responses before Godot reads them.
+		accept_gzip = false
 		endpoint = str(JavaScriptBridge.get_interface("window").location.origin) + "/step"
 	else:
+		headers.append("X-Field-Compression: gzip")
 		var port := OS.get_environment("FIELD_PORT")
 		endpoint = "http://127.0.0.1:%s/step" % ("18768" if port.is_empty() else port)
 	request_completed.connect(receive)
@@ -31,15 +35,7 @@ func _process(dt: float) -> void:
 	intent.clear()
 	in_flight = true
 	delay = 0.095
-	if (
-		request(
-			endpoint,
-			["Content-Type: application/json"],
-			HTTPClient.METHOD_POST,
-			JSON.stringify(payload)
-		)
-		!= OK
-	):
+	if request(endpoint, headers, HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
 		retry()
 
 

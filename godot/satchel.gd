@@ -5,6 +5,10 @@ extends CanvasLayer
 signal ordered(id: String)
 signal closed
 
+const KEPT := (
+	"This sale keeps equipped, legendary and artifact items, plus the strongest "
+	+ "spare for each role and slot."
+)
 const GOLD := Color("f3ce87")
 const PAPER := Color("eee5d0")
 const MUTED := Color("b7c4cb")
@@ -35,17 +39,19 @@ const LAND := {
 }
 const CREST := preload("res://icons/scroll.svg")
 const FILTERS := {
-	"roster": ["Hero stories", "Contracts"],
+	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn"],
 	"craft": ["Recipes", "At station", "Professions"],
 	"garden": ["Seeds", "Crops"],
-	"shop": ["Buy", "Sell"],
+	"shop": ["Buy", "Sell", "Surplus"],
 	"quests": ["All", "Open", "Complete"]
 }
 var state: Dictionary = {}
 var page := "bag"
 var category := 0
 var selection := ""
+var review_ids := ""
+var review_gold := 0
 var shade := ColorRect.new()
 var frame := Panel.new()
 var tabs := HBoxContainer.new()
@@ -175,6 +181,25 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id == "review":
+		review_ids = ",".join(_array("surplus"))
+		review_gold = _sale_total()
+		lore.scroll_to_line(0)
+		_update()
+		return
+	if id == "cancel_review":
+		review_ids = ""
+		_update()
+		return
+	if id.begins_with("surplus:"):
+		if (
+			review_ids.is_empty()
+			or review_ids != ",".join(_array("surplus"))
+			or review_gold != _sale_total()
+		):
+			return
+		review_ids = ""
+		_update()
 	if id:
 		ordered.emit(id)
 		if id.begins_with("use:") or id.begins_with("story:") or id.begins_with("contract:"):
@@ -261,6 +286,7 @@ func show_page(id: String) -> void:
 
 func _filter(index: int) -> void:
 	category = index
+	review_ids = ""
 	selection = ""
 	scroll.scroll_vertical = 0
 	for i in filters.get_child_count():
@@ -314,8 +340,8 @@ func _include(record: Dictionary) -> bool:
 				3:
 					return record.equipped
 		"shop":
-			if category == 1:
-				return not record.equipped
+			if category != 0:
+				return not record.equipped and (category == 1 or record.id in _array("surplus"))
 		"quests":
 			if category != 0:
 				return record.done == (category == 2)
@@ -365,6 +391,7 @@ func _row(key: String) -> Button:
 func _select(key: String) -> void:
 	if items.has(key):
 		selection = key
+		review_ids = ""
 		lore.scroll_to_line(0)
 		_update()
 
@@ -418,7 +445,12 @@ func _update() -> void:
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
 		if page == "roster":
-			if category == 1:
+			if category == 2:
+				var path := str(entry.get("mastery", "")).capitalize()
+				row.get_child(2).text = (
+					"Rank %d" % entry.get("mastery_rank", 0) + (" · " + path if path else "")
+				)
+			elif category == 1:
 				row.get_child(1).text = _hero(entry.id).get("name", entry.name)
 				row.get_child(2).text = (
 					"Tier %d  ·  %s"
@@ -456,6 +488,9 @@ func _update() -> void:
 		var message := "Nothing here yet. Explore the Vale or change the filter."
 		if page == "garden":
 			message = "Choose a seed near an open plot to start a crop."
+		if page == "shop" and category == 2:
+			message = "No surplus gear. " + KEPT
+			review_ids = ""
 		if page == "shop" and not state.get("vendor", false):
 			message = "Visit a merchant to trade."
 		if page == "craft" and category == 1 and not state.get("station", ""):
@@ -506,7 +541,7 @@ func _subtitle(e: Dictionary) -> String:
 				% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]
 			)
 		"shop":
-			return "%d gold    ·    %s" % [e.value, "Buy" if category == 0 else "Sell one"]
+			return "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
 	return _goods_subtitle(e)
 
 
@@ -655,6 +690,84 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	_action("story:" + e.id, "Play story", state.get("can_swap", false))
 
 
+func _mastery_details(e: Dictionary, lines: PackedStringArray) -> void:
+	var rank: int = e.get("mastery_rank", 0)
+	var progress := "Rank %d    ·    %d" % [rank, e.get("mastery_xp", 0)]
+	if e.get("mastery_next", 0) > 0:
+		progress += " / %d" % e.mastery_next
+	progress += " XP"
+	lines.append("[color=#f3ce87]" + progress + "[/color]")
+	if e.get("mastery", ""):
+		lines.append("[color=#8de0b2]%s    %s[/color]" % [str(e.mastery).capitalize(), e.bonus])
+	var trade: String = e.get("profession", "")
+	lines.append("Earn mastery in the active party through adventures and " + trade + ".")
+	lines.append("[color=#f3ce87]Valor[/color]    Gain power and armor each rank.")
+	lines.append(
+		(
+			"[color=#f3ce87]Guild[/color]    Earn extra "
+			+ trade
+			+ " XP and improve results from rank 2."
+		)
+	)
+	if not e.available:
+		lines.append("Complete this hero’s story to unlock them.")
+	elif rank < 1:
+		lines.append("Earn rank 1 to choose a path.")
+	elif not state.get("can_swap", false):
+		lines.append("Visit camp to choose a path.")
+	else:
+		lines.append("Switch paths freely at camp.")
+		var base: String = "mastery:" + e.id + ":"
+		_action(
+			base + "valor",
+			"Valor chosen" if e.mastery == "valor" else "Choose Valor",
+			e.mastery != "valor"
+		)
+		if e.mastery != "guild":
+			_alternate(base + "guild", "Choose Guild")
+
+
+func _sale_total() -> int:
+	var gold := 0
+	for e in items.values():
+		gold += int(e.value)
+	return gold
+
+
+func _surplus(lines: PackedStringArray) -> void:
+	# The server supplies the exact ordered offer and validates it on sale.
+	var ids := _array("surplus")
+	var offer := ",".join(ids)
+	var gold := _sale_total()
+	if ids.is_empty() or items.size() != ids.size() or not state.get("vendor", false):
+		review_ids = ""
+		_action("", "")
+		return
+	if review_ids != offer or review_gold != gold:
+		review_ids = ""
+		_action("review", "Review %d items   ·   %d gold" % [ids.size(), gold])
+		return
+	heading.text = "Review sale"
+	heading.tooltip_text = heading.text
+	heading.add_theme_color_override("font_color", GOLD)
+	illustration.texture = ART.bag
+	subtitle.text = "%d items    ·    %d gold" % [ids.size(), gold]
+	lines.clear()
+	lines.append(KEPT)
+	var names := PackedStringArray()
+	for id in ids:
+		var item: Dictionary = items["shop/" + id]
+		names.append(
+			(
+				"[color=#%s]%s[/color]    %d gold"
+				% [RARITY.get(item.rarity, "eee5d0"), item.name, item.value]
+			)
+		)
+	lines.append("\n".join(names))
+	_action("surplus:" + offer, "Sell for %d gold" % gold)
+	_alternate("cancel_review", "Cancel")
+
+
 func _detail(e: Dictionary) -> void:
 	action_id = ""
 	secondary_id = ""
@@ -667,7 +780,9 @@ func _detail(e: Dictionary) -> void:
 	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page else 18)
 	match page:
 		"roster":
-			if category == 1:
+			if category == 2:
+				_mastery_details(e, lines)
+			elif category == 1:
 				_contract_details(e, lines)
 			else:
 				_hero_details(e, lines)
@@ -774,7 +889,9 @@ func _detail(e: Dictionary) -> void:
 							+ _delta(e.armor - worn.get("armor", 0))
 						)
 					)
-			if page == "shop":
+			if page == "shop" and category == 2:
+				_surplus(lines)
+			elif page == "shop":
 				var buy := category == 0
 				var merchant: bool = state.get("vendor", false)
 				if not merchant:

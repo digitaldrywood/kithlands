@@ -12,7 +12,8 @@ import (
 	"sync"
 )
 
-// The web and native clients can advertise gzip. Reuse the compressor across
+// Godot Web delegates to Fetch, which decompresses before handing the body
+// to Godot. Only clients opting into manual decoding can use gzip. Reuse across
 // ticks without retaining a completed response writer in the pool.
 var fieldWriters = sync.Pool{New: func() any {
 	z, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed)
@@ -34,8 +35,8 @@ func acceptsFieldGzip(header string) bool {
 	return false
 }
 func writeField(w http.ResponseWriter, r *http.Request, frame fieldFrame) error {
-	w.Header().Add("Vary", "Accept-Encoding")
-	if !acceptsFieldGzip(r.Header.Get("Accept-Encoding")) {
+	w.Header().Add("Vary", "Accept-Encoding, X-Field-Compression")
+	if r.Header.Get("X-Field-Compression") != "gzip" || !acceptsFieldGzip(r.Header.Get("Accept-Encoding")) {
 		return json.NewEncoder(w).Encode(frame)
 	}
 	w.Header().Set("Content-Encoding", "gzip")

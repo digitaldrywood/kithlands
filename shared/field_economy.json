@@ -2,7 +2,7 @@
   "materials": [
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
-    {"id":"potion","name":"Potion","icon":"potion","value":5,"description":"Use the potion skill to heal the most injured ally."},
+    {"id":"potion","name":"Potion","icon":"potion","value":3,"description":"Use the potion skill to heal the most injured ally."},
     {"id":"honey","name":"Suncomb honey","icon":"food","value":5,"description":"Harvest at Honeyhill. Pairs with apple in the hearth."},
     {"id":"apple","name":"Russet apple","icon":"food","value":2,"description":"Orchard fruit for recovery dishes."},
     {"id":"sage","name":"Wild sage","icon":"herb","value":2,"description":"A common restorative herb from Barley Lane."},

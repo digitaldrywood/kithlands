@@ -13,9 +13,17 @@ func TestFieldWireGzip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	web := httptest.NewRequest("POST", "/step", strings.NewReader("{}"))
+	web.Header.Set("Accept-Encoding", "gzip, deflate, br")
+	plain := httptest.NewRecorder()
+	h.ServeHTTP(plain, web)
+	if plain.Header().Get("Content-Encoding") != "" || !json.Valid(plain.Body.Bytes()) {
+		t.Fatal("browser must receive plain JSON")
+	}
 	for _, enc := range []string{"", "br, gzip;q=0", "gzip", "GZip; q=0.4"} {
 		r := httptest.NewRequest("POST", "/step", strings.NewReader("{}"))
 		r.Header.Set("Accept-Encoding", enc)
+		r.Header.Set("X-Field-Compression", "gzip")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		encoded := w.Header().Get("Content-Encoding") == "gzip"

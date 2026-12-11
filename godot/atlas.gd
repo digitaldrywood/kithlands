@@ -35,6 +35,18 @@ const PALETTE := {
 	"party": "85f3ff"
 }
 
+# Outside shade, highlight, pathway and clearing for each chart.
+const PARCHMENTS := {
+	"alden": ["123c4b", "3d8193", "bea265", "617d48"],
+	"rook": ["4d1723", "e46124", "a76339", "482d38"],
+	"mira": ["1c4332", "548751", "d8ae7b", "8d9f53"],
+	"brin": ["252732", "514e65", "b9a69d", "726661"],
+	"kest": ["0c362e", "426447", "b9925a", "4e6d45"],
+	"fenn": ["072e50", "157b88", "c1b177", "5b9495"],
+	"vara": ["374765", "729bc3", "b7cfe1", "8497b5"],
+	"oren": ["163d37", "356e68", "ae774b", "758342"],
+	"sol": ["402d44", "487e87", "d2a459", "937456"]
+}
 var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
@@ -190,6 +202,13 @@ func _relief() -> ImageTexture:
 	var forest := Color("193b36") if not below else Color("0e2232")
 	var bright := Color("4c6651") if not below else Color("163a4c")
 	var field := Color("a8905c") if not below else Color("556e78")
+	var clearing := Color("5b7d54") if not below else Color("31536c")
+	if story and PARCHMENTS.has(story.id):
+		var colors: Array = PARCHMENTS[story.id]
+		forest = Color(colors[0])
+		bright = Color(colors[1])
+		field = Color(colors[2])
+		clearing = Color(colors[3])
 	var river := Color("327580")
 	for j in N:
 		for i in N:
@@ -208,9 +227,7 @@ func _relief() -> ImageTexture:
 				)
 				level = level * 0.47 + fringe * 0.53
 			if level > 0.0:
-				var dirt := field.lerp(
-					Color("5b7d54") if not below else Color("31536c"), clampf(0.51 + n * 0.84, 0, 1)
-				)
+				var dirt := field.lerp(clearing, clampf(0.51 + n * 0.84, 0, 1))
 				color = color.lerp(dirt, level)
 			elif millriver and delta.x - delta.y > 52:
 				color = color.lerp(Color("725e5c"), 0.62 + n * 0.17)
@@ -295,16 +312,21 @@ func _sketch() -> void:
 	var scale_factor := 0.59 if story else 1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 584
-	for i in 870:
+	var bounds: Array[Rect2] = []
+	for area in world.areas:
+		if area.get("story", "") != story.get("id", "") or area.x > 150:
+			continue
+		var extent := Vector2(area.w, area.d)
+		bounds.append(Rect2(world_point(area) - extent / 2, extent).grow(0.6))
+	for i in 870 if not story else 470:
 		var p := (
 			origin() + Vector2(rng.randf_range(-75, 75), rng.randf_range(-65, 65)) * scale_factor
 		)
 		if absf(p.x) < 3.5:
 			continue
 		var covered := false
-		for area in world.areas:
-			var offset := (world_point(area) - p).abs()
-			if offset.x <= area.w / 2 + 0.6 and offset.y <= area.d / 2 + 0.6:
+		for rect in bounds:
+			if rect.has_point(p):
 				covered = true
 				break
 		if covered:
@@ -315,12 +337,36 @@ func _sketch() -> void:
 func _woodlands() -> void:
 	if sketches.is_empty():
 		_sketch()
+	var culture: String = story.get("id", "")
 	for item in sketches:
 		var p := Vector2(item.x, item.y)
-		var peak: bool = p.x - p.y > 50 or story.get("id", "") == "brin"
+		var peak: bool = p.x - p.y > 50 or culture in ["brin", "rook", "vara"]
 		var q := project(p)
 		var s := factor * item.z * (1.55 if peak else 1.0)
 		if not map.grow(-s * 2).has_point(q):
+			continue
+		if culture in ["alden", "sol", "fenn"] and item.z < 0.94:
+			var line := PackedVector2Array()
+			for k in 9:
+				line.append(q + Vector2(s * (k - 4) * 0.27, sin(PI * k * 0.5) * s * 0.21))
+			draw_polyline(line, Color("80dad8ad"), 1, true)
+			continue
+		if culture == "fenn":
+			for offset in [-1, 1]:
+				var twig := q + Vector2(offset * 0.57, -1.07) * s
+				var coral := Color("e99874") if offset == 1 else Color("c284c6")
+				draw_line(q, twig, coral, 1.5, true)
+				draw_line(twig, twig - Vector2(0, 0.65 * s), coral, 1.6, true)
+				draw_line(twig, twig + Vector2(offset * s * 0.51, -0.16 * s), coral, 1.4, true)
+			continue
+		if culture in ["mira", "oren"]:
+			draw_line(q, q - Vector2(0, s * 0.81), Color("49332b"), 1.6)
+			draw_circle(q - Vector2(0, s * 0.91), s * 0.74, Color("283e34"))
+			draw_circle(
+				q - Vector2(s * 0.23, s * 1.14),
+				s * 0.56,
+				Color("d88796" if culture == "mira" else "8da863")
+			)
 			continue
 		var w := s * (1.17 if peak else 0.64)
 		var left := q - Vector2(w, 0)
@@ -337,7 +383,7 @@ func _woodlands() -> void:
 				PackedVector2Array(
 					[tip.lerp(left, 0.36), tip.lerp(q, 0.28), tip.lerp(right, 0.4), tip]
 				),
-				Color("e1dcc9")
+				Color("ffc147" if culture == "rook" else "e1dcc9")
 			)
 
 
@@ -446,7 +492,9 @@ func _titles() -> void:
 			var current: bool = frame.get("story", {}).get("action", "") == "use:" + pin.site.id
 			if current:
 				draw_circle(pin.at, 16, GOLD, false, 2, true)
-				_caption(pin.at + Vector2(0, 30), "Objective", 14, IVORY)
+				var title: Vector2 = pin.at + Vector2(0, 30)
+				title.x = clampf(title.x, map.position.x + 55, map.end.x - 55)
+				_caption(title, "Objective", 14, IVORY)
 		return
 	var used: Array[Rect2] = []
 	for pin in pins:
@@ -558,6 +606,9 @@ func _panel() -> void:
 				IVORY,
 				0
 			)
+	if story and not frame.get("story", {}).get("objective", "").is_empty():
+		_caption(Vector2(x, y + 155 + 5.34 * h), "Active objective", 13, AQUA)
+		_caption(Vector2(x, y + 155 + 6.0 * h), frame.story.objective, 14, IVORY)
 	var keys := ["house", "folk", "leaf", "portal", "chest", "danger"]
 	var labels := [
 		"Camp & trade", "People", "Resources", "Gates & bells", "Found treasure", "Hostile"

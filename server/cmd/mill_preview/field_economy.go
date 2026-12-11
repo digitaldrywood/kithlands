@@ -58,6 +58,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Surplus     []string      `json:"surplus"`
 	StationName string        `json:"station_name"`
 	Inventory   []fieldItem   `json:"inventory"`
 	Shop        []fieldItem   `json:"shop"`
@@ -228,6 +229,10 @@ func (f *fieldSession) facilities() (string, bool) {
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Station, v.Vendor = f.facilities()
 	v.StationName = f.economy.Stations[v.Station]
+	v.Surplus = []string{}
+	if v.Vendor && !v.Combat {
+		v.Surplus = f.surplus()
+	}
 	for _, g := range f.Equipment {
 		if g.Equipped {
 			v.GearRank += 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))
@@ -338,12 +343,14 @@ func (f *fieldSession) commerce(command string) {
 		}
 	}
 	station, vendor := f.facilities()
-	if (kind == "buy" || kind == "sell") && !vendor {
+	if (kind == "buy" || kind == "sell" || kind == "surplus") && !vendor {
 		s.Message = "Visit a merchant first."
 		return
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "surplus":
+		f.sellPreview(id)
 	case "seed":
 		f.sow(f.freeBed(), id)
 	case "make":
@@ -443,6 +450,7 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 					quality = rank
 				}
 				s.Message = "Crafted " + f.rollGear(r.Output, quality)
+				f.craftPrice(r, &f.Equipment[len(f.Equipment)-1])
 			}
 		}
 	}
