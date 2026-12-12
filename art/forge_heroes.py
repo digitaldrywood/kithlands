@@ -4,9 +4,9 @@ Run blender -b --factory-startup -t 2 --python-exit-code 1 -P art/forge_heroes.p
 Set FORGE_OUT for a scratch build. Coordinates are metres in the gameplay rig.
 """
 
-import sys
 import itertools
 import os
+import sys
 from functools import cache
 from math import cos, exp, pi, sin, sqrt, tau
 from pathlib import Path
@@ -18,6 +18,7 @@ from mathutils import Vector as V
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import facial_motion as motion
+import physiognomy as anatomy
 
 OUT = Path(
     os.environ.get(
@@ -52,7 +53,8 @@ MATERIAL = {
     "steel": (0.41, 0.39),
     "cloth": (0, 0.78),
     "leather": (0.04, 0.56),
-    "skin": (0.01, 0.54),
+    "skin": (0.0, 0.65),
+    "locks": (0.0, 0.64),
     "Kingfisher": (0.04, 0.72),
     "Stormblue": (0.07, 0.69),
     "Obsidian": (0.28, 0.46),
@@ -98,7 +100,18 @@ def texture(kind):
     p = x * tau / size
     q = y * tau / size
     fleck = gen.normal(size=x.shape)
-    if kind == "cloth":
+    if kind == "locks":
+        # Tangent grain projected around each lock, independent of world axes.
+        f = p + 0.025 * np.sin(q * 2 + np.sin(p))
+        gloss = (
+            0.78
+            + 0.064 * np.sin(f * 53 + np.sin(q * 3))
+            + 0.057 * np.sin(f * 71 + q)
+            + 0.065 * np.cos(f * 31)
+            + 0.107 * np.cos(f * 6 + np.sin(q))
+            + 0.025 * fleck
+        )
+    elif kind == "cloth":
         gloss = (
             0.897
             + 0.05 * fleck
@@ -151,7 +164,9 @@ def material(kind):
         bs["Emission Strength"].default_value = 1.35 if kind == "Molten seam" else 2.3
     else:
         node = m.node_tree.nodes.new("ShaderNodeTexImage")
-        node.image = texture(kind if kind in ("steel", "cloth", "skin") else "leather")
+        node.image = texture(
+            kind if kind in ("steel", "cloth", "skin", "locks") else "leather"
+        )
         m.node_tree.links.new(node.outputs[0], bs["Base Color"])
     return m
 
@@ -170,6 +185,8 @@ class Part:
         self.groups = []
         self.colors = []
         self.lookup = {}
+        self.strands = set()
+        self.fibers = {}
         parts.append(self)
 
     def face(self, c, *points):
@@ -195,7 +212,7 @@ class Part:
                         - ((height - 0.088) / 0.025) ** 2
                     )
                     col *= np.array(
-                        [1 + 0.13 * blush, 1 - 0.14 * blush, 1 - 0.14 * blush]
+                        [1 + 0.057 * blush, 1 - 0.052 * blush, 1 - 0.052 * blush]
                     )
                     col *= max(0.47, min(1.08, 0.47 + height * 8))
                 self.colors.append((*col, 1.0))
@@ -228,7 +245,14 @@ class Part:
             scale = 5.6 if group == "skin" else 3.65
             for i in poly.loop_indices:
                 p = self.vertices[mesh.loops[i].vertex_index]
-                if group == "skin" and self.name == "Cowl":
+                if group == "locks":
+                    # Unwrap the final seam to the adjacent copy of the tile.
+                    u, v = self.fibers[mesh.loops[i].vertex_index]
+                    other = [self.fibers[j][0] for j in poly.vertices]
+                    if u < 0.25 and max(other) - min(other) > 0.5:
+                        u += 1.0
+                    uv.data[i].uv = (u, v)
+                elif group == "skin" and self.name == "Cowl":
                     uv.data[i].uv = (p.x * scale, p.z * scale)
                 else:
                     uv.data[i].uv = (
@@ -251,6 +275,10 @@ class Part:
             ring = []
             for i in range(n):
                 a = tau * i / n
+                # Concentrate rings along the bridge and philtrum. The back
+                # of the head stays inexpensive under the hair and helmets.
+                if self.name == "Cowl" and deform and n >= 50:
+                    a -= 0.615 * sin(a)
                 p = (x + w * sin(a), y, z + d * cos(a))
                 ring.append(deform(p, a, j) if deform else p)
             col = c[max(0, j - 1)] if isinstance(c, list) else c
@@ -275,6 +303,9 @@ class Part:
     def thread(self, c, points, r, n=6):
         # A parallel-transport frame prevents twisting where a braid turns.
         pts = list(map(V, points))
+        fiber = c in self.strands and isinstance(r, list) and max(r) > 0.0035
+        phase = 0.0
+        start = len(self.faces)
         prev = None
         for j, p in enumerate(pts):
             direction = (
@@ -293,8 +324,28 @@ class Part:
             else:
                 for i in range(n):
                     self.face(c, prev[i - 1], prev[i], ring[i], ring[i - 1])
+            if fiber:
+                if j:
+                    phase += (p - pts[j - 1]).length * 4.6
+                for i, point in enumerate(ring):
+                    vertex = self.lookup[tuple(point), c]
+                    self.fibers[vertex] = (i / n, phase)
+                    light = (
+                        0.73
+                        + 0.19 * sin(pi * j / (len(pts) - 1))
+                        + 0.083 * sin(8.0 * i + j * 0.47)
+                    )
+                    red, green, blue, _ = self.colors[vertex]
+                    self.colors[vertex] = (
+                        red * light,
+                        green * light,
+                        blue * light,
+                        1.0,
+                    )
             prev = ring
         self.face(c, *prev)
+        if fiber:
+            self.groups[start:] = ["locks"] * (len(self.faces) - start)
 
     def trim(self, c, x, y, z, w, d, r=0.006, n=20, drop=0):
         self.thread(
@@ -334,10 +385,23 @@ class Part:
 
 
 def profile(rows, y):
-    for a, b in itertools.pairwise(rows):
+    for j, (a, b) in enumerate(itertools.pairwise(rows)):
         if y <= b[0]:
             t = max(0, (y - a[0]) / (b[0] - a[0]))
-            return [m + (n - m) * t for m, n in zip(a[1:], b[1:])]
+            if rows is not skull:
+                return [m + (n - m) * t for m, n in zip(a[1:], b[1:])]
+            # Hermite interpolation preserves the jawline across profile samples.
+            p, q = rows[max(0, j - 1)], rows[min(len(rows) - 1, j + 2)]
+            return [
+                a[i]
+                + (b[i] - a[i]) * t * t * (3 - 2 * t)
+                + (b[0] - a[0])
+                * (
+                    (b[i] - p[i]) / (b[0] - p[0]) * t * (1 - t) ** 2
+                    - (q[i] - a[i]) / (q[0] - a[0]) * t * t * (1 - t)
+                )
+                for i in (1, 2, 3)
+            ]
     return rows[-1][1:]
 
 
@@ -359,24 +423,7 @@ skull = [
 ]
 
 
-def relief(x, y):
-    def hill(u, v, w, d):
-        return exp(-(((abs(x) - u) / w) ** 2) - ((y - v) / d) ** 2)
-
-    return (
-        0.013 * hill(0.052, 0.094, 0.024, 0.024)
-        - 0.0093 * hill(0.036, 0.121, 0.024, 0.015)
-        + 0.0038 * hill(0.034, 0.108, 0.018, 0.008)
-        - 0.0016 * hill(0.036, 0.102, 0.022, 0.005)
-        - 0.0038 * hill(0.041, 0.057, 0.013, 0.011)
-        - 0.0026 * hill(0, 0.068, 0.005, 0.008)
-        + 0.009 * hill(0.032, 0.143, 0.031, 0.012)
-        + 0.021 * hill(0, 0.108, 0.014, 0.037)
-        + 0.017 * hill(0, 0.09, 0.013, 0.013)
-        + 0.011 * hill(0.014, 0.086, 0.009, 0.008)
-        + 0.010 * hill(0, 0.056, 0.035, 0.019)
-        + 0.008 * hill(0, 0.022, 0.029, 0.013)
-    )
+relief = anatomy.planes
 
 
 def surface(x, y):
@@ -390,13 +437,18 @@ def portrait(root, fire):
     # Keep shared metal as first Cowl surface. Godot can skip vertex tint
     # on the first surface when it has a material used by no other part.
     h.ball(gold, 0.097, y0 + 0.063, 0.009, 0.004, 0.007, 0.004, 7)
+    locks = {hair, "492922", "60402c", "49291e", "613e29", "42251a", "50342b", "593529"}
+    h.strands = locks
     crown(h, y0, fire)
+    h.strands = set()
     c = coal if fire else skin
 
     def face(x, y, d=0):
         return x, y0 + y, surface(x, y) + d
 
-    levels = sorted(set([row[0] for row in skull] + [i * 0.004 for i in range(1, 45)]))
+    levels = sorted(
+        set([row[0] for row in skull] + [i * 0.00345 for i in range(1, 52)])
+    )
     rows = []
     for y in levels:
         w, d, z = profile(skull, y)
@@ -406,7 +458,9 @@ def portrait(root, fire):
         x, y, z = p
         return (x, y, z + relief(x, y - y0) * max(0, cos(a)) ** 0.4)
 
-    h.loft(c, rows, 64, sculpt)
+    first = motion.mark(h)
+    h.loft(c, rows, 72, sculpt)
+    anatomy.complexions(h, first, y0, warm=not fire)
     h.loft(
         c,
         [
@@ -417,83 +471,34 @@ def portrait(root, fire):
     )
     for s in [-1, 1]:
         h.ball(c, s * 0.093, y0 + 0.097, -0.006, 0.016, 0.034, 0.019)
+        # Outer helix curls into the lobule, leaving the concha recessed.
+        h.thread(
+            c,
+            [
+                (
+                    s * (0.097 + 0.011 * cos(a)),
+                    y0 + 0.098 + 0.029 * sin(a),
+                    0.012 - 0.004 * sin(a),
+                )
+                for a in [i * pi / 14 for i in range(-6, 19)]
+            ],
+            0.0046,
+            6,
+        )
         h.ball(
             ash if fire else "a8553e", s * 0.1, y0 + 0.101, 0.004, 0.009, 0.024, 0.012
         )
         h.ball(gold, s * 0.097, y0 + 0.071, 0.009, 0.005, 0.007, 0.005, 8)
-        # Almond eye corners meet the skin and share a defined upper lid.
-        eye = motion.mark(h)
-        rim = []
-        low = []
-        for i in range(13):
-            t = i / 12
-            x = s * (0.0195 + 0.033 * t)
-            v = 0.119 + 0.004 * t
-            a = face(x, v + 0.0061 * sin(pi * t) ** 0.8, 0.003)
-            b = face(x, v - 0.0045 * sin(pi * t) ** 0.9, 0.003)
-            if i:
-                h.face(core if fire else "a69687", rim[-1], a, b, low[-1])
-            rim.append(a)
-            low.append(b)
-        h.thread(deep, rim, 0.00136, 5)
-        h.thread(ash if fire else "ad6043", low, 0.00115, 4)
-        iris = face(s * 0.035, 0.121, 0.0057)
-        h.ball(core if fire else "254552", *iris, 0.0073, 0.006, 0.0037, 12)
-        h.ball(
-            lava if fire else "130f11",
-            *face(s * 0.035, 0.121, 0.0087),
-            0.0038,
-            0.005,
-            0.0022,
-            9,
-        )
-        h.ball("fff6df", *face(s * 0.032, 0.124, 0.011), 0.0014, 0.0014, 0.0014, 6)
-        brow = motion.mark(h)
-        h.thread(
+        anatomy.eyes(
+            h,
+            face,
+            s,
+            "rook" if fire else "alden",
+            c,
             lava if fire else hair,
-            [
-                face(s * x, y, 0.0027)
-                for x, y in [
-                    (0.012, 0.135),
-                    (0.027, 0.14),
-                    (0.045, 0.144),
-                    (0.061, 0.143),
-                    (0.076, 0.135),
-                ]
-            ],
-            [0.0028, 0.0052, 0.0046, 0.0034, 0.0006],
+            core if fire else "255561",
         )
-        motion.eyes(h, eye, y0 + 0.121, brow, motion.mark(h))
-        h.ball(
-            deep if fire else "6c3024",
-            *face(0.011 * s, 0.083, 0.0006),
-            0.0043,
-            0.002,
-            0.0025,
-        )
-    lip = [
-        face(x, y, 0.002)
-        for x, y in [
-            (-0.026, 0.054),
-            (-0.016, 0.055),
-            (-0.007, 0.056),
-            (0, 0.055),
-            (0.009, 0.056),
-            (0.018, 0.055),
-            (0.026, 0.056),
-        ]
-    ]
-    h.thread(
-        ash if fire else "994e3b",
-        lip,
-        [0.0006, 0.003, 0.004, 0.0036, 0.004, 0.003, 0.0006],
-    )
-    h.thread(deep, [(x, y - 0.001, z + 0.003) for x, y, z in lip], 0.0011, 5)
-    h.thread(
-        lava if fire else "cf7859",
-        [face(x, 0.049, 0.002) for x in [-0.022, -0.009, 0, 0.009, 0.022]],
-        [0.0004, 0.003, 0.004, 0.003, 0.0004],
-    )
+    anatomy.mouth(h, face, "rook" if fire else "alden")
     if fire:
         for s in (-1, 1):
             # Incandescent fissures track each cheek and fork over the temple.
@@ -537,11 +542,12 @@ def portrait(root, fire):
                         4,
                     )
     else:
+        h.strands = locks
         # A broken growth line for the beard, with a warm strip on the lips.
         for s in (-1, 1):
-            for i in range(92):
+            for i in range(90):
                 x = s * rng.uniform(0.001, 0.074)
-                y = 0.031 + 0.038 * (abs(x) / 0.074) ** 2 + rng.uniform(-0.004, 0.007)
+                y = 0.035 + 0.042 * (abs(x) / 0.074) ** 2 + rng.uniform(-0.005, 0.006)
                 y2 = max(0.001, y - rng.uniform(0.019, 0.036))
                 u = x * 0.81
                 h.thread(
@@ -551,26 +557,60 @@ def portrait(root, fire):
                         face(0.5 * (x + u), (y + y2) * 0.5, 0.0028),
                         face(u, y2, 0.004),
                     ],
-                    [0.0017, 0.0046, 0.0003],
+                    [0.00064, 0.00391, 0.0016],
                     4,
                 )
-            h.thread(
-                hair,
-                [
-                    face(s * x, y, 0.004)
-                    for x, y in [
-                        (0.003, 0.065),
-                        (0.016, 0.066),
-                        (0.027, 0.06),
-                        (0.037, 0.044),
-                    ]
-                ],
-                [0.002, 0.004, 0.004, 0.001],
-            )
+            for i in range(9):
+                t = i / 8
+                h.thread(
+                    rng.choice([hair, "50342b", "593529"]),
+                    [
+                        face(
+                            s * (0.00025 + t * 0.017),
+                            0.070 + 0.003 * sin(t * pi),
+                            0.0003,
+                        ),
+                        face(
+                            s * (0.006 + t * 0.018), 0.067 + 0.004 * sin(t * pi), 0.004
+                        ),
+                        face(
+                            s * (0.021 + t * 0.012), 0.062 + 0.003 * sin(t * pi), 0.006
+                        ),
+                        face(s * (0.030 + t * 0.009), 0.051 + 0.005 * t, 0.005),
+                        face(s * (0.032 + t * 0.009), 0.034 + 0.009 * t, 0.001),
+                    ],
+                    [0.00067, 0.0032, 0.0045, 0.0032, 0.00027],
+                    5,
+                )
+            for i in range(12):
+                t = i / 11.0
+                h.thread(
+                    hair,
+                    [
+                        face(s * (0.002 + 0.020 * t), 0.037 - 0.004 * t, 0.0006),
+                        face(s * (0.003 + 0.022 * t), 0.024 - 0.002 * t, 0.003),
+                        face(s * (0.004 + 0.020 * t), 0.002, 0.003),
+                    ],
+                    [0.0008, 0.004, 0.001],
+                    4,
+                )
+        for s in (-1.0, 1.0):
+            for i in range(9):
+                t = i / 8
+                h.thread(
+                    rng.choice([hair, "50342b", "593529"]),
+                    [
+                        face(s * (0.063 + 0.017 * t), 0.086 + 0.037 * t, 0.0001),
+                        face(s * (0.064 + 0.013 * t), 0.065 + 0.022 * t, 0.0022),
+                        face(s * (0.054 + 0.013 * t), 0.039 + 0.019 * t, 0.001),
+                    ],
+                    [0.00091, 0.0041, 0.00027],
+                    4,
+                )
         for i in range(26):
             x = rng.choice([-1, 1]) * rng.uniform(0.028, 0.069)
             y = rng.uniform(0.081, 0.106)
-            h.ball("9c5d42", *face(x, y, 0.0006), 0.0011, 0.0009, 0.001, 5)
+            h.ball("9c5d42", *face(x, y, 0.0006), 0.00093, 0.00087, 0.00056, 5)
 
 
 def crown(h, y, fire):
@@ -608,6 +648,34 @@ def crown(h, y, fire):
                 (0.163 * u, y + 0.217 + lift, 0.12 * v - 0.105),
             ]
             h.thread(ash if i % 2 else coal, points, [0.031, 0.042, 0.026, 0.001], 7)
+            # Cooling veins fracture each spire into a lighter, ridged crust.
+            for flank in (-1.0, 1.0):
+                seam = []
+                for j, (x, t, z) in enumerate(points):
+                    w = [0.026, 0.037, 0.024, 0.001][j]
+                    seam.append(
+                        (
+                            x + w * (0.8 * u + 0.54 * flank * v),
+                            t,
+                            z + w * (0.8 * v - 0.54 * flank * u),
+                        )
+                    )
+                h.thread("5c3740", seam, [0.0009, 0.005, 0.0029, 0.0001], 5)
+                if i % 3 == 0:
+                    h.thread(
+                        lava,
+                        [
+                            seam[1],
+                            (
+                                seam[1][0] + u * 0.009,
+                                seam[1][1] + 0.012,
+                                seam[1][2] + v * 0.002,
+                            ),
+                            seam[2],
+                        ],
+                        [0.0004, 0.0014, 0.0003],
+                        4,
+                    )
             h.thread(
                 lava,
                 [
@@ -654,24 +722,32 @@ def crown(h, y, fire):
             ridge = []
             for j in range(17):
                 t = j / 16
-                tilt = pi * (t * 1.02 - 0.04)
+                tilt = (
+                    pi * (t * 1.04 - 0.023)
+                    + 0.065 * sin(8 * v)
+                    + 0.057 * cos(17 * v + 2 * t)
+                )
                 taper = 1 - 0.42 * abs(x / 0.10) ** 2
-                X = x + 0.024 * sin(t * pi * 1.25) + 0.008 * sin(7 * t + i * 0.49)
+                X = (
+                    x
+                    + 0.033 * sin(t * pi * 1.43 - 0.26)
+                    + 0.012 * sin(7 * t + i * 0.49)
+                )
                 Y = (
                     y
-                    + 0.165
-                    + (0.082 + lift) * sin(tilt) * taper
+                    + 0.169
+                    + (0.079 + lift) * sin(tilt) * taper
                     + 0.008 * sin(7 * v + 6 * t)
                     + 0.004 * cos(i)
                 )
-                Z = 0.116 * cos(tilt) * taper - 0.01 * t
+                Z = 0.115 * cos(tilt) * taper - 0.013 * t - 0.009 * cos(9 * v + 1.5 * t)
                 pts.append((X, Y, Z))
-                w = 0.001 + 0.016 * (sin(t * pi) ** 0.63)
+                w = 0.0015 + 0.015 * (sin(t * pi) ** 0.53)
                 widths.append(w)
                 ridge.append((X, Y + w * sin(tilt), Z + w * cos(tilt)))
             h.thread(rng.choice([hair, "49291e", "613e29", "42251a"]), pts, widths, 6)
-            if i % 3:
-                h.thread("75452d", ridge, [w * 0.063 for w in widths], 4)
+            if i % 4 == 0:
+                h.thread("563722", ridge, [w * 0.042 for w in widths], 4)
         h.thread(
             hair,
             [

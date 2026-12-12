@@ -5,7 +5,8 @@ The eye loop, brow and each digit are tagged as they are sculpted so a
 coincident headdress or gauntlet can never move along with an eyelid.
 """
 
-from math import sin, cos, tau
+from math import cos, pi, sin, tau
+
 from mathutils import Vector as V
 
 
@@ -24,7 +25,7 @@ def eyes(mesh, first, y, brow_start, brow_end):
     focus = targets(mesh, "Focus")
     cy = y - mesh.pivot.z
     for i in range(first, brow_start):
-        x, depth, h = mesh.vertices[i]
+        _, _, h = mesh.vertices[i]
         # Close towards the lower rim, withdrawing the pupil into its socket.
         blink[i] = V((0, 0.002, (cy - 0.0022 - h) * 0.94))
     for i in range(brow_start, brow_end):
@@ -55,8 +56,9 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
         [
             (*pos(x, y, z), w * size, d * size)
             for x, y, z, w, d in [
-                (0.041, -0.351, 0.133, 0.017, 0.041),
-                (0.037, -0.338, 0.133, 0.033, 0.057),
+                (0.041, -0.356, 0.133, 0.007, 0.023),
+                (0.036, -0.349, 0.133, 0.021, 0.048),
+                (0.036, -0.333, 0.133, 0.034, 0.056),
                 (0.032, -0.314, 0.133, 0.039, 0.062),
                 (0.03, -0.287, 0.126, 0.042, 0.058),
                 (0.025, -0.253, 0.112, 0.034, 0.043),
@@ -74,15 +76,15 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
         hand.thread(
             seam,
             [
-                pos(0.059, -0.271, z - 0.009),
-                pos(0.069, -0.31 + shift, z),
+                pos(0.052, -0.271, z - 0.009),
+                pos(0.068 - 0.002 * abs(i - 1), -0.304 + shift, z),
                 pos(0.064, -0.331 + shift, z),
             ],
-            [0.002, 0.006, 0.004],
+            [0.0017, 0.0041, 0.0017],
             6,
         )
 
-        def path(opened):
+        def path(opened, shift=shift, z=z, i=i, extent=extent):
             # Integrate physical lengths instead of stretching the fingertips.
             p = pos(0.051, -0.309 + shift, z)
             result = [p]
@@ -117,8 +119,8 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
             claw,
         )
     thumb = [
-        pos(0.033, -0.265, 0.146),
-        pos(0.012, -0.288, 0.166),
+        pos(0.032, -0.271, 0.141),
+        pos(0.015, -0.289, 0.16),
         pos(0.001, -0.305, 0.177),
     ]
     bent = thumb + [
@@ -136,13 +138,25 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
         side,
         bent,
         free,
-        [size * k for k in [0.019, 0.022, 0.019, 0.017, 0.014, 0.006]],
+        [size * k for k in [0.018, 0.020, 0.017, 0.015, 0.013, 0.004]],
         palm,
         claw,
     )
 
 
 def _curve(hand, side, bent, free, radii, shade, claw):
+    # Offset cardinal midpoints through both poses so thumb opposition,
+    # fingertip flexion and knuckles retain the same topology.
+    def curved(path):
+        out = []
+        for j in range(len(path) - 1):
+            a, b = path[j : j + 2]
+            d = (b - path[max(0, j - 1)]) - (path[min(len(path) - 1, j + 2)] - a)
+            out.extend((a, (a + b) * 0.5 + d * 0.064))
+        return [*out, path[-1]]
+
+    bent, free, radii = curved(bent), curved(free), curved(radii)
+
     def ring(path, j):
         axis = (path[min(j + 1, len(path) - 1)] - path[max(j - 1, 0)]).normalized()
         across = axis.cross(V((0, 0, 1))).normalized()
@@ -153,16 +167,23 @@ def _curve(hand, side, bent, free, radii, shade, claw):
             for a in range(8)
         ]
 
-    last = None
+    last = prev_open = None
     for j in range(len(bent)):
         base = ring(bent, j)
         opened = ring(free, j)
-        color = claw if claw and j >= len(bent) - 2 else shade
+        color = claw if claw and j >= len(bent) - 3 else shade
         if last:
             for i in range(8):
                 hand.face(color, last[i - 1], last[i], base[i], base[i - 1])
         else:
             hand.face(color, *reversed(base))
+        # Darken the grip surface and recesses between the dorsal knuckles.
+        for i, vertex in enumerate(base):
+            idx = hand.lookup[tuple(vertex), color]
+            red, green, blue, _ = hand.colors[idx]
+            ridge = 1.0 + 0.085 * cos(0.5 * pi * (j - 2))
+            light = ridge * (0.92 + 0.16 * side * cos(i * tau / 8))
+            hand.colors[idx] = (red * light, green * light, blue * light, 1.0)
         if side < 0:
             release = targets(hand, "Release")
             for a, b in zip((last or []) + base, (prev_open if last else []) + opened):

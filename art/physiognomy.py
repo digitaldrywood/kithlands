@@ -1,0 +1,290 @@
+"""Shared sculpture in local head coordinates, before the race-specific warp.
+
+Front faces point towards +Z. Height is measured from the chin. The eyelids
+and brows export with separate expression keys on the existing rig.
+"""
+
+from math import cos, exp, pi, sin, tau
+from random import Random
+
+import facial_motion as motion
+
+
+def planes(x, y):
+    """Bridge, cheekbone, philtrum and jaw all share the skull's normals."""
+    x = abs(x)
+
+    def pad(u, v, w, d):
+        return exp(-(((x - u) / w) ** 2) - ((y - v) / d) ** 2)
+
+    return (
+        0.015 * pad(0.052, 0.095, 0.024, 0.023)
+        + 0.004 * pad(0.068, 0.079, 0.022, 0.016)
+        - 0.0067 * pad(0.053, 0.061, 0.018, 0.017)
+        - 0.011 * pad(0.035, 0.121, 0.021, 0.013)
+        + 0.0043 * pad(0.034, 0.108, 0.020, 0.007)
+        - 0.0018 * pad(0.035, 0.102, 0.019, 0.0037)
+        + 0.0107 * pad(0.031, 0.141, 0.030, 0.012)
+        - 0.0018 * pad(0.061, 0.127, 0.018, 0.007)
+        + 0.021 * pad(0, 0.112, 0.012, 0.035)
+        + 0.022 * pad(0, 0.091, 0.012, 0.0104)
+        + 0.010 * pad(0, 0.082, 0.0046, 0.0064)
+        + 0.013 * pad(0.014, 0.086, 0.0069, 0.0075)
+        - 0.0018 * pad(0.021, 0.086, 0.0035, 0.0075)
+        + 0.010 * pad(0, 0.055, 0.035, 0.020)
+        + 0.0032 * pad(0.005, 0.070, 0.0031, 0.010)
+        - 0.0026 * pad(0, 0.068, 0.0039, 0.006)
+        - 0.0028 * pad(0.024 + (0.077 - y) * 0.46, 0.069, 0.0055, 0.014)
+        + 0.0041 * pad(0.012, 0.048, 0.017, 0.009)
+        - 0.0028 * pad(0.003, 0.036, 0.021, 0.006)
+        + 0.010 * pad(0, 0.022, 0.024, 0.013)
+    )
+
+
+def complexions(mesh, start, floor, dx=1.0, dy=1.0, warm=True):
+    """Bake restrained color zones and occlusion into the continuous head."""
+    for i in range(start, len(mesh.vertices)):
+        x, depth, h = mesh.vertices[i] + mesh.pivot
+        if depth > 0:
+            continue
+        u = abs(x / dx)
+        v = (h - floor) / dy
+
+        def wash(a, b, w, d, u=u, v=v):
+            return exp(-(((u - a) / w) ** 2) - ((v - b) / d) ** 2)
+
+        r, g, b, a = mesh.colors[i]
+        orbit = wash(0.035, 0.119, 0.026, 0.013)
+        lip = wash(0, 0.041, 0.024, 0.008)
+        hollow = wash(0.059, 0.059, 0.02, 0.017)
+        nose = wash(0.011, 0.082, 0.012, 0.005)
+        temple = wash(0.083, 0.139, 0.013, 0.038)
+        occlusion = (
+            1.0
+            - 0.37 * orbit
+            - 0.21 * lip
+            - 0.22 * hollow
+            - 0.28 * nose
+            - 0.13 * temple
+        )
+        if warm:
+            flush = 0.041 * wash(0.015, 0.086, 0.021, 0.013) + 0.046 * wash(
+                0.048, 0.092, 0.02, 0.021
+            )
+            r *= 1.0 + flush
+            g *= 1.0 - flush * 0.69
+            b *= 1.0 - flush * 0.51
+        mesh.colors[i] = (r * occlusion, g * occlusion, b * occlusion, a)
+
+
+def stroke(h, shade, point, controls, width, samples=14):
+    """Sample on the curved face, so sparse guides never cut through the skin."""
+    points = []
+    sizes = []
+    for i in range(samples + 1):
+        t = i / samples
+        f = t * (len(controls) - 1)
+        j = min(int(f), len(controls) - 2)
+        k = f - j
+        x, y, d = [a * (1 - k) + b * k for a, b in zip(controls[j], controls[j + 1])]
+        points.append(point(x, y, d))
+        sizes.append(width * (0.08 + 0.92 * sin(pi * t) ** 0.53))
+    h.thread(shade, points, sizes, 5)
+
+
+def eyes(h, point, side, kind, skin, brow, iris):
+    """Sclera is a curved patch. The iris is set into it behind the lid margins."""
+    s = side
+    big = kind in ("sol", "brin")
+    light = kind in ("mira", "vara", "fenn")
+    fire = kind == "rook"
+    y0 = 0.118
+    rise = {
+        "mira": 0.0056,
+        "vara": 0.0064,
+        "fenn": 0.005,
+        "sol": 0.002,
+        "brin": 0.0024,
+    }.get(kind, 0.0033)
+    opening = 0.0069 if light else 0.0056 if big else 0.0061
+    start = 0.0188 if not big else 0.0163
+    span = 0.0358 if light else 0.035
+    center = start + span * 0.463
+
+    def base(t):
+        return y0 + rise * t - 0.0008 * cos(pi * t)
+
+    def line(t, r):
+        edge = sin(pi * t) ** 0.8
+        y = base(t) + r * (opening if r >= 0 else 0.0048) * edge
+        z = 0.0018 + edge * (0.0025 + 0.002 * (1.0 - r * r))
+        return point(s * (start + span * t), y, z)
+
+    # Upper lid and its fold stay on the face as the eye closes.
+    fold = {
+        "alden": "79452e",
+        "rook": "1b1824",
+        "brin": "83402b",
+        "sol": "423453",
+        "mira": "905042",
+        "fenn": "1b595f",
+        "vara": "503e69",
+    }[kind]
+    ridge = []
+    crease = []
+    low = []
+    for i in range(17):
+        t = i / 16
+        x = s * (start + span * t)
+        y = base(t)
+        r = sin(pi * t) ** 0.76
+        ridge.append(point(x, y + 0.009 * r, 0.0023 * r))
+        crease.append(point(x, y + 0.0114 * r, 0.002 * r))
+        low.append(point(x, y - 0.0071 * r, 0.0019 * r))
+    h.thread(
+        skin, ridge, [0.0028 * sin(pi * i / 16) ** 0.72 + 0.00009 for i in range(17)], 6
+    )
+    h.thread(fold, crease, [0.00069 * sin(pi * i / 16) + 0.00005 for i in range(17)], 4)
+    h.thread(skin, low, [0.00143 * sin(pi * i / 16) + 0.00005 for i in range(17)], 5)
+    first = motion.mark(h)
+    previous = None
+    upper = []
+    lower = []
+    for i in range(17):
+        t = i / 16
+        ring = [line(t, r) for r in (-1.0, -0.4, 0.31, 1.0)]
+        upper.append(ring[-1])
+        lower.append(ring[0])
+        if i:
+            for j in range(3):
+                face = [previous[j], ring[j], ring[j + 1], previous[j + 1]]
+                tone = "ffab30" if fire else ("b6aba0" if j < 2 else "88756b")
+                h.face(tone, *(face if s > 0 else reversed(face)))
+        previous = ring
+    h.thread(
+        "211a20" if not fire else "ff4c08",
+        upper,
+        [0.00024 + 0.00114 * sin(pi * i / 16) ** 0.66 for i in range(17)],
+        5,
+    )
+    h.thread(
+        fold,
+        lower,
+        [0.00012 + 0.00058 * sin(pi * i / 16) ** 0.69 for i in range(17)],
+        5,
+    )
+    y = base(0.46)
+    # Concentric limbal ring, striated iris and pupil, tilted with the socket.
+    dark = "160f14" if not fire else "7a2e14"
+    last = None
+    for j, (radius, d) in enumerate(
+        [(0.0067, 0.0062), (0.0059, 0.0069), (0.00325, 0.0077), (0.00016, 0.008)]
+    ):
+        ring = []
+        for i in range(16):
+            a = tau * i / 16
+            p = point(s * center + cos(a) * radius, y + sin(a) * radius * 0.83, d)
+            ring.append(p)
+        if j:
+            for i in range(16):
+                col = [dark, dark, iris, dark][j]
+                if j == 2 and i % 5 == 1 and not fire:
+                    col = "403629"
+                h.face(col, last[i - 1], last[i], ring[i], ring[i - 1])
+        last = ring
+    h.face(dark, *last)
+    h.ball(
+        "fffbea",
+        *point(s * center - 0.0023, y + 0.0021, 0.0084),
+        0.00127,
+        0.00119,
+        0.00088,
+        7,
+    )
+    eyebrow = motion.mark(h)
+    controls = [
+        (s * x, y, 0.0021)
+        for x, y in [
+            (0.012, 0.134),
+            (0.025, 0.138),
+            (0.044, 0.1415),
+            (0.06, 0.141),
+            (0.074, 0.135),
+        ]
+    ]
+    stroke(h, brow, point, controls, 0.0041 if not big else 0.0061)
+    rnd = Random(192 + s)
+    for j in range(9):
+        t = (j + 0.5) / 9
+        x = 0.013 + 0.049 * t
+        v = 0.135 + 0.0055 * sin(pi * t)
+        stroke(
+            h,
+            brow,
+            point,
+            [
+                (s * x, v - 0.002, 0.0024),
+                (s * (x + 0.004), v + 0.003, 0.0046),
+                (s * (x + 0.009), v + 0.004 + rnd.uniform(-0.001, 0.002), 0.0025),
+            ],
+            0.00064,
+            3,
+        )
+    motion.eyes(h, first, point(0, y)[1], eyebrow, motion.mark(h))
+    stroke(
+        h,
+        "341d21" if not fire else "120f14",
+        point,
+        [
+            (s * 0.005, 0.081, 0.0014),
+            (s * 0.012, 0.082, 0.0022),
+            (s * 0.017, 0.084, 0.0011),
+        ],
+        0.00173,
+        6,
+    )
+
+
+def mouth(h, point, kind):
+    lip, lower = {
+        "mira": ("924842", "b76855"),
+        "vara": ("563451", "81496a"),
+        "fenn": ("205166", "41808a"),
+        "sol": ("543347", "77415d"),
+        "brin": ("834234", "b06642"),
+        "alden": ("8a4530", "b96c54"),
+        "rook": ("312130", "b74c24"),
+    }[kind]
+    width = 0.032 if kind in ("sol", "alden", "brin") else 0.028
+    arc = {"alden": -0.0007, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
+        kind, 0.0007
+    )
+    last = None
+    seam = []
+    for i in range(23):
+        t = i / 11 - 1
+        x = t * width
+        volume = (1.0 - t * t) ** 1.05
+        y = 0.054 + arc * t * t + 0.00082 * sin(pi * abs(t) * 2)
+        upper = 0.0045 + 0.0024 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
+        row = [
+            point(x, y + dy * volume, 0.00065 + dz * volume)
+            for dy, dz in [
+                (-0.0074, 0.0002),
+                (-0.0045, 0.0044),
+                (-0.0014, 0.0048),
+                (0, 0.0039),
+                (0.0024, 0.0055),
+                (upper, 0.0004),
+            ]
+        ]
+        if i:
+            for j in range(5):
+                h.face(
+                    lower if j < 3 else lip, last[j], row[j], row[j + 1], last[j + 1]
+                )
+        last = row
+        seam.append(point(x, y, 0.0012 + 0.0041 * volume))
+    h.thread(
+        "37202a", seam, [0.00027 + 0.00073 * sin(pi * i / 22) for i in range(23)], 5
+    )

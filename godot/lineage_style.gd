@@ -35,6 +35,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		var skin := mat.resource_name.ends_with("skin") or mat.resource_name.ends_with("Obsidian")
 		var crest := (
 			mat.resource_name.ends_with("cloth")
+			or mat.resource_name.ends_with("locks")
 			or mat.resource_name.ends_with("Shadow leaf")
 			or mat.resource_name.ends_with("kest1")
 			or mat.resource_name.ends_with("Fan coral")
