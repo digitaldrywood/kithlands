@@ -10,6 +10,18 @@ const SKIN := [
 	Color(.48, .4, .38),
 	Color(.88, 1.03, 1.37)
 ]
+# Match the midtones of the natural locks, basalt, bark or plumage.
+const NATURAL = {
+	"hero": "45251b",
+	"rook": "4c3441",
+	"brin": "a84622",
+	"mira": "c48c49",
+	"vara": "bfc9e4",
+	"sol": "2e243a",
+	"kest": "52572b",
+	"fenn": "25819a",
+	"oren": "80462a",
+}
 const BUILDS := [
 	Vector3.ONE, Vector3(.88, 1.055, .94), Vector3(1.16, 1.02, 1.12), Vector3(1.12, .92, 1.12)
 ]
@@ -47,10 +59,21 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 			var height := p.y - fit.x
 			p = _contour(p, height, face)
 			var locks := crest and (height > .004 or p.z < 0 or absf(p.x) > fit.y * .75)
-			if locks and style == 1:
-				p.z -= .092 * smoothstep(.006, .097, height)
-			if locks and style == 2:
-				p.y += .068 * smoothstep(0, .098, height)
+			# Hold the hairline against the brow. Moving the entire cap
+			# backwards exposes the skull at the forehead and temples.
+			if locks and style in [1, 2]:
+				var crown := smoothstep(.023, .168, height)
+				var rear := 1. - smoothstep(-fit.z, .63 * fit.z, p.z)
+				var lift := crown * (.43 + .57 * rear)
+				if style == 1:
+					p.z -= lift * .088
+					p.x += lift * .028
+					p.y += crown * .007
+					p.x *= 1. - lift * .081
+				else:
+					p.y += crown * .056
+					p.z += lift * .016
+					p.x *= 1. - crown * .12
 			verts[j] = p
 			if j >= colors.size():
 				continue
@@ -75,8 +98,8 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 	for sign_x in [-1., 1.]:
 		var x: float = fit.y * sign_x
 		if style == 3:
-			var hue := Color(HAIR[dye]) if dye else Color("673d2a")
-			_plait(fit, x, hue)
+			var hue := Color(HAIR[dye]) if dye else Color(NATURAL[kind])
+			_plait(fit, x, hue, kind)
 		# Markings are painted on the face; only free strands and hanging
 		# ornaments move. All three can be present in this one surface.
 		details.set_uv(Vector2.ZERO)
@@ -154,19 +177,28 @@ func _contour_surface(surface: Array, height: float, face: int) -> void:
 	surface[Mesh.ARRAY_VERTEX] = points
 
 
-func _plait(fit: Vector3, x: float, hue: Color) -> void:
+func _plait(fit: Vector3, x: float, hue: Color, kind: String) -> void:
 	# Three interlocking ropes. Alternate over and under the neighboring lock
 	# and tighten progressively from the temples down to the gold tie.
 	var tip := Vector3.ZERO
+	var temple := .67 if kind in ["hero", "mira", "vara"] else .76
+	var length := .29 if kind in ["brin", "rook", "sol"] else .337
+	var strand_width := .013 if kind in ["mira", "vara"] else .017
+	var depth := .49 if kind in ["fenn", "kest"] else .31
+	var side := signf(x)
 
 	for strand in 3:
 		var path := PackedVector3Array()
 		for i in 49:
 			var t := i / 48.
 			var phase := t * TAU * 3.3 + strand * TAU / 3.
-			var reach := x * (.64 + .43 * sin(t * PI * .8))
-			tip = Vector3(reach, fit.x + .095 - .341 * t, fit.z * (.56 + .26 * t))
-			path.append(tip + Vector3(cos(phase), 0, sin(phase * 2.) * .52) * (.027 - .017 * t))
+			var root := smoothstep(0., .38, t)
+			var reach := x * (temple * (.78 + .56 * root) + .047 * sin(7. * t + side))
+			var drop := fit.x + .054 - length * t + .008 * side * t
+			var front := fit.z * (depth + .23 * root + .58 * t + .051 * sin(8. * t))
+			tip = Vector3(reach, drop, front)
+			var width := strand_width * (.24 + .76 * root - .48 * t)
+			path.append(tip + Vector3(cos(phase), 0, sin(phase * 2.) * .61) * width)
 		var previous := PackedVector3Array()
 		var along := Vector3.RIGHT
 		for i in path.size():
@@ -177,7 +209,11 @@ func _plait(fit: Vector3, x: float, hue: Color) -> void:
 			for j in 6:
 				var angle := j * TAU / 6.
 				ring.append(
-					(along * cos(angle) + normal * sin(angle)) * (.027 - .017 * i / 48.) * .65
+					(
+						(along * cos(angle) + normal * sin(angle))
+						* strand_width
+						* (.45 + .33 * smoothstep(0., .36, i / 48.) - .40 * i / 48.)
+					)
 				)
 			if i > 0:
 				for j in 6:
@@ -187,8 +223,10 @@ func _plait(fit: Vector3, x: float, hue: Color) -> void:
 						var shade := .73 + .14 * cos(k * TAU / 6.) + .09 * strand
 						details.set_color(hue.srgb_to_linear() * Color(shade, shade, shade))
 						details.set_normal(dir.normalized())
-						details.set_uv(Vector2((i - 1 if corner < 2 else i) / 48., 0.))
+						details.set_uv(
+							Vector2((i - 1 if corner < 2 else i) / 48., (j + corner % 2) / 18.)
+						)
 						details.add_vertex(path[i - 1 if corner < 2 else i] + dir)
 			previous = ring
 	details.set_uv(Vector2(1., 1.))
-	_bead(tip, Vector3(.022, .017, .022), Color("deb570"))
+	_bead(tip, Vector3(.015, .013, .015), Color("deb570"))

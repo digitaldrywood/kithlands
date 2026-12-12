@@ -92,8 +92,12 @@ void fragment() {
 	float grain = texture(fibers, strand * vec2(2.21,0.78)).r;
 	float soft = smoothstep(0.04, 0.78, growth);
 	ALBEDO = COLOR.rgb * pigment * (0.78 + 0.29 * grain) * (0.76 + soft * 0.28);
-	ROUGHNESS = clamp(0.69 - grain * 0.23, 0.46, 0.68);
-	SPECULAR = 0.24 + 0.12*grain;
+	// Displace highlights across the comb direction. Follow the existing
+	// growth UV to avoid a fixed plastic highlight along every tube.
+	float variation = (grain-.58)*.42 + .06*sin(strand.x*43.982+growth*3.1);
+	NORMAL = normalize(NORMAL + TANGENT*variation);
+	ROUGHNESS = clamp(0.72 - grain * 0.25, 0.48, 0.73);
+	SPECULAR = 0.19 + 0.12*grain;
 }
 """
 # Authored plaits carry a separate gold ferrule. The UV length stays
@@ -116,8 +120,12 @@ void vertex() {
 }
 void fragment(){
 	float metal = step(.5,UV.y);
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = mix(.56,.32,metal);
+	// The three ropes carry growth along U and a third-turn across V.
+	// Face marks stay at (0,0), glass and gold stay in V >= 1.
+	float twist = sin(226.195*UV.y + 1.7*sin(UV.x*26.));
+	float woven = (1. - metal)*step(.001, UV.x);
+	ALBEDO = COLOR.rgb * (1. + woven*(.12*twist - .06));
+	ROUGHNESS = mix(.59-.07*twist*woven,.32,metal);
 	METALLIC = .57*metal;
 	SPECULAR = mix(.24,.46,metal);
 }

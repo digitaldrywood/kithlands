@@ -772,8 +772,52 @@ def crown(h, y, fire):
                 widths.append(w)
                 ridge.append((X, Y + w * sin(tilt), Z + w * cos(tilt)))
             h.thread(rng.choice([hair, "49291e", "613e29", "42251a"]), pts, widths, 6)
-            if i % 4 == 0:
-                h.thread("563722", ridge, [w * 0.042 for w in widths], 4)
+            # Thin broken guard locks just outside the swept mass.
+            # Stagger their tips across the fringe instead of following
+            # a single repeated straight edge.
+            if i % 2 == 0:
+                wisp = []
+                for j, (X, Y, Z) in enumerate(ridge[0:12]):
+                    t = j / 11
+                    wisp.append(
+                        (
+                            X + 0.006 * cos(5 * t + i),
+                            Y + 0.005 * sin(4 * t + i) - 0.009 * (1 - t) ** 4,
+                            Z + 0.004 * cos(i + t),
+                        )
+                    )
+                h.thread(
+                    hair if i % 4 else "492922",
+                    wisp,
+                    [0.0001 + 0.0038 * sin(pi * j / 11) ** 1.6 for j in range(12)],
+                    5,
+                )
+        # The small curls above the ears turn towards the nape, grazing
+        # the broad side sections and interrupting their parallel ridges.
+        for s in (-1, 1):
+            for i in range(11):
+                t = i / 10
+                a = 0.007 * sin(i * 2.1 + s)
+                h.thread(
+                    hair if i % 4 else "492922",
+                    [
+                        (s * (0.04 + 0.031 * t), y + 0.217 + a, 0.062 - 0.13 * t),
+                        (s * (0.077 + 0.013 * t), y + 0.21 + a, 0.063 - 0.14 * t),
+                        (
+                            s * (0.099 + 0.007 * sin(3 * t)),
+                            y + 0.171 + a,
+                            0.053 - 0.151 * t,
+                        ),
+                        (s * (0.105 + a), y + 0.133 - 0.024 * t, 0.033 - 0.143 * t),
+                        (
+                            s * (0.096 + a),
+                            y + 0.116 - 0.044 * t + 0.012 * sin(i),
+                            0.04 - 0.154 * t,
+                        ),
+                    ],
+                    [0.002, 0.005, 0.005, 0.003, 0.0001],
+                    5,
+                )
         h.thread(
             hair,
             [

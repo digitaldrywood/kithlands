@@ -52,6 +52,38 @@ func _exercise(id: String, code: String) -> void:
 	hero.free()
 
 
+# A whole-cap transform leaves exposed scalp. Compare the actual rendered
+# geometry across drafts, including ancestry-specific feathers and antlers.
+func _hairline(id: String) -> void:
+	var original: Mesh
+	for style in [0, 1, 2]:
+		var hero := ACTOR.new()
+		root.add_child(hero)
+		hero.spawn(
+			{"hero_id": id, "id": "0", "x": 0., "z": 0., "appearance": "000%d00" % style}, false
+		)
+		var surface: Mesh = hero.rig.find_child("Cowl", true, false).mesh
+		var brow: float = preload("res://headwear.gd").FIT[hero.kind].x
+		hero.free()
+		if style == 0:
+			original = surface
+			continue
+		var root_drift := 0.
+		var crown_travel := 0.
+		for i in original.get_surface_count():
+			var rest: PackedVector3Array = original.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			var shaped: PackedVector3Array = surface.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			check(rest.size() == shaped.size(), id + " missing crest vertices")
+			for j in mini(rest.size(), shaped.size()):
+				var drift := rest[j].distance_to(shaped[j])
+				if rest[j].y <= brow + .021:
+					root_drift = maxf(root_drift, drift)
+				else:
+					crown_travel = maxf(crown_travel, drift)
+		check(root_drift < .001, "%s style %d moved the hairline by %.4f" % [id, style, root_drift])
+		check(crown_travel > .008, "%s style %d unchanged crest" % [id, style])
+
+
 func _run() -> void:
 	var portrait := SubViewport.new()
 	root.add_child(portrait)
@@ -59,6 +91,7 @@ func _run() -> void:
 	check(not portrait.has_meta(DRAPE.WIND), "weather leaked into preview")
 	portrait.free()
 	for id in ["alden", "mira", "kest", "brin", "rook", "oren", "sol", "vara", "fenn"]:
+		_hairline(id)
 		for style in ["000333", "000335"]:
 			_exercise(id, style)
 	if not failed:

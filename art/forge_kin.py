@@ -568,7 +568,7 @@ def elf(h, point):
         # Side-parted locks swept past the ears and into braids at the nape.
         for i in range(13):
             t = i / 12
-            length = (0.208 if snow and s < 0 else 0.107 + 0.108 * t) + 0.018 * sin(
+            length = (0.208 if snow and s < 0 else 0.12 + 0.108 * t) + 0.018 * sin(
                 18 * t
             )
             strand = [
@@ -585,7 +585,11 @@ def elf(h, point):
                     y + 0.091 - length * 0.5,
                     0.046 - t * 0.226,
                 ),
-                ((0.117 - 0.052 * t) * s, y + 0.072 - length, 0.087 - t * 0.288),
+                (
+                    (0.117 - 0.052 * t + 0.015 * sin(i * 2 + s)) * s,
+                    y + 0.072 - length + 0.023 * cos(2.56 * i),
+                    0.087 - t * 0.288 + 0.012 * sin(i),
+                ),
             ]
             h.sweep(
                 rng.choice([k.hair, k.hair, k.strand]),
@@ -607,28 +611,57 @@ def elf(h, point):
                 [0.012, 0.016, 0.011, 0.0008],
                 6,
             )
+        # Three strands gathered from the temple into a flat crossing
+        # plait. The outer strand returns through the gap below the middle.
         for j in range(3):
-            ribbon = []
-            for i in range(19):
-                a = i * 0.85 + j * tau / 3
+            ribbon, widths = [], []
+            for i in range(34):
+                t = i / 33
+                a = i * 0.55 + j * tau / 3
+                root = max(0.0, 1 - 5 * t) ** 2
+                taper = 0.014 - 0.005 * t
                 ribbon.append(
                     (
-                        s * (0.104 + 0.012 * cos(a)),
-                        y + 0.108 - 0.014 * i,
-                        0.055 + 0.008 * sin(a) + 0.006 * i,
+                        s
+                        * (
+                            0.103
+                            + 0.006 * sin(8 * t + s)
+                            - 0.038 * root
+                            + taper * cos(a)
+                        ),
+                        y + 0.176 - 0.309 * t,
+                        0.060
+                        + 0.105 * t
+                        + 0.012 * root
+                        + 0.004 * cos(7 * t)
+                        + 0.58 * taper * sin(2 * a),
                     )
                 )
-            h.thread(
+                widths.append((0.0105 - 0.004 * t) * (1 - 0.74 * root))
+            h.thread(k.strand if j == 2 else k.hair, ribbon, widths, 5)
+        for j in range(4):
+            # Flyaways at the temples. Stagger the ends below the lobe.
+            a = 0.007 * j
+            h.sweep(
                 k.strand if j == 2 else k.hair,
-                ribbon,
-                [0.011 - i * 0.0003 for i in range(19)],
+                [
+                    (s * (0.052 + a), y + 0.20, 0.086 - a),
+                    (s * (0.082 + a), y + 0.158, 0.076 - a * 0.7),
+                    (s * (0.082 + a), y + 0.101, 0.098 - a),
+                    (
+                        s * (0.088 + 0.014 * cos(j)),
+                        y + 0.056 - 0.014 * j,
+                        0.096 - 0.02 * sin(j),
+                    ),
+                ],
+                [0.004, 0.0052, 0.002, 0.0001],
                 5,
             )
         h.ball(
             gold if not snow else silver,
             s * 0.105,
             y - 0.121,
-            0.151,
+            0.161,
             0.021,
             0.012,
             0.017,
@@ -636,7 +669,7 @@ def elf(h, point):
         h.sweep(
             k.strand,
             [
-                (s * 0.105, y - 0.121, 0.151),
+                (s * 0.105, y - 0.121, 0.161),
                 (s * 0.115, y - 0.15, 0.165),
                 (s * 0.12, y - 0.19, 0.171),
             ],
@@ -754,9 +787,56 @@ def braids(h, point):
                     (0.039 * sin(a), y + 0.254 + 0.008 * cos(5 * a), 0.057 * cos(a)),
                     (0.093 * sin(a), y + 0.235, 0.104 * cos(a)),
                     (0.107 * sin(a), y + 0.149 + 0.019 * cos(3 * a), 0.119 * cos(a)),
-                    (0.113 * sin(a), y + 0.053, 0.079 * cos(a) - 0.037),
+                    (
+                        0.113 * sin(a),
+                        y + 0.053 + 0.022 * sin(i * 2.28 + s),
+                        0.079 * cos(a) - 0.037,
+                    ),
                 ],
                 [0.017, 0.025, 0.017, 0.0008],
+            )
+        for j in range(7):
+            # Short layers fall over the undercut instead of exposing the
+            # buried ear root at the join between back and sides.
+            t = j / 6
+            h.sweep(
+                k.hair if j % 3 else rust,
+                [
+                    (s * 0.084, y + 0.174, -0.012 - 0.064 * t),
+                    (s * (0.116 + 0.005 * sin(j)), y + 0.13, -0.04 - 0.059 * t),
+                    (s * 0.119, y + 0.095, -0.039 - 0.046 * t),
+                    (
+                        s * (0.104 + 0.011 * cos(j)),
+                        y + 0.046 + 0.019 * cos(j),
+                        -0.044 - 0.036 * t,
+                    ),
+                ],
+                [0.009, 0.018, 0.013, 0.0002],
+                5,
+                2,
+            )
+        # Connect the sideburn to the cheek and underside of the beard.
+        # Preserve a break behind the ear where the earring is exposed.
+        for j in range(9):
+            t = j / 8
+            flick = 0.008 * cos(2.1 * j + s)
+            h.sweep(
+                rust if j % 3 == 1 else k.hair,
+                [
+                    (s * (0.091 - 0.006 * t), y + 0.128, 0.033 + 0.029 * t),
+                    (s * (0.102 - 0.009 * t), y + 0.085 + flick, 0.033 + 0.048 * t),
+                    (s * (0.099 - 0.015 * t), y + 0.044 + flick, 0.036 + 0.073 * t),
+                    (s * (0.079 - 0.011 * t), y + 0.009 + flick, 0.056 + 0.076 * t),
+                    (
+                        s * (0.057 + 0.013 * t),
+                        y - 0.035 + 0.012 * sin(j),
+                        0.098 + 0.045 * t,
+                    ),
+                    (s * (0.044 + 0.011 * t), y - 0.069 + flick, 0.143 + 0.03 * t),
+                ],
+                [0.003, 0.008, 0.010, 0.011, 0.008, 0.0003],
+                5,
+                2,
             )
         for j in range(25):
             t = j / 24
@@ -776,12 +856,16 @@ def braids(h, point):
                     ),
                     (
                         x * 0.97 + 0.006 * sin(j),
-                        y - 0.057 + 0.036 * t,
+                        y - 0.057 + 0.036 * t + 0.008 * cos(j * 4),
                         0.163 - 0.032 * t + 0.004 * sin(j),
                     ),
-                    (0.61 * x, y - 0.114 + 0.026 * t, 0.198),
+                    (
+                        x * (0.67 + 0.19 * cos(j)) + 0.009 * sin(2 * j + s),
+                        y - 0.104 + 0.026 * t + 0.025 * sin(j),
+                        0.194 + 0.009 * sin(j * 3),
+                    ),
                 ],
-                [0.004, 0.019, 0.016, 0.0005],
+                [0.002, 0.014, 0.011, 0.0003],
             )
         for j in range(7):
             h.sweep(
@@ -798,20 +882,55 @@ def braids(h, point):
                         y + 0.049 + 0.002 * j,
                         0.133 + 0.006 * cos(j),
                     ),
-                    (0.083 * s, y + 0.059 - 0.007 * j, 0.114),
+                    (
+                        (0.077 + 0.009 * cos(j)) * s,
+                        y + 0.034 - 0.007 * j + 0.006 * cos(j),
+                        0.123 + 0.006 * sin(j),
+                    ),
                 ],
-                [0.0028, 0.0081, 0.006, 0.0006],
+                [0.0028, 0.007, 0.005, 0.00021],
+            )
+        # Lighter guard hairs turn with the underlying beard but taper
+        # above the plait. Keep the sides tucked inside the shoulder plates.
+        for i in range(19):
+            t = (i + 0.5) / 19
+            offset = 0.008 * sin(i * 2.53 + s)
+            x = s * (0.006 + 0.084 * t)
+            h.sweep(
+                k.hair if i % 3 else k.strand,
+                [
+                    (x, y + 0.026 + 0.055 * t, 0.110 - 0.043 * t * t),
+                    (x + 0.006 * s, y + 0.010 + 0.026 * t, 0.151 - 0.043 * t * t),
+                    (x + offset, y - 0.034 + 0.029 * t, 0.172 - 0.026 * t),
+                    (0.86 * x + offset, y - 0.078 + 0.021 * t, 0.193 - 0.021 * t),
+                    (
+                        x * 0.77 - offset,
+                        y - 0.109 + 0.03 * t + 0.016 * cos(7 * i),
+                        0.195 - 0.016 * t,
+                    ),
+                ],
+                [0.002, 0.004, 0.003, 0.0016, 0.00015],
+                4,
+                2,
             )
     for i in range(-4, 5):
         x = i * 0.011
         h.sweep(
             k.hair if i % 3 else k.strand,
             [
-                (x - 0.008, y + 0.181 + 0.014 * sin(i), 0.115 - 0.001 * i * i),
-                (x * 0.94 - 0.015, y + 0.244 + 0.01 * sin(i), 0.089),
-                (x + 0.007, y + 0.295 - 0.004 * abs(i), 0.012),
-                (x, y + 0.261, -0.126),
-                (x, y + 0.137, -0.16),
+                (
+                    x - 0.008,
+                    y + 0.176 + 0.013 * sin(i) + 0.011 * sin(2.48 * i),
+                    0.115 - 0.001 * i * i,
+                ),
+                (x * 0.94 - 0.015 + 0.009 * cos(i), y + 0.244 + 0.01 * sin(i), 0.089),
+                (x + 0.019, y + 0.295 - 0.004 * abs(i) + 0.005 * sin(i * 2), 0.012),
+                (x + 0.009 * cos(i), y + 0.237 + 0.011 * sin(1.9 * i), -0.132),
+                (
+                    x + 0.022 * cos(i * 2),
+                    y + 0.111 + 0.029 * sin(2.7 * i),
+                    -0.159 + 0.016 * sin(i),
+                ),
             ],
             [0.003, 0.024, 0.021, 0.019, 0.001],
         )
@@ -1143,15 +1262,52 @@ def beak(h, point):
                     k.trim if j % 3 == 0 else None,
                     V((sin(a), 0, cos(a))),
                 )
+        # Short contour feathers overlap the throat and cheek patches.
+        # Keep a split in each outer row where the barbs sweep back.
+        for j in range(15):
+            a = s * (0.34 + 0.17 * j)
+            dy = 0.015 * sin(3 * j + s)
+            n = V((sin(a), 0, cos(a)))
+            for row in range(2):
+                root = (0.119 * sin(a), y + 0.121 + dy - row * 0.051, 0.118 * cos(a))
+                end = (
+                    0.149 * sin(a + 0.16 * s),
+                    y + 0.052 + dy - row * 0.072,
+                    0.112 * cos(a) - 0.038,
+                )
+                h.petal(
+                    root,
+                    end,
+                    0.009 + 0.005 * cos(j * 0.71),
+                    bone if row == 0 and j % 4 else k.hair,
+                    normal=n,
+                    curve=0.009,
+                )
     for j in range(15):
         t = (j - 7) / 7
         h.petal(
             (t * 0.088, y + 0.156, 0.089 - 0.03 * t * t),
-            (t * 0.167, y + 0.341 - 0.102 * abs(t) + 0.011 * sin(4 * j), -0.145),
+            (
+                t * 0.157 + 0.017 * sin(5 * j),
+                y + 0.348 - 0.118 * abs(t) + 0.028 * sin(4 * j),
+                -0.144 + 0.042 * sin(1.8 * j),
+            ),
             0.028,
             k.hair if j % 3 else k.main,
             k.strand,
             curve=0.062,
+        )
+        # Overlapping coverts on the crest break up the large flight feathers.
+        h.petal(
+            (t * 0.074, y + 0.156, 0.105 - 0.028 * t * t),
+            (
+                t * 0.14 + 0.018 * cos(j),
+                y + 0.278 - 0.064 * t * t + 0.017 * sin(j),
+                -0.01 + 0.009 * cos(j),
+            ),
+            0.014,
+            k.hair if j % 3 else k.main,
+            curve=0.029,
         )
     for i in [-1, 0, 1]:
         h.petal(
