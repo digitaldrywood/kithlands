@@ -1,0 +1,749 @@
+{
+  "alden": {
+    "name": "Lockhand Bren",
+    "model": "Courier",
+    "title": "The Last Dry Boat",
+    "clue": "Two families share a ferry. We can launch it once before the water drops. Mother has the seed grain. My brothers have the boatwright’s tools.",
+    "question": "Where do we row?",
+    "paths": [
+      {
+        "label": "Save the grain",
+        "gift": "flax",
+        "outcome": "The winter granary becomes a public store. The millers set aside fibre for you.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "lead",
+            "action": "Haul the punt to the weir",
+            "note": "Bren finds seed tucked into the seams of a coat."
+          },
+          {
+            "at": 5,
+            "mode": "care",
+            "action": "Sew the sacks shut",
+            "note": "The wet grain has started to swell. Get the sacks into the air."
+          },
+          {
+            "at": 2,
+            "mode": "rush",
+            "action": "Reach the drying loft",
+            "note": "The grain rattles like rain on the tin roof."
+          },
+          {
+            "at": 3,
+            "mode": "pulse",
+            "action": "Drop the sluice at slack water",
+            "note": "A slow turn drains the cellar without tearing its walls."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Bring the empty sacks home",
+            "note": "The families vote to share the loft."
+          }
+        ]
+      },
+      {
+        "label": "Save the tools",
+        "gift": "iron",
+        "outcome": "A yard of apprentices launches a second boat. You have a share in their iron.",
+        "stops": [
+          {
+            "at": 3,
+            "mode": "pulse",
+            "action": "Catch the boat hook",
+            "note": "The current swings a chest up from the ford."
+          },
+          {
+            "at": 6,
+            "mode": "lead",
+            "action": "Carry the chest ashore",
+            "note": "Each tool has the same two initials."
+          },
+          {
+            "at": 4,
+            "mode": "care",
+            "action": "Set the adze in its handle",
+            "note": "Those initials belonged to the first woman to cross here."
+          },
+          {
+            "at": 1,
+            "mode": "rush",
+            "action": "Bring the hot rivets to the keel",
+            "note": "The keel holds. The apprentices line up to sign their work."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Tow the hull home",
+            "note": "The youngest carves her initials beside the old ones."
+          }
+        ]
+      }
+    ]
+  },
+  "rook": {
+    "name": "Graft keeper Yara",
+    "model": "Weaver",
+    "title": "The Ember Tax",
+    "clue": "Our kiln consumes a year of fallen branches in a night. The foreman wants one last firing. Half the grove is already marked for cutting.",
+    "question": "How do we spare the trees?",
+    "paths": [
+      {
+        "label": "Build a sun kiln",
+        "gift": "sunroot",
+        "outcome": "Public ovens now draw heat from a sun shaft. The growers share their sunroot.",
+        "stops": [
+          {
+            "at": 5,
+            "mode": "care",
+            "action": "Polish the mica mirror",
+            "note": "A reflected spark cuts a hole in my glove."
+          },
+          {
+            "at": 2,
+            "mode": "pulse",
+            "action": "Align the mirror with the sun",
+            "note": "A line of fire crawls across the bricks."
+          },
+          {
+            "at": 3,
+            "mode": "rush",
+            "action": "Carry the test tile to the hearth",
+            "note": "The glaze hardens clear enough to see the clay."
+          },
+          {
+            "at": 4,
+            "mode": "care",
+            "action": "Seal the kiln with loam",
+            "note": "Yara writes the firing time on a tile."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Hang the tile by the ovens",
+            "note": "Tonight every house can bake."
+          }
+        ]
+      },
+      {
+        "label": "Tap the lava run",
+        "gift": "filings",
+        "outcome": "The smiths give up their claim to the grove and send filings to your workshop.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "lead",
+            "action": "Scout a basalt shelf",
+            "note": "The ash breaks open under a boot."
+          },
+          {
+            "at": 6,
+            "mode": "pulse",
+            "action": "Open the vent on its low breath",
+            "note": "A stream of amber heat threads the old gully."
+          },
+          {
+            "at": 2,
+            "mode": "care",
+            "action": "Brace the siphon",
+            "note": "Yara holds the pipe while I lash the valves."
+          },
+          {
+            "at": 5,
+            "mode": "rush",
+            "action": "Bring a hot sample to the kiln",
+            "note": "Even a thimble of lava heats a kettle."
+          },
+          {
+            "at": 0,
+            "mode": "pulse",
+            "action": "Close the hearth damper",
+            "note": "The first basket of branches goes back to the grove."
+          }
+        ]
+      }
+    ]
+  },
+  "mira": {
+    "name": "Keeper Luce",
+    "model": "Hermit",
+    "title": "The Garden of Lost Sleep",
+    "clue": "Two beds of herbs need the same moonlit patch. One soothes children who wake screaming. The other keeps the night watch alert through dawn.",
+    "question": "Which bed should take the moon?",
+    "paths": [
+      {
+        "label": "Grow dream balm",
+        "gift": "sage",
+        "outcome": "The nursery has a quiet room beneath the trees. Its keepers share their sage.",
+        "stops": [
+          {
+            "at": 2,
+            "mode": "care",
+            "action": "Lift the white runners",
+            "note": "A tangled root carries three small shells."
+          },
+          {
+            "at": 5,
+            "mode": "lead",
+            "action": "Follow the roots to their spring",
+            "note": "A mother has scratched her lullaby into the well."
+          },
+          {
+            "at": 4,
+            "mode": "pulse",
+            "action": "Bottle the last note",
+            "note": "The bottle hums when held upside down."
+          },
+          {
+            "at": 1,
+            "mode": "rush",
+            "action": "Pour it into the moon bed",
+            "note": "Silver tips break the soil."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Fold a leaf into each pillow",
+            "note": "A child asks if tomorrow will be as quiet."
+          }
+        ]
+      },
+      {
+        "label": "Raise watch flowers",
+        "gift": "blossom",
+        "outcome": "A living border wakes the watch at dusk. They share its blossoms.",
+        "stops": [
+          {
+            "at": 3,
+            "mode": "lead",
+            "action": "Take the eastern border",
+            "note": "The old lamps stop exactly where the paths split."
+          },
+          {
+            "at": 6,
+            "mode": "pulse",
+            "action": "Catch the dusk moth",
+            "note": "Luce cups the moth in a net of hair."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Dust the unlit flower",
+            "note": "Its petals open like a lantern."
+          },
+          {
+            "at": 5,
+            "mode": "care",
+            "action": "Tie a bell beneath the stem",
+            "note": "The flower closes when a shadow passes."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Carry the warning home",
+            "note": "No one has to stand watch alone."
+          }
+        ]
+      }
+    ]
+  },
+  "brin": {
+    "name": "Surveyor Pell",
+    "model": "Miner",
+    "title": "Every Foot Accounted For",
+    "clue": "The fourth shift built a staircase without telling the foreman. Now their chalk marks stop halfway across a hollow floor. We have timber for one repair.",
+    "question": "How should we reach them?",
+    "paths": [
+      {
+        "label": "Brace the stair",
+        "gift": "iron",
+        "outcome": "The new stair stays open to families. Miners keep a share of each iron load for you.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "lead",
+            "action": "Measure the first landing",
+            "note": "The risers are sized for short legs."
+          },
+          {
+            "at": 2,
+            "mode": "care",
+            "action": "Wedge the split beam",
+            "note": "Pell hears four pairs of boots beneath us."
+          },
+          {
+            "at": 3,
+            "mode": "pulse",
+            "action": "Strike when the echo fades",
+            "note": "An answering knock shakes the chalk down."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Run the brace to the shaft",
+            "note": "The stone stops moving."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Walk the safe route back",
+            "note": "The steward posts a map at child height."
+          }
+        ]
+      },
+      {
+        "label": "Rig a lift",
+        "gift": "silver",
+        "outcome": "The fourth shift takes charge of the public lift. Its passengers pay a silver toll.",
+        "stops": [
+          {
+            "at": 5,
+            "mode": "care",
+            "action": "Splice the hemp cable",
+            "note": "A broken tooth lies inside the winding drum."
+          },
+          {
+            "at": 2,
+            "mode": "pulse",
+            "action": "Lock the ratchet",
+            "note": "Pell waves the cage down."
+          },
+          {
+            "at": 6,
+            "mode": "lead",
+            "action": "Walk the counterweight road",
+            "note": "The ropes run beneath a forgotten silver seam."
+          },
+          {
+            "at": 7,
+            "mode": "care",
+            "action": "Hang the second basket",
+            "note": "Both baskets rise under their own weight."
+          },
+          {
+            "at": 0,
+            "mode": "rush",
+            "action": "Send the all-clear slip",
+            "note": "The shift whistles back in four voices."
+          }
+        ]
+      }
+    ]
+  },
+  "kest": {
+    "name": "Cliff runner Noll",
+    "model": "Courier",
+    "title": "The Nest Above the Gale",
+    "clue": "The updraft is swallowing mail, flags and chicks. A scout left two designs for a warning system. We have one roll of sailcloth.",
+    "question": "What should the roost see first?",
+    "paths": [
+      {
+        "label": "Launch the storm kite",
+        "gift": "flax",
+        "outcome": "The high roost sends weather reports by kite and gives you fine flax.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "lead",
+            "action": "Bring the silk to the ridge",
+            "note": "Noll catches the end before it tears away."
+          },
+          {
+            "at": 2,
+            "mode": "care",
+            "action": "Stitch the long tail",
+            "note": "The seam follows the bend of a wing."
+          },
+          {
+            "at": 6,
+            "mode": "pulse",
+            "action": "Launch on the rising draft",
+            "note": "The kite pulls hard to the east."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Follow its shadow",
+            "note": "The shadow marks a sheltered path."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Mark the safe wind on the wall",
+            "note": "The next courier leaves by the sheltered route."
+          }
+        ]
+      },
+      {
+        "label": "Hang a rescue net",
+        "gift": "honey",
+        "outcome": "Rescued chicks now learn to fly over the net. The local hives supply your company.",
+        "stops": [
+          {
+            "at": 3,
+            "mode": "lead",
+            "action": "Find a sheltered fork",
+            "note": "A hive hangs where the first anchor should go."
+          },
+          {
+            "at": 5,
+            "mode": "pulse",
+            "action": "Lower the swarm at dusk",
+            "note": "The bees follow their queen into a basket."
+          },
+          {
+            "at": 7,
+            "mode": "rush",
+            "action": "Set the hive beside the flowers",
+            "note": "Noll keeps a comb for the beekeeper."
+          },
+          {
+            "at": 1,
+            "mode": "care",
+            "action": "Knot the last support",
+            "note": "A chick lands in the net and chirps in surprise."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Escort the chick to its nest",
+            "note": "Its mother leaves us a feather."
+          }
+        ]
+      }
+    ]
+  },
+  "fenn": {
+    "name": "Reef pilot Sela",
+    "model": "Trader",
+    "title": "The Blue Quarantine",
+    "clue": "A shoal of glass splinters has drifted into the fever ward. Our one remaining skiff can draw the shoal away or take the patients to the outer reef.",
+    "question": "Which course should we steer?",
+    "paths": [
+      {
+        "label": "Follow the current",
+        "gift": "crystal",
+        "outcome": "Glass fishers now clear the inlet each tide. They send polished crystals.",
+        "stops": [
+          {
+            "at": 5,
+            "mode": "pulse",
+            "action": "Sound the deep channel",
+            "note": "The glass sings at a pitch only Sela can hear."
+          },
+          {
+            "at": 6,
+            "mode": "lead",
+            "action": "Trace the blue eddy",
+            "note": "The splinters turn upstream in the moonlight."
+          },
+          {
+            "at": 7,
+            "mode": "care",
+            "action": "Silver the lure",
+            "note": "A single bright point draws the whole shoal."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Tow the lure through the gate",
+            "note": "The ward water runs clear."
+          },
+          {
+            "at": 0,
+            "mode": "pulse",
+            "action": "Close the inlet",
+            "note": "The reef shines like a field of stars."
+          }
+        ]
+      },
+      {
+        "label": "Evacuate the ward",
+        "gift": "trout",
+        "outcome": "The outer reef clinic keeps a rescue skiff ready. It shares smoked trout.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "care",
+            "action": "Patch the patient cradle",
+            "note": "The nurse has written the tide times on its rim."
+          },
+          {
+            "at": 2,
+            "mode": "lead",
+            "action": "Walk the shallows together",
+            "note": "Sela keeps a hand under the cradle."
+          },
+          {
+            "at": 3,
+            "mode": "pulse",
+            "action": "Cross the breathing coral",
+            "note": "The coral opens just wide enough."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Bring fresh water to the clinic",
+            "note": "A patient takes the cup without help."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Lead the empty skiff back",
+            "note": "The clinic hoists a white sail."
+          }
+        ]
+      }
+    ]
+  },
+  "vara": {
+    "name": "Copyist Neve",
+    "model": "Weaver",
+    "title": "A Name in Two Hands",
+    "clue": "One sister signed a winter debt for another. The collector plans to seize both homes. Only the seal survives, and we can use it once.",
+    "question": "Where will their names be safe?",
+    "paths": [
+      {
+        "label": "Make the debt public",
+        "gift": "silver",
+        "outcome": "The registry publishes every paid debt. Its scribes send you a silver fee.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "lead",
+            "action": "Bring the seal to the bench",
+            "note": "A second ridge hides underneath the wax."
+          },
+          {
+            "at": 2,
+            "mode": "pulse",
+            "action": "Turn the seal in the light",
+            "note": "The ridge spells paid in reverse."
+          },
+          {
+            "at": 3,
+            "mode": "care",
+            "action": "Take a charcoal rubbing",
+            "note": "Neve folds the copy into her mitten."
+          },
+          {
+            "at": 5,
+            "mode": "rush",
+            "action": "Deliver proof to the steward",
+            "note": "The steward tears the lien in half."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Hang the receipt outside",
+            "note": "The collector leaves without a key."
+          }
+        ]
+      },
+      {
+        "label": "Break the private seal",
+        "gift": "crystal",
+        "outcome": "The sisters open a free archive in their house. They send spare recording crystals.",
+        "stops": [
+          {
+            "at": 7,
+            "mode": "care",
+            "action": "Mix a thawing wash",
+            "note": "A legal name dissolves more slowly than a number."
+          },
+          {
+            "at": 4,
+            "mode": "rush",
+            "action": "Carry the wash to the ice",
+            "note": "The first line softens."
+          },
+          {
+            "at": 6,
+            "mode": "pulse",
+            "action": "Split the seal at its seam",
+            "note": "Two clean signatures emerge."
+          },
+          {
+            "at": 5,
+            "mode": "lead",
+            "action": "Walk the sisters past the clerk",
+            "note": "The clerk has no mark left to collect against."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Wrap both copies in wool",
+            "note": "The sisters keep one copy apiece."
+          }
+        ]
+      }
+    ]
+  },
+  "oren": {
+    "name": "Reed singer Dul",
+    "model": "Hermit",
+    "title": "A House That Swims",
+    "clue": "A reed dwelling broke loose with a family of tree frogs inside. It keeps circling the island, searching for a song it recognises.",
+    "question": "Do we draw it in or give it a new home?",
+    "paths": [
+      {
+        "label": "Call the dwelling back",
+        "gift": "reed",
+        "outcome": "The rescued house becomes a floating school. Its students bundle reeds for you.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "pulse",
+            "action": "Answer the low croak",
+            "note": "The dwelling turns towards us."
+          },
+          {
+            "at": 2,
+            "mode": "lead",
+            "action": "Guide the chorus north",
+            "note": "Dul points out three tiny heads in the reeds."
+          },
+          {
+            "at": 6,
+            "mode": "care",
+            "action": "Wind a cradle rope",
+            "note": "A knot for every head."
+          },
+          {
+            "at": 7,
+            "mode": "rush",
+            "action": "Take the rope to the far piling",
+            "note": "The dwelling glides into the loop."
+          },
+          {
+            "at": 0,
+            "mode": "lead",
+            "action": "Tow the dwelling home",
+            "note": "The oldest frog starts the lesson."
+          }
+        ]
+      },
+      {
+        "label": "Plant another island",
+        "gift": "moss",
+        "outcome": "A new island shelters drifting families. They send moss from the root beds.",
+        "stops": [
+          {
+            "at": 3,
+            "mode": "care",
+            "action": "Lift the old root mat",
+            "note": "A clutch of eggs clings to the threads."
+          },
+          {
+            "at": 5,
+            "mode": "rush",
+            "action": "Wrap the eggs in wet moss",
+            "note": "Tiny eyes turn towards Dul."
+          },
+          {
+            "at": 4,
+            "mode": "pulse",
+            "action": "Sink the first reed ring",
+            "note": "The current slips around the roots."
+          },
+          {
+            "at": 7,
+            "mode": "lead",
+            "action": "Walk the growing rim",
+            "note": "By our last step, new shoots touch the house."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Hang a seed basket",
+            "note": "The next drifting family can plant its own island."
+          }
+        ]
+      }
+    ]
+  },
+  "sol": {
+    "name": "Lamplighter Ota",
+    "model": "Warden",
+    "title": "What the Flame Owes",
+    "clue": "The tower light was seen from two places. The old quay wants a beacon for boats. The cloister wants a lamp for those who never came back.",
+    "question": "Which flame do we carry?",
+    "paths": [
+      {
+        "label": "Light the boat road",
+        "gift": "sunroot",
+        "outcome": "The ferries run after dark again. The boat crews share sunroot from the marsh.",
+        "stops": [
+          {
+            "at": 6,
+            "mode": "lead",
+            "action": "Take the old boat road",
+            "note": "Water has lifted the paving stones."
+          },
+          {
+            "at": 7,
+            "mode": "care",
+            "action": "Fit a lantern to the post",
+            "note": "Ota seals it with a twist of grass."
+          },
+          {
+            "at": 4,
+            "mode": "pulse",
+            "action": "Catch the tower flash",
+            "note": "A wick lights without a spark."
+          },
+          {
+            "at": 1,
+            "mode": "rush",
+            "action": "Carry it across the causeway",
+            "note": "A boat turns towards us."
+          },
+          {
+            "at": 0,
+            "mode": "pulse",
+            "action": "Answer the pilot",
+            "note": "The night ferry brings the first passengers."
+          }
+        ]
+      },
+      {
+        "label": "Keep a vigil",
+        "gift": "amber",
+        "outcome": "An amber light burns for every absent pilgrim. The cloister sends spare amber.",
+        "stops": [
+          {
+            "at": 1,
+            "mode": "care",
+            "action": "Gather the votive cups",
+            "note": "Each cup holds a name instead of a coin."
+          },
+          {
+            "at": 2,
+            "mode": "lead",
+            "action": "Lead the silent procession",
+            "note": "Ota leaves a gap in the line for the missing."
+          },
+          {
+            "at": 3,
+            "mode": "pulse",
+            "action": "Ring the half hour",
+            "note": "One pilgrim answers from the reeds."
+          },
+          {
+            "at": 5,
+            "mode": "rush",
+            "action": "Take the last cup to the crossing",
+            "note": "The rescued pilgrim recognises his own name."
+          },
+          {
+            "at": 0,
+            "mode": "care",
+            "action": "Set the cup beside the living",
+            "note": "The vigil ends with a shared meal."
+          }
+        ]
+      }
+    ]
+  }
+}

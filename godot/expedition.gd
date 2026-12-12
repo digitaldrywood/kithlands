@@ -418,9 +418,12 @@ func receive(data: Dictionary) -> void:
 			if hostile and dist > 26 and not actors.has(entity.id):
 				continue
 			var style: String = entity.get("appearance", "") + "/" + entity.get("headwear", "")
-			if actors.has(entity.id) and (
-				actors[entity.id].kind != Actor.model(entity)
-				or actors[entity.id].get_meta("style", "") != style
+			if (
+				actors.has(entity.id)
+				and (
+					actors[entity.id].kind != Actor.model(entity)
+					or actors[entity.id].get_meta("style", "") != style
+				)
 			):
 				actors[entity.id].queue_free()
 				actors.erase(entity.id)
@@ -470,8 +473,12 @@ func receive(data: Dictionary) -> void:
 			objective = tracked.get("objective", site.name)
 		var resident: bool = site.kind in ["npc", "merchant"] or site.get("prop") == "npc"
 		match site.kind:
+			"aid":
+				marker.visible = id in data.available and (resident or not objective.is_empty())
 			"wild":
-				marker.visible = site.has("to") or resident or (site.get("crossing") and id in data.available)
+				marker.visible = (
+					site.has("to") or resident or (site.get("crossing") and id in data.available)
+				)
 				marker.position.y = 2.65
 			"frontier":
 				marker.visible = (

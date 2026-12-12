@@ -1,0 +1,363 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// A local expedition may be put aside and resumed without changing a
+// numbered story objective. Its travelling partner has a real nav position.
+type fellowshipDef struct {
+	Name, Model, Title, Clue, Question string
+	Paths                              []fellowPath
+}
+type fellowPath struct {
+	Label, Gift, Outcome string
+	Stops                []fellowStop
+}
+type fellowStop struct {
+	At                 int
+	Mode, Action, Note string
+}
+type fellowshipRun struct {
+	Guide         point
+	Path, Stage   int
+	Paused, Retry bool
+	Seconds       float64
+}
+type fellowshipView struct {
+	Guide  point  `json:"guide"`
+	Name   string `json:"name"`
+	Title  string `json:"title"`
+	Visit  string `json:"visit"`
+	Result string `json:"result,omitempty"`
+	Active bool   `json:"active"`
+	Paused bool   `json:"paused"`
+	Mode   string `json:"mode,omitempty"`
+	Cue    string `json:"cue,omitempty"`
+	Ready  bool   `json:"ready,omitempty"`
+}
+
+func loadFellows(dir string) (map[string]*fellowshipDef, error) {
+	b, err := os.ReadFile(filepath.Join(dir, "field_fellowships.json"))
+	if err != nil {
+		return nil, err
+	}
+	var book map[string]*fellowshipDef
+	if err = json.Unmarshal(b, &book); err != nil {
+		return nil, err
+	}
+	return book, nil
+}
+
+func fellowID(id string, index int) string { return "aid_" + id + "_" + strconv.Itoa(index) }
+
+func (d storyDef) fellowSites(center point) ([]json.RawMessage, error) {
+	v := d.Fellow
+	if v == nil || v.Name == "" || v.Title == "" || v.Clue == "" || v.Question == "" || len(v.Paths) != 2 || !slices.Contains([]string{"Warden", "Hermit", "Courier", "Miner", "Trader", "Weaver"}, v.Model) {
+		return nil, fmt.Errorf("missing fellowship in %s", d.ID)
+	}
+	used := map[int]bool{0: true}
+	for _, path := range v.Paths {
+		if path.Label == "" || path.Outcome == "" || len(path.Stops) < 3 || path.Stops[len(path.Stops)-1].At != 0 {
+			return nil, fmt.Errorf("incomplete fellowship in %s", d.ID)
+		}
+		last := 0
+		for i, s := range path.Stops {
+			if s.At < 0 || s.At >= len(d.Points) || last == s.At || s.Action == "" || s.Note == "" || !slices.Contains([]string{"lead", "care", "rush", "pulse"}, s.Mode) || (i == 0 && s.Mode == "rush") {
+				return nil, fmt.Errorf("invalid stop %d for %s", i, d.ID)
+			}
+			last = s.At
+			used[s.At] = true
+		}
+	}
+	var sites []json.RawMessage
+	for i, p := range d.Points {
+		if !used[i] {
+			continue
+		}
+		at := center.add(p).add(point{3.85, .34})
+		name, prop := v.Title, "trail"
+		if i == 0 {
+			at = center.add(p).add(point{-2.75, -2.8})
+			name, prop = v.Name, "npc"
+		}
+		r, _ := json.Marshal(map[string]any{"story": d.ID, "id": fellowID(d.ID, i), "kind": "aid", "model": v.Model, "name": name, "prop": prop, "x": at.X, "z": at.Z})
+		sites = append(sites, r)
+	}
+	return sites, nil
+}
+
+func (f *fieldSession) validateFellows(s *expedition) error {
+	for id, run := range s.Fellows {
+		d := f.story(id)
+		if d.ID == "" || run == nil || run.Path < 0 || run.Path >= len(d.Fellow.Paths) || run.Stage < 0 || run.Stage > len(d.Fellow.Paths[run.Path].Stops) || run.Seconds < 0 || run.Seconds > 180 {
+			return fmt.Errorf("invalid fellowship progress for %s", id)
+		}
+		home := f.place(fellowID(id, 0))
+		projected, _ := f.mesh.project(run.Guide)
+		if projected.dist(run.Guide) > .01 || home.dist(run.Guide) > 90 {
+			return fmt.Errorf("invalid companion position for %s", id)
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) fellowCard(d storyDef) *councilCard {
+	if d.ID == "" || !f.near(f.place(fellowID(d.ID, 0))) {
+		return nil
+	}
+	v := d.Fellow
+	c := &councilCard{HeroID: d.ID, Name: v.Name, Clue: v.Clue, Question: v.Question, Reward: "A supply on every local contract", Replies: []answer{}}
+	if run := f.Fellows[d.ID]; run != nil {
+		path := v.Paths[run.Path]
+		if run.Stage < len(path.Stops) {
+			return nil
+		}
+		c.Solved = true
+		c.Reward = f.material(path.Gift).Name + " ×3 + 12 gold"
+		c.Question = path.Label
+		c.Response = path.Outcome
+		return c
+	}
+	for i, p := range v.Paths {
+		c.Replies = append(c.Replies, answer{ID: "aid:" + d.ID + ":" + strconv.Itoa(i), Label: p.Label + " · " + f.material(p.Gift).Name})
+	}
+	return c
+}
+
+func (f *fieldSession) fellowReply(action string) {
+	id := f.soloID()
+	d := f.story(id)
+	c := f.fellowCard(d)
+	if c == nil || f.Fellows[id] != nil {
+		return
+	}
+	for i, a := range c.Replies {
+		if "reply:"+a.ID != action {
+			continue
+		}
+		if f.Fellows == nil {
+			f.Fellows = make(map[string]*fellowshipRun)
+		}
+		f.Fellows[id] = &fellowshipRun{Path: i, Guide: f.place(fellowID(id, 0)).point}
+		f.Progress.Message = d.Fellow.Name + " • " + d.Fellow.Paths[i].Stops[0].Action
+		f.dirty = true
+	}
+}
+
+func (f *fieldSession) fellowGift(id string) string {
+	if r := f.Fellows[id]; r != nil {
+		path := f.story(id).Fellow.Paths[r.Path]
+		if r.Stage == len(path.Stops) {
+			return path.Gift
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) activeFellow() (*fellowshipRun, fellowPath) {
+	id := f.soloID()
+	if r := f.Fellows[id]; r != nil && !r.Paused {
+		path := f.story(id).Fellow.Paths[r.Path]
+		if r.Stage < len(path.Stops) {
+			return r, path
+		}
+	}
+	return nil, fellowPath{}
+}
+
+func (f *fieldSession) switchFellow(action string) bool {
+	id := f.soloID()
+	r := f.Fellows[id]
+	if r == nil || f.inBattle() || f.fellowGift(id) != "" {
+		return false
+	}
+	if (action == "pause") == r.Paused {
+		return false
+	}
+	r.Paused = !r.Paused
+	f.pending = ""
+	f.path = nil
+	f.gathering = ""
+	path := f.story(id).Fellow.Paths[r.Path]
+	if r.Paused {
+		// Leaving a timed leg returns its cargo, so paused movement cannot
+		// transport a perishable delivery without advancing its clock.
+		if path.Stops[r.Stage].Mode == "rush" {
+			r.Retry = true
+			r.Seconds = 0
+		}
+		f.Progress.Message = "Journey paused. Resume it from the journal."
+	} else {
+		f.Progress.Message = r.target(path).Action
+	}
+	f.dirty = true
+	return true
+}
+
+func (r *fellowshipRun) target(path fellowPath) fellowStop {
+	s := path.Stops[r.Stage]
+	if r.Retry && r.Stage > 0 {
+		s.At = path.Stops[r.Stage-1].At
+		s.Action = "Return for a fresh parcel"
+		s.Mode = "retry"
+	}
+	return s
+}
+
+func (f *fieldSession) fellowOption(site fieldSite) (option, bool) {
+	id := f.soloID()
+	if id == "" || !strings.HasPrefix(site.ID, "aid_"+id+"_") {
+		return option{}, false
+	}
+	if r, path := f.activeFellow(); r != nil {
+		stop := r.target(path)
+		return option{ID: site.ID, Label: stop.Action}, site.ID == fellowID(id, stop.At)
+	}
+	r := f.Fellows[id]
+	return option{ID: site.ID, Label: site.Name}, site.ID == fellowID(id, 0) && (r == nil || f.fellowGift(id) != "")
+}
+
+// Use path distance rather than straight-line distance through walls.
+// The first attempt allows for reading the prompt and ordinary route turns.
+func (f *fieldSession) startLeg(r *fellowshipRun, s fellowStop) {
+	r.Retry = false
+	r.Seconds = 0
+	if s.Mode != "rush" {
+		return
+	}
+	p := f.anchor()
+	for _, q := range f.mesh.route(p, f.place(fellowID(f.soloID(), s.At)).point) {
+		r.Seconds += p.dist(q) / 4.6
+		p = q
+	}
+	r.Seconds = math.Ceil(r.Seconds*1.23) + 7
+}
+
+// The six-second cycle is local to this task. Time stops while in combat,
+// between expeditions or on pause. No real-time or catch-up penalty on load.
+func (f *fieldSession) escort(dt float64) {
+	r, path := f.activeFellow()
+	if r == nil {
+		return
+	}
+	s := r.target(path)
+	pace := 4.85
+	if s.Mode == "lead" {
+		pace = 3.14
+	}
+	if dist := r.Guide.dist(f.anchor()); dist > 1.25 {
+		r.Guide = f.mesh.approach(r.Guide, f.anchor(), min(dist-1.24, pace*dt))
+		f.dirty = true
+	}
+	if f.inBattle() {
+		return
+	}
+	switch s.Mode {
+	case "pulse":
+		r.Seconds = math.Mod(r.Seconds+dt, 6)
+	case "rush":
+		r.Seconds = max(0, r.Seconds-dt)
+		if r.Seconds == 0 {
+			r.Retry = true
+			f.pending = ""
+			f.path = nil
+			f.Progress.Message = "The parcel spoiled. Return to the last stop for another."
+			f.dirty = true
+		}
+	}
+}
+
+func (f *fieldSession) visitFellow(site fieldSite) {
+	if _, ok := f.fellowOption(site); !ok || !f.near(site) {
+		return
+	}
+	r, path := f.activeFellow()
+	if r == nil {
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+		f.Progress.Message = site.Name
+		return
+	}
+	s := r.target(path)
+	switch s.Mode {
+	case "lead":
+		if r.Guide.dist(site.point) > 3.45 || !f.mesh.clear(r.Guide, site.point) {
+			f.pending = site.ID
+			f.Progress.Message = "Wait for your companion."
+			return
+		}
+	case "pulse":
+		if r.Seconds < 3.5 {
+			f.Progress.Message = "Wait for the signal, then interact again."
+			return
+		}
+	case "retry":
+		f.startLeg(r, path.Stops[r.Stage])
+		f.Progress.Message = path.Stops[r.Stage].Action
+		f.dirty = true
+		return
+	}
+	r.Stage++
+	f.Progress.Message = s.Note
+	f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: site.ID})
+	if r.Stage == len(path.Stops) {
+		f.give(path.Gift, 3)
+		f.Gold += 12
+		f.Progress.Message = path.Outcome + " • +3 " + f.material(path.Gift).Name + " • +12 gold"
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+	} else {
+		f.startLeg(r, path.Stops[r.Stage])
+	}
+	f.dirty = true
+}
+
+func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
+	v := d.Fellow
+	read := fellowID(d.ID, 0)
+	card := &fellowshipView{Name: v.Name, Title: v.Title, Visit: read, Guide: f.place(read).point}
+	frame.Fellow = card
+	r := f.Fellows[d.ID]
+	if r == nil {
+		return
+	}
+	path := v.Paths[r.Path]
+	if r.Stage == len(path.Stops) {
+		card.Result = path.Outcome
+		return
+	}
+	if r.Paused {
+		card.Paused = true
+		return
+	}
+	card.Active = true
+	card.Guide = r.Guide
+	s := r.target(path)
+	card.Mode = s.Mode
+	card.Cue = map[string]string{"lead": "Escort your companion to the marker", "care": "Stand still while working", "retry": "Collect a new parcel at the previous stop"}[s.Mode]
+	if s.Mode == "rush" {
+		card.Cue = fmt.Sprintf("Deliver in %.0f s", math.Ceil(r.Seconds))
+	}
+	if s.Mode == "pulse" {
+		card.Ready = r.Seconds >= 3.5
+		card.Cue = fmt.Sprintf("Signal in %.0f s", math.Ceil(3.5-r.Seconds))
+		if card.Ready {
+			card.Cue = "Signal now • interact"
+		}
+	}
+	desc := v.Clue
+	if r.Stage > 0 {
+		desc = path.Stops[r.Stage-1].Note
+	}
+	frame.Story.Name = v.Title
+	frame.Story.Description = path.Label + " · " + desc + " " + card.Cue + "."
+	frame.Story.Objective = s.Action
+	frame.Story.Action = "use:" + fellowID(d.ID, s.At)
+	frame.Story.Progress = fmt.Sprintf("%d / %d", r.Stage, len(path.Stops))
+}

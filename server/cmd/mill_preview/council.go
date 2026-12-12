@@ -27,6 +27,9 @@ type councilCard struct {
 
 func (f *fieldSession) conversation() *councilCard {
 	d := f.story(f.soloID())
+	if c := f.fellowCard(d); c != nil {
+		return c
+	}
 	if c := f.vowCard(d); c != nil {
 		return c
 	}
@@ -62,6 +65,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	c := f.conversation()
 	if c == nil || c.Solved {
+		return
+	}
+	if strings.HasPrefix(action, "reply:aid:") {
+		f.fellowReply(action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:vow:") {

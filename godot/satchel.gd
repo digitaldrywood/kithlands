@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+const FELLOW := preload("res://field_fellow.gd")
 const HOUSE := preload("res://heritage_house.gd")
 const Exchange := preload("res://exchange_guide.gd")
 const Difficulty := preload("res://difficulty.gd")
@@ -124,6 +125,7 @@ func _ready() -> void:
 	lore.bbcode_enabled = true
 	lore.meta_clicked.connect(notebook.follow.bind(self))
 	lore.meta_clicked.connect(HOUSE.follow_link.bind(self))
+	lore.meta_clicked.connect(FELLOW.follow_link.bind(self))
 	lore.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)
@@ -771,6 +773,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
 	if not state.get("contract_id", ""):
 		lines.append("You keep your progress if you leave.")
+	FELLOW.describe(state, lines)
 	HOUSE.describe(state, lines)
 	for hero in _array("roster"):
 		if hero.id == story.id:

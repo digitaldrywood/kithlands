@@ -76,6 +76,11 @@ func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
 func (f *fieldSession) checkChronicles() error {
 	for _, d := range f.storyDefs {
 		c := d.Chronicle
+		for _, route := range d.Fellow.Paths {
+			if f.material(route.Gift).ID == "" {
+				return fmt.Errorf("invalid fellowship supply in %s", d.ID)
+			}
+		}
 		if err := f.checkVows(d); err != nil {
 			return err
 		}
@@ -127,7 +132,7 @@ func (f *fieldSession) migrateChapters(s *expedition) error {
 		}
 	}
 	s.StoryEdition = 1
-	return nil
+	return f.validateFellows(s)
 }
 
 func (f *fieldSession) chapterEncounter(e *foeState) bool {
@@ -154,6 +159,13 @@ func (f *fieldSession) chapterEncounter(e *foeState) bool {
 }
 
 func (f *fieldSession) chapterChannel(site fieldSite) float64 {
+	if site.Kind == "aid" {
+		if r, path := f.activeFellow(); r != nil && r.target(path).Mode == "care" {
+			if _, ok := f.fellowOption(site); ok {
+				return 2.2
+			}
+		}
+	}
 	if site.Kind != "story" || f.Home == nil {
 		return 0
 	}

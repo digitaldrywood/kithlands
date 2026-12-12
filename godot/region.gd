@@ -202,6 +202,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			place("Bushel", site.x + 1, site.z - 1, 1, 0)
 			lamp(site.x - 1, site.z, Color("f6c466"), 3)
 			continue
+		if site.kind == "aid":
+			residents.fellow.record(site)
+			if site.prop == "npc":
+				story_site(site)
+			continue
 		if site.kind == "legacy":
 			var land: Dictionary = prologues[site.story]
 			if not land.has("consoles"):
@@ -477,6 +482,7 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
 	var active: Array = data.get("available", [])

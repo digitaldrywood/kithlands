@@ -19,6 +19,7 @@ const CUTS := {
 	"Miner": "222010",
 	"Warden": "010233"
 }
+var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var report: Dictionary = {}
 var habitats: Dictionary = {}
@@ -39,6 +40,7 @@ func _ready() -> void:
 	for part: MeshInstance3D in wardrobe.get_children():
 		_mesh_cache[str(part.name)] = part.mesh
 	wardrobe.free()
+	add_child(fellow)
 	add_child(_wildlife)
 	add_child(_critters)
 
@@ -58,6 +60,8 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
 		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
+		if site.get("kind", "") == "aid":
+			locals.back().guide = site.id
 	for room in rooms:
 		if room.key not in ["refuge", "summit"]:
 			continue
@@ -190,6 +194,8 @@ func follow(point: Vector3, night := false) -> void:
 	_critters.follow(point, clock, report)
 	for entry in locals:
 		var rig: Node3D = entry.rig
+		if entry.has("guide") and fellow.advance(entry, point, clock):
+			continue
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
 		rig.visible = distance < 450.0

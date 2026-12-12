@@ -18,6 +18,7 @@ func (m navMesh) approach(a, b point, dist float64) point {
 }
 
 func (f *fieldSession) move(dt float64) {
+	f.escort(dt)
 	a := f.anchor()
 	next := a
 	speed := 4.6
@@ -73,6 +74,9 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.Kind == "aid" {
+		return f.fellowOption(site)
+	}
 	if site.Kind == "legacy" {
 		return f.heritageOption(site)
 	}
@@ -180,7 +184,7 @@ func (f *fieldSession) interact() {
 			if f.gathering == "" {
 				f.gathering = site.ID
 				label := site.Name
-				if site.Kind == "story" {
+				if site.Kind == "story" || site.Kind == "aid" {
 					if opt, ok := f.siteAction(site); ok {
 						label = opt.Label
 					}
@@ -192,6 +196,10 @@ func (f *fieldSession) interact() {
 				return
 			}
 			f.gathering = ""
+		}
+		if site.Kind == "aid" {
+			f.visitFellow(site)
+			return
 		}
 		switch site.Kind {
 		case "recruit", "merchant", "npc", "forge", "alchemy", "cook", "craft":

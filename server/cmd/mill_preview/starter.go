@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Fellow                    *fellowshipDef
 	Heritage                  heritageHouse
 	Chronicle                 chronicle
 	Hall                      councilHall
@@ -29,12 +30,14 @@ type storyDef struct {
 	Start                     point
 }
 type fieldStories struct {
-	StoryEdition int            `json:"story_edition,omitempty"`
-	Chapters     map[string]int `json:"chapters,omitempty"`
+	Fellows      map[string]*fellowshipRun `json:"fellows,omitempty"`
+	StoryEdition int                       `json:"story_edition,omitempty"`
+	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
-	Legacy *heritageView `json:"legacy,omitempty"`
-	Story  storyCard     `json:"story"`
+	Fellow *fellowshipView `json:"fellow,omitempty"`
+	Legacy *heritageView   `json:"legacy,omitempty"`
+	Story  storyCard       `json:"story"`
 }
 type storyCard struct {
 	Instructor  string `json:"instructor,omitempty"`
@@ -80,6 +83,10 @@ func (f *fieldSession) initStories(dir string) error {
 		}
 		buf, _ := json.Marshal(item)
 		return buf
+	}
+	fellows, err := loadFellows(dir)
+	if err != nil {
+		return err
 	}
 	chronicles, err := loadChronicles(dir)
 	if err != nil {
@@ -157,6 +164,12 @@ func (f *fieldSession) initStories(dir string) error {
 		if err != nil {
 			return err
 		}
+		d.Fellow = fellows[d.ID]
+		fellowSites, err := d.fellowSites(center)
+		if err != nil {
+			return err
+		}
+		sites = append(sites, fellowSites...)
 		areas = append(areas, floors...)
 		sites = append(sites, panels...)
 		for j, step := range d.Steps {
@@ -223,10 +236,14 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		}
 	}
 	f.vowStory(d, &frame.Story)
+	f.fellowFrame(d, frame)
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
+	if id == "pause" || id == "resume" {
+		return f.switchFellow(id)
+	}
 	if id == "leave" && f.soloID() != "" {
 		for _, e := range f.Foes {
 			if e.Chasing {
