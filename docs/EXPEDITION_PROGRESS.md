@@ -4,6 +4,26 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Android boss timing and cleanup
+
+[Eight Vesper runs](proofs/expedition-vesper-ryTtZtkb/README.md) isolated
+sustained combat in the same arena. Default settings averaged 17.10 FPS.
+With sun shadows off at 70% resolution the average rose to 20.00 FPS,
+but the 95th percentile frame time stayed near 134 ms. A separate build
+that prepared combat shaders early and sampled passive HUD timers at
+20 Hz also failed to improve slow frames consistently. We discarded the
+experiment and kept the release settings. Next, separate the cost of
+processing combat snapshots from drawing the frame. Physical tablet
+performance remains unverified.
+
+The browser check used `node client/e2e/expedition-party-battle.mjs 19860 --touch --cycle`.
+The selected portrait and ring followed both targets with Alden still
+in control. Inspected `party-battle-W9D9Fz/lock_captain.jpg` and
+`party-battle-W9D9Fz/lock_scribe.jpg`. Removed this run’s staging files,
+temporary browser profile and experimental APK. Clearing older inactive
+browser and Go build caches recovered another 31.1 GiB. Keep the active
+checkout, saves, live previews and evidence intact.
+
 ## December 12 · Targeting release
 
 [Play the three 5a7064de builds](EXPEDITION_DELIVERY.md). Verified the
