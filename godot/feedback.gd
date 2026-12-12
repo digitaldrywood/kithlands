@@ -29,7 +29,13 @@ const SURFACES := {
 	"kest": "sand"
 }
 const TRADES := {
-	"fish": "splash", "mine": "quarry", "forge": "quarry", "cook": "stir", "alchemy": "stir"
+	"fish": "splash",
+	"mine": "quarry",
+	"forge": "anvil",
+	"cook": "stir",
+	"alchemy": "vial",
+	"plant": "loam",
+	"herbs": "sprig",
 }
 const VOICES := {
 	"Mill Warden": "strike",
@@ -42,6 +48,38 @@ const VOICES := {
 	"Ember Mage": "spark",
 	"Springkeeper": "briar"
 }
+# A single view-facing strip. UV.x travels from the tail to the bright head.
+const TRAIL := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+uniform float age;
+uniform vec3 travel;
+uniform vec3 hue : source_color;
+uniform float lift;
+uniform bool contact;
+varying float fade;
+void vertex() {
+	float head = min(age * 1.36, 1.0);
+	float t = contact ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
+	vec3 along = travel * t;
+	along.y += lift * 4.0 * t * (1.0 - t);
+	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
+	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
+	float width = contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
+	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
+	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
+}
+void fragment() {
+	float y = UV.y * 2.0 - 1.0;
+	float x = UV.x;
+	float ridge = y + sin(15.0*x - 12.0*age) * (1.0-x) * 0.36;
+	float core = exp(-ridge*ridge*92.0);
+	float glow = exp(-y*y*5.0);
+	float flare = exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
+	ALBEDO = hue * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
+	ALPHA = fade * x * smoothstep(0.0,0.19,1.0-x);
+}
+"""
 var score: Score
 var muted: bool:
 	get:
@@ -65,6 +103,8 @@ var stride := 0.0
 var voices := 0
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
+var _trail_mesh: PlaneMesh
+var _trail_program: Shader
 
 
 # Only buttons that accept input get a dry tactile click. UI sounds never
@@ -82,6 +122,23 @@ func _input(event: InputEvent) -> void:
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus is BaseButton and not focus.disabled:
 			play_effect("tap")
+	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		for action in ["ui_focus_next", "ui_focus_prev", "ui_up", "ui_down", "ui_left", "ui_right"]:
+			if event.is_action_pressed(action, true):
+				var prior := get_viewport().gui_get_focus_owner()
+				_focus_sound.call_deferred(prior.get_instance_id() if prior else 0)
+				break
+
+
+# The GUI handles navigation after _input. Only acknowledge an actual focus
+# change, never a movement key in the field or a programmatic menu refresh.
+func _focus_sound(previous: int) -> void:
+	var current := get_viewport().gui_get_focus_owner()
+	if not current or current.get_instance_id() == previous:
+		return
+	if current is BaseButton and current.disabled:
+		return
+	play_effect("detent", Vector2.INF, -11.)
 
 
 func observe(data: Dictionary, zone: String, weather: int) -> void:
@@ -231,13 +288,20 @@ func footfalls(
 func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	if muted or voices >= 12:
 		return
+	# Sol's distant chimes and a puzzle confirmation use the same sample.
+	# Keep foreground confirmations audible when ambience has been turned off.
+	var ambient := (
+		id in ["owl", "cart"]
+		or (id in ACCENTS.values() and (id != "chime" or at.is_finite()))
+		or id in REGIONAL.values()
+	)
+	var cooldown := "puzzle" if id == "chime" and not ambient else id
 	var now := Time.get_ticks_msec()
-	if now - int(last_play.get(id, -500)) < 110:
+	if now - int(last_play.get(cooldown, -500)) < 110:
 		return
-	last_play[id] = now
+	last_play[cooldown] = now
 	if not sounds.has(id):
 		sounds[id] = load("res://audio/sfx/" + id + ".wav")
-	var ambient := id in ["owl", "cart"] or id in ACCENTS.values() or id in REGIONAL.values()
 	var player
 	if at.is_finite() and listener:
 		player = AudioStreamPlayer3D.new()
@@ -318,42 +382,6 @@ func cue(hz: int, sweep: int = 0) -> void:
 		play_effect("hit")
 	else:
 		play_effect("notice")
-
-
-# A single view-facing strip. UV.x travels from the tail to the bright head.
-const TRAIL := """
-shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
-uniform float age;
-uniform vec3 travel;
-uniform vec3 hue : source_color;
-uniform float lift;
-uniform bool contact;
-varying float fade;
-void vertex() {
-	float head = min(age * 1.36, 1.0);
-	float t = contact ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
-	vec3 along = travel * t;
-	along.y += lift * 4.0 * t * (1.0 - t);
-	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
-	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
-	float width = contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
-	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
-	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
-}
-void fragment() {
-	float y = UV.y * 2.0 - 1.0;
-	float x = UV.x;
-	float ridge = y + sin(15.0*x - 12.0*age) * (1.0-x) * 0.36;
-	float core = exp(-ridge*ridge*92.0);
-	float glow = exp(-y*y*5.0);
-	float flare = exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
-	ALBEDO = hue * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
-	ALPHA = fade * x * smoothstep(0.0,0.19,1.0-x);
-}
-"""
-var _trail_mesh: PlaneMesh
-var _trail_program: Shader
 
 
 func spell(

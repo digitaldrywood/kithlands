@@ -31,6 +31,7 @@ var environment
 var active := ""
 var sound := ""
 var weather_sound := ""
+var weather_db := -16.
 var fades: Dictionary = {}
 var indoors := false
 
@@ -75,17 +76,36 @@ func update(
 		change()
 	if report:
 		daylight.render(environment, zone, PALETTES.get(zone, []), pos, report, sheltered)
+	# Match the visible front, including explicit look overrides and the
+	# local conversion of ordinary rain to mist or a clear tide.
+	_soundscape(pos, zone, sheltered, daylight.key[2] if report else "")
+
+
+func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> void:
 	var ambience: String = PALETTES[zone][6] if zone else ("river" if absf(pos.x) < 7 else "grove")
 	var air: String = ["drizzle", "wind", "night"][environment.current]
 	if zone in ["court", "vault", "brin", "rook", "sol", "fenn"]:
 		air = ""
 	elif zone == "vara":
 		air = "wind"
-	if ambience == sound and air == weather_sound and sheltered == indoors:
+	var air_db := -21. if air == "night" else -16.
+	if zone not in ["court", "vault"]:
+		match front:
+			"Swell":
+				# A second, distant current below the ordinary reef wash.
+				air = "river"
+				air_db = -22.
+			"Ash", "Snow", "Breeze":
+				air = "wind"
+				air_db = {"Ash": -23., "Snow": -14., "Breeze": -18.}[front]
+			"Mist":
+				air_db = -29.
+	if ambience == sound and air == weather_sound and air_db == weather_db and sheltered == indoors:
 		return
 	indoors = sheltered
 	sound = ambience
 	weather_sound = air
+	weather_db = air_db
 	for key in players:
 		var layer: AudioStreamPlayer = players[key]
 		var audible: bool = key == sound or key == air

@@ -1,0 +1,126 @@
+extends SceneTree
+## Run with --headless --audio-driver Dummy. Probe mixed samples in memory.
+## This does not record system output, connect to a game or open any save.
+const Feedback := preload("res://feedback.gd")
+var captures := {}
+var failed := false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failed = true
+		push_error(label)
+
+
+func _listen(label: String, bus: String, seconds := .36) -> void:
+	var capture: AudioEffectCapture = captures[bus]
+	await create_timer(seconds).timeout
+	var n := capture.get_frames_available()
+	var frames := capture.get_buffer(n)
+	var peak := 0.
+	var energy := 0.
+	for sample in frames:
+		peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
+		energy += sample.length_squared()
+	var rms := sqrt(energy / maxf(2. * n, 1.))
+	print("%s %s frames %d RMS %.5f peak %.4f" % [label, bus, n, rms, peak])
+	_check(n > 0 and rms > .0001 and peak < 1., label + " silent, stalled or clipped")
+
+
+func _run() -> void:
+	for bus in ["Effects", "Ambience", "Music"]:
+		var capture := AudioEffectCapture.new()
+		capture.buffer_length = 2.
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(bus), capture)
+		captures[bus] = capture
+	var fx := Feedback.new()
+	root.add_child(fx)
+	var button := Button.new()
+	root.add_child(button)
+	# Allow the Dummy driver to finish starting before the short UI cue.
+	await create_timer(.35).timeout
+	# Clear before scheduling playback so even one-buffer detents are captured.
+	captures.Effects.clear_buffer()
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	fx._input(tab)
+	button.grab_focus()
+	await process_frame
+	await process_frame
+	_check(fx.get_child(-1).stream == fx.sounds.detent, "focus cue")
+	await _listen("keyboard", "Effects", .42)
+	fx._input(tab)
+	await process_frame
+	await process_frame
+	_check(fx.voices == 0, "static focus")
+	button.free()
+	for name in ["herbs", "plant", "forge", "alchemy"]:
+		captures.Effects.clear_buffer()
+		if name in ["plant", "herbs"]:
+			fx.gather({"kind": name, "x": 0, "z": 1})
+		else:
+			fx.craft(name)
+		var cue: String = Feedback.TRADES[name]
+		_check(fx.get_child(-1).stream == fx.sounds[cue], "trade routing " + name)
+		await _listen(cue, "Effects", 1.14)
+	captures.Effects.clear_buffer()
+	captures.Ambience.clear_buffer()
+	fx.play_effect("chime", Vector2.ZERO)
+	_check(fx.get_child(-1).bus == &"Ambience", "distant Sol chime")
+	fx.play_effect("chime")
+	_check(fx.voices == 2 and fx.get_child(-1).bus == &"Effects", "puzzle chime")
+	await _listen("puzzle", "Effects")
+	await _listen("distant chime", "Ambience")
+	await create_timer(1.6).timeout
+	for kind in ["attack", "frost", "hit"]:
+		captures.Effects.clear_buffer()
+		fx.impact({"kind": kind, "actor": "a", "amount": 2})
+		await _listen(kind, "Effects", .95)
+	captures.Effects.clear_buffer()
+	fx.play_effect("clack")
+	await _listen("mantis", "Effects", .94)
+	var climate := preload("res://field_climate.gd").new()
+	root.add_child(climate)
+	var sky := preload("res://atmosphere.gd").new()
+	climate.setup(sky)
+	for zone in climate.PALETTES:
+		climate._soundscape(Vector3.ZERO, zone, false, "")
+		var sound: String = climate.PALETTES[zone][6]
+		_check(climate.players[sound].playing, "regional loop " + zone)
+	for row in [
+		["rook", "Ash", "wind", -23.],
+		["vara", "Snow", "wind", -14.],
+		["vara", "Mist", "wind", -29.],
+		["fenn", "Swell", "river", -22.],
+		["fenn", "Clear tide", "", -16.],
+	]:
+		captures.Ambience.clear_buffer()
+		climate._soundscape(Vector3.ZERO, row[0], false, row[1])
+		_check(climate.weather_sound == row[2] and climate.weather_db == row[3], row[1])
+		await _listen(row[1], "Ambience", .65)
+	await create_timer(1.75).timeout
+	for key in climate.players:
+		_check(climate.players[key].playing == (key == "reef"), "stale fade " + key)
+	var score := preload("res://field_score.gd").new()
+	root.add_child(score)
+	for stage in ["explore", "combat", "boss"]:
+		captures.Music.clear_buffer()
+		score.follow({"combat": stage != "explore", "climax": stage == "boss"}, Vector2.ZERO, "rook")
+		await _listen(stage, "Music", .94)
+	score.stop()
+	score.free()
+	fx.free()
+	climate.free()
+	sky.sun.free()
+	sky.mist.free()
+	sky.motes.free()
+	sky.free()
+	for bus in captures:
+		AudioServer.remove_bus_effect(AudioServer.get_bus_index(bus), 0)
+	await create_timer(.15).timeout
+	quit(int(failed))

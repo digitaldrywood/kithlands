@@ -23,6 +23,8 @@ The 3D listener follows the leader and camera azimuth, independent of camera hei
 
 F9 opens four volume sliders. Drag or tap a track to set its level from 0 to 100 percent. Select Master, Music, Ambience or Effects to silence that channel or restore its previous level. Changes fade over 90 ms. Save & return stores the mix for all nine adventures on this server. V toggles Master while the audio clock continues. A browser may need a user gesture to start sound.
 
+See the [Section 12 audit](EXPEDITION_AUDIO_AUDIT.md) for recent weather, trade and navigation changes and the isolated mixer test.
+
 ## Verification
 
 Run from the checkout root.

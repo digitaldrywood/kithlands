@@ -50,7 +50,7 @@ GROUPS = [
         "audio/sfx",
         "wav",
         "art/field_foley.py",
-        "clack crackle fin glaze hiss lames rings scoria shoal sleeve strap vent",
+        "anvil clack crackle detent fin glaze hiss lames loam rings scoria shoal sleeve sprig strap vent vial",
     ),
     (
         "audio/sfx",

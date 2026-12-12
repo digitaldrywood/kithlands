@@ -197,3 +197,66 @@ sound(
         for _ in range(18)
     ],
 )
+
+# A pinch and tear, followed by loose leaves brushing the gatherer's cuff.
+sound(
+    "sprig",
+    0.50,
+    [
+        (0.00, pulse(1580, 0.33, 910, 0.056), 0.68),
+        (0.09, pulse(3420, 0.16, 1230, 0.012), 0.28),
+        (0.13, pulse(478, 0.046, 160), 0.88),
+        (0.14, pulse(1980, 0.042, 940), 0.59),
+        (0.18, pulse(1050, 0.31, 570, 0.043), 0.56),
+    ],
+)
+# Seedbed earth breaks in clumps and smaller grains fall back into the furrow.
+sound(
+    "loam",
+    0.56,
+    [
+        (0.015, pulse(170, 0.31, 85, 0.019), 0.75),
+        (0.041, pulse(590, 0.33, 351, 0.049), 0.64),
+    ]
+    + [
+        (rng.triangular(0.09, 0.18, 0.49), pulse(rng.uniform(400, 2700), 0.059, 240),
+         rng.uniform(0.035, 0.17))
+        for _ in range(55)
+    ],
+)
+# A blown vial, rising beads of gas and the hollow cork seating at the end.
+sound(
+    "vial",
+    0.84,
+    [(0.006, pulse(hz, 0.65), gain) for hz, gain in [(1358, 0.24), (2840, 0.10), (4081, 0.07)]]
+    + [
+        (at, pulse(hz, 0.118, rise=0.004, sweep=4600), 0.42)
+        for at, hz in [(0.08, 317), (0.17, 455), (0.225, 380), (0.31, 610), (0.38, 670)]
+    ]
+    + [
+        (0.545, pulse(440, 0.23, sweep=-1430), 0.65),
+        (0.540, pulse(1250, 0.11, 740), 0.42),
+    ],
+)
+# Two diminishing contacts excite the same inharmonic iron modes.
+sound(
+    "anvil",
+    0.94,
+    [
+        (at, pulse(hz, decay), gain * level)
+        for at, level in [(0.004, 1.0), (0.225, 0.48)]
+        for hz, decay, gain in [(209, 0.33, 0.52), (711, 0.7, 0.31), (1274, 0.78, 0.22),
+                                (1921, 0.54, 0.13), (3221, 0.28, 0.11)]
+    ]
+    + [(at, pulse(1650, 0.082, 980), gain) for at, gain in [(0.0, 0.65), (0.221, 0.35)]],
+)
+# A short felt-backed wooden detent when keyboard or controller focus moves.
+sound(
+    "detent",
+    0.108,
+    [
+        (0.001, pulse(476, 0.094), 0.46),
+        (0.007, pulse(845, 0.064), 0.13),
+        (0.003, pulse(1640, 0.066, 620), 0.21),
+    ],
+)
