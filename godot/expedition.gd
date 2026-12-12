@@ -626,7 +626,8 @@ func play_event(hit: Dictionary) -> void:
 							"recruit": "roster"
 						}
 						. get(site.kind, "craft")
-					)
+					),
+					site.id
 				)
 				break
 		return

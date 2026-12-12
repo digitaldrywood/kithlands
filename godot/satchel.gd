@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+const Folio := preload("res://folio.gd")
 const FELLOW := preload("res://field_fellow.gd")
 const Roster := preload("res://homeland_guide.gd")
 const HOUSE := preload("res://heritage_house.gd")
@@ -26,6 +27,8 @@ var site_names: Dictionary = {}
 var page := "bag"
 var category := 0
 var selection := ""
+var bench_target := ""
+var planned_recipe := ""
 var review_ids := ""
 var review_gold := 0
 var reclaim := ""
@@ -88,6 +91,8 @@ func _ready() -> void:
 	)
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Sort by arrival", _sort)
+	Folio.decorate(frame)
+	Folio.heading(title)
 	_label(title, 25, GOLD)
 	_label(coins, 19, GOLD)
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -100,6 +105,7 @@ func _ready() -> void:
 		var b := Button.new()
 		_button(b, PAGES[id], show_page.bind(id))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tab_mark(b, tabs.get_child_count())
 		tabs.add_child(b)
 	tabs.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
@@ -182,6 +188,9 @@ func _perform(alternate: bool) -> void:
 		review_ids = ""
 		_update()
 	if id:
+		if page == "craft" and id.begins_with("use:") and items.has(selection):
+			bench_target = id.trim_prefix("use:")
+			planned_recipe = selection
 		ordered.emit(id)
 		if (
 			id.begins_with("use:")
@@ -203,11 +212,6 @@ func handle_escape() -> void:
 	if visible:
 		hide()
 		closed.emit()
-
-
-func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
-	c.position = Vector2(x, y).round()
-	c.size = Vector2(w, h).round()
 
 
 func _layout() -> void:
@@ -267,7 +271,7 @@ func show_recruits() -> void:
 	_select("roster/" + state.get("visiting", picker.recommend(state)))
 
 
-func show_page(id: String) -> void:
+func show_page(id: String, destination := "") -> void:
 	var help := id == "guide"
 	if help:
 		id = "quests"
@@ -286,7 +290,9 @@ func show_page(id: String) -> void:
 	title.text = PAGES[page]
 	for i in tabs.get_child_count():
 		var tab := tabs.get_child(i)
-		tab.add_theme_stylebox_override("normal", highlight if PAGES.keys()[i] == id else resting)
+		tab.add_theme_stylebox_override(
+			"normal", _tab_style(highlight if PAGES.keys()[i] == id else resting)
+		)
 	for old in filters.get_children():
 		filters.remove_child(old)
 		old.queue_free()
@@ -303,6 +309,11 @@ func show_page(id: String) -> void:
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
 	_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
+	if at_station and destination == bench_target and items.has(planned_recipe):
+		_select(planned_recipe)
+		call_deferred("_reveal_selection")
+	planned_recipe = ""
+	bench_target = ""
 
 
 func _filter(index: int) -> void:
@@ -430,43 +441,6 @@ func _include(record: Dictionary) -> bool:
 	return true
 
 
-func _row(key: String) -> Button:
-	var b := InventoryRow.new()
-	_button(b, "", _select.bind(key))
-	b.custom_minimum_size = Vector2(0, 69)
-	list.add_child(b)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var icon := TextureRect.new()
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(icon)
-	_place(icon, 10, 8, 53, 53)
-	for i in 2:
-		var caption := Label.new()
-		b.add_child(caption)
-		_label(caption, 18 if i == 0 else 15, PAPER if i == 0 else MUTED)
-		caption.anchor_right = 1
-		caption.offset_left = 75
-		caption.offset_right = -12
-		caption.offset_top = 7 + i * 28
-		caption.offset_bottom = 35 + i * 28
-	if page == "roster":
-		b.custom_minimum_size = Vector2(0, 122)
-		icon.anchor_left = 0.5
-		icon.anchor_right = 0.5
-		_place(icon, -33, 4, 66, 66)
-		icon.offset_left = -33
-		icon.offset_right = 33
-		for i in 2:
-			var l := b.get_child(i + 1) as Label
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.offset_left = 3
-			l.offset_right = -3
-			l.offset_top = 68 + i * 24
-			l.offset_bottom = 94 + i * 24
-	return b
-
-
 func _select(key: String) -> void:
 	if items.has(key):
 		selection = key
@@ -538,7 +512,7 @@ func _update() -> void:
 	for key in items:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
-			rows[key] = _row(key)
+			rows[key] = _row(list, _select.bind(key), page == "roster")
 		var row: Button = rows[key]
 		if row.get_index() != index:
 			list.move_child(row, index)

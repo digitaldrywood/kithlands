@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const Folio := preload("res://folio.gd")
 const ARRANGEMENT := {"wedge": "Close support", "column": "Single file", "spread": "Wide flanks"}
 const PRIORITIES := {
 	"focus": "Leader’s target",
@@ -28,6 +29,7 @@ func _ready() -> void:
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain.hide()
 	curtain.add_child(page)
+	Folio.decorate(page, 16.0)
 	game.shelf._button(hint, "", self)
 	hint.pressed.connect(cancel)
 	hint.hide()
@@ -39,7 +41,7 @@ func layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	tall = screen.y > screen.x
 	page.size = Vector2(570, 825) if tall else Vector2(880, 612)
-	page.scale = Vector2.ONE * minf(screen.x / (page.size.x + 22), screen.y / (page.size.y + 20))
+	page.scale = Vector2.ONE * minf(screen.x / (page.size.x + 40), screen.y / (page.size.y + 40))
 	signature = ""
 	page.position = (screen - page.size * page.scale) / 2
 	game.shelf.place_shortcut(trigger, true)
@@ -102,6 +104,8 @@ func _label(title: String, rect: Rect2, pt: int) -> void:
 	if rect.size.y > 45 and pt <= 20:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.text = title
+	if pt >= 30:
+		Folio.heading(label)
 
 
 func _choice(b: Button, active: bool) -> void:

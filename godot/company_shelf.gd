@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The server stores each company. The tree remembers only the open slot
 ## across a scene change, never an expedition snapshot.
+const Folio := preload("res://folio.gd")
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
@@ -39,6 +40,9 @@ func _ready() -> void:
 	veil.add_child(page)
 	veil.add_child(settings)
 	settings.setup(self)
+	Folio.decorate(page)
+	Folio.decorate(settings)
+	Folio.heading(settings.heading)
 	_button(tune, "Settings   ·   F9", page)
 	tune.pressed.connect(_settings)
 	_button(duplicate_save, "Copy current", page)
@@ -87,6 +91,8 @@ func _button(b: Button, title: String, parent: Node) -> void:
 func _label(title: String, pt: int, y: int, color: Color) -> void:
 	var label := Label.new()
 	label.text = title
+	if pt >= 30:
+		Folio.heading(label)
 	label.position.y = y
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", pt)
@@ -265,13 +271,15 @@ func _draw_cards() -> void:
 			var name_line := "%s   ·   %s" % [card.name, party]
 			var chapter: String = card.get("chapter", "")
 			if row.size.x > 400:
-				row.text = "%s     ·     %s\n%s   ·   Lv. %d   ·   %s\n%s" % [
-					prefix, party, card.name, card.level, card.career, chapter
-				]
+				row.text = (
+					"%s     ·     %s\n%s   ·   Lv. %d   ·   %s\n%s"
+					% [prefix, party, card.name, card.level, card.career, chapter]
+				)
 			else:
-				row.text = "%s\n%s\nLv. %d   ·   %s\n%s" % [
-					prefix, name_line, card.level, card.career, chapter
-				]
+				row.text = (
+					"%s\n%s\nLv. %d   ·   %s\n%s"
+					% [prefix, name_line, card.level, card.career, chapter]
+				)
 			row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			row.accessibility_description = card.get("objective", "")
 		else:

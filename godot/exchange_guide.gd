@@ -209,7 +209,13 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			if not bag.state.combat and bag.secondary_id.is_empty():
 				bag._alternate("use:" + local.bench, "Visit bench")
 		else:
-			lines.append("Visit %s to make this recipe." % e.station_name)
+			var bench: Dictionary = bag.state.get("services", {}).get(e.station, {})
+			if bench:
+				lines.append("Make this at %s." % bench.name)
+				if not bag.state.combat and bag.secondary_id.is_empty():
+					bag._alternate("use:" + bench.id, "Walk to station")
+			else:
+				lines.append("Visit %s to make this recipe." % e.station_name)
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
 	if e.get("provision"):
 		caption = "Pack meal"
@@ -231,7 +237,17 @@ static func empty_shop(bag, message: String) -> String:
 		return message
 	var local: Dictionary = bag.state.get("workshop", {})
 	if local.is_empty():
-		return "Visit a merchant to trade."
+		var shop: Dictionary = bag.state.get("services", {}).get("merchant", {})
+		if not shop:
+			return "Visit a merchant to trade."
+		bag.heading.text = shop.name
+		bag.subtitle.text = "Local merchant"
+		bag._action(
+			"use:" + shop.id,
+			"In combat" if bag.state.combat else "Walk to merchant",
+			not bag.state.combat
+		)
+		return "Follow the path to trade supplies, sell finds and check local orders."
 	bag.heading.text = local.merchant
 	bag.subtitle.text = local.room
 	bag._action(

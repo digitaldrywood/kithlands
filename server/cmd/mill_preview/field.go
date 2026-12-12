@@ -128,6 +128,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initQuests(dir); err != nil {
 		return nil, err
 	}
+	f.indexServices()
 	if path == "" {
 		return f.startField()
 	}

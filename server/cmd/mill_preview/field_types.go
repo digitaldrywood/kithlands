@@ -308,10 +308,11 @@ type fieldSession struct {
 	questBook         []questDef
 	memories          []questDef
 	*game
-	rules fieldRules
-	world fieldWorld
-	raw   json.RawMessage
-	mesh  navMesh
+	rules    fieldRules
+	world    fieldWorld
+	services serviceDirectory
+	raw      json.RawMessage
+	mesh     navMesh
 	expedition
 	last, saved time.Time
 	path        []point

@@ -104,14 +104,15 @@ type fieldBank struct {
 }
 
 type marketView struct {
-	Workshop *workshopGuide `json:"workshop,omitempty"`
-	Benefits []boonCard     `json:"benefits,omitempty"`
-	Kits     []kitCard      `json:"kits"`
-	Tools    []toolCard     `json:"tools,omitempty"`
-	Works    []worksCard    `json:"works,omitempty"`
-	Orders   []orderCard    `json:"orders,omitempty"`
-	Market   string         `json:"market,omitempty"`
-	Seals    int            `json:"seals,omitempty"`
+	Services map[string]fieldSite `json:"services,omitempty"`
+	Workshop *workshopGuide       `json:"workshop,omitempty"`
+	Benefits []boonCard           `json:"benefits,omitempty"`
+	Kits     []kitCard            `json:"kits"`
+	Tools    []toolCard           `json:"tools,omitempty"`
+	Works    []worksCard          `json:"works,omitempty"`
+	Orders   []orderCard          `json:"orders,omitempty"`
+	Market   string               `json:"market,omitempty"`
+	Seals    int                  `json:"seals,omitempty"`
 
 	Rework      []affixChoice `json:"rework,omitempty"`
 	GearSlots   []gearSlot    `json:"gear_slots"`
@@ -471,6 +472,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		v.Recipes = append(v.Recipes, r)
 	}
 	f.guideWorkshop(v)
+	v.Services = f.serviceRoutes()
 	f.prioritizeHunts(v)
 	for key, due := range f.Buffs {
 		if due > f.Elapsed {

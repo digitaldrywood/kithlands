@@ -46,6 +46,69 @@ var highlight := StyleBoxFlat.new()
 var resting := StyleBoxFlat.new()
 
 
+func _tab_mark(button: Button, index: int) -> void:
+	var mark := AtlasTexture.new()
+	mark.atlas = preload("res://icons/folio.svg")
+	mark.region = Rect2(index * 96, 0, 96, 96)
+	mark.filter_clip = true
+	button.draw.connect(_draw_mark.bind(button, mark))
+	for kind in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(kind, _tab_style(button.get_theme_stylebox(kind)))
+
+
+func _tab_style(base: StyleBoxFlat) -> StyleBoxFlat:
+	var style: StyleBoxFlat = base.duplicate()
+	style.content_margin_top = 21
+	return style
+
+
+func _draw_mark(button: Button, mark: AtlasTexture) -> void:
+	var area := Rect2(roundf(button.size.x / 2) - 10, 3, 20, 20)
+	button.draw_texture_rect(mark, area, false)
+
+
+func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
+	c.position = Vector2(x, y).round()
+	c.size = Vector2(w, h).round()
+
+
+func _row(items: GridContainer, select: Callable, roster: bool) -> Button:
+	var b := InventoryRow.new()
+	_button(b, "", select)
+	b.custom_minimum_size = Vector2(0, 69)
+	items.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(icon)
+	_place(icon, 10, 8, 53, 53)
+	for i in 2:
+		var caption := Label.new()
+		b.add_child(caption)
+		_label(caption, 18 if i == 0 else 15, PAPER if i == 0 else MUTED)
+		caption.anchor_right = 1
+		caption.offset_left = 75
+		caption.offset_right = -12
+		caption.offset_top = 7 + i * 28
+		caption.offset_bottom = 35 + i * 28
+	if roster:
+		b.custom_minimum_size = Vector2(0, 122)
+		icon.anchor_left = 0.5
+		icon.anchor_right = 0.5
+		_place(icon, -33, 4, 66, 66)
+		icon.offset_left = -33
+		icon.offset_right = 33
+		for i in 2:
+			var l := b.get_child(i + 1) as Label
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.offset_left = 3
+			l.offset_right = -3
+			l.offset_top = 68 + i * 24
+			l.offset_bottom = 94 + i * 24
+	return b
+
+
 func _plate(bg: Color, edge: Color, radius := 6) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg

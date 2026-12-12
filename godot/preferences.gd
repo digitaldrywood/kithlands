@@ -137,16 +137,16 @@ func layout() -> void:
 	scale = Vector2.ONE * minf(screen.x / size.x, screen.y / size.y)
 	position = (screen - size * scale) * .5
 	bindings.layout(wide)
-	change_page.size = Vector2(150, 48)
-	change_page.position = Vector2(size.x - 170, 16)
+	change_page.size = Vector2(150 if wide else 132, 48)
+	change_page.position = Vector2(size.x - change_page.size.x - 20, 16)
 	if bindings.visible:
 		heading.text = "Action keys" if wide else "Keys"
 	about.size = Vector2(122, 48)
 	about.position = Vector2(20, 16)
 	heading.position.x = 0 if wide else 142
-	heading.size = Vector2(size.x if wide else 128, 78)
+	heading.size = Vector2(size.x if wide else 146, 78)
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	heading.add_theme_font_size_override("font_size", 35 if wide else 21)
+	heading.add_theme_font_size_override("font_size", 35 if wide else 19)
 	credits.position = Vector2(28, 86)
 	credits.size = size - Vector2(56, 212)
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
