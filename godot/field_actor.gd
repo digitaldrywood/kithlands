@@ -26,7 +26,7 @@ var down := false
 var motion := 0.0
 var badge := Label3D.new()
 var ring := MeshInstance3D.new()
-var rim := StandardMaterial3D.new()
+var rim := ShaderMaterial.new()
 var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
@@ -117,16 +117,13 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	dark.shader = preload("res://contact.gdshader")
 	shadow.material_override = dark
 	add_child(ring)
-	var disk := TorusMesh.new()
-	disk.inner_radius = 0.68 if enemy else 0.46
-	disk.outer_radius = disk.inner_radius + (0.075 if enemy else 0.035)
-	disk.rings = 48
-	disk.ring_segments = 5
+	var disk := PlaneMesh.new()
+	disk.size = Vector2.ONE * (1.94 if enemy else 1.26)
 	ring.mesh = disk
 	ring.position.y = 0.07
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	rim.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rim.albedo_color = Color("ff623e") if enemy else Color("83e8ed")
+	rim.shader = preload("res://selection.gdshader")
+	rim.set_shader_parameter("hostile", enemy)
 	ring.material_override = rim
 	add_child(badge)
 	badge.pixel_size = 0.006
