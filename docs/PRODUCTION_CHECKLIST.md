@@ -4,9 +4,17 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19082](http://127.0.0.1:19082/) is at fbc3e73f. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. Next checks cover Crownwater and homeland contracts with the level 12 party, and action bar readability.
+Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. Next checks cover the final three homeland contracts on the earned level 13 save, recent payouts and return voyages.
 
 ## Verification ledger
+
+- 137b0112. FIELD_ADVENTURE with return:hero plays each homeland contract through the actual party controls. Inspected homejobs-1797059865512/field-1797059865512-{alden-trip-1-4-5-fight,rook-trip-1-home,mira-trip-1-home,brin-trip-1-home}.png. Six contracts cleared so far. A cooldown notice sometimes replaces victory text.
+- 8afb99bc. KITHLANDS_PILGRIMAGE=2048/projects,7331/projects go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1. All 11 projects with earned materials in both cases. 9 and 10 items worn. 824 and 823.1 simulated seconds. See CRAFT_PROJECTS.md and atelier-1797042248734/joint2-1797060562134-{fit,learned,perk}.png.
+- 5b70ee90. Verified the combined panel in Chrome using masterwork-1797060241435/newlead-1797060297703-{founder,field,route,talk,bat,journal}.png. Level 1 Springkeeper through first battle. Full go test ./... passed (mill_preview 401.643s) with vet, lint, validate_gamedata and balance_sim. Inspected atelier-1797042248734/guildwork2-1797060062688-{name,partner,sources}.png for crafting.
+- 8557821b. Added nine optional homeland outings and 36 stops. All 27 career origins and nine detour playthroughs with reloads passed. Inspected stead/grid-1797060166974.jpg (Metal) and stead/grid-1797060076847.jpg (Chrome).
+- 434f3b55. Compared independent and warm exports and single-region mutation in webboot-1797059316820. PCK Brotli 42,776,291 to 33,005,911 bytes. Regional downloads 20,822,244 to 12,736,409 bytes. No consistent FPS gain. See EXPEDITION_WORLD_PACKS.md.
+- 660c82d2. Earned run crownrun-1797059667442/field-1797059667442-{rescue-map,rescue-journal,cf02,cf_boss-2.0}.png completed Crownwater with three rescues and the reefglass compass, level 13 and 2568 gold. TestFieldArchiveWard and isolated checkpoint replay wardreplay-1797060279939/field-1797060279939-{cf_right-1.0,cf_left-1.0}.png verified Ink and Echo Warden targets. Site label still needs to match the active target.
+- d0043389. Reviewed keycaps-1797059989384/arccaps-1797060001650-{clash,detail,tall,guard}.png in Chrome at 1280×720 and 820×1180. Keycaps remain visible during cooldowns, darker rail and larger names, status, cast and heat warnings.
 
 - fbc3e73f. Inspected crossroads-1797059461301/journey-1797059468931-{target,prompt,resume,resolved}.png. Resumed the interrupted floodgate journey, advanced Alden from step 3 to 4. TestInterruptedTrip and TestResumeMarch. Inspected atelier-1797042248734/supply2-1797059325569-{tooltip,dismantle,confirm,sold}.png. Compare, salvage or sell surplus from 66 earned items while protecting locks and Sol’s ring. See EQUIPMENT_QA.md. Full Go suite, vet, lint, data validator and balance smoke passed after the Brin update.
 - Sunwash. Earned party defeated Lockjaw and restored the boats, level 12 with 2,210 gold. Inspected sunmac-1797059221501/field-1797059221501-{stop-sun_heart-13,encounter-10,stop-sun_gate-18}.png. Timer and skill captions need stronger contrast against pale terrain.
@@ -211,7 +219,7 @@ Panel [19082](http://127.0.0.1:19082/) is at fbc3e73f. Mac client/tmp/Kithlands.
 
 - [ ] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
 - [x] Clear enemy selection, targeting indicators and movement paths.
-- [ ] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
+- [x] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
 - [x] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
 - [x] Meaningfully different class mechanics and playstyles.
 - [x] Basic starting abilities with earned progression.
@@ -264,7 +272,7 @@ Panel [19082](http://127.0.0.1:19082/) is at fbc3e73f. Mac client/tmp/Kithlands.
 - [x] Resource nodes that can be discovered visually.
 - [x] Profession-based optional resource tracking.
 - [x] Farming plots, planting, growth, harvesting and processing.
-- [ ] Meaningful crafting chains and equipment creation.
+- [x] Meaningful crafting chains and equipment creation.
 - [ ] Merchants, trading, pricing and a balanced economy.
 - [x] Rare materials and valuable exploration rewards.
 
