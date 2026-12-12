@@ -244,3 +244,36 @@ func TestFieldRestCannotFarm(t *testing.T) {
 		t.Fatal("failed to regrow")
 	}
 }
+
+func TestFieldEngageRootedTarget(t *testing.T) {
+	f := fresh(t)
+	e := &f.Foes[0]
+	f.warp(e.add(point{-3.6, 0}))
+	e.Bind = 5
+	before := e.HP
+	pulse(f, fieldCommand{Action: "engage:" + e.ID})
+	if !e.Chasing || f.engaging != e.ID || len(f.path) == 0 {
+		t.Fatalf("approach cancelled on detection at %.2fm, chasing %t", e.dist(f.anchor()), e.Chasing)
+	}
+	for range 12 {
+		pulse(f, fieldCommand{})
+		if e.HP < before {
+			break
+		}
+	}
+	if e.HP >= before || e.Bind <= 0 || e.dist(f.anchor()) >= f.attackReach(f.Leader) {
+		t.Fatalf("stalled before reaching rooted target at %.2fm", e.dist(f.anchor()))
+	}
+}
+
+func TestFieldEngageInterruptedByPatrol(t *testing.T) {
+	f := fresh(t)
+	e := &f.Foes[0]
+	f.warp(e.add(point{-3.6, 0}))
+	other := &f.Foes[1]
+	other.point = f.anchor().add(point{1, 0})
+	pulse(f, fieldCommand{Action: "engage:" + e.ID})
+	if !other.Chasing || f.engaging != "" || len(f.path) != 0 {
+		t.Fatal("different patrol should interrupt approach")
+	}
+}

@@ -414,9 +414,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if f.pending != "" {
 			f.interrupted = f.pending
 		}
-		f.path = nil
+		// Keep closing on the requested target, which may be rooted or
+		// channeling. An unrelated patrol still interrupts the approach.
+		if f.engaging != e.ID {
+			f.path = nil
+			f.engaging = ""
+		}
 		f.pending = ""
-		f.engaging = ""
 		f.Progress.Message = e.Name + " spotted you!"
 	}
 	if e.dist(f.anchor()) > 11 || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
