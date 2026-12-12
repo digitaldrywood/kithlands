@@ -188,4 +188,4 @@ FIELD_ORIGINS=brin,rook,fenn FIELD_SHORT=1 \
 client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands
 ```
 
-The app uses the [Godot Engine](https://godotengine.org/license/). Review [macOS export requirements](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) and bundle the engine and dependency notices before distributing the game.
+The app uses the [Godot Engine](https://godotengine.org/license/). Review [macOS export requirements](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) before distributing the game. Settings → Credits shows the engine license and dependency notices from the running binary.

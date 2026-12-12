@@ -194,3 +194,19 @@ FIELD_SHORT=1 ./scripts/expedition.command mac
 ```
 
 Inspect all nine WebP files for a clear center, correct scenery, absence of UI and stray actors. Copy the accepted images to `godot/gallery/`, keeping the existing import settings. Verify in both the creation preview and equipment close-up. The portrait renders do not require downloading the nine landscape archives during character creation.
+
+## Wild harvest identification
+
+Rebuild the twelve harvest meshes with Blender 4.2 in the checkout root.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --factory-startup --python-exit-code 1 -P art/specimens.py
+proof="$PWD/client/tmp/field-plates-$(date +%s)"
+mkdir -p "$proof/plates"
+FIELD_PORT=19034 FIELD_PROOF="$proof/study" FIELD_SPECIMENS=1 ./scripts/expedition.command mac
+godot --headless --path godot --script "$PWD/scripts/field_specimens.gd" -- "$proof/study" "$proof/plates"
+```
+
+Each mesh name matches the base site ID. The Go recipe guide publishes a shared specimen key for the same plant or mineral outside the Vale. All sites retain independent availability. Mint uses its original asset and fishing pools use the animated shoal shader. The 16 notebook plates show the actual harvest in its habitat. The first pass includes every loaded remote node for inspection. For reproducible lighting use FIELD_SCENARIO with a copy of a daytime camp save and no recently depleted nodes.
+
+Inspect the near and normal-distance views and the square WebP exports. Check each silhouette, legibility at 42 pixels, terrain clipping and vegetation in front of the subject. Copy accepted WebP files into godot/specimens/ and retain import metadata. Recheck Crafting → Recipes and Crafting → Professions on desktop and tablet. No marker, compass overlay or coordinate belongs in these pictures.

@@ -4,9 +4,19 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-The review panel runs f8da63f on port 18950 with a fresh adventure. A separate campaign progressed from browser creation through two recruits to level 8, 12 quest rewards and two dungeon bosses on Mac. Next up are target visibility at close zoom, hero movement, reserve kits and occupied interiors. Longer multiplayer-free playthroughs, pacing, visual consistency and device testing remain open.
+The latest browser-tested creator is cf0562f at 18984. The locally signed Apple Silicon app uses 18b1623. Active work covers longer campaigns and economic pacing, common enemy detail and close-range battle feedback. Check browser panel revision separately. Unchecked lines include partially implemented work and areas still needing full playthroughs.
 
 ## Verification ledger
+
+- cf0562f. Chrome creation switched Alden from Mill Warden to Pine Hunter to Springkeeper. Shuffle, Reset, Undo and switching to Rook and back preserved the Springkeeper draft. Created at level 1 with appearance 010250, entered Kingfisher Weir and reopened Equipment from that save. Proof likeness-1797054858837/wiplooks-1797054882216-{mail,leather,cloth,new,default,again,rook,returned,portrait,arrived,back}.png.
+- de63177. Browser engine and PCK now use independent immutable names. TestWebBuild and TestWebAssetCompression passed, as did lint after correcting an unchecked hash write. Clean and returning Chrome launch timings in [streaming](EXPEDITION_WORLD_PACKS.md). Warm transfer for the three large assets was 0 bytes.
+- 18b1623. Five cooperatives, price suggestions and merchant freight. License earned through two normal campaign seeds. Chrome mills-1797054489350-{lines,freight,shore,linen}.png under atelier-1797042248734. Late-game business return and number of clicks under review. Rebuilt desktop, checked signature and ran Kithlands.app on M1 Max using its QA profile. Visited Brin, Rook and Fenn. Clean exit. See macpack-1797054628254/native-1797054662193-*.png. Locally signed, no notarization.
+- 1b218f2. Allocated space for ally and survey symbols on both maps, grouped local buildings, added engine notices at F9 → Credits. Inspected tracer-1797054504087/rose-1797054511535-{bench,large,credits,library,keys,map}.png after reloading the earned company with tracking enabled.
+- 2d9a8ed. Removable starter layers and physical grade differences. 1,888 mesh samples, 64 layer checks, 162 close and 486 fitting matrix captures. Inspected fitted-L8-1797054310209.jpg in the grade-1797053689238 QA set. Field visibility of small fittings and intermittent clipping remain under review.
+- b285081 and 5d5e33e. In-world near and normal range pictures of 16 Vale harvests and 14 wild aliases in herbarium-1797053902847/field-*.png. Replaced similar ore clusters on a second pass. Verified 16 in-game field notebook plates, crafting and compass survey toggles. Turned on the gathering overlay, found unlabelled mint and harvested it in Chrome. See fieldnotes-1797054249061/botany-1797054256614-{veins,flower,craft,filters,local,pick}.png. TestRecipeGuide, TestSurvey, TestHeritage, TestReserve, TestPersonalPacks, full Go suite (preview 268.579 s), lint, vet, validation and balance passed.
+- f5bbb81. Nine walk-in houses with 99 additional models and three restoration puzzles. All passed Go route, persistence and reward checks. Verified all three puzzle types in Chrome. Eleven streamed archives contain 306 models plus two guardian rigs. See stead/grid-{1797053951548,1797053966194,1797054097993,1797054127993,1797054151777}.jpg. Rooms share a footprint.
+- f9b1ae0. Reserve companions can store, wear and return gear without changing the party. Reserve fitting, proficiency, save and equipment race tests passed. Chrome persisted two items through restart and matched stat predictions after transfer. See atelier-1797042248734/packs-1797053547092-review-1797053868060-{restored,pack,transfer,equipped}.png.
+- 0435766 and 996ccd8. Staggered stops reduced combined boot travel during ground contact from 0.403 to 0.013 m worst case over eleven flat phases. All 27 stance tests passed. Native gather and combat in motion-1797052869198/valid-{harvest-1797053542584,attack-1797053543212}.jpg. Tested Vesper close on desktop and portrait in Chrome. Centering alone failed when the rear rank covered the camera. Tested automatic pullback in framing-1797053730631/guarde-1797053740854-{zoom,clash,tall,guard}.png. Reduced motion skips that adjustment. Large floating status words can still overlap.
 
 - 7df998b and 7ffbc9a. Created a Pine Hunter by clicking through Chrome, played Alden and Mira, reloaded and recruited Brin. Continued with copies of this earned save via scripted orders in native Metal. No free items or XP. Level 8 at camp with 893 XP, 842 gold, 34 wins, 12 completed errands, Queen and Vesper dead. First coat attempt missed harvest time. Separate replay waited on ripe flax and confirmed coat and hammer recipes. Proof under client/tmp/ in spindle-1797051758061 (pine-1797051879123 and journey-1797051927018), novice-1797052261893/brin-1797052320029-regroup.png, weaving-1797052781475 (make-coat-7, make-oreblade-12), riverroad-1797052654957 (belfry-defeated) and sap-1797053336377 (stop-yew_key-5, hound-defeated, quest-cloth-18). This route used advance knowledge of puzzle solutions.
 - f8da63f clears rewards from the party buttons and provides a backing for objective text. Ran real Chrome quest turn-ins at 1280×720 and 820×1180. Reviewed clearing-1797053188059/spot-1797053194367-{bench,gift,watch}.png. Godot check-only, gdlint, Go vet, lint, validation, balance and full Go suite passed (preview 205.417 s).
@@ -120,7 +130,7 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 - [x] Race-specific passive abilities and class restrictions.
 - [x] Clear explanations of starting abilities and future unlocks.
 - [x] All new characters begin at level one with basic equipment.
-- [ ] Persistent character appearance throughout gameplay.
+- [x] Persistent character appearance throughout gameplay.
 - [x] Character selection, creation, management and multiple saves.
 
 ## 2. Advanced Equipment And Inventory
@@ -129,9 +139,9 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 - [x] Individually replaceable head, shoulders, chest, cloak, wrists, gloves, belt, legs, boots, main hand, off-hand, necklaces, rings and trinkets.
 - [x] Physically different 3D models for cloth, leather, mail and plate armor.
 - [x] Actual visible equipment changes on every race.
-- [ ] Remove underlying armor that conflicts with equipped items.
+- [x] Remove underlying armor that conflicts with equipped items.
 - [x] Class-specific equipment proficiency and restrictions.
-- [ ] Distinct equipment models across levels and rarity tiers.
+- [x] Distinct equipment models across levels and rarity tiers.
 - [ ] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
 - [ ] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
 - [ ] Meaningful equipment progression through quests, exploration, crafting, bosses and rare drops.
@@ -161,7 +171,7 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 ## 5. Real-Time Combat And Class Progression
 
 - [ ] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
-- [ ] Clear enemy selection, targeting indicators and movement paths.
+- [x] Clear enemy selection, targeting indicators and movement paths.
 - [ ] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
 - [ ] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
 - [ ] Meaningfully different class mechanics and playstyles.
@@ -175,7 +185,7 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 
 - [x] Recruit additional playable characters through their own completed starter campaigns.
 - [x] Persistent roster and individual character progression.
-- [ ] Individual equipment, inventories, skills and talents.
+- [x] Individual equipment, inventories, skills and talents.
 - [x] Party composition, formation and leadership controls.
 - [ ] Intelligent tank, healer and damage-dealer behavior.
 - [x] Configurable companion tactics and targeting priorities.
@@ -192,7 +202,7 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 - [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
 - [x] Day/night cycles, weather and atmospheric effects.
 - [ ] Environmental storytelling, secrets and exploration rewards.
-- [ ] Substantial world expansion beyond the existing starter areas.
+- [x] Substantial world expansion beyond the existing starter areas.
 - [ ] Avoid repetitive layouts and empty decorative environments.
 
 ## 8. Quests, Campaigns And Dungeons
@@ -211,9 +221,9 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 
 - [ ] Deep gathering, farming, mining, fishing, herbalism, blacksmithing, leatherworking, tailoring, alchemy, cooking and enchanting systems.
 - [x] Profession progression, recipes, specialties and unlocks.
-- [ ] Visible gathering animations and recognizable resource models.
-- [ ] Resource nodes that can be discovered visually.
-- [ ] Profession-based optional resource tracking.
+- [x] Visible gathering animations and recognizable resource models.
+- [x] Resource nodes that can be discovered visually.
+- [x] Profession-based optional resource tracking.
 - [x] Farming plots, planting, growth, harvesting and processing.
 - [ ] Meaningful crafting chains and equipment creation.
 - [ ] Merchants, trading, pricing and a balanced economy.
@@ -252,7 +262,7 @@ The review panel runs f8da63f on port 18950 with a fresh adventure. A separate c
 - [x] Maintain a playable browser version wherever practical.
 - [ ] Support Android and tablet compatibility where feasible.
 - [x] Measure frame rate, loading times, download size and memory.
-- [ ] Prioritize visual quality on desktop when platform compromises are necessary.
+- [x] Prioritize visual quality on desktop when platform compromises are necessary.
 
 ## 13. Engineering And Production Quality
 

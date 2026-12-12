@@ -1,6 +1,6 @@
 # Expedition landscape streaming
 
-The browser launcher builds one archive per homeland, including the local council interior, and one for the Confluence. The starter screen and valley work without any of the ten downloads. Shared farms, valley scenery, dungeon tiles, characters, clothing and audio remain in the initial package. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
+The browser launcher builds one archive per homeland, including the local council and heritage house, plus shared frontier and Sunwash Delta archives. The starter screen and valley work without any of the eleven downloads. Shared farms, valley scenery, dungeon tiles, characters, clothing and audio remain in the initial package. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
 
 The exporter follows [Godot's resource pack workflow](https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html). It deep copies the imported meshes, retaining their transforms, compressed surfaces, shadows and Godot-generated LODs. Every scene must be self-contained. The build fails on unassigned origin meshes. Add new scenery to the appropriate group in `scripts/world_export.gd` and keep shared props in COMMON. The export script modifies only the temporary project copy.
 
@@ -92,3 +92,10 @@ Chrome on localhost, cold profile then reload, 857f2cf with this delivery change
 | Loader | 279815 | 68740 | 64824 |
 
 Brotli transferred 46,573,984 body bytes for these three files together. Reload reported 300 transfer bytes each, with no repeat body transfer. Other shell assets and requested landscapes are additional. The biggest gain comes from the engine. On an earlier identical engine binary level 9 saved only 177,026 more bytes. Level 7 keeps local rebuilds shorter.
+
+
+## Return visits
+
+The Go preview reads the current Web export once at startup. It gives the engine, JavaScript and positional audio worklets one SHA-256 identity and the campaign PCK a separate one. The shell is always fetched fresh. Content changes invalidate only the affected group. A direct static export uses ordinary Godot names. Restart the preview on the same port after rebuilding. Browser caches are scoped to the origin, including its port.
+
+On the M1 Max, a fresh persistent Chrome profile at 1280×720 took 5.68 seconds to reach the creator. A second tab in the same profile took 4.91 seconds. Resource Timing reported 65,124 bytes for the boot script, 8,066,902 for WebAssembly and 41,050,391 for the base game on first launch. The same three files recorded zero transferred bytes on return. Playwright checked class selection both times. This measures a local server and includes transfer overhead. Shader preparation and engine startup remain after the download. See the local proof riverbank-1797054722589/heatrun-1797054758465.log under client/tmp.
