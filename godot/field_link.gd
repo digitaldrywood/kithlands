@@ -51,21 +51,22 @@ func _process(dt: float) -> void:
 	if initialized and _tags.size() == SECTIONS.size():
 		version += "/" + "/".join(_tags)
 	request_headers.append("X-Field-Sections: " + version)
-	if request(endpoint, request_headers, HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
-		retry()
+	var err := request(endpoint, request_headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if err != OK:
+		retry(error_string(err))
 
 
 func receive(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	in_flight = false
 	if result != RESULT_SUCCESS or code != 200:
-		retry()
+		retry("transport %d, HTTP %d" % [result, code])
 		return
 	var data = JSON.parse_string(body.get_string_from_utf8())
 	if not data is Dictionary or (not data.get("creating", false) and not data.get("party", [])):
-		retry()
+		retry("invalid party frame")
 		return
 	if not _complete(data):
-		retry()
+		retry("invalid section cache")
 		return
 	initialized = true
 	snapshot.emit(data)
@@ -105,7 +106,9 @@ func _complete(data: Dictionary) -> bool:
 	return true
 
 
-func retry() -> void:
+func retry(reason := "") -> void:
+	if reason and (initialized or not arrived):
+		push_warning("Expedition connection reset • " + reason)
 	_tags.clear()
 	_tables.clear()
 	in_flight = false
