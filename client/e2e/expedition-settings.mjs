@@ -31,6 +31,11 @@ export async function checkSettings(page, dir, snapshot) {
   await tap(974, 44); // Action keys
   await key("q");
   await shot("custom-key");
+  await key("ArrowRight");
+  await key("q"); // Bulwark and Crescent now exchange keys.
+  await shot("keyboard-swap");
+  await tap(993, 318); // Undo just the swap, preserving the first Q edit.
+  await shot("keyboard-undo");
   await tap(974, 44);
   await tap(303, 670); // Reset settings must leave Q assigned
   await tap(835, 306); // Step back from 75% to 50%
@@ -38,6 +43,7 @@ export async function checkSettings(page, dir, snapshot) {
   await shot("preview");
   const first = await save(963, 669);
   assert.equal(first.action_0, 10);
+  assert.equal(first.action_1, 1);
   assert.equal(first.map_opacity, 2);
   assert.equal(first.resolution, 2);
   await snapshot();
@@ -53,12 +59,16 @@ export async function checkSettings(page, dir, snapshot) {
   await tap(511, 41);
   await tap(240, 1074); // Reset keys without resetting display
   await shot("key-reset");
+  await tap(494, 126); // Wildfire
+  await tap(237, 505); // The key assigned to Crescent
+  await shot("touch-swap");
   await tap(511, 41);
   await shot("tablet-preview");
   const next = await save(483, 1075);
   assert.equal(next.Music, 100);
   assert.equal(next.map_opacity, 3);
-  assert.equal(next.action_0, 0);
+  assert.equal(next.action_0, 2);
+  assert.equal(next.action_2, 0);
   assert.equal(next.resolution, 2);
   await snapshot();
 

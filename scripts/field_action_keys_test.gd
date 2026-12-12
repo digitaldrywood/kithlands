@@ -1,0 +1,83 @@
+extends SceneTree
+## Exercise dynamic names, keyboard swaps and safe fallback before creation.
+const Keys := preload("res://action_keys.gd")
+var failures := 0
+
+
+class Shelf extends RefCounted:
+	func _button(button: Button, caption: String, parent: Control) -> void:
+		parent.add_child(button)
+		button.text = caption
+		for mode in ["normal", "hover", "pressed", "disabled"]:
+			var style := StyleBoxFlat.new()
+			style.set_border_width_all(1)
+			button.add_theme_stylebox_override(mode, style)
+
+
+class Prefs extends Control:
+	var shelf := Shelf.new()
+	var game := {"hud": {"skills":[]}}
+	var values := {"motion":0}
+	var busy := false
+	var bindings := Keys.new()
+
+	func _apply() -> void:
+		bindings.select(bindings.chosen)
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(ok: bool, msg: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(msg)
+
+
+func _run() -> void:
+	var p := Prefs.new()
+	root.add_child(p)
+	var ui := p.bindings
+	for i in 9:
+		p.values["action_%d" % i] = i
+	p.add_child(ui)
+	ui.setup(p)
+	ui.show()
+	ui.layout(false)
+	check(ui.keys[0].text == "1\nSlot 1" and ui.keys[9].text == "0\nFree", "founder fallback")
+	for i in 9:
+		p.game.hud.skills.append({"name":"Glasshouse Tide", "icon":"tide"})
+	for wide in [true, false, true]:
+		ui.layout(wide)
+		ui.select(8)
+		await process_frame
+		await process_frame
+		for a in ui.keys + ui.options + [ui.prompt]:
+			for b in ui.keys + ui.options + [ui.prompt]:
+				if a != b and a.get_rect().intersects(b.get_rect()):
+					check(false, "controls overlap %s %s" % [a.get_rect(), b.get_rect()])
+					break
+			check(a.get_rect().end.y < (558 if wide else 1062), "footer collision")
+	check(ui.options[8].icon != null, "missing action artwork")
+	check(ui.keys[8].disabled and ui.options[8].button_pressed, "selected key")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_RIGHT
+	ui._input(key)
+	check(ui.chosen == 0, "arrow navigation")
+	ui.assign(10)
+	ui.select(1)
+	ui.assign(10)
+	check(p.values.action_0 == 1 and p.values.action_1 == 10, "occupied key swap")
+	p.values.motion = 1
+	ui._undo()
+	check(p.values.action_0 == 10 and p.values.action_1 == 1, "undo should preserve first edit")
+	check(not ui.undo.visible and p.values.motion == 1, "undo should only change keys")
+	p.busy = true
+	ui.assign(2)
+	check(p.values.action_1 == 1, "edits during save")
+	p.free()
+	await process_frame
+	print("Action key failures: ", failures)
+	quit(1 if failures else 0)

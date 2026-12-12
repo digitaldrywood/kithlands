@@ -145,6 +145,7 @@ func _choice(row: Button, key: String) -> void:
 func _opened() -> void:
 	if visible:
 		opened_values = values.duplicate()
+		bindings.clear_undo()
 		bindings.show()
 		_change()
 	elif opened_values:
@@ -161,7 +162,10 @@ func _status() -> void:
 	var changed := values != opened_values
 	cancel.text = "Cancel" if changed else "Back"
 	if bindings.visible:
-		info.text = "Choose a slot, then a key. Used keys swap."
+		info.text = (
+			"Select an action with arrows or a tap. Choosing a used key swaps both actions."
+			if size.x > 600 else "Tap an action, then a key. Used keys swap."
+		)
 	elif credits.visible:
 		info.text = "Engine and third-party notices"
 	else:
@@ -204,6 +208,7 @@ func _change() -> void:
 func _defaults() -> void:
 	# The initial call seeds both pages. Later resets affect only the open one.
 	if bindings.visible or values.is_empty():
+		bindings.clear_undo()
 		for i in 9:
 			values["action_%d" % i] = i
 	if bindings.visible:
@@ -231,6 +236,7 @@ func layout() -> void:
 	change_page.position = Vector2(size.x - change_page.size.x - 20, 16)
 	if bindings.visible:
 		heading.text = "Action keys" if wide else "Keys"
+		_status()
 	about.size = Vector2(122, 48)
 	about.position = Vector2(20, 16)
 	heading.position.x = 0 if wide else 142
