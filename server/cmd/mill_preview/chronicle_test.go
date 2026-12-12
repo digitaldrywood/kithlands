@@ -99,3 +99,16 @@ func TestChronicleMigration(t *testing.T) {
 		t.Fatal("new midpoint mistaken for legacy completion", err)
 	}
 }
+
+func TestHomecomingSpace(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		end := f.place(d.stepID(homecoming))
+		for i := 0; i < homecoming; i++ {
+			prev := f.place(d.stepID(i))
+			if end.dist(prev.point) < 2.6 {
+				t.Errorf("%s crowds %s", end.ID, prev.ID)
+			}
+		}
+	}
+}

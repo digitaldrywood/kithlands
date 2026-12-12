@@ -157,6 +157,8 @@ func explore_origins() -> void:
 			await key(KEY_SPACE)
 		await pause(0.45)
 		await shot(id + "-arrival")
+		if OS.get_environment("FIELD_OBJECTS"):
+			await preload("res://story_gallery.gd").capture(self, game, id)
 		if OS.get_environment("FIELD_GALLERY"):
 			await photograph(id)
 		if OS.get_environment("FIELD_VISTA"):

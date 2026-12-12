@@ -450,3 +450,116 @@ def build():
             0.134,
         )
     bake("solTrace8")
+    # The mother tree's hollow and glowing cambium.
+    for i in range(9):
+        p = radial(i * tau / 9)
+        q = p * 0.423 + up * (0.97 - 0.47 * p.z)
+        shaft(p * 0.56, q, 0.174, pick(oak), 7, 0.102)
+        shaft(p * 0.562 + up * 0.235, p * 0.97 + up * 0.046, 0.142, oak[2], 7, 0.047)
+        gem(q, 0.078, 0.123, "ff8732")
+    gem((0, 0.65, 0), 0.228, 0.414, "ffb63a")
+    bake("rookTrace4")
+    table()
+    for i in range(4):
+        x = (i - 1.5) * 0.307
+        post(x, 0.72, 0, 0.262, 0.102, "af623c", 0.146)
+        post(x, 0.978, 0, 0.26, 0.022, "639b4b")
+        for k in range(3):
+            p = radial(k * 2.09)
+            shaft(
+                V((x, 1.02, 0)), V((x, 1.155, 0)) + p * 0.157, 0.057, "8fbd63", 6, 0.01
+            )
+        gem((x, 1.282, 0), 0.074, 0.102, ["d95178", "d89945", "856ac7", "dc94a5"][i])
+    bake("miraTrace9")
+    for i in range(8):
+        angle = i * tau / 8
+        p = radial(angle)
+        vein = p.cross(up)
+        shaft((0, 0.08, 0), p * 0.808 + up * 0.254, 0.019, "e2bf5a")
+        for j in range(1, 7):
+            q = p * (j * 0.111) + up * (0.08 + j * 0.023)
+            for s in [-1, 1]:
+                shaft(
+                    q,
+                    q + p * 0.135 + vein * (s * (0.191 - j * 0.018)) + up * 0.078,
+                    0.047,
+                    "619337" if j % 2 else "aac753",
+                    5,
+                    0.005,
+                )
+    bake("kestTrace6")
+    frame(1.673)
+    for y in [0.214, 0.858]:
+        box((0, y, 0), (1.155, 0.072, 0.366), oak[2])
+        for i in range(4):
+            bottle(
+                (i - 1.5) * 0.243,
+                y + 0.038,
+                0.023,
+                ["357c82", "5377c4", "75b380", "a56345"][i],
+                1 - i * 0.034,
+            )
+    bake("fennTrace9")
+    for i in range(4):
+        x = (i - 1.5) * 0.282
+        h = 0.763 + 0.177 * (i % 3)
+        post(x, 0, 0, h, 0.177, "90c2e3")
+        gem((x, h, 0), 0.178, 0.281, "afe9eb")
+        for j in range(3):
+            box(
+                (x, 0.26 + j * 0.172, 0.182),
+                (0.148, 0.039, 0.02),
+                ink,
+                0,
+                (-1) ** j * 0.413,
+            )
+    for x in [-0.682, 0.682]:
+        post(x, 0, 0.356, 0.231, 0.14, brass)
+        gem((x, 0.307, 0.356), 0.097, 0.168, "ff9032")
+    bake("varaTrace4")
+    frame(1.688)
+    for y in [0.151, 0.853]:
+        box((0, y, 0), (1.135, 0.067, 0.421), oak[3])
+        for i in range(6):
+            x = (i - 2.5) * 0.158
+            box(
+                (x, y + 0.306, 0),
+                (0.137, 0.528, 0.385),
+                [ink, "7e4032", "356969"][i % 3],
+            )
+            for h in [0.132, 0.452]:
+                box((x, y + h, 0.195), (0.137, 0.048, 0.016), brass)
+    bake("varaTrace9")
+    for i in range(17):
+        p = radial(i * 2.4) * (0.082 + 0.025 * i)
+        q = p * 1.365 + up * (1.021 + 0.291 * sin(i))
+        shaft(p, q, 0.024, "98ac4d")
+        for k in range(3):
+            oval(q + radial(k * tau / 3) * 0.052, 0.055, 0.04, 0.04, "8fb2ef")
+    bake("orenTrace6")
+    for x in [-0.297, 0.269]:
+        for n in range(7):
+            p = V((x, 0.112, n * 0.216 - 0.643))
+            shaft(p, p + up * 0.216, 0.119, "559733", 6, 0.018)
+            oval(p + up * 0.264, 0.103, 0.112, 0.109, "ddcd80")
+    for z in [-0.91, 0.91]:
+        post(0, 0, z, 0.875, 0.081, oak[2])
+        box((0, 0.727, z), (0.468, 0.228, 0.075), "e3c86b")
+    bake("orenTrace9")
+    for x in [-0.565, 0.565]:
+        post(x, 0, 0, 1.28, 0.087, brass)
+        post(x, 1.28, 0, 0.26, 0.073, brass, 0.218)
+        gem((x, 1.573, 0), 0.129, 0.263, "ffb830")
+    band(0, 1.14, 0, 0.404, brass, 0.073, True)
+    post(0, 0, 0, 0.817, 0.181, "dbb697")
+    gem((0, 1.152, 0), 0.156, 0.25, "ffd674")
+    bake("solTrace4")
+    for i in range(4):
+        post(0, i * 0.167, 0, 0.164, 0.717 - i * 0.101, "a5805e")
+    for i in range(6):
+        p = radial(i * tau / 6) * 0.365
+        post(p.x, 0.662, p.z, 0.831, 0.034, brass)
+    post(0, 1.479, 0, 0.366, 0.548, "3c7f7a", 0.039)
+    post(0, 0.656, 0, 0.148, 0.337, brass)
+    gem((0, 1.056, 0), 0.273, 0.331, "ffd05a")
+    bake("solTrace9")

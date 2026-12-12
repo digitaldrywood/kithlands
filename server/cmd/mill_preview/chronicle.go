@@ -109,7 +109,13 @@ func (d storyDef) location(i int) point {
 		return d.Points[4].add(point{3, -2})
 	case fieldwork, sentinel, restoration, homecoming:
 		offsets := []point{{-2, -2}, {0, 0}, {-3, 2}, {3, 3}}
-		return d.Points[d.Chronicle.Route[i-fieldwork]].add(offsets[i-fieldwork])
+		room := d.Chronicle.Route[i-fieldwork]
+		// In the arrival square, leave the opening task accessible even
+		// after the last delivery has been set up.
+		if i == homecoming && room == 0 {
+			return d.Points[room].add(point{2.7, -1.15})
+		}
+		return d.Points[room].add(offsets[i-fieldwork])
 	default:
 		return d.Points[i]
 	}
