@@ -77,3 +77,19 @@ KIN_ONLY=vara,brin /Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --fa
 godot --headless --path godot --import
 godot --headless --path godot --script "$PWD/art/check_expressions.gd"
 ```
+
+## December 12 Kest and Oren
+
+[Matched neutral portraits](proofs/expedition-faces/kest-oren.webp) show Kest before and after, then Oren before and after. Kest has a stronger keratin hook and small feather layers at the temples. Oren's side roots cover the smooth patch between the antler and cheek. Both keep their original face proportions and gaze channels.
+
+[Helmet and expression comparison](proofs/expedition-faces/kest-oren-fittings.webp) uses the same row order. Columns show rest, half blink, full blink, focus with a rightward glance and equipped headgear. The old blink compressed the pupil into a line. Closing folds now cover the round eye. Kest's amber iris markings travel with the pupil. Oren's bark eyelid stays attached during a glance.
+
+The last iteration adds 52,352 bytes to Kest and 125,152 to Oren. Only Cowl and Expression changed position data. Procedural vertex tint also varied on the body. The two HUD portraits grew by 640 bytes combined. The native Metal studio rendered 45 unhelmeted samples including HUD portraits and 54 fixed equipment and expression samples. The 36 appearance, 27 helmet, three tangent and 27 outfit checks passed. The crown tips can extend beyond these tight crops. Use the wider equipment studio for full helmet outlines. Browser and Android packages were outside this check.
+
+Run the same head study and tests as above with `KIN_ONLY=kest,oren`. The fixed expression studio now covers all nine founders, including a sixth sample combining blink and focus. These samples deliberately set the weights directly so that the same frames can be compared. The separate expression script exercises the animated rig.
+
+```sh
+out=$(mktemp -d "$PWD/client/tmp/eye-review-XXXXXXXX")
+STUDIO_MATRIX=expressions STUDIO_OUT="$out" godot --path godot --script "$PWD/art/fittings.gd" \
+  --resolution 96x96 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+```

@@ -1350,6 +1350,51 @@ def ogre(h, point):
     h.jewel(0, y + 0.181, 0.127, 0.021, k.gem)
 
 
+def wild_lids(h, side, center, rim, rise, tint, eye, brow_start):
+    """Upper and lower folds share a curved closing line at full blink."""
+    cx, cy, cz = center
+    blink = motion.targets(h, "Blink")
+    focus = motion.targets(h, "Focus")
+    # The moving folds cover the globe. Retract it into the socket
+    # during closure while keeping the pupil round at half blink.
+    for i in range(eye, brow_start):
+        blink[i] = V((0, 0.007, 0))
+    for top in (True, False):
+        previous = []
+        prev_shifts = []
+        sign = 1 if top else -1
+        for row in range(5):
+            t = row / 4
+            points = []
+            shifts = []
+            for i in range(17):
+                u = i / 8 - 1
+                arch = 1 - 0.98 * u * u
+                x = side * (cx + 0.033 * u)
+                # Anchor the outside of the fold under the brow. Curve the
+                # free edge around the globe instead of sliding a flat panel.
+                y = cy + u * 0.003 + sign * (rise + (1 - t) * 0.009) * arch
+                if top:
+                    y -= 0.003 * t * arch
+                z = cz + arch * (rim + 0.004 * t) - 0.005 * (1 - t) ** 2
+                points.append((x, y + sign * 0.0004, z))
+                shifts.append((t * arch, t * (cy + u * 0.003 - 0.002 * arch - y)))
+            if previous:
+                dye = tint if row < 4 else deep
+                for j in range(16):
+                    quad = [previous[j], previous[j + 1], points[j + 1], points[j]]
+                    h.face(dye, *(reversed(quad) if top == (side > 0) else quad))
+                for line, offsets in [(previous, prev_shifts), (points, shifts)]:
+                    for p, (weight, dz) in zip(line, offsets):
+                        index = h.lookup[tuple(p), dye]
+                        blink[index] = V(
+                            (0, -0.005 * weight, dz - sign * 0.0005 * weight)
+                        )
+                        focus[index] = V((0, -0.001 * weight, -sign * 0.0015 * weight))
+            previous = points
+            prev_shifts = shifts
+
+
 def beak(h, point):
     k = h.k
     y = k.head
@@ -1406,9 +1451,9 @@ def beak(h, point):
     h.loft(
         "c3843a",
         [
-            (0, y + 0.026, 0.173, 0.001, 0.002),
-            (0, y + 0.04, 0.18, 0.007, 0.007),
-            (0, y + 0.05, 0.181, 0.011, 0.011),
+            (0, y + 0.026, 0.17, 0.001, 0.002),
+            (0, y + 0.04, 0.183, 0.007, 0.007),
+            (0, y + 0.05, 0.185, 0.011, 0.011),
             (0, y + 0.058, 0.175, 0.021, 0.021),
             (0, y + 0.065, 0.153, 0.031, 0.045),
             (0, y + 0.076, 0.136, 0.041, 0.062),
@@ -1421,8 +1466,8 @@ def beak(h, point):
     )
     for i in range(base, motion.mark(h)):
         x, depth, z = h.vertices[i] + h.pivot
-        tip = exp(-(((z - y - 0.028) / 0.032) ** 2))
-        shade = (1 - 0.85 * tip) * (1 - abs(x) * 6 + 0.035 * sin(depth * 535))
+        tip = exp(-(((z - y - 0.035) / 0.042) ** 2))
+        shade = (1 - 0.96 * tip) * (1 - abs(x) * 6 + 0.035 * sin(depth * 535))
         r, g, b, a = h.colors[i]
         h.colors[i] = r * shade, g * shade, b * shade, a
     for s in [-1, 1]:
@@ -1458,41 +1503,24 @@ def beak(h, point):
                 )
         eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.0255, 0.02, 16)
-        h.ball("bc6e23", s * 0.056, y + 0.129, 0.103, 0.023, 0.019, 0.021, 18)
+        h.ball("bc6e23", s * 0.056, y + 0.129, 0.104, 0.023, 0.019, 0.02, 16)
         pupil = motion.mark(h)
-        h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.0139, 0.0135, 0.009, 16)
-        h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0024, 0.0024, 0.0024, 7)
-        iris_end = motion.mark(h)
-        for i in range(14):
-            a = tau * i / 14
+        h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.012, 0.0121, 0.009, 16)
+        h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0032, 0.0032, 0.0022, 7)
+        # Short rays of amber stop at the pupillary border. They travel
+        # with the eye instead of scoring the pupil during a glance.
+        for i in range(12):
+            a = tau * i / 12
             h.thread(
-                k.iris,
+                k.iris if i % 3 else "754021",
                 [
-                    (s * 0.056 + r * cos(a), y + 0.129 + r * 0.9 * sin(a), d)
-                    for r, d in [(0.011, 0.122), (0.015, 0.1195), (0.02, 0.1135)]
+                    (s * 0.055 + r * cos(a), y + 0.128 + r * 0.87 * sin(a), d)
+                    for r, d in [(0.013, 0.12), (0.016, 0.1187), (0.021, 0.112)]
                 ],
-                [0.00067, 0.0011, 0.00022],
+                [0.0002, 0.00068, 0.00012],
                 4,
             )
-        # A feathered upper lid wraps around the eye and throws a
-        # narrow shadow across the upper rim of the amber iris.
-        h.sweep(
-            deep,
-            [
-                (s * x, y + v, z)
-                for x, v, z in [
-                    (0.025, 0.126, 0.099),
-                    (0.034, 0.138, 0.111),
-                    (0.052, 0.144, 0.119),
-                    (0.068, 0.144, 0.114),
-                    (0.081, 0.137, 0.105),
-                    (0.088, 0.13, 0.098),
-                ]
-            ],
-            [0.001, 0.003, 0.0045, 0.004, 0.0028, 0.0008],
-            6,
-            2,
-        )
+        iris_end = motion.mark(h)
         brow_start = motion.mark(h)
         for i in range(4):
             h.petal(
@@ -1505,6 +1533,24 @@ def beak(h, point):
         motion.eyes(
             h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034)
         )
+        wild_lids(
+            h, s, (0.056, y + 0.128, 0.104), 0.017, 0.014, "36432c", eye, brow_start
+        )
+        # Layer small dark coverts under the crest and across the temple.
+        for j in range(8):
+            t = j / 7
+            h.petal(
+                (s * 0.083, y + 0.151 + 0.036 * t, 0.08 - 0.056 * t),
+                (
+                    s * 0.125,
+                    y + 0.113 + 0.049 * t + 0.007 * sin(j * 4),
+                    0.021 - 0.101 * t,
+                ),
+                0.013,
+                k.dark if j % 3 else k.main,
+                normal=V((s, 0.05, 0.16)),
+                curve=0.009,
+            )
         # Orbital feather tracts follow the round socket, with a dark
         # malar stripe and a narrow cream edge swept over the cheek.
         for j in range(13):
@@ -1692,7 +1738,7 @@ def grove(h, point):
                 a = tau * j / 32
                 twist = 0.0015 * sin(a * 3 + s) + 0.0008 * sin(7 * a + ring)
                 x = (0.032 + ring * 0.008 + twist) * cos(a)
-                height = (0.012 + ring * 0.004 + twist) * sin(a)
+                height = (0.014 + ring * 0.004 + twist) * sin(a)
                 seam.append(
                     (
                         s * (0.053 + x),
@@ -1707,28 +1753,12 @@ def grove(h, point):
                 weights.append(0.0029 + 0.0008 * ring + 0.0013 * sin(3 * a + s + ring))
             h.thread([grain, bark, grain][ring], seam, weights, 5)
         eye = motion.mark(h)
-        h.ball("c3a659", s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
+        h.ball("d7ac5c", s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
         pupil = motion.mark(h)
-        h.ball("637429", s * 0.053, y + 0.15, 0.165, 0.012, 0.011, 0.005, 12)
-        h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0081, 0.0088, 0.004, 12)
-        h.ball(ivory, s * 0.053 - 0.003, y + 0.155, 0.171, 0.002, 0.002, 0.0015, 6)
-        # The bark follows the hollow as a lid, not a separate painted disc.
-        h.sweep(
-            bark,
-            [
-                (s * x, y + v, z)
-                for x, v, z in [
-                    (0.025, 0.15, 0.157),
-                    (0.041, 0.157, 0.166),
-                    (0.054, 0.159, 0.168),
-                    (0.07, 0.159, 0.164),
-                    (0.08, 0.153, 0.156),
-                ]
-            ],
-            [0.0007, 0.0028, 0.0031, 0.0028, 0.0008],
-            6,
-            3,
-        )
+        h.ball("36482b", s * 0.053, y + 0.151, 0.165, 0.016, 0.014, 0.005, 12)
+        h.ball("8e9734", s * 0.053, y + 0.151, 0.166, 0.014, 0.013, 0.005, 14)
+        h.ball(deep, s * 0.053, y + 0.151, 0.169, 0.0091, 0.0096, 0.004, 14)
+        h.ball(ivory, s * 0.053 - 0.004, y + 0.155, 0.172, 0.0027, 0.0027, 0.0026, 6)
         brow_start = motion.mark(h)
         for i in range(4):
             h.sweep(
@@ -1744,6 +1774,24 @@ def grove(h, point):
         motion.eyes(
             h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046)
         )
+        wild_lids(h, s, (0.053, y + 0.151, 0.157), 0.011, 0.011, bark, eye, brow_start)
+        # The temple roots grow from two uneven forks at the ear.
+        for j in range(7):
+            t = j / 6
+            turn = 0.017 * sin(j * 3.4)
+            h.sweep(
+                grain if j in (2, 6) else bark,
+                [
+                    (s * 0.092, y + 0.067, -0.064 + t * 0.117),
+                    (s * 0.14, y + 0.122 + turn, -0.092 + t * 0.168),
+                    (s * 0.154, y + 0.179 + turn, -0.076 + t * 0.138),
+                    (s * 0.149, y + 0.229, -0.059 + t * 0.125),
+                    (s * 0.124, y + 0.282 + turn, -0.026 + t * 0.067),
+                ],
+                [0.005, 0.015, 0.017, 0.011, 0.001],
+                6,
+                2,
+            )
         h.strands = {bark, grain}
         for j in range(3):
             h.sweep(

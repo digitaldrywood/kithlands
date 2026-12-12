@@ -51,7 +51,7 @@ func run() -> void:
 			continue
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix in ["materials", "grades", "motion", "action", "release", "armor"]:
+		if matrix in ["materials", "grades", "motion", "action", "release", "armor", "expressions"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in (
@@ -207,6 +207,10 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 				model.attire.refresh(gear, card.role, card.title, starter)
 				_check_mounts(model, label, gear)
 				await _capture("%s-L%d-R%d" % [label, level, rarity])
+		model.free()
+		return
+	if matrix == "expressions":
+		await _expressions(model, label, starter)
 		model.free()
 		return
 	if matrix == "materials":
@@ -612,3 +616,28 @@ func _elbow(model: Node3D, label: String, starter: Dictionary) -> void:
 		camera.position = center + Vector3(4.6, .4, -.9)
 		camera.look_at(center)
 		await _capture("%s-%02d" % [label, f])
+
+
+# STUDIO_MATRIX=expressions compares one representative of each ancestry
+# at fixed morph weights. check_expressions.gd tests the animated controller.
+func _expressions(model: Node3D, label: String, starter: Dictionary) -> void:
+	model.set_process(false)
+	model.rotation.y = -.38
+	camera.size = .59 * model.rig.scale.y
+	var center: Vector3 = Vector3.UP * 1.70 * model.rig.scale.y
+	camera.position = center + Vector3(0, .61, 5)
+	camera.look_at(center)
+	await _capture(label + "-gear")
+	model.attire.refresh([], starter.role, starter.title, starter)
+	var eyes := model.rig.find_child("Expression", true, false) as MeshInstance3D
+	for sample in [
+		["starter", 0., 0., 0.],
+		["half", .5, 0., 0.],
+		["blink", 1., 0., 0.],
+		["focus", 0., 1., 1.],
+		["squint", 1., 1., 0.],
+	]:
+		eyes.set("blend_shapes/Blink", sample[1])
+		eyes.set("blend_shapes/Focus", sample[2])
+		eyes.set("blend_shapes/GlanceRight", sample[3])
+		await _capture(label + "-" + sample[0])
