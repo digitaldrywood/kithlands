@@ -26,6 +26,11 @@ type councilCard struct {
 }
 
 func (f *fieldSession) conversation() *councilCard {
+	// Walking past a resident on the way to a selected site must not
+	// offer that resident’s answers. interact clears pending on arrival.
+	if f.pending != "" {
+		return nil
+	}
 	d := f.story(f.soloID())
 	if c := f.fellowCard(d); c != nil {
 		return c

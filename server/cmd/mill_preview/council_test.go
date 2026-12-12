@@ -18,6 +18,9 @@ func TestResidents(t *testing.T) {
 			}
 			pulse(f, fieldCommand{Action: "use:" + d.stepID(-2)})
 			waitFor(t, f, func() bool { return f.conversation() != nil })
+			if f.pending != "" || !f.near(f.place(d.stepID(-2))) {
+				t.Fatal("a passerby interrupted the walk to the council hall")
+			}
 			c := f.conversation()
 			if c.Reward == "" || len(c.Replies) != 3 || c.Solved {
 				t.Fatal("incomplete council", c)
