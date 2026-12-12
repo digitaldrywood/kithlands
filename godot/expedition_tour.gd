@@ -341,9 +341,11 @@ func adventure() -> void:
 			await shot("mobile")
 			await key(KEY_ESCAPE)
 			continue
-		if id in ["belfry", "hound"] or id.begins_with("return:"):
+		if id in ["belfry", "hound", "rescue"] or id.begins_with("return:"):
 			var resolved: bool
-			if id.begins_with("return:"):
+			if id == "rescue":
+				resolved = await rescue()
+			elif id.begins_with("return:"):
 				resolved = await return_contract(id.trim_prefix("return:"))
 			else:
 				resolved = await defeat(id)
@@ -351,9 +353,6 @@ func adventure() -> void:
 				push_error("Unfinished encounter " + id + " " + game.state.message)
 				get_tree().quit(1)
 				return
-			continue
-		if id == "rescue":
-			await rescue()
 			continue
 		if id.begins_with("harvest:"):
 			id = id.trim_prefix("harvest:")
@@ -492,16 +491,21 @@ func defeat(id: String) -> bool:
 
 # Follow the same objective command offered by the journal. Keep gathering
 # uninterrupted and re-evaluate the selected enemy when a warden falls.
-func rescue() -> void:
+func rescue() -> bool:
 	var last := ""
 	var seen := {}
-	for tick in 1650:
+	# A whole return voyage can outlast the initial rescue. Bound each
+	# objective independently and report a nonzero exit if it stalls.
+	var since := 0
+	for tick in 6000:
+		if tick - since > 1000:
+			break
 		var state: Dictionary = game.state
 		var mission: Dictionary = state.frontier
 		if mission.done:
 			await pause(1)
 			await shot("home")
-			return
+			return true
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		if not mission.active:
@@ -522,6 +526,7 @@ func rescue() -> void:
 			await act(state)
 		elif not state.gathering:
 			if last != mission.next_site:
+				since = tick
 				last = mission.next_site
 				await shot(last)
 				if last == "cf01":
@@ -541,6 +546,7 @@ func rescue() -> void:
 			await shot("work-" + state.gathering)
 		await pause(.47)
 	push_error("Unfinished expedition at " + last)
+	return false
 
 
 func choose_classes() -> void:
