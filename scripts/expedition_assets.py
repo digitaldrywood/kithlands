@@ -81,7 +81,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reef_current reef_light region ribbon_kelp river selection shoal turntable wild_falls",
+        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reef_current reef_light region ribbon_kelp river selection shoal surge turntable wild_falls",
     ),
 ]
 
@@ -122,7 +122,8 @@ def inventory():
         if expected_hash and digest != expected_hash:
             raise ValueError(f"Review upstream license and checksum for {key}")
         if (
-            path.suffix not in {".gdshader", ".gdshaderinc", ".txt"}
+            GAME in path.parents
+            and path.suffix not in {".gdshader", ".gdshaderinc", ".txt"}
             and not Path(str(path) + ".import").is_file()
         ):
             raise ValueError(f"Missing import settings for {key}")
@@ -140,6 +141,8 @@ def inventory():
             "bytes": path.stat().st_size,
         }
 
+    # The HTML arrival art ships next to the PCK and bypasses the Godot importer.
+    add(ROOT / "art/web/kingfisher.webp", "godot/expedition_tour.gd")
     for folder, ext, source, names in GROUPS:
         for stem in names.split():
             add(GAME / folder / f"{stem}.{ext}", source)

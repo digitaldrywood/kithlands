@@ -10,33 +10,50 @@ $GODOT_HEAD_INCLUDE
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08101b;color:#eadbc3}
 canvas{display:block;position:fixed;inset:0;max-width:100vw;max-height:100vh;outline:none;touch-action:none}
-main{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 42%,#183044,#070d16 82%);transition:opacity .35s}
-section{width:min(1080px,95vw,190vh);border-block:1px solid #816240;padding:1.2vmin 0}
-header{display:grid;align-content:center;height:min(32vh,31vw);background:url(kingfisher.svg) center / 100% 100% no-repeat;padding-left:5%;text-shadow:0 3px 12px #000}
-h1{font:normal min(6.3vw,12vh,78px) Georgia,serif;letter-spacing:.055em;color:#ffe1a3;margin:.28em 0;text-transform:uppercase}
-small{font:600 min(1.6vw,3vh,18px) system-ui,sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#deb878}
-footer{display:grid;grid-template-columns:clamp(44px,9vmin,72px) 1fr;align-items:center;gap:2vmin;padding:3vmin 5%}
-img{display:block;width:100%}
-p,button{font:500 clamp(14px,2vmin,19px) system-ui,sans-serif;margin:0}
-progress{display:block;width:100%;height:7px;margin-top:1em;appearance:none;border:0;background:#243345;accent-color:#efc07a}
-progress::-webkit-progress-bar{background:#243345}
+main{position:fixed;inset:0;isolation:isolate;background:#090f19;transition:opacity .35s}
+main::before,main::after{content:"";position:absolute;inset:0;z-index:-1}
+main::before{left:32%;background:url(kingfisher.webp) center/cover}
+main::after{background:linear-gradient(90deg,#090f19 32%,#0b121fc7 41%,transparent 64%),linear-gradient(transparent 58%,#070e19ee 98%)}
+section{display:flex;flex-direction:column;justify-content:center;position:absolute;inset:6% 6% 9%}
+header{margin-bottom:7vh}
+h1{font:normal min(7vw,12vh) Georgia,serif;letter-spacing:.045em;color:#ffe5ae;margin:.2em 0;text-transform:uppercase;text-shadow:0 3px 14px #090909}
+small{display:flex;align-items:center;gap:1em;font:600 clamp(11px,1.1vw,17px) system-ui,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:#e1bc7a}
+small::before{content:"";width:.6em;height:.6em;transform:rotate(45deg);border:1px solid #ecc178;box-shadow:inset 0 0 0 2px #141820;background:#ecc178}
+footer{position:absolute;bottom:0;width:100%;font:500 clamp(14px,2vmin,19px) system-ui,sans-serif}
+p{margin:0}
+#amount{font-variant-numeric:tabular-nums;color:#ffde9b;float:right}
+#hint{max-width:32ch;line-height:1.5;font:clamp(15px,1.55vw,22px)/1.45 Georgia,serif;color:#d7cbb7;text-wrap:balance}
+progress{display:block;width:100%;height:5px;margin-top:1em;appearance:none;border:0;background:#39404b;accent-color:#efc07a}
+progress::-webkit-progress-bar{background:#39404b}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#a5642d,#f7d38a)}
 progress::-moz-progress-bar{background:#efc07a}
-button{cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border-radius:5px;padding:.6em 1.2em;background:#182d3f;margin-top:.6em}
+progress:indeterminate{opacity:.75;animation:breathe 1.5s ease-in-out alternate infinite}
+@keyframes breathe{from{opacity:.4}to{opacity:1}}
+button{font:inherit;cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border-radius:5px;padding:.6em 1.2em;background:#182d3f;margin-top:.6em}
 [hidden]{display:none}
-@media(prefers-reduced-motion:reduce){main{transition:none}}
+@media(max-aspect-ratio:6/5){
+ main::before{left:0;top:11%;bottom:12%;background-position:50% center}
+ main::after{background:linear-gradient(#090f19 11%,transparent 34%,transparent 60%,#090f19 88%)}
+ section{justify-content:flex-start;inset:5% 6% 6%}
+ h1{font-size:min(12vw,8vh)}
+ #hint{display:none}
+}
+@media(max-height:460px){#hint{display:none}section{bottom:6%}}
+@media(prefers-reduced-motion:reduce){main{transition:none}progress:indeterminate{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Kithlands expedition"></canvas>
 <main id="arrival">
 <section>
-<header><small>Expedition</small><h1>Kithlands</h1></header>
-<footer><img alt="" src="compass.svg"><div>
+<header><small>Expedition</small><h1>Kithlands</h1>
+<p id="hint">Select a party portrait to take the lead. Your previous hero keeps fighting alongside you.</p></header>
+<footer>
+<span id="amount" aria-hidden="true"></span>
 <p id="message" role="status">Preparing your journey…</p>
 <progress aria-label="Game download" id="download"></progress>
 <button id="retry" hidden onclick="location.reload()">Try again</button>
-</div></footer>
+</footer>
 </section>
 </main>
 <script src="$GODOT_URL"></script>
@@ -45,9 +62,18 @@ const arrival = document.getElementById('arrival');
 const retry = document.getElementById('retry');
 const message = document.getElementById('message');
 const meter = document.getElementById('download');
+const amount = document.getElementById('amount');
 let started = false;
+let preparing = false;
+function prepare(text) {
+    preparing = true;
+    amount.textContent = '';
+    meter.removeAttribute('value');
+    meter.setAttribute('aria-label', 'Scene preparation');
+    message.textContent = text;
+}
 const slow = setTimeout(() => {
-    message.textContent = 'Still waiting for the expedition. You can keep waiting or try again.';
+    prepare('This is taking longer than usual. Wait here or try again.');
     retry.hidden = false;
 }, 45000);
 window.kithlandsReady = () => {
@@ -62,6 +88,7 @@ window.kithlandsReady = () => {
 function failed(error) {
     console.error(error);
     clearTimeout(slow);
+    amount.textContent = '';
     meter.hidden = true;
     message.textContent = 'Could not open Kithlands. Check your connection and WebGL 2 support.';
     retry.hidden = false;
@@ -80,14 +107,18 @@ try {
     if (missing.length) throw Error(missing.join(', '));
     engine.startGame({
         onProgress(current, total) {
-            if (!total || started) return;
+            if (!total || started || preparing) return;
+            if (current >= total) {
+                prepare('Preparing the landscape…');
+                return;
+            }
             meter.max = total;
             meter.value = current;
-            message.textContent = current >= total ? 'Preparing the landscape…' :
-                'Loading the expedition   ·   ' + Math.floor(current * 100 / total) + '%';
+            message.textContent = 'Loading the expedition…';
+            amount.textContent = Math.floor(current * 100 / total) + '%';
         }
     }).then(() => {
-        if (!started) message.textContent = 'Opening your adventures…';
+        if (!started && retry.hidden) prepare('Opening your adventures…');
     }).catch(failed);
 } catch (error) {
     failed(error);

@@ -96,7 +96,7 @@ if [[ "$mode" != mac ]]; then
   cp scripts/expedition.html "$out/game/expedition.html"
   cp godot/type/OFL.txt "$out/web/Cinzel-OFL.txt"
   cp godot/icons/compass.svg "$out/web/compass.svg"
-  cp godot/icons/alden_land.svg "$out/web/kingfisher.svg"
+  cp art/web/kingfisher.webp "$out/web/kingfisher.webp"
   printf '\nhtml/custom_html_shell="res://expedition.html"\n' >> "$out/game/export_presets.cfg"
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
   # Keep the original bytes available for clients making range requests.
