@@ -450,6 +450,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	phase := fieldPhase{Name: spec.Cast, Radius: 2.35, Windup: 1.6, Frequency: 3, Interval: spec.Interval}
+	native := f.natives[e.ID]
+	if native != nil {
+		if f.Contract.owns(e.ID) {
+			native = nil
+		} else {
+			phase.Name, phase.Windup, phase.Radius = native.Cast, native.Windup, native.Radius
+		}
+	}
 	for index, p := range spec.Phases {
 		if 100*float64(e.HP) <= p.Threshold*float64(e.MaxHP) {
 			phase = p
@@ -491,6 +499,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	pos := f.Members[victim]
 	heavy := e.Remaining > 0
 	if heavy {
+		if native != nil && native.habitat.Motion == "surge" && e.Cast == native.Cast {
+			f.surge(e, native, dt)
+		}
 		e.Remaining = max(0, e.Remaining-dt)
 		if e.Remaining > 0 {
 			return
@@ -521,12 +532,21 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
 			}
 		}
-		if resonant && !echo && caught >= 2 {
+		if native != nil {
+			f.finishNative(e, native, cast, caught)
+		} else if resonant && !echo && caught >= 2 {
 			f.aftershock(e)
 		}
 		return
 	} else {
 		e.Timer -= dt
+		if native != nil && e.Hits == 0 && e.dist(pos) <= native.Reach && f.mesh.clear(e.point, pos) {
+			// Open with a dodgeable tell rather than a free melee hit.
+			e.Hits = 2
+			e.markCast(phase.Name, phase.Windup, phase.Radius, pos)
+			f.Progress.Message = native.habitat.Warning
+			return
+		}
 		if e.dist(pos) > 1.55 || !f.mesh.clear(e.point, pos) {
 			if e.Bind > 0 {
 				e.Status = "Rooted"
@@ -545,10 +565,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if resonant {
 				f.Progress.Message = f.rules.Resonance.Warning
 			}
-			e.fieldCast = fieldCast{phase.Name, phase.Windup, phase.Windup}
-			pos = f.windupPoint(e, phase.Name, pos)
-			e.AOEX, e.AOEZ, e.Radius = pos.X, pos.Z, phase.Radius
-			e.Status = "Casting"
+			e.markCast(phase.Name, phase.Windup, phase.Radius, f.windupPoint(e, phase.Name, pos))
 			return
 		}
 	}

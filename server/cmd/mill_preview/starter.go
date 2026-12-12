@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Habitat                   *storyHabitat
 	Project                   *townProject `json:"-"`
 	Wayside                   *wayside     `json:"-"`
 	Detour                    *detourPlan
@@ -137,6 +138,9 @@ func (f *fieldSession) initStories(dir string) error {
 		}
 		seen[d.ID] = true
 		if err = f.extendStory(&d, chronicles[d.ID]); err != nil {
+			return err
+		}
+		if err = f.installHabitat(d); err != nil {
 			return err
 		}
 		center := point{-300 - 100*float64(i), 0}

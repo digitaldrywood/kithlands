@@ -154,6 +154,7 @@ func (f *fieldSession) envoy(d storyDef, v *fieldFrame, s fieldSite) {
 	}
 	c := d.Chronicle
 	v.Envoy = &fieldEnemy{point: p, ID: d.stepID(sentinel), Name: c.Guard, Kind: c.Foe, Livery: c.Livery, HP: 1, MaxHP: 1, Phase: 1}
+	f.nativeAppearance(v.Envoy)
 }
 
 func (f *fieldSession) helpedStage(stage contractStage) bool {

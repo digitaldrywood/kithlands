@@ -11,10 +11,10 @@
   },
   "rook": {
     "voice":"Seta’s tally",
-    "clue":"The Tollman took a basket for every lost hearth. We can break the scales, or mark a safe planting bed for each family he was trying to feed.",
+    "clue":"The Tollman keeps each basket warm under his tail. We can drive him off or show him a bed of warm ash for every family.",
     "offer":"Lay out hearth plots with the Tollman",
-    "result":"The Tollman tips his scales. In the last basket a seed stirs, warm as the brick under a new hearth.",
-    "ally":"The Tollman opens his old firebreak. One surge of ash slips past the orchard.",
+    "result":"The great newt noses a basket into each bed. In the last one a seed stirs, warm as the brick under a new hearth.",
+    "ally":"The Tollman sweeps his tail across the firebreak. One surge of ash slips past the orchard.",
     "watch":"The kiln keepers reserve a piece of amber for each successful patrol.",
     "room":8, "aid":"Cover the Tollman’s firebreak",
     "trial":{"kind":"trail","title":"A plot for every hearth","task":"Lay a continuous bed through the ash. Visit every empty tile once.","tint":"ff8650","start":"@....####.......####.....","goal":"","mastery":5}
@@ -51,7 +51,7 @@
   },
   "fenn": {
     "voice":"Kes’s glass slide",
-    "clue":"Glassback follows the gleam from the green bottles. We could scrape it off the crate or shade the nursery and let it drift out with the tide.",
+    "clue":"Glassback follows the gleam from the green bottles. We can lure the mantis away or shade the nursery and let it drift out with the tide.",
     "offer":"Darken the reef for Glassback",
     "result":"Glassback drifts into deep water with a last curl of green. The false labels float up in one sheet.",
     "ally":"Glassback seals the widest crack. A smaller spill spreads under the nets.",

@@ -16,12 +16,19 @@
   },
   {
     "id": "rook",
+    "habitat": {"model": "kiln_newt", "motion": "vent", "warning": "Leave the ring, then back away from the newt", "recovery": 0.85, "pulse": {"name": "Cooling crust", "radius": 2.05, "windup": 1.65},
+      "encounters": [
+        {"step": 1, "variant": "hatchling", "name": "Cinderling", "cast": "Ash puff", "radius": 1.65, "windup": 2.05, "reach": 3.6},
+        {"step": 3, "variant": "hunter", "name": "Bellows Newt", "cast": "Coal spit", "radius": 2.05, "windup": 1.8, "reach": 4.25},
+        {"step": 7, "variant": "guardian", "name": "The Cinder Tollman", "cast": "Molten seed", "radius": 2.4, "windup": 1.75, "reach": 4.5}
+      ]
+    },
     "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Ash Nursery", "mode": "dials", "pattern": [2, 1, 1], "controls": ["Ash", "Soil", "Coal"], "hint": "Layer two scoops of ash with one of soil and a single coal.", "finish": "Nine blackened pits split. The orchard smells of apples again.", "reward": "apple"},
     "workshop": {"x": -1, "z": 0, "name": "Emberworks", "merchant": "Kilnhand Cora", "bench": "Cinder anvil", "station": "forge", "layout": {"counter": {"x": 2.07, "z": 1.06}, "cot": {"x": 1.6, "z": -2.4}, "bench": {"x": -2.83, "z": -0.54}}},
     "hall": {"name": "Coal Shrine", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "Ashfall Orchard",
-    "intro": "The robbers left us a row of black trees. Three coals still glow in the roots. If I can carry a spark to the mother tree, we may see another harvest.",
-    "steps": [["treasure", "Find the ember jar", "A cracked clay vessel, still warm. One coal glows inside."], ["slime", "Burn away the ash jelly", "The second coal rolls free. Something moved in the canopy."], ["flower", "Gather a coal from the last bloom", "Three embers. Now I need the orchard brazier."], ["goblin", "Stop the orchard thief", "He drops the copper bellows and flees."], ["altar", "Rekindle the mother tree", "The first green leaf unfolds before the last flame dies."]],
+    "intro": "Three coals kept the mother tree alive through winter. This morning her roots were cold. A trail of little ash prints led from the grate to my empty hearth.",
+    "steps": [["treasure", "Find the ember jar", "One coal in the jar. A second glows under a cinderling’s chin. Watch for a flash in the ash, then step clear of its back."], ["slime", "Drive the cinderling off the coal", "The second coal rolls free. I can smell apple smoke on the last bloom."], ["flower", "Gather a coal from the last bloom", "Three embers. A bellows newt has curled its tail around the brazier."], ["goblin", "Free the brazier from the bellows newt", "The newt slips through the grating. One little ash print stays on the copper."], ["altar", "Rekindle the mother tree", "The first green leaf unfolds before the last flame dies."]],
     "points": [{"x": -25, "z": -23}, {"x": -25, "z": 0}, {"x": 0, "z": 0}, {"x": 25, "z": 0}, {"x": 25, "z": 23}, {"x": 0, "z": -23}],
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]],
     "resident": "Coalkin Ash",
@@ -76,12 +83,19 @@
   },
   {
     "id": "fenn",
+    "habitat": {"model": "reef_mantis", "motion": "surge", "travel": 0.42, "warning": "Leave the ring to strand the mantis", "recovery": 1.2,
+      "encounters": [
+        {"step": 1, "variant": "hatchling", "name": "Tideglass Nymph", "cast": "Bubble skip", "radius": 1.65, "windup": 2.05, "reach": 3.6},
+        {"step": 3, "variant": "hunter", "name": "Prismclaw", "cast": "Riptide snap", "radius": 2.05, "windup": 1.8, "reach": 4.25},
+        {"step": 7, "variant": "guardian", "name": "Glassback", "cast": "Breaking wave", "radius": 2.4, "windup": 1.75, "reach": 4.5}
+      ]
+    },
     "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Bottle Tide", "mode": "sequence", "pattern": [0, 2, 1], "controls": ["Sand", "Glass", "Flame"], "hint": "Pour the sand. Feed the flame. Turn the soft glass.", "finish": "A curl of smoke rises in the glass. You found the maker of the broken bottles.", "reward": "crystal"},
     "workshop": {"x": 0, "z": 1, "name": "The Pearl Distillery", "merchant": "Pearl diver Isa", "bench": "Brine still", "station": "alchemy", "layout": {"counter": {"x": 1.78, "z": -1.69}, "cot": {"x": 2.85, "z": 0.31}, "bench": {"x": -2.83, "z": 0.72}}},
     "hall": {"name": "The Pearl Crucible", "x": -1, "z": 0},
     "name": "Glasshouse Hollow",
     "intro": "I know what’s in the fever draught. I made it. What I don’t know is how someone switched the labels.",
-    "steps": [["treasure", "Sort the discarded vials", "A blue stain on the cork. We will need a mineral binder."], ["slime", "Dissolve the runaway culture", "The glass stops rattling. Now to fetch that binder."], ["ore", "Scrape chalk for the antidote", "It turns violet in the vial. A good sign."], ["bat", "Protect the boiling mixture", "The colour clears. The potion is ready."], ["npc", "Treat the apprentice", "The fever breaks. From now on, we etch the labels into the glass."]],
+    "steps": [["treasure", "Sort the discarded vials", "A blue stain on the cork. A tideglass nymph snaps at its reflection. Swim clear of the ring to leave it stranded."], ["slime", "Shake the tideglass nymph off the vials", "A flake of blue rubs off its claw. Chalk will bind the dye before it reaches the gills."], ["ore", "Scrape chalk for the antidote", "The mixture turns violet. Prismclaw is following the glint of the vial."], ["bat", "Draw Prismclaw away from the antidote", "Prismclaw darts back into the coral. The last fleck of dye settles out."], ["npc", "Treat the apprentice", "The fever breaks. From now on, we etch the labels into the glass."]],
     "points": [{"x": -24, "z": 0}, {"x": 0, "z": 0}, {"x": 0, "z": 24}, {"x": 24, "z": 24}, {"x": 24, "z": 0}, {"x": -24, "z": -24}, {"x": 0, "z": -24}],
     "roads": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1], [0, 5], [5, 6], [6, 1]],
     "resident": "Blower Pip",

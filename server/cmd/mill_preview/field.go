@@ -101,6 +101,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		hp := spec.HP + 12*(p.Level-1)
 		if strings.HasPrefix(p.ID, "origin_") {
 			hp = max(1, int(float64(hp)*f.rules.Origin.Health))
+			if n := f.natives[p.ID]; n != nil {
+				spec.Name = n.Name
+			}
 		}
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
 	}
@@ -514,6 +517,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Model = spec.Model
 			e.Livery = spec.Livery
 		}
+		f.nativeAppearance(&e.fieldEnemy)
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
 	}

@@ -15,7 +15,7 @@
   "choices":[["The children of the orchard","Then every child will know how to grow a hearth.","sunfibre"],["The last kiln keeper","Good. I know how to coax a winter seed through the frost.","starslate"]],
   "rooms":[[0,23],[-25,23]],"roads":[[4,6],[6,7],[7,1]],"route":[6,7,6,4],
   "foe":"goblin","guard":"The Cinder Tollman","livery":"e88442","profession":"Mining","resource":"amber","prop":"ore","trade":"Enchanting","reward":"charm",
-  "steps":[["Find Seta beside the mother tree","“That coal needs a shell. Look for amber in the cracked terraces.”"],["Chip amber from the terrace","A tally of stolen seeds shows through the amber. Someone was taking them by the basket."],["Stop the Cinder Tollman","A hot basket rocks beneath the old scales. Something inside it is growing."],["Seal the living coal in amber","The seed rolls uphill toward the mother tree, melting a path in the ash."],["Set the nursery stone","Red blossoms open on both sides of the path."]]
+  "steps":[["Find Seta beside the mother tree","“That coal needs a shell. Look for amber in the cracked terraces.”"],["Chip amber from the terrace","Each seed is wrapped in a ribbon of shed skin. The old kiln newt we call the Tollman has been keeping them warm."],["Lead the Cinder Tollman off the nest","The great newt retreats. In the basket under its tail a seed opens like an eye."],["Seal the living coal in amber","The seed rolls uphill toward the mother tree, melting a path in the ash."],["Set the nursery stone","Red blossoms open on both sides of the path."]]
  },
  "mira":{
   "title":"The names in the well","speaker":"Rain reader Iris",
@@ -51,7 +51,7 @@
   "choices":[["Use shells to stamp each dose","A patient can feel that mark even in the dark.","riverpearl"],["Tint the glass with a rare herb","Even across the quay, we’ll know which bottle to reach for.","dewheart"]],
   "rooms":[[24,-24]],"roads":[[4,7],[7,6]],"route":[7,6,5,0],
   "foe":"slime","guard":"Glassback","livery":"38bfa4","profession":"Fishing","resource":"pike","prop":"treasure","trade":"Alchemy","reward":"ring_1",
-  "steps":[["Ask Kes about the green glass","“The fish are carrying glass in their gills. Check the reef before the tide turns.”"],["Lift the reef nets","A fleck of green grows into a film over the water. It follows the bottles."],["Separate Glassback from the crate","The glass is clear again. The labels slide off in a single sheet."],["Distill a waterproof seal","I turn the first bottle under water. The mark holds."],["Restock the ferry dispensary","Kes takes the first safe shipment out with the tide."]]
+  "steps":[["Ask Kes about the green glass","“The fish are carrying glass in their gills. Check the reef before the tide turns.”"],["Lift the reef nets","A reef mantis big enough to split the crate is tracking every glint of green glass."],["Separate Glassback from the crate","The glass is clear again. The labels slide off in a single sheet."],["Distill a waterproof seal","I turn the first bottle under water. The mark holds."],["Restock the ferry dispensary","Kes takes the first safe shipment out with the tide."]]
  },
  "vara":{
   "title":"The hundredth name","speaker":"Page Siv",

@@ -11,18 +11,18 @@
     {"room":2,"objective":"Fit the replacement pin","seconds":3},
     {"room":3,"objective":"Hunt the rot feeder","kind":"slime","partner":"bat"},
     {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess","livery":"994879"}]},
-  {"id":"rook","name":"A fire without light","description":"A stranger has been gathering the orchard’s last embers. Follow the trail of cold ash.","relic":"starfall",
+  {"id":"rook","name":"A fire without light","description":"Kiln newts have taken the orchard’s last embers. Follow their tracks through the cold ash.","relic":"starfall",
    "guardian":{"warning":"The Collector drains mana from the front line. Save a guard for Quench.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
      "phases":[
        {"name":"Ash rake","threshold":100,"radius":2.6,"windup":2.21,"interval":2.16,"frequency":3,"power":0},
        {"name":"Ember levy","threshold":63,"radius":2.85,"windup":2.0,"interval":1.98,"frequency":2,"power":2},
        {"name":"Quench","threshold":27,"radius":3.25,"windup":1.76,"interval":1.71,"frequency":2,"power":3}]},
    "stages":[
-    {"room":1,"objective":"Chase off the orchard pickets","kind":"goblin"},
+    {"room":1,"objective":"Turn back the kiln newts","kind":"goblin"},
     {"room":3,"objective":"Recover the stolen coal cart","kind":"goblin","partner":"wolf"},
     {"room":0,"objective":"Stoke the smothered coals","seconds":2.5},
     {"room":2,"objective":"Defend the new orchard","kind":"slime","waves":3},
-    {"room":4,"objective":"Challenge the thief","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
+    {"room":4,"objective":"Face the Cinder Collector","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
   {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern",
    "guardian":{"warning":"The Bloom Eater heals on unguarded hits. Step off the roots.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
      "phases":[
@@ -66,7 +66,7 @@
        {"name":"Glass tide","threshold":63,"radius":2.65,"windup":1.84,"interval":1.82,"frequency":2,"power":2},
        {"name":"Decant","threshold":27,"radius":3.2,"windup":1.6,"interval":1.55,"frequency":2,"power":3}]},
    "stages":[
-    {"room":1,"objective":"Stop the leaking vats","kind":"slime","waves":2},
+    {"room":1,"objective":"Drive the mantises off the leaking vats","kind":"slime","waves":2},
     {"room":3,"objective":"Recover a page from the ledger","seconds":2},
     {"room":2,"objective":"Protect the apothecary","kind":"goblin","partner":"slime"},
     {"room":0,"objective":"Distill a counteragent","seconds":3},

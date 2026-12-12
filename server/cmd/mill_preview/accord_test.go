@@ -28,6 +28,9 @@ func TestGuardianAgreements(t *testing.T) {
 			if f.Marks[method] != offerAid || v.Envoy == nil || v.Story.Objective != a.Offer || f.foe(d.stepID(sentinel)) != nil || v.Council == nil || !v.Council.Solved {
 				t.Fatal("approach not preserved")
 			}
+			if h := d.Habitat; h != nil && (v.Envoy.Model != h.Model || v.Envoy.Variant != "guardian" || v.Envoy.Name != d.Chronicle.Guard) {
+				t.Fatal("wrong peaceful guardian", v.Envoy)
+			}
 			before := f.Progress.Wins
 			use(t, f, d.stepID(sentinel))
 			v = act("")

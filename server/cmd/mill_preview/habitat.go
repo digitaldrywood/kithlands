@@ -1,0 +1,122 @@
+package main
+
+import "fmt"
+
+// Story encounter overlays preserve the base kind, XP, drops and save key.
+// Repeat contracts borrow these same patrol slots but own their boss phases.
+type storyHabitat struct {
+	Model, Motion, Warning string
+	Recovery, Travel       float64
+	Pulse                  struct {
+		Name           string
+		Radius, Windup float64
+	}
+	Encounters []nativeEncounter
+}
+type nativeEncounter struct {
+	Step                  int
+	Variant, Name, Cast   string
+	Radius, Windup, Reach float64
+	habitat               *storyHabitat
+}
+
+func (f *fieldSession) installHabitat(d storyDef) error {
+	h := d.Habitat
+	if h == nil {
+		return nil
+	}
+	if h.Model == "" || h.Warning == "" || h.Recovery <= 0 || len(h.Encounters) == 0 {
+		return fmt.Errorf("incomplete origin habitat: %s", d.ID)
+	}
+	switch h.Motion {
+	case "surge":
+		if h.Travel <= 0 {
+			return fmt.Errorf("missing surge duration: %s", d.ID)
+		}
+	case "vent":
+		if h.Pulse.Name == "" || h.Pulse.Windup <= 0 || h.Pulse.Radius <= 0 {
+			return fmt.Errorf("missing thermal pulse: %s", d.ID)
+		}
+	default:
+		return fmt.Errorf("unknown habitat motion: %s", h.Motion)
+	}
+	if f.natives == nil {
+		f.natives = make(map[string]*nativeEncounter)
+	}
+	for j := range h.Encounters {
+		entry := &h.Encounters[j]
+		id := d.stepID(entry.Step)
+		if entry.Step < 0 || entry.Step >= len(d.Steps) || f.natives[id] != nil || entry.Name == "" || entry.Cast == "" || entry.Cast == h.Pulse.Name || entry.Radius <= 0 || entry.Windup <= h.Travel || entry.Reach <= 0 {
+			return fmt.Errorf("invalid native encounter: %s", id)
+		}
+		if _, ok := f.rules.Foes[d.Steps[entry.Step][0]]; !ok {
+			return fmt.Errorf("native encounter is not a combat step: %s", id)
+		}
+		switch entry.Variant {
+		case "hatchling", "hunter", "guardian":
+		default:
+			return fmt.Errorf("unknown native variant: %s", id)
+		}
+		if entry.Step == sentinel && entry.Name != d.Chronicle.Guard {
+			return fmt.Errorf("native sentinel name mismatch: %s", id)
+		}
+		entry.habitat = h
+		f.natives[id] = entry
+	}
+	return nil
+}
+
+// Render each wave with the local species. The final contract guardian keeps
+// its authored title, livery and mechanics even when using the first slot.
+func (f *fieldSession) nativeAppearance(e *fieldEnemy) {
+	n := f.natives[e.ID]
+	if n == nil {
+		return
+	}
+	e.Model = n.habitat.Model
+	if f.Contract.owns(e.ID) && f.contractStage().Elite != "" {
+		e.Variant = "guardian"
+		return
+	}
+	e.Variant = n.Variant
+	e.Name = n.Name
+}
+
+func (e *foeState) markCast(name string, duration, radius float64, center point) {
+	e.fieldCast = fieldCast{name, duration, duration}
+	e.AOEX, e.AOEZ, e.Radius = center.X, center.Z, radius
+	e.Status = "Casting"
+}
+
+// Commit to the position marked at the start, even if the player dodges.
+// Only the final part of the warning moves the mantis. Re-test the straight
+// path each frame so a corner or crossing cannot put it through a wall.
+func (f *fieldSession) surge(e *foeState, n *nativeEncounter, dt float64) {
+	travel := n.habitat.Travel
+	remaining := min(e.Remaining, travel)
+	step := dt - (e.Remaining - remaining)
+	if step <= 0 || e.Bind > 0 {
+		return
+	}
+	mark := point{e.AOEX, e.AOEZ}
+	if f.mesh.clear(e.point, mark) {
+		// Stop just short of the mark so the two bodies never land on
+		// top of one another when the player takes the hit.
+		destination := mark.toward(e.point, .85)
+		e.point = e.toward(destination, e.dist(destination)*min(1., step/remaining))
+	}
+}
+
+func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string, caught int) {
+	h := n.habitat
+	if h.Motion == "vent" && cast == n.Cast {
+		// One fixed ring around the animal after the distant vent, even on
+		// a miss. Interrupting the first ring stops both.
+		e.markCast(h.Pulse.Name, h.Pulse.Windup, h.Pulse.Radius, e.point)
+		return
+	}
+	if caught == 0 && (cast == n.Cast || h.Motion == "vent" && cast == h.Pulse.Name) {
+		e.Stun = h.Recovery
+		e.Status = "Stunned"
+	}
+}

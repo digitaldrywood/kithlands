@@ -153,11 +153,12 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
-	Model  string  `json:"model,omitempty"`
-	AOEX   float64 `json:"aoe_x"`
-	AOEZ   float64 `json:"aoe_z"`
-	Radius float64 `json:"radius"`
-	Phase  int     `json:"phase"`
+	Variant string  `json:"variant,omitempty"`
+	Model   string  `json:"model,omitempty"`
+	AOEX    float64 `json:"aoe_x"`
+	AOEZ    float64 `json:"aoe_z"`
+	Radius  float64 `json:"radius"`
+	Phase   int     `json:"phase"`
 	point
 	fieldCast
 	ID      string  `json:"id"`
@@ -294,6 +295,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	natives           map[string]*nativeEncounter
 	decisions         [3]string
 	almanac           almanac
 	court             amberPlan
