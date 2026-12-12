@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
 
 import origin_courts
+import origin_habitats
 import origin_masons as craft
 import origin_spires as spires
 from region import (
@@ -662,4 +663,5 @@ bake("Clocktower")
 spires.cloister(bell=True)
 bake("Belltower")
 origin_courts.courts()
+origin_habitats.build()
 export("region_origins")

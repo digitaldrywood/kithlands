@@ -1,5 +1,6 @@
 shader_type sky;
 // Sunlit cloud banks and two ridgelines, also reflected in polished surfaces.
+uniform bool submerged = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
 uniform vec3 haze : source_color;
@@ -20,5 +21,19 @@ void sky(){
 	vec3 mountain=mix(zenith*.29,horizon,.55);
 	air=mix(mountain,air,smoothstep(distant-.002,distant+.002,y));
 	air=mix(mountain*.67,air,smoothstep(near_line-.002,near_line+.002,y));
-	COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+	if (submerged) {
+		// Refracted light shafts break at the rippled sea surface.
+		float shafts = texture(grain, bearing * 1.41 + ray.xz * .18 + vec2(y * .36, 0.)).r;
+		float wave = texture(grain, ray.xz * .51 / (.076 + max(y, 0.))).r;
+		float ripples = 1. - smoothstep(.0, .09, abs(wave - .49));
+		vec3 water = mix(horizon * .18, horizon, smoothstep(-.19, .43, y));
+		water += haze * smoothstep(.34, .79, shafts) * smoothstep(-.17, .61, y) * .21;
+		// Broken reef shelves fade into the open water.
+		float shelf = .018 + smoothstep(.24, .62, ridge) * .071 + (fine - .42) * .05;
+		water *= .73 + .27 * smoothstep(shelf - .014, shelf + .012, y);
+		water *= .7 + .3 * smoothstep(near_line - .008, near_line + .008, y);
+		COLOR = mix(water, haze, (.25 + .41 * ripples) * smoothstep(.39, .93, y));
+	} else {
+		COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+	}
 }

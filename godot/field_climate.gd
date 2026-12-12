@@ -77,6 +77,7 @@ func update(pos: Vector3, id: String, _muted: bool, sheltered := false) -> void:
 
 func change() -> void:
 	environment.set_look(environment.current)
+	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110

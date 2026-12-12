@@ -3,13 +3,17 @@ extends SceneTree
 const COMMON := "Seedbed Irrigated Squash Sapling Moon Flax Sunroot Sage Planks Lilies Reeds"
 const GROUPS := {
 	"alden": "Weirhouse FamilyWheel Watch",
-	"rook": "Kiln Cinder Coal MotherTree Basalt Embers",
+	"rook": "Kiln Cinder Coal MotherTree Basalt Embers BlastPortal SapTap Caldera KilnSpan",
 	"mira": "Springhouse Bower Botanist Rosewood",
 	"brin": "Foundry Council Azurite Lift",
 	"kest": "Ranger Roost Eyrie",
-	"fenn": "Glasshouse Dispensary Kelp Coral Fan Scallop Starfish",
+	"fenn":
+	(
+		"Glasshouse Dispensary Kelp Coral Fan Scallop Starfish "
+		+ "ConchPortal PearlBed Atoll NacreSpan"
+	),
 	"vara": "IceCourt Clocktower Frost Silverleaf",
-	"oren": "Nesthouse Heartwood Skiff Glowcaps",
+	"oren": "Nesthouse Heartwood Skiff Glowcaps RootPortal HeartSpring Elder RootSpan",
 	"sol": "Sanctuary Belltower Candles",
 	"frontier":
 	(

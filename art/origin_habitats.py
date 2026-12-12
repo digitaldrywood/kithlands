@@ -1,0 +1,556 @@
+"""Courts, trades, portals and growing landscapes for the oldest three guilds.
+Built last by region_origins.py. One merged mesh per repeated feature. Stone,
+bark and sea glass use the normal world material and its weather response.
+"""
+
+from math import cos, pi, sin, tau
+
+from origin_masons import arched, bloom, lantern, vine
+from region import (
+    V,
+    bake,
+    bark,
+    blade,
+    box,
+    brass,
+    face,
+    gem,
+    oak,
+    oval,
+    pick,
+    radial,
+    shaft,
+    slate,
+    steel,
+    u,
+    up,
+)
+
+chalk = "dec4a3"
+gold = "d99749"
+patina = "357771"
+teal = "1e525b"
+pearl = "86eee9"
+rose = ["dc8668", "c16673", "e4aa81"]
+pitch = "39232a"
+coal = "292639"
+flame = "ffb734"
+lichen = ["4a6631", "628235", "719c51", "374b2b"]
+forest = "243824"
+sap = "bde66b"
+sides = [-1, 1]
+
+
+def tube(points, r, color, tip=None, n=6):
+    if tip is None:
+        tip = r
+
+    def radius(k):
+        return r + (tip - r) * k / (len(points) - 1)
+
+    for i in range(1, len(points)):
+        shaft(points[i - 1], points[i], radius(i - 1), color, n, radius(i))
+
+
+def torus_y(p, r, w, c, n=16):
+    tube([V(p) + radial(j * tau / n) * r for j in range(n + 1)], w, c, n=5)
+
+
+def bryozoan(p, k):
+    # Fans grow from a common calcareous stalk.
+    for side in sides:
+        lower = p
+        for i in range(4):
+            upper = lower + V((u(0.09, 0.22) * side, 0.34, u(-0.07, 0.07))) * k
+            fork = upper + V((side * 0.216, 0.127, 0.015)) * k
+            tube([lower, upper], (0.073 - i * 0.01) * k, pick(rose), 0.047 * k, 5)
+            tube(
+                [upper, fork, fork + up * u(0.128, 0.292) * k],
+                0.047 * k,
+                pick(rose),
+                0.018 * k,
+                5,
+            )
+            lower = upper
+
+
+def shell(p, r, depth):
+    # Fluted scallop with layered nacre and a curled lip.
+    prev = []
+    for j in range(17):
+        a = 0.294 + (pi - 0.588) * j / 16
+        rib = V((cos(a), sin(a), 0))
+        points = [
+            p
+            + rib * r * t
+            + V((0, 0, depth * (sin(t * pi) * 0.47 - t * 0.31 + 0.065 * (j % 2))))
+            for t in [0.114, 0.51, 0.847, 1]
+        ]
+        if prev:
+            for i in range(1, 4):
+                face(
+                    [chalk, "d99d87", "a75a66", "efc5a1"][i if j % 2 else 0],
+                    prev[i - 1],
+                    points[i - 1],
+                    points[i],
+                    prev[i],
+                )
+            shaft(prev[-1], points[-1], 0.035 * r, brass, 5)
+        if j % 2 == 0:
+            tube(points, 0.033 * r, "f2dcc8", 0.017 * r, 5)
+        prev = points
+    oval(p, 0.114 * r, 0.11 * r, 0.134 * r, pearl)
+
+
+def conch_portal():
+    for side in sides:
+        x = side * 2.845
+        # Tall salt-glazed bay windows. Each has its own fan vault.
+        box((x, 1.444, 4.037), (2.333, 2.833, 0.194), teal)
+        for i in [-1, 0, 1]:
+            px = x + 0.68 * i
+            arched(
+                (px, 0.649, 4.157),
+                0.298,
+                1.17 if i else 1.48,
+                "6ddbdf" if i else "9bf3f5",
+                chalk,
+            )
+            shaft((px, 0.694, 4.219), (px, 1.853, 4.219), 0.026, brass, 6)
+            gem((px, 1.539, 4.246), 0.103, 0.209, patina)
+        shell(V((x, 2.623, 4.417)), 1.154, 0.51)
+        box((x, 0.503, 4.176), (2.625, 0.205, 0.472), chalk)
+        for dx in [-1, 1]:
+            q = V((x + 1.227 * dx, 0, 4.083))
+            shaft(q, q + up * 3.174, 0.205, patina, 8, 0.121)
+            for y in [0.128, 0.554, 2.631, 3.128]:
+                shaft(q + up * y, q + up * (y + 0.116), 0.229, brass, 10)
+        bryozoan(V((side * 3.918, 0.14, 4.385)), 1.24)
+        # Wide shoulders support the crown over the shop and the council.
+        tube(
+            [
+                (side * 1.43, 2.312, 4.374),
+                (side * 1.034, 2.836, 4.502),
+                (0, 3.181, 4.661),
+            ],
+            0.125,
+            chalk,
+            0.087,
+        )
+        for j in range(4):
+            y = 3.102 - j * 0.144
+            p = V((side * (0.263 + j * 0.265), y, 4.712))
+            tube([p, p - up * (0.35 - 0.06 * j)], 0.017, brass)
+            gem(p - up * (0.36 - 0.06 * j), 0.073, 0.099, pearl)
+    shell(V((0, 3.114, 4.744)), 1.414, 0.758)
+    bake("ConchPortal")
+
+
+def pearl_bed():
+    # Nursery cups hung at three levels. The vials are the guild's stock.
+    for sign in sides:
+        shaft((sign * 0.82, -0.57, 0), (sign * 0.82, 2.174, 0), 0.151, teal, 7, 0.089)
+        gem((sign * 0.82, 2.234, 0), 0.134, 0.241, pearl)
+    tube([(-0.961, 2.042, 0), (0, 1.817, 0), (0.961, 2.042, 0)], 0.066, chalk)
+    for i in range(5):
+        x = (i - 2) * 0.327
+        h = 0.76 + 0.234 * (i % 3)
+        p = V((x, h, 0.015))
+        shaft(p, p + up * (1.824 + abs(x) * 0.225 - h), 0.015, brass, 4)
+        shaft(p, p + up * 0.218, 0.114, pick(["419788", "3983a3", "525b91"]), 9, 0.066)
+        shaft(p + up * 0.192, p + up * 0.271, 0.071, brass, 7)
+        gem(p - up * 0.082, 0.091, 0.11, pearl)
+    shell(V((0, 0.099, 0.443)), 0.661, 0.532)
+    for j in range(5):
+        p = V(((j - 2) * 0.408, 0.113, -0.26))
+        shaft(p - up * 0.227, p + up * 0.221, 0.167, pick(rose), 7, 0.23)
+        gem(p + up * 0.263, 0.134, 0.149, "96efe9")
+    bake("PearlBed")
+
+
+def shelf():
+    # Layered limestone mesas with bowl coral and long soft polyps.
+    for i in range(5):
+        q = radial(i * 2.4) * u(0.13, 0.892) - up * 0.662
+        h = u(0.719, 2.347)
+        r = u(0.326, 0.716)
+        shaft(q, q + up * h, r, pick(["35575d", "355355", "324858"]), 7, r * 0.762)
+        for j in range(3):
+            p = q + up * (h - j * 0.267) + radial(i * 2.4) * (0.09 + j * 0.166)
+            shaft(
+                p - up * 0.098, p, r * 0.69, pick(["998175", "e09986", "8db4a0"]), 8, r
+            )
+            shaft(p, p + up * 0.022, r * 0.81, pick(["417a78", "376369"]), 8)
+        if i % 2:
+            bryozoan(q + up * h, 0.87)
+        else:
+            for k in range(6):
+                p = q + up * h + radial(k * 2.39) * 0.165
+                t = p + up * u(0.22, 0.6) + radial(k * 2.39) * 0.12
+                shaft(p, t, 0.067, pick(["50629e", "785d9d"]), 6, 0.114)
+                shaft(t, t + up * 0.02, 0.094, pearl, 6)
+    bake("Atoll")
+
+
+def furnace():
+    for s in sides:
+        x = s * 2.833
+        box((x, 1.38, 4.019), (2.546, 2.76, 0.222), coal)
+        for i in range(5):
+            top = 1.765 if i in (0, 4) else 2.224
+            v = x + (i - 2) * 0.359
+            box(
+                (v, top * 0.5 + 0.376, 4.183),
+                (0.174, top, 0.083),
+                pick(["fe8030", "ffbb4c", "ed641d"]),
+            )
+            for y in [0.561, 1.156, 1.874]:
+                box((v, y, 4.269), (0.325, 0.117, 0.196), steel)
+        for a in [-1, 1]:
+            q = V((x + a * 1.119, 0, 4.211))
+            shaft(q - up * 0.58, q + up * 3.117, 0.275, "39313a", 8, 0.2)
+            for y in [0.21, 0.414, 1.772, 2.521, 2.849]:
+                shaft(q + up * y, q + up * (y + 0.143), 0.289, brass, 8)
+        p = V((x, 2.836, 4.076))
+        tube(
+            [
+                p,
+                p + up * 0.464,
+                p + up * 0.815 + V((0, 0, -1.134)),
+                p + up * 2.79 + V((0, 0, -1.134)),
+            ],
+            0.427,
+            coal,
+            0.342,
+            9,
+        )
+        for y in [1.302, 2.24, 2.567]:
+            q = p + up * y + V((0, 0, -1.134))
+            shaft(q, q + up * 0.183, 0.442, brass, 9)
+        for i in range(5):
+            v = p + up * 2.749 + V((0, 0, -1.134)) + radial(i * 2.4) * 0.161
+            gem(v, 0.124, u(0.153, 0.45), flame)
+        tube(
+            [
+                (s * 1.38, 0.28, 4.524),
+                (s * 1.38, 2.218, 4.524),
+                (s * 0.83, 3.101, 4.674),
+                (0, 3.51, 4.674),
+            ],
+            0.157,
+            steel,
+        )
+        tube(
+            [
+                (s * 1.41, 0.323, 4.692),
+                (s * 1.41, 2.208, 4.692),
+                (s * 0.932, 3.132, 4.848),
+                (0, 3.625, 4.848),
+            ],
+            0.046,
+            brass,
+        )
+    for j in range(3):
+        gem(
+            (0, 3.471, 4.77 + j * 0.122),
+            0.561 - j * 0.174,
+            0.842 - j * 0.261,
+            [coal, brass, flame][j],
+        )
+    bake("BlastPortal")
+
+
+def tapping():
+    for side in sides:
+        x = side * 0.85
+        shaft((x, -0.28, 0), (x, 2.19, 0), 0.19, steel, 8, 0.137)
+        for y in [0.21, 1.584, 2.03]:
+            shaft((x, y, 0), (x, y + 0.151, 0), 0.203, brass, 8)
+        tube(
+            [(x, 2.097, 0), (side * 0.496, 2.097, 0), (side * 0.183, 1.622, 0)],
+            0.145,
+            steel,
+        )
+        shaft(
+            (side * 0.181, 1.619, 0),
+            (side * 0.082, 0.817, 0.057),
+            0.078,
+            "ffb441",
+            6,
+            0.039,
+        )
+        box((x, 0.269, 0.416), (0.438, 0.332, 0.684), pitch)
+        for k in range(3):
+            q = (x, 0.473, 0.219 + 0.164 * k)
+            shaft(q, V(q) + up * 0.166, 0.064, brass, 6, 0.081)
+    shaft((0, -0.34, 0), (0, 0.279, 0), 0.675, steel, 9)
+    shaft((0, 0.279, 0), (0, 0.867, 0), 0.357, "804a38", 12, 0.586)
+    shaft((0, 0.867, 0), (0, 0.88, 0), 0.542, "ffac34", 12)
+    for j in range(9):
+        gem(
+            radial(j * 2.4) * 0.341 + up * 0.916,
+            0.087,
+            u(0.06, 0.239),
+            pick(["ffb036", "fc8423"]),
+        )
+    torus_y((0, 0.847, 0), 0.562, 0.057, brass, 12)
+    bake("SapTap")
+
+
+def caldera():
+    for i in range(7):
+        r = radial(i * tau / 7)
+        q = r * 0.692 - up * 0.947
+        h = u(1.24, 2.23)
+        p = q + up * h
+        shaft(q, p, 0.582, pick(slate), 6, 0.369)
+        shaft(p, p + up * 0.063, 0.349, "b34e2a", 6)
+        shaft(p + up * 0.063, p + up * 0.296, 0.362, "433b3d", 6, 0.237)
+        for k in range(2):
+            x = q + r * 0.482 + up * (0.917 + 0.214 * k)
+            gem(x, 0.064, 0.193, "fe923a")
+    for i in range(6):
+        gem(
+            up * 0.416 + radial(i * 2.4) * 0.237,
+            0.221,
+            u(0.549, 1.017),
+            pick(["ee5221", "ffab36"]),
+        )
+    bake("Caldera")
+
+
+def root_door():
+    for sign in sides:
+        x = 2.87 * sign
+        box((x, 1.388, 4.058), (2.546, 2.776, 0.201), forest)
+        for j in [-1, 0, 1]:
+            px = x + j * 0.562
+            arched(
+                (px, 0.771, 4.193), 0.243, 1.131 if j else 1.472, "dfb575", pick(oak)
+            )
+        for j in range(6):
+            w = j * 0.87
+            start = V((sign * (3.459 + 0.51 * cos(w)), 0, 4.48 + 0.234 * sin(w)))
+            points = [start]
+            for i in range(1, 9):
+                t = i / 8
+                a = pi * t * 0.5
+                points.append(
+                    V(
+                        (
+                            sign * (3.522 * cos(a) + 0.315 * sin(a * 4 + w)),
+                            sin(a) * 4.072,
+                            4.394 + 0.31 * cos(w + a * 5),
+                        )
+                    )
+                )
+            tube(points, 0.281, pick(bark), 0.082, 7)
+            tube(
+                [
+                    start + up * 0.314,
+                    start + radial(w) * 0.527,
+                    start + radial(w) * 1.11 - up * 0.227,
+                ],
+                0.184,
+                pick(oak),
+                0.054,
+            )
+        for j in range(6):
+            p = V((sign * (0.26 + j * 0.594), 4.11 - j * 0.23, 4.723))
+            vine(p, u(0.584, 1.157), None, sign * 0.187, lichen)
+            d = radial(j * 1.55)
+            blade(p, d * 0.754 + up * 0.377, up.cross(d) * 0.282, pick(lichen))
+        for h in [0.217, 0.457, 0.612]:
+            tube(
+                [(x - 1.393, h, 4.374), (x, h + 0.117, 4.476), (x + 1.347, h, 4.37)],
+                0.087,
+                pick(oak),
+            )
+        lantern(V((sign * 1.884, 2.622, 4.655)), sap)
+    bloom(V((0, 3.914, 4.899)), 0.676, "efaa68")
+    bake("RootPortal")
+
+
+def elder():
+    for j in range(7):
+        v = radial(j * tau / 7)
+        stem = [
+            v * 1.421 - up * 0.67,
+            v * 0.439 + up * 0.491,
+            v * 0.285 + up * 1.472,
+            v * 0.47 + up * 2.974,
+            v * 0.985 + up * 3.915,
+            v * 1.829 + up * 4.683,
+        ]
+        tube(stem, 0.414, pick(bark), 0.119, 8)
+        root = stem[1] + v * 0.54
+        tube(
+            [root, root + v * 0.626 - up * 0.376, root + v * 1.46 - up * 0.811],
+            0.221,
+            pick(oak),
+            0.041,
+        )
+        for i in range(9):
+            p = stem[-1] + V((u(-0.583, 0.542), u(-0.323, 0.521), u(-0.599, 0.722)))
+            d = radial(i * 2.407)
+            blade(p, d * 1.148 + up * 0.327, d.cross(up) * 0.51, pick(lichen))
+            blade(p, d * 0.741 - up * 0.53, d.cross(up) * 0.484, pick(lichen))
+        if j % 2:
+            vine(stem[-1], 2.2, None, 0.32, lichen)
+        p = stem[-2]
+        tube([p, p - up * 1.147], 0.032, pick(oak))
+        gem(p - up * 1.27, 0.142, 0.264, sap)
+    bake("Elder")
+
+
+def spring():
+    shaft((0, -0.59, 0), (0, 0.811, 0), 0.819, pitch, 12, 0.612)
+    shaft((0, 0.81, 0), (0, 0.832, 0), 0.596, "479c85", 12)
+    for j in range(10):
+        v = radial(j * tau / 10)
+        tube(
+            [v * 0.822 - up * 0.223, v * 0.689 + up * 0.372, v * 0.719 + up * 0.811],
+            0.117,
+            pick(oak),
+            0.068,
+        )
+        p = v * 0.68 + up * 0.727
+        blade(p, v * 0.369 + up * 0.527, v.cross(up) * 0.19, pick(lichen))
+        if j % 3 == 0:
+            bloom(p + v * 0.23 + up * 0.314, 0.16, "eaab5e")
+    for side in sides:
+        points = [
+            (side * 0.758, 0.19, 0),
+            (side * 0.812, 1.433, 0),
+            (side * 0.616, 1.87, 0),
+            (0, 2.138, 0),
+        ]
+        tube(points, 0.153, pick(oak), 0.083)
+    vine((-0.594, 1.888, 0.111), 0.643, None, 0.14, lichen)
+    lantern((0, 1.827, 0.081), sap)
+    bake("HeartSpring")
+
+
+def crossings():
+    # Each causeway covers three metres. Keep its outside rail beyond the
+    # navigable width, and the deck below character shadows.
+    for j in range(10):
+        z = j * 0.3 - 1.35
+        box((0, -0.065, z), (5.24, 0.164, 0.287), pick(oak))
+        for side in sides:
+            gem((side * 2.222, 0.017, z), 0.038, 0.02, brass, 5)
+    for side in sides:
+        x = side * 2.575
+        for i in range(3):
+            points = []
+            for j in range(11):
+                a = j * tau / 10 + i * tau / 3
+                points.append(
+                    V(
+                        (
+                            x + cos(a) * 0.092,
+                            0.847 + 0.094 * sin(a) - 0.211 * sin(pi * j / 10),
+                            -1.5 + j * 0.30,
+                        )
+                    )
+                )
+            tube(points, 0.083, pick(bark))
+        for z in [-1.34, 0.034]:
+            q = V((x, -0.695, z))
+            shaft(q, q + up * 1.68, 0.185, pick(bark), 7, 0.126)
+            for i in sides:
+                tube(
+                    [
+                        q + up * 0.62,
+                        q + up * 0.974 + V((0, 0, i * 0.125)),
+                        q + up * 1.333 + V((0, 0, i * 0.57)),
+                    ],
+                    0.091,
+                    pick(bark),
+                    0.043,
+                )
+            for i in range(13):
+                blade(
+                    q + up * 1.387,
+                    radial(i * 2.4) * u(0.195, 0.353) + up * u(0.187, 0.579),
+                    radial(i * 2.4 + pi / 2) * 0.096,
+                    pick(lichen),
+                )
+            gem(q + up * 1.673, 0.125, 0.189, sap)
+    bake("RootSpan")
+
+    for j in range(3):
+        z = j - 1.0
+        for i in range(-2, 3):
+            box((i, -0.068, z), (0.965, 0.161, 0.956), pick(slate))
+            for side in sides:
+                box((i + side * 0.416, 0.015, z), (0.019, 0.003, 0.926), brass)
+        for side in sides:
+            box((side * 2.5, -0.042, z), (0.188, 0.151, 0.978), steel)
+            box((side * 2.684, -0.014, z), (0.178, 0.054, 0.998), flame)
+            for q in range(4):
+                box(
+                    (side * 2.678, 0.023, z + q * 0.25 - 0.376),
+                    (0.261, 0.043, 0.055),
+                    pitch,
+                )
+    for side in sides:
+        x = side * 2.834
+        for y in [0.32, 0.663]:
+            shaft((x, y, -1.5), (x, y, 1.5), 0.101, "7b4936", 9)
+            for z in [-0.88, 0.88]:
+                shaft((x, y, z - 0.067), (x, y, z + 0.067), 0.158, brass, 9)
+        for z in [-1.157, 0.738]:
+            shaft((x, -0.589, z), (x, 0.884, z), 0.224, coal, 8, 0.163)
+            shaft((x, 0.804, z), (x, 0.841, z), 0.185, flame, 8)
+            gem((x, 0.899, z), 0.166, 0.12, steel)
+    bake("KilnSpan")
+
+    for side in sides:
+        x = side * 2.562
+        for i in range(8):
+            z = i * 0.375 - 1.3125
+            box((x, -0.039, z), (0.484, 0.113, 0.351), pick([chalk, patina, "c4a389"]))
+            for j in range(3):
+                gem(
+                    (side * (1.93 - 0.42 * j + 0.103 * sin(i * pi / 4)), 0.006, z),
+                    0.114 - 0.024 * j,
+                    0.011,
+                    pick([patina, teal, brass]),
+                    6,
+                )
+        shaft((x, -0.23, 0), (x, 0.41, 0), 0.351, teal, 9, 0.231)
+        shaft((x, 0.41, 0), (x, 0.61, 0), 0.237, chalk, 9, 0.316)
+        for y in [0.12, 0.61]:
+            torus_y((x, y, 0), 0.321, 0.037, brass, 10)
+        oval((x, 0.789, 0), 0.224, 0.297, 0.224, pearl)
+        for i in range(6):
+            d = radial(i * pi / 3)
+            q = V((x, 0.51, 0))
+            tube(
+                [q + d * 0.264, q + d * 0.314 + up * 0.265, q + d * 0.094 + up * 0.591],
+                0.036,
+                brass,
+                0.023,
+                5,
+            )
+        for j in sides:
+            tube(
+                [V((x, 0.581, 0)), V((x, 0.302, 0.754 * j)), V((x, 0.218, 1.5 * j))],
+                0.046,
+                chalk,
+            )
+    bake("NacreSpan")
+
+
+def build():
+    conch_portal()
+    pearl_bed()
+    shelf()
+    furnace()
+    tapping()
+    caldera()
+    root_door()
+    elder()
+    spring()
+    crossings()
