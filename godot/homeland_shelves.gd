@@ -63,7 +63,11 @@ static func build(
 		for i in pieces.size():
 			mm.set_instance_transform(i, pieces[i])
 		cluster.multimesh = mm
-		cluster.material_override = region.materials.Rock
+		cluster.material_override = (
+			region.materials.Thicket
+			if id in ["fenn", "alden", "oren", "kest", "mira"]
+			else region.materials.Rock
+		)
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cluster.visibility_range_end = 57.
 		cluster.visibility_range_end_margin = 4.

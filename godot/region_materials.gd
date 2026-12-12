@@ -1,0 +1,40 @@
+extends RefCounted
+## All streamed regions share the same sampler set and weather uniforms.
+const OCCLUSION := preload("res://region.gdshader")
+
+
+static func create(materials: Dictionary, weather: Node3D) -> void:
+	for kind in [
+		"Ground",
+		"Plant",
+		"Rock",
+		"Wood",
+		"Pool",
+		"Lava",
+		"Reef",
+		"Crown",
+		"Craft",
+		"Grove",
+		"Thicket"
+	]:
+		var material := ShaderMaterial.new()
+		material.shader = OCCLUSION
+		material.set_shader_parameter("crafted", kind == "Craft")
+		material.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
+		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
+		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
+		material.set_shader_parameter("grain", weather.noise)
+		material.set_shader_parameter("sward", preload("res://surfaces/sward.png"))
+		material.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
+		material.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
+		material.set_shader_parameter("lava", kind == "Lava")
+		material.set_shader_parameter("reef", kind == "Reef")
+		material.set_shader_parameter("pool", kind == "Pool")
+		material.set_shader_parameter("foliage", kind in ["Plant", "Crown"])
+		material.set_shader_parameter("canopy", kind == "Crown")
+		material.set_shader_parameter("leaflets", preload("res://surfaces/leaflets.png"))
+		material.set_shader_parameter("timber", kind in ["Wood", "Grove"])
+		material.set_shader_parameter("thicket", kind in ["Thicket", "Grove"])
+		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
+		weather.surfaces.append(material)
+		materials[kind] = material

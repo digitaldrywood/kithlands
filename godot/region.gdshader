@@ -13,6 +13,7 @@ uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform sampler2D leaflets : repeat_enable, filter_linear_mipmap;
 uniform bool canopy;
+uniform bool thicket;
 uniform int habitat;
 uniform int estuary;
 uniform float wet;
@@ -38,7 +39,21 @@ void vertex(){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);
 	}
 }
+// A tall copse close to the camera can hide the road on either side of
+// the narrow party sight cones. Drop only high foreground branches. Keep
+// the understorey, the far bank, buildings and shadow pass intact.
+bool foreground_growth(vec3 p,vec3 eye,vec2 pixel,mat4 projection){
+	if(field_lead.w<=0. || projection[3][3]>.5) return false;
+	float high=p.y-field_lead.y;
+	if(high<=-.54) return false;
+	vec3 path=field_lead.xyz-eye;
+	float along=dot(p-eye,path)/max(.001,dot(path,path));
+	if(along>.78) return false;
+	float amount=(1.-smoothstep(.61,.78,along))*smoothstep(-.54,.28,high);
+	return amount>fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
+}
 void fragment(){
+	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	float stain = texture(grain,p*0.25).r;

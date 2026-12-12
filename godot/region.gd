@@ -8,7 +8,6 @@ const BASE := "res://assets/origin_base.scn"
 const VAULT := preload("res://assets/region_vault.glb")
 const LAND := preload("res://homeland_terrain.gd")
 const EARTH := preload("res://assets/region_ground.glb")
-const OCCLUSION := preload("res://region.gdshader")
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
 const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir"]
 const VERGE := {
@@ -129,27 +128,7 @@ var _building_land := false
 
 
 func _terrain_materials(weather: Node3D) -> void:
-	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef", "Crown", "Craft"]:
-		var material := ShaderMaterial.new()
-		material.shader = OCCLUSION
-		material.set_shader_parameter("crafted", kind == "Craft")
-		material.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
-		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
-		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
-		material.set_shader_parameter("grain", weather.noise)
-		material.set_shader_parameter("sward", preload("res://surfaces/sward.png"))
-		material.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
-		material.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
-		material.set_shader_parameter("lava", kind == "Lava")
-		material.set_shader_parameter("reef", kind == "Reef")
-		material.set_shader_parameter("pool", kind == "Pool")
-		material.set_shader_parameter("foliage", kind in ["Plant", "Crown"])
-		material.set_shader_parameter("canopy", kind == "Crown")
-		material.set_shader_parameter("leaflets", preload("res://surfaces/leaflets.png"))
-		material.set_shader_parameter("timber", kind == "Wood")
-		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
-		weather.surfaces.append(material)
-		materials[kind] = material
+	preload("res://region_materials.gd").create(materials, weather)
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -302,8 +281,14 @@ func flush() -> void:
 		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)
 		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
+			if kind == "Elder":
+				instance.material_override = materials.Grove
+			elif kind in ["Atoll", "Pollard"]:
+				instance.material_override = materials.Thicket
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31
+		elif kind in ["Fan", "Coral"]:
+			instance.material_override = materials.Thicket
 		elif kind in verge_kinds:
 			instance.material_override = (
 				materials.Rock if kind in ["Scoria", "Pyrite"] else materials.Plant

@@ -11,6 +11,7 @@ var failed := false
 var tested := 0
 var paving := 0
 var apertures := 0
+var traces := 0
 
 
 func _initialize() -> void:
@@ -88,6 +89,7 @@ func run() -> void:
 		_check_lanes(region, origin.id, chapter, kit)
 		region.free()
 	kit.free()
+	print("Checked %d physical wayside clues" % traces)
 	print("Inspected %d paving faces and %d bridge openings" % [paving, apertures])
 	print("Inspected %d floor and slope positions in %d homelands" % [tested, world.origins.size()])
 	quit(int(failed))
@@ -160,6 +162,8 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 	var key: String = TRADES.SPANS[id]
 	region.library[key] = kit.find_child(key, true, false).mesh
 	for room in chapter.rooms:
+		if room.key.begins_with("landing_"):
+			_check_trace(region, id, room, chapter.rooms)
 		if room.key.begins_with("path_"):
 			TRADES.byway(region, id, room.rect, chapter.rooms)
 	for variant: String in region.land_keys:
@@ -208,3 +212,21 @@ func _check_clearance(region: Node3D, id: String, rooms: Array) -> void:
 				failed = true
 				return
 	print(id, " passage clear (", points.size() / 3, " triangles)")
+
+
+func _check_trace(region: Node3D, id: String, room: Dictionary, rooms: Array) -> void:
+	var label: String = id + " " + room.key
+	var model := region.get_node_or_null("Wayside" + room.key.get_slice("_", 1)) as MeshInstance3D
+	if not model or not model.mesh:
+		push_error("Missing story clue by " + label)
+		failed = true
+		return
+	var bank := Vector2(model.position.x, model.position.z)
+	var stop: Vector2 = room.rect.get_center()
+	var radial := 0.
+	for v in model.mesh.get_faces():
+		radial = maxf(radial, Vector2(v.x, v.z).length())
+	if region.distance_to_floor(bank, rooms) < radial or bank.distance_to(stop) > 7.5:
+		push_error("Inaccessible or obstructing clue by " + label)
+		failed = true
+	traces += 1

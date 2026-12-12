@@ -48,6 +48,9 @@ func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector
 			path.set_point_out(i, tangent)
 		_pave(path, stops.values())
 		_emblem(stop, int(key))
+		preload("res://wayside_traces.gd").new(id + key).mount(
+			region, id, int(key), chapter.rooms, houses, stop
+		)
 		_verge(region, chapter.rooms, houses, path, stop)
 	var road := MeshInstance3D.new()
 	road.name = "Crosscuts"
