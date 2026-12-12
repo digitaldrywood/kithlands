@@ -909,6 +909,8 @@ func _detail() -> void:
 		var status: String = "Worn" if item.equipped else "Reserved" if _reserve(item) else "In bag"
 		if item.has("pack_id"):
 			status = "Packed"
+		elif status == "In bag" and is_tradeoff(item):
+			status = "Trade-off"
 		if item.get("locked"):
 			status += " · Locked"
 		subtitle.text = (
@@ -917,18 +919,15 @@ func _detail() -> void:
 		if item.get("relic"):
 			lines.append("[color=#8ce1ca]%s[/color]" % item.description)
 		var material: String = item.get("armor_type", "")
-		lines.append(
-			(
-				"%s%s   ·   Power %+d    Armor %+d"
-				% [item.role, ("   ·   " + material) if material else "", item.power, item.armor]
-			)
-		)
+		var facts := PackedStringArray([item.role])
+		if material:
+			facts.append(material)
+		facts.append_array(base_stats(item))
+		lines.append("   ·   ".join(facts))
 		if item.get("combat_effect"):
 			lines.append("[color=#f7cf86]" + item.combat_effect + "[/color]")
 		if item.get("attributes"):
 			lines.append("[color=#8ce1ca]" + item.attributes + "[/color]")
-		if item.get("mana", 0):
-			lines.append("Mana regeneration  +%d" % item.mana)
 		if item.get("change"):
 			lines.append(change_summary(item))
 		if item.get("attribute_hint"):
@@ -963,20 +962,37 @@ func _detail() -> void:
 		description.scroll_to_line(0)
 
 
-func _delta(amount: int) -> String:
-	return "[color=%s]%+d[/color]" % ["#8de0b2" if amount >= 0 else "#ff9684", amount]
+const RATINGS := {
+	"power": "Power", "armor": "Armor", "mana": "Mana/s", "haste": "Haste", "ward": "Ward"
+}
+
+
+func base_stats(item: Dictionary) -> PackedStringArray:
+	var stats := PackedStringArray()
+	for key in ["power", "armor", "mana"]:
+		if item.get(key):
+			stats.append("%+d %s" % [item[key], RATINGS[key]])
+	return stats
+
+
+# Read the server's net change, which includes set thresholds and diminishing returns.
+func _has_change(d: Dictionary, direction: int) -> bool:
+	if d.get("gain" if direction > 0 else "loss"):
+		return true
+	for key in RATINGS:
+		if d.get(key, 0) * direction > 0:
+			return true
+	return false
 
 
 func is_upgrade(item: Dictionary) -> bool:
 	var d: Dictionary = item.get("change", {})
-	var haste := int(d.get("haste", 0))
-	var ward := int(d.get("ward", 0))
-	return (
-		not d.is_empty()
-		and mini(d.power, mini(d.armor, d.mana)) >= 0
-		and mini(haste, ward) >= 0
-		and d.power + d.armor + d.mana + haste + ward > 0
-	)
+	return not d.is_empty() and _has_change(d, 1) and not _has_change(d, -1)
+
+
+func is_tradeoff(item: Dictionary) -> bool:
+	var d: Dictionary = item.get("change", {})
+	return not d.is_empty() and _has_change(d, 1) and _has_change(d, -1)
 
 
 func _choice_before(a: Dictionary, b: Dictionary) -> bool:
@@ -991,35 +1007,38 @@ func _choice_before(a: Dictionary, b: Dictionary) -> bool:
 	return a.id < b.id
 
 
-func change_summary(item: Dictionary) -> String:
+func change_summary(item: Dictionary, rich := true) -> String:
 	var d: Dictionary = item.change
-	var text := (
-		"Net    Power %s   Armor %s   Mana/s %s"
-		% [_delta(d.power), _delta(d.armor), _delta(d.mana)]
-	)
-	if d.get("haste") or d.get("ward"):
-		text += (
-			"\nHaste %s%%    Ward %s%%"
-			% [_delta(d.get("haste", 0)), _delta(d.get("ward", 0))]
-		)
-	if d.get("gain"):
-		text += "\n[color=#8de0b2]Activate " + d.gain + "[/color]"
-	if d.get("loss"):
-		text += "\n[color=#ff9684]Lose " + d.loss + "[/color]"
-	return text
+	var lines := PackedStringArray()
+	for direction in [1, -1]:
+		var changes := PackedStringArray()
+		for key in RATINGS:
+			var amount := int(d.get(key, 0))
+			if amount * direction > 0:
+				var unit := "%" if key in ["haste", "ward"] else ""
+				changes.append("%+d%s %s" % [amount, unit, RATINGS[key]])
+		var gain: bool = direction > 0
+		var bonus: String = d.get("gain" if gain else "loss", "")
+		if bonus:
+			changes.append(bonus)
+		if not changes.is_empty():
+			var line := ("Gain   " if gain else "Lose   ") + "   ·   ".join(changes)
+			if rich:
+				line = "[color=%s]%s[/color]" % ["#8de0b2" if gain else "#ffac99", line]
+			lines.append(line)
+	return "\n".join(lines) if lines else "No change to rated stats"
 
 
 func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
-	lines.append("Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()])
-	lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+	var facts := PackedStringArray(["Level %d" % e.level])
+	if e.get("armor_type"):
+		facts.append(e.armor_type)
+	facts.append_array(base_stats(e))
+	lines.append("   ·   ".join(facts))
 	if e.get("combat_effect"):
 		lines.append("[color=#f7cf86]" + e.combat_effect + "[/color]")
 	if e.get("attributes"):
 		lines.append("[color=#8ce1ca]" + e.attributes + "[/color]")
-	if e.get("mana"):
-		lines.append("Mana regeneration   +%d/s" % e.mana)
-	if e.get("armor_type"):
-		lines.append("Material    " + e.armor_type)
 	if not e.equipped:
 		if e.get("requirement"):
 			lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
@@ -1030,7 +1049,9 @@ func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("set_name"):
 		lines.append("[color=#8ce1ca]" + e.set_name + "[/color]   " + e.get("set_summary", ""))
 	if e.get("modifiers"):
-		lines.append("Stat bonuses\n" + e.modifiers)
+		lines.append("Bonuses    " + e.modifiers)
+	if e.get("attribute_hint"):
+		lines.append(e.attribute_hint)
 	if e.get("locked"):
 		lines.append("Locked against sale and salvage. Unlock in Inspect gear.")
 

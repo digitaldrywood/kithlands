@@ -96,7 +96,7 @@ func _ready() -> void:
 	_label(title, 25, GOLD)
 	_label(coins, 19, GOLD)
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label(notice, 16, PAPER)
+	_label(notice, 17, PAPER)
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(close_button, "×", handle_escape)
 	close_button.add_theme_font_size_override("font_size", 27)
@@ -134,7 +134,7 @@ func _ready() -> void:
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.max_lines_visible = 2
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label(subtitle, 16, MUTED)
+	_label(subtitle, 17, MUTED)
 	lore.bbcode_enabled = true
 	lore.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	lore.meta_clicked.connect(notebook.follow.bind(self))
@@ -532,7 +532,12 @@ func _update() -> void:
 			Roster.roster_row(self, row, entry, category)
 		if page == "party" and category == 4:
 			GUIDE.read_boon(row, entry)
-		row.tooltip_text = entry.name + "\n" + _hint(entry)
+		# The selected piece already has a full comparison. Keep its details unobstructed.
+		row.tooltip_text = (
+			""
+			if key == selection and page == "bag" and entry.get("slot")
+			else entry.name + "\n" + _hint(entry)
+		)
 		if key == selection:
 			heading.text = entry.name
 			heading.tooltip_text = heading.text
@@ -679,10 +684,14 @@ func _goods_subtitle(e: Dictionary) -> String:
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
-	return (
-		("Locked · " if e.get("locked") else "Upgrade · " if equipment.is_upgrade(e) else "")
-		+ _carry_status(e)
-	)
+	var status := ""
+	if e.get("locked"):
+		status = "Locked · "
+	elif equipment.is_upgrade(e):
+		status = "Upgrade · "
+	elif equipment.is_tradeoff(e):
+		status = "Trade-off · "
+	return status + _carry_status(e)
 
 
 func _hint(e: Dictionary) -> String:
@@ -694,22 +703,19 @@ func _hint(e: Dictionary) -> String:
 				% [e.level, str(e.rarity).capitalize(), e.role, str(e.slot).capitalize()]
 			)
 		)
-		tip.append("%+d power    %+d armor    %+d mana/s" % [e.power, e.armor, e.get("mana", 0)])
+		var stats := equipment.base_stats(e)
+		if stats:
+			tip.append("   ·   ".join(stats))
+		if e.get("combat_effect"):
+			tip.append(e.combat_effect)
 		if e.get("attributes"):
 			tip.append(e.attributes)
-		if e.get("attribute_hint"):
-			tip.append(e.attribute_hint)
 		if e.get("requirement"):
 			tip.append(e.requirement)
 		elif e.get("change") and not e.equipped:
-			var d: Dictionary = e.change
-			tip.append("Net    Power %+d   Armor %+d   Mana/s %+d" % [d.power, d.armor, d.mana])
-			if d.get("haste") or d.get("ward"):
-				tip.append("Haste %+d%%   Ward %+d%%" % [d.get("haste", 0), d.get("ward", 0)])
-			if d.get("gain"):
-				tip.append("Activate " + d.gain)
-			if d.get("loss"):
-				tip.append("Lose " + d.loss)
+			tip.append(equipment.change_summary(e, false))
+		if e.get("attribute_hint"):
+			tip.append(e.attribute_hint)
 		if e.get("modifiers"):
 			tip.append(e.modifiers)
 		if e.get("locked"):
