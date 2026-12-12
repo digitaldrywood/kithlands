@@ -82,6 +82,17 @@ main.drill section{overflow:auto;justify-content:safe center}
 </main>
 <script src="$GODOT_URL"></script>
 <script>
+// Godot uses fetch(url, init) for HTTPRequest. Allow an already issued
+// field command to finish on reload. Only one step is in flight and the
+// server caps its body at 8 KiB. Do not retry actions on the new page.
+const send = window.fetch.bind(window);
+const fieldURL = location.origin + '/step?';
+window.fetch = (url, init) => {
+    if (init?.method === 'POST' && typeof url === 'string' && url.startsWith(fieldURL)) {
+        return send(url, {...init, keepalive: true});
+    }
+    return send(url, init);
+};
 const arrival = document.getElementById('arrival');
 const retry = document.getElementById('retry');
 const message = document.getElementById('message');
