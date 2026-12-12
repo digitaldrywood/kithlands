@@ -2,6 +2,17 @@
 
 Press **T** or tap **Orders**. Choose a hero, edit **Normal** or **Boss**, tap **Target** to cycle the enemy preference, then save. **Auto** uses Boss while a boss or qualifying elite is engaged. **Shift+T** restores Auto for the whole party. **Shift+N** and **Shift+B** pin the party to Normal or Boss. A Boss pin changes the plan. A cooldown marked **Boss only** still waits for a qualifying fight.
 
+**Choose what to save.** The cooldown policy applies to automatic skills. Basic attacks still follow Deal damage, mana and threat rules.
+
+| Choice | Ordinary fights | Bosses and qualifying elites |
+| --- | --- | --- |
+| When ready | Follow the skill list | Follow the skill list |
+| Save burst | Keep heals, barriers, interrupts and guards available. Skip offensive specials and casting a spare heal just for damage. | Follow the skill list |
+| Boss only | Withhold all special skills, including healing | Follow the skill list |
+| Hold | Manual special skills only | Manual special skills only |
+
+For a tank, enable interrupt and guard alongside a strike, then choose **Save burst**. Keep the Boss plan on **When ready**. A healer who needs to cover the party in every fight should use **When ready** or **Save burst**. [See the editor](proofs/expedition-party/burst.webp).
+
 Try **Lowest health %** on a damage dealer for ordinary packs and **Leader’s target** for a boss with adds. A healer can keep **Deal damage** and **Avoid aggro** enabled, reserve 35 mana and prioritize healing at 60% health. Healing can spend that reserve. The enemy preference only chooses whom to attack.
 
 | Preference | Companion behavior |
@@ -22,3 +33,8 @@ Companions look for visible, living enemies already in combat within eight metre
 - The focused Go run passed 39 tests and package vet. `TestProfileTarget*` checks automatic boss transitions, pins, reload, rejected inputs, blocked pulls, direct attacks, paid casts and emergency interrupts. `TestProfileEmergencyHandoff` starts the tank at four HP, switches to the healer, and returns during the heal while the tank interrupts. Run `go test . -run '^Test(Profile|OrdersReload|CompanionOrders|GuardianProfile|HeroRecovery)' -count=1` from `server/cmd/mill_preview`.
 - [Chrome rehearsal](../client/e2e/expedition-party.mjs) with a disposable save reached `fresh-return`. Local proof in `client/tmp/party-orders-nJQgQv/` includes `before-edit.png`, `target-pinned.png`, `target-resumed.png`, `leader-2.png` and `leader-0.png`. The run checked Mira’s saved Nearest choice, a Casting first pin across a Boss switch, release to the Boss preference, direct control, return, reload and slot recovery. This was at camp.
 - [Live Chrome boss handoffs](proofs/expedition-party/README.md) exercised keyboard and touch-emulated controls during combat with Scrip and the Ink moth. Rook switched targets under direct control, resumed attacking Scrip on handoff and returned to Normal as soon as the boss fell. The remaining guard became the objective. Physical tablet responsiveness remains unverified.
+
+
+### Save burst replay
+
+The December 12 build at staging port 19706 passed `node client/e2e/expedition-party.mjs 19706` through fresh-return. In Chrome, tapping Save burst, changing the reserve and targeting rule, copying and undoing, then saving retained the three edits. The party switched leaders, reloaded, copied Normal to Boss and returned from a fresh slot. See `client/tmp/party-orders-5TCIUU`. Tests `TestProfileSaveBurst` and `TestProfileSaveBurstSupport` cover guarding, interrupting, saving a strike until an elite engages, holding a spare offensive bloom, emergency healing and a preemptive barrier.

@@ -32,6 +32,12 @@ func TestPartyFixture(t *testing.T) {
 	f.awardXP(f.rules.Levels[5])
 	f.rest(&f.Progress)
 	f.warp(f.rules.Spawn)
+	// Browser QA exercises the transition from Manual. The playable
+	// rehearsal starts ready for a handoff without any setup.
+	practice := os.Getenv("KITHLANDS_PRACTICE_AUTO") == "1"
+	if practice {
+		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
+	}
 	if err := f.save(candidate); err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +53,11 @@ func TestPartyFixture(t *testing.T) {
 	}
 	for i, id := range []string{"alden", "rook", "mira"} {
 		m := v.Party[i]
-		if m.HeroID != id || g.roleOrder(m.Role) != i || m.Tactic.Switch != "preset" || m.Tactic.Mode != 0 || m.HP != m.MaxHP || m.Mana != 100 {
+		valid := m.Tactic.Switch == "preset" && m.Tactic.Mode == 0
+		if practice {
+			valid = m.Tactic.Switch == "auto" && m.Tactic.Active == "normal"
+		}
+		if m.HeroID != id || g.roleOrder(m.Role) != i || !valid || m.HP != m.MaxHP || m.Mana != 100 {
 			t.Fatal("unexpected QA party member", m)
 		}
 	}

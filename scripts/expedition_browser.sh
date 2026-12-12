@@ -15,7 +15,7 @@ mkdir "$pkg/shared"
 rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$pkg/shared/"
 (
   cd server/cmd/mill_preview
-  KITHLANDS_PARTY_FIXTURE="$pkg/practice.json" go test . -run '^TestPartyFixture$' -count=1 >&2
+  KITHLANDS_PRACTICE_AUTO=1 KITHLANDS_PARTY_FIXTURE="$pkg/practice.json" go test . -run '^TestPartyFixture$' -count=1 >&2
 )
 test -s "$pkg/practice.json"
 # Distinguish a previously running package even if only the Go binary changed.

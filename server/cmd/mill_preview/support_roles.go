@@ -34,6 +34,10 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 			}
 		}
 	case "bloom":
+		// An unneeded heal used for damage counts as offensive spending.
+		if p.Cooldowns == "burst" && !f.bossEngaged() {
+			return ""
+		}
 		// Keep a complete emergency heal in addition to obeying the
 		// selected reserve. Avoid committing before an incoming impact.
 		if !p.Damage || f.Mana[i] < float64(s.Cost+max(p.Mana, s.Cost)) {

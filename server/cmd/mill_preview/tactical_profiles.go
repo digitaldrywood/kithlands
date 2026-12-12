@@ -123,7 +123,7 @@ func (f *fieldSession) validProfile(role string, p tacticProfile) bool {
 		return false
 	}
 	switch p.Cooldowns {
-	case "ready", "boss", "hold":
+	case "ready", "boss", "hold", "burst":
 	default:
 		return false
 	}
@@ -319,11 +319,12 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 }
 
 func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldSkill, e *foeState) bool {
-	if p.Cooldowns == "hold" || p.Cooldowns == "boss" && !f.bossEngaged() {
+	offense := m.Trigger == "strike"
+	if p.Cooldowns == "hold" || (p.Cooldowns == "boss" || offense && p.Cooldowns == "burst") && !f.bossEngaged() {
 		f.decisions[i] = "Saving cooldowns"
 		return false
 	}
-	if m.Trigger != "strike" {
+	if !offense {
 		return true
 	}
 	if !p.Damage {

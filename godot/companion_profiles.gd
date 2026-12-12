@@ -7,7 +7,13 @@ var draft := {}
 var previous := {}
 var mode := ""
 const MODES := {"auto": "Auto", "normal": "Normal", "boss": "Boss"}
-const SPENDING := {"ready": "When ready", "boss": "Boss only", "hold": "Hold"}
+const SPENDING := {"ready": "When ready", "burst": "Save burst", "boss": "Boss only", "hold": "Hold"}
+const SPENDING_HINTS := {
+	"ready": "Use special skills when their conditions are met",
+	"burst": "Save burst for bosses. Still heal, guard and interrupt.",
+	"boss": "Save all special skills for bosses, including heals",
+	"hold": "Only use special skills on your command",
+}
 
 
 func edit(owner: Node, member: Dictionary, which: String) -> void:
@@ -199,12 +205,12 @@ func draw(member: Dictionary) -> void:
 		note = "Guard on a windup or low health. Move your first response to the left."
 	panel._label(note, Rect2(0, y, width, 50 if tall else 33), 16)
 	y += 64. if tall else 36.
-	panel._label("Special cooldowns", Rect2(0, y, width, 29), 18)
+	panel._label(SPENDING_HINTS[draft.cooldowns], Rect2(0, y, width, 29), 16)
 	for i in SPENDING.size():
 		var key: String = SPENDING.keys()[i]
 		panel._card(
 			SPENDING[key],
-			panel._row(i, 3, y + 31, 45),
+			panel._row(i, SPENDING.size(), y + 31, 45),
 			_change.bind("cooldowns", key),
 			draft.cooldowns == key
 		)

@@ -353,3 +353,54 @@ func TestPartyProfileShortcut(t *testing.T) {
 		t.Fatal("changed individual settings")
 	}
 }
+
+func TestProfileSaveBurst(t *testing.T) {
+	f, e := profileParty(t)
+	f.handoff(healer)
+	p := f.profilePair(tank).Normal
+	p.Cooldowns = "burst"
+	p.Moves = []string{"slash", "interrupt", "guard"}
+	setProfile(t, f, tank, "normal", p)
+	f.command(fieldOrder{Mode: "switch", Hero: f.Lineup[tank], Switch: "normal"})
+	e.Remaining = 1
+	f.assist(.1, e)
+	if f.Cooldowns["slash"] > 0 || f.Cooldowns["interrupt"] == 0 {
+		t.Fatal("expected interrupt without slash", f.Cooldowns)
+	}
+	f.Progress.HP[tank] = 3
+	f.assist(.1, e)
+	if f.Shield <= 0 || f.Cooldowns["slash"] > 0 {
+		t.Fatal("expected guard without slash", f.Cooldowns)
+	}
+	f.Hunting = map[string]int{e.ID: 1}
+	f.assist(.1, e)
+	if f.Cooldowns["slash"] == 0 {
+		t.Fatal("missed boss burst", f.decisions, f.Cooldowns)
+	}
+}
+func TestProfileSaveBurstSupport(t *testing.T) {
+	for _, id := range []string{"oren", "fenn"} {
+		t.Run(id, func(t *testing.T) {
+			f, e := supportParty(t, id)
+			p := f.profilePair(healer).Normal
+			p.Cooldowns = "burst"
+			setProfile(t, f, healer, "normal", p)
+			if id == "oren" {
+				add := &f.Foes[1]
+				add.point, add.Chasing, add.Threat = e.point, true, e.Threat
+				add.HP, add.MaxHP = e.HP, e.MaxHP
+				f.assist(.1, e)
+				if f.Support[healer].ID != "" || f.Cooldowns["mend"] > 0 {
+					t.Fatal("spent heal for damage")
+				}
+				f.Progress.HP[tank] = 2
+			} else {
+				f.markCast(e, "blast", 2, 2, f.anchor())
+			}
+			f.assist(.1, e)
+			if f.Support[healer].ID != "mend" {
+				t.Fatal("skipped defensive cast", f.Support, f.decisions)
+			}
+		})
+	}
+}

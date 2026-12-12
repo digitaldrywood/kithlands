@@ -122,6 +122,7 @@ try {
   await shot("before-edit");
   await click(950, 47); // Normal targets nearest threat.
   await click(612, 213);
+  await page.touchscreen.tap(515, 475); // Save burst, retain defensive casts.
   await shot("reserve");
   await page.touchscreen.tap(640, 668);
   await shot("copy-boss");
@@ -131,6 +132,7 @@ try {
   await snapshot(
     (f) =>
       f.party[2].tactic.normal.mana === mana + 5 &&
+      f.party[2].tactic.normal.cooldowns === "burst" &&
       f.party[2].priority === "nearest",
   );
   await shot("target-normal");
