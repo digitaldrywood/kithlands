@@ -196,3 +196,39 @@ func TestTacticsShortWarningStillHits(t *testing.T) {
 		t.Fatal("evasion should not grant damage immunity")
 	}
 }
+
+func TestInterruptedTrip(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.Foes[0].point)
+	f.pending = "market"
+	f.path = []point{f.place("market").point}
+	f.advanceFoe(0, .05)
+	if !f.Foes[0].Chasing || f.interrupted != "market" || f.pending != "" || len(f.path) > 0 || f.frame(false).Interrupted != nil {
+		t.Fatal("travel did not pause on contact", f.Foes[0].ID, f.interrupted)
+	}
+	f.Foes = nil
+	option := f.frame(false).Interrupted
+	if option == nil || option.ID != "market" || f.pending != "" {
+		t.Fatal("must offer, never force, travel after combat", option)
+	}
+	pulse(f, fieldCommand{Action: "use:" + option.ID})
+	if f.pending != "market" || len(f.path) == 0 || f.interrupted != "" {
+		t.Fatal("resume didn't start")
+	}
+	f.path = nil
+	f.pending = ""
+	f.interrupted = "mint"
+	if f.frame(false).Interrupted != nil {
+		t.Fatal("revealed a plant")
+	}
+	f.interrupted = "market"
+	pulse(f, fieldCommand{DX: 1})
+	if f.interrupted != "" {
+		t.Fatal("manual movement did not clear trip")
+	}
+	f.interrupted = "market"
+	f.warp(f.place("camp").point)
+	if f.interrupted != "" {
+		t.Fatal("trip leaked through warp")
+	}
+}

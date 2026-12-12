@@ -277,7 +277,7 @@ func _interact_id(id: String) -> void:
 	if id == "@roster":
 		recruit.emit()
 	else:
-		ordered.emit("use:" + id)
+		ordered.emit("use:" + id.trim_prefix("@resume:"))
 
 
 func _interact(i: int) -> void:
@@ -305,31 +305,6 @@ func _requirement(s: Dictionary) -> String:
 	if s.locked:
 		return "Unavailable"
 	return "Ready"
-
-
-func _site_action(option: Dictionary) -> String:
-	var site: Dictionary = sites.get(option.id, {})
-	if site.is_empty():
-		return option.label
-	if site.get("prop", "") == "npc":
-		return "Talk to " + site.name
-	var verb: String = (
-		{
-			"npc": "Talk to",
-			"council": "Talk to",
-			"merchant": "Trade at",
-			"craft": "Craft at",
-			"forge": "Forge at",
-			"cook": "Cook at",
-			"alchemy": "Brew at",
-			"rest": option.label + " at",
-			"recruit": "Visit"
-		}
-		. get(site.kind, "")
-	)
-	if verb and (option.label == site.name or site.kind == "rest"):
-		return verb + " " + site.name
-	return option.label
 
 
 func notify(message: String) -> void:
@@ -444,6 +419,9 @@ func refresh(data: Dictionary) -> void:
 		options.append(
 			{"id": "@roster", "label": "+   Add hero" if data.party.size() < 3 else "Manage party"}
 		)
+	if data.get("interrupted") and options.size() < 3:
+		var trip: Dictionary = data.interrupted
+		options.append({"id": "@resume:" + trip.id, "label": trip.label})
 	while nearby.size() < options.size():
 		var b := Button.new()
 		_button(b, _interact.bind(nearby.size()))
@@ -941,7 +919,9 @@ func _prompt(i: int) -> void:
 		_text(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), "E", 15, GOLD)
 		r.position.x += 35
 		r.size.x -= 35
-	var lines := _lines(_site_action(options[i]), r.size.x - 10, 15)
+	var lines := _lines(
+		preload("res://site_prompt.gd").describe(options[i], sites), r.size.x - 10, 15
+	)
 	var line := Rect2(r.position + Vector2(5, 2), Vector2(r.size.x - 10, 20))
 	if lines[1].is_empty():
 		line.position.y += 10

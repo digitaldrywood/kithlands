@@ -348,6 +348,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	if f.direction.dist(point{}) > 1 {
 		f.direction = point{}.toward(f.direction, 1)
 	}
+	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") {
+		f.interrupted = ""
+	}
 	if f.direction != (point{}) {
 		f.path = nil
 		f.pending = ""
@@ -513,6 +516,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)
 			f.surveySite(&frame, site)
+			if site.ID == f.interrupted && !frame.Combat && f.pending == "" && len(f.path) == 0 && f.anchor().dist(site.point) > 2.3 {
+				if _, resource := f.economy.Nodes[site.ID]; !resource && site.Kind != "secret" {
+					frame.Interrupted = &fieldOption{ID: site.ID, Label: "Resume · " + site.Name}
+				}
+			}
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
 				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
 			}

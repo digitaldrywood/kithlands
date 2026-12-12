@@ -57,11 +57,37 @@ func (f *fieldSession) surplus() []string {
 	return ids
 }
 
-func (f *fieldSession) sellPreview(list string) {
+func (f *fieldSession) scrapCount(ids []string) int {
+	if len(ids) == 0 {
+		return 0
+	}
+	total := 0
+	for _, item := range f.Equipment {
+		if slices.Contains(ids, item.ID) {
+			n, blocked := f.salvage(item, false)
+			if blocked != "" {
+				return 0
+			}
+			total += n
+		}
+	}
+	return total
+}
+
+// Both operations accept only the complete, ordered preview. Changing a
+// pack, locking an item, or using an old offer invalidates the whole batch.
+func (f *fieldSession) disposeBatch(list string, reclaim bool) {
 	ids := f.surplus()
 	if len(ids) == 0 || list != strings.Join(ids, ",") {
 		f.Progress.Message = "Inventory changed. Review the new offer."
 		return
+	}
+	n := 0
+	if reclaim {
+		n = f.scrapCount(ids)
+		if n == 0 {
+			return
+		}
 	}
 	total := 0
 	f.Equipment = slices.DeleteFunc(f.Equipment, func(g fieldItem) bool {
@@ -71,6 +97,14 @@ func (f *fieldSession) sellPreview(list string) {
 		total += g.Value
 		return true
 	})
+	f.dirty = true
+	if reclaim {
+		mat := f.economy.Artifice.Salvage
+		f.give(mat, n)
+		f.tradeEvent("craft")
+		f.Progress.Message = fmt.Sprintf("Salvaged %d pieces • +%d %s", len(ids), n, f.material(mat).Name)
+		return
+	}
 	f.tradeEvent("trade")
 	f.Gold += total
 	f.questItem("sell", len(ids))

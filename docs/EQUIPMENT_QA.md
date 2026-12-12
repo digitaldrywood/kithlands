@@ -46,3 +46,16 @@ KITHLANDS_PILGRIMAGE=2048 go test ./cmd/mill_preview -run '^TestPilgrimage$' -co
 ```
 
 The review key for a browser equipment sale binds the instance, merchant, price and treatment state. Legacy direct sell commands for eligible unlocked gear remain supported. Locks and ownership checks apply to both paths. A lock is useful for a favorite appearance or sentimental piece even when another item fully covers its stats.
+
+## Earned inventory and protected batches
+
+Trade / Surplus now offers a choice between a sale and dismantling for Star filings. Review lists the entire batch and confirms the return before removing a single item. Choosing another row or pressing Cancel leaves the items alone. The server recomputes eligibility on each confirmation. It rejects partial lists, stale or repeated commands, attempts away from a merchant and combat transactions. Equipped and reserve kits, personal packs, locks, improved pieces, legendary and artifact items are excluded. Among remaining pieces, an alternative has to preserve role, slot, material and set and match or beat every raw stat. A surplus item can still be an upgrade over an empty slot. Lock any spare you want to keep.
+
+Chrome used an isolated copy of `client/tmp/hart-1797058327398/scenario.json`, earned level 11, 66 pieces, all nine origins, 1,477 gold. Field inventories grow without a slot cap. The player recalled using 8, opened the bag, and used ordinary inputs throughout. Local evidence is in `client/tmp/atelier-1797042248734/`.
+
+- `supply-1797059057135-{gear,hover,look,locks,sorted}.png` shows the net loss of one power for common Frost leather compared to Alden’s worn chest. Locked this piece and checked the Locked filter. Better sorted by rarity put the artifact Amber sunrise of the Minnow first, showing three effective power gained over an empty charm slot.
+- `supply-1797059057135-{reserve,sol,swap,wear,goods,made}.png` follows reserve Sol, level 10. Stored Weirguard Ferry seal in Sol’s pack and confirmed the first-ring kit swap. Reserve armor went from zero to four. At the workbench, Stocked recipes showed 2 flax and 1 mint. Crafting Thornweave + Potion upgraded the weave and brewed a potion.
+- `supply-1797059057135-{vendor,review,scrapped}.png` shows the merchant returning two Star filings for Amber sunrise of the Fox and Moondrop Dew band. Gold stayed at 1,477. Initial visual inspection prompted an opaque hover card and removal of gold figures from the salvage confirmation.
+- `supply2-1797059325569-{tooltip,dismantle,confirm,sold}.png` shows the final UI on a cold copy of the same merchant checkpoint. Checked the locked tooltip, cancelled salvage, then sold those two pieces for 22 + 16 gold. Result was 1,515 gold. Both saves contained 64 pieces, retained the lock on gear-2 and kept gear-65 worn by reserve Sol.
+
+From `server/` run `go test ./cmd/mill_preview -count=1 -race -run 'FieldSurplus|Reserve|Pack|GearReview|Salvage|Slot|FieldTradeLoop|GearLock|SwapKit'`. TestFieldSurplusSalvage uses 130 generated pieces to verify a ten-item batch and failure cases.

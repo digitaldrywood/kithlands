@@ -100,3 +100,69 @@ func TestFieldTradeLoop(t *testing.T) {
 		}
 	}
 }
+
+func TestFieldSurplusSalvage(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 55
+	for range 130 {
+		f.rollGear("stonecut", 1)
+	}
+	f.warp(f.place("market").point)
+	saved := f.Equipment[:9]
+	saved[0].OwnerID = "rook"
+	saved[1].PackID = "rook"
+	saved[2].Locked = true
+	saved[3].Upgrade = 2
+	saved[4].Gem = "ember"
+	saved[5].Enchant = "sap"
+	saved[6].Equipped = true
+	saved[7].Rarity = "legendary"
+	saved[8].Rarity = "artifact"
+	first := f.frame(false)
+	if first.Reclaim == "" || len(first.Surplus) != 10 {
+		t.Fatal("missing review", first.Surplus)
+	}
+	for _, g := range saved {
+		if slices.Contains(first.Surplus, g.ID) {
+			t.Fatal("protected gear in list", g.ID)
+		}
+	}
+	cmd := "reclaim:" + strings.Join(first.Surplus, ",")
+	gold := f.Gold
+	mat := f.economy.Artifice.Salvage
+	start := f.count(mat)
+	f.warp(f.rules.Spawn)
+	f.commerce(cmd)
+	f.warp(f.place("market").point)
+	f.Foes[0].Chasing = true
+	f.commerce(cmd)
+	f.Foes = nil
+	f.commerce("reclaim:" + strings.Join(first.Surplus[:5], ","))
+	for i := range f.Equipment {
+		if f.Equipment[i].ID == first.Surplus[1] {
+			f.Equipment[i].Locked = true
+		}
+	}
+	f.commerce(cmd)
+	if len(f.Equipment) != 130 || f.Gold != gold || f.count(mat) != start {
+		t.Fatal("invalid or stale reclaim")
+	}
+	v := f.frame(false)
+	total := 0
+	for _, g := range f.Equipment {
+		if slices.Contains(v.Surplus, g.ID) {
+			if g.Locked {
+				t.Fatal("lock bypassed")
+			}
+			n, _ := f.salvage(g, false)
+			total += n
+		}
+	}
+	f.events = nil
+	cmd = "reclaim:" + strings.Join(v.Surplus, ",")
+	f.commerce(cmd)
+	f.commerce(cmd)
+	if len(f.Equipment) != 130-len(v.Surplus) || f.Gold != gold || f.count(mat) != start+total || len(f.events) != 1 || f.events[0].Kind != "craft" {
+		t.Fatal("reclaim not exact", f.count(mat), v.Reclaim, len(f.Equipment))
+	}
+}

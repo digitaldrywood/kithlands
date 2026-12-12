@@ -95,6 +95,7 @@ type marketView struct {
 
 	GearSlots   []gearSlot    `json:"gear_slots"`
 	Surplus     []string      `json:"surplus"`
+	Reclaim     string        `json:"reclaim,omitempty"`
 	StationName string        `json:"station_name"`
 	Inventory   []fieldItem   `json:"inventory"`
 	Shop        []fieldItem   `json:"shop"`
@@ -299,6 +300,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Surplus = []string{}
 	if v.Vendor && !v.Combat {
 		v.Surplus = f.surplus()
+		if n := f.scrapCount(v.Surplus); n > 0 {
+			v.Reclaim = fmt.Sprintf("%d %s", n, f.material(f.economy.Artifice.Salvage).Name)
+		}
 	}
 	for _, g := range f.Equipment {
 		if g.Equipped {
@@ -482,7 +486,7 @@ func (f *fieldSession) commerce(command string) {
 	}
 	facility, vendor := f.facilities()
 	station := facility.Kind
-	if (kind == "buy" || kind == "sell" || kind == "surplus" || kind == "order" || kind == "works") && vendor == "" {
+	if (kind == "buy" || kind == "sell" || kind == "surplus" || kind == "reclaim" || kind == "order" || kind == "works") && vendor == "" {
 		s.Message = "Visit a merchant first."
 		return
 	}
@@ -492,8 +496,8 @@ func (f *fieldSession) commerce(command string) {
 		f.improve(kind, id, station)
 	case "lock":
 		f.lockGear(id)
-	case "surplus":
-		f.sellPreview(id)
+	case "surplus", "reclaim":
+		f.disposeBatch(id, kind == "reclaim")
 	case "prepare":
 		f.prepareGathering(id)
 	case "cultivate":

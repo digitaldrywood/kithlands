@@ -182,6 +182,7 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 }
 
 func (f *fieldSession) recall() {
+	f.interrupted = ""
 	f.clearRhythms()
 	for _, l := range f.rules.Links {
 		delete(f.Cooldowns, "link:"+l.Start)
@@ -396,6 +397,10 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		e.Chasing = true
 		e.Timer = 1.25
+		// Hold the choice through a second pull. Never start travel on the player's behalf.
+		if f.pending != "" {
+			f.interrupted = f.pending
+		}
 		f.path = nil
 		f.pending = ""
 		f.engaging = ""

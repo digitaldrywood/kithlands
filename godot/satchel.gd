@@ -26,6 +26,8 @@ var category := 0
 var selection := ""
 var review_ids := ""
 var review_gold := 0
+var reclaim := ""
+var salvage_review := false
 var shade := ColorRect.new()
 var frame := Panel.new()
 var tabs := HBoxContainer.new()
@@ -152,7 +154,9 @@ func _perform(alternate: bool) -> void:
 		show_page("equipment")
 		equipment.open_item(record)
 		return
-	if id == "review":
+	if id == "review" or id == "review_scrap":
+		salvage_review = id == "review_scrap"
+		reclaim = state.get("reclaim", "")
 		review_ids = ",".join(_array("surplus"))
 		review_gold = _sale_total()
 		lore.scroll_to_line(0)
@@ -162,11 +166,13 @@ func _perform(alternate: bool) -> void:
 		review_ids = ""
 		_update()
 		return
-	if id.begins_with("surplus:"):
+	if id.begins_with("surplus:") or id.begins_with("reclaim:"):
 		if (
 			review_ids.is_empty()
 			or review_ids != ",".join(_array("surplus"))
 			or review_gold != _sale_total()
+			or reclaim != state.get("reclaim", "")
+			or salvage_review != id.begins_with("reclaim:")
 		):
 			return
 		review_ids = ""
@@ -412,7 +418,7 @@ func _include(record: Dictionary) -> bool:
 
 
 func _row(key: String) -> Button:
-	var b := Button.new()
+	var b := InventoryRow.new()
 	_button(b, "", _select.bind(key))
 	b.custom_minimum_size = Vector2(0, 69)
 	list.add_child(b)
@@ -712,10 +718,28 @@ func _goods_subtitle(e: Dictionary) -> String:
 
 func _hint(e: Dictionary) -> String:
 	if e.get("slot", ""):
-		return (
-			"%+d power    %+d armor    %+d mana/s\n%s\n%s"
-			% [e.power, e.armor, e.get("mana", 0), e.get("modifiers", ""), e.description]
+		var tip := PackedStringArray()
+		tip.append(
+			(
+				"Lv %d  ·  %s  ·  %s  ·  %s"
+				% [e.level, str(e.rarity).capitalize(), e.role, str(e.slot).capitalize()]
+			)
 		)
+		tip.append("%+d power    %+d armor    %+d mana/s" % [e.power, e.armor, e.get("mana", 0)])
+		if e.get("requirement"):
+			tip.append(e.requirement)
+		elif e.get("change") and not e.equipped:
+			var d: Dictionary = e.change
+			tip.append("Net    Power %+d   Armor %+d   Mana/s %+d" % [d.power, d.armor, d.mana])
+			if d.get("gain"):
+				tip.append("Activate " + d.gain)
+			if d.get("loss"):
+				tip.append("Lose " + d.loss)
+		if e.get("modifiers"):
+			tip.append(e.modifiers)
+		if e.get("locked"):
+			tip.append("Locked against sale and salvage")
+		return "\n".join(tip)
 	return e.get("description", e.get("ingredients", _subtitle(e)))
 
 
@@ -865,28 +889,33 @@ func _surplus(lines: PackedStringArray) -> void:
 		review_ids = ""
 		_action("", "")
 		return
-	if review_ids != offer or review_gold != gold:
+	var scrap: String = state.get("reclaim", "")
+	if review_ids != offer or review_gold != gold or reclaim != scrap:
 		review_ids = ""
-		_action("review", "Review %d items   ·   %d gold" % [ids.size(), gold])
+		lines.append("Surplus  ·  %d items\n%s" % [ids.size(), KEPT])
+		_action("review", "Review sale · %dg" % gold)
+		if scrap:
+			_alternate("review_scrap", "Review salvage")
 		return
-	heading.text = "Review sale"
+	heading.text = "Review salvage" if salvage_review else "Review sale"
 	heading.tooltip_text = heading.text
 	heading.add_theme_color_override("font_color", GOLD)
 	illustration.texture = ART.bag
-	subtitle.text = "%d items    ·    %d gold" % [ids.size(), gold]
+	subtitle.text = (
+		"%d items    ·    %s" % [ids.size(), scrap if salvage_review else "%d gold" % gold]
+	)
 	lines.clear()
-	lines.append(KEPT)
+	lines.append("Destroy these items? You receive " + scrap + "." if salvage_review else KEPT)
 	var names := PackedStringArray()
 	for id in ids:
 		var item: Dictionary = items["shop/" + id]
-		names.append(
-			(
-				"[color=#%s]%s[/color]    %d gold"
-				% [RARITY.get(item.rarity, "eee5d0"), item.name, item.value]
-			)
-		)
+		var name_label := "[color=#%s]%s[/color]" % [RARITY.get(item.rarity, "eee5d0"), item.name]
+		names.append(name_label if salvage_review else name_label + "    %d gold" % item.value)
 	lines.append("\n".join(names))
-	_action("surplus:" + offer, "Sell for %d gold" % gold)
+	if salvage_review:
+		_action("reclaim:" + offer, "Salvage %d items" % ids.size())
+	else:
+		_action("surplus:" + offer, "Sell for %d gold" % gold)
 	_alternate("cancel_review", "Cancel")
 
 

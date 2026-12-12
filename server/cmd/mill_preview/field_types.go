@@ -187,11 +187,12 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	Climax     bool           `json:"climax,omitempty"`
-	Delta      *deltaSnapshot `json:"delta,omitempty"`
-	Sky        skyReport      `json:"sky"`
-	Difficulty difficultyCard `json:"difficulty"`
-	Focus      *focusReadout  `json:"focus,omitempty"`
+	Interrupted *fieldOption   `json:"interrupted,omitempty"`
+	Climax      bool           `json:"climax,omitempty"`
+	Delta       *deltaSnapshot `json:"delta,omitempty"`
+	Sky         skyReport      `json:"sky"`
+	Difficulty  difficultyCard `json:"difficulty"`
+	Focus       *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
@@ -312,6 +313,7 @@ type fieldSession struct {
 	path        []point
 	direction   point
 	pending     string
+	interrupted string
 	events      []fieldEvent
 	dirty       bool
 }
