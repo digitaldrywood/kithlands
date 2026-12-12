@@ -46,8 +46,9 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 : "${GODOT_TPZ:?Point GODOT_TPZ at the official Godot 4.7.2 .tpz file}"
 sdk="$ANDROID_HOME"
 adb="$sdk/platform-tools/adb"
-signer="$sdk/build-tools/36.0.0/apksigner"
-for tool in "$app/Contents/MacOS/Godot" "$JAVA_HOME/bin/keytool" "$signer" "$adb"; do
+tools="$sdk/build-tools/36.0.0"
+signer="$tools/apksigner"
+for tool in "$app/Contents/MacOS/Godot" "$JAVA_HOME/bin/keytool" "$signer" "$tools/zipalign" "$tools/aapt2" "$adb"; do
   if [[ ! -x "$tool" ]]; then echo "Missing $tool" >&2; exit 1; fi
 done
 if [[ "$mode" == play && ! -d "$sdk/system-images/android-36/default/arm64-v8a" ]]; then
@@ -155,7 +156,7 @@ architectures/x86=false
 architectures/x86_64=false
 package/unique_name="org.kithlands.fieldqa"
 package/name="Kithlands QA"
-package/signed=true
+package/signed=false
 permissions/internet=true
 EOF
 stage() {
@@ -171,10 +172,38 @@ stage import --import
 stage terrain --script "$root/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$game/region.gd"
 stage compile --check-only --script res://expedition.gd
-stage export --export-debug Android "$out/field.apk"
+stage export --export-debug Android "$work/client.apk"
 verify_editor "$work/Godot.app"
-unzip -p "$out/field.apk" assets/type/OFL.txt | cmp - godot/type/OFL.txt
-"$signer" verify --verbose "$out/field.apk"
+
+# Godot 4.7 skips themed_icon.xml during template export even though
+# resources.arsc still references it. Restore the verified template's
+# compiled resource to the unsigned staging APK before alignment/signing.
+python3 - "$work/android_debug.apk" "$work/client.apk" <<'PYTHON'
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
+
+icon = "res/mipmap-anydpi-v26/themed_icon.xml"
+with ZipFile(sys.argv[1]) as template, ZipFile(sys.argv[2], "a") as client:
+    if icon not in client.namelist():
+        client.writestr(icon, template.read(icon), compress_type=ZIP_DEFLATED)
+PYTHON
+"$tools/zipalign" -P 16 4 "$work/client.apk" "$work/aligned.apk"
+# One temporary QA identity per invocation, removed by the existing trap.
+python3 -c 'import secrets; print(secrets.token_hex(24))' >"$work/qa.pass"
+"$JAVA_HOME/bin/keytool" -genkeypair -keystore "$work/qa.p12" -storetype PKCS12 \
+  -alias androiddebugkey -dname "CN=Kithlands QA" -keyalg RSA -keysize 2048 \
+  -validity 365 -storepass:file "$work/qa.pass" -noprompt
+"$signer" sign --ks "$work/qa.p12" --ks-pass "file:$work/qa.pass" \
+  --out "$work/signed.apk" "$work/aligned.apk"
+"$signer" verify --verbose "$work/signed.apk"
+"$tools/zipalign" -c -P 16 4 "$work/signed.apk"
+"$tools/aapt2" dump badging "$work/signed.apk" >"$out/badging.log" 2>&1
+if grep -F 'but no such path exists' "$out/badging.log" >&2; then
+  echo 'Android package has a missing resource' >&2
+  exit 1
+fi
+unzip -p "$work/signed.apk" assets/type/OFL.txt | cmp - godot/type/OFL.txt
+mv "$work/signed.apk" "$out/field.apk"
 echo "Signed debug export $out/field.apk"
 [[ "$mode" == play ]] || exit 0
 

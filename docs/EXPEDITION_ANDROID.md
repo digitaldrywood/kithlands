@@ -37,17 +37,18 @@ packaging checks.
 
 | Godot client revision | File under `client/tmp/` | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
-| `bf7bf03d` current | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
+| `bf7bf03d` restored icon | `expedition-android-1lkEhumD/field.apk` | 87,781,140 | `c869edbe6a7ebe41afff8b45759def3fa701308035ac2504bf14c2312cc2f207` |
+| `bf7bf03d` original packaging | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
 | `1a13e36c` fallback | `expedition-android-Wu7L2qKu/field.apk` | 87,770,268 | `e0c8b756228aeae7cf53ef453407238ef1f057c18d637f7b43ffddbe5c7d36c3` |
 
-The current package includes the calf coverage correction, per-profile
-targeting and changes to camera-relative fog. It was staged at `dcb24338`
-with four pending fog files. SHA-256 checks against the subsequent
-`bf7bf03d` commit matched all four source files. The corresponding nine
-compiled scripts covering movement, targeting and fog changed between
-packages. The two restoration scripts remained identical. Check the digest
-to distinguish the APKs because their lengths coincide. Each folder has
-`verification.log` and `package.log` alongside the Godot build logs.
+The restored-icon build uses the Godot source archived at `bf7bf03d`
+with the updated QA launcher. It includes the calf coverage correction,
+per-profile targeting and camera-relative fog. The original build was
+staged at `dcb24338` with four pending fog files. SHA-256 checks against
+`bf7bf03d` matched all four. Nine compiled movement, targeting and fog
+scripts changed between the fallback and that original package. The two
+restoration scripts remained identical. Distinguish those equal-length
+packages by digest. Each folder has a `verification.log`.
 
 Run `scripts/expedition-android-qa.command build` with the prerequisites
 above. The launcher verifies the official template hash and checks the
@@ -55,22 +56,34 @@ editor and isolated copy with macOS signing and Gatekeeper tools.
 To inspect the current retained APK offline, run this from the checkout.
 
 ```bash
-apk="client/tmp/expedition-android-KZReJ3jG/field.apk"
+apk="client/tmp/expedition-android-1lkEhumD/field.apk"
 tools="$ANDROID_HOME/build-tools/36.0.0"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"
 "$tools/aapt2" dump badging "$apk"
+"$tools/aapt2" dump resources "$apk" >/dev/null
+"$tools/aapt2" dump xmltree "$apk" --file res/mipmap-anydpi-v26/themed_icon.xml
 unzip -tq "$apk"
 shasum -a 256 "$apk"
 ```
 
-The checks confirmed one signer, APK v2 and v3 signatures, alignment,
-all 1,065 ZIP entry checksums and a byte-identical Cinzel license per APK. AAPT2 reports
-`org.kithlands.fieldqa`, debuggable, ARM64 only, minimum API 24, target API
-36 and INTERNET permission. It warns of an unresolved themed icon resource
-at `res/mipmap-anydpi-v26/themed_icon.xml`. The selected application icon
-`res/mipmap-anydpi-v26/icon.xml` is present. Launcher appearance on a device
-remains unverified.
+All three builds passed the single-signer APK v2 and v3 checks, alignment,
+ZIP checksums and a byte comparison of the Cinzel license. The corrected
+build has 1,093 entries, including 27 additional template metadata files
+under `META-INF` and the restored icon. The earlier builds each have 1,065.
+AAPT2 reports `org.kithlands.fieldqa`, debuggable, ARM64 only, minimum API
+24, target API 36 and INTERNET permission.
+
+The earlier packages produced a missing-resource warning because the
+[Godot exporter](https://github.com/godotengine/godot/blob/4.7-stable/platform/android/export/export_plugin.cpp#L3870-L3880)
+skips `themed_icon.xml` while the template resource table still references it.
+The QA launcher now restores the compiled XML from the verified template
+when absent, then [aligns and signs](https://developer.android.com/tools/apksigner)
+the staged APK. It rejects missing paths reported by AAPT2 before publishing.
+The new build passed both resource and badging dumps without warnings.
+The XML matches the 548-byte template file and parses with background,
+foreground and monochrome layers. The active `icon.xml` is byte-identical
+to the previous build. Launcher appearance on a device remains unverified.
 
 The exported assets include `orchard_renewal.gdc`, `reef_dispensary.gdc`,
 `field_costume.gdc` and `field_attire.gdc`. Decoding the Zstandard blocks
