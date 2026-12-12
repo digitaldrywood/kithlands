@@ -52,8 +52,8 @@ func TestFounderHTTP(t *testing.T) {
 			t.Fatal("unexpected save", err)
 		}
 	}
-	v = post(`{"action":"create:kest:chain:Wren-Ash:` + choice + `"}`)
-	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies || v.Party[0].Headwear != choice {
+	v = post(`{"action":"create:kest:chain:Wren-Ash:` + choice + `:123253"}`)
+	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies || v.Party[0].Appearance != "123253" || v.Party[0].Headwear != choice {
 		t.Fatal("missing origin", v.Message, v.Party)
 	}
 	h, err = g.fieldHandler(fieldShared, path)
@@ -61,7 +61,7 @@ func TestFounderHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	v = post(`{"action":"create:alden:cleave"}`)
-	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available || v.Party[0].Headwear != choice {
+	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available || v.Party[0].Appearance != "123253" || v.Party[0].Headwear != choice {
 		t.Fatal("recreated existing save")
 	}
 }

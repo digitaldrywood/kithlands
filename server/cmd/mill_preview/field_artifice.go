@@ -1,0 +1,306 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type gearSlot struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Armor bool   `json:"armor"`
+}
+type gearStats struct {
+	Power, Armor, Mana int
+}
+type setTier struct {
+	Pieces int
+	gearStats
+}
+type treatment struct {
+	Name  string
+	Gold  int
+	Needs map[string]int
+	gearStats
+}
+type artificeRules struct {
+	Stations        []string
+	Salvage         string
+	PowerKnee       int `json:"power_knee"`
+	ArmorKnee       int `json:"armor_knee"`
+	ManaKnee        int `json:"mana_knee"`
+	Upgrades        []treatment
+	Socket, Enchant map[string]treatment
+}
+
+// Transient fields live only on copies in a network frame. Do not persist prices
+// or eligibility: station, combat and supply state must be checked on each order.
+type GearDetails struct {
+	OwnerName      string `json:"owner_name,omitempty"`
+	SetSummary     string `json:"set_summary,omitempty"`
+	UpgradeHint    string `json:"upgrade_hint"`
+	UpgradeBlocked string `json:"upgrade_blocked,omitempty"`
+	SocketHint     string `json:"socket_hint"`
+	SocketBlocked  string `json:"socket_blocked,omitempty"`
+	EnchantHint    string `json:"enchant_hint"`
+	EnchantBlocked string `json:"enchant_blocked,omitempty"`
+	SalvageHint    string `json:"salvage_hint"`
+	SalvageBlocked string `json:"salvage_blocked,omitempty"`
+}
+
+func (f *fieldSession) checkArtifice() error {
+	e := &f.economy
+	r := e.Artifice
+	if r.PowerKnee < 1 || r.ArmorKnee < 1 || r.ManaKnee < 1 || len(r.Upgrades) == 0 || len(r.Stations) == 0 || f.material(r.Salvage).ID == "" {
+		return fmt.Errorf("invalid equipment progression")
+	}
+	plans := slices.Clone(r.Upgrades)
+	for _, station := range r.Stations {
+		plans = append(plans, r.Socket[station], r.Enchant[station])
+		if e.Stations[station] == "" {
+			return fmt.Errorf("invalid workstation %s", station)
+		}
+	}
+	for _, a := range plans {
+		if a.Name == "" || a.Gold < 0 || len(a.Needs) == 0 || a.Power+a.Armor+a.Mana < 1 {
+			return fmt.Errorf("invalid treatment %q", a.Name)
+		}
+		for key, n := range a.Needs {
+			if n < 1 || f.material(key).ID == "" {
+				return fmt.Errorf("invalid supply %s", key)
+			}
+		}
+	}
+	for name, tiers := range e.Sets {
+		prev := 0
+		for _, tier := range tiers {
+			if tier.Pieces <= prev || tier.Power+tier.Armor+tier.Mana < 1 {
+				return fmt.Errorf("invalid set tiers for %s", name)
+			}
+			prev = tier.Pieces
+		}
+	}
+	return nil
+}
+
+func (s gearStats) label() string {
+	parts := []string{}
+	if s.Power > 0 {
+		parts = append(parts, fmt.Sprintf("+%d power", s.Power))
+	}
+	if s.Armor > 0 {
+		parts = append(parts, fmt.Sprintf("+%d armor", s.Armor))
+	}
+	if s.Mana > 0 {
+		parts = append(parts, fmt.Sprintf("+%d mana/s", s.Mana))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func knownTreatment(options map[string]treatment, name string) bool {
+	if name == "" {
+		return true
+	}
+	for _, opt := range options {
+		if opt.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) gearPlan(g fieldItem, action, station string) (treatment, string) {
+	rules := f.economy.Artifice
+	switch action {
+	case "upgrade":
+		if g.Upgrade >= len(rules.Upgrades) {
+			return treatment{}, "Fully upgraded."
+		}
+		return rules.Upgrades[g.Upgrade], ""
+	case "socket":
+		if g.Gem != "" {
+			return treatment{}, "Socket filled."
+		}
+		return rules.Socket[station], ""
+	case "enchant":
+		if g.Enchant != "" {
+			return treatment{}, "Already enchanted."
+		}
+		return rules.Enchant[station], ""
+	}
+	return treatment{}, "Unknown improvement."
+}
+
+func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (string, string) {
+	t, blocked := f.gearPlan(g, action, station)
+	if blocked != "" {
+		return blocked, blocked
+	}
+	// At a distance, compare both permanent choices. At a workstation, show
+	// the exact bill and the alternative place before the player confirms.
+	fallback := ""
+	if action != "upgrade" {
+		var alternatives []string
+		for _, location := range f.economy.Artifice.Stations {
+			if location == station {
+				continue
+			}
+			other, _ := f.gearPlan(g, action, location)
+			alternatives = append(alternatives, fmt.Sprintf("%s · %s (%s)", f.economy.Stations[location], other.Name, other.label()))
+		}
+		fallback = "\nOr at " + strings.Join(alternatives, "\nOr at ")
+		if t.Name == "" {
+			return strings.Join(alternatives, "\n"), "Visit the workbench or forge."
+		}
+	}
+	needs := make([]string, 0, len(t.Needs))
+	for id, n := range t.Needs {
+		needs = append(needs, fmt.Sprintf("%d %s", n, f.material(id).Name))
+		if f.count(id) < n {
+			blocked = "Gather more supplies."
+		}
+	}
+	slices.Sort(needs)
+	if f.Gold < t.Gold {
+		blocked = "Not enough gold."
+	}
+	if !slices.Contains(f.economy.Artifice.Stations, station) {
+		blocked = "Visit the workbench or forge."
+	}
+	if combat {
+		blocked = "Leave combat first."
+	}
+	return fmt.Sprintf("%s · %s · %dg, %s", t.Name, t.label(), t.Gold, strings.Join(needs, ", ")) + fallback, blocked
+}
+
+func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
+	if g.Equipped || g.OwnerID != "" {
+		return 0, "Remove from the hero first."
+	}
+	if combat {
+		return 0, "Leave combat first."
+	}
+	return 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))/2, ""
+}
+
+func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int) *GearDetails {
+	info := &GearDetails{}
+	if g.OwnerID != "" {
+		info.OwnerName = f.hero(g.OwnerID).Name
+	}
+	if g.SetName != "" {
+		active := counts[g.SetName]
+		if g.OwnerID != "" && !g.Equipped {
+			active = 0
+		}
+		parts := []string{fmt.Sprintf("%d worn", active)}
+		for _, tier := range f.economy.Sets[g.SetName] {
+			parts = append(parts, fmt.Sprintf("%dpc %s", tier.Pieces, tier.label()))
+		}
+		info.SetSummary = strings.Join(parts, " · ")
+	}
+	info.UpgradeHint, info.UpgradeBlocked = f.quote(g, "upgrade", v.Station, v.Combat)
+	info.SocketHint, info.SocketBlocked = f.quote(g, "socket", v.Station, v.Combat)
+	info.EnchantHint, info.EnchantBlocked = f.quote(g, "enchant", v.Station, v.Combat)
+	n, reason := f.salvage(g, v.Combat)
+	info.SalvageBlocked = reason
+	info.SalvageHint = fmt.Sprintf("Destroy for %d %s", n, f.material(f.economy.Artifice.Salvage).Name)
+	if reason != "" {
+		info.SalvageHint = reason
+	}
+	return info
+}
+
+func (f *fieldSession) improve(action, id, station string) {
+	id, expected, quoted := strings.Cut(id, ":")
+	for i, g := range f.Equipment {
+		if g.ID != id {
+			continue
+		}
+		if quoted && (action != "upgrade" || expected != strconv.Itoa(g.Upgrade)) {
+			f.Progress.Message = "Gear changed. Review the current cost."
+			return
+		}
+		if action == "salvage" {
+			n, reason := f.salvage(g, false)
+			if reason != "" {
+				f.Progress.Message = reason
+				return
+			}
+			mat := f.economy.Artifice.Salvage
+			f.Equipment = slices.Delete(f.Equipment, i, i+1)
+			f.give(mat, n)
+			f.Progress.Message = fmt.Sprintf("Salvaged %s · +%d %s", g.Name, n, f.material(mat).Name)
+			return
+		}
+		if _, blocked := f.quote(g, action, station, false); blocked != "" {
+			f.Progress.Message = blocked
+			return
+		}
+		t, _ := f.gearPlan(g, action, station)
+		for key, n := range t.Needs {
+			f.take(key, n)
+		}
+		f.Gold -= t.Gold
+		switch action {
+		case "upgrade":
+			g.Upgrade++
+		case "socket":
+			g.Gem = t.Name
+		case "enchant":
+			g.Enchant = t.Name
+		}
+		g.Power += t.Power
+		g.Armor += t.Armor
+		g.Mana += t.Mana
+		f.Equipment[i] = g
+		f.Progress.Message = fmt.Sprintf("%s · %s · %s", g.Name, t.Name, t.label())
+		f.dirty = true
+		return
+	}
+}
+
+// Equipment scales across fifteen independent slots. Above each budget,
+// require progressively more rating per point instead of trivializing patrols.
+func gearRating(raw, knee int) int {
+	if raw <= knee {
+		return raw
+	}
+	result := knee
+	for step := 2; raw-knee >= step; step++ {
+		result++
+		raw -= step
+	}
+	return result
+}
+func (f *fieldSession) gearBonus(hero string) gearStats {
+	var out gearStats
+	counts := map[string]int{}
+	for _, g := range f.Equipment {
+		if !g.Equipped || g.OwnerID != hero {
+			continue
+		}
+		out.Power += g.Power
+		out.Armor += g.Armor
+		out.Mana += g.Mana
+		if g.SetName != "" {
+			counts[g.SetName]++
+		}
+	}
+	r := f.economy.Artifice
+	out.Power = gearRating(out.Power, r.PowerKnee)
+	out.Armor = gearRating(out.Armor, r.ArmorKnee)
+	out.Mana = gearRating(out.Mana, r.ManaKnee)
+	for name, count := range counts {
+		for _, tier := range f.economy.Sets[name] {
+			if count >= tier.Pieces {
+				out.Power += tier.Power
+				out.Armor += tier.Armor
+				out.Mana += tier.Mana
+			}
+		}
+	}
+	return out
+}

@@ -1,0 +1,8 @@
+[
+ {"label":"Build","choices":["Balanced","Willowy","Broad","Stout"]},
+ {"label":"Face","choices":["Original","High cheekbones","Strong jaw","Soft oval"]},
+ {"label":"Complexion","choices":["Natural","Sunlit","Bronzed","Deep","Moonlit"]},
+ {"label":"Hair & crest","choices":["Natural","Swept back","High crown","Twin braids"]},
+ {"label":"Hair colour","choices":["Natural","Raven","Copper","Honey","Silver","Juniper"]},
+ {"label":"Detail","choices":["Natural","Temple gold","Amber stars","Jade drops"]}
+]

@@ -45,7 +45,11 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 	choice, ok := strings.CutPrefix(c.Action, "create:")
 	id, rest, _ := strings.Cut(choice, ":")
 	class, details, _ := strings.Cut(rest, ":")
-	name, headwear, _ := strings.Cut(details, ":")
+	name, adornments, _ := strings.Cut(details, ":")
+	headwear, look, _ := strings.Cut(adornments, ":")
+	if !f.validLook(look) {
+		return f.creationFrame(c.Init, "Choose a valid appearance.")
+	}
 	if !f.validHeadwear(headwear) {
 		return f.creationFrame(c.Init, "Choose an available headpiece.")
 	}
@@ -56,7 +60,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 		return f.creationFrame(c.Init, "Use 2–14 letters with optional internal hyphens.")
 	}
 	roster := fieldRoster{
-		Founder: id, FounderName: name, FounderHeadwear: headwear, Lineup: [3]string{id},
+		FounderLook: look, Founder: id, FounderName: name, FounderHeadwear: headwear, Lineup: [3]string{id},
 		Unlocked: map[string]bool{id: true}, ClassChoices: map[string]string{id: class},
 	}
 	if err := f.loadRoster(&roster, 1); err != nil {
@@ -74,7 +78,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 
 func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 	v := fieldFrame{
-		Headwear: f.headwear, Creating: true, Level: f.level(), Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
+		Customization: f.appearanceOptions, Headwear: f.headwear, Creating: true, Level: f.level(), Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
 		Events: []fieldEvent{}, Boons: []string{}, Path: []point{}, Available: []string{}, Nearby: []fieldOption{}, Trackable: []string{},
 		marketView:   marketView{Surplus: []string{}, Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}},
 		gardenView:   gardenView{Crops: []cropView{}, Seeds: []seedKind{}},
@@ -116,4 +120,25 @@ func (f *fieldSession) tracks(site fieldSite) bool {
 		}
 	}
 	return false
+}
+
+type appearanceOption struct {
+	Label   string   `json:"label"`
+	Choices []string `json:"choices"`
+}
+
+// An empty code preserves original models on older saves. Option order is stable.
+func (f *fieldSession) validLook(code string) bool {
+	if code == "" {
+		return true
+	}
+	if len(code) != len(f.appearanceOptions) {
+		return false
+	}
+	for i, option := range f.appearanceOptions {
+		if code[i] < '0' || int(code[i]-'0') >= len(option.Choices) {
+			return false
+		}
+	}
+	return true
 }

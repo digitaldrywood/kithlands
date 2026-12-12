@@ -12,6 +12,14 @@ import (
 )
 
 type fieldItem struct {
+	*GearDetails
+	TemplateID  string `json:"template_id,omitempty"`
+	OwnerID     string `json:"owner_id,omitempty"`
+	SetName     string `json:"set_name,omitempty"`
+	Upgrade     int    `json:"upgrade,omitempty"`
+	Gem         string `json:"gem,omitempty"`
+	Enchant     string `json:"enchant,omitempty"`
+	Mana        int    `json:"mana,omitempty"`
 	ArmorType   string `json:"armor_type,omitempty"`
 	Requirement string `json:"requirement,omitempty"`
 	ID          string `json:"id"`
@@ -60,6 +68,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	GearSlots   []gearSlot    `json:"gear_slots"`
 	Surplus     []string      `json:"surplus"`
 	StationName string        `json:"station_name"`
 	Inventory   []fieldItem   `json:"inventory"`
@@ -115,6 +124,9 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	GearSlots            []gearSlot `json:"gear_slots"`
+	Sets                 map[string][]setTier
+	Artifice             artificeRules
 	ArmorTypes           []string `json:"armor_types"`
 	Seeds                []seedKind
 	Plots                map[string]string
@@ -129,8 +141,8 @@ type economyRules struct {
 	Stations              map[string]string
 	Recipes               []fieldRecipe
 	Affixes               []struct {
-		Name         string
-		Power, Armor int
+		Name               string
+		Power, Armor, Mana int
 	}
 	Effects map[string]struct {
 		Power, Armor, Mana int
@@ -149,6 +161,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if err := f.checkArtifice(); err != nil {
+		return err
 	}
 	if err := f.checkArmor(); err != nil {
 		return err
@@ -233,6 +248,8 @@ func (f *fieldSession) facilities() (string, bool) {
 	return station, vendor
 }
 func (f *fieldSession) economyFrame(v *fieldFrame) {
+	v.GearSlots = f.economy.GearSlots
+	counts := map[string]int{}
 	v.Station, v.Vendor = f.facilities()
 	v.StationName = f.economy.Stations[v.Station]
 	v.Surplus = []string{}
@@ -241,7 +258,8 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	for _, g := range f.Equipment {
 		if g.Equipped {
-			v.GearRank += 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))
+			counts[g.SetName]++
+			v.GearRank += 1 + g.Upgrade + max(0, slices.Index(f.economy.Rarities, g.Rarity))
 			if g.Slot == "main_hand" && g.Role == f.Company[tank].Role {
 				v.Gear = g.Name
 			}
@@ -260,7 +278,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	for _, g := range f.Equipment {
-		g.Requirement = f.requirement(g)
+		g.GearDetails = f.describeGear(g, v, counts)
+		if g.OwnerID == "" {
+			g.Requirement = f.requirement(g)
+		}
 		if g.Requirement != "" {
 			g.Equipped = false
 		}
@@ -294,12 +315,10 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 		power += 2 * rank
 		armor += rank
 	}
-	for _, m := range f.Equipment {
-		if m.Equipped && m.Role == f.Company[member].Role && f.requirement(m) == "" {
-			power += m.Power
-			armor += m.Armor
-		}
-	}
+	stats := f.gearBonus(id)
+	power += stats.Power
+	armor += stats.Armor
+	mana += stats.Mana
 	for key, due := range f.Buffs {
 		if due > f.Elapsed {
 			b := f.economy.Effects[key]
@@ -332,6 +351,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	m.Rarity = e.Rarities[quality]
 	m.Level = f.level()
 	m.Quantity = 1
+	m.TemplateID = m.ID
 	m.ID = fmt.Sprintf("gear-%d", f.Serial)
 	m.Value = 6 + quality*7 + m.Level
 	if m.Power > 0 {
@@ -344,6 +364,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 		m.Affix = affix.Name
 		m.Power += affix.Power
 		m.Armor += affix.Armor
+		m.Mana += affix.Mana
 		m.Name += " of the " + affix.Name
 	}
 	f.Equipment = append(f.Equipment, m)
@@ -367,6 +388,8 @@ func (f *fieldSession) commerce(command string) {
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "upgrade", "socket", "enchant", "salvage":
+		f.improve(kind, id, station)
 	case "surplus":
 		f.sellPreview(id)
 	case "seed":
@@ -400,7 +423,7 @@ func (f *fieldSession) commerce(command string) {
 			return
 		}
 		for i, g := range f.Equipment {
-			if g.ID == id && !g.Equipped {
+			if g.ID == id && !g.Equipped && g.OwnerID == "" {
 				f.Equipment = slices.Delete(f.Equipment, i, i+1)
 				f.sold(g)
 				return
@@ -411,20 +434,27 @@ func (f *fieldSession) commerce(command string) {
 			if m.ID != id {
 				continue
 			}
+			if m.OwnerID != "" || m.Equipped {
+				f.Equipment[i].Equipped = false
+				f.Equipment[i].OwnerID = ""
+				s.Message = "Removed " + m.Name
+				f.dirty = true
+				return
+			}
 			if reason := f.requirement(m); reason != "" {
 				s.Message = reason
 				return
 			}
+			owner := f.wearer(m)
 			for j, g := range f.Equipment {
-				if g.Role == m.Role && g.Slot == m.Slot {
+				if g.OwnerID == owner && g.Slot == m.Slot {
 					f.Equipment[j].Equipped = false
+					f.Equipment[j].OwnerID = ""
 				}
 			}
-			f.Equipment[i].Equipped = !m.Equipped
+			f.Equipment[i].OwnerID = owner
+			f.Equipment[i].Equipped = true
 			s.Message = "Equipped " + m.Name
-			if m.Equipped {
-				s.Message = "Removed " + m.Name
-			}
 			f.dirty = true
 			return
 		}

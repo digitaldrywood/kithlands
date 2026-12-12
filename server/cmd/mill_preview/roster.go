@@ -43,6 +43,7 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
+	FounderLook     string            `json:"founder_look,omitempty"`
 	FounderHeadwear string            `json:"founder_headwear,omitempty"`
 	Founder         string            `json:"founder,omitempty"`
 	FounderName     string            `json:"founder_name,omitempty"`
@@ -59,6 +60,21 @@ func (f *fieldSession) initRoster(dir string) error {
 	}
 	if err = json.Unmarshal(b, &f.headwear); err != nil {
 		return err
+	}
+	b, err = os.ReadFile(filepath.Join(dir, "field_appearance.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &f.appearanceOptions); err != nil {
+		return err
+	}
+	if len(f.appearanceOptions) != 6 {
+		return errors.New("incomplete appearance palette")
+	}
+	for _, o := range f.appearanceOptions {
+		if o.Label == "" || len(o.Choices) == 0 || len(o.Choices) > 10 {
+			return errors.New("invalid appearance options")
+		}
 	}
 	seenLooks := map[string]bool{}
 	for _, o := range f.headwear {
@@ -125,11 +141,12 @@ func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
 	if err := f.validateChoices(r.ClassChoices); err != nil {
 		return err
 	}
-	if r.Founder != "" && (!r.Unlocked[r.Founder] || f.hero(r.Founder).ID == "" || r.Lineup[0] == "") || !validFounderName(r.FounderName) || !f.validHeadwear(r.FounderHeadwear) {
+	if r.Founder != "" && (!r.Unlocked[r.Founder] || f.hero(r.Founder).ID == "" || r.Lineup[0] == "") || !validFounderName(r.FounderName) || !f.validHeadwear(r.FounderHeadwear) || !f.validLook(r.FounderLook) {
 		return errors.New("invalid founder")
 	}
 	f.Founder, f.FounderName = r.Founder, r.FounderName
 	f.FounderHeadwear = r.FounderHeadwear
+	f.FounderLook = r.FounderLook
 	f.ClassChoices = r.ClassChoices
 	if r.Unlocked == nil {
 		r.Unlocked = map[string]bool{}
@@ -193,6 +210,7 @@ func (f *fieldSession) unlock(id string) {
 	f.Progress.Size++
 	f.Lineup[pos] = id
 	_ = f.loadRoster(&f.fieldRoster, f.Progress.Size)
+	f.stowArmor()
 	f.Progress.HP[pos] = f.member(f.Progress, pos).MaxHP
 	f.Members[pos] = p
 	f.Mana[pos] = 100
@@ -282,6 +300,7 @@ func (f *fieldSession) beginSolo(id string) bool {
 	f.Progress.Size = 1
 	f.Leader = 0
 	_ = f.loadRoster(&f.fieldRoster, 1)
+	f.stowArmor()
 	f.Progress.HP = [3]int{f.member(f.Progress, 0).MaxHP}
 	f.Mana = [3]float64{100}
 	f.Cooldowns = map[string]float64{}
@@ -331,6 +350,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Party[i].HeroID = f.Lineup[i]
 		if f.Lineup[i] == f.Founder {
 			v.Party[i].Headwear = f.FounderHeadwear
+			v.Party[i].Appearance = f.FounderLook
 		}
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title

@@ -97,6 +97,7 @@ func (f *fieldSession) changeClass(action string) {
 	f.Progress.Message = h.Name + " • " + h.Title
 	f.dirty = true
 	if !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+		f.stowArmor()
 		return
 	}
 	// Keep other active members whenever their roles still fit, then draw

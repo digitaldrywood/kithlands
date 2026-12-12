@@ -17,66 +17,135 @@ func (f *fieldSession) checkArmor() error {
 			return fmt.Errorf("unknown armor proficiency for %s", h.ID)
 		}
 	}
+	slots := map[string]gearSlot{}
+	for _, s := range f.economy.GearSlots {
+		if s.ID == "" || s.Name == "" || slots[s.ID].ID != "" {
+			return fmt.Errorf("invalid equipment slot %q", s.ID)
+		}
+		slots[s.ID] = s
+	}
+	seen := map[string]bool{}
 	for _, g := range f.economy.Equipment {
-		if isArmorSlot(g.Slot) && !slices.Contains(types, g.ArmorType) {
-			return fmt.Errorf("missing armor type for %s", g.ID)
+		slot, ok := slots[g.Slot]
+		if !ok || g.ID == "" || seen[g.ID] || g.Name == "" || f.roleOrder(g.Role) < 0 || g.Mana < 0 || g.Power < 0 || g.Armor < 0 {
+			return fmt.Errorf("invalid equipment %q", g.ID)
+		}
+		seen[g.ID] = true
+		if slot.Armor && !slices.Contains(types, g.ArmorType) || !slot.Armor && g.ArmorType != "" {
+			return fmt.Errorf("invalid armor type for %s", g.ID)
+		}
+		if g.SetName != "" && len(f.economy.Sets[g.SetName]) == 0 {
+			return fmt.Errorf("unknown set for %s", g.ID)
 		}
 	}
 	return nil
+}
+
+func (f *fieldSession) wearer(g fieldItem) string {
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		if f.hero(id).Role == g.Role {
+			return id
+		}
+	}
+	return ""
 }
 
 func (f *fieldSession) requirement(g fieldItem) string {
-	for _, id := range f.Lineup[:f.Progress.Size] {
-		h := f.hero(id)
-		if h.Role != g.Role {
-			continue
-		}
-		if isArmorSlot(g.Slot) {
-			types := f.economy.ArmorTypes
-			rank := slices.Index(types, g.ArmorType)
-			if rank < 0 || rank > slices.Index(types, h.ArmorType) {
-				return fmt.Sprintf("%s wears up to %s. Requires %s.", h.Title, h.ArmorType, g.ArmorType)
-			}
-		}
-		return ""
+	id := f.wearer(g)
+	if id == "" {
+		return "Recruit a " + g.Role + " first."
 	}
-	return "Recruit a " + g.Role + " first."
+	return f.proficiency(f.hero(id), g)
 }
 
+func (f *fieldSession) proficiency(h fieldHero, g fieldItem) string {
+	if h.Role != g.Role {
+		return "Requires " + g.Role + "."
+	}
+	if g.ArmorType != "" {
+		types := f.economy.ArmorTypes
+		rank := slices.Index(types, g.ArmorType)
+		if rank < 0 || rank > slices.Index(types, h.ArmorType) {
+			return fmt.Sprintf("%s wears up to %s. Requires %s.", h.Title, h.ArmorType, g.ArmorType)
+		}
+	}
+	return ""
+}
+
+// A benched hero keeps their loadout but grants no bonuses to a substitute.
+// Changing career releases only pieces the new career cannot wear.
 func (f *fieldSession) stowArmor() {
-	for i, g := range f.Equipment {
-		if g.Equipped && isArmorSlot(g.Slot) && f.requirement(g) != "" {
-			f.Equipment[i].Equipped = false
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if g.OwnerID == "" {
+			continue
+		}
+		if f.proficiency(f.hero(g.OwnerID), *g) != "" {
+			g.OwnerID = ""
 			f.dirty = true
 		}
+		g.Equipped = g.OwnerID != "" && slices.Contains(f.Lineup[:f.Progress.Size], g.OwnerID)
 	}
 }
 
-// Early rolled items have instance ids and affixed names, but no material.
-// Match their original template without rolling a new quality or modifier.
+// Older save files used instance IDs and affixed names alone. Infer templates
+// without re-rolling any modifiers. Prefer the home party for legacy solo saves.
 func (f *fieldSession) restoreArmor() error {
-	for i, g := range f.Equipment {
-		if !isArmorSlot(g.Slot) {
-			continue
+	worn := map[[2]string]bool{}
+	rules := f.economy.Artifice
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if g.Upgrade < 0 || g.Upgrade > len(rules.Upgrades) || g.Mana < 0 || !knownTreatment(rules.Socket, g.Gem) || !knownTreatment(rules.Enchant, g.Enchant) {
+			return fmt.Errorf("invalid enhancement for %s", g.ID)
 		}
-		if g.ArmorType == "" {
-			for _, base := range f.economy.Equipment {
-				if base.Slot == g.Slot && base.Role == g.Role && (g.Name == base.Name || g.Name == base.Name+" of the "+g.Affix) {
-					g.ArmorType = base.ArmorType
-					f.Equipment[i] = g
-					f.dirty = true
-					break
+		base, ok := f.equipmentTemplate(*g)
+		if !ok {
+			return fmt.Errorf("unknown equipment %q", g.Name)
+		}
+		if g.TemplateID == "" || g.ArmorType == "" && base.ArmorType != "" {
+			g.TemplateID = base.ID
+			g.ArmorType = base.ArmorType
+			g.SetName = base.SetName
+			f.dirty = true
+		}
+		if g.ArmorType != base.ArmorType || g.SetName != base.SetName {
+			return fmt.Errorf("invalid armor or set for %s", g.ID)
+		}
+		if g.Equipped && g.OwnerID == "" {
+			if f.Home != nil {
+				for _, id := range f.Home.Lineup {
+					if id != "" && f.proficiency(f.hero(id), *g) == "" {
+						g.OwnerID = id
+						break
+					}
 				}
 			}
+			if g.OwnerID == "" {
+				g.OwnerID = f.wearer(*g)
+			}
+			g.Equipped = g.OwnerID != ""
+			f.dirty = true
 		}
-		if !slices.Contains(f.economy.ArmorTypes, g.ArmorType) {
-			return fmt.Errorf("unknown armor material for %s", g.ID)
+		if g.OwnerID != "" {
+			key := [2]string{g.OwnerID, g.Slot}
+			if worn[key] || f.hero(g.OwnerID).ID == "" {
+				return fmt.Errorf("invalid wearer for %s", g.ID)
+			}
+			worn[key] = true
 		}
 	}
-	if f.Home == nil {
-		f.stowArmor()
-	}
+	f.stowArmor()
 	return nil
 }
 
-func isArmorSlot(slot string) bool { return slot == "body" || slot == "wrists" }
+func (f *fieldSession) equipmentTemplate(g fieldItem) (fieldItem, bool) {
+	for _, base := range f.economy.Equipment {
+		if g.Role != base.Role || g.Slot != base.Slot {
+			continue
+		}
+		if g.TemplateID == base.ID || g.TemplateID == "" && (g.Name == base.Name || g.Name == base.Name+" of the "+g.Affix) {
+			return base, true
+		}
+	}
+	return fieldItem{}, false
+}

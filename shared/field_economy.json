@@ -1,6 +1,266 @@
 {
   "armor_types": ["Cloth","Leather","Mail","Plate"],
+  "gear_slots": [
+    {
+      "id": "head",
+      "name": "Head",
+      "armor": true
+    },
+    {
+      "id": "shoulders",
+      "name": "Shoulders",
+      "armor": true
+    },
+    {
+      "id": "body",
+      "name": "Chest",
+      "armor": true
+    },
+    {
+      "id": "cloak",
+      "name": "Cloak",
+      "armor": true
+    },
+    {
+      "id": "wrists",
+      "name": "Wrists",
+      "armor": true
+    },
+    {
+      "id": "hands",
+      "name": "Gloves",
+      "armor": true
+    },
+    {
+      "id": "waist",
+      "name": "Belt",
+      "armor": true
+    },
+    {
+      "id": "legs",
+      "name": "Legs",
+      "armor": true
+    },
+    {
+      "id": "feet",
+      "name": "Boots",
+      "armor": true
+    },
+    {
+      "id": "main_hand",
+      "name": "Main hand",
+      "armor": false
+    },
+    {
+      "id": "off_hand",
+      "name": "Off hand",
+      "armor": false
+    },
+    {
+      "id": "neck",
+      "name": "Necklace",
+      "armor": false
+    },
+    {
+      "id": "ring_1",
+      "name": "First ring",
+      "armor": false
+    },
+    {
+      "id": "ring_2",
+      "name": "Second ring",
+      "armor": false
+    },
+    {
+      "id": "charm",
+      "name": "Trinket",
+      "armor": false
+    }
+  ],
+  "sets": {
+    "Weirguard": [
+      {
+        "pieces": 2,
+        "armor": 1
+      },
+      {
+        "pieces": 4,
+        "power": 2
+      },
+      {
+        "pieces": 6,
+        "armor": 3
+      }
+    ],
+    "Ashwing": [
+      {
+        "pieces": 2,
+        "power": 1
+      },
+      {
+        "pieces": 4,
+        "mana": 2
+      },
+      {
+        "pieces": 6,
+        "power": 3
+      }
+    ],
+    "Moondrop": [
+      {
+        "pieces": 2,
+        "mana": 1
+      },
+      {
+        "pieces": 4,
+        "power": 2
+      },
+      {
+        "pieces": 6,
+        "armor": 3
+      }
+    ],
+    "Pinewatch": [
+      {
+        "pieces": 2,
+        "power": 1
+      },
+      {
+        "pieces": 4,
+        "armor": 2
+      },
+      {
+        "pieces": 6,
+        "power": 3
+      }
+    ],
+    "Tideglass": [
+      {
+        "pieces": 2,
+        "mana": 1
+      },
+      {
+        "pieces": 4,
+        "armor": 2
+      },
+      {
+        "pieces": 6,
+        "power": 3
+      }
+    ],
+    "Crag": [
+      {
+        "pieces": 2,
+        "armor": 1
+      },
+      {
+        "pieces": 4,
+        "armor": 2
+      },
+      {
+        "pieces": 6,
+        "power": 3
+      }
+    ],
+    "Frostpine": [
+      {
+        "pieces": 2,
+        "armor": 1
+      },
+      {
+        "pieces": 4,
+        "power": 2
+      },
+      {
+        "pieces": 6,
+        "mana": 3
+      }
+    ]
+  },
+  "artifice": {
+    "stations": [
+      "forge",
+      "craft"
+    ],
+    "salvage": "filings",
+    "power_knee": 12,
+    "armor_knee": 15,
+    "mana_knee": 3,
+    "upgrades": [
+      {
+        "name": "Reinforce",
+        "gold": 5,
+        "needs": {
+          "filings": 1,
+          "iron": 1
+        },
+        "armor": 1
+      },
+      {
+        "name": "Temper",
+        "gold": 10,
+        "needs": {
+          "filings": 2,
+          "silver": 1
+        },
+        "power": 1
+      },
+      {
+        "name": "Masterwork",
+        "gold": 20,
+        "needs": {
+          "filings": 3,
+          "amber": 1
+        },
+        "armor": 1,
+        "power": 1
+      }
+    ],
+    "socket": {
+      "forge": {
+        "name": "Starfall",
+        "gold": 8,
+        "needs": {
+          "crystal": 1,
+          "filings": 1
+        },
+        "power": 2
+      },
+      "craft": {
+        "name": "Honeyglass",
+        "gold": 8,
+        "needs": {
+          "amber": 1,
+          "filings": 1
+        },
+        "armor": 3
+      }
+    },
+    "enchant": {
+      "forge": {
+        "name": "Briarsteel",
+        "gold": 12,
+        "needs": {
+          "silver": 1,
+          "fern": 2
+        },
+        "power": 1,
+        "armor": 2
+      },
+      "craft": {
+        "name": "Dewsong",
+        "gold": 12,
+        "needs": {
+          "blossom": 1,
+          "sage": 2
+        },
+        "mana": 1,
+        "armor": 1
+      }
+    }
+  },
   "materials": [
+    {"id":"filings","name":"Star filings","icon":"ore","value":1,"description":"Salvage spare equipment to recover these fragments for sockets and upgrades."},
     {"id":"mint","name":"River mint","icon":"herb","value":2,"description":"Useful in medicine, weaving and cooking."},
     {"id":"flax","name":"Flax","icon":"crop","value":3,"description":"Harvested from planted beds. Strong cloth for trade or armor."},
     {"id":"potion","name":"Potion","icon":"potion","value":3,"description":"Use the potion skill to heal the most injured ally."},
@@ -90,31 +350,157 @@
     {"id":"makeriverwrap","name":"River bindings · Healer","station":"craft","needs":{"flax":2},"output":"riverwrap","profession":"Weaving","level":1},
     {"id":"makepineguard","name":"Pine bracers · DPS","station":"craft","needs":{"reed":2,"flax":1},"output":"pineguard","profession":"Weaving","level":1},
     {"id":"makeweircuff","name":"Weir vambraces · Tank","station":"craft","needs":{"iron":1,"flax":1},"output":"weircuff","profession":"Weaving","level":1},
-    {"id":"makestarwrap","name":"Starlight wraps · DPS","station":"craft","needs":{"flax":2,"mint":1},"output":"starwrap","profession":"Weaving","level":1}
+    {"id":"makestarwrap","name":"Starlight wraps · DPS","station":"craft","needs":{"flax":2,"mint":1},"output":"starwrap","profession":"Weaving","level":1},
+    {"id":"bind_weirguard_head","name":"Weirguard Watch helm · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"weirguard_head","profession":"Blacksmithing","level":1},
+    {"id":"bind_weirguard_shoulders","name":"Weirguard Mantle guards · Tank","station":"forge","needs":{"silver":1,"iron":2},"output":"weirguard_shoulders","profession":"Blacksmithing","level":1},
+    {"id":"bind_weirguard_cloak","name":"Weirguard Tide cloak · Tank","station":"forge","needs":{"iron":2,"crystal":1},"output":"weirguard_cloak","profession":"Blacksmithing","level":1},
+    {"id":"bind_weirguard_hands","name":"Weirguard Gripping gauntlets · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"weirguard_hands","profession":"Blacksmithing","level":1},
+    {"id":"bind_weirguard_waist","name":"Weirguard Keystone girdle · Tank","station":"forge","needs":{"silver":1,"iron":2},"output":"weirguard_waist","profession":"Blacksmithing","level":2},
+    {"id":"bind_weirguard_legs","name":"Weirguard Riveted chausses · Tank","station":"forge","needs":{"iron":2,"crystal":1},"output":"weirguard_legs","profession":"Blacksmithing","level":2},
+    {"id":"bind_weirguard_feet","name":"Weirguard Reef sabatons · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"weirguard_feet","profession":"Blacksmithing","level":2},
+    {"id":"bind_weirguard_off_hand","name":"Weirguard Sluice shield · Tank","station":"forge","needs":{"iron":2,"amber":1},"output":"weirguard_off_hand","profession":"Blacksmithing","level":2},
+    {"id":"bind_weirguard_neck","name":"Weirguard Anchor chain · Tank","station":"forge","needs":{"silver":1,"blossom":1},"output":"weirguard_neck","profession":"Blacksmithing","level":3},
+    {"id":"bind_weirguard_ring_1","name":"Weirguard Ferry seal · Tank","station":"forge","needs":{"silver":1,"crystal":1},"output":"weirguard_ring_1","profession":"Blacksmithing","level":3},
+    {"id":"bind_weirguard_ring_2","name":"Weirguard Lock ring · Tank","station":"forge","needs":{"iron":2,"amber":1},"output":"weirguard_ring_2","profession":"Blacksmithing","level":3},
+    {"id":"bind_ashwing_head","name":"Ashwing Storm hood · DPS","station":"craft","needs":{"flax":2,"sage":1},"output":"ashwing_head","profession":"Weaving","level":1},
+    {"id":"bind_ashwing_shoulders","name":"Ashwing Gale stole · DPS","station":"craft","needs":{"flax":2,"reed":1},"output":"ashwing_shoulders","profession":"Weaving","level":1},
+    {"id":"bind_ashwing_cloak","name":"Ashwing Wind veil · DPS","station":"craft","needs":{"flax":1,"moss":1},"output":"ashwing_cloak","profession":"Weaving","level":1},
+    {"id":"bind_ashwing_hands","name":"Ashwing Spark gloves · DPS","station":"craft","needs":{"flax":2,"sage":1},"output":"ashwing_hands","profession":"Weaving","level":1},
+    {"id":"bind_ashwing_waist","name":"Ashwing Kindling sash · DPS","station":"craft","needs":{"flax":2,"reed":1},"output":"ashwing_waist","profession":"Weaving","level":2},
+    {"id":"bind_ashwing_legs","name":"Ashwing Ember trousers · DPS","station":"craft","needs":{"flax":1,"moss":1},"output":"ashwing_legs","profession":"Weaving","level":2},
+    {"id":"bind_ashwing_feet","name":"Ashwing Cloud slippers · DPS","station":"craft","needs":{"flax":2,"sage":1},"output":"ashwing_feet","profession":"Weaving","level":2},
+    {"id":"bind_ashwing_off_hand","name":"Ashwing Cinder orb · DPS","station":"forge","needs":{"iron":2,"amber":1},"output":"ashwing_off_hand","profession":"Blacksmithing","level":2},
+    {"id":"bind_ashwing_neck","name":"Ashwing Starfall pendant · DPS","station":"forge","needs":{"silver":1,"blossom":1},"output":"ashwing_neck","profession":"Blacksmithing","level":3},
+    {"id":"bind_ashwing_ring_1","name":"Ashwing Gust band · DPS","station":"forge","needs":{"silver":1,"crystal":1},"output":"ashwing_ring_1","profession":"Blacksmithing","level":3},
+    {"id":"bind_ashwing_ring_2","name":"Ashwing Sky signet · DPS","station":"forge","needs":{"iron":2,"amber":1},"output":"ashwing_ring_2","profession":"Blacksmithing","level":3},
+    {"id":"bind_moondrop_head","name":"Moondrop Moon tiara · Healer","station":"craft","needs":{"flax":2,"sage":1},"output":"moondrop_head","profession":"Weaving","level":1},
+    {"id":"bind_moondrop_shoulders","name":"Moondrop Dream shawl · Healer","station":"craft","needs":{"flax":2,"reed":1},"output":"moondrop_shoulders","profession":"Weaving","level":1},
+    {"id":"bind_moondrop_cloak","name":"Moondrop River cape · Healer","station":"craft","needs":{"flax":1,"moss":1},"output":"moondrop_cloak","profession":"Weaving","level":1},
+    {"id":"bind_moondrop_hands","name":"Moondrop Mender gloves · Healer","station":"craft","needs":{"flax":2,"sage":1},"output":"moondrop_hands","profession":"Weaving","level":1},
+    {"id":"bind_moondrop_waist","name":"Moondrop Bloom sash · Healer","station":"craft","needs":{"flax":2,"reed":1},"output":"moondrop_waist","profession":"Weaving","level":2},
+    {"id":"bind_moondrop_legs","name":"Moondrop Silk leggings · Healer","station":"craft","needs":{"flax":1,"moss":1},"output":"moondrop_legs","profession":"Weaving","level":2},
+    {"id":"bind_moondrop_feet","name":"Moondrop Reed shoes · Healer","station":"craft","needs":{"flax":2,"sage":1},"output":"moondrop_feet","profession":"Weaving","level":2},
+    {"id":"bind_moondrop_off_hand","name":"Moondrop Tide codex · Healer","station":"forge","needs":{"iron":2,"amber":1},"output":"moondrop_off_hand","profession":"Blacksmithing","level":2},
+    {"id":"bind_moondrop_neck","name":"Moondrop Pearl strand · Healer","station":"forge","needs":{"silver":1,"blossom":1},"output":"moondrop_neck","profession":"Blacksmithing","level":3},
+    {"id":"bind_moondrop_ring_1","name":"Moondrop Dew band · Healer","station":"forge","needs":{"silver":1,"crystal":1},"output":"moondrop_ring_1","profession":"Blacksmithing","level":3},
+    {"id":"bind_moondrop_ring_2","name":"Moondrop Petal seal · Healer","station":"forge","needs":{"iron":2,"amber":1},"output":"moondrop_ring_2","profession":"Blacksmithing","level":3},
+    {"id":"bind_pinewatch_head","name":"Pinewatch Ranger cap · DPS","station":"craft","needs":{"reed":2,"flax":1},"output":"pinewatch_head","profession":"Weaving","level":1},
+    {"id":"bind_pinewatch_shoulders","name":"Pinewatch Hunter pads · DPS","station":"craft","needs":{"reed":1,"fern":2},"output":"pinewatch_shoulders","profession":"Weaving","level":1},
+    {"id":"bind_pinewatch_cloak","name":"Pinewatch Weather cape · DPS","station":"craft","needs":{"moss":1,"flax":1},"output":"pinewatch_cloak","profession":"Weaving","level":1},
+    {"id":"bind_pinewatch_hands","name":"Pinewatch Archers gloves · DPS","station":"craft","needs":{"reed":2,"flax":1},"output":"pinewatch_hands","profession":"Weaving","level":1},
+    {"id":"bind_pinewatch_waist","name":"Pinewatch Trail belt · DPS","station":"craft","needs":{"reed":1,"fern":2},"output":"pinewatch_waist","profession":"Weaving","level":2},
+    {"id":"bind_pinewatch_legs","name":"Pinewatch Stitched leggings · DPS","station":"craft","needs":{"moss":1,"flax":1},"output":"pinewatch_legs","profession":"Weaving","level":2},
+    {"id":"bind_pinewatch_feet","name":"Pinewatch Stalking boots · DPS","station":"craft","needs":{"reed":2,"flax":1},"output":"pinewatch_feet","profession":"Weaving","level":2},
+    {"id":"bind_crag_head","name":"Crag Furnace helm · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"crag_head","profession":"Blacksmithing","level":1},
+    {"id":"bind_crag_shoulders","name":"Crag Quarry guards · Tank","station":"forge","needs":{"silver":1,"iron":2},"output":"crag_shoulders","profession":"Blacksmithing","level":1},
+    {"id":"bind_crag_cloak","name":"Crag Iron mantle · Tank","station":"forge","needs":{"iron":2,"crystal":1},"output":"crag_cloak","profession":"Blacksmithing","level":1},
+    {"id":"bind_crag_hands","name":"Crag Ore gauntlets · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"crag_hands","profession":"Blacksmithing","level":1},
+    {"id":"bind_crag_waist","name":"Crag Kiln girdle · Tank","station":"forge","needs":{"silver":1,"iron":2},"output":"crag_waist","profession":"Blacksmithing","level":2},
+    {"id":"bind_crag_legs","name":"Crag Lamellar cuisses · Tank","station":"forge","needs":{"iron":2,"crystal":1},"output":"crag_legs","profession":"Blacksmithing","level":2},
+    {"id":"bind_crag_feet","name":"Crag Steel sabatons · Tank","station":"forge","needs":{"iron":2,"fern":1},"output":"crag_feet","profession":"Blacksmithing","level":2},
+    {"id":"bind_tideglass_head","name":"Tideglass Shell hood · Healer","station":"craft","needs":{"reed":2,"flax":1},"output":"tideglass_head","profession":"Weaving","level":1},
+    {"id":"bind_tideglass_shoulders","name":"Tideglass Kelp guards · Healer","station":"craft","needs":{"reed":1,"fern":2},"output":"tideglass_shoulders","profession":"Weaving","level":1},
+    {"id":"bind_tideglass_cloak","name":"Tideglass Foam mantle · Healer","station":"craft","needs":{"moss":1,"flax":1},"output":"tideglass_cloak","profession":"Weaving","level":1},
+    {"id":"bind_tideglass_hands","name":"Tideglass Gill gloves · Healer","station":"craft","needs":{"reed":2,"flax":1},"output":"tideglass_hands","profession":"Weaving","level":1},
+    {"id":"bind_tideglass_waist","name":"Tideglass Apothecary belt · Healer","station":"craft","needs":{"reed":1,"fern":2},"output":"tideglass_waist","profession":"Weaving","level":2},
+    {"id":"bind_tideglass_legs","name":"Tideglass Fin leggings · Healer","station":"craft","needs":{"moss":1,"flax":1},"output":"tideglass_legs","profession":"Weaving","level":2},
+    {"id":"bind_tideglass_feet","name":"Tideglass Diver boots · Healer","station":"craft","needs":{"reed":2,"flax":1},"output":"tideglass_feet","profession":"Weaving","level":2},
+    {"id":"bind_frostpine_head","name":"Frostpine Frost hood · DPS","station":"forge","needs":{"iron":2,"fern":1},"output":"frostpine_head","profession":"Blacksmithing","level":1},
+    {"id":"bind_frostpine_shoulders","name":"Frostpine Rime guards · DPS","station":"forge","needs":{"silver":1,"iron":2},"output":"frostpine_shoulders","profession":"Blacksmithing","level":1},
+    {"id":"bind_frostpine_cloak","name":"Frostpine Ice mantle · DPS","station":"forge","needs":{"iron":2,"crystal":1},"output":"frostpine_cloak","profession":"Blacksmithing","level":1},
+    {"id":"bind_frostpine_hands","name":"Frostpine Chill gloves · DPS","station":"forge","needs":{"iron":2,"fern":1},"output":"frostpine_hands","profession":"Blacksmithing","level":1},
+    {"id":"bind_frostpine_waist","name":"Frostpine Winter belt · DPS","station":"forge","needs":{"silver":1,"iron":2},"output":"frostpine_waist","profession":"Blacksmithing","level":2},
+    {"id":"bind_frostpine_legs","name":"Frostpine Linked chausses · DPS","station":"forge","needs":{"iron":2,"crystal":1},"output":"frostpine_legs","profession":"Blacksmithing","level":2},
+    {"id":"bind_frostpine_feet","name":"Frostpine Iron boots · DPS","station":"forge","needs":{"iron":2,"fern":1},"output":"frostpine_feet","profession":"Blacksmithing","level":2},
+    {"id":"bind_linden","name":"Linden crook · Healer","station":"craft","needs":{"flax":2,"reed":1,"moss":1},"output":"linden","profession":"Weaving","level":1},
+    {"id":"bind_shard","name":"Smoldering eye · DPS","station":"forge","needs":{"crystal":1,"amber":1},"output":"shard","profession":"Blacksmithing","level":2}
   ],
   "equipment":[
-    {"id":"stonecut","name":"Stonecut edge","icon":"blade","slot":"main_hand","role":"Tank","power":3},
-    {"id":"bracken","name":"Bracken mail","icon":"armor","slot":"body","armor_type":"Mail","role":"Tank","armor":4},
-    {"id":"starfall","name":"Starfall branch","icon":"staff","slot":"main_hand","role":"DPS","power":4},
-    {"id":"sunrise","name":"Amber sunrise","icon":"charm","slot":"charm","role":"Tank","power":2,"armor":2},
-    {"id":"lantern","name":"Lantern vestment","icon":"robe","slot":"body","armor_type":"Cloth","role":"Healer","armor":3,"power":1},
-    {"id":"night","name":"Night mantle","icon":"robe","slot":"body","armor_type":"Cloth","role":"DPS","armor":2,"power":2},
-    {"id":"linden","name":"Linden crook","icon":"staff","slot":"main_hand","role":"Healer","power":3},
-    {"id":"feather","name":"Springtide seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1},
-    {"id":"cragplate","name":"Crag plate","icon":"armor","slot":"body","armor_type":"Plate","role":"Tank","armor":7},
-    {"id":"pinecoat","name":"Pine mail","icon":"armor","slot":"body","armor_type":"Mail","role":"DPS","armor":5,"power":1},
-    {"id":"reedcoat","name":"Reed leather","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2},
-    {"id":"frostcoat","name":"Frost leather","icon":"armor","slot":"body","armor_type":"Leather","role":"DPS","armor":3,"power":3},
-    {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1},
-    {"id":"riverwrap","name":"River bindings","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"Healer","armor":1,"power":1},
-    {"id":"pineguard","name":"Pine bracers","icon":"armor","slot":"wrists","armor_type":"Leather","role":"DPS","armor":1,"power":1},
-    {"id":"weircuff","name":"Weir vambraces","icon":"armor","slot":"wrists","armor_type":"Mail","role":"Tank","armor":2,"power":0},
-    {"id":"starwrap","name":"Starlight wraps","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"DPS","armor":1,"power":1}
+    {"id":"stonecut","name":"Stonecut edge","icon":"blade","slot":"main_hand","role":"Tank","power":3,"set_name":"Weirguard"},
+    {"id":"bracken","name":"Bracken mail","icon":"armor","slot":"body","armor_type":"Mail","role":"Tank","armor":4,"set_name":"Weirguard"},
+    {"id":"starfall","name":"Starfall branch","icon":"staff","slot":"main_hand","role":"DPS","power":4,"set_name":"Ashwing"},
+    {"id":"sunrise","name":"Amber sunrise","icon":"charm","slot":"charm","role":"Tank","power":2,"armor":2,"set_name":"Weirguard"},
+    {"id":"lantern","name":"Lantern vestment","icon":"robe","slot":"body","armor_type":"Cloth","role":"Healer","armor":3,"power":1,"set_name":"Moondrop"},
+    {"id":"night","name":"Night mantle","icon":"robe","slot":"body","armor_type":"Cloth","role":"DPS","armor":2,"power":2,"set_name":"Ashwing"},
+    {"id":"linden","name":"Linden crook","icon":"staff","slot":"main_hand","role":"Healer","power":3,"set_name":"Moondrop"},
+    {"id":"feather","name":"Springtide seal","icon":"charm","slot":"charm","role":"Healer","power":2,"armor":1,"set_name":"Moondrop"},
+    {"id":"cragplate","name":"Crag plate","icon":"armor","slot":"body","armor_type":"Plate","role":"Tank","armor":7,"set_name":"Crag"},
+    {"id":"pinecoat","name":"Pine mail","icon":"armor","slot":"body","armor_type":"Mail","role":"DPS","armor":5,"power":1,"set_name":"Frostpine"},
+    {"id":"reedcoat","name":"Reed leather","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2,"set_name":"Tideglass"},
+    {"id":"frostcoat","name":"Frost leather","icon":"armor","slot":"body","armor_type":"Leather","role":"DPS","armor":3,"power":3,"set_name":"Pinewatch"},
+    {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1,"set_name":"Ashwing"},
+    {"id":"riverwrap","name":"River bindings","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"Healer","armor":1,"power":1,"set_name":"Moondrop"},
+    {"id":"pineguard","name":"Pine bracers","icon":"armor","slot":"wrists","armor_type":"Leather","role":"DPS","armor":1,"power":1,"set_name":"Pinewatch"},
+    {"id":"weircuff","name":"Weir vambraces","icon":"armor","slot":"wrists","armor_type":"Mail","role":"Tank","armor":2,"power":0,"set_name":"Weirguard"},
+    {"id":"starwrap","name":"Starlight wraps","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"DPS","armor":1,"power":1,"set_name":"Ashwing"},
+    {"id":"weirguard_head","name":"Weirguard Watch helm","icon":"armor","slot":"head","role":"Tank","set_name":"Weirguard","armor_type":"Mail","armor":1},
+    {"id":"weirguard_shoulders","name":"Weirguard Mantle guards","icon":"armor","slot":"shoulders","role":"Tank","set_name":"Weirguard","armor_type":"Mail","armor":1},
+    {"id":"weirguard_cloak","name":"Weirguard Tide cloak","icon":"armor","slot":"cloak","role":"Tank","set_name":"Weirguard","armor_type":"Mail","power":1},
+    {"id":"weirguard_hands","name":"Weirguard Gripping gauntlets","icon":"armor","slot":"hands","role":"Tank","set_name":"Weirguard","armor_type":"Mail","armor":1},
+    {"id":"weirguard_waist","name":"Weirguard Keystone girdle","icon":"armor","slot":"waist","role":"Tank","set_name":"Weirguard","armor_type":"Mail","armor":1},
+    {"id":"weirguard_legs","name":"Weirguard Riveted chausses","icon":"armor","slot":"legs","role":"Tank","set_name":"Weirguard","armor_type":"Mail","armor":1},
+    {"id":"weirguard_feet","name":"Weirguard Reef sabatons","icon":"armor","slot":"feet","role":"Tank","set_name":"Weirguard","armor_type":"Mail","power":1},
+    {"id":"weirguard_off_hand","name":"Weirguard Sluice shield","icon":"charm","slot":"off_hand","role":"Tank","set_name":"Weirguard","armor":2},
+    {"id":"weirguard_neck","name":"Weirguard Anchor chain","icon":"gem","slot":"neck","role":"Tank","set_name":"Weirguard","armor":1,"mana":1},
+    {"id":"weirguard_ring_1","name":"Weirguard Ferry seal","icon":"gem","slot":"ring_1","role":"Tank","set_name":"Weirguard","armor":1},
+    {"id":"weirguard_ring_2","name":"Weirguard Lock ring","icon":"gem","slot":"ring_2","role":"Tank","set_name":"Weirguard","power":1},
+    {"id":"ashwing_head","name":"Ashwing Storm hood","icon":"robe","slot":"head","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","power":1},
+    {"id":"ashwing_shoulders","name":"Ashwing Gale stole","icon":"robe","slot":"shoulders","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","armor":1},
+    {"id":"ashwing_cloak","name":"Ashwing Wind veil","icon":"robe","slot":"cloak","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","power":1},
+    {"id":"ashwing_hands","name":"Ashwing Spark gloves","icon":"robe","slot":"hands","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","power":1},
+    {"id":"ashwing_waist","name":"Ashwing Kindling sash","icon":"robe","slot":"waist","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","armor":1},
+    {"id":"ashwing_legs","name":"Ashwing Ember trousers","icon":"robe","slot":"legs","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","power":1},
+    {"id":"ashwing_feet","name":"Ashwing Cloud slippers","icon":"robe","slot":"feet","role":"DPS","set_name":"Ashwing","armor_type":"Cloth","power":1},
+    {"id":"ashwing_off_hand","name":"Ashwing Cinder orb","icon":"charm","slot":"off_hand","role":"DPS","set_name":"Ashwing","armor":2},
+    {"id":"ashwing_neck","name":"Ashwing Starfall pendant","icon":"gem","slot":"neck","role":"DPS","set_name":"Ashwing","power":1,"mana":1},
+    {"id":"ashwing_ring_1","name":"Ashwing Gust band","icon":"gem","slot":"ring_1","role":"DPS","set_name":"Ashwing","power":1},
+    {"id":"ashwing_ring_2","name":"Ashwing Sky signet","icon":"gem","slot":"ring_2","role":"DPS","set_name":"Ashwing","armor":1},
+    {"id":"moondrop_head","name":"Moondrop Moon tiara","icon":"robe","slot":"head","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","power":1},
+    {"id":"moondrop_shoulders","name":"Moondrop Dream shawl","icon":"robe","slot":"shoulders","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","armor":1},
+    {"id":"moondrop_cloak","name":"Moondrop River cape","icon":"robe","slot":"cloak","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","power":1},
+    {"id":"moondrop_hands","name":"Moondrop Mender gloves","icon":"robe","slot":"hands","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","power":1},
+    {"id":"moondrop_waist","name":"Moondrop Bloom sash","icon":"robe","slot":"waist","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","armor":1},
+    {"id":"moondrop_legs","name":"Moondrop Silk leggings","icon":"robe","slot":"legs","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","power":1},
+    {"id":"moondrop_feet","name":"Moondrop Reed shoes","icon":"robe","slot":"feet","role":"Healer","set_name":"Moondrop","armor_type":"Cloth","power":1},
+    {"id":"moondrop_off_hand","name":"Moondrop Tide codex","icon":"charm","slot":"off_hand","role":"Healer","set_name":"Moondrop","armor":2},
+    {"id":"moondrop_neck","name":"Moondrop Pearl strand","icon":"gem","slot":"neck","role":"Healer","set_name":"Moondrop","power":1,"mana":1},
+    {"id":"moondrop_ring_1","name":"Moondrop Dew band","icon":"gem","slot":"ring_1","role":"Healer","set_name":"Moondrop","power":1},
+    {"id":"moondrop_ring_2","name":"Moondrop Petal seal","icon":"gem","slot":"ring_2","role":"Healer","set_name":"Moondrop","armor":1},
+    {"id":"pinewatch_head","name":"Pinewatch Ranger cap","icon":"armor","slot":"head","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","power":1},
+    {"id":"pinewatch_shoulders","name":"Pinewatch Hunter pads","icon":"armor","slot":"shoulders","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","armor":1},
+    {"id":"pinewatch_cloak","name":"Pinewatch Weather cape","icon":"armor","slot":"cloak","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","power":1},
+    {"id":"pinewatch_hands","name":"Pinewatch Archers gloves","icon":"armor","slot":"hands","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","power":1},
+    {"id":"pinewatch_waist","name":"Pinewatch Trail belt","icon":"armor","slot":"waist","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","armor":1},
+    {"id":"pinewatch_legs","name":"Pinewatch Stitched leggings","icon":"armor","slot":"legs","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","power":1},
+    {"id":"pinewatch_feet","name":"Pinewatch Stalking boots","icon":"armor","slot":"feet","role":"DPS","set_name":"Pinewatch","armor_type":"Leather","power":1},
+    {"id":"crag_head","name":"Crag Furnace helm","icon":"armor","slot":"head","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
+    {"id":"crag_shoulders","name":"Crag Quarry guards","icon":"armor","slot":"shoulders","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
+    {"id":"crag_cloak","name":"Crag Iron mantle","icon":"armor","slot":"cloak","role":"Tank","set_name":"Crag","armor_type":"Plate","power":2},
+    {"id":"crag_hands","name":"Crag Ore gauntlets","icon":"armor","slot":"hands","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
+    {"id":"crag_waist","name":"Crag Kiln girdle","icon":"armor","slot":"waist","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
+    {"id":"crag_legs","name":"Crag Lamellar cuisses","icon":"armor","slot":"legs","role":"Tank","set_name":"Crag","armor_type":"Plate","armor":2},
+    {"id":"crag_feet","name":"Crag Steel sabatons","icon":"armor","slot":"feet","role":"Tank","set_name":"Crag","armor_type":"Plate","power":2},
+    {"id":"tideglass_head","name":"Tideglass Shell hood","icon":"armor","slot":"head","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"tideglass_shoulders","name":"Tideglass Kelp guards","icon":"armor","slot":"shoulders","role":"Healer","set_name":"Tideglass","armor_type":"Leather","armor":1},
+    {"id":"tideglass_cloak","name":"Tideglass Foam mantle","icon":"armor","slot":"cloak","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"tideglass_hands","name":"Tideglass Gill gloves","icon":"armor","slot":"hands","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"tideglass_waist","name":"Tideglass Apothecary belt","icon":"armor","slot":"waist","role":"Healer","set_name":"Tideglass","armor_type":"Leather","armor":1},
+    {"id":"tideglass_legs","name":"Tideglass Fin leggings","icon":"armor","slot":"legs","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"tideglass_feet","name":"Tideglass Diver boots","icon":"armor","slot":"feet","role":"Healer","set_name":"Tideglass","armor_type":"Leather","power":1},
+    {"id":"frostpine_head","name":"Frostpine Frost hood","icon":"armor","slot":"head","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"frostpine_shoulders","name":"Frostpine Rime guards","icon":"armor","slot":"shoulders","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},
+    {"id":"frostpine_cloak","name":"Frostpine Ice mantle","icon":"armor","slot":"cloak","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"frostpine_hands","name":"Frostpine Chill gloves","icon":"armor","slot":"hands","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"frostpine_waist","name":"Frostpine Winter belt","icon":"armor","slot":"waist","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},
+    {"id":"frostpine_legs","name":"Frostpine Linked chausses","icon":"armor","slot":"legs","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"frostpine_feet","name":"Frostpine Iron boots","icon":"armor","slot":"feet","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],
   "affixes":[
     {"name":"Fox","power":2,"armor":0},
     {"name":"Oak","power":0,"armor":2},
-    {"name":"Kingfisher","power":1,"armor":1}
+    {"name":"Kingfisher","power":1,"armor":1},
+    {"name":"Minnow","power":1,"armor":0,"mana":1},
+    {"name":"Heron","power":0,"armor":1,"mana":1}
   ]
 }
