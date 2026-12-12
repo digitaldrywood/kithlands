@@ -54,7 +54,7 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("boss reward did not open the Ninth Lock")
 					}
 					row := frame.Quests[pos]
-					if row.Action != "quest:"+id || row.Companion == "" || !row.Ready {
+					if row.Action != "quest:"+id || row.Companion != h.ID || !row.Ready {
 						t.Fatal("missing claim", row)
 					}
 					f.Lineup[0] = ""

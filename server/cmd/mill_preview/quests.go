@@ -125,7 +125,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		row := journalEntry{ID: q.ID, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
-			row.Companion = name
+			row.Companion = q.Companion
 			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
 			if bonus := min(q.Training, f.rules.Mastery.Thresholds[len(f.rules.Mastery.Thresholds)-1]-f.Masteries[q.Companion].XP-q.XP); bonus > 0 {
 				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)

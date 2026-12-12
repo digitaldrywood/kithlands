@@ -613,6 +613,7 @@ func _update() -> void:
 
 
 func _reveal_selection() -> void:
+	await get_tree().process_frame  # Wait for the filtered rows to move before scrolling.
 	if rows.has(selection):
 		scroll.ensure_control_visible(rows[selection])
 
