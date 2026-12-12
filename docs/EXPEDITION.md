@@ -334,3 +334,5 @@ Try changing from a tank to a healer during a warning circle. Let the tank inter
 ### Make a reactive trinket
 
 Equip a trinket and inspect it with **I**. Look at **Enchant** to choose the trigger and **Socket** to choose the reward. Compare the workshop and forge previews before spending materials. One combination rewards guarding a hit in a warning ring with 1.5 seconds off the primary skill cooldown. Another rewards escaping a ring with healing for the most wounded ally. Read the two gold lines below your ratings to check the finished combination.
+
+In **Party orders**, choose the current leader's portrait to see the **Whole party** controls. **Auto for all** lets each member switch plans when an elite engages. **Pin Normal** and **Pin Boss** keep the whole lineup on that plan until you change it. These shortcuts change which plan is used, leaving custom priorities and reserves intact. The leader stays under your control and uses the chosen plan after a handoff.

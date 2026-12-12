@@ -90,3 +90,7 @@ On codex/old-mill-3d the shared class records now describe the learning curve an
 ### Trinket inspection
 
 The first build hid the effect below the fold. Chrome also rendered the arrow as a missing glyph. The revised view gives the trigger and reward their own lines. Inspected client/tmp/gemcheck-1797094465784-trinket.png and client/tmp/gemcheck-1797094465784-tablet.png from a disposable three-hero save at 1280×720 and 840×1020. Comparison with an unfinished item in client/tmp/gem-1797094374200-compare.png showed its instructions. From server/cmd/mill_preview, `go test . -run 'TestTrinket|TestGear' -count=1` passed across the four combinations.
+
+### Whole-party shortcuts
+
+The founder suite `GOFLAGS=-timeout=25m make validate-data balance-sim test` completed with mill_preview at 565.901 seconds in guides-1797094033319-suite.log. It predates this shortcut. The new `go test . -run 'TestPartyProfile|TestProfile' -count=1` in server/cmd/mill_preview and `godot --headless --path godot --check-only --script res://party_orders.gd` passed. With Chrome at 1280×720 and 840×1020 the three server selections agreed with the selected controls through Boss, Normal and Auto. F3 moved control to Mira and F1 back to Alden while the other frames read Auto. Inspected client/tmp/squad-1797094601790-{lead,boss,tablet,handoff,return}.png. This run took place in town, separate from earlier combat checks.

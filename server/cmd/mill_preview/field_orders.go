@@ -13,6 +13,19 @@ type fieldOrder struct {
 }
 
 func (f *fieldSession) command(o fieldOrder) {
+	if o.Mode == "party_profiles" {
+		if f.Progress.Size < 2 || o.Hero != f.Lineup[f.Leader] {
+			return
+		}
+		switch o.Switch {
+		case "auto", "normal", "boss":
+			// Include the leader's standby mode for the next handoff.
+			for i := range f.Progress.Size {
+				f.updateProfile(i, fieldOrder{Mode: "switch", Switch: o.Switch})
+			}
+		}
+		return
+	}
 	if o.Mode == "rally" {
 		f.posts = nil
 		f.Progress.Message = "Regroup on the leader"

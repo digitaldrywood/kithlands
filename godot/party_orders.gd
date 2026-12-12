@@ -219,6 +219,25 @@ func _switch(id: String, mode: String) -> void:
 	game.link.intent.order = {"hero": id, "mode": "switch", "switch": mode}
 
 
+func _party_switch(id: String, mode: String) -> void:
+	game.link.intent.order = {"hero": id, "mode": "party_profiles", "switch": mode}
+
+
+func _party_profiles(m: Dictionary, party: Array) -> void:
+	var y := 402 if tall else 354
+	_label("Whole party   ·   Keep each hero’s settings", Rect2(0, y, page.size.x, 35), 18)
+	var modes := ["auto", "normal", "boss"]
+	for i in modes.size():
+		var mode: String = modes[i]
+		var chosen := party.all(func(hero): return hero.tactic.get("switch", "") == mode)
+		_card(
+			["Auto for all", "Pin Normal", "Pin Boss"][i],
+			_row(i, 3, y + 37, 49),
+			_party_switch.bind(m.hero_id, mode),
+			chosen
+		)
+
+
 func _quick(m: Dictionary, leading: bool) -> void:
 	var w := page.size.x
 	var y := 200 if leading else (411 if tall else 328)
@@ -296,6 +315,7 @@ func refresh() -> void:
 		)
 	elif index == int(game.state.leader) and m.tactic.has("normal"):
 		_quick(m, true)
+		_party_profiles(m, party)
 	elif index == int(game.state.leader):
 		_label(
 			"You lead this hero.\nChoose a companion to give orders or switch leaders.",

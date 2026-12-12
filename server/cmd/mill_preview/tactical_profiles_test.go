@@ -311,3 +311,45 @@ func TestProfileAvoidSecondaryPull(t *testing.T) {
 		t.Fatal("manual sweep was blocked")
 	}
 }
+
+func TestPartyProfileShortcut(t *testing.T) {
+	f, _ := profileParty(t)
+	p := f.profilePair(healer).Normal
+	p.Mana = 45
+	setProfile(t, f, healer, "normal", p)
+	lead := f.Leader
+	id := f.Lineup[lead]
+	order := fieldOrder{Mode: "party_profiles", Hero: id, Switch: "boss"}
+	f.command(order)
+	for i := range f.Progress.Size {
+		if pair := f.profilePair(i); pair.Switch != "boss" {
+			t.Fatal(i, pair)
+		}
+	}
+	if f.Leader != lead {
+		t.Fatal("lost manual control")
+	}
+	next := (lead + 1) % f.Progress.Size
+	f.handoff(next)
+	order.Switch = "normal"
+	f.command(order)
+	if f.profilePair(next).Switch != "boss" {
+		t.Fatal("stale order applied")
+	}
+	order.Hero = f.Lineup[next]
+	order.Switch = "preset"
+	f.command(order)
+	if f.profilePair(next).Switch != "boss" {
+		t.Fatal("unsupported mode")
+	}
+	order.Switch = "auto"
+	f.command(order)
+	for i := range f.Progress.Size {
+		if pair := f.profilePair(i); pair.Switch != "auto" {
+			t.Fatal(i, pair)
+		}
+	}
+	if !reflect.DeepEqual(f.profilePair(healer).Normal, p) {
+		t.Fatal("changed individual settings")
+	}
+}
