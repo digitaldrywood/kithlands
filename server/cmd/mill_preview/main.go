@@ -191,6 +191,7 @@ func writeFrame(w http.ResponseWriter, f frame) {
 func withWeb(api http.Handler, dir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("POST /step", api)
+	mux.Handle("POST /preferences", api)
 	mux.Handle("GET /state", api)
 	mux.Handle("POST /act", api)
 	mux.Handle("GET /index.wasm", webAsset(filepath.Join(dir, "index.wasm"), "application/wasm"))

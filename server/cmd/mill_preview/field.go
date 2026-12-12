@@ -240,6 +240,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 	saves := newShelf(g, sharedDir, savePath, f)
 	var lock sync.Mutex
 	mux := http.NewServeMux()
+	mux.Handle("POST /preferences", preferences(savePath))
 	mux.HandleFunc("POST /step", func(w http.ResponseWriter, r *http.Request) {
 		var cmd fieldCommand
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&cmd); err != nil {
