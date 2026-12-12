@@ -133,3 +133,6 @@ A playthrough from planting to harvest, weaving, fishing, combat, delivery and p
 
 ### Reusing profile settings
 Chrome QA with `node client/e2e/expedition-party.mjs 19591` passed on the finished export. A run begun before the export completed timed out on load. Inspected client/tmp/party-orders-Jk6SMu/{copy-boss,undo,edit-boss,copy-normal}.png. Copy brought the Boss reserve of 55 into Normal, Undo recovered the unsaved 40. After saving and reloading, copying Normal into Boss matched every saved setting and preserved Auto.
+
+### Glasshouse Tide
+The previous instant heal advertised three seconds of healing. Fenn now pays out six points of base healing across three one-second pulses. The first surge still applies gear and class bonuses once. A pulse cannot revive a downed hero. `go test . -run 'Test(FieldAncestry|GlasshouseTide|BoonCards)' -count=1` passed, including a handoff, save at 750 ms, resume, expiry and recall. Shared validation and balance-sim succeeded. A separate panel party at port 19592 loaded with Alden, Rook and Mira. This practice party alone starts at level six.

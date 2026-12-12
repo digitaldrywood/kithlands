@@ -271,6 +271,7 @@ type expedition struct {
 	Masteries map[string]masteryTrack
 	Haste     float64
 	Pool      emberPool
+	Tide      *tidePulse `json:",omitempty"`
 	Contract  *contractRun
 	fieldRoster
 	fieldStories

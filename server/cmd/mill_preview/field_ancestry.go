@@ -7,6 +7,7 @@ type ancestralSkill struct {
 	Radius   float64
 	Seconds  float64
 	Strength int
+	Pulse    int
 }
 
 type emberPool struct {
@@ -52,6 +53,8 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 		f.Shield = max(f.Shield, s.Seconds)
 	case "moonwell", "tide":
 		if s.ID == "tide" {
+			f.Tide = &tidePulse{Hero: f.Lineup[owner], Owner: owner, Ticks: int(s.Seconds), Next: 1}
+			s.Strength -= s.Pulse * f.Tide.Ticks
 			f.Shield = max(f.Shield, s.Seconds)
 		}
 		for i := range f.Progress.Size {
@@ -116,5 +119,48 @@ func (f *fieldSession) emberTick(dt float64) {
 				return
 			}
 		}
+	}
+}
+
+// The first surge receives healing bonuses once. Later pulses pay out the
+// deferred portion without triggering new casts or stacking equipment bonuses.
+type tidePulse struct {
+	Hero         string
+	Owner, Ticks int
+	Next         float64
+}
+
+func (p tidePulse) valid(f *fieldSession, s *expedition) bool {
+	skill := f.rules.Ancestry[p.Hero]
+	return skill.ID == "tide" && p.Owner >= 0 && p.Owner < len(s.Lineup) && p.Owner < s.Progress.Size && s.Lineup[p.Owner] == p.Hero && p.Ticks > 0 && p.Ticks <= int(skill.Seconds) && p.Next > 0 && p.Next <= 1
+}
+
+func (f *fieldSession) tideTick(dt float64) {
+	p := f.Tide
+	if p == nil {
+		return
+	}
+	if !p.valid(f, &f.expedition) {
+		f.Tide = nil
+		return
+	}
+	p.Next -= dt
+	for p.Next <= 1e-9 {
+		for i := range f.Progress.Size {
+			if f.Progress.HP[i] <= 0 {
+				continue
+			}
+			event := f.aid(&f.Progress, p.Owner, i, f.rules.Ancestry[p.Hero].Pulse)
+			if event.Amount != 0 {
+				f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(p.Owner), Target: strconv.Itoa(i), Kind: "mend", Amount: event.Amount, Passive: true})
+			}
+		}
+		f.dirty = true
+		p.Ticks--
+		if p.Ticks == 0 {
+			f.Tide = nil
+			return
+		}
+		p.Next++
 	}
 }

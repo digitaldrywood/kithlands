@@ -651,6 +651,7 @@ func (f *fieldSession) fight(dt float64) {
 	f.Elapsed += dt
 	f.Haste = max(0, f.Haste-dt)
 	f.emberTick(dt)
+	f.tideTick(dt)
 	if f.Progress.Picked && f.Refill["mint"] > 0 && f.Elapsed >= f.Refill["mint"] {
 		f.Progress.Picked = false
 	}

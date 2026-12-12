@@ -278,6 +278,7 @@ func (f *fieldSession) resetActions() {
 	f.Attack = [3]float64{}
 	f.Shield = 0
 	f.Pool = emberPool{}
+	f.Tide = nil
 	f.Haste = 0
 	f.Target = ""
 	f.pending = ""
@@ -640,6 +641,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if p := s.Tide; p != nil && !p.valid(f, s) {
+		return errors.New("invalid tide pulse")
+	}
 	for id, level := range s.Hunting {
 		t := f.economy.Hunts.bySite[id]
 		if t == nil || level < t.baseLevel || level > t.baseLevel+f.economy.Hunts.MaxExtraLevels {

@@ -17,6 +17,11 @@ type fieldGrowth struct {
 }
 
 func (f *fieldSession) checkLevels() error {
+	for _, s := range f.rules.Ancestry {
+		if s.ID == "tide" && (s.Pulse <= 0 || s.Seconds != float64(int(s.Seconds)) || s.Pulse*int(s.Seconds) >= s.Strength) {
+			return errors.New("invalid tide pulses")
+		}
+	}
 	if f.rules.ApprenticeLevel < 2 || f.rules.ApprenticeLevel >= f.rules.SignatureLevel {
 		return errors.New("invalid apprentice level")
 	}

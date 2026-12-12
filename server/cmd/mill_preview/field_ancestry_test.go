@@ -90,3 +90,48 @@ func TestFieldAncestry(t *testing.T) {
 		})
 	}
 }
+
+func TestGlasshouseTideResume(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("fenn")
+	f.awardXP(f.rules.Levels[5])
+	f.swap("fenn")
+	for i, id := range f.Lineup {
+		if id == "fenn" {
+			f.Leader = i
+		}
+	}
+	f.rest(&f.Progress)
+	f.Progress.HP[0] = 1
+	f.Progress.HP[1] = 0
+	f.useHeritage(f.ancestralAbility())
+	if f.Tide == nil || f.Progress.HP[0] <= 1 {
+		t.Fatal("missing surge", f.Progress.Message)
+	}
+	hp := f.Progress.HP[0]
+	f.handoff(0)
+	f.tideTick(.75)
+	path := t.TempDir() + "/tide.json"
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Progress.HP[0] != hp || g.Tide == nil || g.Tide.Next != .25 {
+		t.Fatal("lost or repeated surge", g.Tide)
+	}
+	g.tideTick(.25)
+	if g.Progress.HP[0] != hp+2 || g.Tide.Ticks != 2 || g.Progress.HP[1] != 0 {
+		t.Fatal("bad first pulse", g.Progress.HP)
+	}
+	g.tideTick(2)
+	if g.Progress.HP[0] != hp+6 || g.Tide != nil || g.Progress.HP[1] != 0 {
+		t.Fatal("bad final pulse", g.Progress.HP)
+	}
+	f.recall()
+	if f.Tide != nil {
+		t.Fatal("tide survived recall")
+	}
+}
