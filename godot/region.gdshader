@@ -26,6 +26,7 @@ uniform bool canopy;
 uniform bool thicket;
 uniform int habitat;
 uniform vec4 bed_area;
+uniform bool ground_spill;
 uniform int estuary;
 uniform float wet;
 // Rain film, powder depth, airborne ash and overcast baseline.
@@ -474,10 +475,24 @@ void fragment(){
 		// Keep the terrain detail under a root, lamp or shell. A single
 		// world-space field spans the entire district, including inclines.
 		vec2 bed_uv = (position.xz-bed_area.xy)*bed_area.zw+.5;
-		float contact = 1. - texture(canopy_or_bed,clamp(bed_uv, vec2(.001), vec2(.999))).r;
+		vec2 bed = texture(canopy_or_bed,clamp(bed_uv, vec2(.001), vec2(.999))).rg;
+		float contact = 1. - bed.r;
 		ALBEDO *= 1. - .68*contact;
 		SPECULAR *= 1. - .56*contact;
 		EMISSION *= 1. - (habitat==5 ? .75 : .38)*contact;
+		if(ground_spill){
+			// Signed spill with a small dead band for byte rounding in the mips.
+			float spill = bed.g - 128./255.;
+			vec3 reflected = vec3(1.,.31,.054)*max(0.,spill-.009)
+				+ vec3(.051,.73,.96)*max(0.,-spill-.009);
+			vec3 bounce = reflected * (.23 + 3.2*ALBEDO);
+			// Other districts lack the compatibility lift for lava and reefs
+			// below. Encode this contribution alone to retain dark stone.
+			if (OUTPUT_IS_SRGB && habitat != 2 && habitat != 5) {
+				bounce = mix(bounce, sqrt(bounce), .83);
+			}
+			EMISSION += bounce;
+		}
 	}
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.

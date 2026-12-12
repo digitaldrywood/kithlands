@@ -38,6 +38,7 @@ func run() -> void:
 		push_error("Expected all nine homelands")
 		quit(1)
 		return
+	_check_spill()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
@@ -326,11 +327,39 @@ func _verify_edge(
 			_verify(Vector3(p.x - focus.x, y - .018, p.y - focus.y), heights)
 
 
+func _check_spill() -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	var center := Vector2(-1000., 22.)
+	var base := Transform3D(Basis.IDENTITY, Vector3(center.x, 0., center.y))
+	var bed := SOIL.bake(center, {["Slate", 0]: [base]})
+	if bed.get_format() != Image.FORMAT_R8:
+		push_error("An unlit terrain acquired a second texture channel")
+		failed = true
+	var stamps := {
+		["Glowcaps", 0]: [base],
+		["Votive", 0]: [base.translated(Vector3.RIGHT * 10.)],
+		["Embers", 0]: [base.translated(Vector3.LEFT * 47.)],
+	}
+	bed = SOIL.bake(center, stamps)
+	var at := SOIL.SIZE / 2
+	var step := Vector2i.RIGHT * int(SOIL.DENSITY)
+	if (
+		bed.get_format() != Image.FORMAT_RG8
+		or bed.get_pixelv(at + step).g >= SOIL.NEUTRAL - .05
+		or bed.get_pixelv(at + step * 9).g <= SOIL.NEUTRAL + .05
+		or bed.get_pixelv(at).r > .2
+		or absf(bed.get_pixelv(at + step * 5).g - SOIL.NEUTRAL) > .005
+		or absf(bed.get_pixelv(at - step * 47).g - SOIL.NEUTRAL) > .005
+	):
+		push_error("Lost signed light, central contact or unlit guard band")
+		failed = true
+
+
 func _check_contacts(id: String, center: Vector2, batches: Dictionary) -> void:
 	const SOIL := preload("res://soil_contacts.gd")
 	var bed := SOIL.bake(center, batches)
 	var size := bed.get_size()
-	if bed.get_format() != Image.FORMAT_R8 or not bed.has_mipmaps():
+	if bed.get_format() not in [Image.FORMAT_R8, Image.FORMAT_RG8] or not bed.has_mipmaps():
 		push_error("Unexpected contact texture format for " + id)
 		failed = true
 	for x in size.x:

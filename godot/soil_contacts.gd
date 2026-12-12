@@ -54,42 +54,68 @@ const RADIUS := {
 	"Ember": .84
 }
 
+# The same field carries fixed light pools where adding hundreds of real
+# lights would overflow the compatibility renderer. Positive radius in metres
+# for amber, negative for turquoise. Only use actually emissive fixed props.
+const POOLS := {"Votive": 3.4, "Embers": 1.46, "Glowcaps": -3.84, "Azurite": -3.12}
+const NEUTRAL := 128. / 255.
+
 
 static func bake(center: Vector2, batches: Dictionary) -> Image:
 	var bed := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
-	bed.fill(Color.WHITE)
+	bed.fill(Color(1., NEUTRAL, 0.))
+	# Draw light first so the existing contact stamps shade both the ground
+	# and its reflected light. Each channel uses the same bilinear lookup.
+	var lit := _stamp(bed, center, batches, POOLS, true)
+	_stamp(bed, center, batches, RADIUS, false)
+	bed.convert(Image.FORMAT_RG8 if lit else Image.FORMAT_R8)
+	bed.generate_mipmaps()
+	return bed
+
+
+static func _stamp(
+	bed: Image, center: Vector2, batches: Dictionary, radii: Dictionary, light: bool
+) -> bool:
 	var brushes := {}
 	for key in batches:
 		var kind: String = key[0]
-		if not RADIUS.has(kind):
+		if not radii.has(kind):
 			continue
 		for item: Transform3D in batches[key]:
 			var at := (
 				(Vector2(item.origin.x, item.origin.z) - center) * DENSITY + Vector2(SIZE) * .5
 			)
-			var radius := clampi(roundi(RADIUS[kind] * item.basis.x.length() * DENSITY), 2, 21)
+			var radius := clampi(
+				roundi(absf(radii[kind]) * item.basis.x.length() * DENSITY), 2, 24 if light else 21
+			)
 			var pos := Vector2i(at.floor()) - Vector2i.ONE * radius
 			var side := Vector2i.ONE * (2 * radius + 1)
-			# Keep a white border even for the low-resolution horizon. No
+			# Keep an unmodified border even for the low-resolution horizon. No
 			# partial stamps that could smear along a clamped texture edge.
 			if pos.x <= 0 or pos.y <= 0 or pos.x + side.x >= SIZE.x or pos.y + side.y >= SIZE.y:
 				continue
-			if not brushes.has(radius):
-				brushes[radius] = _brush(radius)
-			bed.blend_rect(brushes[radius], Rect2i(Vector2i.ZERO, side), pos)
-	bed.convert(Image.FORMAT_R8)
-	bed.generate_mipmaps()
-	return bed
+			var brush_key := -radius if radii[kind] < 0 else radius
+			if not brushes.has(brush_key):
+				brushes[brush_key] = _brush(radius, light, brush_key < 0)
+			bed.blend_rect(brushes[brush_key], Rect2i(Vector2i.ZERO, side), pos)
+	return not brushes.is_empty()
 
 
-static func _brush(radius: int) -> Image:
+static func _brush(radius: int, light: bool, cool: bool) -> Image:
 	var span := radius * 2 + 1
 	var stamp := Image.create_empty(span, span, false, Image.FORMAT_RGBA8)
 	for y in span:
 		for x in span:
 			var d := Vector2(x - radius, y - radius).length() / radius
-			var strength := 1. - smoothstep(.1, 1., d)
-			stamp.set_pixel(x, y, Color(0., 0., 0., strength * minf(.95, .26 + radius * .105)))
+			if light:
+				# Point source at a third of the radius above the surface.
+				var fade := (1. - smoothstep(.58, 1., d)) / pow(1. + 9. * d * d, 1.5)
+				stamp.set_pixel(x, y, Color(1., 0. if cool else 1., 0., fade * .9))
+			else:
+				var strength := 1. - smoothstep(.1, 1., d)
+				stamp.set_pixel(
+					x, y, Color(0., NEUTRAL, 0., strength * minf(.95, .26 + radius * .105))
+				)
 	return stamp
 
 
@@ -98,3 +124,4 @@ static func apply(material: ShaderMaterial, center: Vector2, batches: Dictionary
 	var uv := Vector2.ONE * DENSITY / Vector2(SIZE)
 	material.set_shader_parameter("bed_area", Vector4(center.x, center.y, uv.x, uv.y))
 	material.set_shader_parameter("canopy_or_bed", ImageTexture.create_from_image(map))
+	material.set_shader_parameter("ground_spill", map.get_format() == Image.FORMAT_RG8)
