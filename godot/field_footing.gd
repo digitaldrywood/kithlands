@@ -17,16 +17,49 @@ var grades: Array[RefCounted] = []
 var dressing: RefCounted
 var _town := {}
 var _land := {}
+var _pending_town := {}
+var _pending_land := {}
+
+
+class Deck:
+	var mesh: Mesh
+	var transform: Transform3D
+
+	func _init(source: Mesh, placement: Transform3D) -> void:
+		mesh = source
+		transform = placement
 
 
 func unload() -> void:
 	_land.clear()
+	_pending_land.clear()
 
 
 func place(mesh: Mesh, transform: Transform3D, transient: bool) -> void:
 	if not mesh:
 		return
-	var grid := _land if transient else _town
+	# Faraway bridge triangles have no effect on the party's feet. A
+	# placement can overlap several four-metre tiles, but rasterizes once.
+	var bounds := (transform * mesh.get_aabb()).grow(.001)
+	var pending := _pending_land if transient else _pending_town
+	var deck := Deck.new(mesh, transform)
+	for x in range(floori(bounds.position.x / 4.), floori(bounds.end.x / 4.) + 1):
+		for z in range(floori(bounds.position.z / 4.), floori(bounds.end.z / 4.) + 1):
+			var tile := Vector2i(x, z)
+			if not pending.has(tile):
+				pending[tile] = []
+			pending[tile].append(deck)
+
+
+func _resolve(tile: Vector2i, pending: Dictionary, grid: Dictionary) -> void:
+	for deck: Deck in pending[tile]:
+		if deck.mesh:
+			_rasterize(deck.mesh, deck.transform, grid)
+			deck.mesh = null
+	pending.erase(tile)
+
+
+func _rasterize(mesh: Mesh, transform: Transform3D, grid: Dictionary) -> void:
 	var faces := transform * mesh.get_faces()
 	for i in range(0, faces.size(), 3):
 		var a := faces[i]
@@ -51,6 +84,11 @@ func place(mesh: Mesh, transform: Transform3D, transient: bool) -> void:
 
 
 func _height(cell: Vector2i) -> float:
+	var tile := Vector2i(floori(cell.x / (4. * SCALE)), floori(cell.y / (4. * SCALE)))
+	if _pending_town.has(tile):
+		_resolve(tile, _pending_town, _town)
+	if _pending_land.has(tile):
+		_resolve(tile, _pending_land, _land)
 	return maxf(_land.get(cell, 0.), _town.get(cell, 0.))
 
 

@@ -12,6 +12,41 @@ const OBJECTIVE := preload("res://compass/quest.svg")
 var badge: Sprite3D
 
 
+# Keep the surrounding cells in server order. Visible signs can be 7.4 m
+# away, and invisible click targets follow the camera up to 10 m behind.
+class Index:
+	const CELL := 18.
+	var _cells := {}
+	var _current := Vector2i.MAX
+
+	func _cell(point: Vector3) -> Vector2i:
+		return Vector2i(floori(point.x / CELL), floori(point.z / CELL))
+
+	func add(site: Dictionary) -> void:
+		var center := _cell(Vector3(site.x, 0., site.z))
+		for x in range(center.x - 1, center.x + 2):
+			for z in range(center.y - 1, center.y + 2):
+				var key := Vector2i(x, z)
+				if not _cells.has(key):
+					_cells[key] = []
+				_cells[key].append(site.id)
+
+	func follow(point: Vector3, game: Node) -> void:
+		var key := _cell(point)
+		if key == _current:
+			return
+		_current = key
+		var previous: Dictionary = game.markers
+		var nearby := {}
+		for id in _cells.get(key, []):
+			nearby[id] = previous[id] if previous.has(id) else game.make_marker(game.sites[id])
+		for id in previous:
+			if not nearby.has(id):
+				previous[id].hide()
+				previous[id].queue_free()
+		game.markers = nearby
+
+
 func prepare(site: Dictionary) -> void:
 	position = Vector3(site.x, 1.5, site.z)
 	no_depth_test = true

@@ -29,6 +29,7 @@ var crop: Node3D
 var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
+var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
 var world: Dictionary = {}
 var state: Dictionary = {}
@@ -430,13 +431,17 @@ func setup_world(data: Dictionary) -> void:
 				site.work_spot = spot - Vector3.UP * .38
 			resources[site.id] = spot
 			continue
-		var marker := Sign.new()
-		markers[site.id] = marker
-		marker.layers = Sign.HUD_MASK
-		marker.prepare(site)
-		marker.position.y += region.footing.height(marker.position)
-		add_child(marker)
+		sign_index.add(site)
 	booted = true
+
+
+func make_marker(site: Dictionary) -> Label3D:
+	var marker := Sign.new()
+	marker.layers = Sign.HUD_MASK
+	marker.prepare(site)
+	marker.position.y += region.footing.height(marker.position)
+	add_child(marker)
+	return marker
 
 
 func point(data: Dictionary) -> Vector3:
@@ -570,6 +575,7 @@ func receive(data: Dictionary) -> void:
 	var areas: Array[Rect2] = []
 	if not data.combat:
 		areas = Sign.clearances(camera, data.party, actors)
+	sign_index.follow(hero, self)
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]

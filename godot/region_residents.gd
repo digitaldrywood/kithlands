@@ -146,7 +146,10 @@ func townsfolk(role: String, at: Vector3) -> void:
 
 func _person(id: String, at: Vector3, variant: int, role: String, valley := false) -> void:
 	var file := "hero" if id == "alden" else id
-	var rig: Node3D = load("res://assets/%s.glb" % file).instantiate()
+	# Instantiation keeps the meshes but drops the scene reference. Keep one
+	# shared template alive as long as any resident of this ancestry is here.
+	var template: PackedScene = load("res://assets/%s.glb" % file)
+	var rig: Node3D = template.instantiate()
 	add_child(rig)
 	rig.position = at
 	rig.scale = SIZE.get(id, Vector3.ONE) * (0.91 if variant == 2 else 1.0)
@@ -169,6 +172,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	rig.add_child(contact)
 	locals.append(
 		{
+			"template": template,
 			"origin": "" if valley else id,
 			"prop": carried,
 			"eyes": body.get_node("Cowl/Expression"),

@@ -11,109 +11,128 @@ const root = fileURLToPath(new URL("../tmp/", import.meta.url));
 await mkdir(root, { recursive: true });
 const dir = await mkdtemp(join(root, "expedition-benchmark-"));
 console.log(dir);
-const browser = await chromium.launchPersistentContext(join(dir, "state"), {
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1,
-  headless: false,
-  ...(process.platform === "darwin"
-    ? { channel: "chrome", args: ["--use-angle=metal"] }
-    : {}),
-});
-const evidence = [];
-const errors = [];
-const shots = new Map();
-const landscapes = [];
-let timing = {};
-try {
-  const page = browser.pages()[0] || (await browser.newPage());
-  await page.addInitScript(() => {
-    const stalls = [];
-    if (PerformanceObserver.supportedEntryTypes.includes("longtask")) {
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries())
-          stalls.push([
-            Math.round(entry.startTime),
-            Math.round(entry.duration),
-          ]);
-      }).observe({ type: "longtask", buffered: true });
-    }
-    window.expeditionStalls = stalls;
+const profile = join(dir, "state");
+await capture(dir);
+if (process.env.FIELD_RETURNING === "1") {
+  const second = join(dir, "returning");
+  await mkdir(second);
+  // Relaunch on the same isolated disk profile, without retaining the game
+  // process or its in-memory shader, resource and world state.
+  await capture(second);
+}
+
+async function capture(dir) {
+  const tablet = process.env.FIELD_TABLET === "1";
+  const browser = await chromium.launchPersistentContext(profile, {
+    viewport: tablet
+      ? { width: 1024, height: 640 }
+      : { width: 1280, height: 720 },
+    hasTouch: tablet,
+    deviceScaleFactor: 1,
+    headless: false,
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
   });
-  // Diagnostic runs only. Timing WebGL status calls can itself perturb compilation.
-  if (process.env.FIELD_SHADER_TIMING === "1") {
+  const evidence = [];
+  const errors = [];
+  const shots = new Map();
+  const landscapes = [];
+  let timing = {};
+  try {
+    const page = browser.pages()[0] || (await browser.newPage());
     await page.addInitScript(() => {
-      const waits = (window.shaderWaits = []);
-      const gl = WebGL2RenderingContext.prototype;
-      for (const [name, status] of [
-        ["getShaderParameter", gl.COMPILE_STATUS],
-        ["getProgramParameter", gl.LINK_STATUS],
-      ]) {
-        const query = gl[name];
-        gl[name] = function (object, parameter) {
-          if (parameter !== status) return query.call(this, object, parameter);
-          const start = performance.now();
-          const value = query.call(this, object, parameter);
-          const duration = performance.now() - start;
-          if (duration >= 1)
-            waits.push([Math.round(start), Math.round(duration), name]);
-          return value;
-        };
+      const stalls = [];
+      if (PerformanceObserver.supportedEntryTypes.includes("longtask")) {
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            stalls.push([
+              Math.round(entry.startTime),
+              Math.round(entry.duration),
+            ]);
+        }).observe({ type: "longtask", buffered: true });
       }
+      window.expeditionStalls = stalls;
     });
-  }
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (msg) => {
-    const line = msg.text();
-    if (msg.type() === "error" || /SCRIPT ERROR|SHADER ERROR/.test(line))
-      errors.push(line);
-    if (/^(Landscape |Hero pack )/.test(line)) landscapes.push(line);
-    if (!line.includes("PROFILE ")) return;
-    evidence.push(line);
-    console.log(line);
-    const match = line.match(/PROFILE (fenn|rook)(-clean)? (\{.*\})/);
-    if (!match) return;
-    const key = match[1] + (match[2] || "");
-    if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
-    shots.set(
-      key,
-      page
-        .screenshot({ path: join(dir, key + ".png") })
-        .catch((err) => errors.push(err.message)),
+    // Diagnostic runs only. Timing WebGL status calls can itself perturb compilation.
+    if (process.env.FIELD_SHADER_TIMING === "1") {
+      await page.addInitScript(() => {
+        const waits = (window.shaderWaits = []);
+        const gl = WebGL2RenderingContext.prototype;
+        for (const [name, status] of [
+          ["getShaderParameter", gl.COMPILE_STATUS],
+          ["getProgramParameter", gl.LINK_STATUS],
+        ]) {
+          const query = gl[name];
+          gl[name] = function (object, parameter) {
+            if (parameter !== status)
+              return query.call(this, object, parameter);
+            const start = performance.now();
+            const value = query.call(this, object, parameter);
+            const duration = performance.now() - start;
+            if (duration >= 1)
+              waits.push([Math.round(start), Math.round(duration), name]);
+            return value;
+          };
+        }
+      });
+    }
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (msg) => {
+      const line = msg.text();
+      if (msg.type() === "error" || /SCRIPT ERROR|SHADER ERROR/.test(line))
+        errors.push(line);
+      if (/^(Landscape |Hero pack )/.test(line)) landscapes.push(line);
+      if (!line.includes("PROFILE ")) return;
+      evidence.push(line);
+      console.log(line);
+      const match = line.match(/PROFILE (fenn|rook)(-clean)? (\{.*\})/);
+      if (!match) return;
+      const key = match[1] + (match[2] || "");
+      if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
+      shots.set(
+        key,
+        page
+          .screenshot({ path: join(dir, key + ".png") })
+          .catch((err) => errors.push(err.message)),
+      );
+    });
+    await page.goto("http://127.0.0.1:" + port + "/?benchmark=1");
+    const finish = await page.waitForEvent("console", {
+      predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
+      timeout: 120000,
+    });
+    await Promise.all(shots.values());
+    timing = await page.evaluate(() => ({
+      viewport: [innerWidth, innerHeight],
+      touch_points: navigator.maxTouchPoints,
+      // Durations include cache lookup and network, not Godot resource parsing.
+      downloads: performance
+        .getEntriesByType("resource")
+        .filter((r) => /\.(zip|pck|wasm)$/.test(r.name))
+        .map((r) => ({
+          file: new URL(r.name).pathname,
+          start_ms: Math.round(r.startTime),
+          end_ms: Math.round(r.responseEnd),
+          transfer_bytes: r.transferSize,
+          decoded_bytes: r.decodedBodySize,
+        })),
+      // Pairs of page-relative start time and duration in milliseconds.
+      long_tasks_ms: window.expeditionStalls,
+      shader_waits_ms: window.shaderWaits,
+    }));
+    if (!finish.text().includes("finished") || shots.size !== 4)
+      errors.push("Expected four complete benchmark windows");
+    if (errors.length) throw Error(errors.join("\n"));
+  } finally {
+    await browser.close();
+    await writeFile(
+      join(dir, "report.json"),
+      JSON.stringify(
+        { evidence, landscapes, timing, errors, shots: [...shots.keys()] },
+        null,
+        2,
+      ),
     );
-  });
-  await page.goto("http://127.0.0.1:" + port + "/?benchmark=1");
-  const finish = await page.waitForEvent("console", {
-    predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
-    timeout: 120000,
-  });
-  await Promise.all(shots.values());
-  timing = await page.evaluate(() => ({
-    // Durations include cache lookup and network, not Godot resource parsing.
-    downloads: performance
-      .getEntriesByType("resource")
-      .filter((r) => /\.(zip|pck|wasm)$/.test(r.name))
-      .map((r) => ({
-        file: new URL(r.name).pathname,
-        start_ms: Math.round(r.startTime),
-        end_ms: Math.round(r.responseEnd),
-        transfer_bytes: r.transferSize,
-        decoded_bytes: r.decodedBodySize,
-      })),
-    // Pairs of page-relative start time and duration in milliseconds.
-    long_tasks_ms: window.expeditionStalls,
-    shader_waits_ms: window.shaderWaits,
-  }));
-  if (!finish.text().includes("finished") || shots.size !== 4)
-    errors.push("Expected four complete benchmark windows");
-  if (errors.length) throw Error(errors.join("\n"));
-} finally {
-  await browser.close();
-  await writeFile(
-    join(dir, "report.json"),
-    JSON.stringify(
-      { evidence, landscapes, timing, errors, shots: [...shots.keys()] },
-      null,
-      2,
-    ),
-  );
+  }
 }
