@@ -1,0 +1,32 @@
+# Character and motion review · December 12, 2026
+
+## Decision
+
+Keep character production and locomotion open in [sections 4 and 5](EXPEDITION_GOAL.md#4-character-and-creature-production). At creation distance the biggest remaining repetition is the cut of the clothes across societies. In motion the clearest gap is how similar most upright bodies look when they turn, brake or fall. At portrait distance hair, fingertips and the edge of a sleeve deserve attention before adding more jewelry.
+
+This is a visual review of existing evidence through `f002a24b`. No additional export was made for this review. The gallery predates the newest runtime changes. Small stills can establish silhouette and pose. They cannot establish timing, clean skin weights or continuous contact.
+
+## What the evidence shows
+
+| Evidence inspected | What reads clearly | Where it breaks down |
+| --- | --- | --- |
+| Chrome creation gallery, all 27 level-one kits | Alden's Warden has chain panels and a structured shoulder, the Hunter wears fitted leather and the Springkeeper has a long divided gown. Brin has a much lower center of mass than Sol. Fenn keeps a finned tail across three classes. | At thumbnail scale Kest’s three brown leather outfits rely heavily on the held item. The cream gown and dark stole recur on Alden, Mira, Rook and Sol. Several plate torsos share the same layered arcs. |
+| Nine Mac founder views and portrait comparisons | Rook's cracked dark skin, Oren's vertical bark and crown, Kest's hooked bill, Fenn's swept crest and Brin's beard survive the smaller icon. | Mira and Vara have similar hair masses and profiles. Straight hair ends look like individual rigid strips against the back of a helmet. Alden's fringe and beard have very uniform edges. The portrait pairs cover few expressions. |
+| [Equipment and nine live first objectives](proofs/expedition-study/README.md) | Fingers turn to display the fitted setting. The empty hand remains visible, including beside Fenn's flasks. The tail replaces boots. Crouching, tapping rock, greeting, examining a find and raising hands are distinct. | Close fingers look rounded and uniformly spaced. A hand may stop short of the prop. Live checks covered only the first objective per origin with one class each. |
+| [Rig sequences and two live warning responses](proofs/expedition-motion/README.md) | The tail banks differently from a biped. The nine rows show lowered weight, an off-axis escape and recovery. The earlier 27-pair route measured 11.42 mm peak support drift and 2.42 mm sole error. | Several bipeds settle on the same side after a fall. Walk, run and braking frames remain close in silhouette. The tail study found up to 4 mm of penetration. Browser and Android movement still need a matched pass. |
+| [Regional predator studies](EXPEDITION_NATIVE_FAUNA.md), hunter shot and healing sequence | The low, jointed newt and tall, raised claws of the mantis separate well. Both remain readable against the warning circles. Hand and launch effects read at ordinary combat zoom. | Bright claws and eye plates pull attention from smaller joints. Other ordinary families, elites, uncommon encounters and bosses still need equivalent proof. |
+
+## Highest-value next passes
+
+1. **Cut distinct clothing around the body.** Start with Kest's leather classes and the repeated cream robes. Try a shorter split hem that clears the feathers, a fitted field satchel and an asymmetric feather guard. Give Rook heat-darkened overlapping folds and Mira a lighter pleated skirt. Keep the armor proficiency and equipped-slot overrides intact. Compare all 27 from front, side and rear with props temporarily hidden.
+2. **Prove one deforming shoulder and hand.** Use Alden and Fenn as opposing test cases. Inspect the upper-arm twist, elbow crease, wrist taper and thumb side of a closed grip with and without a sleeve. Keep rigid fittings on their attachment points. Compare a continuous weighted sleeve against the current bend at full reach, through a draw and on recovery. Check stretched edges, seam openings and prop contact before extending the technique. Keep the existing grip and foot tests.
+3. **Give weight transfer a visible profile.** Test a short planted pivot for Brin, a wider deceleration stance for Sol and a delayed tail sweep for Fenn. Capture starts, 90° and 180° changes, interrupted strides and collapse on flat ground and a ramp. Review at normal and quarter speed at 30 and 60 fps. Preserve the measured contact baseline and resolve the tail intersection. Match Mac and Chrome cameras.
+4. **Vary the face at rest and under effort.** Break up hair tips and beard contours, soften the brow-to-lid transition, and check near and far eye focus. Compare the same ancestry with different face settings in profile, at rest, during a cast and after a hit. Render each small HUD portrait alongside the large face.
+5. **Audit enemy families individually.** Build a row per distinct body with idle, pursuit, tell, impact, recoil and collapse. Pair the ordinary and guardian versions at equal apparent height to expose differences hidden by scale. Prioritize families that lose their identity in silhouette. Check silhouette and warning readability again under native and browser lighting.
+
+## Evidence locations
+
+The [motion](proofs/expedition-motion/README.md) and [inspection](proofs/expedition-study/README.md) pages contain committed sheets and reproduction commands. The [art guide](EXPEDITION_ART.md) records the Blender and Godot workflow. Local proof paths below are relative to `client/tmp/` and are outside Git.
+
+- `company-gallery-4xsndsbr/index.html` with the nine `*-1.png` Mac views and every Chrome `*-3.png` through `*-5.png` kit.
+- `homepredators-67Dsjmyp/` with `check-face.jpg`, `portrait-compare.jpg`, `six-comparison.jpg`, `armorapproved-high-Cowl.jpg`, `wildfinal.jpg`, `wildlive.jpg`, `finalswingalden-cleave.jpg`, `hunterfinalshot.jpg` and `keeperfinalmend.jpg`.
