@@ -67,7 +67,8 @@ func (f *fieldSession) migrateMastery() {
 	f.Masteries = map[string]masteryTrack{}
 	for id, unlocked := range f.Unlocked {
 		if unlocked {
-			f.Masteries[id] = masteryTrack{XP: min(f.Progress.XP, f.rules.Mastery.Thresholds[0])}
+			credit := min(f.Progress.XP, f.rules.Mastery.Thresholds[0])
+			f.Masteries[id] = masteryTrack{XP: credit, Training: credit, Trained: true}
 		}
 	}
 }

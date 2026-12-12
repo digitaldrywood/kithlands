@@ -235,6 +235,17 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, errors.New("unknown expedition save version")
 	}
 	f.migrateMastery()
+	// Older journeys could persist their last chapter before returning home.
+	// Finish the handoff without repeating the chapter's rewards. A replay
+	// can have a completion mark while its current chapter is still underway.
+	if id := f.soloID(); id != "" {
+		if n := len(f.story(id).Steps); n > 0 && f.Chapters[id] == n {
+			f.unlock(id)
+			f.endSolo()
+			f.warp(f.rules.Spawn)
+			f.Progress.Message = "Journey complete. Your company is back at camp."
+		}
+	}
 	if f.Progress.HP[f.Leader] == 0 {
 		for i := range f.Progress.Size {
 			if f.Progress.HP[i] > 0 {
