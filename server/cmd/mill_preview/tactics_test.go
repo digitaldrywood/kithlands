@@ -91,3 +91,35 @@ func TestTacticsFinishHealAfterCombat(t *testing.T) {
 		t.Fatal("lost pending heal when the last enemy fell")
 	}
 }
+
+func TestSentinelCoversAlly(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(300)
+	f.warp(f.Foes[0].point)
+	f.Leader = striker
+	f.command(fieldOrder{Hero: f.Lineup[tank], Mode: "tactics"})
+	focus := &f.Foes[0]
+	f.Target = focus.ID
+	for k := range 4 {
+		e := &f.Foes[k]
+		e.HP, e.MaxHP, e.Chasing = 900, 900, true
+		e.point = f.Members[tank]
+		e.AOEX, e.AOEZ, e.Radius = f.Members[healer].X, f.Members[healer].Z, 1
+		e.Remaining = 1 / float64(k+1)
+	}
+	f.Foes[2].X += 12
+	f.Foes[3].AOEX += 20
+	f.assist(.1, focus)
+	if f.Foes[1].Remaining != 0 || f.Foes[1].Stun <= 0 || focus.Remaining == 0 || f.Target != focus.ID {
+		t.Fatalf("missed second caster or changed target: %v %v %v", f.Foes[1].Remaining, f.Target, f.Cooldowns)
+	}
+	if f.Foes[2].Remaining == 0 || f.Foes[3].Remaining == 0 {
+		t.Fatal("interrupted a distant or harmless attack")
+	}
+	f.assist(.1, focus)
+	if focus.Remaining == 0 {
+		t.Fatal("ignored interrupt cooldown")
+	}
+}

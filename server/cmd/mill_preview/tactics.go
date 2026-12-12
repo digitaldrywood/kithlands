@@ -134,6 +134,32 @@ func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
 	return false
 }
 
+// An interrupt can protect a party member from a second attacker without
+// moving, changing the attack order or pulling a neutral patrol.
+func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill) *foeState {
+	var imminent *foeState
+	at := f.Members[i]
+	for k := range f.Foes {
+		e := &f.Foes[k]
+		if !liveBlast(e) || e.Returning || (imminent != nil && e.Remaining >= imminent.Remaining) {
+			continue
+		}
+		if at.dist(e.point) > skill.Range || !f.mesh.clear(at, e.point) {
+			continue
+		}
+		for j := range f.Progress.Size {
+			if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+				imminent = e
+				break
+			}
+		}
+	}
+	if imminent != nil {
+		return imminent
+	}
+	return focus
+}
+
 // Candidates are restricted to active enemies by priorityTarget. Resolve
 // their actions independently without changing the player's target or cast.
 func (f *fieldSession) assist(dt float64, focus *foeState) {
@@ -168,10 +194,18 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			continue
 		}
 		for _, m := range plan.Moves {
-			if f.Cooldowns[m.Skill] > 0 || !f.shouldAssist(m, target) {
+			if f.Cooldowns[m.Skill] > 0 {
 				continue
 			}
-			skill := f.readinessAt(f.ability(f.tacticSkill(m.Skill)), target, true)
+			ability := f.ability(f.tacticSkill(m.Skill))
+			recipient := target
+			if m.Trigger == "windup" {
+				recipient = f.interruptTarget(i, target, ability)
+			}
+			if !f.shouldAssist(m, recipient) {
+				continue
+			}
+			skill := f.readinessAt(ability, recipient, true)
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
@@ -179,9 +213,9 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			f.Cooldowns[m.Skill] = skill.Cooldown
 			f.dirty = true
 			if skill.Duration > 0 {
-				*queued = supportCast{fieldCast{skill.Name, skill.Duration, skill.Duration}, f.Lineup[i], m.Skill, target.ID}
+				*queued = supportCast{fieldCast{skill.Name, skill.Duration, skill.Duration}, f.Lineup[i], m.Skill, recipient.ID}
 			} else {
-				f.resolveCast(m.Skill, target)
+				f.resolveCast(m.Skill, recipient)
 			}
 			break
 		}
