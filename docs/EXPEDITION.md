@@ -9,7 +9,7 @@ The Phaser game remains in place.
 See the [3D art and camera guide](EXPEDITION_ART.md) for visual controls, renderers and proof.
 
 Use Godot 4.7.2 with matching web templates, Go as specified by server/go.mod
-and the checked-in models. Blender is needed only to regenerate assets.
+Python 3 for the export step and the checked-in models. Blender is needed only to regenerate assets.
 
 - On Mac, double-click [expedition.command](../scripts/expedition.command) or run
   `./scripts/expedition.command mac`. It runs a local Go service on 18769
@@ -18,13 +18,32 @@ and the checked-in models. Blender is needed only to regenerate assets.
   [the local expedition](http://127.0.0.1:18772/). Keep the server running.
   The client requires WebGL 2 and uses the same origin for Go requests.
   A static export alone cannot run the simulation.
-- Each local version has one company. Web saves in
+- Each local version supports nine companies. F8 opens Adventures. The first web slot saves in
   `~/Library/Application Support/Kithlands/founders.json`. Mac uses
   `founders-mac.json` in the same directory. Both begin at creation when
   their file is missing. A new file is written only after confirmation.
   Previous Crownwater, Expedition and Old Mill files stay independent.
-  Supply a fresh FIELD_SAVE path and FIELD_PORT for another company.
+  Slots 2–9 use numbered sibling files. Settings apply across slots.
   Never direct automation at a player save.
+
+## Tablets
+
+The server stays on your Mac and only listens on loopback. For an Android
+tablet with USB debugging already authorized and Android SDK Platform Tools
+installed on the Mac, start the web build above. In another terminal run
+`./scripts/expedition-android.command`. It uses Android’s
+[USB reverse forwarding](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)
+and opens the same game in the tablet browser. Keep the cable attached and
+use only one screen at a time. Return closes the forwarding session. Set
+`FIELD_PORT` in both terminals for a custom server port. The launcher does
+not install software. Physical device and thermal performance remain untested.
+
+Tap to walk, or steer with the stick. Tap an enemy to select it and tap
+it again to approach. Use Zoom for three camera distances. Touch and hold
+an ability for its details. The bag opens the equipment and crafting tabs.
+In Equipment choose Appearance to preview changes for the selected hero.
+Choose Apply to save or Cancel to discard. Personal packs store spare gear
+and protect it from sale and salvage.
 
 ## First journey
 
@@ -38,7 +57,7 @@ and the checked-in models. Blender is needed only to regenerate assets.
    Replace in the roster. Each named hero can join only once.
 3. Walk with WASD or click the ground. Enemies detect the company. Click or
    Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
-   ancestry. Move out of warning circles. F changes formation and F1–F3
+   ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. F changes formation and F1–F3
    switch leader. R → Contracts returns to homelands with a group.
 4. M opens the travel atlas. Click a landmark or a walkable destination.
    Combat can interrupt travel. E uses the first nearby action. Click

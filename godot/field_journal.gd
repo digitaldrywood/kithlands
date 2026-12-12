@@ -11,7 +11,7 @@ const NOTES := [
 		),
 		(
 			"Tap the ground to follow a path or drag the stick to steer. Tap the nearby"
-			+ " action when you reach a person."
+			+ " action when you reach a person. Zoom cycles camera distance."
 		),
 		(
 			"Start with your gold journal objective. Open its entry and choose the route"
@@ -35,11 +35,11 @@ const NOTES := [
 		"Read a battle",
 		"Targets, skills and cooldowns",
 		(
-			"Click an enemy to pursue it. Tab cycles targets. Press a numbered key to use"
+			"Click to select, right-click to pursue. Tab cycles targets. Press an action key to use"
 			+ " its skill. Hover over an icon for details."
 		),
 		(
-			"Tap an enemy to pursue it. Tap a skill to use it. Hold a skill to read its"
+			"Tap to target, then tap the same enemy to pursue. Hold a skill to read its"
 			+ " effects and unlock conditions."
 		),
 		(

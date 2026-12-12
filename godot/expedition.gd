@@ -96,6 +96,7 @@ func _ready() -> void:
 	hud.cycle_target.connect(func(): link.intent.target = "next")
 	hud.formation.connect(formation)
 	hud.cycle_light.connect(change_light)
+	hud.cycle_zoom.connect(func(): lens = .63 if lens > .8 else .315 if lens > .5 else 1.)
 	hud.bag.connect(show_bag)
 	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
@@ -258,7 +259,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 			target = a.actor_id
 	if target:
 		link.intent.target = target
-		if event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
 		return
 	var site: String = ""

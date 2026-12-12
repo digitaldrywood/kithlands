@@ -4,6 +4,7 @@ signal ordered(id: String)
 signal select_member(index: int)
 signal formation
 signal cycle_light
+signal cycle_zoom
 signal bag
 signal recruit
 signal journal
@@ -92,6 +93,7 @@ var hotkeys: Array[Button] = []
 var members: Array[Button] = []
 var nearby: Array[Button] = []
 var target := Button.new()
+var zoom := Button.new()
 var light := Button.new()
 var power_button := Button.new()
 var inspecting := false
@@ -152,6 +154,8 @@ func _ready() -> void:
 		_button(b, select_member.emit.bind(i))
 	_button(target, cycle_target.emit)
 	_button(light, cycle_light.emit)
+	_button(zoom, cycle_zoom.emit)
+	zoom.visible = touch
 	_button(power_button, powers.emit)
 	_button(march, formation.emit)
 	_button(pack, bag.emit)
@@ -465,6 +469,10 @@ func _layout() -> void:
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
 	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
+	if touch:
+		_place(march, 18, march.position.y, 113, 44, "Change formation")
+		_place(light, 136, march.position.y, 72, 44, "Change lighting")
+		_place(zoom, 213, march.position.y, 80, 44, "Change camera distance")
 	var dy := march.position.y + 79
 	_place(
 		journal_button,
@@ -953,6 +961,9 @@ func _paint() -> void:
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
 	_text(march.get_rect(), ("" if touch else "F   ·   ") + str(info.formation).capitalize(), 15)
 	_text(light.get_rect(), "Sky" if touch else "L  ·  Sky", 15)
+	if touch:
+		_box(zoom.get_rect(), BRASS)
+		_text(zoom.get_rect(), "Zoom", 15, GOLD)
 	_target()
 	var area := Rect2(14, march.position.y + 48, 285, 25)
 	var xp := "%d" % info.xp
