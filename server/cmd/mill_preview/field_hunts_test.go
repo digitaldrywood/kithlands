@@ -154,7 +154,9 @@ func TestHuntContractChampion(t *testing.T) {
 
 func TestHuntScalingAndTiming(t *testing.T) {
 	f := marchingTrio(t)
-	f.Progress.XP = f.rules.Levels[len(f.rules.Levels)-1]
+	// Train the active heroes as well as the company so the crafted
+	// charm is wearable at the level used for the scaling check.
+	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
 	f.Trades["Alchemy"] = 5
 	f.warp(f.place("distillery").point)
 	f.give("sage", 1)
@@ -174,8 +176,8 @@ func TestHuntScalingAndTiming(t *testing.T) {
 	f.commerce("make:mint_bell")
 	g := f.Equipment[len(f.Equipment)-1]
 	f.commerce("equip:" + g.ID)
-	if g.Relic != "mint_bell" {
-		t.Fatal("no charm")
+	if g.Relic != "mint_bell" || !f.Equipment[len(f.Equipment)-1].Equipped {
+		t.Fatal("expected equipped charm:", f.Progress.Message)
 	}
 	boss := f.foe("vault_belfry")
 	ordinary := boss.HP
