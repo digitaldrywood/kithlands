@@ -79,6 +79,8 @@ func _crab(body: Node3D, t: float, gait: float, hit: float, open: float, effort:
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
 		var idle := sin(t * 2.62 + s * .97)
+		var nibble := .16 * sin(t * 10.1 + s * .25) + .29 * open
+		_joints["Mandible" + side].rotation = Vector3(-.26 * hit, .21 * idle, s * (.14 + nibble))
 		var lift := .121 * idle + .48 * open + .13 * effort
 		_joints["Eye" + side].rotation = Vector3(
 			-.12 * idle - .281 * open, .25 * sin(t * 1.9), s * (.112 * idle - .131 * hit)
@@ -89,10 +91,30 @@ func _crab(body: Node3D, t: float, gait: float, hit: float, open: float, effort:
 		_joints["Claw" + side].rotation.x = -.276 - .117 * idle - open * .613 + .183 * hit
 
 
-func fall(croc: bool, amount: float) -> void:
+# Knees fold underneath the weight before the head and loose ornaments
+# settle. Use the same captured joint poses as other fallen creatures.
+func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 	if croc:
-		_joints.Jaw.rotation.x = lerpf(_joints.Jaw.rotation.x, .27, amount)
+		slump.call(_joints.Jaw, Vector3(.073, 0., 0.), trail)
+		slump.call(_joints.Snout, Vector3(.062, -.23, 0.), trail)
+		for i in 3:
+			slump.call(_joints["Scull" + str(i)], Vector3(.035, .14 + .1 * i, 0.), trail)
 	else:
-		for side in ["L", "R"]:
-			_joints["Pincer" + side].rotation.x = amount * .86
-			_joints["Claw" + side].rotation.x = -amount * .91
+		slump.call(_joints.Escrow, Vector3(-.15, .14, .47), trail)
+	for s in [-1., 1.]:
+		var side := "L" if s < 0. else "R"
+		if croc:
+			slump.call(_joints["Crest" + side], Vector3(0., .22 * s, .82 * s), trail)
+			slump.call(_joints["Fore" + side], Vector3(.27, .56 * s, s * .32), buckle)
+			slump.call(_joints["Hind" + side], Vector3(-.19, -.29 * s, s * .39), buckle)
+		else:
+			slump.call(_joints["Mandible" + side], Vector3(.31, .27 * s, .49 * s), trail)
+			slump.call(_joints["Eye" + side], Vector3(.47, .25 * s, .62 * s), buckle)
+			slump.call(_joints["Pincer" + side], Vector3(.23, -.15 * s, -.18 * s), trail)
+			slump.call(_joints["Claw" + side], Vector3(-.18, 0., 0.), trail)
+			for j in 3:
+				slump.call(
+					_joints["Stilt" + str(j) + side],
+					Vector3(.0, (j - 1) * s * .16, s * .27),
+					buckle
+				)

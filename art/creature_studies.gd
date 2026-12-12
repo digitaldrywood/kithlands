@@ -8,6 +8,8 @@ const SIZE := {
 	"goblin": [2.02, .83],
 	"bat": [3.21, 1.18],
 	"boss": [4.84, 1.48],
+	"lockjaw": [5.1, .98],
+	"tollkeeper": [4.56, .88],
 	"archivist": [4.70, 1.58]
 }
 var grade := clampf(OS.get_environment("STUDIO_GRADE").to_float(), -.3, .3)
@@ -63,12 +65,14 @@ func run() -> void:
 		actor.phase = 1.03
 		actor.shadow.basis.z.y = grade
 		actor.ring.basis.z.y = grade
-		for pose in ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed"]:
+		for pose in ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed", "release"]:
 			actor.motion = 1. if pose == "run" else 0.
-			var falling: bool = pose in ["fall", "landed"]
+			var falling: bool = pose in ["fall", "landed", "release"]
 			var frames := 12
 			if falling:
 				frames = 18 if kind in ["boss", "archivist"] else 14
+			if pose == "release":
+				frames = roundi(frames * 1.3)
 			for i in frames:
 				if falling:
 					actor._creature.fall(actor, .016)
@@ -100,7 +104,8 @@ func run() -> void:
 					"brace": Vector3(-2, 1.7, 6),
 					"recoil": Vector3(-2, 1.7, 6),
 					"fall": Vector3(5, 1.6, 2),
-					"landed": Vector3(5, 1.6, 2)
+					"landed": Vector3(5, 1.6, 2),
+					"release": Vector3(5, 1.6, 2)
 				}[pose]
 			)
 			lens.look_at(point)

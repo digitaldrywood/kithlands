@@ -186,6 +186,31 @@ def lockjaw():
         head.oval("3e5030", eye_pos - Y * 0.02, 0.113, 0.133, 0.165, 10)
         pupil(head, eye_pos + V((s * 0.038, 0.014, 0.088)), s)
         thorn(head, eye_pos - Y * 0.036, V((s * 0.116, 0.18, -0.236)), 0.119, "76774a")
+        tube(
+            head,
+            [
+                (eye_pos + V((s * x, h, z)), r)
+                for x, h, z, r in [
+                    (-0.063, 0.033, 0.142, 0.02),
+                    (-0.011, 0.1, 0.128, 0.043),
+                    (0.067, 0.119, 0.067, 0.051),
+                    (0.11, 0.068, -0.057, 0.021),
+                    (0.13, 0.041, -0.12, 0.002),
+                ]
+            ],
+            "687444",
+            0,
+            8,
+        )
+        for j in range(8):
+            t = j / 7
+            head.lock(
+                V((s * (0.262 - 0.117 * t), 0.591 - 0.057 * t, 0.898 + 0.415 * t)),
+                V((-s * 0.061, 0.048, -0.081)),
+                Y,
+                0.039,
+                blend("485233", "abb475", 0.32 + 0.17 * cos(j * 4)),
+            )
         head.oval("52683f", (s * 0.131, 0.639, 1.367), 0.072, 0.063, 0.089, 8)
         head.oval(ink, (s * 0.129, 0.692, 1.39), 0.039, 0.013, 0.053, 8)
         for i in range(9):
@@ -238,18 +263,121 @@ def lockjaw():
 
 def collector():
     b = Piece("Beast", (0, 0.615, 0))
-    b.oval("134651", (0, 0.639, -0.053), 0.683, 0.422, 0.562, 19)
+    # The crab has a broad, flattened carapace, lighter ridges along
+    # the branchial chambers and a narrow folded abdomen under its chin.
+    b.sweep(
+        [
+            ((0, 0.24, -0.113), 0.27, 0.16),
+            ((0, 0.32, -0.074), 0.47, 0.352),
+            ((0, 0.443, -0.038), 0.624, 0.504),
+            ((0, 0.588, -0.021), 0.736, 0.575),
+            ((0, 0.69, -0.038), 0.759, 0.56),
+            ((0, 0.765, -0.068), 0.68, 0.535),
+            ((0, 0.842, -0.085), 0.52, 0.432),
+            ((0, 0.892, -0.132), 0.33, 0.264),
+        ],
+        lambda j, a, p: blend(
+            "0e3237",
+            "53746a",
+            0.16 + 0.64 * abs(cos(3 * a)) ** 3 + 0.14 * sin(8 * a + j),
+        ),
+        28,
+        0,
+        Y,
+    )
+    for j in range(4):
+        w = 0.31 - 0.032 * j
+        tube(
+            b,
+            [
+                (
+                    (
+                        w * t,
+                        0.48 - 0.052 * j + 0.076 * t * t,
+                        0.47 - 0.056 * j - 0.075 * t * t,
+                    ),
+                    0.034,
+                )
+                for t in (-1, -0.65, 0, 0.65, 1)
+            ],
+            blend("43746c", "ccc993", j * 0.21),
+            0,
+            7,
+        )
+    for s, side in sides:
+        for j in range(3):
+            # Broad teeth turn out past the shell rather than repeating
+            # a circular chain of identical cones.
+            port = V((s * (0.604 + 0.058 * sin(j * 1.76)), 0.641, 0.192 - 0.234 * j))
+            edge = port + V(
+                (s * (0.25 + 0.066 * sin(2 * j)), 0.15 + 0.061 * cos(j * 3), -0.157)
+            )
+            tube(
+                b,
+                [
+                    (port - Y * 0.085, 0.085),
+                    (port, 0.149),
+                    (port.lerp(edge, 0.6), 0.082),
+                    (edge, 0.003),
+                ],
+                lambda n, a, p: blend(
+                    "155857", "afc49b", n * n * 0.095 + 0.09 * cos(a * 4)
+                ),
+                0,
+                10,
+            )
+        lip = Piece("Mandible" + side, (s * 0.133, 0.606, 0.472), b)
+        tube(
+            lip,
+            [
+                ((s * 0.228, 0.705, 0.46), 0.051),
+                ((s * 0.131, 0.635, 0.544), 0.099),
+                ((s * 0.088, 0.551, 0.587), 0.074),
+                ((s * 0.038, 0.468, 0.55), 0.008),
+            ],
+            lambda j, a, p: blend("562f24", "cb8958", 0.32 + 0.2 * cos(a) + 0.091 * j),
+            0,
+            9,
+        )
+        tube(
+            lip,
+            [
+                ((s * 0.109, 0.67, 0.56), 0.027),
+                ((s * 0.058, 0.715, 0.707), 0.016),
+                ((s * 0.182, 0.78, 0.89), 0.009),
+                ((s * 0.295, 0.794, 1.013), 0.002),
+            ],
+            bone,
+            0,
+            5,
+        )
+        for i in range(6):
+            v = i / 5
+            b.lock(
+                V((s * (0.24 + 0.32 * v), 0.44 + 0.071 * v, 0.334 - 0.086 * v)),
+                V((s * 0.091, -0.146 + 0.033 * sin(i * 3), 0.13)),
+                Z,
+                0.062,
+                blend("106766", "d4a66e", v),
+            )
     # Scalloped nacre shell, old ferry coins embedded in the rim.
     for j in range(18):
         a = tau * j / 18
         v = V((cos(a), 0, sin(a)))
+        if v.z > 0.8:
+            continue
         o = V((v.x * 0.579, 0.728, v.z * 0.47 - 0.05))
         tube(
             b,
             [
                 (o, 0.127),
                 (o + v * 0.125 + Y * 0.16, 0.071),
-                (o + v * 0.196 + Y * 0.207, 0.005),
+                (
+                    o
+                    + v * (0.174 + 0.03 * sin(j * 2.94))
+                    + Y * (0.138 + 0.062 * cos(j * 3)),
+                    0.005,
+                ),
             ],
             lambda k, angle, pt: blend(jade, aqua, 0.42 * k + 0.21 * cos(angle)),
             1,
@@ -288,6 +416,18 @@ def collector():
             "30757b",
         )
         pupil(stalk, V((s * 0.268, 1.047, 0.498)), s, 1.24)
+        tube(
+            stalk,
+            [
+                ((s * 0.173, 0.991, 0.479), 0.019),
+                ((s * 0.201, 1.123, 0.49), 0.039),
+                ((s * 0.29, 1.159, 0.496), 0.043),
+                ((s * 0.395, 1.164, 0.443), 0.005),
+            ],
+            "426a59",
+            0,
+            8,
+        )
         for j in range(3):
             hip = V((s * 0.411, 0.542, 0.241 - j * 0.298))
             knee = hip + V((s * (0.465 - 0.036 * j), 0.132, 0.268 - j * 0.303))
@@ -319,7 +459,43 @@ def collector():
             "1a6471",
             1,
         )
-        arm.oval("b3412d", o, 0.234, 0.257, 0.285, 12, 1)
+        arm.sweep(
+            [
+                (o + V((s * -0.118, -0.078, -0.214)), 0.095, 0.094),
+                (o + V((s * -0.05, -0.062, -0.135)), 0.167, 0.178),
+                (o, 0.213, 0.242),
+                (o + V((s * 0.041, 0.005, 0.142)), 0.196, 0.199),
+                (o + V((s * 0.044, -0.027, 0.247)), 0.113, 0.146),
+                (o + V((s * 0.024, -0.049, 0.314)), 0.048, 0.093),
+            ],
+            lambda j, a, p: blend(
+                "6c2720", "db844e", 0.45 + 0.16 * cos(5 * a + j * 0.52) + 0.22 * sin(a)
+            ),
+            14,
+            0,
+            Z,
+        )
+        for k in range(3):
+            tube(
+                arm,
+                [
+                    (
+                        o
+                        + V(
+                            (
+                                s * (0.132 + 0.067 * sin(i * pi / 4)),
+                                0.059 * (k - 1) + 0.056 * sin(i * pi / 4),
+                                -0.098 + i * 0.083,
+                            )
+                        ),
+                        0.014 + 0.008 * sin(i * pi / 4),
+                    )
+                    for i in range(5)
+                ],
+                "d88755",
+                0,
+                5,
+            )
         for j in range(4):
             a = j * 0.52
             p = o + V((s * 0.206 * cos(a), 0.219 * sin(a), -0.037))
@@ -364,38 +540,46 @@ def guard(id, bone, pivot, style="Still"):
 def steward():
     """The balance arms are yoked to the shoulders. A brass dial behind
     the hood fills with two warning bells as Scrip calls in the debt."""
-    body = guard("lock_captain", "Beast", (0, .60, 0))
+    body = guard("lock_captain", "Beast", (0, 0.60, 0))
     head = guard("lock_captain", "Cowl", NECK)
-    hub = V((0, 1.153, -.384))
-    body.line(ink, hub - Y * .504, hub, .072, .059, 7)
-    for radius, color in [(.489, brass), (.445, gold), (.364, jade)]:
-        band(body, color, hub, radius, radius, .024, vertical=True)
+    hub = V((0, 1.153, -0.384))
+    body.line(ink, hub - Y * 0.504, hub, 0.072, 0.059, 7)
+    for radius, color in [(0.489, brass), (0.445, gold), (0.364, jade)]:
+        band(body, color, hub, radius, radius, 0.024, vertical=True)
     for i in range(12):
         a = tau * i / 12
         normal = X * cos(a) + Y * sin(a)
-        body.line(brass, hub + normal * .391, hub + normal * .542, .036, .061, 5, 1)
+        body.line(brass, hub + normal * 0.391, hub + normal * 0.542, 0.036, 0.061, 5, 1)
         if i % 2 == 0:
-            body.line(gold, hub, hub + normal * .371, .026, .021, 6, 1)
-    head.oval(jade, (0, 1.319, -.019), .274, .208, .235, 14, 1)
-    band(head, gold, (0, 1.338, -.01), .276, .247, .023)
-    head.oval(gold, (0, 1.524, -.035), .063, .081, .061, 8, 1)
-    head.oval(gold, (0, 1.307, .226), .079, .101, .021, 8, 1)
+            body.line(gold, hub, hub + normal * 0.371, 0.026, 0.021, 6, 1)
+    head.oval(jade, (0, 1.319, -0.019), 0.274, 0.208, 0.235, 14, 1)
+    band(head, gold, (0, 1.338, -0.01), 0.276, 0.247, 0.023)
+    head.oval(gold, (0, 1.524, -0.035), 0.063, 0.081, 0.061, 8, 1)
+    head.oval(gold, (0, 1.307, 0.226), 0.079, 0.101, 0.021, 8, 1)
     for side, stage in sides:
-        p = V((side * .338, .852, 0))
+        p = V((side * 0.338, 0.852, 0))
         for j in range(3):
-            body.oval([ink, brass, jade][j], p + Y * j * .053, .188 - .014 * j,
-                      .073, .219 - .011 * j, 10, 1)
-        arm = V((side * .83, 1.234, -.239))
-        body.line(brass, hub, arm, .038, .027, 8, 1)
-        body.line(gold, (side * .244, .955, -.144), arm, .035, .011, 6, 1)
-        bowl = arm - Y * .426
+            body.oval(
+                [ink, brass, jade][j],
+                p + Y * j * 0.053,
+                0.188 - 0.014 * j,
+                0.073,
+                0.219 - 0.011 * j,
+                10,
+                1,
+            )
+        arm = V((side * 0.83, 1.234, -0.239))
+        body.line(brass, hub, arm, 0.038, 0.027, 8, 1)
+        body.line(gold, (side * 0.244, 0.955, -0.144), arm, 0.035, 0.011, 6, 1)
+        bowl = arm - Y * 0.426
         for sign in (-1, 1):
-            body.line(gold, arm, bowl + X * sign * .149, .008, .012, 4, 1)
-        body.oval(brass, bowl, .174, .084, .159, 9, 1)
-        band(body, gold, bowl + Y * .038, .17, .157, .014, n=12)
-        signal = guard("lock_captain", "Beast", (0, .60, 0),
-                       "Phase2" if side < 0 else "Phase3")
-        signal.oval("ff8732", bowl + Y * .143, .072, .128, .069, 8, 2)
+            body.line(gold, arm, bowl + X * sign * 0.149, 0.008, 0.012, 4, 1)
+        body.oval(brass, bowl, 0.174, 0.084, 0.159, 9, 1)
+        band(body, gold, bowl + Y * 0.038, 0.17, 0.157, 0.014, n=12)
+        signal = guard(
+            "lock_captain", "Beast", (0, 0.60, 0), "Phase2" if side < 0 else "Phase3"
+        )
+        signal.oval("ff8732", bowl + Y * 0.143, 0.072, 0.128, 0.069, 8, 2)
 
 
 def sentinels():

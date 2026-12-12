@@ -853,8 +853,26 @@ def moon_wing(wing, s, upper):
     wing.oval(brass, p, 0.266 * d, 0.219 * d, 0.053, 20, 1)
     wing.oval("162044", p + Z * 0.02, 0.236 * d, 0.194 * d, 0.052, 20)
     wing.oval(tide, p + Z * 0.05, 0.147 * d, 0.145 * d, 0.041, 16, 1)
-    wing.oval(gleam, p + Z * 0.068, 0.103 * d, 0.102 * d, 0.039, 13, 2)
-    wing.oval(ink, p + Z * 0.089, 0.032 * d, 0.095 * d, 0.022, 10)
+    # Mottled moon spots on the membrane echo the compound eyes. The
+    # pale crescent is fine enough to read as pigment instead of a gem.
+    wing.oval("182539", p + Z * 0.068, 0.112 * d, 0.103 * d, 0.031, 14)
+    wing.sweep(
+        [
+            (p + V((0.085 * d * cos(a), 0.079 * d * sin(a), 0.096)), 0.014, 0.011)
+            for a in [i * 0.19 - 0.35 for i in range(14)]
+        ],
+        pearl,
+        5,
+    )
+    wing.oval(
+        gleam,
+        p + V((0.039 * s * d, 0.024 * d, 0.099)),
+        0.031 * d,
+        0.027 * d,
+        0.009,
+        8,
+        2,
+    )
     wing.oval(plum, p - Z * 0.036, 0.19 * d, 0.162 * d, 0.028, 14)
     wing.oval(tide, p - Z * 0.056, 0.133 * d, 0.12 * d, 0.025, 12, 1)
     wing.oval(gleam, p - Z * 0.083, 0.092 * d, 0.071 * d, 0.023, 10, 2)
@@ -933,10 +951,57 @@ def queen():
             root.oval(brass, q, 0.044, 0.048, 0.044, 8, 1)
             root.line(pearl, r, r - Y * 0.093 - X * s * 0.041, 0.017, 0.002)
         eye = V((s * 0.185, 1.654, 0.524))
-        root.oval(copper, eye, 0.153, 0.147, 0.087, 15, 1)
-        root.oval(tide, eye + Z * 0.028, 0.137, 0.128, 0.091, 15, 1)
-        root.oval(gleam, eye + Z * 0.073, 0.096, 0.103, 0.061, 14, 2)
-        root.oval(shadow, eye + Z * 0.119, 0.022, 0.074, 0.021, 10)
+        # The belfry moth sees through a faceted, tapering mask under
+        # warm orbital scales. Keep luminous accents at the outer edge.
+        root.oval("5f2b32", eye, 0.153, 0.139, 0.086, 14)
+        root.sweep(
+            [
+                (eye + V((s * x, v, z)), w, d)
+                for x, v, z, w, d in [
+                    (-0.027, -0.103, 0.032, 0.028, 0.021),
+                    (-0.019, -0.069, 0.051, 0.091, 0.047),
+                    (0.001, -0.011, 0.065, 0.127, 0.056),
+                    (0.018, 0.044, 0.058, 0.121, 0.053),
+                    (0.038, 0.089, 0.041, 0.089, 0.045),
+                    (0.074, 0.114, 0.026, 0.031, 0.018),
+                ]
+            ],
+            lambda j, a, p: blend(
+                "101729", "148077", 0.13 + 0.34 * (cos(8 * a + j) ** 2) + 0.29 * (j < 2)
+            ),
+            16,
+            1,
+            Y,
+        )
+        root.oval(pearl, eye + V((-0.037, 0.034, 0.113)), 0.024, 0.019, 0.012, 7)
+        root.oval(gleam, eye + V((s * 0.053, 0.022, 0.112)), 0.012, 0.017, 0.008, 7, 2)
+        for j in range(8):
+            t = j / 7
+            root.lock(
+                eye + V((s * (0.081 - 0.132 * t), -0.063, 0.077)),
+                V((s * (0.129 - 0.119 * t), -0.106 - 0.044 * t, -0.047)),
+                Z,
+                0.026,
+                blend(copper, pearl, t),
+            )
+        palpus = Piece(
+            "Palpus" + ("L" if s < 0 else "R"), (s * 0.067, 1.567, 0.533), root
+        )
+        palpus.sweep(
+            [
+                ((s * x, v, z), w, d)
+                for x, v, z, w, d in [
+                    (0.067, 1.567, 0.533, 0.035, 0.055),
+                    (0.086, 1.5, 0.612, 0.032, 0.046),
+                    (0.049, 1.374, 0.65, 0.025, 0.033),
+                    (0.021, 1.321, 0.616, 0.012, 0.011),
+                    (0.011, 1.34, 0.587, 0.002, 0.001),
+                ]
+            ],
+            brass,
+            7,
+            1,
+        )
         root.lock(
             (0.029 * s, 1.746, 0.491), (0.341 * s, 0.119, -0.093), Z, 0.093, brass
         )
@@ -1202,9 +1267,27 @@ def archivist():
             vertical=True,
         )
     root.oval(teal, (0, 1.672, 0.634), 0.39, 0.303, 0.192, 24, 1)
-    root.oval(gleam, (0, 1.668, 0.719), 0.302, 0.232, 0.129, 20, 2)
-    root.oval("0c132b", (0, 1.665, 0.821), 0.074, 0.203, 0.047, 16, 1)
-    root.oval(pearl, (-0.044, 1.758, 0.862), 0.039, 0.046, 0.013, 8)
+    lens = Piece("Iris", (0, 1.665, 0.644), root)
+    lens.oval("112637", (0, 1.668, 0.719), 0.313, 0.246, 0.127, 24, 1)
+    # Asymmetrical spokes rotate within the nested brass mechanism.
+    for i in range(38):
+        a = tau * i / 38
+        shade = blend("125869", "7addd6", 0.43 + 0.28 * sin(a * 8) + 0.24 * cos(a * 11))
+        lens.sweep(
+            [
+                (V((w * cos(a), 1.668 + h * sin(a), z)), r, r * 0.55)
+                for w, h, z, r in [
+                    (0.048, 0.096, 0.848, 0.016),
+                    (0.176, 0.172, 0.826, 0.027),
+                    (0.271, 0.211, 0.796, 0.012),
+                ]
+            ],
+            shade,
+            5,
+            2 if i % 9 == 1 else 1,
+        )
+    lens.oval("0c132b", (0, 1.665, 0.821), 0.074, 0.203, 0.047, 16, 1)
+    lens.oval(pearl, (-0.044, 1.758, 0.862), 0.039, 0.046, 0.013, 8)
     for i in range(24):
         a = i * tau / 24
         root.oval(

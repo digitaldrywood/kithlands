@@ -19,6 +19,9 @@ var _tilt := Quaternion.IDENTITY
 var _bank: RefCounted
 var _frame := Transform3D.IDENTITY
 var _loosened := {}
+var _vanish: ShaderMaterial
+var _surfaces := {}
+var _shadow_size := Basis.IDENTITY
 
 
 func bind(body: Node3D) -> void:
@@ -256,6 +259,14 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			body.rotation.x = .08 * hit + .033 * sin(phase * 1.47)
 			body.rotation.z = .045 * cos(phase * 1.47)
 			_parts.Orbit.rotation.y = phase * .85 + hit + effort * .38 * sin(phase * 4.)
+			# The moving astrolabe lens sweeps across a page, snaps back
+			# to the attacker and contracts as power accumulates.
+			_parts.Iris.rotation = Vector3(
+				.065 * cos(phase * 2.3) - .094 * hit,
+				.16 * sin(phase * 1.7) * (1. - hit),
+				.19 * sin(phase * 2.) + .48 * _opening
+			)
+			_parts.Iris.scale.y = 1. - .27 * _opening - .18 * flinch
 			body.rotation.y = .21 * hit - .17 * _opening
 			for i in 8:
 				var a := TAU * (i + .5) / 8
@@ -284,6 +295,11 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			body.rotation.z = .069 * sin(phase * 2.8) - .126 * _travel.x * motion
 			body.rotation.y = .087 * cos(phase * 2.3) * (1. - motion) - .12 * _opening
 			body.rotation.x = .12 * hit + .028 * sin(phase * 2.8)
+			var flutter := .18 * sin(phase * 11.) + .37 * _opening + .19 * flinch
+			_parts.PalpusL.rotation = Vector3(-.21 * hit, .11 * motion, -.23 - flutter)
+			_parts.PalpusR.rotation = Vector3(
+				-.20 * hit, .08 * motion, .23 + flutter + .071 * sin(phase * 6.)
+			)
 			var sweep := sin(phase * 8) * .72 + .15 * sin(phase * 16. + .5) - .25 * hit
 			var lift := cos(phase * 8) * .16 + .32 * hit
 			_parts.WingL.rotation = Vector3(0, sweep, -lift)
@@ -404,6 +420,12 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	for node in _surfaces:
+		if is_instance_valid(node):
+			node.material_override = _surfaces[node]
+	_surfaces.clear()
+	if _fall > 0.:
+		rig.get_parent().shadow.basis = _shadow_size
 	for joint in _loosened:
 		joint.transform = _loosened[joint]
 	_loosened.clear()
@@ -418,10 +440,16 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var rig: Node3D = actor.rig
 	if _fall == 0.:
 		_start = rig.transform
+		_shadow_size = actor.shadow.basis
 	_fall = minf(1., _fall + dt / (1.12 if actor.kind in ["boss", "archivist"] else .86))
 	var impact := smoothstep(.06, .57, _fall)
-	var settle := smoothstep(.69, 1., _fall)
+	var settle := smoothstep(.70, 1., _fall)
+	# The landing pose is still once the dissolve begins.
+	if not _surfaces.is_empty():
+		_fade(actor, settle)
+		return _fall >= 1.
 	var arc := sin(PI * impact)
+	var dip := 0.
 	var size: Vector3 = actor._rest_scale
 	var end := Vector3.ZERO
 	var lift := .0
@@ -433,12 +461,15 @@ func fall(actor: Node3D, dt: float) -> bool:
 	match actor.kind:
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
-			end = Vector3(.12, 0, 1.59) if croc else Vector3(.06, .12, 2.91)
-			lift = .44 if croc else 1.43
-			_guardian.fall(croc, impact)
+			end = Vector3(.015, -.11, -.04) if croc else Vector3(.06, .12, .04)
+			lift = -.012 if croc else -.137
+			dip = (.026 if croc else .136) * arc
+			_slump(body, Vector3.ZERO, buckle)
+			_guardian.fall(croc, buckle, trail, _slump)
 		"wolf":
 			end = Vector3(.025, 0, 1.61)
-			lift = .355
+			lift = .404
+			dip = .16 * sin(PI * smoothstep(.195, .58, _fall)) - .019 * arc
 			_slump(body, Vector3(.1, .04, 0), buckle)
 			_slump(_parts.ForeL, Vector3(.96, 0, .14), buckle)
 			_slump(_parts.ForeR, Vector3(-.52, .2, .18), trail)
@@ -451,7 +482,8 @@ func fall(actor: Node3D, dt: float) -> bool:
 				_slump(pad, Vector3(.31, 0, 0), buckle)
 		"goblin":
 			end = Vector3(-1.57, 0, .09)
-			lift = .322
+			lift = .418
+			dip = .177 * sin(PI * smoothstep(.088, .555, _fall))
 			final_z = .16
 			_slump(body, Vector3(-.112, 0., 0.), buckle)
 			_slump(_parts.ForeL, Vector3(.56, 0, -.31), buckle)
@@ -471,7 +503,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 		"bat":
 			end = Vector3(1.53, -.21, .02)
 			final_z = -.85
-			lift = .212
+			lift = .276
 			_slump(body, Vector3.ZERO, buckle)
 			body.position = _loosened[body].origin.lerp(Vector3.ZERO, buckle)
 			_slump(_parts.WingL, Vector3(.15, .21, .62), buckle)
@@ -479,18 +511,24 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.PinnaL, Vector3(-.41, 0, .05), impact)
 			_slump(_parts.PinnaR, Vector3(-.61, 0, -.12), impact)
 		"boss":
-			end = Vector3(.06, -.32, .02)
-			lift = -.41
+			end = Vector3(-1.37, -.11, .07)
+			lift = .25
+			final_z = .76
 			_slump(body, Vector3.ZERO, buckle)
-			_slump(_parts.WingL, Vector3(.12, .81, .44), buckle)
-			_slump(_parts.WingR, Vector3(.26, -.47, -.47), trail)
-			_slump(_parts.HindwingL, Vector3(.08, .55, -.46), impact)
-			_slump(_parts.HindwingR, Vector3(.08, -.43, .39), trail)
+			_slump(_parts.PalpusL, Vector3(.51, 0., .09), impact)
+			_slump(_parts.PalpusR, Vector3(.61, 0., -.14), trail)
+			_slump(_parts.WingL, Vector3(.19, .53, .33), buckle)
+			_slump(_parts.WingR, Vector3(.15, -.42, -.29), trail)
+			_slump(_parts.HindwingL, Vector3(.08, .34, -.24), impact)
+			_slump(_parts.HindwingR, Vector3(.08, -.20, .23), trail)
 		"archivist":
-			end = Vector3(.04, 1.46, -.11)
-			lift = -.593
+			end = Vector3(-.12, .57, -.09)
+			lift = -.534
+			dip = -.161 * sin(PI * smoothstep(.15, .595, _fall))
 			_slump(body, Vector3.ZERO, buckle)
-			_parts.Orbit.rotation.y += dt * 3.1 * (1. - impact)
+			_slump(_parts.Iris, Vector3(.13, -.08, .63), buckle)
+			_parts.Iris.scale.y *= 1. - .92 * impact
+			_slump(_parts.Orbit, Vector3(.41, 1.46, .30), trail)
 			for i in 8:
 				var a := TAU * (i + .5) / 8
 				var curl := .62 if i not in [1, 2] else .5
@@ -500,14 +538,35 @@ func fall(actor: Node3D, dt: float) -> bool:
 					trail if i % 2 else buckle
 				)
 	var final := Vector3(0, lift * size.y, final_z * size.z)
-	rig.position = (
-		_start.origin.lerp(final, impact) + Vector3.UP * (.076 * arc + .031 * bounce - .32 * settle)
-	)
-	rig.quaternion = _start.basis.get_rotation_quaternion().slerp(
-		Quaternion.from_euler(end), impact
-	)
-	rig.scale = _start.basis.get_scale().lerp(size, impact) * (1. - .998 * settle)
+	var pose := _start.basis.get_rotation_quaternion().slerp(Quaternion.from_euler(end), impact)
+	rig.quaternion = pose
+	rig.scale = _start.basis.get_scale().lerp(size, impact)
+	rig.position = _start.origin.lerp(final, impact)
+	# Let the load travel from ankles to a shoulder, rather than pivoting
+	# at the origin. Rotate the whole landing onto the shadow's local grade.
+	rig.position.y += (.036 * arc + .016 * bounce - dip) * size.y
+	var normal := Vector3(-_shadow_size.x.y, 1., -_shadow_size.z.y).normalized()
+	if normal != Vector3.UP:
+		var tilt := Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), impact)
+		rig.position = tilt * rig.position
+		rig.quaternion = tilt * rig.quaternion
+	if settle > 0.:
+		_fade(actor, settle)
 	return _fall >= 1.
+
+
+# The original body keeps its size through impact. A short amber dissolve
+# clears the remains without sinking a flying rig or shrinking an upright one.
+func _fade(actor: Node3D, progress: float) -> void:
+	if _surfaces.is_empty():
+		if not _vanish:
+			_vanish = ShaderMaterial.new()
+			_vanish.shader = preload("res://field_release.gdshader")
+		for node: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
+			_surfaces[node] = node.material_override
+			node.material_override = _vanish
+	_vanish.set_shader_parameter("progress", progress)
+	actor.shadow.basis = _shadow_size.scaled(Vector3.ONE * maxf(.005, 1. - progress))
 
 
 # Recoil pulls in the siphons. The collector's dial winds up before
