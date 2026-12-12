@@ -871,13 +871,11 @@ func _guide() -> void:
 		var id: String = info.frontier.next_site
 		if sites.has(id):
 			hint.append(sites[id].name)
-		hint.append(
-			(
-				"Open the map to track the route."
-				if touch
-				else "M   Map    ·    J   Expedition journal"
-			)
-		)
+		var keys := "M   Map    ·    J   Expedition journal"
+		hint.append("Open the map to track the route." if touch else keys)
+	elif touch and not info.get("first_steps", false):
+		# Keep the objective and escort orders. The journal retains the controls.
+		return
 	elif info.get("story") and info.story.get("id", "") and not foe:
 		hint.append("Journal   ·   Guide" if touch else "/   Field guide")
 	elif touch:
