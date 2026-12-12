@@ -1,6 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
+#include "res://regional_materials.gdshaderinc"
+uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool crafted;
+varying flat int finish;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -22,7 +26,8 @@ varying vec3 axis;
 void vertex(){
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
-	if(foliage){
+	finish = crafted ? object_finish(COLOR.rgb) : CERAMIC;
+	if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
 		float flex=canopy ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
 		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*gust;
@@ -37,9 +42,11 @@ void fragment(){
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	float stain = texture(grain,p*0.25).r;
 	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;
-	float grit = texture(grain,p*2.9).r;
+	// Keep broad weathering independent from the grain of each substrate.
+	float grit = .5 + (detail-.5)*.46;
+	float variation = clamp(.81+.22*stain+.16*detail,.84,1.16);
 	float sheen=wet*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*(foliage ? 0.17:1.0);
-	ALBEDO = COLOR.rgb*clamp(0.88*stain+0.94*detail+0.64*grit-0.25,0.56,1.46)*(1.0-0.22*sheen);
+	ALBEDO = COLOR.rgb*variation*(1.0-0.22*sheen);
 	ROUGHNESS=mix(0.9,0.26,sheen);
 	SPECULAR=0.15+0.23*sheen;
 	if (COLOR.r>0.98 && COLOR.g>0.35) EMISSION=vec3(1.0,0.46,0.07)*0.9;
@@ -53,13 +60,16 @@ void fragment(){
 		float depth=UV.y<0. ? -.244-UV.y : .44;
 		float shoal=1.-smoothstep(.01,.42,depth+.08*(roll.b-.5));
 		float rim=1.-smoothstep(.0,.11,depth-.045*sin(TIME*2.4+position.x+roll.b*4.));
-		float foam=rim*smoothstep(.45,.81,wake.a*.6+roll.a*.4);
+		float lace=.61*wake.a+.39*roll.a;
+		float wash=1.-smoothstep(.018,.051,abs(depth-.095-.07*(roll.b-.5)));
+		float foam=max(rim*smoothstep(.39,.78,lace),wash*smoothstep(.53,.75,lace)*.64);
 		float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 		vec3 bed=mix(vec3(.007,.093,.122),vec3(.072,.292,.235),shoal);
-		ALBEDO=mix(bed*(.68+.37*roll.b+.24*wake.b),vec3(.52,.74,.72),foam);
+		bed=mix(bed,bed*vec3(1.45,1.04,.83),shoal*lace);
+		ALBEDO=mix(bed*(.61+.46*roll.b+.32*wake.b),vec3(.52,.74,.72),foam);
 		EMISSION=(1.-foam)*vec3(.135,.235,.29)*fresnel;
-		ROUGHNESS=mix(.26,.78,foam);
-		SPECULAR=.23;
+		ROUGHNESS=mix(.17+shoal*.12,.78,foam);
+		SPECULAR=.32;
 	}
 	if(lava){
 		vec2 stream=position.xz*vec2(0.26,0.33);
@@ -84,8 +94,37 @@ void fragment(){
 	}
 	vec3 n = axis;
 	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
-	if(foliage){
-		ALBEDO *= mix(vec3(0.54,0.59,0.50),vec3(0.82,0.96,0.89),smoothstep(0.0,4.2,position.y));
+	if(crafted && finish!=OAK){
+		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		float glint=grazing*grazing*grazing;
+		ROUGHNESS=.67+.14*detail;
+		if(finish==ALLOY){
+			METALLIC=.72;
+			ROUGHNESS=.27+.22*stain;
+			SPECULAR=.48;
+			ALBEDO *= 1.1;
+			EMISSION += COLOR.rgb*glint*.24;
+		} else if(finish==VIAL){
+			// Opaque coloured glass avoids a transparency sorting pass for
+			// the stacked bottles. Thin edges pick up a cool skylight.
+			ROUGHNESS=.14;
+			SPECULAR=.49;
+			float band=1.-smoothstep(.015,.13,abs(NORMAL.x+.38));
+			float shade=.47+.29*max(0.,NORMAL.y);
+			ALBEDO=mix(COLOR.rgb*shade,vec3(.74,.86,.89),.47*glint+.18*band);
+			EMISSION=.13*COLOR.rgb+vec3(.2,.32,.36)*(glint+.56*band);
+		} else if(finish==PETAL){
+			ALBEDO*=.84;
+			EMISSION+=ALBEDO*(.091+.14*glint);
+			ROUGHNESS=.68;
+		} else {
+			vec4 clay=texture(cleft,p*.72);
+			ALBEDO*=(.91+.16*clay.a)*clay.b;
+			NORMAL=projected_bump(n,(clay.rg-.5)*.43,VIEW_MATRIX,NORMAL);
+			ROUGHNESS=clamp(clay.a-.13*sheen,.37,.93);
+		}
+	} else if(foliage){
+		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,canopy?4.2:.38,position.y));
 		if(canopy && position.y>.59){
 			// The crown atlas is projected using the rest position, so its
 			// veins and notches travel with the vertex wind motion.
@@ -93,33 +132,56 @@ void fragment(){
 			bool wood=COLOR.r>COLOR.g*1.24 && COLOR.b<COLOR.g*.81 && COLOR.r<.19;
 			if(!wood && position.y>1.23){
 				if(leaf.a<.21)discard;
-				ALBEDO*=.65+.97*leaf.b;
+				ALBEDO*=.73+.66*leaf.b;
 				NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(leaf.r-.5,0.,leaf.g-.5,0.)).xyz*.54);
 				ROUGHNESS=clamp(.81-.26*leaf.b-.32*sheen,.29,.96);
 				EMISSION+=ALBEDO*.084;
 			}else{
 				vec4 bark=texture(oak,p*vec2(.76,.36));
-				ALBEDO*=.32+1.11*bark.a;
+				ALBEDO*=(.52+.81*bark.a)*bark.b;
+				NORMAL=projected_bump(n,(bark.rg-.5)*.89,VIEW_MATRIX,NORMAL);
+				ROUGHNESS=clamp(.93-.28*bark.a-.24*sheen,.35,.94);
+				AO=bark.b;
 			}
 		}
-	} else if(!reef && !lava && !pool){
-		vec4 relief = timber ? texture(oak,p*vec2(0.68,0.45)) : texture(moraine,p*0.32);
-		if(habitat==1 || habitat==3 || habitat==7){
-			// Soil and meadow are blended using the generated path mask.
-			vec4 blades=texture(sward,position.xz*.47+.026*stain);
-			float cover=smoothstep(.12,.83,1.-UV.x+.38*(blades.a-.63));
-			relief=mix(relief,vec4(blades.rg,.78+.21*blades.a,blades.b),cover);
-			ALBEDO=mix(ALBEDO,COLOR.rgb*(.89+.19*stain),cover*.74);
-			ALBEDO*=mix(vec3(1.),mix(vec3(.64,.84,.71),vec3(1.13,1.02,.74),blades.a),cover);
+		else if(!canopy){
+			// Lift backlit young growth and leave the soil contact dark.
+			float tips=smoothstep(.025,.4,position.y);
+			ALBEDO*=mix(vec3(.75,.77,.71),vec3(1.04,1.,.84),tips);
+			EMISSION+=ALBEDO*(.065+.117*tips);
+			ROUGHNESS=.81-.14*tips-.36*sheen;
+			SPECULAR=.22;
 		}
-		vec2 tilt = relief.rg*2.0-1.0;
-		vec3 bump = n.y>max(n.x,n.z) ? vec3(tilt.x,0.,tilt.y) :
-			(n.x>n.z ? vec3(0.,tilt.y,tilt.x) : vec3(tilt,0.));
-		vec3 slope = (VIEW_MATRIX*vec4(bump,0.)).xyz;
-		NORMAL = normalize(NORMAL + slope*(timber ? 0.62 : 0.76));
-		AO = relief.b;
-		ALBEDO *= mix(0.24,1.74,relief.a)*relief.b;
-		ROUGHNESS = clamp(ROUGHNESS+0.32*(0.52-relief.a),0.19,0.98);
+	} else if(!lava && !pool && (ground || habitat>0)){
+		vec4 relief=texture(moraine,p*.32);
+		float cover=0.;
+		if(habitat==1 || habitat==3 || habitat==7){
+			// A broken edge between compacted earth and wiry grass, with
+			// gradual colour at a distance and individual blades close up.
+			vec4 blades=texture(sward,position.xz*.47+.026*stain);
+			float verge=1.-UV.x+.58*(blades.a-.63)+.31*(stain-.5);
+			cover=smoothstep(.21,.81,verge);
+			relief=mix(relief,vec4(blades.rg,.78+.21*blades.a,blades.b),cover);
+			ALBEDO*=mix(vec3(1.),mix(vec3(.58,.84,.74),vec3(1.27,1.07,.76),blades.a),cover);
+		}
+		if(habitat==2 || habitat==4){
+			vec4 stone=texture(cleft,p*.162);
+			relief.rg=mix(stone.rg,relief.rg,.18);
+			relief.b=stone.b;
+			ROUGHNESS=stone.a;
+		}
+		NORMAL=projected_bump(n,(relief.rg-.5)*(1.12+.23*cover),VIEW_MATRIX,NORMAL);
+		AO=relief.b;
+		ALBEDO*=(.61+.79*relief.a)*relief.b;
+		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(!reef && !lava && !pool){
+		bool board=timber || finish==OAK;
+		vec4 relief=board ? texture(oak,p*vec2(.68,.45)) : texture(cleft,p*.51);
+		NORMAL=projected_bump(n,(relief.rg-.5)*(board?.96:1.36),VIEW_MATRIX,NORMAL);
+		AO=relief.b;
+		ALBEDO*=relief.b*(board ? .57+.81*relief.a : 1.24-.33*relief.a);
+		ROUGHNESS=clamp((board ? .94-.32*relief.a : relief.a)-.48*sheen,.2,.97);
+		SPECULAR=board?.22:.31;
 	}
 	if(habitat>0){
 		vec2 uv = position.xz*0.162;
@@ -129,6 +191,7 @@ void fragment(){
 		float light = field.b;
 		float waterline=smoothstep(.03,.23,-UV.y);
 		ALBEDO*=1.-.44*waterline;
+		ROUGHNESS=mix(ROUGHNESS,.26,waterline);
 		// Break up the pale dust on the trail without baking the path layout.
 		ALBEDO*=mix(1.,.83+.26*light+.09*fleck,UV.x);
 		if(habitat==1){
@@ -151,7 +214,7 @@ void fragment(){
 			}
 		} else if(habitat==4){
 			ALBEDO *= (.52+fleck*.86)*(1.-.7*cut);
-			ROUGHNESS=clamp(.74+.22*cut-.36*fleck,.35,.97);
+			ROUGHNESS=clamp(ROUGHNESS+.18*cut-.22*fleck-.3*sheen,.29,.96);
 		} else if(habitat==5){
 			float ray=texture(geology,uv+vec2(TIME*.012,.02*sin(uv.x*6.0+TIME*.51))).a;
 			float band=texture(geology,uv.yx*.87-vec2(TIME*.017,.025*detail)).a;

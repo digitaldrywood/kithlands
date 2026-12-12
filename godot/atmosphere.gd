@@ -29,7 +29,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		var surface := ShaderMaterial.new()
 		surface.shader = preload("res://patina.gdshader")
 		surface.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
-		surface.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
+		surface.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
 		surface.set_shader_parameter("grain", noise)
 		surface.set_shader_parameter(
 			"timber", mesh.name in [&"MillWorks", &"MillWheel", &"MillValley"]
@@ -44,6 +44,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	plane.subdivide_depth = 1024 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
+	water.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 	plane.material = water
 	creek.mesh = plane
 	creek.position.y = -0.30

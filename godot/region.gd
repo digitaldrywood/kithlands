@@ -6,6 +6,7 @@ const KIT := preload("res://assets/region.glb")
 const ORIGINS := "res://assets/region_origins.glb"
 const BASE := "res://assets/origin_base.scn"
 const VAULT := preload("res://assets/region_vault.glb")
+const LAND := preload("res://homeland_terrain.gd")
 const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
@@ -127,9 +128,11 @@ var _building_land := false
 
 
 func _terrain_materials(weather: Node3D) -> void:
-	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef", "Crown"]:
+	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef", "Crown", "Craft"]:
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
+		material.set_shader_parameter("crafted", kind == "Craft")
+		material.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
 		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
 		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
 		material.set_shader_parameter("grain", weather.noise)
@@ -291,7 +294,9 @@ func flush() -> void:
 		)
 		instance.visibility_range_end = 38.0
 		instance.visibility_range_end_margin = 4
-		if kind in CANOPY:
+		if "Trace" in kind or kind.ends_with("Hearth"):
+			instance.material_override = materials.Craft
+		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)
 		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
 			instance.lod_bias = 0.53
@@ -657,7 +662,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	rng.seed = id.hash()
 	for item in chapter.evidence:
 		story_site(item)
-	preload("res://homeland_terrain.gd").build(self, id, chapter, water)
+	var shore := LAND.build(self, id, chapter, water)
 	var building: Array[Vector2] = []
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)
@@ -710,13 +715,15 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			var a := rng.randf() * TAU
 			var k := rng.randf_range(0.74, 1.32)
 			var n := rng.randf()
+			var floor_y := LAND.height_at(p - focus, shore)
 			if dist < 0.8:
 				if n < 0.43:
 					var litter: String = (
 						{"rook": "Embers", "brin": "Pebbles", "fenn": "Starfish", "vara": "Pebbles"}
 						. get(id, "Litter")
 					)
-					place(litter, p.x, p.y, k, a)
+					if floor_y >= -.044:
+						place(litter, p.x, p.y, k, a, floor_y + .018)
 				continue
 			var blocked := false
 			for other in building:
@@ -727,7 +734,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			# Keep the span visible beneath the canopy at normal camera height.
 			if id in TRADES.BANKS:
 				if dist > 2.32 and n > 0.854:
-					place(TRADES.BANKS[id], p.x, p.y, k, a, -0.088)
+					place(TRADES.BANKS[id], p.x, p.y, k, a, -.088 if water else floor_y - .07)
 					continue
 				if dist < 2.97 and n > 0.67:
 					place(TRADES.EDGES[id], p.x, p.y, k, a, -0.196 if water else 0.)
@@ -748,15 +755,22 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				continue
 			if id == "fenn":
 				if n > 0.84 and dist > 2.13:
-					place("Atoll", p.x, p.y, k, a, -0.14)
+					place("Atoll", p.x, p.y, k, a, floor_y - .122)
 				elif n < 0.39:
-					place("Kelp", p.x, p.y, k * 1.34, a)
+					place("Kelp", p.x, p.y, k * 1.34, a, floor_y)
 				elif n > 0.6:
-					place("Coral" if n < 0.84 else "Fan", p.x, p.y, k * 1.38, a)
+					place("Coral" if n < 0.84 else "Fan", p.x, p.y, k * 1.38, a, floor_y)
 				else:
-					place("Slate", p.x, p.y, k, a)
+					place("Slate", p.x, p.y, k, a, floor_y)
 				if n < 0.12:
-					place("Scallop", p.x + 0.42, p.y + 0.55, k * 0.74, a)
+					place(
+						"Scallop",
+						p.x + 0.42,
+						p.y + 0.55,
+						k * 0.74,
+						a,
+						LAND.height_at(p - focus + Vector2(.42, .55), shore) + .018
+					)
 				continue
 			if water and dist > 1.3 and n < 0.59:
 				if n < 0.046 and id == "oren":
@@ -769,19 +783,26 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			if n > 0.67:
 				if id in ["alden", "oren"] and dist > 0.8:
 					place("Hummock", p.x, p.y, k, a)
-				place(styles[5], p.x, p.y, k * (2.6 if id == "brin" else 1.04), a)
+				var root := .0 if id in ["alden", "oren"] else floor_y
+				place(styles[5], p.x, p.y, k * (2.6 if id == "brin" else 1.04), a, root)
 			elif n < 0.31:
 				place(
 					"Slate" if id in ["vara", "sol", "brin"] else "Stone",
 					p.x,
 					p.y,
 					k * (2.13 if id == "brin" else 0.89),
-					a
+					a,
+					floor_y
 				)
 			if dist < 4 or n < 0.38:
 				var height := 0.39 if id == "brin" and dist < 3.74 else 0.84
-				place(styles[6], p.x + 0.51, p.y + 0.56, k * height, a)
-				place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a)
+				var offset := Vector2(.51, .56)
+				var low := LAND.height_at(p - focus + offset, shore)
+				if low > -.12 or styles[6] == "Reeds":
+					place(styles[6], p.x + offset.x, p.y + offset.y, k * height, a, maxf(low, -.29))
+				var roots := LAND.height_at(p - focus - Vector2(.62, .55), shore)
+				if roots > -.08:
+					place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a, roots)
 
 
 # Collect footprints after the road union is known. Doorways can then face

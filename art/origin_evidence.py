@@ -1,7 +1,7 @@
 """Objects at the actual sites where the company's founders work and investigate."""
 
 from math import cos, sin, tau
-from region import V, bake, box, brass, gem, oak, oval, pick, radial, shaft, up
+from region import V, bake, face, box, brass, gem, oak, oval, pick, radial, shaft, up
 
 iron = "45515c"
 rope = "d99854"
@@ -63,12 +63,89 @@ def bell():
     oval((0, 0.47, 0), 0.109, 0.12, 0.109, brass)
 
 
+def turned(p, rows, n=14):
+    """Shared rings on a lathe. Colour changes along each cross section."""
+    previous = []
+    for height, radius, c in rows:
+        row = [V(p) + radial(tau * i / n) * radius + up * height for i in range(n)]
+        if not previous:
+            face(c, *row)
+        else:
+            for i in range(n):
+                face(c, previous[i - 1], row[i - 1], row[i], previous[i])
+        previous = row
+    face(c, *reversed(previous))
+
+
 def bottle(x, y, z, c, s=1.0):
-    post(x, y, z, s * 0.31, s * 0.104, c)
-    post(x, y + s * 0.31, z, s * 0.09, s * 0.104, c, s * 0.044)
-    post(x, y + s * 0.4, z, s * 0.09, s * 0.049, pearl)
-    post(x, y + s * 0.49, z, s * 0.05, s * 0.044, rope)
-    post(x, y + s * 0.12, z, s * 0.1, s * 0.108, linen)
+    # Thick foot and rolled lip, shoulder blown up into a narrow neck.
+    rings = [
+        (0, 0.079, c),
+        (0.021, 0.099, c),
+        (0.065, 0.103, c),
+        (0.235, 0.101, c),
+        (0.292, 0.092, c),
+        (0.327, 0.064, c),
+        (0.35, 0.04, c),
+        (0.388, 0.036, c),
+        (0.394, 0.044, pearl),
+        (0.421, 0.044, c),
+        (0.426, 0.032, pearl),
+        (0.481, 0.036, "86552d"),
+        (0.493, 0.029, rope),
+    ]
+    turned((x, y, z), [(s * h, s * r, tint) for h, r, tint in rings], 12)
+    # A narrow paper label and the red wax maker's mark face the player.
+    a = radial(1.36)
+    p = V((x, y + 0.163 * s, z)) + a * 0.103 * s
+    box(p, (0.112 * s, 0.102 * s, 0.007 * s), linen, 1.36 - tau / 4)
+    shaft(p, p + a * 0.009 * s, 0.024 * s, "b9412a", 8)
+
+
+def retort(c):
+    table()
+    p = (-0.29, 0.717, 0)
+    turned(
+        p,
+        [
+            (0, 0.284, iron),
+            (0.041, 0.296, iron),
+            (0.064, 0.295, brass),
+            (0.083, 0.254, iron),
+            (0.126, 0.232, iron),
+            (0.143, 0.228, brass),
+        ],
+    )
+    turned(
+        p,
+        [
+            (0.144, 0.147, c),
+            (0.20, 0.219, c),
+            (0.286, 0.267, c),
+            (0.4, 0.279, c),
+            (0.486, 0.254, c),
+            (0.58, 0.192, c),
+            (0.628, 0.123, c),
+            (0.702, 0.067, c),
+            (0.845, 0.066, c),
+            (0.856, 0.081, brass),
+            (0.893, 0.08, brass),
+            (0.914, 0.063, brass),
+        ],
+        20,
+    )
+    tube = [
+        (-0.29, 1.62, 0),
+        (-0.26, 1.688, 0),
+        (-0.188, 1.717, 0),
+        (0.294, 1.414, 0),
+        (0.374, 1.34, 0),
+        (0.374, 1.238, 0),
+    ]
+    for a, b in zip(tube, tube[1:]):
+        shaft(a, b, 0.033, brass, 9)
+    shaft((-0.02, 1.613, 0), (0.203, 1.472, 0), 0.061, iron, 12)
+    bottle(0.379, 0.716, 0, c, 1.19)
 
 
 def ledger(c):
@@ -149,24 +226,92 @@ def net():
     gem((0.21, 0.724, 0.208), 0.034, 0.044, ink)
 
 
+def petal(p, reach, side, tip, c):
+    """Folded petal with cupped edges and a slightly recurved lip."""
+    center = p + reach * 0.53
+    a = center + side + tip * 0.37
+    b = center - side + tip * 0.37
+    nose = p + reach + tip
+    face(c, p, a, center)
+    face(c, p, center, b)
+    face(c, a, nose, center)
+    face(c, b, center, nose)
+
+
+def flower(p, normal, radius, c, rotation):
+    # Five large petals around a second whorl and the exposed anthers.
+    x = normal.orthogonal().normalized()
+    y = normal.cross(x)
+    for j in range(10):
+        a = j * tau / 5 + rotation
+        if j >= 5:
+            a += tau / 10
+        d = x * cos(a) + y * sin(a)
+        r = radius * (1.0 if j < 5 else 0.61)
+        petal(
+            p,
+            d * r,
+            normal.cross(d) * r * 0.48,
+            normal * radius * (0.27 if j < 5 else 0.43),
+            c,
+        )
+    shaft(p, p + normal * radius * 0.54, radius * 0.23, "ffbe40", 7, radius * 0.18)
+
+
 def blooms(c):
     for i in range(7):
-        p = radial(i * 2.4) * (0.12 + i * 0.071)
-        q = p * 1.1 + up * (0.49 + (i % 3) * 0.207)
-        shaft(p, q, 0.029, "53713b")
-        for j in range(6):
-            v = radial(j * tau / 6 + i)
-            shaft(q + v * 0.15 + up * 0.07, q, 0.066, c, 6, 0.019)
-            if not j % 2:
-                shaft(
-                    q * 0.55 + v * 0.15,
-                    q * 0.55 + v * 0.31 + up * 0.19,
-                    0.061,
-                    "79a747",
-                    5,
-                    0.003,
-                )
-        gem(q + up * 0.066, 0.088, 0.092, "ffbe40")
+        angle = i * 2.4
+        d = radial(angle)
+        p = d * (0.12 + i * 0.071)
+        q = p + up * (0.54 + 0.28 * cos(i * 2.15)) + d * 0.072
+        elbow = p.lerp(q, 0.51) + d * 0.065
+        shaft(p, elbow, 0.018, "53713b", 6, 0.014)
+        shaft(elbow, q, 0.014, "53713b", 6, 0.011)
+        for j in range(4):
+            axis = radial(angle + j * 2.4)
+            origin = p.lerp(elbow, (j + 1) / 4)
+            petal(
+                origin,
+                axis * 0.215,
+                axis.cross(up) * 0.054,
+                up * 0.107,
+                "79a747" if j % 2 else "53713b",
+            )
+        flower(q, (up + d * 0.72 + V((0, 0, 0.48))).normalized(), 0.165, c, angle)
+
+
+def rose_gate():
+    # Twin slender branches carry leaves and unevenly spaced blossoms.
+    for side in [-1, 1]:
+        post(0.87 * side, 0, 0, 1.1, 0.103, oak[1])
+        for h in [0.12, 0.92]:
+            post(0.87 * side, h, 0, 0.04, 0.117, brass)
+    prev = None
+    for i in range(27):
+        t = i * tau / 52
+        p = V((0.87 * cos(t), 1.01 + sin(t), 0))
+        if prev is not None:
+            shaft(prev, p, 0.073, oak[1], 7)
+        prev = p
+        for j in range(5):
+            a = i * 1.92 + j * 2.4
+            along = V((cos(a), sin(a), cos(1.7 * a))).normalized()
+            tip = along * 0.196
+            petal(
+                p,
+                tip,
+                along.orthogonal().normalized() * 0.068,
+                up * 0.044,
+                ["38683d", "53713b", "79a747"][j % 3],
+            )
+        forward = V((0.45 * cos(t * 7), 0.54 * sin(t * 9), 1)).normalized()
+        flower(
+            p + forward * 0.115,
+            forward,
+            0.097 + 0.031 * cos(i * 2.8),
+            "efaec2" if i % 3 else "ed799f",
+            i * 1.7,
+        )
 
 
 def wheel(x, y, z, r):
@@ -192,20 +337,7 @@ def roads():
                 post(p.x, 0, p.z, 1.06 - p.z, 0.158, iron, 0.11)
                 gem(p + up * (1.12 - p.z), 0.121, 0.196, "ff662e")
         elif k == 2:
-            for i in range(13):
-                t = i * tau / 24
-                p = V((0.87 * cos(t), 1.01 + sin(t), 0))
-                oval(p, 0.235, 0.24, 0.21, "38683d")
-                for j in range(3):
-                    oval(
-                        p + V((0.118 * cos(j * 2), 0.125 * sin(j * 2), 0.17)),
-                        0.086,
-                        0.11,
-                        0.1,
-                        "efaec2",
-                    )
-            for x in [-0.87, 0.87]:
-                post(x, 0, 0, 1.1, 0.135, oak[1])
+            rose_gate()
         elif k == 3:
             for side in [-1, 1]:
                 x = side * 0.66
@@ -276,7 +408,19 @@ def roads():
 def build():
     roads()
     post(0, 0, 0, 0.16, 0.689, oak[2])
-    post(0, 0.16, 0, 0.339, 0.745, "958482")
+    turned(
+        (0, 0.16, 0),
+        [
+            (0, 0.68, "958482"),
+            (0.041, 0.733, "958482"),
+            (0.069, 0.737, iron),
+            (0.264, 0.737, "958482"),
+            (0.286, 0.738, iron),
+            (0.31, 0.731, "958482"),
+            (0.339, 0.704, "958482"),
+        ],
+        32,
+    )
     for i in range(16):
         a = tau * i / 16
         box(radial(a) * 0.475 + up * 0.505, (0.431, 0.012, 0.021), iron, a)
@@ -401,12 +545,7 @@ def build():
     net()
     bake("fennTrace6")
     for name, c in [("mira", "588ed2"), ("fenn", "48b6af")]:
-        table()
-        post(-0.288, 0.717, 0, 0.143, 0.282, iron)
-        oval((-0.288, 1.14, 0), 0.287, 0.32, 0.284, c)
-        post(-0.288, 1.394, 0, 0.273, 0.097, pearl)
-        shaft((-0.288, 1.623, 0), (0.356, 1.249, 0), 0.046, brass)
-        bottle(0.379, 0.716, 0, c, 0.944)
+        retort(c)
         bake(name + "Trace8")
     for name, c, n in [
         ("vara", ink, 2),

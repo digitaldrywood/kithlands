@@ -1,8 +1,33 @@
 extends RefCounted
 ## Shared walkable floor and waterline mesh for the current homeland.
 
+const N := 93
 
-static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) -> void:
+
+# Match the diagonal of each pair of terrain triangles. Beyond the central
+# metre grid, two longer intervals extend the hills to the horizon.
+static func _cell(distance: float) -> float:
+	var d := absf(distance)
+	if d <= 44.:
+		return distance
+	var t := 44. + (d - 44.) / 10. if d <= 54. else 45. + (d - 54.) / 26.
+	return signf(distance) * minf(t, 45.999)
+
+
+static func height_at(offset: Vector2, shore: PackedVector2Array) -> float:
+	var p := Vector2(_cell(offset.x), _cell(offset.y)) + Vector2(46., 46.)
+	var i := floori(p.x) + floori(p.y) * N
+	var d := p - p.floor()
+	var low := shore[i].y
+	var high := shore[i + N + 1].y
+	if d.x > d.y:
+		return low * (1. - d.x) + shore[i + 1].y * (d.x - d.y) + high * d.y
+	return low * (1. - d.y) + shore[i + N].y * (d.y - d.x) + high * d.x
+
+
+static func build(
+	region: Node3D, id: String, chapter: Dictionary, water: bool
+) -> PackedVector2Array:
 	var focus: Vector2 = chapter.center
 	var soil := Color(region.BIOMES[id][0]).srgb_to_linear()
 	var road := Color(region.BIOMES[id][1]).srgb_to_linear()
@@ -16,7 +41,9 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
 	var triangles := PackedInt32Array()
-	const N := 93
+	var upland: float = {"brin": 7.1, "vara": 5.4, "kest": 4.7, "fenn": 2.2, "mira": 3.6}.get(
+		id, 0.
+	)
 	for j in N:
 		for i in N:
 			# The walkable floors end by 43 m. Spend the last two rings on
@@ -52,6 +79,13 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 			var h := -0.018
 			if water:
 				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * 0.66
+			elif bank > 8.:
+				# Grade only the distant wilderness. Every lane, room and
+				# building keeps the same server-authoritative level floor.
+				var ridge := (
+					.61 + .19 * sin(p.x * .19 + p.y * .28) + .16 * cos(p.y * .31 - p.x * .09)
+				)
+				h += upland * smoothstep(8., 25., bank) * (ridge + wave * .065)
 			var mix := clampf(2.24 - path + wave * 0.51 + region.rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
@@ -78,25 +112,33 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 				var tuft_size := verge.randf_range(0.51, 1.08)
 				var heading := verge.randf() * TAU
 				var patch := p + Vector2.from_angle(heading) * .18
-				region.place(region.VERGE[id], patch.x, patch.y, tuft_size, heading)
+				region.place(region.VERGE[id], patch.x, patch.y, tuft_size, heading, h)
+				if id in ["mira", "alden", "oren", "kest"] and bank < -1.4:
+					# Low runners beneath the flowering stalks. Reuse the
+					# batched Tuft mesh and keep the lanes clear of tall grass.
+					var runner := p + Vector2.from_angle(heading + 1.74) * .38
+					region.place("Tuft", runner.x, runner.y, tuft_size * .68, heading + .83, h)
 				if verge.randf() < 0.63:
 					var tip := patch + Vector2.from_angle(heading) * 0.43
-					region.place(region.VERGE[id], tip.x, tip.y, tuft_size * 0.72, heading + 2.4)
+					region.place(region.VERGE[id], tip.x, tip.y, tuft_size * 0.72, heading + 2.4, h)
 			points.append(Vector3(p.x, h, p.y))
 			normals.append(Vector3.UP)
 			if i > 0 and j > 0:
 				var n := j * N + i
 				triangles.append_array(PackedInt32Array([n - N - 1, n - N, n, n - N - 1, n, n - 1]))
-	if water:
-		for row in range(1, N - 1):
-			for col in range(1, N - 1):
-				var k := row * N + col
-				normals[k] = (
-					Vector3(
-						points[k - 1].y - points[k + 1].y, 2., points[k - N].y - points[k + N].y
-					)
-					. normalized()
+	for row in range(1, N - 1):
+		var span_z := _outer(row - 45) - _outer(row - 47)
+		for col in range(1, N - 1):
+			var k := row * N + col
+			var span_x := _outer(col - 45) - _outer(col - 47)
+			normals[k] = (
+				Vector3(
+					(shore[k - 1].y - shore[k + 1].y) / span_x,
+					1.,
+					(shore[k - N].y - shore[k + N].y) / span_z
 				)
+				. normalized()
+			)
 	data[Mesh.ARRAY_TEX_UV] = shore
 	data[Mesh.ARRAY_VERTEX] = points
 	data[Mesh.ARRAY_INDEX] = triangles
@@ -146,8 +188,9 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 				p.y,
 				fringe.randf_range(.82, 1.81),
 				fringe.randf() * TAU,
-				-.62 if water else -.06
+				-.62 if water else height_at(p - focus, shore) - .048
 			)
+	return shore
 
 
 static func _outer(axis: int) -> float:

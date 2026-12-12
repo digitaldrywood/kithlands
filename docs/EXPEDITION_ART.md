@@ -45,6 +45,7 @@ done
 uv run art/surface_maps.py
 uv run art/geology.py
 uv run art/riparian_maps.py
+uv run art/weathered_stone.py
 godot --headless --path godot --import
 STUDIO_OUT="$PWD/godot/portraits" godot --path godot --script "$PWD/art/studio.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal
 godot --headless --path godot --import
@@ -157,6 +158,19 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   swap. `art/hedgerow.py` builds animals with named pivots for
   `hedgerow.gd`. Keep patrols in pedestrian clearings. These animals are
   ambient scenery and have no interaction or combat targets.
+- `art/weathered_stone.py` packs tangent slopes in RG, cavity occlusion
+  in B and microsurface roughness in A. Keep mipmaps on, alpha-border
+  correction off and the texture linear. Use `cleft.png` for masonry and
+  `moraine.png` for loose gravel. The stone tile is shared across regions.
+- `art/origin_evidence.py` uses the same linear pigment encoding as
+  `art/region.py`. Keep glass, brass and bloom pigments in sync with
+  `godot/regional_materials.gdshaderinc` to retain per-face finishes on
+  the batched props. Check every trace with `FIELD_OBJECTS=1` alongside
+  `FIELD_SHORT=1` and the nine `FIELD_ORIGINS` listed above.
+- Terrain heights come from the rendered triangle split, including the
+  two extended intervals around the distant skyline. Keep raised terrain
+  outside every playable room. Check a disposable server's initial frame
+  with `scripts/field_terrain_test.gd` using the command in its header.
 - `art/verge.py` builds eight ground-cover meshes and a tree-root island.
   Keep mesh LOD generation enabled. The renderer groups clusters into
   MultiMeshes, with reduced range for low foliage and gravel.

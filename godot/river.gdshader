@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep : source_color;
 uniform vec3 crest : source_color;
 varying vec2 stream;
@@ -19,17 +20,24 @@ void fragment(){
 	float wave = waves*0.67 + eddy*0.33;
 	float banks = smoothstep(0.9,1.51,abs(stream.x)+0.13*sin(stream.y*5.0));
 	float churn = 1.0-smoothstep(0.1,1.15,length((stream-vec2(1.16,-2.94))*vec2(1.7,0.75)));
-	float white = smoothstep(0.71,0.84,wave+banks*0.105+churn*0.32);
-	vec3 water = mix(deep,crest,smoothstep(0.25,1.06,wave));
-	ALBEDO = mix(water,vec3(0.46,0.68,0.76),white);
-	vec2 crossflow=texture(grain,flow*vec2(0.23,0.38)+eddy*0.11).rr;
-	crossflow.y=texture(grain,flow.yx*vec2(0.35,0.17)-TIME*0.05).r;
-	vec2 slope=(crossflow-0.5)*vec2(0.29,0.62);
-	NORMAL=normalize((VIEW_MATRIX*vec4(slope.x,1.0,slope.y,0.0)).xyz);
-	SPECULAR=0.27;
-	ROUGHNESS = 0.125 + 0.6*white;
-	float shimmer = smoothstep(0.62,0.81,waves);
-	float windows = exp(-abs(stream.x-0.86+0.16*eddy)*3.8)*smoothstep(1.0,2.3,-stream.y);
-	EMISSION = water*0.14 + vec3(0.38,0.68,0.81)*(shimmer*0.035+white*0.2)
-		+ vec3(1.0,0.39,0.08)*windows*shimmer*0.6;
+	// Short capillary waves trail the millrace. An opposing, slower wave
+	// breaks up the normals where the current returns from the banks.
+	vec4 ripple=texture(swell,flow.yx*vec2(.17,.26)+eddy*.04);
+	vec4 return_wave=texture(swell,stream*vec2(.24,.39)+vec2(-.037,.073)*TIME+.06*ripple.b);
+	float lip=smoothstep(.66,.94,banks+.18*(ripple.b-.5));
+	float white=smoothstep(.68,.87,wave+.1*banks+churn*.28+.12*(return_wave.a-.5));
+	white=max(white,lip*smoothstep(.46,.83,.62*ripple.a+.38*return_wave.b));
+	vec3 water=mix(deep,crest,smoothstep(.25,1.06,wave+.12*(ripple.b-.5)));
+	water=mix(water,water*vec3(1.25,1.35,1.06),banks);
+	vec2 slope=(ripple.gr-.5)*vec2(.43,.63)+(return_wave.rg-.5)*(.22+.26*banks);
+	NORMAL=normalize((VIEW_MATRIX*vec4(slope.x,1.,slope.y,0.)).xyz);
+	float reflection=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+	ALBEDO=mix(water,vec3(.49,.7,.74),white);
+	SPECULAR=.33;
+	ROUGHNESS=mix(.18+.06*return_wave.b,.69,white);
+	float shimmer=smoothstep(.54,.85,ripple.b*.66+waves*.34);
+	float windows=exp(-abs(stream.x-.86+.16*eddy)*3.8)*smoothstep(1.,2.3,-stream.y);
+	EMISSION=water*.08+vec3(.38,.68,.81)*(shimmer*.032+white*.14)
+		+vec3(1.,.39,.08)*windows*shimmer*.42
+		+vec3(.16,.24,.31)*reflection*(1.-white);
 }
