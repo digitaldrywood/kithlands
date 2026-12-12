@@ -14,8 +14,10 @@ same_release() {
   [[ -n "$token" && "$(curl --noproxy '*' -fsS --max-time 2 "${url}release.txt" 2>/dev/null)" == "$token" ]]
 }
 show_game() {
-  echo "Kithlands is ready at $url"
-  if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$url"; fi
+  local entry="$url"
+  if [[ "$company" == battle ]]; then entry+="#drill"; fi
+  echo "Kithlands is ready at $entry"
+  if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$entry"; fi
 }
 if same_release; then show_game; exit 0; fi
 if [[ "$company" == battle ]]; then

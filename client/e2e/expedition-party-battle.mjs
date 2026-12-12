@@ -146,7 +146,20 @@ try {
       target,
     );
   }
-  await page.goto("http://127.0.0.1:" + port + "/");
+  const brief = process.argv.includes("--brief");
+  await page.goto("http://127.0.0.1:" + port + "/" + (brief ? "#drill" : ""));
+  if (brief) {
+    const enter = page.getByRole("button", { name: "Enter the fight" });
+    await enter.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(dir, "brief.png") });
+    assert.equal(trace.length, 0);
+    if (portrait) await enter.tap();
+    else {
+      await enter.focus();
+      await page.keyboard.press("Enter");
+    }
+  }
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });

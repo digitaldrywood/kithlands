@@ -353,7 +353,7 @@ Develop substantial, explorable regions containing:
 - [ ] Farms
 - [x] Workshops
 - [x] Environmental puzzles
-- [ ] Rare encounters
+- [x] [Rare encounters](proofs/expedition-homeland-hunts/README.md) · nine opt-in quarry trails
 - [x] Regional bosses
 - [ ] Interesting landmarks
 
@@ -436,7 +436,7 @@ Include:
 - [x] Meaningful movement during combat
 - [ ] Visually satisfying spell effects
 - [x] Distinct impact feedback
-- [ ] Appropriate combat audio
+- [x] [Appropriate combat audio](proofs/expedition-rupture/README.md#hearing-a-dodge) · distinct windup, release, contact and score cues
 
 Provide a configurable action bar with visible, animated cooldowns,
 hotkeys, tooltips and unlock requirements.

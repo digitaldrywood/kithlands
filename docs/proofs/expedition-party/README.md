@@ -31,3 +31,9 @@ node client/e2e/expedition-party-battle.mjs 19621 --touch
 cd server/cmd/mill_preview
 go test . -run '^Test(NinthLock|PartyBattleFixture|ProfileTarget)' -count=1
 ```
+
+## Before the fight
+
+[Desktop briefing](briefing.webp) and [portrait briefing](briefing-touch.webp) on the December 12 browser export. The launcher adds `#drill` to the boss URL. Campaign and practice keep their direct launch. The briefing defers engine startup and the loading timeout until the player is ready. It does not pause an already running fight.
+
+Replayed `node client/e2e/expedition-party-battle.mjs 19732 --brief` and again with `--touch`. The test checks for an empty game response trace before pressing Enter or tapping, then follows the same handoff sequence through the boss defeat and Normal switch. Inspected client/tmp/party-battle-NhISPU/brief.png and client/tmp/party-battle-s0dPMs/brief.png. Both runs passed. The in-app tab at 19733 uses its own copy of the fixture.

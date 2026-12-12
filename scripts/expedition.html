@@ -40,6 +40,25 @@ button{font:inherit;cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border
 }
 @media(max-height:460px){#hint{display:none}section{bottom:6%}}
 @media(prefers-reduced-motion:reduce){main{transition:none}progress:indeterminate{animation:none}}
+#briefing{font:clamp(15px,1.44vw,21px)/1.46 Georgia,serif;max-width:35ch;text-shadow:0 2px 6px #000}
+#briefing p+p{margin-top:1em}
+#briefing b{color:#ffde99}
+#briefing button{font:600 1rem system-ui;margin-top:1.6em;padding:.85em 1.5em;background:#633214 linear-gradient(#904b23,#572813);border-color:#f0b561;color:#fff0cd}
+#briefing button:hover,#briefing button:focus-visible{outline:2px solid #ffdb97;outline-offset:4px}
+main.drill h1{font-size:clamp(28px,4.2vw,66px);line-height:1.12;margin:.35em 0 .45em}
+main.drill section{overflow:auto;justify-content:safe center}
+@media(max-aspect-ratio:6/5){
+ main.drill::after{background:linear-gradient(#090f19 7%,#090f1914 34%,#080f19f7 61%)}
+ main.drill section{justify-content:space-between;gap:2em}
+ #briefing{max-width:42ch;padding:1em 0}
+}
+@media(max-height:540px){
+ main.drill::after{background:linear-gradient(90deg,#090f19 29%,#090f19d6 63%,transparent)}
+ main.drill section{inset:4% 5%}
+ main.drill h1{font-size:26px}
+ #briefing{max-width:56ch;font-size:14px}
+ #briefing button{margin-top:.75em}
+}
 </style>
 </head>
 <body>
@@ -48,6 +67,11 @@ button{font:inherit;cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border
 <section>
 <header><small>Expedition</small><h1>Kithlands</h1>
 <p id="hint">Select a party portrait to take the lead. Your previous hero keeps fighting alongside you.</p></header>
+<div id="briefing" hidden>
+<p>You lead as <b>Alden</b>. Take over <b>Mira</b> with F3 to heal. Press F1 to return to Alden and let Mira resume her orders.</p>
+<p>Try <b>Rook</b> with F2. Watch his target change when you hand him back to Auto. On touchscreens, tap the party portraits.</p>
+<button id="enter" type="button">Enter the fight</button>
+</div>
 <footer>
 <span id="amount" aria-hidden="true"></span>
 <p id="message" role="status">Preparing your journey…</p>
@@ -72,10 +96,13 @@ function prepare(text) {
     meter.setAttribute('aria-label', 'Scene preparation');
     message.textContent = text;
 }
-const slow = setTimeout(() => {
-    prepare('This is taking longer than usual. Wait here or try again.');
-    retry.hidden = false;
-}, 45000);
+let slow;
+function armTimeout() {
+    slow = setTimeout(() => {
+        prepare('This is taking longer than usual. Wait here or try again.');
+        retry.hidden = false;
+    }, 45000);
+}
 window.kithlandsReady = () => {
     if (started) return;
     started = true;
@@ -93,35 +120,55 @@ function failed(error) {
     message.textContent = 'Could not open Kithlands. Check your connection and WebGL 2 support.';
     retry.hidden = false;
 }
-try {
-    // The local server stamps these two names for immutable HTTP caching.
-    // A static export still runs with Godot's original names.
-    const executable = 'index', mainPack = 'index.pck';
-    const config = $GODOT_CONFIG;
-    config.executable = executable;
-    config.mainPack = mainPack;
-    config.fileSizes[executable + '.wasm'] = config.fileSizes['index.wasm'];
-    config.fileSizes[mainPack] = config.fileSizes['index.pck'];
-    const engine = new Engine(config);
-    const missing = Engine.getMissingFeatures({threads:false});
-    if (missing.length) throw Error(missing.join(', '));
-    engine.startGame({
-        onProgress(current, total) {
-            if (!total || started || preparing) return;
-            if (current >= total) {
-                prepare('Preparing the landscape…');
-                return;
+function launch() {
+    armTimeout();
+    try {
+        // The local server stamps these two names for immutable HTTP caching.
+        // A static export still runs with Godot's original names.
+        const executable = 'index', mainPack = 'index.pck';
+        const config = $GODOT_CONFIG;
+        config.executable = executable;
+        config.mainPack = mainPack;
+        config.fileSizes[executable + '.wasm'] = config.fileSizes['index.wasm'];
+        config.fileSizes[mainPack] = config.fileSizes['index.pck'];
+        const engine = new Engine(config);
+        const missing = Engine.getMissingFeatures({threads:false});
+        if (missing.length) throw Error(missing.join(', '));
+        engine.startGame({
+            onProgress(current, total) {
+                if (!total || started || preparing) return;
+                if (current >= total) {
+                    prepare('Preparing the landscape…');
+                    return;
+                }
+                meter.max = total;
+                meter.value = current;
+                message.textContent = 'Loading the expedition…';
+                amount.textContent = Math.floor(current * 100 / total) + '%';
             }
-            meter.max = total;
-            meter.value = current;
-            message.textContent = 'Loading the expedition…';
-            amount.textContent = Math.floor(current * 100 / total) + '%';
-        }
-    }).then(() => {
-        if (!started && retry.hidden) prepare('Opening your adventures…');
-    }).catch(failed);
-} catch (error) {
-    failed(error);
+        }).then(() => {
+            if (!started && retry.hidden) prepare('Opening your adventures…');
+        }).catch(failed);
+    } catch (error) {
+        failed(error);
+    }
+}
+if (location.hash === '#drill') {
+    const briefing = document.getElementById('briefing');
+    const footer = arrival.querySelector('footer');
+    arrival.classList.add('drill');
+    arrival.querySelector('small').textContent = 'Boss drill';
+    arrival.querySelector('h1').textContent = 'The Iron Steward';
+    document.getElementById('hint').hidden = true;
+    footer.hidden = true;
+    briefing.hidden = false;
+    document.getElementById('enter').addEventListener('click', () => {
+        briefing.hidden = true;
+        footer.hidden = false;
+        launch();
+    }, {once:true});
+} else {
+    launch();
 }
 </script>
 </body>

@@ -1,5 +1,15 @@
 # Play the December 12 expedition
 
+## December 12 · control handoff rehearsal
+
+- [Boss drill](http://127.0.0.1:19733/#drill) opens at a briefing. Select **Enter the fight** when ready. Try F3 for the healer and F1 for the tank. Watch Rook resume his Boss order after F2 then F1. The fight runs in real time.
+- [Practice camp](http://127.0.0.1:19734/) starts a separate level-six company. Open **T** to try [healing thresholds, damage, mana reserves, threat and cooldowns](EXPEDITION_PARTY_PLAY.md). The two previews have independent saves in client/tmp/drill-hBxSkFQy and client/tmp/auto-camp-ObOU8NpI. They never write to your usual campaign. Edits at camp stay with that company.
+- [Local browser launchers](../client/tmp/Kithlands-Browser-7cpO9EIz) work after the previews close. **Play** starts or resumes the regular campaign. **Practice** resumes the persistent practice save. **Boss drill** copies the temporary fight on server startup. Reloading a tab does not reset a fight. To replay, stop the drill launcher with Control-C and relaunch it. An earlier launcher using the same port needs to be closed first.
+- [Mac app](../client/tmp/expedition-19729/Kithlands.app) passed local ad hoc signature checks and an isolated founder tour through Ashfall Orchard and Glasshouse Hollow. This local build occupies 176 MiB. The launch briefing is browser-only.
+- [Android debug APK](../client/tmp/expedition-android-SAEVO6wt/field.apk) is 88,315,963 bytes and passed v2 and v3 signature checks. See [Android installation](EXPEDITION_ANDROID.md). No physical tablet measurements for this build.
+
+The browser package has 32,795,698 bytes of Brotli-compressed startup JS, WASM and PCK, plus on-demand packs. The builds include the [healer and chain fixes](EXPEDITION_PARTY_PLAY.md#profile-edge-cases), [water changes](proofs/expedition-tides/README.md) and [impact sounds](proofs/expedition-rupture/README.md). Later motion changes require a rebuild.
+
 ## December 12 first hunts and party control
 
 [Play the new practice party](http://127.0.0.1:19730/) while the local server is running. It starts at level six for testing. Its save lives in `client/tmp/pressure-practice-3VojbxEy`. Press T to edit each hero’s Normal and Boss orders. F1, F2 and F3 take control of Alden, Rook and Mira. Tap a party frame for the same handoff. Returning control to Alden restores Mira’s saved priorities.
