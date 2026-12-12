@@ -1,0 +1,70 @@
+extends SceneTree
+## Verify actual recipient selection, simultaneous chains and reduced motion.
+const Impact := preload("res://cast_impact.gd")
+var failures := 0
+
+
+class Recipient extends Node3D:
+	var hostile := true
+	var anchor_height := 1.9
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failures += 1
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var first := Recipient.new()
+	var second := Recipient.new()
+	root.add_child(first)
+	root.add_child(second)
+	var party := [{"id":"2", "class_name":"Pine Hunter"}, {"id":"1", "class_name":"Mill Warden"}]
+	var spark := {"actor":"2", "kind":"spark", "amount":25}
+	var link := {"actor":"2", "kind":"link", "amount":8}
+	for hit in [
+		{"actor":"1", "kind":"link", "amount":11},
+		{"actor":"2", "kind":"attack", "amount":8},
+		{"actor":"2", "kind":"spark", "amount":0},
+		{"actor":"bat", "kind":"spark", "amount":30}
+	]:
+		Impact.land(first, hit, party, false)
+	first.hostile = false
+	Impact.land(first, spark, party, false)
+	check(first.get_child_count() == 0, "wrong source, target or action")
+	first.hostile = true
+	Impact.land(first, spark, party, false)
+	var main = first.get_node("CastImpact")
+	check(main.paint.get_shader_parameter("style") == 2, "hunter impact")
+	check(main.mesh.get_faces().size() == 744, "triangle budget")
+	check(is_equal_approx(main.position.y, first.anchor_height * .55), "contact height")
+	check(second.get_child_count() == 0, "invented a second recipient")
+	main.call("_process", .07)
+	Impact.land(first, link, party, false)
+	Impact.land(first, spark, party, false)
+	Impact.land(second, spark, party, false)
+	var bounce = second.get_node("CastImpact")
+	check(main.mesh == bounce.mesh and main.paint != bounce.paint, "shared geometry, separate clocks")
+	check(main.elapsed == .07 and bounce.elapsed == 0., "overlapping hit restarted")
+	main.call("_process", .52)
+	check(not main.visible and not main.is_processing() and bounce.visible, "independent expiry")
+	party[0].class_name = "Frostblade"
+	Impact.land(first, spark, party, true)
+	check(main.visible and main.paint.get_shader_parameter("style") == 1, "frost impact")
+	check(main.paint.get_shader_parameter("still"), "reduced motion")
+	main.call("_process", 1.)
+	party[0].class_name = "Ember Mage"
+	Impact.land(first, spark, party, false)
+	check(main.paint.get_shader_parameter("style") == 0, "ember impact")
+	check(not main.paint.get_shader_parameter("still"), "stale reduced setting")
+	check(first.get_child_count() == 1, "per-cast allocation")
+	first.free()
+	second.free()
+	await process_frame
+	print("Cast impact failures: ", failures)
+	quit(1 if failures else 0)
