@@ -4,6 +4,11 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool crafted;
+uniform bool dressed;
+uniform bool deck;
+uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec2 course;
+varying vec4 cutting;
 varying flat int finish;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -28,6 +33,12 @@ varying vec3 axis;
 void vertex(){
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
+	// Vary the cut of each batch instance and each pigmented paver.
+	cutting = vec4(0.);
+	if(dressed || deck){
+		cutting.xy=fract(MODEL_MATRIX[3].xz*vec2(.391,.623) + COLOR.rb*vec2(17.,31.));
+		cutting.zw=VERTEX.xz;
+	}
 	finish = crafted ? object_finish(COLOR.rgb) : CERAMIC;
 	if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
@@ -124,7 +135,43 @@ void fragment(){
 	}
 	vec3 n = axis;
 	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
-	if(crafted && finish!=OAK){
+	if(dressed){
+		// The natural outcrop's fault lines would run through the grout.
+		// Dressed stone has a much finer grain, unique to each slab.
+		vec4 stone=texture(lithic,p*.81+cutting.xy);
+		vec2 tilt=(stone.rg-.5)*.72;
+		if(course.x>0. && n.y>.8){
+			// Inset curb, chipped shoulder and a polished crown. The pitch
+			// includes the gap. Only small cobbles have alternate row offsets.
+			vec2 plane=cutting.zw;
+			if(course.x<.5){
+				plane.x-=.09*mod(floor(plane.y/course.y),2.);
+			}
+			vec2 cell=fract(plane/course+.5*step(vec2(1.),course))-.5;
+			vec2 lip=(.5-abs(cell))*course;
+			float margin=min(lip.x,lip.y) + .012*(stone.b-.93);
+			float wear=1.-smoothstep(.016,.049,margin);
+			vec2 axis2=lip.x<lip.y ? vec2(sign(cell.x),0.) : vec2(0.,sign(cell.y));
+			tilt+=axis2*wear*.46;
+			stone.b*=mix(.64,1.,smoothstep(.006,.024,margin));
+			stone.a=clamp(stone.a+.17*wear+.14*(cutting.y-.5),.21,1.);
+		}
+		NORMAL=projected_bump(n,tilt,VIEW_MATRIX,NORMAL);
+		ALBEDO*=stone.b*(1.46-.61*stone.a);
+		AO=stone.b;
+		ROUGHNESS=clamp(stone.a-.4*sheen,.21,.96);
+		SPECULAR=.36;
+	} else if(deck){
+		// Board length follows X. Rotate the grain and its tangent normal together.
+		bool top=n.y>max(n.x,n.z);
+		vec4 board=texture(oak,(top?p.yx:p)*vec2(.92,.46)+cutting.xy);
+		vec2 slope=top?board.gr:board.rg;
+		NORMAL=projected_bump(n,(slope-.5)*1.46,VIEW_MATRIX,NORMAL);
+		ALBEDO*=board.b*(.39+1.08*board.a);
+		AO=board.b;
+		ROUGHNESS=clamp(.96-.46*board.a-.41*sheen,.23,.95);
+		SPECULAR=.27;
+	} else if(crafted && finish!=OAK){
 		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float glint=grazing*grazing*grazing;
 		ROUGHNESS=.67+.14*detail;
@@ -199,6 +246,16 @@ void fragment(){
 			relief.rg=mix(stone.rg,relief.rg,.18);
 			relief.b=stone.b;
 			ROUGHNESS=stone.a;
+		}
+		if(habitat>0){
+			// Fines collect in the hollows between larger stones. The same
+			// mask follows damp earth, sand, basalt and frost to the verge.
+			vec4 fines=texture(lithic,position.xz*1.17+stain*.051);
+			float wear=(.31+.69*UV.x)*(1.-cover);
+			relief.rg+=(fines.rg-.5)*.52*wear;
+			relief.b*=mix(1.,fines.b,wear*.69);
+			relief.a+=wear*(.68-fines.a)*.54;
+			ROUGHNESS=mix(ROUGHNESS,fines.a,.38*wear);
 		}
 		NORMAL=projected_bump(n,(relief.rg-.5)*(1.12+.23*cover),VIEW_MATRIX,NORMAL);
 		AO=relief.b;

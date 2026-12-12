@@ -1,6 +1,7 @@
 extends Node3D
 # The server supplies the walkable rectangles and exact landmarks.
 # Foliage and small stones are deterministic, renderer-only dressing.
+const SURFACES := preload("res://region_materials.gd")
 const CELL := 13.0
 const KIT := preload("res://assets/region.glb")
 const ORIGINS := "res://assets/region_origins.glb"
@@ -128,7 +129,7 @@ var _building_land := false
 
 
 func _terrain_materials(weather: Node3D) -> void:
-	preload("res://region_materials.gd").create(materials, weather)
+	SURFACES.create(materials, weather)
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -276,7 +277,11 @@ func flush() -> void:
 		)
 		instance.visibility_range_end = 38.0
 		instance.visibility_range_end_margin = 4
-		if "Trace" in kind or kind.ends_with("Hearth"):
+		if kind == "Planks":
+			instance.material_override = materials.Deck
+		elif kind in SURFACES.COURSE:
+			instance.material_override = materials[kind]
+		elif "Trace" in kind or kind.ends_with("Hearth"):
 			instance.material_override = materials.Craft
 		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)

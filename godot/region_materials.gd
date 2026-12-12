@@ -1,25 +1,44 @@
 extends RefCounted
 ## All streamed regions share the same sampler set and weather uniforms.
 const OCCLUSION := preload("res://region.gdshader")
+# Slab centres, including the split courses in art/region.py vault().
+const COURSE := {
+	"Paving": Vector2(.38, .335),
+	"Flag0": Vector2.ONE,
+	"Flag1": Vector2(1., .5),
+	"Flag2": Vector2.ONE,
+	"Flag3": Vector2(1., .5),
+	"Sun": Vector2.ZERO,
+	"Tide": Vector2.ZERO,
+}
 
 
 static func create(materials: Dictionary, weather: Node3D) -> void:
-	for kind in [
-		"Ground",
-		"Plant",
-		"Rock",
-		"Wood",
-		"Pool",
-		"Lava",
-		"Reef",
-		"Crown",
-		"Craft",
-		"Grove",
-		"Thicket"
-	]:
+	for kind in (
+		[
+			"Ground",
+			"Deck",
+			"Plant",
+			"Rock",
+			"Wood",
+			"Pool",
+			"Lava",
+			"Reef",
+			"Crown",
+			"Craft",
+			"Grove",
+			"Thicket"
+		]
+		+ COURSE.keys()
+	):
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
 		material.set_shader_parameter("crafted", kind == "Craft")
+		if kind in COURSE:
+			material.set_shader_parameter("dressed", true)
+			material.set_shader_parameter("course", COURSE[kind])
+		material.set_shader_parameter("deck", kind == "Deck")
+		material.set_shader_parameter("lithic", preload("res://surfaces/lithic.png"))
 		material.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
 		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
 		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
