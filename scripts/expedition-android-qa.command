@@ -176,7 +176,9 @@ EOF
 host=$!
 "$adb" --one-device "$serial" start-server
 started=yes
-flags=(-no-snapshot -no-boot-anim -no-audio -no-metrics)
+# The API 36 guest ANGLE driver exposes ES 3.1 and avoids the host GLD
+# shader compilation stalls on Apple silicon.
+flags=(-feature GuestAngle -no-snapshot -no-boot-anim -no-audio -no-metrics)
 if [[ "${QA_HEADLESS:-0}" == 1 ]]; then flags+=(-no-window); fi
 "$sdk/emulator/emulator" -avd expedition -port "$console" -gpu host "${flags[@]}" >"$out/emulator.log" 2>&1 &
 emulator=$!
@@ -192,6 +194,8 @@ if [[ $n -ge 180 || $(device shell getprop ro.kernel.qemu) != 1 || $(device emu 
   exit 1
 fi
 device reverse --no-rebind tcp:18772 "tcp:$port"
+# Some images announce sys.boot_completed before finishing the default launcher.
+device shell am wait-for-broadcast-idle >/dev/null
 device install --no-incremental -t "$out/field.apk"
 device shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
 echo 'Close the emulator or press Ctrl+C to finish this local run.'

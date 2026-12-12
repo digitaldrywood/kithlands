@@ -26,12 +26,23 @@ Use `build` instead of `play` to export and verify the debug signature without l
 
 Close the emulator or press Ctrl+C to end the session. The launcher removes the temporary editor copy, isolated Android settings, AVD and debug key. It checks the emulator identity before installing, uses a separate adb daemon and forwards Android's loopback port 18772 to the fresh Go server's random loopback port using [adb reverse](https://developer.android.com/tools/adb). It does not require a physical device or LAN access. The separate `scripts/expedition-android.command` opens the browser version over USB.
 
-## Interpretation
 
-Device driver behavior and performance can differ substantially from the emulator. The host GLES emulator on Apple silicon rejected cached shader binaries. The QA export disables binary caching to avoid corrupt reads. The first view of a scene can still pause for shader compilation. The emulated tablet runs without audio.
+## Native renderer and first frame
 
-### Recorded test
+The launcher uses the emulator's GuestAngle feature to run Godot Compatibility with OpenGL ES 3.1 on top of ANGLE. The guest image must include ANGLE. The Apple host's direct GLES emulation rejected binary shader-cache reads, so the QA export disables that cache. The experimental Godot Mobile Vulkan path failed to present reliably and exceeded the emulator's Metal sampler limit. The verified build keeps the standard debug template.
 
-The Apple M1 Max run used Godot 4.7.2, Temurin 17, Build Tools 36.0.0 and emulator 37.2.12 with GLES 3.0 compatibility. The final 85,640,779 byte APK passed Android v2 and v3 signature verification. Creation, switching Alden from Mill Warden to Springkeeper, entering the field, walking and advancing Elin's first objective persisted on the Go host. The earlier Pine Hunter run also advanced Elin's objective.
+When Android receives its first field snapshot, the client waits until the camera follows the party before enabling the world viewport. This avoids compiling and drawing an unrelated valley. The client waits for the first rendered frame before sending the next command, so driver compilation cannot consume the request timeout. A homeland panorama covers the controls during loading. The server still owns party state.
 
-The debug emulator has significant stalls on cold startup. In one run, the creator appeared about 47 seconds after engine startup. Android SurfaceFlinger recorded consecutive frame gaps of 79 and 45 seconds entering the world. The client reconnected automatically after a request timed out. The final field sample of 126 presentation intervals averaged 15.9 frames per second, with 55 ms median and 116 ms p95. App proportional memory was 431,804 KiB. These measurements are useful for reproducing problems in emulation. Android hardware performance, audio and longer play remain unverified.
+## Measurements
+
+Both runs used an Apple M1 Max, Godot 4.7.2, Temurin 17, Build Tools 36.0.0, emulator 37.2.12 and a fresh API 36 ARM64 AVD at 1280 × 800. The final 85,706,784 byte debug APK passed Android v2 and v3 signature verification. On Alden, switching from Mill Warden to Springkeeper, entering the field, moving and advancing Elin's objective worked with the separate loopback Go host. The final run had no network retry or Godot script errors.
+
+| Measurement | Original GLES 3.0 | Guest ANGLE and camera fix |
+|---|---:|---:|
+| Creator visible after engine startup | About 47 s | Within 15 s |
+| Two longest observed presentation gaps entering world | 79.45 s, 44.91 s | 2.35 s, 2.10 s |
+| Final field sample, frames/s | 15.9 | 34.8 |
+| Median and p95 interval | 55 ms, 116 ms | 23 ms, 65 ms |
+| Proportional set size | 431,804 KiB | 405,047 KiB |
+
+The field samples use 126 consecutive presentation intervals from the game's BLAST surface in Android SurfaceFlinger. Memory comes from `dumpsys meminfo org.kithlands.fieldqa`. These short exploratory samples include concurrent desktop work. The AVD starts fresh each time but the host graphics driver can reuse compiled shaders. An earlier ANGLE trial took 22 seconds on its longest field frame. The final view appeared within 10 seconds of tapping Begin. Treat these results as emulator observations. Sustained frame rates, physical tablet performance and audio remain unverified.

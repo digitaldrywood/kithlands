@@ -7,6 +7,7 @@ const Link = preload("res://field_link.gd")
 const Atmosphere = preload("res://atmosphere.gd")
 const Feedback = preload("res://feedback.gd")
 var link := Link.new()
+var arrival
 var landscapes := preload("res://world_packs.gd").new()
 var atlas := Lens.new()
 var tactics := preload("res://party_orders.gd").new()
@@ -62,6 +63,10 @@ func prop(file: String, point := Vector3.ZERO) -> Node3D:
 
 func _ready() -> void:
 	camera.fov = 37
+	if OS.has_feature("android"):
+		arrival = load("res://android_arrival.gd").new()
+		add_child(arrival)
+		link.disconnected.connect(arrival.hide)
 	if OS.has_feature("web") or OS.has_feature("mobile"):
 		# The creator has its own lit viewport. Do not draw the valley underneath.
 		get_viewport().disable_3d = true
@@ -344,7 +349,12 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 
 func setup_world(data: Dictionary) -> void:
-	get_viewport().disable_3d = false
+	# Android must not compile the default valley before the camera has
+	# followed the party into its actual starting region.
+	if OS.has_feature("android"):
+		link.set_process(false)
+	else:
+		get_viewport().disable_3d = false
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
@@ -411,6 +421,8 @@ func receive(data: Dictionary) -> void:
 			sky.hide()
 			curtain.refresh(data)
 		founding.refresh(data)
+		if arrival and arrival.visible:
+			arrival.reveal()
 		return
 	if not booted and not data.has("world"):
 		link.initialized = false
@@ -424,6 +436,8 @@ func receive(data: Dictionary) -> void:
 		hud.show()
 		sky.show()
 	if not booted:
+		if arrival:
+			arrival.enter(data)
 		setup_world(data.world)
 	if (
 		not state.is_empty()
@@ -746,3 +760,9 @@ func _process(dt: float) -> void:
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * view
 	camera.look_at(focus)
+	if OS.has_feature("android") and booted and get_viewport().disable_3d:
+		get_viewport().disable_3d = false
+		# A first shader compile may outlast the request timeout. Let this
+		# frame finish before sending the next command or movement update.
+		arrival.reveal()
+		RenderingServer.frame_post_draw.connect(link.set_process.bind(true), CONNECT_ONE_SHOT)
