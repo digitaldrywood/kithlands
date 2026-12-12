@@ -1,6 +1,5 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
-const Pose = preload("res://pose.gd")
 const HEIGHTS = {
 	"archivist": 3.36, "wolf": 1.63, "bat": 1.91, "boss": 2.65, "slime": 1.13, "goblin": 1.94
 }
@@ -28,7 +27,10 @@ var warning: MeshInstance3D
 var _livery := ""
 var _identity := ""
 var _battle_stage := 1
-var _stride := 0.0
+var _stride := preload("res://field_stride.gd").new()
+var _creature: RefCounted
+var _observed := false
+var _falling := false
 var _channel := ""
 var _work_origin := Vector3.ZERO
 var _work_menu: CanvasLayer
@@ -81,9 +83,13 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		set_headwear(info.get("headwear", ""))
 	_rest_scale = rig.scale
 	body = rig.find_child("Beast", true, false)
+	if enemy:
+		_creature = preload("res://field_creature_motion.gd").new()
+		_creature.bind(body)
 	phase = float(hash(actor_id) % 777)
 	goal = Vector3(info.x, 0, info.z)
 	position = goal
+	_stride.reset(position)
 	rotation.y = -PI / 2 if enemy else PI / 2
 	var shadow := MeshInstance3D.new()
 	add_child(shadow)
@@ -153,12 +159,31 @@ func _show_phase(stage: int) -> void:
 
 
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
+	_stride.sample()
 	goal = Vector3(info.x, 0, info.z)
+	var was_down := down
 	down = info.hp <= 0
-	if not visible or goal.distance_to(position) > 4.8:
+	if not visible or goal.distance_to(position) > 4.8 or (was_down and hostile and not down):
 		position = goal
-	visible = dist < 23 and not (hostile and down)
+		_stride.reset(goal)
+		motion = 0.
+	if hostile and down:
+		if not was_down:
+			_falling = _observed and visible and dist < 23
+		visible = _falling and dist < 23
+		badge.hide()
+		ring.hide()
+		if warning:
+			warning.hide()
+		return
+	visible = dist < 23
 	if hostile:
+		if was_down:
+			_creature.revive(rig, _rest_scale)
+			_falling = false
+			recoil = 0.
+			attack = 0.
+		_observed = true
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind)
 		_show_phase(info.get("phase", 1))
@@ -206,10 +231,18 @@ func handcraft(site: Dictionary, panel: CanvasLayer) -> void:
 func _process(dt: float) -> void:
 	if not visible:
 		return
+	if hostile and down:
+		if _creature.fall(self, dt):
+			_falling = false
+			hide()
+		return
 	var delta := goal - position
-	var speed := delta.length()
-	position = position.lerp(goal, 1.0 - exp(-dt * 14.0))
-	motion = move_toward(motion, clampf(speed * 4.4, 0, 1), dt * 8.5)
+	var origin := position
+	position = _stride.advance(position, goal, dt)
+	var travel := position - origin
+	var speed := travel.length() / maxf(dt, .001)
+	var weight := smoothstep(.045, .94 if hostile else 1.6, speed)
+	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
 	var direction := aim - position if facing_target else delta
 	if not hostile:
@@ -232,80 +265,20 @@ func _process(dt: float) -> void:
 	var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
 	recoil = move_toward(recoil, 0.0, dt * 3.9)
 	var flinch := sin(PI * recoil) * recoil
-	_stride = fposmod(_stride + minf(0.74, dt * (5.8 + motion * 7.6)), TAU)
 	if hostile:
-		rig.position.z = hit * (0.63 if kind == "boss" else 0.38) - flinch * 0.27
-		rig.rotation.x = -flinch * 0.22
-	else:
-		_loss = move_toward(_loss, float(down), dt * 1.65)
-		bones.fallen = smoothstep(.04, .87, _loss)
-		bones.career = attire._title
-		bones.robed = attire._armor == "Cloth"
-		bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
-		_drape.advance(dt, motion)
-		attire.relics.animate(dt, phase, motion, hit, working or _loss > .34)
+		var displacement := (basis.inverse() * travel) / _rest_scale
+		_creature.advance(self, displacement, dt, hit, flinch)
+		return
+	_loss = move_toward(_loss, float(down), dt * 1.65)
+	bones.fallen = smoothstep(.04, .87, _loss)
+	bones.career = attire._title
+	bones.robed = attire._armor == "Cloth"
+	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+	_drape.advance(dt, motion)
+	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34)
 	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
-	if not hostile:
-		rig.position.y = .31 * smoothstep(.57, 1., _loss)
-		rig.rotation.x = .46 * sin(_loss * PI)
-	if down or not hostile:
-		return
-	if kind == "bat":
-		Pose.pose(rig, phase, motion > 0.17, hit, hostile)
-		return
-	var gait := sin(_stride) * motion
-	match kind:
-		"slime":
-			# Conserve volume and any elite scale through takeoff and compression.
-			var bounce := smoothstep(.08, .91, absf(gait))
-			rig.position.y = bounce * .37
-			var stretch := 1. + sin(phase * 4.) * .077 + hit * .37 + bounce * .21 - motion * .17
-			var width := 1. / sqrt(stretch)
-			rig.scale = _rest_scale * Vector3(width, stretch, width)
-			rig.rotation.x += 0.085 * gait
-		"archivist":
-			rig.position.y = 0.18 + 0.13 * sin(phase * 2) - hit * 0.17
-			body.rotation.x = .08 * hit + .033 * sin(phase * 1.47)
-			body.rotation.z = .045 * cos(phase * 1.47)
-			body.get_node("Orbit").rotation.y = phase * 0.85 + hit
-			for i in 8:
-				var angle := TAU * (i + 0.5) / 8
-				var lift := (
-					.29 * sin(phase * 3. + angle * 2.)
-					+ .12 * cos(phase * 4. + angle)
-					+ (.62 + .17 * sin(angle)) * hit
-				)
-				body.get_node("Arm%d" % i).rotation = Vector3(-sin(angle), 0, cos(angle)) * lift
-		"boss":
-			rig.position.y = 0.19 * sin(phase * 2.8) - 0.2 * hit
-			body.rotation.x = .12 * hit + .028 * sin(phase * 2.8)
-			var sweep := sin(phase * 8) * .72 + .15 * sin(phase * 16. + .5) - .25 * hit
-			var lift := cos(phase * 8) * .16 + .32 * hit
-			body.get_node("WingL").rotation = Vector3(0, sweep, -lift)
-			body.get_node("WingR").rotation = Vector3(0, -sweep, lift)
-		"wolf", "goblin":
-			rig.position.y = absf(gait) * 0.052 + 0.012 * sin(phase * 3.1)
-			body.rotation.y = 0.063 * gait - 0.16 * hit
-			body.get_node("ForeL").rotation.x = 0.54 * gait
-			body.get_node("ForeR").rotation.x = -0.54 * gait
-			if kind == "wolf":
-				var hind := sin(_stride - .46) * motion
-				body.rotation.x = .067 * motion * sin(_stride * 2. + .4) - .11 * hit
-				body.get_node("Brush").rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
-				body.get_node("Snout").rotation.y = (
-					.18 * sin(phase * 1.9) * (1. - motion) - .11 * gait
-				)
-				body.get_node("HindL").rotation.x = -0.49 * hind
-				body.get_node("HindR").rotation.x = 0.49 * hind
-				body.get_node("Brush").rotation.y = 0.24 * sin(phase * 3.7) - hind * 0.21
-				body.get_node("Snout").rotation.x = 0.08 * sin(phase * 3) + 0.45 * hit
-			else:
-				body.rotation.x = .091 * motion + .21 * hit - .13 * flinch
-				body.rotation.z = .11 * gait + .073 * sin(phase * 2.3) + .13 * hit
-				body.get_node("HandL").rotation.z = -.17 - .24 * hit
-				body.get_node("HandR").rotation.z = .17 + .32 * hit
-				body.get_node("HandL").rotation.x = -0.5 * gait - hit
-				body.get_node("HandR").rotation.x = 0.5 * gait - hit * 1.5
+	rig.position.y = .31 * smoothstep(.57, 1., _loss)
+	rig.rotation.x = .46 * sin(_loss * PI)
 
 
 func telegraph(info: Dictionary) -> void:

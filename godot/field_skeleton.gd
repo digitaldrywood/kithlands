@@ -29,6 +29,10 @@ var _bank := 0.
 var _brake := 0.
 var _old_facing := 0.
 var _turning := false
+var _pivot_step := 1.
+var _pivot_side := 1.
+var _pivot_angle := 0.
+var _pivot_weight := 0.
 var _last_hit := 0.0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
@@ -272,7 +276,11 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"shin": shin,
 			"foot": foot,
 			"fixed": false,
-			"anchor": Vector3.ZERO
+			"anchor": Vector3.ZERO,
+			"heading": 0.,
+			"release": Vector3.ZERO,
+			"touch": 0.0,
+			"support": 0.5
 		}
 	)
 
@@ -314,6 +322,20 @@ func _pace(dt: float, motion: float) -> void:
 	var yaw := angle_difference(_old_facing, facing) if _turning else 0.
 	_turning = true
 	_old_facing = facing
+	# Preserve the direction of travel across an abrupt facing change.
+	_velocity = _velocity.rotated(Vector3.UP, -yaw)
+	_pivot_step = minf(1., _pivot_step + dt * 2.78)
+	if _move < .29 and _pivot_step >= 1. and fallen == 0.:
+		_pivot_angle = _pivot_angle * exp(-dt * 3.) + yaw
+		if absf(_pivot_angle) > .195:
+			_pivot_step = 0.
+			_pivot_side = signf(_pivot_angle)
+			_pivot_weight = clampf(absf(_pivot_angle) * 1.85, .52, 1.)
+			_pivot_angle = 0.
+	else:
+		_pivot_angle = 0.
+	for leg in _legs:
+		leg.release *= exp(-dt * 27.)
 	_bank = lerpf(_bank, clampf(yaw / maxf(.001, dt), -5., 5.) * .031, 1. - exp(-dt * 8.))
 	var delta := pose.basis.inverse() * change
 	if delta.length_squared() > 0.000001:
@@ -337,9 +359,14 @@ func _pace(dt: float, motion: float) -> void:
 
 func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	var t := fposmod(_phase + index * 0.5, 1)
-	var swing := clampf((t - _contact) / (1 - _contact), 0, 1)
+	# A slowing runner should not extend an already planted step just
+	# because the next stride will spend more time in contact.
+	leg.support = _contact if t < leg.touch else minf(_contact, leg.support)
+	leg.touch = t
+	var support: float = leg.support
+	var swing := clampf((t - support) / (1. - support), 0., 1.)
 	var rise := sin(swing * PI)
-	var reach := (0.5 - minf(t / _contact, 1.0) + smoothstep(0.0, 1.0, swing)) * _contact * _stride
+	var reach := (0.5 - minf(t / support, 1.0) + smoothstep(0.0, 1.0, swing)) * _contact * _stride
 	# Push off from the toe. Lift the heel before the foot swings through.
 	var lift := smoothstep(.0, .25, swing) * (1. - smoothstep(.33, 1., swing))
 	var lateral := _direction.x * reach
@@ -354,19 +381,37 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	p.y += (rise * rise * (.093 + .095 * _run) + lift * (.072 + .091 * _run)) * _move
 	p.z += side * .076 * _work
 	p.x += side * (.034 * _work + lift * .041 * _move)
+	# A pivot transfers weight to one leg and then brings the heel around.
+	var step_start := 0. if side == _pivot_side else .41
+	var shuffle := sin(PI * clampf((_pivot_step - step_start) / .59, 0., 1.))
+	shuffle *= _pivot_weight * (1. - _move) * (1. - _work) * (1. - fallen)
+	p.y += .081 * shuffle
+	p.z -= .058 * side * _pivot_side * shuffle
+	p.x += .034 * side * shuffle
+	p.x = side * maxf(.043, p.x * side)
 	var ideal := p
-	if t < _contact and _moved and _move > 0.67:
+	if t < support and _moved and _move > 0.67:
 		if not leg.fixed:
 			leg.fixed = true
 			leg.anchor = _rig.to_global(p)
+			leg.heading = _old_facing
+			leg.release = Vector3.ZERO
 		p = _rig.to_local(leg.anchor)
-		# Replant if the hero pivots sharply rather than crossing the knee.
-		if p.distance_to(ideal) > .19 or p.x * side < .029:
-			p = ideal
-			leg.anchor = _rig.to_global(p)
+		# Retain the planted foot through a turn until reach runs out.
+		# A limited slide at that edge avoids a one-frame knee crossing.
+		p = ideal + (p - ideal).limit_length(.26)
+		p.z = clampf(p.z, -.47, .49)
+		p.x = side * maxf(.043, p.x * side)
 		p.y = .114
+		leg.anchor = _rig.to_global(p)
 	else:
+		if leg.fixed:
+			var latest := _rig.to_local(leg.anchor)
+			leg.release = (latest - p).limit_length(.091)
+			leg.release.y = 0.
 		leg.fixed = false
+		p += leg.release
+		p.x = side * maxf(.043, p.x * side)
 	return p
 
 
@@ -384,11 +429,13 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var lower := axis * length - upper
 	var thigh := Quaternion(leg.upper.normalized(), upper.normalized())
 	var calf := Quaternion(leg.lower.normalized(), lower.normalized())
-	var swing := clampf((fposmod(_phase + index * 0.5, 1) - _contact) / (1.0 - _contact), 0, 1)
+	var swing := clampf((leg.touch - leg.support) / (1. - leg.support), 0., 1.)
 	var roll := sin(swing * TAU) * sin(swing * PI) * (.41 + .34 * _run) * _move * _direction.z
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
+	if leg.fixed:
+		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
 	var foot := Quaternion.from_euler(Vector3(roll, outward, 0.))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
@@ -426,7 +473,7 @@ func animate(
 	var weight_shift := sin(beat + .34) * (.019 - .009 * _run) * _move
 	posture.z += weight_shift * .57 + sweep * (.064 if magic else .029)
 	var lean := (
-		_move * (0.069 + _run * 0.115)
+		_move * (0.069 + _run * 0.115) * _direction.z
 		+ posture.x
 		+ job.spine.x * _work
 		- _brake * .054
@@ -441,6 +488,7 @@ func animate(
 		+ shift * 0.023
 		+ job.spine.z * _work
 		- _bank * _move
+		- _direction.x * _move * .091
 	)
 	var drop := (
 		0.012

@@ -248,7 +248,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	var target := ""
 	var nearest := 63.0 / lens
 	for a in actors.values():
-		if not a.visible or not a.hostile:
+		if not a.visible or a.down or not a.hostile:
 			continue
 		var dist := (
 			camera
