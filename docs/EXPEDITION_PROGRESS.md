@@ -4,6 +4,10 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Support and first encounters
+
+[Play the support release](EXPEDITION_DELIVERY.md). All three builds use 8cc44049. [Mira’s profile walkthrough](EXPEDITION.md#try-a-healer-handoff) covers spare mana, saving burst skills and direct control. Desktop and touch-emulated tests cover the editor and active encounters. The later regional light changes are outside this release.
+
 ## December 12 · At the mill
 
 - [Moving reflections](proofs/expedition-millrace/README.md) at the bridge and wheel in Metal and WebGL. The new atlas imports at 87,174 bytes. Water, stream and graphics checks passed, along with 880 client tests and a client build.

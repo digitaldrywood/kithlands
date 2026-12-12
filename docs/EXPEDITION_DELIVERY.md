@@ -1,5 +1,17 @@
 # Play the December 12 expedition
 
+## December 12 · Healing and guard
+
+[Practice camp](http://127.0.0.1:19783/) · [Ninth Lock boss drill](http://127.0.0.1:19784/#drill) · [Level-one campaign](http://127.0.0.1:19786/) · [Try a healer handoff](EXPEDITION.md#try-a-healer-handoff)
+
+Build `8cc44049` includes the mill release below plus [healing and guard feedback](proofs/expedition-support-spells/README.md), [guardian landings](proofs/expedition-landings/guardians.webp) and [first-fight help](proofs/expedition-first-fight/README.md). Each link uses a separate local save. If a preview is closed, run the corresponding launcher for a separate local game.
+
+- [Browser launchers](../client/tmp/Kithlands-Browser-6AUZDtdL) include Play, Practice and Boss drill. Engine, JS and initial pack total 33,032,835 bytes with Brotli before regional packs.
+- [Mac app](../client/tmp/expedition-19785/Kithlands.app) occupies 170 MiB on this machine. Local ad hoc signature and all 14 founder captures verified.
+- [Android APK](../client/tmp/expedition-android-RlNKJUAn/field.apk) is an 88,559,010-byte debug build. Signatures v2 and v3 verified. The packaged support shader matches the tested source. [Installation instructions](EXPEDITION_ANDROID.md). No physical device test.
+
+The Chrome party editor test saved [Mira’s settings](proofs/expedition-party/mira-normal-8cc44049.webp), switched slots and compared all three heroes’ restored orders. The boss replay tested the change from automatic orders to direct control and back. Local output in client/tmp/party-orders-dmhh8c and client/tmp/party-battle-ujACJX. Commands were `node client/e2e/expedition-party.mjs 19782` and `node client/e2e/expedition-party-battle.mjs 19782`.
+
 ## December 12 · Party practice and mill reflections
 
 Build `ba5f5d24` includes [river reflections](proofs/expedition-millrace/README.md), [weather accumulation](proofs/expedition-precipitation/README.md), [dialogue choice previews](proofs/expedition-dialogue/README.md) and [offscreen patrols](proofs/expedition-motion/README.md#patrols-outside-the-camera). The later support spell art is outside this build.

@@ -337,8 +337,16 @@ Open **Party orders** with **T**. Select a portrait to inspect a companion. **En
 1. Choose **Edit Normal** or **Edit Boss**. The title names the profile being edited. The three buttons below choose which behavior to use after saving.
 2. Set the mana reserve for offensive actions. A healer can still spend the reserve to help an ally. Turn on **Deal damage** if the healer should attack while everyone is safe. Set **Avoid aggro** and a threat cap to give the tank room to establish threat.
 3. For a tank, set the guard threshold and put the desired response first. Tap an ability to disable or re-enable it. Select **Up** to raise its priority. The list uses skills of the current role. Skills still need to be learned and available.
-4. Choose **Boss only** to save special cooldowns for hard fights or **Hold** to keep special skills for manual use. Ordinary attacks and basic aid are separate. Save the profile. Use **Copy Normal** or **Copy Boss** to start from the other profile. **Undo copy** restores your draft. Only Save changes the selected profile. Prepare both sets before entering a dangerous area.
+4. Use **Save burst** to reserve offensive specials for bosses while allowing defensive skills, heals and interrupts. **Boss only** saves all specials, including heals. **Hold** leaves every special for manual use. Ordinary attacks and basic aid are separate. Save the profile. Use **Copy Normal** or **Copy Boss** to start from the other profile. **Undo copy** restores your draft. Only Save changes the selected profile. Prepare both sets before entering a dangerous area.
 5. Press **F1**, **F2** or **F3** or select a party frame to take control. The **YOU** badge moves to the controlled hero. A hero without an earlier choice resumes Auto when released. An explicit preset or pinned choice is respected. A cast already paid for stays with its caster. Inspect the hero's frame for their decision and threat. On touch, hold the frame to inspect.
+
+### Try a healer handoff
+
+In the [practice camp](EXPEDITION_DELIVERY.md), leave Alden in charge and open **T → Mira → Edit Normal**. Try [this setup](proofs/expedition-party/mira-normal-8cc44049.webp). Set **Heal below** to 60%, **Keep mana** to 40 MP and **Threat cap** to 75%. Turn on **Deal damage** and **Avoid aggro**, select **Save burst**, then **Save Normal**. Select **Use profile** if a target override is pinned. For a more cautious boss plan, edit Boss separately, raise the healing threshold and switch off damage. Save and enable **Auto for all** from Alden’s portrait.
+
+When everyone is healthy, watch Mira wait for the tank to establish threat before attacking. Her next hit must fit under the cap and leave the mana reserve intact. The cap applies to offensive decisions. It cannot guarantee that an enemy will never target her. When a fight gets difficult, press **F3** to take over Mira and **F1** to return to Alden. Watch the **YOU** badge move and the other hero resume orders. The standalone drill has its own saved setup.
+
+### Use the shared bar
 
 Your party shares one action bar. Each class skill shows the portrait of the hero who will use it. A gold underline marks your current hero’s skills. You can still order a companion to cast without changing heroes. Potions and Recall follow whoever leads.
 
