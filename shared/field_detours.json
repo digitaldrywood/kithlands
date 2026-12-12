@@ -27,7 +27,7 @@
       {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"A red seam opens in the eastern ridge."}
     ],
     "hollow":{"name":"Caldera Orchard","cache":"Kiln watcher’s coffer","lesson":{"recipe":"reedplate","label":"Bracken mail","note":"Kiln watchers press fern ribs into hot links to leave vents for the orchard heat."},
-      "branch":{"name":"Sulfur Flume","start":0,"end":6,"source":"barrow","via":[[-34,-38],[-27,-55],[-18,-61]]},
+      "branch":{"name":"Sulfur Flume","start":5,"end":6,"source":"barrow","via":[[-17,-35],[-27,-55],[-18,-61]]},
       "source":"apple","stop":4,"path":[[25,0],[36,-11],[34,-34],[22,-43],[6,-40],[-6,-47],[-6,-58],[7,-65],[21,-59]]},
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
@@ -109,7 +109,7 @@
       {"x":33,"z":40,"name":"Evening mirror","model":"Column","line":"Mist clears above the court."}
     ],
     "hollow":{"name":"The Blue Chasm","cache":"Ice reader’s case","lesson":{"recipe":"guild_flaxlinen","label":"Flax linen","note":"Ice readers spin a green thread along the edge so a dropped line shows against snow."},
-      "branch":{"name":"Star Steps","start":0,"end":6,"source":"silver","via":[[-33,-42],[-20,-47],[-34,-57]]},
+      "branch":{"name":"Star Steps","start":1,"end":6,"source":"silver","via":[[-6,-36],[-20,-47],[-34,-57]]},
       "source":"well","stop":3,"path":[[24,-24],[34,-36],[31,-51],[19,-58],[0,-52],[-11,-61],[-23,-67]]},
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
   },
@@ -125,7 +125,7 @@
       {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","line":"A little rain falls under the branches."}
     ],
     "hollow":{"name":"Cathedral of Roots","cache":"Sap keeper’s casket","lesson":{"recipe":"field_compost","label":"Leaf compost","note":"Sap keepers lay bruised windfalls under mint to feed the oldest roots."},
-      "branch":{"name":"Fallen Bough","start":0,"end":5,"source":"blossom","via":[[19,33],[30,53],[19,65],[11,53]]},
+      "branch":{"name":"Fallen Bough","start":0,"end":5,"source":"blossom","via":[[1,36],[30,53],[19,65],[11,53]]},
       "source":"apiary","stop":4,"path":[[-24,24],[-32,37],[-22,44],[-11,37],[0,43],[2,55],[-8,64],[-23,62],[-32,64]]},
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
   },

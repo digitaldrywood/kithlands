@@ -102,6 +102,7 @@ func (f *fieldSession) recipeGuide() error {
 	maps.Copy(plates, f.wild.Resources)
 	for _, d := range f.storyDefs {
 		plates[hollowNode(d.ID)] = d.Detour.Hollow.Source
+		plates[branchNode(d.ID)] = d.Detour.Hollow.Branch.Source
 	}
 	aliases, err := json.Marshal(plates)
 	if err != nil {

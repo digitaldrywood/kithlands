@@ -14,10 +14,13 @@ func TestRecipeGuide(t *testing.T) {
 	if err := json.Unmarshal(f.raw, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources)+len(f.storyDefs) {
+	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources)+2*len(f.storyDefs) {
 		t.Fatal("missing wilderness harvest art")
 	}
 	for _, d := range f.storyDefs {
+		if w.Specimens[branchNode(d.ID)] != d.Detour.Hollow.Branch.Source {
+			t.Errorf("missing %s branch specimen", d.ID)
+		}
 		id, source := hollowNode(d.ID), d.Detour.Hollow.Source
 		note := w.Notes[f.economy.Nodes[id].Item]
 		if w.Specimens[id] != source || note.Plate != source {
