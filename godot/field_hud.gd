@@ -710,15 +710,7 @@ func _target() -> void:
 
 
 func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
-	var c := r.get_center()
-	var p := PackedVector2Array([c])
-	var steps := maxi(1, ceili(48 * fraction))
-	for i in steps + 1:
-		var turn := Vector2.UP.rotated(TAU * fraction * i / steps)
-		var d := r.size.x * 0.5 / maxf(absf(turn.x), absf(turn.y))
-		p.append(c + turn * d)
-	sheet.draw_colored_polygon(p, Color("050711cf"))
-	sheet.draw_line(c, p[-1], GOLD, 1.5, true)
+	preload("res://field_cooldown.gd").draw(sheet, r, fraction, GOLD)
 	_text(r, "%.1f" % seconds if seconds < 2 else str(ceili(seconds)), 23, Color.WHITE)
 
 
