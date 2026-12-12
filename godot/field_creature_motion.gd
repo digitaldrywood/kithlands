@@ -81,7 +81,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _guardian:
-		_guardian.advance(actor, displacement, dt, hit, _opening, effort)
+		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
 		return
 	match kind:
 		"bat":
@@ -432,6 +432,8 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_opening = 0.
 	_last_hit = 0.
 	_running = 0.
+	if _guardian:
+		_guardian.reset()
 	_fall = 0.
 	rig.transform = Transform3D(Basis.from_scale(size), Vector3.ZERO)
 
@@ -538,18 +540,27 @@ func fall(actor: Node3D, dt: float) -> bool:
 					trail if i % 2 else buckle
 				)
 	var final := Vector3(0, lift * size.y, final_z * size.z)
-	var pose := _start.basis.get_rotation_quaternion().slerp(Quaternion.from_euler(end), impact)
-	rig.quaternion = pose
-	rig.scale = _start.basis.get_scale().lerp(size, impact)
-	rig.position = _start.origin.lerp(final, impact)
-	# Let the load travel from ankles to a shoulder, rather than pivoting
-	# at the origin. Rotate the whole landing onto the shadow's local grade.
-	rig.position.y += (.036 * arc + .016 * bounce - dip) * size.y
+	# Guardians already stand on grade. Keep them planted throughout the
+	# fall. Other rigs roll onto the grade as they make contact.
 	var normal := Vector3(-_shadow_size.x.y, 1., -_shadow_size.z.y).normalized()
-	if normal != Vector3.UP:
-		var tilt := Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), impact)
-		rig.position = tilt * rig.position
-		rig.quaternion = tilt * rig.quaternion
+	var tilt := Quaternion(Vector3.UP, normal)
+	var end_pose := Quaternion.from_euler(end)
+	if _guardian:
+		end_pose = tilt * end_pose
+		final = tilt * final
+		tilt = Quaternion.IDENTITY
+	else:
+		tilt = Quaternion.IDENTITY.slerp(tilt, impact)
+	var settle_axis := normal if _guardian else Vector3.UP
+	rig.quaternion = tilt * _start.basis.get_rotation_quaternion().slerp(end_pose, impact)
+	rig.scale = _start.basis.get_scale().lerp(size, impact)
+	rig.position = (
+		tilt
+		* (
+			_start.origin.lerp(final, impact)
+			+ settle_axis * (.036 * arc + .016 * bounce - dip) * size.y
+		)
+	)
 	if settle > 0.:
 		_fade(actor, settle)
 	return _fall >= 1.

@@ -4,6 +4,11 @@ extends RefCounted
 var _joints: Dictionary = {}
 var _time := 0.
 var _speed := 0.
+var _lead := 1.
+var _loaded := false
+var _sting := 0.
+var _lag := 0.
+var _offset := Vector3.ZERO
 var _heading := Vector3.BACK
 
 
@@ -12,7 +17,17 @@ func bind(body: Node3D) -> void:
 		_joints[str(node.name)] = node
 
 
-func advance(actor, travel: Vector3, dt: float, hit: float, open: float, effort: float) -> void:
+func reset() -> void:
+	_loaded = false
+	_lead = 1.
+	_sting = 0.
+	_lag = 0.
+	_speed = 0.
+
+
+func advance(
+	actor, travel: Vector3, dt: float, hit: float, open: float, effort: float, flinch: float
+) -> void:
 	var lunge: bool = actor.kind == "lockjaw"
 	var motion: float = actor.motion
 	if travel.length_squared() > .000001:
@@ -21,15 +36,31 @@ func advance(actor, travel: Vector3, dt: float, hit: float, open: float, effort:
 	_time = fposmod(_time + travel.length() * .57 / stride, 1.)
 	_speed = lerpf(_speed, motion, 1. - exp(-dt * 13.))
 	var phase: float = actor.phase
+	# Choose the striking side while both claws are still at rest. Let the
+	# lantern and the linked tail carry on moving after the shell recovers.
+	if not _loaded and hit > .02:
+		_lead = -_lead
+		_loaded = true
+	elif hit < .005:
+		_loaded = false
+	_sting = flinch
+	_lag = lerpf(_lag, flinch, 1. - exp(-dt * 14.))
 	var gait := sin(_time * TAU) * _speed
 	var bob := .021 * sin(_time * TAU * 2.) * _speed
 	if lunge:
-		bob += .044 * open - .035 * hit
+		bob += .044 * open - .016 * hit - .024 * _sting
 		_croc(actor.body, phase, gait, hit, open, effort)
 	else:
-		bob += .039 * sin(phase * 2.) + .092 * open - .045 * hit
+		bob += .031 * sin(phase * 2.) + .055 * open - .036 * hit - .123 * _sting
 		_crab(actor.body, phase, gait, hit, open, effort)
-	actor.rig.position.y = bob * actor._rest_scale.y
+	# The body lunges over its planted feet, in the plane of the shadow.
+	var plane: Basis = actor.shadow.basis
+	var normal := Vector3(-plane.x.y, 1., -plane.z.y).normalized()
+	var tilt := Quaternion(Vector3.UP, normal)
+	var thrust := (.177 if lunge else .118) * hit - .085 * open - .157 * _sting
+	_offset = Vector3(.0, bob, thrust)
+	actor.rig.quaternion = tilt
+	actor.rig.position = tilt * (_offset * actor._rest_scale)
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
 		for i in 2 if lunge else 3:
@@ -38,57 +69,90 @@ func advance(actor, travel: Vector3, dt: float, hit: float, open: float, effort:
 			var stem: String
 			if lunge:
 				stem = "Fore" if i == 0 else "Hind"
-				rest = Vector3(s * .323, -.379, .094 if i == 0 else -.094)
+				rest = Vector3(s * .401, -.415, .094 if i == 0 else -.094)
 			else:
 				stem = "Stilt" + str(i)
 				rest = Vector3(s * (.692 - .036 * i), -.518, .391 - .446 * i)
-			_plant(_joints[stem + side], rest, offset, bob, stride)
+			_plant(_joints[stem + side], rest, offset, stride, lunge)
 
 
-func _plant(part: Node3D, rest: Vector3, offset: float, bob: float, stride: float) -> void:
+func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: bool) -> void:
 	var t := fposmod(_time + offset, 1.)
 	var swing := clampf((t - .57) / .43, 0., 1.)
 	var step := (.5 - minf(t / .57, 1.) + smoothstep(0., 1., swing)) * stride * _speed
 	var lift := sin(swing * PI) ** 2 * .125 * _speed
-	var target := rest + part.position + _heading * step + Vector3.UP * (lift - bob)
+	var target := rest + part.position + _heading * step - _offset
+	if croc:
+		# A splayed foot rolls over its outer toe during the lunge.
+		target.y += maxf(0., _offset.z) * (.277 if rest.z > 0. else .232)
+	target.y += lift - (.006 if croc else .024)
 	var reach: Vector3 = part.get_parent_node_3d().basis.inverse() * target - part.position
 	part.quaternion = Quaternion(rest.normalized(), reach.normalized())
 	part.scale = Vector3.ONE * clampf(reach.length() / rest.length(), .81, 1.23)
 
 
 func _croc(body: Node3D, t: float, gait: float, hit: float, open: float, effort: float) -> void:
-	body.rotation = Vector3(-.071 * open + .047 * hit, .126 * gait - .138 * hit, .072 * gait)
+	body.rotation = Vector3(
+		-.048 * open + .024 * hit,
+		.126 * gait - .072 * hit + .089 * _sting,
+		.072 * gait - .064 * _sting
+	)
 	var breath := sin(t * 2.2)
 	var sweep := .123 + .25 * _speed
 	for i in 3:
 		var tail: Node3D = _joints["Scull" + str(i)]
-		tail.rotation.y = sweep * sin(t * 2.72 - .74 * i) - .147 * gait + (.19 + .087 * i) * hit
-		tail.rotation.x = .038 * breath + .092 * hit
-	_joints.Snout.rotation.x = .052 * breath + .147 * hit - .216 * open
-	_joints.Snout.rotation.y = -.226 * gait + .146 * sin(t * 1.48) * (1. - _speed) + .182 * hit
-	_joints.Jaw.rotation.x = .084 + .039 * breath + .117 * _speed + (.58 + .18 * effort) * open
-	var flare := .093 * sin(t * 2.46) + .391 * effort + .194 * open
+		tail.rotation.y = (
+			sweep * sin(t * 2.72 - .74 * i)
+			- .147 * gait
+			+ (.19 + .087 * i) * hit
+			- .51 * _lag
+			+ .23 * _sting
+		)
+		tail.rotation.x = .013 * breath + .043 * hit + .061 * _lag
+	_joints.Snout.rotation.x = .048 * breath + .099 * hit - .261 * open - .41 * _sting
+	_joints.Snout.rotation.y = (
+		-.226 * gait + .146 * sin(t * 1.48) * (1. - _speed) + .182 * hit - .52 * _sting
+	)
+	_joints.Jaw.rotation.x = (
+		.084 + .039 * breath + .117 * _speed + (.56 + .18 * effort) * open + .26 * _lag
+	)
+	var flare := .093 * sin(t * 2.46) + .391 * effort + .194 * open + .72 * _sting - .29 * _lag
 	_joints.CrestL.rotation.z = flare
 	_joints.CrestR.rotation.z = -flare
 
 
 func _crab(body: Node3D, t: float, gait: float, hit: float, open: float, effort: float) -> void:
-	body.rotation = Vector3(-.11 * open + .128 * hit, .079 * gait + .197 * hit, .076 * gait)
-	_joints.Escrow.rotation.z = -.147 * gait + .093 * sin(t * 2.34)
+	body.rotation = Vector3(
+		-.092 * open + .07 * hit - .085 * _sting,
+		.079 * gait - .134 * _lead * hit + .123 * _sting,
+		.076 * gait + .098 * _sting
+	)
+	_joints.Escrow.rotation.z = (
+		-.147 * gait + .093 * sin(t * 2.34) + .31 * _lead * hit + .83 * _sting - 1.19 * _lag
+	)
 	_joints.Escrow.rotation.y = .238 * sin(t * 1.76) + .225 * hit
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
 		var idle := sin(t * 2.62 + s * .97)
+		var strike := hit * (1. if s == _lead else .31)
 		var nibble := .16 * sin(t * 10.1 + s * .25) + .29 * open
-		_joints["Mandible" + side].rotation = Vector3(-.26 * hit, .21 * idle, s * (.14 + nibble))
-		var lift := .121 * idle + .48 * open + .13 * effort
+		_joints["Mandible" + side].rotation = Vector3(
+			-.26 * hit + .66 * _sting, .21 * idle, s * (.14 + nibble)
+		)
+		var lift := .101 * idle + .58 * open + .13 * effort + .64 * _sting
 		_joints["Eye" + side].rotation = Vector3(
-			-.12 * idle - .281 * open, .25 * sin(t * 1.9), s * (.112 * idle - .131 * hit)
+			-.12 * idle - .281 * open - .61 * _sting,
+			.25 * sin(t * 1.9),
+			s * (.112 * idle - .131 * hit + .61 * _sting)
 		)
 		_joints["Pincer" + side].rotation = Vector3(
-			-lift + .21 * hit, s * (.147 + lift * .35 - .711 * hit), s * (.213 * idle + .29 * open)
+			-lift + .11 * strike,
+			s * (.11 + lift * .31 - .52 * strike - .67 * _sting),
+			s * (.16 * idle + .29 * open - .48 * _sting)
 		)
-		_joints["Claw" + side].rotation.x = -.276 - .117 * idle - open * .613 + .183 * hit
+		_joints["Claw" + side].rotation.x = (
+			-.276 - .117 * idle - open * .613 + .229 * strike + .25 * _sting
+		)
 
 
 # Knees fold underneath the weight before the head and loose ornaments
@@ -98,9 +162,14 @@ func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 		slump.call(_joints.Jaw, Vector3(.073, 0., 0.), trail)
 		slump.call(_joints.Snout, Vector3(.062, -.23, 0.), trail)
 		for i in 3:
-			slump.call(_joints["Scull" + str(i)], Vector3(.035, .14 + .1 * i, 0.), trail)
+			var wave := smoothstep(.12 * i, 1., trail)
+			slump.call(
+				_joints["Scull" + str(i)],
+				Vector3(.035, .14 + .1 * i + .25 * sin(PI * wave), 0.),
+				wave
+			)
 	else:
-		slump.call(_joints.Escrow, Vector3(-.15, .14, .47), trail)
+		slump.call(_joints.Escrow, Vector3(-.15, .14, .47 + .38 * sin(PI * trail)), trail)
 	for s in [-1., 1.]:
 		var side := "L" if s < 0. else "R"
 		if croc:
@@ -110,8 +179,9 @@ func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 		else:
 			slump.call(_joints["Mandible" + side], Vector3(.31, .27 * s, .49 * s), trail)
 			slump.call(_joints["Eye" + side], Vector3(.47, .25 * s, .62 * s), buckle)
-			slump.call(_joints["Pincer" + side], Vector3(.23, -.15 * s, -.18 * s), trail)
-			slump.call(_joints["Claw" + side], Vector3(-.18, 0., 0.), trail)
+			var drop := smoothstep(.21 if s == _lead else .0, 1., trail)
+			slump.call(_joints["Pincer" + side], Vector3(.23, -.15 * s, -.18 * s), drop)
+			slump.call(_joints["Claw" + side], Vector3(-.18 - .41 * sin(PI * drop), 0., 0.), drop)
 			for j in 3:
 				slump.call(
 					_joints["Stilt" + str(j) + side],
