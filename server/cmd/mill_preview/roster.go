@@ -43,11 +43,12 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
-	FounderLook     string            `json:"founder_look,omitempty"`
-	FounderHeadwear string            `json:"founder_headwear,omitempty"`
-	Founder         string            `json:"founder,omitempty"`
-	FounderName     string            `json:"founder_name,omitempty"`
-	ClassChoices    map[string]string `json:"class_choices,omitempty"`
+	Styles          map[string]heroStyle `json:"styles,omitempty"`
+	FounderLook     string               `json:"founder_look,omitempty"`
+	FounderHeadwear string               `json:"founder_headwear,omitempty"`
+	Founder         string               `json:"founder,omitempty"`
+	FounderName     string               `json:"founder_name,omitempty"`
+	ClassChoices    map[string]string    `json:"class_choices,omitempty"`
 	Lineup          [3]string
 	Unlocked        map[string]bool
 	Home            *homeTeam
@@ -150,6 +151,12 @@ func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
 	f.Founder, f.FounderName = r.Founder, r.FounderName
 	f.FounderHeadwear = r.FounderHeadwear
 	f.FounderLook = r.FounderLook
+	for id, style := range r.Styles {
+		if id == r.Founder || f.hero(id).ID == "" || !f.validLook(style.Look) || !f.validHeadwear(style.Hat) {
+			return errors.New("invalid companion appearance")
+		}
+	}
+	f.Styles = r.Styles
 	f.ClassChoices = r.ClassChoices
 	if r.Unlocked == nil {
 		r.Unlocked = map[string]bool{}
@@ -362,6 +369,9 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		if f.Lineup[i] == f.Founder {
 			v.Party[i].Headwear = f.FounderHeadwear
 			v.Party[i].Appearance = f.FounderLook
+		} else if style, ok := f.Styles[f.Lineup[i]]; ok {
+			v.Party[i].Appearance = style.Look
+			v.Party[i].Headwear = style.Hat
 		}
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title

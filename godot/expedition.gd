@@ -354,6 +354,7 @@ func point(data: Dictionary) -> Vector3:
 
 func receive(data: Dictionary) -> void:
 	notice.text = ""
+	bag.equipment.stylist.catalog(data)
 	if data.get("creating", false):
 		if not founding:
 			founding = load("res://founding.gd").new()
@@ -407,13 +408,18 @@ func receive(data: Dictionary) -> void:
 			var dist := point(entity).distance_to(hero)
 			if hostile and dist > 26 and not actors.has(entity.id):
 				continue
-			if actors.has(entity.id) and actors[entity.id].kind != Actor.model(entity):
+			var style: String = entity.get("appearance", "") + "/" + entity.get("headwear", "")
+			if actors.has(entity.id) and (
+				actors[entity.id].kind != Actor.model(entity)
+				or actors[entity.id].get_meta("style", "") != style
+			):
 				actors[entity.id].queue_free()
 				actors.erase(entity.id)
 			if not actors.has(entity.id):
 				var actor := Actor.new()
 				add_child(actor)
 				actor.spawn(entity, hostile)
+				actor.set_meta("style", style)
 				actors[entity.id] = actor
 			var selected: bool = (
 				entity.id == data.target

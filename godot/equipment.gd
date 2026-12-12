@@ -49,6 +49,8 @@ var left := Panel.new()
 var right := Panel.new()
 var plates := {}
 var slot_names := {}
+var stylist := preload("res://stylist.gd").new()
+var worn_style := ""
 var stage_name := Label.new()
 var summary := Label.new()
 var note := Label.new()
@@ -147,6 +149,7 @@ func _ready() -> void:
 	_build_stage()
 	_build_details()
 	_build_confirm()
+	stylist.setup(self)
 	visibility_changed.connect(_visibility)
 	_visibility()
 
@@ -176,7 +179,8 @@ func _build_stage() -> void:
 	_put(left, view, 158, 59, 364, 364)
 	_label(left, stage_name, Rect2(198, 8, 284, 45), 19, OCHRE, true)
 	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
-	_label(left, note, Rect2(155, 460, 251, 30), 15, PALE, true)
+	_button(left, Button.new(), Rect2(159, 456, 118, 36), "Appearance", stylist.open, 14)
+	_label(left, note, Rect2(278, 460, 128, 30), 13, PALE, true)
 	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
 	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
 	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
@@ -240,6 +244,7 @@ func _visibility() -> void:
 	figures.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 	set_process(active)
 	if not active:
+		stylist.cancel()
 		_cancel()
 		compare = false
 		dragging = false
@@ -280,6 +285,7 @@ func _frame() -> void:
 
 
 func _spawn() -> void:
+	worn_style = current.get("appearance", "") + "/" + current.get("headwear", "")
 	if actor:
 		actor.queue_free()
 	_last_kit = []
@@ -291,8 +297,8 @@ func _spawn() -> void:
 			"id": who,
 			"x": 0,
 			"z": 0,
-			"headwear": current.get("headwear", ""),
-			"appearance": current.get("appearance", "")
+			"headwear": stylist.hat_id() if stylist.visible else current.get("headwear", ""),
+			"appearance": stylist.code() if stylist.visible else current.get("appearance", "")
 		},
 		false
 	)
@@ -331,6 +337,7 @@ func _make_slots() -> void:
 
 
 func _member(step: int) -> void:
+	stylist.cancel()
 	var i: int = state.party.find(current)
 	who = state.party[posmod(i + step, state.party.size())].hero_id
 	_spawn_next()
@@ -362,6 +369,7 @@ func open_item(item: Dictionary) -> void:
 
 
 func _select(key: String) -> void:
+	stylist.cancel()
 	_cancel()
 	slot = key
 	picked = ""
@@ -458,7 +466,11 @@ func refresh(snapshot: Dictionary) -> void:
 		if hero.hero_id == who:
 			current = hero
 			break
-	if not actor or who != current.hero_id:
+	var identity: String = current.get("appearance", "") + "/" + current.get("headwear", "")
+	if not actor or who != current.hero_id or worn_style != identity:
+		if stylist.visible:
+			stylist.hide()
+			closeup = stylist.was_close
 		who = current.hero_id
 		_spawn()
 		_cancel()

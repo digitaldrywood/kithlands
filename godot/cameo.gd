@@ -26,7 +26,13 @@ func remember(member: Dictionary, button: Button = null) -> void:
 	var hero: String = member.get("hero_id", member.get("hero", ""))
 	var code: String = member.get("appearance", "")
 	var hat: String = member.get("headwear", "")
-	if not HEADS.has(hero) or (hat.is_empty() and code in ["", "000000"]):
+	if not HEADS.has(hero):
+		return
+	if hat.is_empty() and code in ["", "000000"]:
+		if button:
+			button.set_meta("cameo", "")
+		else:
+			current.erase(hero)
 		return
 	var key := hero + "/" + code + "/" + hat
 	if button:

@@ -4,10 +4,18 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-- Personal gear reserves, wilderness expansion, armor and terrain materials.
-- Next checks include pack transfers, native and browser lighting parity, gear clipping and new journeys.
+- Appearance editing after creation, boss variants, trade, audio and expanded interiors.
+- Next checks include style persistence across changes, cooldown rendering, audio transitions and the longer live campaign.
 
 ## Verification ledger
+
+- Equipment → Appearance allows preview, cancel, restore and apply for any active hero. TestCompanionLooks exercised two heroes, invalid inputs, reset and a server restart. Inspected Chrome `client/tmp/tailor-1797045491792/fashion-1797045523515-{try,cancel,preview,apply,field,restored}.png`. Chrome logged one failed fetch during deliberate page reload and then loaded the correct appearance.
+
+- 7e144c8 added separate creature fittings for 14 encounters. Checked phase changes and reset with `godot --headless --path godot --script "$PWD/art/check_sovereigns.gd"` and Vesper fight in Chrome and native `client/tmp/sovereigns/grid-1797045413715.jpg` and `grid-1797045419817.jpg`. Crowding remains possible at maximum zoom.
+- 70ef4bd web startup uses a [custom Godot shell](https://docs.godotengine.org/en/stable/tutorials/platform/web/customizing_html5_shell.html) until the first frame. Desktop, portrait and save reload checked in `client/tmp/arrival-1797045323541/startQA-1797045345759-{load,founder,field,portrait,resumed}.png`.
+- 16f8273 four Far Roads districts start from the Kingfisher Camp ferry. TestWildJourney traversed 2,915 metres, 33 fights and 768.6 simulated seconds from level 3. TestWildSecrets, TestWildStories, TestWildRoads, make test, make validate-data, make balance-sim, vet and lint passed. Native `client/tmp/atelier-1797042248734/wild-1797044946-a-candlefen.png` and Chrome `wildweb-1797044993-play.png`. Native and Chrome nine-homeland checks `client/tmp/verge/grid-1797044858424.jpg` and `grid-1797044880291.jpg`. Mac at 90 fps cap, mean primitives 524,407 → 505,772. Browser PCK with additional assets 36,884,346 gzip bytes. Oren remains dark under the canopy.
+- d66a095 fixed incorrect disabled Craft buttons and added work, turn and combat poses. TestRecipeReadinessTracksCraftingCommand covers materials, station and combat. Inspected Chrome `client/tmp/actweb-1797045051255-grid-1797045118415.jpg`, native `client/tmp/mintfixed-1797044995100-grid-1797045021156.jpg` and creature movement `client/tmp/beasts-1797045133957-grid-1797045149453.jpg`.
+- 9dc75ea F9 → Action keys supports swapping and assigning 18 keys to nine slots. Chrome captured changed bindings after reload in `client/tmp/binding-1797044974342/keyB-1797045083653-tablet.png`. Q sent the Pine Hunter action in `keyC-1797045121233.log`. TestPresentationPreferences verifies server bounds, conflict rejection and persistence.
 
 - Removed redundant hidden geometry in staged exports, see [measurements](EXPEDITION_WORLD_PACKS.md). The 35.28 MB figure covers only the gzipped base game pack.
 - 986f05f TestAllClassLessons checks all 27 combinations, new-game level, empty inventory, sole learned basic class move and upgrade gating. Caught and removed a second Frostblade naming override. Verified Chrome desktop all nine founders and portrait orientation in `client/tmp/academy-1797044591022/academyp-1797044619764-*.png`. Isolated export passed Go tests, vet, golangci-lint, validate_gamedata and ten-battle balance_sim.

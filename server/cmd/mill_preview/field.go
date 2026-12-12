@@ -365,6 +365,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.storyAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "class:") {
 		f.changeClass(strings.TrimPrefix(c.Action, "class:"))
+	} else if args, ok := strings.CutPrefix(c.Action, "style:"); ok {
+		f.restyle(args)
 	} else if strings.HasPrefix(c.Action, "frontier:") {
 		f.frontierAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
@@ -420,6 +422,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	}
 	if init {
 		frame.World = f.raw
+		frame.Customization = f.appearanceOptions
+		frame.Headwear = f.headwear
 	}
 	if f.Haste > 0 {
 		frame.Boons = append(frame.Boons, "Rallied")
