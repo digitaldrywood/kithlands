@@ -23,6 +23,12 @@ func run() -> void:
 				quit(1)
 				return
 			count += 1
+	for hero in ["alden", "rook", "brin", "mira", "sol", "fenn", "vara"]:
+		if not _test_lids(hero):
+			push_error("Lid motion or complexion failed for " + hero)
+			quit(1)
+			return
+	print("Verified lid travel and selective skin tint on seven humanoid founders")
 	for hero in ["alden", "brin"]:
 		if not _test_beard(hero):
 			push_error("Beard dye or clasp changed incorrectly for " + hero)
@@ -110,3 +116,33 @@ func _test_beard(id: String) -> bool:
 				dyed += 1
 	model.free()
 	return valid and dyed > 1000 and metal > 40
+
+
+func _test_lids(hero: String) -> bool:
+	var actor := ACTOR.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": hero, "id": "test", "x": 0., "z": 0.}, false)
+	var eyes := actor.rig.find_child("Expression", true, false) as MeshInstance3D
+	var original := eyes.mesh
+	preload("res://lineage_style.gd").new().sculpt(actor.rig, actor.kind, "013000")
+	var upper := 0
+	var lower := 0
+	var valid := true
+	for i in eyes.mesh.get_surface_count():
+		var before := original.surface_get_arrays(i)
+		var after := eyes.mesh.surface_get_arrays(i)
+		var closed: PackedVector3Array = eyes.mesh.surface_get_blend_shape_arrays(i)[0][Mesh.ARRAY_VERTEX]
+		for j in closed.size():
+			var color: Color = before[Mesh.ARRAY_COLOR][j]
+			var tinted: Color = after[Mesh.ARRAY_COLOR][j]
+			if before[Mesh.ARRAY_TEX_UV][j].x < 3.:
+				valid = valid and tinted.is_equal_approx(color)
+				continue
+			valid = valid and tinted.r < color.r
+			var travel: float = closed[j].y - after[Mesh.ARRAY_VERTEX][j].y
+			if travel < -.006:
+				upper += 1
+			if travel > .002:
+				lower += 1
+	actor.free()
+	return valid and upper >= 4 and lower >= 4

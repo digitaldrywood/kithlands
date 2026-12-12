@@ -92,8 +92,8 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		result.surface_set_material(i, mat)
 	head.mesh = result
 	var eyes := head.get_node_or_null("Expression") as MeshInstance3D
-	if eyes and face:
-		_scale_eyes(eyes, fit.x, face)
+	if eyes and (face or tone):
+		_scale_eyes(eyes, fit.x, face, tone)
 	if style != 3 and gem == 0:
 		return
 	details.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -155,8 +155,8 @@ func _contour(p: Vector3, height: float, face: int) -> Vector3:
 
 
 # Morph keys are normalized (absolute) vertex positions. Run the same contour
-# on all three states so that blinking still meets the customized orbital rim.
-func _scale_eyes(eyes: MeshInstance3D, height: float, face: int) -> void:
+# on all states so that blinking still meets the customized orbital rim.
+func _scale_eyes(eyes: MeshInstance3D, height: float, face: int, tone: int) -> void:
 	var origin := eyes.mesh as ArrayMesh
 	var shaped := ArrayMesh.new()
 	shaped.blend_shape_mode = origin.blend_shape_mode
@@ -165,9 +165,19 @@ func _scale_eyes(eyes: MeshInstance3D, height: float, face: int) -> void:
 	for i in origin.get_surface_count():
 		var surface := origin.surface_get_arrays(i)
 		var shapes := origin.surface_get_blend_shape_arrays(i)
-		_contour_surface(surface, height, face)
-		for shape in shapes:
-			_contour_surface(shape, height, face)
+		if tone:
+			# Moving skin uses the fourth repeat of the grain tile. Keep the
+			# whites, iris, lashes and highlights independent of complexion.
+			var uv: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+			var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+			for j in mini(uv.size(), colors.size()):
+				if uv[j].x > 3.:
+					colors[j] *= SKIN[tone]
+			surface[Mesh.ARRAY_COLOR] = colors
+		if face:
+			_contour_surface(surface, height, face)
+			for shape in shapes:
+				_contour_surface(shape, height, face)
 		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, shapes)
 		shaped.surface_set_material(i, origin.surface_get_material(i))
 	eyes.mesh = shaped

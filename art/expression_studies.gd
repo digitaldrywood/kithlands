@@ -2,6 +2,7 @@ extends SceneTree
 ## From the repository root after import:
 ## STUDIO_OUT="$(mktemp -d)" godot --path godot --script "$PWD/art/expression_studies.gd"
 ## Set STUDIO_HEADWEAR=1 for front and side comparisons with each accessory.
+## Set STUDIO_LIDS=1 for eye studies and optionally STUDIO_APPEARANCE for a founder code.
 ## These are the live character rigs in relaxed and casting poses. No player data is read.
 const ACTOR := preload("res://field_actor.gd")
 const CAMEO := preload("res://cameo.gd")
@@ -26,7 +27,10 @@ func run() -> void:
 		var options = CAMEO.HEADS[hero]
 		var model := ACTOR.new()
 		stage.add_child(model)
-		model.spawn({"hero_id": hero, "id": "actor", "x": 0., "z": 0.}, false)
+		var info := {"hero_id": hero, "id": "actor", "x": 0., "z": 0.}
+		if OS.has_environment("STUDIO_APPEARANCE"):
+			info.appearance = OS.get_environment("STUDIO_APPEARANCE")
+		model.spawn(info, false)
 		model.set_process(false)
 		model.badge.hide()
 		model.ring.hide()
@@ -43,7 +47,14 @@ func run() -> void:
 			await _headwear(model, hero, cowl, height, options[1])
 			model.free()
 			continue
-		for angle in ["front", "side", "hands", "cast"]:
+		var lids := OS.get_environment("STUDIO_LIDS") == "1"
+		var angles := ["front", "half", "shut", "look"] if lids else ["front", "side", "hands", "cast"]
+		for angle in angles:
+			if lids:
+				var eyes: MeshInstance3D = model.bones._eyes
+				eyes.set_blend_shape_value(0, .55 if angle == "half" else float(angle == "shut"))
+				eyes.set_blend_shape_value(2, 0.)
+				eyes.set_blend_shape_value(3, float(angle == "look"))
 			model.rotation.y = -.28 if angle != "side" else -.99
 			var target := cowl.to_global(Vector3.UP * height)
 			camera.size = options[1] * maxf(model.rig.scale.x, model.rig.scale.y)

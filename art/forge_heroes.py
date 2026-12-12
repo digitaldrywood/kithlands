@@ -188,6 +188,7 @@ class Part:
         self.lookup = {}
         self.strands = set()
         self.fibers = {}
+        self.lids = set()
         parts.append(self)
 
     def face(self, c, *points):
@@ -257,6 +258,10 @@ class Part:
                     if u < 0.25 and max(other) - min(other) > 0.5:
                         u += 1.0
                     uv.data[i].uv = (u, v)
+                elif mesh.loops[i].vertex_index in self.lids:
+                    # Four whole tiles preserve the repeat pattern and mark
+                    # only moving skin for the founder complexion control.
+                    uv.data[i].uv = (4.0 + p.x * scale, p.z * scale)
                 elif group == "skin" and self.name == "Cowl":
                     uv.data[i].uv = (p.x * scale, p.z * scale)
                 else:

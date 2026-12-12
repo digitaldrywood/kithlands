@@ -249,6 +249,7 @@ def separate(head, animated):
     remap = {v: j for j, v in enumerate(vertices)}
     animated.vertices = [head.vertices[i] for i in vertices]
     animated.colors = [head.colors[i] for i in vertices]
+    animated.lids = {remap[i] for i in head.lids}
     animated.motion = {
         key: {remap[i]: v for i, v in values.items()}
         for key, values in head.motion.items()

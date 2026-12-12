@@ -154,6 +154,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
     # feathered back into the orbital plane where it meets the skin.
     crease = []
     previous = None
+    folds = {}
     first_lid = motion.mark(h)
     for i in range(17):
         t = i / 16
@@ -173,6 +174,21 @@ def eyes(h, point, side, kind, skin, brow, iris):
                 (arch + 0.007, -0.0018),
             ]
         ]
+        # The upper fold unrolls farther than the lower one. Anchor both
+        # corners and join the margins below the iris on the curved socket.
+        for p, (height, depth) in zip(
+            band,
+            [
+                (-0.011, -0.0017),
+                (-0.0064, 0.0037),
+                (-0.00155, 0.0066),
+                (-0.00175, 0.0067),
+                (0.0021, 0.0064),
+                (arch + 0.0035, 0.0023),
+                (arch + 0.007, -0.0018),
+            ],
+        ):
+            folds[p] = point(x, y + height * r, depth * r + 0.001)
         crease.append(point(x, y + (arch + 0.0043) * r, 0.0032 * r))
         if i:
             for j in (0, 1, 3, 4, 5):
@@ -249,12 +265,14 @@ def eyes(h, point, side, kind, skin, brow, iris):
                     }.get(kind, "b3a79c")
                 h.face(tone, *(face if s > 0 else reversed(face)))
         previous = ring
+    lash = motion.mark(h)
     h.thread(
         "211a20" if not fire else "ff4c08",
         upper,
         [0.00015 + 0.00109 * sin(pi * i / 16) ** 0.66 for i in range(17)],
         5,
     )
+    lid = motion.mark(h)
     h.thread(
         fold,
         lower,
@@ -299,6 +317,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
                 h.face(col, last[i - 1], last[i], ring[i], ring[i - 1])
         last = ring
     h.face(dark, *last)
+    glints = motion.mark(h)
     h.ball(
         "fffbea",
         *point(s * center - 0.0023, y + 0.0017, 0.00819),
@@ -378,6 +397,31 @@ def eyes(h, point, side, kind, skin, brow, iris):
         motion.mark(h),
         (iris_first, eyebrow, 0.00295),
     )
+    blink = motion.targets(h, "Blink")
+    for p, target in folds.items():
+        dx, dy, dz = motion.V(target) - motion.V(p)
+        index = h.lookup[p, skin]
+        h.lids.add(index)
+        blink[index] = motion.V((dx, -dz, dy))
+    # Retract the globe slightly. The lids supply the occlusion so a
+    # half-closed pupil remains round and the catchlight moves with it.
+    for i in range(first, eyebrow):
+        if i < lash or i >= iris_first:
+            # Catchlights sit proud of the cornea. Tuck them into the
+            # globe before the skin crosses them to avoid white pinholes.
+            blink[i] = motion.V((0, 0.0045 if i >= glints else 0.0013, 0))
+            continue
+        # Move each lash section with the corresponding lid edge.
+        path = upper if i < lid else lower
+        x = h.vertices[i].x + h.pivot.x
+        j = min(range(len(path)), key=lambda k: abs(path[k][0] - x))
+        t = j / 16
+        r = sin(pi * t) ** 0.76
+        target = point(
+            s * (start + span * t), base(t) - 0.00165 * r, 0.001 + 0.007 * r
+        )
+        dx, dy, dz = motion.V(target) - motion.V(path[j])
+        blink[i] = motion.V((dx, -dz, dy))
     stroke(
         h,
         "341d21" if not fire else "120f14",
