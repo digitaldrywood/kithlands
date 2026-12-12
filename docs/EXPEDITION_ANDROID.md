@@ -37,9 +37,25 @@ packaging checks.
 
 | Godot client revision | File under `client/tmp/` | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
+| `2ddee8d4` sleeves and vault bats | `expedition-android-e2WO81nw/field.apk` | 87,822,310 | `e63c74cd8bfa04e210182dcc5ec96724202af70749ed3bde23eecb418474517c` |
 | `bf7bf03d` restored icon | `expedition-android-1lkEhumD/field.apk` | 87,781,140 | `c869edbe6a7ebe41afff8b45759def3fa701308035ac2504bf14c2312cc2f207` |
 | `bf7bf03d` original packaging | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
 | `1a13e36c` fallback | `expedition-android-Wu7L2qKu/field.apk` | 87,770,268 | `e0c8b756228aeae7cf53ef453407238ef1f057c18d637f7b43ffddbe5c7d36c3` |
+
+The latest build used a clean archive of `2ddee8d4` to match the Mac
+and web source while other art was in progress. Its 1,096 entries include
+the compiled sleeve insert (`field_gusset.gdc`, 5,119 bytes) and updated
+attire script. Both script remaps resolve. The APK grew 41,170 bytes
+from the restored-icon build. The themed icon still matches the template.
+
+The offline geometry check extracted the two imported Godot scenes for
+`sentinels` and `bat` from this APK. Headless Godot loaded them and
+measured each tail pivot against the nearest Flitter torso vertex.
+All six passed the 55 mm threshold from `scripts/field_motion_test.gd`,
+with distances of 29.13–29.70 mm. See `verification.log` beside the APK
+for hashes, scene names and individual measurements. This checks the
+exported meshes. It does not exercise animation or shader rendering
+on Android.
 
 The restored-icon build uses the Godot source archived at `bf7bf03d`
 with the updated QA launcher. It includes the calf coverage correction,
@@ -56,7 +72,7 @@ editor and isolated copy with macOS signing and Gatekeeper tools.
 To inspect the current retained APK offline, run this from the checkout.
 
 ```bash
-apk="client/tmp/expedition-android-1lkEhumD/field.apk"
+apk="client/tmp/expedition-android-e2WO81nw/field.apk"
 tools="$ANDROID_HOME/build-tools/36.0.0"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"
@@ -67,10 +83,10 @@ unzip -tq "$apk"
 shasum -a 256 "$apk"
 ```
 
-All three builds passed the single-signer APK v2 and v3 checks, alignment,
-ZIP checksums and a byte comparison of the Cinzel license. The corrected
+All four builds passed the single-signer APK v2 and v3 checks, alignment,
+ZIP checksums and a byte comparison of the Cinzel license. The restored-icon
 build has 1,093 entries, including 27 additional template metadata files
-under `META-INF` and the restored icon. The earlier builds each have 1,065.
+under `META-INF` and the restored icon. The two oldest builds each have 1,065.
 AAPT2 reports `org.kithlands.fieldqa`, debuggable, ARM64 only, minimum API
 24, target API 36 and INTERNET permission.
 
