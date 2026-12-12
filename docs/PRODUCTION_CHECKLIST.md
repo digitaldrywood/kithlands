@@ -4,9 +4,15 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. Next checks cover the final three homeland contracts on the earned level 13 save, recent payouts and return voyages.
+Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. The earned level 13 party finished all nine return contracts and is testing Second Tide. Android emulator and assembled Mac/web checks in progress.
 
 ## Verification ledger
+
+- 65b60ecf. TestRescueCrew, TestFieldArchiveWard and TestFieldConfluence passed. Three new escort choices follow navigation, distance and line of sight. All three defend or haul through cold restart and reject duplicate payment. Inspected Chrome checkpoint replays crewduty-1797061062943/escort-1797061079225-{haul,cross,claim,reward}.png and riverguard-1797061222662/guard-1797061246684-{assigned,aided,protection}.png. The first returned Silver ore, the second provided protection. Support is automatic by default.
+- Earned contract sequence completed on Mac. Nine single clears, 121 wins in total, 4,341.57 s of game time, 3,018 gold at level 13. Inspected homejobs-1797059865512/field-1797059865512-{kest,fenn,vara,oren,sol}-trip-1-home.png and sol-trip-1-4-5-fight. Second Tide evidence secondrun-1797060955926/field-1797060955926-{cf_tide_01_1-1.0-cast,cf_tide_03_0-3.0-cast}.png.
+- 8c225eae. Verified 17 equipped Crownwater enemies, eight base families and eleven sentinels in field_motion_test.gd. Inspected stead/grid-{1797060773904,1797060908240,1797060902257}.jpg. Region archive 2,731,087 bytes. Regenerate with Blender using art/crownwater.py.
+- cd9c1561. Wind, hemlines, jewelry and braids. 162 frames across all 27 builds, native drape, stride and motion tests. Inspected gust-1797060275211/{montage-1797060769845,live-1797060611074-grid-1797060707537}.jpg. Intersections still possible with procedural secondary motion.
+- 97c81fe9. TestContractReceipts, TestFieldArchiveWard, TestJournal and TestFieldSectionInvalidation passed. Inspected tally-1797060553436/tallyproof-1797060699093-{done,tall}.png. Journal retains eight quest payouts, including actual rolled gear. Warden prompts now track surviving guards.
 
 - 137b0112. FIELD_ADVENTURE with return:hero plays each homeland contract through the actual party controls. Inspected homejobs-1797059865512/field-1797059865512-{alden-trip-1-4-5-fight,rook-trip-1-home,mira-trip-1-home,brin-trip-1-home}.png. Six contracts cleared so far. A cooldown notice sometimes replaces victory text.
 - 8afb99bc. KITHLANDS_PILGRIMAGE=2048/projects,7331/projects go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1. All 11 projects with earned materials in both cases. 9 and 10 items worn. 824 and 823.1 simulated seconds. See CRAFT_PROJECTS.md and atelier-1797042248734/joint2-1797060562134-{fit,learned,perk}.png.
@@ -209,7 +215,7 @@ Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.
 - [ ] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
 - [ ] Appropriate animations for each equipment category.
 - [ ] Foot placement, terrain adaptation and smooth transitions.
-- [ ] Animated clothing, capes, hair and accessories.
+- [x] Animated clothing, capes, hair and accessories.
 - [ ] Eliminate visible clipping and floating equipment.
 - [ ] Creature-specific movement, attacks, reactions and deaths.
 - [ ] Movement paths, responsive controls and intelligent navigation.
