@@ -188,6 +188,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Coaches     []coachRoute   `json:"coaches,omitempty"`
 	Interrupted *fieldOption   `json:"interrupted,omitempty"`
 	Climax      bool           `json:"climax,omitempty"`
 	Delta       *deltaSnapshot `json:"delta,omitempty"`

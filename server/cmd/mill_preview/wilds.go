@@ -25,6 +25,7 @@ type wildSecret struct {
 	Quality          int
 }
 type wildRoads struct {
+	Coaches           []coachRoute
 	Delta             deltaWorld
 	Crossing          *crossingTale
 	Wilderness        fieldRect
@@ -60,6 +61,9 @@ func (f *fieldSession) initWild(dir string) error {
 }
 
 func (f *fieldSession) checkWild() error {
+	if err := f.checkCoaches(); err != nil {
+		return err
+	}
 	w := f.wild
 	for id, src := range w.Resources {
 		node, ok := f.economy.Nodes[src]

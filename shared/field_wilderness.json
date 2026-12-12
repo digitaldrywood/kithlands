@@ -1,4 +1,11 @@
 {
+  "coaches": [
+    {"region":"brine","name":"Candlefen","fare":12,"pass":120},
+    {"region":"rowan","name":"Hartwood","fare":18,"pass":180},
+    {"region":"clinker","name":"Sootscar","fare":24,"pass":240},
+    {"region":"rime","name":"Cloudbreak","fare":30,"pass":300},
+    {"region":"sun","name":"Sunwash Delta","fare":36,"pass":360}
+  ],
   "wilderness": {
     "id": "wild",
     "name": "The Far Roads",

@@ -41,6 +41,9 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 		if sites.has(id):
 			entries.append(sites[id])
 			sites.erase(id)
+	if a.frame.get("coaches"):
+		entries = entries.filter(func(s): return s.id != "camp")
+		entries.push_front({"id": "@coach", "name": "Far Roads coaches", "kind": "gate"})
 	return entries
 
 

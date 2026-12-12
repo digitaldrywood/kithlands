@@ -47,6 +47,7 @@ const PARCHMENTS := {
 	"oren": ["163d37", "356e68", "ae774b", "758342"],
 	"sol": ["402d44", "487e87", "d2a459", "937456"]
 }
+var coaches := preload("res://coach_board.gd").new()
 var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
@@ -117,6 +118,7 @@ func layout() -> void:
 
 
 func toggle() -> void:
+	coaches.reset()
 	expanded = not expanded
 	wide_chart = false
 	preview = {}
@@ -294,7 +296,9 @@ func _gui_input(event: InputEvent) -> void:
 		if expanded:
 			queue_redraw()
 	if event is InputEventMouseButton and event.pressed:
-		if compass.menu.has_point(event.position):
+		if coaches.opened:
+			coaches.click(self, event.position)
+		elif compass.menu.has_point(event.position):
 			options.display()
 		elif event.button_index == MOUSE_BUTTON_RIGHT or not expanded:
 			toggle()
@@ -311,6 +315,9 @@ func _gui_input(event: InputEvent) -> void:
 				preview = {}
 				wide_chart = not wide_chart
 				expedition = _wild_chart()
+				queue_redraw()
+			elif selected.get("id", "") == "@coach":
+				coaches.opened = true
 				queue_redraw()
 			elif not selected.is_empty():
 				waypoint = world_point(selected)
@@ -831,3 +838,5 @@ func _draw() -> void:
 	if not expanded:
 		compass.rim(self)
 	compass.controls(self)
+	if expanded and coaches.opened:
+		coaches.draw(self)

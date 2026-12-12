@@ -389,6 +389,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 				break
 			}
 		}
+	} else if ticket, ok := strings.CutPrefix(c.Action, "coach:"); ok {
+		f.boardCoach(ticket)
 	} else if mode, ok := strings.CutPrefix(c.Action, "difficulty:"); ok {
 		f.setDifficulty(mode)
 	} else if choice, ok := strings.CutPrefix(c.Action, "mastery:"); ok {
@@ -564,6 +566,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)
 	f.wildFrame(&frame)
+	f.coachFrame(&frame)
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
