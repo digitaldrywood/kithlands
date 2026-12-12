@@ -1,0 +1,182 @@
+# Kithlands production checklist
+
+The complete assignment and completion rules are in [the original goal](KITHLANDS_PRODUCTION_GOAL.txt). Mark a requirement complete only after verifying the full line in a running build. Open lines include partial implementations.
+
+## Current work
+
+- Save selection and customization, interchangeable gear and item progression.
+- Next checks include browser and native reloads, all class combinations, save migration and equipment interaction.
+
+## Verification ledger
+
+- Baseline through 8d5e5ce includes nine founders and starter scenes, class poses, four costume materials, three optional headpieces and a wrist slot. These cover parts of the goal.
+
+
+## 1. Character Creation And Customization
+
+- [ ] Fully redesigned, polished character creation experience.
+- [ ] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
+- [ ] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
+- [ ] Rotatable, zoomable, animated character previews.
+- [ ] Actual class-appropriate clothing, armor and equipment.
+- [ ] Race-specific passive abilities and class restrictions.
+- [ ] Clear explanations of starting abilities and future unlocks.
+- [ ] All new characters begin at level one with basic equipment.
+- [ ] Persistent character appearance throughout gameplay.
+- [ ] Character selection, creation, management and multiple saves.
+
+## 2. Advanced Equipment And Inventory
+
+- [ ] Complete equipment interface with an interactive 3D character.
+- [ ] Individually replaceable head, shoulders, chest, cloak, wrists, gloves, belt, legs, boots, main hand, off-hand, necklaces, rings and trinkets.
+- [ ] Physically different 3D models for cloth, leather, mail and plate armor.
+- [ ] Actual visible equipment changes on every race.
+- [ ] Remove underlying armor that conflicts with equipped items.
+- [ ] Class-specific equipment proficiency and restrictions.
+- [ ] Distinct equipment models across levels and rarity tiers.
+- [ ] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
+- [ ] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
+- [ ] Meaningful equipment progression through quests, exploration, crafting, bosses and rare drops.
+
+## 3. Character And Creature Visual Quality
+
+- [ ] Push every model toward grounded, high-quality fantasy realism.
+- [ ] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
+- [ ] Replace simplistic geometry and visibly procedural shortcuts.
+- [ ] Professionally detailed enemies, bosses, NPCs and wildlife.
+- [ ] Distinct creature silhouettes and elite variants.
+- [ ] High-quality PBR materials, normal maps, roughness, lighting, shadows, environmental effects and surface detail.
+- [ ] Consistent visual quality across every playable race, equipment category and environment.
+
+## 4. Animation And Movement
+
+- [ ] Natural skeletal animation with convincing weight and timing.
+- [ ] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
+- [ ] Appropriate animations for each equipment category.
+- [ ] Foot placement, terrain adaptation and smooth transitions.
+- [ ] Animated clothing, capes, hair and accessories.
+- [ ] Eliminate visible clipping and floating equipment.
+- [ ] Creature-specific movement, attacks, reactions and deaths.
+- [ ] Movement paths, responsive controls and intelligent navigation.
+- [ ] Smooth party following, formations and individual positioning.
+
+## 5. Real-Time Combat And Class Progression
+
+- [ ] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
+- [ ] Clear enemy selection, targeting indicators and movement paths.
+- [ ] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
+- [ ] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
+- [ ] Meaningfully different class mechanics and playstyles.
+- [ ] Basic starting abilities with earned progression.
+- [ ] Unlock advanced spells, area attacks and combinations as characters level and form parties.
+- [ ] Talent trees, specialization choices and meaningful builds.
+- [ ] Enemy abilities, telegraphs, interrupts, bosses, threat, positioning and tactical encounters.
+- [ ] Balanced solo and party combat with satisfying feedback.
+
+## 6. Party And Character Management
+
+- [ ] Recruit additional playable characters through their own completed starter campaigns.
+- [ ] Persistent roster and individual character progression.
+- [ ] Individual equipment, inventories, skills and talents.
+- [ ] Party composition, formation and leadership controls.
+- [ ] Intelligent tank, healer and damage-dealer behavior.
+- [ ] Configurable companion tactics and targeting priorities.
+- [ ] Ability to issue individual orders or control the entire party.
+- [ ] Challenging encounters that reward coordinated parties.
+
+## 7. Large, Diverse And Living Worlds
+
+- [ ] Expand all nine starter homelands into substantial, explorable, culturally distinct regions.
+- [ ] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
+- [ ] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
+- [ ] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
+- [ ] Enterable buildings and detailed interiors.
+- [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
+- [ ] Day/night cycles, weather and atmospheric effects.
+- [ ] Environmental storytelling, secrets and exploration rewards.
+- [ ] Substantial world expansion beyond the existing starter areas.
+- [ ] Avoid repetitive layouts and empty decorative environments.
+
+## 8. Quests, Campaigns And Dungeons
+
+- [ ] Complete and substantial starter campaign for every race.
+- [ ] Distinct racial storylines, societies, conflicts and characters.
+- [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
+- [ ] Quest tracking, journals, objectives and map integration.
+- [ ] Authored dungeons with controlled procedural variation.
+- [ ] Multiple dungeon environments, layouts, puzzles and bosses.
+- [ ] Elite encounters, rare creatures and meaningful treasure.
+- [ ] Repeatable activities and increasingly difficult content.
+- [ ] Enough finished content for multiple hours of meaningful play.
+
+## 9. Professions, Gathering And Economy
+
+- [ ] Deep gathering, farming, mining, fishing, herbalism, blacksmithing, leatherworking, tailoring, alchemy, cooking and enchanting systems.
+- [ ] Profession progression, recipes, specialties and unlocks.
+- [ ] Visible gathering animations and recognizable resource models.
+- [ ] Resource nodes that can be discovered visually.
+- [ ] Profession-based optional resource tracking.
+- [ ] Farming plots, planting, growth, harvesting and processing.
+- [ ] Meaningful crafting chains and equipment creation.
+- [ ] Merchants, trading, pricing and a balanced economy.
+- [ ] Rare materials and valuable exploration rewards.
+
+## 10. User Interface And Quality Of Life
+
+- [ ] Cohesive, attractive fantasy interface throughout the game.
+- [ ] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
+- [ ] Circular minimap with adjustable transparency and scale.
+- [ ] Attractive, legible map icons and directional indicators.
+- [ ] Optional quest tracking, party tracking and resource tracking.
+- [ ] Enemy tracking restricted to appropriate abilities or classes.
+- [ ] Remove unnecessary permanent labels and visual clutter.
+- [ ] Responsive desktop and tablet layouts.
+- [ ] Configurable graphics, audio, controls and accessibility.
+- [ ] Clear onboarding and a complete fresh-game experience.
+
+## 11. Audio And Immersion
+
+- [ ] Original or appropriately licensed environmental ambience.
+- [ ] Regional soundscapes, weather, wildlife and settlement sounds.
+- [ ] Distinct movement, equipment, ability, crafting and UI sounds.
+- [ ] Adaptive fantasy music for exploration, combat and bosses.
+- [ ] Audio controls and polished transitions.
+
+## 12. Performance, Compression And World Streaming
+
+- [ ] Research and implement established industry practices for high-detail, low-size games.
+- [ ] Optimize meshes, texture sizes, materials, geometry, draw calls and memory consumption.
+- [ ] Use texture compression, normal-map baking, shared assets, instancing, LODs and appropriate visibility culling.
+- [ ] Implement genuine on-demand region and asset loading.
+- [ ] Separate downloadable world packs and efficient caching.
+- [ ] Avoid downloading the entire world at initial startup.
+- [ ] Preserve high-quality native Mac rendering.
+- [ ] Maintain a playable browser version wherever practical.
+- [ ] Support Android and tablet compatibility where feasible.
+- [ ] Measure frame rate, loading times, download size and memory.
+- [ ] Prioritize visual quality on desktop when platform compromises are necessary.
+
+## 13. Engineering And Production Quality
+
+- [ ] Preserve authoritative Go gameplay and save systems.
+- [ ] Preserve data-driven content and existing working features.
+- [ ] Maintain compatibility with existing saves through migrations.
+- [ ] Keep the game fully playable without paid services or an LLM.
+- [ ] Build reusable Blender and Godot asset production pipelines.
+- [ ] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
+- [ ] Maintain original game assets and recognizable artistic identity.
+- [ ] Document asset generation, architecture and development tools.
+
+## 14. Continuous Playtesting And Execution
+
+- [ ] Use multiple parallel sub-agents throughout the project.
+- [ ] Assign independent agents to art, animation, environments, combat, equipment, progression, interface and optimization.
+- [ ] Maintain a persistent implementation checklist covering every requirement in this goal.
+- [ ] Regularly launch and actually play the game.
+- [ ] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
+- [ ] Test every race, class combination and equipment category.
+- [ ] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
+- [ ] Run automated tests, data validation, balance simulations and performance checks.
+- [ ] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
+- [ ] Commit and push coherent, verified milestones.
+- [ ] Keep the newest stable playable build available in the browser panel for review and annotation.
