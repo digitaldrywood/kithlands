@@ -491,6 +491,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var arc := sin(PI * impact)
 	var dip := 0.
 	var size: Vector3 = actor._rest_scale
+	var scale_progress := impact
 	var end := Vector3.ZERO
 	var lift := .0
 	var trail := smoothstep(.21, .61, _fall)
@@ -548,16 +549,30 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(_parts.ElbowR, Vector3(-.17, 0, 0), trail)
 			_slump(_parts.Cowl, Vector3(-.16, .31, 0.), trail)
 		"slime":
-			size *= Vector3(1.34 - .16 * bounce, .15 + .13 * bounce, 1.34 - .16 * bounce)
-			_slump(_parts.Fronds, Vector3(1.21, .2, 0.), trail)
+			# Flow out on contact. The crown sinks after the rim, then
+			# recoils once before the puddle spreads to its resting width.
+			var drop := smoothstep(.135, .425, _fall)
+			var surge := sin(PI * smoothstep(.423, .665, _fall))
+			var spill := smoothstep(.435, .692, _fall)
+			var depth := 1. - .83 * drop + .27 * surge + .06 * spill
+			var wide := 1. + .42 * drop - .27 * surge - .085 * spill
+			scale_progress = drop
+			size *= Vector3(wide, depth, wide - .085 * surge)
+			_slump(_parts.Fronds, Vector3(.88 - .51 * surge, .24, -.32 * surge), trail)
+			_slump(_parts.PalpL, Vector3(-.16, -.44, -.08), buckle)
+			_slump(_parts.PalpR, Vector3(-.19, .38, .08), trail)
 		"bat":
-			end = Vector3(1.53, -.21, .02)
+			# One wing stalls. The outer wrist catches the ground first,
+			# then both wrists and the muzzle take the weight.
+			var stall := sin(PI * smoothstep(.055, .51, _fall))
+			var slap := sin(PI * smoothstep(.49, .675, _fall))
+			end = Vector3(1.53 - .1 * slap, -.21 + .05 * stall, .02 + .52 * stall)
 			final_z = -.85
 			lift = .276
 			_slump(body, Vector3.ZERO, buckle)
 			body.position = _loosened[body].origin.lerp(Vector3.ZERO, buckle)
-			_slump(_parts.WingL, Vector3(.15, .21, .62), buckle)
-			_slump(_parts.WingR, Vector3(.16, -.12, -.22), trail)
+			_slump(_parts.WingL, Vector3(.2 + .134 * slap, .1, -.64 + .98 * stall), buckle)
+			_slump(_parts.WingR, Vector3(.325, .125, .25 - .68 * slap), trail)
 			_slump(_parts.PinnaL, Vector3(-.41, 0, .05), impact)
 			_slump(_parts.PinnaR, Vector3(-.61, 0, -.12), impact)
 		"boss":
@@ -601,7 +616,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 		tilt = Quaternion.IDENTITY.slerp(tilt, impact)
 	var settle_axis := normal if _guardian or _native or _airborne else Vector3.UP
 	rig.quaternion = tilt * _start.basis.get_rotation_quaternion().slerp(end_pose, impact)
-	rig.scale = _start.basis.get_scale().lerp(size, impact)
+	rig.scale = _start.basis.get_scale().lerp(size, scale_progress)
 	rig.position = (
 		tilt
 		* (

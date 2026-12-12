@@ -15,10 +15,19 @@ const KINDS := [
 ]
 # A single planted foot can hide a hovering chest or jaw.
 const REST_CONTACTS := {
+	"bat": ["Flitter", "WingL", "WingR"],
 	"lockjaw": ["Beast", "Jaw", "ForeL", "ForeR", "HindL", "HindR", "Scull0", "Scull1"],
 	"tollkeeper":
 	[
-		"Beast", "PincerL", "PincerR", "Stilt0L", "Stilt0R", "Stilt1L", "Stilt1R", "Stilt2L", "Stilt2R"
+		"Beast",
+		"PincerL",
+		"PincerR",
+		"Stilt0L",
+		"Stilt0R",
+		"Stilt1L",
+		"Stilt1R",
+		"Stilt2L",
+		"Stilt2R"
 	]
 }
 var failures := 0
@@ -107,12 +116,21 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			for node in original:
 				if node.material_override != actor._creature._vanish:
 					_fail(actor.kind + " missed dissolve")
+		if actor.kind == "slime":
+			# Collapse, rebound and puddle are separate readable beats.
+			var shape: Vector3 = actor.rig.scale / actor._rest_scale
+			if i == 9 and (shape.y > .22 or shape.x < 1.37):
+				_fail("Gel did not spread on impact")
+			if i == 11 and (shape.y < .4 or shape.x > 1.2):
+				_fail("Gel rebound lost")
+			if i == 14 and (shape.y > .25 or shape.x < 1.3):
+				_fail("Gel not settled before release")
 		if i in [1, 2, 15, 16, 18, 19, 20]:
 			continue
 		# A moving gel may be mid-hop when interrupted.
 		if (
-			i < 11
-			and (actor.kind in ["bat", "boss", "archivist"] or (actor.kind == "slime" and moving))
+			(i < 11 and actor.kind in ["bat", "boss", "archivist"])
+			or (i < 8 and actor.kind == "slime" and moving)
 		):
 			continue
 		var contacts: Array = REST_CONTACTS.get(actor.kind, []) if i == 17 else []
@@ -126,10 +144,15 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			for v: Vector3 in samples[node]:
 				depth = minf(depth, axis.dot(v))
 			low = minf(low, depth + floor_y)
+			if actor.kind == "bat" and i == 12:
+				if node.name == &"WingL" and absf(depth + floor_y) > .01:
+					_fail("Bat missed the leading wrist")
+				if node.name == &"WingR" and depth + floor_y < .085:
+					_fail("Bat landed both wrists together")
 			if String(node.name) in contacts:
 				checked += 1
 				var gap := absf(depth + floor_y)
-				var limit := .006 if node == actor.body else .022
+				var limit := .006 if node == actor.body or actor.kind == "bat" else .022
 				if gap > limit:
 					_fail("%s %s rest gap %.4f on %s" % [actor.kind, node.name, gap, slope])
 		if checked != contacts.size():

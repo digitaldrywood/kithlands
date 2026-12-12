@@ -100,3 +100,63 @@ feet, jaw, tail supports and pincers within 22 mm. The original whole
 mesh sweep across all ten families still measures a maximum of 22.16 mm
 in motion and 3.46 mm at rest. The landing, patrol, reactions, motion and
 contacts headless checks passed on Godot 4.7.2.
+
+## Live encounters at Wheelhouse Landing and Willowbank
+
+The Mill Bat used to balance on one wing. On level ground at normal size,
+the snout and right wrist hovered about 30 and 32 mm up. The new fall
+banks out of the last flap, catches on the left wrist and folds the
+second wing down. Three local contacts now support the body. The Moss
+Jelly used to flatten while still airborne after a hop. The rim now
+lands, spreads, recoils once with the trailing fronds and settles before
+the existing dissolve. These are pose and support changes only. Neither
+effect adds a render pass or changes rewards, targeting or release time.
+
+[Live lethal frames](lethal-kTAUJ5bO.webp) · [Metal bat](metal-bat-kTAUJ5bO.webp) ·
+[Metal jelly](metal-slime-kTAUJ5bO.webp) · [Chrome bat](chrome-bat-kTAUJ5bO.webp) ·
+[Chrome jelly](chrome-slime-kTAUJ5bO.webp)
+
+The study used fresh disposable games, Godot 4.7.2 on M1 Max Metal and
+Chrome WebGL via ANGLE Metal at 1280×720. The baseline was 02049064.
+Each run issued real engage orders for `mill_bat` and `reedling`. The
+server handled travel, combat and defeat. The first image is the normal
+camera at the lethal snapshot before the next frame, so the old targeting
+chevron can still appear. The fixture paused the world and stepped the
+same actor through 0, 22, 39, 51, 62, 72, 84 and 100% of the 860 ms fall.
+Crops show the same camera offsets and elapsed times in separate fights.
+The patrol locations, initial wing phase and ambient effects vary. These
+are pose checks, not a real-time frame rate test. No Android device was
+tested.
+
+Both renderers show the jelly contracting inward and lifting its leafy crown
+between 39 and 51%. The bat folds its wings closer to its flanks between
+51 and 72%. Chrome makes that final silhouette harder to read over the
+shadow on the road. The amber release is distinct in both paths.
+
+The revised landing test reported 62 failed checks against the original
+implementation and zero across the same 120 trajectories after the edit.
+This counts assertions, not affected enemies. It checks the bat's first
+contact and the lift of its other wrist at 60%, then the snout and both
+wrists within 6 mm at rest. Gel clearance now starts at 40% even for a
+moving attack. It also checks distinct compression, rebound and final
+spread. Worst absolute sampled clearance across the ten families was
+22.16 mm during the fall and 3.70 mm at rest.
+
+For a repeat, in a disposable archive of the project only, copy
+`scripts/field_death_study.gd` to `scripts/field_profile.gd`. Set
+`FIELD_BENCHMARK=1 FIELD_PROFILE=1 PROFILE_OUT="$out/demo"` for
+`scripts/expedition.command mac --resolution 1280x720 --audio-driver Dummy`
+with an absolute output directory. For WebGL use a separate FIELD_PORT
+and `FIELD_PROFILE=1 scripts/expedition.command build`. Serve that build
+with a new temporary save and the generated server on an OS-assigned
+local port. In a temporary copy of `client/e2e/expedition-benchmark.mjs`
+match `(bat|slime)(field|[0-9]+)` instead of the place names and clean
+suffix, require 18 screenshots and allow 210 seconds. Preserve the timing
+build check. Native shutdown uses the same mixer cleanup as the profile
+tour. Both native comparison runs exited without leaked resources after
+the initial capture harness was corrected to await that cleanup.
+
+The landing, reactions, motion, bank, highlight, contacts and patrol tests
+passed with the headless command above. The two client suites
+`battle_contact_fx` and `battle_action_playback` passed 12 tests in total.
+The Vite build passed with the chunk size advisory.

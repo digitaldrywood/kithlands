@@ -52,8 +52,10 @@ const TOUCH := {
 	{
 		"Beast": [Vector3(0, -.34, .15)],
 		"Jaw": [Vector3(.120, -.074, .77), Vector3(.229, -.061, .662)],
-		"HindL": [Vector3(-.222, -.406, -.065), Vector3(-.406, -.415, -.061), Vector3(-.324, -.398, .140)],
-		"HindR": [Vector3(.240, -.415, -.061), Vector3(.388, -.415, -.055), Vector3(.324, -.398, .140)],
+		"HindL":
+		[Vector3(-.222, -.406, -.065), Vector3(-.406, -.415, -.061), Vector3(-.324, -.398, .140)],
+		"HindR":
+		[Vector3(.240, -.415, -.061), Vector3(.388, -.415, -.055), Vector3(.324, -.398, .140)],
 		"Scull0": [Vector3(0, -.318, -.230)],
 		"Scull1": [Vector3(0, -.222, -.212)],
 		"ForeL": [Vector3(-.406, -.415, .127), Vector3(-.216, -.398, .302)],
@@ -67,7 +69,12 @@ const TOUCH := {
 		"Beast": [Vector3(.654, -.715, -.779)]
 	},
 	"boss": {"Beast": [Vector3(0, -.672, -.376)], "HindwingR": [Vector3(1.092, -1.213, -.343)]},
-	"bat": {"WingL": [Vector3(-.428, .446, .195), Vector3(-.43, .351, .192)]},
+	"bat":
+	{
+		"Flitter": [Vector3(-.024, 1.153, .299), Vector3(.024, 1.153, .299)],
+		"WingL": [Vector3(-.428, .446, .195), Vector3(-.43, .351, .192)],
+		"WingR": [Vector3(.427, .446, .195), Vector3(.43, .351, .192)]
+	},
 	"slime":
 	{"Beast": [Vector3(.53, 0, 0), Vector3(-.53, 0, 0), Vector3(0, 0, .5), Vector3(0, 0, -.5)]}
 }
@@ -101,7 +108,9 @@ func follow(actor: Node3D, progress: float, impact: float, airborne: bool) -> vo
 	if is_finite(low):
 		# Keep flight and hopping arcs intact until they reach the ground.
 		var contact := smoothstep(.015, .13, progress)
-		if low > 0. and (airborne or actor.kind == "slime"):
+		if low > 0. and actor.kind == "slime":
+			contact = smoothstep(.21, .403, progress)
+		elif low > 0. and airborne:
 			contact = smoothstep(.46, .56, progress)
 		actor.rig.position -= normal * (low + .003) * contact
 	# Move the soft contact under the displaced chest, including a side roll
