@@ -575,7 +575,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 		if trained && before > target.HP {
 			switch trait {
 			case "leech":
-				f.heal(tank, tank, min(before-target.HP, a.Amount))
+				f.restoreHealth(tank, tank, min(before-target.HP, a.Amount), true)
 			case "ward":
 				f.Shield = max(f.Shield, a.Seconds)
 			}
@@ -589,7 +589,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 	case "leech":
 		amount := target.HP
 		f.hit(target, tank, 10+f.power(), "slash")
-		f.heal(tank, tank, (amount-target.HP)/3+int(f.talent(tank, "siphon")))
+		f.restoreHealth(tank, tank, (amount-target.HP)/3+int(f.talent(tank, "siphon")), true)
 	default:
 		for j := range f.Foes {
 			e := &f.Foes[j]

@@ -322,6 +322,12 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 }
 
 func (f *fieldSession) heal(source, target, amount int) {
+	f.restoreHealth(source, target, amount, false)
+}
+
+// Recovery and life drain still show the healing amount. They don't
+// represent a second action by the actor.
+func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
@@ -335,7 +341,7 @@ func (f *fieldSession) heal(source, target, amount int) {
 	}
 	event := f.aid(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
-		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend"})
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
 	}
 }
 
@@ -674,7 +680,7 @@ func (f *fieldSession) fight(dt float64) {
 	}
 	if f.Recovery > 4 {
 		for i := range f.Progress.Size {
-			f.heal(i, i, 2)
+			f.restoreHealth(i, i, 2, true)
 		}
 		f.Recovery = 3
 	}

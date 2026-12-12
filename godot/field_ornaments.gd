@@ -1,6 +1,11 @@
 extends "res://field_armor.gd"
 ## Slot assembly and animated extremities.
 
+const BOOK_TILT := Vector3(.26, -.24, .26)
+const BOOK_OFFSET := Vector3(-.049, .012, .081)
+const SHIELD_TILT := Vector3(.22, -.63, .04)
+const SHIELD_OFFSET := Vector3(-.098, .043, .15)
+
 
 static func palette(item: Dictionary, fallback: Color) -> Array[Color]:
 	var swatch: Array = LIVERIES.get(item.get("set_name", ""), [])
@@ -425,10 +430,17 @@ func _shield() -> void:
 			_gem(a * .94 + Z * .016, X * .023, UP * .033, Z * .011, trim)
 		_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
 	_emblem(Z * .113, .074)
-	_wand(-Z * .17, Z * .01, .029, HIDE, .0)
+	_shield_back()
 
 
 func _grimoire() -> void:
+	# A sewn hand loop connects the back cover to the closed palm.
+	var hold := -(Basis.from_euler(BOOK_TILT).inverse() * BOOK_OFFSET)
+	_wand(hold - UP * .073, hold + UP * .073, .016, HIDE, .0)
+	for side: float in [-1., 1.]:
+		var seam := X * hold.x + UP * .106 * side - Z * .043
+		_wand(hold + UP * .073 * side, seam, .016, HIDE, .0)
+		_gem(seam, X * .022, UP * .023, Z * .009, trim)
 	for z: float in [-.043, .043]:
 		var center := Z * z
 		_quad(
@@ -529,6 +541,23 @@ func _disc(form: String) -> void:
 		if eclipse:
 			_wand(a * .173 + Z * .053, b * .173 + Z * .053, .013, trim)
 	_emblem(Z * .097, radius * .31)
+	_shield_back(frost)
+
+
+func _shield_back(small := false) -> void:
+	# The boss stands proud of the wrist. Bring its leather grip back to
+	# the shared palm centre, even as the elbow and forearm turn in a brace.
+	var hold := (
+		Vector3.ZERO if small else -(Basis.from_euler(SHIELD_TILT).inverse() * SHIELD_OFFSET)
+	)
+	var wing := .084 if small else .098
+	_wand(hold - UP * wing, hold + UP * wing, .021, HIDE, .04)
+	for side: float in [-1., 1.]:
+		var end := hold + UP * wing * side
+		var foot := UP * wing * side + Z * (.056 if small else .061)
+		_wand(end, foot, .016, trim, .24)
+		_wand(end, end - UP * .028 * side, .024, trim)
+		_wand(foot - Z * .021, foot + Z * .015, .034, STEEL)
 
 
 func _lantern(growing: bool) -> void:

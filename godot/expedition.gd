@@ -637,8 +637,8 @@ func play_event(hit: Dictionary) -> void:
 			source.collect(sites.get(hit.target, {}), bag)
 		feedback.gather(sites.get(hit.target, {}))
 		return
-	if source and source.visible:
-		source.attack = 1.0
+	if source and source.visible and not hit.get("passive", false):
+		source.gesture(hit.kind)
 	if not target or target.position.distance_to(center) > 18:
 		return
 	if hit.amount > 0:

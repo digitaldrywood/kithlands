@@ -24,6 +24,7 @@ var robed := false:
 
 var footing := Callable()
 var job := preload("res://field_labor.gd").new()
+var support := preload("res://field_support.gd").new()
 var engaged := false
 var charge := 0.
 var fallen := 0.
@@ -690,6 +691,7 @@ func animate(
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
 	_step_action(magic)
+	support.advance(dt, (1. - hit) * (1. - _work) * (1. - fallen), career)
 	_hurt = move_toward(_hurt, 0.0, dt * 3.35)
 	var pulse := _time * 2.47 * _style.cadence
 	var breath := sin(pulse) + 0.12 * sin(2.0 * pulse)
@@ -724,6 +726,7 @@ func animate(
 	posture.y += shift * .043 - _counter * (.63 + mass * .37)
 	posture.z += alert * sin(pulse * 1.32) * .009
 	var wind := charge * (1. - attack) * (1. - _work)
+	posture += support.spine
 	posture += Vector3(-.094, -.16 * _style.arc, -.031) * wind
 	var flinch := sin(_hurt * PI * 0.77)
 	_express(dt, attack, flinch, magic, breath)
@@ -765,7 +768,7 @@ func animate(
 		attack * clampf(posture.x * .72, -.04, .19) - flinch * 0.122
 	)
 	offset.x += weight_shift - _bank * _move * .21
-	offset += job.hips * _work
+	offset += job.hips * _work + support.hips
 	offset += _plant * Vector3(.036 * _step_side, -.038, _step_length * .33)
 	# The knees yield before the body tips. Curl the upper body, then settle.
 	lean += .51 * fallen
@@ -815,7 +818,14 @@ func animate(
 	_rotation(
 		"Cowl",
 		Vector3(
-			-lean * 0.53 + job.look * _work + breath * 0.019 + .13 * flinch - .074 * sweep,
+			(
+				-lean * 0.53
+				+ support.nod
+				+ job.look * _work
+				+ breath * 0.019
+				+ .13 * flinch
+				- .074 * sweep
+			),
 			(
 				-twist * 0.68
 				+ sin(_time * 0.83) * relaxed * .047
@@ -919,8 +929,20 @@ func animate(
 			follow += .072 * _move * sin(beat - .7)
 		follow += sign_side * (alert * .066 + _counter * .24 + shift * .053)
 		var grip := lerpf(follow, job.grip if lead else 0., _work)
+		if support.weight > 0.:
+			var arm_pose := support.lead if lead else support.free
+			arm = lerpf(arm, arm_pose.x, support.weight)
+			elbow = lerpf(elbow, arm_pose.y, support.weight)
+			spread = lerpf(spread, arm_pose.z, support.weight)
+			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
+			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
-		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, grip))
+		var wrist := Vector3(elbow, sign_side * attack * .21, grip)
+		if not lead and support.weight > 0.:
+			# Turn around the bent forearm, keeping the wrist over its grip.
+			var axis := Basis(Vector3.UP, support.pronation * support.weight)
+			wrist = (Basis.from_euler(wrist) * axis).get_euler()
+		_rotation("Wrist" + side, wrist)
 	if volley and volley.active:
 		volley.solve(self, swing_clock, (1. - _work) * (1. - fallen))
 
@@ -953,6 +975,7 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 		open += attack * .76
 	else:
 		open -= attack * .33
+	open = lerpf(open, support.release, support.weight)
 	if _hand.get_node_or_null("FittedOffHand") and _hand.get_node("FittedOffHand").visible:
 		open = 0.
 	if volley and volley.active and swing_clock > 0. and _work < .1:

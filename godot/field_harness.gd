@@ -145,11 +145,14 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 	_left.position = Vector3(-.024, -.323, .132)
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank":
-		_left.position += Vector3(-.098, .043, .15)
-		_left.rotation = Vector3(.22, -.63, .04)
-	elif role == "Healer":
-		_left.position += Vector3(-.049, .012, .081)
-		_left.rotation = Vector3(.26, -.24, .26)
+		_left.position += SMITH.SHIELD_OFFSET
+		_left.rotation = SMITH.SHIELD_TILT
+	elif (
+		role == "Healer"
+		and items.get("off_hand", {}).get("form", "") not in ["Briarhook", "Tideflask"]
+	):
+		_left.position += SMITH.BOOK_OFFSET
+		_left.rotation = SMITH.BOOK_TILT
 	for anchor in _anchors:
 		var pin: MeshInstance3D = anchor.node
 		var item: Dictionary = items.get(anchor.slot, {})

@@ -263,6 +263,16 @@ func _site_position(site: Dictionary) -> Vector3:
 	return Vector3(site.x, position.y, site.z)
 
 
+func gesture(event: String) -> void:
+	if event == "technique":
+		# Secondary combat labels arrive alongside the actual action.
+		return
+	if bones and event in ["mend", "guard"]:
+		bones.support.start(event == "guard")
+	else:
+		attack = 1.
+
+
 func channel(id: String, site: Dictionary, casting: bool) -> void:
 	_charge = casting
 	if id and id != _channel:

@@ -171,6 +171,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	Passive  bool    `json:"passive,omitempty"`
 	Label    string  `json:"label,omitempty"`
 	X        float64 `json:"x"`
 	Z        float64 `json:"z"`
