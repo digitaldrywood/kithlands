@@ -312,7 +312,7 @@ func _requirement(s: Dictionary) -> String:
 
 func notify(message: String) -> void:
 	toast = message
-	toast_left = 3.4
+	toast_left = clampf(message.length() * .055, 3.4, 9.)
 	sheet.queue_redraw()
 
 
@@ -981,15 +981,7 @@ func _paint() -> void:
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	if toast_left > 0 and toast and hovered < 0:
-		var r := Rect2(w * 0.5 - 282, h - 190, 564, 30)
-		if w < 940:
-			r.position.y -= 128 + options.size() * 49
-		var lines := _lines(toast, r.size.x, 16)
-		if lines[1]:
-			r.position.y -= 17
-		_text(r, lines[0], 16, GOLD)
-		r.position.y += 20
-		_text(r, lines[1], 16, GOLD)
+		FOCUS.draw_notice(self)
 
 	preload("res://amber_court.gd").guide(self, w)
 	if reward_left > 0 and hovered < 0:

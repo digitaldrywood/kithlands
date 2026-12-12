@@ -118,3 +118,32 @@ static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> 
 		var flag := Rect2(x + 5, y + 17, 54, 30)
 		hud._box(flag, Color.WHITE, Color("812112"))
 		hud._text(flag, "MOVE", 15, Color.WHITE)
+
+
+# Leave the centre of a fight clear. In landscape a second reward panel
+# occupies the lower left, while portrait stacks the action buttons below.
+static func draw_notice(hud) -> void:
+	var size: Vector2 = hud.sheet.size
+	var bottom := size.y - 162.
+	var width := minf(630., size.x - 52.)
+	if size.x < 940:
+		bottom -= 128 + hud.options.size() * 49
+	elif hud.reward_left > 0 and not hud.touch:
+		width = minf(width, size.x - 710.)
+	var font: Font = hud.font
+	var text: String = hud.toast
+	var lines := PackedStringArray()
+	var widest := 0.
+	while text and lines.size() < 3:
+		var pair: PackedStringArray = hud._lines(text, width, 16)
+		var line := pair[0] if lines.size() < 2 else text
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		lines.append(line)
+		text = pair[1]
+	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
+	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
+	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
+	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
+	for line in lines:
+		hud._text(row, line, 16, hud.GOLD)
+		row.position.y += 21
