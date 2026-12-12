@@ -37,3 +37,13 @@ go test . -run '^Test(NinthLock|PartyBattleFixture|ProfileTarget)' -count=1
 [Desktop briefing](briefing.webp) and [portrait briefing](briefing-touch.webp) on the December 12 browser export. The launcher adds `#drill` to the boss URL. Campaign and practice keep their direct launch. The briefing defers engine startup and the loading timeout until the player is ready. It does not pause an already running fight.
 
 Replayed `node client/e2e/expedition-party-battle.mjs 19732 --brief` and again with `--touch`. The test checks for an empty game response trace before pressing Enter or tapping, then follows the same handoff sequence through the boss defeat and Normal switch. Inspected client/tmp/party-battle-NhISPU/brief.png and client/tmp/party-battle-s0dPMs/brief.png. Both runs passed. The in-app tab at 19733 uses its own copy of the fixture.
+
+## Compare saved orders
+
+Choose a hero in Party orders. The lines under Edit Normal and Edit Boss show the saved thresholds, mana reserve for offensive skills and cooldown policy. The role determines the first value. For a tank this is guard health, for a healer it is healing priority, and for a damage dealer it is the threat cap or the disabled action. Tap either summary to open its editor.
+
+[Normal and Boss on Mira](target-normal.webp) · [After copying Normal to Boss](saved-pair-portrait.webp) · [Rook on Metal](compare-rook.webp)
+
+- `godot --headless --path godot --script "$PWD/scripts/field_profile_summary_test.gd" --quit-after 4` measured 263 units at the widest against a 280-unit portrait column. Draft changes do not change the preview.
+- `node client/e2e/expedition-party.mjs 19735` used client/tmp/party-orders-8Du5ke. Confirmed both summaries show 60%, 40 MP and Save burst after copying while the healer remained on Auto. Checked undo, reload and rotation.
+- A Metal trial during the native export logged texture UID fallback warnings. Repeated after export with a private copy of practice.json. The clean run produced client/tmp/breaker-1797105349812/final/orders-{alden,rook,mira}.png with no warnings. The app tour used a separate level-one character.

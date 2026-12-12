@@ -271,6 +271,11 @@ try {
     );
     assert.deepEqual(copied.party[2].tactic.boss, end.party[2].tactic.normal);
     assert.equal(copied.party[2].tactic.switch, "auto");
+    await shot("saved-pair");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("saved-pair-portrait");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
     // F8 pauses the normal step loop. Wait on the shelf response instead.
     async function shelf() {
       const listed = page.waitForResponse(

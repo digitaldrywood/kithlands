@@ -79,6 +79,10 @@ func _process(delta: float) -> void:
 				)
 				+ str(member.hp <= 0)
 			)
+			if member.hero_id == selected and not profiles.hero and member.tactic.has("normal"):
+				# Save returns asynchronously and may leave the active mode unchanged.
+				for slot in ["normal", "boss"]:
+					key += profiles.summary(member.role, member.tactic[slot])
 		if key != signature:
 			signature = key
 			refresh()
@@ -111,7 +115,7 @@ func _button(title: String, rect: Rect2, action: Callable) -> Button:
 	return b
 
 
-func _label(title: String, rect: Rect2, pt: int) -> void:
+func _label(title: String, rect: Rect2, pt: int) -> Label:
 	var label := Label.new()
 	page.add_child(label)
 	label.clip_text = true
@@ -127,6 +131,7 @@ func _label(title: String, rect: Rect2, pt: int) -> void:
 	label.text = title
 	if pt >= 30:
 		Folio.heading(label)
+	return label
 
 
 func _choice(b: Button, active: bool) -> void:
@@ -267,12 +272,14 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		_card(label, _row(i, 4, y, 45), _switch.bind(m.hero_id, slots[i]), mode == slots[i])
 	for i in 2:
 		var slot: String = ["normal", "boss"][i]
-		_card(
-			"Edit " + slot.capitalize(),
-			_row(i, 2, y + 53, 45),
-			profiles.edit.bind(self, m, slot),
-			false
-		)
+		var rect := _row(i, 2, y + 53, 45)
+		var card := _card("", rect, profiles.edit.bind(self, m, slot), false)
+		card.tooltip_text = "Edit " + slot.capitalize()
+		var top := Rect2(rect.position, Vector2(rect.size.x, 23))
+		var bottom := Rect2(rect.position + Vector2(0, 22), Vector2(rect.size.x, 21))
+		_label(card.tooltip_text, top, 16)
+		var detail := _label(profiles.summary(m.role, m.tactic[slot]), bottom, 13 if tall else 15)
+		detail.add_theme_color_override("font_color", Color("c1dcea"))
 	var reason: String = m.tactic.get("reason", "")
 	if leading:
 		var swap := (
@@ -285,7 +292,7 @@ func _quick(m: Dictionary, leading: bool) -> void:
 			16
 		)
 		return
-	elif mode == "auto":
+	if mode == "auto":
 		reason = m.tactic.active.capitalize() + "   ·   " + reason
 	_label(reason, Rect2(0, y + 100, w, 48 if tall else 23), 16)
 
@@ -452,12 +459,11 @@ func handle_key(event: InputEventKey) -> bool:
 			var i := event.keycode - KEY_F1
 			if i < game.state.party.size() and game.state.party[i].hp > 0:
 				_lead(i)
-			return true
-		if event.keycode == KEY_ESCAPE and profiles.hero != "":
-			profiles.close()
-			return true
-		if event.keycode == KEY_ESCAPE:
-			toggle()
+		elif event.keycode == KEY_ESCAPE:
+			if profiles.hero != "":
+				profiles.close()
+			else:
+				toggle()
 		return true
 	if event.keycode == KEY_ESCAPE and pending:
 		cancel()

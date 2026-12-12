@@ -1,5 +1,11 @@
 # Play the December 12 expedition
 
+## December 12 · compare two profiles
+
+[Compare orders at camp](http://127.0.0.1:19737/) and [practice handoffs in a boss fight](http://127.0.0.1:19733/#drill). These are separate saves. The camp is newer and adds [two saved plan summaries](proofs/expedition-party/README.md#compare-saved-orders) plus [improved slope contact](proofs/expedition-motion/README.md). Open **T** and select Mira or Rook.
+
+[Browser launchers](../client/tmp/Kithlands-Browser-YxWbC2Ho) and the [Mac app](../client/tmp/expedition-19736/Kithlands.app) include both updates. The three Brotli web startup files total 32,795,154 bytes before additional region packs. The Mac app occupies 176 MiB and passed local ad hoc signature verification and the isolated level-one founder tour. The Android package below predates these two updates.
+
 ## December 12 · control handoff rehearsal
 
 - [Boss drill](http://127.0.0.1:19733/#drill) opens at a briefing. Select **Enter the fight** when ready. Try F3 for the healer and F1 for the tank. Watch Rook resume his Boss order after F2 then F1. The fight runs in real time.

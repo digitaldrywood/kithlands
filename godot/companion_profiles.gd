@@ -1,19 +1,35 @@
 extends RefCounted
 ## The server owns tactics and their validity. Changes stay local until Save.
-var panel
-var hero := ""
-var slot := ""
-var draft := {}
-var previous := {}
-var mode := ""
 const MODES := {"auto": "Auto", "normal": "Normal", "boss": "Boss"}
-const SPENDING := {"ready": "When ready", "burst": "Save burst", "boss": "Boss only", "hold": "Hold"}
+const SPENDING := {
+	"ready": "When ready", "burst": "Save burst", "boss": "Boss only", "hold": "Hold"
+}
 const SPENDING_HINTS := {
 	"ready": "Use special skills when their conditions are met",
 	"burst": "Save burst for bosses. Still heal, guard and interrupt.",
 	"boss": "Save all special skills for bosses, including heals",
 	"hold": "Only use special skills on your command",
 }
+var panel
+var hero := ""
+var slot := ""
+var draft := {}
+var previous := {}
+var mode := ""
+
+
+# Compare the two saved plans without opening either editor. Keep the
+# preview independent of the unsaved draft and of direct target overrides.
+func summary(role: String, plan: Dictionary) -> String:
+	var rule := "Damage off"
+	if role == "Healer":
+		rule = "Heal %d%%" % int(plan.heal)
+	elif role == "Tank":
+		rule = "Guard %d%%" % int(plan.heal)
+	elif plan.damage:
+		rule = "Threat %d%%" % int(plan.threat) if plan.avoid else "No threat cap"
+	var reserve := "Keep %d MP" % int(plan.mana)
+	return " · ".join([rule, reserve, SPENDING[plan.cooldowns]])
 
 
 func edit(owner: Node, member: Dictionary, which: String) -> void:
