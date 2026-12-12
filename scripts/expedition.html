@@ -67,7 +67,15 @@ function failed(error) {
     retry.hidden = false;
 }
 try {
-    const engine = new Engine($GODOT_CONFIG);
+    // The local server stamps these two names for immutable HTTP caching.
+    // A static export still runs with Godot's original names.
+    const executable = 'index', mainPack = 'index.pck';
+    const config = $GODOT_CONFIG;
+    config.executable = executable;
+    config.mainPack = mainPack;
+    config.fileSizes[executable + '.wasm'] = config.fileSizes['index.wasm'];
+    config.fileSizes[mainPack] = config.fileSizes['index.pck'];
+    const engine = new Engine(config);
     const missing = Engine.getMissingFeatures({threads:false});
     if (missing.length) throw Error(missing.join(', '));
     engine.startGame({
