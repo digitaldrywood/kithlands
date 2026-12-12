@@ -49,8 +49,25 @@ func ingredients(bag, e: Dictionary) -> String:
 			line += "   [color=#8dd9ec][url=%s]Recipe[/url][/color]" % note.recipe
 		elif not enough:
 			line += "   [color=#bbcada]%s[/color]" % note.hint
+		if note.get("plate"):
+			line = _plate(note, 42) + line
 		parts.append(line)
 	return "\n".join(parts)
+
+
+func _plate(note: Dictionary, side: int) -> String:
+	return "[img=%dx%d]res://specimens/%s.webp[/img]   " % [side, side, note.plate]
+
+
+func _samples(trade: String, lines: PackedStringArray) -> void:
+	var samples := PackedStringArray()
+	for note in notes.values():
+		if note.get("trade") == trade:
+			samples.append(_plate(note, 70) + note.name)
+	if not samples.is_empty():
+		lines.append("[color=#f3ce87]In the field[/color]")
+		lines.append("Use the gathering filter on your compass to search by sight.")
+		lines.append("\n".join(samples))
 
 
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
@@ -62,6 +79,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				bag._action(prefix + "maker", "Train Maker")
 			if e.path != "Broker":
 				bag._alternate(prefix + "broker", "Train Broker")
+		_samples(e.name, lines)
 		lines.append("[color=#f3ce87]Recipes[/color]")
 		for recipe in bag._array("recipes"):
 			if recipe.profession == e.name:

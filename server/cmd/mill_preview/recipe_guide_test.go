@@ -22,6 +22,12 @@ func TestRecipeGuide(t *testing.T) {
 			t.Errorf("wrong specimen %s for %s", src, id)
 		}
 	}
+	for site, node := range f.economy.Nodes {
+		note := w.Notes[node.Item]
+		if _, remote := w.Specimens[site]; !remote && (note.Plate != site || note.Trade != node.Profession) {
+			t.Errorf("missing %s field plate for %s", node.Profession, node.Item)
+		}
+	}
 	for _, r := range f.economy.Recipes {
 		for id := range r.Needs {
 			note := w.Notes[id]

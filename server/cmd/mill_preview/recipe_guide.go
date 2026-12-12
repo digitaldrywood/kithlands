@@ -10,6 +10,8 @@ import (
 // find an ingredient without exposing resource locations or bypassing tracking.
 type materialNote struct {
 	Name   string `json:"name"`
+	Plate  string `json:"plate,omitempty"`
+	Trade  string `json:"trade,omitempty"`
 	Hint   string `json:"hint"`
 	Recipe string `json:"recipe,omitempty"`
 }
@@ -29,9 +31,12 @@ func (f *fieldSession) recipeGuide() error {
 			m := f.material(id)
 			note := materialNote{Name: m.Name}
 			var sources []string
-			for _, n := range e.Nodes {
+			for site, n := range e.Nodes {
 				if n.Item == id {
 					sources = append(sources, n.Profession)
+					if note.Plate == "" || site < note.Plate {
+						note.Plate, note.Trade = site, n.Profession
+					}
 				}
 			}
 			for _, seed := range e.Seeds {
