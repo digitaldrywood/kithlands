@@ -285,10 +285,10 @@ func (f *fieldSession) heal(source, target, amount int) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
+	amount += f.hero(f.Lineup[source]).Passive.Healing
 	if source == f.roleIndex(healer) {
 		p, _, _ := f.bonus(source)
 		amount += p / 2
-		amount += f.hero(f.Lineup[source]).Passive.Healing
 		if amount > 2 {
 			amount = f.healingImpact(source, target, amount)
 		}
