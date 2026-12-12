@@ -56,6 +56,7 @@ type fieldRecipe struct {
 	Project      *projectCard `json:"project,omitempty"`
 	Lot          *guildLot    `json:"lot,omitempty"`
 	fittedOutput *fieldItem
+	lesson       *hollowLesson
 	Description  string         `json:"description,omitempty"`
 	Quality      int            `json:"quality,omitempty"`
 	StationName  string         `json:"station_name"`
@@ -469,6 +470,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 				}
 			}
 		}
+		if f.knowsLesson(r) {
+			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	f.guideWorkshop(v)
@@ -765,6 +769,10 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		}
 	}
 	f.practice(r.Profession, 2)
+	if f.knowsLesson(r) {
+		f.Trades[r.Profession]++
+		s.Message += " • +1 " + r.Profession + " XP from " + r.lesson.source
+	}
 	f.questItem("craft:"+r.ID, 1)
 	f.projectGrant(r.Profession, r.ID)
 	if p := f.economy.Projects[r.Profession]; r.ID == p.Recipe.ID && f.Marks["craft:"+r.ID] == 1 {
@@ -778,9 +786,12 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 	s := &f.Progress
 	switch {
 	case site.Kind == "chest":
+		if f.Refill[site.ID] != 0 {
+			return false
+		}
 		f.Refill[site.ID] = 1
 		f.Gold += 18
-		s.Message = "+18 gold • " + f.rollGear("", 2)
+		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.rollGear("", 2)
 		f.questItem("chest", 1)
 	case site.Kind == "merchant":
 		s.Message = site.Name + " • Open your satchel to trade."

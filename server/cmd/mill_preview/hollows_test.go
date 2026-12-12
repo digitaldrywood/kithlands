@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -29,7 +30,25 @@ func TestHomelandHollows(t *testing.T) {
 			if c.f.Refill[key] <= c.f.Elapsed || c.f.Refill[d.Detour.Hollow.Source] != 0 {
 				c.fail("harvest or cooldown")
 			}
+			lesson := d.Detour.Hollow.Lesson
+			recipe := hollowRecipe(t, c.f, lesson.Recipe)
+			if strings.Contains(recipe.Description, lesson.Note) {
+				c.fail("revealed undiscovered lesson")
+			}
+			before := map[string]int{}
+			for id := range recipe.Needs {
+				before[id] = c.f.count(id)
+			}
+			gear, gold := len(c.f.Equipment), c.f.Gold
 			c.visit(box)
+			if !strings.Contains(c.v.Message, lesson.Label) || c.f.Gold != gold+18 || len(c.f.Equipment) != gear+1 {
+				c.fail("reward receipt")
+			}
+			for id, n := range recipe.Needs {
+				if c.f.count(id) != before[id]+n {
+					c.fail("incorrect bundle for " + id)
+				}
+			}
 			if c.f.Refill[box] != 1 || c.f.Chapters[d.ID] != 0 {
 				c.fail("missing treasure or story changed")
 			}
@@ -44,7 +63,94 @@ func TestHomelandHollows(t *testing.T) {
 			if _, ok := f.siteAction(chest); ok || f.anchor().dist(chest.point) > 2.3 || f.Refill[key] != c.f.Refill[key] {
 				t.Fatal("hollow progress lost")
 			}
-			t.Logf("%s walked %.1fm", d.Detour.Hollow.Name, c.walked)
+			if f.useFacility(chest, "") || f.Gold != gold+18 || len(f.Equipment) != gear+1 {
+				t.Fatal("duplicate treasure")
+			}
+			c.f = f
+			c.visit("bench_" + d.ID)
+			r := hollowRecipe(t, f, lesson.Recipe)
+			if !r.CanMake || !strings.Contains(r.Description, lesson.Note) {
+				c.fail("lesson unavailable after reload")
+			}
+			xp := f.Trades[r.Profession]
+			gain := f.practiceXP(r.Profession, 2) + 1
+			c.tick("make:" + r.ID)
+			if f.Trades[r.Profession] != xp+gain || !strings.Contains(c.v.Message, d.Detour.Hollow.Cache) {
+				c.fail("missing lesson bonus")
+			}
+			for id, n := range before {
+				if f.count(id) != n {
+					c.fail("wrong cost for " + id)
+				}
+			}
+			t.Logf("%s walked %.1fm • %s", d.Detour.Hollow.Name, c.walked, c.v.Message)
 		})
 	}
+}
+
+func hollowRecipe(t *testing.T, f *fieldSession, id string) fieldRecipe {
+	t.Helper()
+	for _, r := range f.frame(false).Recipes {
+		if r.ID == id {
+			return r
+		}
+	}
+	t.Fatalf("missing recipe %s", id)
+	return fieldRecipe{}
+}
+
+func TestHollowLessonRetroactive(t *testing.T) {
+	f := fresh(t)
+	pulse(f, fieldCommand{Action: "story:" + f.storyDefs[0].ID})
+	d := f.storyDefs[0]
+	h := d.Detour.Hollow
+	f.Refill[hollowChest(d.ID)] = 1 // Only the pre-lesson opened flag exists.
+	save := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := hollowRecipe(t, g, h.Lesson.Recipe)
+	if !strings.Contains(r.Description, h.Lesson.Note) || g.Gold != f.Gold || len(g.Equipment) != len(f.Equipment) {
+		t.Fatal("legacy unlock or duplicate reward")
+	}
+	for id := range r.Needs {
+		if f.count(id) != g.count(id) {
+			t.Fatal("replayed supplies")
+		}
+	}
+	for _, other := range g.storyDefs[1:] {
+		old := other.Detour.Hollow.Lesson
+		if strings.Contains(hollowRecipe(t, g, old.Recipe).Description, old.Note) {
+			t.Fatal("leaked other lesson")
+		}
+	}
+}
+
+func TestHollowLessonValidation(t *testing.T) {
+	f := fresh(t)
+	d := &f.storyDefs[0]
+	lesson := d.Detour.Hollow.Lesson
+	if f.bindLesson(d, &lesson) == nil {
+		t.Fatal("duplicate recipe")
+	}
+	lesson.Recipe = "missing"
+	if f.bindLesson(d, &lesson) == nil {
+		t.Fatal("unknown recipe")
+	}
+	for i := range f.economy.Recipes {
+		r := &f.economy.Recipes[i]
+		if r.lesson != nil || r.Station == d.Workshop.Station || r.Level != 1 {
+			continue
+		}
+		lesson.Recipe = r.ID
+		if f.bindLesson(d, &lesson) == nil {
+			t.Fatal("wrong workshop")
+		}
+		return
+	}
+	t.Fatal("needs nonlocal recipe")
 }

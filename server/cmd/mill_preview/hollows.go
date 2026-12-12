@@ -6,7 +6,13 @@ import (
 	"math"
 )
 
+type hollowLesson struct {
+	Recipe, Label, Note string
+	chest, source       string
+}
+
 type hollowPlan struct {
+	Lesson              hollowLesson
 	Name, Cache, Source string
 	Stop                int
 	Path                [][2]float64
@@ -62,7 +68,12 @@ func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.
 // Resolve aliases only after the base profession catalogue is loaded.
 // Each outcrop has its own persistent refill timer, like Far Roads nodes.
 func (f *fieldSession) checkHollows() error {
-	for _, d := range f.storyDefs {
+	for i := range f.storyDefs {
+		d := &f.storyDefs[i]
+		lesson := &d.Detour.Hollow.Lesson
+		if err := f.bindLesson(d, lesson); err != nil {
+			return err
+		}
 		node, ok := f.economy.Nodes[d.Detour.Hollow.Source]
 		if !ok || (node.Profession != "Farming" && node.Profession != "Herbalism") {
 			return fmt.Errorf("unknown hollow harvest for %s", d.ID)
@@ -70,4 +81,42 @@ func (f *fieldSession) checkHollows() error {
 		f.economy.Nodes[hollowNode(d.ID)] = node
 	}
 	return nil
+}
+
+// Bind once at load time so the bundle and the workshop always use the
+// same bill of materials. Each lesson must be usable locally on day one.
+func (f *fieldSession) bindLesson(d *storyDef, lesson *hollowLesson) error {
+	for i := range f.economy.Recipes {
+		r := &f.economy.Recipes[i]
+		if r.ID != lesson.Recipe {
+			continue
+		}
+		if r.lesson != nil || r.Level != 1 || r.Station != d.Workshop.Station || lesson.Label == "" || lesson.Note == "" || r.Quarry != "" || r.Project != nil {
+			return fmt.Errorf("invalid hollow lesson %s in %s", r.ID, d.ID)
+		}
+		lesson.chest = hollowChest(d.ID)
+		lesson.source = d.Detour.Hollow.Cache
+		r.lesson = lesson
+		return nil
+	}
+	return fmt.Errorf("unknown hollow recipe %s in %s", lesson.Recipe, d.ID)
+}
+
+// The permanent chest flag doubles as the lesson unlock. Old saves get
+// the benefit without replaying loot, quests or harvest discoveries.
+func (f *fieldSession) knowsLesson(r fieldRecipe) bool {
+	return r.lesson != nil && f.Refill[r.lesson.chest] == 1
+}
+
+func (f *fieldSession) hollowSupplies(id string) string {
+	for _, r := range f.economy.Recipes {
+		if r.lesson == nil || r.lesson.chest != id {
+			continue
+		}
+		for item, n := range r.Needs {
+			f.give(item, n)
+		}
+		return r.lesson.Label + " supplies · +1 XP per craft • "
+	}
+	return ""
 }
