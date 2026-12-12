@@ -1,18 +1,18 @@
-"""Anatomical variations for the nine contract elites.
+"""Anatomical variations for contract elites, chronicle guards, hunts and locks.
 
 Blender -b --factory-startup --python-exit-code 1 -P art/menagerie.py
 Only additional geometry ships. Author in rest space, export in bone space.
-Regenerate after any change to contract livery keys.
+Regenerate after any change to contract, hunt, chronicle or Ninth Lock livery.
 """
 
 import json
 import sys
-from math import cos, sin, tau, pi
+from math import cos, pi, sin, tau
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nocturnes import Piece, X, Y, Z, V, blend, emit, parts
-from reliquary import band, finish, studs, fit_cowl, NECK
+from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
+from reliquary import NECK, band, finish, fit_cowl, studs
 
 data = Path(__file__).resolve().parents[1] / "shared/field_contracts.json"
 livery = {
@@ -402,6 +402,245 @@ def guardians():
             )
 
 
+def wild_marks():
+    """Nine coats keyed by the same shared data used by field_hide.gd."""
+
+    def read(name):
+        return json.loads(data.with_name("field_" + name + ".json").read_text())
+
+    chronicles = read("chronicles")
+    hunts = {h["id"]: h for h in read("hunts")["targets"]}
+    locks = read("ninth_lock")["foes"]
+    records = {**chronicles, **hunts, **locks}
+    anchors = {
+        "Flitter": (0, 0, 0),
+        "WingL": (-0.087, 1.09, 0),
+        "WingR": (0.087, 1.09, 0),
+        "Beast": (0, 0.68, 0),
+        "Snout": (0, 0.97, 0.47),
+    }
+
+    def mount(key, joint):
+        color = records[key]["livery"]
+        if color in livery.values():
+            raise ValueError("Duplicate contract marking " + color)
+        return Piece(f"E{color}_{joint}_Still", anchors[joint])
+
+    def shard(mesh, at, direction, width, shadow, tip):
+        p, v = V(at), V(direction)
+        mesh.sweep(
+            [
+                (p, width * 0.63, width * 0.6),
+                (p + v * 0.27, width, width * 0.79),
+                (p + v * 0.77, width * 0.69, width * 0.51),
+                (p + v, 0.002, 0.002),
+            ],
+            lambda i, a, x: blend(shadow, tip, i * 0.24 + 0.16 * cos(a * 2)),
+            5,
+            1,
+        )
+
+    def petal(mesh, p, v, width, rim, root):
+        # Cup a rounded edge around the central fold.
+        edge = v.cross(Z).normalized() * width
+        prev = None
+        for t, w in [(0, 0.24), (0.45, 0.92), (0.83, 0.75), (1, 0.18)]:
+            q = p + v * t + Z * (width * (0.86 * t * t - 0.42 * t))
+            row = [
+                mesh.vert(
+                    q + edge * j * w + Z * (width * 0.38 * w * abs(j)),
+                    blend(root, rim, 0.1 + 0.51 * t + 0.25 * abs(j)),
+                )
+                for j in (-1, 0, 1)
+            ]
+            if prev:
+                for j in range(2):
+                    mesh.face(0, prev[j], prev[j + 1], row[j + 1], row[j])
+            prev = row
+
+    first = len(parts)
+    echo = mount("mira", "Flitter")
+    hush = mount("oren", "Flitter")
+    mother = mount("tomb", "Flitter")
+    crown = mount("rime_pack2", "Flitter")
+    ink = mount("lock_moth", "Flitter")
+    quarry = mount("brin", "Beast")
+    thicket = mount("kest", "Beast")
+    widow = mount("brine_pack2", "Snout")
+    keel = mount("lock_biter", "Beast")
+    for s, side in [(-1, "L"), (1, "R")]:
+        # The listening blossom opens around the ear, clear of the eyes.
+        for i in range(6):
+            a = 0.61 * i - 1.26
+            p = V((s * 0.104, 1.126 + 0.033 * i, 0.083))
+            v = V((s * 0.29 * cos(a), 0.34 * sin(a), -0.08 + 0.032 * i))
+            petal(echo, p, v, 0.092, "ece5c4", "263c31")
+            echo.lock(p + Z * 0.021, v * 0.68, Z, 0.023, "bc8558", "684133")
+        # Paired trailing moon reeds. The tassels follow the flying torso.
+        for i in range(4):
+            p = V((s * 0.042, 0.925, -0.074))
+            v = V((s * (0.14 + 0.083 * i), -0.79 + 0.128 * i, -0.394 + 0.04 * i))
+            hush.lock(p, v, Z, 0.083, "716396", "271d46")
+            hush.lock(p + Z * 0.019, v * 0.87, Z, 0.046, "b6d6de", "524586")
+        for i in range(4):
+            hush.lock(
+                (s * 0.09, 1.12 - 0.043 * i, 0.09),
+                (s * 0.146, -0.178, -0.079),
+                Z,
+                0.055,
+                "c2c7eb",
+            )
+        # Mother of Echoes. Broad folded listening cups and a split,
+        # scalloped second membrane hinged directly to each wing.
+        for i in range(5):
+            a = 0.4 * i
+            petal(
+                mother,
+                V((s * 0.084, 1.21, 0.079)),
+                V((s * (0.04 + 0.29 * sin(a)), 0.395 * cos(a), -0.21)),
+                0.104,
+                "ab7691",
+                "391729",
+            )
+        wing = mount("tomb", "Wing" + side)
+        for j, (x, y, z) in enumerate(
+            [
+                (0.246, 0.804, -0.281),
+                (0.4, 1.04, -0.15),
+                (0.55, 0.853, -0.357),
+                (0.69, 1.12, -0.11),
+                (0.834, 1.002, -0.344),
+            ]
+        ):
+            v = V((s * (0.095 + j * 0.033), -0.342 if j in (0, 3) else -0.247, -0.28))
+            p = V((s * x, y, z))
+            # Continue the veins into the wing rather than touching only
+            # the moving membrane's free edge.
+            rib = V((s * 0.498, 1.441, 0.161)).lerp(p, 0.65)
+            wing.lock(rib, p + v - rib, Z, 0.149, "954564", "301531")
+            wing.lock(rib + Z * 0.062, p + v * 0.89 - rib, Z, 0.026, "cd8975", "783657")
+        # Cloudbreak frost accretes in branching facets.
+        for i in range(3):
+            p = V((s * (0.03 + 0.041 * i), 1.242, 0.1))
+            v = V((s * (0.113 + 0.096 * i), 0.511 - 0.131 * i, -0.129))
+            shard(crown, p, v, 0.059, "244376", "eaffff")
+            shard(
+                crown,
+                p + v * 0.47,
+                v * 0.31 + V((s * 0.099, 0, 0)),
+                0.038,
+                "589aca",
+                "efffff",
+            )
+        crown.lock(
+            (s * 0.11, 1.1, 0.133), (s * 0.205, -0.111, -0.062), Z, 0.063, "83cad8"
+        )
+        # Ink moths trail two pools of dark pigment, edged in parchment.
+        stem = V((s * 0.086, 1.237, 0.135))
+        for j in range(6):
+            a = j * 0.275
+            dest = stem + V((s * 0.069 * sin(a), 0.082 * cos(a), -0.018))
+            ink.line("eabc7b", stem, dest, 0.014, 0.012, 5)
+            ink.lock(stem, (s * 0.098, -0.053, 0.014), Z, 0.032, "b990c4")
+            stem = dest
+        wing = mount("lock_moth", "Wing" + side)
+        for i in range(6):
+            p = V((s * (0.27 + 0.101 * i), 1.04 + 0.028 * i, -0.12))
+            v = V((s * (i - 2) * 0.082, -0.514 + 0.033 * (i - 2) ** 2, -0.192))
+            petal(wing, p, v, 0.121, "583668", "241829")
+            wing.lock(p + Z * 0.04, v * 0.88, Z, 0.075, "18172d", "3a2548")
+        # Fractured iron seam above a russet hunch.
+        for i in range(6):
+            z = 0.41 - i * 0.129
+            h = 1.058 - 0.035 * i
+            p = V((s * 0.114, h, z))
+            v = V(
+                (
+                    s * (0.073 + 0.03 * (i % 2)),
+                    0.47 - 0.05 * i + 0.087 * sin(i * 2.8 + s),
+                    -0.197,
+                )
+            )
+            shard(quarry, p, v, 0.162 - 0.014 * i, "422a24", "a5704f")
+            if s < 0:
+                shard(quarry, p - X * s * 0.112, v * 1.08, 0.16, "49352d", "886658")
+            quarry.lock(
+                p - X * s * 0.01,
+                (s * 0.25, -0.21, -0.19),
+                V((s, 1, 0)),
+                0.147,
+                "a8613b",
+                "3e261d",
+            )
+        # Pressed fern fronds sweep back from the runner's shoulders.
+        for i in range(3):
+            p = V((s * 0.165, 1.002 - i * 0.074, 0.362 - 0.233 * i))
+            v = V((s * (0.172 + 0.035 * i), 0.419 - 0.194 * i, -0.737))
+            thicket.line("a19950", p, p + v, 0.021, 0.008, 5)
+            for j in range(7):
+                q = p + v * (j / 7)
+                for sign in (-1, 1):
+                    thicket.lock(
+                        q,
+                        v * 0.234 + Y * sign * (0.201 - 0.019 * j),
+                        V((s, 0.32, 0.26)),
+                        0.067,
+                        "a68f47" if j > 4 else "66844b",
+                        "2d4028",
+                    )
+        # Salt-encrusted brows curve out around the cheek veils.
+        for j in range(4):
+            p = V((s * 0.12, 1.263 - j * 0.031, 0.707 - j * 0.017))
+            v = V((s * (0.292 + 0.046 * j), 0.308 - 0.094 * j, -0.299))
+            widow.lock(p, v, V((s, 0.08, 0.9)), 0.079, "b6dbde", "466c8c")
+            widow.lock(
+                p + Z * 0.032, v * 0.812, V((s, 0.09, 0.9)), 0.036, "eee1c1", "98c1c6"
+            )
+        # Brine fang and long salt-white cheek veils.
+        taper(
+            widow,
+            [
+                ((s * 0.104, 1.0, 0.958), 0.046, 0.043),
+                ((s * 0.145, 0.9, 1.027), 0.046, 0.04),
+                ((s * 0.16, 0.762, 1.071), 0.028, 0.022),
+                ((s * 0.127, 0.648, 1.126), 0.002, 0.002),
+            ],
+            "918276",
+            "fff8cb",
+            1,
+            7,
+        )
+        for j in range(8):
+            p = V((s * 0.16, 1.207 - j * 0.043, 0.71))
+            v = V((s * (0.316 - 0.027 * j), -0.53 - 0.025 * j, -0.273 + 0.047 * j))
+            widow.lock(p, v, V((s, 0.2, 0.59)), 0.089, "adc5c6", "4c7e97")
+            widow.lock(
+                p + X * s * 0.036,
+                v * 0.85,
+                V((s, 0.2, 0.59)),
+                0.035,
+                "dbdfcd",
+                "b8e9f0",
+            )
+        # A swept dark keel with weathered copper strakes.
+        for i in range(6):
+            p = V((s * 0.054, 1.064 - 0.021 * i, 0.32 - 0.138 * i))
+            v = V((s * 0.028, 0.481 - 0.061 * i, -0.605))
+            keel.lock(p, v, X * s, 0.145, "365b63", "122b38")
+            keel.lock(p + X * s * 0.072, v * 0.95, X * s, 0.031, "c79854", "643929")
+            keel.lock(
+                p + X * s * 0.076,
+                (s * 0.215, -0.24, -0.325),
+                V((s, 1, 0)),
+                0.097,
+                "3d737f",
+                "1c2b39",
+            )
+    # Piece.vert already subtracts the animated joint's bind position.
+    for mesh in parts[first:]:
+        mesh.pivot = V((0, 0, 0))
+
+
 duchess()
 collectors()
 blooms()
@@ -416,8 +655,11 @@ for p in parts:
         "Beast": (
             (0, 0.6, 0)
             if p.name.split("_")[0][1:] in [livery[k] for k in ["rook", "brin", "vara"]]
-            else (0, 0.68, 0) if p.name.startswith("E" + livery["sol"]) else (0, 0, 0)
+            else (0, 0.68, 0)
+            if p.name.startswith("E" + livery["sol"])
+            else (0, 0, 0)
         ),
     }
     p.pivot -= V(pivot[p.name.split("_")[1]])
+wild_marks()
 emit("menagerie")

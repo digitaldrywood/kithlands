@@ -10,7 +10,27 @@ Hall of Ropes and Last Watch had visible cyan feathers suspended below the bats.
 
 The two idle images had 63 fully transparent pixel rows between body and feathers at 512 × 512. The new images have no such gap across all twelve poses. The motion test now checks both vane roots against the torso mesh. It failed on all six old attachments at 0.745 m from the nearest vertex and passed at a tolerance of 0.055 m on the rebuilt asset. The extra library form received the attachment check only.
 
-## Next work in priority order
+## Follow-up on the two highest priorities
+
+![Matched bat and wolf silhouettes, poses and warning disks](crests.webp)
+
+Five flying and four ground forms gained geometry in the shared menagerie. The first two columns show the old and new outlines at the same position, camera angle and magnification within each row. The remaining columns use the revised models. The earlier sheets below preserve the original evidence.
+
+- The white listening blossom frames Echo of Briarwell. Hushwing trails paired moon reeds. The Ink moth has combed feelers and dark folded wings. Mother of Echoes has wide ear cups and divided membranes on the two wing pivots. Crown of Sleet carries branching ice.
+- Quarry Howler bears a fractured iron seam, the Thicket Runner carries swept fern leaves and Keel runner has a copper-striped dorsal fin. The Widow of the Salt Road carries salt-white brow and cheek veils plus curved fangs. Her head detail is the most subtle at impact.
+
+With the unchanged Mill Bat and Briar Wolf as controls, the 11 rows had four unique idle masks, four in pursuit, five each at tell, impact and recoil and three on collapse. The new captures have **11 distinct masks in each of the six poses**. Only the two controls match their old masks across all poses. This proves a difference in outline at the sampled view. It cannot establish recognition at a distance. In particular, the airborne bodies remain small above the warning rim.
+
+The library grew from 520,660 to 669,980 bytes. Godot’s local imported `.scn` grew from 484,993 to 607,029 bytes. These are local measurements before distribution compression. The 13 new meshes share the existing materials and add 4,500 triangles across all nine appearances. Seven appearances each mount one mesh, the other two mount three each. The 21 previous meshes retained their triangle counts.
+
+The local follow-up is in `client/tmp/trail-crests.BPF9NfqS` with `lineup.json`, the original 512 px captures and `masks.log`. Use the same native harness below to render the revised appearances as part of the full roster. The existing contract and motion checks passed. A second Blender rebuild reproduced the submitted GLB byte for byte.
+
+```sh
+python3 scripts/rebuild_field_art.py --only menagerie
+godot --headless --path "$out/game" --script "$PWD/art/check_sovereigns.gd"
+```
+
+## Original priorities before the follow-up
 
 1. **Distinguish the airborne hunts first.** Echo of Briarwell, Hushwing, Ink moth, Mother of Echoes and Crown of Sleet have identical idle outlines. All except Ink moth also match at impact. At warning distance the small body already merges into the upper arc. Give the Mother a divided trailing edge and Crown a high, forked crest. Preserve the dive silhouette. The Echo Warden's paired loops are a good reference for a shape that survives reduction.
 2. **Separate wolf posture and coat.** Quarry Howler, The Thicket Runner, Keel runner and Widow of the Salt Road match at rest and impact. Their forward bite also changes little between the two attack samples. Try a hunched shoulder, broken mane and deeper jaw opening before adding another colored collar. Saltmaw's lower tusks and the broad antlers on Hart of Ash read distinctly.

@@ -181,9 +181,10 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   check covers four face contours for each ancestry, including a spell cast
   with an empty and occupied hand. Inspect the character creator at close
   zoom after editing these models.
-- Run `art/menagerie.py` again if the livery keys in `shared/field_contracts.json`
-  change. It reads those keys and exports only geometry added to the existing
-  beast and head pivots. Include `FIELD_ELITES="$PWD/shared/field_contracts.json"`
+- Run `art/menagerie.py` again after changing livery keys in the shared
+  contracts, chronicles, hunts or Ninth Lock data. It adds geometry to
+  existing body, head and wing pivots. Compare the mounted shapes in
+  [the enemy review](proofs/expedition-enemies/README.md). Include `FIELD_ELITES="$PWD/shared/field_contracts.json"`
   and `FIELD_MOTION=1` in a visual proof run for all nine contract variants.
 - `art/council_halls.py` uses local +Z for the approach. Keep six by five
   metres clear for movement and leave two metres through the door. Placement
