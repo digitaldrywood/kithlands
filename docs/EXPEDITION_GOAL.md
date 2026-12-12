@@ -388,7 +388,7 @@ Support:
 - [x] Character management
 - [x] Multiple characters
 - [x] Save and continue
-- [ ] Clear, deliberate reset options
+- [x] Clear, deliberate reset options
 
 All new characters begin at level one.
 

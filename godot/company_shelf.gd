@@ -9,6 +9,9 @@ var direct_settings := false
 var settings := preload("res://preferences.gd").new()
 var tune := Button.new()
 var duplicate_save := Button.new()
+var fresh := Button.new()
+var empty_slot := 0
+var confirming := false
 var cards: Array = []
 var selecting_copy := false
 var destination := 0
@@ -47,6 +50,8 @@ func _ready() -> void:
 	tune.pressed.connect(_settings)
 	_button(duplicate_save, "Copy current", page)
 	duplicate_save.pressed.connect(_toggle_copy)
+	_button(fresh, "Start fresh", page)
+	fresh.pressed.connect(_fresh)
 	_label("K I T H L A N D S     /     C H R O N I C L E S", 16, 24, GOLD)
 	_label("Your adventures", 34, 59, IVORY)
 	for i in 9:
@@ -103,7 +108,7 @@ func _label(title: String, pt: int, y: int, color: Color) -> void:
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var columns := 3 if screen.x >= screen.y else 1
-	page.size = Vector2(970, 645) if columns == 3 else Vector2(530, 1090)
+	page.size = Vector2(970, 645) if columns == 3 else Vector2(530, 1146)
 	page.scale = Vector2.ONE * minf(screen.x / page.size.x, screen.y / page.size.y)
 	page.position = (screen - page.size * page.scale) * .5
 	for label in page.get_children():
@@ -116,14 +121,17 @@ func _layout() -> void:
 		rows[i].position = (
 			Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
 		)
-	note.position.y = page.size.y - 110
+	var count := 4 if columns == 3 else 2
+	var y := page.size.y - (74 if columns == 3 else 130)
+	note.position.y = y - 36
 	var back := page.get_node("Return") as Button
-	var w := minf(190, (page.size.x - 48) / 3.0)
-	var x := (page.size.x - 3 * w - 20) * .5
-	for control in [back, duplicate_save, tune]:
-		control.position = Vector2(x, page.size.y - 74)
-		control.size = Vector2(w, 46)
-		x += w + 10
+	var w := minf(190, (page.size.x - 40) / count - 10)
+	var x := (page.size.x - count * (w + 10) + 10) * .5
+	var controls := [back, fresh, duplicate_save, tune]
+	for i in controls.size():
+		controls[i].position = Vector2(x + (i % count) * (w + 10), y + floori(float(i) / count) * 56)
+		controls[i].size = Vector2(w, 46)
+
 	if cards and not loading:
 		_draw_cards()
 	settings.layout()
@@ -196,6 +204,9 @@ func _open() -> void:
 	loading = true
 	selecting_copy = false
 	destination = 0
+	confirming = false
+	fresh.disabled = true
+	fresh.text = "Start fresh"
 	duplicate_save.disabled = true
 	duplicate_save.text = "Copy current"
 	for button in rows:
@@ -241,24 +252,34 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	destination = 0
 
 
+func _fresh() -> void:
+	if loading or not empty_slot or selecting_copy:
+		return
+	if confirming:
+		_choose(empty_slot)
+		return
+	confirming = true
+	_draw_cards()
+
+
 func _toggle_copy() -> void:
 	selecting_copy = not selecting_copy
 	_draw_cards()
 
 
 func _draw_cards() -> void:
-	var has_room := false
+	empty_slot = 0
 	var can_copy := false
 	for card in cards:
 		var slot := int(card.slot)
 		var row := rows[slot - 1]
 		var prefix := "%02d   %s" % [slot, "·   CURRENT" if active == slot else ""]
 		var occupied: bool = card.has("hero")
-		row.disabled = card.get("unavailable", false) or (selecting_copy and occupied)
+		row.disabled = card.get("unavailable", false) or confirming or (selecting_copy and occupied)
 		if slot == active:
 			can_copy = occupied
-		elif not occupied and not row.disabled:
-			has_room = true
+		elif not empty_slot and not occupied and not card.get("unavailable", false):
+			empty_slot = slot
 		row.add_theme_color_override("font_color", GOLD if active == slot else IVORY)
 		if card.get("unavailable", false):
 			row.text = prefix + "\nSave unavailable"
@@ -285,27 +306,37 @@ func _draw_cards() -> void:
 		else:
 			row.text = prefix + ("\nCopy here" if selecting_copy else "\n+  Create a hero")
 	duplicate_save.text = "Cancel copy" if selecting_copy else "Copy current"
-	duplicate_save.disabled = not can_copy or not has_room
-	if selecting_copy:
+	duplicate_save.disabled = confirming or not can_copy or not empty_slot
+	fresh.disabled = selecting_copy or not empty_slot or not can_copy
+	fresh.text = "Confirm slot %02d" % empty_slot if confirming else "Start fresh"
+	if confirming:
+		note.text = "Start at level 1 in %02d? Slot %02d stays saved." % [empty_slot, active]
+	elif selecting_copy:
 		note.text = "Choose an empty slot for a copy of %02d." % active
+	elif not empty_slot and can_copy:
+		note.text = "All slots in use. Fresh starts need an empty slot."
 	else:
 		note.text = "Each adventure has its own party, quests and inventory."
 
 
 func _inspect(index: int) -> void:
-	if loading or selecting_copy or index >= cards.size():
+	if loading or selecting_copy or confirming or index >= cards.size():
 		return
 	if cards[index].get("objective", ""):
 		note.text = cards[index].objective
 
 
 func _clear_inspection() -> void:
-	if not loading and not selecting_copy:
+	if not loading and not selecting_copy and not confirming and empty_slot:
 		note.text = "Each adventure has its own party, quests and inventory."
 
 
 func _close() -> void:
 	if loading:
+		return
+	if confirming:
+		confirming = false
+		_draw_cards()
 		return
 	veil.hide()
 	game.link.set_process(true)

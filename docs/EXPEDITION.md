@@ -36,7 +36,11 @@ Python 3 for the export step and the checked-in models. Blender is needed only t
   [the local expedition](http://127.0.0.1:18772/). Keep the server running.
   The client requires WebGL 2 and uses the same origin for Go requests.
   A static export alone cannot run the simulation.
-- Each local version supports nine companies. F8 opens Adventures. The first web slot saves in
+- Each local version supports nine companies. F8 opens Adventures.
+  **Start fresh** chooses the first empty slot. Confirm the slot number to open
+  the level-one creator, or use Return to cancel. The original company stays
+  available in F8. If every slot is occupied, the button is disabled.
+  The first web slot saves in
   `~/Library/Application Support/Kithlands/founders.json`. Mac uses
   `founders-mac.json` in the same directory. Both begin at creation when
   their file is missing. A new file is written only after confirmation.

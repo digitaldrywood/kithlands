@@ -175,6 +175,54 @@ try {
   );
   assert.deepEqual(copied.party[2].tactic.boss, end.party[2].tactic.normal);
   assert.equal(copied.party[2].tactic.switch, "auto");
+  // F8 pauses the normal step loop. Wait on the shelf response instead.
+  async function shelf() {
+    const listed = page.waitForResponse(
+      (r) => r.url().includes("&list=1") && r.ok(),
+    );
+    await page.keyboard.press("F8");
+    const cards = await (await listed).json();
+    assert.equal(cards[0].party, 3);
+    assert.equal(cards[1].hero, undefined);
+    await page.waitForTimeout(550);
+  }
+  async function capture(name) {
+    await page.waitForTimeout(460);
+    await page.screenshot({ path: join(dir, name + ".png") });
+    console.log(name);
+  }
+  await page.keyboard.press("Escape");
+  await snapshot();
+  await shelf();
+  await page.mouse.click(530, 664);
+  await capture("fresh-confirm");
+  await page.keyboard.press("Escape");
+  await capture("fresh-cancel");
+  await page.setViewportSize({ width: 840, height: 1020 });
+  await capture("fresh-portrait");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.waitForTimeout(600);
+  await page.mouse.click(530, 664);
+  await page.waitForTimeout(350);
+  const creation = page.waitForResponse(
+    async (r) =>
+      r.url().includes("/step?slot=2") &&
+      r.ok() &&
+      (await r.json()).creating === true,
+    { timeout: 60000 },
+  );
+  await page.mouse.click(530, 664);
+  await creation;
+  await page.waitForTimeout(2600);
+  await capture("fresh-founder");
+  await shelf();
+  await page.mouse.click(330, 204);
+  const restored = await snapshot((f) => f.party[2].tactic?.boss, 60000);
+  assert.deepEqual(
+    restored.party.map((h) => h.tactic),
+    copied.party.map((h) => h.tactic),
+  );
+  await shot("fresh-return");
   assert.deepEqual(errors, []);
 } catch (e) {
   if (page)
