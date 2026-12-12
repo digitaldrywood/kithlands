@@ -7,8 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func testGame(t *testing.T) *game {
@@ -251,5 +253,49 @@ func TestWebPreview(t *testing.T) {
 		if w.Code != 200 || !strings.Contains(w.Body.String(), tc.want) {
 			t.Fatalf("%s %s: %d %s", tc.method, tc.path, w.Code, w.Body.String())
 		}
+	}
+}
+
+func TestWebAssetCompression(t *testing.T) {
+	dir := t.TempDir()
+	h := withWeb(http.NotFoundHandler(), dir)
+	for file, mimeType := range map[string]string{
+		"index.wasm": "application/wasm",
+		"index.pck":  "application/octet-stream",
+	} {
+		path := filepath.Join(dir, file)
+		if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		check := func(accept, byteRange, encoding, body string, status int) {
+			t.Helper()
+			req := httptest.NewRequest("GET", "/"+file, nil)
+			req.Header.Set("Accept-Encoding", accept)
+			req.Header.Set("Range", byteRange)
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			head := rec.Header()
+			if rec.Code != status || rec.Body.String() != body || head.Get("Content-Type") != mimeType ||
+				head.Get("Content-Encoding") != encoding || head.Get("Vary") != "Accept-Encoding" ||
+				head.Get("Content-Length") != strconv.Itoa(len(body)) {
+				t.Fatalf("%s accept %q range %q got %d %v %q", file, accept, byteRange, rec.Code, head, rec.Body.String())
+			}
+		}
+
+		check("gzip", "", "", "original", 200)
+		if err := os.WriteFile(path+".gz", []byte("sidecar"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		check("br, GZip; q=0.5", "", "gzip", "sidecar", 200)
+		check("*", "", "gzip", "sidecar", 200)
+		check("*, gzip;q=0", "", "", "original", 200)
+		check("", "", "", "original", 200)
+		check("gzip", "bytes=0-2", "", "ori", 206)
+		old := time.Unix(1, 0)
+		if err := os.Chtimes(path+".gz", old, old); err != nil {
+			t.Fatal(err)
+		}
+		check("gzip", "", "", "original", 200)
 	}
 }

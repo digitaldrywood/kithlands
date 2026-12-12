@@ -40,6 +40,11 @@ args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 if [[ -z "${FIELD_PROOF:-}" || -n "${FIELD_FOUNDER:-}" ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
+  # Keep the original bytes available for clients making range requests.
+  for asset in "$out/web/index.wasm" "$out/web/index.pck"; do
+    gzip -nc "$asset" > "$asset.gz.tmp"
+    mv "$asset.gz.tmp" "$asset.gz"
+  done
   if [[ "$mode" == build ]]; then exit 0; fi
   exec "$out/field" "${args[@]}" -web "$out/web"
 fi

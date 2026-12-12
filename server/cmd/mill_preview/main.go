@@ -7,9 +7,12 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -190,6 +193,52 @@ func withWeb(api http.Handler, dir string) http.Handler {
 	mux.Handle("POST /step", api)
 	mux.Handle("GET /state", api)
 	mux.Handle("POST /act", api)
+	mux.Handle("GET /index.wasm", webAsset(filepath.Join(dir, "index.wasm"), "application/wasm"))
+	mux.Handle("GET /index.pck", webAsset(filepath.Join(dir, "index.pck"), "application/octet-stream"))
 	mux.Handle("GET /", http.FileServer(http.Dir(dir)))
 	return mux
+}
+
+// webAsset serves the exact same export to browsers with and without gzip.
+// Keep ranges in the original byte space for partial pack reads.
+func webAsset(path, contentType string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Add("Vary", "Accept-Encoding")
+		if r.Header.Get("Range") == "" && acceptsGzip(r.Header.Values("Accept-Encoding")) {
+			src, err := os.Stat(path)
+			gz, gzErr := os.Stat(path + ".gz")
+			if err == nil && gzErr == nil && !gz.ModTime().Before(src.ModTime()) {
+				w.Header().Set("Content-Encoding", "gzip")
+				w.Header().Set("Content-Length", strconv.FormatInt(gz.Size(), 10))
+				http.ServeFile(w, r, path+".gz")
+				return
+			}
+		}
+		http.ServeFile(w, r, path)
+	})
+}
+
+func acceptsGzip(headers []string) bool {
+	wildcard := false
+	for _, header := range headers {
+		for _, token := range strings.Split(header, ",") {
+			encoding, params, err := mime.ParseMediaType(token)
+			if err != nil {
+				continue
+			}
+			allowed := true
+			if q, ok := params["q"]; ok {
+				weight, err := strconv.ParseFloat(q, 64)
+				allowed = err == nil && weight > 0 && weight <= 1
+			}
+			switch encoding {
+			case "gzip":
+				return allowed
+			case "*":
+				wildcard = allowed
+			}
+		}
+	}
+	return wildcard
 }
