@@ -137,3 +137,14 @@ KITHLANDS_PILGRIMAGE=2048/prepared,2048/tempest,2048/tempest-retry,7331/tempest 
 | 7331 prepared, Tempest | 5,724.2 | 294 | 45% | 0 | 7,586 |
 
 The column lost its first Queen fight 535 seconds after creation. Two members hit zero HP before the final fall triggered automatic recall. The test then saves and cold loads at camp, changes formation and healing priorities, equips earned upgrades, re-enters the vault and defeats the Queen. That extra checkpoint brings the retry run to 21 restarts. All four parties finished the third contract round. On 2048 the prepared time difference was nine seconds, with a much smaller HP margin. The second seed exposes significant variance. These results cover one founder and party composition, with no claim of identical challenge across layouts.
+
+## Fieldwork and the Winter seed fund
+
+```sh
+cd server
+KITHLANDS_PILGRIMAGE=2048/fieldwork,7331/fieldwork go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v
+```
+
+This shorter branch leaves the normal route after Valley trades and ends after a second cold reload at the market. It buys only missing goods, trains Tailoring and Enchanting, reserves three supplies and walks to an empty bed. It plants golden squash, adds leaf compost and reloads with the preparations and treated crop intact. The party gathers mint, catches fish, mines iron and makes a river prism and Wind veil before harvesting the squash, recovering the seed and filling the Winter seed fund commission. Separate tests exercise refunds, repeated harvests, specialist discovery bonuses, crop treatment restrictions and recipe outputs.
+
+Seeds 2048 and 7331 both took 152.2 simulated seconds beyond Valley trades, with 60 more actions, 470 m walked and six additional encounters. Gold fell from 296 to 207 while buying supplies and recovered to 285 after combat and delivery. These checks cover two early economies and one commission. They do not establish long-run prices or human reading time.

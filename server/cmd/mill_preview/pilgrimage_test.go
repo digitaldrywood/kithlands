@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared", "fieldwork"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -111,6 +111,10 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	p.turn("guide:seen")
 	p.origins()
 	p.vale()
+	if mode == "fieldwork" {
+		p.fieldwork()
+		return
+	}
 	p.vaults()
 	if p.bonds > 0 {
 		p.memories()
@@ -191,6 +195,9 @@ func (p *pilgrimage) checkpoint(label string) {
 	p.load += time.Since(begin)
 	if b.Tempest != a.Tempest || b.Seed != a.Seed || b.FounderName != a.FounderName || b.Lineup != a.Lineup || b.Leader != a.Leader || b.Formation != a.Formation || b.Members != a.Members || b.Progress.HP != a.Progress.HP || b.Progress.XP != a.Progress.XP || b.Gold != a.Gold || b.Elapsed != a.Elapsed {
 		p.t.Fatalf("%s changed party, position, growth or clock at reload: %v / %v, HP %v / %v", label, a.Members, b.Members, a.Progress.HP, b.Progress.HP)
+	}
+	if !maps.Equal(a.Prepared, b.Prepared) || !maps.Equal(a.Beds, b.Beds) {
+		p.t.Fatal(label, "lost fieldwork")
 	}
 	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Doctrine, b.Doctrine) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
 		p.t.Fatal(label, "lost progress on reload")

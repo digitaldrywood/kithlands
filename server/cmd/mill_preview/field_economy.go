@@ -67,6 +67,7 @@ type profession struct {
 }
 
 type fieldBank struct {
+	Prepared  map[string]bool     `json:"prepared,omitempty"`
 	Samples   map[string][]string `json:"samples,omitempty"`
 	Beds      map[string]farmBed
 	Goods     map[string]int
@@ -459,6 +460,10 @@ func (f *fieldSession) commerce(command string) {
 		f.improve(kind, id, station)
 	case "surplus":
 		f.sellPreview(id)
+	case "prepare":
+		f.prepareGathering(id)
+	case "compost":
+		f.feedBed(id)
 	case "seed":
 		f.sow(f.freeBed(), id)
 	case "make":

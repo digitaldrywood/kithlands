@@ -6,10 +6,10 @@
     {"name":"Enchanting","icon":"gem"}
   ],
   "specialties": {
-    "Herbalism": {"title":"Wild apothecary","level":3,"rare":"dewheart","sources":["mint","sage","moss","blossom","fern","redcap","reed"],"require":3,"expert":2},
-    "Farming": {"title":"Seed keeper","level":3,"rare":"sunfibre","sources":["flax","apple","sage","pumpkin","blossom","sunroot","honey"],"require":3,"expert":2},
-    "Fishing": {"title":"Pearl diver","level":3,"rare":"riverpearl","sources":["pike","trout","brook"],"require":3,"expert":2},
-    "Mining": {"title":"Deep prospector","level":3,"rare":"starslate","sources":["iron","crystal","silver","amber"],"require":3,"expert":2},
+    "Herbalism": {"preparation":"blotter","find":"blueoil","title":"Wild apothecary","level":3,"rare":"dewheart","sources":["mint","sage","moss","blossom","fern","redcap","reed"],"require":3,"expert":2},
+    "Farming": {"preparation":"compost","find":"rootgold","extraYield":2,"title":"Seed keeper","level":3,"rare":"sunfibre","sources":["flax","apple","sage","pumpkin","blossom","sunroot","honey"],"require":3,"expert":2},
+    "Fishing": {"preparation":"fly","find":"opalscale","title":"Pearl diver","level":3,"rare":"riverpearl","sources":["pike","trout","brook"],"require":3,"expert":2},
+    "Mining": {"preparation":"wedge","find":"riftglass","title":"Deep prospector","level":3,"rare":"starslate","sources":["iron","crystal","silver","amber"],"require":3,"expert":2},
     "Blacksmithing": {"title":"Quench master","level":3,"quality":1},
     "Weaving": {"title":"Master spinner","level":3,"quality":1},
     "Leatherworking": {"title":"Hide crafter","level":3,"quality":1},
@@ -29,9 +29,21 @@
     {"id":"mooncord","name":"Moon cord","icon":"robe","value":18,"description":"A pearl spun into golden fibres at the workbench. Used for magical embroidery.","rarity":"epic"},
     {"id":"blackglass","name":"Nightsteel","icon":"ore","value":18,"description":"Star slate annealed with iron at the forge. Used for masterwork armaments.","rarity":"epic"},
     {"id":"mireoil","name":"Reed oil","icon":"potion","value":8,"description":"Distill reeds and mint at the apothecary. Used for treating hides and infusions.","rarity":"uncommon"},
-    {"id":"deepamber","name":"Glow resin","icon":"herb","value":15,"description":"Dewheart mixed with honey at the apothecary. Used in sealed runes and fine meals.","rarity":"rare"}
+    {"id":"deepamber","name":"Glow resin","icon":"herb","value":15,"description":"Dewheart mixed with honey at the apothecary. Used in sealed runes and fine meals.","rarity":"rare"},
+    {"id":"compost","name":"Leaf compost","icon":"crop","value":3,"description":"Mix apple and mint at the camp workbench. Apply to a growing plot in Garden → Crops instead of watering for two extra crops, root gold and the seed back.","rarity":"uncommon"},
+    {"id":"fly","name":"Silver fly","icon":"fish","value":3,"description":"Tie flax to a sage stem at the camp workbench. Prepare one before fishing to recover an opal scale with your next catch.","rarity":"uncommon"},
+    {"id":"blotter","name":"Press paper","icon":"robe","value":3,"description":"Weave flax and mint at the camp workbench. Prepare one to collect blue oil with your next wild herb.","rarity":"uncommon"},
+    {"id":"wedge","name":"Split wedge","icon":"ore","value":5,"description":"Shape iron at the forge. Prepare a wedge to prise rift glass from the next deposit you mine.","rarity":"uncommon"},
+    {"id":"blueoil","name":"Blue oil","icon":"potion","value":8,"description":"Distil with an opal scale for mirror dye, or take to the foundry with a fresh catch.","rarity":"rare"},
+    {"id":"opalscale","name":"Opal scale","icon":"gem","value":9,"description":"Polish with rift glass for a prism or simmer in blue oil for mirror dye.","rarity":"rare"},
+    {"id":"riftglass","name":"Rift glass","icon":"ore","value":11,"description":"A fractured mineral. Cut into a prism or trade with the bee farmers.","rarity":"rare"},
+    {"id":"rootgold","name":"Root gold","icon":"crop","value":8,"description":"A rich sap from composted crops. Seal hides, dress a roast or supply the pass.","rarity":"rare"},
+    {"id":"mirror_dye","name":"Mirror dye","icon":"potion","value":18,"description":"Blue oil and opal scale. Used by tailors for enchanted capes.","rarity":"epic"},
+    {"id":"river_prism","name":"River prism","icon":"gem","value":20,"description":"An opal scale set under rift glass. Used by smiths and enchanters.","rarity":"epic"},
+    {"id":"sealhide","name":"Sealed hide","icon":"armor","value":16,"description":"River hide brushed with root gold. Used in expedition cloaks.","rarity":"epic"}
   ],
   "effects": {
+    "Amber roast": {"power":3,"armor":3,"mana":1,"duration":180},
     "Nightgarden": {"power":5,"armor":3,"mana":3,"duration":260},
     "Sunrise platter": {"power":5,"armor":7,"duration":270}
   },
@@ -59,6 +71,20 @@
     {"id":"guild_ashwing_cloak","name":"Legendary Ashwing Wind veil","output":"ashwing_cloak","station":"craft","profession":"Tailoring","level":4,"needs":{"mooncord":1,"ironink":1,"deepamber":1},"description":"DPS · Ashwing set. Guaranteed legendary quality or better.","quality":4},
     {"id":"guild_pinewatch_head","name":"Legendary Pinewatch Ranger cap","output":"pinewatch_head","station":"craft","profession":"Leatherworking","level":4,"needs":{"riverhide":2,"blackglass":1,"mooncord":1},"description":"DPS · Pinewatch set. Guaranteed legendary quality or better.","quality":4},
     {"id":"guild_moondrop_neck","name":"Legendary Moondrop Pearl strand","output":"moondrop_neck","station":"craft","profession":"Enchanting","level":4,"needs":{"ironink":1,"mooncord":1,"deepamber":1},"description":"Healer · Moondrop set. Guaranteed legendary quality or better.","quality":4},
-    {"id":"guild_weirguard_off_hand","name":"Legendary Weirguard Sluice shield","output":"weirguard_off_hand","station":"forge","profession":"Blacksmithing","level":4,"needs":{"blackglass":2,"riverhide":1,"deepamber":1},"description":"Tank · Weirguard set. Guaranteed legendary quality or better.","quality":4}
+    {"id":"guild_weirguard_off_hand","name":"Legendary Weirguard Sluice shield","output":"weirguard_off_hand","station":"forge","profession":"Blacksmithing","level":4,"needs":{"blackglass":2,"riverhide":1,"deepamber":1},"description":"Tank · Weirguard set. Guaranteed legendary quality or better.","quality":4},
+    {"id":"field_compost","name":"Mix leaf compost","output":"compost","station":"craft","profession":"Farming","level":1,"needs":{"apple":1,"mint":1},"description":"Garden → Crops · Treat an unwatered bed for two extra crops, a saved seed and root gold."},
+    {"id":"field_fly","name":"Tie a silver fly","output":"fly","station":"craft","profession":"Fishing","level":1,"needs":{"flax":1,"sage":1},"description":"Garden → Fieldwork · Prepare before fishing for an opal scale."},
+    {"id":"field_blotter","name":"Weave press paper","output":"blotter","station":"craft","profession":"Weaving","level":1,"needs":{"flax":1,"mint":1},"description":"Garden → Fieldwork · Prepare before gathering herbs for blue oil."},
+    {"id":"field_wedge","name":"Forge a split wedge","output":"wedge","station":"forge","profession":"Blacksmithing","level":1,"needs":{"iron":1},"description":"Garden → Fieldwork · Prepare before mining for rift glass."},
+    {"id":"field_mirror_dye","name":"Distil mirror dye","output":"mirror_dye","station":"alchemy","profession":"Alchemy","level":2,"needs":{"blueoil":1,"opalscale":1},"description":"Gather herbs with press paper and fish with a silver fly."},
+    {"id":"field_river_prism","name":"Cut a river prism","output":"river_prism","station":"craft","profession":"Enchanting","level":2,"needs":{"riftglass":1,"opalscale":1},"description":"Mine with a split wedge and fish with a silver fly."},
+    {"id":"field_sealhide","name":"Seal river hide","output":"sealhide","station":"craft","profession":"Leatherworking","level":2,"needs":{"rootgold":1,"riverhide":1},"description":"Use root gold from a composted crop to seal cured river hide."},
+    {"id":"field_honey_roast","name":"Amber roast","output":"Amber roast","station":"cook","profession":"Cooking","level":2,"needs":{"rootgold":1,"apple":1,"trout":1},"description":"Dress fish with sap from a composted crop. +3 power, +3 armor, +1 mana for 180 seconds."},
+    {"id":"field_weirguard_cloak","name":"Tide cloak","output":"weirguard_cloak","station":"forge","profession":"Blacksmithing","level":2,"needs":{"river_prism":1,"sealhide":1},"description":"Tank · Weirguard set. Rare or better. See Garden → Fieldwork for rare ingredients.","quality":2},
+    {"id":"field_pinewatch_cloak","name":"Weather cape","output":"pinewatch_cloak","station":"craft","profession":"Leatherworking","level":2,"needs":{"mirror_dye":1,"sealhide":1},"description":"DPS · Pinewatch set. Rare or better. See Garden → Fieldwork for rare ingredients.","quality":2},
+    {"id":"field_moondrop_cloak","name":"River cape","output":"moondrop_cloak","station":"craft","profession":"Tailoring","level":2,"needs":{"mirror_dye":1,"flaxlinen":1},"description":"Healer · Moondrop set. Rare or better. See Garden → Fieldwork for rare ingredients.","quality":2},
+    {"id":"field_ashwing_cloak","name":"Wind veil","output":"ashwing_cloak","station":"craft","profession":"Tailoring","level":2,"needs":{"river_prism":1,"flaxlinen":1},"description":"DPS · Ashwing set. Rare or better. See Garden → Fieldwork for rare ingredients.","quality":2},
+    {"id":"field_ashwing_neck","name":"Starfall pendant","output":"ashwing_neck","station":"craft","profession":"Enchanting","level":6,"needs":{"mirror_dye":1,"river_prism":1,"ironink":1},"description":"DPS · Ashwing set. Enchant an artifact using prepared harvests.","quality":5},
+    {"id":"field_weirguard_neck","name":"Anchor chain","output":"weirguard_neck","station":"craft","profession":"Enchanting","level":6,"needs":{"sealhide":1,"river_prism":1,"blackglass":1},"description":"Tank · Weirguard set. Enchant an artifact using prepared harvests.","quality":5}
   ]
 }

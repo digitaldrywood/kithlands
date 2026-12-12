@@ -11,6 +11,8 @@ import (
 )
 
 type tradeSpecialty struct {
+	Preparation, Find string
+	ExtraYield        int
 	Title             string
 	Level             int
 	Rare              string
@@ -80,6 +82,9 @@ func (f *fieldSession) initProfessions(dir string) error {
 			}
 			continue
 		}
+		if f.material(s.Preparation).ID == "" || f.material(s.Find).ID == "" || (s.ExtraYield > 0) != (name == "Farming") || !slices.ContainsFunc(b.Recipes, func(r fieldRecipe) bool { return r.Output == s.Preparation }) {
+			return fmt.Errorf("invalid fieldwork for %s", name)
+		}
 		if f.material(s.Rare).ID == "" || s.Require > len(s.Sources) || s.Expert >= s.Require || s.Expert < 1 {
 			return fmt.Errorf("invalid discovery for %s", name)
 		}
@@ -123,7 +128,14 @@ func (f *fieldSession) discoveryGoal(name string) int {
 // crafting the same resources never grants a discovery, even after reloading.
 func (f *fieldSession) discover(name, source string) {
 	s := f.economy.Specialties[name]
-	if !slices.Contains(s.Sources, source) || slices.Contains(f.Samples[name], source) {
+	if !slices.Contains(s.Sources, source) {
+		return
+	}
+	if f.Prepared[name] {
+		delete(f.Prepared, name)
+		f.findSpecimen(name, source)
+	}
+	if slices.Contains(f.Samples[name], source) {
 		return
 	}
 	if f.Samples == nil {
@@ -153,7 +165,7 @@ func (f *fieldSession) tradeSummary(name string) string {
 				options = append(options, f.material(id).Name)
 			}
 		}
-		return fmt.Sprintf("%s\nCollect %d different harvests for %s. Specialists need only %d.\n%d / %d sampled · Try %s.", label, s.Require, f.material(s.Rare).Name, s.Expert, len(f.Samples[name]), f.discoveryGoal(name), strings.Join(options, ", "))
+		return fmt.Sprintf("%s\nCollect %d different harvests for %s. Specialists need only %d.\n%d / %d sampled · Try %s.\nGarden → Fieldwork offers prepared harvests.", label, s.Require, f.material(s.Rare).Name, s.Expert, len(f.Samples[name]), f.discoveryGoal(name), strings.Join(options, ", "))
 	case s.Duration > 0:
 		return fmt.Sprintf("%s\nBoons last %.0f seconds longer.", label, s.Duration)
 	case s.Discount > 0:

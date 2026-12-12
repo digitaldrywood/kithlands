@@ -358,7 +358,7 @@ func _source() -> Array:
 		"quests":
 			return Journal.notes() if category == 4 else _journal()
 		"garden":
-			return _array("seeds" if category == 0 else "crops")
+			return _array(["seeds", "crops", "fieldwork"][category])
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
@@ -666,6 +666,8 @@ func _goods_subtitle(e: Dictionary) -> String:
 			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
 		return e.title + "   ·   " + e.role
 	if page == "garden":
+		if category == 2:
+			return e.status
 		if category == 0:
 			return (
 				"Farming Lv %d    ·    %s"
@@ -887,7 +889,10 @@ func _detail(e: Dictionary) -> void:
 		"craft":
 			Exchange.workshop(self, e, lines)
 		"garden":
-			if category == 0:
+			if category == 2:
+				lines.append(e.description)
+				_action(e.command, e.caption, e.enabled)
+			elif category == 0:
 				lines.append(e.description)
 				if e.get("duration", 0):
 					lines.append("Growth    %d s     ·     Yield    %d+" % [e.duration, e.yield])
@@ -906,16 +911,25 @@ func _detail(e: Dictionary) -> void:
 				var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
 				lines.append("Growth    %d%%" % floori(100 * percent))
 				var watered: bool = e.get("watered", false)
+				var fed: bool = e.get("fed", false)
 				lines.append(
 					(
 						"Ready to gather."
 						if e.ripe
-						else ("Watered" if watered else "Water this planting to speed its growth.")
+						else (
+							"Growing"
+							if fed
+							else "Watered" if watered else "Water for faster growth."
+						)
 					)
 				)
+				if e.get("treatment"):
+					lines.append(e.treatment)
+				if e.get("can_feed"):
+					_alternate("compost:" + e.plot, "Add compost")
 				_action(
 					"use:" + e.plot,
-					"Harvest" if e.ripe else ("Visit plot" if watered else "Water crop")
+					"Harvest" if e.ripe else ("Visit plot" if watered or fed else "Water crop")
 				)
 		_:
 			if e.description:

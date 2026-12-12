@@ -1568,6 +1568,81 @@
       "count": 1,
       "interval": 70,
       "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "field_garden",
+      "name": "Winter seed fund",
+      "merchant": "market",
+      "profession": "Farming",
+      "level": 2,
+      "needs": {
+        "rootgold": 1,
+        "pumpkin": 3
+      },
+      "gold": 32,
+      "earn": 1,
+      "interval": 180,
+      "description": "Bram keeps a seed bank against the frost. Grow squash in a composted bed and bring back the sap."
+    },
+    {
+      "id": "field_glass",
+      "name": "Smokehouse windows",
+      "merchant": "rowan_trade",
+      "profession": "Mining",
+      "level": 3,
+      "needs": {
+        "riftglass": 2,
+        "iron": 1
+      },
+      "gold": 46,
+      "earn": 2,
+      "interval": 180,
+      "description": "The keepers need glass that will stand up to smoke. Prepare a split wedge before mining."
+    },
+    {
+      "id": "field_oil",
+      "name": "Cooling barrels",
+      "merchant": "clinker_trade",
+      "profession": "Herbalism",
+      "level": 3,
+      "needs": {
+        "blueoil": 2,
+        "trout": 2
+      },
+      "gold": 49,
+      "earn": 2,
+      "interval": 180,
+      "description": "Seal the barrels before the fish spoil. Prepare press paper before gathering herbs."
+    },
+    {
+      "id": "field_prism",
+      "name": "Fog beacon",
+      "merchant": "brine_trade",
+      "profession": "Fishing",
+      "level": 4,
+      "needs": {
+        "river_prism": 1,
+        "mirror_dye": 1
+      },
+      "gold": 85,
+      "earn": 3,
+      "interval": 180,
+      "description": "The ferryman needs a coloured lens to guide crews through the narrows. Prepare two silver flies, press paper and a split wedge."
+    },
+    {
+      "id": "field_hides",
+      "name": "Snowproof boots",
+      "merchant": "rime_trade",
+      "profession": "Leatherworking",
+      "level": 4,
+      "needs": {
+        "sealhide": 2,
+        "flaxlinen": 1
+      },
+      "gold": 73,
+      "earn": 3,
+      "interval": 180,
+      "description": "The pathfinders lost a mule full of shoes to the gorge. Dress two hides with sap from composted beds."
     }
   ]
 }

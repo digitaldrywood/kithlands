@@ -22,8 +22,12 @@ type farmBed struct {
 	ID      string
 	Due     float64
 	Watered bool
+	Fed     bool
 }
 type cropView struct {
+	Fed       bool    `json:"fed,omitempty"`
+	Treatment string  `json:"treatment,omitempty"`
+	CanFeed   bool    `json:"can_feed,omitempty"`
 	ID        string  `json:"id"`
 	Plot      string  `json:"plot"`
 	Name      string  `json:"name"`
@@ -34,9 +38,10 @@ type cropView struct {
 	Watered   bool    `json:"watered"`
 }
 type gardenView struct {
-	Plot  string     `json:"plot"`
-	Crops []cropView `json:"crops"`
-	Seeds []seedKind `json:"seeds"`
+	Fieldwork []preparationCard `json:"fieldwork"`
+	Plot      string            `json:"plot"`
+	Crops     []cropView        `json:"crops"`
+	Seeds     []seedKind        `json:"seeds"`
 }
 
 func (f *fieldSession) seed(id string) seedKind {
@@ -86,8 +91,11 @@ func (f *fieldSession) grow() {
 	}
 	f.Beds["plot"] = b
 }
+
+const bedReach = 2.3
+
 func (f *fieldSession) freeBed() string {
-	best := 2.3
+	best := bedReach
 	id := ""
 	for _, s := range f.world.Sites {
 		if s.Kind != "plant" {
@@ -106,6 +114,7 @@ func (f *fieldSession) freeBed() string {
 
 func (f *fieldSession) gardenFrame(v *fieldFrame) {
 	v.gardenView = gardenView{Plot: f.freeBed(), Seeds: []seedKind{}, Crops: []cropView{}}
+	f.preparationFrame(v)
 	for _, s := range f.economy.Seeds {
 		s.Quantity = -1
 		if s.Stock != "" {
@@ -120,7 +129,9 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 			continue
 		}
 		s := f.seed(b.ID)
-		v.Crops = append(v.Crops, cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered})
+		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
+		f.treatment(&c, site, v.Combat)
+		v.Crops = append(v.Crops, c)
 	}
 }
 func (f *fieldSession) bedLabel(plot string) string {
@@ -132,7 +143,7 @@ func (f *fieldSession) bedLabel(plot string) string {
 	if b.Due <= f.Elapsed {
 		return "Harvest " + s.Name
 	}
-	if !b.Watered {
+	if !b.Watered && !b.Fed {
 		return "Water " + s.Name
 	}
 	return fmt.Sprintf("%s • %.0fs", s.Name, b.Due-f.Elapsed)
@@ -152,7 +163,7 @@ func (f *fieldSession) sow(plot, id string) {
 		if plot == "plot" {
 			f.Progress.Growth = 1
 		}
-		f.Progress.Message = fmt.Sprintf("%s planted • %.0fs • Water to speed growth.", s.Name, s.Duration)
+		f.Progress.Message = fmt.Sprintf("%s planted • %.0fs • Water for speed or add compost in Garden → Crops.", s.Name, s.Duration)
 		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: plot, Kind: "gather"})
 		f.questItem("seed:"+id, 1)
 	}
@@ -166,7 +177,7 @@ func (f *fieldSession) tend(plot string) {
 	}
 	s := f.seed(b.ID)
 	if b.Due > f.Elapsed {
-		if !b.Watered {
+		if !b.Watered && !b.Fed {
 			b.Watered = true
 			b.Due = max(f.Elapsed, b.Due-s.Duration*.25)
 			f.Beds[plot] = b
@@ -175,10 +186,20 @@ func (f *fieldSession) tend(plot string) {
 		f.Progress.Message = f.bedLabel(plot)
 	} else {
 		n := s.Yield + min(2, f.tradeLevel("Farming")/4) + f.harvestBonus("Farming")
+		if b.Fed {
+			n += f.economy.Specialties["Farming"].ExtraYield
+		}
 		f.give(s.ID, n)
 		xp := f.practice("Farming", 2)
 		f.questItem("harvest:"+s.ID, n)
 		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +%d", n, s.Name, xp)
+		if b.Fed {
+			f.findSpecimen("Farming", s.ID)
+			if s.Stock != "" {
+				f.give(s.Stock, 1)
+				f.Progress.Message += " • Seed saved"
+			}
+		}
 		f.discover("Farming", s.ID)
 		delete(f.Beds, plot)
 		if plot == "plot" {
