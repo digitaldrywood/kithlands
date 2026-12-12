@@ -1,6 +1,7 @@
 extends Node3D
 ## Decorative flocks live over each court. The body's shape stays rigid while
 ## each wing hinges at the shoulder or the tail oscillates behind the gills.
+var elevation: Callable
 var _flocks: Array[Dictionary] = []
 var _cache := {}
 var _art: SurfaceTool
@@ -18,6 +19,8 @@ func populate(id: String, center: Vector2, tint: Color) -> void:
 	var swift := id in ["alden", "kest", "sol"]
 	var group := Node3D.new()
 	group.position = Vector3(center.x - 2.04, 2.84 if swift else 1.49, center.y - 2.7)
+	if elevation.is_valid():
+		group.position.y += elevation.call(group.position)
 	add_child(group)
 	var wings: Array = []
 	var key := "reef" if fish else "swift" if swift else id
@@ -88,6 +91,8 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 			body.position.y += maxf(0., lift) * .92
 			if lift < 0.:
 				var nest := Vector3(-.8 + i * .37, -root.position.y + .14, 1.92 + sin(i) * .38)
+				if elevation.is_valid():
+					nest.y += elevation.call(root.position + nest)
 				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
 			body.rotation.y = atan2(rx * cos(phase), -rz * sin(phase))
 			body.rotation.x = -.19 * cos(bob)

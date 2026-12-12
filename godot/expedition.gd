@@ -321,7 +321,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if site:
 		order("use:" + site)
 		return
-	var point = Plane(Vector3.UP, 0).intersects_ray(
+	var point = region.footing.pick(
 		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)
 	)
 	if point != null:
@@ -359,11 +359,18 @@ func setup_world(data: Dictionary) -> void:
 				spot.x = signf(spot.x) * 0.35
 				spot.y = -0.243
 				region.add_fishing_pool(site.id, spot)
+			if site.kind in ["plant", "fish", "herbs"] or site.id == "mint":
+				site.work_spot = Vector3(
+					spot.x,
+					spot.y if site.kind == "fish" else .143 if site.id == "plot" else 0.,
+					spot.z
+				)
 			resources[site.id] = spot
 			continue
 		var marker := preload("res://field_sign.gd").new()
 		markers[site.id] = marker
 		marker.prepare(site)
+		marker.position.y += region.footing.height(marker.position)
 		add_child(marker)
 	booted = true
 
@@ -391,6 +398,7 @@ func receive(data: Dictionary) -> void:
 	if landscapes.waiting(data, world):
 		return
 	if founding:
+		shelf.trigger.hide()
 		founding.queue_free()
 		founding = null
 		hud.show()
@@ -447,9 +455,10 @@ func receive(data: Dictionary) -> void:
 			if not actors.has(entity.id):
 				var actor := Actor.new()
 				add_child(actor)
+				actor.ground = region.footing
 				actor.spawn(entity, hostile)
 				if not hostile:
-					actor.bones.footing = region.footing.sample
+					actor.bones.footing = actor.shoe
 				actor.set_meta("style", style)
 				actors[entity.id] = actor
 			var selected: bool = (
@@ -508,7 +517,7 @@ func receive(data: Dictionary) -> void:
 			_:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
 		if resident:
-			marker.position.y = 2.46
+			marker.position.y = 2.46 + region.footing.height(marker.position)
 		if marker.visible:
 			marker.present(camera, site, objective, hud.touch)
 	crop.visible = data.planted or data.ripe
@@ -545,7 +554,7 @@ func draw_route(start: Vector3, route: Array) -> void:
 			if not started:
 				started = true
 				guide.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-			var middle := cursor + Vector3.UP * 0.084
+			var middle: Vector3 = cursor + Vector3.UP * (0.084 + region.footing.height(cursor))
 			for v in [
 				middle - offset,
 				middle + offset,
@@ -576,7 +585,7 @@ func play_event(hit: Dictionary) -> void:
 			if gap < nearest:
 				nearest = gap
 				location = place
-		maker.handcraft(location, bag)
+		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind in ["equip", "craft", "trade", "chime"]:
 		if hit.kind == "craft":
 			feedback.craft(state.get("station", ""))
@@ -610,7 +619,7 @@ func play_event(hit: Dictionary) -> void:
 	var target = actors.get(hit.target)
 	if hit.kind == "gather":
 		if source and source.visible:
-			source.collect(sites.get(hit.target, {}))
+			source.collect(sites.get(hit.target, {}), bag)
 		feedback.gather(sites.get(hit.target, {}))
 		return
 	if source and source.visible:

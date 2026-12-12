@@ -291,7 +291,11 @@ func (f *fieldSession) improve(action, id, station string) {
 		g.Armor += t.Armor
 		g.Mana += t.Mana
 		f.Equipment[i] = g
-		f.tradeEvent("craft")
+		if action == "upgrade" {
+			f.tradeEvent("craft")
+		} else {
+			f.craftEvent(f.economy.Artificer)
+		}
 		f.Progress.Message = fmt.Sprintf("%s · %s · %s", g.Name, t.Name, t.label())
 		f.dirty = true
 		return

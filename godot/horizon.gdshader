@@ -1,6 +1,7 @@
 shader_type sky;
 // Sunlit cloud banks and two ridgelines, also reflected in polished surfaces.
 uniform float starlight = 0.;
+uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool submerged = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
@@ -28,6 +29,18 @@ void sky(){
 	}
 	float distant=.045+.168*(n-.31)+.047*(ridge-.35)+.011*(fine-.45);
 	float near_line=.007+.112*(ridge-.44)+.018*(fine-.52);
+	distant*=relief.x;
+	near_line*=relief.x;
+	if (relief.y > .0) {
+		// A serrated fringe of trees, denser on the nearer ridge.
+		float crowns = 1. - abs(2. * fract(82.*bearing.x + 37.*bearing.y + fine) - 1.);
+		near_line += relief.y * (.031 + .057 * fine + .02 * crowns);
+		distant += relief.y * .077;
+	}
+	if (relief.z > .0) {
+		float mist = smoothstep(.12,.56,cloud) * (1.-smoothstep(.09,.51,y));
+		air=mix(air,haze,mist*relief.z*.56);
+	}
 	vec3 mountain=mix(zenith*.29,horizon,.55);
 	air=mix(mountain,air,smoothstep(distant-.002,distant+.002,y));
 	air=mix(mountain*.67,air,smoothstep(near_line-.002,near_line+.002,y));

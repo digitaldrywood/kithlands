@@ -4,6 +4,7 @@ extends SceneTree
 ## curl -s -d '{"init":true}' "http://127.0.0.1:$FIELD_PORT/step" > "$frame"
 ## godot --headless --path godot --script "$PWD/scripts/field_terrain_test.gd" -- "$frame"
 const LAND := preload("res://homeland_terrain.gd")
+const VISTAS := preload("res://homeland_vistas.gd")
 const REGION := preload("res://region.gd")
 var failed := false
 var tested := 0
@@ -49,6 +50,7 @@ func run() -> void:
 		region.rng.seed = origin.id.hash()
 		var chapter := {"rooms": rooms, "center": focus}
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
+		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water)
 		var mesh: Mesh = region.find_children("*", "MeshInstance3D", false, false)[0].mesh
 		var surface := mesh.surface_get_arrays(0)
@@ -62,7 +64,73 @@ func run() -> void:
 			_verify(p, heights)
 		for room in rooms:
 			var middle: Vector2 = room.rect.get_center() - focus
-			_verify(Vector3(middle.x, -.018, middle.y), heights)
+			var world_point := Vector3(middle.x + focus.x, 0, middle.y + focus.y)
+			var grade: float = region.footing.height(world_point)
+			_verify(Vector3(middle.x, grade - .018, middle.y), heights)
+			if (
+				room.key in ["gallery", "shop", "hall", "refuge", "door", "porch", "steps"]
+				and grade > .0001
+			):
+				push_error("Raised interior " + origin.id + " " + room.key)
+				failed = true
+			var from := world_point + Vector3(-4, 6, 7)
+			var target := world_point + Vector3.UP * grade
+			var picked = region.footing.pick(from, from.direction_to(target))
+			if picked == null or picked.distance_to(target) > .002:
+				push_error("Ray mismatch " + origin.id + " " + room.key)
+				failed = true
+		_check_approach(region, origin.id, focus, heights)
+		_check_vista(region, origin.id, chapter)
 		region.free()
 	print("Inspected %d floor and slope positions in %d homelands" % [tested, world.origins.size()])
 	quit(int(failed))
+
+
+func _check_approach(
+	region: Node3D, id: String, focus: Vector2, heights: PackedVector2Array
+) -> void:
+	var pass_at: Vector2 = VISTAS.PASS[id]
+	var bank = region.footing.grade(Vector3(focus.x, 0, focus.y))
+	var road: Vector2 = bank.gradient.normalized()
+	for side in [-1.25, 0., 1.25]:
+		var last := 0.
+		for step in range(-23, 24):
+			var offset: Vector2 = pass_at + road * step * .25 + road.orthogonal() * side
+			var p := offset + focus
+			var y: float = bank.height(p)
+			_verify(Vector3(offset.x, y - .018, offset.y), heights)
+			if y < last - .0001 or y > last + .05:
+				push_error("Approach is discontinuous in " + id)
+				failed = true
+			last = y
+			var target := Vector3(p.x, y, p.y)
+			var eye := target + Vector3(-4.4, 8.25, 11.65)
+			var picked = region.footing.pick(eye, eye.direction_to(target))
+			if picked == null or picked.distance_to(target) > .002:
+				push_error("Approach cursor missed in " + id)
+				failed = true
+		if absf(last - bank.rise) > .001:
+			push_error("Approach failed to reach crest in " + id)
+			failed = true
+
+
+func _check_vista(region: Node3D, id: String, chapter: Dictionary) -> void:
+	var p: Vector2 = chapter.center
+	region.footing.dressing = region.footing.grade(Vector3(p.x, 0, p.y))
+	var houses: Array[Vector2] = []
+	VISTAS.build(region, id, chapter, houses)
+	var placed := false
+	for key in region.batches:
+		if key[0] == id + "Vista":
+			placed = true
+			var t: Transform3D = region.batches[key][0]
+			var position_2d := Vector2(t.origin.x, t.origin.z)
+			if (
+				region.distance_to_floor(position_2d, chapter.rooms) < 2.24
+				or absf(region.footing.height(t.origin) - t.origin.y) > .001
+			):
+				push_error("Tower overlaps route or misses grade in " + id)
+				failed = true
+	if not placed:
+		push_error("Missing approach landmark in " + id)
+		failed = true

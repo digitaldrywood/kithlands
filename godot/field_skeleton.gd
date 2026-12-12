@@ -320,7 +320,7 @@ func _apply() -> void:
 		if parent >= 0:
 			t = get_bone_global_pose(parent).affine_inverse() * t
 		_parts[i].transform = t
-	job.line_after_pose()
+	job.line_after_pose(footing)
 
 
 func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:

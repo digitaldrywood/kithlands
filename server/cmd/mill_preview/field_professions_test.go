@@ -59,7 +59,7 @@ func TestFieldArtisanBench(t *testing.T) {
 	f.give("reed", 1)
 	f.commerce("make:guild_riverhide")
 	f.commerce("make:guild_riverhide")
-	if f.count("riverhide") != 1 || f.count("trout") != 0 || f.count("sage") != 0 || len(f.events) != 1 || f.events[0].Kind != "craft" {
+	if f.count("riverhide") != 1 || f.count("trout") != 0 || f.count("sage") != 0 || len(f.events) != 1 || f.events[0].Kind != "craft" || f.events[0].Label != "Leatherworking" {
 		t.Fatal("failed to process once", f.events)
 	}
 	f.commerce("make:guild_pineguard")

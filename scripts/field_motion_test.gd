@@ -54,7 +54,7 @@ func run() -> void:
 			menu.hide()
 		advance(actor, 22)
 		check(job.weight == 1. and job._tool.visible, kind + " missing held prop")
-		check(job._stand.visible == (kind not in ["mine", "fish"]), kind + " incorrect travel kit")
+		check(job._stand.visible == (kind != "fish"), kind + " incorrect travel kit")
 		var raised: Vector3 = job.lead
 		advance(actor, 21)
 		check(raised.distance_to(job.lead) > .04, kind + " motion missing")

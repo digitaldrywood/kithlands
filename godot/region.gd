@@ -155,6 +155,7 @@ func _terrain_materials(weather: Node3D) -> void:
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_sky = weather
 	add_child(residents)
+	footing.configure(world, residents)
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
 	for story in world.get("origins", []):
@@ -321,13 +322,8 @@ func flush() -> void:
 
 func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0) -> void:
 	var key := [kind, floori(x / CELL), floori(z / CELL)]
-	if not batches.has(key):
-		batches[key] = []
-	batches[key].append(
-		Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
-	)
-	if kind in footing.DECKS:
-		footing.place(library.get(kind), batches[key].back(), _building_land)
+	var t := Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
+	footing.add(batches, key, library.get(kind), t, _building_land)
 
 
 func contains(rects: Array[Rect2], p: Vector2) -> bool:
@@ -485,6 +481,7 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	item.mesh = library[kind]
 	item.material_override = materials.Rock
 	item.position = Vector3(x, 0, z)
+	item.position.y += footing.height(item.position)
 	item.visibility_range_end = 30
 	_scenery(item)
 	return item
@@ -534,6 +531,7 @@ func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 
 	glow.omni_range = 5.7
 	glow.omni_attenuation = 1.35
 	glow.position = Vector3(x, height, z)
+	glow.position.y += footing.height(glow.position)
 	glow.distance_fade_enabled = true
 	glow.distance_fade_begin = 22
 	glow.distance_fade_length = 6
@@ -663,9 +661,10 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var rooms: Array = chapter.rooms
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
+	var shore := LAND.build(self, id, chapter, water)
+	footing.dressing = footing.grade(Vector3(focus.x, 0, focus.y))
 	for item in chapter.evidence:
 		story_site(item)
-	var shore := LAND.build(self, id, chapter, water)
 	var building: Array[Vector2] = []
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)
@@ -693,6 +692,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					place(flooring, lane.x + offset * i, lane.y, 1, 0, 0.023)
 			else:
 				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
+	preload("res://homeland_vistas.gd").build(self, id, chapter, building)
 	for room in rooms:
 		var rect: Rect2 = room.rect
 		if _outposts.auxiliary(room.key):
@@ -701,6 +701,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			TRADES.byway(self, id, rect, rooms)
 		else:
 			neighborhood(id, room, rooms, building)
+	footing.dressing = null
 	for i in range(-21, 22):
 		for j in _outposts.rows:
 			var p := (
@@ -741,7 +742,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					place(TRADES.BANKS[id], p.x, p.y, k, a, -.088 if water else floor_y - .07)
 					continue
 				if dist < 2.97 and n > 0.67:
-					place(TRADES.EDGES[id], p.x, p.y, k, a, -0.196 if water else 0.)
+					place(TRADES.EDGES[id], p.x, p.y, k, a, -0.196 if water else floor_y)
 					continue
 			if id == "oren" and dist <= 3.35 and n > 0.67:
 				place("Lilies" if n > 0.82 else "Reeds", p.x, p.y, k, a, -0.22)
@@ -861,7 +862,7 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 					var axle := p + toward * 2.42 * scale_factor
 					var wheel := prop("FamilyWheel", axle.x, axle.y)
 					wheel.scale = Vector3.ONE * scale_factor
-					wheel.position.y = 1.41 * scale_factor
+					wheel.position.y += 1.41 * scale_factor
 					wheel.rotation.y = -angle
 					millwheels.append(wheel)
 			"rook":

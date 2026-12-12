@@ -4,6 +4,7 @@ extends Node3D
 const KIT := preload("res://assets/hedgerow.glb")
 const SHADOW := preload("res://contact.gdshader")
 const SIDES := ["L", "R"]
+var elevation: Callable
 var trails: Array[Dictionary] = []
 var _den: Node3D
 var _shadow := ShaderMaterial.new()
@@ -105,6 +106,8 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if moving and is_equal_approx(u, animal.goal):
 			animal.wait = (1.48 if active else 2.55) + sin(t)
 		root.position = animal.home + Vector3(u * animal.span, 0., .36 * sin(u * PI))
+		if elevation.is_valid():
+			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
 		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": .81, "Newt": .39}[
 			animal.species

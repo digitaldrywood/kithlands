@@ -131,7 +131,9 @@ func build() -> Dictionary:
 			for prop in origin.get_children():
 				if str(prop.name).begins_with(id + "Trace") or prop.name == id + "Hearth":
 					keys.append(prop.name)
-			for suffix in ["Court", "Inlay", "Assembly", "Cot", "Counter", "Motion"]:
+			for suffix in [
+				"Court", "Inlay", "Assembly", "Cot", "Counter", "Motion", "Vista", "Post"
+			]:
 				keys.append(id + suffix)
 			var furniture := PackedStringArray(["Floor"])
 			for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:

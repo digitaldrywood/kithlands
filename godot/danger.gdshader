@@ -1,5 +1,10 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
+uniform vec4 shelf = vec4(0.);
+void vertex() {
+	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+	VERTEX.y += clamp(dot(world, shelf.xy) + shelf.z, 0., shelf.w);
+}
 void fragment() {
 	float d=length(UV*2.0-1.0);
 	float pulse=fract(TIME*1.6);

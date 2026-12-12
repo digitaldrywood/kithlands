@@ -14,6 +14,17 @@ const PALETTES := {
 	"court": ["ffd1a1", "dac9ac", "442539", "fec452", 1.03, 0.009, "cavern"],
 	"vault": ["91aac9", "8fa8ce", "142337", "92dedb", 0.39, 0.012, "cavern"]
 }
+# Distant relief, forest cover and high cloud veils.
+const SKYLINE := {
+	"alden": Vector3(.71, .28, .02),
+	"rook": Vector3(1.82, 0., .7),
+	"mira": Vector3(.92, .52, .2),
+	"brin": Vector3(2.34, 0., .13),
+	"kest": Vector3(1.76, .82, .06),
+	"vara": Vector3(1.49, 0., .27),
+	"oren": Vector3(1.06, 1.74, .32),
+	"sol": Vector3(.58, 0., .3),
+}
 var daylight := preload("res://daylight.gd").new()
 var players: Dictionary = {}
 var environment
@@ -97,6 +108,7 @@ func update(
 func change() -> void:
 	environment.set_look(environment.current)
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
+	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(active, Vector3.RIGHT))
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110
@@ -125,4 +137,14 @@ func change() -> void:
 	elif active == "rook":
 		flecks.amount = 270
 		flecks.gravity = Vector3(0.21, 0.48, 0)
+	elif active == "oren":
+		flecks.amount = 217
+		flecks.gravity = Vector3(-.19, .07, .04)
+		flecks.mesh.size = Vector2(.046, .071)
+	elif active == "kest":
+		flecks.gravity = Vector3(.41, -.29, -.19)
+		flecks.mesh.size = Vector2(.085, .023)
+	elif active == "sol":
+		flecks.gravity = Vector3(.06, .03, -.17)
+		flecks.amount = 172
 	flecks.restart()

@@ -2,6 +2,7 @@ extends Node3D
 ## The guide has a position in the Go simulation. These local effects
 ## provide readable movement and timing cues without deciding success.
 const POSE := preload("res://pose.gd")
+var elevation: Callable
 var _label := Label.new()
 var _ring := MeshInstance3D.new()
 var _mat := StandardMaterial3D.new()
@@ -38,7 +39,10 @@ func _ready() -> void:
 
 
 func record(site: Dictionary) -> void:
-	_spot[site.id] = Vector3(site.x, .118, site.z)
+	var pos := Vector3(site.x, .118, site.z)
+	if elevation.is_valid():
+		pos.y += elevation.call(pos)
+	_spot[site.id] = pos
 
 
 func refresh(data: Dictionary, indoors: bool) -> void:
@@ -72,6 +76,7 @@ func advance(entry: Dictionary, origin: Vector3, clock: float) -> bool:
 		return false
 	var goal := Vector3(_guide.guide.x, .02, _guide.guide.z)
 	var travel := goal - rig.position
+	travel.y = 0.
 	var distance := travel.length()
 	var walking := distance > .04 and distance < 4.
 	var blend := 1. - exp(-get_process_delta_time() * 18.)

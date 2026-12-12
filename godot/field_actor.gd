@@ -16,6 +16,8 @@ var body: Node3D
 var kind: String
 var actor_id: String
 var hostile: bool
+var ground: RefCounted
+var shadow := MeshInstance3D.new()
 var goal: Vector3
 var attack := 0.0
 var recoil := 0.0
@@ -101,11 +103,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		_creature = preload("res://field_creature_motion.gd").new()
 		_creature.bind(body)
 	phase = float(hash(actor_id) % 777)
-	goal = Vector3(info.x, 0, info.z)
+	goal = _position(info)
 	position = goal
 	_stride.reset(position)
 	rotation.y = -PI / 2 if enemy else PI / 2
-	var shadow := MeshInstance3D.new()
 	add_child(shadow)
 	shadow.mesh = PlaneMesh.new()
 	shadow.mesh.size = Vector2(1.35, 1.68)
@@ -182,7 +183,7 @@ func _show_phase(stage: int) -> void:
 
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
 	_stride.sample()
-	goal = Vector3(info.x, 0, info.z)
+	goal = _position(info)
 	var was_down := down
 	down = info.hp <= 0
 	if not visible or goal.distance_to(position) > 4.8 or (was_down and hostile and not down):
@@ -228,27 +229,36 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 
 
 func _site_position(site: Dictionary) -> Vector3:
-	return Vector3(site.x, 0, site.z) if site else position
+	if not site:
+		return position
+	if site.has("work_spot"):
+		return site.work_spot
+	return Vector3(site.x, position.y, site.z)
 
 
 func channel(id: String, site: Dictionary, casting: bool) -> void:
 	_charge = casting
 	if id and id != _channel:
 		_work_origin = goal
-		bones.job.begin(site.get("kind", "gather"), _site_position(site))
+		bones.job.begin(_work_kind(site), _site_position(site))
 	_channel = id
 	gathering = not id.is_empty()
 
 
-func collect(site: Dictionary) -> void:
+func _work_kind(site: Dictionary) -> String:
+	return "herbs" if site.get("id") == "mint" else site.get("kind", "gather")
+
+
+func collect(site: Dictionary, panel: CanvasLayer = null) -> void:
+	_work_menu = panel
 	_work_origin = goal
-	bones.job.finish(site.get("kind", "gather"), _site_position(site))
+	bones.job.finish(_work_kind(site), _site_position(site), panel != null and panel.visible)
 
 
-func handcraft(site: Dictionary, panel: CanvasLayer) -> void:
+func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 	_work_origin = goal
 	_work_menu = panel
-	bones.job.begin(site.get("kind", "craft"), _site_position(site), 1.22, panel.visible)
+	bones.job.handcraft(site.get("kind", "craft"), _site_position(site), trade, panel.visible)
 
 
 func _process(dt: float) -> void:
@@ -260,9 +270,13 @@ func _process(dt: float) -> void:
 			hide()
 		return
 	var delta := goal - position
+	delta.y = 0.
 	var origin := position
 	position = _stride.advance(position, goal, dt)
+	if ground and position.x < -150.:
+		position.y = ground.height(position)
 	var travel := position - origin
+	travel.y = 0.
 	var speed := travel.length() / maxf(dt, .001)
 	var weight := smoothstep(.045, .94 if hostile else 1.6, speed)
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
@@ -288,6 +302,8 @@ func _process(dt: float) -> void:
 			rotation.y = target
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
+	if ground:
+		_slope()
 	phase += dt * (1.0 + 0.33 * motion)
 	if not hostile:
 		bones.career = attire._title
@@ -326,7 +342,10 @@ func telegraph(info: Dictionary) -> void:
 		warning = MeshInstance3D.new()
 		add_child(warning)
 		warning.top_level = true
-		warning.mesh = PlaneMesh.new()
+		var plane := PlaneMesh.new()
+		plane.subdivide_width = 15
+		plane.subdivide_depth = 15
+		warning.mesh = plane
 		warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://danger.gdshader")
@@ -334,3 +353,35 @@ func telegraph(info: Dictionary) -> void:
 	warning.show()
 	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
 	warning.scale = Vector3(info.radius, 1, info.radius)
+
+	if ground:
+		var bank: RefCounted = ground.grade(warning.global_position)
+		warning.material_override.set_shader_parameter(
+			"shelf", bank.parameters() if bank else Vector4.ZERO
+		)
+
+
+func _position(info: Dictionary) -> Vector3:
+	var p := Vector3(info.x, 0, info.z)
+	if ground:
+		p.y = ground.height(p)
+	return p
+
+
+func shoe(at: Vector3) -> float:
+	return ground.sample(at) + ground.height(at) - position.y
+
+
+func _slope() -> void:
+	if position.x >= -150. and shadow.basis == Basis.IDENTITY:
+		return
+	var t := Basis.IDENTITY
+	var bank: RefCounted = ground.grade(position)
+	if bank:
+		var p := Vector2(position.x, position.z)
+		var axis := Vector2(basis.x.x, basis.x.z) * .53
+		t.x.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
+		axis = Vector2(basis.z.x, basis.z.z) * .53
+		t.z.y = (bank.height(p + axis) - bank.height(p - axis)) / 1.06
+	shadow.basis = t
+	ring.basis = t

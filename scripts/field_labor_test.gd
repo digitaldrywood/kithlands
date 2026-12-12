@@ -1,0 +1,181 @@
+extends SceneTree
+## godot --headless --path godot --script "$PWD/scripts/field_labor_test.gd"
+## For a native rig review, drop --headless and pass -- /absolute/proof/prefix
+
+const ACTOR := preload("res://field_actor.gd")
+const RACES := ["alden", "brin", "kest", "rook", "fenn", "mira", "oren", "sol", "vara"]
+const WORK := [
+	"forge",
+	"mine",
+	"plant",
+	"fish",
+	"cook",
+	"alchemy",
+	"herbs",
+	"weave",
+	"stitch",
+	"leather",
+	"inscribe"
+]
+var failed := 0
+var checks := 0
+var all: Array[Node3D] = []
+var proof := ""
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, actor: Node3D, kind: String, reason: String) -> void:
+	checks += 1
+	if not ok:
+		failed += 1
+		push_error("%s %s: %s" % [actor.kind, kind, reason])
+
+
+func _scene() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-46, 32, 0)
+	sun.light_energy = 1.4
+	sun.shadow_enabled = true
+	root.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-23, 162, 0)
+	fill.light_energy = .68
+	root.add_child(fill)
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(34, 34)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("627674")
+	plane.material = stone
+	floor_mesh.mesh = plane
+	root.add_child(floor_mesh)
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = 11.6
+	cam.position = Vector3(0, 13, 13)
+	cam.look_at(Vector3(0, .84, .52))
+
+
+func _run() -> void:
+	if OS.get_cmdline_user_args().size():
+		proof = OS.get_cmdline_user_args()[0]
+		_scene()
+	for i in RACES.size():
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.spawn(
+			{
+				"id": str(i),
+				"hero_id": RACES[i],
+				"x": 4.6 * (i % 3 - 1),
+				"z": 4.83 * (floori(i / 3.) - 1)
+			},
+			false
+		)
+		actor.set_process(false)
+		actor.rotation.y = -.89
+		all.append(actor)
+	for kind in WORK:
+		for actor in all:
+			var job = actor.bones.job
+			job.begin(kind, actor.to_global(Vector3(0, 0, 3)), 1.5, true)
+			_check(not job.advance(.12, false, true, false), actor, kind, "covered action")
+		for i in 16:
+			for actor in all:
+				actor.bones.job.advance(.05, false, false, false)
+				actor.bones.animate(.05, 0., 0., true, false, false)
+			await process_frame
+			if i == (7 if kind == "forge" else 10):
+				for actor in all:
+					_contact(actor, kind)
+				if proof != "":
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png(proof + "-" + kind + ".png")
+		for actor in all:
+			var job = actor.bones.job
+			job.advance(.32, false, false, true)
+			_check(
+				not job._stand.visible and not job._tool.visible and job.weight == 0.,
+				actor,
+				kind,
+				"cancelled"
+			)
+	print("Labor rig checks: ", checks, " failures: ", failed)
+	quit(int(failed != 0))
+
+
+func _contact(actor: Node3D, kind: String) -> void:
+	var job = actor.bones.job
+	var rig: Node3D = actor.rig
+	var tool: MeshInstance3D = job._tool
+	var kit: MeshInstance3D = job._stand
+	var grip := tool.position
+	if kind == "herbs":
+		var hand: Node3D = job._ik.left
+		var reach := rig.to_local(hand.to_global(job._ik.LEFT))
+		_check(reach.y < .36, actor, kind, "plant out of reach")
+		_check(
+			job._sprig.visible and job._sprig.position == job._ik.LEFT, actor, kind, "lost sprig"
+		)
+		return
+	_check(tool.visible and grip.is_equal_approx(job._ik.RIGHT), actor, kind, "right grip")
+	if kind == "fish":
+		var tip := tool.to_global(Vector3(0, -.27, 1.53))
+		var line: MeshInstance3D = job._line
+		_check(
+			line.to_global(Vector3.DOWN * .5).distance_to(tip) < .002, actor, kind, "line detached"
+		)
+		_check(
+			line.to_global(Vector3.UP * .5).distance_to(job._bob.global_position) < .002,
+			actor,
+			kind,
+			"float detached"
+		)
+		return
+	if kind != "plant":
+		_check(kit.visible and absf(kit.position.y) < .01, actor, kind, "unrooted station")
+	var tip := Vector3(0, 0, -.268)
+	var target := Vector3.ZERO
+	match kind:
+		"mine":
+			tip = Vector3(0, -.14, .59)
+			target = Vector3(0, .184, 0)
+		"forge":
+			tip = Vector3(0, -.117, .39)
+			target = Vector3(0, .754, 0)
+		"plant":
+			tip = Vector3(0, -.13, .656)
+			target = Vector3(0, .046, .933)
+			_check(
+				rig.to_local(tool.to_global(tip)).distance_to(target) < .046,
+				actor,
+				kind,
+				"soil contact"
+			)
+			return
+		"cook", "alchemy":
+			tip = Vector3(0, 0, -.35)
+			var contact := kit.to_local(tool.to_global(tip))
+			_check(
+				contact.y < .876 and Vector2(contact.x, contact.z).length() < .192,
+				actor,
+				kind,
+				"missed pot"
+			)
+			return
+		_:
+			var work := kit.to_local(tool.to_global(tip))
+			_check(
+				work.y >= .797 and Vector2(work.x, work.z).length() < .237,
+				actor,
+				kind,
+				"missed workpiece"
+			)
+			return
+	_check(
+		kit.to_local(tool.to_global(tip)).distance_to(target) < .023, actor, kind, "strike missed"
+	)

@@ -13,6 +13,8 @@ const DECKS := [
 	"PilgrimSpan"
 ]
 const SCALE := 8.
+var grades: Array[RefCounted] = []
+var dressing: RefCounted
 var _town := {}
 var _land := {}
 
@@ -59,3 +61,44 @@ func sample(at: Vector3) -> float:
 	var near := lerpf(_height(cell), _height(cell + Vector2i.RIGHT), f.x)
 	cell += Vector2i.DOWN
 	return lerpf(near, lerpf(_height(cell), _height(cell + Vector2i.RIGHT), f.x), f.y)
+
+
+func configure(world: Dictionary, residents: Node3D) -> void:
+	for land in world.get("origins", []):
+		grades.append(preload("res://homeland_grade.gd").new(land.id, Vector2(land.x, land.z)))
+	residents.elevation = height
+	residents._wildlife.elevation = height
+	residents._critters.elevation = height
+	residents.fellow.elevation = height
+
+
+func grade(at: Vector3) -> RefCounted:
+	if at.x < -150:
+		for bank in grades:
+			if absf(bank.center.x - at.x) < 48:
+				return bank
+	return null
+
+
+func height(at: Vector3) -> float:
+	var bank := grade(at)
+	return bank.height(Vector2(at.x, at.z)) if bank else 0.
+
+
+func pick(origin: Vector3, direction: Vector3) -> Variant:
+	var bank := grade(origin)
+	return (
+		bank.pick(origin, direction)
+		if bank
+		else Plane(Vector3.UP).intersects_ray(origin, direction)
+	)
+
+
+func add(
+	batches: Dictionary, key: Array, mesh: Mesh, transform: Transform3D, transient: bool
+) -> void:
+	if not batches.has(key):
+		batches[key] = []
+	if key[0] in DECKS:
+		place(mesh, transform, transient)
+	batches[key].append(dressing.surface(transform, key[0]) if dressing else transform)

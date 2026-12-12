@@ -17,6 +17,7 @@ import origin_masons as craft
 import origin_rooms
 import origin_spires as spires
 import origin_trades
+import origin_vistas
 import road_props
 from region import (
     V,
@@ -672,4 +673,5 @@ origin_trades.build()
 origin_rooms.build()
 origin_evidence.build()
 road_props.build()
+origin_vistas.build()
 export("region_origins")

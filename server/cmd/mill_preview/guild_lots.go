@@ -95,7 +95,7 @@ func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
 			for range q.quantity {
 				f.makeBatch(r)
 			}
-			f.tradeEvent("craft")
+			f.craftEvent(r.Profession)
 			f.Progress.Message = fmt.Sprintf("%s · %d batches", r.Name, q.quantity)
 			return
 		}

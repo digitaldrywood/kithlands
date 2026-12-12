@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -638,9 +639,16 @@ func (f *fieldSession) craftQuality(r fieldRecipe) int {
 	}
 	return quality + f.expertise(r.Profession).Quality
 }
+
+// The renderer uses the confirmed trade, as several disciplines share a bench.
+func (f *fieldSession) craftEvent(profession string) {
+	leader := strconv.Itoa(f.Leader)
+	f.events = append(f.events, fieldEvent{Actor: leader, Target: leader, Kind: "craft", Label: profession})
+}
+
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
 	if f.makeBatch(r) {
-		f.tradeEvent("craft")
+		f.craftEvent(r.Profession)
 	}
 }
 func (f *fieldSession) makeBatch(r fieldRecipe) bool {

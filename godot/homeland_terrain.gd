@@ -29,6 +29,7 @@ static func build(
 	region: Node3D, id: String, chapter: Dictionary, water: bool
 ) -> PackedVector2Array:
 	var focus: Vector2 = chapter.center
+	var grade := preload("res://homeland_grade.gd").new(id, focus)
 	var soil := Color(region.BIOMES[id][0]).srgb_to_linear()
 	var road := Color(region.BIOMES[id][1]).srgb_to_linear()
 	var mesh := ArrayMesh.new()
@@ -89,9 +90,10 @@ static func build(
 					path = minf(path, maxf(edges.x, offset.y))
 				else:
 					path = minf(path, maxf(edges.y, offset.x))
-			var h := -0.018
+			var rise := grade.height(p)
+			var h := rise - 0.018
 			if water:
-				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * 0.66
+				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * (0.66 + rise)
 			elif bank > 8.:
 				# Grade only the distant wilderness. Every lane, room and
 				# building keeps the same server-authoritative level floor.

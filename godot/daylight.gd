@@ -1,6 +1,18 @@
 extends CPUParticles3D
 ## Time comes from the expedition. The override changes the view only.
 const VALLEY := ["ffdfb2", "bdceed", "b99a6f", "ffce64", 1.64, .002]
+# Sun bearing and elevation through the pass or forest canopy.
+const LIGHT := {
+	"alden": Vector2(-7, -12),
+	"rook": Vector2(-5, 59),
+	"mira": Vector2(5, 28),
+	"brin": Vector2(-12, 41),
+	"kest": Vector2(-9, -27),
+	"fenn": Vector2(14, 11),
+	"vara": Vector2(-10, 9),
+	"oren": Vector2(9, 46),
+	"sol": Vector2(-13, -39),
+}
 var key := []
 var _front := ""
 
@@ -96,7 +108,10 @@ func render(
 	env.sun.light_color = glow.lerp(haze, dim)
 	env.sun.light_energy = lerpf(float(base[4]), .71, night) * (1. - dim)
 	var arc := (hour - 12.) * TAU / 24.
-	env.sun.rotation_degrees = Vector3(-39. - 18. * cos(arc), -24. + 47. * sin(arc), 0.)
+	var shaft: Vector2 = LIGHT.get(zone, Vector2.ZERO)
+	env.sun.rotation_degrees = Vector3(
+		-39. - shaft.x - 18. * cos(arc), -24. + shaft.y + 47. * sin(arc), 0.
+	)
 	env.sky.ambient_light_color = ambient.lerp(haze, dim)
 	env.sky.ambient_light_energy = (
 		lerpf(.74, .56, night)
