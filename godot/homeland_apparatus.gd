@@ -31,6 +31,10 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	if id == "fenn":
 		stand.scale *= 1.0 + .16 * (2 - n)
 	stand.material_override = r.materials.Craft
+	if id == "oren":
+		preload("res://moonfen_mothers.gd").new("mother-" + str(n)).mount(
+			stand, n, r.materials.Thicket
+		)
 	mesh = r.library[id + moving]
 	material_override = r.materials.Craft
 	visibility_range_end = stand.visibility_range_end
