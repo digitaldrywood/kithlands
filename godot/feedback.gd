@@ -328,15 +328,16 @@ uniform float age;
 uniform vec3 travel;
 uniform vec3 hue : source_color;
 uniform float lift;
+uniform bool contact;
 varying float fade;
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float t = max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
+	float t = contact ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
 	vec3 along = travel * t;
 	along.y += lift * 4.0 * t * (1.0 - t);
 	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
 	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
-	float width = mix(0.10, 0.34, UV.x * UV.x);
+	float width = contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
 	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
 	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
 }
@@ -355,7 +356,7 @@ var _trail_mesh: PlaneMesh
 var _trail_program: Shader
 
 
-func spell(origin: Vector3, target: Vector3, tint: Color, healing := false) -> void:
+func spell(origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false) -> void:
 	if not _trail_mesh:
 		_trail_mesh = PlaneMesh.new()
 		_trail_mesh.subdivide_width = 23
@@ -363,9 +364,14 @@ func spell(origin: Vector3, target: Vector3, tint: Color, healing := false) -> v
 		_trail_program.code = TRAIL
 	var paint := ShaderMaterial.new()
 	paint.shader = _trail_program
+	if melee:
+		# Show the entire short glint on the pose frame, even before
+		# the tween advances. Spell trails still travel from their source.
+		paint.set_shader_parameter("contact", true)
+		paint.set_shader_parameter("age", .47)
 	paint.set_shader_parameter("travel", target - origin)
 	paint.set_shader_parameter("hue", tint)
-	paint.set_shader_parameter("lift", 0.82 if healing else 0.22)
+	paint.set_shader_parameter("lift", 0.82 if healing else .04 if melee else 0.22)
 	var stream := MeshInstance3D.new()
 	stream.mesh = _trail_mesh
 	stream.material_override = paint
@@ -374,5 +380,8 @@ func spell(origin: Vector3, target: Vector3, tint: Color, healing := false) -> v
 	add_child(stream)
 	stream.position = origin
 	var motion := stream.create_tween()
-	motion.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0.0, 1.0, 0.32)
+	motion.tween_method(
+		func(t: float): paint.set_shader_parameter("age", t),
+		.47 if melee else 0., 1., .14 if melee else .32
+	)
 	motion.tween_callback(stream.queue_free)

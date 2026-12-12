@@ -113,7 +113,7 @@ static func _stance_for(title: String) -> Stance:
 	var pose := Stance.new()
 	match title:
 		"Mill Warden":
-			pose.drive = .76
+			pose.drive = .85
 			pose.strike = Vector3(-1.48, .11, .13)
 			pose.timing = Vector3(.30, .055, .91)
 			pose.gather = Vector3(-.37, -.11, .33)
@@ -261,6 +261,21 @@ func effort(clock: float) -> float:
 	var t := 1. - clampf(clock, 0., 1.)
 	var timing := _style.timing
 	return smoothstep(0., timing.x, t) * (1. - smoothstep(timing.x + timing.y, 1., t))
+
+
+func has_melee_pose() -> bool:
+	return _style.drive > 0.
+
+
+# Preserve a sampled contact pose on slow frames. The caller still
+# advances the original attack clock, so a stall cannot extend the action.
+func sample_swing(previous: float, current: float) -> bool:
+	swing_clock = current
+	var mark := 1. - _style.timing.x
+	if _style.drive <= 0. or previous <= mark or current > mark:
+		return false
+	swing_clock = mark
+	return true
 
 
 func tempo() -> float:
@@ -732,7 +747,10 @@ func animate(
 	_scan = lerpf(_scan, scan_to, 1. - exp(-dt * 5.1))
 	_counter = lerpf(_counter, _bank, 1. - exp(-dt * (10. - 4. * mass)))
 	var beat := TAU * (_phase - _contact * 0.5)
-	var stride := sin(beat) * _move
+	# Keep the gait on the legs. Approaching an enemy at a run must
+	# not steer the contact point with the current arm swing.
+	var lock := hit if has_melee_pose() and not gathering else 0.
+	var stride := sin(beat) * _move * (1. - lock)
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit
 	# Different arcs on extension and recovery. Both meet at peak effort.
@@ -759,7 +777,7 @@ func animate(
 	var weight_shift := sin(beat + .34) * (.019 - .009 * _run) * _move
 	posture.z += weight_shift * .57 + sweep * (.064 if magic else .029)
 	var lean := (
-		_move * (0.069 + _run * 0.115) * _direction.z
+		_move * (0.069 + _run * 0.115) * _direction.z * (1. - lock)
 		+ posture.x
 		+ job.spine.x * _work
 		- _brake * .054

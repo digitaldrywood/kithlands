@@ -360,7 +360,7 @@ func _action(model: Node3D, label: String, height: float) -> void:
 			camera.position = side
 			camera.look_at(center)
 			await _capture(label + "-" + str(roundi(value * 100.)))
-		if not peak and model.bones.effort(model.attack) > .998:
+		if not peak and model.bones.effort(model.bones.swing_clock) > .998:
 			peak = true
 			camera.position = side
 			camera.look_at(center)
@@ -387,7 +387,10 @@ func _contact(model: Node3D, label: String) -> void:
 	var edge := Vector3.UP * hand.get_aabb().end.y
 	model.phase = 0.
 	model.bones._time = 0.
-	for hz in [20, 30, 60, 120]:
+	var signals: Array[Vector3] = []
+	model.melee_contact.connect(func(edge: Vector3): signals.append(edge))
+	for hz in [8, 20, 30, 60, 120]:
+		signals.clear()
 		var dt := 1. / float(hz)
 		for i in hz:
 			model._process(dt)
@@ -400,7 +403,7 @@ func _contact(model: Node3D, label: String) -> void:
 			model._process(dt)
 			var grip: Transform3D = model.bones.get_bone_global_pose(wrist) * hand.transform
 			var point := grip * edge
-			var effort: float = model.bones.effort(model.attack)
+			var effort: float = model.bones.effort(model.bones.swing_clock)
 			if effort > best:
 				best = effort
 				tip = point
@@ -413,6 +416,13 @@ func _contact(model: Node3D, label: String) -> void:
 			if not model.attack:
 				break
 		print(label, " ", hz, " Hz ", tip.snapped(Vector3.ONE * .01), " passes ", passes)
-		if passes != 1 or absf(tip.x) > .3 or absf(tip.y - 1.13) > .33 or tip.z < 1.65:
+		if (
+			signals.size() != 1
+			or passes != 1
+			or absf(tip.x) > .3
+			or absf(tip.y - 1.13) > .33
+			or tip.z < 1.65
+			or model.bones.to_local(signals[0]).distance_to(tip) > .03
+		):
 			misses += 1
 			push_error("Check contact on %s at %d Hz" % [label, hz])

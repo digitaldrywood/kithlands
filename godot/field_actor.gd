@@ -1,5 +1,7 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
+signal melee_contact(edge: Vector3)
+
 const HIDE_KIT := preload("res://field_hide.gd")
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const HEIGHTS = {
@@ -317,6 +319,10 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 
 func _process(dt: float) -> void:
 	if not visible:
+		# Retire a pending impact if a scene transition hides its source.
+		if attack > 0. and bones:
+			attack = 0.
+			melee_contact.emit(Vector3.INF)
 		return
 	if hostile and down:
 		if _creature.fall(self, dt):
@@ -362,6 +368,7 @@ func _process(dt: float) -> void:
 	if not hostile:
 		bones.career = attire._title
 	var rate: float = 2.7 if hostile else 2.38 * bones.tempo()
+	var previous := attack
 	attack = move_toward(attack, 0, dt * rate)
 	# Accelerate into the action, ease back through recovery. Damage timing
 	# and hit results are already settled by the server.
@@ -375,13 +382,20 @@ func _process(dt: float) -> void:
 	_loss = move_toward(_loss, float(down), dt * 1.65)
 	bones.fallen = smoothstep(.04, .87, _loss)
 	bones.engaged = facing_target
-	bones.swing_clock = attack
-	var hit: float = bones.effort(attack)
+	var contact: bool = bones.sample_swing(previous, attack)
+	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
+	if contact:
+		# The attachment node will not receive this frame's pose until
+		# skeleton_updated. Read the wrist directly for the impact flash.
+		var hand: MeshInstance3D = attire.relics.hand
+		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
+		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
+		melee_contact.emit(bones.to_global(wrist * tip))
 	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
 	rig.position.y = .31 * smoothstep(.57, 1., _loss)
 	rig.rotation.x = .46 * sin(_loss * PI)

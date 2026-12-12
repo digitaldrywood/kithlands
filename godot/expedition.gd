@@ -703,6 +703,26 @@ func play_event(hit: Dictionary) -> void:
 		source.gesture(hit.kind)
 	if not target or target.position.distance_to(center) > 18:
 		return
+	# Damage, health bars and logs remain on server time. Time the local
+	# reaction and sound to the pose, including every target of one swing.
+	if (
+		source and source.bones and source.visible and source.bones.has_melee_pose()
+		and target.hostile and hit.amount > 0 and not hit.get("passive", false)
+		and source.attack == 1. and source.goal.distance_to(target.goal) <= 3.5
+	):
+		# Bound methods compare equal even with different targets. Each
+		# area hit needs its own one-shot callback.
+		var on_contact := func(edge: Vector3): _land(edge, hit, source, target)
+		source.melee_contact.connect(on_contact, CONNECT_ONE_SHOT)
+		return
+	_land(Vector3.INF, hit, source, target)
+
+
+func _land(edge: Vector3, hit: Dictionary, source, target) -> void:
+	if not is_instance_valid(target) or actors.get(hit.target) != target:
+		return
+	if target.position.distance_to(center) > 18:
+		return
 	if hit.amount > 0:
 		if target.bones:
 			target.bones.recoil()
@@ -713,7 +733,11 @@ func play_event(hit: Dictionary) -> void:
 		if hit.amount < 0
 		else (Color("ff8871") if not target.hostile else Color("ffe282"))
 	)
-	if source and source.position.distance_to(target.position) > 2.7:
+	if edge.is_finite():
+		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
+		if edge.distance_squared_to(at) > .04:
+			feedback.spell(edge, at, tint, false, true)
+	elif source and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint, hit.amount < 0)
 	if hit.kind != "technique":
 		feedback.impact(
