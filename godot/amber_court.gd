@@ -43,9 +43,9 @@ func garden(region: Node, room: Dictionary) -> void:
 		for depth in [-1, 1]:
 			var px: float = x + side * 5.2
 			var pz: float = z + depth * 5.3
-			region.place("Stone", px, pz, 1.32, side)
+			region.place("Honeycomb" if ashen else "Stone", px, pz, .96, side)
 			if depth < 0:
-				region.place("Fir" if ashen else "Maple", px, pz, .87, side)
+				region.place("Pollard" if ashen else "Maple", px, pz, .96, side)
 			region.place("Ember", px, pz, .72, 0, 1.04)
 			region.lamp(px, pz, Color("ed7333") if ashen else Color("a6eca2"), 3)
 			for i in 14:
@@ -58,7 +58,7 @@ func garden(region: Node, room: Dictionary) -> void:
 					rng.randf_range(.42, 1.0),
 					rng.randf() * TAU
 				)
-	for i in 55:
+	for i in 34:
 		region.place(
 			"Litter",
 			x + rng.randf_range(-6, 6),
@@ -85,15 +85,3 @@ static func guide(hud: Node, w: float) -> void:
 			for line in hud._lines(text[1], extent, 15):
 				row.position.y += 22
 				hud._text(row, line, 15, hud.LIGHT)
-
-
-func undercroft() -> void:
-	var bed := MeshInstance3D.new()
-	var slab := PlaneMesh.new()
-	slab.size = Vector2(236, 180)
-	var darkness := StandardMaterial3D.new()
-	darkness.albedo_color = Color("060913")
-	slab.material = darkness
-	bed.mesh = slab
-	bed.position = Vector3(288, -1.1, 0)
-	add_child(bed)

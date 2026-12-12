@@ -521,29 +521,7 @@ func settlements() -> void:
 
 
 func dungeon(pieces: Array) -> void:
-	# Build the union once. Shared edges disappear even when passages overlap.
-	var tiles: Dictionary = {}
-	for room in pieces:
-		var origin := Vector2i(room.x - room.w * 0.5, room.z - room.d * 0.5)
-		for dx in int(room.w):
-			for dz in int(room.d):
-				tiles[origin + Vector2i(dx, dz)] = room.kind
-		if room.kind == "passage":
-			arcade(room)
-		else:
-			chamber(room)
-	var axes: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-	for cell: Vector2i in tiles:
-		var center := Vector2(cell) + Vector2(0.5, 0.5)
-		var variant := rng.randi() % 4
-		place("Flag%d" % variant, center.x, center.y, 1, PI * 0.5 * (rng.randi() % 4))
-		for step in axes:
-			if tiles.has(cell + step):
-				continue
-			var p := center + Vector2(step) * 0.99
-			var high: bool = step in [Vector2i.UP, Vector2i.RIGHT] and tiles[cell] != "passage"
-			place("Bastion" if high else "Parapet", p.x, p.y, 1, PI * 0.5 * step.x)
-	orchard.undercroft()
+	preload("res://buried.gd").build(self, pieces)
 
 
 func arcade(room: Dictionary) -> void:
