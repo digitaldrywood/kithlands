@@ -1,0 +1,340 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+const bellQuest = "bell_diver"
+
+type bellRoute struct {
+	Name, Bell, Watch, Warning, Aim, Cast, Material, Supply string
+	Windup, Radius                                          float64
+}
+type verseRoom struct{ Site, Guard, Name string }
+type bellRiddle struct {
+	Clue   string
+	Answer int
+}
+type bellPlan struct {
+	GuardReach              float64
+	Name, Host, Offer, Boss string
+	Chart, Lift             fieldSite
+	Routes                  []bellRoute
+	Verses                  []verseRoom
+	Riddles                 []bellRiddle
+	Notes                   []string
+	XP, Gold, Bonus         int
+}
+
+// Permanent bells, chests and quest flags stay untouched. Only these
+// objectives roll over. A detour or recall leaves the current run intact.
+type bellRun struct {
+	Route, Verse, Riddle int
+	Found                [2]bool
+	Tuned, Quiet         bool
+}
+
+func (f *fieldSession) checkBells() error {
+	p := &f.reprise
+	if p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Gold, p.XP, p.Bonus) < 1 {
+		return fmt.Errorf("invalid vault replay")
+	}
+	for _, w := range p.Routes {
+		if w.Name == "" || w.Warning == "" || w.Cast == "" || w.Radius <= 0 || w.Windup <= 0 || (w.Aim != "self" && w.Aim != "far") || f.place(w.Bell).Kind != "sigil" || f.foe(w.Watch) == nil || f.material(w.Material).ID == "" || f.material(w.Supply).ID == "" {
+			return fmt.Errorf("invalid bell route %s", w.Name)
+		}
+	}
+	for _, v := range p.Verses {
+		if v.Name == "" || f.place(v.Site).Kind != "chest" || f.foe(v.Guard) == nil {
+			return fmt.Errorf("unknown verse room %s", v.Name)
+		}
+	}
+	for _, r := range p.Riddles {
+		if r.Clue == "" || r.Answer < 0 || r.Answer >= len(p.Notes) {
+			return fmt.Errorf("invalid bell puzzle")
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) validBells(s *expedition) bool {
+	if s.Replays < 0 {
+		return false
+	}
+	r := s.Replay
+	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]))
+}
+
+func (f *fieldSession) bellReady() bool {
+	return f.Replay != nil || f.Replays > 0 || f.Marks["bells"] >= 2 && (f.done("queen") || f.Marks["kill:boss"] > 0)
+}
+
+// Each route alternates which treasure wing carries the required verse.
+// Persist the selected room and puzzle so retries and saves keep the clues.
+func (f *fieldSession) nextBell(route int) bellRun {
+	seed := uint64(f.Seed) + uint64(f.Replays)
+	return bellRun{Route: route, Verse: int(seed%2) ^ route, Riddle: int((uint64(f.Seed>>2) + uint64(f.Replays) + uint64(route)*2) % uint64(len(f.reprise.Riddles)))}
+}
+
+func (f *fieldSession) bellReward(w bellRoute) string {
+	return fmt.Sprintf("%s + 2 %s", f.material(w.Material).Name, f.material(w.Supply).Name)
+}
+
+func (f *fieldSession) bellCard() *councilCard {
+	if !f.bellReady() || f.anchor().X < 190 || f.anchor().X > 285 {
+		return nil
+	}
+	p, r := &f.reprise, f.Replay
+	chart := f.near(p.Chart)
+	if !chart && (r == nil || !r.Found[r.Verse] || !r.Quiet || r.Tuned || !f.near(f.place(p.Routes[r.Route].Bell))) {
+		return nil
+	}
+	c := &councilCard{Backdrop: "vault", Approach: true, Name: p.Host, Place: p.Name, HeroID: f.Lineup[f.Leader], Clue: p.Offer}
+	if r == nil {
+		c.Question = "Which contract will you take?"
+		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, p.XP, p.Bonus)
+		for i, w := range p.Routes {
+			room := p.Verses[f.nextBell(i).Verse]
+			c.Replies = append(c.Replies, answer{fmt.Sprintf("bell:%d:route:%d", f.Replays, i), w.Name + " · " + room.Name + " · " + f.bellReward(w)})
+		}
+		return c
+	}
+	w := p.Routes[r.Route]
+	c.Reward = f.bellReward(w)
+	if chart {
+		c.Solved = true
+		c.Response = f.bellTask().Objective
+		c.Question = w.Name + " · " + w.Warning
+		return c
+	}
+	c.Clue = p.Riddles[r.Riddle].Clue
+	c.Question = "Strike the missing note on the " + w.Name + " bell."
+	c.Response = "A false note wakes the sentry."
+	for i, n := range p.Notes {
+		c.Replies = append(c.Replies, answer{fmt.Sprintf("bell:%d:note:%d", f.Replays, i), n})
+	}
+	return c
+}
+
+func (f *fieldSession) bellReply(c *councilCard, action string) {
+	if c.Name != f.reprise.Host {
+		return
+	}
+	i := slices.IndexFunc(c.Replies, func(a answer) bool { return "reply:"+a.ID == action })
+	if i < 0 {
+		return
+	}
+	p, r := &f.reprise, f.Replay
+	if r == nil {
+		run := f.nextBell(i)
+		f.Replay = &run
+		for _, v := range p.Verses {
+			f.wakeDiverGuard(v.Guard)
+		}
+		f.wakeDiverGuard(p.Routes[i].Watch)
+		f.Progress.Message = f.bellTask().Objective
+	} else {
+		w := p.Routes[r.Route]
+		if i != p.Riddles[r.Riddle].Answer {
+			r.Quiet = false
+			f.wakeDiverGuard(w.Watch)
+			f.Progress.Message = "False note! Defeat the sentry and try again."
+		} else {
+			r.Tuned = true
+			f.wakeDiverGuard(p.Boss)
+			f.Progress.Message = w.Warning
+		}
+	}
+	f.dirty = true
+}
+
+func (f *fieldSession) wakeDiverGuard(id string) {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID != id {
+			continue
+		}
+		e.disengage()
+		e.Returning = false
+		e.Status = ""
+		e.Respawn = 0
+		e.point = f.world.Patrols[i].point
+		return
+	}
+}
+
+func (f *fieldSession) bellSite(s fieldSite) bool {
+	p, r := &f.reprise, f.Replay
+	switch {
+	case s.ID == p.Lift.ID:
+		if f.Replays > 0 && r == nil {
+			f.warp(p.Chart.point)
+			f.Progress.Message = p.Name
+		}
+		return true
+	case s.ID == p.Chart.ID:
+		if !f.bellReady() {
+			f.Progress.Message = "Defeat the Belfry Queen to read this ledger."
+			return true
+		}
+	case r != nil && !r.Tuned && s.ID == p.Routes[r.Route].Bell:
+		if !r.Found[r.Verse] || !r.Quiet {
+			f.Progress.Message = f.bellTask().Objective
+			return true
+		}
+	default:
+		return false
+	}
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: s.ID})
+	return true
+}
+
+func (f *fieldSession) bellKill(id string) {
+	r, p := f.Replay, &f.reprise
+	if r == nil {
+		return
+	}
+	if !r.Tuned {
+		if id == p.Routes[r.Route].Watch {
+			r.Quiet = true
+		}
+		for i, v := range p.Verses {
+			if id == v.Guard && !r.Found[i] {
+				r.Found[i] = true
+				f.Progress.Message = v.Name + " verse · " + f.bellTask().Objective
+			}
+		}
+		return
+	}
+	if id != p.Boss {
+		return
+	}
+	w := p.Routes[r.Route]
+	gold := p.Gold
+	if r.Found[1-r.Verse] {
+		gold += p.Bonus
+	}
+	f.Replay = nil
+	f.Replays++
+	f.awardXP(p.XP)
+	f.Gold += gold
+	f.give(w.Material, 1)
+	f.give(w.Supply, 2)
+	f.receipt(p.Name+" · "+w.Name, p.XP, gold, f.bellReward(w))
+	f.Progress.Message = fmt.Sprintf("%s · %dg · %s · %s", w.Name, gold, f.bellReward(w), p.Lift.Name)
+}
+
+// The first peal changes with the contract. The remaining phase attacks,
+// health thresholds and all existing rare quarry rewards remain in place.
+func (f *fieldSession) bellAttack(e *foeState) bool {
+	r := f.Replay
+	if r == nil || !r.Tuned || e.ID != f.reprise.Boss || e.Hits != 0 {
+		return false
+	}
+	w := f.reprise.Routes[r.Route]
+	center := e.point
+	if w.Aim == "far" {
+		for i := range f.Progress.Size {
+			m := f.Members[i]
+			if f.Progress.HP[i] > 0 && e.dist(m) > e.dist(center) && f.mesh.clear(e.point, m) {
+				center = m
+			}
+		}
+	}
+	e.Hits = 2
+	f.markCast(e, w.Cast, w.Windup, w.Radius, center)
+	f.Progress.Message = w.Warning
+	return true
+}
+
+func (f *fieldSession) bellTask() journalEntry {
+	p, r := &f.reprise, f.Replay
+	q := journalEntry{ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: fmt.Sprintf("%d XP · %dg", p.XP, p.Gold)}
+	dest := p.Chart
+	if r != nil {
+		w := p.Routes[r.Route]
+		q.Name += " · " + w.Name
+		q.Reward += " · " + f.bellReward(w)
+		q.Objective = "Defeat the guard at " + p.Verses[r.Verse].Name
+		dest = f.place(p.Verses[r.Verse].Site)
+		q.Progress = "0 / 3"
+		if r.Found[r.Verse] {
+			q.Objective = "Solve the " + w.Name + " bell"
+			if !r.Quiet {
+				q.Objective = "Defeat the " + w.Name + " sentry"
+			}
+			dest = f.place(w.Bell)
+			q.Progress = "1 / 3"
+		}
+		if r.Found[1-r.Verse] {
+			q.Reward += fmt.Sprintf(" · +%dg", p.Bonus)
+		} else if !r.Tuned {
+			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg extra.", p.Verses[1-r.Verse].Name, p.Bonus)
+		}
+		if r.Tuned {
+			q.Progress = "2 / 3"
+			q.Description = w.Warning
+			q.Objective = "Defeat the Belfry Queen"
+			dest = f.place("vault_seal")
+		}
+	}
+	a := f.anchor()
+	switch {
+	case a.X >= 285 && a.X < 310 && a.Z > -75:
+		if r != nil && r.Tuned {
+			return q
+		}
+		if r == nil && f.Replays > 0 {
+			dest = p.Lift
+		} else {
+			dest = f.place("vault_return")
+		}
+	case a.X < 190 || a.X > 310 || a.Z < -75:
+		dest = f.place("gateway")
+		if f.homelandID() != "" || a.X > 150 {
+			q.Label = "Available in the Vale"
+			return q
+		}
+	}
+	q.Label = dest.Name
+	q.Action = "use:" + dest.ID
+	return q
+}
+
+func (f *fieldSession) bellFrame(v *fieldFrame) {
+	if !f.bellReady() {
+		return
+	}
+	q := f.bellTask()
+	if f.inBellRun() {
+		q.Local = true
+		v.Quests = slices.Insert(v.Quests, 0, q)
+	} else {
+		v.Quests = append(v.Quests, q)
+	}
+}
+
+func (f *fieldSession) inBellRun() bool {
+	return f.Replay != nil && f.anchor().X >= 190 && f.anchor().X < 310 && !f.inLock()
+}
+
+// An interaction stops up to 1.9m from a bell or chest. The guard can
+// patrol two metres past room centre in the opposite direction. Cover
+// both approaches to the objective without waking neighbouring rooms.
+func (f *fieldSession) bellGuard(id string) bool {
+	r := f.Replay
+	if r == nil || r.Tuned {
+		return false
+	}
+	p := &f.reprise
+	if !r.Quiet && id == p.Routes[r.Route].Watch {
+		return true
+	}
+	for i, v := range p.Verses {
+		if !r.Found[i] && id == v.Guard {
+			return true
+		}
+	}
+	return false
+}

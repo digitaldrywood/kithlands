@@ -413,6 +413,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
+		if f.bellGuard(e.ID) {
+			spec.Aggro = max(spec.Aggro, f.reprise.GuardReach)
+		}
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.
 		if e.ID == f.Target && e.dist(f.anchor()) < f.attackReach(f.Leader) {
@@ -546,6 +549,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	} else {
 		e.Timer -= dt
+		if f.bellAttack(e) {
+			return
+		}
 		if native != nil && e.Hits == 0 && e.dist(pos) <= native.Reach && f.mesh.clear(e.point, pos) {
 			// Open with a dodgeable tell rather than a free melee hit.
 			e.Hits = 2

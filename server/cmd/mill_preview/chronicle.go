@@ -146,6 +146,9 @@ func (f *fieldSession) migrateChapters(s *expedition) error {
 			s.Chapters[id] = len(d.Steps)
 		}
 	}
+	if !f.validBells(s) {
+		return fmt.Errorf("invalid vault replay")
+	}
 	if !f.validLock(s) {
 		return fmt.Errorf("invalid ninth lock rescue")
 	}

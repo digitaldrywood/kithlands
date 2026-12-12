@@ -16,9 +16,11 @@ type questDef struct {
 	Goal, XP, Gold, Quality                                       int
 }
 type fieldQuests struct {
-	Lock  *lockRun       `json:"ninth_lock,omitempty"`
-	Seed  int64          `json:"seed"`
-	Marks map[string]int `json:"marks,omitempty"`
+	Replay  *bellRun       `json:"bell_run,omitempty"`
+	Replays int            `json:"bell_runs,omitempty"`
+	Lock    *lockRun       `json:"ninth_lock,omitempty"`
+	Seed    int64          `json:"seed"`
+	Marks   map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
 	Previous    string `json:"previous,omitempty"`
@@ -62,6 +64,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		known[q.ID] = true
 	}
+	if err = f.checkBells(); err != nil {
+		return err
+	}
 	if err = f.checkLock(); err != nil {
 		return err
 	}
@@ -103,6 +108,7 @@ func (f *fieldSession) questKill(e *foeState) {
 		f.questItem("guardian:"+e.ID, 1)
 	}
 	f.advanceStory(e.ID, true)
+	f.bellKill(e.ID)
 }
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
 func (f *fieldSession) progress(q questDef) int {
@@ -115,6 +121,7 @@ func (f *fieldSession) progress(q questDef) int {
 	return f.Marks[q.Event]
 }
 func (f *fieldSession) questFrame(frame *fieldFrame) {
+	defer f.bellFrame(frame)
 	defer f.lockFrame(frame)
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
@@ -272,7 +279,7 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 		f.visitLock(s)
 		return true
 	}
-	if f.courtSite(s) {
+	if f.bellSite(s) || f.courtSite(s) {
 		return true
 	}
 	key := "visit:" + s.ID

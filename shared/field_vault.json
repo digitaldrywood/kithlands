@@ -18,5 +18,31 @@
     [{"id":"choir","kind":"hall","name":"Choir Loft","enemy":"wolf","level":6,"site":{"id":"reliquary","kind":"chest","name":"Chorister’s cache","x":-3}}]
   ],
   "final":{"id":"belfry","kind":"vault","name":"The Inverted Belfry","enemy":"boss","level":7,"site":{"id":"vault_return","kind":"dungeon","name":"Back to the mine","x":-7,"z":5}},
-  "sentinel":"goblin"
+  "sentinel":"goblin",
+  "reprise":{
+    "name":"The Bell Diver’s Ledger",
+    "chart":{"id":"bell_chart","name":"Read the diver’s ledger","kind":"sigil","x":211,"z":3},
+    "lift":{"id":"bell_lift","name":"Ride the chain to the Sluice","kind":"dungeon","x":300,"z":4},
+    "boss":"vault_belfry","guardReach":7,
+    "host":"Bell diver Ys",
+    "offer":"The Queen stole the notes of the drowned choir. Find a verse, ring its missing note, then silence her. A second verse earns a bonus.",
+    "routes":[
+      {"name":"Dawn","bell":"dawn","watch":"vault_dawn","warning":"Step away from the Queen before the wide ring closes.","cast":"Daybreak peal","aim":"self","windup":2.5,"radius":3.8,"material":"silver","supply":"fern"},
+      {"name":"Dusk","bell":"dusk","watch":"vault_dusk","warning":"The Queen marks the farthest ally. Move that ally clear.","cast":"Last light","aim":"far","windup":1.8,"radius":2.3,"material":"blossom","supply":"sage"}
+    ],
+    "verses":[
+      {"site":"strongbox","guard":"vault_toll","name":"Tollhouse"},
+      {"site":"reliquary","guard":"vault_choir","name":"Choir Loft"}
+    ],
+    "riddles":[
+      {"clue":"The boat goes up one step on every stroke. The first two notes are low, then middle.","answer":2},
+      {"clue":"Repeat the first note after the second. The chimes began low, then high.","answer":0},
+      {"clue":"The first note is the highest, the last is the lowest. Which note lies between?","answer":1},
+      {"clue":"The echo always falls one step. A high note fell to middle. Where does it land next?","answer":0},
+      {"clue":"Each new note repeats the one two places back. The first two notes are high and low.","answer":2},
+      {"clue":"Every step rises by one. The first note is low. Which comes next?","answer":1}
+    ],
+    "notes":["Low","Middle","High"],
+    "gold":24,"xp":36,"bonus":18
+  }
 }

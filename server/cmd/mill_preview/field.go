@@ -518,6 +518,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Livery = spec.Livery
 		}
 		f.nativeAppearance(&e.fieldEnemy)
+		if f.bellGuard(e.ID) {
+			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
+		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
 	}

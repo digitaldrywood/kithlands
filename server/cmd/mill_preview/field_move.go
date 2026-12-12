@@ -76,6 +76,12 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.ID == f.reprise.Chart.ID {
+		return option{ID: site.ID, Label: site.Name}, f.bellReady()
+	}
+	if site.ID == f.reprise.Lift.ID {
+		return option{ID: site.ID, Label: site.Name}, f.Replays > 0 && f.Replay == nil
+	}
 	if site.Kind == "search" {
 		return option{}, false
 	}

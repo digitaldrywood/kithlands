@@ -15,6 +15,7 @@ type vaultRoom struct {
 	Site                  fieldSite
 }
 type vaultPlan struct {
+	Reprise         bellPlan
 	Entrance, Final vaultRoom
 	Spine           []vaultRoom
 	Branches        [][]vaultRoom
@@ -87,6 +88,8 @@ func (f *fieldSession) buildVault(dir, path string) error {
 			f.world.Patrols[i].Kind = plan.Sentinel
 		}
 	}
+	f.reprise = plan.Reprise
+	f.world.Sites = append(f.world.Sites, plan.Reprise.Chart, plan.Reprise.Lift)
 	room(plan.Entrance, point{208, 0})
 	for i, r := range plan.Spine {
 		x := 230 + float64(i)*22

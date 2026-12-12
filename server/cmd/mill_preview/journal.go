@@ -31,6 +31,9 @@ type fieldJournal struct {
 // to camp (including a defeat or a completed story) restores the original.
 func (f *fieldSession) journalView() fieldJournal {
 	view := f.fieldJournal
+	if f.inBellRun() {
+		view.Pinned = bellQuest
+	}
 	if name := f.errandID(); name != "" {
 		key := detourID(name)
 		if f.Marks["track:"+key] > 0 && !f.done(key) {
@@ -79,6 +82,10 @@ func (f *fieldSession) journalAction(action string) bool {
 	switch id {
 	case "auto":
 		id = ""
+	case bellQuest:
+		if !f.bellReady() {
+			return true
+		}
 	case lockQuest:
 		if !f.lockReady() || f.done(id) {
 			return true
