@@ -37,6 +37,24 @@ const LEFT := 680.0
 const HEIGHT := 502.0
 const RIGHT := 436.0
 const STUDY := Color("233946")
+# Orthographic span and focal height in the neutral rig's local metres.
+const STUDY_VIEW := {
+	"head": Vector2(.91, 1.76),
+	"shoulders": Vector2(1.52, 1.43),
+	"neck": Vector2(.74, 1.36),
+	"body": Vector2(1.25, 1.20),
+	"cloak": Vector2(1.66, 1.05),
+	"legs": Vector2(1.20, .63),
+	"waist": Vector2(.89, 1.0),
+	"charm": Vector2(.64, .95),
+	"feet": Vector2(.84, .285),
+	"hands": Vector2(1.46, 1.02),
+	"wrists": Vector2(1.52, 1.15),
+	"ring_1": Vector2(.35, .99),
+	"ring_2": Vector2(.35, .99),
+	"main_hand": Vector2(2.05, 1.12),
+	"off_hand": Vector2(1.21, 1.13)
+}
 
 var figures := SubViewport.new()
 var camera := Camera3D.new()
@@ -88,6 +106,7 @@ var compare := false
 var current := {}
 var inspected := {}
 var _last_kit := []
+var _tracking: MeshInstance3D
 
 
 static func emblem(key: String) -> AtlasTexture:
@@ -271,6 +290,11 @@ func _rotate(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if actor:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-17 * dt))
+		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
+			# Keep a small moving accessory in frame as the player turns.
+			var center := _tracking.to_global(_tracking.mesh.get_aabb().get_center())
+			var goal := center + Vector3(0, 1.22, 7)
+			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
 
 
 func _zoom() -> void:
@@ -282,6 +306,25 @@ func _frame() -> void:
 	var h: float = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(who, 3.19)
 	camera.size = h * (.52 if closeup else .94)
 	var y := h * (.43 if closeup else .295)
+	_tracking = null
+	if actor:
+		actor.attire.relics.inspect_hands = (
+			closeup and not stylist.visible and slot in ["wrists", "hands", "ring_1", "ring_2"]
+		)
+	if closeup and actor and not stylist.visible and STUDY_VIEW.has(slot):
+		var focus: Vector2 = STUDY_VIEW[slot]
+		if who == "fenn":
+			if slot in ["feet", "legs"]:
+				focus = Vector2(1.38, .74)
+			else:
+				focus.y += .18
+		camera.size = focus.x * actor.rig.scale.y
+		y = focus.y * actor.rig.scale.y
+		if slot in ["ring_1", "ring_2", "charm", "off_hand", "main_hand"]:
+			for pin in actor.attire.relics.harness._anchors:
+				if pin.slot == slot:
+					_tracking = pin.node
+					break
 	camera.position = Vector3(0, y + 1.22, 7)
 	camera.look_at(Vector3.UP * y)
 	zoom.text = "Full view" if closeup else "Zoom in"
@@ -307,7 +350,7 @@ func _spawn() -> void:
 	)
 	actor.badge.hide()
 	actor.ring.hide()
-	turn = .55 if who == "fenn" else .19
+	turn = PI - .23 if slot == "cloak" else .55 if who == "fenn" else .19
 	actor.rotation.y = turn
 	backdrop.texture = load("res://gallery/%s.webp" % who)
 	_frame()
@@ -357,7 +400,7 @@ func _spawn_next() -> void:
 
 
 func open_item(item: Dictionary) -> void:
-	slot = item.slot
+	_point_at(item.slot)
 	picked = item.id
 	for hero in state.party:
 		if hero.role == item.role:
@@ -371,10 +414,17 @@ func open_item(item: Dictionary) -> void:
 	refresh(state)
 
 
+func _point_at(key: String) -> void:
+	if slot != key and (slot == "cloak" or key == "cloak"):
+		turn = PI - .23 if key == "cloak" else .19
+	slot = key
+	_frame()
+
+
 func _select(key: String) -> void:
 	stylist.cancel()
 	_cancel()
-	slot = key
+	_point_at(key)
 	picked = ""
 	compare = false
 	refresh(state)

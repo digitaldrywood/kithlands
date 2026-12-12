@@ -7,19 +7,19 @@ const ONE := Vector3.ONE
 const LIMIT := 192
 
 static var _library := {}
+static var _palms := {}
 static var _buff_hide: StandardMaterial3D
 var _paint: Material
 var _root: MeshInstance3D
 var _ordinary := {}
 var _lining: Array[MeshInstance3D] = []
-var _lighter := false
+var _boots: Array[MeshInstance3D] = []
+var _wrists := {}
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
 var _left: MeshInstance3D
 var _head: MeshInstance3D
 var _coat: Vector3
-var _helmet := false
-var _under_helm := false
 
 
 func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) -> void:
@@ -36,7 +36,7 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 	var kind := root.get_parent().scene_file_path.get_file().get_basename()
 	var fit: Vector3 = HEAD.FIT.get(kind, HEAD.FIT.hero)
 	var brow := _mount(head, "head", Vector3(fit.y / .12, minf(1.29, fit.y / .12), fit.z / .12))
-	brow.position = Vector3.UP * fit.x
+	brow.position = Vector3.UP * (fit.x + (.019 if kind == "brin" else 0.))
 	_mount(root, "neck", _coat)
 	_mount(root, "body", _coat)
 	_mount(root, "waist", _coat)
@@ -55,6 +55,7 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 		_sleeves.append(sleeve)
 		_mount(arm, "shoulders", flip * sleeve.scale)
 		_lining.append(wrist)
+		_wrists[wrist] = wrist.mesh
 		_mount(wrist, "hands", flip)
 		_mount(wrist, "wrists", flip)
 		_mount(wrist, "ring_1" if side == "L" else "ring_2", flip)
@@ -78,7 +79,9 @@ func _fit_boot(side: String) -> void:
 			break
 	if not skeleton:
 		return
-	_lining.append(skeleton.get_node("ArticulatedBoot" + side))
+	var stock := skeleton.get_node("ArticulatedBoot" + side) as MeshInstance3D
+	_lining.append(stock)
+	_boots.append(stock)
 	for prefix in ["Boot", "Sole"]:
 		var link := BoneAttachment3D.new()
 		link.name = "Dress" + prefix + side
@@ -93,6 +96,10 @@ func _mount(pivot: Node3D, slot: String, fit := ONE, part := "") -> MeshInstance
 	pin.name = "Fitted" + slot.capitalize().replace(" ", "")
 	pin.scale = fit
 	pin.material_override = _paint
+	if part == "apron":
+		var overlay := _paint.duplicate() as ShaderMaterial
+		overlay.set_shader_parameter("apron", true)
+		pin.material_override = overlay
 	pin.visible = false
 	pivot.add_child(pin)
 	_anchors.append({"part": part if part else slot, "slot": slot, "node": pin})
@@ -101,13 +108,8 @@ func _mount(pivot: Node3D, slot: String, fit := ONE, part := "") -> MeshInstance
 
 func _cover(found: bool) -> void:
 	var ornament := _head.get_node_or_null("Headwear")
-	if ornament and found != _helmet:
-		if found:
-			_under_helm = ornament.visible
-			ornament.hide()
-		else:
-			ornament.visible = _under_helm
-	_helmet = found
+	if ornament:
+		ornament.visible = not found and ornament.mesh != null
 
 
 func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color) -> void:
@@ -128,6 +130,15 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 				pivot.mesh = shapes.PlateThigh if armor == "Plate" else shapes.TravelThigh
 			else:
 				pivot.mesh = _ordinary[pivot]
+	for boot in _boots:
+		boot.visible = not items.has("feet")
+	for joint in _wrists:
+		var original: ArrayMesh = _wrists[joint]
+		var target := _hand_only(original) if items.has("wrists") else original
+		if joint.mesh != target:
+			joint.mesh = target
+			for surface in target.get_surface_count():
+				joint.set_surface_override_material(surface, null)
 	_line_cuffs(armor in ["Cloth", "Leather"])
 	_left.position = Vector3(-.024, -.323, .132)
 	_left.rotation = Vector3(.4, .0, -.2)
@@ -141,8 +152,8 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 		var pin: MeshInstance3D = anchor.node
 		var item: Dictionary = items.get(anchor.slot, {})
 		pin.visible = false
+		pin.mesh = null
 		if item.is_empty():
-			pin.mesh = null
 			continue
 		if (
 			(anchor.part == "apron" and (not robed or _root.has_node("Tail")))
@@ -179,9 +190,6 @@ func animate(working: bool) -> void:
 # Keep animated fingers and ankle skinning intact. These surfaces use the same
 # color masks on the original rigs, without steel reflections on light outfits.
 func _line_cuffs(light: bool) -> void:
-	if _lighter == light:
-		return
-	_lighter = light
 	if not _buff_hide:
 		_buff_hide = StandardMaterial3D.new()
 		_buff_hide.vertex_color_use_as_albedo = true
@@ -194,3 +202,36 @@ func _line_cuffs(light: bool) -> void:
 			var m := joint.mesh.surface_get_material(i)
 			if m and m.resource_name == "steel":
 				joint.set_surface_override_material(i, _buff_hide if light else null)
+
+
+# Cuffs are baked into the rig together with the hand. Keep the animated
+# palm and phalanges, discarding the original wrist trim, gem and fins.
+# Preserve the blend shape arrays and their vertex indices for grip motion.
+static func _hand_only(source: ArrayMesh) -> ArrayMesh:
+	if _palms.has(source):
+		return _palms[source]
+	var palm := ArrayMesh.new()
+	palm.blend_shape_mode = source.blend_shape_mode
+	for i in source.get_blend_shape_count():
+		palm.add_blend_shape(source.get_blend_shape_name(i))
+	for i in source.get_surface_count():
+		var attrs := source.surface_get_arrays(i)
+		var verts: PackedVector3Array = attrs[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = attrs[Mesh.ARRAY_INDEX]
+		var cut := PackedInt32Array()
+		for j in range(0, indices.size(), 3):
+			var a := verts[indices[j]]
+			var b := verts[indices[j + 1]]
+			var c := verts[indices[j + 2]]
+			# Keep the elbow cap inside the replacement sleeve.
+			if maxf(a.y, maxf(b.y, c.y)) < -.23 or minf(a.y, minf(b.y, c.y)) > -.066:
+				cut.append_array(indices.slice(j, j + 3))
+		if cut.is_empty():
+			continue
+		attrs[Mesh.ARRAY_INDEX] = cut
+		palm.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, attrs, source.surface_get_blend_shape_arrays(i)
+		)
+		palm.surface_set_material(palm.get_surface_count() - 1, source.surface_get_material(i))
+	_palms[source] = palm
+	return palm

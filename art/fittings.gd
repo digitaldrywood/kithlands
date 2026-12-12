@@ -3,6 +3,9 @@ extends SceneTree
 ## STUDIO_OUT="$PWD/client/tmp/$(date +%s)" godot --path godot --script "$PWD/art/fittings.gd"
 ## These are staged examples of live equipment meshes. No player data is read.
 const ACTOR := preload("res://field_actor.gd")
+# STUDIO_MATRIX=all tests deliberately cross-fitted anatomy too. The
+# default remains only legal race/career paths. Never touch a player save.
+var matrix := OS.get_environment("STUDIO_MATRIX")
 var out := ""
 var stage := SubViewport.new()
 var camera := Camera3D.new()
@@ -18,7 +21,9 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
+		"shared"
+	)
 	var roster: Array = JSON.parse_string(
 		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
 	)
@@ -30,13 +35,15 @@ func run() -> void:
 	for template in roster:
 		careers[template.trait] = template
 	for ancestry in roster:
-		for path in ancestry.paths:
+		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
+			continue
+		for path in careers.keys() if matrix else ancestry.paths:
 			await _fit(ancestry.id, careers[path], economy)
 	quit()
 
 
 func _lights() -> void:
-	stage.size = Vector2i(640, 640)
+	stage.size = Vector2i(500, 500) if matrix else Vector2i(640, 640)
 	stage.own_world_3d = true
 	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	stage.msaa_3d = Viewport.MSAA_4X
@@ -107,6 +114,10 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix:
+		await _tiers(label, model, items, card, starter, height)
+		model.free()
+		return
 	await _capture(label)
 	var active := {}
 	for pin in model.attire.relics.harness._anchors:
@@ -128,8 +139,74 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	model.free()
 
 
+func _tiers(
+	label: String, model: Node3D, items: Array, card: Dictionary, starter: Dictionary, height: float
+) -> void:
+	model.set_process(false)
+	model.phase = 1.
+	for tier in ["low", "high"]:
+		var gear := items.duplicate(true)
+		if tier == "low":
+			for entry in gear:
+				entry.merge(
+					{"level": 1, "rarity": "common", "upgrade": 0, "gem": "", "enchant": ""}, true
+				)
+		for piece in gear:
+			model.attire.refresh([piece], card.role, card.title, starter)
+			_check_mounts(model, label, [piece])
+		model.attire.refresh(gear, card.role, card.title, starter)
+		model.set_headwear("dawn")
+		_check_mounts(model, label, gear)
+		model.rotation.y = -.36
+		model.attack = 0.
+		for i in 8:
+			model._process(.016)
+		camera.size = height * 2.53
+		camera.position = Vector3(0, height + .35, 5)
+		camera.look_at(Vector3(0, height, 0))
+		await _capture(label + "-" + tier)
+		model.rotation.y = PI - .63
+		model.attack = .86
+		model._process(.016)
+		await _capture(label + "-" + tier + "-rear")
+		camera.size = 7.8
+		camera.position = Vector3(-4.4, 8.25, 11.65)
+		camera.look_at(Vector3.UP * .91)
+		model.rotation.y = .31
+		model._process(.016)
+		await _capture(label + "-" + tier + "-field")
+		model.attire.refresh([], card.role, card.title, starter)
+		_check_mounts(model, label, [])
+
+
+func _check_mounts(model: Node3D, label: String, gear: Array) -> void:
+	var harness = model.attire.relics.harness
+	var active := {}
+	var worn := {}
+	for item in gear:
+		worn[item.slot] = true
+	for pin in harness._anchors:
+		if pin.node.is_visible_in_tree() and pin.node.mesh:
+			active[pin.slot] = true
+			assert(worn.has(pin.slot), label + " retained " + pin.slot)
+	for slot in worn:
+		assert(active.has(slot), label + " missing " + slot)
+	for shoe in harness._boots:
+		assert(shoe.visible != worn.has("feet"), label + " stock shoe")
+	for wrist in harness._wrists:
+		assert((wrist.mesh == harness._wrists[wrist]) != worn.has("wrists"), label + " stock cuff")
+		assert(
+			wrist.mesh.get_blend_shape_count() == harness._wrists[wrist].get_blend_shape_count(),
+			label + " lost grip"
+		)
+	for sleeve in harness._sleeves:
+		assert(sleeve.visible != worn.has("shoulders"), label + " stock sleeve")
+	assert(harness._head.get_node("Headwear").visible != worn.has("head"), label + " brow")
+	assert((harness._root.get_node("Mantle").mesh == null) == worn.has("cloak"), label + " mantle")
+
+
 func _capture(label: String) -> void:
-	for tick in 4:
+	for tick in 2 if matrix else 4:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var status := stage.get_texture().get_image().save_png(out.path_join(label + ".png"))

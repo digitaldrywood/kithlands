@@ -21,6 +21,7 @@ func wear(rig: Node3D, kind: String, style: String) -> void:
 	if style == "":
 		if piece:
 			piece.hide()
+			piece.mesh = null
 		return
 	if not piece:
 		piece = MeshInstance3D.new()
@@ -32,7 +33,8 @@ func wear(rig: Node3D, kind: String, style: String) -> void:
 	if not cache.has(style):
 		cache[style] = build(style)
 	piece.mesh = cache[style]
-	piece.show()
+	var helmet := head.get_node_or_null("FittedHead") as MeshInstance3D
+	piece.visible = not helmet or not helmet.visible
 
 
 func face(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:

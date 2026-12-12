@@ -1,7 +1,33 @@
 extends RefCounted
 ## Skirts respond to the legs inside them. Leave the chest, belt and sleeve
 ## meshes rigid and stretch only cloth below the hip along the lifted knee.
-const DRAPE := """
+const LIFT := """
+uniform float flexible;
+uniform float length_scale;
+uniform vec4 knee;
+uniform vec4 ankle;
+void drape(inout vec3 point) {
+	float drop = max(0., .979 - point.y);
+	if(drop>0.0001) {
+		float side = smoothstep(-.099,.099,point.x);
+		float shin = smoothstep(.38,.81,drop);
+		vec4 delta = mix(knee, ankle, shin);
+		float dir = sign(point.z);
+		float push = max(0., dir*mix(delta.y,delta.w,side));
+		float middle = 1.0 - smoothstep(.0,.105,abs(point.x));
+		push = mix(push, max(push,max(dir*delta.y,dir*delta.w)), 0.72*middle);
+		float gain = smoothstep(.0, length_scale, drop)*flexible;
+		float edge = smoothstep(.003,.116,abs(point.z));
+		push = min(.38, push);
+		point.z += dir * push * gain * (.18+.82*edge);
+		point.x += mix(delta.x, delta.z, side)*gain*.78;
+		point.x += sign(point.x)*gain*push*.091;
+		point.y += min(.092,push*push*.67)*gain*edge;
+	}
+}
+"""
+const DRAPE := (
+	"""
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D pattern : source_color, repeat_enable, filter_linear_mipmap;
@@ -10,29 +36,10 @@ uniform vec3 tint : source_color;
 uniform float gloss;
 uniform float metal;
 uniform bool linked;
-uniform float flexible;
-uniform float length_scale;
-uniform vec4 knee;
-uniform vec4 ankle;
-void vertex() {
-	float drop = max(0., .979 - VERTEX.y);
-	if(drop>0.0001) {
-		float side = smoothstep(-.099,.099,VERTEX.x);
-		float shin = smoothstep(.38,.81,drop);
-		vec4 delta = mix(knee, ankle, shin);
-		float dir = sign(VERTEX.z);
-		float push = max(0., dir*mix(delta.y,delta.w,side));
-		float middle = 1.0 - smoothstep(.0,.105,abs(VERTEX.x));
-		push = mix(push, max(push,max(dir*delta.y,dir*delta.w)), 0.72*middle);
-		float gain = smoothstep(.0, length_scale, drop)*flexible;
-		float edge = smoothstep(.003,.116,abs(VERTEX.z));
-		push = min(.38, push);
-		VERTEX.z += dir * push * gain * (.18+.82*edge);
-		VERTEX.x += mix(delta.x, delta.z, side)*gain*.78;
-		VERTEX.x += sign(VERTEX.x)*gain*push*.091;
-		VERTEX.y += min(.092,push*push*.67)*gain*edge;
-	}
-}
+"""
+	+ LIFT
+	+ """
+void vertex() { drape(VERTEX); }
 void fragment() {
 	ALBEDO = COLOR.rgb * tint * texture(pattern,UV).rgb;
 	METALLIC = metal;
@@ -40,6 +47,7 @@ void fragment() {
 	NORMAL_MAP = linked ? texture(relief,UV).rgb : vec3(.5,.5,1.);
 }
 """
+)
 static var shader: Shader
 var _surfaces: Array[ShaderMaterial] = []
 var _coat: MeshInstance3D
@@ -60,6 +68,15 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		shader.code = DRAPE
 	_flex = {"Plate": .68, "Cloth": .71, "Mail": 1.08}.get(armor, 1.)
 	var reach: float = .412 if armor == "Cloth" else .325
+	# The independent leg-slot apron must bend with its parent robe,
+	# including the edge trim and gems. Its own paint leaves armor rigid.
+	if armor == "Cloth":
+		var apron := body.get_node_or_null("FittedLegs") as MeshInstance3D
+		if apron:
+			var overlay := apron.material_override as ShaderMaterial
+			overlay.set_shader_parameter("length_scale", reach)
+			overlay.set_shader_parameter("flexible", _flex)
+			_surfaces.append(overlay)
 	_right = body.get_node("ThighR")
 	_left = body.get_node("ThighL")
 	_shin_r = _right.get_node("BootR")

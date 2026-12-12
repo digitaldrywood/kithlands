@@ -2,6 +2,7 @@ extends Node3D
 ## Cosmetic attachments follow the existing animated rig pivots. A change in
 ## class, role, slot or quality is the only thing that rebuilds geometry.
 const SMITH := preload("res://field_ornaments.gd")
+const HEMS := preload("res://field_hems.gd")
 const TINT := {
 	"common": "ede2cf",
 	"uncommon": "7edf9b",
@@ -17,11 +18,14 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 surface;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
+uniform bool apron;
 """
 	+ preload("res://field_drape.gd").FOLDS
+	+ HEMS.LIFT
 	+ """
 void vertex(){
 	surface=VERTEX;
+	if(apron) drape(VERTEX);
 	if(UV.x<0.0){
 		fold(VERTEX, UV2.y);
 	}
@@ -66,6 +70,30 @@ void fragment(){
 	vec4 patina=texture(relief, surface.xy*1.45+surface.z*0.42);
 	float metal=step(0.05,UV.x)*(1.0-step(0.5,UV.x));
 	ALBEDO=COLOR.rgb*(0.65+0.68*patina.a)*patina.b;
+	// Keep added panels consistent with the imported wardrobe. A local
+	// weave and staggered rings fade below a pixel to avoid shimmer.
+	float fabric = UV.x < 0.0 ? 1.0 : round(UV2.x);
+	float polish = clamp(UV2.y*.25,0.0,1.0);
+	float grain = mix(.73,.52,metal);
+	vec2 lay = vec2(surface.x+surface.z*.75,surface.y);
+	float pixel = max(length(dFdx(lay)), length(dFdy(lay)));
+	if(fabric == 1.0) {
+		float nap = sin(lay.x*1150.)*sin(lay.y*1300.);
+		ALBEDO *= 1.0 + .12*nap*(1.0-smoothstep(.001,.004,pixel));
+		grain=.84;
+	} else if(fabric == 2.0) {
+		grain=.68-.107*polish;
+		ALBEDO *= .912+patina.a*.16;
+	} else if(fabric == 3.0 && metal>.5) {
+		vec2 cells=lay*vec2(64.,78.);
+		cells.x+=mod(floor(cells.y),2.0)*.5;
+		float radius=length(fract(cells)-.5);
+		float link=1.0-smoothstep(.045,.131,abs(radius-.352));
+		ALBEDO*=mix(1.0,.53+.68*link,1.0-smoothstep(.002,.008,pixel));
+		grain=.59;
+	} else if(fabric == 4.0 && metal>.5) {
+		grain=.46-.115*polish;
+	}
 	if(UV.x < 0.0){
 		float code = round(-UV.x);
 		float edge = min((1.0-UV2.y)*1.55, 1.0-abs(UV2.x));
@@ -84,7 +112,11 @@ void fragment(){
 		ALBEDO = mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
 	}
 	METALLIC=mix(0.06,0.49,metal);
-	ROUGHNESS=mix(0.73,0.52,metal)+0.25*(0.5-patina.a);
+	ROUGHNESS=clamp(grain+.19*(.5-patina.a),.23,.94);
+	if(fabric>0.0) {
+		vec3 relief_normal=vec3(patina.r-.5,patina.g-.5,0.);
+		NORMAL=normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(relief_normal,0.)).xyz*mix(.20,.09,metal));
+	}
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
 	float beat=0.095+sin(TIME*2.5+UV.y)*0.02;
 	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
@@ -110,7 +142,7 @@ var _grade := 0
 var _role := ""
 var _armor := ""
 var _bolt: Array = []
-var _hem := preload("res://field_hems.gd").new()
+var _hem := HEMS.new()
 
 
 func setup(rig: Node3D) -> void:

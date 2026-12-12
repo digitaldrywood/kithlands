@@ -44,8 +44,11 @@ func _initialize() -> void:
 		var upgraded: Dictionary = row.duplicate()
 		upgraded.merge({"level": 8, "upgrade": 3, "gem": "test", "enchant": "test"}, true)
 		var elite := geometry(part, upgraded, 5)
-		if part in ["shoulders", "head", "body", "cloak"]:
-			check(plain != elite, row.id + " same upgraded geometry")
+		check(plain != elite, row.id + " same upgraded geometry")
+		var intermediate: Dictionary = row.duplicate()
+		intermediate.level = 4
+		var mid := geometry(part, intermediate, 1)
+		check(mid != plain and mid != elite, row.id + " missing intermediate geometry")
 	var shapes := {}
 	for family in Smith.LIVERIES:
 		var mantle := {"id": family, "set_name": family, "level": 8}

@@ -28,6 +28,7 @@ var harness := preload("res://field_harness.gd").new()
 var hand := MeshInstance3D.new()
 var charm := MeshInstance3D.new()
 var caster := false
+var inspect_hands := false
 var _swing := 0.0
 var _prop := ""
 
@@ -82,10 +83,10 @@ func fit(equipped: Dictionary, role: String) -> void:
 
 
 func animate(dt: float, phase: float, moving: float, hit: float, working: bool) -> void:
-	harness.animate(working)
+	harness.animate(working or inspect_hands)
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.
-		hand.visible = not working
+		hand.visible = not working and not inspect_hands
 		var angle := (0.31 if caster else 0.82) + 0.18 * moving
 		var tilt := 0.42 if caster else 0.93
 		var rest := Vector3(angle, .16, -.31 if caster else -.49)
