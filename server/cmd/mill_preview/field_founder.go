@@ -61,7 +61,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 
 func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 	v := fieldFrame{
-		Creating: true, Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
+		Creating: true, Level: f.level(), Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
 		Events: []fieldEvent{}, Boons: []string{}, Path: []point{}, Available: []string{}, Nearby: []fieldOption{}, Trackable: []string{},
 		marketView:   marketView{Surplus: []string{}, Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}},
 		gardenView:   gardenView{Crops: []cropView{}, Seeds: []seedKind{}},

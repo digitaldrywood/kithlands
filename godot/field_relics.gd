@@ -61,8 +61,11 @@ func setup(body: Node3D) -> void:
 
 
 func fit(equipped: Dictionary, role: String) -> void:
-	caster = role != "Tank"
-	hand.mesh = library.get(IN_HAND.get(role, "")) if equipped.has("main_hand") else null
+	var prop: String = (
+		IN_HAND.get(role, "") if equipped.has("main_hand") else equipped.get("prop", "")
+	)
+	hand.mesh = library.get(prop)
+	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null
 	charm.mesh = library.get(MEDALS.get(role, "")) if equipped.has("charm") else null
 	charm.visible = charm.mesh != null

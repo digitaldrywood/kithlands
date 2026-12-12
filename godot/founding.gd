@@ -12,6 +12,7 @@ const ROLE := {"Tank": "86cdff", "Healer": "8fe5bd", "DPS": "ffab78"}
 var panel := Control.new()
 var backdrop := ColorRect.new()
 var figures := SubViewport.new()
+var starting_level: int
 var preview := TextureRect.new()
 var camera := Camera3D.new()
 var actor: Node3D
@@ -159,6 +160,7 @@ func refresh(data: Dictionary) -> void:
 		return
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if index < 0:
+		starting_level = data.level
 		roster = data.roster
 		_choose(0)
 
@@ -199,7 +201,7 @@ func _specialize(i: int) -> void:
 	path = i
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
-	actor.attire.refresh([], c.role, c.title)
+	actor.attire.refresh([], c.role, c.title, c)
 	tint = Color(ROLE[c.role])
 	panel.queue_redraw()
 
@@ -363,7 +365,7 @@ func _draw_gallery(h: Dictionary) -> void:
 	_text(h.ancestry, x, 532, 332, 24, MILK, true)
 	_text("Passive    ·    " + h.passive.name, x, 567, 332, 18, GOLD, true)
 	_text(h.passive.description, x, 595, 332, 18, DIM)
-	_text("Level %d    ·    %s" % [h.lineage_level, h.lineage_skill], x, 642, 332, 18, tint, true)
+	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 642, 332, 16, DIM, true)
 
 
 func _draw_world(h: Dictionary) -> void:
@@ -383,7 +385,18 @@ func _draw_world(h: Dictionary) -> void:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
-	_text("Drag to turn", top.x, card.end.y - 12, 432, 14, DIM)
+	var c: Dictionary = h.classes[path]
+	panel.draw_rect(Rect2(top.x + 1, card.end.y - 36, 430, 35), Color("0a121ef5"))
+	_text(
+		"Level %d   ·   %s   ·   %s" % [starting_level, c.starter_prop, c.armor_type],
+		top.x,
+		card.end.y - 12,
+		432,
+		18,
+		GOLD,
+		true
+	)
+	_text("Drag to turn", top.x, top.y + 21, 432, 14, DIM)
 	_text("H E R O   N A M E", top.x, 561, 432, 15, GOLD, true)
 	_text(
 		h.homeland if _valid else _name_hint,
@@ -432,7 +445,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 			_diamond(box.end - Vector2(24, 41), 7, GOLD)
 	var y := 873 if portrait else 469
 	var w := 411 if portrait else 338
-	_text("Signature    ·    " + c.signature, x, y, w, 18, GOLD, true)
+	_text("Class specialty    ·    " + c.signature, x, y, w, 18, GOLD, true)
 	panel.draw_multiline_string(
 		regular, Vector2(x, y + 33), c.description, HORIZONTAL_ALIGNMENT_CENTER, w - 1, 18, 3, DIM
 	)

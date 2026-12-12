@@ -105,10 +105,12 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
-	HeroID    string `json:"hero_id"`
-	Power     int    `json:"power"`
-	Armor     int    `json:"armor"`
-	ClassName string `json:"class_name"`
+	HeroID      string `json:"hero_id"`
+	Power       int    `json:"power"`
+	Armor       int    `json:"armor"`
+	StarterProp string `json:"starter_prop"`
+	ArmorType   string `json:"armor_type"`
+	ClassName   string `json:"class_name"`
 	point
 	unit
 	ID      string `json:"id"`

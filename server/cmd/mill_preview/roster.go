@@ -10,6 +10,8 @@ import (
 )
 
 type fieldHero struct {
+	StarterProp string `json:"starter_prop"`
+
 	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`
 	Classes      []classCard  `json:"classes"`
@@ -310,7 +312,10 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	}
 	for i := range v.Party {
 		v.Party[i].HeroID = f.Lineup[i]
-		v.Party[i].ClassName = f.hero(f.Lineup[i]).Title
+		h := f.hero(f.Lineup[i])
+		v.Party[i].ClassName = h.Title
+		v.Party[i].StarterProp = h.StarterProp
+		v.Party[i].ArmorType = h.ArmorType
 	}
 }
 

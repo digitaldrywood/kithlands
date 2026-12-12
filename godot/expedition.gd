@@ -391,7 +391,7 @@ func receive(data: Dictionary) -> void:
 			actors[entity.id].update(entity, selected, dist, focus)
 	for i in data.party.size():
 		actors[data.party[i].id].attire.refresh(
-			data.inventory, data.party[i].role, data.party[i].class_name
+			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
 		)
 		actors[data.party[i].id].gathering = (
 			i == int(data.leader) and data.get("gathering", "") != ""

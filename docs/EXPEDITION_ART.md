@@ -85,3 +85,30 @@ review_expedition_art FIELD_VISUAL=1 FIELD_MOTION=1
 review_expedition_art FIELD_VISUAL=1 FIELD_SUBJECTS=slime,bat,goblin,wolf FIELD_ELITES="$PWD/shared/field_contracts.json"
 review_expedition_art FIELD_SHORT=1 FIELD_VISTA=1 FIELD_ORIGINS=alden,rook,mira,brin,kest,fenn,vara,oren,sol
 ```
+
+## Starter appearance and web delivery
+
+Each career in `shared/field_roster.json` names a starter prop from
+`art/relics.py`. Creation and field play use the same class appearance.
+These are cosmetic defaults with no sale value or stat bonus. Equipped
+inventory replaces each corresponding slot. Main-hand loot still uses the
+three role models. Verify Kest switching from Pine Hunter to Frostblade,
+then entering the High Pines. Check level one on both screens and the
+separate ancestry unlock caption.
+
+The expedition launcher precompresses the web engine and pack using gzip.
+The HTTP server negotiates encoding and preserves the originals for range
+requests. This saves transfer bytes and uses extra disk space for the copies.
+Measure both sizes after exporting with the following commands.
+
+```bash
+FIELD_PORT=18964 ./scripts/expedition.command build
+wc -c client/tmp/expedition-18964/web/index.{wasm,pck}{,.gz}
+```
+
+See [Godot web hosting](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+for delivery settings. For larger regions, profile the imported scenes before
+splitting [resource packs](https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html).
+The current combined homeland scene would have to be separated first.
+Compare [Basis Universal](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html)
+against the current import on color textures before changing any masks or UI.

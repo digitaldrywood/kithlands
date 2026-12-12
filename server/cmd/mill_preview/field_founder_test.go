@@ -31,7 +31,7 @@ func TestFounderHTTP(t *testing.T) {
 		return v
 	}
 	v := post(`{"init":true}`)
-	if len(v.World) == 0 || len(v.Roster) != 9 || v.CanSwap || v.Level != 0 || v.CanTrackEnemies || v.Trackable == nil || v.Party == nil || v.Skills == nil {
+	if len(v.World) == 0 || len(v.Roster) != 9 || v.CanSwap || v.Level != 1 || v.CanTrackEnemies || v.Trackable == nil || v.Party == nil || v.Skills == nil {
 		t.Fatal("incomplete creation frame")
 	}
 	for _, h := range v.Roster {
@@ -41,7 +41,7 @@ func TestFounderHTTP(t *testing.T) {
 	}
 	for _, a := range []string{"", "use:mint", "story:alden", "class:alden:chain", "create:nobody:chain", "create:alden:flame", "create:alden:chain:X", "create:alden:chain:--", "create:alden:chain:Test123", "create:alden:chain:LongLongLongName"} {
 		v = post(`{"action":"` + a + `"}`)
-		if !v.Creating || len(v.Party) != 0 || len(v.Skills) != 0 || v.Gold != 0 || v.XP != 0 || len(v.Inventory) != 0 {
+		if !v.Creating || v.Level != 1 || len(v.Party) != 0 || len(v.Skills) != 0 || v.Gold != 0 || v.XP != 0 || len(v.Inventory) != 0 {
 			t.Fatal("bypassed creation", a)
 		}
 		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {

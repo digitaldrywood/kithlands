@@ -90,7 +90,7 @@ func _mount(pivot: Node3D, label: String) -> MeshInstance3D:
 	return node
 
 
-func refresh(inventory: Array, role: String, title: String = "") -> void:
+func refresh(inventory: Array, role: String, title: String = "", starter: Dictionary = {}) -> void:
 	if not _body:
 		return
 	if title != _title:
@@ -98,6 +98,9 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 		casting = role == "Healer" or title == "Ember Mage"
 		_crest.visible = _insignia(title)
 	var equipped: Dictionary = {}
+	# Starter clothing is cosmetic. Real inventory slots override it independently.
+	if starter.get("starter_prop", "") != "":
+		equipped = {"body": "common", "armor": starter.armor_type, "prop": starter.starter_prop}
 	for item in inventory:
 		if item.get("equipped", false) and item.role == role:
 			equipped[item.slot] = item.rarity
