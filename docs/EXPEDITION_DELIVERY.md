@@ -1,5 +1,16 @@
 # Play the December 12 expedition
 
+## Current party rehearsal
+
+- [Practice camp](http://127.0.0.1:19712/) is an isolated party at level six. Press **T** to try [Save burst](EXPEDITION_PARTY_PLAY.md). New practice parties start in Auto.
+- [Boss drill](http://127.0.0.1:19713/) starts mid-fight. **F3** takes Mira, **F1** returns to Alden and **F2** takes Rook. On a touchscreen tap the party frames. Rook prefers wounded enemies while a boss is engaged. Take him over to follow your target, then return to Alden and watch Rook resume his orders. This short demonstration has custom health, threat and timers. It uses a temporary save.
+- The new local browser package is `client/tmp/Kithlands-Browser-frTSkSXr`. To run it after shutdown use `Play.command` and `Practice.command` on the usual ports 19710 and 19711. Existing progress takes precedence over the seed. The extra 19712 rehearsal above is independent. `Boss drill.command` on 19713 reconnects while running. Stop its game terminal with Control-C and relaunch for a new drill. There is no transfer of drill progress to your campaign.
+- The matching [Mac app](../client/tmp/expedition-19707/Kithlands.app) is a locally signed build. It uses the normal native profile. The web launchers supply the special rehearsals.
+
+The new builds contain the nine restored workshop recipes, flying insects in three settlements, Brin and Vara’s hair changes and the Save burst policy. Browser stage 19706 totals 32,610,855 bytes for the Brotli JS, WASM and pack before optional assets. Mac stage 19707 occupies 176 MiB and passed ad hoc signature verification. Reviewed Brin, Vara and Rook arrivals and orbit shots under `client/tmp/trade-1797103197794-*.png` using an isolated profile. The keyboard and touch-emulated Chrome boss runs passed in `client/tmp/party-battle-NMZchF` and `client/tmp/party-battle-xGw99O`. A touch-emulated desktop browser cannot establish physical tablet performance.
+
+## Earlier live previews
+
 The browser and Mac packages contain the character and combat work through `2ddee8d4`. The browser adds the loading screen from `31986163`. Local builds live under client/tmp on this checkout. There is no upload or cloud save.
 
 ## Ways to start

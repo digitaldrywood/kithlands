@@ -1,5 +1,5 @@
 #!/bin/bash
-# Make a standalone pair of local browser launchers from a tested build-only export.
+# Make a standalone set of local browser launchers from a tested build-only export.
 # The package is immutable while served. Use a fresh directory for the next release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,11 +16,14 @@ rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$pkg/shared/"
 (
   cd server/cmd/mill_preview
   KITHLANDS_PRACTICE_AUTO=1 KITHLANDS_PARTY_FIXTURE="$pkg/practice.json" go test . -run '^TestPartyFixture$' -count=1 >&2
+  KITHLANDS_BATTLE_FIXTURE="$pkg/battle.json" go test . -run '^TestPartyBattleFixture$' -count=1 >&2
 )
+test -s "$pkg/battle.json"
 test -s "$pkg/practice.json"
 # Distinguish a previously running package even if only the Go binary changed.
 uuidgen > "$pkg/web/release.txt"
-cp scripts/expedition_open.command "$pkg/Play.command"
-cp scripts/expedition_open.command "$pkg/Practice.command"
-chmod +x "$pkg/Play.command" "$pkg/Practice.command"
+for mode in Play Practice "Boss drill"; do
+  cp scripts/expedition_open.command "$pkg/$mode.command"
+  chmod +x "$pkg/$mode.command"
+done
 echo "$pkg"

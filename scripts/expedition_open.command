@@ -1,10 +1,11 @@
 #!/bin/bash
-# The packaging step installs this as Play.command and Practice.command.
+# The packaging step installs this as Play, Practice and Boss drill.
 set -euo pipefail
 cd "$(dirname "$0")"
 case "$(basename "$0")" in
   Play.command) port=19710; company=expedition-browser ;;
   Practice.command) port=19711; company=expedition-practice ;;
+  "Boss drill.command") port=19713; company=battle ;;
   *) echo "Package a web build with scripts/expedition_browser.sh first." >&2; exit 2 ;;
 esac
 url="http://127.0.0.1:$port/"
@@ -17,8 +18,14 @@ show_game() {
   if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$url"; fi
 }
 if same_release; then show_game; exit 0; fi
-dir="$HOME/Library/Application Support/Kithlands"
-mkdir -p "$dir"
+if [[ "$company" == battle ]]; then
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/kithlands-drill-XXXXXXXX")
+  cp battle.json "$dir/battle.json"
+  echo "Boss drill uses a temporary party. Stop this terminal with Control-C and relaunch to retry."
+else
+  dir="$HOME/Library/Application Support/Kithlands"
+  mkdir -p "$dir"
+fi
 save="$dir/$company.json"
 if [[ "$company" == expedition-practice && ! -e "$save" ]]; then
   # Publish a complete seed exactly once, even if two shortcuts race.
