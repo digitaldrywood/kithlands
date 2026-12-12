@@ -10,6 +10,13 @@ type heroStyle struct {
 	Hat  string `json:"hat"`
 }
 
+func (f *fieldSession) styleFor(id string) heroStyle {
+	if id != "" && id == f.Founder {
+		return heroStyle{Look: f.FounderLook, Hat: f.FounderHeadwear}
+	}
+	return f.Styles[id]
+}
+
 // Preserve the founder fields so a pre-stylist company retains its likeness.
 // A companion's appearance follows their identity through class and role swaps.
 func (f *fieldSession) restyle(args string) {

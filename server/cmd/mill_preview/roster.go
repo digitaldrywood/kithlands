@@ -400,13 +400,8 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 				v.Party[i].VeteranNext = f.rules.Levels[level]
 			}
 		}
-		if f.Lineup[i] == f.Founder {
-			v.Party[i].Headwear = f.FounderHeadwear
-			v.Party[i].Appearance = f.FounderLook
-		} else if style, ok := f.Styles[f.Lineup[i]]; ok {
-			v.Party[i].Appearance = style.Look
-			v.Party[i].Headwear = style.Hat
-		}
+		style := f.styleFor(f.Lineup[i])
+		v.Party[i].Appearance, v.Party[i].Headwear = style.Look, style.Hat
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title
 		v.Party[i].StarterProp = h.StarterProp

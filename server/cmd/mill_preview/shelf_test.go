@@ -94,3 +94,35 @@ func TestCopyAdventure(t *testing.T) {
 		t.Fatal("shared progress")
 	}
 }
+
+func TestShelfMatchesDisplayedHero(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.Progress.XP = f.rules.Levels[11]
+	f.XPCredit = 0
+	id := f.Lineup[f.Leader]
+	f.Masteries = map[string]masteryTrack{}
+	f.restyle(id + ":123255:laurel")
+	if f.level() <= f.heroLevel(id) {
+		t.Fatal("need a veteran company ahead of this hero")
+	}
+	s := newShelf(testGame(t), fieldShared, "", f)
+	check := func(want heroStyle) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		s.list(w, f, "")
+		var cards []saveCard
+		if err := json.Unmarshal(w.Body.Bytes(), &cards); err != nil || len(cards) != 1 {
+			t.Fatalf("list: %s", w.Body.String())
+		}
+		c := cards[0]
+		if c.Hero != id || c.Appearance != want.Look || c.Headwear != want.Hat || c.Level != f.heroLevel(id) {
+			t.Fatalf("unexpected card for %s: %+v", id, c)
+		}
+	}
+	check(heroStyle{Look: "123255", Hat: "laurel"})
+	f.Founder = id
+	f.FounderLook = "010000"
+	f.FounderHeadwear = "wings"
+	check(heroStyle{Look: "010000", Hat: "wings"})
+}

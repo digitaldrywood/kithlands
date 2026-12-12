@@ -96,11 +96,11 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 			}
 			h := f.hero(id)
 			card.Hero = id
-			card.Appearance = f.FounderLook
-			card.Headwear = f.FounderHeadwear
+			style := f.styleFor(id)
+			card.Appearance, card.Headwear = style.Look, style.Hat
 			card.Name = h.Name
 			card.Career = h.Title
-			card.Level = f.level()
+			card.Level = f.heroLevel(id)
 			card.Minutes = int(f.Elapsed / 60)
 			card.Party = f.Progress.Size
 			card.Chapter, card.Objective = f.resumeNote()

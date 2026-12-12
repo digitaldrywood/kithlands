@@ -23,10 +23,7 @@ func (f *fieldSession) fittingFrame(v *fieldFrame, id string) {
 		if h.ID != id || !h.Available || h.Active {
 			continue
 		}
-		style := f.Styles[id]
-		if id == f.Founder {
-			style = heroStyle{Look: f.FounderLook, Hat: f.FounderHeadwear}
-		}
+		style := f.styleFor(id)
 		loadout := gearLoadout{worn: map[string]fieldItem{}}
 		for _, g := range f.Equipment {
 			if g.OwnerID == id {
