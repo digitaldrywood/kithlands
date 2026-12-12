@@ -3,6 +3,7 @@ extends Node
 ## clock, never the player's wall clock or the frame count. No save fields.
 var _layers := {}
 var _terrain := {}
+var _exteriors: Array[ShaderMaterial] = []
 var _active: ShaderMaterial
 var _current := Vector4.ZERO
 var _target := Vector4.ZERO
@@ -44,8 +45,12 @@ func observe(surfaces: Array, zone: String, front: String, report: Dictionary) -
 		for surface in surfaces:
 			if surface.has_meta("homeland"):
 				_terrain[surface.get_meta("homeland")] = surface
+			elif surface.has_meta("exterior"):
+				_exteriors.append(surface)
 	var surface: ShaderMaterial = _terrain.get(zone)
 	if not surface or zone == "fenn" or report.get("place", zone) != zone:
+		if _active:
+			_write_exteriors(Vector4.ZERO)
 		_active = null
 		set_process(false)
 		return
@@ -101,8 +106,8 @@ func observe(surfaces: Array, zone: String, front: String, report: Dictionary) -
 		set_process(true)
 
 
-# Interpolate only changed samples on the active terrain. At most ten
-# uniform writes per second, none on a settled front.
+# Interpolate changed samples on terrain and exterior materials. At most ten
+# updates per second per material, none on a settled front.
 func _process(delta: float) -> void:
 	var last := floori(_time * 10.)
 	_time += delta
@@ -116,3 +121,9 @@ func _process(delta: float) -> void:
 func _write(value: Vector4) -> void:
 	_current = value
 	_active.set_shader_parameter("deposits", value)
+	_write_exteriors(value)
+
+
+func _write_exteriors(value: Vector4) -> void:
+	for material in _exteriors:
+		material.set_shader_parameter("deposits", value)

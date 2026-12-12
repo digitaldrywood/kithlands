@@ -60,3 +60,14 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
 		weather.surfaces.append(material)
 		materials[kind] = material
+	# Interior floors, walls and furnishings use the originals. Share the
+	# shader and textures but keep deposits off the protected surfaces.
+	for kind in ["Wood", "Rock", "Deck", "Flag2", "Paving"]:
+		var exposed: ShaderMaterial = materials[kind].duplicate(false)
+		exposed.set_meta("exterior", true)
+		weather.surfaces.append(exposed)
+		materials["Exterior" + kind] = exposed
+
+
+static func expose(materials: Dictionary, source: Material) -> Material:
+	return materials.ExteriorWood if source == materials.Wood else materials.ExteriorRock

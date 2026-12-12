@@ -6,7 +6,7 @@ const Market := preload("res://settlement_architecture.gd")
 
 class Plaza:
 	extends Node3D
-	var materials := {"Rock": StandardMaterial3D.new()}
+	var materials := {"ExteriorRock": StandardMaterial3D.new()}
 
 	func _scenery(model: MeshInstance3D) -> void:
 		add_child(model)
@@ -26,7 +26,7 @@ func _inspect(town: Plaza) -> bool:
 		Market.build(town, id, center)
 		assert(town.get_child_count() == 1, id)
 		var model: MeshInstance3D = town.get_child(0)
-		assert(model.material_override == town.materials.Rock, id)
+		assert(model.material_override == town.materials.ExteriorRock, id)
 		assert(model.position == Vector3(center.x, 0., center.y), id)
 		var geom := model.mesh.surface_get_arrays(0)
 		var triangles := int(geom[Mesh.ARRAY_INDEX].size() / 3.)

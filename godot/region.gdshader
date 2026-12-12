@@ -170,6 +170,9 @@ void fragment(){
 		EMISSION=vec3(0.032,0.14,0.159)*foam;
 		ROUGHNESS=0.76;
 	}
+	// Signed face orientation before the two-sided lighting fix and detail
+	// normals. Undersides of eaves must stay bare.
+	float skyward = dot(NORMAL,VIEW_MATRIX[1].xyz);
 	vec3 n = axis;
 	if(dot(NORMAL, VIEW)<0.0) NORMAL=-NORMAL;
 	if(dressed){
@@ -350,6 +353,32 @@ void fragment(){
 		ALBEDO*=relief.b*(board ? .57+.81*relief.a : 1.24-.33*relief.a);
 		ROUGHNESS=clamp((board ? .94-.32*relief.a : relief.a)-.48*sheen,.2,.97);
 		SPECULAR=board?.22:.31;
+	}
+	if(habitat==0 && deposits.x+deposits.y+deposits.z>0.){
+		// Only exterior variants receive the active homeland's layer. Water
+		// drains from a pitch faster than a flat slab. Reuse the existing
+		// weathering noise so the grain stays fixed as a thaw pulls back.
+		float exposure=smoothstep(.28,.91,skyward);
+		float fleck=.57*stain+.43*detail;
+		float hold=exposure*(deck || dressed ? .48 : 1.);
+		float film=deposits.x*mix(.13,1.,exposure)*(.56+.44*fleck);
+		ALBEDO*=1.-film*(deck || timber ? .36 : .23);
+		ROUGHNESS=mix(ROUGHNESS,.21,film*.69);
+		SPECULAR=mix(SPECULAR,.47,film*.72);
+		if(deposits.y>0. || deposits.z>0.){
+			float load=max(deposits.y,deposits.z);
+			// Broad drifts span both faces of a pitched roof. Keep the rock
+			// projection beneath the dust out of this footprint.
+			float drift=texture(grain,position.xz*.113).r;
+			float lodged=smoothstep(.52,.98,mix(fleck,drift,.71)+.36*load+.13*hold-.21);
+			float coat=hold*(.25+.75*lodged)*smoothstep(.0,.35,load);
+			coat*=1.-smoothstep(.01,.38,max(EMISSION.g,EMISSION.r));
+			bool powder=deposits.y>deposits.z;
+			vec3 dust=powder ? vec3(.67,.78,.91) : vec3(.175,.155,.159);
+			ALBEDO=mix(ALBEDO,dust*(.72+.46*detail),coat*(powder ? .69 : .43));
+			ROUGHNESS=mix(ROUGHNESS,.93,coat);
+			SPECULAR=mix(SPECULAR,.19,coat);
+		}
 	}
 	if(habitat>0){
 		vec2 uv = position.xz*0.162;

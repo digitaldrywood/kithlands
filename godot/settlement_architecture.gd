@@ -36,7 +36,7 @@ static func build(region: Node3D, id: String, square: Vector2) -> void:
 	model.name = id + "Market"
 	model.position = Vector3(square.x, 0., square.y)
 	model.mesh = work.finish()
-	model.material_override = region.materials.Rock
+	model.material_override = region.materials.ExteriorRock
 	model.visibility_range_end = 30.
 	region._scenery(model)
 

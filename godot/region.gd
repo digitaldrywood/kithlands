@@ -282,14 +282,29 @@ func flush() -> void:
 			if kind in TREES
 			else materials.Wood if kind in TIMBER else materials.Rock
 		)
+		if _building_land:
+			var styles: Array = BIOMES[_active_land]
+			var span: String = TRADES.SPANS[_active_land]
+			if kind.begins_with(span):
+				instance.material_override = (
+					materials.ExteriorWood if span in TIMBER else materials.ExteriorRock
+				)
+			elif kind == styles[3] or kind == styles[4]:
+				instance.material_override = SURFACES.expose(materials, instance.material_override)
 		instance.visibility_range_end = 38.0
 		instance.visibility_range_end_margin = 4
 		if kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
 			instance.material_override = materials.Vernacular
 		elif kind == "Planks":
-			instance.material_override = materials.Deck
+			instance.material_override = (
+				materials.ExteriorDeck if _building_land else materials.Deck
+			)
 		elif kind in SURFACES.COURSE:
-			instance.material_override = materials[kind]
+			instance.material_override = (
+				materials["Exterior" + kind]
+				if _building_land and kind in ["Flag2", "Paving"]
+				else materials[kind]
+			)
 		elif "Trace" in kind or kind.ends_with("Hearth"):
 			instance.material_override = materials.Craft
 		elif kind in CANOPY:
@@ -715,6 +730,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		_scenery(_workshop)
 		shop = _workshop.open_shop(id, chapter, library, materials)
 		building.append(shop)
+	for roof in [
+		_hall.roof, _heritage._roof, _workshop.roof if is_instance_valid(_workshop) else null
+	]:
+		if roof:
+			roof.material_override = SURFACES.expose(materials, roof.material_override)
 	TRADES.furnish(self, id, [_hall, _workshop])
 	_outposts.build(self, id, chapter, building)
 	preload("res://homeland_farms.gd").new(id + "-farm").mount(self, id, chapter, shore, building)

@@ -51,7 +51,7 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	var paving := MeshInstance3D.new()
 	paving.name = "OrchardKiln"
 	paving.mesh = finish()
-	paving.material_override = region.materials.Rock
+	paving.material_override = region.materials.ExteriorRock
 	paving.position = mid
 	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paving.visibility_range_end = 36.
