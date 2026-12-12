@@ -31,11 +31,11 @@ const DRAPE := (
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D pattern : source_color, repeat_enable, filter_linear_mipmap;
-uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint : source_color;
 uniform float gloss;
 uniform float metal;
-uniform bool linked;
+uniform float specular;
 """
 	+ LIFT
 	+ """
@@ -43,8 +43,13 @@ void vertex() { drape(VERTEX); }
 void fragment() {
 	ALBEDO = COLOR.rgb * tint * texture(pattern,UV).rgb;
 	METALLIC = metal;
-	ROUGHNESS = gloss;
-	NORMAL_MAP = linked ? texture(relief,UV).rgb : vec3(.5,.5,1.);
+	vec4 tile = texture(relief,UV);
+	SPECULAR=specular;
+	ROUGHNESS = clamp(gloss*tile.a,.22,.95);
+	AO = tile.b;
+	AO_LIGHT_AFFECT = .38;
+	ALBEDO *= mix(1.,tile.b,.27);
+	NORMAL_MAP = vec3(tile.rg,1.);
 }
 """
 )
@@ -88,9 +93,8 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
 		mat.set_shader_parameter("pattern", original.albedo_texture)
-		mat.set_shader_parameter("linked", original.normal_enabled)
-		if original.normal_enabled:
-			mat.set_shader_parameter("relief", original.normal_texture)
+		mat.set_shader_parameter("specular", original.metallic_specular)
+		mat.set_shader_parameter("relief", original.normal_texture)
 		mat.set_shader_parameter("metal", original.metallic)
 		mat.set_shader_parameter("gloss", original.roughness)
 		mat.set_shader_parameter("tint", original.albedo_color)

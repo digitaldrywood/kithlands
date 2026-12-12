@@ -1,6 +1,7 @@
 extends RefCounted
 ## Two damped followers per actor. The ends of a plait catch up quickly,
 ## while heavy cloth carries a turn out past the wearer's shoulders.
+const FINISH := preload("res://field_finish.gd")
 const FOLDS := """
 uniform vec3 draft = vec3(0.0);
 void fold(inout vec3 p, float length_ratio) {
@@ -19,13 +20,18 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap;
 uniform float steel;
+uniform sampler2D finish : repeat_enable, filter_linear_mipmap;
 """
 	+ FOLDS
 	+ """
 void vertex() { fold(VERTEX, -VERTEX.y); }
 void fragment() {
 	ALBEDO = texture(weave, UV).rgb * COLOR.rgb;
-	ROUGHNESS = mix(0.81, 0.43, steel);
+	vec4 tile = texture(finish,UV);
+	ROUGHNESS = tile.a;
+	AO = tile.b;
+	NORMAL_MAP = vec3(tile.rg,1.);
+	SPECULAR = mix(.21,.5,steel);
 	METALLIC = steel * 0.62;
 }
 """
@@ -79,6 +85,8 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 	_cape = embroidery
 	_body = rig.find_child("Traveler", true, false)
 	_head = _body.get_node("Cowl")
+	FINISH.cover(_head)
+	FINISH.cover(_body)
 	_mantle = _body.get_node("Mantle")
 	if not _hair_shader:
 		_hair_shader = Shader.new()
@@ -94,6 +102,7 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 			var mat := ShaderMaterial.new()
 			mat.shader = _cloth_shader
 			mat.set_shader_parameter("weave", source.albedo_texture)
+			mat.set_shader_parameter("finish", FINISH.TILES.get(source.resource_name, FINISH.TWILL))
 			mat.set_shader_parameter("steel", float(source.resource_name == "steel"))
 			_coat.append(mat)
 			_mantle.set_surface_override_material(i, mat)

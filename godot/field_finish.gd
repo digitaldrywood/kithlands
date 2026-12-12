@@ -1,0 +1,84 @@
+extends RefCounted
+## Each map carries tangent normal XY, cavity visibility B and roughness A.
+## UVs and names are authored in forge_heroes.py and wardrobe.py. Keep the
+## original albedo, emissive seams, vertex dye, fingers and shape keys intact.
+const TWILL := preload("res://surfaces/twill.png")
+const HIDE := preload("res://surfaces/hide.png")
+const FORGED := preload("res://surfaces/forged.png")
+const LINKS := preload("res://surfaces/links.png")
+const PORES := preload("res://surfaces/pores.png")
+const TILES := {
+	"steel": FORGED,
+	"ringmail": LINKS,
+	"cloth": TWILL,
+	"leather": HIDE,
+	"skin": PORES,
+	"Obsidian": FORGED,
+	"Kingfisher": TWILL,
+	"Stormblue": TWILL,
+}
+static var _shared := {}
+
+
+static func detail(mat: StandardMaterial3D, kind: String) -> void:
+	if kind not in TILES:
+		return
+	var tile: Texture2D = TILES[kind]
+	mat.normal_enabled = true
+	mat.normal_texture = tile
+	mat.normal_scale = 1.
+	mat.roughness_texture = tile
+	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_ALPHA
+	mat.roughness = 1.
+	mat.ao_enabled = true
+	mat.ao_texture = tile
+	mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	mat.ao_light_affect = .38
+	match kind:
+		"steel":
+			mat.metallic = .69
+		"ringmail":
+			mat.metallic = .62
+			mat.normal_scale = 1.07
+		"Obsidian":
+			mat.normal_scale = .64
+			mat.metallic = .19
+		"skin":
+			mat.normal_scale = .77
+			mat.metallic = 0.
+			mat.metallic_specular = .31
+			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		"leather":
+			mat.metallic = 0.
+			mat.metallic_specular = .37
+		_:
+			mat.metallic = 0.
+			mat.metallic_specular = .21
+
+
+# A hero can be present in the world, equipment preview and founding gallery
+# simultaneously. Only dyeable wardrobe pieces need a private instance.
+static func shared(source: Material) -> Material:
+	if not source is StandardMaterial3D or source.resource_name not in TILES:
+		return source
+	if not _shared.has(source):
+		var mat := source.duplicate() as StandardMaterial3D
+		detail(mat, source.resource_name)
+		_shared[source] = mat
+	return _shared[source]
+
+
+static func cover(node: MeshInstance3D) -> void:
+	if not node.mesh:
+		return
+	for i in node.mesh.get_surface_count():
+		var original := node.mesh.surface_get_material(i)
+		if original and original.resource_name in TILES:
+			node.set_surface_override_material(i, shared(original))
+
+
+static func layer(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("thread_tile", TWILL)
+	material.set_shader_parameter("hide_tile", HIDE)
+	material.set_shader_parameter("steel_tile", FORGED)
+	material.set_shader_parameter("links_tile", LINKS)

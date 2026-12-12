@@ -2,6 +2,7 @@ extends Node3D
 ## Cosmetic attachments follow the existing animated rig pivots. A change in
 ## class, role, slot or quality is the only thing that rebuilds geometry.
 const SMITH := preload("res://field_ornaments.gd")
+const FINISH := preload("res://field_finish.gd")
 const HEMS := preload("res://field_hems.gd")
 const TINT := {
 	"common": "ede2cf",
@@ -17,7 +18,10 @@ const ENCHANT := (
 shader_type spatial;
 render_mode cull_disabled;
 varying vec3 surface;
-uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
+uniform sampler2D thread_tile : repeat_enable, filter_linear_mipmap;
+uniform sampler2D hide_tile : repeat_enable, filter_linear_mipmap;
+uniform sampler2D steel_tile : repeat_enable, filter_linear_mipmap;
+uniform sampler2D links_tile : repeat_enable, filter_linear_mipmap;
 uniform bool apron;
 """
 	+ preload("res://field_drape.gd").FOLDS
@@ -67,33 +71,32 @@ float weave(vec2 uv, float motif) {
 	return 1.0 - smoothstep(0.024-aa,0.024+aa,d);
 }
 void fragment(){
-	vec4 patina=texture(relief, surface.xy*1.45+surface.z*0.42);
 	float metal=step(0.05,UV.x)*(1.0-step(0.5,UV.x));
-	ALBEDO=COLOR.rgb*(0.65+0.68*patina.a)*patina.b;
-	// Keep added panels consistent with the imported wardrobe. A local
-	// weave and staggered rings fade below a pixel to avoid shimmer.
 	float fabric = UV.x < 0.0 ? 1.0 : round(UV2.x);
 	float polish = clamp(UV2.y*.25,0.0,1.0);
-	float grain = mix(.73,.52,metal);
-	vec2 lay = vec2(surface.x+surface.z*.75,surface.y);
-	float pixel = max(length(dFdx(lay)), length(dFdy(lay)));
-	if(fabric == 1.0) {
-		float nap = sin(lay.x*1150.)*sin(lay.y*1300.);
-		ALBEDO *= 1.0 + .12*nap*(1.0-smoothstep(.001,.004,pixel));
-		grain=.84;
-	} else if(fabric == 2.0) {
-		grain=.68-.107*polish;
-		ALBEDO *= .912+patina.a*.16;
-	} else if(fabric == 3.0 && metal>.5) {
-		vec2 cells=lay*vec2(64.,78.);
-		cells.x+=mod(floor(cells.y),2.0)*.5;
-		float radius=length(fract(cells)-.5);
-		float link=1.0-smoothstep(.045,.131,abs(radius-.352));
-		ALBEDO*=mix(1.0,.53+.68*link,1.0-smoothstep(.002,.008,pixel));
-		grain=.59;
-	} else if(fabric == 4.0 && metal>.5) {
-		grain=.46-.115*polish;
-	}
+	// The local projection stays attached to the skinned part while it rotates.
+	// Select the broadest plane of each triangle for bracers and shoulder roofs.
+	vec3 plane=abs(cross(dFdx(surface),dFdy(surface)));
+	vec2 layer=plane.z>=max(plane.x,plane.y)?surface.xy:
+		(plane.x>plane.y ? surface.zy : surface.xz);
+	bool linked=fabric==3.0 && metal>.5;
+	bool cloth=fabric==1.0 && metal<.5;
+	bool hide=!cloth && metal<.5 && UV.x<.5;
+	vec2 coord = layer*vec2(1.,-1.)*(linked?16.:3.65);
+	vec2 dx=dFdx(coord);
+	vec2 dy=dFdy(coord);
+	vec4 tile;
+	if(linked) tile=textureGrad(links_tile,coord,dx,dy);
+	else if(cloth) tile=textureGrad(thread_tile,coord,dx,dy);
+	else if(hide) tile=textureGrad(hide_tile,coord,dx,dy);
+	else tile=textureGrad(steel_tile,coord,dx,dy);
+	ALBEDO=COLOR.rgb*mix(1.,tile.b,linked?.77:.46);
+	float grain=tile.a;
+	if(linked) grain+=.064;
+	if(!cloth) grain-=.072*polish;
+	AO=tile.b;
+	AO_LIGHT_AFFECT=.5;
+	SPECULAR=cloth?.21:(hide?.36:.52);
 	if(UV.x < 0.0){
 		float code = round(-UV.x);
 		float edge = min((1.0-UV2.y)*1.55, 1.0-abs(UV2.x));
@@ -104,20 +107,25 @@ void fragment(){
 		if(code==4.0 || code==8.0) thread=vec3(0.51,0.55,0.50);
 		if(code==3.0) thread=vec3(0.55,0.19,0.06);
 		float brightness=0.37 + 0.127*UV.y;
-		ALBEDO=mix(ALBEDO,thread*brightness*patina.b,max(seam,pattern));
+		ALBEDO=mix(ALBEDO,thread*brightness*tile.b,max(seam,pattern));
 	}
 	// SurfaceTool stores linear colors. Compatibility renders directly to sRGB.
 	if (OUTPUT_IS_SRGB) {
 		vec3 c = max(ALBEDO, vec3(0.0));
 		ALBEDO = mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
 	}
-	METALLIC=mix(0.06,0.49,metal);
-	ROUGHNESS=clamp(grain+.19*(.5-patina.a),.23,.94);
-	if(fabric>0.0) {
-		vec3 relief_normal=vec3(patina.r-.5,patina.g-.5,0.);
-		NORMAL=normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(relief_normal,0.)).xyz*mix(.20,.09,metal));
-	}
+	METALLIC=metal*(linked?.55:.68);
+	ROUGHNESS=clamp(grain,.23,.94);
+	// Rebuild the tangent frame from derivatives. These procedural ornaments
+	// store their material tags in UV, so there is no imported tangent basis.
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
+	vec3 q1=cross(dFdy(VERTEX),NORMAL);
+	vec3 q2=cross(NORMAL,dFdx(VERTEX));
+	vec3 tangent=q1*dx.x+q2*dy.x;
+	vec3 bitangent=q1*dx.y+q2*dy.y;
+	float unit=inversesqrt(max(1.e-18,max(dot(tangent,tangent),dot(bitangent,bitangent))));
+	vec2 slope=tile.xy*2.-1.;
+	NORMAL=normalize(NORMAL+(tangent*slope.x-bitangent*slope.y)*unit);
 	float beat=0.095+sin(TIME*2.5+UV.y)*0.02;
 	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
 }
@@ -154,7 +162,7 @@ func setup(rig: Node3D) -> void:
 	var shader := Shader.new()
 	shader.code = ENCHANT
 	_paint.shader = shader
-	_paint.set_shader_parameter("relief", preload("res://surfaces/oak.png"))
+	FINISH.layer(_paint)
 	_slim = _body.has_node("Tail")
 	_strong = absf(_body.get_node("GloveL").position.x) > 0.286
 	for side in ["L", "R"]:
@@ -258,18 +266,13 @@ func _finish_materials(armor: String, chest: Dictionary) -> void:
 			match source.resource_name:
 				"cloth":
 					finish.albedo_color = Color("d8d3ca").lerp(cloth, .41 if chest else .18)
-					finish.roughness = .85
 				"leather":
 					finish.albedo_color = Color("ded8c9").lerp(cloth, .22 if chest else .11)
-					finish.roughness = .67
 				"steel":
 					finish.albedo_color = Color("d4cfbf").lerp(cloth, .18 if chest else .05)
-					finish.roughness = .41 if armor == "Plate" else .53
-					finish.metallic = .61 if armor == "Plate" else .43
 				"ringmail":
 					finish.albedo_color = Color("e3e6e7").lerp(cloth, .17 if chest else .03)
-					finish.roughness = .61
-					finish.metallic = .48
+			FINISH.detail(finish, source.resource_name)
 			part.set_surface_override_material(surface, finish)
 	_hem.bind(_body, _costume.pieces.Coat, armor)
 

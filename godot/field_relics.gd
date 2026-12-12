@@ -1,5 +1,6 @@
 extends Node3D
 ## Cosmetic props only. Named library meshes share geometry between party members.
+const FINISH := preload("res://field_finish.gd")
 const KIT := preload("res://assets/relics.glb")
 const IN_HAND := {"Tank": "Stonecut", "DPS": "Starfall", "Healer": "Linden"}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
@@ -55,7 +56,9 @@ func setup(body: Node3D) -> void:
 				if surface and not surface.vertex_color_use_as_albedo:
 					var painted := surface.duplicate() as StandardMaterial3D
 					painted.vertex_color_use_as_albedo = true
-					prop.mesh.surface_set_material(i, painted)
+					painted.resource_name = surface.resource_name
+					surface = painted
+				prop.mesh.surface_set_material(i, FINISH.shared(surface))
 			library[str(prop.name)] = prop.mesh
 		source.free()
 	body.get_node("GloveR/WristR").add_child(hand)

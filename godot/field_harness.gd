@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fit independent gear to the imported character anchors. Keep the original
 ## limb meshes for swaps, while the skeleton retains control of every pivot.
+const FINISH := preload("res://field_finish.gd")
 const SMITH := preload("res://field_ornaments.gd")
 const HEAD := preload("res://headwear.gd")
 const ONE := Vector3.ONE
@@ -130,6 +131,7 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 				pivot.mesh = shapes.PlateThigh if armor == "Plate" else shapes.TravelThigh
 			else:
 				pivot.mesh = _ordinary[pivot]
+			FINISH.cover(pivot)
 	for boot in _boots:
 		boot.visible = not items.has("feet")
 	for joint in _wrists:
@@ -195,13 +197,14 @@ func _line_cuffs(light: bool) -> void:
 		_buff_hide.vertex_color_use_as_albedo = true
 		_buff_hide.albedo_texture = preload("res://assets/hero_Handworked leather.png")
 		_buff_hide.albedo_color = Color("b57546")
-		_buff_hide.roughness = .73
+		FINISH.detail(_buff_hide, "leather")
 		_buff_hide.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for joint in _lining:
+		FINISH.cover(joint)
 		for i in joint.mesh.get_surface_count():
 			var m := joint.mesh.surface_get_material(i)
-			if m and m.resource_name == "steel":
-				joint.set_surface_override_material(i, _buff_hide if light else null)
+			if light and m and m.resource_name == "steel":
+				joint.set_surface_override_material(i, _buff_hide)
 
 
 # Cuffs are baked into the rig together with the hand. Keep the animated

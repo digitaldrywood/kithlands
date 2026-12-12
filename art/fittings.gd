@@ -5,6 +5,8 @@ extends SceneTree
 const ACTOR := preload("res://field_actor.gd")
 # STUDIO_MATRIX=all tests deliberately cross-fitted anatomy too. The
 # default remains only legal race/career paths. Never touch a player save.
+# STUDIO_MATRIX=materials captures a starter and a high-tier kit for each ancestry
+# under identical light, in close-up.
 var matrix := OS.get_environment("STUDIO_MATRIX")
 var out := ""
 var stage := SubViewport.new()
@@ -37,13 +39,16 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
+		if matrix == "materials":
+			await _fit(ancestry.id, ancestry, economy)
+			continue
 		for path in careers.keys() if matrix else ancestry.paths:
 			await _fit(ancestry.id, careers[path], economy)
 	quit()
 
 
 func _lights() -> void:
-	stage.size = Vector2i(500, 500) if matrix else Vector2i(640, 640)
+	stage.size = Vector2i(500, 500) if matrix and matrix != "materials" else Vector2i(640, 640)
 	stage.own_world_3d = true
 	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	stage.msaa_3d = Viewport.MSAA_4X
@@ -114,6 +119,18 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "materials":
+		model.set_process(false)
+		model.rotation.y = -.38
+		camera.size = 1.09 * maxf(model.rig.scale.x, model.rig.scale.y)
+		var center := Vector3.UP * 1.376 * model.rig.scale.y
+		camera.position = center + Vector3(0, .61, 5)
+		camera.look_at(center)
+		await _capture(label + "-gear")
+		model.attire.refresh([], card.role, card.title, starter)
+		await _capture(label + "-starter")
+		model.free()
+		return
 	if matrix:
 		await _tiers(label, model, items, card, starter, height)
 		model.free()

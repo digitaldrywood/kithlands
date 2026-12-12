@@ -10,6 +10,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
@@ -104,8 +105,40 @@ class Garment(Part):
                 p = (x + w * sin(a), y, z + d * cos(a))
                 self.chain[self.lookup[p, mail]] = (i / n, y)
 
+    def occlusion(self):
+        """Bake short-range contact under overlapping seams and plate rims.
+
+        The deterministic cosine-weighted hemisphere travels with each vertex.
+        Limit rays to this garment, so no shadow remains after swapping a slot.
+        """
+        mesh = self.obj.data
+        mesh.update()
+        tree = BVHTree.FromPolygons(self.vertices, self.faces)
+        colors = mesh.color_attributes.active_color.data
+        radius = 0.057
+        taps = 18
+        for vertex in mesh.vertices:
+            n = vertex.normal
+            if n.length_squared < 0.5:
+                continue
+            u = n.orthogonal().normalized()
+            v = n.cross(u)
+            origin = vertex.co + n * 0.0013
+            amount = 0.0
+            for i in range(taps):
+                turn = 2.39996323 * i
+                r = (i + 0.5) / taps
+                ray = n * (1 - r) ** 0.5 + (u * cos(turn) + v * sin(turn)) * r**0.5
+                distance = tree.ray_cast(origin, ray, radius)[3]
+                if distance is not None:
+                    amount += (1 - distance / radius) ** 1.5
+            visibility = 1 - 0.57 * amount / taps
+            rgb = colors[vertex.index].color[:3]
+            colors[vertex.index].color = (*[c * visibility for c in rgb], 1.0)
+
     def build(self):
         super().build()
+        self.occlusion()
         if not self.chain:
             return
         mesh = self.obj.data
@@ -461,6 +494,27 @@ def cuirass(o):
     rim(o, brass, 1.582, 0.129, 0.12, 0.005)
 
 
+def fitted_bodice(p, a, j):
+    # The cloth compresses above the belt. Keep the shoulder seam and the
+    # neckline fixed where the separate bindings and neck pivot are attached.
+    x, y, z = p
+    lift = min(1, max(0, (y - 0.995) / 0.085)) * min(1, max(0, (1.49 - y) / 0.30))
+    pleat = 12 * a + 0.49 * sin(5 * a + y * 10.0) + 1.24 * (y - 1.2)
+    roll = sin((y - 1.02) * 51 + 2.25 * cos(a + 0.48))
+    depth = 0.0071 * cos(pleat) + 0.0023 * cos(2 * pleat + 0.31) + 0.0041 * roll
+    offset = (depth - 0.0031) * lift
+    return x + offset * sin(a), y + 0.004 * lift * sin(pleat * 0.5), z + offset * cos(a)
+
+
+def arming_sleeve(p, a, j):
+    # Soft diagonal bunching under the elbow and shoulder guards.
+    x, y, z = p
+    pressure = min(1, max(0, -y * 7)) * min(1, max(0, (y + 0.348) * 16))
+    phase = 3 * a + 1.9 * sin(a) + 1.1 * cos(4 * a)
+    rib = pressure * (0.003 * cos(7 * a + y * 4) + 0.0048 * sin(phase + y * 70))
+    return x + rib * sin(a), y + 0.006 * pressure * cos(phase), z + rib * cos(a)
+
+
 def tunic(kind):
     o = Garment(kind + "Coat")
     base = {"Plate": shade, "Cloth": linen, "Mail": wool, "Leather": hide}[kind]
@@ -478,19 +532,23 @@ def tunic(kind):
             lambda p, a, j: (p[0], p[1] + 0.036 * cos(a) * (1 - j / 4), p[2]),
         )
     if kind != "Mail":
-        o.loft(
-            base,
-            [
-                (0, 0.975, 0, 0.192, 0.151),
-                (0, 1.11, 0, 0.175, 0.138),
-                (0, 1.227, 0, 0.201, 0.156),
-                (0, 1.34, 0, 0.234, 0.174),
-                (0, 1.47, 0, 0.243, 0.14),
-                (0, 1.538, 0, 0.124, 0.112),
-                (0, 1.595, 0, 0.09, 0.092),
-            ],
-            40,
-        )
+        torso = [
+            (0, 0.975, 0, 0.192, 0.151),
+            (0, 1.11, 0, 0.175, 0.138),
+            (0, 1.227, 0, 0.201, 0.156),
+            (0, 1.34, 0, 0.234, 0.174),
+            (0, 1.47, 0, 0.243, 0.14),
+            (0, 1.538, 0, 0.124, 0.112),
+            (0, 1.595, 0, 0.09, 0.092),
+        ]
+        if kind == "Cloth":
+            fitted = []
+            for start, end in itertools.pairwise(torso):
+                for t in (0, 0.25, 0.5, 0.75):
+                    fitted.append(tuple(u + (v - u) * t for u, v in zip(start, end)))
+            o.loft(base, fitted + [torso[-1]], 64, fitted_bodice)
+        else:
+            o.loft(base, torso, 40)
     {"Cloth": robe, "Leather": jerkin, "Mail": hauberk, "Plate": cuirass}[kind](o)
     cloth = kind == "Cloth"
     o.loft(
@@ -560,12 +618,19 @@ def sleeve(kind, side, s):
             wool if kind == "Leather" else shade,
             [
                 (s * 0.055, -0.347, 0, 0.077, 0.074),
+                (s * 0.053, -0.318, 0, 0.079, 0.077),
+                (s * 0.049, -0.288, 0, 0.081, 0.08),
+                (s * 0.047, -0.251, 0, 0.084, 0.084),
                 (s * 0.044, -0.218, 0, 0.086, 0.088),
+                (s * 0.039, -0.188, 0, 0.09, 0.093),
+                (s * 0.033, -0.156, 0, 0.095, 0.097),
+                (s * 0.029, -0.124, 0, 0.099, 0.101),
                 (s * 0.021, -0.081, 0, 0.104, 0.107),
                 (0, 0.015, 0, 0.115, 0.119),
                 (0, 0.079, 0, 0.062, 0.077),
             ],
-            20,
+            24,
+            arming_sleeve,
         )
     if kind == "Plate":
         # Sliding lames share the shoulder arc. The lower edge rises toward
