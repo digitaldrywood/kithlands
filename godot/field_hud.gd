@@ -91,6 +91,7 @@ const PORTRAITS := {
 const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
 var hotkeys: Array[Button] = []
+var bar_start := 0.0
 var members: Array[Button] = []
 var nearby: Array[Button] = []
 var target := Button.new()
@@ -494,16 +495,24 @@ func _layout() -> void:
 	if portrait:
 		tx = w - 362
 	FOCUS.layout(self, tx, 128 if portrait else 14)
-	var length := mini(hotkeys.size(), skills.size())
+	# Preserve bindings as new abilities appear. Unlearned powers stay in the guide.
+	var length := 0
+	for i in mini(hotkeys.size(), skills.size()):
+		if skills[i].get("learned", true):
+			length += 1
 	var pitch := minf(66, (w - 40) / float(length + 1))
-	var x := (w - pitch * (length + 1)) * 0.5
+	bar_start = (w - pitch * (length + 1)) * 0.5
+	var x := bar_start
 	for i in hotkeys.size():
 		var b := hotkeys[i]
-		if i >= skills.size():
+		if i >= skills.size() or not skills[i].get("learned", true):
+			if hovered == i:
+				hovered = -1
 			b.hide()
 			continue
-		_place(b, x + i * pitch, h - 96, pitch - 6, pitch - 6, "")
-	_place(pack, x + pitch * length + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
+		_place(b, x, h - 96, pitch - 6, pitch - 6, "")
+		x += pitch
+	_place(pack, x + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
 	var base := h - 226 if portrait else h - 18
 	for i in nearby.size():
 		if i >= options.size():
@@ -781,13 +790,15 @@ func _tooltip() -> void:
 
 
 func _hotbar() -> void:
-	var rail := hotkeys[0].get_rect().merge(pack.get_rect()).grow(6)
+	var rail := pack.get_rect().expand(Vector2(bar_start, pack.position.y)).grow(6)
 	_box(rail, BRASS, Color("100d14"))
 	if sheet.size.x >= 1340:
 		_scrolls(rail, 42)
 
 	for i in mini(skills.size(), hotkeys.size()):
 		var b := hotkeys[i]
+		if not b.visible:
+			continue
 		var s: Dictionary = skills[i]
 		_icon(b, s.icon, action_keys[i], not s.get("learned", not s.locked))
 		var r := b.get_rect()
@@ -891,7 +902,7 @@ func _reward() -> void:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
 	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
-	var width := minf(356, hotkeys[0].position.x - 37)
+	var width := minf(356, bar_start - 37)
 	var r := Rect2(16, size.y - 96 + rise, width, 76)
 	if touch:
 		r = Rect2(size.x - 300, 244 + rise, 282, 76)

@@ -20,6 +20,7 @@ var edit_button: Button
 var zoom_button: Button
 var adjustments: Array[Button] = []
 var height := 3.19
+var brow := 1.7
 var zoom := 1.0
 var preview := TextureRect.new()
 var crop := Control.new()
@@ -142,9 +143,10 @@ func _toggle_zoom() -> void:
 
 
 func _zoom(value: float) -> void:
-	zoom = clampf(value, 1., 3.3)
-	var center := height * lerpf(.295, .531, smoothstep(1., 2.7, zoom))
+	zoom = clampf(value, 1., 2.8 if actor and actor.kind == "oren" else 3.3)
 	camera.size = height / zoom
+	# Keep eyes above centre without cropping the varied crests, horns and helms.
+	var center := lerpf(.295 * height, brow - .084 * camera.size, smoothstep(1., 2.4, zoom))
 	camera.position = Vector3(0, center + 1.22, 7)
 	camera.look_at(Vector3(0, center, 0))
 	panel.queue_redraw()
@@ -204,6 +206,11 @@ func _choose(i: int) -> void:
 	turn = 0.55 if h.id == "fenn" else 0.19
 	actor.rotation.y = -0.22
 	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
+	var head := actor.rig.find_child("Cowl", true, false) as Node3D
+	var fit: Vector3 = preload("res://headwear.gd").FIT[actor.kind]
+	brow = head.to_global(Vector3(0, fit.x, fit.z)).y
+	if actor.kind == "fenn":
+		brow += .20  # The swimming pose lifts the whole rig after spawn.
 	_zoom(zoom)
 	nickname.placeholder_text = h.name
 	panorama = load("res://icons/%s_land.svg" % h.id)
