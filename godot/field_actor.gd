@@ -93,6 +93,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)
+		bones.volley = attire.relics.volley
 		preload("res://lineage_style.gd").new().sculpt(rig, kind, info.get("appearance", ""))
 		_drape = preload("res://field_drape.gd").new()
 		_drape.bind(rig, kind, attire._paint)

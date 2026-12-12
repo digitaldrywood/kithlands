@@ -287,7 +287,7 @@ def starter_props():
         bow.thread(brass, curve[2:4], [0.032, 0.019])
         bow.ball(gold, 0.2, 0.76 * s, 0, 0.016, 0.026, 0.016)
         bow.jewel(0.04, 0.31 * s, 0.031, 0.032, "63d095")
-    bow.thread("ecdbae", [(0.2, -0.76, 0), (0.2, 0.76, 0)], 0.004)
+    # The field_volley rig draws the two shifting luminous segments at runtime.
     for key, metal, gem in [
         ("Icebrand", "7adaff", "ddfcff"),
         ("Nightfall", "34234d", "c87eff"),

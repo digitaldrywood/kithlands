@@ -29,6 +29,7 @@ var charge := 0.
 var fallen := 0.
 var swing_clock := 0.
 var flourish := 0.
+var volley: RefCounted
 var _guard := 0.
 var _scan := 0.
 var _transfer := 0.
@@ -898,6 +899,8 @@ func animate(
 		var grip := lerpf(follow, job.grip if lead else 0., _work)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, grip))
+	if volley and volley.active:
+		volley.solve(self, swing_clock, (1. - _work) * (1. - fallen))
 
 
 # Shape keys on the small expression mesh keep the cowl and crest static.
@@ -930,6 +933,9 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 		open -= attack * .33
 	if _hand.get_node_or_null("FittedOffHand") and _hand.get_node("FittedOffHand").visible:
 		open = 0.
+	if volley and volley.active and swing_clock > 0. and _work < .1:
+		# Close the fingers before the light gathers, then fan on release.
+		open = .14 + .8 * smoothstep(.52, .66, 1. - swing_clock)
 	_release = lerpf(_release, clampf(lerpf(open, job.opening, _work), 0., 1.), 1. - exp(-dt * 17.))
 	# Move through an authored half-open pose to retain finger length.
 	_hand.set_blend_shape_value(0, maxf(0., 2. * _release - 1.))

@@ -27,6 +27,7 @@ const WORN := {
 static var library := {}
 var harness := preload("res://field_harness.gd").new()
 var hand := MeshInstance3D.new()
+var volley := preload("res://field_volley.gd").new()
 var charm := MeshInstance3D.new()
 var caster := false
 var inspect_hands := false
@@ -90,6 +91,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 			else .31 if prop in ["Tideflask", "Longbow", "Icebrand"] else .61
 		)
 	_prop = prop
+	volley.fit(hand, prop == "Longbow")
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null
@@ -138,8 +140,11 @@ func animate(
 				trail = Vector3(.43, .14, .23)
 			"Longbow":
 				trail = Vector3(.047, -.083, -.04)
-			"Linden", "Starfall", "Briarhook":
+			"Linden", "Starfall":
 				trail = Vector3(.12, .06, -.16)
+			"Briarhook":
+				# Clear the crest during the initial sweep, then settle into the cast.
+				trail = Vector3(.12, .06, .18)
 			"Tideflask":
 				trail = Vector3(.28, -.03, .05)
 		# Preserve the grip point. The long end trails angular acceleration
@@ -159,6 +164,8 @@ func animate(
 			_wrist += ((target - _lag) * (233. - 108. * _weight) - _wrist * 17.) * step
 			_lag += _wrist * step
 		hand.rotation = rest.lerp(peak, hit) + flourish * trail + _lag * (1. - hit)
+		if volley.active:
+			volley.present(hand)
 	if charm.visible:
 		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
 		charm.rotation.z = sin(phase * 9.0) * _swing * .19 + _lag.y * 1.65 - _lag.z * .57
