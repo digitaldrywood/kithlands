@@ -32,5 +32,19 @@ func _initialize() -> void:
 	update.message = "A new discovery"
 	FOCUS.refresh_notice(self, update)
 	assert(toast == update.message)
+	update.story = {"id": "port", "name": "Harbour", "objective": "Visit the quay"}
+	update.message = "Harbour  •  Visit the quay"
+	FOCUS.refresh_notice(self, update)
+	assert(toast.is_empty())
+	update.message = "You learned fishing  •  Visit the quay"
+	FOCUS.refresh_notice(self, update)
+	assert(toast == "You learned fishing")
+	collapsed = true
+	FOCUS.refresh_notice(self, update)
+	assert(toast == update.message)
+	collapsed = false
+	update.hide_objective = true
+	FOCUS.refresh_notice(self, update)
+	assert(toast == update.message)
 	print("Field notice follows approach, arrival, target changes and story messages")
 	quit()

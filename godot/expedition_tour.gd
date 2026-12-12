@@ -40,6 +40,20 @@ func pause(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
+# A cold renderer and the first full server snapshot can both take
+# longer than the short exposure delays used for the screenshots.
+func _await_snapshot(ready: Callable, stage: String) -> bool:
+	var deadline := Time.get_ticks_msec() + 20000
+	while not ready.call():
+		if Time.get_ticks_msec() >= deadline:
+			await shot(stage + "-timeout")
+			push_error("Missing expedition snapshot for " + stage)
+			get_tree().quit(1)
+			return false
+		await get_tree().process_frame
+	return true
+
+
 func key(code: Key) -> void:
 	for down in [true, false]:
 		var input := InputEventKey.new()
@@ -57,7 +71,11 @@ func run(parent: Node, file: String) -> void:
 		start_ms = Time.get_ticks_msec()
 		film = true
 	await pause(3)
-	if OS.get_environment("FIELD_FOUNDER") and game.founding:
+	if OS.get_environment("FIELD_FOUNDER") and not game.booted:
+		if not await _await_snapshot(
+			func(): return game.founding and game.founding.actor, "creation"
+		):
+			return
 		await shot("creation")
 		game.founding._choose(4)
 		game.founding._specialize(0)
@@ -65,6 +83,10 @@ func run(parent: Node, file: String) -> void:
 		await pause(1)
 		await shot("chosen")
 		game.founding._enter()
+		if not await _await_snapshot(
+			func(): return game.booted and game.state.get("party"), "opening"
+		):
+			return
 		await pause(1)
 		await shot("opening")
 		if game.curtain.visible:
@@ -73,10 +95,16 @@ func run(parent: Node, file: String) -> void:
 		assert(game.state.party.size() == 1 and game.state.party[0].name == "Robin")
 		await shot("homeland")
 		game.order("story:leave")
+		if not await _await_snapshot(func(): return not game.state.story.id, "camp"):
+			return
 		await pause(1)
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		await pause(.6)
+	await _tour()
+
+
+func _tour() -> void:
 	if not game.booted:
 		await shot("failed")
 		get_tree().quit(1)

@@ -29,7 +29,52 @@ func _icon(site: Dictionary) -> Texture2D:
 	return TRAVEL
 
 
-func present(camera: Camera3D, site: Dictionary, objective: String, touch: bool) -> void:
+# Project one loose silhouette per active member. Reuse it across
+# nearby signs, avoiding per-pixel tests or scene searches.
+static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Array[Rect2]:
+	var areas: Array[Rect2] = []
+	for member in party:
+		var actor = actors.get(member.id)
+		if not actor or not actor.visible or camera.is_position_behind(actor.position):
+			continue
+		var foot := camera.unproject_position(actor.position)
+		var head := camera.unproject_position(actor.position + Vector3.UP * actor.anchor_height)
+		var radius := clampf(
+			foot.distance_to(head) * .21, 11., camera.get_viewport().get_visible_rect().size.y * .18
+		)
+		areas.append(Rect2(foot, Vector2.ZERO).expand(head).grow_individual(radius, 3., radius, 4.))
+	return areas
+
+
+static func _clear(bounds: Rect2, areas: Array[Rect2]) -> bool:
+	for area in areas:
+		if area.intersects(bounds):
+			return false
+	return true
+
+
+# Hold a nearby instructor's name to the same scale as landmark labels.
+# Don't leave half a word above the viewport when the camera dips.
+static func instructor(tag: Label3D, camera: Camera3D) -> void:
+	if not camera:
+		return
+	var depth := -camera.to_local(tag.global_position).z
+	if depth <= camera.near:
+		tag.hide()
+		return
+	var screen := camera.get_viewport().get_visible_rect()
+	var point := camera.unproject_position(tag.global_position)
+	var px := 2.0 * depth * tan(deg_to_rad(camera.fov * .5)) / screen.size.y
+	var scale_y := tag.global_basis.y.length()
+	tag.pixel_size = minf(.007, px * 18. / (tag.font_size * scale_y))
+	var glyph := tag.pixel_size * tag.font_size * scale_y / px
+	var half := Vector2((.34 * tag.text.length() + .27) * glyph, .8 * glyph)
+	tag.visible = screen.grow(-7).encloses(Rect2(point - half, 2. * half))
+
+
+func present(
+	camera: Camera3D, site: Dictionary, objective: String, touch: bool, areas: Array[Rect2] = []
+) -> void:
 	var depth := -camera.to_local(position).z
 	if depth <= camera.near:
 		hide()
@@ -51,7 +96,9 @@ func present(camera: Camera3D, site: Dictionary, objective: String, touch: bool)
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var glyph := pixel_size * font_size / px
 	var half := Vector2((.34 * caption.length() + .27) * glyph, glyph * .8)
-	if caption and screen.encloses(Rect2(point - half, half * 2.)):
+	var bounds := Rect2(point - half, half * 2.)
+	if caption and screen.encloses(bounds) and _clear(bounds, areas):
+		areas.append(bounds)
 		text = caption
 		modulate = Color("ffe189" if objective else "ffedc8")
 		if badge:
@@ -61,9 +108,14 @@ func present(camera: Camera3D, site: Dictionary, objective: String, touch: bool)
 	if not badge:
 		badge = Sprite3D.new()
 		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		badge.no_depth_test = true
 		badge.shaded = false
 		add_child(badge)
 	badge.texture = OBJECTIVE if objective else _icon(site)
 	badge.pixel_size = minf(.0065, px * (30 if touch else 24) / badge.texture.get_width())
+	# Keep the badge at the actual click target. Let intervening
+	# geometry mask a badge if the whole party is right on top of it.
+	var radius := badge.pixel_size * badge.texture.get_width() * .5 / px
+	var box := Rect2(point, Vector2.ZERO).grow(radius)
+	badge.no_depth_test = _clear(box, areas)
+	areas.append(box)
 	badge.show()

@@ -1,5 +1,6 @@
 extends Node3D
 
+const Sign = preload("res://field_sign.gd")
 const Actor = preload("res://field_actor.gd")
 const Lens = preload("res://atlas.gd")
 const Link = preload("res://field_link.gd")
@@ -377,7 +378,7 @@ func setup_world(data: Dictionary) -> void:
 				)
 			resources[site.id] = spot
 			continue
-		var marker := preload("res://field_sign.gd").new()
+		var marker := Sign.new()
 		markers[site.id] = marker
 		marker.prepare(site)
 		marker.position.y += region.footing.height(marker.position)
@@ -499,6 +500,9 @@ func receive(data: Dictionary) -> void:
 		)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
+	var areas: Array[Rect2] = []
+	if not data.combat:
+		areas = Sign.clearances(camera, data.party, actors)
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
@@ -530,7 +534,7 @@ func receive(data: Dictionary) -> void:
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
 		if marker.visible:
-			marker.present(camera, site, objective, hud.touch)
+			marker.present(camera, site, objective, hud.touch, areas)
 	crop.visible = data.planted or data.ripe
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs

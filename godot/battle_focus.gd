@@ -5,10 +5,17 @@ extends RefCounted
 
 static func refresh_notice(hud, data: Dictionary) -> void:
 	if data.get("message", "") != hud.info.get("message", ""):
-		var text: String = data.message
-		if data.get("story") and data.story.get("id", ""):
-			text = text.trim_suffix("  •  " + str(data.story.objective))
-		hud.notify("" if not hud.collapsed and text == data.get("objective", "") else text)
+		var text: String = data.get("message", "")
+		# The server often combines a destination and its first objective.
+		# Only remove details already visible on the tracked journal card.
+		if not hud.collapsed and not data.get("hide_objective", false):
+			var tracked := preload("res://field_journal.gd").tracked(data)
+			var objective: String = tracked.get("objective", data.get("objective", ""))
+			if objective:
+				text = text.trim_suffix("  •  " + objective)
+			if text == objective or text == tracked.get("name", ""):
+				text = ""
+		hud.notify(text)
 	# A distance notice belongs to the specific ability and enemy that
 	# produced it. Follow the server's live range without renewing its timer.
 	if hud.toast_left <= 0 or not hud.toast:
@@ -126,7 +133,13 @@ static func draw_notice(hud) -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
 	var width := minf(630., size.x - 52.)
-	if size.x < 940:
+	# While exploring, tuck notices under the target selector in the
+	# free space between the journal column and the compass. Leave the
+	# center of the scene clear, including at the closest camera setting.
+	var above: bool = size.x >= 940 and size.y >= 535 and hud.foe.is_empty() and not hud.info.combat
+	if above:
+		width = minf(width, size.x - 634.)
+	elif size.x < 940:
 		bottom -= 128 + hud.options.size() * 49
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
@@ -142,6 +155,8 @@ static func draw_notice(hud) -> void:
 		text = pair[1]
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
 	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
+	if above:
+		rect.position.y = hud.target.get_rect().end.y + 9
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for line in lines:
