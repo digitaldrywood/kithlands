@@ -294,6 +294,8 @@ func show_page(id: String) -> void:
 	for name in FILTERS.get(page, []):
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
+		if page == "party":
+			b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if page in ["bag", "craft", "garden"]:
 			b.add_theme_font_size_override("font_size", 15)
@@ -380,8 +382,9 @@ func _before(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _source() -> Array:
-	if page == "party" and category in [1, 3]:
-		return Difficulty.options(state) if category == 3 else _array("skills")
+	if page == "party" and category in [1, 3, 4]:
+		var entries := Difficulty.options(state) if category == 3 else _array("skills")
+		return GUIDE.boons(_array("benefits")) if category == 4 else entries
 	match page:
 		"quests":
 			return Journal.entries(self)
@@ -494,7 +497,7 @@ func _update() -> void:
 			for key in items:
 				if items[key].active:
 					selection = key
-		elif page == "party":
+		elif page == "party" and category != 4:
 			for key in items:
 				var item: Dictionary = items[key]
 				if item.get("owner", int(item.id)) == state.leader and item.get("learned", true):
@@ -568,6 +571,8 @@ func _update() -> void:
 					)
 				)
 			row.get_child(0).modulate = Color.WHITE if entry.available else Color("bdb7bc")
+		if page == "party" and category == 4:
+			GUIDE.read_boon(row, entry)
 		row.tooltip_text = entry.name + "\n" + _hint(entry)
 		if key == selection:
 			heading.text = entry.name
@@ -649,8 +654,8 @@ func _quest_caption(e: Dictionary) -> String:
 func _party_art(e: Dictionary) -> Texture2D:
 	if category == 3:
 		return ART.charm if e.id == "tempest" else HUD.COMPASS_ICON
-	if category == 1:
-		return HUD.ICONS.get(e.icon, ART.bag)
+	if category in [1, 4]:
+		return ART.get(e.icon, HUD.ICONS.get(e.icon, ART.bag))
 	return HUD.portrait(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
 
 
@@ -669,20 +674,10 @@ func _art(e: Dictionary) -> Texture2D:
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))
 
 
-func _color(e: Dictionary) -> Color:
-	if e.get("active", false) or e.get("ready", false) or e.get("ripe", false):
-		return GOLD
-	return Color(RARITY.get(e.get("rarity", ""), "eee5d0"))
-
-
 func _subtitle(e: Dictionary) -> String:
 	match page:
 		"party":
-			return (
-				("Active" if e.active else e.caption)
-				if category == 3
-				else GUIDE.subtitle(e, state.level, category)
-			)
+			return GUIDE.subtitle(e, state.level, category)
 		"quests":
 			return _quest_caption(e)
 		"craft":
@@ -954,7 +949,7 @@ func _detail(e: Dictionary) -> void:
 				Difficulty.describe(self, e, lines)
 			elif category == 2:
 				training.refresh(_hero(e.hero_id))
-			elif category == 1:
+			elif category in [1, 4]:
 				GUIDE.detail(e, state, lines)
 			else:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)

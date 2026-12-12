@@ -103,12 +103,13 @@ type fieldBank struct {
 }
 
 type marketView struct {
-	Kits   []kitCard   `json:"kits"`
-	Tools  []toolCard  `json:"tools,omitempty"`
-	Works  []worksCard `json:"works,omitempty"`
-	Orders []orderCard `json:"orders,omitempty"`
-	Market string      `json:"market,omitempty"`
-	Seals  int         `json:"seals,omitempty"`
+	Benefits []boonCard  `json:"benefits,omitempty"`
+	Kits     []kitCard   `json:"kits"`
+	Tools    []toolCard  `json:"tools,omitempty"`
+	Works    []worksCard `json:"works,omitempty"`
+	Orders   []orderCard `json:"orders,omitempty"`
+	Market   string      `json:"market,omitempty"`
+	Seals    int         `json:"seals,omitempty"`
 
 	Rework      []affixChoice `json:"rework,omitempty"`
 	GearSlots   []gearSlot    `json:"gear_slots"`
@@ -322,6 +323,7 @@ func (f *fieldSession) facilities() (fieldSite, string) {
 }
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.GearSlots = f.economy.GearSlots
+	v.Benefits = f.boonCards()
 	kits := map[string]*gearLoadout{}
 	station, vendor := f.facilities()
 	v.Station, v.StationName = station.Kind, station.Name

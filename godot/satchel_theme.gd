@@ -34,7 +34,7 @@ const LAND := {
 const CREST := preload("res://icons/scroll.svg")
 const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
-	"party": ["Heroes", "Powers", "Talents", "Difficulty"],
+	"party": ["Heroes", "Powers", "Talents", "Difficulty", "Boons"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs", "Locked", "Better"],
 	"craft": ["Recipes", "Here", "Trades", "Masters", "Stocked", "Projects", "Kits"],
@@ -76,6 +76,12 @@ func _label(l: Label, pt: int, tint: Color) -> void:
 	l.add_theme_color_override("font_color", tint)
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _color(e: Dictionary) -> Color:
+	if e.get("active", false) or e.get("ready", false) or e.get("ripe", false):
+		return GOLD
+	return Color(RARITY.get(e.get("rarity", ""), "eee5d0"))
 
 
 func _carry_status(e: Dictionary) -> String:

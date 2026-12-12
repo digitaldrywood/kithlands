@@ -28,7 +28,44 @@ static func status(s: Dictionary) -> String:
 	return s.role + "   ·   " + thresholds(s.unlock_level, s.get("min_party", 1))
 
 
+static func boons(benefits: Array) -> Array:
+	if not benefits.is_empty():
+		return benefits
+	return [
+		{
+			"id": "rested",
+			"name": "No active boons",
+			"icon": "food",
+			"seconds": -1,
+			"source": "Preparing the party",
+			"description":
+			"Try a kitchen or apothecary. Serve travel meals from the Satchel between fights.",
+		}
+	]
+
+
+static func _duration(e: Dictionary) -> String:
+	var n := int(e.seconds)
+	if n < 0:
+		return "Where to start"
+	if n == 0:
+		return "While carried"
+	if n < 60:
+		return "%d s left" % n
+	return "%d min %02d s left" % [floori(n / 60.0), n % 60]
+
+
+static func read_boon(row: Button, e: Dictionary) -> void:
+	row.accessibility_name = e.name
+	row.accessibility_description = "%s. %s. %s" % [e.source, _duration(e), e.description]
+	row.focus_mode = Control.FOCUS_ALL
+
+
 static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
+	if s.has("seconds") and s.has("source"):
+		lines.append("[color=#f3ce87]" + s.source + "[/color]")
+		lines.append(s.description)
+		return
 	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
 	lines.append(s.description)
 	if s.get("follow_through"):
@@ -116,6 +153,10 @@ static func sheet(
 
 
 static func subtitle(e: Dictionary, level: int, category: int) -> String:
+	if category == 4:
+		return _duration(e)
+	if category == 3:
+		return "Active" if e.active else e.caption
 	if category == 1:
 		return status(e)
 	return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), e.get("level", level)]
