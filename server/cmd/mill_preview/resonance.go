@@ -33,8 +33,6 @@ func (f *fieldSession) aftershock(e *foeState) {
 		}
 	}
 	e.Aftershock = true
-	e.fieldCast = fieldCast{r.Name, r.Windup, r.Windup}
-	e.AOEX, e.AOEZ, e.Radius = mark.X, mark.Z, r.Radius
-	e.Status = "Casting"
+	f.markCast(e, r.Name, r.Windup, r.Radius, mark)
 	f.Progress.Message = r.Alert
 }

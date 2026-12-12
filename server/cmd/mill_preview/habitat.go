@@ -82,12 +82,6 @@ func (f *fieldSession) nativeAppearance(e *fieldEnemy) {
 	e.Name = n.Name
 }
 
-func (e *foeState) markCast(name string, duration, radius float64, center point) {
-	e.fieldCast = fieldCast{name, duration, duration}
-	e.AOEX, e.AOEZ, e.Radius = center.X, center.Z, radius
-	e.Status = "Casting"
-}
-
 // Commit to the position marked at the start, even if the player dodges.
 // Only the final part of the warning moves the mantis. Re-test the straight
 // path each frame so a corner or crossing cannot put it through a wall.
@@ -112,7 +106,7 @@ func (f *fieldSession) finishNative(e *foeState, n *nativeEncounter, cast string
 	if h.Motion == "vent" && cast == n.Cast {
 		// One fixed ring around the animal after the distant vent, even on
 		// a miss. Interrupting the first ring stops both.
-		e.markCast(h.Pulse.Name, h.Pulse.Windup, h.Pulse.Radius, e.point)
+		f.markCast(e, h.Pulse.Name, h.Pulse.Windup, h.Pulse.Radius, e.point)
 		return
 	}
 	if caught == 0 && (cast == n.Cast || h.Motion == "vent" && cast == h.Pulse.Name) {

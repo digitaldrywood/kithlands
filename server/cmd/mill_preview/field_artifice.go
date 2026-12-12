@@ -20,9 +20,12 @@ type setTier struct {
 	gearStats
 }
 type treatment struct {
-	Name  string
-	Gold  int
-	Needs map[string]int
+	Trigger  string
+	Mend     int
+	Recharge float64
+	Name     string
+	Gold     int
+	Needs    map[string]int
 	gearStats
 }
 type artificeRules struct {
@@ -60,7 +63,11 @@ func (f *fieldSession) checkArtifice() error {
 	}
 	plans := slices.Clone(r.Upgrades)
 	for _, station := range r.Stations {
-		plans = append(plans, r.Socket[station], r.Enchant[station])
+		gem, enchant := r.Socket[station], r.Enchant[station]
+		if (gem.Recharge > 0) == (gem.Mend > 0) || gem.Mend < 0 || gem.Recharge < 0 || (enchant.Trigger != "block" && enchant.Trigger != "dodge") {
+			return fmt.Errorf("invalid trinket treatments at %s", station)
+		}
+		plans = append(plans, gem, enchant)
 		if e.Stations[station] == "" {
 			return fmt.Errorf("invalid workstation %s", station)
 		}
@@ -150,7 +157,7 @@ func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (
 				continue
 			}
 			other, _ := f.gearPlan(g, action, location)
-			alternatives = append(alternatives, fmt.Sprintf("%s · %s (%s)", f.economy.Stations[location], other.Name, other.label()))
+			alternatives = append(alternatives, fmt.Sprintf("%s · %s (%s)", f.economy.Stations[location], other.Name, other.quoteLabel(g)))
 		}
 		fallback = "\nOr at " + strings.Join(alternatives, "\nOr at ")
 		if t.Name == "" {
@@ -174,7 +181,7 @@ func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (
 	if combat {
 		blocked = "Leave combat first."
 	}
-	return fmt.Sprintf("%s · %s · %dg, %s", t.Name, t.label(), t.Gold, strings.Join(needs, ", ")) + fallback, blocked
+	return fmt.Sprintf("%s · %s · %dg, %s", t.Name, t.quoteLabel(g), t.Gold, strings.Join(needs, ", ")) + fallback, blocked
 }
 
 func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
@@ -196,13 +203,13 @@ func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
 // Bills depend on treatment state and the current snapshot's station,
 // wallet and profession. Never reuse them after a purchase or a move.
 type treatmentState struct {
-	upgrade         int
-	socket, enchant bool
+	upgrade                  int
+	socket, enchant, trinket bool
 }
 type gearBills map[treatmentState]GearDetails
 
 func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int, bills gearBills) *GearDetails {
-	key := treatmentState{g.Upgrade, g.Gem != "", g.Enchant != ""}
+	key := treatmentState{g.Upgrade, g.Gem != "", g.Enchant != "", g.Slot == "charm"}
 	info, found := bills[key]
 	if !found {
 		info.UpgradeHint, info.UpgradeBlocked = f.quote(g, "upgrade", v.Station, v.Combat)

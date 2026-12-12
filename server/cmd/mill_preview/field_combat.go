@@ -520,11 +520,16 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		phase.Power += f.overlapPower(center, radius)
 		caught := 0
+		dodged, blocked := e.Marked, uint8(0)
 		e.endWindup()
 		e.Status = "Attacking"
 		for j := range f.Progress.Size {
 			if f.insideImpact(j, center, radius) {
 				caught++
+				dodged &^= 1 << j
+				if f.guarded(j) {
+					blocked |= 1 << j
+				}
 				hp := f.Progress.HP[j]
 				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
 					return
@@ -532,6 +537,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
 			}
 		}
+		f.triggerTrinkets(dodged, blocked)
 		if native != nil {
 			f.finishNative(e, native, cast, caught)
 		} else if resonant && !echo && caught >= 2 {
@@ -543,7 +549,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if native != nil && e.Hits == 0 && e.dist(pos) <= native.Reach && f.mesh.clear(e.point, pos) {
 			// Open with a dodgeable tell rather than a free melee hit.
 			e.Hits = 2
-			e.markCast(phase.Name, phase.Windup, phase.Radius, pos)
+			f.markCast(e, phase.Name, phase.Windup, phase.Radius, pos)
 			f.Progress.Message = native.habitat.Warning
 			return
 		}
@@ -565,7 +571,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			if resonant {
 				f.Progress.Message = f.rules.Resonance.Warning
 			}
-			e.markCast(phase.Name, phase.Windup, phase.Radius, f.windupPoint(e, phase.Name, pos))
+			f.markCast(e, phase.Name, phase.Windup, phase.Radius, f.windupPoint(e, phase.Name, pos))
 			return
 		}
 	}
@@ -573,8 +579,23 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	f.hurt(e, victim, spec.Power+e.Level+phase.Power, false)
 }
 
+// Record who was in the original warning. Swapping control never changes
+// the wearer's party slot. Interrupts cancel the mark with the cast.
+func (f *fieldSession) markCast(e *foeState, name string, duration, radius float64, center point) {
+	e.Marked = 0
+	for i := range f.Progress.Size {
+		if f.insideImpact(i, center, radius) {
+			e.Marked |= 1 << i
+		}
+	}
+	e.fieldCast = fieldCast{name, duration, duration}
+	e.AOEX, e.AOEZ, e.Radius = center.X, center.Z, radius
+	e.Status = "Casting"
+}
+
 func (e *foeState) endWindup() {
 	e.Aftershock = false
+	e.Marked = 0
 	e.fieldCast = fieldCast{}
 	e.AOEX, e.AOEZ, e.Radius = 0, 0, 0
 }

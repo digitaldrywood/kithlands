@@ -1,0 +1,155 @@
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestTrinketCraftAndResume(t *testing.T) {
+	for _, socket := range []string{"craft", "forge"} {
+		for _, enchant := range []string{"craft", "forge"} {
+			t.Run(socket+"/"+enchant, func(t *testing.T) {
+				f := fresh(t)
+				f.rollGear("sunrise", 1)
+				f.Gold = 60
+				for _, mat := range []string{"silver", "fern", "blossom", "sage", "filings", "crystal", "amber"} {
+					f.give(mat, 2)
+				}
+				g := f.Equipment[0]
+				f.commerce("equip:" + g.ID)
+				bill := f.describeGear(g, &fieldFrame{}, nil, gearBills{})
+				if !strings.Contains(bill.SocketHint, "cooldown") || !strings.Contains(bill.SocketHint, "Heal") || !strings.Contains(bill.EnchantHint, "Leave") || !strings.Contains(bill.EnchantHint, "guarded") {
+					t.Fatal("missing preview", bill)
+				}
+				order := func(action, station string) {
+					for _, s := range f.world.Sites {
+						if s.Kind == station {
+							f.warp(s.point)
+							f.commerce(action + ":" + g.ID + ":" + station)
+							return
+						}
+					}
+					t.Fatal("station missing", station)
+				}
+				order("socket", socket)
+				order("enchant", enchant)
+				g = f.Equipment[0]
+				if !g.Equipped || g.Gem == "" || g.Enchant == "" || !strings.Contains(f.modifiers(g), "→") {
+					t.Fatal("missing combination", g, f.Progress.Message)
+				}
+				e := &f.Foes[0]
+				f.warp(e.point)
+				e.Chasing = true
+				f.Progress.HP[0] -= 10
+				f.Cooldowns["slash"] = 3
+				f.markCast(e, "Test ring", 1, 1.6, f.anchor())
+				file := filepath.Join(t.TempDir(), "trinket.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				r, err := testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if r.Foes[0].Marked != 1 || r.Equipment[0] != g {
+					t.Fatal("lost trinket or pending mark")
+				}
+				if enchant == "forge" {
+					r.Shield = 3
+				} else {
+					r.Members[0] = r.anchor().add(point{2.5, 0})
+				}
+				hp := r.Progress.HP[0]
+				r.advanceFoe(0, 1)
+				hits, heal, events := 0, 0, 0
+				for _, event := range r.events {
+					switch event.Kind {
+					case "hit":
+						hits += event.Amount
+					case "mend":
+						heal -= event.Amount
+					case "technique":
+						if event.Label == g.Gem {
+							events++
+						}
+					}
+				}
+				if events != 1 || r.Foes[0].Marked != 0 || r.Progress.HP[0] != hp-hits+heal || (hits > 0) != (enchant == "forge") {
+					t.Fatal("incorrect impact", r.events, r.Foes[0])
+				}
+				if socket == "craft" && (heal != 6 || r.Cooldowns["slash"] != 3) || socket == "forge" && (heal != 0 || r.Cooldowns["slash"] != 1.5) {
+					t.Fatal("wrong reward", heal, r.Cooldowns)
+				}
+			})
+		}
+	}
+}
+
+func TestTrinketParty(t *testing.T) {
+	f, e := profileParty(t)
+	f.Equipment = []fieldItem{{Slot: "charm", OwnerID: f.Lineup[1], Equipped: true, Enchant: "Dewsong", Gem: "Starfall"}}
+	f.Cooldowns["slash"], f.Cooldowns["spark"] = 3, 1
+	f.markCast(e, "Ring", 1, 1.6, f.Members[1])
+	f.Leader = 2
+	f.Members[1] = f.Members[1].add(point{3, 0})
+	f.advanceFoe(0, 1)
+	if f.Cooldowns["spark"] != 0 || f.Cooldowns["slash"] != 3 {
+		t.Fatal("wrong actor", f.Cooldowns)
+	}
+	f.Equipment[0].Gem = "Honeyglass"
+	f.Progress.HP[2] -= 15
+	hp := f.Progress.HP[2]
+	f.triggerTrinkets(2, 0)
+	if f.Progress.HP[2] != hp+6 {
+		t.Fatal("did not help wounded ally")
+	}
+	f.triggerTrinkets(1, 2)
+	f.Equipment[0].Equipped = false
+	f.triggerTrinkets(2, 0)
+	f.Equipment[0].Equipped = true
+	f.Equipment[0].Enchant = ""
+	f.triggerTrinkets(2, 0)
+	if f.Progress.HP[2] != hp+6 {
+		t.Fatal("ineligible trinket")
+	}
+	f.markCast(e, "Ring", 1, 1.6, f.Members[1])
+	e.endWindup()
+	if e.Marked != 0 {
+		t.Fatal("stale mark after interrupt")
+	}
+}
+
+func TestTrinketRestrictions(t *testing.T) {
+	f, e := profileParty(t)
+	f.Equipment = []fieldItem{{Slot: "charm", OwnerID: f.Lineup[1], Equipped: true, Enchant: "Dewsong", Gem: "Starfall"}}
+	f.Cooldowns["spark"] = 3
+	f.Members[1] = e.point.add(point{3, 0})
+	f.markCast(e, "Ring", 1, 1.6, e.point)
+	f.advanceFoe(0, 1)
+	if f.Cooldowns["spark"] != 3 {
+		t.Fatal("paid for starting outside the ring")
+	}
+	f.Equipment[0].Slot = "neck"
+	f.triggerTrinkets(2, 0)
+	f.Equipment[0].Slot = "charm"
+	f.Equipment[0].Enchant = "Briarsteel"
+	f.Progress.HP[1] = 0
+	f.triggerTrinkets(0, 2)
+	if f.Cooldowns["spark"] != 3 {
+		t.Fatal("wrong slot or downed wearer activated")
+	}
+	f.Equipment[0].OwnerID = f.Lineup[0]
+	f.Equipment[0].Gem = "Honeyglass"
+	f.Progress.HP[0] = f.member(f.Progress, 0).MaxHP - 1
+	f.Progress.HP[2] = f.member(f.Progress, 2).MaxHP
+	f.triggerTrinkets(0, 1)
+	if f.Progress.HP[1] != 0 || f.Progress.HP[0] != f.member(f.Progress, 0).MaxHP {
+		t.Fatal("overheal or resurrection")
+	}
+	count := len(f.events)
+	f.triggerTrinkets(0, 1)
+	if len(f.events) != count {
+		t.Fatal("reported effect without healing")
+	}
+}
