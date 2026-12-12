@@ -56,6 +56,7 @@ func _swing(actor: Node3D, label: String) -> void:
 	var hand := _point(actor, "WristR", Vector3(.024, -.323, .132))
 	var reach := 0.
 	var peak := 0.
+	var held := 0
 	var support := Vector3.ZERO
 	var plant := Vector3.ZERO
 	var samples := 0
@@ -65,6 +66,9 @@ func _swing(actor: Node3D, label: String) -> void:
 	for frame in 52:
 		actor._process(1. / 60.)
 		peak = maxf(peak, bones._plant)
+		if bones.effort(actor.attack) > .998:
+			held += 1
+			_check(bones._plant > .98, label + " lifted front foot at peak")
 		windup = windup or bones.flourish < -.35
 		rebound = rebound or bones.flourish > .35
 		reach = maxf(reach, hand.distance_to(_point(actor, "WristR", Vector3(.024, -.323, .132))))
@@ -80,6 +84,7 @@ func _swing(actor: Node3D, label: String) -> void:
 				plant = a
 				support = b
 			samples += 1
+	_check(held > 0, label + " missed held pose")
 	_check(peak > .99 and windup and rebound, label + " lost follow-through")
 	_check(reach > .14 and (not bones._legs or samples >= 5), label + " missing loaded pose")
 	_check(actor.global_position == start and bones._plant == 0., label + " changed position")

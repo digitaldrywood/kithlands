@@ -123,7 +123,11 @@ func animate(
 			"Craghammer":
 				rest = Vector3(.96, .33, -.56)
 				peak = Vector3(2.62, .11, -.27)
-			"Linden", "Starfall", "Briarhook":
+			"Linden":
+				# Keep the crest above the silhouette through the casting arc.
+				rest.x += .56
+				peak += Vector3(1.47, -.27, -.07)
+			"Starfall", "Briarhook":
 				rest.x += .32
 				peak.x += .93
 		# Allow the carried shape to trail on the way up and overrun the

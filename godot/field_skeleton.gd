@@ -46,10 +46,12 @@ var _pivot_weight := 0.
 var _stopping := 1.
 var _flight := false
 var _landing_leg := 0
+var _ground := 0.
 var _plant := 0.
 var _step_side := 1.
 var _step_length := 0.
-var _last_hit := 0.0
+var _lift := 0.0
+var _settle_arm := 0.0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
 var _links: Array[BoneAttachment3D] = []
@@ -93,12 +95,22 @@ class Stance:
 	var strike := Vector3(-1.61, -0.21, 0.22)
 	var gesture := Vector3(-0.34, -0.21, 0.22)
 	var arc := 0.0
+	# Contact, hold duration and end of follow-through in cycle units.
+	var timing := Vector3(.31, .05, .93)
+	# Offset the two hands independently on the way in and out.
+	var gather := Vector3.ZERO
+	var extend := Vector3.ZERO
+	var counter := Vector3.ZERO
 
 
 static func _stance_for(title: String) -> Stance:
 	var pose := Stance.new()
 	match title:
 		"Mill Warden":
+			pose.timing = Vector3(.30, .055, .91)
+			pose.gather = Vector3(-.31, -.37, .32)
+			pose.extend = Vector3(.2, -.14, .25)
+			pose.counter = Vector3(-.44, -.26, .15)
 			pose.mass = 0.76
 			pose.brace = Vector3(-.16, -.37, .06)
 			pose.cadence = .94
@@ -108,6 +120,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.26, -.53, .26)
 			pose.arc = .46
 		"Pine Hunter":
+			pose.timing = Vector3(.34, .14, .88)
+			pose.gather = Vector3(-.53, .08, .18)
+			pose.extend = Vector3(-.46, .05, .16)
+			pose.counter = Vector3(-.41, -.72, .03)
 			pose.mass = 0.25
 			pose.brace = Vector3(-.41, -.25, .11)
 			pose.cadence = 1.12
@@ -119,16 +135,24 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-.13, -1.65, .31)
 			pose.arc = -.36
 		"Springkeeper":
+			pose.timing = Vector3(.38, .19, .98)
+			pose.gather = Vector3(-.15, .09, .26)
+			pose.extend = Vector3(.12, -.29, .35)
+			pose.counter = Vector3(-.74, -.27, .19)
 			pose.mass = 0.38
 			pose.brace = Vector3(-.25, -.23, .17)
 			pose.stance = Vector3(-.042, .11, -.034)
 			pose.lead = Vector3(.07, -.33, .05)
 			pose.free = Vector3(-.21, -.44, .2)
 			pose.effort = Vector3(-.066, .13, -.065)
-			pose.strike = Vector3(-1.19, -.28, .34)
+			pose.strike = Vector3(-1.13, -.16, .47)
 			pose.gesture = Vector3(-1.09, -.24, .68)
 			pose.arc = -.26
 		"Ember Mage":
+			pose.timing = Vector3(.29, .09, .89)
+			pose.gather = Vector3(-.54, -.28, .27)
+			pose.extend = Vector3(.29, .16, .05)
+			pose.counter = Vector3(-.38, -.31, .29)
 			pose.mass = 0.43
 			pose.brace = Vector3(-.31, -.28, .13)
 			pose.stance = Vector3(.018, .18, -.032)
@@ -139,6 +163,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.36, .08, .13)
 			pose.arc = .38
 		"Stonebreaker":
+			pose.timing = Vector3(.41, .036, .97)
+			pose.gather = Vector3(-.93, -.36, .42)
+			pose.extend = Vector3(.61, .03, .19)
+			pose.counter = Vector3(-.22, -.29, .21)
 			pose.mass = 0.94
 			pose.brace = Vector3(-.21, -.31, .12)
 			pose.cadence = .87
@@ -150,6 +178,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-.54, -.24, .54)
 			pose.arc = -.53
 		"Field Alchemist":
+			pose.timing = Vector3(.31, .048, .79)
+			pose.gather = Vector3(-.43, -.62, .46)
+			pose.extend = Vector3(.34, .04, .36)
+			pose.counter = Vector3(-.46, -.3, .27)
 			pose.mass = 0.49
 			pose.brace = Vector3(-.14, -.31, .15)
 			pose.cadence = 1.09
@@ -161,6 +193,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.14, -.23, .74)
 			pose.arc = .51
 		"Frostblade":
+			pose.timing = Vector3(.216, .048, .74)
+			pose.gather = Vector3(-.29, -.24, .38)
+			pose.extend = Vector3(.16, .08, .46)
+			pose.counter = Vector3(-.53, -.08, .14)
 			pose.mass = 0.16
 			pose.brace = Vector3(-.33, -.11, .12)
 			pose.cadence = 1.16
@@ -172,6 +208,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.69, -.12, .28)
 			pose.arc = .71
 		"Fen Druid":
+			pose.timing = Vector3(.35, .11, .94)
+			pose.gather = Vector3(.22, -.63, .11)
+			pose.extend = Vector3(-.18, .11, .23)
+			pose.counter = Vector3(-.61, -.21, .14)
 			pose.mass = 0.54
 			pose.brace = Vector3(-.23, -.14, .15)
 			pose.cadence = .91
@@ -183,6 +223,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.4, -.08, .31)
 			pose.arc = -.62
 		"Dusk Knight":
+			pose.timing = Vector3(.36, .07, .96)
+			pose.gather = Vector3(-.47, -.54, .42)
+			pose.extend = Vector3(.28, .04, .51)
+			pose.counter = Vector3(-.35, -.26, .16)
 			pose.mass = 0.83
 			pose.brace = Vector3(-.17, -.24, .09)
 			pose.cadence = .89
@@ -198,6 +242,14 @@ static func _stance_for(title: String) -> Stance:
 
 func running() -> float:
 	return _run
+
+
+# Clock decreases from one to zero. A brief hold preserves the key pose
+# even on a slower renderer. No simulation timing depends on this curve.
+func effort(clock: float) -> float:
+	var t := 1. - clampf(clock, 0., 1.)
+	var timing := _style.timing
+	return smoothstep(0., timing.x, t) * (1. - smoothstep(timing.x + timing.y, 1., t))
 
 
 func tempo() -> float:
@@ -323,6 +375,8 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"heading": 0.,
 			"pivot": Vector3.ZERO,
 			"grade": Vector2.ZERO,
+			"floor": 0.,
+			"size": clampf(absf(thigh.position.x) / .114, .87, 1.13),
 			"release": Vector3.ZERO,
 			"last_goal": Vector3.ZERO,
 			"landing": Vector3.ZERO,
@@ -503,19 +557,45 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		leg.pivot = _rig.to_global(p)
 	leg.last_goal = p
 	if footing.is_valid():
-		p.y += _surface(leg, _rig.to_global(p))
+		leg.floor = _surface(leg, _rig.to_global(p), index)
+		p.y += leg.floor
+	else:
+		leg.grade = Vector2.ZERO
+		leg.floor = 0.
 	return p
 
 
-func _surface(leg: Dictionary, at: Vector3) -> float:
+func _yaw(leg: Dictionary, index: int) -> float:
+	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
+	if leg.fixed:
+		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
+	return outward
+
+
+func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
+	# Sample the actual asymmetrical sole, including its heading. Convert
+	# to skeleton units before estimating slopes: some rigs are wider and
+	# shorter than others, so a world-space angle cannot be applied directly.
 	var axis := _rig.global_basis
-	var toe := axis.z * .13
-	var edge := axis.x * .078
-	var lift: float = footing.call(at)
-	var pitch: float = (footing.call(at - toe) - footing.call(at + toe)) / (2. * toe.length())
-	var tilt: float = (footing.call(at + edge) - footing.call(at - edge)) / (2. * edge.length())
-	leg.grade = Vector2(pitch, tilt).limit_length(.19)
-	return lift / axis.y.length()
+	var factor := 1. / axis.y.length()
+	var frame := axis * Basis(Vector3.UP, _yaw(leg, index))
+	var toe: float = .198 * leg.size
+	var heel: float = .089 * leg.size
+	var edge: float = .074 * leg.size
+	var center: float = footing.call(at) * factor
+	var front: float = footing.call(at + frame.z * toe) * factor
+	var rear: float = footing.call(at - frame.z * heel) * factor
+	var outer: float = footing.call(at + frame.x * edge) * factor
+	var inner: float = footing.call(at - frame.x * edge) * factor
+	# A step is not an infinitely steep ramp. Bound ankle deflection,
+	# then raise the shoe until no support point penetrates the deck.
+	var slope := Vector2((rear - front) / (heel + toe), (outer - inner) / (2. * edge)).limit_length(
+		.33
+	)
+	leg.grade = Vector2(atan(slope.x), atan(slope.y))
+	var along := maxf(front + toe * slope.x, rear - heel * slope.x)
+	var across := maxf(outer - edge * slope.y, inner + edge * slope.y)
+	return maxf(center, maxf(along, across))
 
 
 func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> void:
@@ -540,9 +620,7 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 		roll += sin(TAU * _plant) * .105
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
-	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
-	if leg.fixed:
-		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
+	var outward := _yaw(leg, index)
 	var foot := Quaternion.from_euler(Vector3(roll + leg.grade.x, outward, leg.grade.y))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
@@ -553,7 +631,11 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 # or delays a server hit. The front foot and torso have different recovery times.
 func _step_action(magic: bool) -> void:
 	var t := 1. - clampf(swing_clock, 0., 1.)
-	var contact := smoothstep(.01, .28, t) * (1. - smoothstep(.61, .99, t))
+	var rhythm := _style.timing
+	var contact := (
+		smoothstep(.01, rhythm.x * .84, t)
+		* (1. - smoothstep(maxf(.55, rhythm.x + rhythm.y + .1), .99, t))
+	)
 	var hold := (1. - _work) * (1. - fallen)
 	_plant = contact * hold * (1. - smoothstep(.035, .50, _move))
 	_step_side = -1. if magic or career == "Pine Hunter" else 1.
@@ -567,9 +649,12 @@ func _step_action(magic: bool) -> void:
 			_step_length = .055
 		"Dusk Knight":
 			_step_length = .182
-	var back := smoothstep(.0, .105, t) * (1. - smoothstep(.105, .31, t))
-	var follow := smoothstep(.32, .54, t) * (1. - smoothstep(.54, .94, t))
-	flourish = (follow - back) * hold
+	var prep := rhythm.x * .45
+	var release := rhythm.x + rhythm.y
+	var arc := lerpf(release, rhythm.z, .37)
+	_lift = smoothstep(0., prep, t) * (1. - smoothstep(prep, rhythm.x, t)) * hold
+	_settle_arm = smoothstep(release, arc, t) * (1. - smoothstep(arc, rhythm.z, t)) * hold
+	flourish = _settle_arm - _lift
 
 
 func animate(
@@ -605,8 +690,7 @@ func animate(
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit
 	# Different arcs on extension and recovery. Both meet at peak effort.
-	var sweep := (1.0 if attack > _last_hit else -0.55) * attack * (1.0 - attack) * 4
-	_last_hit = attack
+	var sweep := (_lift - .55 * _settle_arm) * (0. if gathering else 1.)
 	var poise := (1.0 - _work) * (1.0 - attack) * (1.0 - _move * .52)
 	var posture := _style.stance * poise + _style.effort * attack
 	posture.y += (sweep * .36 - flourish * .21) * _style.arc
@@ -678,6 +762,13 @@ func animate(
 	else:
 		goal_l = _foot_target(_legs[0], 0)
 		goal_r = _foot_target(_legs[1], 1)
+		# Rise onto the supporting deck with a delay through the hips.
+		# When only the leading toe has reached a step, keep the weight low.
+		var low := minf(_legs[0].floor, _legs[1].floor)
+		var high := maxf(_legs[0].floor, _legs[1].floor)
+		var floor_target := lerpf(low, high, .23)
+		_ground = lerpf(_ground, floor_target, 1. - exp(-dt * 18.))
+		offset.y += _ground
 	var basis_pose := Basis.from_euler(Vector3(lean, twist, roll))
 	var pivot := Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
@@ -734,6 +825,19 @@ func animate(
 		var ready := _style.lead if lead else _style.free
 		var action := _style.strike if lead else _style.gesture
 		var pose := ready * poise + action * attack
+		var approach := _lift * (1. - charge)
+		if lead:
+			pose += _style.gather * approach + _style.extend * _settle_arm
+		else:
+			pose += _style.counter * approach
+			# The support hand opens after the main gesture, rather than
+			# lowering in lockstep with the carrying wrist.
+			if career == "Pine Hunter":
+				pose += Vector3(.29, .59, .18) * _settle_arm
+			elif magic:
+				pose += Vector3(-.16, .08, .22) * _settle_arm
+			else:
+				pose += Vector3(-.28, -.09, .1) * _settle_arm
 		pose.x += (_style.brace.x if lead else _style.brace.y) * alert
 		pose.z += _style.brace.z * alert
 		pose.y -= .11 * alert
@@ -764,7 +868,7 @@ func animate(
 		var rotation := -_counter * (.86 if lead else .46) * (1. - attack)
 		if lead:
 			rotation += _style.arc * sweep
-			elbow -= absf(sweep) * .29
+			elbow -= absf(sweep) * .17
 			elbow -= absf(flourish) * .24
 			rotation += flourish * _style.arc * .19
 		else:

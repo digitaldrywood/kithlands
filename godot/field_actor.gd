@@ -283,14 +283,16 @@ func _process(dt: float) -> void:
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
 	phase += dt * (1.0 + 0.33 * motion)
+	if not hostile:
+		bones.career = attire._title
 	var rate: float = 2.7 if hostile else 2.38 * bones.tempo()
 	attack = move_toward(attack, 0, dt * rate)
 	# Accelerate into the action, ease back through recovery. Damage timing
 	# and hit results are already settled by the server.
-	var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
 	recoil = move_toward(recoil, 0.0, dt * 3.9)
 	var flinch := sin(PI * recoil) * recoil
 	if hostile:
+		var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_creature.advance(self, displacement, dt, hit, flinch)
 		return
@@ -298,7 +300,7 @@ func _process(dt: float) -> void:
 	bones.fallen = smoothstep(.04, .87, _loss)
 	bones.engaged = facing_target
 	bones.swing_clock = attack
-	bones.career = attire._title
+	var hit: float = bones.effort(attack)
 	bones.robed = attire._armor == "Cloth"
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	_drape.advance(dt, motion, bones.running())

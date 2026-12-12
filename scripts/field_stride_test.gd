@@ -72,6 +72,41 @@ func walk(id: String, ticks: int) -> void:
 	hero.free()
 
 
+func support(id: String) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.spawn({"hero_id": id, "id": "test", "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.rotation.y = .46
+	var bones: Skeleton3D = actor.bones
+	var ramp := func(p: Vector3) -> float: return .077 + .116 * p.x - .097 * p.z
+	bones.footing = ramp
+	for i in 30:
+		actor._process(1. / 60.)
+	var surface := Vector3(-.116, 1., .097).normalized()
+	for leg in bones._legs:
+		var t := bones.global_transform * bones.get_bone_global_pose(leg.foot)
+		var n: Vector3 = t.basis.z.cross(t.basis.x).normalized()
+		check(n.distance_to(surface) < .009, id + " ankle normal on scaled slope " + str(n))
+		for z in [-.085, .0, .185]:
+			var sole := t * Vector3(0., -.112, z * leg.size)
+			check(absf(sole.y - ramp.call(sole)) < .009, id + " offset on slope " + str(sole))
+	check(bones._ground > .038, id + " hips did not rise on raised deck")
+	# The heel remains on soil while only the toe reaches the riser.
+	bones.footing = func(p: Vector3) -> float: return .104 if actor.to_local(p).z > .141 else 0.
+	for i in 28:
+		actor._process(1. / 60.)
+	for leg in bones._legs:
+		var t := bones.global_transform * bones.get_bone_global_pose(leg.foot)
+		var toe := t * Vector3(0., -.112, .198 * leg.size)
+		check(toe.y > .097, id + " toe sunk into edge " + str(toe.y))
+	bones.footing = Callable()
+	for i in 30:
+		actor._process(1. / 60.)
+	check(bones._ground < .001, id + " old footing not released")
+	actor.free()
+
+
 func creature(kind: String) -> void:
 	var actor := Actor.new()
 	root.add_child(actor)
@@ -122,6 +157,7 @@ func creature(kind: String) -> void:
 func run() -> void:
 	for id in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 		walk(id, 6)
+		support(id)
 	walk("alden", 18)
 	for kind in ["wolf", "goblin", "slime", "bat", "boss", "archivist"]:
 		creature(kind)

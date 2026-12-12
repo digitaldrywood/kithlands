@@ -6,6 +6,7 @@ uniform float flexible;
 uniform float length_scale;
 uniform vec4 knee;
 uniform vec4 ankle;
+uniform vec2 boot_lift;
 uniform vec3 hem_wake;
 void drape(inout vec3 point) {
 	float drop = max(0., .979 - point.y);
@@ -26,6 +27,12 @@ void drape(inout vec3 point) {
 		point.y += min(.092,push*push*.67)*gain*edge;
 		// Spread the robe behind the supporting leg. Both the inset apron
 		// and lining use identical coordinates so trim never separates.
+		// Lift only the side above the rising shoe. Apply the same shape
+		// to its embroidery so trim does not disappear into the lining.
+		float step_up = mix(boot_lift.x,boot_lift.y,side);
+		float lift = smoothstep(.43,.80,drop)*step_up;
+		point.y += lift*(.18+.39*edge);
+		point.z += lift*dir*edge*.23;
 		float loose = smoothstep(.35,.91,drop);
 		float back = 1.-smoothstep(-.18,.03,point.z);
 		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
@@ -66,10 +73,12 @@ void fragment() {
 static var shader: Shader
 var _surfaces: Array[ShaderMaterial] = []
 var _coat: MeshInstance3D
-var _right: Node3D
-var _left: Node3D
-var _shin_r: Node3D
-var _shin_l: Node3D
+var _skeleton: Skeleton3D
+var _trunk := -1
+var _left := -1
+var _right := -1
+var _foot_l := -1
+var _foot_r := -1
 var _flex := 1.
 
 
@@ -78,6 +87,18 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 	_coat = coat
 	if body.has_node("Tail") or not coat.mesh:
 		return
+	_skeleton = null
+	for child in body.get_parent().get_children():
+		if child is Skeleton3D:
+			_skeleton = child
+			break
+	if not _skeleton:
+		return
+	_trunk = _skeleton.find_bone("Traveler")
+	_left = _skeleton.find_bone("BootL")
+	_right = _skeleton.find_bone("BootR")
+	_foot_l = _skeleton.find_bone("SoleL")
+	_foot_r = _skeleton.find_bone("SoleR")
 	if not shader:
 		shader = Shader.new()
 		shader.code = DRAPE
@@ -92,10 +113,6 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 			overlay.set_shader_parameter("length_scale", reach)
 			overlay.set_shader_parameter("flexible", _flex)
 			_surfaces.append(overlay)
-	_right = body.get_node("ThighR")
-	_left = body.get_node("ThighL")
-	_shin_r = _right.get_node("BootR")
-	_shin_l = _left.get_node("BootL")
 	for i in coat.mesh.get_surface_count():
 		var original := coat.get_active_material(i) as StandardMaterial3D
 		if not original:
@@ -117,14 +134,19 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 func update(wake := Vector3.ZERO) -> void:
 	if _surfaces.is_empty() or not _coat.is_visible_in_tree():
 		return
-	var inverse := _coat.global_transform.affine_inverse()
-	var l := inverse * _shin_l.global_transform
-	var r := inverse * _shin_r.global_transform
+	# Use the same frame's IK solution. Node attachments can still refer
+	# to last frame and the ankle-to-knee distance varies with anatomy.
+	var trunk := _skeleton.get_bone_global_pose(_trunk)
+	var inverse := (trunk * _coat.transform).affine_inverse()
+	var l := inverse * _skeleton.get_bone_global_pose(_left)
+	var r := inverse * _skeleton.get_bone_global_pose(_right)
 	var knee := Vector4(l.origin.x + .112, l.origin.z - .013, r.origin.x - .112, r.origin.z - .013)
-	var a := l * Vector3(0, -.378, .041)
-	var b := r * Vector3(0, -.378, .041)
+	var a := inverse * (_skeleton.get_bone_global_pose(_foot_l) * Vector3(0., 0., .064))
+	var b := inverse * (_skeleton.get_bone_global_pose(_foot_r) * Vector3(0., 0., .064))
+	var lift := Vector2(clampf(a.y - .17, 0., .21), clampf(b.y - .17, 0., .21))
 	var ankle := Vector4(a.x + .112, a.z - .045, b.x - .112, b.z - .045)
 	for mat in _surfaces:
 		mat.set_shader_parameter("knee", knee)
 		mat.set_shader_parameter("ankle", ankle)
+		mat.set_shader_parameter("boot_lift", lift)
 		mat.set_shader_parameter("hem_wake", wake)

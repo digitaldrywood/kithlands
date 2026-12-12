@@ -39,10 +39,10 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix in ["materials", "grades", "motion"]:
+		if matrix in ["materials", "grades", "motion", "action"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
-		for path in careers.keys() if matrix else ancestry.paths:
+		for path in careers.keys() if matrix and matrix != "action_all" else ancestry.paths:
 			await _fit(ancestry.id, careers[path], economy)
 	quit()
 
@@ -119,6 +119,10 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix in ["action", "action_all"]:
+		await _action(model, label, height)
+		model.free()
+		return
 	if matrix == "motion":
 		await _motion(model, label, height, starter, items)
 		model.free()
@@ -306,7 +310,44 @@ func _motion(
 			continue
 		var center: Vector3 = model.position + Vector3.UP * height
 		var angle: float = VIEWS[frame][1]
-		camera.size = height * 2.64
+		camera.size = height * (3.12 if label.begins_with("brin") else 2.64)
 		camera.position = center + Vector3(0, .49, 5).rotated(Vector3.UP, model.rotation.y + angle)
 		camera.look_at(center)
 		await _capture(label + "-" + VIEWS[frame][0])
+
+
+# STUDIO_MATRIX=action_all covers every legal pairing using the same
+# attack clock, clothing, gesture and inertial wrist response as gameplay.
+func _action(model: Node3D, label: String, height: float) -> void:
+	model.set_process(false)
+	model.rotation.y = 0.
+	model.phase = 0.
+	model.bones._time = 0.
+	model.bones._blink_due = 3.
+	model.facing_target = true
+	model.aim = Vector3.BACK * 3.
+	for frame in 39:
+		model._process(1. / 60.)
+	model.attack = 1.
+	var center := Vector3.UP * height
+	camera.size = height * 3.16
+	var samples := [.87, .69, .49, .25, .0]
+	var peak := false
+	for frame in 48:
+		model._process(1. / 60.)
+		if samples and model.attack <= samples.front():
+			var value: float = samples.pop_front()
+			var angle: float = .98 if value > .0 else -.56
+			camera.position = center + Vector3(0, .37, 5).rotated(Vector3.UP, angle)
+			camera.look_at(center)
+			await _capture(label + "-" + str(roundi(value * 100.)))
+		if not peak and model.bones.effort(model.attack) > .998:
+			peak = true
+			camera.position = center + Vector3(-2.6, 3.7, 6.9)
+			camera.size = height * 5.4
+			camera.look_at(center)
+			await _capture(label + "-field")
+			camera.size = height * 3.16
+		if not samples:
+			break
+	assert(peak, "Missed held pose for " + label)
