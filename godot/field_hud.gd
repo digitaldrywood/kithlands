@@ -128,6 +128,7 @@ var stick := Vector2.ZERO
 var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
+var reticle := preload("res://field_reticle.gd").new()
 var skills: Array = []
 var danger := 0
 var high_contrast := false
@@ -160,7 +161,7 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 
 func _ready() -> void:
 	add_child(cameos)
-	add_child(preload("res://field_reticle.gd").new())
+	add_child(reticle)
 	add_child(sheet)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
@@ -489,6 +490,9 @@ func refresh(data: Dictionary) -> void:
 		nearby.append(b)
 	age = 0
 	_layout()
+	# A lethal snapshot can pause the world before the next _process.
+	if is_instance_valid(reticle) and reticle.is_inside_tree():
+		reticle.queue_redraw()
 
 
 func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> void:

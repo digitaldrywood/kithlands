@@ -2,6 +2,7 @@ extends Node2D
 ## Keep the selected enemy readable through party members. Draw below the HUD,
 ## using the interpolated actor rather than the last network position.
 
+const Quarry := preload("res://quarry_portrait.gd")
 const INK := Color("230f0a")
 const GOLD := Color("ffdc83")
 const SCARLET := Color("ee4930")
@@ -70,6 +71,9 @@ func _draw() -> void:
 		draw_polyline(arrow, INK, 5, true)
 		draw_polyline(arrow, GOLD, 2, true)
 		return
+	var area := marker_rect(game)
+	if area.has_area():
+		_draw_marker(area)
 	# Point at the selected body even through shoulders, labels and cast rings.
 	draw_set_transform(point - Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
 	var mark := PackedVector2Array([
@@ -89,6 +93,77 @@ func _draw() -> void:
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
 		draw_circle(ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
 		draw_circle(ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+
+
+# The selected foe loses its world-space name so the focus plaque can carry
+# the full title. Keep a compact match to that plaque clear of the melee.
+# Combat text reserves the same rectangle when placing damage numbers.
+static func marker_rect(scene) -> Rect2:
+	var overlay = scene.hud
+	if not overlay.get("info") or not overlay.info.get("combat") or not overlay.foe or overlay.foe.get("hp", 0) <= 0:
+		return Rect2()
+	var enemy = scene.actors.get(overlay.foe.id)
+	if not enemy or enemy.down or not enemy.visible or overlay.foe.max_hp <= 0:
+		return Rect2()
+	var view: Camera3D = scene.camera
+	var at: Vector3 = enemy.global_position + Vector3.UP * enemy.anchor_height
+	if view.is_position_behind(at):
+		return Rect2()
+	var unit: float = overlay.sheet.scale.x
+	var head := view.unproject_position(at) / unit
+	var factor := minf(1., 1.25 / unit)
+	var area := Rect2(head.round() - Vector2(70, 45) * factor, Vector2(134, 58) * factor)
+	# Lift above a nearby unselected foe's name without covering its text.
+	for other in scene.actors.values():
+		var tag: Label3D = other.badge
+		if other == enemy or not tag.visible or not tag.is_visible_in_tree():
+			continue
+		if view.is_position_behind(tag.global_position):
+			continue
+		var offset := view.unproject_position(tag.global_position) / unit - area.get_center()
+		if absf(offset.x) < 200. and absf(offset.y) < 47.:
+			area.position.y -= 48. - offset.y
+			break
+	var edge: Vector2 = overlay.sheet.size
+	# Let the pin ride below the collapsed journal and focus card on tall screens.
+	if area.position.x < 300:
+		area.position.y = maxf(area.position.y, overlay.journal_button.get_rect().end.y + 3.)
+	if area.end.x > edge.x - 250:
+		area.position.y = maxf(area.position.y, 245.)
+	var focus: Rect2 = overlay.pursue.get_rect().merge(overlay.target.get_rect())
+	focus = focus.grow(8).grow_side(SIDE_BOTTOM, 34 if unit > 1 else 90)
+	if area.intersects(focus):
+		area.position.y = focus.end.y
+	var chest := view.unproject_position(at.lerp(enemy.global_position, .49)) / unit
+	if area.end.y > chest.y - 12. or not Rect2(Vector2(4, 8), edge - Vector2(8, 124)).encloses(area):
+		return Rect2()
+	return Rect2(area.position * unit, area.size * unit)
+
+
+static func health_percent(hp: int, maximum: int) -> int:
+	if hp <= 0 or maximum <= 0:
+		return 0
+	return 100 if hp >= maximum else clampi(roundi(100. * hp / maximum), 1, 99)
+
+
+func _draw_marker(area: Rect2) -> void:
+	var unit := area.size.x / 134.
+	var foe: Dictionary = hud.foe
+	draw_set_transform(area.position, 0., Vector2.ONE * unit)
+	draw_rect(Rect2(18, 14, 112, 28), INK)
+	draw_rect(Rect2(18, 14, 112, 28), GOLD, false, 2.)
+	draw_rect(Rect2(42, 17, 85, 22), Color("4a1c21"))
+	var fill := 85. * clampf(float(foe.hp) / foe.max_hp, 0., 1.)
+	draw_rect(Rect2(42, 17, fill, 22), Color("bb3037"))
+	var word := "%d%%" % health_percent(foe.hp, foe.max_hp)
+	draw_string_outline(hud.font, Vector2(43, 35), word, HORIZONTAL_ALIGNMENT_CENTER, 84, 19, 5, INK)
+	draw_string(hud.font, Vector2(43, 35), word, HORIZONTAL_ALIGNMENT_CENTER, 84, 19, Color.WHITE)
+	var tip := PackedVector2Array([Vector2(61, 42), Vector2(70, 53), Vector2(79, 42)])
+	draw_polyline(tip, INK, 5., true)
+	draw_colored_polygon(tip, GOLD)
+	draw_set_transform(area.position + Vector2(24, 27) * unit, 0., Vector2.ONE * unit * .8)
+	Quarry.medallion(self, Vector2.ZERO, foe, hud.info.get("focus", {}).get("elite", false))
+	draw_set_transform(Vector2.ZERO)
 
 
 # The server accounts for line of sight and overlapping casts. A displaced

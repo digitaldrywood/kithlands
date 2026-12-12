@@ -1,0 +1,103 @@
+extends SceneTree
+## Project a selected target and place real damage-number rooms around it.
+const Focus := preload("res://field_reticle.gd")
+const CombatText := preload("res://combat_text.gd")
+var failures := 0
+
+
+class Foe extends Node3D:
+	var down := false
+	var anchor_height := 1.75
+	var badge := Label3D.new()
+
+	func _ready() -> void:
+		add_child(badge)
+		badge.position.y = anchor_height
+		badge.hide()
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	check(Focus.health_percent(0, 1944) == 0, "defeated")
+	check(Focus.health_percent(1, 1944) == 1, "living target rounded to zero")
+	check(Focus.health_percent(124, 1944) == 6, "elite")
+	check(Focus.health_percent(1943, 1944) == 99, "injured target rounded to full")
+	check(Focus.health_percent(214, 214) == 100, "full")
+	var view := SubViewport.new()
+	root.add_child(view)
+	var camera := Camera3D.new()
+	var numbers := CombatText.new()
+	var selected := Foe.new()
+	var neighbor := Foe.new()
+	var hud := {
+		"sheet":Control.new(), "target":Button.new(), "pursue":Button.new(),
+		"journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
+	}
+	for node in [camera, selected, neighbor, numbers, hud.sheet, hud.target, hud.pursue, hud.journal_button]:
+		view.add_child(node)
+	var scene := {"camera":camera, "actors":{"a":selected, "b":neighbor}, "hud":hud}
+	camera.position = Vector3(0., selected.anchor_height, 7.)
+	for size in [Vector2i(1280, 720), Vector2i(1280, 1554), Vector2i(1280, 1937)]:
+		view.size = size
+		await process_frame
+		var unit := 1.86 if size.y > 1600 else 1.
+		numbers.canvas = Vector2(size)
+		hud.sheet.scale = Vector2.ONE * unit
+		hud.sheet.size = Vector2(size) / unit
+		var head := camera.unproject_position(Vector3.UP * selected.anchor_height)
+		var marker := Focus.marker_rect(scene)
+		check(marker.has_point(head), "anchor at " + str(size))
+		for i in 3:
+			var room := Vector2(64, 47) * unit
+			var pos := numbers._slot(head, room, scene, unit)
+			var rect := Rect2(pos, room)
+			check(pos.is_finite() and not marker.intersects(rect), "damage text covered focus")
+			numbers.active.append({"box": rect})
+		numbers.active.clear()
+		if unit > 1.:
+			# Reproject under the compact journal and then under the target panel.
+			selected.position.x = -1.45
+			var anchor := camera.unproject_position(selected.position + Vector3.UP * selected.anchor_height)
+			hud.journal_button.position.y = anchor.y / unit - 32
+			hud.journal_button.size = Vector2(230, 40)
+			var under_journal := Focus.marker_rect(scene)
+			check(under_journal.has_area() and under_journal.position.y >= hud.journal_button.get_rect().end.y * unit, "compact journal")
+			hud.journal_button.position.y = 0
+			selected.position.x = 1.45
+			hud.target.position = Vector2(360, anchor.y / unit - 86)
+			hud.pursue.position = hud.target.position
+			hud.target.size = Vector2(200, 70)
+			var under_focus := Focus.marker_rect(scene)
+			check(under_focus.has_area() and under_focus.position.y >= (hud.target.get_rect().end.y + 34) * unit, "compact threat line")
+			hud.target.position = Vector2.ZERO
+			hud.pursue.position = Vector2.ZERO
+			selected.position.x = 0
+		neighbor.badge.show()
+		var higher := Focus.marker_rect(scene)
+		check(higher.has_area() and higher.end.y < head.y, "other name overlapped marker")
+		neighbor.badge.hide()
+		hud.foe.hp = 0
+		check(not Focus.marker_rect(scene).has_area(), "lethal snapshot")
+		hud.foe.hp = 124
+		selected.down = true
+		check(not Focus.marker_rect(scene).has_area(), "lingering on defeated actor")
+		selected.down = false
+		selected.position.z = 11.
+		check(not Focus.marker_rect(scene).has_area(), "behind camera")
+		selected.position.z = 0.
+		hud.info.combat = false
+		check(not Focus.marker_rect(scene).has_area(), "outside battle")
+		hud.info.combat = true
+	view.queue_free()
+	await process_frame
+	print("Reticle failures: ", failures)
+	quit(1 if failures else 0)
