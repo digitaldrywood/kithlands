@@ -4,9 +4,30 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-The latest browser-tested creator is cf0562f at 18984. The locally signed Apple Silicon app uses 18b1623. Active work covers longer campaigns and economic pacing, common enemy detail and close-range battle feedback. Check browser panel revision separately. Unchecked lines include partially implemented work and areas still needing full playthroughs.
+Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon 362d994 build. Testing the next integration against the level 10 roster. Next checks cover party orders, distinct character techniques, improved terrain, guardian music during new encounters and the party adventure.
 
 ## Verification ledger
+
+- 5032ded. Inspected nine facial profiles, new hands, class-specific gestures and improved WebGL lighting. Mac expression checks for 36 combinations, 99 poses and Chrome all nine close views in visage-1797056273804/montage-1797056985854.jpg plus game-1797056906500-grid-1797056986296.jpg. Face contact baked in neutral pose. Source growth 742,700 bytes.
+- 19abb51. Reviewed [equipment evidence](EQUIPMENT_QA.md). Browser gear-1797056531807-{rank2,worn,blocked}.png in atelier-1797042248734. Fixed rank 2 and 3 quote requests carrying decimal suffixes. Completed a +3 item with a gem, enchantment, set and upgrade, verified both stats against preview, locked and blocked salvage. Sale and salvage receipts covered. Retention refinement tested on server, still needs final bulk sale in browser.
+- 12eb3b7. Eighteen guided and unassisted trials across nine stories. Go tests with 7331/bonds passed. Native via isolated checkpoints, all six types in stead/grid-1797056608198.jpg. Chrome undo, exit, hints and touch mastery in grid-1797056564863.jpg, grid-1797056806431.jpg, grid-1797056829655.jpg. Full nine-hero browser route below predates these changes.
+- 7bcda1c. Chrome sonata-1797056804808/monitor-1797056837033-{settings,half,quiet,mix}.png, faders2-1797056917593-{returned,tall,defaults}.png. Measured silence on mute, −36.8 dBFS restored and −27.3 dBFS after reset and return. Four values persisted across cold startup (51/32/82/54). The first reload clicked Guide by mistake, so repeated in a new QA profile. Godot isolated audio test and Go TestEncounterScore, crossing, Sunwash, preferences, vet and lint passed.
+- 84e73eb. 49 props + nine beacons verified in actual landscapes using FIELD_OBJECTS=1 FIELD_SHORT=1 in native tours. Inspected journey-1797056446646/field-1797056446646-* and delivery-1797056554018/field-1797056554018-* after moving the four deliveries in front of residents. An earlier run stalled during Vara's capture. Repeated successfully through Sol. Regression tests include TestHomecomingSpace, first story, residents, lessons, chronicle, campaign, first unlocks and fellowships. Full clean archive go test ./... passed (mill_preview 396.773s), vet, lint, data and balance checks passed.
+
+- Played the six remaining recruitment stories on copies of the previously earned save in Chrome at 18987 with ordinary clicks, journal objectives, skills and conversation choices. Fenn, Kest, Vara, Oren, Sol and Rook all joined, displayed in arcs-1797055260550/wild-1797055316790-finalroster.png. Also inspected step and decision captures in that run, including step2, decision10, reply11, step64, returned65, step79, returned86, step90 and step93. Subsequent save has 10 of 10 stops in all nine chapters, 1,086 gold, level 10 after 2,006 game seconds. This confirms the different stories in the original flow, before introducing new trials. Does not establish several hours of human play.
+- c31412e. Inspected move-1797055645256/montage-1797056185495.jpg, part of 99 Metal poses. Real Chrome travel, turning and combat in game-1797056029238-grid-1797056158072.jpg. All 27 limb, gear, finish, motion and stride checks passed, including guard release. Secondary motion uses the skeleton and procedural cloth. Pose coverage is finite.
+- cce85cc. Inspected all nine new return beacons in thresh-1797056103356/field-1797056103356-*-arrival.png. Chrome downloaded Glasshouse Hollow, walked to the new vial bench and completed the first step. Compared normal and close views relics-1797056075160/chemist-1797056112958-{drink,phials}.png. Initial studio review caught four final deliveries crowded against opening objects.
+- bda1f61. Two runs of 40 shifts, four exports, five tools, five gear commissions and 27 cold restarts (2048, 7331). Downtime fell to 65.7/67.5 seconds, remaining funds 1422/1467. Chrome tuning-1797055669691 under atelier-1797042248734 covers purchase, both adjustments, finishing and trade. Human puzzle pacing still open.
+- 8a96124. Thirty residents across 15 settlements. Circle and almanac tests on both outcomes. Chrome at Alden and Metal for Vale, four Far Roads camps and Sunwash, stead/grid-1797055725647.jpg, grid-1797055750261.jpg, grid-1797055914132.jpg, grid-1797055928209.jpg, grid-1797055810572.jpg, grid-1797055833564.jpg and grid-1797055900752.jpg. Eight origin locations need live checks of both watches.
+- 7a0658a. TestResidents and TestHomelandTraining failed when walking by a new civilian. Suppressing interaction until the selected destination is reached fixed both. Tests for council, lessons, fellowships and chronicles passed, plus a clean archive go test ./... including 381.303s mill_preview and vet, lint, data and balance checks.
+- 737f88f. Camera-aware visibility through buildings and greenery for allies and enemy. Confirmed formerly obscured wolf in sight-1797055191634/wolf-1797055354816-target.png and inspected 24 native views. Some dither remains near foreground boundaries. Panel launch at 19022 reached the canvas after one browser inspection timeout.
+- 362d994 native. Metal creation and arrivals inspected in macpack-1797055477782/native-1797055550620-{creation,brin-arrival,rook-arrival,fenn-arrival}.png. Desktop QA profile exited, ad hoc signature verified with codesign --verify --deep --strict before and after copying. Separate desktop save. Local, not notarized.
+
+- 362d994. Replaced overlapping impact labels and removed duplicate ally status signs. Compared arcs-1797055260550/hitproof-1797055261712-tall.png against wards-1797055414259/wardproof-1797055415301-{clash,tall,guard,normal}.png. Engaged Vesper in Chrome, struck, guarded, resized from 1280×720 to 820×1180, hit with Wildfire and zoomed out. Hazard timers visible during cast. GDScript lint and check-only passed. The isolated test used port 18989 because another test owned 18988.
+- 2a1c47a. Bulk supply, sale and production reviews and commissioned gear. Pilgrimage network 2048 and 7331 each tested 40 shifts, freight, five commissions and 26 restarts. Chrome atelier-1797042248734/patronfinal-1797055173809-{review,commission,artifact,fitted}.png and fullcraft-1797055261403-{recipe,batch,done}.png. Confirmed 27 to 30 power on fitted boots. Tuning remains for endgame surplus and trading downtime.
+- 05e5a12. Wolf, bat, goblin and slime model and motion changes. Native hunt-1797054558186/game-1797054960952-grid-1797055023401.jpg and Chrome wolf fight through reward. 24 poses, field motion tests and sovereign checks. Combined GLB growth 89,316 bytes.
+- 32c3deb. Two civic branches per homeland, five objectives and lasting contract support. TestFellowship covered 18 paths. TestPilgrimage 7331/bonds and migration tests passed. Inspected Alden grain on Mac and tools in Chrome including reload, stead/grid-1797054872497.jpg, grid-1797054949869.jpg and grid-1797055123164.jpg. Other homelands still need visual checks. One interrupted request while navigating away, progress survived.
+- Clean de63177 archive passed go test ./... (mill_preview 304.808s), vet, lint, shared data validation and ten-battle balance smoke.
 
 - cf0562f. Chrome creation switched Alden from Mill Warden to Pine Hunter to Springkeeper. Shuffle, Reset, Undo and switching to Rook and back preserved the Springkeeper draft. Created at level 1 with appearance 010250, entered Kingfisher Weir and reopened Equipment from that save. Proof likeness-1797054858837/wiplooks-1797054882216-{mail,leather,cloth,new,default,again,rook,returned,portrait,arrived,back}.png.
 - de63177. Browser engine and PCK now use independent immutable names. TestWebBuild and TestWebAssetCompression passed, as did lint after correcting an unchecked hash write. Clean and returning Chrome launch timings in [streaming](EXPEDITION_WORLD_PACKS.md). Warm transfer for the three large assets was 0 bytes.
@@ -142,9 +163,9 @@ The latest browser-tested creator is cf0562f at 18984. The locally signed Apple 
 - [x] Remove underlying armor that conflicts with equipped items.
 - [x] Class-specific equipment proficiency and restrictions.
 - [x] Distinct equipment models across levels and rarity tiers.
-- [ ] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
+- [x] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
 - [ ] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
-- [ ] Meaningful equipment progression through quests, exploration, crafting, bosses and rare drops.
+- [x] Meaningful equipment progression through quests, exploration, crafting, bosses and rare drops.
 
 ## 3. Character And Creature Visual Quality
 
@@ -208,7 +229,7 @@ The latest browser-tested creator is cf0562f at 18984. The locally signed Apple 
 ## 8. Quests, Campaigns And Dungeons
 
 - [ ] Complete and substantial starter campaign for every race.
-- [ ] Distinct racial storylines, societies, conflicts and characters.
+- [x] Distinct racial storylines, societies, conflicts and characters.
 - [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
 - [ ] Quest tracking, journals, objectives and map integration.
 - [x] Authored dungeons with controlled procedural variation.
@@ -248,7 +269,7 @@ The latest browser-tested creator is cf0562f at 18984. The locally signed Apple 
 - [x] Regional soundscapes, weather, wildlife and settlement sounds.
 - [x] Distinct movement, equipment, ability, crafting and UI sounds.
 - [x] Adaptive fantasy music for exploration, combat and bosses.
-- [ ] Audio controls and polished transitions.
+- [x] Audio controls and polished transitions.
 
 ## 12. Performance, Compression And World Streaming
 
