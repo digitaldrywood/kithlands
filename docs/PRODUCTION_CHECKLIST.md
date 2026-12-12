@@ -4,9 +4,15 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. The earned level 13 party finished all nine return contracts and is testing Second Tide. Android emulator and assembled Mac/web checks in progress.
+Panel [19090](http://127.0.0.1:19090/) is at 5b70ee90. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. The earned party completed Second Tide at level 14 and is attempting High Water. Android emulator and assembled Mac/web checks in progress.
 
 ## Verification ledger
+
+- 9768e61f. Inspected tablet Chrome daylight-1797061919013/dayQA-1797061986694-{founder,field,bat}.png. Android API 36 WebView 133 with software GPU reached Pine Hunter and the village on 65b60ecf (android-1797061399784/entry-1797061970776.png). WebView stopped responding on the movement attempt. No physical Android validation.
+- 5cb43c8e. The first Second Tide run beat the Nameless Pilot and hit the old global tour deadline. Resumed the saved checkpoint on Mac and claimed Breakwater Signet of Fox, 185 XP and 165 gold. Level 14, 144 victories, 3,591 gold, 5,119 game seconds. Inspected breakwater-1797061964908/field-1797061964909-{rescue-map,rescue-journal,home}.png.
+- 12756ce5. TestSkillApproach, TestFocusReach and TestFieldSkillGuidance passed. Inspected clearshot-1797061704241/rangeQA-1797061716453-{enemy,pursue}.png for range prompts measured from the casting hero.
+- 205d7a9d. Inspected cameos-1797060943449/{montage-1797061683441,display-review-1797061698606}.jpg for 36 face variations and 18 portrait views. Revised jaw and skin response cost roughly one percent of raw model size.
+- 1691ec28. Verified 40 scheduled guild meetings including approaching the instructor within sight. Mac atelier-1797042248734/night-1797061510099-{follow,arrive,receipt}.png and Chrome atelier-1797042248734/rounds-1797061218372-{duty,pip,learn}.png inspected. Earlier 65b60ecf passed go test ./..., vet, lint, data validation and balance_sim.
 
 - 65b60ecf. TestRescueCrew, TestFieldArchiveWard and TestFieldConfluence passed. Three new escort choices follow navigation, distance and line of sight. All three defend or haul through cold restart and reject duplicate payment. Inspected Chrome checkpoint replays crewduty-1797061062943/escort-1797061079225-{haul,cross,claim,reward}.png and riverguard-1797061222662/guard-1797061246684-{assigned,aided,protection}.png. The first returned Silver ore, the second provided protection. Support is automatic by default.
 - Earned contract sequence completed on Mac. Nine single clears, 121 wins in total, 4,341.57 s of game time, 3,018 gold at level 13. Inspected homejobs-1797059865512/field-1797059865512-{kest,fenn,vara,oren,sol}-trip-1-home.png and sol-trip-1-4-5-fight. Second Tide evidence secondrun-1797060955926/field-1797060955926-{cf_tide_01_1-1.0-cast,cf_tide_03_0-3.0-cast}.png.

@@ -4,6 +4,13 @@ Work lives on `codex/old-mill-3d`. The original Old Mill web preview uses
 18767. See [ADR 006](decisions/ADR-006-authored-expedition.md) for scope.
 The Phaser game remains in place.
 
+## Guild rounds
+
+Press L in the field and choose **Guild rounds**. Select **Join round**,
+then **Walk to guide** to follow the instructor. Once within speaking
+distance, reopen Guild rounds and choose trade experience or the listed
+supply reward. Instructors move with the watch.
+
 ## Play from this checkout
 
 See the [3D art and camera guide](EXPEDITION_ART.md) for visual controls, renderers and proof.
