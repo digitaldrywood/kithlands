@@ -56,6 +56,10 @@ func run() -> void:
 	floor_mesh.material_override = stone
 	stage.add_child(floor_mesh)
 	floor_mesh.basis.z.y = grade
+	if OS.has_environment("STUDIO_LINEUP"):
+		await lineup(out, floor_mesh)
+		quit()
+		return
 	var filter := OS.get_environment("STUDIO_MODELS").split(",", false)
 	for kind in SIZE:
 		if not filter.is_empty() and kind not in filter:
@@ -161,6 +165,90 @@ func wildlife(out: String) -> void:
 		lens.look_at(Vector3.UP * .27)
 		await process_frame
 		await RenderingServer.frame_post_draw
-		var result := stage.get_texture().get_image().save_png(out.path_join(species + "-field.png"))
+		var result := stage.get_texture().get_image().save_png(
+			out.path_join(species + "-field.png")
+		)
 		assert(result == OK)
 		animal.root.hide()
+
+
+# art/enemy_review.py supplies encounter records and combines the captures.
+# The transparent pass lets the sheet measure visible height without shadows.
+func lineup(out: String, floor_mesh: MeshInstance3D) -> void:
+	var rows: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(OS.get_environment("STUDIO_LINEUP"))
+	)
+	for index in rows.size():
+		var info: Dictionary = rows[index]
+		var actor := ACTOR.new()
+		stage.add_child(actor)
+		actor.spawn(info, true)
+		actor.set_process(false)
+		actor.rotation.y = 0.
+		actor.phase = 1.03
+		actor.ring.hide()
+		actor.shadow.hide()
+		floor_mesh.hide()
+		stage.transparent_bg = true
+		var size: Array = SIZE[actor.kind]
+		var point := Vector3.UP * float(size[1]) * actor.rig.scale.y
+		lens.size = float(size[0]) * (1.9 if actor.kind == "slime" else 1.6) * actor.rig.scale.y
+		lens.position = point + Vector3(4., 1.9, 5.)
+		lens.look_at(point)
+		var prefix := out.path_join("%03d-" % index)
+		var dt := 1. / 60.
+		for frame in 20:
+			actor._process(dt)
+		await capture(prefix + "idle")
+		# Local travel in body lengths as in field_actor, without moving the camera.
+		actor.motion = 1.
+		for frame in 17:
+			actor.phase += dt * 1.33
+			actor._creature.advance(actor, Vector3.BACK * .054, dt, 0., 0.)
+		await capture(prefix + "pursuit")
+		actor.motion = 0.
+		actor.attack = 1.
+		for frame in 7:
+			actor._process(dt)
+			if frame == 3:
+				await capture(prefix + "tell")
+		await capture(prefix + "impact")
+		for frame in 17:
+			actor._process(dt)
+		actor.recoil = 1.
+		for frame in 5:
+			actor._process(dt)
+		await capture(prefix + "recoil")
+		actor.down = true
+		for frame in 42 if actor.kind in ["boss", "archivist"] else 32:
+			actor._process(dt)
+		await capture(prefix + "collapse")
+		actor.free()
+
+		# Keep world scale and charge fixed here so large bodies can occlude the rim.
+		actor = ACTOR.new()
+		stage.add_child(actor)
+		actor.spawn(info, true)
+		actor.set_process(false)
+		actor.rotation.y = 0.
+		actor.phase = 1.03
+		actor.ring.hide()
+		floor_mesh.show()
+		stage.transparent_bg = false
+		for frame in 20:
+			actor._process(dt)
+		actor.telegraph(
+			{"radius": 2.05, "duration": 1., "remaining": .22, "aoe_x": 0., "aoe_z": .55}
+		)
+		lens.size = 7.4
+		lens.position = Vector3(3.8, 7.2, 4.7)
+		lens.look_at(Vector3.UP * .52)
+		await capture(prefix + "warning")
+		actor.free()
+
+
+func capture(path: String) -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var result := stage.get_texture().get_image().save_png(path + ".png")
+	assert(result == OK)

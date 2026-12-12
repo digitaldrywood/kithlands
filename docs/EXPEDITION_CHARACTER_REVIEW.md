@@ -52,3 +52,5 @@ done
 ```
 
 The December 12 Metal run saved 45 files under client/tmp/beard-1797101755936/heads including nine framed portraits. All 27 helmet checks and 27 outfit routes passed. Peak support slide was 11.42 mm, sole error 2.42 mm. The three imported normal-mapped clothing surfaces retained tangents. This is a neutral-pose study. Expression changes, interchangeable hairstyles, bright highlights on Vara's fringe and the uniform locks on Brin still merit close review.
+
+[Native enemy contact sheets and ranked findings](proofs/expedition-enemies/README.md) cover the fifth priority across ten bodies and 72 appearances. The pass found and repaired detached vault bat feathers. Matching silhouettes among named hunts and warning visibility under field and browser lighting remain open.
