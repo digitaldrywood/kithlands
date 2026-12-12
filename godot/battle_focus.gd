@@ -62,11 +62,27 @@ static func draw(hud) -> void:
 		else:
 			status += "   ·   " + str(foe.status)
 	hud._text(Rect2(x + 7, y + 50, 252, 25), status, 14, tone)
-	hud._cast(Rect2(x + 24, y + 84, 296, 27), foe, Color("d76224"))
+	var alert := Rect2(x + 24, y + 84, 296, 27)
+	if foe.cast:
+		hud._cast(alert, foe, Color("d76224"))
+	elif aim.get("pursued", "") and hud.info.party.size() > 1:
+		for member in hud.info.party:
+			if member.id == aim.pursued:
+				hud._box(alert, Color("cf8055"), Color("291921ed"), 4)
+				hud._text(alert, "Targeting   " + member.name, 15, Color("ffe7c5"))
+				break
 
 
 static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> void:
 	var rect := Rect2(x + 150, y + 1, 90, 23)
+	var focus: Dictionary = hud.info.get("focus", {})
+	if focus.get("pursued", "") == m.id and hud.info.party.size() > 1:
+		var eye := Vector2(x + 51, y + 50)
+		hud.sheet.draw_circle(eye, 11, Color("391524"))
+		for radius in [8, 3]:
+			hud.sheet.draw_arc(eye, radius, 0, TAU, 24, Color("ffad75"), 2, true)
+		for axis in [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]:
+			hud.sheet.draw_line(eye + axis * 6, eye + axis * 11, Color.WHITE, 2)
 	if hud.danger == 2 or not m.get("impact"):
 		var status: String = m.status if m.status else m.role
 		hud._text(rect, status, 14, accent, HORIZONTAL_ALIGNMENT_RIGHT)

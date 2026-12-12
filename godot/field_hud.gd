@@ -402,7 +402,7 @@ func refresh(data: Dictionary) -> void:
 		var text: String = data.message
 		if data.get("story") and data.story.get("id", ""):
 			text = text.trim_suffix("  •  " + str(data.story.objective))
-		notify(text)
+		notify("" if not collapsed and text == data.get("objective", "") else text)
 	info = data
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
@@ -873,7 +873,7 @@ func _guide() -> void:
 			hint.append(sites[id].name)
 		var keys := "M   Map    ·    J   Expedition journal"
 		hint.append("Open the map to track the route." if touch else keys)
-	elif touch and not info.get("first_steps", false):
+	elif (touch or foe) and not info.get("first_steps", false):
 		# Keep the objective and escort orders. The journal retains the controls.
 		return
 	elif info.get("story") and info.story.get("id", "") and not foe:

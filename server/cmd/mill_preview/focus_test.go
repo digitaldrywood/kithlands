@@ -93,3 +93,38 @@ func TestFoundersRespondToProximity(t *testing.T) {
 		}
 	}
 }
+
+func TestFocusPursuit(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.Members[1] = f.Members[0]
+	e := &f.Foes[0]
+	f.Target = e.ID
+	check := func(want string) {
+		t.Helper()
+		before := *e
+		got := f.focusReadout()
+		if got == nil || got.Pursued != want || *e != before {
+			t.Fatalf("wanted %q without mutation, got %+v", want, got)
+		}
+	}
+	check("")
+	e.Chasing = true
+	e.Threat[1] = 90
+	check("1")
+	f.Shield = 1
+	check("0")
+	f.Shield = 0
+	e.Remaining = 1
+	check("")
+	e.Remaining = 0
+	e.Stun = 1
+	check("")
+	e.Stun = 0
+	f.Progress.HP[1] = 0
+	check("0")
+	e.Returning = true
+	if f.focusReadout() != nil {
+		t.Fatal("disengaging foe still targeted")
+	}
+}
