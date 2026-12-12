@@ -1,0 +1,199 @@
+extends CanvasLayer
+## The server stores each company. The tree remembers only the open slot
+## across a scene change, never an expedition snapshot.
+const HUD := preload("res://field_hud.gd")
+const GOLD := Color("efd095")
+const IVORY := Color("f9f1dc")
+var game: Node
+var trigger := Button.new()
+var veil := ColorRect.new()
+var page := Control.new()
+var network := HTTPRequest.new()
+var note := Label.new()
+var rows: Array[Button] = []
+var active := 1
+var loading := false
+
+
+func _ready() -> void:
+	game = get_parent()
+	active = get_tree().get_meta("company_slot", 1)
+	layer = 82
+	add_child(network)
+	network.timeout = 12
+	network.request_completed.connect(_received)
+	_button(trigger, "Adventures   ·   %d" % active, self)
+	trigger.tooltip_text = "Switch adventure  [F8]"
+	trigger.pressed.connect(_open)
+	veil.color = Color("050a12ef")
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(veil)
+	veil.hide()
+	veil.add_child(page)
+	_label("K I T H L A N D S     /     C H R O N I C L E S", 16, 24, GOLD)
+	_label("Your adventures", 34, 59, IVORY)
+	for i in 9:
+		var row := Button.new()
+		_button(row, "", page)
+		row.pressed.connect(_choose.bind(i + 1))
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		rows.append(row)
+	page.add_child(note)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", GOLD)
+	var back := Button.new()
+	_button(back, "Return", page)
+	back.name = "Return"
+	back.pressed.connect(_close)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func _button(b: Button, title: String, parent: Node) -> void:
+	parent.add_child(b)
+	b.text = title
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_color_override("font_color", IVORY)
+	b.add_theme_color_override("font_hover_color", GOLD)
+	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_constant_override("h_separation", 14)
+	b.add_theme_constant_override("icon_max_width", 56)
+	for mode in ["normal", "hover", "pressed", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("101f30") if mode == "normal" else Color("253849")
+		box.border_color = Color("8c7650") if mode == "normal" else GOLD
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(7)
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		b.add_theme_stylebox_override(mode, box)
+
+
+func _label(title: String, pt: int, y: int, color: Color) -> void:
+	var label := Label.new()
+	label.text = title
+	label.position.y = y
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", pt)
+	label.add_theme_color_override("font_color", color)
+	page.add_child(label)
+
+
+func _layout() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var columns := 3 if screen.x >= screen.y else 1
+	page.size = Vector2(970, 645) if columns == 3 else Vector2(530, 1090)
+	page.scale = Vector2.ONE * minf(screen.x / page.size.x, screen.y / page.size.y)
+	page.position = (screen - page.size * page.scale) * .5
+	for label in page.get_children():
+		if label is Label:
+			label.size.x = page.size.x
+	var pitch := Vector2((page.size.x - 40) / columns, 130 if columns == 3 else 90)
+	for i in rows.size():
+		rows[i].size = pitch - Vector2(12, 10)
+		rows[i].position = (
+			Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
+		)
+	note.position.y = page.size.y - 110
+	var back := page.get_node("Return") as Button
+	back.position = Vector2(page.size.x * .5 - 95, page.size.y - 74)
+	back.size = Vector2(190, 46)
+
+
+func _process(_dt: float) -> void:
+	trigger.visible = (
+		not veil.visible
+		and (
+			game.founding != null
+			or (
+				game.booted
+				and game.hud.visible
+				and not game.bag.visible
+				and not game.curtain.visible
+				and not game.atlas.expanded
+				and not game.council.visible
+			)
+		)
+	)
+	trigger.position = Vector2(
+		14, 12 if game.founding else get_viewport().get_visible_rect().size.y - 51
+	)
+	trigger.size = Vector2(158, 38)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if veil.visible and event.keycode in [KEY_ESCAPE, KEY_F8]:
+			_close()
+		elif trigger.visible and event.keycode == KEY_F8:
+			_open()
+		elif not veil.visible:
+			return
+		get_viewport().set_input_as_handled()
+
+
+func _open() -> void:
+	if veil.visible or loading:
+		return
+	veil.show()
+	loading = true
+	for button in rows:
+		button.disabled = true
+		button.text = ""
+		button.icon = null
+	note.text = "Checking saved adventures…"
+	game.link.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	if (
+		network.request(
+			game.link.endpoint + "&list=1", game.link.headers, HTTPClient.METHOD_POST, "{}"
+		)
+		!= OK
+	):
+		_failed()
+
+
+func _failed() -> void:
+	loading = false
+	note.text = "Cannot confirm save. Return and try again."
+
+
+func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	loading = false
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		_failed()
+		return
+	var data = JSON.parse_string(body.get_string_from_utf8())
+	if not data is Array or data.size() > rows.size():
+		_failed()
+		return
+	for card in data:
+		var slot := int(card.slot)
+		var row := rows[slot - 1]
+		var prefix := "%02d   %s" % [slot, "·   CURRENT" if active == slot else ""]
+		row.disabled = card.get("unavailable", false)
+		row.add_theme_color_override("font_color", GOLD if active == slot else IVORY)
+		if row.disabled:
+			row.text = prefix + "\nSave unavailable"
+		elif card.has("hero"):
+			row.icon = HUD.PORTRAITS.get(card.hero)
+			row.text = prefix + "\n" + card.name + "\nLv. %d   ·   %s" % [card.level, card.career]
+		else:
+			row.text = prefix + "\n+  Create a hero"
+	note.text = "Each adventure has its own party, quests and inventory."
+
+
+func _close() -> void:
+	if loading:
+		return
+	veil.hide()
+	game.link.set_process(true)
+
+
+func _choose(slot: int) -> void:
+	if slot == active:
+		_close()
+		return
+	get_tree().set_meta("company_slot", slot)
+	get_tree().reload_current_scene()

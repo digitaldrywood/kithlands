@@ -116,6 +116,7 @@ func _ready() -> void:
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
 	add_child(link)
+	add_child(preload("res://company_shelf.gd").new())
 	if OS.get_environment("FIELD_PROOF"):
 		var tour := preload("res://expedition_tour.gd").new()
 		add_child(tour)

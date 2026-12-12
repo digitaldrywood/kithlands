@@ -9,6 +9,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Nine independent company saves. F8 or Adventures opens the picker. The original save is slot one. The server checks the current save before allowing a switch. Tested isolation, invalid slots and server restart with `cd server && go test ./cmd/mill_preview -run 'TestIndependentCompanies|TestFounderHTTP'`. Local Chrome proof `shelf-179704*` included a new Kest in slot two, portrait layout, return to slot one and resuming Kest. No delete control.
+
 - Baseline through 8d5e5ce includes nine founders and starter scenes, class poses, four costume materials, three optional headpieces and a wrist slot. These cover parts of the goal.
 
 
@@ -23,7 +25,7 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [ ] Clear explanations of starting abilities and future unlocks.
 - [ ] All new characters begin at level one with basic equipment.
 - [ ] Persistent character appearance throughout gameplay.
-- [ ] Character selection, creation, management and multiple saves.
+- [x] Character selection, creation, management and multiple saves.
 
 ## 2. Advanced Equipment And Inventory
 

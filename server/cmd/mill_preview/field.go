@@ -237,6 +237,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	saves := newShelf(g, sharedDir, savePath, f)
 	var lock sync.Mutex
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /step", func(w http.ResponseWriter, r *http.Request) {
@@ -246,6 +247,22 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			return
 		}
 		lock.Lock()
+		defer lock.Unlock()
+		slot, ok := saves.slot(r.URL.Query().Get("slot"))
+		if !ok {
+			http.Error(w, "unknown adventure", http.StatusBadRequest)
+			return
+		}
+		f, err := saves.open(slot)
+		if err != nil {
+			http.Error(w, "Could not open that adventure.", http.StatusConflict)
+			return
+		}
+		savePath := saves.path(slot)
+		if r.URL.Query().Has("list") {
+			saves.list(w, f, savePath)
+			return
+		}
 		now := time.Now()
 		frame := f.step(cmd, now)
 		if !f.creating && savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
@@ -257,7 +274,6 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 				f.dirty = false
 			}
 		}
-		lock.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		if err := writeField(w, r, frame); err != nil {
