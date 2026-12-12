@@ -1692,6 +1692,7 @@ def coat(h):
                 p[2],
             ),
         )
+        h.studs(brass, 0, 1.42, 0, w * 1.027, d * 1.04, 0.0055, 13)
         for s in [-1, 1]:
             for j in range(3):
                 h.thread(
@@ -1704,7 +1705,6 @@ def coat(h):
                     ],
                     [0.004, 0.012, 0.007, 0.001],
                 )
-            h.studs(brass, 0, 1.42, 0, w * 1.027, d * 1.04, 0.0055, 13)
     elif tree:
         for i in range(26):
             a = i * tau / 26
@@ -2444,6 +2444,7 @@ def tail(h):
             tail.petal(
                 p, q, path[i][2] * 0.136, k.trim if j % 4 else k.gem, None, n, 0.004
             )
+    fluke.ball(k.main, 0, 0.234, -0.636, 0.063, 0.058, 0.096)
     for s in [-1, 1]:
         for j in range(7):
             tail.petal(
@@ -2456,7 +2457,6 @@ def tail(h):
             )
         tips = []
         base = V((s * 0.009, 0.231, -0.6))
-        fluke.ball(k.main, 0, 0.234, -0.636, 0.063, 0.058, 0.096)
         for j in range(10):
             t = j / 9
             tip = V(

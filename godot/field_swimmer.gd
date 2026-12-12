@@ -1,0 +1,88 @@
+extends RefCounted
+## Fenn swims just above the path. A sweep starts at the hips and reaches
+## the fluke after the body changes direction. No simulation displacement.
+var cycle := 0.
+var _drift := 0.
+var _tail := Vector3.ZERO
+var _fluke := Vector3.ZERO
+var _floor := 0.
+var _ready := false
+var _side_roll := 0.
+var _rig: Node3D
+
+
+func bind(rig: Node3D, tail: Node3D) -> void:
+	_rig = rig
+	_tail = tail.position
+	_fluke = tail.get_node("Fluke").position
+
+
+func beat(dt: float, move: float, run: float, turn: float, fallen: float) -> float:
+	cycle = fposmod(cycle + dt * (2.9 + move * 2.65 + run * 2.6), TAU)
+	_drift = lerpf(_drift, turn, 1. - exp(-dt * 6.))
+	return sin(cycle) * (.026 + move * .065) * (1. - fallen)
+
+
+func settle(
+	bones, base: Transform3D, dt: float, work: float, load: float, flinch: float
+) -> Transform3D:
+	var move: float = bones._move
+	var fallen: float = bones.fallen
+	var sweep: float = (1. - .66 * work) * (1. - fallen)
+	# Keep the fluke trailing, even when the shoulders pitch forward to
+	# move, bend to gather, or twist into an attack.
+	var pitch := .052 + .056 * sin(cycle - .64) - .071 * load
+	var yaw: float = (.129 + .303 * move) * sin(cycle - .63) - _drift * 1.72
+	var roll: float = .051 * cos(cycle - .39) - _drift * .41
+	var aim := Quaternion.from_euler(Vector3(pitch, yaw, roll) * sweep)
+	var tail := base.basis.get_rotation_quaternion().inverse() * aim
+	# Fold from the hips during a reach so the tail rises behind the
+	# shoulders instead of passing through the node at the player's feet.
+	tail = tail.slerp(Quaternion.from_euler(Vector3(.074, .031, .0)), work)
+	tail = tail.slerp(Quaternion.from_euler(Vector3(.093, .16, .08)), fallen)
+	var tip := Quaternion.from_euler(
+		(
+			Vector3(
+				.112 * cos(cycle - 1.45) + .19 * load + .23 * flinch,
+				(.23 + .32 * move) * sin(cycle - 1.91) - _drift * 1.17,
+				.153 * cos(cycle - 1.45)
+			)
+			* sweep
+		)
+	)
+	bones.set_bone_pose_rotation(bones._ids.Tail, tail)
+	bones.set_bone_pose_rotation(bones._ids.Fluke, tip)
+	var world := _rig.global_transform
+	var joint := world * base * Transform3D(Basis(tail), _tail)
+	var fin := joint * Transform3D(Basis(tip), _fluke)
+	# Sample the path under the two lobes. Pitch and roll are both
+	# relevant on banks and when the entire rig falls on its side.
+	var root := _rig.get_parent_node_3d().global_position
+	var low := minf(
+		_gap(bones.footing, joint * Vector3(0., -.631, -.42), root) - .012,
+		_gap(bones.footing, fin.origin, root) - .066
+	)
+	for side in [-1., 1.]:
+		var spur := joint * Vector3(.244 * side, -.681, -.224)
+		low = minf(low, _gap(bones.footing, spur, root) - .009)
+		low = minf(low, _gap(bones.footing, fin * Vector3(.317 * side, .186, -.297), root))
+	var height: float = (
+		(.103 + .032 * sin(cycle - .39) + .029 * move - .041 * load - .033 * flinch) * (1. - fallen)
+	)
+	var fix := height - low
+	if not _ready:
+		_floor = fix
+		_ready = true
+	# The whole rig rolls over after the skeleton update. Reserve the
+	# remaining vertical travel for the next tick, then settle onto the fin.
+	var bank := _rig.rotation.z
+	var buffer := fallen * minf(.079, absf(bank - _side_roll) * 1.13)
+	_side_roll = bank
+	_floor = maxf(-low + buffer, lerpf(_floor, fix, 1. - exp(-dt * 24.)))
+	base.origin += world.basis.inverse() * Vector3.UP * _floor * (1. - work)
+	return base
+
+
+func _gap(footing: Callable, at: Vector3, root: Vector3) -> float:
+	var ground := clampf(footing.call(at), -.33, .33) if footing.is_valid() else 0.
+	return at.y - root.y - ground

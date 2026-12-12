@@ -70,7 +70,7 @@ var _contact := 0.5
 var _stride := 1.24
 var _run := 0.0
 var _direction := Vector3.BACK
-var _swimmer := false
+var _swimmer: RefCounted
 var _moved := false
 var _eyes: MeshInstance3D
 var _hand: MeshInstance3D
@@ -266,7 +266,8 @@ func setup(rig: Node3D) -> void:
 	var root := rig.find_child("Traveler", true, false) as Node3D
 	if not root:
 		return
-	_swimmer = root.has_node("Tail")
+	if root.has_node("Tail"):
+		_swimmer = preload("res://field_swimmer.gd").new()
 	_eyes = root.get_node_or_null("Cowl/Expression")
 	_hand = root.get_node("GloveL/WristL")
 	_blink_due = 1.4 + fmod(_time, 2.8)
@@ -285,6 +286,7 @@ func setup(rig: Node3D) -> void:
 			_register(boot, thigh.name)
 			_leg(thigh, boot, side)
 	if _swimmer:
+		_swimmer.bind(rig, root.get_node("Tail"))
 		_register(root.get_node("Tail"), "Traveler")
 		_register(root.get_node("Tail/Fluke"), "Tail")
 	reset_bone_poses()
@@ -772,15 +774,12 @@ func animate(
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
 	if _swimmer:
-		# The swimmer descends to reach low nodes and rises on recovery.
-		var hover := .183 + .058 * breath + .084 * _move
-		offset.y = hover * (1. - job.pick * _work) + job.hips.y * _work
-		lean += 0.46 * _move
-		twist += sin(_time * 4.37) * 0.082
-		_rotation(
-			"Tail", Vector3(0.149 + breath * 0.063, sin(_time * 5.21) * (0.22 + _move * 0.39), 0.03)
-		)
-		_rotation("Fluke", Vector3(cos(_time * 5.17) * 0.219, sin(_time * 5.21 - 1.17) * 0.56, 0))
+		var wave: float = _swimmer.beat(dt, _move, _run, _bank, fallen)
+		offset.y = job.hips.y * _work
+		offset.x += wave * .33
+		lean += (.212 + .089 * _run) * _move * (1. - _work)
+		twist += wave - stride * (.163 - mass * .068)
+		roll -= wave * .53
 	else:
 		goal_l = _foot_target(_legs[0], 0)
 		goal_r = _foot_target(_legs[1], 1)
@@ -794,7 +793,9 @@ func animate(
 	var basis_pose := Basis.from_euler(Vector3(lean, twist, roll))
 	var pivot := Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
-	if not _swimmer:
+	if _swimmer:
+		base = _swimmer.settle(self, base, dt, _work, attack, flinch)
+	else:
 		# Lower the hips only as much as the planted side needs. This avoids
 		# stretching the knee or skating when the stride reaches its limit.
 		for i in 2:
@@ -896,8 +897,8 @@ func animate(
 		else:
 			rotation -= _style.arc * sweep * .34
 		if _swimmer:
-			spread += 0.27 + _move * (0.47 + 0.29 * sin(_time * 4.36))
-			arm += 0.31 * cos(_time * 4.36) * _move
+			spread += (.19 + _move * (.29 + .14 * sin(_swimmer.cycle))) * (1. - attack * .77)
+			arm += .27 * cos(_swimmer.cycle) * _move * (1. - attack)
 		# Arm swing trails the step and folds at the elbow on the return.
 		elbow += .14 * sign_side * sin(beat - .62) * _move * (1. - attack)
 		if magic and not lead:
