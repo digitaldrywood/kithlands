@@ -571,6 +571,34 @@ def elf(h, point):
             b = V((0.101 * sin(a), y + 0.171 + 0.022 * abs(a), 0.118 * cos(a)))
             tip = b + V((s * (0.021 + 0.009 * i), 0.046 + 0.023 * cos(i), -0.014))
             h.petal(b, tip, 0.013, k.gem if snow else k.trim, silver if snow else gold)
+    if not snow:
+        # Sweep a full underlayer from the part down to a soft scalloped hem.
+        # The lateral braids stay clear of the neck when the shoulders turn.
+        for j in range(-7, 8):
+            t = j / 7
+            wave = sin(j * 5.17)
+            h.sweep(
+                k.hair if j % 3 else k.strand,
+                [
+                    (0.031 * t - 0.009, y + 0.263, -0.023),
+                    (
+                        0.070 * t - 0.006,
+                        y + 0.232 + 0.008 * wave,
+                        -0.111 + 0.029 * t * t,
+                    ),
+                    (0.091 * t, y + 0.171, -0.144 + 0.032 * t * t),
+                    (0.095 * t + 0.008 * wave, y + 0.067, -0.156 + 0.014 * t * t),
+                    (0.082 * t + 0.007, y - 0.063, -0.188 + 0.011 * wave),
+                    (
+                        0.104 * t - 0.017,
+                        y - 0.206 + 0.067 * t * t + 0.018 * wave,
+                        -0.232 + 0.018 * wave,
+                    ),
+                ],
+                [0.012, 0.018, 0.019, 0.019, 0.015, 0.0006],
+                6,
+                2,
+            )
     if snow:
         # Frost elf's bound ponytail and crystal comb.
         for i in range(13):
@@ -601,6 +629,24 @@ def elf(h, point):
 def braids(h, point):
     k = h.k
     y = k.head
+    for i in range(-6, 7):
+        a = i * 0.154
+        h.sweep(
+            k.hair if i % 3 else k.strand,
+            [
+                (0.073 * sin(a), y + 0.205, -0.088 * cos(a)),
+                (0.112 * sin(a), y + 0.142, -0.134 * cos(a)),
+                (0.113 * sin(a), y + 0.066, -0.137 * cos(a)),
+                (
+                    0.127 * sin(a + 0.07),
+                    y + 0.015 + 0.009 * sin(i * 2),
+                    -0.124 * cos(a),
+                ),
+            ],
+            [0.011, 0.022, 0.016, 0.001],
+            6,
+            2,
+        )
     # A broken fringe, broad moustache and three plaits with cast clasps.
     for s in [-1, 1]:
         for i in range(13):
@@ -810,6 +856,17 @@ def ogre(h, point):
 def beak(h, point):
     k = h.k
     y = k.head
+    for i in range(-6, 7):
+        a = i * 0.174
+        h.petal(
+            (0.053 * sin(a), y + 0.25, -0.058 * cos(a)),
+            (0.136 * sin(a), y + 0.128 + 0.009 * cos(i * 3), -0.157 * cos(a)),
+            0.025,
+            k.dark if i % 4 == 0 else k.main,
+            k.trim if i % 3 == 1 else None,
+            V((sin(a), 0, -cos(a))),
+            0.042,
+        )
     # Shorter folded coverts overlap the trailing edges of the crest.
     for j in range(24):
         a = tau * j / 24
@@ -1024,6 +1081,26 @@ def merfolk(h, point):
 def grove(h, point):
     k = h.k
     y = k.head
+    # Buttress roots meet the trunk at different heights behind the temples.
+    for i in range(-7, 8):
+        a = i * 0.165
+        h.sweep(
+            bark if i % 4 else grain,
+            [
+                (0.115 * sin(a), y + 0.009, -0.108 * cos(a)),
+                (0.160 * sin(a + 0.037), y + 0.089, -0.149 * cos(a)),
+                (0.162 * sin(a), y + 0.179, -0.167 * cos(a)),
+                (
+                    0.149 * sin(a * 1.29),
+                    y + 0.243 + 0.032 * cos(i * 3),
+                    -0.148 * cos(a),
+                ),
+                (0.151 * sin(a * 1.66), y + 0.32, -0.067 * cos(a)),
+            ],
+            [0.005, 0.019, 0.023, 0.017, 0.001],
+            6,
+            2,
+        )
     for s in [-1, 1]:
         h.strands = set()
         # Knotted hollows around a pair of sap-lit eyes.
