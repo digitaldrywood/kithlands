@@ -698,6 +698,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		building.append(shop)
 	TRADES.furnish(self, id, [_hall, _workshop])
 	_outposts.build(self, id, chapter, building)
+	preload("res://homeland_farms.gd").new(id + "-farm").mount(self, id, chapter, shore, building)
 	for lane in residents.populate(id, chapter.residents, rooms):
 		building.append(lane)
 		for offset in [-1, 1]:

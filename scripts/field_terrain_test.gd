@@ -119,6 +119,20 @@ func run() -> void:
 			preload("res://homeland_hollows.gd").new(origin.id).mount(
 				region, origin.id, chapter, nearby
 			)
+			preload("res://homeland_farms.gd").new(origin.id + "-farm").mount(
+				region, origin.id, chapter, heights, nearby
+			)
+			_check_geometry(region, origin.id + " croft", rooms, region.get_node("Croft"))
+			var produce := region.find_child("Produce", true, false) as MeshInstance3D
+			_check_geometry(region, origin.id + " yield", rooms, produce)
+			produce.get_parent().hide()
+			if produce.is_visible_in_tree() or not region.get_node("Croft").is_visible_in_tree():
+				push_error(origin.id + " farm did not empty after harvest")
+				failed = true
+			produce.get_parent().show()
+			if not produce.is_visible_in_tree():
+				push_error(origin.id + " farm did not regrow")
+				failed = true
 			_check_geometry(region, origin.id + " hollow", rooms, region.get_node("Hollow"))
 			for site in chapter.hollows:
 				var node: MeshInstance3D = region.harvest[site.id]
