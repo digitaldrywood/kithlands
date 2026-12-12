@@ -507,6 +507,7 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 	}
 	return power, armor, mana
 }
+func (f *fieldSession) gearValue(quality int) int { return 6 + quality*7 + f.level() }
 func (f *fieldSession) rollGear(base string, quality int) string {
 	e := f.economy
 	f.Serial++
@@ -533,7 +534,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	m.Quantity = 1
 	m.TemplateID = m.ID
 	m.ID = fmt.Sprintf("gear-%d", f.Serial)
-	m.Value = 6 + quality*7 + m.Level
+	m.Value = f.gearValue(quality)
 	if m.Power > 0 {
 		m.Power += quality + m.Level/3
 	} else {

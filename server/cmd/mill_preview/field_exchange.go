@@ -28,21 +28,23 @@ type marketRules struct {
 	Ask, Bid      map[string]int
 }
 type commission struct {
+	Slot                                                   string
 	ID, Name, Merchant, Profession, Description, Returning string
 	Needs                                                  map[string]int
 	Level, Cost, Earn, Gold, Count, Interval               int
 	Story                                                  bool
 }
 type orderCard struct {
-	PatronSlot  string    `json:"patron_slot,omitempty"`
-	Lot         *guildLot `json:"lot,omitempty"`
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	Icon        string    `json:"icon"`
-	Reward      string    `json:"reward"`
-	Progress    string    `json:"progress"`
-	Ready       bool      `json:"ready"`
+	Charter     *charterQuote `json:"charter,omitempty"`
+	PatronSlot  string        `json:"patron_slot,omitempty"`
+	Lot         *guildLot     `json:"lot,omitempty"`
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Description string        `json:"description"`
+	Icon        string        `json:"icon"`
+	Reward      string        `json:"reward"`
+	Progress    string        `json:"progress"`
+	Ready       bool          `json:"ready"`
 }
 
 func (f *fieldSession) readExchange(dir string, b *professionBook) error {
@@ -186,6 +188,9 @@ func (f *fieldSession) checkExchange() error {
 			return fmt.Errorf("order %s pays no premium over %dg direct sale", q.ID, direct)
 		}
 	}
+	if err := f.checkCharters(); err != nil {
+		return err
+	}
 	return f.checkWorks()
 }
 func (f *fieldSession) recipeCost(r fieldRecipe) int {
@@ -303,7 +308,7 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 			o.Reward += "s"
 		}
 		if q.Level >= x.MasterLevel {
-			o.Reward += " · Artifact"
+			f.offerCharter(q, &o)
 		}
 		needs = append(needs, fmt.Sprintf("%s Lv %d · Requires Lv %d", q.Profession, f.tradeLevel(q.Profession), q.Level))
 	}
@@ -376,6 +381,10 @@ func (f *fieldSession) deliver(id, merchant string) {
 		return
 	}
 	x := &f.economy.Exchange
+	token, reviewed := strings.CutPrefix(id, "charter:")
+	if reviewed {
+		id, _, _ = strings.Cut(token, ":")
+	}
 	for _, q := range x.Orders {
 		if q.ID != id || q.Merchant != merchant {
 			continue
@@ -386,6 +395,21 @@ func (f *fieldSession) deliver(id, merchant string) {
 			return
 		}
 		gold, seals := f.delivery(q)
+		gear := card.Charter != nil
+		if reviewed {
+			if !gear {
+				return
+			}
+			switch "order:charter:" + token {
+			case card.Charter.Freight.Command:
+				gold = card.Charter.Gold
+				gear = false
+			case card.Charter.Gear.Command:
+			default:
+				f.Progress.Message = "Offer changed. Review the charter."
+				return
+			}
+		}
 		for k, n := range q.Needs {
 			f.take(k, n)
 		}
@@ -399,8 +423,14 @@ func (f *fieldSession) deliver(id, merchant string) {
 		}
 		f.Refill["order:"+id] = f.Elapsed + float64(q.Interval)
 		f.Progress.Message = card.Name + " • " + card.Reward
-		if q.Level >= x.MasterLevel {
-			f.Progress.Message += " • " + f.rollGear("", len(f.economy.Rarities)-1)
+		if card.Charter != nil {
+			f.Progress.Message = fmt.Sprintf("%s • %d gold · %d seals", card.Name, gold, seals)
+			if gear {
+				owner := f.Lineup[f.Leader]
+				piece := f.classPiece(f.hero(owner), q.Slot)
+				f.Progress.Message += " • " + f.awardHeroPrize(owner, piece.ID, len(f.economy.Rarities)-1)
+				f.Equipment[len(f.Equipment)-1].PackID = owner
+			}
 		}
 		f.tradeEvent("trade")
 		return
