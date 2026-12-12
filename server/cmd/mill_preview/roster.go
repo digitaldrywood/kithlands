@@ -47,12 +47,13 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
-	Styles          map[string]heroStyle `json:"styles,omitempty"`
-	FounderLook     string               `json:"founder_look,omitempty"`
-	FounderHeadwear string               `json:"founder_headwear,omitempty"`
-	Founder         string               `json:"founder,omitempty"`
-	FounderName     string               `json:"founder_name,omitempty"`
-	ClassChoices    map[string]string    `json:"class_choices,omitempty"`
+	CareerOrders    map[string]map[string]careerOrders `json:"career_orders,omitempty"`
+	Styles          map[string]heroStyle               `json:"styles,omitempty"`
+	FounderLook     string                             `json:"founder_look,omitempty"`
+	FounderHeadwear string                             `json:"founder_headwear,omitempty"`
+	Founder         string                             `json:"founder,omitempty"`
+	FounderName     string                             `json:"founder_name,omitempty"`
+	ClassChoices    map[string]string                  `json:"class_choices,omitempty"`
 	Lineup          [3]string
 	Unlocked        map[string]bool
 	Home            *homeTeam

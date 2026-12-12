@@ -117,6 +117,7 @@ func (f *fieldSession) changeClass(action string) {
 	if f.ClassChoices == nil {
 		f.ClassChoices = map[string]string{}
 	}
+	f.switchCareerOrders(h, path)
 	f.ClassChoices[id] = path
 	h = f.hero(id)
 	f.Progress.Message = h.Name + " • " + h.Title

@@ -58,20 +58,24 @@ func (f *fieldSession) selected(mode string) string {
 func (f *fieldSession) profilePair(i int) profilePair {
 	role := f.Company[i].Role
 	p, ok := f.Profiles[f.Lineup[i]]
-	if !ok || !f.validProfile(role, p.Normal) || !f.validProfile(role, p.Boss) {
+	if !ok || !f.validPair(role, p) {
 		p = f.rules.Profiles[role]
 		p.Switch = "preset"
 	}
 	return p
 }
 
+func (f *fieldSession) validPair(role string, p profilePair) bool {
+	return f.validProfile(role, p.Normal) && f.validProfile(role, p.Boss)
+}
+
 func (f *fieldSession) activeProfile(i int) (tacticProfile, bool) {
-	if p, ok := f.Profiles[f.Lineup[i]]; ok {
+	if p, ok := f.Profiles[f.Lineup[i]]; ok && f.validPair(f.Company[i].Role, p) {
 		switch f.selected(p.Switch) {
 		case "normal":
-			return p.Normal, f.validProfile(f.Company[i].Role, p.Normal)
+			return p.Normal, true
 		case "boss":
-			return p.Boss, f.validProfile(f.Company[i].Role, p.Boss)
+			return p.Boss, true
 		}
 	}
 	return tacticProfile{}, false
