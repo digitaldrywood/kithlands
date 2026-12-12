@@ -86,7 +86,11 @@ func _tour() -> void:
 	print("PROFILE first_frame_ms ", Time.get_ticks_msec())
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
-	await _window("fight", 15000)
+	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	if OS.has_feature("web"):
+		benchmark = "benchmark=1" in str(JavaScriptBridge.get_interface("window").location.search).trim_prefix("?").split("&")
+	if not benchmark:
+		await _window("fight", 15000)
 	# Reuse real world data for a controlled rendering-only transition.
 	# Disconnect input and block further world updates during the tour.
 	game.link.set_process(false)
@@ -100,7 +104,8 @@ func _tour() -> void:
 	if groups:
 		await _groups("field")
 	var previous := ""
-	for place in ["alden", "mira", "alden"]:
+	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
+	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
 		for zone in game.world.origins:
@@ -120,7 +125,17 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		await _window(place + previous, 3200)
+		if benchmark:
+			game.set_process(false)
+			await _window(place, 3200)
+			game.hud.hide()
+			game.sky.hide()
+			await _window(place + "-clean", 1600)
+			game.hud.show()
+			game.sky.show()
+			game.set_process(true)
+		else:
+			await _window(place + previous, 3200)
 		if groups and previous == "alden":
 			await _groups(place)
 		previous = place
