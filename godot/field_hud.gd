@@ -6,6 +6,7 @@ signal formation
 signal cycle_light
 signal cycle_zoom
 signal bag
+signal view_find(id: String)
 signal recruit
 signal party_help
 signal journal
@@ -134,10 +135,15 @@ var action_keys := "123456789"
 var options: Array = []
 var hovered := -1
 var age := 0.0
+var finds := preload("res://field_finds.gd").new()
+var find_button := Button.new()
+var find_id := ""
+var pressed_find := ""
 var reward_art: Texture2D
 var reward_title := ""
 var reward_detail := ""
 var reward_color := GOLD
+var reward_duration := 2.8
 var reward_left := 0.0
 var sites: Dictionary = {}
 var touch_tip_left := 0.0
@@ -179,6 +185,8 @@ func _ready() -> void:
 	_button(power_button, powers.emit)
 	_button(march, formation.emit)
 	_button(pack, bag.emit)
+	_button(find_button, _open_find)
+	find_button.button_down.connect(func(): pressed_find = find_id)
 	_button(journal_button, journal.emit)
 	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
@@ -348,14 +356,20 @@ func notify(message: String) -> void:
 
 
 func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> void:
+	find_id = ""
 	reward_art = art
 	reward_title = title
 	reward_detail = detail
 	reward_color = color
-	reward_left = 2.8
+	reward_duration = 2.8
+	reward_left = reward_duration
 
 
 func _gain(data: Dictionary) -> void:
+	var drops := finds.collect(info, data)
+	if find_id and find_id not in finds.recent:
+		reward_left = 0
+		find_id = ""
 	if info.is_empty():
 		return
 	if (
@@ -381,28 +395,26 @@ func _gain(data: Dictionary) -> void:
 			m.name + " leads",
 			m.role + "   ·   " + skill
 		)
-	var old: Dictionary = {}
 	var names := PackedStringArray()
 	var feature: Dictionary = {}
-	for item in info.get("inventory", []) if info.get("inventory") else []:
-		old[item.id] = maxi(1, item.quantity)
-	for item in data.get("inventory", []) if data.get("inventory") else []:
-		var count: int = maxi(1, item.quantity) - old.get(item.id, 0)
-		if count <= 0:
-			continue
-		if feature.is_empty() or item.slot:
-			feature = item
-		names.append("+%d %s" % [count, item.name])
+	for drop in drops:
+		if feature.is_empty():
+			feature = drop.item
+		names.append("+%d %s" % [drop.count, drop.item.name])
 	var rank := "Level %d" % data.level if data.level > info.level else ""
 	if feature:
 		var rarity: String = feature.rarity
 		var caption: String = (
 			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your satchel"
 		)
+		if rank:
+			caption = rank
+		if names.size() > 1:
+			caption += "   ·   +%d more" % (names.size() - 1)
 		_notice(
 			RELICS.gear_icon(feature, ART.get(feature.icon, ART.bag)),
-			"   ·   ".join(names),
-			rank if rank else caption,
+			names[0],
+			caption,
 			Color(RARITY.get(rarity, "eee5d0"))
 		)
 	elif rank:
@@ -419,6 +431,12 @@ func _gain(data: Dictionary) -> void:
 				q.reward if names.is_empty() else "   ·   ".join(names)
 			)
 			break
+	if feature:
+		find_id = feature.id
+		if feature.slot:
+			reward_duration = 5.0
+			reward_left = reward_duration
+		find_button.accessibility_name = "View " + feature.name
 
 
 func _frontier_active() -> bool:
@@ -562,6 +580,12 @@ func _process(delta: float) -> void:
 	if reward_left > 0:
 		reward_left -= delta
 		sheet.queue_redraw()
+	if reward_left > 0 and find_id:
+		find_button.position = _reward_rect().position + Vector2(4, 4)
+		find_button.size = Vector2(58, 66)
+		find_button.visible = _find_available()
+	elif find_button.visible:
+		find_button.hide()
 	if toast_left > 0:
 		toast_left -= delta
 	if not info.is_empty() and (info.cast or foe.get("cast", "")):
@@ -888,15 +912,48 @@ func _guide() -> void:
 		area.position.y += 22
 
 
-func _reward() -> void:
+func _find_available() -> bool:
+	if hovered >= 0 or info.get("combat", false) or finger != -1:
+		return false
+	# Only the icon is interactive. Never take a press from a field control.
+	var hit := find_button.get_rect()
+	for button in sheet.get_children():
+		if (
+			button is Control and button != find_button and button.visible
+			and button.mouse_filter != Control.MOUSE_FILTER_IGNORE
+			and hit.intersects(button.get_rect())
+		):
+			return false
+	return true
+
+
+func _open_find() -> void:
+	if find_id and pressed_find == find_id and reward_left > 0 and _find_available():
+		reward_left = 0
+		find_button.hide()
+		view_find.emit(find_id)
+
+
+func _reward_rect() -> Rect2:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
-	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
-	var r := Rect2(16, size.y - 188 + rise, 314, 76)
 	if touch or size.x < 940:
-		r = Rect2(size.x - 300, 244 + rise, 282, 76)
+		return Rect2(size.x - 300, 244, 282, 76)
+	return Rect2(16, size.y - 188, 314, 76)
+
+
+func _reward() -> void:
+	var r := _reward_rect()
+	if not find_button.visible:
+		r.position.y += clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
 	_box(r, reward_color)
-	sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
+	if find_button.visible:
+		var b := find_button.get_rect()
+		_box(b, GOLD if find_button.is_hovered() else reward_color, Color("152537"), 5)
+		sheet.draw_texture_rect(reward_art, Rect2(b.position + Vector2(8, 2), Vector2(42, 42)), false)
+		_text(Rect2(b.position + Vector2(0, 42), Vector2(58, 22)), "View", 14, GOLD)
+	else:
+		sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
 	var body := Rect2(r.position + Vector2(66, 5), Vector2(r.size.x - 74, 21))
 	var lines := _lines(reward_title, body.size.x, 15)
 	if lines[1].is_empty():
@@ -909,7 +966,7 @@ func _reward() -> void:
 	_text(body, reward_detail, 13, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	sheet.draw_line(
 		r.position + Vector2(6, 74),
-		r.position + Vector2(6 + (r.size.x - 12) * reward_left / 2.8, 74),
+		r.position + Vector2(6 + (r.size.x - 12) * reward_left / reward_duration, 74),
 		reward_color,
 		2
 	)

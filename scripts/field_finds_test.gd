@@ -1,0 +1,99 @@
+extends SceneTree
+## Isolated satchel and HUD. No network or saved company needed.
+const Finds := preload("res://field_finds.gd")
+const Satchel := preload("res://satchel.gd")
+const Hud := preload("res://field_hud.gd")
+var failures := 0
+var opened := PackedStringArray()
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		push_error(what)
+		failures += 1
+
+
+func _run() -> void:
+	var history := Finds.new()
+	var old := {
+		"id": "first", "name": "First", "slot": "", "icon": "herb", "quantity": 1,
+		"value": 3, "equipped": false, "rarity": "common", "description": "A test stack."
+	}
+	var stack := old.duplicate()
+	stack.id = "stack"
+	var base := {
+		"inventory": [old, stack], "leader": 0, "skills": [], "combat": false,
+		"message": "", "gold": 0, "level": 1, "cast": ""
+	}
+	check(history.collect({}, base).is_empty(), "joining should never replay old loot")
+	var reward := base.duplicate(true)
+	reward.inventory[1].quantity = 4
+	var gear := {"id": "gear-24", "slot": "head", "quantity": 0}
+	reward.inventory.append(gear)
+	var gains := history.collect(base, reward)
+	check(gains.size() == 2 and gains[0].item == gear, "gear should lead a mixed pickup")
+	check(gains[0].count == 1 and gains[1].count == 3, "gear and stack delta")
+	var listed := history.newest_first(reward.inventory)
+	check(listed[0] == gear and listed[1].id == "stack", "recent items first")
+	check(reward.inventory[0] == old, "do not mutate authoritative order")
+	var roster := reward.duplicate(true)
+	roster.leader = 1
+	roster.inventory.reverse()
+	roster.inventory[0].equipped = true
+	check(history.collect(reward, roster).is_empty(), "no loot for handoff or equip")
+	check(history.recent[0] == gear.id, "handoff retained arrival order")
+	history.collect(roster, base)
+	check(gear.id not in history.recent, "sold gear must be removed")
+	check(history.collect(base, {"world": {}, "inventory": [gear]}).is_empty(), "new company")
+	check(history.recent.is_empty(), "no history across company loads")
+
+	var hud := Hud.new()
+	var bag := Satchel.new()
+	root.add_child(hud)
+	hud.hide()
+	root.add_child(bag)
+	bag.finds = hud.finds
+	hud.view_find.connect(func(id): opened.append(id))
+	hud.view_find.connect(bag.show_find)
+	reward.inventory.pop_back()
+	hud.info = base
+	hud._gain(reward)
+	hud.info = reward
+	bag.refresh(reward)
+	check(hud.find_id == "stack" and "+3" in hud.reward_title, "exact gained item")
+	hud.pressed_find = "first"
+	hud._open_find()
+	check(opened.is_empty(), "card changed mid-press")
+	hud.pressed_find = "stack"
+	hud.info.combat = true
+	hud._open_find()
+	hud.info.combat = false
+	hud.finger = 0
+	hud._open_find()
+	hud.finger = -1
+	check(opened.is_empty(), "movement or combat should block inspection")
+	hud.find_button.position = Vector2(350, 410)
+	hud.find_button.size = Vector2(58, 66)
+	hud.members[0].position = hud.find_button.position
+	hud.members[0].size = Vector2(230, 60)
+	hud.members[0].show()
+	hud._open_find()
+	check(opened.is_empty(), "member control takes precedence")
+	hud.members[0].hide()
+	hud._open_find()
+	hud._open_find()
+	check(opened == PackedStringArray(["stack"]), "single open on valid press")
+	check(bag.selection == "bag/stack" and bag.items.keys()[0] == "bag/stack", "focused stack")
+	bag._sort()
+	bag.show_find("stack")
+	check(bag.sort_order == 1 and bag.selection == "bag/stack", "keep explicit sort")
+	hud.info = {}
+	hud.queue_free()
+	bag.queue_free()
+	await process_frame
+	print("Pickup review failures: ", failures)
+	quit(1 if failures else 0)

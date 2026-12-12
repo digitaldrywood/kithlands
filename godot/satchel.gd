@@ -17,6 +17,7 @@ var garden := preload("res://garden_guide.gd").new()
 var training := preload("res://talents.gd").new()
 var equipment := preload("res://equipment.gd").new()
 var tracking := Button.new()
+var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
 var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
@@ -93,7 +94,7 @@ func _ready() -> void:
 		func(): ordered.emit("tracking:on" if state.get("hide_objective") else "tracking:off")
 	)
 	frame.add_child(sort_mode)
-	_button(sort_mode, "Sort by arrival", _sort)
+	_button(sort_mode, "Newest first", _sort)
 	Folio.decorate(frame)
 	Folio.heading(title)
 	_label(title, 25, GOLD)
@@ -393,10 +394,18 @@ func _journal() -> Array:
 	return quests
 
 
+func show_find(id: String) -> void:
+	if id not in finds.recent or state.get("combat", false):
+		return
+	show_page("bag")
+	_select("bag/" + id)
+	call_deferred("_reveal_selection")
+
+
 func _sort() -> void:
 	selection = ""
 	sort_order = (sort_order + 1) % 4
-	sort_mode.text = ["Sort by arrival", "Sort by name", "Sort by rarity", "Sort by value"][sort_order]
+	sort_mode.text = ["Newest first", "Sort by name", "Sort by rarity", "Sort by value"][sort_order]
 	scroll.scroll_vertical = 0
 	_update()
 
@@ -424,6 +433,8 @@ func _source() -> Array:
 			return _array(["shop", "inventory", "inventory", "orders", "works", "tools"][category])
 	var key := "contracts" if page == "roster" and category == 1 else page
 	var records := _array("inventory" if key == "bag" else key)
+	if page == "bag" and not sort_order:
+		return finds.newest_first(records)
 	if page == "bag" and sort_order:
 		records = records.duplicate()
 		records.sort_custom(_before)
