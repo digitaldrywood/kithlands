@@ -19,6 +19,9 @@ var editing := false
 var edit_button: Button
 var zoom_button: Button
 var adjustments: Array[Button] = []
+var tools: Array[Button] = []
+var drafts := {}
+var history := {}
 var height := 3.19
 var brow := 1.7
 var zoom := 1.0
@@ -88,6 +91,11 @@ func _ready() -> void:
 			var b := _button(_adjust.bind(i, step))
 			b.hide()
 			adjustments.append(b)
+	for label in ["Shuffle", "Undo", "Reset"]:
+		var button := _button(_retouch.bind(label))
+		button.accessibility_name = label + " appearance"
+		button.hide()
+		tools.append(button)
 	_build_name()
 	style_buttons.append(_button(_cycle.bind(-1)))
 	style_buttons.append(_button(_cycle.bind(1)))
@@ -118,22 +126,59 @@ func _code() -> String:
 	return result
 
 
+# Preview drafts last only for this creation session. Only Begin adventure
+# sends a character to the server.
+func _snapshot() -> Dictionary:
+	return {"look": appearance.duplicate(), "hat": accessory}
+
+
+func _remember() -> void:
+	if not history.has(index):
+		history[index] = []
+	var previous: Array = history[index]
+	previous.append(_snapshot())
+	if previous.size() > 30:
+		previous.pop_front()
+
+
+func _retouch(label: String) -> void:
+	if label == "Undo":
+		if not history.get(index, []):
+			return
+		var saved: Dictionary = history[index].pop_back()
+		appearance = saved.look
+		accessory = saved.hat
+	else:
+		_remember()
+		for i in appearance.size():
+			appearance[i] = (
+				randi_range(0, palette[i].choices.size() - 1) if label == "Shuffle" else 0
+			)
+		accessory = 0
+	_redress(zoom)
+
+
 func _adjust(i: int, step: int) -> void:
+	_remember()
 	appearance[i] = posmod(appearance[i] + step, palette[i].choices.size())
+	_redress(1.0 if i == 0 else 2.4)
+
+
+func _redress(distance: float) -> void:
 	var previous := index
 	var old_turn := turn
 	index = -1
 	_choose(previous)
 	turn = old_turn
 	actor.rotation.y = turn
-	_zoom(1.0 if i == 0 else 2.4)
+	_zoom(distance)
 
 
 func _toggle_style() -> void:
 	editing = not editing
 	for b in heroes:
 		b.visible = not editing
-	for b in adjustments:
+	for b in adjustments + tools:
 		b.visible = editing
 	_zoom(2.4 if editing else 1.0)
 
@@ -193,6 +238,11 @@ func refresh(data: Dictionary) -> void:
 func _choose(i: int) -> void:
 	if i >= roster.size() or i == index:
 		return
+	if index >= 0:
+		drafts[index] = _snapshot()
+		var next: Dictionary = drafts.get(i, {"look": [0, 0, 0, 0, 0, 0], "hat": 0})
+		appearance = next.look.duplicate()
+		accessory = next.hat
 	index = i
 	var h: Dictionary = roster[index]
 	if actor:
@@ -236,6 +286,7 @@ func _specialize(i: int) -> void:
 
 
 func _cycle(step: int) -> void:
+	_remember()
 	accessory = posmod(accessory + step, headwear.size())
 	actor.set_headwear(headwear[accessory].id)
 	panel.queue_redraw()
@@ -299,6 +350,9 @@ func _layout() -> void:
 		adjustments[i].position = Vector2(
 			edit_button.position.x + (i % 2) * 286, 165 + floori(i / 2.) * 81
 		)
+	for i in tools.size():
+		tools[i].position = Vector2(edit_button.position.x + i * 114, 634)
+		tools[i].size = Vector2(104, 44)
 	nickname.position = Vector2(card.get_center().x - 166, 571)
 	nickname.size = Vector2(332, 50)
 	for i in 2:
@@ -410,7 +464,20 @@ func _draw_style() -> void:
 		for j in 2:
 			var rect := _plate(adjustments[i * 2 + j], false)
 			_text("‹" if j == 0 else "›", rect.position.x, row.y + 35, 46, 27, GOLD, true)
-	_text("Drag to turn   ·   Scroll to zoom", edit_button.position.x, 677, 332, 16, DIM)
+	for i in tools.size():
+		var button := tools[i]
+		button.disabled = i == 1 and not history.get(index, [])
+		var box := _plate(button, false)
+		var color := Color("8997a5") if button.disabled else GOLD
+		_text(
+			["Shuffle", "Undo", "Reset"][i],
+			box.position.x,
+			box.position.y + 29,
+			104,
+			17,
+			color,
+			true
+		)
 
 
 func _draw_gallery(h: Dictionary) -> void:
