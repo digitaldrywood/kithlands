@@ -111,6 +111,7 @@ func _ready() -> void:
 	add_child(climate)
 	climate.setup(weather)
 	add_child(feedback)
+	feedback.warm_combat(weather.sky)
 	add_child(powers)
 	add_child(path)
 	path.mesh = guide

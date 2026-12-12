@@ -602,7 +602,7 @@ Research and implement appropriate optimization techniques including:
 - [x] Compressed web delivery
 - [ ] Efficient animation storage
 - [ ] Memory management
-- [ ] Shader prewarming
+- [x] [Shader prewarming](proofs/expedition-shaders/README.md) for the five first-use WebGL combat programs
 
 Investigate KTX2, Basis Universal, mesh compression and other suitable
 techniques where compatible with the actual Godot pipeline.

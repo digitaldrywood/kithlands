@@ -15,6 +15,7 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const portrait = process.argv.includes("--touch");
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
@@ -68,6 +69,53 @@ try {
       : {}),
   });
   page = await browser.newPage();
+  // Diagnostics only. Observe existing link-status queries without forcing
+  // a driver sync. The markers refer to Godot Compatibility uniform names.
+  if (measureShaders) {
+    await page.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      const sources = new WeakMap();
+      const kinds = new WeakMap();
+      const { shaderSource, attachShader, getProgramParameter } = gl;
+      const probe = (window.combatProbe = { frames: [], links: [] });
+      function frame(t) {
+        probe.frames.push(Math.round(t));
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      gl.shaderSource = function (shader, code) {
+        const kind = code.includes("m_guarded")
+          ? "support"
+          : code.includes("m_hostile")
+            ? "selection"
+            : code.includes("m_charge")
+              ? "warning"
+              : code.includes("m_style") && code.includes("m_still")
+                ? "impact"
+                : code.includes("m_travel") && code.includes("m_lift")
+                  ? "trail"
+                  : "";
+        if (kind) sources.set(shader, kind);
+        return shaderSource.call(this, shader, code);
+      };
+      gl.attachShader = function (program, shader) {
+        if (sources.has(shader)) kinds.set(program, sources.get(shader));
+        return attachShader.call(this, program, shader);
+      };
+      gl.getProgramParameter = function (program, parameter) {
+        if (parameter !== this.LINK_STATUS)
+          return getProgramParameter.call(this, program, parameter);
+        const time = performance.now();
+        const value = getProgramParameter.call(this, program, parameter);
+        probe.links.push({
+          time,
+          effect: kinds.get(program) ?? "other",
+          wait: performance.now() - time,
+        });
+        return value;
+      };
+    });
+  }
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
@@ -163,6 +211,10 @@ try {
   await page
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
+  if (measureShaders)
+    await page.evaluate(() => {
+      window.combatProbe.arrival = performance.now();
+    });
   await waitFor((f) => f.active === "boss" && f.leader === 0);
   if (process.argv.includes("--cycle")) {
     const select = async (id) => {
@@ -211,6 +263,12 @@ try {
     await page.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
   throw error;
 } finally {
+  if (measureShaders && page) {
+    const data = await page
+      .evaluate(() => window.combatProbe)
+      .catch(() => null);
+    if (data) writeFileSync(join(dir, "shaders.json"), JSON.stringify(data));
+  }
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
     await browser?.close();

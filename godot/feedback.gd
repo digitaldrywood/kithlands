@@ -389,15 +389,57 @@ func cue(hz: int, sweep: int = 0) -> void:
 		play_effect("notice")
 
 
-func spell(
-	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
-	arrival := Callable(), follow: Node3D = null
-) -> void:
+func _prepare_trail() -> void:
 	if not _trail_mesh:
 		_trail_mesh = PlaneMesh.new()
 		_trail_mesh.subdivide_width = 23
 		_trail_program = Shader.new()
 		_trail_program.code = TRAIL
+
+
+# Compatibility compiles spatial programs at their first visible draw.
+# Render into a private target once, before the first fight. Retain the
+# same Shader resources used during play without creating actors or hits.
+func warm_combat(sky: Environment) -> void:
+	if not OS.has_feature("web"):
+		return
+	_prepare_trail()
+	var stage := SubViewport.new()
+	stage.size = Vector2i(16, 16)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.environment = sky
+	# The battlefield variant includes local lights from lanterns and casts.
+	var light := OmniLight3D.new()
+	stage.add_child(light)
+	light.position = Vector3.UP
+	camera.position = Vector3(0, 2, 3)
+	camera.look_at(Vector3.ZERO)
+	for shader in [
+		_trail_program,
+		preload("res://danger.gdshader"),
+		preload("res://support_bloom.gdshader"),
+		preload("res://cast_impact.gdshader"),
+		preload("res://selection.gdshader"),
+	]:
+		var sample := MeshInstance3D.new()
+		var paint := ShaderMaterial.new()
+		paint.shader = shader
+		sample.mesh = _trail_mesh
+		sample.material_override = paint
+		sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stage.add_child(sample)
+	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
+
+
+func spell(
+	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
+	arrival := Callable(), follow: Node3D = null
+) -> void:
+	_prepare_trail()
 	var paint := ShaderMaterial.new()
 	paint.shader = _trail_program
 	if melee:
