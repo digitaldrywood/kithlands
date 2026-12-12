@@ -180,6 +180,10 @@ func explore_origins() -> void:
 	game.bag.handle_escape()
 	for id in OS.get_environment("FIELD_ORIGINS").split(","):
 		game.order("story:" + id)
+		# A slow stream can leave the previous chapter's farewell on screen.
+		# Wait for the requested chapter before timing its opening card.
+		if not await _await_snapshot(func(): return game.state.story.id == id, id + "-enter"):
+			return
 		await pause(1.4)
 		await shot(id + "-intro")
 		if game.curtain.visible:
@@ -204,7 +208,11 @@ func explore_origins() -> void:
 		await key(KEY_M)
 		if OS.get_environment("FIELD_SHORT"):
 			game.order("story:leave")
-			await pause(0.8)
+			if not await _await_snapshot(func(): return not game.state.story.id, id + "-leave"):
+				return
+			await pause(.45)
+			if game.curtain.visible:
+				await key(KEY_SPACE)
 			continue
 		var previous := ""
 		var seen := {}
@@ -223,9 +231,13 @@ func explore_origins() -> void:
 				seen[scene] = true
 				await shot(id + "-" + scene)
 				if not game.council.card.solved:
+					var before: Dictionary = game.council.card
+					var result := id + "-" + scene + "-result"
 					await key(KEY_1)
-					await pause(.7)
-					await shot(id + "-" + scene + "-result")
+					if not await _await_snapshot(func(): return game.council.card != before, result):
+						return
+					await pause(.25)
+					await shot(result)
 				await key(KEY_ESCAPE)
 			elif frame.has("trial"):
 				if not seen.has(task + "trial"):
