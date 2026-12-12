@@ -48,7 +48,9 @@ func TestAlmanacFieldNotes(t *testing.T) {
 	for id, h := range fresh(t).almanac.Places {
 		t.Run(id, func(t *testing.T) {
 			f := fresh(t)
-			if id != "vale" {
+			if id == "delta" {
+				f.warp(f.place("sun_camp").point)
+			} else if id != "vale" {
 				pulse(f, fieldCommand{Action: "story:" + id})
 			} else {
 				f.warp(f.place("camp").point)

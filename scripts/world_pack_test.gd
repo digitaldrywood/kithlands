@@ -37,18 +37,19 @@ func _initialize() -> void:
 	)
 	var originals: Node = load("res://assets/region_origins.glb").instantiate()
 	var halls: Node = load("res://assets/council_halls.glb").instantiate()
+	var delta: Node = load("res://assets/sunwash.glb").instantiate()
 	var touched := {}
 	inspect("res://assets/origin_base.scn", originals, touched)
-	check(index.size() == 10, "Expected nine homelands and the frontier")
+	check(index.size() == 11, "Expected nine homelands, frontier and Sunwash")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")
 		check(FileAccess.get_sha256(path) == index[id].hash, path)
 		check(FileAccess.open(path, FileAccess.READ).get_length() == index[id].bytes, path)
 		check(ProjectSettings.load_resource_pack(path, false), path)
-		inspect("res://homelands/" + id + ".scn", originals, touched)
-		if id != "frontier":
+		inspect("res://homelands/" + id + ".scn", delta if id == "sunwash" else originals, touched)
+		if id not in ["frontier", "sunwash"]:
 			inspect("res://homelands/" + id + "_hall.scn", halls, touched)
-	for kit in [originals, halls]:
+	for kit in [originals, halls, delta]:
 		for part in kit.get_children():
 			check(touched.has(part.name), "Unpacked model " + str(part.name))
 		kit.free()

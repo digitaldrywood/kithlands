@@ -21,6 +21,7 @@ const GROUPS := {
 		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles"
 	)
 }
+const SUNWASH := "res://assets/sunwash.glb"
 const ORIGINS := "res://assets/region_origins.glb"
 const HALLS := "res://assets/council_halls.glb"
 const BASE := "res://assets/origin_base.scn"
@@ -60,13 +61,19 @@ func assemble(source: Node, keys: PackedStringArray, destination: String) -> voi
 func build() -> Dictionary:
 	var origin: Node = load(ORIGINS).instantiate()
 	var halls: Node = load(HALLS).instantiate()
+	var delta: Node = load(SUNWASH).instantiate()
+	var groups := GROUPS.duplicate()
+	var names := PackedStringArray()
+	for part in delta.get_children():
+		names.append(part.name)
+	groups.sunwash = " ".join(names)
 	var seen := COMMON.split(" ")
 	assemble(origin, seen, cache + "origin_base.scn")
 	var index := {}
-	for id: String in GROUPS:
-		var keys: PackedStringArray = GROUPS[id].split(" ")
+	for id: String in groups:
+		var keys: PackedStringArray = groups[id].split(" ")
 		var parts := [id]
-		if id != "frontier":
+		if id not in ["frontier", "sunwash"]:
 			for suffix in ["Court", "Inlay", "Assembly", "Cot", "Counter", "Motion"]:
 				keys.append(id + suffix)
 			var furniture := PackedStringArray(["Floor"])
@@ -75,7 +82,7 @@ func build() -> Dictionary:
 			parts.append(id + "_hall")
 			assemble(halls, furniture, cache + id + "_hall.scn")
 		seen.append_array(keys)
-		assemble(origin, keys, cache + id + ".scn")
+		assemble(delta if id == "sunwash" else origin, keys, cache + id + ".scn")
 		var zip := ZIPPacker.new()
 		var filename := cache + id + ".zip"
 		check(zip.open(filename) == OK, filename)
@@ -95,11 +102,12 @@ func build() -> Dictionary:
 		check(str(item.name) in seen, "Unassigned region mesh " + str(item.name))
 	origin.free()
 	halls.free()
+	delta.free()
 	return index
 
 
 func valid(index: Dictionary) -> bool:
-	if not FileAccess.file_exists(cache + "origin_base.scn") or index.size() != GROUPS.size():
+	if not FileAccess.file_exists(cache + "origin_base.scn") or index.size() != GROUPS.size() + 1:
 		return false
 	for group in index.values():
 		var path: String = output + group.hash + ".zip"
@@ -117,7 +125,7 @@ func _initialize() -> void:
 	var signature := (
 		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
 	)
-	for path: String in [ORIGINS, HALLS]:
+	for path: String in [ORIGINS, HALLS, SUNWASH]:
 		signature += FileAccess.get_sha256(path) + FileAccess.get_sha256(path + ".import")
 	var marker := cache + "build.json"
 	var previous: Dictionary = {}

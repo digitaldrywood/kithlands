@@ -22,7 +22,7 @@ func TestWildRoads(t *testing.T) {
 			t.Errorf("no road to %s", s.ID)
 		}
 	}
-	if count != 54+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
+	if count != 54+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
 		t.Fatal(count)
 	}
 	for _, p := range f.world.Patrols {
@@ -116,6 +116,7 @@ func TestWildSecrets(t *testing.T) {
 	for key, s := range f.wild.Secrets {
 		site := f.place(key)
 		serial := f.Serial
+		prior := f.count(s.Item)
 		f.warp(site.point)
 		f.wildSite(site)
 		if f.Serial != serial {
@@ -130,7 +131,7 @@ func TestWildSecrets(t *testing.T) {
 		f.warp(site.point)
 		f.wildSite(site)
 		f.wildSite(site)
-		if f.Serial != serial+1 || f.count(s.Item) != 2 {
+		if f.Serial != serial+1 || f.count(s.Item) != prior+2 {
 			t.Fatal("wrong cache reward", key)
 		}
 	}

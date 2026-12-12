@@ -59,7 +59,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		return err
 	}
 	a := f.almanac
-	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+1 {
+	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+2 {
 		return fmt.Errorf("invalid almanac")
 	}
 	for i, w := range a.Watches {
@@ -67,7 +67,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 			return fmt.Errorf("invalid watch %d", i)
 		}
 	}
-	centers := map[string]point{"vale": f.place("camp").point}
+	centers := map[string]point{"vale": f.place("camp").point, "delta": f.place("sun_camp").point}
 	for _, d := range f.storyDefs {
 		centers[d.ID] = d.Start.add(point{1, 0})
 	}
@@ -115,6 +115,9 @@ func (f *fieldSession) skyReport() skyReport {
 	}
 	if id == "" {
 		id = "vale"
+		if f.wild.Delta.Sunwash.inside(f.anchor()) {
+			id = "delta"
+		}
 	}
 	h := f.almanac.Places[id]
 	w := len(f.almanac.Watches) - 1
@@ -144,7 +147,7 @@ func (f *fieldSession) skyReport() skyReport {
 	if quiet {
 		if near || f.canSwap() {
 			shelter = true
-		} else if id != "vale" {
+		} else if id != "vale" && id != "delta" {
 			cot := f.place("cot_" + id)
 			shelter = f.anchor().dist(cot.point) <= 3.3 && f.mesh.clear(f.anchor(), cot.point)
 		}

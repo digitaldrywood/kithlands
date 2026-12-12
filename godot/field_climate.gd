@@ -1,6 +1,7 @@
 extends Node
 ## Sun, haze, particles and original stereo loops follow the current world.
 const PALETTES := {
+	"delta": ["ffda90", "a5cfe8", "c29569", "ffe2a6", 1.04, .002, "river"],
 	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
 	"rook": ["ffb07d", "be9391", "8e3e2b", "ff782d", 1.24, 0.011, "caldera"],
 	"mira": ["ffeed3", "bfdbcd", "bfc692", "fff588", 1.27, 0.004, "grove"],
@@ -46,6 +47,8 @@ func update(
 		zone = "court"
 	if pos.x > 400:
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
+	if report.get("place") == "delta":
+		zone = "delta"
 	var look: int = environment.current
 	if report and zone not in ["court", "vault"]:
 		look = 2 if report.minute < 330 or report.minute >= 1110 else 1

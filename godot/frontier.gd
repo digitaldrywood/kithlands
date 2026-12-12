@@ -280,7 +280,7 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 			var trail := smoothstep(3.21, 0.43, lane + wave * 0.62)
 			var blend := _blend(p.y)
 			var a := floori(blend)
-			var b := mini(a + 1, 3)
+			var b := mini(a + 1, _soil.size() - 1)
 			var weight := smoothstep(0.29, 0.71, blend - a)
 			var color := _soil[a].lerp(_soil[b], weight).lerp(
 				_roads[a].lerp(_roads[b], weight), trail

@@ -1,14 +1,15 @@
 extends "res://frontier.gd"
 ## The Far Roads share the streamed kit with the Confluence. The coast becomes
 ## upland scree and forest ridges as the route climbs inland.
-const EARTH_TONES := ["617e57", "686e34", "69402f", "a4b5bf"]
-const TRACKS := ["cab592", "946435", "a9724c", "767b89"]
+const EARTH_TONES := ["617e57", "686e34", "69402f", "a4b5bf", "72583b"]
+const TRACKS := ["cab592", "946435", "a9724c", "767b89", "af885a"]
 const GROVES := [
 	["Alder", "Reeds", "Kelp", "Rosewood", "Maple", "Reeds"],
 	["Alder", "Fir", "Maple", "Fir", "Rosewood", "Fern"],
 	["Basalt", "Slate", "Basalt", "Cinder", "Azurite", "Basalt"],
 	["Slate", "Frost", "Fir", "Frost", "Column", "Silverleaf"]
 ]
+var _sunwash: Node3D
 var _growth := FastNoiseLite.new()
 
 
@@ -32,11 +33,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 
 
 func _district(z: float) -> int:
-	return clampi(floori((z - _boundary.get_center().y) / 80) + 2, 0, 3)
+	return 4 if z >= 460. else clampi(floori((z - 120.) / 80.), 0, 3)
 
 
 func _blend(z: float) -> float:
-	return clampf((z - _boundary.get_center().y) / 80 + 1.5, 0, 3)
+	return 3. + smoothstep(431., 462., z) if z >= 420. else clampf((z - 160.) / 80., 0, 3)
 
 
 func _elevation(p: Vector2, shore: float, bank: float) -> float:
@@ -44,6 +45,12 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 		return -0.022
 	var ridge := smoothstep(0.35, 9.0, bank)
 	var slope := _growth.get_noise_2dv(p)
+	if p.y >= 434.:
+		# The aqueduct breaks into channels and steep salt escarpments.
+		var terrace := smoothstep(.17, .39, slope + .32 * sin(p.x * .048 + p.y * .072))
+		var delta := lerpf(-.93 * shore, ridge * (4.6 + slope * 2.1), terrace)
+		var snow := ridge * (4.9 + 3.1 * slope) + shore * slope * .47
+		return -.022 + lerpf(snow, delta, smoothstep(434., 458., p.y))
 	var stone := ridge * (4.9 + 3.1 * slope) + shore * slope * 0.47
 	var inlet := smoothstep(0.05, 0.31, slope + 0.42 * smoothstep(182, 224, p.y))
 	return -0.022 + lerpf(-shore * 0.86, stone, inlet)
@@ -55,7 +62,7 @@ func _initialize_land() -> void:
 		place(item[0], item[1], item[2], item[3], item[4], item[5])
 		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
 	for block in _world.blocks:
-		if not block.get("wild"):
+		if not block.get("wild") or block.get("delta"):
 			continue
 		place(block.house, block.x, block.z, 0.81, block.yaw)
 		var side := 1 if block.yaw == 0 else -1
@@ -63,7 +70,7 @@ func _initialize_land() -> void:
 		lamp(block.x, block.z + side * 2.8, Color(LIGHTS[_district(block.z)]), 3.6)
 		scatter.append(_rectangle(block).grow(0.9))
 	for site in _world.sites:
-		if site.get("wild"):
+		if site.get("wild") and not site.get("delta"):
 			_station(site)
 	flush()
 	_sync()
@@ -71,7 +78,7 @@ func _initialize_land() -> void:
 
 func _station(site: Dictionary) -> void:
 	var p := Vector2(site.x, site.z)
-	var band := _district(site.z)
+	var band := 1 if site.get("delta") else _district(site.z)
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
 	if site.prop == "npc":
 		var actor := {
@@ -132,6 +139,14 @@ func follow(point: Vector3) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
+	if not _sunwash and _world.has("sunwash") and point.z >= 432.:
+		_sunwash = preload("res://sunwash.gd").new()
+		add_child(_sunwash)
+		_sunwash.setup(self, _world)
+		_sync()
+	if _sunwash:
+		_sunwash.follow(point, _progress)
+	residents.report = _progress.get("sky", {})
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 	residents.follow(point, _weather.current == 2)
@@ -151,6 +166,26 @@ func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 			var size := rng.randf_range(0.62, 1.6)
 			var angle := rng.randf() * TAU
 			var density := _growth.get_noise_2dv(p)
+			if band == 4:
+				if not _sunwash:
+					continue
+				if bank > .71 and bank < 11 and rng.randf() < .29:
+					var y := _elevation(p, clampf((bank - .42) * .78, 0, 1), bank)
+					var tree: String
+					if y < -.37:
+						tree = "Reeds" if rng.randf() < .62 else "Slate"
+					elif density > .19:
+						tree = "Slate"
+					else:
+						tree = "DatePalm" if rng.randf() < .27 else "SunFan"
+					place(
+						tree, p.x, p.y, size * (.69 if tree == "DatePalm" else .92), angle, y - .16
+					)
+				elif absf(bank) < .96 and rng.randf() < .44:
+					place("SunFan" if density > -.06 else "Pebbles", p.x, p.y, size * .68, angle)
+				elif bank < -1. and rng.randf() < .041:
+					place("Pebbles", p.x, p.y, size * .56, angle)
+				continue
 			if bank > 0.84 and bank < 12 and rng.randf() < 0.48 + density:
 				var y := _elevation(p, clampf((bank - 0.42) * 0.78, 0, 1), bank)
 				var tree: String = GROVES[band][rng.randi() % 6]

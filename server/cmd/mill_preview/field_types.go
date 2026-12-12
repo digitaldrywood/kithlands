@@ -183,6 +183,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Delta      *deltaSnapshot `json:"delta,omitempty"`
 	Sky        skyReport      `json:"sky"`
 	Difficulty difficultyCard `json:"difficulty"`
 	Focus      *focusReadout  `json:"focus,omitempty"`

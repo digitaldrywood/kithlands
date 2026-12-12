@@ -7,7 +7,8 @@ const DISTRICTS := {
 	"reef": Color("30a6b9"),
 	"grove": Color("76ae60"),
 	"ember": Color("ce6240"),
-	"archive": Color("9783c1")
+	"archive": Color("9783c1"),
+	"delta": Color("f2b473")
 }
 
 const GOLD := Color("eac17b")

@@ -25,6 +25,7 @@ type wildSecret struct {
 	Quality          int
 }
 type wildRoads struct {
+	Delta             deltaWorld
 	Crossing          *crossingTale
 	Wilderness        fieldRect
 	Regions           []wildRegion
@@ -50,7 +51,10 @@ func (f *fieldSession) initWild(dir string) error {
 	if err = f.mergeRealm("wilderness", b); err != nil {
 		return err
 	}
-	return f.initCrossing(dir)
+	if err = f.initCrossing(dir); err != nil {
+		return err
+	}
+	return f.initDelta(dir)
 }
 
 func (f *fieldSession) checkWild() error {
@@ -86,7 +90,10 @@ func (f *fieldSession) checkWild() error {
 			}
 		}
 	}
-	return f.checkCrossing()
+	if err := f.checkCrossing(); err != nil {
+		return err
+	}
+	return f.checkDelta()
 }
 
 func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
@@ -104,6 +111,9 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 		if s.ID == secret.Clue {
 			return o, true
 		}
+	}
+	if strings.HasPrefix(s.ID, "sun_") {
+		return o, f.deltaOption(s.ID)
 	}
 	for _, r := range f.wild.Regions {
 		i := f.wildStep(r)
@@ -132,6 +142,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 	}
 	if dest := f.wild.Routes[s.ID]; dest != "" {
 		arrival := f.place(dest).point
+		if dest == "sun_home" {
+			arrival = f.wild.Delta.Sunwash.Landing
+		}
 		for _, r := range f.wild.Regions {
 			if r.Steps[0].Site == dest {
 				arrival = r.Arrival
@@ -156,6 +169,10 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			f.Progress.Message = s.Name + "  •  " + f.rollGear("", secret.Quality) + "  •  " + f.material(secret.Item).Name + " ×2"
 			return true
 		}
+	}
+	if strings.HasPrefix(s.ID, "sun_") {
+		f.Progress.Message = f.visitDelta(s.ID)
+		return true
 	}
 	for _, r := range f.wild.Regions {
 		i := f.wildStep(r)
@@ -187,6 +204,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 }
 
 func (f *fieldSession) canPinWild(id string) bool {
+	if id == f.wild.Delta.Tale.ID {
+		return f.Marks[deltaDone] == 0
+	}
 	if id == f.wild.Crossing.ID {
 		return f.Progress.Size == 3 && f.Marks[passage] == 0
 	}
@@ -210,6 +230,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	slices.SortStableFunc(regions, func(a, b wildRegion) int { return int(math.Abs(a.Z-pos.Z) - math.Abs(b.Z-pos.Z)) })
 	if inside {
 		home := f.place(regions[0].Exit)
+		if f.wild.Delta.Sunwash.inside(pos) {
+			home = f.place("sun_back")
+		}
 		for i, q := range frame.Quests {
 			if !q.Done {
 				frame.Quests[i].Action = "use:" + home.ID
@@ -251,4 +274,5 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		frame.Quests = append(frame.Quests, rows...)
 	}
 	f.crossingFrame(frame, inside)
+	f.deltaFrame(frame, inside)
 }

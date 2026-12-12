@@ -1,0 +1,290 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+)
+
+// The work crews can be helped in any order. Each repaired intake
+// recovers a dial setting. Locks are coupled in a three-way ring.
+type deltaCrew struct{ Site, Source, Item, Objective, Story string }
+type deltaStory struct {
+	ID, Title, Guardian, Intro, Request, Instructions, Release, Ending string
+	Level, XP, Gold, Quality                                           int
+	Sections                                                           []deltaCrew
+	Ferries                                                            map[string]string
+}
+type deltaWorld struct {
+	Sunwash struct {
+		fieldRect
+		Landing point
+	}
+	Tale  deltaStory
+	Sites []fieldSite
+}
+type deltaSnapshot struct {
+	Settings [3]int  `json:"settings"`
+	Goal     [3]int  `json:"goal"`
+	Fixed    [3]bool `json:"fixed"`
+	Flowing  bool    `json:"flowing"`
+}
+
+func (f *fieldSession) initDelta(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_sunwash.json"))
+	if err != nil {
+		return err
+	}
+	var additions struct {
+		deltaWorld
+		Resources, Routes map[string]string
+		Secrets           map[string]wildSecret
+		Foes              map[string]foeSpec
+	}
+	if err = json.Unmarshal(data, &additions); err != nil {
+		return err
+	}
+	f.wild.Delta = additions.deltaWorld
+	maps.Copy(f.wild.Resources, additions.Resources)
+	maps.Copy(f.wild.Routes, additions.Routes)
+	maps.Copy(f.wild.Secrets, additions.Secrets)
+	for id, foe := range additions.Foes {
+		if _, duplicate := f.rules.Foes[id]; duplicate {
+			return fmt.Errorf("duplicate delta foe %q", id)
+		}
+		f.wild.Foes[id] = foe
+		f.rules.Foes[id] = foe
+	}
+	return f.mergeRealm("sunwash", data)
+}
+
+var deltaLocks = [3]string{"sun_sun", "sun_moon", "sun_wave"}
+
+const (
+	deltaStart = "delta:started"
+	deltaFlow  = "delta:flowing"
+	deltaTurns = "delta:turns"
+	deltaDone  = "delta:paid"
+)
+
+func (f *fieldSession) checkDelta() error {
+	d := f.wild.Delta
+	t := d.Tale
+	if p, _ := f.mesh.project(d.Sunwash.Landing); p != d.Sunwash.Landing || !d.Sunwash.inside(p) {
+		return fmt.Errorf("blocked Sunwash landing")
+	}
+	if t.ID == "" || t.Title == "" || t.Level < 1 || t.XP < 1 || t.Gold < 1 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Sections) != 3 || t.Guardian == "" || f.foe(t.Guardian) == nil || len(f.wild.Foes[t.Guardian].Phases) < 2 {
+		return fmt.Errorf("invalid Sunwash tale")
+	}
+	for _, site := range d.Sites {
+		if f.place(site.ID).point != site.point || !f.wild.Wilderness.inside(site.point) {
+			return fmt.Errorf("invalid Sunwash site %s", site.ID)
+		}
+	}
+	ids := []string{"sun_gate", "sun_home", "sun_heart"}
+	ids = append(ids, deltaLocks[:]...)
+	for _, s := range t.Sections {
+		if s.Objective == "" || s.Story == "" {
+			return fmt.Errorf("invalid Sunwash intake %s", s.Site)
+		}
+		ids = append(ids, s.Site)
+		if s.Item == "" {
+			ids = append(ids, s.Source)
+		} else if f.economy.Nodes[s.Source].Item != s.Item {
+			return fmt.Errorf("invalid Sunwash material %s", s.Source)
+		}
+	}
+	for id, target := range t.Ferries {
+		if f.place(target).Kind != "wild" {
+			return fmt.Errorf("missing Sunwash ferry target %s", target)
+		}
+		ids = append(ids, id)
+	}
+	for i, id := range ids {
+		if s := f.place(id); s.Kind != "wild" || !d.Sunwash.inside(s.point) || slices.Contains(ids[:i], id) {
+			return fmt.Errorf("invalid Sunwash switch %s", id)
+		}
+	}
+	return nil
+}
+func (f *fieldSession) deltaState() deltaSnapshot {
+	var d deltaSnapshot
+	// Rotate the target between expeditions without making save reloads reroll it.
+	d.Goal[uint64(f.Seed)%3] = 2
+	for i, s := range f.wild.Delta.Tale.Sections {
+		d.Fixed[i] = f.Marks[s.Site] != 0
+		d.Settings[i] = (f.Marks[deltaLocks[i]] + f.Marks[deltaLocks[(i+2)%3]]) % 3
+	}
+	d.Flowing = f.Marks[deltaFlow] > 0
+	return d
+}
+func (d deltaSnapshot) ready() bool { return d.Fixed == [3]bool{true, true, true} }
+func (d deltaSnapshot) report() string {
+	return fmt.Sprintf("Sun %d/%d · Moon %d/%d · Wave %d/%d", d.Settings[0], d.Goal[0], d.Settings[1], d.Goal[1], d.Settings[2], d.Goal[2])
+}
+
+// Over Z/3 the inverse of 2 is 2. Invert the coupled dials to offer
+// help if requested. No state search or client solution table.
+func (d deltaSnapshot) hint() int {
+	var b [3]int
+	for i := range b {
+		b[i] = d.Goal[i] - d.Settings[i]
+	}
+	for i := range b {
+		if (b[i]+b[(i+1)%3]-b[(i+2)%3])%3 != 0 {
+			return i
+		}
+	}
+	return -1
+}
+func (f *fieldSession) deltaOption(id string) bool {
+	if f.Marks[deltaStart] == 0 {
+		return id == "sun_home"
+	}
+	t := f.wild.Delta.Tale
+	if f.Marks[deltaDone] > 0 {
+		return t.Ferries[id] != ""
+	}
+	if f.Marks[deltaFlow] > 0 {
+		return id == "sun_gate"
+	}
+	if id == "sun_heart" || slices.Contains(deltaLocks[:], id) {
+		return f.deltaState().ready()
+	}
+	for _, c := range t.Sections {
+		if (id == c.Site || (c.Item == "" && id == c.Source)) && f.Marks[id] == 0 {
+			return true
+		}
+	}
+	return false
+}
+func (f *fieldSession) visitDelta(id string) string {
+	t := f.wild.Delta.Tale
+	if !f.deltaOption(id) {
+		return "The lock is still."
+	}
+	if dest := t.Ferries[id]; dest != "" {
+		f.warp(f.place(dest).point)
+		return f.place(id).Name
+	}
+	switch id {
+	case "sun_home":
+		f.questItem(deltaStart, 1)
+		return t.Request
+	case "sun_gate":
+		if f.Marks["guardian:"+t.Guardian] == 0 {
+			return t.Release
+		}
+		f.questItem(deltaDone, 1)
+		f.awardXP(t.XP)
+		f.Gold += t.Gold
+		if f.Pinned == t.ID {
+			f.Pinned = ""
+		}
+		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, t.XP, t.Gold, f.rollGear("", t.Quality))
+	case "sun_heart":
+		d := f.deltaState()
+		if i := d.hint(); i >= 0 {
+			return d.report() + " • Turn " + f.place(deltaLocks[i]).Name + " next."
+		}
+		return d.report()
+	}
+	for i, s := range t.Sections {
+		if s.Source == id {
+			f.questItem(id, 1)
+			return f.place(id).Name + " • " + s.Objective
+		}
+		if s.Site == id {
+			if (s.Item == "" && f.Marks[s.Source] == 0) || (s.Item != "" && !f.take(s.Item, 1)) {
+				return "First: " + f.place(s.Source).Name
+			}
+			f.questItem(id, 1)
+			return fmt.Sprintf("%s • %s %d", s.Story, f.place(deltaLocks[i]).Name, f.deltaState().Goal[i])
+		}
+	}
+	f.questItem(id, 1)
+	f.questItem(deltaTurns, 1)
+	d := f.deltaState()
+	if d.Goal == d.Settings {
+		f.questItem(deltaFlow, 1)
+		return t.Release
+	}
+	return d.report()
+}
+
+func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
+	t := f.wild.Delta.Tale
+	local := f.wild.Delta.Sunwash.inside(f.anchor())
+	d := f.deltaState()
+	if local {
+		frame.Delta = &d
+	}
+	row := journalEntry{ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", t.XP, t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
+	dest := "sun_home"
+	switch {
+	case row.Done:
+		row.Description = t.Ending
+		row.Progress = "Complete"
+	case d.Flowing:
+		dest = "sun_gate"
+		row.Description = t.Release
+		row.Progress = "Final grate"
+		row.Objective = "Defeat " + f.wild.Foes[t.Guardian].Name
+		row.Ready = f.Marks["guardian:"+t.Guardian] > 0
+		if row.Ready {
+			row.Objective = f.place(dest).Name
+		}
+	case d.ready():
+		dest = "sun_heart"
+		row.Progress = "Set the locks"
+		row.Description = t.Instructions + "\n" + d.report() + "\nConsult the master gauge for a hint."
+		row.Objective = d.report()
+		if next := d.hint(); next >= 0 && f.Marks[deltaTurns] >= 5 {
+			dest = deltaLocks[next]
+		}
+	case f.Marks[deltaStart] > 0:
+		row.Description = t.Request
+		n := 0
+		for i, s := range t.Sections {
+			if d.Fixed[i] {
+				n++
+				row.Description += "\n" + s.Story
+				continue
+			}
+			if dest != "sun_home" {
+				continue
+			}
+			dest = s.Site
+			row.Objective = s.Objective
+			if s.Item == "" && f.Marks[s.Source] == 0 || s.Item != "" && f.count(s.Item) == 0 {
+				dest = s.Source
+				row.Objective = f.place(dest).Name
+				if s.Item != "" {
+					row.Objective = "Gather " + row.Objective
+				}
+			}
+		}
+		row.Progress = fmt.Sprintf("%d / 3 intakes", n)
+	default:
+		row.Objective = "Find Fen at Saffron Quay"
+	}
+	if !row.Done {
+		if !inside {
+			dest = "roads"
+			row.Objective = "Board the Far Roads ferry"
+		} else if !local && f.anchor().Z < f.place("sun_road").Z {
+			dest = "sun_road"
+			row.Objective = "Take the Sunwash passage at Cloudbreak"
+		}
+		row.Action = "use:" + dest
+		row.Label = f.place(dest).Name
+	}
+	if local && !row.Done {
+		frame.Quests = append([]journalEntry{row}, frame.Quests...)
+	} else {
+		frame.Quests = append(frame.Quests, row)
+	}
+}

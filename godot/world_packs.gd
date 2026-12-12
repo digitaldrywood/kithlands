@@ -63,6 +63,13 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 			if absf(land.x - at.x) < 48:
 				return land.id
 	elif map.has("wilderness") and absf(at.z - map.wilderness.z) < map.wilderness.d / 2:
+		# Saves can load directly inside the delta. Mount its shared kit first.
+		if (
+			map.has("sunwash")
+			and at.z >= map.sunwash.z - map.sunwash.d / 2 - 18
+			and FileAccess.file_exists("res://homelands/frontier.scn")
+		):
+			return "sunwash"
 		return "frontier"
 	elif map.has("frontier"):
 		var bounds: Dictionary = map.frontier
@@ -81,7 +88,7 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 	started = Time.get_ticks_msec()
 	if _mount():
 		print("Landscape ", key, " cache ", Time.get_ticks_msec() - started, " ms")
-		return false
+		return waiting(data, world) if key == "frontier" else false
 	# Don't send additional movement or discard an event while awaiting a pack.
 	pending = data
 	game.link.set_process(false)
@@ -111,6 +118,8 @@ func _download() -> void:
 	var title: String = pending.get("story", {}).get("name", "")
 	if key == "frontier":
 		title = "Loading the outer lands"
+	if key == "sunwash":
+		title = "Following the river to Sunwash"
 	if title.is_empty():
 		title = "Opening the trail"
 	message.text = "%s  ·  %d KB" % [title, ceili(bar.max_value / 1000)]
