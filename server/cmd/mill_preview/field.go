@@ -336,7 +336,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.Leader = *c.Leader
 		delete(f.posts, f.Lineup[f.Leader])
-		f.path = nil
+		f.resumeMarch()
 	}
 	if c.Order != nil {
 		f.command(*c.Order)

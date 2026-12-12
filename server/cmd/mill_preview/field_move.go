@@ -49,7 +49,13 @@ func (f *fieldSession) move(dt float64) {
 		if f.Progress.HP[i] == 0 {
 			continue
 		}
-		if i == tank || f.meleeDPS(i) {
+		_, plan := f.plan(i)
+		if plan.Evade {
+			wing := side.mul(float64(2*j - 3))
+			f.Members[i] = f.mobileStep(i, j, wing, dt*5.65)
+			continue
+		}
+		if f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i) {
 			reach := 2.85
 			if f.meleeDPS(i) {
 				reach = 5.0

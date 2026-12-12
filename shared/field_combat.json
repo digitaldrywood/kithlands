@@ -21,17 +21,20 @@
     "Tank":[
       {"label":"Manual","detail":"Use the action bar to activate skills."},
       {"label":"Sentinel","detail":"Interrupt casts. Guard during windups or below 65% health.","moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"guard","trigger":"threat","threshold":65}]},
-      {"label":"Vanguard","detail":"Interrupt casts and strike in reach. Save 12 mana for defense.","moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"slash","trigger":"strike","reserve":12}]}
+      {"label":"Vanguard","detail":"Interrupt casts and strike in reach. Save 12 mana for defense.","moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"slash","trigger":"strike","reserve":12}]},
+      {"label":"Outrider","detail":"Close to melee, evade and interrupt. Guard on casts or below 45%.","evade":true,"moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"guard","trigger":"threat","threshold":45}]}
     ],
     "DPS":[
       {"label":"Manual","detail":"Use the action bar to activate skills."},
       {"label":"Measured","detail":"Use the class strike while keeping 35 mana in reserve.","moves":[{"skill":"spark","trigger":"strike","reserve":35}]},
-      {"label":"Burst","detail":"Use the class strike as soon as it is ready.","moves":[{"skill":"spark","trigger":"strike"}]}
+      {"label":"Burst","detail":"Use the class strike as soon as it is ready.","moves":[{"skill":"spark","trigger":"strike"}]},
+      {"label":"Skirmish","detail":"Evade blasts and strike in range, keeping 25 mana.","evade":true,"moves":[{"skill":"spark","trigger":"strike","reserve":25}]}
     ],
     "Healer":[
       {"label":"Manual","detail":"Use the action bar to activate skills."},
       {"label":"Rescue","detail":"Use the healing skill when an ally drops to 45% health.","moves":[{"skill":"mend","trigger":"injury","threshold":45}]},
-      {"label":"Sustain","detail":"Use the healing skill when an ally drops to 80% health.","moves":[{"skill":"mend","trigger":"injury","threshold":80}]}
+      {"label":"Sustain","detail":"Use the healing skill when an ally drops to 80% health.","moves":[{"skill":"mend","trigger":"injury","threshold":80}]},
+      {"label":"Lifeline","critical":40,"detail":"Evade and heal below 70%. Prioritize allies under 40%.","evade":true,"moves":[{"skill":"mend","trigger":"injury","threshold":70}]}
     ]
   },
   "apprentice_level":2,

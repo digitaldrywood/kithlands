@@ -454,7 +454,7 @@ func (f *fieldSession) castMend(level int) {
 		return
 	}
 	if !f.signatures() {
-		if target := f.injured(f.Progress); target >= 0 {
+		if target := f.triage(i); target >= 0 {
 			amount := 10 + level
 			if level >= f.rules.ApprenticeLevel {
 				trait := f.hero(f.Lineup[i]).Trait

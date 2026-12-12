@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared", "fieldwork", "crossing"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "prepared", "fieldwork", "crossing"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -44,6 +44,7 @@ type pilgrimage struct {
 	bytes       int64
 	load, write time.Duration
 	previous    float64
+	mobile      bool
 	prepared    bool
 	retry       bool
 	tempest     bool
@@ -96,7 +97,8 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	}
 	p := &pilgrimage{
 		tempest:  strings.HasPrefix(mode, "tempest"),
-		prepared: mode == "tempest" || mode == "prepared",
+		mobile:   mode == "tempest-mobile",
+		prepared: mode == "tempest-mobile" || mode == "tempest" || mode == "prepared",
 		retry:    mode == "tempest-retry",
 		manual:   mode == "manual",
 		campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
@@ -305,6 +307,19 @@ func (p *pilgrimage) orders() {
 			continue
 		}
 		id := p.f.Lineup[i]
+		if p.mobile {
+			for range p.f.rules.Tactics[p.f.Company[i].Role] {
+				if _, plan := p.f.plan(i); plan.Evade {
+					break
+				}
+				p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Hero: id, Mode: "tactics"}})
+				p.ticks++
+				p.actions++
+			}
+			if _, plan := p.f.plan(i); !plan.Evade {
+				p.fail("no mobile plan for " + id)
+			}
+		}
 		if !p.manual && p.f.Doctrine[id] == 0 {
 			p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Hero: id, Mode: "tactics"}})
 			p.ticks++

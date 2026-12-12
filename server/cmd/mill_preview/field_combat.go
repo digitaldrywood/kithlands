@@ -45,9 +45,9 @@ func (f *fieldSession) selectTarget(id string) {
 // Keep target and cooldown hints separate from hard locks. The player can
 // still cycle to a new target while an ability is waiting for one.
 func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
-	return f.readinessAt(s, f.foe(f.Target))
+	return f.readinessAt(s, f.foe(f.Target), false)
 }
-func (f *fieldSession) readinessAt(s fieldSkill, target *foeState) fieldSkill {
+func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
 	s.MinParty = max(s.MinParty, 1)
 	s.Remaining = f.Cooldowns[s.ID]
 	if s.ShortName == "" {
@@ -80,7 +80,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState) fieldSkill {
 		switch {
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
-		case f.Casting.Remaining > 0 || f.Support[s.Owner].Remaining > 0:
+		case f.Support[s.Owner].Remaining > 0 || f.Casting.Remaining > 0 && (!assistant || f.ability(f.tacticSkill(f.CastID)).Owner == s.Owner):
 			s.Reason = "Finish casting first."
 		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
 			s.Reason = "Everyone is healthy."
@@ -587,7 +587,7 @@ func (f *fieldSession) fight(dt float64) {
 		role := f.roleOrder(f.Company[i].Role)
 		target := f.priorityTarget(i, target)
 		if role == healer {
-			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
+			if ally := f.triage(i); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
 				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7

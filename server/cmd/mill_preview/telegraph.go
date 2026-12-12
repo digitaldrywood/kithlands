@@ -8,7 +8,7 @@ func (f *fieldSession) insideImpact(i int, center point, radius float64) bool {
 func (f *fieldSession) forecast(frame *fieldFrame) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if !e.Chasing || e.HP <= 0 || e.Remaining <= 0 || e.Radius <= 0 || e.Stun > 0 {
+		if !liveBlast(e) {
 			continue
 		}
 		for j := range frame.Party {

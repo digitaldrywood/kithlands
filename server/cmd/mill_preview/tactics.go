@@ -5,9 +5,11 @@ import "fmt"
 // Roles use authored decision lists. The leader always has direct control.
 // A companion consumes exactly the mana and cooldown shown on the action bar.
 type tacticPlan struct {
-	Label  string       `json:"label"`
-	Detail string       `json:"detail"`
-	Moves  []tacticMove `json:"moves,omitempty"`
+	Critical int          `json:"critical,omitempty"`
+	Evade    bool         `json:"evade,omitempty"`
+	Label    string       `json:"label"`
+	Detail   string       `json:"detail"`
+	Moves    []tacticMove `json:"moves,omitempty"`
 }
 type tacticMove struct {
 	Skill     string
@@ -29,10 +31,13 @@ type tacticCard struct {
 func (f *fieldSession) checkTactics() error {
 	for role, h := range f.heroes[:enemyID] {
 		plans := f.rules.Tactics[h.Role]
-		if len(plans) < 2 || len(plans[0].Moves) > 0 {
+		if len(plans) < 2 || len(plans[0].Moves) > 0 || plans[0].Evade {
 			return fmt.Errorf("invalid manual tactics for %s", h.Role)
 		}
 		for j, plan := range plans {
+			if plan.Critical < 0 || plan.Critical > 100 || plan.Critical > 0 && (role != healer || j == 0) {
+				return fmt.Errorf("invalid triage threshold for %s", h.Role)
+			}
 			if plan.Label == "" || plan.Detail == "" || (j > 0 && len(plan.Moves) == 0) {
 				return fmt.Errorf("empty tactic for %s", h.Role)
 			}
@@ -108,12 +113,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
 func (f *fieldSession) assist(dt float64, focus *foeState) {
 	for i := range enemyID {
 		queued := &f.Support[i]
-		if i >= f.Progress.Size || i == f.Leader || f.Progress.HP[i] <= 0 {
-			*queued = supportCast{}
-			continue
-		}
-		mode, plan := f.plan(i)
-		if mode == 0 || f.Progress.Size < 2 {
+		if i >= f.Progress.Size || f.Progress.HP[i] <= 0 {
 			*queued = supportCast{}
 			continue
 		}
@@ -132,7 +132,9 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			}
 			continue
 		}
-		if focus == nil || !focus.Chasing {
+		// A paid cast belongs to the hero, even across a change of leader or plan.
+		mode, plan := f.plan(i)
+		if i == f.Leader || mode == 0 || f.Progress.Size < 2 || focus == nil || !focus.Chasing {
 			continue
 		}
 		target := f.priorityTarget(i, focus)
@@ -143,7 +145,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if f.Cooldowns[m.Skill] > 0 || !f.shouldAssist(m, target) {
 				continue
 			}
-			skill := f.readinessAt(f.ability(f.tacticSkill(m.Skill)), target)
+			skill := f.readinessAt(f.ability(f.tacticSkill(m.Skill)), target, true)
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
@@ -158,4 +160,22 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			break
 		}
 	}
+}
+
+// Rescue the ally with the least health left before repairing the biggest
+// absolute deficit. The usual rule still applies to potion use and other plans.
+func (f *fieldSession) triage(i int) int {
+	if _, plan := f.plan(i); i != f.Leader && plan.Critical > 0 {
+		worst, remaining, capacity := -1, plan.Critical, 100
+		for n := range f.Progress.Size {
+			hp, maxHP := f.Progress.HP[n], f.member(f.Progress, n).MaxHP
+			if hp > 0 && hp*capacity < remaining*maxHP {
+				worst, remaining, capacity = n, hp, maxHP
+			}
+		}
+		if worst >= 0 {
+			return worst
+		}
+	}
+	return f.injured(f.Progress)
 }

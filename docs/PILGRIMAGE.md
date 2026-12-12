@@ -183,3 +183,23 @@ The journal offers this journey as soon as three heroes can travel together. The
 | 7331 | 217.2 | 8 | 37% | 6 | 271 |
 
 Both groups started at level four with 94 gold. Neither suffered a down. Combat around the three-phase collector took 31–32 simulated seconds. Tests cover all six puzzle permutations, formation and leader gates, pre-expansion saves without the patrol, duplicate rewards and both directions of both shortcuts. The standard 2048 pilgrimage also returned from its third contracts with 293 encounters and 20 cold reloads.
+
+## Mobile companion plans
+
+Open **Party orders** with T or its touch button. Cycle a follower's Skills button to **Outrider** (tank), **Skirmish** (damage) or **Lifeline** (healing). Each is optional. The leader stays under player control. Hold here and Set position override evasion until cancelled. Changing leaders recalculates a march from the new leader's position. Skills already paid for finish even when their caster takes the lead.
+
+Mobile followers try to walk out of incoming blasts, wait outside a dangerous formation slot and then rejoin. A wall, short warning or explicit hold can still cost health. Melee followers may intercept nearby active enemies without pulling neutral groups. Lifeline puts living allies below 40% health first when choosing an individual heal. At higher levels the class healing skill can cover the party.
+
+Run from `server` to compare the mobile plans against the prepared Tempest setup above. Both routes use the same refit decisions, formation and action bar driver.
+
+```sh
+go test ./cmd/mill_preview -run 'TestFormation|TestTactics|TestResumeMarch|TestCompanion|TestTempest' -count=1
+KITHLANDS_PILGRIMAGE=2048/tempest-mobile,2048/tempest,7331/tempest-mobile,7331/tempest go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout=25m
+```
+
+| Tempest route | Elapsed seconds | Combat seconds | Encounters | Lowest HP | Downs | Final gold |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2048 mobile | 5,675.0 | 1,148.9 | 294 | 60% | 0 | 7,552 |
+| 7331 mobile | 5,723.6 | 1,156.5 | 296 | 77% | 0 | 7,588 |
+
+Both runs completed three rounds of contracts, the return voyages and 20 cold reloads apiece. The prepared control on 2048 reached 1% HP and completed 291 encounters in 5,685.5 seconds. The mobile setup provided a large safety margin here. The difference includes changes to skill use and encounter timing. These measurements do not isolate the effects of movement. The lightly equipped column control still lost its first Queen encounter and recovered at camp. Separate movement tests exercise 144 pairs of overlapping blast circles against a wall, a short warning, an explicit hold and a ranged duo without a tank.

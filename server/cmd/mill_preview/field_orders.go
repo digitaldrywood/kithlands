@@ -51,6 +51,10 @@ func (f *fieldSession) command(o fieldOrder) {
 }
 
 func (f *fieldSession) priorityTarget(i int, focus *foeState) *foeState {
+	return f.priorityInReach(i, focus, false)
+}
+
+func (f *fieldSession) priorityInReach(i int, focus *foeState, advance bool) *foeState {
 	mode := f.Priorities[f.Lineup[i]]
 	if mode != "nearest" && mode != "caster" && mode != "wounded" {
 		return focus
@@ -67,7 +71,11 @@ func (f *fieldSession) priorityTarget(i int, focus *foeState) *foeState {
 		if d > 8 || !f.mesh.clear(here, e.point) {
 			continue
 		}
-		if (f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i)) && d > 2.55 {
+		if advance {
+			if !f.canIntercept(e) {
+				continue
+			}
+		} else if (f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i)) && d > 2.55 {
 			continue
 		}
 		cost := d
