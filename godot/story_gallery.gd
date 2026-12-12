@@ -14,6 +14,15 @@ static func capture(tour, game, id: String) -> void:
 		if node.visible:
 			hidden.append(node)
 			node.hide()
+	for site in game.region.prologues[id].hollows:
+		if not site.id.begins_with("byway_"):
+			continue
+		var prop: MeshInstance3D = game.region.harvest[site.id]
+		var target := prop.global_position + Vector3.UP * .36
+		camera.position = target + Vector3(-3.4, 5.6, 7.3)
+		camera.look_at(target)
+		await tour.pause(.28)
+		await tour.shot(id + "-byway")
 	for site in game.region.prologues[id].evidence:
 		if site.prop == "trail":
 			continue

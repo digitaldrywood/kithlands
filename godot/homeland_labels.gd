@@ -13,6 +13,7 @@ static func draw(chart, used: Array[Rect2]) -> void:
 		if not (
 			"_terrace_" in id
 			or "_landing_" in id
+			or area.get("trail_label", false)
 			or id.ends_with("_hall")
 			or id.ends_with("_gallery")
 		):

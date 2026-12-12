@@ -342,3 +342,7 @@ In **Party orders**, choose the current leader's portrait to see the **Whole par
 Open the sliders on the round map. Choose **Wide** to scout, **Normal** for travel or **Close** to separate icons in town. **Clear** hides the ground and keeps markers visible. Settings also lets you change the size of the entire compass. The full atlas keeps its original scale.
 
 Use **Quest bearing** for the selected objective and **Party members** to locate allies. **Monster tracks** requires a Pine Hunter. Turn on **Gathering filters** and select a trade you have learned to see search areas. Find the plant or deposit itself by sight.
+
+### Take a second route through the hollows
+
+Look along the outer rim of the full map for two named trails. One holds a harvest and a relic that teaches a crafting bonus. The other loops back toward town with a second harvest on the way. Each patch recovers independently. The place names stay on the atlas with tracking off, while finding the harvest is up to you. In Glasshouse Hollow, follow The Nautilus to the Pearling Shelf. In Ashfall Orchard, follow Sulfur Flume north from the refuge.

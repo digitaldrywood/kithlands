@@ -11,13 +11,21 @@ type hollowLesson struct {
 	chest, source       string
 }
 
+type hollowBranch struct {
+	Name, Source string
+	Start, End   int
+	Via          [][2]float64
+}
+
 type hollowPlan struct {
+	Branch              hollowBranch
 	Lesson              hollowLesson
 	Name, Cache, Source string
 	Stop                int
 	Path                [][2]float64
 }
 
+func branchNode(id string) string  { return "byway_" + id }
 func hollowNode(id string) string  { return "upland_" + id }
 func hollowChest(id string) string { return "relic_" + id }
 
@@ -29,11 +37,33 @@ func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.
 	if h.Name == "" || h.Cache == "" || h.Stop <= 0 || h.Stop >= len(h.Path)-1 || (plant.Kind != "gather" && plant.Kind != "herbs") {
 		return fmt.Errorf("invalid hollow in %s", d.ID)
 	}
+	b := h.Branch
+	deposit := f.place(b.Source)
+	if b.Name == "" || b.Start < 0 || b.Start >= len(d.Points) || b.End < 1 || b.End >= len(h.Path) ||
+		len(b.Via) < 2 || b.Source == h.Source || (deposit.Kind != "mine" && deposit.Kind != "gather" && deposit.Kind != "herbs") {
+		return fmt.Errorf("invalid hollow branch in %s", d.ID)
+	}
+	name := h.Name
 	n := 0
-	floor := func(p point, w, depth float64) {
-		a, _ := json.Marshal(map[string]any{"story": d.ID, "name": h.Name, "id": fmt.Sprintf("%s_trail_hollow_%d", d.ID, n), "x": p.X, "z": p.Z, "w": w, "d": depth})
+	floor := func(p point, w, depth float64, landmark bool) {
+		area := map[string]any{
+			"story": d.ID, "name": name, "id": fmt.Sprintf("%s_trail_hollow_%d", d.ID, n),
+			"x": p.X, "z": p.Z, "w": w, "d": depth,
+		}
+		if landmark {
+			area["trail_label"] = true
+		}
+		a, _ := json.Marshal(area)
 		*areas = append(*areas, a)
 		n++
+	}
+	connect := func(last, p point) {
+		delta := p.sub(last)
+		steps := int(math.Ceil(max(math.Abs(delta.X), math.Abs(delta.Z)) / 3))
+		for j := range steps {
+			q := last.add(delta.mul(float64(j) / float64(steps)))
+			floor(point{math.Round(q.X), math.Round(q.Z)}, 5, 5, false)
+		}
 	}
 	var last point
 	for i, v := range h.Path {
@@ -42,26 +72,43 @@ func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.
 		}
 		p := center.add(point{v[0], v[1]})
 		if i > 0 {
-			delta := p.sub(last)
-			steps := int(math.Ceil(max(math.Abs(delta.X), math.Abs(delta.Z)) / 3))
-			for j := range steps {
-				q := last.add(delta.mul(float64(j) / float64(steps)))
-				floor(point{math.Round(q.X), math.Round(q.Z)}, 5, 5)
-			}
+			connect(last, p)
 		}
 		if i == h.Stop || i == len(h.Path)-1 {
 			id, name, kind, model := hollowNode(d.ID), plant.Name, plant.Kind, h.Source
 			if i == h.Stop {
-				floor(p, 8, 7)
+				floor(p, 8, 7, true)
 			} else {
 				id, name, kind, model = hollowChest(d.ID), h.Cache, "chest", "Cache"
-				floor(p, 9, 6)
+				floor(p, 9, 6, false)
 			}
 			site, _ := json.Marshal(map[string]any{"story": d.ID, "id": id, "name": name, "kind": kind, "hollow": model, "x": p.X, "z": p.Z})
 			*sites = append(*sites, site)
 		}
 		last = p
 	}
+	// Keep the original rooms and chest in place for existing saves.
+	// Append the second approach so old terrain identifiers remain stable.
+	name = b.Name
+	last = center.add(d.Points[b.Start])
+	for i, v := range b.Via {
+		if math.Abs(v[0]) > 38 || math.Abs(v[1]) > 68 || v[1]*d.Detour.Stops[0].Z >= 0 {
+			return fmt.Errorf("branch leaves %s", d.ID)
+		}
+		p := center.add(point{v[0], v[1]})
+		connect(last, p)
+		if i == len(b.Via)/2 {
+			floor(p, 9, 8, true)
+			s, err := json.Marshal(map[string]any{"story": d.ID, "id": branchNode(d.ID), "name": deposit.Name, "kind": deposit.Kind, "hollow": b.Source, "x": p.X, "z": p.Z})
+			if err != nil {
+				return err
+			}
+			*sites = append(*sites, s)
+		}
+		last = p
+	}
+	end := h.Path[b.End]
+	connect(last, center.add(point{end[0], end[1]}))
 	return nil
 }
 
@@ -79,6 +126,11 @@ func (f *fieldSession) checkHollows() error {
 			return fmt.Errorf("unknown hollow harvest for %s", d.ID)
 		}
 		f.economy.Nodes[hollowNode(d.ID)] = node
+		branch, ok := f.economy.Nodes[d.Detour.Hollow.Branch.Source]
+		if !ok {
+			return fmt.Errorf("unknown branch resource in %s", d.ID)
+		}
+		f.economy.Nodes[branchNode(d.ID)] = branch
 	}
 	return nil
 }

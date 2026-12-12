@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -153,4 +154,42 @@ func TestHollowLessonValidation(t *testing.T) {
 		return
 	}
 	t.Fatal("needs nonlocal recipe")
+}
+
+func TestHollowBranches(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			c := campaign{t: t, f: fresh(t), low: 100}
+			c.tick("story:" + d.ID)
+			f := c.f
+			h := d.Detour.Hollow
+			b := h.Branch
+			id := branchNode(d.ID)
+			center := d.Start.sub(d.Points[0]).add(point{1, 0})
+			last := center.add(d.Points[b.Start])
+			for _, v := range append(slices.Clone(b.Via), h.Path[b.End]) {
+				end := center.add(point{v[0], v[1]})
+				if !f.mesh.clear(last, end) {
+					t.Fatalf("broken branch at %v to %v", last, end)
+				}
+				last = end
+			}
+			c.visit(id)
+			if f.Refill[id] <= f.Elapsed || f.Refill[b.Source] != 0 || f.Refill[hollowNode(d.ID)] != 0 || f.Refill[hollowChest(d.ID)] != 0 {
+				c.fail("unexpected branch harvest or shared cooldown")
+			}
+			save := filepath.Join(t.TempDir(), "branch.json")
+			if err := f.save(save); err != nil {
+				t.Fatal(err)
+			}
+			resumed, err := testGame(t).newField(fieldShared, save)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resumed.Refill[id] != f.Refill[id] || resumed.Refill[b.Source] != 0 {
+				t.Fatal("lost branch harvest on reload")
+			}
+			t.Logf("%s %s via %.1fm", b.Name, f.place(id).Name, c.walked)
+		})
+	}
 }

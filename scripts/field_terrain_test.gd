@@ -97,8 +97,21 @@ func run() -> void:
 		chapter.hollows = world.sites.filter(
 			func(site): return site.get("story") == origin.id and site.has("hollow")
 		)
-		if chapter.hollows.size() != 2:
-			push_error(origin.id + " missing hollow")
+		var stops: Array = chapter.hollows.map(func(site): return site.id)
+		var missing_mesh := false
+		for site in chapter.hollows:
+			if not region.library.has(site.hollow):
+				missing_mesh = true
+				push_error("Missing harvest mesh for " + site.id + " (" + site.hollow + ")")
+				failed = true
+		if (
+			stops.size() != 3
+			or not stops.has("byway_" + origin.id)
+			or not stops.has("upland_" + origin.id)
+			or not stops.has("relic_" + origin.id)
+			or missing_mesh
+		):
+			push_error(origin.id + " missing harvest, branch or chest")
 			failed = true
 		else:
 			var nearby: Array[Vector2] = []

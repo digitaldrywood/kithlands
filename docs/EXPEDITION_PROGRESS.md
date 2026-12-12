@@ -114,3 +114,11 @@ Packaged build prior to compass zoom and delayed contact feedback. FIELD_PORT=19
 ### Region and equipment gallery
 
 Run `python3 scripts/expedition_gallery.py client/tmp/campaign-art-1797095330971 client/tmp/company-classes-1797095472162` with this run’s local proof prefixes. The first is the Mac app journey, the second a fresh Chrome creator pass. In client/tmp/company-gallery-kf9pi4po/index.html Chrome decoded 54 images and opened the original Pine Hunter screenshot. Inspected the gallery view in client/tmp/gallery-qa-1797095594709-index.png, all nine maps, arrival and orbit contact sheets and the Alden trio. The full atlas shows repeated corridor shapes in several regions. Rook, Fenn and Sol have very different scenery but more work is needed to differentiate their travel layouts.
+
+### Nine alternate approaches
+
+All nine hidden areas now have two approaches, with a separate harvest on each. Original treasure IDs, rooms and drops are unchanged. The first 3D check found that the mint on Moonwell Walk lacked a standalone model. The revised route grows sage. Three turns clipped stage scenery near the treasure and now pass around it. Field terrain validation checks mesh availability and both harvests as well as the original chest.
+
+- `go test . -run 'Test(Homeland|Hollow|Crosscut|Detour|PresentationPreferences)' -count=1` passed from server/cmd/mill_preview, as did the final `go test . -run 'TestHollow|TestHomelandHollows' -count=1` including independent timers and save recovery.
+- `godot --headless --path client/tmp/expedition-19540/game --script "$PWD/scripts/field_terrain_test.gd" -- /Users/corylanou/.codex/worktrees/oldmill/kithlands/client/tmp/byways-1797095831386-final-frame.json` passed 291,661 floor and slope checks, 36,522 paving faces, 22 bridges and 26 wayside clues.
+- FIELD_SHORT=1 FIELD_OBJECTS=1 FIELD_ORBIT=1 in a fresh founder QA process completed all nine, exit 0. Inspected the nine byway views and nine maps in client/tmp/outlands-1797096009799-*.png. Revised local gallery in client/tmp/company-gallery-plrz7zlw/index.html.
