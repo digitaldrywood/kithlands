@@ -324,7 +324,9 @@ void fragment(){
 			ROUGHNESS=.81-.14*tips-.36*sheen;
 			SPECULAR=.22;
 		}
-	} else if(!lava && !pool && (ground || habitat>0)){
+	} else if(!lava && !pool && habitat!=5 && (ground || habitat>0)){
+		// Submerged sand has its own bed and shell relief below. Stacking
+		// the upland gravel on it obscures the sand and costs two taps.
 		vec4 relief=texture(moraine,p*.32);
 		float cover=0.;
 		if(habitat==1 || habitat==3 || habitat==7){
@@ -344,7 +346,7 @@ void fragment(){
 		}
 		if(habitat>0){
 			// Fines collect in the hollows between larger stones. The same
-			// mask follows damp earth, sand, basalt and frost to the verge.
+			// mask follows damp earth, basalt and frost to the verge.
 			vec4 fines=texture(lithic,position.xz*1.17+stain*.051);
 			float wear=(.31+.69*UV.x)*(1.-cover);
 			relief.rg+=(fines.rg-.5)*.52*wear;
@@ -470,28 +472,31 @@ void fragment(){
 			float band=texture(geology,uv.yx*.72-warp-drift*.78+lens.yx).a;
 			float caustic=pow(min(1.,.92*ray+.87*band),2.);
 			float pool_light=smoothstep(.22,.75,texture(grain,bed*.042+drift*.23).r+.07*(sand.b-.5));
-			float ripples=sin(dot(bed,vec2(3.,10.))+sand.b*9.+stain*3.);
-			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail);
+			// The current has swept the travelled channel smooth. Low ridges
+			// curve with the bed instead of following the gravel texture.
+			float channel=smoothstep(-.2,1.02,UV.x+.46*(sand.b-.5)+.38*(stain-.5));
+			float ripples=sin(dot(bed,vec2(3.,10.))+sand.b*6.+stain*1.2);
+			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail)*(1.-.59*channel);
 			float trench=smoothstep(.19,1.95,-UV.y);
-			vec3 silt=ALBEDO*vec3(.94,.87,.79)*(.86+.12*light+.032*ripples);
+			vec3 silt=ALBEDO*vec3(.63,.65,.64)*(.92+.08*light+.023*ripples);
 			vec3 shelf=vec3(.018,.108,.143)*(.42+fleck)*(1.-.7*cut);
 			// Strong currents expose the reef face. Accumulated pale coral
 			// fragments gather along the shallower edge of the cut.
 			vec4 face=texture(cleft,bed*.17+warp);
 			vec4 chips=texture(lithic,bed*1.32+warp*.24);
 			float outcrop=smoothstep(.49,.83,ridge+.35*(face.b-.8)-.31*UV.x);
-			float rubble=smoothstep(.12,.45,ridge)*(1.-outcrop)*(1.-trench);
+			float rubble=smoothstep(.12,.45,ridge)*(1.-outcrop)*(1.-trench)*(1.-.86*channel);
 			float shell=rubble*smoothstep(.57,.86,chips.a+.34*(stain-.5));
 			shelf*=mix(1.,face.b*(.67+face.a),outcrop);
 			vec2 slope=mix((sand.rg-.5)*.44,(face.rg-.5)*1.42,outcrop);
 			slope+=(chips.rg-.5)*rubble*.84;
 			NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
-			AO*=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble);
+			AO=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble);
 			ROUGHNESS=mix(.84,face.a,outcrop);
 			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
 			ALBEDO=mix(ALBEDO,vec3(.57,.29,.19)*chips.b,shell*.68);
-			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78);
+			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78)*(1.-.44*channel);
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);
 			ROUGHNESS = mix(.88,.18,ice);
