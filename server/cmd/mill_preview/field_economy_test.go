@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -171,5 +173,31 @@ func TestRecipeReadinessTracksCraftingCommand(t *testing.T) {
 	check(false, false)
 	if f.Progress.Weave != 1 {
 		t.Fatal("craft action did not consume supplies")
+	}
+}
+
+func TestWeaveSheetAcrossHandoff(t *testing.T) {
+	f := marchingTrio(t)
+	f.warp(f.place("bench").point)
+	before := f.frame(true).Party
+	f.Leader = 2
+	for rank := 1; rank <= maxWeave+1; rank++ {
+		f.give("mint", 1)
+		f.give("flax", 1)
+		v := pulse(f, fieldCommand{Action: "make:coat"})
+		first := v.Party[0]
+		amount := min(rank, maxWeave)
+		if first.Power-before[0].Power != 2*amount || first.Armor-before[0].Armor != amount || first.StarterWeapon == "" || first.StarterArmor == "" || !strings.Contains(first.Reinforcement, fmt.Sprintf("%s +%d", f.Craft, amount)) {
+			t.Fatalf("rank %d sheet %s, power %d, armor %d, message %q", rank, first.Reinforcement, first.Power, first.Armor, v.Message)
+		}
+		if strings.Contains(v.Message, first.Name+" • "+f.Craft) != (rank <= maxWeave) {
+			t.Fatalf("rank %d message %q", rank, v.Message)
+		}
+		for i, m := range v.Party[1:] {
+			if m.Reinforcement != "" || m.Power != before[i+1].Power || m.Armor != before[i+1].Armor {
+				t.Fatal("reinforcement transferred on handoff", m.Name)
+			}
+		}
+		f.Leader = 0
 	}
 }

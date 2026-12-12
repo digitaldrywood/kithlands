@@ -726,8 +726,12 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
+		previous := s.Weave
 		if _, ok := f.apply(s, "craft"); !ok {
 			return false
+		}
+		if s.Weave > previous {
+			s.Message = fmt.Sprintf("%s • %s +%d reinforcement (+2 power, +1 armor) • %s", f.Company[tank].Name, f.Craft, s.Weave, f.data.ConsumableByID(f.Potion).Name)
 		}
 	} else {
 		for key, n := range r.Needs {

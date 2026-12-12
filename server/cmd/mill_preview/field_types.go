@@ -128,22 +128,24 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
-	Impact       float64    `json:"impact,omitempty"`
-	Tactic       tacticCard `json:"tactic"`
-	Level        int        `json:"level"`
-	VeteranXP    int        `json:"veteran_xp,omitempty"`
-	VeteranNext  int        `json:"veteran_next,omitempty"`
-	Priority     string     `json:"priority"`
-	Post         *point     `json:"post,omitempty"`
-	Appearance   string     `json:"appearance,omitempty"`
-	Headwear     string     `json:"headwear,omitempty"`
-	HeroID       string     `json:"hero_id"`
-	Power        int        `json:"power"`
-	Armor        int        `json:"armor"`
-	StarterArmor string     `json:"starter_armor"`
-	StarterProp  string     `json:"starter_prop"`
-	ArmorType    string     `json:"armor_type"`
-	ClassName    string     `json:"class_name"`
+	Reinforcement string     `json:"reinforcement,omitempty"`
+	StarterWeapon string     `json:"starter_weapon,omitempty"`
+	Impact        float64    `json:"impact,omitempty"`
+	Tactic        tacticCard `json:"tactic"`
+	Level         int        `json:"level"`
+	VeteranXP     int        `json:"veteran_xp,omitempty"`
+	VeteranNext   int        `json:"veteran_next,omitempty"`
+	Priority      string     `json:"priority"`
+	Post          *point     `json:"post,omitempty"`
+	Appearance    string     `json:"appearance,omitempty"`
+	Headwear      string     `json:"headwear,omitempty"`
+	HeroID        string     `json:"hero_id"`
+	Power         int        `json:"power"`
+	Armor         int        `json:"armor"`
+	StarterArmor  string     `json:"starter_armor"`
+	StarterProp   string     `json:"starter_prop"`
+	ArmorType     string     `json:"armor_type"`
+	ClassName     string     `json:"class_name"`
 	point
 	unit
 	ID      string `json:"id"`

@@ -402,6 +402,10 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title
 		v.Party[i].StarterProp = h.StarterProp
+		v.Party[i].StarterWeapon = f.economy.Regalia[h.StarterProp].Main
+		if power, armor := f.Progress.weaveBonus(i); armor > 0 {
+			v.Party[i].Reinforcement = fmt.Sprintf("%s +%d  ·  +%d power, +%d armor", f.Craft, f.Progress.Weave, power, armor)
+		}
 		v.Party[i].StarterArmor = h.StarterArmor
 		v.Party[i].ArmorType = h.ArmorType
 	}

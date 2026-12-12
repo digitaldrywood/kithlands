@@ -18,6 +18,14 @@ func (g *game) weapon(s state) string {
 	return g.data.ClassByID(g.Company[tank].Class).StartingLoadout[inventory.MainHandSlot]
 }
 
+// Weaving reinforces the first company slot, independent of who has control.
+func (s state) weaveBonus(id int) (power, armor int) {
+	if id != tank {
+		return 0, 0
+	}
+	return 2 * s.Weave, s.Weave
+}
+
 func (g *game) member(s state, id int) *combat.Combatant {
 	slot := g.Company[id]
 	class := g.data.ClassByID(slot.Class)
@@ -37,10 +45,9 @@ func (g *game) member(s state, id int) *combat.Combatant {
 		inv.Equipment[id].Loadout[key] = inventory.EquippedItemRef{ItemID: item}
 	}
 	m := combat.NewPlayer(id, c, inv, g.data)
-	if id == tank {
-		m.ArmorAbsorb += s.Weave
-		m.WeaponPower += 2 * s.Weave
-	}
+	power, armor := s.weaveBonus(id)
+	m.ArmorAbsorb += armor
+	m.WeaponPower += power
 	return m
 }
 

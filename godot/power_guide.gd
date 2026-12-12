@@ -145,9 +145,16 @@ static func sheet(
 		_mentoring(hero, lines, false)
 	lines.append("Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana])
 	lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
+	if e.get("reinforcement", ""):
+		lines.append("[color=#8de0b2]Includes " + str(e.reinforcement) + "[/color]")
+	var starter := {
+		"main_hand": e.get("starter_weapon", e.get("starter_prop", "Starting kit")),
+		"body": e.get("starter_armor", "Starting kit"),
+		"charm": "Empty",
+	}
 	for slot in ["main_hand", "body", "charm"]:
 		var item: Dictionary = equipment.call(e.role, slot)
-		var gear: String = item.get("name", "Starting kit" if slot != "charm" else "Empty")
+		var gear: String = item.get("name", starter[slot])
 		lines.append("[color=#f3ce87]%s[/color]   %s" % [slot.capitalize(), gear])
 	heritage(hero, lines)
 
