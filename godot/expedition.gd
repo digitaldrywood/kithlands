@@ -341,35 +341,11 @@ func setup_world(data: Dictionary) -> void:
 				region.add_fishing_pool(site.id, spot)
 			resources[site.id] = spot
 			continue
-		var marker := Label3D.new()
+		var marker := preload("res://field_sign.gd").new()
 		markers[site.id] = marker
+		marker.prepare(site)
 		add_child(marker)
-		marker.text = site.name
-		marker.position = Vector3(site.x, 1.5, site.z)
-		marker.no_depth_test = true
-		marker.font_size = 28
-		marker.outline_size = 8
-		marker.pixel_size = 0.0062
-		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		marker.modulate = Color("ffe2a1")
 	booted = true
-
-
-# Keep the perspective size at map distance. At conversational distance a
-# billboard can fill the view or leave a cropped fragment along a screen edge.
-func _frame_name(marker: Label3D) -> void:
-	var depth := -camera.to_local(marker.position).z
-	if depth <= camera.near:
-		marker.hide()
-		return
-	var world_height := 2.0 * depth * tan(deg_to_rad(camera.fov * .5))
-	marker.pixel_size = minf(.0062, world_height * .025 / marker.font_size)
-	var viewport_size := get_viewport().get_visible_rect().size
-	var glyph := viewport_size.y * marker.pixel_size * marker.font_size / world_height
-	var half := Vector2((.34 * marker.text.length() + .27) * glyph, glyph * .8)
-	var label := Rect2(camera.unproject_position(marker.position) - half, half * 2.)
-	if not Rect2(Vector2.ZERO, viewport_size).encloses(label):
-		marker.hide()
 
 
 func point(data: Dictionary) -> Vector3:
@@ -475,49 +451,36 @@ func receive(data: Dictionary) -> void:
 		player.channel(
 			gather, sites.get(gather, {}), helping or (leading and data.cast != "" and gather == "")
 		)
+	var tracked := preload("res://field_journal.gd").tracked(data)
+	var destination: String = tracked.get("action", "")
 	for id in markers:
-		var marker: Label3D = markers[id]
+		var marker = markers[id]
 		var site: Dictionary = sites[id]
-		marker.visible = marker.position.distance_to(hero) < 7.4
+		marker.visible = not data.combat and marker.position.distance_to(hero) < 7.4
 		if not marker.visible:
 			continue
-		if site.kind == "wild":
-			marker.visible = (
-				not data.combat
-				and (
-					site.has("to")
-					or site.prop == "npc"
-					or (site.get("crossing") and id in data.available)
-				)
-			)
-			marker.position.y = 2.65
-		elif site.kind == "frontier":
-			marker.visible = (
-				not data.combat
-				and (
+		var objective: String = ""
+		if destination == "use:" + id and not data.get("hide_objective"):
+			objective = tracked.get("objective", site.name)
+		var resident: bool = site.kind in ["npc", "merchant"] or site.get("prop") == "npc"
+		match site.kind:
+			"wild":
+				marker.visible = site.has("to") or resident or (site.get("crossing") and id in data.available)
+				marker.position.y = 2.65
+			"frontier":
+				marker.visible = (
 					id == "cf00"
 					or (data.frontier.next_site == id and not data.get("hide_objective"))
 				)
-			)
-			marker.position.y = 2.55
-		elif site.kind == "story":
-			marker.visible = id in data.available and not data.combat
-			if data.story.action == "use:" + id and not data.get("hide_objective"):
-				marker.text = data.story.objective
-				marker.modulate = Color("ffe189")
-			else:
-				marker.visible = marker.visible and site.get("prop") == "npc"
-				marker.text = site.name
-				marker.modulate = Color("ffe2a1")
-		else:
-			# Only people and mission objectives need nameplates.
-			marker.visible = site.kind in ["npc", "merchant"] and not data.combat
-		if site.kind in ["npc", "merchant"] or site.get("prop") == "npc":
+				marker.position.y = 2.55
+			"story":
+				marker.visible = id in data.available and (not objective.is_empty() or resident)
+			_:
+				marker.visible = resident or (not objective.is_empty() and id in data.available)
+		if resident:
 			marker.position.y = 2.46
-			if marker.visible:
-				_frame_name(marker)
-		if data.combat and marker.position.distance_to(hero) < 3.6:
-			marker.hide()
+		if marker.visible:
+			marker.present(camera, site, objective, hud.touch)
 	crop.visible = data.planted or data.ripe
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs

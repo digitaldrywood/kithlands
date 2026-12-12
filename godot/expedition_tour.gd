@@ -231,30 +231,85 @@ func act(frame: Dictionary) -> void:
 		return
 
 
+# Take proof after the authoritative response, even when shader compilation
+# or low frame rates delay the request. Never infer delivery from elapsed time.
+func acknowledged(id: String) -> Dictionary:
+	game.order(id)
+	for attempt in 5:
+		var frame: Dictionary = await game.link.snapshot
+		if game.link.orders.is_empty():
+			return frame
+	push_error("Delivery timeout for " + id)
+	get_tree().quit(1)
+	return {}
+
+
+func ripe_crop(plot: String) -> bool:
+	for tick in 300:
+		var crops: Array = game.state.get("crops", [])
+		if not crops.any(func(c): return c.plot == plot):
+			return false
+		if crops.any(func(c): return c.plot == plot and c.ripe):
+			return true
+		await pause(.4)
+	return false
+
+
 func adventure() -> void:
 	var road := OS.get_environment("FIELD_ADVENTURE").split(",")
 	var combat_index := 0
+	var stop_index := 0
 	var scene := ""
 	for id in road:
+		stop_index += 1
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		game.bag.handle_escape()
+		if id == "mobile":
+			for member in game.state.party:
+				if member.hero_id == game.state.party[int(game.state.leader)].hero_id:
+					continue
+				for cycle in 3:
+					game.link.intent.order = {"hero": member.hero_id, "mode": "tactics"}
+					await pause(.55)
+			game.link.intent.formation = "spread"
+			await pause(.5)
+			await key(KEY_T)
+			await pause(.4)
+			await shot("mobile")
+			await key(KEY_ESCAPE)
+			continue
+		if id == "belfry":
+			if not await belfry():
+				push_error("Belfry encounter did not resolve")
+				get_tree().quit(1)
+				return
+			continue
 		if id == "rescue":
 			await rescue()
 			continue
+		if id.begins_with("harvest:"):
+			id = id.trim_prefix("harvest:")
+			if not await ripe_crop(id):
+				push_error("No ripe crop at " + id)
+				get_tree().quit(1)
+				return
 		if ":" in id:
-			game.order(id)
-			await pause(.6)
-			await shot(id.replace(":", "-") + "-" + str(frame_number))
+			var reply := await acknowledged(id)
+			if id.begins_with("make:") and not reply.events.any(func(e): return e.kind == "craft"):
+				push_error("Craft failed for " + id + "  " + reply.message)
+				get_tree().quit(1)
+				return
+			await pause(.35)
+			await shot(id.replace(":", "-") + "-" + str(stop_index))
 			continue
 		if id == "wear":
 			for gear in game.state.inventory:
 				if gear.slot and not gear.equipped:
-					game.order("equip:" + gear.id)
-					await pause(.25)
+					await acknowledged("equip:" + gear.id)
 			await key(KEY_C)
 			await pause(.4)
-			await shot("sheet")
+			await shot("sheet-" + str(stop_index))
 			continue
 		var site: Dictionary = {}
 		for node in game.world.sites:
@@ -287,7 +342,7 @@ func adventure() -> void:
 						await shot("queen-" + scene + "-" + str(tick))
 				await act(state)
 			elif not moving:
-				game.order("use:" + id)
+				await acknowledged("use:" + id)
 				moving = true
 			elif not state.path and not state.gathering:
 				if (
@@ -302,13 +357,39 @@ func adventure() -> void:
 					moving = false
 			await pause(0.45)
 		await pause(0.75)
-		await shot("stop-" + id)
+		await shot("stop-" + id + "-" + str(stop_index))
 		if game.center.distance_to(dest) > 3 and site.kind != "dungeon":
 			push_error("Missed " + id)
 			return
 		if id == "vault_seal":
 			await pause(1)
 	print("END TOUR ", game.state.level, " ", game.state.gold, " ", game.state.message)
+
+
+func belfry() -> bool:
+	var last := ""
+	var engaged := false
+	for tick in 240:
+		var frame: Dictionary = game.state
+		for enemy in frame.enemies:
+			if enemy.kind != "boss" or absf(enemy.x - game.center.x) > 35:
+				continue
+			if enemy.hp <= 0:
+				await shot("belfry-defeated")
+				return true
+			if not engaged or (not frame.combat and not frame.path and tick % 8 == 0):
+				game.order("engage:" + enemy.id)
+				engaged = true
+			var phase := str(enemy.phase)
+			if last != phase:
+				last = phase
+				await shot("belfry-" + phase + "-" + str(tick))
+		if frame.combat:
+			await act(frame)
+		elif engaged and not frame.path and game.center.x < 150:
+			return false
+		await pause(.35)
+	return false
 
 
 # Follow the same objective command offered by the journal. Keep gathering
