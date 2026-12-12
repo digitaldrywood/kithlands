@@ -555,7 +555,7 @@ func (f *fieldSession) chainTarget(target *foeState) *foeState {
 	return nil
 }
 
-func (f *fieldSession) castSpark(target *foeState, level int) {
+func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	i := f.roleIndex(striker)
 	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
 		return
@@ -573,10 +573,22 @@ func (f *fieldSession) castSpark(target *foeState, level int) {
 			target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
 		}
 	}
+	// Select the plan before a lethal primary hit can end Boss mode.
+	// The original target is paid for, but a bounce can find a new add
+	// during the cast. Check the actual second target at impact.
+	var profile tacticProfile
+	var custom bool
+	if automatic && signature && trait == "chain" {
+		profile, custom = f.activeProfile(i)
+	}
 	f.hit(target, i, f.sparkPower(i, target, level), "spark")
 	if signature && trait == "chain" {
 		if other := f.chainTarget(target); other != nil {
-			f.hit(other, i, 15+level*2, "spark")
+			power := 15 + level*2
+			if custom && (!profile.Damage || !f.threatSafe(i, profile, other, power, "spark")) {
+				return
+			}
+			f.hit(other, i, power, "spark")
 		}
 	}
 }

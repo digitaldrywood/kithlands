@@ -188,7 +188,7 @@ func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic
 		}
 	case "spark":
 		if i := f.roleIndex(striker); i >= 0 {
-			f.castSpark(target, f.heroLevel(f.Lineup[i]))
+			f.castSpark(target, f.heroLevel(f.Lineup[i]), automatic)
 		}
 	case "slash":
 		f.castSlash(target)
@@ -736,12 +736,17 @@ func (f *fieldSession) fight(dt float64) {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)
+		// A manual Mend can belong to a companion. Like a support
+		// channel, it occupies that healer until the paid cast resolves.
+		if role == healer && f.CastID == "mend" && f.Casting.Remaining > 0 {
+			continue
+		}
 		target := f.priorityTarget(i, target)
 		canHit := target != nil && target.HP > 0 && target.Chasing && target.dist(f.Members[i]) < f.attackReach(i) && f.mesh.clear(f.Members[i], target.point)
 		profile, custom := f.activeProfile(i)
 		custom = custom && i != f.Leader
 		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, canHit) {
-			if ally := f.triage(i); ally >= 0 && (!custom || !canHit || f.Progress.HP[ally]*100 <= profile.Heal*f.member(f.Progress, ally).MaxHP) {
+			if ally := f.triage(i); ally >= 0 && (!custom || closest == nil || f.Progress.HP[ally]*100 <= profile.Heal*f.member(f.Progress, ally).MaxHP) {
 				f.decisions[i] = "Healing"
 				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
 				f.Attack[i] = 3.2

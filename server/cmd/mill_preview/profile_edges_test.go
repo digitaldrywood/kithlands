@@ -1,0 +1,221 @@
+package main
+
+import "testing"
+
+// An add can join after approval and before a chained strike lands. The
+// paid primary hit survives the handoff. A bounce is a fresh targeting choice.
+func TestProfileChainLateArrival(t *testing.T) {
+	for _, scenario := range []string{"unclaimed", "claimed", "tank-down", "manual", "risk", "handoff"} {
+		t.Run(scenario, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.unlock("kest")
+			f.swap("kest")
+			f.awardXP(300)
+			f.rest(&f.Progress)
+			if f.hero(f.Lineup[striker]).Trait != "chain" || !f.signatures() {
+				t.Fatal(f.Lineup)
+			}
+			e, add := &f.Foes[0], &f.Foes[1]
+			f.warp(e.point)
+			f.Target = e.ID
+			e.HP, e.MaxHP, e.Chasing, e.Threat[tank] = 900, 900, true, 250
+			add.point = e.point
+			add.HP, add.MaxHP, add.Chasing = 400, 400, false
+			p := f.profilePair(striker).Normal
+			p.Cooldowns = "ready"
+			p.Avoid = scenario != "risk"
+			setProfile(t, f, striker, "normal", p)
+			if scenario == "manual" {
+				f.cast("spark")
+				f.handoff(healer)
+			} else {
+				f.assist(.1, e)
+			}
+			if f.Support[striker].ID != "spark" {
+				t.Fatal("no paid channel", f.Support[striker], f.decisions)
+			}
+			paid := f.Mana[striker]
+			add.Chasing = true
+			switch scenario {
+			case "claimed":
+				add.Threat[tank] = 200
+			case "tank-down":
+				f.Progress.HP[tank] = 0
+				f.Leader = healer
+			case "handoff":
+				f.handoff(striker)
+				f.Cooldowns["slash"] = 5 // isolate the chain from the outgoing tank’s automatic sweep
+			}
+			f.assist(2, e)
+			if e.HP >= 900 || f.Mana[striker] != paid || f.Support[striker].ID != "" {
+				t.Fatal("lost or double-charged primary", e.HP, f.Mana[striker])
+			}
+			want := scenario == "claimed" || scenario == "manual" || scenario == "risk"
+			if (add.HP < 400) != want {
+				t.Fatalf("late bounce hp=%d threat=%v", add.HP, add.Threat)
+			}
+		})
+	}
+}
+
+func TestProfileMendAlreadyPaid(t *testing.T) {
+	for _, scenario := range []string{"companion", "takeover", "handoff", "other-owner"} {
+		t.Run(scenario, func(t *testing.T) {
+			f, e := profileParty(t)
+			p := f.profilePair(healer).Normal
+			setProfile(t, f, healer, "normal", p)
+			f.Attack[healer] = 0
+			f.Progress.HP[tank] = 4
+			if scenario == "other-owner" {
+				f.Cooldowns["mend"] = 5
+				f.cast("spark")
+			} else {
+				f.cast("mend")
+			}
+			if f.Casting.Remaining <= 0 {
+				t.Fatal("missing cast")
+			}
+			switch scenario {
+			case "takeover":
+				f.handoff(healer)
+			case "handoff":
+				f.handoff(striker)
+			}
+			paid := f.Mana[healer]
+			f.fight(.1)
+			if scenario == "other-owner" {
+				if f.Progress.HP[tank] <= 4 {
+					t.Fatal("blocked independent basic heal")
+				}
+				return
+			}
+			if f.Progress.HP[tank] != 4 || f.Mana[healer] < paid {
+				t.Fatal("issued another heal during Mend", f.Progress.HP, f.Mana)
+			}
+			for range 13 {
+				f.fight(.1)
+			}
+			if f.Progress.HP[tank] <= 4 || e.HP <= 0 {
+				t.Fatal("lost cast")
+			}
+		})
+	}
+}
+func TestProfileHealingWhileOutOfReach(t *testing.T) {
+	f, e := profileParty(t)
+	p := f.profilePair(healer).Normal
+	p.Heal = 60
+	setProfile(t, f, healer, "normal", p)
+	f.Members[healer] = e.point.add(point{8, 0})
+	f.Attack[healer] = 0
+	f.Progress.HP[tank]--
+	for range 3 {
+		// Repeat chip damage on successive basic-heal opportunities.
+		before := f.Progress.HP[tank]
+		for range 33 {
+			f.fight(.1)
+			if f.Progress.HP[tank] != before || f.Mana[healer] != 100 {
+				t.Fatal("out-of-range offense bypassed healing threshold", f.Progress.HP, f.Mana)
+			}
+		}
+		f.Progress.HP[tank]--
+	}
+	f.Progress.HP[tank] = 4
+	f.Cooldowns["mend"] = 6
+	f.fight(.1)
+	if f.Progress.HP[tank] <= 4 {
+		t.Fatal("held emergency basic heal")
+	}
+}
+
+func TestProfileBossReserve(t *testing.T) {
+	f, e := profileParty(t)
+	p := f.profilePair(striker).Boss
+	p.Mana, p.Cooldowns = 40, "boss"
+	setProfile(t, f, striker, "boss", p)
+	f.command(fieldOrder{Mode: "switch", Hero: f.Lineup[striker], Switch: "boss"})
+	e.Threat[tank] = 250
+	f.assist(.1, e)
+	if f.Cooldowns["spark"] > 0 {
+		t.Fatal("pin bypassed encounter requirement")
+	}
+	f.Hunting = map[string]int{e.ID: 1}
+	skill := f.ability(f.tacticSkill("spark"))
+	f.Mana[striker] = float64(p.Mana+skill.Cost) - .1
+	f.assist(.1, e)
+	if f.Cooldowns["spark"] > 0 || f.Support[striker].Remaining > 0 {
+		t.Fatal("spent reserve")
+	}
+	f.Mana[striker] = float64(p.Mana + skill.Cost)
+	f.assist(.1, e)
+	if f.Support[striker].Remaining <= 0 || f.Mana[striker] != float64(p.Mana) {
+		t.Fatal("expected exact-cost channel", f.Support, f.Mana)
+	}
+	f.assist(2, e)
+	if f.allowBasic(striker, e, p) {
+		t.Fatal("ranged basic spent reserved mana")
+	}
+	// The reserve protects offensive spending. An emergency heal may use it.
+	h := f.profilePair(healer).Boss
+	h.Mana = 90
+	setProfile(t, f, healer, "boss", h)
+	f.Mana[healer] = float64(f.ability(f.tacticSkill("mend")).Cost)
+	f.Progress.HP[tank] = 1
+	f.assist(.1, e)
+	if f.Support[healer].ID != "mend" || f.Mana[healer] != 0 {
+		t.Fatal("reserve blocked life-saving cast")
+	}
+}
+
+func TestProfileTankDownThreat(t *testing.T) {
+	f, e := profileParty(t)
+	f.Leader = striker
+	f.Progress.HP[tank] = 0
+	e.Threat[tank] = 900
+	p := f.profilePair(healer).Normal
+	p.Avoid, p.Damage, p.Threat = true, true, 75
+	if f.allowBasic(healer, e, p) {
+		t.Fatal("counted dead tank as cover")
+	}
+	e.Threat[striker] = 200
+	if !f.allowBasic(healer, e, p) {
+		t.Fatal("ignored surviving ally's threat")
+	}
+	add := &f.Foes[1]
+	add.point = e.point
+	add.Chasing = true
+	if f.allowBasic(healer, add, p) {
+		t.Fatal("used threat from another enemy")
+	}
+}
+
+func TestProfileInterruptOnHandoff(t *testing.T) {
+	f, e := profileParty(t)
+	other := &f.Foes[1]
+	other.point = e.point
+	other.Chasing = true
+	other.HP, other.MaxHP = 900, 900
+	f.markCast(e, "slow", 2, 2, e.point)
+	f.markCast(other, "fast", .7, 2, e.point)
+	p := f.profilePair(tank).Normal
+	p.Moves = []string{"interrupt"}
+	p.Mana, p.Cooldowns = 100, "burst"
+	setProfile(t, f, tank, "normal", p)
+	f.Progress.HP[tank] = 2
+	f.cast("mend")
+	f.handoff(healer)
+	if f.CastID != "mend" {
+		t.Fatal("handoff lost heal")
+	}
+	f.assist(.1, e)
+	paid := f.Mana[tank]
+	if other.Remaining != 0 || e.Remaining != 2 || f.Target != e.ID || paid >= 100 || f.Cooldowns["interrupt"] == 0 {
+		t.Fatal("did not protect the party during the heal", f.Cooldowns, e, other)
+	}
+	f.handoff(tank)
+	f.handoff(healer)
+	f.assist(.1, e)
+	if f.Mana[tank] != paid || e.Remaining != 2 || f.Support[healer].ID != "mend" {
+		t.Fatal("handoff repeated interrupt or lost channel")
+	}
+}
