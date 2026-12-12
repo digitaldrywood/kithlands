@@ -1,20 +1,117 @@
 # Kithlands
 
-Kithlands is a procedurally generated retro JRPG built from hometown data.
+In the **3D Expedition**, you can start in an underwater town, meet a new
+teammate and lead a party into a dungeon. The towns are built by hand.
+Some dungeon rooms, encounters and treasures change from run to run.
 
-- Go backend for authoritative game logic
-- Phaser client for rendering and input
-- JSON-driven content in `shared/`
-- LLM flavor text as an optional layer, never core mechanics
+## Build and play the 3D game
 
-## Start Here
+These steps use a Mac. Ask a grown-up to help with installing tools and
+connecting a tablet. Open Terminal in the folder that contains this README.
 
-- [AGENTS.md](AGENTS.md): root operational guide for Codex and other coding
-  agents
-- [docs/KITHLANDS_DESIGN.md](docs/KITHLANDS_DESIGN.md): product and
-  architecture source of truth
-- [docs/decisions/ADR-001-demo-cut-first.md](docs/decisions/ADR-001-demo-cut-first.md):
-  current scope policy
+Install [Godot 4.7.2](https://godotengine.org/download/archive/),
+[Go 1.24 or newer](https://go.dev/dl/) and [Python 3](https://www.python.org/downloads/).
+Check that `godot --version`, `go version` and `python3 --version` each
+print a version. The 3D models are already in the project.
+
+Choose where to play.
+
+- **Mac window** — Run `./scripts/expedition.command mac`. The first run
+   takes longer while Godot prepares the art. Close the window to stop.
+- **Browser** — For this option, install the matching Godot web export
+   templates. Run `./scripts/expedition.command web` and open
+   [the game](http://127.0.0.1:18772/) in a WebGL 2 browser. Leave Terminal
+   running so Go can run the world. Press Control+C there to stop.
+- **Android tablet** — With the browser game running on the Mac, follow
+   the [USB setup](docs/EXPEDITION.md#tablets). The
+   [Android test app](docs/EXPEDITION_ANDROID.md) also needs the Mac.
+
+The Mac window and browser have [separate saves](docs/EXPEDITION.md#play-from-this-checkout).
+
+## Save a game and switch heroes
+
+1. Press **F8** (try **Fn + F8** on a Mac) or choose **Adventures** in the
+   lower left. On touchscreens the button says **Saves**. You can also
+   open it from the top left of the hero creator.
+2. Wait for **Your adventures** to finish loading. Opening this menu saves
+   the adventure you are playing. If it says the save failed, return and
+   try again before closing the game. The game also saves automatically
+   during play, normally every two seconds.
+3. Pick one of the nine slots to resume that adventure. To make another
+   hero, pick an empty slot or use **Start fresh** and confirm the number.
+   Each slot keeps its own party, quests and gear. **Copy current** lets
+   you try a different path using an empty slot.
+4. Choose **Return** to keep playing or close the window or browser tab
+   after saving. Reopen the same version and use **F8** to find your slot.
+
+To take over a friend in the *same* adventure, tap a party portrait or
+press **F1**, **F2** or **F3**. **R** opens the roster. **F9** opens settings.
+
+## How we made it
+
+- **Storytelling** — Read [the first quests](shared/field_origins.json).
+  JSON is a way to list names, clues and rewards so the game can read them.
+- **Programming** — [Godot and GDScript](godot/expedition.gd) turn a tap into a
+  request and draw what happens next. [Go](server/cmd/mill_preview) decides
+  whether a hit lands, who earns treasure and what goes in the save file.
+- **3D art and animation** — [Python recipes](art/forge_heroes.py) tell
+  [Blender](https://www.blender.org/) how to build heroes. A
+  [Godot script](godot/field_skeleton.gd) moves their bones. You only need
+  Blender if you want to rebuild the models.
+- **Playtesting** — [Playwright](client/e2e/expedition-benchmark.mjs) visits
+  the same places in a browser so we can [compare pictures](docs/proofs/expedition-reef-5IH7SJ/README.md).
+
+Codex helped write and check the game. Its optional [Godot GDScript Patterns
+and Game Studio playtest skills](docs/EXPEDITION_ART.md#reproducible-local-tooling)
+are instructions for a coding helper. You can play and make changes without
+an AI account or a Blender plug-in.
+
+### Follow a feature from idea to game
+
+Try the gold borders around the party. [The HUD](godot/field_hud.gd)
+chooses the color and size. [The panel maker](godot/field_panels.gd)
+draws a small tile once. Godot stretches its middle and keeps the corners
+sharp. [This test](scripts/field_panels_test.gd) checks the colors and
+makes sure the game reuses the tile. Try running it after the first import.
+
+```sh
+godot --headless --path godot --import
+godot --headless --path godot --script "$PWD/scripts/field_panels_test.gd"
+```
+
+The project also uses Git for change history, Godot shaders for light and
+water, GLB files for 3D models, and Node.js with Playwright for browser
+checks. The [visual production guide](skills/kithlands-visual-production/SKILL.md)
+explains how to check artwork in the running game. When using Codex, our
+helpers include `godot-gdscript-patterns` and `game-studio:game-playtest`.
+Give helpers separate jobs, compare their results in the same scene and
+save each working change in Git.
+
+## Try a tiny change
+
+Can you turn the gold lettering on the hero screen into sea green?
+
+1. Close the game. Open [founding.gd](godot/founding.gd) in a text editor.
+2. Find `const GOLD := Color("f8cf88")`. Replace just `f8cf88` with
+   `79f2cf` and save the file.
+3. Run the command below. It gives this experiment its own temporary save.
+
+   ```sh
+   FIELD_SAVE="$(mktemp -d)/practice.json" ./scripts/expedition.command mac
+   ```
+
+4. Look at **K I T H L A N D S** above **Choose your hero**. What else
+   changed color? Find the other places that use `GOLD`. To undo the change,
+   put `f8cf88` back, save and restart.
+
+## Project guides
+
+- [3D Expedition design](docs/decisions/ADR-006-authored-expedition.md)
+- [Art tools and recipes](docs/EXPEDITION_ART.md)
+- [Visual production skill](skills/kithlands-visual-production/SKILL.md)
+- [Guide for coding agents](AGENTS.md)
+- [Game design and architecture](docs/KITHLANDS_DESIGN.md)
+- [Original Phaser demo scope](docs/decisions/ADR-001-demo-cut-first.md)
 
 ## Codex Support Docs
 
@@ -23,7 +120,12 @@ Kithlands is a procedurally generated retro JRPG built from hometown data.
 - [docs/CODEX_PR_WORKFLOW.md](docs/CODEX_PR_WORKFLOW.md)
 - [docs/CODEX_OPENCLAW_WORKFLOW.md](docs/CODEX_OPENCLAW_WORKFLOW.md)
 
-## Quickstart
+## Original Phaser game
+
+The separate retro RPG uses Phaser, Go and a local database. It can build a
+world from hometown data. AI flavor text is optional.
+
+### Quickstart
 
 ```sh
 direnv allow
@@ -32,7 +134,7 @@ make setup-db
 make play
 ```
 
-## Useful Commands
+### Useful commands
 
 ```sh
 make play
