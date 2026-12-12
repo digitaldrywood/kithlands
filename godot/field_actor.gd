@@ -480,8 +480,17 @@ func _process(dt: float) -> void:
 		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
 		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
 		melee_contact.emit(bones.to_global(wrist * tip))
-	if _loss > 0. and kind != "fenn":
-		_land(normal)
+	if _loss > 0.:
+		if kind == "fenn":
+			# Follow the chest as the twisting tail folds behind it. The
+			# contact patch stays on the sampled bank throughout recovery.
+			var tail: Vector3 = bones.get_bone_global_pose(bones._ids.Tail).origin
+			var neck: Vector3 = bones.get_bone_global_pose(bones._ids.Cowl).origin
+			var chest: Vector3 = rig.transform * tail.lerp(neck, .4)
+			var mark: Vector3 = shadow.basis.x * chest.x + shadow.basis.z * chest.z
+			shadow.position = Vector3.UP * .038 + mark * smoothstep(.18, .63, _loss)
+		else:
+			_land(normal)
 
 
 func _land(normal: Vector3) -> void:

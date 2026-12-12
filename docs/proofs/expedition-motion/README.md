@@ -217,3 +217,63 @@ do
   godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
 done
 ```
+
+## WebGL 2 movement and recovery
+
+Godot 4.7.2 release export, Chromium with ANGLE Metal on M1 Max, isolated
+source snapshot at `4bd0aa92`. Repeated after the Fenn contact change. No
+production save or game server was used. In the temporary export the normal
+entry loaded Expedition and a separate study entry loaded the two motion
+tests as nodes. It supplied the same roster as embedded JSON, read the
+rendered SubViewport through JavaScriptBridge and sent PNGs to Playwright.
+The study used `FIELD_PACKS=0` so every ancestry was available without a
+world transition. No study entry or recording hooks ship with the game.
+
+[Walk, acceleration, stop and turn](web/gait.webp) ·
+[Collapse, rest and recovery](web/revival.webp)
+
+Alden, Kest, Sol and Fenn from top to bottom. The study captured 100 gait
+frames and 48 fall/revival frames per build. All nine numerical routes
+passed. WebGL repeated the 30 and 60 Hz peak low-ankle displacement results
+above, including 8.4 mm on departure, 6.7 mm in travel and 5.9 mm braking.
+Fenn's route checks the endpoint without treating the tail as a foot.
+
+On the rendered bank with gradient (0.17, −0.05), WebGL still showed up
+to 40 mm of transient rigid-part penetration for Kest at frame 40. The
+largest settled gap was 20.1 mm under Rook. Those figures exclude secondary
+cloth and shader offsets. They are pose measurements, not a guarantee of
+contact everywhere on uneven terrain.
+
+![Fenn during collapse and revival. Original above, chest-following shadow below](web/shadow.webp)
+
+The old contact patch drifted to the side during the tail curl. It now
+follows a point between the tail root and neck projected onto the sampled
+bank. On native flat and opposing bank trials, maximum horizontal distance
+from their midpoint fell from 561 to 62.1 mm at frames 56, 65, 84 and 99.
+The regression test caps this distance at 110 mm, checks the shadow plane
+within 1 mm and still requires full reset on revival.
+
+### Live browser checks
+
+[Directional input in two towns](web/travel.webp) ·
+[Glasshouse Hollow with HUD and in photo mode](web/sight.webp)
+
+Fresh in-memory Alden and Fenn runs through the normal Expedition entry
+at 1280×720. I held Down, released, then repeated with Left. The strip
+shows the first direction, including the settle after release. Server
+coordinates continued to change for part of the release as pending commands
+arrived. The fixed-step values above do not measure input latency.
+
+I approached the shell gate from behind at (−828.52, 0.79), zoomed in
+and back out, then moved against the wall at (−830.94, 2.28) and turned
+the camera 0.70 radians. The sight cone kept Fenn visible through the
+foreground shell and masonry with the HUD on and off. A close crop during
+lateral movement can lose the hero as the camera catches up. Full-width
+captures showed no complete obstruction on these paths.
+
+Native regression commands in the isolated checkout:
+
+```sh
+godot --headless --path godot --script "$PWD/scripts/field_pivot_test.gd"
+godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd"
+```

@@ -104,6 +104,15 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			_fail(id + " displaced player")
 		if frame == 84 and (hero.bones.fallen < .99 or hero.attire.relics.hand.visible):
 			_fail(id + " did not settle")
+		if id == "fenn" and frame in [56, 65, 84, 99]:
+			var tail: Vector3 = hero.bones.get_bone_global_pose(hero.bones._ids.Tail).origin
+			var neck: Vector3 = hero.bones.get_bone_global_pose(hero.bones._ids.Cowl).origin
+			var mid: Vector3 = hero.rig.transform * ((tail + neck) * .5)
+			var patch := hero.shadow.position
+			if Vector2(mid.x - patch.x, mid.z - patch.z).length() > .11:
+				_fail("Fenn curled away from the contact patch")
+			if absf(patch.y - .038 - slope.dot(Vector2(patch.x, patch.z))) > .001:
+				_fail("Fenn shadow left the bank")
 		if frame == 138:
 			if hero.bones.fallen or not hero.rig.position.is_zero_approx():
 				_fail(id + " did not rise")
