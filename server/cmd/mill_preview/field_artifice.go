@@ -190,7 +190,7 @@ func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
 	if combat {
 		return 0, "Leave combat first."
 	}
-	return 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))/2, ""
+	return 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))/2 + f.kitBonus("salvage"), ""
 }
 
 // Bills depend on treatment state and the current snapshot's station,

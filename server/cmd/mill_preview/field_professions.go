@@ -180,7 +180,7 @@ func (f *fieldSession) tradeSummary(name string) string {
 }
 func (f *fieldSession) artisanCost(t treatment) treatment {
 	if t.Name != "" {
-		t.Gold = max(0, t.Gold-f.expertise(f.economy.Artificer).Discount)
+		t.Gold = max(0, t.Gold-f.expertise(f.economy.Artificer).Discount-f.kitBonus("infusion"))
 	}
 	return t
 }
@@ -191,7 +191,7 @@ func (f *fieldSession) tradeEvent(kind string) {
 }
 
 func (f *fieldSession) boonDuration(profession string, effect recipeEffect) float64 {
-	duration := effect.Duration + f.expertise(profession).Duration
+	duration := effect.Duration + f.expertise(profession).Duration + float64(f.kitBonus("duration"))
 	if rank := f.guildRank(profession); rank >= 2 {
 		duration += 30 * float64(rank)
 	}

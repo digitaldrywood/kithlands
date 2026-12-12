@@ -75,6 +75,8 @@ type profession struct {
 }
 
 type fieldBank struct {
+	Portable kitLedger `json:"portable,omitzero"`
+
 	Prospecting seamLedger          `json:"prospecting,omitzero"`
 	FarmTurn    int                 `json:"farm_turn,omitempty"`
 	Lines       map[string]lineRun  `json:"lines,omitempty"`
@@ -91,6 +93,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Kits   []kitCard   `json:"kits"`
 	Tools  []toolCard  `json:"tools,omitempty"`
 	Works  []worksCard `json:"works,omitempty"`
 	Orders []orderCard `json:"orders,omitempty"`
@@ -154,6 +157,8 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Workshops            []kitDesign
+	Fittings             map[string]kitPart
 	Projects             map[string]craftProject
 	Husbandry            husbandryBook
 	Drops                dropRules
@@ -251,6 +256,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	f.fieldBank = fieldBank{Beds: map[string]farmBed{}, Trades: map[string]int{}, Goods: map[string]int{}, Refill: map[string]float64{}, Buffs: map[string]float64{}}
+	if err = f.readKits(dir); err != nil {
+		return err
+	}
 	return f.recipeGuide()
 }
 
@@ -374,6 +382,11 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		v.Inventory = append(v.Inventory, f.fitted(g))
 	}
 	camp := f.canSwap()
+	for _, group := range f.economy.Workshops {
+		for _, finish := range group.Finishes {
+			v.Kits = append(v.Kits, f.kitOffer(group, finish, station, camp, v.Combat))
+		}
+	}
 	for _, name := range f.economy.Professions {
 		v.Professions = append(v.Professions, f.tradeView(name, camp))
 	}
@@ -514,6 +527,8 @@ func (f *fieldSession) commerce(command string) {
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "workkit":
+		f.buildKit(id, facility)
 	case "upgrade", "socket", "enchant", "salvage":
 		f.improve(kind, id, station)
 	case "lock":
@@ -638,7 +653,7 @@ func (f *fieldSession) craftQuality(r fieldRecipe) int {
 	if rank := f.guildRank(r.Profession); rank >= 2 {
 		quality = max(quality, rank)
 	}
-	return quality + f.expertise(r.Profession).Quality
+	return quality + f.expertise(r.Profession).Quality + f.kitBonus("quality")
 }
 
 // The renderer uses the confirmed trade, as several disciplines share a bench.

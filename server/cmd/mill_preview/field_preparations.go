@@ -48,9 +48,9 @@ func (f *fieldSession) prepareGathering(id string) {
 // Evaluate before discover records the specimen and clears a complete set.
 func (f *fieldSession) findSpecimen(name, source string) {
 	s := f.economy.Specialties[name]
-	count := 1
+	count := 1 + f.kitBonus("specimen")
 	if len(f.Samples[name])+1 >= f.discoveryGoal(name) && !slices.Contains(f.Samples[name], source) && slices.Contains(s.Sources, source) {
-		count++
+		count *= 2
 	}
 	f.give(s.Find, count)
 	f.Progress.Message += fmt.Sprintf(" • +%d %s", count, f.material(s.Find).Name)

@@ -386,7 +386,7 @@ func _source() -> Array:
 		"garden":
 			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
-			return _array("professions" if category == 2 else "recipes")
+			return _array({2: "professions", 6: "kits"}.get(category, "recipes"))
 		"shop":
 			return _array(["shop", "inventory", "inventory", "orders", "works", "tools"][category])
 	var key := "contracts" if page == "roster" and category == 1 else page

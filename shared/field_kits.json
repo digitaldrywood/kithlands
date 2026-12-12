@@ -1,0 +1,35 @@
+[
+  {
+    "name":"Folding workshop",
+    "parts":[
+      {"id":"frame","name":"Hinged frame","profession":"Blacksmithing","level":2,"station":"forge","gold":22,"needs":{"iron":1,"silver":1}},
+      {"id":"lining","name":"Shockproof lining","profession":"Tailoring","level":2,"station":"craft","gold":30,"needs":{"flaxlinen":1,"riverhide":1}}
+    ],
+    "finishes":[
+      {"id":"catcher","name":"Rune catcher","profession":"Enchanting","level":4,"station":"craft","gold":68,"needs":{"ironink":1,"starslate":1,"crystal":1},"effect":"salvage","power":1,"master":6,"bonus":1,"benefit":"Star filings per salvage."},
+      {"id":"strops","name":"Honing rolls","profession":"Leatherworking","level":5,"station":"craft","gold":88,"needs":{"sealhide":1,"blackglass":1,"mooncord":1},"effect":"quality","power":1,"master":7,"bonus":1,"benefit":"to gear quality, up to the rarity cap."}
+    ]
+  },
+  {
+    "name":"Trail kitchen",
+    "parts":[
+      {"id":"saddle","name":"Pan cradle","profession":"Leatherworking","level":2,"station":"craft","gold":20,"needs":{"riverhide":1,"flax":1}},
+      {"id":"range","name":"Banked hearth","profession":"Blacksmithing","level":3,"station":"forge","gold":32,"needs":{"iron":2,"amber":1}}
+    ],
+    "finishes":[
+      {"id":"cloche","name":"Ember cloche","profession":"Cooking","level":4,"station":"cook","gold":65,"needs":{"honey":1,"apple":2,"mireoil":1},"effect":"duration","power":90,"master":6,"bonus":60,"benefit":"seconds on meals and elixirs."},
+      {"id":"retort","name":"Twin retort","profession":"Alchemy","level":5,"station":"alchemy","gold":86,"needs":{"deepamber":1,"ironink":1,"riftglass":1},"effect":"infusion","power":3,"master":7,"bonus":2,"benefit":"gold saved per socket or enchantment."}
+    ]
+  },
+  {
+    "name":"Expedition pannier",
+    "parts":[
+      {"id":"case","name":"Waxed case","profession":"Tailoring","level":2,"station":"craft","gold":20,"needs":{"flaxlinen":1,"sage":1}},
+      {"id":"sling","name":"Mooncord sling","profession":"Weaving","level":3,"station":"craft","gold":34,"needs":{"mooncord":1,"sunfibre":1}}
+    ],
+    "finishes":[
+      {"id":"phials","name":"Preserver’s phials","profession":"Alchemy","level":4,"station":"alchemy","gold":65,"needs":{"mireoil":1,"crystal":1,"blueoil":1},"effect":"specimen","power":1,"master":6,"bonus":1,"benefit":"to rare finds. Double for a full set."},
+      {"id":"hamper","name":"Loam hamper","profession":"Cooking","level":5,"station":"cook","gold":78,"needs":{"rootgold":1,"honey":1,"weircloth":1},"effect":"crop","power":1,"master":7,"bonus":1,"benefit":"produce per crop harvested."}
+    ]
+  }
+]

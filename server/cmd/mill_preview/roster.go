@@ -613,6 +613,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if !f.validKits(s.Portable) {
+		return errors.New("invalid portable workshop")
+	}
 	if !f.validSeams(s.Prospecting) {
 		return errors.New("invalid mine survey")
 	}

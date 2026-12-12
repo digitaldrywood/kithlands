@@ -23,8 +23,17 @@ func (f *fieldSession) recipeGuide() error {
 	}
 	notes := map[string]materialNote{}
 	e := &f.economy
+	requirements := make([]map[string]int, 0, len(e.Recipes))
 	for _, r := range e.Recipes {
-		for id := range r.Needs {
+		requirements = append(requirements, r.Needs)
+	}
+	for _, g := range e.Workshops {
+		for _, p := range slices.Concat(g.Parts, g.Finishes) {
+			requirements = append(requirements, p.Needs)
+		}
+	}
+	for _, needs := range requirements {
+		for id := range needs {
 			if _, ok := notes[id]; ok {
 				continue
 			}

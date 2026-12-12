@@ -31,7 +31,7 @@ func follow(meta: Variant, bag) -> void:
 
 func ingredients(bag, e: Dictionary) -> String:
 	if notes.is_empty():
-		return e.ingredients
+		return e.get("ingredients", "")
 	var parts := PackedStringArray()
 	var ids: Array = e.needs.keys()
 	ids.sort()
@@ -71,6 +71,18 @@ func _samples(trade: String, lines: PackedStringArray) -> void:
 
 
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if bag.category == 6:
+		bag.lore.add_theme_font_size_override("normal_font_size", 16)
+		var task: String = "[color=#f3ce87]%s[/color]" % e.task
+		if e.get("reason"):
+			task += "   [color=#ffb485]%s[/color]" % e.reason
+		lines.append(task)
+		if e.get("needs"):
+			lines.append(ingredients(bag, e))
+		lines.append("[color=#9edebe]While packed[/color]   " + e.perk)
+		lines.append("Both kits share the first two steps.\n" + e.trail)
+		bag._action(e.get("command", ""), e.action, e.has("command"))
+		return
 	if _reviewing(bag, e, lines):
 		return
 	if bag.category == 2:
@@ -255,6 +267,8 @@ static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func caption(e: Dictionary, category: int) -> String:
+	if category == 6:
+		return e.caption
 	if category == 5:
 		return (
 			"%s   ·   %s"
