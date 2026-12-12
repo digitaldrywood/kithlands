@@ -133,17 +133,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			_person(id, p, 2, "Courier")
 			break
 		_critters.populate(id, plaza, habitats.get(id, {}).get("model", ""))
-		_wildlife.populate(
-			id,
-			plaza,
-			Color(
-				(
-					"f8c977"
-					if id in ["alden", "sol", "rook"]
-					else "8bdceb" if id in ["fenn", "brin", "vara"] else "ff97ad"
-				)
-			)
-		)
+		_wildlife.populate(id, plaza)
 
 	return lanes
 
@@ -164,8 +154,24 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	var style := role if CUTS.has(role) else "Warden"
 	if file == "hero" and style in ["Warden", "Courier", "Weaver"]:
 		_shave(body.get_node("Cowl"))
-	preload("res://lineage_style.gd").new().sculpt(rig, file, CUTS[style])
-	var carried := _clothe(body, style, file)
+	# Home positions are stable across visits, even if the resident goes on a walk.
+	var seed_key := "%s:%s:%d:%d" % [id, style, roundi(at.x * 10), roundi(at.z * 10)]
+	var look := absi(seed_key.hash())
+	var portrait: String = CUTS[style]
+	if look % 3 != 0:
+		portrait = (
+			"%s%d%d%s%d%s"
+			% [
+				portrait[0],
+				(look >> 4) % 4,
+				(look >> 7) % 4,
+				portrait[3],
+				(look >> 10) % 5,
+				portrait[5]
+			]
+		)
+	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
+	var carried := _clothe(body, style, file, look)
 	var contact := MeshInstance3D.new()
 	contact.mesh = PlaneMesh.new()
 	contact.mesh.size = Vector2(1.14, 1.28)
@@ -256,7 +262,7 @@ func _piece(parent: Node3D, key: String) -> MeshInstance3D:
 
 # Preserve the imported joints for the pose driver while replacing military
 # clothing with a work garment. Leave room for fins, horns and living crowns.
-func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D:
+func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> MeshInstance3D:
 	body.mesh = null
 	body.get_node("Mantle").hide()
 	var shoulder: Vector3 = body.get_node("GloveR").position
@@ -269,10 +275,19 @@ func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D
 		jacket.position.y = height * .39
 	var wrap := _piece(body, file + "Wrap")
 	wrap.transform = jacket.transform
+	if file != "fenn" and role in ["Trader", "Courier", "Warden"] and (look >> 14) % 2:
+		_piece(body, "TownCoat").transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
 	FINISH.cover(head)
 	if file not in ["rook", "kest", "oren", "sol", "fenn"]:
-		var hat := _piece(head, role + "Hat")
+		var hat_key := role + "Hat"
+		if role in ["Trader", "Courier", "Weaver", "Warden"]:
+			match (look >> 17) % 4:
+				1:
+					hat_key = "ReedHat"
+				2:
+					hat_key = "DrapedHat"
+		var hat := _piece(head, hat_key)
 		var fit: Vector3 = FIT[file]
 		hat.position.y = fit.x + .014
 		hat.rotation.x = -.085
@@ -301,7 +316,8 @@ func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D
 		var sleeve := _piece(arm, role + "Sleeve")
 		sleeve.scale = Vector3((-1. if side == "L" else 1.) * sqrt(width), height, sqrt(width))
 	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
-	var carried := _piece(wrist, role + "Work")
+	var wares := role == "Trader" and (look >> 13) % 2 == 1
+	var carried := _piece(wrist, "ProduceWork" if wares else role + "Work")
 	carried.position = Vector3(-.036, -.323, .132)
 	if role in ["Warden", "Courier"]:
 		var light := OmniLight3D.new()
@@ -534,7 +550,11 @@ func _gesture(entry: Dictionary, t: float) -> void:
 			# Balance the ledger on the open palm.
 			fore.set_blend_shape_value(0, .74)
 			item.position = Vector3(.039, -.351, .177)
-			item.rotation.x -= .36
+			if item.mesh == _mesh_cache.ProduceWork:
+				item.position += Vector3(-.062, .083, .032)
+				item.rotation.x -= .035 * turn
+			else:
+				item.rotation.x -= .36
 			arm.rotation.x = -.26 * work
 			wrist.rotation.x -= work * (1.08 + .14 * turn)
 		"Hermit":

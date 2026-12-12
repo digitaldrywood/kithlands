@@ -71,16 +71,46 @@ func _inspect(id: String, role: String) -> void:
 		check(item.mesh == scroll and item.position == grip, label + " failed morning swap")
 
 
+func _flight(id: String) -> void:
+	var wildlife := residents._wildlife
+	wildlife.populate(id, Vector2.ZERO)
+	var group: Dictionary = wildlife._flocks.back()
+	var first: MeshInstance3D = group.animals[0].body
+	var sibling: MeshInstance3D = group.animals[1].body
+	check(first.mesh == sibling.mesh, id + " duplicated flock geometry")
+	var limb: MeshInstance3D = group.animals[0].limbs[0]
+	wildlife.follow(Vector3.ZERO, 1.21)
+	var raised := limb.basis
+	wildlife.follow(Vector3.ZERO, 1.58)
+	check(not raised.is_equal_approx(limb.basis), id + " tail or wing stuck")
+	if not group.fish:
+		# Start at rest, off the player's path, under a full night sky.
+		group.lift = -1.
+		wildlife.follow(Vector3(5, 0, 0), 4., {"watch": 3})
+		var low := INF
+		var parts := first.find_children("*", "MeshInstance3D", true, false)
+		parts.append(first)
+		for part: MeshInstance3D in parts:
+			var vertices: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for v in vertices:
+				low = minf(low, part.to_global(v).y)
+		check(absf(low) < .012, id + " incorrect roost height %.4f" % low)
+	wildlife.unload(id)
+	check(wildlife._flocks.is_empty(), id + " flock persisted after departure")
+
+
 func _run() -> void:
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
+		_flight(id)
 		for role in WARDROBE.CUTS:
 			_inspect(id, role)
 		residents.unload(id)
 		await process_frame
+	_flight("delta")
 	check(residents.locals.is_empty(), "residents retained after departure")
 	if not failed:
 		print(
-			"54 civic fittings, sole contacts, greeting poses and all nine night shifts verified."
+			"54 civic fittings, sole contacts, greetings, nine night shifts and ten flocks verified."
 		)
 	quit(1 if failed else 0)

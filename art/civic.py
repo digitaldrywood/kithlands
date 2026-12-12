@@ -6,13 +6,14 @@ pivot at the left grip. Each cultural head sits above its own neckline.
 """
 
 import sys
+from math import cos, pi, sin, tau
 from pathlib import Path
-from math import cos, sin, pi, tau
 
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_heroes import OUT, Part, brass, gold, hide, russet, parts
+from forge_heroes import OUT, Part, brass, gold, hide, parts, russet
+from streetwear import additional_pieces, tablet
 
 canvas = "ebd5a3"
 ink = "292532"
@@ -118,6 +119,7 @@ def coat(role):
     )
     if artisan:
         apron = hide if role == "Miner" else canvas
+        last = []
         for j, (y, z, w) in enumerate(
             [
                 (1.352, 0.196, 0.128),
@@ -312,18 +314,14 @@ def headgear(role):
 
 
 def work(role):
-    outer, trim, sash = dye[role]
+    _outer, trim, sash = dye[role]
     # The lantern hangs from the bale, sharing the scroll grip so the
     # night watch can swap tools without breaking hand contact.
-    o = Part(role + "Work", (0, 0.18 if role == "Warden" else 0, 0))
     if role == "Trader":
-        for y in [-0.072, 0.069]:
-            box(o, (0, y, 0), (0.16, 0.01, 0.109), wine)
-        box(o, (0, 0, 0), (0.157, 0.064, 0.102), canvas)
-        for x in [-0.12, 0.12]:
-            box(o, (x, 0, 0), (0.013, 0.083, 0.112), hide)
-        box(o, (0, 0.083, 0), (0.05, 0.006, 0.038), gold)
-    elif role == "Miner":
+        tablet()
+        return
+    o = Part(role + "Work", (0, 0.18 if role == "Warden" else 0, 0))
+    if role == "Miner":
         for i in range(7):
             a = tau * i / 7
             o.thread(
@@ -578,6 +576,7 @@ for role in dye:
     sleeve(role)
     headgear(role)
     work(role)
+additional_pieces()
 for part in parts:
     part.build()
 # Reuse the existing hero weave at runtime. Keep the original UVs and bake
