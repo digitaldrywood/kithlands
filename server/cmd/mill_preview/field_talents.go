@@ -22,21 +22,26 @@ type talentClass struct {
 	Nodes []talentNode
 }
 type talentBook struct {
-	Lessons map[string][]talentNode
-	Steps   []int
-	Roles   map[string][]talentNode
-	Classes map[string]talentClass
+	Techniques techniqueBook
+	Lessons    map[string][]talentNode
+	Steps      []int
+	Roles      map[string][]talentNode
+	Classes    map[string]talentClass
 }
 type talentView struct {
-	Lesson    string         `json:"lesson,omitempty"`
-	XP        int            `json:"xp"`
-	Next      int            `json:"next"`
-	Available int            `json:"available"`
-	Spent     int            `json:"spent"`
-	Choices   []talentChoice `json:"choices"`
-	Reset     string         `json:"reset,omitempty"`
+	TechniqueRank int            `json:"technique_rank"`
+	TechniqueNext int            `json:"technique_next"`
+	Techniques    []talentChoice `json:"techniques"`
+	Lesson        string         `json:"lesson,omitempty"`
+	XP            int            `json:"xp"`
+	Next          int            `json:"next"`
+	Available     int            `json:"available"`
+	Spent         int            `json:"spent"`
+	Choices       []talentChoice `json:"choices"`
+	Reset         string         `json:"reset,omitempty"`
 }
 type talentChoice struct {
+	Preview string `json:"preview,omitempty"`
 	Name    string `json:"name"`
 	Detail  string `json:"detail"`
 	Learned bool   `json:"learned"`
@@ -82,7 +87,7 @@ func (f *fieldSession) initTalents(dir string) error {
 			}
 		}
 	}
-	return nil
+	return b.checkTechniques(f.heroes[:])
 }
 func (b talentBook) tree(h fieldHero) [6]talentNode {
 	var nodes [6]talentNode
@@ -126,7 +131,7 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 				continue
 			}
 			allowed := slices.ContainsFunc(h.Paths, func(path string) bool { return b.Classes[path].Slot == slot })
-			if !allowed || mask >= 64 || (mask&0x2a)>>1 & ^mask != 0 || bits.OnesCount8(mask) > b.points(t.Training) {
+			if !allowed || !b.validBuild(mask, t.Training) {
 				return fmt.Errorf("invalid talent build for %s", id)
 			}
 		}
@@ -140,7 +145,7 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	t := f.Masteries[id]
 	mask := t.Builds[b.Classes[h.Trait].Slot]
 	points := b.points(t.Training)
-	v := &talentView{XP: t.Training, Spent: bits.OnesCount8(mask)}
+	v := &talentView{XP: t.Training, Spent: bits.OnesCount8(mask & coreMask)}
 	if n := f.lesson(id); n.Name != "" {
 		v.Lesson = n.Name + " · " + n.Detail
 	}
@@ -169,6 +174,7 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 		}
 		v.Choices = append(v.Choices, c)
 	}
+	b.Techniques.offer(v, h, base, mask, ready)
 	return v
 }
 
@@ -186,12 +192,13 @@ func (f *fieldSession) chooseTalent(id, action string) {
 		t.Builds[slot] = 0
 		f.Progress.Message = h.Name + " • Talent points refunded"
 	} else {
-		i := slices.IndexFunc(v.Choices, func(c talentChoice) bool { return c.Action == key })
+		all := append(v.Choices, v.Techniques...)
+		i := slices.IndexFunc(all, func(c talentChoice) bool { return c.Action == key })
 		if i < 0 {
 			return
 		}
 		t.Builds[slot] |= 1 << i
-		f.Progress.Message = h.Name + " learned " + v.Choices[i].Name
+		f.Progress.Message = h.Name + " learned " + all[i].Name
 	}
 	f.Masteries[id] = t
 	f.dirty = true
@@ -242,6 +249,9 @@ func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 		s.Cooldown = max(.8, s.Cooldown-f.talent(i, "cooldown"))
 		s.Cost = max(1, s.Cost-int(f.talent(i, "cost")))
 		s.Duration = max(0, s.Duration-f.talent(i, "cast"))
+		if k, rank := f.activeTechnique(i); rank > 0 {
+			s.Description += " " + k.Name + " · " + k.detail(rank)
+		}
 	}
 	return s
 }

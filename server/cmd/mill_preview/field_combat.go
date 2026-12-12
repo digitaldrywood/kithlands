@@ -130,6 +130,7 @@ func (f *fieldSession) finishCast() {
 	f.resolveCast(id, target)
 }
 func (f *fieldSession) resolveCast(id string, target *foeState) {
+	technique := f.startTechnique(id, target)
 	before := 0
 	if target != nil {
 		before = target.HP
@@ -174,6 +175,7 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 			f.hit(target, tank, f.power()+8, id)
 		}
 	}
+	f.finishTechnique(technique)
 	f.resolveLinks(id, target, before)
 }
 

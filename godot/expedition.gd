@@ -598,11 +598,12 @@ func play_event(hit: Dictionary) -> void:
 	)
 	if source and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint)
-	feedback.impact(
-		hit,
-		Vector2(target.position.x, target.position.z),
-		Vector2(source.position.x, source.position.z) if source else Vector2.INF
-	)
+	if hit.kind != "technique":
+		feedback.impact(
+			hit,
+			Vector2(target.position.x, target.position.z),
+			Vector2(source.position.x, source.position.z) if source else Vector2.INF
+		)
 	var pop := Label3D.new()
 	add_child(pop)
 	pop.text = "%+d" % -int(hit.amount) if hit.amount != 0 else hit.kind.capitalize()
@@ -613,6 +614,11 @@ func play_event(hit: Dictionary) -> void:
 	pop.pixel_size = 0.007
 	pop.no_depth_test = true
 	pop.modulate = tint
+	if hit.kind == "technique":
+		pop.text = hit.label
+		pop.modulate = Color("92eaff")
+		pop.position.y += 0.75
+		pop.font_size = 56 if shelf.settings.values.numbers else 42
 	var tween := create_tween().set_parallel()
 	if not shelf.settings.values.motion:
 		tween.tween_property(pop, "position:y", pop.position.y + 1.2, 0.8)

@@ -10,6 +10,7 @@ import (
 // client. No position changes, XP grants or inventory shortcuts. This is a
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
+	techniqueHits                             map[string]int
 	relaxed                                   bool
 	t                                         *testing.T
 	f                                         *fieldSession
@@ -22,6 +23,13 @@ type campaign struct {
 func (c *campaign) tick(action string) {
 	before := c.f.anchor()
 	v := pulse(c.f, fieldCommand{Action: action})
+	if c.techniqueHits != nil {
+		for _, event := range v.Events {
+			if event.Kind == "technique" {
+				c.techniqueHits[event.Label]++
+			}
+		}
+	}
 	c.ticks++
 	if action != "" {
 		c.actions++
@@ -70,6 +78,19 @@ func (c *campaign) fight() {
 	for _, m := range v.Party {
 		if m.HP > 0 && m.HP*2 < m.MaxHP {
 			urgent = true
+		}
+	}
+	// Deliberately use proactive heals and attack windows on specialty
+	// routes. The ordinary driver never casts a heal above half health.
+	if c.techniqueHits != nil && c.f.signatures() {
+		ready := func(slot int) bool { return !v.Skills[slot].Locked && v.Skills[slot].Reason == "" }
+		if t, r := c.f.activeTechnique(striker); r > 0 && t.Effect == "shatter" && heavy && ready(2) {
+			c.turn(v.Skills[2].ID)
+			return
+		}
+		if t, r := c.f.activeTechnique(healer); r > 0 && ready(3) && (urgent || t.Effect != "revive") {
+			c.turn(v.Skills[3].ID)
+			return
 		}
 	}
 	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {

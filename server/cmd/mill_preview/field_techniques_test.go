@@ -1,0 +1,270 @@
+package main
+
+import (
+	"math"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func trainCore(t *testing.T, f *fieldSession, id string) {
+	t.Helper()
+	for _, n := range []int{0, 1, 4, 5} {
+		trainNode(t, f, id, n)
+	}
+}
+
+func TestTechniqueEligibility(t *testing.T) {
+	f := marchingTrio(t)
+	id := f.Lineup[0]
+	f.awardXP(509)
+	trainCore(t, f, id)
+	if v := f.talentFrame(id); v.TechniqueRank != 0 || v.Techniques[0].Action != "" || v.TechniqueNext != 510 {
+		t.Fatal("premature technique", v)
+	}
+	f.awardXP(1)
+	unlocked := f.talentFrame(id)
+	if unlocked.TechniqueRank != 1 || unlocked.Techniques[1].Action == "" || unlocked.Techniques[1].Preview == "" {
+		t.Fatal("no technique at 510", unlocked)
+	}
+	f.warp(f.place("farm").point)
+	pulse(f, fieldCommand{Action: unlocked.Techniques[1].Action})
+	if f.talentFrame(id).Techniques[1].Learned {
+		t.Fatal("specialized away from camp")
+	}
+	f.warp(f.rules.Spawn)
+	pulse(f, fieldCommand{Action: unlocked.Techniques[1].Action})
+	pulse(f, fieldCommand{Action: unlocked.Techniques[0].Action})
+	pulse(f, fieldCommand{Action: unlocked.Reset})
+	if v := f.talentFrame(id); !v.Techniques[1].Learned || v.Techniques[0].Learned || v.Available != 0 || v.Spent != 4 {
+		t.Fatal("stale action changed build", v)
+	}
+	file := filepath.Join(t.TempDir(), "techniques.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k, r := g.activeTechnique(0); r != 1 || k.Name != unlocked.Techniques[1].Name {
+		t.Fatal("lost build", k, r)
+	}
+	g.awardXP(680)
+	if v := g.talentFrame(id); v.TechniqueRank != 2 || !strings.Contains(v.Techniques[1].Detail, unlocked.Techniques[1].Preview) {
+		t.Fatal("rank preview mismatch", v)
+	}
+	g.awardXP(1810)
+	if v := g.talentFrame(id); v.TechniqueRank != 3 || v.TechniqueNext != 0 {
+		t.Fatal("last rank", v)
+	}
+	g.changeClass(id + ":chain")
+	if v := g.talentFrame(id); v.Spent != 0 || v.Techniques[0].Action != "" || v.Techniques[1].Learned {
+		t.Fatal("specialty leaked into other class", v)
+	}
+	g.changeClass(id + ":cleave")
+	if !g.talentFrame(id).Techniques[1].Learned {
+		t.Fatal("lost original specialty")
+	}
+	pulse(g, fieldCommand{Action: g.talentFrame(id).Reset})
+	if v := g.talentFrame(id); v.Available != 4 || v.Techniques[1].Learned {
+		t.Fatal("refund retained specialty", v)
+	}
+	track := g.Masteries[id]
+	for _, mask := range []uint8{64, 128, 0xcf, 0x76} {
+		track.Builds[0] = mask
+		g.Masteries[id] = track
+		if err := g.checkTraining(&g.expedition); err == nil {
+			t.Fatalf("accepted malformed mask %x", mask)
+		}
+	}
+}
+
+func TestTechniqueSignatures(t *testing.T) {
+	sample := fresh(t)
+	for _, h := range sample.heroes {
+		for choice, path := range sample.rules.Mastery.Trees.Techniques.Paths[h.Trait] {
+			t.Run(h.Trait+"/"+path.Effect, func(t *testing.T) {
+				f := marchingTrio(t)
+				f.unlock(h.ID)
+				f.swap(h.ID)
+				f.awardXP(3000)
+				trainCore(t, f, h.ID)
+				pulse(f, fieldCommand{Action: f.talentFrame(h.ID).Techniques[choice].Action})
+				i := f.roleIndex(f.roleOrder(h.Role))
+				if _, rank := f.activeTechnique(i); rank != 3 {
+					t.Fatal("technique not equipped")
+				}
+				key := []string{"slash", "spark", "mend"}[i]
+				if s := f.trainedSkill(f.ability(f.tacticSkill(key))); !strings.Contains(s.Description, path.Name) {
+					t.Fatal("missing tooltip", s)
+				}
+				f.warp(point{})
+				f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+				f.Foes = f.Foes[:4]
+				for j := range f.Foes {
+					e := &f.Foes[j]
+					e.point = point{X: 1, Z: float64(j)}
+					e.HP, e.MaxHP = 1000, 2400
+					e.Chasing, e.Returning = j < 3, false
+					e.Remaining = 2
+					if path.Effect == "snare" {
+						e.X = 5.5
+					}
+				}
+				f.Shield = 4
+				f.Mana = [3]float64{33, 45, 60}
+				for _, n := range []string{"interrupt", "spark", "mend"} {
+					f.Cooldowns[n] = 5
+				}
+				for j := range f.Progress.Size {
+					f.Progress.HP[j] = 1
+					if path.Effect == "wave" {
+						f.Progress.HP[j] = f.member(f.Progress, j).MaxHP
+					}
+				}
+				f.events = nil
+				f.resolveCast(key, &f.Foes[0])
+				if !slices.ContainsFunc(f.events, func(e fieldEvent) bool { return e.Kind == "technique" && e.Label == path.Name }) {
+					t.Fatal("missing activation", f.events)
+				}
+				if f.Foes[3].HP != 1000 || f.Foes[3].Bind > 0 {
+					t.Fatal("pulled a neutral")
+				}
+				v := path.Power[2]
+				assert := func(got, want float64) {
+					t.Helper()
+					if math.Abs(got-want) > .001 {
+						t.Fatalf("got %v want %v", got, want)
+					}
+				}
+				switch path.Effect {
+				case "sweep":
+					assert(f.Cooldowns["interrupt"], 5-v)
+				case "rally", "rime":
+					assert(f.Mana[1], 45+v)
+					assert(f.Mana[2], 60+v)
+				case "rampart":
+					assert(f.Shield, 4+v)
+				case "quake":
+					assert(f.Foes[0].Bind, 0)
+					assert(f.Foes[1].Bind, v)
+				case "bloodgift":
+					assert(float64(f.Progress.HP[1]+f.Progress.HP[2]), 2+v)
+				case "hunger", "shatter", "scatter", "volley", "prism":
+					want := map[string]int{"hunger": 1, "shatter": 1, "scatter": 2, "volley": 1, "prism": 3}[path.Effect]
+					count := 0
+					for _, event := range f.events {
+						if event.Kind == "link" && event.Amount == int(v) {
+							count++
+						}
+					}
+					if count != want {
+						t.Fatalf("extra hits=%d want=%d events=%+v", count, want, f.events)
+					}
+				case "execute":
+					assert(f.Cooldowns["spark"], 5-v)
+				case "snare":
+					assert(f.Foes[0].Bind, v)
+				case "revive":
+					assert(f.Cooldowns["mend"], 5-v)
+				case "wave":
+					assert(f.Haste, v)
+				case "refill":
+					assert(f.Mana[tank], 33+v)
+				case "roots":
+					for _, e := range f.Foes[:3] {
+						assert(e.Bind, v)
+					}
+				case "nectar":
+					if !slices.ContainsFunc(f.events, func(e fieldEvent) bool { return e.Kind == "mend" && e.Amount == -3*int(v) }) {
+						t.Fatal("missing heal", f.events)
+					}
+				default:
+					t.Fatalf("unexercised path %s", path.Name)
+				}
+			})
+		}
+	}
+}
+
+func TestTechniquePaidCastAndNoPhantomBounce(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("kest")
+	f.swap("kest")
+	f.awardXP(510)
+	trainCore(t, f, "kest")
+	pulse(f, fieldCommand{Action: f.talentFrame("kest").Techniques[1].Action})
+	f.warp(point{})
+	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, nil)
+	f.Foes = f.Foes[:3]
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		e.HP, e.MaxHP = 900, 900
+		e.point = point{X: 5, Z: float64(j)}
+		e.Chasing = j < 2
+	}
+	f.Target = f.Foes[0].ID
+	s := f.readiness(f.ability(f.tacticSkill("spark")))
+	f.cast("spark")
+	if f.Mana[striker] != 100-float64(s.Cost) || f.Cooldowns["spark"] != s.Cooldown {
+		t.Fatal("unpaid shot", s)
+	}
+	if f.Casting.Remaining > 0 {
+		f.finishCast()
+	}
+	links := 0
+	for _, e := range f.events {
+		if e.Kind == "link" {
+			links++
+			if e.Target != f.Target || e.Amount != 11 {
+				t.Fatal("shot missed return target", e)
+			}
+		}
+	}
+	if links != 1 || f.Foes[2].HP != 900 {
+		t.Fatal("bad bounce count", f.events)
+	}
+	f.events = nil
+	f.Foes[1].Chasing = false
+	f.resolveCast("spark", &f.Foes[0])
+	for _, e := range f.events {
+		if e.Kind == "technique" || e.Kind == "link" {
+			t.Fatal("no second enemy to bounce from", e)
+		}
+	}
+}
+
+func TestTechniqueBadDefinitions(t *testing.T) {
+	f := fresh(t)
+	b := f.rules.Mastery.Trees
+	k := &b.Techniques.Paths["cleave"][0]
+	for _, mutate := range []func(){
+		func() { k.Detail = "broken" },
+		func() { k.Effect = "scatter" },
+		func() { k.Power = []float64{1, 1, 1} },
+		func() { k.Power = nil },
+	} {
+		saved := *k
+		mutate()
+		if b.checkTechniques(f.heroes[:]) == nil {
+			t.Fatal("bad technique accepted", *k)
+		}
+		*k = saved
+	}
+}
+
+func TestTechniqueBloodBondFallback(t *testing.T) {
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	f.Mana = [3]float64{10, 70, 45}
+	bond := techniqueCast{technique: technique{Effect: "bloodgift"}, actor: tank, value: 8}
+	if !bond.apply(f, 1, "") || f.Mana != [3]float64{10, 70, 49} {
+		t.Fatal("did not direct spare mana to companion", f.Mana)
+	}
+	f.Progress.HP[striker] -= 3
+	if !bond.apply(f, 1, "") || f.Mana[healer] != 49 || f.Progress.HP[striker] != f.member(f.Progress, striker).MaxHP {
+		t.Fatal("did not prioritize healing")
+	}
+}

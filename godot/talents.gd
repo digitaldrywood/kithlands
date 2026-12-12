@@ -14,6 +14,12 @@ var description := Label.new()
 var learn: Button
 var refund: Button
 var confirming := false
+var advanced := false
+var swap: Button
+var paths := VBoxContainer.new()
+var techniques := HBoxContainer.new()
+var forks: Array[Button] = []
+var summary := Label.new()
 
 
 func _ready() -> void:
@@ -27,12 +33,21 @@ func _ready() -> void:
 	add_child(body)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 7)
-	body.add_child(progress)
+	var header := HBoxContainer.new()
+	body.add_child(header)
+	header.add_child(progress)
+	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	swap = _button(header, _switch)
+	swap.size_flags_horizontal = Control.SIZE_SHRINK_END
+	swap.custom_minimum_size.x = 130
+	body.add_child(paths)
+	paths.add_theme_constant_override("separation", 6)
 	progress.add_theme_color_override("font_color", GOLD)
 	progress.add_theme_font_size_override("font_size", 16)
 	for branch in 3:
 		var pair := HBoxContainer.new()
-		body.add_child(pair)
+		paths.add_child(pair)
 		for step in 2:
 			if step == 1:
 				var arrow := Label.new()
@@ -40,6 +55,15 @@ func _ready() -> void:
 				arrow.add_theme_color_override("font_color", GOLD)
 				pair.add_child(arrow)
 			options.append(_button(pair, _select.bind(branch * 2 + step)))
+	body.add_child(summary)
+	summary.add_theme_color_override("font_color", GOLD)
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.add_theme_font_size_override("font_size", 15)
+	body.add_child(techniques)
+	for i in 2:
+		var fork := _button(techniques, _select.bind(i))
+		fork.custom_minimum_size.y = 54
+		forks.append(fork)
 	body.add_child(description)
 	description.add_theme_font_size_override("font_size", 16)
 	description.add_theme_color_override("font_color", PAPER)
@@ -83,8 +107,17 @@ func _select(i: int) -> void:
 	_paint()
 
 
+func _switch() -> void:
+	advanced = not advanced
+	var entries: Array = data.techniques if advanced else data.choices
+	var equipped := entries.find_custom(func(e: Dictionary): return e.learned)
+	scroll_vertical = 0
+	_select(maxi(0, equipped))
+
+
 func _learn() -> void:
-	var action: String = data.choices[selected].get("action", "")
+	var entries: Array = data.techniques if advanced else data.choices
+	var action: String = entries[selected].get("action", "")
 	if action:
 		ordered.emit(action)
 
@@ -103,6 +136,7 @@ func refresh(hero: Dictionary) -> void:
 		return
 	if key != current:
 		selected = 0
+		advanced = false
 		scroll_vertical = 0
 	current = key
 	data = update
@@ -114,13 +148,35 @@ func _paint() -> void:
 	if data.is_empty():
 		hide()
 		return
-	progress.text = "%d unspent    ·    %d learned" % [data.available, data.spent]
-	progress.text += (
-		"    ·    %d / %d XP" % [data.xp, data.next] if data.next else "    ·    Max rank"
-	)
-	for i in options.size():
-		var c: Dictionary = data.choices[i]
-		var b := options[i]
+	var unlocked: bool = data.get("technique_rank", 0) > 0
+	swap.visible = data.has("techniques")
+	swap.text = "Core talents" if advanced else "Techniques"
+	paths.visible = not advanced
+	techniques.visible = advanced
+	summary.visible = advanced
+	if advanced:
+		var rank: int = data.technique_rank
+		progress.text = "Rank %d" % rank if rank else "Training"
+		if data.technique_next:
+			progress.text += "  ·  %d / %d XP" % [data.xp, data.technique_next]
+		summary.text = "Choose one way to improve your party signature."
+	else:
+		progress.text = "%d free  ·  %d learned" % [data.available, data.spent]
+		if data.next:
+			progress.text += "  ·  %d/%d XP" % [data.xp, data.next]
+		elif not unlocked and data.get("technique_next"):
+			progress.text += "  ·  %d/%d XP" % [data.xp, data.technique_next]
+		elif unlocked:
+			for fork in data.techniques:
+				if fork.learned:
+					progress.text += "  ·  " + fork.name
+				elif fork.get("action"):
+					swap.text = "Techniques  •"
+	var entries: Array = data.techniques if advanced else data.choices
+	var buttons := forks if advanced else options
+	for i in buttons.size():
+		var c: Dictionary = entries[i]
+		var b := buttons[i]
 		b.text = ("•  " if c.learned else "") + c.name
 		b.tooltip_text = c.detail
 		var tint := GREEN if c.learned else (PAPER if c.get("action") else Color("9aabb7"))
@@ -128,13 +184,20 @@ func _paint() -> void:
 		var bg := Color("1d403b") if c.learned else Color("192b35")
 		var border := GOLD if i == selected else Color("40505a")
 		b.add_theme_stylebox_override("normal", _panel(bg, border))
-	var entry: Dictionary = data.choices[selected]
+	var entry: Dictionary = entries[selected]
 	description.text = entry.detail + "\n" + entry.get("reason", "Spend one point to learn.")
-	if data.get("lesson"):
+	if advanced:
+		description.text = entry.detail
+		if entry.get("preview"):
+			description.text += "\nNext rank  ·  " + entry.preview
+		description.text += "\n" + entry.get("reason", "No extra talent points needed.")
+	elif data.get("lesson"):
 		description.text += "\n" + data.lesson
 	learn.disabled = not entry.get("action")
 	learn.text = "Learn talent" if not entry.learned else "Learned"
+	if advanced:
+		learn.text = "Specialize" if not entry.learned else "Active"
 	refund.disabled = not data.get("reset")
 	refund.text = "Confirm refund" if confirming else "Refund points"
 	if confirming:
-		description.text = "Refund this class’s points? Other builds stay unchanged."
+		description.text = "Clear these talents and technique? Other builds stay unchanged."

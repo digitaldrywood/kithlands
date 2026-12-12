@@ -203,3 +203,35 @@ KITHLANDS_PILGRIMAGE=2048/tempest-mobile,2048/tempest,7331/tempest-mobile,7331/t
 | 7331 mobile | 5,723.6 | 1,156.5 | 296 | 77% | 0 | 7,588 |
 
 Both runs completed three rounds of contracts, the return voyages and 20 cold reloads apiece. The prepared control on 2048 reached 1% HP and completed 291 encounters in 5,685.5 seconds. The mobile setup provided a large safety margin here. The difference includes changes to skill use and encounter timing. These measurements do not isolate the effects of movement. The lightly equipped column control still lost its first Queen encounter and recovered at camp. Separate movement tests exercise 144 pairs of overlapping blast circles against a wall, a short warning, an explicit hold and a ranged duo without a tank.
+
+## Signature techniques
+
+At camp, open **Party → Talents**, spend four points, then choose **Techniques**. A hero earns one of two mutually exclusive techniques at 510 personal training XP. It improves automatically at 1,190 and 3,000. The panel previews the next rank. The action bar describes the equipped technique, and a cyan callout over the caster marks an actual effect.
+
+A technique modifies the full-party signature. Solo and duo skills keep their existing progression. The choice follows the hero and class, even on the bench. Refunding the current build also clears its technique. Legacy builds retain all six original talent bits and start with neither upper bit set.
+
+| Career | First choice | Second choice |
+| --- | --- | --- |
+| Mill Warden | Turn the mill recharges Daze on a guarded or multi-target Crescent. | Rallying cry supplies ally mana while guarded. |
+| Ember Mage | Cinder rain splashes two nearby foes. | Rekindle rewards targeting wounded enemies with faster casts through reduced cooldown. |
+| Springkeeper | Undertow shortens the cooldown after an emergency heal. | High tide rewards early healing with party haste. |
+| Stonebreaker | Keystone extends a running ward. | Fault line roots nearby secondary enemies. |
+| Pine Hunter | Pinning shot roots a distant foe. | Third flight adds a third hit, returning to the first target if needed. |
+| Field Alchemist | Mirror ward punishes nearby attackers and casting foes. | Refraction restores mana to the lowest ally while protected. |
+| Frostblade | Shatter rewards interrupting a cast. | Hoarfrost restores mana to the caster and healer while protected. |
+| Fen Druid | Bramble cage roots engaged enemies. | Nectar scales party healing with the pack size. |
+| Dusk Knight | Blood bond helps an injured ally or shares mana with a healthy group. | Night hunger steals extra health when the knight falls below 75%. |
+
+Run both routes from `server`. Both spend the same four core points for each career, select opposite techniques, and move to Tempest after the second round of contracts. The driver uses proactive group healing when useful and reserves emergency healing for low health. It checks objective marks before leaving each Far Roads site because brief ambushes can cancel movement and end in the same decision interval.
+
+```sh
+go test ./cmd/mill_preview -run '^Test(Technique|Talent|Lesson|Training)' -count=1 -race
+KITHLANDS_PILGRIMAGE=2048/techniques,2048/techniques-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1 -timeout=25m
+```
+
+| Route | Elapsed seconds | Combat seconds | Encounters | Lowest HP | Downs | Cold reloads |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2048 techniques | 6,132.7 | 1,650.0 | 298 | 26% | 0 | 20 |
+| 2048 techniques-alt | 6,223.6 | 1,596.1 | 310 | 27% | 0 | 20 |
+
+Both parties finished level 15 with all nine heroes specialized. The three original companions earned rank 3 and the other six earned rank 2. The routes activated 16 of the 18 effects in play. The default group rotation gave Third flight and Nectar no successful activations. Both require suitable groups of enemies or injured allies. The focused combat suite verifies all 18 effects, including Ricochet returning to its first target and a separate negative test when a second enemy is out of combat. Route timing includes different patrol encounters, travel distances and party decisions. It cannot isolate the damage advantage of a technique.

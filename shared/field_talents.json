@@ -10,6 +10,47 @@
     "bloom": [{"name":"Root surge","detail":"+3 damage from flowering vines","kind":"bloom","value":3},{"name":"Dewfall","detail":"Restore 2 more health per heal","kind":"restore","value":2}],
     "leech": [{"name":"Red tide","detail":"Drain 2 more health per strike","kind":"siphon","value":2},{"name":"Ebb","detail":"Take 2 less from heavy hits","kind":"heavy","value":2}]
   },
+  "techniques":{
+    "steps":[510,1190,3000],
+    "paths":{
+      "cleave":[
+        {"name":"Turn the mill","effect":"sweep","unit":"seconds","detail":"Crescent while guarded or hitting two foes cuts Daze's cooldown by #s.","power":[1.5,2,2.5]},
+        {"name":"Rallying cry","effect":"rally","unit":"mana","detail":"A guarded Crescent gives each other ally # mana.","power":[4,6,8]}
+      ],
+      "ward":[
+        {"name":"Keystone","effect":"rampart","unit":"seconds","detail":"Granite fist keeps the longer of its own ward and an active ward extended by #s, up to 6s.","power":[0.5,0.8,1]},
+        {"name":"Fault line","effect":"quake","unit":"seconds","detail":"Granite fist roots other engaged foes within 4m for #s.","power":[1.3,1.8,2.3]}
+      ],
+      "leech":[
+        {"name":"Blood bond","effect":"bloodgift","unit":"health","detail":"Eclipse heals a companion for #. If both are healthy, give half as mana to the lowest.","power":[6,8,10]},
+        {"name":"Night hunger","effect":"hunger","unit":"health","detail":"Below 75% health, Eclipse drains # more health from its target.","power":[6,9,12]}
+      ],
+      "flame":[
+        {"name":"Cinder rain","effect":"scatter","unit":"damage","detail":"Wildfire deals # damage to up to two other engaged foes within 4m of the target.","power":[6,9,12]},
+        {"name":"Rekindle","effect":"execute","unit":"seconds","detail":"Wildfire on a foe below half health refunds #s of its cooldown.","power":[0.6,0.9,1.2]}
+      ],
+      "chain":[
+        {"name":"Pinning shot","effect":"snare","unit":"seconds","detail":"Ricochet from at least 4m roots the first target for #s.","power":[1.4,2,2.6]},
+        {"name":"Third flight","effect":"volley","unit":"damage","detail":"After bouncing, Ricochet deals # damage to a third foe within 5m or back to the first.","power":[11,16,21]}
+      ],
+      "frost":[
+        {"name":"Shatter","effect":"shatter","unit":"damage","detail":"Interrupt a cast with Cold snap to deal # extra damage.","power":[10,16,22]},
+        {"name":"Hoarfrost","effect":"rime","unit":"mana","detail":"Cold snap while guarded restores # mana to you and your healer.","power":[5,7,9]}
+      ],
+      "spring":[
+        {"name":"Undertow","effect":"revive","unit":"seconds","detail":"Springwell on an ally below half health cuts its cooldown by #s.","power":[1,1.5,2]},
+        {"name":"High tide","effect":"wave","unit":"seconds","detail":"Cast Springwell while everyone lives above half health to haste attacks for #s.","power":[2,3,4]}
+      ],
+      "barrier":[
+        {"name":"Mirror ward","effect":"prism","unit":"damage","detail":"Glass veil reflects # damage at up to three foes in melee or casting within 8m.","power":[7,10,13]},
+        {"name":"Refraction","effect":"refill","unit":"mana","detail":"Glass veil while guarded restores # mana to the ally with the least.","power":[8,12,16]}
+      ],
+      "bloom":[
+        {"name":"Bramble cage","effect":"roots","unit":"seconds","detail":"Briar bloom roots nearby engaged foes for #s.","power":[1,1.5,2]},
+        {"name":"Nectar","effect":"nectar","unit":"health","detail":"Briar bloom restores # extra health per foe hit, up to three foes.","power":[1,2,3]}
+      ]
+    }
+  },
   "steps":[24,65,132,350],
   "roles":{
     "Tank":[

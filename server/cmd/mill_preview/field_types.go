@@ -167,6 +167,7 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
+	Label    string  `json:"label,omitempty"`
 	X        float64 `json:"x"`
 	Z        float64 `json:"z"`
 	Radius   float64 `json:"radius,omitempty"`

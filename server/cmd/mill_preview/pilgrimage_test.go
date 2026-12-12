@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "prepared", "fieldwork", "crossing"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -38,6 +38,7 @@ func TestPilgrimage(t *testing.T) {
 }
 
 type pilgrimage struct {
+	specialize int
 	*campaign
 	path        string
 	saves       int
@@ -105,6 +106,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		path:     path,
 	}
 	switch mode {
+	case "techniques", "techniques-alt":
+		p.specialize = 1
+		if mode == "techniques-alt" {
+			p.specialize = 2
+		}
+		p.techniqueHits = map[string]int{}
 	case "bonds":
 		p.bonds = 1
 	case "bonds-alt":
@@ -122,6 +129,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		return
 	}
 	p.vaults()
+	if p.specialize > 0 {
+		p.visit("camp")
+		for _, h := range p.f.heroes[:3] {
+			p.trainCareer(h.ID)
+		}
+	}
 	if p.bonds > 0 {
 		p.memories()
 	}
@@ -130,6 +143,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	p.rescue()
 	p.checkpoint("Confluence")
 	p.contracts(2)
+	if p.specialize > 0 {
+		p.turn("difficulty:tempest")
+		if !p.f.tempestActive() {
+			p.fail("no tempest challenge")
+		}
+	}
 	for i := range p.f.rescue.Return.Tiers {
 		p.returnVoyage(i)
 	}
@@ -170,6 +189,14 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	}
 	for _, hero := range p.f.heroes {
 		track := p.f.Masteries[hero.ID]
+		if p.specialize > 0 {
+			v := p.f.talentFrame(hero.ID)
+			chosen := v.Techniques[p.specialize-1]
+			if !chosen.Learned {
+				p.fail("untrained technique for " + hero.ID)
+			}
+			t.Logf("%s rank %d • %d activations", chosen.Name, v.TechniqueRank, p.techniqueHits[chosen.Name])
+		}
 		t.Logf("%s • personal level %d, training %d, mastery XP %d, path %s", hero.ID, p.f.heroLevel(hero.ID), track.Training, track.XP, track.Path)
 	}
 	elapsed := time.Since(start)
@@ -299,7 +326,7 @@ func (p *pilgrimage) origins() {
 
 func (p *pilgrimage) orders() {
 	formation := "column"
-	if p.prepared {
+	if p.prepared || p.specialize > 0 && p.f.level() >= 10 {
 		formation = "spread"
 	}
 	for i := range p.f.Progress.Size {
@@ -414,13 +441,32 @@ func (p *pilgrimage) farRoads() {
 	}
 	p.visit("roads")
 	for _, r := range p.f.wild.Regions {
-		for _, s := range r.Steps {
-			if s.Source != "" {
-				p.visit(s.Source)
+		// At high power an ambush can start and finish in the same input
+		// interval. Confirm each story mark instead of assuming arrival.
+		for n, s := range r.Steps {
+			for attempt := 0; attempt < 4 && p.f.wildStep(r) == n; attempt++ {
+				if attempt > 0 {
+					p.t.Logf("retry %s after %s", s.Site, p.v.Message)
+				}
+				if s.Source != "" && (attempt == 0 || p.f.count(s.Item) == 0) {
+					p.visit(s.Source)
+				}
+				p.visit(s.Site)
 			}
-			p.visit(s.Site)
+			if p.f.wildStep(r) != n+1 {
+				p.fail("wild story " + s.Site)
+			}
 		}
-		p.route(r.ID+"_hint", r.ID+"_cache", r.ID+"_camp")
+		cache := r.ID + "_cache"
+		for _, part := range []struct{ site, mark string }{{r.ID + "_hint", "clue:" + cache}, {cache, "cache:" + cache}} {
+			for attempt := 0; attempt < 8 && p.f.Marks[part.mark] == 0; attempt++ {
+				p.visit(part.site)
+			}
+			if p.f.Marks[part.mark] != 1 {
+				p.fail("missing " + part.mark)
+			}
+		}
+		p.visit(r.ID + "_camp")
 		if r.ID == "clinker" {
 			p.route("clinker_trade", "order:export_cargo_sky_alloy", "order:clinker_trade_barter0")
 			if p.f.count("cargo_sky_alloy") != shipment-2 || p.f.Marks["seals"] != 1 {
@@ -435,6 +481,9 @@ func (p *pilgrimage) farRoads() {
 func (p *pilgrimage) contracts(round int) {
 	for _, h := range p.f.heroes {
 		p.route("camp", "swap:"+h.ID, "mastery:"+h.ID+":valor")
+		if p.specialize > 0 {
+			p.trainCareer(h.ID)
+		}
 		p.refit()
 		p.mission("contract", h.ID)
 		if p.f.Marks["contract:"+h.ID] != round {
@@ -696,5 +745,25 @@ func (p *pilgrimage) queenFight() {
 		} else {
 			p.turn("")
 		}
+	}
+}
+
+// Both technique routes pick identical core talents. They differ only in
+// their final choice, earned after reaching the individual training threshold.
+func (p *pilgrimage) trainCareer(id string) {
+	v := p.f.talentFrame(id)
+	if v.TechniqueRank == 0 || v.Techniques[p.specialize-1].Learned {
+		return
+	}
+	for _, n := range []int{0, 1, 4, 5} {
+		if v.Choices[n].Action == "" {
+			p.fail("unavailable core " + id)
+		}
+		p.turn(v.Choices[n].Action)
+		v = p.f.talentFrame(id)
+	}
+	p.turn(v.Techniques[p.specialize-1].Action)
+	if !p.f.talentFrame(id).Techniques[p.specialize-1].Learned {
+		p.fail("technique failed " + id)
 	}
 }
