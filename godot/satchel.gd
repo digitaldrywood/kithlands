@@ -583,7 +583,7 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 	if e.has("trail"):
 		return HUD.portrait(e.trail.id, ART.charm)
 	if e.get("help"):
-		return ART.get(e.icon, HUD.COMPASS_ICON)
+		return ART.get(e.icon, HUD.ICONS.get(e.icon, HUD.COMPASS_ICON))
 	if state.get("pinned") == e.id:
 		return preload("res://compass/quest.svg")
 	if e.has("companion"):

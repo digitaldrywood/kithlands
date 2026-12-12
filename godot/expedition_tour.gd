@@ -384,6 +384,19 @@ func adventure() -> void:
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		game.bag.handle_escape()
+		if id == "orders-guide":
+			await key(KEY_SLASH)
+			await pause(.35)
+			for topic in ["rally", "mend"]:
+				game.bag._select("quests/guide_" + topic)
+				if game.bag.selection != "quests/guide_" + topic:
+					push_error("Could not open guide " + topic)
+					get_tree().quit(1)
+					return
+				await pause(.32)
+				await shot("help-" + topic)
+			await key(KEY_ESCAPE)
+			continue
 		if id == "salute":
 			await key(KEY_T)
 			await pause(.25)

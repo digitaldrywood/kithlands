@@ -43,9 +43,9 @@ const NOTES := [
 			+ " effects and unlock conditions."
 		),
 		(
-			"You attack automatically in range. Watch the target bar for casts. Move out"
-			+ " of danger or use an interrupt when available. A dark sweep shows the time"
-			+ " left before a skill can be used again."
+			"You attack automatically in range. Step outside the red circle or interrupt"
+			+ " before its inner ring reaches the edge. The dark sweep on a skill shows"
+			+ " how long until it’s ready."
 		)
 	],
 	[
@@ -63,6 +63,30 @@ const NOTES := [
 		(
 			"Play each recruit’s story to unlock them. Choose a front-line defender,"
 			+ " damage dealer and healer. Review skills and talents on the Party page."
+		)
+	],
+	[
+		"rally",
+		"Take command",
+		"Auto, Normal and Boss",
+		"Press T. Select the leader and choose Auto for all.",
+		"Open Orders. Select the leader and tap Auto for all.",
+		(
+			"Companions use Boss orders when a boss joins combat. Pin a profile to"
+			+ " override Auto. Select a hero to edit and save priorities. Switch leaders"
+			+ " to put the last hero back on duty."
+		)
+	],
+	[
+		"mend",
+		"Heal or attack?",
+		"Mana and threat",
+		"Press T, select the healer and edit Normal.",
+		"Tap Orders, choose the healer and edit Normal.",
+		(
+			"Enable Deal damage and Avoid aggro. Set Keep mana to reserve energy for"
+			+ " healing. The healer attacks when allies are safe and threat is low."
+			+ " Raise the healing threshold for bosses."
 		)
 	],
 	[
