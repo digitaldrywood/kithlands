@@ -341,9 +341,11 @@ func adventure() -> void:
 			await shot("mobile")
 			await key(KEY_ESCAPE)
 			continue
-		if id in ["belfry", "hound", "rescue"] or id.begins_with("return:"):
+		if id in ["belfry", "hound", "rescue", "flotilla"] or id.begins_with("return:"):
 			var resolved: bool
-			if id == "rescue":
+			if id == "flotilla":
+				resolved = await flotilla()
+			elif id == "rescue":
 				resolved = await rescue()
 			elif id.begins_with("return:"):
 				resolved = await return_contract(id.trim_prefix("return:"))
@@ -685,3 +687,45 @@ func specimens() -> void:
 			game.camera.look_at(point)
 			await pause(.2)
 			await shot(id + ("-field" if dist == 1. else "-near"))
+
+
+# Follow the currently offered lock objective, including return visits from a checkpoint.
+func flotilla() -> bool:
+	var seen := {}
+	var last := ""
+	var since := 0
+	for tick in 3600:
+		var frame: Dictionary = game.state
+		var mission: Dictionary = {}
+		for q in frame.quests:
+			if q.id == "ninth_lock":
+				mission = q
+		if not mission or tick - since > 360:
+			return false
+		if mission.done:
+			await shot("lock-home")
+			return true
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		var tag: String = mission.objective
+		if frame.combat:
+			tag = "battle-" + frame.target
+		elif game.council.visible:
+			tag = game.council.card.question
+		if not seen.has(tag) and not tag.begins_with("Hold plates"):
+			seen[tag] = true
+			print("FLOTILLA ", tag)
+			await shot("lock-" + str(seen.size()))
+			since = tick
+		if frame.combat:
+			await act(frame)
+			last = ""
+		elif game.council.visible:
+			await key(KEY_1)
+			last = ""
+		elif not frame.gathering and not frame.path and frame.remaining <= 0:
+			if last != mission.action or tick % 12 == 0:
+				last = mission.action
+				game.order(last)
+		await pause(.45)
+	return false
