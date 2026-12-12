@@ -1,0 +1,60 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestPartyFixture publishes a disposable company for browser QA. Use an
+// absolute destination and go test -count=1 to bypass the Go test cache.
+// No player saves are opened or replaced.
+func TestPartyFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_PARTY_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_PARTY_FIXTURE to a fresh save path")
+	}
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	work, err := os.MkdirTemp(dir, ".party-fixture-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(work); err != nil {
+			t.Error(err)
+		}
+	})
+	candidate := filepath.Join(work, "party.json")
+	f := marchingTrio(t)
+	f.awardXP(f.rules.Levels[5])
+	f.rest(&f.Progress)
+	f.warp(f.rules.Spawn)
+	if err := f.save(candidate); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(g, fieldCommand{Init: true})
+	if v.Creating || v.Combat || !v.CanSwap || v.Level != 6 || v.Leader != tank || len(v.Party) != 3 {
+		t.Fatal("unexpected QA camp", v.Level, v.Leader, v.Message)
+	}
+	for i, id := range []string{"alden", "rook", "mira"} {
+		m := v.Party[i]
+		if m.HeroID != id || g.roleOrder(m.Role) != i || m.Tactic.Switch != "preset" || m.Tactic.Mode != 0 || m.HP != m.MaxHP || m.Mana != 100 {
+			t.Fatal("unexpected QA party member", m)
+		}
+	}
+	// Publish the validated file atomically. Link fails if anything already
+	// occupies the destination, including a symlink or a concurrent writer.
+	if err := os.Link(candidate, path); err != nil {
+		t.Fatal(err)
+	}
+	t.Log("Wrote level-six party fixture", path)
+}
