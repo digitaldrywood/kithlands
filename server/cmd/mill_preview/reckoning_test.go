@@ -38,8 +38,11 @@ func TestVeteranRanks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if g.level() != 15 || g.nextLevelXP() != 0 || g.Progress.HP != f.Progress.HP || g.heroLevel("kest") != 10 {
+	if g.level() != 15 || g.nextLevelXP() != 0 || g.Progress.HP != f.Progress.HP {
 		t.Fatal("veteran save failed")
+	}
+	if g.heroLevel("kest") != f.rules.Mastery.Mentoring.Ceiling || g.Masteries["kest"] != f.Masteries["kest"] {
+		t.Fatal("reserve mentoring changed on reload")
 	}
 	if g.Progress.level() != 10 {
 		t.Fatal("legacy level cap changed")
