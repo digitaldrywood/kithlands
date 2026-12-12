@@ -485,6 +485,15 @@ func _diamond(center: Vector2, s: float, c: Color) -> void:
 	)
 
 
+func _chevron(box: Rect2, forward: bool) -> void:
+	var mid := box.get_center()
+	var dx := 4.0 if forward else -4.0
+	var points := PackedVector2Array(
+		[mid + Vector2(-dx, -8), mid + Vector2(dx, 0), mid + Vector2(-dx, 8)]
+	)
+	panel.draw_polyline(points, GOLD, 3.0, true)
+
+
 func _plate(b: Button, chosen: bool) -> Rect2:
 	var active := b.is_hovered() or b.has_focus()
 	var border := GOLD if chosen else Color("b69461") if active else Color("384654")
@@ -539,7 +548,7 @@ func _draw_style() -> void:
 		_text(names[appearance[i]], row.x, row.y + 42, 332, 19, MILK, true)
 		for j in 2:
 			var rect := _plate(adjustments[i * 2 + j], false)
-			_text("‹" if j == 0 else "›", rect.position.x, row.y + 35, 46, 27, GOLD, true)
+			_chevron(rect, j == 1)
 	for i in tools.size():
 		var button := tools[i]
 		button.disabled = i == 1 and not history.get(index, [])
@@ -603,7 +612,7 @@ func _draw_world(h: Dictionary) -> void:
 			_diamond(Vector2(x, y), 3, INK)
 	for i in turns.size():
 		var rect := _plate(turns[i], false)
-		_text("‹" if i == 0 else "›", rect.position.x, rect.position.y + 32, 46, 31, GOLD, true)
+		_chevron(rect, i == 1)
 		_text("Turn", rect.position.x, rect.end.y + 17, 46, 13, MILK)
 	var zoom_rect := _plate(zoom_button, false)
 	_text(
@@ -638,7 +647,7 @@ func _draw_world(h: Dictionary) -> void:
 	_text("H E R O   N A M E", top.x, 561, card.size.x, 15, GOLD, true)
 	for i in 2:
 		var box := _plate(style_buttons[i], false)
-		_text("‹" if i == 0 else "›", box.position.x, box.position.y + 30, 48, 29, GOLD, true)
+		_chevron(box, i == 1)
 	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
 
 

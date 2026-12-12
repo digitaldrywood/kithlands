@@ -14,6 +14,7 @@ var started := 0
 var game
 var heroes := preload("res://hero_packs.gd").new()
 var assembling := {}
+var roads: Array = []
 
 
 func _ready() -> void:
@@ -115,15 +116,46 @@ func _resume(frame: Dictionary) -> void:
 	game.receive(frame)
 
 
+static func roadside_rigs(map: Dictionary) -> Array:
+	var needed := {}
+	var circles: Dictionary = map.get("almanac", {}).get("circles", {})
+	for site in map.get("sites", []):
+		if not site.get("wild") or site.get("delta"):
+			continue
+		if site.get("race"):
+			needed[site.race] = true
+		if site.get("kind") == "rest":
+			var district: String = site.id.trim_suffix("_camp")
+			if circles.has(district):
+				needed[circles[district].race] = true
+	return needed.keys()
+
+
 func waiting(data: Dictionary, world: Dictionary) -> bool:
 	if index.is_empty():
 		return false
 	var at: Dictionary = data.party[int(data.leader)]
-	key = _region(at, data.get("world", world))
+	var map: Dictionary = data.get("world", world)
+	key = _region(at, map)
 	# A homeland uses the local hero rig for its inhabitants. Reserve
 	# locker snapshots arrive only when they actually need a 3D preview.
 	if not heroes.missing.is_empty():
-		_assemble(key)
+		# The Confluence and Far Roads instantiate their full town populations
+		# when first entered. A cold save can have none of their rigs mounted.
+		if (
+			key == "frontier"
+			and map.has("wilderness")
+			and absf(at.z - map.wilderness.z) < map.wilderness.d / 2
+		):
+			if roads.is_empty():
+				roads = roadside_rigs(map)
+			for id in roads:
+				_assemble(id)
+		elif key in ["frontier", "sunwash"]:
+			for id in heroes.missing.keys():
+				_assemble(id)
+		else:
+			_assemble(key)
 		for member in data.party:
 			_assemble(member.hero_id)
 		for row in data.get("roster", []):
