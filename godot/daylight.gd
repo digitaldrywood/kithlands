@@ -14,6 +14,9 @@ const LIGHT := {
 	"sol": Vector2(-13, -39),
 }
 var key := []
+# The clear foreground moves with the party. Width controls how rapidly
+# the background is lost in mist after passing the camera focus.
+const HAZE_WIDTH := {"fenn": 15.5, "mira": 44., "kest": 39., "vara": 26.}
 var _front := ""
 
 
@@ -132,6 +135,8 @@ func render(
 	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
 	if zone == "fenn":
 		env.sky.fog_density = .98 if front == "Swell" else .89
+	elif zone in HAZE_WIDTH:
+		env.sky.fog_density = clampf(.44 + float(base[5]) * 16. + dim * .57 + night * .1, .4, .95)
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
 	env.backdrop.set_shader_parameter("starlight", night * maxf(0., 1. - dim * 2.5))
 	env.mist.visible = zone == "" and front in ["Mist", "Rain", "Storm"]

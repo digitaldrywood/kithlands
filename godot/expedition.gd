@@ -886,7 +886,7 @@ func _process(dt: float) -> void:
 				camera.position.y += lift / step
 	camera.look_at(focus)
 	if booted:
-		climate.water_depth(camera.position.distance_to(focus))
+		climate.camera_depth(camera.position.distance_to(focus))
 	# Skylight reaches the camera-facing side of a diver even at combat zoom.
 	var bounce := .93 if climate.active == "fenn" else 0.
 	portrait_fill.visible = booted and (close > .1 or bounce > 0.)

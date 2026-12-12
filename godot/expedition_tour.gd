@@ -193,6 +193,11 @@ func explore_origins() -> void:
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		await pause(0.45)
+		if OS.get_environment("FIELD_RAIN"):
+			game.order("sky:look:rain")
+			if not await _await_snapshot(func(): return game.state.sky.look == "rain", "rain"):
+				return
+			await pause(.62)
 		await shot(id + "-arrival")
 		if id in ["rook", "fenn"] and OS.get_environment("FIELD_RENEWAL"):
 			await compare_restoration(id)

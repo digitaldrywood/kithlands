@@ -127,24 +127,25 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 			fade.tween_callback(layer.stop)
 
 
-# Measure water beyond the party instead of from the lens. Pulling the
-# camera back for combat should not bury the selected hero in haze.
-func water_depth(distance: float) -> void:
-	if active != "fenn":
+# Keep the hero's silhouette clear in fog as the camera pulls back.
+func camera_depth(distance: float) -> void:
+	if active not in daylight.HAZE_WIDTH:
 		return
 	var sky: Environment = environment.sky
-	var start := maxf(.2, distance - 2.5)
-	if absf(sky.fog_depth_begin - start) > .025:
+	var start := maxf(.2, distance - (2.5 if active == "fenn" else 4.))
+	var end: float = start + daylight.HAZE_WIDTH[active]
+	if absf(sky.fog_depth_begin - start) > .025 or absf(sky.fog_depth_end - end) > .025:
 		sky.fog_depth_begin = start
-		sky.fog_depth_end = start + 15.5
+		sky.fog_depth_end = end
 
 
 func change() -> void:
 	environment.set_look(environment.current)
 	var sky: Environment = environment.sky
-	sky.fog_mode = Environment.FOG_MODE_DEPTH if active == "fenn" else Environment.FOG_MODE_EXPONENTIAL
-	if active == "fenn":
-		sky.fog_depth_curve = 1.18
+	var layered: bool = active in daylight.HAZE_WIDTH
+	sky.fog_mode = Environment.FOG_MODE_DEPTH if layered else Environment.FOG_MODE_EXPONENTIAL
+	if layered:
+		sky.fog_depth_curve = 1.18 if active == "fenn" else 1.28
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(active, Vector3.RIGHT))
 	var flecks: CPUParticles3D = environment.motes
