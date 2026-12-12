@@ -50,7 +50,9 @@ and protect it from sale and salvage.
 1. Choose an ancestry and one of three classes. Drag to rotate the preview.
    Enter a name or leave the default, then select Begin adventure. Your first
    hero starts alone, at level one in their homeland. Press J for the next
-   objective. Leaving an origin preserves completed steps.
+   objective. Leaving an origin preserves completed steps. During a trial,
+   use its on-screen controls. Z undoes a move, R resets the board and G
+   guides one step. Guidance awards story credit but skips mastery.
 2. At camp or an inn, choose **Add hero** or press R. Choose a portrait,
    open Classes and start a recruitment story. Complete it to unlock the
    companion. A new role joins automatically. For an occupied role, choose
@@ -58,7 +60,11 @@ and protect it from sale and salvage.
 3. Walk with WASD or click the ground. Enemies detect the company. Click or
    Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
    ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. F changes formation and F1–F3
-   switch leader. R → Contracts returns to homelands with a group.
+   switch leader. Open **Orders** and select a portrait to set a skill
+   plan and a target priority independently. For a guard position, choose
+   a companion and click ground within 10 metres. Regroup everyone brings
+   the companions back into formation. R → Contracts returns to homelands
+   with a group.
 4. M opens the travel atlas. Click a landmark or a walkable destination.
    Combat can interrupt travel. E uses the first nearby action. Click
    a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
@@ -150,8 +156,8 @@ one-time sampler warning without an identified missing texture.
    Add authored cover and collision for smaller props, more enemy families,
    branching side routes and escort decisions. Escort movement is cosmetic.
 3. Test on physical Android tablets. Profile touch targeting, sustained
-   frame time, memory and WebGL startup. Package the Mac client with its
-   local server. Current launchers need the development tools installed.
+   frame time, memory and WebGL startup. Check distribution on a second Mac
+   without the development tools installed.
 4. Expand the nine short origin maps into returnable settlements with longer
    trade and faction quests. Preserve old saves and the independent clients.
 

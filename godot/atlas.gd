@@ -771,7 +771,7 @@ func _panel() -> void:
 		rows.clear()
 		for pin in pins:
 			if (
-				pin.site.prop == "gate"
+				pin.site.get("prop", "") == "gate"
 				or pin.site.id.ends_with("_-2")
 				or frame.get("story", {}).get("action", "") == "use:" + pin.site.id
 			):
@@ -832,7 +832,7 @@ func _panel() -> void:
 				(
 					"Track objective"
 					if (
-						(story and site.prop != "gate" and not site.id.ends_with("_-2"))
+						(story and site.get("prop", "") != "gate" and not site.id.ends_with("_-2"))
 						or (expedition and site.id == _route().get("next_site", ""))
 					)
 					else site.name
