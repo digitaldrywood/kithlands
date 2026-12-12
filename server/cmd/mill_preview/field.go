@@ -39,6 +39,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
 		return nil, err
 	}
+	for _, skill := range f.rules.Skills {
+		if skill.Recovery < 0 || skill.Recovery > skill.Cooldown {
+			return nil, fmt.Errorf("invalid recovery time for %q", skill.ID)
+		}
+	}
 	if err = f.checkLinks(); err != nil {
 		return nil, err
 	}

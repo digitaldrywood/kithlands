@@ -246,6 +246,11 @@ With three heroes at level 4, basic role skills become class signatures
 including area attacks and group healing. Rush unlocks at 5 and the leader's
 ancestry ability at 6 with a full company. Solo stories keep the basic forms.
 
+Rush and Crescent share a short recovery. After rushing, watch the sweep on
+Crescent clear in 0.65 seconds. Each hero has an independent timer that
+continues through handoffs. Bulwark, interrupts and potions skip this delay.
+Abilities still have their own cooldowns, mana costs and casting times.
+
 ## Earlier playtests and open questions
 
 Two scripted Go campaigns took 30m48s and 33m21s through all origins,

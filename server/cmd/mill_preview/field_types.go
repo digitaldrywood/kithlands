@@ -83,6 +83,8 @@ type fieldSkill struct {
 	Owner              int     `json:"owner"`
 	Cost               int     `json:"cost"`
 	Cooldown           float64 `json:"cooldown"`
+	Recovery           float64 `json:"recovery,omitempty"`
+	Recovering         bool    `json:"recovering,omitempty"`
 	Remaining          float64 `json:"remaining"`
 	Duration           float64 `json:"duration"`
 	Range              float64 `json:"range"`

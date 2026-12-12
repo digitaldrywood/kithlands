@@ -49,6 +49,16 @@ func (f *fieldSession) selectTarget(id string) {
 func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 	return f.readinessAt(s, f.foe(f.Target), false)
 }
+
+// The key follows the hero through handoffs and roster changes. Defensive
+// reactions and items omit Recovery so they remain immediately available.
+func (f *fieldSession) startCooldown(s fieldSkill) {
+	f.Cooldowns[s.ID] = s.Cooldown
+	if s.Recovery > 0 {
+		f.Cooldowns["recovery:"+f.Lineup[s.Owner]] = s.Recovery
+	}
+}
+
 func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
 	s.Approach = ""
 	s.MinParty = max(s.MinParty, 1)
@@ -59,6 +69,10 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 	if s.Owner < f.Progress.Size {
 		s.Role = f.Company[s.Owner].Role
 		s = f.trainedSkill(s)
+		if wait := f.Cooldowns["recovery:"+f.Lineup[s.Owner]]; s.Recovery > 0 && wait > s.Remaining {
+			s.Remaining = wait
+			s.Recovering = true
+		}
 	}
 	switch {
 	case s.Owner >= f.Progress.Size:
@@ -81,6 +95,8 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 	s.Locked = s.Reason != ""
 	if !s.Locked {
 		switch {
+		case s.Recovering:
+			s.Reason = f.Company[s.Owner].Name + " is recovering."
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
 		case f.Support[s.Owner].Remaining > 0 || f.Casting.Remaining > 0 && (!assistant || f.ability(f.tacticSkill(f.CastID)).Owner == s.Owner):
@@ -123,7 +139,7 @@ func (f *fieldSession) cast(id string) {
 			f.Progress.Message = "Everyone is healthy."
 		default:
 			f.Mana[skill.Owner] -= float64(skill.Cost)
-			f.Cooldowns[id] = skill.Cooldown
+			f.startCooldown(skill)
 			f.Progress.Message = skill.Name
 			f.dirty = true
 			f.CastID, f.CastTarget = id, f.Target

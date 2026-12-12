@@ -241,8 +241,8 @@ Implement convincing, smoothly blended animations for:
 - [x] Mining
 - [x] Fishing
 - [x] Crafting
-- [ ] Interacting with objects
-- [ ] Equipment inspection
+- [x] Interacting with objects
+- [x] Equipment inspection
 - [x] Celebration and emotes
 
 Address sliding feet, clipping, stiffness, floating equipment,
@@ -292,10 +292,10 @@ character creation and the equipment inspection screen.
 Develop:
 
 - [x] Class-specific armor proficiency
-- [ ] Level requirements
+- [x] Level requirements
 - [x] Item rarity
 - [x] Item levels
-- [ ] Primary and secondary attributes
+- [x] Primary and secondary attributes
 - [x] Meaningful stat comparisons
 - [x] Equipment set bonuses
 - [x] Magical properties
@@ -414,7 +414,7 @@ fantasy RPG mechanics.
 Include:
 
 - [x] Automatic engagement within appropriate range
-- [ ] Clear enemy targeting
+- [x] Clear enemy targeting
 - [x] Target selection indicators
 - [x] Intelligent movement into attack range
 - [x] Visible movement paths
@@ -426,7 +426,7 @@ Include:
 - [x] Interruptible abilities
 - [x] Cast times
 - [x] Cooldowns
-- [ ] Global cooldowns where appropriate
+- [x] Global cooldowns where appropriate
 - [x] Buffs and debuffs
 - [x] Status effects
 - [x] Damage over time
@@ -682,17 +682,17 @@ Use parallel agents for independent workstreams wherever appropriate.
 
 Maintain active workstreams covering:
 
-- [ ] Rendering and shaders
-- [ ] Blender and 3D asset production
-- [ ] Characters and animation
-- [ ] Equipment and itemization
-- [ ] Environments and world building
-- [ ] Combat and party intelligence
-- [ ] Crafting and progression
-- [ ] UI and UX
-- [ ] Audio
-- [ ] Performance and distribution
-- [ ] Testing and visual quality assurance
+- [x] Rendering and shaders
+- [x] Blender and 3D asset production
+- [x] Characters and animation
+- [x] Equipment and itemization
+- [x] Environments and world building
+- [x] Combat and party intelligence
+- [x] Crafting and progression
+- [x] UI and UX
+- [x] Audio
+- [x] Performance and distribution
+- [x] Testing and visual quality assurance
 
 Operate within available concurrency limits. Continuously assign the
 next appropriate task as agents finish.
@@ -738,9 +738,9 @@ This goal is complete only when:
 - [ ] Interface and camera controls are polished.
 - [ ] Audio contributes meaningfully to immersion.
 - [ ] Mac and browser builds are tested and playable.
-- [ ] Android compatibility has been validated to the extent available.
+- [x] Android compatibility has been validated to the extent available.
 - [ ] Performance and download sizes have been measured and optimized.
-- [ ] Extended testing demonstrates stable saves and progression.
+- [x] Extended testing demonstrates stable saves and progression.
 - [ ] Critical defects and progression blockers are resolved.
 - [x] Visual evidence has been captured and personally inspected.
 - [ ] Remaining limitations are honestly documented.

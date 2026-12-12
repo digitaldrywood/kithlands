@@ -281,7 +281,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			}
 			f.decisions[i] = reason
 			f.Mana[i] -= float64(skill.Cost)
-			f.Cooldowns[m.Skill] = skill.Cooldown
+			f.startCooldown(skill)
 			f.dirty = true
 			if skill.Duration > 0 {
 				*queued = supportCast{fieldCast: fieldCast{reason, skill.Duration, skill.Duration}, Owner: f.Lineup[i], ID: m.Skill, Target: recipient.ID}

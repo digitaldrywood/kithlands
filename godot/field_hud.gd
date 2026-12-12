@@ -825,7 +825,8 @@ func _hotbar() -> void:
 		var r := b.get_rect()
 		var remaining := maxf(0, s.remaining - age)
 		if remaining > 0 and s.cooldown > 0:
-			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
+			var period: float = s.recovery if s.get("recovering", false) else s.cooldown
+			_cooldown(r.grow(-3), clampf(remaining / period, 0, 1), remaining)
 		_keycap(r, action_keys[i])
 		_caster(r, s)
 		# Keep a gutter between full-length skills even with ten slots visible.

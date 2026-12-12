@@ -868,12 +868,27 @@ func orbit_review(id: String) -> void:
 		get_tree().quit(1)
 
 func check_picking() -> void:
+	if OS.get_environment("FIELD_PICK") == "recovery":
+		game.navigate(Vector2(1.6, 0))
+		if not await _await_snapshot(func(): return game.center.x > 1.3, "reach"):
+			return
 	await key(KEY_TAB)
 	if not await _await_snapshot(func(): return not game.state.target.is_empty(), "cycle"):
 		return
 	var id: String = game.state.target
 	var enemy = game.actors[id]
 	await shot("edge")
+	if OS.get_environment("FIELD_PICK") == "recovery":
+		game.order("rush")
+		if not await _await_snapshot(
+			func(): return game.state.skills.any(func(s): return s.get("recovering", false)),
+			"recovery"
+		):
+			return
+		await shot("recovery")
+		await pause(.76)
+		await shot("recovered")
+		return
 	game.navigate(Vector2(-.8, 0))
 	if not await _await_snapshot(func(): return game.center.x > -1.25, "approach"):
 		return
