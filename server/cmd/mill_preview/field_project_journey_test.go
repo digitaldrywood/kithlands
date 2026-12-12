@@ -37,13 +37,19 @@ func (p *pilgrimage) tradeJourney() {
 	bill := purse - f.Gold
 	p.route("hearth", "make:broth", "make:fish", "distillery")
 	makePiece("Herbalism", false)
+	p.study("Leatherworking", "Tailoring")
 	p.visit("bench")
 	for range 3 {
-		p.route("make:guild_riverhide", "make:guild_flaxlinen", "make:guild_ironink")
+		p.route("make:guild_riverhide", "make:guild_flaxlinen")
 	}
-	p.route("make:field_blotter", "make:field_blotter", "make:field_compost")
 	makePiece("Tailoring", false)
 	makePiece("Leatherworking", false)
+	p.study("Weaving", "Enchanting")
+	p.visit("bench")
+	for range 3 {
+		p.turn("make:guild_ironink")
+	}
+	p.route("make:field_blotter", "make:field_blotter", "make:field_compost")
 	makePiece("Weaving", false)
 	p.plantFed("plot", "flax")
 	p.visit("millrace")
@@ -61,12 +67,20 @@ func (p *pilgrimage) tradeJourney() {
 	if f.count("opalscale") == 0 {
 		p.fail("release failed")
 	}
+	p.study("Blacksmithing", "Alchemy")
 	p.route("smith", "make:guild_blackglass")
 	makePiece("Mining", true)
 	p.checkpoint("Guild tools")
 	p.route("crossing", "iron", "silver", "jetty", "moss", "plot", "bench")
 	makePiece("Farming", true)
+	if p.f.tradeLevel("Alchemy") < 2 {
+		p.supply("mint", 2)
+		p.supply("sage", 2)
+	}
 	p.visit("distillery")
+	for i := 0; i < 2 && p.f.tradeLevel("Alchemy") < 2; i++ {
+		p.turn("make:brew")
+	}
 	makePiece("Alchemy", false)
 	p.visit("hearth")
 	makePiece("Cooking", false)
@@ -77,6 +91,8 @@ func (p *pilgrimage) tradeJourney() {
 	if f.count("riverpearl") < 2 {
 		p.route("millrace", "crossing", "jetty")
 	}
+	p.study("Enchanting", "Leatherworking")
+	p.supply("fern", 1)
 	p.visit("bench")
 	makePiece("Enchanting", false)
 	makePiece("Fishing", true)

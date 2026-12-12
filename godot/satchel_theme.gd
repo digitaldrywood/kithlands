@@ -38,7 +38,7 @@ const FILTERS := {
 	"party": ["Heroes", "Powers", "Talents", "Difficulty", "Boons"],
 	"roster": ["Hero stories", "Contracts", "Mastery", "Homelands"],
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs", "Locked", "Better"],
-	"craft": ["Recipes", "Here", "Trades", "Masters", "Stocked", "Projects", "Kits"],
+	"craft": ["Recipes", "Here", "Trades", "Masters", "Stocked", "Projects", "Kits", "Patterns"],
 	"garden": ["Seeds", "Crops", "Fieldwork", "Fish", "Water", "Mine"],
 	"shop": ["Buy", "Sell", "Surplus", "Orders", "Works", "Tools"],
 	"quests": ["All", "Open", "Done", "Rescue", "Guide", "Bonds", "Trails"]

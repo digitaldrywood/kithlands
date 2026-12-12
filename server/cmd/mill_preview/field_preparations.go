@@ -29,6 +29,10 @@ func (f *fieldSession) prepareGathering(id string) {
 	}
 	m := f.material(s.Preparation)
 	if ready {
+		if !f.hasProfession(name) {
+			f.Progress.Message = "Learn " + name + " in Crafting › Trades first."
+			return
+		}
 		if !f.take(m.ID, 1) {
 			f.Progress.Message = "Make " + m.Name + " first."
 			return
@@ -78,7 +82,7 @@ func (f *fieldSession) preparationFrame(v *fieldFrame) {
 		if s.ExtraYield == 0 {
 			c.Caption = "Prepare one"
 			c.Command = "prepare:" + name + ":pack"
-			c.Enabled = n > 0 && !v.Combat
+			c.Enabled = f.hasProfession(name) && n > 0 && !v.Combat
 			if f.Prepared[name] {
 				c.Status = name + "   ·   Prepared"
 				c.Caption = "Return to bag"

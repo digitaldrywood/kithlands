@@ -1,0 +1,212 @@
+package main
+
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestPrimarySchoolNewHero(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
+	if v.PrimaryLimit != 2 || len(v.Party[0].Primaries) != 0 || len(v.Professions) != 12 {
+		t.Fatal("profession setup", v.PrimaryLimit, v.Party[0].Primaries)
+	}
+	for _, p := range v.Professions {
+		common := slices.Contains([]string{"Fishing", "Cooking", "Farming"}, p.Name)
+		if p.Learned != common || p.Common != common || p.Primary == common || p.Editable == common {
+			t.Fatal(p)
+		}
+	}
+	for _, action := range []string{"learn:Cooking", "learn:unknown", "learn:Alchemy", "learn:Alchemy", "forget:Herbalism", "learn:Herbalism", "learn:Weaving", "learn:Mining"} {
+		v = pulse(f, fieldCommand{Action: "trade:" + action})
+	}
+	if !slices.Equal(v.Party[0].Primaries, []string{"Alchemy", "Weaving"}) || !f.hasProfession("Herbalism") || f.hasProfession("Mining") {
+		t.Fatal(v.Party[0].Primaries)
+	}
+	for _, p := range v.Professions {
+		if p.Name == "Herbalism" && (!p.Learned || p.Editable || !strings.Contains(p.Reason, "Alchemy")) {
+			t.Fatal(p)
+		}
+	}
+	// An obsolete release order issued away from a rest area must fail.
+	pulse(f, fieldCommand{Action: "trade:forget:Alchemy"})
+	if !f.hasProfession("Alchemy") {
+		t.Fatal("forgot outside rest area")
+	}
+	use(t, f, "cot_alden")
+	f.practice("Alchemy", 7)
+	v = pulse(f, fieldCommand{Action: "trade:forget:Alchemy"})
+	if f.hasProfession("Alchemy") || !f.hasProfession("Herbalism") || !slices.Equal(v.Party[0].Primaries, []string{"Weaving"}) {
+		t.Fatal(v.RestArea, v.Message, v.Party[0].Primaries)
+	}
+	pulse(f, fieldCommand{Action: "trade:learn:Alchemy"})
+	if f.tradeXP("Alchemy") < 7 || f.tradeLevel("Alchemy") < 2 {
+		t.Fatal("lost practiced ranks")
+	}
+	path := filepath.Join(t.TempDir(), "founder.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	again, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !again.hasProfession("Alchemy") || again.tradeXP("Alchemy") != f.tradeXP("Alchemy") || !slices.Equal(again.primaries("alden"), f.primaries("alden")) {
+		t.Fatal("enrollment lost after reload")
+	}
+}
+
+func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.openSchool()
+	f.Foes = nil
+	act := func(a string) fieldFrame { return pulse(f, fieldCommand{Action: a}) }
+	switchTo := func(n int) { pulse(f, fieldCommand{Leader: &n}) }
+	f.warp(f.place("iron").point)
+	use(t, f, "iron")
+	if f.count("iron") != 0 || f.Refill["iron"] > 0 || !strings.Contains(f.Progress.Message, "Mining") {
+		t.Fatal("unlicensed mining", f.Progress.Message)
+	}
+	act("trade:learn:Blacksmithing")
+	act("use:iron")
+	if f.gathering != "iron" {
+		t.Fatal("no channel")
+	}
+	switchTo(1)
+	waitFor(t, f, func() bool { return f.gathering == "" })
+	if f.count("iron") != 0 || f.Refill["iron"] > 0 || f.hasProfession("Mining") {
+		t.Fatal("mined with previous leader")
+	}
+	switchTo(0)
+	use(t, f, "iron")
+	if f.count("iron") == 0 || f.tradeXP("Mining") == 0 {
+		t.Fatal("missing ore or practice")
+	}
+	f.practice("Fishing", 6)
+	switchTo(1)
+	act("trade:learn:Logging")
+	act("trade:learn:Mining")
+	if !f.hasProfession("Mining") || f.hasProfession("Blacksmithing") || f.tradeXP("Mining") != 0 || f.tradeXP("Fishing") != 0 {
+		t.Fatal("practice leaked through handoff")
+	}
+	f.warp(f.place("redcap").point)
+	use(t, f, "redcap")
+	if f.count("redcap") != 0 || f.count("deadfall") == 0 || f.tradeXP("Herbalism") > 0 || f.tradeXP("Logging") == 0 {
+		t.Fatal("mixed-site gate", f.Goods)
+	}
+	f.warp(f.place("jetty").point)
+	use(t, f, "jetty")
+	if f.count("pike") == 0 || f.tradeXP("Fishing") == 0 || len(f.primaries("rook")) != 2 {
+		t.Fatal("common skill blocked at two primaries")
+	}
+	switchTo(0)
+	if !f.hasProfession("Blacksmithing") || f.tradeXP("Mining") == 0 || f.tradeLevel("Fishing") < 2 || f.tradeXP("Logging") != 0 {
+		t.Fatal("lost leader training")
+	}
+}
+
+func TestPrimarySchoolCraftAndLegacy(t *testing.T) {
+	f := fresh(t)
+	f.Trades["Alchemy"] = 13
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	old, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old.warp(old.place("distillery").point)
+	old.Foes = nil
+	old.give("mint", 10)
+	old.give("sage", 10)
+	var recipe fieldRecipe
+	for _, r := range old.economy.Recipes {
+		if r.ID == "brew" {
+			recipe = r
+		}
+	}
+	for key, n := range recipe.Needs {
+		old.give(key, n*3)
+	}
+	q := old.recipeLot(recipe, "distillery")
+	if q == nil {
+		t.Fatal("missing stale lot fixture")
+	}
+	before := old.count(recipe.Output)
+	for _, cmd := range []string{"make:brew", q.Command} {
+		pulse(old, fieldCommand{Action: cmd})
+	}
+	if old.count(recipe.Output) != before || old.tradeXP("Alchemy") != 13 || old.tradeLevel("Alchemy") != 0 {
+		t.Fatal("bypass or lost legacy records")
+	}
+	pulse(old, fieldCommand{Action: "trade:learn:Alchemy"})
+	pulse(old, fieldCommand{Action: "make:brew"})
+	if old.count(recipe.Output) <= before || old.tradeXP("Alchemy") <= 13 || old.tradeLevel("Alchemy") < 4 {
+		t.Fatal("licensed craft", old.Progress.Message, old.tradeXP("Alchemy"))
+	}
+	record := old.Studies["alden"]
+	record.Primaries = []string{"Logging", "Mining", "Herbalism"}
+	old.Studies["alden"] = record
+	if err := old.save(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = g.newField(fieldShared, path); err == nil {
+		t.Fatal("accepted over-enrollment")
+	}
+}
+
+func TestPrimarySchoolPersonalPath(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.unlock("rook")
+	f.openSchool()
+	learn := func(slot int) {
+		pulse(f, fieldCommand{Leader: &slot, Action: "trade:learn:Enchanting"})
+		f.practice("Enchanting", 25)
+	}
+	learn(0)
+	pulse(f, fieldCommand{Action: "school:Enchanting:maker"})
+	if f.artisanPath("Enchanting") != 1 {
+		t.Fatal("no maker training")
+	}
+	one := 1
+	pulse(f, fieldCommand{Leader: &one})
+	if _, blocked := f.quote(fieldItem{}, "enchant", "craft", false); !strings.Contains(blocked, "Enchanting") {
+		t.Fatal("unlicensed enchant", blocked)
+	}
+	learn(1)
+	if f.artisanPath("Enchanting") != 0 {
+		t.Fatal("inherited another hero's choice")
+	}
+	pulse(f, fieldCommand{Action: "school:Enchanting:broker"})
+	if f.artisanPath("Enchanting") != 2 {
+		t.Fatal("no broker training")
+	}
+	path := filepath.Join(t.TempDir(), "party.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := f.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.artisanPath("Enchanting") != 2 {
+		t.Fatal("lost second hero's choice")
+	}
+	zero := 0
+	pulse(loaded, fieldCommand{Leader: &zero})
+	if loaded.artisanPath("Enchanting") != 1 {
+		t.Fatal("overwrote first hero's choice")
+	}
+}

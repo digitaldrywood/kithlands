@@ -212,6 +212,13 @@ func (f *fieldSession) interact() {
 			f.restoreHouse(site)
 			return
 		}
+		// Recheck at completion as well as at the start of a channel. A
+		// handoff cannot spend the previous leader's gathering license.
+		if node, ok := f.economy.Nodes[site.ID]; ok && !f.hasProfession(node.Profession) && !f.canLog(node.Item) {
+			f.gathering = ""
+			f.Progress.Message = "Learn " + node.Profession + " in Crafting › Trades to gather here."
+			return
+		}
 		duration := f.chapterChannel(site)
 		if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" && f.Refill[site.ID] <= f.Elapsed {
 			duration = 1.1

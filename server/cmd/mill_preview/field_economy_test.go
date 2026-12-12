@@ -106,6 +106,7 @@ func TestFieldRecipes(t *testing.T) {
 		if station.ID == "" {
 			t.Fatal("no station", r.ID)
 		}
+		learnPatternForTest(f, r)
 		f.warp(station.point)
 		f.Trades[r.Profession] = (r.Level - 1) * 5
 		for id, n := range r.Needs {

@@ -99,6 +99,10 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Tracking struct {
+		Hunter  string
+		Animals []string
+	}
 	Rested          restedRules
 	Profiles        map[string]profilePair
 	Resonance       resonanceRules
@@ -132,6 +136,7 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Primaries []string `json:"primaries"`
 	restedView
 	Reinforcement string     `json:"reinforcement,omitempty"`
 	StarterWeapon string     `json:"starter_weapon,omitempty"`
@@ -199,15 +204,16 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	RestArea    string         `json:"rest_area"`
-	RestedBonus int            `json:"rested_bonus"`
-	Coaches     []coachRoute   `json:"coaches,omitempty"`
-	Interrupted *fieldOption   `json:"interrupted,omitempty"`
-	Climax      bool           `json:"climax,omitempty"`
-	Delta       *deltaSnapshot `json:"delta,omitempty"`
-	Sky         skyReport      `json:"sky"`
-	Difficulty  difficultyCard `json:"difficulty"`
-	Focus       *focusReadout  `json:"focus,omitempty"`
+	PrimaryLimit int            `json:"primary_limit"`
+	RestArea     string         `json:"rest_area"`
+	RestedBonus  int            `json:"rested_bonus"`
+	Coaches      []coachRoute   `json:"coaches,omitempty"`
+	Interrupted  *fieldOption   `json:"interrupted,omitempty"`
+	Climax       bool           `json:"climax,omitempty"`
+	Delta        *deltaSnapshot `json:"delta,omitempty"`
+	Sky          skyReport      `json:"sky"`
+	Difficulty   difficultyCard `json:"difficulty"`
+	Focus        *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
@@ -266,6 +272,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Studies  map[string]heroStudy   `json:"studies,omitempty"`
 	RestedAt int64                  `json:"rested_at,omitempty"`
 	Profiles map[string]profilePair `json:",omitempty"`
 	calendar
@@ -307,6 +314,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	school            tradeSchool
 	restedBonus       int
 	natives           map[string]*nativeEncounter
 	decisions         [3]string

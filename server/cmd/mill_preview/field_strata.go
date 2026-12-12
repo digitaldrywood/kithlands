@@ -191,6 +191,10 @@ func (f *fieldSession) seamPay(id string, r seamRun) (int, int) {
 }
 
 func (f *fieldSession) cutSeam(id string, turn int, op string) {
+	if !f.hasProfession("Mining") {
+		f.Progress.Message = "Learn Mining in Crafting › Trades first."
+		return
+	}
 	s := &f.Prospecting
 	r, ok := s.Open[id]
 	if !ok || turn != r.Turn {
@@ -267,7 +271,13 @@ func (f *fieldSession) miningFrame(v *fieldFrame) {
 				c.Detail += fmt.Sprintf("\n\nReach grade %d to survey for Mining XP.", w.Grade)
 			}
 		}
-		f.farmOffer(&c.farmPlay, site, r.Turn, v.Combat)
+		if f.hasProfession("Mining") {
+			f.farmOffer(&c.farmPlay, site, r.Turn, v.Combat)
+		} else {
+			c.Board = false
+			c.First, c.Second = "", ""
+			c.Detail = "Learn Mining in Crafting › Trades to continue this vein."
+		}
 		v.Seams = append(v.Seams, c)
 	}
 	slices.SortFunc(v.Seams, func(a, c seamView) int { return s.Open[c.ID].Turn - s.Open[a.ID].Turn })

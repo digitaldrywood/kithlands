@@ -125,6 +125,14 @@ func TestFounderTradeTracking(t *testing.T) {
 	}
 	f.warp(f.rules.Spawn)
 	f.unlock("kest")
+	if view().CanTrackEnemies || slices.Contains(view().Trackable, "jetty") {
+		t.Fatal("a companion granted tracking to the controlled hero")
+	}
+	hunter := slices.Index(f.Lineup[:f.Progress.Size], "kest")
+	pulse(f, fieldCommand{Leader: &hunter})
+	if len(view().AnimalTracks) == 0 {
+		t.Fatal("hunter lost animal tracks")
+	}
 	if !view().CanTrackEnemies || !slices.Contains(view().Trackable, "jetty") {
 		t.Fatal("missing tracker")
 	}
@@ -135,6 +143,11 @@ func TestFounderTradeTracking(t *testing.T) {
 	f.Elapsed += 2
 	if !slices.Contains(view().Trackable, "jetty") {
 		t.Fatal("regrown node missing")
+	}
+	leader := 0
+	pulse(f, fieldCommand{Leader: &leader})
+	if len(view().AnimalTracks) != 0 {
+		t.Fatal("animal tracks remained after handing control back")
 	}
 	f.unlock("rook")
 	f.swap("rook")

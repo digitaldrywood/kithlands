@@ -15,7 +15,7 @@ func (f *fieldSession) packGear(action, args string) {
 			continue
 		}
 		if action == "unpack" {
-			if g.PackID != hero {
+			if g.PackID != hero || !f.roomFor(companyBag) {
 				return
 			}
 			g.PackID = ""
@@ -26,6 +26,9 @@ func (f *fieldSession) packGear(action, args string) {
 			}
 			if why := f.requirement(*g); why != "" {
 				f.Progress.Message = why
+				return
+			}
+			if !f.roomFor(hero) {
 				return
 			}
 			g.PackID = hero

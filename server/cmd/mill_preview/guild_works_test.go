@@ -10,6 +10,7 @@ import (
 // Use the same unassisted purchases, crafting and garden commands as a live
 // company. Reconnect before opening and during the first shift cooldown.
 func (p *pilgrimage) guildJourney() {
+	p.study("Tailoring", "Enchanting")
 	for _, need := range []struct {
 		id string
 		n  int

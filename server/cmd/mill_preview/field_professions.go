@@ -26,6 +26,7 @@ type recipeEffect struct {
 	Duration           float64
 }
 type professionBook struct {
+	School      tradeSchool
 	Woodlot     woodlotRules
 	Licenses    []struct{ Name, Icon string }
 	Artificer   string
@@ -117,6 +118,10 @@ func (f *fieldSession) initProfessions(dir string) error {
 		e.Recipes = append(e.Recipes, r)
 	}
 	e.Specialties = b.Specialties
+	if err := b.School.validate(e); err != nil {
+		return err
+	}
+	f.school = b.School
 	e.Artificer = b.Artificer
 	e.Woodlot = b.Woodlot
 	return f.checkWoodlot()

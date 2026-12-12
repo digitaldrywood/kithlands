@@ -43,14 +43,21 @@ func (f *fieldSession) timberYield() int {
 	return 1 + min(2, f.tradeLevel(name)/3) + f.harvestBonus(name)
 }
 
+func (f *fieldSession) canLog(id string) bool {
+	return f.woodSource(id) && f.hasProfession(f.economy.Woodlot.Trade)
+}
+
 func (f *fieldSession) gatherTimber(id string) {
-	if !f.woodSource(id) {
+	if !f.canLog(id) {
 		return
 	}
 	w := f.economy.Woodlot
 	n := f.timberYield()
 	f.give(w.Yield, n)
 	xp := f.practice(w.Trade, 1)
-	f.Progress.Message += fmt.Sprintf(" • +%d %s • %s +%d", n, f.material(w.Yield).Name, w.Trade, xp)
+	if f.Progress.Message != "" {
+		f.Progress.Message += " • "
+	}
+	f.Progress.Message += fmt.Sprintf("+%d %s • %s +%d", n, f.material(w.Yield).Name, w.Trade, xp)
 	f.discover(w.Trade, id)
 }

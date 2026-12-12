@@ -49,6 +49,10 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	pattern      *gearPattern
+	Pattern      bool           `json:"pattern,omitempty"`
+	Learned      bool           `json:"learned,omitempty"`
+	Source       string         `json:"source,omitempty"`
 	Technique    *techniqueView `json:"technique,omitempty"`
 	Provision    bool           `json:"provision,omitempty"`
 	Full         bool           `json:"full,omitempty"`
@@ -75,6 +79,7 @@ type fieldRecipe struct {
 	Output       string         `json:"output"`
 }
 type profession struct {
+	enrollment
 	Path   string `json:"path,omitempty"`
 	Choice bool   `json:"choice,omitempty"`
 
@@ -86,6 +91,8 @@ type profession struct {
 }
 
 type fieldBank struct {
+	Vault      []fieldItem       `json:"gear_vault,omitempty"`
+	BagTiers   map[string]int    `json:"bag_tiers,omitempty"`
 	Cuttings   map[string]string `json:"cuttings,omitempty"`
 	PackedMeal string            `json:"packed_meal,omitempty"`
 	Hunting    map[string]int    `json:"hunting,omitempty"`
@@ -107,6 +114,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Storage  *storageView         `json:"storage,omitempty"`
 	Services map[string]fieldSite `json:"services,omitempty"`
 	Workshop *workshopGuide       `json:"workshop,omitempty"`
 	Benefits []boonCard           `json:"benefits,omitempty"`
@@ -175,7 +183,8 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
-	WearTiers            []wearTier `json:"wear_tiers"`
+	Storage              storageRules `json:"-"`
+	WearTiers            []wearTier   `json:"wear_tiers"`
 	Woodlot              woodlotRules
 	Nursery              nurseryRules
 	LegacyNames          map[string]string `json:"legacy_names"`
@@ -227,6 +236,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
 	}
+	if err := f.readStorage(dir); err != nil {
+		return err
+	}
 	if err := f.readHunts(dir); err != nil {
 		return err
 	}
@@ -260,6 +272,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		if !slices.Contains(e.Professions, node.Profession) || f.material(node.Item).ID == "" || node.Delay <= 0 {
 			return fmt.Errorf("invalid gathering node %s", id)
 		}
+	}
+	if err := f.readPatterns(dir); err != nil {
+		return err
 	}
 	for i, r := range e.Recipes {
 		if !slices.Contains(e.Professions, r.Profession) || e.Stations[r.Station] == "" || len(r.Needs) == 0 {
@@ -308,9 +323,14 @@ func (f *fieldSession) material(id string) fieldItem {
 	}
 	return fieldItem{}
 }
-func (f *fieldSession) tradeLevel(name string) int { return 1 + f.Trades[name]/5 }
+func (f *fieldSession) tradeLevel(name string) int {
+	if !f.hasProfession(name) {
+		return 0
+	}
+	return 1 + f.tradeXP(name)/5
+}
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	return (!r.Provision || f.PackedMeal == "") && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+	return f.hasProfession(r.Profession) && f.knowsPattern(r) && (!r.Provision || f.PackedMeal == "") && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
 }
 func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
@@ -423,13 +443,18 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		v.Inventory = append(v.Inventory, f.fitted(g).ratedView())
 	}
 	camp := f.canSwap()
+	f.storageFrame(v, camp)
 	for _, group := range f.economy.Workshops {
 		for _, finish := range group.Finishes {
 			v.Kits = append(v.Kits, f.kitOffer(group, finish, station, camp, v.Combat))
 		}
 	}
+	v.PrimaryLimit = f.school.Limit
 	for _, name := range f.economy.Professions {
-		v.Professions = append(v.Professions, f.tradeView(name, camp))
+		card := f.tradeView(name, camp)
+		card.enrollment = f.enrollment(name, v.Combat, v.RestArea != "")
+		card.Choice = card.Choice && card.Learned
+		v.Professions = append(v.Professions, card)
 	}
 	fitNotes := map[[2]string]string{}
 	for _, r := range f.economy.Recipes {
@@ -484,9 +509,20 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if f.knowsLesson(r) {
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
 		}
+		if r.Pattern {
+			r.Learned = f.knowsPattern(r)
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	f.guideWorkshop(v, station)
+	if f.Studies != nil {
+		for i := range v.Recipes {
+			r := &v.Recipes[i]
+			if !f.hasProfession(r.Profession) {
+				r.Description = "Learn " + r.Profession + " in Crafting › Trades. " + r.Description
+			}
+		}
+	}
 	v.Services = f.serviceRoutes()
 	f.prioritizeHunts(v)
 	for key, due := range f.Buffs {
@@ -573,6 +609,10 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	}
 	// Roll after the affix so old seeds retain the same rewards.
 	f.assignAttributes(&m, offensive, roll.IntN(2) == 0)
+	// Preserve every reward, even if all potential recipients are full.
+	if f.bagFull(companyBag) {
+		m.PackID = f.sparePack(m)
+	}
 	f.Equipment = append(f.Equipment, m)
 	f.dirty = true
 	return f.fitted(m).Name
@@ -630,6 +670,14 @@ func (f *fieldSession) commerce(command string) {
 		}
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
+				if !f.hasProfession(r.Profession) {
+					s.Message = "Learn " + r.Profession + " in Crafting › Trades."
+					return
+				}
+				if !f.knowsPattern(r) {
+					s.Message = r.Source
+					return
+				}
 				if !f.canMake(r, station) {
 					s.Message = "Check your station, supplies and profession level."
 					return
@@ -646,6 +694,8 @@ func (f *fieldSession) commerce(command string) {
 		f.tradeLot(id, facility, vendor)
 	case "works":
 		f.runWorks(id, vendor)
+	case "trade":
+		f.schoolAction(id)
 	case "school":
 		f.chooseTrade(id)
 	case "order":
@@ -681,6 +731,14 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "bag":
+		if id == "sort" {
+			f.smartPack()
+		} else {
+			f.extendBag(id, station, vendor != "")
+		}
+	case "vault":
+		f.moveVault(id)
 	case "outfit":
 		f.dressHero(id)
 	case "kit":
@@ -693,6 +751,9 @@ func (f *fieldSession) commerce(command string) {
 				continue
 			}
 			if m.OwnerID != "" || m.Equipped {
+				if !f.roomFor(companyBag) {
+					return
+				}
 				f.Equipment[i].Equipped = false
 				f.Equipment[i].OwnerID = ""
 				f.tradeEvent("equip")
@@ -788,6 +849,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 				s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
 				piece := &f.Equipment[len(f.Equipment)-1]
 				f.craftPrice(r, piece)
+				f.finishPattern(r, piece)
 				if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
 					piece.Relic = r.ID
 					piece.Description = d.perk()
@@ -801,7 +863,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	}
 	f.practice(r.Profession, 2)
 	if f.knowsLesson(r) {
-		f.Trades[r.Profession]++
+		f.gainTrade(r.Profession, 1)
 		s.Message += " • +1 " + r.Profession + " XP from " + r.lesson.source
 	}
 	f.questItem("craft:"+r.ID, 1)
@@ -832,6 +894,17 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		n, ok := f.economy.Nodes[site.ID]
 		if !ok || action == "gather" {
 			return false
+		}
+		if !f.hasProfession(n.Profession) {
+			// Shared sites support logging alone without also granting the
+			// herb, its seed, a sample or Herbalism XP.
+			if f.canLog(n.Item) {
+				s.Message = ""
+				f.gatherTimber(n.Item)
+				f.Refill[site.ID] = f.Elapsed + n.Delay
+				f.dirty = true
+			}
+			return true
 		}
 		count := 1 + min(2, f.tradeLevel(n.Profession)/3) + f.harvestBonus(n.Profession) + f.toolYield(n.Item)
 		f.give(n.Item, count)

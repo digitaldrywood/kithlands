@@ -162,7 +162,7 @@ func (f *fieldSession) harvestForecast(s seedKind, b farmBed) string {
 	const trade = "Farming"
 	spec := f.economy.Specialties[trade]
 	goal := spec.Require
-	if 1+(f.Trades[trade]+f.practiceXP(trade, 2))/5 >= spec.Level {
+	if 1+(f.tradeXP(trade)+f.practiceXP(trade, 2))/5 >= spec.Level {
 		goal = spec.Expert
 	}
 	finish := f.finishesSamples(trade, s.ID, goal)

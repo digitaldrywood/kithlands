@@ -227,9 +227,18 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			p.fail("incomplete road " + r.ID)
 		}
 	}
+	// This run started with no inherited XP. Every trade must have been
+	// practiced by a hero, including specialists who are now benched.
 	for _, trade := range p.v.Professions {
-		if trade.Level == 1 && trade.XP == 0 {
-			p.fail("unused " + trade.Name)
+		total := 0
+		for id, study := range p.f.Studies {
+			if len(study.Primaries) > p.v.PrimaryLimit {
+				p.fail("too many professions for " + id)
+			}
+			total += study.Practice[trade.Name]
+		}
+		if total == 0 || total != p.f.Trades[trade.Name] {
+			p.fail("missing personal practice for " + trade.Name)
 		}
 	}
 	for _, hero := range p.f.heroes {
@@ -285,6 +294,9 @@ func (p *pilgrimage) checkpoint(label string) {
 	}
 	if !reflect.DeepEqual(a.Profiles, b.Profiles) || a.Support != b.Support || !maps.Equal(a.ClassChoices, b.ClassChoices) || !maps.Equal(a.Unlocked, b.Unlocked) || a.Founder != b.Founder || a.Mana != b.Mana || !maps.Equal(a.Cooldowns, b.Cooldowns) {
 		p.t.Fatal(label, "lost a cast, training, cooldown, mana or hero on reload")
+	}
+	if !reflect.DeepEqual(a.Studies, b.Studies) {
+		p.t.Fatal(label, "lost profession choices or personal practice")
 	}
 	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
 		p.t.Fatal(label, "lost rescue")
@@ -351,7 +363,7 @@ func (p *pilgrimage) origins() {
 	// Creation already opened the founder's first chapter.
 	p.recruit("alden")
 	p.checkpoint("Founder")
-	p.route("plot", "mint")
+	p.route("trade:learn:Weaving", "plot", "mint")
 	for _, h := range p.f.heroes[1:3] {
 		p.visit("camp")
 		p.recruit(h.ID)
@@ -419,7 +431,30 @@ func (p *pilgrimage) orders() {
 	}
 }
 
+// Visit a real rest site to release primaries. The client must still
+// acquire each skill and every level through ordinary server commands.
+func (p *pilgrimage) study(first, second string) {
+	p.t.Helper()
+	if p.v.RestArea == "" {
+		p.visit("camp")
+	}
+	for _, name := range p.v.Party[p.f.Leader].Primaries {
+		if name != first && name != second {
+			p.turn("trade:forget:" + name)
+		}
+	}
+	for _, name := range []string{first, second} {
+		if !slices.Contains(p.v.Party[p.f.Leader].Primaries, name) {
+			p.turn("trade:learn:" + name)
+		}
+		if !p.f.hasProfession(name) {
+			p.fail("could not learn " + name)
+		}
+	}
+}
+
 func (p *pilgrimage) vale() {
+	p.study("Weaving", "Blacksmithing")
 	p.route("plot", "mint", "bench", "make:coat")
 	if p.f.Progress.Weave < 1 {
 		p.fail("first weave")
@@ -430,7 +465,10 @@ func (p *pilgrimage) vale() {
 		p.fail("first smithing")
 	}
 	p.turn("equip:" + p.f.Equipment[len(p.f.Equipment)-1].ID)
-	p.route("distillery", "make:brew", "well", "farm", "orchard", "herbbed", "farmer", "quest:brew", "apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron", "shaft", "quest:mine", "quest:smith", "silver", "crystal")
+	p.study("Alchemy", "Blacksmithing")
+	p.route("distillery", "make:brew", "well")
+	p.study("Leatherworking", "Blacksmithing")
+	p.route("farm", "orchard", "herbbed", "farmer", "quest:brew", "apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron", "shaft", "quest:mine", "quest:smith", "silver", "crystal")
 	p.refit()
 	p.checkpoint("Valley trades")
 }
@@ -479,7 +517,10 @@ func (p *pilgrimage) vaults() {
 }
 
 func (p *pilgrimage) farRoads() {
-	p.route("market", "buy:trout", "buy:sage", "buy:flax", "buy:mint", "buy:iron", "buy:sage", "bench", "make:guild_riverhide", "make:guild_flaxlinen", "make:guild_ironink")
+	p.study("Leatherworking", "Blacksmithing")
+	p.route("market", "buy:trout", "buy:sage", "buy:flax", "buy:mint", "buy:iron", "buy:sage", "bench", "make:guild_riverhide")
+	p.study("Tailoring", "Enchanting")
+	p.route("bench", "make:guild_flaxlinen", "make:guild_ironink")
 	for lap := 0; lap < 8 && (p.f.tradeLevel("Mining") < 5 || p.f.count("silver") < 3 || p.f.count("starslate") < 2); lap++ {
 		p.route("iron", "silver", "crystal", "barrow")
 	}

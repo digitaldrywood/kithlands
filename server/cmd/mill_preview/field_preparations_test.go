@@ -115,7 +115,10 @@ func (p *pilgrimage) fieldwork() {
 	} {
 		p.supply(need.id, need.n)
 	}
+	p.study("Blacksmithing", "Weaving")
 	p.route("smith", "make:field_wedge", "bench", "make:field_compost", "make:field_fly", "make:field_blotter")
+	p.study("Tailoring", "Enchanting")
+	p.visit("bench")
 	for range 3 {
 		p.route("make:guild_flaxlinen", "make:guild_ironink")
 	}

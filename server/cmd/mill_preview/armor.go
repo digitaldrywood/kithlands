@@ -115,10 +115,24 @@ func (f *fieldSession) stowArmor() {
 // Older save files used instance IDs and affixed names alone. Infer templates
 // without re-rolling any modifiers. Prefer the home party for legacy solo saves.
 func (f *fieldSession) restoreArmor() error {
+	if err := f.checkStorage(); err != nil {
+		return err
+	}
+	if err := f.restoreItems(f.Vault); err != nil {
+		return err
+	}
+	if err := f.restoreItems(f.Equipment); err != nil {
+		return err
+	}
+	f.stowArmor()
+	return nil
+}
+
+func (f *fieldSession) restoreItems(items []fieldItem) error {
 	worn := map[[2]string]bool{}
 	rules := f.economy.Artifice
-	for i := range f.Equipment {
-		g := &f.Equipment[i]
+	for i := range items {
+		g := &items[i]
 		if g.PackID != "" && (g.Equipped || g.OwnerID != "" || f.hero(g.PackID).ID == "") {
 			return fmt.Errorf("invalid pack for %s", g.ID)
 		}
@@ -164,7 +178,6 @@ func (f *fieldSession) restoreArmor() error {
 			worn[key] = true
 		}
 	}
-	f.stowArmor()
 	return nil
 }
 

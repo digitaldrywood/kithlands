@@ -229,10 +229,21 @@ func (f *fieldSession) ask(m marketRules, id string) (int, bool) {
 	p, ok := f.economy.Vendor[id]
 	return p, ok
 }
+func (f *fieldSession) artisanKey(name string) string {
+	if f.Studies != nil {
+		return "path:" + f.Lineup[f.Leader] + ":" + name
+	}
+	return "path:" + name
+}
+
 func (f *fieldSession) artisanPath(name string) int {
 	if f.tradeLevel(name) < f.economy.Exchange.SchoolLevel {
 		return 0
 	}
+	if path, ok := f.Marks[f.artisanKey(name)]; ok {
+		return path
+	}
+	// Preserve an existing company choice until this hero retrains.
 	return f.Marks["path:"+name]
 }
 func (f *fieldSession) chooseTrade(id string) {
@@ -253,7 +264,8 @@ func (f *fieldSession) chooseTrade(id string) {
 		}
 		f.Gold -= x.ChangeCost
 	}
-	f.questItem("path:"+name, p-current)
+	key := f.artisanKey(name)
+	f.questItem(key, p-f.Marks[key])
 	f.Progress.Message = name + "  •  " + f.tradePathLabel(name)
 }
 func (f *fieldSession) tradePathLabel(name string) string {
@@ -450,7 +462,7 @@ func (f *fieldSession) deliver(id, merchant string) {
 }
 
 func (f *fieldSession) tradeView(name string, camp bool) profession {
-	p := profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5}
+	p := profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: 1 + f.tradeXP(name)/5, XP: f.tradeXP(name) % 5}
 	x := &f.economy.Exchange
 	project := f.economy.Projects[name]
 	if f.completedProject(project) {

@@ -19,7 +19,8 @@ var equipment := preload("res://equipment.gd").new()
 var tracking := Button.new()
 var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
-var sort_order := 0
+var sort_order := 4
+var material_uses := {}
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var action_keys := ""
@@ -98,7 +99,7 @@ func _ready() -> void:
 		func(): ordered.emit("tracking:on" if state.get("hide_objective") else "tracking:off")
 	)
 	frame.add_child(sort_mode)
-	_button(sort_mode, "Newest first", _sort)
+	_button(sort_mode, "Auto · by use", _sort)
 	Folio.decorate(frame)
 	Folio.heading(title)
 	_label(title, 25, GOLD)
@@ -242,9 +243,9 @@ func _layout() -> void:
 	if not visible:
 		return
 	var viewport := get_viewport().get_visible_rect().size
-	var tall := viewport.y > viewport.x * (1.10 if page == "party" else 1.22)
+	var tall := viewport.y > viewport.x * (1.10 if page in ["party", "equipment", "craft", "bag"] else 1.22)
 	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
-	if tall and page == "party":
+	if tall and page in ["party", "craft", "bag"]:
 		# Near-square tablet screens need space for the selected spell and
 		# its details even when the viewport is only slightly taller.
 		frame.scale = Vector2.ONE * minf(1.82, viewport.y / 982.)
@@ -275,13 +276,14 @@ func _layout() -> void:
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
-	_place(filters, 20, 125, w - 40 if tall else 440, 42)
+	_place(filters, 20, 125, w - 40 if tall or page == "craft" else 440, 42)
 	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests", "party"] else 380.0
 	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
 	if tall:
 		_place(details, 20, 194 + list_height, w - 40, h - 252 - list_height)
 	else:
-		_place(details, 478, 125, w - 498, h - 183)
+		var top := 180 if page == "craft" else 125
+		_place(details, 478, top, w - 498, h - top - 58)
 	var dw := details.size.x
 	var dh := details.size.y
 	_place(panorama, 2, 2, dw - 4, 100)
@@ -490,17 +492,65 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 
 func _sort() -> void:
 	selection = ""
-	sort_order = (sort_order + 1) % 4
-	sort_mode.text = ["Newest first", "Sort by name", "Sort by rarity", "Sort by value"][sort_order]
+	sort_order = (sort_order + 1) % 5
+	sort_mode.text = ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"][sort_order]
 	scroll.scroll_vertical = 0
 	_update()
 
 
+# A stack stays available to every recipe. Its shelf follows the active
+# hero's chosen crafts, then whichever trade uses it in the most patterns.
+func _group_supplies() -> void:
+	material_uses.clear()
+	var demand := {}
+	var party := _array("party")
+	var chosen: Array = party[int(state.leader)].get("primaries", []) if party else []
+	for recipe in _array("recipes"):
+		if not recipe.get("needs"):
+			continue
+		var trade: String = recipe.profession
+		for id in recipe.needs:
+			if not demand.has(id):
+				demand[id] = {}
+			var counts: Dictionary = demand[id]
+			counts[trade] = counts.get(trade, 0) + 1
+			var current: String = material_uses.get(id, trade)
+			if (trade in chosen) != (current in chosen):
+				material_uses[id] = trade if trade in chosen else current
+			elif counts[trade] > counts[current] or (counts[trade] == counts[current] and trade <= current):
+				material_uses[id] = trade
+
+
+func _group(item: Dictionary) -> String:
+	if item.slot:
+		var owner: String = item.get("owner_name", item.role)
+		var rank := "0" if item.equipped else ("1" if item.get("pack_id") else "2")
+		return rank + owner + item.slot
+	if item.get("serve"):
+		return "3"
+	return "4" + material_uses.get(item.id, "Supplies")
+
+
 func _before(a: Dictionary, b: Dictionary) -> bool:
+	if sort_order == 4:
+		var group_a := _group(a)
+		var group_b := _group(b)
+		if group_a != group_b:
+			return group_a < group_b
+		if a.quantity != b.quantity:
+			return a.quantity > b.quantity
 	if sort_order == 2 and a.rarity != b.rarity:
 		return RARITY.keys().find(a.rarity) > RARITY.keys().find(b.rarity)
 	if sort_order == 3 and a.value != b.value:
 		return a.value > b.value
+	return a.name.naturalnocasecmp_to(b.name) < 0
+
+
+func _pattern_before(a: Dictionary, b: Dictionary) -> bool:
+	if a.get("learned", false) != b.get("learned", false):
+		return a.get("learned", false)
+	if a.level != b.level:
+		return a.level < b.level
 	return a.name.naturalnocasecmp_to(b.name) < 0
 
 
@@ -514,6 +564,10 @@ func _source() -> Array:
 		"garden":
 			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
+			if category == 7:
+				var patterns := _array("recipes").filter(func(r): return r.get("pattern", false))
+				patterns.sort_custom(_pattern_before)
+				return patterns
 			return _array({2: "professions", 6: "kits"}.get(category, "recipes"))
 		"shop":
 			return _array(["shop", "inventory", "inventory", "orders", "works", "tools"][category])
@@ -522,6 +576,8 @@ func _source() -> Array:
 	if page == "bag" and not sort_order:
 		return finds.newest_first(records)
 	if page == "bag" and sort_order:
+		if sort_order == 4:
+			_group_supplies()
 		records = records.duplicate()
 		records.sort_custom(_before)
 	return records
@@ -568,6 +624,11 @@ func _update() -> void:
 	coins.text = "%d gold" % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
+	if page == "bag" and state.get("storage"):
+		var pack: Dictionary = state.storage.packs.company
+		notice.text = "Bag %d/%d   ·   Materials stack separately   ·   %s" % [
+			pack.used, pack.capacity, state.message
+		]
 	notice.tooltip_text = notice.text
 	if page == "equipment":
 		equipment.refresh(state)
@@ -617,6 +678,8 @@ func _update() -> void:
 		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
 		var caption := _subtitle(entry)
+		if page == "bag" and sort_order == 4 and not entry.slot and not entry.get("serve"):
+			caption = "Stack ×%d    ·    %s" % [entry.quantity, material_uses.get(entry.id, "Supplies")]
 		if page == "party" and category == 1:
 			caption = GUIDE.binding(entry, state.skills, action_keys) + caption
 		var color := _color(entry)

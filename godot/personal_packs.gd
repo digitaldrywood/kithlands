@@ -1,9 +1,9 @@
 extends Panel
-## The equipment screen supplies a view for one hero. This browser only
-## groups existing records and returns the selected instance to the doll.
+## Show the server’s pack limits and quotes. Only a confirmed response
+## changes the contents, including a reserve hero’s fitted items.
 signal inspect(item: Dictionary)
 signal choose(hero: String)
-const LABELS := ["Worn", "Pack", "Company"]
+const LABELS := ["Worn", "Pack", "Bag", "Vault"]
 var host
 var tabs: Array[Button] = []
 var list := VBoxContainer.new()
@@ -14,15 +14,19 @@ var nameplate := Label.new()
 var picker := OptionButton.new()
 var roster: Array[String] = []
 var seen := []
+var expand := Button.new()
+var sort_gear := Button.new()
+var upgrades := false
+var pending := ""
 
 
 func setup(parent) -> void:
 	host = parent
 	host._put(host.right, self, 1, 1, 434, 500)
 	add_theme_stylebox_override("panel", host._border(Color("101e2b"), host.OCHRE))
-	host._label(self, nameplate, Rect2(15, 7, 318, 34), 19, host.OCHRE)
-	host._button(self, Button.new(), Rect2(338, 10, 80, 44), "Back", hide)
-	host._put(self, picker, 15, 43, 303, 42)
+	host._label(self, nameplate, Rect2(15, 4, 300, 33), 19, host.OCHRE)
+	host._button(self, Button.new(), Rect2(324, 2, 95, 40), "Back", hide)
+	host._put(self, picker, 15, 46, 301, 42)
 	picker.add_theme_font_size_override("font_size", 16)
 	picker.add_theme_stylebox_override("normal", host._border(host.STUDY, host.EDGE))
 	var popup := picker.get_popup()
@@ -30,9 +34,11 @@ func setup(parent) -> void:
 	popup.add_theme_color_override("font_color", host.BONE)
 	popup.add_theme_stylebox_override("panel", host._border(host.INK, host.OCHRE))
 	picker.item_selected.connect(func(i: int): choose.emit(roster[i]))
-	for i in 3:
+	host._button(self, expand, Rect2(324, 46, 95, 42), "Expand", _expand, 15)
+	host._button(self, sort_gear, Rect2(15, 441, 110, 46), "Auto-pack", _sort_gear, 15)
+	for i in 4:
 		var b := Button.new()
-		host._button(self, b, Rect2(15 + i * 136, 95, 130, 42), "", _tab.bind(i), 15)
+		host._button(self, b, Rect2(15 + i * 102, 96, 98, 44), "", _tab.bind(i), 15)
 		tabs.append(b)
 	host._put(self, scroll, 15, 149, 404, 282)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -46,24 +52,120 @@ func setup(parent) -> void:
 
 func _tab(i: int) -> void:
 	category = i
+	upgrades = upgrades and i in [1, 2]
+	pending = ""
 	seen = []
 	scroll.scroll_vertical = 0
 	refresh()
 
 
+func _expand() -> void:
+	upgrades = not upgrades
+	_tab(2 if category in [2, 3] else 1)
+
+
+func _sort_gear() -> void:
+	host.ordered.emit("bag:sort")
+
+
 func open() -> void:
 	show()
+	upgrades = false
 	_tab(category)
+
+
+func _capacity(bag: Dictionary) -> String:
+	return "%d/%d" % [bag.used, bag.capacity] if bag else "…"
+
+
+func _line(text: String, color: Color, height := 38) -> void:
+	var label := Label.new()
+	host._label(list, label, Rect2(0, 0, 380, height), 16, color)
+	label.custom_minimum_size.y = height
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = text
+
+
+func _action(row: Control, text: String, callback: Callable, width := 94) -> Button:
+	var b := Button.new()
+	host._button(row, b, Rect2(0, 0, width, 46), text, callback, 15)
+	b.custom_minimum_size = Vector2(width, 46)
+	return b
+
+
+func _submit(command: String) -> void:
+	pending = ""
+	host.ordered.emit(command)
+
+
+func _confirm(command: String) -> void:
+	if pending == command:
+		_submit(command)
+	else:
+		pending = command
+	seen = []
+	refresh()
+
+
+func _upgrade(bag: Dictionary, ready: bool) -> void:
+	var dest: String = "company" if category == 2 else host.who
+	var owner: String = "Company bag" if category == 2 else host.current.name + "’s pack"
+	_line(owner + "   ·   " + _capacity(bag) + " slots used", host.OCHRE)
+	tip.text = "Switch between Pack and Bag to choose who gets the extra space."
+	if not ready:
+		_line("Checking upgrades…", host.PALE)
+		return
+	if not bag.get("next"):
+		_line("Fully expanded.", host.AQUA)
+		return
+	var offer: Dictionary = bag.next
+	_line("%s    %d → %d slots" % [offer.name, bag.capacity, offer.capacity], host.BONE)
+	_line("Buy for %d gold   ·   You have %d" % [offer.price, host.state.gold], host.PALE, 26)
+	var craft := "%s Lv %d   ·   %s" % [offer.profession, offer.level, offer.station_name]
+	_line(craft + "\n" + offer.ingredients, host.PALE, 61)
+	var actions := HBoxContainer.new()
+	list.add_child(actions)
+	actions.add_theme_constant_override("separation", 8)
+	for method: String in ["buy", "craft"]:
+		var command := "bag:%s:%s:%s" % [method, dest, offer.id]
+		var caption := "Buy · %d gold" % offer.price if method == "buy" else "Craft with supplies"
+		var enabled: bool = offer.can_buy if method == "buy" else offer.can_make
+		var button := _action(
+			actions,
+			"Confirm " + method if pending == command else caption,
+			_confirm.bind(command),
+			185
+		)
+		button.disabled = not enabled
+		button.tooltip_text = offer[method + "_hint"]
+	if pending:
+		tip.text = "Confirm to expand " + owner + ". Choose Back to cancel."
+	elif not offer.can_buy or not offer.can_make:
+		tip.text = ("Buy   ·   " + offer.buy_hint if not offer.can_buy else "Ready to buy.")
+		tip.text += (
+			"\n" + ("Craft   ·   " + offer.craft_hint if not offer.can_make else "Ready to craft.")
+		)
 
 
 func refresh() -> void:
 	if not visible or host.current.is_empty():
 		return
-	var snapshot := [host.who, host.reserve, host.members.keys(), host.inventory]
+	var storage: Dictionary = host.state.get("storage", {})
+	var snapshot := [
+		host.who,
+		host.reserve,
+		host.members.keys(),
+		host.inventory,
+		host.state.inventory,
+		storage,
+		host.state.get("gold"),
+		host.state.get("combat")
+	]
 	if snapshot == seen:
 		return
 	if seen and seen[0] != host.who:
 		scroll.scroll_vertical = 0
+		pending = ""
 	seen = snapshot
 	picker.clear()
 	roster.clear()
@@ -72,63 +174,141 @@ func refresh() -> void:
 		picker.add_item("%s  ·  %s" % [row.name, row.get("title", row.get("class_name", ""))])
 		roster.append(id)
 	picker.select(roster.find(host.who))
-	nameplate.text = "Reserve gear" if host.reserve else "Party gear"
-	var groups := [[], [], []]
+	var bags: Dictionary = storage.get("packs", {})
+	var pack: Dictionary = bags.get(host.who, {})
+	var company: Dictionary = bags.get("company", {})
+	var ready: bool = storage.get("fitting", "") == host.who
+	var access: bool = storage.get("accessible", false)
+	var groups := [[], [], [], storage.get("vault", [])]
 	for item in host.inventory:
-		if not item.slot:
-			continue
-		if item.get("owner_id", "") == host.who:
+		if item.slot and item.get("owner_id", "") == host.who:
 			groups[0].append(item)
-		elif item.get("pack_id", "") == host.who:
+		elif item.slot and item.get("pack_id", "") == host.who:
 			groups[1].append(item)
 		elif (
-			not item.has("owner_id") and not item.has("pack_id") and item.role == host.current.role
+			item.slot
+			and not item.has("owner_id")
+			and not item.has("pack_id")
+			and item.role == host.current.role
 		):
 			groups[2].append(item)
-	for i in 3:
-		tabs[i].text = "%s  %d" % [LABELS[i], groups[i].size()]
+	# Show all spare pieces so any hero can bank them, including gear
+	# outside the currently inspected reserve hero’s equipment projection.
+	for item in host.state.inventory:
+		if (
+			item.slot
+			and item.role != host.current.role
+			and not item.has("owner_id")
+			and not item.has("pack_id")
+		):
+			groups[2].append(item)
+	var counts := [
+		str(groups[0].size()),
+		_capacity(pack),
+		_capacity(company),
+		str(int(storage.get("count", 0)))
+	]
+	for i in 4:
+		tabs[i].text = "%s %s" % [LABELS[i], counts[i]]
 		var color: Color = host.OCHRE if category == i else host.EDGE
 		tabs[i].add_theme_stylebox_override("normal", host._border(host.STUDY, color))
+		tabs[i].add_theme_color_override("font_color", host.OCHRE if category == i else host.PALE)
+	nameplate.text = (
+		"Expand storage"
+		if upgrades
+		else ["Worn gear", "Personal pack", "Company bag", "Company vault"][category]
+	)
+	expand.text = "View gear" if upgrades else "Expand"
+	expand.disabled = storage.is_empty()
+	sort_gear.visible = category == 2 and not upgrades
+	sort_gear.disabled = groups[2].is_empty() or host.state.get("combat", false)
+	tip.position.x = 136 if sort_gear.visible else 15
+	tip.size.x = 283 if sort_gear.visible else 404
 	for old in list.get_children():
 		list.remove_child(old)
 		old.queue_free()
-	var rows: Array = groups[category]
+	if upgrades:
+		_upgrade(pack if category == 1 else company, ready)
+		return
+	tip.text = [
+		"Choose a piece to inspect or stow it. Worn gear uses no bag slots.",
+		"Spare gear stays with this hero. Packed gear cannot be sold or salvaged.",
+		"Auto-pack fills one spare per party slot. Locked pieces stay put.",
+		"Use Bag for the whole company or Pack for the selected hero."
+	][category]
+	if category == 3 and not access:
+		_line("Return to camp to open the company vault.", host.PALE, 55)
+		tip.text = "Your company shares this vault. Each adventure save has its own."
+		return
+	if category == 3 and not ready:
+		_line("Checking vault…", host.PALE)
+		return
+	var bag: Dictionary = company if category == 2 else pack
+	if category in [1, 2] and bag and bag.used >= bag.capacity:
+		tip.text = "Bag full. Extra loot is safe. Expand or store spares at camp."
+	var rows: Array = groups[category].duplicate()
 	rows.sort_custom(host._choice_before)
 	for item in rows:
-		var b := Button.new()
-		host._button(list, b, Rect2(0, 0, 378, 62), "", _inspect.bind(item))
-		b.custom_minimum_size.y = 62
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		var slot: String = host.slot_names.get(item.slot, item.slot)
-		var detail := (
-			"%s  ·  Pwr %d  Arm %d  Mana %d" % [slot, item.power, item.armor, item.get("mana", 0)]
-		)
-		if item.get("requirement"):
-			detail = item.requirement
-		elif host.is_upgrade(item):
-			detail = "+ " + detail
-			b.add_theme_color_override("font_color", host.AQUA)
-		b.text = "   " + item.name + "\n   " + detail
-		b.tooltip_text = item.name + "\n" + detail
+		_piece(item, access, pack, company)
 	if rows.is_empty():
-		var empty := Label.new()
-		list.add_child(empty)
-		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty.add_theme_color_override("font_color", host.PALE)
-		empty.text = [
-			"Only starter gear. Choose Company to fit a piece from the satchel.",
-			"No spares yet. Select a worn or company item and store it here.",
-			"No shared gear for this role. Return a piece from another hero’s pack or look for a recipe."
-		][category]
-	tip.text = (
-		"Pack items stay with this hero and cannot be sold. Crafting supplies and coins stay shared."
-		if host.state.get("can_swap")
-		else "Visit camp to outfit reserves. Coins and crafting supplies stay shared."
-	)
+		_line(
+			[
+				"Only starter gear. Choose Bag to fit a piece from the company.",
+				"Choose Worn or Bag, inspect a piece and store it here.",
+				"Loose gear goes here. Materials stack separately.",
+				"Use Store on a piece in Bag or Pack to keep it safe at camp."
+			][category],
+			host.PALE,
+			65
+		)
+
+
+func _piece(item: Dictionary, access: bool, pack: Dictionary, company: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	list.add_child(row)
+	var info := Button.new()
+	host._button(row, info, Rect2(0, 0, 180, 62), "", _inspect.bind(item), 15)
+	info.custom_minimum_size.y = 62
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	info.clip_text = true
+	info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var slot: String = host.slot_names.get(item.slot, item.slot)
+	var detail := "%s · Pwr %d Arm %d Mana %d" % [slot, item.power, item.armor, item.get("mana", 0)]
+	if item.get("requirement"):
+		detail = item.requirement
+	elif host.is_upgrade(item):
+		detail = "+ " + detail
+		info.add_theme_color_override("font_color", host.AQUA)
+	info.text = "  " + item.name + "\n  " + detail
+	info.tooltip_text = item.name + "\n" + detail
+	if category == 3 or (category == 2 and item.role != host.current.role):
+		info.add_theme_color_override("font_color", host.PALE)
+	if category == 3:
+		var take := "vault:withdraw:%s:" % item.id
+		var to_pack := _action(row, "To pack", _submit.bind(take + host.who), 73)
+		var to_bag := _action(row, "To bag", _submit.bind(take + "company"), 69)
+		to_pack.disabled = (
+			not pack or pack.used >= pack.capacity or not item.get("requirement", "").is_empty()
+		)
+		to_bag.disabled = not company or company.used >= company.capacity
+		if to_pack.disabled:
+			to_pack.text = "No fit" if item.get("requirement") else "Full"
+		if to_bag.disabled:
+			to_bag.text = "Full"
+	elif category in [1, 2] and access:
+		var owner: String = host.who if category == 1 else "company"
+		_action(row, "Store", _submit.bind("vault:deposit:%s:%s" % [item.id, owner]), 74)
+
+
+func full(id: String) -> bool:
+	var bag: Dictionary = host.state.get("storage", {}).get("packs", {}).get(id, {})
+	return not bag.is_empty() and bag.used >= bag.capacity
 
 
 func _inspect(item: Dictionary) -> void:
+	if category == 3 or (category == 2 and item.role != host.current.role):
+		tip.text = item.name + "\n" + item.get("requirement", item.slot.capitalize())
+		return
 	hide()
 	inspect.emit(item)

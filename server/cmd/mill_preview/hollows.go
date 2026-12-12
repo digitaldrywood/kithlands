@@ -180,7 +180,7 @@ func (f *fieldSession) hollowSupplies(id string) string {
 		for item, n := range r.Needs {
 			f.give(item, n)
 		}
-		return r.lesson.Label + " supplies · +1 XP per craft • "
+		return f.foundPattern(id) + r.lesson.Label + " supplies · +1 XP per craft • "
 	}
 	return ""
 }

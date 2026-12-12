@@ -57,7 +57,12 @@ func permission(access: bool) -> void:
 
 
 func surveys(frame: Dictionary) -> void:
-	var next: Array = frame.get("survey_filters", [])
+	var next: Array = []
+	for trade in frame.get("survey_filters", []):
+		if trade.learned:
+			next.append(trade)
+	if next.is_empty():
+		trade_page = false
 	var hidden: Array = frame.get("muted_trades", [])
 	var active: bool = frame.get("survey", false)
 	if trades != next or hidden != muted or gathering != active:
@@ -113,7 +118,7 @@ func _gui_input(event: InputEvent) -> void:
 			6:
 				objective = not objective
 			7:
-				trade_page = true
+				trade_page = not trades.is_empty()
 			8:
 				if not allowed:
 					return
@@ -195,16 +200,19 @@ func _draw() -> void:
 			x, 122, ["Clear", "25%", "50%", "75%", "Solid"][i], 16, GOLD if selected else FONT, 68
 		)
 	_row(203, "quest", "Quest bearing", "Point to the tracked objective", objective)
-	_row(267, "leaf", "Gathering filters   ›", "Choose which trades to track", gathering)
-	_row(
-		331,
-		"claw",
-		"Monster tracks",
-		"Pine Hunter in your party" if allowed else "Requires a Pine Hunter",
-		enemies and allowed,
-		not allowed
-	)
-	_row(395, "ally", "Party members", "Show companions on the map", party)
+	# Keep the hit indices stable even when the leader lacks a tracking skill.
+	var y := 267
+	if trades.is_empty():
+		zones.append(Rect2())
+	else:
+		_row(y, "leaf", "Gathering filters   ›", "Choose which trades to track", gathering)
+		y += 64
+	if allowed:
+		_row(y, "claw", "Animal tracks", "Show nearby animals", enemies)
+		y += 64
+	else:
+		zones.append(Rect2())
+	_row(y, "ally", "Party members", "Show companions on the map", party)
 	_label(17, 181, "Zoom", 16, FONT)
 	for i in 3:
 		var x := 79 + 100 * i
@@ -222,6 +230,8 @@ func _trade_pressed(index: int) -> void:
 	elif index == 1:
 		ordered.emit("survey:all:" + ("off" if gathering else "on"))
 	else:
+		if index - 2 >= trades.size():
+			return
 		var trade: Dictionary = trades[index - 2]
 		if trade.learned:
 			ordered.emit("survey:" + trade.name + (":on" if trade.name in muted else ":off"))
@@ -234,15 +244,6 @@ func _filters() -> void:
 	_row(64, "leaf", "Gathering overlay", "Show nearby search areas", gathering)
 	for i in trades.size():
 		var trade: Dictionary = trades[i]
-		var detail := "Harvest once to learn"
-		if trade.learned:
-			detail = "Show on both maps" if gathering else "Saved while overlay is off"
-		_row(
-			128 + 64 * i,
-			trade.icon,
-			trade.name,
-			detail,
-			trade.learned and trade.name not in muted,
-			not trade.learned
-		)
+		var detail := "Show on both maps" if gathering else "Saved while overlay is off"
+		_row(128 + 64 * i, trade.icon, trade.name, detail, trade.name not in muted)
 	_label(0, 461, "Saved with this company", 14, MUTED, 392)

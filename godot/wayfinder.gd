@@ -41,7 +41,7 @@ func inspect(a) -> void:
 	if a.options.enemies and a.options.allowed and a.frame.get("enemies"):
 		for foe in a.frame.enemies:
 			var location: Vector2 = a.project(a.world_point(foe))
-			if foe.hp > 0 and _visible(a, location, 9):
+			if foe.hp > 0 and foe.id in a.frame.get("animal_tracks", []) and _visible(a, location, 9):
 				hostiles.append(location)
 	target_id = ""
 	bearing = Vector2.ZERO

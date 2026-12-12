@@ -17,6 +17,7 @@ type surveyFilter struct {
 	Learned bool   `json:"learned"`
 }
 type surveyView struct {
+	AnimalTracks  []string          `json:"animal_tracks,omitempty"`
 	SurveyFilters []surveyFilter    `json:"survey_filters,omitempty"`
 	SurveyIcons   map[string]string `json:"survey_icons,omitempty"`
 }
@@ -25,15 +26,18 @@ func (f *fieldSession) knowsTrade(trade string) bool {
 	if f.economy.Specialties[trade].Rare == "" {
 		return false
 	}
-	if f.Trades[trade] > 0 || f.guildRank(trade) > 0 {
+	if f.hero(f.Lineup[f.Leader]).Passive.Profession == trade {
 		return true
 	}
-	for _, id := range f.Lineup[:f.Progress.Size] {
-		if f.hero(id).Passive.Profession == trade {
-			return true
-		}
+	if !f.hasProfession(trade) {
+		return false
 	}
-	return false
+	// Supporting gathering skills arrive with their primary. Common skills
+	// reveal their map filters after the leader has practiced them.
+	if f.Studies != nil {
+		return !slices.Contains(f.school.Common, trade) || f.tradeXP(trade) > 0
+	}
+	return f.Trades[trade] > 0 || f.guildRank(trade) > 0
 }
 
 func (f *fieldSession) surveyCommand(command string) {
@@ -68,6 +72,17 @@ func (f *fieldSession) surveyCommand(command string) {
 }
 
 func (f *fieldSession) surveyFilters(frame *fieldFrame) {
+	if frame.CanTrackEnemies {
+		for _, foe := range frame.Enemies {
+			model := foe.Model
+			if model == "" {
+				model = foe.Kind
+			}
+			if foe.HP > 0 && slices.Contains(f.rules.Tracking.Animals, model) {
+				frame.AnimalTracks = append(frame.AnimalTracks, foe.ID)
+			}
+		}
+	}
 	for _, name := range f.economy.Professions {
 		if f.economy.Specialties[name].Rare != "" {
 			frame.SurveyFilters = append(frame.SurveyFilters, surveyFilter{Name: name, Icon: f.economy.Icons[name], Learned: f.knowsTrade(name)})

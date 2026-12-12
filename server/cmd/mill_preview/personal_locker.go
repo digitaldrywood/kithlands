@@ -15,6 +15,7 @@ type personalLocker struct {
 }
 
 func (f *fieldSession) fittingFrame(v *fieldFrame, id string) {
+	f.storageFitting(v, id)
 	if id == "" || !v.CanSwap || v.Combat {
 		return
 	}
@@ -91,6 +92,9 @@ func (f *fieldSession) dressHero(args string) {
 			if g.OwnerID != id || g.PackID != "" {
 				return
 			}
+			if verb == "stow" && !f.roomFor(id) || verb == "remove" && !f.roomFor(companyBag) {
+				return
+			}
 			g.OwnerID, g.Equipped = "", false
 			if verb == "stow" {
 				g.PackID = id
@@ -107,7 +111,7 @@ func (f *fieldSession) dressHero(args string) {
 				return
 			}
 			if verb == "pack" {
-				if g.PackID != "" {
+				if g.PackID != "" || !f.roomFor(id) {
 					return
 				}
 				g.PackID = id

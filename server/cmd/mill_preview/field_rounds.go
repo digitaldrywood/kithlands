@@ -21,6 +21,7 @@ type roundTown struct {
 	Shifts     []roundShift
 }
 type roundShift struct {
+	pattern                string
 	Site, Trade, Item, Tip string
 	stop                   fieldSite
 	route                  []point
@@ -91,6 +92,9 @@ func (f *fieldSession) initRounds(dir string) error {
 				return fmt.Errorf("invalid lesson %s %q %s %s %s", id, site, w.stop.Name, w.Trade, w.Item)
 			}
 		}
+	}
+	if err := f.bindPatterns(); err != nil {
+		return err
 	}
 	return f.checkTraditionGoods()
 }
@@ -182,6 +186,9 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 	nearby := quiet && f.anchor().dist(v.point) <= 3.3 && f.mesh.clear(f.anchor(), v.point)
 	v.Can = v.Result == 0 && ((v.Active && v.Arrived && nearby) || (!v.Active && (r.Gather || nearby)))
 	v.Follow = v.Active && quiet && !v.Can && (v.Distance > 2 || !nearby) && v.Distance <= 48 && f.pending == "" && len(f.path) == 0
+	if w.pattern != "" && v.Result == 0 {
+		v.Tip = "Learn " + w.pattern + " with either reward. " + v.Tip
+	}
 	r.Instructor = v
 	v.offset = offset
 }
@@ -234,6 +241,9 @@ func (f *fieldSession) roundAction(r skyReport, action string) {
 	}
 	if f.Rounds == nil {
 		f.Rounds = map[string]roundWork{}
+	}
+	if name := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch].pattern; name != "" && j.Pending == 0 {
+		f.Progress.Message += " • Learned " + name
 	}
 	f.Rounds[r.Place] = j
 	f.dirty = true

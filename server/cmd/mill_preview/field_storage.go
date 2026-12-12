@@ -1,0 +1,374 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+// Only loose gear takes up bag space. Worn pieces, supplies and quest items
+// stay separate. Each company save owns its own vault and bag improvements.
+const companyBag = "company"
+
+type storageRules struct {
+	Company, Personal int
+	Tiers             []bagTier
+}
+type bagTier struct {
+	ID         string         `json:"id"`
+	Name       string         `json:"name"`
+	Extra      int            `json:"extra"`
+	Price      int            `json:"price"`
+	Profession string         `json:"profession"`
+	Level      int            `json:"level"`
+	Station    string         `json:"station"`
+	Needs      map[string]int `json:"needs"`
+}
+type bagOffer struct {
+	bagTier
+	Capacity    int    `json:"capacity"`
+	StationName string `json:"station_name"`
+	Ingredients string `json:"ingredients"`
+	CanBuy      bool   `json:"can_buy"`
+	CanMake     bool   `json:"can_make"`
+	BuyHint     string `json:"buy_hint"`
+	CraftHint   string `json:"craft_hint"`
+}
+type bagStatus struct {
+	Used     int       `json:"used"`
+	Capacity int       `json:"capacity"`
+	Tier     int       `json:"tier"`
+	Next     *bagOffer `json:"next,omitempty"`
+}
+type storageView struct {
+	Fitting    string               `json:"fitting,omitempty"`
+	Accessible bool                 `json:"accessible"`
+	Count      int                  `json:"count"`
+	Vault      []fieldItem          `json:"vault,omitempty"`
+	Packs      map[string]bagStatus `json:"packs"`
+}
+
+func (f *fieldSession) readStorage(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_storage.json"))
+	if err != nil {
+		return err
+	}
+	rules := &f.economy.Storage
+	if err = json.Unmarshal(data, rules); err != nil {
+		return err
+	}
+	if rules.Company < 1 || rules.Personal < 1 || len(rules.Tiers) == 0 || f.hero(companyBag).ID != "" {
+		return fmt.Errorf("invalid bag capacities")
+	}
+	seen := map[string]bool{}
+	previous := 0
+	for _, t := range rules.Tiers {
+		if t.ID == "" || strings.Contains(t.ID, ":") || seen[t.ID] || t.Name == "" || t.Extra <= previous || t.Price < 1 || t.Level < 1 || !slices.Contains(f.economy.Professions, t.Profession) || f.economy.Stations[t.Station] == "" || len(t.Needs) == 0 {
+			return fmt.Errorf("invalid bag upgrade %q", t.ID)
+		}
+		for id, n := range t.Needs {
+			if n < 1 || f.material(id).ID == "" {
+				return fmt.Errorf("invalid ingredient %q for %s", id, t.ID)
+			}
+		}
+		previous = t.Extra
+		seen[t.ID] = true
+	}
+	return nil
+}
+
+func (f *fieldSession) checkStorage() error {
+	for id, tier := range f.BagTiers {
+		if (id != companyBag && (id == "" || f.hero(id).ID == "")) || tier < 0 || tier > len(f.economy.Storage.Tiers) {
+			return fmt.Errorf("invalid bag for %q", id)
+		}
+	}
+	for _, g := range f.Vault {
+		if g.OwnerID != "" || g.Equipped || g.PackID != "" {
+			return fmt.Errorf("vault piece %q already worn or packed", g.ID)
+		}
+	}
+	// Never trim old saves or force overflow into a different owner on load.
+	return nil
+}
+
+func (f *fieldSession) bagLimit(id string, tier int) int {
+	r := f.economy.Storage
+	base := r.Personal
+	if id == companyBag {
+		base = r.Company
+	}
+	if tier > 0 {
+		base += r.Tiers[tier-1].Extra
+	}
+	return base
+}
+
+func bagOwner(g fieldItem) string {
+	if g.Equipped || g.OwnerID != "" {
+		return ""
+	}
+	if g.PackID != "" {
+		return g.PackID
+	}
+	return companyBag
+}
+
+func (f *fieldSession) bagFull(id string) bool {
+	available := f.bagLimit(id, f.BagTiers[id])
+	for _, g := range f.Equipment {
+		if bagOwner(g) == id {
+			available--
+		}
+	}
+	return available <= 0
+}
+
+func (f *fieldSession) roomFor(id string) bool {
+	if !f.bagFull(id) {
+		return true
+	}
+	f.Progress.Message = "Bag full. Stash a spare at camp or expand this bag."
+	return false
+}
+
+func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
+	packs := make(map[string]bagStatus, len(f.heroes)+1)
+	add := func(id string) {
+		tier := f.BagTiers[id]
+		packs[id] = bagStatus{Capacity: f.bagLimit(id, tier), Tier: tier}
+	}
+	add(companyBag)
+	for _, h := range f.heroes {
+		if f.canManageBag(h.ID) {
+			add(h.ID)
+		}
+	}
+	for _, g := range f.Equipment {
+		key := bagOwner(g)
+		if p, ok := packs[key]; ok {
+			p.Used++
+			packs[key] = p
+		}
+	}
+	v.Storage = &storageView{Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs}
+}
+
+func (f *fieldSession) canManageBag(id string) bool {
+	return id == companyBag || id != "" && (slices.Contains(f.Lineup[:f.Progress.Size], id) || f.unlocked(id)) && f.hero(id).ID != ""
+}
+
+// Ship the potentially large vault and quotes only while inspecting equipment.
+func (f *fieldSession) storageFitting(v *fieldFrame, id string) {
+	if v.Storage == nil || id == "" || !f.canManageBag(id) {
+		return
+	}
+	v.Storage.Fitting = id
+	for _, dest := range []string{companyBag, id} {
+		b := v.Storage.Packs[dest]
+		b.Next = f.nextBag(dest, v.Station, v.Vendor, v.Combat)
+		v.Storage.Packs[dest] = b
+	}
+	if !v.Storage.Accessible {
+		return
+	}
+	h := f.hero(id)
+	for _, g := range f.Vault {
+		g.Requirement = f.proficiency(h, g)
+		if g.Role == h.Role {
+			g = f.fittedFor(g, h)
+		}
+		v.Storage.Vault = append(v.Storage.Vault, g.ratedView())
+	}
+}
+
+func (f *fieldSession) nextBag(id, station string, vendor, combat bool) *bagOffer {
+	tier := f.BagTiers[id]
+	if tier >= len(f.economy.Storage.Tiers) {
+		return nil
+	}
+	t := f.economy.Storage.Tiers[tier]
+	offer := &bagOffer{bagTier: t, Capacity: f.bagLimit(id, tier+1), StationName: f.economy.Stations[t.Station]}
+	var ingredients []string
+	for key, n := range t.Needs {
+		ingredients = append(ingredients, fmt.Sprintf("%s %d/%d", f.material(key).Name, f.count(key), n))
+	}
+	slices.Sort(ingredients)
+	offer.Ingredients = strings.Join(ingredients, " · ")
+	switch {
+	case combat || f.Casting.Remaining > 0:
+		offer.BuyHint = "Finish the action first."
+	case !vendor:
+		offer.BuyHint = "Visit a merchant."
+	case f.Gold < t.Price:
+		offer.BuyHint = fmt.Sprintf("Need %d more gold.", t.Price-f.Gold)
+	default:
+		offer.CanBuy = true
+	}
+	switch {
+	case combat || f.Casting.Remaining > 0:
+		offer.CraftHint = "Finish the action first."
+	case !f.hasProfession(t.Profession):
+		offer.CraftHint = "Learn " + t.Profession + " first."
+	case f.tradeLevel(t.Profession) < t.Level:
+		offer.CraftHint = fmt.Sprintf("Reach %s level %d.", t.Profession, t.Level)
+	case station != t.Station:
+		offer.CraftHint = "Visit " + offer.StationName + "."
+	case !f.stocked(fieldRecipe{Needs: t.Needs}):
+		offer.CraftHint = "Gather the missing materials."
+	default:
+		offer.CanMake = true
+	}
+	return offer
+}
+
+func (f *fieldSession) extendBag(args, station string, vendor bool) {
+	verb, rest, _ := strings.Cut(args, ":")
+	id, expected, ok := strings.Cut(rest, ":")
+	if !ok || !f.canManageBag(id) {
+		return
+	}
+	// A stale or replayed quote cannot silently purchase the following tier.
+	offer := f.nextBag(id, station, vendor, false)
+	if offer == nil || expected != offer.ID {
+		return
+	}
+	switch verb {
+	case "buy":
+		if !offer.CanBuy {
+			f.Progress.Message = offer.BuyHint
+			return
+		}
+		f.Gold -= offer.Price
+		f.tradeEvent("trade")
+	case "craft":
+		if !offer.CanMake {
+			f.Progress.Message = offer.CraftHint
+			return
+		}
+		for key, n := range offer.Needs {
+			f.take(key, n)
+		}
+		f.practice(offer.Profession, 1)
+		f.craftEvent(offer.Profession)
+	default:
+		return
+	}
+	if f.BagTiers == nil {
+		f.BagTiers = map[string]int{}
+	}
+	f.BagTiers[id]++
+	f.Progress.Message = fmt.Sprintf("%s fitted. Bag now holds %d pieces.", offer.Name, offer.Capacity)
+	f.dirty = true
+}
+
+func (f *fieldSession) moveVault(args string) {
+	if !f.canSwap() {
+		f.Progress.Message = "Return to camp to use the company vault."
+		return
+	}
+	verb, rest, ok := strings.Cut(args, ":")
+	if !ok {
+		return
+	}
+	item, dest, hasDest := strings.Cut(rest, ":")
+	switch verb {
+	case "deposit":
+		for i, g := range f.Equipment {
+			if g.ID != item {
+				continue
+			}
+			owner := bagOwner(g)
+			if owner == "" || !f.canManageBag(owner) || hasDest && owner != dest {
+				return
+			}
+			f.Vault = append(f.Vault, g)
+			f.Vault[len(f.Vault)-1].PackID = ""
+			f.Equipment = slices.Delete(f.Equipment, i, i+1)
+			f.Progress.Message = "Stored " + f.fitted(g).Name + " in the company vault."
+			f.dirty = true
+			return
+		}
+	case "withdraw":
+		if !hasDest {
+			dest = companyBag
+		}
+		if !f.canManageBag(dest) {
+			return
+		}
+		for i, g := range f.Vault {
+			if g.ID != item {
+				continue
+			}
+			if !f.roomFor(dest) {
+				return
+			}
+			if dest != companyBag {
+				if why := f.proficiency(f.hero(dest), g); why != "" {
+					f.Progress.Message = why
+					return
+				}
+				g.PackID = dest
+			}
+			f.Equipment = append(f.Equipment, g)
+			f.Vault = slices.Delete(f.Vault, i, i+1)
+			f.Progress.Message = "Withdrew " + f.fitted(g).Name + " from the vault."
+			f.dirty = true
+			return
+		}
+	}
+}
+
+// Keep packed kit swaps usable. Automatic placement never duplicates a
+// slot, takes worn gear off a hero or silently rearranges an existing pack.
+func (f *fieldSession) sparePack(g fieldItem) string {
+	if bagOwner(g) != companyBag || g.Locked {
+		return ""
+	}
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		if f.proficiency(f.hero(id), g) != "" || f.bagFull(id) {
+			continue
+		}
+		occupied := slices.ContainsFunc(f.Equipment, func(other fieldItem) bool {
+			return other.PackID == id && other.Slot == g.Slot
+		})
+		if !occupied {
+			return id
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) smartPack() {
+	// Rank indexes, not the canonical slice. Existing kit and sale quotes keep
+	// their ordering. A newly unlocked spot always goes to the best fit first.
+	var indexes []int
+	for i, g := range f.Equipment {
+		if bagOwner(g) == companyBag && !g.Locked {
+			indexes = append(indexes, i)
+		}
+	}
+	slices.SortStableFunc(indexes, func(a, b int) int {
+		x, y := f.Equipment[a], f.Equipment[b]
+		if x.Level != y.Level {
+			return y.Level - x.Level
+		}
+		return y.Value - x.Value
+	})
+	moved := 0
+	for _, i := range indexes {
+		if id := f.sparePack(f.Equipment[i]); id != "" {
+			f.Equipment[i].PackID = id
+			moved++
+		}
+	}
+	if moved == 0 {
+		f.Progress.Message = "No open matching slots in party packs."
+		return
+	}
+	f.dirty = true
+	f.Progress.Message = fmt.Sprintf("Packed %d spares for the party. Worn gear unchanged.", moved)
+}

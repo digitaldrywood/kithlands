@@ -181,6 +181,9 @@ func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (
 	if !slices.Contains(f.economy.Artifice.Stations, station) {
 		blocked = "Visit the workbench or forge."
 	}
+	if action != "upgrade" && !f.hasProfession(f.economy.Artificer) {
+		blocked = "Learn " + f.economy.Artificer + " in Crafting › Trades."
+	}
 	if combat {
 		blocked = "Leave combat first."
 	}

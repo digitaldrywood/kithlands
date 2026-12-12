@@ -223,7 +223,7 @@ func _build_stage() -> void:
 	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
 	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
 	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
-	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Hero packs", _packs)
+	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Bags & vault", _packs)
 
 
 func _build_details() -> void:
@@ -755,6 +755,8 @@ func refresh(snapshot: Dictionary) -> void:
 		current.power,
 		current.armor,
 		members.size(),
+		personal.full("company"),
+		personal.full(who),
 		reserve,
 		slot,
 		picked,
@@ -871,6 +873,10 @@ func _detail() -> void:
 			if packed
 			else "Keep this piece safe from sale and salvage, even in reserve."
 		)
+		pack.disabled = personal.full("company" if packed else who)
+		if pack.disabled:
+			pack.text = "Company bag full" if packed else "Personal pack full"
+			pack.tooltip_text = "Open Bags & vault to expand or store a spare at camp."
 	try_on.visible = not empty
 	equip.disabled = false
 	equip.position.x = 17 if empty else 222
@@ -952,6 +958,9 @@ func _detail() -> void:
 		equip.disabled = (
 			not item.equipped and not _reserve(item) and not item.get("requirement", "").is_empty()
 		)
+		if (item.equipped or _reserve(item)) and personal.full("company"):
+			equip.disabled = true
+			equip.text = "Bag full"
 		tip.text = item.get("requirement", "")
 		if not tip.text:
 			tip.text = "Select an improvement to review its cost and requirements."

@@ -166,7 +166,7 @@ func (f *fieldSession) practiceXP(profession string, n int) int {
 func (f *fieldSession) practice(profession string, n int) int {
 	f.practiceTools(profession)
 	xp := f.practiceXP(profession, n)
-	f.Trades[profession] += xp
+	f.gainTrade(profession, xp)
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if f.rules.Mastery.Professions[id] == profession {
 			f.gainMastery(id, 2*n)

@@ -19,12 +19,21 @@ func (p *pilgrimage) network(tools bool) {
 	c := tradeCircuit{pilgrimage: p, tools: tools}
 	start, gold, seals := p.f.Elapsed, p.f.Gold, p.f.Marks["seals"]
 	p.t.Log("Initial", p.f.Trades, p.f.Goods, p.f.Beds, seals)
+	// Staff the five yards with the same party the player controls. Each
+	// leader takes two crafts and earns the related gathering skills.
+	for i, pair := range [][2]string{{"Weaving", "Tailoring"}, {"Blacksmithing", "Enchanting"}, {"Leatherworking", "Alchemy"}} {
+		c.visit("camp")
+		c.lead(i)
+		c.study(pair[0], pair[1])
+	}
+	c.lead(0)
+	c.prepare()
 	if tools {
 		c.installTools()
 	}
-	c.prepare()
 	p.checkpoint("Crew supplies")
 	c.shiftsRun()
+	c.lead(0)
 	p.route("camp")
 	p.t.Logf("NETWORK %.1fs (%0.1fs idle), %d buys, %d crafts, %d shifts, opening fees %d, stock %d, exports %d, net trade %d, commission costs %d, wallets %d to %d, %d freight, seals %d to %d", p.f.Elapsed-start, c.idle, c.purchases, c.crafts, c.shifts, c.expenses, c.inputs, c.exports, c.exports-c.expenses-c.inputs, c.commissions, gold, p.f.Gold, c.freight, seals, p.f.Marks["seals"])
 	if tools {
@@ -33,6 +42,28 @@ func (p *pilgrimage) network(tools bool) {
 	p.t.Log("Final", p.f.Trades, p.f.Goods)
 	p.checkpoint("All cooperatives")
 }
+func (c *tradeCircuit) lead(slot int) {
+	if c.f.Leader == slot {
+		return
+	}
+	c.v = pulse(c.f, fieldCommand{Leader: &slot})
+	c.ticks++
+	c.actions++
+	if c.f.Leader != slot {
+		c.fail("handoff to artisan")
+	}
+}
+
+func (c *tradeCircuit) yardLeader(y guildYard) {
+	for i := range c.f.Progress.Size {
+		c.lead(i)
+		if c.f.hasProfession(y.Process.Profession) && c.f.hasProfession(y.Export.Profession) {
+			return
+		}
+	}
+	c.fail("no licensed artisan for " + y.Name)
+}
+
 func (c *tradeCircuit) stock(needs map[string]int) {
 	c.visit("market")
 	for _, id := range slices.Sorted(maps.Keys(needs)) {
@@ -88,7 +119,7 @@ func (c *tradeCircuit) wait(until float64) {
 }
 func (c *tradeCircuit) prepare() {
 	// Sow the two beds before gathering so travel doubles as growth time.
-	c.stock(map[string]int{"apple": 8, "flax": 29, "mint": 34, "sage": 35, "trout": 13, "iron": 21, "pumpkin_seed": 1, "sunroot_seed": 1})
+	c.stock(map[string]int{"apple": 8, "flax": 33, "mint": 38, "sage": 40, "trout": 16, "iron": 25, "pumpkin_seed": 1, "sunroot_seed": 1})
 	c.visit("bench")
 	c.produce("field_compost", 8)
 	c.plantFed("farm", "pumpkin")
@@ -112,13 +143,22 @@ func (c *tradeCircuit) prepare() {
 		}{
 			{"apiary", "honey", 13}, {"jetty", "pike", 4}, {"marsh", "reed", 13}, {"moss", "moss", 8}, {"fern", "fern", 4}, {"blossom", "blossom", 4}, {"silver", "silver", 8}, {"crystal", "crystal", 8},
 		} {
-			if c.f.count(goal.id) < goal.n {
+			// Inherited ore covers the inputs but does not train the new
+			// miner. Work both veins until the assay house accepts them.
+			mining := c.f.economy.Nodes[goal.site].Profession == "Mining"
+			if mining {
+				c.lead(1)
+			} else {
+				c.lead(0)
+			}
+			if c.f.count(goal.id) < goal.n || (mining && c.f.tradeLevel("Mining") < 3) {
 				shortage = true
 				c.wait(c.f.Refill[goal.site])
 				c.visit(goal.site)
 			}
 		}
 		if lap < 8 {
+			c.lead(0)
 			c.visit("market")
 			if lap%2 == 0 {
 				c.work(y, "process")
@@ -131,13 +171,18 @@ func (c *tradeCircuit) prepare() {
 		}
 	}
 	if c.f.Beds["orchard"].ID != "" {
+		c.lead(0)
+		c.wait(c.f.Beds["orchard"].Due)
 		c.visit("orchard")
 	}
+	c.lead(2)
 	c.visit("distillery")
 	c.produce("guild_mireoil", 5)
+	c.lead(1)
 	c.visit("smith")
 	c.produce("field_wedge", 4)
 	c.produce("guild_blackglass", 1)
+	c.lead(2)
 	c.visit("hearth")
 	for c.f.tradeLevel("Cooking") < 3 {
 		c.produce("fish", 1)
@@ -145,17 +190,22 @@ func (c *tradeCircuit) prepare() {
 	c.t.Log("Goods", c.f.Goods, c.f.Trades)
 }
 func (c *tradeCircuit) produceCircuit() {
+	c.lead(1)
 	c.visit("bench")
 	c.produce("field_fly", 8)
 	c.produce("guild_ironink", 14)
-	c.produce("guild_flaxlinen", 17)
+	c.lead(2)
+	c.visit("bench")
 	c.produce("guild_riverhide", 9)
+	c.lead(0)
+	c.visit("bench")
+	c.produce("guild_flaxlinen", 17)
 	for c.f.tradeLevel("Weaving") < 2 {
 		c.produce("field_blotter", 1)
 	}
 }
 func (c *tradeCircuit) work(y guildYard, op string) {
-	if c.tools && c.f.Refill[y.key()] > c.f.Elapsed {
+	if c.tools && c.f.Marks[y.toolMark()] > 0 && c.f.Refill[y.key()] > c.f.Elapsed {
 		c.tendTools(y)
 	} else {
 		c.wait(c.f.Refill[y.key()])
@@ -183,16 +233,20 @@ func (c *tradeCircuit) work(y guildYard, op string) {
 }
 func (c *tradeCircuit) shiftsRun() {
 	w := c.f.economy.Exchange.Works
+	c.lead(2)
 	c.visit("distillery")
 	c.produce("guild_deepamber", 5)
 	c.visit("camp")
 	for _, y := range w.Yards {
+		c.yardLeader(y)
+		c.visit("camp")
 		for i, job := range []yardJob{y.Process, y.Export} {
 			if c.f.tradeLevel(job.Profession) >= c.f.economy.Exchange.SchoolLevel && c.f.artisanPath(job.Profession) == 0 {
 				c.turn("school:" + job.Profession + ":" + []string{"maker", "broker"}[i])
 			}
 		}
 	}
+	c.lead(0)
 	c.visit("market")
 	c.commission(w.Yards[0])
 	c.checkpoint("Master paper mill")
@@ -202,6 +256,7 @@ func (c *tradeCircuit) shiftsRun() {
 			if n > 0 {
 				c.visit(c.f.economy.Exchange.Markets[w.Yards[n].Merchant].Region + "_down")
 			}
+			c.yardLeader(z)
 			c.visit(z.Merchant)
 			if i == 0 {
 				c.work(z, "open")
@@ -222,8 +277,9 @@ func (c *tradeCircuit) shiftsRun() {
 	}
 
 	// Spend seals to dispatch the last four exports from a single town.
-	c.visit("market")
 	for _, y := range w.Yards[1:] {
+		c.yardLeader(y)
+		c.visit("market")
 		c.work(y, "export")
 	}
 	for _, y := range w.Yards {
@@ -254,9 +310,11 @@ func (c *tradeCircuit) commission(y guildYard) {
 	c.fail("commission unavailable " + y.Name)
 }
 func (c *tradeCircuit) installTools() {
-	c.visit("market")
-	for _, tool := range c.v.Tools {
-		current := c.liveTool(tool.ID)
+	for _, yard := range c.f.economy.Exchange.Works.Yards {
+		c.yardLeader(yard)
+		c.visit("market")
+		tool := c.liveTool(yard.toolMark())
+		current := tool
 		if current.Lot == nil {
 			c.fail("cannot install " + tool.Name)
 		}

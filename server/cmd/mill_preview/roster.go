@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	Primaries []string `json:"primaries"`
 	restedView
 	ClassGuide
 	VisitOpen    bool            `json:"visit_open,omitempty"`
@@ -369,6 +370,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].LineageSkill = lineage.Name
 		v.Roster[i].LineageLevel = lineage.Unlock
 		v.Roster[i].masteryView = f.masteryView(h.ID)
+		v.Roster[i].Primaries = f.primaries(h.ID)
 		v.Roster[i].restedView = f.restedView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
@@ -387,6 +389,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		}
 	}
 	for i := range v.Party {
+		v.Party[i].Primaries = f.primaries(f.Lineup[i])
 		v.Party[i].restedView = f.restedView(f.Lineup[i])
 		v.Party[i].Tactic = f.tacticCard(i)
 		v.Party[i].HeroID = f.Lineup[i]
@@ -736,7 +739,7 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 		}
 	}
 	seen := map[string]bool{}
-	for _, g := range s.Equipment {
+	for _, g := range slices.Concat(s.Equipment, s.Vault) {
 		if g.Relic != "" {
 			r := f.economy.Hunts.byRecipe[g.Relic]
 			if r == nil || g.TemplateID != r.Recipe.Output || g.Slot != "charm" {

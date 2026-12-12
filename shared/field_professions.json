@@ -1,4 +1,19 @@
 {
+  "school": {
+    "limit": 2,
+    "common": ["Fishing", "Cooking", "Farming"],
+    "primary": {
+      "Alchemy": ["Herbalism"],
+      "Blacksmithing": ["Mining"],
+      "Weaving": ["Herbalism"],
+      "Tailoring": ["Herbalism"],
+      "Enchanting": ["Mining"],
+      "Leatherworking": ["Logging", "Herbalism"],
+      "Mining": [],
+      "Herbalism": [],
+      "Logging": []
+    }
+  },
   "artificer":"Enchanting",
   "woodlot":{"trade":"Logging","yield":"deadfall"},
   "licenses": [

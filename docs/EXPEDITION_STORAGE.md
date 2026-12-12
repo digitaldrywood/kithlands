@@ -1,0 +1,46 @@
+# Bags and the company vault
+
+Open **Equipment → Bags & vault**. Choose a hero from the list. At camp the list includes unlocked heroes in reserve.
+
+- **Worn** shows equipped gear. It takes no bag space.
+- **Pack** holds four spares for that hero at first. They stay with the hero and cannot be sold or salvaged.
+- **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to active heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
+- **Vault** is the company’s shared store at camp. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
+
+Supplies, coins and quest items use no gear slots. When the company bag fills, new loot tries an open, compatible party pack slot first. If there is no match, the extra gear stays visible in the bag. Older saves also keep every piece, even above the limit. Make room or expand before moving another piece into a full bag.
+
+## Make more room
+
+Choose **Pack** or **Bag**, then **Expand**. The confirmation names the selected destination. Each upgrade permanently increases just that one bag. Buy at a merchant or have a hero trained in Weaving craft it at a workbench. The two methods give the same capacity. The counts on the recipe show how much you have and how much you need.
+
+| Upgrade | Personal slots | Company slots | Buy | Craft |
+| --- | ---: | ---: | ---: | --- |
+| Rush weave | 8 | 16 | 32 gold | Weaving 1, 3 flax |
+| Reed lining | 12 | 20 | 85 gold | Weaving 2, 4 flax, 2 night reed, 1 iron ore |
+| Silver gussets | 18 | 26 | 180 gold | Weaving 4, 6 flax, 4 night reed, 2 silver ore |
+
+![Bag, vault, upgrade offers and full destinations](proofs/expedition-storage-67Dsjmyp/bags.webp)
+
+![Reserve hero, purchase confirmation and tablet layouts](proofs/expedition-storage-67Dsjmyp/tablet.webp)
+
+## Integration and checks
+
+[Storage rules](../shared/field_storage.json) define capacities, costs, profession levels and materials. [Go](../server/cmd/mill_preview/field_storage.go) keeps the vault and tiers in the current save’s field bank. It validates ownership, combat, location, proficiency, price, station, ingredients and the expected tier before moving an item or spending anything. No save conversion is required.
+
+Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, capacity and tier. The normal fitting request adds next offers for the selected hero and company. It includes the full vault only at camp. The [equipment panel](../godot/personal_packs.gd) waits for a confirmed snapshot.
+
+| Action | Command |
+| --- | --- |
+| Place matching loose spares | `bag:sort` |
+| Store with expected source | `vault:deposit:<instance>:<hero or company>` |
+| Move from the vault | `vault:withdraw:<instance>:<hero or company>` |
+| Buy or craft the quoted upgrade | `bag:buy:<hero or company>:<tier id>` or `bag:craft:<hero or company>:<tier id>` |
+
+Run these from the repository root, using a Godot project with its assets imported.
+
+```sh
+(cd server && go test ./cmd/mill_preview -run 'Test(Storage|PersonalPacks|PackedKit)' -count=1)
+godot --headless --path godot --script "$PWD/scripts/field_storage_test.gd"
+```
+
+The screenshots use native Godot with disposable server snapshots at 1280×720, 840×1020 and 800×1280. The full-bag cases adjust the capacity counters in the UI fixture. The Go tests fill actual bags, check command retries, move gear between heroes, and reload separate saves. The tablet frames test layout on Mac, without a physical device.

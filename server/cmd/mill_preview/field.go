@@ -195,6 +195,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.validateContract(&saved); err != nil {
 			return nil, err
 		}
+		if err = f.checkSchool(&saved); err != nil {
+			return nil, err
+		}
 		if err = f.checkRest(&saved); err != nil {
 			return nil, err
 		}
@@ -244,6 +247,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, errors.New("unknown expedition save version")
 	}
 	f.migrateMastery()
+	if f.Studies == nil && (f.chooseFounder || f.Founder != "") {
+		f.openSchool()
+	}
 	// Older journeys could persist their last chapter before returning home.
 	// Finish the handoff without repeating the chapter's rewards. A replay
 	// can have a completion mark while its current chapter is still underway.
@@ -521,10 +527,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.Shield > 0 {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
+	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).Trait == f.rules.Tracking.Hunter
 	for i := range s.Size {
-		if f.hero(f.Lineup[i]).Trait == "chain" {
-			frame.CanTrackEnemies = true
-		}
 		member := f.member(s, i)
 		m := unit{member.Name, f.Company[i].Role, s.HP[i], member.MaxHP}
 		status := ""

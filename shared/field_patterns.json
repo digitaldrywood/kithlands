@@ -1,0 +1,74 @@
+[
+  {
+    "home":"alden", "lesson":"round", "bonus":{"armor":1},
+    "recipe":{"id":"pattern_towrope","name":"Towrope knot","profession":"Weaving","station":"craft","level":1,"quality":1,"output":"weirguard_neck","needs":{"flax":2,"reed":1,"trout":1}}
+  },
+  {
+    "home":"rook", "lesson":"round", "bonus":{"power":1},
+    "recipe":{"id":"pattern_kiln","name":"Coalpicker’s mitts","profession":"Blacksmithing","station":"forge","level":1,"quality":1,"output":"weirguard_hands","needs":{"iron":2,"amber":1,"apple":1}}
+  },
+  {
+    "home":"mira", "lesson":"round", "bonus":{"mana":1},
+    "recipe":{"id":"pattern_dew","name":"Dewcatcher gloves","profession":"Tailoring","station":"craft","level":1,"quality":1,"output":"moondrop_hands","needs":{"flaxlinen":1,"sage":1,"moss":1}}
+  },
+  {
+    "home":"brin", "lesson":"round", "bonus":{"armor":1},
+    "recipe":{"id":"pattern_survey","name":"Surveyor’s band","profession":"Blacksmithing","station":"forge","level":1,"quality":1,"output":"ashwing_ring_1","needs":{"iron":2,"crystal":1,"silver":1}}
+  },
+  {
+    "home":"kest", "lesson":"round", "bonus":{"power":1},
+    "recipe":{"id":"pattern_kite","name":"Kite runner boots","profession":"Leatherworking","station":"craft","level":1,"quality":1,"output":"pinewatch_feet","needs":{"riverhide":1,"reed":1,"honey":1}}
+  },
+  {
+    "home":"fenn", "lesson":"round", "bonus":{"mana":1},
+    "recipe":{"id":"pattern_shell","name":"Airbell pendant","profession":"Weaving","station":"craft","level":1,"quality":1,"output":"moondrop_neck","needs":{"reed":2,"mint":1,"brook":1}}
+  },
+  {
+    "home":"vara", "lesson":"round", "bonus":{"power":1},
+    "recipe":{"id":"pattern_frost","name":"Rime scribe’s hood","profession":"Tailoring","station":"craft","level":1,"quality":1,"output":"ashwing_head","needs":{"flaxlinen":1,"blossom":1,"reed":1}}
+  },
+  {
+    "home":"oren", "lesson":"round", "bonus":{"armor":1},
+    "recipe":{"id":"pattern_bend","name":"Willow splint ring","profession":"Weaving","station":"craft","level":1,"quality":1,"output":"weirguard_ring_2","needs":{"reed":2,"moss":1,"sage":1}}
+  },
+  {
+    "home":"sol", "lesson":"round", "bonus":{"power":1},
+    "recipe":{"id":"pattern_flame","name":"Votive seal","profession":"Enchanting","station":"craft","level":1,"quality":1,"output":"feather","needs":{"silver":1,"honey":1,"amber":1}}
+  },
+  {
+    "home":"alden", "lesson":"cache", "bonus":{"armor":1,"power":1},
+    "recipe":{"id":"pattern_pilot","name":"Pilot’s storm cape","profession":"Leatherworking","station":"craft","level":3,"quality":2,"output":"pinewatch_cloak","needs":{"riverhide":2,"opalscale":1,"pike":1}}
+  },
+  {
+    "home":"rook", "lesson":"cache", "bonus":{"armor":2},
+    "recipe":{"id":"pattern_glass","name":"Caldera signet","profession":"Blacksmithing","station":"forge","level":3,"quality":2,"output":"weirguard_ring_1","needs":{"blackglass":1,"riftglass":1,"silver":1}}
+  },
+  {
+    "home":"mira", "lesson":"cache", "bonus":{"power":1,"mana":1},
+    "recipe":{"id":"pattern_briar","name":"Briar veil","profession":"Tailoring","station":"craft","level":3,"quality":2,"output":"moondrop_head","needs":{"flaxlinen":2,"dewheart":1,"blossom":1}}
+  },
+  {
+    "home":"brin", "lesson":"cache", "bonus":{"armor":1,"power":1},
+    "recipe":{"id":"pattern_fathom","name":"Fathom treads","profession":"Blacksmithing","station":"forge","level":4,"quality":3,"output":"crag_feet","needs":{"starslate":1,"riftglass":1,"iron":3}}
+  },
+  {
+    "home":"kest", "lesson":"cache", "bonus":{"power":2},
+    "recipe":{"id":"pattern_gale","name":"Tailwind grips","profession":"Leatherworking","station":"craft","level":3,"quality":2,"output":"pinewatch_hands","needs":{"riverhide":2,"sunfibre":1,"honey":2}}
+  },
+  {
+    "home":"fenn", "lesson":"cache", "bonus":{"armor":1,"mana":1},
+    "recipe":{"id":"pattern_diver","name":"Pearl diver’s band","profession":"Weaving","station":"craft","level":3,"quality":2,"output":"moondrop_ring_2","needs":{"riverpearl":1,"opalscale":1,"reed":3}}
+  },
+  {
+    "home":"vara", "lesson":"cache", "bonus":{"power":1,"mana":1},
+    "recipe":{"id":"pattern_ice","name":"Ice reader’s chain","profession":"Enchanting","station":"craft","level":4,"quality":3,"output":"ashwing_neck","needs":{"ironink":2,"starslate":1,"crystal":2}}
+  },
+  {
+    "home":"oren", "lesson":"cache", "bonus":{"armor":2},
+    "recipe":{"id":"pattern_sap","name":"Oldgrowth clasp","profession":"Leatherworking","station":"craft","level":4,"quality":3,"output":"sunrise","needs":{"heartwood":1,"pitch":1,"reed":2}}
+  },
+  {
+    "home":"sol", "lesson":"cache", "bonus":{"armor":1,"power":1},
+    "recipe":{"id":"pattern_tide","name":"Tide bell ring","profession":"Enchanting","station":"craft","level":3,"quality":2,"output":"moondrop_ring_1","needs":{"ironink":2,"riverpearl":1,"sunroot":1}}
+  }
+]

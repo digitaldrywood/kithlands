@@ -9,6 +9,11 @@ var history: Array[Dictionary] = []
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
 		return
+	if str(meta).begins_with("release/"):
+		var trade := str(meta).trim_prefix("release/")
+		if bag.category == 2 and bag.items.get(bag.selection, {}).get("name") == trade:
+			bag.ordered.emit("trade:forget:" + trade)
+		return
 	if str(meta).begins_with("sample/"):
 		var site := str(meta).trim_prefix("sample/")
 		expanded = "" if expanded == site else site
@@ -140,8 +145,26 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if _reviewing(bag, e, lines):
 		return
 	if bag.category == 2:
+		var leader: Dictionary = bag.state.party[int(bag.state.leader)]
+		var primaries: Array = leader.get("primaries", [])
+		var direct: bool = e.name in primaries
+		var titles := ", ".join(primaries) if primaries else "None chosen"
+		lines.append(
+			"[color=#f3ce87]%s   ·   %d/%d primary[/color]   %s"
+			% [leader.name, primaries.size(), bag.state.get("primary_limit", 2), titles]
+		)
+		if e.get("reason"):
+			lines.append(e.reason)
+		if e.get("editable"):
+			if direct:
+				if e.get("choice"):
+					lines.append("[url=release/%s]Release %s[/url]" % [e.name, e.name])
+				else:
+					bag._action("trade:forget:" + e.name, "Release " + e.name)
+			else:
+				bag._action("trade:learn:" + e.name, "Learn " + e.name)
 		lines.append(e.specialty)
-		if e.get("choice"):
+		if e.get("choice") and (direct or not e.get("editable")):
 			var prefix: String = "school:" + e.name + ":"
 			if e.path != "Maker":
 				bag._action(prefix + "maker", "Train Maker")
@@ -160,6 +183,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
+	if e.get("pattern"):
+		var learned := "Learned" if e.get("learned") else "Discover"
+		lines.append("[color=#f3ce87]%s[/color]   %s" % [learned, e.source])
 	if e.has("technique"):
 		bag.lore.add_theme_font_size_override("normal_font_size", 17)
 		var art: Dictionary = e.technique
@@ -239,6 +265,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			caption = "%s Lv %d needed" % [e.profession, e.level]
 		if e.get("full"):
 			caption = "Meal packed"
+		if e.get("pattern") and not e.get("learned"):
+			caption = "Discover pattern"
 		if bag.state.combat:
 			caption = "In combat"
 	bag._action("make:" + e.id, caption, e.can_make)
@@ -485,7 +513,11 @@ static func caption(e: Dictionary, category: int) -> String:
 			% [e.profession, "Perk active" if e.project.complete else "Lv %d" % e.level]
 		)
 	if category == 2:
-		return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
+		var tag := "Common" if e.get("common") else ("Active" if e.get("learned") else "Primary")
+		return "%s  ·  Lv %d  ·  %d/5 XP" % [tag, e.level, e.xp]
+	if e.get("pattern"):
+		var tag := "Learned" if e.get("learned") else "Discover"
+		return "%s  ·  %s  ·  Lv %d" % [tag, e.profession, e.level]
 	return (
 		"%s    ·    Lv %d    ·    %s"
 		% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]

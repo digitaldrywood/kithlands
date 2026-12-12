@@ -4,7 +4,7 @@ import { meter, checkAudio } from "./expedition-audio.mjs";
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -25,6 +25,15 @@ execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   env: { ...process.env, KITHLANDS_PARTY_FIXTURE: save },
   stdio: "inherit",
 });
+const workshop = process.argv.includes("--workshop");
+if (workshop) {
+  const fixture = JSON.parse(readFileSync(save, "utf8"));
+  fixture.rested_at = Math.floor(Date.now() / 1000) - 86400;
+  fixture.Progress.Crops = 7;
+  fixture.Progress.Herbs = 5;
+  fixture.Goods = { ...fixture.Goods, iron: 9 };
+  writeFileSync(save, JSON.stringify(fixture));
+}
 const server = spawn(
   join(build, "field"),
   [
@@ -90,16 +99,73 @@ try {
     await snapshot();
   }
   async function enter() {
+    const initial = workshop ? snapshot((f) => !!f.inventory, 120000) : null;
     await page.goto("http://127.0.0.1:" + bound + "/");
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
-    const f = await snapshot((f) => f.party[2].tactic?.normal, 60000);
+    const f = initial
+      ? await initial
+      : await snapshot((f) => f.party[2].tactic?.normal, 60000);
     await shot("camp-" + f.party[2].tactic.switch);
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--settings")) {
+  if (workshop) {
+    assert.equal(start.party[0].rested_xp, 80);
+    assert(start.rest_area);
+    for (const [id, quantity] of [
+      ["flax", 7],
+      ["mint", 5],
+      ["iron", 9],
+    ]) {
+      const stacks = start.inventory.filter((item) => item.id === id);
+      assert.equal(stacks.length, 1);
+      assert.equal(stacks[0].quantity, quantity);
+    }
+    await page.keyboard.press("k");
+    await shot("crafting");
+    await click(405, 184);
+    await shot("trades");
+    await click(303, 545);
+    await shot("alchemy");
+    await click(875, 579);
+    const learned = await snapshot((f) =>
+      f.party[0].primaries.includes("Alchemy"),
+    );
+    assert(
+      learned.survey_filters.some((t) => t.name === "Herbalism" && t.learned),
+    );
+    assert(!learned.can_track_enemies);
+    await shot("learned");
+    await click(1055, 183);
+    await shot("patterns");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("patterns-tablet");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("b");
+    await shot("supplies");
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await snapshot();
+    const list = page.waitForResponse(
+      (r) => r.url().includes("list=1") && r.ok(),
+    );
+    await page.keyboard.press("F8");
+    const slots = await (await list).json();
+    assert.equal(slots.length, 9);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(dir, "adventures.png") });
+    await page.keyboard.press("F8");
+    await snapshot();
+    const back = await enter();
+    assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
+    assert.equal(back.party[0].rested_xp, 80);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Camp rest, trade, gathering, patterns and F8 reload");
+  } else if (process.argv.includes("--settings")) {
     const { checkSettings } = await import("./expedition-settings.mjs");
     await checkSettings(page, dir, snapshot);
     assert.deepEqual(errors, []);

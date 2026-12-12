@@ -1,0 +1,9 @@
+{
+  "company": 12,
+  "personal": 4,
+  "tiers": [
+    { "id": "rush", "name": "Rush weave", "extra": 4, "price": 32, "profession": "Weaving", "level": 1, "station": "craft", "needs": { "flax": 3 } },
+    { "id": "reed", "name": "Reed lining", "extra": 8, "price": 85, "profession": "Weaving", "level": 2, "station": "craft", "needs": { "flax": 4, "reed": 2, "iron": 1 } },
+    { "id": "silver", "name": "Silver gussets", "extra": 14, "price": 180, "profession": "Weaving", "level": 4, "station": "craft", "needs": { "flax": 6, "reed": 4, "silver": 2 } }
+  ]
+}
