@@ -142,4 +142,12 @@ func wildlife(out: String) -> void:
 				out.path_join(species + "-%d.png" % i)
 			)
 			assert(status == OK)
+		# Check the whole silhouette, including the tail, at gameplay pitch.
+		lens.size *= 1.3
+		lens.position = Vector3(-2.8, 6., 3.6)
+		lens.look_at(Vector3.UP * .27)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var result := stage.get_texture().get_image().save_png(out.path_join(species + "-field.png"))
+		assert(result == OK)
 		animal.root.hide()
