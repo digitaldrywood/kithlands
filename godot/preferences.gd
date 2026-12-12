@@ -155,6 +155,7 @@ func _defaults() -> void:
 	if OS.has_feature("android"):
 		# Render 28% fewer 3D pixels at first launch. Saved preferences win.
 		values.resolution = 1
+	values.map_zoom = 1
 	values.map_opacity = 3
 	values.map_party = 1
 	values.map_objective = 1
@@ -263,6 +264,7 @@ func _apply() -> void:
 		else:
 			buttons[key].text = "%s     ·     %s" % [CHOICES[key][0], CHOICES[key][n + 1]]
 	_graphics()
+	game.atlas.options.magnification = int(values.map_zoom)
 	game.atlas.options.opacity = values.map_opacity * .25
 	game.atlas.options.party = values.map_party == 1
 	game.atlas.options.objective = values.map_objective == 1
@@ -276,6 +278,7 @@ func _apply() -> void:
 func _compass_changed() -> void:
 	var compass = game.atlas.options
 	var patch := {
+		"map_zoom": compass.magnification,
 		"map_opacity": roundi(compass.opacity * 4),
 		"map_party": int(compass.party),
 		"map_objective": int(compass.objective),
@@ -293,6 +296,7 @@ func _compass_changed() -> void:
 
 func _map_values() -> Dictionary:
 	return {
+		"map_zoom": values.map_zoom,
 		"map_opacity": values.map_opacity,
 		"map_party": values.map_party,
 		"map_objective": values.map_objective,

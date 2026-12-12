@@ -539,16 +539,16 @@ Improve:
 
 Create a beautiful circular minimap with:
 
-- [ ] Adjustable transparency
-- [ ] Adjustable scale
+- [x] Adjustable transparency
+- [x] Adjustable scale
 - [ ] High-quality icons
-- [ ] Party members
-- [ ] Direction indicators
-- [ ] Optional quest tracking
-- [ ] Profession-based resource tracking
-- [ ] Class-specific tracking abilities
-- [ ] Zoom controls
-- [ ] No default monster radar
+- [x] Party members
+- [x] Direction indicators
+- [x] Optional quest tracking
+- [x] Profession-based resource tracking
+- [x] Class-specific tracking abilities
+- [x] Zoom controls
+- [x] No default monster radar
 
 Reduce visual clutter, excessive labels and oversized panels.
 

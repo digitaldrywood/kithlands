@@ -812,7 +812,7 @@ func _draw() -> void:
 		if expedition
 		else (story.d if story else (116.0 if center.x > 150 else 138.0))
 	)
-	factor = map.size.y / extent if expanded else 3.2
+	factor = map.size.y / extent if expanded else [2.1, 3.2, 5.2][options.magnification]
 	compass.inspect(self)
 	if expanded:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("07111abd"))

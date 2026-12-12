@@ -336,3 +336,9 @@ Try changing from a tank to a healer during a warning circle. Let the tank inter
 Equip a trinket and inspect it with **I**. Look at **Enchant** to choose the trigger and **Socket** to choose the reward. Compare the workshop and forge previews before spending materials. One combination rewards guarding a hit in a warning ring with 1.5 seconds off the primary skill cooldown. Another rewards escaping a ring with healing for the most wounded ally. Read the two gold lines below your ratings to check the finished combination.
 
 In **Party orders**, choose the current leader's portrait to see the **Whole party** controls. **Auto for all** lets each member switch plans when an elite engages. **Pin Normal** and **Pin Boss** keep the whole lineup on that plan until you change it. These shortcuts change which plan is used, leaving custom priorities and reserves intact. The leader stays under your control and uses the chosen plan after a handoff.
+
+### Read the minimap
+
+Open the sliders on the round map. Choose **Wide** to scout, **Normal** for travel or **Close** to separate icons in town. **Clear** hides the ground and keeps markers visible. Settings also lets you change the size of the entire compass. The full atlas keeps its original scale.
+
+Use **Quest bearing** for the selected objective and **Party members** to locate allies. **Monster tracks** requires a Pine Hunter. Turn on **Gathering filters** and select a trade you have learned to see search areas. Find the plant or deposit itself by sight.

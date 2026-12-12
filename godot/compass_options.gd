@@ -29,6 +29,7 @@ const FONT := Color("f1e5ca")
 const MUTED := Color("b2c6c4")
 const DIM := Color("63503e")
 var opacity := 0.75
+var magnification := 1
 var party := true
 var objective := true
 var gathering := false
@@ -116,6 +117,8 @@ func _gui_input(event: InputEvent) -> void:
 				enemies = not enemies
 			9:
 				party = not party
+			10, 11, 12:
+				magnification = i - 10
 		queue_redraw()
 		changed.emit()
 		break
@@ -141,7 +144,7 @@ func _row(
 	y: int, symbol: String, title: String, detail: String, enabled: bool, locked := false
 ) -> void:
 	var pos := panel.position + Vector2(16, y)
-	var box := Rect2(pos, Vector2(360, 60 if trade_page else 66))
+	var box := Rect2(pos, Vector2(360, 60))
 	zones.append(box)
 	draw_rect(box, Color("1a3035") if enabled else Color("171f2b"))
 	draw_rect(box, Color("507a74") if enabled else DIM, false)
@@ -188,18 +191,26 @@ func _draw() -> void:
 		_label(
 			x, 122, ["Clear", "25%", "50%", "75%", "Solid"][i], 16, GOLD if selected else FONT, 68
 		)
-	_row(157, "quest", "Quest bearing", "Point to the tracked objective", objective)
-	_row(231, "leaf", "Gathering filters   ›", "Choose which trades to track", gathering)
+	_row(203, "quest", "Quest bearing", "Point to the tracked objective", objective)
+	_row(267, "leaf", "Gathering filters   ›", "Choose which trades to track", gathering)
 	_row(
-		305,
+		331,
 		"claw",
 		"Monster tracks",
 		"Pine Hunter in your party" if allowed else "Requires a Pine Hunter",
 		enemies and allowed,
 		not allowed
 	)
-	_row(379, "ally", "Party members", "Show companions on the map", party)
-	_label(0, 465, "Tracking applies to both maps", 13, MUTED, 392)
+	_row(395, "ally", "Party members", "Show companions on the map", party)
+	_label(17, 181, "Zoom", 16, FONT)
+	for i in 3:
+		var x := 79 + 100 * i
+		var box := Rect2(panel.position + Vector2(x, 151), Vector2(96, 44))
+		zones.append(box)
+		var selected := i == magnification
+		draw_rect(box, Color("294847") if selected else Color("172333"))
+		draw_rect(box, GOLD if selected else DIM, false)
+		_label(x, 180, ["Wide", "Normal", "Close"][i], 16, GOLD if selected else FONT, 96)
 
 
 func _trade_pressed(index: int) -> void:

@@ -104,3 +104,9 @@ Inspected full-size fenn.png and fenn-clean.png on both renderers. Use client/tm
 ### Sunken Vault and plaza
 
 The Dawn and Dusk contract originally used the lead hero’s home image. At the Sluice, E now opens a card with the bronze bell over its cistern. Inspected client/tmp/bell-ui-1797094869141-{council,tablet}.png against client/tmp/belltale-1797095041610-{council,tablet}.png in Chrome. Both runs used a synthetic post-Queen save. `python3 scripts/expedition_assets.py` now covers the new SVG. See [Bell Diver’s Ledger](BELL_DIVER.md) for replay rules. The full-size second-pass Rook captures above also confirm the bridge ends now meet across a fired masonry wheel on both renderers. A small plant overlaps the plaza center in the synthetic view.
+
+### Compass and packaged play
+
+Zoom changes the visible radius independently from HUD scale. In Chrome, client/tmp/scout-1797095388371-{prefs,wide,near,clear,settings}.png shows three ranges plus a transparent map after reload. compass-tab-1797095482948-{options,filters}.png shows the portrait panel, the locked hunter toggle and trade filters. Passed `godot --headless --path godot --script "$PWD/scripts/atlas_test.gd"` and `go test . -run 'Test.*Prefer' -count=1` in server/cmd/mill_preview.
+
+Packaged build prior to compass zoom and delayed contact feedback. FIELD_PORT=19579 ./scripts/expedition.command app produced a locally signed Mac bundle. Ran a separate founder QA save with FIELD_SHORT=1 FIELD_ORBIT=1 across all nine regions, arrival and orbit proof in campaign-art-1797095330971-*.png. scripts/expedition-android-qa.command build produced expedition-android-cRmI9FAq/field.apk, 87,223,560 bytes. Signature validation passed. Earlier emulator coverage does not establish performance for this revision or a physical tablet.
