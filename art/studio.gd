@@ -1,17 +1,8 @@
 extends SceneTree
 ## Run after Godot import to photograph the *current* game art for the UI.
 ## The framed viewport and the gear renders are saved directly as PNG.
-const HEADS := {
-	"alden": [1.758, .435, "385b80"],
-	"rook": [1.74, .56, "9f4426"],
-	"brin": [1.685, .52, "783b26"],
-	"mira": [1.692, .46, "527b51"],
-	"kest": [1.69, .51, "375749"],
-	"fenn": [1.68, .53, "296386"],
-	"vara": [1.69, .45, "554880"],
-	"oren": [1.731, .67, "43604c"],
-	"sol": [1.719, .585, "904935"]
-}
+const CAMEO := preload("res://cameo.gd")
+const HEADS := CAMEO.HEADS
 const TRINKETS := ["Smolder", "Sunrise", "Springtide"]
 var stage := SubViewport.new()
 var lens := Camera3D.new()
@@ -58,20 +49,7 @@ func shoot() -> void:
 	framing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	framing.size = compositor.size
 	var paint := ShaderMaterial.new()
-	paint.shader = Shader.new()
-	paint.shader.code = """
-shader_type canvas_item;
-uniform vec4 hue : source_color;
-void fragment(){
-	vec4 portrait=texture(TEXTURE,UV);
-	float r=length(UV-.5);
-	vec3 ground=mix(hue.rgb,vec3(.019,.03,.045),smoothstep(.12,.58,r));
-	vec3 subject = mix(ground,portrait.rgb,portrait.a);
-	subject*=1.-.24*smoothstep(.36,.5,r);
-	subject=mix(subject,vec3(.87,.65,.32),smoothstep(.468,.475,r)*(1.-smoothstep(.478,.486,r)));
-	COLOR = vec4(subject,1.-smoothstep(.492,.499,r));
-}
-"""
+	paint.shader = preload("res://cameo.gdshader")
 	framing.material = paint
 	for hero in HEADS:
 		var filename: String = "hero" if hero == "alden" else hero

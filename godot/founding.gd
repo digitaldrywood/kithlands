@@ -281,7 +281,7 @@ func _layout() -> void:
 	panel.position = (screen - canvas * panel.scale) / 2
 	card = Rect2(386 if portrait else 424, 99, 432, 432)
 	crop.position = card.position
-	crop.size = card.size - Vector2(0,36)
+	crop.size = card.size - Vector2(0, 36)
 	preview.size = card.size
 	edit_button.position = Vector2(20 if portrait else 47, 87)
 	edit_button.size = Vector2(332, 46)
@@ -398,7 +398,8 @@ func _draw_style() -> void:
 	for i in palette.size():
 		var row := adjustments[2 * i].position
 		_text(palette[i].label, row.x, row.y + 13, 332, 16, DIM)
-		_text(palette[i].choices[appearance[i]], row.x, row.y + 42, 332, 19, MILK, true)
+		var names: Array = palette[i].get("lineage", {}).get(roster[index].id, palette[i].choices)
+		_text(names[appearance[i]], row.x, row.y + 42, 332, 19, MILK, true)
 		for j in 2:
 			var rect := _plate(adjustments[i * 2 + j], false)
 			_text("‹" if j == 0 else "›", rect.position.x, row.y + 35, 46, 27, GOLD, true)

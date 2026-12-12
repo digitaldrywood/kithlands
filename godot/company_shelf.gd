@@ -173,6 +173,7 @@ func _open() -> void:
 		button.disabled = true
 		button.text = ""
 		button.icon = null
+		button.set_meta("cameo", "")
 	note.text = "Checking saved adventures…"
 	game.link.set_process(false)
 	while game.link.in_flight:
@@ -210,6 +211,7 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 			row.text = prefix + "\nSave unavailable"
 		elif card.has("hero"):
 			row.icon = HUD.PORTRAITS.get(card.hero)
+			game.hud.cameos.remember(card, row)
 			row.text = prefix + "\n" + card.name + "\nLv. %d   ·   %s" % [card.level, card.career]
 		else:
 			row.text = prefix + "\n+  Create a hero"

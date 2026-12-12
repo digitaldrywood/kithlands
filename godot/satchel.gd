@@ -594,10 +594,10 @@ func _art(e: Dictionary) -> Texture2D:
 		return (
 			HUD.ICONS.get(e.icon, ART.bag)
 			if category == 1
-			else HUD.PORTRAITS.get(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
+			else HUD.portrait(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
 		)
 	if page == "roster" or e.get("prologue", false):
-		return HUD.PORTRAITS.get(e.id, ART.charm)
+		return HUD.portrait(e.id, ART.charm)
 	if page == "quests":
 		return _quest_icon(e)
 	if page == "craft":

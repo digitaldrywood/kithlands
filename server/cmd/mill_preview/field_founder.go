@@ -124,8 +124,9 @@ func (f *fieldSession) tracks(site fieldSite) bool {
 }
 
 type appearanceOption struct {
-	Label   string   `json:"label"`
-	Choices []string `json:"choices"`
+	Lineage map[string][]string `json:"lineage,omitempty"`
+	Label   string              `json:"label"`
+	Choices []string            `json:"choices"`
 }
 
 // An empty code preserves original models on older saves. Option order is stable.

@@ -1,8 +1,135 @@
 [
- {"label":"Build","choices":["Balanced","Willowy","Broad","Stout"]},
- {"label":"Face","choices":["Original","High cheekbones","Strong jaw","Soft oval"]},
- {"label":"Complexion","choices":["Natural","Sunlit","Bronzed","Deep","Moonlit"]},
- {"label":"Hair & crest","choices":["Natural","Swept back","High crown","Twin braids"]},
- {"label":"Hair colour","choices":["Natural","Raven","Copper","Honey","Silver","Juniper"]},
- {"label":"Detail","choices":["Natural","Temple gold","Amber stars","Jade drops"]}
+  {
+    "label": "Build",
+    "choices": [
+      "Balanced",
+      "Willowy",
+      "Broad",
+      "Stout"
+    ]
+  },
+  {
+    "label": "Face",
+    "choices": [
+      "Original",
+      "High cheekbones",
+      "Strong jaw",
+      "Soft oval"
+    ]
+  },
+  {
+    "label": "Complexion",
+    "choices": [
+      "Natural",
+      "Sunlit",
+      "Bronzed",
+      "Deep",
+      "Moonlit"
+    ]
+  },
+  {
+    "label": "Hair & crest",
+    "choices": [
+      "Natural",
+      "Swept back",
+      "High crown",
+      "Twin braids"
+    ]
+  },
+  {
+    "label": "Hair colour",
+    "choices": [
+      "Natural",
+      "Raven",
+      "Copper",
+      "Honey",
+      "Silver",
+      "Juniper"
+    ]
+  },
+  {
+    "label": "Detail",
+    "choices": [
+      "Natural",
+      "Temple gold",
+      "Amber stars",
+      "Jade drops",
+      "Ancestral",
+      "Ceremonial"
+    ],
+    "lineage": {
+      "alden": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Heron feathers",
+        "River king plumes"
+      ],
+      "rook": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Basalt shards",
+        "Molten diadem"
+      ],
+      "mira": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Willow buds",
+        "Spring blossoms"
+      ],
+      "brin": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Brazen rings",
+        "Forge chains"
+      ],
+      "kest": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Ear tufts",
+        "Dusk feathers"
+      ],
+      "fenn": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Reef fins",
+        "Lionfish veil"
+      ],
+      "vara": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Glacier spurs",
+        "Aurora halo"
+      ],
+      "oren": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Young branches",
+        "Autumn crown"
+      ],
+      "sol": [
+        "Natural",
+        "Temple gold",
+        "Amber stars",
+        "Jade drops",
+        "Copper loops",
+        "Sun discs"
+      ]
+    }
+  }
 ]

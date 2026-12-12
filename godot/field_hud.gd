@@ -74,6 +74,7 @@ const CRESTS := [
 	preload("res://icons/sage.svg")
 ]
 const RELICS := preload("res://field_relics.gd")
+const CAMEO := preload("res://cameo.gd")
 const PORTRAITS := {
 	"alden": preload("res://portraits/alden.png"),
 	"rook": preload("res://portraits/rook.png"),
@@ -124,9 +125,15 @@ var touch_tip_left := 0.0
 var toast := ""
 var toast_left := 0.0
 var font: Font
+var cameos := CAMEO.new()
+
+
+static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
+	return CAMEO.gallery.get(CAMEO.current.get(id, ""), PORTRAITS.get(id, fallback))
 
 
 func _ready() -> void:
+	add_child(cameos)
 	add_child(sheet)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
@@ -347,7 +354,7 @@ func _gain(data: Dictionary) -> void:
 		var m: Dictionary = data.party[int(data.leader)]
 		var skill: String = data.skills[8].name if data.skills.size() > 8 else m.role
 		_notice(
-			PORTRAITS.get(m.get("hero_id", ""), CRESTS[int(data.leader)]),
+			portrait(m.get("hero_id", ""), CRESTS[int(data.leader)]),
 			m.name + " leads",
 			m.role + "   ·   " + skill
 		)
@@ -396,6 +403,8 @@ func _frontier_active() -> bool:
 
 
 func refresh(data: Dictionary) -> void:
+	for member in data.party:
+		cameos.remember(member)
 	_gain(data)
 	if data.get("world") and data.world.get("sites"):
 		for site in data.world.sites:
@@ -610,7 +619,7 @@ func _member(i: int) -> void:
 	var accent: Color = ACCENTS[i]
 	_box(r, GOLD if b.is_hovered() or info.leader == i else BRASS)
 	var crest := Rect2(x + 6, y + 6, 52, 52)
-	sheet.draw_texture_rect(PORTRAITS.get(m.get("hero_id", ""), CRESTS[i]), crest, false)
+	sheet.draw_texture_rect(portrait(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
 	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
 	if not touch and info.party.size() > 1:

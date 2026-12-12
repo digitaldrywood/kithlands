@@ -19,6 +19,8 @@ type shelf struct {
 	sessions  [maxCompanies]*fieldSession
 }
 type saveCard struct {
+	Appearance  string `json:"appearance,omitempty"`
+	Headwear    string `json:"headwear,omitempty"`
 	Slot        int    `json:"slot"`
 	Name        string `json:"name,omitempty"`
 	Hero        string `json:"hero,omitempty"`
@@ -84,6 +86,8 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 			}
 			h := f.hero(id)
 			card.Hero = id
+			card.Appearance = f.FounderLook
+			card.Headwear = f.FounderHeadwear
 			card.Name = h.Name
 			card.Career = h.Title
 			card.Level = f.level()

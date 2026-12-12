@@ -75,7 +75,9 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		if style == 3:
 			var hue := Color(HAIR[dye]) if dye else Color("673d2a")
 			_plait(fit, x, hue)
-		if gem:
+		if gem >= 4:
+			preload("res://lineage_marks.gd").new().draw(details, kind, fit, sign_x, gem == 5)
+		elif gem:
 			var tint := Color(["", "ebc372", "ff892e", "47e3b0"][gem])
 			for j in gem:
 				_bead(

@@ -107,7 +107,7 @@ func refresh() -> void:
 			Rect2(8, y, 201, 70),
 			_lead.bind(i)
 		)
-		face.icon = game.shelf.HUD.PORTRAITS.get(id)
+		face.icon = game.shelf.HUD.portrait(id)
 		face.disabled = lead or m.hp <= 0
 		var priority: String = m.priority
 		var index := (PRIORITIES.keys().find(priority) + 1) % PRIORITIES.size()
