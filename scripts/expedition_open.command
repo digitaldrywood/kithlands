@@ -1,0 +1,56 @@
+#!/bin/bash
+# The packaging step installs this as Play.command and Practice.command.
+set -euo pipefail
+cd "$(dirname "$0")"
+case "$(basename "$0")" in
+  Play.command) port=19710; company=expedition-browser ;;
+  Practice.command) port=19711; company=expedition-practice ;;
+  *) echo "Package a web build with scripts/expedition_browser.sh first." >&2; exit 2 ;;
+esac
+url="http://127.0.0.1:$port/"
+token=$(cat web/release.txt)
+same_release() {
+  [[ -n "$token" && "$(curl --noproxy '*' -fsS --max-time 2 "${url}release.txt" 2>/dev/null)" == "$token" ]]
+}
+show_game() {
+  echo "Kithlands is ready at $url"
+  if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$url"; fi
+}
+if same_release; then show_game; exit 0; fi
+dir="$HOME/Library/Application Support/Kithlands"
+mkdir -p "$dir"
+save="$dir/$company.json"
+if [[ "$company" == expedition-practice && ! -e "$save" ]]; then
+  # Publish a complete seed exactly once, even if two shortcuts race.
+  seed=$(mktemp "$dir/.practice-XXXXXXXX")
+  trap 'rm -f "$seed"' EXIT
+  cp practice.json "$seed"
+  ln "$seed" "$save"
+  rm -f "$seed"
+  trap - EXIT
+fi
+ready=$(mktemp)
+./field -field -shared "$PWD/shared" -create -save "$save" -port "$port" -web "$PWD/web" -report-port >"$ready" &
+host=$!
+cleanup() {
+  kill "$host" 2>/dev/null || true
+  wait "$host" 2>/dev/null || true
+  rm -f "$ready"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+for ((i=0;i<300;i++)); do
+  if ! kill -0 "$host" 2>/dev/null; then
+    echo "Cannot start on $port. If another release is open, close its game terminal first." >&2
+    exit 1
+  fi
+  if [[ -s "$ready" ]] && same_release; then
+    show_game
+    echo "Leave this window open while playing. Press Control-C here to stop the game."
+    wait "$host"
+    exit
+  fi
+  sleep .1
+done
+echo "Timed out waiting for the local game server." >&2
+exit 1

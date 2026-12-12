@@ -1,0 +1,26 @@
+#!/bin/bash
+# Make a standalone pair of local browser launchers from a tested build-only export.
+# The package is immutable while served. Use a fresh directory for the next release.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+port=${1:?Pass the FIELD_PORT used for a build-only export}
+if [[ ! "$port" =~ ^[1-9][0-9]{3,4}$ ]] || (( port > 65535 )); then exit 2; fi
+src="$PWD/client/tmp/expedition-$port"
+for path in field web/index.html web/index.wasm web/index.pck web/index.js web/kingfisher.webp; do
+  test -s "$src/$path" || { echo "Missing $src/$path" >&2; exit 1; }
+done
+pkg=$(mktemp -d "$PWD/client/tmp/Kithlands-Browser-XXXXXXXX")
+cp -R "$src/web" "$src/field" "$pkg/"
+mkdir "$pkg/shared"
+rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$pkg/shared/"
+(
+  cd server/cmd/mill_preview
+  KITHLANDS_PARTY_FIXTURE="$pkg/practice.json" go test . -run '^TestPartyFixture$' -count=1 >&2
+)
+test -s "$pkg/practice.json"
+# Distinguish a previously running package even if only the Go binary changed.
+uuidgen > "$pkg/web/release.txt"
+cp scripts/expedition_open.command "$pkg/Play.command"
+cp scripts/expedition_open.command "$pkg/Practice.command"
+chmod +x "$pkg/Play.command" "$pkg/Practice.command"
+echo "$pkg"

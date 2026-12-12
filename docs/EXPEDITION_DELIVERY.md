@@ -1,12 +1,13 @@
 # Play the December 12 expedition
 
-This local test build on `codex/old-mill-3d` includes companion targeting, career profiles and weather visibility through `bf7bf03d`. The files below are relative to this checkout. Local binaries and practice saves stay out of Git.
+The browser and Mac packages contain the character and combat work through `2ddee8d4`. The browser adds the loading screen from `31986163`. Local builds live under client/tmp on this checkout. There is no upload or cloud save.
 
 ## Ways to start
 
-- [Open the practice party](http://127.0.0.1:19697/). If the server has stopped, double-click `client/tmp/Play Kithlands.command`. The launcher reuses this party's own save. Alden leads, Rook deals damage and Mira heals. **F8 → Start fresh** uses a vacant slot for a level-one founder. The practice party skips recruitment.
-- [Start a new company](http://127.0.0.1:19698/) in a separate browser save. Relaunch with `client/tmp/Start Kithlands.command`. This export and the Mac app include the pivot, regional windup effects and Ninth Lock tracker correction through `eae512c8`. The practice panel and Android build predate those three changes.
-- Launch `client/tmp/expedition-19696/Kithlands.app` for the standalone local Mac game. Its local ad hoc signature passed verification. It has a separate save location. No Godot editor is required. The [Android debug build](EXPEDITION_ANDROID.md) needs a Go host.
+- [Play](http://127.0.0.1:19710/) starts in level-one hero creation on a blank profile. [Practice](http://127.0.0.1:19711/) opens a separate level-six party at camp. The current practice file has Auto enabled. If starting with the original seed, press **Shift+T** once.
+- To reopen either after shutdown, use `Play.command` or `Practice.command` inside `client/tmp/Kithlands-Browser-8HhtBrl3`. Leave the game terminal open. The same launcher reuses its running server. When changing releases close the previous server for that port first. Your companies live under `~/Library/Application Support/Kithlands/` in separate expedition-browser and expedition-practice files. Neither launcher imports previous previews or replaces an existing practice save.
+- The earlier practice party at 19697 and founder campaign at 19698 retain their own files and launchers (`Play Kithlands.command` and `Start Kithlands.command` in client/tmp). Use those to continue older local sessions.
+- Open `client/tmp/expedition-19703/Kithlands.app` for native play. The local ad hoc signature passed verification. [Android instructions and limitations](EXPEDITION_ANDROID.md) cover `client/tmp/expedition-android-e2WO81nw/field.apk`, an ARM64 debug client that requires the Go host.
 
 ## First fight
 
@@ -15,7 +16,13 @@ This local test build on `codex/old-mill-3d` includes companion targeting, caree
 3. Press **F3** or select Mira's portrait to take over during a cast. Watch Alden use his own plan. Return with **F1**. Abilities keep their cooldowns through the handoff. **Shift+B** and **Shift+N** force the entire party onto Boss or Normal. A personal target order remains in effect until **Use profile**.
 4. For the campaign, follow **J** through the first homeland. Finish a second origin to recruit another hero. [Party guide](EXPEDITION_PARTY_PLAY.md) · [Field guide](EXPEDITION.md) · [Equipment](EQUIPMENT_RATINGS.md)
 
-## Evidence and limits
+## Current package checks
+
+The WebAssembly, PCK and JS files are 32,515,422 bytes Brotli compressed plus 134,068 bytes for the scene image and separate on-demand packs. The Mac app occupies 170 MiB. The Android debug APK is 87,822,310 bytes. Hardware tablet performance remains unknown.
+
+Checked the 19702 export in Chrome from hero creation through slot return and a separate touch-emulated boss handoff. Checked the 19703 app on Metal in Kingfisher Vale, Glasshouse Hollow and Ashfall Orchard. See [arrival checks](EXPEDITION_PROGRESS.md#browser-arrival-and-combined-character-build). The Mac app and browser include the [Alden head study](EXPEDITION_CHARACTER_REVIEW.md), [sleeve inserts](proofs/expedition-elbow/README.md), bat tail correction and [clearer combat labels](proofs/expedition-party/README.md). A disposable home directory test launched Practice twice, opened Play, and restarted Practice. It preserved Auto, left the founder empty, and reused the existing servers on repeated launches.
+
+## Earlier evidence and limits
 
 - The browser panel reached the three live party frames after two tool timeouts. The startup files (JS, WASM and PCK) totalled 65,201,881 bytes raw and 32,476,326 bytes Brotli. Regional packs load separately. The new company export totals 65,206,081 raw and 32,465,954 Brotli bytes. The Mac bundle occupied 170 MiB on disk.
 - The earlier Mac app at 19589 completed all nine homeland arrivals and camera orbits. See `client/tmp/company-gallery-x6rbcoro/index.html` for the regional views and 27 browser class previews, and `client/tmp/field-comparison-2r2h130x/index.html` for matched comparisons. Class previews were captured before the last boot adjustment. The [tailoring study](proofs/expedition-tailoring/README.md) covers that adjustment.
@@ -25,9 +32,9 @@ This local test build on `codex/old-mill-3d` includes companion targeting, caree
 - The full Go suite passed with the final target selection and Ninth Lock fixture (431.939 s for mill_preview, client/tmp/counterweight-1797101495437-suite.log). The earlier suite had caught a work-in-progress test that still pointed to the quarry. Data validation and balance simulation passed in client/tmp/surge-1797101106944-gate.log. The client passed 880 tests and the production build. Browser tests for profile editing, save recovery and handoffs are documented in the party guide.
 - Next priorities are reducing cold WebGL stalls, testing sustained play on hardware, checking how often experienced players need to intervene on Normal and improving close-up faces and clothing movement. See the [open acceptance checklist](EXPEDITION_GOAL.md).
 
-The later [floating number clearance](proofs/expedition-party/README.md) and [Alden head study](EXPEDITION_CHARACTER_REVIEW.md) are committed after the playable packages.
-
 ## Reproduction
+
+Use an unused build-only staging port. For the current pair run `FIELD_PORT=19702 bash scripts/expedition.command build`, then `bash scripts/expedition_browser.sh 19702`. The second command copies the field server, web export and shared JSON together into a new directory and prepares an isolated practice seed. Never rebuild inside the package being served. For the current native build use `FIELD_PORT=19703 bash scripts/expedition.command app`.
 
 - For the reference web export use `FIELD_PORT=19591 bash scripts/expedition.command build`. It stages the files and exits. Use `bash scripts/expedition.command web` for the normal founder server on 18772. The isolated practice launcher above pins its own build and port 19697 so later exports leave the player's current session alone.
 - For the local app run `FIELD_PORT=19696 bash scripts/expedition.command app` and `codesign --verify --deep --strict client/tmp/expedition-19696/Kithlands.app`. See [distribution and signing](EXPEDITION_SIGNING.md) for the separate Developer ID and notarization requirements.
