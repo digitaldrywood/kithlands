@@ -1,0 +1,131 @@
+extends Node2D
+## Project every hit once at impact, in canvas units. Reserve the entire ascent
+## so simultaneous impacts on the front line don't overwrite each other.
+
+const INK := Color("130d19")
+const LIFETIME := .94
+var active: Array[Dictionary] = []
+var font: Font = ThemeDB.fallback_font
+var canvas := Vector2.ZERO
+
+
+func _process(delta: float) -> void:
+	if active.is_empty():
+		return
+	for i in range(active.size() - 1, -1, -1):
+		active[i].age += delta
+		if active[i].age >= LIFETIME:
+			active.remove_at(i)
+	queue_redraw()
+
+
+func impact(game, hit: Dictionary, target, tint: Color) -> void:
+	var at: Vector3 = target.global_position + Vector3.UP * target.anchor_height * .92
+	if game.camera.is_position_behind(at):
+		return
+	var point: Vector2 = game.camera.unproject_position(at)
+	var view := get_viewport_rect()
+	if not view.grow(90).has_point(point):
+		return
+	if view.size != canvas:
+		active.clear()
+		canvas = view.size
+	var scale_ui: float = game.hud.sheet.scale.x
+	var reduced: bool = game.shelf.settings.values.motion > 0
+	var word: String = hit.kind.capitalize() if hit.amount == 0 else "%+d" % -int(hit.amount)
+	if hit.kind == "technique":
+		word = hit.label
+		tint = Color("92eaff")
+	var amount: int = int(hit.amount)
+	if amount == 0:
+		for item in active:
+			if (
+				item.word == word
+				and item.age < .11
+				and point.distance_to(item.point) < 145 * scale_ui
+			):
+				return
+	var base := 25 if game.shelf.settings.values.numbers else 18
+	var pixels := roundi((base if amount else base - 2) * scale_ui)
+	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
+	var travel := 0. if reduced else 17. * scale_ui
+	var room := extent + Vector2(14 * scale_ui, travel + 4 * scale_ui)
+	var location := _slot(point, room, game.hud, scale_ui)
+	if location == Vector2.INF:
+		return
+	active.append(
+		{
+			"point": point,
+			"box": Rect2(location, room),
+			"word": word,
+			"pixels": pixels,
+			"age": 0.,
+			"tint": tint,
+			"travel": travel,
+			"stroke": roundi(5 * scale_ui),
+			"baseline": font.get_ascent(pixels) + 2 * scale_ui
+		}
+	)
+	queue_redraw()
+
+
+func _slot(point: Vector2, room: Vector2, hud, unit: float) -> Vector2:
+	var inset := 12 * unit
+	var low := 12 * unit
+	var high := canvas.y - 155 * unit - room.y
+	var x := clampf(point.x - room.x * .5, inset, canvas.x - room.x - inset)
+	var y := clampf(point.y - room.y, low, high)
+	var focus: Rect2 = hud.pursue.get_rect().merge(hud.target.get_rect()).grow(7).grow_side(
+		SIDE_BOTTOM, 37
+	)
+	var forbidden: Array[Rect2] = [
+		Rect2(
+			0,
+			0,
+			305 * unit,
+			(hud.journal_button.get_rect().end.y + (6 if unit > 1 else 161)) * unit
+		),
+		Rect2(canvas.x - 247 * unit, 0, 247 * unit, 231 * unit),
+		Rect2(focus.position * unit, focus.size * unit)
+	]
+	for item in active:
+		forbidden.append(item.box)
+	for dx in [0, -1, 1]:
+		for dy in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
+			var pos := Vector2(x, y) + Vector2(dx, dy) * room
+			if pos.x < inset or pos.x + room.x > canvas.x - inset or pos.y < low or pos.y > high:
+				continue
+			var rect := Rect2(pos, room)
+			if not forbidden.any(func(block: Rect2): return block.intersects(rect)):
+				return pos
+	return Vector2.INF
+
+
+func _draw() -> void:
+	if get_viewport_rect().size != canvas:
+		return
+	for item in active:
+		var p: Vector2 = item.box.position
+		var t: float = item.age / LIFETIME
+		p.y += item.baseline + item.travel * (1 - t) * (1 - t)
+		var opacity := 1. - smoothstep(.59, 1., t)
+		var width: float = item.box.size.x
+		draw_string_outline(
+			font,
+			p,
+			item.word,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			width,
+			item.pixels,
+			item.stroke,
+			Color(INK, opacity)
+		)
+		draw_string(
+			font,
+			p,
+			item.word,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			width,
+			item.pixels,
+			Color(item.tint, opacity)
+		)

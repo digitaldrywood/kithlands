@@ -12,6 +12,7 @@ var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
 var feedback := Feedback.new()
+var impacts := preload("res://combat_text.gd").new()
 var powers := preload("res://ancestry_effects.gd").new()
 var region
 var frontier
@@ -94,6 +95,8 @@ func _ready() -> void:
 	path.material_override = paint
 	hud = load("res://field_hud.gd").new()
 	add_child(hud)
+	hud.add_child(impacts)
+	hud.move_child(impacts, 0)
 	hud.ordered.connect(order)
 	hud.select_member.connect(func(i: int): link.intent.leader = i)
 	hud.cycle_target.connect(func(): link.intent.target = "next")
@@ -617,26 +620,7 @@ func play_event(hit: Dictionary) -> void:
 			Vector2(target.position.x, target.position.z),
 			Vector2(source.position.x, source.position.z) if source else Vector2.INF
 		)
-	var pop := Label3D.new()
-	add_child(pop)
-	pop.text = "%+d" % -int(hit.amount) if hit.amount != 0 else hit.kind.capitalize()
-	pop.position = target.position + Vector3(0, target.anchor_height, 0)
-	pop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	pop.font_size = 68 if shelf.settings.values.numbers else 48
-	pop.outline_size = 12
-	pop.pixel_size = 0.007 * clampf(lens * 1.28, .46, 1.)
-	pop.no_depth_test = true
-	pop.modulate = tint
-	if hit.kind == "technique":
-		pop.text = hit.label
-		pop.modulate = Color("92eaff")
-		pop.position.y += 0.75
-		pop.font_size = 56 if shelf.settings.values.numbers else 42
-	var tween := create_tween().set_parallel()
-	if not shelf.settings.values.motion:
-		tween.tween_property(pop, "position:y", pop.position.y + 1.2, 0.8)
-	tween.tween_property(pop, "modulate:a", 0.0, 0.5).set_delay(0.3)
-	tween.chain().tween_callback(pop.queue_free)
+	impacts.impact(self, hit, target, tint)
 
 
 func _process(dt: float) -> void:

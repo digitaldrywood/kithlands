@@ -215,9 +215,10 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		badge.modulate = Color("ffce89") if selected else Color("ff9280")
 		badge.text = ("%s  ·  %d" % [info.name, info.level]) if info.cast.is_empty() else info.cast
 	else:
-		badge.visible = down or not info.status.is_empty()
+		# Timed effects already appear beside each party health bar.
+		badge.visible = down
 		badge.modulate = Color("80e5da")
-		badge.text = "Fallen" if down else info.status
+		badge.text = "Fallen"
 
 
 func _site_position(site: Dictionary) -> Vector3:
