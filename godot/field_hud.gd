@@ -794,7 +794,11 @@ func _hotbar() -> void:
 		if remaining > 0 and s.cooldown > 0:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
 		_keycap(r, action_keys[i])
-		var caption := Rect2(r.position.x - 2, r.end.y + 2, r.size.x + 4, 23)
+		# Keep a gutter between full-length skills even with ten slots visible.
+		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
+		if r.position.x > bar_start + 1:
+			var edge := Vector2(r.position.x - 3, r.end.y + 8)
+			sheet.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
 		var window := float(s.get("link_time", 0.0)) - age
 		if window > 0:
 			GUIDE.link_badge(self, r, s.link_name)
