@@ -107,11 +107,30 @@ func run() -> void:
 		var foe := Actor.new()
 		root.add_child(foe)
 		foe.spawn({"id": "1", "kind": shape, "model": shape, "x": 0., "z": 0.}, true)
+		var joints := {
+			"wolf": ["Jaw", "PinnaL", "PinnaR"],
+			"boss": ["WingL", "HindwingL", "WingR", "HindwingR"],
+			"bat": ["WingL", "WingR"],
+			"goblin": ["Cowl", "HandR"],
+			"archivist": ["Arm3", "Orbit"],
+			"slime": ["Beast"]
+		}
+		var tracks := {}
+		for part in joints[shape]:
+			var pivot := foe.rig.find_child(part, true, false) as Node3D
+			check(pivot != null, shape + " missing " + part)
+			if pivot:
+				tracks[pivot] = pivot.transform
 		var mass := foe.rig.basis.determinant()
 		foe.goal = Vector3.RIGHT
 		foe.attack = 1.
 		advance(foe, 8)
 		check(is_equal_approx(mass, foe.rig.basis.determinant()), shape + " lost elite volume")
+		for pivot in tracks:
+			check(
+				pivot.transform.is_finite() and not pivot.transform.is_equal_approx(tracks[pivot]),
+				shape + " rigid " + str(pivot.name)
+			)
 		foe.free()
 	menu.free()
 	if not failed:

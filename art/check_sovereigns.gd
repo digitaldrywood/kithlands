@@ -44,7 +44,49 @@ func run() -> void:
 				quit(1)
 				return
 			count += 1
-	print("Checked %d encounter rigs through all phases and reset." % count)
+	var path := data_root.path_join("field_contracts.json")
+	var contracts: Array = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var elites := 0
+	for contract in contracts:
+		for step in contract.stages:
+			if not step.has("livery"):
+				continue
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			var frame := {
+				"kind": step.kind, "livery": step.livery, "id": "contract", "x": 0., "z": 0.
+			}
+			actor.spawn(frame, true)
+			actor.attack = .91
+			for tick in 6:
+				actor._process(.02)
+			var details := actor.rig.find_children(
+				"E" + step.livery + "_*", "MeshInstance3D", true, false
+			)
+			var valid := not details.is_empty()
+			for piece in details:
+				valid = (
+					valid
+					and piece.global_transform.is_finite()
+					and piece.name.split("_")[1] == piece.get_parent().name
+				)
+			if step.kind == "goblin":
+				valid = (
+					valid
+					and actor.rig.find_child("E" + step.livery + "_Cowl_*", true, false) != null
+				)
+			actor.free()
+			if not valid:
+				push_error("Missing or misplaced contract meshes for " + contract.id)
+				quit(1)
+				return
+			elites += 1
+	print(
+		(
+			"Checked %d encounter rigs through all phases and reset, %d contract elites."
+			% [count, elites]
+		)
+	)
 	quit()
 
 

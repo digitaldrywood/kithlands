@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, X, Y, Z, V, blend, emit, parts
-from reliquary import finish, band
+from reliquary import finish, band, fit_cowl, NECK
 
 finish("Hammered electrum", "ffa949", 0.32, 0.59)
 gold, brass, bronze, ivory, coal, blue, iron = (
@@ -360,6 +360,7 @@ def snow():
 
 def smith():
     p = part("wake_forger", "Beast", (0, 0.6, 0))
+    face = part("wake_forger", "Cowl", NECK)
     for s in sides:
         # Blackened twin chimneys and ridged forge pauldrons.
         q = V((s * 0.224, 0.848, -0.277))
@@ -380,16 +381,16 @@ def smith():
                 "3c2b39",
             )
         for j in range(8):
-            p.lock(
+            face.lock(
                 (s * (0.016 + j * 0.016), 0.992, 0.354 - j * 0.006),
                 (s * (0.01 + j * 0.009), -0.321 + j * 0.023, -0.073),
                 Z,
                 0.041,
                 ["c57b38", "81412b"][j % 2],
             )
-    band(p, brass, (0, 1.33, 0.094), 0.213, 0.256, 0.024)
-    p.line(iron, (0, 1.39, 0.323), (0, 1.192, 0.438), 0.045, 0.025, 8, 1)
-    p.oval(gold, (0, 1.346, 0.351), 0.026, 0.029, 0.017, 7, 2)
+    band(face, brass, (0, 1.33, 0.094), 0.213, 0.256, 0.024)
+    face.line(iron, (0, 1.39, 0.323), (0, 1.192, 0.438), 0.045, 0.025, 8, 1)
+    face.oval(gold, (0, 1.346, 0.351), 0.026, 0.029, 0.017, 7, 2)
 
 
 def choir():
@@ -501,6 +502,7 @@ def wake():
                 5,
             )
     guard = part("wake_warden", "Beast", (0, 0.60, 0))
+    horns = part("wake_warden", "Cowl", NECK)
     for s in sides:
         horn = [
             ((s * 0.135, 1.308, 0.027), 0.083),
@@ -509,7 +511,7 @@ def wake():
             ((s * 0.413, 1.231, 0.22), 0.041),
             ((s * 0.358, 1.206, 0.302), 0.006),
         ]
-        spine(guard, horn, iron, brass, 1)
+        spine(horns, horn, iron, brass, 1)
         for j in range(8):
             t = j / 7
             q = V((s * (0.215 + 0.313 * t), 0.958 - 0.608 * t, 0.016 + 0.177 * t))
@@ -707,5 +709,7 @@ for design in [
 ]:
     design()
 for p in parts:
+    if p.name.split("__")[1] == "Cowl":
+        fit_cowl(p)
     p.pivot -= p.bind
 emit("sovereigns")

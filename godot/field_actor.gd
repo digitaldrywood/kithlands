@@ -82,7 +82,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		_drape.bind(rig, kind, attire._paint)
 		set_headwear(info.get("headwear", ""))
 	_rest_scale = rig.scale
-	body = rig.find_child("Beast", true, false)
+	body = rig.find_child("Flitter" if kind == "bat" else "Beast", true, false)
 	if enemy:
 		_creature = preload("res://field_creature_motion.gd").new()
 		_creature.bind(body)

@@ -12,6 +12,15 @@ varying vec3 direction;
 
 void vertex(){
 	p = VERTEX;
+	if (gel) {
+		// A pair of travelling waves along the creeping edge. Fade out
+		// below the rigid pores, mandibles and plant attachments.
+		float phase = TIME * 4.3 + MODEL_MATRIX[3].x * .73;
+		float wave = sin(p.x * 11.0 + phase) * cos(p.z * 8.0 - phase * .83);
+		float rim = 1.0 - smoothstep(.05, .245, p.y);
+		VERTEX.xz *= 1.0 + .073 * wave * rim;
+		VERTEX.y += .031 * rim * (wave + .65);
+	}
 	direction = abs(NORMAL);
 }
 

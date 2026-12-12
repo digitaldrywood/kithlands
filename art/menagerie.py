@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, X, Y, Z, V, blend, emit, parts
-from reliquary import band, finish, studs
+from reliquary import band, finish, studs, fit_cowl, NECK
 
 data = Path(__file__).resolve().parents[1] / "shared/field_contracts.json"
 livery = {
@@ -117,7 +117,7 @@ def duchess():
 
 def collectors():
     # Furnace chimney, copper bellows hood and heat vents.
-    hood = part("rook", "Furnace", (0, 1, 0.04))
+    hood = part("rook", "Furnace", (0, 1, 0.04), "Cowl")
     taper(
         hood,
         [
@@ -145,12 +145,15 @@ def collectors():
             6,
             2,
         )
+    flues = part("rook", "Flues", (0, 0.71, -0.31))
     for s in [-1, 1]:
         x = s * 0.26
-        hood.line(iron, (x, 0.68, -0.31), (x, 1.41, -0.39), 0.145, 0.106, 14, 1)
+        flues.line(iron, (x, 0.68, -0.31), (x, 1.41, -0.39), 0.145, 0.106, 14, 1)
         for k in range(3):
-            band(hood, "be7142", (x, 1.36 - k * 0.105, -0.39), 0.11, 0.109, 0.017, n=16)
-        hood.oval(gold, (x, 1.41, -0.39), 0.086, 0.016, 0.086, 10, 2)
+            band(
+                flues, "be7142", (x, 1.36 - k * 0.105, -0.39), 0.11, 0.109, 0.017, n=16
+            )
+        flues.oval(gold, (x, 1.41, -0.39), 0.086, 0.016, 0.086, 10, 2)
         taper(
             hood,
             [
@@ -165,7 +168,7 @@ def collectors():
             1,
         )
     # Quarry lamp with ribbed guard and flared safety helmet.
-    hat = part("brin", "Lamp", (0, 1.29, 0))
+    hat = part("brin", "Lamp", (0, 1.29, 0), "Cowl")
     taper(
         hat,
         [
@@ -189,9 +192,24 @@ def collectors():
     for i in [-1, 0, 1]:
         hat.line(iron, (i * 0.047, 1.403, 0.488), (i * 0.047, 1.567, 0.488), 0.006, m=1)
     # Feathered half-mask.
-    mask = part("vara", "Visor", (0, 1.18, 0.21))
+    mask = part("vara", "Visor", (0, 1.18, 0.21), "Cowl")
     for s in [-1, 1]:
         pt = V((s * 0.121, 1.177, 0.34))
+        mask.line(
+            sable,
+            (s * 0.008, 1.208, 0.368),
+            (s * 0.052, 1.198, 0.359),
+            0.015,
+            0.02,
+            7,
+            1,
+        )
+        mask.line(
+            sable, (s * 0.19, 1.177, 0.327), (s * 0.266, 1.229, 0.14), 0.023, 0.016, 6
+        )
+        mask.line(
+            gold, (s * 0.21, 1.183, 0.332), (s * 0.276, 1.231, 0.14), 0.009, 0.009, 6, 1
+        )
         band(mask, sable, pt, 0.099, 0.068, 0.029, vertical=True)
         band(mask, gold, pt + Z * 0.025, 0.097, 0.064, 0.007, vertical=True)
         for i in range(4):
@@ -205,7 +223,7 @@ def collectors():
                 "d184a3",
             )
         mask.oval(gold, pt + V((s * 0.106, 0, 0.022)), 0.026, 0.033, 0.017, 8, 1)
-    plume = part("vara", "Plume", (0.16, 1.38, 0.185))
+    plume = part("vara", "Plume", (0.16, 1.38, 0.185), "Cowl")
     for j in range(6):
         frond(
             plume,
@@ -389,7 +407,10 @@ collectors()
 blooms()
 guardians()
 for p in parts:
+    if p.name.split("_")[1] == "Cowl":
+        fit_cowl(p)
     pivot = {
+        "Cowl": NECK,
         "Snout": (0, 0.97, 0.47),
         "Flitter": (0, 0, 0),
         "Beast": (

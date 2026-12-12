@@ -92,6 +92,17 @@ def studs(part, center, width, depth, size, n, col=gold):
         part.line(col, p, p + V((cos(a), 0, sin(a))) * size, size, size * 0.65, 6, 1)
 
 
+NECK = V((0, 0.903, 0.046))
+
+
+def fit_cowl(part):
+    # Author against one shared set of landmarks. Coordinates in vertices
+    # are Blender XYZ, pivots are still in Godot's Y-up rest frame.
+    part.vertices = [(x * 0.76, y * 0.81, z * 0.82) for x, y, z in part.vertices]
+    offset = part.pivot - NECK
+    part.pivot = NECK + V((offset.x * 0.76, offset.y * 0.82 + 0.035, offset.z * 0.81))
+
+
 def thief():
     finish("Beaten copper", "ff7622", 0.36, 0.51)
     root = Piece("Beast", (0, 0.60, 0))
@@ -169,19 +180,32 @@ def thief():
         root.oval(copper, p + Z * 0.038, 0.013, 0.013, 0.007, 6, 1)
     root.oval(sienna, (0.221, 0.414, 0.113), 0.088, 0.119, 0.084)
     band(root, brass, (0.221, 0.474, 0.113), 0.08, 0.081, 0.008, n=12)
-    # Cowl, angular cheekbones, flattened lantern jaw and hooked nose.
+    # A flexible throat underneath the hood keeps the lower seam
+    # closed as the head turns to track the player.
     profile(
         root,
         [
+            (0.80, 0.02, 0.185, 0.165, pine),
+            (0.91, 0.035, 0.197, 0.163, hide),
+            (0.974, 0.05, 0.17, 0.145, "433628"),
+            (1.02, 0.05, 0.125, 0.132, pine),
+        ],
+    )
+    band(root, hide, (0, 0.91, 0.038), 0.198, 0.168, 0.018)
+    head = Piece("Cowl", NECK, root)
+    # Cowl, angular cheekbones, flattened lantern jaw and hooked nose.
+    profile(
+        head,
+        [
             (0.827, 0.05, 0.176, 0.139, ink),
             (0.891, 0.05, 0.262, 0.205, pine),
-            (0.97, 0.043, 0.276, 0.247, "226869"),
-            (1.245, 0.006, 0.304, 0.274, pine),
+            (0.97, 0.043, 0.276, 0.247, "38332c"),
+            (1.245, 0.006, 0.304, 0.274, "594834"),
             (1.348, 0.004, 0.262, 0.233, jade),
         ],
     )
     profile(
-        root,
+        head,
         [
             (0.914, 0.21, 0.079, 0.094, pine),
             (0.941, 0.217, 0.145, 0.133, jade),
@@ -194,10 +218,10 @@ def thief():
         ],
         20,
     )
-    root.oval(ink, (0, 1.011, 0.349), 0.155, 0.032, 0.032, 16)
-    root.oval(sage, (0, 0.981, 0.336), 0.15, 0.041, 0.047)
+    head.oval(ink, (0, 1.011, 0.349), 0.155, 0.032, 0.032, 16)
+    head.oval(sage, (0, 0.981, 0.336), 0.15, 0.041, 0.047)
     profile(
-        root,
+        head,
         [
             (1.043, 0.461, 0.033, 0.039, "8a7044"),
             (1.09, 0.431, 0.075, 0.086, "a29950"),
@@ -207,23 +231,23 @@ def thief():
         14,
     )
     for s in (-1, 1):
-        root.oval(pine, (s * 0.054, 1.078, 0.468), 0.019, 0.013, 0.028, 8)
-        root.lock(
+        head.oval(pine, (s * 0.054, 1.078, 0.468), 0.019, 0.013, 0.028, 8)
+        head.lock(
             (s * 0.045, 1.073, 0.338),
             (s * 0.182, 0.058, -0.096),
             (s * 0.35, 0, 1),
             0.057,
             jade,
         )
-        eyes(root, (s * 0.121, 1.177, 0.316), s, 1.22)
-        root.lock(
+        eyes(head, (s * 0.121, 1.177, 0.316), s, 0.94)
+        head.lock(
             (s * 0.024, 1.201, 0.357),
             (s * 0.215, 0.105, -0.078),
             (s * 0.32, 0.44, 1),
             0.061,
-            "5f923f",
+            "626b43",
         )
-        root.line(
+        head.line(
             pearl,
             (s * 0.112, 0.984, 0.369),
             (s * 0.121, 1.051, 0.39),
@@ -233,7 +257,7 @@ def thief():
             1,
         )
         for i in range(3):
-            root.line(
+            head.line(
                 pearl,
                 (s * (0.026 + i * 0.024), 1.031, 0.374),
                 (s * (0.026 + i * 0.024), 1.009, 0.381),
@@ -252,18 +276,18 @@ def thief():
         ]
         mid = V((s * 0.367, 1.177, 0.089))
         outer, inner = [], []
-        back = root.vert(mid - Z * 0.098, pine)
-        center = root.vert(mid, "904d3d")
+        back = head.vert(mid - Z * 0.098, pine)
+        center = head.vert(mid, "904d3d")
         for x, y, z in border:
             p = V((s * x, y, z))
-            outer.append(root.vert(p, jade))
-            inner.append(root.vert(mid.lerp(p, 0.713) + Z * 0.018, "cc8351"))
+            outer.append(head.vert(p, jade))
+            inner.append(head.vert(mid.lerp(p, 0.713) + Z * 0.018, "cc8351"))
         for i in range(len(outer)):
-            root.face(0, outer[i - 1], outer[i], inner[i], inner[i - 1])
-            root.face(0, inner[i], inner[i - 1], center)
-            root.face(0, outer[i], outer[i - 1], back)
+            head.face(0, outer[i - 1], outer[i], inner[i], inner[i - 1])
+            head.face(0, inner[i], inner[i - 1], center)
+            head.face(0, outer[i], outer[i - 1], back)
         band(
-            root,
+            head,
             brass,
             (s * 0.358, 1.04, 0.126),
             0.041,
@@ -272,29 +296,72 @@ def thief():
             n=14,
             vertical=True,
         )
-    # Faded cap with stitched leather band and a hammered brass buckle.
+    # Eight stitched leather gores, iron ribs, a rubbed brass brow and
+    # riveted cheek guards. Leave the long ears clear of the rear wrap.
     profile(
-        root,
+        head,
         [
-            (1.268, 0.029, 0.284, 0.287, hide),
-            (1.322, 0.029, 0.297, 0.3, copper),
-            (1.354, 0.025, 0.281, 0.287, hide),
-            (1.451, -0.012, 0.24, 0.254, berry),
-            (1.513, -0.09, 0.19, 0.19, "ab3837"),
-            (1.551, -0.211, 0.139, 0.129, berry),
-            (1.516, -0.345, 0.091, 0.082, sienna),
-            (1.39, -0.459, 0.016, 0.022, umber),
+            (1.263, 0.03, 0.294, 0.295, "332821"),
+            (1.316, 0.032, 0.31, 0.3, "635442"),
+            (1.345, 0.032, 0.301, 0.302, "42362b"),
+            (1.427, 0.014, 0.26, 0.269, "514533"),
+            (1.504, -0.016, 0.17, 0.184, "382d26"),
+            (1.548, -0.019, 0.086, 0.092, "5d513e"),
+            (1.559, -0.019, 0.012, 0.017, "272522"),
         ],
-        22,
-        fluting=0.19,
+        24,
+        fluting=0.056,
     )
-    root.oval("a63a36", (0, 1.522, -0.177), 0.163, 0.068, 0.175, 16)
-    for y in (1.275, 1.352):
-        band(root, copper, (0, y, 0.028), 0.291, 0.293, 0.014)
-    studs(root, (0, 1.318, 0.029), 0.298, 0.297, 0.014, 18)
-    root.oval(brass, (0, 1.373, 0.311), 0.066, 0.081, 0.031, 10, 1)
-    root.oval(tide, (0, 1.373, 0.332), 0.038, 0.048, 0.017, 9, 1)
-    root.oval(gold, (0, 1.373, -0.46), 0.051, 0.066, 0.051, 9, 1)
+    for i in range(8):
+        a = tau * i / 8
+        axis = V((cos(a), 0, sin(a)))
+        crest = [
+            (axis * r + V((0, y, z)), w, w)
+            for r, y, z, w in [
+                (0.309, 1.316, 0.031, 0.018),
+                (0.265, 1.43, 0.014, 0.017),
+                (0.178, 1.51, -0.016, 0.016),
+                (0.045, 1.554, -0.02, 0.01),
+            ]
+        ]
+        head.sweep(crest, "807260", 6, 1)
+    for y in (1.273, 1.333):
+        band(head, "886641", (0, y, 0.03), 0.31, 0.313, 0.01)
+    studs(head, (0, 1.303, 0.03), 0.309, 0.307, 0.01, 22, "c39b5e")
+    head.oval("806644", (0, 1.557, -0.018), 0.071, 0.027, 0.079, 9, 1)
+    for s in (-1, 1):
+        head.sweep(
+            [
+                ((s * 0.253, 1.29, 0.19), 0.07, 0.043),
+                ((s * 0.237, 1.155, 0.217), 0.051, 0.033),
+                ((s * 0.207, 1.052, 0.238), 0.03, 0.024),
+                ((s * 0.179, 0.976, 0.201), 0.012, 0.018),
+            ],
+            "514338",
+            8,
+            1,
+        )
+        for y in (1.26, 1.198, 1.13):
+            head.oval(
+                "af8850",
+                (s * 0.25, y, 0.237 + (1.26 - y) * 0.12),
+                0.012,
+                0.012,
+                0.012,
+                6,
+                1,
+            )
+        # Furrows and raised folds beneath the eyes.
+        for i in range(3):
+            head.line(
+                "576546",
+                (s * 0.08, 1.137 - i * 0.014, 0.326),
+                (s * 0.183, 1.15 - i * 0.019, 0.292),
+                0.007,
+                0.002,
+                5,
+            )
+    fit_cowl(head)
     for s, side in ((-1, "L"), (1, "R")):
         leg = Piece("Fore" + side, (s * 0.22, 0.44, 0), root)
         leg.sweep(
@@ -315,7 +382,7 @@ def thief():
         boot = (s * 0.195, 0.092, 0.061)
         leg.oval(hide, boot, 0.109, 0.092, 0.185)
         leg.oval(shadow, (s * 0.195, 0.033, 0.07), 0.116, 0.032, 0.188)
-        leg.oval(copper, (s * 0.195, 0.088, 0.189), 0.098, 0.072, 0.09, 11, 1)
+        leg.oval("67503b", (s * 0.195, 0.074, 0.189), 0.096, 0.048, 0.072, 11, 1)
         band(leg, brass, (s * 0.181, 0.201, 0.012), 0.1, 0.097, 0.012, n=14)
         band(leg, hide, (s * 0.181, 0.17, 0.009), 0.093, 0.093, 0.023, m=0, n=14)
         arm = Piece("Hand" + side, (s * 0.27, 0.81, 0), root)
@@ -333,7 +400,25 @@ def thief():
             jade,
             11,
         )
-        arm.oval(copper, (s * 0.299, 0.802, 0), 0.159, 0.126, 0.164, 14, 1)
+        arm.oval("67513f", (s * 0.299, 0.802, 0), 0.159, 0.126, 0.164, 14, 1)
+        for j in range(3):
+            arm.oval(
+                "473932",
+                (s * (0.33 + 0.026 * j), 0.754 - j * 0.047, -0.006),
+                0.107,
+                0.041,
+                0.135 - j * 0.013,
+                10,
+            )
+            arm.oval(
+                "a08152",
+                (s * (0.428 + 0.026 * j), 0.756 - j * 0.047, 0.031),
+                0.012,
+                0.011,
+                0.01,
+                6,
+                1,
+            )
         band(arm, brass, (s * 0.299, 0.778, 0), 0.157, 0.17, 0.018, n=15)
         studs(arm, (s * 0.299, 0.81, 0), 0.159, 0.163, 0.013, 10)
         arm.line(
@@ -421,20 +506,37 @@ def jelly():
             11,
             1,
         )
+    # Cluster of tiny light-sensitive pores protected by curved plates.
+    # The surrounding rootlets reach forwards when the bell flattens.
     for s in (-1, 1):
-        x = s * 0.161 + 0.027
-        root.oval("123b31", (x, 0.421, 0.339), 0.074, 0.063, 0.055, 16, 1)
-        root.oval("b6e370", (x, 0.426, 0.378), 0.045, 0.041, 0.024, 12, 1)
-        root.oval(ink, (x, 0.421, 0.393), 0.029, 0.038, 0.026, 10)
-        root.oval(gleam, (x + 0.003, 0.428, 0.413), 0.008, 0.026, 0.011, 9, 2)
-        root.oval(pearl, (x - 0.02, 0.457, 0.419), 0.004, 0.004, 0.004, 6)
-        root.lock(
-            (x - 0.08 * s, 0.504, 0.314),
-            (0.173 * s, 0.048, -0.107),
-            (0, 0.54, 1),
-            0.043,
-            jade,
-        )
+        for j in range(3):
+            x = 0.025 + s * (0.077 + 0.073 * j)
+            p = V((x, 0.416 + 0.025 * j, 0.372 - 0.04 * j - 0.019 * j * j))
+            root.oval("142e23", p, 0.052, 0.045, 0.049, 9, 1)
+            root.oval("bfd662", p + Z * 0.026, 0.038, 0.025, 0.032, 9, 1)
+            root.oval(gleam, p + Z * 0.05, 0.023, 0.009, 0.013, 6, 2)
+            root.lock(
+                p + Y * 0.021 + Z * 0.017,
+                (s * 0.103, 0.106, -0.072),
+                (0.22 * s, 0.54, 1),
+                0.044,
+                "486146",
+            )
+        for j in range(3):
+            root.sweep(
+                [
+                    ((s * x + 0.022, y - j * 0.05, z), w, w * 0.9)
+                    for x, y, z, w in [
+                        (0.182, 0.364, 0.272, 0.075),
+                        (0.229, 0.331, 0.386, 0.049),
+                        (0.187, 0.264, 0.488, 0.031),
+                        (0.098, 0.224, 0.509, 0.006),
+                    ]
+                ],
+                lambda i, a, p: blend("284438", "bead70", i * 0.31),
+                8,
+                1,
+            )
     # Lichen hummocks collecting a miniature garden of curled fronds.
     for i in range(31):
         a = i * 2.397
@@ -635,7 +737,10 @@ def queen():
         root.oval(gleam, tip, 0.037, 0.053, 0.039, 8, 2)
         wing = Piece("Wing" + ("L" if s < 0 else "R"), (s * 0.19, 1.41, 0), root)
         moon_wing(wing, s, True)
-        moon_wing(wing, s, False)
+        trailing = Piece(
+            "Hindwing" + ("L" if s < 0 else "R"), (s * 0.19, 1.41, 0), root
+        )
+        moon_wing(trailing, s, False)
     for i in range(13):
         a = tau * i / 13
         axis = V((cos(a), 0, sin(a)))
