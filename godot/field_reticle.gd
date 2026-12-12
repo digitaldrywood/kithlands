@@ -52,6 +52,16 @@ func _draw() -> void:
 		var extent := bounds.size * .5
 		var factor := maxf(absf(direction.x) / extent.x, absf(direction.y) / extent.y)
 		var tip := edge + direction / factor
+		# Give the directional arrow a distance so it cannot be mistaken
+		# for a nearby enemy standing under the pointer.
+		var aim: Dictionary = hud.info.get("focus", {})
+		if aim.has("distance"):
+			var pos := tip - direction * (56 * scale_ui)
+			draw_set_transform(pos, 0., Vector2.ONE * scale_ui)
+			draw_rect(Rect2(-30, -12, 60, 24), INK)
+			draw_rect(Rect2(-30, -12, 60, 24), GOLD, false, 1.)
+			draw_string(hud.font, Vector2(-30, 5), "%.1f m" % aim.distance,
+				HORIZONTAL_ALIGNMENT_CENTER, 60, 14, GOLD)
 		draw_set_transform(tip, direction.angle(), Vector2.ONE * scale_ui)
 		var arrow := PackedVector2Array(
 			[Vector2(6, 0), Vector2(-15, -11), Vector2(-10, 0), Vector2(-15, 11), Vector2(6, 0)]
@@ -60,6 +70,15 @@ func _draw() -> void:
 		draw_polyline(arrow, INK, 5, true)
 		draw_polyline(arrow, GOLD, 2, true)
 		return
+	# Point at the selected body even through shoulders, labels and cast rings.
+	draw_set_transform(point - Vector2.UP * radius, 0., Vector2.ONE * scale_ui)
+	var mark := PackedVector2Array([
+		Vector2(-10, -9), Vector2(0, -5), Vector2(10, -9), Vector2(0, 4), Vector2(-10, -9)
+	])
+	draw_colored_polygon(mark, SCARLET)
+	draw_polyline(mark, INK, 5., true)
+	draw_polyline(mark, GOLD, 2., true)
+	draw_set_transform(Vector2.ZERO)
 	for side in [-1, 1]:
 		var dir: Vector2 = Vector2.RIGHT * side
 		var tip := point + dir * radius

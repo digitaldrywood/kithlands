@@ -311,19 +311,9 @@ func handle_click(event: InputEventMouseButton) -> void:
 		tactics.position_member(event.position)
 		return
 	var mouse: Vector2 = event.position
-	var target := ""
-	var nearest := 63.0 / lens
-	for a in actors.values():
-		if not a.visible or a.down or not a.hostile:
-			continue
-		var dist := (
-			camera
-			. unproject_position(a.position + Vector3.UP * a.anchor_height * 0.54)
-			. distance_to(mouse)
-		)
-		if dist < nearest:
-			nearest = dist
-			target = a.actor_id
+	var target := preload("res://field_pick.gd").enemy(
+		camera, actors.values(), mouse, lens, hud.touch
+	)
 	if target:
 		link.intent.target = target
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
@@ -339,7 +329,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		order(meeting)
 		return
 	var site: String = ""
-	nearest = 47.0 / lens
+	var nearest := 47.0 / lens
 	for id in resources:
 		var spot: Vector3 = resources[id]
 		if (

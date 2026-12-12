@@ -119,6 +119,10 @@ func _tour() -> void:
 		await specimens()
 		await finish()
 		return
+	if OS.get_environment("FIELD_PICK"):
+		await check_picking()
+		await finish()
+		return
 	if OS.get_environment("FIELD_FIND"):
 		await discovery()
 		await finish()
@@ -862,3 +866,36 @@ func orbit_review(id: String) -> void:
 	if not is_zero_approx(game.orbit) or not game.camera.get_cull_mask_value(game.Sign.HUD_LAYER):
 		push_error("Camera reset failed")
 		get_tree().quit(1)
+
+func check_picking() -> void:
+	await key(KEY_TAB)
+	if not await _await_snapshot(func(): return not game.state.target.is_empty(), "cycle"):
+		return
+	var id: String = game.state.target
+	var enemy = game.actors[id]
+	await shot("edge")
+	game.navigate(Vector2(-.8, 0))
+	if not await _await_snapshot(func(): return game.center.x > -1.25, "approach"):
+		return
+	for turn in [0., -.38]:
+		await key(KEY_ESCAPE)
+		if not await _await_snapshot(func(): return game.state.target.is_empty(), "clear"):
+			return
+		game._turn_view(turn, 0.)
+		await pause(.36)
+		var click := InputEventMouseButton.new()
+		click.pressed = true
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = game.camera.unproject_position(
+			enemy.position + Vector3.UP * enemy.anchor_height * .75
+		)
+		if not get_viewport().get_visible_rect().has_point(click.position):
+			push_error("The pick is outside the viewport")
+			get_tree().quit(1)
+			return
+		game.handle_click(click)
+		print("Click ", click.position, " selected ", game.link.intent.get("target"), " expected ", id)
+		if not await _await_snapshot(func(): return game.state.target == id, "pick"):
+			return
+		await pause(.22)
+		await shot("selected" if turn == 0. else "rotated")
