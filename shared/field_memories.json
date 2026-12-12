@@ -176,15 +176,15 @@
         "name": "An empty bunk",
         "npc": "hermit",
         "goal": 2,
-        "to": "abbey",
-        "objective": "Search two treasure chests for records",
-        "description": "Tor kept the abbey rolls in old watch chests. Find where the ferryman took our missing singer.",
+        "to": "bench",
+        "objective": "Grind iron ink twice for Tor at the workbench",
+        "description": "Tor can restore the faded abbey rolls with iron ink. Bring iron and sage to the camp workbench to learn where the ferryman took our missing singer.",
         "coda": "Fern took a new name at the abbey. She sends the last verse back in her own hand.",
         "gold": 32,
         "xp": 34,
         "training": 46,
         "quality": 3,
-        "event": "chest"
+        "event": "craft:guild_ironink"
       }
     ]
   },
@@ -540,15 +540,15 @@
         "name": "The mirror code",
         "npc": "hermit",
         "goal": 3,
-        "to": "abbey",
-        "objective": "Search three chests for the watch code",
-        "description": "The signal repeats every ninth breath. Tor kept copies of the code at the old guard posts.",
+        "to": "silver",
+        "objective": "Bring Tor three pieces of silver",
+        "description": "The signal repeats every ninth breath. Tor knows the code, but his mirror needs a fresh coat of silver before he can answer.",
         "coda": "The flashes spell HUNGRY. A boat is stranded below the cliffs.",
         "gold": 18,
         "xp": 17,
         "training": 24,
         "quality": 0,
-        "event": "chest"
+        "item": "silver"
       },
       {
         "name": "Food for the watch",

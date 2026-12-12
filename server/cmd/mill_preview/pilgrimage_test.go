@@ -15,7 +15,7 @@ import (
 
 // Opt in to the long, joined-up expedition independently of the shorter
 // component gates. Each seed gets its own company and a fresh save directory.
-// KITHLANDS_PILGRIMAGE=2048,2048/manual,7331 go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1
+// KITHLANDS_PILGRIMAGE=2048,2048/manual,7331/bonds,7331/bonds-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1
 func TestPilgrimage(t *testing.T) {
 	seeds := os.Getenv("KITHLANDS_PILGRIMAGE")
 	if seeds == "" {
@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && mode != "manual" {
+		if hasMode && mode != "manual" && mode != "bonds" && mode != "bonds-alt" {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -33,7 +33,7 @@ func TestPilgrimage(t *testing.T) {
 		if !hasMode {
 			mode = "assisted"
 		}
-		t.Run(fmt.Sprintf("seed_%d_%s", seed, mode), func(t *testing.T) { runPilgrimage(t, seed, mode == "manual") })
+		t.Run(fmt.Sprintf("seed_%d_%s", seed, mode), func(t *testing.T) { runPilgrimage(t, seed, mode) })
 	}
 }
 
@@ -45,9 +45,10 @@ type pilgrimage struct {
 	load, write time.Duration
 	previous    float64
 	manual      bool
+	bonds       int
 }
 
-func runPilgrimage(t *testing.T, seed int64, manual bool) {
+func runPilgrimage(t *testing.T, seed int64, mode string) {
 	start := time.Now()
 	g := testGame(t)
 	g.chooseFounder = true
@@ -90,11 +91,20 @@ func runPilgrimage(t *testing.T, seed int64, manual bool) {
 			t.Fatal("damaged starting patrol", e.ID)
 		}
 	}
-	p := &pilgrimage{manual: manual, campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	p := &pilgrimage{manual: mode == "manual", campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	switch mode {
+	case "bonds":
+		p.bonds = 1
+	case "bonds-alt":
+		p.bonds = 2
+	}
 	p.turn("guide:seen")
 	p.origins()
 	p.vale()
 	p.vaults()
+	if p.bonds > 0 {
+		p.memories()
+	}
 	p.farRoads()
 	p.contracts(1)
 	p.rescue()
@@ -107,6 +117,13 @@ func runPilgrimage(t *testing.T, seed int64, manual bool) {
 
 	if p.f.Rescue.Active || p.f.Rescue.Clears != len(p.f.rescue.Return.Tiers) || !p.f.canSwap() {
 		p.fail("not safely home")
+	}
+	if p.bonds > 0 {
+		for _, q := range p.f.memories {
+			if p.f.done(q.ID) != (q.After != "" || q.ID == memoryID(q.Companion, p.bonds-1)) {
+				p.fail("incorrect bond history " + q.ID)
+			}
+		}
 	}
 	for _, q := range p.f.questBook {
 		if !p.f.done(q.ID) {
@@ -178,6 +195,20 @@ func (p *pilgrimage) checkpoint(label string) {
 	p.v = b.step(fieldCommand{Init: true}, time.Unix(1, 0))
 }
 
+// A short skirmish can interrupt an approach and end within one decision
+// interval. Confirm arrival before placing a trade, swap or crafting order.
+func (p *pilgrimage) visit(id string) {
+	p.t.Helper()
+	site := p.f.place(id)
+	for range 5 {
+		p.campaign.visit(id)
+		if site.Kind != "rest" && site.Kind != "merchant" && p.f.economy.Stations[site.Kind] == "" || p.f.near(site) {
+			return
+		}
+	}
+	p.fail("could not reach " + id)
+}
+
 func (p *pilgrimage) route(destinations ...string) {
 	p.t.Helper()
 	for _, step := range destinations {
@@ -195,7 +226,7 @@ func (p *pilgrimage) route(destinations ...string) {
 // and submitting the quest. Resolve combat and retry the same interaction.
 func (p *pilgrimage) claim(id string) {
 	p.t.Helper()
-	for _, q := range p.f.questBook {
+	for _, q := range p.f.openBook() {
 		if q.ID != id {
 			continue
 		}
@@ -220,23 +251,12 @@ func (p *pilgrimage) claim(id string) {
 
 func (p *pilgrimage) origins() {
 	// Creation already opened the founder's first chapter.
-	for turns := 0; turns < 480 && p.v.Story.ID != ""; turns++ {
-		if p.v.Combat {
-			p.fight()
-		} else if p.v.Remaining > 0 || p.f.pending != "" {
-			p.turn("")
-		} else {
-			p.turn(p.v.Story.Action)
-		}
-	}
-	if p.f.Chapters["alden"] != len(p.f.story("alden").Steps) {
-		p.fail("founder story")
-	}
+	p.recruit("alden")
 	p.checkpoint("Founder")
 	p.route("plot", "mint")
 	for _, h := range p.f.heroes[1:3] {
 		p.visit("camp")
-		p.mission("story", h.ID)
+		p.recruit(h.ID)
 	}
 	if len(p.v.Party) != 3 {
 		p.fail("party recruitment")
@@ -322,19 +342,20 @@ func (p *pilgrimage) vaults() {
 	}
 	p.route("amber_return", "hermit", "quest:orchard", "quest:vesper", "warden", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth", "camp")
 	for _, h := range p.f.heroes[3:] {
-		p.mission("story", h.ID)
+		p.recruit(h.ID)
 	}
 	p.checkpoint("All nine origins")
 }
 
 func (p *pilgrimage) farRoads() {
 	p.route("market", "buy:trout", "buy:sage", "buy:flax", "buy:mint", "buy:iron", "buy:sage", "bench", "make:guild_riverhide", "make:guild_flaxlinen", "make:guild_ironink")
-	for lap := 0; lap < 8 && p.f.tradeLevel("Mining") < 5; lap++ {
+	for lap := 0; lap < 8 && (p.f.tradeLevel("Mining") < 5 || p.f.count("silver") < 3 || p.f.count("starslate") < 2); lap++ {
 		p.route("iron", "silver", "crystal", "barrow")
 	}
 	p.route("camp", "school:Mining:maker", "smith", "make:press_cargo_sky_alloy", "market", "order:local_cargo_sky_alloy")
-	if p.f.Marks["seals"] < 1 || p.f.count("cargo_sky_alloy") < 2 {
-		p.fail("first commission")
+	shipment := p.f.count("cargo_sky_alloy")
+	if p.f.Marks["seals"] < 1 || shipment < 2 {
+		p.fail(fmt.Sprintf("first commission (cargo %d, mining %d, path %d, silver %d, slate %d)", shipment, p.f.tradeLevel("Mining"), p.f.artisanPath("Mining"), p.f.count("silver"), p.f.count("starslate")))
 	}
 	p.visit("roads")
 	for _, r := range p.f.wild.Regions {
@@ -347,7 +368,7 @@ func (p *pilgrimage) farRoads() {
 		p.route(r.ID+"_hint", r.ID+"_cache", r.ID+"_camp")
 		if r.ID == "clinker" {
 			p.route("clinker_trade", "order:export_cargo_sky_alloy", "order:clinker_trade_barter0")
-			if p.f.count("cargo_sky_alloy") != 0 || p.f.Marks["seals"] != 1 {
+			if p.f.count("cargo_sky_alloy") != shipment-2 || p.f.Marks["seals"] != 1 {
 				p.fail("sky alloy shipment")
 			}
 		}
@@ -414,4 +435,155 @@ func (p *pilgrimage) returnVoyage(tier int) {
 	}
 	p.turn("equip:" + reward.ID)
 	p.checkpoint(p.f.rescue.Return.TierNames[tier])
+}
+
+func (p *pilgrimage) recruit(id string) {
+	if p.v.Story.ID == "" {
+		p.turn("story:" + id)
+	}
+	if p.v.Story.ID != id {
+		p.fail("cannot enter " + id)
+	}
+	for range 480 {
+		switch {
+		case p.v.Story.ID == "":
+			if !p.f.completedOrigin(id) {
+				p.fail("recruitment " + id)
+			}
+			return
+		case p.v.Combat:
+			p.fight()
+		case p.f.pending != "" || p.v.Remaining > 0:
+			p.turn("")
+		default:
+			c := p.v.Council
+			if p.bonds > 0 && c != nil && len(c.Replies) == 2 && strings.HasPrefix(c.Replies[0].ID, "pledge:") {
+				p.turn("reply:" + c.Replies[p.bonds-1].ID)
+			} else {
+				p.turn(p.v.Story.Action)
+			}
+		}
+	}
+	p.fail("recruitment timeout " + id)
+}
+
+func (p *pilgrimage) memories() {
+	for _, h := range p.f.heroes {
+		p.route("camp", "swap:"+h.ID)
+		if p.f.memoryBranch(h.ID) != p.bonds-1 || p.f.Marks[fmt.Sprintf("pledge:%s:%d", h.ID, p.bonds-1)] == 0 {
+			p.fail("pledge missing " + h.ID)
+		}
+		chapters := 0
+		for _, q := range p.f.memories {
+			if q.Companion != h.ID || !p.f.memoryAvailable(q) {
+				continue
+			}
+			p.t.Logf("Bond %s · %s", q.ID, q.Name)
+			switch {
+			case q.Item != "":
+				p.supply(q.Item, q.Goal)
+			case strings.HasPrefix(q.Event, "craft:"):
+				recipe := strings.TrimPrefix(q.Event, "craft:")
+				for _, r := range p.f.economy.Recipes {
+					if r.ID != recipe {
+						continue
+					}
+					for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+						p.supply(id, r.Needs[id]*q.Goal)
+					}
+					p.visit(q.To)
+					for range q.Goal {
+						p.turn("make:" + recipe)
+					}
+				}
+			case strings.HasPrefix(q.Event, "kill:"):
+				p.memoryHunt(q)
+			}
+			if p.f.progress(q) < q.Goal {
+				p.fail("insufficient progress " + q.ID)
+			}
+			p.claim(q.ID)
+			chapters++
+		}
+		if chapters != 3 {
+			p.fail("wrong number of chapters " + h.ID)
+		}
+		p.checkpoint("Bonds " + h.ID)
+	}
+	p.visit("camp")
+	for _, h := range p.f.heroes[:3] {
+		p.turn("swap:" + h.ID)
+	}
+	p.orders()
+}
+
+func (p *pilgrimage) supply(item string, goal int) {
+	if p.f.count(item) >= goal {
+		return
+	}
+	if p.f.economy.Vendor[item] > 0 {
+		p.visit("market")
+		for range goal - p.f.count(item) {
+			p.turn("buy:" + item)
+		}
+	} else {
+		for _, id := range slices.Sorted(maps.Keys(p.f.economy.Nodes)) {
+			if p.f.economy.Nodes[id].Item != item || !p.f.near(p.f.place(id)) && len(p.f.mesh.route(p.f.anchor(), p.f.place(id).point)) == 0 {
+				continue
+			}
+			for range 500 {
+				if p.f.count(item) >= goal {
+					return
+				}
+				if p.v.Combat {
+					p.fight()
+				} else if p.f.Refill[id] > p.f.Elapsed {
+					p.turn("")
+				} else {
+					p.visit(id)
+				}
+			}
+		}
+	}
+	if p.f.count(item) < goal {
+		p.fail("need " + item)
+	}
+}
+
+func (p *pilgrimage) memoryHunt(q questDef) {
+	kind := strings.TrimPrefix(q.Event, "kill:")
+	var exit string
+	switch kind {
+	case "boss":
+		p.route("gateway", "vault_seal")
+		exit = "vault_return"
+	case "warden_hound":
+		p.route("amber_gate", "amber_arch")
+		exit = "amber_return"
+	default:
+		p.visit(q.To)
+	}
+	for range 500 {
+		if p.v.Combat {
+			p.fight()
+			continue
+		}
+		if p.f.progress(q) >= q.Goal {
+			if exit != "" {
+				p.visit(exit)
+			}
+			return
+		}
+		action := ""
+		if p.f.engaging == "" && p.f.pending == "" {
+			for _, e := range p.v.Enemies {
+				if e.Kind == kind && e.HP > 0 && e.dist(p.f.anchor()) < 26 {
+					action = "engage:" + e.ID
+					break
+				}
+			}
+		}
+		p.turn(action)
+	}
+	p.fail("hunt " + q.ID)
 }

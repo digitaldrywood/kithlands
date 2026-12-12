@@ -74,3 +74,44 @@ The most experienced active hero shares newly earned personal XP above the level
 Both comparisons use the same routes, inputs and pre-memory quest set. On 2048, the six reserves finish with 1,746–2,199 training. On 7331, Brin earns 2,251 training including ordinary active XP. The level 12 mentoring limit applies to passive gains only. The clock difference first appears in third contracts. On both seeds the final XP, gold, encounter count and lowest HP match the corresponding baseline. Keep measuring paths that rotate heroes before Confluence, and repeat with personal quests to check the interaction between rewards.
 
 Run `go test ./cmd/mill_preview -run '^TestFieldMentoring' -count=1` from `server` to isolate cap crossings, fractional rates, reserve eligibility, progression displays, reload and party swaps.
+
+## Personal stories and pledges
+
+The ordinary seed and `/manual` modes skip optional bond chains. The two longer modes use the council replies on screen, complete all nine origin stories, then set out from camp with each companion for three more chapters. The last leg continues through trade commissions, the Far Roads, contracts, Confluence and all return tiers in the same company. Run from `server`.
+
+```sh
+KITHLANDS_PILGRIMAGE=2048/bonds,7331/bonds-alt,2048 go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout=25m
+```
+
+- `/bonds` chooses the first pledge in every homeland. `/bonds-alt` chooses the second. This covers 18 distinct openings and 18 shared chapters across the two runs.
+- Each run checks all 27 hand-ins and the chosen pledge for every hero. It verifies the unchosen opening remains incomplete at home. Each chain adds a save and a fresh load for 29 checkpoints overall.
+- The party purchases available supplies, gathers the remainder, prepares recipes at the named stations and hunts live patrols via normal engagement orders. It returns through the reopened gates to defeat Vesper on two separate visits and the Belfry Queen once more. Each can respawn after the original dungeon run.
+- The route focuses on one chain at a time. Stage times include cooldown waits for depleted resources and local patrols. Players who gather on the move or advance several active companions together can reduce those waits.
+
+### Blockers found
+
+An opened chest stays empty. Mira needed two new chests and Sol needed three, with only new actions while each companion was present counting. Clearing treasure before those chapters left no recovery path. Mira now asks for two batches of iron ink to restore faded abbey records. Sol asks for three pieces of silver to repair a signal mirror. Both replacements use replenishing materials and retain the original quest IDs, story outcomes and rewards. Completed chapters stay complete. The new silver objective uses current inventory instead of an old partial chest count.
+
+The added crafting and hand-ins also draw from supplies used by the Mining commission. A high enough skill level alone could leave the route short of silver or star slate. The driver now checks both quantities before leaving the mine circuit and retries an interrupted shop or workstation approach before placing an order.
+
+### Pledge comparison on layout 2048
+
+The second column uses `2048/bonds`, the third uses `2048/bonds-alt`. Both are assisted, enter their first personal chapter at 1,030.0 seconds and complete all 27 chapters.
+
+| Hero | First reply, seconds | Second reply, seconds |
+| --- | ---: | ---: |
+| Alden | 225.0 | 225.0 |
+| Rook | 111.6 | 106.2 |
+| Mira | 261.0 | 297.9 |
+| Brin | 266.4 | 278.1 |
+| Kest | 193.5 | 198.0 |
+| Fenn | 276.3 | 274.5 |
+| Vara | 186.3 | 150.3 |
+| Oren | 477.0 | 380.7 |
+| Sol | 220.5 | 216.0 |
+| All personal stories | 2,217.6 | 2,126.7 |
+| Full campaign through third contracts | 8,220.9 | 8,132.7 |
+
+The two scripts take about 137 and 136 simulated minutes respectively. They include all contract rounds, the three repeat voyages, harvesting waits, patrol respawns and optional journeys. Combat accounts for 1,884.4 and 1,874.2 seconds. Neither run records a down, with a low of 31% HP in both. The three core heroes finish at personal level 15, while all six reserves reach 12. Every hero earns maximum mastery. This timing includes repeated encounters and does not establish two hours of unique authored story or two hours of human play.
+
+Oren takes longest in both runs. A separate test should compare gathering lantern nettles and reeds earlier against following one objective at a time. Signposting useful plants or sending the player to a second source would reduce the incentive to wait at one node. On both paths the company hits level 15 by Confluence. Compare alternative parties on the same route before increasing enemy power to compensate.
