@@ -81,10 +81,10 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Light shafts penetrating the water
 - [x] Atmospheric depth and underwater scattering
 - [x] Flowing aquatic vegetation
-- [ ] Ancient submerged architecture
-- [ ] Glowing magical artifacts
-- [ ] Detailed aquatic inhabitants and enemies
-- [ ] Environmental storytelling
+- [x] Ancient submerged architecture
+- [x] Glowing magical artifacts
+- [x] Detailed aquatic inhabitants and enemies
+- [x] Environmental storytelling
 - [ ] A visually impressive combat encounter
 - [x] An adjustable cinematic gameplay camera
 - [ ] A compelling starting quest
@@ -101,9 +101,9 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] Heat distortion
 - [ ] Smoke and atmospheric scattering
 - [x] Volcanic vegetation
-- [ ] Distinctive architecture
-- [ ] Detailed volcanic inhabitants and enemies
-- [ ] Environmental storytelling
+- [x] Distinctive architecture
+- [x] Detailed volcanic inhabitants and enemies
+- [x] Environmental storytelling
 - [ ] A visually impressive combat encounter
 - [ ] A compelling starting quest
 
@@ -127,31 +127,31 @@ saturation or excessive glow as sufficient visual improvement.
 
 Develop a reusable rendering and shader library covering:
 
-- [ ] Physically based materials
+- [x] Physically based materials
 - [ ] Albedo, normal, roughness and ambient occlusion maps
-- [ ] Procedural surface variation
-- [ ] Terrain splat mapping and material blending
-- [ ] Macro and micro texture detail
+- [x] Procedural surface variation
+- [x] Terrain splat mapping and material blending
+- [x] Macro and micro texture detail
 - [ ] Triplanar mapping where appropriate
-- [ ] Height and slope-based material transitions
+- [x] Height and slope-based material transitions
 - [ ] Wetness, weathering, erosion and surface accumulation
 - [ ] Dynamic lighting
 - [ ] Selective bloom and emissive materials
 - [ ] Local illumination from magical objects and environmental sources
 - [ ] Contact shadows
 - [ ] Ambient occlusion
-- [ ] Atmospheric perspective
+- [x] Atmospheric perspective
 - [ ] Volumetric effects and efficient browser approximations
-- [ ] Light shafts
+- [x] Light shafts
 - [ ] Water reflections and refraction
-- [ ] Animated caustics
+- [x] Animated caustics
 - [ ] Wind-responsive vegetation
-- [ ] Environmental particles
+- [x] Environmental particles
 - [ ] Cinematic tone mapping and color grading
 - [ ] Day and night transitions
 - [ ] Region-specific weather
 - [ ] Rain, snow, fog, ash and storms
-- [ ] Distance-based detail reduction
+- [x] Distance-based detail reduction
 
 Ensure emissive objects affect their surroundings convincingly.
 
@@ -190,7 +190,7 @@ Improve:
 - [ ] Skeletal rigging
 - [ ] Skin weighting
 - [ ] Clothing deformation
-- [ ] Equipment attachment
+- [x] Equipment attachment
 - [ ] Character customization
 - [ ] Visible individuality between characters
 
@@ -208,9 +208,9 @@ Each race must have distinctive:
 - [ ] Clothing
 - [ ] Equipment design
 - [ ] Starting environment
-- [ ] Racial traits
-- [ ] Available classes
-- [ ] Gathering or combat advantages
+- [x] Racial traits
+- [x] Available classes
+- [x] Gathering or combat advantages
 
 Preserve meaningful race and class restrictions.
 
@@ -223,24 +223,24 @@ Include elite enemies, uncommon creatures and memorable bosses.
 
 Implement convincing, smoothly blended animations for:
 
-- [ ] Idle breathing and looking around
+- [x] Idle breathing and looking around
 - [ ] Walking
 - [ ] Running
 - [ ] Turning
 - [ ] Starting and stopping
-- [ ] Basic attacks
-- [ ] Class-specific attacks
-- [ ] Spellcasting
-- [ ] Blocking
+- [x] Basic attacks
+- [x] Class-specific attacks
+- [x] Spellcasting
+- [x] Blocking
 - [ ] Dodging
-- [ ] Taking damage
-- [ ] Healing
+- [x] Taking damage
+- [x] Healing
 - [ ] Death
 - [ ] Revival
-- [ ] Gathering
-- [ ] Mining
-- [ ] Fishing
-- [ ] Crafting
+- [x] Gathering
+- [x] Mining
+- [x] Fishing
+- [x] Crafting
 - [ ] Interacting with objects
 - [ ] Equipment inspection
 - [ ] Celebration and emotes
@@ -258,27 +258,27 @@ Build a meaningful RPG equipment system with independent visible slots.
 
 Include:
 
-- [ ] Head
-- [ ] Shoulders
-- [ ] Chest
-- [ ] Back and cloak
-- [ ] Wrists
-- [ ] Hands
-- [ ] Waist
-- [ ] Legs
-- [ ] Feet
-- [ ] Main hand
-- [ ] Off hand
-- [ ] Neck
-- [ ] Rings
-- [ ] Trinkets
+- [x] Head
+- [x] Shoulders
+- [x] Chest
+- [x] Back and cloak
+- [x] Wrists
+- [x] Hands
+- [x] Waist
+- [x] Legs
+- [x] Feet
+- [x] Main hand
+- [x] Off hand
+- [x] Neck
+- [x] Rings
+- [x] Trinkets
 
 Create physically distinct armor categories:
 
-- [ ] Cloth
-- [ ] Leather
-- [ ] Mail
-- [ ] Plate
+- [x] Cloth
+- [x] Leather
+- [x] Mail
+- [x] Plate
 
 These must have genuinely different geometry, construction, silhouettes,
 materials, thickness and movement.
@@ -291,21 +291,21 @@ character creation and the equipment inspection screen.
 
 Develop:
 
-- [ ] Class-specific armor proficiency
-- [ ] Level requirements
-- [ ] Item rarity
+- [x] Class-specific armor proficiency
+- [x] Level requirements
+- [x] Item rarity
 - [ ] Item levels
 - [ ] Primary and secondary attributes
-- [ ] Meaningful stat comparisons
-- [ ] Equipment set bonuses
-- [ ] Magical properties
-- [ ] Crafted equipment
+- [x] Meaningful stat comparisons
+- [x] Equipment set bonuses
+- [x] Magical properties
+- [x] Crafted equipment
 - [ ] Regional equipment styles
-- [ ] Unique boss rewards
-- [ ] Upgrade paths
+- [x] Unique boss rewards
+- [x] Upgrade paths
 - [ ] Enchantments
-- [ ] Salvaging
-- [ ] Appearance customization
+- [x] Salvaging
+- [x] Appearance customization
 - [ ] Equipment tooltips
 - [ ] Loot inspection
 - [ ] Inventory sorting and filtering
@@ -328,33 +328,33 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Architecture
 - [ ] Vegetation
 - [ ] Wildlife
-- [ ] Resources
+- [x] Resources
 - [ ] Economy
 - [ ] Settlements
-- [ ] History
+- [x] History
 - [ ] Customs
-- [ ] NPCs
+- [x] NPCs
 - [ ] Enemies
 - [ ] Music and environmental sound
-- [ ] Quest themes
+- [x] Quest themes
 - [ ] Regional crafting specializations
 
 Develop substantial, explorable regions containing:
 
 - [ ] Villages and settlements
-- [ ] Roads and trails
+- [x] Roads and trails
 - [ ] Rivers and lakes
 - [ ] Mountains and valleys
 - [ ] Caves
 - [ ] Ruins
-- [ ] Hidden paths
-- [ ] Treasure
-- [ ] Gathering locations
+- [x] Hidden paths
+- [x] Treasure
+- [x] Gathering locations
 - [ ] Farms
-- [ ] Workshops
-- [ ] Environmental puzzles
+- [x] Workshops
+- [x] Environmental puzzles
 - [ ] Rare encounters
-- [ ] Regional bosses
+- [x] Regional bosses
 - [ ] Interesting landmarks
 
 Use handcrafted world composition combined with controlled procedural
@@ -386,8 +386,8 @@ Support:
 - [x] Racial trait explanations
 - [x] Class difficulty and playstyle descriptions
 - [ ] Character management
-- [ ] Multiple characters
-- [ ] Save and continue
+- [x] Multiple characters
+- [x] Save and continue
 - [ ] Clear, deliberate reset options
 
 All new characters begin at level one.
@@ -416,26 +416,26 @@ Include:
 - [x] Automatic engagement within appropriate range
 - [ ] Clear enemy targeting
 - [x] Target selection indicators
-- [ ] Intelligent movement into attack range
+- [x] Intelligent movement into attack range
 - [x] Visible movement paths
-- [ ] Obstacle-aware pathfinding
+- [x] Obstacle-aware pathfinding
 - [x] Threat and aggro
-- [ ] Enemy awareness and pursuit
-- [ ] Enemy leashing
+- [x] Enemy awareness and pursuit
+- [x] Enemy leashing
 - [x] Melee and ranged combat
-- [ ] Interruptible abilities
+- [x] Interruptible abilities
 - [x] Cast times
 - [x] Cooldowns
 - [ ] Global cooldowns where appropriate
-- [ ] Buffs and debuffs
-- [ ] Status effects
-- [ ] Damage over time
-- [ ] Healing over time
-- [ ] Area-of-effect attacks
+- [x] Buffs and debuffs
+- [x] Status effects
+- [x] Damage over time
+- [x] Healing over time
+- [x] Area-of-effect attacks
 - [x] Telegraphs for dangerous abilities
-- [ ] Meaningful movement during combat
+- [x] Meaningful movement during combat
 - [ ] Visually satisfying spell effects
-- [ ] Distinct impact feedback
+- [x] Distinct impact feedback
 - [ ] Appropriate combat audio
 
 Provide a configurable action bar with visible, animated cooldowns,
@@ -443,11 +443,11 @@ hotkeys, tooltips and unlock requirements.
 
 Implement intelligent party members with distinct roles:
 
-- [ ] Tank
-- [ ] Melee damage
-- [ ] Ranged damage
-- [ ] Healer
-- [ ] Hunter
+- [x] Tank
+- [x] Melee damage
+- [x] Ranged damage
+- [x] Healer
+- [x] Hunter
 - [ ] Support
 - [ ] Hybrid
 
@@ -468,38 +468,38 @@ Build a connected, rewarding profession and economy system.
 
 Include:
 
-- [ ] Herbalism
-- [ ] Mining
-- [ ] Logging
-- [ ] Fishing
-- [ ] Farming
-- [ ] Cooking
-- [ ] Alchemy
-- [ ] Blacksmithing
-- [ ] Leatherworking
-- [ ] Tailoring
-- [ ] Enchanting
+- [x] Herbalism
+- [x] Mining
+- [x] Logging
+- [x] Fishing
+- [x] Farming
+- [x] Cooking
+- [x] Alchemy
+- [x] Blacksmithing
+- [x] Leatherworking
+- [x] Tailoring
+- [x] Enchanting
 
 Implement:
 
-- [ ] Profession progression
-- [ ] Profession-specific tools
-- [ ] Resource rarity
-- [ ] Region-specific materials
-- [ ] Resource respawning
-- [ ] Crafting recipes
-- [ ] Recipe discovery
-- [ ] Crafting quality
-- [ ] Rare ingredients
-- [ ] Crafting stations
-- [ ] Equipment creation
-- [ ] Consumables
-- [ ] Trading
-- [ ] Merchants
-- [ ] Selling and buying
-- [ ] Resource storage
-- [ ] Farming plots
-- [ ] Plant growth and harvesting
+- [x] Profession progression
+- [x] Profession-specific tools
+- [x] Resource rarity
+- [x] Region-specific materials
+- [x] Resource respawning
+- [x] Crafting recipes
+- [x] Recipe discovery
+- [x] Crafting quality
+- [x] Rare ingredients
+- [x] Crafting stations
+- [x] Equipment creation
+- [x] Consumables
+- [x] Trading
+- [x] Merchants
+- [x] Selling and buying
+- [x] Resource storage
+- [x] Farming plots
+- [x] Plant growth and harvesting
 
 Gathering resources must be visually recognizable in the world without
 permanent floating text labels.
@@ -521,18 +521,18 @@ Improve:
 - [ ] Main menu
 - [ ] HUD
 - [ ] Action bars
-- [ ] Party frames
+- [x] Party frames
 - [ ] Target frames
 - [ ] Inventory
-- [ ] Equipment inspection
+- [x] Equipment inspection
 - [ ] Talent selection
 - [ ] Spellbook
 - [ ] Quest journal
-- [ ] Crafting
+- [x] Crafting
 - [ ] Trading
 - [ ] Loot windows
 - [ ] Dialogue
-- [ ] World map
+- [x] World map
 - [ ] Tooltips
 - [ ] Settings
 - [ ] Loading screens
@@ -566,19 +566,19 @@ original or procedurally generated audio.
 
 Include:
 
-- [ ] Region-specific ambient sound
-- [ ] Dynamic environmental audio
-- [ ] Footsteps appropriate to terrain
-- [ ] Equipment movement
-- [ ] Combat impacts
-- [ ] Spell effects
-- [ ] Creature sounds
-- [ ] Gathering and crafting sounds
-- [ ] UI feedback
-- [ ] Exploration music
-- [ ] Combat music
-- [ ] Boss music
-- [ ] Smooth transitions between audio states
+- [x] Region-specific ambient sound
+- [x] Dynamic environmental audio
+- [x] Footsteps appropriate to terrain
+- [x] Equipment movement
+- [x] Combat impacts
+- [x] Spell effects
+- [x] Creature sounds
+- [x] Gathering and crafting sounds
+- [x] UI feedback
+- [x] Exploration music
+- [x] Combat music
+- [x] Boss music
+- [x] Smooth transitions between audio states
 
 Provide independent volume settings and accessible audio controls.
 
@@ -586,20 +586,20 @@ Provide independent volume settings and accessible audio controls.
 
 Research and implement appropriate optimization techniques including:
 
-- [ ] Mesh optimization
-- [ ] Level-of-detail models
-- [ ] Geometry instancing
+- [x] Mesh optimization
+- [x] Level-of-detail models
+- [x] Geometry instancing
 - [ ] Texture atlases
 - [ ] GPU texture compression
 - [ ] Efficient normal maps
-- [ ] Shared materials
+- [x] Shared materials
 - [ ] Occlusion culling
 - [ ] Frustum culling
 - [ ] Shader optimization
-- [ ] Asset streaming
-- [ ] Region-based loading
-- [ ] Lazy loading
-- [ ] Compressed web delivery
+- [x] Asset streaming
+- [x] Region-based loading
+- [x] Lazy loading
+- [x] Compressed web delivery
 - [ ] Efficient animation storage
 - [ ] Memory management
 - [ ] Shader prewarming
@@ -620,9 +620,9 @@ Target:
 
 Maintain:
 
-- [ ] Native Apple Silicon Mac build
-- [ ] Browser-playable build
-- [ ] Android-compatible build
+- [x] Native Apple Silicon Mac build
+- [x] Browser-playable build
+- [x] Android-compatible build
 - [ ] Stable browser preview address
 - [ ] Reliable save persistence
 
@@ -643,24 +643,24 @@ visual inspection, simulations and profiling.
 
 Test real gameplay flows including:
 
-- [ ] Starting with no characters
-- [ ] Creating every available race and class combination
-- [ ] Switching classes and inspecting physical equipment differences
-- [ ] Entering every starter region
-- [ ] Completing starter quests
-- [ ] Unlocking companions
-- [ ] Forming a party
-- [ ] Fighting enemies
-- [ ] Completing difficult encounters
-- [ ] Gathering
-- [ ] Crafting
-- [ ] Equipping upgrades
-- [ ] Exploring dungeons
-- [ ] Trading
-- [ ] Saving
-- [ ] Reloading
-- [ ] Switching characters
-- [ ] Recovering from defeat
+- [x] Starting with no characters
+- [x] Creating every available race and class combination
+- [x] Switching classes and inspecting physical equipment differences
+- [x] Entering every starter region
+- [x] Completing starter quests
+- [x] Unlocking companions
+- [x] Forming a party
+- [x] Fighting enemies
+- [x] Completing difficult encounters
+- [x] Gathering
+- [x] Crafting
+- [x] Equipping upgrades
+- [x] Exploring dungeons
+- [x] Trading
+- [x] Saving
+- [x] Reloading
+- [x] Switching characters
+- [x] Recovering from defeat
 
 Perform extended campaign simulations with multiple seeds, party
 compositions and play styles.
@@ -728,9 +728,9 @@ This goal is complete only when:
 - [ ] The improved rendering pipeline is applied consistently across all
   playable regions.
 - [ ] Characters, equipment and enemies meet a cohesive visual standard.
-- [ ] Cloth, leather, mail and plate are physically distinguishable.
+- [x] Cloth, leather, mail and plate are physically distinguishable.
 - [ ] Character creation and progression work from a clean starting state.
-- [ ] Every supported starter campaign is playable.
+- [x] Every supported starter campaign is playable.
 - [ ] Party recruitment and real-time combat are functional and engaging.
 - [ ] Equipment, gathering, crafting and exploration form a meaningful
   interconnected gameplay loop.
@@ -742,7 +742,7 @@ This goal is complete only when:
 - [ ] Performance and download sizes have been measured and optimized.
 - [ ] Extended testing demonstrates stable saves and progression.
 - [ ] Critical defects and progression blockers are resolved.
-- [ ] Visual evidence has been captured and personally inspected.
+- [x] Visual evidence has been captured and personally inspected.
 - [ ] Remaining limitations are honestly documented.
 
 Do not declare success based solely on feature counts, generated asset
