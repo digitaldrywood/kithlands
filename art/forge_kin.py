@@ -1,0 +1,2010 @@
+"""Build the seven additional playable ancestries, with the field rig in metres.
+
+Invoke Blender with -b -t 2 --factory-startup --python-exit-code 1 -P art/forge_kin.py
+Optional FORGE_OUT selects a scratch output directory. KIN_ONLY accepts comma-separated
+hero IDs. Run this after the original lineage.py when rebuilding the full art set.
+"""
+
+import os
+import sys
+from dataclasses import dataclass
+from itertools import pairwise
+from math import cos, exp, pi, sin, sqrt, tau
+from pathlib import Path
+from random import Random
+
+import bpy
+from mathutils import Vector as V
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import forge_heroes as kit
+from forge_heroes import (
+    brass,
+    deep,
+    edge,
+    front,
+    gold,
+    hide,
+    russet,
+    shade,
+    silver,
+    steel,
+    up,
+)
+
+rng = Random(6723)
+right = V((1, 0, 0))
+ivory = "edd8b3"
+bone = "cbac87"
+smoke = "342438"
+bark = "5e3624"
+grain = "a66336"
+leaflight = "92b94a"
+rust = "6f2e1f"
+ink = "161321"
+
+
+@dataclass(frozen=True)
+class Kin:
+    name: str
+    skin: str
+    hair: str
+    strand: str
+    iris: str
+    main: str
+    trim: str
+    dark: str
+    gem: str
+    width: float
+    depth: float
+    hand: float
+    head: float
+    dx: float
+    dy: float
+    dz: float
+
+    @property
+    def heavy(self):
+        return self.name in ("sol", "brin")
+
+    @property
+    def elf(self):
+        return self.name in ("mira", "vara")
+
+    @property
+    def shoulder(self):
+        return {"fenn": 0.242, "oren": 0.322}.get(self.name, 0.226)
+
+    @property
+    def tall(self):
+        return self.name in ("oren", "fenn")
+
+    @property
+    def fabrics(self):
+        return {
+            "fenn": ("Deep current", "Lagoon", "Fan coral"),
+            "oren": ("Shadow leaf", "May leaf", "Yellow bud"),
+        }.get(self.name, [self.name + str(i) for i in range(3)])
+
+
+# Skin, hair, highlights and iris, then the three livery dyes and stone.
+# The last three numbers scale the facial relief in local axes.
+kin = [
+    Kin(
+        "mira",
+        "ca8660",
+        "b97739",
+        "ecc376",
+        "12725d",
+        "f4e0ba",
+        "268565",
+        "114a3e",
+        "89faac",
+        0.196,
+        0.139,
+        0.85,
+        1.576,
+        0.91,
+        1.05,
+        0.96,
+    ),
+    Kin(
+        "vara",
+        "867cb3",
+        "b7cbdc",
+        "f5f3fe",
+        "72daff",
+        "453379",
+        "7087b3",
+        "231d42",
+        "96ebfc",
+        0.191,
+        0.137,
+        0.86,
+        1.574,
+        0.94,
+        1.04,
+        0.94,
+    ),
+    Kin(
+        "brin",
+        "b46542",
+        "8a321e",
+        "ce612a",
+        "427380",
+        "9e3623",
+        "da6638",
+        "3d2830",
+        "f5a943",
+        0.225,
+        0.162,
+        1.03,
+        1.561,
+        1.11,
+        1.13,
+        1.12,
+    ),
+    Kin(
+        "sol",
+        "675571",
+        "211c30",
+        "44364e",
+        "eb9f35",
+        "37304b",
+        "ae7332",
+        "17162e",
+        "ffb539",
+        0.225,
+        0.163,
+        1.06,
+        1.542,
+        1.14,
+        1.10,
+        1.18,
+    ),
+    Kin(
+        "kest",
+        "586238",
+        "25302a",
+        "9da74f",
+        "f0a534",
+        "435832",
+        "9fb960",
+        "19322b",
+        "ffbf56",
+        0.202,
+        0.142,
+        0.9,
+        1.561,
+        1.13,
+        1.04,
+        1.06,
+    ),
+    Kin(
+        "fenn",
+        "3da5ac",
+        "14546a",
+        "45dfcf",
+        "ffc557",
+        "175f89",
+        "2bacc6",
+        "d35650",
+        "96f8db",
+        0.196,
+        0.141,
+        0.84,
+        1.561,
+        0.95,
+        1.04,
+        0.99,
+    ),
+    Kin(
+        "oren",
+        "885034",
+        "523120",
+        "ae6b3c",
+        "cdff62",
+        "396434",
+        "78a740",
+        "e9aa37",
+        "c5fd66",
+        0.267,
+        0.174,
+        1.20,
+        1.53,
+        1.45,
+        1.32,
+        1.41,
+    ),
+]
+
+
+class Part(kit.Part):
+    def __init__(self, k, name, pivot, parent=None):
+        self.k = k
+        self.groups_by_color = dict(
+            zip((k.main, k.trim, k.dark), k.fabrics, strict=True)
+        )
+        self.groups_by_color[k.skin] = "skin"
+        self.groups_by_color[k.gem] = k.name + " gem"
+        super().__init__(name, pivot, parent)
+
+    def face(self, c, *verts):
+        start = len(self.vertices)
+        super().face(c, *verts)
+        if c in self.groups_by_color:
+            self.groups[-1] = self.groups_by_color[c]
+        if c == self.k.skin and self.name == "Cowl":
+            for i in range(start, len(self.vertices)):
+                x, _, y = self.vertices[i] + self.pivot
+                y = (y - self.k.head) / self.k.dy
+                cheek = exp(
+                    -(((abs(x) - 0.053) / 0.021) ** 2) - ((y - 0.086) / 0.023) ** 2
+                )
+                light = max(0.6, min(1.07, 0.63 + y * 9))
+                r, g, b, a = self.colors[i]
+                self.colors[i] = (
+                    r * light * (1 + 0.11 * cheek),
+                    g * light * (1 - 0.079 * cheek),
+                    b * light,
+                    a,
+                )
+
+    def build(self):
+        # Older Godot compatibility imports can omit vertex tint from a
+        # material used exclusively on surface zero. Alternate shared bases.
+        first = "steel" if self.name == "Cowl" else "cloth"
+        if first in self.groups:
+            pos = self.groups.index(first)
+            for items in (self.faces, self.groups):
+                items[0], items[pos] = items[pos], items[0]
+        super().build()
+
+    def sweep(self, col, path, radii, n=6, detail=3):
+        """Smooth overlapping locks, roots and leather piping with tapered tips."""
+        points = list(map(V, path))
+        pts = []
+        radii_out = []
+        for j, (a, b) in enumerate(pairwise(points)):
+            left = (b - points[max(0, j - 1)]) * 0.5
+            right_v = (points[min(len(points) - 1, j + 2)] - a) * 0.5
+            for k in range(detail):
+                t = k / detail
+                pts.append(
+                    a * (1 - 3 * t * t + 2 * t**3)
+                    + b * (3 * t * t - 2 * t**3)
+                    + left * t * (1 - t) ** 2
+                    - right_v * t * t * (1 - t)
+                )
+                radii_out.append(radii[j] * (1 - t) + radii[j + 1] * t)
+        self.thread(col, pts + [points[-1]], radii_out + [radii[-1]], n)
+
+    def petal(self, a, b, w, c, vein=None, normal=front, curve=0.015):
+        """A folded leaf, feather or fluted plate, changing width along the midrib."""
+        a, b = V(a), V(b)
+        d = (b - a).normalized()
+        across = d.cross(normal).normalized()
+        if across.length < 0.5:
+            across = d.orthogonal().normalized()
+        out = across.cross(d)
+        prev = None
+        axis = []
+        for t, r in [
+            (0, 0.1),
+            (0.23, 0.7),
+            (0.49, 1),
+            (0.75, 0.67),
+            (0.94, 0.24),
+            (1, 0.014),
+        ]:
+            p = a.lerp(b, t) + out * (sin(pi * t) * curve)
+            axis.append(p + out * w * r * 0.22)
+            row = (p - across * (w * r), axis[-1], p + across * (w * r))
+            if prev:
+                for i in range(2):
+                    self.face(c, prev[i], prev[i + 1], row[i + 1], row[i])
+            prev = row
+        if vein:
+            self.thread(
+                vein, axis, [0.001, w * 0.059, w * 0.053, w * 0.039, 0.001, 0.0001], 4
+            )
+
+    def vine(self, a, b, scale=1, leaves=7):
+        a, b = V(a), V(b)
+        self.thread(bark, [a, b], [0.012 * scale, 0.003 * scale])
+        for j in range(leaves):
+            p = a.lerp(b, (j + 1) / (leaves + 1))
+            v = V(((-1) ** j * 0.064, 0.045, 0.02 * sin(j))) * scale
+            self.petal(
+                p,
+                p + v,
+                0.023 * scale,
+                rng.choice([leaflight, "406526", "73952e"]),
+                gold if j % 3 == 0 else None,
+            )
+
+
+def setup_materials(k):
+    for name in k.fabrics:
+        kit.MATERIAL[name] = (0.08, 0.64)
+    gem = k.name + " gem"
+    kit.MATERIAL[gem] = (0.24, 0.28)
+    bs = kit.material(gem).node_tree.nodes["Principled BSDF"].inputs
+    bs["Emission Color"].default_value = (*kit.color(k.gem), 1.0)
+    bs["Emission Strength"].default_value = (
+        0.54 if k.name in ("oren", "fenn", "vara") else 0.19
+    )
+
+
+def sculpt(root):
+    k = root.k
+    h = Part(k, "Cowl", (0, 1.52 if k.tall else 1.555, 0), root)
+    y0 = k.head
+    big = k.heavy or k.name == "oren"
+    beast = k.name in ("oren", "kest")
+    underbite = 0.014 if k.name == "sol" else 0
+    nose = 0.74 if k.elf else 0.55 if beast else 1.18 if big else 0.9
+
+    def width(v):
+        return k.dx * (
+            1 + (0.18 if big else -0.07) * exp(-(((v - 0.042) / 0.042) ** 2))
+        )
+
+    def shape(u, v, z):
+        return (
+            u * width(v),
+            y0 + v * k.dy,
+            z * k.dz + underbite * exp(-(((v - 0.029) / 0.03) ** 2)),
+        )
+
+    def point(u, v, d=0):
+        w, l, z = kit.profile(kit.skull, v)
+        return shape(
+            u, v, z + l * sqrt(max(0, 1 - (u / w) ** 2)) + kit.relief(u, v) * nose + d
+        )
+
+    def form(p, a, j):
+        x, y, z = p
+        return shape(x, y, z + kit.relief(x, y) * nose * max(0, cos(a)) ** 0.55)
+
+    rows = []
+    for y in sorted(set([r[0] for r in kit.skull] + [i * 0.005 for i in range(1, 36)])):
+        w, d, z = kit.profile(kit.skull, y)
+        rows.append((0, y, z, w, d))
+    h.loft(k.skin, rows, 50, form)
+    h.loft(
+        k.skin,
+        [
+            (0, y0 - 0.106, -0.012, 0.092 * k.dx, 0.083 * k.dz),
+            (0, y0 - 0.026, -0.012, 0.056 * k.dx, 0.061 * k.dz),
+            (0, y0 + 0.069, -0.02, 0.069 * k.dx, 0.069 * k.dz),
+        ],
+    )
+    for s in [-1, 1]:
+        if beast:
+            continue
+        # The upper and lower lids follow the actual relief of the orbital rim.
+        rise = 0.009 if k.elf or k.name == "fenn" else 0.005
+        aperture = 0.009 if not big else 0.0065
+        hi, lo = [], []
+        for i in range(15):
+            t = i / 14
+            x = s * (0.016 + 0.041 * t)
+            v = 0.116 + rise * t
+            a = point(x, v + aperture * sin(pi * t) ** 0.74, 0.003)
+            b = point(x, v - 0.006 * sin(pi * t) ** 0.94, 0.003)
+            if i:
+                h.face(k.gem if beast else "cbc4bb", hi[-1], a, b, lo[-1])
+            hi.append(a)
+            lo.append(b)
+        h.thread(ink, hi, [0.001 + 0.001 * sin(i * pi / 14) for i in range(15)], 5)
+        h.thread(smoke if k.elf else k.hair, lo, 0.00087, 4)
+        u, v = s * 0.035, 0.116 + 0.48 * rise
+        h.ball(k.iris, *point(u, v, 0.005), 0.0085, 0.0078, 0.004, 12)
+        h.ball(ink, *point(u, v, 0.0083), 0.0044, 0.0054, 0.002, 8)
+        h.ball(
+            "fffbea", *point(u - 0.002, v + 0.002, 0.0106), 0.0014, 0.0015, 0.0015, 6
+        )
+        thick = 1.58 if big else 0.84
+        brow = k.hair if k.name != "vara" else "54527e"
+        h.sweep(
+            brow,
+            [
+                point(s * x, y, 0.0027)
+                for x, y in [
+                    (0.013, 0.133),
+                    (0.029, 0.139),
+                    (0.05, 0.144),
+                    (0.064, 0.142),
+                    (0.078, 0.136),
+                ]
+            ],
+            [t * thick for t in [0.002, 0.005, 0.004, 0.003, 0.0004]],
+            5,
+        )
+        h.ball(smoke, *point(s * 0.011, 0.083, 0.001), 0.0044, 0.0018, 0.0022, 7)
+        if k.elf:
+            base = V(point(s * 0.083, 0.089, -0.023))
+            tip = V((0.202 * s, y0 + 0.191, -0.043))
+            h.petal(base - up * 0.024, tip, 0.032, k.skin, curve=0.003)
+            h.petal(
+                base,
+                tip - (tip - base) * 0.22,
+                0.017,
+                "9c5261" if k.name == "mira" else "695481",
+                curve=0.008,
+            )
+            h.sweep(
+                k.skin,
+                [base + up * 0.032, base + right * 0.029 * s + up * 0.044, tip],
+                [0.012, 0.006, 0.001],
+            )
+            h.ball(gold, 0.112 * s, y0 + 0.091, 0.011, 0.006, 0.008, 0.006)
+            h.thread(
+                gold,
+                [(0.112 * s, y0 + 0.094, 0.011), (0.112 * s, y0 + 0.065, 0.015)],
+                0.002,
+            )
+            h.ball(k.gem, 0.112 * s, y0 + 0.058, 0.015, 0.006, 0.012, 0.005)
+        elif not beast:
+            h.ball(k.skin, 0.092 * s * k.dx, y0 + 0.106, 0, 0.02, 0.038, 0.019, 10)
+            h.ball(gold, 0.098 * s * k.dx, y0 + 0.074, 0.012, 0.008, 0.008, 0.007, 8)
+    if not beast:
+        lip = (
+            "9a4a4c"
+            if k.name in ("brin", "mira")
+            else "633e60"
+            if k.name != "fenn"
+            else "206675"
+        )
+        contour = [
+            point(x, y, 0.0025)
+            for x, y in [
+                (-0.026, 0.056),
+                (-0.015, 0.055),
+                (-0.006, 0.058),
+                (0, 0.056),
+                (0.006, 0.058),
+                (0.015, 0.055),
+                (0.026, 0.056),
+            ]
+        ]
+        h.thread(lip, contour, [0.0005, 0.003, 0.0039, 0.003, 0.0039, 0.003, 0.0005])
+        h.thread(
+            ink,
+            [
+                point(x, 0.053 + abs(x) * 0.106, 0.005)
+                for x in [-0.027, -0.014, 0, 0.014, 0.027]
+            ],
+            0.00087,
+            4,
+        )
+        h.thread(
+            lip,
+            [point(x, 0.049, 0.002) for x in [-0.023, -0.012, 0, 0.012, 0.023]],
+            [0.0006, 0.0027, 0.0039, 0.0027, 0.0006],
+        )
+    if k.name == "kest":
+        beak(h, point)
+    elif k.name == "oren":
+        grove(h, point)
+    else:
+        haircap(h)
+        if k.elf:
+            elf(h, point)
+        elif k.name == "brin":
+            braids(h, point)
+        elif k.name == "sol":
+            ogre(h, point)
+        else:
+            merfolk(h, point)
+
+
+def haircap(h):
+    k = h.k
+    y = k.head
+
+    def hairline(p, a, j):
+        x, v, z = p
+        return x * k.dx, y + (v - (1 - cos(a)) * 0.077 * (1 - j / 4)) * k.dy, z * k.dz
+
+    h.loft(
+        k.hair,
+        [
+            (0, 0.171, -0.004, 0.097, 0.111),
+            (0, 0.204, -0.008, 0.096, 0.105),
+            (0, 0.236, -0.016, 0.078, 0.089),
+            (0, 0.253, -0.016, 0.05, 0.058),
+            (0, 0.262, -0.015, 0.016, 0.021),
+        ],
+        28,
+        hairline,
+    )
+
+
+def elf(h, point):
+    k = h.k
+    snow = k.name == "vara"
+    y = k.head
+    for s in [-1, 1]:
+        # Side-parted locks swept past the ears and into braids at the nape.
+        for i in range(13):
+            t = i / 12
+            length = 0.208 if snow and s < 0 else 0.107 + 0.108 * t
+            strand = [
+                (0.014 * s, y + 0.26, -0.031 + t * 0.079),
+                (0.052 * s, y + 0.241, 0.083 - t * 0.146),
+                (0.088 * s, y + 0.192, 0.062 - 0.166 * t),
+                (0.092 * s, y + 0.12, 0.043 - 0.175 * t),
+                ((0.106 - 0.028 * t) * s, y + 0.091 - length * 0.5, 0.046 - t * 0.226),
+                ((0.117 - 0.052 * t) * s, y + 0.072 - length, 0.087 - t * 0.288),
+            ]
+            h.sweep(
+                rng.choice([k.hair, k.hair, k.strand]),
+                strand,
+                [0.012, 0.019, 0.019, 0.016, 0.013, 0.0006],
+                6,
+            )
+        for i in range(9):
+            a = (0.33 + i * 0.147) * s
+            pts = [
+                (0.018 * s, y + 0.232, 0.052),
+                (0.077 * sin(a), y + 0.223, 0.113 * cos(a)),
+                (0.1 * sin(a), y + 0.192 + 0.009 * sin(i), 0.113 * cos(a)),
+                (0.109 * sin(a), y + 0.125 + 0.029 * cos(i), 0.081 * cos(a) - 0.017),
+            ]
+            h.sweep(
+                k.strand if i % 3 == 1 else k.hair,
+                pts,
+                [0.012, 0.016, 0.011, 0.0008],
+                6,
+            )
+        for j in range(3):
+            ribbon = []
+            for i in range(19):
+                a = i * 0.85 + j * tau / 3
+                ribbon.append(
+                    (
+                        s * (0.104 + 0.012 * cos(a)),
+                        y + 0.108 - 0.014 * i,
+                        0.055 + 0.008 * sin(a) + 0.006 * i,
+                    )
+                )
+            h.thread(
+                k.strand if j == 2 else k.hair,
+                ribbon,
+                [0.011 - i * 0.0003 for i in range(19)],
+                5,
+            )
+        h.ball(
+            gold if not snow else silver,
+            s * 0.105,
+            y - 0.121,
+            0.151,
+            0.021,
+            0.012,
+            0.017,
+        )
+        h.sweep(
+            k.strand,
+            [
+                (s * 0.105, y - 0.121, 0.151),
+                (s * 0.115, y - 0.15, 0.165),
+                (s * 0.12, y - 0.19, 0.171),
+            ],
+            [0.014, 0.011, 0.001],
+        )
+        if not snow:
+            for i in range(18):
+                u = rng.uniform(0.024, 0.063)
+                h.ball(
+                    "91472b",
+                    *point(s * u, rng.uniform(0.085, 0.108), 0.001),
+                    0.001,
+                    0.001,
+                    0.001,
+                    5,
+                )
+        else:
+            for j in range(3):
+                u = 0.038 + j * 0.012
+                h.petal(
+                    point(s * u, 0.094 - 0.003 * j, 0.001),
+                    point(s * (u + 0.012), 0.074 - 0.006 * j, 0.003),
+                    0.0036,
+                    k.gem,
+                )
+        for i in range(5):
+            a = s * (0.16 + 0.2 * i)
+            b = V((0.101 * sin(a), y + 0.171 + 0.022 * abs(a), 0.118 * cos(a)))
+            tip = b + V((s * (0.021 + 0.009 * i), 0.046 + 0.023 * cos(i), -0.014))
+            h.petal(b, tip, 0.013, k.gem if snow else k.trim, silver if snow else gold)
+    if snow:
+        # Frost elf's bound ponytail and crystal comb.
+        for i in range(13):
+            a = tau * i / 13
+            h.sweep(
+                k.hair if i % 3 else k.strand,
+                [
+                    (0.04 * sin(a), y + 0.22, -0.059),
+                    (0.041 * sin(a), y + 0.25, -0.144),
+                    (0.07 * sin(a), y + 0.177, -0.195 + 0.047 * cos(a)),
+                    (0.092 * sin(a), y + 0.058, -0.199 + 0.06 * cos(a)),
+                    (0.066 * sin(a) + 0.09, y - 0.073 + 0.05 * sin(a), -0.269),
+                ],
+                [0.022, 0.022, 0.027, 0.019, 0.001],
+                6,
+            )
+    h.thread(
+        silver if snow else gold,
+        [
+            (0.103 * sin(a), y + 0.157 + 0.038 * abs(a), 0.117 * cos(a))
+            for a in [i * 0.085 for i in range(-16, 17)]
+        ],
+        0.004,
+    )
+    h.jewel(0, y + 0.16, 0.12, 0.012, k.gem)
+
+
+def braids(h, point):
+    k = h.k
+    y = k.head
+    # A broken fringe, broad moustache and three plaits with cast clasps.
+    for s in [-1, 1]:
+        for i in range(13):
+            v = i / 12
+            a = s * (0.79 + 2.27 * v)
+            h.sweep(
+                k.strand if i % 4 == 0 else k.hair,
+                [
+                    (0.039 * sin(a), y + 0.254, 0.057 * cos(a)),
+                    (0.093 * sin(a), y + 0.235, 0.104 * cos(a)),
+                    (0.107 * sin(a), y + 0.153, 0.119 * cos(a)),
+                    (0.113 * sin(a), y + 0.053, 0.079 * cos(a) - 0.037),
+                ],
+                [0.017, 0.025, 0.017, 0.0008],
+            )
+        for j in range(25):
+            t = j / 24
+            x = s * (0.005 + 0.082 * t)
+            h.sweep(
+                rng.choice([k.hair, k.strand, rust]),
+                [
+                    (x, y + 0.029 + 0.063 * t, 0.105 - 0.055 * t * t),
+                    (x * 1.11, y + 0.006 + 0.04 * t, 0.139 - 0.047 * t * t),
+                    (x * 0.99, y - 0.057 + 0.046 * t, 0.167 - 0.036 * t),
+                    (0.61 * x, y - 0.114 + 0.026 * t, 0.198),
+                ],
+                [0.012, 0.019, 0.016, 0.0005],
+            )
+        for j in range(7):
+            h.sweep(
+                k.hair if j % 2 else k.strand,
+                [
+                    point(s * 0.003, 0.066 + j * 0.001, 0.007),
+                    (0.033 * s, y + 0.071 + 0.003 * j, 0.148),
+                    (0.061 * s, y + 0.046 + 0.002 * j, 0.13),
+                    (0.083 * s, y + 0.059 - 0.007 * j, 0.114),
+                ],
+                [0.004, 0.009, 0.006, 0.0006],
+            )
+    for i in range(-4, 5):
+        x = i * 0.011
+        h.sweep(
+            k.hair if i % 3 else k.strand,
+            [
+                (x, y + 0.18, 0.109),
+                (x * 0.94, y + 0.248, 0.081),
+                (x, y + 0.303 - 0.004 * abs(i), 0.013),
+                (x, y + 0.261, -0.126),
+                (x, y + 0.137, -0.16),
+            ],
+            [0.003, 0.024, 0.021, 0.019, 0.001],
+        )
+    for s in [-1, 0, 1]:
+        height = 0.164 - 0.041 * abs(s)
+        for j in range(3):
+            path = []
+            for i in range(19):
+                t = i / 18
+                a = 5 * pi * t + tau * j / 3
+                path.append(
+                    (
+                        s * (0.068 - 0.012 * t) + 0.013 * cos(a),
+                        y - 0.035 - height * t,
+                        0.166 + 0.012 * sin(a) + 0.044 * t,
+                    )
+                )
+            h.thread(
+                [rust, k.hair, k.strand][j],
+                path,
+                [0.016 - 0.008 * t / 18 for t in range(19)],
+                6,
+            )
+        h.loft(
+            [brass, gold, brass],
+            [
+                (0.058 * s, y - 0.022 - height + d, 0.207, 0.028, 0.026)
+                for d in [0, 0.008, 0.022, 0.029]
+            ],
+            12,
+        )
+        h.ball(k.gem, 0.058 * s, y - height - 0.008, 0.233, 0.008, 0.009, 0.006, 7)
+    h.ball(k.skin, 0, y + 0.102, 0.139, 0.026, 0.021, 0.022)
+
+
+def ogre(h, point):
+    k = h.k
+    y = k.head
+    # A pronounced lower jaw, bone tusks, brass horn bands, and a high knot.
+    for s in [-1, 1]:
+        h.sweep(
+            bone,
+            [
+                (s * 0.034, y + 0.036, 0.13),
+                (s * 0.042, y + 0.05, 0.153),
+                (s * 0.051, y + 0.084, 0.169),
+                (s * 0.056, y + 0.116, 0.157),
+            ],
+            [0.015, 0.013, 0.009, 0.0004],
+            9,
+        )
+        h.thread(
+            gold, [(s * 0.041, y + 0.05, 0.153), (s * 0.044, y + 0.058, 0.158)], 0.014
+        )
+        h.petal(
+            (s * 0.093, y + 0.076, 0.011), (s * 0.187, y + 0.158, -0.032), 0.025, k.skin
+        )
+        h.sweep(
+            "332131",
+            [
+                (s * 0.079, y + 0.202, -0.003),
+                (s * 0.135, y + 0.211, 0.009),
+                (s * 0.178, y + 0.241, 0.027),
+                (s * 0.199, y + 0.315, -0.004),
+            ],
+            [0.044, 0.038, 0.023, 0.001],
+            10,
+        )
+        h.thread(
+            brass,
+            [(s * 0.129, y + 0.211, 0.007), (s * 0.151, y + 0.221, 0.016)],
+            [0.041, 0.035],
+            10,
+        )
+        h.thread(
+            gold,
+            [(s * 0.132, y + 0.213, 0.008), (s * 0.138, y + 0.216, 0.011)],
+            0.041,
+            10,
+        )
+        for j in range(8):
+            a = 0.035 + 0.009 * j
+            h.thread(
+                k.hair,
+                [
+                    point(s * a, 0.041 + j * 0.006, 0.003),
+                    (s * 0.071, y - 0.003 + j * 0.005, 0.091),
+                    (0.062 * s, y - 0.026, 0.123),
+                ],
+                [0.011, 0.013, 0.001],
+            )
+        for j in range(3):
+            h.thread(
+                gold,
+                [
+                    point(s * (0.04 + 0.01 * j), 0.095, 0.003),
+                    point(s * (0.036 + 0.01 * j), 0.087, 0.004),
+                    point(s * (0.044 + 0.01 * j), 0.073, 0.003),
+                ],
+                0.0016,
+                4,
+            )
+    for i in range(16):
+        a = i * tau / 16
+        x = 0.044 * sin(a)
+        h.sweep(
+            k.hair if i % 4 else k.strand,
+            [
+                (x * 2.26, y + 0.195, 0.11 * cos(a)),
+                (x, y + 0.28, -0.033 + 0.039 * cos(a)),
+                (x * 1.33, y + 0.327, -0.08 + 0.049 * cos(a)),
+                (x, y + 0.304, -0.146),
+            ],
+            [0.017, 0.017, 0.022, 0.004],
+        )
+    h.loft(
+        [brass, gold, brass],
+        [(0, y + d, -0.039, 0.063, 0.063) for d in [0.27, 0.277, 0.286, 0.292]],
+    )
+    h.trim(gold, 0, y + 0.2, 0, 0.118, 0.132, 0.009, 24, 0.025)
+    h.jewel(0, y + 0.181, 0.127, 0.021, k.gem)
+
+
+def beak(h, point):
+    k = h.k
+    y = k.head
+    for j in range(-5, 6):
+        t = j / 5
+        h.petal(
+            (0.091 * t, y + 0.26 - 0.037 * t * t, -0.046),
+            (0.083 * t, y + 0.135 + 0.05 * t * t, 0.131 - 0.036 * t * t),
+            0.019,
+            k.main if j % 2 else k.hair,
+            k.trim if j % 3 == 0 else None,
+            curve=0.043,
+        )
+    # Falcon maxilla curves down over a separate ochre lower mandible.
+    h.loft(
+        [edge, brass, brass],
+        [
+            (0, y + 0.036, 0.128, 0.012, 0.019),
+            (0, y + 0.048, 0.131, 0.031, 0.032),
+            (0, y + 0.065, 0.119, 0.042, 0.054),
+            (0, y + 0.083, 0.098, 0.037, 0.043),
+        ],
+        14,
+    )
+    h.loft(
+        [edge, gold, "ebac45", "dda03a", edge],
+        [
+            (0, y + 0.033, 0.166, 0.002, 0.005),
+            (0, y + 0.06, 0.173, 0.012, 0.014),
+            (0, y + 0.076, 0.136, 0.044, 0.062),
+            (0, y + 0.091, 0.129, 0.042, 0.058),
+            (0, y + 0.109, 0.116, 0.026, 0.041),
+            (0, y + 0.134, 0.099, 0.009, 0.009),
+        ],
+        16,
+    )
+    for s in [-1, 1]:
+        h.ball(ink, s * 0.028, y + 0.093, 0.165, 0.004, 0.002, 0.004)
+        h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.038, 0.033, 0.021)
+        h.ball(k.iris, s * 0.056, y + 0.129, 0.103, 0.026, 0.024, 0.023)
+        h.ball(ink, s * 0.055, y + 0.128, 0.119, 0.013, 0.016, 0.009)
+        h.ball(ivory, s * 0.05, y + 0.135, 0.127, 0.004, 0.004, 0.004, 7)
+        for i in range(4):
+            h.petal(
+                (s * 0.014, y + 0.141 + 0.004 * i, 0.131),
+                (s * (0.128 + i * 0.009), y + 0.16 + i * 0.022, 0.039),
+                0.013,
+                k.strand if i == 0 else k.hair,
+                edge if not i else None,
+            )
+        for row in range(3):
+            for j in range(8):
+                v = j / 8
+                a = s * (0.42 + 2.5 * v)
+                base = (0.093 * sin(a), y + 0.11 - row * 0.036, 0.108 * cos(a))
+                tip = (0.147 * sin(a), y + 0.034 - row * 0.046, 0.104 * cos(a) - 0.046)
+                h.petal(
+                    base,
+                    tip,
+                    0.026,
+                    [bone, k.dark, k.hair][row],
+                    k.trim if j % 3 == 0 else None,
+                    V((sin(a), 0, cos(a))),
+                )
+    for j in range(15):
+        t = (j - 7) / 7
+        h.petal(
+            (t * 0.088, y + 0.156, 0.089 - 0.03 * t * t),
+            (t * 0.167, y + 0.355 - 0.119 * abs(t), -0.145),
+            0.032,
+            k.hair if j % 3 else k.main,
+            k.strand,
+            curve=0.062,
+        )
+    for i in [-1, 0, 1]:
+        h.petal(
+            (i * 0.045, y + 0.158, 0.108),
+            (i * 0.102, y + 0.252, 0.044),
+            0.019,
+            gold if not i else k.trim,
+        )
+
+
+def merfolk(h, point):
+    k = h.k
+    y = k.head
+    for s in [-1, 1]:
+        # Woven membrane between the coral ear rays.
+        root = (s * 0.071, y + 0.086, 0.013)
+        tips = []
+        for i in range(6):
+            u = i / 5
+            tip = V(
+                (
+                    s * (0.162 + 0.041 * sin(pi * u)),
+                    y + 0.067 + 0.137 * u,
+                    -0.067 + 0.019 * u,
+                )
+            )
+            h.sweep(
+                k.dark,
+                [root, tip.lerp(V(root), 0.39) + up * 0.014, tip],
+                [0.007, 0.005, 0.0006],
+            )
+            if tips:
+                h.face(k.trim, root, tip, tips[-1])
+            tips.append(tip)
+        for i in range(3):
+            h.sweep(
+                k.gem,
+                [
+                    point(s * 0.049, 0.096 - i * 0.008, 0.003),
+                    point(s * 0.063, 0.099 - i * 0.008, 0.004),
+                    point(s * 0.076, 0.098 - i * 0.008, 0.003),
+                ],
+                [0.001, 0.002, 0.0002],
+            )
+        for i in range(6):
+            a = 0.49 * i
+            h.ball(
+                ivory,
+                0.096 * s + 0.007 * s * cos(a),
+                y + 0.09 + 0.008 * i,
+                0.034 + 0.012 * sin(a),
+                0.004,
+                0.004,
+                0.004,
+                6,
+            )
+    for i in range(19):
+        t = (i - 9) / 9
+        x = 0.078 * t
+        h.sweep(
+            [k.trim, k.main, k.hair, k.strand][i % 4],
+            [
+                (x, y + 0.162, 0.103 - 0.047 * abs(t)),
+                (x * 1.16, y + 0.216, 0.089 - 0.04 * abs(t)),
+                (x * 1.38, y + 0.288 - 0.046 * abs(t), 0),
+                (x * 1.52, y + 0.262, -0.138),
+                (x * 1.77, y + 0.166, -0.193),
+                (x * 1.3 + 0.058, y + 0.139 + 0.051 * cos(i), -0.293),
+            ],
+            [0.004, 0.017, 0.024, 0.021, 0.015, 0.0008],
+            6,
+        )
+    for j in range(-3, 4):
+        h.petal(
+            (j * 0.021, y + 0.158, 0.102),
+            (j * 0.041, y + 0.302 - 0.021 * abs(j), -0.019),
+            0.018,
+            k.gem if j % 2 else k.trim,
+            ivory,
+            curve=0.04,
+        )
+    h.jewel(0, y + 0.163, 0.107, 0.014, k.dark)
+
+
+def grove(h, point):
+    k = h.k
+    y = k.head
+    for s in [-1, 1]:
+        # Knotted hollows around a pair of sap-lit eyes.
+        h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
+        h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.037, 0.009, 0.009)
+        h.ball(kit.core, s * 0.053, y + 0.15, 0.166, 0.009, 0.009, 0.009, 6)
+        for i in range(4):
+            h.sweep(
+                grain if i == 1 else bark,
+                [
+                    (s * 0.017, y + 0.157 + i * 0.012, 0.161),
+                    (s * 0.072, y + 0.192 + i * 0.013, 0.137),
+                    (s * 0.119, y + 0.216 + i * 0.018, 0.089),
+                    (s * 0.14, y + 0.295 + i * 0.021, 0.042),
+                ],
+                [0.01, 0.018, 0.012, 0.001],
+            )
+        for i in range(19):
+            a = s * (0.29 + i * 0.146)
+            h.sweep(
+                rng.choice([bark, k.skin, grain]),
+                [
+                    (0.124 * sin(a), y + 0.135, 0.151 * cos(a)),
+                    (0.139 * sin(a), y + 0.081, 0.15 * cos(a)),
+                    (0.109 * sin(a), y + 0.004, 0.139 * cos(a)),
+                    (0.072 * sin(a), y - 0.09 + 0.04 * sin(i), 0.142 * cos(a) + 0.071),
+                    (0.043 * sin(a), y - 0.165 + 0.071 * sin(2.19 * i), 0.213 * cos(a)),
+                ],
+                [0.009, 0.016, 0.013, 0.011, 0.001],
+                5,
+                2,
+            )
+        b = V((s * 0.118, y + 0.268, -0.01))
+        for j in range(3):
+            tip = b + V((s * (0.075 + 0.096 * j), 0.274 - 0.056 * j, -0.09 + j * 0.062))
+            bend = b.lerp(tip, 0.56) + V((s * 0.037, -0.042, 0))
+            h.sweep(bark, [b, bend, tip], [0.051, 0.029, 0.002], 8)
+            h.vine(bend, tip, 1.15, 6)
+            h.vine(bend, bend + V((s * 0.082, 0.109, 0.025)), 0.97, 4)
+        for j in range(8):
+            t = j / 8
+            h.petal(
+                (s * 0.021, y + 0.229, 0.064),
+                (s * (0.089 + 0.144 * t), y + 0.416 - 0.163 * t, 0.073 - 0.131 * t),
+                0.042,
+                leaflight if j % 3 == 1 else k.main,
+                gold if j % 2 else None,
+            )
+    for i in range(-3, 4):
+        u = i / 3
+        h.sweep(
+            bark,
+            [
+                (u * 0.116, y + 0.18, -0.034),
+                (u * 0.131, y + 0.293, -0.059),
+                (u * 0.19, y + 0.397 + 0.07 * sin(i), -0.11),
+            ],
+            [0.033, 0.052, 0.007],
+        )
+    h.thread(
+        grain,
+        [point(0, 0.15, 0.004), point(0, 0.102, 0.019), point(0, 0.079, 0.011)],
+        [0.011, 0.026, 0.015],
+    )
+    for j in range(-4, 5):
+        x = 0.02 * j
+        h.sweep(
+            grain if j % 3 == 0 else bark,
+            [
+                (x, y + 0.193, 0.145 - 0.036 * abs(j) / 4),
+                (x * 1.09, y + 0.268 + 0.013 * sin(j), 0.129),
+                (x * 0.91, y + 0.357 + 0.032 * cos(j), 0.052),
+            ],
+            [0.005, 0.014, 0.002],
+            5,
+        )
+    h.sweep(
+        bark,
+        [
+            (-0.061, y + 0.06, 0.136),
+            (-0.033, y + 0.049, 0.146),
+            (0, y + 0.056, 0.145),
+            (0.034, y + 0.048, 0.145),
+            (0.064, y + 0.064, 0.132),
+        ],
+        [0.002, 0.008, 0.005, 0.008, 0.002],
+    )
+    h.jewel(0, y + 0.228, 0.159, 0.026, k.gem)
+
+
+def coat(h):
+    k = h.k
+    w, d = k.width, k.depth
+    main = k.main
+    trim = k.trim
+    heavy = k.heavy
+    leaf = k.name == "mira"
+    tree = k.name == "oren"
+    ice = k.name == "vara"
+    fish = k.name == "fenn"
+    met = silver if ice or k.name == "brin" else gold
+    pad = steel if k.name == "brin" else shade if k.name == "sol" else main
+    # The cloth waist follows the torso contours. Hard outer panels float on top.
+    rows = [
+        (0.806, 0.97, 0.97),
+        (0.867, 1.001, 1),
+        (0.935, 0.95, 0.96),
+        (0.997, 0.83, 0.9),
+        (1.102, 0.75, 0.783),
+        (1.242, 0.834, 0.867),
+        (1.365, 0.98, 1.002),
+        (1.422, 1, 0.95),
+        (1.468, 0.944, 0.839),
+        (1.519, 0.61, 0.65),
+    ]
+    h.loft(
+        [deep, k.dark, main, main, k.dark, main, main, main, k.dark],
+        [(0, y, 0, w * width, d * depth) for y, width, depth in rows],
+        28,
+    )
+
+    def body(a, y, offset=0.005):
+        width, depth = kit.profile(rows, y)
+        return ((w * width + offset) * sin(a), y, (d * depth + offset) * cos(a))
+
+    if heavy:
+        for i in range(4):
+            y = 1.037 + i * 0.057
+            r = w * (0.794 + i * 0.025)
+            t = d * (0.864 + i * 0.036)
+            h.loft(
+                [brass, pad, k.dark],
+                [
+                    (0, y, 0, r, t),
+                    (0, y + 0.014, 0, r + 0.003, t + 0.003),
+                    (0, y + 0.064, 0, r, t),
+                    (0, y + 0.07, 0, r - 0.008, t - 0.005),
+                ],
+                26,
+                lambda p, a, j: (p[0], p[1] - 0.024 * cos(a) ** 6, p[2]),
+            )
+        h.loft(
+            [brass, pad, pad, pad, shade],
+            [
+                (0, 1.268, 0, w * 0.9, d * 0.967),
+                (0, 1.283, 0, w * 0.928, d * 1.01),
+                (0, 1.366, 0, w * 1.02, d * 1.073),
+                (0, 1.413, 0, w * 1.026, d * 1.047),
+                (0, 1.481, 0, w * 0.87, d * 0.85),
+                (0, 1.507, 0, w * 0.626, d * 0.693),
+            ],
+            24,
+            lambda p, a, j: (
+                p[0],
+                p[1] - 0.062 * max(0, cos(a)) ** 4 * (1 - j / 5),
+                p[2],
+            ),
+        )
+        for s in [-1, 1]:
+            for j in range(3):
+                h.thread(
+                    met,
+                    [
+                        (s * 0.012, 1.366 - j * 0.046, d * 1.111),
+                        (s * 0.089, 1.334 - j * 0.038, d * 0.997),
+                        (s * 0.149, 1.398 - j * 0.048, d * 0.82),
+                        (s * 0.195, 1.428 - j * 0.043, d * 0.571),
+                    ],
+                    [0.004, 0.012, 0.007, 0.001],
+                )
+            h.studs(brass, 0, 1.42, 0, w * 1.027, d * 1.04, 0.0055, 13)
+    elif tree:
+        for i in range(26):
+            a = i * tau / 26
+            h.sweep(
+                rng.choice([bark, grain, k.skin]),
+                [
+                    body(a + 0.162 * sin(t * 7 + a * 2), 0.815 + t * 0.651, 0.001)
+                    for t in [0, 0.194, 0.391, 0.634, 0.856, 1]
+                ],
+                [0.011, 0.026, 0.018, 0.034, 0.038, 0.011],
+                7,
+                2,
+            )
+        for s in [-1, 1]:
+            for j in range(6):
+                h.petal(
+                    body(s * 0.15, 1.23 + 0.025 * j, 0.033),
+                    body(s * (0.53 + 0.121 * j), 1.273 + 0.032 * j, 0.031),
+                    0.045,
+                    [main, trim, k.dark][j % 3],
+                    bark,
+                )
+    else:
+        # Bias-cut lapels meeting the belt. Individual stitches are modeled.
+        for s in [-1, 1]:
+            stripe = [
+                body(s * (0.68 - 0.633 * i / 13), 1.477 - 0.0299 * i, 0.017)
+                for i in range(14)
+            ]
+            h.thread(trim, stripe, [0.029 - 0.0008 * i for i in range(14)], 8)
+            h.thread(met, [(x + s * 0.017, y, z + 0.017) for x, y, z in stripe], 0.004)
+            h.thread(
+                k.dark, [(x - s * 0.018, y, z + 0.017) for x, y, z in stripe], 0.005
+            )
+            for i in range(1, 13, 2):
+                x, y, z = stripe[i]
+                h.ball(met, x, y, z + 0.029, 0.005, 0.006, 0.006, 6)
+        if k.name == "kest":
+            # A buckled cross-body strap.
+            h.thread(
+                hide,
+                [body(-0.937 + 0.157 * i, 1.468 - i * 0.032, 0.045) for i in range(12)],
+                0.028,
+                8,
+            )
+            for i in [2, 4, 8, 10]:
+                x, y, z = body(-0.937 + 0.157 * i, 1.468 - i * 0.032, 0.068)
+                h.ball(gold, x, y, z, 0.012, 0.012, 0.009, 7)
+    # A connected scarf profile avoids coincident faces at the folds.
+    profile = [
+        (1.434, 0.656, 0.892),
+        (1.452, 0.905, 1.15),
+        (1.467, 0.9, 1.15),
+        (1.482, 0.825, 1.045),
+        (1.49, 0.802, 1.03),
+        (1.508, 0.739, 0.994),
+        (1.519, 0.699, 0.905),
+        (1.533, 0.679, 0.874),
+        (1.552, 0.535, 0.637),
+    ]
+    h.loft(
+        [k.dark, trim, trim, met, main, main, k.dark, trim],
+        [(0, y, 0, w * u, d * v) for y, u, v in profile],
+        32,
+        lambda p, a, i: (p[0], p[1] - 0.016 * cos(a) + 0.007 * sin(2 * a), p[2]),
+    )
+    medallion(h, V((0, 1.367, d + (0.041 if tree else 0.018))))
+    h.loft(
+        [brass, hide, k.dark, russet, brass],
+        [
+            (0, y, 0, w * r, d * r * 1.094)
+            for y, r in [
+                (0.974, 0.881),
+                (0.984, 0.893),
+                (0.997, 0.891),
+                (1.034, 0.885),
+                (1.045, 0.88),
+                (1.051, 0.87),
+            ]
+        ],
+        24,
+    )
+    h.studs(met, 0, 1.018, 0, w * 0.889, d * 0.973, 0.006, 11)
+    h.jewel(0, 1.012, d * 0.998, 0.031, k.gem)
+    if fish:
+        # Guildspeople carry stoppered coral-glass flasks.
+        for s in [-1, 1]:
+            for j in range(2):
+                x = s * (0.117 + 0.046 * j)
+                z = 0.094 - 0.036 * j
+                h.ball(k.gem if j else k.dark, x, 0.951, z, 0.026, 0.041, 0.028)
+                h.thread(brass, [(x, 0.978, z), (x, 1.012, z)], 0.013)
+                h.trim(ivory, x, 0.965, z, 0.026, 0.026, 0.003, 10)
+        return
+    if tree:
+        for s in [-1, 1]:
+            h.vine((s * 0.11, 1.02, 0.161), (s * 0.204, 0.728, 0.12), 1.23, 8)
+        return
+    for s in [-1, 1]:
+        # Saddle-length split riding coat. The cutaway clears the forward knee.
+        length = {
+            "mira": 0.535,
+            "vara": 0.39,
+            "brin": 0.238,
+            "kest": 0.316,
+            "sol": 0.47,
+        }[k.name]
+
+        def panel(u, t, s=s, length=length):
+            a = s * (0.073 + 1.57 * u + 0.29 * t)
+            return (
+                sin(a) * (w * (0.89 + 0.272 * t)),
+                0.986 - t * (length - 0.154 * u + 0.022 * sin(7 * u)),
+                cos(a) * (d * (0.989 + 0.385 * t) + 0.012 * sin(18 * u + 4 * t)),
+            )
+
+        for j in range(12):
+            for i in range(12):
+                u, t = i / 12, j / 12
+                fabric = (
+                    trim
+                    if i in (0, 11) or j == 11
+                    else k.dark
+                    if i in (1, 10) or j == 10
+                    else main
+                )
+                h.face(
+                    fabric,
+                    panel(u, t),
+                    panel(u + 1 / 12, t),
+                    panel(u + 1 / 12, t + 1 / 12),
+                    panel(u, t + 1 / 12),
+                )
+        for u in [0.046, 0.931]:
+            h.thread(met, [panel(u, i / 12) for i in range(13)], 0.0035)
+        if leaf:
+            for j in range(4):
+                h.petal(
+                    panel(0.25, 0.5 + 0.09 * j),
+                    panel(0.44, 0.31 + 0.1 * j),
+                    0.016,
+                    trim,
+                    met,
+                )
+        elif ice:
+            h.thread(
+                silver,
+                [
+                    panel(0.3, 0.68),
+                    panel(0.51, 0.37),
+                    panel(0.38, 0.66),
+                    panel(0.472, 0.649),
+                    panel(0.239, 0.893),
+                ],
+                0.005,
+            )
+        # Leather pouch and button.
+        x = s * w * 0.902
+        h.loft(
+            [hide, russet, hide, edge],
+            [
+                (x, y, 0.048, r, 0.052)
+                for y, r in [
+                    (0.891, 0.032),
+                    (0.905, 0.044),
+                    (0.972, 0.048),
+                    (1.015, 0.048),
+                    (1.023, 0.041),
+                ]
+            ],
+            9,
+        )
+        h.ball(gold, x, 0.963, 0.101, 0.009, 0.011, 0.006)
+
+
+def medallion(h, p):
+    k = h.k
+    n = {"mira": 5, "kest": 3, "brin": 4, "fenn": 6, "sol": 9, "vara": 6, "oren": 8}[
+        k.name
+    ]
+    for i in range(n):
+        a = i * tau / n
+        d = V((sin(a), cos(a), 0))
+        h.petal(
+            p + d * 0.02,
+            p + d * (0.085 if i % 2 == 0 else 0.065),
+            0.014,
+            k.trim if i % 2 else gold,
+            silver if k.name == "vara" else None,
+            curve=0.008,
+        )
+    h.jewel(*p, 0.031, k.gem)
+
+
+def mantle(root):
+    k = root.k
+    h = Part(k, "Mantle", (0, 1.5, -0.15) if k.tall else (0, 1.51, -0.117), root)
+    if k.name in ("kest", "fenn", "oren"):
+        for s in [-1, 1]:
+            if k.name == "kest":
+                for row in range(3):
+                    for i in range(12):
+                        u = i / 11
+                        p = (
+                            s * (0.065 + 0.115 * u),
+                            1.49 - 0.123 * row,
+                            -0.122 - 0.071 * row,
+                        )
+                        tip = (
+                            s * (0.107 + 0.294 * u),
+                            0.304 + 0.54 * u + 0.159 * row,
+                            -0.588 + 0.224 * u - 0.04 * row,
+                        )
+                        h.petal(
+                            p,
+                            tip,
+                            0.048,
+                            [k.dark, k.main, k.hair][row],
+                            k.trim if i % 2 else edge,
+                            -front,
+                            0.05,
+                        )
+            elif k.name == "fenn":
+                for i in range(8):
+                    h.petal(
+                        (s * 0.046, 1.443, -0.112),
+                        (s * (0.086 + 0.033 * i), 0.823 + 0.074 * i, -0.421),
+                        0.039,
+                        k.dark if i % 3 == 0 else k.trim,
+                        k.gem,
+                        -front,
+                        0.077,
+                    )
+            else:
+                for j in range(5):
+                    h.vine(
+                        (s * 0.119, 1.494, -0.14),
+                        (
+                            s * (0.086 + 0.067 * j),
+                            0.601 + 0.097 * j,
+                            -0.461 + 0.037 * j,
+                        ),
+                        1.55,
+                        11,
+                    )
+        return
+    length = {"mira": 1.114, "vara": 1.195, "sol": 1.242, "brin": 0.771}[k.name]
+
+    def fold(u, t, extra=0):
+        ripple = sin(13 * u + 1.5 * t) + 0.54 * sin(22 * u - 1.83 * t)
+        edge_cut = 0.074 * cos(11 * u) if k.elf else 0.042 * cos(5 * u)
+        return (
+            (0.176 + 0.19 * t) * u + 0.06 * t * t,
+            1.511 - length * t + (0.128 * u * u + edge_cut) * t * t,
+            -0.133 - 0.457 * t + 0.063 * u * u + ripple * (0.008 + 0.023 * t) - extra,
+        )
+
+    for i in range(34):
+        for j in range(18):
+            u, t = i / 17 - 1, j / 18
+            mat = (
+                k.trim
+                if i in (0, 33) or j == 17
+                else k.dark
+                if i in (1, 32) or j == 16
+                else k.main
+            )
+            h.face(
+                mat,
+                fold(u, t),
+                fold(u + 1 / 17, t),
+                fold(u + 1 / 17, t + 1 / 18),
+                fold(u, t + 1 / 18),
+            )
+    for s in [-1, 1]:
+        h.thread(
+            silver if k.name == "vara" else gold,
+            [fold(s * 0.861, t / 18, 0.006) for t in range(17)],
+            0.004,
+        )
+    n = {"mira": 5, "vara": 6, "sol": 9, "brin": 4}[k.name]
+    for i in range(n):
+        a = i * tau / n
+        h.thread(
+            gold if k.heavy else k.trim,
+            [
+                fold(0.489 * sin(a) * t, 0.451 + 0.142 * cos(a) * t, 0.008)
+                for t in [0, 0.35, 0.61, 0.88, 1]
+            ],
+            [0.002, 0.012, 0.019, 0.01, 0.001],
+        )
+    h.thread(
+        brass,
+        [
+            fold(0.572 * sin(t * tau / 39), 0.451 + 0.164 * cos(t * tau / 39), 0.011)
+            for t in range(40)
+        ],
+        0.005,
+    )
+
+
+def shoulders(h, x, y, s):
+    k = h.k
+    w = (0.14 if k.heavy else 0.118) * k.hand
+    h.ball(k.main, x, y - 0.017, 0, w, w * 0.968, w * 1.08, 16)
+    if k.heavy:
+        for i in range(3):
+            r = w * (0.877 + i * 0.084)
+            j = y - 0.136 + i * 0.06
+            h.loft(
+                [brass, steel if k.name == "brin" else shade, k.dark, k.trim],
+                [
+                    (x, j, 0, r, r * 1.043),
+                    (x, j + 0.011, 0, r * 1.035, r * 1.078),
+                    (x, j + 0.082, 0, r * 0.91, r * 0.966),
+                    (x, j + 0.121, 0, r * 0.666, r * 0.726),
+                    (x, j + 0.129, 0, r * 0.527, r * 0.6),
+                ],
+                16,
+                lambda p, a, i: (p[0], p[1] - 0.052 * sin(a) * s, p[2]),
+            )
+            h.studs(gold, x, j + 0.03, 0, r, r * 1.043, 0.006, 6)
+        h.jewel(x + s * 0.014, y + 0.031, w * 1.034, 0.022, k.gem)
+        if k.name == "sol":
+            for j in range(3):
+                h.sweep(
+                    gold,
+                    [
+                        (x + 0.049 * s, y + 0.043, 0.067 * j - 0.067),
+                        (x + 0.108 * s, y + 0.082, 0.061 * j - 0.063),
+                        (
+                            x + 0.176 * s,
+                            y + 0.117 + 0.043 * sin(j * pi / 2),
+                            0.058 * j - 0.071,
+                        ),
+                    ],
+                    [0.028, 0.018, 0.001],
+                )
+    elif k.name == "oren":
+        for j in range(14):
+            a = tau * j / 14
+            v = V((sin(a), 0, cos(a)))
+            base = V((x, y + 0.127, 0))
+            h.petal(
+                base + v * 0.023,
+                base + v * (w * 1.34) - up * (0.207 + 0.039 * sin(3 * a)),
+                0.047,
+                k.trim if j % 3 else k.main,
+                grain,
+                v,
+                0.078,
+            )
+        for j in range(8):
+            a = j * tau / 8
+            h.vine(
+                (x, y, 0),
+                (
+                    x + s * (0.135 + 0.076 * sin(a)),
+                    y + 0.161 + 0.076 * cos(a),
+                    0.14 * sin(a),
+                ),
+                1.4,
+                5,
+            )
+    else:
+        for j in range(12):
+            a = tau * j / 12
+            v = V((sin(a), 0, cos(a)))
+            base = V((x, y + 0.101, 0))
+            tip = base + v * w * 1.311 - up * (0.228 + 0.042 * sin(3 * a))
+            h.petal(
+                base + v * 0.034,
+                tip,
+                0.042,
+                k.main if j % 2 else k.trim,
+                gold if j % 2 else None,
+                v,
+                0.061,
+            )
+        h.trim(gold, x, y - 0.021, 0, w * 1.336, w * 1.336, 0.005)
+        if k.name == "vara":
+            for i in range(20):
+                a = tau * i / 20
+                h.ball(
+                    k.hair,
+                    x + 0.086 * sin(a),
+                    y + 0.061 + 0.017 * cos(i),
+                    0.079 * cos(a),
+                    0.043,
+                    0.039,
+                    0.038,
+                    7,
+                )
+
+
+def arms(root, s, side):
+    k = root.k
+    x = k.shoulder * s
+    y = 1.429 if k.tall else 1.428
+    elbow = y - (0.306 if k.tall else 0.300)
+    ex = x * (1.18 if k.tall else 1.22)
+    ez = 0 if k.tall else -0.021
+    a = Part(k, "Glove" + side, (x, y, 0), root)
+    size = k.hand
+    tree = k.name == "oren"
+    bird = k.name == "kest"
+    fish = k.name == "fenn"
+    main = bark if tree else k.main
+    a.loft(
+        [deep, main, main, main, k.dark],
+        [
+            (ex, elbow - 0.055, ez, 0.06 * size, 0.059 * size),
+            (ex, elbow + 0.008, ez, 0.069 * size, 0.067 * size),
+            (ex, elbow + 0.061, ez, 0.065 * size, 0.069 * size),
+            (0.5 * (x + ex), y - 0.17, 0, 0.084 * size, 0.091 * size),
+            (x, y - 0.086, 0, 0.086 * size, 0.087 * size),
+            (x, y + 0.053, 0, 0.066 * size, 0.081 * size),
+        ],
+    )
+    shoulders(a, x, y, s)
+    a.ball(
+        shade if k.heavy else main,
+        ex,
+        elbow,
+        ez,
+        0.071 * size,
+        0.077 * size,
+        0.075 * size,
+    )
+    if tree:
+        for j in range(9):
+            t = j * tau / 9
+            a.sweep(
+                grain if j % 3 == 0 else bark,
+                [
+                    (x + 0.067 * sin(t), y, 0.067 * cos(t)),
+                    (x + 0.103 * sin(t + 0.4), y - 0.14, 0.091 * cos(t + 0.4)),
+                    (ex + 0.072 * sin(t + 0.7), elbow, 0.073 * cos(t + 0.7)),
+                ],
+                [0.027, 0.022, 0.013],
+            )
+    else:
+        a.trim(brass, ex, elbow + 0.081, ez, 0.074 * size, 0.078 * size, 0.009)
+    wrist = Part(k, "Wrist" + side, (ex, elbow, ez), a)
+
+    def at(u, v, w):
+        return ex + s * u, elbow + v, ez + w
+
+    plate = (
+        steel
+        if k.name == "brin"
+        else shade
+        if k.name == "sol"
+        else main
+        if tree or fish
+        else hide
+    )
+    wrist.loft(
+        [deep, plate, plate, k.dark],
+        [
+            (
+                ex + s * 0.072 * t,
+                elbow - t,
+                ez + 0.409 * t,
+                r * size,
+                (r + 0.004) * size,
+            )
+            for t, r in [
+                (0.3, 0.043),
+                (0.235, 0.061),
+                (0.133, 0.074),
+                (0.063, 0.076),
+                (-0.03, 0.053),
+            ]
+        ],
+    )
+    for j, t in enumerate([0.081, 0.21, 0.241]):
+        r = (0.093 - 0.124 * t) * size
+        wrist.loft(
+            [brass, k.trim, gold],
+            [
+                (
+                    ex + s * 0.071 * t,
+                    elbow - t + v,
+                    ez + 0.409 * t,
+                    r + q,
+                    r + q + 0.002,
+                )
+                for v, q in [(-0.014, 0), (-0.008, 0.004), (0.008, 0.004), (0.014, 0)]
+            ],
+        )
+    wrist.jewel(*at(0.009, -0.14, 0.063 + 0.074 * size), 0.019, k.gem)
+    if bird or fish or tree:
+        for j in range(5):
+            t = 0.04 * (j - 2)
+            wrist.petal(
+                at(0.057, -0.178, t + 0.069),
+                at(0.148 + 0.053 * cos(35 * t), 0.061, t - 0.033),
+                0.028,
+                main if j % 2 else k.trim,
+                k.gem if j == 2 else None,
+                right * s,
+            )
+    # All grips use the same centre local to the elbow node, including the
+    # treant's long knuckles and the merfolk's webbing.
+    glove = k.skin if fish else bark if tree else edge if bird else hide
+    wrist.ball(
+        glove, *at(0.036, -0.306, 0.132), 0.041 * size, 0.057 * size, 0.061 * size
+    )
+    for i in range(4):
+        z = 0.132 + (0.041 - 0.027 * i) * size
+        length = (0.066 - 0.008 * abs(i - 1)) * size
+        wrist.sweep(
+            glove,
+            [
+                at(0.049, -0.301, z),
+                at(0.053, -0.329, z),
+                at(0.043, -0.323 - length * 0.86, z + 0.009),
+                at(0.011, -0.323 - length, z + 0.017),
+                at(-0.008, -0.323 - length * 0.5, z + 0.017),
+            ],
+            [0.013 * size, 0.016 * size, 0.015 * size, 0.012 * size, 0.009 * size],
+            6,
+            2,
+        )
+        wrist.ball(
+            k.trim if fish else grain if tree else russet,
+            *at(0.064, -0.331, z),
+            0.009,
+            0.014,
+            0.012,
+            7,
+        )
+        if bird or tree:
+            wrist.thread(
+                ink,
+                [at(0.015, -0.323 - length, z + 0.017), at(-0.013, -0.331, z + 0.022)],
+                [0.009, 0.001],
+            )
+    wrist.sweep(
+        glove,
+        [
+            at(0.009, -0.292, 0.164),
+            at(-0.014, -0.313, 0.181),
+            at(-0.016, -0.336, 0.163),
+        ],
+        [0.019, 0.018, 0.011],
+    )
+
+
+def legs(h, s, side):
+    k = h.k
+    tree = k.name == "oren"
+    bird = k.name == "kest"
+    x = s * (0.134 if tree else 0.102)
+    hip = 0.892 if tree else 0.885
+    knee = hip - (0.425 if tree else 0.413)
+    z = 0.014 if tree else 0.021
+    pant = bark if tree else k.dark
+    plate = (
+        bark
+        if tree
+        else steel
+        if k.name == "brin"
+        else shade
+        if k.name == "sol"
+        else hide
+    )
+    w = 1.06 if tree else 1 if k.heavy else 0.862
+    leg = Part(k, "Thigh" + side, (x, hip, 0), h)
+    leg.loft(
+        [deep, pant, pant, pant, deep],
+        [
+            (x, y, d, r * w, r * 1.104 * w)
+            for y, d, r in [
+                (knee - 0.039, z, 0.054),
+                (knee + 0.037, z, 0.068),
+                (knee + 0.104, 0.017, 0.075),
+                (0.735, 0.002, 0.094),
+                (0.844, 0, 0.102),
+                (hip + 0.057, 0, 0.091),
+            ]
+        ],
+    )
+    if k.heavy:
+        for i in range(3):
+            y = hip - 0.201 + 0.059 * i
+            leg.loft(
+                [brass, plate, k.main],
+                [
+                    (x, y + t, 0, r, r * 1.074)
+                    for t, r in [
+                        (0, 0.107),
+                        (0.009, 0.11),
+                        (0.066, 0.105),
+                        (0.071, 0.102),
+                    ]
+                ],
+                16,
+                lambda p, a, j: (
+                    p[0],
+                    p[1] - 0.025 * cos(a) - 0.018 * s * sin(a),
+                    p[2],
+                ),
+            )
+            leg.ball(gold, x + s * 0.085, y + 0.016, 0.073, 0.007, 0.008, 0.007, 6)
+    boot = Part(k, "Boot" + side, (x, knee, z), leg)
+    if tree:
+        boot.loft(
+            [deep, bark, grain, bark, bark],
+            [
+                (x, y, d, r, r)
+                for y, d, r in [
+                    (0.004, 0.05, 0.088),
+                    (0.053, 0.049, 0.091),
+                    (0.115, 0.024, 0.073),
+                    (0.232, 0, 0.063),
+                    (0.344, -0.012, 0.081),
+                    (knee + 0.042, 0.01, 0.069),
+                ]
+            ],
+        )
+        for i in range(10):
+            a = i * tau / 10
+            col = [bark, grain, k.skin][i % 3]
+            leg.sweep(
+                col,
+                [
+                    (x + 0.061 * sin(a), knee, z + 0.063 * cos(a)),
+                    (x + 0.082 * sin(a + 0.55), 0.66, 0.081 * cos(a + 0.55)),
+                    (x + 0.107 * sin(a + 0.79), hip, 0.11 * cos(a + 0.79)),
+                ],
+                [0.021, 0.024, 0.016],
+            )
+            boot.sweep(
+                col,
+                [
+                    (x + 0.071 * sin(a), knee + 0.023, 0.021 + 0.071 * cos(a)),
+                    (x + 0.083 * sin(a + 0.61), 0.338, 0.084 * cos(a + 0.61)),
+                    (x + 0.063 * sin(a + 0.92), 0.174, 0.067 * cos(a + 0.92)),
+                    (x + 0.075 * sin(a), 0.062, 0.069 + 0.103 * cos(a)),
+                    (x + 0.101 * sin(a), 0.014, 0.075 + 0.143 * cos(a)),
+                ],
+                [0.019, 0.025, 0.022, 0.03, 0.006],
+            )
+        boot.vine((x + 0.073 * s, 0.38, 0.039), (x + 0.083 * s, 0.15, 0.029), 0.69, 6)
+    elif bird:
+        boot.loft(
+            [edge, brass, hide, pant, pant],
+            [
+                (x, y, d, r, r)
+                for y, d, r in [
+                    (0.032, 0.036, 0.044),
+                    (0.127, 0, 0.043),
+                    (0.194, 0, 0.038),
+                    (0.241, -0.009, 0.068),
+                    (0.323, -0.014, 0.073),
+                    (knee + 0.031, 0.016, 0.061),
+                ]
+            ],
+        )
+        for i in [-1, 0, 1]:
+            u = x + i * 0.084
+            boot.sweep(
+                edge,
+                [
+                    (x, 0.074, 0.014),
+                    (x + 0.031 * i, 0.047, 0.082),
+                    (u, 0.031, 0.152 - 0.021 * abs(i)),
+                ],
+                [0.037, 0.024, 0.012],
+                7,
+            )
+            boot.thread(
+                deep,
+                [
+                    (u, 0.034, 0.14 - 0.021 * abs(i)),
+                    (u, 0.028, 0.168 - 0.021 * abs(i)),
+                    (u, 0.005, 0.176 - 0.021 * abs(i)),
+                ],
+                [0.016, 0.013, 0.003],
+            )
+        boot.sweep(
+            edge,
+            [(x, 0.083, -0.005), (x, 0.037, -0.051), (x, 0.012, -0.097)],
+            [0.031, 0.022, 0.002],
+        )
+        for j in range(5):
+            boot.trim(
+                brass, x, 0.081 + j * 0.018, 0.013 - 0.003 * j, 0.042, 0.043, 0.004
+            )
+    else:
+        boot.loft(
+            [deep, hide, hide, russet, hide, plate, hide],
+            [
+                (x, y, d, r * w, b * w)
+                for y, d, r, b in [
+                    (0.004, 0.069, 0.073, 0.144),
+                    (0.028, 0.07, 0.076, 0.149),
+                    (0.055, 0.069, 0.079, 0.146),
+                    (0.088, 0.048, 0.073, 0.115),
+                    (0.14, 0.009, 0.063, 0.08),
+                    (0.224, 0.001, 0.064, 0.073),
+                    (0.338, -0.008, 0.081, 0.089),
+                    (knee + 0.02, 0, 0.072, 0.081),
+                ]
+            ],
+        )
+        boot.loft(
+            [brass, plate, shade],
+            [
+                (x, y, d, r * w, l * w)
+                for y, d, r, l in [
+                    (0.031, 0.15, 0.074, 0.077),
+                    (0.037, 0.15, 0.077, 0.077),
+                    (0.068, 0.139, 0.073, 0.076),
+                    (0.086, 0.121, 0.057, 0.058),
+                ]
+            ],
+        )
+        for y in [0.134, 0.159, 0.324, knee - 0.074]:
+            r = (0.076 if y < 0.22 else 0.087) * w
+            boot.loft(
+                [russet, hide],
+                [
+                    (x, y, 0, r, r + 0.008),
+                    (x, y + 0.006, 0, r + 0.002, r + 0.012),
+                    (x, y + 0.021, 0, r, r + 0.008),
+                ],
+            )
+            boot.ball(brass, x + s * r, y + 0.011, 0.021, 0.008, 0.014, 0.017)
+        boot.thread(
+            silver if k.name == "vara" else gold,
+            [(x, 0.18, 0.077 * w), (x, 0.26, 0.086 * w), (x, knee - 0.052, 0.097 * w)],
+            [0.005, 0.011, 0.005],
+        )
+    boot.ball(plate, x, knee, 0.079 * w, 0.081 * w, 0.079 * w, 0.062 * w, 12)
+    boot.jewel(x, knee + 0.006, 0.138 * w, 0.023 * w, k.gem)
+
+
+def tail(h):
+    k = h.k
+    tail = Part(k, "Tail", (0, 0.82, 0), h)
+    fluke = Part(k, "Fluke", (0, 0.234, -0.628), tail)
+    # Parallel elliptical sections turn from hips to the horizontal peduncle.
+    path = [
+        (0.85, 0, 0.172),
+        (0.749, -0.016, 0.179),
+        (0.661, -0.026, 0.163),
+        (0.557, -0.042, 0.143),
+        (0.451, -0.068, 0.122),
+        (0.364, -0.133, 0.107),
+        (0.296, -0.216, 0.084),
+        (0.258, -0.327, 0.061),
+        (0.235, -0.441, 0.047),
+        (0.233, -0.562, 0.044),
+        (0.234, -0.67, 0.049),
+    ]
+
+    def section(i, a, scale=1):
+        y, z, r = path[i]
+        axis = V((0, y, z))
+        before = path[max(0, i - 1)]
+        after = path[min(len(path) - 1, i + 1)]
+        normal = V((0, after[1] - before[1], before[0] - after[0])).normalized()
+        return axis + (right * sin(a) + normal * cos(a) * 0.849) * r * scale
+
+    for i in range(10):
+        for j in range(26):
+            a = tau * j / 26
+            b = tau * (j + 1) / 26
+            c = k.main if cos(a) < 0.35 else k.trim if cos(a) < 0.82 else k.skin
+            tail.face(
+                c, section(i, a), section(i + 1, a), section(i + 1, b), section(i, b)
+            )
+    for i in range(6):
+        for j in range(22):
+            a = tau * (j + 0.5 * (i % 2)) / 22
+            p = section(i, a, 1.012)
+            q = section(i + 1, a, 1.05)
+            n = (p - V((0, *path[i][:2]))).normalized()
+            tail.petal(
+                p, q, path[i][2] * 0.136, k.trim if j % 4 else k.gem, None, n, 0.004
+            )
+    for s in [-1, 1]:
+        for j in range(7):
+            tail.petal(
+                (s * 0.101, 0.608 - 0.042 * j, -0.051 - 0.012 * j),
+                (s * (0.207 + 0.037 * cos(j)), 0.283 - 0.024 * j, -0.224),
+                0.023,
+                k.trim if j % 2 else k.dark,
+                k.gem,
+                right * s,
+            )
+        tips = []
+        base = V((s * 0.009, 0.231, -0.6))
+        fluke.ball(k.main, 0, 0.234, -0.636, 0.063, 0.058, 0.096)
+        for j in range(10):
+            t = j / 9
+            tip = V(
+                (
+                    s * (0.317 - 0.292 * t),
+                    0.42 - 0.159 * t + 0.028 * sin(pi * t),
+                    -0.925 + 0.105 * sin(t * pi) + 0.073 * t,
+                )
+            )
+            bend = base.lerp(tip, 0.49) + V((s * 0.052, -0.021, 0))
+            fluke.sweep(
+                k.gem if j in [0, 9] else k.trim,
+                [base, bend, tip],
+                [0.014, 0.009, 0.001],
+                5,
+            )
+            if tips:
+                previous, last = tips[-1]
+                fluke.face(k.main, base, bend, previous)
+                fluke.face(
+                    k.dark if j in [2, 3, 9] else k.trim, bend, tip, last, previous
+                )
+            tips.append((bend, tip))
+
+
+def build(k):
+    kit.rng.seed(15 + sum(map(ord, k.name)))
+    rng.seed(56 + sum(map(ord, k.name)))
+    setup_materials(k)
+    h = Part(k, "Traveler", (0, 0, 0))
+    sculpt(h)
+    coat(h)
+    mantle(h)
+    for s, side in [(-1, "L"), (1, "R")]:
+        arms(h, s, side)
+        if k.name != "fenn":
+            legs(h, s, side)
+    if k.name == "fenn":
+        tail(h)
+    for obj in kit.parts:
+        obj.build()
+    print(k.name, sum(len(p.vertices) for p in kit.parts), "vertices")
+    bpy.ops.export_scene.gltf(
+        filepath=str(kit.OUT / (k.name + ".glb")),
+        export_format="GLB",
+        export_yup=True,
+        export_animations=False,
+        export_vertex_color="ACTIVE",
+    )
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+    kit.parts.clear()
+
+
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    selected = os.environ.get("KIN_ONLY", "")
+    for lineage in kin:
+        if not selected or lineage.name in selected.split(","):
+            build(lineage)

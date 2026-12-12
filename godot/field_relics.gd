@@ -4,11 +4,36 @@ const KIT := preload("res://assets/relics.glb")
 const IN_HAND := {"Tank": "Stonecut", "DPS": "Starfall", "Healer": "Linden"}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
 
+const WORN := {
+	"Cloth": preload("res://portraits/Cloth.png"),
+	"Leather": preload("res://portraits/Leather.png"),
+	"Linden": preload("res://portraits/Linden.png"),
+	"Mail": preload("res://portraits/Mail.png"),
+	"Plate": preload("res://portraits/Plate.png"),
+	"Smolder": preload("res://portraits/Smolder.png"),
+	"Springtide": preload("res://portraits/Springtide.png"),
+	"Starfall": preload("res://portraits/Starfall.png"),
+	"Stonecut": preload("res://portraits/Stonecut.png"),
+	"Sunrise": preload("res://portraits/Sunrise.png"),
+}
+
 static var library := {}
 var hand := MeshInstance3D.new()
 var charm := MeshInstance3D.new()
 var caster := false
 var _swing := 0.0
+
+
+static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
+	var key := ""
+	match item.get("slot", ""):
+		"body":
+			key = item.get("armor_type", "")
+		"main_hand":
+			key = IN_HAND.get(item.get("role", ""), "")
+		"charm":
+			key = MEDALS.get(item.get("role", ""), "")
+	return WORN.get(key, fallback)
 
 
 func setup(body: Node3D) -> void:

@@ -72,16 +72,17 @@ const CRESTS := [
 	preload("res://icons/ember.svg"),
 	preload("res://icons/sage.svg")
 ]
+const RELICS := preload("res://field_relics.gd")
 const PORTRAITS := {
-	"alden": CRESTS[0],
-	"rook": CRESTS[1],
-	"mira": CRESTS[2],
-	"brin": preload("res://icons/brin.svg"),
-	"kest": preload("res://icons/kest.svg"),
-	"fenn": preload("res://icons/fenn.svg"),
-	"vara": preload("res://icons/vara.svg"),
-	"oren": preload("res://icons/oren.svg"),
-	"sol": preload("res://icons/sol.svg"),
+	"alden": preload("res://portraits/alden.png"),
+	"rook": preload("res://portraits/rook.png"),
+	"mira": preload("res://portraits/mira.png"),
+	"brin": preload("res://portraits/brin.png"),
+	"kest": preload("res://portraits/kest.png"),
+	"fenn": preload("res://portraits/fenn.png"),
+	"vara": preload("res://portraits/vara.png"),
+	"oren": preload("res://portraits/oren.png"),
+	"sol": preload("res://portraits/sol.png"),
 }
 const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
@@ -358,7 +359,7 @@ func _gain(data: Dictionary) -> void:
 			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your satchel"
 		)
 		_notice(
-			ART.get(feature.icon, ART.bag),
+			RELICS.gear_icon(feature, ART.get(feature.icon, ART.bag)),
 			"   ·   ".join(names),
 			rank if rank else caption,
 			Color(RARITY.get(rarity, "eee5d0"))
@@ -372,7 +373,7 @@ func _gain(data: Dictionary) -> void:
 	for q in data.get("quests", []) if data.get("quests") else []:
 		if q.done and pending.has(q.id):
 			_notice(
-				ART.get(feature.get("icon", ""), ART.charm),
+				RELICS.gear_icon(feature, ART.get(feature.get("icon", ""), ART.charm)),
 				"Complete   ·   " + q.name,
 				q.reward if names.is_empty() else "   ·   ".join(names)
 			)

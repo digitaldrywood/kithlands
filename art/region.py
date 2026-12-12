@@ -211,8 +211,123 @@ def flower(c):
         stem = radial(2.4 * i) * u(0.11, 0.31)
         tip = stem + up * u(0.42, 0.82)
         shaft(stem - up * 0.03, tip, 0.014, "769152", 3)
-        for j in range(6):
-            gem(tip - up * j * 0.05 + radial(j * 2.39) * 0.04, 0.047, 0.061, c, 4)
+        if c == "d490b3":
+            # Tubular foxglove blooms, opening at the lip and drooping from the stalk.
+            for j in range(4):
+                axis = radial(j * 2.39)
+                p = tip - up * j * 0.059
+                center = p + axis * 0.081 - up * 0.028
+                rim = [
+                    center
+                    + (axis.cross(up) * cos(a * tau / 5) + up * sin(a * tau / 5))
+                    * 0.034
+                    for a in range(5)
+                ]
+                for k in range(5):
+                    face(c if k % 2 else "a86691", p, rim[k - 1], rim[k])
+                    face("73416b", center - axis * 0.023, rim[k], rim[k - 1])
+        else:
+            gem(tip, 0.033, 0.026, "d18b34", 5)
+            for k in range(7):
+                axis = radial(k * tau / 7)
+                blade(tip, axis * 0.088 + up * 0.018, up.cross(axis) * 0.029, c)
+        for k in range(4):
+            axis = radial(i * 2.39 + k * 2.41)
+            blade(
+                stem + up * (0.063 + 0.07 * k),
+                axis * 0.117 + up * 0.06,
+                axis.cross(up) * 0.035,
+                "628d48",
+            )
+
+
+def company_standard():
+    # Folds and embroidery share one function so the riverbird follows the cloth.
+    def weave(x, t):
+        motion = 0.074 * sin(14 * x + 2 * t) + 0.028 * sin(36 * x - t * 3.4)
+        return V(
+            (
+                x + 0.083 * t * t,
+                2.313 - t * (1.219 + 0.298 * (1 - abs(x) / 0.608)),
+                0.139 + motion * (0.27 + 0.73 * t) + 0.094 * sin(4 * t),
+            )
+        )
+
+    shaft((0, -0.071, 0), (0, 2.804, 0), 0.091, umber, 12, 0.063)
+    for y, r, h, c in [
+        (0.0, 0.281, 0.079, steel),
+        (0.079, 0.211, 0.073, brass),
+        (0.148, 0.165, 0.081, dark),
+        (0.22, 0.129, 0.062, brass),
+        (0.281, 0.102, 0.298, "6c4329"),
+        (0.58, 0.118, 0.043, brass),
+        (0.68, 0.095, 0.054, steel),
+        (2.495, 0.11, 0.052, brass),
+        (2.552, 0.101, 0.092, steel),
+        (2.647, 0.144, 0.04, brass),
+    ]:
+        shaft((0, y, 0), (0, y + h, 0), r, c, 12)
+    for i in range(8):
+        axis = radial(tau * i / 8)
+        shaft(
+            axis * 0.196 + up * 0.102,
+            axis * 0.092 + up * 0.39,
+            0.032,
+            "92603e",
+            6,
+            0.019,
+        )
+    shaft((-0.817, 2.391, 0.037), (0.817, 2.391, 0.037), 0.042, brass, 10)
+    for sign in (-1, 1):
+        x = 0.731 * sign
+        gem((x, 2.391, 0.037), 0.084, 0.087, brass)
+        shaft((x, 2.367, 0.051), (x, 1.941, 0.101), 0.011, brass, 5)
+        shaft((x, 1.948, 0.101), (x, 1.721, 0.111), 0.024, "934a34", 9, 0.066)
+        gem((x, 1.923, 0.107), 0.049, 0.048, brass)
+        shaft((0, 2.73, 0), (x, 2.391, 0.037), 0.014, brass, 6)
+    gem((0, 2.834, 0), 0.147, 0.239, brass, 8)
+    gem((0, 2.832, 0.084), 0.079, 0.142, "65bfc7", 7)
+    for i in range(7):
+        x = (i - 3) * 0.181
+        shaft((x, 2.394, 0.039), weave(x, 0.065), 0.031, "694534", 7)
+        gem(weave(x, 0.055) + V((0, 0, 0.031)), 0.025, 0.027, brass)
+    for j in range(28):
+        x = -0.609 + j * 0.0435
+        for k in range(22):
+            a, b = k / 22, (k + 1) / 22
+            c = "1d4579" if sin(x * 14 + a * 1.911) > 0.19 else "234f8a"
+            if k in (1, 20) or j in (1, 26):
+                c = "e7ad57"
+            elif k in (0, 21) or j in (0, 27):
+                c = "241b36"
+            face(
+                c, weave(x, a), weave(x, b), weave(x + 0.0435, b), weave(x + 0.0435, a)
+            )
+
+    def embroider(c, a, b, d, depth=3):
+        if depth == 0:
+            face(c, *(weave(x, t) + V((0, 0, 0.019)) for x, t in (a, b, d)))
+            return
+        ab, bd, ad = (a + b) * 0.5, (b + d) * 0.5, (a + d) * 0.5
+        for tri in ((a, ab, ad), (ab, b, bd), (ad, bd, d), (ab, bd, ad)):
+            embroider(c, *tri, depth - 1)
+
+    for sign in (-1, 1):
+        for j in range(5):
+            x = sign * (0.48 - 0.059 * j)
+            y = 0.183 + 0.093 * j
+            embroider(
+                "edb95b" if j % 2 else "f9d788",
+                V((sign * 0.056, 0.394 + j * 0.066)),
+                V((x, y)),
+                V((x - 0.108 * sign, y + 0.139)),
+            )
+        embroider("edbe68", V((0.094 * sign, 0.444)), V((0, 0.224)), V((0, 0.798)))
+    gem(weave(0, 0.422) + V((0, 0, 0.045)), 0.047, 0.072, "9ae8d9")
+    for dx in (-0.437, 0, 0.437):
+        p = weave(dx, 1)
+        shaft(p, p - up * 0.12, 0.012, brass, 5)
+        gem(p - up * 0.135, 0.032, 0.052, brass)
 
 
 def maple(colors):
@@ -507,14 +622,7 @@ def props():
         shaft(p, t, 0.124, c, 5, 0.088)
         gem(t, 0.088, 0.15, c)
     bake("Ore")
-    shaft((0, 0, 0), (0, 2.72, 0), 0.085, umber, 8)
-    shaft((-0.77, 2.37, 0), (0.77, 2.37, 0), 0.063, brass, 6)
-    box((0, 1.75, 0.08), (1.11, 1.21, 0.046), "214d83")
-    for s in [-1, 1]:
-        box((s * 0.51, 1.75, 0.12), (0.063, 1.2, 0.053), brass)
-        box((s * 0.17, 1.86, 0.137), (0.39, 0.10, 0.057), brass, 0, s * 0.47)
-    gem((0, 1.62, 0.13), 0.13, 0.29, brass)
-    gem((0, 2.85, 0), 0.15, 0.26, warm)
+    company_standard()
     bake("Banner")
     for i in range(11):
         p = radial(i * tau / 11) * 0.45
@@ -546,8 +654,21 @@ def props():
     for j in range(8):
         p = V((u(-0.42, 0.42), 0, u(-0.42, 0.42)))
         q = p + up * u(0.13, 0.27)
-        shaft(p, q, 0.047, "dfc392", 5)
-        shaft(q, q + up * 0.113, 0.153, "c84d39", 7, 0.062)
+        shaft(p, q, 0.048, "e6c997", 7, 0.029)
+        shaft(q - up * 0.075, q - up * 0.049, 0.035, "ac8260", 8, 0.063)
+        # Gills, rolled cap margins and dappled crown.
+        shaft(q - up * 0.023, q, 0.059, "dab58c", 10, 0.151)
+        shaft(q, q + up * 0.032, 0.151, "a33a2b", 10, 0.144)
+        shaft(q + up * 0.032, q + up * 0.093, 0.144, "c95137", 10, 0.098)
+        shaft(q + up * 0.093, q + up * 0.119, 0.098, "d76f41", 10, 0.039)
+        for k in range(5):
+            gem(
+                q + radial(tau * k / 5 + j) * 0.091 + up * 0.095,
+                0.017,
+                0.008,
+                "eed2a5",
+                5,
+            )
     bake("Shrooms")
     for j in range(4):
         h = 0.71 * j

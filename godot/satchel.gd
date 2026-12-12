@@ -566,7 +566,7 @@ func _art(e: Dictionary) -> Texture2D:
 		return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
 	if page == "craft":
 		return ART.get(e.get("icon", ""), ART.gem)
-	return ART.get(e.get("icon", ""), ART.bag)
+	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))
 
 
 func _color(e: Dictionary) -> Color:
