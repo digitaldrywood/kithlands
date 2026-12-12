@@ -12,6 +12,9 @@ const REEF := [1, 5, 0, 4, 2, 3]
 const RIDGE := [4, 2, 0, 3, 1, 5]
 const HALL := [3, 0, 1, 5, 4, 2]
 const NIGHT := [5, 1, 4, 2, 0, 3]
+const INDEX := "res://world_index.json"
+var pack: HTTPRequest
+var opening: AudioStreamPlayer
 var arrangement := AudioStreamSynchronized.new()
 var intensity := 0
 var levels := Vector3.ZERO
@@ -27,19 +30,47 @@ var _elapsed := 0.
 func _ready() -> void:
 	bus = &"Music"
 	playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	if OS.has_feature("web") and FileAccess.file_exists(INDEX):
+		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(INDEX))
+		if index.has("score"):
+			pack = preload("res://score_pack.gd").new()
+			pack.entry = index.score
+			add_child(pack)
+			opening = AudioStreamPlayer.new()
+			opening.bus = bus
+			opening.playback_type = playback_type
+			opening.stream = load("res://audio/reeds.ogg")
+			opening.stream.loop = true
+			opening.volume_db = linear_to_db(.66)
+			add_child(opening)
+			opening.play()
+			return
+	start_score({})
+
+
+func start_score(layers: Dictionary) -> void:
+	pack = null
 	arrangement.stream_count = PARTS.size()
 	for i in PARTS.size():
-		var part: AudioStreamOggVorbis = load("res://audio/" + PARTS[i] + ".ogg")
+		var part: AudioStreamOggVorbis = layers.get(PARTS[i])
+		if not part:
+			part = load("res://audio/" + PARTS[i] + ".ogg")
 		part.loop = true
 		arrangement.set_sync_stream(i, part)
 		arrangement.set_sync_stream_volume(i, -80)
 	stream = arrangement
-	play()
+	play(opening.get_playback_position() if opening else 0.)
+	if opening:
+		var fade := create_tween()
+		fade.tween_property(opening, "volume_linear", 0., 1.2)
+		fade.tween_callback(opening.queue_free)
 
 
 func follow(
 	data: Dictionary, _leader: Vector2, zone: String = "", weather: int = 0, sheltered := false
 ) -> void:
+	if pack:
+		pack.fetch()
 	if sheltered:
 		_route = HALL
 	elif weather == 2 and zone not in ["vault", "court"]:
@@ -63,6 +94,8 @@ func follow(
 
 
 func _process(delta: float) -> void:
+	if pack:
+		return
 	volume_db = move_toward(volume_db, -4.5 if reading else 0., delta * 8.)
 	_elapsed += delta
 	movement = _route[floori(_elapsed / 60.) % _route.size()]

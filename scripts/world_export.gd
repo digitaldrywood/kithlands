@@ -183,6 +183,28 @@ func build() -> Dictionary:
 	return index
 
 
+# Keep the opening movement in the base game. Remaining layers load
+# together so combat changes never wait for individual instruments.
+func _score() -> Dictionary:
+	var zip := ZIPPacker.new()
+	var path := cache + "score.zip"
+	check(zip.open(path) == OK, path)
+	for name_id in preload("res://field_score.gd").PARTS.slice(1):
+		var file: String = name_id + ".ogg"
+		var data := FileAccess.get_file_as_bytes("res://audio/" + file)
+		check(not data.is_empty(), file)
+		check(zip.start_file(file, ARCHIVE_MODE, ARCHIVE_DATE) == OK, file)
+		check(zip.write_file(data) == OK, file)
+		check(zip.close_file() == OK, file)
+	check(zip.close() == OK, path)
+	var hash_key := FileAccess.get_sha256(path)
+	var dest := output + hash_key + ".zip"
+	check(DirAccess.copy_absolute(path, dest) == OK, dest)
+	var size := FileAccess.open(dest, FileAccess.READ).get_length()
+	print("Pack score ", size, " bytes")
+	return {"hash": hash_key, "bytes": size}
+
+
 func valid(index: Dictionary) -> bool:
 	if not FileAccess.file_exists(cache + "origin_base.scn") or index.size() != GROUPS.size() + 1:
 		return false
@@ -234,5 +256,6 @@ func _initialize() -> void:
 	for entry in previous.values():
 		entry.bytes = int(entry.bytes)
 	var index_file := FileAccess.open("res://world_index.json", FileAccess.WRITE)
+	previous.score = _score()
 	index_file.store_string(JSON.stringify(previous))
 	quit(int(failed))

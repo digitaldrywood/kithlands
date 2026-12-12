@@ -41,3 +41,30 @@ A live Metal run on an M1 Max with Godot 4.7.2 recorded two-channel RMS levels o
 A separate live Chrome profile at 1280×720 measured −27.8 dBFS RMS in the field, silence with V and −28.0 after unmuting. An AnalyserNode measured the signal immediately before the Web Audio destination. These signal measurements do not estimate speaker loudness. Local QA used `client/tmp/remix-1797045546190-mac.log` and `client/tmp/remix-1797045546190-grid-1797045639677.jpg`.
 
 The second set of three movements added 1,057,630 bytes to the compressed browser pack (37,825,086 to 38,882,716). Chrome at 1280×720 measured −27.4 dBFS in the field, silence on V and −26.7 on resume in `client/tmp/cantata-1797049295851/soundQA-1797049329420.log`. On a Mac, six consecutive changes of scene on the Music bus measured −29.6, −28.5, −26.4, −25.1, −28.8 and −27.9 dBFS respectively in score order. See `client/tmp/highlands-1797049093257/six-check.log`. Each window was about a third of a second, 2.9 seconds after changing location. These are samples of actual playback, not integrated loudness measurements.
+
+## Web music delivery
+
+With world packs enabled, the opening movement ships in the base pack.
+The other seven Ogg files share a content-addressed ZIP. The first
+field snapshot starts the opening loop and requests the remaining parts.
+A failed fetch leaves movement and the opening loop running. Retries back
+off from three seconds to one minute. Only a matching SHA-256 permits
+decoding through [ZIPReader](https://docs.godotengine.org/en/stable/classes/class_zipreader.html)
+and [AudioStreamOggVorbis](https://docs.godotengine.org/en/stable/classes/class_audiostreamoggvorbis.html).
+The synchronized player starts at the current phrase and fades the
+opening player out. Mac and unpacked web builds use bundled imports.
+
+When changing PARTS in field_score.gd, update the exclude_filter in
+scripts/expedition.command for the seven deferred tracks. On a fresh
+browser profile, block the first request to the score hash in
+world_index.json. Confirm field controls still work, audio returns on
+retry, and a reload uses the local score with no second transfer.
+
+Chrome test on 12 December 2026 measured −27.2 dBFS after a simulated
+503, −31.1 in the field and −30.0 after reloading. The Web Audio analyser
+measured the combined output. No music request occurred in the creator.
+Both field loads reported eight ready layers. The seven-track ZIP was
+2,470,190 bytes. The compressed base PCK fell from 33,503,661 to 31,222,586
+bytes between the landmark and concerto builds. Other changes between
+builds include the expanded civilian rig. The total transfer includes
+the score when entering the field.
