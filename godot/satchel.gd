@@ -131,6 +131,7 @@ func _ready() -> void:
 	lore.meta_clicked.connect(notebook.follow.bind(self))
 	lore.meta_clicked.connect(HOUSE.follow_link.bind(self))
 	lore.meta_clicked.connect(FELLOW.follow_link.bind(self))
+	lore.meta_clicked.connect(Journal.direct_crew.bind(self))
 	lore.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)

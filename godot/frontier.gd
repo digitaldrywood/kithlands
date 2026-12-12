@@ -48,8 +48,6 @@ var _soil: Array[Color] = []
 var _roads: Array[Color] = []
 var _focus: Node3D
 var _initialized := false
-var _escort_last := Vector3.ZERO
-var _escort_heading := Vector3.RIGHT
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
@@ -158,15 +156,6 @@ func follow(point: Vector3) -> void:
 		if not saved.is_empty() and not _progress.get("escort", "").is_empty()
 		else ""
 	)
-	var direction := point - _escort_last
-	if direction.length_squared() > 0.000004 and direction.length_squared() < 9:
-		var yaw := lerp_angle(
-			atan2(_escort_heading.x, _escort_heading.z),
-			atan2(direction.x, direction.z),
-			1 - exp(-get_process_delta_time() * 7.1)
-		)
-		_escort_heading = Vector3(sin(yaw), 0, cos(yaw))
-	_escort_last = point
 	var walking: Node3D
 	var facing := 0.0
 	for uid in ["cf03", "cf07", "cf11"]:
@@ -175,7 +164,8 @@ func follow(point: Vector3) -> void:
 		var crew: Dictionary = _markers[uid]
 		var actor: Dictionary = crew.actor
 		if uid == escort:
-			var dest := point - _escort_heading * 2.24 + _escort_heading.cross(Vector3.UP) * 1.04
+			var route: Dictionary = _progress.get("crew", {})
+			var dest := Vector3(route.get("x", point.x), point.y, route.get("z", point.z))
 			var leader: Node3D = actor.rig
 			if leader.position.distance_squared_to(dest) > 64:
 				leader.position = dest

@@ -216,10 +216,40 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	book._alternate("pin:auto" if pinned else "pin:" + e.id, "Unpin" if pinned else "Pin quest")
 
 
+static func direct_crew(meta: Variant, book) -> void:
+	if str(meta).begins_with("frontier:crew:"):
+		book.ordered.emit(str(meta))
+
+
+static func _duty(e: Dictionary, lines: PackedStringArray) -> void:
+	var c: Dictionary = e.crew
+	var carry := "Bring back " + str(c.supply)
+	var aid := "%s  ·  −%d damage within 6 m" % [c.title, c.relief]
+	var current := carry if c.hauling else aid
+	lines.append("[color=#a8dcb3]%s[/color]" % current)
+	if c.committed:
+		return
+	var mode := "aid" if c.hauling else "haul"
+	lines.append(
+		(
+			"[url=frontier:crew:%s:%s][color=#91dbef]Choose %s[/color][/url]"
+			% [mode, e.next_site, aid if c.hauling else carry]
+		)
+	)
+	lines.append("Choose before the patrol spots you.")
+
+
 static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
 	if e.get("escort", ""):
-		lines.append("[color=#8de0b2]Escort[/color]   " + e.escort)
+		lines.append(
+			(
+				"[color=#8de0b2]Escort[/color]   %s   ·   %.1f m"
+				% [e.escort, e.get("crew", {}).get("range", 0)]
+			)
+		)
+		if e.get("crew"):
+			_duty(e, lines)
 	lines.append(e.description)
 	if e.reward:
 		lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)

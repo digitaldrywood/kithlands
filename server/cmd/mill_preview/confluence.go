@@ -12,6 +12,8 @@ import (
 )
 
 type frontierStep struct {
+	Assist, Cargo                                       string
+	Relief                                              int
 	Spawn                                               []string
 	ID, Objective, Text, Patrol, Enemy, Rescue, Salvage string
 	Wardens                                             []string
@@ -28,6 +30,7 @@ type rescuePlan struct {
 	Stages      []frontierStep
 }
 type rescueState struct {
+	Follower  crewPlace
 	Reckoning bool
 	Clears    int
 	Index     int
@@ -36,23 +39,24 @@ type rescueState struct {
 	Secured   map[string]bool
 }
 type rescueView struct {
-	NextExpedition bool     `json:"next_expedition,omitempty"`
-	Active         bool     `json:"active"`
-	Available      bool     `json:"available"`
-	Done           bool     `json:"done"`
-	Stage          int      `json:"stage"`
-	Rescued        []string `json:"rescued"`
-	Repaired       []string `json:"repaired"`
-	Escort         string   `json:"escort"`
-	Checkpoint     string   `json:"checkpoint"`
-	NextSite       string   `json:"next_site"`
-	Name           string   `json:"name"`
-	Description    string   `json:"description"`
-	Objective      string   `json:"objective"`
-	Reward         string   `json:"reward"`
-	Progress       string   `json:"progress"`
-	Action         string   `json:"action"`
-	Label          string   `json:"label"`
+	Crew           *crewDuty `json:"crew,omitempty"`
+	NextExpedition bool      `json:"next_expedition,omitempty"`
+	Active         bool      `json:"active"`
+	Available      bool      `json:"available"`
+	Done           bool      `json:"done"`
+	Stage          int       `json:"stage"`
+	Rescued        []string  `json:"rescued"`
+	Repaired       []string  `json:"repaired"`
+	Escort         string    `json:"escort"`
+	Checkpoint     string    `json:"checkpoint"`
+	NextSite       string    `json:"next_site"`
+	Name           string    `json:"name"`
+	Description    string    `json:"description"`
+	Objective      string    `json:"objective"`
+	Reward         string    `json:"reward"`
+	Progress       string    `json:"progress"`
+	Action         string    `json:"action"`
+	Label          string    `json:"label"`
 }
 
 // Only the patrols confronting the current expedition objective are live.
@@ -76,6 +80,9 @@ func (f *fieldSession) initConfluence(dir string) error {
 	for stageIndex, s := range f.rescue.Stages {
 		if f.place(s.ID).Kind != "frontier" || s.Objective == "" {
 			return fmt.Errorf("missing Confluence stage %q", s.ID)
+		}
+		if s.Escort && (f.material(s.Cargo).ID == "" || s.Assist == "" || s.Relief < 1 || s.Patrol == "") {
+			return fmt.Errorf("invalid escort %s", s.ID)
 		}
 		if s.Patrol == "" {
 			continue
@@ -150,6 +157,10 @@ func (f *fieldSession) deployFrontier() {
 	}
 }
 func (f *fieldSession) frontierAction(action string) {
+	if strings.HasPrefix(action, "frontier:crew:") {
+		f.directCrew(action)
+		return
+	}
 	if action == "frontier:leave" && f.Rescue.Active {
 		for _, e := range f.Foes {
 			if e.Chasing {
@@ -180,6 +191,7 @@ func (f *fieldSession) frontierAction(action string) {
 	f.Progress.Message = f.archiveObjective(f.frontierStage())
 }
 func (f *fieldSession) exitFrontier() {
+	f.Rescue.Follower = crewPlace{}
 	f.Rescue.Active = false
 	f.Rescue.Channel = 0
 	f.deployFrontier()
@@ -233,6 +245,10 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.engage(id)
 		return true
 	}
+	if goal.Escort && f.Rescue.Follower.Stage == goal.ID && (f.Rescue.Follower.dist(s.point) > 5 || !f.mesh.clear(f.Rescue.Follower.point, s.point)) {
+		f.Progress.Message = "Wait for your escort to arrive."
+		return true
+	}
 	if goal.Seconds > 0 {
 		f.Rescue.Channel = goal.Seconds
 		f.Progress.Message = f.archiveObjective(goal)
@@ -242,6 +258,9 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 	return true
 }
 func (f *fieldSession) frontierTick(dt float64) {
+	if f.Rescue.Active {
+		f.walkCrew(dt)
+	}
 	if f.Rescue.Channel <= 0 {
 		return
 	}
@@ -292,6 +311,12 @@ func (f *fieldSession) advanceFrontier() {
 	} else {
 		f.deployFrontier()
 		f.Progress.Message = s.Text
+		if s.Escort && f.Marks["haul:"+s.ID] > 0 {
+			f.give(s.Cargo, 1)
+			prize := f.material(s.Cargo).Name
+			f.receipt(s.Objective, 0, 0, prize)
+			f.Progress.Message += " • " + prize
+		}
 	}
 	f.dirty = true
 }
@@ -331,6 +356,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	case r.Active:
 		if s.Escort {
 			r.Escort = escort
+			r.Crew = f.crewDuty(s)
 		}
 		if !f.Rescue.Reckoning {
 			r.Objective = f.archiveObjective(s)

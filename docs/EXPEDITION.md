@@ -83,6 +83,10 @@ and protect it from sale and salvage.
 7. After the Queen, return to camp with all three roles. Press J and choose
    Crownwater Rescue. Track the signals, escort three crews, recover parts
    and repair the bridge. Defeat both wardens to break the Archivist’s shield.
+   On escort legs open J before the patrol notices you. Your crew reduces
+   damage to allies within six metres and in sight. You can switch to hauling
+   supplies instead. Orders lock on engagement and persist through reloads.
+   Bring the crew within five metres of the destination to complete the leg.
    Finish the compass and bring it home for permanent mana recovery.
 
 Use L for the Almanac. Review the local forecast, wait for a time of day
@@ -162,7 +166,7 @@ one-time sampler warning without an identified missing texture.
    Tune the hardest party combinations and reduce repetitive travel.
 2. Improve close combat readability when a large enemy covers the party.
    Add authored cover and collision for smaller props, more enemy families,
-   branching side routes and escort decisions. Escort movement is cosmetic.
+   branching side routes and additional escort decisions.
 3. Test on physical Android tablets. Profile touch targeting, sustained
    frame time, memory and WebGL startup. Check distribution on a second Mac
    without the development tools installed.

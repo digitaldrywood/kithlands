@@ -507,7 +507,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if f.Home != nil {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
-	amount := max(1, power-(m.ArmorAbsorb+armor)/3)
+	amount := max(1, power-(m.ArmorAbsorb+armor)/3-f.crewCover(e, victim))
 	if heavy {
 		amount *= 2
 	}

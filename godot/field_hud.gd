@@ -859,7 +859,13 @@ func _guide() -> void:
 		route.draw_tutor(self)
 		return
 	var hint := PackedStringArray()
-	if _frontier_active() and not foe:
+	if _frontier_active() and info.frontier.get("crew"):
+		var crew: Dictionary = info.frontier.crew
+		hint.append("%s   ·   %.1f m" % [info.frontier.escort, crew.range])
+		hint.append("Hauling " + crew.supply if crew.hauling else "Protection within 6 m")
+		if not crew.committed:
+			hint.append("Journal   ·   Choose escort duty" if touch else "J   Choose escort duty")
+	elif _frontier_active() and not foe:
 		var id: String = info.frontier.next_site
 		if sites.has(id):
 			hint.append(sites[id].name)
