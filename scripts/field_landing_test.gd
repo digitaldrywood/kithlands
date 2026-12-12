@@ -13,6 +13,14 @@ const KINDS := [
 	"reef_mantis",
 	"kiln_newt"
 ]
+# A single planted foot can hide a hovering chest or jaw.
+const REST_CONTACTS := {
+	"lockjaw": ["Beast", "Jaw", "ForeL", "ForeR", "HindL", "HindR", "Scull0", "Scull1"],
+	"tollkeeper":
+	[
+		"Beast", "PincerL", "PincerR", "Stilt0L", "Stilt0R", "Stilt1L", "Stilt1R", "Stilt2L", "Stilt2R"
+	]
+}
 var failures := 0
 var max_error := 0.
 var max_rest := 0.
@@ -107,6 +115,8 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			and (actor.kind in ["bat", "boss", "archivist"] or (actor.kind == "slime" and moving))
 		):
 			continue
+		var contacts: Array = REST_CONTACTS.get(actor.kind, []) if i == 17 else []
+		var checked := 0
 		var low := INF
 		for node in samples:
 			var xform: Transform3D = node.global_transform
@@ -116,6 +126,14 @@ func _land(actor: Node3D, slope: Vector2, recoil: bool, moving: bool) -> void:
 			for v: Vector3 in samples[node]:
 				depth = minf(depth, axis.dot(v))
 			low = minf(low, depth + floor_y)
+			if String(node.name) in contacts:
+				checked += 1
+				var gap := absf(depth + floor_y)
+				var limit := .006 if node == actor.body else .022
+				if gap > limit:
+					_fail("%s %s rest gap %.4f on %s" % [actor.kind, node.name, gap, slope])
+		if checked != contacts.size():
+			_fail(actor.kind + " missing landing contact")
 		if not is_finite(low):
 			_fail(actor.kind + " invalid floor gap")
 		if absf(low) > absf(worst):

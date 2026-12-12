@@ -506,7 +506,12 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_native.fall(buckle, trail, _slump)
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
-			end = Vector3(.015, -.11, -.04) if croc else Vector3(.06, .12, .04)
+			# Rock off the lead foot, then roll back onto the belly or shell.
+			end = (
+				Vector3(.008 - .12 * arc, -.34, -.002 - .11 * arc)
+				if croc
+				else Vector3(.012, .29, .001 + .077 * arc)
+			)
 			lift = -.012 if croc else -.137
 			dip = (.026 if croc else .136) * arc
 			_slump(body, Vector3.ZERO, buckle)

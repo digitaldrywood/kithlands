@@ -39,6 +39,10 @@ const TOUCH := {
 	},
 	"tollkeeper":
 	{
+		"Beast": [Vector3(-.243, -.375, -.044)],
+		"PincerL": [Vector3(-.222, -.254, .181), Vector3(-.341, -.064, .825)],
+		"PincerR": [Vector3(.250, -.264, .149), Vector3(.494, -.137, .590)],
+		"Stilt2L": [Vector3(-.613, -.518, -.501)],
 		"Stilt0L": [Vector3(-.685, -.518, .391)],
 		"Stilt1L": [Vector3(-.649, -.518, -.055)],
 		"Stilt1R": [Vector3(.657, -.518, -.062)],
@@ -46,6 +50,12 @@ const TOUCH := {
 	},
 	"lockjaw":
 	{
+		"Beast": [Vector3(0, -.34, .15)],
+		"Jaw": [Vector3(.120, -.074, .77), Vector3(.229, -.061, .662)],
+		"HindL": [Vector3(-.222, -.406, -.065), Vector3(-.406, -.415, -.061), Vector3(-.324, -.398, .140)],
+		"HindR": [Vector3(.240, -.415, -.061), Vector3(.388, -.415, -.055), Vector3(.324, -.398, .140)],
+		"Scull0": [Vector3(0, -.318, -.230)],
+		"Scull1": [Vector3(0, -.222, -.212)],
 		"ForeL": [Vector3(-.406, -.415, .127), Vector3(-.216, -.398, .302)],
 		"ForeR": [Vector3(.323, -.414, .088), Vector3(.24, -.415, .127), Vector3(.216, -.398, .302)]
 	},

@@ -70,3 +70,33 @@ fixture used the same setup with the viewport texture displayed in a
 512 px window. Headless Chrome with ANGLE Metal on localhost port 19758
 captured 30 frames without script, shader or page errors. A native
 Compatibility pass also exercised all ten bodies on level ground.
+
+## Guardian follow-through
+
+![Metal, original above and revised below](guardians.webp)
+
+The upper pair is the original fall. The lower pair shows Lockjaw
+rocking back before its snout rolls to the ground and the Tollkeeper
+folding its stilts in sequence before the pincers hit. These 23 frames
+run at 0.43× speed, sampled every 4% of the unchanged 860 ms duration.
+Same lighting and recoil setup as above on level ground, with a camera
+offset of (4.3, 2, 4.6) and 1.05 times studio size.
+
+![WebGL on a rising grade](guardians-web.webp)
+
+The WebGL stage uses a grade of 0.18778. Each pair of rows shows one
+guardian at 0, 30, 42, 54, 66 and 84% of the fall. All 12 Chrome ANGLE
+Metal captures were inspected on localhost port 19776. These are isolated
+rig studies with the actual field actors and dissolve shader. They do
+not measure live encounter frame rates.
+
+With the original pose on level ground at standard size, the lowest
+torso vertices rested 70 mm and 94 mm above the ground respectively.
+Checking the lowest vertex of the entire creature missed the issue
+because a single limb touched down. The revised poses put both torsos
+within 4 mm of the local plane across 24 cases. The landing test now
+requires each torso to stay within 6 mm at rest and checks individual
+feet, jaw, tail supports and pincers within 22 mm. The original whole
+mesh sweep across all ten families still measures a maximum of 22.16 mm
+in motion and 3.46 mm at rest. The landing, patrol, reactions, motion and
+contacts headless checks passed on Godot 4.7.2.

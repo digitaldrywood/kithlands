@@ -190,12 +190,12 @@ func _crab(body: Node3D, t: float, gait: float, hit: float, open: float, effort:
 func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 	if croc:
 		slump.call(_joints.Jaw, Vector3(.073, 0., 0.), trail)
-		slump.call(_joints.Snout, Vector3(.062, -.23, 0.), trail)
+		slump.call(_joints.Snout, Vector3(.17, -.65, -.42), trail)
 		for i in 3:
 			var wave := smoothstep(.12 * i, 1., trail)
 			slump.call(
 				_joints["Scull" + str(i)],
-				Vector3(.035, .14 + .1 * i + .25 * sin(PI * wave), 0.),
+				Vector3(.043, .14 + .1 * i + .25 * sin(PI * wave), 0.),
 				wave
 			)
 	else:
@@ -204,17 +204,19 @@ func fall(croc: bool, buckle: float, trail: float, slump: Callable) -> void:
 		var side := "L" if s < 0. else "R"
 		if croc:
 			slump.call(_joints["Crest" + side], Vector3(0., .22 * s, .82 * s), trail)
-			slump.call(_joints["Fore" + side], Vector3(.27, .56 * s, s * .32), buckle)
-			slump.call(_joints["Hind" + side], Vector3(-.19, -.29 * s, s * .39), buckle)
+			slump.call(_joints["Fore" + side], Vector3(.21, .64 * s, s * .43), buckle)
+			slump.call(
+				_joints["Hind" + side], Vector3(-.19, -.29 * s, s * .28), smoothstep(.23, 1., buckle)
+			)
 		else:
 			slump.call(_joints["Mandible" + side], Vector3(.31, .27 * s, .49 * s), trail)
 			slump.call(_joints["Eye" + side], Vector3(.47, .25 * s, .62 * s), buckle)
 			var drop := smoothstep(.21 if s == _lead else .0, 1., trail)
-			slump.call(_joints["Pincer" + side], Vector3(.23, -.15 * s, -.18 * s), drop)
-			slump.call(_joints["Claw" + side], Vector3(-.18 - .41 * sin(PI * drop), 0., 0.), drop)
+			slump.call(_joints["Pincer" + side], Vector3(.308, -.39 * s, -.04 * s), drop)
+			slump.call(_joints["Claw" + side], Vector3(.49 - .65 * sin(PI * drop), 0., 0.), drop)
 			for j in 3:
 				slump.call(
 					_joints["Stilt" + str(j) + side],
-					Vector3(.0, (j - 1) * s * .16, s * .27),
-					buckle
+					Vector3(.0, (j - 1) * s * .16, s * .31),
+					smoothstep(.14 * j + (.12 if s == _lead else 0.), 1., buckle)
 				)
