@@ -220,11 +220,16 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		return
 	relics.fit(equipped, role)
 	var armor: String = equipped.get("armor", "")
-	if armor != _armor or _bolt.is_empty():
-		_costume.dress(armor, _slim)
-		var depth: float = SMITH.CHEST.get(armor, .18)
-		var coat: Node3D = _costume.pieces.Coat
-		_crest.position = Vector3(.132, 1.415, depth + .017) * coat.scale + coat.position
+	var cut := _costume.coverage(equipment)
+	if armor != _armor or _bolt.is_empty() or cut != _costume.cut:
+		_costume.dress(armor, _slim, cut)
+	var depth: float = SMITH.CHEST.get(armor, .18)
+	var coat: Node3D = _costume.pieces.Coat
+	# The inset shield sits on the same side as the raised lapel seam.
+	if equipment.has("body"):
+		var grade := maxi(0, TINT.keys().find(equipment.body.get("rarity", "")))
+		depth += .009 + .002 * grade + (.008 if armor == "Plate" else 0.)
+	_crest.position = Vector3(.132, 1.415, depth + .017) * coat.scale + coat.position
 	_finish_materials(armor, equipment.get("body", {}))
 	relics.harness.fit(equipment, armor, role, TINT, Color(INLAY.get(role, INLAY.Tank)))
 	var rarity: String = equipped.get("wrists", "")
@@ -250,7 +255,7 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 # Keep the imported cloth, hide and steel textures. Local overrides prevent
 # one hero's equipment from recoloring the wardrobe shared by all actors.
 func _finish_materials(armor: String, chest: Dictionary) -> void:
-	var key := [armor, chest.get("set_name", ""), chest.get("rarity", "")]
+	var key := [armor, _costume.cut, chest.get("set_name", ""), chest.get("rarity", "")]
 	if _bolt == key:
 		return
 	_bolt = key
@@ -331,23 +336,47 @@ func _cuff(side: float, fabric: String) -> void:
 	var p := d * 0.165
 	var w := 0.081 if _slim else 0.117 if _strong else 0.102
 	if fabric == "Cloth":
-		for j in 7:
-			var edge := p + d * (.029 * j - .091)
-			var r := w * (1.13 - .041 * j)
-			_band(edge, edge + d * .033, r, r * .965, _cloth if j % 2 else Color("baa889"))
+		# Bias-cut cloth wraps, each folded edge catches a narrow highlight.
+		var turns := 4 + _grade
+		var span := .207 / turns
+		for j in turns:
+			var u := float(j) / turns
+			var edge := p + d * (.207 * u - .096)
+			var r := w * (1.13 - .29 * u)
+			var next := r - w * .29 / turns
+			_band(edge, edge + d * (span + .004), r, next, _cloth.lightened(.036 * (j % 2)))
+			var hem := j == 0 or j == turns - 1
+			var binding := _gold if hem else _cloth.darkened(.21)
+			_band(
+				edge,
+				edge + d * (.009 if hem else .004),
+				r + .001,
+				r + .003,
+				binding,
+				.14 if hem else .0
+			)
+		if _grade >= 2:
+			for sign_y: float in [-1., 1.]:
+				var foot := p + Vector3.RIGHT * side * w + d * sign_y * .037
+				_gem(foot, d * .045, .015, _gold, .22)
 		return
 	if fabric == "Leather":
 		_band(p - d * .11, p + d * .105, w * 1.14, w * .87, Color("54382a"))
-		for i in 2:
-			var edge := p + d * (.134 * i - .086)
-			var radius := w * (1.16 - i * .155)
-			_band(edge, edge + d * .026, radius, radius, _gold, .2)
+		var loops := 2 + int(_grade >= 2) + int(_grade >= 5)
+		for i in loops:
+			var u := float(i) / (loops - 1)
+			var edge := p + d * (.14 * u - .086)
+			var radius := w * (1.16 - u * .18)
+			_band(edge, edge + d * .026, radius, radius, _cloth.darkened(.16))
+			_band(edge, edge + d * .005, radius + .001, radius + .001, _gold, .2)
+			_gem(edge + Vector3.RIGHT * radius * side + d * .013, d * .012, .009, _gold, .21)
 		return
 	_band(p - d * 0.109, p + d * 0.102, w * 1.1, w * 0.85, Color("613c29"))
-	for j in 4:
-		var edge := p + d * (j * 0.05 - 0.10)
-		var r := w * (1.16 - j * 0.073)
-		_band(edge, edge + d * 0.048, r, r * 0.94, _cloth, 0.13)
+	var lames := (2 if fabric == "Plate" else 3) + int(_grade >= 2) + int(_grade >= 4)
+	for j in lames:
+		var edge := p + d * (j * .20 / lames - 0.10)
+		var r := w * (1.16 - j * .29 / lames)
+		_band(edge, edge + d * (.20 / lames - .002), r, r * (1. - .22 / lames), _cloth, 0.13)
 		_band(edge - d * 0.005, edge + d * 0.006, r, r * 1.01, _gold, 0.24)
 		_gem(edge + Vector3.BACK * r + d * 0.024, d * 0.012, 0.009, _gold, 0.17)
 	_band(p + d * 0.096, p + d * 0.108, w * 0.92, w * 0.83, _gold, 0.17)

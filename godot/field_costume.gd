@@ -5,6 +5,7 @@ static var shapes := {}
 var original := {}
 var pieces := {}
 var mantle: Node3D
+var cut := 0
 
 
 func bind(root: MeshInstance3D) -> void:
@@ -36,7 +37,16 @@ func _attach(part: MeshInstance3D, label: String, fit: Vector3) -> void:
 	pieces[label] = garment
 
 
-func dress(fabric: String, swimmer: bool) -> void:
+# The three independent cuts match art/wardrobe.py. A cut removes complete
+# triangles, including hidden buckles, tabs and piping, never the skin lining.
+static func coverage(equipped: Dictionary) -> int:
+	return (
+		int(equipped.has("body")) + 2 * int(equipped.has("waist")) + 4 * int(equipped.has("legs"))
+	)
+
+
+func dress(fabric: String, swimmer: bool, cuts := 0) -> void:
+	cut = cuts
 	var active := shapes.has(fabric + "Coat")
 	for joint in original:
 		joint.mesh = null if active else original[joint]
@@ -44,23 +54,35 @@ func dress(fabric: String, swimmer: bool) -> void:
 	for label in pieces:
 		var piece: MeshInstance3D = pieces[label]
 		piece.mesh = shapes.get(fabric + label)
-		if label == "Coat" and swimmer and active:
-			piece.mesh = _tail_cut(fabric, piece.mesh)
+		if label == "Coat" and active and (swimmer or cut):
+			piece.mesh = _pattern(fabric, piece.mesh, swimmer, cut)
 
 
 # Only shorten the fabric below the sash. A whole-coat scale moves the
 # neckline, squeezes clasps and leaves the crest hovering above the chest.
-static func _tail_cut(fabric: String, source: Mesh) -> Mesh:
-	var key := fabric + "Tail"
+static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int) -> Mesh:
+	var key := "%s/%d/%d" % [fabric, int(swimmer), mask]
 	if shapes.has(key):
 		return shapes[key]
 	var result := ArrayMesh.new()
 	var taper := .38 if fabric == "Cloth" else .68
 	for i in source.get_surface_count():
 		var surface := source.surface_get_arrays(i)
+		if mask and surface[Mesh.ARRAY_TEX_UV2] != null:
+			var tags: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
+			var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			for j in range(0, indices.size(), 3):
+				if (roundi(tags[indices[j]].x) & mask) == 0:
+					keep.append(indices[j])
+					keep.append(indices[j + 1])
+					keep.append(indices[j + 2])
+			if keep.is_empty():
+				continue
+			surface[Mesh.ARRAY_INDEX] = keep
 		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
-		for j in points.size():
+		for j in points.size() if swimmer else 0:
 			if points[j].y < .97:
 				points[j].y = .97 + (points[j].y - .97) * taper
 				normals[j].y /= taper
@@ -68,6 +90,6 @@ static func _tail_cut(fabric: String, source: Mesh) -> Mesh:
 		surface[Mesh.ARRAY_VERTEX] = points
 		surface[Mesh.ARRAY_NORMAL] = normals
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
-		result.surface_set_material(i, source.surface_get_material(i))
+		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(i))
 	shapes[key] = result
 	return result

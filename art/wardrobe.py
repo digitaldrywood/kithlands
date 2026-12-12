@@ -85,13 +85,21 @@ def rings():
     )
 
 
+# Separate removable fittings within the same draw surfaces. UV2.x carries
+# one integer bit per face; field_costume drops just the replaced triangles.
+CHEST, BELT, LEGS = 1, 2, 4
+
+
 class Garment(Part):
     def __init__(self, name):
         super().__init__(name, (0, 0, 0))
+        self.cut = 0
+        self.fittings = []
         self.chain = {}
         self.repeats = 0
 
     def face(self, c, *points):
+        self.fittings.append(self.cut)
         super().face(c, *points)
         if c == mail:
             self.groups[-1] = "ringmail"
@@ -139,6 +147,13 @@ class Garment(Part):
     def build(self):
         super().build()
         self.occlusion()
+        if any(self.fittings):
+            mesh = self.obj.data
+            tag = mesh.uv_layers.new(name="Fittings")
+            for poly, cut in zip(mesh.polygons, self.fittings, strict=True):
+                for loop in poly.loop_indices:
+                    tag.data[loop].uv = (cut, 0.0)
+            mesh.uv_layers.active_index = 0
         if not self.chain:
             return
         mesh = self.obj.data
@@ -222,9 +237,11 @@ def robe(o):
                     for a in [s * (0.089 + 0.060 * i) for i in range(6)]
                 ]
             )
+        o.cut = LEGS
         patch(o, teal, rows)
         for k in [0, 5]:
             o.thread(seam, [r[k] for r in rows], 0.0035)
+        o.cut = CHEST
         band(
             o,
             [
@@ -241,6 +258,7 @@ def robe(o):
             teal,
             seam,
         )
+    o.cut = 0
     # Cowl nestles around the neck with a gathered fold below the clasp.
     for j in range(3):
         rim(
@@ -252,6 +270,7 @@ def robe(o):
             0.025,
             0.071 - 0.009 * j,
         )
+    o.cut = CHEST
     o.jewel(0, 1.389, 0.182, 0.025, "4c9981")
 
 
@@ -293,6 +312,7 @@ def jerkin(o):
                     for t in (j / 4, j / 4 + 0.14)
                 ]
                 o.thread(seam, [(x, y, z + 0.006) for x, y, z in pts], 0.002, 4)
+    o.cut = CHEST
     band(
         o,
         [
@@ -316,6 +336,7 @@ def jerkin(o):
         )
     for x, y, z in [(-0.105, 1.381, 0.183), (-0.06, 1.329, 0.195)]:
         o.thread(brass, [(x - 0.029, y, z), (x + 0.029, y, z)], 0.004)
+    o.cut = BELT
     # Box gussets and a folded flap, riveted to the actual belt.
     o.loft(
         [umber, hide, russet],
@@ -340,6 +361,7 @@ def jerkin(o):
         0.004,
     )
     fasten(o, 0.175, 0.93, 0.176, 0.012)
+    o.cut = 0
     for j in range(3):
         rim(
             o,
@@ -391,6 +413,7 @@ def hauberk(o):
             0.023,
             0.054,
         )
+    o.cut = CHEST
     for s in [-1, 1]:
         band(
             o,
@@ -404,6 +427,7 @@ def hauberk(o):
             umber,
         )
         fasten(o, s * 0.123, 1.338, 0.175)
+    o.cut = LEGS
     # A short woven tabard hangs in front of the split skirt.
     band(
         o,
@@ -466,6 +490,7 @@ def cuirass(o):
         )
         for s in [-1, 1]:
             fasten(o, s * w * 0.61, y + 0.01, d * 0.79)
+    o.cut = CHEST
     for s in [-1, 1]:
         for j in [0, 1]:
             path = [
@@ -480,6 +505,7 @@ def cuirass(o):
             ]
             o.thread(silver, path, [0.002, 0.006, 0.008, 0.006, 0.002])
         fasten(o, s * 0.168, 1.42, 0.15)
+    o.cut = 0
     o.loft(
         [shade, steel, steel, silver],
         [
@@ -550,6 +576,7 @@ def tunic(kind):
         else:
             o.loft(base, torso, 40)
     {"Cloth": robe, "Leather": jerkin, "Mail": hauberk, "Plate": cuirass}[kind](o)
+    o.cut = BELT
     cloth = kind == "Cloth"
     o.loft(
         [hem if cloth else umber, teal if cloth else hide, hem if cloth else umber],

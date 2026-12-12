@@ -39,7 +39,7 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix == "materials":
+		if matrix in ["materials", "grades"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in careers.keys() if matrix else ancestry.paths:
@@ -119,6 +119,34 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "grades":
+		# Hold career, set and upgrades fixed. Each column changes only the
+		# rarity; the next row changes only level.
+		model.set_process(false)
+		model.rotation.y = -.30
+		camera.size = 1.64 * maxf(model.rig.scale.x, model.rig.scale.y)
+		var center := Vector3.UP * 1.316 * model.rig.scale.y
+		camera.position = center + Vector3(0, .56, 5)
+		camera.look_at(center)
+		for level in [1, 4, 8]:
+			for rarity in economy.rarities.size():
+				var gear := items.duplicate(true)
+				for item in gear:
+					item.merge(
+						{
+							"level": level,
+							"rarity": economy.rarities[rarity],
+							"upgrade": 0,
+							"gem": "",
+							"enchant": ""
+						},
+						true
+					)
+				model.attire.refresh(gear, card.role, card.title, starter)
+				_check_mounts(model, label, gear)
+				await _capture("%s-L%d-R%d" % [label, level, rarity])
+		model.free()
+		return
 	if matrix == "materials":
 		model.set_process(false)
 		model.rotation.y = -.38
@@ -202,6 +230,8 @@ func _check_mounts(model: Node3D, label: String, gear: Array) -> void:
 	var worn := {}
 	for item in gear:
 		worn[item.slot] = true
+	var costume = model.attire._costume
+	assert(costume.cut == costume.coverage(worn), label + " starter layer mismatch")
 	for pin in harness._anchors:
 		if pin.node.is_visible_in_tree() and pin.node.mesh:
 			active[pin.slot] = true

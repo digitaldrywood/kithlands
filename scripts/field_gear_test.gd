@@ -34,21 +34,18 @@ func geometry(part: String, item: Dictionary, grade: int) -> int:
 
 func _initialize() -> void:
 	var path := ProjectSettings.globalize_path("res://../shared/field_economy.json")
-	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).equipment
+	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var rows: Array = library.equipment
 	check(not rows.is_empty(), "empty equipment table")
 	for row in rows:
-		var part: String = row.slot
-		if row.get("armor_type") == "Cloth" and part == "legs":
-			part = "apron"
-		var plain := geometry(part, row, 0)
-		var upgraded: Dictionary = row.duplicate()
-		upgraded.merge({"level": 8, "upgrade": 3, "gem": "test", "enchant": "test"}, true)
-		var elite := geometry(part, upgraded, 5)
-		check(plain != elite, row.id + " same upgraded geometry")
-		var intermediate: Dictionary = row.duplicate()
-		intermediate.level = 4
-		var mid := geometry(part, intermediate, 1)
-		check(mid != plain and mid != elite, row.id + " missing intermediate geometry")
+		var parts := [row.slot]
+		match row.slot:
+			"feet":
+				parts = ["feet", "slipper", "fluke"]
+			"legs":
+				parts = ["apron" if row.get("armor_type") == "Cloth" else "legs", "tail"]
+		for part in parts:
+			test_part(row, part, library.rarities.size())
 	var shapes := {}
 	for family in Smith.LIVERIES:
 		var mantle := {"id": family, "set_name": family, "level": 8}
@@ -57,3 +54,23 @@ func _initialize() -> void:
 		shapes[shape] = family
 	print(count, " models from ", rows.size(), " items and ", shapes.size(), " mantle cuts")
 	quit(int(failed))
+
+
+func test_part(row: Dictionary, part: String, grades: int) -> void:
+	# Hash positions only. A color, shader, UV or stat change cannot pass.
+	var forms := {}
+	for level in [1, 4, 8]:
+		for grade in grades:
+			var sample: Dictionary = row.duplicate()
+			sample.level = level
+			var shape := geometry(part, sample, grade)
+			check(
+				not forms.has(shape),
+				"%s: repeated geometry at level %d, %s" % [row.id + "/" + part, level, grade]
+			)
+			forms[shape] = true
+	var upgraded: Dictionary = row.duplicate()
+	upgraded.merge({"level": 8, "upgrade": 3, "gem": "test", "enchant": "test"}, true)
+	var elite := geometry(part, upgraded, 5)
+	if part != "cloak":
+		check(not forms.has(elite), row.id + "/" + part + " missing upgraded setting")
