@@ -1,6 +1,10 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
 signal melee_contact(edge: Vector3)
+signal spell_release(point: Vector3, tint: Color)
+signal mend_release(point: Vector3, tint: Color)
+
+var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
@@ -320,9 +324,11 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 func _process(dt: float) -> void:
 	if not visible:
 		# Retire a pending impact if a scene transition hides its source.
-		if attack > 0. and bones:
+		if bones and (attack > 0. or mend_release.has_connections()):
 			attack = 0.
 			melee_contact.emit(Vector3.INF)
+			spell_release.emit(Vector3.INF, Color.WHITE)
+			mend_release.emit(Vector3.INF, Color.WHITE)
 		return
 	if hostile and down:
 		if _creature.fall(self, dt):
@@ -389,7 +395,17 @@ func _process(dt: float) -> void:
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
-	if contact:
+	if attire.relics.caster and (bones.swing_clock > 0. or bones.support.mending()):
+		if not weave:
+			weave = preload("res://field_weave.gd").new()
+		weave.follow(bones, attire.relics.hand)
+		if bones.support.released:
+			mend_release.emit(weave.origin, weave.tone)
+		if contact:
+			spell_release.emit(weave.origin, weave.tone)
+	elif weave:
+		weave.clear()
+	if contact and bones.has_melee_pose():
 		# The attachment node will not receive this frame's pose until
 		# skeleton_updated. Read the wrist directly for the impact flash.
 		var hand: MeshInstance3D = attire.relics.hand

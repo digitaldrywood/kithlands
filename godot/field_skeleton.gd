@@ -128,17 +128,17 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.26, -.53, .26)
 			pose.arc = .46
 		"Pine Hunter":
-			pose.timing = Vector3(.34, .14, .88)
+			pose.timing = Vector3(.375, .156, .926)
 			pose.gather = Vector3(-.53, .08, .18)
 			pose.extend = Vector3(-.46, .05, .16)
 			pose.counter = Vector3(-.41, -.72, .03)
 			pose.mass = 0.25
 			pose.brace = Vector3(-.41, -.25, .11)
-			pose.cadence = 1.12
+			pose.cadence = .84
 			pose.stance = Vector3(.08, -.22, .03)
 			pose.lead = Vector3(-.09, -.16, .04)
 			pose.free = Vector3(.13, -.47, .02)
-			pose.effort = Vector3(.014, -.63, .026)
+			pose.effort = Vector3(.046, -.79, .038)
 			pose.strike = Vector3(-1.27, .07, -.08)
 			pose.gesture = Vector3(-.13, -1.65, .31)
 			pose.arc = -.36
@@ -267,12 +267,16 @@ func has_melee_pose() -> bool:
 	return _style.drive > 0.
 
 
+func release_phase() -> float:
+	return volley.RELEASE if volley and volley.active else _style.timing.x
+
+
 # Preserve a sampled contact pose on slow frames. The caller still
 # advances the original attack clock, so a stall cannot extend the action.
 func sample_swing(previous: float, current: float) -> bool:
 	swing_clock = current
-	var mark := 1. - _style.timing.x
-	if _style.drive <= 0. or previous <= mark or current > mark:
+	var mark := 1. - release_phase()
+	if previous <= mark or current > mark:
 		return false
 	swing_clock = mark
 	return true
@@ -749,7 +753,7 @@ func animate(
 	var beat := TAU * (_phase - _contact * 0.5)
 	# Keep the gait on the legs. Approaching an enemy at a run must
 	# not steer the contact point with the current arm swing.
-	var lock := hit if has_melee_pose() and not gathering else 0.
+	var lock := hit if not gathering else 0.
 	var stride := sin(beat) * _move * (1. - lock)
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Pine Hunter presentation only. Both palms and the gathering spark share
 ## one animated point in skeleton space. No targeting or combat state here.
+const RELEASE := .61
 const GRIP := Vector3(.024, -.323, .132)
 const CENTER := Vector3(.20, 0., 0.)
 const REACH := .76
@@ -62,6 +63,10 @@ func _shine(tint: Color, strength: float) -> StandardMaterial3D:
 	return finish
 
 
+func spark() -> Vector3:
+	return _nock - Vector3.RIGHT * .046
+
+
 func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	var t := 1. - clampf(clock, 0., 1.)
 	_weight = smoothstep(.01, .205, t) * (1. - smoothstep(.665, .98, t)) * freedom
@@ -70,20 +75,22 @@ func solve(bones: Skeleton3D, clock: float, freedom: float) -> void:
 	if _weight < .001:
 		_weight = 0.
 		return
-	var pull := smoothstep(.19, .46, t)
-	var loose := smoothstep(.515, .61, t)
-	var settle := smoothstep(.65, .91, t)
+	var pull := smoothstep(.16, .45, t)
+	var loose := smoothstep(.525, RELEASE, t)
+	var settle := smoothstep(.645, .93, t)
 	var left := bones.get_bone_global_pose(bones.find_bone("GloveL")).origin
 	var right := bones.get_bone_global_pose(bones.find_bone("GloveR")).origin
 	var middle := left.lerp(right, .5)
-	var pivot := middle + Vector3(-.132, .007 + .063 * pull - .14 * settle, .445 + .204 * pull)
-	var finish := pivot - Vector3(0., 0., .20 + .282 * pull)
-	finish += Vector3(-.098, .034, -.073) * loose
+	# Lift into a held sight line, then let the extended arm yield on release.
+	var pivot := middle + Vector3(-.104, -.095 + .267 * pull - .23 * settle, .36 + .30 * pull)
+	pivot += Vector3(.04, .021, .042) * loose
+	var finish := pivot - Vector3(0., 0., .2 + .35 * pull)
+	finish += Vector3(-.155, .046, -.091) * loose
 	var main := _reach(bones, "R", pivot, Vector3(.46, -.73, .22), GRIP)
 	var other := _reach(
-		bones, "L", finish, Vector3(-.89, .08, -.32), Vector3(-GRIP.x, GRIP.y, GRIP.z)
+		bones, "L", finish, Vector3(-.89, .28, -.34), Vector3(-GRIP.x, GRIP.y, GRIP.z)
 	)
-	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .095 + .12 * settle)
+	var upright := Basis(Vector3.UP, PI * .5) * Basis(Vector3.RIGHT, .245 - .18 * pull + .25 * settle)
 	_frame = (main.basis.inverse() * upright).get_rotation_quaternion()
 	var local := upright.inverse() * (other.origin - main.origin)
 	var tension := smoothstep(.14, .21, t) * (1. - loose)
@@ -132,5 +139,5 @@ func present(hand: MeshInstance3D) -> void:
 		line.scale = Vector3(1., delta.length(), 1.)
 	_wisp.visible = _glow > .02
 	if _wisp.visible:
-		_wisp.position = _nock - Vector3.RIGHT * .046
+		_wisp.position = spark()
 		_wisp.scale = Vector3(2.4, 1., 1.) * _glow

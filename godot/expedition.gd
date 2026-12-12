@@ -703,6 +703,18 @@ func play_event(hit: Dictionary) -> void:
 		source.gesture(hit.kind)
 	if not target or target.position.distance_to(center) > 18:
 		return
+	if (
+		source and source.bones and source.visible and source.attire.relics.caster
+		and not hit.get("passive", false)
+	):
+		var launch := func(point: Vector3, color: Color):
+			_launch(point, color, hit, source, target)
+		if hit.kind == "mend" and source.bones.support.waiting():
+			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
+			return
+		if target.hostile and hit.amount > 0 and source.attack == 1.:
+			source.spell_release.connect(launch, CONNECT_ONE_SHOT)
+			return
 	# Damage, health bars and logs remain on server time. Time the local
 	# reaction and sound to the pose, including every target of one swing.
 	if (
@@ -718,7 +730,18 @@ func play_event(hit: Dictionary) -> void:
 	_land(Vector3.INF, hit, source, target)
 
 
-func _land(edge: Vector3, hit: Dictionary, source, target) -> void:
+func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> void:
+	if not point.is_finite() or not is_instance_valid(target) or actors.get(hit.target) != target:
+		return
+	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
+	var arrival := _land.bind(Vector3.INF, hit, source, target, true)
+	if point.distance_squared_to(at) < .04:
+		arrival.call()
+	else:
+		feedback.spell(point, at, color, hit.amount < 0, false, arrival, target)
+
+
+func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) -> void:
 	if not is_instance_valid(target) or actors.get(hit.target) != target:
 		return
 	if target.position.distance_to(center) > 18:
@@ -737,13 +760,13 @@ func _land(edge: Vector3, hit: Dictionary, source, target) -> void:
 		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
 		if edge.distance_squared_to(at) > .04:
 			feedback.spell(edge, at, tint, false, true)
-	elif source and source.position.distance_to(target.position) > 2.7:
+	elif not launched and source and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint, hit.amount < 0)
 	if hit.kind != "technique":
 		feedback.impact(
 			hit,
 			Vector2(target.position.x, target.position.z),
-			Vector2(source.position.x, source.position.z) if source else Vector2.INF
+			Vector2(source.position.x, source.position.z) if is_instance_valid(source) else Vector2.INF
 		)
 	impacts.impact(self, hit, target, tint)
 

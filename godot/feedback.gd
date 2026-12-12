@@ -356,7 +356,10 @@ var _trail_mesh: PlaneMesh
 var _trail_program: Shader
 
 
-func spell(origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false) -> void:
+func spell(
+	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
+	arrival := Callable(), follow: Node3D = null
+) -> void:
 	if not _trail_mesh:
 		_trail_mesh = PlaneMesh.new()
 		_trail_mesh.subdivide_width = 23
@@ -376,12 +379,27 @@ func spell(origin: Vector3, target: Vector3, tint: Color, healing := false, mele
 	stream.mesh = _trail_mesh
 	stream.material_override = paint
 	stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	stream.custom_aabb = AABB(Vector3.ZERO, target - origin).abs().grow(1.35)
+	stream.custom_aabb = AABB(Vector3.ZERO, target - origin).abs().grow(3. if follow else 1.35)
 	add_child(stream)
 	stream.position = origin
 	var motion := stream.create_tween()
+	var duration := .14 if melee else .32
+	if arrival.is_valid():
+		duration = clampf(origin.distance_to(target) * .032, .14, .29)
+	# The server has already resolved this cast. Follow the rendered
+	# enemy for the fraction of a second it takes the trail to arrive.
+	var start := follow.position if follow else Vector3.ZERO
+	var advance := func(t: float):
+		paint.set_shader_parameter("age", t)
+		if is_instance_valid(follow):
+			var offset := follow.position - start
+			if offset.length_squared() < 9.:
+				paint.set_shader_parameter("travel", target + offset - origin)
 	motion.tween_method(
-		func(t: float): paint.set_shader_parameter("age", t),
-		.47 if melee else 0., 1., .14 if melee else .32
+		advance,
+		.47 if melee else 0., 1., duration
 	)
+	if arrival.is_valid():
+		# The head reaches its destination at age 1 / 1.36 in TRAIL.
+		motion.parallel().tween_callback(arrival).set_delay(duration / 1.36)
 	motion.tween_callback(stream.queue_free)

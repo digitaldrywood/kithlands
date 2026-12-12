@@ -40,12 +40,12 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix in ["materials", "grades", "motion", "action"]:
+		if matrix in ["materials", "grades", "motion", "action", "release"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in (
 			careers.keys()
-			if matrix and matrix not in ["action_all", "wind", "contact"]
+			if matrix and matrix not in ["action_all", "wind", "contact", "casts"]
 			else ancestry.paths
 		):
 			await _fit(ancestry.id, careers[path], economy)
@@ -127,6 +127,16 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "casts":
+		if model.attire.relics.caster:
+			_casts(model, label, card.role == "Healer")
+		model.free()
+		return
+	if matrix == "release":
+		if model.attire.relics.caster:
+			await _release(model, label, height, card.role == "Healer")
+		model.free()
+		return
 	if matrix == "contact":
 		if not model.attire.relics.caster:
 			_contact(model, label)
@@ -426,3 +436,75 @@ func _contact(model: Node3D, label: String) -> void:
 		):
 			misses += 1
 			push_error("Check contact on %s at %d Hz" % [label, hz])
+
+
+func _release(model: Node3D, label: String, height: float, healer: bool) -> void:
+	model.set_process(false)
+	model.rotation.y = 0.
+	model.phase = 0.
+	model.bones._time = 0.
+	model.bones._blink_due = 3.
+	model.facing_target = true
+	model.aim = Vector3.BACK * 8.
+	for frame in 45:
+		model._process(1. / 60.)
+	var center := Vector3.UP * height * 1.24 + Vector3.BACK * .24
+	camera.size = height * 2.57
+	camera.position = center + Vector3(4.5, .68, 3.7)
+	camera.look_at(center)
+	model.gesture("mend" if healer else "attack")
+	var samples := [.24, .40, .51, .63, .78, .95]
+	for f in 65:
+		model._process(1. / 60.)
+		var time: float = model.bones.support._time if healer else 1. - model.attack
+		if time >= samples.front():
+			var mark: float = samples.pop_front()
+			await _capture(label + "-" + str(roundi(mark * 100.)))
+			if not samples:
+				break
+
+
+# STUDIO_MATRIX=casts checks all legal combinations headlessly. A slow
+# frame may cross the entire release window, but must never lose the cue.
+func _casts(model: Node3D, label: String, healer: bool) -> void:
+	model.set_process(false)
+	model.facing_target = true
+	model.aim = Vector3.BACK * 8.
+	var shots: Array[Vector3] = []
+	var heals: Array[Vector3] = []
+	model.spell_release.connect(func(p: Vector3, _color: Color): shots.append(p))
+	model.mend_release.connect(func(p: Vector3, _color: Color): heals.append(p))
+	for hz in [8, 20, 30, 60, 120]:
+		var dt := 1. / float(hz)
+		for action in (["attack", "mend"] if healer else ["attack"]):
+			for i in hz:
+				model._process(dt)
+			shots.clear()
+			heals.clear()
+			model.gesture(action)
+			var calls := heals if action == "mend" else shots
+			var delay := 0.
+			var expected: float = (
+				model.bones.support.RELEASE * model.bones.support.MEND_SECONDS
+				if action == "mend"
+				else model.bones.release_phase() / (2.38 * model.bones.tempo())
+			)
+			var visible := false
+			for frame in hz:
+				model._process(dt)
+				if calls and delay == 0.:
+					delay = (frame + 1) * dt
+					var cue: MeshInstance3D = model.weave._visual
+					visible = cue.visible and cue.global_position.distance_to(calls[0]) < .001
+			if (
+				shots.size() + heals.size() != 1
+				or calls.size() != 1
+				or not visible
+				or delay < expected - .001
+				or delay > expected + dt + .001
+				or model.weave._visual.visible
+				or model.bones.support.weight > 0.
+			):
+				misses += 1
+				push_error("Check %s %s at %d Hz" % [label, action, hz])
+			print(label, " ", action, " ", hz, " Hz release ", snappedf(delay, .001))
