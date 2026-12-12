@@ -1,0 +1,569 @@
+[
+  {
+    "companion": "alden",
+    "openings": [
+      {
+        "name": "Water on credit",
+        "npc": "farmer",
+        "goal": 3,
+        "to": "well",
+        "objective": "Bring Tess three sage leaves",
+        "description": "The cistern is full, but a bitter smell rises at dusk. Tess knows a way to test the water.",
+        "coda": "The leaves turn black. Someone has tapped the supply upstream.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "sage"
+      },
+      {
+        "name": "The first silver fry",
+        "npc": "farmer",
+        "goal": 2,
+        "to": "crossing",
+        "objective": "Bring Tess two trout",
+        "description": "The spawning pools have filled. Why are the yearlings swimming against the current?",
+        "coda": "A twist of wire from an illegal net is caught in a fin.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "trout"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "Wire in the reeds",
+        "npc": "warden",
+        "goal": 5,
+        "to": "iron",
+        "objective": "Drive off five goblin poachers",
+        "description": "Elin found a length of the same wire tied to a goblin pack. Follow it past the east mine.",
+        "coda": "The last pack holds a ledger. All the stolen water went to one house.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "kill:goblin"
+      },
+      {
+        "name": "A seat at supper",
+        "npc": "farmer",
+        "goal": 2,
+        "to": "hearth",
+        "objective": "Cook mint broth twice for Tess",
+        "description": "They were feeding people the ration book forgot. Help Tess make room at the village table.",
+        "coda": "Tess sets an extra bench outside. The water ledger becomes a list of dinner guests.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "craft:broth"
+      }
+    ]
+  },
+  {
+    "companion": "rook",
+    "openings": [
+      {
+        "name": "Ash in the schoolyard",
+        "npc": "hermit",
+        "goal": 4,
+        "to": "apple",
+        "objective": "Bring Tor four apples",
+        "description": "The children planted their coal seed under the swings. Tor wants to graft it before the first frost.",
+        "coda": "A curled leaf opens on the sooty stem. It smells of baking apples.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "apple"
+      },
+      {
+        "name": "The kiln wakes",
+        "npc": "hermit",
+        "goal": 4,
+        "to": "iron",
+        "objective": "Bring Tor four iron ore",
+        "description": "The keeper has sent us a piece of his kiln door. The seed grew straight through the hinge.",
+        "coda": "Tor rivets a wide collar around the shoot. It can grow as tall as the chimney now.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "iron"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "A bark of glass",
+        "npc": "shaft",
+        "goal": 3,
+        "to": "crystal",
+        "objective": "Carry three crystals to Linn",
+        "description": "The new bark cracks every time it cools. Linn once tended a glass orchard under the hills.",
+        "coda": "The crystals chime. Something buried in the Amber Court is calling the tree.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "item": "crystal"
+      },
+      {
+        "name": "The root remembers",
+        "npc": "hermit",
+        "goal": 1,
+        "to": "amber_gate",
+        "objective": "Defeat Vesper in the Amber Court",
+        "description": "Vesper still guards the place where the old orchard burned. Free the roots beneath the throne.",
+        "coda": "A black apple falls into Tor’s palm. It is warm enough to hatch an egg.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "kill:warden_hound"
+      }
+    ]
+  },
+  {
+    "companion": "mira",
+    "openings": [
+      {
+        "name": "A garden of names",
+        "npc": "farmer",
+        "goal": 3,
+        "to": "apiary",
+        "objective": "Give Tess three measures of honey",
+        "description": "The dream garden has started to flower. The bees keep visiting an empty patch of soil.",
+        "coda": "One name appears in the wax. A child called Fern was left out.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "honey"
+      },
+      {
+        "name": "A verse for Fern",
+        "npc": "farmer",
+        "goal": 3,
+        "to": "fern",
+        "objective": "Bring three fern fronds to Tess",
+        "description": "A child on the riverbank mouths a verse the singers never learned. Bring Tess the leaves she carries.",
+        "coda": "Tess remembers a little passenger who never got off the ferry.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "fern"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "Green lanterns",
+        "npc": "warden",
+        "goal": 5,
+        "to": "marsh",
+        "objective": "Clear five slimes by the water",
+        "description": "Elin saw small green lights marking a path through the marsh. Fern may have followed them.",
+        "coda": "Under the last pool is a ferry token stamped with the abbey seal.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "kill:slime"
+      },
+      {
+        "name": "An empty bunk",
+        "npc": "hermit",
+        "goal": 2,
+        "to": "abbey",
+        "objective": "Search two treasure chests for records",
+        "description": "Tor kept the abbey rolls in old watch chests. Find where the ferryman took our missing singer.",
+        "coda": "Fern took a new name at the abbey. She sends the last verse back in her own hand.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "chest"
+      }
+    ]
+  },
+  {
+    "companion": "brin",
+    "openings": [
+      {
+        "name": "Names under stone",
+        "npc": "shaft",
+        "goal": 3,
+        "to": "silver",
+        "objective": "Deliver three pieces of silver to Linn",
+        "description": "Damp has blurred the memorial lettering. Linn can fill the cuts with silver.",
+        "coda": "A second line appears beneath the names. It gives the depth of a service tunnel.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "silver"
+      },
+      {
+        "name": "An exit for the night shift",
+        "npc": "shaft",
+        "goal": 4,
+        "to": "iron",
+        "objective": "Bring four iron ore to Linn",
+        "description": "The second ladder needs rungs that will stand a winter in brine.",
+        "coda": "A miner testing the new ladder hears three taps in the stone.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "iron"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "Air below",
+        "npc": "warden",
+        "goal": 6,
+        "to": "mint",
+        "objective": "Drive six bats from the mine road",
+        "description": "The tapping has disturbed the roost. Clear a path for Elin’s rescue crew.",
+        "coda": "The air carries a bell note from the buried vault.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "kill:bat"
+      },
+      {
+        "name": "One more at roll call",
+        "npc": "shaft",
+        "goal": 1,
+        "to": "gateway",
+        "objective": "Defeat the Belfry Queen",
+        "description": "The Queen keeps a miner’s bell under her crown. Ring it once for the night shift.",
+        "coda": "Four lunch boxes go down the shaft together. This time four come back.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "kill:boss"
+      }
+    ]
+  },
+  {
+    "companion": "kest",
+    "openings": [
+      {
+        "name": "Knots of white",
+        "npc": "warden",
+        "goal": 4,
+        "to": "farm",
+        "objective": "Bring Elin four flax",
+        "description": "The trail ribbons are unravelling. Someone is braiding the loose threads together.",
+        "coda": "Elin finds a scout’s distress knot in every braid.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "flax"
+      },
+      {
+        "name": "The interrupted trail",
+        "npc": "warden",
+        "goal": 4,
+        "to": "mint",
+        "objective": "Bring four river mint to Elin",
+        "description": "The hounds run in circles by the mill. Elin can teach them a second scent.",
+        "coda": "The dogs dig up a torn scout’s badge in the mint bed.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "mint"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "A whistle in the brush",
+        "npc": "hermit",
+        "goal": 5,
+        "to": "fern",
+        "objective": "Defeat five wolves",
+        "description": "A whistle mimics the lost scout. Wolves come running whenever Tor answers it.",
+        "coda": "One wolf has a tin whistle on its collar. A strip of paper is tucked inside.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "kill:wolf"
+      },
+      {
+        "name": "The long way home",
+        "npc": "warden",
+        "goal": 2,
+        "to": "hearth",
+        "objective": "Prepare two fish meals",
+        "description": "The scout is alive, guiding stranded families along the ridge. Send food with Elin’s patrol.",
+        "coda": "At dawn six tired families walk into camp. Their guide wears a new white ribbon.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "craft:fish"
+      }
+    ]
+  },
+  {
+    "companion": "fenn",
+    "openings": [
+      {
+        "name": "A counterfeit shell",
+        "npc": "hermit",
+        "goal": 2,
+        "to": "barrow",
+        "objective": "Take two amber to Tor",
+        "description": "The shell stamps we issued are being copied. Tor can make a cast of the original.",
+        "coda": "The cast reveals a hairline split across the copy.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "amber"
+      },
+      {
+        "name": "The wrong shade",
+        "npc": "hermit",
+        "goal": 3,
+        "to": "blossom",
+        "objective": "Bring Tor three moonblossoms",
+        "description": "Our medicine bottles have lost their colour. We need fresh dye to test the next shipment.",
+        "coda": "The counterfeit glass glows under the new dye.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "blossom"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "The second shipment",
+        "npc": "farmer",
+        "goal": 2,
+        "to": "distillery",
+        "objective": "Distill two batches of potions",
+        "description": "Tess will replace the false doses if we give her enough medicine for the farms.",
+        "coda": "An early patient remembers buying a blue bottle from a passing caravan.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "craft:brew"
+      },
+      {
+        "name": "Blue glass at the ford",
+        "npc": "warden",
+        "goal": 6,
+        "to": "iron",
+        "objective": "Defeat six goblins on the trade road",
+        "description": "Elin followed the caravan to a gang washing discarded vials in the ford.",
+        "coda": "The recovered medicine is sealed in front of each patient. Tess teaches them the test.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "kill:goblin"
+      }
+    ]
+  },
+  {
+    "companion": "vara",
+    "openings": [
+      {
+        "name": "The family stole",
+        "npc": "farmer",
+        "goal": 5,
+        "to": "farm",
+        "objective": "Deliver five flax to Tess",
+        "description": "The families want to weave the hundredth name into a mourning stole.",
+        "coda": "A widow recognises the pattern from her wedding day.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "flax"
+      },
+      {
+        "name": "An archive in rain",
+        "npc": "farmer",
+        "goal": 4,
+        "to": "marsh",
+        "objective": "Bring Tess four night reeds",
+        "description": "Rain is coming through the archive roof. The books need reed sleeves.",
+        "coda": "A damp page lifts from its backing. A wedding contract lies beneath.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "reed"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "A ring without a hand",
+        "npc": "shaft",
+        "goal": 4,
+        "to": "silver",
+        "objective": "Carry four silver ore to Linn",
+        "description": "Linn has the mould for the missing bride’s ring. Its inscription may tell us who she became.",
+        "coda": "The inside reads Keeper of the Orchard. Thorn marks cover the date.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "item": "silver"
+      },
+      {
+        "name": "The keeper’s promise",
+        "npc": "hermit",
+        "goal": 1,
+        "to": "amber_gate",
+        "objective": "Break Vesper’s vigil in the Amber Court",
+        "description": "Tor remembers a bride who left her ring with a faithful hound. Bring her story home.",
+        "coda": "Vara reads the last line aloud. The keeper stayed to lead the orchard workers out.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "kill:warden_hound"
+      }
+    ]
+  },
+  {
+    "companion": "oren",
+    "openings": [
+      {
+        "name": "A narrow crossing",
+        "npc": "farmer",
+        "goal": 4,
+        "to": "marsh",
+        "objective": "Give Tess four night reeds",
+        "description": "The channel is cutting into the nursery bank. Tess will show us how to bind its edges.",
+        "coda": "Frog tracks reappear in the mud. Tiny footprints lead toward the marsh.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "reed"
+      },
+      {
+        "name": "The wandering garden",
+        "npc": "farmer",
+        "goal": 4,
+        "to": "fern",
+        "objective": "Carry four ferns to Tess",
+        "description": "Our floating garden needs a shady side. The frogs are sheltering under the oars.",
+        "coda": "A bright green frog leaps away with a marsh seed in its mouth.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "fern"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "A silent spring",
+        "npc": "hermit",
+        "goal": 6,
+        "to": "marsh",
+        "objective": "Clear six slimes near the springs",
+        "description": "Tor says the spawn is trapped under a skin of slime. The marsh has gone quiet.",
+        "coda": "A bubble breaks the surface. Hundreds of tadpoles scatter into the reeds.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "kill:slime"
+      },
+      {
+        "name": "A lantern for each boat",
+        "npc": "farmer",
+        "goal": 4,
+        "to": "moss",
+        "objective": "Deliver four lantern nettles",
+        "description": "The first frog ferries sail tonight. Let Tess hang a soft light on every bow.",
+        "coda": "Children count thirty small boats returning. No one agrees who was steering.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "item": "moss"
+      }
+    ]
+  },
+  {
+    "companion": "sol",
+    "openings": [
+      {
+        "name": "Doors in the fog",
+        "npc": "warden",
+        "goal": 4,
+        "to": "apiary",
+        "objective": "Bring Elin four honeycombs",
+        "description": "The little lamps go out in a sea wind. Elin has a recipe for long-burning wax.",
+        "coda": "A watchman sees a light blinking beyond the final house.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "honey"
+      },
+      {
+        "name": "A beam across the bay",
+        "npc": "warden",
+        "goal": 3,
+        "to": "crystal",
+        "objective": "Take three crystals to Elin",
+        "description": "The harbour beacon scatters in fog. Elin needs a lens to narrow its beam.",
+        "coda": "A mirror signal flashes from an abandoned watch post.",
+        "gold": 9,
+        "xp": 10,
+        "training": 12,
+        "quality": 0,
+        "item": "crystal"
+      }
+    ],
+    "chapters": [
+      {
+        "name": "The mirror code",
+        "npc": "hermit",
+        "goal": 3,
+        "to": "abbey",
+        "objective": "Search three chests for the watch code",
+        "description": "The signal repeats every ninth breath. Tor kept copies of the code at the old guard posts.",
+        "coda": "The flashes spell HUNGRY. A boat is stranded below the cliffs.",
+        "gold": 18,
+        "xp": 17,
+        "training": 24,
+        "quality": 0,
+        "event": "chest"
+      },
+      {
+        "name": "Food for the watch",
+        "npc": "farmer",
+        "goal": 2,
+        "to": "hearth",
+        "objective": "Bake two pies for the boat crew",
+        "description": "Tess can get a line down to the boat. Bake something that will survive a trip in a basket.",
+        "coda": "A basket comes back with a note. The crew have drawn a safe channel into the harbour.",
+        "gold": 32,
+        "xp": 34,
+        "training": 46,
+        "quality": 3,
+        "event": "craft:pie"
+      }
+    ]
+  }
+]

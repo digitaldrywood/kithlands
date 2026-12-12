@@ -275,6 +275,7 @@ type fieldSession struct {
 	economy           economyRules
 	wild              wildRoads
 	questBook         []questDef
+	memories          []questDef
 	*game
 	rules fieldRules
 	world fieldWorld

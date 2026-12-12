@@ -313,6 +313,8 @@ func _story() -> Dictionary:
 
 
 func _journal() -> Array:
+	if category == 5:
+		return _array("quests").filter(func(q): return q.has("companion"))
 	var entry: Dictionary = {}
 	if state.get("frontier") and state.frontier.get("name", ""):
 		entry = state.frontier.duplicate()
@@ -551,6 +553,12 @@ func _update() -> void:
 		var message := "Nothing here yet. Explore the Vale or change the filter."
 		if page == "garden":
 			message = "Choose a seed near an open plot to start a crop."
+		if page == "quests" and category == 5:
+			heading.text = "Homeland bonds"
+			message = (
+				"Finish a homeland story and bring its hero to the Vale. Their council choice "
+				+ "opens a personal quest. Keep them in the party to advance it."
+			)
 		if page == "shop" and category == 2:
 			message = "No surplus gear. " + KEPT
 			review_ids = ""

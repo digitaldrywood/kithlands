@@ -4,10 +4,21 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-- Companion tactics, new workshop interiors, regional markets, learned trade filters and facial detail.
-- Next checks include automated abilities in a three-member company, indoor audio, workshop trade, the longer campaign and new facial variants.
+Personal quest chains, reserve progression, cloth and hair, enemy movement and dungeon presentation. Next checks include playing the new stories with normal supplies, endgame difficulty and sustained performance in combat. The campaign tests cover roughly 103 minutes of accelerated player inputs before personal quests. They do not establish multiple hours of meaningful human play.
 
 ## Verification ledger
+
+- Bonds adds 18 pledge openings and 18 later chapters. TestMemoryBranches covered the 18 paths with supplied items and events. TestMemoryResume restored a pinned, partially completed fight objective. Inspected Chrome with a prepared save by Tess in `client/tmp/bonds-1797047232709/bond3-1797047338650-{bonds,claim,next}.png`. Saw the three sage delivery, 9 gold and the new zero-of-five objective. Ordinary supply and combat routes still need testing.
+
+- 5b32b75 added trailing hair and cape motion. Metal and Chrome movement tested. A gap in an elven hairstyle is under review.
+- 8f5ba74 replaced the exposed dungeon edges and added distinct machinery and root structures. Inspected Mac and Chrome in `client/tmp/buried/grid-1797047088310.jpg`, `grid-1797047130876.jpg` and `grid-1797047147660.jpg`.
+- 62913ae added the [multi-seed pilgrimage](PILGRIMAGE.md). Seed 2048 reached 292 encounters in 2,041 actions with no downs. Reserve levels lagged.
+- b4b4f5e centered the creation camera and compressed the game toolbar to only learned actions. Chrome portrait and desktop healer and full Vesper fight in `client/tmp/bar-1797046896272/barQA-1797046930515-{field,resumed}.png` and `barboss-1797046960848-{rook,mira}.png`.
+- e3d1983 sculpted nine sets of faces. Mac 27 class fittings and 36 expression/rig variants, Chrome nine creation portraits and Fenn equipment. See `client/tmp/heads-1797045883311/finalhead-1797046531863-front-1797046563215.jpg` and `web-1797046605899-grid-1797046794042.jpg`. This build opened in the panel at port 18862.
+- 455af26 fixed cold restart before the first objective. TestFounderFirstReload now advances the first chapter after reloading an empty chapter map. 177cf61 retained casts through saves and finished pending heals after combat. TestTactics and TestTacticsFinishHealAfterCombat passed.
+- d87224c nine workshops, fourteen regional markets and trade specializations. Service tests in all nine interiors on Mac and Chrome. See `client/tmp/workshop/grid-1797046449402.jpg`, `grid-1797046544436.jpg` and `grid-1797046549830.jpg`. Final waterfront support beams rechecked on Mac only. Kest, Oren and Vara use general recipes. Full Go suite, data validation, balance simulation and lint passed in the combined workshop build.
+- ce06173 added profession filters. Chrome tablet proof `client/tmp/atelier-1797042248734/tablet-1797046276-{active,restored}.png`.
+- a83da58 companion tactics use role and training. Inspected save reload in `client/tmp/assist-1797046363741/orderQA-1797046428235-resumed.png`. Chrome Vesper fight captured Wildfire and Springwell in `client/tmp/guild-1797046641594/chorus-1797046678922-{rook,mira}.png`.
 
 - 4e026f7 split pursuit from cycling targets. The server now reports actual leader reach and opens on selected enemies within range and line of sight. TestFocusReach, TestFieldEngageOrder and the full mill_preview suite passed. Vesper touch proof `client/tmp/focus-1797046039754/aimbar-1797046074096-{enemy,pursue,cycle}.png` shows distance closing. Chrome game pack 38,465,895 bytes plus 10,114,291 bytes engine, both gzipped.
 - af8e84c expanded music and positional effects. Bus controls, peaks and Chrome audio measurements in [audio guide](EXPEDITION_AUDIO.md). Live workshop shelter still needs verification.

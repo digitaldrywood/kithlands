@@ -9,6 +9,8 @@ import (
 )
 
 type questDef struct {
+	Companion, Coda                                               string
+	Training                                                      int
 	ID, Name, After, NPC, Description, Objective, Event, Item, To string
 	Goal, XP, Gold, Quality                                       int
 }
@@ -17,6 +19,7 @@ type fieldQuests struct {
 	Marks map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Companion   string `json:"companion,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -51,7 +54,7 @@ func (f *fieldSession) initQuests(dir string) error {
 		}
 		known[q.ID] = true
 	}
-	return nil
+	return f.initMemories(dir, known)
 }
 func (f *fieldSession) place(id string) fieldSite {
 	for _, s := range f.world.Sites {
@@ -69,6 +72,7 @@ func (f *fieldSession) questItem(id string, amount int) {
 		f.Marks = map[string]int{}
 	}
 	f.Marks[id] += amount
+	f.recordMemory(id, amount)
 	f.dirty = true
 }
 func (f *fieldSession) questKill(e *foeState) {
@@ -82,6 +86,9 @@ func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"
 func (f *fieldSession) progress(q questDef) int {
 	if q.Item != "" {
 		return f.count(q.Item)
+	}
+	if q.Companion != "" {
+		return f.Marks["memory:"+q.ID]
 	}
 	return f.Marks[q.Event]
 }
@@ -99,13 +106,25 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			frame.Court = f.court.Throne.Name
 		}
 	}
-	for _, q := range f.questBook {
+	for _, q := range f.openBook() {
 		if !f.done(q.After) {
 			continue
 		}
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		row := journalEntry{ID: q.ID, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		if q.Companion != "" {
+			name := f.hero(q.Companion).Name
+			row.Companion = name
+			row.Reward += " · " + f.material(f.memoryGift(q.Companion)).Name
+			if bonus := min(q.Training, f.rules.Mastery.Thresholds[len(f.rules.Mastery.Thresholds)-1]-f.Masteries[q.Companion].XP-q.XP); bonus > 0 {
+				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
+			}
+			row.Description = name + " • " + row.Description
+			if row.Done {
+				row.Description = q.Coda
+			}
+		}
 		if q.Quality > 0 {
 			row.Reward += " · equipment"
 		}
@@ -117,7 +136,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			dest = f.place("vault_exit")
 			if f.anchor().X > 285 {
 				dest = f.place("vault_return")
-			} else if q.ID == "bells" || q.ID == "queen" {
+			} else if q.ID == "bells" || q.ID == "queen" || q.Event == "kill:boss" && !row.Ready {
 				dest = f.place("vault_seal")
 				for _, bell := range []string{"dawn", "dusk"} {
 					if f.Marks["visit:"+bell] == 0 {
@@ -132,7 +151,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			if f.anchor().Z < -34 {
 				dest = f.place("amber_return")
 			} else if !row.Ready {
-				if q.ID == "vesper" {
+				if q.Event == "kill:warden_hound" {
 					dest = f.place("amber_arch")
 				}
 				if q.ID == "orchard" {
@@ -173,7 +192,7 @@ func (f *fieldSession) questAction(action string) bool {
 			return false
 		}
 	}
-	for _, q := range f.questBook {
+	for _, q := range f.openBook() {
 		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {
 			continue
 		}
@@ -187,6 +206,11 @@ func (f *fieldSession) questAction(action string) bool {
 		f.awardXP(q.XP)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
+		if q.Companion != "" {
+			f.gainMastery(q.Companion, q.Training)
+			f.give(f.memoryGift(q.Companion), 1)
+			f.Progress.Message = q.Coda
+		}
 		if q.Quality > 0 {
 			f.Progress.Message += "  •  " + f.rollGear("", q.Quality)
 		}
@@ -216,7 +240,7 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 	case "npc":
 		f.questItem(key, 1)
 		f.Progress.Message = s.Name + "  •  J for the journal"
-		for _, q := range f.questBook {
+		for _, q := range f.openBook() {
 			if q.NPC == s.ID && f.done(q.After) && !f.done(q.ID) {
 				f.Progress.Message = strings.Split(q.Description, ". ")[0] + "  •  J"
 				break

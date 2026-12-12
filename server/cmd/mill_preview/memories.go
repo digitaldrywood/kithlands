@@ -1,0 +1,122 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// The two openings reflect the pledge in the council chamber. Old saves
+// predating pledges follow the first opening without modifying their choices.
+type memoryStory struct {
+	Companion string
+	Openings  [2]questDef
+	Chapters  []questDef
+}
+
+func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_memories.json"))
+	if err != nil {
+		return err
+	}
+	var stories []memoryStory
+	if err = json.Unmarshal(raw, &stories); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for _, story := range stories {
+		id := story.Companion
+		if seen[id] || f.hero(id).ID == "" || len(story.Chapters) < 2 {
+			return fmt.Errorf("invalid personal story %q", id)
+		}
+		seen[id] = true
+		for i, q := range append(story.Openings[:], story.Chapters...) {
+			if q.Name == "" || q.Coda == "" || q.Description == "" || q.Objective == "" || q.Goal < 1 || q.Training <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || (q.Item == "") == (q.Event == "") || q.Item != "" && f.material(q.Item).ID == "" || q.Event != "" && !f.memoryEvent(q.Event) {
+				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
+			}
+			q.ID = memoryID(id, i)
+			q.Companion = id
+			if i == 2 {
+				q.After = "opening"
+			} else if i > 2 {
+				q.After = memoryID(id, i-1)
+			}
+			if known[q.ID] {
+				return fmt.Errorf("duplicate memory %s", q.ID)
+			}
+			known[q.ID] = true
+			f.memories = append(f.memories, q)
+		}
+	}
+	if len(seen) != len(f.heroes) {
+		return fmt.Errorf("missing companion stories")
+	}
+	return nil
+}
+
+func memoryID(id string, i int) string { return "bond_" + id + "_" + strconv.Itoa(i) }
+func (f *fieldSession) memoryEvent(event string) bool {
+	if id, ok := strings.CutPrefix(event, "kill:"); ok {
+		_, exists := f.rules.Foes[id]
+		return exists
+	}
+	if id, ok := strings.CutPrefix(event, "craft:"); ok {
+		for _, r := range f.economy.Recipes {
+			if r.ID == id {
+				return true
+			}
+		}
+	}
+	return event == "chest"
+}
+
+func (f *fieldSession) memoryAvailable(q questDef) bool {
+	id := q.Companion
+	if !f.completedOrigin(id) || !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+		return false
+	}
+	branch := f.memoryBranch(id)
+	if q.After == "opening" {
+		return f.done(memoryID(id, branch))
+	}
+	return q.After == "" && q.ID == memoryID(id, branch) || q.After != "" && f.done(q.After)
+}
+
+func (f *fieldSession) openBook() []questDef {
+	book := slices.Clip(f.questBook)
+	for _, q := range f.memories {
+		if f.memoryAvailable(q) {
+			q.After = "" // The active pledge and previous chapters were checked above.
+			book = append(book, q)
+		}
+	}
+	return book
+}
+
+// Count new deeds only while the hero is present. Delivery objectives use
+// actual material counts and take the goods when the player hands them over.
+func (f *fieldSession) recordMemory(event string, n int) {
+	if n <= 0 || f.Home != nil || f.Contract != nil {
+		return
+	}
+	for _, q := range f.memories {
+		if q.Event == event && !f.done(q.ID) && f.memoryAvailable(q) {
+			key := "memory:" + q.ID
+			f.Marks[key] = min(q.Goal, f.Marks[key]+n)
+		}
+	}
+}
+
+func (f *fieldSession) memoryBranch(id string) int {
+	if f.done(memoryID(id, 1)) || !f.done(memoryID(id, 0)) && f.Marks["pledge:"+id+":1"] > 0 {
+		return 1
+	}
+	return 0
+}
+func (f *fieldSession) memoryGift(id string) string {
+	return f.story(id).Chronicle.Choices[f.memoryBranch(id)][2]
+}
