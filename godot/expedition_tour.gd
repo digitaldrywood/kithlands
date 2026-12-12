@@ -153,6 +153,8 @@ func explore_origins() -> void:
 			await key(KEY_SPACE)
 		await pause(0.45)
 		await shot(id + "-arrival")
+		if OS.get_environment("FIELD_GALLERY"):
+			await photograph(id)
 		if OS.get_environment("FIELD_VISTA"):
 			await vista(id)
 		if game.state.story.id != id:
@@ -410,6 +412,40 @@ func discovery() -> void:
 	await key(KEY_M)
 	await pause(.6)
 	await shot("big-map")
+
+
+# Render the homeland backplates from the shipped models and environment.
+func photograph(id: String) -> void:
+	game.link.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	var hidden: Array[Node3D] = []
+	for node in game.actors.values() + game.markers.values():
+		if node is Node3D and node.visible:
+			hidden.append(node)
+			node.hide()
+	game.camera.position = game.center + Vector3(-3.6, 3.55, 7.2)
+	game.camera.look_at(game.center + Vector3(0, 1.88, -3.85))
+	await pause(.55)
+	await RenderingServer.frame_post_draw
+	var render := get_viewport().get_texture().get_image()
+	var side := mini(render.get_width(), render.get_height())
+	var start := (render.get_size() - Vector2i(side, side)) / 2
+	var plate := render.get_region(Rect2i(start.x, start.y, side, side))
+	plate.resize(208, 208, Image.INTERPOLATE_LANCZOS)
+	var path := OS.get_environment("FIELD_GALLERY").path_join(id + ".webp")
+	if plate.save_webp(path, true, .86) != OK:
+		push_error("Cannot render " + path)
+		get_tree().quit(1)
+	game.link.set_process(true)
+	for node in hidden:
+		node.show()
+	game.sky.show()
+	game.hud.show()
+	game.set_process(true)
 
 
 # Same arrival state, using a lower camera for the architectural review.

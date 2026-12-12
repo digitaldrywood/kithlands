@@ -169,7 +169,7 @@ func _build_stage() -> void:
 	STAGE.setup(self, figures, camera)
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop.modulate = Color(.55, .65, .72, .62)
+	backdrop.modulate = Color(.52, .61, .68, .47)
 	_put(left, backdrop, 158, 58, 364, 369)
 	var shadow := ColorRect.new()
 	shadow.color = Color("0815293b")
@@ -309,7 +309,7 @@ func _spawn() -> void:
 	actor.ring.hide()
 	turn = .55 if who == "fenn" else .19
 	actor.rotation.y = turn
-	backdrop.texture = load("res://icons/%s_land.svg" % who)
+	backdrop.texture = load("res://gallery/%s.webp" % who)
 	_frame()
 
 

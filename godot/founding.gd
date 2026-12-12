@@ -56,7 +56,7 @@ var _ready_after := 0
 func _ready() -> void:
 	layer = 68
 	shade.gradient = Gradient.new()
-	shade.gradient.colors = PackedColorArray([Color(INK, 0.19), Color(INK, 0.25), Color(INK, 0.99)])
+	shade.gradient.colors = PackedColorArray([Color(INK, 0.81), Color(INK, 0.64), Color(INK, 0.97)])
 	shade.gradient.offsets = PackedFloat32Array([0, 0.56, 1.0])
 	shade.fill_to = Vector2.DOWN
 	regular = ThemeDB.fallback_font
@@ -213,7 +213,7 @@ func _choose(i: int) -> void:
 		brow += .20  # The swimming pose lifts the whole rig after spawn.
 	_zoom(zoom)
 	nickname.placeholder_text = h.name
-	panorama = load("res://icons/%s_land.svg" % h.id)
+	panorama = load("res://gallery/%s.webp" % h.id)
 	for j in heroes.size():
 		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
@@ -444,11 +444,10 @@ func _draw_world(h: Dictionary) -> void:
 	var top := card.position
 	var center := card.get_center()
 	panel.draw_style_box(_style(Color("1a2737"), EDGE, 6), card.grow(5))
-	var src := panorama.get_size()
-	panel.draw_texture_rect_region(panorama, card, Rect2(src.x * 0.551, 0, src.x * 0.449, src.y))
+	panel.draw_texture_rect(panorama, card, false)
 	panel.draw_texture_rect(shade, card, false)
 	for i in [181, 188]:
-		panel.draw_arc(center, i, 0, TAU, 112, Color(GOLD, 0.49), 1.1, true)
+		panel.draw_arc(center, i, 0, TAU, 112, Color(GOLD, 0.26), 1.1, true)
 	for i in 32:
 		var d := Vector2.from_angle(TAU * i / 32)
 		_diamond(center + d * 184.5, 6 if i % 4 == 0 else 2.1, Color(GOLD, 0.74))

@@ -180,3 +180,17 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   and applies the council cutaway as the party crosses the threshold.
   Check doors, trade, crafting, rest and return to council with
   `cd server && go test ./cmd/mill_preview -run 'TestWorkshopServices|TestFieldStationNames'`.
+
+## Homeland portraits
+
+The founder and equipment turntables share low-resolution background renders of the playable settlements. The foreground is a live rig with a separate camera and lighting. To regenerate the backgrounds on Metal, run this from the checkout root.
+
+```sh
+proof="$PWD/client/tmp/portraits-$(date +%s)"
+mkdir -p "$proof"
+FIELD_PORT=18906 FIELD_GALLERY="$proof" FIELD_PROOF="$proof/visit" \
+FIELD_ORIGINS=alden,rook,mira,brin,kest,fenn,vara,oren,sol \
+FIELD_SHORT=1 ./scripts/expedition.command mac
+```
+
+Inspect all nine WebP files for a clear center, correct scenery, absence of UI and stray actors. Copy the accepted images to `godot/gallery/`, keeping the existing import settings. Verify in both the creation preview and equipment close-up. The portrait renders do not require downloading the nine landscape archives during character creation.
