@@ -51,6 +51,10 @@ if [[ "$mode" != mac ]]; then
     godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
     sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter=""@exclude_filter="assets/region_origins.glb,assets/council_halls.glb"@' "$out/game/export_presets.cfg"
   fi
+  cp scripts/expedition.html "$out/game/expedition.html"
+  cp godot/icons/compass.svg "$out/web/compass.svg"
+  cp godot/icons/alden_land.svg "$out/web/kingfisher.svg"
+  printf '\nhtml/custom_html_shell="res://expedition.html"\n' >> "$out/game/export_presets.cfg"
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
   # Keep the original bytes available for clients making range requests.
   for asset in "$out/web/index.wasm" "$out/web/index.pck"; do

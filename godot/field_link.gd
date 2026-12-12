@@ -8,6 +8,7 @@ var intent := {}
 var axis := Vector2.ZERO
 var delay := 0.0
 var in_flight := false
+var arrived := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 
@@ -54,6 +55,12 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 		return
 	initialized = true
 	snapshot.emit(data)
+	if OS.has_feature("web") and not arrived:
+		arrived = true
+		await RenderingServer.frame_post_draw
+		var browser = JavaScriptBridge.get_interface("window")
+		if browser.kithlandsReady:
+			browser.kithlandsReady()
 
 
 func retry() -> void:

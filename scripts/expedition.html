@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="compass.svg" type="image/svg+xml">
+<title>$GODOT_PROJECT_NAME</title>
+$GODOT_HEAD_INCLUDE
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08101b;color:#eadbc3}
+canvas{display:block;outline:none;touch-action:none}
+main{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 42%,#183044,#070d16 82%);transition:opacity .35s}
+section{width:min(1080px,95vw,190vh);border-block:1px solid #816240;padding:1.2vmin 0}
+header{display:grid;align-content:center;height:min(32vh,31vw);background:url(kingfisher.svg) center / 100% 100% no-repeat;padding-left:5%;text-shadow:0 3px 12px #000}
+h1{font:normal min(6.3vw,12vh,78px) Georgia,serif;letter-spacing:.055em;color:#ffe1a3;margin:.28em 0;text-transform:uppercase}
+small{font:600 min(1.6vw,3vh,18px) system-ui,sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#deb878}
+footer{display:grid;grid-template-columns:clamp(44px,9vmin,72px) 1fr;align-items:center;gap:2vmin;padding:3vmin 5%}
+img{display:block;width:100%}
+p,button{font:500 clamp(14px,2vmin,19px) system-ui,sans-serif;margin:0}
+progress{display:block;width:100%;height:7px;margin-top:1em;appearance:none;border:0;background:#243345;accent-color:#efc07a}
+progress::-webkit-progress-bar{background:#243345}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#a5642d,#f7d38a)}
+progress::-moz-progress-bar{background:#efc07a}
+button{cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border-radius:5px;padding:.6em 1.2em;background:#182d3f;margin-top:.6em}
+[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){main{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Kithlands expedition"></canvas>
+<main id="arrival">
+<section>
+<header><small>Expedition</small><h1>Kithlands</h1></header>
+<footer><img alt="" src="compass.svg"><div>
+<p id="message" role="status">Preparing your journey…</p>
+<progress aria-label="Game download" id="download"></progress>
+<button id="retry" hidden onclick="location.reload()">Try again</button>
+</div></footer>
+</section>
+</main>
+<script src="$GODOT_URL"></script>
+<script>
+const arrival = document.getElementById('arrival');
+const retry = document.getElementById('retry');
+const message = document.getElementById('message');
+const meter = document.getElementById('download');
+let started = false;
+const slow = setTimeout(() => {
+    message.textContent = 'Still waiting for the expedition. You can keep waiting or try again.';
+    retry.hidden = false;
+}, 45000);
+window.kithlandsReady = () => {
+    if (started) return;
+    started = true;
+    clearTimeout(slow);
+    arrival.style.opacity = 0;
+    arrival.style.pointerEvents = 'none';
+    document.getElementById('canvas').focus();
+    setTimeout(() => arrival.remove(), 400);
+};
+function failed(error) {
+    console.error(error);
+    clearTimeout(slow);
+    meter.hidden = true;
+    message.textContent = 'Could not open Kithlands. Check your connection and WebGL 2 support.';
+    retry.hidden = false;
+}
+try {
+    const engine = new Engine($GODOT_CONFIG);
+    const missing = Engine.getMissingFeatures({threads:false});
+    if (missing.length) throw Error(missing.join(', '));
+    engine.startGame({
+        onProgress(current, total) {
+            if (!total || started) return;
+            meter.max = total;
+            meter.value = current;
+            message.textContent = current >= total ? 'Preparing the landscape…' :
+                'Loading the expedition   ·   ' + Math.floor(current * 100 / total) + '%';
+        }
+    }).then(() => {
+        if (!started) message.textContent = 'Opening your adventures…';
+    }).catch(failed);
+} catch (error) {
+    failed(error);
+}
+</script>
+</body>
+</html>
