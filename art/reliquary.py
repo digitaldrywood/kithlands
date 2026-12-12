@@ -898,7 +898,8 @@ def archivist():
     emit("archivist")
 
 
-thief()
-jelly()
-queen()
-archivist()
+if __name__ == "__main__":
+    thief()
+    jelly()
+    queen()
+    archivist()
