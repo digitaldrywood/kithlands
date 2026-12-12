@@ -23,6 +23,14 @@ func (f *fieldSession) command(o fieldOrder) {
 			for i := range f.Progress.Size {
 				f.updateProfile(i, fieldOrder{Mode: "switch", Switch: o.Switch})
 			}
+			switch o.Switch {
+			case "auto":
+				f.Progress.Message = "Party orders • Auto for all"
+			case "normal":
+				f.Progress.Message = "Party orders • Normal pinned"
+			case "boss":
+				f.Progress.Message = "Party orders • Boss pinned"
+			}
 		}
 		return
 	}

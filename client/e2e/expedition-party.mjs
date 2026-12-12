@@ -130,6 +130,23 @@ try {
     await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
     await shot(mode);
   }
+  await page.keyboard.press("Escape");
+  await snapshot();
+  for (const [key, mode] of [
+    ["b", "boss"],
+    ["n", "normal"],
+    ["t", "auto"],
+  ]) {
+    await page.keyboard.press("Shift+" + key);
+    const confirmed = await snapshot((f) =>
+      f.party.every((h) => h.tactic.switch === mode),
+    );
+    assert.equal(confirmed.leader, 0);
+    assert.match(confirmed.message, /Party orders/);
+    await shot("quick-" + mode);
+  }
+  await page.keyboard.press("t");
+  await snapshot();
   await page.setViewportSize({ width: 840, height: 1020 });
   await shot("portrait");
   await page.keyboard.press("Escape");

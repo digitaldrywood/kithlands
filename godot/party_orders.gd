@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const Folio := preload("res://folio.gd")
 const ARRANGEMENT := {"wedge": "Close support", "column": "Single file", "spread": "Wide flanks"}
+const QUICK_ORDERS := {KEY_T: "auto", KEY_N: "normal", KEY_B: "boss"}
 const PRIORITIES := {
 	"focus": "Leader’s target",
 	"nearest": "Nearest threat",
@@ -230,8 +231,11 @@ func _party_profiles(m: Dictionary, party: Array) -> void:
 	for i in modes.size():
 		var mode: String = modes[i]
 		var chosen := party.all(func(hero): return hero.tactic.get("switch", "") == mode)
+		var caption: String = ["Auto for all", "Pin Normal", "Pin Boss"][i]
+		if not tall and not game.hud.touch:
+			caption += "   ·   Shift+" + ["T", "N", "B"][i]
 		_card(
-			["Auto for all", "Pin Normal", "Pin Boss"][i],
+			caption,
 			_row(i, 3, y + 37, 49),
 			_party_switch.bind(m.hero_id, mode),
 			chosen
@@ -403,6 +407,16 @@ func _greet(celebrate: bool) -> void:
 
 
 func handle_key(event: InputEventKey) -> bool:
+	if (
+		trigger.visible
+		and event.shift_pressed
+		and not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed)
+		and QUICK_ORDERS.has(event.keycode)
+		and game.state.party.size() > 1
+	):
+		var leader: Dictionary = game.state.party[int(game.state.leader)]
+		_party_switch(leader.hero_id, QUICK_ORDERS[event.keycode])
+		return true
 	if event.keycode in [KEY_F6, KEY_F7] and trigger.visible:
 		_greet(event.keycode == KEY_F7)
 		return true

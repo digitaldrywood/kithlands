@@ -153,3 +153,6 @@ Inspected the first, middle and closing frames of both starter hazards. The inne
 
 ### Guides and handoffs during Stormbreak
 Press / and select Take command or Heal or attack? in the Guide. Shortened the tips to fit without scrolling at 1280×720 and corrected the skill icons. FIELD_ADVENTURE=orders-guide now asserts the selection. Inspected client/tmp/notebook-1797097809707-{help-rally,help-mend}.png. The native Rook and Fenn journeys reached camp and earned both recruits and two ring rewards in clockring-1797097527605.log. In Chrome the synthetic casting.json party used real 2.2 and 3 second timers during a leader handoff. Inspected client/tmp/storm-1797097824467-0.png. In the associated log, leader switched 0 → 2 → 0, two heroes lost 30 and 19 HP, both recovered and combat ended.
+
+### Quick orders in the field
+Browser run `node client/e2e/expedition-party.mjs 19591` confirmed Shift+B, Shift+N and Shift+T in sequence, preserving leader 0 and every profile through reload. Inspected client/tmp/party-orders-xdmrn8/{orders,quick-boss,quick-auto}.png. Touch panels omit the keyboard labels. `go test . -run 'Test(PartyProfileShortcut|Profile|Guardian)' -count=1` and `go vet .` passed in server/cmd/mill_preview. The prior full GOFLAGS=-timeout=30m make validate-data balance-sim test including Tide passed (821.463s in mill_preview).

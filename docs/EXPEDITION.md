@@ -354,3 +354,7 @@ Run `FIELD_PORT=19586 bash scripts/expedition.command build` and then `node clie
 ### Greeting someone in town
 
 While standing still outside combat, press **T**, select the current leader and choose **Bow** or **Cheer**. **F6** and **F7** trigger the same gestures in the field. Living companions follow in sequence. Starting to move, gathering or entering combat interrupts the pose.
+
+### Switch the entire party during a fight
+
+With the menus closed and at least one companion, press **Shift+T** for Auto, **Shift+N** to pin Normal or **Shift+B** to pin Boss. Your current hero stays under your control. Each other hero applies their own saved settings. On touch open Orders, select the leader and tap the corresponding whole-party button. Auto resumes encounter-based switching.
