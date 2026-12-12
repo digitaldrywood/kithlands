@@ -11,6 +11,19 @@ type fieldJournal struct {
 	FirstSteps    bool   `json:"first_steps,omitempty"`
 }
 
+// A pinned homeland errand overlays the Vale pin only while here. A return
+// to camp (including a defeat or a completed story) restores the original.
+func (f *fieldSession) journalView() fieldJournal {
+	view := f.fieldJournal
+	if name := f.soloID(); name != "" {
+		key := detourID(name)
+		if f.Marks["track:"+key] > 0 && !f.done(key) {
+			view.Pinned = key
+		}
+	}
+	return view
+}
+
 func (f *fieldSession) journalAction(action string) bool {
 	if command, ok := strings.CutPrefix(action, "survey:"); ok {
 		f.surveyCommand(command)
@@ -49,7 +62,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := f.canPinWild(id)
+		valid := f.canPinWild(id) || f.canPinDetour(id)
 		for _, q := range f.openBook() {
 			if q.ID == id && f.done(q.After) && !f.done(id) {
 				valid = true
@@ -58,6 +71,26 @@ func (f *fieldSession) journalAction(action string) bool {
 		}
 		if !valid {
 			return true
+		}
+	}
+	if name := f.soloID(); name != "" {
+		key := detourID(name)
+		if id == key {
+			if f.Marks == nil {
+				f.Marks = map[string]int{}
+			}
+			f.Marks["track:"+key] = 1
+			f.dirty = true
+			f.HideObjective = false
+			return true
+		}
+		if f.Marks["track:"+key] > 0 {
+			delete(f.Marks, "track:"+key)
+			f.dirty = true
+			f.HideObjective = false
+			if id == "" {
+				return true
+			}
 		}
 	}
 	if id != f.Pinned || f.HideObjective {

@@ -78,6 +78,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, lockPrefix) {
 		return f.lockOption(site)
 	}
+	if site.Kind == "detour" {
+		return f.detourOption(site)
+	}
 	if site.Kind == "aid" {
 		return f.fellowOption(site)
 	}
@@ -171,6 +174,10 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Leave combat to interact."
 				return
 			}
+		}
+		if site.Kind == "detour" {
+			f.visitDetour(site)
+			return
 		}
 		if site.Kind == "legacy" {
 			f.restoreHouse(site)

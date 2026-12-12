@@ -121,6 +121,7 @@ var land_keys: Array[String] = []
 var _active_land := ""
 var _landscape_root: Node3D
 var _heritage: Node3D
+var _outposts := preload("res://homeland_outposts.gd").new()
 var _hall: Node3D
 var _workshop: Node3D
 var _sky: Node3D
@@ -157,9 +158,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
 	for story in world.get("origins", []):
-		prologues[story.id] = {
-			"center": Vector2(story.x, story.z), "rooms": [], "residents": [], "evidence": []
-		}
+		prologues[story.id] = _outposts.chapter(story)
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
 	const SPECIMENS := preload("res://assets/specimens.glb")
 	for pack in [KIT, VAULT, common, preload("res://assets/verge.glb"), SPECIMENS]:
@@ -224,6 +223,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 				chapter.residents.append(site.merged({"model": "Trader"}))
 			elif site.kind != "rest":
 				chapter.bench = site
+			continue
+		if site.kind == "detour":
+			prologues[site.story].outposts.append(site)
 			continue
 		if site.kind == "story":
 			if site.prop == "npc":
@@ -493,6 +495,7 @@ func refresh(data: Dictionary) -> void:
 	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
+		_outposts.refresh(data.get("detour", {}))
 	var active: Array = data.get("available", [])
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
@@ -680,6 +683,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		shop = _workshop.open_shop(id, chapter, library, materials)
 		building.append(shop)
 	TRADES.furnish(self, id, [_hall, _workshop])
+	_outposts.build(self, id, chapter, building)
 	for lane in residents.populate(id, chapter.residents, rooms):
 		building.append(lane)
 		for offset in [-1, 1]:
@@ -691,14 +695,14 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
 	for room in rooms:
 		var rect: Rect2 = room.rect
-		if room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]:
+		if _outposts.auxiliary(room.key):
 			continue
 		if minf(rect.size.x, rect.size.y) < 10:
 			TRADES.byway(self, id, rect, rooms)
 		else:
 			neighborhood(id, room, rooms, building)
 	for i in range(-21, 22):
-		for j in range(-21, 22):
+		for j in _outposts.rows:
 			var p := (
 				focus
 				+ Vector2(

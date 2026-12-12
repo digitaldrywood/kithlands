@@ -60,9 +60,21 @@ func makeMesh(areas, blocks []fieldRect) navMesh {
 	slices.Sort(xs)
 	slices.Sort(zs)
 	xs, zs = slices.Compact(xs), slices.Compact(zs)
+	// Test only rectangles crossing the current column. Most columns
+	// belong to just one distant island, even on a large world map.
+	crossing := func(dst, group []fieldRect, x float64) []fieldRect {
+		dst = dst[:0]
+		for _, r := range group {
+			if math.Abs(r.X-x) <= r.W/2 {
+				dst = append(dst, r)
+			}
+		}
+		return dst
+	}
+	var land, obstacles []fieldRect
 	free := func(p point) bool {
 		contains := func(r fieldRect) bool { return r.inside(p) }
-		return slices.ContainsFunc(areas, contains) && !slices.ContainsFunc(blocks, contains)
+		return slices.ContainsFunc(land, contains) && !slices.ContainsFunc(obstacles, contains)
 	}
 	var mesh navMesh
 	prev := 0
@@ -71,6 +83,9 @@ func makeMesh(areas, blocks []fieldRect) navMesh {
 		if right-left < 1e-7 {
 			continue
 		}
+		x := (left + right) / 2
+		land = crossing(land, areas, x)
+		obstacles = crossing(obstacles, blocks, x)
 		start := len(mesh)
 		var open bool
 		for zi := 1; zi < len(zs); zi++ {

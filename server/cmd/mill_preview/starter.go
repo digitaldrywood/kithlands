@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Detour                    *detourPlan
 	Trials                    []trialDef
 	Fellow                    *fellowshipDef
 	Heritage                  heritageHouse
@@ -37,6 +38,7 @@ type fieldStories struct {
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
+	Detour *detourView     `json:"detour,omitempty"`
 	Trial  *trialView      `json:"trial,omitempty"`
 	Fellow *fellowshipView `json:"fellow,omitempty"`
 	Legacy *heritageView   `json:"legacy,omitempty"`
@@ -98,6 +100,10 @@ func (f *fieldSession) initStories(dir string) error {
 	if err != nil {
 		return err
 	}
+	trails, err := readDetours(dir)
+	if err != nil {
+		return err
+	}
 	f.StoryEdition = 1
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
@@ -109,7 +115,12 @@ func (f *fieldSession) initStories(dir string) error {
 			return err
 		}
 		center := point{-300 - 100*float64(i), 0}
-		origins = append(origins, tile(d.ID, d.ID, d.Name, "", center, 72, 72))
+		d.Detour = trails[d.ID]
+		origin, err := d.expandMap(center, &areas, &sites)
+		if err != nil {
+			return err
+		}
+		origins = append(origins, origin)
 		for j, p := range d.Points {
 			key := fmt.Sprintf("room_%d", j)
 			switch j {
@@ -250,6 +261,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	}
 	f.vowStory(d, &frame.Story)
 	f.fellowFrame(d, frame)
+	f.detourFrame(d, frame)
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) storyAction(action string) bool {

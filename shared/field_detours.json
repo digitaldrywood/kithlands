@@ -1,0 +1,121 @@
+{
+  "alden": {
+    "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":14,
+    "hook":"The flood cut off the three ovens beyond the southern mill. Toll baker Kit needs someone to row the last loaves out.",
+    "help":"Pick up a bread basket from Kit for each island. Deliver in any order and come back for another load.",
+    "carry":"Warm loaves aboard", "finish":"Every shutter opens at once. From here the islands look like one long table.",
+    "stops":[
+      {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit folds a coat around the loaves to keep the rain off."},
+      {"x":-28,"z":48,"name":"Gull oven","model":"Kettle","line":"The first crust goes to the gull that guided the boat."},
+      {"x":-4,"z":65,"name":"Driftwood kitchen","model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
+      {"x":30,"z":58,"name":"Little Lock","model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
+    ],
+    "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
+  },
+  "rook": {
+    "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "item":"amber", "gold":18,
+    "hook":"A ring of vents south of the orchard has fallen silent. Reedglass worker Evre is trying to let the mountain breathe.",
+    "help":"Open all three vents. Cinder and Garnet each reverse their own vent and the middle one. Crown reverses all three. Watch which vents glow.",
+    "finish":"For the first time in months the kiln workers can breathe without masks. The nursery windows fog with steam.",
+    "stops":[
+      {"x":1,"z":42,"name":"Evre’s cooling shelf","model":"Anvil","line":"The lava is low. The western vent is safe to approach."},
+      {"x":-29,"z":45,"name":"Cinder vent","model":"Basalt","line":"Steam hisses through the western chimney."},
+      {"x":0,"z":66,"name":"Crown vent","model":"Cinder","line":"The mountain heaves beneath the glass."},
+      {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"A red seam opens in the eastern ridge."}
+    ],
+    "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
+  },
+  "mira": {
+    "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":13,
+    "hook":"A moth keeper waits above the north garden. Her silkworms have spun their last cocoons, but no moth has emerged.",
+    "help":"Gather a trace of pollen from each petal of Mothveil. A little is enough. Leave the flowers standing.",
+    "finish":"A tiny wing uncurls. The keeper opens her hands and a cloud of pale moths rises through the trees.",
+    "stops":[
+      {"x":0,"z":-43,"name":"Lume’s garden","model":"Rosewood","line":"Lume hands you a brush made of her own hair."},
+      {"x":-32,"z":-52,"name":"Sunset petal","model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
+      {"x":0,"z":-66,"name":"Midnight petal","model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
+      {"x":30,"z":-51,"name":"Dawn petal","model":"Daisy","line":"A drop of nectar turns the brush bright gold."}
+    ],
+    "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
+  },
+  "brin": {
+    "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15,
+    "hook":"An abandoned incline south of the mine still carries a cart. Nobody has seen the driver for six winters.",
+    "help":"Free the runaway cart in order. Release the brake, lower the cage, then catch the cart. A mistake returns the cart to the brake.",
+    "sequence":[2,1,3],
+    "finish":"The cart holds a tin lunchbox, a pension book and six winters of back pay. The driver’s daughter signs for all three.",
+    "stops":[
+      {"x":25,"z":41,"name":"Nell’s counting house","model":"Anvil","line":"Nell pulls her father’s stop key from her collar."},
+      {"x":-28,"z":55,"name":"Lower the cage","model":"Ore","line":"The cage sinks into darkness. A cart rattles off it."},
+      {"x":4,"z":43,"name":"Release the brake","model":"CopperSeam","line":"Six years of rust break free at once."},
+      {"x":27,"z":65,"name":"Catch the cart","model":"Cache","line":"A lunchbox rattles against the buffers."}
+    ],
+    "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
+  },
+  "kest": {
+    "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16,
+    "hook":"North of the high pines, a courier needs a new flight path. One of the high roosts has fallen to a rockslide.",
+    "help":"Survey any two peaks. The first two you mark become the summer route. The third is left to the wild flocks.",
+    "finish":"The flight flags go up. A courier takes your route, carrying medicine in a basket no bigger than a fist.",
+    "stops":[
+      {"x":-26,"z":-44,"name":"Tal’s map tent","model":"Banner","line":"Tal gives you two ribbons. There will be no third."},
+      {"x":-34,"z":-66,"name":"Heron tooth","model":"Fir","line":"Long updrafts rise above an empty nest."},
+      {"x":3,"z":-58,"name":"Shrike tooth","model":"Mews","line":"Small fast birds dip below the clouds."},
+      {"x":33,"z":-65,"name":"Kite tooth","model":"Beacon","line":"A white kite keeps pace with its own shadow."}
+    ],
+    "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
+  },
+  "fenn": {
+    "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17,
+    "hook":"Three wreck buoys hang north of Glasshouse Hollow. Diver Inne can hear the oldest buoy singing in her sleep.",
+    "help":"Replay the call on the buoys. First a low note, then high, then low again and finally the middle note. A false note starts a new call.",
+    "sequence":[3,1,3,2],
+    "finish":"The lost buoy breaks the surface. Under the salt are the names of all forty glass divers, including Inne’s grandmother.",
+    "stops":[
+      {"x":0,"z":-39,"name":"Inne’s dive raft","model":"Fan","line":"Inne sings four notes into a shell and places it in your hand."},
+      {"x":-31,"z":-58,"name":"High buoy","model":"Bell","line":"A clear note leaps from the water."},
+      {"x":2,"z":-65,"name":"Middle buoy","model":"Scallop","line":"The reef sings back."},
+      {"x":31,"z":-53,"name":"Low buoy","model":"Coral","line":"Something far below answers with a shiver."}
+    ],
+    "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
+  },
+  "vara": {
+    "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "item":"crystal", "gold":18,
+    "hook":"Ice has swallowed the daylight at the southern court. A lampwright wants to bring the sunrise underground.",
+    "help":"Light all three mirrors. Each side mirror reverses itself and the middle mirror. Noon reverses all three. Follow the reflected light.",
+    "finish":"Light pools on the library floor. Readers who have never seen their letters by daylight discover that the ink is blue.",
+    "stops":[
+      {"x":-24,"z":42,"name":"Io’s lantern room","model":"Silverleaf","line":"Io brushes the snow from your sleeves and opens the shutters."},
+      {"x":-27,"z":64,"name":"Morning mirror","model":"Frost","line":"The ice catches a line of pale light."},
+      {"x":7,"z":54,"name":"Noon mirror","model":"Prism","line":"Three shafts of light cross in the glass."},
+      {"x":33,"z":40,"name":"Evening mirror","model":"Column","line":"Mist clears above the court."}
+    ],
+    "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
+  },
+  "oren": {
+    "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":15,
+    "hook":"Alder mothers sleep standing up in the north marsh. A young treant is trying to keep their roots moist through the drought.",
+    "help":"Fill one bark cup at Linn’s spring. Carry it to any sleeping tree, then return for the next cup.",
+    "carry":"One cup of spring water", "finish":"Three trees bend down to touch Linn’s brow. The oldest remembers his name.",
+    "stops":[
+      {"x":0,"z":-45,"name":"Linn’s spring","model":"HeartSpring","line":"The cup closes like a bud. There is enough water for one tree."},
+      {"x":-33,"z":-53,"name":"The alder mother","model":"Alder","line":"The roots drink first. A single leaf turns green."},
+      {"x":16,"z":-66,"name":"The willow mother","model":"Glowcaps","line":"The old tree hums a song from the first spring."},
+      {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","line":"A little rain falls under the branches."}
+    ],
+    "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
+  },
+  "sol": {
+    "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16,
+    "hook":"Pilgrims north of the cloister have lost the low tide road. The keeper has oil for two lamps and three doors to mark.",
+    "help":"Choose two doors. Your decision determines which lamps are kept burning. Leave one stretch dark for the nesting birds.",
+    "finish":"Two golden doors open in the marsh. The first pilgrims through carry their shoes in their hands.",
+    "stops":[
+      {"x":24,"z":-43,"name":"Keeper Vael","model":"Candles","line":"Vael divides the last oil between two small flasks."},
+      {"x":34,"z":-64,"name":"Gate of the gull","model":"Column","line":"The island steps turn gold."},
+      {"x":-2,"z":-59,"name":"Gate of the seal","model":"Prism","line":"A seal watches the flame without blinking."},
+      {"x":-32,"z":-42,"name":"Gate of the heron","model":"Bell","line":"A shallow channel glitters under the arch."}
+    ],
+    "paths":[[[24,-24],[24,-43],[34,-64],[15,-62],[-2,-59],[-19,-63],[-32,-42],[-24,-24]], [[24,-43],[11,-51],[-2,-59]]]
+  }
+}

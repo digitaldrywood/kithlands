@@ -6,16 +6,16 @@ const N := 93
 
 # Match the diagonal of each pair of terrain triangles. Beyond the central
 # metre grid, two longer intervals extend the hills to the horizon.
-static func _cell(distance: float) -> float:
+static func _cell(distance: float, inner := 44.) -> float:
 	var d := absf(distance)
-	if d <= 44.:
+	if d <= inner:
 		return distance
-	var t := 44. + (d - 44.) / 10. if d <= 54. else 45. + (d - 54.) / 26.
-	return signf(distance) * minf(t, 45.999)
+	var t := inner + (d - inner) / 10. if d <= inner + 10. else inner + 1. + (d - inner - 10.) / 26.
+	return signf(distance) * minf(t, inner + 1.999)
 
 
 static func height_at(offset: Vector2, shore: PackedVector2Array) -> float:
-	var p := Vector2(_cell(offset.x), _cell(offset.y)) + Vector2(46., 46.)
+	var p := Vector2(_cell(offset.x), _cell(offset.y, 75.)) + Vector2(46., 77.)
 	var i := floori(p.x) + floori(p.y) * N
 	var d := p - p.floor()
 	var low := shore[i].y
@@ -44,19 +44,32 @@ static func build(
 	var upland: float = {"brin": 7.1, "vara": 5.4, "kest": 4.7, "fenn": 2.2, "mira": 3.6}.get(
 		id, 0.
 	)
-	for j in N:
+	# Cull whole rows before rasterising the many small, angled trail segments.
+	# Upland silhouettes extend 25 m beyond the walkable bank.
+	for j in 155:
+		var z := _outer(j - 77, 75)
+		var nearby: Array = []
+		for room in chapter.rooms:
+			var rect: Rect2 = room.rect
+			if (
+				absf(rect.get_center().y - focus.y - z)
+				<= rect.size.y * .5 + (25. if upland > 0. else 7.)
+			):
+				nearby.append(room)
 		for i in N:
-			# The walkable floors end by 43 m. Spend the last two rings on
-			# distant ground, including behind high-angle corner approaches.
-			var p := focus + Vector2(_outer(i - 46), _outer(j - 46))
+			var p := focus + Vector2(_outer(i - 46), z)
 			var bank := 100.0
 			var built := false
 			var path := 100.0
 			var wave := sin(p.x * 0.59) * cos(p.y * 0.54)
-			for room in chapter.rooms:
+			for room in nearby:
 				var rect: Rect2 = room.rect
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
+				if room.key.begins_with("trail_"):
+					bank = minf(bank, maxf(edges.x, edges.y))
+					path = minf(path, offset.length() * .68)
+					continue
 				if room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]:
 					built = built or maxf(edges.x, edges.y) < 1.07
 				elif rect.size.x == rect.size.y:
@@ -126,8 +139,8 @@ static func build(
 			if i > 0 and j > 0:
 				var n := j * N + i
 				triangles.append_array(PackedInt32Array([n - N - 1, n - N, n, n - N - 1, n, n - 1]))
-	for row in range(1, N - 1):
-		var span_z := _outer(row - 45) - _outer(row - 47)
+	for row in range(1, 154):
+		var span_z := _outer(row - 76, 75) - _outer(row - 78, 75)
 		for col in range(1, N - 1):
 			var k := row * N + col
 			var span_x := _outer(col - 45) - _outer(col - 47)
@@ -176,7 +189,7 @@ static func build(
 				+ (
 					Vector2(
 						fringe.randf_range(-2., 2.) + float(i) * 4. - 46.,
-						fringe.randf_range(48.6, 52.2)
+						fringe.randf_range(48.6, 52.2) + (31.0 if side % 2 == 0 else 0.)
 					)
 					. rotated(side * PI / 2.)
 				)
@@ -193,9 +206,9 @@ static func build(
 	return shore
 
 
-static func _outer(axis: int) -> float:
-	if absi(axis) == 46:
-		return signi(axis) * 80.
-	if absi(axis) == 45:
-		return signi(axis) * 54.
+static func _outer(axis: int, inner := 44) -> float:
+	if absi(axis) == inner + 2:
+		return signi(axis) * (inner + 36.)
+	if absi(axis) == inner + 1:
+		return signi(axis) * (inner + 10.)
 	return float(axis)

@@ -165,7 +165,7 @@ func origin() -> Vector2:
 	if expedition:
 		return world_point(expedition)
 	if not story.is_empty():
-		return world_point(story)
+		return world_point(story) + Vector2(0, story.get("offset", 0))
 	if center.x > 310:
 		return Vector2(350, -10)
 	if _dungeon(center) == "Ninth Lock":
@@ -299,6 +299,8 @@ func _relief() -> ImageTexture:
 	var tint := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
 	var density := N / _span()
 	for area in world.areas:
+		if story and area.get("story", "") != story.id:
+			continue
 		if below and _dungeon(world_point(area)) != _dungeon(center):
 			continue
 		if (
@@ -545,9 +547,10 @@ func _woodlands() -> void:
 func _badge(kind: String) -> String:
 	if kind in ["npc", "merchant", "recruit", "rescue", "escort"]:
 		return "folk"
-	if kind in ["flower", "ore", "gather", "herbs", "mine", "plant", "fish"]:
-		return "quest"
-	if kind in ["trail", "boss", "watch"]:
+	if (
+		kind
+		in ["flower", "ore", "gather", "herbs", "mine", "plant", "fish", "trail", "boss", "watch"]
+	):
 		return "quest"
 	if (
 		kind
@@ -689,6 +692,8 @@ func _titles() -> void:
 				draw_circle(pin.at, 16, GOLD, false, 2, true)
 				var title: Vector2 = pin.at + Vector2(0, 30)
 				title.x = clampf(title.x, map.position.x + 55, map.end.x - 55)
+				if title.y > map.end.y - 6:
+					title.y -= 50.
 				_caption(title, "Objective", 14, IVORY)
 		return
 	var used: Array[Rect2] = []
@@ -765,9 +770,7 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 		else (story.name if story else (_dungeon(center) if below else "Kingfisher Vale"))
 	)
 	_caption(Vector2(x, y + 34), name, 24, IVORY)
-	var subtitle: String = (
-		frame.get("story", {}).get("progress", "") if story else heading
-	)
+	var subtitle: String = frame.get("story", {}).get("progress", "") if story else heading
 	_caption(Vector2(x, y + 61), subtitle, 17, AQUA)
 	close = Rect2(window.end.x - 66, y + 8, 57, 57)
 	_caption(close.get_center() + Vector2.DOWN * 9, "×", 31, GOLD)
@@ -775,9 +778,7 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 	y = map.end.y
 	hover = _hit(mouse)
 	var tip: String = (
-		frame.get("story", {}).get("objective", "")
-		if story
-		else "Tap a marker to travel"
+		frame.get("story", {}).get("objective", "") if story else "Tap a marker to travel"
 	)
 	_caption(Vector2(x, y + 33), hover.name if hover else tip, 18, GOLD)
 	var width := map.size.x * 0.5 - 5
@@ -851,6 +852,7 @@ func _panel() -> void:
 			if (
 				pin.site.get("prop", "") == "gate"
 				or pin.site.id.ends_with("_-2")
+				or pin.site.id == frame.get("detour", {}).get("destination", "")
 				or frame.get("story", {}).get("action", "") == "use:" + pin.site.id
 			):
 				rows.append(pin.site.id)
@@ -902,7 +904,7 @@ func _panel() -> void:
 				(
 					"Track objective"
 					if (
-						(story and site.get("prop", "") != "gate" and not site.id.ends_with("_-2"))
+						(story and frame.get("story", {}).get("action", "") == "use:" + site.id)
 						or (expedition and site.id == _route().get("next_site", ""))
 					)
 					else site.name
@@ -966,10 +968,10 @@ func _tracks() -> void:
 func _draw() -> void:
 	if frame.is_empty():
 		return
-	var extent := (
+	var extent: float = (
 		maxf(expedition.w, expedition.d) * 1.08
 		if expedition
-		else (81.0 if story else (116.0 if center.x > 150 else 138.0))
+		else (story.d if story else (116.0 if center.x > 150 else 138.0))
 	)
 	factor = map.size.y / extent if expanded else 3.2
 	compass.inspect(self)

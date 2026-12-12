@@ -511,7 +511,8 @@ func _update() -> void:
 				):
 					selection = key
 			var pinned := "quests/" + str(state.get("pinned", ""))
-			if items.has(pinned) and not _story() and not state.get("frontier", {}).get("active"):
+			var applicable: bool = not _story() or pinned == "quests/detour_" + _story().id
+			if items.has(pinned) and applicable and not state.get("frontier", {}).get("active"):
 				selection = pinned
 			call_deferred("_reveal_selection")
 	for key in rows.keys():
