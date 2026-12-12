@@ -53,7 +53,11 @@ func (f *fieldSession) swapPacked(hero, ids string, active bool) {
 		if g.PackID != hero {
 			continue
 		}
-		if g.Equipped || g.OwnerID != "" || active && f.wearer(g) != hero || f.proficiency(f.hero(hero), g) != "" {
+		if g.Equipped || g.OwnerID != "" || active && f.wearer(g) != hero {
+			return
+		}
+		if why := f.proficiency(f.hero(hero), g); why != "" {
+			f.Progress.Message = why
 			return
 		}
 		if slots[g.Slot] {

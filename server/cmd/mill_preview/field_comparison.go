@@ -5,14 +5,17 @@ import "fmt"
 // One per active role. Keep the raw totals for replacing a piece before
 // applying diminishing returns and set thresholds.
 type gearLoadout struct {
-	raw    gearStats
-	counts map[string]int
-	worn   map[string]fieldItem
+	haste, ward int
+	raw         gearStats
+	counts      map[string]int
+	worn        map[string]fieldItem
 }
 
 func (k *gearLoadout) add(g fieldItem) {
-	k.raw.Power += g.Power
-	k.raw.Armor += g.Armor
+	k.raw.Power += g.powerRating()
+	k.raw.Armor += g.armorRating()
+	k.haste += g.Haste
+	k.ward += g.Ward
 	k.raw.Mana += g.Mana
 	if g.SetName != "" {
 		if k.counts == nil {
@@ -27,6 +30,8 @@ func (f *fieldSession) ratedGear(raw gearStats) gearStats {
 }
 
 type gearChange struct {
+	Haste int    `json:"haste,omitempty"`
+	Ward  int    `json:"ward,omitempty"`
 	Power int    `json:"power"`
 	Armor int    `json:"armor"`
 	Mana  int    `json:"mana"`
@@ -44,11 +49,11 @@ func (f *fieldSession) comparison(g fieldItem, kit *gearLoadout) *gearChange {
 		counts = kit.counts
 	}
 	before := f.ratedGear(raw)
-	raw.Power += g.Power - old.Power
-	raw.Armor += g.Armor - old.Armor
+	raw.Power += g.powerRating() - old.powerRating()
+	raw.Armor += g.armorRating() - old.armorRating()
 	raw.Mana += g.Mana - old.Mana
 	after := f.ratedGear(raw)
-	d := &gearChange{Power: after.Power - before.Power, Armor: after.Armor - before.Armor, Mana: after.Mana - before.Mana}
+	d := &gearChange{Haste: g.Haste - old.Haste, Ward: g.Ward - old.Ward, Power: after.Power - before.Power, Armor: after.Armor - before.Armor, Mana: after.Mana - before.Mana}
 	if g.SetName != old.SetName {
 		for _, tier := range f.economy.Sets[old.SetName] {
 			if counts[old.SetName] == tier.Pieces {

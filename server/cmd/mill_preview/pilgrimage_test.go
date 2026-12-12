@@ -786,8 +786,8 @@ func (p *pilgrimage) refit() {
 				continue
 			}
 			d := g.Change
-			if min(d.Power, d.Armor, d.Mana) >= 0 && d.Power+d.Armor+d.Mana > score {
-				score = d.Power + d.Armor + d.Mana
+			if min(d.Power, d.Armor, d.Mana, d.Haste, d.Ward) >= 0 && d.Power+d.Armor+d.Mana+d.Haste+d.Ward > score {
+				score = d.Power + d.Armor + d.Mana + d.Haste + d.Ward
 				best = g.ID
 			}
 		}

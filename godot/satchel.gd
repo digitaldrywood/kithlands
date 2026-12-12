@@ -691,11 +691,17 @@ func _hint(e: Dictionary) -> String:
 			)
 		)
 		tip.append("%+d power    %+d armor    %+d mana/s" % [e.power, e.armor, e.get("mana", 0)])
+		if e.get("attributes"):
+			tip.append(e.attributes)
+		if e.get("attribute_hint"):
+			tip.append(e.attribute_hint)
 		if e.get("requirement"):
 			tip.append(e.requirement)
 		elif e.get("change") and not e.equipped:
 			var d: Dictionary = e.change
 			tip.append("Net    Power %+d   Armor %+d   Mana/s %+d" % [d.power, d.armor, d.mana])
+			if d.get("haste") or d.get("ward"):
+				tip.append("Haste %+d%%   Ward %+d%%" % [d.get("haste", 0), d.get("ward", 0)])
 			if d.get("gain"):
 				tip.append("Activate " + d.gain)
 			if d.get("loss"):

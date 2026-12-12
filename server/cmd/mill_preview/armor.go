@@ -93,7 +93,7 @@ func (f *fieldSession) proficiency(h fieldHero, g fieldItem) string {
 			return fmt.Sprintf("%s wears up to %s. Requires %s.", h.Title, h.ArmorType, g.ArmorType)
 		}
 	}
-	return ""
+	return f.wearLevel(h, g)
 }
 
 // A benched hero keeps their loadout but grants no bonuses to a substitute.
@@ -128,6 +128,9 @@ func (f *fieldSession) restoreArmor() error {
 		base, ok := f.equipmentTemplate(*g)
 		if !ok {
 			return fmt.Errorf("unknown equipment %q", g.Name)
+		}
+		if !f.validAttributes(*g, base) {
+			return fmt.Errorf("invalid ratings for %s", g.ID)
 		}
 		if g.TemplateID == "" || g.ArmorType == "" && base.ArmorType != "" {
 			g.TemplateID = base.ID

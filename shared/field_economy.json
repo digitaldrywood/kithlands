@@ -1,6 +1,14 @@
 {
   "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {"opening":["main_hand","body"],"party_chance":80},
+  "wear_tiers": [
+    {"level":1, "minimum":1, "primary":0},
+    {"level":3, "minimum":3, "primary":1},
+    {"level":6, "minimum":6, "primary":2, "secondary":true},
+    {"level":9, "minimum":9, "primary":3, "secondary":true},
+    {"level":12, "minimum":12, "primary":4, "secondary":true},
+    {"level":15, "minimum":14, "primary":5, "secondary":true}
+  ],
   "armor_types": ["Cloth","Leather","Mail","Plate"],
   "regalia": {
     "Stonecut":{"main":"Stonecut edge","off":"Weirguard Sluice shield"},

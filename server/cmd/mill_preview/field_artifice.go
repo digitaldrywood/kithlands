@@ -41,6 +41,8 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
+	Attributes     string      `json:"attributes,omitempty"`
+	AttributeHint  string      `json:"attribute_hint,omitempty"`
 	CombatEffect   string      `json:"combat_effect,omitempty"`
 	Modifiers      string      `json:"modifiers,omitempty"`
 	Change         *gearChange `json:"change,omitempty"`
@@ -219,6 +221,7 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		bills[key] = info
 	}
 	info.Modifiers = f.modifiers(g)
+	info.Attributes, info.AttributeHint = g.attributeInfo()
 	if g.Slot == "charm" {
 		info.CombatEffect = f.trinketDetail(g)
 	}
@@ -327,13 +330,16 @@ func gearRating(raw, knee int) int {
 	return result
 }
 func (f *fieldSession) gearBonus(hero string) gearStats {
+	return f.loadoutBonus(f.gearLoadout(hero))
+}
+func (f *fieldSession) gearLoadout(hero string) gearLoadout {
 	var kit gearLoadout
 	for _, g := range f.Equipment {
 		if g.Equipped && g.OwnerID == hero {
 			kit.add(g)
 		}
 	}
-	return f.loadoutBonus(kit)
+	return kit
 }
 func (f *fieldSession) loadoutBonus(kit gearLoadout) gearStats {
 	out := f.ratedGear(kit.raw)

@@ -55,7 +55,7 @@ func (f *fieldSession) fittingFrame(v *fieldFrame, id string) {
 			if g.Role == h.Role {
 				g = f.fittedFor(g, h)
 			}
-			view.Items = append(view.Items, g)
+			view.Items = append(view.Items, g.ratedView())
 		}
 		v.Roster[i].Locker = view
 		return

@@ -79,8 +79,8 @@ func (f *fieldSession) forecastGear(g *fieldItem, kit *gearLoadout, station stri
 	}
 	raw := kit.raw
 	old := kit.worn[g.Slot]
-	raw.Power += g.Power - old.Power
-	raw.Armor += g.Armor - old.Armor
+	raw.Power += g.powerRating() - old.powerRating()
+	raw.Armor += g.armorRating() - old.armorRating()
 	raw.Mana += g.Mana - old.Mana
 	base := f.ratedGear(raw)
 	add := func(hint *string, t treatment) {

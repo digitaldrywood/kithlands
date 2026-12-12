@@ -14,8 +14,11 @@ func (g fieldItem) protected() bool {
 // A higher sum must not erase a different build. An alternative has to
 // match or beat every stat and preserve the same set, material and slot.
 func (g fieldItem) covers(other fieldItem) bool {
-	return g.Power >= other.Power && g.Armor >= other.Armor && g.Mana >= other.Mana &&
-		(g.Power > other.Power || g.Armor > other.Armor || g.Mana > other.Mana || g.Value >= other.Value)
+	if max(1, g.Minimum) > max(1, other.Minimum) || g.Haste < other.Haste || g.Ward < other.Ward {
+		return false
+	}
+	p, a := g.powerRating()-other.powerRating(), g.armorRating()-other.armorRating()
+	return p >= 0 && a >= 0 && g.Mana >= other.Mana && (p > 0 || a > 0 || g.Mana > other.Mana || g.Haste > other.Haste || g.Ward > other.Ward || g.Value >= other.Value)
 }
 
 func (f *fieldSession) surplus() []string {

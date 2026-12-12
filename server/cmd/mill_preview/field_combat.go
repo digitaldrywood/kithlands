@@ -604,13 +604,14 @@ func (e *foeState) endWindup() {
 // newly restored company after a recall.
 func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	m := f.member(f.Progress, victim)
-	_, armor, _ := f.bonus(victim)
+	_, armor, _, _, ward := f.memberBonuses(victim)
 	if f.Home != nil {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
 	amount := max(1, power-(m.ArmorAbsorb+armor)/3-f.crewCover(e, victim))
 	if heavy {
 		amount *= 2
+		amount -= (amount*ward + 50) / 100
 	}
 	if f.guarded(victim) {
 		amount = max(1, amount/4)
@@ -699,13 +700,13 @@ func (f *fieldSession) fight(dt float64) {
 		f.Recovery = 0
 	}
 	for i := range f.Progress.Size {
-		_, _, regen := f.bonus(i)
+		_, _, regen, haste, _ := f.memberBonuses(i)
 		f.Mana[i] = min(100, f.Mana[i]+dt*float64(4+regen))
 		speed := 1.0
 		if f.Haste > 0 {
 			speed = 1.6
 		}
-		speed += f.talent(i, "tempo")
+		speed += f.talent(i, "tempo") + float64(haste)/100
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.Support[i].Remaining > 0 {
 			continue

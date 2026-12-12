@@ -894,10 +894,14 @@ func _detail() -> void:
 		)
 		if item.get("combat_effect"):
 			lines.append("[color=#f7cf86]" + item.combat_effect + "[/color]")
+		if item.get("attributes"):
+			lines.append("[color=#8ce1ca]" + item.attributes + "[/color]")
 		if item.get("mana", 0):
 			lines.append("Mana regeneration  +%d" % item.mana)
 		if item.get("change"):
 			lines.append(change_summary(item))
+		if item.get("attribute_hint"):
+			lines.append(item.attribute_hint)
 		if item.has("pack_id"):
 			lines.append("In %s’s pack · Protected from sale" % item.owner_name)
 		elif item.get("owner_name"):
@@ -934,10 +938,13 @@ func _delta(amount: int) -> String:
 
 func is_upgrade(item: Dictionary) -> bool:
 	var d: Dictionary = item.get("change", {})
+	var haste := int(d.get("haste", 0))
+	var ward := int(d.get("ward", 0))
 	return (
 		not d.is_empty()
 		and mini(d.power, mini(d.armor, d.mana)) >= 0
-		and d.power + d.armor + d.mana > 0
+		and mini(haste, ward) >= 0
+		and d.power + d.armor + d.mana + haste + ward > 0
 	)
 
 
@@ -959,6 +966,11 @@ func change_summary(item: Dictionary) -> String:
 		"Net    Power %s   Armor %s   Mana/s %s"
 		% [_delta(d.power), _delta(d.armor), _delta(d.mana)]
 	)
+	if d.get("haste") or d.get("ward"):
+		text += (
+			"\nHaste %s%%    Ward %s%%"
+			% [_delta(d.get("haste", 0)), _delta(d.get("ward", 0))]
+		)
 	if d.get("gain"):
 		text += "\n[color=#8de0b2]Activate " + d.gain + "[/color]"
 	if d.get("loss"):
@@ -971,6 +983,8 @@ func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
 	if e.get("combat_effect"):
 		lines.append("[color=#f7cf86]" + e.combat_effect + "[/color]")
+	if e.get("attributes"):
+		lines.append("[color=#8ce1ca]" + e.attributes + "[/color]")
 	if e.get("mana"):
 		lines.append("Mana regeneration   +%d/s" % e.mana)
 	if e.get("armor_type"):

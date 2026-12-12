@@ -13,6 +13,7 @@ import (
 )
 
 type fieldItem struct {
+	itemAttributes
 	Serve    string    `json:"serve,omitempty"`
 	Relic    string    `json:"relic,omitempty"`
 	Design   string    `json:"design,omitempty"`
@@ -173,6 +174,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	WearTiers            []wearTier `json:"wear_tiers"`
 	Woodlot              woodlotRules
 	Nursery              nurseryRules
 	LegacyNames          map[string]string `json:"legacy_names"`
@@ -236,6 +238,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	if err := f.checkArtifice(); err != nil {
+		return err
+	}
+	if err := f.checkWearTiers(); err != nil {
 		return err
 	}
 	if err := f.checkArmor(); err != nil {
@@ -410,7 +415,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if v.Vendor && !v.Combat {
 			g.Lot = f.gearOffer(g, vendor)
 		}
-		v.Inventory = append(v.Inventory, f.fitted(g))
+		v.Inventory = append(v.Inventory, f.fitted(g).ratedView())
 	}
 	camp := f.canSwap()
 	for _, group := range f.economy.Workshops {
@@ -487,6 +492,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	slices.Sort(v.Boons)
 }
 func (f *fieldSession) bonus(member int) (power, armor, mana int) {
+	power, armor, mana, _, _ = f.memberBonuses(member)
+	return
+}
+func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, ward int) {
 	id := f.Lineup[member]
 	if f.count(f.rescue.Reward.ID) > 0 {
 		mana++
@@ -500,7 +509,8 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 		power += 2 * rank
 		armor += rank
 	}
-	stats := f.gearBonus(id)
+	kit := f.gearLoadout(id)
+	stats := f.loadoutBonus(kit)
 	power += stats.Power
 	armor += stats.Armor
 	mana += stats.Mana
@@ -512,7 +522,7 @@ func (f *fieldSession) bonus(member int) (power, armor, mana int) {
 			mana += b.Mana
 		}
 	}
-	return power, armor, mana
+	return power, armor, mana, kit.haste, kit.ward
 }
 func (f *fieldSession) gearValue(quality int) int { return 6 + quality*7 + f.level() }
 func (f *fieldSession) rollGear(base string, quality int) string {
@@ -537,15 +547,16 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	}
 	quality = min(quality, len(e.Rarities)-1)
 	m.Rarity = e.Rarities[quality]
-	m.Level = f.level()
+	m.Level = f.activeLevel()
 	m.Quantity = 1
 	m.TemplateID = m.ID
 	m.ID = fmt.Sprintf("gear-%d", f.Serial)
 	m.Value = f.gearValue(quality)
-	if m.Power > 0 {
-		m.Power += quality + m.Level/3
+	offensive := m.Power > 0
+	if offensive {
+		m.Power += quality
 	} else {
-		m.Armor += quality + m.Level/3
+		m.Armor += quality
 	}
 	if quality > 0 {
 		affix := e.Affixes[roll.IntN(len(e.Affixes))]
@@ -555,6 +566,8 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 		m.Mana += affix.Mana
 		m.Name += " of the " + affix.Name
 	}
+	// Roll after the affix so old seeds retain the same rewards.
+	f.assignAttributes(&m, offensive, roll.IntN(2) == 0)
 	f.Equipment = append(f.Equipment, m)
 	f.dirty = true
 	return f.fitted(m).Name
