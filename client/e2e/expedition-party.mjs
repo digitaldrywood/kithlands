@@ -98,7 +98,38 @@ try {
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--actions")) {
+  if (process.argv.includes("--journal")) {
+    await page.keyboard.press("j");
+    await shot("journal");
+    await click(330, 326);
+    await shot("second");
+    await page.touchscreen.tap(980, 585);
+    const pinned = await snapshot((f) => !!f.pinned);
+    await shot("pinned");
+    await click(817, 70);
+    await snapshot((f) => f.hide_objective);
+    await shot("hidden");
+    await click(817, 70);
+    await snapshot((f) => !f.hide_objective);
+    await page.keyboard.press("Escape");
+    await shot("hud");
+    const after = await enter();
+    assert.equal(after.pinned, pinned.pinned);
+    await page.keyboard.press("j");
+    await shot("reopened");
+    await page.setViewportSize({ width: 790, height: 1120 });
+    await shot("portrait-journal");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
+    await click(980, 585);
+    await snapshot((f) => !f.pinned);
+    await shot("unpinned");
+    await click(321, 184);
+    await shot("done");
+    await click(580, 184);
+    await shot("trails");
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--actions")) {
     const mouse = process.argv.includes("--mouse");
     const hold = async (x, y, name) => {
       await page.mouse.move(x, y);

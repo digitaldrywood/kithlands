@@ -24,6 +24,8 @@ var state: Dictionary = {}
 var notebook := Exchange.new()
 var trails := preload("res://field_waysides.gd").new()
 var site_names: Dictionary = {}
+var journal_sites := {}
+var route_id := ""
 var page := "bag"
 var category := 0
 var selection := ""
@@ -251,7 +253,7 @@ func _layout() -> void:
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
 	_place(filters, 20, 125, w - 40 if tall else 440, 42)
-	var list_height := clampf(h - 748, 218, 380) if page == "craft" else 380.0
+	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests"] else 380.0
 	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
 	if tall:
 		_place(details, 20, 194 + list_height, w - 40, h - 252 - list_height)
@@ -343,6 +345,8 @@ func refresh(data: Dictionary) -> void:
 		notebook.notes = data.world.get("material_notes", {})
 		for site in data.world.sites:
 			site_names[site.id] = site.name
+			if not site.get("resource", false):
+				journal_sites[site.id] = Vector2(site.x, site.z)
 	if visible:
 		_update()
 
@@ -469,6 +473,8 @@ func _update() -> void:
 	garden.visible = page == "garden" and category >= 3
 	lore.visible = not training.visible and not garden.visible
 	items.clear()
+	if page == "quests":
+		route_id = Journal.route_id(state)
 	for record in _source():
 		if _include(record):
 			var key := page + "/" + str(record.get("plot", record.get("id", record.name)))
@@ -488,24 +494,7 @@ func _update() -> void:
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
 		if page == "quests" and category not in [2, 4, 6]:
-			for key in items:
-				var q: Dictionary = items[key]
-				if (
-					q.get("prologue", false)
-					or q.get("active", false)
-					or q.action.begins_with("quest:")
-				):
-					selection = key
-					break
-				if (
-					not q.done
-					and (items[selection].done or (q.ready and not items[selection].ready))
-				):
-					selection = key
-			var pinned := "quests/" + str(state.get("pinned", ""))
-			var applicable: bool = not _story() or pinned == "quests/detour_" + _story().id
-			if items.has(pinned) and applicable and not state.get("frontier", {}).get("active"):
-				selection = pinned
+			selection = Journal.preferred(items, route_id, state.get("pinned", ""))
 			call_deferred("_reveal_selection")
 	for key in rows.keys():
 		if not items.has(key):
@@ -528,6 +517,8 @@ func _update() -> void:
 		row.get_child(1).text = entry.name
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
+		if page == "quests":
+			Journal.decorate(self, row, entry)
 		if page == "roster":
 			Roster.roster_row(self, row, entry, category)
 		if page == "party" and category == 4:
@@ -535,7 +526,7 @@ func _update() -> void:
 		# The selected piece already has a full comparison. Keep its details unobstructed.
 		row.tooltip_text = (
 			""
-			if key == selection and page == "bag" and entry.get("slot")
+			if key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))
 			else entry.name + "\n" + _hint(entry)
 		)
 		if key == selection:
@@ -543,7 +534,7 @@ func _update() -> void:
 			heading.tooltip_text = heading.text
 			heading.add_theme_color_override("font_color", color)
 			illustration.texture = art
-			subtitle.text = caption
+			subtitle.text = Journal.heading(self, entry, caption) if page == "quests" else caption
 			_detail(entry)
 		index += 1
 	if items.is_empty():
@@ -593,8 +584,6 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 		return HUD.portrait(e.trail.id, ART.charm)
 	if e.get("help"):
 		return ART.get(e.icon, HUD.ICONS.get(e.icon, HUD.COMPASS_ICON))
-	if state.get("pinned") == e.id:
-		return preload("res://compass/quest.svg")
 	if e.has("companion"):
 		return HUD.portrait(e.companion, ART.charm)
 	return ART.get(e.get("icon", ""), HUD.ICONS.get(e.get("icon", ""), HUD.COMPASS_ICON))
@@ -605,15 +594,13 @@ func _quest_caption(e: Dictionary) -> String:
 		return "Homeland visit"
 	if e.get("help"):
 		return e.caption
-	if state.get("pinned") == e.id:
-		return "Pinned    ·    " + str(e.progress)
 	return (
 		"Expedition   ·   " + str(e.progress)
 		if e.get("expedition", false)
 		else (
 			("Contract" if state.get("contract_id", "") else "Hero story")
 			if e.get("prologue", false)
-			else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+			else Journal.caption(e)
 		)
 	)
 

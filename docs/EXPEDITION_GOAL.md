@@ -527,7 +527,7 @@ Improve:
 - [x] Equipment inspection
 - [ ] Talent selection
 - [ ] Spellbook
-- [ ] Quest journal
+- [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] Crafting
 - [ ] Trading
 - [ ] Loot windows

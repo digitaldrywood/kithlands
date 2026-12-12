@@ -240,9 +240,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		if e.active or not e.available:
 			return
 	else:
-		lines.append(e.description)
-		lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
-		lines.append("[color=#8de0b2]Reward[/color]    " + e.reward)
+		_objective(e, lines)
 		if e.action:
 			book._action(e.action, e.label)
 		_connections(book, e, lines)
@@ -347,3 +345,125 @@ static func open_chapter(book, command: String) -> bool:
 	book._select(key)
 	book._reveal_selection()
 	return true
+
+
+# Use the same entry as the HUD, including local objectives, story detours
+# and the Confluence. A workshop route is part of the current story page.
+static func route_id(state: Dictionary) -> String:
+	var current := tracked(state)
+	if current.is_empty():
+		return ""
+	if is_same(current, state.get("frontier")):
+		return "confluence"
+	if is_same(current, state.get("town_work", {}).get("route")):
+		return state.story.id
+	return current.get("id", "")
+
+
+static func preferred(items: Dictionary, route: String, pin: String) -> String:
+	for id in [route, pin]:
+		var key := "quests/" + str(id)
+		if id and items.has(key) and not items[key].done:
+			return key
+	var first := ""
+	for key in items:
+		var q: Dictionary = items[key]
+		if q.get("active") or q.get("prologue") or q.get("action", "").begins_with("quest:"):
+			return key
+		if (
+			first.is_empty()
+			or (not q.done and (items[first].done or q.ready and not items[first].ready))
+		):
+			first = key
+	return first
+
+
+static func caption(e: Dictionary) -> String:
+	if e.done:
+		return "Complete"
+	var label: String = e.get("label", "")
+	if e.ready:
+		return label if label else "Ready to claim"
+	if not e.get("action", "") and label:
+		return label
+	return e.objective
+
+
+static func decorate(book, row: Button, entry: Dictionary) -> void:
+	if entry.get("help") or entry.has("trail"):
+		return
+	var tracked_now: bool = book.route_id == entry.id
+	var pinned: bool = book.state.get("pinned", "") == entry.id
+	var stamp := row.get_node_or_null("Status") as Label
+	if not stamp:
+		stamp = Label.new()
+		stamp.name = "Status"
+		row.add_child(stamp)
+		book._label(stamp, 14, book.GOLD)
+		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stamp.anchor_left = 1.
+		stamp.anchor_right = 1.
+		stamp.offset_left = -96
+		stamp.offset_right = -13
+		stamp.offset_top = 6
+		stamp.offset_bottom = 35
+	var status := ""
+	var tint: Color = book.MUTED
+	if entry.done:
+		status = ""
+	elif pinned:
+		status = "Pinned"
+		tint = book.GOLD if tracked_now else book.MUTED
+	elif tracked_now:
+		status = "Tracking"
+		tint = book.GOLD
+	elif entry.ready:
+		status = "Ready"
+		tint = Color("8de0b2")
+	else:
+		var progress := str(entry.get("progress", ""))
+		if progress.contains("/") and progress.length() <= 10:
+			status = progress
+	stamp.text = status
+	stamp.add_theme_color_override("font_color", tint)
+	row.get_child(1).offset_right = -100 if status else -12
+	row.get_child(2).add_theme_color_override(
+		"font_color", Color("8de0b2") if entry.ready else book.MUTED
+	)
+
+
+static func heading(book, e: Dictionary, caption_text: String) -> String:
+	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
+		return caption_text
+	var state := "In progress"
+	if e.id == book.state.get("pinned", ""):
+		state = "Pinned" if book.route_id == e.id else "Pin paused"
+	elif book.route_id == e.id:
+		state = "Tracking"
+	var details := PackedStringArray([state])
+	if e.progress:
+		details.append(str(e.progress))
+	var site: String = str(e.action).trim_prefix("use:")
+	if e.action.begins_with("use:") and book.journal_sites.has(site):
+		var hero: Dictionary = book.state.party[int(book.state.leader)]
+		var distance := Vector2(hero.x, hero.z).distance_to(book.journal_sites[site])
+		details.append("%d m" % ceili(distance))
+	return "    ·    ".join(details)
+
+
+static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
+	if e.done:
+		lines.append(e.description)
+		if e.reward:
+			lines.append("[color=#9aafbc]Reward[/color]   " + e.reward)
+		return
+	if e.ready:
+		lines.append("[color=#8de0b2]Ready to claim[/color]    " + e.reward)
+		if not e.action and e.label:
+			lines.append("[color=#f3ce87]%s[/color]" % e.label)
+	else:
+		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
+		if e.reward:
+			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	lines.append("[color=#becbd6]" + e.description + "[/color]")
