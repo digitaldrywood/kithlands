@@ -45,7 +45,11 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64) point {
 			return f.evade(at, f.mesh.approach(at, goal, step), step)
 		}
 	}
-	next := f.followStep(at, f.formationGoal(rank, wing), wing, step)
+	goal := f.formationGoal(rank, wing)
+	if f.attackReach(i) > 3 {
+		goal = f.firingLane(i, goal, wing)
+	}
+	next := f.followStep(at, goal, wing, step)
 	return f.evade(at, next, step)
 }
 
