@@ -1,11 +1,12 @@
 extends SceneTree
 ## Sample the actual rigid-part vertices and sole pads as nine founders
 ## fall and rise on a bank. Optional STUDIO_OUT captures one rendered grade.
-
 ## STUDIO_OUTFITS=1 checks every frame of every legal starter combination.
+## STUDIO_OUTFITS=equipped runs the same route with the upgraded motion-test gear.
 const ACTOR := preload("res://field_actor.gd")
 var out := OS.get_environment("STUDIO_OUT")
-var all_outfits := OS.get_environment("STUDIO_OUTFITS") == "1"
+var equipped := OS.get_environment("STUDIO_OUTFITS") == "equipped"
+var all_outfits := equipped or OS.get_environment("STUDIO_OUTFITS") == "1"
 var stage := SubViewport.new()
 var camera := Camera3D.new()
 var floor_mesh := MeshInstance3D.new()
@@ -60,7 +61,8 @@ func _run() -> void:
 		if out:
 			break
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
-	print("Fitted contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
+	if not equipped:
+		print("Walking starter contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
 	if fitted_peak > .011 or fitted_rest > .004:
 		_fail("toe, cuff or stowed gear missed the bank")
 	quit(int(failed))
@@ -79,7 +81,14 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 	hero.bones.footing = func(at: Vector3) -> float: return slope.dot(Vector2(at.x, at.z))
 	row.hero_id = id
 	row.starter_armor = row.get("starter_armor", row.armor_type)
-	hero.attire.refresh([], row.role, row.title, row)
+	var kit := []
+	if equipped:
+		for slot in preload("field_outfit_motion_test.gd").SLOTS:
+			kit.append({
+				"equipped": true, "slot": slot, "role": row.role, "level": 10,
+				"rarity": "epic", "armor_type": row.starter_armor if slot != "neck" else "",
+			})
+	hero.attire.refresh(kit, row.role, row.title, row)
 	var plane := Basis.IDENTITY
 	plane.x.y = slope.x
 	plane.z.y = slope.y
@@ -93,9 +102,8 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 		camera.look_at(center)
 	# A bow tip can cross the bank between stills. Probe every tick
 	# of the fitted contact paths, including the rise.
-	var fitted: bool = (id == "alden" and row.trait == "spring") or (
-		(id == "kest" and row.trait == "chain") or (id == "rook" and row.trait == "flame")
-	)
+	var fitted := not equipped and id != "fenn"
+	var links: Array = hero.bones.find_children("*", "BoneAttachment3D", true, false)
 	for frame in 142:
 		if frame in [0, 30, 92]:
 			sample.hp = 0 if frame == 30 else 9
@@ -103,9 +111,9 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			hero.badge.hide()
 		hero._process(1. / 60.)
 		var still := frame in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]
-		if not still and (frame < 29 or not (all_outfits or fitted)):
+		if not still and (frame < 29 or (not all_outfits and id not in ["rook", "kest"])):
 			continue
-		for link in hero.bones._links:
+		for link in links:
 			link.on_skeleton_update()
 		hero.bones._apply()
 		if out and still:
@@ -173,6 +181,8 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 	var low := INF
 	for leg in hero.bones._legs:
 		# Below the ankle, every vertex has full weight on the sole bone.
+		if not leg.shoe.visible:
+			continue
 		var mesh: Mesh = leg.shoe.mesh
 		if not vertices.has(mesh):
 			var pad := PackedVector3Array()
@@ -194,7 +204,14 @@ func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
 		if not vertices.has(part.mesh):
 			var points := PackedVector3Array()
 			for i in part.mesh.get_surface_count():
-				points.append_array(part.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+				var surface: Array = part.mesh.surface_get_arrays(i)
+				var verts: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+				if part.name == "Coat" and equipped and surface[Mesh.ARRAY_INDEX] != null:
+					# Fitted gear removes faces but can retain their unused vertices.
+					for index in surface[Mesh.ARRAY_INDEX]:
+						points.append(verts[index])
+				else:
+					points.append_array(verts)
 			vertices[part.mesh] = points
 		var pts: PackedVector3Array = part.global_transform * vertices[part.mesh]
 		for point in pts:

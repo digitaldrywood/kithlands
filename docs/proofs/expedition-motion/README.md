@@ -347,7 +347,7 @@ wrist fin can briefly support the body before the tail clears the ground.
 | Fenn Springkeeper | 54.9 mm | 8.6 mm |
 | Fenn Field Alchemist | 57.0 mm | 1.4 mm |
 
-The other 24 pairings retained their previous extrema to 0.1 mm. The
+At this stage the other 24 pairings retained their previous extrema to 0.1 mm. The
 largest remaining penetration was 28.3 mm on Sol's Dusk Knight. Brin's
 Ember Mage showed the largest resting gap at 24.8 mm. The full fall test
 covers starting clothing. The separate equipped motion test checked
@@ -357,6 +357,64 @@ native only.
 ```sh
 STUDIO_OUTFITS=1 godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd"
 for test in knockdown swim outfit_motion support
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+```
+
+## Final bank comparison with starter and upgraded equipment
+
+[Sol and Brin before and after on Metal](bank-metal.webp) ·
+[Starter sequence on WebGL 2](web/bank-starter.webp) ·
+[Upgraded sequence on WebGL 2](web/bank-equipped.webp)
+
+Sol's Dusk Knight had the deepest remaining starter penetration. At the
+end of the rise, the old estimate lost the toe as the ankle rolled. At
+the start of the fall it treated the palm like a sphere, which left an
+air gap. The two worst errors were 28.3 mm down and 28.8 mm up. On the
+same three grades the new maximum absolute error for Sol was **8.4 mm**.
+The Metal comparison shows Sol in the first two rows and Brin in the
+last two, with the earlier version above the correction for each.
+
+The landing code now uses shared boot shapes, the visible sleeve, individual
+palms and skirt seams. Fitted boots replace stock contact points. Procedural
+pauldrons and gloves keep a compact sample of their outer surface on the
+shared mesh. The cloak folds inward while the wearer rolls onto one shoulder.
+The rig resets on revival without changing the character's map position.
+
+### Latest measurements
+
+| Test | Walking starter peak error | Walking starter resting error | Upgraded resting error |
+| --- | ---: | ---: | ---: |
+| Native, three grades | 8.4 mm | 3.4 mm | 20.0 mm |
+| WebGL 2, one grade | 8.4 mm | 3.0 mm | 19.7 mm |
+
+Every legal starter pairing and its level-10 epic test outfit ran through
+113 ticks on flat ground and two opposing inclines. This gives 18,306
+native pose samples. The upgraded fixture exercises 12 slots including
+boots, gloves, cloak and shoulders. The widest upgraded gap at rest was
+Alden's Pine Hunter. Upgraded contact during the transition ranged from
+13.9 mm below to 22.2 mm above the bank, excluding intended airborne
+swimmer frames. The three Fenn starter paths had at most 8.6 mm of
+penetration and 10.4 mm of error at rest. These are geometric estimates.
+They do not include shader-driven ripples or the final pixels of hair.
+
+Two isolated WebGL runs repeated the same 27 pairings on the first bank,
+one run per wardrobe. Each captured 100 walk and turn frames plus 72 bank
+frames. The two WebGL strips show the same poses for Alden Springkeeper,
+Sol Dusk Knight, Fenn Springkeeper, Fenn Field Alchemist, Mira Springkeeper
+and Brin Ember Mage in that order. I inspected the strips and checked the
+numeric results and browser console. No script or rendering errors appeared
+in either final run. An earlier test harness failed while initializing a
+browser-only setting. Moving that lookup to the study scene's ready callback
+resolved it. The harness was never added to the playable scene.
+
+```sh
+for outfit in 1 equipped
+do
+  STUDIO_OUTFITS=$outfit godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd" || exit 1
+done
+for test in knockdown landing stride drape outfit_motion swim
 do
   godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
 done
