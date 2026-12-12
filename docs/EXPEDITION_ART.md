@@ -38,7 +38,7 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls civic hedgerow; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
@@ -148,3 +148,8 @@ All assets still ship in the initial web pack. Verify a round trip with
   direction from the square and lateral offset in `shared/field_origins.json`.
   Verify door connectivity and the resident interaction with
   `cd server && go test ./cmd/mill_preview -run 'Test(CouncilHallRoutes|Residents)'`.
+- `art/civic.py` builds occupational clothing and tools in the hero rest pose.
+  Inspect couriers in daylight and after dark to verify their scroll and lamp
+  swap. `art/hedgerow.py` builds animals with named pivots for
+  `hedgerow.gd`. Keep patrols in pedestrian clearings. These animals are
+  ambient scenery and have no interaction or combat targets.

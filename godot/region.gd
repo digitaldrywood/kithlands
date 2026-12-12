@@ -86,7 +86,6 @@ var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var prologues: Dictionary = {}
-var villagers: Array[MeshInstance3D] = []
 var harvest: Dictionary = {}
 var library: Dictionary = {}
 var materials: Dictionary = {}
@@ -99,12 +98,12 @@ var land_keys: Array[String] = []
 var _active_land := ""
 var _landscape_root: Node3D
 var _hall: Node3D
-var _motes: CPUParticles3D
+var _sky: Node3D
 var _building_land := false
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
-	_motes = weather.motes
+	_sky = weather
 	add_child(residents)
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
@@ -187,7 +186,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.id == "mint":
 			continue
 		if PEOPLE.has(site.id):
-			villagers.append(prop(PEOPLE[site.id], site.x, site.z - 0.38))
+			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z))
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
 		if kind.is_empty():
 			continue
@@ -361,27 +360,16 @@ func _stream_homeland(point: Vector3) -> void:
 
 func follow(point: Vector3) -> void:
 	_stream_homeland(point)
-	residents.follow(point)
+	residents.follow(point, _sky.current == 2)
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)
-		_motes.visible = not _hall.inside
+		_sky.motes.visible = not _hall.inside
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 
 	var t := Time.get_ticks_msec() * 0.001
 	for wheel in millwheels:
 		wheel.rotation.z = t * 0.27
-	for npc in villagers:
-		var diff := point - npc.position
-		if diff.length_squared() > 125.0:
-			continue
-		npc.scale.y = 1.0 + 0.011 * sin(t * 2.9 + npc.position.x)
-		if diff.length_squared() > 0.2:
-			npc.rotation.y = lerp_angle(
-				npc.rotation.y,
-				atan2(diff.x, diff.z),
-				clampf(get_process_delta_time() * 4.5, 0.0, 1.0)
-			)
 
 
 func prop(kind: String, x: float, z: float) -> MeshInstance3D:

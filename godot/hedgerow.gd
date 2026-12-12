@@ -1,0 +1,149 @@
+extends Node3D
+## Cosmetic court animals. Patrol a short verge inside the plaza, stop to
+## forage and scatter when the leader gets close. They never block a route.
+const KIT := preload("res://assets/hedgerow.glb")
+const SHADOW := preload("res://contact.gdshader")
+const SIDES := ["L", "R"]
+var trails: Array[Dictionary] = []
+var _den: Node3D
+var _shadow := ShaderMaterial.new()
+
+
+func _ready() -> void:
+	_shadow.shader = SHADOW
+	_den = KIT.instantiate()
+	add_child(_den)
+	_den.hide()
+	for part: MeshInstance3D in _den.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var surface := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if surface:
+				surface.vertex_color_use_as_albedo = true
+
+
+func populate(id: String, plaza: Vector2, species := "") -> void:
+	if species.is_empty():
+		species = "Hare"
+		if id in ["fenn", "sol"]:
+			species = "Crab"
+		elif id in ["rook", "brin", "oren"]:
+			species = "Newt"
+	var seed := absf(plaza.x * .373 + plaza.y)
+	var root := Node3D.new()
+	add_child(root)
+	var body := _den.get_node(species).duplicate() as MeshInstance3D
+	root.add_child(body)
+	preload("res://field_hide.gd").apply(root, species.to_lower(), "")
+	var shadow := MeshInstance3D.new()
+	shadow.mesh = PlaneMesh.new()
+	shadow.mesh.size = Vector2(.71, .88)
+	shadow.position.y = .017
+	shadow.material_override = _shadow
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(shadow)
+	var home := Vector3(plaza.x, .046, plaza.y + 2.77)
+	root.position = home
+	root.visible = false
+	var radius := 1.21 if species == "Hare" else 1.09
+	trails.append(
+		{
+			"id": id,
+			"root": root,
+			"species": species,
+			"home": home,
+			"seed": seed,
+			"span": radius,
+			"body": body,
+			"u": 0.,
+			"goal": 1.,
+			"wait": fmod(seed, 2.),
+			"alert": 0.,
+			"gait": seed
+		}
+	)
+
+
+func follow(point: Vector3, clock: float) -> void:
+	var dt := minf(.09, get_process_delta_time())
+	for animal in trails:
+		var root: Node3D = animal.root
+		var gap := point - root.position
+		root.visible = gap.length_squared() < 248.
+		if not root.visible:
+			continue
+		var t: float = clock + animal.seed
+		animal.wait -= dt
+		animal.alert = maxf(0., animal.alert - dt)
+		if gap.length_squared() < 3.6 and animal.alert == 0.:
+			animal.goal = -1. if gap.x > 0 else 1.
+			animal.alert = 1.61
+			animal.wait = 0.
+		if animal.wait <= 0. and is_equal_approx(animal.u, animal.goal):
+			animal.goal = -animal.goal
+		var speed := 1.03 if animal.species == "Hare" else .73
+		if animal.alert > 0.:
+			speed *= 1.8
+		var old: float = animal.u
+		if animal.wait <= 0.:
+			animal.u = move_toward(old, animal.goal, speed * dt / animal.span)
+		var u: float = animal.u
+		var moving := not is_equal_approx(u, old)
+		if moving and is_equal_approx(u, animal.goal):
+			animal.wait = 2.55 + sin(t)
+		root.position = animal.home + Vector3(u * animal.span, 0., .36 * sin(u * PI))
+		animal.gait += absf(u - old) * TAU
+		var yaw := 0.
+		if animal.species == "Crab":
+			yaw = .42 * sin(t * .47)
+		else:
+			yaw = atan2(animal.span, 1.13 * cos(u * PI)) + (PI if animal.goal < 0. else 0.)
+		root.rotation.y = lerp_angle(root.rotation.y, yaw, 1. - exp(-dt * 13.))
+		_pose(animal, t, moving, dt)
+
+
+func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
+	var body: Node3D = a.body
+	var stride := sin(a.gait * 2.) if moving else 0.
+	var twitch := sin(t * 2.1)
+	match a.species:
+		"Hare":
+			var leap := maxf(0., sin(a.gait * 2.)) if moving else 0.
+			body.position.y = lerpf(body.position.y, .22 + leap * .217, 1. - exp(-dt * 23.))
+			body.rotation.x = .18 * stride
+			var head: Node3D = body.get_node("HareHead")
+			head.rotation.x = (
+				.11 if moving else .67 * smoothstep(-.32, .66, twitch) + .051 * sin(t * 21.)
+			)
+			head.rotation.y = .24 * sin(t * 1.3) if not moving else 0.
+			for side in SIDES:
+				body.get_node("HareFront" + side).rotation.x = -leap * .73
+				body.get_node("HareBack" + side).rotation.x = leap * .61
+				var ear: Node3D = head.get_node("Ear" + side)
+				ear.rotation.x = (
+					-.76 * leap - .23 * maxf(0., sin(t * 6. + (1.3 if side == "L" else 0.))) ** 5
+				)
+		"Crab":
+			body.rotation.y = .051 * stride
+			for side in SIDES:
+				var sign_x := 1. if side == "L" else -1.
+				for i in 2:
+					var lift := maxf(0., sign_x * stride * (1. if i else -1.))
+					var leg: Node3D = body.get_node("Crab" + side + str(i))
+					leg.rotation.z = -sign_x * lift * .27
+					leg.rotation.y = .16 * stride * (1. if i else -1.)
+				body.get_node("Pinch" + side).rotation.x = -.33 - .26 * sin(t * 2.4 + sign_x)
+		"Newt":
+			body.rotation.y = .14 * stride
+			body.get_node("NewtHead").rotation.y = -.26 * stride + .16 * twitch
+			body.get_node("NewtTail").rotation.y = -.36 * stride + .28 * sin(t * 3.1)
+			for side in SIDES:
+				var turn := stride * (.47 if side == "L" else -.47)
+				body.get_node("NewtFore" + side).rotation.y = turn
+				body.get_node("NewtRear" + side).rotation.y = -turn
+
+
+func unload(id: String) -> void:
+	for i in range(trails.size() - 1, -1, -1):
+		if trails[i].id == id:
+			trails[i].root.queue_free()
+			trails.remove_at(i)

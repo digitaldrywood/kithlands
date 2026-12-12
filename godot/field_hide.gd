@@ -22,7 +22,9 @@ static func apply(rig: Node3D, kind: String, livery: String) -> void:
 				if livery:
 					finish.set_shader_parameter("marking", Color(livery))
 					finish.set_shader_parameter("elite", true)
-				var fur := kind in ["wolf", "bat", "boss"] and source.resource_name == "Storm pelt"
+				var fur := (
+					kind in ["wolf", "bat", "boss", "hare"] and source.resource_name == "Storm pelt"
+				)
 				finish.set_shader_parameter("pelt", fur)
 				finish.set_shader_parameter(
 					"gel", kind == "slime" and source.resource_name == "Acid glaze"

@@ -9,41 +9,36 @@ const SIZE := {
 	"fenn": Vector3(0.96, 0.99, 1.01),
 	"oren": Vector3(1.07, 1.06, 1.07)
 }
-const DYES := {
-	"alden": ["743d21", "c47736", "f5c97e"],
-	"rook": ["412544", "923749", "ffba3a"],
-	"mira": ["694480", "c0556f", "fbc38e"],
-	"brin": ["4f2830", "994c36", "dfac54"],
-	"kest": ["30386a", "447c77", "de9c4b"],
-	"fenn": ["542874", "b053aa", "ffad55"],
-	"vara": ["203765", "317f91", "9feef2"],
-	"oren": ["7a472a", "be6527", "ffe04f"],
-	"sol": ["445173", "3e8194", "dbb871"]
-}
-const FABRICS := {
-	"Stormblue": 0,
-	"Kingfisher": 1,
-	"Gold thread": 2,
-	"Obsidian": 0,
-	"Scoria": 1,
-	"Molten seam": 2,
-	"Deep current": 0,
-	"Lagoon": 1,
-	"Fan coral": 2,
-	"Shadow leaf": 0,
-	"May leaf": 1,
-	"Yellow bud": 2
+const FIT := preload("res://headwear.gd").FIT
+const CIVIC := preload("res://assets/civic.glb")
+const CUTS := {
+	"Trader": "021012",
+	"Courier": "110210",
+	"Weaver": "012332",
+	"Hermit": "032040",
+	"Miner": "222010",
+	"Warden": "010233"
 }
 var locals: Array[Dictionary] = []
+var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
-var _dyes: Dictionary = {}
+var _paint := StandardMaterial3D.new()
 var _mesh_cache: Dictionary = {}
 var _shadow := ShaderMaterial.new()
 
 
 func _ready() -> void:
 	_shadow.shader = SHADOW
+	_paint.vertex_color_use_as_albedo = true
+	_paint.roughness = .88
+	_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_paint.albedo_texture = preload("res://assets/hero_Handworked cloth.png")
+	var wardrobe := CIVIC.instantiate()
+	for part: MeshInstance3D in wardrobe.get_children():
+		_mesh_cache[str(part.name)] = part.mesh
+	wardrobe.free()
 	add_child(_wildlife)
+	add_child(_critters)
 
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
@@ -72,48 +67,38 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			lanes.append(lane)
 			_person(id, p, 2, "Courier")
 			break
-		_wildlife.populate(id, plaza, Color(DYES[id][2]))
+		_critters.populate(id, plaza)
+		_wildlife.populate(
+			id,
+			plaza,
+			Color(
+				(
+					"f8c977"
+					if id in ["alden", "sol", "rook"]
+					else "8bdceb" if id in ["fenn", "brin", "vara"] else "ff97ad"
+				)
+			)
+		)
 
 	return lanes
 
 
-func _person(id: String, at: Vector3, variant: int, role: String) -> void:
+func townsfolk(role: String, at: Vector3) -> void:
+	_person("alden", at, 0, role, true)
+	if role in ["Weaver", "Hermit", "Miner"]:
+		_critters.populate("", Vector2(at.x, at.z), "Newt" if role == "Miner" else "Hare")
+
+
+func _person(id: String, at: Vector3, variant: int, role: String, valley := false) -> void:
 	var file := "hero" if id == "alden" else id
 	var rig: Node3D = load("res://assets/%s.glb" % file).instantiate()
 	add_child(rig)
 	rig.position = at
 	rig.scale = SIZE.get(id, Vector3.ONE) * (0.91 if variant == 2 else 1.0)
-	var shades: Array = DYES[id]
-	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
-		for i in part.mesh.get_surface_count():
-			var material := part.get_active_material(i) as StandardMaterial3D
-			if material == null:
-				continue
-			var fabric := material.resource_name
-			var slot: int = FABRICS.get(fabric, -1)
-			if fabric in [id + "0", id + "1", id + "2", id + "3"]:
-				slot = int(fabric.right(1)) % 3
-			if slot < 0:
-				continue
-			var key := [id, variant, fabric]
-			if not _dyes.has(key):
-				var dyed := material.duplicate() as StandardMaterial3D
-				var tint := Color(shades[slot])
-				if variant > 0:
-					tint = Color.from_hsv(
-						fmod(tint.h + (0.12 if variant == 1 else 0.24), 1.0),
-						tint.s * 0.84,
-						tint.v * 0.83
-					)
-				dyed.albedo_color = tint
-				if dyed.emission_enabled:
-					dyed.emission = tint
-				_dyes[key] = dyed
-			part.set_surface_override_material(i, _dyes[key])
-	var body := rig.find_child("Traveler", true, false) as Node3D
-	var style := role if role in ["Miner", "Weaver", "Hermit", "Trader", "Courier"] else "Warden"
-	var color := Color(shades[2])
-	_decoration(body, style, color)
+	var body := rig.find_child("Traveler", true, false) as MeshInstance3D
+	var style := role if CUTS.has(role) else "Warden"
+	preload("res://lineage_style.gd").new().sculpt(rig, file, CUTS[style])
+	var carried := _clothe(body, style, file)
 	var contact := MeshInstance3D.new()
 	contact.mesh = PlaneMesh.new()
 	contact.mesh.size = Vector2(1.14, 1.28)
@@ -123,7 +108,9 @@ func _person(id: String, at: Vector3, variant: int, role: String) -> void:
 	rig.add_child(contact)
 	locals.append(
 		{
-			"origin": id,
+			"origin": "" if valley else id,
+			"prop": carried,
+			"eyes": body.get_node("Cowl/Expression"),
 			"rig": rig,
 			"home": at,
 			"phase": fmod(absf(at.x * 0.31 + at.z), TAU),
@@ -136,90 +123,59 @@ func _person(id: String, at: Vector3, variant: int, role: String) -> void:
 	)
 
 
-func _decoration(body: Node3D, role: String, tint: Color) -> void:
-	# A scarf, brooch or pack is drawn as one small mesh per profession.
-	var key := [role, tint]
-	if not _mesh_cache.has(key):
-		var art := SurfaceTool.new()
-		art.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var mid := Vector3(0, 1.453, 0)
-		var dark := Color("492f2c")
-		var cord := Color("cb9c54")
-		for i in 12:
-			var angle := i * TAU / 12
-			var d := Vector3(cos(angle) * 0.244, 0, sin(angle) * 0.214)
-			_jewel(art, mid + d, Vector3(0.064, 0.033, 0.048), tint if i % 2 else cord)
-		_jewel(art, mid + Vector3(0, -0.113, 0.226), Vector3(0.052, 0.076, 0.037), tint)
-		if role in ["Courier", "Trader", "Miner"]:
-			for j in 12:
-				var t := j / 12.0
-				var offset := Vector3(0.22 - 0.46 * t, 1.46 - .53 * t, .18 + .054 * sin(PI * t))
-				_block(art, offset, Vector3(.038, .036, .013), dark)
-				if j % 4 == 1:
-					_jewel(art, offset + Vector3.BACK * .018, Vector3.ONE * .012, cord)
-			var bag := Vector3(-.225, .93, .172)
-			_block(art, bag, Vector3(.135, .105, .071), dark)
-			_block(art, bag + Vector3(0, .061, .048), Vector3(.141, .058, .034), Color("985632"))
-			_block(art, bag + Vector3(0, 0, .089), Vector3(.025, .052, .011), dark)
-			_block(art, bag + Vector3(0, 0, .103), Vector3(.031, .016, .005), cord)
-		elif role in ["Weaver", "Hermit"]:
-			for j in 7:
-				var a := TAU * j / 7
-				_jewel(
-					art,
-					Vector3(-0.217 + 0.103 * cos(a), 1.505 + 0.103 * sin(a), 0.19),
-					Vector3.ONE * 0.072,
-					Color("f59fc4") if role == "Weaver" else tint
-				)
-			_jewel(art, Vector3(-0.217, 1.505, 0.229), Vector3.ONE * 0.078, cord)
-		_mesh_cache[key] = _bake(art)
-	var pin := MeshInstance3D.new()
-	pin.mesh = _mesh_cache[key]
-	body.add_child(pin)
+func _piece(parent: Node3D, key: String) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = _mesh_cache[key]
+	piece.material_override = _paint
+	parent.add_child(piece)
+	return piece
 
 
-func _block(art: SurfaceTool, p: Vector3, half: Vector3, c: Color) -> void:
-	for n in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
-		var u := Vector3(n.z, n.x, n.y)
-		var v := Vector3(n.y, n.z, n.x)
-		for side in [-1, 1]:
-			var pivot: Vector3 = p + half * n * side
-			var a: Vector3 = half * u * side
-			var b := half * v
-			_face(art, c, pivot - a - b, pivot + a + b, pivot + a - b)
-			_face(art, c, pivot - a - b, pivot - a + b, pivot + a + b)
+# Preserve the imported joints for the pose driver while replacing military
+# clothing with a work garment. Leave room for fins, horns and living crowns.
+func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D:
+	body.mesh = null
+	body.get_node("Mantle").hide()
+	var shoulder: Vector3 = body.get_node("GloveR").position
+	var width := clampf(shoulder.x / .26, .81, 1.32)
+	var height := shoulder.y / 1.483
+	var jacket := _piece(body, role + "Jacket")
+	jacket.scale = Vector3(width, height, sqrt(width))
+	if file == "fenn":
+		jacket.scale.y *= .74
+		jacket.position.y = height * .39
+	var head: MeshInstance3D = body.get_node("Cowl")
+	if file not in ["rook", "kest", "oren", "sol"]:
+		var hat := _piece(head, role + "Hat")
+		var fit: Vector3 = FIT[file]
+		hat.position.y = fit.x
+		hat.scale = Vector3(fit.y / .12, 1., fit.z / .12)
+	for side in ["L", "R"]:
+		var arm: MeshInstance3D = body.get_node("Glove" + side)
+		arm.mesh = null
+		var sleeve := _piece(arm, role + "Sleeve")
+		sleeve.scale = Vector3((-1. if side == "L" else 1.) * sqrt(width), height, sqrt(width))
+	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
+	var carried := _piece(wrist, role + "Work")
+	carried.position = Vector3(-.021, -.324, .139)
+	if role in ["Warden", "Courier"]:
+		if role == "Warden":
+			carried.position.y -= .12
+		var light := OmniLight3D.new()
+		carried.add_child(light)
+		light.visible = role == "Warden"
+		light.position.y = -.12
+		light.light_color = Color("ffba59")
+		light.omni_range = 1.85
+		light.light_energy = .76
+	return carried
 
 
-func _face(art: SurfaceTool, c: Color, a: Vector3, b: Vector3, d: Vector3) -> void:
-	art.set_color(c.srgb_to_linear())
-	art.add_vertex(a)
-	art.add_vertex(b)
-	art.add_vertex(d)
-
-
-func _jewel(art: SurfaceTool, p: Vector3, s: Vector3, c: Color) -> void:
-	var corners := [
-		p + Vector3.RIGHT * s, p + Vector3.FORWARD * s, p + Vector3.LEFT * s, p + Vector3.BACK * s
-	]
-	for i in 4:
-		_face(art, c, p + Vector3.UP * s, corners[i], corners[i - 1])
-		_face(art, c.darkened(0.19), p + Vector3.DOWN * s, corners[i - 1], corners[i])
-
-
-func _bake(art: SurfaceTool) -> ArrayMesh:
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.roughness = .76
-	art.generate_normals()
-	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	art.set_material(paint)
-	return art.commit()
-
-
-func follow(point: Vector3) -> void:
+func follow(point: Vector3, night := false) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock)
+	_critters.follow(point, clock)
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		var p: Vector3 = entry.home
@@ -230,8 +186,12 @@ func follow(point: Vector3) -> void:
 		if not rig.visible:
 			continue
 		var t: float = clock + entry.phase
+		var blink := fmod(t, 4. + entry.phase * .16)
+		entry.eyes.set_blend_shape_value(
+			0, smoothstep(.0, .075, blink) * (1. - smoothstep(.086, .214, blink))
+		)
 		if entry.walking:
-			_courier(entry, t, blend)
+			_courier(entry, t, blend, night)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
 		if distance < 17.0 and not entry.close:
@@ -245,7 +205,7 @@ func follow(point: Vector3) -> void:
 		_gesture(entry, t)
 
 
-func _courier(entry: Dictionary, t: float, blend: float) -> void:
+func _courier(entry: Dictionary, t: float, blend: float, night: bool) -> void:
 	var rig: Node3D = entry.rig
 	var cycle := fmod(t, 11.0)
 	var returning := cycle >= 5.5
@@ -262,10 +222,28 @@ func _courier(entry: Dictionary, t: float, blend: float) -> void:
 	)
 	var body: Node3D = entry.body
 	var check := smoothstep(3.31, 3.92, local_time) * (1.0 - smoothstep(4.6, 5.28, local_time))
+	# After dark the runner lights the verge and checks the eaves.
+	var carried: MeshInstance3D = entry.prop
+	var light: OmniLight3D = carried.get_child(0)
+	if light.visible != night:
+		carried.mesh = _mesh_cache.WardenWork if night else _mesh_cache.CourierWork
+		carried.position.y = -.444 if night else -.324
+		light.visible = night
+	var arm: Node3D = body.get_node("GloveL")
+	var wrist: Node3D = body.get_node("GloveL/WristL")
+	if night:
+		arm.rotation.x = -.386 - .33 * check
+		arm.rotation.z = -.21
+		wrist.rotation.x = -.584 - .56 * check
+		carried.rotation.x = -arm.rotation.x - wrist.rotation.x + .143 * sin(t * 4.)
+		body.get_node("Cowl").rotation.y = .61 * sin(t) * check
+		body.get_node("Cowl").rotation.x -= .26 * check
+		return
+	carried.rotation.x = 0.
 	body.get_node("Cowl").rotation.y = -.35 * check
 	body.get_node("Cowl").rotation.x += .48 * check
-	body.get_node("GloveL/WristL").rotation.x -= check * .83
-	body.get_node("GloveL").rotation.z = .16 * check
+	wrist.rotation.x -= check * .83
+	arm.rotation.z = .16 * check
 
 
 func _gesture(entry: Dictionary, t: float) -> void:
@@ -276,24 +254,46 @@ func _gesture(entry: Dictionary, t: float) -> void:
 	var elapsed: float = t - entry.greeted
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
 	head.rotation.y = .14 * sin(1.3 * t)
-	var work := smoothstep(.12, .81, sin(t * .76)) * (1.0 - wave)
+	var work := smoothstep(-.65, .65, sin(t * .76)) * (1. - wave)
+	var left: Node3D = body.get_node("GloveL")
+	var fore: Node3D = left.get_node("WristL")
+	var item: Node3D = entry.prop
+	var turn := sin(3.7 * t)
+	left.rotation = Vector3(-.12 - .35 * work, 0., -.11)
+	fore.rotation = Vector3(-.54 - .86 * work, .36 * work, .1)
+	arm.rotation.y = -.61 * work
+	head.rotation.x += .37 * work
+	head.rotation.y -= .31 * work
+	entry.eyes.set_blend_shape_value(1, .56 * work)
+	item.rotation.x = -(fore.rotation.x + left.rotation.x)
 	match entry.role:
-		"Trader", "Weaver", "Hermit":
-			# Bring both hands up to the brooch, inspect it, lower them again.
-			head.rotation.x += work * .38
-			arm.rotation.x = -.35 * work
-			wrist.rotation.x -= work * (1.39 + .19 * sin(6.0 * t))
-			body.get_node("GloveL").rotation.x = -.34 * work
-			body.get_node("GloveL/WristL").rotation.x -= work * 1.26
 		"Miner":
-			# Brush dust from a sleeve.
-			head.rotation.x += work * .31
-			body.get_node("GloveL").rotation.x = -.76 * work
-			body.get_node("GloveL/WristL").rotation.x -= work * .8
-			arm.rotation.x = -.71 * work
-			wrist.rotation.x -= work * (.52 + .29 * sin(t * 7))
+			# Roll a loose crystal and inspect its facets against the light.
+			fore.rotation.x -= .37 * work
+			item.rotation.y = turn * .64
+			arm.rotation.x = -.53 * work
+			wrist.rotation.x -= work * (1.05 + .29 * turn)
+		"Weaver":
+			# Turn a spool while measuring out the next length.
+			item.rotation.y = t * 2.4
+			arm.rotation.x = -.58 * work
+			arm.rotation.y -= turn * .42 * work
+			wrist.rotation.x -= work * (.97 + .23 * turn)
+		"Trader":
+			# Balance the ledger on the open palm.
+			fore.set_blend_shape_value(0, .74)
+			item.position = Vector3(.039, -.372, .202)
+			item.rotation.x -= .36
+			arm.rotation.x = -.42 * work
+			wrist.rotation.x -= work * (1.19 + .18 * turn)
+		"Hermit":
+			fore.rotation.x -= .33 * work
+			item.rotation.z = .24 * turn
+			arm.rotation.x = -.25 * work
+			wrist.rotation.x -= work * 1.26
 		_:
-			head.rotation.y += .44 * work
+			head.rotation.y += .77 * work
+			item.rotation.z = sin(t * 3.7) * .078
 			arm.rotation.x = -1.1 * work
 			wrist.rotation.x -= 1.13 * work
 	arm.rotation.z = -.43 * wave
@@ -305,6 +305,7 @@ func _gesture(entry: Dictionary, t: float) -> void:
 
 func unload(id: String) -> void:
 	_wildlife.unload(id)
+	_critters.unload(id)
 	for i in range(locals.size() - 1, -1, -1):
 		if locals[i].origin == id:
 			locals[i].rig.queue_free()
