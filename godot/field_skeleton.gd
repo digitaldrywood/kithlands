@@ -19,9 +19,9 @@ var robed := false:
 		robed = value
 		for leg in _legs:
 			leg.upper_mesh.visible = not value
-			if value and not leg.short_boot:
-				leg.short_boot = _ankle_boot(leg.full_boot)
-			leg.shoe.mesh = leg.short_boot if value else leg.full_boot
+			if value and not leg.slim_boot:
+				leg.slim_boot = _slim_boot(leg.full_boot)
+			leg.shoe.mesh = leg.slim_boot if value else leg.full_boot
 
 var footing := Callable()
 var job := preload("res://field_labor.gd").new()
@@ -402,7 +402,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"upper_mesh": thigh,
 			"shoe": limb,
 			"full_boot": skin_mesh,
-			"short_boot": null,
+			"slim_boot": null,
 			"hip": thigh.position,
 			"upper": boot.position,
 			"lower": ankle,
@@ -425,16 +425,19 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 	)
 
 
-# Shorten the upper shaft under a full-length robe. Keep the ankle weights,
+# Ease the calf under the cloth while preserving the ankle weights,
 # sole and original mesh intact for the next wardrobe change.
-func _ankle_boot(full: ArrayMesh) -> ArrayMesh:
+func _slim_boot(full: ArrayMesh) -> ArrayMesh:
 	var boot := ArrayMesh.new()
-	var top := full.get_aabb().position.y + .128
+	var ankle := full.get_aabb().position.y + .104
 	for i in full.get_surface_count():
 		var surface := full.surface_get_arrays(i)
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		for j in vertices.size():
-			vertices[j].y = minf(vertices[j].y, top)
+			var fit := 1. - .32 * smoothstep(ankle, ankle + .132, vertices[j].y)
+			vertices[j].y -= .112 * smoothstep(ankle + .082, ankle + .36, vertices[j].y)
+			vertices[j].x *= fit
+			vertices[j].z *= fit
 		surface[Mesh.ARRAY_VERTEX] = vertices
 		boot.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		boot.surface_set_material(i, full.surface_get_material(i))

@@ -38,6 +38,12 @@ func run() -> void:
 	for template in roster:
 		careers[template.trait] = template
 	for ancestry in roster:
+		if matrix == "lineage":
+			for path in ancestry.paths:
+				var card: Dictionary = careers[path]
+				if ancestry.id == "kest" or card.get("starter_armor", card.armor_type) == "Cloth":
+					await _fit(ancestry.id, card, economy)
+			continue
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
 		if matrix in ["materials", "grades", "motion", "action", "release", "armor"]:
@@ -127,6 +133,17 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "lineage":
+		# Strip the prop cue and render each starter from matched cameras.
+		model.attire.refresh([], card.role, card.title, starter)
+		model.set_process(false)
+		model.attire.relics.hand.visible = false
+		for pose in ["front", "rear", "side"]:
+			model.rotation.y = {"front": .12, "rear": PI, "side": 1.16}[pose]
+			await _capture(label + "-" + pose)
+		await _motion(model, label, height, starter, [])
+		model.free()
+		return
 	if matrix in ["armor", "armor_all"]:
 		await _armor(model, label, height, starter, items)
 		model.free()
@@ -337,6 +354,8 @@ func _motion(
 		model._process(1. / 60.)
 		if frame % (16 if matrix == "wind" else 4) == 0:
 			await process_frame
+		if matrix == "lineage" and frame not in [128, 177, 203, 240]:
+			continue
 		if matrix == "wind" and frame not in [32, 188, 203, 216, 240, 332]:
 			continue
 		if not VIEWS.has(frame):

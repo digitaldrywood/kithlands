@@ -19,6 +19,22 @@ func _outlines(actor, card: Dictionary) -> void:
 	if hems.has(outline):
 		_fail("Duplicate hem on " + name + " and " + hems[outline])
 	hems[outline] = name
+	if card.starter_armor == "Cloth" and card.hero_id != "fenn":
+		actor.bones.robed = true
+		for leg in actor.bones._legs:
+			if leg.shoe.mesh.get_aabb().size.y < .32:
+				_fail("Short shaft leaves a gap below " + name)
+		var boots := {
+			"id": "test_boot", "slot": "feet", "role": card.role,
+			"equipped": true, "rarity": "common", "armor_type": card.starter_armor,
+		}
+		actor.attire.refresh([boots], card.role, card.title, card)
+		for side in ["L", "R"]:
+			var shaft = actor.bones.get_node("DressBoot" + side + "/FittedFeet")
+			if not shaft.visible or not shaft.mesh or shaft.mesh.get_aabb().size.y < .29:
+				_fail("Fitted shaft leaves a gap below " + name)
+		actor.attire.refresh([], card.role, card.title, card)
+		actor.bones.robed = false
 	if card.hero_id in ["alden", "fenn"]:
 		return
 	if costume.skirt.is_empty():

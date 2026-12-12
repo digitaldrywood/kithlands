@@ -74,6 +74,12 @@ func build(
 			_panels()
 		"feet":
 			_greave()
+		"gaiter":
+			# A narrow tucked shaft beneath the robe joins the sole to the shin.
+			var ankle := _section(Vector3(0, -.416, -.005), X * .048, Z * .052)
+			var calf := _section(Vector3(0, -.221, -.008), X * .062, Z * .067)
+			_join(ankle, calf, shell)
+			_join(calf, _section(Vector3(0, -.11, 0), X * .05, Z * .051), shell)
 		"slipper":
 			_shoe()
 		"tail":

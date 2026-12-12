@@ -175,13 +175,14 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			continue
 		if (
 			(anchor.part == "apron" and (not robed or _root.has_node("Tail")))
-			or (robed and anchor.part in ["legs", "feet"])
+			or (robed and anchor.part == "legs")
 		):
 			continue
+		var section: String = "gaiter" if robed and anchor.part == "feet" else anchor.part
 		var rarity := maxi(0, tints.keys().find(item.rarity))
 		var profile := _wearer if anchor.part == "head" else ""
 		var key := [
-			anchor.part,
+			section,
 			profile,
 			role,
 			item.get("form", ""),
@@ -203,7 +204,7 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			if anchor.part == "neck":
 				smith.fit_chain(_root.get_node("Coat").mesh, _root.get_node("FittedBody").mesh)
 			_library[key] = smith.build(
-				anchor.part,
+				section,
 				item,
 				rarity,
 				Color(tints.get(item.rarity, tints.common)),
