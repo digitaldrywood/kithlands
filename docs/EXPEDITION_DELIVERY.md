@@ -1,5 +1,17 @@
 # Play the December 12 expedition
 
+## December 12 · Party practice and mill reflections
+
+Build `ba5f5d24` includes [river reflections](proofs/expedition-millrace/README.md), [weather accumulation](proofs/expedition-precipitation/README.md), [dialogue choice previews](proofs/expedition-dialogue/README.md) and [offscreen patrols](proofs/expedition-motion/README.md#patrols-outside-the-camera). The later support spell art is outside this build.
+
+- [Practice camp](http://127.0.0.1:19770/) has a level-six party on Auto. Press **T** and choose Mira to set healing, mana and threat priorities. **Shift+T** restores automatic selection between Normal and Boss.
+- [Ninth Lock drill](http://127.0.0.1:19772/#drill) has a separate level-ten save. Enter the fight, press **F3** for Mira, then **F1** for Alden. On touch, tap their portraits. Watch the former leader resume their orders. Changes in camp stay in camp.
+- [Browser launchers](../client/tmp/Kithlands-Browser-NfjRdSZf) include the regular campaign, practice and a fresh boss drill per launch. Compressed engine, JavaScript and initial pack total 33,021,715 bytes before regional packs.
+- [Mac application](../client/tmp/expedition-19773/Kithlands.app) uses 171 MiB on disk. Local ad hoc signature verified. The founder tour captured 14 views on a disposable save.
+- [Android debug APK](../client/tmp/expedition-android-9YPEtKa7/field.apk) is 88,554,694 bytes. Signatures v2 and v3 verified. [Install instructions](EXPEDITION_ANDROID.md). Physical device test pending.
+
+Keyboard and touch-emulated runs of `node client/e2e/expedition-party-battle.mjs 19769` with and without `--touch` verified that Rook used Boss priorities, yielded to manual input, resumed Boss and returned to Normal after victory. Local traces under client/tmp/party-battle-k6rzlb and client/tmp/party-battle-goqWBe. The Go command `go test ./cmd/mill_preview -count=1 -run 'Profile|Party|Tactic|Handoff' -v` passed 47 top-level tests. The Godot party lesson, handoff preview and profile summary tests also passed. The first Mac export picked up an unfinished spell shader. The linked Mac and Android builds were rebuilt from a clean archive of ba5f5d24.
+
 ## December 12 · Riverfolk and regalia
 
 [Choose your hero](http://127.0.0.1:19764/) opens a separate campaign in client/tmp/riverfolk-UrgbNg3D. Select **Customize appearance**, use the arrows beneath the name to try different headpieces, and rotate with **Turn**. Use **Back to ancestries** to see your full outfit. This preview includes the new market reviews, [loot inspection](proofs/expedition-finds/README.md), stop and turn fixes, and enemy landings.

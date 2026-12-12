@@ -589,12 +589,12 @@ Research and implement appropriate optimization techniques including:
 - [x] Mesh optimization
 - [x] Level-of-detail models
 - [x] Geometry instancing
-- [ ] Texture atlases
+- [x] Texture atlases for equipment emblems and [local reflections](proofs/expedition-millrace/README.md)
 - [x] GPU texture compression
 - [x] Efficient normal maps
 - [x] Shared materials
 - [ ] Occlusion culling
-- [ ] Frustum culling
+- [x] [Frustum culling](proofs/expedition-motion/README.md#patrols-outside-the-camera) for off-camera enemy poses alongside engine mesh culling
 - [x] Shader optimization
 - [x] Asset streaming
 - [x] Region-based loading
