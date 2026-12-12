@@ -23,6 +23,9 @@ const RARITY := {
 }
 const COMPASS_ICON := preload("res://icons/compass.svg")
 const ART := {
+	"belfry": preload("res://items/belfry.svg"),
+	"beacon": preload("res://items/beacon.svg"),
+	"coffer": preload("res://items/coffer.svg"),
 	"blade": preload("res://items/blade.svg"),
 	"staff": preload("res://items/staff.svg"),
 	"armor": preload("res://items/armor.svg"),

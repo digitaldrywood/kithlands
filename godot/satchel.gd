@@ -624,7 +624,9 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 		return ART.get(e.icon, HUD.COMPASS_ICON)
 	if state.get("pinned") == e.id:
 		return preload("res://compass/quest.svg")
-	return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
+	if e.has("companion"):
+		return HUD.portrait(e.companion, ART.charm)
+	return ART.get(e.get("icon", ""), HUD.ICONS.get(e.get("icon", ""), HUD.COMPASS_ICON))
 
 
 func _quest_caption(e: Dictionary) -> String:
