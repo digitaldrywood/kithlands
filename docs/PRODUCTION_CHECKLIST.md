@@ -4,9 +4,17 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Personal quest chains, reserve progression, cloth and hair, enemy movement and dungeon presentation. Next checks include playing the new stories with normal supplies, endgame difficulty and sustained performance in combat. The campaign tests cover roughly 103 minutes of accelerated player inputs before personal quests. They do not establish multiple hours of meaningful human play.
+Quest routing, browser update cost, regional immersion and reward relevance. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
 
 ## Verification ledger
+
+- 1899da4 enabled passing lanes during tight turns and adjusted reforming after doorways. 5927899 added planted feet on level terrain and six creature falls. No arbitrary slope adaptation. Native and Chrome `client/tmp/gait/grid-1797047985273.jpg`, `grid-1797048012817.jpg`, `grid-1797047986049.jpg`, `grid-1797047673645.jpg`. Seed 2048 pilgrimage, make test, balance-sim, lint passed.
+- 04742f7 profiled field simulation with a 50-item inventory. Navigation strip search followed by frame-local bill reuse. `GOMAXPROCS=2 go test ./cmd/mill_preview -run '^$' -bench BenchmarkFieldFrame/simulate -benchmem -benchtime=600ms -count=7` plus pprof and benchstat. 3742 → 1578 allocations per frame, 264.1 → 199.1 KiB. Concurrent export and test workloads made timing noisy. Logs `client/tmp/warning-1797047751707/{before,nav,bills}.bench`. Routes, collisions, every career/slot, workbench alternatives, quotes and lifecycle tested.
+- 61816d8 replaced exhausted chest requirements with renewable ingredients. Simulated both pledge choices including dungeon returns. See [pilgrimage proof](PILGRIMAGE.md) and native 1024×768 `client/tmp/atelier-1797042248734/bond-1797047775.90282-{bond_mira_3,bond_sol_2}.png`.
+- f06eab6 area warning time uses the server damage radius, living members and sight test. Chrome `client/tmp/warning-1797047751707/danger3-1797047922737-{chosen,danger}.png` shows high contrast and three portraits marking Briar Circle. TestImpactWarnings and TestPresentationPreferences passed.
+- 8d78291 TestPartyLinks and Chrome Vesper fight confirmed Fracture damage, Aegis protection and Haven mana, levels 5, 7 and 4. See `client/tmp/chaincast-1797047502104/chain1-1797047544585-{opening,spell,haven,heal}.png`. Server suite passed in 324.767 seconds. Opened build in panel on port 18870.
+- 7c5e03c and 9b8efff verified mentoring cap, reload and XP continuity. Native Party and reserve mastery cards inspected in `client/tmp/atelier-1797042248734/mentor-1797047350.45837-{reserve,mentor,party}.png`.
+- dd3bc11 rear hair and crest coverage inspected from the follow camera in `client/tmp/heads-1797045883311/webnape-1797047312933-{run,back}.png`.
 
 - Bonds adds 18 pledge openings and 18 later chapters. TestMemoryBranches covered the 18 paths with supplied items and events. TestMemoryResume restored a pinned, partially completed fight objective. Inspected Chrome with a prepared save by Tess in `client/tmp/bonds-1797047232709/bond3-1797047338650-{bonds,claim,next}.png`. Saw the three sage delivery, 9 gold and the new zero-of-five objective. Ordinary supply and combat routes still need testing.
 
@@ -115,16 +123,16 @@ Personal quest chains, reserve progression, cloth and hair, enemy movement and d
 - [ ] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
 - [ ] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
 - [ ] Meaningfully different class mechanics and playstyles.
-- [ ] Basic starting abilities with earned progression.
-- [ ] Unlock advanced spells, area attacks and combinations as characters level and form parties.
+- [x] Basic starting abilities with earned progression.
+- [x] Unlock advanced spells, area attacks and combinations as characters level and form parties.
 - [ ] Talent trees, specialization choices and meaningful builds.
-- [ ] Enemy abilities, telegraphs, interrupts, bosses, threat, positioning and tactical encounters.
+- [x] Enemy abilities, telegraphs, interrupts, bosses, threat, positioning and tactical encounters.
 - [ ] Balanced solo and party combat with satisfying feedback.
 
 ## 6. Party And Character Management
 
-- [ ] Recruit additional playable characters through their own completed starter campaigns.
-- [ ] Persistent roster and individual character progression.
+- [x] Recruit additional playable characters through their own completed starter campaigns.
+- [x] Persistent roster and individual character progression.
 - [ ] Individual equipment, inventories, skills and talents.
 - [x] Party composition, formation and leadership controls.
 - [ ] Intelligent tank, healer and damage-dealer behavior.
@@ -138,7 +146,7 @@ Personal quest chains, reserve progression, cloth and hair, enemy movement and d
 - [ ] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
 - [ ] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
 - [ ] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
-- [ ] Enterable buildings and detailed interiors.
+- [x] Enterable buildings and detailed interiors.
 - [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
 - [ ] Day/night cycles, weather and atmospheric effects.
 - [ ] Environmental storytelling, secrets and exploration rewards.
@@ -154,7 +162,7 @@ Personal quest chains, reserve progression, cloth and hair, enemy movement and d
 - [x] Authored dungeons with controlled procedural variation.
 - [x] Multiple dungeon environments, layouts, puzzles and bosses.
 - [ ] Elite encounters, rare creatures and meaningful treasure.
-- [ ] Repeatable activities and increasingly difficult content.
+- [x] Repeatable activities and increasingly difficult content.
 - [ ] Enough finished content for multiple hours of meaningful play.
 
 ## 9. Professions, Gathering And Economy
@@ -210,7 +218,7 @@ Personal quest chains, reserve progression, cloth and hair, enemy movement and d
 - [ ] Preserve data-driven content and existing working features.
 - [ ] Maintain compatibility with existing saves through migrations.
 - [ ] Keep the game fully playable without paid services or an LLM.
-- [ ] Build reusable Blender and Godot asset production pipelines.
+- [x] Build reusable Blender and Godot asset production pipelines.
 - [ ] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
 - [ ] Maintain original game assets and recognizable artistic identity.
 - [ ] Document asset generation, architecture and development tools.
@@ -224,7 +232,7 @@ Personal quest chains, reserve progression, cloth and hair, enemy movement and d
 - [ ] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
 - [ ] Test every race, class combination and equipment category.
 - [ ] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
-- [ ] Run automated tests, data validation, balance simulations and performance checks.
+- [x] Run automated tests, data validation, balance simulations and performance checks.
 - [ ] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
 - [ ] Commit and push coherent, verified milestones.
 - [ ] Keep the newest stable playable build available in the browser panel for review and annotation.

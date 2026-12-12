@@ -109,6 +109,7 @@ var journal_button := Button.new()
 var fold := Button.new()
 var collapsed := false
 var tracked: Dictionary = {}
+var route := preload("res://quest_route.gd").new()
 var steps := preload("res://first_steps.gd").new()
 var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 var joystick := Control.new()
@@ -166,6 +167,7 @@ func _ready() -> void:
 	_button(march, formation.emit)
 	_button(pack, bag.emit)
 	_button(journal_button, journal.emit)
+	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
 	sheet.add_child(steps)
 	steps.manual.connect(
@@ -480,16 +482,10 @@ func _layout() -> void:
 		_place(light, 136, march.position.y, 72, 44, "Change lighting")
 		_place(zoom, 213, march.position.y, 80, 44, "Change camera distance")
 	var dy := march.position.y + 79
-	_place(
-		journal_button,
-		17,
-		dy,
-		233,
-		39 if collapsed or info.get("hide_objective") else 90,
-		"Open the journal  [J]"
-	)
+	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")
 	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
-	steps.refresh(self, Vector2(16, dy + 99))
+	route.refresh(self, dy + 43)
+	steps.refresh(self, Vector2(16, dy + 104))
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - (294 if portrait else 201))
@@ -853,11 +849,14 @@ func _guide() -> void:
 		objective = tracked.label if tracked.get("ready", false) else tracked.objective
 		objective = str(tracked.progress).replace(" ", "") + "    " + objective
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
-	var lines := _lines(objective, area.size.x, 15)
-	_text(area, lines[0], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	area.position.y += 21
-	_text(area, lines[1], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	area.position.y += 35
+	if route.visible:
+		route.draw_goal(self, _lines(objective, 225, 15))
+	else:
+		var lines := _lines(objective, area.size.x, 15)
+		for line in lines:
+			_text(area, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+			area.position.y += 21
+	area.position.y = header.position.y + 104
 	if steps.visible:
 		return
 	var hint := PackedStringArray()
@@ -884,7 +883,7 @@ func _guide() -> void:
 			for i in skills.size():
 				var s: Dictionary = skills[i]
 				if s.get("basic") and s.get("learned"):
-					hint.append("%d   %s    ·    %s" % [i + 1, s.name, s.role])
+					hint.append("%s   %s    ·    %s" % [action_keys[i], s.name, s.role])
 					break
 		else:
 			hint.append("1–9   Skills    ·    F1–F%d   Lead" % info.party.size())

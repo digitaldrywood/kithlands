@@ -4,6 +4,7 @@ extends CanvasLayer
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
+var direct_settings := false
 var settings := preload("res://preferences.gd").new()
 var tune := Button.new()
 var game: Node
@@ -153,7 +154,10 @@ func _input(event: InputEvent) -> void:
 		if settings.visible and event.keycode in [KEY_ESCAPE, KEY_F8, KEY_F9]:
 			_back()
 		elif event.keycode == KEY_F9 and (trigger.visible or page.is_visible_in_tree()):
-			_open()
+			direct_settings = not veil.visible
+			if direct_settings:
+				game.link.set_process(false)
+				veil.show()
 			_settings()
 		elif veil.visible and event.keycode in [KEY_ESCAPE, KEY_F8]:
 			_close()
@@ -245,3 +249,6 @@ func _back() -> void:
 		return
 	settings.hide()
 	page.show()
+	if direct_settings:
+		direct_settings = false
+		_close()
