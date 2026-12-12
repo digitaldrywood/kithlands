@@ -43,6 +43,7 @@ func setup(owner_shelf: Node) -> void:
 	game = shelf.game
 	hide()
 	add_child(network)
+	network.use_threads = OS.has_feature("android")
 	network.timeout = 6
 	network.request_completed.connect(_received)
 	add_child(heading)
@@ -151,6 +152,9 @@ func _defaults() -> void:
 	for key in buttons:
 		values[key] = 100 if key in MIX else 0
 	values.graphics = Graphics.recommended()
+	if OS.has_feature("android"):
+		# Render 28% fewer 3D pixels at first launch. Saved preferences win.
+		values.resolution = 1
 	values.map_opacity = 3
 	values.map_party = 1
 	values.map_objective = 1

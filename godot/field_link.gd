@@ -18,6 +18,9 @@ var _tables := {}
 
 
 func _ready() -> void:
+	# First-use GLES shaders can stall an Android frame past the local server's
+	# header deadline. Keep the request moving while rendering catches up.
+	use_threads = OS.has_feature("android")
 	timeout = 12.0
 	if OS.has_feature("web"):
 		# The browser already decompresses Fetch responses before Godot reads them.
