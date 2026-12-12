@@ -2,9 +2,12 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 )
@@ -19,6 +22,8 @@ type shelf struct {
 	sessions  [maxCompanies]*fieldSession
 }
 type saveCard struct {
+	Minutes int `json:"minutes"`
+
 	Appearance  string `json:"appearance,omitempty"`
 	Headwear    string `json:"headwear,omitempty"`
 	Slot        int    `json:"slot"`
@@ -91,9 +96,39 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 			card.Name = h.Name
 			card.Career = h.Title
 			card.Level = f.level()
+			card.Minutes = int(f.Elapsed / 60)
 		}
 		cards = append(cards, card)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(cards)
+}
+
+// duplicate writes a new independent snapshot. Even if an occupied or
+// unreadable save was not loaded in this process, it must not be replaced.
+func (s *shelf) duplicate(current *fieldSession, raw string) error {
+	i, ok := s.slot(raw)
+	if !ok || raw == "" || s.base == "" || current.creating || !s.game.chooseFounder ||
+		(s.sessions[i] != nil && !s.sessions[i].creating) {
+		return fmt.Errorf("cannot copy adventure")
+	}
+	dest := s.path(i)
+	tmp, err := os.CreateTemp(filepath.Dir(dest), ".company-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if e := os.Remove(tmp.Name()); e != nil && !os.IsNotExist(e) {
+			log.Printf("clean adventure copy: %v", e)
+		}
+	}()
+	if err = errors.Join(json.NewEncoder(tmp).Encode(current.expedition), tmp.Close()); err != nil {
+		return err
+	}
+	// Publish only complete files. Link fails if the destination already exists.
+	if err = os.Link(tmp.Name(), dest); err != nil {
+		return err
+	}
+	s.sessions[i] = nil
+	return nil
 }

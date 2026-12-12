@@ -50,3 +50,44 @@ func TestIndependentCompanies(t *testing.T) {
 		}
 	}
 }
+
+func TestCopyAdventure(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	path := filepath.Join(t.TempDir(), "hero.json")
+	f, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newShelf(g, fieldShared, path, f)
+	if s.duplicate(f, "2") == nil {
+		t.Fatal("empty source")
+	}
+	pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
+	if err = f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.open(1); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.duplicate(f, "2"); err != nil {
+		t.Fatal(err)
+	}
+	f.Gold += 17
+	for _, dest := range []string{"", "1", "2", "10", "-1", "../"} {
+		if s.duplicate(f, dest) == nil {
+			t.Fatal(dest)
+		}
+	}
+	copy, err := s.open(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copy.creating || copy.Gold != f.Gold-17 || copy.FounderName != "Rowan" || copy.Home == nil {
+		t.Fatal("copy state")
+	}
+	copy.questItem("test", 3)
+	if f.Marks["test"] != 0 {
+		t.Fatal("shared progress")
+	}
+}

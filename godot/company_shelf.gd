@@ -7,6 +7,10 @@ const IVORY := Color("f9f1dc")
 var direct_settings := false
 var settings := preload("res://preferences.gd").new()
 var tune := Button.new()
+var duplicate_save := Button.new()
+var cards: Array = []
+var selecting_copy := false
+var destination := 0
 var game: Node
 var trigger := Button.new()
 var veil := ColorRect.new()
@@ -37,6 +41,8 @@ func _ready() -> void:
 	settings.setup(self)
 	_button(tune, "Settings   ·   F9", page)
 	tune.pressed.connect(_settings)
+	_button(duplicate_save, "Copy current", page)
+	duplicate_save.pressed.connect(_toggle_copy)
 	_label("K I T H L A N D S     /     C H R O N I C L E S", 16, 24, GOLD)
 	_label("Your adventures", 34, 59, IVORY)
 	for i in 9:
@@ -103,10 +109,12 @@ func _layout() -> void:
 		)
 	note.position.y = page.size.y - 110
 	var back := page.get_node("Return") as Button
-	back.position = Vector2(page.size.x * .5 - 200, page.size.y - 74)
-	back.size = Vector2(190, 46)
-	tune.size = back.size
-	tune.position = back.position + Vector2(210, 0)
+	var w := minf(190, (page.size.x - 48) / 3.0)
+	var x := (page.size.x - 3 * w - 20) * .5
+	for control in [back, duplicate_save, tune]:
+		control.position = Vector2(x, page.size.y - 74)
+		control.size = Vector2(w, 46)
+		x += w + 10
 	settings.layout()
 
 
@@ -173,6 +181,10 @@ func _open() -> void:
 		return
 	veil.show()
 	loading = true
+	selecting_copy = false
+	destination = 0
+	duplicate_save.disabled = true
+	duplicate_save.text = "Copy current"
 	for button in rows:
 		button.disabled = true
 		button.text = ""
@@ -193,7 +205,10 @@ func _open() -> void:
 
 func _failed() -> void:
 	loading = false
+	duplicate_save.disabled = true
 	note.text = "Cannot confirm save. Return and try again."
+	if destination:
+		note.text = "Could not copy. Reopen Adventures to check the slots."
 
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -205,21 +220,49 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	if not data is Array or data.size() > rows.size():
 		_failed()
 		return
-	for card in data:
+	cards = data
+	selecting_copy = false
+	_draw_cards()
+	if destination:
+		note.text = "Copied to %02d. Select that slot to play the copy." % destination
+	destination = 0
+
+
+func _toggle_copy() -> void:
+	selecting_copy = not selecting_copy
+	_draw_cards()
+
+
+func _draw_cards() -> void:
+	var has_room := false
+	var can_copy := false
+	for card in cards:
 		var slot := int(card.slot)
 		var row := rows[slot - 1]
 		var prefix := "%02d   %s" % [slot, "·   CURRENT" if active == slot else ""]
-		row.disabled = card.get("unavailable", false)
+		var occupied: bool = card.has("hero")
+		row.disabled = card.get("unavailable", false) or (selecting_copy and occupied)
+		if slot == active:
+			can_copy = occupied
+		elif not occupied and not row.disabled:
+			has_room = true
 		row.add_theme_color_override("font_color", GOLD if active == slot else IVORY)
-		if row.disabled:
+		if card.get("unavailable", false):
 			row.text = prefix + "\nSave unavailable"
-		elif card.has("hero"):
+		elif occupied:
+			var minutes := int(card.get("minutes", 0))
+			prefix += "    %dh %02dm" % [floori(minutes / 60.0), minutes % 60]
 			row.icon = HUD.PORTRAITS.get(card.hero)
 			game.hud.cameos.remember(card, row)
 			row.text = prefix + "\n" + card.name + "\nLv. %d   ·   %s" % [card.level, card.career]
 		else:
-			row.text = prefix + "\n+  Create a hero"
-	note.text = "Each adventure has its own party, quests and inventory."
+			row.text = prefix + ("\nCopy here" if selecting_copy else "\n+  Create a hero")
+	duplicate_save.text = "Cancel copy" if selecting_copy else "Copy current"
+	duplicate_save.disabled = not can_copy or not has_room
+	if selecting_copy:
+		note.text = "Choose an empty slot for a copy of %02d." % active
+	else:
+		note.text = "Each adventure has its own party, quests and inventory."
 
 
 func _close() -> void:
@@ -230,6 +273,19 @@ func _close() -> void:
 
 
 func _choose(slot: int) -> void:
+	if loading:
+		return
+	if selecting_copy:
+		destination = slot
+		loading = true
+		for row in rows:
+			row.disabled = true
+		duplicate_save.disabled = true
+		note.text = "Copying adventure…"
+		var url: String = game.link.endpoint + "&list=1&copy=%d" % slot
+		if network.request(url, game.link.headers, HTTPClient.METHOD_POST, "{}") != OK:
+			_failed()
+		return
 	if slot == active:
 		_close()
 		return

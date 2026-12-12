@@ -273,6 +273,12 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		}
 		savePath := saves.path(slot)
 		if r.URL.Query().Has("list") {
+			if r.URL.Query().Has("copy") {
+				if err := saves.duplicate(f, r.URL.Query().Get("copy")); err != nil {
+					http.Error(w, "Choose an empty adventure slot.", http.StatusConflict)
+					return
+				}
+			}
 			saves.list(w, f, savePath)
 			return
 		}
