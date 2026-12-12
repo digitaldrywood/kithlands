@@ -416,9 +416,16 @@ func warm_combat(sky: Environment) -> void:
 	var light := OmniLight3D.new()
 	stage.add_child(light)
 	light.position = Vector3.UP
+	var sun := DirectionalLight3D.new()
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.shadow_enabled = true
+	stage.add_child(sun)
 	camera.position = Vector3(0, 2, 3)
 	camera.look_at(Vector3.ZERO)
+	var release := preload("res://field_release.gdshader")
 	for shader in [
+		release,
+		preload("res://field_weave.gd").shared_shader(),
 		_trail_program,
 		preload("res://danger.gdshader"),
 		preload("res://support_bloom.gdshader"),
@@ -430,7 +437,8 @@ func warm_combat(sky: Environment) -> void:
 		paint.shader = shader
 		sample.mesh = _trail_mesh
 		sample.material_override = paint
-		sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if shader != release:
+			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(sample)
 	RenderingServer.frame_post_draw.connect(stage.queue_free, CONNECT_ONE_SHOT)
 

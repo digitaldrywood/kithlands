@@ -84,17 +84,18 @@ try {
       }
       requestAnimationFrame(frame);
       gl.shaderSource = function (shader, code) {
-        const kind = code.includes("m_guarded")
-          ? "support"
-          : code.includes("m_hostile")
-            ? "selection"
-            : code.includes("m_charge")
-              ? "warning"
-              : code.includes("m_style") && code.includes("m_still")
-                ? "impact"
-                : code.includes("m_travel") && code.includes("m_lift")
-                  ? "trail"
-                  : "";
+        let kind;
+        if (code.includes("m_guarded")) kind = "support";
+        else if (code.includes("m_hostile")) kind = "selection";
+        else if (code.includes("m_charge")) kind = "warning";
+        else if (code.includes("m_style") && code.includes("m_still"))
+          kind = "impact";
+        else if (code.includes("m_travel") && code.includes("m_lift"))
+          kind = "trail";
+        else if (code.includes("m_progress") && code.includes("m_front"))
+          kind = "release";
+        else if (code.includes("m_tone") && code.includes("m_phase"))
+          kind = "weave";
         if (kind) sources.set(shader, kind);
         return shaderSource.call(this, shader, code);
       };

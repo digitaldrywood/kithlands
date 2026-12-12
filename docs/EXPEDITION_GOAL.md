@@ -600,9 +600,9 @@ Research and implement appropriate optimization techniques including:
 - [x] Region-based loading
 - [x] Lazy loading
 - [x] Compressed web delivery
-- [ ] Efficient animation storage
+- [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)
 - [ ] Memory management
-- [x] [Shader prewarming](proofs/expedition-shaders/README.md) for the five first-use WebGL combat programs
+- [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 
 Investigate KTX2, Basis Universal, mesh compression and other suitable
 techniques where compatible with the actual Godot pipeline.

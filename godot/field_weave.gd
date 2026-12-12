@@ -46,6 +46,12 @@ var origin := Vector3.ZERO
 var tone := Color.WHITE
 
 
+static func shared_shader() -> Shader:
+	if not _ribbons:
+		_make_mesh()
+	return _shader
+
+
 static func _make_mesh() -> void:
 	_shader = Shader.new()
 	_shader.code = PROGRAM

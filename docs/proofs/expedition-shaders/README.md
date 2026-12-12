@@ -26,3 +26,16 @@ FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 19790
 ```
 
 Inspect shaders.json next to events.json in the printed client/tmp directory. Check that each effect appears five times before comparing. The probe uses Compatibility shader uniform names that can change with renderer versions. It only times queries already made by the renderer. The instrumentation itself may affect performance. The two temporary builds used ports 19790 and 19791. The initial exploratory traces used a separate diagnostic script in client/tmp/race-1797108731091.
+
+## Casting ribbons and enemy dissolve
+
+After the initial five effects, the next touch-emulated trace showed a 1,165 ms gap at the boss defeat. WebGL made seven link-status checks on the dissolve program during that frame. The larger test now identifies those plus five for the casting ribbons. A one-frame directional light enables the shadow variant. Only the dissolve mesh casts shadows in the preload viewport.
+
+Both runs below used the same staged 40ef8b16 build with the two additional effects and the expanded diagnostics. Run the command above with port 19795, adding `--touch` for portrait. Inspect shaders.json for 37 identified links before arrival, including seven release links. The new runs each had a single unclassified link after arrival. The shader probe covers these specific effects, not every material in the game.
+
+| Chrome input | Local run | Arrival ms | Identified checks in combat | Worst interval ms |
+| --- | --- | ---: | ---: | ---: |
+| Touch emulation | party-battle-kaVXtg | 10510 | 0 | 42 |
+| Keyboard | party-battle-xH2sub | 10362 | 0 | 32 |
+
+Both runs passed the handoff and boss-target checks. [After the Steward falls](after-steward.webp), the two companions resume Normal and Mira’s heal is visible. These short runs do not establish a sustained frame rate. Startup took over ten seconds on both, including local transfer, initialization and the newly front-loaded shader work.
