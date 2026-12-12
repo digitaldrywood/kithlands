@@ -125,3 +125,5 @@ All nine hidden areas now have two approaches, with a separate harvest on each. 
 
 ### Byway corrections
 The integrated suite caught paths entering Coal Shrine, the Veiled Court hall and Moonfen's workshop through walls, plus missing recipe guide sources. Rerouted these three and indexed detour supplies. Rechecked with `go test . -run 'Test(CouncilHallRoutes|RecipeGuide|WorkshopServices|HollowBranches|HomelandHollows|Heritage)' -count=1` in server/cmd/mill_preview and field_terrain_test.gd (291,741 positions, 36,648 paving faces, 22 bridge openings, 26 clues). Inspected native `client/tmp/branches-1797096594752-{rook,vara,oren}-{map,byway}.png` including the changed routes.
+
+Chrome party regression passed with `node client/e2e/expedition-party.mjs 19586`. Inspected client/tmp/party-orders-b2WDlz/{reserve,boss,portrait,leader-2}.png. Healer Normal mana 35 → 40, Boss unchanged on reload, party overrides Boss → Normal → Auto and F3 → F1 in portrait.

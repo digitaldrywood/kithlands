@@ -346,3 +346,7 @@ Use **Quest bearing** for the selected objective and **Party members** to locate
 ### Take a second route through the hollows
 
 Look along the outer rim of the full map for two named trails. One holds a harvest and a relic that teaches a crafting bonus. The other loops back toward town with a second harvest on the way. Each patch recovers independently. The place names stay on the atlas with tracking off, while finding the harvest is up to you. In Glasshouse Hollow, follow The Nautilus to the Pearling Shelf. In Ashfall Orchard, follow Sulfur Flume near the Ash Nursery.
+
+### Isolated party controls test
+
+Run `FIELD_PORT=19586 bash scripts/expedition.command build` and then `node client/e2e/expedition-party.mjs 19586`. The test starts its own local server on a free port with a fresh level-six QA party. It edits the healer's reserve, changes party overrides, switches leaders in portrait, reloads and verifies the saved profiles. Screenshots and the disposable save stay under the printed client/tmp directory.

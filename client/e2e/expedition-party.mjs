@@ -1,0 +1,144 @@
+// Use a build-only export. This test never contacts an existing company server.
+import { chromium } from "@playwright/test";
+import { execFileSync, spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { once } from "node:events";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const port = Number(process.argv[2]);
+assert(
+  Number.isInteger(port) && port >= 1024 && port <= 65535,
+  "Provide the build's FIELD_PORT",
+);
+const build = join(root, "client/tmp", "expedition-" + port);
+const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
+console.log(dir);
+const save = join(dir, "fixture.json");
+execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
+  cwd: join(root, "server/cmd/mill_preview"),
+  env: { ...process.env, KITHLANDS_PARTY_FIXTURE: save },
+  stdio: "inherit",
+});
+const server = spawn(
+  join(build, "field"),
+  [
+    "-field",
+    "-create",
+    "-shared",
+    join(root, "shared"),
+    "-save",
+    save,
+    "-web",
+    join(build, "web"),
+    "-port",
+    "0",
+    "-report-port",
+  ],
+  { stdio: ["ignore", "pipe", "inherit"] },
+);
+let context, page;
+try {
+  const lines = createInterface({ input: server.stdout });
+  const [bound] = await Promise.race([
+    once(lines, "line"),
+    once(server, "exit").then(() => {
+      throw Error("Preview exited during startup");
+    }),
+  ]);
+  assert(Number(bound) > 0);
+  const errors = [];
+  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+    viewport: { width: 1280, height: 720 },
+    headless: false,
+    hasTouch: true,
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
+  });
+  page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.text().includes("SCRIPT ERROR"))
+      errors.push(msg.text().slice(0, 240));
+  });
+  async function snapshot(ready = () => true, timeout = 15000) {
+    const r = await page.waitForResponse(
+      async (response) => {
+        if (!response.url().includes("/step?") || !response.ok()) return false;
+        const frame = await response.json();
+        return frame.party?.length === 3 && ready(frame);
+      },
+      { timeout },
+    );
+    return r.json();
+  }
+  async function shot(name) {
+    // Allow the client to draw the latest authoritative frame.
+    await snapshot();
+    await page.screenshot({ path: join(dir, name + ".png") });
+    console.log(name);
+  }
+  async function click(x, y) {
+    await page.mouse.click(x, y);
+    await snapshot();
+  }
+  async function enter() {
+    await page.goto("http://127.0.0.1:" + bound + "/");
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 120000 });
+    const f = await snapshot((f) => f.party[2].tactic?.normal, 60000);
+    await shot("camp-" + f.party[2].tactic.switch);
+    return f;
+  }
+  const start = await enter();
+  assert.equal(start.leader, 0);
+  assert.deepEqual(
+    start.party.map((h) => h.role),
+    ["Tank", "DPS", "Healer"],
+  );
+  const mana = start.party[2].tactic.normal.mana;
+  await page.keyboard.press("t");
+  await shot("orders");
+  await click(966, 120);
+  await click(240, 55);
+  await shot("before-edit");
+  await click(612, 213);
+  await shot("reserve");
+  await click(872, 668);
+  await snapshot((f) => f.party[2].tactic.normal.mana === mana + 5);
+  await click(300, 121);
+  for (const [x, mode] of [
+    [964, "boss"],
+    [638, "normal"],
+    [310, "auto"],
+  ]) {
+    await click(x, 483);
+    await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
+    await shot(mode);
+  }
+  await page.setViewportSize({ width: 840, height: 1020 });
+  await shot("portrait");
+  await page.keyboard.press("Escape");
+  for (const index of [2, 0]) {
+    await page.keyboard.press("F" + (index + 1));
+    await snapshot((f) => f.leader === index);
+    await shot("leader-" + index);
+  }
+  const end = await enter();
+  assert(end.party.every((h) => h.tactic.switch === "auto"));
+  assert.equal(end.party[2].tactic.normal.mana, mana + 5);
+  assert.deepEqual(end.party[2].tactic.boss, start.party[2].tactic.boss);
+  assert.deepEqual(errors, []);
+} catch (e) {
+  if (page)
+    await page.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
+  throw e;
+} finally {
+  server.kill();
+  await context?.close();
+}
