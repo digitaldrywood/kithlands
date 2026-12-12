@@ -23,6 +23,11 @@ var listening := Label.new()
 var gift := Label.new()
 var close_button := Button.new()
 var farewell := Button.new()
+var confirm := Button.new()
+var selected := ""
+var normal := _style(Color("172636"), Color("506575"))
+var hover := _style(Color("25394d"), MIST)
+var chosen := _style(Color("164445"), GOLD)
 var replies: Array[Button] = []
 var card: Dictionary = {}
 var hero: Dictionary = {}
@@ -63,7 +68,7 @@ func _button(button: Button, caption: String, call: Callable) -> void:
 	button.add_theme_color_override("font_hover_color", GOLD)
 	button.add_theme_font_size_override("font_size", 19)
 	button.add_theme_stylebox_override("normal", _style(Color("172636"), Color("506575")))
-	button.add_theme_stylebox_override("hover", _style(Color("234848"), GOLD))
+	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", _style(Color("163e41"), GOLD))
 	button.add_theme_stylebox_override("disabled", _style(INK, Color("3c4851")))
 	button.pressed.connect(call)
@@ -100,6 +105,8 @@ func _ready() -> void:
 	close_button.tooltip_text = "Leave conversation  [Esc]"
 	close_button.add_theme_font_size_override("font_size", 26)
 	_button(farewell, "Farewell", handle_escape)
+	_button(confirm, "Confirm path", _commit)
+	confirm.add_theme_stylebox_override("normal", chosen)
 	farewell.add_theme_stylebox_override("normal", _style(Color("214345"), GOLD))
 	get_viewport().size_changed.connect(_layout)
 
@@ -114,6 +121,7 @@ func refresh(data: Dictionary) -> void:
 		return
 	if card.get("hero_id", "") != update.hero_id:
 		handle_escape()
+	selected = ""
 	card = update
 	hero = {}
 	for h in data.get("roster", []) if data.get("roster") else []:
@@ -147,17 +155,31 @@ func _present() -> void:
 		listening.text = "Plan for " + str(hero.get("name", ""))
 	if card.solved and card.replies:
 		listening.text = "Training " + str(hero.get("name", ""))
+	confirm.visible = not card.replies.is_empty() and _path(card.replies[0].id)
+	if confirm.visible:
+		response.text = "Choose a path. Once confirmed, this choice is final."
+		response.add_theme_color_override("font_color", MIST)
 	while replies.size() < card.replies.size():
 		var b := Button.new()
 		_button(b, "", _choose.bind(replies.size()))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for color in [GOLD, PAPER, Color("9de5c2")]:
+			var line := Label.new()
+			_label(line, 19, color, -1)
+			line.reparent(b)
 		replies.append(b)
 	for i in replies.size():
 		var b := replies[i]
 		b.visible = i < card.replies.size()
 		if b.visible:
 			b.disabled = pending > 0
-			b.text = ("    ›    " if touch else "    %d      " % (i + 1)) + card.replies[i].label
+			var choice: String = card.replies[i].label
+			b.accessibility_name = choice
+			b.get_child(0).text = str(i + 1)
+			# Permanent routes pair the answer and its named reward in the server label.
+			var cut := choice.rfind("·") if confirm.visible else -1
+			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
+			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
+	_mark_choice()
 	farewell.visible = card.solved and not card.replies
 	_layout()
 
@@ -167,43 +189,113 @@ func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
 	c.size = Vector2(w, h)
 
 
+# Fit the authored copy before scaling the panel. Longer clues, answers and
+# corrections can use extra lines without covering the next interaction.
+func _fit(label: Label, x: float, y: float, width: float) -> float:
+	label.max_lines_visible = -1
+	label.clip_text = true
+	var font := label.get_theme_font("font")
+	var pt := label.get_theme_font_size("font_size")
+	var height := font.get_multiline_string_size(
+		label.text, HORIZONTAL_ALIGNMENT_LEFT, width - 2, pt
+	).y
+	var lines := ceili(height / font.get_height(pt))
+	height += 4 + maxi(0, lines - 1) * label.get_theme_constant("line_spacing")
+	_place(label, x, y, width, height)
+	return height
+
+
 func _layout() -> void:
 	if not visible or card.is_empty():
 		return
 	var view := get_viewport().get_visible_rect().size
-	var tall := view.y > view.x * 1.22
-	panel.scale = Vector2.ONE * (1.82 if tall else 1.0)
-	var w := minf(790, view.x / panel.scale.x - 38)
+	var tall := view.y > view.x
+	var w := 680.0 if tall else 790.0
 	var text_width := w - 70
-	var height: float = 550.0 if farewell.visible else (635.0 - 63 * (3 - card.replies.size()))
-	if tall:
-		height += 70
-	panel.size = Vector2(w, height)
-	panel.position = ((view - panel.size * panel.scale) * 0.5).round()
-	_place(sky, 3, 3, w - 6, 145)
-	_place(location, 35, 26, w - 110, 38)
-	_place(speaker, 34, 54, w - 110, 57)
+	_place(sky, 3, 3, w - 6, 127)
+	_place(location, 35, 20, w - 110, 38)
+	_place(speaker, 34, 48, w - 110, 57)
 	_place(close_button, w - 61, 16, 44, 44)
-	_place(clue, 35, 156, text_width, 77)
-	_place(question, 35, 229, text_width, 84)
-	_place(response, 35, 312, text_width, 70 if farewell.visible else 36)
-	var y := height - 75
-	_place(portrait, 32, y, 54, 54)
-	_place(listening, 96, y, w * 0.52 - 96, 54)
-	_place(gift, w * 0.52, y, w * 0.48 - 35, 54)
-	_place(farewell, 35, y - 66, text_width, 52)
-	for i in replies.size():
-		_place(replies[i], 35, 355 + i * (73 if tall else 63), text_width, 60 if tall else 55)
+	var y := 147.0
+	y += _fit(clue, 35, y, text_width) + 16
+	y += _fit(question, 35, y, text_width) + 16
+	if response.text:
+		y += _fit(response, 35, y, text_width) + 14
+	for b in replies:
+		if not b.visible:
+			continue
+		var bonus: Label = b.get_child(2)
+		var side := 178.0 if bonus.text else 0.0
+		var row_h := maxf(54, _fit(b.get_child(1), 52, 0, text_width - 70 - side) + 18)
+		if side:
+			row_h = maxf(row_h, _fit(bonus, text_width - side - 16, 0, side) + 18)
+		_place(b, 35, y, text_width, row_h)
+		_place(b.get_child(0), 18, 0, 31, row_h)
+		_place(b.get_child(1), 52, 0, text_width - 70 - side, row_h)
+		bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_place(bonus, text_width - side - 16, 0, side, row_h)
+		y += row_h + 9
+	if farewell.visible or confirm.visible:
+		_place(farewell if farewell.visible else confirm, 35, y, text_width, 52)
+		y += 61
+	y += 9
+	var foot_h := maxf(54, _fit(gift, w * 0.49, y, w * 0.51 - 35))
+	_place(portrait, 32, y + (foot_h - 54) / 2, 54, 54)
+	_place(listening, 96, y, w * 0.49 - 96, foot_h)
+	_place(gift, w * 0.49, y, w * 0.51 - 35, foot_h)
+	panel.size = Vector2(w, y + foot_h + 18)
+	var scale_limit := 1.82 if tall else (1.35 if touch else 1.0)
+	panel.scale = Vector2.ONE * minf(scale_limit, minf((view.x - 48) / w, (view.y - 36) / panel.size.y))
+	panel.position = ((view - panel.size * panel.scale) * 0.5).round()
+
+
+static func _path(id: String) -> bool:
+	return id.begins_with("pledge:") or id.begins_with("aid:")
+
+
+func _mark_choice() -> void:
+	confirm.disabled = selected.is_empty() or pending > 0
+	confirm.text = "Select a path above"
+	for i in card.replies.size():
+		var picked: bool = selected == card.replies[i].id
+		var button := replies[i]
+		button.add_theme_stylebox_override("normal", chosen if picked else normal)
+		button.add_theme_stylebox_override("hover", chosen if picked else hover)
+		if picked:
+			confirm.text = "Confirm path %d" % (i + 1)
+			var prize: String = button.get_child(2).text
+			if prize:
+				confirm.text += "    ·    " + prize
+			if not touch:
+				confirm.text += "    [Enter]"
+
+
+func _commit() -> void:
+	if not visible or not confirm.visible or pending > 0 or selected.is_empty():
+		return
+	for reply in card.replies:
+		if reply.id == selected:
+			_submit(selected)
+			return
 
 
 func _choose(i: int) -> void:
 	if not visible or pending > 0 or card.is_empty() or i >= card.replies.size():
 		return
+	var id: String = card.replies[i].id
+	if _path(id):
+		selected = id
+		_mark_choice()
+		return
+	_submit(id)
+
+
+func _submit(id: String) -> void:
 	pending = 0.48
+	confirm.disabled = true
 	set_process(true)
 	for button in replies:
 		button.disabled = true
-	var id: String = card.replies[i].id
 	ordered.emit(id if id.begins_with("lesson:") else "reply:" + id)
 
 
@@ -213,6 +305,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		for b in replies:
 			b.disabled = false
+		_mark_choice()
 
 
 func _input(event: InputEvent) -> void:
@@ -221,13 +314,16 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.echo:
 		return
-	if event.keycode == KEY_ESCAPE or (event.keycode == KEY_ENTER and card.solved):
+	if event.keycode in [KEY_ENTER, KEY_KP_ENTER] and confirm.visible:
+		_commit()
+	elif event.keycode == KEY_ESCAPE or (event.keycode == KEY_ENTER and card.solved):
 		handle_escape()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
 		_choose(event.keycode - KEY_1)
 
 
 func handle_escape() -> void:
+	selected = ""
 	if visible:
 		hide()
 		set_process(false)
