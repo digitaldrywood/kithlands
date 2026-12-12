@@ -22,7 +22,7 @@ godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
 | Historic companions | 2 GLB | `art/companions.py` exports `dps` and `healer`. These stand-ins are outside the expedition rebuild comparison. |
 | Extracted textures | 53 PNG | Every texture in `godot/assets/` matched the corresponding embedded PNG byte for byte, including handworked skin and clothing, woven links and relief. The staged export shares duplicate images through `scripts/expedition_mesh.py`. |
 | Material data | 13 PNG | `art/surface_maps.py` oak and moraine, `riparian_maps.py` vegetation and swell, `finish_maps.py` five character finishes, `weathered_stone.py` cleft, `geology.py` fractures and ripples, `lithic.py` masonry. Procedurally generated maps. |
-| Runtime shader source | 26 shaders, 2 includes | Editable Godot source. `selection.gdshader` draws outlined, notched targeting rings. `caldera.gd` stages lava and heat shimmer using `caldera.gdshader` and `caldera_air.gdshader`. `caldera_smoke.gdshader` animates the bank vapor and vent soot. `reef_current.gd` models swimming fish and light shafts. `shoal.gd` generates kelp animated by `ribbon_kelp.gdshader`. These effects use project geometry, procedural noise and existing maps. |
+| Runtime shader source | 26 shaders, 3 includes | Editable Godot source. `stream_bed.gdshaderinc` traces refracted rays against an approximate bed and reuses the local moraine surface. `selection.gdshader` draws outlined, notched targeting rings. `caldera.gd` stages lava and heat shimmer using `caldera.gdshader` and `caldera_air.gdshader`. `caldera_smoke.gdshader` animates the bank vapor and vent soot. `reef_current.gd` models swimming fish and light shafts. `shoal.gd` generates kelp animated by `ribbon_kelp.gdshader`. These effects use project geometry, procedural noise and existing maps. |
 | Portraits | 25 PNG | `art/studio.gd` renders characters and equipment from the game rigs. |
 | Settlement backgrounds | 9 WebP | `godot/expedition_tour.gd` captures each homeland via `FIELD_GALLERY`. |
 | Identification plates | 16 WebP | `scripts/field_specimens.gd` crops the in-game study captures. [Capture workflows](EXPEDITION_ART.md#homeland-portraits) include manual review. |
@@ -31,7 +31,7 @@ godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
 | Effects | 56 WAV | `art/score.py` generates 39 effects. `uv run art/field_foley.py` generates seventeen more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish, thermal vents, three native creature warnings, focus navigation, herbs, gardening, smithing and alchemy. The five trade and UI additions cost 30,643 bytes as imported Godot samples before archive compression. See the [audio audit](EXPEDITION_AUDIO_AUDIT.md) for playback tests. |
 | Typeface and license | 1 TTF, 1 TXT | Cinzel variable font and SIL Open Font License 1.1. Details below. |
 
-The audit counted 342 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
+The audit counted 343 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
 
 ## Third-party distribution notices
 

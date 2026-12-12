@@ -759,6 +759,19 @@ func specimens() -> void:
 	game.hud.hide()
 	for node in game.actors.values() + game.markers.values():
 		node.hide()
+	if OS.get_environment("FIELD_SPECIMENS") == "water":
+		var targets := {
+			"wheel": Vector3(.22, -.22, -2.9),
+			"shallows": Vector3(-.85, -.22, 3.8),
+			"current": Vector3(.34, -.22, 1.8)
+		}
+		for key in targets:
+			var at: Vector3 = targets[key]
+			game.camera.position = at + Vector3(-1.85, 2.75, 2.1)
+			game.camera.look_at(at)
+			await pause(.45)
+			await shot(key)
+		return
 	for id in game.resources:
 		var site: Dictionary = game.sites[id]
 		if site.kind == "plant":

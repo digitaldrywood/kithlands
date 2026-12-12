@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://stream_bed.gdshaderinc"
+uniform sampler2D gravel : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep : source_color;
@@ -33,6 +35,10 @@ void fragment(){
 	vec2 slope=(ripple.gr-.5)*vec2(.43,.63)+(return_wave.rg-.5)*(.22+.26*banks);
 	NORMAL=normalize((VIEW_MATRIX*vec4(slope.x,1.,slope.y,0.)).xyz);
 	float reflection=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+	vec3 eye_ray = mat3(INV_VIEW_MATRIX) * -VIEW;
+	float depth = mix(.86, .13, banks) + .13 * (1. - eddy);
+	water = bed_light(gravel, stream, eye_ray, normalize(vec3(slope.x,1.,slope.y)),
+			depth, ripple.b, water, .86 * (1. - reflection));
 	ALBEDO=mix(water,vec3(.49,.7,.74),white);
 	SPECULAR=.33;
 	ROUGHNESS=mix(.18+.06*return_wave.b,.69,white);

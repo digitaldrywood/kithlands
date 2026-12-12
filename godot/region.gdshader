@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
+#include "res://stream_bed.gdshaderinc"
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool crafted;
@@ -109,6 +110,9 @@ void fragment(){
 			foam=max(foam,smoothstep(.62,.8,lace)*.68);
 		}
 		bed=mix(bed,bed*vec3(1.45,1.04,.83),shoal*lace);
+		bed = bed_light(moraine, position.xz, mat3(INV_VIEW_MATRIX) * -VIEW,
+				normalize(vec3(tilt.x,1.,tilt.y)), max(.04, depth), lace, bed,
+				(.12 + .58 * shoal) * (1. - fresnel));
 		ALBEDO=mix(bed*(.61+.46*roll.b+.32*wake.b),vec3(.52,.74,.72),foam);
 		EMISSION=(1.-foam)*vec3(.135,.235,.29)*fresnel;
 		ROUGHNESS=mix(.17+shoal*.12,.78,foam);

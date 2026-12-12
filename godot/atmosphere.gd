@@ -48,6 +48,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	plane.subdivide_depth = 63 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
+	water.set_shader_parameter("gravel", preload("res://surfaces/moraine.png"))
 	water.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 	plane.material = water
 	for i in spans:
