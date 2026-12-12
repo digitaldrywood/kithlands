@@ -807,11 +807,16 @@ func _process(dt: float) -> void:
 		optics.dof_blur_far_enabled = view < 0.4 and not reduced
 	# Share the close frame with a nearby opponent without turning the compass.
 	var bias := Vector3.ZERO
-	if close > 0 and fighting:
+	if fighting:
 		var other = actors.get(state.target)
 		if other and other.visible and not other.down:
 			var toward: Vector3 = other.position - center
-			bias = toward.limit_length(2.7) * .46 * (1 - smoothstep(.54, .73, view))
+			# In the overhead view, bias only toward foes between us and
+			# the camera, where the action bar can cover a second attack.
+			var front := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
+			var ahead := clampf(toward.dot(front) - .65, 0., 3.1)
+			var wide := front * ahead * .52
+			bias = (toward.limit_length(2.7) * .46).lerp(wide, smoothstep(.54, .73, view))
 	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)

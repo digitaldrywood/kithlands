@@ -133,10 +133,9 @@ static func draw_notice(hud) -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
 	var width := minf(630., size.x - 52.)
-	# While exploring, tuck notices under the target selector in the
-	# free space between the journal column and the compass. Leave the
-	# center of the scene clear, including at the closest camera setting.
-	var above: bool = size.x >= 940 and size.y >= 535 and hud.foe.is_empty() and not hud.info.combat
+	# Reserve the strip below the target card for instructions. A foe
+	# approaching from the foreground otherwise disappears behind them.
+	var above: bool = size.x >= 940 and size.y >= 535
 	if above:
 		width = minf(width, size.x - 634.)
 	elif size.x < 940:
@@ -156,7 +155,8 @@ static func draw_notice(hud) -> void:
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
 	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
-		rect.position.y = hud.target.get_rect().end.y + 9
+		var cast_space := 32 if not hud.foe.is_empty() else 0
+		rect.position.y = hud.target.get_rect().end.y + cast_space + 9
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for line in lines:

@@ -72,35 +72,35 @@ FIRST BENCHMARK — GLASSHOUSE HOLLOW
 
 Create a breathtaking aquatic fantasy environment featuring:
 
-- [ ] Detailed underwater terrain
+- [x] Detailed underwater terrain
 - [ ] Procedurally blended sand, rock, coral and sediment
-- [ ] Animated water caustics
-- [ ] Bioluminescent vegetation
-- [ ] Schools of moving fish
-- [ ] Floating organic particles
-- [ ] Light shafts penetrating the water
+- [x] Animated water caustics
+- [x] Bioluminescent vegetation
+- [x] Schools of moving fish
+- [x] Floating organic particles
+- [x] Light shafts penetrating the water
 - [ ] Atmospheric depth and underwater scattering
-- [ ] Flowing aquatic vegetation
+- [x] Flowing aquatic vegetation
 - [ ] Ancient submerged architecture
 - [ ] Glowing magical artifacts
 - [ ] Detailed aquatic inhabitants and enemies
 - [ ] Environmental storytelling
 - [ ] A visually impressive combat encounter
-- [ ] An adjustable cinematic gameplay camera
+- [x] An adjustable cinematic gameplay camera
 - [ ] A compelling starting quest
 
 SECOND BENCHMARK — ASHFALL ORCHARD
 
 Create a dramatic volcanic fantasy environment featuring:
 
-- [ ] Flowing molten lava
-- [ ] Procedural volcanic rock and obsidian
-- [ ] Emissive cracks and cooling lava
+- [x] Flowing molten lava
+- [x] Procedural volcanic rock and obsidian
+- [x] Emissive cracks and cooling lava
 - [ ] Dynamic illumination from lava
-- [ ] Drifting embers and ash
-- [ ] Heat distortion
+- [x] Drifting embers and ash
+- [x] Heat distortion
 - [ ] Smoke and atmospheric scattering
-- [ ] Volcanic vegetation
+- [x] Volcanic vegetation
 - [ ] Distinctive architecture
 - [ ] Detailed volcanic inhabitants and enemies
 - [ ] Environmental storytelling
@@ -163,9 +163,9 @@ geometry.
 
 Develop at least three configurable graphics profiles:
 
-- [ ] Ultra — native Mac
-- [ ] High — browser and capable tablets
-- [ ] Performance — lower-powered devices
+- [x] Ultra — native Mac
+- [x] High — browser and capable tablets
+- [x] Performance — lower-powered devices
 
 Preserve a consistent art direction across all profiles.
 
@@ -413,26 +413,26 @@ fantasy RPG mechanics.
 
 Include:
 
-- [ ] Automatic engagement within appropriate range
+- [x] Automatic engagement within appropriate range
 - [ ] Clear enemy targeting
-- [ ] Target selection indicators
+- [x] Target selection indicators
 - [ ] Intelligent movement into attack range
-- [ ] Visible movement paths
+- [x] Visible movement paths
 - [ ] Obstacle-aware pathfinding
-- [ ] Threat and aggro
+- [x] Threat and aggro
 - [ ] Enemy awareness and pursuit
 - [ ] Enemy leashing
-- [ ] Melee and ranged combat
+- [x] Melee and ranged combat
 - [ ] Interruptible abilities
-- [ ] Cast times
-- [ ] Cooldowns
+- [x] Cast times
+- [x] Cooldowns
 - [ ] Global cooldowns where appropriate
 - [ ] Buffs and debuffs
 - [ ] Status effects
 - [ ] Damage over time
 - [ ] Healing over time
 - [ ] Area-of-effect attacks
-- [ ] Telegraphs for dangerous abilities
+- [x] Telegraphs for dangerous abilities
 - [ ] Meaningful movement during combat
 - [ ] Visually satisfying spell effects
 - [ ] Distinct impact feedback
