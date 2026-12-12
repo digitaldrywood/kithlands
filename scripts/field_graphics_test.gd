@@ -33,6 +33,9 @@ func _run() -> void:
 	surface._mirage = ShaderMaterial.new()
 	Profile.bind_caldera(surface)
 	game.add_child(surface)
+	var litter := MultiMeshInstance3D.new()
+	Profile.bind_scatter(litter)
+	game.add_child(litter)
 	if surface._molten.next_pass:
 		push_error("Newly streamed lava ignored reduced motion")
 		quit(1)
@@ -47,6 +50,8 @@ func _run() -> void:
 			game.weather.sun.shadow_enabled
 			or not is_equal_approx(root.scaling_3d_scale, .85)
 			or game.weather.sky.glow_enabled != bloom
+			or Profile.lean_surface(root) == bloom
+			or (litter.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON) != bloom
 			or (surface._molten.next_pass != null) != heat
 		):
 			push_error("Profile or explicit overrides lost on " + Profile.LABELS[level])

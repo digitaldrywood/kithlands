@@ -128,6 +128,7 @@ var _hall: Node3D
 var _workshop: Node3D
 var _sky: Node3D
 var _building_land := false
+var _broad_scatter := false
 
 
 func _terrain_materials(weather: Node3D) -> void:
@@ -314,11 +315,20 @@ func flush() -> void:
 			instance.lod_bias = 0.7
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_scenery(instance)
+		if kind in ["Embers", "Starfish"]:
+			preload("res://graphics_profile.gd").bind_scatter(instance)
 	batches.clear()
 
 
 func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0) -> void:
-	var key := [kind, floori(x / CELL), floori(z / CELL)]
+	# Cheap fixed meshes can share a broader cell at short view distances.
+	var large := _broad_scatter and kind in ["Starfish", "Slate", "Stone", "Kelp", "Embers"]
+	var cell := CELL * 2.0 if large else CELL
+	var key := [
+		kind,
+		roundi(x / cell) if large else floori(x / cell),
+		roundi(z / cell) if large else floori(z / cell)
+	]
 	var t := Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
 	footing.add(batches, key, library.get(kind), t, _building_land)
 
@@ -446,9 +456,11 @@ func _stream_homeland(point: Vector3) -> void:
 		_landscape_root.name = "Homeland_" + next
 		add_child(_landscape_root)
 		_building_land = true
+		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
 		preload("res://soil_contacts.gd").apply(materials[next], prologues[next].center, batches)
 		flush()
+		_broad_scatter = false
 		_building_land = false
 
 

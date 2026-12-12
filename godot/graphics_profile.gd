@@ -3,6 +3,8 @@ extends RefCounted
 ## Stable indices stored by the preferences endpoint.
 enum Level { PERFORMANCE, HIGH, ULTRA }
 const LABELS := ["Performance", "High", "Ultra"]
+const LEAN := &"kithlands_lean"
+const SCATTER := &"kithlands_scatter"
 const SHIMMER := &"kithlands_shimmer"
 
 
@@ -21,6 +23,20 @@ static func bind_caldera(surface: Node3D) -> void:
 		return
 	surface.add_to_group(SHIMMER)
 	surface.set_shimmer(surface.get_viewport().get_meta(SHIMMER, not OS.has_feature("mobile")))
+
+
+static func lean_surface(view: Viewport) -> bool:
+	return view.get_meta(LEAN, OS.has_feature("mobile"))
+
+
+# The terrain contact mask already shades these flat, close-to-ground details.
+static func bind_scatter(detail: GeometryInstance3D) -> void:
+	if not detail.is_inside_tree():
+		detail.tree_entered.connect(bind_scatter.bind(detail), CONNECT_ONE_SHOT)
+		return
+	detail.add_to_group(SCATTER)
+	if lean_surface(detail.get_viewport()):
+		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func apply(game: Node, values: Dictionary) -> void:
@@ -54,6 +70,14 @@ static func apply(game: Node, values: Dictionary) -> void:
 	var motion := int(values.motion) == 0
 	weather.motes.emitting = motion
 	var shimmer := motion and not lean and (full or not OS.has_feature("mobile"))
+	view.set_meta(LEAN, lean)
+	for detail in view.get_tree().get_nodes_in_group(SCATTER):
+		if detail.get_viewport() == view:
+			detail.cast_shadow = (
+				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if lean
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			)
 	view.set_meta(SHIMMER, shimmer)
 	for surface in view.get_tree().get_nodes_in_group(SHIMMER):
 		if surface.get_viewport() == view:

@@ -62,6 +62,7 @@ func run() -> void:
 		_check_contacts(origin.id, focus, region.batches)
 		var mesh: Mesh = region.find_children("*", "MeshInstance3D", false, false)[0].mesh
 		var surface := mesh.surface_get_arrays(0)
+		_check_tiles(origin.id, surface)
 		var triangles: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
 		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		for i in range(0, triangles.size(), 3):
@@ -359,3 +360,43 @@ func _check_contacts(id: String, center: Vector2, batches: Dictionary) -> void:
 		push_error("No verge contacts checked for " + id)
 		failed = true
 	print("%s ground contacts checked: %d (%d bytes)" % [id, hits, bed.get_data_size()])
+
+
+func _check_tiles(id: String, surface: Array) -> void:
+	# Streaming Performance reshapes the full mesh without changing any
+	# triangle or border attributes. Compare even the short final rows.
+	var rows: int = surface[Mesh.ARRAY_VERTEX].size() / LAND.N - 1
+	var total := 0
+	for row in range(0, rows, LAND.TILE):
+		for col in range(0, LAND.N - 1, LAND.TILE):
+			var w := mini(LAND.TILE, LAND.N - 1 - col)
+			var h := mini(LAND.TILE, rows - row)
+			var tile := LAND._tile(surface, col, row, w, h)
+			var grid := LAND._grid(w, h)
+			for z in h + 1:
+				var start := (row + z) * LAND.N + col
+				var local := z * (w + 1)
+				for attr in [
+					Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR
+				]:
+					if (
+						tile[attr].slice(local, local + w + 1)
+						!= surface[attr].slice(start, start + w + 1)
+					):
+						push_error("Terrain seam in " + id)
+						failed = true
+						return
+			for i in grid.size():
+				var src := ((row + i / (w * 6)) * (LAND.N - 1) + col) * 6 + i % (w * 6)
+				var v := grid[i]
+				if (
+					surface[Mesh.ARRAY_INDEX][src]
+					!= (row + v / (w + 1)) * LAND.N + col + v % (w + 1)
+				):
+					push_error("Terrain split changed in " + id)
+					failed = true
+					return
+			total += grid.size()
+	if total != surface[Mesh.ARRAY_INDEX].size():
+		push_error("Incomplete Performance terrain for " + id)
+		failed = true

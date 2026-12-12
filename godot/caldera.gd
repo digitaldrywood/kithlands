@@ -15,6 +15,9 @@ func setup(
 ) -> void:
 	for child in get_parent().get_children():
 		if child is MeshInstance3D and child.material_override == lava:
+			if _molten:
+				child.material_override = _molten
+				continue
 			_molten = ShaderMaterial.new()
 			_molten.shader = preload("res://caldera.gdshader")
 			_molten.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
@@ -25,7 +28,6 @@ func setup(
 			_mirage.shader = preload("res://caldera_air.gdshader")
 			_mirage.set_shader_parameter("grain", grain)
 			child.material_override = _molten
-			break
 	# Place spill on the submerged side of a true shoreline, spaced far enough
 	# apart that most roadside objects receive one additional light at most.
 	var occupied: Array[Vector2] = []

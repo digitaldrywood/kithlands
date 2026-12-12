@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared walkable floor and waterline mesh for the current homeland.
 
 const N := 93
+const TILE := 31
 
 
 class Patch:
@@ -47,7 +48,6 @@ static func build(
 	var grade := preload("res://homeland_grade.gd").new(id, focus)
 	var soil := Color(region.BIOMES[id][0]).srgb_to_linear()
 	var road := Color(region.BIOMES[id][1]).srgb_to_linear()
-	var mesh := ArrayMesh.new()
 	var data := []
 	data.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()
@@ -56,7 +56,6 @@ static func build(
 	verge.seed = id.hash() + 71
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
-	var triangles := PackedInt32Array()
 	var upland: float = (
 		{
 			"brin": 10.1,
@@ -115,9 +114,7 @@ static func build(
 				elif room.half.x == room.half.y:
 					built = built or (offset.x <= extent.x and offset.y <= extent.y)
 					if room.refuge:
-						built = (
-							built or (p - room.center - Vector2(-5, 2)).length_squared() < 2.2
-						)
+						built = (built or (p - room.center - Vector2(-5, 2)).length_squared() < 2.2)
 				elif deck:
 					# Decks and masonry sit on the route. Keep verge plants off the walking surface.
 					built = built or maxf(edges.x, edges.y) < 0.49
@@ -196,9 +193,6 @@ static func build(
 					region.place(region.VERGE[id], tip.x, tip.y, tuft_size * 0.72, heading + 2.4, h)
 			points.append(Vector3(p.x, h, p.y))
 			normals.append(Vector3.UP)
-			if i > 0 and j > 0:
-				var n := j * N + i
-				triangles.append_array(PackedInt32Array([n - N - 1, n - N, n, n - N - 1, n, n - 1]))
 	for row in range(1, 154):
 		var span_z := _outer(row - 76, 75) - _outer(row - 78, 75)
 		for col in range(1, N - 1):
@@ -214,38 +208,75 @@ static func build(
 			)
 	data[Mesh.ARRAY_TEX_UV] = shore
 	data[Mesh.ARRAY_VERTEX] = points
-	data[Mesh.ARRAY_INDEX] = triangles
 	data[Mesh.ARRAY_NORMAL] = normals
 	data[Mesh.ARRAY_COLOR] = colors
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-	var land := MeshInstance3D.new()
-	land.mesh = mesh
-	land.material_override = region.materials[id]
-	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	region._scenery(land)
+	var lean := preload("res://graphics_profile.gd").lean_surface(region.get_viewport())
+	_surface(region, data, region.materials[id], lean)
 	if water:
 		_waterside(region, id, points)
-		var lake := MeshInstance3D.new()
-		var surface := ArrayMesh.new()
 		for index in points.size():
 			points[index].y = -0.244
 		data[Mesh.ARRAY_VERTEX] = points
 		normals.fill(Vector3.UP)
 		data[Mesh.ARRAY_NORMAL] = normals
 		data[Mesh.ARRAY_COLOR] = null
-		surface.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-		lake.mesh = surface
-		lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var water_surface: ShaderMaterial = (
 			region.materials.Lava if id == "rook" else region.materials.Pool
 		)
 		if water_surface and id != "rook":
 			water_surface = water_surface.duplicate()
 			water_surface.set_shader_parameter("estuary", region.FLOOR[id])
-		lake.material_override = water_surface
-		region._scenery(lake)
+		_surface(region, data, water_surface, lean)
 
 	return shore
+
+
+# Large one-piece strips still touch the camera frustum at their far
+# corners. Compact tiles let the GPU skip untouched ground and water.
+# Every shared border copies the same bank samples, normals and colours.
+static func _surface(region: Node3D, data: Array, material: Material, lean: bool) -> void:
+	var rows: int = data[Mesh.ARRAY_VERTEX].size() / N - 1
+	var stride := TILE if lean else rows
+	var layouts := {}
+	for row in range(0, rows, stride):
+		for col in range(0, N - 1, stride):
+			var mesh := ArrayMesh.new()
+			var size := Vector2i(mini(stride, N - 1 - col), mini(stride, rows - row))
+			var tile := _tile(data, col, row, size.x, size.y) if lean else data
+			if not layouts.has(size):
+				layouts[size] = _grid(size.x, size.y)
+			tile[Mesh.ARRAY_INDEX] = layouts[size]
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tile)
+			var part := MeshInstance3D.new()
+			part.mesh = mesh
+			part.material_override = material
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			region._scenery(part)
+
+
+static func _tile(data: Array, col: int, row: int, w: int, h: int) -> Array:
+	var tile := []
+	tile.resize(Mesh.ARRAY_MAX)
+	for attr in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR, Mesh.ARRAY_NORMAL]:
+		if data[attr] == null:
+			continue
+		var part = data[attr].slice(0, 0)
+		for z in range(row, row + h + 1):
+			var first := z * N + col
+			part.append_array(data[attr].slice(first, first + w + 1))
+		tile[attr] = part
+	return tile
+
+
+static func _grid(w: int, h: int) -> PackedInt32Array:
+	# Same split as height_at(). Reuse this layout for all tiles of the same size.
+	var indices := PackedInt32Array()
+	for z in h:
+		for x in w:
+			var a := z * (w + 1) + x
+			var b := a + w + 1
+			indices.append_array(PackedInt32Array([a, a + 1, b + 1, a, b + 1, b]))
+	return indices
 
 
 static func _outer(axis: int, inner := 44) -> float:
