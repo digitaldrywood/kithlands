@@ -419,3 +419,44 @@ do
   godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
 done
 ```
+
+## Healing reach and grip
+
+The first row shows the previous release and the second shows the revised
+pose. From left to right these are Alden Springkeeper, Kest Fen Druid, Fenn
+Field Alchemist and Oren Fen Druid. Each pair uses the same camera, upgraded
+gear and release event in Godot 4.7.2 Metal. The old poses brought the
+book across the eyes, turned the lanterns over or swung them into the flask.
+The new poses extend the arm out from the shoulder. The prop rotates around
+the hand loop, with a separate orientation for the book and suspended lights.
+The book's cover and the lantern's ring each carry a different spark origin.
+
+![Matched healing releases before and after](mend-offer.webp)
+
+I checked all 14 ranged and healing combinations in a native stage, with
+and without fitted gear. The three hunter builds already kept the drawing
+hand on the string and the bow clear of the head. Their timing is unchanged.
+
+The next three crops are from a fresh Mira Springkeeper fighting the first
+bat in Briarwell Garden with no off-hand equipped. They show the Mend signal
+and the third and sixth frames after it. The separate receiving flash can
+still briefly overlap the caster's head on a self-heal. This is a native
+combat check. The staged comparisons above isolate the equipped poses.
+
+![Live healing release and recovery in Briarwell Garden](mend-garden.webp)
+
+Run from the project root with imported assets.
+
+```sh
+for t in support volley limb stride knockdown; do
+  godot --headless --path godot --script "$PWD/scripts/field_${t}_test.gd" || exit 1
+done
+```
+
+All five passed. Support checked 18 builds, including 32 releases across
+eight healer builds on both 16% grades at 60 Hz. Peak off-hand rotation
+was 0.1583 rad per frame. The nearest grip edge was at most 14.4 mm from
+the healer palm pivot. The tests check that the spark stays within 20 cm of
+the hand, the lantern hangs below it, the book faces up and the prop returns
+to its original transform. Native visibility from two camera angles does
+not guarantee clear sight from every orbit or during overlapping effects.

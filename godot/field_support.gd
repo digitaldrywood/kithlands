@@ -92,29 +92,29 @@ func _mend(career: String, reach: float, load: float) -> void:
 	var rise := smoothstep(.08, .33, phase) * (1. - smoothstep(.33, RELEASE, phase))
 	var after := smoothstep(RELEASE, .61, phase) * (1. - smoothstep(.61, .9, phase))
 	var collect := Vector3(-.13, -1.8, .04)
-	var offer := Vector3(-1.62, -.32, .42)
+	var offer := Vector3(-1.02, -.32, .42)
 	var bend := .084
 	lead = Vector3(.18, -.58, .45).lerp(Vector3(-.26, -.34, .31), reach)
-	swivel = .38
+	swivel = .38 - .76 * reach
 	match career:
 		"Field Alchemist":
 			# Tip the flask before extending the opposite arm.
 			lead = Vector3(-.95, -.57, .28).lerp(Vector3(-.32, -.74, .5), reach)
 			offer = Vector3(-1.33, -.29, .38)
-			swivel = .17
+			swivel = .17 - .45 * reach
 		"Fen Druid":
 			# Scoop low and lift, knees rising with the unfurling hand.
 			collect = Vector3(-.34, -.36, .66)
 			offer = Vector3(-1.87, -.32, .49)
 			bend = .24
 			lead = Vector3(-.45, -.18, .51)
-			swivel = .56
+			swivel = .56 - .83 * reach
 	free = collect.lerp(offer, reach)
 	free += Vector3(-.23, -.15, -.2) * rise + Vector3(.24, .07, .24) * after
 	lead += Vector3(.16, -.13, .15) * after
 	spine = Vector3(lerpf(bend, -.08, reach), -.22 + .44 * reach + .085 * after, -.048) * load
 	hips = Vector3(.036 - .08 * reach, -.017 - bend * .47 * (1. - reach), .03) * load
 	nod = (.27 - .38 * reach) * weight
-	grip = -.28 + .63 * reach
+	grip = -.28 + .35 * reach
 	release = smoothstep(.21, .4, phase)
 	pronation = .24 * reach - .13 * rise

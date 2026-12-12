@@ -10,6 +10,7 @@ const HAND_SIZE := {
 	"mira": .85, "vara": .86, "brin": 1.03, "sol": 1.06, "kest": .9, "fenn": .84, "oren": 1.2,
 }
 const PALM := Vector3(.036, -.323, .132)
+const GRIP := Vector3(-.024, -.323, .132)
 const LIMIT := 192
 
 static var _library := {}
@@ -24,6 +25,12 @@ var _wrists := {}
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
 var _left: MeshInstance3D
+var _rig: Skeleton3D
+var _loop := Vector3.ZERO
+var _tilt := Basis.IDENTITY
+var _healer := false
+var _carried: Transform3D
+var _offering := false
 var _head: MeshInstance3D
 var _wearer := ""
 var _coat: Vector3
@@ -31,6 +38,10 @@ var _coat: Vector3
 
 func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) -> void:
 	_root = root
+	for n in _root.get_parent().get_children():
+		if n is Skeleton3D:
+			_rig = n
+			break
 	_paint = paint
 	_coat = root.get_node("Coat").scale
 	var mantle: MeshInstance3D = root.get_node("Mantle")
@@ -84,13 +95,9 @@ func _fit_boot(side: String) -> void:
 	_ordinary[thigh] = thigh.mesh
 	var width := clampf(absf(thigh.position.x) / .114, .87, 1.13)
 	_mount(thigh, "legs", Vector3(width, 1, width))
-	var skeleton: Skeleton3D
+	var skeleton := _rig
 	# The original boots are hidden after skinning. Use the active shin and
 	# sole bones so the greave and toe move independently, even at foot plant.
-	for n in _root.get_parent().get_children():
-		if n is Skeleton3D:
-			skeleton = n
-			break
 	if not skeleton:
 		return
 	var stock := skeleton.get_node("ArticulatedBoot" + side) as MeshInstance3D
@@ -155,17 +162,24 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			for surface in target.get_surface_count():
 				joint.set_surface_override_material(surface, null)
 	_line_cuffs(armor in ["Cloth", "Leather"])
-	_left.position = Vector3(-.024, -.323, .132)
+	_left.position = GRIP
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank":
 		_left.position += SMITH.SHIELD_OFFSET
 		_left.rotation = SMITH.SHIELD_TILT
-	elif (
-		role == "Healer"
+	_healer = role == "Healer"
+	var book: bool = (
+		_healer
 		and items.get("off_hand", {}).get("form", "") not in ["Briarhook", "Tideflask"]
-	):
+	)
+	_left.set_meta("cast_book", book)
+	if book:
 		_left.position += SMITH.BOOK_OFFSET
 		_left.rotation = SMITH.BOOK_TILT
+	_carried = _left.transform
+	_loop = _carried.affine_inverse() * GRIP
+	_tilt = Basis.from_euler(Vector3(-1.23, -.45, .07) if book else Vector3(.11, .31, -.04))
+	_offering = false
 	for anchor in _anchors:
 		var pin: MeshInstance3D = anchor.node
 		var item: Dictionary = items.get(anchor.slot, {})
@@ -217,6 +231,18 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 
 func animate(working: bool) -> void:
 	_left.visible = _left.mesh != null and not working
+	if not _healer or not _rig or not _left.visible or not _rig.support.mending():
+		if _offering:
+			_left.transform = _carried
+			_offering = false
+		return
+	# Keep a lantern hanging from its ring. Present the book face-up
+	# about its hand loop, rather than spinning around the cover centre.
+	_offering = true
+	var wrist := _rig.get_bone_global_pose(_rig.find_bone("WristL"))
+	var target := wrist.basis.inverse() * _tilt
+	var basis := _carried.basis.slerp(target, _rig.support.weight)
+	_left.transform = Transform3D(basis, GRIP - basis * _loop)
 
 
 # Keep animated fingers and ankle skinning intact. These surfaces use the same

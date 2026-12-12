@@ -9,6 +9,8 @@ var min_block := 1.
 var change := 0.
 var builds := 0
 var widest := {}
+var peak_prop_turn := 0.
+var offers := 0
 
 
 func _initialize() -> void:
@@ -42,6 +44,9 @@ func _run() -> void:
 		)
 	)
 	print("Maximum palm-to-prop distance in mm ", widest)
+	print("Offers ", offers, ", peak prop turn ", peak_prop_turn)
+	check(offers == 32, "Missing healer releases")
+	check(peak_prop_turn < .55, "Off-hand spun during cast")
 	check(builds == 18, "Missing classes")
 	check(min_block > .65, "Guard turned shield away")
 	check(drift < .002, "A planted ankle slipped")
@@ -75,6 +80,9 @@ func _check_build(id: String, card: Dictionary) -> void:
 				feet[leg.foot] = bones.get_bone_global_pose(leg.foot).origin
 			var wrist := bones.find_bone("WristL")
 			var previous := bones.get_bone_pose_rotation(wrist)
+			var prop: MeshInstance3D = a.attire.relics.harness._left
+			var carried := prop.transform
+			var last := bones.get_bone_global_pose(wrist).basis * prop.basis
 			a.gesture("guard" if guarding else "mend")
 			a.gesture("technique")
 			for frame in 55:
@@ -85,6 +93,24 @@ func _check_build(id: String, card: Dictionary) -> void:
 				for foot in feet:
 					var now := bones.get_bone_global_pose(foot).origin
 					drift = maxf(drift, now.distance_to(feet[foot]))
+				if not guarding:
+					var palm := bones.get_bone_global_pose(wrist)
+					var facing := palm.basis * prop.basis
+					if kit:
+						var angle := facing.get_rotation_quaternion().angle_to(last.get_rotation_quaternion())
+						peak_prop_turn = maxf(peak_prop_turn, angle)
+						last = facing
+					if bones.support.released:
+						offers += 1
+						var hand := palm * Vector3(-.024, -.323, .132)
+						check(hand.x < -.3 and hand.z > .36, build + " obscured face")
+						check(bones.to_local(a.weave.origin).distance_to(hand) < .2, build + " loose spark")
+						if kit:
+							_grip(prop, card.title)
+							if card.starter_prop == "Linden":
+								check(facing.z.y > .8, build + " dropped book")
+							else:
+								check(facing.y.y > .9, build + " inverted lantern")
 				if frame == 14:
 					check(bones.support.weight > .95 and a.attack == 0., build + " lost gesture")
 					if guarding and kit:
@@ -92,6 +118,7 @@ func _check_build(id: String, card: Dictionary) -> void:
 						check(shield.visible, build + " missing shield")
 						var normal := shield.global_basis.z.normalized()
 						min_block = minf(min_block, normal.dot(a.global_basis.z))
+			check(carried.is_equal_approx(prop.transform), build + " changed carry")
 			check(
 				bones.support.weight == 0. and bones.support.hips.is_zero_approx(),
 				build + " stalled"
