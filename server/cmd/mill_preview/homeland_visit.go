@@ -59,7 +59,12 @@ func (f *fieldSession) travelHome(id string) bool {
 	f.Visiting = id
 	f.resetActions()
 	f.warp(d.Start)
-	f.Progress.Message = f.hero(id).Homeland + "  •  Return to camp through Roster / Homelands or the gate."
+	h := f.economy.Hunts.Homelands[id]
+	if f.Hunting[h.ID] > 0 {
+		f.callQuarry(h.ID)
+	} else {
+		f.Progress.Message = f.hero(id).Homeland + " • Rare hunt at " + d.Workshop.Bench + " • Return through the gate."
+	}
 	return true
 }
 
@@ -71,7 +76,7 @@ func (f *fieldSession) returnFromVisit() bool {
 		f.Progress.Message = "Finish casting and escape combat first, or use Recall."
 		return false
 	}
-	f.Visiting = ""
+	f.endVisit()
 	f.resetActions()
 	f.warp(f.rules.Spawn)
 	f.Progress.Message = "Back at camp. Your local discoveries are saved."
@@ -87,6 +92,12 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or open the journal for your town project.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
 		Objective:   d.Workshop.Name,
 		Action:      "use:shop_" + d.ID, Label: "Visit merchant", Instructor: "use:" + d.stepID(-2), Lesson: f.lesson(d.ID).Name,
+	}
+	if h := f.economy.Hunts.Homelands[d.ID]; f.Hunting[h.ID] > 0 {
+		frame.Story.Description = f.quarryHint(h.ID)
+		frame.Story.Objective = "Hunt " + h.Name
+		frame.Story.Label = "Search the trail"
+		frame.Story.Action = "use:" + d.stepID(councilVisit)
 	}
 	if !frame.Combat {
 		frame.Objective = frame.Story.Objective

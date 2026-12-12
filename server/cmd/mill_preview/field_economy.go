@@ -619,6 +619,10 @@ func (f *fieldSession) commerce(command string) {
 	case "finish":
 		f.finishProject(command, facility)
 	case "make":
+		if strings.HasPrefix(id, "call_"+rarePrefix) {
+			f.callHomelandHunt(id, facility)
+			return
+		}
 		if strings.HasPrefix(id, "local_") {
 			f.makeTechnique(id, facility)
 			return

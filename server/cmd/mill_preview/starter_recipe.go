@@ -59,4 +59,10 @@ func (f *fieldSession) guideWorkshop(v *fieldFrame, station fieldSite) {
 		}
 	}
 	v.Recipes = slices.Insert(v.Recipes, min(1, len(v.Recipes)), r)
+	if f.Visiting == d.ID {
+		call := f.rareCall(d)
+		call.Stocked = f.stocked(call)
+		call.CanMake = !v.Combat && station.ID == g.Bench && f.canMake(call, station.Kind)
+		v.Recipes = slices.Insert(v.Recipes, min(2, len(v.Recipes)), call)
+	}
 }

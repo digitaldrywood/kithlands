@@ -18,12 +18,25 @@ type huntTarget struct {
 	Trophy                  fieldItem
 	Phases                  []fieldPhase
 }
+
+func (t *huntTarget) checkPhases() error {
+	last := 101.
+	for j, p := range t.Phases {
+		if p.Name == "" || p.Frequency < 2 || p.Interval <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Threshold >= last || p.Threshold <= 0 || j == 0 && p.Threshold != 100 {
+			return fmt.Errorf("invalid hunt phase %s", t.ID)
+		}
+		last = p.Threshold
+	}
+	return nil
+}
+
 type huntRelic struct {
 	Effect string
 	Power  int
 	Recipe fieldRecipe
 }
 type huntBook struct {
+	Homelands                      map[string]*homelandHunt
 	HealthPerLevel, MaxExtraLevels int
 	Ash                            fieldItem
 	Lure                           fieldRecipe
@@ -80,12 +93,8 @@ func (f *fieldSession) readHunts(dir string) error {
 		if _, err := strconv.ParseUint(t.Livery, 16, 24); err != nil || len(t.Livery) != 6 || enemy == nil || f.rules.Foes[enemy.Kind].Boss || t.Power < 1 || t.Health <= enemy.MaxHP || t.Name == "" || t.Trail == "" || !add(t.Trophy) || known[r.ID] || len(t.Phases) < 2 {
 			return fmt.Errorf("invalid hunt target %q", t.ID)
 		}
-		last := 101.
-		for j, p := range t.Phases {
-			if p.Name == "" || p.Frequency < 2 || p.Interval <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Threshold >= last || p.Threshold <= 0 || j == 0 && p.Threshold != 100 {
-				return fmt.Errorf("invalid hunt phase %s", t.ID)
-			}
-			last = p.Threshold
+		if err := t.checkPhases(); err != nil {
+			return err
 		}
 		t.baseLevel = enemy.Level
 		b.bySite[t.ID] = t
@@ -118,7 +127,7 @@ func (f *fieldSession) readHunts(dir string) error {
 	if len(used) != len(b.Targets) {
 		return fmt.Errorf("unused hunt trophy")
 	}
-	return nil
+	return f.installHomelandHunts()
 }
 
 func (f *fieldSession) quarryHint(id string) string {
@@ -149,7 +158,9 @@ func (f *fieldSession) callQuarry(id string) {
 	if f.Hunting == nil {
 		f.Hunting = map[string]int{}
 	}
-	f.Hunting[id] = f.callLevel(id)
+	if f.Hunting[id] == 0 {
+		f.Hunting[id] = f.callLevel(id)
+	}
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID != id {

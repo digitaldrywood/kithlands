@@ -378,7 +378,7 @@ func (f *fieldSession) storyAction(action string) bool {
 	return true
 }
 func (f *fieldSession) storyDefeat() {
-	f.Visiting = ""
+	f.endVisit()
 	if f.soloID() != "" {
 		f.endSolo()
 		f.warp(f.rules.Spawn)

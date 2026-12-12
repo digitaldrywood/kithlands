@@ -525,6 +525,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 	}
 	for _, e := range f.Foes {
+		// Once called, keep sending the zero-HP state for the client to
+		// finish its death animation, including across dropped snapshots.
+		if e.HP == 0 && e.Status == "" && strings.HasPrefix(e.ID, rarePrefix) {
+			continue
+		}
 		spec := f.rules.Foes[e.Kind]
 		if e.Chasing && e.HP > 0 && !e.Returning {
 			frame.Climax = frame.Climax || f.elite(&e)

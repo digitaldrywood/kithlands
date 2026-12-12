@@ -207,6 +207,13 @@ func (f *fieldSession) checkTidePrizes() error {
 // Resolve the telegraphed cast, even if health crossed a phase boundary
 // during windup. Legacy shared boss casts finish without extra effects.
 func (f *fieldSession) impactEffect(e *foeState, cast string) tideEffect {
+	if h := f.economy.Hunts.Homelands[f.Visiting]; h != nil && e.ID == h.ID && f.Hunting[e.ID] > 0 {
+		for _, p := range h.Phases {
+			if p.Name == cast {
+				return h.Effect
+			}
+		}
+	}
 	if f.Contract.owns(e.ID) {
 		g := f.contract(f.Contract.ID).Guardian
 		for _, p := range g.Phases {

@@ -127,6 +127,11 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			return opt, true
 		}
 		if f.Visiting != "" {
+			// The hunt leads to a fixed story landmark, never a live position.
+			if step == strconv.Itoa(councilVisit) && f.Hunting[rarePrefix+id] > 0 {
+				opt.Label = "Search the trail"
+				return opt, true
+			}
 			return option{}, false
 		}
 		if f.Contract != nil {

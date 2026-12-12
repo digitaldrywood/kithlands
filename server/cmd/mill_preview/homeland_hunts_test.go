@@ -1,0 +1,158 @@
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestHomelandQuarries(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			h := f.economy.Hunts.Homelands[d.ID]
+			seen := func(v fieldFrame) bool {
+				return slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP > 0 })
+			}
+			card := func(v fieldFrame) fieldRecipe {
+				for _, r := range v.Recipes {
+					if r.Quarry == h.ID {
+						return r
+					}
+				}
+				return fieldRecipe{}
+			}
+			path := filepath.Join(t.TempDir(), "quarry.json")
+			reload := func() {
+				t.Helper()
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = g
+			}
+			if v := f.frame(true); seen(v) || bytes.Contains(v.World, []byte(h.ID)) || card(v).ID != "" {
+				t.Fatal("uninvited visitor or map marker")
+			}
+			call := fieldCommand{Action: "make:call_" + h.ID}
+			visit := fieldCommand{Action: "story:visit:" + d.ID}
+			v := pulse(f, visit)
+			if card(v).CanMake || !strings.Contains(card(v).Description, h.Trail) || seen(v) {
+				t.Fatal("missing clue or premature summon", v.Message)
+			}
+			ash, bait := f.economy.Hunts.Ash.ID, d.Technique.Output
+			f.setCount(ash, 2)
+			f.setCount(bait, 2)
+			pulse(f, call)
+			if f.count(ash) != 2 {
+				t.Fatal("remote call")
+			}
+			use(t, f, "bench_"+d.ID)
+			f.setCount(bait, 0)
+			if card(pulse(f, call)).CanMake || f.count(ash) != 2 {
+				t.Fatal("free call")
+			}
+			f.setCount(bait, 2)
+			if !card(f.frame(false)).CanMake {
+				t.Fatal("station locked")
+			}
+			v = pulse(f, call)
+			if !seen(v) || !card(v).Hunting || card(v).CanMake || !strings.Contains(v.Story.Description, h.Trail) {
+				t.Fatal("no lead", v.Message, v.Story)
+			}
+			pulse(f, call)
+			if f.count(ash) != 1 || f.count(bait) != 1 {
+				t.Fatal("duplicate call")
+			}
+			level := f.Hunting[h.ID]
+			if !f.returnFromVisit() || seen(f.frame(false)) {
+				t.Fatal("quarry followed party home")
+			}
+			reload()
+			v = pulse(f, visit)
+			if !seen(v) || level == 0 || f.Hunting[h.ID] != level || f.count(ash) != 1 {
+				t.Fatal("lost paid call")
+			}
+			e := f.foe(h.ID)
+			if d.Habitat != nil && (e.Model != d.Habitat.Model || e.Variant != "guardian") {
+				t.Fatal("missing native creature")
+			}
+			if len(f.mesh.route(f.anchor(), e.point)) == 0 {
+				t.Fatal("unreachable quarry")
+			}
+			f.warp(e.point)
+			f.hit(e, tank, e.HP*3/4, "link")
+			i := slices.IndexFunc(f.Foes, func(p foeState) bool { return p.ID == h.ID })
+			f.advanceFoe(i, .1)
+			if e.Phase != 2 || f.impactEffect(e, h.Phases[1].Name) != h.Effect {
+				t.Fatal("missing second phase", e)
+			}
+			previous := *e
+			reload()
+			e = f.foe(h.ID)
+			if *e != previous || e.Name != h.Name || e.Livery != h.Livery {
+				t.Fatal("changed on reload", previous, e)
+			}
+			before := f.count(h.Claim)
+			f.hit(e, tank, e.HP, "link")
+			f.advanceFoe(i, 100)
+			if f.count(h.Claim) != before+1 || f.Hunting[h.ID] != 0 || e.HP != 0 || seen(f.frame(false)) {
+				t.Fatal("trophy or despawn", f.Progress.Message)
+			}
+			reload()
+			if f.count(h.Claim) != before+1 || seen(f.frame(false)) {
+				t.Fatal("lost trophy")
+			}
+		})
+	}
+}
+
+// Starting at a recruited company's camp with the lure ingredients, use the
+// normal visit, workshop, movement and combat commands all the way to loot.
+func TestTravelForRareHunts(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			h := f.economy.Hunts.Homelands[d.ID]
+			f.give(f.economy.Hunts.Ash.ID, 1)
+			f.give(d.Technique.Output, 1)
+			c := campaign{t: t, f: f, low: 100}
+			c.turn("story:visit:" + d.ID)
+			c.visit("bench_" + d.ID)
+			c.turn("make:call_" + h.ID)
+			if f.Hunting[h.ID] == 0 {
+				c.fail("missing quarry")
+			}
+			issued := false
+			for range 180 {
+				if f.Hunting[h.ID] == 0 {
+					break
+				}
+				if f.Visiting == "" {
+					c.fail("wiped")
+				}
+				if c.v.Combat {
+					issued = false
+					c.fight()
+				} else if !issued {
+					if c.v.Story.Action != "use:"+d.stepID(councilVisit) {
+						c.fail("wrong landmark")
+					}
+					c.tick(c.v.Story.Action)
+					issued = true
+				} else {
+					c.turn("")
+				}
+			}
+			if f.Hunting[h.ID] != 0 || f.count(h.Claim) != 1 || !slices.ContainsFunc(c.v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP == 0 }) {
+				c.fail("missing trophy or death state")
+			}
+			t.Logf("%s: %.1fs, %d encounters, %d downs, lowest %d%%", h.Name, f.Elapsed, c.encounters, c.downs, c.low)
+		})
+	}
+}
