@@ -1,0 +1,29 @@
+{
+  "trade": "Herbalism",
+  "beds": [
+    {
+      "seed":"apple", "level":3, "sources":["mint","reed"],
+      "harvest":{"id":"mistpear","name":"Mist pear","icon":"food","value":6,"rarity":"rare","description":"Gather wild mint or reed, then plant with Russet apple at Farming 3. Press into Dewheart or render into Reed oil."},
+      "recipes":[
+        {"id":"press_mistpear","name":"Press pear sap","profession":"Herbalism","station":"alchemy","level":2,"needs":{"mistpear":1,"blotter":1},"output":"dewheart","description":"Press the white sap into Dewheart for reworking a Heron affix."},
+        {"id":"steep_mistpear","name":"Render pear skins","profession":"Alchemy","station":"alchemy","level":2,"needs":{"mistpear":1,"mint":1},"output":"mireoil","description":"Steep the skins into Reed oil for the silk shed."}
+      ]
+    },
+    {
+      "seed":"pumpkin", "level":5, "sources":["sage","fern"],
+      "harvest":{"id":"silkgourd","name":"Silk gourd","icon":"crop","value":9,"rarity":"rare","description":"Gather wild sage or fern, then plant with Golden squash at Farming 5. Spin into Sunfibre or Moon cord."},
+      "recipes":[
+        {"id":"comb_silkgourd","name":"Comb gourd silk","profession":"Farming","station":"craft","level":5,"needs":{"silkgourd":1,"flax":1},"output":"sunfibre","description":"Separate the golden strands into Sunfibre for the tailor."},
+        {"id":"spin_silkgourd","name":"Ply gourd silk","profession":"Weaving","station":"craft","level":4,"needs":{"silkgourd":1,"riverpearl":1},"output":"mooncord","description":"Spin the silk around a pearl for Moon cord without using linen."}
+      ]
+    },
+    {
+      "seed":"sunroot", "level":7, "sources":["moss","redcap","blossom"],
+      "harvest":{"id":"duskbulb","name":"Dusk bulb","icon":"herb","value":12,"rarity":"rare","description":"Gather moss, redcap or wild moonblossom, then plant with Sunroot at Farming 7. Steep into Glow resin or Mirror dye."},
+      "recipes":[
+        {"id":"steep_duskbulb","name":"Candy dusk bulbs","profession":"Cooking","station":"cook","level":4,"needs":{"duskbulb":1,"honey":1},"output":"deepamber","description":"Reduce bulb nectar in honey to make Glow resin for the smokehouse."},
+        {"id":"tint_duskbulb","name":"Tint dusk bulbs","profession":"Alchemy","station":"alchemy","level":5,"needs":{"duskbulb":1,"opalscale":1},"output":"mirror_dye","description":"Make Mirror dye with crushed scales and bulb pigment instead of Blue oil."}
+      ]
+    }
+  ]
+}

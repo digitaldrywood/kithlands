@@ -6,26 +6,29 @@ import (
 )
 
 type seedKind struct {
-	ID          string  `json:"id"`
-	Name        string  `json:"name"`
-	Icon        string  `json:"icon"`
-	Description string  `json:"description"`
-	Stock       string  `json:"stock"`
-	Duration    float64 `json:"duration"`
-	Yield       int     `json:"yield"`
-	Level       int     `json:"level"`
-	Quantity    int     `json:"quantity"`
-	CanPlant    bool    `json:"can_plant"`
+	Pair        *pairingOffer `json:"pair,omitempty"`
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Icon        string        `json:"icon"`
+	Description string        `json:"description"`
+	Stock       string        `json:"stock"`
+	Duration    float64       `json:"duration"`
+	Yield       int           `json:"yield"`
+	Level       int           `json:"level"`
+	Quantity    int           `json:"quantity"`
+	CanPlant    bool          `json:"can_plant"`
 }
 
 type farmBed struct {
-	Flow    channels
-	ID      string
-	Due     float64
-	Watered bool
-	Fed     bool
+	Companion string `json:"companion,omitempty"`
+	Flow      channels
+	ID        string
+	Due       float64
+	Watered   bool
+	Fed       bool
 }
 type cropView struct {
+	Forecast  string  `json:"forecast"`
 	Fed       bool    `json:"fed,omitempty"`
 	Treatment string  `json:"treatment,omitempty"`
 	CanFeed   bool    `json:"can_feed,omitempty"`
@@ -126,6 +129,8 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 			s.Quantity = f.count(s.Stock)
 		}
 		s.CanPlant = !v.Combat && s.Quantity != 0 && v.Plot != "" && f.tradeLevel("Farming") >= s.Level
+		s.Pair = f.companionOffer(s, v.Plot)
+		s.Yield = f.cropYield(s, farmBed{})
 		v.Seeds = append(v.Seeds, s)
 	}
 	for _, site := range f.world.Sites {
@@ -135,6 +140,7 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 		}
 		s := f.seed(b.ID)
 		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
+		c.Forecast = f.harvestForecast(s, b)
 		f.treatment(&c, site, v.Combat)
 		if b.Flow.Turn > 0 {
 			c.Treatment += "\nGarden / Water for irrigation rewards."
@@ -196,13 +202,7 @@ func (f *fieldSession) tend(plot string) {
 		}
 		f.Progress.Message = f.bedLabel(plot)
 	} else {
-		n := s.Yield + min(2, f.tradeLevel("Farming")/4) + f.harvestBonus("Farming") + f.toolYield(s.ID) + f.kitBonus("crop")
-		if b.Fed {
-			n += f.economy.Specialties["Farming"].ExtraYield
-		}
-		if b.Flow.Rotated && b.Flow.Wet == allWatered {
-			n += f.economy.Husbandry.Rotation
-		}
+		n := f.cropYield(s, b)
 		if f.LastCrop == nil {
 			f.LastCrop = map[string]string{}
 		}
@@ -222,6 +222,11 @@ func (f *fieldSession) tend(plot string) {
 			sap := f.economy.Specialties["Farming"].Find
 			f.give(sap, 1)
 			f.Progress.Message += " • " + f.material(sap).Name + " for weir brocade"
+		}
+		if b.Companion != "" {
+			item := f.economy.Nursery.bySeed[s.ID].Harvest
+			f.give(item.ID, 1)
+			f.Progress.Message += " • +1 " + item.Name
 		}
 		f.discover("Farming", s.ID)
 		delete(f.Beds, plot)

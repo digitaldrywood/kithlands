@@ -293,7 +293,7 @@
     {"id":"moss","name":"Lantern nettle","icon":"herb","value":5,"description":"Reinforces healer robes."},
     {"id":"pumpkin","name":"Golden squash","icon":"crop","value":5,"description":"Use in a hearty field stew or sell at the market."},
     {"id":"sunroot","name":"Sunroot","icon":"herb","value":9,"description":"Farming specialty. Brew with moonblossom or set into a charm."},
-    {"id":"pumpkin_seed","name":"Squash seeds","icon":"crop","value":2,"description":"Plant in any open plot. Pick three golden squash."},
+    {"id":"pumpkin_seed","name":"Squash seeds","icon":"crop","value":2,"description":"Plant in any open plot. Compost to save a seed at harvest."},
     {"id":"blossom_seed","name":"Moonblossom seeds","icon":"herb","value":3,"description":"Requires Farming 2. Grow moonblossom at home."},
     {"id":"sunroot_seed","name":"Sunroot seeds","icon":"herb","value":4,"description":"Requires Farming 3. Grow hard-to-find sunroot."},
     {"id":"brook","name":"Brook trout","icon":"fish","value":3,"description":"A common river fish, best served with mint."}
@@ -310,12 +310,12 @@
   "vendor":{"potion":13,"mint":5,"flax":7,"iron":11,"apple":5,"trout":10,"sage":6,"brook":8,"redcap":13,"pumpkin_seed":7,"blossom_seed":9,"sunroot_seed":13},
   "plots":{"plot":"flax","farm":"flax","herbbed":"sage","orchard":"apple"},
   "seeds":[
-    {"id":"flax","name":"Flax","icon":"crop","description":"24s • Weave gear and brew potions.","duration":24,"level":1,"yield":1},
-    {"id":"sage","name":"Wild sage","icon":"herb","description":"30s • Gather two leaves for alchemy.","duration":30,"level":1,"yield":2},
-    {"id":"apple","name":"Russet apple","icon":"food","description":"45s • Pick two apples for cooking.","duration":45,"level":1,"yield":2},
-    {"id":"pumpkin","name":"Golden squash","icon":"crop","description":"50s • Grow three squash. Seeds sold at market.","stock":"pumpkin_seed","duration":50,"level":1,"yield":3},
-    {"id":"blossom","name":"Moonblossom","icon":"herb","description":"60s • Pick two flowers. Seeds sold at market.","stock":"blossom_seed","duration":60,"level":2,"yield":2},
-    {"id":"sunroot","name":"Sunroot","icon":"herb","description":"80s • Harvest two roots. Seeds sold at market.","stock":"sunroot_seed","duration":80,"level":3,"yield":2}
+    {"id":"flax","name":"Flax","icon":"crop","description":"Weave gear and brew potions.","duration":24,"level":1,"yield":1},
+    {"id":"sage","name":"Wild sage","icon":"herb","description":"Grow leaves for alchemy.","duration":30,"level":1,"yield":2},
+    {"id":"apple","name":"Russet apple","icon":"food","description":"Grow apples for cooking.","duration":45,"level":1,"yield":2},
+    {"id":"pumpkin","name":"Golden squash","icon":"crop","description":"Seeds sold at market.","stock":"pumpkin_seed","duration":50,"level":1,"yield":3},
+    {"id":"blossom","name":"Moonblossom","icon":"herb","description":"Grow flowers for enchanting. Seeds sold at market.","stock":"blossom_seed","duration":60,"level":2,"yield":2},
+    {"id":"sunroot","name":"Sunroot","icon":"herb","description":"Seeds sold at market.","stock":"sunroot_seed","duration":80,"level":3,"yield":2}
   ],
   "nodes":{
     "mint":{"item":"mint","profession":"Herbalism","delay":25},

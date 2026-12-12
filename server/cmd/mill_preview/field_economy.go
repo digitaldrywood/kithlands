@@ -83,9 +83,10 @@ type profession struct {
 }
 
 type fieldBank struct {
-	PackedMeal string         `json:"packed_meal,omitempty"`
-	Hunting    map[string]int `json:"hunting,omitempty"`
-	Portable   kitLedger      `json:"portable,omitzero"`
+	Cuttings   map[string]string `json:"cuttings,omitempty"`
+	PackedMeal string            `json:"packed_meal,omitempty"`
+	Hunting    map[string]int    `json:"hunting,omitempty"`
+	Portable   kitLedger         `json:"portable,omitzero"`
 
 	Prospecting seamLedger          `json:"prospecting,omitzero"`
 	FarmTurn    int                 `json:"farm_turn,omitempty"`
@@ -169,6 +170,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Nursery              nurseryRules
 	LegacyNames          map[string]string `json:"legacy_names"`
 	Hunts                huntBook          `json:"-"`
 	Workshops            []kitDesign
@@ -218,6 +220,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return errors.New("no equipment")
 	}
 	if err := f.readHunts(dir); err != nil {
+		return err
+	}
+	if err := f.readNursery(dir); err != nil {
 		return err
 	}
 	if err := f.checkExchange(); err != nil {
@@ -580,6 +585,8 @@ func (f *fieldSession) commerce(command string) {
 		f.farmAction(id)
 	case "compost":
 		f.feedBed(id)
+	case "pair":
+		f.pairSeed(id)
 	case "seed":
 		f.sow(f.freeBed(), id)
 	case "finish":

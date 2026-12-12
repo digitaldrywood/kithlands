@@ -45,13 +45,22 @@ func (f *fieldSession) prepareGathering(id string) {
 	}
 }
 
+func (f *fieldSession) finishesSamples(name, source string, goal int) bool {
+	return len(f.Samples[name])+1 >= goal && !slices.Contains(f.Samples[name], source) && slices.Contains(f.economy.Specialties[name].Sources, source)
+}
+
+func (f *fieldSession) specimenYield(complete bool) int {
+	count := 1 + f.kitBonus("specimen")
+	if complete {
+		return count * 2
+	}
+	return count
+}
+
 // Evaluate before discover records the specimen and clears a complete set.
 func (f *fieldSession) findSpecimen(name, source string) {
 	s := f.economy.Specialties[name]
-	count := 1 + f.kitBonus("specimen")
-	if len(f.Samples[name])+1 >= f.discoveryGoal(name) && !slices.Contains(f.Samples[name], source) && slices.Contains(s.Sources, source) {
-		count *= 2
-	}
+	count := f.specimenYield(f.finishesSamples(name, source, f.discoveryGoal(name)))
 	f.give(s.Find, count)
 	f.Progress.Message += fmt.Sprintf(" • +%d %s", count, f.material(s.Find).Name)
 }

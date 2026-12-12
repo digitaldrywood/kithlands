@@ -141,6 +141,9 @@ func (f *fieldSession) discover(name, source string) {
 	if !slices.Contains(s.Sources, source) {
 		return
 	}
+	if name == f.economy.Nursery.Trade {
+		f.keepCutting(source)
+	}
 	if f.Prepared[name] {
 		delete(f.Prepared, name)
 		f.findSpecimen(name, source)

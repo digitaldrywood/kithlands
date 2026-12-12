@@ -58,9 +58,13 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append(e.description)
 		bag._action(e.command, e.caption, e.enabled)
 	elif bag.category == 0:
-		lines.append(e.description)
-		if e.get("duration", 0):
-			lines.append("Growth    %d s     ·     Yield    %d+" % [e.duration, e.yield])
+		lines.append("Growth    %d s     ·     Yield    %d" % [e.duration, e.yield])
+		if e.get("pair"):
+			lines.append(e.pair.hint)
+			if e.pair.get("command"):
+				bag._alternate(e.pair.command, "Pair cutting")
+		else:
+			lines.append(e.description)
 		var plot: String = bag.state.get("plot", "")
 		lines.append(
 			(
@@ -74,7 +78,7 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		bag._action("seed:" + e.id, "Plant", e.can_plant and not plot.is_empty())
 	else:
 		var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
-		lines.append("Growth    %d%%" % floori(100 * percent))
+		lines.append("Growth    %d%%\n%s" % [floori(100 * percent), e.get("forecast", "")])
 		var watered: bool = e.get("watered", false)
 		var fed: bool = e.get("fed", false)
 		lines.append(
