@@ -26,6 +26,7 @@ type recipeEffect struct {
 	Duration           float64
 }
 type professionBook struct {
+	Woodlot     woodlotRules
 	Licenses    []struct{ Name, Icon string }
 	Artificer   string
 	Recipes     []fieldRecipe
@@ -117,7 +118,8 @@ func (f *fieldSession) initProfessions(dir string) error {
 	}
 	e.Specialties = b.Specialties
 	e.Artificer = b.Artificer
-	return nil
+	e.Woodlot = b.Woodlot
+	return f.checkWoodlot()
 }
 
 func (f *fieldSession) expertise(name string) tradeSpecialty {
@@ -170,6 +172,9 @@ func (f *fieldSession) tradeSummary(name string) string {
 	label := fmt.Sprintf("Lv %d · %s", s.Level, s.Title)
 	if f.tradeLevel(name) >= s.Level {
 		label = s.Title + " · Active"
+	}
+	if name == f.economy.Woodlot.Trade {
+		label += fmt.Sprintf("\n%s ×%d with each woodland harvest. Look for the sites pictured below.", f.material(f.economy.Woodlot.Yield).Name, f.timberYield())
 	}
 	switch {
 	case s.Rare != "":

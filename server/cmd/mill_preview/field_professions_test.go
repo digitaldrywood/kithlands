@@ -90,7 +90,7 @@ func TestFieldArtisanBench(t *testing.T) {
 
 func TestFieldGuildCatalog(t *testing.T) {
 	f := fresh(t)
-	if len(f.economy.Specialties) != 11 {
+	if len(f.economy.Specialties) != 12 {
 		t.Fatal("missing specialty")
 	}
 	for _, r := range f.economy.Recipes {

@@ -72,10 +72,17 @@ func (p *pilgrimage) tradeJourney() {
 	makePiece("Cooking", false)
 	p.visit("smith")
 	makePiece("Blacksmithing", true)
+	// Enchanting and Fishing each require a pearl. Harvest a third circuit
+	// if the previous circuits supplied only one complete sample set.
+	if f.count("riverpearl") < 2 {
+		p.route("millrace", "crossing", "jetty")
+	}
 	p.visit("bench")
 	makePiece("Enchanting", false)
 	makePiece("Fishing", true)
-	p.checkpoint("All 11 projects")
+	p.turn("make:split_plank")
+	makePiece("Logging", false)
+	p.checkpoint("All 12 projects")
 	for _, name := range p.f.economy.Professions {
 		if !p.f.completedProject(p.f.economy.Projects[name]) {
 			p.fail("missing project " + name)

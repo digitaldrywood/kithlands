@@ -4,6 +4,7 @@ signal changed
 signal ordered(command: String)
 const TEXTURES := {
 	"crop": preload("res://items/crop.svg"),
+	"timber": preload("res://items/timber.svg"),
 	"herb": preload("res://items/herb.svg"),
 	"fish": preload("res://items/fish.svg"),
 	"ore": preload("res://items/ore.svg"),
@@ -140,13 +141,13 @@ func _row(
 	y: int, symbol: String, title: String, detail: String, enabled: bool, locked := false
 ) -> void:
 	var pos := panel.position + Vector2(16, y)
-	var box := Rect2(pos, Vector2(360, 66))
+	var box := Rect2(pos, Vector2(360, 60 if trade_page else 66))
 	zones.append(box)
 	draw_rect(box, Color("1a3035") if enabled else Color("171f2b"))
 	draw_rect(box, Color("507a74") if enabled else DIM, false)
 	draw_texture_rect(
 		TEXTURES[symbol],
-		Rect2(pos + Vector2(10, 13), Vector2(40, 40)),
+		Rect2(pos + Vector2(10, (box.size.y - 40.) * .5), Vector2(40, 40)),
 		false,
 		Color("94979d") if locked else Color.WHITE
 	)
@@ -223,7 +224,7 @@ func _filters() -> void:
 		if trade.learned:
 			detail = "Show on both maps" if gathering else "Saved while overlay is off"
 		_row(
-			139 + 75 * i,
+			128 + 64 * i,
 			trade.icon,
 			trade.name,
 			detail,

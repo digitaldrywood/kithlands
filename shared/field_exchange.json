@@ -266,6 +266,14 @@
       "rarity": "epic",
       "value": 12,
       "description": "Write the drowned sailors’ names in light beneath the tide. Deliver to Candlefen traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_staves",
+      "name": "Sealed staves",
+      "icon": "timber",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Deliver to Rowan crews for the storm-damaged millrace."
     }
   ],
   "recipes": [
@@ -576,6 +584,35 @@
         "ironink": 1
       },
       "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_staves",
+      "name": "Sealed staves",
+      "output": "cargo_staves",
+      "level": 5,
+      "station": "craft",
+      "profession": "Logging",
+      "needs": {
+        "heartwood": 1,
+        "pitch": 1,
+        "plank": 1
+      },
+      "description": "Bind seasoned staves with warm pitch to repair the millrace."
+    },
+    {
+      "id": "guildmaster_cargo_staves",
+      "name": "Heartwood aegis",
+      "output": "weirguard_off_hand",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Logging",
+      "needs": {
+        "cargo_staves": 1,
+        "cargo_blue_sailcloth": 1,
+        "heartwood": 1
+      },
+      "description": "Laminate a sluice shield in blue sailcloth. Artifact commission."
     }
   ],
   "effects": {
@@ -602,7 +639,9 @@
       "earn": 1,
       "gold": 26,
       "interval": 90,
-      "needs": {"weircloth": 1},
+      "needs": {
+        "weircloth": 1
+      },
       "description": "Each ferryman wears a sash woven from the banks they serve. Bring weir brocade from the workbench."
     },
     {
@@ -1667,6 +1706,53 @@
       "earn": 3,
       "interval": 180,
       "description": "The pathfinders lost a mule full of shoes to the gorge. Dress two hides with sap from composted beds."
+    },
+    {
+      "id": "local_cargo_staves",
+      "name": "Mill braces",
+      "profession": "Logging",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "plank": 2,
+        "pitch": 1
+      },
+      "gold": 23,
+      "earn": 1,
+      "interval": 165,
+      "description": "Bram needs planks and pitch to repair the mill roof."
+    },
+    {
+      "id": "export_cargo_staves",
+      "name": "Storm repairs",
+      "profession": "Logging",
+      "merchant": "rowan_trade",
+      "level": 5,
+      "needs": {
+        "cargo_staves": 2
+      },
+      "gold": 63,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Bring sealed staves to the mill crew in Rowan."
+    },
+    {
+      "id": "master_cargo_staves",
+      "slot": "off_hand",
+      "name": "Shipwright’s charter",
+      "profession": "Logging",
+      "merchant": "rowan_trade",
+      "level": 10,
+      "needs": {
+        "cargo_staves": 3,
+        "cargo_blue_sailcloth": 1
+      },
+      "gold": 123,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver both cargos for one reward. Switch leader to change the fit."
     }
   ]
 }

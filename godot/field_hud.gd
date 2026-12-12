@@ -28,6 +28,7 @@ const ART := {
 	"coffer": preload("res://items/coffer.svg"),
 	"blade": preload("res://items/blade.svg"),
 	"staff": preload("res://items/staff.svg"),
+	"timber": preload("res://items/timber.svg"),
 	"armor": preload("res://items/armor.svg"),
 	"robe": preload("res://items/robe.svg"),
 	"potion": preload("res://items/potion.svg"),

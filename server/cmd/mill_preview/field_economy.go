@@ -173,6 +173,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Woodlot              woodlotRules
 	Nursery              nurseryRules
 	LegacyNames          map[string]string `json:"legacy_names"`
 	Hunts                huntBook          `json:"-"`
@@ -808,6 +809,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.Refill[site.ID] = f.Elapsed + n.Delay
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.discover(n.Profession, n.Item)
+		f.gatherTimber(n.Item)
 		f.hook(site.ID)
 		f.exposeSeam(site.ID)
 	}

@@ -68,7 +68,7 @@ GROUPS = [
         "items",
         "svg",
         None,
-        "armor beacon belfry blade charm coffer crop fish food gem herb ore potion robe slots staff",
+        "armor beacon belfry blade charm coffer crop fish food gem herb ore potion robe slots staff timber",
     ),
     (
         "icons",

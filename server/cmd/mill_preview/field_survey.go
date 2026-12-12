@@ -79,13 +79,19 @@ func (f *fieldSession) surveySite(frame *fieldFrame, site fieldSite) {
 	if f.Home != nil || f.Contract != nil || f.Rescue.Active {
 		return
 	}
-	trade := f.economy.Nodes[site.ID].Profession
+	node := f.economy.Nodes[site.ID]
+	trade := node.Profession
 	if site.Kind == "plant" {
 		bed, ok := f.Beds[site.ID]
 		if !ok || bed.Due > f.Elapsed {
 			return
 		}
 		trade = "Farming"
+	}
+	// One find may qualify for both trades. Prefer the familiar marker,
+	// falling back to timber when the primary trade is unlearned or hidden.
+	if f.woodSource(node.Item) && (!f.knowsTrade(trade) || slices.Contains(f.MutedTrades, trade)) {
+		trade = f.economy.Woodlot.Trade
 	}
 	if trade == "" || !f.knowsTrade(trade) || slices.Contains(f.MutedTrades, trade) {
 		return

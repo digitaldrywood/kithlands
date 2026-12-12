@@ -9,7 +9,7 @@ import (
 func TestSurveyPerCompany(t *testing.T) {
 	f := fresh(t)
 	first := f.frame(false)
-	if first.Survey || len(first.SurveyFilters) != 4 || len(first.SurveyIcons) > 0 {
+	if first.Survey || len(first.SurveyFilters) != 5 || len(first.SurveyIcons) > 0 {
 		t.Fatal("nonempty legacy preferences", first.surveyView)
 	}
 	for _, cmd := range []string{"survey:Mining:off", "survey:Craft:off", "survey:all:maybe", "survey:Farming:unknown"} {

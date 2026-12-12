@@ -13,6 +13,7 @@ type materialNote struct {
 	Name   string `json:"name"`
 	Plate  string `json:"plate,omitempty"`
 	Trade  string `json:"trade,omitempty"`
+	Also   string `json:"also,omitempty"`
 	Hint   string `json:"hint"`
 	Recipe string `json:"recipe,omitempty"`
 }
@@ -49,6 +50,9 @@ func (f *fieldSession) recipeGuide() error {
 					}
 				}
 			}
+			if note.Plate != "" && f.woodSource(id) {
+				note.Also = e.Woodlot.Trade
+			}
 			for _, seed := range e.Seeds {
 				if seed.ID == id {
 					sources = append(sources, "Garden")
@@ -73,6 +77,9 @@ func (f *fieldSession) recipeGuide() error {
 			}
 			slices.Sort(sources)
 			note.Hint = strings.Join(slices.Compact(sources), " or ")
+			if note.Also != "" {
+				note.Hint += " · Gather in the field for " + f.material(e.Woodlot.Yield).Name
+			}
 			if note.Hint == "" && note.Recipe == "" {
 				note.Hint = m.Description
 			}

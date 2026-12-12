@@ -116,7 +116,7 @@ func _sample(note: Dictionary, side: int, label: String) -> String:
 func _samples(trade: String, lines: PackedStringArray) -> void:
 	var samples := PackedStringArray()
 	for note in notes.values():
-		if note.get("trade") == trade:
+		if note.get("trade") == trade or note.get("also") == trade:
 			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
