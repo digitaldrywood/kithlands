@@ -31,7 +31,7 @@ type fieldJournal struct {
 // to camp (including a defeat or a completed story) restores the original.
 func (f *fieldSession) journalView() fieldJournal {
 	view := f.fieldJournal
-	if name := f.soloID(); name != "" {
+	if name := f.errandID(); name != "" {
 		key := detourID(name)
 		if f.Marks["track:"+key] > 0 && !f.done(key) {
 			view.Pinned = key
@@ -101,7 +101,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	}
-	if name := f.soloID(); name != "" {
+	if name := f.errandID(); name != "" {
 		key := detourID(name)
 		if id == key {
 			if f.Marks == nil {

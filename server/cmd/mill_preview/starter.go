@@ -33,19 +33,21 @@ type storyDef struct {
 	Start                     point
 }
 type fieldStories struct {
+	Visiting     string                    `json:"visiting,omitempty"`
 	Practice     map[string]*trialRun      `json:"practice,omitempty"`
 	Fellows      map[string]*fellowshipRun `json:"fellows,omitempty"`
 	StoryEdition int                       `json:"story_edition,omitempty"`
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
-	Envoy  *fieldEnemy            `json:"envoy,omitempty"`
-	Trails map[string]trailStatus `json:"trails,omitempty"`
-	Detour *detourView            `json:"detour,omitempty"`
-	Trial  *trialView             `json:"trial,omitempty"`
-	Fellow *fellowshipView        `json:"fellow,omitempty"`
-	Legacy *heritageView          `json:"legacy,omitempty"`
-	Story  storyCard              `json:"story"`
+	Visiting string                 `json:"visiting,omitempty"`
+	Envoy    *fieldEnemy            `json:"envoy,omitempty"`
+	Trails   map[string]trailStatus `json:"trails,omitempty"`
+	Detour   *detourView            `json:"detour,omitempty"`
+	Trial    *trialView             `json:"trial,omitempty"`
+	Fellow   *fellowshipView        `json:"fellow,omitempty"`
+	Legacy   *heritageView          `json:"legacy,omitempty"`
+	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
 	Instructor  string `json:"instructor,omitempty"`
@@ -259,6 +261,10 @@ func (f *fieldSession) story(id string) storyDef {
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	f.trailFrame(frame)
 	frame.Legacy = f.heritageState(f.heritageStory())
+	if f.Visiting != "" {
+		f.visitFrame(f.story(f.Visiting), frame)
+		return
+	}
 	d := f.story(f.soloID())
 	if d.ID == "" {
 		return
@@ -297,6 +303,12 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 }
 func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
+	if next, ok := strings.CutPrefix(id, "visit:"); ok {
+		return f.travelHome(next)
+	}
+	if id == "leave" && f.Visiting != "" {
+		return f.returnFromVisit()
+	}
 	if id == "pause" || id == "resume" {
 		return f.switchFellow(id)
 	}
@@ -328,6 +340,7 @@ func (f *fieldSession) storyAction(action string) bool {
 	return true
 }
 func (f *fieldSession) storyDefeat() {
+	f.Visiting = ""
 	if f.soloID() != "" {
 		f.endSolo()
 		f.warp(f.rules.Spawn)
@@ -335,6 +348,16 @@ func (f *fieldSession) storyDefeat() {
 	}
 }
 func (f *fieldSession) advanceStory(id string, kill bool) {
+	if f.Visiting != "" {
+		d := f.story(f.Visiting)
+		if id == d.stepID(-1) {
+			f.returnFromVisit()
+		}
+		if id == d.stepID(-2) {
+			f.Progress.Message = d.Resident + "  •  " + d.Greeting
+		}
+		return
+	}
 	d := f.story(f.soloID())
 	if d.ID == "" {
 		return

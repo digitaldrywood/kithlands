@@ -63,12 +63,12 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	return t
 }
 func (f *fieldSession) canPinDetour(id string) bool {
-	name := f.soloID()
+	name := f.errandID()
 	return name != "" && id == detourID(name) && !f.done(id)
 }
 func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	o := option{ID: site.ID, Label: site.Name}
-	id := f.soloID()
+	id := f.errandID()
 	if id == "" || !strings.HasPrefix(site.ID, detourID(id)+"_") {
 		return o, false
 	}
@@ -92,7 +92,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 	if _, ok := f.detourOption(site); !ok || !f.near(site) || f.inBattle() {
 		return
 	}
-	d := f.story(f.soloID())
+	d := f.story(f.errandID())
 	p := d.Detour
 	t := f.trail(d)
 	key := detourID(d.ID)

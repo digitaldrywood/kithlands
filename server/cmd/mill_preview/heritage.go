@@ -79,10 +79,7 @@ func (d storyDef) heritageRooms(center point) ([]json.RawMessage, []json.RawMess
 }
 
 func (f *fieldSession) heritageStory() storyDef {
-	id := f.soloID()
-	if f.Contract != nil {
-		id = f.Contract.ID
-	}
+	id := f.homelandID()
 	return f.story(id)
 }
 

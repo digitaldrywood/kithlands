@@ -89,7 +89,7 @@ func (f *fieldSession) checkWaysides() error {
 }
 
 func (f *fieldSession) visitWayside(p point) {
-	if f.Home == nil && f.Contract == nil {
+	if f.Home == nil && f.Contract == nil && f.Visiting == "" {
 		return
 	}
 	d := f.heritageStory()

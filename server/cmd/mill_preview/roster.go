@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	VisitOpen    bool            `json:"visit_open,omitempty"`
 	Locker       *personalLocker `json:"locker,omitempty"`
 	StarterArmor string          `json:"starter_armor"`
 	StarterProp  string          `json:"starter_prop"`
@@ -228,7 +229,7 @@ func (f *fieldSession) unlock(id string) {
 	f.Mana[pos] = 100
 }
 func (f *fieldSession) canSwap() bool {
-	if f.Home != nil || f.Contract != nil || f.Casting.Remaining > 0 {
+	if f.Home != nil || f.Visiting != "" || f.Contract != nil || f.Casting.Remaining > 0 {
 		return false
 	}
 	for _, e := range f.Foes {
@@ -366,6 +367,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
+		v.Roster[i].VisitOpen = f.visitReady(h.ID)
 		// A paused recruitment resumes on personal XP. An active legacy
 		// story can still use company level until it returns to camp.
 		if v.Roster[i].Available || v.Roster[i].Active {
@@ -648,6 +650,9 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 		}
 	}
 	if err := f.migrateChapters(s); err != nil {
+		return err
+	}
+	if err := f.validateVisit(s); err != nil {
 		return err
 	}
 	if err := f.checkTraining(s); err != nil {

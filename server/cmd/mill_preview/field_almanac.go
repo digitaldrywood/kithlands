@@ -146,10 +146,7 @@ func (f *fieldSession) validCalendar(c calendar) bool {
 func (f *fieldSession) skyReport() skyReport {
 	total := 8*60 + int(min(f.Elapsed, 1<<29)) + f.RestMinutes
 	day, minute := total/1440, total%1440
-	id := f.soloID()
-	if f.Contract != nil {
-		id = f.Contract.ID
-	}
+	id := f.homelandID()
 	if id == "" {
 		id = "vale"
 		if f.wild.Delta.Sunwash.inside(f.anchor()) {

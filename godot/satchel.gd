@@ -6,6 +6,7 @@ signal ordered(id: String)
 signal closed
 
 const FELLOW := preload("res://field_fellow.gd")
+const Roster := preload("res://homeland_guide.gd")
 const HOUSE := preload("res://heritage_house.gd")
 const Exchange := preload("res://exchange_guide.gd")
 const Difficulty := preload("res://difficulty.gd")
@@ -295,7 +296,8 @@ func show_page(id: String) -> void:
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
-	_filter(4 if help else 1 if at_station or mission or powers else 0)
+	var visit: bool = page == "roster" and state.get("visiting", "") != ""
+	_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
 
 
 func _filter(index: int) -> void:
@@ -542,30 +544,7 @@ func _update() -> void:
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
 		if page == "roster":
-			if category == 2:
-				var path := str(entry.get("mastery", "")).capitalize()
-				row.get_child(2).text = (
-					"Rank %d" % entry.get("mastery_rank", 0) + (" · " + path if path else "")
-				)
-			elif category == 1:
-				row.get_child(1).text = _hero(entry.id).get("name", entry.name)
-				row.get_child(2).text = (
-					"Tier %d  ·  %s"
-					% [
-						entry.tier,
-						"Active" if entry.active else ("Ready" if entry.available else "Locked")
-					]
-				)
-			else:
-				row.get_child(2).text = (
-					entry.role
-					+ (
-						"  ·  Active"
-						if entry.active
-						else ("  ·  Ready" if entry.available else "  ·  Story")
-					)
-				)
-			row.get_child(0).modulate = Color.WHITE if entry.available else Color("bdb7bc")
+			Roster.roster_row(self, row, entry, category)
 		if page == "party" and category == 4:
 			GUIDE.read_boon(row, entry)
 		row.tooltip_text = entry.name + "\n" + _hint(entry)
@@ -632,6 +611,8 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 
 
 func _quest_caption(e: Dictionary) -> String:
+	if e.get("prologue") and state.get("visiting"):
+		return "Homeland visit"
 	if e.get("help"):
 		return e.caption
 	if state.get("pinned") == e.id:
@@ -695,7 +676,11 @@ func _goods_subtitle(e: Dictionary) -> String:
 	if page == "roster":
 		if category == 1:
 			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
-		return "Lv %d   ·   %s   ·   %s" % [e.story_level, e.title, e.role]
+		return (
+			e.homeland
+			if category == 3
+			else "Lv %d   ·   %s   ·   %s" % [e.story_level, e.title, e.role]
+		)
 	if page == "garden":
 		if category >= 2:
 			return e.status
@@ -777,7 +762,9 @@ func _hero(id: String) -> Dictionary:
 
 
 func _leave_mission() -> void:
-	if state.get("frontier") and state.frontier.active:
+	if state.get("visiting", ""):
+		_alternate("story:leave", "Back to camp")
+	elif state.get("frontier") and state.frontier.active:
 		_alternate("frontier:leave", "Back to camp")
 	elif state.get("contract_id", ""):
 		_alternate("contract:leave", "Leave contract")
@@ -823,7 +810,14 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			_heritage(hero, lines)
 			break
 	if story.action and not story.action.ends_with(":leave"):
-		_action(story.action, "Follow route" if story.action.begins_with("use:") else story.label)
+		_action(
+			story.action,
+			(
+				"Follow route"
+				if story.action.begins_with("use:") and not state.get("visiting")
+				else story.label
+			)
+		)
 	_leave_mission()
 
 
@@ -848,6 +842,9 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if not state.get("can_swap", false):
 		lines.append("Visit camp or an inn to begin a story or change the party.")
 	var label := "Play story" if e.available else "Start recruitment story"
+	if e.get("visit_open"):
+		lines.append("Open Homelands to visit with your party without replaying the story.")
+		label = "Replay story"
 	_action("story:" + e.id, label, state.can_swap)
 
 
@@ -932,7 +929,9 @@ func _detail(e: Dictionary) -> void:
 	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page or e.get("slot") else 18)
 	match page:
 		"roster":
-			if category == 2:
+			if category == 3:
+				Roster.describe(self, e, lines)
+			elif category == 2:
 				_mastery_details(e, lines)
 			elif category == 1:
 				_contract_details(e, lines)

@@ -35,7 +35,7 @@ const CREST := preload("res://icons/scroll.svg")
 const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
 	"party": ["Heroes", "Powers", "Talents", "Difficulty", "Boons"],
-	"roster": ["Hero stories", "Contracts", "Mastery"],
+	"roster": ["Hero stories", "Contracts", "Mastery", "Homelands"],
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs", "Locked", "Better"],
 	"craft": ["Recipes", "Here", "Trades", "Masters", "Stocked", "Projects", "Kits"],
 	"garden": ["Seeds", "Crops", "Fieldwork", "Fish", "Water", "Mine"],

@@ -1,0 +1,110 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestHomelandVisit(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			party, captain := f.Lineup, f.Leader
+			home := f.frame(false).Quests[0].ID
+			f.journalAction("pin:" + home)
+			f.questItem("council:"+d.ID, 1)
+			frame := pulse(f, fieldCommand{Action: "story:visit:" + d.ID})
+			if frame.Visiting != d.ID || frame.Detour == nil || frame.Legacy == nil || frame.Story.ID != d.ID || f.Home != nil || f.Contract != nil || f.canSwap() {
+				t.Fatal("missing services", frame.Story, f.Progress.Message)
+			}
+			if _, ok := f.siteAction(f.place(d.stepID(0))); ok {
+				t.Fatal("chapter act selectable during visit")
+			}
+			pulse(f, fieldCommand{Action: "pin:" + detourID(d.ID)})
+			if f.Marks["track:"+detourID(d.ID)] != 1 {
+				t.Fatal("untrackable errand")
+			}
+			use(t, f, d.stepID(-2))
+			card := f.frame(false).Council
+			if card == nil || len(card.Replies) != 2 {
+				t.Fatal("trainer not available", f.Progress.Message)
+			}
+			pulse(f, fieldCommand{Action: card.Replies[0].ID})
+			if f.lesson(d.ID).Name == "" {
+				t.Fatal("lesson did not register")
+			}
+			use(t, f, "shop_"+d.ID)
+			if _, vendor := f.facilities(); vendor != "shop_"+d.ID {
+				t.Fatal("merchant unavailable", vendor, f.Progress.Message)
+			}
+			path := filepath.Join(t.TempDir(), "trip.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if g.Visiting != d.ID || g.Marks["track:"+detourID(d.ID)] != 1 {
+				t.Fatal("lost visit on reload")
+			}
+			if g.lesson(d.ID) != f.lesson(d.ID) || g.frame(false).Pinned != detourID(d.ID) {
+				t.Fatal("lost local progress")
+			}
+			c := campaign{t: t, f: g, low: 100}
+			c.tick("")
+			c.visit(stopID(d.ID, 0))
+			if !g.trail(d).active {
+				t.Fatal("could not start errand", g.Progress.Message)
+			}
+			c.visit(d.stepID(-1))
+			if g.frame(false).Pinned != home {
+				t.Fatal("lost Vale tracking")
+			}
+			if g.Visiting != "" || g.Lineup != party || g.Leader != captain || g.Chapters[d.ID] != len(d.Steps) || !g.canSwap() {
+				t.Fatal("gate", g.Progress.Message, g.Lineup, party)
+			}
+		})
+	}
+}
+
+func TestHomelandVisitReplay(t *testing.T) {
+	f := fresh(t)
+	f.unlock("alden")
+	f.Chapters = map[string]int{"alden": 1}
+	if f.storyAction("story:visit:alden") {
+		t.Fatal("visit before recruitment story complete")
+	}
+	f.questItem("completed_origin:alden", 1)
+	if !f.storyAction("story:visit:alden") {
+		t.Fatal("lost visit on replay", f.Progress.Message)
+	}
+	f.advanceStory(f.story("alden").stepID(1), false)
+	if f.storyAction("story:alden") || f.Chapters["alden"] != 1 {
+		t.Fatal("replay resumed during visit")
+	}
+	f.Foes[0].Chasing = true
+	if f.storyAction("story:leave") {
+		t.Fatal("escaped combat")
+	}
+	f.recall()
+	if f.Visiting != "" || !f.canSwap() {
+		t.Fatal("recall did not end visit")
+	}
+	if !f.storyAction("story:visit:alden") || !f.storyAction("story:leave") || f.Chapters["alden"] != 1 {
+		t.Fatal("lost suspended replay")
+	}
+}
+
+func TestHomelandVisitLocation(t *testing.T) {
+	f := contractParty(t, "alden")
+	s := f.expedition
+	s.Visiting = "alden"
+	if f.validateVisit(&s) == nil {
+		t.Fatal("accepted visit outside homeland")
+	}
+	s.Visiting = "unknown"
+	if f.validateVisit(&s) == nil {
+		t.Fatal("accepted unknown homeland")
+	}
+}

@@ -303,6 +303,7 @@ func _requirement(s: Dictionary) -> String:
 			info.get("story")
 			and info.story.id
 			and not info.get("contract_id", "")
+			and not info.get("visiting", "")
 			and not _frontier_active()
 		):
 			return "%s role unavailable in this solo story." % s.role

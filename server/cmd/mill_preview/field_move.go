@@ -108,10 +108,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: f.archiveObjective(s)}, f.Rescue.Active && site.ID == s.ID
 	}
 	if site.Kind == "story" {
-		id := f.soloID()
-		if f.Contract != nil {
-			id = f.Contract.ID
-		}
+		id := f.homelandID()
 		if id == "" {
 			return option{}, false
 		}
@@ -122,6 +119,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		opt := option{ID: site.ID, Label: site.Name}
 		if step == "-1" || step == "-2" {
 			return opt, true
+		}
+		if f.Visiting != "" {
+			return option{}, false
 		}
 		if f.Contract != nil {
 			opt.Label = f.contractStage().Objective

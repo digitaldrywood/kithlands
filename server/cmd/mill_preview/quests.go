@@ -197,7 +197,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			if dest.Kind == "dungeon" {
 				row.Label = dest.Name
 			}
-			if f.soloID() != "" || f.Contract != nil || f.anchor().X > 400 {
+			if f.homelandID() != "" || f.anchor().X > 400 {
 				row.Action = ""
 				row.Label = "Available in the Vale"
 			}

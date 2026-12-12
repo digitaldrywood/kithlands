@@ -49,6 +49,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if d.ID != "" && f.Chapters[d.ID] == fieldwork && f.near(f.place(d.stepID(councilVisit))) {
 		return f.chronicleCard(d)
 	}
+	if f.Visiting != "" {
+		d = f.story(f.Visiting)
+	}
 	if d.ID == "" || !f.near(f.place(d.stepID(-2))) {
 		return nil
 	}
