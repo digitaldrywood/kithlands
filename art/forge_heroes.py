@@ -19,6 +19,7 @@ from mathutils import Vector as V
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import facial_motion as motion
 import physiognomy as anatomy
+import likeness
 
 OUT = Path(
     os.environ.get(
@@ -471,8 +472,10 @@ def portrait(root, fire):
     h.strands = set()
     c = coal if fire else skin
 
+    kind = "rook" if fire else "alden"
+
     def face(x, y, d=0):
-        return x, y0 + y, surface(x, y) + d
+        return x, y0 + y, surface(x, y) + likeness.depth(kind, x, y) + d
 
     levels = sorted(
         set([row[0] for row in skull] + [i * 0.00345 for i in range(1, 52)])
@@ -484,12 +487,19 @@ def portrait(root, fire):
 
     def sculpt(p, a, j):
         x, y, z = p
-        return (x, y, z + relief(x, y - y0) * min(1, max(0, 2 * cos(a))))
+        return (
+            x,
+            y,
+            z
+            + (relief(x, y - y0) + likeness.depth(kind, x, y - y0))
+            * min(1, max(0, 2 * cos(a))),
+        )
 
     first = motion.mark(h)
     h.loft(c, rows, 72, sculpt)
     anatomy.complexions(h, first, y0, warm=not fire)
-    anatomy.neck(h, c, y0)
+    likeness.undertone(h, first, y0, kind)
+    anatomy.neck(h, c, y0, 1.19 if fire else 1.09, 1.08)
     for s in [-1, 1]:
         h.ball(c, s * 0.093, y0 + 0.097, -0.006, 0.016, 0.034, 0.019)
         # Outer helix curls into the lobule, leaving the concha recessed.
@@ -519,7 +529,8 @@ def portrait(root, fire):
             lava if fire else hair,
             core if fire else "255561",
         )
-    anatomy.mouth(h, face, "rook" if fire else "alden")
+        likeness.orbit(h, face, s, kind)
+    anatomy.mouth(h, face, kind)
     if fire:
         for s in (-1, 1):
             # Incandescent fissures track each cheek and fork over the temple.
@@ -594,7 +605,9 @@ def trim_beard(h, y0, face, rng):
         return (
             x + depth * sin(angle),
             y0 + y - 0.0038 * t * t,
-            z + (d + depth) * cos(angle) + relief(x, y) * min(1.0, 2 * cos(angle)),
+            z
+            + (d + depth) * cos(angle)
+            + (relief(x, y) + likeness.depth("alden", x, y)) * min(1.0, 2 * cos(angle)),
         )
 
     prev = None
@@ -711,14 +724,16 @@ def crown(h, y, fire):
         for i in range(11):
             a = tau * i / 11
             u, v = sin(a), cos(a)
-            lift = 0.055 + 0.086 * abs(u) + rng.uniform(-0.014, 0.023)
+            lift = 0.048 + 0.081 * abs(u) + rng.uniform(-0.014, 0.023)
             points = [
                 (0.074 * u, y + 0.161, 0.076 * v),
                 (0.095 * u, y + 0.218, 0.096 * v - 0.013),
                 (0.132 * u, y + 0.218 + lift * 0.54, 0.112 * v - 0.049),
-                (0.163 * u, y + 0.217 + lift, 0.12 * v - 0.105),
+                (0.151 * u, y + 0.217 + lift, 0.12 * v - 0.105),
             ]
+            start = motion.mark(h)
             h.thread(ash if i % 2 else coal, points, [0.031, 0.042, 0.026, 0.001], 7)
+            likeness.basalt(h, start, points[0][1], points[-1][1])
             # Cooling veins fracture each spire into a lighter, ridged crust.
             for flank in (-1.0, 1.0):
                 seam = []
@@ -753,7 +768,7 @@ def crown(h, y, fire):
                     (x + u * r, k, z + v * r)
                     for (x, k, z), r in zip(points, [0.026, 0.04, 0.024, 0.002])
                 ],
-                [0.004, 0.007, 0.004, 0.001],
+                [0.0024, 0.0045, 0.0022, 0.0004],
             )
             h.thread(core, points[2:], [0.016, 0.002], 5)
         for i in range(7):
@@ -804,19 +819,19 @@ def crown(h, y, fire):
         for i in range(31):
             v = i / 30
             x = -0.091 + 0.177 * v
-            lean = 0.036 if v < 0.78 else -0.015
+            lean = 0.038 if v < 0.78 else -0.015
             lift = 0.011 * (1 - (2 * v - 1) ** 2) + rng.uniform(-0.0025, 0.003)
             pts = []
             widths = []
             ridge = []
             for j in range(16):
                 t = j / 15
-                a = pi * (t - 0.037) + 0.04 * cos(12 * v + 3 * t)
+                a = pi * (t - 0.019) + 0.04 * cos(12 * v + 3 * t)
                 X = (
                     x
                     + lean * sin(pi * t * 1.27)
                     + 0.004 * sin(11 * t + 14 * v)
-                    - 0.007 * (1 - t) ** 4
+                    - (0.014 if v < 0.76 else -0.004) * (1 - t) ** 4
                 )
                 taper = sqrt(max(0.19, 1 - (X / 0.109) ** 2))
                 line = (
@@ -824,7 +839,7 @@ def crown(h, y, fire):
                     + 0.0038 * sin(i * 1.71)
                     + 0.0017 * cos(i)
                     + 0.016 * exp(-(((v - 0.72) / 0.18) ** 2))
-                    - 0.014 * exp(-(((v - 0.23) / 0.23) ** 2))
+                    - 0.009 * exp(-(((v - 0.23) / 0.23) ** 2))
                 )
                 Y = (
                     y
@@ -849,11 +864,26 @@ def crown(h, y, fire):
                     + 0.0088 * sin(t * pi) ** 0.56
                     + 0.0015 * exp(-(((t - 0.074) / 0.07) ** 2))
                 )
-                widths.append(w * (1.0 - 0.86 * nape))
+                widths.append(w * (1.0 - 0.86 * nape) * (0.23 if j == 0 else 1.0))
                 ridge.append((X, Y + w * sin(a), Z + w * cos(a)))
             h.thread(
                 rng.choice([hair, "49291e", hair, "42251a", "492922"]), pts, widths, 6
             )
+            # Break the fringe silhouette with graduated, swept hair tips.
+            if 0.09 < v < 0.84:
+                stray = [V(p) for p in pts[:5]]
+                stray[0].x -= 0.012
+                stray[0].y -= 0.006 + 0.006 * sin(i * 2.3)
+                stray[0].z += 0.008
+                stray[1] += V((-0.008, -0.009, 0.004))
+                stray[2] += V((-0.003, -0.006, 0.006))
+                h.thread(
+                    "49291e" if i % 3 else "613e29",
+                    stray,
+                    [0.00018, 0.0016, 0.0021, 0.0014, 0.00018],
+                    4,
+                    whisker=True,
+                )
             if i % 3 == 0:
                 wisp = []
                 for j, (X, Y, Z) in enumerate(ridge[:12]):

@@ -121,8 +121,13 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "brin": 0.0024,
     }.get(kind, 0.0018)
     opening = 0.00598 if light else 0.00512 if big else 0.00555
+    featured = kind in ("alden", "rook", "fenn")
+    if featured:
+        opening += 0.00073
     start = 0.0178 if not big else 0.0163
     span = 0.0326 if light else 0.0317
+    if featured:
+        span += 0.0016
     center = start + span * 0.512
 
     def base(t):
@@ -234,6 +239,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
                     if fire
                     else ("93867d" if j < 2 and i not in (1, 2, 15, 16) else "69534f")
                 )
+                if featured and not fire and tone == "93867d":
+                    tone = "b3a79c" if kind == "alden" else "98b9ae"
                 h.face(tone, *(face if s > 0 else reversed(face)))
         previous = ring
     h.thread(
@@ -308,7 +315,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
     rnd = Random(192 + s)
 
     def growth(t):
-        return 0.1358 + 0.0062 * sin(pi * t) + 0.001 * t
+        rise = {"alden": 0.0025, "rook": 0.005, "fenn": 0.004}.get(kind, 0.001)
+        return 0.1358 + 0.0062 * sin(pi * t) + rise * t
 
     strip = []
     for i in range(20):
@@ -374,7 +382,7 @@ def mouth(h, point, kind):
     lip, lower = {
         "mira": ("924842", "b76855"),
         "vara": ("563451", "81496a"),
-        "fenn": ("205166", "41808a"),
+        "fenn": ("28536d", "5d9197"),
         "sol": ("543347", "77415d"),
         "brin": ("834234", "b06642"),
         "alden": ("8a4530", "b96c54"),
@@ -382,7 +390,8 @@ def mouth(h, point, kind):
     }[kind]
     first = motion.mark(h)
     width = 0.031 if kind in ("sol", "alden", "brin") else 0.0274
-    arc = {"alden": 0.0009, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
+    width += {"alden": 0.001, "rook": 0.005, "fenn": 0.0028}.get(kind, 0.0)
+    arc = {"alden": 0.0022, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
         kind, 0.0007
     )
     last = None

@@ -166,6 +166,12 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
 
 ## Character and settlement detail
 
+- `art/likeness.py` supplies profile offsets and local details for Alden, Fenn
+  and Rook. Apply each offset to both the skin and feature placement. Rebuild
+  all kin for the final comparison so Blender assigns stable mesh names.
+  Compare `art/expression_studies.gd` renders under matching lights, then
+  inspect the creator at full zoom. Fenn's swim cycle and custom builds
+  move the live head pivot. Check the entire crest while rotating the model.
 - Run both forge generators after editing `art/facial_motion.py`. The eyes
   and brows live in a small mesh under each Cowl. Blender writes Blink and
   Focus as sparse shape keys and Release on the left wrist. The equipment

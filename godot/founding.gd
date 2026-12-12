@@ -3,6 +3,7 @@ extends CanvasLayer
 signal ordered(id: String)
 const HUD := preload("res://field_hud.gd")
 const ACTOR := preload("res://field_actor.gd")
+const STAGE := preload("res://hero_stage.gd")
 const GOLD := Color("f8cf88")
 const EDGE := Color("886e49")
 const MILK := Color("fff5da")
@@ -26,7 +27,7 @@ var tools: Array[Button] = []
 var drafts := {}
 var history := {}
 var height := 3.19
-var brow := 1.7
+var _head: MeshInstance3D
 var portrait_span := .78
 var zoom := 1.0
 var preview := TextureRect.new()
@@ -85,7 +86,7 @@ func _ready() -> void:
 		heroes.append(_button(_choose.bind(i)))
 	for i in 3:
 		classes.append(_button(_specialize.bind(i)))
-	preload("res://hero_stage.gd").setup(self, figures, camera)
+	STAGE.setup(self, figures, camera)
 	panel.add_child(crop)
 	crop.clip_contents = true
 	crop.add_child(preview)
@@ -219,11 +220,20 @@ func _toggle_zoom() -> void:
 func _zoom(value: float) -> void:
 	zoom = clampf(value, 1., 5.)
 	camera.size = maxf(portrait_span, height / zoom * lerpf(.91, 1., smoothstep(1., 1.8, zoom)))
-	# Keep eyes above centre without cropping the varied crests, horns and helms.
-	var center := lerpf(.295 * height, brow - .118 * camera.size, smoothstep(1., 2.4, zoom))
-	camera.position = Vector3(0, center + 1.22, 7)
-	camera.look_at(Vector3(0, center, 0))
+	var target := _focus()
+	camera.position = target + Vector3(0, 1.22, 7)
+	camera.look_at(target)
 	panel.queue_redraw()
+
+
+# Fenn floats, and changing builds can move the face after the first
+# animation tick. Follow the live cowl only while zoomed in.
+func _focus() -> Vector3:
+	var center := Vector3.UP * .295 * height
+	if zoom <= 1. or not actor or not is_instance_valid(_head):
+		return center
+	var target := STAGE.inspection_center(_head, actor.kind)
+	return center.lerp(target, smoothstep(1., 2.4, zoom))
 
 
 func _rotate(event: InputEvent) -> void:
@@ -245,6 +255,9 @@ func _rotate(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if actor and visible:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
+		if zoom > 1.:
+			var goal := _focus() + Vector3(0, 1.22, 7)
+			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
 		if begin.disabled and Time.get_ticks_msec() >= _ready_after:
 			begin.disabled = false
 			panel.queue_redraw()
@@ -325,16 +338,13 @@ func _arrived(id: String, success: bool) -> void:
 	actor.badge.hide()
 	actor.rotation.y = -0.22
 	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
-	var head := actor.rig.find_child("Cowl", true, false) as Node3D
+	_head = actor.rig.find_child("Cowl", true, false) as MeshInstance3D
 	var fit: Vector3 = preload("res://headwear.gd").FIT[actor.kind]
-	brow = head.to_global(Vector3(0, fit.x, fit.z)).y
+	var brow := _head.to_global(Vector3(0, fit.x, fit.z)).y
 	# Leave enough room to turn without cutting off ears or tall crests.
-	var cowl := head as MeshInstance3D
-	var box: AABB = cowl.global_transform * cowl.mesh.get_aabb()
+	var box: AABB = _head.global_transform * _head.mesh.get_aabb()
 	portrait_span = maxf(box.size.y * 1.54, (box.end.y - brow) * 3.26)
 	portrait_span = maxf(portrait_span, maxf(box.size.x * 1.26, 5.6 * fit.y))
-	if actor.kind == "fenn":
-		brow += .20  # The swimming pose lifts the whole rig after spawn.
 	_zoom(zoom)
 	_specialize(path)
 

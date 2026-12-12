@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import facial_motion as motion
 import forge_heroes as kit
 import physiognomy as anatomy
+import likeness
 from forge_heroes import (
     brass,
     deep,
@@ -532,15 +533,16 @@ def sculpt(root):
             z * k.dz + underbite * exp(-(((v - 0.029) / 0.03) ** 2)),
         )
 
+    def depth(u, v):
+        return kit.relief(u, v) * nose + likeness.depth(k.name, u, v)
+
     def point(u, v, d=0):
         w, l, z = kit.profile(kit.skull, v)
-        return shape(
-            u, v, z + l * sqrt(max(0, 1 - (u / w) ** 2)) + kit.relief(u, v) * nose + d
-        )
+        return shape(u, v, z + l * sqrt(max(0, 1 - (u / w) ** 2)) + depth(u, v) + d)
 
     def form(p, a, j):
         x, y, z = p
-        return shape(x, y, z + kit.relief(x, y) * nose * min(1, max(0, 2 * cos(a))))
+        return shape(x, y, z + depth(x, y) * min(1, max(0, 2 * cos(a))))
 
     rows = []
     # Deduplicate with the authored profile at millimetre precision.
@@ -552,6 +554,8 @@ def sculpt(root):
     first = motion.mark(h)
     h.loft(k.skin, rows, 52 if beast else 64, form)
     anatomy.complexions(h, first, y0, k.dx, k.dy, k.name in ("mira", "brin"))
+    if k.name == "fenn":
+        likeness.undertone(h, first, y0, k.name, k.dx, k.dy)
     anatomy.neck(h, k.skin, y0, k.dx, k.dz)
     for s in [-1, 1]:
         if beast:
@@ -560,6 +564,8 @@ def sculpt(root):
             k.name, k.hair
         )
         anatomy.eyes(h, point, s, k.name, k.skin, brow, k.iris)
+        if k.name == "fenn":
+            likeness.orbit(h, point, s, k.name)
         if k.elf:
             pinna(h, s, y0, k)
         elif not beast:
@@ -1455,26 +1461,7 @@ def merfolk(h, point):
     k = h.k
     y = k.head
     for s in [-1, 1]:
-        # Woven membrane between the coral ear rays.
-        root = (s * 0.071, y + 0.086, 0.013)
-        tips = []
-        for i in range(6):
-            u = i / 5
-            tip = V(
-                (
-                    s * (0.162 + 0.041 * sin(pi * u)),
-                    y + 0.067 + 0.137 * u,
-                    -0.067 + 0.019 * u,
-                )
-            )
-            h.sweep(
-                k.dark,
-                [root, tip.lerp(V(root), 0.39) + up * 0.014, tip],
-                [0.007, 0.005, 0.0006],
-            )
-            if tips:
-                h.face(k.trim, root, tip, tips[-1])
-            tips.append(tip)
+        likeness.fin(h, s, y)
         for i in range(3):
             h.sweep(
                 k.gem,
@@ -1518,18 +1505,10 @@ def merfolk(h, point):
                 (x * 1.77, y + 0.166, -0.193),
                 (x * 1.3 + 0.058, y + 0.139 + 0.051 * cos(i), -0.293),
             ],
-            [0.003, 0.013, 0.017, 0.014, 0.013, 0.0006],
+            [0.002, 0.012, 0.016, 0.013, 0.009, 0.00035],
             6,
         )
-    for j in range(-3, 4):
-        h.petal(
-            (j * 0.021, y + 0.158, 0.102),
-            (j * 0.041, y + 0.302 - 0.021 * abs(j), -0.019),
-            0.018,
-            k.gem if j % 2 else k.trim,
-            ivory,
-            curve=0.04,
-        )
+    likeness.diadem(h)
     h.jewel(0, y + 0.163, 0.107, 0.014, k.dark)
 
 
