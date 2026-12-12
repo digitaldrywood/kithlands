@@ -67,6 +67,7 @@ func _wheel(land, p: Vector2, dial: int, branch: int) -> void:
 	add_child(light)
 	light.position = wheel.position + Vector3(0, .63, .87)
 	var plate := Label3D.new()
+	plate.layers = preload("res://field_sign.gd").HUD_MASK
 	plate.font_size = 38
 	plate.outline_size = 11
 	plate.pixel_size = .0072

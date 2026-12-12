@@ -3,6 +3,8 @@ playable 3D fantasy RPG with professional-quality rendering, immersive
 environments, detailed characters, deep equipment progression and engaging
 real-time party combat.
 
+[Progress and validation](EXPEDITION_PROGRESS.md) track current work and local evidence. An open box can include partial work.
+
 Treat this as a multi-hour autonomous game development initiative. Continue
 working through all phases until the acceptance criteria are satisfied.
 Do not stop after completing an individual milestone, producing a plan,
@@ -16,9 +18,7 @@ Take ownership of both implementation and visual quality. Be critical of
 your own work. If something looks mediocre, improve it before considering
 it complete.
 
-============================================================
-1. RESEARCH AND TECHNOLOGY
-============================================================
+## 1. RESEARCH AND TECHNOLOGY
 
 Research current best practices for high-quality, performant 3D game
 development using freely available and open-source technology.
@@ -63,9 +63,7 @@ Maintain an asset provenance and licensing manifest.
 Do not introduce paid subscriptions, mandatory cloud dependencies,
 unauthorized copyrighted assets or unnecessary proprietary dependencies.
 
-============================================================
-2. ESTABLISH AN EXCEPTIONAL VISUAL BENCHMARK
-============================================================
+## 2. ESTABLISH AN EXCEPTIONAL VISUAL BENCHMARK
 
 Before expanding the number of worlds, establish two exceptional,
 fully playable visual benchmark environments.
@@ -125,9 +123,7 @@ remaining regions.
 Do not accept recoloring, additional primitive geometry, increased
 saturation or excessive glow as sufficient visual improvement.
 
-============================================================
-3. ADVANCED RENDERING ENGINE
-============================================================
+## 3. ADVANCED RENDERING ENGINE
 
 Develop a reusable rendering and shader library covering:
 
@@ -173,9 +169,7 @@ Develop at least three configurable graphics profiles:
 
 Preserve a consistent art direction across all profiles.
 
-============================================================
-4. CHARACTER AND CREATURE PRODUCTION
-============================================================
+## 4. CHARACTER AND CREATURE PRODUCTION
 
 Bring all playable races and enemy families to a substantially higher
 visual standard.
@@ -225,9 +219,7 @@ behavior, animations and regional variations.
 
 Include elite enemies, uncommon creatures and memorable bosses.
 
-============================================================
-5. ANIMATION AND MOVEMENT
-============================================================
+## 5. ANIMATION AND MOVEMENT
 
 Implement convincing, smoothly blended animations for:
 
@@ -260,9 +252,7 @@ Make movement feel weighted, responsive and physically grounded.
 
 Develop appropriate movement for nonhuman races and creatures.
 
-============================================================
-6. DEEP EQUIPMENT AND ITEMIZATION
-============================================================
+## 6. DEEP EQUIPMENT AND ITEMIZATION
 
 Build a meaningful RPG equipment system with independent visible slots.
 
@@ -325,9 +315,7 @@ Make acquiring new equipment exciting and visibly rewarding.
 Ensure starter characters begin at level one with genuinely basic,
 appropriate equipment.
 
-============================================================
-7. WORLD DEVELOPMENT
-============================================================
+## 7. WORLD DEVELOPMENT
 
 Apply the approved benchmark rendering quality to every existing
 starter region.
@@ -381,9 +369,7 @@ incoherent environments.
 Provide meaningful travel between regions and eventually a connected
 world.
 
-============================================================
-8. CHARACTER CREATION AND PROGRESSION
-============================================================
+## 8. CHARACTER CREATION AND PROGRESSION
 
 Create a polished zero-state experience for completely new players.
 
@@ -420,9 +406,7 @@ and homeland before unlocking that character for the broader party.
 Allow players to recruit and combine characters from completed starter
 campaigns.
 
-============================================================
-9. REAL-TIME COMBAT AND PARTY MANAGEMENT
-============================================================
+## 9. REAL-TIME COMBAT AND PARTY MANAGEMENT
 
 Develop responsive, satisfying real-time combat inspired by established
 fantasy RPG mechanics.
@@ -478,9 +462,7 @@ being knocked down.
 
 Do not artificially inflate difficulty through health increases alone.
 
-============================================================
-10. GATHERING, CRAFTING AND ECONOMY
-============================================================
+## 10. GATHERING, CRAFTING AND ECONOMY
 
 Build a connected, rewarding profession and economy system.
 
@@ -528,9 +510,7 @@ on the minimap.
 Make crafted equipment and consumables genuinely useful throughout
 progression.
 
-============================================================
-11. USER INTERFACE AND EXPERIENCE
-============================================================
+## 11. USER INTERFACE AND EXPERIENCE
 
 Redesign and polish the interface into a cohesive, professional fantasy
 RPG experience.
@@ -579,9 +559,7 @@ HUD visibility controls and a screenshot/photo mode.
 
 Support keyboard, mouse and touch interaction.
 
-============================================================
-12. AUDIO AND ATMOSPHERE
-============================================================
+## 12. AUDIO AND ATMOSPHERE
 
 Develop a cohesive audio experience using appropriately licensed,
 original or procedurally generated audio.
@@ -604,9 +582,7 @@ Include:
 
 Provide independent volume settings and accessible audio controls.
 
-============================================================
-13. PERFORMANCE, COMPRESSION AND DISTRIBUTION
-============================================================
+## 13. PERFORMANCE, COMPRESSION AND DISTRIBUTION
 
 Research and implement appropriate optimization techniques including:
 
@@ -658,9 +634,7 @@ Preserve macOS security protections.
 Prepare proper Mac signing and notarization support, documenting any
 credentials or developer-account requirements that need my involvement.
 
-============================================================
-14. CONTINUOUS PLAYTESTING AND QUALITY ASSURANCE
-============================================================
+## 14. CONTINUOUS PLAYTESTING AND QUALITY ASSURANCE
 
 Actively play the game throughout development.
 
@@ -702,9 +676,7 @@ Capture unique before-and-after screenshots and inspect them yourself.
 Automated tests passing does not establish visual quality or enjoyable
 gameplay.
 
-============================================================
-15. AUTONOMOUS DEVELOPMENT AND SUB-AGENTS
-============================================================
+## 15. AUTONOMOUS DEVELOPMENT AND SUB-AGENTS
 
 Use parallel agents for independent workstreams wherever appropriate.
 
@@ -748,9 +720,7 @@ Only interrupt me for genuinely blocking decisions, paid dependencies,
 required credentials, destructive operations or matters that require
 my explicit authorization.
 
-============================================================
-16. DEFINITION OF DONE
-============================================================
+## 16. DEFINITION OF DONE
 
 This goal is complete only when:
 

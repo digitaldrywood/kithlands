@@ -2,6 +2,8 @@ extends Label3D
 ## Non-resource landmarks use the same emblems as the map. Only build badges
 ## for sites reached by the player, keeping unseen areas free of extra nodes.
 
+const HUD_LAYER := 20
+const HUD_MASK := 1 << (HUD_LAYER - 1)
 const PERSON := preload("res://compass/folk.svg")
 const TRAVEL := preload("res://compass/portal.svg")
 const TRADER := preload("res://compass/chest.svg")

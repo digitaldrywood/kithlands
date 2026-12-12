@@ -76,6 +76,7 @@ func open(id: String, chapter: Dictionary, materials: Dictionary) -> Vector2:
 		stone.material_override = mat
 		_nodes.append(stone)
 		var label := Label3D.new()
+		label.layers = preload("res://field_sign.gd").HUD_MASK
 		add_child(label)
 		label.position = stone.position + Vector3.UP * .74
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -357,6 +357,7 @@ func _instructor(place: String) -> void:
 	entry.duty = place
 	entry.stride = 0.
 	var tag := Label3D.new()
+	tag.layers = preload("res://field_sign.gd").HUD_MASK
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.font_size = 32
 	tag.outline_size = 8

@@ -777,7 +777,7 @@ func orbit_review(id: String) -> void:
 	var sample: Vector2 = atlas.center + Vector2(3., -2.)
 	if (
 		absf(game.orbit - .84) > .001
-		or game.camera.get_cull_mask_value(game.HUD_LAYER)
+		or game.camera.get_cull_mask_value(game.Sign.HUD_LAYER)
 		or atlas.unproject(atlas.project(sample)).distance_to(sample) > .001
 	):
 		push_error("Orbit, marker visibility or minimap inverse failed in " + id)
@@ -787,6 +787,6 @@ func orbit_review(id: String) -> void:
 	await key(KEY_HOME)
 	await key(KEY_H)
 	await pause(.4)
-	if not is_zero_approx(game.orbit) or not game.camera.get_cull_mask_value(game.HUD_LAYER):
+	if not is_zero_approx(game.orbit) or not game.camera.get_cull_mask_value(game.Sign.HUD_LAYER):
 		push_error("Camera reset failed")
 		get_tree().quit(1)

@@ -27,6 +27,7 @@ static func join(actor: Dictionary, id: String, circle: Dictionary, side: float)
 	actor.pin = pin
 	if side < 0:
 		var cue := Label3D.new()
+		cue.layers = preload("res://field_sign.gd").HUD_MASK
 		cue.font_size = 39
 		cue.outline_size = 10
 		cue.modulate = Color("ffe3a6")
