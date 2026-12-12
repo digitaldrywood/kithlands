@@ -41,6 +41,11 @@ var _guard := 0.
 var _evade_time := 0.
 var _escape_line := Vector3.ZERO
 var _scan := 0.
+var _look := 0.
+var _look_due := 0.
+var _look_delay := 0.
+var portrait_yaw := 0.
+var portrait_weight := 0.
 var _transfer := 0.
 var _counter := 0.
 var _style := Stance.new()
@@ -314,6 +319,7 @@ func setup(rig: Node3D) -> void:
 	_eyes = root.get_node_or_null("Cowl/Expression")
 	_hand = root.get_node("GloveL/WristL")
 	_blink_due = 1.4 + fmod(_time, 2.8)
+	_look_due = .85 + fmod(_time, 2.1)
 	job.attach(rig)
 	_register(root)
 	_register(root.get_node("Cowl"), "Traveler")
@@ -333,6 +339,12 @@ func setup(rig: Node3D) -> void:
 		_register(root.get_node("Tail"), "Traveler")
 		_register(root.get_node("Tail/Fluke"), "Tail")
 	reset_bone_poses()
+	# The stockier rigs broaden the entire body. Restore most of the
+	# sculpted skull proportions, including lids, beard and fitted gear.
+	# Preserve volume, and leave the player's later build choice intact.
+	var body := rig.scale
+	var span := pow(body.x * body.y * body.z, 1. / 3.)
+	set_bone_pose_scale(_ids.Cowl, Vector3.ONE.lerp(Vector3.ONE * span / body, .78))
 	skeleton_updated.connect(_apply)
 
 
@@ -932,11 +944,21 @@ func animate(
 	var pulse_side := sin(_time * .93 + .38 * sin(_time * .51))
 	_transfer = lerpf(_transfer, clampf(pulse_side * 1.86, -1., 1.), 1. - exp(-dt * 3.4))
 	var shift := _transfer * relaxed
-	var glance := fposmod(_time, 7.41)
-	var scan_to := (
-		-1. if glance > 1.55 and glance < 2.17 else 1. if glance > 5.14 and glance < 5.62 else 0.
-	)
-	_scan = lerpf(_scan, scan_to, 1. - exp(-dt * 5.1))
+	_look_due -= dt
+	if _look_due <= 0.:
+		# Irregular fixations with a short lead for the eyes on both
+		# acquisition and release. The rig clock has a per-actor offset.
+		if is_zero_approx(_look):
+			_look = (-1. if sin(_time * 1.83) < 0. else 1.) * (.83 + .17 * cos(_time))
+			_look_due = .68 + .24 * sin(_time * 3.11)
+		else:
+			_look = 0.
+			_look_due = 3.18 + 1.28 * cos(_time * 1.36)
+		_look_delay = .096
+	_look_delay = maxf(0., _look_delay - dt)
+	var glance := lerpf(_look, portrait_yaw, portrait_weight)
+	if _look_delay <= 0. or portrait_weight > 0.:
+		_scan = lerpf(_scan, glance, 1. - exp(-dt * 6.8))
 	_counter = lerpf(_counter, _bank, 1. - exp(-dt * (10. - 4. * mass)))
 	var beat := TAU * (_phase - _contact * 0.5)
 	# Keep the gait on the legs. Approaching an enemy at a run must
@@ -1257,22 +1279,25 @@ func animate(
 func _express(dt: float, attack: float, flinch: float, magic: bool, breath: float) -> void:
 	if not _eyes:
 		return
+	var previous := _blink_due
 	_blink_due -= dt
 	if _blink_due < -.205:
 		_blink_due = 3.4 + sin(_time * 1.913) * 1.07
 	var shut := smoothstep(0., .068, -_blink_due) * (1. - smoothstep(.082, .205, -_blink_due))
+	# A slow frame can straddle the entire closed part of a blink.
+	if previous > -.068 and _blink_due < -.082 and dt <= .205:
+		shut = 1.
 	var blink := maxf(fallen, maxf(shut, flinch * .82))
 	_focus = lerpf(_focus, clampf(attack + .68 * flinch + .21 * _move, 0., 1.), 1. - exp(-dt * 15.))
 	_eyes.set_blend_shape_value(0, blink)
 	# Focus moves only the brow and mouth. A blink should close the eye
 	# without releasing the jaw in the middle of a cast.
 	_eyes.set_blend_shape_value(1, _focus * (1. - fallen))
-	# Brief scans at rest. Eyes lead the head on turns and centre when aiming.
-	var beat := fposmod(_time, 7.41)
-	var scan := -.67 if beat > 1.42 and beat < 2.34 else 0.
-	if beat > 5.02 and beat < 5.71:
-		scan = .73
-	var target := clampf(_bank * 5.5 + scan * (1. - _move) * (1. - _guard), -.92, .92)
+	# As the neck catches up, rotate the eyes back toward the middle
+	# of the sockets. Reserve quiet eye contact for the close portrait.
+	var glance := lerpf(_look, portrait_yaw, portrait_weight)
+	var rest := (1. - _move) * (1. - _guard) * (1. - charge)
+	var target := clampf(_bank * 5.5 + (.91 * glance - .38 * _scan) * rest, -.92, .92)
 	_gaze = lerpf(_gaze, target * (1. - attack) * (1. - _work), 1. - exp(-dt * 25.))
 	_eyes.set_blend_shape_value(2, maxf(-_gaze, 0.) * (1. - blink))
 	_eyes.set_blend_shape_value(3, maxf(_gaze, 0.) * (1. - blink))

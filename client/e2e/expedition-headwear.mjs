@@ -56,6 +56,13 @@ try {
   });
   const page = await ctx.newPage();
   const issues = [];
+  page.on("requestfailed", (r) =>
+    console.log(
+      "Request failed",
+      new URL(r.url()).pathname,
+      r.failure()?.errorText,
+    ),
+  );
   page.on("pageerror", (e) => issues.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
@@ -85,6 +92,35 @@ try {
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival();
   await shot("ready");
+  if (process.argv.includes("--faces")) {
+    const roster = JSON.parse(
+      readFileSync(join(root, "shared/field_roster.json"), "utf8"),
+    );
+    const packs = JSON.parse(
+      readFileSync(join(build, "game/hero_index.json"), "utf8"),
+    );
+    for (const [i, { id }] of roster.entries()) {
+      const downloaded = packs[id]
+        ? page.waitForResponse(
+            (r) =>
+              r.url().endsWith("/packs/" + packs[id].hash + ".zip") && r.ok(),
+          )
+        : null;
+      await press(
+        (touch ? 74 : 101) + 112 * (i % 3),
+        196 + 111 * Math.floor(i / 3),
+      );
+      await downloaded;
+      await page.waitForTimeout(650);
+      await press(160, 110);
+      await shot(id + "-front");
+      await press(touch ? 782 : 831, 408);
+      await shot(id + "-profile");
+      await press(160, 110);
+    }
+    await press(101, 196);
+    await page.waitForTimeout(650);
+  }
   await press(160, 110);
   await shot("close");
   for (const style of styles) {
@@ -95,7 +131,21 @@ try {
   await shot("side");
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
   await shot("started");
-  // A final frame from the old document loses its body on navigation.
+  // Normal exit waits for the server to save and stop the old document's
+  // step requests. Keep abrupt navigation available for transport diagnostics.
+  if (!process.argv.includes("--abrupt")) {
+    // The origin story consumes the first key. Wait for a game tick
+    // so the Adventures shortcut is visible before pressing F8.
+    await page.keyboard.press("Enter");
+    await hero();
+    const saved = page.waitForResponse(
+      (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
+    );
+    await page.keyboard.press("F8");
+    assert.equal((await (await saved).json()).length, 9);
+    await shot("saved");
+  }
+  console.log("Reloading");
   await page.reload();
   await hero();
   await arrival();

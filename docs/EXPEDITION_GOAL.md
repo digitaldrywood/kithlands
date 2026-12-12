@@ -181,7 +181,7 @@ Improve:
 
 - [ ] Anatomy and proportions
 - [ ] Facial structure
-- [ ] Eyes, hair, beards and expressions
+- [ ] Eyes, hair, beards and expressions · [Gaze and blink timing](proofs/expedition-gaze-TsuN2Om5/README.md) checked for all nine playable rigs. Hair, facial expression range and enemy faces need further work.
 - [ ] Hands, feet and extremities
 - [ ] Skin, scales, bark, fur and other organic materials
 - [ ] Anatomically appropriate joints

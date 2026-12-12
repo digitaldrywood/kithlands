@@ -4,6 +4,20 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Head proportions and eye movement
+
+[Comparison and test instructions](proofs/expedition-gaze-TsuN2Om5/README.md).
+The packaged Mac walkthrough finished 14 shots on a disposable profile.
+Checked nine faces and turns in Chrome at 1280×720 and with emulated touch
+at 840×1020. Original desktop and touch sets under `client/tmp/` are
+`regalia-n8Uzt8` and `regalia-UZmD1F`. The normal save tests completed on
+`regalia-ZpzTTY` and `regalia-hTMsuv` after an earlier abrupt refresh
+showed a cancelled network request. Restored headwear matched both times.
+See `gaze-TsuN2Om5` for the studio results, Mac captures and diagnostic logs.
+The 36 appearance, 27 headwear, stride, knockdown, swim and support suites
+passed. Also passed `cd client && npm test && npm run build` and Prettier
+on the changed browser test.
+
 ## December 12 · Terrain relief
 
 [Matched sand and glass captures, timings and commands](proofs/expedition-relief-Iw40VgBu/README.md).

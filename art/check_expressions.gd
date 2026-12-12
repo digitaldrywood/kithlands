@@ -63,18 +63,40 @@ func _test_rig(id: String, code: String) -> bool:
 		if head.mesh.surface_get_material(i).resource_name in ["skin", "Obsidian"]:
 			var mat := head.get_active_material(i) as StandardMaterial3D
 			valid = valid and mat != null and mat.vertex_color_use_as_albedo
-	model.bones._time = 1.49
-	for frame in 19:
-		model.bones.animate(.015, 0., 0., false, false, true)
-	valid = valid and eyes.get_blend_shape_value(2) > .61 and hand.get_blend_shape_value(1) > .81
-	model.bones._time = 5.04
-	for frame in 18:
-		model.bones.animate(.015, 0., 0., false, false, true)
-	valid = valid and eyes.get_blend_shape_value(3) > .65 and eyes.get_blend_shape_value(2) < .01
+	# Drive the same target as an idle fixation. Watch both the lead
+	# and the release rather than relying on a particular clock phase.
+	var bones = model.bones
+	bones._blink_due = 3.
+	bones._look_due = 2.
+	bones._look = -1.
+	bones._look_delay = .096
+	for frame in 5:
+		bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and eyes.get_blend_shape_value(2) > .72 and is_zero_approx(bones._scan)
+	for frame in 20:
+		bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and bones._scan < -.8 and hand.get_blend_shape_value(1) > .81
+	valid = valid and eyes.get_blend_shape_value(2) > .5 and eyes.get_blend_shape_value(2) < .62
+	bones._look_due = 0.
+	for frame in 5:
+		bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and bones._scan < -.8 and eyes.get_blend_shape_value(2) < .05
+	bones.portrait_weight = 1.
+	bones.portrait_yaw = 1.
+	for frame in 24:
+		bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and eyes.get_blend_shape_value(3) > .53 and eyes.get_blend_shape_value(2) < .01
 	model.bones._blink_due = .01
 	for frame in 6:
 		model.bones.animate(.015, 0., 0., false, false, true)
 	valid = valid and eyes.get_blend_shape_value(0) > .91 and eyes.get_blend_shape_value(3) < .07
+	bones.portrait_weight = 0.
+	bones._look = 1.
+	bones.charge = 1.
+	for frame in 22:
+		bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and absf(bones._gaze) < .01
+	bones.charge = 0.
 	for frame in 32:
 		model.bones.animate(.015, 0., 1., false, true, true)
 	valid = valid and eyes.get_blend_shape_value(1) > .91 and hand.get_blend_shape_value(0) > .92
@@ -87,6 +109,18 @@ func _test_rig(id: String, code: String) -> bool:
 	for frame in 25:
 		model.bones.animate(.015, 0., 1., false, true, true)
 	valid = valid and hand.get_blend_shape_value(0) < .01 and hand.get_blend_shape_value(1) < .01
+	if code == "000000":
+		var shape: Vector3 = model.rig.scale * bones.get_bone_pose_scale(bones._ids.Cowl)
+		valid = valid and absf(shape.x / shape.y - 1.) < .1
+		for rate in [15, 20, 30, 60, 120]:
+			var dt := 1. / float(rate)
+			for start in 16:
+				bones._blink_due = dt * start / 16.
+				var peak := 0.
+				for frame in ceili(.21 / dt) + 1:
+					bones._express(dt, 0., 0., false, 0.)
+					peak = maxf(peak, eyes.get_blend_shape_value(0))
+				valid = valid and peak > .999
 	model.free()
 	return valid
 

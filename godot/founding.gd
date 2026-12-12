@@ -273,6 +273,13 @@ func _rotate(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if actor and visible:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
+		# The orthographic camera faces along -Z. Let a close portrait
+		# meet the viewer's eyes, then release the gaze for a profile.
+		var yaw := wrapf(-actor.rotation.y, -PI, PI)
+		actor.bones.portrait_yaw = clampf(yaw / .42, -1., 1.)
+		actor.bones.portrait_weight = (
+			smoothstep(1.4, 2.5, zoom) * (1. - smoothstep(.44, .91, absf(yaw)))
+		)
 		if zoom > 1.:
 			var goal := _focus() + _camera_offset()
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
