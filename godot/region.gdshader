@@ -352,9 +352,22 @@ void fragment(){
 			float trench=smoothstep(.19,1.95,-UV.y);
 			vec3 silt=ALBEDO*vec3(.94,.87,.79)*(.86+.12*light+.032*ripples);
 			vec3 shelf=vec3(.018,.108,.143)*(.42+fleck)*(1.-.7*cut);
+			// Strong currents expose the reef face. Accumulated pale coral
+			// fragments gather along the shallower edge of the cut.
+			vec4 face=texture(cleft,bed*.17+warp);
+			vec4 chips=texture(lithic,bed*1.32+warp*.24);
+			float outcrop=smoothstep(.49,.83,ridge+.35*(face.b-.8)-.31*UV.x);
+			float rubble=smoothstep(.12,.45,ridge)*(1.-outcrop)*(1.-trench);
+			float shell=rubble*smoothstep(.57,.86,chips.a+.34*(stain-.5));
+			shelf*=mix(1.,face.b*(.67+face.a),outcrop);
+			vec2 slope=mix((sand.rg-.5)*.44,(face.rg-.5)*1.42,outcrop);
+			slope+=(chips.rg-.5)*rubble*.84;
+			NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
+			AO*=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble);
+			ROUGHNESS=mix(.84,face.a,outcrop);
 			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
-			NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(sand.r-.5,0.,sand.g-.5,0.)).xyz*.44);
+			ALBEDO=mix(ALBEDO,vec3(.57,.29,.19)*chips.b,shell*.68);
 			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78);
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);

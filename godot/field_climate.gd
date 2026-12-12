@@ -105,8 +105,24 @@ func update(
 			fade.tween_callback(layer.stop)
 
 
+# Measure water beyond the party instead of from the lens. Pulling the
+# camera back for combat should not bury the selected hero in haze.
+func water_depth(distance: float) -> void:
+	if active != "fenn":
+		return
+	var sky: Environment = environment.sky
+	var start := maxf(.2, distance - 2.5)
+	if absf(sky.fog_depth_begin - start) > .025:
+		sky.fog_depth_begin = start
+		sky.fog_depth_end = start + 15.5
+
+
 func change() -> void:
 	environment.set_look(environment.current)
+	var sky: Environment = environment.sky
+	sky.fog_mode = Environment.FOG_MODE_DEPTH if active == "fenn" else Environment.FOG_MODE_EXPONENTIAL
+	if active == "fenn":
+		sky.fog_depth_curve = 1.18
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
 	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(active, Vector3.RIGHT))
 	var flecks: CPUParticles3D = environment.motes
@@ -125,7 +141,7 @@ func change() -> void:
 		environment.sky.ambient_light_energy *= 1.22
 	environment.sky.fog_light_color = Color(palette[2])
 	environment.horizon(Color(palette[2]), Color(palette[1]).darkened(.53), Color(palette[0]))
-	environment.sky.fog_density = palette[5]
+	environment.sky.fog_density = .89 if active == "fenn" else palette[5]
 	flecks.show()
 	flecks.color = Color(palette[3])
 	if active == "vara":

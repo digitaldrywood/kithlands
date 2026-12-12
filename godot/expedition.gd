@@ -831,12 +831,16 @@ func _process(dt: float) -> void:
 			if lift > 0.:
 				camera.position.y += lift / step
 	camera.look_at(focus)
-	portrait_fill.visible = booted and close > .1
+	if booted:
+		climate.water_depth(camera.position.distance_to(focus))
+	# Skylight reaches the camera-facing side of a diver even at combat zoom.
+	var bounce := .93 if climate.active == "fenn" else 0.
+	portrait_fill.visible = booted and (close > .1 or bounce > 0.)
 	if portrait_fill.visible:
 		var side := camera.global_basis.x
 		var front := camera.global_basis.z
 		portrait_fill.position = center + front * 1.35 - side * .62 + Vector3.UP * 1.72
-		portrait_fill.light_energy = close * 1.38
+		portrait_fill.light_energy = maxf(bounce, close * 1.38)
 	if OS.has_feature("android") and booted and get_viewport().disable_3d:
 		get_viewport().disable_3d = false
 		# A first shader compile may outlast the request timeout. Let this

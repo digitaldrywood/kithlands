@@ -14,5 +14,5 @@ void fragment(){
 	float v=smoothstep(.01,.22,UV.y)*(1.-smoothstep(.58,.94,UV.y));
 	float camera=smoothstep(1.4,4.9,-VERTEX.z)*(1.-smoothstep(15.,21.,-VERTEX.z));
 	ALBEDO=vec3(.43,.93,.92);
-	ALPHA=light*slits*u*v*camera*(OUTPUT_IS_SRGB?.13:.19);
+	ALPHA=light*slits*u*v*camera*(OUTPUT_IS_SRGB?.235:.19);
 }

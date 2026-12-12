@@ -73,13 +73,13 @@ FIRST BENCHMARK — GLASSHOUSE HOLLOW
 Create a breathtaking aquatic fantasy environment featuring:
 
 - [x] Detailed underwater terrain
-- [ ] Procedurally blended sand, rock, coral and sediment
+- [x] Procedurally blended sand, rock, coral and sediment
 - [x] Animated water caustics
 - [x] Bioluminescent vegetation
 - [x] Schools of moving fish
 - [x] Floating organic particles
 - [x] Light shafts penetrating the water
-- [ ] Atmospheric depth and underwater scattering
+- [x] Atmospheric depth and underwater scattering
 - [x] Flowing aquatic vegetation
 - [ ] Ancient submerged architecture
 - [ ] Glowing magical artifacts

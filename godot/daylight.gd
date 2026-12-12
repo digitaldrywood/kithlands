@@ -119,6 +119,8 @@ func render(
 	)
 	env.sky.fog_light_color = fog.lerp(haze, dim)
 	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
+	if zone == "fenn":
+		env.sky.fog_density = .98 if front == "Swell" else .89
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
 	env.backdrop.set_shader_parameter("starlight", night * (1. - dim * 2.5))
 	env.mist.visible = zone == "" and front in ["Mist", "Rain"]
