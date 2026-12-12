@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -16,7 +17,6 @@ uniform bool ground;
 uniform bool pool;
 uniform bool lava;
 uniform bool reef;
-uniform vec3 subject;
 varying vec3 position;
 varying vec3 axis;
 void vertex(){
@@ -33,14 +33,7 @@ void vertex(){
 	}
 }
 void fragment(){
-	// Cut a soft-edged aperture through scenery between the camera and party.
-	if(!ground && position.y>0.25){
-		vec3 local = (VIEW_MATRIX*vec4(position-subject,0.0)).xyz;
-		float r = length((local.xy-vec2(0.0,0.65))*vec2(0.78,1.0));
-		float cover = (1.0-smoothstep(1.12,1.68,r))*smoothstep(0.35,1.5,local.z);
-		float h = fract(52.982*fract(dot(FRAGCOORD.xy,vec2(0.06711,0.00583))));
-		if (cover>h) discard;
-	}
+	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	float stain = texture(grain,p*0.25).r;
 	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;

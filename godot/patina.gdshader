@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://sightline.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -18,6 +19,7 @@ void vertex(){
 	}
 }
 void fragment(){
+	if(cuts_view(world,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec3 n = abs(face);
 	vec2 p = n.y>max(n.x,n.z) ? local.xz : vec2(n.x>n.z?local.z:local.x,local.y);
 	float patchiness = texture(grain,p*0.31).r;

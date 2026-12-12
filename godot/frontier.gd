@@ -152,8 +152,6 @@ func follow(point: Vector3) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
-	for material in materials.values():
-		material.set_shader_parameter("subject", point)
 	var saved: Array = _progress.get("rescued", [])
 	var escort: String = (
 		str(saved.back())

@@ -462,8 +462,6 @@ func follow(point: Vector3) -> void:
 		if is_instance_valid(_workshop):
 			_workshop.follow(point)
 		_sky.motes.visible = not indoors()
-	for material in materials.values():
-		material.set_shader_parameter("subject", point)
 
 	var t := Time.get_ticks_msec() * 0.001
 	for wheel in millwheels:

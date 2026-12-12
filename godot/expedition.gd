@@ -83,6 +83,7 @@ func _ready() -> void:
 	lamp.omni_range = 2.5
 	add_child(weather)
 	weather.setup(mill, camera, true)
+	weather.fit_camp(camp)
 	add_child(climate)
 	climate.setup(weather)
 	add_child(feedback)
@@ -665,8 +666,7 @@ func _process(dt: float) -> void:
 		frontier.follow(center)
 		wilderness.follow(center)
 	weather.motes.position = center + Vector3.UP
-	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
-	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)
+	weather.track(state, actors)
 	# Keep the same compass heading as the camera lowers to eye level.
 	var fighting: bool = state.get("combat", false) and not shelf.settings.values.motion
 	# At portrait distance the rear rank can fill the frame. Ease back for

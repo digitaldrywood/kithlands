@@ -153,8 +153,6 @@ func follow(point: Vector3) -> void:
 	if _sunwash:
 		_sunwash.follow(point, _progress)
 	residents.report = _progress.get("sky", {})
-	for material in materials.values():
-		material.set_shader_parameter("subject", point)
 	residents.follow(point, _weather.current == 2)
 	_stream(p)
 

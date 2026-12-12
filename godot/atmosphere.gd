@@ -177,3 +177,49 @@ func horizon(low: Color, high: Color, mist_color: Color) -> void:
 	backdrop.set_shader_parameter("horizon", low)
 	backdrop.set_shader_parameter("zenith", high)
 	backdrop.set_shader_parameter("haze", mist_color)
+
+
+# Retain the stall's individual imported brass, oak, canvas and lamp finishes.
+func fit_camp(stall: Node3D) -> void:
+	for mesh: MeshInstance3D in stall.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if source == null:
+				continue
+			var surface := ShaderMaterial.new()
+			surface.shader = preload("res://camp_surface.gdshader")
+			surface.set_shader_parameter("dyed", source.vertex_color_use_as_albedo)
+			surface.set_shader_parameter("paint", source.albedo_color)
+			surface.set_shader_parameter("metal", source.metallic)
+			surface.set_shader_parameter("rough", source.roughness)
+			var glow := (
+				source.emission * source.emission_energy_multiplier
+				if source.emission_enabled
+				else Color.BLACK
+			)
+			surface.set_shader_parameter("glow", Vector3(glow.r, glow.g, glow.b))
+			mesh.set_surface_override_material(i, surface)
+
+
+# Update four vectors once per frame, including during a formation change.
+# Streamed materials, one-off duplicates and MultiMeshes read the same state.
+func track(state: Dictionary, actors: Dictionary) -> void:
+	var party: Array = state.get("party", [])
+	var first := int(state.get("leader", 0))
+	var keys := [&"field_lead", &"field_second", &"field_third"]
+	for i in keys.size():
+		var actor: Node3D = (
+			actors.get(party[(i + first) % party.size()].id) if i < party.size() else null
+		)
+		var ray := Vector4.ZERO
+		if is_instance_valid(actor) and actor.visible:
+			var point := actor.position
+			ray = Vector4(point.x, point.y + 1.02, point.z, 1.26 if i == 0 else 1.09)
+		RenderingServer.global_shader_parameter_set(keys[i], ray)
+	var target = actors.get(state.get("target", ""))
+	var mark := Vector4.ZERO
+	if is_instance_valid(target) and target.visible and not target.down:
+		var point: Vector3 = target.position
+		var height := clampf(target.anchor_height * .46, .55, 1.84)
+		mark = Vector4(point.x, point.y + height, point.z, clampf(height * 1.23, 1.12, 2.18))
+	RenderingServer.global_shader_parameter_set(&"field_mark", mark)

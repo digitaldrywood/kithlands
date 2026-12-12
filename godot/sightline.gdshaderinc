@@ -1,0 +1,36 @@
+// World-space sight cones shared by streamed scenery and the original mill.
+// The four centres carry radii in metres. Zero means no actor in that slot.
+global uniform vec4 field_lead;
+global uniform vec4 field_second;
+global uniform vec4 field_third;
+global uniform vec4 field_mark;
+
+float sight_cone(vec3 eye, vec3 ray, vec4 subject){
+	if(subject.w<=0.) return 0.;
+	vec3 line=subject.xyz-eye;
+	float squared=dot(line,line);
+	float along=dot(ray,line);
+	if(along<=0. || along>=squared) return 0.;
+	float t=along/max(.001,squared);
+	vec3 offset=ray-t*line;
+	float width=subject.w*(.31+.84*t);
+	float distance2=dot(offset,offset)/(width*width);
+	return (1.-smoothstep(.60,1.68,distance2))*(1.-smoothstep(.959,.999,t));
+}
+
+bool cuts_view(vec3 p, vec3 eye, vec2 pixel, mat4 projection){
+	// Leave the floor and bridge decking intact, and never perforate the
+	// directional light's orthographic shadow map.
+	if(p.y<.18 || projection[3][3]>.5 || (field_lead.w+field_second.w+field_third.w)<=0.) return false;
+	vec3 ray=p-eye;
+	// A camera inside a wall needs a clear near plane. Fade only surfaces
+	// close to the eye, leaving distant sections of that mesh untouched.
+	float amount=1.-smoothstep(1.44,6.25,dot(ray,ray));
+	amount=max(amount,sight_cone(eye,ray,field_lead));
+	amount=max(amount,sight_cone(eye,ray,field_second));
+	amount=max(amount,sight_cone(eye,ray,field_third));
+	amount=max(amount,sight_cone(eye,ray,field_mark));
+	if(amount<=0.) return false;
+	float pattern=fract(52.982*fract(dot(pixel,vec2(.06711,.00583))));
+	return amount*smoothstep(.18,.36,p.y)>pattern;
+}
