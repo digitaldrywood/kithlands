@@ -8,6 +8,7 @@ const LAVA := -.244
 
 
 static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array) -> void:
+	preload("res://caldera_plaza.gd").pave(region, chapter)
 	var obstacles := PackedVector2Array()
 	for key in region.batches:
 		if key[0] in ["Basalt", "Caldera", "Cinder", "Kiln", "MotherTree"]:

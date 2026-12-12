@@ -1,0 +1,200 @@
+extends "res://wild_carving.gd"
+## The orchard dries its harvest over a buried kiln. A firebrick wheel and
+## three cool flagstone aprons join the actual bridge ends. The bronze grilles,
+## seed mosaic and stonework are flush with the server's walking plane.
+const PAVERS := ["52515b", "564a50", "454553", "4d4c55", "504547"]
+const HEARTH := ["854a35", "713a30", "663a36", "91523b", "774437"]
+const RIM := "b67946"
+const BRASS := "dfa85a"
+const IRON := "312733"
+const COAL := "241d28"
+const EDGE := 4.38
+var fire: RefCounted
+
+
+static func pave(region: Node3D, chapter: Dictionary) -> void:
+	for room in chapter.rooms:
+		if room.key not in ["room_2", "refuge"]:
+			continue
+		var court := new("seeds-" + room.key)
+		court._build(region, room.rect.get_center(), chapter.rooms, room.key == "refuge")
+
+
+func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
+	fire = preload("res://wild_carving.gd").new("embers")
+	# Preserve the nursery's baskets and irrigation furrows. Its smaller
+	# seal leads to the first bridge, then repeats at the full-size kiln.
+	var scale := .64 if small else 1.
+	# The nursery's original irrigation inlay reaches 10 mm above grade.
+	# Bed the new cap above it to avoid glittering slivers on the copper.
+	var mid := Vector3(place.x, .014 if small else 0., place.y)
+	for room in rooms:
+		var lane: Rect2 = room.rect
+		if not room.key.begins_with("path_") or not lane.grow(.01).has_point(place):
+			continue
+		var offset := lane.get_center() - place
+		var sections := ceilf((maxf(lane.size.x, lane.size.y) - 14.) / 3.)
+		var end := offset.length() - sections * 1.5
+		var u := Vector3(offset.x, 0., offset.y).normalized()
+		_apron(u, end, scale)
+		if not small and u.x:
+			# Pair the existing stone shoulders with orchard seed lamps.
+			for side: float in [-1., 1.]:
+				var stem := u * 8.12 + Z * 3.21 * side
+				var world := place + Vector2(stem.x, stem.z)
+				if region.distance_to_floor(world, rooms) >= .67:
+					_lantern(stem)
+	_wheel(scale)
+	var paving := MeshInstance3D.new()
+	paving.name = "OrchardKiln"
+	paving.mesh = finish()
+	paving.material_override = region.materials.Rock
+	paving.position = mid
+	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	paving.visibility_range_end = 36.
+	region._scenery(paving)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color("a5380c")
+	glow.emission_enabled = true
+	glow.emission = Color("ff6019")
+	glow.emission_energy_multiplier = 2.24
+	var slots := MeshInstance3D.new()
+	slots.name = "KilnHeat"
+	slots.mesh = fire.finish()
+	slots.material_override = glow
+	slots.position = mid
+	slots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	slots.visibility_range_end = 28.
+	region._scenery(slots)
+	if not small:
+		for s: float in [-1., 1.]:
+			region.lamp(place.x + 2.46 * s, place.y - 2.46, Color("ff7329"), 1.26, .53)
+
+
+func _ray(a: float) -> Vector3:
+	return Vector3(cos(a), 0., sin(a))
+
+
+func _ring(radius: float, edge: float, high: float, paint_key: String, count := 96) -> void:
+	for i in count:
+		var u := _ray(TAU * i / count)
+		var v := _ray(TAU * (i + 1) / count)
+		var p := Y * high
+		quad(p + u * radius, p + u * edge, p + v * edge, p + v * radius, paint_key)
+
+
+func _fan(radius: float, edge: float, count: int, colors: Array, phase := 0.) -> void:
+	# Each voussoir has its own chipped edge and a recessed mortar line.
+	for i in count:
+		var u := _ray(TAU * (i + phase) / count + .003)
+		var v := _ray(TAU * (i + 1 + phase) / count - .003)
+		_stone(u * radius, u * edge, v * edge, v * radius, colors[rng.randi() % colors.size()])
+
+
+func _stone(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: String) -> void:
+	var middle := (a + b + c + d) * .25
+	var corners := [a, b, c, d]
+	var cap := PackedVector3Array()
+	for point: Vector3 in corners:
+		cap.append(point.lerp(middle, rng.randf_range(.046, .094)) + Y * .006)
+	for i in 4:
+		quad(corners[i - 1], corners[i], cap[i], cap[i - 1], tint)
+	quad(cap[0], cap[1], cap[2], cap[3], tint)
+
+
+func _apron(u: Vector3, end: float, scale: float) -> void:
+	var v := u.cross(Y)
+	var rows := 5 if scale < 1. else 3
+	var radius := EDGE * scale
+	# Inner edge follows the circle. Reverse the splay gradually, ending
+	# on the five existing metre courses without disturbing their brass.
+	for i in rows:
+		for j in range(-2, 3):
+			var tile := PackedVector3Array()
+			for offset: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+				var t := (i + offset.x) / rows
+				var x := j + offset.y - .5
+				var side := x * lerpf(.84 if scale < 1. else 1.14, 1., t)
+				var near := sqrt(maxf(.0, radius * radius - side * side))
+				tile.append(u * lerpf(near, end, t) + v * side)
+			_stone(tile[0], tile[1], tile[2], tile[3], PAVERS[rng.randi() % PAVERS.size()])
+	# Set the bridge into a transverse iron sill with brass anchors.
+	var sill := u * (end - .12) + Y * .011
+	var ext := v * 2.5
+	var lip := u * .114
+	quad(sill - lip - ext, sill + lip - ext, sill + lip + ext, sill - lip + ext, IRON)
+	for slot in range(-2, 3):
+		var pin := sill + v * slot + Y * .003
+		quad(pin - u * .08, pin - v * .14, pin + u * .08, pin + v * .14, BRASS)
+	for side: float in [-1., 1.]:
+		for slot: float in [.59, 1.59, 2.42]:
+			var x := slot * (.84 if scale < 1. else 1.14)
+			var p := u * sqrt(radius * radius - x * x) + v * x * side + Y * .009
+			var q := u * end + v * slot * side + Y * .009
+			var w := v * (.042 if slot > 2. else .013)
+			quad(p - w, q - w, q + w, p + w, RIM)
+
+
+func _wheel(s: float) -> void:
+	# Quiet inner disk leaves a party's selection ring and cast tells clear.
+	_ring(0., EDGE * s, -.005, COAL)
+	_fan(.08 * s, 1.18 * s, 12, PAVERS)
+	_fan(1.19 * s, 2.31 * s, 24, HEARTH)
+	_fan(2.35 * s, 2.94 * s, 32, PAVERS, .5)
+	_fan(2.97 * s, 3.85 * s, 40, PAVERS)
+	_fan(3.88 * s, 4.36 * s, 48, HEARTH, .5)
+	for r: float in [1.15, 2.29, 2.92, 3.83, 4.31]:
+		_ring(r * s, (r + .068) * s, .009, RIM)
+	for i in 8:
+		var u := _ray(i * PI * .25)
+		var v := u.cross(Y)
+		var p := u * 1.28 * s + Y * .011
+		var q := p + (u * .46 - v * .21) * s
+		var r := p + (u * .93 + v * .12) * s
+		var tip := p + (u * .40 + v * .24) * s
+		var rib := p + u * .44 * s
+		quad(p, q, r, rib, BRASS)
+		quad(p, rib, r, tip, RIM)
+		# Narrow turning leaves flank each copper seed.
+		for side: float in [-1., 1.]:
+			var a := p + (u * .24 + v * side * .27) * s
+			var b := p + (u * .55 + v * side * .41) * s
+			var c := p + (u * .86 + v * side * .61) * s
+			quad(a, b - v * .091 * s, c, b + v * .094 * s, RIM)
+		if i % 2:
+			_grate(u, v, s)
+
+
+func _grate(u: Vector3, v: Vector3, s: float) -> void:
+	var p := u * 3.39 * s + Y * .011
+	var x := u * .34 * s
+	var z := v * .71 * s
+	var dx := x * 1.08
+	var dz := z * 1.045
+	var b := p - Y * .002
+	quad(b - dx - dz, b + dx - dz, b + dx + dz, b - dx + dz, RIM)
+	quad(p - x - z, p + x - z, p + x + z, p - x + z, IRON)
+	for i in range(-4, 5):
+		var c := p + v * i * .143 * s + Y * .002
+		var w := v * .026 * s
+		var reach := x * (1. - absf(i) * .08) * .89
+		fire.quad(c - reach - w, c + reach - w, c + reach + w, c - reach + w, BRASS)
+
+
+func _lantern(at: Vector3) -> void:
+	var foot := at + Y * .78
+	var cup := at + Y * 1.4
+	var rim := cup + Y * .24
+	var throat := cup + Y * .62
+	beam(foot, cup, .166, IRON, .115, 8)
+	beam(foot, foot + Y * .112, .228, RIM, .184, 8)
+	beam(cup - Y * .125, cup, .151, BRASS, .23, 8)
+	beam(cup, cup + Y * .086, .261, IRON, .244, 8)
+	fire.beam(cup + Y * .074, rim, .183, BRASS, .228, 8)
+	fire.beam(rim, throat, .228, BRASS, .022, 8)
+	for i in 6:
+		var u := _ray(i * TAU / 6.)
+		var knuckle := rim + u * .25
+		beam(cup + u * .212, knuckle, .035, RIM, .035, 4)
+		beam(knuckle, throat + u * .054, .036, IRON, .018, 4)
+	beam(throat - Y * .077, throat + Y * .11, .113, BRASS, .01, 7)
