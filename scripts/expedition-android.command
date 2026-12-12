@@ -2,7 +2,10 @@
 # Open a running local expedition on one already authorized USB tablet.
 # Do not expose a save service on the LAN or install anything on the device.
 set -euo pipefail
-export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools"
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$HOME/Android/Sdk/platform-tools"
+if [[ -n "${ANDROID_HOME:-}" ]]; then
+  export PATH="$ANDROID_HOME/platform-tools:$PATH"
+fi
 port="${FIELD_PORT:-18772}"
 if [[ ! "$port" =~ ^[1-9][0-9]{0,4}$ ]] || ((port > 65535)); then
   echo "Set FIELD_PORT to the web server's port." >&2

@@ -59,6 +59,8 @@ func prop(file: String, point := Vector3.ZERO) -> Node3D:
 func _ready() -> void:
 	camera.fov = 37
 	if OS.has_feature("web") or OS.has_feature("mobile"):
+		# The creator has its own lit viewport. Do not draw the valley underneath.
+		get_viewport().disable_3d = true
 		camera.far = 42.0
 		get_viewport().mesh_lod_threshold = 2.0
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
@@ -327,6 +329,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 
 
 func setup_world(data: Dictionary) -> void:
+	get_viewport().disable_3d = false
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]

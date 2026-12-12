@@ -5,8 +5,9 @@ extends RefCounted
 static func setup(host: Node, figures: SubViewport, camera: Camera3D) -> void:
 	figures.transparent_bg = true
 	figures.own_world_3d = true
-	figures.size = Vector2i(640, 640)
-	figures.msaa_3d = Viewport.MSAA_2X
+	var tablet := OS.has_feature("web") and DisplayServer.is_touchscreen_available()
+	figures.size = Vector2i.ONE * (480 if tablet else 640)
+	figures.msaa_3d = Viewport.MSAA_DISABLED if tablet else Viewport.MSAA_2X
 	figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(figures)
 	figures.add_child(camera)
