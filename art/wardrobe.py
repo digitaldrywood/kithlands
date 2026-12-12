@@ -15,6 +15,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
 import wardrobe_trims as trims
+import regional_cuts
 
 from forge_heroes import (
     MATERIAL,
@@ -100,7 +101,14 @@ class Garment(Part):
         self.repeats = 0
 
     def face(self, c, *points):
-        self.fittings.append(self.cut)
+        # Keep the colour masks independent of occlusion and the equipment bits.
+        dye = 0
+        if self.name == "ClothCoat":
+            if c in (teal, hem, "244845"):
+                dye = 1
+            elif c == linen:
+                dye = 2
+        self.fittings.append((self.cut, dye))
         super().face(c, *points)
         if c == mail:
             self.groups[-1] = "ringmail"
@@ -150,12 +158,12 @@ class Garment(Part):
     def build(self):
         super().build()
         self.occlusion()
-        if any(self.fittings):
+        if any(cut for cut, _ in self.fittings):
             mesh = self.obj.data
             tag = mesh.uv_layers.new(name="Fittings")
-            for poly, cut in zip(mesh.polygons, self.fittings, strict=True):
+            for poly, (cut, dye) in zip(mesh.polygons, self.fittings, strict=True):
                 for loop in poly.loop_indices:
-                    tag.data[loop].uv = (cut, 0.0)
+                    tag.data[loop].uv = (cut, 1.0 - dye)
             mesh.uv_layers.active_index = 0
         if not self.chain:
             return
@@ -198,6 +206,7 @@ def fasten(o, x, y, z, size=0.009):
 
 
 def robe(o):
+    o.cut = 8  # Lining replaced by regional cuts. Keep it under equipped aprons.
     # Pleats narrow above the waist and ease towards the hem. Shadow the
     # recessed valleys with vertex tints so the folds read at field distance.
     skirt = [
@@ -808,6 +817,7 @@ for kind in ("Cloth", "Leather", "Mail", "Plate"):
     tunic(kind)
     sleeve(kind, "Left", -1)
     sleeve(kind, "Right", 1)
+regional_cuts.make(Garment)
 for part in parts:
     part.build()
 bpy.ops.export_scene.gltf(

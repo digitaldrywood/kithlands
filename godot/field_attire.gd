@@ -224,8 +224,9 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	var armor: String = equipped.get("armor", "")
 	_costume.specialize(title, armor, equipment.has("shoulders"))
 	var cut := _costume.coverage(equipment)
-	if armor != _armor or _bolt.is_empty() or cut != _costume.cut:
-		_costume.dress(armor, _slim, cut)
+	var hem := _costume.hemline(title, armor, cut)
+	if armor != _armor or _bolt.is_empty() or cut != _costume.cut or hem != _costume.skirt:
+		_costume.dress(armor, _slim, cut, hem)
 	var depth: float = SMITH.CHEST.get(armor, .18)
 	var coat: Node3D = _costume.pieces.Coat
 	# The inset shield sits on the same side as the raised lapel seam.
@@ -258,7 +259,7 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 # Keep the imported cloth, hide and steel textures. Local overrides prevent
 # one hero's equipment from recoloring the wardrobe shared by all actors.
 func _finish_materials(armor: String, chest: Dictionary) -> void:
-	var key := [armor, _costume.cut, chest.get("set_name", ""), chest.get("rarity", "")]
+	var key := [armor, _costume.cut, _costume.skirt, chest.get("set_name", ""), chest.get("rarity", "")]
 	if _bolt == key:
 		return
 	_bolt = key

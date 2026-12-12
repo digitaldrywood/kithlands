@@ -5,6 +5,40 @@ const ACTOR := preload("res://field_actor.gd")
 const FINISH := preload("res://field_finish.gd")
 var failed := false
 var counts := {}
+var hems := {}
+
+
+func _outlines(actor, card: Dictionary) -> void:
+	var costume = actor.attire._costume
+	if card.starter_armor != "Cloth" and card.hero_id != "kest":
+		return
+	var name := "%s/%s" % [card.hero_id, card.title]
+	var shape: Mesh = costume.pieces.Coat.mesh
+	# Compare positions, ignoring colours, held items and shoulder accessories.
+	var outline := hash(shape.get_faces())
+	if hems.has(outline):
+		_fail("Duplicate hem on " + name + " and " + hems[outline])
+	hems[outline] = name
+	if card.hero_id in ["alden", "fenn"]:
+		return
+	if costume.skirt.is_empty():
+		_fail("Missing regional garment on " + name)
+	for slot in ["legs", "waist"]:
+		var item := {
+			"id": "tailor_" + slot, "slot": slot, "role": card.role,
+			"equipped": true, "rarity": "common", "armor_type": card.starter_armor,
+		}
+		actor.attire.refresh([item], card.role, card.title, card)
+		if costume.skirt.is_empty() != (slot == "legs"):
+			_fail("Incorrect coverage on " + name + " " + slot)
+		actor.attire.refresh([], card.role, card.title, card)
+		if costume.pieces.Coat.mesh != shape:
+			_fail("Changing " + slot + " failed to restore " + name)
+
+
+func _fail(message: String) -> void:
+	failed = true
+	push_error(message)
 
 
 func _initialize() -> void:
@@ -69,11 +103,13 @@ func _run() -> void:
 			actor.attire.refresh([], card.role, card.title, card)
 			for part in actor.attire._costume.pieces.values():
 				_check(part, part.name == "Coat")
+			_outlines(actor, card)
 			kits += 1
 		actor.free()
 	for kind in ["cloth", "leather", "steel", "ringmail", "skin", "Obsidian"]:
 		if not counts.has(kind):
 			failed = true
 			push_error("No finished surfaces tested for " + kind)
+	print("Distinct robe and Skyrill meshes: ", hems.size())
 	print("Inspected %d starter outfits: %s" % [kits, counts])
 	quit(1 if failed else 0)

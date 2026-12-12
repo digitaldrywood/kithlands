@@ -2,6 +2,14 @@ extends RefCounted
 ## Preserve all joint transforms while swapping the mesh on each animated pivot.
 const OUTFITS := preload("res://assets/wardrobe.glb")
 const APPRENTICE := preload("res://assets/career_mantles.glb")
+# UV2.y on a robe identifies the dyed stole and linen. Preserve the
+# original creases, edge wear and occlusion when matching the skirt.
+const BOLTS := {
+	"Ashfall": [Color("682028"), Color("ad6043")],
+	"Highland": [Color("493151"), Color("947891")],
+	"Foundry": [Color("4f2d26"), Color("a4744e")],
+	"Glade": [Color("386359"), Color("b4cdb6")],
+}
 static var shapes := {}
 static var caps := {}
 var trims: Array[MeshInstance3D] = []
@@ -9,6 +17,8 @@ var original := {}
 var pieces := {}
 var mantle: Node3D
 var cut := 0
+var origin := ""
+var skirt := ""
 
 
 func bind(root: MeshInstance3D) -> void:
@@ -29,6 +39,7 @@ func bind(root: MeshInstance3D) -> void:
 				preload("res://field_finish.gd").detail(source, source.resource_name)
 			caps[str(part.name)] = part.mesh
 		rack.free()
+	origin = root.get_parent().scene_file_path.get_file().get_basename()
 	mantle = root.get_node("Mantle")
 	var shoulder: Vector3 = root.get_node("GloveR").position
 	var width := clampf(absf(shoulder.x) / .26, .81, 1.32)
@@ -70,7 +81,20 @@ static func coverage(equipped: Dictionary) -> int:
 	)
 
 
-func dress(fabric: String, swimmer: bool, cuts := 0) -> void:
+# A real leg piece supplies its own silhouette and an apron needs its
+# standard, matching lining. Shoulders, chest and belt remain independent.
+func hemline(title: String, fabric: String, cuts: int) -> String:
+	if cuts & 4:
+		return ""
+	if fabric == "Leather" and origin == "kest":
+		return {"Pine Hunter": "Falconer", "Frostblade": "Icewing", "Fen Druid": "Reedwing"}.get(title, "")
+	if fabric == "Cloth":
+		return {"mira": "Glade", "rook": "Ashfall", "sol": "Highland", "brin": "Foundry"}.get(origin, "")
+	return ""
+
+
+func dress(fabric: String, swimmer: bool, cuts := 0, hem := "") -> void:
+	skirt = hem
 	cut = cuts
 	var active := shapes.has(fabric + "Coat")
 	for joint in original:
@@ -79,14 +103,16 @@ func dress(fabric: String, swimmer: bool, cuts := 0) -> void:
 	for label in pieces:
 		var piece: MeshInstance3D = pieces[label]
 		piece.mesh = shapes.get(fabric + label)
-		if label == "Coat" and active and (swimmer or cut):
-			piece.mesh = _pattern(fabric, piece.mesh, swimmer, cut)
+		if label == "Coat" and active and (swimmer or cut or skirt):
+			piece.mesh = _pattern(fabric, piece.mesh, swimmer, cut, skirt)
 
 
 # Only shorten the fabric below the sash. A whole-coat scale moves the
 # neckline, squeezes clasps and leaves the crest hovering above the chest.
-static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int) -> Mesh:
-	var key := "%s/%d/%d" % [fabric, int(swimmer), mask]
+static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int, hem := "") -> Mesh:
+	var key := "%s/%d/%d/%s" % [fabric, int(swimmer), mask, hem]
+	if hem and fabric == "Cloth":
+		mask |= 4 | 8  # Replace both the stole ends and pleated lining.
 	if shapes.has(key):
 		return shapes[key]
 	var result := ArrayMesh.new()
@@ -95,6 +121,15 @@ static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int) -> 
 		var surface := source.surface_get_arrays(i)
 		if mask and surface[Mesh.ARRAY_TEX_UV2] != null:
 			var tags: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
+			if BOLTS.has(hem) and source.surface_get_material(i).resource_name == "cloth":
+				var fibers: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+				for v in tags.size():
+					var dye := roundi(tags[v].y)
+					if dye in [1, 2]:
+						var cloth: Color = BOLTS[hem][dye - 1]
+						var value := fibers[v].g / (.154 if dye == 1 else .69)
+						fibers[v] = Color(cloth.srgb_to_linear() * value, 1.)
+				surface[Mesh.ARRAY_COLOR] = fibers
 			var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
 			var keep := PackedInt32Array()
 			for j in range(0, indices.size(), 3):
@@ -116,5 +151,10 @@ static func _pattern(fabric: String, source: Mesh, swimmer: bool, mask: int) -> 
 		surface[Mesh.ARRAY_NORMAL] = normals
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(i))
+	if hem:
+		var panels: Mesh = shapes[hem]
+		for i in panels.get_surface_count():
+			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, panels.surface_get_arrays(i))
+			result.surface_set_material(result.get_surface_count() - 1, panels.surface_get_material(i))
 	shapes[key] = result
 	return result
