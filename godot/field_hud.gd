@@ -98,6 +98,7 @@ const PORTRAITS := {
 }
 const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
+var panels := preload("res://field_panels.gd").new()
 var hotkeys: Array[Button] = []
 var bar_start := 0.0
 var members: Array[PARTY_FRAME] = []
@@ -602,25 +603,11 @@ func _process(delta: float) -> void:
 
 
 func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
-	var a := r.position
-	var b := r.end
-	var p := PackedVector2Array(
-		[
-			a + Vector2(cut, 0),
-			Vector2(b.x - cut, a.y),
-			Vector2(b.x, a.y + cut),
-			b - Vector2(0, cut),
-			b - Vector2(cut, 0),
-			Vector2(a.x + cut, b.y),
-			Vector2(a.x, b.y - cut),
-			a + Vector2(0, cut),
-			a + Vector2(cut, 0)
-		]
-	)
-	sheet.draw_colored_polygon(p, Color(bg, 1.0) if high_contrast else bg)
-	sheet.draw_polyline(p, DARK, 4.0, true)
-	sheet.draw_polyline(p, GOLD if high_contrast and edge == BRASS else edge, 1.35, true)
-	sheet.draw_line(p[0] + Vector2(0, 2), p[1] + Vector2(0, 2), Color("ffdf9738"), 1)
+	if high_contrast:
+		bg.a = 1.0
+		if edge == BRASS:
+			edge = GOLD
+	panels.draw(sheet, r, edge, bg, int(cut))
 
 
 func _text(
