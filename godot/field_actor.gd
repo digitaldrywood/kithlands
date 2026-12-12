@@ -50,6 +50,7 @@ var _cast_light: OmniLight3D
 var warning: MeshInstance3D
 var _surge: MeshInstance3D
 var _livery := ""
+var _marked := false
 var _identity := ""
 var _battle_stage := 1
 var _stride := preload("res://field_stride.gd").new()
@@ -188,6 +189,7 @@ func set_headwear(style: String) -> void:
 
 
 func _coat(livery: String, identity := "") -> void:
+	_marked = false
 	_livery = livery
 	_identity = identity
 	_battle_stage = 1
@@ -244,6 +246,9 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		_stride.reset(goal)
 		motion = 0.
 	if hostile and down:
+		if _marked:
+			HIDE_KIT.mark(rig, false)
+			_marked = false
 		if not was_down:
 			_falling = _observed and visible and dist < 23
 		visible = _falling and dist < 23
@@ -265,6 +270,9 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind)
 		_show_phase(info.get("phase", 1))
+		if _marked != (selected and visible):
+			_marked = selected and visible
+			HIDE_KIT.mark(rig, _marked)
 		telegraph(info)
 	if not visible:
 		return

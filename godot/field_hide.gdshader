@@ -8,6 +8,7 @@ uniform bool silk;
 uniform bool gel;
 uniform bool bell;
 uniform bool elite;
+uniform bool focused;
 uniform vec3 marking : source_color;
 uniform float rough;
 uniform float metal;
@@ -41,6 +42,8 @@ void vertex(){
 }
 
 void fragment(){
+	// Use the smooth authored silhouette before detail normals add fibre noise.
+	float grazing=abs(dot(NORMAL,VIEW));
 	// The coordinate frame follows each articulated mesh. Vary the lay of
 	// the fibres with the plane so that they flow back along the flank.
 	vec3 w = pow(direction, vec3(4.));
@@ -86,5 +89,13 @@ void fragment(){
 		ALBEDO = mix(ALBEDO,dye, (.43+.48*raised)*smoothstep(.01,.15,value));
 		METALLIC = min(1.,METALLIC+.22*raised);
 		EMISSION += marking*raised*.081;
+	}
+	if(focused){
+		// Warm reflected light on grazing facets. At portrait distance
+		// the existing shell ridges, wing veins and fur carry the outline.
+		float wide=smoothstep(5.2,11.4,-VERTEX.z);
+		float trace=1.-smoothstep(.01,.47,grazing);
+		vec3 edge=OUTPUT_IS_SRGB ? vec3(.54,.31,.14) : vec3(.48,.26,.091);
+		EMISSION+=edge*(wide*trace);
 	}
 }

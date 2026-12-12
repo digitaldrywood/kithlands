@@ -9,8 +9,8 @@ void fragment() {
 	float aa = max(fwidth(r), 0.001);
 	float band = abs(r - .76);
 	// Two dark borders keep the ring distinct over basalt, lava and pale sand.
-	float line = hostile ? .046 : .033;
-	float edge = 1. - smoothstep(line + .022, line + .022 + aa, band);
+	float line = hostile ? .046 : .040;
+	float edge = 1. - smoothstep(line + .034, line + .034 + aa, band);
 	float ink = 1. - smoothstep(line - aa * .5, line + aa * .5, band);
 	vec3 pigment = hostile ? vec3(1.,.035,.012) : friendly;
 	if (hostile) {
@@ -24,5 +24,8 @@ void fragment() {
 		ink = max(ink, tooth);
 	}
 	ALBEDO = mix(vec3(.019,.009,.021), pigment, ink);
-	ALPHA = edge;
+	// Suppress bright paving inside a selection only. Feet and bodies
+	// depth-test in front of this plane, so their colours stay intact.
+	float backing = (1. - smoothstep(.61,.74,r)) * (hostile ? .39 : .28);
+	ALPHA = max(edge,backing);
 }
