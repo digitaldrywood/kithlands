@@ -112,6 +112,7 @@ try {
   await click(966, 120);
   await click(240, 55);
   await shot("before-edit");
+  await click(950, 47); // Normal targets nearest threat.
   await click(612, 213);
   await shot("reserve");
   await page.touchscreen.tap(640, 668);
@@ -119,7 +120,26 @@ try {
   await click(640, 668);
   await shot("undo");
   await click(970, 668);
-  await snapshot((f) => f.party[2].tactic.normal.mana === mana + 5);
+  await snapshot(
+    (f) =>
+      f.party[2].tactic.normal.mana === mana + 5 &&
+      f.party[2].priority === "nearest",
+  );
+  await shot("target-normal");
+  await click(1030, 346); // Pin Casting first, even through a slot switch.
+  await snapshot((f) => f.party[2].tactic.target_override === "caster");
+  await click(1020, 408); // Boss
+  await snapshot(
+    (f) =>
+      f.party[2].tactic.active === "boss" && f.party[2].priority === "caster",
+  );
+  await shot("target-pinned");
+  await click(245, 346); // Release the persistent order with Use profile.
+  await snapshot(
+    (f) =>
+      !f.party[2].tactic.target_override && f.party[2].priority === "focus",
+  );
+  await shot("target-resumed");
   await click(300, 121);
   for (const [x, mode] of [
     [964, "boss"],
@@ -152,12 +172,15 @@ try {
   await page.keyboard.press("Escape");
   for (const index of [2, 0]) {
     await page.keyboard.press("F" + (index + 1));
-    await snapshot((f) => f.leader === index);
+    const switched = await snapshot((f) => f.leader === index);
+    assert.equal(switched.party[2].priority, index === 2 ? "focus" : "nearest");
     await shot("leader-" + index);
   }
   const end = await enter();
   assert(end.party.every((h) => h.tactic.switch === "auto"));
   assert.equal(end.party[2].tactic.normal.mana, mana + 5);
+  assert.equal(end.party[2].tactic.normal.target, "nearest");
+  assert.equal(end.party[2].priority, "nearest");
   assert.deepEqual(end.party[2].tactic.boss, start.party[2].tactic.boss);
   // Copy the newly saved Normal into Boss without changing the active mode.
   await page.setViewportSize({ width: 1280, height: 720 });

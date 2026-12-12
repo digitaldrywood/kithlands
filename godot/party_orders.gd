@@ -58,11 +58,14 @@ func _process(_dt: float) -> void:
 		curtain.hide()
 	trigger.visible = allowed and not curtain.visible and pending.is_empty()
 	if curtain.visible and allowed:
-		var key: String = selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
+		var key: String = (
+			selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
+		)
 		for member in game.state.party:
 			key += (
 				member.hero_id
 				+ member.priority
+				+ member.tactic.get("target_override", "")
 				+ str(member.has("post"))
 				+ member.tactic.label
 				+ member.tactic.get("switch", "")
@@ -188,14 +191,23 @@ func _companion(m: Dictionary, index: int) -> void:
 	_card("Set position", _row(2, 3, 177, 49), _post.bind(id, m.name), false)
 	var width := page.size.x
 	var cols := 2 if tall else 4
-	_label("Target priority", Rect2(0, 232, width, 33), 18)
-	for j in PRIORITIES.size():
-		var mode: String = PRIORITIES.keys()[j]
+	var pinned: String = m.tactic.get("target_override", "")
+	var source := "Pinned target" if pinned else "Profile target"
+	_label(
+		source + "   ·   " + str(PRIORITIES.get(m.priority, "Leader’s target")),
+		Rect2(0, 232, width, 33),
+		18
+	)
+	var targets := ["use_profile"] + PRIORITIES.keys()
+	for j in targets.size():
+		var mode: String = targets[j]
+		var count := 5 if not tall else (3 if j < 3 else 2)
+		var second := tall and j >= 3
 		_card(
-			PRIORITIES[mode],
-			_row(j % cols, cols, 268 + int(j / cols) * 57, 49),
+			PRIORITIES.get(mode, "Use profile"),
+			_row(j - 3 if second else j, count, 325 if second else 268, 49),
 			_order.bind(id, mode),
-			m.priority == mode
+			pinned == mode or (mode == "use_profile" and not pinned)
 		)
 	if m.tactic.has("normal") and m.tactic.switch != "preset":
 		_quick(m, false)
@@ -234,12 +246,7 @@ func _party_profiles(m: Dictionary, party: Array) -> void:
 		var caption: String = ["Auto for all", "Pin Normal", "Pin Boss"][i]
 		if not tall and not game.hud.touch:
 			caption += "   ·   Shift+" + ["T", "N", "B"][i]
-		_card(
-			caption,
-			_row(i, 3, y + 37, 49),
-			_party_switch.bind(m.hero_id, mode),
-			chosen
-		)
+		_card(caption, _row(i, 3, y + 37, 49), _party_switch.bind(m.hero_id, mode), chosen)
 
 
 func _quick(m: Dictionary, leading: bool) -> void:

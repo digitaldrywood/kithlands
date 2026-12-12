@@ -1,0 +1,140 @@
+package main
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestProfileTargetSwitch(t *testing.T) {
+	f, focus := profileParty(t)
+	other := &f.Foes[1]
+	other.point, other.HP, other.MaxHP, other.Chasing = focus.point, 40, 900, true
+	id := f.Lineup[striker]
+	pair := f.profilePair(striker)
+	pair.Normal.Target, pair.Boss.Target = "wounded", "caster"
+	setProfile(t, f, striker, "normal", pair.Normal)
+	setProfile(t, f, striker, "boss", pair.Boss)
+	check := func(want *foeState, mode, override string) {
+		t.Helper()
+		v := f.frame(false).Party[striker]
+		if f.priorityTarget(striker, focus) != want || f.priorityInReach(striker, focus, true) != want || v.Priority != mode || v.Tactic.TargetOverride != override || f.Target != focus.ID {
+			t.Fatalf("target mismatch mode=%s override=%s frame=%+v", mode, override, v)
+		}
+	}
+	check(other, "wounded", "")
+	other.Returning = true
+	check(focus, "wounded", "")
+	other.Returning = false
+	other.Chasing = false
+	check(focus, "wounded", "")
+	other.Chasing = true
+	f.Hunting = map[string]int{focus.ID: 1}
+	check(focus, "caster", "")
+	other.Remaining = .5
+	check(other, "caster", "")
+	f.command(fieldOrder{Mode: "focus", Hero: id})
+	check(focus, "focus", "focus")
+	f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "normal"})
+	check(focus, "focus", "focus")
+	f.command(fieldOrder{Mode: "use_profile", Hero: id})
+	check(other, "wounded", "")
+	f.command(fieldOrder{Mode: "caster", Hero: id})
+	f.handoff(striker)
+	check(focus, "focus", "caster")
+	f.handoff(tank)
+	check(other, "caster", "caster")
+	f.command(fieldOrder{Mode: "use_profile", Hero: id})
+	check(other, "wounded", "")
+}
+
+func TestProfileTargetPreservesCast(t *testing.T) {
+	f, focus := profileParty(t)
+	other := &f.Foes[1]
+	other.point, other.HP, other.MaxHP, other.Chasing = focus.point, 400, 900, true
+	p := f.profilePair(striker).Normal
+	p.Target, p.Moves, p.Cooldowns, p.Damage, p.Avoid = "wounded", []string{"spark"}, "ready", true, false
+	setProfile(t, f, striker, "normal", p)
+	f.assist(.1, focus)
+	queued := f.Support[striker]
+	if queued.Remaining <= 0 || queued.Target != other.ID {
+		t.Fatal("failed to start on wounded enemy", queued)
+	}
+	mana := f.Mana[striker]
+	f.command(fieldOrder{Mode: "focus", Hero: f.Lineup[striker]})
+	f.handoff(striker)
+	f.assist(queued.Remaining+.01, focus)
+	if f.Mana[striker] != mana || f.Support[striker].Remaining > 0 || other.HP >= 400 || f.Target != focus.ID {
+		t.Fatal("order redirected or repaid a channel", other.HP, focus.HP, f.Mana[striker])
+	}
+}
+
+func TestProfileTargetSave(t *testing.T) {
+	f := marchingTrio(t)
+	id := f.Lineup[healer]
+	f.command(fieldOrder{Mode: "caster", Hero: id})
+	f = reloadOrders(t, f)
+	if f.targetPriority(healer) != "caster" {
+		t.Fatal("lost legacy preference")
+	}
+	pair := f.profilePair(healer)
+	pair.Normal.Target, pair.Boss.Target = "nearest", "wounded"
+	setProfile(t, f, healer, "normal", pair.Normal)
+	setProfile(t, f, healer, "boss", pair.Boss)
+	before := f.Profiles[id]
+	bad := pair.Normal
+	bad.Target = "idle"
+	f.command(fieldOrder{Mode: "profile", Hero: id, Profile: &bad, Slot: "normal", Switch: "boss"})
+	if !reflect.DeepEqual(before, f.Profiles[id]) {
+		t.Fatal("partial invalid target edit")
+	}
+	f = reloadOrders(t, f)
+	if !reflect.DeepEqual(before, f.Profiles[id]) || f.targetPriority(healer) != "caster" {
+		t.Fatal("lost override on save")
+	}
+	f.command(fieldOrder{Mode: "use_profile", Hero: id})
+	f = reloadOrders(t, f)
+	if f.targetPriority(healer) != "nearest" || f.tacticCard(healer).TargetOverride != "" {
+		t.Fatal("profile did not resume")
+	}
+	f.command(fieldOrder{Mode: "switch", Hero: id, Switch: "boss"})
+	if f.targetPriority(healer) != "wounded" {
+		t.Fatal("lost boss setting")
+	}
+}
+
+// Taking the controls suspends both the companion's standing order and its
+// automated move policy without altering either saved setting.
+func TestProfileTargetLeaderAttack(t *testing.T) {
+	f, focus := profileParty(t)
+	other := &f.Foes[1]
+	other.point, other.HP, other.MaxHP, other.Chasing, other.Timer = focus.point, 400, 900, true, 20
+	f.command(fieldOrder{Mode: "wounded", Hero: f.Lineup[tank]})
+	f.Attack[tank] = 0
+	f.fight(.01)
+	if focus.HP >= 900 || other.HP != 400 || f.Target != focus.ID {
+		t.Fatal("standing order hijacked direct attack", focus.HP, other.HP)
+	}
+	f.handoff(healer)
+	if f.priorityTarget(tank, focus) != other {
+		t.Fatal("companion failed to resume")
+	}
+}
+
+func TestProfileTargetEmergency(t *testing.T) {
+	f, j := veteranGuardian(t)
+	caster, focus := &f.Foes[j], &f.Foes[0]
+	focus.point, focus.Chasing, focus.HP = caster.point, true, 1
+	f.Target = focus.ID
+	p := f.profilePair(tank).Boss
+	p.Target, p.Moves = "wounded", []string{"interrupt", "guard"}
+	setProfile(t, f, tank, "boss", p)
+	f.handoff(healer)
+	f.markCast(caster, "Bell", 1, 2, f.anchor())
+	if f.priorityTarget(tank, focus) != focus {
+		t.Fatal("expected selected low-health enemy")
+	}
+	f.assist(.1, focus)
+	if caster.Remaining != 0 || f.Shield > 0 || f.Target != focus.ID {
+		t.Fatal("lost urgent interrupt")
+	}
+}

@@ -14,6 +14,7 @@ type profilePair struct {
 }
 
 type tacticProfile struct {
+	Target    string   `json:"target,omitempty"`
 	Base      int      `json:"base"`
 	Mana      int      `json:"mana"`
 	Heal      int      `json:"heal"`
@@ -114,6 +115,11 @@ func (f *fieldSession) profileMove(role string, base int, id string) (tacticMove
 
 func (f *fieldSession) validProfile(role string, p tacticProfile) bool {
 	if p.Base < 0 || p.Base >= len(f.rules.Tactics[role]) || min(p.Mana, p.Heal, p.Threat) < 0 || max(p.Mana, p.Heal, p.Threat) > 100 || p.Moves == nil || len(p.Moves) > len(f.rules.Skills) {
+		return false
+	}
+	switch p.Target {
+	case "", "focus", "nearest", "wounded", "caster":
+	default:
 		return false
 	}
 	switch p.Cooldowns {

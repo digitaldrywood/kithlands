@@ -4,7 +4,7 @@ At camp, Alden can train as a Mill Warden, switch to Spring Keeper, then return 
 
 - A new career starts with its own role defaults. It can acquire the usual automatic standby behavior when control changes.
 - Choosing Manual counts as an explicit choice. Switching heroes leaves Manual intact. Removing every move also survives a reload.
-- The targeting rule still belongs to the hero. Retraining preserves which enemy they prefer. The moves they can use against that enemy come from the selected career.
+- The saved target preference belongs to each profile. A direct target order stays pinned across career changes until you choose **Use profile**. See [Party orders](EXPEDITION_PARTY_PLAY.md).
 - Retraining on the bench works the same way. A substitute keeps their own settings.
 
 ## Older saves

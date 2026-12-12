@@ -52,6 +52,9 @@ func (f *fieldSession) command(o fieldOrder) {
 			}
 		case "tactics":
 			f.cyclePlan(i)
+		case "use_profile":
+			delete(f.Priorities, o.Hero)
+			f.dirty = true
 		case "focus", "nearest", "wounded", "caster":
 			if f.Priorities == nil {
 				f.Priorities = map[string]string{}
@@ -81,12 +84,28 @@ func (f *fieldSession) command(o fieldOrder) {
 	}
 }
 
+// Resolve once for each new decision. An explicit order (including Focus)
+// survives role and profile changes but is suspended during direct control.
+// Never rewrite the player's selection, a paid cast or a held position.
+func (f *fieldSession) targetPriority(i int) string {
+	if i == f.Leader {
+		return "focus"
+	}
+	if order := f.Priorities[f.Lineup[i]]; order != "" {
+		return order
+	}
+	if p, active := f.activeProfile(i); active && p.Target != "" {
+		return p.Target
+	}
+	return "focus"
+}
+
 func (f *fieldSession) priorityTarget(i int, focus *foeState) *foeState {
 	return f.priorityInReach(i, focus, false)
 }
 
 func (f *fieldSession) priorityInReach(i int, focus *foeState, advance bool) *foeState {
-	mode := f.Priorities[f.Lineup[i]]
+	mode := f.targetPriority(i)
 	if mode != "nearest" && mode != "caster" && mode != "wounded" {
 		return focus
 	}

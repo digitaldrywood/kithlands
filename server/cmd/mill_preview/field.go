@@ -521,10 +521,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		if p, ok := f.posts[f.Lineup[i]]; ok {
 			post = &p
 		}
-		priority := f.Priorities[f.Lineup[i]]
-		if priority == "" {
-			priority = "focus"
-		}
+		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 	}
 	for _, e := range f.Foes {

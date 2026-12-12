@@ -140,11 +140,32 @@ func _priorities(member: Dictionary, y: float, width: float) -> void:
 		panel._card(title, rect, _move.bind(id, false), index >= 0)
 
 
+func _target() -> void:
+	var modes: Array = panel.PRIORITIES.keys()
+	var index := modes.find(draft.get("target", "focus"))
+	_change("target", modes[(index + 1) % modes.size()])
+
+
 func draw(member: Dictionary) -> void:
 	var width: float = panel.page.size.x
 	var tall: bool = panel.tall
-	panel._label(member.name + "   ·   " + slot.capitalize(), Rect2(0, 0, width, 49), 30)
-	panel._label("Auto switches between Normal and Boss during combat", Rect2(0, 49, width, 32), 17)
+	var target_width := 265 if tall else 310
+	var target: String = panel.PRIORITIES.get(draft.get("target", "focus"), "Leader’s target")
+	panel._label(
+		member.name + "   ·   " + slot.capitalize(),
+		Rect2(0, 0, width - target_width - 8, 49),
+		24 if tall else 30
+	)
+	panel._card(
+		"Target   ·   " + target + "   ›",
+		Rect2(width - target_width, 1, target_width, 46),
+		_target,
+		false
+	)
+	var hint := "Auto switches between Normal and Boss during combat"
+	if member.tactic.get("target_override"):
+		hint = "Target pinned. Choose Use profile in Party orders to unpin."
+	panel._label(hint, Rect2(0, 49, width, 32), 17)
 	for i in MODES.size():
 		var key: String = MODES.keys()[i]
 		panel._card(MODES[key], panel._row(i, 3, 86, 46), _switch.bind(key), mode == key)

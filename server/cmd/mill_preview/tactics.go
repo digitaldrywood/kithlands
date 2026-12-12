@@ -23,7 +23,8 @@ type supportCast struct {
 	Owner, ID, Target string
 }
 type tacticCard struct {
-	Options []string `json:"options"`
+	TargetOverride string   `json:"target_override,omitempty"`
+	Options        []string `json:"options"`
 	profilePair
 	Active  string     `json:"active"`
 	Reason  string     `json:"reason"`
@@ -132,6 +133,7 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	mode, plan := f.plan(i)
 	pair := f.profilePair(i)
 	c := tacticCard{Options: f.moveOptions(f.Company[i].Role), Mode: mode, Label: plan.Label, Detail: plan.Detail, profilePair: pair, Active: f.selected(pair.Switch), Reason: f.decision(i)}
+	c.TargetOverride = f.Priorities[f.Lineup[i]]
 	if e := f.priorityTarget(i, f.foe(f.Target)); e != nil && e.Chasing {
 		c.Threat = f.threatPercent(i, e, 0)
 	}

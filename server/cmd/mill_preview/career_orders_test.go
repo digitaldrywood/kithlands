@@ -26,9 +26,11 @@ func TestProfileCareerRoundTrip(t *testing.T) {
 	f.assignPlan(tank, 0)
 	normal := f.profilePair(tank).Normal
 	normal.Moves = []string{}
+	normal.Target = "wounded"
 	normal.Evade, normal.Damage, normal.Mana = false, false, 99
 	setProfile(t, f, tank, "normal", normal)
 	boss := f.profilePair(tank).Boss
+	boss.Target = "caster"
 	boss.Moves = f.moveOptions(f.Company[tank].Role)
 	slices.Reverse(boss.Moves)
 	boss.Threat, boss.Heal, boss.Cooldowns = 88, 37, "boss"
@@ -41,6 +43,7 @@ func TestProfileCareerRoundTrip(t *testing.T) {
 	}
 	f.assignPlan(healer, 1)
 	newPlan := f.profilePair(healer).Normal
+	newPlan.Target = "nearest"
 	newPlan.Mana, newPlan.Heal, newPlan.Threat, newPlan.Cooldowns = 48, 81, 52, "ready"
 	setProfile(t, f, healer, "normal", newPlan)
 	asHealer := f.Profiles["alden"]
