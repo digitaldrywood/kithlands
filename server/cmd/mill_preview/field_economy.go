@@ -234,9 +234,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 		for _, g := range e.Equipment {
 			if g.ID == r.Output {
 				e.Recipes[i].Icon = g.Icon
-				if g.Slot == "main_hand" || g.Slot == "off_hand" {
-					e.Recipes[i].fittedOutput = &g
-				}
+				e.Recipes[i].fittedOutput = &g
 			}
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
@@ -377,6 +375,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	for _, name := range f.economy.Professions {
 		v.Professions = append(v.Professions, f.tradeView(name, camp))
 	}
+	fitNotes := map[[2]string]string{}
 	for _, r := range f.economy.Recipes {
 		if r.Station == v.Station {
 			r.StationName = v.StationName
@@ -400,6 +399,20 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			r.Lot = f.recipeLot(r, station.ID)
 		}
 		f.projectView(&r, station)
+		if piece := r.fittedOutput; piece != nil {
+			key := [2]string{piece.Role, piece.ArmorType}
+			note, seen := fitNotes[key]
+			if !seen {
+				note = f.craftFit(*piece)
+				fitNotes[key] = note
+			}
+			if note != "" {
+				r.Description = strings.TrimSpace(note + "\n" + r.Description)
+				if r.Lot != nil {
+					r.Lot.Detail = note + "\n" + r.Lot.Detail
+				}
+			}
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	for key, due := range f.Buffs {

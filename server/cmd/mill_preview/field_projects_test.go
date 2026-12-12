@@ -139,3 +139,30 @@ func TestGuildProjectPrices(t *testing.T) {
 		}
 	}
 }
+
+func TestProjectFitBeforeCraft(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	p := f.economy.Projects["Leatherworking"]
+	workProject(t, f, p.Recipe, 1)
+	preview := func() string {
+		for _, r := range f.frame(false).Recipes {
+			if r.ID == p.Recipe.ID && r.CanMake {
+				return r.Description
+			}
+		}
+		t.Fatal("missing project")
+		return ""
+	}
+	if got := preview(); !strings.Contains(got, "Requires Leather") {
+		t.Fatal(got)
+	}
+	f.unlock("kest")
+	if got := preview(); !strings.Contains(got, "Fits "+f.hero("kest").Name+" in reserve") {
+		t.Fatal(got)
+	}
+	f.commerce("make:" + p.Recipe.ID)
+	if !f.completedProject(p) {
+		t.Fatal("warning blocked craft")
+	}
+}

@@ -35,3 +35,20 @@ Chrome used an isolated copy of the earned level 11 Hart save. A Go campaign dri
 - The first pass exposed a generic shield preview. `guildwork2-1797060062688-{name,partner,sources}.png` shows a cold reload with both perks active, the corrected class-specific rondel, navigation to the partner project and back, illustrated ingredient counts and the iron ink recipe link.
 
 The two Chrome projects cover the shared interaction. The other nine trade paths were tested in Go. Campaign-wide inflation and long-term uptake of every project still need wider playtesting.
+
+## No-grant route across all trades
+
+From `server/`, run `KITHLANDS_PILGRIMAGE=2048/projects,7331/projects go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1`. This longer scenario starts on the empty creation screen and uses actual commands, not injected supplies or training. It recruits Rook and Mira, completes the first Vale quests, visits every Vale gathering node and shops for shortfalls. The party makes seven ordinary projects and four joint projects. It also tends a composted flax crop, releases a second catch for opal scale, collects the Mining perk on a second survey and returns for the harvest. It then compares against all loot, equips upgrades without a negative stat change, sells unused project gear individually and reloads.
+
+| Seed | Time from creation through sales | Project pieces worn | Sale receipts | Final gold |
+| --- | ---: | ---: | ---: | ---: |
+| 2048 | 824.0 s | 9 of 11 | 68 | 256 |
+| 7331 | 823.1 s | 10 of 11 | 41 | 229 |
+
+Both runs started the project branch at level 6 after 446.8 simulated seconds with 299 gold. All projects were complete at 798.8 seconds and level 8, with 39 encounters and zero downs. Travel and preparation covered crop growth without a deliberate wait. The 352 seconds are a scripted lower bound, excluding human reading, planning and menu time.
+
+Both companies earned 182 gold along the route and spent 113 on supplies and 180 in joint fees. After selling spare pieces, their gold reserves fell by 43 and 70. The ingredients alone would have sold for 324 gold at base prices. Selling every finished piece would yield 443 or 450 gold, below the combined 504 gold in ingredients and fees. These numbers favor keeping the equipment. They do not establish a universal exchange rate or late-game gold balance.
+
+One Leatherworking result was incompatible with the active Ember Mage in both runs. The preview now warns before consuming resources. If a compatible reserve is available, the preview names that hero. The player can still craft for trade or the perk. TestProjectFitBeforeCraft checks both cases.
+
+Chrome at 1280×720 on the first route’s workbench checkpoint showed the warning before confirming Cobbler’s runners. After crafting, the perk link opened Cure river hide with its new Silver fly bonus visible. Inspected `client/tmp/atelier-1797042248734/joint2-1797060562134-{fit,learned,perk}.png`.

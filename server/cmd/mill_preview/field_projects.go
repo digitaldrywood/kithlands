@@ -80,11 +80,11 @@ func (f *fieldSession) checkProjects() error {
 			if i < 0 || s.Rare != "" {
 				return fmt.Errorf("invalid project trigger %s", name)
 			}
-			action = "Make " + e.Recipes[i].Name
+			action = e.Recipes[i].Name
 		} else if s.Rare == "" {
 			return fmt.Errorf("missing project trigger %s", name)
 		}
-		p.perk = action + " to gain 1 " + f.material(p.Grant).Name + "."
+		p.perk = action + " · +1 " + f.material(p.Grant).Name
 		e.Projects[name] = p
 	}
 	return nil
@@ -168,4 +168,26 @@ func (f *fieldSession) finishProject(command string, site fieldSite) {
 	item.Mana += p.Boost.Mana
 	f.practice(p.Partner, 1)
 	f.Progress.Message += " • " + p.Boost.label()
+}
+
+// Fit checks are advice only. A company can still earn the perk or make
+// equipment for sale while the right wearer is away.
+func (f *fieldSession) craftFit(piece fieldItem) string {
+	id := f.wearer(piece)
+	if id != "" && f.proficiency(f.hero(id), piece) == "" {
+		return ""
+	}
+	for _, h := range f.heroes {
+		if !f.unlocked(h.ID) || slices.Contains(f.Lineup[:f.Progress.Size], h.ID) {
+			continue
+		}
+		reserve := f.hero(h.ID)
+		if f.proficiency(reserve, piece) == "" {
+			return "No active wearer. Fits " + reserve.Name + " in reserve."
+		}
+	}
+	if id != "" {
+		return f.proficiency(f.hero(id), piece)
+	}
+	return "No " + piece.Role + " in the active party."
 }
