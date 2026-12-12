@@ -1,6 +1,6 @@
 # Starter interactions and equipment inspection
 
-These captures are from Godot 4.7.2 on Apple M1 Max, Metal Forward+. Both contact sheets downsample original game renders. They are native evidence only.
+These captures are from Godot 4.7.2 on Apple M1 Max, Metal Forward+. The contact sheets downsample original game renders. They are native evidence only.
 
 ## Story sites
 
@@ -9,6 +9,10 @@ These captures are from Godot 4.7.2 on Apple M1 Max, Metal Forward+. Both contac
 Each row used a separate fresh local preview server slot. The running game sent the first story action and walked to its target. The camera follows the hero at close range with the HUD hidden. Frames show approximately 0.07, 0.58 and 1.10 seconds after starting the gesture. Each server reported 1 of 10 steps complete.
 
 From top to bottom, Kest traces the ground, Brin taps the rock, Oren raises both hands, Rook examines the find, and Alden greets a villager. These are short gestures aimed towards the site. Hand reach is bounded by each arm. There is no simulated transfer or collision with individual prop surfaces. Movement and combat can interrupt the animation without reversing the completed action.
+
+![Four more first objectives](additional.webp)
+
+Fenn examines the collection of flasks, Mira bends to study the flowers, Vara greets a villager and Sol examines the book. This second group also reached 1 of 10 on fresh saves. During the Fenn equipment check, the shoulder flasks obscured the second ring at the top of the lift. The revised pose carries the fingers farther forward.
 
 ## Equipment
 

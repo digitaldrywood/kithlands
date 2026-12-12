@@ -49,6 +49,10 @@ func advance(dt: float) -> void:
 					var curl := .5 + side * sweep * .5
 					upper = Vector3(-.40 - .11 * curl, -.27 * side, .19 * side)
 					forearm = Vector3(-.72 - .26 * curl, side * (.55 - .88 * curl), .17 * side)
+					# Present the fingers ahead of bulky shoulder pieces.
+					if slot.begins_with("ring"):
+						forearm.x += .29
+						upper.z += .14 * side
 			"main_hand", "off_hand":
 				if (i == 1) == (slot == "main_hand"):
 					upper = Vector3(-.29 + .09 * breath, -.08 * side, side * .19)
