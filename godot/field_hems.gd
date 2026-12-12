@@ -25,6 +25,13 @@ void drape(inout vec3 point, inout vec3 normal) {
 		point.z += dir * push * gain * (.18+.82*edge);
 		point.x += mix(delta.x, delta.z, side)*gain*.78;
 		point.x += sign(point.x)*gain*push*.091;
+		// A bent thigh broadens the side panel just under the belt.
+		// The outside hip needs a little room even at the side seam,
+		// where longitudinal drape would otherwise vanish.
+		float side_load = abs(mix(knee.y,knee.w,side));
+		float spread = smoothstep(.025,.15,drop)*(1.-smoothstep(.25,.44,drop));
+		point.x += sign(point.x)*spread*smoothstep(.07,.19,abs(base.x))
+			* (.016+.042*smoothstep(.04,.27,side_load));
 		point.y += min(.092,push*push*.67)*gain*edge;
 		// Spread the robe behind the supporting leg. Both the inset apron
 		// and lining use identical coordinates so trim never separates.

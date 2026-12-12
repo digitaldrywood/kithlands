@@ -286,6 +286,7 @@ func _greave() -> void:
 	# the character's race-specific knee plate inside an open cylinder.
 	var last := PackedVector3Array()
 	for row in [
+		Vector4(-.414, .036, .037, -.006),
 		Vector4(-.395, .064, .065, -.007),
 		Vector4(-.302, .071, .076, -.013),
 		Vector4(-.226, .082, .084, -.012),
@@ -352,9 +353,12 @@ func _shoe() -> void:
 		Vector4(-.048, .079, .141, .061),
 		Vector4(-.026, .073, .116, .034),
 		Vector4(.009, .068, .084, .003),
-		Vector4(.055, .069, .071, -.006),
-		Vector4(.104, .067, .067, -.006),
-		Vector4(.112, .001, .001, -.006)
+		# The ankle rotates independently of the greave. Round the heel
+		# and tuck it into the shaft to avoid exposing a rigid flat cap.
+		Vector4(.024, .067, .074, -.006),
+		Vector4(.044, .054, .058, -.007),
+		Vector4(.059, .031, .036, -.006),
+		Vector4(.066, .001, .001, -.006)
 	]:
 		var center := Vector3(0, row.x, row.w)
 		var ring := _section(center, X * row.y, Z * row.z)

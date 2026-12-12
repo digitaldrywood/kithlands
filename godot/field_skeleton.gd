@@ -437,7 +437,7 @@ func _pace(dt: float, motion: float) -> void:
 	else:
 		_pivot_angle = 0.
 	for leg in _legs:
-		leg.release *= exp(-dt * 27.)
+		leg.release *= exp(-dt * 15.)
 	_bank = lerpf(_bank, clampf(yaw / maxf(.001, dt), -5., 5.) * .031, 1. - exp(-dt * 8.))
 	var delta := pose.basis.inverse() * change
 	if delta.length_squared() > 0.000001:
@@ -454,7 +454,10 @@ func _pace(dt: float, motion: float) -> void:
 	var weight := maxf(motion, smoothstep(0.05, 1.1, speed))
 	_move = lerpf(_move, weight, 1 - exp(-dt * 18))
 	if speed > 0.05:
-		_direction = _velocity.normalized()
+		# Braking can reverse the velocity sign in one tick. Pass through
+		# neutral, preserving inertia on the airborne leg and torso.
+		_direction = _direction.rotated(Vector3.UP, -yaw)
+		_direction = _direction.lerp(_velocity.normalized(), 1. - exp(-dt * 15.))
 	_run = smoothstep(1.7, 4.2, speed)
 	_contact = lerpf(0.5, 0.27, _run)
 	_stride = lerpf(0.54, 0.71, _run) / (_contact * _style.cadence)
@@ -518,7 +521,6 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	p.z -= .058 * side * _pivot_side * shuffle
 	p.x += .034 * side * shuffle
 	p.x = side * maxf(.043, p.x * side)
-	var ideal := p
 	if _stopping < SETTLE_TIME:
 		var u := clampf((_stopping - (.0 if index == _landing_leg else .127)) / .208, 0., 1.)
 		var span := minf(1., p.distance_to(leg.landing) / .15)
@@ -530,18 +532,24 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 			leg.anchor = _rig.to_global(p)
 			leg.heading = _old_facing
 			leg.release = Vector3.ZERO
-		p = _rig.to_local(leg.anchor)
-		# Retain the planted foot through a turn until reach runs out.
-		# A limited slide at that edge avoids a one-frame knee crossing.
-		p = ideal + (p - ideal).limit_length(.26)
-		p.z = clampf(p.z, -.47, .49)
-		p.x = side * maxf(.043, p.x * side)
+		var mark := _rig.to_local(leg.anchor)
+		# Reach is measured from the hip, never from the next swing
+		# target. Turning or reversing must not yank the support foot.
+		if mark.z < -.47 or mark.z > .49 or absf(mark.x - leg.hip.x) > .32 or mark.x * side < .043:
+			# Pick the heel up early at full extension, instead of
+			# sliding the planted foot along the edge of reach.
+			leg.fixed = false
+			leg.support = maxf(t, .001)
+			mark.z = clampf(mark.z, -.47, .49)
+			mark.x = side * clampf(mark.x * side, .043, absf(leg.hip.x) + .32)
+			leg.release = mark - p
+			leg.release.y = 0.
+		p = mark
 		p.y = .114
-		leg.anchor = _rig.to_global(p)
 	else:
 		if leg.fixed:
 			var latest := _rig.to_local(leg.anchor)
-			leg.release = (latest - p).limit_length(.091)
+			leg.release = (latest - p).limit_length(.64)
 			leg.release.y = 0.
 		leg.fixed = false
 		p += leg.release
@@ -556,6 +564,12 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		p.z += shift.z * hold
 	else:
 		leg.pivot = _rig.to_global(p)
+	leg.roll = _toe_roll(leg, index)
+	# Roll about the toe on push-off, or heel when backing downhill.
+	# Pivoting in place at the ankle can drive the opposite end underground.
+	var length_z: float = (.209 if leg.roll > 0. else .087) * leg.size
+	var radius := .112 * cos(leg.roll) + length_z * absf(sin(leg.roll))
+	p.y = maxf(p.y, radius + .002)
 	leg.last_goal = p
 	if footing.is_valid():
 		leg.floor = _surface(leg, _rig.to_global(p), index)
@@ -564,6 +578,16 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		leg.grade = Vector2.ZERO
 		leg.floor = 0.
 	return p
+
+
+func _toe_roll(leg: Dictionary, index: int) -> float:
+	var swing := clampf((leg.touch - leg.support) / (1. - leg.support), 0., 1.)
+	var roll := sin(swing * TAU) * sin(swing * PI) * (.41 + .34 * _run) * _move * _direction.z
+	if _stopping < SETTLE_TIME:
+		roll *= 1. - smoothstep(0., .17, _stopping)
+	if (index == 1) == (_step_side > 0.):
+		roll += sin(TAU * _plant) * .105
+	return roll
 
 
 func _yaw(leg: Dictionary, index: int) -> float:
@@ -596,7 +620,10 @@ func _surface(leg: Dictionary, at: Vector3, index: int) -> float:
 	leg.grade = Vector2(atan(slope.x), atan(slope.y))
 	var along := maxf(front + toe * slope.x, rear - heel * slope.x)
 	var across := maxf(outer - edge * slope.y, inner + edge * slope.y)
-	return maxf(center, maxf(along, across))
+	# Rotating the boot about its ankle shortens its vertical offset
+	# from the plane. Preserve the perpendicular clearance of its sole.
+	var clearance := .112 * (sqrt(1. + slope.length_squared()) - 1.)
+	return maxf(center, maxf(along, across)) + clearance
 
 
 func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> void:
@@ -613,16 +640,10 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var lower := axis * length - upper
 	var thigh := Quaternion(leg.upper.normalized(), upper.normalized())
 	var calf := Quaternion(leg.lower.normalized(), lower.normalized())
-	var swing := clampf((leg.touch - leg.support) / (1. - leg.support), 0., 1.)
-	var roll := sin(swing * TAU) * sin(swing * PI) * (.41 + .34 * _run) * _move * _direction.z
-	if _stopping < SETTLE_TIME:
-		roll *= 1. - smoothstep(0., .17, _stopping)
-	if (index == 1) == (_step_side > 0.):
-		roll += sin(TAU * _plant) * .105
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := _yaw(leg, index)
-	var foot := Quaternion.from_euler(Vector3(roll + leg.grade.x, outward, leg.grade.y))
+	var foot := Quaternion.from_euler(Vector3(leg.roll + leg.grade.x, outward, leg.grade.y))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
