@@ -4,9 +4,22 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19150](http://127.0.0.1:19150/) and locally signed Apple Silicon client/tmp/Kithlands.app at c1b631c9. Black Flood complete. Continue veteran contracts, additional homeland discoveries, slope and presentation checks. Android WebView still stalls.
+Panel [19302](http://127.0.0.1:19302/) and locally signed Apple Silicon client/tmp/Kithlands.app at dac6cd04. Black Flood and 27 homeland contracts complete. Continue environment, gear and navigation polish and assess late game balance. Browser and app refresh pending after integration. Android WebView still stalls.
 
 ## Verification ledger
+
+- 5725c1c3. Inspected challengers-1797066168631/phase-1797066251114-*-cast.png for all nine champion windups in Chrome. Used copies of the earned save staged at phase two. The first Alden launch missed its fixture and was rerun. Inspected challengers-1797066168631/pin-1797066340802-rook-{cast,strike}.png to verify the repeat interaction prompt disappeared. TestContractGuardianPhases, TestFieldContracts, TestFieldVeteranContracts and TestReckoning passed. Tempest replay from champions-1797064957137/scenario.json passed all 27 career combinations through 117 encounters, no knockouts, minimum health 52%, 122 follow-ups. Unmodified Metal tour starlight-1797066171096/field-1797066171096-alden-trip-4-4-5-fight.png.
+- 2b5421d4. Inspected stead/grid-{1797065984041,1797065991858,1797066086997,1797066064471}.jpg for nine horizons, shoals and light shafts. Mean +0.47% rendered primitives across nine Mac arrivals and ≤0.41 MiB extra reported video memory. d7bb2596. Inspected release-1797065028112/{montage-1797065228348,montage-1797065266311,proof-1797065542431}.jpg for Hunter and Druid. 27 sampled action poses, three Hunter builds tested at 24 and 60 Hz.
+- b7c27f8c. Terrain batching preserves the sampled world checksum 02cd0405. Local 15-iteration restore benchmarks in earlier-1797065469944/{baseline,compact}.log show about 101k to 90k allocations. CPU load varied. Full suite passed (292.444s in mill_preview). Third tour champions-1797064957137/tour.log completed 27 homeland contracts and 8,441.63 cumulative game seconds. Includes repeated visits, 6,447 gold and no progress grants.
+- dcd4b9bc. KITHLANDS_SAVE_ARCHIVE with 856 snapshots passed TestSaveArchive in 262.70 seconds (earlier-1797065469944/history.log). Four failures before migration were unscaled hunt snapshots. Invalid manually edited Rook lineup excluded. Inspected earlier-1797065469944/early-1797065493984-{reopen,bag,return}.png. Reload interrupted an outstanding network response but Aurik stayed at level 4 with 470 HP. Full Go suite passed (414.240 s). Four further hunt victories inspected in atelier-1797042248734/q4-1797065396743-*-{phase,defeat}.png. Mac and Chrome saves remain local to Go, no outside connections required.
+
+- dac6cd04. Guardian agreements or direct combat at all nine chapter encounters with downstream effects. TestGuardianAgreements and TestGuardianPatrol passed including reloads. Inspected stead/grid-{1797065038115,1797065078977,1797065127044,1797065174019,1797065191959,1797065206595}.jpg. Verified accords-1797065254952/journeyQA-1797065266594-{founder,field,talk,bat}.png in Chrome and macpack-1797065265300/native-1797065322104-{creation,chosen,brin-map,rook-map,fenn-map,fenn-arrival}.png in signed arm64 app. App file sizes up 326 KiB, Brotli pack up 189,561 bytes.
+- 4773a7e4. Five optional hunts, six trophy charms. Inspected atelier-1797042248734/hunt2-1797064982965-{before,before-after,secondphase,defeat,bench-after,charm}.png. Reran hunt separately on 19168 after QA overlap, and clarified minimum rarity in dcbfa10a. Elite cap of 12 for Aurik, two phases, Mintless coin. Enchanting produces a locked charm with +6 during windups.
+
+- 1d8cb38b. An early copy of web-1797028526300.json rejected Goldfinch seal and its affixed variant. Resolved by the original template ID and exact legacy name with matching role and slot. TestLegacySeal, TestFieldSaves, Test.*Migration passed. Inspected Chrome heirloom-1797065093291/legacy-1797065133592-{reopen,bag,return}.png on 19300. All 30 pieces including both renamed charms persisted. 354 to 360 gold, 708 to 720 XP from a bat. First launch on 19169 reached a separate disposable hunt test and was discarded.
+- 8e0cb36e. Nine rebuilt heads, 36 expressions. Inspected hairline-1797064488000/{montage-1797064869937,montage-1797064971298,gallery-1797064946392}.jpg. Hair is still stylized. f54a5f6c. Underlayers pierced Alden and Brin's shoulder fittings. Rebuilt both shells, tailored the sleeves and sagged the linked rows between straps. Inspected braid-1797064543748/fittings-1797064643.jpg, stepping-1797064626792-*.jpg and chainwork-1797064657407/ringQA-1797064675533-{model0-0,model3-0,equipped,close}.png. Mantle, gear, cut, stride, motion and drape tests passed after copying shared data into the scratch build.
+- 18f8202d and 3b6ec63b. Go race TestFocus and TestFoundersRespondToProximity passed. Inspected pursued-1797064788128/pursuedQA-1797064803503-{cover,stun}.png. Vesper held Alden, switched to ground damage, then pursued him again. pursued-1797064788128/aggressor-1797064853533-clash.png showed stale distance at 1.4 m. Fixed and checked scripts/field_notice_test.gd and livegap-1797064917777/rangeQA-1797064918996-{clash,tall,guard,normal}.png. Earned Metal veterans-1797064114628/field-1797064114628-*-trip-2-home.png for all nine. 7,654.43 game seconds, level 15 and 5,457 gold. Includes repeated regions, menus and automated travel.
+- f373dcae. Nine wayside mysteries, actual movement to all 26 stops in TestWaysideWalk. Clues prefilled for award UI. Inspected stead/grid-{1797064355773,1797064485168,1797064476055}.jpg. Full Go suite passed (340.466 s for mill_preview). 31f47116. Inspected creaturehill-1797064050470/montage-{1797064349116,1797064384664}.jpg. Kest controlled uphill contact drift ≤2.27 mm for wolf, goblin and fox. Does not measure pivots or lunges.
 
 - 52d07abc. TestFieldTradeAtMastery and TestFieldSurplusLockWhileReviewing cover 23 recipes and stale bulk sales. Inspected atelier-1797042248734/five-1797063915251-{finish-*,pack-*,review,retained}.png on Metal. Five more kits, 5,240 to 4,700 gold, iron round trip cost 8 and 10 pieces sold for 181. Locked edge retained.
 - b8912885 and c1b631c9. TestFoundersRespondToProximity covers 27 starters. Inspected switchback-1797064121654/switchQA-1797064132281-{founder,entered,field,route,talk,toward,bat,journal}.png, pursuit-1797064051677/chaser-1797064089689-{before,cover,stun,party}.png. Rooted bat used to stall melee at 3.37 m. Now closes to 2.03 m and strikes for 25 then 20. Tank interception, healer triage and ranged flanking tested across prior plays. Verified signed Mac build macpack-1797064120892/native-1797064176613-{creation,chosen,rook-map,brin-map,fenn-map,fenn-arrival}.png.
@@ -201,7 +214,7 @@ Panel [19150](http://127.0.0.1:19150/) and locally signed Apple Silicon client/t
 ## 1. Character Creation And Customization
 
 - [x] Fully redesigned, polished character creation experience.
-- [ ] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
+- [x] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
 - [x] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
 - [x] Rotatable, zoomable, animated character previews.
 - [x] Actual class-appropriate clothing, armor and equipment.
@@ -279,19 +292,19 @@ Panel [19150](http://127.0.0.1:19150/) and locally signed Apple Silicon client/t
 - [x] Enterable buildings and detailed interiors.
 - [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
 - [x] Day/night cycles, weather and atmospheric effects.
-- [ ] Environmental storytelling, secrets and exploration rewards.
+- [x] Environmental storytelling, secrets and exploration rewards.
 - [x] Substantial world expansion beyond the existing starter areas.
 - [ ] Avoid repetitive layouts and empty decorative environments.
 
 ## 8. Quests, Campaigns And Dungeons
 
-- [ ] Complete and substantial starter campaign for every race.
+- [x] Complete and substantial starter campaign for every race.
 - [x] Distinct racial storylines, societies, conflicts and characters.
 - [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
 - [ ] Quest tracking, journals, objectives and map integration.
 - [x] Authored dungeons with controlled procedural variation.
 - [x] Multiple dungeon environments, layouts, puzzles and bosses.
-- [ ] Elite encounters, rare creatures and meaningful treasure.
+- [x] Elite encounters, rare creatures and meaningful treasure.
 - [x] Repeatable activities and increasingly difficult content.
 - [ ] Enough finished content for multiple hours of meaningful play.
 
@@ -344,10 +357,10 @@ Panel [19150](http://127.0.0.1:19150/) and locally signed Apple Silicon client/t
 
 ## 13. Engineering And Production Quality
 
-- [ ] Preserve authoritative Go gameplay and save systems.
+- [x] Preserve authoritative Go gameplay and save systems.
 - [ ] Preserve data-driven content and existing working features.
-- [ ] Maintain compatibility with existing saves through migrations.
-- [ ] Keep the game fully playable without paid services or an LLM.
+- [x] Maintain compatibility with existing saves through migrations.
+- [x] Keep the game fully playable without paid services or an LLM.
 - [x] Build reusable Blender and Godot asset production pipelines.
 - [ ] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
 - [ ] Maintain original game assets and recognizable artistic identity.
