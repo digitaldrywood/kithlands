@@ -24,6 +24,8 @@ static func notices() -> String:
 			"Built with Godot, Blender and Go.",
 			"Original music    ·    Between the Reeds",
 			"",
+			"TYPEFACE    ·    CINZEL",
+			preload("res://type/cinzel_notice.gd").OFL,
 			"Godot Engine   " + Engine.get_version_info().string,
 			"https://godotengine.org/license/",
 			"",

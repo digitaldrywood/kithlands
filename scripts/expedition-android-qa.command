@@ -106,7 +106,7 @@ name="Android"
 platform="Android"
 runnable=false
 export_filter="all_resources"
-include_filter=""
+include_filter="type/OFL.txt"
 exclude_filter=""
 export_path=""
 script_export_mode=2
@@ -137,6 +137,7 @@ stage terrain --script "$root/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$game/region.gd"
 stage compile --check-only --script res://expedition.gd
 stage export --export-debug Android "$out/field.apk"
+unzip -p "$out/field.apk" assets/type/OFL.txt | cmp - godot/type/OFL.txt
 "$signer" verify --verbose "$out/field.apk"
 echo "Signed debug export $out/field.apk"
 [[ "$mode" == play ]] || exit 0
