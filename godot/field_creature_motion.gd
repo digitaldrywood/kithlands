@@ -11,6 +11,8 @@ var _parts := {}
 var _opening := 0.
 var _last_hit := 0.
 var _pads := {}
+var _knees := {}
+var _boots := {}
 var _plant := 0.
 var _loosened := {}
 
@@ -25,6 +27,11 @@ func bind(body: Node3D) -> void:
 			_guardian.bind(body)
 			return
 		if _parts.has("Cowl"):
+			for side in ["L", "R"]:
+				var hip: Node3D = _parts["Fore" + side]
+				var knee := hip.get_node("Knee" + side) as Node3D
+				_knees[hip] = knee
+				_boots[hip] = knee.get_node("Boot" + side)
 			for pivot in ["Cowl", "HandL", "HandR"]:
 				for part in _parts[pivot].get_children():
 					if part.name in [&"Chin", &"ElbowL", &"ElbowR"]:
@@ -58,7 +65,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 		_travel = _travel.lerp(displacement.normalized(), 1. - exp(-dt * 18.))
 	_running = lerpf(_running, smoothstep(1.47, 3.8, distance / maxf(.001, dt)), 1. - exp(-dt * 9.))
 	var contact := lerpf(.59, .32, _running)
-	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.359, .557, _running)
+	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	_cycle = fposmod(_cycle + distance * contact / reach, 1.)
 	var angle := _cycle * TAU
 	var gait := cos(angle) * motion
@@ -147,6 +154,10 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			# Recoil folds the legs before the weight returns to centre.
 			rig.rotation.x = 0.
 			rise -= (.106 if wolf else .094) * flinch
+			if not wolf:
+				# Stay under the hips in a bent-knee run. Load the leading
+				# leg during the punch and rise over it during recovery.
+				rise = rise * .59 - .024 * motion - .037 * _opening - .018 * hit
 			rig.position.y = rise * size
 			rig.position.z = size * ((.28 if wolf else .19) * hit - .157 * flinch)
 			_plant = rig.position.z / size
@@ -295,8 +306,15 @@ func _paw(
 	else:
 		# Let the rear boot roll onto its toe as the heel lifts.
 		lift += .094 * maxf(0., _plant / .19)
-	var goal := anchor + Vector3(_travel.x * travel, -rise + lift, _travel.z * travel - brace)
+	var shift := Vector3(_travel.x * travel, -rise + lift, _travel.z * travel - brace)
 	var body := part.get_parent() as Node3D
+	if _knees.has(part):
+		var roll := .39 * sin(TAU * swing) * motion * sin(PI * swing)
+		if part == _parts.ForeR:
+			roll += .35 * clampf(_plant / .19, 0., 1.)
+		_boot(body, part, shift, roll)
+		return
+	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
 	part.scale.y = clampf(local.length() / anchor.length(), .79, 1.15)
 	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
@@ -306,6 +324,31 @@ func _paw(
 		pad.quaternion = (
 			(body.quaternion * part.quaternion).inverse() * Quaternion(Vector3.RIGHT, roll)
 		)
+
+
+# Intersect the two link lengths with the target ankle in hip space.
+# The bend follows the body heading, while the sole stays level through
+# weight transfer. Knees do not rely on an upright or unrotated torso.
+func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
+	var knee: Node3D = _knees[hip]
+	var shoe: Node3D = _boots[hip]
+	var goal := hip.position + knee.position + shoe.position + shift
+	var end := body.basis.inverse() * goal - hip.position
+	var axis := end.normalized()
+	var a := knee.position.length()
+	var b := shoe.position.length()
+	var length := clampf(end.length(), absf(a - b) + .001, a + b - .001)
+	var span := (a * a - b * b + length * length) / (2. * length)
+	var bend := Vector3(signf(hip.position.x) * .144, 0., 1.)
+	var out := bend.slide(axis).normalized()
+	var joint := axis * span + out * sqrt(maxf(0., a * a - span * span))
+	hip.quaternion = Quaternion(knee.position.normalized(), joint.normalized())
+	var local := hip.basis.inverse() * (axis * length - joint)
+	knee.quaternion = Quaternion(shoe.position.normalized(), local.normalized())
+	shoe.quaternion = (
+		(body.quaternion * hip.quaternion * knee.quaternion).inverse()
+		* Quaternion(Vector3.RIGHT, roll)
+	)
 
 
 # Blend from the exact pose at defeat. Each joint follows its own delay
@@ -373,6 +416,10 @@ func fall(actor: Node3D, dt: float) -> bool:
 			_slump(body, Vector3(-.112, 0., 0.), buckle)
 			_slump(_parts.ForeL, Vector3(.56, 0, -.31), buckle)
 			_slump(_parts.ForeR, Vector3(.29, 0, .19), impact)
+			for hip in _knees:
+				var left: bool = hip == _parts.ForeL
+				_slump(_knees[hip], Vector3(.42 if left else .11, 0., 0.), trail)
+				_slump(_boots[hip], Vector3(-.19 if left else .13, 0., 0.), trail)
 			_slump(_parts.HandL, Vector3(-.07, 0., -.61), trail)
 			_slump(_parts.HandR, Vector3(.01, 0., .89), trail)
 			_slump(_parts.ElbowL, Vector3(-.38, 0, 0), impact)

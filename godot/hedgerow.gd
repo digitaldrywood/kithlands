@@ -3,6 +3,7 @@ extends Node3D
 ## forage and scatter when the leader gets close. They never block a route.
 const KIT := preload("res://assets/hedgerow.glb")
 const SHADOW := preload("res://contact.gdshader")
+const FOX_STRIDE := .81
 const SIDES := ["L", "R"]
 var elevation: Callable
 var trails: Array[Dictionary] = []
@@ -109,7 +110,7 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if elevation.is_valid():
 			root.position.y += elevation.call(root.position)
 		# A complete step covers a fixed path distance, even at a sprint.
-		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": .81, "Newt": .39}[
+		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": FOX_STRIDE, "Newt": .39}[
 			animal.species
 		]
 		var path := Vector2((u - old) * animal.span, .36 * (sin(u * PI) - sin(old * PI)))
@@ -146,14 +147,9 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 				muzzle.get_node("BrushEar" + side).rotation.z = (
 					parity * (.06 + .4 * maxf(0., sin(t * 3.1 + parity)) ** 9)
 				)
-				body.get_node("FoxFront" + side).rotation.x = (
-					parity * (.34 * stride + .34 * digging * sin(t * 11.))
-				)
-				var front: Node3D = body.get_node("FoxFront" + side)
-				var hind: Node3D = body.get_node("FoxHind" + side)
-				hind.rotation.x = -.35 * stride * parity - .19 * digging
-				front.scale.y = 1. - .169 * maxf(0., -parity * recovery) - .15 * digging
-				hind.scale.y = 1. - .173 * maxf(0., parity * recovery)
+				var phase := fposmod(a.gait / TAU + (.5 if side == "L" else 0.), 1.)
+				_pad(body, "Front", side, phase, pace, digging, t)
+				_pad(body, "Hind", side, fposmod(phase + .5, 1.), pace, digging, t)
 		"Hare":
 			# Hind feet push first and fold underneath before the forefeet catch.
 			var leap := maxf(0., stride)
@@ -201,6 +197,41 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 				)
 				body.get_node("NewtFore" + side).rotation.y = turn
 				body.get_node("NewtRear" + side).rotation.y = -turn
+
+
+# The opposite fore and hind paw support the body together. Stance travel
+# cancels translation along the trail. A folded shin carries the toes back
+# to the front, independent of the shoulder dip or the angle of the spine.
+func _pad(
+	body: Node3D, end: String, side: String, phase: float, pace: float, digging: float, t: float
+) -> void:
+	var upper := body.get_node("Fox" + end + side) as Node3D
+	var shin := upper.get_node(end + "Shin" + side) as Node3D
+	var paw := shin.get_node(end + "Paw" + side) as Node3D
+	var swing := clampf((phase - .41) / .59, 0., 1.)
+	var reach := FOX_STRIDE * pace * (.205 - phase + smoothstep(0., 1., swing))
+	var lift := sin(PI * swing) * .096 * pace
+	if end == "Front":
+		var scratch := t * 9. + (.0 if side == "L" else PI)
+		reach += digging * (.052 + .061 * cos(scratch))
+		lift += digging * .054 * maxf(0., sin(scratch))
+	var target := Vector3(upper.position.x, .058, upper.position.z + reach)
+	var offset := body.transform.affine_inverse() * target - upper.position
+	offset.y += lift
+	var a := shin.position.length()
+	var b := paw.position.length()
+	var length := clampf(offset.length(), absf(a - b) + .001, a + b - .0001)
+	var axis := atan2(-offset.z, -offset.y)
+	var dir := 1. if end == "Front" else -1.
+	var near_angle := acos(clampf((a * a + length * length - b * b) / (2. * a * length), -1., 1.))
+	var far_angle := acos(clampf((b * b + length * length - a * a) / (2. * b * length), -1., 1.))
+	upper.rotation.x = axis + dir * near_angle - atan2(-shin.position.z, -shin.position.y)
+	shin.rotation.x = (
+		axis - dir * far_angle - atan2(-paw.position.z, -paw.position.y) - upper.rotation.x
+	)
+	paw.rotation.x = (
+		-body.rotation.x - upper.rotation.x - shin.rotation.x + .32 * sin(TAU * swing) * pace
+	)
 
 
 func unload(id: String) -> void:

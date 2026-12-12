@@ -294,6 +294,18 @@ def thief():
                 0.007,
                 6,
             )
+        # Broken mutton chops frame the folds without masking the eyes.
+        for j in range(11):
+            t = j / 10
+            base = (s * (0.186 + 0.086 * t), 1.06 + 0.069 * t, 0.236 - 0.123 * t)
+            head.lock(
+                base,
+                (s * (0.022 + 0.009 * sin(j)), -0.085 + 0.022 * sin(j * 4), -0.012),
+                (s, 0.08, 1.0 - t),
+                0.017,
+                "65534a" if j % 3 else "887161",
+                "332c26",
+            )
         # Cupped, pink-lined ears with brass jewelry.
         border = [
             (0.18, 1.199, 0.138),
@@ -407,21 +419,55 @@ def thief():
     fit_cowl(jaw)
     for s, side in ((-1, "L"), (1, "R")):
         leg = Piece("Fore" + side, (s * 0.22, 0.44, 0), root)
+        # Crooked, low-set knee and articulated boot. The location of
+        # the hip is kept for collector livery and replacement attachments.
         leg.sweep(
             [
                 ((s * x, y, z), w, d)
                 for x, y, z, w, d in [
-                    (0.137, 0.421, 0, 0.104, 0.116),
-                    (0.201, 0.282, 0.076, 0.104, 0.107),
-                    (0.185, 0.218, 0.015, 0.088, 0.085),
-                    (0.183, 0.158, -0.013, 0.061, 0.073),
-                    (0.196, 0.081, 0.006, 0.074, 0.076),
+                    (0.165, 0.482, -0.012, 0.077, 0.085),
+                    (0.169, 0.404, 0.024, 0.109, 0.118),
+                    (0.188, 0.33, 0.079, 0.102, 0.114),
+                    (0.195, 0.273, 0.106, 0.089, 0.093),
+                    (0.199, 0.249, 0.104, 0.069, 0.077),
                 ]
             ],
-            pine,
+            lambda j, a, p: blend(
+                "483533", "6f4937", 0.49 + 0.29 * cos(a * 7 + 0.37 * j)
+            ),
             12,
             straight=-Y,
         )
+        shin = Piece("Knee" + side, (s * 0.195, 0.272, 0.111), leg)
+        shin.sweep(
+            [
+                ((s * x, y, z), r, r * 0.98)
+                for x, y, z, r in [
+                    (0.195, 0.325, 0.106, 0.059),
+                    (0.195, 0.275, 0.111, 0.087),
+                    (0.196, 0.223, 0.077, 0.083),
+                    (0.19, 0.172, 0.036, 0.073),
+                    (0.19, 0.118, 0.009, 0.058),
+                ]
+            ],
+            lambda j, a, p: blend(pine, jade, 0.23 + 0.22 * cos(a * 4 + j)),
+            12,
+            straight=-Y,
+        )
+        # A lapped leather knee patch with a row of uneven stitches.
+        shin.oval(umber, (s * 0.195, 0.273, 0.182), 0.081, 0.066, 0.029, 9)
+        for i in range(6):
+            a = i * 0.58 + 0.16
+            x = s * 0.195 + 0.066 * cos(a)
+            y = 0.273 + 0.051 * sin(a)
+            shin.line(
+                "c3a06b",
+                (x, y, 0.197),
+                (x - 0.011 * sin(a), y + 0.009 * cos(a), 0.198),
+                0.0029,
+                n=4,
+            )
+        leg = Piece("Boot" + side, (s * 0.19, 0.121, 0.009), shin)
         # Welt, raised heel, broad toe and laced ankle follow the moving shin.
         for rows, tone in [
             (
@@ -439,8 +485,8 @@ def thief():
                     (0.094, 0.063, 0.102, 0.168),
                     (0.117, 0.052, 0.094, 0.145),
                     (0.149, 0.013, 0.083, 0.101),
-                    (0.193, 0.009, 0.089, 0.087),
-                    (0.217, 0.009, 0.094, 0.092),
+                    (0.181, 0.014, 0.083, 0.083),
+                    (0.19, 0.023, 0.084, 0.081),
                 ],
                 hide,
             ),
@@ -458,8 +504,8 @@ def thief():
                 0.005,
                 n=6,
             )
-        band(leg, brass, (s * 0.19, 0.195, 0.009), 0.094, 0.092, 0.007, n=14)
-        band(leg, hide, (s * 0.19, 0.212, 0.009), 0.096, 0.096, 0.011, m=0, n=14)
+        band(leg, brass, (s * 0.19, 0.175, 0.013), 0.085, 0.086, 0.007, n=14)
+        band(leg, hide, (s * 0.19, 0.19, 0.023), 0.086, 0.083, 0.011, m=0, n=14)
         arm = Piece("Hand" + side, (s * 0.27, 0.81, 0), root)
         arm.sweep(
             [
@@ -474,7 +520,58 @@ def thief():
             jade,
             11,
         )
-        arm.oval("67513f", (s * 0.299, 0.802, 0), 0.159, 0.126, 0.164, 14, 1)
+        # Lay dented, overlapping leaves over the shoulder instead of
+        # a single rigid cap. The exposed strap differs on the bag side.
+        arm.sweep(
+            [
+                ((s * x, y, z), w, d)
+                for x, y, z, w, d in [
+                    (0.346, 0.739, 0.008, 0.149, 0.141),
+                    (0.329, 0.772, 0.007, 0.157, 0.157),
+                    (0.299, 0.806, 0.002, 0.161, 0.166),
+                    (0.285, 0.859, -0.006, 0.138, 0.143),
+                    (0.28, 0.898, -0.014, 0.092, 0.097),
+                    (0.275, 0.904, -0.011, 0.038, 0.05),
+                ]
+            ],
+            lambda j, a, p: blend(
+                "473329",
+                "926449" if s > 0 else "7a6258",
+                0.16 * j + 0.1 * sin(6 * a + 0.7 * j),
+            ),
+            14,
+            1,
+            Y,
+        )
+        for j in range(7):
+            a = (j - 3) * 0.37
+            edge = V((s * cos(a), -0.16, sin(a)))
+            arm.lock(
+                V((s * 0.332, 0.798, 0.006)) + edge * 0.156,
+                (0.035 * s, -0.105 + 0.017 * cos(j), 0.009 * sin(j)),
+                edge,
+                0.052,
+                "855232" if j % 3 else "a47249",
+                umber,
+            )
+        if s < 0:
+            for j in range(2):
+                arm.sweep(
+                    [
+                        ((-0.319 + j * 0.075, y, z), 0.017, 0.009)
+                        for y, z in [
+                            (0.765, 0.159),
+                            (0.828, 0.164),
+                            (0.887, 0.114),
+                            (0.915, 0.028),
+                            (0.9, -0.09),
+                            (0.845, -0.146),
+                        ]
+                    ],
+                    sienna,
+                    6,
+                )
+
         for j in range(3):
             arm.oval(
                 "473932",

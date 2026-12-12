@@ -22,6 +22,25 @@ def limb(part, points, color):
     part.sweep([(p, r, r * 0.94) for p, r in points], color, 8)
 
 
+def toes(part, x, z, color, fur=False):
+    # The two middle toes carry most of the weight.
+    for i in [-1, 0, 1]:
+        y = 0.016 + abs(i) * 0.001
+        start = (x + 0.021 * i, y, z - 0.011 * abs(i))
+        end = (x + 0.026 * i, y - 0.004, start[2] + 0.032)
+        part.sweep(
+            [
+                (start, 0.017, 0.016),
+                ((start[0], y + 0.002, start[2] + 0.016), 0.016, 0.017),
+                (end, 0.009, 0.009),
+            ],
+            color,
+            6,
+        )
+        if not fur:
+            part.line("74594b", end, (end[0], 0.006, end[2] + 0.009), 0.006, 0.0004, 4)
+
+
 def hare():
     body = Piece("Hare", (0, 0.22, 0))
     body.sweep(
@@ -39,6 +58,22 @@ def hare():
         lambda j, a, p: blend(bark, cloud, 0.12 - 0.69 * sin(a) + 0.09 * cos(a * 7)),
         16,
     )
+    # Short guard hairs sweep down from the shoulders to the haunches.
+    for s in (-1, 1):
+        for i in range(13):
+            t = i / 12
+            body.lock(
+                (
+                    s * (0.096 + 0.034 * sin(3 * t)),
+                    0.321 + 0.027 * sin(9 * t),
+                    0.188 - 0.309 * t,
+                ),
+                (s * 0.012, -0.053, -0.069 + 0.017 * cos(i)),
+                (s, 0.39, 0),
+                0.026,
+                "a97e60",
+                bark,
+            )
     body.oval(cloud, (0, 0.268, -0.35), 0.084, 0.074, 0.083)
     head = Piece("HareHead", (0, 0.318, 0.196), body)
     head.sweep(
@@ -60,7 +95,34 @@ def hare():
     head.oval("82504a", (0, 0.384, 0.452), 0.024, 0.018, 0.016, 8)
     for s, k in [(-1, "L"), (1, "R")]:
         head.oval(cloud, (s * 0.039, 0.355, 0.405), 0.052, 0.041, 0.044, 9)
-        eyes(head, (s * 0.106, 0.435, 0.345), 0.026, s)
+        eyes(head, (s * 0.106, 0.435, 0.345), 0.024, s)
+        limb(
+            head,
+            [
+                ((s * 0.077, 0.441, 0.381), 0.003),
+                ((s * 0.094, 0.461, 0.354), 0.011),
+                ((s * 0.127, 0.455, 0.308), 0.004),
+            ],
+            "d0a882",
+        )
+        for j in range(5):
+            head.lock(
+                (s * (0.061 + j * 0.012), 0.393, 0.38 - 0.018 * j),
+                (s * 0.044, -0.042, -0.064),
+                (s, 0.14, 0.41),
+                0.021,
+                "cb9d74",
+                bark,
+            )
+            ear_tuft = 0.02 * sin(j * 1.8)
+            body.lock(
+                (s * (0.009 + 0.022 * j), 0.273, 0.33 - 0.012 * j),
+                (s * 0.019, -0.111 + ear_tuft, -0.011),
+                (s * 0.34, 0, 1),
+                0.023,
+                cloud,
+                "aa8368",
+            )
         for i in range(3):
             head.line(
                 cloud,
@@ -99,7 +161,32 @@ def hare():
             8,
         )
         haunch = Piece("HareBack" + k, (s * 0.104, 0.248, -0.154), body)
-        haunch.oval("936550", (s * 0.137, 0.211, -0.162), 0.091, 0.152, 0.157)
+        haunch.sweep(
+            [
+                ((s * x, y, z), w, d)
+                for x, y, z, w, d in [
+                    (0.141, 0.07, -0.114, 0.041, 0.075),
+                    (0.145, 0.108, -0.142, 0.061, 0.126),
+                    (0.145, 0.197, -0.161, 0.08, 0.149),
+                    (0.133, 0.276, -0.18, 0.079, 0.143),
+                    (0.114, 0.346, -0.19, 0.057, 0.084),
+                    (0.109, 0.376, -0.189, 0.02, 0.022),
+                ]
+            ],
+            lambda j, a, p: blend("905e47", "bd9972", 0.26 - 0.23 * cos(3 * a)),
+            13,
+            0,
+            Y,
+        )
+        for i in range(7):
+            haunch.lock(
+                (s * 0.204, 0.24 + 0.038 * sin(i * 1.7), -0.078 - 0.022 * i),
+                (s * 0.006, -0.067, -0.053),
+                (s, 0.2, 0),
+                0.024,
+                "9b7453",
+                bark,
+            )
         haunch.oval("ac8064", (s * 0.154, 0.079, -0.139), 0.065, 0.059, 0.153)
         haunch.oval(cloud, (s * 0.146, 0.044, -0.039), 0.059, 0.044, 0.096)
         fore = Piece("HareFront" + k, (s * 0.086, 0.212, 0.135), body)
@@ -112,7 +199,9 @@ def hare():
             ],
             "b98c6c",
         )
-        fore.oval(cloud, (s * 0.088, 0.04, 0.237), 0.047, 0.038, 0.083, 8)
+        fore.oval(cloud, (s * 0.088, 0.04, 0.227), 0.043, 0.038, 0.077, 8)
+        toes(fore, s * 0.088, 0.28, cloud, True)
+        toes(haunch, s * 0.146, 0.024, cloud, True)
 
 
 def tidepool():
@@ -252,7 +341,7 @@ def newt():
 
 
 def fox():
-    copper = "da6424"
+    copper = "bf5225"
     soot = "32252a"
     body = Piece("Fox", (0, 0.396, 0))
 
@@ -275,6 +364,20 @@ def fox():
         ],
         pelt,
     )
+    for i in range(19):
+        t = i / 18
+        body.lock(
+            (
+                0.022 * sin(i * 2),
+                0.547 - 0.027 * t + 0.011 * cos(4 * t),
+                0.243 - 0.446 * t,
+            ),
+            (0.013 * cos(i), -0.015 + 0.013 * cos(9 * t), -0.071),
+            (0, 1, 0.15),
+            0.037,
+            "ba5828",
+            "8c4025",
+        )
     head = Piece("FoxHead", (0, 0.5, 0.284), body)
     contour(
         head,
@@ -291,7 +394,46 @@ def fox():
     head.oval(ink, (0, 0.554, 0.556), 0.037, 0.026, 0.027, 9)
     head.oval(cloud, (0, 0.488, 0.449), 0.06, 0.026, 0.082, 9)
     for s, k in [(-1, "L"), (1, "R")]:
-        eyes(head, (s * 0.083, 0.592, 0.429), 0.024, s)
+        eyes(head, (s * 0.083, 0.592, 0.429), 0.021, s)
+        # Tear line, whisker pads and lip split.
+        limb(
+            head,
+            [
+                ((s * 0.058, 0.569, 0.465), 0.001),
+                ((s * 0.074, 0.579, 0.443), 0.008),
+                ((s * 0.099, 0.591, 0.422), 0.003),
+            ],
+            soot,
+        )
+        limb(
+            head,
+            [
+                ((s * 0.028, 0.507, 0.532), 0.002),
+                ((s * 0.056, 0.503, 0.46), 0.006),
+                ((s * 0.075, 0.506, 0.423), 0.001),
+            ],
+            soot,
+        )
+        head.oval("f1d7ac", (s * 0.031, 0.524, 0.497), 0.029, 0.019, 0.041, 7)
+        for j in range(3):
+            head.line(
+                cloud,
+                (s * 0.049, 0.524 + 0.005 * j, 0.51),
+                (s * (0.111 + 0.008 * j), 0.522 + 0.012 * j, 0.417 + 0.021 * j),
+                0.0018,
+                0.0003,
+                4,
+            )
+        for i in range(9):
+            t = i / 8
+            head.lock(
+                (s * (0.096 + 0.034 * t), 0.573 - 0.054 * t, 0.401 - 0.078 * t),
+                (s * (0.049 + 0.019 * sin(i)), -0.04, -0.09 + 0.017 * cos(3 * i)),
+                (s, 0.31, 0.4),
+                0.023,
+                "d96d35" if i < 4 else cloud,
+                "a4654d",
+            )
         ear = Piece("BrushEar" + k, (s * 0.075, 0.638, 0.306), head)
         limb(
             ear,
@@ -329,34 +471,69 @@ def fox():
             ],
             cloud,
         )
+        for i in range(11):
+            v = i / 10
+            body.lock(
+                (s * (0.026 + 0.082 * v), 0.467 + 0.015 * cos(i), 0.346 - 0.068 * v),
+                (s * (0.013 + 0.041 * v), -0.116 - 0.026 * cos(i), -0.066),
+                (s * 0.71, 0.0, 1.0),
+                0.033,
+                cloud,
+                "bda486",
+            )
+            body.lock(
+                (s * 0.132, 0.428 + 0.031 * sin(i * 2), 0.243 - 0.037 * i),
+                (s * 0.017, -0.036, -0.081),
+                (s, 0.35, 0.16),
+                0.033,
+                "c25e2b",
+                "9c4725",
+            )
         for i in range(4):
             limb(
                 body,
                 [
                     ((s * 0.062, 0.529, 0.295), 0.072),
-                    ((s * (0.062 + i * 0.016), 0.322, 0.304 - i * 0.017), 0.049),
+                    ((s * (0.062 + i * 0.016), 0.347, 0.288 - i * 0.016), 0.049),
                     (
-                        (s * (0.051 + i * 0.02), 0.218 + i * 0.015, 0.331 - i * 0.02),
+                        (s * (0.051 + i * 0.02), 0.246 + i * 0.014, 0.261 - i * 0.014),
                         0.006,
                     ),
                 ],
                 cloud,
             )
-        for end, z, bend in [("Front", 0.172, -0.06), ("Hind", -0.227, 0.078)]:
+        for end, z, bend in [("Front", 0.172, -0.09), ("Hind", -0.227, 0.104)]:
             x = s * 0.095
             leg = Piece("Fox" + end + k, (x, 0.404, z), body)
+            elbow = (x, 0.232, z + bend)
+            upper = 0.086 if end == "Front" else 0.102
             limb(
                 leg,
                 [
-                    ((x, 0.425, z), 0.081),
-                    ((x, 0.353, z), 0.087),
-                    ((x, 0.234, z + bend), 0.053),
-                    ((x, 0.15, z - bend * 0.48), 0.032),
-                    ((x, 0.044, z - bend * 0.23), 0.026),
+                    ((x, 0.474, z), 0.034),
+                    ((x, 0.411, z), upper * 0.86),
+                    ((x, 0.362, z + 0.25 * bend), upper),
+                    ((x, 0.291, z + 0.73 * bend), 0.061),
+                    (elbow, 0.043),
+                    ((x, 0.211, z + bend), 0.024),
                 ],
-                lambda j, a, p: blend(copper, soot, 0.91 * (j - 1)),
+                lambda j, a, p: blend(copper, soot, 0.22 * max(0, j - 2)),
             )
-            leg.oval(soot, (x, 0.031, z - bend * 0.23 + 0.026), 0.042, 0.032, 0.068, 8)
+            shin = Piece(end + "Shin" + k, elbow, leg)
+            limb(
+                shin,
+                [
+                    ((x, 0.257, z + bend), 0.024),
+                    (elbow, 0.041),
+                    ((x, 0.16, z + 0.51 * bend), 0.032),
+                    ((x, 0.093, z + 0.03 * bend), 0.023),
+                    ((x, 0.046, z), 0.029),
+                ],
+                lambda j, a, p: blend(copper, soot, 0.56 + 0.18 * j),
+            )
+            paw = Piece(end + "Paw" + k, (x, 0.058, z), shin)
+            paw.oval(soot, (x, 0.032, z + 0.018), 0.041, 0.031, 0.056, 8)
+            toes(paw, x, z + 0.05, soot)
     tail = Piece("Brush", (0, 0.411, -0.266), body)
     contour(
         tail,
@@ -373,6 +550,24 @@ def fox():
             cloud if j >= 5 else blend(copper, bark, 0.2 + 0.2 * sin(a * 7))
         ),
     )
+    for i in range(8):
+        t = i / 7
+        for j in range(7):
+            a = tau * j / 7 + i * 0.65
+            w = 0.062 + 0.045 * sin(t * 2.62)
+            y = 0.347 - 0.162 * sin(t * 1.88)
+            tail.lock(
+                (w * cos(a), y + w * sin(a), -0.38 - 0.422 * t),
+                (
+                    0.010 * cos(a),
+                    0.014 * sin(a) - 0.056 * cos(2.3 * t),
+                    -0.119 + 0.018 * sin(i + j),
+                ),
+                (cos(a), sin(a), 0),
+                0.027,
+                "f4d9b2" if i >= 6 else "b94c26",
+                "b98a5e" if i >= 6 else bark,
+            )
 
 
 fox()
