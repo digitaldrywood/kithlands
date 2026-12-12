@@ -9,6 +9,7 @@ var elevation: Callable
 var trails: Array[Dictionary] = []
 var _center_height := .0
 var _den: Node3D
+var _markings := preload("res://field_markings.gd").new("almanac")
 var _shadow := ShaderMaterial.new()
 
 
@@ -36,6 +37,7 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 	add_child(root)
 	var body := _den.get_node(species).duplicate() as MeshInstance3D
 	root.add_child(body)
+	_markings.attach(body, id, species)
 	preload("res://field_hide.gd").apply(
 		root, "snowfox" if id == "vara" and species == "Fox" else species.to_lower(), ""
 	)
@@ -134,6 +136,8 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 			stride = maxf(stride, pivot * .22)
 		animal.gait = fposmod(animal.gait + stride * TAU / stride_length, TAU)
 		_pose(animal, t, stride > .00001, dt)
+		if animal.body.has_node("FieldMark"):
+			_markings.display(animal, t, report.get("present", false))
 
 
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
