@@ -1,0 +1,288 @@
+extends RefCounted
+## Commands stay tied to the server site, even when a pin has been displaced
+## to clear another symbol or a search circle. Never derive a command from text.
+
+
+static func _rows(a, below: bool) -> Array[Dictionary]:
+	var wild: bool = a.expedition.get("id") == "wild"
+	var entries: Array[Dictionary] = []
+	var ids: Array = []
+	if wild:
+		var local: Dictionary = a.preview if a.preview else a._district_at(a.center.y)
+		for site in a.world.sites:
+			if site.get("wild") and site.get("to") and a._district_at(site.z) == local:
+				ids.append(site.id)
+	elif a.expedition:
+		ids = [a.frame.get("frontier", {}).get("checkpoint", ""), "cf00"]
+	elif a.story:
+		ids = [a.frame.get("detour", {}).get("destination", "")]
+		for pin in a.pins:
+			if pin.site.get("prop") == "gate" or pin.site.id.ends_with("_-2"):
+				ids.append(pin.site.id)
+	elif not below:
+		ids = ["camp", "warden", "market", "recruit", "gateway", "roads"]
+	elif a._dungeon(a.center) == "Ninth Lock":
+		ids = [a.frame.get("flotilla", {}).get("site", ""), "amber_lock_dock", "amber_lock_exit"]
+	elif a.center.x > 310:
+		ids = (
+			["amber_return"]
+			if a.center.y < -34
+			else ["amber_exit", "elm_key", "ash_key", "yew_key", "amber_arch"]
+		)
+	else:
+		ids = ["vault_exit", "dawn", "dusk", "vault_seal", "vault_return"]
+	if not a.preview:
+		ids.push_front(a.compass.target_id)
+	var sites := {}
+	for site in a.world.sites:
+		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
+			sites[site.id] = site
+	for id in ids:
+		if sites.has(id):
+			entries.append(sites[id])
+			sites.erase(id)
+	return entries
+
+
+static func _label(a, pos: Vector2, word: String, pt: int, width: float, color: Color):
+	var font := ThemeDB.fallback_font
+	while pt > 12 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
+		pt -= 1
+	var left := (pos - Vector2(width * .5, -pt * .35)).round()
+	a.draw_string(font, left, word, HORIZONTAL_ALIGNMENT_CENTER, width, pt, color)
+
+
+static func _card(a, rect: Rect2):
+	a.journal = rect
+	var hot: bool = rect.has_point(a.mouse)
+	var active: bool = a.options.objective and not a.tracked.is_empty()
+	a.draw_rect(rect, Color("243c43") if hot else Color("152831"))
+	a.draw_rect(rect, a.GOLD if hot else Color("516c70"), false)
+	var heading := "Journal"
+	var task := ""
+	if active:
+		var progress: String = str(a.tracked.get("progress", ""))
+		if progress:
+			heading += "   ·   " + progress
+		task = a.tracked.get("objective", "")
+		if a.tracked.get("ready", false) and a.tracked.get("label", ""):
+			task = a.tracked.label
+	var pos := rect.get_center()
+	var width := rect.size.x - 16
+	var pt := 20 if a.portrait else 15
+	_label(
+		a,
+		Vector2(pos.x, rect.position.y + pt) if task else pos,
+		heading + "   ›",
+		pt,
+		width,
+		a.AQUA
+	)
+	if task:
+		var font := ThemeDB.fallback_font
+		var lines: PackedStringArray = []
+		var body := 19 if a.portrait else 15
+		while body >= 12:
+			lines.clear()
+			var line := ""
+			for word in task.split(" ", false):
+				var test := (line + " " + word).strip_edges()
+				if (
+					line
+					and font.get_string_size(test, HORIZONTAL_ALIGNMENT_LEFT, -1, body).x > width
+				):
+					lines.append(line)
+					line = word
+				else:
+					line = test
+			lines.append(line)
+			if lines.size() <= 2:
+				break
+			body -= 1
+		if lines.size() > 2:
+			lines[1] = lines[1] + "…"
+		var y := rect.position.y + pt + body + 7
+		if lines.size() == 1:
+			y += body * .48
+		for i in mini(2, lines.size()):
+			_label(a, Vector2(pos.x, y + i * (body + 2)), lines[i], body, width, a.IVORY)
+
+
+static func _button(a, box: Rect2, site: Dictionary):
+	a.shortcuts[box] = site
+	var active: bool = site.id == a.compass.target_id
+	var fill := Color("554328") if active else Color("22343a")
+	var edge: Color = a.GOLD if active else Color("716445")
+	a.draw_rect(box, Color("405653") if box.has_point(a.mouse) else fill)
+	a.draw_rect(box, edge, false, 1)
+	var inset := 23 if a.portrait else 17
+	var ip := Vector2(box.position.x + inset, box.get_center().y)
+	var text: String = site.name
+	var icon: String = a._badge(site.get("prop", site.kind))
+	if active:
+		var metres: float = a.compass.bearing.length()
+		text = "Visit" if metres < 1.9 else "Follow"
+		if a.frame.get("path"):
+			var dest: Vector2 = a.world_point(site)
+			if dest.distance_to(a.world_point(a.frame.path.back())) < 2:
+				text = "En route"
+				metres = 0.
+				var previous: Vector2 = a.center
+				for step in a.frame.path:
+					var next: Vector2 = a.world_point(step)
+					metres += previous.distance_to(next)
+					previous = next
+		text += "  ·  %d m" % ceili(metres)
+		icon = "quest"
+	a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
+	_label(
+		a,
+		box.get_center() + Vector2.RIGHT * (inset - 3),
+		text,
+		18 if a.portrait else 15,
+		box.size.x - inset * 2 - 6,
+		a.GOLD if active else a.IVORY
+	)
+
+
+static func _legend(a, start: Vector2, height: float):
+	var keys := ["house", "folk", "leader", "portal", "chest", "quest"]
+	var labels := [
+		"Camp & trade", "People", "Party leader", "Gates & bells", "Found treasure", "Objectives"
+	]
+	if a.expedition and a.expedition.get("id") != "wild":
+		labels = ["Stations", "Crews", "Party leader", "Crossings", "Salvage", "Objectives"]
+	if a.story:
+		keys[4] = "heritage"
+		labels[4] = "Heritage puzzle"
+	if a.portrait:
+		var columns := 2 if height > 102 else 3
+		var stride := minf(40., height / ceilf(6. / columns))
+		var span: float = a.map.size.x / columns
+		for i in keys.size():
+			var at := (
+				start
+				+ Vector2(
+					(i % columns + .5 - columns * .5) * span,
+					(floori(i / float(columns)) + .5) * stride
+				)
+			)
+			a.compass.icon(a, keys[i], at - Vector2(span * .5 - 22, 0), 24)
+			_label(a, at + Vector2.RIGHT * 14, labels[i], 16, span - 43, a.IVORY)
+		return
+	a.draw_line(start - Vector2(96, 0), start + Vector2(96, 0), Color("886936"), 1)
+	a._caption(start + Vector2.DOWN * 18, "M A P   K E Y", 12, a.GOLD)
+	var stride := minf(29., (height - 25.) / 6.)
+	for i in keys.size():
+		var p := start + Vector2.DOWN * (25. + (i + .5) * stride)
+		a.compass.icon(a, keys[i], p - Vector2(76, 0), minf(23., stride - 1.))
+		a.draw_string(
+			ThemeDB.fallback_font,
+			p + Vector2(-55, 5),
+			labels[i],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			14,
+			a.IVORY
+		)
+
+
+static func draw(a):
+	var below: bool = a.center.x > 150 and a.expedition.is_empty()
+	var rows := _rows(a, below)
+	var title: String = (
+		a.expedition.name
+		if a.expedition
+		else (a.story.name if a.story else (a._dungeon(a.center) if below else "Kingfisher Vale"))
+	)
+	var place: String = a.heading if a.heading != title else ""
+	if a.preview:
+		place = "Party in " + str(a._district_at(a.center.y).name)
+	elif a.wide_chart:
+		place = "Select a district to inspect"
+	var wild: bool = a.expedition.get("id") == "wild"
+	a.chart_switch = Rect2()
+	if a.portrait:
+		var x: float = a.window.get_center().x
+		var y: float = a.window.position.y
+		a.close = Rect2(a.window.end.x - 66, y + 8, 57, 57)
+		a._caption(a.close.get_center() + Vector2.DOWN * 9, "×", 31, a.GOLD)
+		a._compass(Vector2(a.window.position.x + 38, y + 44), 19)
+		_label(a, Vector2(x, y + 26), title, 24, a.window.size.x - 262, a.IVORY)
+		_label(
+			a,
+			Vector2(x, y + 56),
+			place if place else "Tap a marker to travel",
+			17,
+			a.window.size.x - 262,
+			a.AQUA
+		)
+		y = a.map.end.y + 11
+		_card(a, Rect2(a.map.position.x, y, a.map.size.x, 80))
+		var width: float = a.map.size.x * .5 - 5
+		for i in rows.size():
+			var pos := Vector2(
+				a.map.position.x + (width + 10) * (i % 2), y + 92 + 68 * floori(i / 2.)
+			)
+			_button(a, Rect2(pos, Vector2(width, 59)), rows[i])
+		var slots := ceili(rows.size() / 2.)
+		if wild:
+			slots = maxi(2, slots)
+			if rows.size() <= 2:
+				_label(a, Vector2(x, y + 188), "Tap a marker to travel", 17, a.map.size.x, a.AQUA)
+			a._switch_at(Rect2(a.map.position.x, y + 92 + 68 * slots, a.map.size.x, 59))
+		var footer := y + 92 + 68 * (slots + int(wild))
+		var free: float = a.window.end.y - footer - 12
+		if free >= 65:
+			_legend(a, Vector2(x, footer), free)
+	else:
+		var x: float = a.map.end.x + 115
+		var y: float = a.map.position.y
+		a.close = Rect2(a.window.end.x - 49, a.window.position.y + 5, 44, 44)
+		a._caption(a.close.get_center() + Vector2.DOWN * 7, "×", 24, a.GOLD)
+		a._compass(Vector2(x, y + 37), 26)
+		_label(a, Vector2(x, y + 86), title, 21, 204, a.IVORY)
+		_label(
+			a, Vector2(x, y + 110), place if place else "Select a marker to travel", 14, 204, a.AQUA
+		)
+		_card(a, Rect2(x - 100, y + 129, 200, 68))
+		var count := maxi(4, rows.size()) + 1 if wild else rows.size()
+		var height: float = a.map.size.y
+		var stride := minf(48., (height - 407.) / maxi(count, 1))
+		var top := y + 207.
+		for i in rows.size():
+			_button(a, Rect2(x - 100, top + i * stride, 200, stride - 4), rows[i])
+		if wild:
+			a._switch_at(Rect2(x - 100, top + (count - 1) * stride, 200, stride - 4))
+		var line := top + stride * count + 9.
+		_legend(a, Vector2(x, line), a.map.end.y - line - 39.)
+		a.hover = a._hit(a.mouse)
+		_label(
+			a,
+			Vector2(x, a.map.end.y - 18),
+			a.hover.name if a.hover else ("Select map to travel" if place else "M  ·  Close map"),
+			15,
+			202,
+			a.GOLD
+		)
+
+
+static func districts(a):
+	var side := -1
+	var width: float = minf(a.map.size.x * .29, 183.)
+	var local: Dictionary = a._district_at(a.center.y)
+	for sheet in a.world.wilderness.charts:
+		var point: Vector2 = a.project(a.world_point(sheet))
+		var middle := point + Vector2(side * .335 * a.map.size.x, 0.)
+		var size := Vector2(width, 53 if a.portrait else 44)
+		var box := Rect2(middle - size * .5, size)
+		var edge := middle - Vector2.RIGHT * side * width * .5
+		a.district_tabs[box] = sheet
+		a.draw_line(point, edge, Color("ecd69099"), 1.4, true)
+		var current: bool = sheet == local
+		var ink: Color = a.GOLD if current else a.IVORY
+		a.draw_rect(box, Color("375650") if box.has_point(a.mouse) else Color("13232cf2"))
+		a.draw_rect(box, a.GOLD if current else Color("7e9490"), false, 1.5)
+		a._diamond(edge, 3, a.GOLD)
+		_label(a, middle, sheet.name + "   ›", 18 if a.portrait else 16, width - 12, ink)
+		side *= -1

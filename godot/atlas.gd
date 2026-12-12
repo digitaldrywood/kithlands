@@ -1,8 +1,10 @@
 extends Control
 ## Two projections of the same server map. Only cosmetic discoveries live here.
+signal open_journal
 signal destination(point: Vector2)
 signal interact(id: String)
 
+const PANEL := preload("res://atlas_panel.gd")
 const DISTRICTS := {
 	"reef": Color("30a6b9"),
 	"grove": Color("76ae60"),
@@ -49,6 +51,9 @@ var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var wide_chart := false
+var preview: Dictionary = {}
+var district_tabs: Dictionary = {}
+var journal := Rect2()
 var chart_switch := Rect2()
 var expanded := false
 var mini_scale := 1.0
@@ -90,9 +95,9 @@ func layout() -> void:
 	if portrait:
 		size = screen / scale
 		position = Vector2.ZERO
-		var w := minf(size.x - 28, (size.y - 390) * 1.12)
+		var w := minf(size.x - 28, (size.y - 485) * 1.12)
 		var h := (w - 20) / 1.12
-		var dim := Vector2(w, h + 365)
+		var dim := Vector2(w, h + 465)
 		window = Rect2(((size - dim) * 0.5).round(), dim.round())
 		map = Rect2(window.position + Vector2(10, 79), Vector2(w - 20, h))
 	elif expanded:
@@ -114,6 +119,10 @@ func layout() -> void:
 func toggle() -> void:
 	expanded = not expanded
 	wide_chart = false
+	preview = {}
+	district_tabs.clear()
+	if expedition.get("id") == "wild":
+		expedition = _wild_chart()
 	chart_switch = Rect2()
 	hover = {}
 	layout()
@@ -139,17 +148,20 @@ func _dungeon(at: Vector2) -> String:
 
 
 func _on_layer(site: Dictionary) -> bool:
+	if (
+		site.kind == "secret"
+		or (site.kind == "chest" and not found.has(site.id))
+		or (site.kind == "frontier" and not expedition)
+	):
+		return false
 	if site.get("wild", false) or expedition.get("id") == "wild":
 		return (
 			site.get("wild", false)
 			and expedition.get("id") == "wild"
-			and site.kind != "secret"
 			and site.id in frame.available
 		)
 	if expedition:
 		return site.kind == "frontier" or _in_frontier(world_point(site))
-	if site.kind == "frontier":
-		return false
 	if story:
 		return site.get("story", "") == story.id and site.id in frame.available
 	if site.x > 150 or center.x > 150:
@@ -185,6 +197,8 @@ func unproject(p: Vector2) -> Vector2:
 
 
 func _wild_chart() -> Dictionary:
+	if preview:
+		return preview
 	return world.wilderness if wide_chart else _district_at(center.y)
 
 
@@ -221,17 +235,23 @@ func update_state(data: Dictionary) -> void:
 		and absf(center.x - world.wilderness.x) < world.wilderness.w / 2
 	):
 		expedition = _wild_chart()
+	else:
+		preview = {}
+		wide_chart = false
 	for section in world.get("origins", []):
 		if absf(center.x - section.x) < 48:
 			story = section
 			break
 	if old != origin():
 		sketches.clear()
-		waypoint = null
+		if expedition.get("id") != "wild":
+			waypoint = null
 	heading = expedition.get("name", "")
+	if not heading:
+		heading = story.get("name", _dungeon(center) if center.x > 150 else "Kingfisher Vale")
 	for area in world.areas:
 		var d := (world_point(area) - center).abs()
-		if d.x <= area.w * 0.5 and d.y <= area.d * 0.5:
+		if area.name and d.x <= area.w * 0.5 and d.y <= area.d * 0.5:
 			heading = area.name
 			break
 	for site in world.sites:
@@ -256,6 +276,18 @@ func _hit(p: Vector2) -> Dictionary:
 	return pick
 
 
+func _inspect_district(at: Vector2) -> bool:
+	if wide_chart and expedition.get("id") == "wild":
+		for rect: Rect2 in district_tabs:
+			if rect.has_point(at):
+				var sheet: Dictionary = district_tabs[rect]
+				preview = {} if sheet == _district_at(center.y) else sheet
+				wide_chart = false
+				expedition = _wild_chart()
+				return true
+	return false
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse = event.position
@@ -271,7 +303,12 @@ func _gui_input(event: InputEvent) -> void:
 			var selected := _hit(p)
 			if close.has_point(p) or not window.has_point(p):
 				toggle()
+			elif journal.has_point(p):
+				open_journal.emit()
+			elif _inspect_district(p):
+				queue_redraw()
 			elif expedition.get("id") == "wild" and chart_switch.has_point(p):
+				preview = {}
 				wide_chart = not wide_chart
 				expedition = _wild_chart()
 				queue_redraw()
@@ -593,11 +630,18 @@ func _symbol(p: Vector2, kind: String) -> void:
 func _arrange() -> void:
 	pins.clear()
 	shortcuts.clear()
+	var visible_sites: Array = []
 	for site in world.sites:
-		if not _on_layer(site) or compass.resource(site):
+		if wide_chart and site.id != compass.target_id:
 			continue
+		if _on_layer(site) and not compass.resource(site):
+			if site.id == compass.target_id:
+				visible_sites.push_front(site)
+			else:
+				visible_sites.append(site)
+	for site in visible_sites:
 		var pos := project(world_point(site))
-		if not map.grow(-5).has_point(pos) or (site.kind == "chest" and not found.has(site.id)):
+		if not map.grow(-5).has_point(pos):
 			continue
 		var candidate := pos
 		var free := false
@@ -665,32 +709,17 @@ func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) ->
 	)
 
 
-func _route() -> Dictionary:
-	if expedition.get("id") == "wild":
-		var local := _district_at(center.y)
-		for quest in frame.get("quests", []):
-			if quest.id == local.get("quest") and not quest.done:
-				return {"progress": heading, "next_site": quest.action.trim_prefix("use:")}
-		return {"progress": heading}
-	return frame.frontier if frame.get("frontier") else {}
-
-
 func _titles() -> void:
+	district_tabs.clear()
+	for pin in pins:
+		if pin.site.id == compass.target_id:
+			draw_circle(pin.at, 16, INK, false, 6, true)
+			draw_circle(pin.at, 16, GOLD, false, 3, true)
 	if wide_chart and expedition.get("id") == "wild":
-		var side := -1
-		for sheet in world.wilderness.charts:
-			var point := project(world_point(sheet))
-			var edge := point + Vector2(side * 0.21 * map.size.x, 0)
-			var label := point + Vector2(side * 0.35 * map.size.x, 0)
-			draw_line(point, edge, Color("ecd69099"), 1.4, true)
-			_diamond(edge, 3, GOLD)
-			_caption(label + Vector2.DOWN * 5, sheet.name, 14 if portrait else 16, IVORY)
-			side *= -1
+		PANEL.districts(self)
 		return
 	var used: Array[Rect2] = []
 	for pin in pins:
-		if pin.site.id == compass.target_id:
-			draw_circle(pin.at, 16, GOLD, false, 3, true)
 		used.append(Rect2(pin.at - Vector2.ONE * 11, Vector2.ONE * 22))
 	used.append(Rect2(project(center) - Vector2.ONE * 10, Vector2.ONE * 20))
 	for spot in compass.hostiles:
@@ -755,213 +784,6 @@ func _compass(p: Vector2, s: float) -> void:
 	_caption(p - Vector2(0, s + 3), "N", 12, GOLD)
 
 
-func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
-	var x := window.get_center().x
-	var y := window.position.y
-	var name: String = (
-		expedition.name
-		if expedition
-		else (story.name if story else (_dungeon(center) if below else "Kingfisher Vale"))
-	)
-	_caption(Vector2(x, y + 34), name, 24, IVORY)
-	var subtitle: String = frame.get("story", {}).get("progress", "") if story else heading
-	_caption(Vector2(x, y + 61), subtitle, 17, AQUA)
-	close = Rect2(window.end.x - 66, y + 8, 57, 57)
-	_caption(close.get_center() + Vector2.DOWN * 9, "×", 31, GOLD)
-	_compass(Vector2(window.position.x + 43, y + 44), 19)
-	y = map.end.y
-	hover = _hit(mouse)
-	var tip: String = (
-		frame.get("story", {}).get("objective", "") if story else "Tap a marker to travel"
-	)
-	_caption(Vector2(x, y + 33), hover.name if hover else tip, 18, GOLD)
-	var width := map.size.x * 0.5 - 5
-	for i in rows.size():
-		for site in world.sites:
-			if site.id != rows[i] or compass.resource(site):
-				continue
-			var pos := Vector2(
-				map.position.x + (width + 10) * (i % 2), y + 53 + 71 * floori(i / 2.0)
-			)
-			var box := Rect2(pos, Vector2(width, 61))
-			shortcuts[box] = site
-			draw_rect(box, Color("405653") if box.has_point(mouse) else Color("22343a"))
-			draw_rect(box, Color("716445"), false, 1)
-			_symbol(
-				box.get_center() - Vector2(width / 2 - 22, 0), _badge(site.get("prop", site.kind))
-			)
-			var label: String = (
-				"Track objective"
-				if (
-					frame.get("story", {}).get("action", "") == "use:" + site.id
-					or site.id == _route().get("next_site", "")
-				)
-				else site.name
-			)
-			_caption(box.get_center() + Vector2(10, 6), label, 18, IVORY)
-	if expedition.get("id") == "wild":
-		_switch_at(Rect2(map.position.x, y + 198, map.size.x, 59))
-	elif rows.size() <= 4:
-		_caption(Vector2(x, y + 233), "Tap the map to travel", 17, IVORY)
-
-
-func _panel() -> void:
-	var x := map.end.x + 115
-	var y := map.position.y
-	var below := center.x > 150 and expedition.is_empty()
-	var rows: PackedStringArray = (
-		["vault_exit", "dawn", "dusk", "vault_seal", "vault_return"]
-		if below
-		else ["camp", "warden", "market", "recruit", "gateway", "roads"]
-	)
-	if below and _dungeon(center) == "Ninth Lock":
-		rows.clear()
-		for id in [frame.get("flotilla", {}).get("site", ""), "amber_lock_dock", "amber_lock_exit"]:
-			if id and id not in rows:
-				rows.append(id)
-	elif below and center.x > 310:
-		rows = ["amber_exit", "elm_key", "ash_key", "yew_key", "amber_arch"]
-		if center.y < -34:
-			rows = ["amber_return"]
-	if expedition.get("id") == "wild":
-		rows.clear()
-		var goal: String = _route().get("next_site", "")
-		var local := _district_at(center.y)
-		for site in world.sites:
-			if not site.get("wild") or not site.id in frame.available:
-				continue
-			if site.id == goal and not compass.resource(site):
-				rows.insert(0, site.id)
-			elif site.get("to") and _district_at(site.z) == local:
-				rows.append(site.id)
-	elif expedition:
-		rows.clear()
-		var route := _route()
-		for id in [route.get("next_site", ""), route.get("checkpoint", ""), "cf00"]:
-			if id and not id in rows:
-				rows.append(id)
-	elif story:
-		rows.clear()
-		for pin in pins:
-			if (
-				pin.site.get("prop", "") == "gate"
-				or pin.site.id.ends_with("_-2")
-				or pin.site.id == frame.get("detour", {}).get("destination", "")
-				or frame.get("story", {}).get("action", "") == "use:" + pin.site.id
-			):
-				rows.append(pin.site.id)
-	if portrait:
-		_portrait_panel(rows, below)
-		return
-	close = Rect2(window.end.x - 37, window.position.y + 7, 30, 30)
-	_caption(close.get_center() + Vector2.DOWN * 6, "×", 21, GOLD)
-	_compass(Vector2(x, y + 55), 30)
-	_caption(
-		Vector2(x, y + 116),
-		(
-			expedition.name
-			if expedition
-			else (story.name if story else (_dungeon(center) if below else "Kingfisher Vale"))
-		),
-		18 if story else 22,
-		IVORY
-	)
-	_caption(
-		Vector2(x, y + 139),
-		(
-			_route().get("progress", "")
-			if expedition
-			else frame.get("story", {}).get("progress", "") if story else heading
-		),
-		14,
-		AQUA
-	)
-	var h := (map.size.y - 204) / 13.5
-	for i in 2:
-		var at := Vector2(x, y + 155 + (0 if i == 0 else h * 6.7))
-		draw_line(at - Vector2(93, 0), at + Vector2(93, 0), Color("886936"), 1)
-		_diamond(at, 4, GOLD)
-		_caption(
-			at + Vector2.DOWN * h * 0.8, "T R A V E L" if i == 0 else "M A P   K E Y", 12, GOLD
-		)
-	for i in rows.size():
-		for site in world.sites:
-			if site.id != rows[i] or compass.resource(site):
-				continue
-			var box := Rect2(x - 94, y + 155 + (i + 1.14) * h, 188, h - 3)
-			shortcuts[box] = site
-			draw_rect(box, Color("405653") if box.has_point(mouse) else Color("22343a"))
-			draw_rect(box, Color("716445"), false, 1)
-			_symbol(box.get_center() - Vector2(78, 0), _badge(site.get("prop", site.kind)))
-			_caption(
-				box.get_center() + Vector2(9, 5),
-				(
-					"Track objective"
-					if (
-						(story and frame.get("story", {}).get("action", "") == "use:" + site.id)
-						or (expedition and site.id == _route().get("next_site", ""))
-					)
-					else site.name
-				),
-				14,
-				IVORY,
-				0
-			)
-	if expedition.get("id") == "wild":
-		_switch_at(Rect2(x - 94, y + 155 + 5.31 * h, 188, h))
-	elif expedition:
-		_caption(Vector2(x, y + 155 + 5.34 * h), "Current district", 13, AQUA)
-		_caption(Vector2(x, y + 155 + 6.0 * h), heading, 14, IVORY)
-	elif story and not frame.get("story", {}).get("objective", "").is_empty():
-		_caption(Vector2(x, y + 155 + 5.34 * h), "Active objective", 13, AQUA)
-		_caption(Vector2(x, y + 155 + 6.0 * h), frame.story.objective, 14, IVORY)
-	var keys := ["house", "folk", "leader", "portal", "chest", "quest"]
-	var labels := [
-		"Camp & trade", "People", "Party leader", "Gates & bells", "Found treasure", "Objectives"
-	]
-	if expedition and expedition.get("id") != "wild":
-		labels = ["Stations", "Crews", "Party leader", "Crossings", "Salvage", "Objectives"]
-	if story:
-		keys[4] = "heritage"
-		labels[4] = "Heritage puzzle"
-	for i in keys.size():
-		var p := Vector2(x, y + 155 + (8.25 + i * 0.87) * h)
-		_symbol(p - Vector2(76, 0), keys[i])
-		draw_string(
-			ThemeDB.fallback_font,
-			p + Vector2(-55, 5),
-			labels[i],
-			HORIZONTAL_ALIGNMENT_LEFT,
-			-1,
-			14,
-			IVORY
-		)
-	hover = _hit(mouse)
-	_caption(Vector2(x, map.end.y - 20), hover.name if hover else "Click map to travel", 15, GOLD)
-	_caption(Vector2(x, map.end.y), "M  ·  Close map", 13, Color("acb9b6"))
-
-
-func _tracks() -> void:
-	var prev := project(center)
-	if waypoint == null or not compass.is_resource_point(waypoint):
-		for step in frame.get("path", []):
-			var point := world_point(step)
-			var p := project(point)
-			if compass.is_resource_point(point):
-				break
-			if compass._visible(self, prev, 2) and compass._visible(self, p, 2):
-				draw_line(prev, p, Color("ffe389"), 2.4, true)
-			prev = p
-		if waypoint != null:
-			var end := project(waypoint)
-			if not expanded:
-				end = map.get_center() + (end - map.get_center()).limit_length(72)
-			draw_circle(end, 7, IVORY, false, 2, true)
-	for spot in compass.hostiles:
-		compass.icon(self, "claw", spot, 19)
-	compass.party(self)
-
-
 func _draw() -> void:
 	if frame.is_empty():
 		return
@@ -979,10 +801,11 @@ func _draw() -> void:
 		draw_rect(window.grow(-4), Color("836b41"), false, 1)
 	_backdrop()
 	compass.gathering(self)
+	preload("res://atlas_route.gd").draw(self)
 	if expanded:
 		_arrange()
 		draw_rect(map, Color("b29a6e"), false, 1.5)
-		_panel()
+		PANEL.draw(self)
 		_titles()
 		for pin in pins:
 			if pin.site == hover:
@@ -990,7 +813,9 @@ func _draw() -> void:
 			_symbol(pin.at, _badge(pin.site.get("prop", pin.site.kind)))
 	else:
 		compass.local(self)
-	_tracks()
+	for spot in compass.hostiles:
+		compass.icon(self, "claw", spot, 19)
+	compass.party(self)
 	if not expanded:
 		compass.rim(self)
 	compass.controls(self)

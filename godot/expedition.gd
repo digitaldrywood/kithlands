@@ -115,6 +115,7 @@ func _ready() -> void:
 	sky.layer = 3
 	sky.add_child(atlas)
 	atlas.destination.connect(navigate)
+	atlas.open_journal.connect(show_bag.bind("quests"))
 	atlas.options.ordered.connect(order)
 	sky.add_child(notice)
 	notice.position = Vector2(30, 185)

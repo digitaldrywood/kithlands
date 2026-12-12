@@ -98,6 +98,8 @@ func _reserve(a) -> void:
 			if i == a.frame.leader:
 				continue
 			var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
+			if not _visible(a, pos, 7):
+				continue
 			var at := _avoid(pos, destinations, 18, a)
 			if at != Vector2.INF:
 				allies.append(at)
@@ -110,7 +112,8 @@ func _reserve(a) -> void:
 func party(a) -> void:
 	for pos in allies:
 		icon(a, "ally", pos, 14)
-	icon(a, "leader", a.project(a.center), 24)
+	if not a.preview or _visible(a, a.project(a.center), 12):
+		icon(a, "leader", a.project(a.center), 24)
 
 
 func gathering(a) -> void:
@@ -173,11 +176,7 @@ func gathering(a) -> void:
 func local(a) -> void:
 	var houses: Array[Vector2] = []
 	for site in a.world.sites:
-		if (
-			not a._on_layer(site)
-			or resource(site)
-			or (site.kind == "chest" and not a.found.has(site.id))
-		):
+		if not a._on_layer(site) or resource(site):
 			continue
 		var pos: Vector2 = a.project(a.world_point(site))
 		if not _visible(a, pos, 8):
