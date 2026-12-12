@@ -3,9 +3,12 @@ package main
 // Targeting stays with the hero, even while benched. Orders to stand on a
 // particular patch of ground expire on travel, death, or crossing the leash.
 type fieldOrder struct {
-	Hero string `json:"hero"`
-	Mode string `json:"mode"`
-	Plan *int   `json:"plan,omitempty"`
+	Slot    string         `json:"slot,omitempty"`
+	Switch  string         `json:"switch,omitempty"`
+	Profile *tacticProfile `json:"profile,omitempty"`
+	Hero    string         `json:"hero"`
+	Mode    string         `json:"mode"`
+	Plan    *int           `json:"plan,omitempty"`
 	point
 }
 
@@ -20,6 +23,8 @@ func (f *fieldSession) command(o fieldOrder) {
 			continue
 		}
 		switch o.Mode {
+		case "profile", "switch":
+			f.updateProfile(i, o)
 		case "plan":
 			if o.Plan != nil && i != f.Leader {
 				f.assignPlan(i, *o.Plan)

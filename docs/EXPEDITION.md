@@ -316,3 +316,15 @@ client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands
 ```
 
 The app uses the [Godot Engine](https://godotengine.org/license/). Review [macOS export requirements](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) before distributing the game. Settings → Credits shows the engine license and dependency notices from the running binary.
+
+## Run a three-hero party
+
+Open **Party orders** with **T**. Select a portrait to inspect a companion. **Enable Auto** switches between that hero's Normal and Boss profiles when a boss or elite engages. Select **Normal** or **Boss** to pin a profile instead. Choose **Presets** to return to the original role plans.
+
+1. Choose **Edit Normal** or **Edit Boss**. The title names the profile being edited. The three buttons below choose which behavior to use after saving.
+2. Set the mana reserve for offensive actions. A healer can still spend the reserve to help an ally. Turn on **Deal damage** if the healer should attack while everyone is safe. Set **Avoid aggro** and a threat cap to give the tank room to establish threat.
+3. For a tank, set the guard threshold and put the desired response first. Tap an ability to disable or re-enable it. Select **Up** to raise its priority. The list uses skills of the current role. Skills still need to be learned and available.
+4. Choose **Boss only** to save special cooldowns for hard fights or **Hold** to keep special skills for manual use. Ordinary attacks and basic aid are separate. Save the profile. Prepare both sets before entering a dangerous area.
+5. Press **F1**, **F2** or **F3** or select a party frame to take control. The **YOU** badge moves to the controlled hero. A hero without an earlier choice resumes Auto when released. An explicit preset or pinned choice is respected. A cast already paid for stays with its caster. Inspect the hero's frame for their decision and threat. On touch, hold the frame to inspect.
+
+Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.

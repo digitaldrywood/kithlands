@@ -8,6 +8,7 @@ const PRIORITIES := {
 	"wounded": "Lowest health %",
 	"caster": "Casting first"
 }
+var profiles := preload("res://companion_profiles.gd").new()
 var game: Node
 var trigger := Button.new()
 var curtain := ColorRect.new()
@@ -63,6 +64,13 @@ func _process(_dt: float) -> void:
 				+ member.priority
 				+ str(member.has("post"))
 				+ member.tactic.label
+				+ member.tactic.get("switch", "")
+				+ member.tactic.get("active", "")
+				+ (
+					member.tactic.get("reason", "")
+					if profiles.hero == "" and member.hero_id == selected
+					else ""
+				)
 				+ str(member.hp <= 0)
 			)
 		if key != signature:
@@ -72,6 +80,7 @@ func _process(_dt: float) -> void:
 
 func toggle() -> void:
 	cancel()
+	profiles.hero = ""
 	curtain.visible = not curtain.visible
 	signature = ""
 
@@ -151,6 +160,10 @@ func _roles(party: Array, leader: int) -> int:
 		if chosen:
 			pick = i
 		var status: String = "Down" if m.hp <= 0 else "Leader" if i == leader else m.tactic.label
+		if m.hp > 0 and i != leader and m.tactic.get("switch", "preset") != "preset":
+			status = (
+				("Auto · " if m.tactic.switch == "auto" else "") + str(m.tactic.active).capitalize()
+			)
 		var face := _card(
 			m.name + "\n" + status, _row(i, party.size(), 62, 73), _select.bind(m.hero_id), chosen
 		)
@@ -183,7 +196,12 @@ func _companion(m: Dictionary, index: int) -> void:
 			_order.bind(id, mode),
 			m.priority == mode
 		)
+	if m.tactic.has("normal") and m.tactic.switch != "preset":
+		_quick(m, false)
+		return
 	var y := 394 if tall else 325
+	if m.tactic.has("normal"):
+		_card("Enable Auto", Rect2(width - 146, y, 146, 32), _switch.bind(id, "auto"), false)
 	_label("Companion skills", Rect2(0, y, width, 32), 18)
 	var plans: Array = game.world.plans[m.role]
 	for j in plans.size():
@@ -191,10 +209,38 @@ func _companion(m: Dictionary, index: int) -> void:
 			plans[j].label,
 			_row(j % cols, cols, y + 36 + int(j / cols) * 57, 49),
 			_plan.bind(id, j),
-			j == int(m.tactic.mode)
+			j == int(m.tactic.mode) and m.tactic.get("switch", "preset") == "preset"
 		)
 		b.tooltip_text = plans[j].detail
 	_label(m.tactic.detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
+
+
+func _switch(id: String, mode: String) -> void:
+	game.link.intent.order = {"hero": id, "mode": "switch", "switch": mode}
+
+
+func _quick(m: Dictionary, leading: bool) -> void:
+	var w := page.size.x
+	var y := 200 if leading else (411 if tall else 328)
+	var mode: String = m.tactic.switch
+	var slots := ["preset", "auto", "normal", "boss"]
+	for i in slots.size():
+		var label: String = ["Presets", "Auto", "Normal", "Boss"][i]
+		_card(label, _row(i, 4, y, 45), _switch.bind(m.hero_id, slots[i]), mode == slots[i])
+	for i in 2:
+		var slot: String = ["normal", "boss"][i]
+		_card(
+			"Edit " + slot.capitalize(),
+			_row(i, 2, y + 53, 45),
+			profiles.edit.bind(self, m, slot),
+			false
+		)
+	var reason: String = m.tactic.get("reason", "")
+	if leading:
+		reason = "You have control. These orders resume when you switch heroes."
+	elif mode == "auto":
+		reason = m.tactic.active.capitalize() + "   ·   " + reason
+	_label(reason, Rect2(0, y + 100, w, 48 if tall or leading else 23), 16)
 
 
 func refresh() -> void:
@@ -205,6 +251,12 @@ func refresh() -> void:
 	var party: Array = game.state.party
 	if party.is_empty():
 		return
+	if profiles.hero != "":
+		for member in party:
+			if member.hero_id == profiles.hero and member.tactic.has("normal"):
+				profiles.draw(member)
+				return
+		profiles.hero = ""
 	_label("Party orders", Rect2(0, 0, width, 52), 32)
 	var index := _roles(party, int(game.state.leader))
 	var m: Dictionary = party[index]
@@ -213,6 +265,24 @@ func refresh() -> void:
 		line += "   ·   Holding position"
 	_label(line, Rect2(0, 139, width, 34), 18)
 	var row := 615 if tall else 454
+	if (
+		m.tactic.has("normal")
+		and m.hp > 0
+		and (party.size() == 1 or (m.tactic.switch == "preset" and index != int(game.state.leader)))
+	):
+		var button_width := 128 if tall else 162
+		_card(
+			"Edit normal" if tall else "Normal profile",
+			Rect2(0, 3, button_width, 46),
+			profiles.edit.bind(self, m, "normal"),
+			false
+		)
+		_card(
+			"Edit boss" if tall else "Boss profile",
+			Rect2(width - button_width, 3, button_width, 46),
+			profiles.edit.bind(self, m, "boss"),
+			false
+		)
 	if party.size() == 1:
 		_label(
 			"Homeland stories are solo journeys.\nUse the roster to recruit a hero or return to camp.",
@@ -224,6 +294,8 @@ func refresh() -> void:
 		_label(
 			"Rest to bring this hero back into the formation.", Rect2(5, 204, width - 10, 92), 20
 		)
+	elif index == int(game.state.leader) and m.tactic.has("normal"):
+		_quick(m, true)
 	elif index == int(game.state.leader):
 		_label(
 			"You lead this hero.\nChoose a companion to give orders or switch leaders.",
@@ -268,6 +340,8 @@ func _shape(shape: String) -> void:
 
 func _lead(index: int) -> void:
 	game.link.intent.leader = index
+	if curtain.visible:
+		toggle()
 
 
 func _order(hero: String, mode: String) -> void:
@@ -296,6 +370,14 @@ func handle_key(event: InputEventKey) -> bool:
 		toggle()
 		return true
 	if curtain.visible:
+		if event.keycode in [KEY_F1, KEY_F2, KEY_F3]:
+			var i := event.keycode - KEY_F1
+			if i < game.state.party.size() and game.state.party[i].hp > 0:
+				_lead(i)
+			return true
+		if event.keycode == KEY_ESCAPE and profiles.hero != "":
+			profiles.close()
+			return true
 		if event.keycode == KEY_ESCAPE:
 			toggle()
 		return true

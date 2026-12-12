@@ -33,6 +33,20 @@
     {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","amount":12,"detail":"deal 12 extra base damage"},
     {"start":"spark","finish":"slash","level":7,"name":"Aegis","window":4,"effect":"ward","amount":1,"detail":"add one second of party shielding"}
   ],
+  "profiles":{
+    "Tank":{
+      "normal":{"base":2,"mana":12,"heal":50,"threat":100,"cooldowns":"ready","evade":false,"avoid":false,"damage":true,"moves":["interrupt","slash"]},
+      "boss":{"base":3,"mana":12,"heal":65,"threat":100,"cooldowns":"ready","evade":true,"avoid":false,"damage":true,"moves":["interrupt","guard","slash"]}
+    },
+    "DPS":{
+      "normal":{"base":1,"mana":35,"heal":0,"threat":85,"cooldowns":"boss","evade":false,"avoid":true,"damage":true,"moves":["spark"]},
+      "boss":{"base":3,"mana":15,"heal":0,"threat":90,"cooldowns":"ready","evade":true,"avoid":true,"damage":true,"moves":["spark"]}
+    },
+    "Healer":{
+      "normal":{"base":1,"mana":35,"heal":60,"threat":75,"cooldowns":"ready","evade":false,"avoid":true,"damage":true,"moves":["mend"]},
+      "boss":{"base":3,"mana":55,"heal":80,"threat":70,"cooldowns":"ready","evade":true,"avoid":true,"damage":true,"moves":["mend"]}
+    }
+  },
   "tactics":{
     "Tank":[
       {"label":"Manual","detail":"Use the action bar to activate skills."},

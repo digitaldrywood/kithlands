@@ -1,0 +1,122 @@
+extends Button
+## Entire frame is a handoff target. Holding on a touch screen inspects the
+## current orders without sending a leader change when the finger lifts.
+var _pressed_hero := ""
+var _serial := 0
+var _inspected := false
+
+
+static func summary(member: Dictionary, leading: bool) -> String:
+	if member.hp <= 0:
+		return "Down   ·   Rest to recover"
+	var plan: Dictionary = member.get("tactic", {})
+	if leading:
+		var status := "You control this hero"
+		if plan.has("threat"):
+			status += "   ·   Threat %d%%" % int(plan.threat)
+		return status
+	var lines := PackedStringArray()
+	var mode: String = plan.get("switch", "preset")
+	var active: String = plan.get("active", "")
+	if mode == "auto":
+		lines.append("Auto   ·   " + active.capitalize())
+	elif mode in ["normal", "boss"]:
+		lines.append(mode.capitalize() + " profile")
+	if mode == "preset" and plan.get("label", ""):
+		lines.append(plan.label)
+	if plan.has("threat"):
+		lines.append("Threat %d%%" % int(plan.threat))
+	var reason: String = plan.get("reason", "")
+	if reason:
+		lines.append(reason)
+	return "   ·   ".join(lines)
+
+
+static func hint(member: Dictionary, leading: bool, slot: int, touch: bool) -> String:
+	var lines := PackedStringArray([member.name + "   ·   " + member.role])
+	if not leading and member.hp > 0:
+		lines.append(
+			"Tap to control   ·   Hold to inspect"
+			if touch
+			else "Click or press F%d to control" % (slot + 1)
+		)
+	var details := summary(member, leading)
+	if details:
+		lines.append(details)
+	if not leading and member.hp > 0:
+		var plan: Dictionary = member.get("tactic", {})
+		if plan.get("detail", ""):
+			lines.append(plan.detail)
+		lines.append("Party orders" if touch else "Party orders   [T]")
+	return "\n".join(lines)
+
+
+func begin(hud, slot: int) -> void:
+	_serial += 1
+	_inspected = false
+	var m: Dictionary = hud.info.party[slot]
+	_pressed_hero = m.get("hero_id", m.id)
+	if not hud.touch:
+		return
+	var ticket := _serial
+	await get_tree().create_timer(.45).timeout
+	if ticket == _serial and is_pressed() and is_visible_in_tree() and _same(hud, slot):
+		_inspected = true
+		_inspect(hud, slot)
+
+
+func _same(hud, slot: int) -> bool:
+	if slot >= hud.info.party.size():
+		return false
+	var m: Dictionary = hud.info.party[slot]
+	return _pressed_hero == m.get("hero_id", m.id)
+
+
+func _inspect(hud, slot: int) -> void:
+	var m: Dictionary = hud.info.party[slot]
+	var details := summary(m, slot == hud.info.leader)
+	hud.notify(m.name + ("   ·   " + details if details else ""))
+
+
+func handoff(hud, slot: int) -> void:
+	_serial += 1
+	if _inspected or not _same(hud, slot):
+		return
+	if hud.info.party[slot].hp <= 0 or slot == hud.info.leader:
+		_inspect(hud, slot)
+		return
+	hud.select_member.emit(slot)
+
+
+func badge(hud, member: Dictionary, leading: bool) -> void:
+	var plan: Dictionary = member.get("tactic", {})
+	var active: String = plan.get("active", "preset")
+	var auto: bool = plan.get("switch", "") == "auto"
+	var title: String
+	var color := Color("9ecee2")
+	var fill := Color("152b39")
+	if member.hp <= 0:
+		title = "Down"
+		color = Color("efaaaa")
+		fill = Color("381f27")
+	elif leading:
+		title = "YOU"
+		color = hud.GOLD
+		fill = Color("493519")
+	elif active == "boss":
+		title = "Boss"
+		color = Color("ffb088")
+		fill = Color("43211f")
+	elif auto:
+		title = "Auto"
+	elif active == "normal":
+		title = "Normal"
+	else:
+		title = "Preset" if int(plan.get("mode", 0)) > 0 else "Manual"
+	var rect := Rect2(position + Vector2(185, 26), Vector2(53, 32))
+	hud._box(rect, color, fill, 4)
+	if not leading and member.hp > 0 and auto and active == "boss":
+		hud._text(Rect2(rect.position, Vector2(53, 15)), "Auto", 11, hud.LIGHT)
+		hud._text(Rect2(rect.position + Vector2(0, 14), Vector2(53, 17)), title, 13, color)
+	else:
+		hud._text(rect, title, 14 if leading else 12, color)

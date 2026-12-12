@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,7 +24,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith", "careers", "projects", "grand", "grand-alt"}, mode) {
+		if hasMode && !slices.Contains([]string{"profiles", "manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith", "careers", "projects", "grand", "grand-alt"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -50,6 +51,7 @@ type pilgrimage struct {
 	retry       bool
 	tempest     bool
 	manual      bool
+	profiles    bool
 	bonds       int
 }
 
@@ -102,6 +104,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		prepared: mode == "tempest-mobile" || mode == "tempest" || mode == "prepared",
 		retry:    mode == "tempest-retry",
 		manual:   mode == "manual",
+		profiles: mode == "profiles",
 		campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
 		path:     path,
 	}
@@ -280,7 +283,7 @@ func (p *pilgrimage) checkpoint(label string) {
 	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Doctrine, b.Doctrine) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
 		p.t.Fatal(label, "lost progress on reload")
 	}
-	if a.Support != b.Support || !maps.Equal(a.ClassChoices, b.ClassChoices) || !maps.Equal(a.Unlocked, b.Unlocked) || a.Founder != b.Founder || a.Mana != b.Mana || !maps.Equal(a.Cooldowns, b.Cooldowns) {
+	if !reflect.DeepEqual(a.Profiles, b.Profiles) || a.Support != b.Support || !maps.Equal(a.ClassChoices, b.ClassChoices) || !maps.Equal(a.Unlocked, b.Unlocked) || a.Founder != b.Founder || a.Mana != b.Mana || !maps.Equal(a.Cooldowns, b.Cooldowns) {
 		p.t.Fatal(label, "lost a cast, training, cooldown, mana or hero on reload")
 	}
 	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
@@ -367,6 +370,10 @@ func (p *pilgrimage) origins() {
 }
 
 func (p *pilgrimage) orders() {
+	if p.profiles {
+		p.enableProfiles()
+		return
+	}
 	formation := "column"
 	if p.prepared || p.specialize > 0 && p.f.level() >= 10 {
 		formation = "spread"
@@ -525,6 +532,9 @@ func (p *pilgrimage) contracts(round int) {
 		p.route("camp", "swap:"+h.ID, "mastery:"+h.ID+":valor")
 		if p.specialize > 0 {
 			p.trainCareer(h.ID)
+		}
+		if p.profiles {
+			p.enableProfiles()
 		}
 		p.refit()
 		p.mission("contract", h.ID)

@@ -310,6 +310,9 @@ func (f *fieldSession) challenge() {
 		}
 	}
 }
+
+const tankThreat = 22
+
 func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 	victim := f.Leader
 	best := -1.0
@@ -320,7 +323,7 @@ func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 		}
 		score := e.Threat[i]
 		if i == f.roleIndex(tank) {
-			score += 22
+			score += tankThreat
 			if f.Shield > 0 {
 				score += 1000
 			}

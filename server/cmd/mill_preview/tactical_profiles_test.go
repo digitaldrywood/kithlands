@@ -1,0 +1,313 @@
+package main
+
+import (
+	"encoding/json"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"testing"
+)
+
+func profileParty(t *testing.T) (*fieldSession, *foeState) {
+	t.Helper()
+	f := marchingTrio(t)
+	f.awardXP(300)
+	f.rest(&f.Progress)
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.HP, e.MaxHP, e.Chasing, e.Timer = 900, 900, true, 20
+	f.Target = e.ID
+	for i := range f.Progress.Size {
+		f.Mana[i] = 100
+		f.Attack[i] = 20
+	}
+	return f, e
+}
+func setProfile(t *testing.T, f *fieldSession, i int, slot string, p tacticProfile) {
+	t.Helper()
+	f.command(fieldOrder{Mode: "profile", Hero: f.Lineup[i], Slot: slot, Switch: "auto", Profile: &p})
+	pair := f.profilePair(i)
+	saved := pair.Normal
+	if slot == "boss" {
+		saved = pair.Boss
+	}
+	if !reflect.DeepEqual(saved, p) || pair.Switch != "auto" {
+		t.Fatal("profile not saved", pair)
+	}
+}
+func TestProfileOrderAndRecovery(t *testing.T) {
+	f, e := profileParty(t)
+	id := f.Lineup[tank]
+	normal := f.profilePair(tank).Normal
+	normal.Moves = []string{"guard", "interrupt", "slash"}
+	normal.Heal = 41
+	setProfile(t, f, tank, "normal", normal)
+	boss := f.profilePair(tank).Boss
+	boss.Moves = []string{"interrupt", "guard"}
+	boss.Mana = 47
+	setProfile(t, f, tank, "boss", boss)
+	f.handoff(healer)
+	e.Remaining = 1
+	f.assist(.1, e)
+	if f.Shield <= 0 || f.Cooldowns["interrupt"] > 0 {
+		t.Fatal("guard must take priority", f.Cooldowns)
+	}
+	other := &f.Foes[slices.IndexFunc(f.Foes, func(e foeState) bool { return f.rules.Foes[e.Kind].Boss })]
+	other.Chasing = true
+	if c := f.tacticCard(tank); c.Active != "boss" || !slices.Contains(c.Options, "guard") {
+		t.Fatal("boss off focus not recognized", c)
+	}
+	f.assist(.1, e)
+	if e.Remaining > 0 || f.Cooldowns["interrupt"] == 0 {
+		t.Fatal("boss profile did not interrupt")
+	}
+	f.command(fieldOrder{Mode: "switch", Hero: id, Switch: "normal"})
+	if c := f.tacticCard(tank); c.Active != "normal" || c.Switch != "normal" {
+		t.Fatal("pin", c)
+	}
+	other.Chasing = false
+	f.command(fieldOrder{Mode: "switch", Hero: id, Switch: "boss"})
+	file := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(f.Profiles, restored.Profiles) || restored.tacticCard(tank).Active != "boss" {
+		t.Fatal("lost profile", restored.Profiles)
+	}
+	for _, leader := range []int{tank, striker, healer, tank} {
+		before := restored.Profiles[id]
+		v := pulse(restored, fieldCommand{Leader: &leader})
+		if v.Leader != leader || !reflect.DeepEqual(before, restored.Profiles[id]) {
+			t.Fatal("handoff changed profile", v.Leader, restored.Profiles)
+		}
+	}
+	if restored.tacticCard(striker).Switch != "auto" {
+		t.Fatal("unconfigured outgoing leader not assisting")
+	}
+}
+func TestProfileHealerSafety(t *testing.T) {
+	for _, tc := range []string{"safe", "reserve", "threat", "urgent", "minor", "wait", "support", "no tank", "opening", "forecast"} {
+		t.Run(tc, func(t *testing.T) {
+			f, e := profileParty(t)
+			p := f.profilePair(healer).Normal
+			p.Damage = tc != "support"
+			setProfile(t, f, healer, "normal", p)
+			f.Attack[healer] = 0
+			e.Threat[tank] = 100
+			switch tc {
+			case "reserve":
+				f.Mana[healer] = float64(p.Mana - 2)
+			case "threat":
+				e.Threat[healer] = 90
+			case "urgent":
+				f.Progress.HP[tank] = 1
+				f.Mana[healer] = float64(p.Mana - 1)
+			case "minor":
+				f.Progress.HP[tank]--
+			case "wait":
+				f.Progress.HP[tank] = 1
+				f.Cooldowns["mend"] = 5
+			case "opening":
+				e.Threat[tank] = 0
+			case "no tank":
+				f.Progress.HP[tank] = 0
+				e.Threat[tank] = 0
+				f.Leader = striker
+			case "forecast":
+				e.Remaining = 1
+				e.Radius = 2
+				e.AOEX = e.X
+				e.AOEZ = e.Z
+			}
+			before := e.HP
+			f.fight(.1)
+			damage := before - e.HP
+			if (damage > 0) != (tc == "safe" || tc == "minor") {
+				t.Fatal("wrong damage decision", damage, f.tacticCard(healer))
+			}
+			if (tc == "urgent") != (f.Support[healer].Remaining > 0) {
+				t.Fatal("emergency cast", f.Support[healer])
+			}
+			if tc == "wait" && f.Progress.HP[tank] <= 1 {
+				t.Fatal("no fallback heal")
+			}
+		})
+	}
+}
+func TestProfilePolicies(t *testing.T) {
+	f, e := profileParty(t)
+	p := f.profilePair(striker).Normal
+	p.Cooldowns = "boss"
+	p.Mana = 35
+	setProfile(t, f, striker, "normal", p)
+	e.Threat[tank] = 200
+	f.assist(.1, e)
+	if f.Support[striker].Remaining > 0 {
+		t.Fatal("spent reserved cooldown")
+	}
+	boss := f.profilePair(striker).Boss
+	boss.Cooldowns = "hold"
+	setProfile(t, f, striker, "boss", boss)
+	f.Hunting = map[string]int{e.ID: 1}
+	f.assist(.1, e)
+	if f.Support[striker].Remaining > 0 {
+		t.Fatal("spent held cooldown")
+	}
+	f.command(fieldOrder{Mode: "switch", Hero: f.Lineup[striker], Switch: "normal"})
+	f.Mana[striker] = 38
+	f.assist(.1, e)
+	if f.Support[striker].Remaining > 0 {
+		t.Fatal("spent reserve")
+	}
+	f.Mana[striker] = 100
+	e.Threat[tank] = 0
+	f.assist(.1, e)
+	if f.Support[striker].Remaining > 0 || e.Threat[striker] != 0 {
+		t.Fatal("unsafe pull")
+	}
+	e.Threat[tank] = 200
+	f.assist(.1, e)
+	if f.Support[striker].Remaining <= 0 {
+		t.Fatal("failed to release cooldown on boss")
+	}
+}
+func TestProfilePaidHandoff(t *testing.T) {
+	f, e := profileParty(t)
+	f.handoff(striker)
+	f.cast("spark")
+	paid := f.Mana[striker]
+	if f.Casting.Remaining <= 0 {
+		t.Fatal("cast failed")
+	}
+	f.Progress.HP[tank] = 1
+	next := healer
+	v := pulse(f, fieldCommand{Leader: &next, Action: "mend"})
+	if v.Leader != healer || f.Support[striker].ID != "spark" || f.CastID != "mend" || f.Mana[striker] < paid {
+		t.Fatal("blocked takeover or repaid", f.Support, f.CastID, f.Mana)
+	}
+	before := e.HP
+	for range 13 {
+		pulse(f, fieldCommand{})
+	}
+	if f.Progress.HP[tank] <= 1 || e.HP >= before || f.Support[striker].Remaining > 0 {
+		t.Fatal("lost paid cast", f.Progress.HP, e.HP)
+	}
+}
+func TestProfileInput(t *testing.T) {
+	f, _ := profileParty(t)
+	var c fieldCommand
+	if err := json.Unmarshal([]byte(`{"order":{"hero":"mira","mode":"profile","slot":"normal","switch":"auto","profile":{"base":1,"mana":44,"heal":61,"threat":70,"cooldowns":"ready","evade":true,"avoid":true,"damage":false,"moves":[]}}}`), &c); err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(f, c)
+	data, err := json.Marshal(v.Party[healer].Tactic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire map[string]any
+	if err := json.Unmarshal(data, &wire); err != nil {
+		t.Fatal(err)
+	}
+	if wire["active"] != "normal" || wire["switch"] != "auto" || wire["normal"].(map[string]any)["mana"] != float64(44) || wire["options"].([]any)[0] != "mend" {
+		t.Fatal(string(data))
+	}
+	old := f.Profiles["mira"]
+	for _, invalid := range []tacticProfile{
+		{Moves: []string{"slash"}, Cooldowns: "ready"},
+		{Moves: []string{"mend", "mend"}, Cooldowns: "boss"},
+		{Moves: []string{"mend"}, Cooldowns: "always"},
+		{Moves: []string{}, Cooldowns: "ready", Base: 999},
+		{Moves: []string{}, Cooldowns: "hold", Mana: -1},
+		{Moves: []string{}, Cooldowns: "hold", Heal: 101},
+		{Moves: []string{}, Cooldowns: "hold", Threat: 101},
+	} {
+		f.command(fieldOrder{Mode: "profile", Slot: "normal", Profile: &invalid, Hero: "mira", Switch: "boss"})
+		if !reflect.DeepEqual(old, f.Profiles["mira"]) {
+			t.Fatal("partial invalid edit", invalid)
+		}
+	}
+	manual := 0
+	f.command(fieldOrder{Mode: "plan", Plan: &manual, Hero: "mira"})
+	f.handoff(healer)
+	f.handoff(tank)
+	if card := f.tacticCard(healer); card.Switch != "preset" || card.Mode != 0 || card.Normal.Mana != 44 {
+		t.Fatal("manual override or edits lost", card)
+	}
+}
+
+// KITHLANDS_PILGRIMAGE=2048/profiles runs the complete campaign through
+// the same switch command as the editor, including all nine contract swaps.
+func (p *pilgrimage) enableProfiles() {
+	for i, m := range p.v.Party {
+		if m.Tactic.Switch == "auto" {
+			continue
+		}
+		p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Mode: "switch", Switch: "auto", Hero: m.HeroID}})
+		p.ticks++
+		p.actions++
+		if p.v.Party[i].Tactic.Switch != "auto" {
+			p.fail("profile activation " + m.HeroID)
+		}
+	}
+}
+
+func TestProfileEmergencyHandoff(t *testing.T) {
+	f, e := profileParty(t)
+	f.Progress.HP[tank] = 4
+	e.fieldCast = fieldCast{"pending", 1, 1}
+	e.AOEX, e.AOEZ, e.Radius = e.X, e.Z, 2
+	toHealer := healer
+	second := pulse(f, fieldCommand{Leader: &toHealer, Action: "mend"})
+	if second.Leader != healer || f.CastID != "mend" || e.Remaining > 0 || f.Cooldowns["interrupt"] <= 0 {
+		t.Fatal("failed to take over or cover healer", f.CastID, f.Cooldowns, e.Remaining)
+	}
+	mana := f.Mana[healer]
+	toTank := tank
+	third := pulse(f, fieldCommand{Leader: &toTank})
+	if third.Leader != tank || f.Support[healer].ID != "mend" || f.Mana[healer] < mana || f.Cooldowns["interrupt"] <= 0 {
+		t.Fatal("unpaid or missing handoff", f.Support)
+	}
+	for range 13 {
+		pulse(f, fieldCommand{})
+	}
+	if f.Progress.HP[tank] <= 4 || f.Support[healer].Remaining != 0 || f.Mana[healer] < mana || f.Cooldowns["mend"] <= 0 {
+		t.Fatal("lost or repeated heal", f.Progress.HP, f.Mana, f.Cooldowns)
+	}
+}
+
+func TestProfileFollowsHero(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("fenn")
+	old := f.Lineup[healer]
+	p := f.profilePair(healer).Boss
+	p.Heal, p.Mana = 84, 64
+	setProfile(t, f, healer, "boss", p)
+	f.swap("fenn")
+	if f.Lineup[healer] != "fenn" || f.tacticCard(healer).Switch != "preset" {
+		t.Fatal("replacement inherited behavior", f.Lineup)
+	}
+	f.swap(old)
+	if c := f.tacticCard(healer); c.Switch != "auto" || !reflect.DeepEqual(c.Boss, p) {
+		t.Fatal("lost returning hero settings", c)
+	}
+}
+
+func TestProfileAvoidSecondaryPull(t *testing.T) {
+	f, e := profileParty(t)
+	idle := &f.Foes[1]
+	idle.point = e.point
+	idle.HP = 200
+	f.handoff(healer)
+	f.assist(.1, e)
+	if idle.Chasing || idle.HP != 200 || f.Cooldowns["slash"] > 0 || f.Mana[tank] != 100 {
+		t.Fatal("automatic sweep provoked an idle encounter", idle)
+	}
+	f.cast("slash")
+	if !idle.Chasing || idle.HP == 200 {
+		t.Fatal("manual sweep was blocked")
+	}
+}

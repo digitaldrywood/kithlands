@@ -22,6 +22,11 @@ type supportCast struct {
 	Owner, ID, Target string
 }
 type tacticCard struct {
+	Options []string `json:"options"`
+	profilePair
+	Active  string     `json:"active"`
+	Reason  string     `json:"reason"`
+	Threat  int        `json:"threat"`
 	Mode    int        `json:"mode"`
 	Label   string     `json:"label"`
 	Detail  string     `json:"detail"`
@@ -31,6 +36,10 @@ type tacticCard struct {
 func (f *fieldSession) checkTactics() error {
 	for role, h := range f.heroes[:enemyID] {
 		plans := f.rules.Tactics[h.Role]
+		defaults := f.rules.Profiles[h.Role]
+		if !f.validProfile(h.Role, defaults.Normal) || !f.validProfile(h.Role, defaults.Boss) {
+			return fmt.Errorf("invalid tactical profiles for %s", h.Role)
+		}
 		if len(plans) < 2 || len(plans[0].Moves) > 0 || plans[0].Evade {
 			return fmt.Errorf("invalid manual tactics for %s", h.Role)
 		}
@@ -66,6 +75,9 @@ func (f *fieldSession) tacticSkill(id string) fieldSkill {
 }
 func (f *fieldSession) plan(i int) (int, tacticPlan) {
 	plans := f.rules.Tactics[f.Company[i].Role]
+	if p, ok := f.activeProfile(i); ok {
+		return p.Base, f.compileProfile(f.Company[i].Role, p)
+	}
 	mode := f.Doctrine[f.Lineup[i]]
 	if mode < 0 || mode >= len(plans) {
 		mode = 0
@@ -97,7 +109,12 @@ func (f *fieldSession) assignPlan(i, mode int) {
 	if f.Doctrine == nil {
 		f.Doctrine = map[string]int{}
 	}
-	f.Doctrine[f.Lineup[i]] = mode
+	id := f.Lineup[i]
+	f.Doctrine[id] = mode
+	if old, ok := f.Profiles[id]; ok {
+		old.Switch = "preset"
+		f.Profiles[id] = old
+	}
 	f.dirty = true
 }
 
@@ -108,7 +125,11 @@ func (f *fieldSession) cyclePlan(i int) {
 
 func (f *fieldSession) tacticCard(i int) tacticCard {
 	mode, plan := f.plan(i)
-	c := tacticCard{Mode: mode, Label: plan.Label, Detail: plan.Detail}
+	pair := f.profilePair(i)
+	c := tacticCard{Options: f.moveOptions(f.Company[i].Role), Mode: mode, Label: plan.Label, Detail: plan.Detail, profilePair: pair, Active: f.selected(pair.Switch), Reason: f.decision(i)}
+	if e := f.priorityTarget(i, f.foe(f.Target)); e != nil && e.Chasing {
+		c.Threat = f.threatPercent(i, e, 0)
+	}
 	if cast := f.Support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
 		c.Channel = &cast.fieldCast
 	}
@@ -185,14 +206,15 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			continue
 		}
 		// A paid cast belongs to the hero, even across a change of leader or plan.
-		mode, plan := f.plan(i)
-		if i == f.Leader || mode == 0 || f.Progress.Size < 2 || focus == nil || !focus.Chasing {
+		_, plan := f.plan(i)
+		if i == f.Leader || len(plan.Moves) == 0 || f.Progress.Size < 2 || focus == nil || !focus.Chasing {
 			continue
 		}
 		target := f.priorityTarget(i, focus)
 		if target == nil || target.Returning || !target.Chasing || target.HP <= 0 {
 			continue
 		}
+		profile, custom := f.activeProfile(i)
 		for _, m := range plan.Moves {
 			if f.Cooldowns[m.Skill] > 0 {
 				continue
@@ -206,9 +228,17 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 				continue
 			}
 			skill := f.readinessAt(ability, recipient, true)
+			if custom && !f.allowSkill(i, profile, m, skill, recipient) {
+				continue
+			}
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
+			if f.collateralRisk(i, skill) {
+				f.decisions[i] = "Avoiding a pull"
+				continue
+			}
+			f.decisions[i] = skill.Name
 			f.Mana[i] -= float64(skill.Cost)
 			f.Cooldowns[m.Skill] = skill.Cooldown
 			f.dirty = true

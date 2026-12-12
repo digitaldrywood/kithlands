@@ -97,6 +97,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Profiles        map[string]profilePair
 	Resonance       resonanceRules
 	Rhythms         rhythmBook
 	ApprenticeLevel int `json:"apprentice_level"`
@@ -254,6 +255,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Profiles map[string]profilePair `json:",omitempty"`
 	calendar
 	Tempest  bool `json:",omitempty"`
 	Support  [3]supportCast
@@ -292,6 +294,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	decisions         [3]string
 	almanac           almanac
 	court             amberPlan
 	posts             map[string]point

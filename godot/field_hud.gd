@@ -78,6 +78,7 @@ const CRESTS := [
 	preload("res://icons/sage.svg")
 ]
 const RELICS := preload("res://field_relics.gd")
+const PARTY_FRAME := preload("res://party_frame.gd")
 const FOCUS := preload("res://battle_focus.gd")
 const CAMEO := preload("res://cameo.gd")
 const PORTRAITS := {
@@ -95,7 +96,7 @@ const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
 var hotkeys: Array[Button] = []
 var bar_start := 0.0
-var members: Array[Button] = []
+var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
 var target := Button.new()
 var pursue := Button.new()
@@ -159,9 +160,10 @@ func _ready() -> void:
 		b.button_down.connect(_hold.bind(i))
 		b.mouse_exited.connect(func(): hovered = -1)
 	for i in 3:
-		var b := Button.new()
+		var b := PARTY_FRAME.new()
 		members.append(b)
-		_button(b, select_member.emit.bind(i))
+		_button(b, b.handoff.bind(self, i))
+		b.button_down.connect(b.begin.bind(self, i))
 	_button(target, cycle_target.emit)
 	_button(pursue, _pursue)
 	_button(light, cycle_light.emit)
@@ -447,7 +449,8 @@ func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> v
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var portrait := view.y > view.x * 1.25
-	sheet.scale = Vector2.ONE * (1.86 if portrait else 1.0)
+	# Keep the right-aligned enemy plaque clear of the touch handoff targets.
+	sheet.scale = Vector2.ONE * (minf(1.86, view.x / 672.) if portrait else 1.0)
 	sheet.size = view / sheet.scale
 	var w := sheet.size.x
 	var h := sheet.size.y
@@ -458,7 +461,10 @@ func _layout() -> void:
 			members[i].hide()
 			continue
 		var m: Dictionary = info.party[i]
-		_place(members[i], 16, 15 + i * 70, 248, 64, "%s  ·  %s\nLead the party" % [m.name, m.role])
+		var hint := PARTY_FRAME.hint(m, i == info.leader, i, touch)
+		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
+		if touch:
+			members[i].tooltip_text = ""
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
 	_place(light, 175, march.position.y, 118, 39, "Almanac, weather and field notes  [L]")
@@ -623,15 +629,20 @@ func _member(i: int) -> void:
 	var x := r.position.x
 	var y := r.position.y
 	var accent: Color = ACCENTS[i]
-	_box(r, GOLD if b.is_hovered() or info.leader == i else BRASS)
+	var leading: bool = info.leader == i
+	var full_party: bool = info.party.size() > 1
+	var ground := Color("112f34f5") if leading and full_party else INK
+	_box(r, GOLD if b.is_hovered() or leading else BRASS, ground)
+	if full_party:
+		b.badge(self, m, leading)
 	var crest := Rect2(x + 6, y + 6, 52, 52)
 	sheet.draw_texture_rect(portrait(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
 	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
-	if not touch and info.party.size() > 1:
-		var badge := Rect2(x - 3, y + 45, 26, 20)
-		_box(badge, GOLD if info.leader == i else BRASS, INK, 3)
-		_text(badge, "F%d" % (i + 1), 13, GOLD if info.leader == i else LIGHT)
+	if full_party and (not touch or (not leading and m.hp > 0)):
+		var badge := Rect2(x - 3, y + 45, 32 if touch else 26, 20)
+		_box(badge, GOLD if leading else BRASS, INK, 3)
+		_text(badge, "Tap" if touch else "F%d" % (i + 1), 13, GOLD if leading else LIGHT)
 	if info.leader == i:
 		var center := tip + Vector2(0, -26)
 		var crown := PackedVector2Array(
@@ -663,15 +674,17 @@ func _member(i: int) -> void:
 		sheet.draw_circle(tip + Vector2(-28, 0), 3, accent)
 	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	FOCUS.condition(self, m, x, y, accent)
+	var bar_width := 114 if full_party else 173
+	var plan: Dictionary = m.get("tactic", {})
 	for resource in 2:
 		var life := resource == 0
-		if not life and m.tactic.has("channel"):
-			var spell: Dictionary = m.tactic.channel
-			var track := Rect2(x + 65, y + 43, 173, 15)
+		if not life and plan.has("channel"):
+			var spell: Dictionary = plan.channel
+			var track := Rect2(x + 65, y + 43, bar_width, 15)
 			_bar(track, spell.duration - spell.remaining + age, spell.duration, Color("915e24"))
 			_text(track, spell.cast, 12, LIGHT)
 			continue
-		var bar := Rect2(x + 65, y + 26 + resource * 17, 173, 15)
+		var bar := Rect2(x + 65, y + 26 + resource * 17, bar_width, 15)
 		var amount: int = m.hp if life else m.mana
 		var limit: int = m.max_hp if life else m.max_mana
 		_bar(bar, amount, limit, Color("218554") if life else Color("2467ae"))
@@ -890,7 +903,10 @@ func _guide() -> void:
 	elif touch:
 		hint.append("Drag the stick or tap to travel.")
 		hint.append("Tap enemies to focus attacks." if foe else "Tap plants or ore to gather.")
-		hint.append("Hold a skill to inspect it." if foe else "Tap the map or bag to explore.")
+		if info.party.size() > 1:
+			hint.append("Tap a hero to lead. Hold for tactics.")
+		else:
+			hint.append("Hold a skill to inspect it." if foe else "Tap the map or bag to explore.")
 	elif foe:
 		hint.append("Click foe or Tab to switch targets")
 		if info.party.size() == 1:

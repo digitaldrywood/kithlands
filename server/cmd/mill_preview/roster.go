@@ -511,51 +511,61 @@ func (f *fieldSession) castMend(level int) {
 		f.heal(i, j, amount)
 	}
 }
+func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {
+	trait := f.hero(f.Lineup[i]).Trait
+	if !f.signatures() {
+		amount := 14 + 2*level
+		if level >= f.rules.ApprenticeLevel {
+			a := f.rules.Apprentice[trait]
+			if trait == "flame" && target.HP*2 < target.MaxHP || trait == "chain" && target.dist(f.Members[i]) >= a.Range {
+				amount += a.Amount
+			}
+		}
+		return amount
+	}
+	switch trait {
+	case "chain":
+		return 19 + 3*level
+	case "frost":
+		return 17 + 3*level
+	default:
+		return 24 + 4*level
+	}
+}
+
+func (f *fieldSession) chainTarget(target *foeState) *foeState {
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		if e != target && e.HP > 0 && e.Chasing && e.dist(target.point) <= 5 && f.mesh.clear(e.point, target.point) {
+			return e
+		}
+	}
+	return nil
+}
+
 func (f *fieldSession) castSpark(target *foeState, level int) {
 	i := f.roleIndex(striker)
 	if i < 0 || target == nil || f.Progress.HP[i] <= 0 || target.dist(f.Members[i]) >= 11 || !f.mesh.clear(f.Members[i], target.point) {
 		return
 	}
-	if !f.signatures() {
-		amount := 14 + 2*level
-		if level >= f.rules.ApprenticeLevel {
-			trait := f.hero(f.Lineup[i]).Trait
-			a := f.rules.Apprentice[trait]
-			switch trait {
-			case "flame":
-				if target.HP*2 < target.MaxHP {
-					amount += a.Amount
-				}
-			case "chain":
-				if target.dist(f.Members[i]) >= a.Range {
-					amount += a.Amount
-				}
-			case "frost":
-				if target.dist(f.Members[i]) > 2.55 {
-					return
-				}
-				target.Bind = max(target.Bind, a.Seconds)
+	trait := f.hero(f.Lineup[i]).Trait
+	signature := f.signatures()
+	if trait == "frost" {
+		if signature {
+			target.Stun = 1.8 + f.talent(i, "freeze")
+			target.endWindup()
+		} else if level >= f.rules.ApprenticeLevel {
+			if target.dist(f.Members[i]) > 2.55 {
+				return
 			}
+			target.Bind = max(target.Bind, f.rules.Apprentice[trait].Seconds)
 		}
-		f.hit(target, i, amount, "spark")
-		return
 	}
-	switch f.hero(f.Lineup[i]).Trait {
-	case "chain":
-		f.hit(target, i, 19+3*level, "spark")
-		for j := range f.Foes {
-			e := &f.Foes[j]
-			if e != target && e.HP > 0 && e.Chasing && e.dist(target.point) <= 5 && f.mesh.clear(e.point, target.point) {
-				f.hit(e, i, 15+level*2, "spark")
-				break
-			}
+	f.hit(target, i, f.sparkPower(i, target, level), "spark")
+	if signature && trait == "chain" {
+		if other := f.chainTarget(target); other != nil {
+			f.hit(other, i, 15+level*2, "spark")
 		}
-	case "frost":
-		target.Stun = 1.8 + f.talent(i, "freeze")
-		target.endWindup()
-		f.hit(target, i, 17+3*level, "spark")
-	default:
-		f.hit(target, i, 24+4*level, "spark")
 	}
 }
 func (f *fieldSession) castSlash(target *foeState) {

@@ -347,7 +347,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	}
 	f.events = []fieldEvent{}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
-		f.Leader = *c.Leader
+		f.handoff(*c.Leader)
 		delete(f.posts, f.Lineup[f.Leader])
 		f.resumeMarch()
 	}
@@ -508,9 +508,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, e := range f.Foes {
 		spec := f.rules.Foes[e.Kind]
 		if e.Chasing && e.HP > 0 && !e.Returning {
-			frame.Climax = frame.Climax || f.Hunting[e.ID] > 0 || spec.Boss || len(spec.Phases) > 0 ||
-				(f.Rescue.Active && f.frontierStage().Elite && f.frontierStage().Patrol == e.ID) ||
-				(f.Contract.owns(e.ID) && f.contractStage().Elite != "")
+			frame.Climax = frame.Climax || f.elite(&e)
 		}
 		if spec.Model != "" {
 			e.Model = spec.Model
