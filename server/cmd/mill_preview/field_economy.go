@@ -12,8 +12,9 @@ import (
 )
 
 type fieldItem struct {
-	PriceTip string `json:"price_tip,omitempty"`
-	Form     string `json:"form,omitempty"`
+	Lot      *guildLot `json:"lot,omitempty"`
+	PriceTip string    `json:"price_tip,omitempty"`
+	Form     string    `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	PackID      string `json:"pack_id,omitempty"`
@@ -41,6 +42,7 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	Lot          *guildLot `json:"lot,omitempty"`
 	fittedOutput *fieldItem
 	Description  string         `json:"description,omitempty"`
 	Quality      int            `json:"quality,omitempty"`
@@ -313,6 +315,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if m.Quantity > 0 {
 			if v.Vendor {
 				m.PriceTip = f.priceTip(m, false)
+				if !v.Combat {
+					m.Lot = f.goodsLot(m, vendor, "sell")
+				}
 			}
 			v.Inventory = append(v.Inventory, m)
 		}
@@ -320,6 +325,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			m.Quantity = 1
 			m.Value = price
 			m.PriceTip = f.priceTip(m, true)
+			if !v.Combat {
+				m.Lot = f.goodsLot(m, vendor, "buy")
+			}
 			v.Shop = append(v.Shop, m)
 		}
 	}
@@ -365,6 +373,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		r.Stocked = f.stocked(r)
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
+		if r.CanMake {
+			r.Lot = f.recipeLot(r, station.ID)
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	for key, due := range f.Buffs {
@@ -485,6 +496,8 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "lot":
+		f.tradeLot(id, facility, vendor)
 	case "works":
 		f.runWorks(id, vendor)
 	case "school":
@@ -566,10 +579,15 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 	f.dirty = true
 }
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
+	if f.makeBatch(r) {
+		f.tradeEvent("craft")
+	}
+}
+func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 	s := &f.Progress
 	if r.Output == "weave" {
 		if _, ok := f.apply(s, "craft"); !ok {
-			return
+			return false
 		}
 	} else {
 		for key, n := range r.Needs {
@@ -601,10 +619,10 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 			}
 		}
 	}
-	f.tradeEvent("craft")
 	f.practice(r.Profession, 2)
 	f.questItem("craft:"+r.ID, 1)
 	f.dirty = true
+	return true
 }
 
 func (f *fieldSession) useFacility(site fieldSite, action string) bool {

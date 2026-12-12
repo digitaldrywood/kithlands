@@ -129,12 +129,13 @@ func TestGuildWorks(t *testing.T) {
 			f.Elapsed += float64(y.Interval)
 			reject(cmd)
 			gold, seals := f.Gold, f.Marks["seals"]
+			terms := f.yardTerms(y)
 			cmd = f.yardCard(y, at, false).Options[1].Command
 			f.commerce(cmd)
 			if at != y.Merchant {
 				seals -= w.Freight
 			}
-			if f.Gold != gold+y.Export.Gold+y.Export.Gold/2 || f.Marks["seals"] != seals+want || f.yardPairs(y) != pair+1 {
+			if f.Gold != gold+y.Export.Gold+y.Export.Gold/2+y.Export.Gold*terms.BonusPercent/100 || f.Marks["seals"] != seals+want || f.yardPairs(y) != pair+1 {
 				t.Fatal("broker payout", y.Name, pair)
 			}
 			f.Elapsed += float64(y.Interval)

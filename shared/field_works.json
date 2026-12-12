@@ -1,7 +1,10 @@
 {
-  "licensePairs": 1, "masterPairs": 3, "freight": 1, "xp": 2,
+  "lotSize": 5, "licensePairs": 1, "masterPairs": 3, "freight": 1, "xp": 2,
+  "licensed": {"timePercent": 65, "bonusPercent": 25},
+  "master": {"timePercent": 40, "bonusPercent": 50},
   "yards": [
     {
+      "patron": {"gold": 180, "seals": 2, "slots": ["wrists", "hands", "waist"]},
       "merchant": "market", "name": "Vale paper mill", "icon": "crop",
       "story": "Bram wants a waterwheel back on the millrace. Press fern pulp into herbal papers or pack garden produce for the school.",
       "gold": 22, "build": {"flaxlinen": 1, "ironink": 1}, "interval": 45,
@@ -10,6 +13,7 @@
       "export": {"profession": "Farming", "level": 1, "needs": {"pumpkin": 1, "compost": 1}, "gold": 22}
     },
     {
+      "patron": {"gold": 240, "seals": 2, "slots": ["off_hand", "neck", "ring_1"]},
       "merchant": "brine_trade", "name": "Candlefen oyster beds", "icon": "fish",
       "story": "An old fisher threads shells onto the pilings. Set lines among the oysters or waterproof books for the tide readers.",
       "gold": 55, "build": {"riverhide": 2, "ironink": 1}, "interval": 70,
@@ -18,6 +22,7 @@
       "export": {"profession": "Enchanting", "level": 2, "needs": {"ironink": 2, "reed": 2}, "gold": 45}
     },
     {
+      "patron": {"gold": 290, "seals": 2, "slots": ["cloak", "shoulders", "legs"]},
       "merchant": "rowan_trade", "name": "Hartwood silk shed", "icon": "robe",
       "story": "Winter moths spin their cocoons inside the eaves. Ease them off the leaves with sap or send lined coats to the hill camps.",
       "gold": 65, "build": {"flaxlinen": 2, "mireoil": 1}, "interval": 75,
@@ -26,6 +31,7 @@
       "export": {"profession": "Tailoring", "level": 2, "needs": {"flaxlinen": 2, "moss": 2}, "gold": 44}
     },
     {
+      "patron": {"gold": 360, "seals": 2, "slots": ["body", "main_hand", "head"]},
       "merchant": "clinker_trade", "name": "Sootscar assay house", "icon": "ore",
       "story": "Two crews share one furnace. Split the meteor seams for a smith or fit glass gauges for a train of ore carts.",
       "gold": 85, "build": {"blackglass": 1, "riverhide": 2}, "interval": 85,
@@ -34,6 +40,7 @@
       "export": {"profession": "Blacksmithing", "level": 3, "needs": {"crystal": 2, "ironink": 1}, "gold": 54}
     },
     {
+      "patron": {"gold": 320, "seals": 2, "slots": ["feet", "ring_2", "charm"]},
       "merchant": "rime_trade", "name": "Cloudbreak smokehouse", "icon": "food",
       "story": "The mountain wind dries a hide overnight. Cure pelts with honey smoke or send warm flasks to the cliff watch.",
       "gold": 105, "build": {"deepamber": 1, "flaxlinen": 2}, "interval": 95,

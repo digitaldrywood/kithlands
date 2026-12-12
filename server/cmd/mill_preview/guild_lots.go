@@ -1,0 +1,130 @@
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// The review token describes a specific offer, including its location,
+// price, current stock and quantity. A duplicate confirmation cannot repeat
+// a purchase, consume another batch or sell protected equipment.
+type guildLot struct {
+	Command  string `json:"command"`
+	Label    string `json:"label"`
+	Detail   string `json:"detail"`
+	quantity int
+}
+
+func (f *fieldSession) goodsLot(g fieldItem, vendor, verb string) *guildLot {
+	if vendor == "" || g.Slot != "" || g.Value <= 0 {
+		return nil
+	}
+	count := f.count(g.ID)
+	n := f.economy.Exchange.Works.LotSize
+	label := "Buy"
+	delta := -g.Value
+	if verb == "buy" {
+		n = min(n, f.Gold/g.Value)
+	} else {
+		n = min(n, count)
+		label = "Sell"
+		delta = g.Value
+	}
+	if n < 2 {
+		return nil
+	}
+	return &guildLot{
+		quantity: n, Label: fmt.Sprintf("%s ×%d", label, n),
+		Command: fmt.Sprintf("lot:%s:%s:%s:%d:%d:%d:%d", verb, g.ID, vendor, count, f.Gold, g.Value, n),
+		Detail:  fmt.Sprintf("%s %d × %s at %d gold each.\n\nGold    %d to %d\nChange    %+d gold", label, n, g.Name, g.Value, f.Gold, f.Gold+delta*n, delta*n),
+	}
+}
+func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
+	m := f.material(r.Output)
+	if m.ID == "" || bench == "" {
+		return nil
+	}
+	n := f.economy.Exchange.Works.LotSize
+	for id, need := range r.Needs {
+		n = min(n, f.count(id)/need)
+	}
+	if n < 2 {
+		return nil
+	}
+	yield := f.cargoYield(r)
+	if r.Output == "potion" {
+		yield = 3
+	}
+	var parts []string
+	var held []string
+	for _, id := range slices.Sorted(maps.Keys(r.Needs)) {
+		need := r.Needs[id]
+		held = append(held, strconv.Itoa(f.count(id)))
+		parts = append(parts, fmt.Sprintf("%d × %s  (%d left)", n*need, f.material(id).Name, f.count(id)-n*need))
+	}
+
+	return &guildLot{
+		quantity: n, Label: fmt.Sprintf("Craft ×%d", n),
+		Command: fmt.Sprintf("lot:make:%s:%s:%d:%d:%d:%s", r.ID, bench, f.Marks["craft:"+r.ID], n, yield, strings.Join(held, ",")),
+		Detail:  fmt.Sprintf("Make %d × %s in %d batches.\n\nUse from the company satchel\n%s", yield*n, m.Name, n, strings.Join(parts, "\n")),
+	}
+}
+func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {
+	fields := strings.SplitN(id, ":", 3)
+	if len(fields) != 3 {
+		return
+	}
+	verb, item := fields[0], fields[1]
+	f.Progress.Message = "Offer changed. Review the new total."
+	if verb == "make" {
+		for _, r := range f.economy.Recipes {
+			if r.ID != item || !f.canMake(r, bench.Kind) {
+				continue
+			}
+			q := f.recipeLot(r, bench.ID)
+			if q == nil || q.Command != "lot:"+id {
+				return
+			}
+			for range q.quantity {
+				f.makeBatch(r)
+			}
+			f.tradeEvent("craft")
+			f.Progress.Message = fmt.Sprintf("%s · %d batches", r.Name, q.quantity)
+			return
+		}
+		return
+	}
+	if vendor == "" {
+		return
+	}
+	g := f.material(item)
+	if g.ID == "" {
+		return
+	}
+	switch verb {
+	case "buy":
+		g.Value, _ = f.ask(f.economy.Exchange.Markets[vendor], item)
+	case "sell":
+		g.Value = f.localBid(g, vendor)
+	default:
+		return
+	}
+	q := f.goodsLot(g, vendor, verb)
+	if q == nil || q.Command != "lot:"+id {
+		return
+	}
+	delta := q.quantity * g.Value
+	if verb == "buy" {
+		delta = -delta
+		f.give(item, q.quantity)
+	} else if !f.take(item, q.quantity) {
+		return
+	}
+	f.Gold += delta
+	f.questItem(verb, q.quantity)
+	f.tradeEvent("trade")
+	f.Progress.Message = fmt.Sprintf("%s · %s · %+d gold", g.Name, q.Label, delta)
+}

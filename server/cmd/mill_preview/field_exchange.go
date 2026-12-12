@@ -33,13 +33,15 @@ type commission struct {
 	Story                                                  bool
 }
 type orderCard struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Icon        string `json:"icon"`
-	Reward      string `json:"reward"`
-	Progress    string `json:"progress"`
-	Ready       bool   `json:"ready"`
+	PatronSlot  string    `json:"patron_slot,omitempty"`
+	Lot         *guildLot `json:"lot,omitempty"`
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	Icon        string    `json:"icon"`
+	Reward      string    `json:"reward"`
+	Progress    string    `json:"progress"`
+	Ready       bool      `json:"ready"`
 }
 
 func (f *fieldSession) readExchange(dir string, b *professionBook) error {
@@ -288,6 +290,11 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	for _, y := range x.Works.Yards {
 		card := f.yardCard(y, merchant, v.Combat)
 		if merchant == y.Merchant {
+			if f.yardPairs(y) >= x.Works.MasterPairs {
+				for _, slot := range y.Patron.Slots {
+					v.Orders = append(v.Orders, f.patronCard(y, slot, v.Combat))
+				}
+			}
 			v.Works = append([]worksCard{card}, v.Works...)
 		} else {
 			v.Works = append(v.Works, card)
@@ -309,6 +316,10 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	}
 }
 func (f *fieldSession) deliver(id, merchant string) {
+	if strings.HasPrefix(id, "patron:") {
+		f.patronPurchase(id, merchant)
+		return
+	}
 	x := &f.economy.Exchange
 	for _, q := range x.Orders {
 		if q.ID != id || q.Merchant != merchant {

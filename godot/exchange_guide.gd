@@ -71,6 +71,8 @@ func _samples(trade: String, lines: PackedStringArray) -> void:
 
 
 func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if _reviewing(bag, e, lines):
+		return
 	if bag.category == 2:
 		lines.append(e.specialty)
 		if e.get("choice"):
@@ -109,6 +111,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if _reviewing(bag, e, lines):
+		return
 	if bag.category == 4:
 		bag.lore.add_theme_font_size_override("normal_font_size", 16)
 		for i in e.options.size():
@@ -132,8 +136,12 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	var state: Dictionary = bag.state
 	if bag.category == 3:
 		lines.append("[color=#f3ce87]Reward[/color]   " + e.reward)
-		lines.append("Guild seals held   %d" % state.get("seals", 0))
-		bag._action("order:" + e.id, "Exchange" if e.ready else e.progress, e.ready)
+		if not e.get("patron_slot"):
+			lines.append("Guild seals held   %d" % state.get("seals", 0))
+		if e.has("lot"):
+			bag._action("check_lot:" + e.lot.command, e.progress)
+		else:
+			bag._action("order:" + e.id, "Exchange" if e.ready else e.progress, e.ready)
 		return
 	var buy: bool = bag.category == 0
 	var merchant: bool = state.get("vendor", false)
@@ -147,3 +155,36 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value,
 		merchant and not state.combat and (not buy or state.gold >= e.value)
 	)
+
+
+static func handle_review(bag, id: String) -> bool:
+	if id.begins_with("check_lot:"):
+		bag.review_ids = id.trim_prefix("check_lot:")
+	elif id == "cancel_lot":
+		bag.review_ids = ""
+	elif id.begins_with("lot:") or id.begins_with("order:patron:"):
+		if id != bag.review_ids:
+			return true
+		bag.review_ids = ""
+		bag.ordered.emit(id)
+	else:
+		return false
+	bag.lore.scroll_to_line(0)
+	bag._update()
+	return true
+
+
+static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
+	var offer: Dictionary = e.get("lot", {})
+	if offer.is_empty() or (bag.page == "shop" and bag.category == 2):
+		return false
+	if bag.review_ids != offer.command:
+		if bag.page != "shop" or bag.category != 3:
+			bag._alternate("check_lot:" + offer.command, offer.label)
+		return false
+	lines.clear()
+	lines.append("[color=#f3ce87]Review   ·   " + offer.label + "[/color]")
+	lines.append(offer.detail)
+	bag._action(offer.command, "Confirm")
+	bag._alternate("cancel_lot", "Cancel")
+	return true

@@ -139,6 +139,8 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if Exchange.handle_review(self, id):
+		return
 	if id == "open_log":
 		_filter(0)
 		return
@@ -634,7 +636,8 @@ func _art(e: Dictionary) -> Texture2D:
 	if page == "quests":
 		return _quest_icon(e)
 	if page == "craft" or (page == "shop" and category >= 3):
-		return ART.get(e.get("icon", ""), ART.gem)
+		var fallback := ART.get(e.get("icon", ""), ART.gem) as Texture2D
+		return equipment.emblem(e.patron_slot) if e.get("patron_slot") else fallback
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))

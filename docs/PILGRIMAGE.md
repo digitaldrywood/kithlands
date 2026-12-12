@@ -247,3 +247,33 @@ go test ./cmd/mill_preview -run '^TestGuild' -count=1
 The works route branches after the Valley trades. It buys missing staples, makes two lengths of linen, prepares iron ink and compost, grows a fed squash crop and finds fern. At Bram's Provisions, Trade → Works opens the paper mill. The driver reloads before investing and during the shared cooldown. A first shift presses linen and fern into Dewheart and press paper. After 45 seconds it exports compost and squash for 22 gold and a seal. Each seed reached funding at 528.8 simulated seconds with 273 gold, then 251 gold after opening. Licensing at 576.5 seconds restored the 22 gold, granted freight access and raised the local Moonblossom bid from 7 to 15 gold. The first export repays the opening fee only. Building supplies, processing inputs and crops still cost time and materials.
 
 TestGuildWorks uses fixture supplies to check all five businesses through four pairs of shifts each, including Maker and Broker bonuses, remote seal costs, stale orders, premium sales and reloads. TestGuildPrices checks shopping advice and rejects a repeatable export sourced entirely from retail stock. These fixture runs establish transaction behavior. The two no-grant routes above measure the first mill, leaving human pacing and full-network profitability for longer playtests.
+
+## Full cooperative network after Black Flood
+
+```sh
+cd server
+KITHLANDS_PILGRIMAGE=2048/network,7331/network go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v
+go test ./cmd/mill_preview -run '^TestGuild' -count=1 -race
+```
+
+The network route extends the ordinary assisted campaign through all three contract rounds and return voyages. It buys staples at Bram’s, prepares the beds and separately grows squash and two successive sunroot crops. It combines the paper mill schedule with foraging, mining, honey and fishing trips. The party trains eligible processing and export specialists at camp, then takes a caravan through the four outposts. Every business finishes four processing and export pairs. Each produces a commissioned artifact for the leader’s personal pack. The last four exports travel by freight from one merchant.
+
+| Observation | Seed 2048 | Seed 7331 |
+| --- | ---: | ---: |
+| Simulated seconds through final reload | 7,595.5 | 7,662.1 |
+| Network segment only | 1,383.6 | 1,388.1 |
+| Explicit waits during that segment | 418.5 | 441.9 |
+| Wallet before the network | 6,232 | 6,261 |
+| Wallet after five commissions | 5,379 | 5,352 |
+| Encounters across entire campaign | 326 | 323 |
+| Save and reload checkpoints | 26 | 26 |
+
+Both routes submitted 36 staple purchases and 33 crafting commands. Both spent 855 gold on supplies and 332 opening businesses. Export sales earned 1,435 gold, a cash margin of 248 before commissions. The five artifacts cost 1,390 gold and ten seals. After four freight charges, seals rose from one to twelve. Wallet totals also include combat rewards. The margin excludes both the market value of gathered inputs and the value of retained rare goods. It is a cash-flow measurement, not an optimal farming strategy.
+
+An earlier seed 2048 replay from the same endgame checkpoint took 2,167.5 simulated seconds with 124 purchase and 75 crafting commands. It earned 924 gold on sales with the same 855 staple and 332 opening costs. It did one chore at a time and never commissioned gear, routed freight or trained new specialists. That comparison helped identify excessive repeated transactions and slow late shifts. The improvement combines different route decisions with game changes, including reviewable batches of up to five, shorter shifts on licensing and mastery, and better export rates. The replay and current runs use different waiting strategies, so their explicit wait counters are not directly comparable.
+
+The route still spends about 30% of this focused segment waiting on crops, resources and shifts. The simulation makes no attempt to interleave optional quests or dungeons. Both characters finish with thousands of gold despite paying for all five pieces. Further testing should compare a slower player who buys and enchants more gear throughout the story and a player trading surplus gear regularly.
+
+### Browser checks
+
+A disposable copy of the level-15 campaign at Cloudbreak had 6,172 gold and 18 seals. The Orders review quoted 320 gold, two seals, one sealed hide and one blue oil. Confirming deposited Weirguard Reef sabatons of the Fox in Rowan’s pack. Gold fell to 5,852 and seals to 16. The comparison predicted three net power despite the item’s raw thirteen power. Equipping visibly changed the boots and moved total power from 27 to 30. A five-mint purchase cost 35 and selling those five returned 10. A separate review at the camp workbench showed that five linen batches would leave three flax and three mint from eight of each. Crafting produced five linen, left the indicated stock and raised Tailoring from level one to three.

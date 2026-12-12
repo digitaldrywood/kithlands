@@ -13,11 +13,14 @@ import (
 // A cooperative has one production line. Each rank requires both kinds of
 // work. The tally and its next opening use the ordinary save's Marks/Refill.
 type worksBook struct {
+	Licensed, Master                       yardTerms
+	LotSize                                int
 	LicensePairs, MasterPairs, Freight, XP int
 	Yards                                  []guildYard
 	rates                                  map[string]rate
 }
 type guildYard struct {
+	Patron                              patronRules
 	Merchant, Name, Story, Icon, Demand string
 	Gold, Bid, Interval                 int
 	Build                               map[string]int
@@ -59,7 +62,7 @@ func (f *fieldSession) readWorks(dir string) error {
 func (f *fieldSession) checkWorks() error {
 	x := &f.economy.Exchange
 	w := &x.Works
-	if w.LicensePairs < 1 || w.MasterPairs <= w.LicensePairs || w.Freight < 1 || w.XP < 1 || len(w.Yards) == 0 {
+	if w.LotSize < 2 || w.LotSize > 20 || w.LicensePairs < 1 || w.MasterPairs <= w.LicensePairs || w.Freight < 1 || w.XP < 1 || len(w.Yards) == 0 {
 		return fmt.Errorf("invalid guild works progression")
 	}
 	// Never accept goods bought entirely at vendors as the sole input to
@@ -120,7 +123,7 @@ func (f *fieldSession) checkWorks() error {
 			w.rates[g.ID] = r
 		}
 	}
-	return nil
+	return f.checkPatron()
 }
 func (f *fieldSession) localBid(g fieldItem, merchant string) int {
 	x := &f.economy.Exchange
@@ -196,9 +199,9 @@ func (f *fieldSession) quoteYard(y guildYard, merchant, action string) yardBill 
 		} else {
 			b.job = y.Export
 			b.Verb = "Export"
-			b.gold = b.job.Gold
+			b.gold = b.job.Gold + b.job.Gold*f.yardTerms(y).BonusPercent/100
 			if f.artisanPath(b.job.Profession) == 2 {
-				b.gold += b.gold / 2
+				b.gold += b.job.Gold / 2
 			}
 			reward := 1
 			if pairs >= w.MasterPairs {
@@ -254,7 +257,7 @@ func (f *fieldSession) yardCard(y guildYard, merchant string, combat bool) works
 		ops = []string{"open"}
 	} else {
 		card.Progress = fmt.Sprintf("%d processed · %d exported", f.Marks[key+":process"], f.Marks[key+":export"])
-		card.Description = fmt.Sprintf("%s · Shift every %ds", f.place(y.Merchant).Name, y.Interval)
+		card.Description = fmt.Sprintf("%s · Shift every %ds", f.place(y.Merchant).Name, f.shiftTime(y))
 		ops = []string{"process", "export"}
 	}
 	if pairs < w.LicensePairs {
@@ -266,7 +269,7 @@ func (f *fieldSession) yardCard(y guildYard, merchant string, combat bool) works
 		if pairs < w.MasterPairs {
 			card.Description += fmt.Sprintf("\n%d of each unlocks +1 %s or +1 seal.", w.MasterPairs, f.material(y.Process.Extra).Name)
 		} else {
-			card.Description += "\nMaster cooperative · Bonus yields active"
+			card.Description += "\nMaster · Commission artifacts under Orders"
 		}
 	}
 	for _, op := range ops {
@@ -307,7 +310,7 @@ func (f *fieldSession) runWorks(id, merchant string) {
 			}
 			if act != "open" {
 				f.practice(b.job.Profession, f.economy.Exchange.Works.XP)
-				f.Refill[key] = f.Elapsed + float64(y.Interval)
+				f.Refill[key] = f.Elapsed + float64(f.shiftTime(y))
 				f.questItem(key+":"+act, 1)
 			}
 			f.questItem(key, 1)

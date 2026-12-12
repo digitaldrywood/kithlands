@@ -165,8 +165,10 @@ func TestFieldPreparedDiscovery(t *testing.T) {
 	}
 }
 
-func (p *pilgrimage) plantSquash() {
-	site := p.f.place("farm")
+func (p *pilgrimage) plantSquash() { p.plantFed("farm", "pumpkin") }
+
+func (p *pilgrimage) plantFed(plot, crop string) {
+	site := p.f.place(plot)
 	p.v = pulse(p.f, fieldCommand{Go: true, point: site.point})
 	for range 100 {
 		if p.f.near(site) {
@@ -179,8 +181,8 @@ func (p *pilgrimage) plantSquash() {
 			p.turn("")
 		}
 	}
-	p.route("seed:pumpkin", "compost:farm")
-	if !p.f.Beds["farm"].Fed {
-		p.fail("unfed squash")
+	p.route("seed:"+crop, "compost:"+plot)
+	if !p.f.Beds[plot].Fed || p.f.Beds[plot].ID != crop {
+		p.fail("unfed " + crop)
 	}
 }
