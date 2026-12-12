@@ -1,7 +1,15 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
+const HIDE_KIT := preload("res://field_hide.gd")
 const HEIGHTS = {
-	"archivist": 3.36, "wolf": 1.63, "bat": 1.91, "boss": 2.65, "slime": 1.13, "goblin": 1.94
+	"lockjaw": 1.55,
+	"tollkeeper": 2.16,
+	"archivist": 3.36,
+	"wolf": 1.63,
+	"bat": 1.91,
+	"boss": 2.65,
+	"slime": 1.13,
+	"goblin": 1.94
 }
 var rig: Node3D
 var body: Node3D
@@ -53,7 +61,13 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	kind = model(info)
 	actor_id = info.id
 	anchor_height = HEIGHTS.get(kind, 2.36)
-	rig = load("res://assets/%s.glb" % kind).instantiate()
+	var path := "res://assets/%s.glb" % kind
+	if (
+		kind in ["lockjaw", "tollkeeper"]
+		and FileAccess.file_exists("res://homelands/%s.scn" % kind)
+	):
+		path = "res://homelands/%s.scn" % kind
+	rig = load(path).instantiate()
 	add_child(rig)
 	rig.scale = Vector3.ONE * {"brin": 0.84, "sol": 1.09, "fenn": 0.89, "oren": 1.03}.get(kind, 1.0)
 	if kind == "sol":
@@ -129,7 +143,9 @@ func _coat(livery: String, identity := "") -> void:
 	_livery = livery
 	_identity = identity
 	_battle_stage = 1
-	preload("res://field_hide.gd").apply(rig, kind, _livery, identity)
+	var guardian := kind in ["lockjaw", "tollkeeper"]
+	var style := actor_id if actor_id in HIDE_KIT.SENTINELS else identity
+	HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
 		# Keep cast labels above added antlers, pipes and forge chimneys.

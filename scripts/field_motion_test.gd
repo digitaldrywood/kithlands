@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_motion_test.gd"
 ## Visual state regressions, independent of combat rules and player saves.
 
+const HideKit := preload("res://field_hide.gd")
 const Actor := preload("res://field_actor.gd")
 var failed := false
 
@@ -103,11 +104,13 @@ func run() -> void:
 		cloth.advance(.017, 0.)
 	check(cloth._swing.length() < .01 and cloth._lift.length() < .01, "cloth failed to settle")
 	actor.free()
-	for shape in ["bat", "archivist", "slime", "boss", "wolf", "goblin"]:
+	for shape in ["bat", "archivist", "slime", "boss", "wolf", "goblin", "lockjaw", "tollkeeper"]:
 		var foe := Actor.new()
 		root.add_child(foe)
 		foe.spawn({"id": "1", "kind": shape, "model": shape, "x": 0., "z": 0.}, true)
 		var joints := {
+			"lockjaw": ["Snout", "Scull2", "Jaw", "CrestR", "ForeL"],
+			"tollkeeper": ["ClawL", "Escrow", "PincerR", "Stilt2L"],
 			"wolf": ["Jaw", "PinnaL", "PinnaR"],
 			"boss": ["WingL", "HindwingL", "WingR", "HindwingR"],
 			"bat": ["WingL", "WingR"],
@@ -131,8 +134,26 @@ func run() -> void:
 				pivot.transform.is_finite() and not pivot.transform.is_equal_approx(tracks[pivot]),
 				shape + " rigid " + str(pivot.name)
 			)
+		foe.down = true
+		advance(foe, 76)
+		check(not foe.visible and foe.rig.transform.is_finite(), shape + " fall incomplete")
+		foe._creature.revive(foe.rig, foe._rest_scale)
+		check(is_equal_approx(mass, foe.rig.basis.determinant()), shape + " revive changed scale")
+		foe.free()
+	for id in HideKit.SENTINELS:
+		var shape := "goblin"
+		if id in ["vault_dawn", "vault_yew", "vault_choir"]:
+			shape = "wolf"
+		elif id in ["vault_dusk", "vault_ash", "vault_nave"]:
+			shape = "bat"
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.spawn({"id": id, "kind": shape, "x": 0., "z": 0.}, true)
+		var kit := foe.rig.find_children(id + "__*", "MeshInstance3D", true, false)
+		var pieces: Array = HideKit.variants.get(id, [])
+		check(kit.size() > 0 and kit.size() == pieces.size(), id + " missing joint attachments")
 		foe.free()
 	menu.free()
 	if not failed:
-		print("Field motion passed — arrival, 6 tools, interruption, soles, revival, 6 enemy rigs")
+		print("Field motion passed — 6 tools, soles, revival, 8 rigs, 10 sentinels")
 	quit(int(failed))

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Ground gaits use actual distance in rig space. The upper limb pivots
 ## remain attached, with the paw rising only during the recovery stroke.
+var _guardian: RefCounted
 var _cycle := 0.
 var _running := 0.
 var _fall := 0.
@@ -16,6 +17,10 @@ func bind(body: Node3D) -> void:
 		for node in body.get_children():
 			if node is Node3D:
 				_parts[str(node.name)] = node
+		if _parts.has("Escrow") or _parts.has("Scull0"):
+			_guardian = preload("res://guardian_motion.gd").new()
+			_guardian.bind(body)
+			return
 		if _parts.has("Snout"):
 			for part in _parts.Snout.get_children():
 				if part.name in [&"Jaw", &"PinnaL", &"PinnaR"]:
@@ -46,9 +51,16 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	var gait := cos(angle) * motion
 	rig.position.z = hit * (.63 if kind == "boss" else .38) - flinch * .27
 	rig.rotation = Vector3(-flinch * .22, 0, 0)
+	if _guardian:
+		_guardian.advance(actor, displacement, dt, hit, _opening, effort)
+		return
 	match kind:
 		"bat":
 			var pulse := phase * (13.8 if elite else 16.)
+			if actor.actor_id == "vault_dusk":
+				pulse = phase * 10. + .84 * sin(phase * 4.)
+			elif actor.actor_id == "vault_ash":
+				pulse = phase * 19. + .41 * sin(phase * 5.)
 			var wing := sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)
 			body.position.y = (
 				sin(pulse * .5) * .091 - hit * (.31 if elite else .21) + _opening * .097
@@ -75,6 +87,10 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			body.rotation.y = .048 * gait - .16 * hit
 			if wolf:
 				var hind := cos(angle - .46) * motion
+				if actor.actor_id == "vault_yew":
+					_parts.Snout.rotation.z = .066 * gait + .093 * hit
+				if actor.actor_id == "vault_dawn":
+					body.rotation.z = .083 * gait
 				body.rotation.x = .043 * motion * sin(angle * 2. + .4) - .106 * hit
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
 				_parts.Brush.rotation.y = .24 * sin(phase * 3.7) - hind * .21
@@ -82,6 +98,10 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				_parts.Snout.rotation.x = (
 					.059 * sin(phase * 3) + .45 * hit - .044 * gait - .11 * flinch
 				)
+				if actor.actor_id == "vault_yew":
+					_parts.Snout.rotation.x += .231 + .195 * _opening
+				if actor.actor_id == "vault_dawn":
+					_parts.Snout.rotation.x -= .124 + .113 * _opening
 				# Hunting ears track independently, flatten against the skull
 				# in a rush, and relax while the jaw closes around a bite.
 				var prick := pow(maxf(0., sin(phase * 2.7)), 16.)
@@ -102,6 +122,8 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			else:
 				var glance := sin(phase * 1.97) * .22 + .07 * sin(phase * 4.)
 				var brace := .07 if elite else 0.
+				if actor.actor_id == "vault_elm":
+					brace = .123 + .074 * sin(phase * 2.)
 				body.rotation.x = .091 * motion + .21 * hit - .13 * flinch - .12 * _opening + brace
 				body.rotation.y += .24 * _opening - .11 * hit
 				_parts.Cowl.rotation = Vector3(
@@ -185,6 +207,11 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var end := Vector3.ZERO
 	var lift := .0
 	match actor.kind:
+		"lockjaw", "tollkeeper":
+			var croc: bool = actor.kind == "lockjaw"
+			end = Vector3(.12, 0, 1.59) if croc else Vector3(.06, .12, 2.91)
+			lift = .44 if croc else 1.43
+			_guardian.fall(croc, impact)
 		"wolf":
 			end = Vector3(.025, 0, 1.43)
 			lift = .26

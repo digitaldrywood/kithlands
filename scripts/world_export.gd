@@ -21,6 +21,7 @@ const GROUPS := {
 		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles"
 	)
 }
+const GUARDIANS := {"frontier": "tollkeeper", "sunwash": "lockjaw"}
 const SUNWASH := "res://assets/sunwash.glb"
 const ORIGINS := "res://assets/region_origins.glb"
 const HALLS := "res://assets/council_halls.glb"
@@ -58,6 +59,22 @@ func assemble(source: Node, keys: PackedStringArray, destination: String) -> voi
 	bundle.free()
 
 
+# Keep the imported hierarchy, including all relative joint pivots. Sever
+# GLB subresource references before the browser excludes the original.
+func _assemble_guardian(id: String) -> void:
+	var root: Node = load("res://assets/%s.glb" % id).instantiate()
+	root.scene_file_path = ""
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		part.mesh = part.mesh.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	var scene := PackedScene.new()
+	check(scene.pack(root) == OK, "Guardian rig " + id)
+	var destination := cache + id + ".scn"
+	var flags := ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_OMIT_EDITOR_PROPERTIES
+	check(ResourceSaver.save(scene, destination, flags) == OK, destination)
+	check(ResourceLoader.get_dependencies(destination).is_empty(), "External guardian " + id)
+	root.free()
+
+
 func build() -> Dictionary:
 	var origin: Node = load(ORIGINS).instantiate()
 	var halls: Node = load(HALLS).instantiate()
@@ -73,7 +90,10 @@ func build() -> Dictionary:
 	for id: String in groups:
 		var keys: PackedStringArray = groups[id].split(" ")
 		var parts := [id]
-		if id not in ["frontier", "sunwash"]:
+		if GUARDIANS.has(id):
+			_assemble_guardian(GUARDIANS[id])
+			parts.append(GUARDIANS[id])
+		else:
 			for suffix in ["Court", "Inlay", "Assembly", "Cot", "Counter", "Motion"]:
 				keys.append(id + suffix)
 			var furniture := PackedStringArray(["Floor"])
@@ -125,7 +145,10 @@ func _initialize() -> void:
 	var signature := (
 		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
 	)
-	for path: String in [ORIGINS, HALLS, SUNWASH]:
+	var sources := [ORIGINS, HALLS, SUNWASH]
+	for id in GUARDIANS.values():
+		sources.append("res://assets/%s.glb" % id)
+	for path: String in sources:
 		signature += FileAccess.get_sha256(path) + FileAccess.get_sha256(path + ".import")
 	var marker := cache + "build.json"
 	var previous: Dictionary = {}

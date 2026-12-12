@@ -164,7 +164,7 @@
     "ferries": {"sun_coast": "brine_home", "sun_hive": "rowan_home"}
   },
   "foes": {
-    "sun_lockjaw": {"name": "Lockjaw the Silt Eater", "model": "wolf", "monster": "wolf", "livery": "c99754", "cast": "Silt surge", "hp": 710, "power": 10, "aggro": 7, "speed": 3.4, "interval": 2.35, "respawn": 240, "xp": 68, "gold": 64, "phases": [{"name": "Silt surge", "threshold": 100, "radius": 3.4, "windup": 1.65, "interval": 2.2, "frequency": 3, "power": 6}, {"name": "Backwash", "threshold": 65, "radius": 4.3, "windup": 2.25, "interval": 2.2, "frequency": 2, "power": 7}, {"name": "Flood mark", "threshold": 30, "radius": 5.2, "windup": 2.85, "interval": 2.2, "frequency": 2, "power": 8}]}
+    "sun_lockjaw": {"name": "Lockjaw the Silt Eater", "model": "lockjaw", "monster": "wolf", "livery": "c99754", "cast": "Silt surge", "hp": 710, "power": 10, "aggro": 7, "speed": 3.4, "interval": 2.35, "respawn": 240, "xp": 68, "gold": 64, "phases": [{"name": "Silt surge", "threshold": 100, "radius": 3.4, "windup": 1.65, "interval": 2.2, "frequency": 3, "power": 6}, {"name": "Backwash", "threshold": 65, "radius": 4.3, "windup": 2.25, "interval": 2.2, "frequency": 2, "power": 7}, {"name": "Flood mark", "threshold": 30, "radius": 5.2, "windup": 2.85, "interval": 2.2, "frequency": 2, "power": 8}]}
   },
   "routes": {
     "sun_road": "sun_home",

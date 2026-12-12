@@ -1,0 +1,546 @@
+"""Field guardians. Godot rest axes, +Z forward. Blender -b -P art/river_guardians.py."""
+
+import sys
+from math import cos, pi, sin, tau
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
+from reliquary import NECK, fit_cowl
+
+ink = "141725"
+jade = "106766"
+aqua = "38b1b5"
+cream = "eedcae"
+bone = "cbaa6c"
+gold = "efb64c"
+brass = "985533"
+mud = "443830"
+reed = "38472d"
+eye = "ffb13d"
+sides = [(-1, "L"), (1, "R")]
+
+
+def tube(p, pts, c, mat=0, n=9):
+    p.sweep([(V(q), r, r) for q, r in pts], c, n, mat)
+
+
+def ridge(p, rows, c, n=16):
+    p.sweep([((0, y, z), w, h) for z, y, w, h in rows], c, n, 0, Z)
+
+
+def pupil(p, o, s, d=1):
+    v = V((s * 0.6, 0, 0.8))
+    p.oval(ink, o, 0.082 * d, 0.082 * d, 0.082 * d, 10, 1)
+    p.oval(eye, o + v * 0.032 * d, 0.059 * d, 0.061 * d, 0.058 * d, 9, 2)
+    p.oval(ink, o + v * 0.086 * d, 0.017 * d, 0.049 * d, 0.016 * d, 8, 1)
+
+
+def thorn(p, o, dir, r, c):
+    tube(
+        p,
+        [(o, r), (o + dir * 0.58, r * 0.65), (o + dir, 0.003)],
+        lambda j, a, v: blend(c, cream, 0.23 * j + 0.1 * sin(a * 3)),
+        1,
+        7,
+    )
+
+
+def hide(j, a, p):
+    return (
+        blend(ink, reed, 0.81 + 0.18 * cos(5 * a))
+        if p.y > 0.35
+        else blend("786438", cream, 0.52 - 2 * p.y)
+    )
+
+
+def scale(p, o, factor):
+    p.sweep(
+        [
+            (o - Z * 0.15 * factor, 0.018, 0.013),
+            (o - Z * 0.056 * factor, 0.089 * factor, 0.069 * factor),
+            (o + Z * 0.086 * factor, 0.075 * factor, 0.04 * factor),
+        ],
+        lambda j, a, v: blend("203831", "9bb068", 0.37 * j + 0.12 * cos(3 * a)),
+        7,
+        0,
+        Z,
+    )
+
+
+def lockjaw():
+    b = Piece("Beast", (0, 0.423, 0))
+    ridge(
+        b,
+        [
+            (-0.86, 0.406, 0.21, 0.175),
+            (-0.64, 0.419, 0.34, 0.254),
+            (-0.42, 0.417, 0.419, 0.304),
+            (-0.17, 0.404, 0.456, 0.319),
+            (0.15, 0.409, 0.463, 0.326),
+            (0.388, 0.456, 0.416, 0.31),
+            (0.59, 0.497, 0.351, 0.27),
+            (0.7, 0.54, 0.274, 0.216),
+        ],
+        hide,
+        20,
+    )
+    for j in range(8):
+        z = -0.623 + j * 0.165
+        height = 0.69 + 0.032 * cos(z * 3) + 0.059 * z
+        for i in range(-2, 3):
+            o = V((0.148 * i, height - 0.022 * i * i, z + 0.031 * (i % 2)))
+            scale(b, o, 0.86 if abs(i) == 2 else 1.0)
+            if abs(i) == 1:
+                thorn(b, o, V((i * 0.053, 0.14 + 0.14 * j / 8, -0.174)), 0.08, "406454")
+        for s, _ in sides:
+            o = V((s * (0.391 + 0.051 * cos(z * 4)), 0.449, z))
+            scale(b, o, 0.69)
+            b.line("b98a48", o - Y * 0.07, o - Y * 0.125, 0.032, 0.019, 5)
+    # A broken bronze wheel is wedged in the nape. Separate vanes flare at low health.
+    for s, side in sides:
+        crown = Piece("Crest" + side, (s * 0.236, 0.673, 0.412), b)
+        for i in range(4):
+            o = V((s * 0.204, 0.67, 0.49 - i * 0.153))
+            direction = V((s * (0.287 - 0.033 * i), 0.515 - 0.064 * i, -0.214))
+            thorn(crown, o, direction, 0.118, jade)
+            crown.line(
+                gold, o + direction * 0.44, o + direction * 0.56, 0.089, 0.084, 9, 1
+            )
+        for j in range(6):
+            a = j * 0.316
+            o = V((s * (0.432 * cos(a) + 0.026), 0.464 + 0.351 * sin(a), 0.371))
+            b.oval(brass, o, 0.076, 0.08, 0.096, 7, 1)
+            b.oval(
+                gold, o + V((s * cos(a), sin(a), 0)) * 0.066, 0.032, 0.034, 0.031, 6, 1
+            )
+    for j in range(3):
+        origin = [-0.646, -1.108, -1.51][j]
+        y = [0.387, 0.25, 0.162][j]
+        seg = Piece("Scull" + str(j), (0, y, origin), b)
+        w = [0.279, 0.198, 0.116][j]
+        length = [0.51, 0.47, 0.58][j]
+        end = [0.231, 0.147, 0.117][j]
+        tip = [0.19, 0.104, 0.018][j]
+        ridge(
+            seg,
+            [
+                (origin - length, end, tip, tip * 0.78),
+                (origin - length * 0.45, (end + y) * 0.5, w * 0.86, w * 0.86),
+                (origin, y, w, w * 0.87),
+                (origin + 0.062, y, w * 0.73, w * 0.56),
+            ],
+            hide,
+            12,
+        )
+        for i in range(4):
+            t = i / 4
+            o = V(
+                (
+                    0,
+                    y * (1 - t) + end * t + (w * (1 - t) + tip * t) * 0.76,
+                    origin - length * t,
+                )
+            )
+            thorn(
+                seg, o, V((0, 0.115 - 0.023 * j, -0.157)), 0.071 - j * 0.015, "607841"
+            )
+        b = seg
+    b = parts[0]
+    # The upper snout and lower jaw articulate around separate pivots.
+    head = Piece("Snout", (0, 0.515, 0.511), b)
+    ridge(
+        head,
+        [
+            (0.445, 0.548, 0.252, 0.18),
+            (0.608, 0.59, 0.355, 0.257),
+            (0.755, 0.629, 0.39, 0.227),
+            (0.864, 0.605, 0.327, 0.176),
+            (0.988, 0.59, 0.292, 0.136),
+            (1.21, 0.54, 0.237, 0.098),
+            (1.392, 0.531, 0.242, 0.126),
+            (1.475, 0.523, 0.165, 0.077),
+        ],
+        lambda j, a, p: blend(
+            "273b28", "718350", 0.57 + 0.32 * sin(4 * a) + 0.12 * cos(j * 4)
+        ),
+        18,
+    )
+    jaw = Piece("Jaw", (0, 0.413, 0.657), head)
+    ridge(
+        jaw,
+        [
+            (0.565, 0.425, 0.229, 0.104),
+            (0.733, 0.375, 0.321, 0.117),
+            (0.861, 0.354, 0.299, 0.091),
+            (1.028, 0.352, 0.275, 0.073),
+            (1.256, 0.366, 0.217, 0.068),
+            (1.427, 0.375, 0.192, 0.046),
+        ],
+        "a98e54",
+        14,
+    )
+    jaw.oval("7f3740", (0, 0.421, 1.045), 0.245, 0.043, 0.389, 12)
+    for s, side in sides:
+        eye_pos = V((s * 0.294, 0.776, 0.848))
+        head.oval("3e5030", eye_pos - Y * 0.02, 0.113, 0.133, 0.165, 10)
+        pupil(head, eye_pos + V((s * 0.038, 0.014, 0.088)), s)
+        thorn(head, eye_pos - Y * 0.036, V((s * 0.116, 0.18, -0.236)), 0.119, "76774a")
+        head.oval("52683f", (s * 0.131, 0.639, 1.367), 0.072, 0.063, 0.089, 8)
+        head.oval(ink, (s * 0.129, 0.692, 1.39), 0.039, 0.013, 0.053, 8)
+        for i in range(9):
+            a = V(
+                (
+                    s * (0.304 - i * 0.0123),
+                    0.491 - 0.046 * sin(i * 0.38),
+                    0.86 + 0.071 * i,
+                )
+            )
+            head.line(
+                cream,
+                a,
+                a - Y * (0.117 if i in [1, 5] else 0.068) + X * s * 0.005,
+                0.031,
+                0.004,
+                6,
+                1,
+            )
+            j = a + V((-0.029 * s, -0.104, 0.033))
+            jaw.line(cream, j, j + Y * (0.123 if i == 3 else 0.074), 0.028, 0.003, 6, 1)
+        for i in range(4):
+            scale(head, V((s * 0.146, 0.794 - 0.059 * i, 0.85 + 0.114 * i)), 0.61)
+        for name, z, d in [("Fore", 0.383, 1), ("Hind", -0.45, -1)]:
+            hip = V((s * 0.319, 0.421, z))
+            knee = hip + V((s * 0.325, -0.14, d * -0.161))
+            heel = hip + V((s * 0.323, -0.35, d * 0.094))
+            leg = Piece(name + side, hip, b)
+            tube(
+                leg,
+                [
+                    (hip, 0.157),
+                    ((hip + knee) * 0.5, 0.133),
+                    (knee, 0.101),
+                    ((knee + heel) * 0.5, 0.097),
+                    (heel, 0.061),
+                ],
+                "53643d",
+                0,
+                10,
+            )
+            leg.oval("736544", heel, 0.107, 0.064, 0.118, 8)
+            for i in range(-1, 2):
+                o = heel + V((i * 0.074, -0.022, 0.036))
+                toe = o + V((i * 0.032, 0, 0.146 - 0.026 * abs(i)))
+                leg.line("576344", o, toe, 0.044, 0.027)
+                leg.line(cream, toe, toe + Z * 0.053 - Y * 0.024, 0.026, 0.002, 6, 1)
+    emit("lockjaw")
+
+
+def collector():
+    b = Piece("Beast", (0, 0.615, 0))
+    b.oval("134651", (0, 0.639, -0.053), 0.683, 0.422, 0.562, 19)
+    # Scalloped nacre shell, old ferry coins embedded in the rim.
+    for j in range(18):
+        a = tau * j / 18
+        v = V((cos(a), 0, sin(a)))
+        o = V((v.x * 0.579, 0.728, v.z * 0.47 - 0.05))
+        tube(
+            b,
+            [
+                (o, 0.127),
+                (o + v * 0.125 + Y * 0.16, 0.071),
+                (o + v * 0.196 + Y * 0.207, 0.005),
+            ],
+            lambda k, angle, pt: blend(jade, aqua, 0.42 * k + 0.21 * cos(angle)),
+            1,
+        )
+        b.oval(gold, o + v * 0.112, 0.058, 0.067, 0.059, 7, 1)
+    shell = Piece("Escrow", (0, 0.908, -0.184), b)
+    shell.oval("234064", (0, 0.981, -0.188), 0.508, 0.331, 0.436, 17, 1)
+    for j in range(14):
+        a = tau * j / 14
+        v = V((cos(a), 0, sin(a)))
+        o = V((v.x * 0.438, 1.025, v.z * 0.356 - 0.186))
+        shell.line(brass, o, o + Y * 0.067, 0.143, 0.149, 10, 1)
+        shell.line(gold, o + Y * 0.067, o + Y * 0.101, 0.128, 0.115, 10, 1)
+        shell.line(ink, o + Y * 0.101, o + Y * 0.112, 0.049, 0.047, 4, 1)
+    # Bell-shaped lantern under a brass arch; it tips with each sideways step.
+    for i in range(12):
+        a = i * pi / 12
+
+        def curve(t):
+            return V((0.448 * cos(t), 1.165 + 0.638 * sin(t), -0.191))
+
+        shell.line(brass, curve(a), curve(a + pi / 12), 0.036, n=7, m=1)
+    shell.line(gold, (0, 1.77, -0.191), (0, 1.611, -0.191), 0.037)
+    shell.line(eye, (0, 1.607, -0.191), (0, 1.347, -0.191), 0.122, 0.175, 8, 2)
+    for y, r in [(1.349, 0.224), (1.608, 0.152)]:
+        shell.line(gold, (0, y, -0.191), (0, y + 0.067, -0.191), r, r * 0.9, 10, 1)
+    for s, side in sides:
+        stalk = Piece("Eye" + side, (s * 0.199, 0.735, 0.363), b)
+        tube(
+            stalk,
+            [
+                ((s * 0.179, 0.686, 0.311), 0.104),
+                ((s * 0.244, 0.841, 0.429), 0.066),
+                ((s * 0.268, 1.04, 0.498), 0.071),
+            ],
+            "30757b",
+        )
+        pupil(stalk, V((s * 0.268, 1.047, 0.498)), s, 1.24)
+        for j in range(3):
+            hip = V((s * 0.411, 0.542, 0.241 - j * 0.298))
+            knee = hip + V((s * (0.465 - 0.036 * j), 0.132, 0.268 - j * 0.303))
+            foot = knee + V((s * 0.227, -0.65, 0.123 - j * 0.143))
+            leg = Piece("Stilt" + str(j) + side, hip, b)
+            tube(
+                leg,
+                [(hip, 0.123), (knee * 0.62 + hip * 0.38, 0.092), (knee, 0.086)],
+                "1b6772",
+            )
+            leg.oval(brass, knee, 0.112, 0.116, 0.117, 9, 1)
+            tube(
+                leg,
+                [
+                    (knee, 0.082),
+                    (knee * 0.74 + foot * 0.26 + X * s * 0.097, 0.085),
+                    (foot + Y * 0.079, 0.036),
+                    (foot, 0.007),
+                ],
+                lambda i, a, p: blend(jade, cream, i * 0.27 + 0.21 * sin(a)),
+                1,
+            )
+        root = V((s * 0.421, 0.578, 0.369))
+        o = V((s * 0.861, 0.689, 0.722))
+        arm = Piece("Pincer" + side, root, b)
+        tube(
+            arm,
+            [(root, 0.144), ((s * 0.657, 0.439, 0.496), 0.128), (o, 0.136)],
+            "1a6471",
+            1,
+        )
+        arm.oval("b3412d", o, 0.234, 0.257, 0.285, 12, 1)
+        for j in range(4):
+            a = j * 0.52
+            p = o + V((s * 0.206 * cos(a), 0.219 * sin(a), -0.037))
+            thorn(arm, p, V((s * 0.154 * cos(a), 0.178 * sin(a), -0.042)), 0.056, brass)
+        tube(
+            arm,
+            [
+                (o - Y * 0.105, 0.136),
+                (o + V((s * 0.036, -0.146, 0.238)), 0.103),
+                (o + V((-s * 0.091, -0.123, 0.451)), 0.057),
+                (o + V((-s * 0.168, -0.011, 0.496)), 0.006),
+            ],
+            lambda i, a, p: blend("b64a2c", cream, i * 0.312),
+            1,
+        )
+        q = o + Y * 0.101 + Z * 0.086
+        claw = Piece("Claw" + side, q, arm)
+        tube(
+            claw,
+            [
+                (q, 0.124),
+                (q + Z * 0.122 + Y * 0.056, 0.101),
+                (q + Z * 0.281 - X * s * 0.087, 0.072),
+                (q + Z * 0.369 - Y * 0.126 - X * s * 0.143, 0.004),
+            ],
+            lambda i, a, p: blend("c55430", cream, i * 0.28),
+            1,
+        )
+    emit("tollkeeper")
+
+
+lockjaw()
+collector()
+
+
+def guard(id, bone, pivot, style="Still"):
+    item = Piece(id + "__" + bone + "__" + style, pivot)
+    item.anchor = V(pivot)
+    return item
+
+
+def sentinels():
+    # Daybreak lion and the garden's old ram. The paws, head and tail
+    # retain the same joint hierarchy used by the existing hunter rigs.
+    for id in ["vault_dawn", "vault_yew", "vault_choir"]:
+        body = guard(id, "Beast", (0, 0.68, 0))
+        head = guard(id, "Snout", (0, 0.97, 0.47))
+        for j in range(23):
+            a = j * tau / 23
+            normal = X * cos(a) + Y * sin(a)
+            reach = 0.227 + 0.081 * cos(a * 7)
+            p = V((0, 0.907, 0.421)) + normal * 0.251
+            if id == "vault_dawn":
+                body.lock(p, normal * reach - Z * 0.344, normal, 0.123, gold, "843b21")
+                head.lock(
+                    p + Z * 0.117,
+                    normal * (reach * 0.75) - Z * 0.073,
+                    normal,
+                    0.081,
+                    cream,
+                    "ba6129",
+                )
+            else:
+                body.lock(
+                    p,
+                    normal * reach - Z * 0.276,
+                    normal,
+                    0.09,
+                    "92b955" if id == "vault_yew" else "b3c6d7",
+                    reed,
+                )
+        for s, _ in sides:
+            p = V((s * 0.149, 1.154, 0.63))
+            if id == "vault_yew":
+                tube(
+                    head,
+                    [
+                        (p, 0.118),
+                        (p + V((s * 0.129, 0.207, -0.174)), 0.112),
+                        (p + V((s * 0.246, 0.163, -0.269)), 0.102),
+                        (p + V((s * 0.283, -0.091, -0.21)), 0.076),
+                        (p + V((s * 0.231, -0.153, -0.046)), 0.053),
+                        (p + V((s * 0.21, -0.058, 0.036)), 0.01),
+                    ],
+                    lambda j, a, v: blend("56372b", cream, 0.17 * j),
+                    1,
+                )
+                for i in range(5):
+                    head.lock(
+                        p + X * 0.031 * i * s,
+                        V((s * 0.146, 0.189, -0.12 * i)),
+                        X * s,
+                        0.058,
+                        "edb351",
+                        reed,
+                    )
+            elif id == "vault_dawn":
+                thorn(head, p, V((s * 0.108, 0.306, -0.176)), 0.083, brass)
+                head.line(gold, p + Y * 0.127, p + Y * 0.187, 0.081, 0.068, 10, 1)
+                thorn(
+                    head,
+                    V((s * 0.085, 1.0, 0.972)),
+                    V((s * 0.041, -0.207, 0.034)),
+                    0.052,
+                    cream,
+                )
+            else:
+                for i in range(5):
+                    q = p + V((s * 0.035 * i, -0.024 * i, -0.066 * i))
+                    head.lock(
+                        q, V((s * 0.147, 0.21, -0.317)), X * s, 0.077, "81b9f0", ink
+                    )
+    # Scale, feathers and membrane are attached to the actual flying pivot.
+    for id in ["vault_dusk", "vault_ash", "vault_nave"]:
+        for s, side in sides:
+            wing = guard(id, "Wing" + side, (s * 0.087, 1.09, 0))
+            for i in range(8):
+                q = V(
+                    (
+                        s * (0.115 + i * 0.081),
+                        1.09 + 0.12 * sin(i * 0.39),
+                        -0.067 + 0.01 * i,
+                    )
+                )
+                if id == "vault_dusk":
+                    wing.lock(
+                        q,
+                        V((s * 0.13, -0.136, -0.52 + 0.033 * i)),
+                        Y,
+                        0.092,
+                        "daccf8",
+                        "374075",
+                    )
+                elif id == "vault_ash":
+                    thorn(
+                        wing,
+                        q,
+                        V((s * 0.11, 0.097, -0.456 + 0.024 * i)),
+                        0.065,
+                        "95342c",
+                    )
+                    wing.lock(
+                        q,
+                        V((s * 0.062, -0.08, -0.526 + 0.019 * i)),
+                        Y,
+                        0.055,
+                        "f69f44",
+                        "bd3516",
+                    )
+                else:
+                    thorn(wing, q, V((s * 0.083, 0.09, 0.152)), 0.04, "416d7a")
+            root = V((s * 0.064, 0.887, -0.066))
+            tail = guard(id, "Flitter", root, "Vane" + str(s + 1))
+            for i in range(3):
+                tail.lock(
+                    root,
+                    V((s * (0.082 + 0.114 * i), -0.54 + 0.122 * i, -0.243)),
+                    Z,
+                    0.067,
+                    "dd8150" if id == "vault_ash" else "82cbe3",
+                    ink,
+                )
+    for id in ["vault_elm", "vault_loom", "vault_toll", "drowned"]:
+        body = guard(id, "Beast", (0, 0.60, 0))
+        helm = guard(id, "Cowl", NECK)
+        for s, _ in sides:
+            p = V((s * 0.119, 1.253, 0.004))
+            for j in range(5):
+                q = V((s * (0.17 + 0.018 * j), 0.878 - 0.055 * j, -0.146))
+                if id == "vault_elm":
+                    body.lock(
+                        q, V((s * 0.314, 0.156, -0.239)), Y, 0.106, "e0b23d", reed
+                    )
+                    helm.lock(
+                        p + X * s * 0.032 * j,
+                        V((s * 0.124, 0.347 - 0.044 * j, -0.24)),
+                        Z,
+                        0.074,
+                        "a3cc53",
+                        jade,
+                    )
+                else:
+                    body.lock(
+                        q,
+                        V((s * 0.266, -0.321, -0.116)),
+                        Z,
+                        0.093,
+                        "ad6b48" if id == "vault_toll" else "478b91",
+                        ink,
+                    )
+            if id == "vault_elm":
+                thorn(helm, p, V((s * 0.232, 0.451, -0.123)), 0.089, "78482e")
+            elif id == "drowned":
+                for j in range(5):
+                    o = p + V((s * 0.035 * j, -0.026 * j, 0.015 * j))
+                    thorn(
+                        helm, o, V((s * 0.217, 0.403 - 0.055 * j, -0.186)), 0.062, jade
+                    )
+                helm.oval(aqua, p, 0.164, 0.118, 0.172, 9, 1)
+            else:
+                h = 0.47 if id == "vault_loom" else 0.27
+                helm.line(brass, p, p + Y * h, 0.077, 0.067, 9, 1)
+                helm.line(gold, p + Y * (h - 0.08), p + Y * h, 0.092, 0.104, 9, 1)
+                helm.line(ink, p + Y * h, p + Y * (h + 0.01), 0.077, 0.077, 9)
+            for j in range(3):
+                body.oval(
+                    gold,
+                    (s * 0.135, 0.814 - 0.09 * j, 0.165),
+                    0.044,
+                    0.045,
+                    0.021,
+                    8,
+                    1,
+                )
+        if id == "vault_toll":
+            helm.oval("822b33", (0, 1.376, 0), 0.157, 0.171, 0.182, 11)
+    for p in parts:
+        if "__Cowl__" in p.name:
+            fit_cowl(p)
+        p.pivot -= p.anchor
+    emit("sentinels")
+
+
+sentinels()

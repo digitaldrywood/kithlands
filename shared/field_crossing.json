@@ -327,7 +327,7 @@
     "guardian": "relay_keeper",
     "keeper": {
       "name": "The Toll Collector",
-      "model": "wolf",
+      "model": "tollkeeper",
       "monster": "wolf",
       "livery": "76c4d8",
       "cast": "Coinfall",

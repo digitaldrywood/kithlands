@@ -1,5 +1,17 @@
 extends RefCounted
 ## Preserve authored glTF colors, metallic response and emissive details.
+const SENTINELS := [
+	"vault_dawn",
+	"vault_dusk",
+	"vault_choir",
+	"vault_elm",
+	"vault_yew",
+	"vault_ash",
+	"vault_nave",
+	"vault_loom",
+	"vault_toll",
+	"drowned"
+]
 const DETAIL := preload("res://field_hide.gdshader")
 const FIBRES := preload("res://surfaces/oak.png")
 const SPECKLE := preload("res://surfaces/moraine.png")
@@ -43,11 +55,13 @@ static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> 
 # The Blender library stores offsets in the target bone's rest frame. Mount
 # only the requested meshes, even when an actor is already mid-stride.
 static func _dress(rig: Node3D, livery: String, identity: String) -> void:
-	if livery.is_empty() and identity not in ["boss", "archivist"]:
+	if livery.is_empty() and identity not in ["boss", "archivist"] and identity not in SENTINELS:
 		return
 	if variants.is_empty():
 		_index(preload("res://assets/menagerie.glb"), "_")
 		_index(preload("res://assets/sovereigns.glb"), "__")
+	if identity in SENTINELS and not variants.has(identity):
+		_index(preload("res://assets/sentinels.glb"), "__")
 	# Vesper and the Pale Runner share a coat, but only one wears the thorn collar.
 	var key := identity if variants.has(identity) else "E" + livery
 	for outfit in variants.get(key, []):
