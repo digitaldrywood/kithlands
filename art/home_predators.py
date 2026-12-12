@@ -137,21 +137,95 @@ def mantis():
             p = V((s * (0.265 - 0.036 * i), 0.635 + 0.066 * i, 0.043 + i * 0.068))
             b.lock(p, (s * 0.172, 0.113, -0.34), (s, 0.91, 0), 0.074, surf, reef)
             b.oval(pearl, p + V((s * 0.042, 0.053, -0.012)), 0.027, 0.03, 0.026, 6, 1)
+        # Ridged carapace panels tuck under the gill spine roots.
+        for j in range(4):
+            z = 0.013 + 0.085 * j
+            y = 0.515 + 0.061 * j
+            r = 0.365 - 0.022 * j
+            p = V((s * r * 0.45, y + 0.236, z))
+            b.lock(
+                p,
+                (s * 0.141, -0.108, -0.15),
+                (s * 0.78, 0.89, 0),
+                0.087,
+                "319898" if j % 2 else "126790",
+                reef,
+            )
+            arc(
+                b,
+                [
+                    (p + V((s * 0.006, 0.011, 0.009)), 0.008),
+                    (p + V((s * 0.106, -0.074, -0.074)), 0.012),
+                    (p + V((s * 0.149, -0.122, -0.113)), 0.006),
+                ],
+                "9edcba",
+                5,
+            )
         # Stalked eyes have a dark central band and an emissive glint.
         eye = Piece("Lens" + side, (s * 0.121, 0.842, 0.51), head)
-        o = V((s * 0.19, 1.006, 0.613))
+        o = V((s * 0.169, 0.965, 0.604))
         arc(eye, [(eye.pivot, 0.063), (o, 0.052)], ivory)
         eye.oval(
-            lambda j, a, p: [ink, tide, pearl, ink, surf, pearl, reef][j],
+            lambda j, a, p: [ink, reef, "138c8e", ink, "419f94", tide, reef][j],
             o,
-            0.123,
-            0.115,
-            0.10,
+            0.113,
+            0.085,
+            0.089,
             14,
             1,
         )
-        eye.oval(ink, o + V((s * 0.04, 0.004, 0.074)), 0.061, 0.048, 0.038, 9, 1)
-        eye.oval(ivory, o + V((s * 0.044, 0.016, 0.109)), 0.014, 0.015, 0.012, 7, 2)
+        # Raised orbital hoods over divided compound lenses.
+        for sign in [-1, 1]:
+            arc(
+                eye,
+                [
+                    (o + V((s * x, sign * y, z)), r)
+                    for x, y, z, r in [
+                        (-0.093, 0.009, 0.042, 0.015),
+                        (-0.061, 0.039, 0.061, 0.022),
+                        (0.009, 0.057, 0.057, 0.026),
+                        (0.087, 0.041, 0.031, 0.024),
+                        (0.122, 0.024, -0.029, 0.003),
+                    ]
+                ],
+                lambda j, a, _: blend(reef, "47bfc0", 0.48 + 0.37 * sin(a * 3)),
+                7,
+            )
+        eye.oval(ink, o + V((s * 0.031, 0.0, 0.072)), 0.053, 0.033, 0.023, 10, 1)
+        for j in range(4):
+            x = 0.022 * j - 0.012
+            arc(
+                eye,
+                [
+                    (o + V((s * x, -0.014, 0.09)), 0.002),
+                    (o + V((s * (x + 0.008), 0.0, 0.096)), 0.0028),
+                    (o + V((s * (x + 0.005), 0.016, 0.09)), 0.002),
+                ],
+                "338884",
+                5,
+            )
+        eye.oval(ivory, o + V((s * 0.026, 0.007, 0.094)), 0.009, 0.008, 0.005, 6, 2)
+        for i in range(3):
+            p = V((s * (0.105 + i * 0.012), 0.79 - i * 0.045, 0.58 - i * 0.018))
+            head.lock(
+                p,
+                (s * 0.132, -0.034, -0.104),
+                (s * 0.41, 0.49, 0.73),
+                0.055,
+                "60c6ba",
+                reef,
+            )
+        arc(
+            head,
+            [
+                ((s * 0.034, 0.692, 0.678), 0.012),
+                ((s * 0.064, 0.677, 0.733), 0.018),
+                ((s * 0.051, 0.633, 0.762), 0.011),
+                ((s * 0.026, 0.626, 0.744), 0.003),
+            ],
+            "156172",
+            7,
+        )
         arc(
             head,
             [
@@ -161,9 +235,10 @@ def mantis():
             ],
             lambda j, a, o: blend(pearl, reef, j * 0.43),
         )
-        # Paired long antennae, shorter oral palps and a serrated rostrum.
+        # A joint at the socket lets the two feelers sample independently.
+        whisker = Piece("Feeler" + side, (s * 0.18, 0.72, 0.596), head)
         arc(
-            head,
+            whisker,
             [
                 ((s * 0.18, 0.72, 0.596), 0.036),
                 ((s * 0.39, 0.83, 0.695), 0.021),
@@ -214,6 +289,19 @@ def mantis():
             ),
             14,
         )
+        for j in range(3):
+            y = 0.51 + 0.06 * j
+            arc(
+                club,
+                [
+                    ((s * 0.545, y, 0.64 + 0.03 * j), 0.009),
+                    ((s * 0.637, y + 0.022, 0.718 + 0.03 * j), 0.011),
+                    ((s * 0.724, y + 0.026, 0.676 + 0.03 * j), 0.014),
+                    ((s * 0.746, y - 0.01, 0.625 + 0.03 * j), 0.005),
+                ],
+                lambda k, a, _: blend("7b1924", "e69059", 0.35 * k),
+                6,
+            )
         # Thick calcified fracture face, an opposing hook and cutting vanes.
         arc(
             club,
@@ -244,10 +332,21 @@ def mantis():
                     (leg.pivot, 0.055),
                     ((s * 0.382, 0.311, z - 0.031), 0.048),
                     ((s * 0.51, 0.34, z - 0.096), 0.048),
+                ],
+                lambda j, a, o: [reef, surf, ivory][j],
+                8,
+            )
+            knee = V((s * 0.51, 0.34, z - 0.096))
+            leg.oval("22777a", knee, 0.054, 0.056, 0.062, 8, 1)
+            shin = Piece("Ankle" + side + str(i), knee, leg)
+            arc(
+                shin,
+                [
+                    (knee, 0.045),
                     ((s * 0.56, 0.132, z - 0.026), 0.032),
                     ((s * 0.543, 0.009, z + 0.115), 0.008),
                 ],
-                lambda j, a, o: [reef, surf, ivory, vermilion, ink][j],
+                lambda j, a, o: [ivory, vermilion, ink][j],
                 8,
             )
     emit("reef_mantis")
@@ -304,6 +403,16 @@ def newt():
                 smoke,
                 ink,
             )
+            for k in range(2):
+                top = V((s * (0.055 + 0.102 * k), h + 0.039 - k * 0.027, z + 0.068))
+                b.lock(
+                    top,
+                    (s * 0.092, -0.033, -0.133),
+                    (s * 0.3, 1, 0),
+                    0.073,
+                    "6b4940" if (i + k) % 2 else smoke,
+                    char,
+                )
             b.oval(ember, (s * w, h - 0.199, z), 0.032, 0.039, 0.064, 7, 0)
         spine(
             b,
@@ -347,6 +456,23 @@ def newt():
             6,
             2,
         )
+        for s, _ in SIDES:
+            for i in range(3):
+                # Seat the root in the varying cross section, including
+                # the two rising segments at the end of the tail.
+                t = i * 0.32
+                width = w + (tip - w) * t
+                origin = V(
+                    (s * width * 0.41, y + (end - y) * t + width * 0.61, z - 0.09 * i)
+                )
+                seg.lock(
+                    origin,
+                    (s * width * 0.5, (end - y) * 0.44 - 0.022, -0.117),
+                    (s * 0.4, 0.8, 0),
+                    width * 0.44,
+                    smoke,
+                    char,
+                )
         parent = seg
     head = Piece("Mask", (0, 0.412, 0.33), b)
     keel(
@@ -440,9 +566,68 @@ def newt():
                 2,
             )
         o = V((s * 0.254, 0.593, 0.739))
-        head.oval(ink, o, 0.101, 0.101, 0.103, 10, 1)
-        head.oval(flame, o + V((s * 0.047, 0.002, 0.056)), 0.073, 0.067, 0.068, 11, 2)
-        head.oval(ink, o + V((s * 0.082, 0.004, 0.109)), 0.018, 0.058, 0.015, 9, 1)
+        head.oval(ink, o, 0.094, 0.079, 0.094, 12, 1)
+        head.oval(flame, o + V((s * 0.04, 0, 0.052)), 0.055, 0.045, 0.052, 12, 2)
+        head.oval(ink, o + V((s * 0.062, 0, 0.097)), 0.014, 0.043, 0.012, 9, 1)
+        # Low ridged brow and fine mobile-looking lid margins.
+        for upper in [-1, 1]:
+            lid = [
+                (o + V((s * x, upper * y, z)), r * (1.27 if upper == 1 else 0.8))
+                for x, y, z, r in [
+                    (-0.043, 0.002, 0.072, 0.014),
+                    (-0.007, 0.024, 0.085, 0.02),
+                    (0.049, 0.047, 0.082, 0.022),
+                    (0.084, 0.043, 0.057, 0.025),
+                    (0.12, 0.012, -0.016, 0.007),
+                ]
+            ]
+            arc(
+                head,
+                lid,
+                lambda k, a, _: blend(char, "a65432", 0.23 + 0.29 * cos(2 * a)),
+                8,
+            )
+        for k in range(3):
+            p = V((s * (0.176 + k * 0.062), 0.66 - k * 0.006, 0.762 - k * 0.039))
+            head.lock(
+                p, (s * 0.11, 0.064, -0.136), (s * 0.12, 0.97, 0.34), 0.056, smoke, char
+            )
+        for k in range(5):
+            p = V((s * (0.12 + k * 0.046), 0.506 - 0.008 * k, 0.892 - 0.027 * k))
+            head.lock(
+                p,
+                (s * 0.033, 0.024, -0.068),
+                (s * 0.38, 0.24, 0.8),
+                0.032,
+                "8c4f42",
+                char,
+            )
+        # Broken vermilion line framing the jaw. The lower edge moves with it.
+        arc(
+            head,
+            [
+                ((s * 0.02, 0.445, 0.913), 0.009),
+                ((s * 0.125, 0.432, 0.907), 0.018),
+                ((s * 0.24, 0.419, 0.861), 0.019),
+                ((s * 0.303, 0.434, 0.793), 0.017),
+                ((s * 0.34, 0.451, 0.703), 0.009),
+            ],
+            "923f2a",
+            7,
+            0,
+        )
+        arc(
+            jaw,
+            [
+                ((s * 0.01, 0.402, 0.9), 0.007),
+                ((s * 0.168, 0.409, 0.893), 0.013),
+                ((s * 0.296, 0.415, 0.804), 0.019),
+                ((s * 0.309, 0.397, 0.694), 0.008),
+            ],
+            "542538",
+            7,
+            0,
+        )
         spine(
             head,
             (s * 0.165, 0.653, 0.778),
@@ -515,11 +700,12 @@ def newt():
                 10,
                 0,
             )
-            shin.oval(ember, foot, 0.09, 0.042, 0.096, 8, 0)
+            pad = Piece("Pad" + side + str(i), foot, shin)
+            pad.oval(ember, foot, 0.09, 0.042, 0.096, 8, 0)
             for j in range(-1, 3):
                 u = V((s * (0.035 + 0.079 * j), -0.034, 0.131 - 0.024 * j * j))
                 arc(
-                    shin,
+                    pad,
                     [(foot, 0.032), (foot + u * 0.66, 0.025), (foot + u, 0.017)],
                     lambda j, a, o: [ember, flame, char][j],
                     6,

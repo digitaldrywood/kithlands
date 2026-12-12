@@ -10,10 +10,15 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for family in ["boss", "archivist", "bat", "lockjaw"]:
+	for family in ["boss", "archivist", "bat", "lockjaw", "reef_mantis", "kiln_newt"]:
 		var a := ACTOR.new()
 		root.add_child(a)
-		a.spawn({"id": "study", "kind": family, "x": 0., "z": 0.}, true)
+		var info := {"id": "study", "kind": family, "x": 0., "z": 0.}
+		if family in ACTOR.NATIVE_FAUNA:
+			info.kind = "slime"
+			info.model = family
+			info.variant = "guardian"
+		a.spawn(info, true)
 		a.rotation = Vector3.ZERO
 		a.set_process(false)
 		var parts := {}
@@ -26,6 +31,8 @@ func _run() -> void:
 		for slope in [Vector2.ZERO, Vector2(.17, -.13), Vector2(-.16, .19)]:
 			_sequence(a, parts, slope)
 		a.free()
+	for model in ACTOR.NATIVE_FAUNA:
+		_stride(model)
 	quit(1 if failed else 0)
 
 
@@ -49,7 +56,7 @@ func _sequence(a: Node3D, parts: Dictionary, slope: Vector2) -> void:
 		var floor_y := _height(parts, normal)
 		low = minf(low, floor_y)
 		high = maxf(high, floor_y)
-	var flying: bool = a.kind != "lockjaw"
+	var flying: bool = a.kind in ["boss", "archivist", "bat"]
 	var label := "%s, %s: %.4f to %.4f m" % [a.kind, slope, low, high]
 	print(label)
 	if (
@@ -78,3 +85,36 @@ func _height(parts: Dictionary, normal: Vector3) -> float:
 			depth = minf(depth, n.dot(p))
 		low = minf(low, depth + pose.origin.dot(normal))
 	return low
+
+
+# All sizes advance the same joint phase for a given body-relative trip.
+# Check the held toe against the ground as the body travels one cycle.
+func _stride(model: String) -> void:
+	var span := .71 if model == "reef_mantis" else .77
+	for variant in ["hatchling", "hunter", "guardian"]:
+		var a := ACTOR.new()
+		root.add_child(a)
+		a.spawn({"id": "study", "kind": "slime", "model": model, "variant": variant, "x": 0., "z": 0.}, true)
+		a.set_process(false)
+		a.rotation = Vector3.ZERO
+		a.motion = 1.
+		a.phase = 0.
+		var driver = a._creature._native
+		var worst := 0.
+		for i in range(1, 101):
+			var delta := Vector3.BACK * span * .01
+			a.position += delta * a._rest_scale
+			a.phase += .01
+			a._creature.advance(a, delta, .01, 0., 0.)
+			for limb in driver.limbs:
+				var t := fposmod(i * .01 + limb.offset, 1.)
+				if t > .55:
+					continue
+				var mark: Vector3 = limb.foot + Vector3.BACK * (i * .01 + .28 - t) * span
+				var toe: Vector3 = limb.lower.to_global(limb.end)
+				worst = maxf(worst, toe.distance_to(mark * a._rest_scale))
+		print(model, " ", variant, " max stance drift ", snappedf(worst, .0001))
+		if not is_finite(worst) or worst > .002:
+			failed = true
+			push_error("Slipping in support phase " + model + " " + variant)
+		a.free()
