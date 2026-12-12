@@ -530,7 +530,7 @@ Improve:
 - [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] Crafting
 - [x] [Trading](proofs/expedition-trade-review/README.md)
-- [ ] Loot windows
+- [x] [Loot windows](proofs/expedition-finds/README.md)
 - [ ] Dialogue
 - [x] World map
 - [ ] Tooltips

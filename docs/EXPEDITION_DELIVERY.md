@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Riverfolk and regalia
+
+[Choose your hero](http://127.0.0.1:19764/) opens a separate campaign in client/tmp/riverfolk-UrgbNg3D. Select **Customize appearance**, use the arrows beneath the name to try different headpieces, and rotate with **Turn**. Use **Back to ancestries** to see your full outfit. This preview includes the new market reviews, [loot inspection](proofs/expedition-finds/README.md), stop and turn fixes, and enemy landings.
+
+- [Browser launchers](../client/tmp/Kithlands-Browser-f3kyW1s9) include a regular campaign, practice and the boss drill. Brotli-compressed engine, JavaScript and initial game data total 32,932,334 bytes before region packs.
+- [Mac app](../client/tmp/expedition-19763/Kithlands.app) occupies 177 MiB and passed the local founder tour. It is ad hoc signed for local use.
+- [Android APK](../client/tmp/expedition-android-hv4F9G9K/field.apk) is an 88,455,970-byte debug export with v2 and v3 signatures. [Installation](EXPEDITION_ANDROID.md). No physical tablet verification.
+
 ## December 12 · inspect a handoff
 
 [Practice camp](http://127.0.0.1:19751/) and [boss drill](http://127.0.0.1:19746/#drill) run the same release. Camp starts at level six. The Ninth Lock drill starts at party level ten. Their saves live in client/tmp/practice-GpzZljR5 and client/tmp/battle-hnTpF2b7. Your regular company is separate.

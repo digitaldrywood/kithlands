@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Riverfolk and regalia
+
+[Play the combined release](EXPEDITION_DELIVERY.md). Code through bebcf26a on codex/old-mill-3d. Isolated local proof under client/tmp/part-1797107891687. Inspected the live panel at hero selection without starting an adventure.
+
+- [Founder close-ups](EXPEDITION_CHARACTER_REVIEW.md#december-12--riverfolk-and-ceremonial-headwear) include four matched Alden angles, 72 accessory views and level-one customization. Checked 36 expression builds, 27 headgear fittings, three tangent surfaces and 27 motion routes. The browser check originally sampled an outgoing response on reload. After fixing the test, both mouse and touch-emulated users created Alden, entered the world and restored Silver wings at level one. See client/tmp/regalia-mMdjy9 and client/tmp/regalia-CRyDUd. Reviewed the desktop Dawn circlet and portrait Silver wings. All 880 tests passed under `cd client && npm test && npm run build`. Vite still warns about chunk size.
+- [Grounded stops and turns](proofs/expedition-motion/README.md#restarting-during-a-turn) reduced the largest sampled ankle jump in the 60 Hz test from 519.3 to 8.0 mm. Some airborne steps remain abrupt. [Enemy landings](proofs/expedition-landings/README.md) cover ten families in 120 controlled tests. Peak sampled error was 22.16 mm during collapse and 3.46 mm at rest. Live field verification across enemy appearances remains open.
+- [Loot](proofs/expedition-finds/README.md) opens the specific drop outside combat. Recent sorting is per session. Combat keeps the pickup card passive.
+- The Mac launch with FIELD_FOUNDER=1 and FIELD_PROOF set to the isolated mac prefix exited successfully. Inspected mac-creation.png and mac-combat.png. Android signing passed. Physical device verification remains open.
+
 ## December 12 · verify control transfer and first harvests
 
 Build c4b0b255 on codex/old-mill-3d. [Packages and controls](EXPEDITION_DELIVERY.md). Local log directory client/tmp/paving-1797106647529. Browser profiles and saves were isolated from the campaign.
