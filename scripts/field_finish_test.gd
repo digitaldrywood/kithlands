@@ -8,6 +8,33 @@ var counts := {}
 var hems := {}
 
 
+func _elbows(actor, card: Dictionary) -> void:
+	var panels: Array = actor.attire._gussets
+	var expected: bool = card.starter_armor in ["Leather", "Mail", "Plate"]
+	if panels.size() != 2:
+		_fail("Missing elbow attachments on " + card.hero_id)
+		return
+	var shoulders := {
+		"id": "test_shoulders", "slot": "shoulders", "role": card.role,
+		"equipped": true, "rarity": "common", "armor_type": card.starter_armor,
+	}
+	for panel in panels:
+		if panel.visible != expected:
+			_fail("Incorrect elbow coverage on " + card.title)
+		if panel.visible:
+			var weights = panel.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+			if weights[0].x != 0. or weights[-1].x != 1.:
+				_fail("Detached elbow edges on " + card.title)
+	var shape: Mesh = panels[0]._sleeve.mesh
+	actor.attire.refresh([shoulders], card.role, card.title, card)
+	if panels[0].visible or panels[1].visible:
+		_fail("Double sleeves on " + card.title)
+	actor.attire.refresh([], card.role, card.title, card)
+	for panel in panels:
+		if panel.visible != expected or panels[0]._sleeve.mesh != shape:
+			_fail("Shoulder swap changed the starter sleeve on " + card.title)
+
+
 func _outlines(actor, card: Dictionary) -> void:
 	var costume = actor.attire._costume
 	if card.starter_armor != "Cloth" and card.hero_id != "kest":
@@ -119,6 +146,7 @@ func _run() -> void:
 			actor.attire.refresh([], card.role, card.title, card)
 			for part in actor.attire._costume.pieces.values():
 				_check(part, part.name == "Coat")
+			_elbows(actor, card)
 			_outlines(actor, card)
 			kits += 1
 		actor.free()

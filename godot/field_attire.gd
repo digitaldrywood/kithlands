@@ -152,6 +152,7 @@ var _role := ""
 var _armor := ""
 var _bolt: Array = []
 var _hem := HEMS.new()
+var _gussets := []
 
 
 func setup(rig: Node3D) -> void:
@@ -173,6 +174,13 @@ func setup(rig: Node3D) -> void:
 	_crest.scale = Vector3.ONE * .14
 	_crest.rotation = Vector3(-.11, .40, -.06)
 	_costume.bind(_body)
+	for child in rig.get_children():
+		if child is Skeleton3D:
+			for side in ["Left", "Right"]:
+				var patch := preload("res://field_gusset.gd").new()
+				patch.fit(_costume.pieces[side], child, side == "Right")
+				_gussets.append(patch)
+			break
 	add_child(relics)
 	relics.setup(_body)
 	relics.harness.attach(_body, _paint, relics.hand, relics.charm)
@@ -227,6 +235,8 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	var hem := _costume.hemline(title, armor, cut)
 	if armor != _armor or _bolt.is_empty() or cut != _costume.cut or hem != _costume.skirt:
 		_costume.dress(armor, _slim, cut, hem)
+	for patch in _gussets:
+		patch.dress(armor, equipment.has("shoulders"))
 	var depth: float = SMITH.CHEST.get(armor, .18)
 	var coat: Node3D = _costume.pieces.Coat
 	# The inset shield sits on the same side as the raised lapel seam.

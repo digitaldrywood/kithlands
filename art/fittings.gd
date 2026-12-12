@@ -44,6 +44,11 @@ func run() -> void:
 				if ancestry.id == "kest" or card.get("starter_armor", card.armor_type) == "Cloth":
 					await _fit(ancestry.id, card, economy)
 			continue
+		if matrix == "elbow":
+			if ancestry.id in ["alden", "fenn"]:
+				for path in ancestry.paths:
+					await _fit(ancestry.id, careers[path], economy)
+			continue
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
 		if matrix in ["materials", "grades", "motion", "action", "release", "armor"]:
@@ -133,6 +138,11 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "elbow":
+		model.attire.refresh([], card.role, card.title, starter)
+		await _elbow(model, label, starter)
+		model.free()
+		return
 	if matrix == "lineage":
 		# Strip the prop cue and render each starter from matched cameras.
 		model.attire.refresh([], card.role, card.title, starter)
@@ -578,3 +588,27 @@ func _armor(
 					camera.position = center + Vector3(3.5, .44, -4.12)
 					camera.look_at(center)
 					await _capture(label + "-nape")
+
+
+func _elbow(model: Node3D, label: String, starter: Dictionary) -> void:
+	model.set_process(false)
+	model.rotation.y = .0
+	model.phase = .0
+	model.bones._time = .0
+	var wrist: MeshInstance3D = model.rig.find_child("WristR", true, false)
+	# Peak right-hand reach sampled at 60 Hz from shoulder to work_contact.RIGHT.
+	const PEAK := {"cleave": 46, "chain": 58, "spring": 57, "barrier": 49, "frost": 42}
+	var reach: int = PEAK.get(starter.trait, 46)
+	for f in 100:
+		if f == 38:
+			model.gesture("mend" if starter.role == "Healer" else "attack")
+		model._process(1. / 60.)
+		if f not in [36, 46, 54, reach, 68, 99]:
+			continue
+		for k in 2:
+			await process_frame
+		var center: Vector3 = wrist.global_position
+		camera.size = .85 * model.rig.scale.y
+		camera.position = center + Vector3(4.6, .4, -.9)
+		camera.look_at(center)
+		await _capture("%s-%02d" % [label, f])
