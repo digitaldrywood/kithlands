@@ -1,7 +1,10 @@
 extends RefCounted
 ## Preserve all joint transforms while swapping the mesh on each animated pivot.
 const OUTFITS := preload("res://assets/wardrobe.glb")
+const APPRENTICE := preload("res://assets/career_mantles.glb")
 static var shapes := {}
+static var caps := {}
+var trims: Array[MeshInstance3D] = []
 var original := {}
 var pieces := {}
 var mantle: Node3D
@@ -18,6 +21,14 @@ func bind(root: MeshInstance3D) -> void:
 					mat.vertex_color_use_as_albedo = true
 			shapes[str(part.name)] = part.mesh
 		dummy.free()
+		var rack := APPRENTICE.instantiate()
+		for part in rack.find_children("*", "MeshInstance3D", true, false):
+			for surface in part.mesh.get_surface_count():
+				var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
+				source.vertex_color_use_as_albedo = true
+				preload("res://field_finish.gd").detail(source, source.resource_name)
+			caps[str(part.name)] = part.mesh
+		rack.free()
 	mantle = root.get_node("Mantle")
 	var shoulder: Vector3 = root.get_node("GloveR").position
 	var width := clampf(absf(shoulder.x) / .26, .81, 1.32)
@@ -26,6 +37,20 @@ func bind(root: MeshInstance3D) -> void:
 	for side in ["Left", "Right"]:
 		var arm: MeshInstance3D = root.get_node("Glove" + side.left(1))
 		_attach(arm, side, Vector3(sqrt(width), height, sqrt(width)))
+		# A fitted shoulder replaces the complete sleeve, including its class trim.
+		var trim := MeshInstance3D.new()
+		trim.name = "ApprenticeMantle"
+		pieces[side].add_child(trim)
+		if side == "Left":
+			trim.scale.x = -1
+		trims.append(trim)
+
+
+func specialize(title: String, armor: String, replaced: bool) -> void:
+	var style := title.replace(" ", "")
+	for trim in trims:
+		trim.mesh = null if replaced or armor.is_empty() else caps.get(style)
+		trim.visible = trim.mesh != null
 
 
 func _attach(part: MeshInstance3D, label: String, fit: Vector3) -> void:

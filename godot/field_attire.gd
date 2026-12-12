@@ -217,10 +217,12 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 			if item.slot == "body":
 				equipped.armor = item.get("armor_type", "")
 	equipped.details = equipment
+	equipped.career = title
 	if _worn == equipped and _role == role:
 		return
 	relics.fit(equipped, role)
 	var armor: String = equipped.get("armor", "")
+	_costume.specialize(title, armor, equipment.has("shoulders"))
 	var cut := _costume.coverage(equipment)
 	if armor != _armor or _bolt.is_empty() or cut != _costume.cut:
 		_costume.dress(armor, _slim, cut)
