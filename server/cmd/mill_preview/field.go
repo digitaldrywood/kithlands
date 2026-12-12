@@ -298,6 +298,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		c = fieldCommand{Init: true}
 	}
 	f.grow()
+	if f.journalAction(c.Action) {
+		c.Action = "" // Changing display preferences must not interrupt gathering.
+	}
 	f.events = []fieldEvent{}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.Leader = *c.Leader
@@ -484,5 +487,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
+	frame.fieldJournal = f.fieldJournal
 	return frame
 }

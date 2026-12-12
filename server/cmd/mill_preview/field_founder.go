@@ -72,6 +72,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 	f.Mana[0] = 100
 	f.events = []fieldEvent{}
 	f.creating = false
+	f.FirstSteps = true
 	f.storyAction("story:" + id)
 	return f.frame(true)
 }

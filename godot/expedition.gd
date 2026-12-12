@@ -96,6 +96,7 @@ func _ready() -> void:
 	hud.formation.connect(formation)
 	hud.cycle_light.connect(change_light)
 	hud.bag.connect(show_bag)
+	hud.manual.connect(show_bag.bind("guide"))
 	hud.recruit.connect(bag.show_recruits)
 	add_child(sky)
 	sky.layer = 3
@@ -187,6 +188,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_M:
 				bag.handle_escape()
 				atlas.toggle()
+			KEY_SLASH, KEY_QUESTION:
+				show_bag("guide")
 			KEY_J:
 				show_bag("quests")
 			KEY_R:
@@ -430,13 +433,23 @@ func receive(data: Dictionary) -> void:
 		if not marker.visible:
 			continue
 		if site.kind == "frontier":
-			marker.visible = not data.combat and (id == "cf00" or data.frontier.next_site == id)
+			marker.visible = (
+				not data.combat
+				and (
+					id == "cf00"
+					or (data.frontier.next_site == id and not data.get("hide_objective"))
+				)
+			)
 			marker.position.y = 2.55
 		elif site.kind == "story":
 			marker.visible = id in data.available and not data.combat
-			if data.story.action == "use:" + id:
+			if data.story.action == "use:" + id and not data.get("hide_objective"):
 				marker.text = data.story.objective
 				marker.modulate = Color("ffe189")
+			else:
+				marker.visible = marker.visible and site.get("prop") == "npc"
+				marker.text = site.name
+				marker.modulate = Color("ffe2a1")
 		else:
 			# Only people and mission objectives need nameplates.
 			marker.visible = site.kind in ["npc", "merchant"] and not data.combat

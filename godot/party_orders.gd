@@ -37,8 +37,7 @@ func layout() -> void:
 	page.size = Vector2(800, 580)
 	page.scale = Vector2.ONE * minf(screen.x / 820, screen.y / 600)
 	page.position = (screen - page.size * page.scale) / 2
-	trigger.size = Vector2(158, 38)
-	trigger.position = Vector2(14, screen.y - 96)
+	game.shelf.place_shortcut(trigger, true)
 	hint.size = Vector2(400, 44)
 	hint.position = Vector2(screen.x / 2 - 200, 52)
 

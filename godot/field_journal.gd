@@ -1,0 +1,209 @@
+extends RefCounted
+## Route selection and field notes use the same snapshot as the journal.
+const NOTES := [
+	[
+		"compass",
+		"Your first steps",
+		"Travel and speak to a local",
+		(
+			"Click a patch of ground to follow a path. You can steer with WASD or the"
+			+ " arrow keys. Press E for the nearest interaction."
+		),
+		(
+			"Tap the ground to follow a path or drag the stick to steer. Tap the nearby"
+			+ " action when you reach a person."
+		),
+		(
+			"Start with your gold journal objective. Open its entry and choose the route"
+			+ " button to approach the next stop."
+		)
+	],
+	[
+		"charm",
+		"Find your way",
+		"Compass, missions and pins",
+		"Press M for the map and J for your journal. Press / to return to this guide.",
+		"Tap the round map to expand it. Tap the objective below your portrait to open the journal.",
+		(
+			"Select an open Vale quest and choose Pin quest. A campaign takes priority"
+			+ " until you leave it. Use the tracking switch to hide the objective. Compass"
+			+ " options control map bearings separately."
+		)
+	],
+	[
+		"blade",
+		"Read a battle",
+		"Targets, skills and cooldowns",
+		(
+			"Click an enemy to pursue it. Tab cycles targets. Press a numbered key to use"
+			+ " its skill. Hover over an icon for details."
+		),
+		(
+			"Tap an enemy to pursue it. Tap a skill to use it. Hold a skill to read its"
+			+ " effects and unlock conditions."
+		),
+		(
+			"You attack automatically in range. Watch the target bar for casts. Move out"
+			+ " of danger or use an interrupt when available. A dark sweep shows the time"
+			+ " left before a skill can be used again."
+		)
+	],
+	[
+		"armor",
+		"Build a company",
+		"Recruit, equip and lead",
+		(
+			"R opens the roster. C shows character sheets. F1 to F3 change leaders. Press"
+			+ " T for party orders."
+		),
+		(
+			"Tap the bag to open your roster or party. Tap a portrait to lead with that"
+			+ " hero. Choose Orders when companions join."
+		),
+		(
+			"Play each recruit’s story to unlock them. Choose a front-line defender,"
+			+ " damage dealer and healer. Review skills and talents on the Party page."
+		)
+	],
+	[
+		"gem",
+		"Wear your finds",
+		"Gear and improvements",
+		"Press I for equipment. Drag the preview to rotate your hero.",
+		"Open the bag and choose Equipment. Drag the preview to rotate your hero.",
+		(
+			"Select a slot, compare the bonuses and try a piece on. Armor depends on the"
+			+ " class. A workbench or forge offers improvements. Review the cost before"
+			+ " confirming."
+		)
+	],
+	[
+		"herb",
+		"Gather and make",
+		"Wild plants, crops and recipes",
+		"Click a plant or ore deposit to approach and gather. K opens Crafting.",
+		"Tap a plant or ore deposit to approach and gather. Open the bag and choose Crafting.",
+		(
+			"Stay still while gathering. After learning a trade, enable Gathering in"
+			+ " compass options. Search the shaded area by sight. Visit a crafting station to"
+			+ " make the recipes shown there."
+		)
+	],
+	[
+		"bag",
+		"Your adventure",
+		"Saves and settings",
+		(
+			"Press F8 for adventures or F9 for settings. V toggles sound. H hides or"
+			+ " restores the interface. Z changes camera distance."
+		),
+		(
+			"Tap Adventures to switch saves. Choose Settings there to adjust sound,"
+			+ " display and movement."
+		),
+		(
+			"Each adventure has its own company and quest log. The local game server saves"
+			+ " progress automatically. Other menus do not pause a fight."
+		)
+	],
+]
+
+
+static func notes() -> Array:
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	var rows := []
+	for topic in NOTES:
+		rows.append(
+			{
+				"id": "guide_" + topic[0],
+				"help": true,
+				"icon": topic[0],
+				"name": topic[1],
+				"caption": topic[2],
+				"description": topic[4 if touch else 3],
+				"tip": topic[5]
+			}
+		)
+	return rows
+
+
+static func tracked(info: Dictionary) -> Dictionary:
+	var id: String = info.get("pinned", "")
+	if info.get("hide_objective"):
+		return {}
+	var frontier = info.get("frontier")
+	if frontier and frontier.active:
+		return frontier
+	if info.get("story") and info.story.id:
+		return info.story
+	var pick := {}
+	if info.get("quests"):
+		for quest in info.quests:
+			if quest.done:
+				continue
+			if id == quest.id:
+				return quest
+			if (
+				pick.is_empty()
+				or (quest.ready and not pick.ready)
+				or quest.action.begins_with("quest:")
+			):
+				pick = quest
+	if (
+		frontier
+		and frontier.available
+		and (not frontier.done or frontier.get("next_expedition"))
+		and (id == "confluence" or not pick.get("ready", false))
+	):
+		return frontier
+	return pick
+
+
+static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("help"):
+		lines.append("[color=#f3ce87]Controls[/color]")
+		lines.append(e.description)
+		lines.append(e.tip)
+		book._action("open_log", "Return to journal")
+		return
+	if e.get("prologue"):
+		book._story_choices(e, lines)
+		return
+	if e.get("expedition"):
+		_expedition(book, e, lines)
+		if e.active or not e.available:
+			return
+	else:
+		lines.append(e.description)
+		lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
+		lines.append("[color=#8de0b2]Reward[/color]    " + e.reward)
+		if e.action:
+			book._action(e.action, e.label)
+	if e.done:
+		return
+	var pinned: bool = e.id == book.state.get("pinned", "")
+	if book._story() or book.state.get("frontier", {}).get("active"):
+		lines.append("Vale pins resume after this mission.")
+	book._alternate("pin:auto" if pinned else "pin:" + e.id, "Unpin" if pinned else "Pin quest")
+
+
+static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
+	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
+	if e.get("escort", ""):
+		lines.append("[color=#8de0b2]Escort[/color]   " + e.escort)
+	lines.append(e.description)
+	if e.reward:
+		lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	if e.checkpoint and book.site_names.has(e.checkpoint):
+		lines.append("Checkpoint   " + book.site_names[e.checkpoint])
+	for field in ["rescued", "repaired"]:
+		if not e.get(field):
+			continue
+		var places := PackedStringArray()
+		for id in e[field]:
+			places.append(book.site_names.get(id, id))
+		lines.append(field.capitalize() + "    " + ", ".join(places))
+	if e.action:
+		book._action(e.action, e.label)
+	if e.active and e.action != "frontier:leave":
+		book._leave_mission()

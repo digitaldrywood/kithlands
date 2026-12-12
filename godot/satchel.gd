@@ -5,8 +5,11 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+const Journal := preload("res://field_journal.gd")
+
 var training := preload("res://talents.gd").new()
 var equipment := preload("res://equipment.gd").new()
+var tracking := Button.new()
 var sort_mode := Button.new()
 var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
@@ -67,6 +70,12 @@ func _ready() -> void:
 	equipment.hide()
 	equipment.ordered.connect(ordered.emit)
 	equipment.browse.connect(show_page)
+	frame.add_child(tracking)
+	_button(
+		tracking,
+		"",
+		func(): ordered.emit("tracking:on" if state.get("hide_objective") else "tracking:off")
+	)
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Sort by arrival", _sort)
 	_label(title, 25, GOLD)
@@ -122,6 +131,9 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id == "open_log":
+		_filter(0)
+		return
 	if id == "inspect" and items.has(selection):
 		var record: Dictionary = items[selection]
 		show_page("equipment")
@@ -203,11 +215,13 @@ func _layout() -> void:
 	scroll.visible = not paper
 	details.visible = not paper
 	sort_mode.visible = page == "bag"
+	tracking.visible = page == "quests"
+	_place(tracking, w - 404, 13, 160, 40)
 	_place(sort_mode, w - 404, 13, 160, 40)
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
-	_place(title, 75, 12, w - (490 if sort_mode.visible else 300), 43)
+	_place(title, 75, 12, w - (490 if sort_mode.visible or tracking.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
@@ -234,6 +248,11 @@ func show_recruits() -> void:
 
 
 func show_page(id: String) -> void:
+	var help := id == "guide"
+	if help:
+		id = "quests"
+	if id == "quests" and state.get("first_steps"):
+		ordered.emit("guide:seen")
 	var powers := id == "powers"
 	if powers:
 		id = "party"
@@ -258,7 +277,7 @@ func show_page(id: String) -> void:
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
-	_filter(1 if at_station or mission or powers else 0)
+	_filter(4 if help else 1 if at_station or mission or powers else 0)
 
 
 func _filter(index: int) -> void:
@@ -296,6 +315,8 @@ func _journal() -> Array:
 	var entry: Dictionary = {}
 	if state.get("frontier") and state.frontier.get("name", ""):
 		entry = state.frontier.duplicate()
+		if entry.get("next_expedition"):
+			entry.done = false
 		entry.merge({"ready": false, "id": "confluence", "expedition": true})
 	if category == 3:
 		return [entry] if entry else []
@@ -331,7 +352,7 @@ func _source() -> Array:
 		return _array("skills")
 	match page:
 		"quests":
-			return _journal()
+			return Journal.notes() if category == 4 else _journal()
 		"garden":
 			return _array("seeds" if category == 0 else "crops")
 		"craft":
@@ -419,6 +440,7 @@ func _update() -> void:
 	if state.is_empty():
 		return
 	coins.text = "%d gold" % state.gold
+	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
 	notice.tooltip_text = notice.text
 	if page == "equipment":
@@ -441,7 +463,7 @@ func _update() -> void:
 					break
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
-		if page == "quests" and category != 2:
+		if page == "quests" and category not in [2, 4]:
 			for key in items:
 				var q: Dictionary = items[key]
 				if (
@@ -456,6 +478,9 @@ func _update() -> void:
 					and (items[selection].done or (q.ready and not items[selection].ready))
 				):
 					selection = key
+			var pinned := "quests/" + str(state.get("pinned", ""))
+			if items.has(pinned) and not _story() and not state.get("frontier", {}).get("active"):
+				selection = pinned
 			call_deferred("_reveal_selection")
 	for key in rows.keys():
 		if not items.has(key):
@@ -540,6 +565,30 @@ func _reveal_selection() -> void:
 		scroll.ensure_control_visible(rows[selection])
 
 
+func _quest_icon(e: Dictionary) -> Texture2D:
+	if e.get("help"):
+		return ART.get(e.icon, HUD.COMPASS_ICON)
+	if state.get("pinned") == e.id:
+		return preload("res://compass/quest.svg")
+	return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
+
+
+func _quest_caption(e: Dictionary) -> String:
+	if e.get("help"):
+		return e.caption
+	if state.get("pinned") == e.id:
+		return "Pinned    ·    " + str(e.progress)
+	return (
+		"Expedition   ·   " + str(e.progress)
+		if e.get("expedition", false)
+		else (
+			("Contract" if state.get("contract_id", "") else "Hero story")
+			if e.get("prologue", false)
+			else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
+		)
+	)
+
+
 func _art(e: Dictionary) -> Texture2D:
 	if page == "party":
 		return (
@@ -550,7 +599,7 @@ func _art(e: Dictionary) -> Texture2D:
 	if page == "roster" or e.get("prologue", false):
 		return HUD.PORTRAITS.get(e.id, ART.charm)
 	if page == "quests":
-		return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
+		return _quest_icon(e)
 	if page == "craft":
 		return ART.get(e.get("icon", ""), ART.gem)
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
@@ -569,15 +618,7 @@ func _subtitle(e: Dictionary) -> String:
 		"party":
 			return GUIDE.subtitle(e, state.level, category)
 		"quests":
-			return (
-				"Expedition   ·   " + str(e.progress)
-				if e.get("expedition", false)
-				else (
-					("Contract" if state.get("contract_id", "") else "Hero story")
-					if e.get("prologue", false)
-					else "Complete" if e.done else ("Ready to claim" if e.ready else e.objective)
-				)
-			)
+			return _quest_caption(e)
 		"craft":
 			if category == 2:
 				return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
@@ -711,7 +752,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			_heritage(hero, lines)
 			break
 	if story.action and not story.action.ends_with(":leave"):
-		_action(story.action, story.label)
+		_action(story.action, "Follow route" if story.action.begins_with("use:") else story.label)
 	_leave_mission()
 
 
@@ -801,28 +842,6 @@ func _surplus(lines: PackedStringArray) -> void:
 	_alternate("cancel_review", "Cancel")
 
 
-func _expedition(e: Dictionary, lines: PackedStringArray) -> void:
-	lines.append("[color=#f3ce87]" + e.objective + "[/color]")
-	if e.get("escort", ""):
-		lines.append("[color=#8de0b2]Escort[/color]   " + e.escort)
-	lines.append(e.description)
-	if e.reward:
-		lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
-	if e.checkpoint and site_names.has(e.checkpoint):
-		lines.append("Checkpoint   " + site_names[e.checkpoint])
-	for field in ["rescued", "repaired"]:
-		if not e.get(field):
-			continue
-		var places := PackedStringArray()
-		for id in e[field]:
-			places.append(site_names.get(id, id))
-		lines.append(field.capitalize() + "    " + ", ".join(places))
-	if e.action:
-		_action(e.action, e.label)
-	if e.active and e.action != "frontier:leave":
-		_leave_mission()
-
-
 func _detail(e: Dictionary) -> void:
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
@@ -843,18 +862,7 @@ func _detail(e: Dictionary) -> void:
 			else:
 				_hero_details(e, lines)
 		"quests":
-			if e.get("expedition", false):
-				_expedition(e, lines)
-			elif e.get("prologue", false):
-				_story_choices(e, lines)
-			else:
-				if state.get("dialogue", "") and state.dialogue != e.description:
-					lines.append("[i]" + state.dialogue + "[/i]")
-				lines.append(e.description)
-				lines.append("[color=#f3ce87]" + e.objective + "[/color]   " + str(e.progress))
-				lines.append("Reward    " + e.reward)
-				if e.action:
-					_action(e.action, e.label)
+			Journal.describe(self, e, lines)
 		"party":
 			if category == 2:
 				training.refresh(_hero(e.hero_id))

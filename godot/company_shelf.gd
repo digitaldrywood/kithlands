@@ -124,10 +124,28 @@ func _process(_dt: float) -> void:
 			)
 		)
 	)
-	trigger.position = Vector2(
-		14, 12 if game.founding else get_viewport().get_visible_rect().size.y - 51
-	)
-	trigger.size = Vector2(158, 38)
+	if game.founding:
+		trigger.scale = Vector2.ONE
+		trigger.position = Vector2(14, 12)
+		trigger.size = Vector2(158, 38)
+	else:
+		place_shortcut(trigger, false)
+
+
+func place_shortcut(button: Button, orders: bool) -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var tall := screen.y > screen.x * 1.25
+	if game.hud.touch:
+		button.text = "Orders" if orders else "Saves  ·  %d" % active
+	button.scale = Vector2.ONE * (1.68 if tall else 1.0)
+	button.size = Vector2(158, 38)
+	if tall:
+		button.position = Vector2(294 if orders else 16, screen.y - 258)
+	elif game.hud.touch:
+		button.size = Vector2(136, 43)
+		button.position = Vector2(157 if orders else 12, screen.y - 51)
+	else:
+		button.position = Vector2(14, screen.y - (96 if orders else 51))
 
 
 func _input(event: InputEvent) -> void:

@@ -163,6 +163,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	fieldJournal
 	Customization   []appearanceOption `json:"customization,omitempty"`
 	Headwear        []headwearOption   `json:"headwear,omitempty"`
 	Creating        bool               `json:"creating"`
@@ -216,6 +217,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	fieldJournal
 	Priorities map[string]string `json:",omitempty"`
 	Rescue     rescueState
 	fieldGrowth

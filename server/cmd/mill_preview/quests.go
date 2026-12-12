@@ -178,6 +178,9 @@ func (f *fieldSession) questAction(action string) bool {
 			return false
 		}
 		f.questItem("done:"+q.ID, 1)
+		if f.Pinned == q.ID {
+			f.Pinned = ""
+		}
 		f.awardXP(q.XP)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)

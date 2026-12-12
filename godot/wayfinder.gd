@@ -88,7 +88,7 @@ func party(a) -> void:
 	var here: Vector2 = a.project(a.center)
 	var occupied: Array[Vector2] = [here]
 	for i in a.frame.party.size():
-		if i == a.frame.leader:
+		if not a.options.party or i == a.frame.leader:
 			continue
 		var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
 		var at := _avoid(pos, occupied, 13, a)

@@ -22,6 +22,7 @@ const FONT := Color("f1e5ca")
 const MUTED := Color("b2c6c4")
 const DIM := Color("63503e")
 var opacity := 0.75
+var party := true
 var objective := true
 var gathering := false
 var enemies := false
@@ -50,10 +51,10 @@ func display() -> void:
 	var zoom := 2.62 if tall else 1.0
 	scale = Vector2.ONE * zoom / parent.scale
 	size = viewport / zoom
-	var anchor := (size - Vector2(392, 402)) * .5
+	var anchor := (size - Vector2(392, 476)) * .5
 	if not parent.get("expanded") and not tall:
 		anchor = Vector2(size.x - 634, 107)
-	panel = Rect2(anchor.round(), Vector2(392, 402))
+	panel = Rect2(anchor.round(), Vector2(392, 476))
 	show()
 	queue_redraw()
 
@@ -86,6 +87,8 @@ func _gui_input(event: InputEvent) -> void:
 				gathering = not gathering
 			8:
 				enemies = allowed and not enemies
+			9:
+				party = not party
 		queue_redraw()
 		changed.emit()
 		break
@@ -165,4 +168,5 @@ func _draw() -> void:
 		enemies,
 		not allowed
 	)
-	_label(0, 391, "Tracking applies to both maps", 13, MUTED, 392)
+	_row(379, "ally", "Party members", "Show companions on the map", party)
+	_label(0, 465, "Tracking applies to both maps", 13, MUTED, 392)

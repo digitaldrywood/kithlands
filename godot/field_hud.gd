@@ -7,6 +7,7 @@ signal cycle_light
 signal bag
 signal recruit
 signal journal
+signal manual
 signal powers
 signal cycle_target
 
@@ -102,6 +103,7 @@ var journal_button := Button.new()
 var fold := Button.new()
 var collapsed := false
 var tracked: Dictionary = {}
+var steps := preload("res://first_steps.gd").new()
 var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 var joystick := Control.new()
 var stick := Vector2.ZERO
@@ -147,6 +149,15 @@ func _ready() -> void:
 	_button(pack, bag.emit)
 	_button(journal_button, journal.emit)
 	_button(fold, _fold)
+	sheet.add_child(steps)
+	steps.manual.connect(
+		func():
+			if steps.advanced:
+				journal.emit()
+			else:
+				manual.emit()
+	)
+	steps.dismiss.connect(ordered.emit.bind("guide:seen"))
 	sheet.add_child(joystick)
 	joystick.visible = false
 	joystick.gui_input.connect(_move_stick)
@@ -395,33 +406,7 @@ func refresh(data: Dictionary) -> void:
 			text = text.trim_suffix("  •  " + str(data.story.objective))
 		notify(text)
 	info = data
-	tracked = {}
-	var frontier = info.get("frontier")
-	if _frontier_active():
-		tracked = frontier
-	elif info.get("story") and info.story.get("id", ""):
-		tracked = info.story
-	elif info.get("quests"):
-		for quest in info.quests:
-			if quest.done:
-				continue
-			if (
-				tracked.is_empty()
-				or (quest.ready and not tracked.ready)
-				or quest.action.begins_with("quest:")
-			):
-				tracked = quest
-			if quest.action.begins_with("quest:"):
-				break
-	if (
-		frontier
-		and frontier.available
-		and not frontier.done
-		and not _frontier_active()
-		and not tracked.get("ready", false)
-		and not (info.get("story") and info.story.id)
-	):
-		tracked = frontier
+	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
 	for enemy in data.enemies if data.enemies else []:
 		if enemy.id == data.target and enemy.hp > 0:
@@ -470,9 +455,17 @@ func _layout() -> void:
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
 	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
-	var dy := march.position.y + 76
-	_place(journal_button, 17, dy, 233, 39 if collapsed else 90, "Open the journal  [J]")
+	var dy := march.position.y + 79
+	_place(
+		journal_button,
+		17,
+		dy,
+		233,
+		39 if collapsed or info.get("hide_objective") else 90,
+		"Open the journal  [J]"
+	)
 	_place(fold, 254, dy, 39, 39, "Show guidance" if collapsed else "Hide guidance")
+	steps.refresh(self, Vector2(16, dy + 99))
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - (294 if portrait else 201))
@@ -847,7 +840,7 @@ func _guide() -> void:
 	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
 	var caption := "Journal" if tracked.is_empty() or collapsed else str(tracked.name)
 	_text(header.grow(-4), ("J  ·  " if not touch else "") + caption, 15, GOLD)
-	if collapsed:
+	if collapsed or info.get("hide_objective", false):
 		return
 	var objective: String = info.objective
 	if not tracked.is_empty():
@@ -859,6 +852,8 @@ func _guide() -> void:
 	area.position.y += 21
 	_text(area, lines[1], 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	area.position.y += 35
+	if steps.visible:
+		return
 	var hint := PackedStringArray()
 	if _frontier_active() and not foe:
 		var id: String = info.frontier.next_site
@@ -872,8 +867,7 @@ func _guide() -> void:
 			)
 		)
 	elif info.get("story") and info.story.get("id", "") and not foe:
-		hint.append("Open the journal to find the next")
-		hint.append("goal or leave this mission.")
+		hint.append("Journal   ·   Guide" if touch else "/   Field guide")
 	elif touch:
 		hint.append("Drag the stick or tap to travel.")
 		hint.append("Tap enemies to focus attacks." if foe else "Tap plants or ore to gather.")
@@ -890,9 +884,7 @@ func _guide() -> void:
 			hint.append("1–9   Skills    ·    F1–F%d   Lead" % info.party.size())
 		hint.append("Auto-attack in range    ·    Esc   Clear")
 	else:
-		hint.append("Click or WASD to travel")
-		hint.append("Click plants or ore to gather")
-		hint.append("M   Map    ·    B   Bag    ·    R   Roster")
+		hint.append("M   Map    ·    B   Bag    ·    /   Guide")
 	for line in hint:
 		if touch and area.end.y > joystick.position.y - 4:
 			break
@@ -972,17 +964,9 @@ func _paint() -> void:
 	for i in options.size():
 		_prompt(i)
 	_hotbar()
-	_cast(Rect2(w * 0.5 - 153, h - 135, 306, 25), info, Color("346ab3"))
-	if (
-		not collapsed
-		and tracked
-		and tracked.objective != info.objective
-		and not foe
-		and not info.cast
-		and hovered < 0
-		and toast_left <= 0
-	):
-		_text(Rect2(w * 0.5 - 280, h - 137, 560, 26), info.objective, 16, GOLD)
+	# In portrait mode the lower-left shortcut row shares this strip.
+	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
+	_cast(Rect2(cast_x, h - 135, 306, 25), info, Color("346ab3"))
 	if toast_left > 0 and toast and hovered < 0:
 		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
 		if w < 940:

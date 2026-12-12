@@ -1,0 +1,60 @@
+package main
+
+import "strings"
+
+// Journal preferences live with each company, including when it changes leaders.
+// A blank pin follows the current campaign or the closest available turn-in.
+type fieldJournal struct {
+	HideObjective bool   `json:"hide_objective,omitempty"`
+	Pinned        string `json:"pinned,omitempty"`
+	FirstSteps    bool   `json:"first_steps,omitempty"`
+}
+
+func (f *fieldSession) journalAction(action string) bool {
+	if action == "guide:seen" {
+		if f.FirstSteps {
+			f.FirstSteps = false
+			f.dirty = true
+		}
+		return true
+	}
+	if action == "tracking:on" || action == "tracking:off" {
+		hidden := action == "tracking:off"
+		if hidden != f.HideObjective {
+			f.HideObjective = hidden
+			f.dirty = true
+		}
+		return true
+	}
+	id, ok := strings.CutPrefix(action, "pin:")
+	if !ok {
+		return false
+	}
+	switch id {
+	case "auto":
+		id = ""
+	case "confluence":
+		var frame fieldFrame
+		f.frontierFrame(&frame)
+		if frame.Frontier.Done && frame.Frontier.Action == "" || !frame.Frontier.Available && !frame.Frontier.Active {
+			return true
+		}
+	default:
+		valid := false
+		for _, q := range f.questBook {
+			if q.ID == id && f.done(q.After) && !f.done(id) {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			return true
+		}
+	}
+	if id != f.Pinned || f.HideObjective {
+		f.HideObjective = false
+		f.Pinned = id
+		f.dirty = true
+	}
+	return true
+}

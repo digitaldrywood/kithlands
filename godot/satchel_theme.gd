@@ -40,7 +40,7 @@ const FILTERS := {
 	"craft": ["Recipes", "At station", "Professions"],
 	"garden": ["Seeds", "Crops"],
 	"shop": ["Buy", "Sell", "Surplus"],
-	"quests": ["All", "Open", "Complete", "Expedition"]
+	"quests": ["All", "Open", "Done", "Rescue", "Guide"]
 }
 var highlight := StyleBoxFlat.new()
 var resting := StyleBoxFlat.new()
