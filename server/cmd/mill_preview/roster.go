@@ -357,6 +357,11 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
+		if f.Marks["kept:"+h.ID] > 0 {
+			if vow := f.vow(f.story(h.ID)); vow != nil {
+				v.Roster[i].Description += "\n\n" + vow.Title + " · " + vow.Outcome
+			}
+		}
 	}
 	for i := range v.Party {
 		v.Party[i].Tactic = f.tacticCard(i)

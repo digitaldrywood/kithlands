@@ -145,6 +145,9 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		}
 	}
 	for _, h := range p.f.heroes {
+		if p.bonds > 0 && (p.f.Marks["kept:"+h.ID] != 3-p.bonds || p.f.Marks["vow:"+h.ID] != p.bonds) {
+			p.fail("unkept promise " + h.ID)
+		}
 		if !p.f.unlocked(h.ID) || p.f.Chapters[h.ID] != len(p.f.story(h.ID).Steps) || p.f.Marks["contract:"+h.ID] < 3 {
 			p.fail("incomplete hero " + h.ID)
 		}
@@ -494,6 +497,12 @@ func (p *pilgrimage) recruit(id string) {
 			c := p.v.Council
 			if p.bonds > 0 && c != nil && len(c.Replies) == 2 && strings.HasPrefix(c.Replies[0].ID, "pledge:") {
 				p.turn("reply:" + c.Replies[p.bonds-1].ID)
+			} else if p.bonds > 0 && c != nil && len(c.Replies) == 3 && strings.HasPrefix(c.Replies[0].ID, "vow:") {
+				answer := p.f.vow(p.f.story(id)).Correct
+				if p.bonds == 2 {
+					answer = (answer + 1) % 3
+				}
+				p.turn("reply:" + c.Replies[answer].ID)
 			} else {
 				p.turn(p.v.Story.Action)
 			}

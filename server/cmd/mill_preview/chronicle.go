@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Vows                                                          []vowRoute
 	Title, Speaker, Clue, Question                                string
 	Choices                                                       [][3]string
 	Rooms                                                         [][2]float64
@@ -39,7 +40,7 @@ func loadChronicles(dir string) (map[string]chronicle, error) {
 	if err = json.Unmarshal(data, &book); err != nil {
 		return nil, err
 	}
-	return book, nil
+	return book, attachVows(dir, book)
 }
 
 func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
@@ -75,6 +76,9 @@ func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
 func (f *fieldSession) checkChronicles() error {
 	for _, d := range f.storyDefs {
 		c := d.Chronicle
+		if err := f.checkVows(d); err != nil {
+			return err
+		}
 		if !slices.Contains(f.economy.Professions, c.Profession) || !slices.Contains(f.economy.Professions, c.Trade) || f.material(c.Resource).ID == "" {
 			return fmt.Errorf("invalid trade for %s", d.ID)
 		}
@@ -155,6 +159,15 @@ func (f *fieldSession) chapterChannel(site fieldSite) float64 {
 	}
 	id := f.soloID()
 	step := f.Chapters[id]
+	if step == restoration {
+		d := f.story(id)
+		if goal, active := f.vowTarget(d); active {
+			if goal.Site != councilVisit && site.ID == d.stepID(goal.Site) {
+				return 1.2
+			}
+			return 0
+		}
+	}
 	if (step == fieldwork || step == restoration) && site.ID == f.story(id).stepID(step) {
 		if step == restoration {
 			return 2.2
@@ -166,7 +179,7 @@ func (f *fieldSession) chapterChannel(site fieldSite) float64 {
 
 func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 	c := d.Chronicle
-	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Reward: "Rare material"}
+	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Reward: "Rare material + local quest"}
 	for i, choice := range c.Choices {
 		id := "pledge:" + d.ID + ":" + strconv.Itoa(i)
 		if f.Marks[id] > 0 {
@@ -189,6 +202,7 @@ func (f *fieldSession) pledge(card *councilCard, action string) {
 		if action == "reply:"+r.ID {
 			choice := d.Chronicle.Choices[i]
 			f.questItem(r.ID, 1)
+			f.questItem("vow:"+d.ID, i+1)
 			f.give(choice[2], 1)
 			f.Progress.Message = choice[1]
 			return

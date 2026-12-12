@@ -211,6 +211,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 			}
 		}
 	}
+	f.vowStory(d, &frame.Story)
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) storyAction(action string) bool {
@@ -265,6 +266,9 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	i := f.Chapters[d.ID]
 	if i < 0 || i >= len(d.Steps) {
+		return
+	}
+	if !kill && f.vowVisit(d, id) {
 		return
 	}
 	if i == fieldwork && id == d.stepID(councilVisit) && !kill {

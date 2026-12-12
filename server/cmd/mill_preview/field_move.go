@@ -103,6 +103,12 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			opt.Label = f.contractStage().Objective
 			return opt, site.ID == f.contractGoal().ID
 		}
+		if f.Chapters[id] == restoration {
+			if goal, active := f.vowTarget(f.story(id)); active {
+				opt.Label = goal.Action
+				return opt, step == strconv.Itoa(goal.Site)
+			}
+		}
 		return opt, step == strconv.Itoa(f.Chapters[id]) || (f.Chapters[id] == fieldwork && step == strconv.Itoa(councilVisit))
 	}
 	if site.Kind == "dial" {
@@ -160,7 +166,13 @@ func (f *fieldSession) interact() {
 			}
 			if f.gathering == "" {
 				f.gathering = site.ID
-				f.gatherCast = fieldCast{site.Name, duration, duration}
+				label := site.Name
+				if site.Kind == "story" {
+					if opt, ok := f.siteAction(site); ok {
+						label = opt.Label
+					}
+				}
+				f.gatherCast = fieldCast{label, duration, duration}
 			}
 			if f.gatherCast.Remaining > 0 {
 				f.pending = site.ID

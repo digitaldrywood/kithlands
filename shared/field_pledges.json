@@ -1,0 +1,540 @@
+{
+  "alden": [
+    {
+      "title": "A cup for every door",
+      "trade": "Blacksmithing",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Trace the cistern pipe",
+          "note": "Only the blue pipe reaches the kitchens."
+        },
+        {
+          "site": 0,
+          "action": "Ask Elin for the sluice key",
+          "note": "Elin shows you the blue key. One full turn empties the tank. Half a turn fills it."
+        }
+      ],
+      "question": "How shall I turn the sluice?",
+      "options": [
+        "Red key, half a turn",
+        "Blue key, half a turn",
+        "Blue key, one full turn"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 2,
+        "action": "Prime the emptied cistern",
+        "note": "A wet cuff and a dozen buckets later, the pump catches again."
+      },
+      "outcome": "Elin sends the first bucket to a house with no one strong enough to carry it."
+    },
+    {
+      "title": "A way upriver",
+      "trade": "Fishing",
+      "gift": "fly",
+      "stops": [
+        {
+          "site": 6,
+          "action": "Sound the spawning pools",
+          "note": "Young pike shelter on the gravel shelf. The fast channel runs straight to the mill."
+        }
+      ],
+      "question": "Where should we cut the new spillway?",
+      "options": [
+        "Along the fast channel",
+        "Under the wheel",
+        "Over the gravel shelf"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 0,
+        "action": "Borrow Elin’s hand net",
+        "note": "You scoop the stranded fry into a pail and carry it to the gravel."
+      },
+      "outcome": "Ada calls you back to see the first striped fry sheltering in the shallows."
+    }
+  ],
+  "rook": [
+    {
+      "title": "The children’s winter",
+      "trade": "Farming",
+      "gift": "compost",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Count the clay jars",
+          "note": "Six clay jars survived. A dozen children have put their names on the lids."
+        },
+        {
+          "site": 2,
+          "action": "Measure the winter bloom",
+          "note": "One coal will warm two small hands. A third cools it to ash."
+        }
+      ],
+      "question": "How many children should share each jar?",
+      "options": [
+        "Two",
+        "Three",
+        "One"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 2,
+        "action": "Split a fresh bloom",
+        "note": "Six new pairs settle around the jars, each taking a turn at the bellows."
+      },
+      "outcome": "Every child leaves with a living ember and a partner to keep it warm."
+    },
+    {
+      "title": "The keeper’s vigil",
+      "trade": "Mining",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 6,
+          "action": "Read the amber bands",
+          "note": "The coal slept through a black winter, grew in an amber spring and split in the white heat."
+        }
+      ],
+      "question": "Which band held the growing seed?",
+      "options": [
+        "The black edge",
+        "The white centre",
+        "The amber ring"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 0,
+        "action": "Repack the ember jar",
+        "note": "Seta fits the cracked seed inside a second shell. It takes a breath."
+      },
+      "outcome": "Seta sets a second stool beside the kiln. There is room now for an apprentice."
+    }
+  ],
+  "mira": [
+    {
+      "title": "A bed for every dream",
+      "trade": "Herbalism",
+      "gift": "blotter",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Sort the speckled petals",
+          "note": "The white petals opened before sunrise. Blue petals opened last."
+        },
+        {
+          "site": 2,
+          "action": "Draw the well’s first echo",
+          "note": "A green reflection slips between the white and blue flowers."
+        }
+      ],
+      "question": "In what order shall we sow the names?",
+      "options": [
+        "Blue, white, green",
+        "White, green, blue",
+        "Green, blue, white"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 0,
+        "action": "Move the tangled seedlings",
+        "note": "You lift the roots by moonlight and give each dream a row of its own."
+      },
+      "outcome": "From the bridge, the flower beds spell out the names of three missing gardeners."
+    },
+    {
+      "title": "A chorus downstream",
+      "trade": "Fishing",
+      "gift": "fly",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Count the pump strokes",
+          "note": "Two short beats lift the water. A long one releases it."
+        },
+        {
+          "site": 6,
+          "action": "Catch the blossom’s refrain",
+          "note": "The flower sings the release first, then the two lifting beats."
+        }
+      ],
+      "question": "How does the boat song begin?",
+      "options": [
+        "Long, short, short",
+        "Short, long, short",
+        "Short, short, long"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 4,
+        "action": "Ask the gardener to sing",
+        "note": "The gardener hums the long note until the crew find their pitch."
+      },
+      "outcome": "The boat crews sing the names across the water. A shy voice on shore answers each one."
+    }
+  ],
+  "brin": [
+    {
+      "title": "A stone for the fourth",
+      "trade": "Mining",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Examine the chain stamps",
+          "note": "The chain carries four marks. The last is a little wheel with a chipped spoke."
+        },
+        {
+          "site": 0,
+          "action": "Take a rubbing of the rock",
+          "note": "The pick belongs to the foreman. A wheel marks the missing cartwright."
+        }
+      ],
+      "question": "Which mark belongs under the fourth name?",
+      "options": [
+        "The pick",
+        "The unbroken wheel",
+        "The chipped wheel"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 2,
+        "action": "File away the false stamp",
+        "note": "You turn the chain over and copy the little broken wheel exactly."
+      },
+      "outcome": "Ulla runs her thumb over the chipped spoke. “That was my father’s stamp.”"
+    },
+    {
+      "title": "The second way out",
+      "trade": "Blacksmithing",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Tap the east and west walls",
+          "note": "A tap to the east answers twice. The west answers once."
+        },
+        {
+          "site": 2,
+          "action": "Read the lift diagram",
+          "note": "Two echoes mean an open gallery. One marks the flooded shaft."
+        }
+      ],
+      "question": "Where shall I pin the emergency ladder?",
+      "options": [
+        "West shaft",
+        "East gallery",
+        "Under the lift"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 0,
+        "action": "Brace the weakened wall",
+        "note": "You shore up the rock and drive new pins above the clear gallery."
+      },
+      "outcome": "The evening shift climb out by the new ladder, carrying four empty lunch boxes."
+    }
+  ],
+  "kest": [
+    {
+      "title": "A trail in white",
+      "trade": "Tailoring",
+      "gift": "blotter",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Unpick the padded basket",
+          "note": "A white ribbon has a notch at one end. The notch marks the way home."
+        },
+        {
+          "site": 0,
+          "action": "Mark the fork in the bracken",
+          "note": "The eyrie lies east. A fresh snare blocks the west path."
+        }
+      ],
+      "question": "Which way should the notch point?",
+      "options": [
+        "East to the eyrie",
+        "West to the snare",
+        "Down toward the roots"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 2,
+        "action": "Cut fresh marker ribbons",
+        "note": "The youngest scout turns the torn ribbon east and calls the others back."
+      },
+      "outcome": "White ribbons lift in the dawn wind. The first scout home is also the smallest."
+    },
+    {
+      "title": "Noses to the ground",
+      "trade": "Herbalism",
+      "gift": "blotter",
+      "stops": [
+        {
+          "site": 6,
+          "action": "Crush the leaves in the bootprint",
+          "note": "The scouts use bitter fern. The poacher’s boots smell of pine, and wet wool masks both."
+        }
+      ],
+      "question": "What scent will bring the hounds to the scouts?",
+      "options": [
+        "Wet wool",
+        "Bitter fern",
+        "Fresh pine"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 0,
+        "action": "Wash the false scent away",
+        "note": "The hounds shake off the water and find the fern beneath the bracken."
+      },
+      "outcome": "The hounds bound into the eyrie. Six sleepy scouts are still clinging to their collars."
+    }
+  ],
+  "fenn": [
+    {
+      "title": "A mark in the dark",
+      "trade": "Enchanting",
+      "gift": "fly",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Feel the base of each vial",
+          "note": "One ridge means water. Two mean medicine. Three mark the waste jar."
+        },
+        {
+          "site": 2,
+          "action": "Carve the apprentice’s shell",
+          "note": "Each stroke of the chalk leaves one raised ridge."
+        }
+      ],
+      "question": "How many strokes for a ferry dose?",
+      "options": [
+        "One",
+        "Three",
+        "Two"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 0,
+        "action": "Recast the chipped bases",
+        "note": "Kes guides your hand along the pair of ridges. Each vial now reads the same."
+      },
+      "outcome": "The apprentice closes both eyes and sorts the whole crate by touch."
+    },
+    {
+      "title": "The colour of a cure",
+      "trade": "Alchemy",
+      "gift": "blotter",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Test the chalk on the quay",
+          "note": "In chalk, nettle turns grey and kelp goes clear."
+        },
+        {
+          "site": 6,
+          "action": "Dip the reef herbs",
+          "note": "Reef mint stays violet in salt and chalk. The ferry crew asked for violet."
+        }
+      ],
+      "question": "Which herb can we trust in sea spray?",
+      "options": [
+        "Reef mint",
+        "Kelp",
+        "Nettle"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 2,
+        "action": "Rinse the trial bottles",
+        "note": "A second infusion stains the glass violet all the way to the neck."
+      },
+      "outcome": "A violet glint travels from hand to hand as the last ferry pushes off."
+    }
+  ],
+  "vara": [
+    {
+      "title": "A voice before the court",
+      "trade": "Enchanting",
+      "gift": "blotter",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Ask the informant about the reading",
+          "note": "The families want the first speaker to be the youngest witness."
+        },
+        {
+          "site": 2,
+          "action": "Check the ages in the ledger",
+          "note": "Siv was nine that winter. The scribe was twelve and the clerk was sixteen."
+        }
+      ],
+      "question": "Who speaks the hundredth name first?",
+      "options": [
+        "The clerk",
+        "Siv",
+        "The scribe"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 0,
+        "action": "Recall the families",
+        "note": "The court makes room for Siv. Her mother stands close enough to hold her hand."
+      },
+      "outcome": "Siv finishes the reading. For once, the clerk waits for the families to speak."
+    },
+    {
+      "title": "The indelible page",
+      "trade": "Mining",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 6,
+          "action": "Test the witness crystal",
+          "note": "The crystal reverses the image. A right-facing bird appears to face left."
+        },
+        {
+          "site": 2,
+          "action": "Copy the royal seal",
+          "note": "The archive accepts only a bird facing right on the finished page."
+        }
+      ],
+      "question": "Which bird goes on the mirror plate?",
+      "options": [
+        "A bird facing right",
+        "A bird in flight above the seal",
+        "A bird facing left"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 2,
+        "action": "Lift the faulty impression",
+        "note": "A warm cloth lifts the wax. This time the bird faces right on the page."
+      },
+      "outcome": "The page enters the public archive. Even the king must now sign for a copy."
+    }
+  ],
+  "oren": [
+    {
+      "title": "A channel for silver tails",
+      "trade": "Fishing",
+      "gift": "fly",
+      "stops": [
+        {
+          "site": 2,
+          "action": "Launch a reed float",
+          "note": "The red channel swallows the float. The green channel carries it gently home."
+        }
+      ],
+      "question": "Where shall we release the brood?",
+      "options": [
+        "The green channel",
+        "The red channel",
+        "Inside the stagnant pool"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 6,
+        "action": "Lift the stranded brood",
+        "note": "You wade in up to the elbows. The last silver tail flicks free."
+      },
+      "outcome": "A shoal of silver tails runs the green channel. Nim pulls the old nets ashore."
+    },
+    {
+      "title": "The garden that drifts",
+      "trade": "Weaving",
+      "gift": "compost",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Read the reed shrine",
+          "note": "The lantern moth settles only where the moon touches water."
+        },
+        {
+          "site": 2,
+          "action": "Balance the nursery raft",
+          "note": "The outer ring floats in moonlight. The centre stays under a deep leaf canopy."
+        }
+      ],
+      "question": "Where should we weave the flowering reeds?",
+      "options": [
+        "Under the canopy",
+        "Along the outer ring",
+        "Beneath the raft"
+      ],
+      "correct": 1,
+      "repair": {
+        "site": 2,
+        "action": "Reweave the loose edge",
+        "note": "Nim steadies the raft while you draw the flowers into the light."
+      },
+      "outcome": "A hundred moths follow the garden home. Children count them from the bank."
+    }
+  ],
+  "sol": [
+    {
+      "title": "A lamp at every door",
+      "trade": "Blacksmithing",
+      "gift": "wedge",
+      "stops": [
+        {
+          "site": 0,
+          "action": "Read the shelter oath",
+          "note": "A sheltered family leaves one flame at the door. A house with room leaves two."
+        },
+        {
+          "site": 2,
+          "action": "Count the open beds",
+          "note": "The lintel bears a fresh mark. This house has space for one more crew."
+        }
+      ],
+      "question": "How should we light this doorway?",
+      "options": [
+        "Leave it dark",
+        "One flame",
+        "Two flames"
+      ],
+      "correct": 2,
+      "repair": {
+        "site": 0,
+        "action": "Redistribute the spare lamps",
+        "note": "Vos walks the quay with you until every open door carries two lights."
+      },
+      "outcome": "Every boat finds a welcome. The last lamp goes out just as its crew fall asleep."
+    },
+    {
+      "title": "A beacon above the fog",
+      "trade": "Enchanting",
+      "gift": "fly",
+      "stops": [
+        {
+          "site": 6,
+          "action": "Polish the quay mirror",
+          "note": "One flash warns of rocks. A pair marks the harbour mouth."
+        },
+        {
+          "site": 2,
+          "action": "Align the fallen lintel",
+          "note": "The mirror doubles each flash of the lantern."
+        }
+      ],
+      "question": "How many lantern flashes should we send?",
+      "options": [
+        "One flash",
+        "Two flashes",
+        "Three flashes"
+      ],
+      "correct": 0,
+      "repair": {
+        "site": 6,
+        "action": "Reset the mirror",
+        "note": "You shade the lantern once. Two sharp lights open a passage through the fog."
+      },
+      "outcome": "Pairs of lights answer from the fog. The last one comes from Rua’s own boat."
+    }
+  ]
+}

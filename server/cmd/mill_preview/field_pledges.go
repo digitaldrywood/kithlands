@@ -1,0 +1,195 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type vowStop struct {
+	Site         int
+	Action, Note string
+}
+type vowRoute struct {
+	Title, Trade, Gift string
+	Stops              []vowStop
+	Question           string
+	Options            []string
+	Correct            int
+	Repair             vowStop
+	Outcome            string
+}
+
+func attachVows(dir string, book map[string]chronicle) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_pledges.json"))
+	if err != nil {
+		return err
+	}
+	var choices map[string][]vowRoute
+	if err = json.Unmarshal(data, &choices); err != nil {
+		return err
+	}
+	if len(choices) != len(book) {
+		return fmt.Errorf("pledge count differs from chronicles")
+	}
+	for id, c := range book {
+		c.Vows = choices[id]
+		if len(c.Vows) != 2 {
+			return fmt.Errorf("missing pledge route for %s", id)
+		}
+		book[id] = c
+	}
+	return nil
+}
+
+func (f *fieldSession) checkVows(d storyDef) error {
+	for _, v := range d.Chronicle.Vows {
+		if len(v.Stops) == 0 || v.Title == "" || v.Question == "" || v.Outcome == "" || len(v.Options) != 3 || slices.Contains(v.Options, "") || v.Correct < 0 || v.Correct >= len(v.Options) || f.material(v.Gift).ID == "" || !slices.Contains(f.economy.Professions, v.Trade) {
+			return fmt.Errorf("invalid pledge route for %s", d.ID)
+		}
+		for _, s := range append(slices.Clone(v.Stops), v.Repair) {
+			if !slices.Contains([]int{0, 2, 4, fieldwork}, s.Site) || s.Note == "" || s.Action == "" {
+				return fmt.Errorf("invalid pledge landmark for %s", d.ID)
+			}
+		}
+	}
+	return nil
+}
+
+// A new promise creates an independent checkpoint within the existing repair
+// chapter. Legacy promises, unpledged runs and contract site IDs stay intact.
+func (f *fieldSession) vow(d storyDef) *vowRoute {
+	n := f.Marks["vow:"+d.ID]
+	if n < 1 || n > len(d.Chronicle.Vows) {
+		return nil
+	}
+	return &d.Chronicle.Vows[n-1]
+}
+func (f *fieldSession) vowTarget(d storyDef) (vowStop, bool) {
+	if f.Chapters[d.ID] != restoration || f.Marks["kept:"+d.ID] > 0 {
+		return vowStop{}, false
+	}
+	v := f.vow(d)
+	if v == nil {
+		return vowStop{}, false
+	}
+	if n := f.Marks["evidence:"+d.ID]; n < len(v.Stops) && n >= 0 {
+		return v.Stops[n], true
+	}
+	if f.Marks["repair:"+d.ID] > 0 {
+		return v.Repair, true
+	}
+	return vowStop{Site: councilVisit, Action: "Report to " + d.Chronicle.Speaker}, true
+}
+func (f *fieldSession) vowStory(d storyDef, c *storyCard) {
+	v := f.vow(d)
+	if v == nil {
+		return
+	}
+	if f.Marks["kept:"+d.ID] > 0 {
+		if f.Chapters[d.ID] >= restoration {
+			c.Description = v.Outcome + " " + c.Description
+		}
+		return
+	}
+	target, ok := f.vowTarget(d)
+	if !ok {
+		return
+	}
+	n := f.Marks["evidence:"+d.ID]
+	c.Name = v.Title
+	c.Action = "use:" + d.stepID(target.Site)
+	c.Objective = target.Action
+	c.Progress = fmt.Sprintf("Evidence %d / %d", n, len(v.Stops))
+	if n > 0 && n <= len(v.Stops) {
+		c.Description = v.Stops[n-1].Note
+	}
+	if f.Marks["repair:"+d.ID] > 0 {
+		c.Description = "The first attempt went wrong. " + v.Repair.Action + " to keep your word."
+		c.Progress = "Second chance"
+	}
+}
+
+func (f *fieldSession) vowVisit(d storyDef, id string) bool {
+	target, ok := f.vowTarget(d)
+	if !ok {
+		return false
+	}
+	if id != d.stepID(target.Site) {
+		f.Progress.Message = target.Action
+		return true
+	}
+	if target.Site == councilVisit {
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.Progress.Message = d.Chronicle.Speaker
+	} else {
+		f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: id})
+		if f.Marks["repair:"+d.ID] > 0 {
+			f.keepVow(d, 1)
+			f.Progress.Message = target.Note + " • " + f.Progress.Message
+		} else {
+			f.questItem("evidence:"+d.ID, 1)
+			f.Progress.Message = target.Note
+		}
+	}
+	return true
+}
+func (f *fieldSession) vowCard(d storyDef) *councilCard {
+	if f.Chapters[d.ID] != restoration {
+		return nil
+	}
+	v := f.vow(d)
+	if v == nil || f.Marks["evidence:"+d.ID] != len(v.Stops) || !f.near(f.place(d.stepID(councilVisit))) {
+		return nil
+	}
+	c := &councilCard{HeroID: d.ID, Name: d.Chronicle.Speaker, Question: v.Question, Replies: []answer{}, Reward: f.material(v.Gift).Name + " ×2"}
+	for _, s := range v.Stops {
+		c.Clue += s.Note + " "
+	}
+	switch {
+	case f.Marks["kept:"+d.ID] > 0:
+		c.Solved = true
+		c.Response = v.Outcome
+		c.Reward = fmt.Sprintf("%s ×%d", f.material(v.Gift).Name, f.Marks["kept:"+d.ID])
+	case f.Marks["repair:"+d.ID] > 0:
+		c.Solved = true
+		c.Reward = "A second chance"
+		c.Response = "That went wrong. " + v.Repair.Action + " and we can still keep our word."
+	default:
+		for i, label := range v.Options {
+			c.Replies = append(c.Replies, answer{ID: "vow:" + d.ID + ":" + strconv.Itoa(i), Label: label})
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) vowReply(c *councilCard, action string) {
+	d := f.story(c.HeroID)
+	v := f.vow(d)
+	if v == nil || f.Marks["kept:"+d.ID] > 0 || f.Marks["repair:"+d.ID] > 0 {
+		return
+	}
+	for i, a := range c.Replies {
+		if action != "reply:"+a.ID || !strings.HasPrefix(a.ID, "vow:") {
+			continue
+		}
+		if i == v.Correct {
+			f.keepVow(d, 2)
+		} else {
+			f.questItem("repair:"+d.ID, 1)
+			f.Progress.Message = v.Repair.Action
+		}
+		return
+	}
+}
+func (f *fieldSession) keepVow(d storyDef, n int) {
+	v := f.vow(d)
+	f.questItem("kept:"+d.ID, n)
+	f.give(v.Gift, n)
+	xp := f.practice(v.Trade, 2*n)
+	f.Progress.Message = fmt.Sprintf("%s ×%d • %s +%d", f.material(v.Gift).Name, n, v.Trade, xp)
+}

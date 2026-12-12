@@ -50,6 +50,9 @@ func TestChronicleChoices(t *testing.T) {
 				t.Fatal("cancelled harvest rewarded")
 			}
 			for i := fieldwork; i < len(d.Steps); i++ {
+				if i == restoration {
+					playVow(t, g, d, 1, false)
+				}
 				playChapter(t, g, d, i)
 			}
 			if !g.unlocked(d.ID) || g.count(d.Chronicle.Resource) != 1 || g.Trades[d.Chronicle.Profession] == 0 || g.Trades[d.Chronicle.Trade] == 0 {

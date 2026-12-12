@@ -1,0 +1,118 @@
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func playVow(t *testing.T, f *fieldSession, d storyDef, branch int, recovering bool) {
+	t.Helper()
+	route := d.Chronicle.Vows[branch]
+	before := f.count(route.Gift)
+	xp := f.Trades[route.Trade]
+	f.advanceStory(d.stepID(restoration), false)
+	if f.Chapters[d.ID] != restoration {
+		t.Fatal("skipped evidence")
+	}
+	for i, s := range route.Stops {
+		frame := f.frame(false)
+		if frame.Story.Objective != s.Action || frame.Story.Action != "use:"+d.stepID(s.Site) {
+			t.Fatalf("wrong evidence marker %s at %d", frame.Story.Action, i)
+		}
+		use(t, f, d.stepID(s.Site))
+		if f.Marks["evidence:"+d.ID] != i+1 {
+			t.Fatal("lost evidence", f.Progress.Message)
+		}
+	}
+	use(t, f, d.stepID(councilVisit))
+	c := f.conversation()
+	if c == nil || len(c.Replies) != 3 || c.Question != route.Question || !strings.Contains(c.Clue, route.Stops[0].Note) {
+		t.Fatal("no hearing", c)
+	}
+	pulse(f, fieldCommand{Action: "reply:vow:" + d.ID + ":42"})
+	if f.Marks["repair:"+d.ID] != 0 || f.Marks["kept:"+d.ID] != 0 {
+		t.Fatal("unknown answer accepted")
+	}
+	answer := route.Correct
+	want := 2
+	if recovering {
+		answer = (answer + 1) % 3
+		want = 1
+	}
+	pulse(f, fieldCommand{Action: "reply:" + c.Replies[answer].ID})
+	pulse(f, fieldCommand{Action: "reply:" + c.Replies[route.Correct].ID})
+	if recovering {
+		if f.Marks["kept:"+d.ID] != 0 || f.frame(false).Story.Objective != route.Repair.Action {
+			t.Fatal("no second chance")
+		}
+		use(t, f, d.stepID(route.Repair.Site))
+	}
+	frame := f.frame(false)
+	if f.count(route.Gift) != before+want || f.Trades[route.Trade] < xp+want*2 || !strings.Contains(frame.Story.Description, route.Outcome) || frame.Story.Action != "use:"+d.stepID(restoration) {
+		t.Fatal("missing reward or story continuation", f.Progress.Message, frame.Story)
+	}
+}
+
+func TestPledgeRecovery(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			if !f.storyAction("story:" + d.ID) {
+				t.Fatal("cannot start")
+			}
+			f.Chapters[d.ID] = councilVisit
+			f.warp(f.place(d.stepID(councilVisit)).point)
+			use(t, f, d.stepID(councilVisit))
+			pulse(f, fieldCommand{Action: "reply:pledge:" + d.ID + ":0"})
+			f.Chapters[d.ID] = restoration
+			playVow(t, f, d, 0, true)
+		})
+	}
+}
+
+func TestPledgeReload(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	f.storyAction("story:" + d.ID)
+	f.Chapters[d.ID] = restoration
+	f.questItem("pledge:alden:0", 1)
+	if f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
+		t.Fatal("retroactive pledge on a legacy save")
+	}
+	f.questItem("vow:alden", 1)
+	v := f.vow(d)
+	f.warp(f.place(d.stepID(v.Stops[0].Site)).point)
+	use(t, f, d.stepID(v.Stops[0].Site))
+	path := filepath.Join(t.TempDir(), "promise.json")
+	reload := func() {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = g
+		pulse(f, fieldCommand{Init: true})
+	}
+	reload()
+	if f.frame(false).Story.Objective != v.Stops[1].Action {
+		t.Fatal("lost evidence")
+	}
+	use(t, f, d.stepID(v.Stops[1].Site))
+	use(t, f, d.stepID(councilVisit))
+	pulse(f, fieldCommand{Action: "reply:vow:alden:0"})
+	reload()
+	if f.frame(false).Story.Objective != v.Repair.Action {
+		t.Fatal("lost repair")
+	}
+	use(t, f, d.stepID(v.Repair.Site))
+	reload()
+	if !strings.Contains(f.frame(false).Roster[0].Description, v.Outcome) || strings.Contains(f.hero(d.ID).Description, v.Outcome) {
+		t.Fatal("promise history missing or changed template")
+	}
+	if f.count(v.Gift) != 1 || f.Marks["kept:alden"] != 1 || f.frame(false).Story.Action != "use:"+d.stepID(restoration) {
+		t.Fatal("lost resolution")
+	}
+}
