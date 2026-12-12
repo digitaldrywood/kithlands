@@ -12,6 +12,23 @@ bool dyed(vec3 color, vec3 pigment){
 	return all(lessThan(abs(color-pow(pigment/255.,vec3(2.2))),vec3(.006)));
 }
 
+// The seven half-timbered houses in art/region.py share one batched
+// surface each. Identify the fixed workshop pigments once per vertex.
+const int LIME=5;
+const int GLASS_PANE=6;
+const int LINEN=7;
+
+int house_finish(vec3 c){
+	if(dyed(c,vec3(255.,180.,73.))) return GLASS_PANE;
+	if(dyed(c,vec3(200.,148.,66.)) || dyed(c,vec3(52.,60.,77.))) return ALLOY;
+	if(dyed(c,vec3(213.,188.,135.))) return LINEN;
+	if(dyed(c,vec3(194.,144.,104.)) || dyed(c,vec3(210.,184.,128.)) ||
+			dyed(c,vec3(149.,129.,118.)) || dyed(c,vec3(223.,190.,135.)) ||
+			dyed(c,vec3(196.,179.,130.)) || dyed(c,vec3(204.,166.,121.))) return LIME;
+	if(c.b>c.r || c.g>c.r || (c.g>.064 && abs(c.b-c.g)<.019)) return CERAMIC;
+	return OAK;
+}
+
 int object_finish(vec3 c){
 	if(dyed(c,vec3(200.,148.,66.)) || dyed(c,vec3(69.,81.,92.)) ||
 			dyed(c,vec3(182.,121.,58.)) || dyed(c,vec3(255.,196.,104.))) return ALLOY;

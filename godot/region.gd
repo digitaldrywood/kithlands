@@ -280,7 +280,9 @@ func flush() -> void:
 		)
 		instance.visibility_range_end = 38.0
 		instance.visibility_range_end_margin = 4
-		if kind == "Planks":
+		if kind in ["Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary"]:
+			instance.material_override = materials.Vernacular
+		elif kind == "Planks":
 			instance.material_override = materials.Deck
 		elif kind in SURFACES.COURSE:
 			instance.material_override = materials[kind]

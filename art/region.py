@@ -523,7 +523,11 @@ def house(name, width, depth, height, paint, colors, overhang=False):
     box((-w * 0.6, h + 2.15, -0.61), (0.87, 0.28, 0.87), dark)
     for side in [-1, 1]:
         for x in [0.67, w - 0.21]:
-            box((side * x, 1.38, d + 0.18), (0.106, 2.16, 0.082), pick(oak))
+            box(
+                (side * x, (h + 0.55) / 2, d + 0.104),
+                (0.106, h - 0.55, 0.12),
+                pick(oak),
+            )
         for j in range(4):
             gem((side * 0.49, 0.37 + 1.28 * (j % 2), d + 0.341), 0.03, 0.03, brass)
         if name in ["Inn", "Apothecary", "Cabin"]:
@@ -544,6 +548,47 @@ def house(name, width, depth, height, paint, colors, overhang=False):
                 )
         if name == "Barn":
             shaft((0, 0.15, d + 0.389), (side * 1.6, 2.27, d + 0.329), 0.066, umber, 4)
+    # Rebated casements, knee braces, pegs and a divided gable. Keep
+    # additions inside each house footprint and out of the doorway.
+    for side in (-1, 1):
+        x = side * w * 0.62
+        for edge in (-1, 1):
+            box((x + edge * 0.48, 1.51, d + 0.17), (0.082, 1.14, 0.155), oak[1])
+            box((x + edge * 0.46, 2.12, d + 0.185), (0.11, 0.18, 0.16), umber)
+            shaft(
+                (x + edge * 0.46, 2.12, d + 0.26),
+                (x + edge * 0.46, 2.12, d + 0.29),
+                0.031,
+                oak[3],
+                7,
+            )
+        box((x, 2.095, d + 0.15), (1.15, 0.108, 0.29), oak[1])
+        box((x, 1.51, d + 0.215), (0.045, 1.05, 0.047), umber)
+        for k in (-1, 1):
+            box((x, 1.51 + k * 0.17, d + 0.215), (0.91, 0.037, 0.045), umber)
+        for k in range(1, 4):
+            extent = 1.8 * (1.0 - k * 0.227)
+            box(
+                (side * w * k * 0.227, h + extent * 0.5, d + 0.012),
+                (0.102, extent, 0.132),
+                umber,
+            )
+        shaft(
+            (side * 0.14, h + 0.04, d + 0.102),
+            (side * w * 0.58, h + 0.72, d + 0.102),
+            0.063,
+            oak[1],
+            5,
+        )
+        for edge in (-1, 1):
+            shaft(
+                (side * (w + 0.047), h - 0.91, edge * 0.034),
+                (side * (w + 0.047), h - 0.035, edge * 0.76),
+                0.095,
+                oak[2],
+                5,
+            )
+    box((0, 2.092, d + 0.205), (1.51, 0.15, 0.215), oak[0])
     box((0, 0.068, d + 0.29), (1.61, 0.127, 0.64), pick(masonry))
     bake(name)
 

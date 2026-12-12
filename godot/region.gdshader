@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool crafted;
+uniform bool framed;
 uniform bool dressed;
 uniform bool deck;
 uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -40,6 +41,7 @@ void vertex(){
 		cutting.zw=VERTEX.xz;
 	}
 	finish = crafted ? object_finish(COLOR.rgb) : CERAMIC;
+	if(framed) finish=house_finish(COLOR.rgb);
 	if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
 		float flex=canopy ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
@@ -171,7 +173,31 @@ void fragment(){
 		AO=board.b;
 		ROUGHNESS=clamp(.96-.46*board.a-.41*sheen,.23,.95);
 		SPECULAR=.27;
-	} else if(crafted && finish!=OAK){
+	} else if(framed && finish==LIME){
+		// Limewash pools over the aggregate. Wetting and dirt rise
+		// unevenly from the stone footing rather than darkening the gable.
+		vec4 sand=texture(lithic,p*1.13);
+		vec4 wash=texture(moraine,p*.34+stain*.071);
+		float heel=1.-smoothstep(.45,1.48,position.y+wash.a*.36-stain*.45);
+		float pores=sand.b*mix(.76,1.,wash.b);
+		vec2 slope=(sand.rg-.5)*.73+(wash.rg-.5)*.38;
+		NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
+		AO=pores*(1.-.18*heel);
+		ALBEDO*=pores*(.77+.34*wash.a+.14*stain)*mix(vec3(1.),vec3(.68,.61,.49),heel);
+		ROUGHNESS=clamp(.8+.16*sand.a-.19*sheen,.54,.98);
+		SPECULAR=.15;
+	} else if(framed && finish==GLASS_PANE){
+		float edge=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+		float pane=.66+.19*detail+.18*stain;
+		ALBEDO=COLOR.rgb*pane;
+		EMISSION=vec3(.89,.32,.048)*pane+vec3(.15,.21,.25)*edge*edge;
+		ROUGHNESS=.16+.1*stain;
+		SPECULAR=.56;
+	} else if(framed && finish==LINEN){
+		ALBEDO*=.91+.16*detail;
+		ROUGHNESS=.91;
+		SPECULAR=.18;
+	} else if((crafted && finish!=OAK) || (framed && finish==ALLOY)){
 		float grazing=1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		float glint=grazing*grazing*grazing;
 		ROUGHNESS=.67+.14*detail;
