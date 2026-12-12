@@ -11,6 +11,7 @@ const TEXTURES := {
 	"claw": preload("res://compass/claw.svg"),
 	"tune": preload("res://compass/tune.svg"),
 	"lens": preload("res://compass/lens.svg"),
+	"heritage": preload("res://compass/heritage.svg"),
 	"house": preload("res://compass/house.svg"),
 	"portal": preload("res://compass/portal.svg"),
 	"chest": preload("res://compass/chest.svg"),

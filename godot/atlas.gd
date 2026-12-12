@@ -151,7 +151,7 @@ func _on_layer(site: Dictionary) -> bool:
 	if site.kind == "frontier":
 		return false
 	if story:
-		return site.get("story", "") == story.id
+		return site.get("story", "") == story.id and site.id in frame.available
 	if site.x > 150 or center.x > 150:
 		return site.x > 150 and center.x > 150 and _dungeon(world_point(site)) == _dungeon(center)
 	return not site.get("story", "") and (site.x > 150) == (center.x > 150)
@@ -545,6 +545,8 @@ func _woodlands() -> void:
 
 
 func _badge(kind: String) -> String:
+	if kind == "legacy":
+		return "heritage"
 	if kind in ["npc", "merchant", "recruit", "rescue", "escort"]:
 		return "folk"
 	if (
@@ -685,17 +687,6 @@ func _titles() -> void:
 			_caption(label + Vector2.DOWN * 5, sheet.name, 14 if portrait else 16, IVORY)
 			side *= -1
 		return
-	if story:
-		for pin in pins:
-			var current: bool = compass.target_id == pin.site.id
-			if current:
-				draw_circle(pin.at, 16, GOLD, false, 2, true)
-				var title: Vector2 = pin.at + Vector2(0, 30)
-				title.x = clampf(title.x, map.position.x + 55, map.end.x - 55)
-				if title.y > map.end.y - 6:
-					title.y -= 50.
-				_caption(title, "Objective", 14, IVORY)
-		return
 	var used: Array[Rect2] = []
 	for pin in pins:
 		if pin.site.id == compass.target_id:
@@ -706,6 +697,9 @@ func _titles() -> void:
 		used.append(Rect2(spot - Vector2.ONE * 10, Vector2.ONE * 20))
 	for region in compass.regions:
 		used.append(Rect2(region.emblem - Vector2.ONE * 10, Vector2.ONE * 20))
+	if story:
+		preload("res://homeland_labels.gd").draw(self, used)
+		return
 	var font := ThemeDB.fallback_font
 	for area in world.areas:
 		if not expedition and _dungeon(world_point(area)) != _dungeon(center):
@@ -927,6 +921,9 @@ func _panel() -> void:
 	]
 	if expedition and expedition.get("id") != "wild":
 		labels = ["Stations", "Crews", "Party leader", "Crossings", "Salvage", "Objectives"]
+	if story:
+		keys[4] = "heritage"
+		labels[4] = "Heritage puzzle"
 	for i in keys.size():
 		var p := Vector2(x, y + 155 + (8.25 + i * 0.87) * h)
 		_symbol(p - Vector2(76, 0), keys[i])
