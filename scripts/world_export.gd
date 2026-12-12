@@ -91,6 +91,10 @@ func build() -> Dictionary:
 	var index := {}
 	for id: String in groups:
 		var keys: PackedStringArray = groups[id].split(" ")
+		if id == "frontier":
+			for prop in origin.get_children():
+				if str(prop.name).begins_with("Road"):
+					keys.append(prop.name)
 		var parts := [id]
 		if GUARDIANS.has(id):
 			_assemble_guardian(GUARDIANS[id])

@@ -872,7 +872,7 @@
     },
     {
       "id": "clinker_spur",
-      "name": "The Split Anvil",
+      "name": "Regulator Hill",
       "x": -59,
       "z": 296,
       "w": 16,
@@ -905,7 +905,7 @@
     },
     {
       "id": "clinker_climb",
-      "name": "The Split Anvil steps",
+      "name": "Regulator steps",
       "x": -59,
       "z": 308.0,
       "w": 8,
@@ -1004,7 +1004,7 @@
     },
     {
       "id": "rime_spur",
-      "name": "Last Lens",
+      "name": "Resonance Ridge",
       "x": 67,
       "z": 426,
       "w": 16,
@@ -1037,7 +1037,7 @@
     },
     {
       "id": "rime_climb",
-      "name": "Last Lens steps",
+      "name": "Resonance steps",
       "x": 67,
       "z": 413.0,
       "w": 8,
@@ -1298,7 +1298,7 @@
       "kind": "wild",
       "prop": "Coral",
       "wild": true,
-      "hint": "The widow left her dowry beyond the eastern teeth."
+      "hint": "The widow hid her dowry at Widow’s Teeth, south of the chapel on the eastern shore."
     },
     {
       "id": "brine_cache",
@@ -1315,7 +1315,7 @@
       "x": -70,
       "z": 160,
       "kind": "wild",
-      "prop": "Skiff",
+      "prop": "RoadKeel",
       "wild": true
     },
     {
@@ -1324,16 +1324,16 @@
       "x": -70,
       "z": 132,
       "kind": "wild",
-      "prop": "Spring",
+      "prop": "RoadMarks",
       "wild": true
     },
     {
       "id": "brine_2",
-      "name": "Float a night reed at Pearl Cut",
+      "name": "Float a night reed at the shell font",
       "x": -64,
       "z": 154,
       "kind": "wild",
-      "prop": "Spring",
+      "prop": "RoadFont",
       "wild": true
     },
     {
@@ -1342,7 +1342,7 @@
       "x": 69,
       "z": 160,
       "kind": "wild",
-      "prop": "Bell",
+      "prop": "RoadBell",
       "wild": true
     },
     {
@@ -1406,7 +1406,7 @@
     },
     {
       "id": "rowan_ore0",
-      "name": "Moss",
+      "name": "Lantern nettle",
       "x": 55,
       "z": 244,
       "kind": "herbs",
@@ -1430,7 +1430,7 @@
       "kind": "wild",
       "prop": "Maple",
       "wild": true,
-      "hint": "In Moon Hollow look for a cache beneath an autumn crown."
+      "hint": "Moon Hollow lies north of the Orphan Oak in the west. Look beneath an autumn crown."
     },
     {
       "id": "rowan_cache",
@@ -1447,7 +1447,7 @@
       "x": 61,
       "z": 240,
       "kind": "wild",
-      "prop": "Bushel",
+      "prop": "RoadAntlers",
       "wild": true
     },
     {
@@ -1456,16 +1456,16 @@
       "x": 61,
       "z": 263,
       "kind": "wild",
-      "prop": "Glowcaps",
+      "prop": "RoadPress",
       "wild": true
     },
     {
       "id": "rowan_2",
-      "name": "Line the old hive with moss",
+      "name": "Line the old hive with Lantern nettle",
       "x": 67,
       "z": 234,
       "kind": "wild",
-      "prop": "Glowcaps",
+      "prop": "RoadHive",
       "wild": true
     },
     {
@@ -1474,7 +1474,7 @@
       "x": -76,
       "z": 240,
       "kind": "wild",
-      "prop": "Sun",
+      "prop": "RoadSeed",
       "wild": true
     },
     {
@@ -1538,7 +1538,7 @@
     },
     {
       "id": "clinker_ore0",
-      "name": "Iron",
+      "name": "Iron ore",
       "x": -65,
       "z": 324,
       "kind": "mine",
@@ -1562,7 +1562,7 @@
       "kind": "wild",
       "prop": "Basalt",
       "wild": true,
-      "hint": "The pit beyond the bellows hides a miner’s strongbox."
+      "hint": "The Charcoal Pit south of Bellows Deep hides a miner’s strongbox."
     },
     {
       "id": "clinker_cache",
@@ -1579,7 +1579,7 @@
       "x": -59,
       "z": 320,
       "kind": "wild",
-      "prop": "Anvil",
+      "prop": "RoadFlue",
       "wild": true
     },
     {
@@ -1588,16 +1588,16 @@
       "x": -59,
       "z": 296,
       "kind": "wild",
-      "prop": "Ore",
+      "prop": "RoadValve",
       "wild": true
     },
     {
       "id": "clinker_2",
-      "name": "Hammer one iron into a pin",
+      "name": "Forge a pin from one Iron ore",
       "x": -53,
       "z": 314,
       "kind": "wild",
-      "prop": "Ore",
+      "prop": "RoadPin",
       "wild": true
     },
     {
@@ -1606,7 +1606,7 @@
       "x": 79,
       "z": 320,
       "kind": "wild",
-      "prop": "Ember",
+      "prop": "RoadHearth",
       "wild": true
     },
     {
@@ -1660,7 +1660,7 @@
     },
     {
       "id": "rime_ore0",
-      "name": "Silver",
+      "name": "Silver ore",
       "x": 61,
       "z": 404,
       "kind": "mine",
@@ -1684,7 +1684,7 @@
       "kind": "wild",
       "prop": "Frost",
       "wild": true,
-      "hint": "There is a pilgrim’s purse by Snowshoe Cairn."
+      "hint": "Look north of the Blue Stair in the west. A pilgrim left a purse at Snowshoe Cairn."
     },
     {
       "id": "rime_cache",
@@ -1701,7 +1701,7 @@
       "x": 67,
       "z": 400,
       "kind": "wild",
-      "prop": "Rune",
+      "prop": "RoadChoir",
       "wild": true
     },
     {
@@ -1710,16 +1710,16 @@
       "x": 67,
       "z": 426,
       "kind": "wild",
-      "prop": "Prism",
+      "prop": "RoadFork",
       "wild": true
     },
     {
       "id": "rime_2",
-      "name": "Back the lens with one silver",
+      "name": "Back the lens with one Silver ore",
       "x": 73,
       "z": 394,
       "kind": "wild",
-      "prop": "Prism",
+      "prop": "RoadLens",
       "wild": true
     },
     {
@@ -1728,7 +1728,7 @@
       "x": -81,
       "z": 400,
       "kind": "wild",
-      "prop": "Seal",
+      "prop": "RoadStair",
       "wild": true
     }
   ],
@@ -1966,16 +1966,16 @@
         {
           "site": "brine_0",
           "objective": "Find the broken keel",
-          "text": "Her keel reads ‘home by the flood’. She drifted north without a mast."
+          "text": "Her keel reads ‘home by the flood’. A scrap of sail points north to the tide post at Pearl Cut."
         },
         {
           "site": "brine_1",
           "objective": "Read the tide marks",
-          "text": "Reed wicks will float even in a storm. Bring one night reed to the old font."
+          "text": "Reed wicks float even in a storm. Pick a night reed just southwest of the wreck. Float it at the shell font northeast of the keel."
         },
         {
           "site": "brine_2",
-          "objective": "Float a night reed at Pearl Cut",
+          "objective": "Float a night reed at the shell font",
           "item": "reed",
           "source": "brine_ore0",
           "text": "The wick draws a line of light across the water. A dark fin turns under the eastern bell."
@@ -2021,14 +2021,14 @@
         {
           "site": "rowan_1",
           "objective": "Lift the waxpress",
-          "text": "A hollow branch could hold a hive, if you line it with moss. Look under a western oak."
+          "text": "The bees need a soft lining. Pick Lantern nettle in Red Antler Ring, east of Hind’s Rest. The hollow hive lies northeast of the nettle."
         },
         {
           "site": "rowan_2",
-          "objective": "Line the old hive with moss",
+          "objective": "Line the old hive with Lantern nettle",
           "item": "moss",
           "source": "rowan_ore0",
-          "text": "Bees settle into the branch. Smoke swirls again. Something is pawing at the roots."
+          "text": "Bees settle into the branch. Across the valley to the west, smoke rises from the roots of the Orphan Oak."
         },
         {
           "site": "rowan_3",
@@ -2061,24 +2061,24 @@
         {
           "site": "clinker_home",
           "objective": "Meet Brann the glasswright",
-          "text": "Heat runs downhill to the infirmary. The glass pipes went dark this morning. Inspect the flue."
+          "text": "The glass pipes went dark this morning. Follow the cold line west to Flue No. 6."
         },
         {
           "site": "clinker_0",
           "objective": "Inspect Flue No. 6",
-          "text": "There is a handprint in the soot. A broken pin holds the regulator shut."
+          "text": "There is a handprint in the soot. A broken pin holds the regulator shut to the north."
         },
         {
           "site": "clinker_1",
           "objective": "Release the regulator",
-          "text": "The cracked pin needs fresh iron. Set one ingot on the split anvil."
+          "text": "Mine one Iron ore southwest of Flue No. 6. The split anvil lies northeast of the seam."
         },
         {
           "site": "clinker_2",
-          "objective": "Hammer one iron into a pin",
+          "objective": "Forge a pin from one Iron ore",
           "item": "iron",
           "source": "clinker_ore0",
-          "text": "The pin cools into place. You can hear claws scraping inside the bellows."
+          "text": "The pin cools into place. Claws scrape inside the furnace across the valley to the east."
         },
         {
           "site": "clinker_3",
@@ -2116,16 +2116,16 @@
         {
           "site": "rime_0",
           "objective": "Search for the missing choir",
-          "text": "No singers. Just a crystal tuning fork and a map of the northern stars."
+          "text": "No singers. A star chart marks a crystal tuning fork on the ridge to the south."
         },
         {
           "site": "rime_1",
           "objective": "Sound the tuning fork",
-          "text": "The lens is blind. Give it a silver backing and it will catch the light."
+          "text": "Mine one Silver ore just southwest of the abandoned harp. The lens northeast of the harp needs a new backing."
         },
         {
           "site": "rime_2",
-          "objective": "Back the lens with one silver",
+          "objective": "Back the lens with one Silver ore",
           "item": "silver",
           "source": "rime_ore0",
           "text": "One star becomes two. A trail of blue lanterns leads down the western stair."
@@ -2312,25 +2312,25 @@
       "clue": "brine_hint",
       "item": "sage",
       "quality": 2,
-      "hint": "The widow left her dowry beyond the eastern teeth."
+      "hint": "The widow hid her dowry at Widow’s Teeth, south of the chapel on the eastern shore."
     },
     "rowan_cache": {
       "clue": "rowan_hint",
       "item": "blossom",
       "quality": 2,
-      "hint": "In Moon Hollow look for a cache beneath an autumn crown."
+      "hint": "Moon Hollow lies north of the Orphan Oak in the west. Look beneath an autumn crown."
     },
     "clinker_cache": {
       "clue": "clinker_hint",
       "item": "amber",
       "quality": 3,
-      "hint": "The pit beyond the bellows hides a miner’s strongbox."
+      "hint": "The Charcoal Pit south of Bellows Deep hides a miner’s strongbox."
     },
     "rime_cache": {
       "clue": "rime_hint",
       "item": "crystal",
       "quality": 4,
-      "hint": "There is a pilgrim’s purse by Snowshoe Cairn."
+      "hint": "Look north of the Blue Stair in the west. A pilgrim left a purse at Snowshoe Cairn."
     }
   },
   "resources": {

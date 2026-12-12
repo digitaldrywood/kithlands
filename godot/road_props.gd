@@ -1,0 +1,175 @@
+extends RefCounted
+## Moving and restored details for the Far Roads. A journal row's server
+## counter determines the lasting state even after leaving a district.
+const MOVING := ["RoadMarks", "RoadBell", "RoadPress", "RoadValve"]
+const ANGLE := -.38
+var props: Array[Dictionary] = []
+var swarm: MultiMesh
+
+
+func mount(region: Node, site: Dictionary) -> void:
+	var kind: String = site.prop
+	var pivot := Vector3(site.x, 0, site.z - 1.74)
+	region.place(kind, pivot.x, pivot.z, 1, ANGLE)
+	var detail: MeshInstance3D = region.prop(kind + "Act", pivot.x, pivot.z)
+	detail.rotation.y = ANGLE
+	var address := str(site.id).split("_")
+	props.append(
+		{
+			"part": detail,
+			"kind": kind,
+			"pivot": pivot,
+			"route": address[0],
+			"index": int(address[1]) + 2,
+			"finished": false,
+			"amount": 0.0,
+			"since": 0.0,
+			"known": false
+		}
+	)
+	detail.visible = kind in MOVING
+	match kind:
+		"RoadMarks":
+			detail.position.y = .48
+		"RoadBell":
+			detail.position.y = 2.46
+		"RoadPress":
+			detail.position.y = .841
+		"RoadValve":
+			detail.position = pivot + Vector3(0, 1.176, .706).rotated(Vector3.UP, ANGLE)
+		"RoadLens":
+			detail.position.y = 1.847
+		"RoadFont":
+			detail.position.y = .561
+			_lantern(detail, Vector3(0, .399, .07), Color("ffad36"))
+		"RoadAntlers":
+			detail.position.z += .81
+		"RoadKeel":
+			_lantern(detail, Vector3(-.41, .83, .198), Color("ffb34d"))
+		"RoadHearth":
+			_lantern(detail, Vector3(.62, .62, .92), Color("ff6412"))
+		"RoadStair":
+			_lantern(detail, Vector3(0, 1.48, -.68), Color("2a9aff"))
+		"RoadHive":
+			_honeybees(detail)
+
+
+func sync(quests: Array) -> void:
+	for quest in quests:
+		if not quest.id in ["brine", "rowan", "clinker", "rime"]:
+			continue
+		var progress := int(quest.get("steps_done", 0))
+		for prop in props:
+			if prop.route != quest.id:
+				continue
+			var finished: bool = progress >= prop.index
+			if not prop.known:
+				prop.amount = float(finished)
+			if finished and not prop.finished:
+				prop.since = Time.get_ticks_msec() * .001
+			prop.finished = finished
+			prop.known = true
+			prop.part.visible = finished or prop.kind in MOVING
+
+
+func follow(point: Vector3) -> void:
+	var t := Time.get_ticks_msec() * .001
+	for prop in props:
+		var part: MeshInstance3D = prop.part
+		if not part.visible or point.distance_squared_to(prop.pivot) > 961:
+			continue
+		var seconds: float = t - prop.since
+		var opening := smoothstep(0., 1.31, seconds)
+		var fraction: float = maxf(prop.amount, opening) if prop.finished else 0.
+		prop.amount = fraction
+		match prop.kind:
+			"RoadMarks":
+				part.position.y = .48 + 1.12 * fraction
+			"RoadFont":
+				part.position = (
+					prop.pivot
+					+ Vector3(
+						.39 * sin(t * .62), .559 + .024 * sin(t * 2.1), .22 + .166 * cos(t * .73)
+					)
+				)
+				part.rotation.y = ANGLE + .37 * sin(t * .67)
+			"RoadBell":
+				part.rotation.z = (
+					.047 * sin(t) + fraction * .532 * sin(seconds * 6.) * exp(-.46 * seconds)
+				)
+			"RoadAntlers":
+				part.position.y = .21 + .19 * sin(t * 1.76)
+				part.rotation.z = .49 * sin(t * 8.)
+			"RoadPress":
+				part.position.y = .841 + .586 * fraction
+				part.rotation.y = ANGLE + TAU * fraction
+			"RoadHive", "RoadSeed":
+				part.scale = Vector3.ONE * maxf(.03, fraction)
+				if prop.kind == "RoadHive":
+					_pollinate(t)
+			"RoadValve":
+				part.rotation.z = -TAU * 1.42 * fraction
+			"RoadHearth":
+				part.scale.y = 1. + .081 * sin(t * 5.6) + .047 * sin(t * 13.2)
+			"RoadFork":
+				part.scale.x = 1. + .123 * sin(t * 6.5)
+			"RoadLens":
+				part.rotation.x = .177 * sin(t * .708)
+
+
+func _lantern(holder: Node3D, at: Vector3, tint: Color) -> void:
+	var glow := OmniLight3D.new()
+	glow.position = at
+	glow.light_energy = .83
+	glow.light_color = tint
+	glow.omni_range = 2.9
+	glow.omni_attenuation = .85
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 15.
+	glow.distance_fade_length = 5.
+	holder.add_child(glow)
+
+
+# The returned blue bees share one mesh and one draw call. Each body and
+# pair of wings follows a separate loop between the honeycomb and the leaves.
+func _honeybees(holder: Node3D) -> void:
+	var hive := MultiMeshInstance3D.new()
+	hive.visibility_range_end = 19.
+	hive.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shape := SphereMesh.new()
+	shape.rings = 3
+	shape.radial_segments = 7
+	var wax := StandardMaterial3D.new()
+	wax.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wax.vertex_color_use_as_albedo = true
+	shape.material = wax
+	swarm = MultiMesh.new()
+	swarm.transform_format = MultiMesh.TRANSFORM_3D
+	swarm.use_colors = true
+	swarm.mesh = shape
+	swarm.instance_count = 21
+	for i in swarm.instance_count:
+		swarm.set_instance_color(i, Color("ffc454") if i % 3 == 0 else Color("69d5ff"))
+	hive.multimesh = swarm
+	holder.add_child(hive)
+	_pollinate(0.)
+
+
+func _pollinate(t: float) -> void:
+	for i in 7:
+		var a := t * (1.34 + i * .076) + i * 2.399
+		var radius := .86 + .43 * cos(a)
+		var bee := Vector3(
+			radius * sin(a * 2.), .91 + .54 * sin(a * 3.0), .75 + .57 * sin(a) * sin(a)
+		)
+		var yaw := Basis(Vector3.UP, a * 2.)
+		swarm.set_instance_transform(
+			i * 3, Transform3D(yaw.scaled_local(Vector3(.072, .08, .138)), bee)
+		)
+		for side in 2:
+			var sign_x := side * 2 - 1
+			var wings := yaw * Basis(Vector3.FORWARD, sign_x * (.43 + .68 * sin(a * 29.)))
+			var wing := bee + wings * Vector3(.059 * sign_x, .039, 0)
+			swarm.set_instance_transform(
+				i * 3 + 1 + side, Transform3D(wings.scaled_local(Vector3(.104, .019, .055)), wing)
+			)

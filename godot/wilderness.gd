@@ -10,6 +10,7 @@ const GROVES := [
 	["Slate", "Frost", "Fir", "Frost", "Column", "Silverleaf"]
 ]
 var specimens := {}
+var evidence := preload("res://road_props.gd").new()
 var _sunwash: Node3D
 var _growth := FastNoiseLite.new()
 
@@ -83,7 +84,9 @@ func _station(site: Dictionary) -> void:
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
 	if site.kind == "rest" and _world.has("almanac"):
 		residents.roadside(_world.almanac, site)
-	if site.prop == "npc":
+	if site.prop.begins_with("Road"):
+		evidence.mount(self, site)
+	elif site.prop == "npc":
 		var actor := {
 			"id": site.id,
 			"x": site.x,
@@ -126,7 +129,8 @@ func _station(site: Dictionary) -> void:
 			place("Column", site.x + 1.84 * sign_x, site.z - 1.18, 0.73, 0)
 		place(SYMBOLS[band], site.x, site.z, 0.64, 0, 0.018)
 	if not site.resource and site.kind != "secret":
-		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), 2.83)
+		var energy := 1.33 if site.prop.begins_with("Road") else 2.83
+		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), energy)
 
 
 func refresh(data: Dictionary) -> void:
@@ -136,6 +140,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _sync() -> void:
+	evidence.sync(_progress.get("quests", []))
 	for id in harvest:
 		harvest[id].visible = id in _progress.get("available", [])
 
@@ -156,6 +161,7 @@ func follow(point: Vector3) -> void:
 		_sunwash.follow(point, _progress)
 	residents.report = _progress.get("sky", {})
 	residents.follow(point, _weather.current == 2)
+	evidence.follow(point)
 	_stream(p)
 
 

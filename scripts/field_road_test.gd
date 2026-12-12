@@ -1,0 +1,98 @@
+extends SceneTree
+## Run against the source project or its disposable browser export copy.
+## Pass the wilderness JSON after -- and optionally the actual frontier zip.
+const EXHIBITS := preload("res://road_props.gd")
+var failed := false
+
+
+class Display:
+	extends Node3D
+	var meshes := {}
+	var placed := {}
+
+	func place(key: String, x: float, z: float, amount: float, yaw: float) -> void:
+		var model := prop(key, x, z)
+		model.rotation.y = yaw
+		model.scale = Vector3.ONE * amount
+
+	func prop(key: String, x: float, z: float) -> MeshInstance3D:
+		var model := MeshInstance3D.new()
+		model.mesh = meshes.get(key)
+		add_child(model)
+		model.position = Vector3(x, 0, z)
+		placed[key] = model
+		return model
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failed = true
+
+
+func _initialize() -> void:
+	call_deferred("verify")
+
+
+func verify() -> void:
+	var args := OS.get_cmdline_user_args()
+	if not args:
+		push_error("Pass shared/field_wilderness.json after --")
+		quit(1)
+		return
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var source := "res://homelands/frontier.scn"
+	if args.size() > 1:
+		check(ProjectSettings.load_resource_pack(args[1]), "Unable to open frontier pack")
+		check(ResourceLoader.exists(source), "Frontier scene absent from pack")
+	else:
+		source = "res://assets/region_origins.glb"
+	var scene: Node = load(source).instantiate()
+	var host := Display.new()
+	root.add_child(host)
+	for piece: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		host.meshes[str(piece.name)] = piece.mesh
+	scene.free()
+	var view := EXHIBITS.new()
+	for site in world.sites:
+		if site.prop.begins_with("Road"):
+			view.mount(host, site)
+	check(
+		view.props.size() == 16 and host.placed.size() == 32, "Each station needs two unique meshes"
+	)
+	for key in host.placed:
+		var mesh: Mesh = host.placed[key].mesh
+		check(mesh != null and mesh.get_aabb().size.length() > .15, "Missing or tiny model " + key)
+	for district in world.regions:
+		for index in range(1, district.steps.size() - 1):
+			var site: String = district.steps[index].site
+			var entry := {}
+			for prop in view.props:
+				if prop.route == district.id and prop.index == index + 1:
+					entry = prop
+			if not entry:
+				check(false, "Missing stage " + site)
+				continue
+			var part: MeshInstance3D = entry.part
+			view.sync([{"id": district.id, "steps_done": index}])
+			view.follow(entry.pivot)
+			var first := part.transform
+			var shown := part.visible
+			check(not entry.finished, site + " completed too soon")
+			view.sync([{"id": district.id, "steps_done": index + 1}])
+			entry.since -= 2.0
+			view.follow(entry.pivot)
+			check(entry.finished and part.visible, site + " missing restoration")
+			check(
+				(
+					part.transform.is_finite()
+					and (not shown or not first.is_equal_approx(part.transform))
+				),
+				site + " did not change"
+			)
+			view.sync([{"id": district.id, "steps_done": district.steps.size()}])
+			check(entry.finished and part.visible, site + " lost after turn-in")
+	host.free()
+	if not failed:
+		print("16 road landmarks and 32 meshes verified before, after and at turn-in in ", source)
+	quit(int(failed))
