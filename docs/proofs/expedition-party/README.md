@@ -15,7 +15,7 @@ The [keyboard trace](keyboard.json) and [touch trace](touch.json) record server 
 
 [Direct control on touch](touch-direct.jpg) · [Normal after the boss on desktop](keyboard-normal.jpg)
 
-The portrait screenshot also shows a readability issue. A floating damage number briefly crosses Scrip’s name when the two enemies converge. The target frame and red ring still identify the moth.
+The first [portrait capture](touch-direct.jpg) caught a 28-point hit crossing Scrip’s name. The revised placement reserves the visible name or cast at its projected size before assigning the ascent of a damage number. Compare the [repeat touch run](touch-clear.jpg) and [keyboard run](keyboard-clear.jpg). Both replays kept the same enemy focus and passed the same handoff assertions. Captions are measured at impact. A sudden camera move during the ascent can still move a later caption into that space.
 
 The first run exposed a stale objective. The tracker asked the party to defeat Scrip after he had fallen. The corrected journal and counterweight now name the surviving guard. Both runs checked that the objective changed when Scrip fell. The Go test also keeps the counterweight locked for each living escort.
 
@@ -25,6 +25,7 @@ Use a free port and the build-only export from the repository root. The two brow
 
 ```sh
 FIELD_PORT=19621 bash scripts/expedition.command build
+godot --headless --path client/tmp/expedition-19621/game --quit-after 100 --script "$PWD/scripts/combat_text_test.gd"
 node client/e2e/expedition-party-battle.mjs 19621
 node client/e2e/expedition-party-battle.mjs 19621 --touch
 cd server/cmd/mill_preview

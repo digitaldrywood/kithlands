@@ -50,7 +50,7 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	var extent := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels)
 	var travel := 0. if reduced else 17. * scale_ui
 	var room := extent + Vector2(14 * scale_ui, travel + 4 * scale_ui)
-	var location := _slot(point, room, game.hud, scale_ui)
+	var location := _slot(point, room, game, scale_ui)
 	if location == Vector2.INF:
 		return
 	active.append(
@@ -69,7 +69,31 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	queue_redraw()
 
 
-func _slot(point: Vector2, room: Vector2, hud, unit: float) -> Vector2:
+# Actor captions are world-space billboards, while the numbers live in a
+# canvas. Measure a camera-facing unit at the actual caption depth so zoom
+# and portrait framing reserve the full name, including a cast or level.
+func _reserve_badges(game, forbidden: Array[Rect2]) -> void:
+	var camera: Camera3D = game.camera
+	var right := camera.global_basis.x.normalized()
+	for actor in game.actors.values():
+		var tag: Label3D = actor.badge
+		if not tag.is_visible_in_tree() or tag.text.is_empty():
+			continue
+		var at := tag.global_position
+		if camera.is_position_behind(at):
+			continue
+		var center := camera.unproject_position(at)
+		var pixels := center.distance_to(camera.unproject_position(at + right))
+		var face: Font = tag.font if tag.font else font
+		var size := face.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
+		size += Vector2.ONE * tag.outline_size * 2
+		size *= pixels * tag.pixel_size * tag.global_basis.y.length()
+		# Leave breathing room for camera follow during the short ascent.
+		forbidden.append(Rect2(center - size * .5, size).grow(10.))
+
+
+func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:
+	var hud = game.hud
 	var inset := 12 * unit
 	var low := 12 * unit
 	var high := canvas.y - 155 * unit - room.y
@@ -88,6 +112,7 @@ func _slot(point: Vector2, room: Vector2, hud, unit: float) -> Vector2:
 		Rect2(canvas.x - 247 * unit, 0, 247 * unit, 231 * unit),
 		Rect2(focus.position * unit, focus.size * unit)
 	]
+	_reserve_badges(game, forbidden)
 	for item in active:
 		forbidden.append(item.box)
 	for dx in [0, -1, 1]:
