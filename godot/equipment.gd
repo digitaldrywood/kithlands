@@ -237,7 +237,7 @@ func _build_details() -> void:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.max_lines_visible = 2
 	_label(right, subtitle, Rect2(98, 117, 320, 27), 16, PALE)
-	_put(right, description, 21, 155, 397, 146)
+	_put(right, description, 21, 155, 397, 138)
 	description.bbcode_enabled = true
 	description.add_theme_color_override("default_color", BONE)
 	description.add_theme_font_size_override("normal_font_size", 17)
@@ -746,6 +746,7 @@ func refresh(snapshot: Dictionary) -> void:
 	var kit := [
 		who,
 		current.class_name,
+		current.level,
 		current.power,
 		current.armor,
 		members.size(),
@@ -781,8 +782,8 @@ func _show_gear() -> void:
 	stage_name.text = "%s  ·  %s" % [current.name, current.class_name]
 	stage_name.tooltip_text = stage_name.text
 	summary.text = (
-		"Power %d    ·    Armor %d    ·    Up to %s"
-		% [current.power, current.armor, current.armor_type]
+		"Lv %d  ·  Power %d  ·  Armor %d  ·  Up to %s"
+		% [current.level, current.power, current.armor, current.armor_type]
 	)
 	note.text = "Preview only" if compare else "Drag to rotate"
 	note.add_theme_color_override("font_color", AQUA if compare else PALE)

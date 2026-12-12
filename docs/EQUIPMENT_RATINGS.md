@@ -36,3 +36,14 @@ Run from `server/cmd/mill_preview` with `go test . -run '^Test(WearLevel|Attribu
 - `TestWearLevelDuringOrigin` checks a level-one recruit in a veteran company.
 - `TestAttributeRolls` rolls both template families across all 15 levels and checks the tier rules.
 - `TestAttributeEffects` compares inspection totals with equipped bonuses, exercises the live timer and incoming damage, and checks bulk sale protection.
+
+## Inspection check · December 12, 2026
+
+A synthetic veteran save used a level 15 Alden and a level 10 Brin with two level 15 Weirguard helms available. The Kingfisher helm showed Fortitude +5 and Ward 1%. Its 11 Armor produced **+12** in the comparison because Alden was already wearing one piece of the set. Brin saw the same helm with an inactive Equip button and “Brin is level 10. Requires level 14.” This check also caught a mismatch in the field overlay. While a hero catches up to the company, the field now displays that hero’s training level and XP. Equipment shows the selected hero’s level next to Power and Armor.
+
+For the wider gear regression run, 40 top-level tests passed in 45.812 seconds. Data validation, the balance simulator and Go vet for the preview package passed. The balance simulator covers the original campaign. The live combat timing and damage assertions for Haste and Ward run in the field package.
+
+```sh
+cd server/cmd/mill_preview
+GOMAXPROCS=2 go test . -run '^Test(WearLevel|Attribute|FieldSurplus|Gear|Equipment|Artifice|SetThresholds|Reserve|Pack|Legacy|EveryCareer|ProjectFit|Workbench|Trinket|FieldLoot|FieldTrade|FieldClass|TalentClass|GuildProject|GearBills|CareerRewards)' -count=1 -timeout 10m -v
+```

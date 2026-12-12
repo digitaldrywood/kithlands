@@ -1012,11 +1012,17 @@ func _paint() -> void:
 		_box(zoom.get_rect(), BRASS)
 		_text(zoom.get_rect(), "Zoom", 15, GOLD)
 	FOCUS.draw(self)
-	var area := Rect2(14, march.position.y + 48, 285, 25)
-	var xp := "%d" % info.xp
-	if info.get("next_level_xp", 0) > 0:
-		xp += " / %d" % info.next_level_xp
-	_text(area, "Lv %d   ·   %s XP" % [info.level, xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	var area := Rect2(14, march.position.y + 48, 170, 25)
+	# A veteran catching up to the company trains on an individual XP track.
+	var leader: Dictionary = info.party[int(info.leader)]
+	var level := int(leader.get("level", info.level))
+	var earned := int(info.xp)
+	var needed := int(info.get("next_level_xp", 0))
+	if level < info.level:
+		earned = int(leader.get("veteran_xp", 0))
+		needed = int(leader.get("veteran_next", 0))
+	var xp := "%d/%d" % [earned, needed] if needed > 0 else str(earned)
+	_text(area, "Lv %d  ·  %s XP" % [level, xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
 	_guide()
 	if touch:
