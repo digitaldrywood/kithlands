@@ -85,7 +85,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Glowing magical artifacts
 - [x] Detailed aquatic inhabitants and enemies
 - [x] Environmental storytelling
-- [ ] A visually impressive combat encounter
+- [x] A visually impressive combat encounter · [Tideglass surge and splash](proofs/expedition-rupture/README.md)
 - [x] An adjustable cinematic gameplay camera
 - [x] A compelling starting quest
 
@@ -104,7 +104,7 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] Distinctive architecture
 - [x] Detailed volcanic inhabitants and enemies
 - [x] Environmental storytelling
-- [ ] A visually impressive combat encounter
+- [x] A visually impressive combat encounter · [Cinderling vent and returning pulse](proofs/expedition-rupture/README.md)
 - [x] A compelling starting quest
 
 Capture identical before-and-after camera views with and without the HUD.

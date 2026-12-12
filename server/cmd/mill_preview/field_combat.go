@@ -532,6 +532,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		phase.Power += f.overlapPower(center, radius)
+		if native != nil {
+			// Resolve the marked ground once, including a clean dodge. A vent
+			// immediately replaces its warning with another at the caster.
+			f.events = append(f.events, fieldEvent{
+				Actor: e.ID, Kind: "rupture", Label: native.habitat.Motion,
+				X: center.X, Z: center.Z, Radius: radius,
+			})
+		}
 		caught := 0
 		dodged, blocked := e.Marked, uint8(0)
 		e.endWindup()

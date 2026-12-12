@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 first hunts and party control
+
+[Play the new practice party](http://127.0.0.1:19730/) while the local server is running. It starts at level six for testing. Its save lives in `client/tmp/pressure-practice-3VojbxEy`. Press T to edit each hero’s Normal and Boss orders. F1, F2 and F3 take control of Alden, Rook and Mira. Tap a party frame for the same handoff. Returning control to Alden restores Mira’s saved priorities.
+
+The [local browser launchers](../client/tmp/Kithlands-Browser-mnlG2DXg) use the original Play and Practice save locations. They leave any already running releases alone. Use Play for level-one creation, Practice for the established rehearsal save, or Boss drill for a disposable fight. The three startup files total 32,782,520 bytes with Brotli compression, plus streamed region and character packs.
+
+This build includes the [first hunt effects](proofs/expedition-rupture/README.md), [journal](proofs/expedition-journal/README.md), [nine homeland hunts](proofs/expedition-homeland-hunts/README.md) and [threat and recall fixes](proofs/expedition-pressure/README.md). Earlier launchers and the Mac app below predate these changes.
+
 ## December 12 target and action bar update
 
 [Try the updated rehearsal at camp](http://127.0.0.1:19721/). This isolated level-six trio has Auto enabled. It uses client/tmp/target-practice-rynGSbWt and leaves the original panel and all campaign saves alone.

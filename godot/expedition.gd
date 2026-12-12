@@ -660,6 +660,11 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.kind == "rupture":
+		var wave := preload("res://rupture.gd").new()
+		powers.add_child(wave)
+		wave.release(hit, region.footing, shelf.settings.values.motion > 0)
+		return
 	if hit.kind == "craft" and actors.has(hit.actor):
 		var maker = actors[hit.actor]
 		var station: String = state.get("station", "")

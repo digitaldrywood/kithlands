@@ -17,13 +17,19 @@ assert(
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const index = JSON.parse(readFileSync(join(build, "game/world_index.json")));
 // The optional directory contains fresh copies exported by TestRenewalJourney.
-const restored = process.argv[3];
-for (const [id, role] of restored
-  ? [["rook"], ["fenn"]]
-  : [
-      ["kest", "chain"],
-      ["oren", "bloom"],
-    ]) {
+const battle = process.argv[3] === "--battle";
+const restored = !battle && process.argv[3];
+for (const [id, role] of battle
+  ? [
+      ["rook", "flame"],
+      ["fenn", "barrier"],
+    ]
+  : restored
+    ? [["rook"], ["fenn"]]
+    : [
+        ["kest", "chain"],
+        ["oren", "bloom"],
+      ]) {
   const pack = index[id];
   const file = readFileSync(join(build, "web/packs", pack.hash + ".zip"));
   assert.equal(file.length, pack.bytes);
@@ -125,6 +131,42 @@ for (const [id, role] of restored
     };
     await leaderAt(first.party[0].x, first.party[0].z);
     await page.waitForTimeout(4200);
+    if (battle) {
+      const foe = "origin_" + id + "_1";
+      const waitForStep = (condition) =>
+        page.waitForResponse(
+          async (r) => {
+            if (!r.ok() || !r.url().includes("/step?")) return false;
+            return condition(await r.json());
+          },
+          { timeout: 60000 },
+        );
+      const warning = waitForStep((frame) =>
+        frame.enemies?.some((e) => e.id === foe && e.radius > 0),
+      );
+      // Fenn starts beyond the server's command range. Walk the path
+      // until both founders can legally give the same attack order.
+      const target = first.enemies.find((e) => e.id === foe);
+      await step({ go: true, x: target.x, z: target.z });
+      await waitForStep(
+        (frame) =>
+          Math.hypot(frame.party[0].x - target.x, frame.party[0].z - target.z) <
+          19,
+      );
+      await step({ action: "engage:" + foe });
+      await warning;
+      const impact = waitForStep((frame) =>
+        frame.events?.some((e) => e.actor === foe && e.kind === "rupture"),
+      );
+      await page.screenshot({ path: join(dir, "warning.png") });
+      await impact;
+      await page.waitForTimeout(105);
+      await page.screenshot({ path: join(dir, "impact.png") });
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(dir, "recovery.png") });
+      assert.deepEqual(issues, []);
+      continue;
+    }
     await shot("arrival");
     await page.keyboard.press("h");
     if (restored) {
