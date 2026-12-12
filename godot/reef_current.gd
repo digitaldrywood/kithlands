@@ -4,60 +4,63 @@ extends "res://wild_carving.gd"
 ## drawn only in Fenn's active landscape, with no per-frame CPU animation.
 
 
-func _fin(p: Vector3, a: Vector3, b: Vector3, tint: String) -> void:
-	quad(p, a, b, p, tint)
-
-
+# Pennantfish. Tapered elliptical sections describe the head, high back,
+# silver belly and pinched caudal peduncle. Flexible trailing fin rays
+# share the flank's beat but travel farther than the trunk.
 func _fish() -> ArrayMesh:
-	# Narrow peduncle, deep flanks, broad forked caudal fin and silver belly.
+	var rings := [
+		Vector3(-.32, .018, .012), Vector3(-.25, .032, .023),
+		Vector3(-.16, .103, .048), Vector3(-.044, .165, .078),
+		Vector3(.065, .171, .085), Vector3(.144, .143, .078),
+		Vector3(.214, .09, .057), Vector3(.27, .044, .038),
+		Vector3(.326, .016, .018), Vector3(.336, .001, .001)
+	]
 	var previous := PackedVector3Array()
-	for pair: Vector2 in [
-		Vector2(-.34, .012),
-		Vector2(-.28, .032),
-		Vector2(-.14, .09),
-		Vector2(.025, .124),
-		Vector2(.15, .113),
-		Vector2(.19, .098),
-		Vector2(.266, .076),
-		Vector2(.32, .016)
-	]:
+	for ring: Vector3 in rings:
 		var rim := PackedVector3Array()
-		for j in 8:
-			var angle := TAU * j / 8.
-			rim.append(Vector3(pair.x, cos(angle) * pair.y, sin(angle) * pair.y * .58))
+		for j in 12:
+			var a := TAU * j / 12.
+			var y := ring.y * cos(a)
+			rim.append(Vector3(ring.x, y + .024 * smoothstep(.16, .31, ring.x), ring.z * sin(a)))
 		if previous:
-			for j in 8:
-				var paint_id: String = [
-					"166480", "1b8398", "4fcdb9", "d3f6dc", "eaffed", "d3f6dc", "4fcdb9", "1b8398"
-				][j]
-				if is_equal_approx(pair.x, .19) and j not in [4, 5]:
-					paint_id = "dd9027"
-				quad(previous[j - 1], previous[j], rim[j], rim[j - 1], paint_id)
+			for j in 12:
+				quad(previous[j - 1], previous[j], rim[j], rim[j - 1], "ffffff")
+				# Smooth the body around the circumference for pearly reflections.
+				for k in range(_points.size() - 4, _points.size()):
+					var q := _points[k]
+					var slope := smoothstep(.127, .336, q.x) - smoothstep(.13, .29, -q.x)
+					_normals[k] = Vector3(slope, q.y * 6., q.z * 21.).normalized()
 		previous = rim
-	for signum in [-1., 1.]:
-		var side: float = signum
-		var tail := Vector3(-.293, 0., 0)
-		_fin(tail, Vector3(-.49, .154 * side, 0), Vector3(-.41, .012 * side, 0), "ffb734")
-		_fin(tail, Vector3(-.41, .012 * side, 0), Vector3(-.41, -.012 * side, 0), "e06821")
-		_fin(
-			Vector3(.102, .009, side * .055),
-			Vector3(-.084, -.072, side * .15),
-			Vector3(-.01, -.047, side * .058),
-			"e6ce66"
-		)
-		var eye := Vector3(.244, .027, side * .047)
-		beam(eye, eye + Z * side * .017, .023, "141937", .017, 6)
-		_fin(
-			eye + Vector3(-.019, .015, side * .009),
-			eye + Vector3(.008, -.015, side * .019),
-			eye + Vector3(.016, .008, side * .014),
-			"131d25"
-		)
-	_fin(Vector3(.108, .097, 0), Vector3(-.102, .187, 0), Vector3(-.17, .065, 0), "e48f31")
+	for side: float in [-1., 1.]:
+		var eye := Vector3(.207, .037, .054 * side)
+		beam(eye, eye + Z * side * .012, .026, "ffc955", .024, 9)
+		beam(eye + Z * side * .011, eye + Z * side * .023, .018, "05142b", .001, 9)
+		var shoulder := Vector3(.098, -.014, .081 * side)
+		quad(shoulder, Vector3(-.083, -.095, side * .174),
+			Vector3(-.052, -.039, side * .102), shoulder, "e17b23")
+		var rise := side * (.34 if side > 0 else .232)
+		var base := Vector3(-.29, 0., 0.)
+		var keel := Vector3(.134, .12 * side, 0.)
+		var last := Vector3(-.391, 0., 0.)
+		var crest := Vector3(.134, .132 * side, 0.)
+		for i in range(1, 10):
+			var t := i / 9.
+			var tip := Vector3(-.391 - .115 * t * t, .17 * side * t, 0.)
+			var ray := Vector3(-.29, .023 * side * t, 0.)
+			var color := "ffb72b" if i % 3 else "ef7222"
+			quad(base, last, tip, ray, color)
+			var edge := Vector3(.134 - .48 * t, side * .132 + rise * t * t * .62, 0.)
+			var root := Vector3(.134 - .35 * t, side * (.12 - .08 * t), 0.)
+			quad(keel, crest, edge, root, "73d3e6" if i % 4 else "195ea9")
+			base = ray
+			keel = root
+			last = tip
+			crest = edge
 	return finish()
 
 
 func release(region: Node3D, chapter: Dictionary) -> void:
+	preload("res://shoal.gd").new("ribbon_kelp").plant(region, chapter)
 	var minnow := _fish()
 	var fish := ShaderMaterial.new()
 	fish.shader = preload("res://reef_current.gdshader")
@@ -76,22 +79,30 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
+		mm.use_colors = true
 		mm.mesh = minnow
 		mm.instance_count = rng.randi_range(7, 11)
 		var phase := rng.randf()
 		for i in mm.instance_count:
-			var size := rng.randf_range(.61, 1.18)
+			var size := rng.randf_range(.79, 1.32)
 			var rest := Vector3(
-				rng.randf_range(-.66, .7), rng.randf_range(-.58, .62), rng.randf_range(-.51, .49)
+				rng.randf_range(-.23, .23),
+				(i % 3 - 1) * .47 + rng.randf_range(-.11, .11),
+				rng.randf_range(-.44, .44)
 			)
 			mm.set_instance_transform(
 				i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), rest)
 			)
-			mm.set_instance_custom_data(i, Color(phase, rng.randf(), rng.randf(), rng.randf()))
-		mm.custom_aabb = AABB(Vector3(-5., -1.35, -4.), Vector3(10., 2.7, 8.))
+			# WebGL shares the instance color and custom data attribute stream.
+			# Supply white explicitly or the vertex pigments can multiply by zero.
+			mm.set_instance_color(i, Color.WHITE)
+			mm.set_instance_custom_data(
+				i, Color(phase, float(i) / mm.instance_count, rng.randf(), rng.randf())
+			)
+		mm.custom_aabb = AABB(Vector3(-5.6, -1.84, -4.), Vector3(11.2, 3.68, 8.))
 		school.multimesh = mm
 		school.material_override = fish
-		school.position = anchor + Vector3(.28, 3.05, -1.32)
+		school.position = anchor + Vector3(.28, 2.54, -.93)
 		school.visibility_range_end = 29.
 		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		region._scenery(school)

@@ -659,6 +659,10 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
 	var shore := LAND.build(self, id, chapter, water)
+	if id == "rook":
+		var caldera := preload("res://caldera.gd").new()
+		_scenery(caldera)
+		caldera.setup(materials.Lava, focus, shore)
 	footing.dressing = footing.grade(Vector3(focus.x, 0, focus.y))
 	for item in chapter.evidence:
 		story_site(item)
@@ -720,7 +724,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			var n := rng.randf()
 			var floor_y := LAND.height_at(p - focus, shore)
 			if dist < 0.8:
-				if n < 0.43:
+				# Keep the central path legible. Scatter shell and clinker near the banks.
+				var scatter := 0.43
+				if id in ["rook", "fenn"]:
+					scatter = .065 if dist < .25 else .24
+				if n < scatter:
 					var litter: String = (
 						{"rook": "Embers", "brin": "Pebbles", "fenn": "Starfish", "vara": "Pebbles"}
 						. get(id, "Litter")
