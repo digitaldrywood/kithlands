@@ -439,6 +439,7 @@ func _stream_homeland(point: Vector3) -> void:
 		return
 	if _active_land != "":
 		materials[_active_land].set_shader_parameter("canopy_or_bed", null)
+		materials.Pool.set_shader_parameter("canopy_or_bed", null)
 		footing.unload()
 		residents.unload(_active_land)
 		for site in prologues[_active_land].hollows:
@@ -459,6 +460,8 @@ func _stream_homeland(point: Vector3) -> void:
 		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
 		preload("res://soil_contacts.gd").apply(materials[next], prologues[next].center, batches)
+		for key in ["bed_area", "canopy_or_bed"]:
+			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))
 		flush()
 		_broad_scatter = false
 		_building_land = false

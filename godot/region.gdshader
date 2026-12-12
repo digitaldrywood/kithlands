@@ -92,7 +92,9 @@ void fragment(){
 		// Two sets of waves meet on the same bank as the dry ground.
 		vec4 roll=texture(swell,position.xz*.17+vec2(.021,-.043)*TIME);
 		vec4 wake=texture(swell,position.zx*vec2(.24,.32)+vec2(-.024,.069)*TIME+.04*roll.b);
-		vec2 tilt=(roll.rg-.5)*.71+(wake.gr-.5)*.47;
+		vec2 tilt=(roll.rg-.5)*.66+(wake.gr-.5)*.39;
+		vec3 incident = mat3(INV_VIEW_MATRIX) * -VIEW;
+		vec3 upward = normalize(vec3(tilt.x,1.,tilt.y));
 		NORMAL=normalize((VIEW_MATRIX*vec4(tilt.x,1.,tilt.y,0.)).xyz);
 		float depth=UV.y<0. ? -.244-UV.y : .44;
 		float shoal=1.-smoothstep(.01,.42,depth+.08*(roll.b-.5));
@@ -100,7 +102,21 @@ void fragment(){
 		float lace=.61*wake.a+.39*roll.a;
 		float wash=1.-smoothstep(.018,.051,abs(depth-.095-.07*(roll.b-.5)));
 		float foam=max(rim*smoothstep(.39,.78,lace),wash*smoothstep(.53,.75,lace)*.64);
-		float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		float fresnel=.021+.979*pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),4.);
+		// The same shoreline that darkens roots on land breaks up the
+		// reflected sky. Probe the reflected ray at three heights, using
+		// softer mip levels for the distant crowns. No screen/depth copy.
+		float cover = 0.;
+		if (estuary!=0) {
+			vec3 mirror = reflect(incident,upward);
+			vec2 slope = mirror.xz/max(.28,mirror.y);
+			vec2 base = (position.xz-bed_area.xy)*bed_area.zw+.5;
+			vec2 step_uv = slope*bed_area.zw;
+			float foot = textureLod(canopy_or_bed,clamp(base+step_uv*.39,.003,.997),.45).r;
+			float trunk = textureLod(canopy_or_bed,clamp(base+step_uv*1.18,.006,.994),1.5).r;
+			float crown = textureLod(canopy_or_bed,clamp(base+step_uv*2.43,.012,.988),2.5).r;
+			cover = 1. - foot*trunk*crown;
+		}
 		vec3 bed=mix(vec3(.007,.093,.122),vec3(.072,.292,.235),shoal);
 		if(estuary==1){
 			// Shallow, silt-laden millrace with a visible downstream current.
@@ -114,16 +130,20 @@ void fragment(){
 		}else if(estuary==4){
 			// Deep open harbour turning aquamarine at the limestone cliffs.
 			bed=mix(vec3(.014,.062,.156),vec3(.067,.36,.38),shoal);
-			foam=max(foam,smoothstep(.62,.8,lace)*.68);
+			foam=max(foam,smoothstep(.71,.88,lace)*(.19+.49*shoal));
 		}
 		bed=mix(bed,bed*vec3(1.45,1.04,.83),shoal*lace);
-		bed = bed_light(moraine, position.xz, mat3(INV_VIEW_MATRIX) * -VIEW,
-				normalize(vec3(tilt.x,1.,tilt.y)), max(.04, depth), lace, bed,
-				(.12 + .58 * shoal) * (1. - fresnel));
-		ALBEDO=mix(bed*(.61+.46*roll.b+.32*wake.b),vec3(.52,.74,.72),foam);
-		EMISSION=(1.-foam)*vec3(.135,.235,.29)*fresnel;
-		ROUGHNESS=mix(.17+shoal*.12,.78,foam);
-		SPECULAR=.32;
+		bed = bed_light(moraine, position.xz, incident, upward, max(.04, depth),
+				lace, bed, (.39 + .49 * shoal) * (1. - fresnel));
+		float open_sky=1.-smoothstep(.04,.75,cover);
+		// Blue-green light travels further through limestone shallows.
+		if(estuary==4){
+			bed*=mix(vec3(.39,1.58,1.21),vec3(.81,1.29,1.05),shoal);
+		}
+		ALBEDO=mix(bed*(.68+.36*roll.b+.28*wake.b)*(.47+.53*open_sky),vec3(.52,.74,.72),foam);
+		EMISSION=(1.-foam)*open_sky*(vec3(.135,.235,.29)*fresnel+bed*vec3(.033,.125,.14));
+		ROUGHNESS=mix(.115+shoal*.14,.78,foam);
+		SPECULAR=.15+.46*open_sky;
 	}
 	if(lava){
 		vec2 stream=position.xz*vec2(0.26,0.33);
@@ -374,9 +394,15 @@ void fragment(){
 			vec4 sand=texture(swell,bed*.082+stain*.024);
 			vec2 warp=(sand.rg-.5)*.11;
 			vec2 drift=vec2(.012,-.008)*TIME;
-			float ray=texture(geology,uv*.58+warp+drift).a;
-			float band=texture(geology,uv.yx*.72-warp-drift*.78).a;
-			float caustic=pow(min(1.,.78*ray+.72*band),2.);
+			// A moving air-to-water interface steers light independently
+			// of the static sand. Deeper channels increase ray travel.
+			vec2 crest=texture(swell,bed*.108+drift).rg-.5;
+			vec3 entering = refract(normalize(vec3(.39,-1.,-.24)),
+					normalize(vec3(crest.x,1.,crest.y)),1./1.333);
+			vec2 lens=entering.xz*(.24+.072*max(0.,-UV.y))/max(.52,-entering.y);
+			float ray=texture(geology,uv*.58+warp+drift+lens).a;
+			float band=texture(geology,uv.yx*.72-warp-drift*.78+lens.yx).a;
+			float caustic=pow(min(1.,.92*ray+.87*band),2.);
 			float pool_light=smoothstep(.22,.75,texture(grain,bed*.042+drift*.23).r+.07*(sand.b-.5));
 			float ripples=sin(dot(bed,vec2(3.,10.))+sand.b*9.+stain*3.);
 			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail);

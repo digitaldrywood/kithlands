@@ -224,7 +224,7 @@ static func build(
 			region.materials.Lava if id == "rook" else region.materials.Pool
 		)
 		if water_surface and id != "rook":
-			water_surface = water_surface.duplicate()
+			# The region owns one pool material. All visible tiles share its bank field.
 			water_surface.set_shader_parameter("estuary", region.FLOOR[id])
 		_surface(region, data, water_surface, lean)
 
