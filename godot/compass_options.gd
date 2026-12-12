@@ -47,7 +47,6 @@ func _ready() -> void:
 func permission(access: bool) -> void:
 	if allowed != access:
 		allowed = access
-		enemies = false
 		queue_redraw()
 
 
@@ -110,7 +109,9 @@ func _gui_input(event: InputEvent) -> void:
 			7:
 				trade_page = true
 			8:
-				enemies = allowed and not enemies
+				if not allowed:
+					return
+				enemies = not enemies
 			9:
 				party = not party
 		queue_redraw()
@@ -192,7 +193,7 @@ func _draw() -> void:
 		"claw",
 		"Monster tracks",
 		"Pine Hunter in your party" if allowed else "Requires a Pine Hunter",
-		enemies,
+		enemies and allowed,
 		not allowed
 	)
 	_row(379, "ally", "Party members", "Show companions on the map", party)

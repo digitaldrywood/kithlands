@@ -31,7 +31,8 @@ func validActionKeys(values map[string]int) bool {
 // An empty object reads current choices. Updates merge only known controls.
 func preferences(base string) http.Handler {
 	limits := map[string]int{"Master": 100, "Music": 100, "Ambience": 100, "Effects": 100,
-		"resolution": 2, "shadows": 1, "motion": 1, "movement": 2, "wheel": 1, "numbers": 1, "danger": 2, "contrast": 1, "map_size": 2, "map_opacity": 4}
+		"resolution": 2, "shadows": 1, "motion": 1, "movement": 2, "wheel": 1, "numbers": 1, "danger": 2, "contrast": 1, "map_size": 2, "map_opacity": 4,
+		"map_party": 1, "map_objective": 1, "map_tracks": 1}
 	for i := range 9 {
 		limits["action_"+strconv.Itoa(i)] = 17
 	}

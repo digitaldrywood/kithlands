@@ -29,8 +29,10 @@ func TestPresentationPreferences(t *testing.T) {
 	for _, bad := range []string{`{"Music":30,"xp":1}`, `{"Effects":-1}`, `{"motion":null}`, `{"resolution":3}`, `null`, `{}{}`} {
 		post(bad, 400)
 	}
+	post(`{"map_party":0,"map_objective":0,"map_tracks":1,"map_opacity":0}`, 200)
+	post(`{"map_tracks":2}`, 400)
 	h = preferences(path)
-	if got := post("{}", 200); got != `{"Music":50,"action_0":1,"action_1":0,"action_2":17,"contrast":1,"danger":2,"motion":1}` {
+	if got := post("{}", 200); got != `{"Music":50,"action_0":1,"action_1":0,"action_2":17,"contrast":1,"danger":2,"map_objective":0,"map_opacity":0,"map_party":0,"map_tracks":1,"motion":1}` {
 		t.Fatal(got)
 	}
 }

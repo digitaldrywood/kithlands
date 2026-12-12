@@ -21,6 +21,8 @@ var network := HTTPRequest.new()
 var info := Label.new()
 var busy := false
 var saved := false
+var pending_compass := {}
+var compass_only := false
 var finish := Button.new()
 var reset := Button.new()
 var heading := Label.new()
@@ -58,6 +60,7 @@ func setup(owner_shelf: Node) -> void:
 	bindings.setup(self)
 	visibility_changed.connect(_opened)
 	_defaults()
+	game.atlas.options.changed.connect(_compass_changed)
 	_request({})
 
 
@@ -91,6 +94,9 @@ func _defaults() -> void:
 	for key in buttons:
 		values[key] = 100 if key in MIX else 0
 	values.map_opacity = 3
+	values.map_party = 1
+	values.map_objective = 1
+	values.map_tracks = 0
 	_apply()
 
 
@@ -151,8 +157,40 @@ func _apply() -> void:
 	game.weather.sun.shadow_enabled = values.shadows == 0
 	game.weather.motes.emitting = values.motion == 0
 	game.atlas.options.opacity = values.map_opacity * .25
+	game.atlas.options.party = values.map_party == 1
+	game.atlas.options.objective = values.map_objective == 1
+	game.atlas.options.enemies = values.map_tracks == 1
+	game.atlas.options.queue_redraw()
 	game.atlas.mini_scale = [1.0, 1.20, .85][int(values.map_size)]
 	game.atlas.layout()
+
+
+# Send only map choices. Coalesce taps while the previous request is in flight.
+func _compass_changed() -> void:
+	var compass = game.atlas.options
+	var patch := {
+		"map_opacity": roundi(compass.opacity * 4),
+		"map_party": int(compass.party),
+		"map_objective": int(compass.objective),
+		"map_tracks": int(compass.enemies)
+	}
+	if patch == _map_values():
+		return
+	values.merge(patch, true)
+	if busy:
+		pending_compass = patch
+	else:
+		compass_only = true
+		_request(patch)
+
+
+func _map_values() -> Dictionary:
+	return {
+		"map_opacity": values.map_opacity,
+		"map_party": values.map_party,
+		"map_objective": values.map_objective,
+		"map_tracks": values.map_tracks
+	}
 
 
 func save() -> void:
@@ -177,9 +215,20 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	for b in buttons.values() + [reset, finish, change_page]:
 		b.disabled = false
 	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
+	if pending_compass:
+		var next := pending_compass
+		pending_compass = {}
+		_request(next)
+		return
+	var skip_layout := compass_only
+	compass_only = false
 	if result != HTTPRequest.RESULT_SUCCESS or not data is Dictionary:
 		info.text = "Settings unavailable. Esc to leave."
 		saved = false
+		return
+	# Rebuilding the atlas here would close the panel after the first tap.
+	if skip_layout:
+		info.text = "Select to cycle   ·   Applies to all adventures"
 		return
 	for key in data:
 		values[key] = int(data[key])
