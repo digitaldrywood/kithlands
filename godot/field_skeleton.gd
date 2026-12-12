@@ -36,6 +36,7 @@ var _greeting := 0.
 var _cheer := false
 var salute_pitch := 0.
 var volley: RefCounted
+var study: RefCounted
 var _guard := 0.
 var _evade_time := 0.
 var _escape_line := Vector3.ZERO
@@ -544,6 +545,8 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	p.z -= side * _style.stance.y * (1.0 - pace) * .42
 	p.x += side * (1.0 - pace) * .035
 	p.y += (rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)) * pace
+	if study and index == 0:
+		p += study.foot()
 	p.z += side * .076 * _work
 	p.x += side * (.034 * _work + lift * .041 * pace)
 	# The leading sole travels in an arc, contacts before peak effort, then
@@ -750,6 +753,8 @@ func animate(
 	if not _rig or _parts.is_empty():
 		return
 	_time += dt
+	if study:
+		study.advance(dt)
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
 	_step_action(magic)
@@ -1075,6 +1080,8 @@ func animate(
 			var axis := Basis(Vector3.UP, support.pronation * support.weight)
 			wrist = (Basis.from_euler(wrist) * axis).get_euler()
 		_rotation("Wrist" + side, wrist)
+	if study:
+		study.pose(self)
 	if volley and volley.active:
 		volley.solve(self, swing_clock, (1. - _work) * (1. - fallen))
 

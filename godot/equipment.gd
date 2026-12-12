@@ -308,9 +308,18 @@ func _process(dt: float) -> void:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-17 * dt))
 		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
 			# Keep a small moving accessory in frame as the player turns.
-			var center := STAGE.inspection_center(_tracking, actor.kind)
+			var center := _study_center()
 			var goal := center + Vector3(0, 1.22, 7)
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
+
+
+func _study_center() -> Vector3:
+	# With no ring or off-hand equipped, frame the open palm rather
+	# than the belt behind it. A fitted item has its own mesh centre.
+	if _tracking.name in [&"WristL", &"WristR"]:
+		var palm := Vector3(-.027 if _tracking.name == &"WristL" else .027, -.317, .129)
+		return _tracking.to_global(palm)
+	return STAGE.inspection_center(_tracking, actor.kind)
 
 
 func _zoom() -> void:
@@ -326,8 +335,11 @@ func _frame() -> void:
 		camera.size += .33
 	_tracking = null
 	if actor:
+		if not actor.bones.study:
+			actor.bones.study = preload("res://gear_study.gd").new()
+		actor.bones.study.slot = "" if stylist.visible else slot
 		actor.attire.relics.inspect_hands = (
-			closeup and not stylist.visible and slot in ["wrists", "hands", "ring_1", "ring_2"]
+			not stylist.visible and slot in ["wrists", "hands", "ring_1", "ring_2"]
 		)
 	if closeup and actor and not stylist.visible and STUDY_VIEW.has(slot):
 		var focus: Vector2 = STUDY_VIEW[slot]
@@ -342,13 +354,25 @@ func _frame() -> void:
 			_tracking = actor.rig.find_child("Cowl", true, false)
 			camera.size = STAGE.portrait_span(actor.kind) * actor.rig.scale.y
 			y = STAGE.inspection_center(_tracking, actor.kind).y
-		elif slot in ["ring_1", "ring_2", "charm", "off_hand", "main_hand"]:
+		elif slot == "main_hand":
+			_tracking = actor.attire.relics.hand
+			if _tracking.mesh:
+				var span := _tracking.mesh.get_aabb().size.length()
+				camera.size = maxf(.64, span * actor.rig.scale[actor.rig.scale.max_axis_index()] * 1.17)
+		elif slot in ["ring_1", "ring_2", "charm", "off_hand"]:
 			for pin in actor.attire.relics.harness._anchors:
-				if pin.slot == slot:
+				if pin.slot == slot and pin.node.mesh:
 					_tracking = pin.node
 					break
-	camera.position = Vector3(0, y + 1.22, 7)
-	camera.look_at(Vector3.UP * y)
+			if not _tracking and slot != "charm":
+				var arm := "WristR" if slot == "ring_2" else "WristL"
+				_tracking = actor.rig.find_child(arm, true, false)
+				camera.size = .61 * actor.rig.scale.y
+	var center := Vector3.UP * y
+	if _tracking and _tracking.mesh:
+		center = _study_center()
+	camera.position = center + Vector3(0, 1.22, 7)
+	camera.look_at(center)
 	zoom.text = "Full view" if closeup else "Zoom in"
 
 
@@ -753,6 +777,7 @@ func _show_gear() -> void:
 		sample.equipped = true
 		clothing.append(sample)
 	actor.attire.refresh(clothing, current.role, current.class_name, current)
+	_frame()
 	stage_name.text = "%s  ·  %s" % [current.name, current.class_name]
 	stage_name.tooltip_text = stage_name.text
 	summary.text = (

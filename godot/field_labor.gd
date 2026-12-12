@@ -149,6 +149,9 @@ func line_after_pose(footing: Callable) -> void:
 		return
 	_ik.start()
 	var blend := smoothstep(.28, .93, weight)
+	if _mode.begins_with("study_"):
+		_inspect_hands(blend)
+		return
 	if _stand.visible and footing.is_valid():
 		_surface = clampf(
 			footing.call(_ik.rig.to_global(_kit_at)) / _ik.rig.global_basis.y.length(), -.12, .12
@@ -353,6 +356,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	opening = .26
 	pick = 0.
 	_stroke = 0.
+	if _mode.begins_with("study_"):
+		_inspect_posture(t)
+		return true
 	match _mode:
 		"mine", "forge", "craft", "plant":
 			# Slow lift, brief acceleration into contact and a smaller rebound.
@@ -459,6 +465,73 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		hips = hips.lerp(reach_hips, contact)
 		spine = spine.lerp(reach_spine, contact)
 	return true
+
+
+# Immediate story interactions are short observations. Never conjure a
+# resource model or transfer an item before its server-side award.
+func _inspect_posture(t: float) -> void:
+	var follow := smoothstep(.66, 1.21, t)
+	pick = smoothstep(.08, .51, t) * (1. - smoothstep(1.14, 1.42, t))
+	var bend := pick * (1. - .83 * follow)
+	_ik.elbow = Vector2.ZERO
+	lead = Vector3(-.37, -.31, .16)
+	free = Vector3(-.17, -.44, .12)
+	look = .16
+	opening = .83
+	match _mode:
+		"study_npc":
+			# Nod in greeting, then raise the open palm.
+			spine = Vector3(.25 * bend, -.035, .026)
+			hips = Vector3(-.055, -.038 * bend, -.016)
+			look = .124 * sin(TAU * t)
+			lead = Vector3(-.72, -1.48, .43)
+		"study_flower":
+			spine = Vector3(.84 * pick, .17 * pick, -.08)
+			hips = Vector3(.043, -.413 * pick, .086 * pick)
+			look = .34
+		"study_treasure":
+			spine = Vector3(.55 * bend, -.076, .018)
+			hips = Vector3(.016, -.33 * bend, .088 * bend)
+			look = .22 + .26 * follow
+			opening *= 1. - .78 * follow
+		"study_ore":
+			spine = Vector3(.34 * pick, .19 * sin(t * 16.), .061)
+			hips = Vector3(.04, -.13 * pick, .102 * pick)
+			opening = .06
+		_:
+			spine = Vector3(.27 * pick, .094 * sin(t * 4.), 0.)
+			hips = Vector3(.0, -.145 * pick, .062)
+			look = .19 * pick
+
+
+func _inspect_hands(blend: float) -> void:
+	var t := _elapsed
+	var extent := clampf(_ik.rig.to_local(focus).z, .49, .87)
+	var contact := blend * pick
+	match _mode:
+		"study_npc":
+			var wave := Vector3(.394 + .136 * sin(t * 12.), 1.63, .367)
+			_ik.reach(_ik.right, wave, contact * smoothstep(.38, .71, t))
+		"study_flower":
+			var trace := lerpf(-.28, .095, smoothstep(.44, 1.16, t))
+			_ik.reach(_ik.left, Vector3(trace, .169, extent), contact)
+			_ik.reach(_ik.right, Vector3(.31, .564, .334), contact)
+		"study_treasure":
+			# Trace both hands back toward the face to appraise the find.
+			var raised := smoothstep(.61, 1.15, t)
+			var spot := Vector3.UP * .629 + Vector3.BACK * extent
+			var lifted := spot.lerp(Vector3(.0, 1.256, .428), raised)
+			_ik.reach(_ik.left, lifted + Vector3(-.124, .0, .0), contact)
+			_ik.reach(_ik.right, lifted + Vector3(.217 - .133 * raised, .077, .02), contact)
+		"study_ore":
+			var knock := pow(maxf(0., cos((t - .56) * 16.)), 2.)
+			_ik.reach(_ik.right, Vector3(.087, 1.056, extent - .19 * (1. - knock)), contact)
+			_ik.reach(_ik.left, Vector3(-.26, .883, extent), contact)
+		_:
+			var rise := smoothstep(.54, 1.16, t)
+			var spot := Vector3(.0, .74 + .37 * rise, extent - .13 * rise)
+			_ik.reach(_ik.left, spot + Vector3(-.255, .109, 0.), contact)
+			_ik.reach(_ik.right, spot + Vector3(.14, .0, .0), contact)
 
 
 # Shift around the task, never move the bench, the impact point or the

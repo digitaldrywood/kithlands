@@ -697,6 +697,10 @@ func play_event(hit: Dictionary) -> void:
 		return
 	var source = actors.get(hit.actor)
 	var target = actors.get(hit.target)
+	if hit.kind == "inspect":
+		if source and source.visible and sites.has(hit.target):
+			source.study_object(sites[hit.target])
+		return
 	if hit.kind == "gather":
 		if source and source.visible:
 			source.collect(sites.get(hit.target, {}), bag)

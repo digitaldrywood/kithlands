@@ -427,6 +427,11 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	f.Chapters[d.ID] = i + 1
 	f.dirty = true
 	f.Progress.Message = d.Steps[i][2]
+	// Early solo sites complete immediately or at the end of a trial.
+	// Later chapters already issue their own council and work cues.
+	if !kill && i < councilVisit {
+		f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: "0", Target: d.stepID(i)})
+	}
 	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
 		reward := f.chronicleReward(d)

@@ -342,6 +342,16 @@ func _work_kind(site: Dictionary) -> String:
 	return site.get("kind", "gather")
 
 
+func study_object(site: Dictionary) -> void:
+	_work_origin = goal
+	_work_menu = null
+	var focus := _site_position(site)
+	if site.prop != "npc":
+		# Story objects are set slightly behind the arrival marker.
+		focus.z -= .66
+	bones.job.begin("study_" + site.prop, focus, 1.42)
+
+
 func collect(site: Dictionary, panel: CanvasLayer = null) -> void:
 	_work_menu = panel
 	_work_origin = goal
