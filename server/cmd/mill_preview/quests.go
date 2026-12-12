@@ -20,6 +20,8 @@ type fieldQuests struct {
 	Marks map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Local       bool   `json:"local,omitempty"`
+	StepsDone   int    `json:"steps_done,omitempty"`
 	Companion   string `json:"companion,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`

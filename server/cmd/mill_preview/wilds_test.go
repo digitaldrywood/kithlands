@@ -173,3 +173,39 @@ func TestWildJourney(t *testing.T) {
 		c.fail("return failed")
 	}
 }
+
+func TestJournalDistrict(t *testing.T) {
+	f := fresh(t)
+	check := func(want string, steps int) {
+		t.Helper()
+		var frame fieldFrame
+		f.wildFrame(&frame)
+		found := ""
+		for _, q := range frame.Quests {
+			if q.Local {
+				if found != "" || q.StepsDone != steps {
+					t.Fatalf("unexpected local quest %#v", q)
+				}
+				found = q.ID
+			}
+		}
+		if found != want {
+			t.Fatalf("local objective %q, want %q", found, want)
+		}
+	}
+	check("", 0)
+	use(t, f, "roads")
+	check("brine", 0)
+	use(t, f, "brine_home")
+	check("brine", 1)
+	use(t, f, "brine_down")
+	check("rowan", 0)
+	use(t, f, "rowan_down")
+	check("clinker", 0)
+	use(t, f, "clinker_down")
+	check("rime", 0)
+	use(t, f, "sun_road")
+	check("sunwash", 0)
+	use(t, f, "sun_back")
+	check("", 0)
+}

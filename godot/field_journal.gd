@@ -141,7 +141,7 @@ static func tracked(info: Dictionary) -> Dictionary:
 		for quest in info.quests:
 			if quest.done:
 				continue
-			if id == quest.id:
+			if id == quest.id or (id.is_empty() and quest.get("local", false)):
 				return quest
 			if (
 				pick.is_empty()

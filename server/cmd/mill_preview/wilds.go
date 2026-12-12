@@ -244,6 +244,8 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	for _, r := range regions {
 		i := f.wildStep(r)
 		row := journalEntry{ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", i, len(r.Steps)), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", r.XP, r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
+		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
+		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + r.Steps[i-1].Text
 		}

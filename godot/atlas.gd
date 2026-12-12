@@ -671,6 +671,17 @@ func _route() -> Dictionary:
 
 
 func _titles() -> void:
+	if wide_chart and expedition.get("id") == "wild":
+		var side := -1
+		for sheet in world.wilderness.charts:
+			var point := project(world_point(sheet))
+			var edge := point + Vector2(side * 0.21 * map.size.x, 0)
+			var label := point + Vector2(side * 0.35 * map.size.x, 0)
+			draw_line(point, edge, Color("ecd69099"), 1.4, true)
+			_diamond(edge, 3, GOLD)
+			_caption(label + Vector2.DOWN * 5, sheet.name, 14 if portrait else 16, IVORY)
+			side *= -1
+		return
 	if story:
 		for pin in pins:
 			var current: bool = compass.target_id == pin.site.id
@@ -712,11 +723,6 @@ func _titles() -> void:
 		if not map.has_point(pos):
 			continue
 		var title: String = area.name if area.id != "vault" else "Sunken Vault"
-		if wide_chart and expedition.get("id") == "wild":
-			var local := _district_at(area.z)
-			if area.id != local.get("anchor"):
-				continue
-			title = local.name
 		var pt := 15 if portrait else clampi(roundi(factor * 3), 13, 16)
 		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 9
 		for offset in [-20, 20, -32, 32, -46, 46, 0, -60, 60]:

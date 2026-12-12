@@ -222,7 +222,7 @@ func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
 	if local {
 		frame.Delta = &d
 	}
-	row := journalEntry{ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", t.XP, t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
+	row := journalEntry{Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", t.XP, t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
 	dest := "sun_home"
 	switch {
 	case row.Done:
