@@ -14,6 +14,7 @@ uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform sampler2D leaflets : repeat_enable, filter_linear_mipmap;
 uniform bool canopy;
 uniform int habitat;
+uniform int estuary;
 uniform float wet;
 uniform bool foliage;
 uniform bool timber;
@@ -65,6 +66,20 @@ void fragment(){
 		float foam=max(rim*smoothstep(.39,.78,lace),wash*smoothstep(.53,.75,lace)*.64);
 		float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 		vec3 bed=mix(vec3(.007,.093,.122),vec3(.072,.292,.235),shoal);
+		if(estuary==1){
+			// Shallow, silt-laden millrace with a visible downstream current.
+			bed=mix(vec3(.022,.135,.116), vec3(.18,.24,.128),shoal);
+			float stream=texture(swell,position.xz*vec2(.34,.086)+vec2(.013,TIME*.052)).b;
+			foam+=.2*smoothstep(.63,.87,stream);
+		}else if(estuary==7){
+			// Slow tannin pools beneath the cypress roots.
+			bed=mix(vec3(.009,.054,.064),vec3(.041,.19,.102),shoal);
+			foam*=.39;
+		}else if(estuary==4){
+			// Deep open harbour turning aquamarine at the limestone cliffs.
+			bed=mix(vec3(.014,.062,.156),vec3(.067,.36,.38),shoal);
+			foam=max(foam,smoothstep(.62,.8,lace)*.68);
+		}
 		bed=mix(bed,bed*vec3(1.45,1.04,.83),shoal*lace);
 		ALBEDO=mix(bed*(.61+.46*roll.b+.32*wake.b),vec3(.52,.74,.72),foam);
 		EMISSION=(1.-foam)*vec3(.135,.235,.29)*fresnel;
@@ -220,8 +235,11 @@ void fragment(){
 			float band=texture(geology,uv.yx*.87-vec2(TIME*.017,.025*detail)).a;
 			vec4 sand=texture(swell,position.xz*.13+stain*.041);
 			NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(sand.r-.5,0.,sand.g-.5,0.)).xyz*.64);
-			ALBEDO*=.62+light*.18+sand.b*.43;
-			EMISSION=vec3(.093,.31,.29)*(ray*band+.32*ray+.26*band);
+			float ripple=sin(position.x*4.+position.z*14.+5.*stain+sin(position.x*1.9));
+			float trench=smoothstep(.19,1.95,-UV.y);
+			ALBEDO*=.62+light*.18+sand.b*.43+.12*ripple;
+			ALBEDO=mix(ALBEDO,vec3(.004,.055,.085),trench*.84);
+			EMISSION=vec3(.093,.31,.29)*(ray*band+.32*ray+.26*band)*(1.-trench*.78);
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);
 			ROUGHNESS = mix(.88,.18,ice);

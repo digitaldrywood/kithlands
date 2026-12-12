@@ -1,0 +1,222 @@
+extends "res://wild_carving.gd"
+## Two small, reusable outcrop profiles per homeland. The lower parts are
+## buried into the bank. The upper silhouette changes with the local ecology.
+const SCREE := ["454650", "595c67", "747684"]
+const REEF := ["214965", "246573", "378488"]
+
+
+func carve(id: String, tall: bool) -> Mesh:
+	match id:
+		"rook":
+			_basalts(tall)
+		"brin":
+			_seam(tall)
+		"vara":
+			_ice(tall)
+		"sol":
+			_stack(tall)
+		"fenn":
+			_atoll(tall)
+		"kest":
+			_ridge(tall)
+		"oren":
+			_cypress(tall)
+		"mira":
+			_terrace(tall)
+		"alden":
+			_willow(tall)
+	return finish()
+
+
+func _radial() -> Vector3:
+	return X.rotated(Y, rng.randf() * TAU)
+
+
+func _basalts(tall: bool) -> void:
+	for i in 12:
+		var p := X.rotated(Y, i * 2.4) * sqrt(i) * .47
+		var h := (6.1 if tall else 3.4) * rng.randf_range(.68, 1.19) * (1. - i * .056)
+		var stone := ["251a25", "382434", "4e3037", "763e3b"]
+		crag(p, Vector3(.54, h, .56), stone, 6, .79)
+		if i % 3 == 1:
+			crag(p + Y * h * .58, Vector3(.5, .081, .49), ["d65020", "ff9030"], 6, .93)
+	for i in 4:
+		crag(_radial() * 1.62, Vector3(.47, .92, .59), ["65503a", "b0792c", "c6914a"], 5)
+
+
+func _seam(tall: bool) -> void:
+	var ore := ["284968", "307687", "62aeb6", "9ef1f2"]
+	for i in 5:
+		var p := X * (i - 2) * .68 + Z * rng.randf_range(-.3, .3)
+		var h := (7.2 if tall else 3.6) * (1. - .16 * absi(i - 2)) * rng.randf_range(.68, 1.)
+		crag(p, Vector3(.82, h, .91), SCREE, 6, .38)
+		for flank in [-1., 1.]:
+			var vein := p + Vector3(.24, h * .31, .74 * flank)
+			beam(vein - X * .75 - Y * .25, vein + X * .31, .075, "ae7949", .044, 4)
+			crag(vein, Vector3(.25, h * .32, .26), ore, 5, .19)
+			crag(vein + X * .27 + Z * .1, Vector3(.21, h * .18, .19), ore, 5, .17)
+
+
+func _ice(tall: bool) -> void:
+	for i in 9:
+		var p := _radial() * rng.randf_range(.33, 1.35)
+		var h := rng.randf_range(2.8, 6.9) * (1. if tall else .68)
+		var top := p + Vector3(.13 * h, h, .079 * h)
+		var start := _points.size()
+		crag(p, Vector3(.91, h, .68), ["365878", "5280a6", "6facc4", "8edaf1", "c1e9fa"], 5, .36)
+		for j in range(start, _points.size()):
+			_points[j] += Vector3(.13, 0, .079) * _points[j].y
+		crag(top - Y * .14, Vector3(.41, .34, .36), ["c0d4eb", "f4fdff"], 6, .58)
+	for i in 3:
+		crag(_radial() * 1.25, Vector3(1.06, 1.33, .78), ["799dbe", "99b9d2", "cedceb", "f4ffff"])
+
+
+func _stack(tall: bool) -> void:
+	var chalk := ["857363", "aa896b", "bb9b78", "e5c590"]
+	for side in [-1., 1.]:
+		var p: Vector3 = X * side * 1.26
+		var h := 3.1 if tall else rng.randf_range(1.4, 3.7)
+		crag(p, Vector3(1.08, h, .98), chalk, 8, .69)
+		for i in 3:
+			crag(
+				p + Y * (.77 + i * .55),
+				Vector3(1.04 - i * .073, .11, .94 - i * .037),
+				["927256", "c09b75"],
+				7,
+				.89
+			)
+		if not tall:
+			crag(p + Y * (h - .32), Vector3(.9, 1.49, .77), chalk, 6)
+	if tall:
+		# A sea arch eroded through the soft limestone.
+		for i in 6:
+			var p := X * (i - 2.5) * .52
+			var v := absf(p.x)
+			crag(p + Y * (3.55 - v * .69), Vector3(.61, 2.14 - v * .28, .84), chalk, 7, .78)
+		crag(Y * 5.19, Vector3(1.2, .6, .81), ["998452", "a2a957", "d6cd77"], 8)
+		beam(Vector3(.25, 5.45, 0), Vector3(.25, 6.9, 0), .064, "534532")
+		quad(
+			Vector3(.25, 6.88, 0),
+			Vector3(1.17, 6.53, .1),
+			Vector3(.25, 6.39, 0),
+			Vector3(.25, 6.88, 0),
+			"ae492c"
+		)
+
+
+func _atoll(tall: bool) -> void:
+	var h := 4.05 if tall else 2.43
+	crag(Vector3.ZERO, Vector3(1.63, h, 1.48), REEF, 8, .48)
+	for i in 7:
+		var n := X.rotated(Y, 2.4 * i)
+		var p := n * rng.randf_range(.82, 1.2) + Y * (.38 + h * .106 * i)
+		var palette := (
+			["935165", "c76666", "ed8967", "ffc479"] if i % 2 else ["86467e", "a65699", "ed90c2"]
+		)
+		for j in 3:
+			var petal := p + n.rotated(Y, j * .84 - .81) * .44 + Y * j * .23
+			crag(petal, Vector3(.67, .095, .59), palette, 9, .95)
+			crag(petal - Y * .27, Vector3(.24, .31, .21), REEF, 5, 2.1)
+	for i in 5:
+		var s := _radial() * .51 + Y * (h - .13)
+		var tip := s + Y * rng.randf_range(.69, 1.94) + _radial() * .36
+		beam(s, tip, .19, "955178", .105, 5)
+		for j in 4:
+			var a := s.lerp(tip, .42 + j * .16)
+			var b := a + _radial() * .28 + Y * .15
+			beam(a, b, .078, "d96686", .062, 5)
+			beam(b, b + Y * rng.randf_range(.15, .51), .081, "f1a277", .037, 5)
+
+
+func _ridge(tall: bool) -> void:
+	var granite := ["484746", "5f615a", "787268", "888571"]
+	for i in 4:
+		crag(_radial() * .81, Vector3(1.17, 1.33 + i * .51, 1.25), granite, 6, .43)
+	for j in 2 if tall else 1:
+		var base := Vector3(-.42 + j * .91, 1., .09)
+		var h := 5.79 if j == 0 and tall else 3.84
+		var tip := base + Vector3(.78, h, .16)
+		beam(base, tip, .26, "574130", .075)
+		for i in 7:
+			var whorl := base.lerp(tip, .4 + i * .091)
+			var radius := 1.41 - i * .14
+			for k in 5:
+				var axis := X.rotated(Y, k * 1.256 + i * .51)
+				var b := whorl + axis * radius + X * .34 + Y * rng.randf_range(-.3, .07)
+				var crown := whorl + Y * .67
+				var green: String = ["294032", "355039", "47603d", "627a45"][i / 2]
+				quad(
+					crown,
+					b + axis.cross(Y) * radius * .48,
+					b - Y * .14,
+					b - axis.cross(Y) * radius * .48,
+					green
+				)
+				quad(b + Y * .25, whorl, b + axis.cross(Y) * .28, b - Y * .16, green)
+
+
+func _crown(p: Vector3, w: float, palette: Array) -> void:
+	for j in 4:
+		var a := p + _radial() * w * .48 + Y * rng.randf_range(-.18, .18)
+		crag(a, Vector3(.74, .53, .74) * w, palette, 6, .54)
+
+
+func _trail(p: Vector3, h: float, color: String) -> void:
+	var w := _radial() * .072
+	var a := p
+	for i in 5:
+		var b := a - Y * h * .2 + _radial() * .093
+		quad(a - w, a + w, b + w * .82, b - w * .82, color)
+		a = b
+		w = w.rotated(Y, .65) * .84
+
+
+func _willow(tall: bool) -> void:
+	crag(Vector3.ZERO, Vector3(1.91, 1., 1.37), ["655344", "897153", "839244"])
+	var elbow := Vector3(-.37, 2.36 if tall else 1.58, .26)
+	beam(Y * .37, elbow, .46, "51432d", .26)
+	for i in 6:
+		var n := X.rotated(Y, i * 2.4)
+		var top := elbow + n * 1.41 + Y * rng.randf_range(.58, 1.62)
+		beam(elbow - Y * .27, top, .21, "6a4b31", .08)
+		_crown(top, 1.22, ["515732", "7f8439", "9f9c45", "b6aa51"])
+		for j in 8:
+			_trail(
+				top + _radial() * 1.08 + Y * .17,
+				rng.randf_range(1.11, 2.73),
+				"89953f" if j % 2 else "b1b454"
+			)
+
+
+func _cypress(tall: bool) -> void:
+	var h := 6.38 if tall else 4.13
+	var joint := Y * h * .44
+	beam(Y * .48, joint, .94, "534531", .55, 9)
+	beam(joint, joint + Vector3(.48, h * .48, 0), .56, "564031", .23, 9)
+	for i in 8:
+		var n := X.rotated(Y, TAU * i / 8.)
+		var knuckle := n * 1.27 + Y * rng.randf_range(.76, 1.38)
+		beam(joint - Y * .52, knuckle, .43, "483529", .27)
+		beam(knuckle, n * 1.89 - Y * .17, .28, "584736", .21)
+		var tip := Y * h + n * 1.55 + Y * rng.randf_range(-.42, .39)
+		beam(joint + Y * .93, tip, .26, "614736", .115)
+		_crown(tip, 1.03, ["193f30", "27533c", "407049", "55773d"])
+		for j in 3:
+			_trail(tip + _radial() * .72, rng.randf_range(1.1, 3.68), "6e8b51")
+		crag(n * .64 + Y * 1.42, Vector3(.39, .11, .29), ["2d856b", "9ada87", "a4ffcc"], 6, .86)
+
+
+func _terrace(tall: bool) -> void:
+	var h := 3.2 if tall else 1.81
+	var stone := ["887060", "aa8a72", "bd9d7c", "d4b88f"]
+	crag(Vector3.ZERO, Vector3(1.86, h, 1.33), stone, 8, .67)
+	for i in 3:
+		var p := Y * (h - .26) + X * (i - 1) * .93
+		var top := p + X * (i - 1) * .51 + Y * rng.randf_range(.78, 2.64)
+		beam(p - Y * .53, top, .19, "765449", .08)
+		for j in 2:
+			var blossom := top + Z * (j - .5) * 1.13
+			beam(top - Y * .34, blossom, .088, "835049", .04)
+			_crown(blossom, 1.07, ["a94c69", "d45f83", "e8889c", "ffb5ae"])
+			for k in 5:
+				_trail(blossom + _radial() * .94, rng.randf_range(.58, 1.31), "db7896")

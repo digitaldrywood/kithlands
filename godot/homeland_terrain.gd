@@ -42,8 +42,19 @@ static func build(
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
 	var triangles := PackedInt32Array()
-	var upland: float = {"brin": 7.1, "vara": 5.4, "kest": 4.7, "fenn": 2.2, "mira": 3.6}.get(
-		id, 0.
+	var upland: float = (
+		{
+			"brin": 10.1,
+			"vara": 9.4,
+			"kest": 9.7,
+			"fenn": 13.6,
+			"mira": 7.6,
+			"alden": 5.4,
+			"oren": 6.8,
+			"sol": 4.9,
+			"rook": 10.8
+		}
+		. get(id, 0.)
 	)
 	# Cull whole rows before rasterising the many small, angled trail segments.
 	# Upland silhouettes extend 25 m beyond the walkable bank.
@@ -54,10 +65,7 @@ static func build(
 		var nearby: Array = []
 		for room in chapter.rooms:
 			var rect: Rect2 = room.rect
-			if (
-				absf(rect.get_center().y - focus.y - z)
-				<= rect.size.y * .5 + (25. if upland > 0. else 7.)
-			):
+			if absf(rect.get_center().y - focus.y - z) <= rect.size.y * .5 + 25.:
 				nearby.append(room)
 		for i in N:
 			var p := focus + Vector2(_outer(i - 46), z)
@@ -96,13 +104,28 @@ static func build(
 			var h := rise - 0.018
 			if water:
 				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * (0.66 + rise)
-			elif bank > 8.:
+			elif bank > 1.65:
+				# Sea trenches, flower terraces and weathered glacial hollows
+				# taper to zero before the four corners of a walkable metre.
+				var drift := cos(p.x * .93 + p.y * .37) * sin(p.y * .71 - p.x * .31)
+				var coast := smoothstep(1.65, 5.8, bank)
+				if id == "fenn":
+					h -= coast * (1.76 + .65 * drift + .42 * wave)
+				elif id == "mira":
+					h += coast * (.28 + sin(p.y * 1.17) * .12 + .53 * wave)
+				elif id == "vara":
+					h += coast * (.81 + drift * .76 + wave * .43)
+				elif id == "brin":
+					h += coast * floorf(1.68 + drift + wave * .84) * .59
+				elif id == "kest":
+					h += coast * (.92 + drift * .64 - wave * .93)
+			if bank > 8.:
 				# Grade only the distant wilderness. Every lane, room and
 				# building keeps the same server-authoritative level floor.
 				var ridge := (
 					.61 + .19 * sin(p.x * .19 + p.y * .28) + .16 * cos(p.y * .31 - p.x * .09)
 				)
-				h += upland * smoothstep(8., 25., bank) * (ridge + wave * .065)
+				h += upland * smoothstep(8., 25., bank) * (ridge + wave * .11)
 			var mix := clampf(2.24 - path + wave * 0.51 + region.rng.randf_range(-0.42, 0.42), 0, 1)
 			var tint := soil.lerp(road, mix)
 			var value := clampf(
@@ -179,34 +202,15 @@ static func build(
 		surface.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 		lake.mesh = surface
 		lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lake.material_override = region.materials.Lava if id == "rook" else region.materials.Pool
+		var water_surface: ShaderMaterial = (
+			region.materials.Lava if id == "rook" else region.materials.Pool
+		)
+		if water_surface and id != "rook":
+			water_surface = water_surface.duplicate()
+			water_surface.set_shader_parameter("estuary", region.FLOOR[id])
+		lake.material_override = water_surface
 		region._scenery(lake)
 
-	# Break up long views from the perimeter houses. Use only the
-	# active biome's meshes and avoid shifting the settlement RNG.
-	var fringe := RandomNumberGenerator.new()
-	fringe.seed = id.hash() + 217
-	for side in 4:
-		for i in 24:
-			var p := (
-				focus
-				+ (
-					Vector2(
-						fringe.randf_range(-2., 2.) + float(i) * 4. - 46.,
-						fringe.randf_range(48.6, 52.2) + (31.0 if side % 2 == 0 else 0.)
-					)
-					. rotated(side * PI / 2.)
-				)
-			)
-			var tree: String = region.BIOMES[id][5]
-			region.place(
-				tree,
-				p.x,
-				p.y,
-				fringe.randf_range(.82, 1.81),
-				fringe.randf() * TAU,
-				-.62 if water else height_at(p - focus, shore) - .048
-			)
 	return shore
 
 

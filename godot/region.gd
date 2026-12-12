@@ -702,6 +702,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		else:
 			neighborhood(id, room, rooms, building)
 	footing.dressing = null
+	preload("res://homeland_shelves.gd").build(self, id, chapter, shore, building)
 	for i in range(-21, 22):
 		for j in _outposts.rows:
 			var p := (
@@ -734,9 +735,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			for other in building:
 				if p.distance_to(other) < 3.14:
 					blocked = true
-			if blocked:
+			if blocked or (dist > 5.2 and n < .86):
 				continue
-			# Keep the span visible beneath the canopy at normal camera height.
 			if id in TRADES.BANKS:
 				if dist > 2.32 and n > 0.854:
 					place(TRADES.BANKS[id], p.x, p.y, k, a, -.088 if water else floor_y - .07)
