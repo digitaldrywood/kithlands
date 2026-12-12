@@ -406,7 +406,7 @@ func _include(record: Dictionary) -> bool:
 		"shop":
 			if category in [1, 2]:
 				return (
-					not record.get("owner_id")
+					not (record.get("serve") or record.get("owner_id"))
 					and not record.get("pack_id")
 					and not record.equipped
 					and (category == 1 or record.id in _array("surplus"))
@@ -966,7 +966,10 @@ func _detail(e: Dictionary) -> void:
 				lines.append(e.description)
 			if e.get("slot"):
 				equipment.bag_summary(self, e, lines)
-			if page == "shop":
+			if e.get("serve"):
+				var caption := "In combat" if state.combat else "Serve to party"
+				_action(e.serve, caption, not state.combat)
+			elif page == "shop":
 				Exchange.trade(self, e, lines)
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")

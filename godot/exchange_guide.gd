@@ -146,8 +146,12 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.station != bag.state.get("station", ""):
 		lines.append("Visit %s to make this recipe." % e.station_name)
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
+	if e.get("provision"):
+		caption = "Pack meal"
 	if not e.can_make:
 		caption = "Missing supplies" if not e.get("stocked") else "Check level and station"
+		if e.get("full"):
+			caption = "Meal packed"
 		if bag.state.combat:
 			caption = "In combat"
 	bag._action("make:" + e.id, caption, e.can_make)

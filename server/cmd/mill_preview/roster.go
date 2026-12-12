@@ -664,6 +664,9 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 	if s.Trades == nil {
 		s.Trades = map[string]int{}
 	}
+	if s.PackedMeal != "" && !f.economy.Provisions[s.PackedMeal].Provision {
+		return errors.New("unknown packed meal")
+	}
 	if s.Buffs == nil {
 		s.Buffs = map[string]float64{}
 	}

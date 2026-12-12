@@ -114,6 +114,12 @@ func TestFieldRecipes(t *testing.T) {
 		if f.Trades[r.Profession] <= before {
 			t.Fatal("recipe failed", r.ID, f.Progress.Message)
 		}
+		if r.Provision {
+			if f.PackedMeal != r.ID || f.Buffs[r.Output] > f.Elapsed {
+				t.Fatal("meal must remain packed until served", r.ID)
+			}
+			pulse(f, fieldCommand{Action: "serve:" + r.ID})
+		}
 		if _, ok := f.economy.Effects[r.Output]; ok && f.Buffs[r.Output] <= f.Elapsed {
 			t.Fatal("missing boon", r.ID)
 		}

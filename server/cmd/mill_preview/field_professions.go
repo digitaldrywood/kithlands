@@ -97,11 +97,18 @@ func (f *fieldSession) initProfessions(dir string) error {
 			}
 		}
 	}
+	e.Provisions = map[string]fieldRecipe{}
 	for _, r := range b.Recipes {
 		if r.ID == "" || r.Level < 1 || r.Quality < 0 || r.Quality >= len(e.Rarities) || slices.ContainsFunc(e.Recipes, func(earlier fieldRecipe) bool { return earlier.ID == r.ID }) {
 			return fmt.Errorf("invalid artisan recipe %s", r.ID)
 		}
 		_, boon := b.Effects[r.Output]
+		if r.Provision {
+			if !boon || slices.ContainsFunc(b.Recipes, func(other fieldRecipe) bool { return other.ID != r.ID && other.Output == r.Output }) {
+				return fmt.Errorf("invalid travel provision %s", r.ID)
+			}
+			e.Provisions[r.ID] = r
+		}
 		gear := slices.ContainsFunc(e.Equipment, func(g fieldItem) bool { return g.ID == r.Output })
 		if !boon && !gear && f.material(r.Output).ID == "" {
 			return fmt.Errorf("unknown output %s", r.Output)

@@ -44,11 +44,17 @@
     {"id":"sealhide","name":"Sealed hide","icon":"armor","value":16,"description":"River hide brushed with root gold. Used in expedition cloaks.","rarity":"epic"}
   ],
   "effects": {
+    "Hearth loaf": {"armor":8,"duration":210},
+    "Salt pike": {"power":8,"duration":210},
+    "Orchard cordial": {"mana":4,"armor":2,"duration":180},
     "Amber roast": {"power":3,"armor":3,"mana":1,"duration":180},
     "Nightgarden": {"power":5,"armor":3,"mana":3,"duration":260},
     "Sunrise platter": {"power":5,"armor":7,"duration":270}
   },
   "recipes": [
+    {"id":"road_loaf","name":"Hearth loaf","provision":true,"output":"Hearth loaf","station":"cook","profession":"Cooking","level":4,"needs":{"pumpkin":1,"rootgold":1,"sage":1}},
+    {"id":"road_pike","name":"Salt pike","provision":true,"output":"Salt pike","station":"cook","profession":"Cooking","level":6,"needs":{"pike":1,"honey":1,"deepamber":1}},
+    {"id":"road_cordial","name":"Orchard cordial","provision":true,"output":"Orchard cordial","station":"cook","profession":"Cooking","level":8,"needs":{"dewheart":1,"honey":1,"blueoil":1}},
     {"id":"weircloth","name":"Weave weir brocade","output":"weircloth","station":"craft","profession":"Weaving","level":1,"needs":{"opalscale":1,"rootgold":1,"flax":1},"description":"Release a prized fish for scales. Irrigate flax for root gold. Work the two together at the bench."},
     {"id":"brocade_guard","name":"Weirguard braid","output":"weirguard_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Knot brocade around a tank’s ring. Epic or better."},
     {"id":"brocade_arrow","name":"Ashwing braid","output":"ashwing_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Bind an attacker’s ring with brocade. Epic or better."},

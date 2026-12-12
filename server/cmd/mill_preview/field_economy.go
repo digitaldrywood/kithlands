@@ -13,6 +13,7 @@ import (
 )
 
 type fieldItem struct {
+	Serve    string    `json:"serve,omitempty"`
 	Relic    string    `json:"relic,omitempty"`
 	Design   string    `json:"design,omitempty"`
 	Lot      *guildLot `json:"lot,omitempty"`
@@ -47,6 +48,8 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	Provision    bool         `json:"provision,omitempty"`
+	Full         bool         `json:"full,omitempty"`
 	Trophy       string       `json:"trophy,omitempty"`
 	Hunting      bool         `json:"hunting,omitempty"`
 	Quarry       string       `json:"quarry,omitempty"`
@@ -80,8 +83,9 @@ type profession struct {
 }
 
 type fieldBank struct {
-	Hunting  map[string]int `json:"hunting,omitempty"`
-	Portable kitLedger      `json:"portable,omitzero"`
+	PackedMeal string         `json:"packed_meal,omitempty"`
+	Hunting    map[string]int `json:"hunting,omitempty"`
+	Portable   kitLedger      `json:"portable,omitzero"`
 
 	Prospecting seamLedger          `json:"prospecting,omitzero"`
 	FarmTurn    int                 `json:"farm_turn,omitempty"`
@@ -193,6 +197,7 @@ type economyRules struct {
 	Recipes               []fieldRecipe
 	Rework                reworkRules
 	Affixes               []itemAffix
+	Provisions            map[string]fieldRecipe
 	Effects               map[string]recipeEffect
 }
 
@@ -285,7 +290,7 @@ func (f *fieldSession) material(id string) fieldItem {
 }
 func (f *fieldSession) tradeLevel(name string) int { return 1 + f.Trades[name]/5 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	return (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+	return (!r.Provision || f.PackedMeal == "") && (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
 }
 func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
@@ -322,6 +327,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
 	v.Rework = f.reworkChoices(v.Station, v.Combat)
+	f.packedMealCard(v)
 	market := f.economy.Exchange.Markets[vendor]
 	f.exchangeFrame(v, vendor)
 	v.Seals = f.Marks["seals"]
@@ -418,6 +424,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if effect, ok := f.economy.Effects[r.Output]; ok {
 			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
 			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
+		}
+		if r.Provision {
+			r.Full = f.PackedMeal != ""
+			r.Description = "Pack for later · Serve from Satchel. " + r.Description
+			if r.Full {
+				r.Description += " Already carrying " + f.economy.Provisions[f.PackedMeal].Name + "."
+			}
 		}
 		if n := f.cargoYield(r); n > 1 {
 			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
@@ -546,6 +559,8 @@ func (f *fieldSession) commerce(command string) {
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "serve":
+		f.serveMeal(id)
 	case "rework":
 		f.reworkGear(id, station)
 	case "workkit":
@@ -710,7 +725,10 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 				f.Mana[i] = 100
 			}
 		default:
-			if effect, ok := f.economy.Effects[r.Output]; ok {
+			if r.Provision {
+				f.PackedMeal = r.ID
+				s.Message = "Packed " + r.Name + " · Serve from Satchel between fights."
+			} else if effect, ok := f.economy.Effects[r.Output]; ok {
 				f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
 			} else if m := f.material(r.Output); m.ID != "" {
 				n := f.cargoYield(r)

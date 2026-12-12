@@ -79,6 +79,8 @@ func _label(l: Label, pt: int, tint: Color) -> void:
 
 
 func _carry_status(e: Dictionary) -> String:
+	if e.get("serve"):
+		return "Travel meal   ·   Serve to party"
 	if e.has("pack_id"):
 		return "%s’s pack    ·    %s" % [e.owner_name, str(e.slot).capitalize()]
 	if e.slot:
