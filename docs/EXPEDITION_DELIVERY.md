@@ -22,8 +22,10 @@ This local test build on `codex/old-mill-3d` includes companion targeting, caree
 - Earlier short three-hero samples reached 113.4 fps Metal and 54.3 fps Chrome. [Frame and startup measurements](EXPEDITION_RENDER_AUDIT.md) cover specific scenes. Cold browser startup under load and Android emulation remain slow. A physical tablet and sustained frame pacing are unverified.
 - [Campaign results](SUPPORT_AND_HYBRID.md) include a 289-encounter Normal run without a down. [Stormbreak](STORMBREAK.md) rewarded spreading and evading with 27 clears in 27 tests versus 18 in column. These are simulated runs. Normal may be too forgiving for an experienced player.
 - The new Mac package passed signature verification and the two benchmark tours (local counterweight-1797101495437 captures). The [boss combat proof](proofs/expedition-party/README.md) includes keyboard and touch-emulated handoffs. A repeat on the updated browser export passed with the surviving Ink moth correctly named in client/tmp/party-battle-Digo5k/normal.jpg.
-- The full Go suite passed before the targeting update (461.966 s for mill_preview). The client passed 880 tests and the production build. Browser tests for profile editing, save recovery and handoffs are documented in the party guide.
+- The full Go suite passed with the final target selection and Ninth Lock fixture (431.939 s for mill_preview, client/tmp/counterweight-1797101495437-suite.log). The earlier suite had caught a work-in-progress test that still pointed to the quarry. Data validation and balance simulation passed in client/tmp/surge-1797101106944-gate.log. The client passed 880 tests and the production build. Browser tests for profile editing, save recovery and handoffs are documented in the party guide.
 - Next priorities are reducing cold WebGL stalls, testing sustained play on hardware, checking how often experienced players need to intervene on Normal and improving close-up faces and clothing movement. See the [open acceptance checklist](EXPEDITION_GOAL.md).
+
+The later [floating number clearance](proofs/expedition-party/README.md) and [Alden head study](EXPEDITION_CHARACTER_REVIEW.md) are committed after the playable packages.
 
 ## Reproduction
 
