@@ -308,8 +308,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			v.Shop = append(v.Shop, m)
 		}
 	}
+	bills := gearBills{}
 	for _, g := range f.Equipment {
-		g.GearDetails = f.describeGear(g, v, counts)
+		g.GearDetails = f.describeGear(g, v, counts, bills)
 		if g.OwnerID == "" {
 			g.Requirement = f.requirement(g)
 		}

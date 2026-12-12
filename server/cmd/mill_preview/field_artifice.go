@@ -188,8 +188,23 @@ func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
 	return 1 + max(0, slices.Index(f.economy.Rarities, g.Rarity))/2, ""
 }
 
-func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int) *GearDetails {
-	info := &GearDetails{}
+// Bills depend on treatment state and the current snapshot's station,
+// wallet and profession. Never reuse them after a purchase or a move.
+type treatmentState struct {
+	upgrade         int
+	socket, enchant bool
+}
+type gearBills map[treatmentState]GearDetails
+
+func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int, bills gearBills) *GearDetails {
+	key := treatmentState{g.Upgrade, g.Gem != "", g.Enchant != ""}
+	info, found := bills[key]
+	if !found {
+		info.UpgradeHint, info.UpgradeBlocked = f.quote(g, "upgrade", v.Station, v.Combat)
+		info.SocketHint, info.SocketBlocked = f.quote(g, "socket", v.Station, v.Combat)
+		info.EnchantHint, info.EnchantBlocked = f.quote(g, "enchant", v.Station, v.Combat)
+		bills[key] = info
+	}
 	if g.PackID != "" {
 		info.OwnerName = f.hero(g.PackID).Name
 	}
@@ -207,16 +222,13 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		}
 		info.SetSummary = strings.Join(parts, " · ")
 	}
-	info.UpgradeHint, info.UpgradeBlocked = f.quote(g, "upgrade", v.Station, v.Combat)
-	info.SocketHint, info.SocketBlocked = f.quote(g, "socket", v.Station, v.Combat)
-	info.EnchantHint, info.EnchantBlocked = f.quote(g, "enchant", v.Station, v.Combat)
 	n, reason := f.salvage(g, v.Combat)
 	info.SalvageBlocked = reason
 	info.SalvageHint = fmt.Sprintf("Destroy for %d %s", n, f.material(f.economy.Artifice.Salvage).Name)
 	if reason != "" {
 		info.SalvageHint = reason
 	}
-	return info
+	return &info
 }
 
 func (f *fieldSession) improve(action, id, station string) {

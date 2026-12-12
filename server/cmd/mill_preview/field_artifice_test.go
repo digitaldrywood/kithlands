@@ -211,3 +211,31 @@ func TestWorkbenchAlternativesAndStaleOrder(t *testing.T) {
 		t.Fatal("bench treatments not restored")
 	}
 }
+
+func TestGearBillsMatchIndividualQuotes(t *testing.T) {
+	f := fresh(t)
+	for _, station := range append([]string{""}, f.economy.Artifice.Stations...) {
+		for _, combat := range []bool{false, true} {
+			v := fieldFrame{}
+			v.Combat, v.Station = combat, station
+			bills := gearBills{}
+			for n, base := range f.economy.Equipment {
+				g := base
+				g.Upgrade = n % (len(f.economy.Artifice.Upgrades) + 1)
+				if n%3 == 0 {
+					g.Gem = "filled"
+				}
+				if n%5 == 0 {
+					g.Enchant = "filled"
+				}
+				if n%7 == 0 {
+					g.PackID = "alden"
+				}
+				got := f.describeGear(g, &v, nil, bills)
+				if want := f.describeGear(g, &v, nil, gearBills{}); *got != *want {
+					t.Fatalf("shared bill changed %s at %s", g.ID, station)
+				}
+			}
+		}
+	}
+}

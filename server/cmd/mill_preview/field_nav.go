@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"slices"
+	"sort"
 )
 
 // World rectangles describe legal agent centers (the art author has already
@@ -129,10 +130,11 @@ func (m navMesh) clear(a, b point) bool {
 	span := b.sub(a)
 	at := 0.0
 	last := -1
-	for i, c := range m {
-		if c.hi.X < a.X {
-			continue
-		}
+	// makeMesh emits strips in ascending X. Start at the first
+	// touching strip, preserving absolute indexes for portal checks.
+	first := sort.Search(len(m), func(i int) bool { return m[i].hi.X >= a.X })
+	for i := first; i < len(m); i++ {
+		c := m[i]
 		if c.lo.X > b.X {
 			break
 		}
