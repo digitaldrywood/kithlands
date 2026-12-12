@@ -1,0 +1,79 @@
+extends SceneTree
+## Run with STUDIO_OUT and a display to save the ten-family target plate.
+const HUD := preload("res://field_hud.gd")
+const FOCUS := preload("res://battle_focus.gd")
+const ART := preload("res://quarry_portrait.gd")
+var hud := HUD.new()
+var names := {}
+var count := 0
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func field(id: String) -> Dictionary:
+	var path := ProjectSettings.globalize_path("res://../shared/field_%s.json" % id)
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+func record(model: String, title: String) -> void:
+	assert(model in ART.FAMILIES, model)
+	if title.length() > str(names.get(model, "")).length():
+		names[model] = title
+	count += 1
+
+
+func run() -> void:
+	for source in ["combat", "wilderness", "sunwash", "ninth_lock", "reckoning"]:
+		var foes: Dictionary = field(source).foes
+		for kind in foes:
+			record(foes[kind].get("model", kind), foes[kind].name)
+	var keeper: Dictionary = field("crossing").tale.keeper
+	record(keeper.model, keeper.name)
+	for story in field("origins").stories:
+		if story.has("habitat"):
+			record(story.habitat.model, field("chronicles")[story.id].guard)
+	assert(names.size() == ART.FAMILIES.size())
+	var stage := SubViewport.new()
+	stage.size = Vector2i(832, 640)
+	root.add_child(stage)
+	stage.add_child(hud)
+	hud.set_process(false)
+	# Only the target plaque is under test. World reticles need 3D actors.
+	for child in hud.get_children():
+		if child.get_script() == preload("res://field_reticle.gd"):
+			child.free()
+	hud.sheet.draw.disconnect(hud._paint)
+	hud.sheet.draw.connect(plate)
+	hud.sheet.size = stage.size
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	hud.sheet.queue_redraw()
+	await process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var out := OS.get_environment("STUDIO_OUT")
+		if out:
+			var err := stage.get_texture().get_image().save_png(out.path_join("plate.png"))
+			assert(err == OK)
+	print("Matched %d enemy records to %d target families" % [count, names.size()])
+	quit()
+
+
+func plate() -> void:
+	for i in ART.FAMILIES.size():
+		var model: String = ART.FAMILIES[i]
+		hud.foe = {
+			"kind": model, "name": names[model], "level": 12, "phase": 1 + i % 2,
+			"hp": 654, "max_hp": 1200, "status": "Attacking", "cast": ""
+		}
+		hud.info = {"focus": {"distance": 2., "reach": 3., "clear": true, "closing": false}}
+		hud.info.focus.elite = i % 2 == 0
+		if i > 5:
+			hud.info.focus.distance = 19.8
+			hud.info.focus.closing = i > 7
+			hud.info.focus.clear = i != 6
+		hud.touch = i % 2 == 1
+		FOCUS.layout(hud, 36 + (i % 2) * 416, 26 + floori(i / 2.) * 126)
+		assert(not hud.target.get_rect().intersects(hud.pursue.get_rect()))
+		FOCUS.draw(hud)

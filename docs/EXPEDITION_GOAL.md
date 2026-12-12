@@ -522,7 +522,7 @@ Improve:
 - [ ] HUD
 - [ ] Action bars
 - [x] Party frames
-- [ ] Target frames
+- [x] [Target frames](proofs/expedition-targets/README.md)
 - [ ] Inventory
 - [x] Equipment inspection
 - [ ] Talent selection

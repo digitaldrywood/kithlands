@@ -83,6 +83,7 @@ try {
       active: rook.tactic.active,
       priority: rook.priority,
       focus: f.target,
+      elite: f.focus?.elite ?? false,
       objective: f.quests?.find((q) => q.id === "ninth_lock")?.objective,
       hp: f.party.map((h) => h.hp),
       foes: f.enemies
@@ -97,6 +98,7 @@ try {
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
+      last.focus !== entry.focus ||
       last.active !== entry.active
     ) {
       trace.push(entry);
@@ -149,29 +151,48 @@ try {
     .locator("#arrival")
     .waitFor({ state: "detached", timeout: 120000 });
   await waitFor((f) => f.active === "boss" && f.leader === 0);
-  await lead(2);
-  await shot("healer");
-  await lead(0);
-  await strike(0, "lock_captain", "boss");
-  await lead(1);
-  await shot("direct");
-  await strike(1, "lock_scribe", "boss");
-  await lead(0);
-  await shot("resumed");
-  await strike(0, "lock_captain", "boss");
-  const finished = await waitFor(
-    (f) =>
-      f.active === "normal" &&
-      f.foes.some(([id, hp]) => id === "lock_captain" && hp === 0) &&
-      f.foes.some(([id, hp]) => id === "lock_scribe" && hp > 0),
-  );
-  assert.equal(finished.objective, "Defeat Ink moth");
-  await shot("normal");
-  await strike(0, "lock_scribe", "normal");
-  assert.deepEqual(errors, []);
-  console.log(
-    "PASS · Rook followed Boss, direct control, Boss again, then Normal",
-  );
+  if (process.argv.includes("--cycle")) {
+    const select = async (id) => {
+      if (portrait) await page.touchscreen.tap(510, 35);
+      else await page.keyboard.press("Tab");
+      const next = await waitFor((f) => f.focus === id);
+      assert.equal(next.leader, 0);
+      assert.equal(next.elite, id === "lock_captain");
+      assert.equal(next.active, "boss");
+      await page.waitForTimeout(180);
+      await shot(id);
+    };
+    await select("lock_captain");
+    await select("lock_scribe");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Changed enemy focus twice without changing party control",
+    );
+  } else {
+    await lead(2);
+    await shot("healer");
+    await lead(0);
+    await strike(0, "lock_captain", "boss");
+    await lead(1);
+    await shot("direct");
+    await strike(1, "lock_scribe", "boss");
+    await lead(0);
+    await shot("resumed");
+    await strike(0, "lock_captain", "boss");
+    const finished = await waitFor(
+      (f) =>
+        f.active === "normal" &&
+        f.foes.some(([id, hp]) => id === "lock_captain" && hp === 0) &&
+        f.foes.some(([id, hp]) => id === "lock_scribe" && hp > 0),
+    );
+    assert.equal(finished.objective, "Defeat Ink moth");
+    await shot("normal");
+    await strike(0, "lock_scribe", "normal");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Rook followed Boss, direct control, Boss again, then Normal",
+    );
+  }
 } catch (error) {
   if (page)
     await page.screenshot({ path: join(dir, "failure.png") }).catch(() => {});

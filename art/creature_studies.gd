@@ -56,6 +56,12 @@ func run() -> void:
 	floor_mesh.material_override = stone
 	stage.add_child(floor_mesh)
 	floor_mesh.basis.z.y = grade
+	if OS.has_environment("STUDIO_TARGETS"):
+		floor_mesh.hide()
+		stage.transparent_bg = true
+		await targets(out)
+		quit()
+		return
 	if OS.has_environment("STUDIO_LINEUP"):
 		await lineup(out, floor_mesh)
 		quit()
@@ -252,3 +258,63 @@ func capture(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	var result := stage.get_texture().get_image().save_png(path + ".png")
 	assert(result == OK)
+
+
+# The study camera frames are expressed in a 152-unit square.
+# Pan in the camera plane so flying creatures retain their true pose.
+func targets(out: String) -> void:
+	var views := {
+		"archivist": Vector3(66, 57, 82),
+		"bat": Vector3(75, 79, 47),
+		"boss": Vector3(72, 69, 69),
+		"goblin": Vector3(73, 55, 70),
+		"kiln_newt": Vector3(65, 80, 56),
+		"lockjaw": Vector3(65, 89, 45),
+		"reef_mantis": Vector3(65, 75, 76),
+		"slime": Vector3(72, 78, 84),
+		"tollkeeper": Vector3(79, 74, 86),
+		"wolf": Vector3(58, 67, 57),
+	}
+	assert(views.size() == SIZE.size())
+	var atlas := Image.create(480, 192, false, Image.FORMAT_RGBA8)
+	var slot := 0
+	for kind in preload("res://quarry_portrait.gd").FAMILIES:
+		var actor := ACTOR.new()
+		stage.add_child(actor)
+		var info := {"kind": kind, "id": "study", "x": 0., "z": 0., "hp": 1, "cast": "", "level": 1}
+		actor.spawn(info, true)
+		actor.set_process(false)
+		actor.rotation.y = 0.
+		actor.phase = 1.03
+		actor.ring.hide()
+		actor.shadow.hide()
+		for frame in 20:
+			actor._process(1./60.)
+		var point := Vector3.UP * float(SIZE[kind][1]) * actor.rig.scale.y
+		lens.size = float(SIZE[kind][0]) * actor.rig.scale.y
+		lens.position = point + Vector3(3., 1.2, 5.)
+		lens.look_at(point)
+		var frame: Vector3 = views[kind]
+		lens.translate_object_local(Vector3(frame.x - 76, 76 - frame.y, 0) * lens.size / 152.)
+		lens.size *= frame.z / 152.
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var icon := stage.get_texture().get_image()
+		icon.convert(Image.FORMAT_RGBA8)
+		icon.resize(96, 96, Image.INTERPOLATE_LANCZOS)
+		for y in 96:
+			for x in 96:
+				var c := icon.get_pixel(x, y)
+				var d := Vector2(x - 47.5, y - 47.5).length()
+				if kind == "bat":
+					c.r *= 1.55
+					c.g *= 1.45
+					c.b *= 1.65
+				c.a *= clampf(47.5 - d, 0., 1.)
+				icon.set_pixel(x, y, c)
+		icon.fix_alpha_edges()
+		atlas.blit_rect(icon, Rect2i(0, 0, 96, 96), Vector2i(slot % 5, floori(slot / 5.)) * 96)
+		slot += 1
+		actor.free()
+	var err := atlas.save_webp(out.path_join("quarry.webp"), true, .94)
+	assert(err == OK)

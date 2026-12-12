@@ -128,3 +128,26 @@ func TestFocusPursuit(t *testing.T) {
 		t.Fatal("disengaging foe still targeted")
 	}
 }
+
+func TestFocusCrownFollowsSelection(t *testing.T) {
+	f, e := profileParty(t)
+	f.Target = e.ID
+	if f.focusReadout().Elite {
+		t.Fatal("ordinary foe is crowned")
+	}
+	boss := *e
+	boss.ID = "other"
+	f.Foes = append(f.Foes, boss)
+	f.Hunting = map[string]int{boss.ID: 1}
+	if !f.bossEngaged() || f.focusReadout().Elite {
+		t.Fatal("an engaged elite crowned the wrong target")
+	}
+	f.Target = boss.ID
+	if !f.focusReadout().Elite {
+		t.Fatal("selected hunt target has no crown")
+	}
+	f.Foes[len(f.Foes)-1].Chasing = false
+	if f.bossEngaged() || !f.focusReadout().Elite {
+		t.Fatal("inspecting an elite must not engage it")
+	}
+}

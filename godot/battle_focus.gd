@@ -35,7 +35,10 @@ static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
 	if active:
-		hud._place(hud.pursue, x, y, 266, 79, "Approach this enemy")
+		var tip := "Approach " + str(hud.foe.name)
+		if hud.info.get("focus", {}).get("elite", false):
+			tip += "\nCrowned enemy · Activates Boss orders in combat"
+		hud._place(hud.pursue, x, y, 266, 79, tip)
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
 	else:
 		hud._place(hud.target, x, y, 344, 39, "Cycle nearby enemies  [Tab]")
@@ -62,13 +65,14 @@ static func draw(hud) -> void:
 		hud.GOLD
 	)
 	hud._text(Rect2(x + 270, y + 39, 74, 28), "Next", 15, hud.LIGHT)
-	var title := "%s  ·  Lv %d" % [foe.name, foe.level]
+	preload("res://quarry_portrait.gd").draw(hud, r.position, foe)
+	var title: String = foe.name
 	var pt := 18
-	while pt > 12 and hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > 248:
+	while pt > 12 and hud.font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > 190:
 		pt -= 1
-	hud._text(Rect2(x + 8, y + 2, 250, 27), title, pt, Color("ffd2ad"))
-	var bar := Rect2(x + 10, y + 30, 246, 18)
-	hud._bar(bar, foe.hp, foe.max_hp, Color("ba3732"))
+	hud._text(Rect2(x + 65, y + 2, 193, 27), title, pt, Color("ffd2ad"))
+	var bar := Rect2(x + 66, y + 30, 191, 18)
+	hud._bar(bar, foe.hp, foe.max_hp, Color("ac303b"))
 	hud._text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
 	var status: String = foe.status
 	var tone: Color = hud.GOLD
@@ -82,14 +86,14 @@ static func draw(hud) -> void:
 		elif aim.distance < aim.reach:
 			verb = "In range"
 			tone = Color("90e0bd")
-		status = "%s   ·   %.1f m" % [verb, aim.distance]
+		status = "%s · %.1f m" % [verb, aim.distance]
 		if foe.phase > 1:
-			status += "   ·   Phase %d" % foe.phase
+			status += " · Phase %d" % foe.phase
 		elif aim.distance >= aim.reach:
-			status += "   /   %.1f m" % aim.reach
+			status += " / %.1f m" % aim.reach
 		else:
-			status += "   ·   " + str(foe.status)
-	hud._text(Rect2(x + 7, y + 50, 252, 25), status, 14, tone)
+			status += " · " + str(foe.status)
+	hud._text(Rect2(x + 64, y + 50, 195, 25), status, 14, tone)
 	var alert := Rect2(x + 24, y + 84, 296, 27)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
