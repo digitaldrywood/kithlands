@@ -44,6 +44,13 @@ func _test_rig(id: String, code: String) -> bool:
 		and hand.find_blend_shape_by_name("Release") == 0
 		and hand.find_blend_shape_by_name("Relax") == 1
 	)
+	# Check the active material after customization. The importer can
+	# retain vertex data yet drop the albedo flag when separating brows.
+	var head := model.rig.find_child("Cowl", true, false) as MeshInstance3D
+	for i in head.mesh.get_surface_count():
+		if head.mesh.surface_get_material(i).resource_name in ["skin", "Obsidian"]:
+			var mat := head.get_active_material(i) as StandardMaterial3D
+			valid = valid and mat != null and mat.vertex_color_use_as_albedo
 	model.bones._time = 1.49
 	for frame in 19:
 		model.bones.animate(.015, 0., 0., false, false, true)
@@ -59,6 +66,10 @@ func _test_rig(id: String, code: String) -> bool:
 	for frame in 32:
 		model.bones.animate(.015, 0., 1., false, true, true)
 	valid = valid and eyes.get_blend_shape_value(1) > .91 and hand.get_blend_shape_value(0) > .92
+	model.bones._blink_due = .01
+	for frame in 6:
+		model.bones.animate(.015, 0., 1., false, true, true)
+	valid = valid and eyes.get_blend_shape_value(0) > .91 and eyes.get_blend_shape_value(1) > .91
 	var offhand := hand.get_node("FittedOffHand") as MeshInstance3D
 	offhand.show()
 	for frame in 25:

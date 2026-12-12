@@ -257,7 +257,17 @@ class Part(kit.Part):
         # material used exclusively on surface zero. Alternate shared bases.
         first = "steel" if self.name == "Cowl" else "cloth"
         if first in self.groups:
-            pos = self.groups.index(first)
+            # A gold brow may leave the cowl with the expression mesh.
+            # Move a fixed face so the slot order survives separation.
+            moving = set().union(*getattr(self, "motion", {}).values())
+            pos = next(
+                (
+                    i
+                    for i, kind in enumerate(self.groups)
+                    if kind == first and self.faces[i][0] not in moving
+                ),
+                0,
+            )
             for items in (self.faces, self.groups):
                 items[0], items[pos] = items[pos], items[0]
         super().build()
@@ -419,7 +429,7 @@ def sculpt(root):
 
     def width(v):
         return k.dx * (
-            1 + (0.18 if big else -0.07) * exp(-(((v - 0.042) / 0.042) ** 2))
+            1 + (0.21 if big else -0.095) * exp(-(((v - 0.042) / 0.042) ** 2))
         )
 
     def shape(u, v, z):
@@ -437,7 +447,7 @@ def sculpt(root):
 
     def form(p, a, j):
         x, y, z = p
-        return shape(x, y, z + kit.relief(x, y) * nose * max(0, cos(a)) ** 0.55)
+        return shape(x, y, z + kit.relief(x, y) * nose * min(1, max(0, 2 * cos(a))))
 
     rows = []
     for y in sorted(set([r[0] for r in kit.skull] + [i * 0.004 for i in range(1, 45)])):
@@ -446,14 +456,7 @@ def sculpt(root):
     first = motion.mark(h)
     h.loft(k.skin, rows, 52 if beast else 64, form)
     anatomy.complexions(h, first, y0, k.dx, k.dy, k.name in ("mira", "brin"))
-    h.loft(
-        k.skin,
-        [
-            (0, y0 - 0.106, -0.012, 0.092 * k.dx, 0.083 * k.dz),
-            (0, y0 - 0.026, -0.012, 0.056 * k.dx, 0.061 * k.dz),
-            (0, y0 + 0.069, -0.02, 0.069 * k.dx, 0.069 * k.dz),
-        ],
-    )
+    anatomy.neck(h, k.skin, y0, k.dx, k.dz)
     for s in [-1, 1]:
         if beast:
             continue
@@ -989,8 +992,10 @@ def beak(h, point):
             curve=0.043,
         )
     # Falcon maxilla curves down over a separate ochre lower mandible.
+    # A continuous keratin surface, shaded from the dark hook to the
+    # amber cere. Shared normals keep the beak from reading as metal bands.
     h.loft(
-        [edge, brass, brass, edge],
+        "644127",
         [
             (0, y + 0.036, 0.128, 0.012, 0.019),
             (0, y + 0.042, 0.131, 0.026, 0.029),
@@ -998,27 +1003,36 @@ def beak(h, point):
             (0, y + 0.065, 0.119, 0.042, 0.054),
             (0, y + 0.083, 0.098, 0.037, 0.043),
         ],
-        14,
+        18,
     )
+    base = motion.mark(h)
     h.loft(
-        ["402e24", "6e4a2b", edge, brass, "dda03a", "d99937", edge],
+        "c3843a",
         [
             (0, y + 0.026, 0.173, 0.001, 0.002),
-            (0, y + 0.041, 0.18, 0.007, 0.007),
-            (0, y + 0.053, 0.18, 0.012, 0.011),
-            (0, y + 0.065, 0.153, 0.03, 0.045),
-            (0, y + 0.076, 0.136, 0.044, 0.062),
+            (0, y + 0.04, 0.18, 0.007, 0.007),
+            (0, y + 0.05, 0.181, 0.011, 0.011),
+            (0, y + 0.058, 0.175, 0.021, 0.021),
+            (0, y + 0.065, 0.153, 0.031, 0.045),
+            (0, y + 0.076, 0.136, 0.041, 0.062),
+            (0, y + 0.083, 0.133, 0.043, 0.061),
             (0, y + 0.091, 0.129, 0.042, 0.058),
             (0, y + 0.109, 0.116, 0.026, 0.041),
             (0, y + 0.134, 0.099, 0.009, 0.009),
         ],
-        16,
+        22,
     )
+    for i in range(base, motion.mark(h)):
+        x, depth, z = h.vertices[i] + h.pivot
+        tip = exp(-(((z - y - 0.028) / 0.032) ** 2))
+        shade = (1 - 0.85 * tip) * (1 - abs(x) * 6 + 0.035 * sin(depth * 535))
+        r, g, b, a = h.colors[i]
+        h.colors[i] = r * shade, g * shade, b * shade, a
     for s in [-1, 1]:
-        h.ball(ink, s * 0.028, y + 0.093, 0.165, 0.004, 0.002, 0.004)
+        h.ball(ink, s * 0.028, y + 0.093, 0.167, 0.0045, 0.0027, 0.004)
         eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.029, 0.02, 16)
-        h.ball("c8791e", s * 0.056, y + 0.129, 0.103, 0.023, 0.020, 0.021, 18)
+        h.ball("ac611d", s * 0.056, y + 0.129, 0.103, 0.023, 0.020, 0.021, 18)
         pupil = motion.mark(h)
         h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.012, 0.012, 0.009, 16)
         h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0024, 0.0024, 0.0024, 7)
@@ -1207,10 +1221,10 @@ def grove(h, point):
         # Knotted hollows around a pair of sap-lit eyes.
         h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
         eye = motion.mark(h)
-        h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.031, 0.011, 0.009, 16)
+        h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
         pupil = motion.mark(h)
-        h.ball("935129", s * 0.053, y + 0.15, 0.165, 0.009, 0.011, 0.004, 12)
-        h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0047, 0.008, 0.003, 12)
+        h.ball("935129", s * 0.053, y + 0.15, 0.165, 0.012, 0.011, 0.005, 12)
+        h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0063, 0.008, 0.004, 12)
         h.ball(ivory, s * 0.053 - 0.003, y + 0.155, 0.171, 0.002, 0.002, 0.0015, 6)
         brow_start = motion.mark(h)
         for i in range(4):

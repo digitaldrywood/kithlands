@@ -66,21 +66,7 @@ func _lights() -> void:
 	root.add_child(stage)
 	stage.add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	var env := Environment.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c8ddff")
-	env.ambient_light_energy = .61
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("273240")
-	camera.environment = env
-	for i in 3:
-		var lamp := DirectionalLight3D.new()
-		stage.add_child(lamp)
-		lamp.rotation_degrees = [Vector3(-25, -39, 0), Vector3(-34, 132, 0), Vector3(-6, 56, 0)][i]
-		lamp.light_color = [Color("fff2d6"), Color("ffd798"), Color("9acaff")][i]
-		lamp.light_energy = [1.54, 2.56, .65][i]
-		lamp.shadow_enabled = i == 0
-		lamp.directional_shadow_max_distance = 8
+	preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
 
 
 func _capture(label: String) -> void:

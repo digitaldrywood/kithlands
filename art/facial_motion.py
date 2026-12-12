@@ -40,6 +40,14 @@ def eyes(mesh, first, y, brow_start, brow_end, gaze):
         focus[i] = V((0, -0.0012, -0.009 + 0.011 * lift))
 
 
+def press(mesh, first, y):
+    focus = targets(mesh, "Focus")
+    for i in range(first, mark(mesh)):
+        x, _, z = mesh.vertices[i]
+        h = z + mesh.pivot.z - y
+        focus[i] = V((x * 0.036, -0.0008, -h * 0.24 - abs(x) * 0.067))
+
+
 def fingers(hand, side, size, palm, glove, seam, claw=None):
     """An arched palm, opposing thumb and three joint arcs per digit.
 
@@ -73,12 +81,28 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
         ],
         14,
     )
+    # Thumb and little-finger pads cup the grip rather than leaving the
+    # inside of the hand flat. The knuckles sit just proud of the tendons.
+    hand.ball(
+        palm, *pos(0.006, -0.297, 0.153), 0.019 * size, 0.034 * size, 0.027 * size
+    )
+    hand.ball(
+        palm, *pos(0.011, -0.307, 0.107), 0.018 * size, 0.036 * size, 0.022 * size
+    )
     for i in range(4):
         z = 0.175 - 0.0284 * i
         # The index and little finger sit higher than the middle knuckle.
         shift = [0.003, 0, 0.004, 0.012][i]
         extent = [0.94, 1, 0.953, 0.79][i]
         r = [0.014, 0.0147, 0.0137, 0.012][i] * size
+        hand.ball(
+            glove,
+            *pos(0.06 - abs(i - 1) * 0.003, -0.317 + shift, z),
+            r * 0.95,
+            r * 1.15,
+            r,
+            8
+        )
         hand.thread(
             seam,
             [
@@ -104,7 +128,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
                 (0.01, 2.86, 0.49),
                 (0.006, 3.02, 0.51),
             ]:
-                a = bent + (extended - bent) * opened
+                a = bent + (extended - bent + (i - 1) * 0.037) * opened
                 p = (
                     p
                     + V((-side * sin(a), -cos(a), splay)).normalized()
@@ -120,7 +144,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
             side,
             path(False),
             path(True),
-            [r * k for k in [1, 1.1, 0.93, 1, 0.91, 0.86, 0.7, 0.21]],
+            [r * k for k in [1, 1.1, 0.88, 1.03, 0.85, 0.92, 0.73, 0.24]],
             glove,
             claw,
             path(0.64 - 0.08 * i),
@@ -171,7 +195,7 @@ def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
         outward = axis.cross(across)
         return [
             path[j]
-            + (across * cos(a * tau / 8) + outward * sin(a * tau / 8)) * radii[j]
+            + (across * cos(a * tau / 8) + outward * sin(a * tau / 8) * 0.93) * radii[j]
             for a in range(8)
         ]
 
@@ -191,7 +215,7 @@ def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
             idx = hand.lookup[tuple(vertex), color]
             red, green, blue, _ = hand.colors[idx]
             ridge = 1.0 + 0.085 * cos(0.5 * pi * (j - 2))
-            light = ridge * (0.92 + 0.16 * side * cos(i * tau / 8))
+            light = ridge * (0.90 - 0.17 * side * cos(i * tau / 8))
             hand.colors[idx] = (red * light, green * light, blue * light, 1.0)
         if side < 0:
             release = targets(hand, "Release")

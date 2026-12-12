@@ -18,26 +18,29 @@ def planes(x, y):
         return exp(-(((x - u) / w) ** 2) - ((y - v) / d) ** 2)
 
     return (
-        0.015 * pad(0.052, 0.095, 0.024, 0.023)
-        + 0.004 * pad(0.068, 0.079, 0.022, 0.016)
-        - 0.0067 * pad(0.053, 0.061, 0.018, 0.017)
-        - 0.011 * pad(0.035, 0.121, 0.021, 0.013)
-        + 0.0043 * pad(0.034, 0.108, 0.020, 0.007)
-        - 0.0018 * pad(0.035, 0.102, 0.019, 0.0037)
-        + 0.0107 * pad(0.031, 0.141, 0.030, 0.012)
-        - 0.0018 * pad(0.061, 0.127, 0.018, 0.007)
-        + 0.021 * pad(0, 0.112, 0.012, 0.035)
-        + 0.022 * pad(0, 0.091, 0.012, 0.0104)
-        + 0.010 * pad(0, 0.082, 0.0046, 0.0064)
-        + 0.013 * pad(0.014, 0.086, 0.0069, 0.0075)
-        - 0.0018 * pad(0.021, 0.086, 0.0035, 0.0075)
-        + 0.010 * pad(0, 0.055, 0.035, 0.020)
-        + 0.0032 * pad(0.005, 0.070, 0.0031, 0.010)
-        - 0.0026 * pad(0, 0.068, 0.0039, 0.006)
-        - 0.0028 * pad(0.024 + (0.077 - y) * 0.46, 0.069, 0.0055, 0.014)
-        + 0.0041 * pad(0.012, 0.048, 0.017, 0.009)
-        - 0.0028 * pad(0.003, 0.036, 0.021, 0.006)
-        + 0.010 * pad(0, 0.022, 0.024, 0.013)
+        # Broad malar fat pad above the hollow of the cheek, narrowing
+        # towards the ridge between the outer canthus and the temple.
+        0.012 * pad(0.046, 0.09, 0.026, 0.025)
+        + 0.006 * pad(0.064, 0.092, 0.022, 0.016)
+        - 0.0039 * pad(0.057, 0.055, 0.02, 0.019)
+        - 0.009 * pad(0.035, 0.121, 0.021, 0.016)
+        + 0.0045 * pad(0.032, 0.109, 0.019, 0.008)
+        - 0.0014 * pad(0.027, 0.102, 0.015, 0.0045)
+        + 0.0086 * pad(0.025, 0.141, 0.031, 0.014)
+        - 0.0024 * pad(0.066, 0.125, 0.017, 0.014)
+        # Radix, nasal bridge, rounded tip, septum and paired wings.
+        + 0.018 * pad(0, 0.109, 0.014, 0.032)
+        + 0.018 * pad(0, 0.092, 0.013, 0.0113)
+        + 0.008 * pad(0, 0.082, 0.005, 0.006)
+        + 0.013 * pad(0.015, 0.086, 0.008, 0.0085)
+        - 0.0027 * pad(0.023, 0.087, 0.004, 0.009)
+        + 0.011 * pad(0, 0.057, 0.034, 0.020)
+        + 0.0027 * pad(0.0055, 0.07, 0.0036, 0.01)
+        - 0.0019 * pad(0, 0.068, 0.004, 0.007)
+        - 0.0026 * pad(0.024 + (0.077 - y) * 0.55, 0.068, 0.0058, 0.014)
+        + 0.0041 * pad(0.011, 0.049, 0.017, 0.01)
+        - 0.0028 * pad(0.004, 0.036, 0.021, 0.006)
+        + 0.011 * pad(0, 0.021, 0.025, 0.013)
     )
 
 
@@ -61,16 +64,20 @@ def complexions(mesh, start, floor, dx=1.0, dy=1.0, warm=True):
         temple = wash(0.083, 0.139, 0.013, 0.038)
         occlusion = (
             1.0
-            - 0.37 * orbit
-            - 0.21 * lip
+            - 0.52 * orbit
+            - 0.34 * lip
             - 0.22 * hollow
-            - 0.28 * nose
-            - 0.13 * temple
+            - 0.42 * nose
+            - 0.26 * temple
+            - 0.28 * wash(0.062, 0.019, 0.044, 0.029)
+            - 0.21 * wash(0.02, 0.183, 0.075, 0.028)
+            - 0.24 * wash(0.031, 0.054, 0.007, 0.005)
+            - 0.13 * wash(0.024 + (0.077 - v) * 0.55, 0.068, 0.005, 0.013)
         )
         # Soft suborbital shadow, warm cheek planes, and uneven pigmentation.
         under_eye = wash(0.037, 0.104, 0.019, 0.005)
         occlusion *= (
-            1 - 0.12 * under_eye + 0.019 * sin(x * 839) * cos(v * 527 + depth * 394)
+            1 - 0.2 * under_eye + 0.019 * sin(x * 839) * cos(v * 527 + depth * 394)
         )
         if warm:
             flush = 0.068 * wash(0.015, 0.086, 0.021, 0.013) + 0.084 * wash(
@@ -111,7 +118,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "sol": 0.002,
         "brin": 0.0024,
     }.get(kind, 0.0033)
-    opening = 0.0064 if light else 0.0056 if big else 0.0061
+    opening = 0.0075 if light else 0.0064 if big else 0.007
     start = 0.0188 if not big else 0.0163
     span = 0.0358 if light else 0.035
     center = start + span * 0.512
@@ -121,7 +128,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
 
     def line(t, r):
         edge = sin(pi * t) ** 0.8
-        y = base(t) + r * (opening if r >= 0 else 0.0048) * edge
+        y = base(t) + r * (opening if r >= 0 else 0.0054) * edge
         z = 0.0018 + edge * (0.0025 + 0.002 * (1.0 - r * r))
         return point(s * (start + span * t), y, z)
 
@@ -143,8 +150,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
         x = s * (start + span * t)
         y = base(t)
         r = sin(pi * t) ** 0.76
-        ridge.append(point(x, y + 0.0084 * r, 0.0023 * r))
-        crease.append(point(x, y + 0.0114 * r, 0.002 * r))
+        ridge.append(point(x, y + 0.0093 * r, 0.0023 * r))
+        crease.append(point(x, y + 0.012 * r, 0.002 * r))
         low.append(point(x, y - 0.0071 * r, 0.0019 * r))
     h.thread(
         skin, ridge, [0.0028 * sin(pi * i / 16) ** 0.72 + 0.00009 for i in range(17)], 6
@@ -163,7 +170,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         if i:
             for j in range(3):
                 face = [previous[j], ring[j], ring[j + 1], previous[j + 1]]
-                tone = "ffab30" if fire else ("b6aba0" if j < 2 else "88756b")
+                tone = "ffab30" if fire else ("9f9390" if j < 2 else "69565a")
                 h.face(tone, *(face if s > 0 else reversed(face)))
         previous = ring
     h.thread(
@@ -184,17 +191,21 @@ def eyes(h, point, side, kind, skin, brow, iris):
     dark = "160f14" if not fire else "7a2e14"
     last = None
     for j, (radius, d) in enumerate(
-        [(0.0067, 0.0062), (0.0059, 0.0069), (0.00325, 0.0077), (0.00016, 0.008)]
+        [(0.0078, 0.0064), (0.00665, 0.0071), (0.0041, 0.0077), (0.00016, 0.008)]
     ):
         ring = []
         for i in range(16):
             a = tau * i / 16
-            p = point(s * center + cos(a) * radius, y + sin(a) * radius * 0.83, d)
+            p = point(
+                s * center + cos(a) * radius, y + 0.0005 + sin(a) * radius * 0.81, d
+            )
             ring.append(p)
         if j:
             for i in range(16):
                 col = [dark, dark, iris, dark][j]
-                if j == 2 and i % 5 == 1 and not fire:
+                if j == 2 and 2 <= i <= 7 and not fire:
+                    col = "302023"
+                elif j == 2 and i % 5 == 1 and not fire:
                     col = "403629"
                 h.face(col, last[i - 1], last[i], ring[i], ring[i - 1])
         last = ring
@@ -202,8 +213,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
     h.ball(
         "fffbea",
         *point(s * center - 0.0023, y + 0.0021, 0.0084),
-        0.00127,
-        0.00119,
+        0.00108,
+        0.00098,
         0.00088,
         7,
     )
@@ -219,10 +230,10 @@ def eyes(h, point, side, kind, skin, brow, iris):
     controls = [
         (s * x, y, 0.0021)
         for x, y in [
-            (0.012, 0.134),
-            (0.025, 0.138),
-            (0.044, 0.1415),
-            (0.06, 0.141),
+            (0.012, 0.136),
+            (0.025, 0.139),
+            (0.044, 0.1425),
+            (0.06, 0.142),
             (0.074, 0.135),
         ]
     ]
@@ -231,7 +242,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
     for j in range(9):
         t = (j + 0.5) / 9
         x = 0.013 + 0.049 * t
-        v = 0.135 + 0.0055 * sin(pi * t)
+        v = 0.136 + 0.0058 * sin(pi * t)
         stroke(
             h,
             brow,
@@ -276,7 +287,8 @@ def mouth(h, point, kind):
         "alden": ("8a4530", "b96c54"),
         "rook": ("312130", "b74c24"),
     }[kind]
-    width = 0.032 if kind in ("sol", "alden", "brin") else 0.028
+    first = motion.mark(h)
+    width = 0.035 if kind in ("sol", "alden", "brin") else 0.031
     arc = {"alden": -0.0007, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
         kind, 0.0007
     )
@@ -285,14 +297,14 @@ def mouth(h, point, kind):
     for i in range(23):
         t = i / 11 - 1
         x = t * width
-        volume = (1.0 - t * t) ** 1.05
+        volume = (1.0 - t * t) ** 0.9
         y = 0.054 + arc * t * t + 0.00082 * sin(pi * abs(t) * 2)
-        upper = 0.0045 + 0.0024 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
+        upper = 0.0052 + 0.0024 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
         row = [
             point(x, y + dy * volume, 0.00065 + dz * volume)
             for dy, dz in [
-                (-0.0074, 0.0002),
-                (-0.0045, 0.0044),
+                (-0.0086, 0.0002),
+                (-0.0043, 0.0054),
                 (-0.0014, 0.0048),
                 (0, 0.0039),
                 (0.0024, 0.0055),
@@ -309,3 +321,83 @@ def mouth(h, point, kind):
     h.thread(
         "37202a", seam, [0.00027 + 0.00073 * sin(pi * i / 22) for i in range(23)], 5
     )
+
+    # Compress and widen the lips on exertion. Keep the corners attached
+    # when a lineage stretches or narrows the lower face.
+    motion.press(h, first, point(0, 0.054)[1])
+
+
+def neck(h, skin, y, dx=1.0, dz=1.0):
+    """Paired sternomastoid tendons from jaw to the base of the throat."""
+    rows = [
+        (-0.112, -0.012, 0.09, 0.082),
+        (-0.079, -0.013, 0.068, 0.065),
+        (-0.051, -0.014, 0.054, 0.057),
+        (-0.021, -0.014, 0.051, 0.054),
+        (0.003, -0.013, 0.052, 0.056),
+        (0.026, -0.019, 0.059, 0.063),
+        (0.061, -0.024, 0.064, 0.066),
+    ]
+
+    def tendon(p, a, j):
+        x, height, z = p
+        t = (height - y + 0.112) / 0.173
+        ridge = exp(
+            -(((abs(a % tau if a < pi else a - tau) - 0.34 - 1.3 * t) / 0.24) ** 2)
+        )
+        bulge = 0.0055 * ridge * sin(t * pi)
+        return x + bulge * sin(a), height, z + bulge * cos(a)
+
+    h.loft(skin, [(0, y + v, z, w * dx, d * dz) for v, z, w, d in rows], 28, tendon)
+
+
+def contact(mesh, colors, groups):
+    """Bake short-range ambient shadow into the skin, never on moving parts.
+
+    Fixed cosine-weighted directions keep the softening deterministic. The
+    fairly short cutoff keeps the nose, ears, beard and hairline in contact
+    with the face without painting in the direction of the creator lights.
+    """
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    indices = {
+        i
+        for face, group in zip(mesh.polygons, groups)
+        if group in ("skin", "Obsidian")
+        for i in face.vertices
+    }
+    surface = BVHTree.FromPolygons(
+        [v.co for v in mesh.vertices], [face.vertices[:] for face in mesh.polygons]
+    )
+    count = 28
+    radius = 0.028
+    directions = []
+    for j in range(count):
+        angle = j * 2.399963
+        radial = ((j + 0.5) / count) ** 0.5
+        directions.append(
+            Vector(
+                (radial * cos(angle), radial * sin(angle), (1 - radial * radial) ** 0.5)
+            )
+        )
+    for i in indices:
+        v = mesh.vertices[i]
+        n = v.normal
+        if n.length_squared < 0.5:
+            continue
+        basis = n.to_track_quat("Z", "Y")
+        origin = v.co + n * 0.00029
+        shadow = 0.0
+        for ray in directions:
+            distance = surface.ray_cast(origin, basis @ ray, radius)[3]
+            if distance is not None:
+                shadow += 1 - distance / radius
+        red, green, blue, alpha = colors[i]
+        density = shadow / count
+        colors[i] = (
+            red * (1 - 0.55 * density),
+            green * (1 - 0.63 * density),
+            blue * (1 - 0.68 * density),
+            alpha,
+        )

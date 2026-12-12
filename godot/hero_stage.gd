@@ -12,19 +12,7 @@ static func setup(host: Node, figures: SubViewport, camera: Camera3D) -> void:
 	figures.add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	var light_env := Environment.new()
-	light_env.background_mode = Environment.BG_COLOR
-	light_env.background_color = Color.TRANSPARENT
-	light_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	light_env.ambient_light_color = Color("e1ebff")
-	light_env.ambient_light_energy = 0.67
-	camera.environment = light_env
-	for i in 3:
-		var light := DirectionalLight3D.new()
-		light.light_color = [Color("ffe6c5"), Color("90dfff"), Color("ffa460")][i]
-		light.light_energy = [1.98, 1.53, 0.57][i]
-		light.rotation_degrees = [Vector3(-37, -31, 0), Vector3(-22, 142, 0), Vector3(-18, 61, 0)][i]
-		figures.add_child(light)
+	portrait_lights(figures, camera, Color.TRANSPARENT)
 	for i in 4:
 		var disk := MeshInstance3D.new()
 		var stone := CylinderMesh.new()
@@ -44,3 +32,39 @@ static func setup(host: Node, figures: SubViewport, camera: Camera3D) -> void:
 		disk.mesh = stone
 		disk.position.y = [-0.173, -0.128, -0.083, -0.038][i]
 		figures.add_child(disk)
+
+
+static func portrait_lights(figures: SubViewport, camera: Camera3D, background: Color) -> void:
+	var light_env := Environment.new()
+	light_env.background_mode = Environment.BG_COLOR
+	light_env.background_color = background
+	light_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	light_env.ambient_light_color = Color("bdcfea")
+	light_env.ambient_light_energy = 0.43
+	# Compatibility lights in display space, exaggerating warmth on
+	# skin and losing dark cloth folds compared to the native linear pass.
+	var display_space := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	if display_space:
+		light_env.ambient_light_color = Color("bad7ff")
+		light_env.ambient_light_energy = 0.69
+		light_env.adjustment_enabled = true
+		light_env.adjustment_saturation = .59
+		light_env.adjustment_brightness = 1.06
+	camera.environment = light_env
+	for i in 3:
+		var light := DirectionalLight3D.new()
+		light.light_color = [Color("ffedda"), Color("b7dbff"), Color("ffb980")][i]
+		light.light_energy = [1.63, 1.42, 0.46][i]
+		if display_space and i == 0:
+			light.light_color = Color("eaf4ff")
+			light.light_energy = 1.42
+		light.rotation_degrees = [Vector3(-28, -47, 0), Vector3(-22, 142, 0), Vector3(-9, 61, 0)][i]
+		# One short shadow frustum for brows, hair and the collar. Splits
+		# would waste the map on empty space behind this fixed turntable.
+		if i == 0:
+			light.shadow_enabled = true
+			light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			light.directional_shadow_max_distance = 7.
+			light.shadow_normal_bias = 0.5
+			light.shadow_bias = 0.04
+		figures.add_child(light)

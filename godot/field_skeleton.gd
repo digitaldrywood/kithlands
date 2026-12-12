@@ -807,7 +807,9 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 	var blink := maxf(fallen, maxf(shut, flinch * .82))
 	_focus = lerpf(_focus, clampf(attack + .68 * flinch + .21 * _move, 0., 1.), 1. - exp(-dt * 15.))
 	_eyes.set_blend_shape_value(0, blink)
-	_eyes.set_blend_shape_value(1, _focus * (1. - blink))
+	# Focus moves only the brow and mouth. A blink should close the eye
+	# without releasing the jaw in the middle of a cast.
+	_eyes.set_blend_shape_value(1, _focus * (1. - fallen))
 	# Brief scans at rest. Eyes lead the head on turns and centre when aiming.
 	var beat := fposmod(_time, 7.41)
 	var scan := -.67 if beat > 1.42 and beat < 2.34 else 0.

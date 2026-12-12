@@ -228,6 +228,8 @@ class Part:
             )
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.vertices, [], self.faces)
+        if self.name == "Cowl":
+            anatomy.contact(mesh, self.colors, self.groups)
         palette = list(dict.fromkeys(self.groups))
         for kind in palette:
             mesh.materials.append(material(kind))
@@ -424,10 +426,11 @@ def profile(rows, y):
 # Chin, jaw, lower orbit, brow and cranial vault. Features are displaced along
 # the front half so the nose, cheeks and orbital sockets share surface normals.
 skull = [
-    (0, 0.022, 0.029, 0.061),
+    (0, 0.008, 0.013, 0.074),
+    (0.004, 0.025, 0.028, 0.062),
     (0.012, 0.044, 0.047, 0.042),
-    (0.036, 0.069, 0.07, 0.02),
-    (0.067, 0.081, 0.091, 0.005),
+    (0.036, 0.064, 0.068, 0.021),
+    (0.067, 0.078, 0.09, 0.005),
     (0.097, 0.089, 0.101, 0.001),
     (0.123, 0.09, 0.102, -0.002),
     (0.145, 0.091, 0.104, -0.001),
@@ -472,19 +475,12 @@ def portrait(root, fire):
 
     def sculpt(p, a, j):
         x, y, z = p
-        return (x, y, z + relief(x, y - y0) * max(0, cos(a)) ** 0.4)
+        return (x, y, z + relief(x, y - y0) * min(1, max(0, 2 * cos(a))))
 
     first = motion.mark(h)
     h.loft(c, rows, 72, sculpt)
     anatomy.complexions(h, first, y0, warm=not fire)
-    h.loft(
-        c,
-        [
-            (0, y0 - 0.112, -0.012, 0.086, 0.081),
-            (0, y0 - 0.01, -0.009, 0.058, 0.065),
-            (0, y0 + 0.061, -0.018, 0.065, 0.063),
-        ],
-    )
+    anatomy.neck(h, c, y0)
     for s in [-1, 1]:
         h.ball(c, s * 0.093, y0 + 0.097, -0.006, 0.016, 0.034, 0.019)
         # Outer helix curls into the lobule, leaving the concha recessed.
