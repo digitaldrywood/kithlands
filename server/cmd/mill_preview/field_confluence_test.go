@@ -92,7 +92,13 @@ func TestFieldArchiveWard(t *testing.T) {
 	if e.HP != e.MaxHP {
 		t.Fatal("bypassed wardens")
 	}
-	for _, id := range f.frontierStage().Wardens {
+	for i, id := range f.frontierStage().Wardens {
+		want := []string{"Defeat the Ink Warden and Echo Warden", "Defeat the Echo Warden"}[i]
+		var frame fieldFrame
+		f.frontierFrame(&frame)
+		if frame.Objective != want || frame.Story.Objective != want {
+			t.Fatalf("warden target: %+v", frame.Story)
+		}
 		f.hit(f.foe(id), 0, 5000, "attack")
 	}
 	f.hit(e, 0, 100, "attack")

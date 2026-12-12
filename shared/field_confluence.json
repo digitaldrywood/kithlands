@@ -1,5 +1,6 @@
 {
   "name":"Crownwater Rescue",
+  "wardenNames":{"cf_left":"Ink Warden","cf_right":"Echo Warden"},
   "intro":"The Queen’s last toll woke an archive beneath the river. Three crews vanished at the Confluence. Follow the lantern signals and bring them home.",
   "reward":{"id":"reefglass","name":"Reefglass compass","description":"A gift from nine river peoples. Restores one extra mana per second to every party member.","icon":"gem","rarity":"artifact","quantity":1},
   "gold":125,"xp":72,

@@ -19,6 +19,7 @@ type frontierStep struct {
 	Checkpoint, Repair, Elite, Escort, Forge, Keepsake  bool
 }
 type rescuePlan struct {
+	WardenNames map[string]string
 	Boundary    int
 	Return      reckoningPlan
 	Name, Intro string
@@ -72,7 +73,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	}
 	f.rescue.Boundary = len(f.rescue.Stages)
 	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)
-	for _, s := range f.rescue.Stages {
+	for stageIndex, s := range f.rescue.Stages {
 		if f.place(s.ID).Kind != "frontier" || s.Objective == "" {
 			return fmt.Errorf("missing Confluence stage %q", s.ID)
 		}
@@ -88,8 +89,14 @@ func (f *fieldSession) initConfluence(dir string) error {
 			e.MaxHP += 400
 		}
 		for _, id := range s.Wardens {
-			if f.foe(id) == nil {
+			ward := f.foe(id)
+			if ward == nil {
 				return fmt.Errorf("missing Confluence warden %q", id)
+			}
+			if name := strings.TrimSpace(f.rescue.WardenNames[id]); name != "" {
+				ward.Name = name
+			} else if stageIndex < f.rescue.Boundary {
+				return fmt.Errorf("unnamed Confluence warden %q", id)
 			}
 		}
 	}
@@ -311,7 +318,13 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 			r.Escort = escort
 		}
 		if !f.Rescue.Reckoning && f.frontierWard() != "" {
-			r.Objective = "Defeat both archive wardens"
+			var names []string
+			for _, id := range s.Wardens {
+				if !f.Rescue.Secured[id] {
+					names = append(names, f.foe(id).Name)
+				}
+			}
+			r.Objective = "Defeat the " + strings.Join(names, " and ")
 		}
 		if f.Rescue.Channel > 0 {
 			v.fieldCast = fieldCast{s.Objective, f.Rescue.Channel, s.Seconds}
