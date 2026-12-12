@@ -22,7 +22,7 @@ func setup(lava: ShaderMaterial, focus: Vector2, shore: PackedVector2Array) -> v
 			_mirage.shader = preload("res://caldera_air.gdshader")
 			_mirage.set_shader_parameter("grain", grain)
 			child.material_override = _molten
-			set_shimmer(not OS.has_feature("mobile"))
+			preload("res://graphics_profile.gd").bind_caldera(self)
 			break
 	# Place spill on the submerged side of a true shoreline, spaced far enough
 	# apart that most roadside objects receive one additional light at most.

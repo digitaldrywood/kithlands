@@ -12,8 +12,12 @@ const CHOICES := {
 	"map_size": ["Minimap size", "Standard", "Large", "Compact"],
 	"map_opacity": ["Map ground", "Clear", "25%", "50%", "75%", "Solid"],
 }
+const Graphics := preload("res://graphics_profile.gd")
 const Fader := preload("res://volume_fader.gd")
 const MIX := ["Master", "Music", "Ambience", "Effects"]
+var profiles := Control.new()
+var quality := Label.new()
+var presets: Array[Button] = []
 var fades := {}
 var shelf: Node
 var game: Node
@@ -48,6 +52,27 @@ func setup(owner_shelf: Node) -> void:
 	add_child(info)
 	info.add_theme_color_override("font_color", Color("eac17b"))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(profiles)
+	profiles.add_child(quality)
+	quality.text = "Graphics"
+	quality.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quality.add_theme_color_override("font_color", Color("eac17b"))
+	for i in Graphics.LABELS.size():
+		var b := Button.new()
+		shelf._button(b, Graphics.LABELS[i], profiles)
+		for mode in ["normal", "hover", "pressed", "disabled"]:
+			var frame := b.get_theme_stylebox(mode)
+			frame.content_margin_left = 4
+			frame.content_margin_right = 4
+		var selected := b.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		selected.bg_color = Color("245156")
+		selected.border_color = Color("f4c073")
+		selected.set_border_width_all(2)
+		b.add_theme_stylebox_override("pressed", selected)
+		b.add_theme_stylebox_override("hover_pressed", selected)
+		b.toggle_mode = true
+		b.pressed.connect(_profile.bind(i))
+		presets.append(b)
 	for key in CHOICES.keys() + MIX:
 		var b := Fader.new() if key in MIX else Button.new()
 		shelf._button(b, "", self)
@@ -89,6 +114,7 @@ func _credits() -> void:
 	for b in buttons.values():
 		b.hide()
 	bindings.hide()
+	profiles.hide()
 	reset.hide()
 	heading.text = "Credits"
 	about.text = "Settings"
@@ -102,6 +128,7 @@ func _change() -> void:
 	about.text = "Credits"
 	reset.show()
 	bindings.visible = not bindings.visible
+	profiles.visible = not bindings.visible
 	for b in buttons.values():
 		b.visible = not bindings.visible
 	change_page.text = "Settings" if bindings.visible else "Action keys"
@@ -123,6 +150,7 @@ func _defaults() -> void:
 		return
 	for key in buttons:
 		values[key] = 100 if key in MIX else 0
+	values.graphics = Graphics.recommended()
 	values.map_opacity = 3
 	values.map_party = 1
 	values.map_objective = 1
@@ -133,7 +161,7 @@ func _defaults() -> void:
 func layout() -> void:
 	var screen := get_viewport_rect().size
 	var wide := screen.x > screen.y
-	size = Vector2(820, 612) if wide else Vector2(440, 1110)
+	size = Vector2(820, 670) if wide else Vector2(440, 1174)
 	scale = Vector2.ONE * minf(screen.x / size.x, screen.y / size.y)
 	position = (screen - size * scale) * .5
 	bindings.layout(wide)
@@ -152,11 +180,21 @@ func layout() -> void:
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.position = Vector2(0, size.y - 112)
 	info.size.x = size.x
+	profiles.position = Vector2(20 if wide else 30, 86)
+	profiles.size = Vector2(780 if wide else 380, 50)
+	quality.visible = wide
+	quality.size = Vector2(130, 50)
+	for index in presets.size():
+		var button := presets[index]
+		button.position = Vector2(144 + 214 * index if wide else 130 * index, 0)
+		button.size = Vector2(208 if wide else 120, 50)
+		button.add_theme_font_size_override("font_size", 18 if wide else 13)
 	var i := 0
 	for b in buttons.values():
 		var col := i / 7 if wide else 0
 		b.position = Vector2(
-			20 + col * 400 if wide else 30, 86 + (i % 7 if wide else i) * (57 if wide else 64)
+			20 + col * 400 if wide else 30,
+			(144 if wide else 150) + (i % 7 if wide else i) * (57 if wide else 64)
 		)
 		b.size = Vector2(380, 50)
 		i += 1
@@ -164,6 +202,17 @@ func layout() -> void:
 	finish.size = reset.size
 	reset.position = Vector2(size.x / 2 - 190, size.y - 72)
 	finish.position = reset.position + Vector2(200, 0)
+
+
+func _profile(index: int) -> void:
+	values.graphics = index
+	_graphics()
+
+
+func _graphics() -> void:
+	for i in presets.size():
+		presets[i].set_pressed_no_signal(i == int(values.graphics))
+	Graphics.apply(game, values)
 
 
 func _cycle(key: String) -> void:
@@ -209,9 +258,7 @@ func _apply() -> void:
 			_gain(key, n)
 		else:
 			buttons[key].text = "%s     ·     %s" % [CHOICES[key][0], CHOICES[key][n + 1]]
-	get_viewport().scaling_3d_scale = [1.0, .85, .7][int(values.resolution)]
-	game.weather.sun.shadow_enabled = values.shadows == 0
-	game.weather.motes.emitting = values.motion == 0
+	_graphics()
 	game.atlas.options.opacity = values.map_opacity * .25
 	game.atlas.options.party = values.map_party == 1
 	game.atlas.options.objective = values.map_objective == 1
@@ -259,7 +306,7 @@ func save() -> void:
 func _request(body: Dictionary) -> void:
 	busy = true
 	info.text = "Saving settings…" if saved else "Loading settings…"
-	for b in buttons.values() + [reset, finish, change_page, about]:
+	for b in buttons.values() + presets + [reset, finish, change_page, about]:
 		b.disabled = true
 		if b is Fader:
 			b.track.editable = false
@@ -270,7 +317,7 @@ func _request(body: Dictionary) -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	busy = false
-	for b in buttons.values() + [reset, finish, change_page, about]:
+	for b in buttons.values() + presets + [reset, finish, change_page, about]:
 		b.disabled = false
 		if b is Fader:
 			b.track.editable = true
