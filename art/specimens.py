@@ -1,17 +1,22 @@
 """Hearthvale wild harvests. Names bind directly to authored world site IDs."""
 
 import sys
-from math import pi, sin, tau
+from math import cos, pi, sin, tau
 from pathlib import Path
+from random import Random
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import itertools
+
 from region import (
     bake,
     boulder,
     box,
+    coppercaps,
     export,
     face,
     gem,
+    graded_skin,
     pick,
     radial,
     reset,
@@ -132,36 +137,9 @@ def lilies():
 
 
 def caps():
-    for p, a in clump(7, 0.46):
-        s = u(0.55, 1.13)
-        top = p + up * (0.33 * s)
-        shaft(p, top, 0.066 * s, "edded0", 8, 0.037 * s)
-        shaft(top - up * 0.09 * s, top, 0.09 * s, "bf8556", 8, 0.044 * s)
-        prev = None
-        for width, y, c in [
-            (0.03, 0, "fbcc97"),
-            (0.225, 0.02, "e79c55"),
-            (0.218, 0.063, "a8381e"),
-            (0.146, 0.157, "cc5125"),
-            (0.037, 0.193, "f08c36"),
-        ]:
-            row = [
-                top + (radial(a + j * tau / 11) * width + up * y) * s for j in range(11)
-            ]
-            if prev:
-                for j in range(11):
-                    face(c, prev[j - 1], row[j - 1], row[j], prev[j])
-            prev = row
-        face("f08c36", *row)
-        for j in range(4):
-            gem(
-                top + (radial(a + j * 1.54) * 0.13 + up * 0.167) * s,
-                0.022 * s,
-                0.012 * s,
-                "ffe7ae",
-                5,
-            )
-    bake("redcap")
+    # Retain clump's phase and one size draw per cap for the mineral kit.
+    samples = [(p, a, u(0.78, 1.07)) for p, a in clump(7, 0.57)]
+    coppercaps(samples, "redcap")
 
 
 def crystals(colors):
@@ -205,72 +183,135 @@ def cluster(site, palette):
     bake(site)
 
 
-def lathe(p, profile, sides, colors):
-    prev = None
-    for i, (radius, y) in enumerate(profile):
-        row = [p + radial(tau * j / sides) * radius + up * y for j in range(sides)]
-        if prev:
-            for j in range(sides):
-                face(
-                    colors[(i - 1) % len(colors)],
-                    prev[j],
-                    row[j],
-                    row[j - 1],
-                    prev[j - 1],
-                )
-        prev = row
-    face(colors[-1], *row)
-
-
 def orchard():
-    for p, a in clump(6, 0.52):
-        lathe(
-            p,
-            [
-                (0.054, 0.004),
-                (0.104, 0.072),
-                (0.115, 0.153),
-                (0.074, 0.193),
-                (0.036, 0.172),
-            ],
-            10,
-            ["8e211a", "bb3123", "e94825", "be4221"],
+    # Windfalls sit in the grass. Keep the single phase draw
+    # shared with the herb recipes. Individual fruit have an isolated stream.
+    local = Random("amber-windfalls")
+    for i, (p, a) in enumerate(clump(6, 0.54)):
+        radius = local.uniform(0.099, 0.143)
+        axis = (up + radial(a) * local.uniform(0.12, 0.84)).normalized()
+        across = axis.cross(radial(a)).normalized()
+        along = across.cross(axis)
+        center = p + up * (0.81 * radius)
+        skin = local.choice(["b02a1c", "983125", "bf3125"])
+        blush = "d68433" if i % 3 else "ddb659"
+        profile = [
+            (0.08, -0.7, "703321"),
+            (0.4, -0.83, "862621"),
+            (0.67, -0.67, skin),
+            (0.93, -0.24, skin),
+            (1.0, 0.21, skin),
+            (0.89, 0.58, skin),
+            (0.63, 0.81, skin),
+            (0.33, 0.79, blush),
+            (0.12, 0.54, "69411d"),
+        ]
+        rows = [[] for _ in profile]
+        for j in range(15):
+            t = tau * j / 15
+            d = along * cos(t) - across * sin(t)
+            lobe = sin(5 * t) + 0.58 * cos(2 * t)
+            for k, (w, h, tint) in enumerate(profile):
+                q = d * w * (1 + lobe * 0.036)
+                q += axis * (h + 0.052 * lobe * h * h)
+                if k in (3, 4, 5, 6) and cos(t + a) > 0.46 + local.uniform(-0.22, 0.24):
+                    tint = blush if k >= 5 else "c4421d"
+                rows[k].append((center + q * radius, tint))
+        graded_skin(rows)
+        stem = center + axis * (1.16 * radius) + along * 0.021
+        shaft(center + axis * radius * 0.49, stem, 0.008, "4f3520", 5, 0.005)
+        if i % 3:
+            leaf(stem, a, 0.106, -0.048, 0.038, ("447031", "769b45"), 0.035, True)
+    # Some detached leaves lodged in the grass, including a half-dry one.
+    for i in range(7):
+        p = radial(i * 2.4) * local.uniform(0.33, 0.5)
+        leaf(
+            p + up * 0.003,
+            i * 2.4 + 1.24,
+            0.164,
+            0.011,
+            0.046,
+            ("b4782b", "996323") if i % 3 == 0 else ("456331", "687437"),
+            0.015,
+            True,
         )
-        q = p + up * 0.17
-        stem = q + up * 0.082 + radial(a) * 0.03
-        shaft(q, stem, 0.01, "562714", 5)
-        leaf(stem, a, 0.114, 0.008, 0.042, ("59912f", "87b744"), 0.023)
     bake("apple")
-    shaft(-up * 0.024, up * 0.11, 0.5, "583827", 15)
-    for j in range(12):
-        r = 0.418 - 0.27 * (j / 11) ** 3
-        y = 0.1 + j * 0.071
-        lathe(
-            up * y,
-            [(r - 0.04, 0), (r, 0.022), (r, 0.059), (r - 0.035, 0.085)],
-            20,
-            ["a06228", "cf9c50", "e3b463"],
+
+
+def skep():
+    # A long coil of golden straw. Recess the fibre between courses and
+    # follow the narrowing profile with split willow bindings.
+    local = Random("honeyhill")
+    shaft(-up * 0.045, up * 0.09, 0.486, "513428", 14)
+    shaft(up * 0.09, up * 0.126, 0.515, "865537", 14)
+    layers = []
+    for j in range(11):
+        y = j * 0.073 + 0.12
+        r = 0.422 - 0.317 * (j / 10) ** 3
+        for height, w, tint in [
+            (0, 0.922, "835027"),
+            (0.018, 0.99, "ba813b"),
+            (0.045, 1.0, "d4a355"),
+            (0.068, 0.97, "daad60"),
+        ]:
+            row = []
+            for i in range(20):
+                a = i * tau / 20
+                ripple = 0.007 * sin(a * 4 + j * 0.54)
+                radius = r * w + 0.005 * sin(a * 7) + local.uniform(-0.003, 0.003)
+                row.append((radial(a) * radius + up * (y + height + ripple), tint))
+            layers.append(row)
+    graded_skin(layers)
+    for i in range(10):
+        path = []
+        # Anchor both edges on the woven surface. A straight chord from
+        # one coil to the next would disappear inside the tapered crown.
+        for j, row in enumerate(layers):
+            edge = row[2 * i][0]
+            r, h = edge.xz.length, edge.y
+            a = i * tau / 10 + 0.007 * j
+            p = radial(a) * (r + 0.012) + up * h
+            across = radial(a + pi / 2) * 0.013
+            path.append((p - across, p + across))
+        for (a, b), (c, d) in itertools.pairwise(path):
+            face("704421", a, c, d, b)
+    # Woven stopper at the crown with a loop to lift the skep.
+    shaft(up * 0.887, up * 0.943, 0.115, "925326", 12, 0.076)
+    left = radial(0.22)
+    for i in range(9):
+        a = pi * i / 9
+        b = pi * (i + 1) / 9
+        shaft(
+            left * 0.061 * cos(a) + up * (0.935 + 0.116 * sin(a)),
+            left * 0.061 * cos(b) + up * (0.935 + 0.116 * sin(b)),
+            0.014,
+            "85522f",
+            5,
         )
-        for i in range(10):
-            d = radial(i * tau / 10 + j * 0.026)
-            shaft(
-                d * (r - 0.009) + up * y,
-                d * (r - 0.009) + up * (y + 0.079),
-                0.018,
-                "735125",
-                4,
-            )
-    shaft(
-        up * 0.297 + radial(1.9) * 0.398,
-        up * 0.297 + radial(1.9) * 0.44,
-        0.079,
-        "291911",
-        11,
+    # Dark landing tunnel facing the path. A wax-polished board and twin
+    # brackets distinguish its lip from the surrounding straw.
+    front = radial(1.29)
+    side = radial(1.29 + pi / 2)
+    mouth = up * 0.32 + front * 0.429
+    shaft(mouth - front * 0.062, mouth + front * 0.016, 0.091, "704021", 13)
+    shaft(mouth + front * 0.017, mouth + front * 0.02, 0.071, "21160f", 13)
+    box(
+        mouth - up * 0.082 + front * 0.06,
+        (0.305, 0.027, 0.178),
+        "ba8543",
+        1.29 + pi / 2,
     )
+    for s in (-1, 1):
+        p = mouth + side * s * 0.103
+        shaft(p - up * 0.21, p + front * 0.092 - up * 0.093, 0.019, "824729", 4)
+    for s in (-1, 1):
+        nail = mouth + side * s * 0.128 + front * 0.097
+        shaft(nail - up * 0.074, nail - up * 0.065, 0.008, "573820", 6)
     bake("apiary")
 
 
 orchard()
+skep()
 sprays(False)
 sprays(True)
 fern()

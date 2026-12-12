@@ -5,6 +5,7 @@ Art coordinates follow Godot X, Y (height), Z. Source placements live in
 shared/field_world.json. The static kit is instanced in cells by region.gd.
 """
 
+import itertools
 import json
 import os
 from functools import cache
@@ -65,7 +66,7 @@ def make_mesh(name, coords, faces, colors):
     # Stacked solids may share an end cap. Reconcile coincident faces
     # before assigning point colours and exporting the mesh.
     mesh.validate(verbose=False)
-    if name == "Terrain":
+    if name in {"Terrain", "Shrooms", "redcap", "apple", "apiary"}:
         for poly in mesh.polygons:
             poly.use_smooth = True
     attr = mesh.color_attributes.new(name="Color", type="FLOAT_COLOR", domain="POINT")
@@ -99,12 +100,13 @@ def bake(name):
     coords = []
     for c, vs in geometry:
         poly = []
-        for v in vs:
-            key = (tuple(v), c)
+        for i, v in enumerate(vs):
+            tint = c[i] if isinstance(c, tuple) else c
+            key = (tuple(v), tint)
             if key not in indices:
                 indices[key] = len(coords)
                 coords.append((v[0], -v[2], v[1]))
-                colors.extend(rgb(c))
+                colors.extend(rgb(tint))
             poly.append(indices[key])
         faces.append(poly)
     make_mesh(name, coords, faces, colors)
@@ -627,6 +629,107 @@ def gate(name, rock):
     bake(name)
 
 
+def graded_skin(rows):
+    """Rows of (point, pigment), sharing smooth normals across pigment changes."""
+    for lower, upper in itertools.pairwise(rows):
+        for j in range(len(upper)):
+            strip = [lower[j - 1], upper[j - 1], upper[j], lower[j]]
+            face(tuple(tint for _, tint in strip), *(p for p, _ in strip))
+    for row in (rows[0], rows[-1][::-1]):
+        face(tuple(tint for _, tint in row), *(p for p, _ in row))
+
+
+def coppercaps(samples, name):
+    """Mature caps curl back to show pleated gills. Buttons retain a tight veil."""
+    local = Random(name)
+    for i, (root, angle, size) in enumerate(samples):
+        young = i in (1, 4, 6)
+        size *= 1.2 if i == 0 else 0.76 if young else 1.0
+        lean = radial(angle) * local.uniform(0.08, 0.27)
+        height = (0.36 if young else 0.41) * size
+        crown = root + up * height + lean * height
+        axis = (up + lean * local.uniform(0.8, 1.65)).normalized()
+        across = axis.cross(radial(angle)).normalized()
+        along = across.cross(axis)
+        # Tapered stems, russet at ground level with a fine collar at maturity.
+        stem = []
+        for t, r, c in [
+            (-0.12, 0.069, "70412a"),
+            (0.14, 0.077, "b28356"),
+            (0.42, 0.049, "e7c491"),
+            (0.74, 0.038, "efd9a8"),
+            (0.95, 0.042, "bb8757"),
+            (1.16, 0.063, "c89156"),
+        ]:
+            p = root + up * (height * t) + lean * height * t * t
+            stem.append([(p + radial(j * tau / 8) * r * size, c) for j in range(8)])
+        graded_skin(stem)
+        if not young:
+            shaft(
+                crown - axis * size * 0.103,
+                crown - axis * size * 0.056,
+                size * 0.064,
+                "dcad70",
+                9,
+                size * 0.041,
+            )
+
+        # A continuous, scalloped skin wraps from stem to gill to the upper
+        # surface. Change the profile with age, rather than scaling one dome.
+        tone = local.choice(["af4220", "903121", "b64d1c", "98331c"])
+        n = 12 if young else 18
+        r = (0.155 if young else 0.23) * size
+        rise = r * (1.18 if young else local.uniform(0.52, 0.82))
+        bands = [
+            (0.17, 0.025, "955332"),
+            (0.64, 0.085, "dfa66a"),
+            (0.91, 0.105, "f4cb8a"),
+            (1.0, 0.24, "eab16a"),
+            (0.98, 0.37, "cc692a"),
+            (0.81, 0.67, tone),
+            (0.49, 0.94, tone),
+            (0.19, 1.0, "cc632c"),
+            (0.06, 1.0 if young else 0.93, "a6481b"),
+        ]
+        rows = [[] for _ in bands]
+        for j in range(n):
+            t = j * tau / n
+            d = along * cos(t) - across * sin(t)
+            roll = 0.104 * sin(3 * t + angle) + 0.06 * cos(2 * t - angle)
+            width = r * (1 + 0.044 * sin(5 * t - angle) + 0.072 * cos(2 * t))
+            for k, (w, h, pigment) in enumerate(bands):
+                tilt = (w**2) * r * roll * (0.44 if young else 1.0)
+                p = crown + d * (w * width) + axis * (h * rise + tilt)
+                if k in (1, 2) and j % 2:
+                    p -= axis * r * 0.057
+                    pigment = "b9723c"
+                elif k in (5, 6) and local.random() < 0.27:
+                    pigment = "d37831"
+                rows[k].append((p, pigment))
+        graded_skin(rows)
+        # Thin veil remnants sit on the actual crown facets, not above them.
+        for j in local.sample(range(n), 3 if young else 6):
+            k = local.choice((5, 6))
+            a, b, c = rows[k][j][0], rows[k + 1][j][0], rows[k][j - 1][0]
+            p = (a + b + c) / 3 + axis * size * 0.005
+            u = (b - a).normalized() * 0.016 * size
+            v = (c - a).normalized() * 0.013 * size
+            face(
+                "f0cc89",
+                *(p + u * cos(t * tau / 6) + v * sin(t * tau / 6) for t in range(6)),
+            )
+        # Fallen leaves curl up around the base. Their undersides remain dark.
+        for j in range(3):
+            d = radial(angle + j * 2.08 + local.uniform(-0.3, 0.3))
+            p = root + up * 0.014
+            q = p + d * local.uniform(0.13, 0.24) + up * local.uniform(0.04, 0.13)
+            mid = p.lerp(q, 0.58) + up * 0.022
+            rib = d.cross(up) * 0.044
+            face("586231", p, q, mid + rib)
+            face("7e793f", p, mid - rib, q)
+    bake(name)
+
+
 def props():
     for i in range(13):
         box(((i - 6) * 0.36, -0.085, 0), (0.349, 0.17, 4.19), pick(oak))
@@ -699,25 +802,13 @@ def props():
         shaft(p, q, 0.019, "bd8d36", 3)
         gem(q, 0.062, 0.13, "efbd52", 4)
     bake("Wheat")
+    # Keep three draws per specimen in the shared kit sequence.
+    samples = []
     for j in range(8):
-        p = V((u(-0.42, 0.42), 0, u(-0.42, 0.42)))
-        q = p + up * u(0.13, 0.27)
-        shaft(p, q, 0.048, "e6c997", 7, 0.029)
-        shaft(q - up * 0.075, q - up * 0.049, 0.035, "ac8260", 8, 0.063)
-        # Gills, rolled cap margins and dappled crown.
-        shaft(q - up * 0.023, q, 0.059, "dab58c", 10, 0.151)
-        shaft(q, q + up * 0.032, 0.151, "a33a2b", 10, 0.144)
-        shaft(q + up * 0.032, q + up * 0.093, 0.144, "c95137", 10, 0.098)
-        shaft(q + up * 0.093, q + up * 0.119, 0.098, "d76f41", 10, 0.039)
-        for k in range(5):
-            gem(
-                q + radial(tau * k / 5 + j) * 0.091 + up * 0.095,
-                0.017,
-                0.008,
-                "eed2a5",
-                5,
-            )
-    bake("Shrooms")
+        angle = j * 2.4 + u(-0.11, 0.11)
+        p = radial(angle) * (j / 8) ** 0.5 * u(0.55, 0.65)
+        samples.append((p, angle, u(0.68, 0.91)))
+    coppercaps(samples, "Shrooms")
     for j in range(4):
         h = 0.71 * j
         shaft((0, h, 0), (0, h + 0.69, 0), 0.49, pick(masonry), 9)
