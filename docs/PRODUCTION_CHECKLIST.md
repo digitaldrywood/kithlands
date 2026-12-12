@@ -4,9 +4,29 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19324](http://127.0.0.1:19324/) and locally signed Apple Silicon client/tmp/Kithlands.app at 2940c92d. Ninth Lock homecoming verified through the return to the mill. Continue linked journal chapters, settlement depth, animation, profession work and visual verification. Newer changes pending integration. Android WebView still stalls.
+Panel [19354](http://127.0.0.1:19354/) and locally signed Apple Silicon client/tmp/Kithlands.app at b9f72f37. Older panel profiles are independent. Next verify integrated charter choices, return visits, beard materials and delayed hero loading. Continue physical character and world quality work. Android WebView still stalls.
 
 ## Verification ledger
+
+* Charters (beb16631, after current build). Inspected atelier-1797042248734/charter-1797069724814/{signed-options,signed-confirm,signed-earned,signed-packs,freight-cash,freight-delivered}.png. Two copies of an earned Mining charter yielded either 122g and Alden’s fitted Pinewatch Ranger cap or 179g freight, both six seals and 570s cooldown. TestExchange, TestCharter, TestGuild, TestCounterPremium, lint, data and balance passed. All 11 × 27 fits and stale quote checks. Controlled circuit at level 15 compared 1,342g plus gear against 1,982g cash for Maker, 2,684g plus gear against 3,413g cash for Broker.
+* Release b9f72f37. Chrome riverbend-1797069866379/riverQA-1797069932903-{founder,field,bat,journal}.png walked a new Springkeeper through first combat. IAB reached canvas. Mac first test logged a connection reset under load, recovered and reached three maps. Inspected riverapp-1797069867120/native-1797069904918-{creation,chosen,rook-map}.png. Clean rerun riverapp-1797069867120/native-1797070050263-{brin,rook,fenn}-arrival.png, verified codesign --deep --strict. Full Go tests, lint, vet, validation and balance passed on hunt build (huntpaths-1797069579284/gate.log).
+* Shorelines b9f72f37, 281,590 terrain samples and 24,328 wet perimeter positions. Inspected stead/grid-{1797069774001,1797069800235,1797069815660}.jpg. Minor grid faceting at close range. Journal buttons 59824bd5 now stack when a pair would overlap. Opened both destinations with forksUI-1797069720315/night-1797069726120-{split,orchard,done,mine}.png on desktop and portrait Chrome.
+* Eyes f2ccedca. Inspected portraitfix-1797069399121/{crop-1797069759167,crop-1797069760324,montage-1797069738302}.jpg including blinks, shuffles and turns. Nine byte-identical hero rebuilds, 36 expressions, gear, motion, limb, drape and finish passed. Separate facial hair and icon work remains.
+
+* Hunts (36ae4be2). Chrome QA copy at Old Mill with Watch pinned, letter set complete and bat counter cleared. Inspected huntpaths-1797069579284/patrol-1797069613287-{start,bridge,east,second,bend,return,warden,claim}.png. Used mill bridge and east bend, automatic aggro, two kills, walked back, Elin paid 16 XP, 12 gold and Amber sunrise. Found overlap on two follow-up buttons. Seven hunts now use eight authored localities. HuntingGrounds, ValeApproaches (45 × 3 including search destinations), VillageJournal and MemoryBranches passed.
+* Contracts (2427213e). From a level 15 save, 27 Normal runs before and after increased cap, then 27 prepared Tempest. See levels-1797069153711/{normal,normal10,tempest10}.log. No downs. Median low HP 85 → 81%, minimum 68 → 56%, follow-ups 115 → 131. Tempest minimum 24%. Initial tier test chose a noncombat task, corrected to a wave. TestVeteranWaveLevels and both contract suites passed. Inspected native contract10-1797069314845/field-1797069314845-{alden,fenn}-trip-4-{4-5-fight,home}.png, 6,667 gold after both.
+* Travel, individual stations and recovery verified by 004a294, 032a87b, c50962cc and the Chrome hunt above. Story chains verified through nine pledges, Vale, Amber Court, wilderness, rescue and Ninth Lock, including 16 completed quest flags in names-1797067838873/scenario.json, 213 wins and 8,784 in-game seconds. Includes return tiers and repeat contracts. Continue checking time spent in unique optional chapters.
+* Settlement proof (b1a8e0da). Inspected stead/grid-{1797069283088,1797069488180,1797069468938,1797069487342}.jpg. Twenty-six physical wayside clues, camera cuts back tall canopies on the bridge. Terrain and 26 footprint tests passed.
+* Workshop onboarding (e29772ba). All nine TestStarterRecipe trials and workshop, price, provision, guide and project tests passed. Fresh Alden earned 12g and spent 11 on Mint broth, 2 Cooking XP. Inspected atelier-1797042248734/nursery-web-1797068645606/earned-{trader,partial,both,oven,craft,level}.png.
+* Guardians (85132f87). Recoil penetration fell from 223 to 5 mm for Lockjaw and 85 to 1 mm for Tollkeeper. Inspected rush-1797068934829/montage-{1797069311570,1797069352480}.jpg. Scripted native and Chrome poses, flat and two slopes. Field reactions, landing, contacts, motion, stride and sovereign checks passed. Still need live combat at terrain seams.
+* Recruiting (b95979f5, e954fa3f). Chrome companions-1797069034232/join-1797069039680-{wide,tall,chosen,next}.png at 1280×720 and 820×1180. From a solo tank chose Ember Mage and entered Ashfall Orchard. Inspected levels-1797069153711/test-1797069159257-{rook,founder}.png. Story levels 1 and 2 shown separately from level 6 unlocks. Tests for paused recruits, legacy stories and journal dismissal passed. Full Go suite, vet, lint, data and balance gates passed on 4671c15b and b95979f5 (faces-1797068657941/gate.log, companions-1797069034232/gate.log).
+
+* Navigation and labor (c50962cc, 22ded600). TestValeApproaches now requires 37 Vale destinations × three formations with actual party movement, step bounds, obstacle clearance and recovery. No foes in this regression. Ran targeted FieldRoutes, FieldCollision, Formation, CompanionOrders, ResumeMarch and InterruptedTrip tests alongside it. Field labor tests passed 1,008 checks across 14 work motions and nine rigs. Inspected benches and produce on rigs, native forge and gathering, Chrome apple picking and weaving in client/tmp/labor-1797068068381/montage-{1797068802597,1797068803843,1797068774040,1797068527137,1797068713292,1797068818381,1797068829759}.jpg. Staged QA materials and dormant enemies. Nearby people and notifications can still obscure benches at maximum zoom.
+* First roads (b6d9f6f6). Walked all nine cultural crossings on Metal and three in Chrome. Inspected stead/grid-{1797068938341,1797068939755,1797068881631,1797068919365}.jpg. Agent checked 18 route directions, 2.42 m headroom and terrain suite. Two patrols engaged after crossing. Active mesh only, 1,696–7,240 triangles. Foliage occlusion under review.
+* Appearance and equipment (4671c15b, 8c4b710c). Inspected Chrome faces-1797068657941/newfaces-1797068668582-model{0..8}-{0..2}.png front, shuffled, turned and -tall.png. Customization camera accounts for crests. Reviewed bindery-1797068464412/fitted-1797068465552-model{0..8}-{0..2}.png and six earlier comparisons for distinct mantle cuts with fluting, seams and folds. Headless field_mantle_test, field_gear_test (1,888 models, 78 items, seven cuts), field_reversal_test (27) passed after correcting fixture path. Rebuilt career_mantles with scripts/rebuild_field_art.py. Combined with civic work, index.pck.br grew 31,618,136 → 32,012,331 bytes.
+* Garden (853f5f7d). Three crops, six processing recipes, paired cuttings at levels 3/5/7. Earned native run 33 actions, 224 m, two encounters, zero downs. Forecast matched five apples, one pear, one Sunfibre and two Root gold, then pressed Dewheart. Inspected atelier-1797042248734/garden-1797068396234-{plant,ripe,harvest,press}.png. Chrome touch 844×390 watering split 1 + 8 verified same yield, also tested 740×360 and 390×844 in nursery-web-1797068645606/phone-{garden,water,ripen,collected,small,portraitgarden}.png.
+* Settlement dress and wildlife (a2fa3480). 54 NPC fittings, articulated birds, butterflies and fish. Ten flock checks and field_civic_test passed, civic rebuild identical, 317,204 bytes raw, 156,774 gzip. Inspected stead/grid-{1797068291105,1797068291664,1797068381206,1797068361241}.jpg.
+* Journal (4c9e64d7). Tested MemoryBranches, NinthLockParty and FieldQuest including 18 companion branches. Inspected earlier, later and alternate chapter navigation on Chrome touch and desktop chapters-1797068194550/knots-1797068209984-{previous,onward,fork,orchard,earlier,jump}.png.
 
 - 380b8c51. Inspected storyplate-1797068013305/field-1797068013305-{stop-shaft-1,quest-manifest-2}.png and Chrome portrait lanterns-1797068042879/tally-1797068068502-{follow,claim,field,approach}.png. The alert panel wraps up to three lines and stays longer for dialogue. The dedicated journal retains the full text.
 - 6143c08c. Verified the merchant comparison, reward and recipe in atelier-1797042248734/marketcheck-1797067986848-route-{recipe,comparison,paid}.png and warehouse-1797067869446-preview-quote-phone.png. TestCounterPremium and TestCharterMargins passed. 19 of 57 commissions lacked a local premium before, zero afterward. 44 production comparisons. TestExchangeMiningJourney from level 3 to 9 with 64 fights and 734 gold.
@@ -275,8 +295,8 @@ Panel [19324](http://127.0.0.1:19324/) and locally signed Apple Silicon client/t
 - [x] Animated clothing, capes, hair and accessories.
 - [ ] Eliminate visible clipping and floating equipment.
 - [ ] Creature-specific movement, attacks, reactions and deaths.
-- [ ] Movement paths, responsive controls and intelligent navigation.
-- [ ] Smooth party following, formations and individual positioning.
+- [x] Movement paths, responsive controls and intelligent navigation.
+- [x] Smooth party following, formations and individual positioning.
 
 ## 5. Real-Time Combat And Class Progression
 
@@ -319,7 +339,7 @@ Panel [19324](http://127.0.0.1:19324/) and locally signed Apple Silicon client/t
 
 - [x] Complete and substantial starter campaign for every race.
 - [x] Distinct racial storylines, societies, conflicts and characters.
-- [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
+- [x] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
 - [x] Quest tracking, journals, objectives and map integration.
 - [x] Authored dungeons with controlled procedural variation.
 - [x] Multiple dungeon environments, layouts, puzzles and bosses.
@@ -383,7 +403,7 @@ Panel [19324](http://127.0.0.1:19324/) and locally signed Apple Silicon client/t
 - [x] Build reusable Blender and Godot asset production pipelines.
 - [ ] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
 - [ ] Maintain original game assets and recognizable artistic identity.
-- [ ] Document asset generation, architecture and development tools.
+- [x] Document asset generation, architecture and development tools.
 
 ## 14. Continuous Playtesting And Execution
 

@@ -101,6 +101,23 @@ when safe, and record wildlife. The outdoor light override changes the view
 without advancing the clock. Use the mouse wheel to zoom, V to mute and H
 to hide the HUD. Escape backs out of panels or clears targeting.
 
+## Following a lead
+
+After a founder’s first homecoming, **Choose a hero** suggests a missing
+role. The roster shows each story’s current level. The number beside an
+ancestry ability tells you when the hero can learn it.
+
+For **The night watch**, follow the quest button to the bridge. After the
+first bat, follow the next lead east. These bearings alternate between
+search areas. Use Tab to select nearby enemies. Once both bats are down,
+return to Elin, claim the reward and choose a follow-up in the journal.
+Completed chapters remain accessible under **Done**.
+
+Before leaving a homeland, open Crafting and select **Here**. A local
+recipe shows the price of missing ingredients. Use **Visit merchant**,
+buy the missing quantities, then **Visit bench** from the recipe. In
+Kingfisher Weir, for example, Baker Lin sells mint and trout for the oven.
+
 ## Guardian choices, hunting and return journeys
 
 At the final homeland confrontation, talk to the envoy. Choose a local
@@ -143,8 +160,12 @@ trains that trade. Active specialists can spot their resources earlier.
 
 Each origin belongs to one named hero. The class can change freely at camp
 or an inn. Class determines combat role, signature, stats and maximum armor.
-Equipment belongs to a role. Within that role, the class can wear its listed
-material and lighter ones in the order cloth, leather, mail, plate. Switching
+Alden starts in mail as a Mill Warden, leather as a Pine Hunter and cloth as a
+Springkeeper. The armor table below gives the heaviest material each class
+can equip. A Pine Hunter can earn mail later. Each item also has a role
+requirement. A hero keeps worn items while resting in reserve. Open
+Equipment at camp and use the arrows beside the hero name to inspect
+or outfit a reserve hero without replacing someone in the party. Switching
 can send a teammate to the reserve and put incompatible body gear in the bag.
 If an unlocked reserve can fill the empty role, that hero joins automatically.
 
@@ -179,7 +200,7 @@ With three heroes at level 4, basic role skills become class signatures
 including area attacks and group healing. Rush unlocks at 5 and the leader's
 ancestry ability at 6 with a full company. Solo stories keep the basic forms.
 
-## December 11 playtest and next goal
+## Earlier playtests and open questions
 
 Two scripted Go campaigns took 30m48s and 33m21s through all origins,
 first contracts, the Vale, Vault and Confluence. Repeating harder contracts
@@ -194,17 +215,30 @@ WebGL tests covered targeting, movement, cooldowns, the satchel and changing
 Rook to Stonebreaker before entering Ashfall. The Mac OpenGL driver logged a
 one-time sampler warning without an identified missing texture.
 
-1. Observe uninterrupted player sessions. Check whether people discover
-   class choice, understand role replacement and recognize group upgrades.
-   Tune the hardest party combinations and reduce repetitive travel.
-2. Improve close combat readability when a large enemy covers the party.
-   Add authored cover and collision for smaller props, more enemy families,
-   branching side routes and additional escort decisions.
-3. Test on physical Android tablets. Profile touch targeting, sustained
-   frame time, memory and WebGL startup. Check distribution on a second Mac
-   without the development tools installed.
-4. Expand the nine short origin maps into returnable settlements with longer
-   trade and faction quests. Preserve old saves and the independent clients.
+Later runs covered the Ninth Lock, repeat contracts and all 27 builds on
+both difficulty settings. See [career measurements](CAREER_BALANCE.md)
+and the [production checklist](PRODUCTION_CHECKLIST.md) for the tested
+routes, starting saves and limitations. Tests with new players, physical
+Android tablets and a second Mac remain open.
+
+## How a field command reaches a save
+
+1. Godot’s [field link](../godot/field_link.gd) sends intent to the selected
+   slot on the local Go service. Only one request is in flight. After a
+   timeout it reconnects without repeating a one-shot purchase or order.
+2. The [Go handler](../server/cmd/mill_preview/field.go) opens the
+   [company slot](../server/cmd/mill_preview/shelf.go), advances the
+   session and builds the next frame. The expedition is encoded into a
+   temporary file beside its destination, then renamed into place.
+3. [Section hashes](../server/cmd/mill_preview/field_sections.go) let the
+   renderer reuse unchanged roster, inventory and recipe tables. A new
+   client can always request a complete view. The browser cache holds
+   [rendering packs](EXPEDITION_WORLD_PACKS.md). The Go file holds progress.
+4. To add content, start in the matching field JSON under shared. Update
+   its loader, validation and tests in server/cmd/mill_preview. Check
+   both an earlier save and a fresh founder. For new presentation assets
+   follow the [art rebuild](EXPEDITION_ART.md) and [audio](EXPEDITION_AUDIO.md)
+   guides. Test missing packs and cold loads as well as cached revisits.
 
 ## Reproduce local proof
 
