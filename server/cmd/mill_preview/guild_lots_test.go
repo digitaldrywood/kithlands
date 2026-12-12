@@ -115,6 +115,7 @@ func TestGuildPatrons(t *testing.T) {
 				if i < 0 || v.Orders[i].Lot == nil {
 					t.Fatal("no commission", y.Name, slot)
 				}
+				wantPack := expectedDelivery(f, owner, slot)
 				cmd := v.Orders[i].Lot.Command
 				before := len(f.Equipment)
 				gold, seals := f.Gold, f.Marks["seals"]
@@ -136,7 +137,7 @@ func TestGuildPatrons(t *testing.T) {
 					t.Fatal("commission replay", slot)
 				}
 				got := f.Equipment[before]
-				if got.Equipped || got.PackID != owner || got.Slot != slot || got.Affix == "" || got.Rarity != "artifact" || f.proficiency(f.hero(owner), got) != "" {
+				if got.Equipped || got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != slot || got.Affix == "" || got.Rarity != "artifact" || f.proficiency(f.hero(owner), got) != "" {
 					t.Fatal("unusable delivery", got)
 				}
 				f.commerce("sell:" + got.ID)
@@ -155,5 +156,66 @@ func TestGuildPatrons(t *testing.T) {
 	g, err := testGame(t).newField(fieldShared, file)
 	if err != nil || !slices.Equal(g.Equipment, f.Equipment) {
 		t.Fatal("lost commission", err)
+	}
+}
+
+func TestCommissionOverflow(t *testing.T) {
+	for _, mode := range []string{"duplicate", "full", "both full"} {
+		t.Run(mode, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Foes = nil
+			f.RouteLoot = true
+			y := f.economy.Exchange.Works.Yards[0]
+			f.warp(f.place(y.Merchant).point)
+			f.Gold = 30000
+			f.Marks = map[string]int{"seals": 200, y.key(): 7, y.key() + ":process": 3, y.key() + ":export": 3}
+			f.give(y.Process.Output, 12)
+			f.give(y.Process.Extra, 12)
+			owner := f.Lineup[f.Leader]
+			slot := y.Patron.Slots[0]
+			for _, s := range f.economy.GearSlots {
+				if (mode == "duplicate") != (s.ID == slot) {
+					continue
+				}
+				if f.bagFull(owner) {
+					break
+				}
+				f.rollGear(f.classPiece(f.hero(owner), s.ID).ID, 1)
+				f.Equipment[len(f.Equipment)-1].PackID = owner
+			}
+			if mode != "duplicate" && !f.bagFull(owner) {
+				t.Fatal("fixture needs full pack")
+			}
+			if mode == "both full" {
+				for !f.bagFull(companyBag) {
+					f.rollGear(f.classPiece(f.hero(owner), slot).ID, 1)
+					f.Equipment[len(f.Equipment)-1].PackID = ""
+				}
+			}
+			card := f.patronCard(y, slot, false)
+			if !card.Ready {
+				t.Fatal(card.Progress)
+			}
+			if !strings.Contains(card.Lot.Detail, "company bag (locked)") {
+				t.Fatal("incorrect delivery preview", card.Lot.Detail)
+			}
+			before := slices.Clone(f.Equipment)
+			f.commerce(card.Lot.Command)
+			if len(f.Equipment) != len(before)+1 || !slices.Equal(before, f.Equipment[:len(before)]) {
+				t.Fatal("delivery displaced equipment")
+			}
+			got := f.Equipment[len(before)]
+			if bagOwner(got) != companyBag || !got.Locked || !strings.Contains(f.Progress.Message, "company bag") {
+				t.Fatalf("unprotected overflow %v: %s", got, f.Progress.Message)
+			}
+			file := filepath.Join(t.TempDir(), "overflow.json")
+			if err := f.save(file); err != nil {
+				t.Fatal(err)
+			}
+			next, err := testGame(t).newField(fieldShared, file)
+			if err != nil || !slices.Equal(next.Equipment, f.Equipment) {
+				t.Fatal("lost overflow", err)
+			}
+		})
 	}
 }

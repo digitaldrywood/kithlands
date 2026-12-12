@@ -294,13 +294,14 @@ func (c *tradeCircuit) commission(y guildYard) {
 			continue
 		}
 		before := len(c.f.Equipment)
+		wantPack := expectedDelivery(c.f, c.f.Lineup[c.f.Leader], o.PatronSlot)
 		gold := c.f.Gold
 		c.turn(o.Lot.Command)
 		if len(c.f.Equipment) != before+1 || gold-c.f.Gold != y.Patron.Gold {
 			c.fail("commission failed")
 		}
 		got := c.f.Equipment[before]
-		if got.PackID != c.f.Lineup[c.f.Leader] || got.Slot != o.PatronSlot || got.Rarity != "artifact" {
+		if got.PackID != wantPack || got.Locked != (wantPack == "") || got.Slot != o.PatronSlot || got.Rarity != "artifact" {
 			c.fail("wrong delivery")
 		}
 		c.commissions += gold - c.f.Gold

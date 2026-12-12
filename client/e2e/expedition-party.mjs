@@ -20,12 +20,16 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
+const workshop = process.argv.includes("--workshop");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
-  env: { ...process.env, KITHLANDS_PARTY_FIXTURE: save },
+  env: {
+    ...process.env,
+    KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_PACK_FIXTURE: workshop ? "1" : "0",
+  },
   stdio: "inherit",
 });
-const workshop = process.argv.includes("--workshop");
 if (workshop) {
   const fixture = JSON.parse(readFileSync(save, "utf8"));
   fixture.rested_at = Math.floor(Date.now() / 1000) - 86400;
@@ -147,6 +151,10 @@ try {
     await page.keyboard.press("Escape");
     await page.keyboard.press("b");
     await shot("supplies");
+    for (const mode of ["newest", "name", "rarity", "value", "auto"]) {
+      await click(806, 69);
+      await shot("sort-" + mode);
+    }
     await page.keyboard.press("Escape");
     await page.keyboard.press("i");
     await shot("worn");
@@ -157,6 +165,14 @@ try {
     await click(1015, 165);
     await snapshot((f) => f.storage?.route_loot);
     await shot("routing");
+    const before = await snapshot((f) => f.storage?.packs?.company?.used === 2);
+    assert.equal(before.storage.packs.alden.used, 0);
+    await click(841, 610);
+    const packed = await snapshot((f) => f.storage?.packs?.alden?.used === 1);
+    assert.equal(packed.storage.packs.company.used, 1);
+    await shot("packed");
+    await click(841, 610);
+    await shot("packed-twice");
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });
     await snapshot();
@@ -174,6 +190,8 @@ try {
     assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
     assert.equal(back.party[0].rested_xp, 80);
     assert.equal(back.storage.route_loot, true);
+    assert.equal(back.storage.packs.company.used, 1);
+    assert.equal(back.storage.packs.alden.used, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Camp rest, trade, gathering, patterns and F8 reload");
   } else if (process.argv.includes("--settings")) {

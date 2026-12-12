@@ -523,7 +523,7 @@ Improve:
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames
 - [x] [Target frames](proofs/expedition-targets/README.md)
-- [ ] Inventory
+- [ ] Inventory · [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) verified.
 - [x] Equipment inspection
 - [x] [Talent selection](proofs/expedition-talents/README.md)
 - [x] [Spellbook](proofs/expedition-powers/README.md)

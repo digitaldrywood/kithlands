@@ -224,3 +224,20 @@ func TestStorageRouteLoot(t *testing.T) {
 		t.Fatal("wrong loot routing after reload, duplicate or disable")
 	}
 }
+
+// Derive the expected destination from the visible capacity and current
+// spares before a class-fitted order is placed.
+func expectedDelivery(f *fieldSession, owner, slot string) string {
+	var view fieldFrame
+	f.storageFrame(&view, true)
+	pack := view.Storage.Packs[owner]
+	if pack.Used >= pack.Capacity {
+		return ""
+	}
+	for _, g := range f.Equipment {
+		if g.PackID == owner && g.Slot == slot {
+			return ""
+		}
+	}
+	return owner
+}

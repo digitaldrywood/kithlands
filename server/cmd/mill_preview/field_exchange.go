@@ -452,8 +452,7 @@ func (f *fieldSession) deliver(id, merchant string) {
 			if gear {
 				owner := f.Lineup[f.Leader]
 				piece := f.classPiece(f.hero(owner), q.Slot)
-				f.Progress.Message += " • " + f.awardHeroPrize(owner, piece.ID, len(f.economy.Rarities)-1)
-				f.Equipment[len(f.Equipment)-1].PackID = owner
+				f.Progress.Message += " • " + f.deliverArtifact(owner, piece)
 			}
 		}
 		f.tradeEvent("trade")

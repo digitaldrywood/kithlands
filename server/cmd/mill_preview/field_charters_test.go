@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -95,6 +96,7 @@ func TestCharterFitting(t *testing.T) {
 		if len(f.Equipment) != count {
 			t.Fatal("stale leader")
 		}
+		wantPack := expectedDelivery(f, f.Lineup[f.Leader], q.Slot)
 		current := f.orderQuote(q).Charter
 		f.commerce(current.Gear.Command)
 		count++
@@ -102,7 +104,7 @@ func TestCharterFitting(t *testing.T) {
 			t.Fatal("missing artifact", f.Progress.Message)
 		}
 		piece := f.Equipment[count-1]
-		if piece.Slot != q.Slot || piece.PackID != f.Lineup[f.Leader] || piece.Rarity != "artifact" || f.requirement(piece) != "" {
+		if piece.Slot != q.Slot || piece.PackID != wantPack || piece.Locked != (wantPack == "") || piece.Rarity != "artifact" || f.requirement(piece) != "" {
 			t.Fatal("wrong artifact", q.ID, piece)
 		}
 	}
@@ -124,4 +126,49 @@ func TestCharterFitting(t *testing.T) {
 			t.Fatal("lost pack")
 		}
 	}
+}
+
+func TestCharterDuplicateStaysProtected(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	f.RouteLoot = true
+	f.Marks = map[string]int{}
+	x := &f.economy.Exchange
+	for _, q := range x.Orders {
+		if q.Level != x.MasterLevel {
+			continue
+		}
+		f.warp(f.place(q.Merchant).point)
+		f.Marks["route:"+x.Markets[q.Merchant].Region] = 6
+		f.Trades[q.Profession] = 45
+		for id, n := range q.Needs {
+			f.give(id, n)
+		}
+		owner := f.Lineup[f.Leader]
+		f.rollGear(f.classPiece(f.hero(owner), q.Slot).ID, 1)
+		original := f.Equipment[0]
+		if original.PackID != owner {
+			t.Fatal("first spare did not reach the buyer")
+		}
+		card := f.orderQuote(q)
+		if !card.Ready || card.Charter == nil || !strings.Contains(card.Charter.Gear.Detail, "company bag (locked)") {
+			t.Fatal("missing overflow warning", q.ID)
+		}
+		f.commerce(card.Charter.Gear.Command)
+		if len(f.Equipment) != 2 || f.Equipment[0] != original {
+			t.Fatal("lost charter reward or displaced original")
+		}
+		reward := f.Equipment[1]
+		if bagOwner(reward) != companyBag || !reward.Locked || reward.Slot != q.Slot || reward.Rarity != "artifact" {
+			t.Fatal("incorrect charter fallback", reward)
+		}
+		f.commerce("bag:sort")
+		f.commerce("sell:" + reward.ID)
+		f.commerce("salvage:" + reward.ID)
+		if len(f.Equipment) != 2 || f.Equipment[1] != reward {
+			t.Fatal("locked reward lost")
+		}
+		return
+	}
+	t.Fatal("no master charter to test")
 }

@@ -38,6 +38,12 @@ func TestPartyFixture(t *testing.T) {
 	if practice {
 		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
 	}
+	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "1" {
+		// Two identical slots for the tank. Auto-pack should move just one.
+		for range 2 {
+			f.rollGear(f.classPiece(f.hero(f.Lineup[tank]), "head").ID, 1)
+		}
+	}
 	if err := f.save(candidate); err != nil {
 		t.Fatal(err)
 	}

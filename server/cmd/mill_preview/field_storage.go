@@ -325,18 +325,36 @@ func (f *fieldSession) moveVault(args string) {
 
 // Keep packed kit swaps usable. Automatic placement never duplicates a
 // slot, takes worn gear off a hero or silently rearranges an existing pack.
+func (f *fieldSession) spareFits(id string, g fieldItem) bool {
+	return f.proficiency(f.hero(id), g) == "" && !f.bagFull(id) && !slices.ContainsFunc(f.Equipment, func(other fieldItem) bool {
+		return other.PackID == id && other.Slot == g.Slot
+	})
+}
+
+// Commissioned artifacts belong to the buyer. Never let general loot
+// routing send them to another party member or leave them open to bulk sale.
+func (f *fieldSession) artifactDestination(owner string, piece fieldItem) (pack, label string) {
+	if f.spareFits(owner, piece) {
+		return owner, f.hero(owner).Name + "’s pack"
+	}
+	return "", "the company bag (locked)"
+}
+
+func (f *fieldSession) deliverArtifact(owner string, piece fieldItem) string {
+	pack, destination := f.artifactDestination(owner, piece)
+	name := f.awardHeroPrize(owner, piece.ID, len(f.economy.Rarities)-1)
+	g := &f.Equipment[len(f.Equipment)-1]
+	g.PackID = pack
+	g.Locked = pack == ""
+	return name + " stored in " + destination + "."
+}
+
 func (f *fieldSession) sparePack(g fieldItem) string {
 	if bagOwner(g) != companyBag || g.Locked {
 		return ""
 	}
 	for _, id := range f.Lineup[:f.Progress.Size] {
-		if f.proficiency(f.hero(id), g) != "" || f.bagFull(id) {
-			continue
-		}
-		occupied := slices.ContainsFunc(f.Equipment, func(other fieldItem) bool {
-			return other.PackID == id && other.Slot == g.Slot
-		})
-		if !occupied {
+		if f.spareFits(id, g) {
 			return id
 		}
 	}
@@ -360,9 +378,11 @@ func (f *fieldSession) smartPack() {
 		return y.Value - x.Value
 	})
 	moved := 0
+	var recipient string
 	for _, i := range indexes {
 		if id := f.sparePack(f.Equipment[i]); id != "" {
 			f.Equipment[i].PackID = id
+			recipient = id
 			moved++
 		}
 	}
@@ -371,5 +391,9 @@ func (f *fieldSession) smartPack() {
 		return
 	}
 	f.dirty = true
+	if moved == 1 {
+		f.Progress.Message = "Packed one spare for " + f.hero(recipient).Name + ". Worn gear unchanged."
+		return
+	}
 	f.Progress.Message = fmt.Sprintf("Packed %d spares for the party. Worn gear unchanged.", moved)
 }

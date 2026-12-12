@@ -4,6 +4,23 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Automatic packing and protected deliveries
+
+[Browser and native checks](proofs/expedition-packs-osfp7i/README.md).
+The old workshop path put 15 pieces in a four-slot personal pack during
+the guild test. A new test reproduced the bypass with a duplicate, a
+full pack and both bags full. All three now keep a protected item in
+the company bag. A charter test also verifies protection against selling,
+salvaging and automatic packing. Existing saves keep their assignments.
+
+Local Chrome capture sets were `party-orders-O4Gr9q` for materials and
+`party-orders-osfp7i` for the five sorts, repeated packing, F8 and reload.
+Native confirmation screens at 1280×720 and 840×1020 used Go snapshots.
+Logs and original frames are in `client/tmp/departure-tqwhz058`. Inspected
+the 14-frame walkthrough of the signed local Mac package (19886).
+The targeted Go race tests, vet, storage controls, balance simulation,
+880 client tests, client build and Prettier checks passed.
+
 ## December 12 · Creator drafts, saves and browser reload
 
 [Class comparison, save and reload](proofs/expedition-drafts-tqwhz058/README.md).

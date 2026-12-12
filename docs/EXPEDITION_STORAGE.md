@@ -19,6 +19,17 @@ the trade with the most uses. Bigger stacks come first within each group.
 
 Supplies, coins and quest items use no gear slots. When the company bag fills, new loot tries an open, compatible party pack slot first. If there is no match, the extra gear stays visible in the bag. Older saves also keep every piece, even above the limit. Make room or expand before moving another piece into a full bag.
 
+## Collect a fitted artifact
+
+Workshop commissions and charter artifacts go to the buyer's personal
+pack when there is room and that slot has no spare. Check the destination
+in the confirmation. If the slot is taken or the pack is full, the reward
+stays locked in the company bag, even above capacity. This keeps it safe
+from Auto-pack, sale and salvage. Existing saves keep their original gear
+assignments. You can move extra pieces to the vault at camp.
+
+[See stacks, automatic assignment and delivery examples](proofs/expedition-packs-osfp7i/README.md).
+
 ## Make more room
 
 Choose **Pack** or **Bag**, then **Expand**. The confirmation names the selected destination. Each upgrade permanently increases just that one bag. Buy at a merchant or have a hero trained in Weaving craft it at a workbench. The two methods give the same capacity. The counts on the recipe show how much you have and how much you need.

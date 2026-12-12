@@ -74,6 +74,8 @@ bonus intact.
   **Packs first**. New gear will go to the first active hero who can use
   it and has room for that spare slot. Click again to switch back. Choose
   **Auto-pack** to organize gear you already have. Your worn gear stays put.
+  See [two helmets move through the bags](docs/proofs/expedition-packs-osfp7i/README.md).
+  If a commissioned item won't fit, look for a locked piece in the company bag.
 - Select **Expand** to buy more room from a merchant or craft a bag upgrade
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.

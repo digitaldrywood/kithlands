@@ -61,15 +61,16 @@ func (f *fieldSession) offerCharter(q commission, card *orderCard) {
 	piece := f.fittedFor(f.classPiece(h, q.Slot), h)
 	gold, seals := f.delivery(q)
 	cash := max((twice+1)/2, gold+f.gearValue(len(f.economy.Rarities)-1)+1)
-	token := fmt.Sprintf("order:charter:%s:%s:%s:%d:%d:%d:%d:%d", q.ID, owner, piece.ID, gold, cash, seals, f.level(), f.Serial)
+	token := fmt.Sprintf("order:charter:%s:%s:%s:%d:%d:%d:%d:%d", q.ID, owner, piece.ID, gold, cash, seals, f.activeLevel(), f.Serial)
 	gear := fmt.Sprintf("%dg + artifact · %s for %s", gold, piece.Name, h.Name)
 	freight := fmt.Sprintf("%dg · no equipment", cash)
 	card.Reward = fmt.Sprintf("%s\n%s\nEither pays %d seals.", gear, freight, seals)
 	slices.Sort(supplies)
 	detail := fmt.Sprintf("\n\nUse %s.\nBoth choices return in %ds.", strings.Join(supplies, " and "), q.Interval)
+	_, destination := f.artifactDestination(owner, piece)
 	card.Charter = &charterQuote{
 		Gold:    cash,
-		Gear:    guildLot{Command: token + ":gear", Label: "Artifact", Detail: fmt.Sprintf("%s\n%d seals · Lv %d · Random affix\nStored in %s’s pack.", gear, seals, f.level(), h.Name) + detail},
+		Gear:    guildLot{Command: token + ":gear", Label: "Artifact", Detail: fmt.Sprintf("%s\n%d seals · Lv %d · Random affix\nStored in %s.", gear, seals, f.activeLevel(), destination) + detail},
 		Freight: guildLot{Command: token + ":cash", Label: "Freight", Detail: fmt.Sprintf("%s\n%d seals · %dg more than the equipment offer.", freight, seals, cash-gold) + detail},
 	}
 }
