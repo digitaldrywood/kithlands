@@ -34,6 +34,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 	):
 		var material := ShaderMaterial.new()
 		material.shader = OCCLUSION
+		material.set_shader_parameter("natural_rock", kind == "Rock")
 		material.set_shader_parameter("framed", kind == "Vernacular")
 		material.set_shader_parameter("crafted", kind == "Craft")
 		if kind in COURSE:

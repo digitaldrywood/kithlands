@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://stream_bed.gdshaderinc"
 #include "res://regional_materials.gdshaderinc"
 uniform sampler2D cleft : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool natural_rock;
 uniform bool crafted;
 uniform bool framed;
 uniform bool dressed;
@@ -35,7 +36,7 @@ varying vec3 position;
 varying vec3 axis;
 void vertex(){
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
-	axis = abs((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
+	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
 	cutting = vec4(0.);
 	if(dressed || deck){
@@ -71,6 +72,8 @@ void fragment(){
 	if((foliage || thicket) && foreground_growth(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(!ground && !pool && cuts_view(position,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
+	// Keep broad stains continuous over ridges even when the dominant axis changes.
+	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);
 	float stain = texture(grain,p*0.25).r;
 	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;
 	// Keep broad weathering independent from the grain of each substrate.
@@ -292,6 +295,26 @@ void fragment(){
 		AO=relief.b;
 		ALBEDO*=(.61+.79*relief.a)*relief.b;
 		ROUGHNESS=clamp(ROUGHNESS+.28*(.52-relief.a)-.08*cover,.21,.97);
+	} else if(natural_rock){
+		// Only natural rock needs three projections. Reconstruct each packed
+		// slope in world space before blending, so a ridge can turn a corner.
+		vec3 weights = n*n;
+		weights *= weights;
+		weights /= max(dot(weights,vec3(1.)),.0001);
+		vec3 uvw = position*.51;
+		vec4 side = texture(cleft,uvw.zy);
+		vec4 top = texture(cleft,uvw.xz);
+		vec4 face = texture(cleft,uvw.xy);
+		vec2 surface = side.ba*weights.x + top.ba*weights.y + face.ba*weights.z;
+		vec3 slope = vec3(0.,side.g-.5,side.r-.5)*weights.x
+			+ vec3(top.r-.5,0.,top.g-.5)*weights.y
+			+ vec3(face.rg-.5,0.)*weights.z;
+		vec3 bump = mat3(VIEW_MATRIX)*slope*1.36;
+		NORMAL = normalize(NORMAL+bump-NORMAL*dot(bump,NORMAL));
+		AO = surface.x;
+		ALBEDO *= surface.x*(1.24-.33*surface.y);
+		ROUGHNESS = clamp(surface.y-.48*sheen,.2,.97);
+		SPECULAR = .31;
 	} else if(!reef && !lava && !pool){
 		bool board=timber || finish==OAK;
 		vec4 relief=board ? texture(oak,p*vec2(.68,.45)) : texture(cleft,p*.51);

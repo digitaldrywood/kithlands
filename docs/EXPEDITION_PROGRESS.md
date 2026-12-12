@@ -170,3 +170,6 @@ Reviewed [equipment, party and progression](EXPEDITION_SYSTEMS_AUDIT.md), [rende
 
 ### Start fresh without deleting a company
 Ran FIELD_PORT=19591 bash scripts/expedition.command build then node client/e2e/expedition-party.mjs 19591 against a temporary three-hero fixture. Inspected client/tmp/party-orders-RZpokS/fresh-{confirm,cancel,portrait,founder,return}.png. Chrome showed a level-one creator in slot 02 after cancellation and confirmation. Slot 01 restored all three saved profiles exactly. Nine occupied slots intentionally disable fresh starts. There is no permanent deletion command.
+
+### Outcrop projection
+The Go, data and balance checks through 9ff21f8f passed, including mill_preview in 454.416 seconds. Natural rock now uses three world-aligned samples from a single packed relief map. Combined slopes are transformed into the camera frame and projected onto the actual surface. Timber and paving retain their authored grain and courses. No texture downloads were added. Metal FIELD_SPECIMENS=rock comparisons in client/tmp/rockbase-1797099069081 and ridge-1797099217226 include -silver-near.png, -crystal-near.png, -byway_rook-near.png and -upland_brin-near.png. The change is subtle at normal camera distance. An earlier shader draft reused an existing variable name and failed compilation. These captures are from the corrected run.

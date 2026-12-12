@@ -132,7 +132,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Procedural surface variation
 - [x] Terrain splat mapping and material blending
 - [x] Macro and micro texture detail
-- [ ] Triplanar mapping where appropriate
+- [x] Triplanar mapping where appropriate
 - [x] Height and slope-based material transitions
 - [ ] Wetness, weathering, erosion and surface accumulation
 - [x] Dynamic lighting
