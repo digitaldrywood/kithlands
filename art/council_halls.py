@@ -6,29 +6,25 @@ Separate wall and roof batches let the renderer lift only near-side masonry.
 """
 
 import sys
+from math import atan2, cos, pi, sin, tau
 from pathlib import Path
-from math import tau, pi, sin, cos, atan2
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from region import (
-    reset,
-    export,
+    V,
     bake,
     box,
-    gem,
-    shaft,
+    export,
     face,
-    radial,
-    up,
-    V,
+    gem,
     oak,
-    brass,
-    umber,
-    steel,
-    slate,
-    warm,
     pick,
-    u,
+    radial,
+    reset,
+    shaft,
+    umber,
+    up,
+    warm,
 )
 
 # plaster, structure, roof tile, rug, trim, stained glass
@@ -260,53 +256,11 @@ def heraldry(id):
         gem((x, 1.688, -3.14), 0.133, 0.26, glow)
 
 
-def furnishings():
-    # Recessed reference shelves and a worktop outside the nav rectangle.
-    for s in [-1, 1]:
-        x = s * 2.66
-        for y in [0.36, 1.09, 1.82, 2.55]:
-            box((x, y, -3.32), (2.27, 0.093, 0.619), pick(oak))
-        for edge in [-1, 1]:
-            box((x + edge * 1.06, 1.32, -3.32), (0.114, 2.6, 0.61), umber)
-        for j in range(3):
-            for i in range(7):
-                h = u(0.28, 0.56)
-                pos = x + s * (i * 0.176 - 0.26)
-                box(
-                    (pos, 0.418 + j * 0.73 + h * 0.5, -3.286),
-                    (0.153, h, 0.352),
-                    pick(["405468", "a9703f", "684034", "455343", "9f4c36"]),
-                )
-                box(
-                    (pos, 0.412 + j * 0.73 + h * 0.74, -3.1),
-                    (0.15, 0.042, 0.022),
-                    brass,
-                )
-            shaft(
-                (x - s * 0.721, 0.412 + j * 0.73, -3.295),
-                (x - s * 0.721, 0.712 + j * 0.73, -3.295),
-                0.168,
-                pick(slate),
-                7,
-                0.092,
-            )
-        box((s * 3.74, 0.799, 0), (0.734, 0.127, 3.82), pick(oak))
-        for end in [-1, 1]:
-            box((s * 3.743, 0.39, end * 1.62), (0.592, 0.809, 0.18), umber)
-            for i in range(3):
-                pos = V((s * 3.707 + u(-0.13, 0.13), 0.862, end * (1.25 + 0.182 * i)))
-                tip = pos + up * u(0.22, 0.58)
-                shaft(pos, tip, 0.059, "edcf9b")
-                gem(tip + up * 0.073, 0.049, 0.12, warm)
-    bake("Shelves")
-
-
 reset()
 box((0, -0.506, 0), (8.71, 1, 7.77), umber)
 for i in range(22):
     box((0, -0.062, i * 0.35 - 3.683), (8.61, 0.136, 0.337), pick(oak))
 bake("Floor")
-furnishings()
 for id, (fill, frame, tile, rug, gold, glow) in styles.items():
     carpet()
     bake(id + "Carpet")

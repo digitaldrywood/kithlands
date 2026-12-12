@@ -3,30 +3,30 @@
 Blender -b --factory-startup --python-exit-code 1 -P art/artisan.py
 """
 
-from pathlib import Path
 import sys
-from math import tau, pi, sin, cos
+from math import cos, pi, sin
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from region import (
     V,
-    box,
-    shaft,
-    gem,
-    face,
-    up,
-    radial,
     bake,
-    export,
-    reset,
-    oak,
-    pick,
-    warm,
+    box,
     brass,
+    export,
+    face,
+    gem,
+    oak,
+    oval,
+    pick,
+    radial,
+    reset,
+    shaft,
     slate,
     steel,
     u,
-    oval,
+    up,
+    warm,
 )
 
 reset()
@@ -62,76 +62,6 @@ def pot(point, k, color, lid=False):
 
 def beam(a, b, r=0.041, c=dark):
     shaft(a, b, r, c, 6)
-
-
-def stock(x, y, z, n):
-    for i in range(n):
-        base = V((x, y, z + i * 0.398))
-        if i % 3:
-            pot(base, u(0.63, 1.02), pick([blue, red, "78402d", "85a175"]), i % 2)
-        else:
-            for j in range(3):
-                box(
-                    base + up * (0.054 + 0.107 * j),
-                    (0.514, 0.097, 0.357),
-                    pick([blue, red, gold, pale]),
-                    u(-0.06, 0.06),
-                )
-            box(base + up * 0.17, (0.55, 0.35, 0.059), dark)
-
-
-def storage():
-    # Scale pans and a counter with shelves for dried goods.
-    for x in [-3.89, -3.23]:
-        for z in [-1.74, 1.74]:
-            box((x, 1.16, z), (0.126, 2.32, 0.15), dark)
-    for j, y in enumerate([0.118, 0.83, 1.449, 2.072]):
-        box((-3.56, y, 0), (0.86, 0.114, 3.76), pick(oak))
-        box((-3.117, y, 0), (0.04, 0.047, 3.77), gold)
-        stock(-3.58, y + 0.058, -1.412, 5 if j == 1 else 8)
-    p = V((-3.454, 0.887, 1.073))
-    beam(p, p + up * 0.47, 0.05, brass)
-    beam(p + V((0, 0.466, -0.336)), p + V((0, 0.466, 0.336)), 0.024, gold)
-    for s in sides:
-        q = p + V((0, 0.19, 0.282 * s))
-        shaft(q, q + up * 0.063, 0.092, brass, 9, 0.169)
-        for i in range(3):
-            beam(q + up * 0.06 + radial(i * tau / 3) * 0.15, q + up * 0.27, 0.009, gold)
-    bake("Goods")
-
-
-def home():
-    # Sleep behind the workshop. Woven covers, stool, cup and a lamp.
-    box((-2.03, 0.193, -3.123), (2.516, 0.375, 1.067), dark)
-    box((-2.02, 0.428, -3.12), (2.43, 0.153, 1.03), pale)
-    box((-2.86, 0.547, -3.12), (0.576, 0.21, 0.912), "d0bca1")
-    for i in range(12):
-        box(
-            (-0.879 - i * 0.137, 0.531, -3.12),
-            (0.135, 0.09, 1.102),
-            blue if i % 4 else gold,
-        )
-        box(
-            (-0.879 - i * 0.137, 0.395, -2.562),
-            (0.135, 0.353, 0.056),
-            blue if i % 4 else gold,
-        )
-    for s in sides:
-        for t in sides:
-            p = V((-2.04 + s * 1.232, 0, -3.124 + t * 0.53))
-            beam(p, p + up * 0.814, 0.066, dark)
-            gem(p + up * 0.816, 0.091, 0.145, brass)
-    box((0.47, 0.757, -3.162), (1.65, 0.107, 0.832), pick(oak))
-    for s in sides:
-        box((0.47 + s * 0.68, 0.38, -3.162), (0.125, 0.761, 0.607), dark)
-    pot((0.1, 0.816, -3.175), 1.1, red)
-    pot((0.56, 0.816, -3.032), 0.63, pale)
-    beam((1, 0.807, -3.137), (1, 1.084, -3.137), 0.081, pale)
-    gem((1, 1.176, -3.137), 0.048, 0.128, warm)
-    for z in [-2.4, 2.15]:
-        for i in range(3):
-            box((-3.54 + i * 0.24, 0.168, z), (0.236, 0.338, 0.53), pick(oak))
-    bake("Home")
 
 
 def facade():
@@ -241,8 +171,6 @@ def roof(name, colors, rise, arch):
 
 
 facade()
-home()
-storage()
 sign()
 roof("Copper", ["624238", "885539", "a46741"], 1.61, 1.0)
 roof("Jade", ["346760", "3d796f", "498277"], 1.24, 2.3)
@@ -272,11 +200,14 @@ def still():
             )
     p = V((3.424, 0.875, -0.64))
     pot(p, 2.07, "358f97")
+    origin = p + V((0, 0.727, 0.354))
+
+    def arc(a):
+        return origin + V((0, 0.398 * sin(a), -0.354 * cos(a)))
+
     for j in range(11):
         a = j * pi / 19
         b = (j + 1) * pi / 19
-        origin = p + V((0, 0.727, 0.354))
-        arc = lambda a: origin + V((0, 0.398 * sin(a), -0.354 * cos(a)))
         beam(arc(a), arc(b), 0.053, brass)
     beam(arc(b), (3.424, 1.431, 0.093), 0.047, brass)
     pot((3.424, 0.874, 0.104), 1.063, "398187")
@@ -406,33 +337,6 @@ def basket():
     bake("orenTrade")
 
 
-def rug():
-    # Woven footpath under the customer. A flat textile stays below contact shadows.
-    box((0, 0.018, 0), (3.22, 0.008, 3.82), "6f6255")
-    box((0, 0.023, 0), (2.91, 0.004, 3.59), "e2d8bf")
-    for s in sides:
-        box((1.312 * s, 0.027, 0), (0.064, 0.003, 3.59), "422e2c")
-        box((0, 0.027, 1.58 * s), (2.69, 0.003, 0.061), "422e2c")
-        for j in range(22):
-            box((-1.47 + 0.138 * j, 0.022, 1.946 * s), (0.047, 0.008, 0.169), "ebdabe")
-        for i in range(8):
-            box(
-                (s * 1.023, 0.026, -1.31 + i * 0.374),
-                (0.179, 0.003, 0.179),
-                "584846",
-                pi / 4,
-            )
-        for i in range(4):
-            box(
-                (-0.554 + i * 0.366, 0.026, 1.306 * s),
-                (0.183, 0.003, 0.183),
-                "584846",
-                pi / 4,
-            )
-    bake("Rug")
-
-
-rug()
 bows()
 basket()
 counter()

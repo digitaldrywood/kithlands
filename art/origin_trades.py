@@ -680,8 +680,9 @@ def winter():
 
 
 def bell(p, r):
-    last = p
-    old = 0.31 * r
+    # Share the rings of the bell so changes in taper have no internal caps.
+    ring = [p + radial(i * tau / 12) * 0.31 * r for i in range(12)]
+    face(bronze, *ring)
     for height, w in [
         (0.137, 0.672),
         (0.473, 0.741),
@@ -690,9 +691,17 @@ def bell(p, r):
         (0.998, 1.077),
     ]:
         q = p - up * height * r
-        shaft(last, q, old, bronze if height < 0.92 else gold, 12, w * r)
-        last = q
-        old = w * r
+        lower = [q + radial(i * tau / 12) * w * r for i in range(12)]
+        for i in range(12):
+            face(
+                bronze if height < 0.92 else gold,
+                ring[i - 1],
+                ring[i],
+                lower[i],
+                lower[i - 1],
+            )
+        ring = lower
+    face(gold, *reversed(ring))
     shaft(q, q - up * 0.013, r * 0.944, night, 12)
     gem(q - up * 0.081 * r, 0.176 * r, 0.184 * r, gold)
 

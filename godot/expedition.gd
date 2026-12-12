@@ -350,6 +350,23 @@ func setup_world(data: Dictionary) -> void:
 	booted = true
 
 
+# Keep the perspective size at map distance. At conversational distance a
+# billboard can fill the view or leave a cropped fragment along a screen edge.
+func _frame_name(marker: Label3D) -> void:
+	var depth := -camera.to_local(marker.position).z
+	if depth <= camera.near:
+		marker.hide()
+		return
+	var world_height := 2.0 * depth * tan(deg_to_rad(camera.fov * .5))
+	marker.pixel_size = minf(.0062, world_height * .025 / marker.font_size)
+	var viewport_size := get_viewport().get_visible_rect().size
+	var glyph := viewport_size.y * marker.pixel_size * marker.font_size / world_height
+	var half := Vector2((.34 * marker.text.length() + .27) * glyph, glyph * .8)
+	var label := Rect2(camera.unproject_position(marker.position) - half, half * 2.)
+	if not Rect2(Vector2.ZERO, viewport_size).encloses(label):
+		marker.hide()
+
+
 func point(data: Dictionary) -> Vector3:
 	return Vector3(data.x, 0, data.z)
 
@@ -479,8 +496,10 @@ func receive(data: Dictionary) -> void:
 		else:
 			# Only people and mission objectives need nameplates.
 			marker.visible = site.kind in ["npc", "merchant"] and not data.combat
-		if site.kind == "npc" or site.get("prop") == "npc":
+		if site.kind in ["npc", "merchant"] or site.get("prop") == "npc":
 			marker.position.y = 2.46
+			if marker.visible:
+				_frame_name(marker)
 		if data.combat and marker.position.distance_to(hero) < 3.6:
 			marker.hide()
 	crop.visible = data.planted or data.ripe

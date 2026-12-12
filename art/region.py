@@ -62,6 +62,9 @@ def export(name):
 def make_mesh(name, coords, faces, colors):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(coords, [], faces)
+    # Stacked solids may share an end cap. Reconcile coincident faces
+    # before assigning point colours and exporting the mesh.
+    mesh.validate(verbose=False)
     if name == "Terrain":
         for poly in mesh.polygons:
             poly.use_smooth = True

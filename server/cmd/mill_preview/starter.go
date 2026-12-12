@@ -10,8 +10,9 @@ import (
 
 type councilHall struct {
 	point
-	Offset float64
-	Name   string
+	Offset     float64
+	HostOffset float64 `json:"host_offset"`
+	Name       string
 }
 
 type storyDef struct {
@@ -131,16 +132,17 @@ func (f *fieldSession) initStories(dir string) error {
 		default:
 			return fmt.Errorf("invalid council hall direction for %s", d.ID)
 		}
-		if d.Hall.Name == "" || d.Hall.Offset < -3 || d.Hall.Offset > 3 {
+		if d.Hall.Name == "" || d.Hall.Offset < -3 || d.Hall.Offset > 3 || d.Hall.HostOffset < -.9 || d.Hall.HostOffset > .9 {
 			return fmt.Errorf("invalid council hall for %s", d.ID)
 		}
-		threshold := hearth.add(point{-normal.Z, normal.X}.mul(d.Hall.Offset))
+		across := point{-normal.Z, normal.X}
+		threshold := hearth.add(across.mul(d.Hall.Offset))
 		hall := threshold.add(normal.mul(11.5))
 		areas = append(areas,
 			tile(d.ID+"_door", d.ID, d.Hall.Name, "", threshold.add(normal.mul(8)), 2, 2),
 			tile(d.ID+"_hall", d.ID, d.Hall.Name, "", hall, w, depth),
 		)
-		resident := hall.add(normal.mul(1.25))
+		resident := hall.add(normal.mul(1.25)).add(across.mul(d.Hall.HostOffset))
 		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
 		sites = append(sites, person)
 		workRooms, facilities, err := workshop(d, hearth)

@@ -15,8 +15,6 @@ const TEXTILES := {
 }
 var awning: MeshInstance3D
 var flame: OmniLight3D
-var ornament: MeshInstance3D
-var turning := false
 
 
 func open_shop(
@@ -34,24 +32,29 @@ func open_shop(
 	var kit := KIT.instantiate()
 	var colors: Array = TEXTILES[id]
 	var station: String = chapter.bench.kind
+	var layout: Dictionary = chapter.bench.layout
+	var surface: Material = (
+		materials.Rock if id in ["brin", "rook", "sol", "vara", "fenn"] else materials.Wood
+	)
+	ACTIVITY.mount(self, library[id + "Inlay"], surface)
+	var counter := ACTIVITY.stall(self, layout.counter)
+	ACTIVITY.mount(counter, library[id + "Counter"], surface)
+	activity.display(counter, id, library, surface, true)
+	ACTIVITY.mount(ACTIVITY.stall(self, layout.cot), library[id + "Cot"], surface)
+	var work := ACTIVITY.stall(self, layout.bench)
 	var sections := [
-		"Door",
-		"Left",
-		"Right",
-		"Rear",
-		"Planks",
-		"Goods",
-		"Home",
-		"Silk",
-		"Rug",
-		station,
-		colors[0]
+		"Door", "Left", "Right", "Rear", "Planks", "Silk", station, colors[0], id + "Trade"
 	]
-	sections.append(id + "Trade")
 	for section in sections:
 		var piece := kit.get_node(section) as MeshInstance3D
 		piece.owner = null
-		piece.reparent(self, false)
+		if section in [station, id + "Trade"]:
+			# The source bench was built along the east wall, centred on (3.53,-.25).
+			piece.reparent(work, false)
+			piece.rotation.y = PI / 2
+			piece.position = Vector3(.25, 0, 3.53)
+		else:
+			piece.reparent(self, false)
 		piece.material_override = (
 			materials.Rock if section in ["forge", "alchemy", "cook", "Ash"] else materials.Wood
 		)
@@ -59,46 +62,24 @@ func open_shop(
 			walls[section] = piece
 		elif section == colors[0]:
 			roof = piece
-		elif section in ["Silk", "Rug"]:
-			if section == "Silk":
-				awning = piece
+		elif section == "Silk":
+			awning = piece
 			var dyed := StandardMaterial3D.new()
-			dyed.albedo_color = Color(colors[1]).darkened(.37 if section == "Rug" else .1)
+			dyed.albedo_color = Color(colors[1]).darkened(.1)
 			dyed.vertex_color_use_as_albedo = true
 			dyed.cull_mode = BaseMaterial3D.CULL_DISABLED
 			dyed.roughness = .89
 			piece.material_override = dyed
 	kit.free()
-	# Culture-specific pieces on the back wall identify goods at play distance.
-	for i in 3:
-		var prop := MeshInstance3D.new()
-		prop.mesh = library[BENCHES[id][i]]
-		prop.material_override = materials.Rock
-		add_child(prop)
-		var bounds := prop.mesh.get_aabb()
-		var factor := minf(1.1, 1.14 / maxf(bounds.size.x, bounds.size.z))
-		factor = minf(factor, 1.25 / maxf(bounds.size.y, .001))
-		prop.scale = Vector3.ONE * factor
-		prop.position = (
-			Vector3(2.16, 0, -3.13)
-			if i == 0
-			else Vector3(-3.551, 0, 2.314) if i == 1 else Vector3(3.54, 0, 2.274)
-		)
-		prop.position -= (
-			Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
-		)
-		if i == 0:
-			ornament = prop
-			turning = id == "alden"
 	flame = OmniLight3D.new()
 	add_child(flame)
-	flame.position = Vector3(2.24, 2.28, -.35)
+	flame.position = work.transform * Vector3(0, 2.28, 1.2)
 	flame.light_color = Color("77fff9") if station == "alchemy" else Color("ffb25a")
 	flame.omni_range = 5.4
 	var lamp := OmniLight3D.new()
 	add_child(lamp)
-	lamp.position = Vector3(-2.15, 2.34, .04)
-	lamp.light_color = Color("ffdbb2")
+	lamp.position = counter.transform * Vector3(0, 2.34, 1.21)
+	lamp.light_color = Color("ffdbb2").lerp(ACTIVITY.TINT[id], .4)
 	lamp.light_energy = 4.8
 	lamp.omni_range = 6.3
 	return center
@@ -110,7 +91,5 @@ func follow(point: Vector3) -> void:
 	if inside:
 		var t := Time.get_ticks_msec() * .001
 		flame.light_energy = 4.1 + .23 * sin(t * 6.8) + .13 * cos(t * 10.1)
-		if turning:
-			ornament.rotation.z = t * .37
 	else:
 		flame.light_energy = 1.8

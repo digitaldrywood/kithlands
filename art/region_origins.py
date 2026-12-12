@@ -13,6 +13,7 @@ import itertools
 import origin_courts
 import origin_habitats
 import origin_masons as craft
+import origin_rooms
 import origin_spires as spires
 import origin_trades
 from region import (
@@ -666,4 +667,5 @@ bake("Belltower")
 origin_courts.courts()
 origin_habitats.build()
 origin_trades.build()
+origin_rooms.build()
 export("region_origins")

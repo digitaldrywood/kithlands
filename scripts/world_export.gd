@@ -67,8 +67,9 @@ func build() -> Dictionary:
 		var keys: PackedStringArray = GROUPS[id].split(" ")
 		var parts := [id]
 		if id != "frontier":
-			keys.append(id + "Court")
-			var furniture := PackedStringArray(["Floor", "Shelves"])
+			for suffix in ["Court", "Inlay", "Assembly", "Cot", "Counter", "Motion"]:
+				keys.append(id + suffix)
+			var furniture := PackedStringArray(["Floor"])
 			for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
 				furniture.append(id + name)
 			parts.append(id + "_hall")
