@@ -4,6 +4,7 @@ signal ordered(id: String)
 const HUD := preload("res://field_hud.gd")
 const ACTOR := preload("res://field_actor.gd")
 const STAGE := preload("res://hero_stage.gd")
+const FULL_VIEW := .91
 const GOLD := Color("f8cf88")
 const EDGE := Color("886e49")
 const MILK := Color("fff5da")
@@ -27,7 +28,6 @@ var tools: Array[Button] = []
 var drafts := {}
 var history := {}
 var height := 3.19
-var _head: MeshInstance3D
 var portrait_span := .78
 var zoom := 1.0
 var studio_ambient := 0.0
@@ -56,6 +56,7 @@ var bold := FontVariation.new()
 var regular: Font
 var tint := Color("80e2e8")
 var nickname := LineEdit.new()
+var _head: MeshInstance3D
 var _format := RegEx.new()
 var _valid := true
 var _name_hint := ""
@@ -227,7 +228,9 @@ func _camera_offset() -> Vector3:
 
 func _zoom(value: float) -> void:
 	zoom = clampf(value, 1., 5.)
-	camera.size = maxf(portrait_span, height / zoom * lerpf(.91, 1., smoothstep(1., 1.8, zoom)))
+	camera.size = maxf(
+		portrait_span, height / zoom * lerpf(FULL_VIEW, 1., smoothstep(1., 1.8, zoom))
+	)
 	var target := _focus()
 	camera.position = target + _camera_offset()
 	camera.look_at(target)
@@ -239,7 +242,12 @@ func _zoom(value: float) -> void:
 # Fenn floats, and changing builds can move the face after the first
 # animation tick. Follow the live cowl only while zoomed in.
 func _focus() -> Vector3:
-	var center := Vector3.UP * .295 * height
+	# Leave the front lip of the plinth just above the 40 px level strip.
+	# A fixed fraction of the hero height crops the base on shorter races.
+	var offset := _camera_offset().normalized()
+	var bottom := FULL_VIEW * height * (.5 - 48. / 458.)
+	var lip := .183 + 1.155 * offset.y / offset.z
+	var center := Vector3.UP * (bottom / offset.z - lip)
 	if zoom <= 1. or not actor or not is_instance_valid(_head):
 		return center
 	var target := STAGE.inspection_center(_head, actor.kind)
@@ -347,7 +355,7 @@ func _arrived(id: String, success: bool) -> void:
 	actor.ring.hide()
 	actor.badge.hide()
 	actor.rotation.y = -0.22
-	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
+	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93, "rook": 3.32}.get(h.id, 3.19)
 	_head = actor.rig.find_child("Cowl", true, false) as MeshInstance3D
 	var fit: Vector3 = preload("res://headwear.gd").FIT[actor.kind]
 	var brow := _head.to_global(Vector3(0, fit.x, fit.z)).y
