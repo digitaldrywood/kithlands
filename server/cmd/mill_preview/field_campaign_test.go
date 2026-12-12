@@ -294,6 +294,15 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 			c.report("Five contracts")
 		}
 	}
+	// Process ordinary market supplies using all three new trades.
+	c.visit("market")
+	for _, id := range []string{"trout", "sage", "flax", "mint", "iron", "sage"} {
+		c.turn("buy:" + id)
+	}
+	c.visit("bench")
+	for _, product := range []string{"riverhide", "flaxlinen", "ironink"} {
+		c.turn("make:guild_" + product)
+	}
 	for _, p := range c.v.Professions {
 		if p.Level == 1 && p.XP == 0 {
 			c.fail("unused profession: " + p.Name)

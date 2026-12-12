@@ -38,6 +38,8 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	Description string         `json:"description,omitempty"`
+	Quality     int            `json:"quality,omitempty"`
 	StationName string         `json:"station_name"`
 	Icon        string         `json:"icon"`
 	ID          string         `json:"id"`
@@ -51,13 +53,15 @@ type fieldRecipe struct {
 	Output      string         `json:"output"`
 }
 type profession struct {
-	Icon  string `json:"icon"`
-	Name  string `json:"name"`
-	Level int    `json:"level"`
-	XP    int    `json:"xp"`
+	Specialty string `json:"specialty"`
+	Icon      string `json:"icon"`
+	Name      string `json:"name"`
+	Level     int    `json:"level"`
+	XP        int    `json:"xp"`
 }
 
 type fieldBank struct {
+	Samples   map[string][]string `json:"samples,omitempty"`
 	Beds      map[string]farmBed
 	Goods     map[string]int
 	Equipment []fieldItem
@@ -124,6 +128,8 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Specialties          map[string]tradeSpecialty
+	Artificer            string
 	GearSlots            []gearSlot `json:"gear_slots"`
 	Sets                 map[string][]setTier
 	Artifice             artificeRules
@@ -144,10 +150,7 @@ type economyRules struct {
 		Name               string
 		Power, Armor, Mana int
 	}
-	Effects map[string]struct {
-		Power, Armor, Mana int
-		Duration           float64
-	}
+	Effects map[string]recipeEffect
 }
 
 func (f *fieldSession) initEconomy(dir string) error {
@@ -157,6 +160,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	e := &f.economy
 	if err = json.Unmarshal(b, e); err != nil {
+		return err
+	}
+	if err := f.initProfessions(dir); err != nil {
 		return err
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
@@ -266,7 +272,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 	}
 	for _, m := range f.economy.Materials {
-		m.Rarity = "common"
+		if m.Rarity == "" {
+			m.Rarity = "common"
+		}
 		m.Quantity = f.count(m.ID)
 		if m.Quantity > 0 {
 			v.Inventory = append(v.Inventory, m)
@@ -288,10 +296,14 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		v.Inventory = append(v.Inventory, g)
 	}
 	for _, name := range f.economy.Professions {
-		v.Professions = append(v.Professions, profession{f.economy.Icons[name], name, f.tradeLevel(name), f.Trades[name] % 5})
+		v.Professions = append(v.Professions, profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5})
 	}
 	for _, r := range f.economy.Recipes {
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
+		if effect, ok := f.economy.Effects[r.Output]; ok {
+			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
+			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
+		}
 		v.Recipes = append(v.Recipes, r)
 	}
 	for key, due := range f.Buffs {
@@ -437,6 +449,7 @@ func (f *fieldSession) commerce(command string) {
 			if m.OwnerID != "" || m.Equipped {
 				f.Equipment[i].Equipped = false
 				f.Equipment[i].OwnerID = ""
+				f.tradeEvent("equip")
 				s.Message = "Removed " + m.Name
 				f.dirty = true
 				return
@@ -454,6 +467,7 @@ func (f *fieldSession) commerce(command string) {
 			}
 			f.Equipment[i].OwnerID = owner
 			f.Equipment[i].Equipped = true
+			f.tradeEvent("equip")
 			s.Message = "Equipped " + m.Name
 			f.dirty = true
 			return
@@ -487,21 +501,21 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 			}
 		default:
 			if effect, ok := f.economy.Effects[r.Output]; ok {
-				duration := effect.Duration
-				if rank := f.guildRank(r.Profession); rank >= 2 {
-					duration += 30 * float64(rank)
-				}
-				f.Buffs[r.Output] = f.Elapsed + duration
+				f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
+			} else if m := f.material(r.Output); m.ID != "" {
+				f.give(m.ID, 1)
+				s.Message = "Made " + m.Name
 			} else {
-				quality := 1
+				quality := max(1, r.Quality)
 				if rank := f.guildRank(r.Profession); rank >= 2 {
-					quality = rank
+					quality = max(quality, rank)
 				}
-				s.Message = "Crafted " + f.rollGear(r.Output, quality)
+				s.Message = "Crafted " + f.rollGear(r.Output, quality+f.expertise(r.Profession).Quality)
 				f.craftPrice(r, &f.Equipment[len(f.Equipment)-1])
 			}
 		}
 	}
+	f.tradeEvent("craft")
 	f.practice(r.Profession, 2)
 	f.questItem("craft:"+r.ID, 1)
 	f.dirty = true
@@ -529,6 +543,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		xp := f.practice(n.Profession, 1)
 		f.Refill[site.ID] = f.Elapsed + n.Delay
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
+		f.discover(n.Profession, n.Item)
 	}
 	f.dirty = true
 	return true

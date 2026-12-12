@@ -179,6 +179,7 @@ func (f *fieldSession) tend(plot string) {
 		xp := f.practice("Farming", 2)
 		f.questItem("harvest:"+s.ID, n)
 		f.Progress.Message = fmt.Sprintf("+%d %s • Farming +%d", n, s.Name, xp)
+		f.discover("Farming", s.ID)
 		delete(f.Beds, plot)
 		if plot == "plot" {
 			f.Progress.Growth = 0

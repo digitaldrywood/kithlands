@@ -1,0 +1,64 @@
+{
+  "artificer":"Enchanting",
+  "licenses": [
+    {"name":"Leatherworking","icon":"armor"},
+    {"name":"Tailoring","icon":"robe"},
+    {"name":"Enchanting","icon":"gem"}
+  ],
+  "specialties": {
+    "Herbalism": {"title":"Wild apothecary","level":3,"rare":"dewheart","sources":["mint","sage","moss","blossom","fern","redcap","reed"],"require":3,"expert":2},
+    "Farming": {"title":"Seed keeper","level":3,"rare":"sunfibre","sources":["flax","apple","sage","pumpkin","blossom","sunroot","honey"],"require":3,"expert":2},
+    "Fishing": {"title":"Pearl diver","level":3,"rare":"riverpearl","sources":["pike","trout","brook"],"require":3,"expert":2},
+    "Mining": {"title":"Deep prospector","level":3,"rare":"starslate","sources":["iron","crystal","silver","amber"],"require":3,"expert":2},
+    "Blacksmithing": {"title":"Quench master","level":3,"quality":1},
+    "Weaving": {"title":"Master spinner","level":3,"quality":1},
+    "Leatherworking": {"title":"Hide crafter","level":3,"quality":1},
+    "Tailoring": {"title":"Loom keeper","level":3,"quality":1},
+    "Alchemy": {"title":"Distiller","level":3,"duration":60},
+    "Cooking": {"title":"Feast keeper","level":3,"duration":90},
+    "Enchanting": {"title":"Runesmith","level":3,"discount":4}
+  },
+  "materials": [
+    {"id":"dewheart","name":"Dewheart","icon":"herb","value":16,"description":"Gather different wild herbs to recover this luminous sap. Used in restorative infusions and inks.","rarity":"rare"},
+    {"id":"sunfibre","name":"Sunfibre","icon":"crop","value":16,"description":"Harvest different farm goods to find these golden strands. A staple of fine tailoring.","rarity":"rare"},
+    {"id":"riverpearl","name":"River pearl","icon":"gem","value":19,"description":"Fish different waters to find iridescent pearls for inlays, seals and enchanted thread.","rarity":"rare"},
+    {"id":"starslate","name":"Star slate","icon":"ore","value":19,"description":"Mine different deposits to collect a vein of blue ore. Used to forge exceptional steel.","rarity":"rare"},
+    {"id":"riverhide","name":"River hide","icon":"armor","value":4,"description":"Cure trout skins with sage at the camp workbench. Used to bind supple protective gear.","rarity":"uncommon"},
+    {"id":"flaxlinen","name":"Flax linen","icon":"robe","value":4,"description":"Spin flax and mint at the camp workbench. Used in embroidered cloth and inner linings.","rarity":"uncommon"},
+    {"id":"ironink","name":"Iron ink","icon":"gem","value":5,"description":"Grind ore and sage for a conductive ink at the workbench. Used to inscribe seals.","rarity":"uncommon"},
+    {"id":"mooncord","name":"Moon cord","icon":"robe","value":18,"description":"A pearl spun into golden fibres at the workbench. Used for magical embroidery.","rarity":"epic"},
+    {"id":"blackglass","name":"Nightsteel","icon":"ore","value":18,"description":"Star slate annealed with iron at the forge. Used for masterwork armaments.","rarity":"epic"},
+    {"id":"mireoil","name":"Reed oil","icon":"potion","value":8,"description":"Distill reeds and mint at the apothecary. Used for treating hides and infusions.","rarity":"uncommon"},
+    {"id":"deepamber","name":"Glow resin","icon":"herb","value":15,"description":"Dewheart mixed with honey at the apothecary. Used in sealed runes and fine meals.","rarity":"rare"}
+  ],
+  "effects": {
+    "Nightgarden": {"power":5,"armor":3,"mana":3,"duration":260},
+    "Sunrise platter": {"power":5,"armor":7,"duration":270}
+  },
+  "recipes": [
+    {"id":"guild_riverhide","name":"Cure river hide","output":"riverhide","station":"craft","profession":"Leatherworking","level":1,"needs":{"trout":1,"sage":1},"description":"Prepare trout skin for supple armor. One hide per batch."},
+    {"id":"guild_flaxlinen","name":"Spin flax linen","output":"flaxlinen","station":"craft","profession":"Tailoring","level":1,"needs":{"flax":1,"mint":1},"description":"Weave mint-scented linen for robes and linings."},
+    {"id":"guild_ironink","name":"Grind iron ink","output":"ironink","station":"craft","profession":"Enchanting","level":1,"needs":{"iron":1,"sage":1},"description":"Prepare ink for an enchanted trinket. Socketing and enchanting also train this trade."},
+    {"id":"guild_mireoil","name":"Distill reed oil","output":"mireoil","station":"alchemy","profession":"Alchemy","level":1,"needs":{"reed":1,"mint":1},"description":"Extract an oil for waterproofing hides and brewing tonics."},
+    {"id":"guild_deepamber","name":"Blend glow resin","output":"deepamber","station":"alchemy","profession":"Alchemy","level":2,"needs":{"dewheart":1,"honey":1},"description":"Gather different herbs for Dewheart. Seals magical inscriptions and sweetens feasts."},
+    {"id":"guild_mooncord","name":"Spin moon cord","output":"mooncord","station":"craft","profession":"Weaving","level":2,"needs":{"sunfibre":1,"riverpearl":1,"flaxlinen":1},"description":"Harvest a variety of crops and fish different waters to obtain these rare ingredients."},
+    {"id":"guild_blackglass","name":"Smelt nightsteel","output":"blackglass","station":"forge","profession":"Blacksmithing","level":2,"needs":{"starslate":1,"iron":2},"description":"Mine distinct deposits for Star slate. Used for masterwork gear."},
+    {"id":"guild_sunrise_platter","name":"Sunrise platter","output":"Sunrise platter","station":"cook","profession":"Cooking","level":3,"needs":{"deepamber":1,"pumpkin":1,"pike":1}},
+    {"id":"guild_nightgarden","name":"Nightgarden tonic","output":"Nightgarden","station":"alchemy","profession":"Alchemy","level":3,"needs":{"dewheart":1,"mireoil":1,"blossom":1}},
+    {"id":"guild_pineguard","name":"Uncommon Pine bracers","output":"pineguard","station":"craft","profession":"Leatherworking","level":1,"needs":{"riverhide":1,"reed":1},"description":"DPS · Pinewatch set. Guaranteed uncommon quality or better.","quality":1},
+    {"id":"guild_riverwrap","name":"Uncommon River bindings","output":"riverwrap","station":"craft","profession":"Tailoring","level":1,"needs":{"flaxlinen":1,"moss":1},"description":"Healer · Moondrop set. Guaranteed uncommon quality or better.","quality":1},
+    {"id":"guild_shard","name":"Uncommon Smoldering eye","output":"shard","station":"craft","profession":"Enchanting","level":1,"needs":{"ironink":1,"amber":1},"description":"DPS · Ashwing set. Guaranteed uncommon quality or better.","quality":1},
+    {"id":"guild_reedcoat","name":"Rare Reed leather","output":"reedcoat","station":"craft","profession":"Leatherworking","level":2,"needs":{"riverhide":2,"mireoil":1},"description":"Healer · Tideglass set. Guaranteed rare quality or better.","quality":2},
+    {"id":"guild_night","name":"Rare Night mantle","output":"night","station":"craft","profession":"Tailoring","level":2,"needs":{"flaxlinen":2,"reed":2},"description":"DPS · Ashwing set. Guaranteed rare quality or better.","quality":2},
+    {"id":"guild_sunrise","name":"Rare Amber sunrise","output":"sunrise","station":"craft","profession":"Enchanting","level":2,"needs":{"ironink":1,"riverpearl":1},"description":"Tank · Weirguard set. Guaranteed rare quality or better.","quality":2},
+    {"id":"guild_frostcoat","name":"Epic Frost leather","output":"frostcoat","station":"craft","profession":"Leatherworking","level":3,"needs":{"riverhide":2,"mireoil":1,"sunfibre":1},"description":"DPS · Pinewatch set. Guaranteed epic quality or better.","quality":3},
+    {"id":"guild_lantern","name":"Epic Lantern vestment","output":"lantern","station":"craft","profession":"Tailoring","level":3,"needs":{"flaxlinen":2,"mooncord":1},"description":"Healer · Moondrop set. Guaranteed epic quality or better.","quality":3},
+    {"id":"guild_feather","name":"Epic Springtide seal","output":"feather","station":"craft","profession":"Enchanting","level":3,"needs":{"ironink":2,"deepamber":1,"riverpearl":1},"description":"Healer · Moondrop set. Guaranteed epic quality or better.","quality":3},
+    {"id":"guild_cragplate","name":"Epic Crag plate","output":"cragplate","station":"forge","profession":"Blacksmithing","level":3,"needs":{"blackglass":2,"riverhide":1,"filings":1},"description":"Tank · Crag set. Guaranteed epic quality or better.","quality":3},
+    {"id":"guild_stonecut","name":"Epic Stonecut edge","output":"stonecut","station":"forge","profession":"Blacksmithing","level":3,"needs":{"blackglass":1,"ironink":1,"filings":2},"description":"Tank · Weirguard set. Guaranteed epic quality or better.","quality":3},
+    {"id":"guild_ashwing_cloak","name":"Legendary Ashwing Wind veil","output":"ashwing_cloak","station":"craft","profession":"Tailoring","level":4,"needs":{"mooncord":1,"ironink":1,"deepamber":1},"description":"DPS · Ashwing set. Guaranteed legendary quality or better.","quality":4},
+    {"id":"guild_pinewatch_head","name":"Legendary Pinewatch Ranger cap","output":"pinewatch_head","station":"craft","profession":"Leatherworking","level":4,"needs":{"riverhide":2,"blackglass":1,"mooncord":1},"description":"DPS · Pinewatch set. Guaranteed legendary quality or better.","quality":4},
+    {"id":"guild_moondrop_neck","name":"Legendary Moondrop Pearl strand","output":"moondrop_neck","station":"craft","profession":"Enchanting","level":4,"needs":{"ironink":1,"mooncord":1,"deepamber":1},"description":"Healer · Moondrop set. Guaranteed legendary quality or better.","quality":4},
+    {"id":"guild_weirguard_off_hand","name":"Legendary Weirguard Sluice shield","output":"weirguard_off_hand","station":"forge","profession":"Blacksmithing","level":4,"needs":{"blackglass":2,"riverhide":1,"deepamber":1},"description":"Tank · Weirguard set. Guaranteed legendary quality or better.","quality":4}
+  ]
+}

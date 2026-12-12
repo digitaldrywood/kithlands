@@ -186,6 +186,7 @@ func (f *fieldSession) interact() {
 			f.questItem("mint", 1)
 			f.Refill[site.ID] = f.Elapsed + f.economy.Nodes[site.ID].Delay
 			f.Progress.Message = "Gathered " + strconv.Itoa(1+extra) + " " + f.Herb + ". Regrows over time or after victory."
+			f.discover("Herbalism", "mint")
 		case "rest":
 			// Rest heals, but repeated rests must not reset node timers or count
 			// as chores toward the next harvest.

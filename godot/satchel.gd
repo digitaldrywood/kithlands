@@ -873,7 +873,6 @@ func _detail(e: Dictionary) -> void:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)
 		"craft":
 			if category == 2:
-				lines.append("Level %d   ·   %d / 5 XP" % [e.level, e.xp])
 				lines.append(e.get("specialty", ""))
 				for recipe in _array("recipes"):
 					if recipe.profession == e.name:

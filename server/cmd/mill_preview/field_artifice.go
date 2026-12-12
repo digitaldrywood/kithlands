@@ -123,12 +123,12 @@ func (f *fieldSession) gearPlan(g fieldItem, action, station string) (treatment,
 		if g.Gem != "" {
 			return treatment{}, "Socket filled."
 		}
-		return rules.Socket[station], ""
+		return f.artisanCost(rules.Socket[station]), ""
 	case "enchant":
 		if g.Enchant != "" {
 			return treatment{}, "Already enchanted."
 		}
-		return rules.Enchant[station], ""
+		return f.artisanCost(rules.Enchant[station]), ""
 	}
 	return treatment{}, "Unknown improvement."
 }
@@ -252,10 +252,14 @@ func (f *fieldSession) improve(action, id, station string) {
 		case "enchant":
 			g.Enchant = t.Name
 		}
+		if action != "upgrade" {
+			f.practice(f.economy.Artificer, 2)
+		}
 		g.Power += t.Power
 		g.Armor += t.Armor
 		g.Mana += t.Mana
 		f.Equipment[i] = g
+		f.tradeEvent("craft")
 		f.Progress.Message = fmt.Sprintf("%s · %s · %s", g.Name, t.Name, t.label())
 		f.dirty = true
 		return
