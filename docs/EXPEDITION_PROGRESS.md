@@ -53,3 +53,14 @@ Use [Godot instancing guidance](https://docs.godotengine.org/en/stable/tutorials
 ### Web texture experiment
 
 Run `python3 scripts/field_codec_probe.py` with Godot 4.7.2. Compare decoded RGBA against the original and measure the imported payload separately from GPU storage. Rock, sand, fissures and caustics are independent data channels. At quality 0.92, the lossy geology import measured 689,356 bytes with a peak error of 255 and PSNR 18.51 dB. Basis measured 675,782 bytes with peak error 94 and PSNR 31.99 dB. The native lossless version measured 1,635,952 bytes with zero error. Use Basis for this web mask. Retain the previous oak setting because Basis grew the asset from 633,380 to 679,588 bytes at similar fidelity. Moraine lost about 1 dB under Basis so remains unchanged. Recheck shader output after any import or engine change.
+
+### Party control and woodland trades
+
+Section 17 passed the following checks on December 12. Browser proof uses disposable parties. Touch input here means Chrome with touch emulation. On hardware, verify long press, gestures and latency separately.
+
+- Run `go test . -count=1 -run '^Test(Profile|PlanGuide|Tactics)'` in `server/cmd/mill_preview` for emergency handoffs, heals, threat, secondary pulls, priorities, boss switching, cooldowns, reloads and roster changes.
+- In the same directory run `KITHLANDS_PILGRIMAGE=2048/profiles,7331/grand-alt go test . -run '^TestPilgrimage$' -count=1 -v`. See `live-profiles-1797092102.log`. The first route finished 290 encounters and 20 reloads with no downs. The second finished 437 encounters and 47 reloads with five downs and one wipe. Different seeds and routes preclude comparing the effectiveness of the tactics.
+- Chrome proof `engaged-1797092475753-{healing,return}.png` shows F3 and F1 during a Mill Bat fight. The names denote control of the healer and tank. Everyone was healthy at the attempted heal. `touchqa-1797092652140-{healing,return}.png` shows the same fight with taps and shared action bar portraits. Both runs engaged via the server command, then switched through the UI. The touch trace shows Alden using Strike while Oren led and Oren attacking once Alden took back control.
+- `caster-1797092587733-{healer,saved,boss,takeover,back}.png` covers profile editing and shared hotkeys. The isolated spell render `glint-1797092613.png` shows the three colors of the single-strip projectile. The headless field audio test passed.
+- `engaged-1797092475753-timber.png` shows Crafting → Trades → Logging. The 7331/projects route completed all twelve projects with 37 encounters.
+- `storylight-1797092192688-{rook,fenn}-battle-{0,2}.png` records native combat on both routes. Check the bright Rook floor against hostile targeting cues in the next pass.

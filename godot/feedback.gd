@@ -300,21 +300,59 @@ func cue(hz: int, sweep: int = 0) -> void:
 		play_effect("notice")
 
 
-func spell(origin: Vector3, target: Vector3, tint: Color) -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = tint
-	var orb := SphereMesh.new()
-	orb.radius = 0.106
-	orb.height = 0.212
-	orb.material = material
-	for i in 7:
-		var bead := MeshInstance3D.new()
-		add_child(bead)
-		bead.position = origin
-		bead.mesh = orb
-		bead.scale = Vector3.ONE * (1.0 - i / 8.0)
-		var motion := create_tween()
-		motion.tween_interval(i * 0.012)
-		motion.tween_property(bead, "position", target, 0.24)
-		motion.tween_callback(bead.queue_free)
+# A single view-facing strip. UV.x travels from the tail to the bright head.
+const TRAIL := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+uniform float age;
+uniform vec3 travel;
+uniform vec3 hue : source_color;
+uniform float lift;
+varying float fade;
+void vertex() {
+	float head = min(age * 1.36, 1.0);
+	float t = max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
+	vec3 along = travel * t;
+	along.y += lift * 4.0 * t * (1.0 - t);
+	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
+	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
+	float width = mix(0.10, 0.34, UV.x * UV.x);
+	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
+	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
+}
+void fragment() {
+	float y = UV.y * 2.0 - 1.0;
+	float x = UV.x;
+	float ridge = y + sin(15.0*x - 12.0*age) * (1.0-x) * 0.36;
+	float core = exp(-ridge*ridge*92.0);
+	float glow = exp(-y*y*5.0);
+	float flare = exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
+	ALBEDO = hue * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
+	ALPHA = fade * x * smoothstep(0.0,0.19,1.0-x);
+}
+"""
+var _trail_mesh: PlaneMesh
+var _trail_program: Shader
+
+
+func spell(origin: Vector3, target: Vector3, tint: Color, healing := false) -> void:
+	if not _trail_mesh:
+		_trail_mesh = PlaneMesh.new()
+		_trail_mesh.subdivide_width = 23
+		_trail_program = Shader.new()
+		_trail_program.code = TRAIL
+	var paint := ShaderMaterial.new()
+	paint.shader = _trail_program
+	paint.set_shader_parameter("travel", target - origin)
+	paint.set_shader_parameter("hue", tint)
+	paint.set_shader_parameter("lift", 0.82 if healing else 0.22)
+	var stream := MeshInstance3D.new()
+	stream.mesh = _trail_mesh
+	stream.material_override = paint
+	stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stream.custom_aabb = AABB(Vector3.ZERO, target - origin).abs().grow(1.35)
+	add_child(stream)
+	stream.position = origin
+	var motion := stream.create_tween()
+	motion.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0.0, 1.0, 0.32)
+	motion.tween_callback(stream.queue_free)

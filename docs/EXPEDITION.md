@@ -327,4 +327,6 @@ Open **Party orders** with **T**. Select a portrait to inspect a companion. **En
 4. Choose **Boss only** to save special cooldowns for hard fights or **Hold** to keep special skills for manual use. Ordinary attacks and basic aid are separate. Save the profile. Prepare both sets before entering a dangerous area.
 5. Press **F1**, **F2** or **F3** or select a party frame to take control. The **YOU** badge moves to the controlled hero. A hero without an earlier choice resumes Auto when released. An explicit preset or pinned choice is respected. A cast already paid for stays with its caster. Inspect the hero's frame for their decision and threat. On touch, hold the frame to inspect.
 
+Your party shares one action bar. Each class skill shows the portrait of the hero who will use it. A gold underline marks your current hero’s skills. You can still order a companion to cast without changing heroes. Potions and Recall follow whoever leads.
+
 Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.

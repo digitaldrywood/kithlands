@@ -712,7 +712,7 @@ func play_event(hit: Dictionary) -> void:
 		else (Color("ff8871") if not target.hostile else Color("ffe282"))
 	)
 	if source and source.position.distance_to(target.position) > 2.7:
-		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint)
+		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint, hit.amount < 0)
 	if hit.kind != "technique":
 		feedback.impact(
 			hit,

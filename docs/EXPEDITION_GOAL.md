@@ -782,14 +782,15 @@ and fun.
 Keep working, testing, reviewing and improving until the defined
 acceptance criteria are met or a genuine external blocker prevents
 further progress.
+
 ## 17. Live party control and companion profiles
 
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
-- [ ] Switch control instantly among the tank, healer and damage dealer by key or party frame. Keep fighting in real time. The newly controlled hero yields decisions to the player, and the hero relinquished resumes the saved behavior.
-- [ ] Offer intuitive saved profiles per hero without requiring a scripting language. Start with understandable defaults. Allow prioritization, healing thresholds, mana reserves, threat safety, evasion and major cooldown rules.
-- [ ] Switch automatically between ordinary fights and engaged bosses, with quick player overrides. Keep long cooldowns for important fights when requested. No resets or duplicate casts on handoff.
-- [ ] Allow a healer to contribute damage when allies are safe, sufficient mana remains and the tank has established threat. Prevent companions from initiating unnecessary pulls. Show active profile, threat and a short explanation of what the hero is doing.
-- [ ] Verify a tank → healer → tank emergency handoff, healing under pressure, safe damage with surplus mana, boss transitions, interrupt and cooldown behavior, save/reload and roster changes. Check desktop and touch layouts during combat.
+- [x] Switch control instantly among the tank, healer and damage dealer by key or party frame. Keep fighting in real time. The newly controlled hero yields decisions to the player, and the hero relinquished resumes the saved behavior.
+- [x] Offer intuitive saved profiles per hero without requiring a scripting language. Start with understandable defaults. Allow prioritization, healing thresholds, mana reserves, threat safety, evasion and major cooldown rules.
+- [x] Switch automatically between ordinary fights and engaged bosses, with quick player overrides. Keep long cooldowns for important fights when requested. No resets or duplicate casts on handoff.
+- [x] Allow a healer to contribute damage when allies are safe, sufficient mana remains and the tank has established threat. Prevent companions from initiating unnecessary pulls. Show active profile, threat and a short explanation of what the hero is doing.
+- [x] Verify a tank → healer → tank emergency handoff, healing under pressure, safe damage with surplus mana, boss transitions, interrupt and cooldown behavior, save/reload and roster changes. Check desktop and touch layouts during combat.
 
 Design references include the [three switchable sets in Final Fantasy XII](https://blog.playstation.com/archive/2020/04/24/final-fantasy-xii-the-zodiac-age-gets-new-update-on-ps4-today/) and [ordered party tactics in Dragon Age](https://primagames.com/eguides/dragon-age-origins-eguide/essentials/the-party/tactics). Use original controls and presentation.

@@ -790,6 +790,25 @@ func _tooltip() -> void:
 	_text(Rect2(x + 13, y + 132, 422, 26), hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
 
 
+func _caster(r: Rect2, skill: Dictionary) -> void:
+	# Group commands retain their key positions during a handoff.
+	var i := int(skill.get("owner", -1))
+	if info.party.size() < 2 or i < 0 or i >= info.party.size():
+		return
+	if skill.id in ["potion", "retreat"]:
+		return
+	var hero: Dictionary = info.party[i]
+	var radius := minf(12.0, r.size.x * 0.19)
+	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
+	var edge := GOLD if i == info.leader else BRASS
+	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
+	sheet.draw_circle(tip, radius + 2, INK)
+	sheet.draw_texture_rect(portrait(hero.get("hero_id", ""), CRESTS[i]), bounds, false)
+	sheet.draw_arc(tip, radius, 0, TAU, 24, edge, 1.5, true)
+	if i == info.leader:
+		sheet.draw_line(r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), GOLD, 2)
+
+
 func _hotbar() -> void:
 	var rail := pack.get_rect().expand(Vector2(bar_start, pack.position.y)).grow(6)
 	rail.end.y = sheet.size.y + 6
@@ -808,6 +827,7 @@ func _hotbar() -> void:
 		if remaining > 0 and s.cooldown > 0:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
 		_keycap(r, action_keys[i])
+		_caster(r, s)
 		# Keep a gutter between full-length skills even with ten slots visible.
 		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
 		if r.position.x > bar_start + 1:
