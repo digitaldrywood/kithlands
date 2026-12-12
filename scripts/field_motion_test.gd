@@ -182,6 +182,22 @@ func run() -> void:
 		foe.spawn({"id": id, "kind": shape, "x": 0., "z": 0.}, true)
 		var kit := foe.rig.find_children(id + "__*", "MeshInstance3D", true, false)
 		var pieces: Array = HideKit.variants.get(id, [])
+		if shape == "bat":
+			# A vane without its parent-relative transform hangs below
+			# the bat even though both attachment nodes are present.
+			var vanes := 0
+			var torso := foe.body as MeshInstance3D
+			for piece in kit:
+				if "__Vane" not in str(piece.name):
+					continue
+				vanes += 1
+				var gap := INF
+				for surface in torso.mesh.get_surface_count():
+					var points = torso.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+					for point in points:
+						gap = minf(gap, piece.position.distance_to(point))
+				check(piece.get_parent() == torso and gap < .055, "%s vane gap %.3f" % [id, gap])
+			check(vanes == 2, id + " missing tail")
 		if id == "lock_captain":
 			foe._show_phase(2)
 			for piece in kit:

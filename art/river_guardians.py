@@ -695,6 +695,9 @@ def sentinels():
                     thorn(wing, q, V((s * 0.083, 0.09, 0.152)), 0.04, "416d7a")
             root = V((s * 0.064, 0.887, -0.066))
             tail = guard(id, "Flitter", root, "Vane" + str(s + 1))
+            # Flitter is at the model origin. Keep the vane's own sway
+            # pivot at its root without subtracting that offset twice.
+            tail.anchor = V((0, 0, 0))
             for i in range(3):
                 tail.lock(
                     root,
