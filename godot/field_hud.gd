@@ -7,6 +7,7 @@ signal cycle_light
 signal cycle_zoom
 signal bag
 signal recruit
+signal party_help
 signal journal
 signal manual
 signal powers
@@ -112,6 +113,9 @@ var march := Button.new()
 var pack := Button.new()
 var journal_button := Button.new()
 var fold := Button.new()
+var party_tip := Button.new()
+var tip_leader := -1
+var party_tip_left := 14.0
 var collapsed := false
 var tracked: Dictionary = {}
 var route := preload("res://quest_route.gd").new()
@@ -176,6 +180,8 @@ func _ready() -> void:
 	_button(journal_button, journal.emit)
 	_button(route, route.follow.bind(self))
 	_button(fold, _fold)
+	_button(party_tip, party_help.emit)
+	party_tip.accessibility_name = "Open party orders to set automatic profiles"
 	sheet.add_child(steps)
 	steps.manual.connect(
 		func():
@@ -874,6 +880,55 @@ func _draw_stick() -> void:
 	sheet.draw_arc(knob, 24, 0, TAU, 32, GOLD, 2.0, true)
 
 
+# Use the empty journal hint strip only while camp controls are available.
+# The timer counts visible play, never a loading screen, menu or combat.
+func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
+	if party_tip_left <= 0 or info.is_empty():
+		return
+	var group: bool = info.party.size() > 1
+	if group and (orders_open or (tip_leader >= 0 and tip_leader != info.leader)):
+		party_tip_left = 0
+	var at := journal_button.position + Vector2(0, 104)
+	var limit := joystick.position.y if touch else sheet.size.y - 188
+	var show_tip: bool = (
+		group
+		and field_open
+		and party_tip_left > 0
+		and info.get("can_swap", false)
+		and not info.combat
+		and not collapsed
+		and not info.get("hide_objective", false)
+		and not steps.visible
+		and not (route.tutor and route.tutor.visible)
+		and not _frontier_active()
+		and at.y + 97 < limit
+		and info.party.all(func(m): return m.tactic.get("switch", "preset") == "preset")
+	)
+	if show_tip:
+		tip_leader = info.leader
+		party_tip_left = maxf(0, party_tip_left - delta)
+		party_tip.position = at
+		party_tip.size = Vector2(276, 88)
+	var active: bool = show_tip and party_tip_left > 0
+	if party_tip.visible != active:
+		party_tip.visible = active
+		sheet.queue_redraw()
+
+
+func _party_lesson() -> void:
+	var rect := party_tip.get_rect()
+	_box(rect, GOLD if party_tip.is_hovered() else BRASS, Color("0c1b25f5"))
+	var row := Rect2(rect.position + Vector2(5, 6), Vector2(266, 24))
+	var how := "Tap a portrait to switch mid-fight."
+	if not touch:
+		how = "F1–F%d   ·   Switch heroes mid-fight" % info.party.size()
+	_text(row, how, 15, LIGHT)
+	row.position.y += 24
+	_text(row, "Auto picks Normal or Boss.", 15, Color("9edebe"))
+	row.position.y += 26
+	_text(row, "Open party orders   ›" if touch else "Party orders   ·   T   ›", 16, GOLD)
+
+
 func _guide() -> void:
 	var area := journal_button.get_rect()
 	var header := Rect2(area.position, Vector2(area.size.x, 39))
@@ -903,6 +958,9 @@ func _guide() -> void:
 		return
 	if route.tutor and route.tutor.visible:
 		route.draw_tutor(self)
+		return
+	if party_tip.visible:
+		_party_lesson()
 		return
 	var hint := PackedStringArray()
 	if _frontier_active() and info.frontier.get("crew"):

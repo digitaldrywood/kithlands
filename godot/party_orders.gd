@@ -26,6 +26,7 @@ func _ready() -> void:
 	layer = 83
 	game.shelf._button(trigger, "Party orders   ·   T", self)
 	trigger.pressed.connect(toggle)
+	game.hud.party_help.connect(_open_lesson)
 	curtain.color = Color("050a12ed")
 	add_child(curtain)
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -51,12 +52,13 @@ func layout() -> void:
 	hint.position = Vector2(screen.x / 2 - 200, 52)
 
 
-func _process(_dt: float) -> void:
+func _process(delta: float) -> void:
 	var allowed: bool = game.booted and not game.founding and game.shelf.trigger.visible
 	if not allowed:
 		cancel()
 		curtain.hide()
 	trigger.visible = allowed and not curtain.visible and pending.is_empty()
+	game.hud.coach_party(delta, trigger.visible, curtain.visible)
 	if curtain.visible and allowed:
 		var key: String = (
 			selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
@@ -80,6 +82,12 @@ func _process(_dt: float) -> void:
 		if key != signature:
 			signature = key
 			refresh()
+
+
+func _open_lesson() -> void:
+	if trigger.visible:
+		selected = game.state.party[int(game.state.leader)].hero_id
+		toggle()
 
 
 func toggle() -> void:
@@ -267,10 +275,19 @@ func _quick(m: Dictionary, leading: bool) -> void:
 		)
 	var reason: String = m.tactic.get("reason", "")
 	if leading:
-		reason = "You have control. These orders resume when you switch heroes."
+		var swap := (
+			"Tap a field portrait" if game.hud.touch else "Press F1–F%d" % game.state.party.size()
+		)
+		_label(swap + " to switch mid-fight. Saved orders resume.", Rect2(0, y + 101, w, 25), 16)
+		_label(
+			"Auto picks Boss for bosses and some elites, Normal otherwise.",
+			Rect2(0, y + 127, w, 25),
+			16
+		)
+		return
 	elif mode == "auto":
 		reason = m.tactic.active.capitalize() + "   ·   " + reason
-	_label(reason, Rect2(0, y + 100, w, 48 if tall or leading else 23), 16)
+	_label(reason, Rect2(0, y + 100, w, 48 if tall else 23), 16)
 
 
 func refresh() -> void:
