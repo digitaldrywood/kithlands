@@ -9,6 +9,7 @@ import (
 )
 
 type questDef struct {
+	Alternate                                                     string
 	Icon, Companion, Coda                                         string
 	Training                                                      int
 	ID, Name, After, NPC, Description, Objective, Event, Item, To string
@@ -56,7 +57,7 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	known := map[string]bool{"": true}
 	for _, q := range f.questBook {
-		if known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || (q.Event == "") == (q.Item == "") {
+		if known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		known[q.ID] = true
@@ -69,6 +70,14 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	return f.initMemories(dir, known)
 }
+func (f *fieldSession) validDestination(q questDef) bool {
+	dest := f.place(q.To)
+	if q.Alternate == "" {
+		return dest.ID != "" && dest.Kind != "search"
+	}
+	return strings.HasPrefix(q.Event, "kill:") && q.To != q.Alternate && dest.Kind == "search" && f.place(q.Alternate).Kind == "search"
+}
+
 func (f *fieldSession) place(id string) fieldSite {
 	for _, s := range f.world.Sites {
 		if s.ID == id {
@@ -144,6 +153,10 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Reward += " · equipment"
 		}
 		dest := f.place(q.To)
+		// Rotate on credited kills, never on a hidden creature's live position.
+		if q.Alternate != "" && n%2 == 1 {
+			dest = f.place(q.Alternate)
+		}
 		if row.Ready {
 			dest = npc
 		}
@@ -178,6 +191,9 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		if !row.Done {
 			row.Action = "use:" + dest.ID
 			row.Label = "Go to " + dest.Name
+			if dest.Kind == "search" {
+				row.Label = "Search " + dest.Name
+			}
 			if dest.Kind == "dungeon" {
 				row.Label = dest.Name
 			}

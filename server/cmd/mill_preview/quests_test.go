@@ -76,3 +76,40 @@ func TestVaultAssembly(t *testing.T) {
 		t.Fatal("no layout variation")
 	}
 }
+
+func TestHuntingGrounds(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:letter", 1)
+	for i, want := range []string{"use:mill_span", "use:east_cut", "use:warden"} {
+		got := ""
+		for _, q := range f.frame(false).Quests {
+			if q.ID == "watch" {
+				got = q.Action
+			}
+		}
+		if got != want {
+			t.Fatalf("after %d kills routed to %q, want %q", i, got, want)
+		}
+		f.questItem("kill:bat", 1)
+	}
+	for _, q := range append(f.questBook[:len(f.questBook):len(f.questBook)], f.memories...) {
+		if q.Alternate == "" {
+			continue
+		}
+		for _, id := range []string{q.To, q.Alternate} {
+			site := f.place(id)
+			if _, shown := f.siteAction(site); shown {
+				t.Fatal("spurious nearby action", id)
+			}
+			close := false
+			for _, p := range f.world.Patrols {
+				if "kill:"+p.Kind == q.Event && p.dist(site.point) < 8 && f.mesh.clear(p.point, site.point) {
+					close = true
+				}
+			}
+			if !close {
+				t.Error("no patrol near search", id)
+			}
+		}
+	}
+}

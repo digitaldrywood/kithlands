@@ -176,6 +176,8 @@ func gathering(a) -> void:
 func local(a) -> void:
 	var houses: Array[Vector2] = []
 	for site in a.world.sites:
+		if site.kind == "search" and site.id != target_id:
+			continue
 		if not a._on_layer(site) or resource(site):
 			continue
 		var pos: Vector2 = a.project(a.world_point(site))

@@ -112,7 +112,15 @@
     {"id":"barrow","kind":"mine","name":"Amber outcrop","x":-51,"z":56},
     {"id":"abbey","kind":"chest","name":"Reliquary","x":-48,"z":36},
     {"id":"moss","kind":"herbs","name":"Lantern nettle","x":-49,"z":29},
-    {"id":"millrace","kind":"fish","name":"Brook trout","x":-2.5,"z":4}
+    {"id":"millrace","kind":"fish","name":"Brook trout","x":-2.5,"z":4},
+    {"id":"mill_span","name":"Mill bridge","kind":"search","x":5,"z":0},
+    {"id":"east_cut","name":"East road bend","kind":"search","x":21,"z":2},
+    {"id":"copper_turn","name":"Copper turn","kind":"search","x":43,"z":2},
+    {"id":"toll_road","name":"Toll road","kind":"search","x":59,"z":2},
+    {"id":"reed_bend","name":"Reed bend","kind":"search","x":8,"z":22},
+    {"id":"spring_run","name":"Lower spring","kind":"search","x":-10,"z":22},
+    {"id":"wolf_rise","name":"Wolf rise","kind":"search","x":11,"z":-9},
+    {"id":"slag_road","name":"Cinder road","kind":"search","x":36,"z":-14}
   ],
   "patrols": [
     {"id":"mill_bat","kind":"bat","x":3.5,"z":0,"to_x":7.5,"to_z":0,"level":1},

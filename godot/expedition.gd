@@ -356,6 +356,8 @@ func setup_world(data: Dictionary) -> void:
 	wilderness.setup(world, weather)
 	for site in world.sites:
 		sites[site.id] = site
+		if site.kind == "search":
+			continue
 		if site.resource:
 			var spot := point(site) + Vector3(0, 0.38, -0.46)
 			if site.kind == "plant":

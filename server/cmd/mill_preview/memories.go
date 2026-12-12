@@ -35,7 +35,7 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 		}
 		seen[id] = true
 		for i, q := range append(story.Openings[:], story.Chapters...) {
-			if q.Name == "" || q.Coda == "" || q.Description == "" || q.Objective == "" || q.Goal < 1 || q.Training <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" || (q.Item == "") == (q.Event == "") || q.Item != "" && f.material(q.Item).ID == "" || q.Event != "" && !f.memoryEvent(q.Event) {
+			if q.Name == "" || q.Coda == "" || q.Description == "" || q.Objective == "" || q.Goal < 1 || q.Training <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Item == "") == (q.Event == "") || q.Item != "" && f.material(q.Item).ID == "" || q.Event != "" && !f.memoryEvent(q.Event) {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)

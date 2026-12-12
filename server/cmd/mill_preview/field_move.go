@@ -76,6 +76,9 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.Kind == "search" {
+		return option{}, false
+	}
 	if strings.HasPrefix(site.ID, lockPrefix) {
 		return f.lockOption(site)
 	}
@@ -180,6 +183,10 @@ func (f *fieldSession) interact() {
 		}
 		f.path = nil
 		f.pending = ""
+		if site.Kind == "search" {
+			f.Progress.Message = site.Name + " • Search the surrounding area."
+			return
+		}
 		for _, e := range f.Foes {
 			if e.Chasing {
 				f.Progress.Message = "Leave combat to interact."

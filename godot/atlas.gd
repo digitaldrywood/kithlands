@@ -588,7 +588,19 @@ func _badge(kind: String) -> String:
 		return "folk"
 	if (
 		kind
-		in ["flower", "ore", "gather", "herbs", "mine", "plant", "fish", "trail", "boss", "watch"]
+		in [
+			"flower",
+			"ore",
+			"gather",
+			"herbs",
+			"mine",
+			"plant",
+			"fish",
+			"trail",
+			"boss",
+			"watch",
+			"search"
+		]
 	):
 		return "quest"
 	if (
@@ -632,7 +644,7 @@ func _arrange() -> void:
 	shortcuts.clear()
 	var visible_sites: Array = []
 	for site in world.sites:
-		if wide_chart and site.id != compass.target_id:
+		if (wide_chart or site.kind == "search") and site.id != compass.target_id:
 			continue
 		if _on_layer(site) and not compass.resource(site):
 			if site.id == compass.target_id:
