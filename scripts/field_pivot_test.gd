@@ -5,6 +5,7 @@ const ACTOR := preload("res://field_actor.gd")
 const VIEWS := [54, 102, 120, 125, 130, 135, 146, 174, 182, 186, 190, 195, 203, 216]
 var out := OS.get_environment("STUDIO_OUT")
 var take := OS.get_environment("STUDIO_TAKE")
+var redirect := OS.get_environment("STUDIO_REDIRECT")
 var stage := SubViewport.new()
 var camera := Camera3D.new()
 var failed := false
@@ -37,8 +38,10 @@ func _run() -> void:
 	)
 	for row in roster:
 		for hz in [30, 60]:
-			await _route(row, hz)
-			_departures(row, hz)
+			if not redirect:
+				await _route(row, hz)
+				_departures(row, hz)
+			await _redirect(row, hz)
 	quit(int(failed))
 
 
@@ -167,4 +170,73 @@ func _departures(row: Dictionary, hz: int) -> void:
 		check(stop < .008, id + " sliding stop")
 		check(track < .010, id + " sliding landing")
 		print("%s %d start %.4f stop %.4f travel %.4f" % [id, hz, start, stop, track])
+	hero.free()
+
+
+# Run into a stationary turn, restart across it, then change direction
+# twice with just one or two network ticks between departures.
+func _redirect(row: Dictionary, hz: int) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	var skeleton: Skeleton3D = hero.bones
+	var prior := {}
+	var slip := 0.
+	var leap := 0.
+	var kick := 0.
+	var contacts := 0
+	var dt := 1. / hz
+	for frame in range(0, 252, 60 / hz):
+		if frame % 6 == 0:
+			var aim = null
+			if frame >= 30 and frame < 60:
+				sample.z += .36
+			elif frame >= 60 and frame < 72:
+				aim = Vector3(3., 0., sample.z)
+			elif frame >= 72 and frame < 96:
+				sample.x += .41
+			elif frame >= 102 and frame < 120:
+				sample.z -= .43
+			elif frame >= 132 and frame < 156:
+				sample.x -= .34
+			elif frame >= 162 and frame < 180:
+				aim = Vector3(sample.x + 3., 0., sample.z)
+			elif frame >= 180 and frame < 198:
+				sample.x += .25
+			hero.update(sample, false, 0., aim)
+			hero.badge.hide()
+		hero._process(dt)
+		for leg in skeleton._legs:
+			var ankle: Vector3 = skeleton.to_global(skeleton.get_bone_global_pose(leg.foot).origin)
+			var low := ankle.y <= .121 * hero.rig.scale.y
+			if prior.has(leg.foot):
+				var last: Dictionary = prior[leg.foot]
+				var delta: Vector3 = ankle - last.p
+				if frame >= 60:
+					if low and last.low:
+						contacts += 1
+						slip = maxf(slip, delta.length())
+					leap = maxf(leap, delta.length())
+					kick = maxf(kick, delta.distance_to(last.v))
+				prior[leg.foot] = {"p": ankle, "v": delta, "low": low}
+			else:
+				prior[leg.foot] = {"p": ankle, "v": Vector3.ZERO, "low": low}
+		if out and id == redirect and hz == 60 and frame >= 50 and frame <= 219:
+			var center := hero.position + Vector3.UP * .98 * hero.rig.scale.y
+			camera.size = 2.53 * hero.rig.scale.y
+			camera.position = center + Vector3(4.3, 1.34, 3.8)
+			camera.look_at(center)
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [id, frame])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+	check(hero.position.distance_to(hero.goal) < .001, id + " missed final stop")
+	if not skeleton._legs.is_empty():
+		check(contacts > hz, id + " lost ground contact")
+		check(slip < .012, id + " sliding restart")
+		check(leap < (.39 if hz == 30 else .24), id + " skipped swing")
+		check(kick < (.39 if hz == 30 else .24), id + " abrupt ankle reversal")
+		print(
+			"%s %d redirect contacts %d slip %.1f step %.1f change %.1f mm"
+			% [id, hz, contacts, slip * 1000, leap * 1000, kick * 1000]
+		)
 	hero.free()

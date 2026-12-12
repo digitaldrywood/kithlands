@@ -424,6 +424,7 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"floor": 0.,
 			"size": clampf(absf(thigh.position.x) / .114, .87, 1.13),
 			"release": Vector3.ZERO,
+			"transfer": 1.,
 			"last_goal": Vector3.ZERO,
 			"landing": Vector3.ZERO,
 			"touch": 0.0,
@@ -468,6 +469,7 @@ func _pace(dt: float, motion: float) -> void:
 		change = Vector3.ZERO
 		for leg in _legs:
 			leg.fixed = false
+			leg.transfer = 1.
 	var facing := _rig.global_rotation.y
 	var yaw := angle_difference(_old_facing, facing) if _turning else 0.
 	_turning = true
@@ -480,8 +482,10 @@ func _pace(dt: float, motion: float) -> void:
 	_pivot_step = minf(contact_phase, _pivot_step + dt * _pivot_rate)
 	if contact_phase - _pivot_step < .024:
 		_pivot_step = contact_phase
+	# Start the pivot on actual arrival. Waiting for the run blend to
+	# fade turns the supporting foot with the hips for several frames.
 	if (
-		_move < .29 and change.length_squared() < .00001 and not _swimmer
+		change.length_squared() < .00001 and not _swimmer
 		and (_moved or engaged)
 		and fallen == 0. and _work < .05 and _plant < .05 and not study
 	):
@@ -503,6 +507,7 @@ func _pace(dt: float, motion: float) -> void:
 		_replant = false
 	for leg in _legs:
 		leg.release *= exp(-dt * 15.)
+		leg.transfer = minf(1., leg.transfer + dt * 10.)
 	_bank = lerpf(_bank, clampf(yaw / maxf(.001, dt), -5., 5.) * .031, 1. - exp(-dt * 8.))
 	var delta := pose.basis.inverse() * change
 	if delta.length_squared() > 0.000001:
@@ -512,7 +517,7 @@ func _pace(dt: float, motion: float) -> void:
 		delta = Vector3.BACK * motion * dt * 2.15
 	var target := delta / maxf(dt, .001)
 	if not _swimmer and _moved:
-		_settle(target, dt, yaw)
+		_settle(target, dt)
 	_brake = lerpf(_brake, clampf(_velocity.z - target.z, -1., 2.8), 1. - exp(-dt * 7.))
 	_velocity = _velocity.lerp(target, 1 - exp(-dt * 13))
 	var speed := _velocity.length()
@@ -535,13 +540,18 @@ func _pace(dt: float, motion: float) -> void:
 # A stopped root no longer advances the gait clock. Let the high boot
 # complete its step first, then pick up the supporting foot and place it
 # under the hips. Simply fading stride amplitude dragged both soles sideways.
-func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
+func _settle(velocity: Vector3, dt: float) -> void:
 	var walking := velocity.length_squared() > .001
 	if walking and not _flight and _stopping > .32 and _move < .36 and fallen == 0. and _evade_time <= 0.:
 		# Hold the leading foot at its last world-space mark. The other
 		# heel lifts before the body has accelerated to a full walk.
 		var span: Vector3 = _legs[1].pivot - _legs[0].pivot
 		_launch = 1 if span.dot(_rig.global_basis * velocity) > 0. else 0
+		# When the turn is unfinished, push from the lower sole.
+		var gap: float = _legs[1].last_goal.y - _legs[0].last_goal.y
+		if absf(gap) > .012:
+			_launch = 1 if gap < 0. else 0
+			_legs[1 - _launch].transfer = 0.
 		var leg: Dictionary = _legs[_launch]
 		leg.anchor = leg.pivot
 		if leg.last_goal == Vector3.ZERO or _rig.to_local(leg.anchor).length_squared() > .64:
@@ -552,7 +562,11 @@ func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
 		_phase = .16 + .5 * _launch
 	elif not walking:
 		_launch = -1
-	if walking or absf(yaw) > .18 or fallen > .0:
+	# A new direction can arrive before either half of the stop finishes.
+	if walking and not _flight and _stopping <= .32 and fallen == 0.:
+		for leg in _legs:
+			leg.transfer = 0.
+	if walking or fallen > .0:
 		_stopping = 1.
 	elif _flight and _move > .36:
 		_stopping = 0.
@@ -566,7 +580,7 @@ func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
 	_flight = walking
 
 
-func _foot_target(leg: Dictionary, index: int) -> Vector3:
+func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var t := fposmod(_phase + index * 0.5, 1)
 	# A slowing runner should not extend an already planted step just
 	# because the next stride will spend more time in contact.
@@ -652,8 +666,8 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 			leg.support = maxf(t, .001)
 			mark.z = clampf(mark.z, -.47, .49)
 			mark.x = side * clampf(mark.x * side, .043, absf(leg.hip.x) + .32)
-			leg.release = mark - p
-			leg.release.y = 0.
+			leg.transfer = 0.
+			leg.release = Vector3.ZERO
 		p = mark
 		p.y = .114
 	else:
@@ -666,7 +680,7 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		p.x = side * maxf(.043, p.x * side)
 	# Keep the supporting heel on its old world mark while the leading
 	# foot turns, then release into the second swing without crossing knees.
-	if _pivot_step < 1. and _move < .29 and _work < .05 and _plant < .05:
+	if _pivot_step < 1. and _work < .05 and _plant < .05:
 		var old := _rig.to_local(leg.pivot)
 		if old.length_squared() > .49:
 			old = p
@@ -674,17 +688,23 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		if (opening and _pivot_step > .5) or (not opening and pivot_phase <= .0):
 			if opening and old.distance_squared_to(p) > .000035:
 				_replant = true
+			if side * old.x < .027:
+				p.y = maxf(p.y, .114 + minf(.046, .027 - side * old.x))
 			p.x = side * maxf(.027, side * old.x)
 			p.z = old.z
 		else:
 			var swing_arc := smoothstep(.0, .89, pivot_phase)
 			p.x = side * maxf(.034, side * lerpf(old.x, p.x, swing_arc))
 			p.z = lerpf(old.z, p.z, swing_arc)
-			p.y += .112 * shuffle
+			p.y = maxf(p.y, .114 + .112 * shuffle)
 			var remaining := angle_difference(leg.heading, _old_facing)
 			leg.heading += remaining * smoothstep(.06, .78, pivot_phase)
 	elif not leg.fixed:
 		leg.heading = _old_facing
+	if leg.transfer < 1. and fallen == 0.:
+		p = _redirect(leg, side, p, dt)
+	elif fallen > 0.:
+		leg.transfer = 1.
 	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
 	leg.roll = _toe_roll(leg, index)
 	# Roll about the toe on push-off, or heel when backing downhill.
@@ -702,6 +722,28 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	return p
 
 
+# Cutting stance short moves the next target from the front of the
+# stride to the back. Start at the previous world contact and accelerate
+# through the swing. Keep the speed cap until we catch the moving target.
+func _redirect(leg: Dictionary, side: float, p: Vector3, dt: float) -> Vector3:
+	var from := _rig.to_local(leg.pivot)
+	from.y = leg.last_goal.y
+	if leg.fixed and leg.last_goal.y <= .121:
+		p = from
+	var weight := smoothstep(.0, .62, leg.transfer)
+	var speed := lerpf(2.2, 9.3, weight)
+	var offset := (p - from).limit_length(speed * dt)
+	if offset.length_squared() < (p - from).length_squared() - .00001:
+		leg.transfer = minf(.62, leg.transfer)
+	p = from + offset
+	p.x = side * maxf(.034, side * p.x)
+	if leg.fixed:
+		leg.anchor = _rig.to_global(p)
+	else:
+		p.y = maxf(p.y, .114 + .04 * sin(PI * (.08 + .92 * leg.transfer)))
+	return p
+
+
 func _toe_roll(leg: Dictionary, index: int) -> float:
 	var swing := clampf((leg.touch - leg.support) / (1. - leg.support), 0., 1.)
 	var roll := sin(swing * TAU) * sin(swing * PI) * (.41 + .34 * _run) * _move * _direction.z
@@ -714,7 +756,7 @@ func _toe_roll(leg: Dictionary, index: int) -> float:
 
 func _yaw(leg: Dictionary, index: int) -> float:
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
-	if _pivot_step < 1. and _move < .29 and _work < .05 and _plant < .05:
+	if _pivot_step < 1. and _work < .05 and _plant < .05:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.91, .91)
 	if leg.fixed:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
@@ -973,8 +1015,8 @@ func animate(
 		twist += wave - stride * (.163 - mass * .068)
 		roll -= wave * .53
 	else:
-		goal_l = _foot_target(_legs[0], 0)
-		goal_r = _foot_target(_legs[1], 1)
+		goal_l = _foot_target(_legs[0], 0, dt)
+		goal_r = _foot_target(_legs[1], 1, dt)
 		# Rise onto the supporting deck with a delay through the hips.
 		# When only the leading toe has reached a step, keep the weight low.
 		var low := minf(_legs[0].floor, _legs[1].floor)

@@ -460,3 +460,62 @@ the healer palm pivot. The tests check that the spark stays within 20 cm of
 the hand, the lantern hangs below it, the book faces up and the prop returns
 to its original transform. Native visibility from two camera angles does
 not guarantee clear sight from every orbit or during overlapping effects.
+
+## Restarting during a turn
+
+![Oren before on the left and after on the right](redirect.webp)
+
+Both Oren sequences use the same 60 Hz input and native Metal camera. The
+loop plays frames 56 through 122 at one third speed. Watch the foot under
+the staff as Oren stops and turns. Previously the boot jumped backwards as
+the turn pulled it out of reach. Ending stance early changed the next
+animation target from one end of a stride to the other. Faster turns also
+suppressed the two-step stop.
+
+Now the first stationary frame can start the pivot while the torso still
+shows running effort. A leg leaving support early starts its swing at the
+previous contact and accelerates toward the moving target. Restarting
+before a pivot finishes favors the lower foot. The change affects the
+rendered pose only.
+
+The new scripted test runs the actors in all nine starter outfits through
+an immediate turn and several interrupted stops. It checks the endpoint
+for everyone. Fenn swims, so the ankle measurements use the eight walkers.
+Figures below are the worst cases across those eight. The baseline used
+the same route on the rig from `7a7034c1`.
+
+| Peak per sample in millimeters | 30 Hz before → after | 60 Hz before → after |
+| --- | ---: | ---: |
+| Ankle travel while low on both frames | 586.7 → 7.6 | 519.3 → 8.0 |
+| Ankle travel including the swing | 586.7 → 359.0 | 519.3 → 212.8 |
+| Change between successive ankle displacement vectors | 581.3 → 358.2 | 518.2 → 203.6 |
+
+The low-foot test uses the measured ankle within 7 mm of nominal standing
+height in rig coordinates. It includes takeoff and landing and does not
+measure sole rotation or total drift. Some swings remain quick. At 30 Hz,
+Rook, Mira and Brin moved farther in their fastest airborne frame, up
+to 26 mm more for Brin. Vara's peak change increased by 7 mm. At 60 Hz
+peak vertical travel across the group rose from 71.3 to 74.9 mm. On the
+separate sloped route with 27 outfits, peak support displacement remained
+14.2 mm and maximum sole error remained 2.42 mm.
+
+![Alden braking and changing direction with two companions in WebGL](web/redirect.webp)
+
+The browser check used the 19757 export made from an isolated source
+snapshot with the revised skeleton. In Chrome on macOS I took a disposable
+three-member party from camp, zoomed in, hid the HUD and drove with D, S,
+A and W, releasing between directions. The rows show the first two legs.
+The server returned the same final position for the last four samples.
+Capes and companions occasionally obscured the lead boot. Browser timing
+varies, so only the fixed-step test supplied the measurements.
+
+```sh
+for test in pivot stride reversal limb evasion outfit_motion knockdown swim inspection support
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+out=$(mktemp -d "$PWD/client/tmp/restart-XXXXXXXX")
+STUDIO_REDIRECT=oren STUDIO_OUT="$out" godot --path godot \
+  --script "$PWD/scripts/field_pivot_test.gd" --resolution 96x96 \
+  --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+```
