@@ -12,6 +12,7 @@ const GROVES := [
 var specimens := {}
 var evidence := preload("res://road_props.gd").new()
 var _sunwash: Node3D
+var _passages := preload("res://wild_passages.gd").new()
 var _growth := FastNoiseLite.new()
 
 
@@ -30,6 +31,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		_soil.append(Color(c).srgb_to_linear())
 	for c in TRACKS:
 		_roads.append(Color(c).srgb_to_linear())
+	_passages.prepare(scatter)
 	_growth.seed = 443
 	_growth.frequency = 0.078
 
@@ -55,7 +57,7 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 		return -.022 + lerpf(snow, delta, smoothstep(434., 458., p.y))
 	var stone := ridge * (4.9 + 3.1 * slope) + shore * slope * 0.47
 	var inlet := smoothstep(0.05, 0.31, slope + 0.42 * smoothstep(182, 224, p.y))
-	return -0.022 + lerpf(-shore * 0.86, stone, inlet)
+	return _passages.basin(p, bank, -0.022 + lerpf(-shore * 0.86, stone, inlet))
 
 
 func _initialize_land() -> void:
@@ -166,6 +168,7 @@ func follow(point: Vector3) -> void:
 
 
 func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+	_passages.mount(self, corner)
 	for i in 15:
 		for j in 15:
 			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 15.0)
