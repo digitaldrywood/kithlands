@@ -28,10 +28,15 @@ static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> 
 			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 			if not source or source.emission_enabled or not source.vertex_color_use_as_albedo:
 				continue
-			var key := [kind, source, livery]
+			var wing := kind == "bat" and str(mesh.name).begins_with("Wing")
+			var bell := kind == "slime" and mesh.name == &"Beast"
+			var key := [kind, source, livery, wing, bell]
 			if not cache.has(key):
 				var finish := ShaderMaterial.new()
 				finish.shader = DETAIL
+				finish.set_shader_parameter("wing", wing)
+				finish.set_shader_parameter("bell", bell)
+				finish.set_shader_parameter("silk", source.resource_name == "Wine silk")
 				if livery:
 					finish.set_shader_parameter("marking", Color(livery))
 					finish.set_shader_parameter("elite", true)

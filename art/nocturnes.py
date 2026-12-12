@@ -29,8 +29,8 @@ def pigment(name, roughness, fire=False):
     mat.use_backface_culling = False
     if fire:
         shader.inputs["Base Color"].default_value = (1, 0.49, 0.016, 1)
-        shader.inputs["Emission Color"].default_value = (1, 0.26, 0.009, 1)
-        shader.inputs["Emission Strength"].default_value = 4.4
+        shader.inputs["Emission Color"].default_value = (1, 0.66, 0.39, 1)
+        shader.inputs["Emission Strength"].default_value = 1.42
     else:
         paint = mat.node_tree.nodes.new("ShaderNodeVertexColor")
         paint.layer_name = "Coat"
@@ -252,41 +252,62 @@ def ear(part, p, side, k, lining):
         )
 
 
-def eyes(part, origin, s, k):
-    p = V(origin)
-    outward = V((s * 0.75, 0.32, -0.6))
-    part.sweep(
-        [
-            (p + outward * k * t, k * w, k * w * 0.82)
-            for t, w in [
-                (-0.066, 0.005),
-                (-0.026, 0.037),
-                (0.016, 0.038),
-                (0.044, 0.028),
-                (0.076, 0.003),
-            ]
-        ],
-        ink,
-        10,
-    )
-    p += V((s * 0.013, 0.002, 0.021)) * k
-    part.sweep(
-        [
-            (p + outward * k * t, k * w, k * w * 0.82)
-            for t, w in [
-                (-0.042, 0.003),
-                (-0.013, 0.018),
-                (0.016, 0.018),
-                (0.049, 0.002),
-            ]
-        ],
-        "ffffff",
-        9,
-        2,
-    )
-    part.oval("ffffff", p, 0.023 * k, 0.019 * k, 0.021 * k, 10, 2)
+def eyes(part, origin, s, k, species="wolf"):
+    """Inset cornea, limbus, hand-painted iris and separate wet catchlight."""
+    bat = species == "bat"
+    thief = species == "goblin"
+    yaw = 0.33 if thief else 0.58
+    normal = V((s * sin(yaw), 0, cos(yaw)))
+    along = V((s * cos(yaw), 0, -sin(yaw)))
+    p = V(origin) + normal * k * 0.008
+    slope = 0.05 if bat else 0.21 if thief else 0.15
+    half = 0.048 if bat else 0.058
+    lid = "57673e" if thief else "583440" if bat else "716b60"
+    iris = "995538" if bat else "d98123" if thief else "cd9041"
+    aperture = 0.039 if bat else 0.031
+    for sign in [-1, 1]:
+        roll = []
+        for i in range(11):
+            u = i / 5 - 1
+            bow = (1 - u * u) ** 0.8
+            loc = p + k * (
+                along * half * u
+                + Y * (slope * half * u + sign * aperture * bow)
+                + normal * (0.026 * bow - 0.002)
+            )
+            roll.append((loc, k * (0.005 + 0.006 * bow), k * (0.008 + 0.009 * bow)))
+        part.sweep(roll, lid if sign > 0 else blend(lid, ink, 0.38), 6)
+    # A ring stack runs from the skull outwards to the dome of the eye.
+    rings = [
+        (-0.025, half, aperture, ink),
+        (0.017, half * 0.86, aperture * 0.93, ink),
+        (0.029, 0.033, 0.027, "291a15"),
+        (0.032, 0.026, 0.024, iris),
+        (0.035, 0.018, 0.017, iris),
+        (0.036, 0.014, 0.016, ink),
+        (0.037, 0.001, 0.001, ink),
+    ]
+    for i, (z, w, h, tone) in enumerate(rings):
+        row = []
+        for j in range(16):
+            a = tau * j / 16
+            dx = w * cos(a)
+            loc = p + k * (normal * z + along * dx + Y * (h * sin(a) + slope * dx))
+            col = rgb(tone) * (1.0 - 0.42 * sin(a) + 0.16 * cos(a * 7))
+            row.append(part.vert(loc, col))
+        if i:
+            for j in range(16):
+                corners = (prev[j - 1], prev[j], row[j], row[j - 1])
+                part.face(1, *(corners if s > 0 else reversed(corners)))
+        prev = row
     part.oval(
-        ink, p + V((s * 0.011, 0, 0.018)) * k, 0.005 * k, 0.017 * k, 0.005 * k, 6, 1
+        "ffffff",
+        p + (normal * 0.037 + Y * 0.01 - X * 0.008) * k,
+        0.006 * k,
+        0.006 * k,
+        0.005 * k,
+        6,
+        2,
     )
 
 
@@ -528,6 +549,20 @@ def wolf():
             )
             shade = blend(blue, pearl, (i - 3) * 0.105)
             head.lock(pos, f, (s, 0.12, 0.41), 0.043, shade * rng.uniform(0.72, 1.26))
+        # Short guard hairs along the orbital arch and swept cheek.
+        for j in range(21):
+            t = j / 20
+            pos = V(
+                (
+                    s * (0.084 + 0.114 * t),
+                    1.139 - 0.109 * t + 0.033 * sin(t * 7),
+                    0.914 - 0.094 * t,
+                )
+            )
+            flow = V((s * (0.053 + 0.02 * sin(j * 5)), 0.024 - 0.069 * t, -0.064))
+            head.lock(
+                pos, flow, (s * 0.58, 0.14, 0.72), 0.011, blend("938b79", pearl, t)
+            )
         eyes(head, (s * 0.139, 1.113, 0.883), s, 1.14)
         head.lock(
             (s * 0.049, 1.136, 0.932),
@@ -559,6 +594,11 @@ def wolf():
     jaw.oval("c2b59c", (0, 0.847, 0.963), 0.115, 0.044, 0.166)
     head.oval(nose, (0, 1.018, 1.129), 0.099, 0.064, 0.075, 14, 1)
     for s in (-1, 1):
+        for j in range(4):
+            tip = V(
+                (s * (0.072 + 0.012 * j), 0.974 - 0.006 * (j % 2), 1.112 - 0.027 * j)
+            )
+            head.line("4b3535", tip, tip + Z * 0.011, 0.006, 0.004, 5)
         head.oval("090813", (s * 0.052, 1.019, 1.187), 0.027, 0.018, 0.012, 8)
         for i in range(4):
             z = 1.088 - i * 0.044
@@ -626,8 +666,10 @@ def bat():
     body.oval("a6445e", (0, 1.067, 0.249), 0.054, 0.025, 0.028)
     body.oval("733248", (0, 1.156, 0.246), 0.068, 0.051, 0.052, 12, 1)
     for s in [-1, 1]:
-        ear(body, (s * 0.104, 1.225, 0.123), s, 0.705, "c46467")
-        eyes(body, (s * 0.072, 1.199, 0.227), s, 0.695)
+        hinge = (s * 0.104, 1.225, 0.123)
+        pinna = Piece("Pinna" + ("L" if s < 0 else "R"), hinge, body)
+        ear(pinna, hinge, s, 0.705, "ad5756")
+        eyes(body, (s * 0.072, 1.199, 0.227), s, 0.75, "bat")
         body.oval(nose, (s * 0.028, 1.153, 0.288), 0.021, 0.014, 0.011, 9)
         body.lock(
             (s * 0.01, 1.142, 0.265),
@@ -772,7 +814,7 @@ def bat():
                         + 0.49 * sin(pi * u) * sin(v * pi * 0.83)
                         + 0.13 * sin(5 * pi * u) * sin(pi * v)
                     )
-                    shade = blend("511834", "cc4d4d", amber)
+                    shade = blend("341e30", "994841", amber)
                     shade = blend(shade, "401d3c", max(0, (v - 0.81) * 5))
                     row.append(
                         wing.vert(membrane(u, v), shade * rng.uniform(0.92, 1.07))

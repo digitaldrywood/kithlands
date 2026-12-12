@@ -113,11 +113,23 @@ func run() -> void:
 			"tollkeeper": ["ClawL", "Escrow", "PincerR", "Stilt2L"],
 			"wolf": ["Jaw", "PinnaL", "PinnaR"],
 			"boss": ["WingL", "HindwingL", "WingR", "HindwingR"],
-			"bat": ["WingL", "WingR"],
-			"goblin": ["Cowl", "HandR"],
+			"bat": ["WingL", "WingR", "PinnaL", "PinnaR"],
+			"goblin": ["Cowl", "HandR", "ElbowL", "ElbowR", "Chin"],
 			"archivist": ["Arm3", "Orbit"],
-			"slime": ["Beast"]
+			"slime": ["Beast", "PalpL", "PalpR", "Fronds"]
 		}
+		if shape == "bat":
+			for side in ["WingL", "WingR"]:
+				var wing: MeshInstance3D = foe.rig.find_child(side, true, false)
+				var silk := false
+				for index in wing.mesh.get_surface_count():
+					var finish := wing.get_surface_override_material(index) as ShaderMaterial
+					check(
+						finish != null and finish.get_shader_parameter("wing"), "rigid bat membrane"
+					)
+					if finish and finish.get_shader_parameter("silk"):
+						silk = true
+				check(silk, "missing bat silk")
 		var tracks := {}
 		for part in joints[shape]:
 			var pivot := foe.rig.find_child(part, true, false) as Node3D

@@ -3,7 +3,10 @@ render_mode cull_disabled;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
 uniform bool winter;
+uniform bool wing;
+uniform bool silk;
 uniform bool gel;
+uniform bool bell;
 uniform bool elite;
 uniform vec3 marking : source_color;
 uniform float rough;
@@ -13,14 +16,26 @@ varying vec3 direction;
 
 void vertex(){
 	p = VERTEX;
-	if (gel) {
+	// The fingers and membrane bend together from the carpal joint.
+	// Use the current wing's elevation, independent of camera or yaw.
+	if (wing) {
+		float lift = normalize(MODEL_MATRIX[0].xyz).y;
+		float reach = max(0., abs(p.x)-.39);
+		float bend = -sign(p.x)*lift*reach*1.17;
+		float cs=cos(bend), sn=sin(bend);
+		vec2 wrist=vec2(sign(p.x)*.39,.35);
+		mat2 hinge=mat2(vec2(cs,sn),vec2(-sn,cs));
+		VERTEX.xy = wrist + hinge*(p.xy-wrist);
+		NORMAL.xy = hinge*NORMAL.xy;
+	}
+	if (bell && gel) {
 		// A pair of travelling waves along the creeping edge. Fade out
 		// below the rigid pores, mandibles and plant attachments.
 		float phase = TIME * 4.3 + MODEL_MATRIX[3].x * .73;
 		float wave = sin(p.x * 11.0 + phase) * cos(p.z * 8.0 - phase * .83);
 		float rim = 1.0 - smoothstep(.05, .245, p.y);
 		VERTEX.xz *= 1.0 + .073 * wave * rim;
-		VERTEX.y += .031 * rim * (wave + .65);
+		VERTEX.y += .019 * rim * (wave + 1.);
 	}
 	direction = abs(NORMAL);
 }
@@ -51,8 +66,16 @@ void fragment(){
 		float edge = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 		ALBEDO *= vec3(0.71,0.68,0.49);
 		ALBEDO += vec3(.035,.049,.003)*smoothstep(.61,.78,detail.a);
-		ROUGHNESS = .24+variation*.36;
+		float cells = smoothstep(.38,.63,detail.a);
+		ALBEDO = mix(ALBEDO, ALBEDO*vec3(.47,.72,.74), cells*.59);
+		ROUGHNESS = .24+variation*.25;
+		SPECULAR = .69;
 		EMISSION = vec3(.05,.15,.068)*edge;
+	}
+	if (silk) {
+		float glancing=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
+		ROUGHNESS=.65-variation*.22;
+		EMISSION+=ALBEDO*(.047+glancing*.28);
 	}
 	if(elite){
 		// Name-specific pigment with broken bands along the flank.

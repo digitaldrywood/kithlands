@@ -219,7 +219,8 @@ def thief():
         20,
     )
     head.oval(ink, (0, 1.011, 0.349), 0.155, 0.032, 0.032, 16)
-    head.oval(sage, (0, 0.981, 0.336), 0.15, 0.041, 0.047)
+    jaw = Piece("Chin", (0, 1.015, 0.243), head)
+    jaw.oval(sage, (0, 0.981, 0.336), 0.15, 0.041, 0.047)
     profile(
         head,
         [
@@ -231,6 +232,34 @@ def thief():
         14,
     )
     for s in (-1, 1):
+        # Fold of the nostril and angular cheek pads sit under the eye.
+        head.oval("9a8751", (s * 0.057, 1.089, 0.436), 0.033, 0.024, 0.043, 9)
+        head.sweep(
+            [
+                ((s * x, y, z), w, d)
+                for x, y, z, w, d in [
+                    (0.075, 1.064, 0.335, 0.035, 0.023),
+                    (0.123, 1.094, 0.302, 0.042, 0.051),
+                    (0.175, 1.112, 0.265, 0.045, 0.052),
+                    (0.203, 1.158, 0.202, 0.036, 0.024),
+                ]
+            ],
+            lambda j, a, p: blend(jade, sage, 0.63 + 0.26 * sin(a)),
+            10,
+        )
+        head.sweep(
+            [
+                ((s * x, y, z), w, d)
+                for x, y, z, w, d in [
+                    (0.032, 1.197, 0.341, 0.021, 0.024),
+                    (0.084, 1.211, 0.349, 0.036, 0.033),
+                    (0.136, 1.223, 0.317, 0.026, 0.028),
+                    (0.196, 1.235, 0.273, 0.013, 0.018),
+                ]
+            ],
+            "707443",
+            9,
+        )
         head.oval(pine, (s * 0.054, 1.078, 0.468), 0.019, 0.013, 0.028, 8)
         head.lock(
             (s * 0.045, 1.073, 0.338),
@@ -239,7 +268,7 @@ def thief():
             0.057,
             jade,
         )
-        eyes(head, (s * 0.121, 1.177, 0.316), s, 0.94)
+        eyes(head, (s * 0.121, 1.177, 0.316), s, 1.05, "goblin")
         head.lock(
             (s * 0.024, 1.201, 0.357),
             (s * 0.215, 0.105, -0.078),
@@ -247,7 +276,7 @@ def thief():
             0.061,
             "626b43",
         )
-        head.line(
+        jaw.line(
             pearl,
             (s * 0.112, 0.984, 0.369),
             (s * 0.121, 1.051, 0.39),
@@ -286,6 +315,19 @@ def thief():
             head.face(0, outer[i - 1], outer[i], inner[i], inner[i - 1])
             head.face(0, inner[i], inner[i - 1], center)
             head.face(0, outer[i], outer[i - 1], back)
+        head.sweep(
+            [
+                ((s * x, y, z), r, r * 0.8)
+                for x, y, z, r in [
+                    (0.233, 1.146, 0.155, 0.028),
+                    (0.312, 1.203, 0.145, 0.024),
+                    (0.405, 1.241, 0.096, 0.018),
+                    (0.527, 1.316, 0.023, 0.009),
+                ]
+            ],
+            "ae7551",
+            6,
+        )
         band(
             head,
             brass,
@@ -362,6 +404,7 @@ def thief():
                 5,
             )
     fit_cowl(head)
+    fit_cowl(jaw)
     for s, side in ((-1, "L"), (1, "R")):
         leg = Piece("Fore" + side, (s * 0.22, 0.44, 0), root)
         leg.sweep(
@@ -379,12 +422,44 @@ def thief():
             12,
             straight=-Y,
         )
-        boot = (s * 0.195, 0.092, 0.061)
-        leg.oval(hide, boot, 0.109, 0.092, 0.185)
-        leg.oval(shadow, (s * 0.195, 0.033, 0.07), 0.116, 0.032, 0.188)
-        leg.oval("67503b", (s * 0.195, 0.074, 0.189), 0.096, 0.048, 0.072, 11, 1)
-        band(leg, brass, (s * 0.181, 0.201, 0.012), 0.1, 0.097, 0.012, n=14)
-        band(leg, hide, (s * 0.181, 0.17, 0.009), 0.093, 0.093, 0.023, m=0, n=14)
+        # Welt, raised heel, broad toe and laced ankle follow the moving shin.
+        for rows, tone in [
+            (
+                [
+                    (0.006, 0.066, 0.091, 0.164),
+                    (0.021, 0.068, 0.106, 0.175),
+                    (0.041, 0.068, 0.108, 0.175),
+                ],
+                shadow,
+            ),
+            ([(0.04, 0.069, 0.109, 0.176), (0.053, 0.068, 0.111, 0.177)], "956745"),
+            (
+                [
+                    (0.052, 0.068, 0.108, 0.174),
+                    (0.094, 0.063, 0.102, 0.168),
+                    (0.117, 0.052, 0.094, 0.145),
+                    (0.149, 0.013, 0.083, 0.101),
+                    (0.193, 0.009, 0.089, 0.087),
+                    (0.217, 0.009, 0.094, 0.092),
+                ],
+                hide,
+            ),
+        ]:
+            leg.sweep(
+                [((s * 0.19, y, z), w, d) for y, z, w, d in rows], tone, 14, straight=Y
+            )
+        for j in range(3):
+            z = 0.181 - j * 0.041
+            y = 0.119 + j * 0.026
+            leg.line(
+                "bba47f",
+                (s * 0.19 - 0.043, y, z),
+                (s * 0.19 + 0.043, y + 0.016, z - 0.015),
+                0.005,
+                n=6,
+            )
+        band(leg, brass, (s * 0.19, 0.195, 0.009), 0.094, 0.092, 0.007, n=14)
+        band(leg, hide, (s * 0.19, 0.212, 0.009), 0.096, 0.096, 0.011, m=0, n=14)
         arm = Piece("Hand" + side, (s * 0.27, 0.81, 0), root)
         arm.sweep(
             [
@@ -393,8 +468,7 @@ def thief():
                     (0.271, 0.806, 0, 0.097),
                     (0.369, 0.66, -0.018, 0.095),
                     (0.407, 0.556, 0.035, 0.062),
-                    (0.413, 0.559, 0.16, 0.074),
-                    (0.413, 0.531, 0.228, 0.057),
+                    (0.411, 0.561, 0.069, 0.051),
                 ]
             ],
             jade,
@@ -421,20 +495,35 @@ def thief():
             )
         band(arm, brass, (s * 0.299, 0.778, 0), 0.157, 0.17, 0.018, n=15)
         studs(arm, (s * 0.299, 0.81, 0), 0.159, 0.163, 0.013, 10)
-        arm.line(
+        elbow = Piece("Elbow" + side, (s * 0.407, 0.556, 0.035), arm)
+        elbow.sweep(
+            [
+                ((s * 0.411, y, z), r, r)
+                for y, z, r in [
+                    (0.558, -0.024, 0.024),
+                    (0.557, 0.032, 0.069),
+                    (0.557, 0.103, 0.071),
+                    (0.531, 0.228, 0.057),
+                ]
+            ],
+            jade,
+            10,
+            straight=Z,
+        )
+        elbow.line(
             hide, (s * 0.41, 0.558, 0.09), (s * 0.41, 0.532, 0.201), 0.091, 0.069, 12
         )
-        arm.line(
+        elbow.line(
             brass, (s * 0.41, 0.536, 0.191), (s * 0.41, 0.532, 0.213), 0.08, 0.08, 10, 1
         )
-        arm.oval(umber, (s * 0.421, 0.522, 0.261), 0.097, 0.095, 0.079, 10)
+        elbow.oval(umber, (s * 0.421, 0.522, 0.261), 0.097, 0.095, 0.079, 10)
         for i in range(4):
-            arm.oval(
+            elbow.oval(
                 sienna, (s * (0.36 + i * 0.037), 0.504, 0.312), 0.027, 0.052, 0.034, 8
             )
-        arm.oval(hide, (s * 0.357, 0.565, 0.289), 0.038, 0.039, 0.063, 8)
+        elbow.oval(hide, (s * 0.357, 0.565, 0.289), 0.038, 0.039, 0.063, 8)
         if s > 0:
-            arm.sweep(
+            elbow.sweep(
                 [
                     ((0.435, 0.521, 0.327), 0.064, 0.072),
                     ((0.434, 0.585, 0.333), 0.126, 0.101),
@@ -444,15 +533,15 @@ def thief():
                 lambda j, a, p: blend("413346", "968183", 0.16 * j + 0.23 * cos(a * 3)),
                 7,
             )
-            arm.lock(
+            elbow.lock(
                 (0.376, 0.659, 0.389),
                 (0.068, 0.037, -0.055),
                 (0.04, 0.85, 0.64),
                 0.022,
                 gold,
             )
-            arm.lock((0.366, 0.572, 0.409), (0.028, 0.095, -0.006), Z, 0.017, copper)
-            arm.lock(
+            elbow.lock((0.366, 0.572, 0.409), (0.028, 0.095, -0.006), Z, 0.017, copper)
+            elbow.lock(
                 (0.395, 0.605, 0.43), (0.092, 0.031, -0.005), (0, 0, 1), 0.013, copper
             )
     emit("goblin")
@@ -522,8 +611,11 @@ def jelly():
                 0.044,
                 "486146",
             )
+        palp = Piece(
+            "Palp" + ("L" if s < 0 else "R"), (s * 0.182 + 0.022, 0.299, 0.272), root
+        )
         for j in range(3):
-            root.sweep(
+            palp.sweep(
                 [
                     ((s * x + 0.022, y - j * 0.05, z), w, w * 0.9)
                     for x, y, z, w in [
@@ -537,6 +629,23 @@ def jelly():
                 8,
                 1,
             )
+    # A recessed filter mouth and scalloped rim under the reaching palps.
+    root.oval("102527", (0.022, 0.234, 0.436), 0.122, 0.093, 0.043, 12)
+    for i in range(16):
+        a = tau * i / 16
+        outward = V((cos(a), sin(a), 0))
+        p = V((0.022 + 0.118 * cos(a), 0.236 + 0.088 * sin(a), 0.442 - 0.016 * sin(a)))
+        root.sweep(
+            [
+                (p + outward * 0.018 - Z * 0.03, 0.027, 0.026),
+                (p, 0.022, 0.02),
+                (p - outward * 0.039 + Z * 0.032, 0.012, 0.012),
+                (p - outward * 0.055 + Z * 0.025, 0.002, 0.003),
+            ],
+            lambda j, a, p: blend("527954", "c3c979", j * 0.27),
+            6,
+            1,
+        )
     # Lichen hummocks collecting a miniature garden of curled fronds.
     for i in range(31):
         a = i * 2.397
@@ -551,16 +660,28 @@ def jelly():
             0.032,
             "8ace46",
         )
+    crest = Piece("Fronds", (0.041, 0.698, -0.076), root)
     for i in range(6):
         a = tau * (i + 0.15) / 6
         away = V((cos(a), 0, sin(a)))
         base = V((0.041, 0.761, -0.076)) + away * 0.087
         stem = base + away * 0.119 + Y * (0.184 + 0.054 * sin(i * 4))
-        root.line(jade, base, stem, 0.014, 0.008)
-        root.oval(gleam, stem, 0.021, 0.033, 0.021, 7, 2)
+        crest.sweep(
+            [
+                (
+                    base.lerp(stem, t) + away * (0.04 * sin(pi * t)),
+                    0.014 - 0.007 * t,
+                    0.013 - 0.005 * t,
+                )
+                for t in [0, 0.25, 0.5, 0.75, 1]
+            ],
+            jade,
+            6,
+        )
+        crest.oval(gleam, stem, 0.021, 0.033, 0.021, 7, 2)
         for j in range(3):
-            root.lock(
-                base.lerp(stem, 0.22 + 0.18 * j),
+            crest.lock(
+                base.lerp(stem, 0.22 + 0.18 * j) + away * 0.033,
                 away * 0.084 + Y * 0.064 + away.cross(Y) * (0.084 * (-1) ** j),
                 Y,
                 0.043,
