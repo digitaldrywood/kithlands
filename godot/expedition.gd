@@ -37,6 +37,7 @@ var lens := 1.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
 var work_pull := 0.0
+var travel_pull := 0.0
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
@@ -719,13 +720,21 @@ func _process(dt: float) -> void:
 	if tactics.curtain.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
+	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
+	var traveling := 0.
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
-		if not shelf.settings.values.motion and not state.get("combat", false):
-			working = actor.bones.job.weight * (1. - smoothstep(.40, .63, lens))
+		# At portrait zoom a normal tracking delay can push a descending
+		# hero behind the journal or the skill bar. Keep the compass fixed.
+		var near := 0.
+		if hud.visible and not state.get("combat", false):
+			near = 1. - smoothstep(.40, .63, lens)
+			if not reduced:
+				working = actor.bones.job.weight * near
+				traveling = actor.motion * near
 		center = (
-			center.lerp(actor.position, 1 - exp(-dt * 7.0))
+			center.lerp(actor.position, 1 - exp(-dt * (7. + 13. * near)))
 			if center.distance_to(actor.position) < 10
 			else actor.position
 		)
@@ -735,20 +744,30 @@ func _process(dt: float) -> void:
 	weather.motes.position = center + Vector3.UP
 	weather.track(state, actors)
 	# Keep the same compass heading as the camera lowers to eye level.
-	var fighting: bool = state.get("combat", false) and not shelf.settings.values.motion
+	var fighting: bool = hud.visible and state.get("combat", false) and not reduced
 	# At portrait distance the rear rank can fill the frame. Ease back for
 	# melee and return to the chosen zoom without changing wheel settings.
 	var floor_lens := .59 if hud.sheet.scale.x > 1.0 else .51
 	combat_pull = lerpf(combat_pull, 1.0 if fighting else 0.0, 1 - exp(-dt * 5.))
-	var view := lerpf(lens, maxf(lens, floor_lens), combat_pull)
+	# Keep the feet above the action bar even while stationary. Reduced
+	# motion uses one fixed minimum for the whole walk and stop cycle.
+	var minimum := .419 if reduced else .367
+	if hud.sheet.scale.x > 1.:
+		minimum += .031
+	var framed := maxf(lens, minimum) if hud.visible else lens
+	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
 	# Leave room below the working hands for the skill bar. Looking down
 	# over the bench also clears foreground workers at close zoom.
 	work_pull = lerpf(work_pull, working, 1. - exp(-dt * 7.))
+	travel_pull = lerpf(
+		travel_pull, traveling, 1. - exp(-dt * (8. if traveling > travel_pull else 3.))
+	)
+	view = lerpf(view, maxf(view, .413), travel_pull)
 	view = lerpf(view, maxf(view, .47), work_pull)
 	var close := 1.0 - smoothstep(0.315, 0.73, view)
-	close *= 1. - .53 * work_pull
-	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not shelf.settings.values.motion):
-		optics.dof_blur_far_enabled = view < 0.4 and not shelf.settings.values.motion
+	close *= 1. - maxf(.53 * work_pull, .17 * travel_pull)
+	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not reduced):
+		optics.dof_blur_far_enabled = view < 0.4 and not reduced
 	# Share the close frame with a nearby opponent without turning the compass.
 	var bias := Vector3.ZERO
 	if close > 0 and fighting:
