@@ -1,0 +1,737 @@
+{
+  "alden": {
+    "race": "alden",
+    "roles": [
+      "Weaver",
+      "Trader"
+    ],
+    "hosts": [
+      "Nell",
+      "Teb"
+    ],
+    "x": 2.8,
+    "z": -2.7,
+    "begin": 1,
+    "end": 2,
+    "title": "A mark on every loaf",
+    "hours": [
+      {
+        "act": "haul",
+        "line": "Nell hauls flour from the first barge."
+      },
+      {
+        "act": "measure",
+        "line": "Teb cuts a fresh stamp for the loaves."
+      },
+      {
+        "act": "pass",
+        "line": "Warm bread changes hands on the quay."
+      },
+      {
+        "act": "tell",
+        "line": "Nell counts the loaves owed to ferry crews."
+      }
+    ],
+    "ask": "Our village oven bakes for two banks. Which mark would you put on a loaf meant for both?",
+    "choices": [
+      {
+        "label": "Two reeds",
+        "token": "Reed stamp",
+        "tint": "83bc72",
+        "reply": "My boy saw two reeds sharing one root. He broke the first loaf in half and waited for a boat."
+      },
+      {
+        "label": "One arch",
+        "token": "Bridge stamp",
+        "tint": "cd9162",
+        "reply": "Even the smallest bun carries your bridge. The ferrymen line them up across the table."
+      }
+    ]
+  },
+  "rook": {
+    "race": "rook",
+    "roles": [
+      "Miner",
+      "Weaver"
+    ],
+    "hosts": [
+      "Siva",
+      "Urr"
+    ],
+    "x": 2.7,
+    "z": -2.7,
+    "begin": 2,
+    "end": 3,
+    "title": "Fruit in the dark",
+    "hours": [
+      {
+        "act": "measure",
+        "line": "Urr checks the ash depth in the nursery."
+      },
+      {
+        "act": "pass",
+        "line": "The pickers sort ember pears by touch."
+      },
+      {
+        "act": "tell",
+        "line": "Siva teaches a rhyme about sleeping coals."
+      },
+      {
+        "act": "haul",
+        "line": "The last pears go to the cooling pits."
+      }
+    ],
+    "ask": "Every year the youngest picker follows a light to the last pear. Which shall we leave?",
+    "choices": [
+      {
+        "label": "A glowing stone",
+        "token": "Coal heart",
+        "tint": "ff642a",
+        "reply": "She thought it was a fallen star. She planted the pear seeds around it so it would have company."
+      },
+      {
+        "label": "A green flame",
+        "token": "Copper wick",
+        "tint": "54ffc8",
+        "reply": "Green lit up every blister in the bark. Our little picker found a second fruit behind the first."
+      }
+    ]
+  },
+  "brin": {
+    "race": "brin",
+    "roles": [
+      "Miner",
+      "Warden"
+    ],
+    "hosts": [
+      "Kip",
+      "Rada"
+    ],
+    "x": 2.65,
+    "z": -2.7,
+    "begin": 0,
+    "end": 1,
+    "title": "The last knock",
+    "hours": [
+      {
+        "act": "tell",
+        "line": "Kip taps the morning roll on a copper rail."
+      },
+      {
+        "act": "haul",
+        "line": "Teams drag the ore sled into the sun."
+      },
+      {
+        "act": "measure",
+        "line": "Rada weighs the dust from the saws."
+      },
+      {
+        "act": "pass",
+        "line": "Shift badges pass from hand to hand."
+      }
+    ],
+    "ask": "A new crew is learning our signals. What should the last knock of a shift sound like?",
+    "choices": [
+      {
+        "label": "Boots on stone",
+        "token": "Granite heel",
+        "tint": "acbacc",
+        "reply": "They stamped together and the lift rang all the way up. No one missed the last cage today."
+      },
+      {
+        "label": "A tin cup",
+        "token": "Tin clapper",
+        "tint": "d4bb8c",
+        "reply": "The cook answered with a ladle. Now both shifts finish at the same table."
+      }
+    ]
+  },
+  "mira": {
+    "race": "mira",
+    "roles": [
+      "Hermit",
+      "Weaver"
+    ],
+    "hosts": [
+      "Vey",
+      "Nima"
+    ],
+    "x": 2.6,
+    "z": -2.7,
+    "begin": 0,
+    "end": 2,
+    "title": "The borrowed hedge",
+    "hours": [
+      {
+        "act": "measure",
+        "line": "Nima measures gaps in the living fence."
+      },
+      {
+        "act": "haul",
+        "line": "The gardeners lift the old briar canes."
+      },
+      {
+        "act": "pass",
+        "line": "Vey trades cuttings with the neighbours."
+      },
+      {
+        "act": "tell",
+        "line": "Night moths gather for the garden songs."
+      }
+    ],
+    "ask": "The hedge has opened beside the nursery. Who should inherit that little strip of sunlight?",
+    "choices": [
+      {
+        "label": "Rose growers",
+        "token": "First thorn",
+        "tint": "fc789a",
+        "reply": "A tiny rose has opened. The gardeners will leave enough room for the children to play beneath it."
+      },
+      {
+        "label": "Bee keepers",
+        "token": "Honey seal",
+        "tint": "ffc748",
+        "reply": "The new hive already hums. Vey left a drip of honey on every gate for the weary bees."
+      }
+    ]
+  },
+  "kest": {
+    "race": "kest",
+    "roles": [
+      "Courier",
+      "Warden"
+    ],
+    "hosts": [
+      "Pell",
+      "Eda"
+    ],
+    "x": 2.7,
+    "z": -2.7,
+    "begin": 1,
+    "end": 3,
+    "title": "A return flight",
+    "hours": [
+      {
+        "act": "pass",
+        "line": "The falconers exchange ankle bells."
+      },
+      {
+        "act": "measure",
+        "line": "Eda fits a band to a young bird."
+      },
+      {
+        "act": "tell",
+        "line": "Pell calls the birds back from the crags."
+      },
+      {
+        "act": "haul",
+        "line": "The last flight nets come down."
+      }
+    ],
+    "ask": "This little hawk always flies alone. Which signal might bring him back before the dark?",
+    "choices": [
+      {
+        "label": "Three whistles",
+        "token": "Bone whistle",
+        "tint": "ede4ba",
+        "reply": "One whistle came back. Then two more. He had made a friend up there."
+      },
+      {
+        "label": "A red ribbon",
+        "token": "Tail streamer",
+        "tint": "ed5858",
+        "reply": "A red flash turned above the canopy and there he was, a scrap of your ribbon in his beak."
+      }
+    ]
+  },
+  "fenn": {
+    "race": "fenn",
+    "roles": [
+      "Weaver",
+      "Miner"
+    ],
+    "hosts": [
+      "Dey",
+      "Lua"
+    ],
+    "x": 2.6,
+    "z": -2.7,
+    "begin": 3,
+    "end": 0,
+    "title": "A window for a whale",
+    "hours": [
+      {
+        "act": "tell",
+        "line": "Lua listens for the first deep calls."
+      },
+      {
+        "act": "measure",
+        "line": "Dey checks the crown glass for faults."
+      },
+      {
+        "act": "haul",
+        "line": "Weavers pull a curtain across the reef."
+      },
+      {
+        "act": "pass",
+        "line": "Two divers trade pieces of sea glass."
+      }
+    ],
+    "ask": "An old whale still sings here on her way home. Which pane shall we leave clear for her?",
+    "choices": [
+      {
+        "label": "The low arch",
+        "token": "Mother pearl",
+        "tint": "65dfe5",
+        "reply": "A small eye appeared in the low arch. This spring she has a calf."
+      },
+      {
+        "label": "The high arch",
+        "token": "Whale glass",
+        "tint": "837ce5",
+        "reply": "Her fin brushed the arch. All morning we could feel the glass vibrate under our palms."
+      }
+    ]
+  },
+  "vara": {
+    "race": "vara",
+    "roles": [
+      "Trader",
+      "Warden"
+    ],
+    "hosts": [
+      "Ys",
+      "Arvo"
+    ],
+    "x": 2.7,
+    "z": -2.7,
+    "begin": 2,
+    "end": 0,
+    "title": "Written in frost",
+    "hours": [
+      {
+        "act": "pass",
+        "line": "The court reads petitions to the dawn."
+      },
+      {
+        "act": "measure",
+        "line": "Ys cuts squares of writing ice."
+      },
+      {
+        "act": "tell",
+        "line": "Arvo rehearses a name from the oldest roll."
+      },
+      {
+        "act": "haul",
+        "line": "Scribes carry records back into the cold."
+      }
+    ],
+    "ask": "Someone left a blank tile for a traveller whose name we never learned. How shall we sign it?",
+    "choices": [
+      {
+        "label": "Draw a road",
+        "token": "Frost stylus",
+        "tint": "77c9ff",
+        "reply": "This morning twelve fingerprints followed your road. She had more friends here than we knew."
+      },
+      {
+        "label": "Draw a door",
+        "token": "Ice key",
+        "tint": "b68dff",
+        "reply": "A neighbour recognised the shape of the lintel. He has gone home for her letters."
+      }
+    ]
+  },
+  "oren": {
+    "race": "oren",
+    "roles": [
+      "Hermit",
+      "Courier"
+    ],
+    "hosts": [
+      "Ila",
+      "Thom"
+    ],
+    "x": 2.7,
+    "z": -2.7,
+    "begin": 1,
+    "end": 2,
+    "title": "A seed with feet",
+    "hours": [
+      {
+        "act": "haul",
+        "line": "Root tenders lift the woven reed beds."
+      },
+      {
+        "act": "pass",
+        "line": "Thom hands seed knots to the runners."
+      },
+      {
+        "act": "tell",
+        "line": "Ila chants the old crossings."
+      },
+      {
+        "act": "measure",
+        "line": "The elders mark the depth of black water."
+      }
+    ],
+    "ask": "A mangrove has fallen across two streams. Where should we send the runners with her seeds?",
+    "choices": [
+      {
+        "label": "Up the fen",
+        "token": "Root braid",
+        "tint": "84bb53",
+        "reply": "Each runner took a different fork. Next spring her leaves will shade every tributary."
+      },
+      {
+        "label": "To the sea",
+        "token": "Salt pod",
+        "tint": "66cfaf",
+        "reply": "Thom tied the pods to drifting reeds. We watched a little forest sail away."
+      }
+    ]
+  },
+  "sol": {
+    "race": "sol",
+    "roles": [
+      "Warden",
+      "Hermit"
+    ],
+    "hosts": [
+      "Kel",
+      "Amba"
+    ],
+    "x": 2.7,
+    "z": -2.7,
+    "begin": 3,
+    "end": 1,
+    "title": "The quiet hour",
+    "hours": [
+      {
+        "act": "measure",
+        "line": "The sisters test the depth of the cistern."
+      },
+      {
+        "act": "pass",
+        "line": "Amba gives the bell rope to the novices."
+      },
+      {
+        "act": "haul",
+        "line": "The watchers raise the cloister lamps."
+      },
+      {
+        "act": "tell",
+        "line": "Kel leads a vigil for absent sailors."
+      }
+    ],
+    "ask": "Two crews share one bell. The off watch needs sleep. How can the novices call the others?",
+    "choices": [
+      {
+        "label": "A line of lamps",
+        "token": "Wick ring",
+        "tint": "e8b056",
+        "reply": "The first novice shielded the wick from the sleepers. By noon the whole walk shone gold."
+      },
+      {
+        "label": "A tug on a line",
+        "token": "Sea knot",
+        "tint": "3e9ec7",
+        "reply": "The rope ran under every bench. A single tug brought the entire crew to its feet."
+      }
+    ]
+  },
+  "vale": {
+    "race": "alden",
+    "roles": [
+      "Trader",
+      "Courier"
+    ],
+    "hosts": [
+      "Mo",
+      "Kit"
+    ],
+    "x": -3.7,
+    "z": 2.7,
+    "begin": 1,
+    "end": 2,
+    "title": "Letters after rain",
+    "hours": [
+      {
+        "act": "haul",
+        "line": "Kit brings a wet mailbag up from the mill."
+      },
+      {
+        "act": "measure",
+        "line": "Mo sorts the letters by the seals."
+      },
+      {
+        "act": "pass",
+        "line": "Neighbours gather to collect their post."
+      },
+      {
+        "act": "tell",
+        "line": "Kit practises reading by firelight."
+      }
+    ],
+    "ask": "All the addresses washed away. One letter smells of apples. Where shall we take it?",
+    "choices": [
+      {
+        "label": "The kitchen",
+        "token": "Apple pip",
+        "tint": "ed8664",
+        "reply": "The baker knew the smell of that pie. Her sister writes every harvest."
+      },
+      {
+        "label": "The orchard",
+        "token": "Pressed leaf",
+        "tint": "8abc65",
+        "reply": "The orchard keeper laughed. It was a recipe for a pie he tried to make last spring."
+      }
+    ]
+  },
+  "brine": {
+    "race": "oren",
+    "roles": [
+      "Warden",
+      "Weaver"
+    ],
+    "hosts": [
+      "Moss",
+      "Nix"
+    ],
+    "x": 2.2,
+    "z": -0.2,
+    "begin": 2,
+    "end": 3,
+    "title": "A borrowed light",
+    "hours": [
+      {
+        "act": "pass",
+        "line": "Nix trades guttered candles for new."
+      },
+      {
+        "act": "haul",
+        "line": "Wick makers pull reeds onto the quay."
+      },
+      {
+        "act": "measure",
+        "line": "Moss dips the first lantern wicks."
+      },
+      {
+        "act": "tell",
+        "line": "Lamplighters count the lights on the tide."
+      }
+    ],
+    "ask": "Two empty lanterns and just one wick. Which boat needs a light more tonight?",
+    "choices": [
+      {
+        "label": "The mail skiff",
+        "token": "Letter float",
+        "tint": "f4b082",
+        "reply": "A whole bag of letters reached the quay dry. Each one carries the same news of a safe crossing."
+      },
+      {
+        "label": "The fishers",
+        "token": "Net weight",
+        "tint": "89c9df",
+        "reply": "The fishers held up a mirror and lit the channel behind them for the mail skiff."
+      }
+    ]
+  },
+  "rowan": {
+    "race": "mira",
+    "roles": [
+      "Hermit",
+      "Weaver"
+    ],
+    "hosts": [
+      "Fern",
+      "Hen"
+    ],
+    "x": 3,
+    "z": -2.15,
+    "begin": 0,
+    "end": 1,
+    "title": "The restless swarm",
+    "hours": [
+      {
+        "act": "tell",
+        "line": "Fern listens for the new queen."
+      },
+      {
+        "act": "pass",
+        "line": "Beekeepers share a comb at the fire."
+      },
+      {
+        "act": "measure",
+        "line": "Hen counts the empty cells."
+      },
+      {
+        "act": "haul",
+        "line": "The hives move under the eaves."
+      }
+    ],
+    "ask": "The young queen has taken half the hive with her. Where should we leave a box?",
+    "choices": [
+      {
+        "label": "By the brook",
+        "token": "Wax droplet",
+        "tint": "70bfd6",
+        "reply": "The bees hung from the handle like bright grapes. We carried them home in the cool of the day."
+      },
+      {
+        "label": "By the lindens",
+        "token": "Linden comb",
+        "tint": "efb548",
+        "reply": "She found the box before we finished hanging it. This summer our honey will taste of lime."
+      }
+    ]
+  },
+  "clinker": {
+    "race": "brin",
+    "roles": [
+      "Miner",
+      "Trader"
+    ],
+    "hosts": [
+      "Fen",
+      "Tor"
+    ],
+    "x": 2.0,
+    "z": 1.0,
+    "begin": 1,
+    "end": 2,
+    "title": "The spare breath",
+    "hours": [
+      {
+        "act": "haul",
+        "line": "The furnace crew lifts the cold pots."
+      },
+      {
+        "act": "tell",
+        "line": "Fen teaches a glassblower to breathe."
+      },
+      {
+        "act": "pass",
+        "line": "Cooling glasses go to the polishers."
+      },
+      {
+        "act": "measure",
+        "line": "Tor checks the new panes by moonlight."
+      }
+    ],
+    "ask": "My apprentice has one bubble left on the pipe. What shall she make before the kiln goes dark?",
+    "choices": [
+      {
+        "label": "A flask",
+        "token": "Blue stopper",
+        "tint": "4289f9",
+        "reply": "The flask holds a whole shift of water. Her father took it to the furnace without a word."
+      },
+      {
+        "label": "A tiny bird",
+        "token": "Glass plume",
+        "tint": "fb833c",
+        "reply": "The tail curled on its own. She let it cool that way and signed the base."
+      }
+    ]
+  },
+  "rime": {
+    "race": "sol",
+    "roles": [
+      "Courier",
+      "Warden"
+    ],
+    "hosts": [
+      "Ula",
+      "Stor"
+    ],
+    "x": 3.45,
+    "z": 2.5,
+    "begin": 3,
+    "end": 0,
+    "title": "The fourth cairn",
+    "hours": [
+      {
+        "act": "haul",
+        "line": "Wayfinders raise a new stone cairn."
+      },
+      {
+        "act": "measure",
+        "line": "Ula measures snow against a staff."
+      },
+      {
+        "act": "pass",
+        "line": "The hospice shares out warm gloves."
+      },
+      {
+        "act": "tell",
+        "line": "Stor recounts a lost pass by the fire."
+      }
+    ],
+    "ask": "The pass is gone under snow. What should top the fourth cairn for the morning walkers?",
+    "choices": [
+      {
+        "label": "A brass chime",
+        "token": "Chime tongue",
+        "tint": "f6bf70",
+        "reply": "We found them in the fog, hands cupped to their ears. Your bell carried across two ridges."
+      },
+      {
+        "label": "A black pennant",
+        "token": "Raven fold",
+        "tint": "997bbc",
+        "reply": "It stood out like a raven against the snow. Three walkers reached us before breakfast."
+      }
+    ]
+  },
+  "delta": {
+    "race": "fenn",
+    "roles": [
+      "Miner",
+      "Hermit"
+    ],
+    "hosts": [
+      "Rill",
+      "Leni"
+    ],
+    "x": 2.9,
+    "z": 0.5,
+    "begin": 0,
+    "end": 2,
+    "title": "Clay remembers",
+    "hours": [
+      {
+        "act": "pass",
+        "line": "Leni compares shards from the baths."
+      },
+      {
+        "act": "measure",
+        "line": "Potters trace the old water marks."
+      },
+      {
+        "act": "tell",
+        "line": "Rill reads stories in the blue glaze."
+      },
+      {
+        "act": "haul",
+        "line": "The clay beds go under canvas."
+      }
+    ],
+    "ask": "Our first bowl from the old clay needs a pattern. What should it remember about the delta?",
+    "choices": [
+      {
+        "label": "The river",
+        "token": "River glaze",
+        "tint": "50dced",
+        "reply": "The glaze ran downhill in the kiln. It found every bend your finger traced."
+      },
+      {
+        "label": "The sun",
+        "token": "Sun tile",
+        "tint": "ffc955",
+        "reply": "Light caught the rim at dusk. For a moment all the broken tiles around it looked whole."
+      }
+    ]
+  }
+}

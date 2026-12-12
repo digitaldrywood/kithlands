@@ -1,0 +1,107 @@
+extends RefCounted
+## The scene never grants rewards. It mirrors the watch on the server, including
+## when the player chooses a fixed sky in the lighting settings.
+const POSE := preload("res://pose.gd")
+
+
+static func join(actor: Dictionary, id: String, circle: Dictionary, side: float) -> void:
+	actor.square = id
+	actor.watchlist = circle
+	actor.side = side
+	var pin := MeshInstance3D.new()
+	var seal := CylinderMesh.new()
+	seal.top_radius = .062
+	seal.bottom_radius = .065
+	seal.height = .032
+	seal.radial_segments = 8
+	pin.mesh = seal
+	pin.rotation.x = PI * .5
+	pin.position = Vector3(.108, actor.body.get_node("GloveL").position.y - .126, .205)
+	var enamel := StandardMaterial3D.new()
+	enamel.metallic = .4
+	enamel.roughness = .26
+	enamel.emission_enabled = true
+	enamel.emission_energy_multiplier = .7
+	pin.material_override = enamel
+	actor.body.add_child(pin)
+	actor.pin = pin
+	if side < 0:
+		var cue := Label3D.new()
+		cue.font_size = 39
+		cue.outline_size = 10
+		cue.modulate = Color("ffe3a6")
+		cue.outline_modulate = Color("160e14e0")
+		cue.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		cue.pixel_size = .007
+		cue.position.y = 2.34
+		actor.rig.add_child(cue)
+		actor.cue = cue
+
+
+static func advance(
+	a: Dictionary, point: Vector3, t: float, blend: float, report: Dictionary
+) -> void:
+	var side: float = a.side
+	var c: Dictionary = a.watchlist
+	var watch := int(report.get("watch", 1))
+	var mark := int(report.get("mementos", {}).get(a.square, 0))
+	var met: bool = report.get("gather", false) and report.place == a.square
+	if side < 0:
+		a.cue.visible = met and mark >= 0 and watch == int(c.begin if mark == 0 else c.end)
+		if a.cue.visible:
+			a.cue.text = c.hosts[0] + "   ·   L" if mark == 0 else "Keepsake   ·   L"
+	a.pin.visible = mark < 0
+	if mark < 0:
+		var tint := Color(c.choices[-mark - 1].tint)
+		a.pin.material_override.albedo_color = tint
+		a.pin.material_override.emission = tint
+	var weather: String = report.get("weather", "")
+	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
+	var act: String = c.hours[watch].act
+	var period := t * 1.54 * haste + absf(a.home.z) * .17
+	var rhythm := sin(period)
+	var work := .5 + rhythm * .5
+	var both := act == "haul"
+	var trade := act == "pass"
+	var speaking := act == "tell"
+	var gesture := smoothstep(-.4, .45, side * rhythm)
+	var reach := work if both or trade else gesture
+	var rig: Node3D = a.rig
+	var h: Vector3 = a.home
+	var offset: float = side * (.26 - .32 * reach) if trade or both else side * .16
+	var last: float = rig.position.x
+	rig.position.x = lerpf(last, h.x + offset, blend)
+	var stride := absf(rig.position.x - last)
+	a.path = a.get("path", 0.) + stride
+	var near := point.distance_squared_to(h) < 3.4
+	var yaw := (
+		atan2(point.x - h.x, point.z - h.z) if near else -side * (1.4 if trade or speaking else .82)
+	)
+	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
+	POSE.pose(rig, a.path * .4 if stride > .002 else t, stride > .002, 0., false)
+	var body: Node3D = a.body
+	var head: Node3D = body.get_node("Cowl")
+	var l: Node3D = body.get_node("GloveL")
+	var r: Node3D = body.get_node("GloveR")
+	var wrist: Node3D = l.get_node("WristL")
+	var other: Node3D = r.get_node("WristR")
+	var item: Node3D = a.prop
+	head.rotation.y = .21 * sin(period * .65)
+	head.rotation.x += .1 * rhythm if speaking else .35 - .2 * reach
+	body.rotation.z = (.13 if both else .035) * rhythm * side
+	var depth := .3 if speaking else 1. if both else .64 if trade else .58
+	l.rotation.x = -.27 - depth * reach
+	wrist.rotation.x = -.52 - reach * .43
+	item.rotation.x = -l.rotation.x - wrist.rotation.x
+	r.rotation.x = -.2 - .95 * reach
+	r.rotation.z = -.65 * gesture if speaking else -.08 * reach
+	other.rotation.x = -.5 - reach * (.79 if speaking else .42)
+	if act == "measure":
+		other.rotation.x -= .33 + .28 * sin(period * 4.)
+		r.rotation.y = -.6
+		item.rotation.y = .38 * rhythm
+	else:
+		r.rotation.y = 0.
+		item.rotation.y = 0.
+	if item.get_child_count():
+		item.get_child(0).visible = watch >= 2

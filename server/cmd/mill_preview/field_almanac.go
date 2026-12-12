@@ -12,9 +12,10 @@ import (
 // A minute of daylight passes per active second. Resting advances only
 // the celestial clock. Gathering, enemies and crops still use Elapsed.
 type almanac struct {
-	Reward  int                `json:"reward"`
-	Watches []watchPeriod      `json:"watches"`
-	Places  map[string]habitat `json:"places"`
+	Circles map[string]streetCircle `json:"circles"`
+	Reward  int                     `json:"reward"`
+	Watches []watchPeriod           `json:"watches"`
+	Places  map[string]habitat      `json:"places"`
 }
 type watchPeriod struct {
 	Name string `json:"name"`
@@ -32,22 +33,25 @@ type habitat struct {
 	center  point
 }
 type calendar struct {
-	RestMinutes int      `json:"rest_minutes,omitempty"`
-	SkyLook     string   `json:"sky_look,omitempty"`
-	Sightings   []string `json:"sightings,omitempty"`
+	Recollections map[string]int `json:"recollections,omitempty"`
+	RestMinutes   int            `json:"rest_minutes,omitempty"`
+	SkyLook       string         `json:"sky_look,omitempty"`
+	Sightings     []string       `json:"sightings,omitempty"`
 }
 type skyReport struct {
-	Day     int      `json:"day"`
-	Minute  int      `json:"minute"`
-	Watch   int      `json:"watch"`
-	Place   string   `json:"place"`
-	Weather string   `json:"weather"`
-	Next    string   `json:"next"`
-	Change  int      `json:"change"`
-	Look    string   `json:"look"`
-	Shelter bool     `json:"shelter"`
-	Present bool     `json:"present"`
-	Seen    []string `json:"seen"`
+	Day      int            `json:"day"`
+	Minute   int            `json:"minute"`
+	Watch    int            `json:"watch"`
+	Place    string         `json:"place"`
+	Weather  string         `json:"weather"`
+	Next     string         `json:"next"`
+	Change   int            `json:"change"`
+	Look     string         `json:"look"`
+	Shelter  bool           `json:"shelter"`
+	Gather   bool           `json:"gather,omitempty"`
+	Mementos map[string]int `json:"mementos,omitempty"`
+	Present  bool           `json:"present"`
+	Seen     []string       `json:"seen"`
 }
 
 func (f *fieldSession) initAlmanac(dir string) error {
@@ -59,7 +63,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 		return err
 	}
 	a := f.almanac
-	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+2 {
+	if a.Reward <= 0 || len(a.Watches) != 4 || len(a.Places) != len(f.storyDefs)+len(f.wild.Regions)+2 {
 		return fmt.Errorf("invalid almanac")
 	}
 	for i, w := range a.Watches {
@@ -70,6 +74,9 @@ func (f *fieldSession) initAlmanac(dir string) error {
 	centers := map[string]point{"vale": f.place("camp").point, "delta": f.place("sun_camp").point}
 	for _, d := range f.storyDefs {
 		centers[d.ID] = d.Start.add(point{1, 0})
+	}
+	for _, region := range f.wild.Regions {
+		centers[region.ID] = f.place(region.ID + "_camp").point
 	}
 	for id, center := range centers {
 		h := a.Places[id]
@@ -89,12 +96,23 @@ func (f *fieldSession) initAlmanac(dir string) error {
 	if err = json.Unmarshal(f.raw, &raw); err != nil {
 		return err
 	}
-	raw["almanac"] = data
+	if err = f.readCircles(dir); err != nil {
+		return err
+	}
+	raw["almanac"], err = json.Marshal(f.almanac)
+	if err != nil {
+		return err
+	}
 	f.raw, err = json.Marshal(raw)
 	return err
 }
 
 func (f *fieldSession) validCalendar(c calendar) bool {
+	for id, mark := range c.Recollections {
+		if _, ok := f.almanac.Circles[id]; !ok || mark == 0 || mark < -2 || mark > 2 {
+			return false
+		}
+	}
 	if c.RestMinutes < 0 || c.RestMinutes > 1<<30 || !slices.Contains([]string{"", "auto", "sun", "moon", "rain"}, c.SkyLook) {
 		return false
 	}
@@ -117,6 +135,15 @@ func (f *fieldSession) skyReport() skyReport {
 		id = "vale"
 		if f.wild.Delta.Sunwash.inside(f.anchor()) {
 			id = "delta"
+		} else if f.wild.Wilderness.inside(f.anchor()) {
+			nearest := 1e9
+			for _, r := range f.wild.Regions {
+				d := f.anchor().Z - r.Z
+				if d*d < nearest {
+					nearest = d * d
+					id = r.ID
+				}
+			}
 		}
 	}
 	h := f.almanac.Places[id]
@@ -147,17 +174,25 @@ func (f *fieldSession) skyReport() skyReport {
 	if quiet {
 		if near || f.canSwap() {
 			shelter = true
-		} else if id != "vale" && id != "delta" {
+		} else if id != "vale" && id != "delta" && !f.wild.Wilderness.inside(f.anchor()) {
 			cot := f.place("cot_" + id)
 			shelter = f.anchor().dist(cot.point) <= 3.3 && f.mesh.clear(f.anchor(), cot.point)
 		}
 	}
-	return skyReport{Day: day + 1, Minute: minute, Watch: w, Place: id, Weather: forecast(total), Next: forecast(next), Change: next % 1440, Look: f.SkyLook, Shelter: shelter, Present: quiet && near && h.Watch == w, Seen: f.Sightings}
+	return skyReport{
+		Day: day + 1, Minute: minute, Watch: w, Place: id,
+		Weather: forecast(total), Next: forecast(next), Change: next % 1440, Look: f.SkyLook,
+		Shelter: shelter, Present: quiet && near && h.Watch == w, Seen: f.Sightings,
+		Gather: quiet && near, Mementos: f.Recollections,
+	}
 }
 
 func (f *fieldSession) skyAction(action string) {
 	report := f.skyReport()
 	switch {
+	case strings.HasPrefix(action, "circle:"):
+		f.circleAction(report, action)
+		return
 	case strings.HasPrefix(action, "look:"):
 		mode := strings.TrimPrefix(action, "look:")
 		if !slices.Contains([]string{"auto", "rain", "sun", "moon"}, mode) {

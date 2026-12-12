@@ -81,6 +81,8 @@ func _station(site: Dictionary) -> void:
 	var p := Vector2(site.x, site.z)
 	var band := 1 if site.get("delta") else _district(site.z)
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
+	if site.kind == "rest" and _world.has("almanac"):
+		residents.roadside(_world.almanac, site)
 	if site.prop == "npc":
 		var actor := {
 			"id": site.id,

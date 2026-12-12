@@ -16,6 +16,11 @@ var record := Button.new()
 var note := Label.new()
 var archive := ""
 var page := Button.new()
+var company := Button.new()
+var choice_a := Button.new()
+var choice_b := Button.new()
+var talking := false
+var gathering := ""
 
 
 func _ready() -> void:
@@ -48,6 +53,68 @@ func _ready() -> void:
 	note.add_theme_color_override("font_color", MIST)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	paper.add_child(note)
+	_button(company, "", 24, 448, 310)
+	company.pressed.connect(_switch_page)
+	_button(choice_a, "", 24, 380, 196)
+	_button(choice_b, "", 230, 380, 194)
+	choice_a.pressed.connect(_answer.bind(1))
+	choice_b.pressed.connect(_answer.bind(2))
+
+
+func _switch_page() -> void:
+	talking = not talking
+	archive = sky.place
+	gathering = sky.place
+	_update()
+
+
+func _answer(index: int) -> void:
+	var mark := int(sky.get("mementos", {}).get(gathering, 0))
+	ordered.emit("sky:circle:" + gathering + ":" + ("return" if mark > 0 else str(index)))
+
+
+func _neighbors() -> void:
+	var data: Dictionary = book.circles[gathering]
+	var tokens: Dictionary = sky.get("mementos", {})
+	var mark := int(tokens.get(gathering, 0))
+	var here: bool = sky.get("gather", false) and gathering == sky.place
+	var due: bool = sky.watch == (data.begin if mark == 0 else data.end)
+	var ready: bool = here and due and mark >= 0
+	var when: String = book.watches[int(data.begin if mark == 0 else data.end)].name
+	record.hide()
+	page.visible = true
+	page.position.y = 380.
+	page.disabled = tokens.size() <= int(tokens.has(sky.place))
+	page.text = "Keepsakes   ›" if gathering == sky.place else "Next story   ›"
+	choice_b.visible = ready and mark == 0
+	choice_a.visible = ready
+	choice_a.text = data.choices[0].label if mark == 0 else "Receive   +%dg" % book.reward
+	choice_b.text = data.choices[1].label
+	note.position.y = 308.
+	note.size = Vector2(582, 66)
+	if mark < 0:
+		note.text = data.choices[-mark - 1].reply
+	elif not here:
+		note.text = (
+			"Visit the camp or arrival square in %s at %s when safe."
+			% [book.places[gathering].name, when]
+		)
+	elif mark > 0:
+		note.text = (
+			data.choices[mark - 1].reply
+			if due
+			else (
+				"You chose “%s”. Return at %s to hear how it went."
+				% [data.choices[mark - 1].label, when]
+			)
+		)
+	else:
+		note.text = (
+			data.ask
+			if due
+			else "%s and %s have a question for you at %s." % [data.hosts[0], data.hosts[1], when]
+		)
+	paper.queue_redraw()
 
 
 func _fit() -> void:
@@ -108,7 +175,14 @@ func _observe() -> void:
 
 
 func _next_note() -> void:
-	var seen: Array = sky.seen.duplicate()
+	if talking:
+		var visited: Array = sky.get("mementos", {}).keys()
+		visited.erase(sky.place)
+		visited.push_front(sky.place)
+		gathering = visited[(visited.find(gathering) + 1) % visited.size()]
+		_update()
+		return
+	var seen: Array = sky.seen.duplicate() if sky.seen else []
 	seen.erase(sky.place)
 	seen.push_front(sky.place)
 	archive = seen[(seen.find(archive) + 1) % seen.size()]
@@ -119,6 +193,8 @@ func open() -> void:
 	if sky.is_empty():
 		return
 	archive = sky.place
+	gathering = sky.place
+	talking = sky.get("gather", false) and sky.get("mementos", {}).get(sky.place, 0) >= 0
 	_update()
 	show()
 
@@ -128,6 +204,7 @@ func refresh(report: Dictionary, almanac: Dictionary) -> void:
 		return
 	if sky.get("place", "") != report.place:
 		archive = report.place
+		gathering = report.place
 	sky = report
 	book = almanac
 	if visible:
@@ -146,6 +223,19 @@ func _update() -> void:
 		)
 		+ "    ›"
 	)
+	company.text = (
+		"Field notes"
+		if talking
+		else "Local stories   ·   %d / %d" % [sky.get("mementos", {}).size(), book.circles.size()]
+	)
+	if talking:
+		_neighbors()
+		return
+	choice_a.hide()
+	choice_b.hide()
+	record.show()
+	note.position.y = 346.
+	note.size = Vector2(406, 78)
 	var h: Dictionary = book.places[archive]
 	var seen: Array = sky.seen if sky.seen else []
 	var logged := archive in seen
@@ -203,13 +293,26 @@ func _draw_page() -> void:
 	_text(24, 72, _time(sky.minute) + "   " + watch.name, IVORY, 29)
 	_text(24, 137, book.places[sky.place].name + "   ·   " + sky.weather, IVORY, 18)
 	_text(390, 137, "%s   at %s" % [sky.next, _time(sky.change)], BRASS)
-	_text(24, 162, watch.work)
+	_text(24, 162, book.circles[sky.place].hours[int(sky.watch)].line)
 	_text(
 		24,
 		192,
 		"Rest until" if sky.shelter else "Rest at camp, a cot or your arrival square when safe.",
 		BRASS
 	)
+	_text(355, 505, "Lighting only changes the view.", MIST, 14)
+	if talking:
+		var c: Dictionary = book.circles[gathering]
+		var mark := int(sky.get("mementos", {}).get(gathering, 0))
+		_text(24, 294, c.title, IVORY, 20)
+		_text(440, 294, c.hosts[0] + " & " + c.hosts[1], BRASS)
+		if mark < 0:
+			var a: Dictionary = c.choices[-mark - 1]
+			paper.draw_circle(Vector2(37, 399), 10, Color(a.tint), true, -1, true)
+			_text(56, 405, a.token + "   ·   " + book.places[gathering].name, IVORY)
+		elif not choice_a.visible:
+			_text(24, 405, "You can rest until the next meeting.", MIST)
+		return
 	_text(
 		24,
 		292,
@@ -220,5 +323,5 @@ func _draw_page() -> void:
 	var h: Dictionary = book.places[archive]
 	_text(24, 328, "%s   ·   %s" % [h.animal, book.watches[int(h.watch)].name], IVORY, 21)
 	_text(444, 299, h.name, MIST, 14)
-	_text(24, 465, "Lighting changes the view only.", IVORY)
-	_text(24, 489, "Rest leaves crops and cooldowns alone.", MIST, 15)
+
+	_text(24, 505, "Rest leaves crops and cooldowns alone.", MIST, 15)

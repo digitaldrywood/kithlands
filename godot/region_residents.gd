@@ -1,6 +1,7 @@
 extends Node3D
 ## Local ambience only. Named residents use the exact authoritative site coordinates.
 ## Scene instances share the same ancestry geometry as party models.
+const Circle := preload("res://street_circle.gd")
 const Pose = preload("res://pose.gd")
 const SHADOW = preload("res://contact.gdshader")
 const SIZE := {
@@ -22,6 +23,7 @@ const CUTS := {
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var report: Dictionary = {}
+var circles: Dictionary = {}
 var habitats: Dictionary = {}
 var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
@@ -46,13 +48,41 @@ func _ready() -> void:
 
 
 func configure(world: Dictionary) -> void:
+	circles = world.almanac.circles
 	habitats = world.almanac.places
 	for site in world.sites:
 		if site.id == "camp":
 			var square := Vector2(site.x, site.z)
 			_critters.populate("", square, habitats.vale.model)
+			_circle("vale", square)
 			_person("alden", Vector3(site.x - 2., .022, site.z + 1.08), 2, "Courier", true)
 			break
+
+
+func roadside(book: Dictionary, site: Dictionary) -> void:
+	circles = book.circles
+	var id: String = site.id.trim_suffix("_camp")
+	if id == "sun":
+		id = "delta"
+	if not circles.has(id):
+		return
+	var center := Vector2(site.x, site.z)
+	_circle(id, center)
+	if id != "delta":
+		_critters.populate(id, center, book.places[id].model)
+
+
+func _circle(id: String, center: Vector2) -> void:
+	if not circles.has(id):
+		return
+	var c: Dictionary = circles[id]
+	for i in 2:
+		var side := float(2 * i - 1)
+		var at := Vector3(center.x + c.x + side * .74, .024, center.y + c.z)
+		_person(c.race, at, 1, c.roles[i])
+		var actor: Dictionary = locals.back()
+		actor.origin = id
+		Circle.join(actor, id, c, side)
 
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
@@ -67,6 +97,8 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			continue
 		var rect: Rect2 = room.rect
 		var plaza := rect.get_center()
+		if room.key == "refuge":
+			_circle(id, plaza)
 		# Follow a short east-west path in front of the houses, outside navigation.
 		for edge in [-1, 1]:
 			var lane := plaza + Vector2(edge * 4.79, rect.size.y / 2 + 0.79)
@@ -208,6 +240,9 @@ func follow(point: Vector3, night := false) -> void:
 		entry.eyes.set_blend_shape_value(
 			0, smoothstep(.0, .075, blink) * (1. - smoothstep(.086, .214, blink))
 		)
+		if entry.has("square"):
+			Circle.advance(entry, point, clock, blend, report)
+			continue
 		if entry.walking:
 			_courier(entry, t, blend, int(report.get("watch", 3 if night else 1)))
 			continue
