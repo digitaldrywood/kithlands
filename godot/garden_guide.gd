@@ -58,24 +58,24 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append(e.description)
 		bag._action(e.command, e.caption, e.enabled)
 	elif bag.category == 0:
-		lines.append("Growth    %d s     ·     Yield    %d" % [e.duration, e.yield])
+		var plot: String = bag.state.get("plot", "")
+		var guide := PackedStringArray()
+		guide.append("Growth    %d s     ·     Yield    %d" % [e.duration, e.yield])
+		if plot:
+			guide.append("Plot    " + str(bag.site_names.get(plot, plot.capitalize())))
+			bag._action("seed:" + e.id, "Plant", e.can_plant)
+		else:
+			guide.append(bag.state.get("bed_hint", "Stand near an open plot to sow seeds."))
+			bag._action("use:open_bed", "Walk to plot", bag.state.get("walk_bed", false))
+		if e.get("source"):
+			guide.append(e.source)
+		lines.append("\n".join(guide))
 		if e.get("pair"):
 			lines.append(e.pair.hint)
 			if e.pair.get("command"):
 				bag._alternate(e.pair.command, "Pair cutting")
-		else:
+		elif not e.get("source"):
 			lines.append(e.description)
-		var plot: String = bag.state.get("plot", "")
-		lines.append(
-			(
-				"Plot    " + str(bag.site_names.get(plot, plot.capitalize()))
-				if plot
-				else "Stand near an open plot to sow seeds."
-			)
-		)
-		if e.quantity == 0:
-			lines.append("Buy seeds at the market.")
-		bag._action("seed:" + e.id, "Plant", e.can_plant and not plot.is_empty())
 	else:
 		var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
 		lines.append("Growth    %d%%\n%s" % [floori(100 * percent), e.get("forecast", "")])

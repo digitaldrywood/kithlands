@@ -12,17 +12,17 @@ type hollowLesson struct {
 }
 
 type hollowBranch struct {
-	Name, Source string
-	Start, End   int
-	Via          [][2]float64
+	Name, Source, Seed string
+	Start, End         int
+	Via                [][2]float64
 }
 
 type hollowPlan struct {
-	Branch              hollowBranch
-	Lesson              hollowLesson
-	Name, Cache, Source string
-	Stop                int
-	Path                [][2]float64
+	Branch                    hollowBranch
+	Lesson                    hollowLesson
+	Name, Cache, Source, Seed string
+	Stop                      int
+	Path                      [][2]float64
 }
 
 func branchNode(id string) string  { return "byway_" + id }
@@ -125,10 +125,22 @@ func (f *fieldSession) checkHollows() error {
 		if !ok || (node.Profession != "Farming" && node.Profession != "Herbalism") {
 			return fmt.Errorf("unknown hollow harvest for %s", d.ID)
 		}
+		h := d.Detour.Hollow
+		switch {
+		case (h.Seed == "") == (h.Branch.Seed == ""):
+			return fmt.Errorf("expected one seed source in %s", d.ID)
+		case h.Seed != "":
+			node.Seed = h.Seed
+		}
 		f.economy.Nodes[hollowNode(d.ID)] = node
 		branch, ok := f.economy.Nodes[d.Detour.Hollow.Branch.Source]
 		if !ok {
 			return fmt.Errorf("unknown branch resource in %s", d.ID)
+		}
+		branch.Seed = h.Branch.Seed
+		_, _, seed := d.croft()
+		if f.seed(seed).Stock == "" || branch.Seed != "" && branch.Profession != "Herbalism" && branch.Profession != "Farming" {
+			return fmt.Errorf("invalid farm seed or harvest in %s", d.ID)
 		}
 		f.economy.Nodes[branchNode(d.ID)] = branch
 	}

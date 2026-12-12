@@ -6,11 +6,12 @@ package main
 type serviceDirectory struct {
 	cell  []int
 	towns [][]fieldSite
+	plots map[int][]fieldSite
 }
 
 func (f *fieldSession) indexServices() {
 	m := f.mesh
-	d := serviceDirectory{cell: make([]int, len(m)), towns: [][]fieldSite{nil}}
+	d := serviceDirectory{cell: make([]int, len(m)), towns: [][]fieldSite{nil}, plots: make(map[int][]fieldSite)}
 	for start := range m {
 		if d.cell[start] != 0 {
 			continue
@@ -29,13 +30,17 @@ func (f *fieldSession) indexServices() {
 		}
 	}
 	for _, site := range f.world.Sites {
-		if site.Kind != "merchant" && f.economy.Stations[site.Kind] == "" {
+		if site.Kind != "plant" && site.Kind != "merchant" && f.economy.Stations[site.Kind] == "" {
 			continue
 		}
 		near, i := m.project(site.point)
 		if i >= 0 && near.dist(site.point) < 1 {
 			id := d.cell[i]
-			d.towns[id] = append(d.towns[id], site)
+			if site.Kind == "plant" {
+				d.plots[id] = append(d.plots[id], site)
+			} else {
+				d.towns[id] = append(d.towns[id], site)
+			}
 		}
 	}
 	f.services = d

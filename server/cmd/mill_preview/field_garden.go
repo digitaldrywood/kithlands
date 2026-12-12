@@ -6,6 +6,7 @@ import (
 )
 
 type seedKind struct {
+	Source      string        `json:"source,omitempty"`
 	Pair        *pairingOffer `json:"pair,omitempty"`
 	ID          string        `json:"id"`
 	Name        string        `json:"name"`
@@ -42,6 +43,8 @@ type cropView struct {
 	Watered   bool    `json:"watered"`
 }
 type gardenView struct {
+	BedHint   string            `json:"bed_hint,omitempty"`
+	WalkBed   bool              `json:"walk_bed,omitempty"`
 	Seams     []seamView        `json:"seams"`
 	Angling   []farmPlay        `json:"angling"`
 	Channels  []farmPlay        `json:"channels"`
@@ -121,12 +124,16 @@ func (f *fieldSession) freeBed() string {
 
 func (f *fieldSession) gardenFrame(v *fieldFrame) {
 	v.gardenView = gardenView{Plot: f.freeBed(), Seeds: []seedKind{}, Crops: []cropView{}}
+	if v.Plot == "" {
+		v.BedHint, v.WalkBed = f.bedGuide(v.Combat)
+	}
 	f.preparationFrame(v)
 	f.husbandryFrame(v)
 	for _, s := range f.economy.Seeds {
 		s.Quantity = -1
 		if s.Stock != "" {
 			s.Quantity = f.count(s.Stock)
+			s.Source = f.seedSource(s.ID)
 		}
 		s.CanPlant = !v.Combat && s.Quantity != 0 && v.Plot != "" && f.tradeLevel("Farming") >= s.Level
 		s.Pair = f.companionOffer(s, v.Plot)
@@ -174,7 +181,7 @@ func (f *fieldSession) sow(plot, id string) {
 	case s.ID == "" || f.tradeLevel("Farming") < s.Level:
 		f.Progress.Message = "Improve Farming to grow this crop."
 	case s.Stock != "" && !f.take(s.Stock, 1):
-		f.Progress.Message = "Buy seeds at the market."
+		f.Progress.Message = f.seedSource(s.ID)
 	default:
 		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + s.Duration, Flow: f.startChannels(plot, id)}
 		if plot == "plot" {

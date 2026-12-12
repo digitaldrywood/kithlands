@@ -200,6 +200,7 @@ type economyRules struct {
 	Vendor               map[string]int
 	Nodes                map[string]struct {
 		Item, Profession string
+		Seed             string `json:"-"`
 		Delay            float64
 	}
 	Professions, Rarities []string
@@ -841,6 +842,12 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.gatherTimber(n.Item)
 		f.hook(site.ID)
 		f.exposeSeam(site.ID)
+		if n.Seed != "" && f.Marks["croft:"+site.ID] == 0 {
+			stock := f.seed(n.Seed).Stock
+			f.give(stock, 1)
+			f.questItem("croft:"+site.ID, 1)
+			s.Message += " • +1 " + f.material(stock).Name + " • Garden › Seeds"
+		}
 	}
 	f.dirty = true
 	return true

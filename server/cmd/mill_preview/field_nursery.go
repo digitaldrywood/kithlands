@@ -107,7 +107,7 @@ func (f *fieldSession) companionOffer(s seedKind, plot string) *pairingOffer {
 	}
 	a.Hint = fmt.Sprintf("Farming %d · Trade 1 crop for %s. Make %s.", p.Level, p.Harvest.Name, strings.Join(products, " or "))
 	if source == "" {
-		a.Hint += "\nGather wild " + strings.Join(herbs, " or ") + " for a cutting."
+		a.Hint += "\nGather " + strings.Join(herbs, " or ") + " for a cutting."
 	} else {
 		a.Hint += "\nReady · " + f.material(source).Name + " cutting"
 		if s.CanPlant && f.tradeLevel("Farming") >= p.Level {

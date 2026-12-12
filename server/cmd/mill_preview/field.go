@@ -379,6 +379,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	if c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread" {
 		f.Formation = c.Formation
 	}
+	if c.Action == "use:open_bed" {
+		c.Action = ""
+		c.point, c.Go = f.walkToBed()
+	}
 	f.direction = point{c.DX, c.DZ}
 	if f.direction.dist(point{}) > 1 {
 		f.direction = point{}.toward(f.direction, 1)
