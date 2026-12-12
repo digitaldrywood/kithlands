@@ -190,13 +190,7 @@ func _perform(alternate: bool) -> void:
 
 
 func _place_actions() -> void:
-	var w := details.size.x - 42
-	var h := details.size.y
-	if secondary.visible and action.visible:
-		w = (w - 10) * 0.5
-	_place(action, 21, h - 68, w, 47)
-	_place(secondary, details.size.x - 21 - w, h - 68, w, 47)
-	lore.size.y = h - (201 if action.visible or secondary.visible else 138)
+	_layout_actions(details.size, lore, action, secondary)
 
 
 func handle_escape() -> void:

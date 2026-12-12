@@ -128,3 +128,19 @@ class InventoryRow:
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card.add_child(body)
 		return card
+
+
+# Two long destinations must each be readable and have separate hit areas.
+func _layout_actions(area: Vector2, body: Control, first: Button, other: Button) -> void:
+	var width := area.x - 42
+	var both := first.visible and other.visible
+	var half := floorf((width - 10) / 2)
+	var widest := maxf(first.get_minimum_size().x, other.get_minimum_size().x)
+	var stacked := both and widest > half
+	var span := half if both and not stacked else width
+	var lift := 54 if stacked else 0
+	first.position = Vector2(21, area.y - 68 - lift).round()
+	other.position = Vector2(area.x - 21 - span, area.y - 68).round()
+	first.size = Vector2(span, 47)
+	other.size = first.size
+	body.size.y = area.y - (201 if first.visible or other.visible else 138) - lift
