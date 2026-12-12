@@ -4,6 +4,23 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Hero preview and repeated travel
+
+On M1 Max Metal at 1100×700, hiding the main 3D viewport until company
+creation reduced the first creator's median draw calls from 316 to 254 and
+primitives from 369,694 to 106,210. A second empty slot measured 317 → 254
+calls. Each sample spans 45 post-draw frames after 1.2 seconds of settling.
+Inspected the Alden preview, opening story, empty second slot and restored
+slot one in [the local capture](../client/tmp/creator-perf-WxUhwP1W/updated2.png).
+The original and updated logs and screenshots sit alongside that capture.
+Used disposable saves and a staged Mac project with the current entry script.
+These counts measure work submitted, not a frame-rate gain. Web and mobile
+already skipped this pass. The founder tour now checks both visibility states.
+
+[Eight circuits of nine lands](proofs/expedition-travel/README.md) recorded
+zero orphan nodes across 144 native and browser samples. Long-session memory
+and browser heap usage still need measurement.
+
 ## December 12 · Ninth Lock replay
 
 [Rebuilt all three targets](EXPEDITION_DELIVERY.md) at b26116f4. [Combat shader timing](proofs/expedition-shaders/README.md) now covers the casting ribbons and enemy dissolve. The settings work in [a4355d90](proofs/expedition-settings/README.md) adds independent reset and preview cancellation after this release. Physical touch performance and long-run memory remain open.

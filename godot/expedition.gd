@@ -81,9 +81,10 @@ func _ready() -> void:
 		arrival = load("res://android_arrival.gd").new()
 		add_child(arrival)
 		link.disconnected.connect(arrival.hide)
+	# The creator renders its own lit viewport. Keep the valley asleep until
+	# setup_world has a playable company, including after a slot change.
+	get_viewport().disable_3d = true
 	if OS.has_feature("web") or OS.has_feature("mobile"):
-		# The creator has its own lit viewport. Do not draw the valley underneath.
-		get_viewport().disable_3d = true
 		camera.far = 42.0
 		get_viewport().mesh_lod_threshold = 2.0
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED

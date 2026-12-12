@@ -76,6 +76,7 @@ func run(parent: Node, file: String) -> void:
 			func(): return game.founding and game.founding.actor, "creation"
 		):
 			return
+		assert(game.get_viewport().disable_3d, "World rendering behind the creator")
 		await shot("creation")
 		game.founding._choose(4)
 		game.founding._specialize(0)
@@ -88,6 +89,7 @@ func run(parent: Node, file: String) -> void:
 		):
 			return
 		await pause(1)
+		assert(not game.get_viewport().disable_3d, "Field still hidden after creation")
 		await shot("opening")
 		if game.curtain.visible:
 			await key(KEY_SPACE)
