@@ -51,11 +51,40 @@ func check_guardian(id: String) -> void:
 	source.free()
 
 
+func check_heroes(directory: String) -> void:
+	var index: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://hero_index.json")
+	)
+	check(index.size() == 8, "Expected eight optional hero rigs")
+	for id in index:
+		var path := directory.path_join(str(index[id].hash) + ".zip")
+		check(FileAccess.get_sha256(path) == index[id].hash, path)
+		check(FileAccess.open(path, FileAccess.READ).get_length() == index[id].bytes, path)
+		var archive := ZIPReader.new()
+		check(archive.open(path) == OK, path)
+		var remap := "assets/%s.glb.import" % id
+		var config := ConfigFile.new()
+		check(config.parse(archive.read_file(remap).get_string_from_utf8()) == OK, remap)
+		var scene: String = config.get_value("remap", "path", "")
+		var original := ConfigFile.new()
+		check(original.load("res://" + remap) == OK, remap)
+		check(scene == original.get_value("remap", "path"), remap)
+		var mesh := archive.read_file(scene.trim_prefix("res://"))
+		check(not mesh.is_empty() and mesh == FileAccess.get_file_as_bytes(scene), scene)
+		check(archive.get_files().size() == 2, "Unexpected dependency: " + id)
+		archive.close()
+	print("Verified ", index.size(), " imported hero scenes byte for byte")
+
+
 func _initialize() -> void:
 	var directory := OS.get_cmdline_user_args()[0]
 	var index: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://world_index.json")
 	)
+	index.erase("score")
+	if FileAccess.file_exists("res://hero_index.json"):
+		var args := OS.get_cmdline_user_args()
+		check_heroes(args[1] if args.size() > 1 else directory)
 	var originals: Node = load("res://assets/region_origins.glb").instantiate()
 	var heritage: Node = load("res://assets/heritage_houses.glb").instantiate()
 	var halls: Node = load("res://assets/council_halls.glb").instantiate()

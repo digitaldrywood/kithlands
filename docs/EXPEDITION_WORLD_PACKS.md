@@ -1,6 +1,6 @@
 # Expedition landscape streaming
 
-The browser launcher builds one archive per homeland, including the local council and heritage house, plus shared frontier and Sunwash Delta archives. The starter screen and valley work without any of the eleven downloads. Shared farms, valley scenery, dungeon tiles, characters, clothing and audio remain in the initial package. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
+The browser launcher builds one archive per homeland, including the local council and heritage house, plus shared frontier and Sunwash Delta archives. The starter screen and valley work without any of the eleven downloads. Shared farms, valley scenery, dungeon tiles, the default hero, clothing, common textures and the opening music remain in the initial package. The other eight heroes and the adaptive score have separate downloads. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
 
 The exporter follows [Godot's resource pack workflow](https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html). It deep copies the imported meshes, retaining their transforms, compressed surfaces, shadows and Godot-generated LODs. Every scene must be self-contained. The build fails on unassigned origin meshes. Add new scenery to the appropriate group in `scripts/world_export.gd` and keep shared props in COMMON. The export script modifies only the temporary project copy.
 
@@ -17,7 +17,7 @@ stat -f '%N %z' client/tmp/expedition-1898{8,9}/web/index.{pck,wasm}.gz
 (cd server && go test ./cmd/mill_preview -run TestWeb -count=1)
 ```
 
-Use `web` with a disposable FIELD_SAVE for a live test. With a fresh browser profile, create a hero and confirm only the corresponding ZIP downloads. Reload and check that no second request occurs. On a second fresh profile, intercept the first landscape request with HTTP 503, then restore connectivity and press **Try again**. The first snapshot should render without another create action.
+Use `web` with a disposable FIELD_SAVE for a live test. With a fresh browser profile, select a nondefault hero and confirm its ZIP downloads. Create it and confirm the corresponding landscape and music archives load. Reload and check that no second request occurs. On a second fresh profile, intercept the first landscape request with HTTP 503, then restore connectivity and press **Try again**. The first snapshot should render without another create action.
 
 ## Measured on Apple M1 Max, Godot 4.7.2
 
@@ -115,7 +115,8 @@ cp "$out/game/world_index.json" "$scratch/first.json"
 TZ=UTC godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$scratch"
 cmp "$scratch/first.json" "$out/game/world_index.json"
 cmp "$out/mesh_cache/origin_base.scn" "$scratch/mesh_cache/origin_base.scn"
-godot --headless --path "$out/game" --script "$PWD/scripts/world_pack_test.gd" -- "$scratch/web/packs"
+# The independent landscape build omits the independently generated hero ZIPs.
+godot --headless --path "$out/game" --script "$PWD/scripts/world_pack_test.gd" -- "$scratch/web/packs" "$out/web/packs"
 ```
 
 ### Browser measurements
@@ -152,3 +153,32 @@ On an Apple M1 Max with Godot 4.7.2 at 1280 × 720, the 184 m river accounted fo
 | Chrome WebGL | After | 463 | 806 | 578,725 | 54.3 | 24.9 |
 
 Each pair used the same disposable save with three party members, a local test server modified to retain the Mill Bat's inflated 99,999 HP, and 8.5 seconds of sustained combat. The default profile samples 15 seconds. The production server enforces normal health caps. Every measured frame was in combat. The table reports median draw counts and primitive counts. The group estimates were collected separately after sampling using a temporary layer probe that classified skeleton attachments separately. One pair per runtime shows lower geometry submission in this view. FPS depends on background load and location. Logs and screenshots remain local under `client/tmp/scale-1797066680403/` with prefixes `native-before`, `native-after`, `chrome-before` and `chrome-after`.
+
+## Hero packs and character creation
+
+For Web builds with packs enabled, `scripts/expedition_heroes.py` reads the origin IDs and keeps the first rig in the core package. It writes each additional imported scene and its original resource remap to an individual ZIP. The runtime verifies the manifest in `hero_index.json` before mounting from `user://hero_packs/`. The archive test above checks the remaps and compares the scene bytes with all eight local imports. Source meshes, materials, shared textures and Mac exports are unchanged.
+
+Character selection immediately updates the class choices and homeland. An uncached rig shows a portrait and loading message until it arrives. A failed request exposes a retry button and leaves the other heroes selectable. Class and appearance choices stay live while waiting. A delayed completion can populate the cache, but only the currently selected hero can enter the preview. The field waits for active party members, local inhabitants and requested reserve fittings before processing the corresponding snapshot. A customized save portrait can request its own rig independently.
+
+### Matched export measurements
+
+Godot 4.7.2, Chrome with Metal at 1280 × 720, local preview server and one browser at a time. Both exports used the same staged inputs, brand-new companies and identical imported scenes. Only the hero delivery changes differed. Bytes below exclude the shell, API responses and optional packs.
+
+| Measurement | Original | Hero packs |
+| --- | ---: | ---: |
+| Main PCK | 33,948,504 | 23,589,144 |
+| PCK with gzip | 33,025,895 | 22,903,533 |
+| PCK with Brotli | 32,127,890 | 22,525,918 |
+| Initial JS + WASM + PCK with Brotli | 40,259,316 | 30,657,344 |
+| Cold creator, local runs in opposite order | 4.42 s, 4.06 s | 3.90 s, 3.77 s |
+| Warm creator, same two profiles | 2.63 s, 2.66 s | 3.04 s, 3.10 s |
+| Cold creator, simulated 25 Mbps and 35 ms latency | 19.00 s | 14.42 s |
+| Warm creator, same constrained profiles | 2.92 s | 2.65 s |
+| Retained V8 backing storage after collection, cold | 34,333,123 | 23,954,814 |
+| Retained V8 backing storage after collection, warm | 34,314,174 | 23,954,814 |
+
+The first download saved 9,601,972 bytes (23.9%). Viewing all eight additional models downloads 10,129,772 bytes, making a complete first tour 527,800 bytes larger. A first preview can therefore take longer on a constrained connection. Each archive is 1.08–1.51 MB. Warm timing varied, including slower loopback runs. These short trials support a smaller initial payload, with no general frame-rate or warm startup claim.
+
+For a paired rerun, serve each build with a new save and an isolated persistent Chrome profile under `client/tmp/`. Record navigation start to the moment the shell sets the arrival overlay opacity to zero after the first rendered frame. This measures readiness on a fresh creator screen. Loading an existing save can require additional packs after that point. Read the three startup files' encoded body and transfer sizes from Resource Timing, then navigate again without clearing the cache. Warm runs transferred zero bytes for all three. For throttling use CDP Network emulation with 3,125,000 bytes per second downstream and 35 ms latency. For the separate retained-memory pair wait 3.5 seconds after arrival, request garbage collection via CDP and read `Runtime.getHeapUsage.backingStorageSize` 100 ms later. This measures V8 backing stores only. Browser process memory, GPU memory and peak usage remain unmeasured.
+
+Local evidence under `client/tmp/atelier-1797042248734/boot-1797070324503/` includes b1/u1, b2/u2 (throttled), b3/u3 and retainB/retainU logs. The preview series shows an interrupted Mira request and retry, a delayed Brin request followed by selection of Fenn, Sol entering the Drowned Cloister, a new second company and return to the first. The companyA series covers a failed party request, retry, Sol/Alden/Fenn at camp, Rook and Mira reserve fittings and a warm reload without a pack request.

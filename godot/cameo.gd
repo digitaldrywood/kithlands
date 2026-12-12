@@ -57,10 +57,14 @@ func _process(_delta: float) -> void:
 		return
 	if rendering:
 		return
-	rendering = true
 	var key: String = work.keys()[0]
 	var parts := key.split("/")
 	var hero := parts[0]
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	if packs and not packs.ensure(hero, _portrait_ready.bind(key)):
+		set_process(false)
+		return
+	rendering = true
 	var info: Array = HEADS[hero]
 	var stage := SubViewport.new()
 	stage.own_world_3d = true
@@ -113,3 +117,11 @@ func _process(_delta: float) -> void:
 	frame.queue_free()
 	stage.queue_free()
 	rendering = false
+
+
+func _portrait_ready(_id: String, success: bool, key: String) -> void:
+	# Keep the original portrait on network failure. Reopening the
+	# company shelf can request the customized portrait again.
+	if not success:
+		work.erase(key)
+	set_process(not work.is_empty())

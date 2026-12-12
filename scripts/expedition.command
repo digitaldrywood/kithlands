@@ -82,6 +82,7 @@ if [[ "$mode" != mac ]]; then
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
     TZ=UTC godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
     sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter="@exclude_filter="audio/pursuit.ogg,audio/crown.ogg,audio/saltglass.ogg,audio/basalt.ogg,audio/lamplighter.ogg,audio/longland.ogg,audio/watchfires.ogg,assets/region_origins.glb,assets/council_halls.glb,assets/heritage_houses.glb,assets/sunwash.glb,assets/tollkeeper.glb,assets/lockjaw.glb,assets/crownwater.glb,@' "$out/game/export_presets.cfg"
+    python3 scripts/expedition_heroes.py "$out" shared/field_origins.json
   fi
   cp scripts/expedition.html "$out/game/expedition.html"
   cp godot/type/OFL.txt "$out/web/Cinzel-OFL.txt"

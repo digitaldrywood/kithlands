@@ -30,6 +30,7 @@ var brow := 1.7
 var portrait_span := .78
 var zoom := 1.0
 var preview := TextureRect.new()
+var arrival := Button.new()
 var crop := Control.new()
 var camera := Camera3D.new()
 var actor: Node3D
@@ -93,6 +94,16 @@ func _ready() -> void:
 	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	preview.gui_input.connect(_rotate)
 	preview.tooltip_text = "Drag to turn, scroll to zoom"
+	crop.add_child(arrival)
+	arrival.set_anchors_preset(Control.PRESET_CENTER)
+	arrival.size = Vector2(310, 70)
+	arrival.position = (crop.size - arrival.size) / 2
+	arrival.add_theme_font_size_override("font_size", 20)
+	arrival.add_theme_color_override("font_disabled_color", MILK)
+	arrival.add_theme_stylebox_override("disabled", _style(INK, EDGE, 8))
+	arrival.add_theme_constant_override("icon_max_width", 54)
+	arrival.pressed.connect(_request_hero)
+	arrival.hide()
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
 	for direction in [-1, 1]:
@@ -183,7 +194,8 @@ func _redress(distance: float) -> void:
 	index = -1
 	_choose(previous)
 	turn = old_turn
-	actor.rotation.y = turn
+	if actor:
+		actor.rotation.y = turn
 	_zoom(distance)
 
 
@@ -264,13 +276,53 @@ func _choose(i: int) -> void:
 	var h: Dictionary = roster[index]
 	if actor:
 		actor.queue_free()
+		actor = null
+	turn = 0.55 if h.id == "fenn" else 0.19
+	nickname.placeholder_text = h.name
+	panorama = load("res://gallery/%s.webp" % h.id)
+	hall.set_shader_parameter("homeland", panorama)
+	for j in heroes.size():
+		heroes[j].visible = not editing and j < roster.size()
+		if heroes[j].visible:
+			heroes[j].tooltip_text = roster[j].ancestry
+	for j in classes.size():
+		classes[j].visible = j < h.classes.size()
+	_specialize(homes.get(h.id, 0))
+	_request_hero()
+
+
+func _request_hero() -> void:
+	var h: Dictionary = roster[index]
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	if packs and not packs.ensure(h.id, _arrived):
+		arrival.icon = HUD.PORTRAITS.get(h.id)
+		arrival.text = "Loading " + h.name + "…"
+		arrival.disabled = true
+		arrival.show()
+		preview.hide()
+		panel.queue_redraw()
+		return
+	_arrived(h.id, true)
+
+
+func _arrived(id: String, success: bool) -> void:
+	# Later clicks and customization changes win even if a previous
+	# request finishes last. Always use the active draft and class.
+	if index < 0 or roster[index].id != id or actor:
+		return
+	if not success:
+		arrival.disabled = false
+		arrival.text = "Load failed · Try again"
+		return
+	arrival.hide()
+	preview.show()
+	var h: Dictionary = roster[index]
 	actor = ACTOR.new()
 	figures.add_child(actor)
 	actor.spawn({"id": h.id, "hero_id": h.id, "appearance": _code(), "x": 0, "z": 0}, false)
 	actor.set_headwear(headwear[accessory].id)
 	actor.ring.hide()
 	actor.badge.hide()
-	turn = 0.55 if h.id == "fenn" else 0.19
 	actor.rotation.y = -0.22
 	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
 	var head := actor.rig.find_child("Cowl", true, false) as Node3D
@@ -284,16 +336,7 @@ func _choose(i: int) -> void:
 	if actor.kind == "fenn":
 		brow += .20  # The swimming pose lifts the whole rig after spawn.
 	_zoom(zoom)
-	nickname.placeholder_text = h.name
-	panorama = load("res://gallery/%s.webp" % h.id)
-	hall.set_shader_parameter("homeland", panorama)
-	for j in heroes.size():
-		heroes[j].visible = not editing and j < roster.size()
-		if heroes[j].visible:
-			heroes[j].tooltip_text = roster[j].ancestry
-	for j in classes.size():
-		classes[j].visible = j < h.classes.size()
-	_specialize(homes.get(h.id, 0))
+	_specialize(path)
 
 
 func _specialize(i: int) -> void:
@@ -303,7 +346,8 @@ func _specialize(i: int) -> void:
 	path = i
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
-	actor.attire.refresh([], c.role, c.title, c)
+	if actor:
+		actor.attire.refresh([], c.role, c.title, c)
 	tint = Color(ROLE[c.role])
 	panel.queue_redraw()
 
@@ -311,13 +355,14 @@ func _specialize(i: int) -> void:
 func _cycle(step: int) -> void:
 	_remember()
 	accessory = posmod(accessory + step, headwear.size())
-	actor.set_headwear(headwear[accessory].id)
+	if actor:
+		actor.set_headwear(headwear[accessory].id)
 	panel.queue_redraw()
 
 
 func _enter() -> void:
 	_check_name(nickname.text)
-	if index < 0 or begin.disabled or not _valid:
+	if index < 0 or not actor or begin.disabled or not _valid:
 		return
 	var h: Dictionary = roster[index]
 	begin.disabled = true
@@ -666,16 +711,20 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	)
 	var box := begin.get_rect()
 	var hot := begin.is_hovered() or begin.has_focus()
-	var ready := _valid and not begin.disabled
+	var ready := _valid and actor != null and not begin.disabled
 	var fill := Color("f9d388") if hot else Color("e2ae60")
 	panel.draw_style_box(_style(fill if ready else Color("665c50"), MILK if hot else GOLD, 8), box)
 	panel.draw_style_box(_style(Color.TRANSPARENT, Color("775328"), 5), box.grow(-5))
 	_text(
-		"Begin adventure" if not begin.disabled else "Entering…",
+		(
+			"Preview pending"
+			if not actor
+			else "Begin adventure" if not begin.disabled else "Entering…"
+		),
 		box.position.x,
 		box.position.y + 41,
 		box.size.x,
 		22,
-		INK,
+		INK if ready else MILK,
 		true
 	)

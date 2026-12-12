@@ -12,9 +12,12 @@ var retry: Button
 var bar: ProgressBar
 var started := 0
 var game
+var heroes := preload("res://hero_packs.gd").new()
+var assembling := {}
 
 
 func _ready() -> void:
+	add_child(heroes)
 	hide()
 	set_process(false)
 	if not OS.has_feature("web") or not FileAccess.file_exists(INDEX):
@@ -48,7 +51,7 @@ func _ready() -> void:
 	bar.custom_minimum_size.y = 6
 	panel.add_child(bar)
 	retry.text = "Try again"
-	retry.pressed.connect(_download)
+	retry.pressed.connect(_retry)
 	panel.add_child(retry)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CACHE))
 	var current := index.values().map(func(entry): return entry.hash + ".zip")
@@ -78,11 +81,63 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 	return ""
 
 
+func _retry() -> void:
+	if assembling.is_empty():
+		_download()
+	else:
+		var frame := pending
+		assembling.clear()
+		_resume(frame)
+
+
+func _assemble(id: String) -> void:
+	if not heroes.ensure(id, _joined):
+		assembling[id] = true
+
+
+func _joined(id: String, success: bool) -> void:
+	if not assembling.has(id):
+		return
+	if not success:
+		message.text = "Could not load the company."
+		retry.show()
+		return
+	assembling.erase(id)
+	bar.value += 1
+	if assembling.is_empty():
+		_resume(pending)
+
+
+func _resume(frame: Dictionary) -> void:
+	hide()
+	game.link.set_process(true)
+	pending = {}
+	game.receive(frame)
+
+
 func waiting(data: Dictionary, world: Dictionary) -> bool:
 	if index.is_empty():
 		return false
 	var at: Dictionary = data.party[int(data.leader)]
 	key = _region(at, data.get("world", world))
+	# A homeland uses the local hero rig for its inhabitants. Reserve
+	# locker snapshots arrive only when they actually need a 3D preview.
+	if not heroes.missing.is_empty():
+		_assemble(key)
+		for member in data.party:
+			_assemble(member.hero_id)
+		for row in data.get("roster", []):
+			if row.has("locker"):
+				_assemble(row.id)
+		if not assembling.is_empty():
+			pending = data
+			game.link.set_process(false)
+			retry.hide()
+			message.text = "Gathering the company…"
+			bar.max_value = assembling.size()
+			bar.value = 0
+			show()
+			return true
 	if not index.has(key) or FileAccess.file_exists("res://homelands/" + key + ".scn"):
 		return false
 	started = Time.get_ticks_msec()
@@ -163,11 +218,7 @@ func _downloaded(
 		_failed()
 		return
 	print("Landscape ", key, " download ", Time.get_ticks_msec() - started, " ms")
-	hide()
-	game.link.set_process(true)
-	var frame := pending
-	pending = {}
-	game.receive(frame)
+	_resume(pending)
 
 
 func _failed() -> void:
