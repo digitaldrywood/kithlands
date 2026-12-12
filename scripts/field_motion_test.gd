@@ -189,6 +189,7 @@ func run() -> void:
 					check(piece.visible == (piece.get_meta("stage") == 2), "steward signal")
 		check(kit.size() > 0 and kit.size() == pieces.size(), id + " missing joint attachments")
 		foe.free()
+	_crownwater()
 	menu.free()
 	if not failed:
 		print(
@@ -198,3 +199,50 @@ func run() -> void:
 			)
 		)
 	quit(int(failed))
+
+
+func _crownwater() -> void:
+	var base: String = get_script().resource_path.get_base_dir()
+	var file := base.path_join("../shared/field_frontier.json").simplify_path()
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	for patrol in world.patrols:
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.spawn(patrol, true)
+		var kit := foe.rig.find_children(patrol.id + "__*", "MeshInstance3D", true, false)
+		var pieces: Array = HideKit.variants.get(patrol.id, [])
+		check(
+			kit.size() > 0 and kit.size() == pieces.size(),
+			patrol.id + " missing flooded archive pieces"
+		)
+		var moving := {}
+		for key in foe.rig.get_meta("crownwater", {}):
+			var joint: Node3D = foe.rig.get_meta("crownwater")[key]
+			if key == "Phase2":
+				check(not joint.visible, "pages visible before drain")
+				foe._show_phase(2)
+				check(joint.visible, "pages missing on drain")
+				foe._show_phase(1)
+				check(not joint.visible, "pages survived reset")
+			else:
+				moving[joint] = joint.rotation
+		if patrol.id in ["cf_left", "cf_right", "cf_pat06", "cf_pat11", "cf_pat14"]:
+			check(not moving.is_empty(), patrol.id + " no articulated attachments")
+		foe.attack = 1.
+		advance(foe, 9)
+		for joint in moving:
+			check(
+				joint.transform.is_finite() and not joint.rotation.is_equal_approx(moving[joint]),
+				patrol.id + " frozen joint"
+			)
+		foe._coat("", patrol.kind)
+		advance(foe, 3)
+		check(
+			(
+				foe.rig.find_children(patrol.id + "__*", "MeshInstance3D", true, false).size()
+				== pieces.size()
+			),
+			patrol.id + " duplicate adornment"
+		)
+		foe.free()
+	print("Inspected ", world.patrols.size(), " Crownwater rigs")

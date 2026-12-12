@@ -21,7 +21,7 @@ const GROUPS := {
 		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles"
 	)
 }
-const GUARDIANS := {"frontier": "tollkeeper", "sunwash": "lockjaw"}
+const GUARDIANS := {"frontier": ["tollkeeper", "crownwater"], "sunwash": ["lockjaw"]}
 const SUNWASH := "res://assets/sunwash.glb"
 const ORIGINS := "res://assets/region_origins.glb"
 const HERITAGE := "res://assets/heritage_houses.glb"
@@ -124,8 +124,9 @@ func build() -> Dictionary:
 					keys.append(prop.name)
 		var parts := [id]
 		if GUARDIANS.has(id):
-			_assemble_guardian(GUARDIANS[id])
-			parts.append(GUARDIANS[id])
+			for guardian: String in GUARDIANS[id]:
+				_assemble_guardian(guardian)
+				parts.append(guardian)
 		else:
 			for prop in origin.get_children():
 				if str(prop.name).begins_with(id + "Trace") or prop.name == id + "Hearth":
@@ -200,8 +201,9 @@ func _initialize() -> void:
 		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
 	)
 	var sources := [ORIGINS, HALLS, SUNWASH, HERITAGE]
-	for id in GUARDIANS.values():
-		sources.append("res://assets/%s.glb" % id)
+	for group in GUARDIANS.values():
+		for id: String in group:
+			sources.append("res://assets/%s.glb" % id)
 	for path: String in sources:
 		signature += FileAccess.get_sha256(path) + FileAccess.get_sha256(path + ".import")
 	var marker := cache + "build.json"

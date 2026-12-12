@@ -64,6 +64,8 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	var gait := cos(angle) * motion
 	rig.position.z = hit * (.63 if kind == "boss" else .38) - flinch * .27
 	rig.rotation = Vector3(-flinch * .22, 0, 0)
+	if rig.has_meta("crownwater"):
+		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _guardian:
 		_guardian.advance(actor, displacement, dt, hit, _opening, effort)
 		return
@@ -74,6 +76,8 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			var pulse := phase * (13.8 if elite else 16.)
 			if actor.actor_id == "vault_dusk":
 				pulse = phase * 10. + .84 * sin(phase * 4.)
+			elif actor.actor_id == "cf_right":
+				pulse = phase * 9.6 + .72 * sin(phase * 3.) - .51 * _opening
 			elif actor.actor_id == "vault_ash":
 				pulse = phase * 19. + .41 * sin(phase * 5.)
 			var wing := sin(pulse) * .69 + .135 * sin(pulse * 2. + .4)
@@ -417,3 +421,29 @@ func fall(actor: Node3D, dt: float) -> bool:
 	)
 	rig.scale = _start.basis.get_scale().lerp(size, impact) * (1. - .998 * settle)
 	return _fall >= 1.
+
+
+# Recoil pulls in the siphons. The collector's dial winds up before
+# release. Changes follow the same attack clock as the base creature.
+func _crownwater(kit: Dictionary, t: float, hit: float, flinch: float, motion: float) -> void:
+	for name: String in kit:
+		var limb: Node3D = kit[name]
+		var side := -1. if name.ends_with("L") else 1.
+		if name.begins_with("Siphon"):
+			var reach := .21 * sin(t * 4.5 + side) + .67 * hit - .29 * _opening
+			limb.rotation = Vector3(
+				.1 * cos(t * 3.),
+				-reach * side,
+				side * (.19 + .21 * sin(t * 5. + side) - .15 * flinch + .29 * _opening)
+			)
+		elif name.begins_with("Harp"):
+			var fold := .55 * hit + .18 * motion - .24 * _opening + .1 * sin(t * 4. + side)
+			limb.rotation = Vector3(
+				-fold, side * (.29 - .58 * _opening), -side * .12 * sin(t * 6.3)
+			)
+		elif name.begins_with("Valve"):
+			limb.rotation.z = side * (.17 * sin(t * 3.1) - .24 * _opening + .45 * hit)
+		elif name.begins_with("Crest"):
+			limb.rotation.x = -.23 * motion - .42 * hit + .1 * sin(t * 3.2 + side)
+		elif name == "Escapement":
+			limb.rotation.z = .4 * t + .35 * sin(t * 3.7) - .82 * _opening + hit

@@ -13,6 +13,15 @@ const SENTINELS := [
 	"lock_captain",
 	"drowned"
 ]
+# Water-fed gels reflect the colour of the shell or colony above them.
+const PIGMENT := {
+	"cf_left": "283481",
+	"cf_right": "3585b0",
+	"cf_pat05": "f77851",
+	"cf_pat09": "288caf",
+	"cf_pat11": "8f2447",
+	"cf_pat14": "735136"
+}
 const DETAIL := preload("res://field_hide.gdshader")
 const FIBRES := preload("res://surfaces/oak.png")
 const SPECKLE := preload("res://surfaces/moraine.png")
@@ -21,53 +30,35 @@ static var variants := {}
 
 
 static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> void:
+	var tint: String = PIGMENT.get(identity, livery)
 	for mesh: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		if mesh.has_meta("regalia"):
 			mesh.free()
 			continue
-		for i in mesh.mesh.get_surface_count():
-			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-			if not source or source.emission_enabled or not source.vertex_color_use_as_albedo:
-				continue
-			var wing := kind == "bat" and str(mesh.name).begins_with("Wing")
-			var bell := kind == "slime" and mesh.name == &"Beast"
-			var key := [kind, source, livery, wing, bell]
-			if not cache.has(key):
-				var finish := ShaderMaterial.new()
-				finish.shader = DETAIL
-				finish.set_shader_parameter("wing", wing)
-				finish.set_shader_parameter("bell", bell)
-				finish.set_shader_parameter("silk", source.resource_name == "Wine silk")
-				if livery:
-					finish.set_shader_parameter("marking", Color(livery))
-					finish.set_shader_parameter("elite", true)
-				var fur := (
-					kind in ["wolf", "bat", "boss", "hare", "fox", "snowfox"]
-					and source.resource_name == "Storm pelt"
-				)
-				finish.set_shader_parameter("pelt", fur)
-				finish.set_shader_parameter("winter", kind == "snowfox" and fur)
-				finish.set_shader_parameter(
-					"gel", kind == "slime" and source.resource_name == "Acid glaze"
-				)
-				finish.set_shader_parameter("texture_field", FIBRES if fur else SPECKLE)
-				finish.set_shader_parameter("rough", source.roughness)
-				finish.set_shader_parameter("metal", source.metallic)
-				cache[key] = finish
-			mesh.set_surface_override_material(i, cache[key])
+		_surface(mesh, kind, tint, kind == "bat" and str(mesh.name).begins_with("Wing"))
 	_dress(rig, livery, identity)
 
 
 # The Blender library stores offsets in the target bone's rest frame. Mount
 # only the requested meshes, even when an actor is already mid-stride.
 static func _dress(rig: Node3D, livery: String, identity: String) -> void:
-	if livery.is_empty() and identity not in ["boss", "archivist"] and identity not in SENTINELS:
+	var rescue := identity.begins_with("cf_")
+	if (
+		not rescue
+		and livery.is_empty()
+		and identity not in ["boss", "archivist"]
+		and identity not in SENTINELS
+	):
 		return
 	if variants.is_empty():
 		_index(preload("res://assets/menagerie.glb"), "_")
 		_index(preload("res://assets/sovereigns.glb"), "__")
 	if identity in SENTINELS and not variants.has(identity):
 		_index(preload("res://assets/sentinels.glb"), "__")
+	if rescue and not variants.has("cf_left"):
+		var path := "res://homelands/crownwater.scn"
+		_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
+	var appendages := {}
 	# Vesper and the Pale Runner share a coat, but only one wears the thorn collar.
 	var key := identity if variants.has(identity) else "E" + livery
 	for outfit in variants.get(key, []):
@@ -83,7 +74,49 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 			part.set_meta("stage", int(outfit.style.trim_prefix("Phase")))
 			part.hide()
 		joint.add_child(part)
-		_flutter(part, outfit.style)
+		if rescue:
+			_surface(part, "regalia", "", str(outfit.bone).begins_with("Wing"))
+			if outfit.style != "Still":
+				appendages[outfit.style] = part
+		else:
+			_flutter(part, outfit.style)
+	if rescue:
+		rig.set_meta("crownwater", appendages)
+
+
+# The finishing pass also bends the attached leading edge with the wing.
+# Enamel and brass retain their own colour and roughness.
+static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: bool) -> void:
+	for i in mesh.mesh.get_surface_count():
+		var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+		if not source or source.emission_enabled or not source.vertex_color_use_as_albedo:
+			continue
+
+		var bell := kind == "slime" and mesh.name == &"Beast"
+		var key := [kind, source, livery, wing, bell]
+		if not cache.has(key):
+			var finish := ShaderMaterial.new()
+			finish.shader = DETAIL
+			finish.set_shader_parameter("wing", wing)
+			finish.set_shader_parameter("bell", bell)
+			finish.set_shader_parameter("silk", source.resource_name == "Wine silk")
+			if livery:
+				finish.set_shader_parameter("marking", Color(livery))
+				finish.set_shader_parameter("elite", true)
+			var fur := (
+				kind in ["wolf", "bat", "boss", "hare", "fox", "snowfox"]
+				and source.resource_name == "Storm pelt"
+			)
+			finish.set_shader_parameter("pelt", fur)
+			finish.set_shader_parameter("winter", kind == "snowfox" and fur)
+			finish.set_shader_parameter(
+				"gel", kind == "slime" and source.resource_name == "Acid glaze"
+			)
+			finish.set_shader_parameter("texture_field", FIBRES if fur else SPECKLE)
+			finish.set_shader_parameter("rough", source.roughness)
+			finish.set_shader_parameter("metal", source.metallic)
+			cache[key] = finish
+		mesh.set_surface_override_material(i, cache[key])
 
 
 # Keep mesh resources shared and avoid instantiating the full catalogue on

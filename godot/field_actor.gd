@@ -144,7 +144,8 @@ func _coat(livery: String, identity := "") -> void:
 	_identity = identity
 	_battle_stage = 1
 	var guardian := kind in ["lockjaw", "tollkeeper"]
-	var style := actor_id if actor_id in HIDE_KIT.SENTINELS else identity
+	var rescue := actor_id.begins_with("cf_")
+	var style := actor_id if rescue or actor_id in HIDE_KIT.SENTINELS else identity
 	HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
@@ -156,9 +157,14 @@ func _coat(livery: String, identity := "") -> void:
 				"wake_singer": .47,
 				"wake_forger": .15,
 				"wake_lord": .43,
-				"clinker_boss": .19
+				"clinker_boss": .19,
+				"cf_left": .83,
+				"cf_right": .39,
+				"cf_pat05": .21,
+				"cf_pat11": .45,
+				"cf_pat14": .36
 			}
-			. get(identity, 0.)
+			. get(style, 0.)
 		)
 		anchor_height += extra * rig.scale.y
 		badge.position.y = anchor_height
