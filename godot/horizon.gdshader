@@ -1,5 +1,6 @@
 shader_type sky;
 // Sunlit cloud banks and two ridgelines, also reflected in polished surfaces.
+uniform float starlight = 0.;
 uniform bool submerged = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
@@ -16,6 +17,15 @@ void sky(){
 	float cloud=texture(grain,ray.xz*.29/(.22+max(y,0.))).r;
 	vec3 air=mix(horizon,zenith,smoothstep(-.02,.64,y));
 	air=mix(air,haze,.29*smoothstep(.4,.7,cloud));
+	// Directional cells keep the stars fixed as the camera turns.
+	if (starlight > 0. && y > .0) {
+		vec3 cell = ray * 123.;
+		vec3 p = fract(floor(cell) * vec3(.1031,.11369,.13787));
+		p += dot(p,p.yxz+19.19);
+		float intensity = smoothstep(.957,1.,fract((p.x+p.y)*p.z));
+		float spot = 1. - smoothstep(.03,.189,length(fract(cell)-.5));
+		air += vec3(.76,.85,1.)*starlight*spot*intensity*smoothstep(.04,.24,y);
+	}
 	float distant=.045+.168*(n-.31)+.047*(ridge-.35)+.011*(fine-.45);
 	float near_line=.007+.112*(ridge-.44)+.018*(fine-.52);
 	vec3 mountain=mix(zenith*.29,horizon,.55);

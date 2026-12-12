@@ -1,0 +1,224 @@
+extends CanvasLayer
+## The book is a view onto the same clock and field notes as the simulation.
+signal ordered(command: String)
+const INK := Color("101c28")
+const BRASS := Color("e4be79")
+const MIST := Color("adcad2")
+const IVORY := Color("fff3cc")
+const SIZE := Vector2(630, 518)
+var veil := ColorRect.new()
+var paper := Control.new()
+var sky: Dictionary
+var book: Dictionary
+var waits: Array[Button] = []
+var light := Button.new()
+var record := Button.new()
+var note := Label.new()
+var archive := ""
+var page := Button.new()
+
+
+func _ready() -> void:
+	layer = 27
+	hide()
+	add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.color = Color("03080e95")
+	veil.add_child(paper)
+	paper.size = SIZE
+	paper.draw.connect(_draw_page)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	var close := Button.new()
+	_button(close, "Close", 516, 18, 90)
+	close.pressed.connect(hide)
+	for i in 4:
+		var b := Button.new()
+		waits.append(b)
+		_button(b, "", 24 + 147 * i, 207, 140)
+		b.pressed.connect(_wait_to.bind(i))
+	_button(light, "", 360, 448, 246)
+	light.pressed.connect(_light)
+	_button(record, "", 444, 331, 162)
+	record.pressed.connect(_observe)
+	_button(page, "", 444, 380, 162)
+	page.pressed.connect(_next_note)
+	note.position = Vector2(24, 346)
+	note.size = Vector2(406, 78)
+	note.add_theme_color_override("font_color", MIST)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	paper.add_child(note)
+
+
+func _fit() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	paper.scale = Vector2.ONE * minf(1., minf((screen.x - 16) / SIZE.x, (screen.y - 16) / SIZE.y))
+	paper.position = ((screen - SIZE * paper.scale) * .5).round()
+
+
+func _button(b: Button, label: String, x: int, y: int, width: int) -> void:
+	paper.add_child(b)
+	b.text = label
+	b.position = Vector2(x, y)
+	b.size = Vector2(width, 42)
+	b.add_theme_color_override("font_color", IVORY)
+	b.add_theme_color_override("font_disabled_color", Color("8398a5"))
+	for state in ["normal", "pressed", "hover", "disabled", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = (
+			Color("273746")
+			if state == "normal"
+			else Color("192634") if state == "disabled" else Color("405260")
+		)
+		style.border_color = BRASS if state in ["hover", "pressed", "focus"] else Color("556672")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(4)
+		if state == "focus":
+			style.draw_center = false
+		b.add_theme_stylebox_override(state, style)
+
+
+func _input(event: InputEvent) -> void:
+	if (
+		visible
+		and event is InputEventKey
+		and event.pressed
+		and event.keycode in [KEY_ESCAPE, KEY_L]
+	):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
+func _wait_to(i: int) -> void:
+	ordered.emit("sky:" + str(book.watches[i].name).to_lower())
+	hide()
+
+
+func _light() -> void:
+	var modes := ["auto", "sun", "rain", "moon"]
+	var next: int = (modes.find(sky.look) + 1) % 4
+	if not sky.look:
+		next = 1
+	ordered.emit("sky:look:" + modes[next])
+	hide()
+
+
+func _observe() -> void:
+	ordered.emit("sky:observe")
+
+
+func _next_note() -> void:
+	var seen: Array = sky.seen.duplicate()
+	seen.erase(sky.place)
+	seen.push_front(sky.place)
+	archive = seen[(seen.find(archive) + 1) % seen.size()]
+	_update()
+
+
+func open() -> void:
+	if sky.is_empty():
+		return
+	archive = sky.place
+	_update()
+	show()
+
+
+func refresh(report: Dictionary, almanac: Dictionary) -> void:
+	if report == sky:
+		return
+	if sky.get("place", "") != report.place:
+		archive = report.place
+	sky = report
+	book = almanac
+	if visible:
+		_update()
+
+
+func _update() -> void:
+	for i in 4:
+		var w: Dictionary = book.watches[i]
+		waits[i].text = "%s  %02d:00" % [w.name, w.hour]
+		waits[i].disabled = not sky.shelter or sky.minute == w.hour * 60
+	light.text = (
+		"Light   ·   "
+		+ str(
+			{"sun": "Sunlight", "moon": "Moonlight", "rain": "Overcast"}.get(sky.look, "Automatic")
+		)
+		+ "    ›"
+	)
+	var h: Dictionary = book.places[archive]
+	var seen: Array = sky.seen if sky.seen else []
+	var logged := archive in seen
+	record.disabled = logged or not sky.present or archive != sky.place
+	record.text = "Recorded" if logged else "Record  +%dg" % book.reward
+	page.disabled = seen.size() <= int(sky.place in seen)
+	page.text = "Next note   ›" if archive == sky.place else "Next page   ›"
+	note.text = h.note if logged else h.hint
+	paper.queue_redraw()
+
+
+func _text(x: int, y: int, value: String, color: Color = MIST, px := 16) -> void:
+	paper.draw_string(
+		ThemeDB.fallback_font, Vector2(x, y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color
+	)
+
+
+func _time(minute: int) -> String:
+	return "%02d:%02d" % [floori(minute / 60.), minute % 60]
+
+
+func _draw_page() -> void:
+	if sky.is_empty():
+		return
+	var watch: Dictionary = book.watches[int(sky.watch)]
+	var top := Color(["414e6b", "20506d", "6d4756", "101b37"][int(sky.watch)])
+	var base := Color(["efb084", "86b2bf", "ec9362", "3c5275"][int(sky.watch)])
+	paper.draw_rect(Rect2(Vector2.ZERO, SIZE), INK)
+	for i in 110:
+		paper.draw_rect(Rect2(1, i + 1, 628, 1), top.lerp(base, i / 110.))
+	var disk := Vector2(420, 66 - 22 * sin((sky.minute - 300) * PI / 900.))
+	paper.draw_circle(disk, 36, Color("ffef9930"), true, -1, true)
+	paper.draw_circle(disk, 23, IVORY, true, -1, true)
+	if sky.watch == 3:
+		paper.draw_circle(disk + Vector2(10, -6), 20, top.lerp(base, .55), true, -1, true)
+	for layer_i in 3:
+		var ridge := PackedVector2Array([Vector2(1, 111)])
+		for i in 158:
+			var y := (
+				80
+				+ layer_i * 11
+				+ 9 * sin(.14 * i + layer_i * 3.3)
+				+ 5 * cos(.27 * i)
+				+ 2 * sin(i * 1.31)
+			)
+			ridge.append(Vector2(1 + i * 4, minf(y, 110.)))
+		ridge.append(Vector2(629, 111))
+		paper.draw_colored_polygon(ridge, top.lerp(INK, .35 + layer_i * .32))
+	for i in 303:
+		paper.draw_rect(Rect2(i + 1, 1, 1, 110), Color(INK, 1. - smoothstep(198., 304., float(i))))
+	paper.draw_rect(Rect2(Vector2.ZERO, SIZE), Color("aa8c59"), false, 2)
+	for y in [266, 434]:
+		paper.draw_line(Vector2(24, y), Vector2(606, y), Color("415260"))
+	_text(24, 34, "A L M A N A C     /     DAY %d" % sky.day, BRASS, 14)
+	_text(24, 72, _time(sky.minute) + "   " + watch.name, IVORY, 29)
+	_text(24, 137, book.places[sky.place].name + "   ·   " + sky.weather, IVORY, 18)
+	_text(390, 137, "%s   at %s" % [sky.next, _time(sky.change)], BRASS)
+	_text(24, 162, watch.work)
+	_text(
+		24,
+		192,
+		"Rest until" if sky.shelter else "Rest at camp, a cot or your arrival square when safe.",
+		BRASS
+	)
+	_text(
+		24,
+		292,
+		"FIELD NOTES     %d / %d" % [sky.seen.size() if sky.seen else 0, book.places.size()],
+		BRASS,
+		14
+	)
+	var h: Dictionary = book.places[archive]
+	_text(24, 328, "%s   ·   %s" % [h.animal, book.watches[int(h.watch)].name], IVORY, 21)
+	_text(444, 299, h.name, MIST, 14)
+	_text(24, 465, "Lighting changes the view only.", IVORY)
+	_text(24, 489, "Rest leaves crops and cooldowns alone.", MIST, 15)

@@ -33,6 +33,7 @@ var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
+var almanac := preload("res://almanac.gd").new()
 var climate := preload("res://field_climate.gd").new()
 var council := preload("res://council.gd").new()
 var curtain := preload("res://story_curtain.gd").new()
@@ -111,6 +112,8 @@ func _ready() -> void:
 	notice.text = "Arriving in Kingfisher Vale…"
 	add_child(bag)
 	add_child(curtain)
+	add_child(almanac)
+	almanac.ordered.connect(order)
 	add_child(council)
 	council.ordered.connect(order)
 	bag.ordered.connect(order)
@@ -141,8 +144,8 @@ func formation() -> void:
 
 
 func change_light() -> void:
-	if climate.active.is_empty():
-		weather.set_look(weather.current + 1)
+	if booted and not (founding or bag.visible or atlas.expanded or curtain.visible):
+		almanac.open()
 
 
 func show_bag(page: String = "bag") -> void:
@@ -167,7 +170,7 @@ func order(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if shelf.veil.visible or not booted or founding or council.visible:
+	if shelf.veil.visible or not booted or founding or almanac.visible or council.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if tactics.handle_key(event):
@@ -315,6 +318,8 @@ func setup_world(data: Dictionary) -> void:
 	region = load("res://region.gd").new()
 	add_child(region)
 	region.setup(world, weather)
+	if world.has("almanac"):
+		region.residents.configure(world)
 	frontier = load("res://frontier.gd").new()
 	add_child(frontier)
 	frontier.setup(world, weather)
@@ -412,8 +417,12 @@ func receive(data: Dictionary) -> void:
 		hero,
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
 		feedback.muted,
-		feedback.indoors
+		feedback.indoors,
+		data.get("sky", {})
 	)
+	if world.has("almanac") and data.has("sky"):
+		almanac.refresh(data.sky, world.almanac)
+		region.residents.report = data.sky
 	feedback.observe(data, climate.active, weather.current)
 	var enemy_focus: Variant = null
 	for e in data.enemies:
@@ -651,7 +660,9 @@ func play_event(hit: Dictionary) -> void:
 func _process(dt: float) -> void:
 	wheel.rotate_x(dt * 0.48)
 	if feedback.score:
-		feedback.score.reading = bag.visible or council.visible or shelf.veil.visible
+		feedback.score.reading = (
+			bag.visible or almanac.visible or council.visible or shelf.veil.visible
+		)
 	var mode := int(shelf.settings.values.movement)
 	link.axis = Vector2.ZERO
 	if mode < 2:
@@ -669,6 +680,7 @@ func _process(dt: float) -> void:
 		or founding
 		or bag.visible
 		or atlas.expanded
+		or almanac.visible
 		or council.visible
 	):
 		link.axis = Vector2.ZERO

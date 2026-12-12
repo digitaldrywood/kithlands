@@ -72,6 +72,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initWild(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initAlmanac(dir); err != nil {
+		return nil, err
+	}
 	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
@@ -157,6 +160,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			return nil, err
 		}
 	case 2:
+		if !f.validCalendar(saved.calendar) {
+			return nil, errors.New("invalid expedition calendar")
+		}
 		if err = f.migrateLevels(&saved); err != nil {
 			return nil, err
 		}
@@ -319,6 +325,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		c = fieldCommand{Init: true}
 	}
 	f.grow()
+	if action, ok := strings.CutPrefix(c.Action, "sky:"); ok {
+		f.skyAction(action)
+		c.Action = ""
+	}
 	if f.journalAction(c.Action) {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}
@@ -511,6 +521,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	default:
 		frame.Objective = "Explore the valley and hunt for relics"
 	}
+	frame.Sky = f.skyReport()
 	f.economyFrame(&frame)
 	f.gardenFrame(&frame)
 	f.rosterFrame(&frame)

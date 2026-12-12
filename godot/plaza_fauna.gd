@@ -39,6 +39,7 @@ func populate(id: String, center: Vector2, tint: Color) -> void:
 			"origin": id,
 			"root": group,
 			"animals": wings,
+			"lift": 0.,
 			"fish": fish,
 			"bird": swift,
 			"seed": fmod(absf(center.x * .94 + center.y), TAU)
@@ -54,12 +55,25 @@ func _instance(parent: Node3D, shape: Mesh) -> MeshInstance3D:
 	return node
 
 
-func follow(point: Vector3, clock: float) -> void:
+func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 	for flock in _flocks:
 		var root: Node3D = flock.root
 		root.visible = root.position.distance_squared_to(point) < 310
 		if not root.visible:
 			continue
+		var spooked := (
+			Vector2(root.position.x - point.x, root.position.z - point.z).length_squared() < 10.
+		)
+		var roost: bool = (
+			not flock.fish
+			and (report.get("watch", 1) == 3 or report.get("weather") in ["Rain", "Snow", "Ash"])
+		)
+		var lift: float = move_toward(
+			flock.lift,
+			-1. if roost and not spooked else 1. if spooked else 0.,
+			get_process_delta_time() * 1.4
+		)
+		flock.lift = lift
 		for i: int in flock.animals.size():
 			var animal: Dictionary = flock.animals[i]
 			var body: Node3D = animal.body
@@ -71,6 +85,10 @@ func follow(point: Vector3, clock: float) -> void:
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
+			body.position.y += maxf(0., lift) * .92
+			if lift < 0.:
+				var nest := Vector3(-.8 + i * .37, -root.position.y + .14, 1.92 + sin(i) * .38)
+				body.position = body.position.lerp(nest, smoothstep(0., 1., -lift))
 			body.rotation.y = atan2(rx * cos(phase), -rz * sin(phase))
 			body.rotation.x = -.19 * cos(bob)
 			if flock.fish:
@@ -81,6 +99,7 @@ func follow(point: Vector3, clock: float) -> void:
 				var glide := smoothstep(-.16, .34, sin(t * 2.81)) if flock.bird else 0.0
 				var beat := sin(t * (22.0 if flock.bird else 38.0))
 				var angle := lerpf(.16 + .81 * beat if flock.bird else .63 + .94 * beat, .12, glide)
+				angle = lerpf(angle, -.64, smoothstep(.7, 1., -lift))
 				animal.limbs[0].rotation.z = -angle
 				animal.limbs[1].rotation.z = angle
 

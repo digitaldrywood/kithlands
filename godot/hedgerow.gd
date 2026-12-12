@@ -33,7 +33,9 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 	add_child(root)
 	var body := _den.get_node(species).duplicate() as MeshInstance3D
 	root.add_child(body)
-	preload("res://field_hide.gd").apply(root, species.to_lower(), "")
+	preload("res://field_hide.gd").apply(
+		root, "snowfox" if id == "vara" and species == "Fox" else species.to_lower(), ""
+	)
 	var shadow := MeshInstance3D.new()
 	shadow.mesh = PlaneMesh.new()
 	shadow.mesh.size = Vector2(.71, .88)
@@ -63,7 +65,7 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 	)
 
 
-func follow(point: Vector3, clock: float) -> void:
+func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 	var dt := minf(.09, get_process_delta_time())
 	for animal in trails:
 		var root: Node3D = animal.root
@@ -72,24 +74,35 @@ func follow(point: Vector3, clock: float) -> void:
 		if not root.visible:
 			continue
 		var t: float = clock + animal.seed
-		animal.wait -= dt
+		var active: bool = report.get("present", false) or animal.alert > 0.
+		var resting: bool = (
+			not active
+			and (
+				report.get("weather") in ["Snow", "Rain"]
+				or (report.get("watch", 1) == 3 and animal.species == "Hare")
+			)
+		)
+		animal.wait -= dt * (.27 if resting else 1.)
 		animal.alert = maxf(0., animal.alert - dt)
 		if gap.length_squared() < 3.6 and animal.alert == 0.:
 			animal.goal = -1. if gap.x > 0 else 1.
 			animal.alert = 1.61
 			animal.wait = 0.
+			resting = false
 		if animal.wait <= 0. and is_equal_approx(animal.u, animal.goal):
 			animal.goal = -animal.goal
 		var speed := 1.03 if animal.species == "Hare" else .73
 		if animal.alert > 0.:
 			speed *= 1.8
+		elif resting:
+			speed *= .56
 		var old: float = animal.u
 		if animal.wait <= 0.:
 			animal.u = move_toward(old, animal.goal, speed * dt / animal.span)
 		var u: float = animal.u
 		var moving := not is_equal_approx(u, old)
 		if moving and is_equal_approx(u, animal.goal):
-			animal.wait = 2.55 + sin(t)
+			animal.wait = (1.48 if active else 2.55) + sin(t)
 		root.position = animal.home + Vector3(u * animal.span, 0., .36 * sin(u * PI))
 		animal.gait += absf(u - old) * TAU
 		var yaw := 0.
@@ -106,6 +119,25 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	var stride := sin(a.gait * 2.) if moving else 0.
 	var twitch := sin(t * 2.1)
 	match a.species:
+		"Fox":
+			var digging := smoothstep(.14, .71, twitch) if not moving and a.alert <= 0. else 0.
+			body.position.y = .396 + .023 * absf(stride) - .036 * digging
+			body.rotation.x = .03 * stride + .22 * digging
+			var muzzle: Node3D = body.get_node("FoxHead")
+			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert)
+			muzzle.rotation.y = .34 * sin(t * 1.6) if not moving else 0.
+			var tail: Node3D = body.get_node("Brush")
+			tail.rotation.y = .42 * sin(t * 3.4) + .13 * stride
+			tail.rotation.x = .18 + .21 * digging + .09 * sin(t * 2.7)
+			for side in SIDES:
+				var parity := 1. if side == "L" else -1.
+				muzzle.get_node("BrushEar" + side).rotation.z = (
+					parity * (.06 + .4 * maxf(0., sin(t * 3.1 + parity)) ** 9)
+				)
+				body.get_node("FoxFront" + side).rotation.x = (
+					parity * (.52 * stride + .34 * digging * sin(t * 11.))
+				)
+				body.get_node("FoxHind" + side).rotation.x = -.48 * stride * parity - .19 * digging
 		"Hare":
 			var leap := maxf(0., sin(a.gait * 2.)) if moving else 0.
 			body.position.y = lerpf(body.position.y, .22 + leap * .217, 1. - exp(-dt * 23.))

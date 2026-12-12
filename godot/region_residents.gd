@@ -20,6 +20,8 @@ const CUTS := {
 	"Warden": "010233"
 }
 var locals: Array[Dictionary] = []
+var report: Dictionary = {}
+var habitats: Dictionary = {}
 var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
@@ -39,6 +41,16 @@ func _ready() -> void:
 	wardrobe.free()
 	add_child(_wildlife)
 	add_child(_critters)
+
+
+func configure(world: Dictionary) -> void:
+	habitats = world.almanac.places
+	for site in world.sites:
+		if site.id == "camp":
+			var square := Vector2(site.x, site.z)
+			_critters.populate("", square, habitats.vale.model)
+			_person("alden", Vector3(site.x - 2., .022, site.z + 1.08), 2, "Courier", true)
+			break
 
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
@@ -67,7 +79,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			lanes.append(lane)
 			_person(id, p, 2, "Courier")
 			break
-		_critters.populate(id, plaza)
+		_critters.populate(id, plaza, habitats.get(id, {}).get("model", ""))
 		_wildlife.populate(
 			id,
 			plaza,
@@ -174,8 +186,8 @@ func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D
 func follow(point: Vector3, night := false) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
-	_wildlife.follow(point, clock)
-	_critters.follow(point, clock)
+	_wildlife.follow(point, clock, report)
+	_critters.follow(point, clock, report)
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		var p: Vector3 = entry.home
@@ -191,7 +203,7 @@ func follow(point: Vector3, night := false) -> void:
 			0, smoothstep(.0, .075, blink) * (1. - smoothstep(.086, .214, blink))
 		)
 		if entry.walking:
-			_courier(entry, t, blend, night)
+			_courier(entry, t, blend, int(report.get("watch", 3 if night else 1)))
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
 		if distance < 17.0 and not entry.close:
@@ -205,9 +217,17 @@ func follow(point: Vector3, night := false) -> void:
 		_gesture(entry, t)
 
 
-func _courier(entry: Dictionary, t: float, blend: float, night: bool) -> void:
+func _courier(entry: Dictionary, t: float, blend: float, watch: int) -> void:
 	var rig: Node3D = entry.rig
-	var cycle := fmod(t, 11.0)
+	var night := watch >= 2
+	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
+	var cadence: float = [1.28, 1., .71, .83][watch]
+	if report.get("weather") in ["Rain", "Ash", "Snow"]:
+		cadence *= 1.18
+	entry.route = fmod(
+		entry.get("route", entry.phase) + minf(.1, get_process_delta_time()) * cadence, 11.
+	)
+	var cycle: float = entry.route
 	var returning := cycle >= 5.5
 	var local_time := fmod(cycle, 5.5)
 	var stride := clampf(local_time / 3.0, 0.0, 1.0)
@@ -225,6 +245,7 @@ func _courier(entry: Dictionary, t: float, blend: float, night: bool) -> void:
 	# After dark the runner lights the verge and checks the eaves.
 	var carried: MeshInstance3D = entry.prop
 	var light: OmniLight3D = carried.get_child(0)
+	light.light_energy = 1.54 + sin(t * 8.) * .14 + check * .81
 	if light.visible != night:
 		carried.mesh = _mesh_cache.WardenWork if night else _mesh_cache.CourierWork
 		carried.position.y = -.444 if night else -.324
@@ -232,12 +253,18 @@ func _courier(entry: Dictionary, t: float, blend: float, night: bool) -> void:
 	var arm: Node3D = body.get_node("GloveL")
 	var wrist: Node3D = body.get_node("GloveL/WristL")
 	if night:
-		arm.rotation.x = -.386 - .33 * check
+		arm.rotation.x = -.386 - (.74 if watch == 2 else .33) * check
 		arm.rotation.z = -.21
 		wrist.rotation.x = -.584 - .56 * check
 		carried.rotation.x = -arm.rotation.x - wrist.rotation.x + .143 * sin(t * 4.)
 		body.get_node("Cowl").rotation.y = .61 * sin(t) * check
 		body.get_node("Cowl").rotation.x -= .26 * check
+		return
+	if watch == 0:
+		carried.rotation.x = .34 * check
+		body.get_node("GloveR").rotation.x -= 1.52 * check
+		body.get_node("GloveR/WristR").rotation.x -= .62 * check
+		wrist.rotation.x -= .79 * check
 		return
 	carried.rotation.x = 0.
 	body.get_node("Cowl").rotation.y = -.35 * check
@@ -255,6 +282,9 @@ func _gesture(entry: Dictionary, t: float) -> void:
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
 	head.rotation.y = .14 * sin(1.3 * t)
 	var work := smoothstep(-.65, .65, sin(t * .76)) * (1. - wave)
+	if report.get("watch") == 3 and entry.role != "Warden":
+		work *= .19
+		head.rotation.x += .24 * (1. - wave)
 	var left: Node3D = body.get_node("GloveL")
 	var fore: Node3D = left.get_node("WristL")
 	var item: Node3D = entry.prop

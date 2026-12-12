@@ -1,0 +1,113 @@
+extends CPUParticles3D
+## Time comes from the expedition. The override changes the view only.
+const VALLEY := ["ffdfb2", "bdceed", "b99a6f", "ffce64", 1.64, .002]
+var key := []
+var _front := ""
+
+
+func _ready() -> void:
+	local_coords = false
+	emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mesh = QuadMesh.new()
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var surface := StandardMaterial3D.new()
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	surface.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	surface.vertex_color_use_as_albedo = true
+	surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = surface
+	emitting = false
+
+
+func _precipitation(front: String) -> void:
+	if _front == front:
+		return
+	_front = front
+	emitting = false
+	if front not in ["Rain", "Snow", "Ash", "Swell"]:
+		return
+	var rain := front == "Rain"
+	var rising := front in ["Swell", "Ash"]
+	lifetime = .85 if rain else 3.8
+	preprocess = lifetime
+	amount = 460 if rain else 196
+	emission_box_extents = Vector3(8., .6 if rain else 1.5, 7.)
+	mesh.size = Vector2(.012, .28) if rain else Vector2.ONE * .036
+	color = {
+		"Rain": Color("adcbe18f"),
+		"Snow": Color("e5f2ffd8"),
+		"Ash": Color("ffbc6da7"),
+		"Swell": Color("a0efec99")
+	}[front]
+	gravity = Vector3(1., -6., 0.) if rain else Vector3(.44, .13 if rising else -.16, .03)
+	direction = Vector3.UP if rising else Vector3.DOWN
+	spread = 4 if rain else 30
+	initial_velocity_min = 7.9 if rain else 1.2
+	initial_velocity_max = 10. if rain else 1.8
+	scale_amount_min = .53
+	emitting = true
+	restart()
+
+
+func render(
+	env, zone: String, palette: Array, at: Vector3, report: Dictionary, sheltered: bool
+) -> void:
+	var front: String = report.weather
+	var hour: float = float(report.minute) / 60.
+	match report.look:
+		"sun":
+			hour = 12.
+			front = "Fair"
+		"rain":
+			hour = 10.
+			front = "Rain"
+		"moon":
+			hour = 22.
+			front = "Fair"
+	if zone == "fenn" and front not in ["Swell", "Clear tide"]:
+		front = "Clear tide"
+	if zone in ["brin", "rook"] and front == "Rain":
+		front = "Mist"
+	if zone in ["court", "vault"]:
+		front = ""
+	visible = not sheltered and not front.is_empty()
+	position = at + Vector3.UP * (-.96 if front in ["Ash", "Swell"] else 5.4)
+	var current := [zone, hour, front]
+	if key == current:
+		return
+	key = current
+	_precipitation(front)
+	if front == "":
+		env.backdrop.set_shader_parameter("starlight", 0.)
+		return
+	var night := 1. - smoothstep(3.4, 7.3, hour) + smoothstep(15.3, 20., hour)
+	var twilight := 4. * night * (1. - night)
+	var overcast := front in ["Rain", "Snow", "Mist", "Ash", "Swell"]
+	var dim := .35 if overcast else 0.
+	var base := palette if not palette.is_empty() else VALLEY
+	var glow := Color(base[0]).lerp(Color("ff9856"), twilight * .74).lerp(Color("98b4ff"), night)
+	var ambient := Color(base[1]).lerp(Color("859fe0"), night)
+	var fog := Color(base[2]).lerp(Color("de8872"), twilight * .56).lerp(Color("2d4171"), night)
+	var haze := Color("b2c2d0").lerp(Color("485882"), night)
+	var zenith := Color(base[1]).darkened(.32).lerp(Color("101c38"), night)
+	if zone == "fenn":
+		glow = Color(base[0]).lerp(Color("7da2ff"), night * .67)
+		fog = Color(base[2]).darkened(night * .5)
+	env.sun.light_color = glow.lerp(haze, dim)
+	env.sun.light_energy = lerpf(float(base[4]), .71, night) * (1. - dim)
+	var arc := (hour - 12.) * TAU / 24.
+	env.sun.rotation_degrees = Vector3(-39. - 18. * cos(arc), -24. + 47. * sin(arc), 0.)
+	env.sky.ambient_light_color = ambient.lerp(haze, dim)
+	env.sky.ambient_light_energy = (
+		lerpf(.74, .56, night)
+		* (1.22 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.)
+	)
+	env.sky.fog_light_color = fog.lerp(haze, dim)
+	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
+	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
+	env.backdrop.set_shader_parameter("starlight", night * (1. - dim * 2.5))
+	env.mist.visible = zone == "" and front in ["Mist", "Rain"]
+	for lamp in env.lamps:
+		lamp.light_energy = .72 + night * 3. + dim * 3.
+	for surface in env.surfaces:
+		surface.set_shader_parameter("wet", 1. if front == "Rain" else .13 + .32 * night + dim)

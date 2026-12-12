@@ -1,0 +1,21 @@
+{
+  "reward": 3,
+  "watches": [
+    {"name":"Dawn","hour":5,"work":"Couriers collect sealed letters before the shops open."},
+    {"name":"Day","hour":8,"work":"Couriers deliver parcels while the artisans work."},
+    {"name":"Dusk","hour":17,"work":"Lamplighters walk the paths and check the wicks."},
+    {"name":"Night","hour":20,"work":"The night watch patrols the lanes by lantern light."}
+  ],
+  "places": {
+    "vale":{"name":"Kingfisher Vale","animal":"Brush fox","model":"Fox","watch":2,"hint":"Look for a white tail near the flowers at Kingfisher Camp.","note":"Fresh pawprints led from the wheel to a cache of apples. The fox turned back twice to bury its tracks.","weather":["Mist","Fair","Rain","Fair","Breeze","Fair","Rain","Mist"]},
+    "alden":{"name":"The First Watch","animal":"Mill hare","model":"Hare","watch":0,"hint":"At first light a pair of long ears rises beside the towpath in the first square.","note":"Flour dust settled on the tips of its whiskers. The mill hare waits for the first grain cart.","weather":["Mist","Breeze","Rain","Fair","Fair","Mist","Breeze","Rain"]},
+    "rook":{"name":"Ashfall Orchard","animal":"Coal newt","model":"Newt","watch":3,"hint":"When the furnace cools, check the stones along the first orchard square.","note":"The newt lay flat on a warm stone until the coals in its throat glowed like a row of windows.","weather":["Ash","Fair","Ash","Breeze","Ash","Breeze","Fair","Ash"]},
+    "mira":{"name":"Briarwell Garden","animal":"Rose hare","model":"Hare","watch":1,"hint":"Return to the planting beds in the first square under the midday sun.","note":"A clipped flower fell beside the seed trays. It left the whole root intact for another spring.","weather":["Rain","Fair","Breeze","Rain","Mist","Fair","Rain","Mist"]},
+    "brin":{"name":"Splitstone Pass","animal":"Ore newt","model":"Newt","watch":0,"hint":"The first shift warms the copper siding in the arrival square.","note":"A ribbon of pale scales flickered beside the rails. The miners left a warm bowl of water on the sill.","weather":["Mist","Fair","Breeze","Fair","Mist","Fair","Breeze","Mist"]},
+    "kest":{"name":"The High Pines","animal":"Pine fox","model":"Fox","watch":2,"hint":"At dusk a fox sniffs for fallen feathers beside the first mews.","note":"A rust-red tail swept the straw. The scouts left twine outside, a peace offering for the nest thief.","weather":["Mist","Breeze","Fair","Rain","Breeze","Rain","Fair","Mist"]},
+    "fenn":{"name":"Glasshouse Hollow","animal":"Nacre crab","model":"Crab","watch":1,"hint":"Check the sand by the arrival pool in the bright part of the tide.","note":"The crab carried a blue shell fragment between its claws. Tiny trapped bubbles gave away the glassmaker.","weather":["Swell","Clear tide","Swell","Clear tide","Swell","Clear tide","Swell","Clear tide"]},
+    "vara":{"name":"The Veiled Court","animal":"Snow fox","model":"Fox","watch":3,"hint":"Watch the edge of the arrival square after the archive lamps are lit.","note":"The little fox listened to a frozen ledger. Each turn of its head followed a name beneath the ice.","weather":["Snow","Fair","Snow","Breeze","Snow","Mist","Snow","Fair"]},
+    "oren":{"name":"Moonfen Crossing","animal":"Reed newt","model":"Newt","watch":2,"hint":"At dusk the first root deck shelters the reed newts.","note":"It raised its throat in time with the hollow roots. A second voice answered across the marsh.","weather":["Mist","Rain","Fair","Breeze","Mist","Rain","Fair","Mist"]},
+    "sol":{"name":"The Drowned Cloister","animal":"Lamp crab","model":"Crab","watch":3,"hint":"Candlelight attracts small crabs to the first courtyard after dark.","note":"It caught a fleck of drifting wax. The keeper says this is how the flame travels across the water.","weather":["Mist","Fair","Rain","Breeze","Mist","Breeze","Rain","Fair"]}
+  }
+}

@@ -13,6 +13,7 @@ const PALETTES := {
 	"court": ["ffd1a1", "dac9ac", "442539", "fec452", 1.03, 0.009, "cavern"],
 	"vault": ["91aac9", "8fa8ce", "142337", "92dedb", 0.39, 0.012, "cavern"]
 }
+var daylight := preload("res://daylight.gd").new()
 var players: Dictionary = {}
 var environment
 var active := ""
@@ -24,6 +25,7 @@ var indoors := false
 
 func setup(weather: Node3D) -> void:
 	environment = weather
+	add_child(daylight)
 	for name_id in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
 		var stream: AudioStreamOggVorbis = load("res://audio/" + name_id + ".ogg")
 		stream.loop = true
@@ -36,15 +38,26 @@ func setup(weather: Node3D) -> void:
 		players[name_id] = layer
 
 
-func update(pos: Vector3, id: String, _muted: bool, sheltered := false) -> void:
+func update(
+	pos: Vector3, id: String, _muted: bool, sheltered := false, report: Dictionary = {}
+) -> void:
 	var zone := "vault" if pos.x > 150 else id
 	if pos.x > 310:
 		zone = "court"
 	if pos.x > 400:
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
-	if zone != active:
+	var look: int = environment.current
+	if report and zone not in ["court", "vault"]:
+		look = 2 if report.minute < 330 or report.minute >= 1110 else 1
+		if report.weather == "Rain":
+			look = 0
+		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
+	if zone != active or look != environment.current:
+		environment.current = look
 		active = zone
 		change()
+	if report:
+		daylight.render(environment, zone, PALETTES.get(zone, []), pos, report, sheltered)
 	var ambience: String = PALETTES[zone][6] if zone else ("river" if absf(pos.x) < 7 else "grove")
 	var air: String = ["drizzle", "wind", "night"][environment.current]
 	if zone in ["court", "vault", "brin", "rook", "sol", "fenn"]:

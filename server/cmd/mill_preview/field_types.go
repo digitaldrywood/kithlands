@@ -183,6 +183,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Sky        skyReport      `json:"sky"`
 	Difficulty difficultyCard `json:"difficulty"`
 	Focus      *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
@@ -240,6 +241,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	calendar
 	Tempest  bool `json:",omitempty"`
 	Support  [3]supportCast
 	Doctrine map[string]int `json:",omitempty"`
@@ -277,6 +279,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	almanac           almanac
 	court             amberPlan
 	posts             map[string]point
 	appearanceOptions []appearanceOption

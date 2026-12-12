@@ -476,10 +476,10 @@ func _layout() -> void:
 		_place(members[i], 16, 15 + i * 70, 248, 64, "%s  ·  %s\nLead the party" % [m.name, m.role])
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
 	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
-	_place(light, 175, march.position.y, 86, 39, "Change lighting  [L]")
+	_place(light, 175, march.position.y, 86, 39, "Almanac, weather and field notes  [L]")
 	if touch:
 		_place(march, 18, march.position.y, 113, 44, "Change formation")
-		_place(light, 136, march.position.y, 72, 44, "Change lighting")
+		_place(light, 136, march.position.y, 72, 44, "Almanac, weather and field notes")
 		_place(zoom, 213, march.position.y, 80, 44, "Change camera distance")
 	var dy := march.position.y + 79
 	_place(journal_button, 17, dy, 233, 39, "Open the journal  [J]")

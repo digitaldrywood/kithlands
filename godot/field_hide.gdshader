@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
+uniform bool winter;
 uniform bool gel;
 uniform bool elite;
 uniform vec3 marking : source_color;
@@ -35,6 +36,7 @@ void fragment(){
 		+ texture(texture_field, p.xy*stretch)*w.z;
 	float value = dot(COLOR.rgb, vec3(.21,.72,.07));
 	vec3 hide = mix(vec3(value), COLOR.rgb, 0.81);
+	if (winter) hide = mix(hide, vec3(.76,.83,.94)*(.62+value*.56), smoothstep(.025,.13,value));
 	float variation = clamp(detail.a - 0.53,-0.29,0.33);
 	float occlusion = mix(0.83,1.,detail.b);
 	ALBEDO = hide * (0.88 + variation*(pelt ? 1.19:0.74))*occlusion;

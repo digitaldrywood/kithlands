@@ -1,11 +1,11 @@
 """Ambient creatures in Godot metres +Z forward. Blender -b -P art/hedgerow.py."""
 
-from pathlib import Path
-from math import sin, cos, tau
 import sys
+from math import cos, sin, tau
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nocturnes import V, Y, Piece, emit, blend
+from nocturnes import Piece, V, Y, blend, emit
 
 ink, cloud, amber, bark = "171422", "f4e6c8", "c48948", "805443"
 
@@ -251,6 +251,131 @@ def newt():
                 )
 
 
+def fox():
+    copper = "da6424"
+    soot = "32252a"
+    body = Piece("Fox", (0, 0.396, 0))
+
+    def pelt(j, a, p):
+        return blend(copper, cloud, 0.13 - 1.07 * sin(a) + 0.1 * cos(a * 7))
+
+    def contour(part, points, shade):
+        part.sweep([((0, y, z), w, h) for y, z, w, h in points], shade, 14)
+
+    contour(
+        body,
+        [
+            (0.397, -0.33, 0.042, 0.04),
+            (0.392, -0.25, 0.142, 0.145),
+            (0.4, -0.137, 0.129, 0.131),
+            (0.393, 0.057, 0.139, 0.148),
+            (0.394, 0.186, 0.148, 0.176),
+            (0.43, 0.254, 0.114, 0.143),
+            (0.517, 0.307, 0.094, 0.111),
+        ],
+        pelt,
+    )
+    head = Piece("FoxHead", (0, 0.5, 0.284), body)
+    contour(
+        head,
+        [
+            (0.516, 0.209, 0.067, 0.095),
+            (0.565, 0.277, 0.134, 0.138),
+            (0.574, 0.373, 0.128, 0.127),
+            (0.55, 0.435, 0.085, 0.073),
+            (0.535, 0.528, 0.047, 0.045),
+            (0.542, 0.555, 0.023, 0.026),
+        ],
+        pelt,
+    )
+    head.oval(ink, (0, 0.554, 0.556), 0.037, 0.026, 0.027, 9)
+    head.oval(cloud, (0, 0.488, 0.449), 0.06, 0.026, 0.082, 9)
+    for s, k in [(-1, "L"), (1, "R")]:
+        eyes(head, (s * 0.083, 0.592, 0.429), 0.024, s)
+        ear = Piece("BrushEar" + k, (s * 0.075, 0.638, 0.306), head)
+        limb(
+            ear,
+            [
+                ((s * 0.074, 0.624, 0.31), 0.078),
+                ((s * 0.106, 0.745, 0.298), 0.044),
+                ((s * 0.13, 0.807, 0.302), 0.007),
+            ],
+            soot,
+        )
+        limb(
+            ear,
+            [
+                ((s * 0.077, 0.641, 0.345), 0.058),
+                ((s * 0.104, 0.719, 0.334), 0.03),
+                ((s * 0.121, 0.777, 0.326), 0.004),
+            ],
+            "cc8969",
+        )
+        limb(
+            head,
+            [
+                ((s * 0.053, 0.619, 0.439), 0.013),
+                ((s * 0.105, 0.636, 0.404), 0.018),
+                ((s * 0.12, 0.64, 0.371), 0.004),
+            ],
+            cloud,
+        )
+        limb(
+            head,
+            [
+                ((s * 0.056, 0.514, 0.414), 0.046),
+                ((s * 0.119, 0.52, 0.35), 0.06),
+                ((s * 0.182, 0.509, 0.273), 0.008),
+            ],
+            cloud,
+        )
+        for i in range(4):
+            limb(
+                body,
+                [
+                    ((s * 0.062, 0.529, 0.295), 0.072),
+                    ((s * (0.062 + i * 0.016), 0.322, 0.304 - i * 0.017), 0.049),
+                    (
+                        (s * (0.051 + i * 0.02), 0.218 + i * 0.015, 0.331 - i * 0.02),
+                        0.006,
+                    ),
+                ],
+                cloud,
+            )
+        for end, z, bend in [("Front", 0.172, -0.06), ("Hind", -0.227, 0.078)]:
+            x = s * 0.095
+            leg = Piece("Fox" + end + k, (x, 0.404, z), body)
+            limb(
+                leg,
+                [
+                    ((x, 0.425, z), 0.081),
+                    ((x, 0.353, z), 0.087),
+                    ((x, 0.234, z + bend), 0.053),
+                    ((x, 0.15, z - bend * 0.48), 0.032),
+                    ((x, 0.044, z - bend * 0.23), 0.026),
+                ],
+                lambda j, a, p: blend(copper, soot, 0.91 * (j - 1)),
+            )
+            leg.oval(soot, (x, 0.031, z - bend * 0.23 + 0.026), 0.042, 0.032, 0.068, 8)
+    tail = Piece("Brush", (0, 0.411, -0.266), body)
+    contour(
+        tail,
+        [
+            (0.411, -0.266, 0.057, 0.058),
+            (0.369, -0.362, 0.074, 0.085),
+            (0.259, -0.495, 0.106, 0.113),
+            (0.207, -0.658, 0.119, 0.123),
+            (0.192, -0.773, 0.108, 0.111),
+            (0.237, -0.892, 0.058, 0.069),
+            (0.295, -0.971, 0.004, 0.006),
+        ],
+        lambda j, a, p: (
+            cloud if j >= 5 else blend(copper, bark, 0.2 + 0.2 * sin(a * 7))
+        ),
+    )
+
+
+fox()
 hare()
 tidepool()
 newt()
