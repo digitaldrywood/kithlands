@@ -3,11 +3,11 @@ extends Node
 const PALETTES := {
 	"delta": ["ffda90", "a5cfe8", "c29569", "ffe2a6", 1.04, .002, "river"],
 	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
-	"rook": ["ffb07d", "be9391", "8e3e2b", "ff782d", 1.24, 0.011, "caldera"],
+	"rook": ["ffcca1", "909bbb", "593845", "ff962d", 1.09, 0.008, "caldera"],
 	"mira": ["ffeed3", "bfdbcd", "bfc692", "fff588", 1.27, 0.004, "grove"],
 	"brin": ["bedbff", "a7c2eb", "505366", "84dcff", 1.31, 0.009, "cavern"],
 	"kest": ["ffdf9d", "c0d5de", "93a98f", "fde593", 1.75, 0.005, "grove"],
-	"fenn": ["93e2e0", "79b9cd", "006980", "befbff", 1.29, 0.017, "reef"],
+	"fenn": ["a1e8fc", "5281b2", "034063", "befbff", 1.07, 0.022, "reef"],
 	"vara": ["d1d5ff", "b3bfff", "767f9e", "ebeeff", 1.21, 0.016, "cavern"],
 	"oren": ["7bdfdb", "b7b6fc", "396572", "afff96", 1.26, 0.012, "grove"],
 	"sol": ["ffc177", "b7afd8", "865745", "ffac3c", 1.39, 0.007, "caldera"],

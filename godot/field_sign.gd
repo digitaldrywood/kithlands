@@ -129,6 +129,7 @@ func present(
 	text = ""
 	if not badge:
 		badge = Sprite3D.new()
+		badge.layers = layers
 		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		badge.shaded = false
 		add_child(badge)

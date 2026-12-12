@@ -1,5 +1,6 @@
 extends Node3D
 
+const HUD_LAYER := 20
 const Sign = preload("res://field_sign.gd")
 const Actor = preload("res://field_actor.gd")
 const Lens = preload("res://atlas.gd")
@@ -110,6 +111,9 @@ func _ready() -> void:
 	path.material_override = paint
 	hud = load("res://field_hud.gd").new()
 	add_child(hud)
+	# Labels and selection rings live in 3D. Culling them with the HUD
+	# keeps photo mode clean without changing targeting or actor state.
+	hud.visibility_changed.connect(func(): camera.set_cull_mask_value(HUD_LAYER, hud.visible))
 	hud.add_child(impacts)
 	hud.move_child(impacts, 0)
 	hud.ordered.connect(order)
@@ -400,6 +404,7 @@ func setup_world(data: Dictionary) -> void:
 			continue
 		var marker := Sign.new()
 		markers[site.id] = marker
+		marker.layers = 1 << (HUD_LAYER - 1)
 		marker.prepare(site)
 		marker.position.y += region.footing.height(marker.position)
 		add_child(marker)
@@ -493,6 +498,8 @@ func receive(data: Dictionary) -> void:
 				add_child(actor)
 				actor.ground = region.footing
 				actor.spawn(entity, hostile)
+				actor.badge.layers = 1 << (HUD_LAYER - 1)
+				actor.ring.layers = 1 << (HUD_LAYER - 1)
 				if not hostile:
 					actor.bones.footing = actor.shoe
 				actor.set_meta("style", style)

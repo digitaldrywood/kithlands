@@ -313,9 +313,18 @@ void fragment(){
 			ALBEDO *= mix(vec3(1.0),vec3(.53,.52,.51),mud);
 			ROUGHNESS = mix(.81,.23,max(mud,waterline));
 		} else if(habitat==2){
-			// Heat breaks through fissures in cooling basalt.
-			ALBEDO *= (.52+fleck*.72)*(1.-.74*cut);
-			EMISSION += vec3(.85,.115,.009)*cut*cut*smoothstep(.38,.68,stain)*(.87+.13*sin(TIME+uv.x*4.));
+			// Ash gathers over fractured, blue-black glass. Two scales of
+			// fractures interrupt one another at the boundaries of the plates.
+			vec4 crust=texture(geology,mat2(vec2(.71,.7),vec2(-.7,.71))*uv*.46+.006*stain);
+			float ash=smoothstep(.24,.70,.58*stain+.42*crust.g-.18*UV.x);
+			float seam=max(cut*.68,crust.r*(.64+.36*fleck));
+			float plume=texture(grain,p*.079).r;
+			float heat=smoothstep(.32,.62,.34*stain+.66*plume)*(1.-.6*ash)*(1.-.7*UV.x);
+			vec3 slate=vec3(.032,.041,.065)*(.48+fleck);
+			ALBEDO=mix(slate,ALBEDO*vec3(.82,.99,1.22),.27+.58*ash)*(1.-.77*seam);
+			ROUGHNESS=mix(.38,.86,ash)+.11*fleck;
+			SPECULAR=.45-.24*ash;
+			EMISSION += (vec3(2.45,.38,.017)*seam*seam+vec3(.22,.016,.003)*seam)*heat*(.9+.1*sin(TIME+uv.x*4.));
 		} else if(habitat==3 || habitat==7){
 			// Shifting dapple across the trail beneath the canopy.
 			float leaf = texture(grain,uv*.63+.021*sin(uv.yx*5.+TIME*.52)).r;
@@ -329,15 +338,24 @@ void fragment(){
 			ALBEDO *= (.52+fleck*.86)*(1.-.7*cut);
 			ROUGHNESS=clamp(ROUGHNESS+.18*cut-.22*fleck-.3*sheen,.29,.96);
 		} else if(habitat==5){
-			float ray=texture(geology,uv+vec2(TIME*.012,.02*sin(uv.x*6.0+TIME*.51))).a;
-			float band=texture(geology,uv.yx*.87-vec2(TIME*.017,.025*detail)).a;
-			vec4 sand=texture(swell,position.xz*.13+stain*.041);
-			NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(sand.r-.5,0.,sand.g-.5,0.)).xyz*.64);
-			float ripple=sin(position.x*4.+position.z*14.+5.*stain+sin(position.x*1.9));
+			// Crossed currents refract a slowly moving caustic network.
+			vec2 bed=position.xz;
+			vec4 sand=texture(swell,bed*.082+stain*.024);
+			vec2 warp=(sand.rg-.5)*.11;
+			vec2 drift=vec2(.012,-.008)*TIME;
+			float ray=texture(geology,uv*.58+warp+drift).a;
+			float band=texture(geology,uv.yx*.72-warp-drift*.78).a;
+			float caustic=pow(min(1.,.78*ray+.72*band),2.);
+			float pool_light=smoothstep(.22,.75,texture(grain,bed*.042+drift*.23).r+.07*(sand.b-.5));
+			float ripples=sin(dot(bed,vec2(3.,10.))+sand.b*9.+stain*3.);
+			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail);
 			float trench=smoothstep(.19,1.95,-UV.y);
-			ALBEDO*=.62+light*.18+sand.b*.43+.12*ripple;
-			ALBEDO=mix(ALBEDO,vec3(.004,.055,.085),trench*.84);
-			EMISSION=vec3(.093,.31,.29)*(ray*band+.32*ray+.26*band)*(1.-trench*.78);
+			vec3 silt=ALBEDO*vec3(.94,.87,.79)*(.86+.12*light+.032*ripples);
+			vec3 shelf=vec3(.018,.108,.143)*(.42+fleck)*(1.-.7*cut);
+			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
+			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
+			NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(sand.r-.5,0.,sand.g-.5,0.)).xyz*.44);
+			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78);
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);
 			ROUGHNESS = mix(.88,.18,ice);
