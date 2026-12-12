@@ -16,8 +16,9 @@ type roundBook struct {
 	Towns        map[string]roundTown
 }
 type roundTown struct {
-	Guide  string
-	Shifts []roundShift
+	Guide      string
+	HomeOffset *point `json:"home_offset,omitempty"`
+	Shifts     []roundShift
 }
 type roundShift struct {
 	Site, Trade, Item, Tip string
@@ -69,6 +70,12 @@ func (f *fieldSession) initRounds(dir string) error {
 		if t.Guide == "" || len(t.Shifts) != 4 || (id != "vale" && f.hero(id).ID == "") {
 			return fmt.Errorf("bad instructor at %s", id)
 		}
+		if t.HomeOffset != nil {
+			home := f.almanac.Places[id].center.add(*t.HomeOffset)
+			if at, index := f.mesh.project(home); index < 0 || home.dist(at) > .001 || t.HomeOffset.dist(point{}) > 7 {
+				return fmt.Errorf("invalid instructor home at %s", id)
+			}
+		}
 		for i := range t.Shifts {
 			w := &t.Shifts[i]
 			site := w.Site
@@ -104,11 +111,14 @@ func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
 
 // Build at most one static route per settlement and watch, leaving the
 // actual merchant and quest interaction targets untouched.
-func (w *roundShift) prepare(m navMesh, center point) {
+func (w *roundShift) prepare(m navMesh, center point, offset *point) {
 	if w.route != nil {
 		return
 	}
-	home, _ := m.project(center.add(point{-2, 1.08}))
+	if offset == nil {
+		offset = &point{-2, 1.08}
+	}
+	home, _ := m.project(center.add(*offset))
 	w.route = append([]point{home}, m.route(home, w.stop.point)...)
 	for i := 1; i < len(w.route); i++ {
 		w.length += w.route[i-1].dist(w.route[i])
@@ -141,7 +151,7 @@ func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
 		watch = j.Pending - 1
 	}
 	w := &town.Shifts[watch]
-	w.prepare(f.mesh, f.almanac.Places[r.Place].center)
+	w.prepare(f.mesh, f.almanac.Places[r.Place].center, town.HomeOffset)
 	v := &roundView{
 		Name: town.Guide, Stop: w.stop.Name, Watch: watch, Trade: w.Trade,
 		Tip: w.Tip, Training: b.Training, Prize: f.material(w.Item).Name,

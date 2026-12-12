@@ -7,6 +7,7 @@ const BRASS := Color("cc9550")
 const HARVEST := ["herbs", "apple", "redcap", "apiary"]
 const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
+var career := ""
 var focus := Vector3.ZERO
 var weight := 0.
 var spine := Vector3.ZERO
@@ -18,6 +19,9 @@ var turn := 0.
 var grip := 0.
 var opening := 0.
 var pick := 0.
+var _carry := Vector3.ZERO
+var _appraise := Vector3.ZERO
+var _guide := Vector3.ZERO
 var _tool := MeshInstance3D.new()
 var _marks: MeshInstance3D
 var _stand := MeshInstance3D.new()
@@ -172,14 +176,16 @@ func line_after_pose(footing: Callable) -> void:
 				raised_tip = Vector3(.236, 1.167, .899)
 			var arc := sin(_stroke * PI)
 			var mark := target + hold.normalized() * tip.length()
-			var palm := high.lerp(mark, _stroke) + Vector3(.024, .085, .047) * arc
+			var palm := (high + _carry).lerp(mark, _stroke) + Vector3(.024, .085, .047) * arc
 			_ik.reach(_ik.right, palm, blend)
-			var end := raised_tip.lerp(target, _stroke) + Vector3(.016, .064, .341) * arc
+			var end := (
+				(raised_tip + _carry * 1.47).lerp(target, _stroke) + Vector3(.016, .064, .341) * arc
+			)
 			_ik.strike(_tool, tip, end, blend)
 			if deep:
 				_ik.brace(_tool, Vector3(0., 0., -.117), blend)
 			else:
-				_ik.reach(_ik.left, at + Vector3(-.246, .81, -.087), blend)
+				_ik.reach(_ik.left, at + Vector3(-.246, .81, -.087) + _guide, blend)
 		"cook", "alchemy":
 			var brew := _mode == "alchemy"
 			var a := TAU * _elapsed * (1.28 if not brew else -.84)
@@ -188,7 +194,7 @@ func line_after_pose(footing: Callable) -> void:
 			tip += Vector3(-.06, .154, -.069) * draw if brew else Vector3(0., .039, 0.) * draw
 			_ik.reach(_ik.right, tip + Vector3(.02, .347, -.024), blend)
 			_ik.strike(_tool, Vector3(0, 0, -.35), tip, blend)
-			_ik.reach(_ik.left, at + Vector3(-.273, .816, 0), blend)
+			_ik.reach(_ik.left, at + Vector3(-.273, .816, 0) + _guide * .49, blend)
 		"fish":
 			_cast(blend)
 		"weave", "stitch", "leather", "inscribe":
@@ -212,13 +218,14 @@ func line_after_pose(footing: Callable) -> void:
 				var weigh := sin((_elapsed - .88) * 4.15)
 				var sample := (
 					Vector3(-.172, 1.204, .437)
+					+ _appraise
 					+ Vector3(.054 + .043 * weigh, .068 * weigh, -.014) * cradle
 				)
 				_ik.reach(_ik.left, sample, blend * inspect)
 				# Longer channels let the free hand brush the find clean.
 				# This continues while waiting for the server's result.
 				var brush := Vector3(.146 + .024 * weigh, .04 * cos(_elapsed * 4.15), .055 * weigh)
-				_ik.reach(_ik.right, sample + brush, blend * cradle)
+				_ik.reach(_ik.right, sample + brush + _guide, blend * cradle)
 	if _stand.visible:
 		_marks.visible = blend > .96
 		if _marks.visible:
@@ -264,7 +271,7 @@ func _fine_work(at: Vector3, blend: float) -> void:
 	var palm := goal + handle.normalized() * tip.length()
 	_ik.reach(_ik.right, palm, blend)
 	_ik.strike(_tool, tip, goal, blend)
-	_ik.reach(_ik.left, at + support, blend)
+	_ik.reach(_ik.left, at + support + _guide * .44, blend)
 
 
 func _pull() -> float:
@@ -281,7 +288,7 @@ func _cast(blend: float) -> void:
 	var release := smoothstep(.14, .44, _elapsed)
 	var reel := smoothstep(.67, 1.02, _elapsed)
 	var angle := -1.02 * (1. - release) + .028 - .56 * reel
-	_ik.reach(_ik.right, Vector3(.119, 1.104 + .16 * reel, .492), blend)
+	_ik.reach(_ik.right, Vector3(.119, 1.104 + .16 * reel, .492) + _carry, blend)
 	var end := Vector3(0., -.27, 1.53)
 	var axis := Vector3(0, 0, 1).rotated(Vector3.RIGHT, angle)
 	var target := _ik.rig.to_local(_tool.global_position) + axis
@@ -345,6 +352,7 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	grip = 0.
 	opening = .26
 	pick = 0.
+	_stroke = 0.
 	match _mode:
 		"mine", "forge", "craft", "plant":
 			# Slow lift, brief acceleration into contact and a smaller rebound.
@@ -441,7 +449,108 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 				spine = spine.lerp(Vector3(.084, .165 + .065 * sin(t * 4.15), .018), rise)
 				hips = hips.lerp(Vector3(-.021, -.063, .016), rise)
 				look = lerpf(look, .463 - .09 * sin((t - .88) * 4.15), rise)
+	_technique(t)
 	return true
+
+
+# Shift around the task, never move the bench, the impact point or the
+# harvesting hand. The elbow poles and free-hand paths then drive the arm solve.
+func _technique(t: float) -> void:
+	var load := _stroke
+	if _mode in HARVEST:
+		load = pick
+	elif _mode == "fish":
+		load = smoothstep(.14, .44, t) * (1. - smoothstep(.62, 1.02, t))
+	elif _mode == "leather":
+		load = _stamp()
+	elif _mode == "stitch":
+		load = 1. - _pull()
+	elif _mode in ["cook", "alchemy", "weave", "inscribe"]:
+		var rate := 1.28 if _mode == "cook" else .84 if _mode == "alchemy" else .873
+		load = .5 - .5 * cos(TAU * rate * t)
+	var lift := 1. - load
+	var back := smoothstep(.39, .94, t) * lift
+	var swing := 1. - 2. * load
+	_carry = Vector3.ZERO
+	_appraise = Vector3.ZERO
+	_guide = Vector3.ZERO
+	_ik.elbow = Vector2.ZERO
+	match career:
+		"Mill Warden":
+			# Plant on the left hip. The other arm stays low and braced.
+			hips += Vector3(-.065, -.048, .031) * (.44 + .56 * load)
+			spine.z += .124 * load
+			_ik.elbow = Vector2(.29, -.39)
+			_guide = Vector3(-.067, .018, -.066) * lift
+			_appraise = Vector3(-.072, -.084, .015)
+		"Stonebreaker":
+			# Compress then drive with both shoulders, elbows flared.
+			hips += Vector3(.019 * swing, -.096 + .032 * load, .045)
+			spine.x += .143 * lift
+			_ik.elbow = Vector2(.62, .56)
+			_carry = Vector3(.073, -.082, -.048)
+			_appraise = Vector3(.022, -.139, .029)
+			_guide = Vector3(-.066, .086, -.01) * back
+		"Pine Hunter":
+			# Offset the hips and sight down the working arm.
+			hips += Vector3(.088 * lift, -.045, .024)
+			spine += Vector3(.092 * lift, -.18 * lift, -.142 * lift)
+			look += .091 * swing
+			_ik.elbow = Vector2(-.31, .36 * swing)
+			_carry = Vector3(.087, -.057, .013)
+			_appraise = Vector3(.065, .036, .027)
+		"Frostblade":
+			# Narrow arc, crossing from one hip to the other on release.
+			hips.x += .084 * swing
+			spine.y -= .23 * swing
+			_ik.elbow = Vector2(-.46, -.35)
+			_guide = Vector3(-.04, .059, -.101) * lift
+			_carry = Vector3(-.055, -.036, .063)
+			_appraise = Vector3(.073, -.077, -.039)
+		"Springkeeper":
+			# Cushion contact and lift the sample between open palms.
+			spine.z -= .136 * swing
+			hips.y -= .059 * load
+			look -= .12 * back
+			_ik.elbow = Vector2(.11, .52 * lift)
+			_guide = Vector3(-.058, -.039, -.013) * back
+			_appraise = Vector3(.041, .069, -.057)
+			opening += .16 * lift
+		"Fen Druid":
+			# Settle over the work, drawing the sample low and wide.
+			hips += Vector3(-.085 * lift, -.089, .059)
+			spine += Vector3(.144 * lift, .158 * swing, .123 * lift)
+			_ik.elbow = Vector2(.29, .49)
+			_carry = Vector3(.002, -.11, .073)
+			_appraise = Vector3(-.121, -.143, .011)
+			_guide = Vector3(.049, .041, .043) * lift
+		"Field Alchemist":
+			# Bring the piece to eye level for a closer examination.
+			spine.z += .186 * lift
+			spine.x += .126 * load
+			hips.z += .047
+			look -= .227 * back
+			_appraise = Vector3(.089, .144, -.069)
+			_guide = Vector3(-.008, .097, -.071) * back
+			_ik.elbow = Vector2(-.24, .26)
+		"Ember Mage":
+			# Fan the free arm clear on the backswing.
+			hips.x -= .057 * swing
+			spine.y += .219 * lift
+			spine.z -= .093 * load
+			_ik.elbow = Vector2(.24, .72 * lift)
+			_guide = Vector3(-.13, .158, -.072) * lift
+			_appraise = Vector3(-.081, .057, -.025)
+			_carry = Vector3(.069, .051, -.044)
+		"Dusk Knight":
+			# Keep the shoulders square, draw the tool back on a high guard.
+			hips += Vector3(-.052 * lift, -.024 * load, .029)
+			spine.y *= .45
+			spine.x -= .088 * lift
+			_ik.elbow = Vector2(.43 * swing, -.26)
+			_carry = Vector3(-.018, .114, -.041)
+			_guide = Vector3(.041, .049, -.11) * lift
+			_appraise = Vector3(.056, -.058, -.105)
 
 
 # An octagonal lathe with tapered ferrules. Models are shared across actors.

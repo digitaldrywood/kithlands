@@ -49,13 +49,16 @@ static func advance(
 	if side < 0:
 		a.cue.visible = met and mark >= 0 and watch == int(c.begin if mark == 0 else c.end)
 		if a.cue.visible:
-			a.cue.text = c.hosts[0] + "   ·   L" if mark == 0 else "Keepsake   ·   L"
+			a.cue.text = c.hosts[0] + "  ·  Talk" if mark == 0 else "Keepsake"
 	a.pin.visible = mark < 0
 	if mark < 0:
 		var tint := Color(c.choices[-mark - 1].tint)
 		a.pin.material_override.albedo_color = tint
 		a.pin.material_override.emission = tint
+	a.exchange = false
 	var festival := preload("res://guest_watch.gd").tend(a, report, t, watch)
+	if side < 0 and a.cue.visible and a.cue.is_inside_tree():
+		preload("res://field_sign.gd").instructor(a.cue, a.cue.get_viewport().get_camera_3d())
 	var weather: String = report.get("weather", "")
 	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
 	var act: String = "pass" if festival else c.hours[watch].act

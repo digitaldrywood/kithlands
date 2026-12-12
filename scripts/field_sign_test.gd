@@ -42,8 +42,17 @@ func _run() -> void:
 	instructor.position = Vector3(0., 1.5, 2.)
 	Sign.instructor(instructor, camera)
 	assert(instructor.visible and instructor.pixel_size < .007)
+	var cursor := camera.unproject_position(instructor.global_position)
+	var host := {"cue": instructor}
+	assert(Sign.resident_page([host], camera, cursor) == "circle")
+	host.exchange = true
+	assert(Sign.resident_page([host], camera, cursor) == "exchange")
+	var lesson := {"nameplate": instructor}
+	assert(Sign.resident_page([lesson], camera, cursor) == "mentor")
+	assert(Sign.resident_page([lesson], camera, cursor + Vector2.DOWN * 55) == "")
 	instructor.position.y = 4.
 	Sign.instructor(instructor, camera)
 	assert(not instructor.visible)
+	assert(Sign.resident_page([lesson], camera, cursor) == "")
 	print("Landmark captions clear actors and labels, instructor size and cropping passed")
 	quit()

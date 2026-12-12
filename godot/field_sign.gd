@@ -72,6 +72,28 @@ static func instructor(tag: Label3D, camera: Camera3D) -> void:
 	tag.visible = screen.grow(-7).encloses(Rect2(point - half, 2. * half))
 
 
+# Resolve the actual visible caption before nearby ground markers. Actor
+# bodies remain passable click targets when a conversation is unavailable.
+static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> String:
+	var page := ""
+	var nearest := INF
+	for person in people:
+		var tag: Label3D = person.get("nameplate", person.get("cue"))
+		if not tag or not tag.is_visible_in_tree() or camera.is_position_behind(tag.global_position):
+			continue
+		var center := camera.unproject_position(tag.global_position)
+		var delta := (center - cursor).abs()
+		if delta.y > 22. or delta.x > maxf(42., tag.text.length() * 5.4):
+			continue
+		if delta.length_squared() >= nearest:
+			continue
+		nearest = delta.length_squared()
+		page = "mentor" if person.has("nameplate") else "circle"
+		if person.get("exchange", false):
+			page = "exchange"
+	return page
+
+
 func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool, areas: Array[Rect2] = []
 ) -> void:

@@ -35,6 +35,7 @@ var center := Vector3(-5, 0, 0)
 var lens := 1.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
+var work_pull := 0.0
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
@@ -289,6 +290,11 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
 		return
+	if not state.combat:
+		var page := Sign.resident_page(region.residents.locals, camera, mouse)
+		if page:
+			almanac.open(page)
+			return
 	var meeting := envoy.pick(camera, mouse, 46.0 / lens)
 	if meeting and not state.combat:
 		order(meeting)
@@ -696,8 +702,11 @@ func _process(dt: float) -> void:
 	if tactics.curtain.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
+	var working := 0.
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
+		if not shelf.settings.values.motion and not state.get("combat", false):
+			working = actor.bones.job.weight * (1. - smoothstep(.40, .63, lens))
 		center = (
 			center.lerp(actor.position, 1 - exp(-dt * 7.0))
 			if center.distance_to(actor.position) < 10
@@ -715,7 +724,12 @@ func _process(dt: float) -> void:
 	var floor_lens := .59 if hud.sheet.scale.x > 1.0 else .51
 	combat_pull = lerpf(combat_pull, 1.0 if fighting else 0.0, 1 - exp(-dt * 5.))
 	var view := lerpf(lens, maxf(lens, floor_lens), combat_pull)
+	# Leave room below the working hands for the skill bar. Looking down
+	# over the bench also clears foreground workers at close zoom.
+	work_pull = lerpf(work_pull, working, 1. - exp(-dt * 7.))
+	view = lerpf(view, maxf(view, .47), work_pull)
 	var close := 1.0 - smoothstep(0.315, 0.73, view)
+	close *= 1. - .53 * work_pull
 	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not shelf.settings.values.motion):
 		optics.dof_blur_far_enabled = view < 0.4 and not shelf.settings.values.motion
 	# Share the close frame with a nearby opponent without turning the compass.

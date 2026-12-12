@@ -254,7 +254,7 @@ func _next_note() -> void:
 	_update()
 
 
-func open() -> void:
+func open(section := "") -> void:
 	if sky.is_empty():
 		return
 	archive = sky.place
@@ -267,6 +267,10 @@ func open() -> void:
 		sky.place if not teaching and not due and sky.get("work", {}).get("command", "") else ""
 	)
 	talking = not teaching and not craft.town and sky.get("gather", false) and mark >= 0
+	if section:
+		teaching = section == "mentor" and sky.has("instructor")
+		talking = section == "circle" and sky.get("gather", false)
+		craft.town = sky.place if section == "exchange" and sky.get("work", {}).get("command") else ""
 	_update()
 	show()
 

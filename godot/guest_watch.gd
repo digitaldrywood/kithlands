@@ -41,11 +41,8 @@ static func tend(a: Dictionary, report: Dictionary, clock: float, watch: int) ->
 			and not report.get("work", {}).get("command", "").is_empty()
 		)
 		if invite and not a.cue.visible:
-			a.cue.text = (
-				"Sky   ·   Exchange"
-				if DisplayServer.is_touchscreen_available()
-				else "Exchange   ·   L"
-			)
+			a.exchange = true
+			a.cue.text = "Exchange"
 			a.cue.visible = true
 		if open and not a.has("sign"):
 			var pick := -int(report.get("mementos", {}).get(a.custom.source, 0)) - 1

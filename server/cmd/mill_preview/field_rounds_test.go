@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"path/filepath"
 	"testing"
 )
@@ -152,5 +153,32 @@ func BenchmarkRoundView(b *testing.B) {
 		f.Elapsed += .1
 		r.Minute = 480 + int(f.Elapsed)%420
 		f.reportRound(&r, true)
+	}
+}
+
+func TestMillInstructorClearance(t *testing.T) {
+	f := fresh(t)
+	camp, bench := f.place("camp").point, f.place("bench").point
+	f.warp(camp)
+	for i, watch := range f.almanac.Watches {
+		f.skyAction(watch.Name)
+		v := f.skyReport().Instructor
+		shift := f.almanac.rounds.Towns["vale"].Shifts[i]
+		home := shift.position(0)
+		if v == nil || !v.Can || camp.dist(home) > 5 || !f.mesh.clear(camp, home) {
+			t.Fatalf("watch %d lost line of sight or access from camp: %+v", i, v)
+		}
+		for step := 0.; step < shift.length; step += .1 {
+			if shift.position(step).dist(bench) < 2.8 {
+				t.Fatalf("watch %d crosses the workbench at %.1f", i, step)
+			}
+		}
+		for n := range 16 {
+			speed, side := math.Sincos(float64(n) * math.Pi / 8)
+			at := home.add(point{speed, side}.mul(2.3))
+			if !f.mesh.clear(at, home) {
+				t.Fatalf("watch %d obstructed from %+v", i, at)
+			}
+		}
 	}
 }

@@ -3,6 +3,7 @@ extends RefCounted
 ## scale must not skew the triangles or move the tool through the fingers.
 const RIGHT := Vector3(.024, -.323, .132)
 const LEFT := Vector3(-.024, -.323, .132)
+var elbow := Vector2.ZERO
 var rig: Node3D
 var right: Node3D
 var left: Node3D
@@ -39,7 +40,11 @@ func reach(wrist: Node3D, where: Vector3, amount: float) -> void:
 	var b := palm.length()
 	var c := clampf(span.length(), absf(a - b) + .002, a + b - .002)
 	var axis := span.normalized()
+	# Keep the endpoint locked while rotating the elbow around the reach axis.
 	var bend := Vector3(.5 if wrist == right else -.5, -.55, -.72).slide(axis).normalized()
+	var roll := elbow.x if wrist == right else -elbow.y
+	if roll != 0. and axis.is_normalized():
+		bend = bend.rotated(axis, roll)
 	var along := (a * a - b * b + c * c) / (2. * c)
 	var joint := root + axis * along + bend * sqrt(maxf(0., a * a - along * along))
 	_aim(upper, wrist.position, joint, amount)

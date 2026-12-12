@@ -1,7 +1,7 @@
 {
  "speed": 2.25, "pause": 15, "training": 2,
  "towns": {
-  "vale":{"guide":"Pip Hazelnut","shifts":[
+  "vale":{"guide":"Pip Hazelnut","home_offset":{"x":-4.5,"z":0.22},"shifts":[
    {"site":"market","trade":"Farming","item":"compost","tip":"Bram stacks spring apples upside down. Find the bruises before a whole basket turns."},
    {"site":"smith","trade":"Blacksmithing","item":"wedge","tip":"Watch the cold edge of the iron. Draw the tongs away when the last blue line reaches your chalk mark."},
    {"site":"distillery","trade":"Herbalism","item":"blotter","tip":"Juniper keeps two books. Press a wild leaf in the first and sketch its colour before it fades in the second."},

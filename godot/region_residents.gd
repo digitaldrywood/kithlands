@@ -479,9 +479,9 @@ func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
 	if not rig.visible:
 		return
 	var tag: Label3D = entry.nameplate
-	tag.visible = guide.active or (distance < 14. and guide.result == 0)
+	tag.visible = guide.active or (distance < (32. if guide.can else 14.) and guide.result == 0)
 	if tag.visible:
-		tag.text = guide.name + ("  ·  L" if guide.can else "")
+		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
 		preload("res://field_sign.gd").instructor(tag, get_viewport().get_camera_3d())
 	var change := at - rig.position
 	var moving := change.length() > .025 and change.length() < 3.

@@ -9,6 +9,7 @@ var career := "":
 	set(value):
 		if career != value:
 			career = value
+			job.career = value
 			_style = _stance_for(value)
 
 var robed := false:

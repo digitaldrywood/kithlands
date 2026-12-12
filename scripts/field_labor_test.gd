@@ -24,6 +24,7 @@ var failed := 0
 var checks := 0
 var all: Array[Node3D] = []
 var proof := ""
+var movements := {}
 
 
 func _initialize() -> void:
@@ -34,7 +35,7 @@ func _check(ok: bool, actor: Node3D, kind: String, reason: String) -> void:
 	checks += 1
 	if not ok:
 		failed += 1
-		push_error("%s %s: %s" % [actor.kind, kind, reason])
+		push_error("%s %s: %s" % [actor.kind + "/" + actor.bones.career, kind, reason])
 
 
 func _scene() -> void:
@@ -58,8 +59,8 @@ func _scene() -> void:
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 11.6
-	cam.position = Vector3(0, 13, 13)
+	cam.size = 8.4
+	cam.position = Vector3(0, 8.9, 13)
 	cam.look_at(Vector3(0, .84, .52))
 
 
@@ -74,24 +75,77 @@ func _run() -> void:
 			{
 				"id": str(i),
 				"hero_id": RACES[i],
-				"x": 4.6 * (i % 3 - 1),
-				"z": 4.83 * (floori(i / 3.) - 1)
+				"x": 3.91 * (i % 3 - 1),
+				"z": 4.31 * (floori(i / 3.) - 1)
 			},
 			false
 		)
 		actor.set_process(false)
+		actor.ring.hide()
 		actor.rotation.y = -.89
 		all.append(actor)
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(
+			ProjectSettings.globalize_path("res://../shared/field_roster.json")
+		)
+	)
+	var heroes := {}
+	var careers := {}
+	for hero in roster:
+		hero.starter_armor = hero.get("starter_armor", hero.armor_type)
+		heroes[hero.id] = hero
+		careers[hero.trait] = hero
+	for index in 3:
+		for actor in all:
+			var career: Dictionary = careers[heroes[RACES[int(actor.actor_id)]].paths[index]]
+			actor.attire.refresh([], career.role, career.title, career)
+			actor.bones.career = actor.attire._title
+			actor.bones.robed = actor.attire._armor == "Cloth"
+			_check(actor.bones.job.career == career.title, actor, "work", "lost career")
+		await _review(index)
+	var separation := INF
+	for kind in WORK:
+		var poses: Dictionary = movements[kind]
+		_check(poses.size() == 9, all[0], kind, "missing career")
+		for a in poses:
+			for b in poses:
+				if a >= b:
+					continue
+				var delta := 0.
+				for i in poses[a].size():
+					delta = maxf(delta, poses[a][i].distance_to(poses[b][i]))
+				separation = minf(separation, delta)
+				_check(delta > .034, all[0], kind, a + " and " + b + " too similar")
+	print("Closest peak elbow separation (rig mm): ", separation * 1000.)
+	print("Labor rig checks: ", checks, " failures: ", failed)
+	quit(int(failed != 0))
+
+
+func _review(index: int) -> void:
 	for kind in WORK:
 		for actor in all:
 			var job = actor.bones.job
+			movements.get_or_add(kind, {}).get_or_add(job.career, [])
 			job.begin(kind, actor.to_global(Vector3(0, 0, 3)), 1.5, true)
 			_check(not job.advance(.12, false, true, false), actor, kind, "covered action")
 		for i in 22:
 			for actor in all:
 				actor.bones.job.advance(.05, false, false, false)
-				actor.bones.animate(.05, 0., 0., true, false, false)
+				actor.bones.animate(.05, 0., 0., true, actor.attire.casting, false)
+				actor.attire.relics.animate(.05, 0., 0., 0., true, actor.bones.flourish)
 			await process_frame
+			if i in [4, 10, 19]:
+				for a in all:
+					var job = a.bones.job
+					var samples: Array = movements[kind][job.career]
+					if samples.size() < 6:
+						for wrist in [job._ik.left, job._ik.right]:
+							samples.append(a.rig.to_local(wrist.global_position))
+			if proof != "" and ((i == 4 and kind == "forge") or (i == 19 and kind == "herbs")):
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png(
+					proof + "-" + str(index) + "-" + kind + "-lift.png"
+				)
 			if i >= 4 and kind in ["mine", "plant"]:
 				for actor in all:
 					var work = actor.bones.job
@@ -113,7 +167,9 @@ func _run() -> void:
 					_contact(actor, kind)
 				if proof != "":
 					await RenderingServer.frame_post_draw
-					root.get_texture().get_image().save_png(proof + "-" + kind + ".png")
+					root.get_texture().get_image().save_png(
+						proof + "-" + str(index) + "-" + kind + ".png"
+					)
 		for actor in all:
 			var job = actor.bones.job
 			job.advance(.32, false, false, true)
@@ -123,8 +179,6 @@ func _run() -> void:
 				kind,
 				"cancelled"
 			)
-	print("Labor rig checks: ", checks, " failures: ", failed)
-	quit(int(failed != 0))
 
 
 func _contact(actor: Node3D, kind: String) -> void:
