@@ -112,6 +112,8 @@ var harvest: Dictionary = {}
 var library: Dictionary = {}
 var materials: Dictionary = {}
 var batches: Dictionary = {}
+const BRIDGE_LIGHTS := preload("res://bridge_lights.gd")
+var bridge_lights: BRIDGE_LIGHTS
 var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
@@ -466,6 +468,7 @@ func _stream_homeland(point: Vector3) -> void:
 		millwheels.clear()
 		renewal = null
 		_season = -1
+		bridge_lights = null
 		_landscape_root.queue_free()
 		_landscape_root = null
 		_sky.motes.visible = true
@@ -510,6 +513,8 @@ func follow(point: Vector3) -> void:
 		if is_instance_valid(_workshop):
 			_workshop.follow(point)
 		_sky.motes.visible = not indoors()
+	if bridge_lights:
+		bridge_lights.follow(point, indoors(), get_process_delta_time())
 
 	var t := Time.get_ticks_msec() * 0.001
 	for wheel in millwheels:

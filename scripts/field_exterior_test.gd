@@ -1,6 +1,7 @@
 extends SceneTree
 ## Use the same isolated init frame as field_terrain_test.gd.
 const REGION := preload("res://region.gd")
+const BRIDGE := preload("res://bridge_lights.gd")
 var failed := false
 
 
@@ -30,6 +31,7 @@ func _run() -> void:
 	sky.setup(region, camera, true)
 	region.setup(world, sky)
 	region.residents.configure(world)
+	_check_layers(region.footing)
 	var materials := region.materials
 	for kind in ["Rock", "Wood", "Deck", "Flag2", "Paving"]:
 		var exposed: ShaderMaterial = materials["Exterior" + kind]
@@ -52,6 +54,8 @@ func _run() -> void:
 			var active: Node3D = region._landscape_root
 			var lights := active.get_node_or_null("BridgeLights") as MultiMeshInstance3D
 			_check(lights != null and lights.multimesh.instance_count > 0, id + " lamps")
+			_check(region.bridge_lights == lights, id + " detached lamps")
+			_check_lamps(region.bridge_lights)
 			var crossing := false
 			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
 				if mesh.material_override == materials.LitSpan:
@@ -59,6 +63,7 @@ func _run() -> void:
 					break
 			_check(crossing, id + " span material missing")
 		elif id == "vara":
+			_check(region.bridge_lights == null, "Lamps retained after departure")
 			_check(map == null, "Glasshouse map retained after departure")
 		packet.place = id
 		var front: String = {"fenn": "Swell", "rook": "Ash", "vara": "Snow"}.get(id, "Storm")
@@ -98,3 +103,48 @@ func _run() -> void:
 	if not failed:
 		print("27 roofs checked, interiors protected, district transitions and previews passed")
 	quit(int(failed))
+
+
+func _check_layers(ground: RefCounted) -> void:
+	const LAYER := preload("res://bridge_lights.gd").ACTOR_LAYER
+	for info in [{"id": "hero", "hero_id": "alden"}, {"id": "enemy", "kind": "goblin"}]:
+		var actor := preload("res://field_actor.gd").new()
+		actor.ground = ground
+		root.add_child(actor)
+		info.merge({"x": 0., "z": 0.})
+		actor.spawn(info, info.has("kind"))
+		var meshes := actor.rig.find_children("*", "MeshInstance3D", true, false)
+		_check(not meshes.is_empty(), "Missing actor")
+		for piece in meshes:
+			_check(piece.get_layer_mask_value(LAYER), "Unlit mesh " + str(piece.name))
+		for marker in [actor.shadow, actor.ring, actor.badge]:
+			_check(not marker.get_layer_mask_value(LAYER), "Marker receives lamp light")
+		actor.free()
+
+
+func _check_lamps(rig: BRIDGE) -> void:
+	_check(rig.sources.size() == rig.multimesh.instance_count, "Lamp source mismatch")
+	_check(rig.lamps.size() == mini(3, rig.sources.size()), "Light budget")
+	for source in rig.sources:
+		var at: Vector3 = source - Vector3.UP * .9
+		for tick in 24:
+			rig.follow(at, false, 1. / 60.)
+		var seen := []
+		for lamp in rig.lamps:
+			_check(not lamp.shadow_enabled and lamp.light_cull_mask == 1 << 18, "Lamp scope")
+			if lamp.visible:
+				_check(lamp.position in rig.sources and lamp.position not in seen, "Lamp drift")
+				seen.append(lamp.position)
+		_check(source in seen, "Nearest post missing")
+		rig.follow(at, true, .016)
+		for lamp in rig.lamps:
+			_check(not lamp.visible and lamp.light_energy == 0., "Indoor spill")
+		rig.follow(at, false, .016)
+		var first := rig.lamps.front() as OmniLight3D
+		var start := first.light_energy
+		rig.follow(at, false, .016)
+		_check(start > 0. and first.light_energy > start, "Lamp failed to fade in")
+	for tick in 12:
+		rig.follow(Vector3.ONE * 1000., false, .016)
+	for lamp in rig.lamps:
+		_check(not lamp.visible and lamp.light_energy == 0., "Distant spill")

@@ -164,7 +164,8 @@ static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D
 	var glow := ShaderMaterial.new()
 	glow.shader = preload("res://span_glow.gdshader")
 	glow.set_shader_parameter("pearl", pearl)
-	var haze := MultiMeshInstance3D.new()
+	var haze := preload("res://bridge_lights.gd").new()
+	haze.configure(lamps, pearl)
 	haze.name = "BridgeLights"
 	haze.multimesh = mesh
 	haze.material_override = glow
@@ -179,7 +180,8 @@ static func apply(region: Node3D, id: String, center: Vector2, batches: Dictiona
 		var pearl := id == "fenn"
 		var lamps := span_lights(batches, "NacreSpan" if pearl else "KilnSpan")
 		if not lamps.is_empty():
-			region._scenery(_haze(lamps, pearl))
+			region.bridge_lights = _haze(lamps, pearl)
+			region._scenery(region.bridge_lights)
 			# Keep these synthetic light anchors out of the mesh batcher.
 			batches = batches.duplicate()
 			batches[["NacreLamp" if pearl else "KilnLamp", 0]] = lamps

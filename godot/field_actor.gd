@@ -172,6 +172,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 func _field_detail() -> void:
 	var mobile := OS.has_feature("web") or OS.has_feature("mobile")
 	for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		piece.set_layer_mask_value(preload("res://bridge_lights.gd").ACTOR_LAYER, true)
 		piece.lod_bias = .78 if mobile else .56
 		if (
 			piece.name
@@ -275,6 +276,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		_observed = true
 		if _livery != info.get("livery", "") or _identity != info.kind:
 			_coat(info.get("livery", ""), info.kind)
+			if ground:
+				_field_detail()
 		_show_phase(info.get("phase", 1))
 		if _marked != (selected and visible):
 			_marked = selected and visible

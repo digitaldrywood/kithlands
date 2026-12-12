@@ -87,11 +87,13 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
+		crossing = "crossing=1" in flags
 		laps = 8 if "travel=1" in flags else 0
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -133,6 +135,9 @@ func _tour() -> void:
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
 		if benchmark:
+			if crossing:
+				_at_rail(snapshot)
+				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
 			await _window(place, 3200)
 			game.hud.hide()
@@ -257,3 +262,35 @@ func _travel(laps: int) -> void:
 	print("PROFILE incomplete" if failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(failed))
+
+# Choose a real paired railing and frame the party leader beside one fitting.
+# Only the disconnected rendering rehearsal uses this local snapshot.
+func _at_rail(snapshot: Dictionary) -> void:
+	var lights: MultiMesh = game.region._landscape_root.get_node("BridgeLights").multimesh
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	var start := Vector3(lead.x, 0., lead.z)
+	var nearest := INF
+	var destination := start
+	for i in lights.instance_count:
+		var at := lights.get_instance_transform(i).origin
+		for j in range(i + 1, lights.instance_count):
+			var other := lights.get_instance_transform(j).origin
+			var delta := other - at
+			var width := 5.124 if snapshot.story.id == "fenn" else 5.668
+			if absf(Vector2(delta.x, delta.z).length() - width) > .01:
+				continue
+			var d := start.distance_squared_to(at)
+			if d < nearest:
+				nearest = d
+				destination = at.move_toward(other, 1.12)
+	if is_inf(nearest):
+		_failed = true
+		push_error("No paired bridge posts")
+		return
+	lead.x = destination.x
+	lead.z = destination.z
+	game.lens = .43
+	game.receive(snapshot)
+	game.center = game.actors[lead.id].goal
+	game.actors[lead.id].rotation.y = -.35
+	print("PROFILE rail ", snapshot.story.id, " ", game.center)

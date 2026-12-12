@@ -121,7 +121,8 @@ async function capture(dir) {
           .catch((err) => errors.push(err.message)),
       );
     });
-    await page.goto(origin + "/?benchmark=1");
+    const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
+    await page.goto(origin + "/?benchmark=1" + crossing);
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout: 120000,

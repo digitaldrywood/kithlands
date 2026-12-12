@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Reflected light on characters
+
+[Matched crossing captures and commands](proofs/expedition-lamplight-K39q6Y8r/README.md)
+compare both renderers with 0b1345de. Inspected all 16 frames in
+`client/tmp/field-comparison-a6nqjhoe/index.html`. The cutaway no longer
+leaves a lamp halo floating over the hero. Exterior, terrain and water
+checks passed. The clean browser package and locally signed Mac app were
+rebuilt with ports 19908 and 19909. The Mac founder rehearsal captured 14
+screens. Client validation passed with `npm test` (880 tests),
+`npm run build` and Prettier on the benchmark script.
+
 ## December 12 · Glasshouse and Ashfall lighting
 
 [Matched images, timings, techniques and commands](proofs/expedition-lights-g714VZux/README.md).
