@@ -104,13 +104,15 @@ class Garment(Part):
         if c == mail:
             self.groups[-1] = "ringmail"
 
-    def knit(self, rows, repeats, n=40):
-        self.loft(mail, rows, n)
+    def knit(self, rows, repeats, n=40, drape=None):
+        self.loft(mail, rows, n, drape)
         self.repeats = repeats
-        for x, y, z, w, d in rows:
+        for j, (x, y, z, w, d) in enumerate(rows):
             for i in range(n):
                 a = tau * i / n
                 p = (x + w * sin(a), y, z + d * cos(a))
+                if drape:
+                    p = drape(p, a, j)
                 self.chain[self.lookup[p, mail]] = (i / n, y)
 
     def occlusion(self):
@@ -374,6 +376,20 @@ def jerkin(o):
         )
 
 
+def mail_weight(p, a, j):
+    # Between the two shoulder straps rows of links hang lowest at the
+    # breastbone. Leave the UVs in the flat pattern so links follow the cloth.
+    x, y, z = p
+    tension = max(0, 1 - abs(y - 1.295) / 0.195)
+    drape = 0.048 * tension * cos(2 * a) ** 2 * cos(a) ** 4
+    skirt = max(0, 1 - abs(y - 0.735) / 0.177)
+    depth = 0.008 * skirt * cos(14 * a + 2 * y)
+    # The belt bunches up rings just over its upper edge.
+    depth += 0.011 * max(0, 1 - abs(y - 1.096) / 0.037) * (1 + 0.4 * sin(9 * a))
+    depth += tension * 0.004 * sin(11 * a + y * 12)
+    return (x + depth * sin(a), y - drape, z + depth * cos(a))
+
+
 def hauberk(o):
     o.knit(
         [
@@ -382,14 +398,18 @@ def hauberk(o):
             (0, 0.771, 0, 0.249, 0.194),
             (0, 0.885, 0, 0.232, 0.17),
             (0, 1.017, 0, 0.193, 0.151),
-            (0, 1.12, 0, 0.182, 0.145),
+            (0, 1.067, 0, 0.194, 0.151),
+            (0, 1.095, 0, 0.193, 0.15),
+            (0, 1.12, 0, 0.185, 0.145),
             (0, 1.214, 0, 0.207, 0.161),
+            (0, 1.289, 0, 0.226, 0.171),
             (0, 1.35, 0, 0.239, 0.181),
             (0, 1.44, 0, 0.247, 0.16),
             (0, 1.53, 0, 0.139, 0.126),
         ],
         13,
         64,
+        mail_weight,
     )
     rim(o, umber, 0.63, 0.254, 0.219, 0.011)
     o.loft(
@@ -633,8 +653,8 @@ def sleeve(kind, side, s):
                 (s * 0.055, -0.31, 0, 0.089, 0.086),
                 (s * 0.043, -0.178, 0, 0.093, 0.096),
                 (s * 0.021, -0.063, 0, 0.116, 0.119),
-                (0, 0.009, 0, 0.121, 0.122),
-                (0, 0.079, 0, 0.057, 0.065),
+                (s * 0.021, 0.009, 0, 0.103, 0.107),
+                (s * 0.028, 0.074, 0, 0.046, 0.057),
             ],
             7,
             32,

@@ -41,8 +41,10 @@ def cap(name, base, edge, size=1.0):
         ],
         32,
         lambda q, a, i: (
-            q[0] + 0.006 * sin(a * 9) * sin(a),
-            q[1] + sin(a) * 0.014,
+            # The rolled inner edge covers the sleeve through the entire
+            # swing. Widen only the collar side to preserve outer insignia.
+            q[0] + 0.006 * sin(a * 9) * sin(a) + 0.035 * min(0, sin(a)),
+            q[1] + sin(a) * 0.014 + max(0, i - 2) * 0.005,
             q[2] + 0.006 * sin(a * 9) * cos(a),
         ),
     )
@@ -203,23 +205,40 @@ for i in range(8):
 p = cap("DuskKnight", shade, silver, 1.16)
 crown(p, steel, "76608f")
 roundel(p, 0.084, 0.012, 0.179, "846ba8")
-p = cap("Stonebreaker", hide, brass, 1.16)
+# The overlapping shells form the entire shoulder. A second dome inside
+# would poke through the top plate and interrupt the forged facets.
+p = Part("Stonebreaker", (0, 0, 0))
 for j in range(3):
     y = 0.087 - j * 0.068
+    r = 0.226 - 0.014 * j
     p.loft(
-        [brass, steel, shade],
+        [brass, steel, shade, steel, brass, shade],
         [
-            (0.065, y + h, 0, w, w)
+            (0.045, y + h, 0, w, w * 0.94)
             for h, w in [
-                (-0.098, 0.193),
-                (-0.084, 0.194),
-                (-0.015, 0.165),
-                (0.038, 0.103),
+                (-0.098, r),
+                (-0.084, r),
+                (-0.047, r - 0.014),
+                (-0.014, r - 0.042),
+                (0.037, r - 0.098),
+                (0.045, r - 0.105),
+                (0.068, 0.048),
             ]
         ],
-        10,
+        16,
     )
-studs(p, gold, 0.193)
+    for i in range(1, 8, 2):
+        a = i * pi / 8
+        p.ball(
+            gold,
+            0.045 + (r - 0.005) * sin(a),
+            y - 0.068,
+            (r - 0.005) * cos(a) * 0.94,
+            0.009,
+            0.009,
+            0.009,
+            6,
+        )
 for p in parts:
     p.build()
 bpy.ops.export_scene.gltf(
