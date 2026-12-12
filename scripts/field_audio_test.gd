@@ -175,6 +175,28 @@ func run() -> void:
 	check(is_zero_approx(music.volume_db), "dialogue release")
 	check(is_equal_approx(climate.players.river.volume_db, -10.), "outdoor ambience")
 	check(fx.voices == 0, "movement and ambience cleanup")
+	snapshot.combat = true
+	var foe := {"id": "native", "kind": "bat", "model": "reef_mantis", "hp": 8,
+		"x": walker.x + 2., "z": walker.z, "aggro": 5, "cast": "mark"}
+	snapshot.enemies = [foe]
+	fx.observe(snapshot, "fenn", 0)
+	check(fx.sounds.has("clack") and fx.calls.native == "reef_mantis", "mantis warning")
+	var first: int = fx.last_play.get("clack", -1)
+	await create_timer(.21).timeout
+	fx.observe(snapshot, "fenn", 0)
+	check(fx.last_play.get("clack") == first, "one cue per warning")
+	foe.cast = ""
+	fx.observe(snapshot, "fenn", 0)
+	check(fx.windups.is_empty(), "interrupted cue reset")
+	foe.model = "kiln_newt"
+	foe.cast = "vent"
+	fx.observe(snapshot, "rook", 0)
+	check(fx.sounds.has("hiss"), "newt windup")
+	foe.cast = "pulse"
+	fx.observe(snapshot, "rook", 0)
+	check(fx.sounds.has("crackle"), "follow-up cue")
+	await create_timer(1.4).timeout
+	check(fx.voices == 0, "native cue cleanup")
 	climate.queue_free()
 	sky.motes.free()
 	sky.sun.free()

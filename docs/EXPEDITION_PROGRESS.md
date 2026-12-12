@@ -76,3 +76,9 @@ Run the Metal command above, then run the web profile and point `node client/e2e
 - Native `creatures-1797093286994.log` reached both recruitment rewards after the new encounters. It reported unreleased resources at exit. The earlier tour revealed an outdated material property on friendly envoys. Fixed in 56b15602 and checked with `godot --headless --path godot --script "$PWD/scripts/field_envoy_test.gd"`.
 - Chrome `hunt-1797093328563-fenn-Bubble_skip-2.png` shows the marked surge. `hunt-1797093328563-rook-Cooling_crust-2.png` showed the instruction covering the newt and the skill bar covering part of its follow-up burst. In `focus-1797093550346-rook-Cooling_crust-3.png` the instruction sits under the cast timer and the ring clears the action bar. Both runs started with a fresh founder, advanced via step commands and let the fight play out. The second pulse did no further damage outside its radius.
 - Logging rerun passed with `GOFLAGS=-timeout=25m make test` including 380.594 seconds for mill_preview. This run predates the new encounters. Run the integrated suite again.
+
+### Encounter checks
+
+The integrated `GOFLAGS=-timeout=25m make validate-data balance-sim test` passed on the habitat changes, including 455.950 seconds for mill_preview in `habitat-merged-1797093271.log`. The previous 27 creation journeys and 437-encounter campaign used separate disposable profiles. Recheck after equipment work. The later verbose Metal rerun at `ashrelease-1797093616989.log` completed both regions without reproducing the exit leak.
+
+The twelve field Foley sources were auditioned. The first shell cue had a rising whistle. The revised sample breaks up the timing into two clicks and irregular escaping bubbles. The equipment creak has less pitched resonance. The headless mixer verified per-cast suppression, interruptions, second pulses and voice cleanup. A source audition does not establish final mix balance.

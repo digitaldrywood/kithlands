@@ -68,3 +68,9 @@ Both field loads reported eight ready layers. The seven-track ZIP was
 bytes between the landmark and concerto builds. Other changes between
 builds include the expanded civilian rig. The total transfer includes
 the score when entering the field.
+
+### Warning sounds
+
+Run `uv run art/field_foley.py` to rebuild the twelve original equipment, movement and environmental effects, including the new creature warnings. A reef mantis snaps its shell twice as it marks the ground. Listen for escaping air before its rush. A kiln newt hisses at the start of the warning and crackles as it switches to a second burst around itself. Both creatures use the Effects bus and pan relative to the current leader. Moving out of the warning avoids damage without canceling the audible cue.
+
+The mixer tracks each creature’s previous cast so continuing snapshots stay silent. Silence or an interruption clears that cue. A first observation already inside a second attack can play the initial warning instead. The danger ring, party alert and cast timer remain authoritative for timing. Verify with `godot --headless --path godot --script "$PWD/scripts/field_audio_test.gd"`.

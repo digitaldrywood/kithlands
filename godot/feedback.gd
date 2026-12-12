@@ -57,6 +57,7 @@ var road := ""
 var garment := ""
 var decks := {}
 var calls := {}
+var windups := {}
 var footsteps := 0
 var leader_id := ""
 var last_point := Vector2.ZERO
@@ -120,8 +121,27 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 	calls.clear()
 	for member in data.party:
 		calls[member.id] = member.get("class_name", "")
+	var active := {}
 	for foe in data.enemies:
-		calls[foe.id] = foe.kind
+		var species: String = foe.get("model", "")
+		if species not in ["reef_mantis", "kiln_newt"]:
+			calls[foe.id] = foe.kind
+			continue
+		# Native creatures use a legacy combat kind for save compatibility.
+		# Give the warning its own voice even if the player evades the hit.
+		calls[foe.id] = species
+		var cast: String = foe.get("cast", "")
+		if not data.combat or not cast or foe.hp <= 0:
+			continue
+		active[foe.id] = cast
+		var prior: String = windups.get(foe.id, "")
+		if prior == cast:
+			continue
+		var at := Vector2(foe.x, foe.z)
+		if here.distance_squared_to(at) < 576.:
+			var cue_id := "clack" if species == "reef_mantis" else ("crackle" if prior else "hiss")
+			play_effect(cue_id, at, -2.)
+	windups = active
 	score.follow(data, here, zone, weather, indoors)
 	footfalls(hero.id, here, zone, hero, data.get("inventory", []))
 	var now := Time.get_ticks_msec()
