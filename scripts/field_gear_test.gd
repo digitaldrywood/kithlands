@@ -33,7 +33,8 @@ func geometry(part: String, item: Dictionary, grade: int) -> int:
 
 
 func _initialize() -> void:
-	var path := ProjectSettings.globalize_path("res://../shared/field_economy.json")
+	var root: String = get_script().resource_path.get_base_dir().get_base_dir()
+	var path := root.path_join("shared/field_economy.json")
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var rows: Array = library.equipment
 	check(not rows.is_empty(), "empty equipment table")

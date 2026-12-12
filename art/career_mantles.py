@@ -24,30 +24,87 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 def cap(name, base, edge, size=1.0):
+    """Cut the yoke to the armhole, then lay the binding along the same surface."""
     p = Part(name, (0, 0, 0))
-    # A pleated outer cap with a bound hem, tapering toward the collarbone.
+    metal = name in ("DuskKnight", "MillWarden")
+    hidework = name in ("PineHunter", "FenDruid", "FieldAlchemist", "Frostblade")
+    rows = [
+        (0.059, -0.083, 0.145, 0.157),
+        (0.059, -0.069, 0.146, 0.158),
+        (0.055, -0.018, 0.144, 0.158),
+        (0.044, 0.047, 0.123, 0.135),
+        (0.033, 0.097, 0.089, 0.094),
+        (0.018, 0.12, 0.03, 0.038),
+    ]
+
+    def pattern(a, j, outset=0):
+        x, y, w, d = rows[j]
+        f = j / 5
+        if metal:
+            # Fluted steel with a long outside point and short inner roll.
+            fold = 0.006 * max(0, cos(a * 8)) ** 3
+            drop = 0.043 * max(0, sin(a)) + 0.013 * cos(4 * a)
+        elif hidework:
+            # A raised triangular gusset where the leather is seamed.
+            fold = 0.004 * cos(6 * a)
+            drop = 0.026 * sin(a) + 0.014 * sin(3 * a - 0.4)
+        else:
+            # Bias folds twist as they run down from the pinned top.
+            fold = (0.013 - 0.010 * f) * cos(10 * a + 1.9 * f)
+            drop = 0.041 + 0.028 * sin(5 * a) + 0.012 * cos(10 * a)
+        fold += outset
+        return (
+            (x * size + (w * size + fold) * sin(a) + 0.035 * min(0, sin(a))),
+            y * size - (1 - f) * drop + max(0, j - 2) * 0.005,
+            (d * size + fold) * cos(a),
+        )
+
+    def strip(start, end, j, c, thickness, offset=0.002, count=32):
+        p.thread(
+            c,
+            [
+                pattern(start + (end - start) * i / count, j, offset)
+                for i in range(count + 1)
+            ],
+            thickness,
+            4,
+        )
+
     p.loft(
         [edge, base, base, base, base],
-        [
-            (x * size, y * size, 0, w * size, d * size)
-            for x, y, w, d in [
-                (0.059, -0.083, 0.145, 0.157),
-                (0.059, -0.069, 0.146, 0.158),
-                (0.055, -0.018, 0.144, 0.158),
-                (0.044, 0.047, 0.123, 0.135),
-                (0.033, 0.097, 0.089, 0.094),
-                (0.018, 0.12, 0.03, 0.038),
-            ]
-        ],
-        32,
-        lambda q, a, i: (
-            # The rolled inner edge covers the sleeve through the entire
-            # swing. Widen only the collar side to preserve outer insignia.
-            q[0] + 0.006 * sin(a * 9) * sin(a) + 0.035 * min(0, sin(a)),
-            q[1] + sin(a) * 0.014 + max(0, i - 2) * 0.005,
-            q[2] + 0.006 * sin(a * 9) * cos(a),
-        ),
+        [(x, y, 0, w, d) for x, y, w, d in rows],
+        48 if hidework else 64,
+        lambda q, a, j: pattern(a, j),
     )
+    if metal:
+        strip(-0.73, 3.87, 0, edge, 0.006, 0.004, 48)
+        strip(-0.73, 3.87, 1, shade, 0.004, 0.004, 48)
+        strip(-0.73, 3.87, 3, edge, 0.004, 0.005, 48)
+        for i in range(7):
+            a = (i - 1) * pi / 4
+            p.thread(
+                steel,
+                [pattern(a, j, 0.003) for j in (1, 2, 3, 4, 5)],
+                [0.003, 0.006, 0.005, 0.003, 0.001],
+                5,
+            )
+    elif hidework:
+        strip(-0.56, 3.7, 1, russet, 0.006, 0.003, 40)
+        for i in range(21):
+            a = (i - 2) * 0.185
+            strip(a, a + 0.095, 1, "c89a65", 0.0022, 0.009, 1)
+        for a in (-0.52, 0.54, 1.57, 2.62, 3.66):
+            p.thread(hide, [pattern(a, j, 0.004) for j in range(1, 6)], 0.005, 5)
+    else:
+        strip(-0.6, 3.7, 0, edge, 0.004, 0.004, 48)
+        for i in range(10):
+            a = i * pi / 5
+            p.thread(
+                edge,
+                [pattern(a - 0.19 * j / 5, j, 0.003) for j in range(5)],
+                [0.003, 0.003, 0.002, 0.001, 0.001],
+                4,
+            )
     return p
 
 
@@ -192,7 +249,7 @@ for i in range(6):
         p, 0.21 + i * 0.55, 0.082, -0.171 - 0.052 * (i % 2), "98c2ba", "f0e0c2", 0.055
     )
 roundel(p, 0.06, 0.004, 0.17, "529a97")
-p = cap("MillWarden", "3d5972", brass)
+p = cap("MillWarden", midnight, brass)
 studs(p, gold)
 roundel(p, 0.087, 0.012, 0.155, steel)
 for i in range(8):
@@ -240,6 +297,12 @@ for j in range(3):
             6,
         )
 for p in parts:
+    # Keep the arm socket and the sleeve clearance fixed. Draw in the
+    # outer edge and let it follow the slope of the upper arm.
+    for v in p.vertices:
+        outward = max(0, v.x - 0.075)
+        v.x -= outward * (0.23 if p.name == "Stonebreaker" else 0.18)
+        v.z -= outward * (0.32 if p.name == "Stonebreaker" else 0.23)
     p.build()
 bpy.ops.export_scene.gltf(
     filepath=str(OUT / "career_mantles.glb"),
