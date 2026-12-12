@@ -266,7 +266,10 @@ func _process(dt: float) -> void:
 		# Arrival interpolation can lag behind a completed gather event.
 		# Only actual departure from the server-side endpoint interrupts it.
 		var moved := goal.distance_squared_to(_work_origin) > .04
-		working = bones.job.advance(dt, gathering, covered, down or attack > 0. or moved)
+		# Keep the confirmed action queued while interpolation closes the last
+		# span. The work timer only runs once the displayed boots arrive.
+		var arrived := position.distance_squared_to(_work_origin) <= .0225
+		working = bones.job.advance(dt, gathering, covered, down or attack > 0. or moved, arrived)
 		if working and not down:
 			direction = bones.job.focus - position
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
@@ -292,11 +295,12 @@ func _process(dt: float) -> void:
 		return
 	_loss = move_toward(_loss, float(down), dt * 1.65)
 	bones.fallen = smoothstep(.04, .87, _loss)
+	bones.swing_clock = attack
 	bones.career = attire._title
 	bones.robed = attire._armor == "Cloth"
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	_drape.advance(dt, motion)
-	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34)
+	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
 	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
 	rig.position.y = .31 * smoothstep(.57, 1., _loss)
 	rig.rotation.x = .46 * sin(_loss * PI)

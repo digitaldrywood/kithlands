@@ -14,6 +14,8 @@ var free := Vector3.ZERO
 var look := 0.
 var turn := 0.
 var grip := 0.
+var opening := 0.
+var pick := 0.
 var _tool := MeshInstance3D.new()
 var _stand := MeshInstance3D.new()
 var _line: MeshInstance3D
@@ -91,13 +93,13 @@ func finish(kind: String, target: Vector3) -> void:
 		_tail = .10
 
 
-func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
+func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true) -> bool:
 	if cancel:
 		_tail = 0.
 		_pending = false
 	if not menu:
 		_pending = false
-	var active := not cancel and (channel or (_tail > 0. and not _pending))
+	var active := not cancel and arrived and (channel or (_tail > 0. and not _pending))
 	if active:
 		_tail = maxf(0., _tail - dt)
 		_elapsed += dt
@@ -113,6 +115,8 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
 	_tool.scale = Vector3.ONE * maxf(.001, smoothstep(.08, .53, weight))
 	turn = 0.
 	grip = 0.
+	opening = .26
+	pick = 0.
 	match _mode:
 		"mine", "forge", "craft":
 			# Slow lift, brief acceleration into contact and a smaller rebound.
@@ -152,15 +156,18 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
 			turn = -.34
 			_tool.rotation.x = 1. - .15 * pull
 		_:
-			# Squat, brace, pick and draw the hand back to the chest.
+			# Let the articulated left hand open over the plant, close on
+			# contact and bring it up. The right arm braces against the knee.
 			var reach := smoothstep(.06, .45, t) * (1. - smoothstep(.51, .94, t))
-			spine = Vector3(.48 + .43 * reach, -.08 - .22 * reach, .09 * reach)
-			hips = Vector3(-.049, -.213 - .22 * reach, -.119)
-			lead = Vector3(-.76 - .17 * reach, -1.13 + .89 * reach, .14 - .08 * reach)
-			free = Vector3(-.43 - .19 * reach, -.44, .28)
-			look = .45
-			turn = -.13 * reach
-			grip = -.18 * reach
+			pick = reach
+			var gather := smoothstep(.40, .55, t) * (1. - smoothstep(.76, .97, t))
+			opening = .45 + .51 * reach - .83 * gather
+			spine = Vector3(.39 + .54 * reach, .11 + .36 * reach, .16 * reach)
+			hips = Vector3(.033 - .042 * reach, -.174 - .28 * reach, -.106)
+			lead = Vector3(-.36 - .11 * reach, -.32, .31)
+			free = Vector3(-.66 - .56 * reach, -1.22 + 1.13 * reach, .13 - .24 * reach)
+			look = .33 + .17 * reach
+			turn = .32 * reach
 	return true
 
 

@@ -2,6 +2,8 @@ extends Skeleton3D
 ## Field characters only. Keep the imported scene's pivot hierarchy intact for
 ## attire. Bone attachments supply the evaluated rigid-part transforms, while
 ## boots use two-point skinning around the ankle so the sole can remain flat.
+# Includes the residual gait fade after the second sole lands.
+const SETTLE_TIME := .68
 const SIDES := ["L", "R"]
 var career := "":
 	set(value):
@@ -24,6 +26,8 @@ var footing := Callable()
 var job := preload("res://field_labor.gd").new()
 var charge := 0.
 var fallen := 0.
+var swing_clock := 0.
+var flourish := 0.
 var _style := Stance.new()
 var _trail := Vector3.ZERO
 var _bank := 0.
@@ -34,6 +38,12 @@ var _pivot_step := 1.
 var _pivot_side := 1.
 var _pivot_angle := 0.
 var _pivot_weight := 0.
+var _stopping := 1.
+var _flight := false
+var _landing_leg := 0
+var _plant := 0.
+var _step_side := 1.
+var _step_length := 0.
 var _last_hit := 0.0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
@@ -283,6 +293,8 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"pivot": Vector3.ZERO,
 			"grade": Vector2.ZERO,
 			"release": Vector3.ZERO,
+			"last_goal": Vector3.ZERO,
+			"landing": Vector3.ZERO,
 			"touch": 0.0,
 			"support": 0.5
 		}
@@ -348,6 +360,8 @@ func _pace(dt: float, motion: float) -> void:
 	if not _moved:
 		delta = Vector3.BACK * motion * dt * 2.15
 	var target := delta / maxf(dt, .001)
+	if not _swimmer and _moved:
+		_settle(target, dt, yaw)
 	_brake = lerpf(_brake, clampf(_velocity.z - target.z, -1., 2.8), 1. - exp(-dt * 7.))
 	_velocity = _velocity.lerp(target, 1 - exp(-dt * 13))
 	var speed := _velocity.length()
@@ -359,6 +373,24 @@ func _pace(dt: float, motion: float) -> void:
 	_contact = lerpf(0.5, 0.27, _run)
 	_stride = lerpf(0.54, 0.71, _run) / (_contact * _style.cadence)
 	_phase = fposmod(_phase + minf(delta.length() / _stride, 0.23), 1.0)
+
+
+# A stopped root no longer advances the gait clock. Let the high boot
+# complete its step first, then pick up the supporting foot and place it
+# under the hips. Simply fading stride amplitude dragged both soles sideways.
+func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
+	var walking := velocity.length_squared() > .001
+	if walking or absf(yaw) > .18 or fallen > .0:
+		_stopping = 1.
+	elif _flight and _move > .36:
+		_stopping = 0.
+		_landing_leg = 0 if _legs[0].last_goal.y > _legs[1].last_goal.y else 1
+		for leg in _legs:
+			leg.landing = leg.last_goal
+			leg.fixed = false
+			leg.release = Vector3.ZERO
+	_stopping += dt
+	_flight = walking
 
 
 func _foot_target(leg: Dictionary, index: int) -> Vector3:
@@ -376,25 +408,37 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	var lateral := _direction.x * reach
 	if lateral * leg.hip.x < 0.:
 		reach *= 1. - .58 * absf(_direction.x)
-	var p := Vector3(leg.hip.x, 0.114, 0.018) + _direction * reach * _move
+	var pace := 0. if _stopping < SETTLE_TIME else _move
+	var p := Vector3(leg.hip.x, 0.114, 0.018) + _direction * reach * pace
 	# Stagger the planted feet to support the torso turn; the IK still
 	# anchors the stance foot at speed and places both soles on the ground.
 	var side := -1.0 if index == 0 else 1.0
-	p.z -= side * _style.stance.y * (1.0 - _move) * .42
-	p.x += side * (1.0 - _move) * .035
-	p.y += (rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)) * _move
+	p.z -= side * _style.stance.y * (1.0 - pace) * .42
+	p.x += side * (1.0 - pace) * .035
+	p.y += (rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)) * pace
 	p.z += side * .076 * _work
-	p.x += side * (.034 * _work + lift * .041 * _move)
+	p.x += side * (.034 * _work + lift * .041 * pace)
+	# The leading sole travels in an arc, contacts before peak effort, then
+	# keeps its world-space mark while the upper body completes its follow-through.
+	if side == _step_side:
+		p.y += sin(PI * _plant) * .054
+		p.z += _step_length * _plant
+		p.x += side * .034 * _plant
 	# A pivot transfers weight to one leg and then brings the heel around.
 	var step_start := 0. if side == _pivot_side else .41
 	var shuffle := sin(PI * clampf((_pivot_step - step_start) / .59, 0., 1.))
-	shuffle *= _pivot_weight * (1. - _move) * (1. - _work) * (1. - fallen)
+	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
 	p.y += .081 * shuffle
 	p.z -= .058 * side * _pivot_side * shuffle
 	p.x += .034 * side * shuffle
 	p.x = side * maxf(.043, p.x * side)
 	var ideal := p
-	if t < support and _moved and _move > 0.67:
+	if _stopping < SETTLE_TIME:
+		var u := clampf((_stopping - (.0 if index == _landing_leg else .127)) / .208, 0., 1.)
+		var span := minf(1., p.distance_to(leg.landing) / .15)
+		p = leg.landing.lerp(p, smoothstep(.1, .9, u))
+		p.y += .065 * sin(PI * u) * span
+	elif t < support and _moved and _move > 0.67:
 		if not leg.fixed:
 			leg.fixed = true
 			leg.anchor = _rig.to_global(p)
@@ -426,6 +470,7 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		p.z += shift.z * hold
 	else:
 		leg.pivot = _rig.to_global(p)
+	leg.last_goal = p
 	if footing.is_valid():
 		p.y += _surface(leg, _rig.to_global(p))
 	return p
@@ -458,6 +503,10 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var calf := Quaternion(leg.lower.normalized(), lower.normalized())
 	var swing := clampf((leg.touch - leg.support) / (1. - leg.support), 0., 1.)
 	var roll := sin(swing * TAU) * sin(swing * PI) * (.41 + .34 * _run) * _move * _direction.z
+	if _stopping < SETTLE_TIME:
+		roll *= 1. - smoothstep(0., .17, _stopping)
+	if (index == 1) == (_step_side > 0.):
+		roll += sin(TAU * _plant) * .105
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
@@ -469,6 +518,29 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
 
 
+# Evaluate from the actor's presentation clock. This never moves a character
+# or delays a server hit. The front foot and torso have different recovery times.
+func _step_action(magic: bool) -> void:
+	var t := 1. - clampf(swing_clock, 0., 1.)
+	var contact := smoothstep(.01, .28, t) * (1. - smoothstep(.61, .99, t))
+	var hold := (1. - _work) * (1. - fallen)
+	_plant = contact * hold * (1. - smoothstep(.035, .50, _move))
+	_step_side = -1. if magic or career == "Pine Hunter" else 1.
+	_step_length = .115 if magic else .159
+	match career:
+		"Stonebreaker":
+			_step_length = .203
+		"Frostblade":
+			_step_length = .231
+		"Pine Hunter":
+			_step_length = .055
+		"Dusk Knight":
+			_step_length = .182
+	var back := smoothstep(.0, .105, t) * (1. - smoothstep(.105, .31, t))
+	var follow := smoothstep(.32, .54, t) * (1. - smoothstep(.54, .94, t))
+	flourish = (follow - back) * hold
+
+
 func animate(
 	dt: float, motion: float, hit: float, gathering: bool, magic: bool, carrying: bool
 ) -> void:
@@ -477,6 +549,7 @@ func animate(
 	_time += dt
 	_pace(dt, motion)
 	_work = smoothstep(0., 1., job.weight)
+	_step_action(magic)
 	_hurt = move_toward(_hurt, 0.0, dt * 3.35)
 	var pulse := _time * 2.47 * _style.cadence
 	var breath := sin(pulse) + 0.12 * sin(2.0 * pulse)
@@ -491,7 +564,9 @@ func animate(
 	_last_hit = attack
 	var poise := (1.0 - _work) * (1.0 - attack) * (1.0 - _move * .52)
 	var posture := _style.stance * poise + _style.effort * attack
-	posture.y += sweep * _style.arc * .36
+	posture.y += (sweep * .36 - flourish * .21) * _style.arc
+	posture.x += flourish * (.037 if magic else .084)
+	posture.z -= _plant * _step_side * .039
 	var wind := charge * (1. - attack) * (1. - _work)
 	posture += Vector3(-.094, -.16 * _style.arc, -.031) * wind
 	var flinch := sin(_hurt * PI * 0.77)
@@ -533,6 +608,7 @@ func animate(
 	)
 	offset.x += weight_shift - _bank * _move * .21
 	offset += job.hips * _work
+	offset += _plant * Vector3(.036 * _step_side, -.038, _step_length * .33)
 	# The knees yield before the body tips. Curl the upper body, then settle.
 	lean += .51 * fallen
 	twist -= .27 * fallen
@@ -540,7 +616,9 @@ func animate(
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
 	if _swimmer:
-		offset.y = 0.183 + 0.058 * breath + 0.084 * _move + job.hips.y * _work
+		# The swimmer descends to reach low nodes and rises on recovery.
+		var hover := .183 + .058 * breath + .084 * _move
+		offset.y = hover * (1. - job.pick * _work) + job.hips.y * _work
 		lean += 0.46 * _move
 		twist += sin(_time * 4.37) * 0.082
 		_rotation(
@@ -618,12 +696,18 @@ func animate(
 		if side == "R" and carrying:
 			arm -= stride * sign_side * 0.34
 			spread += .035
+			# Loaded wrists follow the change of direction more slowly than the
+			# elbow. Keep long props out of the pumping knee on a run.
+			arm += flourish * .16
+			spread += _move * (.044 + .058 * _run)
 		arm += breath * 0.027 + shift * sign_side * 0.026
 		var elbow := -0.23 - 0.47 * _move * (1.0 - attack) + pose.y
 		var rotation := 0.
 		if lead:
 			rotation += _style.arc * sweep
 			elbow -= absf(sweep) * .29
+			elbow -= absf(flourish) * .24
+			rotation += flourish * _style.arc * .19
 		else:
 			rotation -= _style.arc * sweep * .34
 		if _swimmer:
@@ -644,6 +728,9 @@ func animate(
 		elbow = lerpf(elbow, -.4 if lead else -1.27, fallen)
 		spread = lerpf(spread, -.094 if lead else .057, fallen)
 		var follow := _style.arc * sweep * (.23 if lead else -.12)
+		follow += flourish * (.17 if lead else -.06)
+		if carrying and lead:
+			follow += .072 * _move * sin(beat - .7)
 		var grip := lerpf(follow, job.grip if lead else 0., _work)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, grip))
@@ -677,7 +764,7 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 		open -= attack * .33
 	if _hand.get_node_or_null("FittedOffHand") and _hand.get_node("FittedOffHand").visible:
 		open = 0.
-	_release = lerpf(_release, clampf(open * (1. - _work), 0., 1.), 1. - exp(-dt * 17.))
+	_release = lerpf(_release, clampf(lerpf(open, job.opening, _work), 0., 1.), 1. - exp(-dt * 17.))
 	# Move through an authored half-open pose to retain finger length.
 	_hand.set_blend_shape_value(0, maxf(0., 2. * _release - 1.))
 	_hand.set_blend_shape_value(1, 1. - absf(2. * _release - 1.))

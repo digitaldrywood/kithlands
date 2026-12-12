@@ -85,7 +85,9 @@ func fit(equipped: Dictionary, role: String) -> void:
 	charm.visible = charm.mesh != null
 
 
-func animate(dt: float, phase: float, moving: float, hit: float, working: bool) -> void:
+func animate(
+	dt: float, phase: float, moving: float, hit: float, working: bool, flourish := 0.
+) -> void:
 	harness.animate(working or inspect_hands)
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.
@@ -112,7 +114,19 @@ func animate(dt: float, phase: float, moving: float, hit: float, working: bool) 
 			"Linden", "Starfall", "Briarhook":
 				rest.x += .32
 				peak.x += .93
-		hand.rotation = rest.lerp(peak, hit)
+		# Allow the carried shape to trail on the way up and overrun the
+		# wrist on recovery. Light items settle sooner than the heavy forms.
+		var trail := Vector3(.22, -.055, .12)
+		match _prop:
+			"Craghammer", "Nightfall":
+				trail = Vector3(.43, .14, .23)
+			"Longbow":
+				trail = Vector3(.047, -.083, -.04)
+			"Linden", "Starfall", "Briarhook":
+				trail = Vector3(.12, .06, -.16)
+			"Tideflask":
+				trail = Vector3(.28, -.03, .05)
+		hand.rotation = rest.lerp(peak, hit) + flourish * trail
 	if charm.visible:
 		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
 		charm.rotation.z = sin(phase * 9.0) * _swing * .19

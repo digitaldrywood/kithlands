@@ -1,0 +1,155 @@
+extends SceneTree
+## Verify the evaluated bones, including the actual ancestry scale. Rendering
+## expressions are local. No server, player save or point awards are involved.
+const ACTOR := preload("res://field_actor.gd")
+var failures := 0
+var largest_drift := 0.
+var lowest := 1.
+var highest := 0.
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		push_error(label)
+		failures += 1
+
+
+func _point(actor: Node3D, bone: String, offset := Vector3.ZERO) -> Vector3:
+	var bones: Skeleton3D = actor.bones
+	var pose := bones.get_bone_global_pose(bones.find_bone(bone))
+	return bones.to_global(pose * offset)
+
+
+func _collect(actor: Node3D, label: String) -> void:
+	actor.goal = Vector3.BACK * 1.2
+	actor.collect({"kind": "gather", "x": 0., "z": 2.04})
+	var job = actor.bones.job
+	actor._process(1. / 60.)
+	_check(is_zero_approx(job.weight), label + " started harvest before arrival")
+	var open := false
+	var closed := false
+	var point := Vector3.ZERO
+	for frame in 89:
+		actor._process(1. / 60.)
+		if job.pick > .965 and actor.bones._release > .72:
+			open = true
+			point = _point(actor, "WristL", Vector3(-.024, -.355, .132)) - actor.global_position
+		if open and actor.bones._release < .2 and job.weight > .8:
+			closed = true
+	lowest = minf(lowest, point.y)
+	highest = maxf(highest, point.y)
+	_check(open and closed, label + " missed open/close gesture")
+	_check(
+		point.y > .045 and point.y < .26 and point.z > .46 and absf(point.x) < .24,
+		label + " ground pickup missed " + str(point)
+	)
+	_check(job.weight == 0. and actor.attire.relics.hand.visible, label + " failed to restow tool")
+
+
+func _swing(actor: Node3D, label: String) -> void:
+	var bones: Skeleton3D = actor.bones
+	var start := actor.global_position
+	var hand := _point(actor, "WristR", Vector3(.024, -.323, .132))
+	var reach := 0.
+	var peak := 0.
+	var support := Vector3.ZERO
+	var plant := Vector3.ZERO
+	var samples := 0
+	var rebound := false
+	var windup := false
+	actor.attack = 1.
+	for frame in 52:
+		actor._process(1. / 60.)
+		peak = maxf(peak, bones._plant)
+		windup = windup or bones.flourish < -.35
+		rebound = rebound or bones.flourish > .35
+		reach = maxf(reach, hand.distance_to(_point(actor, "WristR", Vector3(.024, -.323, .132))))
+		if bones._plant > .999 and bones._legs:
+			var index := int(bones._step_side > 0.)
+			var a := bones.get_bone_global_pose(bones._legs[index].foot).origin
+			var b := bones.get_bone_global_pose(bones._legs[1 - index].foot).origin
+			if samples:
+				largest_drift = maxf(
+					largest_drift, maxf(plant.distance_to(a), support.distance_to(b))
+				)
+			else:
+				plant = a
+				support = b
+			samples += 1
+	_check(peak > .99 and windup and rebound, label + " lost follow-through")
+	_check(reach > .14 and (not bones._legs or samples >= 5), label + " missing loaded pose")
+	_check(actor.global_position == start and bones._plant == 0., label + " changed position")
+
+
+# Stop after eleven different points in a run. Count only horizontal
+# displacement while the boot remains within 15 mm of resting height.
+func _braking() -> void:
+	var worst := 0.
+	for stop in range(60, 121, 6):
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		var sample := {"hero_id": "alden", "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+		actor.spawn(sample, false)
+		actor.set_process(false)
+		actor.rotation.y = 0.
+		var bones: Skeleton3D = actor.bones
+		var points := {}
+		var distance := 0.
+		for frame in stop + 48:
+			if frame % 6 == 0:
+				if frame < stop:
+					sample.z += .46
+				actor.update(sample, true, 0., null)
+			actor._process(1. / 60.)
+			for leg in bones._legs:
+				var p := bones.get_bone_global_pose(leg.foot).origin
+				if frame >= stop and p.y < .129 and points[leg.foot].y < .129:
+					var last: Vector3 = points[leg.foot]
+					distance += Vector2(p.x, p.z).distance_to(Vector2(last.x, last.z))
+				points[leg.foot] = p
+		worst = maxf(worst, distance)
+		actor.free()
+	print("Maximum grounded travel on arrival %.3f m" % worst)
+	_check(worst < .025, "boots slid to a stop")
+
+
+func _run() -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
+		"shared"
+	)
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
+	)
+	var classes := {}
+	for row in roster:
+		classes[row.trait] = row
+	_braking()
+	var count := 0
+	for hero in roster:
+		for path in hero.paths:
+			var actor := ACTOR.new()
+			root.add_child(actor)
+			actor.spawn({"hero_id": hero.id, "id": "0", "x": 0., "z": 0.}, false)
+			actor.set_process(false)
+			actor.rotation.y = 0.
+			var card: Dictionary = classes[path].duplicate()
+			card.hero_id = hero.id
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			actor.attire.refresh([], card.role, card.title, card)
+			var label: String = hero.id + " " + card.title
+			_collect(actor, label)
+			_swing(actor, label)
+			actor.free()
+			count += 1
+	_check(largest_drift < .006, "swing drift exceeds 6 mm")
+	print(
+		(
+			"%d classes, hand %.3f–%.3f m above soil, attack drift %.5f m, %d failures"
+			% [count, lowest, highest, largest_drift, failures]
+		)
+	)
+	quit(1 if failures else 0)
