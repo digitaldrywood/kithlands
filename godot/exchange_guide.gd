@@ -46,7 +46,8 @@ func ingredients(bag, e: Dictionary) -> String:
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
 		if note.has("recipe"):
-			line += "   [color=#8dd9ec][url=%s]Recipe[/url][/color]" % note.recipe
+			var verb := "Hunt" if str(note.recipe).begins_with("call_") else "Recipe"
+			line += "   [color=#8dd9ec][url=%s]%s[/url][/color]" % [note.recipe, verb]
 		elif not enough:
 			line += "   [color=#bbcada]%s[/color]" % note.hint
 		if note.get("plate"):
@@ -108,6 +109,16 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
 	if e.get("description"):
 		lines.append(e.description)
+	if e.get("quarry"):
+		var rewards := PackedStringArray()
+		for recipe in bag._array("recipes"):
+			if recipe.needs.has(e.trophy):
+				rewards.append("[url=%s]%s[/url]" % [recipe.id, recipe.name])
+		lines.append("Craft   [color=#8dd9ec]%s[/color]" % "  /  ".join(rewards))
+		if e.get("hunting"):
+			lines.append("Already called. The quarry stays until defeated.")
+			bag._action("", "Hunt active", false)
+			return
 	if e.has("project"):
 		var p: Dictionary = e.project
 		var status := "Perk active" if p.complete else "First craft unlocks"
@@ -134,7 +145,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			lines.append("Your %s level    %d" % [e.profession, profession.level])
 	if e.station != bag.state.get("station", ""):
 		lines.append("Visit %s to make this recipe." % e.station_name)
-	var caption := "Craft"
+	var caption := "Call quarry" if e.get("quarry") else "Craft"
 	if not e.can_make:
 		caption = "Missing supplies" if not e.get("stocked") else "Check level and station"
 		if bag.state.combat:

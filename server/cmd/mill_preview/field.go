@@ -201,6 +201,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 					old.point, _ = f.mesh.project(old.point)
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
 					old.MaxHP = f.tideMax(next, saved.Rescue)
+					if level := saved.Hunting[old.ID]; level > 0 {
+						f.economy.Hunts.apply(&old, level)
+					}
 					old.HP = min(old.HP, old.MaxHP)
 					f.Foes[i] = old
 					break
@@ -496,7 +499,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, e := range f.Foes {
 		spec := f.rules.Foes[e.Kind]
 		if e.Chasing && e.HP > 0 && !e.Returning {
-			frame.Climax = frame.Climax || spec.Boss || len(spec.Phases) > 0 ||
+			frame.Climax = frame.Climax || f.Hunting[e.ID] > 0 || spec.Boss || len(spec.Phases) > 0 ||
 				(f.Rescue.Active && f.frontierStage().Elite && f.frontierStage().Patrol == e.ID) ||
 				(f.Contract.owns(e.ID) && f.contractStage().Elite != "")
 		}

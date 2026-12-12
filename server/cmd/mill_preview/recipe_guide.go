@@ -78,6 +78,11 @@ func (f *fieldSession) recipeGuide() error {
 			notes[id] = note
 		}
 	}
+	for _, t := range e.Hunts.Targets {
+		note := notes[t.Trophy.ID]
+		note.Recipe = "call_" + t.ID
+		notes[t.Trophy.ID] = note
+	}
 	b, err := json.Marshal(notes)
 	if err != nil {
 		return err

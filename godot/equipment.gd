@@ -822,6 +822,8 @@ func _detail() -> void:
 		subtitle.text = (
 			"%s   ·   Level %d   ·   %s" % [item.rarity.capitalize(), item.level, status]
 		)
+		if item.get("relic"):
+			lines.append("[color=#8ce1ca]%s[/color]" % item.description)
 		var material: String = item.get("armor_type", "")
 		lines.append(
 			(

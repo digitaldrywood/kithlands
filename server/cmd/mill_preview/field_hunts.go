@@ -1,0 +1,234 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+)
+
+// A call changes a single existing patrol, preserving its route, combat
+// identity and quest credit. It ends only when that quarry is slain.
+type huntTarget struct {
+	baseLevel               int
+	ID, Name, Livery, Trail string
+	Health, Power           int
+	Trophy                  fieldItem
+	Phases                  []fieldPhase
+}
+type huntRelic struct {
+	Effect string
+	Power  int
+	Recipe fieldRecipe
+}
+type huntBook struct {
+	HealthPerLevel, MaxExtraLevels int
+	Ash                            fieldItem
+	Lure                           fieldRecipe
+	Targets                        []huntTarget
+	Relics                         []huntRelic
+	bySite                         map[string]*huntTarget
+	byRecipe                       map[string]*huntRelic
+}
+
+func (r huntRelic) perk() string {
+	condition := map[string]string{"cast": "during enemy windups", "opening": "above 70% enemy health", "finish": "below 35% enemy health"}[r.Effect]
+	if condition == "" {
+		return ""
+	}
+	return fmt.Sprintf("+%d damage %s", r.Power, condition)
+}
+
+func (f *fieldSession) readHunts(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_hunts.json"))
+	if err != nil {
+		return err
+	}
+	e := &f.economy
+	b := &e.Hunts
+	if err = json.Unmarshal(raw, b); err != nil {
+		return err
+	}
+	b.bySite = map[string]*huntTarget{}
+	b.byRecipe = map[string]*huntRelic{}
+	add := func(m fieldItem) bool {
+		if m.ID == "" || m.Name == "" || m.Description == "" || m.Value <= 0 || f.material(m.ID).ID != "" || !slices.Contains(e.Rarities, m.Rarity) {
+			return false
+		}
+		e.Materials = append(e.Materials, m)
+		return true
+	}
+	if b.HealthPerLevel <= 0 || b.MaxExtraLevels <= 0 || !add(b.Ash) || b.Lure.Needs[b.Ash.ID] < 1 || b.Lure.Level < 1 || len(b.Targets) == 0 {
+		return fmt.Errorf("invalid hunt offering")
+	}
+	known := map[string]bool{}
+	for _, r := range e.Recipes {
+		known[r.ID] = true
+	}
+	used := map[string]bool{}
+	for i := range b.Targets {
+		t := &b.Targets[i]
+		enemy := f.foe(t.ID)
+		r := b.Lure
+		r.ID = "call_" + t.ID
+		r.Output = "hunt"
+		r.Quarry = t.ID
+		r.Trophy = t.Trophy.ID
+		r.Name = "Call " + t.Name
+		if _, err := strconv.ParseUint(t.Livery, 16, 24); err != nil || len(t.Livery) != 6 || enemy == nil || f.rules.Foes[enemy.Kind].Boss || t.Power < 1 || t.Health <= enemy.MaxHP || t.Name == "" || t.Trail == "" || !add(t.Trophy) || known[r.ID] || len(t.Phases) < 2 {
+			return fmt.Errorf("invalid hunt target %q", t.ID)
+		}
+		last := 101.
+		for j, p := range t.Phases {
+			if p.Name == "" || p.Frequency < 2 || p.Interval <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Threshold >= last || p.Threshold <= 0 || j == 0 && p.Threshold != 100 {
+				return fmt.Errorf("invalid hunt phase %s", t.ID)
+			}
+			last = p.Threshold
+		}
+		t.baseLevel = enemy.Level
+		b.bySite[t.ID] = t
+		known[r.ID] = true
+		e.Recipes = append(e.Recipes, r)
+	}
+	for i := range b.Relics {
+		d := &b.Relics[i]
+		r := d.Recipe
+		piece := slices.IndexFunc(e.Equipment, func(g fieldItem) bool { return g.ID == r.Output && g.Slot == "charm" })
+		paired := false
+		for _, t := range b.Targets {
+			if r.Needs[t.Trophy.ID] > 0 {
+				used[t.ID] = true
+				paired = true
+			}
+		}
+		if r.ID == "" || known[r.ID] || r.Name == "" || piece < 0 || r.Level < 1 || r.Quality < 1 || r.Quality >= len(e.Rarities) || !paired || d.Power <= 0 || d.perk() == "" {
+			return fmt.Errorf("invalid relic %q", r.ID)
+		}
+		known[r.ID] = true
+		b.byRecipe[r.ID] = d
+		r.Description = fmt.Sprintf("%s charm · %s · %s.", e.Equipment[piece].Role, e.Rarities[r.Quality], d.perk())
+		e.Recipes = append(e.Recipes, r)
+	}
+	if len(used) != len(b.Targets) {
+		return fmt.Errorf("unused hunt trophy")
+	}
+	return nil
+}
+
+func (f *fieldSession) quarryHint(id string) string {
+	t := f.economy.Hunts.bySite[id]
+	level := f.Hunting[id]
+	if level == 0 {
+		level = f.callLevel(id)
+	}
+	return fmt.Sprintf("Lv %d · %s Trophy · %s", level, t.Trail, t.Trophy.Name)
+}
+
+func (f *fieldSession) callLevel(id string) int {
+	b := &f.economy.Hunts
+	base := b.bySite[id].baseLevel
+	return max(base, min(f.activeLevel(), base+b.MaxExtraLevels))
+}
+
+func (b *huntBook) apply(e *foeState, level int) {
+	t := b.bySite[e.ID]
+	e.Level = level
+	e.Name = t.Name
+	e.MaxHP = t.Health + (level-t.baseLevel)*b.HealthPerLevel
+	e.Livery = t.Livery
+}
+
+func (f *fieldSession) callQuarry(id string) {
+	t := f.economy.Hunts.bySite[id]
+	if f.Hunting == nil {
+		f.Hunting = map[string]int{}
+	}
+	f.Hunting[id] = f.callLevel(id)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID != id {
+			continue
+		}
+		f.economy.Hunts.apply(e, f.Hunting[id])
+		e.disengage()
+		e.Returning = false
+		e.Respawn = 0
+		e.Status = "Patrol"
+		e.point = f.world.Patrols[i].point
+		f.Progress.Message = t.Name + " • " + t.Trail
+		return
+	}
+}
+
+func (f *fieldSession) huntLoot(e *foeState, elite bool) {
+	if f.Hunting[e.ID] > 0 {
+		t := f.economy.Hunts.bySite[e.ID]
+		delete(f.Hunting, e.ID)
+		f.give(t.Trophy.ID, 1)
+		f.Progress.Message += " • " + t.Trophy.Name + " • Craft a hunt charm"
+		e.Level = t.baseLevel
+		base := f.rules.Foes[e.Kind]
+		e.Name, e.Livery, e.MaxHP = base.Name, "", base.HP+12*(e.Level-1)
+	} else if elite {
+		ash := f.economy.Hunts.Ash
+		f.give(ash.ID, 1)
+		f.Progress.Message += " • " + ash.Name + " • Call a hunt at the apothecary"
+	}
+}
+
+// Use the wearer's one equipped charm. Repeated damage relayed by another
+// party member must not trigger the wearer's effect a second time.
+func (f *fieldSession) huntImpact(e *foeState, actor int) int {
+	if f.Marks["relics"] == 0 {
+		return 0
+	}
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if !g.Equipped || g.OwnerID != f.Lineup[actor] || g.Relic == "" {
+			continue
+		}
+		r := f.economy.Hunts.byRecipe[g.Relic]
+		if r == nil {
+			return 0
+		}
+		if (r.Effect == "cast" && e.Remaining > 0) || (r.Effect == "opening" && 10*e.HP > 7*e.MaxHP) || (r.Effect == "finish" && 20*e.HP < 7*e.MaxHP) {
+			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Kind: "technique", Label: r.Recipe.Name})
+			return r.Power
+		}
+		return 0
+	}
+	return 0
+}
+
+// Keep the catalogue in its normal order until there is a lead to follow.
+// At a station, show the calls and charms this party has earned first.
+func (f *fieldSession) prioritizeHunts(v *fieldFrame) {
+	b := &f.economy.Hunts
+	if v.Station == "" {
+		return
+	}
+	first := 0
+	for i := range v.Recipes {
+		r := &v.Recipes[i]
+		if r.Station != v.Station {
+			continue
+		}
+		show := r.Quarry != "" && (r.Hunting || f.count(b.Ash.ID) > 0)
+		if b.byRecipe[r.ID] != nil {
+			for _, t := range b.Targets {
+				if r.Needs[t.Trophy.ID] != 0 && f.count(t.Trophy.ID) > 0 {
+					show = true
+					break
+				}
+			}
+		}
+		if show {
+			card := *r
+			copy(v.Recipes[first+1:i+1], v.Recipes[first:i])
+			v.Recipes[first] = card
+			first++
+		}
+	}
+}

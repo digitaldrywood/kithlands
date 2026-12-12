@@ -613,6 +613,12 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	for id, level := range s.Hunting {
+		t := f.economy.Hunts.bySite[id]
+		if t == nil || level < t.baseLevel || level > t.baseLevel+f.economy.Hunts.MaxExtraLevels {
+			return errors.New("invalid quarry")
+		}
+	}
 	if !f.validKits(s.Portable) {
 		return errors.New("invalid portable workshop")
 	}
@@ -670,6 +676,12 @@ func (f *fieldSession) checkExpedition(s *expedition) error {
 	}
 	seen := map[string]bool{}
 	for _, g := range s.Equipment {
+		if g.Relic != "" {
+			r := f.economy.Hunts.byRecipe[g.Relic]
+			if r == nil || g.TemplateID != r.Recipe.Output || g.Slot != "charm" {
+				return errors.New("invalid hunt charm")
+			}
+		}
 		if seen[g.ID] || g.ID == "" || g.Level < 1 || g.Power < 0 || g.Armor < 0 || g.Value < 0 {
 			return errors.New("invalid equipment")
 		}

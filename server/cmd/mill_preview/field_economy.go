@@ -13,6 +13,7 @@ import (
 )
 
 type fieldItem struct {
+	Relic    string    `json:"relic,omitempty"`
 	Design   string    `json:"design,omitempty"`
 	Lot      *guildLot `json:"lot,omitempty"`
 	PriceTip string    `json:"price_tip,omitempty"`
@@ -45,6 +46,9 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
+	Trophy       string       `json:"trophy,omitempty"`
+	Hunting      bool         `json:"hunting,omitempty"`
+	Quarry       string       `json:"quarry,omitempty"`
 	Project      *projectCard `json:"project,omitempty"`
 	Lot          *guildLot    `json:"lot,omitempty"`
 	fittedOutput *fieldItem
@@ -75,7 +79,8 @@ type profession struct {
 }
 
 type fieldBank struct {
-	Portable kitLedger `json:"portable,omitzero"`
+	Hunting  map[string]int `json:"hunting,omitempty"`
+	Portable kitLedger      `json:"portable,omitzero"`
 
 	Prospecting seamLedger          `json:"prospecting,omitzero"`
 	FarmTurn    int                 `json:"farm_turn,omitempty"`
@@ -158,6 +163,7 @@ func (f *fieldSession) give(id string, count int) {
 
 type economyRules struct {
 	LegacyNames          map[string]string `json:"legacy_names"`
+	Hunts                huntBook          `json:"-"`
 	Workshops            []kitDesign
 	Fittings             map[string]kitPart
 	Projects             map[string]craftProject
@@ -204,6 +210,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if err := f.readHunts(dir); err != nil {
+		return err
 	}
 	if err := f.checkExchange(); err != nil {
 		return err
@@ -273,7 +282,7 @@ func (f *fieldSession) material(id string) fieldItem {
 }
 func (f *fieldSession) tradeLevel(name string) int { return 1 + f.Trades[name]/5 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	return station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+	return (r.Quarry == "" || f.Hunting[r.Quarry] == 0) && station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
 }
 func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
@@ -409,6 +418,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if n := f.cargoYield(r); n > 1 {
 			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
 		}
+		if r.Quarry != "" {
+			r.Description = f.quarryHint(r.Quarry)
+			r.Hunting = f.Hunting[r.Quarry] > 0
+		}
 		r.Stocked = f.stocked(r)
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
 		if r.CanMake {
@@ -431,6 +444,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		v.Recipes = append(v.Recipes, r)
 	}
+	f.prioritizeHunts(v)
 	for key, due := range f.Buffs {
 		if due > f.Elapsed {
 			v.Boons = append(v.Boons, fmt.Sprintf("%s %.0fs", key, due-f.Elapsed))
@@ -680,6 +694,8 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		}
 		s.Message = r.Name
 		switch r.Output {
+		case "hunt":
+			f.callQuarry(r.Quarry)
 		case "potion":
 			f.give(r.Output, 3)
 		case "restore":
@@ -696,7 +712,16 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 				s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
 			} else {
 				s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
-				f.craftPrice(r, &f.Equipment[len(f.Equipment)-1])
+				piece := &f.Equipment[len(f.Equipment)-1]
+				f.craftPrice(r, piece)
+				if d := f.economy.Hunts.byRecipe[r.ID]; d != nil {
+					piece.Relic = r.ID
+					piece.Description = d.perk()
+					f.questItem("relics", 1)
+					piece.Name = d.Recipe.Name + " of the " + piece.Affix
+					piece.Locked = true
+					s.Message = "Crafted " + piece.Name + " • Locked"
+				}
 			}
 		}
 	}

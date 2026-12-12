@@ -250,7 +250,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	e.Chasing = true
 	if kind != "link" {
 		power, _, _ := f.bonus(actor)
-		amount = f.attackImpact(e, actor, amount+power, kind)
+		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
@@ -271,7 +271,16 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		e.Respawn = 0
 	}
 	if f.Contract.owns(e.ID) {
+		elite := f.contractStage().Elite != ""
+		for _, other := range f.contractEnemies() {
+			if other != nil && other.HP > 0 {
+				elite = false
+			}
+		}
 		f.contractKill(e)
+		if elite {
+			f.huntLoot(e, true)
+		}
 		return
 	}
 	s := &f.Progress
@@ -306,6 +315,8 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	} else if s.Wins%2 == 1 {
 		s.Message += " • " + f.rollGear("", 0)
 	}
+	stage := f.frontierStage()
+	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID))
 	f.questKill(e)
 	f.dirty = true
 }
@@ -352,6 +363,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	}
 	p := f.currentPatrol(i)
 	spec := f.rules.Foes[e.Kind]
+	if f.Hunting[e.ID] > 0 {
+		t := f.economy.Hunts.bySite[e.ID]
+		spec.Phases = t.Phases
+		spec.Power += t.Power
+	}
 	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
 		if e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
 			e.Status = "Warded"

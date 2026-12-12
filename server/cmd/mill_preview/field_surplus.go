@@ -8,7 +8,7 @@ import (
 
 // A retained loadout or player investment always requires an individual sale.
 func (g fieldItem) protected() bool {
-	return g.Locked || g.PackID != "" || g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
+	return g.Relic != "" || g.Locked || g.PackID != "" || g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
 }
 
 // A higher sum must not erase a different build. An alternative has to
