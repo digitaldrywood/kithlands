@@ -17,6 +17,9 @@ type fieldGrowth struct {
 }
 
 func (f *fieldSession) checkLevels() error {
+	if r := f.rules.Rested; r.PerDay < 1 || r.PerDay > 100 || r.MinAway < 1 || r.MinAway > 86400 || r.Radius <= 0 || r.Radius > 4 {
+		return errors.New("invalid rested XP rules")
+	}
 	for _, s := range f.rules.Ancestry {
 		if s.ID == "tide" && (s.Pulse <= 0 || s.Seconds != float64(int(s.Seconds)) || s.Pulse*int(s.Seconds) >= s.Strength) {
 			return errors.New("invalid tide pulses")

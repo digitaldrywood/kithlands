@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	restedView
 	ClassGuide
 	VisitOpen    bool            `json:"visit_open,omitempty"`
 	Locker       *personalLocker `json:"locker,omitempty"`
@@ -368,6 +369,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].LineageSkill = lineage.Name
 		v.Roster[i].LineageLevel = lineage.Unlock
 		v.Roster[i].masteryView = f.masteryView(h.ID)
+		v.Roster[i].restedView = f.restedView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
 		v.Roster[i].VisitOpen = f.visitReady(h.ID)
@@ -385,6 +387,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		}
 	}
 	for i := range v.Party {
+		v.Party[i].restedView = f.restedView(f.Lineup[i])
 		v.Party[i].Tactic = f.tacticCard(i)
 		v.Party[i].HeroID = f.Lineup[i]
 		v.Party[i].Level = f.heroLevel(f.Lineup[i])

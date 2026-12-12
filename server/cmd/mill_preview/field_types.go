@@ -99,6 +99,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Rested          restedRules
 	Profiles        map[string]profilePair
 	Resonance       resonanceRules
 	Rhythms         rhythmBook
@@ -131,6 +132,7 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	restedView
 	Reinforcement string     `json:"reinforcement,omitempty"`
 	StarterWeapon string     `json:"starter_weapon,omitempty"`
 	Impact        float64    `json:"impact,omitempty"`
@@ -197,6 +199,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	RestArea    string         `json:"rest_area"`
+	RestedBonus int            `json:"rested_bonus"`
 	Coaches     []coachRoute   `json:"coaches,omitempty"`
 	Interrupted *fieldOption   `json:"interrupted,omitempty"`
 	Climax      bool           `json:"climax,omitempty"`
@@ -262,6 +266,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	RestedAt int64                  `json:"rested_at,omitempty"`
 	Profiles map[string]profilePair `json:",omitempty"`
 	calendar
 	Tempest  bool `json:",omitempty"`
@@ -302,6 +307,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	restedBonus       int
 	natives           map[string]*nativeEncounter
 	decisions         [3]string
 	almanac           almanac

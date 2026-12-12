@@ -195,6 +195,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.validateContract(&saved); err != nil {
 			return nil, err
 		}
+		if err = f.checkRest(&saved); err != nil {
+			return nil, err
+		}
 		if err = f.checkExpedition(&saved); err != nil {
 			return nil, err
 		}
@@ -315,6 +318,10 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		}
 		savePath := saves.path(slot)
 		if r.URL.Query().Has("list") {
+			// Flush the active company's departure before saving or copying it.
+			if !f.creating {
+				f.settleRest(time.Now())
+			}
 			if r.URL.Query().Has("copy") {
 				if err := saves.duplicate(f, r.URL.Query().Get("copy")); err != nil {
 					http.Error(w, "Choose an empty adventure slot.", http.StatusConflict)
@@ -353,9 +360,15 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		dt = 0
 	}
 	f.last = now
+	f.restedBonus = 0
 	if f.creating {
-		return f.creationStep(c)
+		frame := f.creationStep(c)
+		if !f.creating {
+			f.RestedAt = max(0, now.Unix())
+		}
+		return frame
 	}
+	f.settleRest(now)
 	if strings.HasPrefix(c.Action, "create:") {
 		c = fieldCommand{Init: true}
 	}
@@ -548,6 +561,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
+	}
+	frame.RestedBonus = f.restedBonus
+	if !frame.Combat {
+		frame.RestArea = f.restArea()
 	}
 	frame.Difficulty = f.difficultyCard()
 	f.forecast(&frame)

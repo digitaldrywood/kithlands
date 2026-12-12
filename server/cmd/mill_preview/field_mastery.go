@@ -7,6 +7,7 @@ import (
 )
 
 type masteryTrack struct {
+	Rested   int64 `json:"rested_units,omitempty"`
 	Lessons  [9]uint8
 	Trained  bool
 	Training int

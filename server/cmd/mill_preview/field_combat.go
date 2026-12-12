@@ -299,7 +299,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if spec.Boss {
 		s.BossWins++
 	}
-	f.awardXP(spec.XP)
+	bonus := f.grantXP(spec.XP, true)
 	s.Picked = false
 	if s.Growth > 0 {
 		s.Growth = ripe
@@ -308,7 +308,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
 	f.Gold += spec.Gold
-	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
+	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
 	if s.Wins%3 == 0 {
 		f.give("potion", 1)
 		s.Message += " • Potion"
@@ -793,17 +793,30 @@ func (f *fieldSession) fight(dt float64) {
 }
 
 func (f *fieldSession) awardXP(n int) {
+	f.grantXP(n, false)
+}
+
+func (f *fieldSession) grantXP(n int, kill bool) int {
 	s := &f.Progress
 	levels := f.heroLevels(f.Lineup, f.Masteries)
 	var homeLevels [3]int
 	if f.Home != nil {
 		homeLevels = f.heroLevels(f.Home.Lineup, f.Masteries)
 	}
-	s.XP += n
+	// Spend each hero's own reserve. The shared track receives the largest
+	// bonus once, keeping personal training <= lifetime company XP.
+	best := 0
 	for _, id := range f.Lineup[:s.Size] {
-		f.gainMastery(id, n)
-		f.trainHero(id, n)
+		bonus := 0
+		if kill {
+			bonus = f.spendRest(id, n)
+			best = max(best, bonus)
+		}
+		f.gainMastery(id, n+bonus)
+		f.trainHero(id, n+bonus)
 	}
+	s.XP += n + best
+	f.restedBonus += best
 	f.mentorReserves(n)
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
@@ -818,4 +831,5 @@ func (f *fieldSession) awardXP(n int) {
 		}
 	}
 	f.dirty = true
+	return best
 }
