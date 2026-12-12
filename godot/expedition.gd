@@ -512,6 +512,8 @@ func receive(data: Dictionary) -> void:
 			if hostile and dist > 26 and not actors.has(entity.id):
 				continue
 			var style: String = entity.get("appearance", "") + "/" + entity.get("headwear", "")
+			if hostile:
+				style += "/" + entity.get("variant", "")
 			if (
 				actors.has(entity.id)
 				and (

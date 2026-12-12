@@ -16,6 +16,7 @@ RECIPES = {
     "forge_kin": "brin fenn kest mira oren sol vara",
     "nocturnes": "wolf bat",
     "reliquary": "goblin slime boss archivist",
+    "home_predators": "reef_mantis kiln_newt",
     "river_guardians": "lockjaw tollkeeper sentinels",
     "camp": "camp plot crop herbs",
     "region": "region region_ground region_vault",

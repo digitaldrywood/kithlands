@@ -3,6 +3,8 @@ extends SceneTree
 ## Set STUDIO_GRADE=0.18778 to simulate the steepest starter crossing.
 const ACTOR := preload("res://field_actor.gd")
 const SIZE := {
+	"reef_mantis": [2.78, .59],
+	"kiln_newt": [3.21, .49],
 	"wolf": [3.04, .62],
 	"slime": [2.12, .48],
 	"goblin": [2.02, .83],
@@ -54,12 +56,18 @@ func run() -> void:
 	floor_mesh.material_override = stone
 	stage.add_child(floor_mesh)
 	floor_mesh.basis.z.y = grade
+	var filter := OS.get_environment("STUDIO_MODELS").split(",", false)
 	for kind in SIZE:
+		if not filter.is_empty() and kind not in filter:
+			continue
 		var actor := ACTOR.new()
 		stage.add_child(actor)
-		actor.spawn(
-			{"kind": kind, "id": "study", "x": 0., "z": 0., "hp": 1, "cast": "", "level": 1}, true
-		)
+		var info := {"kind": kind, "id": "study", "x": 0., "z": 0., "hp": 1, "cast": "", "level": 1}
+		if kind in ACTOR.NATIVE_FAUNA:
+			info.model = kind
+			info.variant = OS.get_environment("STUDIO_VARIANT")
+			info.kind = "slime"  # Actual encounter frames retain their legacy kind.
+		actor.spawn(info, true)
 		actor.set_process(false)
 		actor.rotation.y = 0
 		actor.phase = 1.03
@@ -91,6 +99,10 @@ func run() -> void:
 				)
 			lens.size = SIZE[kind][0] if pose != "field" else 6.5
 			var point := Vector3.UP * float(SIZE[kind][1])
+			if kind in ACTOR.NATIVE_FAUNA:
+				point *= actor.rig.scale.y
+				if pose != "field":
+					lens.size *= actor.rig.scale.y
 			if falling:
 				lens.size *= 1.32
 				point *= .57
@@ -116,7 +128,8 @@ func run() -> void:
 			)
 			assert(status == OK)
 		actor.free()
-	await wildlife(out)
+	if filter.is_empty():
+		await wildlife(out)
 	quit()
 
 

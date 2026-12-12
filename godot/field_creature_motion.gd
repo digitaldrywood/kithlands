@@ -2,6 +2,7 @@ extends RefCounted
 ## Ground gaits use actual distance in rig space. The upper limb pivots
 ## remain attached, with the paw rising only during the recovery stroke.
 var _guardian: RefCounted
+var _native: RefCounted
 var _airborne := false
 var _draft := 0.
 var _cycle := 0.
@@ -32,6 +33,10 @@ func bind(body: Node3D) -> void:
 			if node is Node3D:
 				_parts[str(node.name)] = node
 		_airborne = _parts.has("WingL") or _parts.has("Orbit")
+		if _parts.has("Mask") and _parts.has("LegL0"):
+			_native = preload("res://home_predator_motion.gd").new()
+			_native.bind(body)
+			return
 		if _parts.has("Escrow") or _parts.has("Scull0"):
 			_guardian = preload("res://guardian_motion.gd").new()
 			_guardian.bind(body)
@@ -83,6 +88,9 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	rig.rotation = Vector3(-flinch * .22, 0, 0)
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
+	if _native:
+		_native.advance(actor, distance, hit, _opening, flinch, effort)
+		return
 	if _guardian:
 		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
 		return
@@ -481,6 +489,11 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var final_z := -.22
 	var body: Node3D = actor.body
 	match actor.kind:
+		"reef_mantis", "kiln_newt":
+			lift = -.185 if actor.kind == "reef_mantis" else -.085
+			end = Vector3(.015, -.12, -.035)
+			_slump(body, Vector3.ZERO, buckle)
+			_native.fall(buckle, trail, _slump)
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
 			end = Vector3(.015, -.11, -.04) if croc else Vector3(.06, .12, .04)
@@ -565,13 +578,13 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var normal := Vector3(-_shadow_size.x.y, 1., -_shadow_size.z.y).normalized()
 	var tilt := Quaternion(Vector3.UP, normal)
 	var end_pose := Quaternion.from_euler(end)
-	if _guardian or _airborne:
+	if _guardian or _native or _airborne:
 		end_pose = tilt * end_pose
 		final = tilt * final
 		tilt = Quaternion.IDENTITY
 	else:
 		tilt = Quaternion.IDENTITY.slerp(tilt, impact)
-	var settle_axis := normal if _guardian or _airborne else Vector3.UP
+	var settle_axis := normal if _guardian or _native or _airborne else Vector3.UP
 	rig.quaternion = tilt * _start.basis.get_rotation_quaternion().slerp(end_pose, impact)
 	rig.scale = _start.basis.get_scale().lerp(size, impact)
 	rig.position = (

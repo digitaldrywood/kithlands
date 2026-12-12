@@ -1,7 +1,10 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
 const HIDE_KIT := preload("res://field_hide.gd")
+const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
 const HEIGHTS = {
+	"reef_mantis": 1.49,
+	"kiln_newt": 1.28,
 	"lockjaw": 1.55,
 	"tollkeeper": 2.16,
 	"archivist": 3.36,
@@ -81,7 +84,13 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		if info.has("model"):
+		if kind in NATIVE_FAUNA:
+			var form: String = info.get("variant", "hunter")
+			rig.scale *= {"hatchling": .84, "guardian": 1.47}.get(form, 1.08)
+			var crest := rig.find_child("Crown", true, false) as Node3D
+			crest.visible = form != "hatchling"
+			crest.scale = Vector3.ONE if form == "guardian" else Vector3(1., .47, .53)
+		elif info.has("model"):
 			rig.scale *= 1.52
 			anchor_height *= 1.52
 		_coat(info.get("livery", ""), info.kind)
@@ -171,7 +180,12 @@ func _coat(livery: String, identity := "") -> void:
 	var guardian := kind in ["lockjaw", "tollkeeper"]
 	var rescue := actor_id.begins_with("cf_")
 	var style := actor_id if rescue or actor_id in HIDE_KIT.SENTINELS else identity
-	HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
+	# Native crests are built into the articulated head. Avoid mounting
+	# the legacy kind's attachments or tinting natural shell markings.
+	if kind in NATIVE_FAUNA:
+		HIDE_KIT.apply(rig, kind, "")
+	else:
+		HIDE_KIT.apply(rig, kind, "" if guardian else _livery, style)
 	if hostile:
 		anchor_height = HEIGHTS[kind] * rig.scale.y
 		# Keep cast labels above added antlers, pipes and forge chimneys.

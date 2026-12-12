@@ -34,7 +34,7 @@ keeps the close distance steady. Hide the interface for the closest view.
 ## Rebuild and review
 
 Run from the checkout root with Blender 4.2.2, uv and Godot 4.7.2.
-The expedition uses 42 source GLBs. The mill demo also has two legacy
+The expedition uses 44 source GLBs. The mill demo also has two legacy
 companions. Run the full comparison or select the generators being edited.
 
 ```bash
@@ -51,6 +51,21 @@ the scratch directory's `godot/assets` folder. Reuse the existing import
 sidecars. Check the result in Godot and the exported game. A Blender
 version change may also produce byte differences. The vault uses its own
 seed so adding a tree outdoors cannot alter the masonry indoors.
+
+The two homeland predators use Blender rest poses and Godot animation.
+The reef mantis has alternating leg tripods, moving eye stalks and paired
+striking arms. The kiln newt has a diagonal gait, external gills and a
+four-joint tail. Inspect contact and attack arcs at normal field scale,
+then check each stage's crest and the dissolve on a grade.
+
+```bash
+python3 scripts/rebuild_field_art.py --only home_predators
+for form in hatchling hunter guardian; do
+  STUDIO_MODELS=reef_mantis,kiln_newt STUDIO_VARIANT=$form STUDIO_GRADE=.08 \
+  STUDIO_OUT="$(mktemp -d "$PWD/client/tmp/creatures-$form-XXXXXXXX")" \
+    godot --path godot --script "$PWD/art/creature_studies.gd"
+done
+```
 
 The following map and portrait commands write directly to the checkout.
 Run the relevant generators before testing the altered surfaces.
