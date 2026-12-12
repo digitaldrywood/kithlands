@@ -427,7 +427,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	f.grow()
 	f.interact()
 	f.grow()
-	return f.frame(c.Init)
+	frame := f.frame(c.Init)
+	f.fittingFrame(&frame, c.Fitting)
+	return frame
 }
 
 func (f *fieldSession) frame(init bool) fieldFrame {

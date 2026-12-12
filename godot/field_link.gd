@@ -6,6 +6,7 @@ const SECTIONS := ["inventory", "recipes", "roster"]
 var endpoint := ""
 var initialized := false
 var intent := {}
+var fitting := ""
 var axis := Vector2.ZERO
 var delay := 0.0
 var in_flight := false
@@ -35,6 +36,8 @@ func _process(dt: float) -> void:
 	if in_flight or delay > 0:
 		return
 	var payload := intent.duplicate()
+	if fitting:
+		payload.fitting = fitting
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
 	payload.init = not initialized

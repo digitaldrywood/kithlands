@@ -638,6 +638,7 @@ func _process(dt: float) -> void:
 			bag.visible or almanac.visible or council.visible or shelf.veil.visible
 		)
 	var mode := int(shelf.settings.values.movement)
+	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
 	if mode < 2:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")

@@ -508,6 +508,8 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "outfit":
+		f.dressHero(id)
 	case "kit":
 		f.changeKit(id)
 	case "pack", "unpack":

@@ -6,10 +6,11 @@ import (
 )
 
 type fieldCommand struct {
-	Order *fieldOrder `json:"order"`
-	DX    float64     `json:"dx"`
-	DZ    float64     `json:"dz"`
-	Go    bool        `json:"go"`
+	Fitting string      `json:"fitting,omitempty"`
+	Order   *fieldOrder `json:"order"`
+	DX      float64     `json:"dx"`
+	DZ      float64     `json:"dz"`
+	Go      bool        `json:"go"`
 	point
 	Target    string `json:"target"`
 	Action    string `json:"action"`

@@ -192,7 +192,14 @@ func (f *fieldSession) fitted(item fieldItem) fieldItem {
 	if id == "" {
 		return item
 	}
-	item.Form = f.hero(id).StarterProp
+	return f.fittedFor(item, f.hero(id))
+}
+
+func (f *fieldSession) fittedFor(item fieldItem, h fieldHero) fieldItem {
+	if item.Slot != "main_hand" && item.Slot != "off_hand" {
+		return item
+	}
+	item.Form = h.StarterProp
 	form := f.economy.Regalia[item.Form]
 	item.Name = form.Main
 	if item.Slot == "off_hand" {

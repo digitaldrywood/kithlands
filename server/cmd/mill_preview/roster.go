@@ -10,8 +10,9 @@ import (
 )
 
 type fieldHero struct {
-	StarterArmor string `json:"starter_armor"`
-	StarterProp  string `json:"starter_prop"`
+	Locker       *personalLocker `json:"locker,omitempty"`
+	StarterArmor string          `json:"starter_armor"`
+	StarterProp  string          `json:"starter_prop"`
 
 	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`

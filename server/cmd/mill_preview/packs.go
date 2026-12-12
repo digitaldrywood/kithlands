@@ -43,13 +43,17 @@ func (f *fieldSession) changeKit(args string) {
 	if !ok || hero == "" || ids == "" {
 		return
 	}
+	f.swapPacked(hero, ids, true)
+}
+
+func (f *fieldSession) swapPacked(hero, ids string, active bool) {
 	slots := map[string]bool{}
 	var packed []string
 	for _, g := range f.Equipment {
 		if g.PackID != hero {
 			continue
 		}
-		if g.Equipped || g.OwnerID != "" || f.wearer(g) != hero || f.requirement(g) != "" {
+		if g.Equipped || g.OwnerID != "" || active && f.wearer(g) != hero || f.proficiency(f.hero(hero), g) != "" {
 			return
 		}
 		if slots[g.Slot] {
@@ -59,7 +63,7 @@ func (f *fieldSession) changeKit(args string) {
 		slots[g.Slot] = true
 		packed = append(packed, g.ID)
 	}
-	if ids != strings.Join(packed, ",") {
+	if len(packed) == 0 || ids != strings.Join(packed, ",") {
 		return
 	}
 	for i := range f.Equipment {
@@ -69,7 +73,7 @@ func (f *fieldSession) changeKit(args string) {
 		}
 		switch {
 		case g.PackID == hero:
-			g.PackID, g.OwnerID, g.Equipped = "", hero, true
+			g.PackID, g.OwnerID, g.Equipped = "", hero, active
 		case g.OwnerID == hero:
 			g.PackID, g.OwnerID, g.Equipped = hero, "", false
 		}

@@ -305,6 +305,9 @@ func (f *fieldSession) gearBonus(hero string) gearStats {
 			kit.add(g)
 		}
 	}
+	return f.loadoutBonus(kit)
+}
+func (f *fieldSession) loadoutBonus(kit gearLoadout) gearStats {
 	out := f.ratedGear(kit.raw)
 	for name, count := range kit.counts {
 		for _, tier := range f.economy.Sets[name] {

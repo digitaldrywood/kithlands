@@ -97,6 +97,12 @@ var prompt := ""
 var quote := ""
 var state := {}
 var who := ""
+var inventory := []
+var members := {}
+var reserve := false
+var personal := preload("res://personal_packs.gd").new()
+var appearance_button := Button.new()
+var busy := Label.new()
 var slot := "body"
 var picked := ""
 var choices: Array = []
@@ -169,7 +175,15 @@ func _ready() -> void:
 	right.add_theme_stylebox_override("panel", _border(INK, EDGE))
 	_build_stage()
 	_build_details()
+	personal.setup(self)
+	personal.choose.connect(_choose_hero)
+	personal.inspect.connect(_inspect_owned)
 	_build_confirm()
+	_label(right, busy, Rect2(1, 1, 434, 500), 20, OCHRE, true)
+	busy.add_theme_stylebox_override("normal", _border(INK, EDGE))
+	busy.text = "Fetching reserve gear…"
+	busy.mouse_filter = Control.MOUSE_FILTER_STOP
+	busy.hide()
 	stylist.setup(self)
 	visibility_changed.connect(_visibility)
 	_visibility()
@@ -200,13 +214,13 @@ func _build_stage() -> void:
 	_put(left, view, 158, 59, 364, 364)
 	_label(left, stage_name, Rect2(198, 8, 284, 45), 19, OCHRE, true)
 	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
-	_button(left, Button.new(), Rect2(159, 456, 118, 36), "Appearance", stylist.open, 14)
+	_button(left, appearance_button, Rect2(159, 456, 118, 36), "Appearance", stylist.open, 14)
 	_label(left, note, Rect2(278, 460, 128, 30), 13, PALE, true)
 	_button(left, change_kit, Rect2(280, 456, 123, 36), "Swap kit", _review.bind("kit"), 14)
 	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
 	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
 	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
-	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Satchel  [B]", browse.emit.bind("bag"))
+	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Hero packs", _packs)
 
 
 func _build_details() -> void:
@@ -266,6 +280,7 @@ func _visibility() -> void:
 	figures.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 	set_process(active)
 	if not active:
+		personal.hide()
 		stylist.cancel()
 		_cancel()
 		compare = false
@@ -382,10 +397,33 @@ func _make_slots() -> void:
 		slot_names[key] = info.name
 
 
+func _packs() -> void:
+	if not busy.visible:
+		stylist.cancel()
+		_cancel()
+		personal.open()
+
+
+func _inspect_owned(item: Dictionary) -> void:
+	_point_at(item.slot)
+	picked = item.id
+	compare = false
+	_cancel()
+	refresh(state)
+
+
 func _member(step: int) -> void:
+	if busy.visible or members.is_empty():
+		return
+	var ids := members.keys()
+	_choose_hero(ids[posmod(ids.find(who) + step, ids.size())])
+
+
+func _choose_hero(id: String) -> void:
+	if who == id:
+		return
 	stylist.cancel()
-	var i: int = state.party.find(current)
-	who = state.party[posmod(i + step, state.party.size())].hero_id
+	who = id
 	_spawn_next()
 
 
@@ -402,10 +440,14 @@ func _spawn_next() -> void:
 func open_item(item: Dictionary) -> void:
 	_point_at(item.slot)
 	picked = item.id
-	for hero in state.party:
-		if hero.role == item.role:
-			who = hero.hero_id
-			break
+	var carrier: String = item.get("owner_id", item.get("pack_id", ""))
+	if members.has(carrier):
+		who = carrier
+	else:
+		for hero in state.party:
+			if hero.role == item.role:
+				who = hero.hero_id
+				break
 	if actor and actor.actor_id != who:
 		actor.queue_free()
 		actor = null
@@ -422,6 +464,7 @@ func _point_at(key: String) -> void:
 
 
 func _select(key: String) -> void:
+	personal.hide()
 	stylist.cancel()
 	_cancel()
 	_point_at(key)
@@ -450,6 +493,10 @@ func _pack() -> void:
 	compare = false
 	var carrier: String = inspected.get("pack_id", "")
 	var verb := "unpack:" + carrier if carrier else "pack:" + who
+	if inspected.equipped:
+		verb = "outfit:" + who + ":stow"
+	elif reserve and not carrier:
+		verb = "outfit:" + who + ":pack"
 	ordered.emit(verb + ":" + inspected.id)
 
 
@@ -461,7 +508,11 @@ func _equip() -> void:
 		_review("release")
 		return
 	compare = false
-	ordered.emit("equip:" + inspected.id)
+	if reserve:
+		var verb := "remove" if inspected.equipped else "wear"
+		ordered.emit("outfit:" + who + ":" + verb + ":" + inspected.id)
+	else:
+		ordered.emit("equip:" + inspected.id)
 
 
 func _reserve(item: Dictionary) -> bool:
@@ -469,6 +520,7 @@ func _reserve(item: Dictionary) -> bool:
 
 
 func _review(action: String) -> void:
+	personal.hide()
 	prompt = action
 	quote = _terms()
 	if action == "kit":
@@ -507,7 +559,8 @@ func _commit() -> void:
 		_cancel()
 		compare = false
 		picked = ""
-		ordered.emit("kit:" + who + ":" + ",".join(change_kit.ids))
+		var command := "outfit:" + who + ":kit:" if reserve else "kit:" + who + ":"
+		ordered.emit(command + ",".join(change_kit.ids))
 		return
 	if prompt.is_empty() or inspected.is_empty() or quote != _terms():
 		return
@@ -529,11 +582,28 @@ func refresh(snapshot: Dictionary) -> void:
 		return
 	if plates.is_empty():
 		_make_slots()
-	current = state.party[int(state.leader)]
+	members = {}
 	for hero in state.party:
-		if hero.hero_id == who:
-			current = hero
-			break
+		members[hero.hero_id] = hero
+	if state.get("can_swap", false):
+		for h in state.get("roster", []):
+			if h.available and not h.active:
+				members[h.id] = h
+	if not members.has(who):
+		who = state.party[int(state.leader)].hero_id
+		if actor and actor.actor_id != who:
+			actor.queue_free()
+			actor = null
+		picked = ""
+		_cancel()
+	var row: Dictionary = members[who]
+	reserve = not row.has("hero_id")
+	busy.visible = reserve and not row.has("locker")
+	if busy.visible:
+		return
+	current = row.locker.hero if reserve else row
+	appearance_button.disabled = reserve
+	inventory = row.locker.items if reserve else state.inventory
 	var identity: String = current.get("appearance", "") + "/" + current.get("headwear", "")
 	if not actor or who != current.hero_id or worn_style != identity:
 		if stylist.visible:
@@ -548,7 +618,7 @@ func refresh(snapshot: Dictionary) -> void:
 	worn = {}
 	upgrades = {}
 	inspected = {}
-	for item in state.inventory:
+	for item in inventory:
 		if not item.slot:
 			continue
 		if item.role == current.role and is_upgrade(item):
@@ -566,7 +636,8 @@ func refresh(snapshot: Dictionary) -> void:
 	if picked != previous:
 		compare = false
 		_cancel()
-	change_kit.refresh(state.inventory, who, slot_names)
+	change_kit.refresh(inventory, who, slot_names)
+	personal.refresh()
 	note.visible = not change_kit.visible
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
 		_cancel()
@@ -578,7 +649,8 @@ func refresh(snapshot: Dictionary) -> void:
 		current.class_name,
 		current.power,
 		current.armor,
-		state.party.size(),
+		members.size(),
+		reserve,
 		slot,
 		picked,
 		compare,
@@ -594,12 +666,12 @@ func refresh(snapshot: Dictionary) -> void:
 
 
 func _show_gear() -> void:
-	var clothing: Array = state.inventory
+	var clothing: Array = inventory
 	if compare and not _can_preview():
 		compare = false
 	if compare:
 		clothing = []
-		for item in state.inventory:
+		for item in inventory:
 			if item.equipped and item.role == current.role and item.slot != slot:
 				clothing.append(item)
 		var sample := inspected.duplicate()
@@ -614,7 +686,13 @@ func _show_gear() -> void:
 	)
 	note.text = "Preview only" if compare else "Drag to rotate"
 	note.add_theme_color_override("font_color", AQUA if compare else PALE)
-	member_prev.disabled = state.party.size() == 1
+	if reserve:
+		stage_name.text = "%s  ·  %s  ·  Lv %d" % [current.name, current.class_name, current.level]
+		summary.text = (
+			"Reserve gear   ·   Pwr +%d   Arm +%d   Mana +%d"
+			% [current.power, current.armor, members[who].locker.mana]
+		)
+	member_prev.disabled = members.size() == 1
 	member_next.disabled = member_prev.disabled
 
 
@@ -666,7 +744,8 @@ func _detail() -> void:
 	tip.add_theme_color_override("font_color", PALE)
 	art.modulate = Color.WHITE
 	pack.visible = (
-		inspected.has("pack_id")
+		inspected.get("equipped", false)
+		or inspected.has("pack_id")
 		or (
 			not empty
 			and not inspected.get("owner_id")
@@ -717,6 +796,8 @@ func _detail() -> void:
 		if item.get("upgrade", 0):
 			name_label.text += " +%d" % item.upgrade
 		var status: String = "Worn" if item.equipped else "Reserved" if _reserve(item) else "In bag"
+		if item.has("pack_id"):
+			status = "Packed"
 		subtitle.text = (
 			"%s   ·   Level %d   ·   %s" % [item.rarity.capitalize(), item.level, status]
 		)
