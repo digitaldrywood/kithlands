@@ -7,6 +7,23 @@ if [[ "${KITHLANDS_DEVELOPER_ID+x}" && "$identity" != "Developer ID Application:
   exit 2
 fi
 
+# The exported app includes a Go executable as well as the engine. Check
+# actual linked module names so new dependencies trigger notice review.
+launcher_notices() {
+  local launcher=$1 resources=$2 modules goroot uuid
+  modules=$(go version -m "$launcher" | awk '$1 == "dep" {print $2} $1 == "=>" {print $1}')
+  if [[ "$modules" != github.com/google/uuid ]]; then
+    echo 'Launcher dependencies changed. Review docs/EXPEDITION_ASSETS.md and the bundled notices.' >&2
+    exit 1
+  fi
+  goroot=$(cd server && go env GOROOT)
+  uuid=$(cd server && go list -m -f '{{.Dir}}' github.com/google/uuid)
+  test -n "$goroot" && test -n "$uuid" || exit 1
+  cp "$goroot/LICENSE" "$resources/Go-LICENSE.txt"
+  cp "$goroot/PATENTS" "$resources/Go-PATENTS.txt"
+  cp "$uuid/LICENSE" "$resources/google-uuid-LICENSE.txt"
+}
+
 sign_bundle() {
   local bundle=$1 renderer="$1/Contents/MacOS/KithlandsRenderer"
   local options=(--force --sign -)
@@ -61,6 +78,7 @@ mv "$resources/Kithlands.pck" "$resources/KithlandsRenderer.pck"
 lipo -thin "$(uname -m)" "$bin/Kithlands" -output "$bin/KithlandsRenderer"
 (cd server && go build -trimpath -ldflags '-s -w -X main.desktopBuild=yes' -o "$out/launcher" ./cmd/mill_preview)
 mv "$out/launcher" "$bin/Kithlands"
+launcher_notices "$bin/Kithlands" "$resources"
 # The local server consumes the JSON definitions, including layouts, but
 # the older Phaser dungeon artwork has no consumers in the expedition.
 rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$resources/shared/"

@@ -1,0 +1,52 @@
+# Expedition source media and notices
+
+Audit dated 2026-12-12. The inventory covers the Godot project, including shared Old Mill assets. The preserved Phaser client and generated build directories have separate pipelines. The counts below measure files in the source tree. They include duplicate texture data and cannot predict a player's download size.
+
+## Run the audit
+
+```sh
+python3 scripts/expedition_assets.py
+python3 scripts/expedition_assets.py --json > "$(mktemp -t kithlands-inventory)"
+godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
+```
+
+[The offline inventory](../scripts/expedition_assets.py) records each relative path, source, licensing status, size and SHA-256 digest. It checks names, generator paths, import sidecars, embedded image equality, external GLB buffers and SVG image references, the reviewed Cinzel checksums and the embedded font notice. It skips caches, scene and bus configuration, import metadata as standalone entries, Godot scripts and text documentation. Shader sources and includes are explicitly catalogued. The file hashes identify the current tree. Only the font and its notice have pinned upstream review checks.
+
+**Scope of licensing evidence.** For project media, a source path identifies a generator, capture step or editable asset. The project root has no separate license granting redistribution of this art. The audit makes no assertion of exclusive authorship or public reuse rights. It cannot prove that every input to a generator is cleared. No scanned-material provider attribution has been assigned without a corresponding asset and source record.
+
+## Media register
+
+| Media | Files | Provenance and review |
+|---|---:|---|
+| Expedition models | 42 GLB | [Blender recipe map](../scripts/rebuild_field_art.py) under `art/`, including character anatomy, equipment, enemies, world architecture and props. Use the [art rebuild instructions](EXPEDITION_ART.md) for independent off-tree comparisons. |
+| Historic companions | 2 GLB | `art/companions.py` exports `dps` and `healer`. These stand-ins are outside the expedition rebuild comparison. |
+| Extracted textures | 53 PNG | Every texture in `godot/assets/` matched the corresponding embedded PNG byte for byte, including handworked skin and clothing, woven links and relief. The staged export shares duplicate images through `scripts/expedition_mesh.py`. |
+| Material data | 13 PNG | `art/surface_maps.py` oak and moraine, `riparian_maps.py` vegetation and swell, `finish_maps.py` five character finishes, `weathered_stone.py` cleft, `geology.py` fractures and ripples, `lithic.py` masonry. Procedurally generated maps. |
+| Runtime shader source | 24 shaders, 2 includes | Editable Godot source. `caldera.gd` stages lava and heat shimmer using `caldera.gdshader` and `caldera_air.gdshader`. `reef_current.gd` models swimming fish and light shafts. `shoal.gd` generates kelp animated by `ribbon_kelp.gdshader`. These effects use project geometry, procedural noise and existing maps. |
+| Portraits | 25 PNG | `art/studio.gd` renders characters and equipment from the game rigs. |
+| Settlement backgrounds | 9 WebP | `godot/expedition_tour.gd` captures each homeland via `FIELD_GALLERY`. |
+| Identification plates | 16 WebP | `scripts/field_specimens.gd` crops the in-game study captures. [Capture workflows](EXPEDITION_ART.md#homeland-portraits) include manual review. |
+| Interface artwork | 76 SVG | 46 icons, 14 compass glyphs and 16 item drawings. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
+| Score and ambience | 16 Ogg | `art/score.py` produces eight synchronized movements and three weather layers. `art/soundscapes.py` synthesizes five regional beds. [Music notes](EXPEDITION_AUDIO.md) describe the mixer. |
+| Effects | 48 WAV | `art/score.py` generates 39 effects. `uv run art/field_foley.py` generates nine more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish and thermal vents. The new Godot samples total 58,431 bytes before archive compression. |
+| Typeface and license | 1 TTF, 1 TXT | Cinzel variable font and SIL Open Font License 1.1. Details below. |
+
+The audit counted 328 files. All 44 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
+
+## Third-party distribution notices
+
+- **Cinzel** by The Cinzel Project Authors, copyright 2020. `godot/type/Cinzel.ttf` matched [Google Fonts Cinzel variable TTF](https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf) byte for byte with SHA-256 `f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34`. [The local notice](../godot/type/OFL.txt) differs from the [Google Fonts OFL](https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt) only by one trailing space. `cinzel_notice.gd` embeds the notice in Credits. Web and Mac builds copy `Cinzel-OFL.txt` and Android QA verifies the bundled text.
+- **Godot** uses the [MIT license](https://godotengine.org/license/). [Credits](../godot/expedition_credits.gd) reads the running engine's license, contributor copyright information and component license texts. See [Godot's distribution guidance](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html). The headless credits test passed for the complete Godot and Cinzel texts. Inspect each platform's final build separately.
+- **Mac launcher**. The inspected Apple Silicon launcher reported Go 1.26.5 and one external Go module, [google/uuid v1.6.0](https://raw.githubusercontent.com/google/uuid/v1.6.0/LICENSE). The compiler's vendored `golang.org/x/crypto`, `x/net` and `x/text` packages had identical licenses to the [Go toolchain](https://go.dev/LICENSE). The packager now copies `Go-LICENSE.txt`, `Go-PATENTS.txt` and `google-uuid-LICENSE.txt` into Contents/Resources before signing. It checks the binary module list for dependency changes. The copy and local signature checks passed on a disposable copy of an existing build. Rebuild archived applications before distributing them. See [Mac signing](EXPEDITION_SIGNING.md).
+- **Production tools**. Blender, Python, NumPy, Pillow, SciPy, SoundFile and uv support asset production. The inventory identifies generated files and their source scripts. It does not license or redistribute these tools.
+
+Verify the actual launcher and build dependency graph after compiler or dependency changes.
+
+```sh
+go version -m client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands
+(cd server && go list -deps -f '{{if .Module}}{{.Module.Path}} {{.Module.Version}}{{else}}{{.ImportPath}}{{end}}' ./cmd/mill_preview | sort -u)
+```
+
+## Adding media
+
+Record the author, original asset URL, exact version, download digest, license text and attribution requirements for each external input. Describe any transformations and map all outputs to the source. Include required notices in each applicable export. Update the inventory's explicit names and the recipe map as appropriate. For externally sourced files use a dedicated origin and license entry with a pinned hash. Run the audit and inspect the actual rendered or mixed result. Treat unexplained changes as pending review.
