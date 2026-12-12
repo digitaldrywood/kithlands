@@ -48,13 +48,15 @@ func (f *fieldSession) initWild(dir string) error {
 		}
 		f.rules.Foes[id] = monster
 	}
-	if err = f.mergeRealm("wilderness", b); err != nil {
+	crossing, err := f.initCrossing(dir)
+	if err != nil {
 		return err
 	}
-	if err = f.initCrossing(dir); err != nil {
+	delta, err := f.initDelta(dir)
+	if err != nil {
 		return err
 	}
-	return f.initDelta(dir)
+	return f.mergeRealms(realmLayer{"wilderness", b}, crossing, delta)
 }
 
 func (f *fieldSession) checkWild() error {

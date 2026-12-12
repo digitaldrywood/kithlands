@@ -33,10 +33,10 @@ type deltaSnapshot struct {
 	Flowing  bool    `json:"flowing"`
 }
 
-func (f *fieldSession) initDelta(dir string) error {
+func (f *fieldSession) initDelta(dir string) (realmLayer, error) {
 	data, err := os.ReadFile(filepath.Join(dir, "field_sunwash.json"))
 	if err != nil {
-		return err
+		return realmLayer{}, err
 	}
 	var additions struct {
 		deltaWorld
@@ -45,7 +45,7 @@ func (f *fieldSession) initDelta(dir string) error {
 		Foes              map[string]foeSpec
 	}
 	if err = json.Unmarshal(data, &additions); err != nil {
-		return err
+		return realmLayer{}, err
 	}
 	f.wild.Delta = additions.deltaWorld
 	maps.Copy(f.wild.Resources, additions.Resources)
@@ -53,12 +53,12 @@ func (f *fieldSession) initDelta(dir string) error {
 	maps.Copy(f.wild.Secrets, additions.Secrets)
 	for id, foe := range additions.Foes {
 		if _, duplicate := f.rules.Foes[id]; duplicate {
-			return fmt.Errorf("duplicate delta foe %q", id)
+			return realmLayer{}, fmt.Errorf("duplicate delta foe %q", id)
 		}
 		f.wild.Foes[id] = foe
 		f.rules.Foes[id] = foe
 	}
-	return f.mergeRealm("sunwash", data)
+	return realmLayer{"sunwash", data}, nil
 }
 
 var deltaLocks = [3]string{"sun_sun", "sun_moon", "sun_wave"}

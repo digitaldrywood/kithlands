@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -13,41 +14,56 @@ func (f *fieldSession) initFrontier(dir string) error {
 	if err != nil {
 		return err
 	}
-	if err = f.mergeRealm("frontier", b); err != nil {
+	if err = f.mergeRealms(realmLayer{"frontier", b}); err != nil {
 		return err
 	}
 	return f.initReckoning(dir)
 }
 
-func (f *fieldSession) mergeRealm(key string, b []byte) error {
-	var err error
-	var world, extra map[string]json.RawMessage
-	if err = json.Unmarshal(f.raw, &world); err != nil {
+type realmLayer struct {
+	key  string
+	data []byte
+}
+
+// Each file extends the same four ordered collections. Decode the large
+// base and publish one resulting map, keeping all renderer-only properties.
+func (f *fieldSession) mergeRealms(layers ...realmLayer) error {
+	var world map[string]json.RawMessage
+	if err := json.Unmarshal(f.raw, &world); err != nil {
 		return err
 	}
-	if err = json.Unmarshal(b, &extra); err != nil {
-		return err
-	}
-	if extra[key] == nil {
-		return fmt.Errorf("missing %s bounds", key)
-	}
-	world[key] = extra[key]
-	for _, key := range []string{"areas", "sites", "patrols", "blocks"} {
-		var base, extension []json.RawMessage
-		if err = json.Unmarshal(world[key], &base); err != nil {
+	keys := [...]string{"areas", "sites", "patrols", "blocks"}
+	for _, layer := range layers {
+		var extra map[string]json.RawMessage
+		if err := json.Unmarshal(layer.data, &extra); err != nil {
 			return err
 		}
-		if err = json.Unmarshal(extra[key], &extension); err != nil {
-			return err
+		if extra[layer.key] == nil {
+			return fmt.Errorf("missing %s bounds", layer.key)
 		}
-		world[key], err = json.Marshal(append(base, extension...))
-		if err != nil {
-			return err
+		world[layer.key] = extra[layer.key]
+		for _, k := range keys {
+			// Both documents have already been validated above. Keep each array
+			// in its original JSON representation until the final typed decode.
+			base, added := bytes.TrimSpace(world[k]), bytes.TrimSpace(extra[k])
+			if len(base) < 2 || len(added) < 2 || base[0] != '[' || added[0] != '[' {
+				return fmt.Errorf("expected %s arrays in %s", k, layer.key)
+			}
+			if len(bytes.TrimSpace(added[1:len(added)-1])) == 0 {
+				continue
+			}
+			if len(bytes.TrimSpace(base[1:len(base)-1])) == 0 {
+				world[k] = added
+				continue
+			}
+			base[len(base)-1] = ','
+			world[k] = append(base, added[1:]...)
 		}
 	}
-	f.raw, err = json.Marshal(world)
+	data, err := json.Marshal(world)
 	if err != nil {
 		return err
 	}
-	return json.Unmarshal(f.raw, &f.world)
+	f.raw = data
+	return json.Unmarshal(data, &f.world)
 }

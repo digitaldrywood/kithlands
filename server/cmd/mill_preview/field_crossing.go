@@ -21,23 +21,23 @@ type crossingTale struct {
 	Gates, Voices                                 map[string]string
 }
 
-func (f *fieldSession) initCrossing(dir string) error {
+func (f *fieldSession) initCrossing(dir string) (realmLayer, error) {
 	data, err := os.ReadFile(filepath.Join(dir, "field_crossing.json"))
 	if err != nil {
-		return err
+		return realmLayer{}, err
 	}
 	var ext struct{ Tale crossingTale }
 	if err = json.Unmarshal(data, &ext); err != nil {
-		return err
+		return realmLayer{}, err
 	}
 	t := &ext.Tale
 	if _, exists := f.rules.Foes[t.Guardian]; exists || t.Guardian == "" {
-		return fmt.Errorf("invalid crossing guardian %q", t.Guardian)
+		return realmLayer{}, fmt.Errorf("invalid crossing guardian %q", t.Guardian)
 	}
 	f.wild.Crossing = t
 	f.wild.Foes[t.Guardian] = t.Keeper
 	f.rules.Foes[t.Guardian] = t.Keeper
-	return f.mergeRealm("crossing", data)
+	return realmLayer{"crossing", data}, nil
 }
 func (f *fieldSession) tollKeeper() *foeState {
 	for i := range f.Foes {
