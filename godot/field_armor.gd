@@ -229,6 +229,9 @@ func _coronet(role: String, profile: String) -> void:
 	var cap := role == "DPS" and metallic == 0. and not woven
 	var hood := (role == "DPS" and not cap) or (role == "Healer" and not woven)
 	var vent := profile in ["kest", "rook", "oren", "fenn", "sol"]
+	var nape_span: float = (
+		{"kest": .018, "rook": .026, "fenn": -.024, "sol": -.012}.get(profile, 0.)
+	)
 	var band := _section(Vector3.ZERO, X * .14, Z * .151)
 	var rim := _section(UP * .054, X * .145, Z * .159)
 	for i in band.size():
@@ -241,9 +244,14 @@ func _coronet(role: String, profile: String) -> void:
 			var side := pow(absf(sin(a)), 4.)
 			rim[i].y -= side * .016
 			band[i].y -= side * .014
-			if profile in ["kest", "fenn", "rook", "sol"]:
-				rim[i].z += .092 * pow(maxf(-cos(a), 0.), 3.)
-				band[i].z += .06 * pow(maxf(-cos(a), 0.), 3.)
+			# Roll the nape around the crest base. A tight rear arc lets
+			# the plumage and gills cut through the back of the cowl.
+			var nape := pow(maxf(-cos(a), 0.), 2.)
+			rim[i].z -= nape_span * nape
+			band[i].z -= nape_span * nape * .83
+			var opening := .118 if profile == "fenn" else .01 if profile == "oren" else .047
+			rim[i].y -= opening * nape
+			band[i].y -= opening * nape
 			if profile in ["sol", "oren"]:
 				rim[i].y -= side * .024
 				band[i].y -= side * .016
@@ -283,7 +291,9 @@ func _coronet(role: String, profile: String) -> void:
 			var b := band[q] * 1.28 + UP * .009
 			_quad(band[p], a, b, band[q], shell)
 			_wand(a, b, .004, trim)
-	if hood:
+	# Long braids and tied hair cover the back panel on the elven cuts.
+	# A separate hanging tail cuts through those strands when turning.
+	if hood and profile not in ["mira", "vara"]:
 		_cowl_lining(band, profile)
 
 	for i in rim.size():
@@ -324,19 +334,20 @@ func _coronet(role: String, profile: String) -> void:
 		for j in range(1, 12):
 			var a := (j - 1) * PI / 12.
 			var b := j * PI / 12.
-			var low := Vector3(0, .06 + .124 * sin(a), .153 * cos(a) - .023)
-			var high := Vector3(0, .06 + .124 * sin(b), .153 * cos(b) - .023)
-			var peak := .044 + tier * .023
+			var low := Vector3(0, .056 + .111 * sin(a), .149 * cos(a) - .021)
+			var high := Vector3(0, .056 + .111 * sin(b), .149 * cos(b) - .021)
+			var peak := .033 + tier * .014
 			for side in [-1., 1.]:
-				var edge := X * .033 * float(side)
+				var edge := X * .018 * float(side)
 				_quad(
 					low + edge,
 					high + edge,
 					high + UP * peak * sin(b),
 					low + UP * peak * sin(a),
-					trim,
+					shell,
 					.27
 				)
+			_wand(low + UP * peak * sin(a), high + UP * peak * sin(b), .006, trim)
 	if quality >= 2:
 		_brow(band, rim, helm, cap)
 	_emblem(Vector3(0, .047, .16), .026)
@@ -345,8 +356,12 @@ func _coronet(role: String, profile: String) -> void:
 # Cut away the sides of the hood for the ears and flared gills. Narrow
 # folds below the temple open into a stitched mantle low on the nape.
 func _cowl_lining(band: PackedVector3Array, profile: String) -> void:
-	var start := 6 if profile in ["fenn", "oren", "kest", "sol", "mira", "vara"] else 4
+	var start := 6 if profile in ["fenn", "oren", "sol"] else 4
+	if profile == "kest":
+		start = 7
 	var drop := .278 if profile == "rook" else .209 if profile == "oren" else .234
+	if profile == "fenn":
+		drop = .156
 	var prior := PackedVector3Array()
 	for col in range(start, 19 - start):
 		var edge := absf(col - 9.) / (9. - start)
@@ -355,7 +370,13 @@ func _cowl_lining(band: PackedVector3Array, profile: String) -> void:
 			var t := j * .2
 			var gather := sin(PI * t)
 			var point := band[col]
-			point.z -= t * (.027 + .021 * edge) + .035 * gather
+			if profile == "kest":
+				point.z += t * .01 - .044 * gather
+				point.x *= 1.28 + .3 * gather
+			elif profile in ["fenn", "rook"]:
+				point.z += t * .016 - .023 * gather
+			else:
+				point.z -= t * (.027 + .021 * edge) + .035 * gather
 			point.x *= 1. + t * .14 - gather * .26
 			point.y -= drop * t * (1. - .12 * edge) + .008 * t * sin(col * 1.6)
 			point.z += (.009 + .008 * t) * cos(col * 3.) * gather
@@ -401,6 +422,71 @@ func _cheek(side: float, profile: String, hinge: Vector3) -> void:
 	_wand(previous[0], previous[9], .0055, trim)
 
 
+# Cloth hangs in pleats from a gathered neckline. Leather is cut as a
+# short saddle over the upper arm, with overlapped, stitched tabs below.
+func _mantlet() -> void:
+	var slices := 18 if rank == 0 else 24
+	var layers := 1 if woven else 1 + int(rank >= 2)
+	for layer in layers:
+		var fold := float(layer) / layers
+		var r := (.133 if woven else .146) + rank * .009 + .008 * fold
+		var crown := Vector3(.008, .102 + .012 * fold, -.018)
+		var neck := PackedVector3Array()
+		var roll := PackedVector3Array()
+		var fall := PackedVector3Array()
+		var edge := PackedVector3Array()
+		var facing := PackedVector3Array()
+		for k in slices:
+			var a := TAU * k / slices
+			var out := maxf(sin(a), 0.)
+			var rear := maxf(-cos(a), 0.)
+			var ray := Vector3(sin(a), 0., cos(a))
+			var wave := sin(6. * a + layer * .53)
+			var depth := sin(a) * .036 + out * .097 + rear * .056
+			var reach := r + out * .024
+			if woven:
+				# Longer back, shorter inner hem clear of the armpit.
+				depth += .038 + rank * .032 + rear * .054
+				depth += wave * .027
+				reach += wave * .023 + out * rank * .013
+			else:
+				depth = .057 + out * .094 + rear * .07 + rank * .012 - fold * .16
+				depth += .018 * cos(8. * a)
+				reach += out * (.025 + .006 * rank)
+			var end := Vector3(.049, -.016 - depth, -.005) + ray * reach
+			var ridge := Vector3(.032, .057, -.01) + ray * (r * .77)
+			ridge.y += .009 * wave if woven else -.017 * out
+			neck.append(crown + ray * .026)
+			roll.append(ridge)
+			fall.append(ridge.lerp(end, .46) + ray * (.01 * wave if woven else .02))
+			edge.append(end)
+			facing.append(end.lerp(ridge, .11) + ray * .002)
+		var fabric := shell.lerp(dye, .38 if woven else .15)
+		if not woven:
+			fabric = fabric.lerp(HIDE, .23)
+		_join(neck, roll, fabric)
+		_join(roll, fall, fabric.darkened(.09 * (layers - layer - 1)))
+		_join(fall, facing, fabric.lightened(.05 * fold))
+		_join(facing, edge, trim if rank else fabric.darkened(.39), .13 if rank else 0.)
+		for k in slices:
+			_triangle(neck[k - 1], neck[k], crown + UP * .008, fabric, .0)
+		if layer == layers - 1:
+			for k in range(0, 1 + (slices >> 1), 2):
+				var p := roll[k]
+				if woven:
+					# The braid sewn into each second pleat ends at a leaf.
+					if rank > 0:
+						_wand(p, fall[k], .003, trim)
+						_wand(fall[k], facing[k], .003, trim)
+						_gem(facing[k], (edge[k + 1] - edge[k - 1]) * .1, UP * .022, X * .009, stone)
+				else:
+					var axis := Vector3(sin(k * TAU / slices), 0., cos(k * TAU / slices))
+					var foot := fall[k] + axis * .004
+					_wand(foot, foot + axis * .009, .006, trim, .21)
+					_wand(foot, facing[k], .0035, HIDE)
+			_emblem(fall[0] + Z * .009, .027)
+
+
 func _shoulder() -> void:
 	# Fitted upper arms replace the baked pauldrons completely.
 	var cuff := Vector3(.055, -.32, -.012)
@@ -411,9 +497,12 @@ func _shoulder() -> void:
 	_join(hem, elbow, shell if woven else DARK)
 	_join(elbow, _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
 	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), trim, .21)
-	var radius := .177 if plated else .151 if metallic else .126 if woven else .137
-	radius += quality * (.0085 if metallic else .007) + tier * .003
-	var count := (2 if metallic else 1) + mini(tier, 2) + int(quality >= 2 and not woven)
+	if not metallic:
+		_mantlet()
+		return
+	var radius := .177 if plated else .151
+	radius += quality * .0085 + tier * .003
+	var count := 2 + mini(tier, 2) + int(quality >= 2)
 	var edge_size := .005 + quality * .00145
 	for j in count:
 		var root := Vector3(.047 + j * .009, -.009 - j * .046, 0)
@@ -437,6 +526,20 @@ func _shoulder() -> void:
 				var peak := pow(maxf(0., sin(a)), 2.)
 				crown[k].y += peak * (quality - 2) * .019
 				crown[k].x += peak * (quality - 2) * .013
+			if plated:
+				# Draw the overlapping plates into a swept outer ridge.
+				var keel := pow(maxf(0., sin(a)), 6.)
+				var extension := keel * (.024 + rank * .009) * (1. - j * .13)
+				crown[k].x += extension
+				crown[k].y += keel * (.012 + rank * .015)
+				lip[k].x += extension * .82
+				cut[k].x += extension * .82
+				hemline -= keel * .025
+			else:
+				# A mail sleeve slopes from a low rounded yoke. The
+				# alternating scallops rest over the darker lining.
+				hemline -= .047 * maxf(0., sin(a))
+				crown[k].y -= .02
 			cut[k].y += hemline
 			lip[k].y += hemline
 		_join(cut, lip, trim if rank else DARK, .2)
@@ -445,10 +548,10 @@ func _shoulder() -> void:
 			_tongues(cut)
 		if j == 0:
 			var apex := _section(root + UP * (.111 + .012 * rank), X * .028, Z * .028)
-			_join(crown, apex, dye if woven else shell, metallic)
+			_join(crown, apex, shell, metallic)
 			for k in apex.size():
 				_triangle(apex[k - 1], apex[k], root + UP * (.12 + .012 * rank), trim, .18)
-			if quality >= 3 and not woven:
+			if quality >= 3:
 				_relief(root, radius)
 			if quality >= 1:
 				_arch(crown, lip)
@@ -474,17 +577,9 @@ func _relief(root: Vector3, radius: float) -> void:
 			"Weirguard":
 				tip = Vector3(.049, height - .059 * absf(t), -.021)
 				edge = Z * .05
-			"Pinewatch":
-				tip = Vector3(.068, height * .64, -.13)
 			"Frostpine":
 				tip.y *= 1.24
 				edge = Z * .024
-			"Tideglass":
-				tip = Vector3(.09, height * .61, t * .093)
-			"Moondrop":
-				tip = Vector3(.069, height * (1. - absf(t)), t * .092)
-			"Ashwing":
-				tip = Vector3(.082, height * (.94 - t * .63), -.094)
 		var face := dye if i % 2 else shell
 		_gem(foot + tip * .37, edge, tip * .68, ridge, face, metallic)
 		_wand(foot + ridge * .52, foot + tip + ridge * .19, .006, trim, .24, .002)
@@ -604,30 +699,22 @@ func _arch(crown: PackedVector3Array, lip: PackedVector3Array) -> void:
 		var reach := sin(PI * k / 9.) * (1. if quality == 5 else .68)
 		var ridge := p + Vector3(.038, .008, 0.) * reach
 		var fold := lip[k].lerp(p, .48)
-		if metallic:
-			ridge += UP * (.078 if plated else .046) * reach
-			fold += X * .022 * reach
-		elif woven:
-			ridge.y -= .043 * reach
-			fold = lip[k] + Vector3(.022, -.018 * (k % 2), 0.) * reach
-		else:
-			ridge += Vector3(.023, .016, -.052) * reach
-			fold += X * (.028 + .018 * (k % 2)) * reach
+		ridge += UP * (.078 if plated else .046) * reach
+		fold += X * .022 * reach
 		var row := PackedVector3Array([p, ridge, fold, lip[k]])
 		if k:
 			for j in 3:
-				var tone := dye if woven else shell
 				_quad(
 					previous[j],
 					row[j],
 					row[j + 1],
 					previous[j + 1],
-					tone.darkened(.08 * j),
+					shell.darkened(.08 * j),
 					metallic
 				)
 			_wand(previous[1], ridge, .005, trim)
-			if not metallic or quality == 5:
+			if quality == 5:
 				_wand(previous[2], fold, .004, trim)
-			if k % 2 == 1 and not woven:
+			if k % 2 == 1:
 				_wand(ridge, fold, .003, trim)
 		previous = row

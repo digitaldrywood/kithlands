@@ -5,6 +5,11 @@ const FINISH := preload("res://field_finish.gd")
 const SMITH := preload("res://field_ornaments.gd")
 const HEAD := preload("res://headwear.gd")
 const ONE := Vector3.ONE
+# Same palm scales and pivot as art/forge_kin.py and facial_motion.fingers.
+const HAND_SIZE := {
+	"mira": .85, "vara": .86, "brin": 1.03, "sol": 1.06, "kest": .9, "fenn": .84, "oren": 1.2,
+}
+const PALM := Vector3(.036, -.323, .132)
 const LIMIT := 192
 
 static var _library := {}
@@ -63,9 +68,11 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 		_mount(arm, "shoulders", flip * sleeve.scale)
 		_lining.append(wrist)
 		_wrists[wrist] = wrist.mesh
-		_mount(wrist, "hands", flip)
+		var size: float = HAND_SIZE.get(kind, 1.)
+		for slot in ["hands", "ring_1" if side == "L" else "ring_2"]:
+			var piece := _mount(wrist, slot, flip * size)
+			piece.position = PALM * flip * (1. - size)
 		_mount(wrist, "wrists", flip)
-		_mount(wrist, "ring_1" if side == "L" else "ring_2", flip)
 		if side == "L":
 			_left = _mount(wrist, "off_hand")
 		if not root.has_node("Tail"):

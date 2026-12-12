@@ -40,12 +40,12 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix in ["materials", "grades", "motion", "action", "release"]:
+		if matrix in ["materials", "grades", "motion", "action", "release", "armor"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in (
 			careers.keys()
-			if matrix and matrix not in ["action_all", "wind", "contact", "casts"]
+			if matrix and matrix not in ["action_all", "wind", "contact", "casts", "armor_all"]
 			else ancestry.paths
 		):
 			await _fit(ancestry.id, careers[path], economy)
@@ -127,6 +127,10 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix in ["armor", "armor_all"]:
+		await _armor(model, label, height, starter, items)
+		model.free()
+		return
 	if matrix == "casts":
 		if model.attire.relics.caster:
 			_casts(model, label, card.role == "Healer")
@@ -508,3 +512,50 @@ func _casts(model: Node3D, label: String, healer: bool) -> void:
 				misses += 1
 				push_error("Check %s %s at %d Hz" % [label, action, hz])
 			print(label, " ", action, " ", hz, " Hz release ", snappedf(delay, .001))
+
+
+# STUDIO_MATRIX=armor uses the same pose and lenses for all three outfits.
+func _armor(
+	model: Node3D, label: String, height: float, starter: Dictionary, items: Array
+) -> void:
+	model.set_process(false)
+	model.phase = 0.
+	model.bones._time = 0.
+	model.bones._blink_due = 3.
+	model.set_headwear("")
+	model.rotation.y = -.36
+	for i in 15:
+		model._process(1. / 60.)
+	for tier in ["starter", "low", "high"]:
+		var gear: Array = [] if tier == "starter" else items.duplicate(true)
+		if tier == "low":
+			for item in gear:
+				item.merge(
+					{"level": 1, "rarity": "common", "upgrade": 0, "gem": "", "enchant": ""}, true
+				)
+		model.attire.refresh(gear, starter.role, starter.title, starter)
+		var center := Vector3.UP * height
+		camera.size = height * 2.56
+		camera.position = center + Vector3(0, .31, 5)
+		camera.look_at(center)
+		await _capture(label + "-" + tier)
+		if tier != "starter":
+			var count := 0
+			for pin in model.attire.relics.harness._anchors:
+				if pin.node.visible and pin.node.mesh:
+					count += pin.node.mesh.surface_get_array_len(0)
+			print("FITTED ", label, " ", tier, " ", count)
+			for part in ["Cowl", "WristL", "WristR"]:
+				var node: Node3D = model.rig.find_child(part, true, false)
+				var head: bool = part == "Cowl"
+				var offset := Vector3.UP * .156 if head else Vector3(.0, -.313, .137)
+				center = node.to_global(offset)
+				camera.size = height * (.775 if head else .44)
+				var side := -1. if part == "WristL" else 1.
+				camera.position = center + Vector3(.4 if head else side * 4.4, 1.1, 3.25)
+				camera.look_at(center)
+				await _capture(label + "-" + tier + "-" + part)
+				if head and tier == "high":
+					camera.position = center + Vector3(3.5, .44, -4.12)
+					camera.look_at(center)
+					await _capture(label + "-nape")

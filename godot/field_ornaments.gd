@@ -231,34 +231,47 @@ func _necklace() -> void:
 	_emblem(foot, .047)
 
 
+# The imported hand owns every finger. Keep the inside open for its blend
+# shapes and the equipment grip. These rows follow the back of the hand
+# from the end of the sleeve to the first joint, in finger rest space.
 func _glove() -> void:
-	var palm := Vector3(.032, -.316, .13)
-	var narrow := _section(palm + UP * .063 - Z * .028, X * .083, Z * .083)
-	var broad := _section(palm - UP * .016, X * .068, Z * .08)
-	_join(narrow, broad, shell, metallic)
-	_join(narrow, _section(palm + UP * .074 - Z * .033, X * .082, Z * .081), trim, .2)
-	for j in tier:
-		var center := palm + UP * (.024 + j * .021) - Z * (.008 + .01 * j)
-		_join(
-			_section(center, X * .079, Z * .084),
-			_section(center + UP * .014, X * .083, Z * .087),
-			shell,
-			metallic
-		)
-	for i in 4:
-		var finger := palm + Vector3(.02, -.014, .045 - i * .028)
-		_wand(finger, finger + Vector3(-.015, -.04, .009), .019, shell, metallic, .016)
-		_gem(finger + X * .019, X * .009, UP * .012, Z * .012, trim)
-	_emblem(palm + Vector3(.013, .027, .073), .016)
+	var prior := PackedVector3Array()
+	var back := Vector3.ZERO
+	for j in 6:
+		var t := j / 5.
+		var center := Vector3(.026 + .012 * t, -.248 - .074 * t, .111 + .022 * t)
+		var row := PackedVector3Array()
+		for i in 11:
+			var a := PI * (i / 10. - .5)
+			var radial := Vector3(.045 * cos(a), 0., (.054 + .012 * t) * sin(a))
+			var pad := .004 if not metallic else .011 if j % 2 else .006
+			var p := center + radial + radial.normalized() * pad
+			p.y += absf(sin(a)) * .009 * t
+			row.append(p)
+		if prior:
+			var finish := shell.lightened(.07) if plated and j % 2 else shell
+			for i in 10:
+				var seam := i in [0, 9] or (rank > 0 and j == 5)
+				_quad(prior[i], prior[i + 1], row[i + 1], row[i], trim if seam else finish, metallic)
+		if j == 2:
+			back = row[5]
+		prior = row
+	# Rolled knuckle edge, with the fasteners seated on the outer face.
+	for i in range(2, 10, 2):
+		var p := prior[i] + UP * .008
+		_gem(p, UP * .006, Z * .007, X * .005, trim)
+	if rank >= 2:
+		_gem(back, UP * .021, Z * .032, X * .011, trim)
+		_gem(back + X * .009, UP * .013, Z * .021, X * .009, stone)
 
 
 func _ring() -> void:
-	var p := Vector3(.049, -.342, .156)
+	var p := Vector3(.051, -.334, .147)
 	for j in tier:
 		var edge := p - UP * (.004 + j * .012)
-		_wand(edge, edge - UP * .003, .026, stone)
-	_wand(p, p - UP * .018, .024, trim, .22, .024)
-	_emblem(p + Vector3(.03, -.009, .024), .014)
+		_wand(edge, edge - UP * .003, .018, stone)
+	_wand(p, p - UP * .014, .017, trim, .22, .017)
+	_gem(p + Vector3(.017, -.008, .0), UP * .007, Z * .009, X * .007, stone)
 
 
 func _sash() -> void:
