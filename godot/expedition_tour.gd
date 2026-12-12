@@ -5,6 +5,7 @@ var prefix: String
 var film := false
 var start_ms := 0
 var frame_number := 0
+var exposures := {}
 
 
 func _process(_dt: float) -> void:
@@ -235,6 +236,11 @@ func explore_origins() -> void:
 
 
 func act(frame: Dictionary) -> void:
+	if OS.get_environment("FIELD_EXPOSURE"):
+		var count: int = frame.party.filter(func(m): return m.get("impact", 0) > 0).size()
+		if count > 0 and not exposures.has(count):
+			exposures[count] = true
+			await shot("threat-" + str(count))
 	if frame.remaining > 0:
 		return
 	var windup: bool = frame.enemies.any(func(e): return e.id == frame.target and e.remaining > 0)
