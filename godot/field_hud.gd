@@ -885,30 +885,50 @@ func _guide() -> void:
 		return
 	elif info.get("story") and info.story.get("id", "") and not foe:
 		hint.append("Journal   ·   Guide" if touch else "/   Field guide")
+	elif foe:
+		if touch:
+			hint.append("Tap a foe to focus attacks.")
+			hint.append(
+				(
+					"Tap a portrait to lead."
+					if info.party.size() > 1
+					else "Hold a skill to inspect it."
+				)
+			)
+		else:
+			hint.append("Tab   Next foe      Esc   Clear target")
+			if info.party.size() > 1:
+				hint.append("F1–F%d   Lead      T   Party orders" % info.party.size())
+			else:
+				for i in skills.size():
+					var skill: Dictionary = skills[i]
+					if skill.get("basic") and skill.get("learned"):
+						hint.append("%s   %s" % [action_keys[i], skill.name])
+						break
+		hint.append("Attacks start in range.")
 	elif touch:
 		hint.append("Drag the stick or tap to travel.")
-		hint.append("Tap enemies to focus attacks." if foe else "Tap plants or ore to gather.")
+		hint.append("Tap plants or ore to gather.")
 		if info.party.size() > 1:
 			hint.append("Tap a hero to lead. Hold for tactics.")
 		else:
-			hint.append("Hold a skill to inspect it." if foe else "Tap the map or bag to explore.")
-	elif foe:
-		hint.append("Click foe or Tab to switch targets")
-		if info.party.size() == 1:
-			for i in skills.size():
-				var s: Dictionary = skills[i]
-				if s.get("basic") and s.get("learned"):
-					hint.append("%s   %s    ·    %s" % [action_keys[i], s.name, s.role])
-					break
-		else:
-			hint.append("1–9   Skills    ·    F1–F%d   Lead" % info.party.size())
-		hint.append("Auto-attack in range    ·    Esc   Clear")
+			hint.append("Tap the map or bag to explore.")
 	else:
 		hint.append("M   Map    ·    B   Bag    ·    /   Guide")
-	for line in hint:
-		if touch and area.end.y > joystick.position.y - 4:
-			break
-		_text(area, line, 14, Color("ecdfc7"), HORIZONTAL_ALIGNMENT_LEFT)
+	# A single scrim under the visible lines keeps bright terrain from
+	# obscuring the lesson without adding another outlined control.
+	var rows := hint.size()
+	if touch:
+		rows = mini(rows, floori((joystick.position.y - 4 - area.position.y) / 22.0))
+	if rows <= 0:
+		return
+	var bounds := Rect2(header.position.x, area.position.y, 276, 22 * rows)
+	sheet.draw_rect(bounds, INK if high_contrast else Color("081421cc"))
+	sheet.draw_rect(Rect2(bounds.position, Vector2(2, bounds.size.y)), BRASS)
+	area.position.x = bounds.position.x + 10
+	area.size.x = bounds.size.x - 16
+	for i in rows:
+		_text(area, hint[i], 15, LIGHT if i else GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 		area.position.y += 22
 
 
