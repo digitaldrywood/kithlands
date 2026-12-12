@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -44,7 +45,15 @@ func TestMemoryBranches(t *testing.T) {
 					f.warp(f.place(q.NPC).point)
 					var frame fieldFrame
 					f.questFrame(&frame)
-					row := frame.Quests[len(frame.Quests)-1]
+					// Brin's boss objective also unlocks the Ninth Lock in this frame.
+					pos := slices.IndexFunc(frame.Quests, func(e journalEntry) bool { return e.ID == id })
+					if pos < 0 {
+						t.Fatal("missing memory", id)
+					}
+					if q.Event == "kill:boss" && !slices.ContainsFunc(frame.Quests, func(e journalEntry) bool { return e.ID == lockQuest }) {
+						t.Fatal("boss reward did not open the Ninth Lock")
+					}
+					row := frame.Quests[pos]
 					if row.Action != "quest:"+id || row.Companion == "" || !row.Ready {
 						t.Fatal("missing claim", row)
 					}
