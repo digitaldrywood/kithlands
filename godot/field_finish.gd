@@ -47,7 +47,7 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 			mat.normal_scale = .77
 			mat.metallic = 0.
 			mat.metallic_specular = .31
-			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 		"leather":
 			mat.metallic = 0.
 			mat.metallic_specular = .37

@@ -299,6 +299,8 @@ class Part(kit.Part):
         if across.length < 0.5:
             across = d.orthogonal().normalized()
         out = across.cross(d)
+        organic = self.name == "Cowl" and self.k.name in ("kest", "oren")
+        phase = b.x * 98 + b.y * 124
         prev = None
         axis = []
         for t, r in [
@@ -310,11 +312,20 @@ class Part(kit.Part):
             (1, 0.014),
         ]:
             p = a.lerp(b, t) + out * (sin(pi * t) * curve)
+            if organic:
+                p += across * (w * 0.29 * r * sin(phase + 4 * t))
+                r *= 1 + 0.14 * sin(phase + 11 * t)
             axis.append(p + out * w * r * 0.22)
             row = (p - across * (w * r), axis[-1], p + across * (w * r))
             if prev:
                 for i in range(2):
+                    first = motion.mark(self)
                     self.face(c, prev[i], prev[i + 1], row[i + 1], row[i])
+                    if organic:
+                        for j in range(first, motion.mark(self)):
+                            r0, g0, b0, a0 = self.colors[j]
+                            value = 0.55 + 0.46 * t + 0.09 * sin(phase) + 0.062 * i
+                            self.colors[j] = (r0 * value, g0 * value, b0 * value, a0)
             prev = row
         if vein:
             self.thread(
@@ -450,7 +461,10 @@ def sculpt(root):
         return shape(x, y, z + kit.relief(x, y) * nose * min(1, max(0, 2 * cos(a))))
 
     rows = []
-    for y in sorted(set([r[0] for r in kit.skull] + [i * 0.004 for i in range(1, 45)])):
+    # Deduplicate with the authored profile at millimetre precision.
+    # Tiny floating-point gaps would collapse to coplanar rings on export.
+    levels = {r[0] for r in kit.skull} | {mm / 1000 for mm in range(4, 180, 4)}
+    for y in sorted(levels):
         w, d, z = kit.profile(kit.skull, y)
         rows.append((0, y, z, w, d))
     first = motion.mark(h)
@@ -1030,11 +1044,40 @@ def beak(h, point):
         h.colors[i] = r * shade, g * shade, b * shade, a
     for s in [-1, 1]:
         h.ball(ink, s * 0.028, y + 0.093, 0.167, 0.0045, 0.0027, 0.004)
+        # Soft orbital feathers overlap the edge of the globe. Keep the
+        # rooted fringe outside of the animated lid and pupil ranges.
+        for upper in (False, True):
+            seam, weights = [], []
+            for j in range(17):
+                t = j / 16
+                arch = sin(pi * t) ** 0.79
+                seam.append(
+                    (
+                        s * (0.028 + 0.056 * t),
+                        y
+                        + 0.129
+                        + (0.014 if upper else -0.016) * arch
+                        + 0.004 * (t - 0.5),
+                        0.103 + 0.016 * arch,
+                    )
+                )
+                weights.append(0.001 + (0.005 if upper else 0.0031) * arch)
+            h.thread(deep if upper else "724626", seam, weights, 6)
+            for j in range(2, 15, 2):
+                x, a, d = seam[j]
+                tip = 0.011 * sin(j * 1.6 + s)
+                h.petal(
+                    (x, a, d - 0.002),
+                    (x + 0.027 * s, a + (0.022 if upper else -0.019) + tip, d - 0.021),
+                    0.006,
+                    k.strand if j % 3 else k.hair,
+                    curve=0.005,
+                )
         eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.029, 0.02, 16)
-        h.ball("ac611d", s * 0.056, y + 0.129, 0.103, 0.023, 0.020, 0.021, 18)
+        h.ball("945423", s * 0.056, y + 0.129, 0.103, 0.023, 0.020, 0.021, 18)
         pupil = motion.mark(h)
-        h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.012, 0.012, 0.009, 16)
+        h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.0136, 0.0136, 0.009, 16)
         h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0024, 0.0024, 0.0024, 7)
         iris_end = motion.mark(h)
         for i in range(14):
@@ -1220,11 +1263,33 @@ def grove(h, point):
         h.strands = set()
         # Knotted hollows around a pair of sap-lit eyes.
         h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
+        # Gnarled growth rings close over the eye hollows. Turn the
+        # outer grain towards the cheek rather than tracing concentric ovals.
+        for ring in range(3):
+            seam, weights = [], []
+            for j in range(33):
+                a = tau * j / 32
+                twist = 0.0015 * sin(a * 3 + s) + 0.0008 * sin(7 * a + ring)
+                x = (0.032 + ring * 0.008 + twist) * cos(a)
+                height = (0.012 + ring * 0.004 + twist) * sin(a)
+                seam.append(
+                    (
+                        s * (0.053 + x),
+                        y + 0.151 + height + x * (0.06 + 0.05 * ring),
+                        0.164
+                        - 0.006 * ring
+                        - 0.009 * cos(a) ** 2
+                        - 0.005 * cos(a)
+                        + twist,
+                    )
+                )
+                weights.append(0.0029 + 0.0008 * ring + 0.0013 * sin(3 * a + s + ring))
+            h.thread([grain, bark, grain][ring], seam, weights, 5)
         eye = motion.mark(h)
-        h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
+        h.ball("c3a659", s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
         pupil = motion.mark(h)
         h.ball("935129", s * 0.053, y + 0.15, 0.165, 0.012, 0.011, 0.005, 12)
-        h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0063, 0.008, 0.004, 12)
+        h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0081, 0.0088, 0.004, 12)
         h.ball(ivory, s * 0.053 - 0.003, y + 0.155, 0.171, 0.002, 0.002, 0.0015, 6)
         brow_start = motion.mark(h)
         for i in range(4):

@@ -20,27 +20,27 @@ def planes(x, y):
     return (
         # Broad malar fat pad above the hollow of the cheek, narrowing
         # towards the ridge between the outer canthus and the temple.
-        0.012 * pad(0.046, 0.09, 0.026, 0.025)
-        + 0.006 * pad(0.064, 0.092, 0.022, 0.016)
-        - 0.0039 * pad(0.057, 0.055, 0.02, 0.019)
-        - 0.009 * pad(0.035, 0.121, 0.021, 0.016)
-        + 0.0045 * pad(0.032, 0.109, 0.019, 0.008)
-        - 0.0014 * pad(0.027, 0.102, 0.015, 0.0045)
-        + 0.0086 * pad(0.025, 0.141, 0.031, 0.014)
+        0.0101 * pad(0.044, 0.088, 0.031, 0.027)
+        + 0.0047 * pad(0.064, 0.093, 0.024, 0.021)
+        - 0.0031 * pad(0.057, 0.056, 0.023, 0.022)
+        - 0.0077 * pad(0.035, 0.119, 0.026, 0.017)
+        + 0.0032 * pad(0.032, 0.109, 0.021, 0.009)
+        - 0.0012 * pad(0.026, 0.102, 0.016, 0.006)
+        + 0.0072 * pad(0.026, 0.14, 0.033, 0.018)
         - 0.0024 * pad(0.066, 0.125, 0.017, 0.014)
         # Radix, nasal bridge, rounded tip, septum and paired wings.
-        + 0.018 * pad(0, 0.109, 0.014, 0.032)
-        + 0.018 * pad(0, 0.092, 0.013, 0.0113)
-        + 0.008 * pad(0, 0.082, 0.005, 0.006)
-        + 0.013 * pad(0.015, 0.086, 0.008, 0.0085)
-        - 0.0027 * pad(0.023, 0.087, 0.004, 0.009)
-        + 0.011 * pad(0, 0.057, 0.034, 0.020)
-        + 0.0027 * pad(0.0055, 0.07, 0.0036, 0.01)
+        + 0.017 * pad(0, 0.109, 0.012, 0.034)
+        + 0.0175 * pad(0, 0.091, 0.0126, 0.012)
+        + 0.008 * pad(0, 0.081, 0.0055, 0.006)
+        + 0.011 * pad(0.0145, 0.086, 0.0069, 0.0073)
+        - 0.0017 * pad(0.0215, 0.086, 0.004, 0.007)
+        + 0.012 * pad(0, 0.057, 0.041, 0.024)
+        + 0.0019 * pad(0.0055, 0.07, 0.004, 0.009)
         - 0.0019 * pad(0, 0.068, 0.004, 0.007)
-        - 0.0026 * pad(0.024 + (0.077 - y) * 0.55, 0.068, 0.0058, 0.014)
+        - 0.0015 * pad(0.024 + (0.077 - y) * 0.55, 0.068, 0.0065, 0.016)
         + 0.0041 * pad(0.011, 0.049, 0.017, 0.01)
         - 0.0028 * pad(0.004, 0.036, 0.021, 0.006)
-        + 0.011 * pad(0, 0.021, 0.025, 0.013)
+        + 0.0087 * pad(0, 0.021, 0.028, 0.016)
     )
 
 
@@ -64,14 +64,16 @@ def complexions(mesh, start, floor, dx=1.0, dy=1.0, warm=True):
         temple = wash(0.083, 0.139, 0.013, 0.038)
         occlusion = (
             1.0
-            - 0.52 * orbit
-            - 0.34 * lip
-            - 0.22 * hollow
-            - 0.42 * nose
+            - 0.55 * orbit
+            - 0.23 * lip
+            - 0.16 * hollow
+            - 0.26 * nose
             - 0.26 * temple
             - 0.28 * wash(0.062, 0.019, 0.044, 0.029)
             - 0.21 * wash(0.02, 0.183, 0.075, 0.028)
-            - 0.24 * wash(0.031, 0.054, 0.007, 0.005)
+            - 0.31 * wash(0.031, 0.054, 0.007, 0.005)
+            - 0.13 * wash(0.022, 0.104, 0.018, 0.004)
+            - 0.09 * wash(0.014, 0.062, 0.019, 0.007)
             - 0.13 * wash(0.024 + (0.077 - v) * 0.55, 0.068, 0.005, 0.013)
         )
         # Soft suborbital shadow, warm cheek planes, and uneven pigmentation.
@@ -110,17 +112,17 @@ def eyes(h, point, side, kind, skin, brow, iris):
     big = kind in ("sol", "brin")
     light = kind in ("mira", "vara", "fenn")
     fire = kind == "rook"
-    y0 = 0.118
+    y0 = 0.119
     rise = {
-        "mira": 0.0056,
-        "vara": 0.0064,
+        "mira": 0.0048,
+        "vara": 0.0055,
         "fenn": 0.005,
         "sol": 0.002,
         "brin": 0.0024,
     }.get(kind, 0.0033)
-    opening = 0.0075 if light else 0.0064 if big else 0.007
-    start = 0.0188 if not big else 0.0163
-    span = 0.0358 if light else 0.035
+    opening = 0.00635 if light else 0.00515 if big else 0.0058
+    start = 0.0178 if not big else 0.0163
+    span = 0.0336 if light else 0.033
     center = start + span * 0.512
 
     def base(t):
@@ -128,7 +130,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
 
     def line(t, r):
         edge = sin(pi * t) ** 0.8
-        y = base(t) + r * (opening if r >= 0 else 0.0054) * edge
+        y = base(t) + r * (opening if r >= 0 else 0.0049) * edge
         z = 0.0018 + edge * (0.0025 + 0.002 * (1.0 - r * r))
         return point(s * (start + span * t), y, z)
 
@@ -150,14 +152,35 @@ def eyes(h, point, side, kind, skin, brow, iris):
         x = s * (start + span * t)
         y = base(t)
         r = sin(pi * t) ** 0.76
-        ridge.append(point(x, y + 0.0093 * r, 0.0023 * r))
-        crease.append(point(x, y + 0.012 * r, 0.002 * r))
-        low.append(point(x, y - 0.0071 * r, 0.0019 * r))
+        ridge.append(point(x, y + 0.008 * r, 0.0028 * r))
+        crease.append(point(x, y + 0.0112 * r, 0.0019 * r))
+        low.append(point(x, y - 0.0066 * r, 0.0019 * r))
     h.thread(
         skin, ridge, [0.0028 * sin(pi * i / 16) ** 0.72 + 0.00009 for i in range(17)], 6
     )
     h.thread(fold, crease, [0.00069 * sin(pi * i / 16) + 0.00005 for i in range(17)], 4)
     h.thread(skin, low, [0.00143 * sin(pi * i / 16) + 0.00005 for i in range(17)], 5)
+    # Tear duct and lower orbital crease soften the sclera-to-skin edge.
+    if not fire:
+        stroke(
+            h,
+            fold,
+            point,
+            [
+                (s * (start + span * t), base(t) - 0.0096 * sin(pi * t), 0.0008)
+                for t in (0.16, 0.31, 0.48, 0.72, 0.84)
+            ],
+            0.00038,
+            8,
+        )
+        h.ball(
+            fold,
+            *point(s * (start + 0.001), base(0), 0.002),
+            0.0014,
+            0.00078,
+            0.0011,
+            6,
+        )
     first = motion.mark(h)
     previous = None
     upper = []
@@ -170,7 +193,11 @@ def eyes(h, point, side, kind, skin, brow, iris):
         if i:
             for j in range(3):
                 face = [previous[j], ring[j], ring[j + 1], previous[j + 1]]
-                tone = "ffab30" if fire else ("9f9390" if j < 2 else "69565a")
+                tone = (
+                    "ffab30"
+                    if fire
+                    else ("afa3a0" if j < 2 and i not in (1, 2, 15, 16) else "775e5c")
+                )
                 h.face(tone, *(face if s > 0 else reversed(face)))
         previous = ring
     h.thread(
@@ -191,13 +218,13 @@ def eyes(h, point, side, kind, skin, brow, iris):
     dark = "160f14" if not fire else "7a2e14"
     last = None
     for j, (radius, d) in enumerate(
-        [(0.0078, 0.0064), (0.00665, 0.0071), (0.0041, 0.0077), (0.00016, 0.008)]
+        [(0.00685, 0.0062), (0.00575, 0.0069), (0.00335, 0.00735), (0.00016, 0.0076)]
     ):
         ring = []
         for i in range(16):
             a = tau * i / 16
             p = point(
-                s * center + cos(a) * radius, y + 0.0005 + sin(a) * radius * 0.81, d
+                s * center + cos(a) * radius, y + 0.00058 + sin(a) * radius * 0.76, d
             )
             ring.append(p)
         if j:
@@ -213,8 +240,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
     h.ball(
         "fffbea",
         *point(s * center - 0.0023, y + 0.0021, 0.0084),
-        0.00108,
-        0.00098,
+        0.00095,
+        0.00089,
         0.00088,
         7,
     )
@@ -268,11 +295,11 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "341d21" if not fire else "120f14",
         point,
         [
-            (s * 0.005, 0.081, 0.0014),
-            (s * 0.012, 0.082, 0.0022),
-            (s * 0.017, 0.084, 0.0011),
+            (s * 0.005, 0.080, 0.0012),
+            (s * 0.011, 0.081, 0.00155),
+            (s * 0.016, 0.083, 0.0012),
         ],
-        0.00173,
+        0.00121,
         6,
     )
 
@@ -288,7 +315,7 @@ def mouth(h, point, kind):
         "rook": ("312130", "b74c24"),
     }[kind]
     first = motion.mark(h)
-    width = 0.035 if kind in ("sol", "alden", "brin") else 0.031
+    width = 0.032 if kind in ("sol", "alden", "brin") else 0.0295
     arc = {"alden": -0.0007, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
         kind, 0.0007
     )
@@ -298,13 +325,13 @@ def mouth(h, point, kind):
         t = i / 11 - 1
         x = t * width
         volume = (1.0 - t * t) ** 0.9
-        y = 0.054 + arc * t * t + 0.00082 * sin(pi * abs(t) * 2)
-        upper = 0.0052 + 0.0024 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
+        y = 0.054 + arc * t * t + 0.00053 * sin(pi * abs(t) * 2) + 0.00046 * t
+        upper = 0.0041 + 0.0019 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
         row = [
             point(x, y + dy * volume, 0.00065 + dz * volume)
             for dy, dz in [
-                (-0.0086, 0.0002),
-                (-0.0043, 0.0054),
+                (-0.0074, 0.0002),
+                (-0.0041, 0.0047),
                 (-0.0014, 0.0048),
                 (0, 0.0039),
                 (0.0024, 0.0055),
@@ -319,7 +346,7 @@ def mouth(h, point, kind):
         last = row
         seam.append(point(x, y, 0.0012 + 0.0041 * volume))
     h.thread(
-        "37202a", seam, [0.00027 + 0.00073 * sin(pi * i / 22) for i in range(23)], 5
+        "37202a", seam, [0.00019 + 0.00059 * sin(pi * i / 22) for i in range(23)], 5
     )
 
     # Compress and widen the lips on exertion. Keep the corners attached
@@ -348,7 +375,17 @@ def neck(h, skin, y, dx=1.0, dz=1.0):
         bulge = 0.0055 * ridge * sin(t * pi)
         return x + bulge * sin(a), height, z + bulge * cos(a)
 
+    start = motion.mark(h)
     h.loft(skin, [(0, y + v, z, w * dx, d * dz) for v, z, w, d in rows], 28, tendon)
+    # A soft contact band under the jaw prevents a brightly lit throat
+    # from visually merging with the chin in the frontal view.
+    for i in range(start, motion.mark(h)):
+        x, depth, height = h.vertices[i] + h.pivot
+        dark = 0.44 * exp(-(((height - y + 0.005) / 0.034) ** 2)) + 0.16 * exp(
+            -(((height - y + 0.076) / 0.024) ** 2)
+        )
+        r, g, b, a = h.colors[i]
+        h.colors[i] = (r * (1.0 - 0.83 * dark), g * (1.0 - dark), b * (1.0 - dark), a)
 
 
 def contact(mesh, colors, groups):
