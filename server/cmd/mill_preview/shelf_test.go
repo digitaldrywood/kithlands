@@ -40,6 +40,9 @@ func TestIndependentCompanies(t *testing.T) {
 		if len(cards) != 9 || cards[0].Name != "Rowan" || cards[1].Name != "Wren" || cards[1].Hero != "kest" || cards[1].Appearance != "123255" || cards[1].Headwear != "laurel" || !cards[2].Unavailable || cards[3].Name != "" {
 			t.Fatal(cards)
 		}
+		if cards[0].Chapter == "" || cards[1].Chapter == cards[0].Chapter || cards[1].Objective == "" || cards[1].Party != 1 || cards[3].Chapter != "" {
+			t.Fatal("invalid recap", cards)
+		}
 		send("/step?slot=3", "{}", 409)
 		if _, err = os.Stat(path + ".company-04.json"); !os.IsNotExist(err) {
 			t.Fatal("empty slot saved")

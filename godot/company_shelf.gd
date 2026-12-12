@@ -50,6 +50,8 @@ func _ready() -> void:
 		_button(row, "", page)
 		row.pressed.connect(_choose.bind(i + 1))
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.mouse_entered.connect(_inspect.bind(i))
+		row.mouse_exited.connect(_clear_inspection)
 		rows.append(row)
 	page.add_child(note)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -103,6 +105,7 @@ func _layout() -> void:
 			label.size.x = page.size.x
 	var pitch := Vector2((page.size.x - 40) / columns, 130 if columns == 3 else 90)
 	for i in rows.size():
+		rows[i].add_theme_font_size_override("font_size", 16 if columns == 3 else 15)
 		rows[i].size = pitch - Vector2(12, 10)
 		rows[i].position = (
 			Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
@@ -115,6 +118,8 @@ func _layout() -> void:
 		control.position = Vector2(x, page.size.y - 74)
 		control.size = Vector2(w, 46)
 		x += w + 10
+	if cards and not loading:
+		_draw_cards()
 	settings.layout()
 
 
@@ -256,7 +261,19 @@ func _draw_cards() -> void:
 			prefix += "    %dh %02dm" % [floori(minutes / 60.0), minutes % 60]
 			row.icon = HUD.PORTRAITS.get(card.hero)
 			game.hud.cameos.remember(card, row)
-			row.text = prefix + "\n" + card.name + "\nLv. %d   ·   %s" % [card.level, card.career]
+			var party := "Solo" if card.get("party", 1) == 1 else "Party of %d" % card.party
+			var name_line := "%s   ·   %s" % [card.name, party]
+			var chapter: String = card.get("chapter", "")
+			if row.size.x > 400:
+				row.text = "%s     ·     %s\n%s   ·   Lv. %d   ·   %s\n%s" % [
+					prefix, party, card.name, card.level, card.career, chapter
+				]
+			else:
+				row.text = "%s\n%s\nLv. %d   ·   %s\n%s" % [
+					prefix, name_line, card.level, card.career, chapter
+				]
+			row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			row.accessibility_description = card.get("objective", "")
 		else:
 			row.text = prefix + ("\nCopy here" if selecting_copy else "\n+  Create a hero")
 	duplicate_save.text = "Cancel copy" if selecting_copy else "Copy current"
@@ -264,6 +281,18 @@ func _draw_cards() -> void:
 	if selecting_copy:
 		note.text = "Choose an empty slot for a copy of %02d." % active
 	else:
+		note.text = "Each adventure has its own party, quests and inventory."
+
+
+func _inspect(index: int) -> void:
+	if loading or selecting_copy or index >= cards.size():
+		return
+	if cards[index].get("objective", ""):
+		note.text = cards[index].objective
+
+
+func _clear_inspection() -> void:
+	if not loading and not selecting_copy:
 		note.text = "Each adventure has its own party, quests and inventory."
 
 

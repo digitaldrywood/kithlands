@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -22,6 +23,10 @@ type shelf struct {
 	sessions  [maxCompanies]*fieldSession
 }
 type saveCard struct {
+	Chapter   string `json:"chapter,omitempty"`
+	Objective string `json:"objective,omitempty"`
+	Party     int    `json:"party,omitempty"`
+
 	Minutes int `json:"minutes"`
 
 	Appearance  string `json:"appearance,omitempty"`
@@ -97,6 +102,8 @@ func (s *shelf) list(w http.ResponseWriter, current *fieldSession, path string) 
 			card.Career = h.Title
 			card.Level = f.level()
 			card.Minutes = int(f.Elapsed / 60)
+			card.Party = f.Progress.Size
+			card.Chapter, card.Objective = f.resumeNote()
 		}
 		cards = append(cards, card)
 	}
@@ -131,4 +138,29 @@ func (s *shelf) duplicate(current *fieldSession, raw string) error {
 	}
 	s.sessions[i] = nil
 	return nil
+}
+
+// Derive the card at list time, so a copied or migrated company always
+// describes its actual progress. Reading a shelf never advances the clock.
+func (f *fieldSession) resumeNote() (string, string) {
+	v := f.frame(false)
+	for _, q := range v.Quests {
+		if !q.Done && q.ID == v.Pinned && (v.Story.ID == "" || strings.HasPrefix(q.ID, "detour_")) {
+			return q.Name, q.Objective
+		}
+	}
+	if v.Story.ID != "" {
+		return v.Story.Name, v.Story.Objective
+	}
+	for _, q := range v.Quests {
+		if !q.Done && (q.Local || q.Ready) {
+			return q.Name, q.Objective
+		}
+	}
+	for _, q := range v.Quests {
+		if !q.Done {
+			return q.Name, q.Objective
+		}
+	}
+	return v.Formation, v.Objective
 }
