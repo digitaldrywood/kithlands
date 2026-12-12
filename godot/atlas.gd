@@ -48,6 +48,7 @@ var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var expanded := false
+var mini_scale := 1.0
 var portrait := false
 var heading := ""
 var waypoint: Variant = null
@@ -100,7 +101,8 @@ func layout() -> void:
 		map = Rect2(window.position + Vector2(10, 10), window.size - Vector2(240, 20))
 	else:
 		size = Vector2(320 if screen.y > screen.x * 1.25 else 200, 220)
-		position = Vector2(screen.x - size.x - 16, 13)
+		scale = Vector2.ONE * mini_scale
+		position = Vector2(screen.x - size.x * mini_scale - 16, 13)
 		window = Rect2(Vector2.ZERO, size)
 		map = Rect2(18, 18, 164, 164)
 	queue_redraw()

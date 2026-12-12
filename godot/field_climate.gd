@@ -16,22 +16,25 @@ var players: Dictionary = {}
 var environment
 var active := ""
 var sound := ""
-var damped := false
+var weather_sound := ""
+var fades: Dictionary = {}
 
 
 func setup(weather: Node3D) -> void:
 	environment = weather
-	for name_id in ["river", "grove", "reef", "cavern", "caldera"]:
+	for name_id in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
 		var stream: AudioStreamOggVorbis = load("res://audio/" + name_id + ".ogg")
 		stream.loop = true
 		var layer := AudioStreamPlayer.new()
 		add_child(layer)
 		layer.stream = stream
+		layer.bus = &"Ambience"
+		layer.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		layer.volume_db = -70
 		players[name_id] = layer
 
 
-func update(pos: Vector3, id: String, muted: bool) -> void:
+func update(pos: Vector3, id: String, _muted: bool) -> void:
 	var zone := "vault" if pos.x > 150 else id
 	if pos.x > 400:
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
@@ -39,23 +42,30 @@ func update(pos: Vector3, id: String, muted: bool) -> void:
 		active = zone
 		change()
 	var ambience: String = PALETTES[zone][6] if zone else ("river" if absf(pos.x) < 7 else "grove")
-	if ambience == sound and muted == damped:
+	var air: String = ["drizzle", "wind", "night"][environment.current]
+	if zone in ["vault", "brin", "rook", "sol", "fenn"]:
+		air = ""
+	elif zone == "vara":
+		air = "wind"
+	if ambience == sound and air == weather_sound:
 		return
-	damped = muted
 	sound = ambience
+	weather_sound = air
 	for key in players:
 		var layer: AudioStreamPlayer = players[key]
-		var play: bool = key == sound and not muted
-		if play and not layer.playing:
+		var audible: bool = key == sound or key == air
+		if not audible and not layer.playing:
+			continue
+		if fades.has(key):
+			fades[key].kill()
+		if audible and not layer.playing:
 			layer.play()
 		var fade := layer.create_tween()
-		fade.tween_property(layer, "volume_db", -10.0 if play else -70.0, 0.12 if muted else 1.3)
-		if not play:
-			fade.tween_callback(
-				func():
-					if key != sound or damped:
-						layer.stop()
-			)
+		fades[key] = fade
+		var level := -10.0 if key == sound else (-21.0 if key == "night" else -16.0)
+		fade.tween_property(layer, "volume_linear", db_to_linear(level) if audible else 0.0, 1.6)
+		if not audible:
+			fade.tween_callback(layer.stop)
 
 
 func change() -> void:

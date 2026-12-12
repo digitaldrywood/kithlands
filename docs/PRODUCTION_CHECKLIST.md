@@ -9,6 +9,9 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Settings via F9 or Adventures. Chrome verified a second save after reload (integer normalization fix), portrait and landscape, enlarged map, game and equipment. Proof `client/tmp/verified-1797042441731-{restore,tablet,world,kit}.png`. Tested TestPresentationPreferences. Mixer verification on Mac and Chrome in `client/tmp/audio-1797042329135-mac.log` and accompanying captures. Combat and boss mix transitions used simulated encounters.
+- Eleven trades, specialist rewards and seven intermediate materials, tested TestFieldRareHarvest, TestFieldArtisanBench, TestFieldGuildCatalog and native crafting views in `client/tmp/atelier-1797042248734/`. Nine elite variants inspected in `client/tmp/beastqa/grid-1797042275.jpg`. Family rigs still shared.
+
 - Chrome 18814 export, separate QA save on 18815. Inspected `client/tmp/chronicles-1797042051532-{portrait,world,equipment}.png` after creating a customized Pine Hunter. Static HUD portraits still need work. Native fittings across 27 choices and 15 slots in `client/tmp/fittings/validated-1797041977258-grid1797042008093.jpg`, equipment interactions in `client/tmp/closet-native-1797041947487-grid-1797041964628.jpg`. Passed make test, make validate-data, make balance-sim. The latter simulates the legacy campaign.
 
 - Nine independent company saves. F8 or Adventures opens the picker. The original save is slot one. The server checks the current save before allowing a switch. Tested isolation, invalid slots and server restart with `cd server && go test ./cmd/mill_preview -run 'TestIndependentCompanies|TestFounderHTTP'`. Local Chrome proof `shelf-179704*` included a new Kest in slot two, portrait layout, return to slot one and resuming Kest. No delete control.
@@ -116,7 +119,7 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 ## 9. Professions, Gathering And Economy
 
 - [ ] Deep gathering, farming, mining, fishing, herbalism, blacksmithing, leatherworking, tailoring, alchemy, cooking and enchanting systems.
-- [ ] Profession progression, recipes, specialties and unlocks.
+- [x] Profession progression, recipes, specialties and unlocks.
 - [ ] Visible gathering animations and recognizable resource models.
 - [ ] Resource nodes that can be discovered visually.
 - [ ] Profession-based optional resource tracking.
@@ -129,13 +132,13 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 - [ ] Cohesive, attractive fantasy interface throughout the game.
 - [ ] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
-- [ ] Circular minimap with adjustable transparency and scale.
+- [x] Circular minimap with adjustable transparency and scale.
 - [ ] Attractive, legible map icons and directional indicators.
 - [ ] Optional quest tracking, party tracking and resource tracking.
 - [ ] Enemy tracking restricted to appropriate abilities or classes.
 - [ ] Remove unnecessary permanent labels and visual clutter.
 - [ ] Responsive desktop and tablet layouts.
-- [ ] Configurable graphics, audio, controls and accessibility.
+- [x] Configurable graphics, audio, controls and accessibility.
 - [ ] Clear onboarding and a complete fresh-game experience.
 
 ## 11. Audio And Immersion

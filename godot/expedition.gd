@@ -7,6 +7,7 @@ const Atmosphere = preload("res://atmosphere.gd")
 const Feedback = preload("res://feedback.gd")
 var link := Link.new()
 var atlas := Lens.new()
+var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
 var feedback := Feedback.new()
 var powers := preload("res://ancestry_effects.gd").new()
@@ -107,6 +108,7 @@ func _ready() -> void:
 	add_child(council)
 	council.ordered.connect(order)
 	bag.ordered.connect(order)
+	bag.visibility_changed.connect(feedback.play_effect.bind("page"))
 	if hud.has_signal("powers"):
 		hud.connect("powers", show_bag.bind("powers"))
 	if hud.has_signal("journal"):
@@ -116,7 +118,7 @@ func _ready() -> void:
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
 	add_child(link)
-	add_child(preload("res://company_shelf.gd").new())
+	add_child(shelf)
 	if OS.get_environment("FIELD_PROOF"):
 		var tour := preload("res://expedition_tour.gd").new()
 		add_child(tour)
@@ -155,7 +157,7 @@ func order(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not booted or founding or council.visible:
+	if shelf.veil.visible or not booted or founding or council.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
@@ -206,7 +208,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		lens = clampf(
-			lens + (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075), 0.315, 1.38
+			(
+				lens
+				+ (
+					(-1 if shelf.settings.values.wheel else 1)
+					* (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075)
+				)
+			),
+			0.315,
+			1.38
 		)
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -359,6 +369,7 @@ func receive(data: Dictionary) -> void:
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
 		feedback.muted
 	)
+	feedback.observe(data, climate.active, weather.current)
 	var enemy_focus: Variant = null
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:
@@ -472,9 +483,12 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.kind in ["equip", "craft"]:
+		feedback.play_effect(hit.kind)
+		return
 	if hit.get("radius", 0) > 0:
 		powers.play(hit)
-		feedback.cue(280, 580)
+		feedback.play_effect("notice")
 		return
 	if hit.kind == "council":
 		council.show_dialogue()
@@ -500,7 +514,7 @@ func play_event(hit: Dictionary) -> void:
 	if source and source.visible:
 		source.attack = 1.0
 	if hit.kind == "gather":
-		feedback.cue(410, 240)
+		feedback.gather()
 		return
 	if not target or target.position.distance_to(center) > 18:
 		return
@@ -516,35 +530,45 @@ func play_event(hit: Dictionary) -> void:
 	)
 	if source and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint)
-	feedback.cue(630 if hit.amount < 0 else 138, 180 if hit.amount < 0 else -225)
+	feedback.impact(hit)
 	var pop := Label3D.new()
 	add_child(pop)
 	pop.text = "%+d" % -int(hit.amount) if hit.amount != 0 else hit.kind.capitalize()
 	pop.position = target.position + Vector3(0, target.anchor_height, 0)
 	pop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	pop.font_size = 48
+	pop.font_size = 68 if shelf.settings.values.numbers else 48
 	pop.outline_size = 12
 	pop.pixel_size = 0.007
 	pop.no_depth_test = true
 	pop.modulate = tint
 	var tween := create_tween().set_parallel()
-	tween.tween_property(pop, "position:y", pop.position.y + 1.2, 0.8)
+	if not shelf.settings.values.motion:
+		tween.tween_property(pop, "position:y", pop.position.y + 1.2, 0.8)
 	tween.tween_property(pop, "modulate:a", 0.0, 0.5).set_delay(0.3)
 	tween.chain().tween_callback(pop.queue_free)
 
 
 func _process(dt: float) -> void:
 	wheel.rotate_x(dt * 0.48)
-	link.axis = (
-		Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-		+ Vector2(
+	var mode := int(shelf.settings.values.movement)
+	link.axis = Vector2.ZERO
+	if mode < 2:
+		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if mode == 0:
+		link.axis += Vector2(
 			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
-	)
 	if "stick" in hud:
 		link.axis += hud.stick
-	if not booted or founding or bag.visible or atlas.expanded or council.visible:
+	if (
+		shelf.veil.visible
+		or not booted
+		or founding
+		or bag.visible
+		or atlas.expanded
+		or council.visible
+	):
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
 	if booted:
@@ -561,8 +585,8 @@ func _process(dt: float) -> void:
 	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)
 	# Keep the same compass heading as the camera lowers to eye level.
 	var close := 1.0 - smoothstep(0.315, 0.73, lens)
-	if optics and optics.dof_blur_far_enabled != (lens < 0.4):
-		optics.dof_blur_far_enabled = lens < 0.4
+	if optics and optics.dof_blur_far_enabled != (lens < 0.4 and not shelf.settings.values.motion):
+		optics.dof_blur_far_enabled = lens < 0.4 and not shelf.settings.values.motion
 	var focus := center + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * lens
 	camera.look_at(focus)

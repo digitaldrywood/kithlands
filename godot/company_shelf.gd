@@ -4,6 +4,8 @@ extends CanvasLayer
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
+var settings := preload("res://preferences.gd").new()
+var tune := Button.new()
 var game: Node
 var trigger := Button.new()
 var veil := ColorRect.new()
@@ -30,6 +32,10 @@ func _ready() -> void:
 	add_child(veil)
 	veil.hide()
 	veil.add_child(page)
+	veil.add_child(settings)
+	settings.setup(self)
+	_button(tune, "Settings   ·   F9", page)
+	tune.pressed.connect(_settings)
 	_label("K I T H L A N D S     /     C H R O N I C L E S", 16, 24, GOLD)
 	_label("Your adventures", 34, 59, IVORY)
 	for i in 9:
@@ -96,8 +102,11 @@ func _layout() -> void:
 		)
 	note.position.y = page.size.y - 110
 	var back := page.get_node("Return") as Button
-	back.position = Vector2(page.size.x * .5 - 95, page.size.y - 74)
+	back.position = Vector2(page.size.x * .5 - 200, page.size.y - 74)
 	back.size = Vector2(190, 46)
+	tune.size = back.size
+	tune.position = back.position + Vector2(210, 0)
+	settings.layout()
 
 
 func _process(_dt: float) -> void:
@@ -123,7 +132,12 @@ func _process(_dt: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if veil.visible and event.keycode in [KEY_ESCAPE, KEY_F8]:
+		if settings.visible and event.keycode in [KEY_ESCAPE, KEY_F8, KEY_F9]:
+			_back()
+		elif event.keycode == KEY_F9 and (trigger.visible or page.is_visible_in_tree()):
+			_open()
+			_settings()
+		elif veil.visible and event.keycode in [KEY_ESCAPE, KEY_F8]:
 			_close()
 		elif trigger.visible and event.keycode == KEY_F8:
 			_open()
@@ -197,3 +211,17 @@ func _choose(slot: int) -> void:
 		return
 	get_tree().set_meta("company_slot", slot)
 	get_tree().reload_current_scene()
+
+
+func _settings() -> void:
+	page.hide()
+	settings.values.map_opacity = roundi(game.atlas.options.opacity * 4)
+	settings._apply()
+	settings.show()
+
+
+func _back() -> void:
+	if settings.busy:
+		return
+	settings.hide()
+	page.show()
