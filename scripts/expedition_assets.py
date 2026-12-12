@@ -74,7 +74,7 @@ GROUPS = [
         "icons",
         "svg",
         None,
-        "alden_land bag barrier bedrock bloom brin brin_land caldera chain compass confluence_land ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land spark tide vanguard vara vara_land ward",
+        "alden_land bag barrier bedrock bloom brin brin_land caldera chain compass confluence_land ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land spark tide vanguard vara vara_land vault_land ward",
     ),
     ("", "gdshaderinc", None, "sightline regional_materials"),
     (

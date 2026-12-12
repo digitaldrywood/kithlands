@@ -20,6 +20,7 @@ const HUD := preload("res://field_hud.gd")
 const ART := HUD.ART
 const RARITY := HUD.RARITY
 const LAND := {
+	"vault": preload("res://icons/vault_land.svg"),
 	"confluence": preload("res://icons/confluence_land.svg"),
 	"alden": preload("res://icons/alden_land.svg"),
 	"rook": preload("res://icons/rook_land.svg"),

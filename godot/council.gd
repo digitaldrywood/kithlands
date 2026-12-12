@@ -132,7 +132,7 @@ func show_dialogue() -> void:
 
 
 func _present() -> void:
-	sky.texture = SATCHEL.LAND.get(card.hero_id)
+	sky.texture = SATCHEL.LAND.get(card.get("backdrop", card.hero_id))
 	portrait.texture = HUD.PORTRAITS.get(card.hero_id)
 	location.text = str(card.get("place", hero.get("homeland", ""))).to_upper()
 	speaker.text = card.name

@@ -26,12 +26,12 @@ godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
 | Portraits | 25 PNG | `art/studio.gd` renders characters and equipment from the game rigs. |
 | Settlement backgrounds | 9 WebP | `godot/expedition_tour.gd` captures each homeland via `FIELD_GALLERY`. |
 | Identification plates | 16 WebP | `scripts/field_specimens.gd` crops the in-game study captures. [Capture workflows](EXPEDITION_ART.md#homeland-portraits) include manual review. |
-| Interface artwork | 77 SVG | 46 icons, 14 compass glyphs and 17 item drawings. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
+| Interface artwork | 78 SVG | 47 icons, 14 compass glyphs and 17 item drawings. The Sunken Vault bell panorama is an original project vector in `icons/vault_land.svg`. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
 | Score and ambience | 16 Ogg | `art/score.py` produces eight synchronized movements and three weather layers. `art/soundscapes.py` synthesizes five regional beds. [Music notes](EXPEDITION_AUDIO.md) describe the mixer. |
 | Effects | 51 WAV | `art/score.py` generates 39 effects. `uv run art/field_foley.py` generates twelve more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish, thermal vents and three native creature warnings. The new Godot samples total 81,108 bytes before archive compression. |
 | Typeface and license | 1 TTF, 1 TXT | Cinzel variable font and SIL Open Font License 1.1. Details below. |
 
-The audit counted 336 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
+The audit counted 337 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
 
 ## Third-party distribution notices
 
