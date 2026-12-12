@@ -19,6 +19,7 @@ var active := ""
 var sound := ""
 var weather_sound := ""
 var fades: Dictionary = {}
+var indoors := false
 
 
 func setup(weather: Node3D) -> void:
@@ -35,7 +36,7 @@ func setup(weather: Node3D) -> void:
 		players[name_id] = layer
 
 
-func update(pos: Vector3, id: String, _muted: bool) -> void:
+func update(pos: Vector3, id: String, _muted: bool, sheltered := false) -> void:
 	var zone := "vault" if pos.x > 150 else id
 	if pos.x > 310:
 		zone = "court"
@@ -50,8 +51,9 @@ func update(pos: Vector3, id: String, _muted: bool) -> void:
 		air = ""
 	elif zone == "vara":
 		air = "wind"
-	if ambience == sound and air == weather_sound:
+	if ambience == sound and air == weather_sound and sheltered == indoors:
 		return
+	indoors = sheltered
 	sound = ambience
 	weather_sound = air
 	for key in players:
@@ -66,6 +68,8 @@ func update(pos: Vector3, id: String, _muted: bool) -> void:
 		var fade := layer.create_tween()
 		fades[key] = fade
 		var level := -10.0 if key == sound else (-21.0 if key == "night" else -16.0)
+		if indoors:
+			level -= 8. if key == sound else 14.
 		fade.tween_property(layer, "volume_linear", db_to_linear(level) if audible else 0.0, 1.6)
 		if not audible:
 			fade.tween_callback(layer.stop)

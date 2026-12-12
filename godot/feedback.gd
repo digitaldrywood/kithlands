@@ -11,9 +11,34 @@ const ACCENTS := {
 	"vara": "ice",
 	"oren": "frog",
 	"sol": "chime",
-	"vault": "spring"
+	"vault": "spring",
+	"court": "chime"
 }
-const QUIET := ["boot", "sand", "stone", "page"]
+const QUIET := ["boot", "sand", "stone", "snow", "timber", "page", "tap"]
+const SURFACES := {
+	"brin": "stone",
+	"rook": "stone",
+	"vault": "stone",
+	"court": "stone",
+	"sol": "stone",
+	"fenn": "splash",
+	"vara": "snow",
+	"kest": "sand"
+}
+const TRADES := {
+	"fish": "splash", "mine": "quarry", "forge": "quarry", "cook": "stir", "alchemy": "stir"
+}
+const VOICES := {
+	"Mill Warden": "strike",
+	"Pine Hunter": "bow",
+	"Frostblade": "rime",
+	"Stonebreaker": "sunder",
+	"Fen Druid": "briar",
+	"Field Alchemist": "tide",
+	"Dusk Knight": "tide",
+	"Ember Mage": "spark",
+	"Springkeeper": "briar"
+}
 var score: Score
 var muted: bool:
 	get:
@@ -22,7 +47,12 @@ var muted: bool:
 		AudioServer.set_bus_mute(0, value)
 var sounds: Dictionary = {}
 var last_play: Dictionary = {}
-var villages: Array[Vector2] = []
+var villages: Array[Dictionary] = []
+var listener: AudioListener3D
+var indoors := false
+var road := ""
+var calls := {}
+var footsteps := 0
 var leader_id := ""
 var last_point := Vector2.ZERO
 var stride := 0.0
@@ -31,30 +61,84 @@ var scenery_at := 0
 var variation := RandomNumberGenerator.new()
 
 
+# Only buttons that accept input get a dry tactile click. UI sounds never
+# pan or attenuate with the world. Do not consume the original input event.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var control := get_viewport().gui_get_hovered_control()
+		while control:
+			if control is BaseButton:
+				if not control.disabled:
+					play_effect("tap")
+				return
+			control = control.get_parent_control()
+	elif event.is_action_pressed("ui_accept"):
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is BaseButton and not focus.disabled:
+			play_effect("tap")
+
+
 func observe(data: Dictionary, zone: String, weather: int) -> void:
 	if not score:
 		score = Score.new()
 		add_child(score)
+		listener = AudioListener3D.new()
+		add_child(listener)
+		listener.make_current()
 		scenery_at = Time.get_ticks_msec() + 3000
 	if data.has("world"):
 		villages.clear()
 		for site in data.world.sites:
 			if site.kind in ["merchant", "rest", "forge", "craft", "npc"]:
-				villages.append(Vector2(site.x, site.z))
+				villages.append({"point": Vector2(site.x, site.z), "kind": site.kind})
 	var hero: Dictionary = data.party[int(data.leader)]
 	var here := Vector2(hero.x, hero.z)
-	score.follow(data, here)
+	# The camera can be twelve metres up. Listen just above the leader
+	# and inherit only azimuth so zooming never changes apparent loudness.
+	listener.global_position = Vector3(here.x, 2.3, here.y)
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var back := camera.global_basis.z
+		listener.rotation.y = atan2(back.x, back.z)
+	calls.clear()
+	for member in data.party:
+		calls[member.id] = member.get("class_name", "")
+	for foe in data.enemies:
+		calls[foe.id] = foe.kind
+	score.follow(data, here, zone, weather)
 	footfalls(hero.id, here, zone)
 	var now := Time.get_ticks_msec()
 	if now >= scenery_at and not data.combat:
-		scenery_at = now + variation.randi_range(8000, 18000)
-		var town := villages.any(func(v): return here.distance_to(v) < 8)
-		if town and variation.randf() > .26:
-			play_effect("forge" if variation.randf() > .49 else "chime")
-		elif weather == 2 and zone in ["alden", "mira", "kest", "oren", ""]:
-			play_effect("owl")
-		else:
-			play_effect(ACCENTS.get(zone, "warbler"))
+		scenery_at = now + variation.randi_range(7800, 15200)
+		_landscape(here, zone, weather)
+
+
+func _landscape(here: Vector2, zone: String, weather: int) -> void:
+	if indoors:
+		play_effect("embers" if variation.randf() < .72 else "chime",here,-4.)
+		return
+	var nearest := 64.
+	var town := {}
+	for site in villages:
+		var gap := here.distance_squared_to(site.point)
+		if gap < nearest:
+			nearest = gap
+			town = site
+	if town and variation.randf() > .27:
+		var life := "chime"
+		if town.kind in ["forge", "craft"] and weather != 2:
+			life = "forge"
+		elif weather != 2 and town.kind != "rest":
+			life = "cart"
+		play_effect(life, town.point)
+		return
+	var edge := (
+		here + Vector2.from_angle(variation.randf_range(0., TAU)) * variation.randf_range(3., 7.)
+	)
+	var call: String = ACCENTS.get(zone, "warbler")
+	if weather == 2 and zone in ["alden", "mira", "kest", "oren", ""]:
+		call = "owl" if variation.randf() < .71 else "frog"
+	play_effect(call, edge)
 
 
 func footfalls(id: String, here: Vector2, zone: String) -> void:
@@ -68,15 +152,15 @@ func footfalls(id: String, here: Vector2, zone: String) -> void:
 	if stride < 1.12:
 		return
 	stride = fmod(stride, 1.12)
-	if zone in ["rook", "brin", "vault", "sol"]:
-		play_effect("stone")
-	elif zone in ["fenn", "vara"]:
-		play_effect("sand")
-	else:
-		play_effect("boot")
+	footsteps += 1
+	road = SURFACES.get(zone, "boot")
+	if indoors or (zone in ["alden", ""] and absf(here.x) < 3. and absf(here.y) < .82):
+		road = "timber"
+	var side := .16 if footsteps % 2 else -.16
+	play_effect(road, here + Vector2(side, 0.), -6. if road == "splash" else 0.)
 
 
-func play_effect(id: String) -> void:
+func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	if muted or voices >= 12:
 		return
 	var now := Time.get_ticks_msec()
@@ -85,15 +169,26 @@ func play_effect(id: String) -> void:
 	last_play[id] = now
 	if not sounds.has(id):
 		sounds[id] = load("res://audio/sfx/" + id + ".wav")
-	var player := AudioStreamPlayer.new()
-	add_child(player)
+	var ambient := id in ["owl", "cart"] or id in ACCENTS.values()
+	var player
+	if at.is_finite() and listener:
+		player = AudioStreamPlayer3D.new()
+		add_child(player)
+		player.global_position = Vector3(at.x, 1., at.y)
+		player.max_distance = 24.
+		player.unit_size = 4.25
+		player.panning_strength = .85
+	else:
+		player = AudioStreamPlayer.new()
+		add_child(player)
 	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.stream = sounds[id]
-	var ambience := id == "owl" or id in ACCENTS.values()
-	player.bus = &"Ambience" if ambience else &"Effects"
-	player.volume_db = -19 if ambience else (-15 if id in QUIET else -8)
-	if id not in ["mend", "level", "notice", "chime"]:
-		player.pitch_scale = variation.randf_range(.88, 1.1)
+	player.bus = &"Ambience" if ambient else &"Effects"
+	player.volume_db = (-15. if ambient else (-16. if id in QUIET else -8.)) + trim
+	if player is AudioStreamPlayer3D:
+		player.max_db = player.volume_db
+	if id not in ["mend", "level", "notice", "chime", "rime", "briar"]:
+		player.pitch_scale = variation.randf_range(.91, 1.08)
 	voices += 1
 	player.finished.connect(
 		func():
@@ -103,21 +198,44 @@ func play_effect(id: String) -> void:
 	player.play()
 
 
-func impact(hit: Dictionary) -> void:
+func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
+	var origin: String = calls.get(hit.get("actor", ""), "")
+	var cue_id := "spark"
 	if hit.amount < 0:
-		play_effect("mend")
+		cue_id = "mend"
 	elif hit.kind == "hit":
-		play_effect("hit")
+		cue_id = "hit"
+		var voice: String = (
+			{
+				"wolf": "bark",
+				"warden_hound": "bark",
+				"slime": "splash",
+				"bat": "wings",
+				"boss": "wings",
+				"archivist": "tide"
+			}
+			. get(origin, "")
+		)
+		if voice and Time.get_ticks_msec() - int(last_play.get(voice, -3000)) > 2100:
+			play_effect(voice, source, -5.)
 	elif hit.kind in ["guard", "ward", "barrier"]:
-		play_effect("guard")
-	elif hit.kind in ["attack", "cleave", "bash"]:
-		play_effect("strike")
-	else:
-		play_effect("spark")
+		cue_id = "guard"
+	elif hit.kind in ["rush", "interrupt", "bash"]:
+		cue_id = "sunder"
+	elif hit.kind in ["chain", "frost", "leech", "bloom"]:
+		cue_id = {"chain": "spark", "frost": "rime", "leech": "tide", "bloom": "briar"}[hit.kind]
+	elif hit.kind in ["attack", "cleave", "slash", "spark"]:
+		cue_id = VOICES.get(origin, "spark" if hit.kind == "spark" else "strike")
+	play_effect(cue_id, at)
 
 
-func gather() -> void:
-	play_effect("gather")
+func gather(site := {}) -> void:
+	var point := Vector2(site.x, site.z) if site else Vector2.INF
+	play_effect(TRADES.get(site.get("kind", ""), "gather"), point)
+
+
+func craft(station: String) -> void:
+	play_effect(TRADES.get(station, "craft"))
 
 
 func fanfare() -> void:

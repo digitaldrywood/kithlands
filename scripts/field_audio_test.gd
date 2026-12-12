@@ -28,8 +28,10 @@ func run() -> void:
 		"target": "",
 		"enemies": [{"id": "b", "kind": "boss", "hp": 8, "aggro": 5, "x": 22, "z": 4}]
 	}
+	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "missing output limiter")
 	fx.observe(snapshot, "alden", 0)
 	var music := fx.score
+	fx.scenery_at = Time.get_ticks_msec() + 30000
 	for i in music.PARTS.size():
 		var layer: AudioStreamOggVorbis = music.arrangement.get_sync_stream(i)
 		check(layer.loop and is_equal_approx(layer.get_length(), 60), music.PARTS[i])
@@ -38,6 +40,7 @@ func run() -> void:
 	snapshot.combat = true
 	fx.observe(snapshot, "fenn", 0)
 	await create_timer(.5).timeout
+	check(music.movement == 1 and music.balance.y > .2, "reef movement")
 	check(music.intensity == 1 and music.levels.y > .2 and music.levels.z == 0, "combat")
 	snapshot.target = "b"
 	fx.observe(snapshot, "kest", 0)
@@ -50,19 +53,69 @@ func run() -> void:
 	fx.observe(snapshot, "kest", 0)
 	await create_timer(.6).timeout
 	check(music.intensity == 0 and music.levels.z < .4, "return to field")
-	fx.play_effect("craft")
+	fx.observe(snapshot, "brin", 0)
+	music._process(.6)
+	check(music.movement == 2 and music.balance.z > .2, "mountain movement")
+	fx.observe(snapshot, "alden", 2)
+	music._process(.2)
+	check(music.movement == 1, "night movement")
+	fx.craft("craft")
 	fx.play_effect("craft")
 	fx.play_effect("owl")
 	check(fx.voices == 2, "throttle stacked events")
-	check(fx.get_child(1).bus == &"Effects" and fx.get_child(2).bus == &"Ambience", "routing")
+	check(fx.get_child(-2).bus == &"Effects" and fx.get_child(-1).bus == &"Ambience", "routing")
 	fx.muted = true
 	fx.play_effect("equip")
 	check(fx.voices == 2 and AudioServer.is_bus_mute(0), "master mute")
 	fx.muted = false
 	await create_timer(3).timeout
 	check(fx.voices == 0, "finished samples freed")
-	for sound in Feedback.ACCENTS.values():
+	fx.play_effect("bark", Vector2(-4, 2))
+	var voice = fx.get_child(-1)
+	check(voice is AudioStreamPlayer3D and voice.global_position.x == -4, "world position")
+	check(voice.bus == &"Effects" and fx.listener.is_current(), "world routing")
+	fx.footfalls("0", Vector2(1.2, 0), "alden")
+	check(fx.road == "timber" and fx.voices == 2, "bridge footsteps")
+	fx.footfalls("0", Vector2(32, 0), "alden")
+	check(fx.voices == 2, "warp must not play steps")
+	fx.footfalls("0", Vector2(33.22, 0), "vara")
+	check(fx.road == "snow" and fx.voices == 3, "snow footsteps")
+	fx.calls["0"] = "Pine Hunter"
+	fx.impact({"kind": "attack", "actor": "0", "amount": 5}, Vector2(3, 1))
+	check(fx.sounds.has("bow"), "ranged cue")
+	await create_timer(1.).timeout
+	check(fx.voices == 0, "3D cleanup")
+	for sound in (
+		Feedback.ACCENTS.values()
+		+ Feedback.TRADES.values()
+		+ Feedback.VOICES.values()
+		+ Feedback.SURFACES.values()
+	):
 		check(ResourceLoader.exists("res://audio/sfx/" + sound + ".wav"), sound)
+	var climate := preload("res://field_climate.gd").new()
+	var sky := preload("res://atmosphere.gd").new()
+	root.add_child(sky)
+	root.add_child(climate)
+	climate.setup(sky)
+	climate.active = "alden"
+	climate.update(Vector3.ZERO, "alden", false, true)
+	music.reading = true
+	await create_timer(1.75).timeout
+	check(is_equal_approx(music.volume_db, -4.5), "dialogue ducking")
+	check(
+		climate.players.river.volume_db < -17. and climate.players.drizzle.volume_db < -29.,
+		"indoor ambience"
+	)
+	music.reading = false
+	climate.update(Vector3.ZERO, "alden", false, false)
+	await create_timer(1.75).timeout
+	check(is_zero_approx(music.volume_db), "dialogue release")
+	check(is_equal_approx(climate.players.river.volume_db, -10.), "outdoor ambience")
+	climate.queue_free()
+	sky.motes.free()
+	sky.sun.free()
+	sky.mist.free()
+	sky.queue_free()
 	fx.score.stop()
 	fx.queue_free()
 	await create_timer(.3).timeout

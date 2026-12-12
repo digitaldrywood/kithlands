@@ -435,3 +435,236 @@ foley(
         for _ in range(14)
     ],
 )
+
+
+# Two companion movements share Reeds' bar lengths and harmony, so the battle
+# parts can carry across a portal, sunset, or exploration reprise without a cut.
+def glass(key, duration):
+    t = clock(duration)
+    f = 440 * 2 ** ((key - 69) / 12)
+    # Hammered bowls, with beating rims, a short mallet and inharmonic modes.
+    y = np.zeros_like(t)
+    for ratio, gain, decay in [
+        (1, 1, 1),
+        (1.0027, 0.37, 1.6),
+        (2.004, 0.19, 1.78),
+        (3.77, 0.10, 3.4),
+        (5.19, 0.063, 4.9),
+    ]:
+        y += gain * np.sin(tau * f * ratio * t) * np.exp(-decay * t)
+    return y * envelope(t, 0.006, 0.32)
+
+
+# Saltglass: widely spaced bell answering a three-note bass and breathing choir.
+# Choir formants are broad enough to sing the melody without following its pitch.
+def vowel(key, duration, bright):
+    t = clock(duration)
+    formants = (
+        [(465, 81, 0.62), (1020, 134, 0.3), (2540, 205, 0.17)]
+        if bright
+        else [(322, 72, 0.68), (750, 113, 0.21), (2120, 186, 0.11)]
+    )
+    y = np.zeros_like(t)
+    for drift in [-0.004, 0.0031]:
+        f = 440 * 2 ** ((key - 69) / 12) * (1 + drift)
+        a = tau * t * f + 0.09 * np.sin(tau * t * rng.uniform(4.1, 5.4))
+        for k in range(1, min(23, int(3500 / f))):
+            gain = 0.65 / k**1.8 + sum(
+                v * np.exp(-0.5 * ((f * k - c) / w) ** 2) for c, w, v in formants
+            )
+            y += np.sin(a * k + rng.uniform(-np.pi, np.pi)) * gain
+    return 0.5 * y * envelope(t, 0.46, 0.59)
+
+
+def line(sequence, instrument, gain, side):
+    for beat, pitch, count in sequence:
+        place(instrument(pitch, BEAT * count), beat * BEAT, gain, side)
+
+
+saltglass = [
+    (2, 74, 6),
+    (5, 69, 5),
+    (6.5, 65, 7),
+    (10, 72, 5),
+    (11, 69, 5),
+    (13.5, 67, 7),
+    (19, 62, 5),
+    (19.75, 67, 5),
+    (21, 70, 6),
+    (23.5, 65, 8),
+    (27, 69, 5),
+    (29, 64, 7),
+    (34, 62, 8),
+    (36.5, 65, 7),
+    (40, 64, 5),
+    (42, 67, 6),
+    (43.5, 70, 7),
+    (46, 74, 8),
+    (52, 72, 8),
+    (54.5, 69, 6),
+    (56, 64, 6),
+    (58.5, 67, 6),
+    (60, 62, 8),
+    (66, 77, 6),
+    (67, 74, 7),
+    (70.5, 70, 7),
+    (73, 72, 8),
+    (78, 69, 6),
+    (80.5, 67, 6),
+    (82, 62, 8),
+    (85, 65, 5),
+    (87, 70, 7),
+    (89, 67, 6),
+    (90.5, 64, 7),
+    (92, 62, 8),
+]
+line(saltglass, glass, 0.34, 0.26)
+for bar, chord in enumerate(bars):
+    notes = chords[chord]
+    play(0, notes[0], 5.7, "bow", 0.25, -0.06)
+    place(vowel(notes[2], 3.52, bar % 3 == 2), bar * 4 * BEAT, 0.28, -0.34)
+    if bar % 4 != 3:
+        place(vowel(notes[4], 3, True), (bar * 4 + 0.32) * BEAT, 0.18, 0.38)
+    for beat, i in [(0, 1), (1.5, 3), (3, 2)]:
+        play(beat, notes[i], 3.65, "lute", 0.42, -0.24)
+render(mix, "saltglass", 0.063, 0.41)
+
+# Basalt: the quarry's work song. Four phrases for viola, stopped brass and
+# alternating wood-block accents on the grouped beats 3+3+2.
+for bar, chord in enumerate(bars):
+    notes = chords[chord]
+    play(0, notes[0], 4.9, "bow", 0.39, 0.08)
+    play(0, notes[1], 4.2, "bow", 0.19, -0.3)
+    if bar % 4 == 3:
+        play(1.0, notes[2], 2.7, "horn", 0.46, -0.14)
+        continue
+    for offset, idx in [(0, 1), (1.5, 3), (3, 2)]:
+        play(offset, notes[idx], 1.6, "pizz", 0.59, 0.27)
+        place(strike(91 + idx * 23, 0.21), (bar * 4 + offset) * BEAT, 0.12, -0.33)
+    motif = [[2, 4, 3], [3, 2, 1], [4, 3, 4]][bar % 4]
+    for offset, idx, duration in zip([0, 1, 2.5], motif, [1.64, 2, 2.25]):
+        play(
+            offset,
+            notes[idx] + (12 if 8 <= bar < 16 else 0),
+            duration,
+            "bow",
+            0.33,
+            -0.11,
+        )
+    if bar >= 16:
+        play(2, notes[4], 2.5, "horn", 0.23, 0.48)
+render(mix, "basalt", 0.064, 0.30)
+
+# Short, mostly dry mono cues. Positional falloff and the master limiter belong
+# to the game mixer, preserving independent user controls for these channels.
+foley("tap", 0.105, [(0, dust(1450, 0.063), 0.18), (0.009, ring(506, 0.09), 0.69)])
+foley(
+    "coins",
+    0.45,
+    [(i * 0.064, ring(f, 0.31), 0.53) for i, f in enumerate((1691, 2048, 1524))]
+    + [(0, dust(610, 0.36), 0.45)],
+)
+foley(
+    "timber",
+    0.22,
+    [
+        (0, dust(727, 0.16), 0.58),
+        (0.011, ring(167, 0.18), 0.54),
+        (0.06, dust(281, 0.14), 0.27),
+    ],
+)
+foley(
+    "snow",
+    0.31,
+    [(0, dust(482, 0.18), 0.72)]
+    + [
+        (rng.uniform(0.02, 0.19), dust(rng.uniform(1760, 4450), 0.092), 0.26)
+        for _ in range(12)
+    ],
+)
+foley(
+    "splash",
+    0.59,
+    [(0, dust(1070, 0.5, 0.032), 0.41)]
+    + [
+        (rng.uniform(0.045, 0.35), gliss(f, f * 1.69, 0.058), 0.28)
+        for f in rng.uniform(347, 1432, 15)
+    ],
+)
+foley(
+    "quarry",
+    0.48,
+    [
+        (0, dust(528, 0.24), 0.57),
+        (0.023, ring(1722, 0.39), 0.56),
+        (0.104, dust(2774, 0.34), 0.32),
+    ],
+)
+foley(
+    "stir",
+    0.64,
+    [(0.05 * i, gliss(317 + i * 23, 635 + i * 27, 0.087), 0.23) for i in range(9)]
+    + [(0, dust(204, 0.54, 0.064), 0.37), (0.37, ring(1113, 0.19), 0.34)],
+)
+foley(
+    "bow",
+    0.33,
+    [
+        (0, gliss(442, 159, 0.101), 0.7),
+        (0.023, dust(2167, 0.29, 0.02), 0.22),
+        (0.165, dust(255, 0.159), 0.66),
+    ],
+)
+foley(
+    "rime",
+    0.48,
+    [
+        (0.043 * i, ring(f, 0.24), 0.45)
+        for i, f in enumerate((1174, 1760, 1320, 2349, 1568))
+    ]
+    + [(0.04, dust(2920, 0.44, 0.061), 0.18)],
+)
+foley(
+    "tide",
+    0.49,
+    [
+        (0, gliss(359, 83, 0.36), 0.61),
+        (0.087, dust(611, 0.34, 0.043), 0.53),
+        (0.102, gliss(877, 285, 0.33), 0.34),
+    ],
+)
+foley(
+    "briar",
+    0.55,
+    [
+        (0, dust(538, 0.46, 0.052), 0.51),
+        (0.087, ring(587, 0.4), 0.56),
+        (0.146, ring(880, 0.39), 0.52),
+    ],
+)
+foley(
+    "sunder",
+    0.39,
+    [
+        (0, dust(411, 0.28), 0.47),
+        (0.021, ring(103, 0.36), 0.8),
+        (0.029, ring(718, 0.23), 0.62),
+    ],
+)
+foley(
+    "bark",
+    0.49,
+    [(0, dust(273, 0.38, 0.051), 0.44)]
+    + [(0, gliss(152 * i, 81 * i, 0.27), 0.4 / i) for i in range(1, 8)],
+)
+foley("wings", 0.6, [(0.17 * i, dust(332, 0.23, 0.091), 0.6) for i in range(3)])
+foley(
+    "cart",
+    1.37,
+    [(0.152 * i, ring(113 + i % 3 * 22, 0.2), 0.4) for i in range(7)]
+    + [
+        (0.084, dust(367, 1.24, 0.25), 0.27),
+        (0.41, gliss(723, 638, 0.37), 0.17),
+        (0.63, ring(715, 0.43), 0.21),
+    ],
+)

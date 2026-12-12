@@ -389,10 +389,12 @@ func receive(data: Dictionary) -> void:
 	frontier.refresh(data)
 	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
+	feedback.indoors = region.has_method("indoors") and region.indoors()
 	climate.update(
 		hero,
 		data.get("contract_id", "") if data.get("contract_id", "") else data.story.id,
-		feedback.muted
+		feedback.muted,
+		feedback.indoors
 	)
 	feedback.observe(data, climate.active, weather.current)
 	var enemy_focus: Variant = null
@@ -540,8 +542,11 @@ func play_event(hit: Dictionary) -> void:
 				nearest = gap
 				location = place
 		maker.handcraft(location, bag)
-	if hit.kind in ["equip", "craft"]:
-		feedback.play_effect(hit.kind)
+	if hit.kind in ["equip", "craft", "trade"]:
+		if hit.kind == "craft":
+			feedback.craft(state.get("station", ""))
+		else:
+			feedback.play_effect("coins" if hit.kind == "trade" else "equip")
 		return
 	if hit.get("radius", 0) > 0:
 		powers.play(hit)
@@ -571,7 +576,7 @@ func play_event(hit: Dictionary) -> void:
 	if hit.kind == "gather":
 		if source and source.visible:
 			source.collect(sites.get(hit.target, {}))
-		feedback.gather()
+		feedback.gather(sites.get(hit.target, {}))
 		return
 	if source and source.visible:
 		source.attack = 1.0
@@ -589,7 +594,11 @@ func play_event(hit: Dictionary) -> void:
 	)
 	if source and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint)
-	feedback.impact(hit)
+	feedback.impact(
+		hit,
+		Vector2(target.position.x, target.position.z),
+		Vector2(source.position.x, source.position.z) if source else Vector2.INF
+	)
 	var pop := Label3D.new()
 	add_child(pop)
 	pop.text = "%+d" % -int(hit.amount) if hit.amount != 0 else hit.kind.capitalize()
@@ -609,6 +618,8 @@ func play_event(hit: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	wheel.rotate_x(dt * 0.48)
+	if feedback.score:
+		feedback.score.reading = bag.visible or council.visible or shelf.veil.visible
 	var mode := int(shelf.settings.values.movement)
 	link.axis = Vector2.ZERO
 	if mode < 2:
