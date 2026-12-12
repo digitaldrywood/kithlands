@@ -72,14 +72,40 @@ func (f *fieldSession) plan(i int) (int, tacticPlan) {
 	}
 	return mode, plans[mode]
 }
-func (f *fieldSession) cyclePlan(i int) {
+
+// Only the labels and explanations belong in the initial client snapshot.
+// The actual thresholds, spell costs and decisions stay on the server.
+type planSummary struct {
+	Label  string `json:"label"`
+	Detail string `json:"detail"`
+}
+
+func (f *fieldSession) planGuide() map[string][]planSummary {
+	guide := make(map[string][]planSummary, len(f.rules.Tactics))
+	for role, plans := range f.rules.Tactics {
+		for _, p := range plans {
+			guide[role] = append(guide[role], planSummary{p.Label, p.Detail})
+		}
+	}
+	return guide
+}
+
+func (f *fieldSession) assignPlan(i, mode int) {
+	if mode < 0 || mode >= len(f.rules.Tactics[f.Company[i].Role]) {
+		return
+	}
 	if f.Doctrine == nil {
 		f.Doctrine = map[string]int{}
 	}
-	mode, _ := f.plan(i)
-	f.Doctrine[f.Lineup[i]] = (mode + 1) % len(f.rules.Tactics[f.Company[i].Role])
+	f.Doctrine[f.Lineup[i]] = mode
 	f.dirty = true
 }
+
+func (f *fieldSession) cyclePlan(i int) {
+	mode, _ := f.plan(i)
+	f.assignPlan(i, (mode+1)%len(f.rules.Tactics[f.Company[i].Role]))
+}
+
 func (f *fieldSession) tacticCard(i int) tacticCard {
 	mode, plan := f.plan(i)
 	c := tacticCard{Mode: mode, Label: plan.Label, Detail: plan.Detail}

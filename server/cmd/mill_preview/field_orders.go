@@ -5,6 +5,7 @@ package main
 type fieldOrder struct {
 	Hero string `json:"hero"`
 	Mode string `json:"mode"`
+	Plan *int   `json:"plan,omitempty"`
 	point
 }
 
@@ -19,6 +20,10 @@ func (f *fieldSession) command(o fieldOrder) {
 			continue
 		}
 		switch o.Mode {
+		case "plan":
+			if o.Plan != nil && i != f.Leader {
+				f.assignPlan(i, *o.Plan)
+			}
 		case "tactics":
 			f.cyclePlan(i)
 		case "focus", "nearest", "wounded", "caster":

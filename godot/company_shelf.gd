@@ -130,6 +130,8 @@ func _process(_dt: float) -> void:
 				and not game.curtain.visible
 				and not game.atlas.expanded
 				and not game.council.visible
+				and not game.almanac.visible
+				and not game.trial.visible
 			)
 		)
 	)

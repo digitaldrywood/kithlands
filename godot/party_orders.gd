@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const ARRANGEMENT := {"wedge": "Close support", "column": "Single file", "spread": "Wide flanks"}
 const PRIORITIES := {
 	"focus": "Leader’s target",
 	"nearest": "Nearest threat",
@@ -13,11 +14,13 @@ var page := Control.new()
 var pending := ""
 var hint := Button.new()
 var signature := ""
+var selected := ""
+var tall := false
 
 
 func _ready() -> void:
 	game = get_parent()
-	layer = 79
+	layer = 83
 	game.shelf._button(trigger, "Party orders   ·   T", self)
 	trigger.pressed.connect(toggle)
 	curtain.color = Color("050a12ed")
@@ -34,8 +37,10 @@ func _ready() -> void:
 
 func layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	page.size = Vector2(800, 580)
-	page.scale = Vector2.ONE * minf(screen.x / 820, screen.y / 600)
+	tall = screen.y > screen.x
+	page.size = Vector2(570, 825) if tall else Vector2(880, 612)
+	page.scale = Vector2.ONE * minf(screen.x / (page.size.x + 22), screen.y / (page.size.y + 20))
+	signature = ""
 	page.position = (screen - page.size * page.scale) / 2
 	game.shelf.place_shortcut(trigger, true)
 	hint.size = Vector2(400, 44)
@@ -49,9 +54,15 @@ func _process(_dt: float) -> void:
 		curtain.hide()
 	trigger.visible = allowed and not curtain.visible and pending.is_empty()
 	if curtain.visible and allowed:
-		var key: String = str(game.state.leader) + game.state.formation
+		var key: String = selected + str(game.state.leader) + game.state.formation
 		for member in game.state.party:
-			key += member.hero_id + member.priority + str(member.has("post")) + member.tactic.label
+			key += (
+				member.hero_id
+				+ member.priority
+				+ str(member.has("post"))
+				+ member.tactic.label
+				+ str(member.hp <= 0)
+			)
 		if key != signature:
 			signature = key
 			refresh()
@@ -80,71 +91,171 @@ func _button(title: String, rect: Rect2, action: Callable) -> Button:
 func _label(title: String, rect: Rect2, pt: int) -> void:
 	var label := Label.new()
 	page.add_child(label)
-	label.text = title
+	label.clip_text = true
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = rect.position
 	label.size = rect.size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", pt)
 	label.add_theme_color_override("font_color", Color("f3d193"))
+	if rect.size.y > 45 and pt <= 20:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = title
+
+
+func _choice(b: Button, active: bool) -> void:
+	if not active:
+		return
+	var panel: StyleBoxFlat = b.get_theme_stylebox("normal").duplicate()
+	panel.bg_color = Color("164349")
+	panel.border_color = Color("f6cc79")
+	panel.set_border_width_all(2)
+	for state in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(state, panel)
+	b.add_theme_color_override("font_color", Color("ffe7a8"))
+
+
+func _card(title: String, rect: Rect2, action: Callable, active: bool) -> Button:
+	var b := _button(title, rect, action)
+	b.clip_text = true
+	b.add_theme_font_size_override("font_size", 16 if tall else 17)
+	_choice(b, active)
+	return b
+
+
+func _select(hero: String) -> void:
+	selected = hero
+
+
+func _plan(hero: String, mode: int) -> void:
+	game.link.intent.order = {"hero": hero, "mode": "plan", "plan": mode}
+
+
+func _row(index: int, count: int, y: float, height: float) -> Rect2:
+	var w: float = (page.size.x - 10 * (count - 1)) / count
+	return Rect2(index * (w + 10), y, w, height)
+
+
+func _roles(party: Array, leader: int) -> int:
+	var pick := 0
+	if not party.any(func(m): return m.hero_id == selected):
+		selected = party[(leader + 1) % party.size()].hero_id
+	for i in party.size():
+		var m: Dictionary = party[i]
+		var chosen: bool = m.hero_id == selected
+		if chosen:
+			pick = i
+		var status: String = "Down" if m.hp <= 0 else "Leader" if i == leader else m.tactic.label
+		var face := _card(
+			m.name + "\n" + status, _row(i, party.size(), 62, 73), _select.bind(m.hero_id), chosen
+		)
+		face.icon = game.shelf.HUD.portrait(m.hero_id)
+		face.add_theme_constant_override("icon_max_width", 40 if tall else 55)
+		face.add_theme_constant_override("h_separation", 7)
+		face.tooltip_text = m.name + "  ·  " + m.class_name
+	return pick
+
+
+func _companion(m: Dictionary, index: int) -> void:
+	var id: String = m.hero_id
+	var held := m.has("post")
+	_card("Take lead", _row(0, 3, 177, 49), _lead.bind(index), false)
+	_card(
+		"Follow" if held else "Hold here",
+		_row(1, 3, 177, 49),
+		_order.bind(id, "follow" if held else "hold"),
+		held
+	)
+	_card("Set position", _row(2, 3, 177, 49), _post.bind(id, m.name), false)
+	var width := page.size.x
+	var cols := 2 if tall else 4
+	_label("Target priority", Rect2(0, 232, width, 33), 18)
+	for j in PRIORITIES.size():
+		var mode: String = PRIORITIES.keys()[j]
+		_card(
+			PRIORITIES[mode],
+			_row(j % cols, cols, 268 + int(j / cols) * 57, 49),
+			_order.bind(id, mode),
+			m.priority == mode
+		)
+	var y := 394 if tall else 325
+	_label("Companion skills", Rect2(0, y, width, 32), 18)
+	var plans: Array = game.world.plans[m.role]
+	for j in plans.size():
+		var b := _card(
+			plans[j].label,
+			_row(j % cols, cols, y + 36 + int(j / cols) * 57, 49),
+			_plan.bind(id, j),
+			j == int(m.tactic.mode)
+		)
+		b.tooltip_text = plans[j].detail
+	_label(m.tactic.detail, Rect2(0, 540 if tall else 411, width, 55 if tall else 41), 17)
 
 
 func refresh() -> void:
 	for child in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
-	_label("Party orders", Rect2(0, 0, 800, 60), 34)
-	_label(
-		"Choose companion skills and targets. The leader stays under your control.",
-		Rect2(0, 58, 800, 32),
-		17
-	)
-	for i in game.state.party.size():
-		var m: Dictionary = game.state.party[i]
-		var id: String = m.hero_id
-		var lead: bool = i == int(game.state.leader)
-		var y: int = 96 + i * 97
-		var face := _button(
-			m.name + "\n" + ("Leading" if lead else "Take lead"),
-			Rect2(8, y, 201, 62),
-			_lead.bind(i)
-		)
-		face.icon = game.shelf.HUD.portrait(id)
-		face.disabled = lead or m.hp <= 0
-		var priority: String = m.priority
-		var index := (PRIORITIES.keys().find(priority) + 1) % PRIORITIES.size()
-		_button(
-			"Target\n" + PRIORITIES[priority],
-			Rect2(215, y, 164, 62),
-			_order.bind(id, PRIORITIES.keys()[index])
-		)
-		if lead:
-			_label("Manual skills    ·    Direct movement", Rect2(384, y, 408, 62), 17)
-		else:
-			var held := m.has("post")
-			_button("Skills\n" + m.tactic.label, Rect2(385, y, 144, 62), _order.bind(id, "tactics"))
-			_label(m.tactic.detail, Rect2(15, y + 62, 770, 30), 15)
-			_button(
-				"Follow" if held else "Hold here",
-				Rect2(535, y, 116, 62),
-				_order.bind(id, "follow" if held else "hold")
-			)
-			_button("Set position", Rect2(657, y, 135, 62), _post.bind(id, m.name))
-	if game.state.party.size() == 1:
+	var width := page.size.x
+	var party: Array = game.state.party
+	if party.is_empty():
+		return
+	_label("Party orders", Rect2(0, 0, width, 52), 32)
+	var index := _roles(party, int(game.state.leader))
+	var m: Dictionary = party[index]
+	var line: String = m.class_name + "   ·   " + m.role
+	if m.has("post"):
+		line += "   ·   Holding position"
+	_label(line, Rect2(0, 139, width, 34), 18)
+	var row := 615 if tall else 454
+	if party.size() == 1:
 		_label(
-			"Finish a homeland story to recruit a hero.\nOpen the roster with R to begin.",
-			Rect2(0, 211, 800, 100),
+			"Homeland stories are solo journeys.\nUse the roster to recruit a hero or return to camp.",
+			Rect2(15, 209, width - 30, 102),
 			20
 		)
-	_label("Formation", Rect2(0, 383, 800, 32), 19)
-	var shapes := ["wedge", "column", "spread"]
-	for i in shapes.size():
-		var shape: String = shapes[i]
-		_button(shape.capitalize(), Rect2(89 + 210 * i, 420, 200, 50), _shape.bind(shape)).disabled = (
-			game.state.formation == shape
+		_button("Open roster", Rect2(width / 2 - 115, 325, 230, 56), _roster)
+	elif m.hp <= 0:
+		_label(
+			"Rest to bring this hero back into the formation.", Rect2(5, 204, width - 10, 92), 20
 		)
-	_button("Regroup everyone", Rect2(154, 502, 238, 52), _order.bind("", "rally"))
-	_button("Return", Rect2(408, 502, 238, 52), toggle)
+	elif index == int(game.state.leader):
+		_label(
+			"You lead this hero.\nChoose a companion to give orders or switch leaders.",
+			Rect2(10, 210, width - 20, 120),
+			20
+		)
+	else:
+		_companion(m, index)
+	if party.size() > 1:
+		_label("Formation", Rect2(0, row, width, 32), 19)
+		for i in ARRANGEMENT.size():
+			var shape: String = ARRANGEMENT.keys()[i]
+			var card := _card(
+				shape.capitalize() + "\n" + ARRANGEMENT[shape],
+				_row(i, 3, row + 37, 63),
+				_shape.bind(shape),
+				game.state.formation == shape
+			)
+			card.add_theme_constant_override("h_separation", 6)
+			if not tall:
+				card.icon = preload("res://formation_diagrams.gd").icon(shape)
+		_button("Regroup everyone", _row(0, 2, page.size.y - 52, 50), _order.bind("", "rally"))
+	_button(
+		"Return",
+		(
+			_row(1, 2, page.size.y - 52, 50)
+			if party.size() > 1
+			else Rect2(width / 2 - 115, page.size.y - 52, 230, 50)
+		),
+		toggle
+	)
+
+
+func _roster() -> void:
+	toggle()
+	game.show_bag("roster")
 
 
 func _shape(shape: String) -> void:

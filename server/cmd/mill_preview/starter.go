@@ -196,7 +196,7 @@ func (f *fieldSession) initStories(dir string) error {
 	if len(seen) != len(f.heroes) {
 		return fmt.Errorf("each hero requires an origin")
 	}
-	for k, v := range map[string]any{"areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
+	for k, v := range map[string]any{"plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
 		raw[k], err = json.Marshal(v)
 		if err != nil {
 			return err

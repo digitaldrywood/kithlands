@@ -177,7 +177,7 @@ func explore_origins() -> void:
 		await key(KEY_M)
 		var previous := ""
 		var seen := {}
-		for tick in range(240):
+		for tick in range(420):
 			var frame: Dictionary = game.state
 			if not frame.story.id:
 				break
@@ -187,6 +187,15 @@ func explore_origins() -> void:
 					await shot(id + "-battle-" + str(seen.size()))
 					seen[task] = true
 				await act(frame)
+			elif game.council.visible:
+				var scene := "decision-" + str(seen.size())
+				seen[scene] = true
+				await shot(id + "-" + scene)
+				if not game.council.card.solved:
+					await key(KEY_1)
+					await pause(.7)
+					await shot(id + "-" + scene + "-result")
+				await key(KEY_ESCAPE)
 			elif frame.has("trial"):
 				if not seen.has(task + "trial"):
 					await shot(id + "-trial-" + str(task.right(1)))
