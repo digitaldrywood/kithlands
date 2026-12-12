@@ -34,3 +34,21 @@ The [motion](proofs/expedition-motion/README.md) and [inspection](proofs/expedit
 ## Follow-up after the review
 
 [Seven regional patterns](proofs/expedition-tailoring/README.md) address the first priority. Their matched front, rear and running captures include a correction to calf coverage discovered when testing Brin’s shorter hem. The earlier gallery remains the baseline. The other priorities are still open.
+
+## Head studies and weight transfer
+
+[Planted pivots](proofs/expedition-motion/README.md#planting-the-feet-during-stops-and-turns) address part of priority 3. [Alden before and after](proofs/expedition-faces/alden.webp) shows the previous head above the new one. The temple layers connect to a lower crown, the long lock behind the ear follows the jaw, and the moustache blends into the beard. In the first revision the trailing lock was still visibly detached in profile. The second revision pulled it in. Only Cowl changed vertex count (22,534 to 23,552). The GLB grew by 49,936 bytes. The HUD portrait was regenerated with the studio.
+
+[All nine founders](proofs/expedition-faces/profiles.webp) are shown in alphabetical order with no headwear, facing front, three-quarter, profile and rear three-quarter. Render a fresh sheet's source frames without overwriting portraits with:
+
+```sh
+out=$(mktemp -d "$PWD/client/tmp/head-review-XXXXXXXX")
+STUDIO_FACES=1 STUDIO_OUT="$out" godot --path godot --script "$PWD/art/studio.gd" \
+  --resolution 384x384 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+for test in head tangent outfit_motion
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+```
+
+The December 12 Metal run saved 45 files under client/tmp/beard-1797101755936/heads including nine framed portraits. All 27 helmet checks and 27 outfit routes passed. Peak support slide was 11.42 mm, sole error 2.42 mm. The three imported normal-mapped clothing surfaces retained tangents. This is a neutral-pose study. Expression changes, interchangeable hairstyles, bright highlights on Vara's fringe and the uniform locks on Brin still merit close review.

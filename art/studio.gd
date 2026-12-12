@@ -51,6 +51,7 @@ func shoot() -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://cameo.gdshader")
 	framing.material = paint
+	var study := OS.get_environment("STUDIO_FACES") == "1"
 	for hero in HEADS:
 		var filename: String = "hero" if hero == "alden" else hero
 		var model: Node3D = load("res://assets/%s.glb" % filename).instantiate()
@@ -58,7 +59,21 @@ func shoot() -> void:
 		model.rotation.y = -.31 if hero != "kest" else -.55
 		var options: Array = HEADS[hero]
 		await photo(hero, options[0], options[1], options[2])
+		if study:
+			lens.size = .36 if hero == "alden" else float(options[1])
+			for i in 4:
+				model.rotation.y = [0., -.52, 1.21, 2.5][i]
+				for frame in 5:
+					await RenderingServer.frame_post_draw
+				var path := out.path_join("%s-%d.png" % [hero, i])
+				if stage.get_texture().get_image().save_png(path) != OK:
+					push_error(path)
+					quit(1)
+					return
 		model.free()
+	if study:
+		quit()
+		return
 	for spec in [
 		["Mail", "hero", "Tank"],
 		["Plate", "brin", "Tank"],

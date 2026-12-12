@@ -666,7 +666,7 @@ def trim_beard(h, y0, face, rng):
         for i in range(16):
             t = (i + rng.random() * 0.45) / 16
             # Fan out from the philtrum and break up the lower border.
-            x = 0.00054 + 0.014 * t
+            x = 0.00038 + 0.017 * t
             y = 0.064 + 0.004 * t + rng.uniform(-0.0025, 0.0025)
             coords = [
                 (x, y, 0.0003),
@@ -674,9 +674,9 @@ def trim_beard(h, y0, face, rng):
                 (0.004 + 0.015 * t, 0.06 + 0.008 * t, 0.0044),
                 (0.014 + 0.014 * t, 0.059 + 0.007 * t, 0.0053),
                 (0.022 + 0.011 * t, 0.057 + 0.004 * t, 0.0046),
-                (0.028 + 0.010 * t, 0.051 + 0.006 * t, 0.0038),
-                (0.031 + 0.011 * t, 0.044 + 0.003 * t, 0.0034),
-                (0.032 + 0.009 * t, 0.034 + rng.uniform(-0.004, 0.004), 0.002),
+                (0.027 + 0.013 * t, 0.051 + 0.008 * t, 0.0038),
+                (0.030 + 0.016 * t, 0.044 + 0.009 * t, 0.0034),
+                (0.033 + 0.017 * t, 0.032 + rng.uniform(-0.004, 0.004), 0.002),
             ]
             h.thread(
                 rng.choice([hair, hair, "492922", "50342b", "4d291e"]),
@@ -794,7 +794,8 @@ def crown(h, y, fire):
                 h.thread(
                     rng.choice([hair, "492922", "60402c"]),
                     [
-                        (0.059 * u, y + 0.226, 0.077 * v),
+                        (0.047 * u, y + 0.235, 0.066 * v),
+                        (0.078 * u, y + 0.211, 0.095 * v),
                         (0.094 * u, y + 0.173, 0.102 * v),
                         (
                             0.101 * sin(angle),
@@ -808,12 +809,31 @@ def crown(h, y, fire):
                         ),
                         (
                             0.089 * sin(angle + 0.056 * side),
-                            y + 0.085 + 0.049 * v + 0.013 * flick,
-                            0.071 * cos(angle) - 0.057,
+                            y + 0.091 + 0.042 * v + 0.008 * flick,
+                            0.061 * cos(angle) - 0.055,
                         ),
                     ],
-                    [0.014, 0.018, 0.014, 0.009, 0.00042],
+                    [0.011, 0.016, 0.015, 0.012, 0.006, 0.00042],
                     6,
+                )
+            # A fan of shorter locks bridges the ridge of the crown and
+            # the temples. Their ends turn back, exposing the ear.
+            for i in range(12):
+                v = i / 11
+                z = 0.073 - 0.148 * v
+                radius = sqrt(1 - (z / 0.125) ** 2)
+                sweep = 0.009 * sin(i * 2.19 + side)
+                h.thread(
+                    "492922" if i % 4 else hair,
+                    [
+                        (side * 0.039, y + 0.239, z * 0.7),
+                        (side * 0.071 * radius, y + 0.232 + sweep * 0.3, z),
+                        (side * 0.088 * radius, y + 0.212 + sweep * 0.5, z),
+                        (side * 0.101 * radius, y + 0.183 + sweep, z - 0.012),
+                        (side * 0.104 * radius, y + 0.161 + sweep, z - 0.023),
+                    ],
+                    [0.002, 0.009, 0.011, 0.007, 0.0002],
+                    5,
                 )
         # Part the crown over the right temple, sweep one side across the
         # forehead and trail both into the nape. Each root emerges from
@@ -821,7 +841,7 @@ def crown(h, y, fire):
         for i in range(31):
             v = i / 30
             x = -0.091 + 0.177 * v
-            lean = 0.038 if v < 0.78 else -0.015
+            lean = 0.022 if v < 0.78 else -0.007
             lift = 0.011 * (1 - (2 * v - 1) ** 2) + rng.uniform(-0.0025, 0.003)
             pts = []
             widths = []
@@ -847,7 +867,7 @@ def crown(h, y, fire):
                     y
                     + 0.17
                     + (line - 0.17) * exp(-8 * t)
-                    + (0.099 + lift) * sin(a) * taper
+                    + (0.085 + lift * 0.65) * sin(a) * taper
                 )
                 Z = (
                     (0.113 + 0.005 * sin(11 * v)) * cos(a) * taper
@@ -857,8 +877,8 @@ def crown(h, y, fire):
                 # Break up the occipital edge as the larger locks taper
                 # into the back layers. A straight cut read as a ledge.
                 nape = t**8
-                Y -= nape * (0.053 + 0.019 * sin(i * 2.47) + 0.013 * cos(17 * v))
-                Z += nape * (0.008 + 0.007 * sin(i * 1.57))
+                Y -= nape * (0.047 + 0.008 * sin(i * 2.47) + 0.009 * cos(17 * v))
+                Z += nape * (0.017 + 0.005 * sin(i * 1.57))
                 X += nape * 0.012 * sin(11 * v)
                 pts.append((X, Y, Z))
                 w = (
@@ -927,19 +947,21 @@ def crown(h, y, fire):
             for i in range(11):
                 t = i / 10
                 a = 0.007 * sin(i * 2.1 + s)
+                # Pull the back locks into the taper behind the ear.
+                tuck = 0.047 * t**3
                 h.thread(
                     hair if i % 4 else "492922",
                     [
                         (s * (0.04 + 0.031 * t), y + 0.217 + a, 0.062 - 0.13 * t),
-                        (s * (0.077 + 0.013 * t), y + 0.21 + a, 0.063 - 0.14 * t),
+                        (s * (0.077 + 0.013 * t - 0.38 * tuck), y + 0.21 + a, 0.063 - 0.14 * t),
                         (
-                            s * (0.099 + 0.007 * sin(3 * t)),
+                            s * (0.099 + 0.007 * sin(3 * t) - 0.72 * tuck),
                             y + 0.171 + a,
                             0.053 - 0.151 * t,
                         ),
-                        (s * (0.105 + a), y + 0.133 - 0.024 * t, 0.033 - 0.143 * t),
+                        (s * (0.105 + a - tuck), y + 0.133 - 0.024 * t, 0.033 - 0.143 * t),
                         (
-                            s * (0.096 + a),
+                            s * (0.096 + a - tuck),
                             y + 0.116 - 0.044 * t + 0.012 * sin(i),
                             0.04 - 0.154 * t,
                         ),
