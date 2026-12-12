@@ -1,0 +1,57 @@
+extends SceneTree
+## After importing, run godot --headless --path godot --script "$PWD/art/check_expressions.gd".
+## Exercise customization after rig binding, as the expedition does.
+const ACTOR := preload("res://field_actor.gd")
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func run() -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
+		"shared"
+	)
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
+	)
+	var count := 0
+	for ancestry in roster:
+		for code in ["000000", "010323", "021011", "032000"]:
+			if not _test_rig(ancestry.id, code):
+				push_error("Failed facial or hand pose for %s %s" % [ancestry.id, code])
+				quit(1)
+				return
+			count += 1
+	print("Verified animated eyes, brows and free-hand grip on %d heads." % count)
+	quit()
+
+
+func _test_rig(id: String, code: String) -> bool:
+	var model := ACTOR.new()
+	root.add_child(model)
+	model.spawn({"hero_id": id, "id": "test", "x": 0., "z": 0., "appearance": code}, false)
+	var eyes := model.rig.find_child("Expression", true, false) as MeshInstance3D
+	var hand := model.rig.find_child("WristL", true, false) as MeshInstance3D
+	if not eyes or not hand:
+		model.free()
+		return false
+	var valid := (
+		eyes.find_blend_shape_by_name("Blink") == 0
+		and eyes.find_blend_shape_by_name("Focus") == 1
+		and hand.find_blend_shape_by_name("Release") == 0
+	)
+	model.bones._blink_due = .01
+	for frame in 6:
+		model.bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and eyes.get_blend_shape_value(0) > .91
+	for frame in 32:
+		model.bones.animate(.015, 0., 1., false, true, true)
+	valid = valid and eyes.get_blend_shape_value(1) > .91 and hand.get_blend_shape_value(0) > .92
+	var offhand := hand.get_node("FittedOffHand") as MeshInstance3D
+	offhand.show()
+	for frame in 25:
+		model.bones.animate(.015, 0., 1., false, true, true)
+	valid = valid and hand.get_blend_shape_value(0) < .01
+	model.free()
+	return valid

@@ -41,6 +41,11 @@ var _run := 0.0
 var _direction := Vector3.BACK
 var _swimmer := false
 var _moved := false
+var _eyes: MeshInstance3D
+var _hand: MeshInstance3D
+var _blink_due := 0.
+var _focus := 0.
+var _release := 0.
 
 
 ## Pitch, yaw and roll are radians, in the skeleton's local axes. The poses
@@ -150,6 +155,9 @@ func setup(rig: Node3D) -> void:
 	if not root:
 		return
 	_swimmer = root.has_node("Tail")
+	_eyes = root.get_node_or_null("Cowl/Expression")
+	_hand = root.get_node("GloveL/WristL")
+	_blink_due = 1.4 + fmod(_time, 2.8)
 	_register(root)
 	_register(root.get_node("Cowl"), "Traveler")
 	_register(root.get_node("Mantle"), "Traveler")
@@ -344,7 +352,10 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var calf := Quaternion(leg.lower.normalized(), lower.normalized())
 	var swing := clampf((fposmod(_phase + index * 0.5, 1) - _contact) / (1.0 - _contact), 0, 1)
 	var roll := sin(swing * TAU) * sin(swing * PI) * 0.41 * _move
-	var foot := Quaternion(Vector3.RIGHT, roll)
+	# Toe-off precedes the swing, then the heel leads the landing. A small
+	# outward turn comes from the ankle while the planted heel stays fixed.
+	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
+	var foot := Quaternion.from_euler(Vector3(roll, outward, 0.))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
@@ -375,6 +386,10 @@ func animate(
 	posture.y += sweep * _style.arc * .31
 	var reach := hit * _work
 	var flinch := sin(_hurt * PI * 0.77)
+	_express(dt, attack, flinch, magic, breath)
+	# Shift the pelvis toward the supporting leg before unloading the other.
+	var weight_shift := sin(beat + .34) * (.019 - .009 * _run) * _move
+	posture.z += weight_shift * .57 + sweep * (.064 if magic else .029)
 	var lean := (
 		_move * (0.069 + _run * 0.115)
 		+ posture.x
@@ -399,6 +414,7 @@ func animate(
 		-drop,
 		attack * clampf(posture.x * .72, -.04, .19) - _work * 0.104 - flinch * 0.122
 	)
+	offset.x += weight_shift
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
 	if _swimmer:
@@ -435,8 +451,8 @@ func animate(
 	_rotation(
 		"Cowl",
 		Vector3(
-			-lean * 0.53 + reach * 0.34 + breath * 0.028,
-			-twist * 0.63 + sin(_time * 0.83) * rest * 0.083,
+			-lean * 0.53 + reach * 0.34 + breath * 0.019 + .13 * flinch - .074 * sweep,
+			-twist * 0.68 + sin(_time * 0.83) * rest * 0.093 - sweep * .052,
 			-roll * 0.5
 		)
 	)
@@ -473,5 +489,34 @@ func animate(
 		if _swimmer:
 			spread += 0.27 + _move * (0.47 + 0.29 * sin(_time * 4.36))
 			arm += 0.31 * cos(_time * 4.36) * _move
+		# Arm swing trails the step and folds at the elbow on the return.
+		elbow += .14 * sign_side * sin(beat - .62) * _move * (1. - attack)
+		if magic and not lead:
+			rotation += .37 * attack + .15 * sweep
+			spread += .098 * sweep
+			elbow -= .16 * maxf(0., sweep)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, 0))
+
+
+# Shape keys on the small expression mesh keep the cowl and crest static.
+func _express(dt: float, attack: float, flinch: float, magic: bool, breath: float) -> void:
+	if not _eyes:
+		return
+	_blink_due -= dt
+	if _blink_due < -.205:
+		_blink_due = 3.4 + sin(_time * 1.913) * 1.07
+	var shut := smoothstep(0., .068, -_blink_due) * (1. - smoothstep(.082, .205, -_blink_due))
+	var blink := maxf(shut, flinch * .82)
+	_focus = lerpf(_focus, clampf(attack + .68 * flinch + .21 * _move, 0., 1.), 1. - exp(-dt * 15.))
+	_eyes.set_blend_shape_value(0, blink)
+	_eyes.set_blend_shape_value(1, _focus * (1. - blink))
+	var open := .31 + .048 * breath - .18 * _move
+	if magic:
+		open += attack * .76
+	else:
+		open -= attack * .21
+	if _hand.get_node_or_null("FittedOffHand") and _hand.get_node("FittedOffHand").visible:
+		open = 0.
+	_release = lerpf(_release, clampf(open * (1. - _work), 0., 1.), 1. - exp(-dt * 17.))
+	_hand.set_blend_shape_value(0, _release)

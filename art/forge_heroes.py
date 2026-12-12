@@ -4,6 +4,7 @@ Run blender -b --factory-startup -t 2 --python-exit-code 1 -P art/forge_heroes.p
 Set FORGE_OUT for a scratch build. Coordinates are metres in the gameplay rig.
 """
 
+import sys
 import itertools
 import os
 from functools import cache
@@ -14,6 +15,9 @@ from random import Random
 import bpy
 import numpy as np
 from mathutils import Vector as V
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facial_motion as motion
 
 OUT = Path(
     os.environ.get(
@@ -200,6 +204,11 @@ class Part:
         self.groups.append(kind)
 
     def build(self):
+        if self.name == "Cowl" and hasattr(self, "motion"):
+            pivot = self.pivot
+            motion.separate(
+                self, Part("Expression", (pivot.x, pivot.z, -pivot.y), self)
+            )
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.vertices, [], self.faces)
         palette = list(dict.fromkeys(self.groups))
@@ -219,10 +228,17 @@ class Part:
             scale = 5.6 if group == "skin" else 3.65
             for i in poly.loop_indices:
                 p = self.vertices[mesh.loops[i].vertex_index]
-                uv.data[i].uv = (p[(axis + 1) % 3] * scale, p[(axis + 2) % 3] * scale)
+                if group == "skin" and self.name == "Cowl":
+                    uv.data[i].uv = (p.x * scale, p.z * scale)
+                else:
+                    uv.data[i].uv = (
+                        p[(axis + 1) % 3] * scale,
+                        p[(axis + 2) % 3] * scale,
+                    )
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(obj)
         self.obj = obj
+        motion.bind(self)
         obj.location = self.pivot
         if self.parent:
             obj.parent = self.parent.obj
@@ -349,7 +365,11 @@ def relief(x, y):
 
     return (
         0.013 * hill(0.052, 0.094, 0.024, 0.024)
-        - 0.011 * hill(0.036, 0.121, 0.022, 0.013)
+        - 0.0093 * hill(0.036, 0.121, 0.024, 0.015)
+        + 0.0038 * hill(0.034, 0.108, 0.018, 0.008)
+        - 0.0016 * hill(0.036, 0.102, 0.022, 0.005)
+        - 0.0038 * hill(0.041, 0.057, 0.013, 0.011)
+        - 0.0026 * hill(0, 0.068, 0.005, 0.008)
         + 0.009 * hill(0.032, 0.143, 0.031, 0.012)
         + 0.021 * hill(0, 0.108, 0.014, 0.037)
         + 0.017 * hill(0, 0.09, 0.013, 0.013)
@@ -402,6 +422,7 @@ def portrait(root, fire):
         )
         h.ball(gold, s * 0.097, y0 + 0.071, 0.009, 0.005, 0.007, 0.005, 8)
         # Almond eye corners meet the skin and share a defined upper lid.
+        eye = motion.mark(h)
         rim = []
         low = []
         for i in range(13):
@@ -427,6 +448,7 @@ def portrait(root, fire):
             9,
         )
         h.ball("fff6df", *face(s * 0.032, 0.124, 0.011), 0.0014, 0.0014, 0.0014, 6)
+        brow = motion.mark(h)
         h.thread(
             lava if fire else hair,
             [
@@ -441,6 +463,7 @@ def portrait(root, fire):
             ],
             [0.0028, 0.0052, 0.0046, 0.0034, 0.0006],
         )
+        motion.eyes(h, eye, y0 + 0.121, brow, motion.mark(h))
         h.ball(
             deep if fire else "6c3024",
             *face(0.011 * s, 0.083, 0.0006),
@@ -1063,34 +1086,8 @@ def arm(h, f, s, side):
         0.028,
         0.021,
     )
-    # Fingers bend inward around the standardized grip centre.
-    u, v, q = p + s * 0.024, joint - 0.323, z + 0.132
-    hand.ball(coal if f else hide, u + s * 0.012, v + 0.017, q, 0.047, 0.065, 0.062)
-    for i in range(4):
-        d = q + 0.044 - 0.026 * i
-        length = 0.063 - 0.009 * abs(i - 1)
-        hand.thread(
-            ash if f else "40201b",
-            [
-                (u + s * 0.033, v, d),
-                (u + s * 0.028, v - length * 0.75, d + 0.011),
-                (u, v - length, d + 0.019),
-                (u - s * 0.036, v - length * 0.55, d + 0.015),
-            ],
-            [0.015, 0.016, 0.013, 0.009],
-            7,
-        )
-        hand.ball(
-            lava if f else russet, u + s * 0.042, v - 0.008, d, 0.01, 0.016, 0.012, 7
-        )
-    hand.thread(
-        ash if f else russet,
-        [
-            (u - s * 0.013, v + 0.024, q + 0.044),
-            (u - s * 0.039, v + 0.012, q + 0.052),
-            (u - s * 0.043, v - 0.017, q + 0.034),
-        ],
-        [0.023, 0.021, 0.014],
+    motion.fingers(
+        hand, s, 1, coal if f else hide, ash if f else "40201b", lava if f else russet
     )
     if f:
         for j in range(3):
@@ -1187,6 +1184,7 @@ def build(name):
         export_animations=False,
         export_yup=True,
         export_vertex_color="ACTIVE",
+        export_try_sparse_sk=True,
     )
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()

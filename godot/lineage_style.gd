@@ -44,17 +44,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		for j in verts.size():
 			var p := verts[j]
 			var height := p.y - fit.x
-			var jaw := smoothstep(.01, .105, -height)
-			var cheek := 1.0 - smoothstep(0, .06, absf(height + .04))
-			if face == 1:
-				p.x *= 1 + .18 * cheek
-				p.z += .013 * cheek * smoothstep(.025, .07, absf(p.x))
-			elif face == 2:
-				p.x *= 1 + .26 * jaw
-				p.z += .016 * jaw
-			elif face == 3:
-				p.x *= 1 - .14 * jaw
-				p.y -= .016 * jaw
+			p = _contour(p, height, face)
 			var locks := crest and (height > .004 or p.z < 0 or absf(p.x) > fit.y * .75)
 			if locks and style == 1:
 				p.z -= .092 * smoothstep(.006, .097, height)
@@ -74,6 +64,9 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		result.surface_set_material(i, mat)
 	head.mesh = result
+	var eyes := head.get_node_or_null("Expression") as MeshInstance3D
+	if eyes and face:
+		_scale_eyes(eyes, fit.x, face)
 	if style != 3 and gem == 0:
 		return
 	details.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -81,20 +74,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		var x: float = fit.y * sign_x
 		if style == 3:
 			var hue := Color(HAIR[dye]) if dye else Color("673d2a")
-			for i in 13:
-				var t := i / 12.
-				var p := Vector3(
-					x * (.68 + .41 * sin(t * PI * .8)), fit.x + .078 - t * .31, .05 + t * .053
-				)
-				var r := .036 - t * .017
-				for strand in [-1., 1.]:
-					var offset: Vector3 = Vector3(cos(i * 1.85), 0, sin(i * 1.85)) * strand * r * .4
-					_bead(
-						p + offset,
-						Vector3(r * .78, r, r * .74),
-						hue.lightened(.06) if strand > 0 else hue
-					)
-			_bead(Vector3(x * .92, fit.x - .234, .105), Vector3(.021, .016, .022), Color("deb570"))
+			_plait(fit, x, hue)
 		if gem:
 			var tint := Color(["", "ebc372", "ff892e", "47e3b0"][gem])
 			for j in gem:
@@ -121,3 +101,82 @@ func _bead(center: Vector3, size: Vector3, col: Color) -> void:
 			for n in [Vector3(sin(a), 0, cos(a)), Vector3(sin(b), 0, cos(b)), Vector3.UP * sign_y]:
 				details.set_normal(n)
 				details.add_vertex(center + size * n)
+
+
+func _contour(p: Vector3, height: float, face: int) -> Vector3:
+	var jaw := smoothstep(.01, .105, -height)
+	var cheek := 1.0 - smoothstep(0, .06, absf(height + .04))
+	if face == 1:
+		p.x *= 1 + .18 * cheek
+		p.z += .013 * cheek * smoothstep(.025, .07, absf(p.x))
+	elif face == 2:
+		p.x *= 1 + .26 * jaw
+		p.z += .016 * jaw
+	elif face == 3:
+		p.x *= 1 - .14 * jaw
+		p.y -= .016 * jaw
+	return p
+
+
+# Morph keys are normalized (absolute) vertex positions. Run the same contour
+# on all three states so that blinking still meets the customized orbital rim.
+func _scale_eyes(eyes: MeshInstance3D, height: float, face: int) -> void:
+	var origin := eyes.mesh as ArrayMesh
+	var shaped := ArrayMesh.new()
+	shaped.blend_shape_mode = origin.blend_shape_mode
+	for j in origin.get_blend_shape_count():
+		shaped.add_blend_shape(origin.get_blend_shape_name(j))
+	for i in origin.get_surface_count():
+		var surface := origin.surface_get_arrays(i)
+		var shapes := origin.surface_get_blend_shape_arrays(i)
+		_contour_surface(surface, height, face)
+		for shape in shapes:
+			_contour_surface(shape, height, face)
+		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, shapes)
+		shaped.surface_set_material(i, origin.surface_get_material(i))
+	eyes.mesh = shaped
+
+
+func _contour_surface(surface: Array, height: float, face: int) -> void:
+	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		points[i] = _contour(points[i], points[i].y - height, face)
+	surface[Mesh.ARRAY_VERTEX] = points
+
+
+func _plait(fit: Vector3, x: float, hue: Color) -> void:
+	# Three interlocking ropes. Alternate over and under the neighboring lock
+	# and tighten progressively from the temples down to the gold tie.
+	var tip := Vector3.ZERO
+
+	for strand in 3:
+		var path := PackedVector3Array()
+		for i in 49:
+			var t := i / 48.
+			var phase := t * TAU * 3.3 + strand * TAU / 3.
+			var reach := x * (.64 + .43 * sin(t * PI * .8))
+			tip = Vector3(reach, fit.x + .095 - .341 * t, fit.z * (.56 + .26 * t))
+			path.append(tip + Vector3(cos(phase), 0, sin(phase * 2.) * .52) * (.027 - .017 * t))
+		var previous := PackedVector3Array()
+		var along := Vector3.RIGHT
+		for i in path.size():
+			var axis := (path[mini(i + 1, 48)] - path[maxi(0, i - 1)]).normalized()
+			var normal := axis.cross(along).normalized()
+			along = normal.cross(axis)
+			var ring := PackedVector3Array()
+			for j in 6:
+				var angle := j * TAU / 6.
+				ring.append(
+					(along * cos(angle) + normal * sin(angle)) * (.027 - .017 * i / 48.) * .65
+				)
+			if i > 0:
+				for j in 6:
+					for corner: int in [0, 1, 2, 2, 1, 3]:
+						var k := (j + corner % 2) % 6
+						var dir := previous[k] if corner < 2 else ring[k]
+						var shade := .73 + .14 * cos(k * TAU / 6.) + .09 * strand
+						details.set_color(hue.srgb_to_linear() * Color(shade, shade, shade))
+						details.set_normal(dir.normalized())
+						details.add_vertex(path[i - 1 if corner < 2 else i] + dir)
+			previous = ring
+	_bead(tip, Vector3(.022, .017, .022), Color("deb570"))

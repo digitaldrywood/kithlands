@@ -18,6 +18,7 @@ from mathutils import Vector as V
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import forge_heroes as kit
+import facial_motion as motion
 from forge_heroes import (
     brass,
     deep,
@@ -386,6 +387,7 @@ def sculpt(root):
         # The upper and lower lids follow the actual relief of the orbital rim.
         rise = 0.009 if k.elf or k.name == "fenn" else 0.005
         aperture = 0.009 if not big else 0.0065
+        eye = motion.mark(h)
         hi, lo = [], []
         for i in range(15):
             t = i / 14
@@ -405,6 +407,7 @@ def sculpt(root):
         h.ball(
             "fffbea", *point(u - 0.002, v + 0.002, 0.0106), 0.0014, 0.0015, 0.0015, 6
         )
+        brow_start = motion.mark(h)
         thick = 1.58 if big else 0.84
         brow = k.hair if k.name != "vara" else "54527e"
         h.sweep(
@@ -421,6 +424,9 @@ def sculpt(root):
             ],
             [t * thick for t in [0.002, 0.005, 0.004, 0.003, 0.0004]],
             5,
+        )
+        motion.eyes(
+            h, eye, y0 + (0.116 + 0.48 * rise) * k.dy, brow_start, motion.mark(h)
         )
         h.ball(smoke, *point(s * 0.011, 0.083, 0.001), 0.0044, 0.0018, 0.0022, 7)
         if k.elf:
@@ -453,9 +459,7 @@ def sculpt(root):
         lip = (
             "9a4a4c"
             if k.name in ("brin", "mira")
-            else "633e60"
-            if k.name != "fenn"
-            else "206675"
+            else "633e60" if k.name != "fenn" else "206675"
         )
         contour = [
             point(x, y, 0.0025)
@@ -859,10 +863,12 @@ def beak(h, point):
     )
     for s in [-1, 1]:
         h.ball(ink, s * 0.028, y + 0.093, 0.165, 0.004, 0.002, 0.004)
+        eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.038, 0.033, 0.021)
         h.ball(k.iris, s * 0.056, y + 0.129, 0.103, 0.026, 0.024, 0.023)
         h.ball(ink, s * 0.055, y + 0.128, 0.119, 0.013, 0.016, 0.009)
         h.ball(ivory, s * 0.05, y + 0.135, 0.127, 0.004, 0.004, 0.004, 7)
+        brow_start = motion.mark(h)
         for i in range(4):
             h.petal(
                 (s * 0.014, y + 0.141 + 0.004 * i, 0.131),
@@ -871,6 +877,7 @@ def beak(h, point):
                 k.strand if i == 0 else k.hair,
                 edge if not i else None,
             )
+        motion.eyes(h, eye, y + 0.128, brow_start, motion.mark(h))
         for row in range(3):
             for j in range(8):
                 v = j / 8
@@ -984,8 +991,10 @@ def grove(h, point):
     for s in [-1, 1]:
         # Knotted hollows around a pair of sap-lit eyes.
         h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
+        eye = motion.mark(h)
         h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.037, 0.009, 0.009)
         h.ball(kit.core, s * 0.053, y + 0.15, 0.166, 0.009, 0.009, 0.009, 6)
+        brow_start = motion.mark(h)
         for i in range(4):
             h.sweep(
                 grain if i == 1 else bark,
@@ -997,6 +1006,7 @@ def grove(h, point):
                 ],
                 [0.01, 0.018, 0.012, 0.001],
             )
+        motion.eyes(h, eye, y + 0.151, brow_start, motion.mark(h))
         for i in range(19):
             a = s * (0.29 + i * 0.146)
             h.sweep(
@@ -1273,9 +1283,7 @@ def coat(h):
                 fabric = (
                     trim
                     if i in (0, 11) or j == 11
-                    else k.dark
-                    if i in (1, 10) or j == 10
-                    else main
+                    else k.dark if i in (1, 10) or j == 10 else main
                 )
                 h.face(
                     fabric,
@@ -1414,9 +1422,7 @@ def mantle(root):
             mat = (
                 k.trim
                 if i in (0, 33) or j == 17
-                else k.dark
-                if i in (1, 32) or j == 16
-                else k.main
+                else k.dark if i in (1, 32) or j == 16 else k.main
             )
             h.face(
                 mat,
@@ -1602,11 +1608,7 @@ def arms(root, s, side):
     plate = (
         steel
         if k.name == "brin"
-        else shade
-        if k.name == "sol"
-        else main
-        if tree or fish
-        else hide
+        else shade if k.name == "sol" else main if tree or fish else hide
     )
     wrist.loft(
         [deep, plate, plate, k.dark],
@@ -1657,47 +1659,14 @@ def arms(root, s, side):
     # All grips use the same centre local to the elbow node, including the
     # treant's long knuckles and the merfolk's webbing.
     glove = k.skin if fish else bark if tree else edge if bird else hide
-    wrist.ball(
-        glove, *at(0.036, -0.306, 0.132), 0.041 * size, 0.057 * size, 0.061 * size
-    )
-    for i in range(4):
-        z = 0.132 + (0.041 - 0.027 * i) * size
-        length = (0.066 - 0.008 * abs(i - 1)) * size
-        wrist.sweep(
-            glove,
-            [
-                at(0.049, -0.301, z),
-                at(0.053, -0.329, z),
-                at(0.043, -0.323 - length * 0.86, z + 0.009),
-                at(0.011, -0.323 - length, z + 0.017),
-                at(-0.008, -0.323 - length * 0.5, z + 0.017),
-            ],
-            [0.013 * size, 0.016 * size, 0.015 * size, 0.012 * size, 0.009 * size],
-            6,
-            2,
-        )
-        wrist.ball(
-            k.trim if fish else grain if tree else russet,
-            *at(0.064, -0.331, z),
-            0.009,
-            0.014,
-            0.012,
-            7,
-        )
-        if bird or tree:
-            wrist.thread(
-                ink,
-                [at(0.015, -0.323 - length, z + 0.017), at(-0.013, -0.331, z + 0.022)],
-                [0.009, 0.001],
-            )
-    wrist.sweep(
+    motion.fingers(
+        wrist,
+        s,
+        size,
         glove,
-        [
-            at(0.009, -0.292, 0.164),
-            at(-0.014, -0.313, 0.181),
-            at(-0.016, -0.336, 0.163),
-        ],
-        [0.019, 0.018, 0.011],
+        glove,
+        k.trim if fish else grain if tree else russet,
+        ink if bird or tree else None,
     )
 
 
@@ -1713,11 +1682,7 @@ def legs(h, s, side):
     plate = (
         bark
         if tree
-        else steel
-        if k.name == "brin"
-        else shade
-        if k.name == "sol"
-        else hide
+        else steel if k.name == "brin" else shade if k.name == "sol" else hide
     )
     w = 1.06 if tree else 1 if k.heavy else 0.862
     leg = Part(k, "Thigh" + side, (x, hip, 0), h)
@@ -1996,6 +1961,7 @@ def build(k):
         export_yup=True,
         export_animations=False,
         export_vertex_color="ACTIVE",
+        export_try_sparse_sk=True,
     )
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
