@@ -540,18 +540,26 @@ func _arrange() -> void:
 		if not map.grow(-5).has_point(pos) or (site.kind == "chest" and not found.has(site.id)):
 			continue
 		var candidate := pos
-		for k in 100:
+		var free := false
+		for k in 140:
 			if k > 0:
 				candidate = pos + Vector2.from_angle(k * 2.4) * sqrt(k) * 6.5
 			if not map.grow(-12).has_point(candidate):
+				free = false
 				continue
-			var free := candidate.distance_to(project(center)) > 19
+			free = true
+			for marker in compass.destinations:
+				if marker.distance_to(candidate) < 23:
+					free = false
+					break
 			for pin in pins:
-				if candidate.distance_to(pin.at) < 22:
+				if candidate.distance_to(pin.at) < 24:
 					free = false
 					break
 			if free:
 				break
+		if not free:
+			continue
 		pins.append({"site": site, "at": candidate})
 		draw_line(pos, candidate, Color("f9de9fbd"), 1.3, true)
 

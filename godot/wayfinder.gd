@@ -13,6 +13,7 @@ var target_id := ""
 var bearing := Vector2.ZERO
 var hostiles: Array[Vector2] = []
 var destinations: Array[Vector2] = []
+var allies: Array[Vector2] = []
 
 
 func resource(site: Dictionary) -> bool:
@@ -84,24 +85,37 @@ func _avoid(pos: Vector2, occupied: Array[Vector2], gap: float, a) -> Vector2:
 	return Vector2.INF
 
 
+# Reserve the same screen space in every layer. Interactive map pins
+# must remain clickable when a party enters a gathering search area.
+func _reserve(a) -> void:
+	destinations.clear()
+	allies.clear()
+	destinations.append(a.project(a.center))
+	if not a.expanded and a.options.objective and bearing.length() > 1.2:
+		destinations.append(a.map.get_center() + bearing.rotated(a.COMPASS).normalized() * 72)
+	if a.options.party:
+		for i in a.frame.party.size():
+			if i == a.frame.leader:
+				continue
+			var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
+			var at := _avoid(pos, destinations, 18, a)
+			if at != Vector2.INF:
+				allies.append(at)
+				destinations.append(at)
+				a.draw_line(pos, at, INK, 1.5, true)
+	for p in hostiles:
+		destinations.append(p)
+
+
 func party(a) -> void:
-	var here: Vector2 = a.project(a.center)
-	var occupied: Array[Vector2] = [here]
-	for i in a.frame.party.size():
-		if not a.options.party or i == a.frame.leader:
-			continue
-		var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
-		var at := _avoid(pos, occupied, 13, a)
-		if at == Vector2.INF:
-			continue
-		occupied.append(at)
-		a.draw_line(pos, at, INK, 1.5, true)
-		icon(a, "ally", at, 14)
-	icon(a, "leader", here, 24)
+	for pos in allies:
+		icon(a, "ally", pos, 14)
+	icon(a, "leader", a.project(a.center), 24)
 
 
 func gathering(a) -> void:
 	regions.clear()
+	_reserve(a)
 	if not a.options.gathering or not a.frame.get("trackable"):
 		return
 	var visited := {}
@@ -145,18 +159,19 @@ func gathering(a) -> void:
 			a.draw_arc(at, r, TAU * i / 14, TAU * (i + .58) / 14, 6, Color(MOSS, .87), 1.8, true)
 		var symbols: Array = visited[cell]
 		for i in symbols.size():
-			var marker := emblem + Vector2.RIGHT * (i - (symbols.size()-1)*0.5) * 18
+			var desired := emblem + Vector2.RIGHT * (i - (symbols.size()-1)*0.5) * 20
+			var marker := _avoid(desired, destinations, 21, a)
+			if marker == Vector2.INF:
+				continue
+			destinations.append(marker)
+			if i == 0:
+				regions.back().emblem = marker
 			a.draw_circle(marker, 10, INK, true, -1, true)
 			icon(a, symbols[i], marker, 19)
 
 
 func local(a) -> void:
-	destinations.clear()
-	destinations.append(a.map.get_center())
-	if a.options.objective and bearing.length() > 1.2:
-		destinations.append(a.map.get_center() + bearing.rotated(a.COMPASS).normalized() * 72)
-	for region in regions:
-		destinations.append(region.emblem)
+	var houses: Array[Vector2] = []
 	for site in a.world.sites:
 		if (
 			not a._on_layer(site)
@@ -167,13 +182,20 @@ func local(a) -> void:
 		var pos: Vector2 = a.project(a.world_point(site))
 		if not _visible(a, pos, 8):
 			continue
-		var at := _avoid(pos, destinations, 20, a)
+		var badge: String = a._badge(site.get("prop", site.kind))
+		# The round map indicates a cluster of stores with one house. The
+		# expanded map still exposes every individual destination.
+		if badge == "house" and site.id != target_id:
+			if houses.any(func(p: Vector2): return p.distance_to(pos) < 25):
+				continue
+			houses.append(pos)
+		var at := _avoid(pos, destinations, 22, a)
 		if at == Vector2.INF:
 			continue
 		destinations.append(at)
 		if at.distance_to(pos) > 12:
 			a.draw_line(pos, at, Color("efcd866b"), 1, true)
-		icon(a, a._badge(site.get("prop", site.kind)), at, 21)
+		icon(a, badge, at, 21)
 
 
 func rim(a) -> void:

@@ -26,6 +26,8 @@ var compass_only := false
 var finish := Button.new()
 var reset := Button.new()
 var heading := Label.new()
+var credits := preload("res://expedition_credits.gd").new()
+var about := Button.new()
 var change_page := Button.new()
 var bindings := preload("res://action_keys.gd").new()
 
@@ -56,6 +58,9 @@ func setup(owner_shelf: Node) -> void:
 	reset.pressed.connect(_defaults)
 	shelf._button(change_page, "Action keys", self)
 	change_page.pressed.connect(_change)
+	shelf._button(about, "Credits", self)
+	about.pressed.connect(_credits)
+	add_child(credits)
 	add_child(bindings)
 	bindings.setup(self)
 	visibility_changed.connect(_opened)
@@ -70,12 +75,31 @@ func _opened() -> void:
 		_change()
 
 
+func _credits() -> void:
+	if credits.visible:
+		bindings.show()
+		_change()
+		return
+	for b in buttons.values():
+		b.hide()
+	bindings.hide()
+	reset.hide()
+	heading.text = "Credits"
+	about.text = "Settings"
+	change_page.text = "Action keys"
+	info.text = "Engine and third-party notices"
+	credits.open()
+
+
 func _change() -> void:
+	credits.hide()
+	about.text = "Credits"
+	reset.show()
 	bindings.visible = not bindings.visible
 	for b in buttons.values():
 		b.visible = not bindings.visible
 	change_page.text = "Settings" if bindings.visible else "Action keys"
-	heading.text = "Action keys" if bindings.visible else "Settings"
+	heading.text = ("Action keys" if size.x > 600 else "Keys") if bindings.visible else "Settings"
 	if bindings.visible:
 		bindings.select(bindings.chosen)
 	info.text = (
@@ -109,7 +133,16 @@ func layout() -> void:
 	bindings.layout(wide)
 	change_page.size = Vector2(150, 48)
 	change_page.position = Vector2(size.x - 170, 16)
-	heading.size = Vector2(size.x if wide else 264, 78)
+	if bindings.visible:
+		heading.text = "Action keys" if wide else "Keys"
+	about.size = Vector2(122, 48)
+	about.position = Vector2(20, 16)
+	heading.position.x = 0 if wide else 142
+	heading.size = Vector2(size.x if wide else 128, 78)
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_theme_font_size_override("font_size", 35 if wide else 21)
+	credits.position = Vector2(28, 86)
+	credits.size = size - Vector2(56, 212)
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.position = Vector2(0, size.y - 112)
 	info.size.x = size.x
@@ -203,7 +236,7 @@ func save() -> void:
 func _request(body: Dictionary) -> void:
 	busy = true
 	info.text = "Saving settings…" if saved else "Loading settings…"
-	for b in buttons.values() + [reset, finish, change_page]:
+	for b in buttons.values() + [reset, finish, change_page, about]:
 		b.disabled = true
 	var url: String = game.link.endpoint.get_slice("/step", 0) + "/preferences"
 	if network.request(url, game.link.headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
@@ -212,7 +245,7 @@ func _request(body: Dictionary) -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	busy = false
-	for b in buttons.values() + [reset, finish, change_page]:
+	for b in buttons.values() + [reset, finish, change_page, about]:
 		b.disabled = false
 	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
 	if pending_compass:
