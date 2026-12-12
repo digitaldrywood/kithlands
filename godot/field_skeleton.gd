@@ -58,6 +58,7 @@ var _pivot_weight := 0.
 var _replant := false
 var _pivot_rate := 0.
 var _stopping := 1.
+var _launch := -1
 var _flight := false
 var _landing_leg := 0
 var _ground := 0.
@@ -521,7 +522,8 @@ func _pace(dt: float, motion: float) -> void:
 		# Braking can reverse the velocity sign in one tick. Pass through
 		# neutral, preserving inertia on the airborne leg and torso.
 		_direction = _direction.rotated(Vector3.UP, -yaw)
-		_direction = _direction.lerp(_velocity.normalized(), 1. - exp(-dt * 15.))
+		var heading := target if target.dot(_velocity) < 0. else _velocity
+		_direction = _direction.lerp(heading.normalized(), 1. - exp(-dt * 15.))
 	_run = smoothstep(1.7, 4.2, speed)
 	_contact = lerpf(0.5, 0.27, _run)
 	# Slow, deliberate attack gestures mustn't stretch a running step
@@ -535,6 +537,21 @@ func _pace(dt: float, motion: float) -> void:
 # under the hips. Simply fading stride amplitude dragged both soles sideways.
 func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
 	var walking := velocity.length_squared() > .001
+	if walking and not _flight and _stopping > .32 and _move < .36 and fallen == 0. and _evade_time <= 0.:
+		# Hold the leading foot at its last world-space mark. The other
+		# heel lifts before the body has accelerated to a full walk.
+		var span: Vector3 = _legs[1].pivot - _legs[0].pivot
+		_launch = 1 if span.dot(_rig.global_basis * velocity) > 0. else 0
+		var leg: Dictionary = _legs[_launch]
+		leg.anchor = leg.pivot
+		if leg.last_goal == Vector3.ZERO or _rig.to_local(leg.anchor).length_squared() > .64:
+			leg.anchor = _rig.to_global(Vector3(leg.hip.x, .114, .018))
+		leg.fixed = true
+		leg.support = .5
+		leg.heading = _old_facing
+		_phase = .16 + .5 * _launch
+	elif not walking:
+		_launch = -1
 	if walking or absf(yaw) > .18 or fallen > .0:
 		_stopping = 1.
 	elif _flight and _move > .36:
@@ -555,12 +572,17 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	# because the next stride will spend more time in contact.
 	leg.support = _contact if t < leg.touch else minf(_contact, leg.support)
 	leg.touch = t
+	if index == _launch and (t >= leg.support or not leg.fixed):
+		_launch = -1
 	var support: float = leg.support
 	var swing := clampf((t - support) / (1. - support), 0., 1.)
 	var rise := sin(swing * PI)
 	var reach := (0.5 - minf(t / support, 1.0) + smoothstep(0.0, 1.0, swing)) * _contact * _stride
 	# Push off from the toe. Lift the heel before the foot swings through.
 	var lift := smoothstep(.0, .25, swing) * (1. - smoothstep(.33, 1., swing))
+	# Lead the last centimetres of swing by the root travel remaining to
+	# touchdown. The ankle then approaches the ground with less slip.
+	reach += minf((1. - t) * _stride, .048) * smoothstep(.82, .97, t)
 	var lateral := _direction.x * reach
 	if lateral * leg.hip.x < 0.:
 		reach *= 1. - .58 * absf(_direction.x)
@@ -573,8 +595,14 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	p.x += side * (1.0 - pace) * (.031 + _heft * .042)
 	# A broad build travels lower through the knee. Lighter bodies
 	# fold the heel farther behind the hip when accelerating.
-	var recovery := rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)
+	# The toe clears the ground promptly and stays up through the reach
+	# rather than skimming it before the planting frame.
+	var recovery := rise * (.068 + .08 * _run) + rise * rise * (.016 - .009 * _run)
+	recovery += lift * (.061 + .071 * _run)
 	p.y += recovery * pace * (1.08 - .18 * _heft)
+	if _launch >= 0 and index != _launch:
+		p.y += .028 * sin(PI * clampf((t - .66) / .34, 0., 1.))
+
 	if study and index == 0:
 		p += study.foot()
 	p.z += side * .076 * _work
@@ -602,10 +630,16 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		if not first:
 			p.y = lerpf(p.y, .114, smoothstep(0., .066, _stopping))
 		p.y += .066 * sin(PI * u) * span
-	elif t < support and _moved and _move > 0.67:
+	elif t < support and _moved and (_move > .67 or _launch == index):
 		if not leg.fixed:
 			leg.fixed = true
-			leg.anchor = _rig.to_global(p)
+			# A low, trailing heel may have touched on the previous tick.
+			# Keep that mark when the gait clock wraps into stance.
+			var planted: bool = leg.last_goal.y > 0. and leg.last_goal.y <= .122 and t < .115
+			if planted and leg.pivot.distance_squared_to(_rig.to_global(p)) < .018:
+				leg.anchor = leg.pivot
+			else:
+				leg.anchor = _rig.to_global(p)
 			leg.heading = _old_facing
 			leg.release = Vector3.ZERO
 		var mark := _rig.to_local(leg.anchor)

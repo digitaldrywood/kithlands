@@ -38,22 +38,28 @@ func _run() -> void:
 	for row in roster:
 		for hz in [30, 60]:
 			await _route(row, hz)
+			_departures(row, hz)
 	quit(int(failed))
 
 
-func _route(row: Dictionary, hz: int) -> void:
-	var id: String = row.id
-	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+func _spawn(row: Dictionary, sample: Dictionary) -> ACTOR:
 	var hero := ACTOR.new()
 	stage.add_child(hero)
 	hero.spawn(sample, false)
 	hero.set_process(false)
 	hero.rotation = Vector3.ZERO
-	row.hero_id = id
+	row.hero_id = row.id
 	row.starter_armor = row.get("starter_armor", row.armor_type)
 	hero.attire.refresh([], row.role, row.title, row)
-	var skeleton: Skeleton3D = hero.bones
 	hero.bones._time = 0.
+	return hero
+
+
+func _route(row: Dictionary, hz: int) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	var skeleton: Skeleton3D = hero.bones
 	var lost := 0.
 	var sweep := 0.
 	var foot_yaw := 0.
@@ -113,4 +119,52 @@ func _route(row: Dictionary, hz: int) -> void:
 		check(sweep < .006, id + " sliding ankle on pivot")
 		check(foot_yaw < .10, id + " spinning heel on pivot")
 	print("%s %d ungrounded %.3f slide %.4f pivot %.2f" % [id, hz, lost, sweep, foot_yaw])
+	hero.free()
+
+
+# Probe actual ankle positions instead of relying on leg.fixed, since
+# slip on the first step happens before the walking blend is complete.
+func _departures(row: Dictionary, hz: int) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	var skeleton: Skeleton3D = hero.bones
+	var previous := {}
+	var contacts := [0, 0]
+	var rate := 60 / hz
+	var dt := 1. / hz
+	var start := .0
+	var stop := .0
+	var track := .0
+	for frame in range(0, 241, rate):
+		if frame % 6 == 0:
+			if frame >= 30 and frame < 90:
+				sample.z += .15
+			elif frame >= 132 and frame < 198:
+				sample.z += .46
+			hero.update(sample, false, 0., null)
+		hero._process(dt)
+		for leg in hero.bones._legs:
+			var sole: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(leg.foot)
+			var ankle := sole.origin
+			if ankle.y > .121 * hero.rig.scale.y:
+				previous.erase(leg.foot)
+				continue
+			if previous.has(leg.foot):
+				var step := ankle.distance_to(previous[leg.foot])
+				if (frame >= 30 and frame < 50) or (frame >= 132 and frame < 152):
+					contacts[0 if frame < 50 else 1] += 1
+					start = maxf(start, step)
+				elif (frame >= 95 and frame < 132) or frame >= 203:
+					stop = maxf(stop, step)
+				else:
+					track = maxf(track, step)
+			previous[leg.foot] = ankle
+	check(absf(hero.position.z - sample.z) < .001, id + " missed stop")
+	if not hero.bones._legs.is_empty():
+		check(contacts.min() >= 2, id + " missed first plant")
+		check(start < .012, id + " sliding start")
+		check(stop < .008, id + " sliding stop")
+		check(track < .010, id + " sliding landing")
+		print("%s %d start %.4f stop %.4f travel %.4f" % [id, hz, start, stop, track])
 	hero.free()

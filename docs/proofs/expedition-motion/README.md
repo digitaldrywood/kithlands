@@ -173,3 +173,47 @@ out=$(mktemp -d "$PWD/client/tmp/ko-review-XXXXXXXX")
 STUDIO_OUT="$out" godot --path godot --script "$PWD/scripts/field_knockdown_test.gd" \
   --resolution 96x96 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
 ```
+
+## First contact after standing
+
+![Alden on paving above Kest on wet grass, turning into a run and settling](departures.webp)
+
+These are crops from two fresh, in-memory Old Mill runs on the native Metal
+renderer. I entered each start through creation and used directional input
+to turn, run and release. Frames 12–15, 17, 19, 20 and 23 show the second
+direction from each run. The live camera follows the actor. The timings
+include variable host latency, so use the fixed-step rig tests below to
+compare displacement. Rook's full-length garment obscures much of the step
+in the orchard, so the strip uses two actors with visible feet.
+
+The leading foot now holds its last world position during acceleration.
+The other heel lifts earlier and the end of swing allows for remaining
+root travel. A low heel that landed just before the stance phase retains
+its contact point. Rapid reversals begin redirecting the swing before the
+smoothed speed crosses zero.
+
+Worst displacement between consecutive low-ankle samples, in millimetres,
+across eight walking ancestries on flat ground. Each trial walks from rest,
+stops, runs from rest and stops. Samples include the first frames before the
+animation reports a planted leg. The threshold is 7 mm above nominal ankle
+height in rig units. Values are per tick, not cumulative drift.
+
+| Rate | Starts before → after | Travel before → after | Stops before → after |
+| --- | ---: | ---: | ---: |
+| 30 Hz | 223.9 → 5.8 | 113.6 → 6.3 | 3.7 → 4.2 |
+| 60 Hz | 144.1 → 8.4 | 85.0 → 6.7 | 5.7 → 5.9 |
+
+The separate turning trial peaked at 4.4 mm. Across 27 outfits on a
+curved run, the steep test plane follows the root vertically. Total
+movement between planted samples increased from 11.4 to 14.2 mm, within
+the existing 16 mm budget. The new horizontal check measured under
+0.01 mm across that plane, with 2.42 mm maximum sole clearance error.
+Fenn has no ankles. The endpoint test includes Fenn and the swim test
+checks four builds across three slopes.
+
+```sh
+for test in pivot stride evasion reversal outfit_motion limb knockdown inspection swim support
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+```

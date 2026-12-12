@@ -20,6 +20,7 @@ const SLOTS := [
 ]
 var failed := false
 var max_slide := 0.
+var horizontal := 0.
 var sole_error := 0.
 var pin_gap := 0.
 var link_clearance := INF
@@ -55,8 +56,10 @@ func _run() -> void:
 	print(
 		"Outfits ",
 		count,
-		", peak support slide ",
+		", peak support displacement ",
 		max_slide,
+		", horizontal ",
+		horizontal,
 		", sole error ",
 		sole_error,
 		", fluke range ",
@@ -71,6 +74,7 @@ func _run() -> void:
 		hair_clearance
 	)
 	_check(count == 27, "incomplete roster")
+	_check(horizontal < .001, "support slid across grade")
 	_check(max_slide < .016 and sole_error < .007, "shoe missed slope")
 	_check(swim_gap.x > -.01 and swim_gap.y < .26, "tail adornment missed slope")
 	_check(pin_gap < .024 and link_clearance > .004, "neck chain off coat")
@@ -146,7 +150,11 @@ func _trial(id: String, card: Dictionary) -> void:
 				contacts += 1
 				var t := bones.global_transform * bones.get_bone_global_pose(leg.foot)
 				if planted.has(leg.foot):
-					max_slide = maxf(max_slide, planted[leg.foot].distance_to(t.origin))
+					# The test grade moves vertically with the root. Measure
+					# motion across the surface separately from total movement.
+					var delta: Vector3 = t.origin - planted[leg.foot]
+					max_slide = maxf(max_slide, delta.length())
+					horizontal = maxf(horizontal, Vector2(delta.x, delta.z).length())
 				planted[leg.foot] = t.origin
 				if i % 4 == 0:
 					sole_error = maxf(sole_error, absf(_gap(a, leg.foot, shoes)))
