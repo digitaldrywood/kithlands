@@ -1,6 +1,7 @@
 extends RefCounted
 ## A guardian on friendly terms uses the same rig and gestures at the meeting
 ## and on a later rescue. Keep this instance outside target and combat lists.
+const Sign := preload("res://field_sign.gd")
 const Rig := preload("res://field_actor.gd")
 var guide
 var meeting := ""
@@ -35,7 +36,10 @@ func refresh(game, frame: Dictionary, leader: Vector3) -> void:
 		game.add_child(guide)
 		guide.ground = game.region.footing
 		guide.spawn(contact, true)
-		guide.rim.albedo_color = Color("66dcb3")
+		guide.rim.set_shader_parameter("hostile", false)
+		guide.rim.set_shader_parameter("friendly", Color("66dcb3"))
+		guide.badge.layers = Sign.HUD_MASK
+		guide.ring.layers = Sign.HUD_MASK
 	meeting = frame.story.action
 	guide.update(contact, distance < 5.4 and not frame.combat, distance, leader)
 	guide.badge.text = contact.name
