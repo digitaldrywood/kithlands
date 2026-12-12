@@ -455,7 +455,8 @@ func refresh(data: Dictionary) -> void:
 func _place(b: Button, x: float, y: float, w: float, h: float, tip: String) -> void:
 	b.position = Vector2(x, y).round()
 	b.size = Vector2(w, h).round()
-	b.tooltip_text = tip
+	b.accessibility_name = tip
+	b.tooltip_text = "" if b == journal_button or b == route else tip
 	b.visible = true
 
 
@@ -499,7 +500,7 @@ func _layout() -> void:
 	for i in mini(hotkeys.size(), skills.size()):
 		if skills[i].get("learned", true):
 			length += 1
-	var pitch := minf(66, (w - 40) / float(length + 1))
+	var pitch := minf(66, (w - (40 if portrait else 580)) / float(length + 1))
 	bar_start = (w - pitch * (length + 1)) * 0.5
 	var x := bar_start
 	for i in hotkeys.size():
@@ -853,7 +854,9 @@ func _guide() -> void:
 	if route.visible:
 		route.draw_goal(self, _lines(objective, 225, 15))
 	else:
-		var lines := _lines(objective, area.size.x, 15)
+		var lines := _lines(objective, area.size.x - 16, 15)
+		_box(Rect2(area.position, Vector2(276, 52 if lines[1] else 31)), BRASS)
+		area = area.grow_individual(-8, -4, -8, 4)
 		for line in lines:
 			_text(area, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 			area.position.y += 21
@@ -905,9 +908,8 @@ func _reward() -> void:
 	# Never cover the action rail, interaction prompts, casts or the centre of the field.
 	var size := sheet.size
 	var rise := clampf((reward_left - 2.54) / 0.26, 0, 1) * 8
-	var width := minf(356, bar_start - 37)
-	var r := Rect2(16, size.y - 96 + rise, width, 76)
-	if touch:
+	var r := Rect2(16, size.y - 188 + rise, 314, 76)
+	if touch or size.x < 940:
 		r = Rect2(size.x - 300, 244 + rise, 282, 76)
 	_box(r, reward_color)
 	sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
