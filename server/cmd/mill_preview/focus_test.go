@@ -61,3 +61,35 @@ func TestSkillApproach(t *testing.T) {
 		t.Fatal(next)
 	}
 }
+
+// No attack command, selected opponent or skill. Each level-one hero must
+// notice a visible threat and return fire on the first simulation tick.
+func TestFoundersRespondToProximity(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	for _, hero := range fresh(t).heroes {
+		for _, path := range hero.Paths {
+			t.Run(hero.ID+"/"+path, func(t *testing.T) {
+				f, err := g.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				pulse(f, fieldCommand{Action: "create:" + hero.ID + ":" + path})
+				e := &f.Foes[0]
+				f.warp(e.add(point{-1.75, 0}))
+				f.Target = ""
+				e.Pause = 2
+				before := e.HP
+				v := pulse(f, fieldCommand{})
+				if v.Target != e.ID || !v.Combat || e.HP >= before || f.Attack[0] <= 0 {
+					t.Fatalf("no automatic response: target=%q hp=%d/%d attack=%v", v.Target, e.HP, before, f.Attack)
+				}
+				hp := e.HP
+				pulse(f, fieldCommand{})
+				if hp != e.HP {
+					t.Fatal("ignored attack timer")
+				}
+			})
+		}
+	}
+}
