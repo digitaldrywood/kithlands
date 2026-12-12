@@ -759,6 +759,17 @@ func specimens() -> void:
 	game.hud.hide()
 	for node in game.actors.values() + game.markers.values():
 		node.hide()
+	if OS.get_environment("FIELD_SPECIMENS") == "weather":
+		var report: Dictionary = game.state.sky.duplicate(true)
+		report.look = "auto"
+		report.minute = 790
+		for sky in ["Fair", "Rain", "Storm", "Mist", "Snow", "Ash", "Fair"]:
+			report.weather = sky
+			game.climate.update(game.center, "", true, false, report)
+			await pause(1.)
+			await shot("weather-" + sky + "-" + str(frame_number))
+			frame_number += 1
+		return
 	if OS.get_environment("FIELD_SPECIMENS") == "water":
 		var targets := {
 			"wheel": Vector3(.22, -.22, -2.9),

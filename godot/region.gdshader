@@ -24,6 +24,7 @@ uniform bool thicket;
 uniform int habitat;
 uniform int estuary;
 uniform float wet;
+uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
 uniform bool ground;
@@ -46,8 +47,8 @@ void vertex(){
 	if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
 		float flex=canopy ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
-		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*gust;
-		VERTEX.xz += flex*vec2(.042,.019)*(gust+.35*sin(TIME*3.8+position.x*3.));
+		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
+		VERTEX.xz += wind_strength*flex*vec2(.042,.019)*(gust+.35*sin(TIME*3.8+position.x*3.));
 	}
 	if(pool){
 		VERTEX.y+=.021*sin(TIME*1.9+position.x*1.75+position.z)*smoothstep(.0,.31,-.244-UV.y);

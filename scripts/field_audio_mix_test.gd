@@ -93,6 +93,7 @@ func _run() -> void:
 		var sound: String = climate.PALETTES[zone][6]
 		_check(climate.players[sound].playing, "regional loop " + zone)
 	for row in [
+		["alden", "Storm", "drizzle", -12.],
 		["rook", "Ash", "wind", -23.],
 		["vara", "Snow", "wind", -14.],
 		["vara", "Mist", "wind", -29.],
@@ -103,6 +104,10 @@ func _run() -> void:
 		climate._soundscape(Vector3.ZERO, row[0], false, row[1])
 		_check(climate.weather_sound == row[2] and climate.weather_db == row[3], row[1])
 		await _listen(row[1], "Ambience", .65)
+		if row[2]:
+			climate.fades[row[2]].custom_step(1.7)
+			var actual: float = climate.players[row[2]].volume_db
+			_check(absf(actual - float(row[3])) < .05, row[1] + " playback gain")
 	await create_timer(1.75).timeout
 	for key in climate.players:
 		_check(climate.players[key].playing == (key == "reef"), "stale fade " + key)

@@ -61,13 +61,10 @@ func update(
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
 	if report.get("place") == "delta":
 		zone = "delta"
-	preload("res://field_drape.gd").climate(
-		get_viewport(), zone, report.get("weather", ""), sheltered
-	)
 	var look: int = environment.current
 	if report and zone not in ["court", "vault"]:
 		look = 2 if report.minute < 330 or report.minute >= 1110 else 1
-		if report.weather == "Rain":
+		if report.weather in ["Rain", "Storm"]:
 			look = 0
 		look = {"moon": 2, "rain": 0, "sun": 1}.get(report.look, look)
 	if zone != active or look != environment.current:
@@ -78,7 +75,9 @@ func update(
 		daylight.render(environment, zone, PALETTES.get(zone, []), pos, report, sheltered)
 	# Match the visible front, including explicit look overrides and the
 	# local conversion of ordinary rain to mist or a clear tide.
-	_soundscape(pos, zone, sheltered, daylight.key[2] if report else "")
+	var front: String = daylight.key[2] if report else ""
+	preload("res://field_drape.gd").climate(get_viewport(), zone, front, sheltered)
+	_soundscape(pos, zone, sheltered, front)
 
 
 func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> void:
@@ -91,6 +90,9 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 	var air_db := -21. if air == "night" else -16.
 	if zone not in ["court", "vault"]:
 		match front:
+			"Storm":
+				air = "drizzle"
+				air_db = -12.
 			"Swell":
 				# A second, distant current below the ordinary reef wash.
 				air = "river"
@@ -117,7 +119,7 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 			layer.play()
 		var fade := layer.create_tween()
 		fades[key] = fade
-		var level := -10.0 if key == sound else (-21.0 if key == "night" else -16.0)
+		var level := -10.0 if key == sound else air_db
 		if indoors:
 			level -= 8. if key == sound else 14.
 		fade.tween_property(layer, "volume_linear", db_to_linear(level) if audible else 0.0, 1.6)

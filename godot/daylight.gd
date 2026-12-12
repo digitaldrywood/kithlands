@@ -24,6 +24,7 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var surface := StandardMaterial3D.new()
 	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	surface.vertex_color_use_as_albedo = true
 	surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -36,16 +37,18 @@ func _precipitation(front: String) -> void:
 		return
 	_front = front
 	emitting = false
-	if front not in ["Rain", "Snow", "Ash", "Swell"]:
+	if front not in ["Rain", "Storm", "Snow", "Ash", "Swell"]:
 		return
-	var rain := front == "Rain"
+	var storm := front == "Storm"
+	var rain := storm or front == "Rain"
 	var rising := front in ["Swell", "Ash"]
 	lifetime = .85 if rain else 3.8
 	preprocess = lifetime
-	amount = 460 if rain else 196
+	amount = 720 if storm else 460 if rain else 196
 	emission_box_extents = Vector3(8., .6 if rain else 1.5, 7.)
-	mesh.size = Vector2(.012, .28) if rain else Vector2.ONE * .036
+	mesh.size = Vector2(.021, .52) if storm else Vector2(.012, .28) if rain else Vector2.ONE * .036
 	color = {
+		"Storm": Color("c1d7f9ab"),
 		"Rain": Color("adcbe18f"),
 		"Snow": Color("e5f2ffd8"),
 		"Ash": Color("ffbc6da7"),
@@ -57,6 +60,14 @@ func _precipitation(front: String) -> void:
 	initial_velocity_min = 7.9 if rain else 1.2
 	initial_velocity_max = 10. if rain else 1.8
 	scale_amount_min = .53
+	if storm:
+		direction = Vector3(.56, -1., .12).normalized()
+		gravity = Vector3(3., -8., .6)
+		mesh.material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		particle_flag_align_y = true
+	else:
+		mesh.material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		particle_flag_align_y = false
 	emitting = true
 	restart()
 
@@ -94,8 +105,8 @@ func render(
 		return
 	var night := 1. - smoothstep(3.4, 7.3, hour) + smoothstep(15.3, 20., hour)
 	var twilight := 4. * night * (1. - night)
-	var overcast := front in ["Rain", "Snow", "Mist", "Ash", "Swell"]
-	var dim := .35 if overcast else 0.
+	var overcast := front in ["Rain", "Storm", "Snow", "Mist", "Ash", "Swell"]
+	var dim := .54 if front == "Storm" else .35 if overcast else 0.
 	var base := palette if not palette.is_empty() else VALLEY
 	var glow := Color(base[0]).lerp(Color("ff9856"), twilight * .74).lerp(Color("98b4ff"), night)
 	var ambient := Color(base[1]).lerp(Color("859fe0"), night)
@@ -122,9 +133,11 @@ func render(
 	if zone == "fenn":
 		env.sky.fog_density = .98 if front == "Swell" else .89
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
-	env.backdrop.set_shader_parameter("starlight", night * (1. - dim * 2.5))
-	env.mist.visible = zone == "" and front in ["Mist", "Rain"]
+	env.backdrop.set_shader_parameter("starlight", night * maxf(0., 1. - dim * 2.5))
+	env.mist.visible = zone == "" and front in ["Mist", "Rain", "Storm"]
 	for lamp in env.lamps:
 		lamp.light_energy = .72 + night * 3. + dim * 3.
+	var wind := 2.1 if front == "Storm" else 1.45 if front in ["Rain", "Swell"] else 1.
 	for surface in env.surfaces:
-		surface.set_shader_parameter("wet", 1. if front == "Rain" else .13 + .32 * night + dim)
+		surface.set_shader_parameter("wind_strength", wind)
+		surface.set_shader_parameter("wet", 1. if front in ["Rain", "Storm"] else .13 + .32 * night + dim)

@@ -135,7 +135,7 @@ Develop a reusable rendering and shader library covering:
 - [ ] Triplanar mapping where appropriate
 - [x] Height and slope-based material transitions
 - [ ] Wetness, weathering, erosion and surface accumulation
-- [ ] Dynamic lighting
+- [x] Dynamic lighting
 - [ ] Selective bloom and emissive materials
 - [ ] Local illumination from magical objects and environmental sources
 - [ ] Contact shadows
@@ -145,12 +145,12 @@ Develop a reusable rendering and shader library covering:
 - [x] Light shafts
 - [ ] Water reflections and refraction
 - [x] Animated caustics
-- [ ] Wind-responsive vegetation
+- [x] Wind-responsive vegetation
 - [x] Environmental particles
 - [ ] Cinematic tone mapping and color grading
-- [ ] Day and night transitions
-- [ ] Region-specific weather
-- [ ] Rain, snow, fog, ash and storms
+- [x] Day and night transitions
+- [x] Region-specific weather
+- [x] Rain, snow, fog, ash and storms
 - [x] Distance-based detail reduction
 
 Ensure emissive objects affect their surroundings convincingly.
@@ -232,11 +232,11 @@ Implement convincing, smoothly blended animations for:
 - [x] Class-specific attacks
 - [x] Spellcasting
 - [x] Blocking
-- [ ] Dodging
+- [x] Dodging
 - [x] Taking damage
 - [x] Healing
 - [ ] Death
-- [ ] Revival
+- [x] Revival
 - [x] Gathering
 - [x] Mining
 - [x] Fishing
@@ -292,23 +292,23 @@ character creation and the equipment inspection screen.
 Develop:
 
 - [x] Class-specific armor proficiency
-- [x] Level requirements
+- [ ] Level requirements
 - [x] Item rarity
-- [ ] Item levels
+- [x] Item levels
 - [ ] Primary and secondary attributes
 - [x] Meaningful stat comparisons
 - [x] Equipment set bonuses
 - [x] Magical properties
 - [x] Crafted equipment
-- [ ] Regional equipment styles
+- [x] Regional equipment styles
 - [x] Unique boss rewards
 - [x] Upgrade paths
-- [ ] Enchantments
+- [x] Enchantments
 - [x] Salvaging
 - [x] Appearance customization
 - [ ] Equipment tooltips
-- [ ] Loot inspection
-- [ ] Inventory sorting and filtering
+- [x] Loot inspection
+- [x] Inventory sorting and filtering
 
 Make acquiring new equipment exciting and visibly rewarding.
 
@@ -385,7 +385,7 @@ Support:
 - [x] Class-specific equipment previews
 - [x] Racial trait explanations
 - [x] Class difficulty and playstyle descriptions
-- [ ] Character management
+- [x] Character management
 - [x] Multiple characters
 - [x] Save and continue
 - [ ] Clear, deliberate reset options
@@ -448,8 +448,8 @@ Implement intelligent party members with distinct roles:
 - [x] Ranged damage
 - [x] Healer
 - [x] Hunter
-- [ ] Support
-- [ ] Hybrid
+- [x] Support
+- [x] Hybrid
 
 Support party selection, group movement, individual commands,
 formations, focus targeting, defensive behavior and tactical control.

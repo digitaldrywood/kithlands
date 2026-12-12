@@ -91,7 +91,7 @@ func (f *fieldSession) initAlmanac(dir string) error {
 			return fmt.Errorf("invalid habitat %s", id)
 		}
 		for _, sky := range h.Weather {
-			if !slices.Contains([]string{"Fair", "Rain", "Mist", "Breeze", "Ash", "Snow", "Swell", "Clear tide"}, sky) {
+			if !slices.Contains([]string{"Fair", "Rain", "Storm", "Mist", "Breeze", "Ash", "Snow", "Swell", "Clear tide"}, sky) {
 				return fmt.Errorf("unknown weather %q at %s", sky, id)
 			}
 		}

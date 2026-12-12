@@ -161,6 +161,8 @@ static func climate(view: Viewport, zone: String, weather: String, sheltered: bo
 	var strength := .34
 	if sheltered or zone in ["court", "vault", "brin", "rook", "fenn"]:
 		strength = 0.
+	elif weather == "Storm":
+		strength = 1.
 	elif weather in ["Rain", "Snow", "Ash"]:
 		strength = .83
 	elif zone == "vara":
