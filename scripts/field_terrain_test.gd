@@ -114,6 +114,13 @@ func run() -> void:
 				):
 					push_error(site.id + " misses ground")
 					failed = true
+		chapter.outposts = world.sites.filter(
+			func(site): return site.get("story") == origin.id and site.kind == "detour"
+		)
+		preload("res://homeland_tracks.gd").new(origin.id + "track").weather_paths(
+			region, origin.id, chapter
+		)
+		_check_paving(region, origin.id, "Tracks")
 		region.free()
 	kit.free()
 	plants.free()
@@ -175,19 +182,24 @@ func _check_vista(region: Node3D, id: String, chapter: Dictionary) -> void:
 		failed = true
 
 
-func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
-	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
-		return
-	var mesh: Mesh = region.get_node("Crosscuts").mesh
+func _check_paving(region: Node3D, id: String, kind: String) -> void:
+	var mesh: Mesh = region.get_node(kind).mesh
 	var faces := mesh.get_faces()
+	print(id, " ", kind, " ", faces.size() / 3, " triangles")
 	paving += faces.size() / 3
 	for i in range(0, faces.size(), 3):
 		var p: Vector3 = (faces[i] + faces[i + 1] + faces[i + 2]) / 3.
 		var delta: float = p.y - region.footing.height(p)
 		if delta < -.013 or delta > .013:
-			push_error("Crosscut pavement misses slope %s at %s" % [id, p])
+			push_error("%s misses slope %s at %s" % [kind, id, p])
 			failed = true
 			break
+
+
+func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
+	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
+		return
+	_check_paving(region, id, "Crosscuts")
 	var key: String = TRADES.SPANS[id]
 	region.library[key] = kit.find_child(key, true, false).mesh
 	for room in chapter.rooms:

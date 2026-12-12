@@ -48,6 +48,7 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 	if land.hollows:
 		rows.append_array(range(22, 36) if host.z < 0 else range(-35, -21))
 		preload("res://homeland_hollows.gd").new(id).mount(region, id, land, buildings)
+	preload("res://homeland_tracks.gd").new(id + "track").weather_paths(region, id, land)
 	region.residents.populate(id, [host], [])
 	for room in land.rooms:
 		if (
