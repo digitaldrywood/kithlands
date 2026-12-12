@@ -2,6 +2,7 @@ extends Node2D
 ## Project every hit once at impact, in canvas units. Reserve the entire ascent
 ## so simultaneous impacts on the front line don't overwrite each other.
 
+const Bloom := preload("res://support_bloom.gd")
 const INK := Color("130d19")
 const LIFETIME := .94
 var active: Array[Dictionary] = []
@@ -32,6 +33,7 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 		canvas = view.size
 	var scale_ui: float = game.hud.sheet.scale.x
 	var reduced: bool = game.shelf.settings.values.motion > 0
+	Bloom.land(target, hit, reduced)
 	var word: String = hit.kind.capitalize() if hit.amount == 0 else "%+d" % -int(hit.amount)
 	if hit.kind == "technique":
 		word = hit.label
