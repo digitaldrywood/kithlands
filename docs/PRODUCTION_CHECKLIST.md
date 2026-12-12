@@ -4,9 +4,21 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Quest routing, browser update cost, regional immersion and reward relevance. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
+Personal equipment kits, homeland architecture, armor construction and optional combat difficulty. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
 
 ## Verification ledger
+
+- adb42be introduced optional Tempest for full active trios at camp. Four campaign runs with 81 cold reloads, including wipe and retry. 2048 prepared party low 50% on Normal and 1% on Tempest. Second seed Tempest low 45%. See [Pilgrimage](PILGRIMAGE.md) and Mac `client/tmp/atelier-1797042248734/storm-{1797048967.90056,1797049009.49273}-{before,active,away}.png`.
+- 12117e4 fixed missing Dew Touch on Pine Hunters. TestEveryCareerPassive reproduced it first. Ran TestEveryCareerPassive, TestFieldClass, TestArmorProficiency, TestFieldAncestry and TestFieldCombat. All 27 careers exercised in solo sessions with all armor limits, matching professions, combat stats and healing. See creation and gear visual matrices below.
+- 62c55cb tailored the four wardrobe families and animated hems. Imported size down 82 KB. Extreme poses may still intersect. Mac 27 careers `client/tmp/clothing-1797048365980/fit-1797048964767-plain-1797048985910.jpg`, Chrome four preview families, Brin running and equipment in `wear-1797048964767-grid-{1797049028068,1797049046662}.jpg` in the same folder.
+- 3a683ee reviewed pack exchange. TestPackedKit and TestPersonalPacks, vet, lint and full mill_preview passed. Chrome `client/tmp/kitbuild-1797048871506/switch2-1797048933950-{gear,review,applied,reverse,restored}.png` demonstrated two pieces and both stat changes restored. Personal packs hold equipment. Trade supplies remain pooled.
+
+- a86e9bc added twelve original habitat models and a submerged sky. Metal and Chrome checks of Fenn, Rook and Oren in `client/tmp/stead/grid-{1797048890065,1797048832947,1797048847504,1797048860469}.jpg`. All ten web packs and 127 models validated.
+- 7d4ac3b added two class techniques for each career through the nine homeland residents. TestHomelandTraining, TestResidents, TestTalent, vet, lint, data validation, balance simulation and full Go tests passed. Chrome `client/tmp/instructors-1797048574150/schoolQA-1797048607924-{council,trainer,first,second,reloaded}.png` and `mentorQA-1797048740591-{trained,reloaded}.png` in the same directory. A fetch failed on the first reload, both restored Rain Dance. Second run with network logging showed no failures.
+- 85f4b05 improved treasure and comparisons. On the same full 2048 campaign, incompatible gear fell from 63/161 to 14/161. All 45 role/slot combinations covered. See [Pilgrimage](PILGRIMAGE.md). Mac `client/tmp/atelier-1797042248734/outfit-{1797048407.26014,1797048520.91703}-{bag,mail,preview,weapon}.png`.
+- 47c4934 added atomic copy into an unused company slot. TestCopyAdventure and TestIndependentCompanies, full Go run. Chrome `client/tmp/chronicles-1797048324667/copy1-1797048358787-{choose,new,playing,second,tall}.png`.
+- 73cec75 cut gzipped initial game data from 41.88 to 37.86 MB, combat network samples from 26 to 11 KB compressed. Chrome 86.7 FPS, p95 16.9 ms, one 96 ms stall. Metal 61.6 FPS and 369 MB GPU usage. Startup regressed from 3074 to 3322 ms. See [world packs](EXPEDITION_WORLD_PACKS.md).
+- 3a23a64 improved touch quest routing and settings return. Chrome `client/tmp/guidance-1797048198685/guidedQA-1797048227056-{f9,returned,route,bat,companies,fromCompanies}.png`.
 
 - 1899da4 enabled passing lanes during tight turns and adjusted reforming after doorways. 5927899 added planted feet on level terrain and six creature falls. No arbitrary slope adaptation. Native and Chrome `client/tmp/gait/grid-1797047985273.jpg`, `grid-1797048012817.jpg`, `grid-1797047986049.jpg`, `grid-1797047673645.jpg`. Seed 2048 pilgrimage, make test, balance-sim, lint passed.
 - 04742f7 profiled field simulation with a 50-item inventory. Navigation strip search followed by frame-local bill reuse. `GOMAXPROCS=2 go test ./cmd/mill_preview -run '^$' -bench BenchmarkFieldFrame/simulate -benchmem -benchtime=600ms -count=7` plus pprof and benchstat. 3742 → 1578 allocations per frame, 264.1 → 199.1 KiB. Concurrent export and test workloads made timing noisy. Logs `client/tmp/warning-1797047751707/{before,nav,bills}.bench`. Routes, collisions, every career/slot, workbench alternatives, quotes and lifecycle tested.
@@ -75,7 +87,7 @@ Quest routing, browser update cost, regional immersion and reward relevance. The
 - [x] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
 - [x] Rotatable, zoomable, animated character previews.
 - [x] Actual class-appropriate clothing, armor and equipment.
-- [ ] Race-specific passive abilities and class restrictions.
+- [x] Race-specific passive abilities and class restrictions.
 - [x] Clear explanations of starting abilities and future unlocks.
 - [x] All new characters begin at level one with basic equipment.
 - [ ] Persistent character appearance throughout gameplay.
@@ -88,7 +100,7 @@ Quest routing, browser update cost, regional immersion and reward relevance. The
 - [x] Physically different 3D models for cloth, leather, mail and plate armor.
 - [x] Actual visible equipment changes on every race.
 - [ ] Remove underlying armor that conflicts with equipped items.
-- [ ] Class-specific equipment proficiency and restrictions.
+- [x] Class-specific equipment proficiency and restrictions.
 - [ ] Distinct equipment models across levels and rarity tiers.
 - [ ] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
 - [ ] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
