@@ -170,7 +170,7 @@ try {
   await page.setViewportSize({ width: 840, height: 1020 });
   await shot("portrait");
   await page.keyboard.press("Escape");
-  for (const index of [2, 0]) {
+  for (const index of [2, 1, 0]) {
     await page.keyboard.press("F" + (index + 1));
     const switched = await snapshot((f) => f.leader === index);
     assert.equal(switched.party[2].priority, index === 2 ? "focus" : "nearest");

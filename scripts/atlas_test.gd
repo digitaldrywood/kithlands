@@ -13,7 +13,47 @@ func check(value: bool, label: String) -> void:
 		failures += 1
 
 
+# Put all three members on exactly the same point as after a warp.
+class Cluster:
+	var center := Vector2.ZERO
+	var expanded := false
+	var map := Rect2(0, 0, 200, 200)
+	var options := {"party": true, "objective": false}
+	var frame := {"party": [{"role":"Tank"}, {"role":"DPS"}, {"role":"Healer"}], "leader":0}
+
+	func project(point: Vector2) -> Vector2:
+		return map.get_center() + point
+
+	func world_point(_member: Dictionary) -> Vector2:
+		return center
+
+	func draw_line(_a: Vector2, _b: Vector2, _color: Color, _width: float, _aa: bool) -> void:
+		pass
+
+
+func _check_companions() -> void:
+	var a := Cluster.new()
+	var map := preload("res://wayfinder.gd").new()
+	for wide in [false, true]:
+		a.expanded = wide
+		for leader in 3:
+			a.frame.leader = leader
+			map._reserve(a)
+			var expected := ["defender", "striker", "mender"]
+			expected.remove_at(leader)
+			check(map.allies.size() == 2, "Both clustered companions visible")
+			for i in map.allies.size():
+				check(map.allies[i].icon == expected[i], "Correct companion after takeover")
+				check(map.allies[i].at.distance_to(a.map.get_center()) >= 21, "Clear of leader")
+			if map.allies.size() == 2:
+				check(map.allies[0].at.distance_to(map.allies[1].at) >= 21, "Separate marks")
+	a.options.party = false
+	map._reserve(a)
+	check(map.allies.is_empty(), "Party overlay disabled")
+
+
 func _initialize() -> void:
+	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)
 	for round_map in [true, false]:
 		var edge := ROUTE.clip(box, round_map, Vector2.ZERO, Vector2(50, 0))

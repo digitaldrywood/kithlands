@@ -197,7 +197,11 @@ quest payouts, including the rolled equipment name. Existing saves begin
 recording on the next completion. Abandoned contracts are excluded.
 
 Use the minimap settings to change transparency and quest guidance.
-Party positions remain visible. Hostile tracking requires a Pine Hunter
+The cyan diamond marks your current hero. When party tracking is on, a blue
+shield marks a tank, a coral lightning bolt marks a damage dealer and a
+green cross marks a healer. Switch control to move the diamond. A fine
+line connects a displaced marker to the companion’s actual position.
+Hostile tracking requires a Pine Hunter
 in the active company. The gathering locator hints at a search area,
 leaving the precise spot for the player to find. A first manual harvest
 trains that trade. Active specialists can spot their resources earlier.

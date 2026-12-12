@@ -306,7 +306,7 @@ Develop:
 - [x] Enchantments
 - [x] Salvaging
 - [x] Appearance customization
-- [ ] Equipment tooltips
+- [x] Equipment tooltips
 - [x] Loot inspection
 - [x] Inventory sorting and filtering
 
@@ -535,13 +535,13 @@ Improve:
 - [x] World map
 - [ ] Tooltips
 - [ ] Settings
-- [ ] Loading screens
+- [x] Loading screens
 
 Create a beautiful circular minimap with:
 
 - [x] Adjustable transparency
 - [x] Adjustable scale
-- [ ] High-quality icons
+- [x] High-quality icons
 - [x] Party members
 - [x] Direction indicators
 - [x] Optional quest tracking

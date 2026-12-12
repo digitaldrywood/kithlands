@@ -13,7 +13,8 @@ var target_id := ""
 var bearing := Vector2.ZERO
 var hostiles: Array[Vector2] = []
 var destinations: Array[Vector2] = []
-var allies: Array[Vector2] = []
+var allies: Array[Dictionary] = []
+const ROLE_MARKS := {"Tank": "defender", "Healer": "mender", "DPS": "striker"}
 
 
 func resource(site: Dictionary) -> bool:
@@ -98,11 +99,12 @@ func _reserve(a) -> void:
 			if i == a.frame.leader:
 				continue
 			var pos: Vector2 = a.project(a.world_point(a.frame.party[i]))
-			if not _visible(a, pos, 7):
+			if not _visible(a, pos, 10):
 				continue
-			var at := _avoid(pos, destinations, 18, a)
+			var at := _avoid(pos, destinations, 21, a)
 			if at != Vector2.INF:
-				allies.append(at)
+				var role: String = a.frame.party[i].get("role", "")
+				allies.append({"at": at, "icon": ROLE_MARKS.get(role, "ally")})
 				destinations.append(at)
 				a.draw_line(pos, at, INK, 1.5, true)
 	for p in hostiles:
@@ -110,8 +112,8 @@ func _reserve(a) -> void:
 
 
 func party(a) -> void:
-	for pos in allies:
-		icon(a, "ally", pos, 14)
+	for ally in allies:
+		icon(a, ally.icon, ally.at, 20)
 	if not a.preview or _visible(a, a.project(a.center), 12):
 		icon(a, "leader", a.project(a.center), 24)
 

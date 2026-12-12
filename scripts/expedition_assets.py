@@ -62,7 +62,7 @@ GROUPS = [
         "compass",
         "svg",
         None,
-        "ally chest claw folk heritage house leader leaf lens portal quest rose route tune",
+        "ally chest claw defender folk heritage house leader leaf lens mender portal quest rose route striker tune",
     ),
     (
         "items",

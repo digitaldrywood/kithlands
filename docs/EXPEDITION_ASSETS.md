@@ -27,12 +27,12 @@ godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
 | Browser loading screen | 1 WebP | Native Alden orbit, captured in the Mac app with FIELD_FOUNDER=1 FIELD_ORIGINS=alden FIELD_SHORT=1 FIELD_ORBIT=1 and a new FIELD_PROOF prefix. The local source was arrival-1797100998810-alden-orbit.png, encoded at WebP quality 87. The project owns the scene. |
 | Settlement backgrounds | 9 WebP | `godot/expedition_tour.gd` captures each homeland via `FIELD_GALLERY`. |
 | Identification plates | 16 WebP | `scripts/field_specimens.gd` crops the in-game study captures. [Capture workflows](EXPEDITION_ART.md#homeland-portraits) include manual review. |
-| Interface artwork | 78 SVG | 47 icons, 14 compass glyphs and 17 item drawings. The Sunken Vault bell panorama is an original project vector in `icons/vault_land.svg`. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
+| Interface artwork | 81 SVG | 47 icons, 17 compass glyphs and 17 item drawings. The Sunken Vault bell panorama is an original project vector in `icons/vault_land.svg`. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
 | Score and ambience | 16 Ogg | `art/score.py` produces eight synchronized movements and three weather layers. `art/soundscapes.py` synthesizes five regional beds. [Music notes](EXPEDITION_AUDIO.md) describe the mixer. |
 | Effects | 56 WAV | `art/score.py` generates 39 effects. `uv run art/field_foley.py` generates seventeen more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish, thermal vents, three native creature warnings, focus navigation, herbs, gardening, smithing and alchemy. The five trade and UI additions cost 30,643 bytes as imported Godot samples before archive compression. See the [audio audit](EXPEDITION_AUDIO_AUDIT.md) for playback tests. |
 | Typeface and license | 1 TTF, 1 TXT | Cinzel variable font and SIL Open Font License 1.1. Details below. |
 
-The audit counted 345 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
+The audit counted 348 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
 
 ## Third-party distribution notices
 
