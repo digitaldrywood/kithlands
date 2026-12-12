@@ -14,6 +14,10 @@ var _pads := {}
 var _knees := {}
 var _boots := {}
 var _plant := 0.
+var _slope := Vector3.ZERO
+var _tilt := Quaternion.IDENTITY
+var _bank: RefCounted
+var _frame := Transform3D.IDENTITY
 var _loosened := {}
 
 
@@ -136,6 +140,9 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			var width := 1. / sqrt(stretch)
 			rig.scale = actor._rest_scale * Vector3(width, stretch, width)
 			rig.rotation.x = .067 * gait - .061 * flinch
+			_read_ground(actor)
+			rig.quaternion = _tilt * rig.quaternion
+			rig.position.y += _slope.z * rig.position.z
 			_parts.Fronds.rotation = Vector3(
 				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch,
 				.08 * sin(phase * 2),
@@ -148,8 +155,12 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			body.rotation.z = .043 * sin(phase * 3.6) - .08 * flinch
 		"wolf", "goblin":
 			var wolf := kind == "wolf"
+			_read_ground(actor)
 			var size: float = actor._rest_scale.y
 			var rise := motion * (.008 + .033 * _running) * sin(angle * 2. - .81)
+			if wolf:
+				# Couch into the uphill shoulder and load the hindquarters before push-off.
+				rise -= motion * (.235 * absf(_slope.z) + .018 * _running)
 			# Front feet step into a lunge, hind feet hold a longer brace.
 			# Recoil folds the legs before the weight returns to centre.
 			rig.rotation.x = 0.
@@ -203,6 +214,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 					+ _opening * (.44 + .12 * effort)
 					- .09 * hit
 				)
+				body.quaternion = _tilt * body.quaternion
 				_paw(_parts.HindL, .5 - .069, reach, contact, rise, motion, .69)
 				_paw(_parts.HindR, -.069, reach, contact, rise, motion, .69)
 			else:
@@ -234,6 +246,8 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
 				)
+			if not wolf:
+				body.quaternion = Quaternion.IDENTITY.slerp(_tilt, .55) * body.quaternion
 			var length := .69 if wolf else .44
 			_paw(_parts.ForeL, 0., reach, contact, rise, motion, length)
 			_paw(_parts.ForeR, .5, reach, contact, rise, motion, length)
@@ -281,6 +295,27 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			_parts.HindwingR.rotation = Vector3(curl, -sweep + drag, lift + curl)
 
 
+# The actor already samples the grade spanning its shadow. Use that for
+# posture, then place each foot on its own side of the ramp/deck joint.
+func _read_ground(actor: Node3D) -> void:
+	var plane: Basis = actor.shadow.basis
+	_slope = Vector3(plane.x.y, 0., plane.z.y)
+	_tilt = Quaternion(Vector3.UP, (Vector3.UP - _slope).normalized())
+	_bank = (
+		actor.ground.grade(actor.position) if actor.ground and actor.position.x < -150. else null
+	)
+	if _bank:
+		_frame = actor.transform.scaled_local(actor._rest_scale)
+
+
+func _grade(point: Vector3) -> float:
+	point.z += _plant
+	if not _bank:
+		return _slope.dot(point)
+	var at := _frame * point
+	return (_bank.height(Vector2(at.x, at.z)) - _frame.origin.y) / _frame.basis.y.length()
+
+
 func _paw(
 	part: Node3D,
 	offset: float,
@@ -314,15 +349,18 @@ func _paw(
 			roll += .35 * clampf(_plant / .19, 0., 1.)
 		_boot(body, part, shift, roll)
 		return
+	shift.y += _grade(body.position + part.position + anchor + shift)
 	var goal := anchor + shift
 	var local := body.basis.inverse() * (goal + part.position) - part.position
-	part.scale.y = clampf(local.length() / anchor.length(), .79, 1.15)
+	# Only the long axis stretches. Preserve the fixed pad offset on Z.
+	var span := sqrt(maxf(.0, local.length_squared() - anchor.z * anchor.z))
+	part.scale.y = clampf(span / absf(anchor.y), .73, 1.24)
 	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
 	if pad:
 		# Keep all four toes level through stance, then curl them off the ground.
 		var roll := .66 * sin(TAU * swing) * motion * sin(PI * swing)
 		pad.quaternion = (
-			(body.quaternion * part.quaternion).inverse() * Quaternion(Vector3.RIGHT, roll)
+			(body.quaternion * part.quaternion).inverse() * _tilt * Quaternion(Vector3.RIGHT, roll)
 		)
 
 
@@ -333,6 +371,7 @@ func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
 	var knee: Node3D = _knees[hip]
 	var shoe: Node3D = _boots[hip]
 	var goal := hip.position + knee.position + shoe.position + shift
+	goal.y += _grade(body.position + goal)
 	var end := body.basis.inverse() * goal - hip.position
 	var axis := end.normalized()
 	var a := knee.position.length()
@@ -347,6 +386,7 @@ func _boot(body: Node3D, hip: Node3D, shift: Vector3, roll: float) -> void:
 	knee.quaternion = Quaternion(shoe.position.normalized(), local.normalized())
 	shoe.quaternion = (
 		(body.quaternion * hip.quaternion * knee.quaternion).inverse()
+		* _tilt
 		* Quaternion(Vector3.RIGHT, roll)
 	)
 

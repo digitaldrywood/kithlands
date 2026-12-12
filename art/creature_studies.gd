@@ -1,5 +1,6 @@
 extends SceneTree
 ## STUDIO_OUT=/absolute/new/path godot --path godot --script "$PWD/art/creature_studies.gd"
+## Set STUDIO_GRADE=0.18778 to simulate the steepest starter crossing.
 const ACTOR := preload("res://field_actor.gd")
 const SIZE := {
 	"wolf": [3.04, .62],
@@ -9,6 +10,7 @@ const SIZE := {
 	"boss": [4.84, 1.48],
 	"archivist": [4.70, 1.58]
 }
+var grade := clampf(OS.get_environment("STUDIO_GRADE").to_float(), -.3, .3)
 var stage := SubViewport.new()
 var lens := Camera3D.new()
 
@@ -49,6 +51,7 @@ func run() -> void:
 	stone.albedo_color = Color("51585c")
 	floor_mesh.material_override = stone
 	stage.add_child(floor_mesh)
+	floor_mesh.basis.z.y = grade
 	for kind in SIZE:
 		var actor := ACTOR.new()
 		stage.add_child(actor)
@@ -58,6 +61,8 @@ func run() -> void:
 		actor.set_process(false)
 		actor.rotation.y = 0
 		actor.phase = 1.03
+		actor.shadow.basis.z.y = grade
+		actor.ring.basis.z.y = grade
 		for pose in ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed"]:
 			actor.motion = 1. if pose == "run" else 0.
 			var falling: bool = pose in ["fall", "landed"]
@@ -113,6 +118,7 @@ func run() -> void:
 func wildlife(out: String) -> void:
 	var hedgerow := preload("res://hedgerow.gd").new()
 	stage.add_child(hedgerow)
+	hedgerow.elevation = func(pos: Vector3): return pos.z * grade
 	for species in ["Hare", "Fox", "Newt", "Crab"]:
 		hedgerow.populate("alden", Vector2(0., -2.77), species)
 		var animal: Dictionary = hedgerow.trails.back()

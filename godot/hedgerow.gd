@@ -7,6 +7,7 @@ const FOX_STRIDE := .81
 const SIDES := ["L", "R"]
 var elevation: Callable
 var trails: Array[Dictionary] = []
+var _center_height := .0
 var _den: Node3D
 var _shadow := ShaderMaterial.new()
 
@@ -100,6 +101,18 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		elif resting:
 			speed *= .56
 		var old: float = animal.u
+		# Take short adjustment steps before sprinting back along the verge.
+		# Prevent backwards skating while reversing an escape route.
+		var yaw := .42 * sin(t * .47)
+		if animal.species != "Crab":
+			yaw = atan2(animal.span, 1.13 * cos(old * PI)) + (PI if animal.goal < 0. else 0.)
+		var facing: float = animal.get("yaw", yaw)
+		var next := rotate_toward(facing, yaw, dt * (14. if animal.alert > 0. else 8.))
+		var pivot := absf(angle_difference(facing, next))
+		if animal.species != "Crab":
+			speed *= maxf(0., cos(yaw - next))
+		animal.yaw = next
+		root.rotation = Vector3(0., next, 0.)
 		if animal.wait <= 0.:
 			animal.u = move_toward(old, animal.goal, speed * dt / animal.span)
 		var u: float = animal.u
@@ -113,18 +126,30 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": FOX_STRIDE, "Newt": .39}[
 			animal.species
 		]
-		var path := Vector2((u - old) * animal.span, .36 * (sin(u * PI) - sin(old * PI)))
-		animal.gait = fposmod(animal.gait + path.length() * TAU / stride_length, TAU)
-		var yaw := 0.
-		if animal.species == "Crab":
-			yaw = .42 * sin(t * .47)
-		else:
-			yaw = atan2(animal.span, 1.13 * cos(u * PI)) + (PI if animal.goal < 0. else 0.)
-		root.rotation.y = lerp_angle(root.rotation.y, yaw, 1. - exp(-dt * 13.))
-		_pose(animal, t, moving, dt)
+		var path := Vector3((u - old) * animal.span, 0., .36 * (sin(u * PI) - sin(old * PI)))
+		if moving and elevation.is_valid():
+			path.y = root.position.y - animal.home.y - elevation.call(root.position - path)
+		var stride := path.length()
+		if animal.species == "Fox":
+			stride = maxf(stride, pivot * .22)
+		animal.gait = fposmod(animal.gait + stride * TAU / stride_length, TAU)
+		_pose(animal, t, stride > .00001, dt)
 
 
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
+	# Small animals follow a local plane spanning both pairs of feet.
+	# Keep the heading horizontal in plan view and avoid shearing the limbs.
+	if elevation.is_valid():
+		var root: Node3D = a.root
+		var z := root.basis.z.slide(Vector3.UP).normalized()
+		var x := Vector3.UP.cross(z)
+		var p := root.position
+		_center_height = elevation.call(p)
+		var span := .286 if a.species == "Fox" else .172
+		z.y = (elevation.call(p + z * span) - elevation.call(p - z * span)) / (2. * span)
+		x.y = (elevation.call(p + x * .14) - elevation.call(p - x * .14)) / .28
+		var up := z.cross(x).normalized()
+		root.basis = Basis(up.cross(z).normalized(), up, z.normalized())
 	var body: Node3D = a.body
 	var pace := move_toward(float(a.pace), 1. if moving else 0., dt * 8.)
 	a.pace = pace
@@ -216,6 +241,13 @@ func _pad(
 		reach += digging * (.052 + .061 * cos(scratch))
 		lift += digging * .054 * maxf(0., sin(scratch))
 	var target := Vector3(upper.position.x, .058, upper.position.z + reach)
+	# At the edge of a deck a front paw may already be climbing while
+	# its diagonal partner is still planted on the level approach.
+	if elevation.is_valid():
+		var base := body.get_parent() as Node3D
+		var pad := base.transform * Vector3(target.x, 0., target.z)
+		var ground: float = elevation.call(pad)
+		target.y += ground - _center_height - (pad.y - base.position.y)
 	var offset := body.transform.affine_inverse() * target - upper.position
 	offset.y += lift
 	var a := shin.position.length()

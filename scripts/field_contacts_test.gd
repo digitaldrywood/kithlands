@@ -81,4 +81,135 @@ func _run() -> void:
 		if peak > .009 or slide > .015:
 			failed = true
 	actor.free()
+	_ramp_checks()
 	quit(1 if failed else 0)
+
+
+# Kest has the steepest starter grade. Follow it uphill and downhill,
+# traverse the slope sideways, then cross a deck junction at an angle.
+func _ramp_checks() -> void:
+	var field := preload("res://field_footing.gd").new()
+	var grade := preload("res://homeland_grade.gd").new("kest", Vector2(-210., 0.))
+	field.grades.append(grade)
+	var start := Vector3(-204., 0., 0.)
+	for kind: String in ["wolf", "goblin"]:
+		var actor := ACTOR.new()
+		root.add_child(actor)
+		actor.spawn({"id": "1", "kind": kind, "x": 0., "z": 0.}, true)
+		actor.set_process(false)
+		actor.ground = field
+		actor.motion = 1.
+		for yaw: float in [PI * .5, PI * -.5, 0., .83]:
+			actor.rotation.y = yaw
+			var peak := 0.
+			var slip := 0.
+			var last := {}
+			var count := 0
+			for tick in 550:
+				var step_distance := .038
+				actor.position = start + actor.basis.z * (step_distance * tick)
+				if yaw < 0.:
+					actor.position.x += 17.
+				if yaw == 0.:
+					actor.position.x += 6.
+				actor.position.y = field.height(actor.position)
+				actor._slope()
+				actor.phase += 1. / 60.
+				var creature := actor._creature
+				creature.advance(actor, Vector3.BACK * step_distance, 1. / 60., 0., 0.)
+				if tick < 60:
+					continue
+				var contact := lerpf(.59, .32, creature._running)
+				for key: String in ["ForeL", "ForeR", "HindL", "HindR"]:
+					var joint := actor.body.get_node_or_null(key) as Node3D
+					if joint == null:
+						continue
+					var back := key.begins_with("Hind")
+					var phase := fposmod(
+						(
+							creature._cycle
+							+ (.5 if key.ends_with("R") else 0.)
+							+ (.431 if back else 0.)
+						),
+						1.
+					)
+					if phase > contact:
+						last.erase(key)
+						continue
+					var toe := (
+						(
+							joint.get_node(key + "Pad") as Node3D
+							if kind == "wolf"
+							else joint.find_child("Boot*", true, false)
+						)
+						as Node3D
+					)
+					var at := toe.global_position
+					var clearance := .094 if kind == "wolf" else .121
+					var error := absf(at.y - field.height(at) - clearance)
+					peak = maxf(peak, error)
+					if last.has(key):
+						slip = maxf(slip, at.distance_to(last[key]))
+					else:
+						last[key] = at
+					count += 1
+			print(
+				kind,
+				" yaw ",
+				yaw,
+				" planted frames ",
+				count,
+				", height error ",
+				peak,
+				", drift ",
+				slip
+			)
+			if count < 250 or peak > .01 or slip > .012:
+				failed = true
+		actor.free()
+	_fox_grade(field, start)
+
+
+func _fox_grade(field: RefCounted, start: Vector3) -> void:
+	var den := TRAIL.new()
+	root.add_child(den)
+	den.populate("kest", Vector2.ZERO, "Fox")
+	var animal: Dictionary = den.trails.back()
+	var fox: Node3D = animal.body
+	var pivot: Node3D = animal.root
+	animal.pace = 1.
+	den.elevation = field.height
+	var peak := 0.
+	var drift := 0.
+	var last := {}
+	var distance := 0.
+	for i in 601:
+		var at := start + Vector3.RIGHT * i * .022
+		at.y = field.height(at)
+		if i > 0:
+			distance += at.distance_to(pivot.position)
+		pivot.position = at
+		pivot.rotation = Vector3(0., PI * .5, 0.)
+		var beat := distance / TRAIL.FOX_STRIDE
+		animal.gait = beat * TAU
+		den._pose(animal, beat, true, .03)
+		for side in ["L", "R"]:
+			for end in ["Front", "Hind"]:
+				var key: String = end + "Paw" + side
+				var phase := fposmod(
+					beat + (.5 if side == "L" else 0.) + (.5 if end == "Hind" else 0.), 1.
+				)
+				if phase > .41:
+					last.erase(key)
+					continue
+				var paw := fox.find_child(key, true, false) as Node3D
+				var pad := paw.global_position - paw.global_basis.y * .058
+				peak = maxf(peak, absf(pad.y - field.height(pad)))
+				if last.has(key):
+					drift = maxf(drift, pad.distance_to(last[key]))
+				else:
+					last[key] = pad
+	print("Fox uphill plant error ", peak, ", drift ", drift)
+	if peak > .005 or drift > .005:
+		failed = true
+	den.free()
