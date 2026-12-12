@@ -1,0 +1,45 @@
+{
+  "licensePairs": 1, "masterPairs": 3, "freight": 1, "xp": 2,
+  "yards": [
+    {
+      "merchant": "market", "name": "Vale paper mill", "icon": "crop",
+      "story": "Bram wants a waterwheel back on the millrace. Press fern pulp into herbal papers or pack garden produce for the school.",
+      "gold": 22, "build": {"flaxlinen": 1, "ironink": 1}, "interval": 45,
+      "demand": "blossom", "bid": 15,
+      "process": {"profession": "Herbalism", "level": 1, "needs": {"fern": 1, "flaxlinen": 1}, "output": "dewheart", "extra": "blotter"},
+      "export": {"profession": "Farming", "level": 1, "needs": {"pumpkin": 1, "compost": 1}, "gold": 22}
+    },
+    {
+      "merchant": "brine_trade", "name": "Candlefen oyster beds", "icon": "fish",
+      "story": "An old fisher threads shells onto the pilings. Set lines among the oysters or waterproof books for the tide readers.",
+      "gold": 55, "build": {"riverhide": 2, "ironink": 1}, "interval": 70,
+      "demand": "pike", "bid": 17,
+      "process": {"profession": "Fishing", "level": 2, "needs": {"pike": 1, "fly": 2}, "output": "riverpearl", "extra": "opalscale"},
+      "export": {"profession": "Enchanting", "level": 2, "needs": {"ironink": 2, "reed": 2}, "gold": 45}
+    },
+    {
+      "merchant": "rowan_trade", "name": "Hartwood silk shed", "icon": "robe",
+      "story": "Winter moths spin their cocoons inside the eaves. Ease them off the leaves with sap or send lined coats to the hill camps.",
+      "gold": 65, "build": {"flaxlinen": 2, "mireoil": 1}, "interval": 75,
+      "demand": "sunroot", "bid": 18,
+      "process": {"profession": "Weaving", "level": 2, "needs": {"blossom": 1, "mireoil": 1}, "output": "sunfibre", "extra": "rootgold"},
+      "export": {"profession": "Tailoring", "level": 2, "needs": {"flaxlinen": 2, "moss": 2}, "gold": 44}
+    },
+    {
+      "merchant": "clinker_trade", "name": "Sootscar assay house", "icon": "ore",
+      "story": "Two crews share one furnace. Split the meteor seams for a smith or fit glass gauges for a train of ore carts.",
+      "gold": 85, "build": {"blackglass": 1, "riverhide": 2}, "interval": 85,
+      "demand": "amber", "bid": 22,
+      "process": {"profession": "Mining", "level": 3, "needs": {"silver": 2, "wedge": 1}, "output": "starslate", "extra": "riftglass"},
+      "export": {"profession": "Blacksmithing", "level": 3, "needs": {"crystal": 2, "ironink": 1}, "gold": 54}
+    },
+    {
+      "merchant": "rime_trade", "name": "Cloudbreak smokehouse", "icon": "food",
+      "story": "The mountain wind dries a hide overnight. Cure pelts with honey smoke or send warm flasks to the cliff watch.",
+      "gold": 105, "build": {"deepamber": 1, "flaxlinen": 2}, "interval": 95,
+      "demand": "reed", "bid": 11,
+      "process": {"profession": "Leatherworking", "level": 3, "needs": {"riverhide": 1, "honey": 2}, "output": "sealhide", "extra": "blueoil"},
+      "export": {"profession": "Cooking", "level": 3, "needs": {"deepamber": 1, "sunroot": 2}, "gold": 66}
+    }
+  ]
+}

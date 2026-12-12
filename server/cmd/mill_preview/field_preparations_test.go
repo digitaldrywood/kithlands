@@ -123,23 +123,7 @@ func (p *pilgrimage) fieldwork() {
 	if len(p.f.Prepared) != 3 {
 		p.fail("missing preparation")
 	}
-	site := p.f.place("farm")
-	p.v = pulse(p.f, fieldCommand{Go: true, point: site.point})
-	for range 100 {
-		if p.f.near(site) {
-			break
-		}
-		if p.v.Combat {
-			p.fight()
-			p.v = pulse(p.f, fieldCommand{Go: true, point: site.point})
-		} else {
-			p.turn("")
-		}
-	}
-	p.route("seed:pumpkin", "compost:farm")
-	if !p.f.Beds["farm"].Fed {
-		p.fail("unfed squash")
-	}
+	p.plantSquash()
 	p.checkpoint("Reserved supplies and compost")
 	p.route("mint", "millrace", "iron")
 	if p.f.count("blueoil") < 1 || p.f.count("riftglass") < 1 || p.f.count("opalscale") < 1 {
@@ -178,5 +162,25 @@ func TestFieldPreparedDiscovery(t *testing.T) {
 	use(t, f, "silver")
 	if f.count("riftglass") != 2 || f.count("starslate") != 1 || len(f.Samples["Mining"]) != 0 {
 		t.Fatal("lost prepared set bonus", f.Progress.Message)
+	}
+}
+
+func (p *pilgrimage) plantSquash() {
+	site := p.f.place("farm")
+	p.v = pulse(p.f, fieldCommand{Go: true, point: site.point})
+	for range 100 {
+		if p.f.near(site) {
+			break
+		}
+		if p.v.Combat {
+			p.fight()
+			p.v = pulse(p.f, fieldCommand{Go: true, point: site.point})
+		} else {
+			p.turn("")
+		}
+	}
+	p.route("seed:pumpkin", "compost:farm")
+	if !p.f.Beds["farm"].Fed {
+		p.fail("unfed squash")
 	}
 }

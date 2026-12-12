@@ -13,6 +13,7 @@ import (
 // A quote, a delivery and the recorded cooldown all refer to the same board
 // entry. New companies have no marks, which is also the legacy default.
 type exchangeRules struct {
+	Works                                worksBook
 	SchoolLevel, MasterLevel, ChangeCost int
 	Markets                              map[string]marketRules
 	Orders                               []commission
@@ -58,7 +59,7 @@ func (f *fieldSession) readExchange(dir string, b *professionBook) error {
 		}
 		b.Effects[k] = v
 	}
-	return nil
+	return f.readWorks(dir)
 }
 
 func (f *fieldSession) checkExchange() error {
@@ -147,7 +148,7 @@ func (f *fieldSession) checkExchange() error {
 			}
 		}
 	}
-	return nil
+	return f.checkWorks()
 }
 func (f *fieldSession) recipeCost(r fieldRecipe) int {
 	total := 0
@@ -284,6 +285,14 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	}
 	x := &f.economy.Exchange
 	v.Market = f.place(merchant).Name
+	for _, y := range x.Works.Yards {
+		card := f.yardCard(y, merchant, v.Combat)
+		if merchant == y.Merchant {
+			v.Works = append([]worksCard{card}, v.Works...)
+		} else {
+			v.Works = append(v.Works, card)
+		}
+	}
 	if notes := x.Markets[merchant].Notes; notes != "" {
 		v.Market += "  ·  " + notes
 	}

@@ -12,7 +12,8 @@ import (
 )
 
 type fieldItem struct {
-	Form string `json:"form,omitempty"`
+	PriceTip string `json:"price_tip,omitempty"`
+	Form     string `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	PackID      string `json:"pack_id,omitempty"`
@@ -80,6 +81,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Works  []worksCard `json:"works,omitempty"`
 	Orders []orderCard `json:"orders,omitempty"`
 	Market string      `json:"market,omitempty"`
 	Seals  int         `json:"seals,omitempty"`
@@ -306,14 +308,18 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if m.Rarity == "" {
 			m.Rarity = "common"
 		}
-		m.Value = market.bid(m)
+		m.Value = f.localBid(m, vendor)
 		m.Quantity = f.count(m.ID)
 		if m.Quantity > 0 {
+			if v.Vendor {
+				m.PriceTip = f.priceTip(m, false)
+			}
 			v.Inventory = append(v.Inventory, m)
 		}
 		if price, ok := f.ask(market, m.ID); ok && v.Vendor {
 			m.Quantity = 1
 			m.Value = price
+			m.PriceTip = f.priceTip(m, true)
 			v.Shop = append(v.Shop, m)
 		}
 	}
@@ -452,7 +458,7 @@ func (f *fieldSession) commerce(command string) {
 	}
 	facility, vendor := f.facilities()
 	station := facility.Kind
-	if (kind == "buy" || kind == "sell" || kind == "surplus" || kind == "order") && vendor == "" {
+	if (kind == "buy" || kind == "sell" || kind == "surplus" || kind == "order" || kind == "works") && vendor == "" {
 		s.Message = "Visit a merchant first."
 		return
 	}
@@ -479,6 +485,8 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "works":
+		f.runWorks(id, vendor)
 	case "school":
 		f.chooseTrade(id)
 	case "order":
@@ -550,7 +558,7 @@ func (f *fieldSession) commerce(command string) {
 	}
 }
 func (f *fieldSession) sold(m fieldItem, vendor string) {
-	m.Value = f.economy.Exchange.Markets[vendor].bid(m)
+	m.Value = f.localBid(m, vendor)
 	f.tradeEvent("trade")
 	f.Gold += m.Value
 	f.Progress.Message = fmt.Sprintf("Sold %s • +%d gold", f.fitted(m).Name, m.Value)

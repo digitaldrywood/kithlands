@@ -235,3 +235,15 @@ KITHLANDS_PILGRIMAGE=2048/techniques,2048/techniques-alt go test ./cmd/mill_prev
 | 2048 techniques-alt | 6,223.6 | 1,596.1 | 310 | 27% | 0 | 20 |
 
 Both parties finished level 15 with all nine heroes specialized. The three original companions earned rank 3 and the other six earned rank 2. The routes activated 16 of the 18 effects in play. The default group rotation gave Third flight and Nectar no successful activations. Both require suitable groups of enemies or injured allies. The focused combat suite verifies all 18 effects, including Ricochet returning to its first target and a separate negative test when a second enemy is out of combat. Route timing includes different patrol encounters, travel distances and party decisions. It cannot isolate the damage advantage of a technique.
+
+## Guild works and merchant prices
+
+```sh
+cd server
+KITHLANDS_PILGRIMAGE=2048/works,7331/works,2048/fieldwork go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v
+go test ./cmd/mill_preview -run '^TestGuild' -count=1
+```
+
+The works route branches after the Valley trades. It buys missing staples, makes two lengths of linen, prepares iron ink and compost, grows a fed squash crop and finds fern. At Bram's Provisions, Trade → Works opens the paper mill. The driver reloads before investing and during the shared cooldown. A first shift presses linen and fern into Dewheart and press paper. After 45 seconds it exports compost and squash for 22 gold and a seal. Each seed reached funding at 528.8 simulated seconds with 273 gold, then 251 gold after opening. Licensing at 576.5 seconds restored the 22 gold, granted freight access and raised the local Moonblossom bid from 7 to 15 gold. The first export repays the opening fee only. Building supplies, processing inputs and crops still cost time and materials.
+
+TestGuildWorks uses fixture supplies to check all five businesses through four pairs of shifts each, including Maker and Broker bonuses, remote seal costs, stale orders, premium sales and reloads. TestGuildPrices checks shopping advice and rejects a repeatable export sourced entirely from retail stock. These fixture runs establish transaction behavior. The two no-grant routes above measure the first mill, leaving human pacing and full-network profitability for longer playtests.

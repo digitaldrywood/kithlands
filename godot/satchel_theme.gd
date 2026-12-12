@@ -39,7 +39,7 @@ const FILTERS := {
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs"],
 	"craft": ["Recipes", "At station", "Professions", "Masters", "Stocked"],
 	"garden": ["Seeds", "Crops", "Fieldwork"],
-	"shop": ["Buy", "Sell", "Surplus", "Orders"],
+	"shop": ["Buy", "Sell", "Surplus", "Orders", "Works"],
 	"quests": ["All", "Open", "Done", "Rescue", "Guide", "Bonds"]
 }
 var highlight := StyleBoxFlat.new()

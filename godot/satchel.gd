@@ -368,7 +368,7 @@ func _source() -> Array:
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
-			return _array(["shop", "inventory", "inventory", "orders"][category])
+			return _array(["shop", "inventory", "inventory", "orders", "works"][category])
 	var key := "contracts" if page == "roster" and category == 1 else page
 	var records := _array("inventory" if key == "bag" else key)
 	if page == "bag" and sort_order:
@@ -631,7 +631,7 @@ func _art(e: Dictionary) -> Texture2D:
 		return HUD.portrait(e.id, ART.charm)
 	if page == "quests":
 		return _quest_icon(e)
-	if page == "craft" or (page == "shop" and category == 3):
+	if page == "craft" or (page == "shop" and category >= 3):
 		return ART.get(e.get("icon", ""), ART.gem)
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)
@@ -664,7 +664,7 @@ func _subtitle(e: Dictionary) -> String:
 		"shop":
 			return (
 				e.progress
-				if category == 3
+				if category >= 3
 				else "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
 			)
 	return _goods_subtitle(e)
@@ -871,6 +871,7 @@ func _detail(e: Dictionary) -> void:
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
 	secondary_id = ""
+	secondary.disabled = false
 	var lines := PackedStringArray()
 	var hero_page: bool = page == "roster" or e.get("prologue", false) or e.get("expedition", false)
 	var landscape = LAND.get(e.get("id", ""))

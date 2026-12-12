@@ -109,6 +109,23 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if bag.category == 4:
+		bag.lore.add_theme_font_size_override("normal_font_size", 16)
+		for i in e.options.size():
+			var opt: Dictionary = e.options[i]
+			var reason: String = opt.get("blocked", "")
+			var note: String = "[color=#e9bb7f]" + opt.verb + "[/color]    " + opt.cost
+			if e.options.size() > 1:
+				note += "\n[color=#84d8c2]" + opt.payout + "[/color]"
+			if reason:
+				note += "   [color=#f3b298]" + reason + "[/color]"
+			lines[0] += "\n" + note
+			if i == 0:
+				bag._action(opt.command, opt.verb, reason.is_empty())
+			else:
+				bag._alternate(opt.command, opt.verb)
+				bag.secondary.disabled = not reason.is_empty()
+		return
 	if bag.category == 2:
 		bag._surplus(lines)
 		return
@@ -120,6 +137,8 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	var buy: bool = bag.category == 0
 	var merchant: bool = state.get("vendor", false)
+	if e.get("price_tip"):
+		lines.append("[color=#8dd9ec]" + e.price_tip + "[/color]")
 	lines.append(state.get("market", "Visit a merchant to trade."))
 	if not buy:
 		lines.append("Carry   %d" % e.quantity)
