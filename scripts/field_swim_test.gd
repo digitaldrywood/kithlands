@@ -1,7 +1,7 @@
 extends SceneTree
 ## Evaluate actual tail and fin vertices, including the whole-rig knockout.
 const KIT := preload("res://field_actor.gd")
-const STATES := ["idle", "cruise", "dash", "bank", "brake", "swing", "gather", "down", "recover"]
+const STATES := ["idle", "cruise", "dash", "bank", "evade", "brake", "swing", "gather", "down", "recover"]
 var failures := 0
 var highest := 0.
 var lowest := INF
@@ -37,6 +37,8 @@ func _route(build: String, grade: float) -> void:
 		parts[actor.bones.find_bone(label)] = pts
 	for state in STATES:
 		match state:
+			"evade":
+				actor.bones.evade(actor.basis.x)
 			"swing":
 				actor.attack = 1.
 			"gather":
@@ -46,7 +48,10 @@ func _route(build: String, grade: float) -> void:
 			"recover":
 				actor.down = false
 		for frame in 90:
-			if state in ["cruise", "dash", "bank"]:
+			if state == "evade":
+				actor.position += actor.basis.x * .066
+				actor.goal = actor.position
+			elif state in ["cruise", "dash", "bank"]:
 				if state == "bank":
 					actor.rotation.y += .022
 				actor.position += actor.basis.z * (.032 if state == "cruise" else .07)

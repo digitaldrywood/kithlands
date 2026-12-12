@@ -29,6 +29,7 @@ var support := preload("res://field_support.gd").new()
 var engaged := false
 var charge := 0.
 var fallen := 0.
+var push_up := 0.
 var swing_clock := 0.
 var flourish := 0.
 var _greeting := 0.
@@ -36,6 +37,8 @@ var _cheer := false
 var salute_pitch := 0.
 var volley: RefCounted
 var _guard := 0.
+var _evade_time := 0.
+var _escape_line := Vector3.ZERO
 var _scan := 0.
 var _transfer := 0.
 var _counter := 0.
@@ -494,7 +497,9 @@ func _pace(dt: float, motion: float) -> void:
 		_direction = _direction.lerp(_velocity.normalized(), 1. - exp(-dt * 15.))
 	_run = smoothstep(1.7, 4.2, speed)
 	_contact = lerpf(0.5, 0.27, _run)
-	_stride = lerpf(0.54, 0.71, _run) / (_contact * _style.cadence)
+	# Slow, deliberate attack gestures mustn't stretch a running step
+	# beyond the reach of a planted ankle on the inside of a bend.
+	_stride = lerpf(0.54, 0.71, _run) / (_contact * maxf(.91, _style.cadence))
 	_phase = fposmod(_phase + minf(delta.length() / _stride, 0.23), 1.0)
 
 
@@ -729,6 +734,16 @@ func greet(celebrate: bool, delay: float) -> void:
 	_greeting = 1.85 + delay
 
 
+# One directional shift of weight per escape. Travel and foot placement
+# stay on the normal movement track, including the tail's clearance solve.
+func evade(travel: Vector3) -> void:
+	if travel.is_zero_approx():
+		_evade_time = 0.
+	elif _evade_time <= 0. and fallen <= 0.:
+		_escape_line = travel.normalized()
+		_evade_time = .52
+
+
 func animate(
 	dt: float, motion: float, hit: float, gathering: bool, magic: bool, carrying: bool
 ) -> void:
@@ -864,6 +879,32 @@ func animate(
 		var floor_target := lerpf(low, high, .23)
 		_ground = lerpf(_ground, floor_target, 1. - exp(-dt * 18.))
 		offset.y += _ground
+	# Compress the knees, slip a shoulder toward the exit, catch the weight
+	# and recover. Re-project each tick if the hero turns toward the attacker.
+	_evade_time = maxf(0., _evade_time - dt)
+	var slip := 0.
+	var exit_side := 0.
+	if _evade_time > 0.:
+		var local := _escape_line.rotated(Vector3.UP, -_rig.global_rotation.y)
+		exit_side = local.x
+		var t := .52 - _evade_time
+		var free := (1. - _work) * (1. - fallen) * (1. - charge) * (1. - support.weight)
+		free *= (1. - smoothstep(0., .6, hit)) * (1. - flinch)
+		var crouch := smoothstep(0., .095, t) * smoothstep(0., .34, _evade_time) * free
+		slip = smoothstep(.038, .17, t) * smoothstep(0., .275, _evade_time) * free
+		var drive := slip * (1. - .19 * mass) * (.78 if robed else 1.)
+		offset += local * (.119 * drive - .05 * crouch)
+		offset.y -= (.086 if robed or _swimmer else .183) * crouch
+		lean += .17 * crouch + local.z * drive * .23
+		roll -= local.x * drive * (.56 if _swimmer else .38)
+		twist += local.x * drive * .26
+	# Roll forward over one shoulder on the way up. Keep both planted
+	# soles in the normal contact solve while the hips come back under us.
+	if not _swimmer:
+		lean += .21 * push_up
+		twist += .34 * push_up
+		roll -= .14 * push_up
+		offset += Vector3(.089, .043, .072) * push_up
 	var basis_pose := Basis.from_euler(Vector3(lean, twist, roll))
 	var pivot := Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
@@ -996,6 +1037,12 @@ func animate(
 		elif bow > 0.:
 			arm += bow * .28
 			spread += bow * .12
+		if slip > 0.:
+			# The outside arm counters the hips, the inside arm folds in.
+			var reach := .5 - .5 * sign_side * exit_side
+			arm = lerpf(arm, -.72 + 1.12 * reach, slip)
+			elbow = lerpf(elbow, -1.04 + .52 * reach, slip)
+			spread = lerpf(spread, .24 + .55 * reach, slip)
 		var job_arm := job.lead if lead else job.free
 		arm = lerpf(arm, job_arm.x, _work)
 		elbow = lerpf(elbow, job_arm.y, _work)
@@ -1004,6 +1051,10 @@ func animate(
 		arm = lerpf(arm, -.87 if lead else -.53, fallen)
 		elbow = lerpf(elbow, -.4 if lead else -1.27, fallen)
 		spread = lerpf(spread, -.094 if lead else .057, fallen)
+		if push_up > 0.:
+			arm = lerpf(arm, -.15 if lead else -.94, push_up)
+			elbow = lerpf(elbow, -.24 if lead else -.57, push_up)
+			spread = lerpf(spread, .29 if lead else .51, push_up)
 		var follow := _style.arc * sweep * (.23 if lead else -.12)
 		follow += flourish * (.17 if lead else -.06)
 		if carrying and lead:

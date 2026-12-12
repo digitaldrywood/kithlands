@@ -564,6 +564,7 @@ func receive(data: Dictionary) -> void:
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
 		)
 		var player = actors[data.party[i].id]
+		player.watch_hazards(data.enemies)
 		var leading: bool = i == int(data.leader)
 		var gather: String = data.get("gathering", "") if leading else ""
 		var helping: bool = data.party[i].tactic.has("channel")

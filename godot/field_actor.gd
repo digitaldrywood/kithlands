@@ -58,6 +58,8 @@ var _charge := false
 var _wind := 0.
 var _rest_scale := Vector3.ONE
 var _loss := 0.
+var _previous_goal := Vector3.ZERO
+var _escaping := false
 var _drape
 
 
@@ -228,6 +230,7 @@ func _show_phase(stage: int) -> void:
 
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
 	_stride.sample()
+	_previous_goal = goal
 	goal = _position(info)
 	var was_down := down
 	down = info.hp <= 0
@@ -273,6 +276,33 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		badge.visible = down
 		badge.modulate = Color("80e5da")
 		badge.text = "Fallen"
+
+
+# Use consecutive server positions, not rendered drift. An outward step is
+# an attempt to evade. Only the server decides whether it prevented a hit.
+func watch_hazards(enemies: Array) -> void:
+	var start := Vector2(_previous_goal.x, _previous_goal.z)
+	var finish := Vector2(goal.x, goal.z)
+	var distance := start.distance_to(finish)
+	if down or not visible or distance > 2.4:
+		bones.evade(Vector3.ZERO)
+		_escaping = false
+		return
+	if distance < .035 and not _escaping:
+		return
+	var inside := false
+	for enemy in enemies:
+		var radius: float = enemy.get("radius", 0.)
+		if radius <= 0. or enemy.get("remaining", 0.) <= 0.:
+			continue
+		var center := Vector2(enemy.aoe_x, enemy.aoe_z)
+		var before := start.distance_to(center)
+		var after := finish.distance_to(center)
+		inside = inside or after < radius
+		if not _escaping and before <= radius and after - before > .034:
+			bones.evade(Vector3(finish.x - start.x, 0., finish.y - start.y))
+			_escaping = true
+	_escaping = _escaping and inside
 
 
 func _site_position(site: Dictionary) -> Vector3:
@@ -390,6 +420,10 @@ func _process(dt: float) -> void:
 		return
 	_loss = move_toward(_loss, float(down), dt * 1.65)
 	bones.fallen = smoothstep(.04, .87, _loss)
+	# The shoulders start the rise before the legs straighten. An
+	# interrupted fall has less time to load the supporting arm.
+	var brace := smoothstep(.04, .45, _loss) * (1. - smoothstep(.6, 1., _loss))
+	bones.push_up = move_toward(bones.push_up, 0. if down else brace, dt * 7.)
 	bones.engaged = facing_target
 	var contact: bool = bones.sample_swing(previous, attack)
 	var hit: float = bones.effort(bones.swing_clock)
@@ -417,7 +451,11 @@ func _process(dt: float) -> void:
 		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
 		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
 		melee_contact.emit(bones.to_global(wrist * tip))
-	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
+	var tipped := smoothstep(.29, 1., _loss)
+	rig.rotation.z = -1.56 * tipped
+	# Keep the contact patch underneath the torso as it rolls onto one
+	# side. The ring and the authoritative position remain under the feet.
+	shadow.position = Vector3.UP * .038 + shadow.basis.x * (.64 * _rest_scale.y * tipped)
 	rig.position.y = .31 * smoothstep(.57, 1., _loss)
 	rig.rotation.x = .46 * sin(_loss * PI)
 
