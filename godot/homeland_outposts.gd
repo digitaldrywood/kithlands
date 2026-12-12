@@ -2,6 +2,8 @@ extends RefCounted
 ## Outlying villages and occupation-specific way stations. Each district
 ## shares its homeland's streamed kit and the main settlement's render batches.
 
+const Apparatus := preload("res://homeland_apparatus.gd")
+var apparatus: Array[Apparatus] = []
 var rows: Array
 var lights: Array[MeshInstance3D] = []
 
@@ -36,6 +38,7 @@ func auxiliary(key: String) -> bool:
 
 func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector2]) -> void:
 	lights.clear()
+	apparatus.clear()
 	rows = range(-21, 22)
 	if land.outposts.is_empty():
 		return
@@ -45,17 +48,23 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 	for room in land.rooms:
 		if (
 			room.key == "terrace_0"
-			or (id in ["sol", "alden", "kest"] and room.key.begins_with("terrace_"))
+			or (id == "sol" and room.key == "terrace_2")
+			or (id == "alden" and room.key == "terrace_1")
+			or (id == "kest" and room.key == "terrace_3")
 		):
 			region.neighborhood(id, room, land.rooms, buildings)
 	for site in land.outposts:
 		var p := Vector2(site.x, site.z)
 		var n := int(site.index)
-		var focus := p + (Vector2(-1.61, -1.4) if n == 0 else Vector2(0, -1.51))
-		var size := clampf(2.34 / region.library[site.fixture].get_aabb().size.y, .57, 1.31)
-		region.place(site.fixture, focus.x, focus.y, size, -.24)
-		region.place("Tide" if id in ["oren", "fenn", "sol"] else "Sun", p.x, p.y, .64, 0, .009)
-		region.lamp(focus.x, focus.y, Color(region.BIOMES[id][2]), 2.62, 1.67)
+		if n == 0:
+			var booth: MeshInstance3D = region.prop(id + "Booth", p.x + .52, p.y - 2.7)
+			booth.rotation.y = -.24
+			booth.material_override = region.materials.Craft
+			region.lamp(p.x, p.y - 1.86, Color(region.BIOMES[id][2]), 2.62, 1.67)
+		else:
+			var control := Apparatus.new()
+			control.install(region, id, n, p, land.rooms)
+			apparatus.append(control)
 		_dress(region, id, p, n)
 		var light: MeshInstance3D = region.prop(
 			"Ember" if id in ["rook", "kest", "alden"] else "Spirit", p.x + 1.44, p.y - .45
@@ -66,6 +75,8 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 
 
 func refresh(state: Dictionary) -> void:
+	for n in apparatus.size():
+		apparatus[n].engaged = bool(int(state.get("lit", 0)) & (1 << n))
 	for i in lights.size():
 		lights[i].visible = (
 			state.get("complete", false)
@@ -79,17 +90,20 @@ func _dress(r: Node3D, id: String, p: Vector2, n: int) -> void:
 	var z := p.y
 	match id:
 		"alden":
-			r.place("Capstan", x + 3.8, z - 2.9, .87, .45)
-			for i in 6:
+			if n == 0 or n == 3:
+				r.place("Capstan", x + 3.8, z - 2.9, .87, .45)
+			for i in [3, 1, 8, 0][n]:
 				r.place("Wheat", x - 3.1 - i % 2 * .58, z - 2.5 + (i / 2) * .64, 1.16, i * .45)
-			r.place("Bushel", x - 2., z + .72, .91, -.32)
+			if n != 2:
+				r.place("Bushel", x - 2., z + .72, .91, -.32)
 		"rook":
-			for i in 7:
+			for i in [3, 3, 6, 4][n]:
 				var d := Vector2.from_angle(PI + i * PI / 6.)
-				r.place("Basalt", x + 3.48 * d.x, z + 3.12 * d.y, .44 + absf(d.y) * .44, i * .83)
+				r.place("Basalt", x + 4.36 * d.x, z + 3.87 * d.y, .44 + absf(d.y) * .44, i * .83)
 				r.place("Embers", x + 2.54 * d.x, z + 2.4 * d.y, 1., i)
 		"mira":
-			r.place("RainChimes", x + 3, z - 3, .91, -.45)
+			if n in [0, 2]:
+				r.place("RainChimes", x + 3, z - 3, .91, -.45)
 			for i in 20:
 				var d := Vector2.from_angle(i * TAU / 20.) * (3.18 + sin(i * 1.2) * .52)
 				r.place(
@@ -101,13 +115,16 @@ func _dress(r: Node3D, id: String, p: Vector2, n: int) -> void:
 				)
 		"brin":
 			for i in [-1, 1]:
-				r.place("Slate", x + 3.32 * i, z - 2.94, 1.19, i * .7)
-				r.place("Azurite", x + 3.03 * i, z - 1.68, 1.22, i * .48)
-			r.place("Cache", x + 2.76, z + .69, .92, -.46)
+				r.place("Slate", x + 4.02 * i, z - 3.58, .84, i * .7)
+				r.place("Azurite", x + 4.45 * i, z - 2.71, .52 + .14 * n, i * .48)
+			if n == 0:
+				r.place("Cache", x + 2.76, z + .69, .92, -.46)
 		"kest":
-			r.place("Roost", x + 3.76, z - 2., 1, .37)
+			if n in [0, 1]:
+				r.place("Roost", x + 3.76, z - 2., 1, .37)
 			r.place("Fence", x - 3.15, z - 2.86, .94, .24)
-			r.place("Banner", x - 2.42, z - 2., .85, -.61)
+			if n == 0:
+				r.place("Banner", x - 2.42, z - 2., .85, -.61)
 		"fenn":
 			for i in 11:
 				var d := Vector2.from_angle(i * .34 - PI - .2)
@@ -122,16 +139,20 @@ func _dress(r: Node3D, id: String, p: Vector2, n: int) -> void:
 			r.place("Scallop", x + 2.73, z + 1.12, .92, .71)
 		"vara":
 			for i in [-1, 1]:
-				r.place("Column", x + i * 2.67, z - 2.88, .95, 0)
+				if n > 0 and i == (-1 if n == 2 else 1):
+					continue
+				r.place("Column", x + i * 3.6, z - 3.49, .95, 0)
 				r.place("Frost", x + i * 3.32, z - 1.59, 1.06, .72 * i)
-				r.place("Prism", x + i * 2.67, z - 2.88, .46, 0, 3.61)
+				r.place("Prism", x + i * 3.6, z - 3.49, .46, 0, 3.61)
 		"oren":
 			for i in 5:
 				var d := Vector2.from_angle(PI + i * .785)
-				r.place("Glowcaps", x + d.x * 3.9, z + d.y * 3.4, .72 + .22 * sin(i + n), .73 * i)
+				r.place("Glowcaps", x + d.x * 4.51, z + d.y * 4.53, .5 + .21 * sin(i + n), .73 * i)
 				r.place("Reeds", x + d.x * 2.82, z + d.y * 2.44, .79, .4 * i)
 		"sol":
 			for i in [-1, 1]:
-				r.place("Column", x + i * 3.2, z - 3., 1., 0)
-				r.place("Votive", x + i * 3.2, z - 1.7, .76, .23 * i)
-				r.place("Candles", x + i * 2.4, z - .94, .74, i)
+				if n == 0:
+					r.place("Column", x + i * 3.2, z - 3., 1., 0)
+				if n != 3:
+					r.place("Votive", x + i * 4.21, z - 2.85, .62, .23 * i)
+				r.place("Candles", x + i * 3.69, z - .86, .6 + .09 * n, i)

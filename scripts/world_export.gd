@@ -4,8 +4,16 @@ const COMMON := "Seedbed Irrigated Squash Sapling Moon Flax Sunroot Sage Planks 
 const GROUPS := {
 	"alden": "Weirhouse FamilyWheel Watch Ropewalk Capstan Pollard TowSpan",
 	"rook": "Kiln Cinder Coal MotherTree Basalt Embers BlastPortal SapTap Caldera KilnSpan",
-	"mira": "Springhouse Bower Botanist Rosewood RainPorch RainChimes ChalkBeds GardenRun",
-	"brin": "Foundry Council Azurite Lift Lodge AbsentSeat CopperSeam CopperRail",
+	"mira":
+	(
+		"Springhouse Bower Botanist Rosewood RainPorch RainChimes ChalkBeds GardenRun "
+		+ "miraMidnight miraDawn"
+	),
+	"brin":
+	(
+		"Foundry Council Azurite Lift Lodge AbsentSeat CopperSeam CopperRail "
+		+ "brinHoist brinCage brinBrake brinLever"
+	),
 	"kest": "Ranger Roost Eyrie WingGate Mews Windfall ScoutTrail",
 	"fenn":
 	(
@@ -132,7 +140,17 @@ func build() -> Dictionary:
 				if str(prop.name).begins_with(id + "Trace") or prop.name == id + "Hearth":
 					keys.append(prop.name)
 			for suffix in [
-				"Court", "Inlay", "Assembly", "Cot", "Counter", "Motion", "Vista", "Post"
+				"Court",
+				"Inlay",
+				"Assembly",
+				"Cot",
+				"Counter",
+				"Motion",
+				"Vista",
+				"Post",
+				"Booth",
+				"Yard",
+				"Signal"
 			]:
 				keys.append(id + suffix)
 			var furniture := PackedStringArray(["Floor"])
