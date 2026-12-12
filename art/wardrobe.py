@@ -14,6 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
+import wardrobe_trims as trims
 
 from forge_heroes import (
     MATERIAL,
@@ -596,7 +597,19 @@ def tunic(kind):
         else:
             o.loft(base, torso, 40)
     {"Cloth": robe, "Leather": jerkin, "Mail": hauberk, "Plate": cuirass}[kind](o)
+    o.cut = CHEST
+    if kind == "Cloth":
+        trims.stole(o)
+    elif kind == "Leather":
+        trims.stand(o)
+    elif kind == "Mail":
+        trims.links(o)
+    elif kind == "Plate":
+        trims.bevor(o)
     o.cut = BELT
+    if kind == "Leather":
+        trims.cinch(o)
+        trims.cases(o)
     cloth = kind == "Cloth"
     o.loft(
         [hem if cloth else umber, teal if cloth else hide, hem if cloth else umber],

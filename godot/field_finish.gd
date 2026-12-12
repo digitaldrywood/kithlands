@@ -36,10 +36,12 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 	mat.ao_light_affect = .38
 	match kind:
 		"steel":
-			mat.metallic = .69
+			mat.metallic = .74
+			mat.roughness = .91
 		"ringmail":
-			mat.metallic = .62
-			mat.normal_scale = 1.07
+			mat.metallic = .68
+			mat.roughness = .87
+			mat.normal_scale = 1.31
 		"Obsidian":
 			mat.normal_scale = .64
 			mat.metallic = .19
@@ -50,10 +52,12 @@ static func detail(mat: StandardMaterial3D, kind: String) -> void:
 			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 		"leather":
 			mat.metallic = 0.
-			mat.metallic_specular = .37
+			mat.metallic_specular = .42
+			mat.normal_scale = 1.17
 		_:
 			mat.metallic = 0.
-			mat.metallic_specular = .21
+			mat.metallic_specular = .18
+			mat.normal_scale = .74
 
 
 # A hero can be present in the world, equipment preview and founding gallery

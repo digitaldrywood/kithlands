@@ -1,6 +1,7 @@
 extends RefCounted
 ## Skirts respond to the legs inside them. Leave the chest, belt and sleeve
 ## meshes rigid and stretch only cloth below the hip along the lifted knee.
+const FINISH := preload("res://field_finish.gd")
 const LIFT := """
 uniform float flexible;
 uniform float length_scale;
@@ -69,6 +70,9 @@ uniform vec3 tint : source_color;
 uniform float gloss;
 uniform float metal;
 uniform float specular;
+uniform float strength;
+uniform bool linked;
+uniform bool wool;
 """
 	+ LIFT
 	+ """
@@ -83,6 +87,17 @@ void fragment() {
 	AO_LIGHT_AFFECT = .38;
 	ALBEDO *= mix(1.,tile.b,.27);
 	NORMAL_MAP = vec3(tile.rg,1.);
+	NORMAL_MAP_DEPTH = strength;
+	if (wool) {
+		// Diffuse fibre sheen catches only the silhouette of the folds.
+		RIM = .23;
+		RIM_TINT = .88;
+	} else if (linked) {
+		// The knit darkens in the valleys. Polished crowns reflect the
+		// strip lights independently of the blackened metal beneath.
+		ALBEDO *= mix(.76,1.62,tile.b);
+		ROUGHNESS = max(.26,ROUGHNESS - .09*tile.b);
+	}
 }
 """
 )
@@ -139,6 +154,9 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		mat.set_shader_parameter("specular", original.metallic_specular)
 		mat.set_shader_parameter("relief", original.normal_texture)
 		mat.set_shader_parameter("metal", original.metallic)
+		mat.set_shader_parameter("strength", original.normal_scale)
+		mat.set_shader_parameter("linked", original.normal_texture == FINISH.LINKS)
+		mat.set_shader_parameter("wool", original.normal_texture == FINISH.TWILL)
 		mat.set_shader_parameter("gloss", original.roughness)
 		mat.set_shader_parameter("tint", original.albedo_color)
 		mat.set_shader_parameter("flexible", _flex)
