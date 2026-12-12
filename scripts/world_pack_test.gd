@@ -76,7 +76,34 @@ func check_heroes(directory: String) -> void:
 	print("Verified ", index.size(), " imported hero scenes byte for byte")
 
 
+func check_houses() -> void:
+	var halls: Node = load("res://assets/council_halls.glb").instantiate()
+	var heritage: Node = load("res://assets/heritage_houses.glb").instantiate()
+	var used := {}
+	for id in ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]:
+		for suffix in ["hall", "heritage"]:
+			var path := "res://homelands/%s_%s.scn" % [id, suffix]
+			var source := halls if suffix == "hall" else heritage
+			check(ResourceLoader.get_dependencies(path).is_empty(), "External dependency " + path)
+			var touched := {}
+			inspect(path, source, touched)
+			check(touched.size() == (7 if suffix == "hall" else 11), "Section count " + path)
+			for section: String in touched:
+				check(section == "Floor" or section.begins_with(id), "Misplaced " + section)
+			used.merge(touched)
+	for kit in [halls, heritage]:
+		for part in kit.get_children():
+			check(used.has(part.name), "Unpacked section " + str(part.name))
+		kit.free()
+	if not failed:
+		print("Verified 18 native settlement scenes, ", used.size(), " distinct sections")
+
+
 func _initialize() -> void:
+	if OS.get_cmdline_user_args() == PackedStringArray(["--native-houses"]):
+		check_houses()
+		quit(int(failed))
+		return
 	var directory := OS.get_cmdline_user_args()[0]
 	var index: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://world_index.json")

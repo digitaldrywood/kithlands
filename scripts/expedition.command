@@ -74,6 +74,12 @@ textures/vram_compression/import_etc2_astc=true
 
 fi
 godot --headless --path "$out/game" --import
+if [[ "$mode" == mac || "$mode" == app ]]; then
+  # Load just the current homeland's two interiors. Keep the combined
+  # source GLBs out of the app and the split scenes out of web builds.
+  godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- --native-houses 2>&1 | LC_ALL=C awk -f scripts/expedition_qa.awk
+  sed -i '' 's@exclude_filter="@exclude_filter="assets/heritage_houses.glb,assets/council_halls.glb,@' "$out/game/export_presets.cfg"
+fi
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
 # Godot 4.7 may exit successfully even when a nested preload failed.

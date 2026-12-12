@@ -111,6 +111,43 @@ func _assemble_guardian(id: String) -> void:
 	root.free()
 
 
+func _houses(id: String, heritage: Node, halls: Node, folder: String) -> void:
+	var furniture := PackedStringArray(["Floor"])
+	for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
+		furniture.append(id + name)
+	var legacy := PackedStringArray()
+	for name: String in [
+		"Deck",
+		"Entry",
+		"Gallery",
+		"West",
+		"East",
+		"Canopy",
+		"Relics",
+		"Mechanism",
+		"Signal0",
+		"Signal1",
+		"Signal2"
+	]:
+		legacy.append(id + name)
+	assemble(heritage, legacy, folder + id + "_heritage.scn")
+	assemble(halls, furniture, folder + id + "_hall.scn")
+
+
+# Native staging can read the individual scenes directly from disk or PCK.
+# Only split the two settlement libraries. No browser pack or atlas changes.
+func _native_houses() -> void:
+	var folder := ProjectSettings.globalize_path("res://homelands/")
+	check(DirAccess.make_dir_recursive_absolute(folder) == OK, folder)
+	var heritage: Node = load(HERITAGE).instantiate()
+	var halls: Node = load(HALLS).instantiate()
+	for id: String in GROUPS:
+		if not GUARDIANS.has(id):
+			_houses(id, heritage, halls, folder)
+	heritage.free()
+	halls.free()
+
+
 func build() -> Dictionary:
 	var origin: Node = load(ORIGINS).instantiate()
 	var heritage: Node = load(HERITAGE).instantiate()
@@ -153,28 +190,9 @@ func build() -> Dictionary:
 				"Signal"
 			]:
 				keys.append(id + suffix)
-			var furniture := PackedStringArray(["Floor"])
-			for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
-				furniture.append(id + name)
+			_houses(id, heritage, halls, cache)
 			parts.append(id + "_heritage")
-			var legacy := PackedStringArray()
-			for name: String in [
-				"Deck",
-				"Entry",
-				"Gallery",
-				"West",
-				"East",
-				"Canopy",
-				"Relics",
-				"Mechanism",
-				"Signal0",
-				"Signal1",
-				"Signal2"
-			]:
-				legacy.append(id + name)
-			assemble(heritage, legacy, cache + id + "_heritage.scn")
 			parts.append(id + "_hall")
-			assemble(halls, furniture, cache + id + "_hall.scn")
 		seen.append_array(keys)
 		assemble(delta if id == "sunwash" else origin, keys, cache + id + ".scn")
 		var zip := ZIPPacker.new()
@@ -234,6 +252,10 @@ func valid(index: Dictionary) -> bool:
 
 
 func _initialize() -> void:
+	if OS.get_cmdline_user_args() == PackedStringArray(["--native-houses"]):
+		_native_houses()
+		quit(int(failed))
+		return
 	var root_dir := OS.get_cmdline_user_args()[0]
 	output = root_dir + "/web/packs/"
 	cache = root_dir + "/mesh_cache/"
