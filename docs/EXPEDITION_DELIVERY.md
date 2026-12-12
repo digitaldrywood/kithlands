@@ -19,7 +19,13 @@ See [release checks and screenshots](proofs/expedition-release-2tllFaQE/README.m
 - [Browser launchers](../client/tmp/Kithlands-Browser-kdeHasVf) include Play, Practice and Boss drill. Engine, JS and game data total 33,054,406 bytes before the extra asset packs. Launchers have separate saves from the links above.
 - [Mac application](../client/tmp/expedition-19842/Kithlands.app) is 170 MiB. Its ad hoc signature is verified for local use. It has not been notarized for distribution.
 - [Android debug client](../client/tmp/expedition-android-mr2HtKXM/field.apk) is 88,702,872 bytes. It requires a running Mac host. See [USB installation](EXPEDITION_ANDROID.md#install-the-december-12-targeting-build-over-usb).
-- On very tall screens a secondary foe's name can cross the XP line in this release. The follow-up fix is separate.
+- On very tall screens a secondary foe's name can cross the XP line in this release. The [follow-up correction](proofs/expedition-target-pin/README.md#protect-the-party-readout) is in 75ee85a1.
+
+The [Android emulator run](proofs/expedition-android-mr2HtKXM/README.md)
+verified this exact APK in two encounters, including a mid-fight healer
+handoff. Mean frame rate fell from 42.08 stationary to 16.98 during a
+repeat approach, fight and aftermath. Combat still stutters. Physical
+tablet performance remains unverified.
 
 ## December 12 · Take command in the Ninth Lock
 
