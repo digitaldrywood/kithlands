@@ -134,4 +134,10 @@ kill -0 "$pid"
 if [[ "$(uname -s)" == Darwin && "${FIELD_QUALITY:-high}" == high ]]; then
   set -- --rendering-method forward_plus --rendering-driver metal "$@"
 fi
-godot --path "$out/game" "$@"
+if [[ -n "$qa" ]]; then
+  # Godot can return success after script errors or leaked resources. Keep
+  # pipefail active so a failing native process also fails the QA command.
+  godot --path "$out/game" "$@" 2>&1 | LC_ALL=C awk -f scripts/expedition_qa.awk
+else
+  godot --path "$out/game" "$@"
+fi

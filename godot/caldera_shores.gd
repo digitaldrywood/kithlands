@@ -15,12 +15,12 @@ static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array
 				obstacles.append(Vector2(placement.origin.x, placement.origin.z))
 	for room in chapter.rooms:
 		if room.key.begins_with("path_"):
-			var apron := preload("res://caldera_shores.gd").new("kiln-" + room.key)
+			var apron := new("kiln-" + room.key)
 			apron._crossing(region, room.rect, chapter, shore, obstacles)
 	# Stock remains are sparse, and never compete with the cart wrecks.
 	for room in chapter.rooms:
 		if room.key.begins_with("room_") or room.key == "refuge":
-			var bank := preload("res://caldera_shores.gd").new("orchard-" + room.key)
+			var bank := new("orchard-" + room.key)
 			if bank.rng.randf() < .66:
 				bank._bank(region, room.rect, chapter, shore, obstacles)
 
