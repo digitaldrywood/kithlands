@@ -4,9 +4,22 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19302](http://127.0.0.1:19302/) and locally signed Apple Silicon client/tmp/Kithlands.app at dac6cd04. Black Flood and 27 homeland contracts complete. Continue environment, gear and navigation polish and assess late game balance. Browser and app refresh pending after integration. Android WebView still stalls.
+Panel [19324](http://127.0.0.1:19324/) and locally signed Apple Silicon client/tmp/Kithlands.app at 2940c92d. Continue Ninth Lock homecoming, settlement depth, animation, economy and visual verification. Newer changes pending integration. Android WebView still stalls.
 
 ## Verification ledger
+
+- c2fb0c38. Share keepsakes in 15 settlements. TestTradition, TestAlmanac and TestCircle passed including 30 variants. Inspected stead/grid-{1797067591023,1797067635175,1797067473645,1797067562113,1797067601489,1797067655262}.jpg including Metal, Chrome and touch emulation. A forced reload interrupted requests but display and cooldown returned.
+- 0f9f3480. Party keyboard focus. Inspected atelier-1797042248734/boon-guide-1797067390310-preview-{entry,open,next}.png in Chrome.
+- 2940c92d. Signed app verified with codesign --verify --deep --strict. Inspected macpack-1797067355059/native-1797067401534-{creation,chosen,brin-map,rook-map,fenn-arrival,fenn-map}.png. One temporary transport 4 warning, tour concluded normally. Inspected hearth-1797067354370/fireQA-1797067367357-{founder,field,bat,journal}.png. Panel canvas opened. hearth-1797067354370/gate.log passed vet, lint, data validation, balance simulator and Go tests (358.423s mill_preview). routes.log TestCareerOrigins and TestCareerContracts in 82.685s. 27 fresh starts, 81 encounters, lowest 52%, no knockouts. 27 prepared Tempest parties from the previously earned save, 117 encounters, lowest 52%, no knockouts.
+
+
+- 2940c92d and b9caf78a. Hearth loaf on a Cooking 6 save took one each of pumpkin, root gold and sage. Reloaded the packed meal away from the kitchen, served it for +8 armor for 450s and watched the timer count down. Inspected atelier-1797042248734/meal-1797066785881-preview-{pack,served}.png and boon-1797067181570-preview-{effects,phone,compass,kbd}.png. Chrome emulation. TestBoonCards, TestTravelProvisions, TestProvisionSkillGate, TestFieldRecipes and GDScript lint passed.
+- 9a850967, d697976b and d5b427b3. Inspected emblems2-1797066972525/proofmarks-1797066973307-journal.png and lockstep-1797067234054/story-1797067245026-{bonds,pin,return}.png. Moved from three party stories to a pinned 2/5 flax delivery on the Vale map and back to the right journal row. Fixed stale scroll position and display names used as portrait IDs. TestMemoryBranches, atlas_test.gd passed. Maps and touch previews in stead/grid-{1797066770239,1797066756227}.jpg. Prior staged Go tests passed in emblems-1797066855006/gate.log, 402.564 s for mill_preview. Rechecking integrated branch.
+- 18008e5a. Inspected scale-1797066680403/montage-{1797067098872,1797067180687,1797067212615,1797067250907}.jpg. Fewer river and character primitives. 8.5 s sustained bat combat with extended QA health. Chrome 51.5 to 54.3 FPS, Metal 110.9 to 113.4. One matched pair each, shared GPU. See EXPEDITION_WORLD_PACKS.md.
+- c860d418. python3 scripts/rebuild_field_art.py reproduced 42 of 42 GLBs on Blender 4.2.2 (round-1797066925439/audit.log). Vault seed now independent of the outdoor kit. Metal tour vaultproof-1797067108038/field-1797067108038-{stop-gateway-1,encounter-7,queen-1.0-0}.png inspected. Completed Queen and returned to the mine with 6,566 gold.
+- f6fbc89f. Terrain-aware falls, fading, resurrection and four boss models. Inspected fallen-1797065625579/montage-{1797066642100,1797066439347,1797066597135}.jpg. Landing test covered 24 cases. Shortened Queen fight on Mac and web. At closest zoom wings can leave frame.
+- 39a929d9. TestIndependentCompanies and TestCopy passed under the race detector. Six occupied slots, copy, switch and portrait in savegrid-1797066639907/cardQA-1797066641143-{inspect,new,second,tall}.png.
+- 6adb6f7d. Smith affix change on a locked helm in the pack, Kingfisher to Oak, 1466 to 1306 gold. Inspected atelier-1797042248734/rework-final-1797066439111-proof-{before,offer,compare,after}.png.
 
 - 5725c1c3. Inspected challengers-1797066168631/phase-1797066251114-*-cast.png for all nine champion windups in Chrome. Used copies of the earned save staged at phase two. The first Alden launch missed its fixture and was rerun. Inspected challengers-1797066168631/pin-1797066340802-rook-{cast,strike}.png to verify the repeat interaction prompt disappeared. TestContractGuardianPhases, TestFieldContracts, TestFieldVeteranContracts and TestReckoning passed. Tempest replay from champions-1797064957137/scenario.json passed all 27 career combinations through 117 encounters, no knockouts, minimum health 52%, 122 follow-ups. Unmodified Metal tour starlight-1797066171096/field-1797066171096-alden-trip-4-4-5-fight.png.
 - 2b5421d4. Inspected stead/grid-{1797065984041,1797065991858,1797066086997,1797066064471}.jpg for nine horizons, shoals and light shafts. Mean +0.47% rendered primitives across nine Mac arrivals and ≤0.41 MiB extra reported video memory. d7bb2596. Inspected release-1797065028112/{montage-1797065228348,montage-1797065266311,proof-1797065542431}.jpg for Hunter and Druid. 27 sampled action poses, three Hunter builds tested at 24 and 60 Hz.
@@ -301,7 +314,7 @@ Panel [19302](http://127.0.0.1:19302/) and locally signed Apple Silicon client/t
 - [x] Complete and substantial starter campaign for every race.
 - [x] Distinct racial storylines, societies, conflicts and characters.
 - [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
-- [ ] Quest tracking, journals, objectives and map integration.
+- [x] Quest tracking, journals, objectives and map integration.
 - [x] Authored dungeons with controlled procedural variation.
 - [x] Multiple dungeon environments, layouts, puzzles and bosses.
 - [x] Elite encounters, rare creatures and meaningful treasure.
