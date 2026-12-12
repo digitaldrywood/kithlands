@@ -243,9 +243,10 @@ func _layout() -> void:
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
 	_place(filters, 20, 125, w - 40 if tall else 440, 42)
-	_place(scroll, 20, 180, w - 40 if tall else 440, 380 if tall else h - 238)
+	var list_height := clampf(h - 748, 218, 380) if page == "craft" else 380.0
+	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
 	if tall:
-		_place(details, 20, 574, w - 40, h - 632)
+		_place(details, 20, 194 + list_height, w - 40, h - 252 - list_height)
 	else:
 		_place(details, 478, 125, w - 498, h - 183)
 	var dw := details.size.x
@@ -257,6 +258,8 @@ func _layout() -> void:
 	_place(lore, 22, 112, dw - 40, dh - 201)
 	_place_actions()
 	_place(notice, 20, h - 48, w - 40, 36)
+	if page == "craft" and notebook.expanded:
+		notebook.reveal.call_deferred(self)
 
 
 func show_recruits() -> void:

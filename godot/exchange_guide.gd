@@ -13,6 +13,7 @@ func follow(meta: Variant, bag) -> void:
 		var site := str(meta).trim_prefix("sample/")
 		expanded = "" if expanded == site else site
 		bag.call_deferred("_update")
+		reveal.call_deferred(bag)
 		return
 	var trail := history.duplicate()
 	var key := "craft/" + str(meta)
@@ -33,6 +34,15 @@ func follow(meta: Variant, bag) -> void:
 	await bag.get_tree().process_frame
 	if is_instance_valid(bag) and bag.selection == key:
 		bag.call_deferred("_reveal_selection")
+
+
+func reveal(bag) -> void:
+	if expanded.is_empty() or not is_instance_valid(bag) or bag.page != "craft":
+		return
+	var text: String = bag.lore.text
+	var pos := text.find("[url=sample/%s]" % expanded)
+	if pos >= 0:
+		bag.lore.scroll_to_paragraph(text.count("\n", 0, pos) if pos else 0)
 
 
 static func here(state: Dictionary, recipe: Dictionary) -> bool:
