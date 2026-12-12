@@ -125,7 +125,9 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	f.Progress.Wins = 2
 	f.Progress.BossWins = 1
 	f.awardXP(f.rules.Levels[9])
-	v := pulse(f, fieldCommand{Action: "frontier:go"})
+	// This fixture enters without upgraded equipment. Fan out to avoid
+	// shared blasts and keep that order while reloading each station.
+	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
 	c := campaign{t: t, f: f, v: v, low: 100}
 	path := filepath.Join(t.TempDir(), "checkpoints.json")
 	saved := map[string]bool{}

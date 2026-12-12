@@ -97,6 +97,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Resonance       resonanceRules
 	Rhythms         rhythmBook
 	ApprenticeLevel int `json:"apprentice_level"`
 	Apprentice      map[string]apprenticeSkill
@@ -242,8 +243,9 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	Threat [3]float64
-	Bind   float64
+	Aftershock bool `json:",omitempty"`
+	Threat     [3]float64
+	Bind       float64
 	fieldEnemy
 	Returning, Chasing bool
 	Reverse            bool

@@ -70,7 +70,9 @@ func TestReturnVoyage(t *testing.T) {
 		t.Skip("three complete voyages")
 	}
 	f := tideParty(t)
-	c := campaign{t: t, f: f, v: f.frame(false), low: 100}
+	// Thinly equipped at level ten. Isolate the marked hero on the wings
+	// rather than soaking consecutive guardian blasts with the whole party.
+	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100}
 	path := filepath.Join(t.TempDir(), "voyage.json")
 	for tier := range f.rescue.Return.Tiers {
 		if !c.v.Frontier.Done || !c.v.Frontier.NextExpedition || c.v.Frontier.Action != "frontier:reckoning" {

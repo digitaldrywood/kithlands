@@ -1,0 +1,140 @@
+package main
+
+import (
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+func veteranGuardian(t *testing.T) (*fieldSession, int) {
+	t.Helper()
+	f := contractParty(t, "alden")
+	f.questItem("contract:alden", 2)
+	f.Progress.XP = f.rules.Levels[9]
+	f.Progress.Weave = 4
+	f.rest(&f.Progress)
+	d := f.contract("alden")
+	f.contractAction(d.ID)
+	f.Contract.Index = slices.IndexFunc(d.Stages, func(s contractStage) bool { return s.Elite != "" })
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == f.Target })
+	e := &f.Foes[i]
+	for j := range f.Members {
+		f.Members[j] = e.point
+	}
+	return f, i
+}
+
+func TestResonanceCounterplay(t *testing.T) {
+	for _, mode := range []string{"stack", "guard", "roll", "interrupt", "early", "spread", "reload"} {
+		t.Run(mode, func(t *testing.T) {
+			f, i := veteranGuardian(t)
+			e := &f.Foes[i]
+			if mode == "early" {
+				e.Level = f.rules.Resonance.Level - 1
+			}
+			e.Hits = 1
+			e.Timer = 0
+			f.advanceFoe(i, .01)
+			if !liveBlast(e) {
+				t.Fatal("expected first windup")
+			}
+			if mode == "spread" {
+				f.Members[1] = e.add(point{e.Radius + 1, 0})
+				f.Members[2] = e.add(point{0, e.Radius + 1})
+			}
+			f.advanceFoe(i, e.Remaining)
+			if mode == "spread" || mode == "early" {
+				if e.Remaining > 0 {
+					t.Fatal("unexpected echo", e)
+				}
+				return
+			}
+			if !e.Aftershock || !liveBlast(e) || e.Cast != f.rules.Resonance.Name || e.Duration != f.rules.Resonance.Windup {
+				t.Fatal("missing forecast", e)
+			}
+			if mode == "reload" {
+				file := filepath.Join(t.TempDir(), "echo.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				re, err := testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if *re.foe(e.ID) != *e {
+					t.Fatal("cast changed on reload")
+				}
+				f, e = re, re.foe(e.ID)
+			}
+			hp := f.Progress.HP
+			duration := e.Remaining
+			switch mode {
+			case "roll":
+				for j := range f.Members {
+					f.Members[j] = e.add(point{e.Radius + 1, 0})
+				}
+			case "interrupt":
+				f.resolveCast("interrupt", e)
+			case "guard":
+				f.resolveCast("guard", e)
+			}
+			f.advanceFoe(i, duration)
+			if liveBlast(e) || e.Aftershock {
+				t.Fatal("recursive or stale echo")
+			}
+			for j, before := range hp {
+				loss := before - f.Progress.HP[j]
+				switch mode {
+				case "interrupt", "roll":
+					if loss != 0 {
+						t.Fatal("avoided echo still hit", loss)
+					}
+				case "guard":
+					if loss <= 0 || loss > before/3 {
+						t.Fatal("guard should soften impact", loss, before)
+					}
+				default:
+					if loss <= before/3 {
+						t.Fatal("stacked group felt little pressure", loss, before)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestResonanceTactics(t *testing.T) {
+	var clustered int
+	for _, strategy := range []string{"idle", "wedge", "spread"} {
+		active := strategy != "idle"
+		f, i := veteranGuardian(t)
+		e := &f.Foes[i]
+		formation := "wedge"
+		if strategy == "spread" {
+			formation = strategy
+		}
+		c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: formation}), low: 100}
+		for c.ticks < 900 && e.HP > 0 && f.Contract != nil && c.downs == 0 {
+			if active {
+				c.fight()
+			} else {
+				c.turn("")
+			}
+		}
+		c.report(strategy)
+		if strategy == "wedge" {
+			clustered = c.aftershocks
+		}
+		if strategy == "spread" && c.aftershocks >= clustered {
+			t.Errorf("spread party triggered %d aftershocks versus %d in wedge", c.aftershocks, clustered)
+		}
+		if active && (f.Marks["contract:alden"] != 3 || c.downs != 0) {
+			t.Error("reactive party should win", e.HP)
+		}
+		if !active && c.downs == 0 {
+			t.Error("stacking and ignoring blasts should endanger party", e.HP)
+		}
+	}
+}

@@ -1,4 +1,9 @@
 {
+  "resonance":{
+    "level":8,"interval":1.35,"radius":2.8,"windup":1.9,"power":18,
+    "name":"Aftershock","warning":"Spread apart • Hitting two heroes causes an aftershock",
+    "alert":"Aftershock • Leave the second circle or interrupt"
+  },
   "tempest":{
     "name":"Tempest","power":3,"haste":1.22,"frequency":2,"overlap":6,
     "gold":30,"rarity":1,"material":"filings","amount":2

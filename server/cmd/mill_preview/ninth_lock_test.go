@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -35,6 +36,14 @@ func lockCampaign(t *testing.T) *campaign {
 
 func TestNinthLockParty(t *testing.T) {
 	c := lockCampaign(t)
+	// Keep the lightly equipped party mobile through the Steward’s blasts.
+	for _, id := range c.f.Lineup[1:] {
+		mobile := slices.IndexFunc(c.f.rules.Tactics[c.f.hero(id).Role], func(plan tacticPlan) bool { return plan.Evade })
+		if mobile < 0 {
+			t.Fatal("missing evasion tactic", id)
+		}
+		c.v = pulse(c.f, fieldCommand{Formation: "spread", Order: &fieldOrder{Hero: id, Mode: "plan", Plan: &mobile}})
+	}
 	save := filepath.Join(t.TempDir(), "lock.json")
 	sailLock(t, c, save)
 	f := c.f

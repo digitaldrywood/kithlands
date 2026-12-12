@@ -463,6 +463,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 	}
+	resonant := f.resonant(e, spec)
+	if resonant {
+		// Keep the full warning window. Close only the gaps between attacks
+		// so Daze cannot suppress every late guardian cast by itself.
+		phase.Interval = min(phase.Interval, f.rules.Resonance.Interval)
+		phase.Frequency = min(phase.Frequency, 2)
+	}
 	if f.Rescue.Reckoning && f.Rescue.Active {
 		haste := f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Haste
 		phase.Interval /= haste
@@ -491,18 +498,31 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Timer = phase.Interval
 		center := point{e.AOEX, e.AOEZ}
 		radius := e.Radius
-		phase.Power += f.overlapPower(center, radius)
 		cast := e.Cast
+		echo := e.Aftershock
+		if echo {
+			// Crossing an HP phase must not alter the follow-up's strength.
+			phase.Power = f.rules.Resonance.Power
+			if f.tempestActive() {
+				phase.Power += f.rules.Tempest.Power
+			}
+		}
+		phase.Power += f.overlapPower(center, radius)
+		caught := 0
 		e.endWindup()
 		e.Status = "Attacking"
 		for j := range f.Progress.Size {
 			if f.insideImpact(j, center, radius) {
+				caught++
 				hp := f.Progress.HP[j]
 				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
 					return
 				}
 				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
 			}
+		}
+		if resonant && !echo && caught >= 2 {
+			f.aftershock(e)
 		}
 		return
 	} else {
@@ -522,6 +542,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		e.Hits++
 		if (e.Hits-2)%phase.Frequency == 0 {
+			if resonant {
+				f.Progress.Message = f.rules.Resonance.Warning
+			}
 			e.fieldCast = fieldCast{phase.Name, phase.Windup, phase.Windup}
 			pos = f.windupPoint(e, phase.Name, pos)
 			e.AOEX, e.AOEZ, e.Radius = pos.X, pos.Z, phase.Radius
@@ -534,6 +557,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 }
 
 func (e *foeState) endWindup() {
+	e.Aftershock = false
 	e.fieldCast = fieldCast{}
 	e.AOEX, e.AOEZ, e.Radius = 0, 0, 0
 }

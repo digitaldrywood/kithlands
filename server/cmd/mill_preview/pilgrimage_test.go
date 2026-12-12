@@ -150,6 +150,15 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	p.contracts(1)
 	p.rescue()
 	p.checkpoint("Confluence")
+	// The next leg can require every hero to lead. Recover any casualties
+	// after the save/reload checkpoint through the same camp action as a player.
+	if slices.Contains(p.f.Progress.HP[:p.f.Progress.Size], 0) {
+		p.visit("camp")
+		if slices.Contains(p.f.Progress.HP[:p.f.Progress.Size], 0) {
+			p.fail("camp failed to revive companions")
+		}
+		p.checkpoint("Recovered company")
+	}
 	if mode == "grand" || mode == "grand-alt" {
 		p.crossingJourney()
 		p.visit("camp")
@@ -543,7 +552,25 @@ func (p *pilgrimage) returnVoyage(tier int) {
 	p.refit()
 	p.turn(p.v.Frontier.Action)
 	resumed := false
-	for i := 0; i < 1300 && p.f.Rescue.Active; i++ {
+	retried := false
+	for i := 0; i < 1300; i++ {
+		if !p.f.Rescue.Active {
+			if retried || !p.f.Rescue.Reckoning || p.f.Rescue.Clears != tier || !p.f.canSwap() {
+				break
+			}
+			// A wipe preserves secured stages. Reload at camp, fan out and try
+			// once from the checkpoint, without granting gear, heals or XP.
+			retried = true
+			p.checkpoint(fmt.Sprintf("Voyage %d defeat", tier+1))
+			p.v = pulse(p.f, fieldCommand{Formation: "spread"})
+			p.ticks++
+			p.actions++
+			if p.v.Formation != "spread" || p.v.Frontier.Action != "frontier:reckoning" {
+				p.fail("cannot regroup for voyage")
+			}
+			p.turn(p.v.Frontier.Action)
+			continue
+		}
 		switch {
 		case p.v.Combat:
 			if !resumed && p.f.frontierStage().ID == "cf13" {

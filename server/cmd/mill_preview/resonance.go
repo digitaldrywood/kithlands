@@ -1,0 +1,40 @@
+package main
+
+import "errors"
+
+type resonanceRules struct {
+	Level, Power             int
+	Interval, Radius, Windup float64
+	Name, Warning, Alert     string
+}
+
+func (f *fieldSession) checkResonance() error {
+	r := f.rules.Resonance
+	if r.Level <= f.rules.SignatureLevel || r.Level > len(f.rules.Levels) || r.Power <= 0 || r.Interval <= 0 || r.Radius <= 0 || r.Windup <= 0 || r.Name == "" || r.Warning == "" || r.Alert == "" {
+		return errors.New("invalid guardian resonance")
+	}
+	return nil
+}
+
+func (f *fieldSession) resonant(e *foeState, spec foeSpec) bool {
+	return len(spec.Phases) > 1 && e.Level >= f.rules.Resonance.Level && f.signatures()
+}
+
+// A shared hit resonates toward the furthest living ally. Freeze the mark
+// immediately, so moving away, assigning a post or interrupting the new cast
+// all work. Reuse the standard windup so save, party AI and HUD agree.
+func (f *fieldSession) aftershock(e *foeState) {
+	r := f.rules.Resonance
+	mark := f.anchor()
+	for i := range f.Progress.Size {
+		p := f.Members[i]
+		if f.Progress.HP[i] > 0 && e.dist(p) > e.dist(mark) && f.mesh.clear(e.point, p) {
+			mark = p
+		}
+	}
+	e.Aftershock = true
+	e.fieldCast = fieldCast{r.Name, r.Windup, r.Windup}
+	e.AOEX, e.AOEZ, e.Radius = mark.X, mark.Z, r.Radius
+	e.Status = "Casting"
+	f.Progress.Message = r.Alert
+}

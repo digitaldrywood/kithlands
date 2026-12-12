@@ -16,6 +16,7 @@ type campaign struct {
 	f                                         *fieldSession
 	v                                         fieldFrame
 	actions, ticks, combat, encounters, downs int
+	aftershocks, echoHits                     int
 	low                                       int
 	walked                                    float64
 }
@@ -23,6 +24,26 @@ type campaign struct {
 func (c *campaign) tick(action string) {
 	before := c.f.anchor()
 	v := pulse(c.f, fieldCommand{Action: action})
+	// Count each new windup once, even if it spans many snapshots.
+	for i, next := range v.Enemies {
+		if next.Cast != c.f.rules.Resonance.Name {
+			continue
+		}
+		if i >= len(c.v.Enemies) || c.v.Enemies[i].ID != next.ID || c.v.Enemies[i].Cast != next.Cast {
+			c.aftershocks++
+		}
+	}
+	for _, hit := range v.Events {
+		if hit.Kind != "hit" {
+			continue
+		}
+		for _, previous := range c.v.Enemies {
+			if hit.Actor == previous.ID && previous.Cast == c.f.rules.Resonance.Name {
+				c.echoHits++
+				break
+			}
+		}
+	}
 	if c.techniqueHits != nil {
 		for _, event := range v.Events {
 			if event.Kind == "technique" {
@@ -194,7 +215,7 @@ func (c *campaign) claim(id string) {
 }
 func (c *campaign) report(label string) {
 	c.t.Helper()
-	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold)
+	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
 }
 
 func TestFieldCampaign(t *testing.T)        { runFieldCampaign(t, false) }
