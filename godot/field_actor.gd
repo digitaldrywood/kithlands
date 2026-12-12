@@ -57,6 +57,8 @@ var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
 var _observed := false
 var _falling := false
+var _deferred_pose := false
+var _patrol := false
 var _channel := ""
 var _work_origin := Vector3.ZERO
 var _work_menu: CanvasLayer
@@ -127,6 +129,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	if enemy:
 		_creature = preload("res://field_creature_motion.gd").new()
 		_creature.bind(body)
+		# Large guardians and taller variants may project beyond our margin.
+		_patrol = _rest_scale.y < 1.2 and kind in [
+			"bat", "slime", "goblin", "wolf", "reef_mantis", "kiln_newt"
+		]
 	phase = float(hash(actor_id) % 777)
 	goal = _position(info)
 	position = goal
@@ -387,6 +393,10 @@ func _process(dt: float) -> void:
 			mend_release.emit(Vector3.INF, Color.WHITE)
 		return
 	if hostile and down:
+		# The first collapse sample snapshots the current joint transforms.
+		if _deferred_pose:
+			_creature.advance(self, Vector3.ZERO, 0., 0., 0.)
+			_deferred_pose = false
 		if _creature.fall(self, dt):
 			_falling = false
 			hide()
@@ -439,7 +449,8 @@ func _process(dt: float) -> void:
 	if hostile:
 		var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
 		var displacement := (basis.inverse() * travel) / _rest_scale
-		_creature.advance(self, displacement, dt, hit, flinch)
+		_deferred_pose = _outside_view()
+		_creature.advance(self, displacement, dt, hit, flinch, _deferred_pose)
 		return
 	var was_fallen := _loss > 0.
 	_loss = move_toward(_loss, float(down), dt * 1.65)
@@ -518,6 +529,24 @@ func _process(dt: float) -> void:
 			shadow.position = Vector3.UP * .038 + mark * smoothstep(.18, .63, _loss)
 		else:
 			rig.position.y = LANDING.height(self, normal)
+
+
+# The 23 m visibility flag also controls hits and selection. Leave it alone.
+# Only ordinary patrols qualify. Keep a margin for wings and cast shadows.
+func _outside_view() -> bool:
+	if (
+		not _patrol or badge.visible or _marked or attack > 0. or recoil > 0.
+		or (warning and warning.visible) or not is_inside_tree()
+	):
+		return false
+	var view := get_viewport().get_camera_3d()
+	if not view:
+		return false
+	var center := global_position + Vector3.UP
+	for plane in view.get_frustum():
+		if plane.distance_to(center) > 3.5:
+			return true
+	return false
 
 
 func telegraph(info: Dictionary) -> void:

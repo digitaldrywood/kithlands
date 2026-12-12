@@ -4,6 +4,7 @@ extends RefCounted
 var joint := {}
 var mantis := false
 var step := 0.
+var span := .77
 var limbs: Array[Limb] = []
 
 
@@ -69,6 +70,7 @@ func bind(body: Node3D) -> void:
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		joint[str(node.name)] = node
 	mantis = joint.has("Fan")
+	span = .71 if mantis else .77
 	for side in ["L", "R"]:
 		for i in (3 if mantis else 2):
 			var key: String = side + str(i)
@@ -77,17 +79,17 @@ func bind(body: Node3D) -> void:
 			))
 
 
-func advance(
-	actor: Node3D, distance: float, hit: float, opening: float, flinch: float, effort: float
-) -> void:
+func travel(distance: float) -> void:
+	# Displacement has already been converted into unscaled rig units.
+	step = fposmod(step + TAU * distance / span, TAU)
+
+
+func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: float) -> void:
 	var body: Node3D = actor.body
 	var rig: Node3D = actor.rig
 	var motion: float = actor.motion
 	var phase: float = actor.phase
 	var size: float = actor._rest_scale.y
-	# Displacement has already been converted into unscaled rig units.
-	var span := .71 if mantis else .77
-	step = fposmod(step + TAU * distance / span, TAU)
 	var stride := motion * sin(step)
 	var breath := sin(phase * (3.2 + effort))
 	var pulse := .012 * breath + .016 * absf(stride)

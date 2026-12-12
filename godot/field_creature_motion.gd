@@ -63,7 +63,9 @@ func bind(body: Node3D) -> void:
 					_parts[str(part.name)] = part
 
 
-func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float) -> void:
+func advance(
+	actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch: float, defer_pose := false
+) -> void:
 	var rig: Node3D = actor.rig
 	var body: Node3D = actor.body
 	var motion: float = actor.motion
@@ -83,6 +85,15 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	var contact := lerpf(.59, .32, _running)
 	var reach := lerpf(.47, .708, _running) if kind == "wolf" else lerpf(.291, .362, _running)
 	_cycle = fposmod(_cycle + distance * contact / reach, 1.)
+	if _airborne:
+		# A wing or feeler trails a change in course by a fraction of a beat.
+		_draft = lerpf(_draft, _travel.x * motion, 1. - exp(-dt * 7.))
+	if _native:
+		_native.travel(distance)
+	# Movement, opening, heading and secondary motion advance even while
+	# the camera looks away. Re-entry uses this frame's exact pose.
+	if defer_pose:
+		return
 	var angle := _cycle * TAU
 	var gait := cos(angle) * motion
 	rig.position.z = hit * (.63 if kind == "boss" else .38) - flinch * .27
@@ -90,14 +101,11 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	if rig.has_meta("crownwater"):
 		_crownwater(rig.get_meta("crownwater"), phase, hit, flinch, motion)
 	if _native:
-		_native.advance(actor, distance, hit, _opening, flinch, effort)
+		_native.advance(actor, hit, _opening, flinch, effort)
 		return
 	if _guardian:
 		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
 		return
-	if _airborne:
-		# A wing or feeler trails a change in course by a fraction of a beat.
-		_draft = lerpf(_draft, _travel.x * motion, 1. - exp(-dt * 7.))
 	match kind:
 		"bat":
 			# The ears turn before a dive. Carry the weight forward on the

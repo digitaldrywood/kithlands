@@ -1,0 +1,117 @@
+extends SceneTree
+## Matched patrols. Only the control always evaluates all joint transforms.
+
+const Actor := preload("res://field_actor.gd")
+const STEP := 1. / 60.
+const KINDS := [
+	"bat", "slime", "goblin", "wolf", "reef_mantis", "kiln_newt",
+	"boss", "archivist", "lockjaw", "tollkeeper"
+]
+var camera := Camera3D.new()
+var stage := SubViewport.new()
+var failures := 0
+var comparisons := 0
+var out := OS.get_environment("STUDIO_OUT")
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		if failures < 7:
+			push_error(message)
+
+
+func _run() -> void:
+	stage.size = Vector2i(500, 360)
+	stage.msaa_3d = Viewport.MSAA_4X
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	stage.add_child(camera)
+	camera.current = true
+	if out:
+		DirAccess.make_dir_recursive_absolute(out)
+		camera.fov = 16.
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	for kind in KINDS:
+		await _route(kind)
+	print("Patrol re-entry checks ", comparisons, " mesh comparisons, ", failures, " failures")
+	quit(int(failures > 0))
+
+
+func _route(kind: String) -> void:
+	var actor := Actor.new()
+	var reference := Actor.new()
+	var data := {
+		"id": "study", "kind": kind, "hp": 16, "name": kind,
+		"level": 1, "x": 0., "z": 12., "cast": ""
+	}
+	for a in [actor, reference]:
+		stage.add_child(a)
+		a.spawn(data, true)
+		a.set_process(false)
+		a.shadow.basis = Basis(Vector3(1., .14, 0.), Vector3.UP, Vector3(0., -.09, 1.))
+	var eligible := kind in ["bat", "slime", "goblin", "wolf", "reef_mantis", "kiln_newt"]
+	camera.rotation.y = 0.
+	for frame in 146:
+		if frame % 6 == 0:
+			data.x += .19
+			data.z += .14 * sin(frame * .09)
+			if frame == 132:
+				data.hp = 0
+			for a in [actor, reference]:
+				a.update(data, frame == 66, 12., null)
+		reference.badge.show()
+		# Sweep the camera near a creature behind the eye. Its center is
+		# outside, but the padded volume still intersects the near plane.
+		if frame == 30:
+			camera.position = actor.position + Vector3.UP - Vector3.BACK
+		if frame == 36:
+			camera.position = Vector3.ZERO
+		if frame == 78:
+			actor.attack = 1.
+			reference.attack = 1.
+		if frame == 48:
+			camera.rotation.y = PI
+			if out:
+				camera.position = Vector3(1.5, 2.7, .3)
+				camera.look_at(actor.position + Vector3.UP * .93)
+		if frame == 60:
+			camera.position = Vector3.ZERO
+			camera.rotation = Vector3.ZERO
+		for a in [actor, reference]:
+			a._process(STEP)
+		_check(actor.position.is_equal_approx(reference.position), kind + " lost position")
+		_check(actor.phase == reference.phase, kind + " lost clock")
+		if frame in [24, 125]:
+			_check(actor._deferred_pose == eligible, kind + " incorrect defer")
+		if frame in [30, 48, 49, 66, 78, 132, 140]:
+			_check(not actor._deferred_pose, kind + " missed action")
+			var parts := actor.rig.find_children("*", "MeshInstance3D", true, false)
+			var targets := reference.rig.find_children("*", "MeshInstance3D", true, false)
+			for i in parts.size():
+				var a: Transform3D = parts[i].global_transform
+				var b: Transform3D = targets[i].global_transform
+				_check(a.is_equal_approx(b), "%s frame %d %s pose mismatch" % [kind, frame, parts[i].name])
+				comparisons += 1
+			if out and frame == 48 and eligible:
+				await _proof(actor, reference)
+	actor.free()
+	reference.free()
+
+
+func _proof(actor: Actor, reference: Actor) -> void:
+	for subject: Actor in [reference, actor]:
+		actor.visible = subject == actor
+		reference.visible = subject == reference
+		subject.badge.hide()
+		await RenderingServer.frame_post_draw
+		var image := stage.get_texture().get_image()
+		var label := "full" if subject == reference else "return"
+		var path := out.path_join("%s-%s.png" % [subject.kind, label])
+		_check(image.save_png(path) == OK, path)
+	actor.show()
+	reference.show()

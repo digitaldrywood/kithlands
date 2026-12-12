@@ -519,3 +519,76 @@ STUDIO_REDIRECT=oren STUDIO_OUT="$out" godot --path godot \
   --script "$PWD/scripts/field_pivot_test.gd" --resolution 96x96 \
   --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
 ```
+
+## Patrols outside the camera
+
+Moving enemies within 23 m used to run their full joint animation even
+when entirely behind the camera. Ordinary wolves, goblins, bats, slimes,
+reef mantises and kiln newts can now skip mesh poses outside a 3.5 m
+margin around the view. Their positions, gait, attack timing and wing
+motion clocks keep updating. The next visible frame solves the current
+pose directly. Large variants, bosses, selected targets, nearby names,
+warnings, attacks and hit reactions retain their normal updates. A
+collapse samples the last patrol pose before starting its fall.
+
+![Full updates on the left of each pair, first view after returning on the right](patrol.webp)
+
+A matched pair moved on a grade with the camera looking away. The control
+kept updating. The first frame after a camera cut and six other samples
+matched across 945 mesh transforms on ten creature families. Samples
+included the near-plane margin, selection, attack and collapse. This
+compares joint placement. Small differences in animated materials are
+still possible. The six paired renders above show the eligible families.
+
+### Camp measurement
+
+![Camp before above and after below at wide, close and reverse views](camp-turn.webp)
+
+Godot 4.7.2 Metal, M1 Max, 1152×648, disposable three-hero camp save.
+The baseline was `2a91066a`. Each run held the first camp snapshot with
+a bat, a slime and two wolves. The test timed 21 batches of 80 updates at a
+fixed 1/60 s step per angle. Each number is the median CPU time for one
+update of all four enemy controllers in microseconds. This excludes the
+renderer, heroes, network traffic and other game logic.
+
+| Camera | Poses deferred | Before | After |
+| --- | ---: | ---: | ---: |
+| Wide | 1 | 61.85 | 56.19 |
+| Close | 2 | 54.38 | 50.02 |
+| Close +90° | 4 | 52.83 | 14.51 |
+| Close +180° | 3 | 52.83 | 17.98 |
+| Close +270° | 2 | 54.36 | 36.84 |
+| Close +360° | 2 | 54.70 | 49.79 |
+
+Even at +90° the measured saving is only 0.038 ms per frame in this camp.
+Hardware load and warmup affect timings. This test cannot establish an
+FPS increase or exclude distant shadow changes under every lighting angle.
+
+[Live WebGL orbit and return to the mill bridge](web/patrol.webp) used
+export 19766 and a separate copy of the party fixture in Chrome. With the
+HUD on, I zoomed close and rotated away from the bat, then turned back,
+zoomed out and hid the HUD. The bat continued patrolling above the far side
+of the bridge. The transform comparison and timings above are native.
+
+### Repeat the checks
+
+```sh
+for name in patrol landing reactions contacts
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${name}_test.gd" || exit 1
+done
+out=$(mktemp -d "$PWD/client/tmp/patrol-XXXXXXXX")
+STUDIO_OUT="$out" godot --path godot --script "$PWD/scripts/field_patrol_test.gd" \
+  --rendering-method forward_plus --rendering-driver metal --resolution 96x96
+```
+
+For timing, start the local field server with a fresh `TestPartyFixture`
+copy, `-field -save "$out/party.json" -port 0 -report-port`, and the
+repository's shared data. Set FIELD_PORT to the reported port, and run
+the following command from the project root.
+
+```sh
+PATROL_OUT="$out" FIELD_PORT="$FIELD_PORT" godot --path godot \
+  --script "$PWD/scripts/field_patrol_profile.gd" --resolution 1152x648 \
+  --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy --max-fps 50
+```
