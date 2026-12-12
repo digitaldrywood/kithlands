@@ -75,3 +75,43 @@ func TestLegacyArmor(t *testing.T) {
 		t.Fatalf("migration: %+v", restored.Equipment)
 	}
 }
+
+func TestCraftWristSlot(t *testing.T) {
+	f := fresh(t)
+	f.rollGear("bracken", 1)
+	f.commerce("equip:" + f.Equipment[0].ID)
+	for _, r := range f.economy.Recipes {
+		if r.Output != "weircuff" {
+			continue
+		}
+		for material, n := range r.Needs {
+			f.give(material, n)
+		}
+		if !f.canMake(r, r.Station) {
+			t.Fatal("wrist recipe unavailable")
+		}
+		f.makeRecipe(r)
+	}
+	if len(f.Equipment) != 2 || f.Equipment[1].Slot != "wrists" {
+		t.Fatal(f.Equipment)
+	}
+	f.commerce("equip:" + f.Equipment[1].ID)
+	if !f.Equipment[0].Equipped || !f.Equipment[1].Equipped {
+		t.Fatal("wrist displaced chest")
+	}
+	path := filepath.Join(t.TempDir(), "outfit.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	load, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !load.Equipment[1].Equipped || load.Equipment[1].ArmorType != "Mail" {
+		t.Fatal("lost wrist gear")
+	}
+	load.changeClass("alden:spring")
+	if load.Equipment[0].Equipped || load.Equipment[1].Equipped {
+		t.Fatal("retained incompatible armor")
+	}
+}

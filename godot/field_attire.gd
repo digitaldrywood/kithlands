@@ -42,7 +42,7 @@ var _slim := false
 var _strong := false
 var _title := ""
 var _crest: MeshInstance3D
-var _skirt: MeshInstance3D
+var _costume := preload("res://field_costume.gd").new()
 var _art: SurfaceTool
 var _dye: Color
 var _gold: Color
@@ -66,8 +66,7 @@ func setup(rig: Node3D) -> void:
 	_strong = absf(_body.get_node("GloveL").position.x) > 0.286
 	for side in ["L", "R"]:
 		var arm: Node3D = _body.get_node("Glove" + side)
-		_anchors["body" + side] = _mount(arm, "Epaulette")
-		_anchors["main_hand" + side] = _mount(arm.get_node("Wrist" + side), "Cuff")
+		_anchors[side] = _mount(arm.get_node("Wrist" + side), "Cuff")
 	_crest = _mount(_body, "GuildSign")
 	_crest.position = Vector3(-0.716 if _strong else -0.607, 1.956, -0.34 if _strong else -0.287)
 	if absf(_body.get_node("GloveL").position.x) > 0.31:
@@ -75,7 +74,7 @@ func setup(rig: Node3D) -> void:
 		_crest.position = Vector3(-0.823, 2.235, -0.29)
 	_crest.scale = Vector3.ONE * 0.68
 	_crest.rotation = Vector3(-0.156, 0.0, 0.527)
-	_skirt = _mount(_body, "Livery")
+	_costume.bind(_body)
 	add_child(relics)
 	relics.setup(_body)
 
@@ -100,44 +99,31 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	var equipped: Dictionary = {}
 	# Starter clothing is cosmetic. Real inventory slots override it independently.
 	if starter.get("starter_prop", "") != "":
-		equipped = {"body": "common", "armor": starter.armor_type, "prop": starter.starter_prop}
+		equipped = {"body": "common", "armor": starter.starter_armor, "prop": starter.starter_prop}
 	for item in inventory:
 		if item.get("equipped", false) and item.role == role:
 			equipped[item.slot] = item.rarity
+			if item.slot == "wrists":
+				equipped.wrist_material = item.armor_type
 			if item.slot == "body":
 				equipped.armor = item.get("armor_type", "")
 	if _worn == equipped and _role == role:
 		return
 	relics.fit(equipped, role)
-	for slot in ["body", "main_hand"]:
-		if (
-			_role == role
-			and _armor == equipped.get("armor", "")
-			and equipped.get(slot) == _worn.get(slot)
-		):
-			continue
-		var rarity: String = equipped.get(slot, "")
-		_grade = maxi(0, TINT.keys().find(rarity))
-		_dye = Color(TINT.get(rarity, TINT.common))
-		_gold = Color("cea055") if _grade > 0 else Color("988471")
-		_cloth = Color(INLAY.get(role, INLAY.Tank))
-		if slot == "body":
-			_skirt.visible = rarity != ""
-			if _skirt.visible:
-				_begin()
-				_livery(equipped.get("armor", ""))
-				_skirt.mesh = _art.commit()
-		for side in ["L", "R"]:
-			var node: MeshInstance3D = _anchors[slot + side]
-			node.visible = rarity != ""
-			if not node.visible:
-				continue
-			var sign_side := 1.0 if side == "R" else -1.0
+	var armor: String = equipped.get("armor", "")
+	if armor != _armor:
+		_costume.dress(armor, _slim)
+	var rarity: String = equipped.get("wrists", "")
+	_grade = maxi(0, TINT.keys().find(rarity))
+	_dye = Color(TINT.get(rarity, TINT.common))
+	_gold = Color("cea055") if _grade > 0 else Color("988471")
+	_cloth = Color(INLAY.get(role, INLAY.Tank))
+	for side in ["L", "R"]:
+		var node: MeshInstance3D = _anchors[side]
+		node.visible = rarity != ""
+		if node.visible:
 			_begin()
-			if slot == "body":
-				_shoulder(sign_side, equipped.get("armor", ""))
-			else:
-				_cuff(sign_side)
+			_cuff(1.0 if side == "R" else -1.0, equipped.get("wrist_material", ""))
 			node.mesh = _art.commit()
 	_armor = equipped.get("armor", "")
 	_worn = equipped
@@ -190,54 +176,23 @@ func _band(start: Vector3, end: Vector3, r: float, tip: float, color: Color, glo
 		_face(start + a * r, end + b * tip, end + a * tip, color, glow)
 
 
-# Rolled borders overlap the previous lame. Enamel and studs carry rarity.
-func _shoulder(side: float, armor: String) -> void:
-	var plate := armor in ["Plate", "Mail"]
-	var p := Vector3(side * 0.034, -0.015, 0)
-	var d := Vector3(side * 0.34, 0.94, 0).normalized()
-	var tangent := Vector3(d.y, -d.x, 0)
-	var w := 0.176 * (0.78 if _slim else 1.11 if _strong else 1.0)
-	var finish := Color("70513c") if armor == "Leather" else _cloth
-	if plate:
-		finish = Color("82919b") if armor == "Plate" else Color("586778")
-	var metal := 0.2 if plate else 0.0
-	var layers := 3 if armor == "Plate" else 1 if armor == "Cloth" else 2
-	for i in layers:
-		var lip := p - d * w * (0.24 + i * 0.31)
-		var radius := w * (1.05 - i * 0.074)
-		_band(lip, lip + d * w * 0.39, radius, radius * 0.89, finish, metal)
-		_band(lip - d * w * 0.045, lip, radius * 0.94, radius * 1.02, _gold, 0.2)
-		_band(lip, lip + d * w * 0.051, radius * 1.02, radius, _gold, 0.2)
-		for j in 10:
-			var t := j * TAU / 10
-			var normal := tangent * cos(t) + Vector3.BACK * sin(t)
-			var stud := lip + d * w * 0.14 + normal * radius * 0.969
-			_band(stud, stud + normal * 0.006, 0.009, 0.007, _gold, 0.16)
-			_band(stud + normal * 0.006, stud + normal * 0.01, 0.007, 0.0, _gold, 0.16)
-	for j in 8:
-		var a := j * PI / 16
-		var b := (j + 1) * PI / 16
-		var base := p + d * w * 0.13
-		_band(
-			base + d * w * sin(a) * 0.82,
-			base + d * w * sin(b) * 0.82,
-			w * cos(a),
-			w * cos(b),
-			finish,
-			metal
-		)
-	var rim := p + d * w * 0.11
-	_band(rim, rim + d * w * 0.059, w * 1.03, w * 1.02, _gold, 0.2)
-	for sign_z in [-1.0, 1.0]:
-		var center: Vector3 = p + Vector3.BACK * sign_z * w
-		_gem(center, d * w * 0.41, w * 0.26, _gold, 0.21)
-		_gem(center + Vector3.BACK * sign_z * w * 0.11, d * w * 0.28, w * 0.19, _dye, 0.83)
-
-
-func _cuff(side: float) -> void:
+func _cuff(side: float, fabric: String) -> void:
 	var d := Vector3(side * 0.068, -0.932, 0.36).normalized()
 	var p := d * 0.165
 	var w := 0.081 if _slim else 0.117 if _strong else 0.102
+	if fabric == "Cloth":
+		for j in 7:
+			var edge := p + d * (.029 * j - .091)
+			var r := w * (1.13 - .041 * j)
+			_band(edge, edge + d * .033, r, r * .965, _cloth if j % 2 else Color("e8dec2"))
+		return
+	if fabric == "Leather":
+		_band(p - d * .11, p + d * .105, w * 1.14, w * .87, Color("70391e"))
+		for i in 2:
+			var edge := p + d * (.134 * i - .086)
+			var radius := w * (1.16 - i * .155)
+			_band(edge, edge + d * .026, radius, radius, _gold, .2)
+		return
 	_band(p - d * 0.109, p + d * 0.102, w * 1.1, w * 0.85, Color("613c29"))
 	for j in 4:
 		var edge := p + d * (j * 0.05 - 0.10)
@@ -249,58 +204,6 @@ func _cuff(side: float) -> void:
 	var outer := p + Vector3.RIGHT * w * side
 	_gem(outer, d * 0.074, 0.034, _gold, 0.24)
 	_gem(outer + Vector3.RIGHT * side * 0.018, d * 0.049, 0.025, _dye, 0.83)
-
-
-# Rows wrap the waist with independent scallops and a scalloped hem.
-func _panel(t: float, depth: float, width: float, distance: float) -> Vector3:
-	var radius := 0.212 + depth * 0.041 + (0.024 if _strong else 0.0)
-	var x := sin(t) * radius
-	var y := 1.02 - depth * width
-	var z := cos(t) * (0.187 + depth * 0.097)
-	return Vector3(x, y, z) + Vector3(sin(t), 0, cos(t)) * distance
-
-
-func _livery(armor: String) -> void:
-	var fabric := armor == "Cloth"
-	var hide := armor == "Leather"
-	var plate := armor == "Plate"
-	var rows := 1 if fabric else 2 if hide else 4 if plate else 5
-	var columns := 36
-	var base := (
-		_cloth
-		if fabric
-		else Color("75402a") if hide else Color("88939a") if plate else Color("455362")
-	)
-	var finish := -0.1 if fabric else 0.0 if hide else 0.15
-	var width := 0.54 if fabric else 0.32 if hide else 0.28
-	if _slim:
-		width *= 0.67
-	for i in columns:
-		var a := (float(i) / columns - 0.5) * 3.8
-		var b := (float(i + 1) / columns - 0.5) * 3.8
-		var ridge := i % 6
-		var left := width * (0.95 + sin(PI * ridge / 6.0) * 0.05)
-		var right := width * (0.95 + sin(PI * (ridge + 1) / 6.0) * 0.05)
-		if fabric:
-			left *= .79 + .21 * cos(a * 3.0)
-			right *= .79 + .21 * cos(b * 3.0)
-		for j in rows:
-			var top := float(j) / rows
-			var bottom := float(j + 1) / rows
-			var tint := base.lightened(.055) if (i + j) % 2 and armor == "Mail" else base
-			var d := 0.007 if ridge % 2 and fabric else 0.0
-			var p := _panel(a, top, left, d)
-			var q := _panel(b, top, right, d)
-			var r := _panel(b, bottom, right, .013)
-			var s := _panel(a, bottom, left, .013)
-			_face(p, q, r, tint, finish)
-			_face(p, r, s, tint, finish)
-			var hem := _gold if j == rows - 1 or plate else Color("29303d")
-			_band(s, r, .005, .005, hem, finish)
-			if not ridge:
-				_band(p, s, .005, .005, _gold, finish)
-			if ridge == 3 and j == 0:
-				_gem(p.lerp(s, .21), Vector3.UP * .018, .012, _dye, .7)
 
 
 # The class crest remains readable above the shoulder even without gear.

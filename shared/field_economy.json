@@ -86,7 +86,11 @@
     {"id":"stew","name":"Field stew · +3 power, +2 armor","station":"cook","needs":{"pumpkin":1,"sage":1},"output":"Harvest","profession":"Cooking","level":1},
     {"id":"equinox","name":"Equinox · +4 power, mana regen","station":"alchemy","needs":{"sunroot":1,"blossom":1},"output":"Equinox","profession":"Alchemy","level":2},
     {"id":"springseal","name":"Springtide seal","station":"craft","needs":{"sunroot":1,"flax":1,"honey":1},"output":"feather","profession":"Weaving","level":3},
-    {"id":"pike","name":"Festival feast · +6 armor","station":"cook","needs":{"pike":1,"apple":1},"output":"Festival","profession":"Cooking","level":3}
+    {"id":"pike","name":"Festival feast · +6 armor","station":"cook","needs":{"pike":1,"apple":1},"output":"Festival","profession":"Cooking","level":3},
+    {"id":"makeriverwrap","name":"River bindings · Healer","station":"craft","needs":{"flax":2},"output":"riverwrap","profession":"Weaving","level":1},
+    {"id":"makepineguard","name":"Pine bracers · DPS","station":"craft","needs":{"reed":2,"flax":1},"output":"pineguard","profession":"Weaving","level":1},
+    {"id":"makeweircuff","name":"Weir vambraces · Tank","station":"craft","needs":{"iron":1,"flax":1},"output":"weircuff","profession":"Weaving","level":1},
+    {"id":"makestarwrap","name":"Starlight wraps · DPS","station":"craft","needs":{"flax":2,"mint":1},"output":"starwrap","profession":"Weaving","level":1}
   ],
   "equipment":[
     {"id":"stonecut","name":"Stonecut edge","icon":"blade","slot":"main_hand","role":"Tank","power":3},
@@ -101,7 +105,11 @@
     {"id":"pinecoat","name":"Pine mail","icon":"armor","slot":"body","armor_type":"Mail","role":"DPS","armor":5,"power":1},
     {"id":"reedcoat","name":"Reed leather","icon":"robe","slot":"body","armor_type":"Leather","role":"Healer","armor":4,"power":2},
     {"id":"frostcoat","name":"Frost leather","icon":"armor","slot":"body","armor_type":"Leather","role":"DPS","armor":3,"power":3},
-    {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1}
+    {"id":"shard","name":"Smoldering eye","icon":"gem","slot":"charm","role":"DPS","power":2,"armor":1},
+    {"id":"riverwrap","name":"River bindings","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"Healer","armor":1,"power":1},
+    {"id":"pineguard","name":"Pine bracers","icon":"armor","slot":"wrists","armor_type":"Leather","role":"DPS","armor":1,"power":1},
+    {"id":"weircuff","name":"Weir vambraces","icon":"armor","slot":"wrists","armor_type":"Mail","role":"Tank","armor":2,"power":0},
+    {"id":"starwrap","name":"Starlight wraps","icon":"armor","slot":"wrists","armor_type":"Cloth","role":"DPS","armor":1,"power":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],
   "affixes":[

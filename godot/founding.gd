@@ -23,6 +23,9 @@ var path := 0
 var homes := {}
 var heroes: Array[Button] = []
 var classes: Array[Button] = []
+var headwear: Array = [{"id": "", "name": "None"}]
+var accessory := 0
+var style_buttons: Array[Button] = []
 var begin: Button
 var shade := GradientTexture2D.new()
 var card := Rect2()
@@ -65,7 +68,10 @@ func _ready() -> void:
 	preview.texture = figures.get_texture()
 	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	preview.gui_input.connect(_rotate)
+	preview.tooltip_text = "Drag to turn"
 	_build_name()
+	style_buttons.append(_button(_cycle.bind(-1)))
+	style_buttons.append(_button(_cycle.bind(1)))
 	begin = _button(_enter)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -161,6 +167,7 @@ func refresh(data: Dictionary) -> void:
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if index < 0:
 		starting_level = data.level
+		headwear.append_array(data.get("headwear", []))
 		roster = data.roster
 		_choose(0)
 
@@ -175,6 +182,7 @@ func _choose(i: int) -> void:
 	actor = ACTOR.new()
 	figures.add_child(actor)
 	actor.spawn({"id": h.id, "hero_id": h.id, "x": 0, "z": 0}, false)
+	actor.set_headwear(headwear[accessory].id)
 	actor.ring.hide()
 	actor.badge.hide()
 	turn = 0.55 if h.id == "fenn" else 0.19
@@ -206,6 +214,12 @@ func _specialize(i: int) -> void:
 	panel.queue_redraw()
 
 
+func _cycle(step: int) -> void:
+	accessory = posmod(accessory + step, headwear.size())
+	actor.set_headwear(headwear[accessory].id)
+	panel.queue_redraw()
+
+
 func _enter() -> void:
 	_check_name(nickname.text)
 	if index < 0 or begin.disabled or not _valid:
@@ -215,9 +229,7 @@ func _enter() -> void:
 	_ready_after = Time.get_ticks_msec() + 1600
 	panel.queue_redraw()
 	var word := nickname.text.strip_edges()
-	ordered.emit(
-		"create:%s:%s" % [h.id, h.classes[path].id] + (":" + word if not word.is_empty() else "")
-	)
+	ordered.emit("create:%s:%s:%s:%s" % [h.id, h.classes[path].id, word, headwear[accessory].id])
 
 
 func _build_name() -> void:
@@ -256,6 +268,9 @@ func _layout() -> void:
 	preview.size = card.size
 	nickname.position = Vector2(card.get_center().x - 166, 571)
 	nickname.size = Vector2(332, 50)
+	for i in 2:
+		style_buttons[i].position = Vector2(nickname.position.x + i * 284, 634)
+		style_buttons[i].size = Vector2(48, 44)
 	for i in heroes.size():
 		var b := heroes[i]
 		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 143 + 111 * floori(i / 3.0))
@@ -388,7 +403,7 @@ func _draw_world(h: Dictionary) -> void:
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 36, 430, 35), Color("0a121ef5"))
 	_text(
-		"Level %d   ·   %s   ·   %s" % [starting_level, c.starter_prop, c.armor_type],
+		"Level %d   ·   %s   ·   %s" % [starting_level, c.starter_prop, c.starter_armor],
 		top.x,
 		card.end.y - 12,
 		432,
@@ -396,17 +411,20 @@ func _draw_world(h: Dictionary) -> void:
 		GOLD,
 		true
 	)
-	_text("Drag to turn", top.x, top.y + 21, 432, 14, DIM)
-	_text("H E R O   N A M E", top.x, 561, 432, 15, GOLD, true)
 	_text(
 		h.homeland if _valid else _name_hint,
 		top.x,
-		655,
+		top.y + 22,
 		432,
-		18,
+		16,
 		DIM if _valid else Color("ffad92"),
 		true
 	)
+	_text("H E R O   N A M E", top.x, 561, 432, 15, GOLD, true)
+	for i in 2:
+		var box := _plate(style_buttons[i], false)
+		_text("‹" if i == 0 else "›", box.position.x, box.position.y + 30, 48, 29, GOLD, true)
+	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, 432, 16, MILK, true)
 
 
 func _draw_classes(h: Dictionary, c: Dictionary) -> void:
@@ -432,7 +450,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT
 		)
 		_text(
-			"%s    ·    %s" % [option.role, option.armor_type],
+			"%s    ·    %s" % [option.role, option.starter_armor],
 			p.x + 77,
 			p.y + 62,
 			box.size.x - 84,

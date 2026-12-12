@@ -61,6 +61,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)
+		set_headwear(info.get("headwear", ""))
 	body = rig.find_child("Beast", true, false)
 	phase = float(hash(actor_id) % 777)
 	goal = Vector3(info.x, 0, info.z)
@@ -94,6 +95,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	badge.no_depth_test = true
 	badge.position.y = anchor_height
+
+
+func set_headwear(style: String) -> void:
+	preload("res://headwear.gd").new().wear(rig, kind, style)
 
 
 func _coat(livery: String) -> void:
@@ -151,6 +156,8 @@ func _process(dt: float) -> void:
 		rig.position.z = hit * (0.63 if kind == "boss" else 0.38) - flinch * 0.27
 		rig.rotation.x = -flinch * 0.22
 	else:
+		bones.career = attire._title
+		bones.robed = attire._armor == "Cloth"
 		bones.animate(dt, motion, hit, gathering, attire.casting, attire.relics.hand.mesh != null)
 		attire.relics.animate(dt, phase, motion, hit, gathering)
 	rig.rotation.z = lerp_angle(rig.rotation.z, 1.42 if down else 0.0, 1.0 - exp(-dt * 7))

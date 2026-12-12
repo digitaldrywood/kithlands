@@ -7,7 +7,8 @@ import (
 )
 
 type classCard struct {
-	StarterProp string `json:"starter_prop"`
+	StarterArmor string `json:"starter_armor"`
+	StarterProp  string `json:"starter_prop"`
 
 	ArmorType   string `json:"armor_type"`
 	ID          string `json:"id"`
@@ -25,6 +26,10 @@ func (f *fieldSession) specialize(h fieldHero, path string) fieldHero {
 	}
 	for _, t := range f.heroes {
 		if t.Trait == path {
+			h.StarterArmor = t.StarterArmor
+			if h.StarterArmor == "" {
+				h.StarterArmor = t.ArmorType
+			}
 			h.StarterProp = t.StarterProp
 			h.ArmorType = t.ArmorType
 			h.Description = t.Description
@@ -42,6 +47,9 @@ func (f *fieldSession) initClasses() error {
 			return fmt.Errorf("invalid classes for %s", h.ID)
 		}
 		known[h.Trait] = true
+		if h.StarterArmor == "" {
+			h.StarterArmor = h.ArmorType
+		}
 		h.ClassID = h.Trait
 		if err := h.Passive.describe(); err != nil {
 			return err
@@ -51,7 +59,7 @@ func (f *fieldSession) initClasses() error {
 			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
 				return fmt.Errorf("invalid class %q for %s", path, h.ID)
 			}
-			h.Classes = append(h.Classes, classCard{t.StarterProp, t.ArmorType, path, t.Title, t.Signature, t.Role, t.Description})
+			h.Classes = append(h.Classes, classCard{t.StarterArmor, t.StarterProp, t.ArmorType, path, t.Title, t.Signature, t.Role, t.Description})
 		}
 		f.heroes[i] = h
 	}

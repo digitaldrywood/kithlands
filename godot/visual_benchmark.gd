@@ -95,7 +95,7 @@ func subject(kind: String, card: Dictionary, chapter := "", dye := "") -> void:
 		await view(kind, focus, eye)
 	if not enemy:
 		var equipment := []
-		for slot in ["body", "main_hand", "charm"]:
+		for slot in ["body", "main_hand", "charm", "wrists"]:
 			equipment.append(
 				{
 					"role": card.role,

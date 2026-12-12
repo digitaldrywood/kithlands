@@ -31,6 +31,10 @@ func TestFounderHTTP(t *testing.T) {
 		return v
 	}
 	v := post(`{"init":true}`)
+	if len(v.Headwear) == 0 {
+		t.Fatal("no headwear options")
+	}
+	choice := v.Headwear[0].ID
 	if len(v.World) == 0 || len(v.Roster) != 9 || v.CanSwap || v.Level != 1 || v.CanTrackEnemies || v.Trackable == nil || v.Party == nil || v.Skills == nil {
 		t.Fatal("incomplete creation frame")
 	}
@@ -39,7 +43,7 @@ func TestFounderHTTP(t *testing.T) {
 			t.Fatal(h.ID)
 		}
 	}
-	for _, a := range []string{"", "use:mint", "story:alden", "class:alden:chain", "create:nobody:chain", "create:alden:flame", "create:alden:chain:X", "create:alden:chain:--", "create:alden:chain:Test123", "create:alden:chain:LongLongLongName"} {
+	for _, a := range []string{"", "use:mint", "story:alden", "class:alden:chain", "create:kest:chain::unknown", "create:kest:chain::laurel:extra", "create:nobody:chain", "create:alden:flame", "create:alden:chain:X", "create:alden:chain:--", "create:alden:chain:Test123", "create:alden:chain:LongLongLongName"} {
 		v = post(`{"action":"` + a + `"}`)
 		if !v.Creating || v.Level != 1 || len(v.Party) != 0 || len(v.Skills) != 0 || v.Gold != 0 || v.XP != 0 || len(v.Inventory) != 0 {
 			t.Fatal("bypassed creation", a)
@@ -48,8 +52,8 @@ func TestFounderHTTP(t *testing.T) {
 			t.Fatal("unexpected save", err)
 		}
 	}
-	v = post(`{"action":"create:kest:chain:Wren-Ash"}`)
-	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies {
+	v = post(`{"action":"create:kest:chain:Wren-Ash:` + choice + `"}`)
+	if len(v.World) == 0 || v.Creating || v.Story.ID != "kest" || v.Story.Description == "" || v.Level != 1 || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || !v.CanTrackEnemies || v.Party[0].Headwear != choice {
 		t.Fatal("missing origin", v.Message, v.Party)
 	}
 	h, err = g.fieldHandler(fieldShared, path)
@@ -57,7 +61,7 @@ func TestFounderHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	v = post(`{"action":"create:alden:cleave"}`)
-	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available {
+	if v.Story.ID != "kest" || len(v.Party) != 1 || v.Party[0].Name != "Wren-Ash" || v.Roster[0].Available || v.Party[0].Headwear != choice {
 		t.Fatal("recreated existing save")
 	}
 }

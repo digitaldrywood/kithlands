@@ -13,12 +13,12 @@ func (f *fieldSession) checkArmor() error {
 		}
 	}
 	for _, h := range f.heroes {
-		if !slices.Contains(types, h.ArmorType) {
+		if !slices.Contains(types, h.StarterArmor) || slices.Index(types, h.StarterArmor) > slices.Index(types, h.ArmorType) {
 			return fmt.Errorf("unknown armor proficiency for %s", h.ID)
 		}
 	}
 	for _, g := range f.economy.Equipment {
-		if g.Slot == "body" && !slices.Contains(types, g.ArmorType) {
+		if isArmorSlot(g.Slot) && !slices.Contains(types, g.ArmorType) {
 			return fmt.Errorf("missing armor type for %s", g.ID)
 		}
 	}
@@ -31,7 +31,7 @@ func (f *fieldSession) requirement(g fieldItem) string {
 		if h.Role != g.Role {
 			continue
 		}
-		if g.Slot == "body" {
+		if isArmorSlot(g.Slot) {
 			types := f.economy.ArmorTypes
 			rank := slices.Index(types, g.ArmorType)
 			if rank < 0 || rank > slices.Index(types, h.ArmorType) {
@@ -45,7 +45,7 @@ func (f *fieldSession) requirement(g fieldItem) string {
 
 func (f *fieldSession) stowArmor() {
 	for i, g := range f.Equipment {
-		if g.Equipped && g.Slot == "body" && f.requirement(g) != "" {
+		if g.Equipped && isArmorSlot(g.Slot) && f.requirement(g) != "" {
 			f.Equipment[i].Equipped = false
 			f.dirty = true
 		}
@@ -56,7 +56,7 @@ func (f *fieldSession) stowArmor() {
 // Match their original template without rolling a new quality or modifier.
 func (f *fieldSession) restoreArmor() error {
 	for i, g := range f.Equipment {
-		if g.Slot != "body" {
+		if !isArmorSlot(g.Slot) {
 			continue
 		}
 		if g.ArmorType == "" {
@@ -78,3 +78,5 @@ func (f *fieldSession) restoreArmor() error {
 	}
 	return nil
 }
+
+func isArmorSlot(slot string) bool { return slot == "body" || slot == "wrists" }

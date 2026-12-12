@@ -3,6 +3,25 @@ extends Skeleton3D
 ## attire. Bone attachments supply the evaluated rigid-part transforms, while
 ## boots use two-point skinning around the ankle so the sole can remain flat.
 const SIDES := ["L", "R"]
+var career := "":
+	set(value):
+		if career != value:
+			career = value
+			_style = _stance_for(value)
+
+var robed := false:
+	set(value):
+		if robed == value:
+			return
+		robed = value
+		for leg in _legs:
+			leg.upper_mesh.visible = not value
+			if value and not leg.short_boot:
+				leg.short_boot = _ankle_boot(leg.full_boot)
+			leg.shoe.mesh = leg.short_boot if value else leg.full_boot
+
+var _style := Stance.new()
+var _last_hit := 0.0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
 var _links: Array[BoneAttachment3D] = []
@@ -22,6 +41,103 @@ var _run := 0.0
 var _direction := Vector3.BACK
 var _swimmer := false
 var _moved := false
+
+
+## Pitch, yaw and roll are radians, in the skeleton's local axes. The poses
+## blend over the existing gait and never affect attack timing or movement.
+class Stance:
+	var cadence := 1.0
+	var stance := Vector3.ZERO
+	var effort := Vector3(0.22, -0.52, 0)
+	# Each arm triple is shoulder pitch, elbow pitch and outward spread.
+	var lead := Vector3.ZERO
+	var free := Vector3.ZERO
+	var strike := Vector3(-1.61, -0.21, 0.22)
+	var gesture := Vector3(-0.34, -0.21, 0.22)
+	var arc := 0.0
+
+
+static func _stance_for(title: String) -> Stance:
+	var pose := Stance.new()
+	match title:
+		"Mill Warden":
+			pose.cadence = .94
+			pose.stance = Vector3(.018, -.13, 0)
+			pose.free = Vector3(-.19, -.57, .05)
+			pose.lead = Vector3(.06, -.22, .03)
+			pose.gesture = Vector3(.26, -.53, .26)
+			pose.arc = .46
+		"Pine Hunter":
+			pose.cadence = 1.12
+			pose.stance = Vector3(.08, -.22, .03)
+			pose.lead = Vector3(-.09, -.16, .04)
+			pose.free = Vector3(.13, -.47, .02)
+			pose.effort = Vector3(.014, -.63, .026)
+			pose.strike = Vector3(-1.27, .07, -.08)
+			pose.gesture = Vector3(-.13, -1.65, .31)
+			pose.arc = -.36
+		"Springkeeper":
+			pose.stance = Vector3(-.042, .11, -.034)
+			pose.lead = Vector3(.07, -.33, .05)
+			pose.free = Vector3(-.21, -.44, .2)
+			pose.effort = Vector3(-.066, .13, -.065)
+			pose.strike = Vector3(-1.19, -.28, .34)
+			pose.gesture = Vector3(-1.09, -.24, .68)
+			pose.arc = -.26
+		"Ember Mage":
+			pose.stance = Vector3(.018, .18, -.032)
+			pose.lead = Vector3(.15, -.59, .05)
+			pose.free = Vector3(-.12, -.42, .21)
+			pose.effort = Vector3(.14, .39, -.1)
+			pose.strike = Vector3(-1.74, -.24, .15)
+			pose.gesture = Vector3(-1.36, .08, .13)
+			pose.arc = .38
+		"Stonebreaker":
+			pose.cadence = .87
+			pose.stance = Vector3(.095, .05, -.042)
+			pose.lead = Vector3(.25, -.62, .1)
+			pose.free = Vector3(-.17, -.25, .17)
+			pose.effort = Vector3(.36, -.24, .19)
+			pose.strike = Vector3(-1.89, .02, .12)
+			pose.gesture = Vector3(-.54, -.24, .54)
+			pose.arc = -.53
+		"Field Alchemist":
+			pose.cadence = 1.09
+			pose.stance = Vector3(.067, .12, .036)
+			pose.lead = Vector3(.13, -1.02, -.045)
+			pose.free = Vector3(-.17, -.43, .18)
+			pose.effort = Vector3(.11, -.48, .13)
+			pose.strike = Vector3(-1.11, -.34, .03)
+			pose.gesture = Vector3(.14, -.23, .74)
+			pose.arc = .51
+		"Frostblade":
+			pose.cadence = 1.16
+			pose.stance = Vector3(.145, -.25, -.04)
+			pose.lead = Vector3(.18, -.13, .06)
+			pose.free = Vector3(-.24, -.37, .09)
+			pose.effort = Vector3(.31, -.74, -.08)
+			pose.strike = Vector3(-1.81, .13, -.05)
+			pose.gesture = Vector3(.69, -.12, .28)
+			pose.arc = .71
+		"Fen Druid":
+			pose.cadence = .91
+			pose.stance = Vector3(.05, -.095, .02)
+			pose.lead = Vector3(-.24, -.21, .14)
+			pose.free = Vector3(.08, -.33, .14)
+			pose.effort = Vector3(.17, .35, .17)
+			pose.strike = Vector3(-.69, -.47, .66)
+			pose.gesture = Vector3(-1.4, -.08, .31)
+			pose.arc = -.62
+		"Dusk Knight":
+			pose.cadence = .89
+			pose.stance = Vector3(.082, .19, .03)
+			pose.lead = Vector3(-.18, -.32, .065)
+			pose.free = Vector3(.09, -.26, .14)
+			pose.effort = Vector3(.16, -.83, .12)
+			pose.strike = Vector3(-1.36, -.31, .38)
+			pose.gesture = Vector3(-.56, -.53, .19)
+			pose.arc = .74
+	return pose
 
 
 func setup(rig: Node3D) -> void:
@@ -123,6 +239,10 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 	boot.hide()
 	_legs.append(
 		{
+			"upper_mesh": thigh,
+			"shoe": limb,
+			"full_boot": skin_mesh,
+			"short_boot": null,
 			"hip": thigh.position,
 			"upper": boot.position,
 			"lower": ankle,
@@ -133,6 +253,22 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 			"anchor": Vector3.ZERO
 		}
 	)
+
+
+# Shorten the upper shaft under a full-length robe. Keep the ankle weights,
+# sole and original mesh intact for the next wardrobe change.
+func _ankle_boot(full: ArrayMesh) -> ArrayMesh:
+	var boot := ArrayMesh.new()
+	var top := full.get_aabb().position.y + .128
+	for i in full.get_surface_count():
+		var surface := full.surface_get_arrays(i)
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		for j in vertices.size():
+			vertices[j].y = minf(vertices[j].y, top)
+		surface[Mesh.ARRAY_VERTEX] = vertices
+		boot.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+		boot.surface_set_material(i, full.surface_get_material(i))
+	return boot
 
 
 func recoil(strength := 1.0) -> void:
@@ -166,7 +302,7 @@ func _pace(dt: float, motion: float) -> void:
 		_direction = _velocity.normalized()
 	_run = smoothstep(1.7, 4.2, speed)
 	_contact = lerpf(0.5, 0.27, _run)
-	_stride = lerpf(0.54, 0.71, _run) / _contact
+	_stride = lerpf(0.54, 0.71, _run) / (_contact * _style.cadence)
 	_phase = fposmod(_phase + minf(delta.length() / _stride, 0.23), 1.0)
 
 
@@ -176,6 +312,11 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	var rise := sin(swing * PI)
 	var reach := (0.5 - minf(t / _contact, 1.0) + smoothstep(0.0, 1.0, swing)) * _contact * _stride
 	var p := Vector3(leg.hip.x, 0.114, 0.018) + _direction * reach * _move
+	# Stagger the planted feet to support the torso turn; the IK still
+	# anchors the stance foot at speed and places both soles on the ground.
+	var side := -1.0 if index == 0 else 1.0
+	p.z -= side * _style.stance.y * (1.0 - _move) * .42
+	p.x += side * (1.0 - _move) * .035
 	p.y += rise * rise * (0.154 + 0.171 * _run) * _move
 	if t < _contact and _moved and _move > 0.67:
 		if not leg.fixed:
@@ -218,35 +359,45 @@ func animate(
 	_pace(dt, motion)
 	_work = lerpf(_work, 1.0 if gathering else 0.0, 1.0 - exp(-dt * 13))
 	_hurt = move_toward(_hurt, 0.0, dt * 3.35)
-	var breath := sin(_time * 2.47) + 0.12 * sin(_time * 4.94)
+	var pulse := _time * 2.47 * _style.cadence
+	var breath := sin(pulse) + 0.12 * sin(2.0 * pulse)
 	var rest := (1.0 - _move) * (1.0 - _work) * (1.0 - hit)
 	var shift := sin(_time * 1.11) * rest
 	var beat := TAU * (_phase - _contact * 0.5)
 	var stride := sin(beat) * _move
 	var sway := cos(beat) * _move
 	var attack := 0.0 if gathering else hit
+	# Different arcs on extension and recovery. Both meet at peak effort.
+	var sweep := (1.0 if attack > _last_hit else -0.55) * attack * (1.0 - attack) * 4
+	_last_hit = attack
+	var poise := (1.0 - _work) * (1.0 - attack) * (1.0 - _move * .52)
+	var posture := _style.stance * poise + _style.effort * attack
+	posture.y += sweep * _style.arc * .31
 	var reach := hit * _work
 	var flinch := sin(_hurt * PI * 0.77)
 	var lean := (
 		_move * (0.069 + _run * 0.115)
-		+ attack * 0.22
+		+ posture.x
 		+ _work * 0.57
 		+ reach * 0.24
 		- flinch * 0.31
 		+ breath * 0.018
 	)
-	var twist := stride * 0.14 - attack * (0.18 if magic else 0.52) + reach * 0.21 + flinch * 0.17
-	var roll := -0.048 * sway + flinch * 0.14 + shift * 0.023
+	var twist := stride * 0.14 + posture.y + reach * 0.21 + flinch * 0.17
+	var roll := posture.z - 0.048 * sway + flinch * 0.14 + shift * 0.023
 	var drop := (
-		0.032
+		0.012
 		+ _move * (0.051 + 0.055 * cos(beat * 2))
 		+ 0.19 * _work
 		+ reach * 0.07
-		+ attack * 0.067
+		+ attack * clampf(.036 + posture.x * .15, .01, .10)
+		+ poise * maxf(0.0, _style.stance.x) * .38
 		+ flinch * 0.096
 	)
 	var offset := Vector3(
-		-0.051 * sway + 0.019 * shift, -drop, attack * 0.159 - _work * 0.104 - flinch * 0.122
+		-0.051 * sway + 0.019 * shift,
+		-drop,
+		attack * clampf(posture.x * .72, -.04, .19) - _work * 0.104 - flinch * 0.122
 	)
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
@@ -299,23 +450,28 @@ func animate(
 	)
 	for side in SIDES:
 		var sign_side := 1.0 if side == "R" else -1.0
-		var punching := 1.0 if side == "R" or magic else 0.21
-		var arm := (
-			stride * sign_side * 0.58
-			- attack * punching * 1.61
-			- _work * 1.01
-			- reach * 0.34
-			+ flinch * 0.43
-		)
-		var spread := 0.079 + attack * (0.51 if magic else 0.22) + flinch * 0.31
+		var lead: bool = side == "R"
+		var ready := _style.lead if lead else _style.free
+		var action := _style.strike if lead else _style.gesture
+		var pose := ready * poise + action * attack
+		if magic and career.is_empty():
+			pose += Vector3(-1.27 if not lead else 0.0, -.21, .29) * attack
+		var arm := stride * sign_side * 0.58 + pose.x - _work * 1.01 - reach * 0.34 + flinch * 0.43
+		var spread := -.08 + pose.z + flinch * 0.31
 		# Soften the loaded arm's arc and let the free one counterbalance.
 		if side == "R" and carrying:
 			arm -= stride * sign_side * 0.34
-			spread += 0.078
+			spread += .035
 		arm += breath * 0.027 + shift * sign_side * 0.026
-		var elbow := -0.23 - 0.47 * _move - 0.19 * reach - attack * (0.42 if magic else 0.21)
+		var elbow := -0.23 - 0.47 * _move * (1.0 - attack) - 0.19 * reach + pose.y
+		var rotation := -sign_side * reach * 0.24
+		if lead:
+			rotation += _style.arc * sweep
+			elbow -= absf(sweep) * .29
+		else:
+			rotation -= _style.arc * sweep * .34
 		if _swimmer:
 			spread += 0.27 + _move * (0.47 + 0.29 * sin(_time * 4.36))
 			arm += 0.31 * cos(_time * 4.36) * _move
-		_rotation("Glove" + side, Vector3(arm, -sign_side * reach * 0.24, -sign_side * spread))
+		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, 0))

@@ -10,7 +10,8 @@ import (
 )
 
 type fieldHero struct {
-	StarterProp string `json:"starter_prop"`
+	StarterArmor string `json:"starter_armor"`
+	StarterProp  string `json:"starter_prop"`
 
 	ArmorType    string       `json:"armor_type"`
 	Paths        []string     `json:"paths,omitempty"`
@@ -42,16 +43,31 @@ type homeTeam struct {
 	Cooldowns map[string]float64
 }
 type fieldRoster struct {
-	Founder      string            `json:"founder,omitempty"`
-	FounderName  string            `json:"founder_name,omitempty"`
-	ClassChoices map[string]string `json:"class_choices,omitempty"`
-	Lineup       [3]string
-	Unlocked     map[string]bool
-	Home         *homeTeam
+	FounderHeadwear string            `json:"founder_headwear,omitempty"`
+	Founder         string            `json:"founder,omitempty"`
+	FounderName     string            `json:"founder_name,omitempty"`
+	ClassChoices    map[string]string `json:"class_choices,omitempty"`
+	Lineup          [3]string
+	Unlocked        map[string]bool
+	Home            *homeTeam
 }
 
 func (f *fieldSession) initRoster(dir string) error {
-	b, err := os.ReadFile(filepath.Join(dir, "field_roster.json"))
+	b, err := os.ReadFile(filepath.Join(dir, "field_headwear.json"))
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &f.headwear); err != nil {
+		return err
+	}
+	seenLooks := map[string]bool{}
+	for _, o := range f.headwear {
+		if o.ID == "" || o.Name == "" || seenLooks[o.ID] {
+			return errors.New("invalid headwear option")
+		}
+		seenLooks[o.ID] = true
+	}
+	b, err = os.ReadFile(filepath.Join(dir, "field_roster.json"))
 	if err != nil {
 		return err
 	}
@@ -109,10 +125,11 @@ func (f *fieldSession) loadRoster(r *fieldRoster, n int) error {
 	if err := f.validateChoices(r.ClassChoices); err != nil {
 		return err
 	}
-	if r.Founder != "" && (!r.Unlocked[r.Founder] || f.hero(r.Founder).ID == "" || r.Lineup[0] == "") || !validFounderName(r.FounderName) {
+	if r.Founder != "" && (!r.Unlocked[r.Founder] || f.hero(r.Founder).ID == "" || r.Lineup[0] == "") || !validFounderName(r.FounderName) || !f.validHeadwear(r.FounderHeadwear) {
 		return errors.New("invalid founder")
 	}
 	f.Founder, f.FounderName = r.Founder, r.FounderName
+	f.FounderHeadwear = r.FounderHeadwear
 	f.ClassChoices = r.ClassChoices
 	if r.Unlocked == nil {
 		r.Unlocked = map[string]bool{}
@@ -312,9 +329,13 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	}
 	for i := range v.Party {
 		v.Party[i].HeroID = f.Lineup[i]
+		if f.Lineup[i] == f.Founder {
+			v.Party[i].Headwear = f.FounderHeadwear
+		}
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title
 		v.Party[i].StarterProp = h.StarterProp
+		v.Party[i].StarterArmor = h.StarterArmor
 		v.Party[i].ArmorType = h.ArmorType
 	}
 }

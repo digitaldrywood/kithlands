@@ -19,7 +19,7 @@ func TestFieldClassChoices(t *testing.T) {
 					t.Fatal("could not start")
 				}
 				v := f.frame(false)
-				if v.Level != 1 || option.StarterProp == "" || v.Party[0].StarterProp != option.StarterProp || v.Party[0].ArmorType != option.ArmorType {
+				if v.Level != 1 || v.Party[0].StarterArmor != option.StarterArmor || option.StarterProp == "" || v.Party[0].StarterProp != option.StarterProp || v.Party[0].ArmorType != option.ArmorType {
 					t.Fatal("level or starter appearance differs from class card", v.Level, option, v.Party[0])
 				}
 				if v.Party[0].Role != option.Role || v.Party[0].ClassName != option.Title || v.Party[0].HeroID != h.ID {

@@ -105,12 +105,14 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
-	HeroID      string `json:"hero_id"`
-	Power       int    `json:"power"`
-	Armor       int    `json:"armor"`
-	StarterProp string `json:"starter_prop"`
-	ArmorType   string `json:"armor_type"`
-	ClassName   string `json:"class_name"`
+	Headwear     string `json:"headwear,omitempty"`
+	HeroID       string `json:"hero_id"`
+	Power        int    `json:"power"`
+	Armor        int    `json:"armor"`
+	StarterArmor string `json:"starter_armor"`
+	StarterProp  string `json:"starter_prop"`
+	ArmorType    string `json:"armor_type"`
+	ClassName    string `json:"class_name"`
 	point
 	unit
 	ID      string `json:"id"`
@@ -155,11 +157,12 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	Creating        bool       `json:"creating"`
-	CanTrackEnemies bool       `json:"can_track_enemies"`
-	Trackable       []string   `json:"trackable"`
-	Frontier        rescueView `json:"frontier"`
-	NextLevelXP     int        `json:"next_level_xp"`
+	Headwear        []headwearOption `json:"headwear,omitempty"`
+	Creating        bool             `json:"creating"`
+	CanTrackEnemies bool             `json:"can_track_enemies"`
+	Trackable       []string         `json:"trackable"`
+	Frontier        rescueView       `json:"frontier"`
+	NextLevelXP     int              `json:"next_level_xp"`
 	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`
@@ -237,6 +240,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	headwear     []headwearOption
 	creating     bool
 	rescue       rescuePlan
 	contractBook []contractDef

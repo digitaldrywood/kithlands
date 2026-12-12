@@ -22,6 +22,7 @@ var hand := MeshInstance3D.new()
 var charm := MeshInstance3D.new()
 var caster := false
 var _swing := 0.0
+var _prop := ""
 
 
 static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
@@ -64,6 +65,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 	var prop: String = (
 		IN_HAND.get(role, "") if equipped.has("main_hand") else equipped.get("prop", "")
 	)
+	_prop = prop
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null
@@ -77,7 +79,27 @@ func animate(dt: float, phase: float, moving: float, hit: float, working: bool) 
 		hand.visible = not working
 		var angle := (0.31 if caster else 0.82) + 0.18 * moving
 		var tilt := 0.42 if caster else 0.93
-		hand.rotation = Vector3(angle + hit * tilt, 0.16, -0.31 if caster else -0.49)
+		var rest := Vector3(angle, .16, -.31 if caster else -.49)
+		var peak := rest + Vector3(tilt, 0, 0)
+		match _prop:
+			"Longbow":
+				rest = Vector3(.62, .06, -.53)
+				peak = Vector3(1.48, .46, -.08)
+			"Tideflask":
+				rest = Vector3(1.08, .1, -.11)
+				peak = Vector3(1.72, .18, -.16)
+			"Icebrand":
+				rest = Vector3(.83, .15, -.71)
+				peak = Vector3(2.94, .15, -.26)
+			"Nightfall":
+				peak = Vector3(2.44, -.12, -.74)
+			"Craghammer":
+				rest = Vector3(.96, .33, -.56)
+				peak = Vector3(2.62, .11, -.27)
+			"Linden", "Starfall", "Briarhook":
+				rest.x += .32
+				peak.x += .93
+		hand.rotation = rest.lerp(peak, hit)
 	if charm.visible:
 		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
 		charm.rotation.z = sin(phase * 9.0) * _swing * .19

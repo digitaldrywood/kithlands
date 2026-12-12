@@ -23,6 +23,15 @@ func (f *fieldSession) startField() (*fieldSession, error) {
 	return f, nil
 }
 
+type headwearOption struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func (f *fieldSession) validHeadwear(id string) bool {
+	return id == "" || slices.ContainsFunc(f.headwear, func(o headwearOption) bool { return o.ID == id })
+}
+
 var founderNamePattern = regexp.MustCompile("^[A-Za-z]+(-[A-Za-z]+)*$")
 
 func validFounderName(name string) bool {
@@ -35,7 +44,11 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 	}
 	choice, ok := strings.CutPrefix(c.Action, "create:")
 	id, rest, _ := strings.Cut(choice, ":")
-	class, name, _ := strings.Cut(rest, ":")
+	class, details, _ := strings.Cut(rest, ":")
+	name, headwear, _ := strings.Cut(details, ":")
+	if !f.validHeadwear(headwear) {
+		return f.creationFrame(c.Init, "Choose an available headpiece.")
+	}
 	if !ok || !slices.Contains(f.hero(id).Paths, class) || f.story(id).ID == "" || !f.canSwap() {
 		return f.creationFrame(c.Init, "Choose a founder and one of their classes.")
 	}
@@ -43,7 +56,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 		return f.creationFrame(c.Init, "Use 2–14 letters with optional internal hyphens.")
 	}
 	roster := fieldRoster{
-		Founder: id, FounderName: name, Lineup: [3]string{id},
+		Founder: id, FounderName: name, FounderHeadwear: headwear, Lineup: [3]string{id},
 		Unlocked: map[string]bool{id: true}, ClassChoices: map[string]string{id: class},
 	}
 	if err := f.loadRoster(&roster, 1); err != nil {
@@ -61,7 +74,7 @@ func (f *fieldSession) creationStep(c fieldCommand) fieldFrame {
 
 func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 	v := fieldFrame{
-		Creating: true, Level: f.level(), Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
+		Headwear: f.headwear, Creating: true, Level: f.level(), Message: msg, Party: []fieldMember{}, Enemies: []fieldEnemy{}, Skills: []fieldSkill{},
 		Events: []fieldEvent{}, Boons: []string{}, Path: []point{}, Available: []string{}, Nearby: []fieldOption{}, Trackable: []string{},
 		marketView:   marketView{Surplus: []string{}, Inventory: []fieldItem{}, Shop: []fieldItem{}, Recipes: []fieldRecipe{}, Professions: []profession{}},
 		gardenView:   gardenView{Crops: []cropView{}, Seeds: []seedKind{}},
