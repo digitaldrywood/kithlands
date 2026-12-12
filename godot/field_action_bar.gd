@@ -1,0 +1,201 @@
+extends RefCounted
+## Draw only. The HUD owns input and the field snapshot supplies all readiness data.
+
+
+static func countdown(seconds: float) -> String:
+	var tenths := ceili(maxf(0., seconds) * 10.)
+	return "%.1f" % (tenths / 10.) if tenths < 100 else str(ceili(seconds))
+
+
+static func _cooldown(hud, r: Rect2, fraction: float, seconds: float) -> void:
+	preload("res://field_cooldown.gd").draw(hud.sheet, r, fraction, hud.GOLD)
+	var c := r.get_center()
+	hud.sheet.draw_circle(c, 17, Color("080e1ef2"))
+	hud.sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
+	hud._text(r, countdown(seconds), 17, Color.WHITE)
+
+
+static func _icon(hud, b: Button, id: String, locked: bool) -> void:
+	var r: Rect2 = b.get_rect()
+	var art: Texture2D = hud.ICONS.get(id, hud.ICONS.bag)
+	hud._box(r, hud.GOLD if b.is_hovered() else hud.BRASS, hud.INK, 5)
+	var tint := Color("85818d") if locked else Color.WHITE
+	hud.sheet.draw_texture_rect(art, r.grow(-3), false, tint)
+	if locked:
+		var c := r.get_center()
+		hud.sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, hud.LIGHT, 3, true)
+		hud._box(Rect2(c.x - 10, c.y - 2, 20, 14), hud.LIGHT, hud.INK, 2)
+		hud.sheet.draw_circle(c + Vector2(0, 4), 2, hud.GOLD)
+
+
+static func _keycap(hud, r: Rect2, key: String) -> void:
+	if hud.touch:
+		return
+	var badge := Rect2(r.position.x - 2, r.position.y - 4, 21, 21)
+	hud._box(badge, hud.BRASS, hud.INK, 3)
+	hud._text(badge, key, 15, hud.GOLD)
+
+
+static func tooltip(hud) -> void:
+	if hud.hovered < 0 or hud.hovered >= hud.skills.size() or hud.info.cast:
+		return
+	var s: Dictionary = hud.skills[hud.hovered]
+	var r: Rect2 = hud.hotkeys[hud.hovered].get_rect()
+	var compact: bool = hud.sheet.size.x < 1042
+	var edge := 12 if compact else 296
+	var x := clampf(r.get_center().x - 224, edge, hud.sheet.size.x - edge - 448)
+	var y := r.position.y - 184
+	if hud.sheet.size.x < 940:
+		y -= 174 + hud.options.size() * 49
+	var pane := Rect2(x, y, 448, 172)
+	var owner := int(s.owner)
+	var has_owner: bool = owner >= 0 and owner < hud.info.party.size()
+	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
+	hud._box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
+	var art: Texture2D = hud.ICONS.get(s.icon, hud.ICONS.bag)
+	hud.sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
+	var title: String = (
+		s.name if hud.touch else "%s    [%s]" % [s.name, hud.action_keys[hud.hovered]]
+	)
+	var width := 320 if has_owner else 367
+	hud._text(Rect2(x + 69, y + 6, width, 26), title, 18, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	hud._text(
+		Rect2(x + 69, y + 32, width, 23),
+		hud.GUIDE.source(s, hud.info),
+		14,
+		accent,
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+	if has_owner:
+		var member: Dictionary = hud.info.party[owner]
+		var face := Rect2(x + 394, y + 11, 40, 40)
+		hud.sheet.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
+		hud.sheet.draw_arc(face.get_center(), 20, 0, TAU, 32, accent, 1.6, true)
+	var description: PackedStringArray = hud._lines(s.description, 420, 14)
+	for i in 2:
+		hud._text(
+			Rect2(x + 13, y + (73 if description[1].is_empty() else 63) + i * 20, 422, 21),
+			description[i],
+			14,
+			hud.LIGHT,
+			HORIZONTAL_ALIGNMENT_LEFT
+		)
+	var details := PackedStringArray()
+	if s.cost > 0:
+		details.append("%d mana" % s.cost)
+	if s.cooldown > 0:
+		details.append("%.1fs cooldown" % s.cooldown)
+	if s.duration > 0:
+		details.append("%.1fs cast" % s.duration)
+	if s.get("range", 0) > 0:
+		details.append("%.1f m" % s.range)
+	hud._text(
+		Rect2(x + 13, y + 108, 422, 23),
+		"  ·  ".join(details),
+		14,
+		Color("a4d6ff"),
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+	hud.sheet.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), hud.BRASS, 1)
+	var hint: String = hud._requirement(s)
+	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
+	if s.remaining > hud.age:
+		hint += "   %ss" % countdown(s.remaining - hud.age)
+	var line := Rect2(x + 13, y + 139, 422, 26)
+	if (
+		has_owner
+		and s.cost > 0
+		and hud.font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= 293
+	):
+		line.size.x = 293
+		var mana := Rect2(x + 317, y + 144, 116, 16)
+		var actor: Dictionary = hud.info.party[owner]
+		hud._bar(mana, actor.mana, actor.max_mana, Color("2766a4"))
+		hud._text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, hud.LIGHT)
+	hud._text(line, hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
+	# Group commands retain their key positions during a handoff.
+	var i := int(skill.get("owner", -1))
+	if hud.info.party.size() < 2 or i < 0 or i >= hud.info.party.size():
+		return
+	if skill.id in ["potion", "retreat"]:
+		return
+	var hero: Dictionary = hud.info.party[i]
+	var radius := minf(12.0, r.size.x * 0.19)
+	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
+	var edge: Color = hud.GOLD if i == hud.info.leader else hud.BRASS
+	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
+	hud.sheet.draw_circle(tip, radius + 2, hud.INK)
+	hud.sheet.draw_texture_rect(hud.portrait(hero.get("hero_id", ""), hud.CRESTS[i]), bounds, false)
+	hud.sheet.draw_arc(tip, radius, 0, TAU, 24, edge, 1.5, true)
+	if i == hud.info.leader:
+		hud.sheet.draw_line(
+			r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), hud.GOLD, 2
+		)
+
+
+static func draw(hud) -> void:
+	var rail: Rect2 = hud.pack.get_rect().expand(Vector2(hud.bar_start, hud.pack.position.y)).grow(
+		6
+	)
+	rail.end.y = hud.sheet.size.y + 6
+	hud._box(rail, hud.BRASS, Color("0c111bf5"), 9)
+	if hud.sheet.size.x >= 1340:
+		hud._scrolls(rail, 42)
+
+	for i in mini(hud.skills.size(), hud.hotkeys.size()):
+		var b: Button = hud.hotkeys[i]
+		if not b.visible:
+			continue
+		var s: Dictionary = hud.skills[i]
+		_icon(hud, b, s.icon, s.locked and s.remaining <= hud.age)
+		var r: Rect2 = b.get_rect()
+		var remaining := maxf(0, s.remaining - hud.age)
+		if remaining > 0 and s.cooldown > 0:
+			var period: float = s.recovery if s.get("recovering", false) else s.cooldown
+			_cooldown(hud, r.grow(-3), clampf(remaining / period, 0, 1), remaining)
+		_keycap(hud, r, hud.action_keys[i])
+		_caster(hud, r, s)
+		# Keep a gutter between full-length hud.skills even with ten slots visible.
+		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
+		if r.position.x > hud.bar_start + 1:
+			var edge := Vector2(r.position.x - 3, r.end.y + 8)
+			hud.sheet.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
+		var window: float = float(s.get("link_time", 0.0)) - hud.age
+		if window > 0:
+			hud.GUIDE.link_badge(hud, r, s.link_name)
+			hud._text(
+				Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
+				"%.1fs" % window,
+				15,
+				Color("83ebd5")
+			)
+		elif s.get("approach"):
+			hud.GUIDE.approach(hud, r, s.approach)
+		if hud.glow > 0 and i in hud.gains:
+			hud.sheet.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
+		var name: String = s.short_name if s.get("short_name", "") else s.name
+		var pt := 15
+		while (
+			pt > 10
+			and hud.font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
+		):
+			pt -= 1
+		hud._text(
+			caption, name, pt, Color("c5b9ab") if s.locked else (hud.GOLD if i == 8 else hud.LIGHT)
+		)
+	_icon(hud, hud.pack, "bag", false)
+	_keycap(hud, hud.pack.get_rect(), "B")
+	hud._text(
+		Rect2(
+			hud.pack.position.x - 4,
+			hud.pack.position.y + hud.pack.size.y + 2,
+			hud.pack.size.x + 8,
+			23
+		),
+		"%d g" % hud.info.gold,
+		14,
+		hud.GOLD
+	)

@@ -8,9 +8,9 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	assert(HUD.countdown(7.01) == "7.1")
-	assert(HUD.countdown(0.001) == "0.1")
-	assert(HUD.countdown(12.5) == "13")
+	assert(HUD.BAR.countdown(7.01) == "7.1")
+	assert(HUD.BAR.countdown(0.001) == "0.1")
+	assert(HUD.BAR.countdown(12.5) == "13")
 	var hud := HUD.new()
 	root.add_child(hud)
 	hud.ordered.connect(func(id): orders.append(id))

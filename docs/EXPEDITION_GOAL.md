@@ -337,7 +337,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Enemies
 - [ ] Music and environmental sound
 - [x] Quest themes
-- [ ] Regional crafting specializations
+- [x] [Regional crafting specializations](proofs/expedition-techniques/README.md)
 
 Develop substantial, explorable regions containing:
 
@@ -520,7 +520,7 @@ Improve:
 - [ ] Character creation
 - [ ] Main menu
 - [ ] HUD
-- [ ] Action bars
+- [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames
 - [x] [Target frames](proofs/expedition-targets/README.md)
 - [ ] Inventory

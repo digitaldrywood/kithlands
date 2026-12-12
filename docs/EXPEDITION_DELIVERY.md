@@ -2,6 +2,8 @@
 
 ## December 12 target and action bar update
 
+[Try the updated rehearsal at camp](http://127.0.0.1:19721/). This isolated level-six trio has Auto enabled. It uses client/tmp/target-practice-rynGSbWt and leaves the original panel and all campaign saves alone.
+
 For the [creature portraits and elite crown](proofs/expedition-targets/README.md), [action cards](proofs/expedition-actions/README.md), [regional farms](proofs/expedition-farms/README.md) and [camp loading changes](proofs/expedition-join/README.md), use the newest [browser launchers](../client/tmp/Kithlands-Browser-L0fHted5) or [Mac app](../client/tmp/expedition-19719/Kithlands.app). The already running previews below keep their earlier renderer until the next launch. The new launchers do not take over a running game.
 
 The three Brotli startup files total 32,769,650 bytes at stage 19718. Additional packs load by region and party. Stage 19719 occupies 171 MiB and passed local signature verification. The app completed the isolated founder tour with FIELD_FOUNDER=1 and FIELD_PROOF set. Inspected creation, opening, selected target and combat in client/tmp/polish-1797104332052-*.png. This was a desktop QA save.

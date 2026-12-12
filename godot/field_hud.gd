@@ -81,6 +81,7 @@ const CRESTS := [
 ]
 const RELICS := preload("res://field_relics.gd")
 const PARTY_FRAME := preload("res://party_frame.gd")
+const BAR := preload("res://field_action_bar.gd")
 const FOCUS := preload("res://battle_focus.gd")
 const CAMEO := preload("res://cameo.gd")
 const PORTRAITS := {
@@ -725,40 +726,6 @@ func _pursue() -> void:
 		ordered.emit("engage:" + foe.id)
 
 
-static func countdown(seconds: float) -> String:
-	var tenths := ceili(maxf(0., seconds) * 10.)
-	return "%.1f" % (tenths / 10.) if tenths < 100 else str(ceili(seconds))
-
-
-func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
-	preload("res://field_cooldown.gd").draw(sheet, r, fraction, GOLD)
-	var c := r.get_center()
-	sheet.draw_circle(c, 17, Color("080e1ef2"))
-	sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, GOLD, 2.0, true)
-	_text(r, countdown(seconds), 17, Color.WHITE)
-
-
-func _icon(b: Button, id: String, locked: bool) -> void:
-	var r := b.get_rect()
-	var art: Texture2D = ICONS.get(id, ICONS.bag)
-	_box(r, GOLD if b.is_hovered() else BRASS, INK, 5)
-	var tint := Color("85818d") if locked else Color.WHITE
-	sheet.draw_texture_rect(art, r.grow(-3), false, tint)
-	if locked:
-		var c := r.get_center()
-		sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, LIGHT, 3, true)
-		_box(Rect2(c.x - 10, c.y - 2, 20, 14), LIGHT, INK, 2)
-		sheet.draw_circle(c + Vector2(0, 4), 2, GOLD)
-
-
-func _keycap(r: Rect2, key: String) -> void:
-	if touch:
-		return
-	var badge := Rect2(r.position.x - 2, r.position.y - 4, 21, 21)
-	_box(badge, BRASS, INK, 3)
-	_text(badge, key, 15, GOLD)
-
-
 func _lines(text: String, width: float, pt: int) -> PackedStringArray:
 	var rest := ""
 	while (
@@ -769,139 +736,6 @@ func _lines(text: String, width: float, pt: int) -> PackedStringArray:
 		rest = text.substr(split) + rest
 		text = text.left(split)
 	return PackedStringArray([text, rest.strip_edges()])
-
-
-func _tooltip() -> void:
-	if hovered < 0 or hovered >= skills.size() or info.cast:
-		return
-	var s: Dictionary = skills[hovered]
-	var r := hotkeys[hovered].get_rect()
-	var compact := sheet.size.x < 1042
-	var edge := 12 if compact else 296
-	var x := clampf(r.get_center().x - 224, edge, sheet.size.x - edge - 448)
-	var y := r.position.y - 184
-	if sheet.size.x < 940:
-		y -= 174 + options.size() * 49
-	var pane := Rect2(x, y, 448, 172)
-	var owner := int(s.owner)
-	var has_owner: bool = owner >= 0 and owner < info.party.size()
-	var accent: Color = ACCENTS[owner] if has_owner else GOLD
-	_box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
-	var art: Texture2D = ICONS.get(s.icon, ICONS.bag)
-	sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
-	var title: String = s.name if touch else "%s    [%s]" % [s.name, action_keys[hovered]]
-	var width := 320 if has_owner else 367
-	_text(Rect2(x + 69, y + 6, width, 26), title, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	_text(Rect2(x + 69, y + 32, width, 23), GUIDE.source(s, info), 14, accent, HORIZONTAL_ALIGNMENT_LEFT)
-	if has_owner:
-		var member: Dictionary = info.party[owner]
-		var face := Rect2(x + 394, y + 11, 40, 40)
-		sheet.draw_texture_rect(portrait(member.hero_id, CRESTS[owner]), face, false)
-		sheet.draw_arc(face.get_center(), 20, 0, TAU, 32, accent, 1.6, true)
-	var description := _lines(s.description, 420, 14)
-	for i in 2:
-		_text(
-			Rect2(x + 13, y + (73 if description[1].is_empty() else 63) + i * 20, 422, 21),
-			description[i], 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT
-		)
-	var details := PackedStringArray()
-	if s.cost > 0:
-		details.append("%d mana" % s.cost)
-	if s.cooldown > 0:
-		details.append("%.1fs cooldown" % s.cooldown)
-	if s.duration > 0:
-		details.append("%.1fs cast" % s.duration)
-	if s.get("range", 0) > 0:
-		details.append("%.1f m" % s.range)
-	_text(Rect2(x + 13, y + 108, 422, 23), "  ·  ".join(details), 14, Color("a4d6ff"), HORIZONTAL_ALIGNMENT_LEFT)
-	sheet.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), BRASS, 1)
-	var hint := _requirement(s)
-	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
-	if s.remaining > age:
-		hint += "   %ss" % countdown(s.remaining - age)
-	var line := Rect2(x + 13, y + 139, 422, 26)
-	if has_owner and s.cost > 0 and font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= 293:
-		line.size.x = 293
-		var mana := Rect2(x + 317, y + 144, 116, 16)
-		var actor: Dictionary = info.party[owner]
-		_bar(mana, actor.mana, actor.max_mana, Color("2766a4"))
-		_text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, LIGHT)
-	_text(line, hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
-
-
-func _caster(r: Rect2, skill: Dictionary) -> void:
-	# Group commands retain their key positions during a handoff.
-	var i := int(skill.get("owner", -1))
-	if info.party.size() < 2 or i < 0 or i >= info.party.size():
-		return
-	if skill.id in ["potion", "retreat"]:
-		return
-	var hero: Dictionary = info.party[i]
-	var radius := minf(12.0, r.size.x * 0.19)
-	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
-	var edge := GOLD if i == info.leader else BRASS
-	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
-	sheet.draw_circle(tip, radius + 2, INK)
-	sheet.draw_texture_rect(portrait(hero.get("hero_id", ""), CRESTS[i]), bounds, false)
-	sheet.draw_arc(tip, radius, 0, TAU, 24, edge, 1.5, true)
-	if i == info.leader:
-		sheet.draw_line(r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), GOLD, 2)
-
-
-func _hotbar() -> void:
-	var rail := pack.get_rect().expand(Vector2(bar_start, pack.position.y)).grow(6)
-	rail.end.y = sheet.size.y + 6
-	_box(rail, BRASS, Color("0c111bf5"), 9)
-	if sheet.size.x >= 1340:
-		_scrolls(rail, 42)
-
-	for i in mini(skills.size(), hotkeys.size()):
-		var b := hotkeys[i]
-		if not b.visible:
-			continue
-		var s: Dictionary = skills[i]
-		_icon(b, s.icon, s.locked and s.remaining <= age)
-		var r := b.get_rect()
-		var remaining := maxf(0, s.remaining - age)
-		if remaining > 0 and s.cooldown > 0:
-			var period: float = s.recovery if s.get("recovering", false) else s.cooldown
-			_cooldown(r.grow(-3), clampf(remaining / period, 0, 1), remaining)
-		_keycap(r, action_keys[i])
-		_caster(r, s)
-		# Keep a gutter between full-length skills even with ten slots visible.
-		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
-		if r.position.x > bar_start + 1:
-			var edge := Vector2(r.position.x - 3, r.end.y + 8)
-			sheet.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
-		var window := float(s.get("link_time", 0.0)) - age
-		if window > 0:
-			GUIDE.link_badge(self, r, s.link_name)
-			_text(
-				Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
-				"%.1fs" % window,
-				15,
-				Color("83ebd5")
-			)
-		elif s.get("approach"):
-			GUIDE.approach(self, r, s.approach)
-		if glow > 0 and i in gains:
-			sheet.draw_rect(r.grow(1), GOLD, false, 2 + sin(glow * 10))
-		var name: String = s.short_name if s.get("short_name", "") else s.name
-		var pt := 15
-		while (
-			pt > 10
-			and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
-		):
-			pt -= 1
-		_text(caption, name, pt, Color("c5b9ab") if s.locked else (GOLD if i == 8 else LIGHT))
-	_icon(pack, "bag", false)
-	_keycap(pack.get_rect(), "B")
-	_text(
-		Rect2(pack.position.x - 4, pack.position.y + pack.size.y + 2, pack.size.x + 8, 23),
-		"%d g" % info.gold,
-		14,
-		GOLD
-	)
 
 
 func _draw_stick() -> void:
@@ -1121,7 +955,7 @@ func _paint() -> void:
 		_draw_stick()
 	for i in options.size():
 		_prompt(i)
-	_hotbar()
+	BAR.draw(self)
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
@@ -1131,4 +965,4 @@ func _paint() -> void:
 	preload("res://amber_court.gd").guide(self, w)
 	if reward_left > 0 and hovered < 0:
 		_reward()
-	_tooltip()
+	BAR.tooltip(self)

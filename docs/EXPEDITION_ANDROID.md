@@ -31,12 +31,15 @@ Close the emulator or press Ctrl+C to end the session. The launcher removes the 
 
 ## December 12 package verification
 
+The action card build passed Android APK v3 debug signature verification. Its ZIP index includes the imported creature portrait texture, battle focus, field HUD, homeland farms and field skeleton. It predates the subsequent action bar code extraction. The build does not establish touch behavior or performance on hardware.
+
 These local files are debug clients for disposable QA, excluded from Git.
 No emulator, tablet, player save or host session was opened for these
 packaging checks.
 
 | Godot client revision | File under `client/tmp/` | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
+| Target portraits, action cards and regional farms | `expedition-android-Y70JKgRL/field.apk` | 88,290,630 | `67c8dd50990143ce4fdff29503b50d1d408d2ca53fa3d958bab0e81bc0d07ddc` |
 | `2ddee8d4` sleeves and vault bats | `expedition-android-e2WO81nw/field.apk` | 87,822,310 | `e63c74cd8bfa04e210182dcc5ec96724202af70749ed3bde23eecb418474517c` |
 | `bf7bf03d` restored icon | `expedition-android-1lkEhumD/field.apk` | 87,781,140 | `c869edbe6a7ebe41afff8b45759def3fa701308035ac2504bf14c2312cc2f207` |
 | `bf7bf03d` original packaging | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
