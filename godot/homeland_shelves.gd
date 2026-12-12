@@ -12,6 +12,8 @@ static func build(
 	shore: PackedVector2Array,
 	houses: Array[Vector2]
 ) -> void:
+	if id in ["alden", "mira"]:
+		preload("res://homeland_borders.gd").new(id).dress(region, id, chapter, shore)
 	if id == "fenn":
 		preload("res://reef_current.gd").new("fenn").release(region, chapter)
 	var rng := RandomNumberGenerator.new()
