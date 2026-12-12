@@ -302,10 +302,14 @@ class Part:
             n,
         )
 
-    def thread(self, c, points, r, n=6):
+    def thread(self, c, points, r, n=6, *, whisker=False):
         # A parallel-transport frame prevents twisting where a braid turns.
         pts = list(map(V, points))
-        fiber = c in self.strands and isinstance(r, list) and max(r) > 0.0035
+        # Fine beard hair shares the longitudinal UVs and dye of longer
+        # locks, while retaining a round cross section at the jaw.
+        fiber = whisker or (
+            c in self.strands and isinstance(r, list) and max(r) > 0.0035
+        )
         phase = 0.0
         start = len(self.faces)
         prev = None
@@ -318,7 +322,7 @@ class Part:
             v = direction.cross(u).normalized()
             u = v.cross(direction)
             w = r[j] if isinstance(r, list) else r
-            if fiber:
+            if fiber and not whisker:
                 # Flatten and twist each tuft around its own transported axis.
                 curl = 0.63 * sin(pts[0].x * 43 + pts[0].z * 23) * j / (len(pts) - 1)
                 across = u * cos(curl) + v * sin(curl)
@@ -625,6 +629,7 @@ def trim_beard(h, y0, face, rng):
             vec,
             [0.00013, 0.0021, 0.0028, 0.0023, 0.00014],
             4,
+            whisker=True,
         )
     for i in range(94):
         u = rng.uniform(-0.94, 0.94)
@@ -638,6 +643,7 @@ def trim_beard(h, y0, face, rng):
             ],
             [0.00012, 0.00067, 0.00013],
             4,
+            whisker=True,
         )
     # Each side of the moustache curls into the cheek instead of floating
     # above the upper lip. Leave a narrow part below the philtrum.
@@ -662,6 +668,7 @@ def trim_beard(h, y0, face, rng):
                 [face(side * x, y, d) for x, y, d in coords],
                 [0.00013, 0.00072, 0.0016, 0.00172, 0.0021, 0.00191, 0.00161, 0.00015],
                 5,
+                whisker=True,
             )
 
 
@@ -764,16 +771,31 @@ def crown(h, y, fire):
         for side in [-1, 1]:
             for i in range(18):
                 a = side * (0.81 + 2.34 * i / 17)
+                flick = sin(2.34 * i + side)
+                angle = a + 0.057 * flick
                 u, v = sin(a), cos(a)
                 h.thread(
                     rng.choice([hair, "492922", "60402c"]),
                     [
                         (0.059 * u, y + 0.226, 0.077 * v),
                         (0.094 * u, y + 0.173, 0.102 * v),
-                        (0.1 * u, y + 0.137, 0.097 * v - 0.025),
-                        (0.092 * u, y + 0.09 + 0.059 * v, 0.071 * v - 0.058),
+                        (
+                            0.101 * sin(angle),
+                            y + 0.137 + 0.01 * flick,
+                            0.099 * cos(angle) - 0.025,
+                        ),
+                        (
+                            0.096 * sin(angle),
+                            y + 0.108 + 0.034 * v + 0.011 * flick,
+                            0.086 * cos(angle) - 0.047,
+                        ),
+                        (
+                            0.089 * sin(angle + 0.056 * side),
+                            y + 0.085 + 0.049 * v + 0.013 * flick,
+                            0.071 * cos(angle) - 0.057,
+                        ),
                     ],
-                    [0.014, 0.018, 0.012, 0.001],
+                    [0.014, 0.018, 0.014, 0.009, 0.00042],
                     6,
                 )
         # Part the crown over the right temple, sweep one side across the
@@ -815,13 +837,19 @@ def crown(h, y, fire):
                     - 0.015 * t
                     - 0.016 * exp(-37 * t)
                 )
+                # Break up the occipital edge as the larger locks taper
+                # into the back layers. A straight cut read as a ledge.
+                nape = t**8
+                Y -= nape * (0.053 + 0.019 * sin(i * 2.47) + 0.013 * cos(17 * v))
+                Z += nape * (0.008 + 0.007 * sin(i * 1.57))
+                X += nape * 0.012 * sin(11 * v)
                 pts.append((X, Y, Z))
                 w = (
                     0.0032
                     + 0.0088 * sin(t * pi) ** 0.56
                     + 0.0015 * exp(-(((t - 0.074) / 0.07) ** 2))
                 )
-                widths.append(w)
+                widths.append(w * (1.0 - 0.86 * nape))
                 ridge.append((X, Y + w * sin(a), Z + w * cos(a)))
             h.thread(
                 rng.choice([hair, "49291e", hair, "42251a", "492922"]), pts, widths, 6
@@ -859,6 +887,7 @@ def crown(h, y, fire):
                 ],
                 [0.0008, 0.0025, 0.0019, 0.0001],
                 5,
+                whisker=True,
             )
         # The small curls above the ears turn towards the nape, grazing
         # the broad side sections and interrupting their parallel ridges.

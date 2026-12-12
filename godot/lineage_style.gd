@@ -45,9 +45,12 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 		var mat := origin.surface_get_material(i)
 		var surface := origin.surface_get_arrays(i)
 		var skin := mat.resource_name.ends_with("skin") or mat.resource_name.ends_with("Obsidian")
+		# Strand UVs also mark the beard, moustache and flyaway hair below
+		# the hairline. Only the upper locks are swept back by a hairstyle.
+		var fibers := mat.resource_name.ends_with("locks")
 		var crest := (
 			mat.resource_name.ends_with("cloth")
-			or mat.resource_name.ends_with("locks")
+			or fibers
 			or mat.resource_name.ends_with("Shadow leaf")
 			or mat.resource_name.ends_with("kest1")
 			or mat.resource_name.ends_with("Fan coral")
@@ -79,7 +82,7 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 				continue
 			if skin:
 				colors[j] *= SKIN[tone]
-			elif locks and dye > 0:
+			elif dye > 0 and (locks or fibers or (crest and kind == "brin" and height > -.026)):
 				var value := clampf(.5 + colors[j].get_luminance(), .4, 1.35)
 				colors[j] = Color(HAIR[dye]).srgb_to_linear() * value
 				colors[j].a = 1

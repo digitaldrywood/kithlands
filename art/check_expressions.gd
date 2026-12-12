@@ -23,6 +23,12 @@ func run() -> void:
 				quit(1)
 				return
 			count += 1
+	for hero in ["alden", "brin"]:
+		if not _test_beard(hero):
+			push_error("Beard dye or clasp changed incorrectly for " + hero)
+			quit(1)
+			return
+	print("Verified beards and clasps on Alden and Brin")
 	print("Verified blinks, gaze, brows, resting hands, gestures and grips on %d heads." % count)
 	quit()
 
@@ -77,3 +83,30 @@ func _test_rig(id: String, code: String) -> bool:
 	valid = valid and hand.get_blend_shape_value(0) < .01 and hand.get_blend_shape_value(1) < .01
 	model.free()
 	return valid
+
+
+# A silver dye must reach the chin and preserve the original metal fittings.
+func _test_beard(id: String) -> bool:
+	var model := ACTOR.new()
+	root.add_child(model)
+	model.spawn({"hero_id": id, "id": "test", "x": 0., "z": 0., "appearance": "000040"}, false)
+	var head := model.rig.find_child("Cowl", true, false) as MeshInstance3D
+	var dyed := 0
+	var metal := 0
+	var valid := true
+	for i in head.mesh.get_surface_count():
+		var mat := head.mesh.surface_get_material(i)
+		var surface := head.mesh.surface_get_arrays(i)
+		var positions: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+		for j in positions.size():
+			var pos := positions[j]
+			var tint := colors[j]
+			if mat.resource_name.ends_with("steel"):
+				if tint.r > tint.b:
+					metal += 1
+			elif pos.y < .066 and pos.z > .07 and mat.resource_name.ends_with("locks"):
+				valid = valid and tint.b > tint.r
+				dyed += 1
+	model.free()
+	return valid and dyed > 1000 and metal > 40

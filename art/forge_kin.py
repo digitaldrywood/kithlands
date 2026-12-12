@@ -509,7 +509,7 @@ def haircap(h):
     def hairline(p, a, j):
         x, v, z = p
         # Sol's heavier skull extends farther into the horn sockets.
-        cover = 1.081 if k.name == "sol" else 1.0
+        cover = {"sol": 1.081, "brin": 1.045}.get(k.name, 1.0)
         return (
             x * k.dx * cover,
             y + (v - (1 - cos(a)) * 0.077 * (1 - j / 4)) * k.dy,
@@ -528,6 +528,19 @@ def haircap(h):
         28,
         hairline,
     )
+
+    if k.name == "brin":
+        # The undercut slopes down past the ear. Keep a second shallow
+        # layer conforming to the crown across the widest head presets.
+        h.loft(
+            k.hair,
+            [
+                (0, y + v * k.dy, z * k.dz, (w + 0.0022) * k.dx, (d + 0.0022) * k.dz)
+                for v, w, d, z in kit.skull
+                if v >= 0.175
+            ],
+            36,
+        )
 
 
 def elf(h, point):
@@ -815,6 +828,25 @@ def braids(h, point):
                 5,
                 2,
             )
+        # Short crowns sweep over the ear to cover the transition
+        # between the part and brushed-back side hair on the broad skull.
+        for j in range(8):
+            t = j / 7
+            z = 0.065 - 0.147 * t
+            fall = 0.009 * sin(2.7 * j)
+            h.sweep(
+                k.hair if j % 3 else k.strand,
+                [
+                    (s * 0.039, y + 0.243, z - 0.008),
+                    (s * (0.075 + 0.007 * cos(j)), y + 0.253 + fall, z + 0.012),
+                    (s * (0.103 + 0.004 * sin(j)), y + 0.218 + fall, z - 0.006),
+                    (s * 0.117, y + 0.168 + fall, z - 0.023),
+                    (s * 0.108, y + 0.122 + fall, z - 0.034),
+                ],
+                [0.001, 0.011, 0.013, 0.008, 0.00032],
+                6,
+                2,
+            )
         # Connect the sideburn to the cheek and underside of the beard.
         # Preserve a break behind the ear where the earring is exposed.
         for j in range(9):
@@ -920,10 +952,10 @@ def braids(h, point):
             [
                 (
                     x - 0.008,
-                    y + 0.179 + 0.01 * sin(i * 0.71) + 0.004 * sin(2.48 * i),
-                    0.11 - 0.00055 * i * i,
+                    y + 0.167 + 0.007 * sin(i * 0.71) + 0.004 * sin(2.48 * i),
+                    0.121 - 0.00055 * i * i,
                 ),
-                (x * 0.96 - 0.012 + 0.004 * cos(i), y + 0.236 + 0.005 * sin(i), 0.104),
+                (x * 0.96 - 0.012 + 0.004 * cos(i), y + 0.221 + 0.006 * sin(i), 0.115),
                 (x + 0.021, y + 0.292 - 0.0027 * abs(i) + 0.004 * sin(i * 2), 0.012),
                 (x + 0.009 * cos(i), y + 0.237 + 0.011 * sin(1.9 * i), -0.132),
                 (
