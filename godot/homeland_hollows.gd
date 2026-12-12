@@ -233,30 +233,153 @@ func _nest():
 
 
 func _shell():
-	# A fluted giant clam. The umbo and mantle shelter a nacre sphere.
-	for i in range(-7, 8):
-		var a := i * .157
-		var dir := Y.rotated(Z, a)
-		var foot := Y * .16
-		var tip := dir * (5. - .1 * absf(i)) - Z * .77
-		var other := dir.rotated(Z, .157) * (5. - .1 * absf(i + 1)) - Z * .77
-		if i < 7:
-			quad(foot, tip, other, foot, "638ba0" if i % 2 else "a7acbe")
-		beam(foot, tip, .06, "dcaea8", .17, 6)
-		beam(tip - dir * .27, tip + dir * .22, .23, "efd5ca", .15, 7)
-		beam(foot, X * 3.8 * sin(a) + Z * 1.46 * cos(a) + Y * .43, .075, "c78793", .26)
-	var core := Y * 1.97 + Z * .58
+	# The divers' old landing has collapsed into the bed. A mature bivalve
+	# grows through the gap, cupping the pearl on its lower mantle.
+	var limestone := ["2b4855", "426a70", "6b8581", "749a95"]
+	for i in range(-6, 7):
+		var foot := X * i * .73 + Z * rng.randf_range(-.45, .47)
+		var h := rng.randf_range(.32, .72)
+		crag(foot - Y * 3.36, Vector3(.74, h + 3.36, 1.11), limestone, 7, .8)
+	for i in range(-8, 8):
+		_flute(i)
+	_pearl(Y * 1.85 + Z * .49)
+	_landing(limestone)
+
+
+func _rib(angle: float, t: float, lower: bool) -> Vector3:
+	# Alternating raised pleats and recesses, with a scalloped outer lip.
+	var ridge := cos(TAU * angle)
+	var a := angle * .153
+	var flare := 4.68 - .65 * pow(absf(angle) / 8., 2.) + .11 * ridge
+	if lower:
+		return Vector3(
+			sin(a) * 3.51 * t,
+			.51 + t * t * (.54 + .09 * ridge),
+			-.19 + t * cos(a) * (2.19 + .079 * ridge)
+		)
+	return Vector3(
+		sin(a) * flare * t,
+		.54 + t * cos(a) * flare,
+		-.27 + t * (.13 * ridge - .86 * sin(PI * t) - .34)
+	)
+
+
+func _flute(i: int) -> void:
+	var pearl := ["517789", "60869b", "81a9b5", "aecac7", "e9c4aa"]
+	var coral := ["7e596a", "98657b", "bf8186", "d79592", "edc7b1"]
+	for lower in [false, true]:
+		var colors := coral if lower else pearl
+		for j in 5:
+			var inner := j * .2
+			var outer := inner + .2
+			for half in 2:
+				var a := i + half * .5
+				var u := _rib(a, inner, lower)
+				var v := _rib(a, outer, lower)
+				var w := _rib(a + .5, outer, lower)
+				var b := _rib(a + .5, inner, lower)
+				var color: String = colors[j] if half == 0 else colors[maxi(0, j - 1)]
+				# Craft is double sided. Wind each facet toward the nacre
+				# interior, facing up on the lower valve and out on the fan.
+				if lower:
+					quad(u, v, w, b, color)
+				elif j == 0:
+					quad(u, w, v, u, color)
+				else:
+					quad(u, b, w, v, color)
+				if j == 4:
+					beam(v, w, .061, PEARL, .053, 5)
+			if not lower:
+				beam(
+					_rib(i, inner, false),
+					_rib(i, outer, false),
+					.028 + .027 * inner,
+					"b8cec6",
+					.03 + .03 * outer,
+					4
+				)
+
+
+func _pearl(core: Vector3) -> void:
 	for i in range(-6, 6):
 		var a := i * PI / 12
-		var b := (i + 1) * PI / 12.
+		var b := (i + 1) * PI / 12
 		beam(
 			core + Y * sin(a),
 			core + Y * sin(b),
 			maxf(.011, cos(a)),
-			["afdbd8", "d0f1e0", PEARL][(i + 6) / 4],
+			["8dbabb", "b6d6ce", "f4e9db"][(i + 6) / 4],
 			maxf(.011, cos(b)),
 			16
 		)
+	for i in 14:
+		var a := i * TAU / 14.
+		var p := Y * .46 + Z * .49 + X.rotated(Y, a) * .72
+		beam(p, p + Y * .66 - X.rotated(Y, a) * .084, .16, "a85e77", .105, 6)
+
+
+func _landing(blocks: Array) -> void:
+	# Part of the east arcade is still standing. The west quay has slumped
+	# under its old tackle, leaving the divers' tarred catch bags hanging.
+	for x: float in [-5.04, 3.64, 6.04]:
+		var root := X * x - Z * 1.21
+		var h := 1.14 if x < 0 else 2.62
+		slab(root - Y * 1.36, Vector3(1.21, 3.76, 1.34), blocks[0])
+		for i in 2 if x < 0 else 5:
+			slab(
+				root + Y * (.84 + i * .39),
+				Vector3(.89, .374, .91),
+				blocks[(i + 1) % 3],
+				rng.randf_range(-.08, .08)
+			)
+		slab(root + Y * (h + .31), Vector3(1.24, .23, 1.23), blocks[3], .03 if x > 0 else .15)
+		beam(root + Y * h, root + Y * (h + .21), .64, blocks[1], .78, 8)
+		if x > 0:
+			for j in 4:
+				slab(
+					root + Y * (1.14 + j * .4) + Z * .478,
+					Vector3(.14, .17, .05),
+					BRONZE,
+					0.,
+					PI * .25
+				)
+	var spring := Vector3(4.84, 3.02, -1.21)
+	arch(spring, 1.18, .53, 1.02, blocks, 13)
+	arch(spring + Z * .51, 1.18, .116, .16, ["88b8ac", "c1ab81"], 13)
+	slab(spring + Y * 1.41, Vector3(.33, .78, 1.21), "cda265")
+	# Broken upper course and a tide-worn ring for the diving rope.
+	for i in 4:
+		crag(
+			spring + X * (i - 1.5) * .51 + Y * (1.64 - .15 * absf(i - 1.5)),
+			Vector3(.31, .32, .41),
+			blocks,
+			6
+		)
+	beam(Vector3(4.84, 4.47, -1.22), Vector3(4.84, 4.47, .21), .089, BRONZE, .089)
+	rope(Vector3(4.84, 4.48, .18), Vector3(5.96, 1.51, -.73), .61, .038, ROPE)
+	var foot := Vector3(-4.86, .24, .48)
+	var pivot := foot + Y * 2.95 - X * .42
+	beam(foot - Y * 2.6, pivot, .178, TIMBER[0], .13)
+	beam(pivot - X * .42, pivot + X * 2.2 - Y * .35, .117, TIMBER[2], .093)
+	beam(foot + Y * 1.72 - X * .25, pivot + X * 1.29 - Y * .23, .086, TIMBER[1])
+	for i in 3:
+		beam(pivot - Y * (.18 + i * .112), pivot - Y * (.095 + i * .112), .175, ROPE, .17)
+	for i in 2:
+		var hook := pivot + X * (1.32 + i * .67) - Y * (.26 + i * .09)
+		var neck := hook - Y * (.64 + i * .38)
+		beam(hook, neck, .026, ROPE)
+		beam(neck, neck - Y * .26, .11, "89623c", .29)
+		beam(neck - Y * .26, neck - Y * .8, .29, "4f665d", .22)
+		beam(neck - Y * .8, neck - Y * .9, .22, "876346", .139)
+		for j in 4:
+			var seam := neck - Y * (.27 + j * .15)
+			beam(seam, seam - Y * .038, .308 - j * .019, ROPE, .302 - j * .019)
+		for j in 5:
+			var d := X.rotated(Y, j * TAU / 5.)
+			beam(neck - Y * .26 + d * .298, neck - Y * .83 + d * .225, .019, ROPE, .018, 4)
+	for i in 7:
+		var root := Vector3(-5.11 + i * .47, .07, 1.38)
+		slab(root, Vector3(.42, .29, .97), blocks[i % 3], -.15, .21 * sin(i))
 
 
 func _chasm():
