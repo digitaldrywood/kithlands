@@ -473,9 +473,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)
-			if f.tracks(site) {
-				frame.Trackable = append(frame.Trackable, site.ID)
-			}
+			f.surveySite(&frame, site)
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
 				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
 			}
@@ -503,5 +501,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
 	frame.fieldJournal = f.fieldJournal
+	f.surveyFilters(&frame)
 	return frame
 }

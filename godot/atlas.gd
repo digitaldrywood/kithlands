@@ -174,6 +174,7 @@ func unproject(p: Vector2) -> Vector2:
 func update_state(data: Dictionary) -> void:
 	frame = data
 	options.permission(data.get("can_track_enemies", false))
+	options.surveys(data)
 	var old := origin()
 	center = world_point(data.party[int(data.leader)])
 	story = {}

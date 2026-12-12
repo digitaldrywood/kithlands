@@ -98,34 +98,6 @@ func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 	return v
 }
 
-// The first manual harvest teaches the party to spot similar resources.
-// Specialists can also reveal them while active, before the first harvest.
-func (f *fieldSession) tracks(site fieldSite) bool {
-	if f.Home != nil || f.Contract != nil || f.Rescue.Active {
-		return false
-	}
-	trade := f.economy.Nodes[site.ID].Profession
-	if site.Kind == "plant" {
-		bed, ok := f.Beds[site.ID]
-		if !ok || bed.Due > f.Elapsed {
-			return false
-		}
-		trade = "Farming"
-	}
-	if trade == "" {
-		return false
-	}
-	if f.Trades[trade] > 0 || f.guildRank(trade) > 0 {
-		return true
-	}
-	for _, id := range f.Lineup[:f.Progress.Size] {
-		if f.hero(id).Passive.Profession == trade {
-			return true
-		}
-	}
-	return false
-}
-
 type appearanceOption struct {
 	Lineage map[string][]string `json:"lineage,omitempty"`
 	Label   string              `json:"label"`

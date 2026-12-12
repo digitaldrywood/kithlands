@@ -104,6 +104,7 @@ func _ready() -> void:
 	sky.layer = 3
 	sky.add_child(atlas)
 	atlas.destination.connect(navigate)
+	atlas.options.ordered.connect(order)
 	sky.add_child(notice)
 	notice.position = Vector2(30, 185)
 	notice.add_theme_constant_override("outline_size", 5)

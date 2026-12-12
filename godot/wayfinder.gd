@@ -113,9 +113,12 @@ func gathering(a) -> void:
 			continue
 		# Fixed search cells stay put as the observer moves.
 		var cell: Vector2 = (point / 12).floor() * 12 + Vector2(6, 6)
-		if visited.has(cell):
-			continue
-		visited[cell] = true
+		var symbol: String = a.frame.get("survey_icons", {}).get(site.id, "leaf")
+		if not visited.has(cell):
+			visited[cell] = []
+		if symbol not in visited[cell]:
+			visited[cell].append(symbol)
+	for cell: Vector2 in visited:
 		var at: Vector2 = a.project(cell)
 		var r: float = a.factor * 9
 		if a.expanded:
@@ -140,7 +143,11 @@ func gathering(a) -> void:
 			a.draw_circle(at, r * (1.0 - .19 * i), Color(MOSS, .07), true, -1, true)
 		for i in 14:
 			a.draw_arc(at, r, TAU * i / 14, TAU * (i + .58) / 14, 6, Color(MOSS, .87), 1.8, true)
-		icon(a, "leaf", emblem, 20)
+		var symbols: Array = visited[cell]
+		for i in symbols.size():
+			var marker := emblem + Vector2.RIGHT * (i - (symbols.size()-1)*0.5) * 18
+			a.draw_circle(marker, 10, INK, true, -1, true)
+			icon(a, symbols[i], marker, 19)
 
 
 func local(a) -> void:

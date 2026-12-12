@@ -170,13 +170,14 @@ type fieldOption struct {
 type fieldFrame struct {
 	Focus *focusReadout `json:"focus,omitempty"`
 	fieldJournal
-	Customization   []appearanceOption `json:"customization,omitempty"`
-	Headwear        []headwearOption   `json:"headwear,omitempty"`
-	Creating        bool               `json:"creating"`
-	CanTrackEnemies bool               `json:"can_track_enemies"`
-	Trackable       []string           `json:"trackable"`
-	Frontier        rescueView         `json:"frontier"`
-	NextLevelXP     int                `json:"next_level_xp"`
+	Customization []appearanceOption `json:"customization,omitempty"`
+	Headwear      []headwearOption   `json:"headwear,omitempty"`
+	Creating      bool               `json:"creating"`
+	surveyView
+	CanTrackEnemies bool       `json:"can_track_enemies"`
+	Trackable       []string   `json:"trackable"`
+	Frontier        rescueView `json:"frontier"`
+	NextLevelXP     int        `json:"next_level_xp"`
 	contractView
 	storyView
 	Roster  []fieldHero `json:"roster"`

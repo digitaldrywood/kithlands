@@ -1,7 +1,12 @@
 extends Control
 
 signal changed
+signal ordered(command: String)
 const TEXTURES := {
+	"crop": preload("res://items/crop.svg"),
+	"herb": preload("res://items/herb.svg"),
+	"fish": preload("res://items/fish.svg"),
+	"ore": preload("res://items/ore.svg"),
 	"rose": preload("res://compass/rose.svg"),
 	"claw": preload("res://compass/claw.svg"),
 	"tune": preload("res://compass/tune.svg"),
@@ -25,6 +30,9 @@ var opacity := 0.75
 var party := true
 var objective := true
 var gathering := false
+var trade_page := false
+var trades: Array = []
+var muted: Array = []
 var enemies := false
 var allowed := false
 var panel := Rect2()
@@ -43,16 +51,28 @@ func permission(access: bool) -> void:
 		queue_redraw()
 
 
+func surveys(frame: Dictionary) -> void:
+	var next: Array = frame.get("survey_filters", [])
+	var hidden: Array = frame.get("muted_trades", [])
+	var active: bool = frame.get("survey", false)
+	if trades != next or hidden != muted or gathering != active:
+		trades = next
+		muted = hidden
+		gathering = active
+		queue_redraw()
+
+
 func display() -> void:
+	trade_page = false
 	var parent := get_parent() as Control
 	var viewport := get_viewport_rect().size
 	position = -parent.position / parent.scale
 	var tall := viewport.y > viewport.x * 1.18
-	var zoom := 2.62 if tall else 1.0
+	var zoom := minf(2.62 if tall else 1.0, minf(viewport.x / 410, viewport.y / 494))
 	scale = Vector2.ONE * zoom / parent.scale
 	size = viewport / zoom
 	var anchor := (size - Vector2(392, 476)) * .5
-	if not parent.get("expanded") and not tall:
+	if not parent.get("expanded") and not tall and size.y > 600 and size.x > 660:
 		anchor = Vector2(size.x - 634, 107)
 	panel = Rect2(anchor.round(), Vector2(392, 476))
 	show()
@@ -76,6 +96,10 @@ func _gui_input(event: InputEvent) -> void:
 	for i in zones.size():
 		if not zones[i].has_point(event.position):
 			continue
+		if trade_page:
+			_trade_pressed(i)
+			queue_redraw()
+			break
 		match i:
 			0:
 				hide()
@@ -84,7 +108,7 @@ func _gui_input(event: InputEvent) -> void:
 			6:
 				objective = not objective
 			7:
-				gathering = not gathering
+				trade_page = true
 			8:
 				enemies = allowed and not enemies
 			9:
@@ -144,6 +168,9 @@ func _draw() -> void:
 	draw_rect(panel, INK)
 	draw_rect(panel, GOLD, false, 1.5)
 	draw_rect(panel.grow(-5), DIM, false)
+	if trade_page:
+		_filters()
+		return
 	_label(21, 40, "Compass settings", 22, GOLD)
 	zones.append(Rect2(panel.position + Vector2(326, 9), Vector2(56, 51)))
 	_label(326, 42, "×", 26, FONT, 56)
@@ -159,7 +186,7 @@ func _draw() -> void:
 			x, 122, ["Clear", "25%", "50%", "75%", "Solid"][i], 16, GOLD if selected else FONT, 68
 		)
 	_row(157, "quest", "Quest bearing", "Point to the tracked objective", objective)
-	_row(231, "leaf", "Gathering   ·   Known trades", "Search nearby shaded areas", gathering)
+	_row(231, "leaf", "Gathering filters   ›", "Choose which trades to track", gathering)
 	_row(
 		305,
 		"claw",
@@ -170,3 +197,35 @@ func _draw() -> void:
 	)
 	_row(379, "ally", "Party members", "Show companions on the map", party)
 	_label(0, 465, "Tracking applies to both maps", 13, MUTED, 392)
+
+
+func _trade_pressed(index: int) -> void:
+	if index == 0:
+		trade_page = false
+	elif index == 1:
+		ordered.emit("survey:all:" + ("off" if gathering else "on"))
+	else:
+		var trade: Dictionary = trades[index - 2]
+		if trade.learned:
+			ordered.emit("survey:" + trade.name + (":on" if trade.name in muted else ":off"))
+
+
+func _filters() -> void:
+	_label(22, 40, "Gathering filters", 22, GOLD)
+	zones.append(Rect2(panel.position + Vector2(290, 7), Vector2(92, 52)))
+	_label(290, 39, "‹ Back", 17, FONT, 92)
+	_row(64, "leaf", "Gathering overlay", "Show nearby search areas", gathering)
+	for i in trades.size():
+		var trade: Dictionary = trades[i]
+		var detail := "Harvest once to learn"
+		if trade.learned:
+			detail = "Show on both maps" if gathering else "Saved while overlay is off"
+		_row(
+			139 + 75 * i,
+			trade.icon,
+			trade.name,
+			detail,
+			trade.learned and trade.name not in muted,
+			not trade.learned
+		)
+	_label(0, 461, "Saved with this company", 14, MUTED, 392)
