@@ -57,9 +57,11 @@ if [[ "$mode" != mac && "$mode" != app ]]; then
   # Keep shadow casting. In WebGL the full surface can draw its own depth
   # pass, saving a second position and index buffer per imported mesh.
   sed -i '' 's@meshes/create_shadow_meshes=true@meshes/create_shadow_meshes=false@' "$out/game/assets/"*.glb.import
-  # Compress opaque detail textures in the staged copy. Leave channel-packed
-  # material data, UI, procedural normals and native textures lossless.
-  for surface in oak moraine geology; do
+  # WebP discards RGB wherever the caustic mask has zero alpha. Those
+  # channels hold independent rock fractures, stone and dune data. Basis
+  # retains the detail at comparable size (scripts/field_codec_probe.py).
+  sed -i '' -e 's@compress/mode=0@compress/mode=4@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/geology.png.import"
+  for surface in oak moraine; do
     sed -i '' -e 's@compress/mode=0@compress/mode=1@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/$surface.png.import"
   done
 fi

@@ -43,3 +43,13 @@ For benchmark PNGs append `-fenn.png`, `-fenn-clean.png`, `-rook.png` or `-rook-
 The [published Slopwater demo](https://games.tslop.org/slopwater/) uses Three.js r180, specialized seafloor materials, depth haze, light shafts and bloom. Kithlands uses original Godot shaders. The direct inspiration is how scattered light and sand highlight shape, with a separate dark rock response. No demo assets or source code are included.
 
 Use [Godot instancing guidance](https://docs.godotengine.org/en/stable/tutorials/performance/optimizing_3d_performance.html) for schools grouped by room, [renderer capabilities](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html) for the Forward+ and WebGL split and [texture import guidance](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html) for compression trials. The web export currently compresses opaque detail images and preserves packed data maps. Measure Basis Universal quality, transfer size and startup time before applying it to normal or mask channels.
+
+### Second pass
+
+- The nine-homeland tour captured arrivals and close views in `nine-1797090*` using normal story entry. Each camera reset and minimap projection check passed. A later model pass replaced the courier's angular pack with gussets, fastenings and rolled canvas. Inspect these revisions again in the integrated builds.
+- The guardian simulation on seed 7331 ran 438 encounters, six observed knockdowns, a defeat and 47 save cycles. The group recovered in Spread. See `fan-tactics-1797090759.log`. Three older fixtures lost fights. They now use normal party tactics and retained their assertions. The full suite passed in `verified-tactics-1797091040.log`. Repeat after section 17.
+- [Companion profiles](EXPEDITION_GOAL.md#17-live-party-control-and-companion-profiles) are now a release requirement. Keep player control responsive and check the impact on encounter difficulty.
+
+### Web texture experiment
+
+Run `python3 scripts/field_codec_probe.py` with Godot 4.7.2. Compare decoded RGBA against the original and measure the imported payload separately from GPU storage. Rock, sand, fissures and caustics are independent data channels. At quality 0.92, the lossy geology import measured 689,356 bytes with a peak error of 255 and PSNR 18.51 dB. Basis measured 675,782 bytes with peak error 94 and PSNR 31.99 dB. The native lossless version measured 1,635,952 bytes with zero error. Use Basis for this web mask. Retain the previous oak setting because Basis grew the asset from 633,380 to 679,588 bytes at similar fidelity. Moraine lost about 1 dB under Basis so remains unchanged. Recheck shader output after any import or engine change.
