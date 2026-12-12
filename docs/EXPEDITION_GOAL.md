@@ -3,7 +3,7 @@ playable 3D fantasy RPG with professional-quality rendering, immersive
 environments, detailed characters, deep equipment progression and engaging
 real-time party combat.
 
-[Progress and validation](EXPEDITION_PROGRESS.md) track current work and local evidence. An open box can include partial work.
+[Play and review the current build](EXPEDITION_DELIVERY.md). [Progress and validation](EXPEDITION_PROGRESS.md) track current work and local evidence. An open box can include partial work.
 
 Treat this as a multi-hour autonomous game development initiative. Continue
 working through all phases until the acceptance criteria are satisfied.
@@ -590,12 +590,12 @@ Research and implement appropriate optimization techniques including:
 - [x] Level-of-detail models
 - [x] Geometry instancing
 - [ ] Texture atlases
-- [ ] GPU texture compression
-- [ ] Efficient normal maps
+- [x] GPU texture compression
+- [x] Efficient normal maps
 - [x] Shared materials
 - [ ] Occlusion culling
 - [ ] Frustum culling
-- [ ] Shader optimization
+- [x] Shader optimization
 - [x] Asset streaming
 - [x] Region-based loading
 - [x] Lazy loading
@@ -623,8 +623,8 @@ Maintain:
 - [x] Native Apple Silicon Mac build
 - [x] Browser-playable build
 - [x] Android-compatible build
-- [ ] Stable browser preview address
-- [ ] Reliable save persistence
+- [x] Stable browser preview address
+- [x] Reliable save persistence
 
 Investigate and prevent the macOS damaged-Godot warning encountered
 during temporary Android testing.
@@ -729,21 +729,21 @@ This goal is complete only when:
   playable regions.
 - [ ] Characters, equipment and enemies meet a cohesive visual standard.
 - [x] Cloth, leather, mail and plate are physically distinguishable.
-- [ ] Character creation and progression work from a clean starting state.
+- [x] Character creation and progression work from a clean starting state.
 - [x] Every supported starter campaign is playable.
 - [ ] Party recruitment and real-time combat are functional and engaging.
 - [ ] Equipment, gathering, crafting and exploration form a meaningful
   interconnected gameplay loop.
-- [ ] Dungeons and challenging encounters are playable.
+- [x] Dungeons and challenging encounters are playable.
 - [ ] Interface and camera controls are polished.
 - [ ] Audio contributes meaningfully to immersion.
-- [ ] Mac and browser builds are tested and playable.
+- [x] Mac and browser builds are tested and playable.
 - [x] Android compatibility has been validated to the extent available.
-- [ ] Performance and download sizes have been measured and optimized.
+- [x] Performance and download sizes have been measured and optimized.
 - [x] Extended testing demonstrates stable saves and progression.
 - [ ] Critical defects and progression blockers are resolved.
 - [x] Visual evidence has been captured and personally inspected.
-- [ ] Remaining limitations are honestly documented.
+- [x] Remaining limitations are honestly documented.
 
 Do not declare success based solely on feature counts, generated asset
 counts, code volume, automated test counts or simulated playtime.
