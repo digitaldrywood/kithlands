@@ -93,3 +93,30 @@ out=$(mktemp -d "$PWD/client/tmp/eye-review-XXXXXXXX")
 STUDIO_MATRIX=expressions STUDIO_OUT="$out" godot --path godot --script "$PWD/art/fittings.gd" \
   --resolution 96x96 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
 ```
+
+## December 12 · Riverfolk and ceremonial headwear
+
+[Alden from four angles](proofs/expedition-faces/riverfolk.webp) shows the former model above the new one. The side part now curves around the temple, sideburns join the beard, and the rear locks taper at the neck. The model gained 146,220 bytes. The matching HUD portrait shrank by 392 bytes. The loose ends and upper wave still show angular edges under close inspection.
+
+The new bands use raised rims, tapered leaves and inset stones. Alden's band shifts forward to clear the fringe. Brin and Vara have extra clearance at the temples and Mira wears the band above her green diadem. See [front](proofs/expedition-faces/diadem-0.webp) and [side](proofs/expedition-faces/diadem-1.webp). Columns show bare, Dawn, Laurel and Wings. Rows show Alden, Brin, Fenn, Kest, Mira, Oren, Rook, Sol and Vara. These 72 Metal studies cover default hairstyles. Some feathers, braids and horns still hide sections of the band from the side. They do not cover every custom build or hairstyle.
+
+[Browser founder screen](proofs/expedition-faces/creator.webp) shows the close camera nearer eye level. Rotation arrows now render in front of the model. The first wide-shouldered figure obscured both controls in the previous close-up. Lighting and backdrop changes ramp in only as the camera approaches the head.
+
+Reproduce from a clean staging copy. Keep generated images outside the production portrait folder until reviewed. Copy only the selected model and matching portrait.
+
+```sh
+out=$(mktemp -d "$PWD/client/tmp/river-study-XXXXXXXX")
+FORGE_OUT="$out" /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -t 2 --python-exit-code 1 -P art/forge_heroes.py
+cp "$out/hero.glb" godot/assets/
+godot --headless --path godot --import
+STUDIO_FACES=1 STUDIO_OUT="$out/faces" godot --path godot --script "$PWD/art/studio.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+STUDIO_HEADWEAR=1 STUDIO_OUT="$out/fittings" godot --path godot --script "$PWD/art/expression_studies.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+godot --headless --path godot --script "$PWD/art/check_expressions.gd"
+for test in head tangent outfit_motion
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+FIELD_PORT=19762 bash scripts/expedition.command build
+node client/e2e/expedition-headwear.mjs 19762
+node client/e2e/expedition-headwear.mjs 19762 --touch
+```

@@ -1,6 +1,7 @@
 extends SceneTree
 ## From the repository root after import:
 ## STUDIO_OUT="$(mktemp -d)" godot --path godot --script "$PWD/art/expression_studies.gd"
+## Set STUDIO_HEADWEAR=1 for front and side comparisons with each accessory.
 ## These are the live character rigs in relaxed and casting poses. No player data is read.
 const ACTOR := preload("res://field_actor.gd")
 const CAMEO := preload("res://cameo.gd")
@@ -38,6 +39,10 @@ func run() -> void:
 			model.bones.animate(.016, 0., 0., false, false, true)
 		await process_frame
 		model.bones._apply()
+		if OS.get_environment("STUDIO_HEADWEAR") == "1":
+			await _headwear(model, hero, cowl, height, options[1])
+			model.free()
+			continue
 		for angle in ["front", "side", "hands", "cast"]:
 			model.rotation.y = -.28 if angle != "side" else -.99
 			var target := cowl.to_global(Vector3.UP * height)
@@ -56,6 +61,25 @@ func run() -> void:
 			await _capture(hero + "-" + angle)
 		model.free()
 	quit()
+
+
+func _headwear(model: Node3D, hero: String, cowl: Node3D, height: float, span: float) -> void:
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
+		"shared"
+	)
+	var styles: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared.path_join("field_headwear.json"))
+	)
+	styles.push_front({"id": ""})
+	camera.size = span * 1.22 * maxf(model.rig.scale.x, model.rig.scale.y)
+	for style in styles:
+		model.set_headwear(style.id)
+		for i in 2:
+			model.rotation.y = -.21 if i == 0 else -.99
+			var target := cowl.to_global(Vector3.UP * height)
+			camera.position = target + Vector3(0, .17, 4.5)
+			camera.look_at(target)
+			await _capture("%s-%d-%s" % [hero, i, style.id if style.id else "bare"])
 
 
 func _lights() -> void:

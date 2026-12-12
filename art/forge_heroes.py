@@ -593,11 +593,11 @@ def trim_beard(h, y0, face, rng):
         top = (
             0.041
             - 0.006 * exp(-(((r - 0.22) / 0.14) ** 2))
-            + 0.079 * r**2.23
+            + 0.085 * r**2.48
             + 0.0025 * sin(79 * u)
             + 0.0022 * cos(22 * u)
         )
-        base = 0.001 + 0.050 * r**3.01
+        base = 0.001 + 0.047 * r**3.01
         y = top * (1 - t) + base * t
         w, d, z = profile(skull, y)
         x = w * sin(angle)
@@ -606,7 +606,7 @@ def trim_beard(h, y0, face, rng):
         )
         return (
             x + depth * sin(angle),
-            y0 + y - 0.0038 * t * t,
+            y0 + y - (0.0068 + 0.0013 * sin(32 * u)) * t * t,
             z
             + (d + depth) * cos(angle)
             + (relief(x, y) + likeness.depth("alden", x, y)) * min(1.0, 2 * cos(angle)),
@@ -691,7 +691,19 @@ def crown(h, y, fire):
     # Hair cap follows the scalp with a higher hairline over the forehead.
     def dome(p, a, j):
         x, v, z = p
-        return (x, v - (1 - cos(a)) * (0.068 if fire else 0.057) * (1 - j / 5), z)
+        if fire:
+            return x, v - (1 - cos(a)) * 0.068 * (1 - j / 5), z
+        if j == 0:
+            # Recede above the temples, then sweep behind the ear. Extend
+            # the nape only as far as the shorter locks along the neck.
+            height = (
+                0.18 - 0.054 * (1 - cos(a))
+                + 0.016 * exp(-(((abs(sin(a)) - 0.62) / 0.23) ** 2)) * max(cos(a), 0)
+                + 0.0028 * sin(16 * a) + 0.0018 * cos(25 * a)
+            )
+            w, d, offset = profile(skull, height)
+            return (w + 0.001) * sin(a), y + height, offset + (d + 0.001) * cos(a)
+        return x, v - (1 - cos(a)) * 0.057 * (1 - j / 5), z
 
     h.loft(
         coal if fire else hair,
@@ -717,7 +729,7 @@ def crown(h, y, fire):
             [
                 (0, y + v, z, w + 0.0032, d + 0.0031)
                 for v, w, d, z in skull
-                if v >= 0.175
+                if v >= 0.20
             ],
             44,
         )
@@ -798,19 +810,19 @@ def crown(h, y, fire):
                         (0.078 * u, y + 0.211, 0.095 * v),
                         (0.094 * u, y + 0.173, 0.102 * v),
                         (
-                            0.101 * sin(angle),
+                            0.099 * sin(angle + side * 0.09),
                             y + 0.137 + 0.01 * flick,
                             0.099 * cos(angle) - 0.025,
                         ),
                         (
-                            0.096 * sin(angle),
-                            y + 0.108 + 0.034 * v + 0.011 * flick,
-                            0.086 * cos(angle) - 0.047,
+                            0.09 * sin(angle + side * 0.17),
+                            y + 0.123 + 0.024 * v + 0.009 * flick,
+                            0.077 * cos(angle) - 0.041,
                         ),
                         (
-                            0.089 * sin(angle + 0.056 * side),
-                            y + 0.091 + 0.042 * v + 0.008 * flick,
-                            0.061 * cos(angle) - 0.055,
+                            0.078 * sin(angle + 0.24 * side),
+                            y + 0.104 + 0.04 * v + 0.011 * flick,
+                            0.066 * cos(angle) - 0.043,
                         ),
                     ],
                     [0.011, 0.016, 0.015, 0.012, 0.006, 0.00042],
@@ -841,7 +853,7 @@ def crown(h, y, fire):
         for i in range(31):
             v = i / 30
             x = -0.091 + 0.177 * v
-            lean = 0.022 if v < 0.78 else -0.007
+            lean = 0.009 if v < 0.78 else -0.006
             lift = 0.011 * (1 - (2 * v - 1) ** 2) + rng.uniform(-0.0025, 0.003)
             pts = []
             widths = []
@@ -852,13 +864,13 @@ def crown(h, y, fire):
                 X = (
                     x
                     + lean * sin(pi * t * 1.27)
-                    + 0.004 * sin(11 * t + 14 * v)
+                    + 0.007 * sin(11 * t + 14 * v)
                     - (0.014 if v < 0.76 else -0.004) * (1 - t) ** 4
                 )
                 taper = sqrt(max(0.19, 1 - (X / 0.109) ** 2))
                 line = (
-                    0.165
-                    + 0.0038 * sin(i * 1.71)
+                    0.179
+                    + 0.0048 * sin(i * 1.71)
                     + 0.0017 * cos(i)
                     + 0.016 * exp(-(((v - 0.72) / 0.18) ** 2))
                     - 0.009 * exp(-(((v - 0.23) / 0.23) ** 2))
@@ -891,21 +903,6 @@ def crown(h, y, fire):
             h.thread(
                 rng.choice([hair, "49291e", hair, "42251a", "492922"]), pts, widths, 6
             )
-            # Break the fringe silhouette with graduated, swept hair tips.
-            if 0.09 < v < 0.84:
-                stray = [V(p) for p in pts[:5]]
-                stray[0].x -= 0.012
-                stray[0].y -= 0.006 + 0.006 * sin(i * 2.3)
-                stray[0].z += 0.008
-                stray[1] += V((-0.008, -0.009, 0.004))
-                stray[2] += V((-0.003, -0.006, 0.006))
-                h.thread(
-                    "49291e" if i % 3 else "613e29",
-                    stray,
-                    [0.00018, 0.0016, 0.0021, 0.0014, 0.00018],
-                    4,
-                    whisker=True,
-                )
             if i % 3 == 0:
                 wisp = []
                 for j, (X, Y, Z) in enumerate(ridge[:12]):
@@ -923,24 +920,90 @@ def crown(h, y, fire):
                     [0.00015 + 0.0022 * sin(pi * j / 11) ** 1.3 for j in range(12)],
                     4,
                 )
-        # A few softer strands leave the parting and brush the temple.
-        for i in range(10):
-            t = i / 9
-            x = -0.02 - 0.051 * t
-            end = 0.16 - 0.012 * t + 0.005 * sin(i * 1.7)
-            z = 0.116 - 0.035 * t * t
+        # Sideburns join the swept locks to the beard just in front of
+        # the ear. Follow skull rings through the hollow above the jaw.
+        for side in (-1, 1):
+            for i in range(10):
+                t = i / 9
+                tuft = []
+                for j, depth in enumerate([0.004, 0.007, 0.005, 0.003, 0.001]):
+                    v = 0.155 - 0.019 * j + 0.005 * sin(i)
+                    a = side * (1.12 + 0.24 * t + 0.034 * sin(1.7 * j + i))
+                    w, d, offset = profile(skull, v)
+                    tuft.append(((w + depth) * sin(a), y + v, offset + (d + depth) * cos(a)))
+                h.thread(
+                    "42251a" if i % 3 else "50342b",
+                    tuft,
+                    [0.002, 0.0045, 0.004, 0.0026, 0.0002],
+                    5,
+                )
+        # A side part with a high root, a bent forelock and a short
+        # counter-sweep. Taper a few loose ends over the temples. Keep
+        # the outer ridge inside the swept volume of the fitted headwear.
+        for i in range(18):
+            t = i / 17
+            wave = sin(1.83 * i)
+            end = 0.146 + 0.038 * t + 0.009 * wave
+            path = [
+                (0.046, y + 0.194 + 0.033 * t, 0.075 - 0.06 * t),
+                (0.037, y + 0.216 + 0.031 * t, 0.089 - 0.045 * t),
+                (0.014, y + 0.217 + 0.042 * t, 0.107 - 0.058 * t),
+                (-0.011, y + 0.204 + 0.05 * t + 0.003 * wave, 0.121 - 0.055 * t),
+                (-0.031 - 0.019 * t, y + 0.185 + 0.063 * t, 0.12 - 0.058 * t),
+                (-0.039 - 0.044 * t, y + 0.167 + 0.056 * t, 0.111 - 0.063 * t),
+                (-0.033 - 0.069 * t + 0.01 * wave, y + end, 0.104 - 0.080 * t),
+            ]
+            shade = [hair, "492922", "42251a", "50342b", hair][i % 5]
+            widths = [0.002, 0.009, 0.012, 0.012, 0.009, 0.005, 0.00025]
+            # Split the bends with a quadratic corner cut. Interpolate
+            # widths along the same path so the wave rolls over the brow.
+            curve, radii = [path[0]], [widths[0]]
+            for j, (left, right) in enumerate(itertools.pairwise(path)):
+                for blend in (0.25, 0.75):
+                    curve.append(V(left).lerp(V(right), blend))
+                    radii.append(widths[j] * (1 - blend) + widths[j + 1] * blend)
+            h.thread(shade, curve + [path[-1]], radii + [widths[-1]], 5)
+            if i % 3 == 0:
+                stray = [
+                    (x - 0.005 * wave, v - 0.004 + 0.008 * t,
+                     z + 0.006 - 0.002 * wave)
+                    for x, v, z in path
+                ]
+                h.thread(
+                    "593529", stray, [0.0002, 0.001, 0.0018, 0.002, 0.0016, 0.001, 0.0001],
+                    4, whisker=True,
+                )
+        for i in range(9):
+            t = i / 8
             h.thread(
-                hair if i % 3 else "492922",
+                "49291e" if i % 3 else "60402c",
                 [
-                    (x + 0.042, y + 0.219, z - 0.021),
-                    (x + 0.019, y + 0.196, z + 0.001),
-                    (x + 0.004, y + 0.175, z + 0.002),
-                    (x, y + end, z - 0.004),
+                    (0.04, y + 0.19 + 0.034 * t, 0.074 - 0.047 * t),
+                    (0.058, y + 0.206 + 0.036 * t, 0.088 - 0.049 * t),
+                    (0.075, y + 0.191 + 0.039 * t, 0.081 - 0.058 * t),
+                    (0.088 + 0.012 * t, y + 0.169 + 0.036 * t, 0.058 - 0.059 * t),
+                    (0.093 + 0.011 * t, y + 0.142 + 0.033 * t, 0.027 - 0.054 * t),
                 ],
-                [0.0008, 0.0025, 0.0019, 0.0001],
-                5,
-                whisker=True,
+                [0.002, 0.009, 0.01, 0.007, 0.0002],
+                6,
             )
+        # Short regrowth follows the receding hairline and breaks up the
+        # silhouette where the cap meets the forehead and ears.
+        for side in (-1, 1):
+            for j in range(28):
+                a = j * 0.048
+                height = (
+                    0.179 - 0.053 * (1 - cos(a))
+                    + 0.016 * exp(-(((sin(a) - 0.62) / 0.23) ** 2)) * cos(a)
+                    + 0.004 * sin(13 * a + side) + 0.002 * sin(39 * a)
+                )
+                lock = []
+                for k, extra in enumerate([0.0008, 0.004, 0.009, 0.006]):
+                    b = side * (a + 0.033 * k)
+                    v = height + k * 0.012
+                    w, d, offset = profile(skull, v)
+                    lock.append(((w + extra) * sin(b), y + v, offset + (d + extra) * cos(b)))
+                h.thread("49291e" if j % 3 else "60402c", lock, [0.0001, 0.0019, 0.003, 0.0003], 4, whisker=True)
         # The small curls above the ears turn towards the nape, grazing
         # the broad side sections and interrupting their parallel ridges.
         for s in (-1, 1):

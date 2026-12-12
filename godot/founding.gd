@@ -30,6 +30,7 @@ var height := 3.19
 var _head: MeshInstance3D
 var portrait_span := .78
 var zoom := 1.0
+var studio_ambient := 0.0
 var preview := TextureRect.new()
 var arrival := Button.new()
 var crop := Control.new()
@@ -87,6 +88,7 @@ func _ready() -> void:
 	for i in 3:
 		classes.append(_button(_specialize.bind(i)))
 	STAGE.setup(self, figures, camera)
+	studio_ambient = camera.environment.ambient_light_energy
 	panel.add_child(crop)
 	crop.clip_contents = true
 	crop.add_child(preview)
@@ -110,6 +112,7 @@ func _ready() -> void:
 	for direction in [-1, 1]:
 		var control := _button(_spin.bind(direction))
 		control.tooltip_text = "Turn left" if direction < 0 else "Turn right"
+		control.draw.connect(_draw_turn.bind(control, direction > 0))
 		turns.append(control)
 	for i in 6:
 		for step in [-1, 1]:
@@ -217,12 +220,19 @@ func _toggle_zoom() -> void:
 	_zoom((5. if editing else 2.4) if zoom < 1.4 else 1.0)
 
 
+func _camera_offset() -> Vector3:
+	# Move down to eye level for customization, preserving the wide view of the plinth.
+	return Vector3(0., lerpf(1.22, .23, smoothstep(1.8, 4., zoom)), 7.)
+
+
 func _zoom(value: float) -> void:
 	zoom = clampf(value, 1., 5.)
 	camera.size = maxf(portrait_span, height / zoom * lerpf(.91, 1., smoothstep(1., 1.8, zoom)))
 	var target := _focus()
-	camera.position = target + Vector3(0, 1.22, 7)
+	camera.position = target + _camera_offset()
 	camera.look_at(target)
+	var close := smoothstep(1.8, 4., zoom)
+	camera.environment.ambient_light_energy = studio_ambient * (1. + .36 * close)
 	panel.queue_redraw()
 
 
@@ -256,7 +266,7 @@ func _process(dt: float) -> void:
 	if actor and visible:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
 		if zoom > 1.:
-			var goal := _focus() + Vector3(0, 1.22, 7)
+			var goal := _focus() + _camera_offset()
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
 		if begin.disabled and Time.get_ticks_msec() >= _ready_after:
 			begin.disabled = false
@@ -495,13 +505,27 @@ func _diamond(center: Vector2, s: float, c: Color) -> void:
 	)
 
 
-func _chevron(box: Rect2, forward: bool) -> void:
+# The preview is a child of the panel. Draw over the actor so a broad
+# shoulder or a raised prop cannot conceal a working rotation button.
+func _draw_turn(button: Button, forward: bool) -> void:
+	var active := button.is_hovered() or button.has_focus()
+	var fill := Color("223444") if active else Color("101b28")
+	var border := GOLD if active else Color("526477")
+	var rect := Rect2(Vector2.ZERO, button.size)
+	button.draw_style_box(_style(fill, border, 7), rect)
+	_chevron(Rect2(0, 0, button.size.x, 30), forward, button)
+	button.draw_string(
+		regular, Vector2(0, 37), "Turn", HORIZONTAL_ALIGNMENT_CENTER, button.size.x, 13, MILK
+	)
+
+
+func _chevron(box: Rect2, forward: bool, surface: Control = panel) -> void:
 	var mid := box.get_center()
 	var dx := 4.0 if forward else -4.0
 	var points := PackedVector2Array(
 		[mid + Vector2(-dx, -8), mid + Vector2(dx, 0), mid + Vector2(-dx, 8)]
 	)
-	panel.draw_polyline(points, GOLD, 3.0, true)
+	surface.draw_polyline(points, GOLD, 3.0, true)
 
 
 func _plate(b: Button, chosen: bool) -> Rect2:
@@ -610,6 +634,8 @@ func _draw_world(h: Dictionary) -> void:
 	panel.draw_style_box(_style(Color("1a2737"), EDGE, 6), card.grow(5))
 	panel.draw_texture_rect(panorama, card, false)
 	panel.draw_texture_rect(shade, card, false)
+	if zoom > 1.8:
+		panel.draw_rect(card, Color(INK, .62 * smoothstep(1.8, 4., zoom)))
 	for i in [201, 205]:
 		panel.draw_arc(center, i, 0, TAU, 112, Color(GOLD, 0.26), 1.1, true)
 	for i in 32:
@@ -620,10 +646,6 @@ func _draw_world(h: Dictionary) -> void:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
-	for i in turns.size():
-		var rect := _plate(turns[i], false)
-		_chevron(rect, i == 1)
-		_text("Turn", rect.position.x, rect.end.y + 17, 46, 13, MILK)
 	var zoom_rect := _plate(zoom_button, false)
 	_text(
 		"−" if zoom >= 1.4 else "+",
