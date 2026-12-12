@@ -2,6 +2,7 @@ extends HTTPRequest
 ## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
 signal snapshot(data: Dictionary)
 signal disconnected
+const SECTIONS := ["inventory", "recipes", "roster"]
 var endpoint := ""
 var initialized := false
 var intent := {}
@@ -11,6 +12,8 @@ var in_flight := false
 var arrived := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
+var _tags := PackedStringArray()
+var _tables := {}
 
 
 func _ready() -> void:
@@ -40,7 +43,12 @@ func _process(dt: float) -> void:
 	intent.clear()
 	in_flight = true
 	delay = 0.095 if orders.is_empty() else 0.0
-	if request(endpoint, headers, HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
+	var request_headers := headers.duplicate()
+	var version := "1"
+	if initialized and _tags.size() == SECTIONS.size():
+		version += "/" + "/".join(_tags)
+	request_headers.append("X-Field-Sections: " + version)
+	if request(endpoint, request_headers, HTTPClient.METHOD_POST, JSON.stringify(payload)) != OK:
 		retry()
 
 
@@ -53,6 +61,9 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 	if not data is Dictionary or (not data.get("creating", false) and not data.get("party", [])):
 		retry()
 		return
+	if not _complete(data):
+		retry()
+		return
 	initialized = true
 	snapshot.emit(data)
 	if OS.has_feature("web") and not arrived:
@@ -63,7 +74,37 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 			browser.kithlandsReady()
 
 
+# Rebuild a full frame before any view or pack loader sees it. Keep a private
+# copy so UI grouping, sorting and previews cannot mutate the next snapshot.
+func _complete(data: Dictionary) -> bool:
+	var tags = data.get("section_tags")
+	if tags == null:
+		_tags.clear()
+		_tables.clear()
+		return true
+	if not tags is Array or tags.size() != SECTIONS.size():
+		return false
+	for i in SECTIONS.size():
+		var key: String = SECTIONS[i]
+		var tag = tags[i]
+		if not tag is String or tag.length() != 32 or not tag.is_valid_hex_number():
+			return false
+		if data.has(key):
+			if data[key] != null and not data[key] is Array:
+				return false
+			_tables[key] = data[key].duplicate(true) if data[key] != null else null
+		elif i < _tags.size() and _tags[i] == tag and _tables.has(key):
+			data[key] = _tables[key].duplicate(true) if _tables[key] != null else null
+		else:
+			return false
+	_tags = PackedStringArray(tags)
+	data.erase("section_tags")
+	return true
+
+
 func retry() -> void:
+	_tags.clear()
+	_tables.clear()
 	in_flight = false
 	initialized = false
 	orders.clear()

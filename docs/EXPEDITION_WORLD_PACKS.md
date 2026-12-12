@@ -38,3 +38,43 @@ The source mill includes the original demo landscape. Expedition immediately hid
 The Web export alone uses Godot lossy compression at 0.92 for the oak, moraine and geology detail maps. Channel-packed normals and UI remain unchanged. Source PNGs and native imports are unchanged.
 
 Compared identical 986f05f game code before and after both optimizations. The staged mill shrank from 18,498,120 bytes to 4,231,772. Initial PCK shrank from 45,221,584 bytes to 36,070,496. Its gzip transfer size decreased from 44,043,484 to 35,284,385 bytes (19.9%). Engine and optional packs are separate. Later content additions will change these figures. Inspected live Chrome `client/tmp/light-1797044729311/liteproof-1797044762182-{start,field,kit}.png` and native Metal `mac-1797044773070-{game,zoom}.png` in the same folder.
+
+## Valley geometry and shared materials
+
+The expedition launcher now runs `scripts/terrain_export.gd` after import. Its staged scene separates the single valley mesh into 64 tiles. Every one of the 201,600 input triangles is copied once. Boundaries retain identical positions, tints and normals. The world-coordinate shader needs no UVs, tangents or shadow copies for this non-shadow-casting mesh. Disabling independent tile quantization and simplification prevents cracks. Camera frustum culling skips distant terrain. There is no additional runtime subdivision. The editor source project still uses its original Blender scene.
+
+The launcher also resolves identical embedded wardrobe images to one imported texture per material. Both the embedded PNG payload and the import settings must match. A different texture or preset is preserved. Staged GLBs retain their complete meshes, pivots, surface names and animation channels. The source files are untouched. The Web export excludes unused copies and the unsplit valley mesh. The tested build shared 43 duplicate images across the heroes, wardrobe and relics.
+
+## Field updates
+
+An optional `X-Field-Sections: 1` request header enables content validation. Go returns `section_tags` for inventory, recipes and roster, in that order. Each is the first 16 bytes of SHA-256 over the exact JSON encoded for the section, as lowercase hex. A request carrying `1/<inventory>/<recipes>/<roster>` can omit the matching sections from the reply. Changes to computed prices, materials, availability, nested unlocks and owners participate automatically. Null and empty lists have different validators. Initial world snapshots always include the full tables. Character creation and legacy clients get ordinary frames.
+
+Godot keeps private in-memory copies and restores complete dictionaries before delivering snapshots to any screen. An omitted field without a matching cached copy triggers the existing reconnect path. A retry clears the tables and requests the complete world. No validators or game state persist in browser storage. Go retains no per-client response cache and treats validators only as encoding hints.
+
+Recheck with `cd server && go test -race ./cmd/mill_preview -run 'TestField(Section|Wire)'` and, from the repository root, `godot --headless --path godot --script "$PWD/scripts/field_sections_test.gd"`.
+
+## Combat and travel measurements
+
+Run `FIELD_PROFILE=1 FIELD_PORT=19003 ./scripts/expedition.command mac --resolution 1280x720` or `FIELD_PROFILE=1 FIELD_PORT=19003 ./scripts/expedition.command web` and open the printed loopback address. Use a fresh browser profile to include cold landscape downloads. The profile runs from a temporary save. `FIELD_SCENARIO` optionally points to a save copied into it. Native `PROFILE_OUT` can be an absolute image filename prefix. Normal builds exclude the profiling node. Keep the native window visible throughout. A hidden window can stop presenting frames.
+
+The profile counts actual frame-post-draw intervals, with a two-second warm-up and 15 seconds of normal server play. Check `combat_frames` against `frames` before labelling a trial as combat. A routine fresh start measures idle gameplay. For sustained combat this run used a disposable geared three-member save near Mill Bat at (5.75, 0), (4, 1) and (4, −1), targeting that bat. Only the scratch server's copy of field_combat.json and the matching saved enemy were given 99,999 HP so the fight continued through sampling. No balance files in the checkout changed. Then the profile freezes network steps and uses snapshots to place the party at the human start, elf start and human start again. It measures from a new snapshot to the first presented landscape frame, then takes 3.2-second stationary samples. Scripted transitions measure rendering and pack delivery, excluding travel time and gameplay simulation.
+
+Single matched runs on Apple M1 Max at 1280×720 in Godot 4.7.2. Chrome WebGL used fresh local profiles with Metal ANGLE. Native used Forward+ Metal with the original lossless texture settings. Times are local observations. Other app load and display pacing varied.
+
+| Measurement | Chrome baseline | Chrome updated | Mac baseline | Mac updated |
+| --- | ---: | ---: | ---: | ---: |
+| First presented world frame, engine clock (ms) | 5,739 | 4,997 | 3,074 | 3,322 |
+| Active combat frames | 1,319 | 1,301 | 923 | 924 |
+| Combat frames/s | 87.9 | 86.7 | 61.5 | 61.6 |
+| Combat median / p95 frame (ms) | 10.3 / 18.6 | 10.4 / 16.9 | 16.64 / 17.25 | 16.62 / 17.29 |
+| Slowest combat frame (ms) | 32.5 | 96.4 | 18.9 | 23.9 |
+| Median primitives / draw calls | 888,930 / 829 | 714,831 / 835 | 1,420,330 / 1,029 | 1,245,352 / 1,033 |
+| Engine-reported combat video memory (MB) | 153.8 | 143.5 | 385.0 | 368.8 |
+| Human / elf / human transition (ms) | 844 / 796 / 330 | 777 / 708 / 308 | 541 / 522 / 372 | 513 / 529 / 396 |
+| Human / elf stationary frames/s | 86.9 / 89.2 | 108.3 / 112.1 | 61.7 / 59.2 | 125.0 / 110.5 |
+
+The compressed browser PCK fell from 41,880,607 to 37,855,010 bytes (9.6%). Engine WASM was an additional 10,114,291 bytes. Human and elf packs transferred 690,026 and 1,314,735 bytes. First world frame including local navigation and engine startup took 6.61 versus 5.85 seconds. Browser WebAssembly memory capacity stayed at 100.5 MB in combat and 120.6 MB after travel. Native static allocation was 141.1 versus 141.7 MB in combat. These counters overlap and do not measure process RSS.
+
+For a transport-only check the optimized browser also ran against the earlier full-frame server, averaging 87.7 FPS with 18.0 ms p95 combat frames. On the new server consecutive direct samples with the same party returned 153,200 bytes without validators and 50,702 with matching validators. Corresponding manually gzipped native responses measured 26,002 and 10,983 bytes. Changing inventory or progression will send larger responses. Average battle FPS remained essentially flat and one long browser frame persisted. The improvement is principally lower bandwidth, geometry and GPU memory, with a few more terrain draw calls. Native startup and the warm native return were slightly slower. Repeat the measurements before attributing stationary FPS or individual peak frames to a single optimization.
+
+Inspected local proof in `client/tmp/measure-1797047427275/` including `web0-grid-1797047867059.jpg`, `webNew-grid-1797048170986.jpg`, `mac-run-grid-1797048169735.jpg` and `newmac-run-grid-1797048170346.jpg`. Full-frame captures and logs share the prefixes. The captured terrain, equipment and shadows remained visible across the combat and landscape views.

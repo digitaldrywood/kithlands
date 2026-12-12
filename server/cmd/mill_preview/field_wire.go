@@ -35,14 +35,22 @@ func acceptsFieldGzip(header string) bool {
 	return false
 }
 func writeField(w http.ResponseWriter, r *http.Request, frame fieldFrame) error {
-	w.Header().Add("Vary", "Accept-Encoding, X-Field-Compression")
+	w.Header().Add("Vary", "Accept-Encoding, X-Field-Compression, "+sectionHeader)
+	var message any = frame
+	if header := r.Header.Get(sectionHeader); !frame.Creating && (header == "1" || strings.HasPrefix(header, "1/")) {
+		packet, err := encodeSections(frame, header)
+		if err != nil {
+			return err
+		}
+		message = packet
+	}
 	if r.Header.Get("X-Field-Compression") != "gzip" || !acceptsFieldGzip(r.Header.Get("Accept-Encoding")) {
-		return json.NewEncoder(w).Encode(frame)
+		return json.NewEncoder(w).Encode(message)
 	}
 	w.Header().Set("Content-Encoding", "gzip")
 	z := fieldWriters.Get().(*gzip.Writer)
 	z.Reset(w)
-	err := errors.Join(json.NewEncoder(z).Encode(frame), z.Close())
+	err := errors.Join(json.NewEncoder(z).Encode(message), z.Close())
 	z.Reset(io.Discard)
 	fieldWriters.Put(z)
 	return err

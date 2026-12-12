@@ -1,9 +1,10 @@
-"""Remove the old demo landscape from the isolated expedition export only.
+"""Trim the isolated expedition export and share identical character textures.
 
 The mill remains in the Vale. The region renderer replaces Earth, Basalt and
 Grove. Preserve the hidden nodes as transforms so the same scene script also
 works with the untouched source GLB. Only process flat, indexed Blender meshes.
 """
+
 import json
 import struct
 import sys
@@ -56,15 +57,87 @@ def trim(source: bytes) -> bytes:
     doc["buffers"][0]["byteLength"] = len(data)
     meta = json.dumps(doc, separators=(",", ":")).encode()
     meta += b" " * (-len(meta) % 4)
-    head = struct.pack("<4sIII4s", magic, version, 28 + len(meta) + len(data), len(meta), b"JSON")
+    head = struct.pack(
+        "<4sIII4s", magic, version, 28 + len(meta) + len(data), len(meta), b"JSON"
+    )
     return head + meta + struct.pack("<I4s", len(data), tag) + data
+
+
+def embedded(doc, data):
+    """Yield only Blender texture bytes stored inside this GLB."""
+    prefix = "Handworked "
+    for image in doc.get("images", []):
+        name = image.get("name", "")
+        if not name.startswith(prefix) or not name.removeprefix(prefix).isalpha():
+            continue
+        if "bufferView" not in image or image.get("mimeType") != "image/png":
+            continue
+        view = doc["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        yield image, data[start : start + view["byteLength"]]
+
+
+def share(assets: Path):
+    """Link byte-identical wardrobe textures to the human model's imports.
+
+    Staging only. Keep unmatched textures, and deliberately different import
+    presets. Unused GLB buffer views are harmless and never reach the PCK.
+    """
+    shared = {}
+    exclude = set()
+    reference = assets / "hero.glb"
+    for path in [reference, *sorted(set(assets.glob("*.glb")) - {reference})]:
+        raw = path.read_bytes()
+        magic, version, size, length, tag = struct.unpack_from("<4sIII4s", raw)
+        if (magic, version, size, tag) != (b"glTF", 2, len(raw), b"JSON"):
+            raise ValueError(f"Unsupported GLB: {path}")
+        doc = json.loads(raw[20 : 20 + length])
+        tail = raw[20 + length :]
+        changed = False
+        for image, pixels in embedded(doc, tail[8:]):
+            name = image["name"]
+            png = assets / f"{path.stem}_{name}.png"
+            preset = png.with_suffix(".png.import")
+            if not png.is_file() or not preset.is_file():
+                continue
+            params = preset.read_text().partition("[params]")[2]
+            if path == reference:
+                shared[name] = pixels, params, png.name
+            elif name in shared and shared[name][:2] == (pixels, params):
+                image.pop("bufferView")
+                image["uri"] = shared[name][2].replace(" ", "%20")
+                exclude.add(f"assets/{png.name}")
+                changed = True
+        if changed:
+            meta = json.dumps(doc, separators=(",", ":")).encode()
+            meta += b" " * (-len(meta) % 4)
+            size = 20 + len(meta) + len(tail)
+            path.write_bytes(
+                struct.pack("<4sIII4s", magic, version, size, len(meta), tag)
+                + meta
+                + tail
+            )
+    # Retain the original PNGs and UIDs for incremental editor imports.
+    # Only the web pack omits the redundant, now unreferenced textures.
+    print(f"Shared {len(exclude)} matching texture imports")
+    return sorted(exclude)
 
 
 if __name__ == "__main__":
     path = Path(sys.argv[1]).resolve() / "assets/mill.glb"
-    if path.parent.parent.name != "game" or not path.parents[2].name.startswith("expedition-"):
+    if path.parent.parent.name != "game" or not path.parents[2].name.startswith(
+        "expedition-"
+    ):
         raise SystemExit("Expected a disposable expedition export directory")
     source = path.read_bytes()
     result = trim(source)
     print(f"Expedition mill {len(source):,} → {len(result):,} bytes")
     path.write_bytes(result)
+    omitted = ["assets/region_ground.glb", *share(path.parent)]
+    preset = path.parent.parent / "export_presets.cfg"
+    source = preset.read_text()
+    if 'exclude_filter=""' not in source:
+        raise SystemExit("Expected the unmodified Web export preset")
+    preset.write_text(
+        source.replace('exclude_filter=""', f'exclude_filter="{",".join(omitted)}"')
+    )

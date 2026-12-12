@@ -19,9 +19,14 @@ out="$PWD/client/tmp/expedition-$FIELD_PORT"
 mkdir -p "$out/game" "$out/web"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
-if [[ "$mode" == build || -n "${FIELD_PROOF:-}" ]]; then
+if [[ -n "${FIELD_PROFILE:-}" && -n "${FIELD_PROOF:-}" ]]; then
+  echo "Run the timing profile separately from the visual proof tour." >&2
+  exit 2
+fi
+qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
+if [[ "$mode" == build || -n "$qa" ]]; then
   save=$(mktemp -d)/qa.json
-  if [[ -n "${FIELD_PROOF:-}" && -n "${FIELD_SCENARIO:-}" ]]; then
+  if [[ -n "$qa" && -n "${FIELD_SCENARIO:-}" ]]; then
     cp "$FIELD_SCENARIO" "$save"
   fi
 elif [[ "$save" == "$legacy" || "$save" -ef "$legacy" ]]; then
@@ -35,6 +40,12 @@ rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
 sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands • Expedition/' "$out/game/project.godot"
 (cd server && go build -o "$out/field" ./cmd/mill_preview)
 python3 scripts/expedition_mesh.py "$out/game"
+if [[ -n "${FIELD_PROFILE:-}" ]]; then
+  cp scripts/field_profile.gd "$out/game/"
+  sed -i '' '/func _ready() -> void:/a\
+	add_child(preload("res://field_profile.gd").new())
+' "$out/game/expedition.gd"
+fi
 if [[ "$mode" != mac ]]; then
   # Compress opaque detail textures in the staged copy. Leave channel-packed
   # material data, UI, procedural normals and native textures lossless.
@@ -43,13 +54,15 @@ if [[ "$mode" != mac ]]; then
   done
 fi
 godot --headless --path "$out/game" --import
+godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
+sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
-if [[ -z "${FIELD_PROOF:-}" || -n "${FIELD_FOUNDER:-}" ]]; then args+=(-create); fi
+if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
     godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
-    sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter=""@exclude_filter="assets/region_origins.glb,assets/council_halls.glb"@' "$out/game/export_presets.cfg"
+    sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter="@exclude_filter="assets/region_origins.glb,assets/council_halls.glb,@' "$out/game/export_presets.cfg"
   fi
   cp scripts/expedition.html "$out/game/expedition.html"
   cp godot/icons/compass.svg "$out/web/compass.svg"
