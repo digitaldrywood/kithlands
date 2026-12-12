@@ -9,6 +9,7 @@ const GROVES := [
 	["Basalt", "Slate", "Basalt", "Cinder", "Azurite", "Basalt"],
 	["Slate", "Frost", "Fir", "Frost", "Column", "Silverleaf"]
 ]
+var specimens := {}
 var _sunwash: Node3D
 var _growth := FastNoiseLite.new()
 
@@ -94,7 +95,12 @@ func _station(site: Dictionary) -> void:
 		else:
 			place(SYMBOLS[band], site.x, site.z, 0.83, 0.0, 0.017)
 	elif site.resource or site.kind == "secret":
-		harvest[site.id] = prop(site.prop, site.x, site.z - 0.46)
+		var model: String = _world.get("specimens", {}).get(site.id, "")
+		if specimens.has(model):
+			library[model] = specimens[model]
+		else:
+			model = site.prop
+		harvest[site.id] = prop(model, site.x, site.z - 0.46)
 	elif site.has("emblem"):
 		place("Bell", site.x, site.z - 1.3, 1.06, 0)
 		for side in [-1.0, 1.0]:

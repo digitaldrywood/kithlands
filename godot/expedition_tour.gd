@@ -86,6 +86,10 @@ func run(parent: Node, file: String) -> void:
 		await visual.record(game, self)
 		return
 	await shot("camp")
+	if OS.get_environment("FIELD_SPECIMENS"):
+		await specimens()
+		await finish()
+		return
 	if OS.get_environment("FIELD_FIND"):
 		await discovery()
 		await finish()
@@ -568,3 +572,28 @@ func finish() -> void:
 		layer.stop()
 	await pause(.25)
 	get_tree().quit()
+
+
+# Photograph field specimens where players find them, with the live terrain,
+# neighbouring vegetation and lighting. No commands or save edits.
+func specimens() -> void:
+	game.link.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	for node in game.actors.values() + game.markers.values():
+		node.hide()
+	for id in game.resources:
+		var site: Dictionary = game.sites[id]
+		if site.kind == "plant":
+			continue
+		var point: Vector3 = game.resources[id]
+		game.region.follow(point)
+		game.wilderness.follow(point)
+		for dist in [1., .24]:
+			game.camera.position = point + Vector3(-4.4, 8.25, 11.65) * dist
+			game.camera.look_at(point)
+			await pause(.2)
+			await shot(id + ("-field" if dist == 1. else "-near"))

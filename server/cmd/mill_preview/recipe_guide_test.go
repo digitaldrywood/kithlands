@@ -8,10 +8,19 @@ import (
 func TestRecipeGuide(t *testing.T) {
 	f := fresh(t)
 	var w struct {
-		Notes map[string]materialNote `json:"material_notes"`
+		Specimens map[string]string       `json:"specimens"`
+		Notes     map[string]materialNote `json:"material_notes"`
 	}
 	if err := json.Unmarshal(f.raw, &w); err != nil {
 		t.Fatal(err)
+	}
+	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources) {
+		t.Fatal("missing wilderness harvest art")
+	}
+	for id, src := range w.Specimens {
+		if f.economy.Nodes[id].Item == "" || f.economy.Nodes[id] != f.economy.Nodes[src] {
+			t.Errorf("wrong specimen %s for %s", src, id)
+		}
 	}
 	for _, r := range f.economy.Recipes {
 		for id := range r.Needs {

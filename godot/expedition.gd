@@ -327,6 +327,7 @@ func setup_world(data: Dictionary) -> void:
 	frontier.setup(world, weather)
 	wilderness = load("res://wilderness.gd").new()
 	add_child(wilderness)
+	wilderness.specimens = region.library
 	wilderness.setup(world, weather)
 	for site in world.sites:
 		sites[site.id] = site
@@ -338,7 +339,7 @@ func setup_world(data: Dictionary) -> void:
 				spot = herbs.position + Vector3.UP * 0.45
 			elif site.kind == "fish":
 				spot = point(site)
-				spot.x = signf(spot.x) * 0.8
+				spot.x = signf(spot.x) * 0.35
 				spot.y = -0.243
 				region.add_fishing_pool(site.id, spot)
 			resources[site.id] = spot

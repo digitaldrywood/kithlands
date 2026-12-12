@@ -156,7 +156,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for story in world.get("origins", []):
 		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
-	for pack in [KIT, VAULT, common, preload("res://assets/verge.glb")]:
+	const SPECIMENS := preload("res://assets/specimens.glb")
+	for pack in [KIT, VAULT, common, preload("res://assets/verge.glb"), SPECIMENS]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
@@ -242,6 +243,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if PEOPLE.has(site.id):
 			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z))
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
+		if site.get("resource") and library.has(site.id):
+			kind = site.id
 		if kind.is_empty():
 			continue
 		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:

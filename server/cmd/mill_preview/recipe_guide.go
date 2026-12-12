@@ -69,6 +69,13 @@ func (f *fieldSession) recipeGuide() error {
 		return err
 	}
 	world["material_notes"] = b
+	// The same wild material keeps its silhouette across regions. Aliases
+	// describe art only. Availability still comes from each field snapshot.
+	aliases, err := json.Marshal(f.wild.Resources)
+	if err != nil {
+		return err
+	}
+	world["specimens"] = aliases
 	f.raw, err = json.Marshal(world)
 	return err
 }
