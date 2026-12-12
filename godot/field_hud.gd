@@ -1031,7 +1031,12 @@ func _paint() -> void:
 		earned = int(leader.get("veteran_xp", 0))
 		needed = int(leader.get("veteran_next", 0))
 	var xp := "%d/%d" % [earned, needed] if needed > 0 else str(earned)
-	_text(area, "Lv %d  ·  %s XP" % [level, xp], 15, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	var bank := int(leader.get("rested_xp", 0))
+	var tint := Color("94e6ff") if bank else GOLD
+	_text(area, "Lv %d  ·  %s XP" % [level, xp], 15, tint, HORIZONTAL_ALIGNMENT_LEFT)
+	if bank:
+		var width := area.size.x * clampf(float(bank) / maxf(1, leader.rested_cap), 0, 1)
+		sheet.draw_rect(Rect2(area.position.x, area.end.y, width, 2), tint)
 	_text(Rect2(184, march.position.y + 45, 83, 29), "Powers  ›", 15, LIGHT)
 	_guide()
 	if touch:

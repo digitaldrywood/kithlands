@@ -21,6 +21,7 @@ var veil := ColorRect.new()
 var page := Control.new()
 var network := HTTPRequest.new()
 var note := Label.new()
+var saved := Label.new()
 var rows: Array[Button] = []
 var active := 1
 var loading := false
@@ -33,8 +34,8 @@ func _ready() -> void:
 	add_child(network)
 	network.timeout = 12
 	network.request_completed.connect(_received)
-	_button(trigger, "Adventures   ·   %d" % active, self)
-	trigger.tooltip_text = "Switch adventure  [F8]"
+	_button(trigger, "Adventures  ·  F8", self)
+	trigger.tooltip_text = "Save and switch adventures  [F8]"
 	trigger.pressed.connect(_open)
 	veil.color = Color("050a12ef")
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -52,8 +53,13 @@ func _ready() -> void:
 	duplicate_save.pressed.connect(_toggle_copy)
 	_button(fresh, "Start fresh", page)
 	fresh.pressed.connect(_fresh)
-	_label("K I T H L A N D S     /     C H R O N I C L E S", 16, 24, GOLD)
-	_label("Your adventures", 34, 59, IVORY)
+	_label("K I T H L A N D S     /     M A I N   M E N U", 15, 12, GOLD)
+	_label("Your adventures", 32, 43, IVORY)
+	page.add_child(saved)
+	saved.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	saved.position.y = 94
+	saved.add_theme_font_size_override("font_size", 16)
+	saved.add_theme_color_override("font_color", Color("9ce8d5"))
 	for i in 9:
 		var row := Button.new()
 		_button(row, "", page)
@@ -124,6 +130,8 @@ func _layout() -> void:
 	var count := 4 if columns == 3 else 2
 	var y := page.size.y - (74 if columns == 3 else 130)
 	note.position.y = y - 36
+	note.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
+	saved.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
 	var back := page.get_node("Return") as Button
 	var w := minf(190, (page.size.x - 40) / count - 10)
 	var x := (page.size.x - count * (w + 10) + 10) * .5
@@ -165,8 +173,14 @@ func _process(_dt: float) -> void:
 func place_shortcut(button: Button, orders: bool) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var tall := screen.y > screen.x * 1.25
-	if game.hud.touch:
-		button.text = "Orders" if orders else "Saves  ·  %d" % active
+	if not orders:
+		var at_rest: bool = not game.state.get("rest_area", "").is_empty()
+		if game.hud.touch:
+			button.text = "Rest & save" if at_rest else "Saves  ·  %d" % active
+		else:
+			button.text = "Rest & save  ·  F8" if at_rest else "Adventures  ·  F8"
+	elif game.hud.touch:
+		button.text = "Orders"
 	button.scale = Vector2.ONE * (1.68 if tall else 1.0)
 	button.size = Vector2(158, 38)
 	if tall:
@@ -214,6 +228,7 @@ func _open() -> void:
 		button.text = ""
 		button.icon = null
 		button.set_meta("cameo", "")
+	saved.text = ""
 	note.text = "Checking saved adventures…"
 	game.link.set_process(false)
 	while game.link.in_flight:
@@ -245,6 +260,13 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 		_failed()
 		return
 	cards = data
+	if active <= cards.size() and cards[active - 1].has("hero"):
+		saved.text = "Slot %02d saved   ·   Select a hero to resume or close the game" % active
+		var area: String = game.state.get("rest_area", "")
+		if area:
+			saved.text = "Slot %02d saved   ·   Resting at %s" % [active, area]
+	else:
+		saved.text = "Select a saved adventure or create a hero in an empty slot"
 	selecting_copy = false
 	_draw_cards()
 	if destination:
@@ -316,7 +338,24 @@ func _draw_cards() -> void:
 	elif not empty_slot and can_copy:
 		note.text = "All slots in use. Fresh starts need an empty slot."
 	else:
-		note.text = "Each adventure has its own party, quests and inventory."
+		note.text = _rest_note()
+
+
+func _rest_note() -> String:
+	var state: Dictionary = game.state
+	if not state.get("party"):
+		return "Each adventure has its own party, quests and inventory."
+	var hero: Dictionary = state.party[int(state.leader)]
+	var bank := int(hero.get("rested_xp", 0))
+	var limit := int(hero.get("rested_cap", 0))
+	if limit <= 0:
+		return "Each adventure has its own party, quests and inventory."
+	var hint := "Log out at an inn or camp to earn more"
+	if state.get("rest_area", ""):
+		hint = "Time away builds bonus XP for kills"
+	if bank >= limit:
+		hint = "Full reserve · Earn double XP on kills"
+	return "%s   ·   %d/%d rested XP   ·   %s" % [hero.name, bank, limit, hint]
 
 
 func _inspect(index: int) -> void:
@@ -328,7 +367,7 @@ func _inspect(index: int) -> void:
 
 func _clear_inspection() -> void:
 	if not loading and not selecting_copy and not confirming and empty_slot:
-		note.text = "Each adventure has its own party, quests and inventory."
+		note.text = _rest_note()
 
 
 func _close() -> void:

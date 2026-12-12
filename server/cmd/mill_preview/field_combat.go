@@ -309,6 +309,9 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	f.Gold += spec.Gold
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
+	if bonus > 0 {
+		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
+	}
 	if s.Wins%3 == 0 {
 		f.give("potion", 1)
 		s.Message += " • Potion"

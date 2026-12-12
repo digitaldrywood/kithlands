@@ -31,7 +31,8 @@ The Mac window and browser have [separate saves](docs/EXPEDITION.md#play-from-th
 ## Save a game and switch heroes
 
 1. Press **F8** (try **Fn + F8** on a Mac) or choose **Adventures** in the
-   lower left. On touchscreens the button says **Saves**. You can also
+   lower left. On touchscreens the button says **Saves**. At a safe
+   lodging look for **Rest & save**. You can also
    open it from the top left of the hero creator.
 2. Wait for **Your adventures** to finish loading. Opening this menu saves
    the adventure you are playing. If it says the save failed, return and
@@ -46,6 +47,17 @@ The Mac window and browser have [separate saves](docs/EXPEDITION.md#play-from-th
 
 To take over a friend in the *same* adventure, tap a party portrait or
 press **F1**, **F2** or **F3**. **R** opens the roster. **F9** opens settings.
+
+### Rest at an inn
+
+Move close to a camp, inn or starter cot and finish any fight. Open
+**Rest & save** and check for the place name and **Slot saved** message.
+Switch to another adventure or close the game. After a minute away, heroes
+in the resting party start banking bonus XP. One full day earns half a
+level’s worth, up to one level after two days. The blue line under XP
+shows the selected hero’s reserve. Defeat enemies to earn double combat
+XP until the reserve runs out. Logging in and finishing quests leave the
+bonus intact.
 
 ## How we made it
 
