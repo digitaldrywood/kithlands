@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith", "careers", "projects"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith", "careers", "projects", "grand", "grand-alt"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -112,9 +112,9 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			p.specialize = 2
 		}
 		p.techniqueHits = map[string]int{}
-	case "bonds":
+	case "bonds", "grand":
 		p.bonds = 1
-	case "bonds-alt":
+	case "bonds-alt", "grand-alt":
 		p.bonds = 2
 	}
 	p.turn("guide:seen")
@@ -150,6 +150,23 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	p.contracts(1)
 	p.rescue()
 	p.checkpoint("Confluence")
+	if mode == "grand" || mode == "grand-alt" {
+		p.crossingJourney()
+		p.visit("camp")
+		p.lastLock()
+		p.visit("market")
+		before := p.f.Gold
+		for len(p.v.Surplus) > 0 {
+			count := len(p.f.Equipment)
+			p.turn("surplus:" + strings.Join(p.v.Surplus, ","))
+			if len(p.f.Equipment) >= count {
+				p.fail("surplus inventory")
+			}
+		}
+		p.t.Logf("Equipment proceeds %d gold", p.f.Gold-before)
+		p.network(true)
+		p.t.Logf("FIRST CLEARS %.1fs in %d encounters with %d actions", p.f.Elapsed, p.encounters, p.actions)
+	}
 	p.contracts(2)
 	if p.specialize > 0 {
 		p.turn("difficulty:tempest")

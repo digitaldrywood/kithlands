@@ -36,6 +36,51 @@ func lockCampaign(t *testing.T) *campaign {
 func TestNinthLockParty(t *testing.T) {
 	c := lockCampaign(t)
 	save := filepath.Join(t.TempDir(), "lock.json")
+	sailLock(t, c, save)
+	f := c.f
+	gold := f.Gold
+	f.visitLock(f.place(steward))
+	if f.Gold != gold || f.Marks["done:"+lockQuest] != 1 {
+		t.Fatal("duplicate payout")
+	}
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, save)
+	if err != nil || !loaded.done(lockQuest) || *loaded.Lock != *f.Lock {
+		t.Fatalf("lost completed crews: %v", err)
+	}
+	testHomecoming(t, loaded, save)
+	t.Log(c.ticks, c.encounters, c.walked, c.low)
+}
+
+// The long tour arrives via the actual road with its earned equipment.
+// Exercise the same phase-by-phase reloads as the focused fixture.
+func (p *pilgrimage) lastLock() {
+	for n := 0; n < 5 && !p.f.inLock(); n++ {
+		p.visit(lift)
+	}
+	if !p.f.inLock() {
+		p.fail("could not reach lock")
+	}
+	sailLock(p.t, p.campaign, p.path)
+	p.checkpoint("Iron Steward")
+	for _, q := range p.f.court.Dock.Homecoming {
+		if q.Item != "" && p.f.count(q.Item) < q.Goal {
+			p.visit(q.To)
+		}
+		p.claim(q.ID)
+	}
+	if p.f.paperBoats() != 7 {
+		p.fail("missing river memorial")
+	}
+	p.visit("camp")
+	p.checkpoint("Paper boats")
+}
+
+func sailLock(t *testing.T, c *campaign, save string) {
+	t.Helper()
+	initial := c.encounters
 	seen := map[string]bool{}
 	for i := range 500 {
 		f := c.f
@@ -90,23 +135,10 @@ func TestNinthLockParty(t *testing.T) {
 		c.turn(c.v.Quests[0].Action)
 	}
 	f := c.f
-	if !f.done(lockQuest) || f.inLock() || !seen["tow"] || !seen["winch"] || c.encounters < 6 {
+	if !f.done(lockQuest) || f.inLock() || !seen["tow"] || !seen["winch"] || c.encounters-initial < 6 {
 		t.Fatalf("incomplete %+v %v %d fights", f.Lock, seen, c.encounters)
 	}
-	gold := f.Gold
-	f.visitLock(f.place(steward))
-	if f.Gold != gold || f.Marks["done:"+lockQuest] != 1 {
-		t.Fatal("duplicate payout")
-	}
-	if err := f.save(save); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := testGame(t).newField(fieldShared, save)
-	if err != nil || !loaded.done(lockQuest) || *loaded.Lock != *f.Lock {
-		t.Fatalf("lost completed crews: %v", err)
-	}
-	testHomecoming(t, loaded, save)
-	t.Log(c.ticks, c.encounters, c.walked, c.low)
+
 }
 
 // Recruiting earlier or swapping the roster later must not rewrite the
