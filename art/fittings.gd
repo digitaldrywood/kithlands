@@ -101,6 +101,7 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	starter.starter_armor = card.get("starter_armor", card.armor_type)
 	var items := _kit(card, economy)
 	model.attire.refresh(items, card.role, card.title, starter)
+	assert(model.attire.relics._prop == card.starter_prop, "Equipped form changed career")
 	var height: float = {"sol": 1.39, "brin": .94, "fenn": 1.03, "oren": 1.22}.get(id, 1.07)
 	camera.size = height * 2.31
 	camera.position = Vector3(0, height + .25, 5)

@@ -1,5 +1,16 @@
 {
   "armor_types": ["Cloth","Leather","Mail","Plate"],
+  "regalia": {
+    "Stonecut":{"main":"Stonecut edge","off":"Weirguard Sluice shield"},
+    "Craghammer":{"main":"Craghammer","off":"Weirguard bronze rondel"},
+    "Nightfall":{"main":"Nightfall","off":"Weirguard eclipse ward"},
+    "Longbow":{"main":"Pinewatch longbow","off":"Ashwing falconer's lure"},
+    "Starfall":{"main":"Starfall branch","off":"Ashwing Cinder orb"},
+    "Icebrand":{"main":"Icebrand","off":"Ashwing frost disc"},
+    "Linden":{"main":"Linden crook","off":"Moondrop Tide codex"},
+    "Tideflask":{"main":"Tideflask","off":"Moondrop field lantern"},
+    "Briarhook":{"main":"Briarhook","off":"Moondrop seed pod"}
+  },
   "gear_slots": [
     {
       "id": "head",

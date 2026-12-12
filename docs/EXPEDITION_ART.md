@@ -38,7 +38,7 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary relics camp region_origins; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
@@ -47,7 +47,9 @@ uv run art/geology.py
 godot --headless --path godot --import
 STUDIO_OUT="$PWD/godot/portraits" godot --path godot --script "$PWD/art/studio.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal
 godot --headless --path godot --import
+godot --headless --path godot --script "$PWD/art/check_expressions.gd"
 mkdir -p client/tmp
+STUDIO_OUT="$PWD/client/tmp/fittings-$(date +%s)" godot --path godot --script "$PWD/art/fittings.gd" --resolution 640x640 --rendering-method forward_plus --rendering-driver metal
 FIELD_PORT=18965 FIELD_PROOF="$PWD/client/tmp/visual-$(date +%s)" FIELD_VISUAL=1 ./scripts/expedition.command mac --max-fps 36
 ```
 
@@ -125,3 +127,24 @@ scenery, residents, wheel references and wildlife on departure. Common mesh
 templates and the main valley stay loaded. This limits live scene growth.
 All assets still ship in the initial web pack. Verify a round trip with
 `FIELD_ORIGINS=alden,fenn,alden` and check for missing or duplicated residents.
+
+
+## Character and settlement detail
+
+- Run both forge generators after editing `art/facial_motion.py`. The eyes
+  and brows live in a small mesh under each Cowl. Blender writes Blink and
+  Focus as sparse shape keys and Release on the left wrist. The equipment
+  grip stays closed while the off hand is occupied. The headless expression
+  check covers four face contours for each ancestry, including a spell cast
+  with an empty and occupied hand. Inspect the character creator at close
+  zoom after editing these models.
+- Run `art/menagerie.py` again if the livery keys in `shared/field_contracts.json`
+  change. It reads those keys and exports only geometry added to the existing
+  beast and head pivots. Include `FIELD_ELITES="$PWD/shared/field_contracts.json"`
+  and `FIELD_MOTION=1` in a visual proof run for all nine contract variants.
+- `art/council_halls.py` uses local +Z for the approach. Keep six by five
+  metres clear for movement and leave two metres through the door. Placement
+  and resident positions come from the server, using each hall's outward
+  direction from the square and lateral offset in `shared/field_origins.json`.
+  Verify door connectivity and the resident interaction with
+  `cd server && go test ./cmd/mill_preview -run 'Test(CouncilHallRoutes|Residents)'`.

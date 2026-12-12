@@ -73,10 +73,16 @@ func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: 
 		"fluke":
 			_fin(true)
 		"off_hand":
-			match item.role:
-				"Tank":
+			match item.get("form", item.role):
+				"Longbow":
+					_plumes()
+				"Craghammer", "Icebrand", "Nightfall":
+					_disc(item.form)
+				"Tideflask", "Briarhook":
+					_lantern(item.form == "Briarhook")
+				"Tank", "Stonecut":
 					_shield()
-				"Healer":
+				"Healer", "Linden":
 					_grimoire()
 				_:
 					_focus()
@@ -514,3 +520,67 @@ func _focus() -> void:
 		_wand(p, UP * .281, .009, trim, .004)
 	_gem(UP * .157, X * .083, UP * .102, Z * .075, stone, 1.28)
 	_emblem(UP * .026 + Z * .027, .019)
+
+
+func _plumes() -> void:
+	# A leather falconry lure with a pair of ring clasps and layered feathers.
+	_wand(Vector3.ZERO, -UP * .12, .025, HIDE)
+	for i in 5:
+		var offset := float(i - 2)
+		var root := -UP * .085 + X * offset * .014 + Z * .023
+		var shaft := Vector3(offset * .063, -.28 - absf(offset) * .023, .02)
+		_wand(root, root + shaft, .005, LINEN, 0, .001)
+		for j in 7:
+			var knot := root + shaft * (.23 + j * .092)
+			var width := .041 * sin((j + 1) * PI / 8)
+			for side: float in [-1., 1.]:
+				var vane := Vector3(width * side, -.045, .012)
+				_quad(
+					knot,
+					knot + vane,
+					knot + vane - UP * .021,
+					knot - UP * .026,
+					LINEN if j == 4 else dye
+				)
+	_emblem(-UP * .08 + Z * .03, .032)
+
+
+func _disc(form: String) -> void:
+	var frost := form == "Icebrand"
+	var eclipse := form == "Nightfall"
+	var radius := .185 if frost else .32
+	var n := 12 if frost else 24
+	var fill := Color("b0deed") if frost else DARK if eclipse else HIDE
+	for i in n:
+		var angle := TAU * i / n
+		var a := Vector3(sin(angle), cos(angle), 0)
+		var b := Vector3(sin(angle + TAU / n), cos(angle + TAU / n), 0)
+		var p := a * radius
+		var q := b * radius
+		_triangle(p, q, Z * .084, fill.lightened(.06 if i % 2 else .0), .27)
+		_wand(p, q, .013, STEEL if frost else trim)
+		if i % 2 == 0:
+			_gem(p * .85 + Z * .02, X * .011, UP * .011, Z * .012, trim)
+		if frost or (eclipse and i % 3 == 0):
+			_triangle(p, q, (p + q) * .625 + Z * .031, stone if frost else trim, .31)
+		if eclipse:
+			_wand(a * .173 + Z * .053, b * .173 + Z * .053, .013, trim)
+	_emblem(Z * .097, radius * .31)
+
+
+func _lantern(growing: bool) -> void:
+	var mid := -UP * .22
+	var tone := Color("b8e18c") if growing else Color("70edf2")
+	_gem(mid, X * .102, UP * .127, Z * .102, tone, 1.15)
+	for i in 8:
+		var v := Vector3(sin(i * PI * .25), 0, cos(i * PI * .25))
+		if growing:
+			var p := mid + v * .133
+			var w := UP.cross(v) * .043
+			_quad(mid - UP * .153, p - w, mid + v * .16 + UP * .106, p + w, Color("527128"))
+		else:
+			_wand(mid + v * .099 - UP * .101, mid + v * .099 + UP * .103, .009, trim)
+	for side: float in [-1., 1.]:
+		_wand(mid + UP * .104 * side, mid + UP * .142 * side, .113, trim, .25, .057)
+		_wand(X * .06 * side - UP * .099, Vector3.ZERO, .009, HIDE)
+	_emblem(mid + Z * .107, .022)

@@ -433,6 +433,8 @@ func finish() -> void:
 	game.link.set_process(false)
 	if game.link.snapshot.is_connected(game.receive):
 		game.link.snapshot.disconnect(game.receive)
+	if game.feedback.score:
+		game.feedback.score.stop()
 	for layer in game.climate.players.values():
 		layer.stop()
 	await pause(.25)

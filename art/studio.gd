@@ -123,9 +123,14 @@ void fragment(){
 		if pendant:
 			await photo(prop.name, -.132, .305, "643d32")
 		else:
-			var center: float = .56 if prop.name == "Stonecut" else .64
-			prop.position = -(prop.basis * (Vector3.UP * center))
-			await photo(prop.name, 0, 1.13, "26415a")
+			var bounds := prop.basis * prop.get_aabb().get_center()
+			prop.position = -bounds
+			var radius := .1
+			for surface in prop.mesh.get_surface_count():
+				for vertex: Vector3 in prop.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					var p := prop.transform * vertex
+					radius = maxf(radius, Vector2(p.x, p.y).length())
+			await photo(prop.name, 0, radius * 2.28, "26415a")
 		prop.hide()
 	quit()
 

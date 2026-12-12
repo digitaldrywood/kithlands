@@ -12,6 +12,7 @@ import (
 )
 
 type fieldItem struct {
+	Form string `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
 	OwnerID     string `json:"owner_id,omitempty"`
@@ -38,19 +39,20 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	Description string         `json:"description,omitempty"`
-	Quality     int            `json:"quality,omitempty"`
-	StationName string         `json:"station_name"`
-	Icon        string         `json:"icon"`
-	ID          string         `json:"id"`
-	Name        string         `json:"name"`
-	Station     string         `json:"station"`
-	Ingredients string         `json:"ingredients"`
-	CanMake     bool           `json:"can_make"`
-	Profession  string         `json:"profession"`
-	Needs       map[string]int `json:"needs"`
-	Level       int            `json:"level"`
-	Output      string         `json:"output"`
+	fittedOutput *fieldItem
+	Description  string         `json:"description,omitempty"`
+	Quality      int            `json:"quality,omitempty"`
+	StationName  string         `json:"station_name"`
+	Icon         string         `json:"icon"`
+	ID           string         `json:"id"`
+	Name         string         `json:"name"`
+	Station      string         `json:"station"`
+	Ingredients  string         `json:"ingredients"`
+	CanMake      bool           `json:"can_make"`
+	Profession   string         `json:"profession"`
+	Needs        map[string]int `json:"needs"`
+	Level        int            `json:"level"`
+	Output       string         `json:"output"`
 }
 type profession struct {
 	Specialty string `json:"specialty"`
@@ -128,6 +130,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Regalia              map[string]struct{ Main, Off string }
 	Specialties          map[string]tradeSpecialty
 	Artificer            string
 	GearSlots            []gearSlot `json:"gear_slots"`
@@ -202,6 +205,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		for _, g := range e.Equipment {
 			if g.ID == r.Output {
 				e.Recipes[i].Icon = g.Icon
+				if g.Slot == "main_hand" || g.Slot == "off_hand" {
+					e.Recipes[i].fittedOutput = &g
+				}
 			}
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
@@ -267,7 +273,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			counts[g.SetName]++
 			v.GearRank += 1 + g.Upgrade + max(0, slices.Index(f.economy.Rarities, g.Rarity))
 			if g.Slot == "main_hand" && g.Role == f.Company[tank].Role {
-				v.Gear = g.Name
+				v.Gear = f.fitted(g).Name
 			}
 		}
 	}
@@ -293,13 +299,18 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if g.Requirement != "" {
 			g.Equipped = false
 		}
-		v.Inventory = append(v.Inventory, g)
+		v.Inventory = append(v.Inventory, f.fitted(g))
 	}
 	for _, name := range f.economy.Professions {
 		v.Professions = append(v.Professions, profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5})
 	}
 	for _, r := range f.economy.Recipes {
-		r.CanMake = !v.Combat && f.canMake(r, v.Station)
+		if piece := r.fittedOutput; piece != nil {
+			fit := f.fitted(*piece)
+			if fit.Form != "" && fit.Name != piece.Name {
+				r.Description = "Fits your " + f.hero(f.wearer(*piece)).Title + " as " + fit.Name + "."
+			}
+		}
 		if effect, ok := f.economy.Effects[r.Output]; ok {
 			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
 			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
@@ -354,7 +365,12 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 			}
 		}
 	} else if f.Serial == 1 {
-		m = e.Equipment[0]
+		for _, candidate := range e.Equipment {
+			if candidate.Slot == "main_hand" && candidate.Role == f.hero(f.Lineup[f.Leader]).Role {
+				m = candidate
+				break
+			}
+		}
 	}
 	for quality < len(e.Rarities)-1 && roll.IntN(3) == 0 {
 		quality++
@@ -381,7 +397,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	}
 	f.Equipment = append(f.Equipment, m)
 	f.dirty = true
-	return m.Name
+	return f.fitted(m).Name
 }
 
 func (f *fieldSession) commerce(command string) {
@@ -450,7 +466,7 @@ func (f *fieldSession) commerce(command string) {
 				f.Equipment[i].Equipped = false
 				f.Equipment[i].OwnerID = ""
 				f.tradeEvent("equip")
-				s.Message = "Removed " + m.Name
+				s.Message = "Removed " + f.fitted(m).Name
 				f.dirty = true
 				return
 			}
@@ -468,7 +484,7 @@ func (f *fieldSession) commerce(command string) {
 			f.Equipment[i].OwnerID = owner
 			f.Equipment[i].Equipped = true
 			f.tradeEvent("equip")
-			s.Message = "Equipped " + m.Name
+			s.Message = "Equipped " + f.fitted(m).Name
 			f.dirty = true
 			return
 		}
@@ -476,7 +492,7 @@ func (f *fieldSession) commerce(command string) {
 }
 func (f *fieldSession) sold(m fieldItem) {
 	f.Gold += m.Value
-	f.Progress.Message = fmt.Sprintf("Sold %s • +%d gold", m.Name, m.Value)
+	f.Progress.Message = fmt.Sprintf("Sold %s • +%d gold", f.fitted(m).Name, m.Value)
 	f.questItem("sell", 1)
 	f.dirty = true
 }

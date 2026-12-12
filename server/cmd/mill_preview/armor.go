@@ -13,6 +13,9 @@ func (f *fieldSession) checkArmor() error {
 		}
 	}
 	for _, h := range f.heroes {
+		if form := f.economy.Regalia[h.StarterProp]; form.Main == "" || form.Off == "" {
+			return fmt.Errorf("missing regalia for %s", h.Title)
+		}
 		if !slices.Contains(types, h.StarterArmor) || slices.Index(types, h.StarterArmor) > slices.Index(types, h.ArmorType) {
 			return fmt.Errorf("unknown armor proficiency for %s", h.ID)
 		}
@@ -148,4 +151,29 @@ func (f *fieldSession) equipmentTemplate(g fieldItem) (fieldItem, bool) {
 		}
 	}
 	return fieldItem{}, false
+}
+
+// A set piece is shared within a role. Its displayed form follows its wearer.
+// Keep the template and affixes in the save so changing careers never rerolls it.
+func (f *fieldSession) fitted(item fieldItem) fieldItem {
+	if item.Slot != "main_hand" && item.Slot != "off_hand" {
+		return item
+	}
+	id := item.OwnerID
+	if id == "" {
+		id = f.wearer(item)
+	}
+	if id == "" {
+		return item
+	}
+	item.Form = f.hero(id).StarterProp
+	form := f.economy.Regalia[item.Form]
+	item.Name = form.Main
+	if item.Slot == "off_hand" {
+		item.Name = form.Off
+	}
+	if item.Affix != "" {
+		item.Name += " of the " + item.Affix
+	}
+	return item
 }

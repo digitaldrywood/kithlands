@@ -5,6 +5,12 @@ const IN_HAND := {"Tank": "Stonecut", "DPS": "Starfall", "Healer": "Linden"}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
 
 const WORN := {
+	"Longbow": preload("res://portraits/Longbow.png"),
+	"Icebrand": preload("res://portraits/Icebrand.png"),
+	"Tideflask": preload("res://portraits/Tideflask.png"),
+	"Briarhook": preload("res://portraits/Briarhook.png"),
+	"Nightfall": preload("res://portraits/Nightfall.png"),
+	"Craghammer": preload("res://portraits/Craghammer.png"),
 	"Cloth": preload("res://portraits/Cloth.png"),
 	"Leather": preload("res://portraits/Leather.png"),
 	"Linden": preload("res://portraits/Linden.png"),
@@ -32,7 +38,7 @@ static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 		"body":
 			key = item.get("armor_type", "")
 		"main_hand":
-			key = IN_HAND.get(item.get("role", ""), "")
+			key = item.get("form", IN_HAND.get(item.get("role", ""), ""))
 		"charm":
 			key = MEDALS.get(item.get("role", ""), "")
 	return WORN.get(key, fallback)
@@ -63,9 +69,10 @@ func setup(body: Node3D) -> void:
 
 
 func fit(equipped: Dictionary, role: String) -> void:
-	var prop: String = (
-		IN_HAND.get(role, "") if equipped.has("main_hand") else equipped.get("prop", "")
-	)
+	var prop: String = equipped.get("prop", "")
+	if equipped.has("main_hand"):
+		var item: Dictionary = equipped.get("details", {}).get("main_hand", {})
+		prop = item.get("form", prop if prop else IN_HAND.get(role, ""))
 	_prop = prop
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]

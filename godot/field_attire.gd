@@ -109,6 +109,9 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		if wearer and owner and wearer != owner:
 			continue
 		if item.get("equipped", false) and item.role == role:
+			if item.slot in ["main_hand", "off_hand"] and not item.get("form", ""):
+				item = item.duplicate()
+				item.form = starter.get("starter_prop", "")
 			equipment[item.slot] = item
 			equipped[item.slot] = item.rarity
 			if item.slot == "wrists":
