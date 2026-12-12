@@ -47,3 +47,19 @@ Choose a hero in Party orders. The lines under Edit Normal and Edit Boss show th
 - `godot --headless --path godot --script "$PWD/scripts/field_profile_summary_test.gd" --quit-after 4` measured 263 units at the widest against a 280-unit portrait column. Draft changes do not change the preview.
 - `node client/e2e/expedition-party.mjs 19735` used client/tmp/party-orders-8Du5ke. Confirmed both summaries show 60%, 40 MP and Save burst after copying while the healer remained on Auto. Checked undo, reload and rotation.
 - A Metal trial during the native export logged texture UID fallback warnings. Repeated after export with a private copy of practice.json. The clean run produced client/tmp/breaker-1797105349812/final/orders-{alden,rook,mira}.png with no warnings. The app tour used a separate level-one character.
+
+## Inspect before switching
+
+Hover over the hero you control, or tap their own frame. **On handoff** identifies the orders they would use if you handed over control right now. With Auto enabled this can change as a boss engages. A pin holds until you change orders.
+
+[Hover at camp](inspect-auto.webp) · [Tap after pinning Boss](tank-boss.webp) · [Mira takes control](tank-resumed.webp)
+
+December 12 Chrome check at 1280 × 720. Used Shift+T and Shift+B, verified that inspecting Alden left him in control, pressed F3 and confirmed that Mira led with Alden on Boss. The first review showed the old inspection notice still claiming control of Alden. The corrected touch capture clears it as soon as Mira takes over. Solo heroes get no handoff prompt.
+
+```sh
+godot --headless --path godot --script "$PWD/scripts/field_resume_test.gd" --quit-after 4
+node client/e2e/expedition-party.mjs 19752 --resume --mouse
+node client/e2e/expedition-party.mjs 19752 --resume
+```
+
+Local runs in client/tmp/party-orders-hHmw1b and client/tmp/party-orders-ZwDKhr. Touch was emulated. The final switch used F3 in both runs.

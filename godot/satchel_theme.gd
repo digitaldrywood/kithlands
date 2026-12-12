@@ -74,7 +74,7 @@ func _place(c: Control, x: float, y: float, w: float, h: float) -> void:
 
 
 func _row(items: GridContainer, select: Callable, roster: bool) -> Button:
-	var b := InventoryRow.new()
+	var b := preload("res://field_hint_button.gd").new()
 	_button(b, "", select)
 	b.custom_minimum_size = Vector2(0, 69)
 	items.add_child(b)
@@ -170,28 +170,6 @@ func _carry_status(e: Dictionary) -> String:
 			]
 		)
 	return "Quantity  %d    ·    %d gold each" % [e.quantity, e.value]
-
-
-class InventoryRow:
-	extends Button
-
-	func _make_custom_tooltip(for_text: String) -> Object:
-		var card := PanelContainer.new()
-		var back := StyleBoxFlat.new()
-		back.bg_color = Color("0c141c")
-		back.border_color = Color("94693b")
-		back.set_border_width_all(1)
-		back.set_corner_radius_all(6)
-		back.set_content_margin_all(12)
-		card.add_theme_stylebox_override("panel", back)
-		var body := Label.new()
-		body.add_theme_font_size_override("font_size", 17)
-		body.add_theme_color_override("font_color", Color("eee5d0"))
-		body.text = for_text
-		body.custom_minimum_size.x = minf(385.0, get_viewport_rect().size.x * 0.7)
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		card.add_child(body)
-		return card
 
 
 # Two long destinations must each be readable and have separate hit areas.

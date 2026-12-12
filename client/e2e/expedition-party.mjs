@@ -98,7 +98,28 @@ try {
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--powers")) {
+  if (process.argv.includes("--resume")) {
+    for (const [key, mode] of [
+      ["t", "auto"],
+      ["b", "boss"],
+    ]) {
+      await page.keyboard.press("Shift+" + key);
+      await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
+      await page.mouse.move(610, 369);
+      await page.mouse.move(100, 47);
+      if (!process.argv.includes("--mouse"))
+        await page.touchscreen.tap(100, 47);
+      await page.waitForTimeout(900);
+      await shot("tank-" + mode);
+      assert.equal((await snapshot()).leader, 0);
+    }
+    await page.keyboard.press("F3");
+    await snapshot(
+      (f) => f.leader === 2 && f.party[0].tactic.active === "boss",
+    );
+    await shot("tank-resumed");
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--powers")) {
     await page.keyboard.press("c");
     await click(297, 185);
     await shot("powers");

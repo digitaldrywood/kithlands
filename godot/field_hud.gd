@@ -141,6 +141,7 @@ var reward_color := GOLD
 var reward_left := 0.0
 var sites: Dictionary = {}
 var touch_tip_left := 0.0
+var inspected_slot := -1
 var toast := ""
 var toast_left := 0.0
 var font: Font
@@ -340,6 +341,7 @@ func _requirement(s: Dictionary) -> String:
 
 
 func notify(message: String) -> void:
+	inspected_slot = -1
 	toast = message
 	toast_left = clampf(message.length() * .055, 3.4, 9.)
 	sheet.queue_redraw()
@@ -431,6 +433,18 @@ func refresh(data: Dictionary) -> void:
 		for site in data.world.sites:
 			sites[site.id] = site
 	FOCUS.refresh_notice(self, data)
+	if inspected_slot >= 0 and toast_left > 0:
+		var i := inspected_slot
+		if (
+			data.leader != info.leader
+			or i >= data.party.size()
+			or data.party[i].get("hero_id") != info.party[i].get("hero_id")
+		):
+			inspected_slot = -1
+			toast_left = 0
+			toast = ""
+		else:
+			toast = PARTY_FRAME.notice(data, i)
 	info = data
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}
@@ -482,7 +496,7 @@ func _layout() -> void:
 			members[i].hide()
 			continue
 		var m: Dictionary = info.party[i]
-		var hint := PARTY_FRAME.hint(m, i == info.leader, i, touch)
+		var hint := PARTY_FRAME.hint(m, i == info.leader, i, touch, info.party.size())
 		_place(members[i], 16, 15 + i * 70, 248, 64, hint)
 		if touch:
 			members[i].tooltip_text = ""

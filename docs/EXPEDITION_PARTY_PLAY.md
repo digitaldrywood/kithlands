@@ -26,6 +26,8 @@ Companions look for visible, living enemies already in combat within eight metre
 
 **Override one hero.** On their companion page, choose a target rule directly. This pins it across profile changes, retraining and reloads. **Use profile** clears that order. Existing personal orders stay pinned. Each [career](CAREER_ORDERS.md) remembers both saved profiles.
 
+**Before switching.** Hover over your own frame or tap it on a touchscreen. [On handoff](proofs/expedition-party/README.md#inspect-before-switching) shows the plan your hero will resume. Hold another frame to inspect that companion without taking over.
+
 **Take over.** Press **F1**, **F2** or **F3** for the corresponding living party member, or tap their frame. Basic attacks follow your selected engaged enemy. When you switch away the hero resumes their standing orders. A cast already paid for keeps its original target and cooldown.
 
 **Healing under pressure.** A healer following a saved profile uses the same health threshold for basic healing in combat even when the enemy moves out of reach. Between fights, the healer can top up allies. A manually ordered Mend keeps that healer busy until the channel finishes, including when you take over or switch away. Other heroes remain free to act.

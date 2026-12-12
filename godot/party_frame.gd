@@ -1,4 +1,4 @@
-extends Button
+extends "res://field_hint_button.gd"
 ## Entire frame is a handoff target. Holding on a touch screen inspects the
 ## current orders without sending a leader change when the finger lifts.
 var _pressed_hero := ""
@@ -6,18 +6,25 @@ var _serial := 0
 var _inspected := false
 
 
-static func summary(member: Dictionary, leading: bool) -> String:
+static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
 		return "Down   ·   Rest to recover"
 	var plan: Dictionary = member.get("tactic", {})
+	var mode: String = plan.get("switch", "preset")
+	var active: String = plan.get("active", "")
 	if leading:
 		var status := "You control this hero"
 		if plan.has("threat"):
 			status += "   ·   Threat %d%%" % int(plan.threat)
+		var resume: String = plan.get("label", "")
+		if mode == "auto":
+			resume = "Auto · " + active.capitalize()
+		elif mode in ["normal", "boss"]:
+			resume = mode.capitalize() + " (pinned)"
+		if party_size > 1 and resume:
+			status += "\nOn handoff   ·   " + resume
 		return status
 	var lines := PackedStringArray()
-	var mode: String = plan.get("switch", "preset")
-	var active: String = plan.get("active", "")
 	if mode == "auto":
 		lines.append("Auto   ·   " + active.capitalize())
 	elif mode in ["normal", "boss"]:
@@ -32,15 +39,19 @@ static func summary(member: Dictionary, leading: bool) -> String:
 	return "   ·   ".join(lines)
 
 
-static func hint(member: Dictionary, leading: bool, slot: int, touch: bool) -> String:
+static func hint(
+	member: Dictionary, leading: bool, slot: int, touch: bool, party_size: int
+) -> String:
 	var lines := PackedStringArray([member.name + "   ·   " + member.role])
 	if not leading and member.hp > 0:
 		lines.append(
-			"Tap to control   ·   Hold to inspect"
-			if touch
-			else "Click or press F%d to control" % (slot + 1)
+			(
+				"Tap to control   ·   Hold to inspect"
+				if touch
+				else "Click or press F%d to control" % (slot + 1)
+			)
 		)
-	var details := summary(member, leading)
+	var details := summary(member, leading, party_size)
 	if details:
 		lines.append(details)
 	if not leading and member.hp > 0:
@@ -72,10 +83,15 @@ func _same(hud, slot: int) -> bool:
 	return _pressed_hero == m.get("hero_id", m.id)
 
 
+static func notice(data: Dictionary, slot: int) -> String:
+	var m: Dictionary = data.party[slot]
+	var details := summary(m, slot == data.leader, data.party.size())
+	return m.name + ("   ·   " + details.replace("\n", "   ·   ") if details else "")
+
+
 func _inspect(hud, slot: int) -> void:
-	var m: Dictionary = hud.info.party[slot]
-	var details := summary(m, slot == hud.info.leader)
-	hud.notify(m.name + ("   ·   " + details if details else ""))
+	hud.notify(notice(hud.info, slot))
+	hud.inspected_slot = slot
 
 
 func handoff(hud, slot: int) -> void:
