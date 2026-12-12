@@ -2,9 +2,18 @@ extends Node3D
 ## Living amber lamps follow the server puzzle mask. Dormant trees still have
 ## an unlit prism, so a player without colour vision can read the change.
 var lamps := {}
+var fleet := preload("res://ninth_lock.gd").new()
+
+
+func _ready() -> void:
+	add_child(fleet)
+	fleet.set_process(false)
 
 
 func site(region: Node, s: Dictionary) -> void:
+	if s.id.begins_with("amber_lock_"):
+		fleet.sites.append(s)
+		return
 	var x: float = s.x
 	var z: float = s.z
 	if s.kind == "dial":
@@ -26,6 +35,7 @@ func site(region: Node, s: Dictionary) -> void:
 
 
 func refresh(state: Dictionary) -> void:
+	fleet.refresh(state)
 	var mask := int(state.get("lights", 0))
 	for bit in lamps:
 		lamps[bit].visible = (mask & (1 << bit)) != 0

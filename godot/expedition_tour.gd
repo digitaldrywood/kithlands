@@ -349,8 +349,17 @@ func adventure() -> void:
 			return
 		var dest := Vector3(site.x, 0, site.z)
 		var moving := false
+		var landing := Vector3.INF
+		if site.get("to"):
+			for node in game.world.sites:
+				if node.id == site.to:
+					landing = Vector3(node.x, 0, node.z)
+		var arrived := false
 		for tick in 340:
 			var state: Dictionary = game.state
+			if landing.is_finite() and game.center.distance_to(landing) < 9:
+				arrived = true
+				break
 			if state.combat:
 				if moving:
 					combat_index += 1
@@ -384,13 +393,23 @@ func adventure() -> void:
 				):
 					break
 				if game.center.distance_to(dest) < 2.7 and site.kind != "dungeon":
-					break
+					if site.get("hint") and state.message != site.hint:
+						moving = false
+					elif site.kind == "secret" and id in state.available:
+						moving = false
+					elif not landing.is_finite():
+						break
 				if tick % 5 == 0:
 					moving = false
 			await pause(0.45)
 		await pause(0.75)
 		await shot("stop-" + id + "-" + str(stop_index))
-		if game.center.distance_to(dest) > 3 and site.kind != "dungeon":
+		if (
+			(site.get("hint") and game.state.message != site.hint)
+			or (site.kind == "secret" and not game.state.message.begins_with(site.name))
+			or (landing.is_finite() and not arrived)
+			or (not arrived and game.center.distance_to(dest) > 3 and site.kind != "dungeon")
+		):
 			push_error("Missed " + id)
 			return
 		if id == "vault_seal":

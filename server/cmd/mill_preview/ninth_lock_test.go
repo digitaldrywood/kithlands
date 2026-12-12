@@ -1,0 +1,225 @@
+package main
+
+import (
+	"path/filepath"
+	"strconv"
+	"testing"
+)
+
+func lockCampaign(t *testing.T) *campaign {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.Battles = 2
+	f.Progress.Wins = 2
+	f.Progress.BossWins = 1
+	f.awardXP(f.rules.Levels[9])
+	f.warp(f.place(lift).point)
+	if _, ok := f.lockOption(f.place(lift)); ok {
+		t.Fatal("lift open before queen")
+	}
+	f.questItem("kill:boss", 1)
+	for i := range f.Foes {
+		if f.Foes[i].ID == "drowned" {
+			f.Foes[i].HP = 0
+			f.Foes[i].Respawn = 600
+		}
+	}
+	v := pulse(f, fieldCommand{Action: "use:" + lift})
+	if f.Lock == nil || !f.inLock() {
+		t.Fatalf("entry failed %v, %s", f.anchor(), f.Progress.Message)
+	}
+	return &campaign{t: t, f: f, v: v, low: 100}
+}
+
+func TestNinthLockParty(t *testing.T) {
+	c := lockCampaign(t)
+	save := filepath.Join(t.TempDir(), "lock.json")
+	seen := map[string]bool{}
+	for i := range 500 {
+		f := c.f
+		r := f.Lock
+		if r.Phase == "done" {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+			continue
+		}
+		if f.pending != "" || c.v.Remaining > 0 {
+			c.turn("")
+			continue
+		}
+		if !seen[r.Phase] {
+			seen[r.Phase] = true
+			t.Log(i, r.Phase, f.anchor(), f.Progress.Message)
+			if err := f.save(save); err != nil {
+				t.Fatal(err)
+			}
+			reloaded, err := testGame(t).newField(fieldShared, save)
+			if err != nil {
+				t.Fatal(r.Phase, err)
+			}
+			if reloaded.Lock == nil || *reloaded.Lock != *r {
+				t.Fatalf("rescue lost on reload: %+v vs %+v", r, reloaded.Lock)
+			}
+			c.f = reloaded
+			c.tick("")
+			continue
+		}
+		if card := c.v.Council; card != nil {
+			choice := card.Replies[0].ID
+			if r.Phase == "land" {
+				index := int(uint64(f.Seed) / 5 % 3)
+				if r.Wrong == 0 {
+					index = (index + 1) % 3
+				}
+				choice = "lock:boat:" + strconv.Itoa(index)
+			}
+			c.turn("reply:" + choice)
+			continue
+		}
+		if r.Phase == "winch" && f.posts != nil {
+			c.turn("")
+			continue
+		}
+		if c.v.Quests[0].ID != lockQuest {
+			t.Fatalf("wrong destination %v %s %s", f.anchor(), c.v.Quests[0].ID, f.Progress.Message)
+		}
+		c.turn(c.v.Quests[0].Action)
+	}
+	f := c.f
+	if !f.done(lockQuest) || f.inLock() || !seen["tow"] || !seen["winch"] || c.encounters < 6 {
+		t.Fatalf("incomplete %+v %v %d fights", f.Lock, seen, c.encounters)
+	}
+	gold := f.Gold
+	f.visitLock(f.place(steward))
+	if f.Gold != gold || f.Marks["done:"+lockQuest] != 1 {
+		t.Fatal("duplicate payout")
+	}
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, save)
+	if err != nil || !loaded.done(lockQuest) || *loaded.Lock != *f.Lock {
+		t.Fatalf("lost completed crews: %v", err)
+	}
+	t.Log(c.ticks, c.encounters, c.walked, c.low)
+}
+
+// Recruiting earlier or swapping the roster later must not rewrite the
+// source of a relief shipment. Check every pledge against every calling.
+func TestNinthLockCrews(t *testing.T) {
+	c := lockCampaign(t)
+	f := c.f
+	for _, h := range f.heroes {
+		for branch := range 2 {
+			f.Marks["pledge:"+h.ID+":1"] = branch
+			count := 0
+			for _, w := range f.court.Dock.Wards {
+				if _, ok := f.lockAid(h.ID, w); ok {
+					count++
+				}
+			}
+			if count != 1 || f.memoryBranch(h.ID) != branch || f.material(f.memoryGift(h.ID)).Name == "" {
+				t.Fatalf("invalid crew %s %d", h.ID, branch)
+			}
+		}
+		f.Marks["kept:"+h.ID] = 1
+		f.Marks["trial:"+f.story(h.ID).stepID(2)] = 1
+	}
+	c.turn("reply:lock:0:alden")
+	if f.Lock.Phase != "assign" {
+		t.Fatal("assigned a pilot from afar")
+	}
+	use(t, f, dock)
+	w := f.wardAt(0)
+	id := "alden"
+	c.turn("reply:lock:0:" + id)
+	choice := f.Lock.Captains[0]
+	if choice != id || f.Lock.Choices[0] != 1 || f.Lock.Aid[0] < 2 {
+		t.Fatal("pledge ignored")
+	}
+	_, matching := f.lockAid(id, w)
+	if f.lockStanding(w.ID+"2") == matching {
+		t.Fatal("watch does not reflect pledge")
+	}
+	c.turn("reply:lock:0:mira")
+	f.Marks["pledge:"+id+":1"] = 0
+	if f.Lock.Captains[0] != choice || f.Lock.Choices[0] != 1 {
+		t.Fatal("changed a crew in transit")
+	}
+	c.turn("use:" + surface)
+	for f.pending != "" {
+		c.turn("")
+	}
+	if f.inLock() || f.Pinned == lockQuest {
+		t.Fatal("exit did not restore original journal")
+	}
+	c.turn("use:" + lift)
+	if !f.inLock() || f.lockDest() != lockPrefix+w.ID+"_cross" {
+		t.Fatal("lost the rescue on re-entry")
+	}
+	f.Lock.Captains[1] = id
+	if f.validLock(&f.expedition) {
+		t.Fatal("accepted invalid second captain")
+	}
+}
+
+func TestNinthLockRecovery(t *testing.T) {
+	c := lockCampaign(t)
+	f := c.f
+	// Issue the two guard orders after a companion went down in Hoist Row.
+	f.Seed = 3
+	r := f.Lock
+	r.Captains[0] = "alden"
+	r.Phase = "land"
+	winch := f.place(lockPrefix + "foundry")
+	f.warp(winch.point)
+	f.Progress.HP[1] = 0
+	c.turn("use:" + winch.ID)
+	if r.Phase != "winch" || f.Progress.HP[1] == 0 || len(f.posts) != 2 {
+		t.Fatalf("winch crew unavailable %+v", f.posts)
+	}
+	c.turn("")
+	if r.Plates == 0 {
+		t.Fatal("winch did not start")
+	}
+	f.command(fieldOrder{Mode: "rally"})
+	c.turn("")
+	if r.Plates != 0 {
+		t.Fatal("clutch held with empty plates")
+	}
+	c.turn("use:" + winch.ID)
+	for range 4 {
+		c.turn("")
+	}
+	if r.Phase != "report" {
+		t.Fatal("could not restart winch after rally")
+	}
+
+	// Stopping the party must also stop the boat. The idle clock cannot
+	// complete a rescue or cause the boat to leave its escorts behind.
+	berth := f.place(lockPrefix + "clinic")
+	f.warp(berth.point)
+	r.Leg = 1
+	r.Captains[1] = "rook"
+	r.Phase = "land"
+	c.turn("use:" + berth.ID)
+	for range 5 {
+		c.turn("")
+	}
+	if r.Phase != "tow" || r.Barge != berth.point {
+		t.Fatal("boat left before party")
+	}
+	c.turn("use:" + dock)
+	if r.Barge == berth.point || r.Barge.dist(f.anchor()) > 4 {
+		t.Fatal("towline not following leader")
+	}
+	before := r.Barge
+	f.warp(f.place(dock).point)
+	c.turn("")
+	if r.Barge != before || f.lockDest() != berth.ID {
+		t.Fatal("missing regroup route")
+	}
+}

@@ -163,9 +163,19 @@ func run() -> void:
 		foe.spawn({"id": id, "kind": shape, "x": 0., "z": 0.}, true)
 		var kit := foe.rig.find_children(id + "__*", "MeshInstance3D", true, false)
 		var pieces: Array = HideKit.variants.get(id, [])
+		if id == "lock_captain":
+			foe._show_phase(2)
+			for piece in kit:
+				if piece.has_meta("stage"):
+					check(piece.visible == (piece.get_meta("stage") == 2), "steward signal")
 		check(kit.size() > 0 and kit.size() == pieces.size(), id + " missing joint attachments")
 		foe.free()
 	menu.free()
 	if not failed:
-		print("Field motion passed — 6 tools, soles, revival, 8 rigs, 10 sentinels")
+		print(
+			(
+				"Field motion passed — 6 tools, soles, revival, 8 rigs, %d sentinels"
+				% HideKit.SENTINELS.size()
+			)
+		)
 	quit(int(failed))

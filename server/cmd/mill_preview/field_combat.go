@@ -333,7 +333,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
 		return
 	}
-	if e.HP == 0 && (strings.HasPrefix(e.ID, "cf_") || e.ID == f.wild.Crossing.Guardian) {
+	if e.HP == 0 && (strings.HasPrefix(e.ID, lockGuard) || strings.HasPrefix(e.ID, "cf_") || e.ID == f.wild.Crossing.Guardian) {
 		return
 	}
 	p := f.currentPatrol(i)

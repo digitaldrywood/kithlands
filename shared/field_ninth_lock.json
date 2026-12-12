@@ -1,0 +1,98 @@
+{
+  "name": "The Ninth Lock",
+  "intro": "The Queen’s final toll opened a sluice under the quarry. Three boats are trapped between the vault and the sea. Take three heroes to the blue lift east of the vault gate.",
+  "sill": "The Sounding Bell",
+  "captain": "Quaymaster Senn",
+  "gate": {"x": 66, "z": -51, "name": "Ninth Lock lift"},
+  "base": {"x": 246,"z": -150,"name": "Pilot House"},
+  "table": "Senn’s chart",
+  "exit": "Quarry lift",
+  "final": "The Last Counterweight",
+  "finish": "The gates lift. In the morning the mill pond fills with paper boats. Each one bears the name of someone who came home.",
+  "finale": "One clutch still holds all three boats. The iron steward wakes when the pressure falls. Defeat it in the southern chamber and release the counterweight.",
+  "level": 8,
+  "xp": 185,
+  "gold": 110,
+  "quality": 3,
+  "wards": [
+    {
+      "id": "foundry", "call": "Rigging", "cross": "Hoist Row", "name": "Chain House",
+      "offer": "The chain crew cannot raise the flood doors. A rigger can pin the idle clutch and leave fewer guards awake.",
+      "task": "Step on both bronze plates",
+      "detail": "The company must hold both pressure plates at once. Use party orders or operate the winch to send both companions. Keep the pilot at the wheel.",
+      "reward": "The lift breaks the surface. A drenched apprentice pulls the brass cord twice, the signal for everyone aboard.",
+      "wave": ["lock_biter","lock_ink","lock_biter"]
+    },
+    {
+      "id": "clinic", "call": "Care", "cross": "Stillwater", "name": "Salt Hospice",
+      "offer": "The infirmary barge has lost its oars. A healer on the towline can bring supplies past the sentries.",
+      "task": "Take the barge in tow",
+      "detail": "Walk beside the white beacon to the Pilot House. Stay within six metres. Take breaks whenever you need, the pilot will wait for you.",
+      "reward": "The first blanket reaches the shore. Inside it a girl holds a single unbroken flask, the last of the fever drops.",
+      "wave": ["lock_ink","lock_moth","lock_moth"]
+    },
+    {
+      "id": "records", "call": "Witness", "cross": "Hall of Ink", "name": "The Roll Call",
+      "offer": "The rolls are dissolving. A witness can tell the refugees apart from the steward’s debt collectors.",
+      "task": "Identify the missing household",
+      "detail": "Read the log at the far desk. Only the right boat carries the last family. A false call draws an ink moth. The log stays open until you find them.",
+      "reward": "The clerk crosses out one debt for every survivor. When the last passenger steps off, she has run out of ink.",
+      "wave": ["lock_moth","lock_biter","lock_ink"]
+    }
+  ],
+  "boats": ["The Copper Thread","Southbound","Tide's End"],
+  "clues": [
+    "Their boat is named after something the wire makers sell. Its pennant was spun from one long strand.",
+    "The family follows the swallows every autumn. Their hull is painted with a compass pointing away from the northern ice.",
+    "They live where the estuary narrows and the salt turns sweet. They named the boat for the last place the sea can reach."
+  ],
+  "allies": {
+    "alden": [
+      ["Care","Cistern crew","The first bucket from the village cistern holds clean drinking water for the patients."],
+      ["Rigging","Pike fishers","The fishers you brought back to the pools have set their strongest net under the hoist."]
+    ],
+    "rook": [
+      ["Witness","Orchard pupils","Every child you taught has scratched a family mark on an ember jar. Those names still shine."],
+      ["Care","Kiln keeper","The keeper carried a living coal here, wrapped in a winter seed. It warms a whole boat."]
+    ],
+    "mira": [
+      ["Care","Gardeners","The gardeners cut feverfew from the memorial beds. No name was lost in the harvest."],
+      ["Witness","River choir","The boat crews answer your old song. Each new verse names a missing neighbour."]
+    ],
+    "brin": [
+      ["Witness","Stonecutters","The names you carved in stone have outlasted the ink. The survivors know where to gather."],
+      ["Rigging","Lift crew","The escape ladder has become a gangplank. Even the smallest children can cross it."]
+    ],
+    "kest": [
+      ["Rigging","Ribbon scouts","Your scouts knotted the trail ribbons into a guide rope for the divers."],
+      ["Care","Hound keepers","One of the trail hounds found a dry medicine chest by scent, two levels down."]
+    ],
+    "fenn": [
+      ["Care","Shell stampers","The stamped doses are easy to sort by touch. A blind nurse takes charge of the night shift."],
+      ["Witness","Glass dyers","A bottle of tinted glass reveals a second signature beneath the steward’s ink."]
+    ],
+    "vara": [
+      ["Care","Family circle","The families remember who read out their names. Each household has sent a hot meal."],
+      ["Witness","Court archivists","A stamped court copy survived. Even the steward must recognise its seal."]
+    ],
+    "oren": [
+      ["Rigging","Reed pilots","The pilots who cleared your channel brought long poles for the jammed gates."],
+      ["Witness","Garden boats","Lantern moths follow the scent of the floating garden. They settle on the missing crew’s coats."]
+    ],
+    "sol": [
+      ["Care","Porch keepers","Every house with a lamp has taken in a stranger. Blankets arrive down the line."],
+      ["Rigging","Harbour watch","The harbour beacon casts shadows beneath the lock. Divers can see each broken link."]
+    ]
+  },
+  "foes": {
+    "lock_biter":{"model":"wolf","name":"Keel runner","livery":"709fb4","monster":"wolf","cast":"Keel strike","hp":176,"power":6,"aggro":9,"speed":4.2,"interval":1.8,"xp":13,"gold":5},
+    "lock_moth":{"model":"bat","name":"Ink moth","livery":"aa85e6","monster":"mill_bat","cast":"Blot","hp":130,"power":7,"aggro":9,"speed":4,"interval":2.5,"xp":11,"gold":5},
+    "lock_ink":{"model":"slime","name":"Drowned wax","livery":"efbe6e","monster":"slime","cast":"Sealant","hp":226,"power":6,"aggro":9,"speed":2.8,"interval":2.1,"xp":15,"gold":7},
+    "lock_steward":{"model":"goblin","name":"Scrip, the Iron Steward","livery":"c8965f","monster":"goblin","cast":"Seize cargo","hp":1860,"power":10,"aggro":10,"speed":3.6,"interval":2.1,"xp":80,"gold":50,
+      "phases":[
+        {"name":"Seize cargo","threshold":100,"radius":3.1,"windup":2.1,"interval":2.2,"frequency":3,"power":4},
+        {"name":"Overdue interest","threshold":66,"radius":3.8,"windup":2.2,"interval":1.8,"frequency":3,"power":4},
+        {"name":"Call in the debt","threshold":32,"radius":2.4,"windup":1.5,"interval":1.8,"frequency":2,"power":5}
+      ]}
+  }
+}

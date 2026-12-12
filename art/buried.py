@@ -305,4 +305,7 @@ def buttress():
 lamp_buttress("Flood", "75deeb")
 lamp_buttress("Resin", "ffb14d")
 buttress()
+import lockworks
+
+lockworks.build()
 export("buried")

@@ -134,7 +134,7 @@ func show_dialogue() -> void:
 func _present() -> void:
 	sky.texture = SATCHEL.LAND.get(card.hero_id)
 	portrait.texture = HUD.PORTRAITS.get(card.hero_id)
-	location.text = str(hero.get("homeland", "")).to_upper()
+	location.text = str(card.get("place", hero.get("homeland", ""))).to_upper()
 	speaker.text = card.name
 	clue.text = card.clue
 	question.text = card.question

@@ -15,6 +15,7 @@ type answer struct {
 	Label string `json:"label"`
 }
 type councilCard struct {
+	Place    string   `json:"place,omitempty"`
 	Name     string   `json:"name"`
 	HeroID   string   `json:"hero_id"`
 	Clue     string   `json:"clue"`
@@ -30,6 +31,9 @@ func (f *fieldSession) conversation() *councilCard {
 	// offer that resident’s answers. interact clears pending on arrival.
 	if f.pending != "" {
 		return nil
+	}
+	if c := f.lockCard(); c != nil {
+		return c
 	}
 	d := f.story(f.soloID())
 	if c := f.fellowCard(d); c != nil {
@@ -70,6 +74,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	c := f.conversation()
 	if c == nil || c.Solved {
+		return
+	}
+	if strings.HasPrefix(action, "reply:lock:") {
+		f.lockReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:aid:") {

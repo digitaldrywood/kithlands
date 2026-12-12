@@ -1,0 +1,89 @@
+package main
+
+import "fmt"
+
+func (f *fieldSession) lockFrame(frame *fieldFrame) {
+	if !f.lockReady() {
+		return
+	}
+	p := &f.court.Dock
+	r := f.Lock
+	q := journalEntry{ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · equipment", p.XP, p.Gold)}
+	if f.done(lockQuest) {
+		q.Description = p.Finish
+		if r != nil {
+			for i, h := range r.Captains {
+				q.Description += " " + f.hero(h).Name + " • " + p.Allies[h][r.Choices[i]][1] + "."
+			}
+		}
+		q.Done = true
+		q.Progress = "Complete"
+		q.Objective = ""
+		frame.Quests = append(frame.Quests, q)
+		return
+	}
+	next := f.place(lift)
+	if f.inLock() && r != nil {
+		for i, e := range frame.Quests {
+			if !e.Done {
+				frame.Quests[i].Action = "use:" + surface
+				frame.Quests[i].Label = p.Exit
+			}
+		}
+		next = f.place(f.lockDest())
+		q.Progress = fmt.Sprintf("%d / 3", r.Leg)
+		frame.Flotilla = &lockView{Phase: r.Phase, Barge: r.Barge, Arrived: r.Leg, Site: next.ID}
+		if r.Leg == 3 {
+			q.Description = p.Finale
+			q.Objective = "Defeat the Iron Steward"
+			if !f.lockStanding("") {
+				q.Objective = "Release the counterweight"
+			}
+		} else {
+			w := f.wardAt(r.Leg)
+			q.Description = w.Offer
+			if r.Captains[r.Leg] != "" {
+				ally := p.Allies[r.Captains[r.Leg]][r.Choices[r.Leg]]
+				q.Description = ally[2] + " " + w.Detail
+			}
+			switch r.Phase {
+			case "assign":
+				q.Objective = "Choose a pilot at " + p.Table
+				q.Description += " A matching crew removes a guard. Town projects add supplies and weaken the final escort."
+			case "cross":
+				q.Objective = "Clear " + w.Cross
+				if !f.lockStanding(w.ID) {
+					q.Objective = "Secure " + w.Cross
+				}
+			case "land":
+				q.Objective = w.Task
+			case "winch":
+				q.Objective = fmt.Sprintf("Hold plates  %.1f / 3 s", r.Plates)
+				frame.Flotilla.Latches = f.lockPlates()
+				frame.Flotilla.Pressure = r.Plates / 3
+			case "tow":
+				gap := r.Barge.dist(f.anchor())
+				q.Objective = "Escort the barge to Senn"
+				if gap > 6 {
+					q.Objective = "Regroup at the barge"
+				}
+				q.Progress = fmt.Sprintf("%.0f m", gap)
+			case "report":
+				q.Description = w.Reward
+				q.Objective = "Report to " + p.Captain
+			}
+		}
+	} else if f.Progress.Size != 3 || f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
+		next = fieldSite{}
+		q.Label = "Bring three heroes from the Vale"
+	}
+	if next.ID != "" {
+		q.Action = "use:" + next.ID
+		q.Label = "Go to " + next.Name
+	}
+	if f.inLock() {
+		frame.Quests = append([]journalEntry{q}, frame.Quests...)
+	} else {
+		frame.Quests = append(frame.Quests, q)
+	}
+}

@@ -1,0 +1,368 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func (f *fieldSession) inLock() bool {
+	a := f.anchor()
+	return a.X > 150 && a.X < 310 && a.Z < -75
+}
+func (f *fieldSession) lockReady() bool {
+	return f.Lock != nil || f.Marks["kill:boss"] > 0 || f.done("queen")
+}
+func (f *fieldSession) wardAt(leg int) lockWard {
+	return f.court.Dock.Wards[(leg+int(uint64(f.Seed)%3))%3]
+}
+func (f *fieldSession) lockDest() string {
+	r := f.Lock
+	if r == nil {
+		return lift
+	}
+	switch r.Phase {
+	case "assign", "report":
+		return dock
+	case "steward":
+		return steward
+	case "done":
+		return surface
+	case "tow":
+		// Meet the barge from whichever end of the straight towpath the
+		// party is on. A fixed midpoint can strand it between two stops.
+		if f.anchor().dist(r.Barge) > 6 && f.anchor().dist(f.court.Dock.Base.point) < r.Barge.dist(f.court.Dock.Base.point) {
+			return lockPrefix + "clinic"
+		}
+		return dock
+	case "cross":
+		return lockPrefix + f.wardAt(r.Leg).ID + "_cross"
+	default:
+		return lockPrefix + f.wardAt(r.Leg).ID
+	}
+}
+func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
+	o := option{ID: s.ID, Label: s.Name}
+	if s.ID == lift {
+		return o, !f.done(lockQuest) && f.lockReady() && f.Progress.Size == 3 && f.soloID() == "" && f.Contract == nil
+	}
+	return o, f.Lock != nil && (s.ID == surface || s.ID == f.lockDest() || s.ID == dock)
+}
+func (f *fieldSession) wakeLock(id string) {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == lockGuard+id {
+			e.disengage()
+			e.Returning = false
+			e.Status = ""
+			e.Respawn = 0
+			e.point = f.world.Patrols[i].point
+			f.dirty = true
+			return
+		}
+	}
+}
+func (f *fieldSession) lockStanding(prefix string) bool {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP > 0 && strings.HasPrefix(e.ID, lockGuard+prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// An appropriate pledge eliminates a sentry. Completed town projects add
+// one supply each. Store these results when the delegate leaves the table,
+// so changing the roster at camp can't rewrite a rescue in progress.
+func (f *fieldSession) lockAid(id string, w lockWard) (int, bool) {
+	i := f.memoryBranch(id)
+	match := f.court.Dock.Allies[id][i][0] == w.Call
+	n := 0
+	if match {
+		n++
+	}
+	if f.Recollections[id] < 0 {
+		n++
+	}
+	if f.Marks["kept:"+id] > 0 {
+		n++
+	}
+	s := f.story(id)
+	if f.Marks["trial:"+s.stepID(2)] > 0 || f.Marks["trial:"+s.stepID(4)] > 0 {
+		n++
+	}
+	if r := f.Fellows[id]; r != nil && r.Stage == len(s.Fellow.Paths[r.Path].Stops) {
+		n++
+	}
+	return n, match
+}
+func (f *fieldSession) lockCard() *councilCard {
+	r := f.Lock
+	if r == nil || r.Leg == 3 || !f.inLock() || f.inBattle() {
+		return nil
+	}
+	p := f.court.Dock
+	w := f.wardAt(r.Leg)
+	c := &councilCard{Place: p.Name, HeroID: f.Lineup[f.Leader], Name: p.Captain, Clue: w.Offer, Replies: []answer{}}
+	switch {
+	case r.Phase == "assign" && f.near(f.place(dock)):
+		c.Question = "Who leads " + w.Name + "? Each hero can lead once."
+		c.Reward = "Crew supplies"
+		c.Question += " " + w.Call + " avoids one guard. +1 means one supply."
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			if slices.Contains(r.Captains[:r.Leg], id) {
+				continue
+			}
+			branch := f.memoryBranch(id)
+			aid, match := f.lockAid(id, w)
+			label := fmt.Sprintf("%s  ·  %s  +%d", f.hero(id).Name, p.Allies[id][branch][1], aid+1)
+			if match {
+				label += "  ·  " + w.Call
+			}
+			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("lock:%d:%s", r.Leg, id), Label: label})
+		}
+	case r.Phase == "land" && w.ID == "records" && f.near(f.place(lockPrefix+w.ID)) && !f.lockStanding("paper"):
+		c.HeroID = r.Captains[r.Leg]
+		c.Name = w.Name
+		c.Clue = p.Clues[uint64(f.Seed)/5%3]
+		c.Question = "Which boat carries the missing family?"
+		c.Reward = "One family aboard"
+		for i, b := range p.Boats {
+			if r.Wrong&(1<<i) == 0 {
+				c.Replies = append(c.Replies, answer{ID: "lock:boat:" + strconv.Itoa(i), Label: b})
+			}
+		}
+		if r.Wrong != 0 {
+			c.Question = "That call woke the ink. Which boat matches the clerk’s note?"
+		}
+	default:
+		return nil
+	}
+	return c
+}
+func (f *fieldSession) lockReply(card *councilCard, action string) {
+	r := f.Lock
+	if r == nil || !f.inLock() || r.Leg >= 3 || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	w := f.wardAt(r.Leg)
+	switch r.Phase {
+	case "assign":
+		id := strings.TrimPrefix(action, fmt.Sprintf("reply:lock:%d:", r.Leg))
+		if !slices.Contains(f.Lineup[:f.Progress.Size], id) {
+			return
+		}
+		aid, match := f.lockAid(id, w)
+		r.Captains[r.Leg] = id
+		r.Choices[r.Leg] = f.memoryBranch(id)
+		r.Aid[r.Leg] = aid
+		for i := 0; i < 3; i++ {
+			if i == 2 && match {
+				break
+			}
+			f.wakeLock(w.ID + strconv.Itoa(i))
+		}
+		r.Phase = "cross"
+		f.Progress.Message = f.court.Dock.Allies[id][r.Choices[r.Leg]][2]
+	case "land":
+		index, err := strconv.Atoi(strings.TrimPrefix(action, "reply:lock:boat:"))
+		if err != nil {
+			return
+		}
+		if index == int(uint64(f.Seed)/5%3) {
+			f.landCrew()
+		} else {
+			r.Wrong |= 1 << index
+			f.wakeLock("paper")
+			f.Progress.Message = "A false call! An ink moth tears free."
+		}
+	}
+	f.dirty = true
+}
+func (f *fieldSession) landCrew() {
+	r := f.Lock
+	r.Phase = "report"
+	r.Plates = 0
+	f.posts = nil
+	f.Progress.Message = f.wardAt(r.Leg).Reward
+	f.events = append(f.events, fieldEvent{Kind: "chime", Target: lockPrefix + f.wardAt(r.Leg).ID})
+	f.dirty = true
+}
+func (f *fieldSession) returnCrew() {
+	r := f.Lock
+	id := r.Captains[r.Leg]
+	gift := f.story(id).Chronicle.Choices[r.Choices[r.Leg]][2]
+	f.give(gift, 1+r.Aid[r.Leg])
+	// Each returning boat carries fresh food and water for the next trip.
+	for i := range f.Progress.Size {
+		f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
+		f.Mana[i] = 100
+	}
+	f.Progress.Message = fmt.Sprintf("Crew rested • %s • %s ×%d", f.hero(id).Name, f.material(gift).Name, 1+r.Aid[r.Leg])
+	r.Leg++
+	r.Phase = "assign"
+	r.Wrong = 0
+	if r.Leg == 3 {
+		r.Phase = "steward"
+		f.wakeLock("captain")
+		backing := r.Aid[0] + r.Aid[1] + r.Aid[2]
+		if backing < 5 {
+			f.wakeLock("scribe")
+		}
+		if backing < 2 {
+			f.wakeLock("hound")
+		}
+		f.Progress.Message += " • The chamber opens to the south."
+	}
+	f.dirty = true
+}
+func (f *fieldSession) visitLock(s fieldSite) {
+	p := &f.court.Dock
+	if _, ok := f.lockOption(s); !ok {
+		return
+	}
+	if s.ID == lift {
+		if f.Lock == nil {
+			f.Lock = &lockRun{Phase: "assign"}
+		}
+		if f.Pinned != lockQuest {
+			f.Lock.PreviousPin = f.Pinned
+		}
+		f.Pinned = lockQuest
+		f.warp(p.Base.add(point{0, 4}))
+		f.Progress.Message = p.Name + " • " + p.Table
+		return
+	}
+	if !f.inLock() {
+		return
+	}
+	r := f.Lock
+	switch s.ID {
+	case surface:
+		f.warp(p.Gate.point)
+		if f.Pinned == lockQuest {
+			f.Pinned = r.PreviousPin
+		}
+		f.Progress.Message = p.Gate.Name
+	case dock:
+		switch r.Phase {
+		case "assign":
+			f.events = append(f.events, fieldEvent{Kind: "council", Target: dock})
+		case "report":
+			f.returnCrew()
+		case "tow":
+			f.Progress.Message = "Wait for the barge. Stay within six metres."
+		default:
+			f.Progress.Message = f.place(f.lockDest()).Name
+		}
+	case steward:
+		if r.Phase != "steward" || f.lockStanding("") {
+			f.Progress.Message = "Hold the chamber until the steward falls."
+			return
+		}
+		r.Phase = "done"
+		f.questItem("done:"+lockQuest, 1)
+		f.awardXP(p.XP)
+		f.Gold += p.Gold
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, p.XP, p.Gold, f.rollGear("", p.Quality))
+		f.warp(p.Gate.point)
+		if f.Pinned == lockQuest {
+			f.Pinned = r.PreviousPin
+		}
+	default:
+		if r.Leg >= 3 {
+			return
+		}
+		w := f.wardAt(r.Leg)
+		if r.Phase == "tow" {
+			f.Progress.Message = "Stay beside the white beacon and walk back to Senn."
+			return
+		}
+		if r.Phase == "cross" {
+			if f.lockStanding(w.ID) {
+				f.Progress.Message = "Clear the lock watch."
+				return
+			}
+			r.Phase = "land"
+			f.Progress.Message = w.Task
+		} else {
+			switch w.ID {
+			case "clinic":
+				r.Phase = "tow"
+				r.Barge = s.point
+				f.wakeLock("tow")
+			case "foundry":
+				// The riggers lift fallen companions onto the platform.
+				// No hero may be excluded from the three-person mechanism.
+				for i := range f.Progress.Size {
+					if f.Progress.HP[i] == 0 {
+						f.Progress.HP[i] = 1
+						f.Members[i] = f.anchor()
+					}
+				}
+				r.Phase = "winch"
+				for j, at := range f.lockPlates() {
+					hero := f.Lineup[(f.Leader+1+j)%3]
+					f.command(fieldOrder{Hero: hero, Mode: "guard", point: at})
+				}
+			case "records":
+				if !f.lockStanding("paper") {
+					f.events = append(f.events, fieldEvent{Kind: "council", Target: s.ID})
+				}
+			}
+			f.Progress.Message = w.Detail
+		}
+	}
+	f.dirty = true
+}
+
+func (f *fieldSession) lockPlates() []point {
+	c := f.place(lockPrefix + "foundry").point
+	return []point{c.add(point{-3.6, 1.7}), c.add(point{3.6, 1.7})}
+}
+func (f *fieldSession) lockTick(dt float64) {
+	r := f.Lock
+	if r == nil || !f.inLock() || f.Progress.Size != 3 {
+		return
+	}
+	switch r.Phase {
+	case "tow":
+		if f.anchor().dist(r.Barge) > 6 || f.inBattle() {
+			return
+		}
+		base := f.court.Dock.Base.point
+		// Leave the towline slack when the leader stops. The last few
+		// metres float free once the leader reaches the dock itself.
+		travel := dt * 4.8
+		if distance := f.anchor().dist(base); distance > 2 {
+			travel = min(travel, max(0, r.Barge.dist(base)-distance-2.1))
+		}
+		if travel > 0 {
+			r.Barge = r.Barge.toward(base, travel)
+		}
+		if r.Barge.dist(base) < 1.1 && !f.lockStanding("tow") {
+			f.landCrew()
+		}
+	case "winch":
+		for _, p := range f.lockPlates() {
+			held := false
+			for i, a := range f.Members {
+				held = held || f.Progress.HP[i] > 0 && p.dist(a) < 1.15
+			}
+			if !held {
+				r.Plates = 0
+				return
+			}
+		}
+		if !f.near(f.place(lockPrefix + "foundry")) {
+			r.Plates = 0
+			return
+		}
+		r.Plates += dt
+		if r.Plates >= 3 {
+			f.landCrew()
+		}
+	}
+}

@@ -19,6 +19,7 @@ func (m navMesh) approach(a, b point, dist float64) point {
 
 func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
+	f.lockTick(dt)
 	a := f.anchor()
 	next := a
 	speed := 4.6
@@ -74,6 +75,9 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if strings.HasPrefix(site.ID, lockPrefix) {
+		return f.lockOption(site)
+	}
 	if site.Kind == "aid" {
 		return f.fellowOption(site)
 	}

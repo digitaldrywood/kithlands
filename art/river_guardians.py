@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nocturnes import Piece, V, X, Y, Z, blend, emit, parts
-from reliquary import NECK, fit_cowl
+from reliquary import NECK, band, fit_cowl
 
 ink = "141725"
 jade = "106766"
@@ -361,7 +361,45 @@ def guard(id, bone, pivot, style="Still"):
     return item
 
 
+def steward():
+    """The balance arms are yoked to the shoulders. A brass dial behind
+    the hood fills with two warning bells as Scrip calls in the debt."""
+    body = guard("lock_captain", "Beast", (0, .60, 0))
+    head = guard("lock_captain", "Cowl", NECK)
+    hub = V((0, 1.153, -.384))
+    body.line(ink, hub - Y * .504, hub, .072, .059, 7)
+    for radius, color in [(.489, brass), (.445, gold), (.364, jade)]:
+        band(body, color, hub, radius, radius, .024, vertical=True)
+    for i in range(12):
+        a = tau * i / 12
+        normal = X * cos(a) + Y * sin(a)
+        body.line(brass, hub + normal * .391, hub + normal * .542, .036, .061, 5, 1)
+        if i % 2 == 0:
+            body.line(gold, hub, hub + normal * .371, .026, .021, 6, 1)
+    head.oval(jade, (0, 1.319, -.019), .274, .208, .235, 14, 1)
+    band(head, gold, (0, 1.338, -.01), .276, .247, .023)
+    head.oval(gold, (0, 1.524, -.035), .063, .081, .061, 8, 1)
+    head.oval(gold, (0, 1.307, .226), .079, .101, .021, 8, 1)
+    for side, stage in sides:
+        p = V((side * .338, .852, 0))
+        for j in range(3):
+            body.oval([ink, brass, jade][j], p + Y * j * .053, .188 - .014 * j,
+                      .073, .219 - .011 * j, 10, 1)
+        arm = V((side * .83, 1.234, -.239))
+        body.line(brass, hub, arm, .038, .027, 8, 1)
+        body.line(gold, (side * .244, .955, -.144), arm, .035, .011, 6, 1)
+        bowl = arm - Y * .426
+        for sign in (-1, 1):
+            body.line(gold, arm, bowl + X * sign * .149, .008, .012, 4, 1)
+        body.oval(brass, bowl, .174, .084, .159, 9, 1)
+        band(body, gold, bowl + Y * .038, .17, .157, .014, n=12)
+        signal = guard("lock_captain", "Beast", (0, .60, 0),
+                       "Phase2" if side < 0 else "Phase3")
+        signal.oval("ff8732", bowl + Y * .143, .072, .128, .069, 8, 2)
+
+
 def sentinels():
+    steward()
     # Daybreak lion and the garden's old ram. The paws, head and tail
     # retain the same joint hierarchy used by the existing hunter rigs.
     for id in ["vault_dawn", "vault_yew", "vault_choir"]:

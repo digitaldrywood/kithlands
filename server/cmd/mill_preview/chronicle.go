@@ -137,6 +137,9 @@ func (f *fieldSession) migrateChapters(s *expedition) error {
 			s.Chapters[id] = len(d.Steps)
 		}
 	}
+	if !f.validLock(s) {
+		return fmt.Errorf("invalid ninth lock rescue")
+	}
 	if err := f.checkTrials(s); err != nil {
 		return err
 	}

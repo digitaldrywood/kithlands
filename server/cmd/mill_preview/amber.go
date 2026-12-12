@@ -10,6 +10,7 @@ import (
 )
 
 type amberPlan struct {
+	Dock                 lockPlan `json:"-"`
 	Gate                 fieldSite
 	Entry, Heart, Throne vaultRoom
 	Wings                []vaultRoom

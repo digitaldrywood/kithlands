@@ -15,6 +15,7 @@ type questDef struct {
 	Goal, XP, Gold, Quality                                       int
 }
 type fieldQuests struct {
+	Lock  *lockRun       `json:"ninth_lock,omitempty"`
 	Seed  int64          `json:"seed"`
 	Marks map[string]int `json:"marks,omitempty"`
 }
@@ -32,6 +33,7 @@ type journalEntry struct {
 	Done        bool   `json:"done"`
 }
 type questView struct {
+	Flotilla *lockView      `json:"flotilla,omitempty"`
 	Court    string         `json:"court,omitempty"`
 	Lights   int            `json:"lights,omitempty"`
 	Council  *councilCard   `json:"council,omitempty"`
@@ -53,6 +55,9 @@ func (f *fieldSession) initQuests(dir string) error {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		known[q.ID] = true
+	}
+	if err = f.checkLock(); err != nil {
+		return err
 	}
 	return f.initMemories(dir, known)
 }
@@ -93,6 +98,7 @@ func (f *fieldSession) progress(q questDef) int {
 	return f.Marks[q.Event]
 }
 func (f *fieldSession) questFrame(frame *fieldFrame) {
+	defer f.lockFrame(frame)
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
 	inside := f.anchor().X > 150 && f.anchor().X < 400
@@ -230,6 +236,10 @@ func (f *fieldSession) warp(p point) {
 	f.dirty = true
 }
 func (f *fieldSession) questSite(s fieldSite) bool {
+	if strings.HasPrefix(s.ID, lockPrefix) {
+		f.visitLock(s)
+		return true
+	}
 	if f.courtSite(s) {
 		return true
 	}

@@ -48,6 +48,8 @@ const PARCHMENTS := {
 var world: Dictionary = {}
 var frame: Dictionary = {}
 var center := Vector2.ZERO
+var wide_chart := false
+var chart_switch := Rect2()
 var expanded := false
 var mini_scale := 1.0
 var portrait := false
@@ -111,6 +113,8 @@ func layout() -> void:
 
 func toggle() -> void:
 	expanded = not expanded
+	wide_chart = false
+	chart_switch = Rect2()
 	hover = {}
 	layout()
 	mouse = get_local_mouse_position()
@@ -128,6 +132,12 @@ func _in_frontier(p: Vector2) -> bool:
 	return d.x <= frontier.w * 0.5 and d.y <= frontier.d * 0.5
 
 
+func _dungeon(at: Vector2) -> String:
+	if at.x > 310:
+		return "Amber Court"
+	return "Ninth Lock" if at.x > 150 and at.y < -75 else "Sunken Vault"
+
+
 func _on_layer(site: Dictionary) -> bool:
 	if site.get("wild", false) or expedition.get("id") == "wild":
 		return (
@@ -142,8 +152,8 @@ func _on_layer(site: Dictionary) -> bool:
 		return false
 	if story:
 		return site.get("story", "") == story.id
-	if center.x > 310 or site.x > 310:
-		return center.x > 310 and site.x > 310
+	if site.x > 150 or center.x > 150:
+		return site.x > 150 and center.x > 150 and _dungeon(world_point(site)) == _dungeon(center)
 	return not site.get("story", "") and (site.x > 150) == (center.x > 150)
 
 
@@ -158,6 +168,8 @@ func origin() -> Vector2:
 		return world_point(story)
 	if center.x > 310:
 		return Vector2(350, -10)
+	if _dungeon(center) == "Ninth Lock":
+		return Vector2(246, -150)
 	return Vector2(252, 0) if center.x > 150 else Vector2.ZERO
 
 
@@ -170,6 +182,29 @@ func project(p: Vector2) -> Vector2:
 func unproject(p: Vector2) -> Vector2:
 	var delta := (p - map.get_center()) / factor
 	return origin() + delta if expanded else center + delta.rotated(-COMPASS)
+
+
+func _wild_chart() -> Dictionary:
+	return world.wilderness if wide_chart else _district_at(center.y)
+
+
+func _district_at(z: float) -> Dictionary:
+	for sheet in world.wilderness.get("charts", []):
+		if z <= sheet.south:
+			return sheet
+	return world.wilderness
+
+
+func _switch_at(box: Rect2) -> void:
+	chart_switch = box
+	draw_rect(box, Color("49534b") if box.has_point(mouse) else Color("283e47"))
+	draw_rect(box, GOLD, false, 1.2)
+	_caption(
+		box.get_center() + Vector2.DOWN * 6,
+		"Local map" if wide_chart else "All Far Roads",
+		18 if portrait else 15,
+		GOLD
+	)
 
 
 func update_state(data: Dictionary) -> void:
@@ -185,7 +220,7 @@ func update_state(data: Dictionary) -> void:
 		and absf(center.y - world.wilderness.z) < world.wilderness.d / 2
 		and absf(center.x - world.wilderness.x) < world.wilderness.w / 2
 	):
-		expedition = world.wilderness
+		expedition = _wild_chart()
 	for section in world.get("origins", []):
 		if absf(center.x - section.x) < 48:
 			story = section
@@ -236,6 +271,10 @@ func _gui_input(event: InputEvent) -> void:
 			var selected := _hit(p)
 			if close.has_point(p) or not window.has_point(p):
 				toggle()
+			elif expedition.get("id") == "wild" and chart_switch.has_point(p):
+				wide_chart = not wide_chart
+				expedition = _wild_chart()
+				queue_redraw()
 			elif not selected.is_empty():
 				waypoint = world_point(selected)
 				interact.emit(selected.id)
@@ -260,7 +299,7 @@ func _relief() -> ImageTexture:
 	var tint := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
 	var density := N / _span()
 	for area in world.areas:
-		if below and (area.x > 310) != (center.x > 310):
+		if below and _dungeon(world_point(area)) != _dungeon(center):
 			continue
 		if (
 			area.get("wild" if expedition.get("id") == "wild" else "frontier", false)
@@ -270,10 +309,15 @@ func _relief() -> ImageTexture:
 		var extent := Vector2(area.w, area.d)
 		var corner := (world_point(area) - origin() - extent * 0.5) * density + Vector2.ONE * N / 2
 		var r := Rect2i(corner.round(), (extent * density).round())
-		if Rect2i(0, 0, N, N).encloses(r):
+		r = r.intersection(Rect2i(0, 0, N, N))
+		if r.has_area():
 			mask.fill_rect(r, Color.WHITE)
 			if expedition:
 				tint.fill_rect(r, DISTRICTS.get(area.get("district", ""), Color("e3b978")))
+	# Blur a second shoreline, keeping narrow paths in the original mask.
+	var coast := mask.duplicate() as Image
+	coast.resize(64, 64, Image.INTERPOLATE_TRILINEAR)
+	coast.resize(N, N, Image.INTERPOLATE_CUBIC)
 	var noise := FastNoiseLite.new()
 	noise.seed = 432
 	noise.frequency = 0.045
@@ -297,24 +341,31 @@ func _relief() -> ImageTexture:
 			var n := noise.get_noise_2d(i, j)
 			var delta := Vector2(i - N / 2, j - N / 2) / density
 			var color := forest.lerp(bright, clampf(0.47 + n, 0, 1))
-			var level := mask.get_pixel(i, j).r
+			var land := mask.get_pixel(i, j).r
+			var level := land
+			var margin := 0.0
 			if not below:
-				var fringe := (
-					mask
-					. get_pixel(
-						clampi(i + roundi(n * 5), 0, N - 1),
-						clampi(j + roundi(noise.get_noise_2d(j, i) * 5), 0, N - 1)
-					)
-					. r
-				)
-				level = level * 0.47 + fringe * 0.53
+				var x := clampi(i + roundi(n * 4), 0, N - 1)
+				var y := clampi(j + roundi(noise.get_noise_2d(j, i) * 4), 0, N - 1)
+				margin = coast.get_pixel(x, y).r
+				level = maxf(land * 0.50, smoothstep(0.30, 0.61, margin))
 			if level > 0.0:
 				var dirt := field.lerp(clearing, clampf(0.51 + n * 0.84, 0, 1))
-				if expedition and mask.get_pixel(i, j).r > 0:
+				if expedition and land > 0:
 					dirt = tint.get_pixel(i, j)
 				color = color.lerp(dirt, level)
 			elif millriver and delta.x - delta.y > 52:
 				color = color.lerp(Color("725e5c"), 0.62 + n * 0.17)
+			if not below:
+				# Double ink line where the painted bank meets the dark ground.
+				if margin > 0.12 and margin < 0.58:
+					var ink := Color("102430") if margin < 0.35 else Color("ffdda0")
+					color = color.lerp(ink, 0.44 if margin < 0.35 else 0.59)
+				elif margin <= 0.12 and land == 0.0:
+					var hill := noise.get_noise_2d(i * 0.41, j * 0.41)
+					var contour := absf(fposmod(hill * 6.0, 1.0) - 0.5)
+					var weight := 1.0 - smoothstep(0.0, 0.09, contour)
+					color = color.lerp(Color("e7d59e"), weight * 0.18)
 			if millriver and absf(delta.x) < 1.9:
 				color = river.lerp(Color("6bc2bd"), 0.48 if absf(delta.x) > 1.4 else n * 0.51)
 			layer.set_pixel(
@@ -352,7 +403,7 @@ func _backdrop() -> void:
 	if center.x > 150:
 		if expanded:
 			for area in world.vault:
-				if (area.x > 310) != (center.x > 310):
+				if _dungeon(world_point(area)) != _dungeon(center):
 					continue
 				var extent := Vector2(area.w, area.d) * factor
 				draw_rect(
@@ -399,6 +450,8 @@ func _roads() -> void:
 			for zone: Rect2 in [a, b]:
 				var start := project(zone.get_center())
 				var end := project(join)
+				if not map.has_point(start) or not map.has_point(end):
+					continue
 				var mid := (start + end) / 2 + (start - end).orthogonal() * 0.09
 				draw_polyline(
 					PackedVector2Array([start, mid, end]),
@@ -445,7 +498,9 @@ func _woodlands() -> void:
 		var s := factor * item.z * (1.55 if peak else 1.0)
 		if not map.grow(-s * 2).has_point(q):
 			continue
-		if culture in ["alden", "sol", "fenn"] and item.z < 0.94:
+		if culture in ["alden", "sol"] or (culture == "fenn" and item.z < 0.94):
+			if culture != "fenn" and item.z < 0.85:
+				continue
 			var line := PackedVector2Array()
 			for k in 9:
 				line.append(q + Vector2(s * (k - 4) * 0.27, sin(PI * k * 0.5) * s * 0.21))
@@ -607,6 +662,10 @@ func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) ->
 
 func _route() -> Dictionary:
 	if expedition.get("id") == "wild":
+		var local := _district_at(center.y)
+		for quest in frame.get("quests", []):
+			if quest.id == local.get("quest") and not quest.done:
+				return {"progress": heading, "next_site": quest.action.trim_prefix("use:")}
 		return {"progress": heading}
 	return frame.frontier if frame.get("frontier") else {}
 
@@ -633,7 +692,7 @@ func _titles() -> void:
 		used.append(Rect2(region.emblem - Vector2.ONE * 10, Vector2.ONE * 20))
 	var font := ThemeDB.fallback_font
 	for area in world.areas:
-		if not expedition and (area.x > 310) != (center.x > 310):
+		if not expedition and _dungeon(world_point(area)) != _dungeon(center):
 			continue
 		if expedition:
 			if (
@@ -653,6 +712,11 @@ func _titles() -> void:
 		if not map.has_point(pos):
 			continue
 		var title: String = area.name if area.id != "vault" else "Sunken Vault"
+		if wide_chart and expedition.get("id") == "wild":
+			var local := _district_at(area.z)
+			if area.id != local.get("anchor"):
+				continue
+			title = local.name
 		var pt := 15 if portrait else clampi(roundi(factor * 3), 13, 16)
 		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 9
 		for offset in [-20, 20, -32, 32, -46, 46, 0, -60, 60]:
@@ -692,19 +756,11 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 	var name: String = (
 		expedition.name
 		if expedition
-		else (
-			story.name
-			if story
-			else (
-				("Amber Court" if center.x > 310 else "Sunken Vault")
-				if below
-				else "Kingfisher Vale"
-			)
-		)
+		else (story.name if story else (_dungeon(center) if below else "Kingfisher Vale"))
 	)
 	_caption(Vector2(x, y + 34), name, 24, IVORY)
 	var subtitle: String = (
-		frame.get("story", {}).get("progress", "") if expedition or story else heading
+		frame.get("story", {}).get("progress", "") if story else heading
 	)
 	_caption(Vector2(x, y + 61), subtitle, 17, AQUA)
 	close = Rect2(window.end.x - 66, y + 8, 57, 57)
@@ -714,7 +770,7 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 	hover = _hit(mouse)
 	var tip: String = (
 		frame.get("story", {}).get("objective", "")
-		if expedition or story
+		if story
 		else "Tap a marker to travel"
 	)
 	_caption(Vector2(x, y + 33), hover.name if hover else tip, 18, GOLD)
@@ -735,11 +791,16 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 			)
 			var label: String = (
 				"Track objective"
-				if frame.get("story", {}).get("action", "") == "use:" + site.id
+				if (
+					frame.get("story", {}).get("action", "") == "use:" + site.id
+					or site.id == _route().get("next_site", "")
+				)
 				else site.name
 			)
 			_caption(box.get_center() + Vector2(10, 6), label, 18, IVORY)
-	if rows.size() <= 4:
+	if expedition.get("id") == "wild":
+		_switch_at(Rect2(map.position.x, y + 198, map.size.x, 59))
+	elif rows.size() <= 4:
 		_caption(Vector2(x, y + 233), "Tap the map to travel", 17, IVORY)
 
 
@@ -752,14 +813,25 @@ func _panel() -> void:
 		if below
 		else ["camp", "warden", "market", "recruit", "gateway", "roads"]
 	)
-	if below and center.x > 310:
+	if below and _dungeon(center) == "Ninth Lock":
+		rows.clear()
+		for id in [frame.get("flotilla", {}).get("site", ""), "amber_lock_dock", "amber_lock_exit"]:
+			if id and id not in rows:
+				rows.append(id)
+	elif below and center.x > 310:
 		rows = ["amber_exit", "elm_key", "ash_key", "yew_key", "amber_arch"]
 		if center.y < -34:
 			rows = ["amber_return"]
 	if expedition.get("id") == "wild":
 		rows.clear()
+		var goal: String = _route().get("next_site", "")
+		var local := _district_at(center.y)
 		for site in world.sites:
-			if site.get("wild") and absf(site.z - center.y) <= 40 and site.get("to"):
+			if not site.get("wild") or not site.id in frame.available:
+				continue
+			if site.id == goal and not compass.resource(site):
+				rows.insert(0, site.id)
+			elif site.get("to") and _district_at(site.z) == local:
 				rows.append(site.id)
 	elif expedition:
 		rows.clear()
@@ -787,15 +859,7 @@ func _panel() -> void:
 		(
 			expedition.name
 			if expedition
-			else (
-				story.name
-				if story
-				else (
-					("Amber Court" if center.x > 310 else "Sunken Vault")
-					if below
-					else "Kingfisher Vale"
-				)
-			)
+			else (story.name if story else (_dungeon(center) if below else "Kingfisher Vale"))
 		),
 		18 if story else 22,
 		IVORY
@@ -841,7 +905,9 @@ func _panel() -> void:
 				IVORY,
 				0
 			)
-	if expedition:
+	if expedition.get("id") == "wild":
+		_switch_at(Rect2(x - 94, y + 155 + 5.31 * h, 188, h))
+	elif expedition:
 		_caption(Vector2(x, y + 155 + 5.34 * h), "Current district", 13, AQUA)
 		_caption(Vector2(x, y + 155 + 6.0 * h), heading, 14, IVORY)
 	elif story and not frame.get("story", {}).get("objective", "").is_empty():

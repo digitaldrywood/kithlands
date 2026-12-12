@@ -10,6 +10,7 @@ static func build(region: Node, pieces: Array) -> void:
 	for mesh in templates.find_children("*", "MeshInstance3D", true, false):
 		region.library[str(mesh.name)] = mesh.mesh
 	templates.free()
+	region.orchard.fleet.furnish(region)
 	var tiles := {}
 	var bounds := {}
 	var ledges := {}

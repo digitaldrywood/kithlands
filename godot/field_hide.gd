@@ -10,6 +10,7 @@ const SENTINELS := [
 	"vault_nave",
 	"vault_loom",
 	"vault_toll",
+	"lock_captain",
 	"drowned"
 ]
 const DETAIL := preload("res://field_hide.gdshader")

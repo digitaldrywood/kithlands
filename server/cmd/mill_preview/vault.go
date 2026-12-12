@@ -113,6 +113,9 @@ func (f *fieldSession) buildVault(dir, path string) error {
 	if err = f.buildCourt(dir, floor, room); err != nil {
 		return err
 	}
+	if err = f.buildLock(dir, floor); err != nil {
+		return err
+	}
 	for key, value := range map[string]any{"areas": append(areas, pieces...), "vault": pieces, "sites": f.world.Sites, "patrols": f.world.Patrols} {
 		data[key], err = json.Marshal(value)
 		if err != nil {

@@ -38,6 +38,10 @@ func (f *fieldSession) journalAction(action string) bool {
 	switch id {
 	case "auto":
 		id = ""
+	case lockQuest:
+		if !f.lockReady() || f.done(id) {
+			return true
+		}
 	case "confluence":
 		var frame fieldFrame
 		f.frontierFrame(&frame)

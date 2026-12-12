@@ -6,6 +6,13 @@
     "z": 381,
     "w": 218,
     "d": 530,
+    "charts": [
+      {"id":"wild","name":"Candlefen","quest":"brine","anchor":"brine","x":0,"z":160,"w":169,"d":158,"south":200},
+      {"id":"wild","name":"Hartwood","quest":"rowan","anchor":"rowan","x":0,"z":240,"w":169,"d":158,"south":280},
+      {"id":"wild","name":"Sootscar","quest":"clinker","anchor":"clinker","x":0,"z":320,"w":169,"d":158,"south":360},
+      {"id":"wild","name":"Cloudbreak","quest":"rime","anchor":"rime","x":0,"z":400,"w":169,"d":158,"south":440},
+      {"id":"wild","name":"Sunwash Delta","quest":"sunwash","anchor":"sun_home","x":0,"z":538,"w":203,"d":203,"south":646}
+    ],
     "decor": [
       [
         "Planks",
