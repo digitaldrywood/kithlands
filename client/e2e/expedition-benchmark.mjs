@@ -63,6 +63,10 @@ async function capture(dir) {
           ["getShaderParameter", gl.COMPILE_STATUS],
           ["getProgramParameter", gl.LINK_STATUS],
         ]) {
+          // Include sub-millisecond queries in totals. A fast driver cache hit
+          // can hide hundreds of program variants from the detailed log.
+          window.shaderTotals ??= {};
+          const total = (window.shaderTotals[name] = { count: 0, wait_ms: 0 });
           const query = gl[name];
           gl[name] = function (object, parameter) {
             if (parameter !== status)
@@ -70,6 +74,8 @@ async function capture(dir) {
             const start = performance.now();
             const value = query.call(this, object, parameter);
             const duration = performance.now() - start;
+            total.count++;
+            total.wait_ms += duration;
             if (duration >= 1)
               waits.push([Math.round(start), Math.round(duration), name]);
             return value;
@@ -104,6 +110,9 @@ async function capture(dir) {
     });
     await Promise.all(shots.values());
     timing = await page.evaluate(() => ({
+      // Includes bootstrap, transfers, fixed sampling windows and transitions.
+      // Compare identical tours so shifting work between phases stays visible.
+      elapsed_ms: Math.round(performance.now()),
       viewport: [innerWidth, innerHeight],
       touch_points: navigator.maxTouchPoints,
       // Durations include cache lookup and network, not Godot resource parsing.
@@ -120,6 +129,7 @@ async function capture(dir) {
       // Pairs of page-relative start time and duration in milliseconds.
       long_tasks_ms: window.expeditionStalls,
       shader_waits_ms: window.shaderWaits,
+      shader_totals: window.shaderTotals,
     }));
     if (!finish.text().includes("finished") || shots.size !== 4)
       errors.push("Expected four complete benchmark windows");
