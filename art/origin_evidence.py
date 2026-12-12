@@ -1,7 +1,7 @@
 """Objects at the actual sites where the company's founders work and investigate."""
 
 from math import cos, sin, tau
-from region import V, bake, face, box, brass, gem, oak, oval, pick, radial, shaft, up
+from region import V, bake, face, box, brass, gem, geometry, oak, oval, pick, radial, shaft, up
 
 iron = "45515c"
 rope = "d99854"
@@ -684,6 +684,12 @@ def roads():
                     0.006,
                 )
         gem((0, 1.202, 0.326), 0.186, 0.363, "63e6ff")
+        if name in ("kest", "oren"):
+            # Leave a landing space inside the brass ring. On approach the
+            # camera can then see the return stone behind the hero's shoulder.
+            inset = V((0, 0, -0.62))
+            for i, (color, corners) in enumerate(geometry):
+                geometry[i] = (color, tuple(V(p) + inset for p in corners))
         band(0, 0.062, 0, 1.044, brass, 0.039)
         bake(name + "Hearth")
 
