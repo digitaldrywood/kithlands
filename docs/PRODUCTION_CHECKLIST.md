@@ -4,10 +4,28 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon 362d994 build. Testing the next integration against the level 10 roster. Next checks cover party orders, distinct character techniques, improved terrain, guardian music during new encounters and the party adventure.
+Panel [19082](http://127.0.0.1:19082/) is at fbc3e73f. Mac client/tmp/Kithlands.app is the locally signed Apple Silicon a0ae922f build. Next checks cover Crownwater and homeland contracts with the level 12 party, and action bar readability.
 
 ## Verification ledger
 
+- fbc3e73f. Inspected crossroads-1797059461301/journey-1797059468931-{target,prompt,resume,resolved}.png. Resumed the interrupted floodgate journey, advanced Alden from step 3 to 4. TestInterruptedTrip and TestResumeMarch. Inspected atelier-1797042248734/supply2-1797059325569-{tooltip,dismantle,confirm,sold}.png. Compare, salvage or sell surplus from 66 earned items while protecting locks and Sol’s ring. See EQUIPMENT_QA.md. Full Go suite, vet, lint, data validator and balance smoke passed after the Brin update.
+- Sunwash. Earned party defeated Lockjaw and restored the boats, level 12 with 2,210 gold. Inspected sunmac-1797059221501/field-1797059221501-{stop-sun_heart-13,encounter-10,stop-sun_gate-18}.png. Timer and skill captions need stronger contrast against pale terrain.
+
+- a0ae922f. Local macOS app tested with FIELD_FOUNDER=1 FIELD_SHORT=1 and Brin, Rook and Fenn. Verified codesign --verify --deep --strict and included Cinzel-OFL.txt. Screenshots macpack-1797059324139/native-1797059366737-{chosen,rook-map}.png. No notarization.
+- 3516a260. Sixteen authored Far Roads objects plus changed states. Inspected stead/grid-1797059133904.jpg. Chrome grid-1797059152276.jpg. Tested field_road_test.gd with source and downloaded pack. Frontier zip 3,715,111 bytes, increase 448,707. TestWildJourney 770.4 simulated seconds, 2,917 m, 33 encounters and no downs.
+- da8bc777. Added jointed wolf paws, species-specific recoil, lunges and fall motion. Inspected beasts-1797058723107/montage-1797059092674.jpg. Also montage-1797059091426.jpg (ambient animals), montage-1797059247161.jpg and game-1797059062085-grid-1797059187393.jpg (Mac and Chrome). field_motion_test and field_stride_test pass. A few centimetres of soft tissue still intersect the floor on some fallen models.
+- 60f82d3d. Nine distinct Blender apprentice shoulder meshes. field_mantle_test.gd verified all 27 combinations equip, replace, restore in one session. Inspected all 27 in mantles-1797059153372/fitchecks-1797059156041-model{0..8}-{0..2}.png, then entered the game as an Alden Pine Hunter. Regenerate from root with Blender -b --factory-startup --python-exit-code 1 -P art/career_mantles.py.
+- 5184c23e. Full Go run found TestMemoryBranches relied on the last row. Brin's boss objective unlocks an additional journal entry. Rechecked using the memory ID and requiring both rewards. go test ./cmd/mill_preview -run 'TestMemoryBranches|TestNinthLock' passed.
+- 50585ea4. Reviewed new creation on Mac and Chrome, all race and class variants, turning and expanded face, portrait and landscape. hall-1797058822455/outfits-1797058851799-{hair,right,tall,field,equipped}.png. All nine origin chapters completed in pilgrims-1797057392273. That build hit the atlas error fixed in 2d1555d. Rechecked all nine maps in allcharts-1797058824609/field-1797058824609-*-map.png on Metal after fix. [Cultivation proof](HUSBANDRY.md) includes actual irrigation, release, weave and sale. Inspected waters-1797058274408-{irrigated,release,weave,sold}.png. No paid service or cloud needed.
+- 7a3a9614. Improved pose-specific timing and boot contacts. field_motion, limb, stride, gear, cut and expression checks passed. Planted ankle drift 0.00009 m on ramps. Inspected steps-1797058001820/montage-1797058541964.jpg and game-1797058504107-grid-1797058620267.jpg. Some props obscure a face in profile.
+- a18e3c66. TestJournalDistrict passed through all five regions and back. Inspected orchard-1797058546323/travel-1797058557549-{start,vista,talk}.png. Automatic tracking picked Night of the Lanterns and advanced to Find the broken keel. Continued the earned game in soot-1797058705231/scenario.json. All four regional counters at six, each cache collected, sky alloy export earned 52 gold and three seals, level 12 and 1,925 gold before the Delta.
+- fc1c1b96. Ninth Lock cooperative rescue, choices from 18 pledges and a new guardian. go test ./cmd/mill_preview -run 'TestNinthLock|TestJournal|TestWildRoads' passed. Inspected Chrome stead/grid-1797058320956.jpg and Mac grid-1797058236988.jpg. Other views grid-{1797058294649,1797058124408,1797058158993,1797058257234}.jpg. Tested winch orders, escort and re-entry. Map views in journeymap-1797058276209/chart-1797058328105-{local,all,tiny,lio}.png include selecting Lio on the portrait travel panel. The HUD prioritized the available Crownwater quest despite the local selection. Follow up with local automatic tracking.
+- Earned Mac expedition continued the browser save from the level 10 roster. candle-1797057809580 gathered, crafted three intermediate goods, unlocked the Mining specialization, made Sky alloy, completed a commission (17 gold and a seal) and crossed at the ferry. brinemac-1797058063676 completed Candlefen and defeated Saltmaw. First cache missed after interrupted interaction. Updated FIELD_ADVENTURE to require a matching clue, a named cache reward and confirmed ferry landing. Retested in hart-1797058327398, earned Ashwing Spark gloves of the Oak and Wild sage ×2. No edited rewards.
+- 94369c4a. Nine homeland views leaves-1797057036041/montage-1797057697508.jpg and WebGL mipped-1797057840036-grid-1797057942990.jpg. 152,551 terrain samples, ten remodeled objects, 11 packs. Glass uses rim shading. See [art pipeline](EXPEDITION_ART.md).
+- f2f5c2c8. [Career balance](CAREER_BALANCE.md). Inspected atelier-1797042248734/careers-1797057050293-{guide,battle}.png. KITHLANDS_PILGRIMAGE=2048/careers passed both 27-career branches in 139 s. Verified go vet, golangci-lint, validate_gamedata, balance_sim -battles=10, go test ./... (mill_preview 336.475s) on the isolated integration. TestCareerRecovery, TestCareerSoloMend and TestCareerFollowThrough passed independently. This does not establish balance on every seed.
+- 27c1908. Corrected macOS export when the rendering section precedes shader globals. FIELD_PORT=19052 ./scripts/expedition.command app, then FIELD_FOUNDER=1 FIELD_SHORT=1 FIELD_ORIGINS=brin,rook,fenn in an isolated QA profile. Inspected macpack-1797057754210/native-1797057790779-{creation,chosen,brin-arrival,rook-arrival,fenn-arrival}.png. Verified replacement with codesign --verify --deep --strict. 151 MB. Local signature only.
+- 2d1555d. The first native playthrough exposed a missing optional prop on a homeland map pin. Inspected cartography-1797057568380/map-1797057573750-{wide,portrait,track,arrival}.png after the fix. Selected Track Objective at 820×1180, fought an ambush, reselected the objective, cleared the floodgate, received a belt and advanced to 4/10.
+- 032a87b. Chrome company-1797057218902/tactics-1797057225630-{plans,lifeline,lead,guard,rally,first,millstone,wheels}.png. Switched leader to Mira, stationed Brin, regrouped, changed targets and saved three individual plans plus Spread. Verified trial footer in Kest’s trial. TestPlanGuide, TestTactics, TestCompanionOrders and go test ./... passed on the isolated build. Pilot run in pilgrims-1797057392273.
 - 5032ded. Inspected nine facial profiles, new hands, class-specific gestures and improved WebGL lighting. Mac expression checks for 36 combinations, 99 poses and Chrome all nine close views in visage-1797056273804/montage-1797056985854.jpg plus game-1797056906500-grid-1797056986296.jpg. Face contact baked in neutral pose. Source growth 742,700 bytes.
 - 19abb51. Reviewed [equipment evidence](EQUIPMENT_QA.md). Browser gear-1797056531807-{rank2,worn,blocked}.png in atelier-1797042248734. Fixed rank 2 and 3 quote requests carrying decimal suffixes. Completed a +3 item with a gem, enchantment, set and upgrade, verified both stats against preview, locked and blocked salvage. Sale and salvage receipts covered. Retention refinement tested on server, still needs final bulk sale in browser.
 - 12eb3b7. Eighteen guided and unassisted trials across nine stories. Go tests with 7331/bonds passed. Native via isolated checkpoints, all six types in stead/grid-1797056608198.jpg. Chrome undo, exit, hints and touch mastery in grid-1797056564863.jpg, grid-1797056806431.jpg, grid-1797056829655.jpg. Full nine-hero browser route below predates these changes.
@@ -143,7 +161,7 @@ Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Ap
 
 ## 1. Character Creation And Customization
 
-- [ ] Fully redesigned, polished character creation experience.
+- [x] Fully redesigned, polished character creation experience.
 - [ ] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
 - [x] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
 - [x] Rotatable, zoomable, animated character previews.
@@ -164,7 +182,7 @@ Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Ap
 - [x] Class-specific equipment proficiency and restrictions.
 - [x] Distinct equipment models across levels and rarity tiers.
 - [x] Meaningful attributes, modifiers, affixes, set bonuses, enchantments, sockets and upgrades.
-- [ ] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
+- [x] Item comparisons, tooltips, sorting, filtering, selling, salvaging, crafting and inventory management.
 - [x] Meaningful equipment progression through quests, exploration, crafting, bosses and rare drops.
 
 ## 3. Character And Creature Visual Quality
@@ -194,8 +212,8 @@ Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Ap
 - [ ] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
 - [x] Clear enemy selection, targeting indicators and movement paths.
 - [ ] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
-- [ ] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
-- [ ] Meaningfully different class mechanics and playstyles.
+- [x] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
+- [x] Meaningfully different class mechanics and playstyles.
 - [x] Basic starting abilities with earned progression.
 - [x] Unlock advanced spells, area attacks and combinations as characters level and form parties.
 - [x] Talent trees, specialization choices and meaningful builds.
@@ -248,7 +266,7 @@ Panel 19022 is at 737f88f. Mac client/tmp/Kithlands.app is the locally signed Ap
 - [x] Farming plots, planting, growth, harvesting and processing.
 - [ ] Meaningful crafting chains and equipment creation.
 - [ ] Merchants, trading, pricing and a balanced economy.
-- [ ] Rare materials and valuable exploration rewards.
+- [x] Rare materials and valuable exploration rewards.
 
 ## 10. User Interface And Quality Of Life
 

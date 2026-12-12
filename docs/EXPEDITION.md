@@ -66,7 +66,11 @@ and protect it from sale and salvage.
    the companions back into formation. R → Contracts returns to homelands
    with a group.
 4. M opens the travel atlas. Click a landmark or a walkable destination.
-   Combat can interrupt travel. E uses the first nearby action. Click
+   In the wilderness, switch between All Far Roads and Local map.
+   If a fight interrupts a trip to interact with a landmark, choose Resume
+   after combat to continue. Moving elsewhere or recalling cancels the trip.
+   Loose resources still require you to find them again.
+   E uses the first nearby action. Click
    a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
 5. Gather mint, plant flax and return when it ripens. Use K to review
    recipes. Choose Professions to browse the recipes of a trade. Follow a
