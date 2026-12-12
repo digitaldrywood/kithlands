@@ -37,6 +37,7 @@ func (f *fieldSession) move(dt float64) {
 	if next != a {
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
+		f.visitWayside(next)
 	}
 	side := f.wingAxis()
 	for j := 1; j < f.Progress.Size; j++ {

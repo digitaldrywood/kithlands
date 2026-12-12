@@ -40,6 +40,10 @@ func (f *fieldSession) journalView() fieldJournal {
 }
 
 func (f *fieldSession) journalAction(action string) bool {
+	if cmd, ok := strings.CutPrefix(action, "trail:"); ok {
+		f.readTrail(cmd)
+		return true
+	}
 	if command, ok := strings.CutPrefix(action, "survey:"); ok {
 		f.surveyCommand(command)
 		return true

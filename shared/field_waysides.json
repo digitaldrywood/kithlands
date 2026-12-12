@@ -1,0 +1,145 @@
+{
+  "alden": {
+    "title": "The missing grain",
+    "trade": "Farming",
+    "emblem": "waterwheel",
+    "lead": "Three sacks vanished on ferry night. Ivo’s family still pays the mill for them.",
+    "notes": {
+      "Ferry Staithe": "A flour tally ends at forty. A smaller hand adds three circles, each with a shoot.",
+      "Wheelwright’s Rest": "A strip of sackcloth reads ‘Keep dry. Sow after the frost.’",
+      "Willow Bank": "Three rows of barley grow on the flood line, a ferry knot at each end."
+    },
+    "question": "Which ledger should carry the three sacks?",
+    "answers": ["Seed reserve", "Lost cargo"],
+    "correct": 1,
+    "hint": "Look for the shoots in the tally and on the riverbank.",
+    "finish": "Ivo brings the miller a sheaf from each row. They strike out the debt and write a sowing date instead."
+  },
+  "rook": {
+    "title": "The cold forge",
+    "trade": "Blacksmithing",
+    "emblem": "ember",
+    "lead": "Cora closed her forge on the hottest night of the year. Why do orchard hands still bring her iron?",
+    "notes": {
+      "Obsidian Scar": "Tongs lie straight in the glass. Beside them a row of tiny iron cups has been quenched.",
+      "Cinder Saddle": "Every sapling wears a cup over its tender bud. The outside has blistered. Inside, green skin."
+    },
+    "question": "What did Cora spend the night making?",
+    "answers": ["Kiln vents", "Bud shields"],
+    "correct": 2,
+    "hint": "Something the size of a thumb survived the ash.",
+    "finish": "The orchard pays Cora by the basket each spring. She stamps a little leaf into the lip of every shield."
+  },
+  "mira": {
+    "title": "A well without a voice",
+    "trade": "Herbalism",
+    "emblem": "pink blossom",
+    "lead": "Lyra has left a gap in the evening round. Even the youngest singers know to wait.",
+    "notes": {
+      "Sunken Bower": "A thin reed curves from a crack in the well. Water beads on its tip.",
+      "Bluebell Hollow": "A scrap of music shows a blue bell above a single empty beat.",
+      "Rain Terrace": "When the basin overflows, a drop strikes the reed. A low note carries down the path."
+    },
+    "question": "Who takes the empty beat?",
+    "answers": ["The first singer", "The spring"],
+    "correct": 2,
+    "hint": "Listen to the reed when the basin fills.",
+    "finish": "The children fall quiet. From the hollow comes a nearly perfect third. Lyra writes the well into the choir roll."
+  },
+  "brin": {
+    "title": "The empty chair",
+    "trade": "Mining",
+    "emblem": "brass gear",
+    "lead": "Tarn sets a place for one more miner than the shift book lists.",
+    "notes": {
+      "Shift Junction": "A brass token bears a blank face. Its edge is worn smooth from passing hand to hand.",
+      "Split Seam": "The shift book records one unfilled post each day. A different family signs below it.",
+      "Windlass Spur": "The person holding the token waits by a rescue winch with a hot meal wrapped in cloth."
+    },
+    "question": "Who eats last at Tarn’s table?",
+    "answers": ["The winch watch", "A visiting carver"],
+    "correct": 1,
+    "hint": "The token only changes hands when the cage comes up.",
+    "finish": "The cage lands. A watchkeeper comes down with the empty bowl and claims the chair. Tomorrow it is Tarn’s turn."
+  },
+  "kest": {
+    "title": "A feather upstream",
+    "trade": "Fishing",
+    "emblem": "gold feather",
+    "lead": "Sen’s falcons bring back a fish scale before the first nets go out.",
+    "notes": {
+      "Hawk’s Perch": "A carved tail fans wide beside an arrow pointing up the valley.",
+      "Wolf Hollow": "An inlet is full of fish facing upstream. There are no stakes here for nets.",
+      "Ridge Camp": "The net roll bears a note. ‘Wait for the first silver shoal to pass the hollow.’"
+    },
+    "question": "Where should the first shoal go?",
+    "answers": ["Into the nets", "Up to spawn"],
+    "correct": 2,
+    "hint": "The bare inlet leaves a clear way upriver.",
+    "finish": "Sen cuts the first silver scale into the season staff. A year from now the young fish will come down on the thaw."
+  },
+  "fenn": {
+    "title": "The glass tide",
+    "trade": "Alchemy",
+    "emblem": "tide spiral",
+    "lead": "Pip has a standing order for bottles with a hole in each end.",
+    "notes": {
+      "Nursery Shoal": "Tiny fry huddle in a clear tube stamped with Pip’s curl. Both rims are polished smooth.",
+      "Pearl Sound": "A row of tubes spans a reef crack. A strand of kelp drifts straight through.",
+      "Seagrass Fan": "Fine bones litter the open sand. Behind the glass, a trail of scales ends safely in the grass."
+    },
+    "question": "What must pass through the glass alive?",
+    "answers": ["Young fish", "Pearl divers"],
+    "correct": 1,
+    "hint": "The opening is only as wide as Pip’s thumb.",
+    "finish": "A silver cloud darts from the last tube into the grass. Pip files the next batch under nursery windows."
+  },
+  "vara": {
+    "title": "A debt in blue thread",
+    "trade": "Tailoring",
+    "emblem": "crescent",
+    "lead": "The thaw took the court ledgers. Scribe Vey has asked for every winter coat.",
+    "notes": {
+      "Starfall Shelf": "Inside a hem, seven blue stitches cross the same silver seal as a court receipt.",
+      "Dawn Steps": "A tailor’s key pairs one blue stitch with each day of public service.",
+      "Northern Spire": "The frozen bench carries a sentence of seven days beside the owner’s name."
+    },
+    "question": "How many days does the wearer owe?",
+    "answers": ["Seven days", "None"],
+    "correct": 2,
+    "hint": "Count the stitches already earned against the sentence.",
+    "finish": "Vey signs a release in cloth. The wearer chooses a summer lining and keeps the stitches."
+  },
+  "oren": {
+    "title": "A house adrift",
+    "trade": "Weaving",
+    "emblem": "leaf crown",
+    "lead": "Nel’s family floated their old house into the fen with a cradle still inside.",
+    "notes": {
+      "Sapwell": "The cut reeds have live roots wrapped in wet bark. Each bundle bears two family marks.",
+      "Cradle Roots": "A cradle full of black soil sprouts a ring of small shoots.",
+      "Moonlit Fen": "Fresh moorings run from two inhabited islands to the new reed ring between them."
+    },
+    "question": "What is the cradle carrying?",
+    "answers": ["A new island", "Winter firewood"],
+    "correct": 1,
+    "hint": "A good fire needs dry reeds. These roots are soaking wet.",
+    "finish": "Two families take opposite ends of a rope. By moonrise they have woven their first shared doorstep."
+  },
+  "sol": {
+    "title": "Supper after vespers",
+    "trade": "Cooking",
+    "emblem": "sun compass",
+    "lead": "Vos rings the supper bell twice. The second peal sounds long after the bowls are clean.",
+    "notes": {
+      "Pilgrim’s Cross": "A slate counts twelve bowls at dusk and six more kept under hot stones.",
+      "Votive Quay": "Six lamp poles stand empty. The tide board gives the boat’s return as one bell after dark.",
+      "Vesper Step": "Wet footprints climb from the quay to the warm stones. A spoon rests inside a folded sail."
+    },
+    "question": "Who answers the second peal?",
+    "answers": ["Dusk pilgrims", "The lamp crew"],
+    "correct": 2,
+    "hint": "Count the missing lamps and the covered bowls.",
+    "finish": "Six lamps bob into the cloister. Vos raises a steaming bowl to the hands that light the long way home."
+  }
+}

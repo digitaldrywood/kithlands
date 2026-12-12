@@ -32,6 +32,9 @@ type masteryView struct {
 }
 
 func (f *fieldSession) checkMastery() error {
+	if err := f.checkWaysides(); err != nil {
+		return err
+	}
 	r := f.rules.Mastery
 	if m := r.Mentoring; m.Percent < 1 || m.Percent > 100 || m.Ceiling <= 10 || m.Ceiling >= len(f.rules.Levels) {
 		return fmt.Errorf("invalid reserve mentoring")
@@ -148,7 +151,7 @@ func (f *fieldSession) harvestBonus(profession string) int {
 // Practicing their own trade gives a hero mastery even outside combat.
 // The highest active Guild specialist mentors the entire company.
 func (f *fieldSession) practiceXP(profession string, n int) int {
-	xp := n + f.guildRank(profession)
+	xp := n + f.guildRank(profession) + f.manualBonus(profession)
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if f.hero(id).Passive.Profession == profession {
 			xp++

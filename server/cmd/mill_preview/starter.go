@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Wayside                   *wayside `json:"-"`
 	Detour                    *detourPlan
 	Trials                    []trialDef
 	Fellow                    *fellowshipDef
@@ -38,11 +39,12 @@ type fieldStories struct {
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
-	Detour *detourView     `json:"detour,omitempty"`
-	Trial  *trialView      `json:"trial,omitempty"`
-	Fellow *fellowshipView `json:"fellow,omitempty"`
-	Legacy *heritageView   `json:"legacy,omitempty"`
-	Story  storyCard       `json:"story"`
+	Trails map[string]trailStatus `json:"trails,omitempty"`
+	Detour *detourView            `json:"detour,omitempty"`
+	Trial  *trialView             `json:"trial,omitempty"`
+	Fellow *fellowshipView        `json:"fellow,omitempty"`
+	Legacy *heritageView          `json:"legacy,omitempty"`
+	Story  storyCard              `json:"story"`
 }
 type storyCard struct {
 	Instructor  string `json:"instructor,omitempty"`
@@ -111,6 +113,14 @@ func (f *fieldSession) initStories(dir string) error {
 	if len(cuts) != len(book.Stories) {
 		return fmt.Errorf("crosscut count differs from origins")
 	}
+	stories, err := readWaysides(dir)
+	if err != nil {
+		return err
+	}
+	if len(stories) != len(book.Stories) {
+		return fmt.Errorf("wayside story count differs from origins")
+	}
+	var cards []trailCard
 	f.StoryEdition = 1
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
@@ -156,6 +166,12 @@ func (f *fieldSession) initStories(dir string) error {
 			return err
 		}
 		areas = append(areas, lanes...)
+		d.Wayside = stories[d.ID]
+		card, err := d.Wayside.arrange(d, center, cuts[d.ID])
+		if err != nil {
+			return err
+		}
+		cards = append(cards, card)
 		hearth := center.add(d.Points[0])
 		d.Start = hearth.add(point{-1, 0})
 		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))
@@ -219,7 +235,7 @@ func (f *fieldSession) initStories(dir string) error {
 	if len(seen) != len(f.heroes) {
 		return fmt.Errorf("each hero requires an origin")
 	}
-	for k, v := range map[string]any{"plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
+	for k, v := range map[string]any{"trails": cards, "plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
 		raw[k], err = json.Marshal(v)
 		if err != nil {
 			return err
@@ -240,6 +256,7 @@ func (f *fieldSession) story(id string) storyDef {
 	return storyDef{}
 }
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
+	f.trailFrame(frame)
 	frame.Legacy = f.heritageState(f.heritageStory())
 	d := f.story(f.soloID())
 	if d.ID == "" {

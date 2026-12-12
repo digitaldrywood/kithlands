@@ -20,6 +20,7 @@ var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var notebook := Exchange.new()
+var trails := preload("res://field_waysides.gd").new()
 var site_names: Dictionary = {}
 var page := "bag"
 var category := 0
@@ -318,6 +319,7 @@ func _filter(index: int) -> void:
 func refresh(data: Dictionary) -> void:
 	state = data
 	if data.get("world") and data.world.get("sites"):
+		trails.cards = data.world.get("trails", [])
 		notebook.notes = data.world.get("material_notes", {})
 		for site in data.world.sites:
 			site_names[site.id] = site.name
@@ -382,7 +384,7 @@ func _source() -> Array:
 		return Difficulty.options(state) if category == 3 else _array("skills")
 	match page:
 		"quests":
-			return Journal.notes() if category == 4 else _journal()
+			return Journal.entries(self)
 		"garden":
 			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
@@ -500,7 +502,7 @@ func _update() -> void:
 					break
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
-		if page == "quests" and category not in [2, 4]:
+		if page == "quests" and category not in [2, 4, 6]:
 			for key in items:
 				var q: Dictionary = items[key]
 				if (
@@ -616,6 +618,8 @@ func _reveal_selection() -> void:
 
 
 func _quest_icon(e: Dictionary) -> Texture2D:
+	if e.has("trail"):
+		return HUD.portrait(e.trail.id, ART.charm)
 	if e.get("help"):
 		return ART.get(e.icon, HUD.COMPASS_ICON)
 	if state.get("pinned") == e.id:

@@ -109,6 +109,14 @@ const NOTES := [
 ]
 
 
+static func entries(book) -> Array:
+	if book.category == 4:
+		return notes()
+	if book.category == 6:
+		return book.trails.entries(book.state)
+	return book._journal()
+
+
 static func notes() -> Array:
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	var rows := []
@@ -176,6 +184,9 @@ static func rewards(recent: Array) -> Dictionary:
 
 
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.has("trail"):
+		book.trails.describe(book, e, lines)
+		return
 	if e.get("receipts"):
 		for row in e.receipts:
 			var details := PackedStringArray()
