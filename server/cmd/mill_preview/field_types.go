@@ -112,6 +112,7 @@ type fieldRules struct {
 	Ancestry        map[string]ancestralSkill
 	Origin          struct{ Health, Damage float64 }
 	Traits          map[string]struct {
+		Aid               aidRule
 		Icon, Description string
 		Power             int
 		Interval          float64

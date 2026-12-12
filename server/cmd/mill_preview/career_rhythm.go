@@ -170,6 +170,9 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 		if ally < 0 {
 			return
 		}
+		if p, active := f.activeProfile(i); active && i != f.Leader && !p.Damage {
+			return
+		}
 		var nearest *foeState
 		radius := f.attackReach(i)
 		for j := range f.Foes {

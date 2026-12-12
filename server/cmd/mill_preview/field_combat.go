@@ -143,6 +143,10 @@ func (f *fieldSession) finishCast() {
 	f.resolveCast(id, target)
 }
 func (f *fieldSession) resolveCast(id string, target *foeState) {
+	f.resolveOrderedCast(id, target, false)
+}
+
+func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool) {
 	first := len(f.events)
 	technique := f.startTechnique(id, target)
 	before := 0
@@ -164,7 +168,7 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 		f.recall()
 	case "mend":
 		if i := f.roleIndex(healer); i >= 0 {
-			f.castMend(f.heroLevel(f.Lineup[i]))
+			f.castMend(f.heroLevel(f.Lineup[i]), automatic)
 		}
 	case "spark":
 		if i := f.roleIndex(striker); i >= 0 {

@@ -472,7 +472,7 @@ func (f *fieldSession) signatures() bool {
 }
 func (f *fieldSession) guarded(i int) bool { return f.Shield > 0 && (i == tank || f.signatures()) }
 
-func (f *fieldSession) castMend(level int) {
+func (f *fieldSession) castMend(level int, automatic bool) {
 	i := f.roleIndex(healer)
 	if i < 0 || f.Progress.HP[i] <= 0 {
 		return
@@ -503,13 +503,18 @@ func (f *fieldSession) castMend(level int) {
 	switch trait {
 	case "barrier":
 		amount = 9 + level
-		f.Shield = max(f.Shield, 2.8+f.talent(i, "veil"))
+		f.Shield = max(f.Shield, f.veilDuration(i))
 	case "bloom":
 		amount = 11 + level
+		if automatic {
+			if p, ok := f.activeProfile(i); ok && !f.safeBloom(i, p) {
+				break
+			}
+		}
 		for j := range f.Foes {
 			e := &f.Foes[j]
-			if e.Chasing && e.dist(f.Members[i]) <= 7 && f.mesh.clear(e.point, f.Members[i]) {
-				f.hit(e, i, 10+2*level, "bloom")
+			if f.bloomTarget(i, e) {
+				f.hit(e, i, bloomPower(level), "bloom")
 			}
 		}
 	}

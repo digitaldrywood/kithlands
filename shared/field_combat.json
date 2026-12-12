@@ -118,8 +118,8 @@
     "leech":{"icon":"leech","description":"Drain one third of the damage dealt as health."},
     "chain":{"icon":"chain","description":"A ricochet hits a second engaged foe within five metres."},
     "frost":{"icon":"frost","description":"Interrupt a cast and freeze the target for 1.8 seconds."},
-    "barrier":{"icon":"barrier","description":"Heal all allies and guard the party for 2.8 seconds."},
-    "bloom":{"icon":"bloom","description":"Restore the party and damage all nearby engaged foes."}
+    "barrier":{"icon":"barrier","description":"Heal and guard for 2.8s. Profiles shield before incoming blasts.","aid":{"reason":"Veil before impact","window":2.8}},
+    "bloom":{"icon":"bloom","description":"Heal and hit nearby foes. Profiles spend spare mana on packs and elites.","aid":{"reason":"Bloom on safe targets","radius":7,"targets":2}}
   },
   "foes":{
     "bat":{"name":"Mill Bat","monster":"mill_bat","cast":"Diving strike","hp":45,"power":4,"aggro":4.4,"speed":2.4,"interval":2.1,"respawn":46,"xp":12,"gold":6},

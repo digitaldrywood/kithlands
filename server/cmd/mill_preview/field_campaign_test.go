@@ -11,6 +11,7 @@ import (
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
 	techniqueHits                             map[string]int
+	aidCasts                                  int
 	relaxed                                   bool
 	t                                         *testing.T
 	f                                         *fieldSession
@@ -49,6 +50,12 @@ func (c *campaign) tick(action string) {
 			if event.Kind == "technique" {
 				c.techniqueHits[event.Label]++
 			}
+		}
+	}
+	if healer < len(v.Party) && healer < len(c.v.Party) && v.Party[healer].Tactic.Channel != nil && c.v.Party[healer].Tactic.Channel == nil {
+		r := c.f.rules.Traits[c.f.hero(c.f.Lineup[healer]).Trait].Aid
+		if r.Reason != "" && v.Party[healer].Tactic.Channel.Cast == r.Reason {
+			c.aidCasts++
 		}
 	}
 	c.ticks++

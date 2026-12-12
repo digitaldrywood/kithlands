@@ -338,6 +338,8 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 	return mux, nil
 }
 
+const combatStep = 0.05
+
 func (f *fieldSession) anchor() point { return f.Members[f.Leader] }
 func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	dt := min(0.4, max(0.0, now.Sub(f.last).Seconds()))
@@ -443,7 +445,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	}
 	dtGather := dt
 	for dt > 0 {
-		h := min(dt, 0.05)
+		h := min(dt, combatStep)
 		f.approachTarget()
 		f.move(h)
 		f.fight(h)

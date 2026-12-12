@@ -35,6 +35,10 @@ type tacticCard struct {
 }
 
 func (f *fieldSession) checkTactics() error {
+	veil, bloom := f.rules.Traits["barrier"].Aid, f.rules.Traits["bloom"].Aid
+	if veil.Window <= 0 || veil.Reason == "" || bloom.Radius <= 0 || bloom.Targets < 2 || bloom.Reason == "" {
+		return fmt.Errorf("invalid companion support rules")
+	}
 	for role, h := range f.heroes[:enemyID] {
 		plans := f.rules.Tactics[h.Role]
 		defaults := f.rules.Profiles[h.Role]
@@ -228,7 +232,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 				e := f.foe(queued.Target)
 				// A manual opener is allowed to start combat after a handoff.
 				if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
-					f.resolveCast(queued.ID, e)
+					f.resolveOrderedCast(queued.ID, e, !queued.Manual)
 				}
 				*queued = supportCast{}
 			}
@@ -253,7 +257,8 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if m.Trigger == "windup" {
 				recipient = f.interruptTarget(i, target, ability)
 			}
-			if !f.shouldAssist(m, recipient) {
+			primary := f.shouldAssist(m, recipient)
+			if !primary && (!custom || m.Skill != "mend" || !ability.Upgraded) {
 				continue
 			}
 			skill := f.readinessAt(ability, recipient, true)
@@ -263,18 +268,25 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
 				continue
 			}
+			reason := skill.Name
+			if !primary {
+				reason = f.anticipatoryAid(i, profile, skill)
+				if reason == "" {
+					continue
+				}
+			}
 			if f.collateralRisk(i, skill) {
 				f.decisions[i] = "Avoiding a pull"
 				continue
 			}
-			f.decisions[i] = skill.Name
+			f.decisions[i] = reason
 			f.Mana[i] -= float64(skill.Cost)
 			f.Cooldowns[m.Skill] = skill.Cooldown
 			f.dirty = true
 			if skill.Duration > 0 {
-				*queued = supportCast{fieldCast: fieldCast{skill.Name, skill.Duration, skill.Duration}, Owner: f.Lineup[i], ID: m.Skill, Target: recipient.ID}
+				*queued = supportCast{fieldCast: fieldCast{reason, skill.Duration, skill.Duration}, Owner: f.Lineup[i], ID: m.Skill, Target: recipient.ID}
 			} else {
-				f.resolveCast(m.Skill, recipient)
+				f.resolveOrderedCast(m.Skill, recipient, true)
 			}
 			break
 		}
