@@ -32,3 +32,39 @@ godot --headless --audio-driver Dummy --path godot --script "$PWD/scripts/field_
 The first test checks state changes, routes, attenuation, positions, cleanup, looping and voice limits. The second captures digital samples inside each test bus using `AudioEffectCapture`. It checks for missing frames, near-silence and clipping during the sampled windows. The dummy driver sends no sound to the speakers. Its timing differs from hardware playback.
 
 The checks establish signal presence and state changes. They leave subjective balance, spatial placement by ear, physical controller navigation, browser autoplay restrictions and device-specific latency for a listening pass. Start that pass with a fresh browser gesture, adjust each channel independently, cross a bridge into shelter, then compare combat and boss entrances and exits. Check that the puzzle chime remains audible with Ambience at zero.
+
+## Chrome output after player input
+
+Run `FIELD_PORT=19704 bash scripts/expedition.command build` followed by
+`node client/e2e/expedition-party.mjs 19704 --audio`. Use a free staging
+port and a disposable profile. The test adds a passive Web Audio analyser
+beside the game output in the test page. It leaves the game's normal signal
+path connected, and makes no changes to system output or microphone access.
+The game pauses field requests in Settings, so these checks observe the audio
+clock independently of the server. The other party tests continue after
+the settings window closes.
+
+Measured on 12 December at 1280×720 after pressing F9 in the camp. Chrome
+reported a running AudioContext throughout the measurement. These are peak
+absolute sample values, normalized to full scale. Twelve frame reads overlap,
+so this is a smoke check rather than a loudness or sustained performance test.
+
+| Mix | Peak |
+| --- | ---: |
+| After keyboard input | 0.07661 |
+| Master off | 0 |
+| Ambience alone | 0.02910 |
+| All three channels off | 0 |
+| Effects alone, idle | 0 |
+| Effects alone, opening Credits | 0.09940 |
+| Music alone | 0.08272 |
+| Return to camp | 0.15747 |
+| Field mute using V | 0 |
+| Field restored | 0.14798 |
+
+Inspected `client/tmp/party-orders-wh9kN2/{settings,effects,restored}.png`.
+The restored panel showed all four faders at 100%. Results are in
+`client/tmp/compass-1797102666590-channels.log`. This establishes that a
+signal reaches the browser's output graph after keyboard input. It does
+not measure untouched autoplay, physical speakers, hardware latency,
+stereo placement or musical quality.

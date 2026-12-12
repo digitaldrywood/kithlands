@@ -1,4 +1,5 @@
 // Use a build-only export. This test never contacts an existing company server.
+import { meter, checkAudio } from "./expedition-audio.mjs";
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
 import assert from "node:assert/strict";
@@ -60,6 +61,7 @@ try {
       : {}),
   });
   page = await context.newPage();
+  if (process.argv.includes("--audio")) await meter(page);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     if (msg.type() === "error" || msg.text().includes("SCRIPT ERROR"))
@@ -96,6 +98,12 @@ try {
     return f;
   }
   const start = await enter();
+  if (process.argv.includes("--audio"))
+    await checkAudio(page, async (name) => {
+      // Opening preferences deliberately suspends the field link.
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: join(dir, name + ".png") });
+    });
   assert.equal(start.leader, 0);
   assert.deepEqual(
     start.party.map((h) => h.role),

@@ -9,6 +9,12 @@ The browser and Mac packages contain the character and combat work through `2dde
 - The earlier practice party at 19697 and founder campaign at 19698 retain their own files and launchers (`Play Kithlands.command` and `Start Kithlands.command` in client/tmp). Use those to continue older local sessions.
 - Open `client/tmp/expedition-19703/Kithlands.app` for native play. The local ad hoc signature passed verification. [Android instructions and limitations](EXPEDITION_ANDROID.md) cover `client/tmp/expedition-android-e2WO81nw/field.apk`, an ARM64 debug client that requires the Go host.
 
+## Later test package
+
+The standalone Mac app at `client/tmp/expedition-19705/Kithlands.app` also contains distinct regional bat and wolf silhouettes, equipment trade-off labels, and companion role symbols through `aadf47c2`. The matching browser package is `client/tmp/Kithlands-Browser-7KzySVbn`. It uses the same save paths and ports as the previous launchers. Keep the earlier preview running during play. On the next launch after shutdown, choose the newer folder. Repeated launches of the same package reconnect. Launching a different package on a busy port exits without taking over.
+
+Reproduced with stage ports 19704 (web) and 19705 (Mac). The Mac signature passed and the app finished the Brin, Kest and Vara photo tour. Inspected all three opening views and close-ups under client/tmp/compass-1797102666590-*.png. Chrome replayed the full three-leader switch and returned to the party from a fresh slot. The compressed browser startup trio is 32,598,605 bytes. The Mac app occupies 176 MiB.
+
 ## First fight
 
 1. Press **T**, choose Mira and edit **Normal**. Try healing at 60%, reserving 35 mana and enabling **Deal damage** and **Avoid aggro**. She can use that reserve to heal. Give Rook **Lowest health %** for ordinary packs and **Leader’s target** for bosses. Save each plan.
@@ -34,7 +40,7 @@ Checked the 19702 export in Chrome from hero creation through slot return and a 
 
 ## Reproduction
 
-Use an unused build-only staging port. For the current pair run `FIELD_PORT=19702 bash scripts/expedition.command build`, then `bash scripts/expedition_browser.sh 19702`. The second command copies the field server, web export and shared JSON together into a new directory and prepares an isolated practice seed. Never rebuild inside the package being served. For the current native build use `FIELD_PORT=19703 bash scripts/expedition.command app`.
+Use an unused build-only staging port. For the initial pair run `FIELD_PORT=19702 bash scripts/expedition.command build`, then `bash scripts/expedition_browser.sh 19702`. The second command copies the field server, web export and shared JSON together into a new directory and prepares an isolated practice seed. Never rebuild inside the package being served. For the corresponding native build use `FIELD_PORT=19703 bash scripts/expedition.command app`.
 
 - For the reference web export use `FIELD_PORT=19591 bash scripts/expedition.command build`. It stages the files and exits. Use `bash scripts/expedition.command web` for the normal founder server on 18772. The isolated practice launcher above pins its own build and port 19697 so later exports leave the player's current session alone.
 - For the local app run `FIELD_PORT=19696 bash scripts/expedition.command app` and `codesign --verify --deep --strict client/tmp/expedition-19696/Kithlands.app`. See [distribution and signing](EXPEDITION_SIGNING.md) for the separate Developer ID and notarization requirements.
