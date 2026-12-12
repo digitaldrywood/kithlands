@@ -35,6 +35,8 @@ var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
 var lens := 1.0
+var orbit := 0.0
+var tilt := 0.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
 var work_pull := 0.0
@@ -206,6 +208,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		or council.visible
 	):
 		return
+	if not bag.visible and not atlas.expanded and not curtain.visible:
+		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+			_turn_view(-event.relative.x * .006, event.relative.y * .004)
+			return
+		if event is InputEventKey and event.pressed:
+			match event.keycode:
+				KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
+					_turn_view(.14 if event.keycode == KEY_BRACKETLEFT else -.14, 0.)
+					return
+				KEY_HOME:
+					_turn_view(-orbit, -tilt)
+					lens = 1.
+					return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if tactics.handle_key(event):
 			return
@@ -275,6 +290,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
 	handle_click(event)
+
+
+func _turn_view(yaw: float, pitch: float) -> void:
+	orbit = wrapf(orbit + yaw, -PI, PI)
+	tilt = clampf(tilt + pitch, -.4, .63)
+	atlas.bearing = Lens.COMPASS + orbit
+	atlas.queue_redraw()
 
 
 func handle_click(event: InputEventMouseButton) -> void:
@@ -726,7 +748,7 @@ func _process(dt: float) -> void:
 		link.axis = Vector2.ZERO
 	if tactics.curtain.visible:
 		link.axis = Vector2.ZERO
-	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
+	link.axis = link.axis.rotated(-atlas.bearing).limit_length()
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
 	var traveling := 0.
@@ -784,7 +806,17 @@ func _process(dt: float) -> void:
 			bias = toward.limit_length(2.7) * .46 * (1 - smoothstep(.54, .73, view))
 	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
-	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * view
+	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
+	var elevation := asin(arm.normalized().y)
+	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), clampf(elevation + tilt, .12, 1.24) - elevation)
+	camera.position = focus + arm * view
+	if booted and (tilt < 0. or orbit != 0.):
+		# Keep the view above uphill bends even on a tight orbit.
+		for step in [1., .75, .5, .25]:
+			var probe := focus.lerp(camera.position, step)
+			var lift: float = region.footing.height(probe) + .34 - probe.y
+			if lift > 0.:
+				camera.position.y += lift / step
 	camera.look_at(focus)
 	if OS.has_feature("android") and booted and get_viewport().disable_3d:
 		get_viewport().disable_3d = false

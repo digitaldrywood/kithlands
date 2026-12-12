@@ -18,6 +18,7 @@ const INK := Color("101c21")
 const IVORY := Color("ffedc8")
 const AQUA := Color("82e5e0")
 const COMPASS := -0.361
+var bearing := COMPASS
 const TITLE_AREAS := [
 	"apiary",
 	"village",
@@ -190,12 +191,12 @@ func origin() -> Vector2:
 func project(p: Vector2) -> Vector2:
 	if expanded:
 		return map.get_center() + (p - origin()) * factor
-	return map.get_center() + (p - center).rotated(COMPASS) * factor
+	return map.get_center() + (p - center).rotated(bearing) * factor
 
 
 func unproject(p: Vector2) -> Vector2:
 	var delta := (p - map.get_center()) / factor
-	return origin() + delta if expanded else center + delta.rotated(-COMPASS)
+	return origin() + delta if expanded else center + delta.rotated(-bearing)
 
 
 func _wild_chart() -> Dictionary:
@@ -470,7 +471,7 @@ func _backdrop() -> void:
 	for z in [-36, 0, 36]:
 		var p := project(Vector2(0, z))
 		if map.grow(-14).has_point(p) and (expanded or p.distance_to(map.get_center()) < 63):
-			var axis := Vector2.RIGHT.rotated(0 if expanded else COMPASS)
+			var axis := Vector2.RIGHT.rotated(0 if expanded else bearing)
 			draw_line(p - axis * 2.6 * factor, p + axis * 2.6 * factor, Color(INK, opacity), 8)
 			draw_line(p - axis * 2.6 * factor, p + axis * 2.6 * factor, Color(GOLD, opacity), 5)
 

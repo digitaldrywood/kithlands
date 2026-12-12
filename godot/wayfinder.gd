@@ -92,7 +92,7 @@ func _reserve(a) -> void:
 	allies.clear()
 	destinations.append(a.project(a.center))
 	if not a.expanded and a.options.objective and bearing.length() > 1.2:
-		destinations.append(a.map.get_center() + bearing.rotated(a.COMPASS).normalized() * 72)
+		destinations.append(a.map.get_center() + bearing.rotated(a.bearing).normalized() * 72)
 	if a.options.party:
 		for i in a.frame.party.size():
 			if i == a.frame.leader:
@@ -202,10 +202,10 @@ func local(a) -> void:
 func rim(a) -> void:
 	var p: Vector2 = a.map.get_center()
 	icon(a, "rose", p, 200, Color(Color.WHITE, .4 + .6 * a.options.opacity))
-	var north := p + Vector2.UP.rotated(a.COMPASS) * 87
+	var north := p + Vector2.UP.rotated(a.bearing) * 87
 	a._caption(north + Vector2.DOWN * 5, "N", 15, GOLD)
 	if a.options.objective and bearing.length() > 1.2:
-		var direction := bearing.rotated(a.COMPASS).normalized()
+		var direction := bearing.rotated(a.bearing).normalized()
 		a.draw_set_transform(p + direction * 72, direction.angle() + PI * .5)
 		icon(a, "route", Vector2.ZERO, 26)
 		a.draw_set_transform(Vector2.ZERO)

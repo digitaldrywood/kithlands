@@ -1,8 +1,9 @@
 # The Old Mill visual benchmark
 
 Use **Z** for the close camera, **H** to hide the interface and **L** to
-open the Almanac. The wheel also adjusts distance. The camera keeps its compass
-bearing. Close framing eases back for running, work and combat. Reduced motion
+open the Almanac. The wheel also adjusts distance. Drag with the middle mouse button to orbit and tilt, or use **[** and **]**
+to turn. **Home** resets the angle and distance. The minimap and keyboard
+movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
 ## Production choices
