@@ -139,7 +139,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	saved := expedition{fieldBank: f.fieldBank, fieldQuests: f.fieldQuests}
-	if err = json.Unmarshal(b, &saved); err != nil {
+	if err = f.decodeExpedition(b, &saved); err != nil {
 		return nil, err
 	}
 	switch saved.Version {

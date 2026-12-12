@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -190,5 +192,43 @@ func TestHuntScalingAndTiming(t *testing.T) {
 	f.hit(boss, tank, 10, "link")
 	if hp-boss.HP != 10 {
 		t.Fatal("bonus repeated on relayed hit")
+	}
+}
+
+func TestOldHuntLevel(t *testing.T) {
+	f := marchingTrio(t)
+	f.callQuarry("mine")
+	path := filepath.Join(t.TempDir(), "hunt.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]json.RawMessage
+	if err = json.Unmarshal(data, &raw); err != nil {
+		t.Fatal(err)
+	}
+	raw["hunting"] = json.RawMessage(`{"mine":true}`)
+	data, err = json.Marshal(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	g := testGame(t)
+	for range 2 {
+		state, err := g.newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Hunting["mine"] != 4 || state.foe("mine").MaxHP != 470 {
+			t.Fatal("early hunt rescaled")
+		}
+		if err = state.save(path); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
