@@ -9,6 +9,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Chrome 18814 export, separate QA save on 18815. Inspected `client/tmp/chronicles-1797042051532-{portrait,world,equipment}.png` after creating a customized Pine Hunter. Static HUD portraits still need work. Native fittings across 27 choices and 15 slots in `client/tmp/fittings/validated-1797041977258-grid1797042008093.jpg`, equipment interactions in `client/tmp/closet-native-1797041947487-grid-1797041964628.jpg`. Passed make test, make validate-data, make balance-sim. The latter simulates the legacy campaign.
+
 - Nine independent company saves. F8 or Adventures opens the picker. The original save is slot one. The server checks the current save before allowing a switch. Tested isolation, invalid slots and server restart with `cd server && go test ./cmd/mill_preview -run 'TestIndependentCompanies|TestFounderHTTP'`. Local Chrome proof `shelf-179704*` included a new Kest in slot two, portrait layout, return to slot one and resuming Kest. No delete control.
 
 - Baseline through 8d5e5ce includes nine founders and starter scenes, class poses, four costume materials, three optional headpieces and a wrist slot. These cover parts of the goal.
@@ -19,8 +21,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [ ] Fully redesigned, polished character creation experience.
 - [ ] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
 - [ ] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
-- [ ] Rotatable, zoomable, animated character previews.
-- [ ] Actual class-appropriate clothing, armor and equipment.
+- [x] Rotatable, zoomable, animated character previews.
+- [x] Actual class-appropriate clothing, armor and equipment.
 - [ ] Race-specific passive abilities and class restrictions.
 - [ ] Clear explanations of starting abilities and future unlocks.
 - [ ] All new characters begin at level one with basic equipment.
@@ -29,10 +31,10 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## 2. Advanced Equipment And Inventory
 
-- [ ] Complete equipment interface with an interactive 3D character.
-- [ ] Individually replaceable head, shoulders, chest, cloak, wrists, gloves, belt, legs, boots, main hand, off-hand, necklaces, rings and trinkets.
-- [ ] Physically different 3D models for cloth, leather, mail and plate armor.
-- [ ] Actual visible equipment changes on every race.
+- [x] Complete equipment interface with an interactive 3D character.
+- [x] Individually replaceable head, shoulders, chest, cloak, wrists, gloves, belt, legs, boots, main hand, off-hand, necklaces, rings and trinkets.
+- [x] Physically different 3D models for cloth, leather, mail and plate armor.
+- [x] Actual visible equipment changes on every race.
 - [ ] Remove underlying armor that conflicts with equipped items.
 - [ ] Class-specific equipment proficiency and restrictions.
 - [ ] Distinct equipment models across levels and rarity tiers.

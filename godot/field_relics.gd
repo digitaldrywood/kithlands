@@ -18,6 +18,7 @@ const WORN := {
 }
 
 static var library := {}
+var harness := preload("res://field_harness.gd").new()
 var hand := MeshInstance3D.new()
 var charm := MeshInstance3D.new()
 var caster := false
@@ -74,6 +75,7 @@ func fit(equipped: Dictionary, role: String) -> void:
 
 
 func animate(dt: float, phase: float, moving: float, hit: float, working: bool) -> void:
+	harness.animate(working)
 	if hand.mesh:
 		# Stow at work. The prop inherits the full arm and elbow animation.
 		hand.visible = not working

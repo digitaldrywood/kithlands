@@ -1,0 +1,649 @@
+extends Control
+## Interactive paper doll. Selection and previews are local. Items, ownership,
+## limits, prices and applied changes always come back in the next Go snapshot.
+signal ordered(command: String)
+signal browse(page: String)
+
+const ACTOR = preload("res://field_actor.gd")
+const HUD = preload("res://field_hud.gd")
+const STAGE = preload("res://hero_stage.gd")
+const ATLAS := preload("res://items/slots.svg")
+const INK := Color("0a121b")
+const BONE := Color("f7f1de")
+const OCHRE := Color("f3ce87")
+const EDGE := Color("555444")
+const PALE := Color("9cb8c5")
+const AQUA := Color("8ce1ca")
+const RUST := Color("ffb094")
+const SLOT_ART := [
+	"head",
+	"shoulders",
+	"body",
+	"cloak",
+	"wrists",
+	"hands",
+	"waist",
+	"legs",
+	"feet",
+	"main_hand",
+	"off_hand",
+	"neck",
+	"ring_1",
+	"ring_2",
+	"charm"
+]
+const ACTIONS := ["upgrade", "socket", "enchant", "salvage"]
+const LEFT := 680.0
+const HEIGHT := 502.0
+const RIGHT := 436.0
+const STUDY := Color("233946")
+
+var figures := SubViewport.new()
+var camera := Camera3D.new()
+var view := TextureRect.new()
+var actor: Node3D
+var turn := .19
+var dragging := false
+var closeup := false
+var left := Panel.new()
+var right := Panel.new()
+var plates := {}
+var slot_names := {}
+var stage_name := Label.new()
+var summary := Label.new()
+var note := Label.new()
+var zoom := Button.new()
+var name_label := Label.new()
+var position_label := Label.new()
+var subtitle := Label.new()
+var description := RichTextLabel.new()
+var equip := Button.new()
+var try_on := Button.new()
+var improve := {}
+var tip := Label.new()
+var item_prev := Button.new()
+var item_next := Button.new()
+var member_prev := Button.new()
+var member_next := Button.new()
+var art := TextureRect.new()
+var backdrop := TextureRect.new()
+var modal := Panel.new()
+var confirm_title := Label.new()
+var confirm_detail := Label.new()
+var confirm := Button.new()
+var prompt := ""
+var quote := ""
+var state := {}
+var who := ""
+var slot := "body"
+var picked := ""
+var choices: Array = []
+var worn := {}
+var compare := false
+var current := {}
+var inspected := {}
+var _last_kit := []
+
+
+static func emblem(key: String) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = ATLAS
+	texture.region = Rect2(maxi(0, SLOT_ART.find(key)) * 64, 0, 64, 64)
+	return texture
+
+
+static func _border(bg: Color, edge: Color, rounding := 7) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = edge
+	box.set_corner_radius_all(rounding)
+	box.set_border_width_all(1)
+	return box
+
+
+func _put(parent: Control, control: Control, x: float, y: float, w: float, h: float) -> void:
+	parent.add_child(control)
+	control.position = Vector2(x, y)
+	control.size = Vector2(w, h)
+	control.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+
+
+func _label(
+	parent: Control, l: Label, bounds: Rect2, pt: int, color: Color, centered := false
+) -> void:
+	_put(parent, l, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", pt)
+	l.add_theme_color_override("font_color", color)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if centered:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _button(
+	parent: Control, b: Button, bounds: Rect2, caption: String, callback: Callable, pt := 16
+) -> void:
+	_put(parent, b, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y)
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", pt)
+	b.add_theme_color_override("font_color", BONE)
+	b.add_theme_color_override("font_disabled_color", PALE)
+	b.add_theme_stylebox_override("normal", _border(Color("182937"), Color("445663")))
+	b.add_theme_stylebox_override("hover", _border(STUDY, OCHRE))
+	b.add_theme_stylebox_override("pressed", _border(Color("235459"), OCHRE))
+	b.add_theme_stylebox_override("disabled", _border(INK, Color("24333e")))
+	b.text = caption
+	b.pressed.connect(callback)
+
+
+func _ready() -> void:
+	_put(self, left, 0, 0, LEFT, HEIGHT)
+	_put(self, right, LEFT + 16, 0, RIGHT, HEIGHT)
+	left.add_theme_stylebox_override("panel", _border(INK, EDGE))
+	right.add_theme_stylebox_override("panel", _border(INK, EDGE))
+	_build_stage()
+	_build_details()
+	_build_confirm()
+	visibility_changed.connect(_visibility)
+	_visibility()
+
+
+func fit(tall: bool) -> void:
+	right.position = Vector2(0, HEIGHT + 14) if tall else Vector2(LEFT + 16, 0)
+	right.scale = Vector2.ONE
+	if tall:
+		right.position.x = (LEFT - RIGHT) / 2
+		right.pivot_offset = Vector2(RIGHT / 2, 0)
+		right.scale = Vector2(1.22, 1.22)
+
+
+func _build_stage() -> void:
+	STAGE.setup(self, figures, camera)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.modulate = Color(.55, .65, .72, .62)
+	_put(left, backdrop, 158, 58, 364, 369)
+	var shadow := ColorRect.new()
+	shadow.color = Color("0815293b")
+	_put(left, shadow, 158, 58, 364, 369)
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.texture = figures.get_texture()
+	view.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	view.gui_input.connect(_rotate)
+	_put(left, view, 158, 59, 364, 364)
+	_label(left, stage_name, Rect2(198, 8, 284, 45), 19, OCHRE, true)
+	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
+	_label(left, note, Rect2(155, 460, 251, 30), 15, PALE, true)
+	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
+	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
+	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
+	_button(left, Button.new(), Rect2(534, 435, 136, 54), "Satchel  [B]", browse.emit.bind("bag"))
+
+
+func _build_details() -> void:
+	_button(right, item_prev, Rect2(16, 14, 44, 40), "‹", _step.bind(-1), 25)
+	_button(right, item_next, Rect2(376, 14, 44, 40), "›", _step.bind(1), 25)
+	_label(right, position_label, Rect2(61, 14, 314, 40), 16, PALE, true)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_put(right, art, 18, 69, 68, 68)
+	_label(right, name_label, Rect2(97, 58, 323, 61), 20, OCHRE)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.max_lines_visible = 2
+	_label(right, subtitle, Rect2(98, 117, 320, 27), 16, PALE)
+	_put(right, description, 21, 155, 397, 146)
+	description.bbcode_enabled = true
+	description.add_theme_color_override("default_color", BONE)
+	description.add_theme_font_size_override("normal_font_size", 17)
+	description.add_theme_constant_override("line_separation", 3)
+	_button(right, try_on, Rect2(17, 307, 197, 44), "Try on", _preview)
+	_button(right, equip, Rect2(222, 307, 197, 44), "Equip", _equip)
+	equip.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
+	for i in ACTIONS.size():
+		var b := Button.new()
+		var action: String = ACTIONS[i]
+		_button(
+			right,
+			b,
+			Rect2(17 + 102 * i, 367, 96, 42),
+			action.capitalize(),
+			_review.bind(action),
+			15
+		)
+		improve[action] = b
+	_label(right, tip, Rect2(20, 416, 396, 76), 15, PALE, true)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _build_confirm() -> void:
+	_put(right, modal, 1, 1, 434, 500)
+	modal.add_theme_stylebox_override("panel", _border(Color("101e2b"), OCHRE))
+	_label(modal, confirm_title, Rect2(25, 46, 384, 85), 23, OCHRE, true)
+	confirm_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(modal, confirm_detail, Rect2(28, 136, 378, 213), 18, BONE, true)
+	confirm_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(modal, Button.new(), Rect2(22, 385, 186, 54), "Back", _cancel)
+	_button(modal, confirm, Rect2(224, 385, 186, 54), "Confirm", _commit)
+	confirm.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
+	modal.hide()
+
+
+func _visibility() -> void:
+	var active := is_visible_in_tree()
+	figures.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+	)
+	figures.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+	set_process(active)
+	if not active:
+		_cancel()
+		compare = false
+		dragging = false
+
+
+func _rotate(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			dragging = event.pressed
+		elif (
+			event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		):
+			closeup = event.button_index == MOUSE_BUTTON_WHEEL_UP
+			_frame()
+	if event is InputEventMouseMotion and dragging:
+		turn += event.relative.x * .013
+	if event is InputEventScreenDrag:
+		turn += event.relative.x * .013
+
+
+func _process(dt: float) -> void:
+	if actor:
+		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-17 * dt))
+
+
+func _zoom() -> void:
+	closeup = not closeup
+	_frame()
+
+
+func _frame() -> void:
+	var h: float = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(who, 3.19)
+	camera.size = h * (.52 if closeup else .94)
+	var y := h * (.43 if closeup else .295)
+	camera.position = Vector3(0, y + 1.22, 7)
+	camera.look_at(Vector3.UP * y)
+	zoom.text = "Full view" if closeup else "Zoom in"
+
+
+func _spawn() -> void:
+	if actor:
+		actor.queue_free()
+	_last_kit = []
+	actor = ACTOR.new()
+	figures.add_child(actor)
+	actor.spawn(
+		{
+			"hero_id": who,
+			"id": who,
+			"x": 0,
+			"z": 0,
+			"headwear": current.get("headwear", ""),
+			"appearance": current.get("appearance", "")
+		},
+		false
+	)
+	actor.badge.hide()
+	actor.ring.hide()
+	turn = .55 if who == "fenn" else .19
+	actor.rotation.y = turn
+	backdrop.texture = load("res://icons/%s_land.svg" % who)
+	_frame()
+
+
+func _make_slots() -> void:
+	for i in state.gear_slots.size():
+		var info: Dictionary = state.gear_slots[i]
+		var key: String = info.id
+		var box := Button.new()
+		_button(
+			left,
+			box,
+			Rect2(10 if i < 8 else 534, 10 + (i % 8) * 61, 136, 54),
+			"",
+			_select.bind(key)
+		)
+		var icon := TextureRect.new()
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.texture = emblem(key)
+		_put(box, icon, 4, 9, 35, 35)
+		var label := Label.new()
+		_label(box, label, Rect2(42, 3, 92, 25), 15, BONE)
+		label.text = info.name
+		var status := Label.new()
+		_label(box, status, Rect2(42, 27, 92, 20), 13, PALE)
+		plates[key] = box
+		slot_names[key] = info.name
+
+
+func _member(step: int) -> void:
+	var i: int = state.party.find(current)
+	who = state.party[posmod(i + step, state.party.size())].hero_id
+	_spawn_next()
+
+
+func _spawn_next() -> void:
+	_cancel()
+	picked = ""
+	compare = false
+	if actor:
+		actor.queue_free()
+		actor = null
+	refresh(state)
+
+
+func open_item(item: Dictionary) -> void:
+	slot = item.slot
+	picked = item.id
+	for hero in state.party:
+		if hero.role == item.role:
+			who = hero.hero_id
+			break
+	if actor and actor.actor_id != who:
+		actor.queue_free()
+		actor = null
+	compare = false
+	_cancel()
+	refresh(state)
+
+
+func _select(key: String) -> void:
+	_cancel()
+	slot = key
+	picked = ""
+	compare = false
+	refresh(state)
+
+
+func _step(direction: int) -> void:
+	if choices.is_empty():
+		return
+	_cancel()
+	picked = choices[posmod(choices.find(inspected) + direction, choices.size())].id
+	compare = false
+	refresh(state)
+
+
+func _preview() -> void:
+	compare = not compare
+	refresh(state)
+
+
+func _equip() -> void:
+	if inspected.is_empty():
+		browse.emit("craft")
+		return
+	if _reserve(inspected):
+		_review("release")
+		return
+	compare = false
+	ordered.emit("equip:" + inspected.id)
+
+
+func _reserve(item: Dictionary) -> bool:
+	return not item.get("equipped", false) and not item.get("owner_id", "").is_empty()
+
+
+func _review(action: String) -> void:
+	prompt = action
+	quote = _terms()
+	confirm_title.text = action.capitalize() + " " + inspected.name + "?"
+	confirm_detail.text = quote
+	var blocked: String = inspected.get(action + "_blocked", "")
+	confirm.disabled = not blocked.is_empty()
+	confirm.text = action.capitalize()
+	if blocked and blocked != quote:
+		confirm_detail.text += "\n\n" + blocked
+	if action == "salvage" and not blocked:
+		confirm_detail.text += "\n\nThe item will be destroyed."
+	modal.show()
+
+
+func _terms() -> String:
+	if prompt == "release":
+		return (
+			"Remove this piece from "
+			+ inspected.get("owner_name", "reserve")
+			+ " and return it to the satchel."
+		)
+	return inspected.get(prompt + "_hint", "")
+
+
+func _commit() -> void:
+	if prompt.is_empty() or inspected.is_empty() or quote != _terms():
+		return
+	var verb: String = "equip" if prompt == "release" else prompt
+	_cancel()
+	compare = false
+	var expected := ":" + str(inspected.get("upgrade", 0)) if verb == "upgrade" else ""
+	ordered.emit(verb + ":" + inspected.id + expected)
+
+
+func _cancel() -> void:
+	prompt = ""
+	modal.hide()
+
+
+func refresh(snapshot: Dictionary) -> void:
+	state = snapshot
+	if not state.get("party") or not state.get("gear_slots"):
+		return
+	if plates.is_empty():
+		_make_slots()
+	current = state.party[int(state.leader)]
+	for hero in state.party:
+		if hero.hero_id == who:
+			current = hero
+			break
+	if not actor or who != current.hero_id:
+		who = current.hero_id
+		_spawn()
+		_cancel()
+		compare = false
+	var previous := picked
+	choices = []
+	worn = {}
+	inspected = {}
+	for item in state.inventory:
+		if not item.slot:
+			continue
+		if item.role == current.role and item.equipped:
+			worn[item.slot] = item
+		if item.slot == slot and (item.role == current.role or item.id == picked):
+			choices.append(item)
+			if item.id == picked:
+				inspected = item
+	if inspected.is_empty() and choices:
+		inspected = worn.get(slot, choices[0])
+	picked = inspected.get("id", "")
+	if picked != previous:
+		compare = false
+		_cancel()
+	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
+		_cancel()
+	if prompt:
+		_review(prompt)
+	# Rebuild the display only after a meaningful equipment or selection change.
+	var kit := [
+		who,
+		current.class_name,
+		current.power,
+		current.armor,
+		state.party.size(),
+		slot,
+		picked,
+		compare,
+		choices,
+		worn
+	]
+	if _last_kit != kit:
+		_last_kit = kit
+		_draw_slots()
+		_show_gear()
+		_detail()
+
+
+func _show_gear() -> void:
+	var clothing: Array = state.inventory
+	if compare and not _can_preview():
+		compare = false
+	if compare:
+		clothing = []
+		for item in state.inventory:
+			if item.equipped and item.role == current.role and item.slot != slot:
+				clothing.append(item)
+		var sample := inspected.duplicate()
+		sample.equipped = true
+		clothing.append(sample)
+	actor.attire.refresh(clothing, current.role, current.class_name, current)
+	stage_name.text = "%s  ·  %s" % [current.name, current.class_name]
+	stage_name.tooltip_text = stage_name.text
+	summary.text = (
+		"Power %d    ·    Armor %d    ·    Up to %s"
+		% [current.power, current.armor, current.armor_type]
+	)
+	note.text = "Preview only" if compare else "Drag to rotate"
+	note.add_theme_color_override("font_color", AQUA if compare else PALE)
+	member_prev.disabled = state.party.size() == 1
+	member_next.disabled = member_prev.disabled
+
+
+func _draw_slots() -> void:
+	for key in plates:
+		var box: Button = plates[key]
+		var entry: Dictionary = worn.get(key, {})
+		var base: String = {"body": current.starter_armor, "main_hand": current.starter_prop}.get(
+			key, ""
+		)
+		var rank: String = entry.get("rarity", "")
+		var tint := Color(HUD.RARITY.get(rank, "eadcb8" if base else "879aa8"))
+		var edge := OCHRE if key == slot else tint.darkened(.3) if entry else Color("364652")
+		box.add_theme_stylebox_override(
+			"normal", _border(STUDY if key == slot else Color("111e2a"), edge)
+		)
+		box.get_child(0).modulate = Color.WHITE if entry or base else Color("9dbbccb4")
+		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
+		box.get_child(2).add_theme_color_override("font_color", tint)
+		box.tooltip_text = entry.get("name", base if base else slot_names[key])
+
+
+func _can_preview() -> bool:
+	return (
+		not inspected.is_empty()
+		and not inspected.equipped
+		and inspected.role == current.role
+		and not _reserve(inspected)
+		and not inspected.get("requirement")
+	)
+
+
+func _detail() -> void:
+	var empty := inspected.is_empty()
+	item_prev.disabled = choices.size() < 2
+	item_next.disabled = item_prev.disabled
+	position_label.text = slot_names.get(slot, slot.capitalize())
+	if choices:
+		position_label.text += "    ·    %d / %d" % [choices.find(inspected) + 1, choices.size()]
+	var lines := PackedStringArray()
+	art.texture = emblem(slot)
+	tip.add_theme_color_override("font_color", PALE)
+	art.modulate = Color.WHITE
+	try_on.visible = not empty
+	equip.disabled = false
+	equip.position.x = 17 if empty else 222
+	equip.size.x = 402 if empty else 197
+	name_label.add_theme_color_override("font_color", OCHRE)
+	for verb in improve:
+		var b: Button = improve[verb]
+		var hint: String = inspected.get(verb + "_hint", "")
+		b.visible = not hint.is_empty()
+		b.tooltip_text = hint + "\n" + inspected.get(verb + "_blocked", "")
+	if empty:
+		var starter: String = (
+			{"body": current.starter_armor, "main_hand": current.starter_prop}.get(slot, "")
+		)
+		name_label.text = starter + "  ·  Starter" if starter else "Empty slot"
+		subtitle.text = current.class_name + "   ·   " + current.role
+		if starter:
+			lines.append("Starter gear is cosmetic. Equipped items replace it and add attributes.")
+		lines.append(
+			(
+				"Find %s gear or craft it at a station. Select a slot to inspect matching pieces."
+				% current.role
+			)
+		)
+		equip.text = "Browse recipes"
+		tip.text = "Gear stays with its owner when they leave the active party."
+	else:
+		var item := inspected
+		var tint := Color(HUD.RARITY.get(item.rarity, "eee5d0"))
+		name_label.add_theme_color_override("font_color", tint)
+		name_label.text = item.name
+		if item.get("upgrade", 0):
+			name_label.text += " +%d" % item.upgrade
+		var status: String = "Worn" if item.equipped else "Reserved" if _reserve(item) else "In bag"
+		subtitle.text = (
+			"%s   ·   Level %d   ·   %s" % [item.rarity.capitalize(), item.level, status]
+		)
+		var material: String = item.get("armor_type", "")
+		lines.append(
+			(
+				"%s%s   ·   Power %+d    Armor %+d"
+				% [item.role, ("   ·   " + material) if material else "", item.power, item.armor]
+			)
+		)
+		if item.get("mana", 0):
+			lines.append("Mana regeneration  +%d" % item.mana)
+		if not item.equipped and item.role == current.role:
+			var old: Dictionary = worn.get(slot, {})
+			lines.append(
+				(
+					"Change    Power %s   Armor %s"
+					% [
+						_delta(item.power - old.get("power", 0)),
+						_delta(item.armor - old.get("armor", 0))
+					]
+				)
+			)
+			if item.get("mana", 0) or old.get("mana", 0):
+				lines.append("Mana/s change   " + _delta(item.get("mana", 0) - old.get("mana", 0)))
+		if item.get("owner_name"):
+			lines.append("Owner    " + item.owner_name)
+		if item.get("set_name"):
+			lines.append(
+				"[color=#8ce1ca]" + item.set_name + "[/color]    " + item.get("set_summary", "")
+			)
+		if item.get("gem"):
+			lines.append("Gem    " + item.gem)
+		if item.get("enchant"):
+			lines.append("Enchant    " + item.enchant)
+		try_on.disabled = not _can_preview()
+		try_on.text = "End preview" if compare else "Try on"
+		equip.text = "Unequip" if item.equipped else "Release" if _reserve(item) else "Equip"
+		equip.disabled = (
+			not item.equipped and not _reserve(item) and not item.get("requirement", "").is_empty()
+		)
+		tip.text = item.get("requirement", "")
+		if not tip.text:
+			tip.text = "Select an improvement to review its cost and requirements."
+		tip.add_theme_color_override("font_color", RUST if item.get("requirement") else PALE)
+	var text := "\n".join(lines)
+	if description.text != text:
+		description.text = text
+		description.scroll_to_line(0)
+
+
+func _delta(amount: int) -> String:
+	return "[color=%s]%+d[/color]" % ["#8de0b2" if amount >= 0 else "#ff9684", amount]

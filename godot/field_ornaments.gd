@@ -1,0 +1,516 @@
+extends RefCounted
+## Secondary equipment, composed in the local space of each animated joint.
+## Part colors are authored in sRGB. The field shader treats UV.x as the finish.
+const UP := Vector3.UP
+const X := Vector3.RIGHT
+const Z := Vector3.BACK
+const STEEL := Color("889dad")
+const DARK := Color("202633")
+const HIDE := Color("583521")
+const LINEN := Color("e7d7af")
+const FABRIC := {"Cloth": "d7c49e", "Leather": "8e4829", "Mail": "486683", "Plate": "8493a3"}
+var tool := SurfaceTool.new()
+var trim: Color
+var stone: Color
+var dye: Color
+var shell: Color
+var metallic: float
+var quality: int
+var tier: int
+var enhanced: int
+var woven: bool
+var plated: bool
+var enchanted: bool
+var socketed: bool
+
+
+# A first-rank item has a plain mount. Later ranks earn folded filigree.
+static func level_tier(item: Dictionary) -> int:
+	var rank := int(item.get("level", 1))
+	return 2 if rank >= 8 else 1 if rank >= 4 else 0
+
+
+func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: Color) -> ArrayMesh:
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quality = rarity
+	tier = level_tier(item)
+	var material: String = item.get("armor_type", "")
+	shell = Color(FABRIC.get(material, "4a5160"))
+	plated = material == "Plate"
+	woven = material == "Cloth"
+	metallic = .22 if plated or material == "Mail" else 0.0
+	trim = Color("c09151") if rarity >= 2 else Color("ae8758")
+	stone = tint.darkened(.24)
+	dye = accent
+	enhanced = int(item.get("upgrade", 0))
+	socketed = not str(item.get("gem", "")).is_empty()
+	enchanted = not str(item.get("enchant", "")).is_empty()
+	match section:
+		"head":
+			_coronet(item.role)
+		"shoulders":
+			_shoulder()
+		"cloak":
+			_cloak()
+		"neck":
+			_necklace()
+		"hands":
+			_glove()
+		"ring_1", "ring_2":
+			_ring()
+		"waist":
+			_sash()
+		"legs":
+			_cuisse()
+		"apron":
+			_panels()
+		"feet":
+			_greave()
+		"slipper":
+			_shoe()
+		"tail":
+			_fin(false)
+		"fluke":
+			_fin(true)
+		"off_hand":
+			match item.role:
+				"Tank":
+					_shield()
+				"Healer":
+					_grimoire()
+				_:
+					_focus()
+		"main_hand":
+			_emblem(Vector3(0, .172, .035), .026)
+		"body":
+			_emblem(Vector3(-.124, 1.435, .168), .036)
+		"charm":
+			_emblem(Vector3(0, -.04, .06), .023)
+		"wrists":
+			_emblem(Vector3(.08, -.144, .123), .024)
+	tool.index()
+	return tool.commit()
+
+
+func _triangle(a: Vector3, b: Vector3, c: Vector3, t: Color, finish: float) -> void:
+	var normal: Vector3 = (b - a).cross(c - a).normalized()
+	if normal.is_zero_approx():
+		return
+	tool.set_normal(normal)
+	tool.set_color(t.srgb_to_linear())
+	tool.set_uv(Vector2(finish, a.y * 6.))
+	tool.add_vertex(a)
+	tool.add_vertex(b)
+	tool.add_vertex(c)
+
+
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: Color, finish := 0.) -> void:
+	_triangle(a, b, c, t, finish)
+	_triangle(c, d, a, t, finish)
+
+
+# A section is an ellipse with independent cross axes. Shape lofts are also
+# used for the slabs of the codex and the curved faces of the gorget.
+func _section(p: Vector3, u: Vector3, v: Vector3) -> PackedVector3Array:
+	var ring_points := PackedVector3Array()
+	for i in 18:
+		var a := TAU * i / 18.
+		ring_points.append(p + sin(a) * u + cos(a) * v)
+	return ring_points
+
+
+func _join(a: PackedVector3Array, b: PackedVector3Array, t: Color, finish := 0.) -> void:
+	for j in a.size():
+		_quad(a[j - 1], a[j], b[j], b[j - 1], t, finish)
+
+
+func _wand(a: Vector3, b: Vector3, r: float, t: Color, finish := .22, tip := -1.) -> void:
+	var axis := (b - a).normalized()
+	var u := axis.cross(Z if absf(axis.z) < .9 else UP).normalized()
+	var v := axis.cross(u)
+	var end := r if tip < 0. else tip
+	for j in 7:
+		var x := u * cos(TAU * j / 7.) + v * sin(TAU * j / 7.)
+		var y := u * cos(TAU * (j + 1) / 7.) + v * sin(TAU * (j + 1) / 7.)
+		_quad(a + x * r, a + y * r, b + y * end, b + x * end, t, finish)
+		_triangle(b, b + x * end, b + y * end, t, finish)
+
+
+func _gem(p: Vector3, rx: Vector3, ry: Vector3, axis: Vector3, t: Color, finish := .22) -> void:
+	var last := p + rx
+	for i in range(1, 9):
+		var a := TAU * i / 8.
+		var now := p + cos(a) * rx + sin(a) * ry
+		_triangle(last, now, p + axis, t if i % 2 else t.lightened(.14), finish)
+		_triangle(now, last, p - axis, t.darkened(.25), finish)
+		last = now
+
+
+func _emblem(p: Vector3, r: float) -> void:
+	_gem(p, X * r * 1.12, UP * r * 1.32, Z * r * .47, trim)
+	_gem(p + Z * r * .39, X * r * .82, UP * r, Z * r * .63, stone, 1.27 if enchanted else .68)
+	if quality >= 2:
+		for s: float in [-1., 1.]:
+			_gem(p + X * s * r * 1.26, X * r * .39, UP * r * .22, Z * r * .22, trim)
+	for j in tier:
+		for side: float in [-1., 1.]:
+			var direction := Vector3(side, .29 + j * .58, 0).normalized()
+			var tip := p + direction * r * (1.76 + .23 * j)
+			_gem(
+				tip,
+				direction * r * .8,
+				Vector3(-direction.y, direction.x, 0) * r * .17,
+				Z * .16 * r,
+				trim
+			)
+	if quality >= 4 or socketed:
+		_gem(p - UP * r * 1.46, X * r * .34, UP * r * .5, Z * r * .38, stone, 1.35)
+	for j in enhanced:
+		_gem(
+			p + UP * r * 1.34 + X * (j - (enhanced - 1) * .5) * r * .57,
+			X * r * .2,
+			UP * r * .29,
+			Z * r * .27,
+			LINEN,
+			1.16
+		)
+
+
+func _coronet(role: String) -> void:
+	var helm := role == "Tank"
+	var cap := role == "DPS" and metallic == 0. and not woven
+	var hood := (role == "DPS" and not cap) or (role == "Healer" and not woven)
+	var band := _section(Vector3.ZERO, X * .14, Z * .151)
+	var rim := _section(UP * .054, X * .145, Z * .159)
+	for i in band.size():
+		var a := TAU * i / band.size()
+		band[i].y += .023 * absf(sin(a))
+		rim[i].y += (.071 if plated else .038) * pow(maxf(cos(a), 0.), 6.)
+	_join(band, rim, shell, metallic)
+	if helm or cap or hood:
+		var crown := rim
+		var face := shell if helm else dye.darkened(.1)
+		for j in range(1, 7):
+			var t := j / 6.
+			var u := cos(t * 1.568)
+			var height := .125 if helm else .111 if cap else .162
+			var top := _section(
+				Vector3(0, .055 + height * sin(t * 1.568), -.025 * t), X * .153 * u, Z * .165 * u
+			)
+			_join(crown, top, face, metallic)
+			if helm:
+				_wand(crown[0], top[0], .009, trim)
+			crown = top
+	if cap:
+		for j in range(-4, 4):
+			var p := posmod(j, 18)
+			var q := posmod(j + 1, 18)
+			var a := band[p] * 1.28 + UP * .009
+			var b := band[q] * 1.28 + UP * .009
+			_quad(band[p], a, b, band[q], shell)
+			_wand(a, b, .004, trim)
+	if hood:
+		for i in range(3, 15):
+			var a := band[i]
+			var b := band[i + 1]
+			var left := a * 1.37 - UP * .219
+			var right := b * 1.37 - UP * .219
+			_quad(a, left, right, b, dye.darkened(.11))
+			_wand(left, right, .006, trim)
+
+	for i in rim.size():
+		_wand(band[i - 1], band[i], .006, trim)
+		_wand(rim[i - 1], rim[i], .005, trim)
+	for s: float in [-1., 1.]:
+		var root := Vector3(.122 * s, .027, .08)
+		if helm:
+			var plate := _section(root, Z * .056, X * .02)
+			_join(_section(root - UP * .098, Z * .023, X * .012), plate, shell, .24)
+		if (cap or hood) and s < 0.:
+			continue
+		for j in range(1 + mini(quality, 3)):
+			var up := Vector3(.048 * s, .067 + .023 * j, -.04 * j)
+			var base := root - Z * j * .018
+			var tint := trim if j % 2 else dye.lightened(.12)
+			_gem(base + up * .5, Vector3(.019 * s, 0, .008), up * .54, Z * .012, tint, .2)
+	_emblem(Vector3(0, .047, .165), .029)
+
+
+func _shoulder() -> void:
+	# Fitted upper arms replace the baked pauldrons completely.
+	var cuff := Vector3(.055, -.32, -.012)
+	var band := Vector3(.049, -.204, -.011)
+	var radius_cuff := .148 if woven else .089
+	var hem := _section(cuff, X * radius_cuff, Z * radius_cuff)
+	var elbow := _section(band, X * .093, Z * .095)
+	_join(hem, elbow, shell if woven else DARK)
+	_join(elbow, _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
+	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), trim, .21)
+	var radius := .214 if plated else .183 if metallic else .139 if woven else .155
+	var count := 4 if plated else 3 if metallic else 1 if woven else 2
+	for j in count:
+		var root := Vector3(.047 + j * .013, -.015 - j * .049, 0)
+		var w := radius - j * .014
+		var cut := _section(root, X * w, Z * w)
+		var lip := _section(root + UP * .014, X * (w + .003), Z * (w + .003))
+		_join(cut, lip, trim, .2)
+		_join(lip, _section(root + UP * .095, X * w * .84, Z * w * .84), shell, metallic)
+		if j == 0:
+			_join(
+				_section(root + UP * .095, X * w * .84, Z * w * .84),
+				_section(root + UP * .155, X * .028, Z * .028),
+				dye if woven else shell,
+				metallic
+			)
+			_wand(root + UP * .15, root + UP * .171, .033, trim, .21, .013)
+	for i in range(3 + mini(3, quality)):
+		var a := .21 * i + .1
+		var p := Vector3(.047 + radius * sin(a), .026, radius * cos(a))
+		_gem(p, X * .009, UP * .009, Z * .007, trim)
+	if woven or quality >= 2:
+		for i in range(2 + tier):
+			var p := Vector3(radius * .77, .054, -.09 + i * .046)
+			var end := Vector3(.106, .144 - i * .014, -.064)
+			_gem(
+				p + end * .5, Vector3(0, 0, .037), end * .56, X * .023, trim if i % 2 else dye, .21
+			)
+	_emblem(Vector3(.057, .038, radius), .034)
+
+
+func _cloak_point(t: float, h: float) -> Vector3:
+	var flutter := sin(t * PI * 5) * (.013 + .022 * h)
+	return Vector3(
+		t * (.248 + .125 * h),
+		-.047 - 1.068 * h - .065 * h * h * cos(PI * t),
+		-.073 - .217 * h + .05 * t * t + flutter
+	)
+
+
+func _cloak() -> void:
+	for i in 32:
+		var t := (i - 16.) / 16.
+		for j in 12:
+			var h := j / 12.
+			var stripe := (
+				i in [1, 30] or j == 10 or (tier >= 1 and i in [3, 28]) or (tier == 2 and j == 8)
+			)
+			var tone := trim if stripe else dye.lightened(.034 if i % 4 < 2 else 0.)
+			_quad(
+				_cloak_point(t, h),
+				_cloak_point(t + .0625, h),
+				_cloak_point(t + .0625, h + 1. / 12.),
+				_cloak_point(t, h + 1. / 12.),
+				tone,
+				-.1
+			)
+	for s: float in [-1., 1.]:
+		for i in 7:
+			var a := _cloak_point(s * .059 * i, .3 + i * .052) - Z * .05
+			var b := _cloak_point(s * .059 * (i + 1), .3 + (i + 1) * .052) - Z * .05
+			var c := _cloak_point(s * .059 * (i + 1), .3 - (i + 1) * .026) - Z * .05
+			var d := _cloak_point(s * .059 * i, .3 - i * .026) - Z * .05
+			_quad(a, b, c, d, trim if i % 2 else stone, -.1)
+	_gem(_cloak_point(0, .31) - Z * .05, X * .055, UP * .106, Z * .035, stone, 1.2)
+
+
+func _necklace() -> void:
+	for s: float in [-1., 1.]:
+		var prev := Vector3(.143 * s, 1.517, .156)
+		for j in range(1, 13):
+			var u := j / 12.
+			var p := Vector3(
+				.143 * s * (1 - u),
+				1.517 - .196 * (1 - pow(1. - u, 1.61)),
+				.156 + .075 * sin(u * 1.55)
+			)
+			_wand(prev, p, .005, trim)
+			if j % 2 == 0:
+				_gem(p, X * .009, UP * .013, Z * .008, trim)
+			prev = p
+	_emblem(Vector3(0, 1.294, .241), .047)
+
+
+func _glove() -> void:
+	var palm := Vector3(.032, -.316, .13)
+	var narrow := _section(palm + UP * .063 - Z * .028, X * .083, Z * .083)
+	var broad := _section(palm - UP * .016, X * .068, Z * .08)
+	_join(narrow, broad, shell, metallic)
+	_join(narrow, _section(palm + UP * .074 - Z * .033, X * .082, Z * .081), trim, .2)
+	for i in 4:
+		var finger := palm + Vector3(.02, -.014, .045 - i * .028)
+		_wand(finger, finger + Vector3(-.015, -.04, .009), .019, shell, metallic, .016)
+		_gem(finger + X * .019, X * .009, UP * .012, Z * .012, trim)
+	_emblem(palm + Vector3(.013, .027, .073), .016)
+
+
+func _ring() -> void:
+	var p := Vector3(.049, -.342, .156)
+	_wand(p, p - UP * .018, .024, trim, .22, .024)
+	_emblem(p + Vector3(.03, -.009, .024), .014)
+
+
+func _sash() -> void:
+	var low := _section(UP * .967, X * .222, Z * .185)
+	var high := _section(UP * 1.082, X * .219, Z * .177)
+	_join(low, high, shell, metallic)
+	for i in 18:
+		_wand(low[i - 1], low[i], .007, trim)
+		_wand(high[i - 1], high[i], .007, trim)
+		if i % 2 == 0:
+			_wand(low[i], high[i], .009, trim)
+	_emblem(Vector3(0, 1.024, .196), .053)
+	var a := Vector3(.164, .898, .134)
+	_join(_section(a, X * .071, Z * .05), _section(a + UP * .127, X * .076, Z * .057), HIDE)
+	_join(
+		_section(a + UP * .085, X * .081, Z * .062),
+		_section(a + UP * .146, X * .073, Z * .056),
+		shell
+	)
+	_wand(a + Z * .06 + UP * .07, a + Z * .06 + UP * .094, .014, trim)
+
+
+func _cuisse() -> void:
+	var rim := _section(Vector3(.0, -.409, .017), X * .083, Z * .089)
+	_join(rim, _section(Vector3(.0, -.15, 0), X * .103, Z * .107), shell, metallic)
+	_join(
+		_section(Vector3(.0, -.15, 0), X * .103, Z * .107),
+		_section(Vector3.ZERO, X * .105, Z * .11),
+		DARK
+	)
+	var n := 4 if plated else 3 if metallic else 2
+	for i in n:
+		var p := Vector3(.011, -.31 + .142 * i / n, .008)
+		var ring_points := _section(p, X * .11, Z * .116)
+		_join(ring_points, _section(p + UP * .087, X * .103, Z * .105), shell, metallic)
+		_join(ring_points, _section(p + UP * .011, X * .114, Z * .12), trim, .23)
+	_emblem(Vector3(.018, -.274, .133), .024)
+
+
+func _panels() -> void:
+	for s: float in [-1., 1.]:
+		for j in 10:
+			var a := j * .1
+			var b := (j + 1) * .1
+			_quad(
+				_panel(s, a, 0.),
+				_panel(s, a, 1.),
+				_panel(s, b, 1.),
+				_panel(s, b, 0.),
+				trim if j in [0, 8] else shell,
+				metallic
+			)
+		_emblem(_panel(s, .68, .5) + Z * .012, .031)
+
+
+func _panel(side: float, t: float, u: float) -> Vector3:
+	var a := side * (.27 + .48 * u + .22 * t)
+	return Vector3(
+		(.215 + .122 * t) * sin(a),
+		.977 - .654 * t - .03 * sin(u * PI),
+		(.168 + .067 * t) * cos(a) + .022
+	)
+
+
+func _greave() -> void:
+	var bottom := Vector3(0, -.368, 0)
+	var top := Vector3(0, -.058, 0)
+	_join(_section(bottom, X * .081, Z * .084), _section(top, X * .103, Z * .109), shell, metallic)
+	for i in range(4):
+		var p := bottom.lerp(top, .06 + i * .301)
+		var w := .088 + .008 * i
+		_join(_section(p, X * w, Z * w), _section(p + UP * .016, X * w, Z * w), trim, .21)
+	_gem(Vector3(0, -.017, .108), X * .09, UP * .102, Z * .054, shell, metallic)
+	_emblem(Vector3(0, -.015, .165), .027)
+
+
+func _shoe() -> void:
+	var p := Vector3(0, -.027, .105)
+	var lower := _section(p - UP * .033, X * .087, Z * .116)
+	var upper := _section(p + UP * .017, X * .079, Z * .106)
+	_join(lower, upper, shell, metallic)
+	_join(upper, _section(p + UP * .053 - Z * .043, X * .061, Z * .069), shell, metallic)
+	_join(lower, _section(p - UP * .018, X * .09, Z * .119), trim, .2)
+	_emblem(p + Z * .116, .021)
+
+
+func _fin(tip: bool) -> void:
+	for j in 3:
+		var r := .067 if tip else .191 - .021 * j
+		var at := Vector3(0, 0, -.056 * j) if tip else Vector3(0, -.08 - .092 * j, -.022 - .014 * j)
+		var v := Z if tip else UP
+		var u := UP if tip else Z
+		_join(
+			_section(at, X * r, u * r * .9),
+			_section(at - v * .033, X * r, u * r * .9),
+			trim if j == 1 else shell,
+			metallic
+		)
+		_emblem(at + u * r * .94, .019 if tip else .032)
+
+
+func _shield() -> void:
+	var shape := [
+		Vector2(0, .36),
+		Vector2(.233, .216),
+		Vector2(.207, -.09),
+		Vector2(.128, -.25),
+		Vector2(0, -.366),
+		Vector2(-.128, -.25),
+		Vector2(-.207, -.09),
+		Vector2(-.233, .216)
+	]
+	for i in shape.size():
+		var a: Vector3 = Vector3(shape[i - 1].x, shape[i - 1].y, 0)
+		var b: Vector3 = Vector3(shape[i].x, shape[i].y, 0)
+		_triangle(a, b, Z * .086, dye.lightened(.06 if i % 2 else 0.), .24)
+		_wand(a, b, .018, trim)
+		_wand(a * .895 + Z * .012, b * .895 + Z * .012, .006, LINEN)
+		_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
+	_emblem(Z * .113, .074)
+	_wand(-Z * .17, Z * .01, .029, HIDE, .0)
+
+
+func _grimoire() -> void:
+	for z: float in [-.043, .043]:
+		var center := Z * z
+		_quad(
+			center - X * .123 - UP * .172,
+			center + X * .123 - UP * .172,
+			center + X * .123 + UP * .172,
+			center - X * .123 + UP * .172,
+			dye
+		)
+		for s: float in [-1., 1.]:
+			_wand(center + X * .121 * s - UP * .17, center + X * .121 * s + UP * .17, .009, trim)
+			_wand(center + UP * .17 * s - X * .12, center + UP * .17 * s + X * .12, .009, trim)
+	_quad(
+		Vector3(.113, -.16, -.043),
+		Vector3(.113, .16, -.043),
+		Vector3(.113, .16, .043),
+		Vector3(.113, -.16, .043),
+		LINEN
+	)
+	for s: float in [-1., 1.]:
+		_quad(
+			Vector3(-.112, s * .16, -.043),
+			Vector3(.113, s * .16, -.043),
+			Vector3(.113, s * .16, .043),
+			Vector3(-.112, s * .16, .043),
+			LINEN
+		)
+	_wand(-X * .108 - UP * .163, -X * .108 + UP * .163, .048, HIDE, .0)
+	for i in 6:
+		var d := X * sin(TAU * i / 6.) + UP * cos(TAU * i / 6.)
+		_wand(Z * .053, Z * .053 + d * .094, .009, trim, .23, .003)
+	_emblem(Z * .059, .042)
+
+
+func _focus() -> void:
+	_wand(-UP * .13, UP * .058, .021, HIDE, .0, .024)
+	for i in 6:
+		var radial := X * sin(TAU * i / 6.) + Z * cos(TAU * i / 6.)
+		var p := UP * .154 + radial * .12
+		_wand(UP * .052, p, .009, trim)
+		_wand(p, UP * .281, .009, trim, .004)
+	_gem(UP * .157, X * .083, UP * .102, Z * .075, stone, 1.28)
+	_emblem(UP * .026 + Z * .027, .019)

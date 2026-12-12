@@ -1,0 +1,78 @@
+extends CanvasLayer
+## Navigation, typography and common controls for the expedition menus.
+const KEPT := "Keeps worn gear, rarest tiers and the best spare per role, slot and material."
+const GOLD := Color("f3ce87")
+const PAPER := Color("eee5d0")
+const MUTED := Color("b7c4cb")
+const BRASS := Color("94693b")
+const DEEP := Color("101821")
+const PAGES := {
+	"bag": "Satchel",
+	"equipment": "Equipment",
+	"party": "Party",
+	"roster": "Roster",
+	"craft": "Crafting",
+	"garden": "Garden",
+	"shop": "Trade",
+	"quests": "Journal"
+}
+const HUD := preload("res://field_hud.gd")
+const ART := HUD.ART
+const RARITY := HUD.RARITY
+const LAND := {
+	"confluence": preload("res://icons/confluence_land.svg"),
+	"alden": preload("res://icons/alden_land.svg"),
+	"rook": preload("res://icons/rook_land.svg"),
+	"mira": preload("res://icons/mira_land.svg"),
+	"brin": preload("res://icons/brin_land.svg"),
+	"kest": preload("res://icons/kest_land.svg"),
+	"fenn": preload("res://icons/fenn_land.svg"),
+	"vara": preload("res://icons/vara_land.svg"),
+	"oren": preload("res://icons/oren_land.svg"),
+	"sol": preload("res://icons/sol_land.svg"),
+}
+const CREST := preload("res://icons/scroll.svg")
+const GUIDE := preload("res://power_guide.gd")
+const FILTERS := {
+	"party": ["Heroes", "Powers"],
+	"roster": ["Hero stories", "Contracts", "Mastery"],
+	"bag": ["All", "Gear", "Goods", "Worn"],
+	"craft": ["Recipes", "At station", "Professions"],
+	"garden": ["Seeds", "Crops"],
+	"shop": ["Buy", "Sell", "Surplus"],
+	"quests": ["All", "Open", "Complete", "Expedition"]
+}
+var highlight := StyleBoxFlat.new()
+var resting := StyleBoxFlat.new()
+
+
+func _plate(bg: Color, edge: Color, radius := 6) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = edge
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	return style
+
+
+func _button(b: Button, caption: String, callback: Callable) -> void:
+	b.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	b.text = caption
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_color_override("font_color", PAPER)
+	b.add_theme_color_override("font_disabled_color", MUTED)
+	b.add_theme_stylebox_override("normal", resting)
+	b.add_theme_stylebox_override("hover", _plate(Color("293e4a"), GOLD))
+	b.add_theme_stylebox_override("pressed", _plate(Color("102633"), GOLD))
+	b.add_theme_stylebox_override("disabled", _plate(Color("151c25"), Color("4a4e52")))
+	b.pressed.connect(callback)
+
+
+func _label(l: Label, pt: int, tint: Color) -> void:
+	l.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
+	l.add_theme_font_size_override("font_size", pt)
+	l.add_theme_color_override("font_color", tint)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -61,6 +61,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)
+		preload("res://lineage_style.gd").new().sculpt(rig, kind, info.get("appearance", ""))
 		set_headwear(info.get("headwear", ""))
 	body = rig.find_child("Beast", true, false)
 	phase = float(hash(actor_id) % 777)

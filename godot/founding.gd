@@ -13,7 +13,16 @@ var panel := Control.new()
 var backdrop := ColorRect.new()
 var figures := SubViewport.new()
 var starting_level: int
+var palette: Array = []
+var appearance := [0, 0, 0, 0, 0, 0]
+var editing := false
+var edit_button: Button
+var zoom_button: Button
+var adjustments: Array[Button] = []
+var height := 3.19
+var zoom := 1.0
 var preview := TextureRect.new()
+var crop := Control.new()
 var camera := Camera3D.new()
 var actor: Node3D
 var portrait := false
@@ -62,13 +71,22 @@ func _ready() -> void:
 		heroes.append(_button(_choose.bind(i)))
 	for i in 3:
 		classes.append(_button(_specialize.bind(i)))
-	_build_stage()
-	panel.add_child(preview)
+	preload("res://hero_stage.gd").setup(self, figures, camera)
+	panel.add_child(crop)
+	crop.clip_contents = true
+	crop.add_child(preview)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.texture = figures.get_texture()
 	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	preview.gui_input.connect(_rotate)
-	preview.tooltip_text = "Drag to turn"
+	preview.tooltip_text = "Drag to turn, scroll to zoom"
+	edit_button = _button(_toggle_style)
+	zoom_button = _button(_toggle_zoom)
+	for i in 6:
+		for step in [-1, 1]:
+			var b := _button(_adjust.bind(i, step))
+			b.hide()
+			adjustments.append(b)
 	_build_name()
 	style_buttons.append(_button(_cycle.bind(-1)))
 	style_buttons.append(_button(_cycle.bind(1)))
@@ -92,57 +110,54 @@ func _button(action: Callable) -> Button:
 	return b
 
 
-func _build_stage() -> void:
-	figures.transparent_bg = true
-	figures.own_world_3d = true
-	figures.size = Vector2i(640, 640)
-	figures.msaa_3d = Viewport.MSAA_2X
-	figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(figures)
-	figures.add_child(camera)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.current = true
-	var light_env := Environment.new()
-	light_env.background_mode = Environment.BG_COLOR
-	light_env.background_color = Color.TRANSPARENT
-	light_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	light_env.ambient_light_color = Color("e1ebff")
-	light_env.ambient_light_energy = 0.55
-	camera.environment = light_env
-	for i in 3:
-		var light := DirectionalLight3D.new()
-		light.light_color = [Color("ffe6c5"), Color("90dfff"), Color("ffa460")][i]
-		light.light_energy = [1.78, 1.33, 0.48][i]
-		light.rotation_degrees = [Vector3(-37, -31, 0), Vector3(-22, 142, 0), Vector3(-18, 61, 0)][i]
-		figures.add_child(light)
-	for i in 4:
-		var disk := MeshInstance3D.new()
-		var stone := CylinderMesh.new()
-		stone.radial_segments = 24
-		stone.top_radius = 1.14 - i * 0.042
-		stone.bottom_radius = stone.top_radius + 0.015
-		stone.height = 0.07 if i % 2 == 1 else 0.02
-		var dye := StandardMaterial3D.new()
-		dye.albedo_color = Color("243647") if i % 2 == 1 else Color("e6aa56")
-		dye.metallic = 0.47
-		stone.material = dye
-		disk.mesh = stone
-		disk.position.y = [-0.173, -0.128, -0.083, -0.038][i]
-		figures.add_child(disk)
-	for size in [0.79, 0.951]:
-		var ring := MeshInstance3D.new()
-		var hoop := TorusMesh.new()
-		hoop.inner_radius = size - 0.009
-		hoop.outer_radius = size + 0.009
-		var gold := StandardMaterial3D.new()
-		gold.albedo_color = GOLD
-		gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		hoop.material = gold
-		ring.mesh = hoop
-		figures.add_child(ring)
+func _code() -> String:
+	var result := ""
+	for n in appearance:
+		result += str(n)
+	return result
+
+
+func _adjust(i: int, step: int) -> void:
+	appearance[i] = posmod(appearance[i] + step, palette[i].choices.size())
+	var previous := index
+	var old_turn := turn
+	index = -1
+	_choose(previous)
+	turn = old_turn
+	actor.rotation.y = turn
+	_zoom(1.0 if i == 0 else 2.4)
+
+
+func _toggle_style() -> void:
+	editing = not editing
+	for b in heroes:
+		b.visible = not editing
+	for b in adjustments:
+		b.visible = editing
+	_zoom(2.4 if editing else 1.0)
+
+
+func _toggle_zoom() -> void:
+	_zoom(2.4 if zoom < 1.4 else 1.0)
+
+
+func _zoom(value: float) -> void:
+	zoom = clampf(value, 1., 3.3)
+	var center := height * lerpf(.295, .531, smoothstep(1., 2.7, zoom))
+	camera.size = height / zoom
+	camera.position = Vector3(0, center + 1.22, 7)
+	camera.look_at(Vector3(0, center, 0))
+	panel.queue_redraw()
 
 
 func _rotate(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		_zoom(zoom * event.factor)
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom(zoom + .22)
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom(zoom - .22)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
 	if event is InputEventMouseMotion and drag:
@@ -167,6 +182,7 @@ func refresh(data: Dictionary) -> void:
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if index < 0:
 		starting_level = data.level
+		palette = data.customization
 		headwear.append_array(data.get("headwear", []))
 		roster = data.roster
 		_choose(0)
@@ -181,20 +197,18 @@ func _choose(i: int) -> void:
 		actor.queue_free()
 	actor = ACTOR.new()
 	figures.add_child(actor)
-	actor.spawn({"id": h.id, "hero_id": h.id, "x": 0, "z": 0}, false)
+	actor.spawn({"id": h.id, "hero_id": h.id, "appearance": _code(), "x": 0, "z": 0}, false)
 	actor.set_headwear(headwear[accessory].id)
 	actor.ring.hide()
 	actor.badge.hide()
 	turn = 0.55 if h.id == "fenn" else 0.19
 	actor.rotation.y = -0.22
-	var height: float = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
-	camera.size = height
-	camera.position = Vector3(0, 0.295 * height + 1.22, 7)
-	camera.look_at(Vector3(0, 0.295 * height, 0))
+	height = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(h.id, 3.19)
+	_zoom(zoom)
 	nickname.placeholder_text = h.name
 	panorama = load("res://icons/%s_land.svg" % h.id)
 	for j in heroes.size():
-		heroes[j].visible = j < roster.size()
+		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
 			heroes[j].tooltip_text = roster[j].ancestry
 	for j in classes.size():
@@ -229,7 +243,9 @@ func _enter() -> void:
 	_ready_after = Time.get_ticks_msec() + 1600
 	panel.queue_redraw()
 	var word := nickname.text.strip_edges()
-	ordered.emit("create:%s:%s:%s:%s" % [h.id, h.classes[path].id, word, headwear[accessory].id])
+	ordered.emit(
+		"create:%s:%s:%s:%s:%s" % [h.id, h.classes[path].id, word, headwear[accessory].id, _code()]
+	)
 
 
 func _build_name() -> void:
@@ -264,8 +280,18 @@ func _layout() -> void:
 	panel.size = canvas
 	panel.position = (screen - canvas * panel.scale) / 2
 	card = Rect2(386 if portrait else 424, 99, 432, 432)
-	preview.position = card.position
+	crop.position = card.position
+	crop.size = card.size - Vector2(0,36)
 	preview.size = card.size
+	edit_button.position = Vector2(20 if portrait else 47, 87)
+	edit_button.size = Vector2(332, 46)
+	zoom_button.position = card.position + Vector2(376, 8)
+	zoom_button.size = Vector2(46, 43)
+	for i in adjustments.size():
+		adjustments[i].size = Vector2(46, 52)
+		adjustments[i].position = Vector2(
+			edit_button.position.x + (i % 2) * 286, 165 + floori(i / 2.) * 81
+		)
 	nickname.position = Vector2(card.get_center().x - 166, 571)
 	nickname.size = Vector2(332, 50)
 	for i in 2:
@@ -349,15 +375,38 @@ func _draw_screen() -> void:
 	_rule(w * 0.5 + 116, 29, w * 0.5 - 140)
 	_text("K I T H L A N D S", 0, 36, w, 18, GOLD, true)
 	_text("Choose your hero", 0, 76, w, 33, MILK, true)
-	_draw_gallery(h)
+	var tab := _plate(edit_button, editing)
+	_text(
+		"Back to ancestries" if editing else "Customize appearance",
+		tab.position.x,
+		tab.position.y + 30,
+		332,
+		18,
+		GOLD,
+		true
+	)
+	if editing:
+		_draw_style()
+	else:
+		_draw_gallery(h)
 	_draw_world(h)
 	_draw_classes(h, c)
 	_rule(24, panel.size.y - 22, w - 48)
 
 
+func _draw_style() -> void:
+	for i in palette.size():
+		var row := adjustments[2 * i].position
+		_text(palette[i].label, row.x, row.y + 13, 332, 16, DIM)
+		_text(palette[i].choices[appearance[i]], row.x, row.y + 42, 332, 19, MILK, true)
+		for j in 2:
+			var rect := _plate(adjustments[i * 2 + j], false)
+			_text("‹" if j == 0 else "›", rect.position.x, row.y + 35, 46, 27, GOLD, true)
+	_text("Drag to turn   ·   Scroll to zoom", edit_button.position.x, 677, 332, 16, DIM)
+
+
 func _draw_gallery(h: Dictionary) -> void:
 	var x := heroes[0].position.x
-	_text("A N C E S T R Y", x, 123, 332, 16, GOLD, true)
 	for i in roster.size():
 		var b := heroes[i]
 		var info: Dictionary = roster[i]
@@ -400,6 +449,16 @@ func _draw_world(h: Dictionary) -> void:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
+	var zoom_rect := _plate(zoom_button, false)
+	_text(
+		"−" if zoom >= 1.4 else "+",
+		zoom_rect.position.x,
+		zoom_rect.position.y + 30,
+		zoom_rect.size.x,
+		24,
+		GOLD,
+		true
+	)
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 36, 430, 35), Color("0a121ef5"))
 	_text(

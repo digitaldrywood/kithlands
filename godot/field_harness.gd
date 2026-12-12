@@ -1,0 +1,161 @@
+extends RefCounted
+## Fit independent gear to the imported character anchors. Keep the original
+## limb meshes for swaps, while the skeleton retains control of every pivot.
+const SMITH := preload("res://field_ornaments.gd")
+const HEAD := preload("res://headwear.gd")
+const ONE := Vector3.ONE
+const LIMIT := 192
+
+static var _library := {}
+var _paint: Material
+var _root: MeshInstance3D
+var _ordinary := {}
+var _sleeves: Array[MeshInstance3D] = []
+var _anchors: Array[Dictionary] = []
+var _left: MeshInstance3D
+var _head: MeshInstance3D
+var _coat: Vector3
+var _helmet := false
+var _under_helm := false
+
+
+func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) -> void:
+	_root = root
+	_paint = paint
+	_coat = root.get_node("Coat").scale
+	var mantle: MeshInstance3D = root.get_node("Mantle")
+	_ordinary[mantle] = mantle.mesh
+	var cape := _mount(mantle, "cloak", _coat)
+	if root.has_node("Tail"):
+		cape.scale.y *= .64
+	var head: MeshInstance3D = root.get_node("Cowl")
+	_head = head
+	var kind := root.get_parent().scene_file_path.get_file().get_basename()
+	var fit: Vector3 = HEAD.FIT.get(kind, HEAD.FIT.hero)
+	var brow := _mount(head, "head", Vector3(fit.y / .12, minf(1.29, fit.y / .12), fit.z / .12))
+	brow.position = Vector3.UP * fit.x
+	_mount(root, "neck", _coat)
+	_mount(root, "body", _coat)
+	_mount(root, "waist", _coat)
+	_mount(charm, "charm")
+	_mount(hand, "main_hand")
+	_mount(root, "legs", _coat, "apron")
+	if root.has_node("Tail"):
+		_mount(root.get_node("Tail"), "legs", ONE, "tail")
+		_mount(root.get_node("Tail/Fluke"), "feet", ONE, "fluke")
+	for side in ["L", "R"]:
+		var sign_x := 1. if side == "R" else -1.
+		var flip := Vector3(sign_x, 1, 1)
+		var arm: MeshInstance3D = root.get_node("Glove" + side)
+		var wrist: MeshInstance3D = arm.get_node("Wrist" + side)
+		var sleeve: MeshInstance3D = arm.get_node("Right" if side == "R" else "Left")
+		_sleeves.append(sleeve)
+		_mount(arm, "shoulders", flip * sleeve.scale)
+		_mount(wrist, "hands", flip)
+		_mount(wrist, "wrists", flip)
+		_mount(wrist, "ring_1" if side == "L" else "ring_2", flip)
+		if side == "L":
+			_left = _mount(wrist, "off_hand")
+		if not root.has_node("Tail"):
+			_fit_boot(side)
+
+
+func _fit_boot(side: String) -> void:
+	var thigh: MeshInstance3D = _root.get_node("Thigh" + side)
+	_ordinary[thigh] = thigh.mesh
+	var width := clampf(absf(thigh.position.x) / .114, .87, 1.13)
+	_mount(thigh, "legs", Vector3(width, 1, width))
+	var skeleton: Skeleton3D
+	# The original boots are hidden after skinning. Use the active shin and
+	# sole bones so the greave and toe move independently, even at foot plant.
+	for n in _root.get_parent().get_children():
+		if n is Skeleton3D:
+			skeleton = n
+			break
+	if not skeleton:
+		return
+	for prefix in ["Boot", "Sole"]:
+		var link := BoneAttachment3D.new()
+		link.name = "Dress" + prefix + side
+		skeleton.add_child(link)
+		link.bone_idx = skeleton.find_bone(prefix + side)
+		var shin: bool = prefix == "Boot"
+		_mount(link, "feet", Vector3(width, 1., width), "feet" if shin else "slipper")
+
+
+func _mount(pivot: Node3D, slot: String, fit := ONE, part := "") -> MeshInstance3D:
+	var pin := MeshInstance3D.new()
+	pin.name = "Fitted" + slot.capitalize().replace(" ", "")
+	pin.scale = fit
+	pin.material_override = _paint
+	pin.visible = false
+	pivot.add_child(pin)
+	_anchors.append({"part": part if part else slot, "slot": slot, "node": pin})
+	return pin
+
+
+func _cover(found: bool) -> void:
+	var ornament := _head.get_node_or_null("Headwear")
+	if ornament and found != _helmet:
+		if found:
+			_under_helm = ornament.visible
+			ornament.hide()
+		else:
+			ornament.visible = _under_helm
+	_helmet = found
+
+
+func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, accent: Color) -> void:
+	_cover(items.has("head"))
+	var robed := armor == "Cloth"
+	for sleeve in _sleeves:
+		sleeve.visible = not items.has("shoulders")
+	for pivot in _ordinary:
+		if pivot.name == "Mantle":
+			pivot.mesh = null if items.has("cloak") else _ordinary[pivot]
+			pivot.visible = items.has("cloak") or armor in ["", "Plate", "Mail"]
+		else:
+			pivot.mesh = null if items.has("legs") and not robed else _ordinary[pivot]
+	_left.position = Vector3(-.024, -.323, .132)
+	_left.rotation = Vector3(.4, .0, -.2)
+	if role == "Tank":
+		_left.position += Vector3(-.098, .043, .15)
+		_left.rotation = Vector3(.22, -.63, .04)
+	elif role == "Healer":
+		_left.position += Vector3(-.049, .012, .081)
+		_left.rotation = Vector3(.26, -.24, .26)
+	for anchor in _anchors:
+		var pin: MeshInstance3D = anchor.node
+		var item: Dictionary = items.get(anchor.slot, {})
+		pin.visible = false
+		if item.is_empty():
+			pin.mesh = null
+			continue
+		if (
+			(anchor.part == "apron" and (not robed or _root.has_node("Tail")))
+			or (robed and anchor.part in ["legs", "feet"])
+		):
+			continue
+		var rarity := maxi(0, tints.keys().find(item.rarity))
+		var key := [
+			anchor.part,
+			role,
+			item.get("armor_type", ""),
+			rarity,
+			SMITH.level_tier(item),
+			item.get("upgrade", 0),
+			item.get("gem", ""),
+			item.get("enchant", "")
+		]
+		if not _library.has(key):
+			if _library.size() >= LIMIT:
+				_library.erase(_library.keys()[0])
+			_library[key] = SMITH.new().build(
+				anchor.part, item, rarity, Color(tints.get(item.rarity, tints.common)), accent
+			)
+		pin.mesh = _library[key]
+		pin.visible = true
+
+
+func animate(working: bool) -> void:
+	_left.visible = _left.mesh != null and not working

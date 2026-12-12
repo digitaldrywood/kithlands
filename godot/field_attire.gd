@@ -77,6 +77,7 @@ func setup(rig: Node3D) -> void:
 	_costume.bind(_body)
 	add_child(relics)
 	relics.setup(_body)
+	relics.harness.attach(_body, _paint, relics.hand, relics.charm)
 
 
 func _mount(pivot: Node3D, label: String) -> MeshInstance3D:
@@ -96,23 +97,32 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		_title = title
 		casting = role == "Healer" or title == "Ember Mage"
 		_crest.visible = _insignia(title)
+	var equipment: Dictionary = {}
 	var equipped: Dictionary = {}
 	# Starter clothing is cosmetic. Real inventory slots override it independently.
 	if starter.get("starter_prop", "") != "":
 		equipped = {"body": "common", "armor": starter.starter_armor, "prop": starter.starter_prop}
+	var wearer: String = starter.get("hero_id", "")
 	for item in inventory:
+		var owner: String = item.get("owner_id", "")
+		# The fitting room also previews unassigned items without changing ownership.
+		if wearer and owner and wearer != owner:
+			continue
 		if item.get("equipped", false) and item.role == role:
+			equipment[item.slot] = item
 			equipped[item.slot] = item.rarity
 			if item.slot == "wrists":
 				equipped.wrist_material = item.armor_type
 			if item.slot == "body":
 				equipped.armor = item.get("armor_type", "")
+	equipped.details = equipment
 	if _worn == equipped and _role == role:
 		return
 	relics.fit(equipped, role)
 	var armor: String = equipped.get("armor", "")
 	if armor != _armor:
 		_costume.dress(armor, _slim)
+	relics.harness.fit(equipment, armor, role, TINT, Color(INLAY.get(role, INLAY.Tank)))
 	var rarity: String = equipped.get("wrists", "")
 	_grade = maxi(0, TINT.keys().find(rarity))
 	_dye = Color(TINT.get(rarity, TINT.common))

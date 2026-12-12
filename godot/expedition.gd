@@ -185,6 +185,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				show_bag("party")
 			KEY_K:
 				show_bag("craft")
+			KEY_I:
+				show_bag("equipment")
 			KEY_B:
 				show_bag()
 			KEY_L:

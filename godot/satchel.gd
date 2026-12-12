@@ -1,51 +1,13 @@
-extends CanvasLayer
+extends "res://satchel_theme.gd"
 
 ## The server supplies inventory IDs, costs, quest options and craft eligibility.
 ## Reuse row controls across simulation ticks so scrolling and presses survive refresh.
 signal ordered(id: String)
 signal closed
 
-const KEPT := "Keeps worn gear, rarest tiers and the best spare per role, slot and material."
-const GOLD := Color("f3ce87")
-const PAPER := Color("eee5d0")
-const MUTED := Color("b7c4cb")
-const BRASS := Color("94693b")
-const DEEP := Color("101821")
-const PAGES := {
-	"bag": "Satchel",
-	"party": "Party",
-	"roster": "Roster",
-	"craft": "Crafting",
-	"garden": "Garden",
-	"shop": "Trade",
-	"quests": "Journal"
-}
-const HUD := preload("res://field_hud.gd")
-const ART := HUD.ART
-const RARITY := HUD.RARITY
-const LAND := {
-	"confluence": preload("res://icons/confluence_land.svg"),
-	"alden": preload("res://icons/alden_land.svg"),
-	"rook": preload("res://icons/rook_land.svg"),
-	"mira": preload("res://icons/mira_land.svg"),
-	"brin": preload("res://icons/brin_land.svg"),
-	"kest": preload("res://icons/kest_land.svg"),
-	"fenn": preload("res://icons/fenn_land.svg"),
-	"vara": preload("res://icons/vara_land.svg"),
-	"oren": preload("res://icons/oren_land.svg"),
-	"sol": preload("res://icons/sol_land.svg"),
-}
-const CREST := preload("res://icons/scroll.svg")
-const GUIDE := preload("res://power_guide.gd")
-const FILTERS := {
-	"party": ["Heroes", "Powers"],
-	"roster": ["Hero stories", "Contracts", "Mastery"],
-	"bag": ["All", "Gear", "Goods", "Worn"],
-	"craft": ["Recipes", "At station", "Professions"],
-	"garden": ["Seeds", "Crops"],
-	"shop": ["Buy", "Sell", "Surplus"],
-	"quests": ["All", "Open", "Complete", "Expedition"]
-}
+var equipment := preload("res://equipment.gd").new()
+var sort_mode := Button.new()
+var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var site_names: Dictionary = {}
@@ -77,40 +39,6 @@ var secondary := Button.new()
 var secondary_id := ""
 var rows: Dictionary = {}
 var items: Dictionary = {}
-var highlight := StyleBoxFlat.new()
-var resting := StyleBoxFlat.new()
-
-
-func _plate(bg: Color, edge: Color, radius := 6) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = edge
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	return style
-
-
-func _button(b: Button, caption: String, callback: Callable) -> void:
-	b.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
-	b.text = caption
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", 17)
-	b.add_theme_color_override("font_color", PAPER)
-	b.add_theme_color_override("font_disabled_color", MUTED)
-	b.add_theme_stylebox_override("normal", resting)
-	b.add_theme_stylebox_override("hover", _plate(Color("293e4a"), GOLD))
-	b.add_theme_stylebox_override("pressed", _plate(Color("102633"), GOLD))
-	b.add_theme_stylebox_override("disabled", _plate(Color("151c25"), Color("4a4e52")))
-	b.pressed.connect(callback)
-
-
-func _label(l: Label, pt: int, tint: Color) -> void:
-	l.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
-	l.add_theme_font_size_override("font_size", pt)
-	l.add_theme_color_override("font_color", tint)
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _ready() -> void:
@@ -134,6 +62,12 @@ func _ready() -> void:
 	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for control in [ornament, title, coins, close_button, tabs, filters, scroll, details, notice]:
 		frame.add_child(control)
+	frame.add_child(equipment)
+	equipment.hide()
+	equipment.ordered.connect(ordered.emit)
+	equipment.browse.connect(show_page)
+	frame.add_child(sort_mode)
+	_button(sort_mode, "Sort by arrival", _sort)
 	_label(title, 25, GOLD)
 	_label(coins, 19, GOLD)
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -185,6 +119,11 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id == "inspect" and items.has(selection):
+		var record: Dictionary = items[selection]
+		show_page("equipment")
+		equipment.open_item(record)
+		return
 	if id == "review":
 		review_ids = ",".join(_array("surplus"))
 		review_gold = _sale_total()
@@ -247,10 +186,25 @@ func _layout() -> void:
 	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
 	var w := minf(992, viewport.x / frame.scale.x - 28)
 	var h := minf(1120 if tall else 646, viewport.y / frame.scale.y - 30)
+	var paper := page == "equipment"
+	if paper:
+		w = 720 if tall else 1172
+		h = 1320 if tall else 684
+		frame.scale = Vector2.ONE * minf((viewport.x - 28) / w, (viewport.y - 30) / h)
+		_place(equipment, 20, 125, w - 40, h - 175)
+		equipment.fit(tall)
+	for tab in tabs.get_children():
+		tab.add_theme_font_size_override("font_size", 14 if tall else 17)
+	equipment.visible = paper
+	filters.visible = not paper
+	scroll.visible = not paper
+	details.visible = not paper
+	sort_mode.visible = page == "bag"
+	_place(sort_mode, w - 404, 13, 160, 40)
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
-	_place(title, 75, 12, w - 300, 43)
+	_place(title, 75, 12, w - (490 if sort_mode.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
@@ -354,6 +308,21 @@ func _journal() -> Array:
 	return _array("quests")
 
 
+func _sort() -> void:
+	sort_order = (sort_order + 1) % 4
+	sort_mode.text = ["Sort by arrival", "Sort by name", "Sort by rarity", "Sort by value"][sort_order]
+	scroll.scroll_vertical = 0
+	_update()
+
+
+func _before(a: Dictionary, b: Dictionary) -> bool:
+	if sort_order == 2 and a.rarity != b.rarity:
+		return RARITY.keys().find(a.rarity) > RARITY.keys().find(b.rarity)
+	if sort_order == 3 and a.value != b.value:
+		return a.value > b.value
+	return a.name.naturalnocasecmp_to(b.name) < 0
+
+
 func _source() -> Array:
 	if page == "party" and category == 1:
 		return _array("skills")
@@ -367,7 +336,11 @@ func _source() -> Array:
 		"shop":
 			return _array("shop" if category == 0 else "inventory")
 	var key := "contracts" if page == "roster" and category == 1 else page
-	return _array("inventory" if key == "bag" else key)
+	var records := _array("inventory" if key == "bag" else key)
+	if page == "bag" and sort_order:
+		records = records.duplicate()
+		records.sort_custom(_before)
+	return records
 
 
 func _include(record: Dictionary) -> bool:
@@ -380,7 +353,11 @@ func _include(record: Dictionary) -> bool:
 					return record.equipped
 		"shop":
 			if category != 0:
-				return not record.equipped and (category == 1 or record.id in _array("surplus"))
+				return (
+					not record.get("owner_id")
+					and not record.equipped
+					and (category == 1 or record.id in _array("surplus"))
+				)
 		"quests":
 			if category in [1, 2]:
 				return record.done == (category == 2)
@@ -441,6 +418,9 @@ func _update() -> void:
 	coins.text = "%d gold" % state.gold
 	notice.text = state.message
 	notice.tooltip_text = notice.text
+	if page == "equipment":
+		equipment.refresh(state)
+		return
 	items.clear()
 	for record in _source():
 		if _include(record):
@@ -557,15 +537,19 @@ func _reveal_selection() -> void:
 
 func _art(e: Dictionary) -> Texture2D:
 	if page == "party":
-		if category == 1:
-			return HUD.ICONS.get(e.icon, ART.bag)
-		return HUD.PORTRAITS.get(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
+		return (
+			HUD.ICONS.get(e.icon, ART.bag)
+			if category == 1
+			else HUD.PORTRAITS.get(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
+		)
 	if page == "roster" or e.get("prologue", false):
 		return HUD.PORTRAITS.get(e.id, ART.charm)
 	if page == "quests":
 		return HUD.COMPASS_ICON if e.get("expedition", false) else ART.charm
 	if page == "craft":
 		return ART.get(e.get("icon", ""), ART.gem)
+	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
+		return equipment.emblem(e.slot)
 	return HUD.RELICS.gear_icon(e, ART.get(e.get("icon", ""), ART.bag))
 
 
@@ -623,7 +607,11 @@ func _goods_subtitle(e: Dictionary) -> String:
 			% [
 				str(e.rarity).capitalize(),
 				e.role,
-				"Worn" if e.equipped else str(e.slot).capitalize()
+				(
+					"Worn"
+					if e.equipped
+					else "Reserved" if e.get("owner_id") else str(e.slot).capitalize()
+				)
 			]
 		)
 	return "Quantity  %d    ·    %d gold each" % [e.quantity, e.value]
@@ -886,12 +874,13 @@ func _detail(e: Dictionary) -> void:
 		"craft":
 			if category == 2:
 				lines.append("Level %d   ·   %d / 5 XP" % [e.level, e.xp])
+				lines.append(e.get("specialty", ""))
 				for recipe in _array("recipes"):
 					if recipe.profession == e.name:
 						lines.append("Lv %d    %s" % [recipe.level, recipe.name])
-				if lines.size() == 1:
-					lines.append("Gather resources around the Vale to advance this profession.")
 			else:
+				if e.get("description"):
+					lines.append(e.description)
 				lines.append("[color=#f3ce87]Ingredients[/color]\n" + e.ingredients)
 				for profession in _array("professions"):
 					if profession.name == e.profession:
@@ -948,6 +937,8 @@ func _detail(e: Dictionary) -> void:
 					"Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()]
 				)
 				lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+				if e.get("mana"):
+					lines.append("Mana regeneration   +%d/s" % e.mana)
 				if e.get("armor_type"):
 					lines.append("Material    " + e.armor_type)
 				if not e.equipped:
@@ -977,11 +968,18 @@ func _detail(e: Dictionary) -> void:
 					merchant and (not buy or state.gold >= e.value)
 				)
 			elif e.slot:
-				_action(
-					"equip:" + e.id,
-					"Unequip" if e.equipped else "Equip",
-					e.equipped or not e.get("requirement")
-				)
+				_alternate("inspect", "Inspect gear")
+				if e.get("owner_id") and not e.equipped:
+					lines.append(
+						"Reserved for " + e.get("owner_name", "a hero") + ". Inspect to release."
+					)
+					_action("", "")
+				else:
+					_action(
+						"equip:" + e.id,
+						"Unequip" if e.equipped else "Equip",
+						e.equipped or not e.get("requirement")
+					)
 			else:
 				lines.append(
 					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
