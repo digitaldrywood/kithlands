@@ -449,7 +449,15 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 				spine = spine.lerp(Vector3(.084, .165 + .065 * sin(t * 4.15), .018), rise)
 				hips = hips.lerp(Vector3(-.021, -.063, .016), rise)
 				look = lerpf(look, .463 - .09 * sin((t - .88) * 4.15), rise)
+	# A loose pickup has no authored contact point to drive the wrist solver.
+	# Preserve the measured reach at contact, blending back into the class stance.
+	var reach_hips := hips
+	var reach_spine := spine
 	_technique(t)
+	if _mode == "gather":
+		var contact := smoothstep(.41, .95, pick)
+		hips = hips.lerp(reach_hips, contact)
+		spine = spine.lerp(reach_spine, contact)
 	return true
 
 
