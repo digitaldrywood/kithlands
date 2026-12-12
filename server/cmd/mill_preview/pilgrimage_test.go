@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared", "fieldwork"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared", "fieldwork", "crossing"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -110,6 +110,10 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	}
 	p.turn("guide:seen")
 	p.origins()
+	if mode == "crossing" {
+		p.crossingJourney()
+		return
+	}
 	p.vale()
 	if mode == "fieldwork" {
 		p.fieldwork()

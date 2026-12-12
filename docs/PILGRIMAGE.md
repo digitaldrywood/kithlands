@@ -166,3 +166,20 @@ A new promise now opens a local quest after the guardian. The player follows evi
 | Alternate promises, recovered | 8,527.8 | 384 | 31% | 29 | 7,636 |
 
 Both runs finished 27 personal chapters, all returns and all third contracts at level 15 with zero downs. The automated player knows the solutions. The figures measure game time and route coverage, with no allowance for a human reading the clues or learning the puzzles.
+
+## The Fifth Crossing
+
+From `server`, use the optional crossing branch after the founding trio.
+
+```sh
+KITHLANDS_PILGRIMAGE=2048/crossing,7331/crossing go test ./cmd/mill_preview -run '^TestPilgrimage$|TestCrossing' -v -count=1
+```
+
+The journal offers this journey as soon as three heroes can travel together. The driver visits a new side path in each of Candlefen, Hartwood and Sootscar with a different leader and formation at each shrine. In Cloudbreak it rings a deliberately incorrect bell, retries, saves after two correct notes, and calls the Toll Collector. The driver knows the seeded order. A player can derive it from the three companion accounts in the journal. The end of the fight opens the last mooring and allows a one-time reward. Two pairs of arches remain open after reloading.
+
+| Seed | Seconds since recruiting a trio | Extra encounters | Lowest HP | Final level | Return gold |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2048 | 214.5 | 7 | 40% | 6 | 261 |
+| 7331 | 217.2 | 8 | 37% | 6 | 271 |
+
+Both groups started at level four with 94 gold. Neither suffered a down. Combat around the three-phase collector took 31–32 simulated seconds. Tests cover all six puzzle permutations, formation and leader gates, pre-expansion saves without the patrol, duplicate rewards and both directions of both shortcuts. The standard 2048 pilgrimage also returned from its third contracts with 293 encounters and 20 cold reloads.

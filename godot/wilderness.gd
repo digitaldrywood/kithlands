@@ -51,7 +51,7 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 
 func _initialize_land() -> void:
 	_terrain_kit()
-	for item in _world.wilderness.decor:
+	for item in _world.wilderness.decor + _world.get("crossing", {}).get("decor", []):
 		place(item[0], item[1], item[2], item[3], item[4], item[5])
 		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
 	for block in _world.blocks:
@@ -88,6 +88,11 @@ func _station(site: Dictionary) -> void:
 			place(SYMBOLS[band], site.x, site.z, 0.83, 0.0, 0.017)
 	elif site.resource or site.kind == "secret":
 		harvest[site.id] = prop(site.prop, site.x, site.z - 0.46)
+	elif site.has("emblem"):
+		place("Bell", site.x, site.z - 1.3, 1.06, 0)
+		for side in [-1.0, 1.0]:
+			place(site.emblem, site.x + side * 1.88, site.z - 1.3, 0.47, 0)
+		place(SYMBOLS[band], site.x, site.z, 0.7, 0, 0.018)
 	elif site.prop == "Arch":
 		place("Arch", site.x, site.z - 1.3, 0.83, 0)
 		for sign_x in [-1, 1]:

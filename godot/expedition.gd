@@ -473,7 +473,14 @@ func receive(data: Dictionary) -> void:
 		if not marker.visible:
 			continue
 		if site.kind == "wild":
-			marker.visible = not data.combat and (site.has("to") or site.prop == "npc")
+			marker.visible = (
+				not data.combat
+				and (
+					site.has("to")
+					or site.prop == "npc"
+					or (site.get("crossing") and id in data.available)
+				)
+			)
 			marker.position.y = 2.65
 		elif site.kind == "frontier":
 			marker.visible = (
@@ -567,11 +574,11 @@ func play_event(hit: Dictionary) -> void:
 				nearest = gap
 				location = place
 		maker.handcraft(location, bag)
-	if hit.kind in ["equip", "craft", "trade"]:
+	if hit.kind in ["equip", "craft", "trade", "chime"]:
 		if hit.kind == "craft":
 			feedback.craft(state.get("station", ""))
 		else:
-			feedback.play_effect("coins" if hit.kind == "trade" else "equip")
+			feedback.play_effect("coins" if hit.kind == "trade" else hit.kind)
 		return
 	if hit.get("radius", 0) > 0:
 		powers.play(hit)

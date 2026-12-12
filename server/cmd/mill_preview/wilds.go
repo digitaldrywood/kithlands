@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type wildStep struct {
@@ -24,6 +25,7 @@ type wildSecret struct {
 	Quality          int
 }
 type wildRoads struct {
+	Crossing          *crossingTale
 	Wilderness        fieldRect
 	Regions           []wildRegion
 	Foes              map[string]foeSpec
@@ -45,7 +47,10 @@ func (f *fieldSession) initWild(dir string) error {
 		}
 		f.rules.Foes[id] = monster
 	}
-	return f.mergeRealm("wilderness", b)
+	if err = f.mergeRealm("wilderness", b); err != nil {
+		return err
+	}
+	return f.initCrossing(dir)
 }
 
 func (f *fieldSession) checkWild() error {
@@ -81,11 +86,14 @@ func (f *fieldSession) checkWild() error {
 			}
 		}
 	}
-	return nil
+	return f.checkCrossing()
 }
 
 func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 	o := option{ID: s.ID, Label: s.Name}
+	if strings.HasPrefix(s.ID, "relay_") {
+		return o, f.crossingAvailable(s.ID)
+	}
 	if s.Kind == "secret" {
 		return o, f.Marks["clue:"+s.ID] > 0 && f.Marks["cache:"+s.ID] == 0
 	}
@@ -113,6 +121,10 @@ func (f *fieldSession) wildStep(r wildRegion) int {
 func (f *fieldSession) wildSite(s fieldSite) bool {
 	if s.Kind != "wild" && s.Kind != "secret" {
 		return false
+	}
+	if strings.HasPrefix(s.ID, "relay_") {
+		f.visitCrossing(s.ID)
+		return true
 	}
 	if _, ok := f.wildOption(s); !ok {
 		f.Progress.Message = "No further signs here."
@@ -175,6 +187,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 }
 
 func (f *fieldSession) canPinWild(id string) bool {
+	if id == f.wild.Crossing.ID {
+		return f.Progress.Size == 3 && f.Marks[passage] == 0
+	}
 	for _, r := range f.wild.Regions {
 		if r.ID == id && f.wildStep(r) < len(r.Steps) {
 			return true
@@ -235,4 +250,5 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	} else {
 		frame.Quests = append(frame.Quests, rows...)
 	}
+	f.crossingFrame(frame, inside)
 }
