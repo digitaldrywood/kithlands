@@ -615,6 +615,11 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	f.Progress.HP[victim] -= amount
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, f.rhythmKey(victim))
+		f.Support[victim] = supportCast{}
+		if f.Casting.Remaining > 0 && f.ability(f.tacticSkill(f.CastID)).Owner == victim {
+			f.Casting = fieldCast{}
+			f.CastID, f.CastTarget = "", ""
+		}
 	}
 	if e.Kind == "archivist" && e.Phase >= 2 && heavy {
 		drained := min(amount, e.MaxHP-e.HP)

@@ -18,6 +18,7 @@ type tacticMove struct {
 	Reserve   int
 }
 type supportCast struct {
+	Manual bool `json:",omitempty"`
 	fieldCast
 	Owner, ID, Target string
 }
@@ -136,19 +137,49 @@ func (f *fieldSession) tacticCard(i int) tacticCard {
 	return c
 }
 
+// A cast that has already been dodged should not consume the next
+// interrupt or shield. Older saves may have a cast without a ground mark.
+func (f *fieldSession) threatensParty(e *foeState) bool {
+	if e.Remaining <= 0 || !e.Chasing || e.Returning || e.Stun > 0 || e.HP <= 0 {
+		return false
+	}
+	if e.Radius <= 0 {
+		return true
+	}
+	for j := range f.Progress.Size {
+		if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
+	injured := func(i int) bool {
+		hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP
+		return hp > 0 && hp < capHP && hp*100 <= move.Threshold*capHP
+	}
 	switch move.Trigger {
 	case "injury":
 		for i := range f.Progress.Size {
-			hp := f.Progress.HP[i]
-			if hp > 0 && hp*100 <= move.Threshold*f.member(f.Progress, i).MaxHP {
+			if injured(i) {
 				return true
 			}
 		}
 	case "threat":
-		return f.Shield <= 0 && (enemy.Remaining > 0 || f.Progress.HP[tank]*100 <= move.Threshold*f.member(f.Progress, tank).MaxHP)
+		if f.Shield > 0 {
+			return false
+		}
+		if injured(tank) {
+			return true
+		}
+		for i := range f.Foes {
+			if f.threatensParty(&f.Foes[i]) {
+				return true
+			}
+		}
 	case "windup":
-		return enemy.Remaining > 0
+		return f.threatensParty(enemy)
 	case "strike":
 		return true
 	}
@@ -168,11 +199,8 @@ func (f *fieldSession) interruptTarget(i int, focus *foeState, skill fieldSkill)
 		if at.dist(e.point) > skill.Range || !f.mesh.clear(at, e.point) {
 			continue
 		}
-		for j := range f.Progress.Size {
-			if f.insideImpact(j, point{e.AOEX, e.AOEZ}, e.Radius) {
-				imminent = e
-				break
-			}
+		if f.threatensParty(e) {
+			imminent = e
 		}
 	}
 	if imminent != nil {
@@ -198,7 +226,8 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			}
 			if queued.Remaining <= 0 {
 				e := f.foe(queued.Target)
-				if e != nil && e.Chasing || f.tacticSkill(queued.ID).Range == 0 {
+				// A manual opener is allowed to start combat after a handoff.
+				if e != nil && (e.Chasing || queued.Manual) || f.tacticSkill(queued.ID).Range == 0 {
 					f.resolveCast(queued.ID, e)
 				}
 				*queued = supportCast{}
@@ -243,7 +272,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			f.Cooldowns[m.Skill] = skill.Cooldown
 			f.dirty = true
 			if skill.Duration > 0 {
-				*queued = supportCast{fieldCast{skill.Name, skill.Duration, skill.Duration}, f.Lineup[i], m.Skill, recipient.ID}
+				*queued = supportCast{fieldCast: fieldCast{skill.Name, skill.Duration, skill.Duration}, Owner: f.Lineup[i], ID: m.Skill, Target: recipient.ID}
 			} else {
 				f.resolveCast(m.Skill, recipient)
 			}

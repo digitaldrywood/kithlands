@@ -185,8 +185,17 @@ func (f *fieldSession) huntLoot(e *foeState, elite bool) {
 // Use the wearer's one equipped charm. Repeated damage relayed by another
 // party member must not trigger the wearer's effect a second time.
 func (f *fieldSession) huntImpact(e *foeState, actor int) int {
+	if r := f.activeHuntRelic(e, actor); r != nil {
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Kind: "technique", Label: r.Recipe.Name})
+		return r.Power
+	}
+	return 0
+}
+
+// Threat previews must include the same relic bonus without playing the effect.
+func (f *fieldSession) activeHuntRelic(e *foeState, actor int) *huntRelic {
 	if f.Marks["relics"] == 0 {
-		return 0
+		return nil
 	}
 	for i := range f.Equipment {
 		g := &f.Equipment[i]
@@ -195,15 +204,14 @@ func (f *fieldSession) huntImpact(e *foeState, actor int) int {
 		}
 		r := f.economy.Hunts.byRecipe[g.Relic]
 		if r == nil {
-			return 0
+			return nil
 		}
 		if (r.Effect == "cast" && e.Remaining > 0) || (r.Effect == "opening" && 10*e.HP > 7*e.MaxHP) || (r.Effect == "finish" && 20*e.HP < 7*e.MaxHP) {
-			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Kind: "technique", Label: r.Recipe.Name})
-			return r.Power
+			return r
 		}
-		return 0
+		return nil
 	}
-	return 0
+	return nil
 }
 
 // Keep the catalogue in its normal order until there is a lead to follow.

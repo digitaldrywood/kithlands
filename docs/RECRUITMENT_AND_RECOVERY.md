@@ -62,3 +62,20 @@ go test . -run '^TestNinthLockParty$|^TestDefeatClearsPendingActions$|^TestField
 - **Section 8** covers the default starter story route per class here. The driver uses the puzzle guide. Unaided puzzle comprehension, peaceful resolutions across every class, and other recruiting orders still need separate coverage. Founder naming accepts a limited Latin alphabet. Companion styling changes their look and headwear while retaining their authored names.
 - **Section 9** supports remappable action keys, timed casts and party orders. The underlying action slot order stays fixed. The field party permits one active member per role. This limits experiments such as two damage dealers with one healer. Real touch input, combat effects and sound need separate device checks.
 - **Section 10** has twelve profession tracks including Weaving and Logging. Materials accumulate as company-wide quantities. The personal locker manages equipment. Separate material bins and transfers between heroes would require new storage rules. These two suites do not measure profession profitability, the usefulness of crafted items across all 27 classes, or visual gathering readability.
+
+## Live control during a veteran contract
+
+`TestGuardianSwaps` starts a level-ten company in the final encounter of Alden’s third contract. It sends a leader change every 0.6 seconds and a party profile command every 1.1 seconds. It checks the combat clock, cast ownership, mana limits, cooldowns and the final contract credit. Each of three runs cleared the fight in 23.7 simulated seconds with 40 leader changes, six during a cast, 22 profile changes and 20 skill uses.
+
+`TestGuardianHealerWindow` isolates one healer attack opportunity against that guardian. All other members have just attacked. With a 55-point reserve, Mira held fire at 54.2 mana and still cast Springwell for a badly injured companion, leaving 31.2 mana. She dealt 14 damage with a safe opening, held for a marked party member and resumed attacking once the party was clear. With threat protection on, Alden kept the guardian’s attention. With it off, the same 14 damage pulled the guardian onto Mira.
+
+`TestGuardianProfilePriority` checks both orderings of guard and interrupt, a dangerous secondary caster out of interrupt range, an interrupt on cooldown and a ring the party has already escaped. A separate save test checks that a manual opening spell still hits exactly once when the player switches leader and reloads before impact.
+
+Run from `server/cmd/mill_preview`.
+
+```sh
+go test . -run '^Test(Guardian(ProfilePriority|RelicThreat|FullHealth|CrossCast|Swaps|HealerWindow)|PlanGuide|Profile|Sentinel|Tactic|Hunt|Defeat|PartyProfile)' -count=3 -v
+KITHLANDS_PILGRIMAGE=2048/profiles go test . -timeout 20m -run '^TestPilgrimage$' -count=1 -v
+```
+
+The 2048 profile campaign completed 290 encounters and 20 save checkpoints with no knockdowns. Minimum health was 33%. No aftershock triggered in this run. The coordinated party avoided that mechanic, so this seed alone cannot establish how difficult a less coordinated playthrough will be.

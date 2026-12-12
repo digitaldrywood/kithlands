@@ -220,8 +220,9 @@ func (f *fieldSession) handoff(next int) {
 	// bar. Never spend the cost again or allow a second cast by the same hero.
 	if f.Casting.Remaining > 0 {
 		s := f.ability(f.tacticSkill(f.CastID))
-		if s.ID != "" && s.Owner == old && f.Support[old].Remaining <= 0 {
-			f.Support[old] = supportCast{f.Casting, id, f.CastID, f.CastTarget}
+		// The action bar also lets a leader order a third hero's spell.
+		if s.ID != "" && s.Owner != next && s.Owner < f.Progress.Size && f.Support[s.Owner].Remaining <= 0 {
+			f.Support[s.Owner] = supportCast{Manual: true, fieldCast: f.Casting, Owner: f.Lineup[s.Owner], ID: f.CastID, Target: f.CastTarget}
 			f.Casting = fieldCast{}
 			f.CastID, f.CastTarget = "", ""
 		}
@@ -296,6 +297,9 @@ func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int,
 	}
 	sample := *e
 	power, _, _ := f.bonus(i)
+	if relic := f.activeHuntRelic(e, i); relic != nil {
+		power += relic.Power
+	}
 	f.attackImpact(&sample, i, base+power, kind)
 	if f.threatPercent(i, e, sample.Threat[i]-e.Threat[i]) > min(p.Threat, 99) {
 		f.decisions[i] = "Holding for threat"
