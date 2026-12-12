@@ -46,3 +46,37 @@ func TestPersonalPacks(t *testing.T) {
 		t.Fatal("transfer failed", g.Progress.Message)
 	}
 }
+
+func TestPackedKit(t *testing.T) {
+	f := fresh(t)
+	for _, slot := range []string{"head", "feet"} {
+		for i := range 2 {
+			f.rollGear("weirguard_"+slot, 1)
+			action := []string{"equip:", "pack:alden:"}[i]
+			f.commerce(action + f.Equipment[len(f.Equipment)-1].ID)
+		}
+	}
+	kit := "kit:alden:" + f.Equipment[1].ID + "," + f.Equipment[3].ID
+	before := slices.Clone(f.Equipment)
+	f.commerce(kit + "-stale")
+	if !slices.Equal(before, f.Equipment) {
+		t.Fatal("stale selection changed gear")
+	}
+	f.commerce(kit)
+	for i, g := range f.Equipment {
+		if g.Equipped != (i%2 == 1) || (g.PackID == "alden") != (i%2 == 0) {
+			t.Fatal("failed to change kit", i, g, f.Progress.Message)
+		}
+	}
+	f.commerce("kit:alden:" + f.Equipment[0].ID + "," + f.Equipment[2].ID)
+	if !slices.Equal(before, f.Equipment) {
+		t.Fatal("round trip lost gear")
+	}
+	f.rollGear("weirguard_head", 2)
+	f.commerce("pack:alden:" + f.Equipment[4].ID)
+	before = slices.Clone(f.Equipment)
+	f.commerce(kit + "," + f.Equipment[4].ID)
+	if !slices.Equal(before, f.Equipment) {
+		t.Fatal("ambiguous swap applied")
+	}
+}

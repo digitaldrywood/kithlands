@@ -35,3 +35,46 @@ func (f *fieldSession) packGear(action, args string) {
 		return
 	}
 }
+
+// Swap only the slots represented in a hero's pack. Validate the complete
+// selection before moving anything, including the IDs from the review panel.
+func (f *fieldSession) changeKit(args string) {
+	hero, ids, ok := strings.Cut(args, ":")
+	if !ok || hero == "" || ids == "" {
+		return
+	}
+	slots := map[string]bool{}
+	var packed []string
+	for _, g := range f.Equipment {
+		if g.PackID != hero {
+			continue
+		}
+		if g.Equipped || g.OwnerID != "" || f.wearer(g) != hero || f.requirement(g) != "" {
+			return
+		}
+		if slots[g.Slot] {
+			f.Progress.Message = "Keep just one spare per slot in this pack before swapping."
+			return
+		}
+		slots[g.Slot] = true
+		packed = append(packed, g.ID)
+	}
+	if ids != strings.Join(packed, ",") {
+		return
+	}
+	for i := range f.Equipment {
+		g := &f.Equipment[i]
+		if !slots[g.Slot] {
+			continue
+		}
+		switch {
+		case g.PackID == hero:
+			g.PackID, g.OwnerID, g.Equipped = "", hero, true
+		case g.OwnerID == hero:
+			g.PackID, g.OwnerID, g.Equipped = hero, "", false
+		}
+	}
+	f.tradeEvent("equip")
+	f.Progress.Message = f.hero(hero).Name + " changed gear. Replaced pieces are in the personal pack."
+	f.dirty = true
+}

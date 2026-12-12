@@ -62,6 +62,7 @@ var description := RichTextLabel.new()
 var equip := Button.new()
 var try_on := Button.new()
 var improve := {}
+var change_kit := preload("res://packed_kit.gd").new()
 var pack := Button.new()
 var tip := Label.new()
 var item_prev := Button.new()
@@ -182,6 +183,7 @@ func _build_stage() -> void:
 	_label(left, summary, Rect2(155, 424, 370, 37), 16, BONE, true)
 	_button(left, Button.new(), Rect2(159, 456, 118, 36), "Appearance", stylist.open, 14)
 	_label(left, note, Rect2(278, 460, 128, 30), 13, PALE, true)
+	_button(left, change_kit, Rect2(280, 456, 123, 36), "Swap kit", _review.bind("kit"), 14)
 	_button(left, zoom, Rect2(406, 456, 112, 36), "Zoom in", _zoom)
 	_button(left, member_prev, Rect2(156, 9, 42, 43), "‹", _member.bind(-1), 26)
 	_button(left, member_next, Rect2(482, 9, 42, 43), "›", _member.bind(1), 26)
@@ -419,6 +421,13 @@ func _reserve(item: Dictionary) -> bool:
 func _review(action: String) -> void:
 	prompt = action
 	quote = _terms()
+	if action == "kit":
+		confirm_title.text = "Switch %s’s kit?" % current.name
+		confirm_detail.text = quote
+		confirm.disabled = change_kit.blocked
+		confirm.text = "Swap kit"
+		modal.show()
+		return
 	confirm_title.text = action.capitalize() + " " + inspected.name + "?"
 	confirm_detail.text = quote
 	var blocked: String = inspected.get(action + "_blocked", "")
@@ -432,6 +441,8 @@ func _review(action: String) -> void:
 
 
 func _terms() -> String:
+	if prompt == "kit":
+		return change_kit.detail
 	if prompt == "release":
 		return (
 			"Remove this piece from "
@@ -442,6 +453,12 @@ func _terms() -> String:
 
 
 func _commit() -> void:
+	if prompt == "kit" and quote == _terms() and not change_kit.blocked:
+		_cancel()
+		compare = false
+		picked = ""
+		ordered.emit("kit:" + who + ":" + ",".join(change_kit.ids))
+		return
 	if prompt.is_empty() or inspected.is_empty() or quote != _terms():
 		return
 	var verb: String = "equip" if prompt == "release" else prompt
@@ -499,6 +516,8 @@ func refresh(snapshot: Dictionary) -> void:
 	if picked != previous:
 		compare = false
 		_cancel()
+	change_kit.refresh(state.inventory, who, slot_names)
+	note.visible = not change_kit.visible
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):
 		_cancel()
 	if prompt:
