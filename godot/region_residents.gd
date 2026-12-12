@@ -26,6 +26,7 @@ var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var report: Dictionary = {}
 var circles: Dictionary = {}
+var traditions: Dictionary = {}
 var habitats: Dictionary = {}
 var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
@@ -57,6 +58,7 @@ func _ready() -> void:
 
 func configure(world: Dictionary) -> void:
 	circles = world.almanac.circles
+	traditions = world.almanac.get("traditions", {}).get("towns", {})
 	habitats = world.almanac.places
 	for site in world.sites:
 		if site.id == "camp":
@@ -70,6 +72,7 @@ func configure(world: Dictionary) -> void:
 
 func roadside(book: Dictionary, site: Dictionary) -> void:
 	circles = book.circles
+	traditions = book.get("traditions", {}).get("towns", {})
 	var id: String = site.id.trim_suffix("_camp")
 	if id == "sun":
 		id = "delta"
@@ -92,6 +95,9 @@ func _circle(id: String, center: Vector2) -> void:
 		var actor: Dictionary = locals.back()
 		actor.origin = id
 		Circle.join(actor, id, c, side)
+		if traditions.has(id):
+			actor.custom = traditions[id]
+			actor.visitor = circles[actor.custom.source]
 
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:

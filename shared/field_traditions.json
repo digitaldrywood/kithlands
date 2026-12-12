@@ -1,0 +1,125 @@
+{
+  "interval": 1440,
+  "towns": {
+    "alden": {
+      "source": "vale", "watch": 0, "title": "The ferry oven",
+      "greeting": "The ferrymen have no addresses either. Can we borrow the mark that got a letter home?",
+      "works": [
+        {"form":"blossom","item":"apple","line":"Nell stamped a five-pointed apple core on the bread. A girl on the last ferry has begun planting the pips."},
+        {"form":"leaf","item":"mint","line":"Teb copied a leaf vein by vein. Even in the dark the ferry crews can feel which rolls hold mint."}
+      ]
+    },
+    "delta": {
+      "source": "alden", "watch": 1, "title": "The kiln at the ford",
+      "greeting": "We saw your loaf on a grain barge. Our water jars serve both sides of the ford. May we copy the stamp?",
+      "works": [
+        {"form":"leaf","item":"reed","line":"Rill presses two reeds into every handle. The boatmen now leave full jars on the opposite bank."},
+        {"form":"bridge","item":"flax","line":"Leni bent the handles into arches. A single flax sling now carries two jars across the ford."}
+      ]
+    },
+    "fenn": {
+      "source": "delta", "watch": 2, "title": "Glaze beneath the tide",
+      "greeting": "Our shoal loses its way under the glass at dusk. Can we borrow the potters’ pattern to lead it back?",
+      "works": [
+        {"form":"wheel","item":"trout","line":"Dey turned the river pattern into a slow spiral. The fish follow it down to the nursery each evening."},
+        {"form":"sun","item":"amber","line":"Lua set the amber tiles in a sunburst. The fry come home in the last minute of borrowed daylight."}
+      ]
+    },
+    "sol": {
+      "source": "fenn", "watch": 2, "title": "A window for a sailor",
+      "greeting": "A diver told us of the glasshouse. Can your window guide someone much smaller than a whale?",
+      "works": [
+        {"form":"shell","item":"pike","line":"Kel made a low pearl window in the quay. Children watching the pike spotted a lost skiff first."},
+        {"form":"lantern","item":"crystal","line":"Amba raised the pane above the bells. The skippers can see the high light beyond three headlands."}
+      ]
+    },
+    "brine": {
+      "source": "sol", "watch": 0, "title": "The silent ferry call",
+      "greeting": "The morning bell would wake every bird in the reed beds. Show us how the cloister wakes a crew.",
+      "works": [
+        {"form":"lantern","item":"moss","line":"Nix slides a ring of nettle lights up the post for each crossing. Nesting birds sleep through the first departure."},
+        {"form":"wheel","item":"flax","line":"Moss pulled one long cord through the boats. A turn of the wheel wakes the tiller hand alone."}
+      ]
+    },
+    "rime": {
+      "source": "brine", "watch": 1, "title": "Boats above the clouds",
+      "greeting": "Fog here can be deeper than a flooded fen. What would the boat crews hang above a snowdrift?",
+      "works": [
+        {"form":"letter","item":"sage","line":"Stor folds a message under each float. The first walker brings news and a bundle of sage to the pass."},
+        {"form":"shell","item":"silver","line":"Ula fitted a silvered weight to every post. A walker can feel the pull of the safe line in white fog."}
+      ]
+    },
+    "kest": {
+      "source": "rime", "watch": 0, "title": "The empty perch",
+      "greeting": "Our hawks circle above the morning mist. Lend us the sign the mountain walkers trusted.",
+      "works": [
+        {"form":"chime","item":"iron","line":"Pell hung a tiny chime under the perch. The first bird home keeps it ringing until the last one lands."},
+        {"form":"wing","item":"flax","line":"Eda copied the raven wing in black linen. A young hawk has begun leaving its own feathers beside it."}
+      ]
+    },
+    "mira": {
+      "source": "kest", "watch": 1, "title": "Wind in the nursery",
+      "greeting": "Little birds will not cross the new hedge. What brought the lonely hawk down from the pines?",
+      "works": [
+        {"form":"chime","item":"blossom","line":"Nima cut three hollow reeds to your notes. A finch answered from the rose beds before the wind could."},
+        {"form":"wing","item":"blossom_seed","line":"Vey tied a bright wing to each basket. The sparrows follow the seed cart across the hedge now."}
+      ]
+    },
+    "rowan": {
+      "source": "mira", "watch": 2, "title": "A hedge for twilight",
+      "greeting": "We lose the last few workers when the sun drops behind the wood. How did your gardeners spend their light?",
+      "works": [
+        {"form":"blossom","item":"blossom_seed","line":"Hen planted pale roses between the hives. The flowers hold the evening light just long enough."},
+        {"form":"comb","item":"honey","line":"Fern brushed wax on the west doors. A distinct scent guides each late worker to her own queen."}
+      ]
+    },
+    "oren": {
+      "source": "rowan", "watch": 3, "title": "A hive on stilts",
+      "greeting": "The tide comes in while the swarm sleeps. Where did the queen in Hartwood choose to settle?",
+      "works": [
+        {"form":"comb","item":"honey","line":"Ila built a floating hive by the brook. Its wax beads rise with the first ripple of the flood."},
+        {"form":"leaf","item":"fern","line":"Thom hung the hive high in a fork like a linden branch. The first green fern has rooted underneath."}
+      ]
+    },
+    "clinker": {
+      "source": "oren", "watch": 3, "title": "Seed glass",
+      "greeting": "We have a tray of seeds and a hillside of warm ash. How did the runners carry a forest?",
+      "works": [
+        {"form":"leaf","item":"sunroot_seed","line":"Tor braided glass roots to feed the upper beds. A thread of water now reaches the driest seed."},
+        {"form":"shell","item":"pumpkin_seed","line":"Fen blew a hollow pod for every seed. The shells carry the next garden down the cooling sluice."}
+      ]
+    },
+    "rook": {
+      "source": "clinker", "watch": 1, "title": "Orchard under glass",
+      "greeting": "The young trees wilt before the second shift. What did the glass apprentice save from the furnace?",
+      "works": [
+        {"form":"lantern","item":"sunroot","line":"Siva hung a stoppered flask above each sapling. A single shift of water now lasts the whole day."},
+        {"form":"wing","item":"apple","line":"Urr held the glass bird to the sun. Its broad tail shades the first pears and the apple graft beside them."}
+      ]
+    },
+    "brin": {
+      "source": "rook", "watch": 3, "title": "The last cage up",
+      "greeting": "One tunnel turns away from the whistle. What guided the youngest picker home through the orchard?",
+      "works": [
+        {"form":"sun","item":"amber","line":"Rada set a coal heart over the lift. The amber light reaches the deepest bench a minute before closing."},
+        {"form":"lantern","item":"iron","line":"Kip wound a green wick round an iron frame. Each crew carries the light one level farther."}
+      ]
+    },
+    "vara": {
+      "source": "brin", "watch": 1, "title": "An hour without ink",
+      "greeting": "When the ink freezes we keep time by listening. What sound marked a safe return in Splitstone?",
+      "works": [
+        {"form":"bridge","item":"crystal","line":"Ys laid thin slabs of crystal over the steps. The clerk knows who has gone home by their tread alone."},
+        {"form":"chime","item":"silver","line":"Arvo hung a silver cup above each desk. The last clerk taps every cup before closing the court."}
+      ]
+    },
+    "vale": {
+      "source": "vara", "watch": 0, "title": "The house with no number",
+      "greeting": "One envelope holds a name nobody knows. Can we borrow the mark you made for the stranger at court?",
+      "works": [
+        {"form":"letter","item":"flax","line":"Mo stitched the road into a linen envelope. Each traveller adds a stitch and hands it to the next."},
+        {"form":"bridge","item":"mint","line":"Kit carved the lintel on a box by the mint. Each dawn another letter arrives at the house with no number."}
+      ]
+    }
+  }
+}

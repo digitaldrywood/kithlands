@@ -12,11 +12,12 @@ import (
 // A minute of daylight passes per active second. Resting advances only
 // the celestial clock. Gathering, enemies and crops still use Elapsed.
 type almanac struct {
-	rounds  roundBook
-	Circles map[string]streetCircle `json:"circles"`
-	Reward  int                     `json:"reward"`
-	Watches []watchPeriod           `json:"watches"`
-	Places  map[string]habitat      `json:"places"`
+	Traditions traditionBook `json:"traditions"`
+	rounds     roundBook
+	Circles    map[string]streetCircle `json:"circles"`
+	Reward     int                     `json:"reward"`
+	Watches    []watchPeriod           `json:"watches"`
+	Places     map[string]habitat      `json:"places"`
 }
 type watchPeriod struct {
 	Name string `json:"name"`
@@ -34,6 +35,7 @@ type habitat struct {
 	center  point
 }
 type calendar struct {
+	Openings      []string             `json:"openings,omitempty"`
 	Rounds        map[string]roundWork `json:"rounds,omitempty"`
 	Recollections map[string]int       `json:"recollections,omitempty"`
 	RestMinutes   int                  `json:"rest_minutes,omitempty"`
@@ -41,6 +43,8 @@ type calendar struct {
 	Sightings     []string             `json:"sightings,omitempty"`
 }
 type skyReport struct {
+	Openings   []string       `json:"openings,omitempty"`
+	Work       *workVisit     `json:"work,omitempty"`
 	Instructor *roundView     `json:"instructor,omitempty"`
 	Day        int            `json:"day"`
 	Minute     int            `json:"minute"`
@@ -102,6 +106,9 @@ func (f *fieldSession) initAlmanac(dir string) error {
 	if err = f.readCircles(dir); err != nil {
 		return err
 	}
+	if err = f.readTraditions(dir); err != nil {
+		return err
+	}
 	raw["almanac"], err = json.Marshal(f.almanac)
 	if err != nil {
 		return err
@@ -116,6 +123,12 @@ func (f *fieldSession) validCalendar(c calendar) bool {
 	}
 	for id, mark := range c.Recollections {
 		if _, ok := f.almanac.Circles[id]; !ok || mark == 0 || mark < -2 || mark > 2 {
+			return false
+		}
+	}
+	for i, id := range c.Openings {
+		d, ok := f.almanac.Traditions.Towns[id]
+		if !ok || c.Recollections[d.Source] >= 0 || slices.Contains(c.Openings[:i], id) {
 			return false
 		}
 	}
@@ -192,12 +205,16 @@ func (f *fieldSession) skyReport() skyReport {
 		Gather: quiet && near, Mementos: f.Recollections,
 	}
 	f.reportRound(&out, quiet)
+	f.reportTradition(&out)
 	return out
 }
 
 func (f *fieldSession) skyAction(action string) {
 	report := f.skyReport()
 	switch {
+	case strings.HasPrefix(action, "work:"):
+		f.traditionAction(report, action)
+		return
 	case strings.HasPrefix(action, "round:"):
 		f.roundAction(report, action)
 		return

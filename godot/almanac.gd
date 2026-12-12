@@ -20,6 +20,9 @@ var company := Button.new()
 var choice_a := Button.new()
 var choice_b := Button.new()
 var talking := false
+var craft := preload("res://guest_craft.gd").new()
+var exchange := Button.new()
+var pressed_craft := ""
 var duty := Button.new()
 var teaching := false
 var gathering := ""
@@ -41,6 +44,8 @@ func _ready() -> void:
 	close.pressed.connect(hide)
 	_button(duty, "Guild rounds", 240, 18, 142)
 	duty.pressed.connect(_rounds)
+	_button(exchange, "Exchange", 391, 18, 116)
+	exchange.pressed.connect(_exchange)
 	for i in 4:
 		var b := Button.new()
 		waits.append(b)
@@ -61,11 +66,21 @@ func _ready() -> void:
 	company.pressed.connect(_switch_page)
 	_button(choice_a, "", 24, 380, 196)
 	_button(choice_b, "", 230, 380, 194)
+	choice_a.button_down.connect(func(): pressed_craft = craft.command)
 	choice_a.pressed.connect(_answer.bind(1))
 	choice_b.pressed.connect(_answer.bind(2))
 
 
+func _exchange() -> void:
+	teaching = false
+	talking = false
+	archive = sky.place
+	craft.town = sky.place if not craft.town else ""
+	_update()
+
+
 func _rounds() -> void:
+	craft.town = ""
 	teaching = not teaching
 	talking = false
 	_update()
@@ -88,6 +103,7 @@ func _lesson() -> void:
 
 
 func _switch_page() -> void:
+	craft.town = ""
 	teaching = false
 	talking = not talking
 	archive = sky.place
@@ -96,6 +112,11 @@ func _switch_page() -> void:
 
 
 func _answer(index: int) -> void:
+	if craft.town:
+		if index == 1 and craft.command and pressed_craft == craft.command:
+			ordered.emit("sky:" + craft.command)
+			pressed_craft = ""
+		return
 	if teaching:
 		var guide: Dictionary = sky.instructor
 		var verb := "train" if index == 1 else "supply"
@@ -156,7 +177,10 @@ func _neighbors() -> void:
 
 func _fit() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	paper.scale = Vector2.ONE * minf(1., minf((screen.x - 16) / SIZE.x, (screen.y - 16) / SIZE.y))
+	var limit := 1.85 if screen.y > screen.x * 1.18 else 1.
+	paper.scale = (
+		Vector2.ONE * minf(limit, minf((screen.x - 16) / SIZE.x, (screen.y - 16) / SIZE.y))
+	)
 	paper.position = ((screen - SIZE * paper.scale) * .5).round()
 
 
@@ -212,6 +236,10 @@ func _observe() -> void:
 
 
 func _next_note() -> void:
+	if craft.town:
+		craft.next(self)
+		_update()
+		return
 	if talking:
 		var visited: Array = sky.get("mementos", {}).keys()
 		visited.erase(sky.place)
@@ -232,9 +260,13 @@ func open() -> void:
 	archive = sky.place
 	gathering = sky.place
 	teaching = sky.get("instructor", {}).get("active", false)
-	talking = (
-		not teaching and sky.get("gather", false) and sky.get("mementos", {}).get(sky.place, 0) >= 0
+	var mark := int(sky.get("mementos", {}).get(sky.place, 0))
+	var circle: Dictionary = book.circles[sky.place]
+	var due: bool = mark >= 0 and sky.watch == (circle.begin if mark == 0 else circle.end)
+	craft.town = (
+		sky.place if not teaching and not due and sky.get("work", {}).get("command", "") else ""
 	)
+	talking = not teaching and not craft.town and sky.get("gather", false) and mark >= 0
 	_update()
 	show()
 
@@ -243,6 +275,7 @@ func refresh(report: Dictionary, almanac: Dictionary) -> void:
 	if report == sky:
 		return
 	if sky.get("place", "") != report.place:
+		craft.town = ""
 		teaching = false
 		archive = report.place
 		gathering = report.place
@@ -269,9 +302,18 @@ func _update() -> void:
 		if talking
 		else "Local stories   ·   %d / %d" % [sky.get("mementos", {}).size(), book.circles.size()]
 	)
+	exchange.visible = book.has("traditions")
+	exchange.text = (
+		"Field notes"
+		if craft.town
+		else ("Exchange  •" if sky.get("work", {}).get("command", "") else "Exchange")
+	)
 	duty.visible = sky.has("instructor")
 	duty.text = "Field notes" if teaching else "Guild rounds"
 	page.show()
+	if craft.town:
+		craft.refresh(self)
+		return
 	if teaching and duty.visible:
 		_lesson()
 		return
@@ -340,7 +382,13 @@ func _draw_page() -> void:
 	_text(24, 72, _time(sky.minute) + "   " + watch.name, IVORY, 29)
 	_text(24, 137, book.places[sky.place].name + "   ·   " + sky.weather, IVORY, 18)
 	_text(390, 137, "%s   at %s" % [sky.next, _time(sky.change)], BRASS)
-	_text(24, 162, book.circles[sky.place].hours[int(sky.watch)].line)
+	var hosts: Dictionary = book.circles[sky.place]
+	var activity: String = hosts.hours[int(sky.watch)].line
+	if sky.place in sky.get("openings", []):
+		var today: Dictionary = book.traditions.towns[sky.place]
+		if sky.watch == today.watch:
+			activity = "%s and %s present “%s”." % [hosts.hosts[0], hosts.hosts[1], today.title]
+	_text(24, 162, activity)
 	_text(
 		24,
 		192,
@@ -348,6 +396,9 @@ func _draw_page() -> void:
 		BRASS
 	)
 	_text(355, 505, "Lighting only changes the view.", MIST, 14)
+	if craft.town:
+		craft.draw(self)
+		return
 	if teaching and duty.visible:
 		var guide: Dictionary = sky.instructor
 		_text(24, 294, guide.name + "   ·   " + guide.stop, IVORY, 19)
@@ -376,7 +427,18 @@ func _draw_page() -> void:
 		if mark < 0:
 			var a: Dictionary = c.choices[-mark - 1]
 			paper.draw_circle(Vector2(37, 399), 10, Color(a.tint), true, -1, true)
-			_text(56, 405, a.token + "   ·   " + book.places[gathering].name, IVORY)
+			var hint: String = book.places[gathering].name
+			for id in book.get("traditions", {}).get("towns", {}):
+				var work: Dictionary = book.traditions.towns[id]
+				if work.source == gathering:
+					hint = (
+						"Exchange at "
+						+ book.places[id].name
+						+ "   ·   "
+						+ book.watches[int(work.watch)].name
+					)
+					break
+			_text(56, 405, a.token + "   ·   " + hint, IVORY, 14)
 		elif not choice_a.visible:
 			_text(24, 405, "You can rest until the next meeting.", MIST)
 		return

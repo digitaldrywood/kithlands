@@ -85,7 +85,7 @@ func (f *fieldSession) initRounds(dir string) error {
 			}
 		}
 	}
-	return nil
+	return f.checkTraditionGoods()
 }
 
 func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {

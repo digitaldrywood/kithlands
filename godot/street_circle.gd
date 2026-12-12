@@ -55,9 +55,10 @@ static func advance(
 		var tint := Color(c.choices[-mark - 1].tint)
 		a.pin.material_override.albedo_color = tint
 		a.pin.material_override.emission = tint
+	var festival := preload("res://guest_watch.gd").tend(a, report, t, watch)
 	var weather: String = report.get("weather", "")
 	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
-	var act: String = c.hours[watch].act
+	var act: String = "pass" if festival else c.hours[watch].act
 	var period := t * 1.54 * haste + absf(a.home.z) * .17
 	var rhythm := sin(period)
 	var work := .5 + rhythm * .5
@@ -71,12 +72,17 @@ static func advance(
 	var offset: float = side * (.26 - .32 * reach) if trade or both else side * .16
 	var last: float = rig.position.x
 	rig.position.x = lerpf(last, h.x + offset, blend)
-	var stride := absf(rig.position.x - last)
+	var previous_z := rig.position.z
+	var orbit := maxf(0., rhythm * side) if festival else 0.
+	rig.position.z = lerpf(previous_z, h.z + .68 * orbit, blend)
+	var stride := Vector2(rig.position.x - last, rig.position.z - previous_z).length()
 	a.path = a.get("path", 0.) + stride
 	var near := point.distance_squared_to(h) < 3.4
 	var yaw := (
 		atan2(point.x - h.x, point.z - h.z) if near else -side * (1.4 if trade or speaking else .82)
 	)
+	if festival and not near:
+		yaw = lerp_angle(-side * 1.48, -side * 2.36, orbit)
 	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
 	POSE.pose(rig, a.path * .4 if stride > .002 else t, stride > .002, 0., false)
 	var body: Node3D = a.body
@@ -96,6 +102,16 @@ static func advance(
 	r.rotation.x = -.2 - .95 * reach
 	r.rotation.z = -.65 * gesture if speaking else -.08 * reach
 	other.rotation.x = -.5 - reach * (.79 if speaking else .42)
+	if festival:
+		# Take turns presenting the new pattern to the neighbours.
+		var present := smoothstep(.07, .9, orbit)
+		head.rotation.x = lerpf(head.rotation.x, -.48, present)
+		head.rotation.y += side * present * .26
+		r.rotation.x -= present * 1.31
+		r.rotation.z = -.32 * side * present
+		other.rotation.x += present * .42
+		l.rotation.x -= present * .52
+		item.rotation.x += present * .52
 	if act == "measure":
 		other.rotation.x -= .33 + .28 * sin(period * 4.)
 		r.rotation.y = -.6
