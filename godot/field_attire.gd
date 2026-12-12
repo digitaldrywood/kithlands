@@ -15,18 +15,25 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 surface;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
-void vertex(){surface=VERTEX;}
+void vertex(){
+	surface=VERTEX;
+	if(UV.x<0.0){
+		VERTEX.z+=smoothstep(0.01,0.52,1.0-VERTEX.y)*0.024*sin(3.4*TIME+VERTEX.y*8.0);
+	}
+}
 void fragment(){
 	vec4 patina=texture(relief, surface.xy*1.45+surface.z*0.42);
 	float metal=step(0.05,UV.x)*(1.0-step(0.5,UV.x));
 	ALBEDO=COLOR.rgb*(0.65+0.68*patina.a)*patina.b;
-	METALLIC=mix(0.06,0.72,metal);
-	ROUGHNESS=mix(0.73,0.33,metal)+0.25*(0.5-patina.a);
+	METALLIC=mix(0.06,0.49,metal);
+	ROUGHNESS=mix(0.73,0.52,metal)+0.25*(0.5-patina.a);
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
 	float beat=0.18+sin(TIME*2.5+UV.y)*0.04;
 	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
 }
 """
+var casting := false
+var relics := preload("res://field_relics.gd").new()
 var _paint := ShaderMaterial.new()
 var _anchors: Dictionary = {}
 var _worn: Dictionary = {}
@@ -35,7 +42,7 @@ var _slim := false
 var _strong := false
 var _title := ""
 var _crest: MeshInstance3D
-var _orb: MeshInstance3D
+var _skirt: MeshInstance3D
 var _art: SurfaceTool
 var _dye: Color
 var _gold: Color
@@ -66,11 +73,11 @@ func setup(rig: Node3D) -> void:
 	if absf(_body.get_node("GloveL").position.x) > 0.31:
 		# Keep the sigil above the treant's canopy.
 		_crest.position = Vector3(-0.823, 2.235, -0.29)
-	_crest.scale = Vector3.ONE * 0.77
+	_crest.scale = Vector3.ONE * 0.68
 	_crest.rotation = Vector3(-0.156, 0.0, 0.527)
-	_orb = _mount(_body, "Familiar")
-	_anchors.charm = _orb
-	set_process(false)
+	_skirt = _mount(_body, "Livery")
+	add_child(relics)
+	relics.setup(_body)
 
 
 func _mount(pivot: Node3D, label: String) -> MeshInstance3D:
@@ -88,6 +95,7 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 		return
 	if title != _title:
 		_title = title
+		casting = role == "Healer" or title == "Ember Mage"
 		_crest.visible = _insignia(title)
 	var equipped: Dictionary = {}
 	for item in inventory:
@@ -97,7 +105,8 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 				equipped.armor = item.get("armor_type", "")
 	if _worn == equipped and _role == role:
 		return
-	for slot in ["body", "main_hand", "charm"]:
+	relics.fit(equipped, role)
+	for slot in ["body", "main_hand"]:
 		if (
 			_role == role
 			and _armor == equipped.get("armor", "")
@@ -109,14 +118,12 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 		_dye = Color(TINT.get(rarity, TINT.common))
 		_gold = Color("cea055") if _grade > 0 else Color("988471")
 		_cloth = Color(INLAY.get(role, INLAY.Tank))
-		if slot == "charm":
-			_orb.visible = rarity != ""
-			if _orb.visible:
+		if slot == "body":
+			_skirt.visible = rarity != ""
+			if _skirt.visible:
 				_begin()
-				_charm(role)
-				_orb.mesh = _art.commit()
-				_process(0)
-			continue
+				_livery(equipped.get("armor", ""))
+				_skirt.mesh = _art.commit()
 		for side in ["L", "R"]:
 			var node: MeshInstance3D = _anchors[slot + side]
 			node.visible = rarity != ""
@@ -133,17 +140,6 @@ func refresh(inventory: Array, role: String, title: String = "") -> void:
 	_worn = equipped
 	_role = role
 	_art = null
-	set_process(_orb.visible)
-
-
-func _process(_delta: float) -> void:
-	if not _orb:
-		return
-	var t := Time.get_ticks_msec() * 0.001
-	_orb.position = Vector3(
-		0.824 + 0.088 * cos(t * 2.1), 1.833 + 0.091 * sin(t * 2.7), -0.242 + 0.145 * sin(t * 2.1)
-	)
-	_orb.rotation = Vector3(0.11 * sin(t * 1.3), t * 1.38, 0.124 * cos(t * 2.1))
 
 
 func _begin() -> void:
@@ -252,26 +248,59 @@ func _cuff(side: float) -> void:
 	_gem(outer + Vector3.RIGHT * side * 0.018, d * 0.049, 0.025, _dye, 0.83)
 
 
-func _charm(role: String) -> void:
-	var axis := Vector3.UP
-	var core := 0.084 + 0.008 * _grade
-	var n := 4 if role == "Tank" else 6 if role == "Healer" else 3
-	_gem(Vector3.ZERO, axis * core, core * 0.67, _dye, 1.34)
-	for j in n:
-		var a := TAU * j / n
-		var d := Vector3(cos(a), 0, sin(a))
-		var p := d * core * 0.97
-		var offset := axis * core * (0.24 if j % 2 else -0.24)
-		_gem(p + offset, (axis + d * 0.5) * core * 0.54, 0.036, _gold, 0.54)
-	if _grade > 1:
-		_band(Vector3.DOWN * 0.014, Vector3.UP * 0.014, core * 1.154, core * 1.154, _dye, 0.85)
-	if _grade >= 4:
-		_gem(axis * core * 1.47, axis * 0.051, 0.042, _dye, 1)
-		_gem(-axis * core * 1.47, axis * 0.051, 0.042, _dye, 1)
+# Rows wrap the waist with independent scallops and a scalloped hem.
+func _panel(t: float, depth: float, width: float, distance: float) -> Vector3:
+	var radius := 0.212 + depth * 0.041 + (0.024 if _strong else 0.0)
+	var x := sin(t) * radius
+	var y := 1.02 - depth * width
+	var z := cos(t) * (0.187 + depth * 0.097)
+	return Vector3(x, y, z) + Vector3(sin(t), 0, cos(t)) * distance
 
 
-# A single mesh, attached behind the left shoulder opposite the equipped
-# familiar. Change it only when the server sends a different class title.
+func _livery(armor: String) -> void:
+	var fabric := armor == "Cloth"
+	var hide := armor == "Leather"
+	var plate := armor == "Plate"
+	var rows := 1 if fabric else 2 if hide else 4 if plate else 5
+	var columns := 36
+	var base := (
+		_cloth
+		if fabric
+		else Color("75402a") if hide else Color("88939a") if plate else Color("455362")
+	)
+	var finish := -0.1 if fabric else 0.0 if hide else 0.15
+	var width := 0.54 if fabric else 0.32 if hide else 0.28
+	if _slim:
+		width *= 0.67
+	for i in columns:
+		var a := (float(i) / columns - 0.5) * 3.8
+		var b := (float(i + 1) / columns - 0.5) * 3.8
+		var ridge := i % 6
+		var left := width * (0.95 + sin(PI * ridge / 6.0) * 0.05)
+		var right := width * (0.95 + sin(PI * (ridge + 1) / 6.0) * 0.05)
+		if fabric:
+			left *= .79 + .21 * cos(a * 3.0)
+			right *= .79 + .21 * cos(b * 3.0)
+		for j in rows:
+			var top := float(j) / rows
+			var bottom := float(j + 1) / rows
+			var tint := base.lightened(.055) if (i + j) % 2 and armor == "Mail" else base
+			var d := 0.007 if ridge % 2 and fabric else 0.0
+			var p := _panel(a, top, left, d)
+			var q := _panel(b, top, right, d)
+			var r := _panel(b, bottom, right, .013)
+			var s := _panel(a, bottom, left, .013)
+			_face(p, q, r, tint, finish)
+			_face(p, r, s, tint, finish)
+			var hem := _gold if j == rows - 1 or plate else Color("29303d")
+			_band(s, r, .005, .005, hem, finish)
+			if not ridge:
+				_band(p, s, .005, .005, _gold, finish)
+			if ridge == 3 and j == 0:
+				_gem(p.lerp(s, .21), Vector3.UP * .018, .012, _dye, .7)
+
+
+# The class crest remains readable above the shoulder even without gear.
 func _insignia(title: String) -> bool:
 	var brass := Color("dcab54")
 	var wood := Color("663d27")

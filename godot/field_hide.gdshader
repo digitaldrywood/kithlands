@@ -1,0 +1,44 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool pelt;
+uniform bool gel;
+uniform float rough;
+uniform float metal;
+varying vec3 p;
+varying vec3 direction;
+
+void vertex(){
+	p = VERTEX;
+	direction = abs(NORMAL);
+}
+
+void fragment(){
+	// The coordinate frame follows each articulated mesh. Vary the lay of
+	// the fibres with the plane so that they flow back along the flank.
+	vec3 w = pow(direction, vec3(4.));
+	w /= max(0.0001, dot(w,vec3(1.0)));
+	vec2 stretch = pelt ? vec2(2.7, 1.06) : vec2(1.68);
+	vec4 detail = texture(texture_field, p.yz*stretch)*w.x
+		+ texture(texture_field, p.xz*stretch)*w.y
+		+ texture(texture_field, p.xy*stretch)*w.z;
+	float value = dot(COLOR.rgb, vec3(.21,.72,.07));
+	vec3 hide = mix(vec3(value), COLOR.rgb, 0.81);
+	float variation = clamp(detail.a - 0.53,-0.29,0.33);
+	float occlusion = mix(0.83,1.,detail.b);
+	ALBEDO = hide * (0.88 + variation*(pelt ? 1.19:0.74))*occlusion;
+	ROUGHNESS = clamp(rough - variation*0.38,0.12,1.);
+	METALLIC = metal;
+	if (dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
+	vec2 tilt = (detail.rg - 0.5) * (pelt ? 0.46 : 0.19);
+	vec3 slope = vec3(0.,tilt)*w.x+vec3(tilt.x,0.,tilt.y)*w.y+vec3(tilt,0.)*w.z;
+	NORMAL = normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(slope,0.)).xyz);
+	if(gel){
+		// Pale moss trapped behind the wet skin, with a grazing-angle sheen.
+		float edge = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		ALBEDO *= vec3(0.71,0.68,0.49);
+		ALBEDO += vec3(.035,.049,.003)*smoothstep(.61,.78,detail.a);
+		ROUGHNESS = .24+variation*.36;
+		EMISSION = vec3(.05,.15,.068)*edge;
+	}
+}

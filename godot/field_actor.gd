@@ -11,6 +11,7 @@ var actor_id: String
 var hostile: bool
 var goal: Vector3
 var attack := 0.0
+var recoil := 0.0
 var phase := 0.0
 var down := false
 var motion := 0.0
@@ -24,6 +25,7 @@ var gathering := false
 var bones
 var attire: Node3D
 var warning: MeshInstance3D
+var _stride := 0.0
 
 
 static func model(info: Dictionary) -> String:
@@ -49,10 +51,12 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	if kind == "brin":
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
-	if not hostile:
+	if hostile:
+		preload("res://field_hide.gd").apply(rig, kind)
+	else:
 		bones = preload("res://field_skeleton.gd").new()
 		rig.add_child(bones)
-		bones.setup(rig, kind)
+		bones.setup(rig)
 		attire = preload("res://field_attire.gd").new()
 		rig.add_child(attire)
 		attire.setup(rig)
@@ -127,13 +131,20 @@ func _process(dt: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-dt * 17))
 	phase += dt * (1.0 + 0.33 * motion)
 	attack = move_toward(attack, 0, dt * 2.7)
-	var hit := sin(attack * PI)
+	# Accelerate into the action, ease back through recovery. Damage timing
+	# and hit results are already settled by the server.
+	var hit := smoothstep(0.0, 0.69, attack) * (1.0 - smoothstep(0.69, 1.0, attack))
+	recoil = move_toward(recoil, 0.0, dt * 3.9)
+	var flinch := sin(PI * recoil) * recoil
+	_stride = fposmod(_stride + minf(0.74, dt * (5.8 + motion * 7.6)), TAU)
 	if gathering:
 		hit = absf(sin(phase * 6))
 	if hostile:
-		rig.position.z = hit * 0.38 if kind != "boss" else hit * 0.63
+		rig.position.z = hit * (0.63 if kind == "boss" else 0.38) - flinch * 0.27
+		rig.rotation.x = -flinch * 0.22
 	else:
-		bones.animate(dt, motion, hit, gathering)
+		bones.animate(dt, motion, hit, gathering, attire.casting, attire.relics.hand.mesh != null)
+		attire.relics.animate(dt, phase, motion, hit, gathering)
 	rig.rotation.z = lerp_angle(rig.rotation.z, 1.42 if down else 0.0, 1.0 - exp(-dt * 7))
 	if down:
 		return
@@ -142,14 +153,17 @@ func _process(dt: float) -> void:
 	if kind == "bat":
 		Pose.pose(rig, phase, motion > 0.17, hit, hostile)
 		return
-	var gait := sin(phase * 10) * motion
+	var gait := sin(_stride) * motion
 	match kind:
 		"slime":
-			rig.position.y = absf(gait) * 0.32
+			rig.position.y = maxf(0.0, absf(gait) - 0.14) * 0.36
 			rig.scale.y = 1.0 + sin(phase * 4) * 0.09 + hit * 0.39 - 0.19 * absf(gait)
-			rig.scale.x = 1.0 - 0.22 * hit + 0.08 * absf(gait)
+			rig.scale.x = 1.0 / sqrt(rig.scale.y)
+			rig.scale.z = rig.scale.x
+			rig.rotation.x += 0.085 * gait
 		"archivist":
 			rig.position.y = 0.18 + 0.13 * sin(phase * 2) - hit * 0.17
+			body.rotation.x = .08 * hit
 			body.get_node("Orbit").rotation.y = phase * 0.85 + hit
 			for i in 8:
 				var angle := TAU * (i + 0.5) / 8
@@ -157,16 +171,21 @@ func _process(dt: float) -> void:
 				body.get_node("Arm%d" % i).rotation = Vector3(-sin(angle), 0, cos(angle)) * lift
 		"boss":
 			rig.position.y = 0.19 * sin(phase * 2.8) - 0.2 * hit
-			body.get_node("WingL").rotation.y = sin(phase * 8) * 0.72
-			body.get_node("WingR").rotation.y = -sin(phase * 8) * 0.72
+			body.rotation.x = .12 * hit + .028 * sin(phase * 2.8)
+			var sweep := sin(phase * 8) * .72
+			var lift := cos(phase * 8) * .11
+			body.get_node("WingL").rotation = Vector3(0, sweep, -lift)
+			body.get_node("WingR").rotation = Vector3(0, -sweep, lift)
 		"wolf", "goblin":
-			rig.position.y = absf(gait) * 0.064
+			rig.position.y = absf(gait) * 0.052 + 0.012 * sin(phase * 3.1)
+			body.rotation.y = 0.063 * gait - 0.16 * hit
 			body.get_node("ForeL").rotation.x = 0.54 * gait
 			body.get_node("ForeR").rotation.x = -0.54 * gait
 			if kind == "wolf":
-				body.get_node("HindL").rotation.x = -0.49 * gait
-				body.get_node("HindR").rotation.x = 0.49 * gait
-				body.get_node("Brush").rotation.y = 0.34 * sin(phase * 5)
+				var hind := sin(_stride - 0.32) * motion
+				body.get_node("HindL").rotation.x = -0.49 * hind
+				body.get_node("HindR").rotation.x = 0.49 * hind
+				body.get_node("Brush").rotation.y = 0.24 * sin(phase * 3.7) - hind * 0.21
 				body.get_node("Snout").rotation.x = 0.08 * sin(phase * 3) + 0.45 * hit
 			else:
 				body.get_node("HandL").rotation.x = -0.5 * gait - hit

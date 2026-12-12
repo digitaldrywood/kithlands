@@ -1,0 +1,56 @@
+extends Node3D
+## Cosmetic props only. Named library meshes share geometry between party members.
+const KIT := preload("res://assets/relics.glb")
+const IN_HAND := {"Tank": "Stonecut", "DPS": "Starfall", "Healer": "Linden"}
+const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
+
+static var library := {}
+var hand := MeshInstance3D.new()
+var charm := MeshInstance3D.new()
+var caster := false
+var _swing := 0.0
+
+
+func setup(body: Node3D) -> void:
+	if library.is_empty():
+		var source := KIT.instantiate()
+		for prop in source.find_children("*", "MeshInstance3D", true, false):
+			# Some glTF surface-zero materials arrive without the vertex-color flag.
+			for i in prop.mesh.get_surface_count():
+				var surface := prop.mesh.surface_get_material(i) as StandardMaterial3D
+				if surface and not surface.vertex_color_use_as_albedo:
+					var painted := surface.duplicate() as StandardMaterial3D
+					painted.vertex_color_use_as_albedo = true
+					prop.mesh.surface_set_material(i, painted)
+			library[str(prop.name)] = prop.mesh
+		source.free()
+	body.get_node("GloveR/WristR").add_child(hand)
+	hand.name = "Gripped"
+	hand.position = Vector3(.024, -.323, .132)
+	body.add_child(charm)
+	charm.name = "BeltCharm"
+	charm.position = Vector3(-.105, 1.019, .157)
+	charm.rotation.y = -.29
+	hand.hide()
+	charm.hide()
+
+
+func fit(equipped: Dictionary, role: String) -> void:
+	caster = role != "Tank"
+	hand.mesh = library.get(IN_HAND.get(role, "")) if equipped.has("main_hand") else null
+	hand.visible = hand.mesh != null
+	charm.mesh = library.get(MEDALS.get(role, "")) if equipped.has("charm") else null
+	charm.visible = charm.mesh != null
+
+
+func animate(dt: float, phase: float, moving: float, hit: float, working: bool) -> void:
+	if hand.mesh:
+		# Stow at work. The prop inherits the full arm and elbow animation.
+		hand.visible = not working
+		var angle := (0.31 if caster else 0.82) + 0.18 * moving
+		var tilt := 0.42 if caster else 0.93
+		hand.rotation = Vector3(angle + hit * tilt, 0.16, -0.31 if caster else -0.49)
+	if charm.visible:
+		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
+		charm.rotation.z = sin(phase * 9.0) * _swing * .19
+		charm.rotation.x = -.13 - _swing * .19 * absf(cos(phase * 9.0)) - hit * .29

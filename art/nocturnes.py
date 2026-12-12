@@ -776,5 +776,6 @@ def bat():
     emit("bat")
 
 
-wolf()
-bat()
+if __name__ == "__main__":
+    wolf()
+    bat()

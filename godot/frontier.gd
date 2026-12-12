@@ -85,6 +85,8 @@ func _initialize_land() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = OCCLUSION
 		mat.set_shader_parameter("grain", _weather.noise)
+		mat.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
+		mat.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
 		mat.set_shader_parameter("lava", kind == "Lava")
 		mat.set_shader_parameter("reef", kind == "Reef")
 		mat.set_shader_parameter("pool", kind == "Pool")

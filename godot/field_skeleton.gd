@@ -3,9 +3,7 @@ extends Skeleton3D
 ## attire. Bone attachments supply the evaluated rigid-part transforms, while
 ## boots use two-point skinning around the ankle so the sole can remain flat.
 const SIDES := ["L", "R"]
-const MAGIC := ["rook", "mira", "fenn", "vara", "oren"]
 var _rig: Node3D
-var _kind: String
 var _parts: Array[Node3D] = []
 var _links: Array[BoneAttachment3D] = []
 var _ids: Dictionary = {}
@@ -26,11 +24,10 @@ var _swimmer := false
 var _moved := false
 
 
-func setup(rig: Node3D, kind: String) -> void:
+func setup(rig: Node3D) -> void:
 	if _rig:
 		return
 	_rig = rig
-	_kind = kind
 	_last = rig.global_position
 	_time = (rig.get_instance_id() % 571) * 0.013
 	var root := rig.find_child("Traveler", true, false) as Node3D
@@ -212,15 +209,18 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
 
 
-func animate(dt: float, motion: float, hit: float, gathering: bool) -> void:
+func animate(
+	dt: float, motion: float, hit: float, gathering: bool, magic: bool, carrying: bool
+) -> void:
 	if not _rig or _parts.is_empty():
 		return
 	_time += dt
 	_pace(dt, motion)
 	_work = lerpf(_work, 1.0 if gathering else 0.0, 1.0 - exp(-dt * 13))
 	_hurt = move_toward(_hurt, 0.0, dt * 3.35)
-	var magic := _kind in MAGIC
-	var breath := sin(_time * 3.08)
+	var breath := sin(_time * 2.47) + 0.12 * sin(_time * 4.94)
+	var rest := (1.0 - _move) * (1.0 - _work) * (1.0 - hit)
+	var shift := sin(_time * 1.11) * rest
 	var beat := TAU * (_phase - _contact * 0.5)
 	var stride := sin(beat) * _move
 	var sway := cos(beat) * _move
@@ -236,7 +236,7 @@ func animate(dt: float, motion: float, hit: float, gathering: bool) -> void:
 		+ breath * 0.018
 	)
 	var twist := stride * 0.14 - attack * (0.18 if magic else 0.52) + reach * 0.21 + flinch * 0.17
-	var roll := -0.048 * sway + flinch * 0.14
+	var roll := -0.048 * sway + flinch * 0.14 + shift * 0.023
 	var drop := (
 		0.032
 		+ _move * (0.051 + 0.055 * cos(beat * 2))
@@ -246,7 +246,7 @@ func animate(dt: float, motion: float, hit: float, gathering: bool) -> void:
 		+ flinch * 0.096
 	)
 	var offset := Vector3(
-		-0.051 * sway + 0.008 * breath, -drop, attack * 0.159 - _work * 0.104 - flinch * 0.122
+		-0.051 * sway + 0.019 * shift, -drop, attack * 0.159 - _work * 0.104 - flinch * 0.122
 	)
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
@@ -282,11 +282,20 @@ func animate(dt: float, motion: float, hit: float, gathering: bool) -> void:
 	set_bone_pose_position(_ids.Traveler, base.origin)
 	set_bone_pose_rotation(_ids.Traveler, basis_pose.get_rotation_quaternion())
 	_rotation(
-		"Cowl", Vector3(-lean * 0.53 + reach * 0.34 + breath * 0.028, -twist * 0.63, -roll * 0.5)
+		"Cowl",
+		Vector3(
+			-lean * 0.53 + reach * 0.34 + breath * 0.028,
+			-twist * 0.63 + sin(_time * 0.83) * rest * 0.083,
+			-roll * 0.5
+		)
 	)
 	_rotation(
 		"Mantle",
-		Vector3(0.079 + _move * 0.49 + 0.064 * breath - lean * 0.3, stride * 0.072, sway * 0.09)
+		Vector3(
+			0.065 + _move * (0.34 + 0.125 * sin(beat * 2.0 - 0.57)) + 0.048 * breath - lean * 0.23,
+			stride * 0.072,
+			sway * 0.09 + shift * 0.044
+		)
 	)
 	for side in SIDES:
 		var sign_side := 1.0 if side == "R" else -1.0
@@ -298,10 +307,15 @@ func animate(dt: float, motion: float, hit: float, gathering: bool) -> void:
 			- reach * 0.34
 			+ flinch * 0.43
 		)
-		var spread := 0.09 + attack * (0.57 if magic else 0.27) + flinch * 0.41
+		var spread := 0.079 + attack * (0.51 if magic else 0.22) + flinch * 0.31
+		# Soften the loaded arm's arc and let the free one counterbalance.
+		if side == "R" and carrying:
+			arm -= stride * sign_side * 0.34
+			spread += 0.078
+		arm += breath * 0.027 + shift * sign_side * 0.026
 		var elbow := -0.23 - 0.47 * _move - 0.19 * reach - attack * (0.42 if magic else 0.21)
 		if _swimmer:
 			spread += 0.27 + _move * (0.47 + 0.29 * sin(_time * 4.36))
 			arm += 0.31 * cos(_time * 4.36) * _move
-		_rotation("Glove" + side, Vector3(arm, -sign_side * reach * 0.24, sign_side * spread))
+		_rotation("Glove" + side, Vector3(arm, -sign_side * reach * 0.24, -sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, 0))

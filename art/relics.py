@@ -1,0 +1,283 @@
+"""Carried heirlooms and belt charms in the Expedition rig's local space.
+
+Run in Blender after forge_heroes. Each named mesh is one reusable prop.
+"""
+
+import sys
+from math import cos, pi, sin, tau
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from forge_heroes import (
+    OUT,
+    Part,
+    brass,
+    edge,
+    gold,
+    hide,
+    parts,
+    russet,
+    shade,
+    silver,
+    steel,
+)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def arc(obj, c, x, y, z, rx, ry, width, start=0, end=tau):
+    obj.thread(
+        c,
+        [
+            (x + rx * cos(t), y + ry * sin(t), z)
+            for t in [start + (end - start) * i / 32 for i in range(33)]
+        ],
+        width,
+    )
+
+
+def turned(obj, c, profile):
+    obj.loft(c, [(0, y, 0, w, w) for y, w in profile], 12)
+
+
+def wound(o):
+    # Pigmented cord winding around a dark leather grip.
+    turned(o, hide, [(-0.148, 0.026), (-0.124, 0.023), (0.137, 0.023), (0.158, 0.026)])
+    for j in range(14):
+        y = -0.132 + j * 0.019
+        turned(
+            o,
+            russet if j % 4 else brass,
+            [(y, 0.025), (y + 0.011, 0.026), (y + 0.014, 0.024)],
+        )
+    for s in [-1, 1]:
+        y = 0.144 * s
+        turned(
+            o,
+            [brass, gold, brass],
+            [
+                (y - 0.015, 0.023),
+                (y - 0.009, 0.032),
+                (y + 0.007, 0.032),
+                (y + 0.015, 0.024),
+            ],
+        )
+
+
+def stonecut():
+    o = Part("Stonecut", (0, 0, 0))
+    wound(o)
+    o.ball(steel, 0, -0.193, 0, 0.043, 0.055, 0.043)
+    o.jewel(0, -0.19, 0.032, 0.023, "325471")
+    # A stepped, blue-steel fantasy silhouette and inset gold mosaic.
+    for s in [-1, 1]:
+        o.thread(
+            brass,
+            [
+                (0, 0.188, 0),
+                (0.074 * s, 0.181, 0),
+                (0.155 * s, 0.198, 0),
+                (0.208 * s, 0.246, 0),
+            ],
+            [0.041, 0.033, 0.024, 0.007],
+            9,
+        )
+        o.thread(
+            gold,
+            [
+                (0, 0.188, 0.036),
+                (0.074 * s, 0.181, 0.03),
+                (0.155 * s, 0.198, 0.021),
+                (0.208 * s, 0.246, 0.006),
+            ],
+            0.004,
+        )
+        o.ball(gold, 0.161 * s, 0.201, 0, 0.019, 0.023, 0.023)
+        for z in [-1, 1]:
+            prev = None
+            for y, w, d in [
+                (0.18, 0.05, 0.024),
+                (0.284, 0.062, 0.023),
+                (0.4, 0.048, 0.018),
+                (0.92, 0.04, 0.014),
+                (1.04, 0.012, 0.006),
+                (1.09, 0.001, 0.0005),
+            ]:
+                row = [
+                    (s * w * a, y, z * d * b)
+                    for a, b in [(0, 1), (0.26, 0.76), (0.73, 0.78), (1, 0)]
+                ]
+                if prev:
+                    for j, c in enumerate([shade, steel, silver]):
+                        o.face(c, prev[j], prev[j + 1], row[j + 1], row[j])
+                prev = row
+            o.thread(
+                gold,
+                [
+                    (0, 0.24, 0.026 * z),
+                    (0.014 * s, 0.31, 0.021 * z),
+                    (0, 0.42, 0.019 * z),
+                ],
+                [0.007, 0.004, 0.001],
+            )
+    o.jewel(0, 0.2, 0.027, 0.046, "366c89")
+    o.jewel(0, 0.2, -0.038, 0.032, "366c89")
+
+
+def branches(crook):
+    o = Part("Linden" if crook else "Starfall", (0, 0, 0))
+    wound(o)
+    turned(
+        o,
+        hide,
+        [
+            (-0.625, 0.018),
+            (-0.57, 0.026),
+            (-0.142, 0.024),
+            (0.14, 0.023),
+            (0.52, 0.029),
+            (0.721, 0.037),
+        ],
+    )
+    for i in range(3):
+        o.thread(
+            russet,
+            [
+                (
+                    0.026 * sin(t + i * tau / 3),
+                    0.15 + t * 0.05,
+                    0.026 * cos(t + i * tau / 3),
+                )
+                for t in [j * 0.35 for j in range(32)]
+            ],
+            0.005,
+        )
+    for y in [-0.59, -0.51, 0.39, 0.43, 0.595, 0.642]:
+        turned(
+            o,
+            [brass, gold, brass],
+            [(y - 0.025, 0.025), (y - 0.01, 0.036), (y, 0.036), (y + 0.007, 0.025)],
+        )
+    if crook:
+        arc(o, hide, 0.155, 0.716, 0, 0.155, 0.168, 0.031, -0.44, pi)
+        arc(o, gold, 0.155, 0.716, 0.028, 0.155, 0.168, 0.004, -0.44, pi)
+        for j in range(7):
+            a = j * 0.44
+            x = 0.155 + 0.155 * cos(a)
+            y = 0.716 + 0.168 * sin(a)
+            o.thread(
+                "4b764f",
+                [
+                    (x, y, 0),
+                    (x + 0.072 * cos(a - 0.2), y + 0.07 * sin(a - 0.2), 0.02),
+                    (x + 0.14 * cos(a), y + 0.155 * sin(a), 0),
+                ],
+                [0.009, 0.041, 0.001],
+                5,
+            )
+        o.thread(brass, [(0.155, 0.856, 0), (0.155, 0.738, 0)], 0.006)
+        o.jewel(0.155, 0.716, 0, 0.051, "57c3a5")
+    else:
+        for s in [-1, 1]:
+            o.thread(
+                edge,
+                [
+                    (0, 0.644, 0),
+                    (s * 0.111, 0.753, 0),
+                    (s * 0.133, 0.88, 0),
+                    (s * 0.074, 0.974, 0),
+                ],
+                [0.039, 0.026, 0.019, 0.003],
+                9,
+            )
+            o.thread(
+                gold,
+                [
+                    (0, 0.652, 0.037),
+                    (s * 0.111, 0.753, 0.025),
+                    (s * 0.133, 0.88, 0.019),
+                    (s * 0.074, 0.974, 0.001),
+                ],
+                0.004,
+            )
+        o.loft(
+            ["423160", "8456b5", "bb94cc"],
+            [
+                (0, 0.671, 0, 0.012, 0.012),
+                (0, 0.787, 0, 0.075, 0.075),
+                (0, 0.867, 0, 0.066, 0.066),
+                (0, 1.017, 0, 0.001, 0.001),
+            ],
+            7,
+        )
+        for j in range(3):
+            arc(
+                o,
+                gold,
+                0,
+                0.801,
+                0,
+                0.142,
+                0.094,
+                0.006,
+                pi * (1 + j * 0.21),
+                pi * (1.58 + j * 0.21),
+            )
+        o.jewel(0, 0.719, 0.063, 0.026, "eea94c")
+
+
+def medallion(name, tint, n):
+    o = Part(name, (0, 0, 0))
+    # The attachment point sits on the belt, above the pendant.
+    o.thread(hide, [(0, 0.035, -0.055), (0, 0.035, 0.021), (0, -0.031, 0.028)], 0.014)
+    arc(o, gold, 0, -0.044, 0.024, 0.018, 0.024, 0.006)
+    o.ball(shade, 0, -0.133, 0.013, 0.078, 0.078, 0.024, 20)
+    arc(o, brass, 0, -0.133, 0.025, 0.078, 0.078, 0.009)
+    arc(o, silver, 0, -0.133, 0.03, 0.063, 0.063, 0.004)
+    for j in range(n):
+        a = j * tau / n
+        d, e = sin(a), cos(a)
+        o.thread(
+            edge,
+            [
+                (0.025 * d, -0.133 + 0.025 * e, 0.036),
+                (0.051 * d, -0.133 + 0.051 * e, 0.039),
+                (0.1 * d, -0.133 + 0.1 * e, 0.027),
+            ],
+            [0.006, 0.018, 0.001],
+            5,
+        )
+        o.ball(gold, 0.075 * d, -0.133 + 0.075 * e, 0.035, 0.007, 0.007, 0.007, 6)
+    o.jewel(0, -0.133, 0.036, 0.041, tint)
+    if name == "Springtide":
+        for i in [-1, 0, 1]:
+            o.thread(
+                "519683",
+                [
+                    (i * 0.033, -0.196, 0.025),
+                    (i * 0.036, -0.22, 0.032),
+                    (i * 0.04, -0.275 + abs(i) * 0.022, 0.026),
+                ],
+                [0.003, 0.014, 0.002],
+            )
+    if name == "Smolder":
+        o.ball("241625", 0, -0.133, 0.067, 0.009, 0.027, 0.004)
+
+
+stonecut()
+branches(True)
+branches(False)
+medallion("Sunrise", "e59c31", 12)
+medallion("Springtide", "69d2be", 5)
+medallion("Smolder", "d85e35", 8)
+for part in parts:
+    part.build()
+bpy.ops.export_scene.gltf(
+    filepath=str(OUT / "relics.glb"),
+    export_format="GLB",
+    export_animations=False,
+    export_yup=True,
+    export_vertex_color="ACTIVE",
+)
