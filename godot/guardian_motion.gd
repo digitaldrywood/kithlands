@@ -88,7 +88,35 @@ func _plant(part: Node3D, rest: Vector3, offset: float, stride: float, croc: boo
 	target.y += lift - (.006 if croc else .024)
 	var reach: Vector3 = part.get_parent_node_3d().basis.inverse() * target - part.position
 	part.quaternion = Quaternion(rest.normalized(), reach.normalized())
-	part.scale = Vector3.ONE * clampf(reach.length() / rest.length(), .81, 1.23)
+	var length := clampf(reach.length() / rest.length(), .81, 1.23)
+	if croc:
+		# The leading claw can be well below the heel on the trailing
+		# stride. Solve for the first point of contact in the tilted rig.
+		var body := part.get_parent_node_3d()
+		var base := _offset.y + body.position.y + (body.basis * part.position).y
+		var up := body.basis.transposed() * Vector3.UP
+		var axis := reach.cross(up).normalized()
+		for attempt in 3:
+			var down := part.quaternion.inverse() * -up
+			length = (base - lift) / maxf(.1, _depth(rest, down))
+			if length >= .8 or attempt == 2:
+				break
+			# On a tight turn open the hip instead of compressing the
+			# entire trailing leg into the flank.
+			part.quaternion = Quaternion(axis, .8 - length) * part.quaternion
+	part.scale = Vector3.ONE * clampf(length, .7, 1.27)
+
+
+# Heel pad, three toe pads and their hooked tips in art/river_guardians.py.
+func _depth(rest: Vector3, down: Vector3) -> float:
+	var heel := Vector3(.323 * signf(rest.x), -.35, rest.z)
+	var depth := down.dot(heel) + .064
+	for i in [-1., 0., 1.]:
+		var toe := heel + Vector3(.106 * i, -.022, .182 - .026 * absf(i))
+		depth = maxf(depth, down.dot(toe) + .027)
+		depth = maxf(depth, down.dot(toe + Vector3(0., -.024, .053)) + .002)
+		depth = maxf(depth, down.dot(heel + Vector3(.074 * i, -.022, .036)) + .044)
+	return depth
 
 
 func _croc(body: Node3D, t: float, gait: float, hit: float, open: float, effort: float) -> void:
@@ -108,8 +136,10 @@ func _croc(body: Node3D, t: float, gait: float, hit: float, open: float, effort:
 			- .51 * _lag
 			+ .23 * _sting
 		)
-		tail.rotation.x = .013 * breath + .043 * hit + .061 * _lag
-	_joints.Snout.rotation.x = .048 * breath + .099 * hit - .261 * open - .41 * _sting
+		tail.rotation.x = .013 * breath + .043 * hit + .061 * _lag + .068 * _speed
+	_joints.Snout.rotation.x = (
+		.048 * breath + .099 * hit - .334 * open - .41 * _sting - .077 * _speed
+	)
 	_joints.Snout.rotation.y = (
 		-.226 * gait + .146 * sin(t * 1.48) * (1. - _speed) + .182 * hit - .52 * _sting
 	)

@@ -2,6 +2,8 @@ extends RefCounted
 ## Ground gaits use actual distance in rig space. The upper limb pivots
 ## remain attached, with the paw rising only during the recovery stroke.
 var _guardian: RefCounted
+var _airborne := false
+var _draft := 0.
 var _cycle := 0.
 var _running := 0.
 var _fall := 0.
@@ -29,6 +31,7 @@ func bind(body: Node3D) -> void:
 		for node in body.get_children():
 			if node is Node3D:
 				_parts[str(node.name)] = node
+		_airborne = _parts.has("WingL") or _parts.has("Orbit")
 		if _parts.has("Escrow") or _parts.has("Scull0"):
 			_guardian = preload("res://guardian_motion.gd").new()
 			_guardian.bind(body)
@@ -83,6 +86,9 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 	if _guardian:
 		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
 		return
+	if _airborne:
+		# A wing or feeler trails a change in course by a fraction of a beat.
+		_draft = lerpf(_draft, _travel.x * motion, 1. - exp(-dt * 7.))
 	match kind:
 		"bat":
 			# The ears turn before a dive. Carry the weight forward on the
@@ -114,7 +120,8 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			body.rotation.x = dip
 			body.position.z = -.74 * sin(dip)
 			body.position.y += .75 * (1. - cos(dip)) + .13 * flinch
-			body.rotation.z = sin(phase * 3.) * .081 - _travel.x * motion * .34
+			rig.position.y = .04 + .13 * absf(_draft)
+			body.rotation.z = sin(phase * 3.) * .081 - _draft * .26
 			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6)
 			body.rotation.z += bank
 			body.position.x = .74 * sin(body.rotation.z)
@@ -255,9 +262,12 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			_paw(_parts.ForeL, 0., reach, contact, rise, motion, length)
 			_paw(_parts.ForeR, .5, reach, contact, rise, motion, length)
 		"archivist":
-			rig.position.y = .18 + .13 * sin(phase * 2) - hit * .17 + flinch * .23
-			body.rotation.x = .08 * hit + .033 * sin(phase * 1.47)
-			body.rotation.z = .045 * cos(phase * 1.47)
+			# Draw up over the book, pitch forward, then trail the arms.
+			rig.position.y = .265 + .112 * sin(phase * 2) - hit * .115 + flinch * .23
+			rig.position.y += .084 * _opening + .07 * motion
+			rig.position.z -= .19 * _opening
+			body.rotation.x = .11 * hit + .033 * sin(phase * 1.47) + .064 * motion
+			body.rotation.z = .045 * cos(phase * 1.47) - .097 * _draft
 			_parts.Orbit.rotation.y = phase * .85 + hit + effort * .38 * sin(phase * 4.)
 			# The moving astrolabe lens sweeps across a page, snaps back
 			# to the attacker and contracts as power accumulates.
@@ -279,7 +289,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				)
 				# Keep the forward pair below the open codex. The arm beside
 				# the book uncoils to the side instead of through its pages.
-				var spread := .066 * sin(phase * 2. + a)
+				var spread := .066 * sin(phase * 2. + a) + .086 * _draft * cos(a)
 				if i in [1, 2]:
 					spread += (.34 if i == 1 else -.19) * (1. + .28 * hit)
 					lift = clampf(lift * .47, -.23, .29)
@@ -290,9 +300,10 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				pivot.basis = Basis(Vector3.UP, spread) * Basis(Vector3(-sin(a), 0, cos(a)), lift)
 		"boss":
 			# Hold a low hover, banking into a thrust after drawing back.
-			rig.position.y = .19 + .112 * sin(phase * 2.8) - .17 * hit + .049 * cos(phase * 8.)
+			rig.position.y = .282 + .1 * sin(phase * 2.8) - .115 * hit + .044 * cos(phase * 8.)
+			rig.position.y += .074 * _opening + .09 * absf(_draft)
 			rig.position.z -= .23 * _opening
-			body.rotation.z = .069 * sin(phase * 2.8) - .126 * _travel.x * motion
+			body.rotation.z = .069 * sin(phase * 2.8) - .126 * _draft
 			body.rotation.y = .087 * cos(phase * 2.3) * (1. - motion) - .12 * _opening
 			body.rotation.x = .12 * hit + .028 * sin(phase * 2.8)
 			var flutter := .18 * sin(phase * 11.) + .37 * _opening + .19 * flinch
@@ -301,7 +312,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				-.20 * hit, .08 * motion, .23 + flutter + .071 * sin(phase * 6.)
 			)
 			var sweep := sin(phase * 8) * .72 + .15 * sin(phase * 16. + .5) - .25 * hit
-			var lift := cos(phase * 8) * .16 + .32 * hit
+			var lift := cos(phase * 8) * .16 + .32 * hit + .085 + .13 * flinch
 			_parts.WingL.rotation = Vector3(0, sweep, -lift)
 			_parts.WingR.rotation = Vector3(0, -sweep, lift)
 			# Lower fans trail each stroke with more flex while enraged.
@@ -309,6 +320,14 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			var curl := .16 * sin(phase * 8. - .45) - .27 * hit + effort * .09
 			_parts.HindwingL.rotation = Vector3(curl, sweep - drag, -lift - curl)
 			_parts.HindwingR.rotation = Vector3(curl, -sweep + drag, lift + curl)
+	if _airborne:
+		# Fly in the local tangent plane, including the forward displacement
+		# of a dive. Rotate about the shadow rather than the centre of mass.
+		var surface: Basis = actor.shadow.basis
+		var up := Vector3(-surface.x.y, 1., -surface.z.y).normalized()
+		var bank := Quaternion(Vector3.UP, up)
+		rig.quaternion = bank * rig.quaternion
+		rig.position = bank * Vector3(0., rig.position.y * actor._rest_scale.y, rig.position.z)
 
 
 # The actor already samples the grade spanning its shadow. Use that for
@@ -432,6 +451,7 @@ func revive(rig: Node3D, size: Vector3) -> void:
 	_opening = 0.
 	_last_hit = 0.
 	_running = 0.
+	_draft = 0.
 	if _guardian:
 		_guardian.reset()
 	_fall = 0.
@@ -540,18 +560,18 @@ func fall(actor: Node3D, dt: float) -> bool:
 					trail if i % 2 else buckle
 				)
 	var final := Vector3(0, lift * size.y, final_z * size.z)
-	# Guardians already stand on grade. Keep them planted throughout the
+	# Guardians and flyers already track the grade throughout the
 	# fall. Other rigs roll onto the grade as they make contact.
 	var normal := Vector3(-_shadow_size.x.y, 1., -_shadow_size.z.y).normalized()
 	var tilt := Quaternion(Vector3.UP, normal)
 	var end_pose := Quaternion.from_euler(end)
-	if _guardian:
+	if _guardian or _airborne:
 		end_pose = tilt * end_pose
 		final = tilt * final
 		tilt = Quaternion.IDENTITY
 	else:
 		tilt = Quaternion.IDENTITY.slerp(tilt, impact)
-	var settle_axis := normal if _guardian else Vector3.UP
+	var settle_axis := normal if _guardian or _airborne else Vector3.UP
 	rig.quaternion = tilt * _start.basis.get_rotation_quaternion().slerp(end_pose, impact)
 	rig.scale = _start.basis.get_scale().lerp(size, impact)
 	rig.position = (
