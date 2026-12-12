@@ -176,12 +176,17 @@ func _ready() -> void:
 	sheet.add_child(steps)
 	steps.manual.connect(
 		func():
-			if steps.advanced:
+			if steps.recruiting:
+				ordered.emit("guide:companions")
+				recruit.emit()
+			elif steps.advanced:
 				journal.emit()
 			else:
 				manual.emit()
 	)
-	steps.dismiss.connect(ordered.emit.bind("guide:seen"))
+	steps.dismiss.connect(
+		func(): ordered.emit("guide:companions" if steps.recruiting else "guide:seen")
+	)
 	sheet.add_child(joystick)
 	joystick.visible = false
 	joystick.gui_input.connect(_move_stick)

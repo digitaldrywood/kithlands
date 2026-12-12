@@ -354,6 +354,8 @@ func (f *fieldSession) endSolo() {
 
 func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	v.CanSwap = f.canSwap()
+	v.RecruitGuide = v.CanSwap && !f.RecruitSeen && f.Progress.Size == 1 &&
+		f.Founder != "" && len(f.Unlocked) == 1 && f.completedOrigin(f.Founder)
 	v.Roster = slices.Clone(f.heroes)
 	for i, h := range v.Roster {
 		v.Roster[i] = f.hero(h.ID)

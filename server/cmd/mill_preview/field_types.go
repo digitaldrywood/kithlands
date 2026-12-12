@@ -205,8 +205,9 @@ type fieldFrame struct {
 	NextLevelXP     int        `json:"next_level_xp"`
 	contractView
 	storyView
-	Roster  []fieldHero `json:"roster"`
-	CanSwap bool        `json:"can_swap"`
+	Roster       []fieldHero `json:"roster"`
+	RecruitGuide bool        `json:"recruit_guide,omitempty"`
+	CanSwap      bool        `json:"can_swap"`
 	gardenView
 	Gathering string `json:"gathering"`
 	marketView

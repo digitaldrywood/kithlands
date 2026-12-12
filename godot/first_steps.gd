@@ -9,6 +9,7 @@ var help := Button.new()
 var skip := Button.new()
 var origin := Vector2.INF
 var advanced := false
+var recruiting := false
 
 
 func _ready() -> void:
@@ -47,10 +48,20 @@ func _ready() -> void:
 
 
 func refresh(hud, at: Vector2) -> void:
-	visible = hud.info.get("first_steps", false) and not hud.collapsed and not hud.info.combat
+	recruiting = hud.info.get("recruit_guide", false)
+	visible = (
+		(recruiting or hud.info.get("first_steps", false))
+		and not hud.collapsed
+		and not hud.info.combat
+	)
 	if not visible:
 		return
 	position = at
+	if recruiting:
+		title.text = "Grow your company"
+		text.text = "Play a second hero’s story to add them to your party."
+		help.text = "Choose a hero"
+		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
 	var here := Vector2(leader.x, leader.z)
 	if origin == Vector2.INF:
