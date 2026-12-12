@@ -39,6 +39,7 @@ func run() -> void:
 		quit(1)
 		return
 	_check_spill()
+	_check_pearl_and_basalt()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
 	var plants := preload("res://assets/specimens.glb").instantiate()
 	var scenery := REGION.KIT.instantiate()
@@ -352,6 +353,39 @@ func _check_spill() -> void:
 		or absf(bed.get_pixelv(at - step * 47).g - SOIL.NEUTRAL) > .005
 	):
 		push_error("Lost signed light, central contact or unlit guard band")
+		failed = true
+
+
+func _check_pearl_and_basalt() -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	var shell := Transform3D(Basis(Vector3.UP, PI * .5), Vector3.ZERO)
+	var rocks := Transform3D(Basis.IDENTITY, Vector3(10., 0., 0.))
+	var spans := {
+		["NacreSpan@1", 0]: [shell],
+		["KilnSpan@2", 0]: [rocks],
+		["KilnSpan@3", 0]: [shell],
+	}
+	var cool := SOIL.span_lights(spans, "NacreSpan")
+	var warm := SOIL.span_lights(spans, "KilnSpan")
+	if (
+		cool.size() != 1 or warm.size() != 2
+		or not cool[0].origin.is_equal_approx(Vector3(0., .789, -2.562))
+		or not warm[0].origin.is_equal_approx(Vector3(7.166, .823, -1.157))
+	):
+		push_error("A lamp no longer follows its rail or blocks an opening")
+		failed = true
+	var bed := SOIL.bake(Vector2.ZERO, {["Scallop", 0]: [shell], ["Basalt", 0]: [rocks]})
+	var at := SOIL.SIZE / 2
+	var step := Vector2i.RIGHT * int(SOIL.DENSITY)
+	# A quarter turn puts the pearl east of the hinge. The hinge shadow
+	# stays centred. Both it and the pillar base still occlude the spill.
+	if (
+		bed.get_pixelv(at + step).g >= bed.get_pixelv(at - step).g - .04
+		or bed.get_pixelv(at + step * 12).g <= SOIL.NEUTRAL + .02
+		or bed.get_pixelv(at).r > .2
+		or bed.get_pixelv(at + step * 10).r > .2
+	):
+		push_error("Lost rotated pearl, basalt bounce or contact shadow")
 		failed = true
 
 

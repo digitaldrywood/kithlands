@@ -52,6 +52,8 @@ const RADIUS := {
 	"Botanist": 1.09,
 	"Elixirs": 1.05,
 	"Cache": 1.1,
+	"NacreLamp": .68,
+	"KilnLamp": .51,
 	"Embers": .54,
 	"Ember": .84
 }
@@ -59,7 +61,14 @@ const RADIUS := {
 # The same field carries fixed light pools where adding hundreds of real
 # lights would overflow the compatibility renderer. Positive radius in metres
 # for amber, negative for turquoise. Only use actually emissive fixed props.
-const POOLS := {"Votive": 3.4, "Embers": 1.46, "Glowcaps": -3.84, "Azurite": -3.12}
+const POOLS := {
+	"Votive": 3.4, "Embers": 1.46, "Glowcaps": -3.84, "Azurite": -3.12,
+	"Scallop": -2.65, "Basalt": 3.36,
+	"NacreLamp": -2.35, "KilnLamp": 1.85
+}
+# The pearl sits in the open lip of the shell, forward of the hinge.
+# This is the shell-local centre of the oval in art/region_origins.py.
+const PEARL := Vector3(0., .413, .25)
 const NEUTRAL := 128. / 255.
 
 
@@ -84,8 +93,9 @@ static func _stamp(
 		if not radii.has(kind):
 			continue
 		for item: Transform3D in batches[key]:
+			var source := item * PEARL if light and kind == "Scallop" else item.origin
 			var at := (
-				(Vector2(item.origin.x, item.origin.z) - center) * DENSITY + Vector2(SIZE) * .5
+				(Vector2(source.x, source.z) - center) * DENSITY + Vector2(SIZE) * .5
 			)
 			var radius := clampi(
 				roundi(absf(radii[kind]) * item.basis.x.length() * DENSITY), 2, 24 if light else 21
@@ -121,7 +131,58 @@ static func _brush(radius: int, light: bool, cool: bool) -> Image:
 	return stamp
 
 
-static func apply(material: ShaderMaterial, center: Vector2, batches: Dictionary) -> void:
+# Offsets match the glass and brass collars in art/origin_habitats.py.
+# Each @ suffix is a bit mask of missing rails at a playable junction.
+static func span_lights(batches: Dictionary, span: String) -> Array[Transform3D]:
+	var lamps: Array[Transform3D] = []
+	for key in batches:
+		var kind: String = key[0]
+		if kind.get_slice("@", 0) != span:
+			continue
+		var missing := kind.get_slice("@", 1).to_int() if "@" in kind else 0
+		for item: Transform3D in batches[key]:
+			for side: float in [-1., 1.]:
+				if missing & (1 if side < 0. else 2):
+					continue
+				if span == "NacreSpan":
+					lamps.append(item.translated_local(Vector3(side * 2.562, .789, 0.)))
+				else:
+					for z: float in [-1.157, .738]:
+						lamps.append(item.translated_local(Vector3(side * 2.834, .823, z)))
+	return lamps
+
+
+static func _haze(lamps: Array[Transform3D], pearl: bool) -> MultiMeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * (2.55 if pearl else 1.78)
+	var mesh := MultiMesh.new()
+	mesh.transform_format = MultiMesh.TRANSFORM_3D
+	mesh.mesh = quad
+	mesh.instance_count = lamps.size()
+	for i in lamps.size():
+		mesh.set_instance_transform(i, lamps[i])
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://span_glow.gdshader")
+	glow.set_shader_parameter("pearl", pearl)
+	var haze := MultiMeshInstance3D.new()
+	haze.name = "BridgeLights"
+	haze.multimesh = mesh
+	haze.material_override = glow
+	haze.extra_cull_margin = 1.6
+	haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return haze
+
+
+static func apply(region: Node3D, id: String, center: Vector2, batches: Dictionary) -> void:
+	var material: ShaderMaterial = region.materials[id]
+	if id in ["rook", "fenn"]:
+		var pearl := id == "fenn"
+		var lamps := span_lights(batches, "NacreSpan" if pearl else "KilnSpan")
+		if not lamps.is_empty():
+			region._scenery(_haze(lamps, pearl))
+			# Keep these synthetic light anchors out of the mesh batcher.
+			batches = batches.duplicate()
+			batches[["NacreLamp" if pearl else "KilnLamp", 0]] = lamps
 	var map := bake(center, batches)
 	var uv := Vector2.ONE * DENSITY / Vector2(SIZE)
 	material.set_shader_parameter("bed_area", Vector4(center.x, center.y, uv.x, uv.y))

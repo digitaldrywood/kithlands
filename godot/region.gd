@@ -285,7 +285,9 @@ func flush() -> void:
 		if _building_land:
 			var styles: Array = BIOMES[_active_land]
 			var span: String = TRADES.SPANS[_active_land]
-			if kind.begins_with(span):
+			if kind.begins_with(span) and _active_land in ["fenn", "rook"]:
+				instance.material_override = materials.LitSpan
+			elif kind.begins_with(span):
 				instance.material_override = (
 					materials.ExteriorWood if span in TIMBER else materials.ExteriorRock
 				)
@@ -456,6 +458,7 @@ func _stream_homeland(point: Vector3) -> void:
 	if _active_land != "":
 		materials[_active_land].set_shader_parameter("canopy_or_bed", null)
 		materials.Pool.set_shader_parameter("canopy_or_bed", null)
+		materials.LitSpan.set_shader_parameter("canopy_or_bed", null)
 		footing.unload()
 		residents.unload(_active_land)
 		for site in prologues[_active_land].hollows:
@@ -475,9 +478,12 @@ func _stream_homeland(point: Vector3) -> void:
 		_building_land = true
 		_broad_scatter = preload("res://graphics_profile.gd").lean_surface(get_viewport())
 		landscape(next, prologues[next])
-		preload("res://soil_contacts.gd").apply(materials[next], prologues[next].center, batches)
+		preload("res://soil_contacts.gd").apply(self, next, prologues[next].center, batches)
 		for key in ["bed_area", "canopy_or_bed"]:
 			materials.Pool.set_shader_parameter(key, materials[next].get_shader_parameter(key))
+		if next in ["fenn", "rook"]:
+			for key in ["bed_area", "canopy_or_bed", "ground_spill"]:
+				materials.LitSpan.set_shader_parameter(key, materials[next].get_shader_parameter(key))
 		flush()
 		_broad_scatter = false
 		_building_land = false

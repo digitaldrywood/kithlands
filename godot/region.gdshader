@@ -44,7 +44,7 @@ void vertex(){
 	position = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 	axis = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
 	// Vary the cut of each batch instance and each pigmented paver.
-	cutting = vec4(0.);
+	cutting = vec4(0.,0.,0.,VERTEX.y);
 	if(dressed || deck){
 		cutting.xy=fract(MODEL_MATRIX[3].xz*vec2(.391,.623) + COLOR.rb*vec2(17.,31.));
 		cutting.zw=VERTEX.xz;
@@ -433,7 +433,8 @@ void fragment(){
 		} else if(habitat==2){
 			// Ash gathers over fractured, blue-black glass. Two scales of
 			// fractures interrupt one another at the boundaries of the plates.
-			vec4 crust=texture(geology,mat2(vec2(.71,.7),vec2(-.7,.71))*uv*.46+.006*stain);
+			vec2 plate_uv=mat2(vec2(.71,.7),vec2(-.7,.71))*uv*.46+.006*stain;
+			vec4 crust=texture(geology,plate_uv);
 			float ash=smoothstep(.24,.70,.58*stain+.42*crust.g-.18*UV.x);
 			float seam=max(cut*.68,crust.r*(.64+.36*fleck));
 			float plume=texture(grain,p*.079).r;
@@ -449,7 +450,13 @@ void fragment(){
 			AO*=1.-.38*bevel*(1.-ash);
 			ROUGHNESS=mix(.16+.43*ROUGHNESS,.86,ash)+.11*fleck;
 			SPECULAR=.45-.24*ash;
-			EMISSION += (vec3(2.45,.38,.017)*seam*seam+vec3(.22,.016,.003)*seam)*heat*(.9+.1*sin(TIME+uv.x*4.));
+			// Molten glass lights the rock on both sides of a large fracture.
+			// Sample the same plate field through a coarser mip. Keep the
+			// bright filament narrow and lose the reflected heat under ash.
+			float shoulder=texture(geology,plate_uv,2.25).r;
+			float spill=smoothstep(.032,.32,shoulder)*(1.-ash)*(1.-seam);
+			vec3 core=vec3(2.45,.38,.017)*seam*seam+vec3(.22,.016,.003)*seam;
+			EMISSION += (core+vec3(.46,.064,.007)*spill)*heat*(.9+.1*sin(TIME+uv.x*4.));
 		} else if(habitat==3 || habitat==7){
 			// Shifting dapple across the trail beneath the canopy.
 			float leaf = texture(grain,uv*.63+.021*sin(uv.yx*5.+TIME*.52)).r;
@@ -550,11 +557,17 @@ void fragment(){
 				ROUGHNESS=mix(ROUGHNESS,.93,soot);
 			}
 		}
+	}
+	if(habitat>0 || ground_spill){
 		// Keep the terrain detail under a root, lamp or shell. A single
 		// world-space field spans the entire district, including inclines.
 		vec2 bed_uv = (position.xz-bed_area.xy)*bed_area.zw+.5;
 		vec2 bed = texture(canopy_or_bed,clamp(bed_uv, vec2(.001), vec2(.999))).rg;
-		float contact = 1. - bed.r;
+		// Outside of terrain, only span stonework shares this map.
+		// Fade above the walkway in local space so the pillar does not
+		// shadow its own lamp, including on a graded approach.
+		float floor_weight = habitat>0 ? 1. : 1.-smoothstep(.06,.56,cutting.w);
+		float contact = (1. - bed.r)*floor_weight;
 		ALBEDO *= 1. - .68*contact;
 		SPECULAR *= 1. - .56*contact;
 		EMISSION *= 1. - (habitat==5 ? .75 : .38)*contact;
@@ -563,7 +576,7 @@ void fragment(){
 			float spill = bed.g - 128./255.;
 			vec3 reflected = vec3(1.,.31,.054)*max(0.,spill-.009)
 				+ vec3(.051,.73,.96)*max(0.,-spill-.009);
-			vec3 bounce = reflected * (.23 + 3.2*ALBEDO);
+			vec3 bounce = reflected * (.23 + 3.2*ALBEDO)*floor_weight;
 			// Other districts lack the compatibility lift for lava and reefs
 			// below. Encode this contribution alone to retain dark stone.
 			if (OUTPUT_IS_SRGB && habitat != 2 && habitat != 5) {

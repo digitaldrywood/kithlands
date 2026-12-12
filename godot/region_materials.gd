@@ -67,6 +67,12 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		exposed.set_meta("exterior", true)
 		weather.surfaces.append(exposed)
 		materials["Exterior" + kind] = exposed
+	# Only the active crossing uses the ground light map. Never project
+	# that texture onto nearby buildings sharing ExteriorRock.
+	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)
+	span.set_meta("exterior", true)
+	weather.surfaces.append(span)
+	materials.LitSpan = span
 
 
 static func expose(materials: Dictionary, source: Material) -> Material:

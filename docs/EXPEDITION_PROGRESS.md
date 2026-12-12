@@ -4,6 +4,22 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Glasshouse and Ashfall lighting
+
+[Matched images, timings, techniques and commands](proofs/expedition-lights-g714VZux/README.md).
+Baseline `31740dbc` and revised frames in the
+[local comparison viewer](../client/tmp/field-comparison-hzffxikw/index.html)
+use the same hero, two locations, two renderers and both HUD states.
+The first Mac baseline lost presentation when Chrome took focus. A
+separate capture at port 19889 completed. The original Chrome baseline
+used 19888. Final Metal and WebGL captures used 19896 and 19897.
+Full local evidence is under `client/tmp/ember-g714VZux`, with Chrome
+sets `expedition-benchmark-UKU52R` and `expedition-benchmark-S9xNIj`.
+The first lamp pass showed square fog edges. Inspected the revised
+falloff and paving on both renderers. Exterior, water and terrain checks
+passed, as did all 880 client tests and the Vite build. Cold startup
+varied substantially. These tests did not involve an Android device.
+
 ## December 12 · Automatic packing and protected deliveries
 
 [Browser and native checks](proofs/expedition-packs-osfp7i/README.md).

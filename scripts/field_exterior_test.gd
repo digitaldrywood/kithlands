@@ -44,6 +44,22 @@ func _run() -> void:
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
 		region._stream_homeland(Vector3(center.x, 0, center.y))
+		var map = materials.LitSpan.get_shader_parameter("canopy_or_bed")
+		if id in ["fenn", "rook"]:
+			_check(map == materials[id].get_shader_parameter("canopy_or_bed"), id + " span map")
+			_check(materials.LitSpan.get_shader_parameter("ground_spill") == true, id + " spill")
+			_check(map != materials.ExteriorRock.get_shader_parameter("canopy_or_bed"), id + " walls")
+			var active: Node3D = region._landscape_root
+			var lights := active.get_node_or_null("BridgeLights") as MultiMeshInstance3D
+			_check(lights != null and lights.multimesh.instance_count > 0, id + " lamps")
+			var crossing := false
+			for mesh in active.find_children("*", "MultiMeshInstance3D", true, false):
+				if mesh.material_override == materials.LitSpan:
+					crossing = true
+					break
+			_check(crossing, id + " span material missing")
+		elif id == "vara":
+			_check(map == null, "Glasshouse map retained after departure")
 		packet.place = id
 		var front: String = {"fenn": "Swell", "rook": "Ash", "vara": "Snow"}.get(id, "Storm")
 		weather.observe(sky.surfaces, id, front, packet)

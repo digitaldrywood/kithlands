@@ -136,8 +136,8 @@ Develop a reusable rendering and shader library covering:
 - [x] Height and slope-based material transitions
 - [ ] Wetness, weathering, erosion and surface accumulation
 - [x] Dynamic lighting
-- [ ] Selective bloom and emissive materials
-- [ ] Local illumination from magical objects and environmental sources
+- [ ] Selective bloom and emissive materials · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.
+- [ ] Local illumination from magical objects and environmental sources · [Pearls, basalt bands and rail lamps](proofs/expedition-lights-g714VZux/README.md) light fixed terrain and crossings. Dynamic actors and other regions remain open.
 - [ ] Contact shadows
 - [ ] Ambient occlusion · [Sand troughs and basalt fissures](proofs/expedition-relief-Iw40VgBu/README.md) verified in both benchmarks. Other regions and dynamic objects still need review.
 - [x] Atmospheric perspective
