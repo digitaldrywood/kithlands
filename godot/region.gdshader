@@ -441,7 +441,13 @@ void fragment(){
 			float heat=smoothstep(.32,.62,.34*stain+.66*plume)*(1.-.6*ash)*(1.-.7*UV.x);
 			vec3 slate=vec3(.032,.041,.065)*(.48+fleck);
 			ALBEDO=mix(slate,ALBEDO*vec3(.82,.99,1.22),.27+.58*ash)*(1.-.77*seam);
-			ROUGHNESS=mix(.38,.86,ash)+.11*fleck;
+			// Dark glass breaks toward the fissures. Loose ash fills in
+			// the lips and dulls the reflected light on exposed basalt.
+			float bevel=smoothstep(.025,.64,seam);
+			float crust_height=(.022*(crust.g-.5)-.058*bevel)*(1.-.74*ash);
+			NORMAL=projected_bump(n,bed_tilt(position.xz,crust_height,.48),VIEW_MATRIX,NORMAL);
+			AO*=1.-.38*bevel*(1.-ash);
+			ROUGHNESS=mix(.16+.43*ROUGHNESS,.86,ash)+.11*fleck;
 			SPECULAR=.45-.24*ash;
 			EMISSION += (vec3(2.45,.38,.017)*seam*seam+vec3(.22,.016,.003)*seam)*heat*(.9+.1*sin(TIME+uv.x*4.));
 		} else if(habitat==3 || habitat==7){
@@ -475,7 +481,10 @@ void fragment(){
 			// The current has swept the travelled channel smooth. Low ridges
 			// curve with the bed instead of following the gravel texture.
 			float channel=smoothstep(-.2,1.02,UV.x+.46*(sand.b-.5)+.38*(stain-.5));
-			float ripples=sin(dot(bed,vec2(3.,10.))+sand.b*6.+stain*1.2);
+			float phase=dot(bed,vec2(3.,10.))+sand.b*6.+stain*1.2;
+			// Fade crests before their wavelengths fall below two pixels.
+			float resolved=1.-smoothstep(.85,3.1,fwidth(phase));
+			float ripples=sin(phase)*resolved;
 			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail)*(1.-.59*channel);
 			float trench=smoothstep(.19,1.95,-UV.y);
 			vec3 silt=ALBEDO*vec3(.63,.65,.64)*(.92+.08*light+.023*ripples);
@@ -490,9 +499,13 @@ void fragment(){
 			shelf*=mix(1.,face.b*(.67+face.a),outcrop);
 			vec2 slope=mix((sand.rg-.5)*.44,(face.rg-.5)*1.42,outcrop);
 			slope+=(chips.rg-.5)*rubble*.84;
+			float dunes=(1.-outcrop)*(1.-rubble)*(1.-trench)*(.38+.62*channel);
+			float trough=(.5-.5*sin(phase))*dunes*resolved;
+			// Derive the slope before masking to avoid false rims at rock edges.
+			slope+=bed_tilt(bed,.024*sin(phase),.34)*dunes*resolved;
 			NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
-			AO=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble);
-			ROUGHNESS=mix(.84,face.a,outcrop);
+			AO=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble)*(1.-.17*trough);
+			ROUGHNESS=mix(.84-.15*dunes+.12*trough,face.a,outcrop);
 			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
 			ALBEDO=mix(ALBEDO,vec3(.57,.29,.19)*chips.b,shell*.68);

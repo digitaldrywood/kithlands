@@ -1,0 +1,8 @@
+PROFILE first_frame_ms 6385
+PROFILE transition fenn 1157 ms
+PROFILE fenn {"calls":471,"combat_frames":0,"fps":59.4,"frames":192,"gpu_bytes":416350208.0,"median_ms":16.679,"nodes":5159.0,"p95_ms":17.274,"primitives":343526,"slowest_ms":29.363,"static_bytes":182189658}
+PROFILE fenn-clean {"calls":378,"combat_frames":0,"fps":60.4,"frames":98,"gpu_bytes":416350208.0,"median_ms":16.644,"nodes":5159.0,"p95_ms":17.206,"primitives":341931,"slowest_ms":17.995,"static_bytes":182180318}
+PROFILE transition rook 1036 ms
+PROFILE rook {"calls":384,"combat_frames":0,"fps":60.0,"frames":194,"gpu_bytes":415744000.0,"median_ms":16.66,"nodes":5255.0,"p95_ms":17.047,"primitives":386679,"slowest_ms":17.219,"static_bytes":186813678}
+PROFILE rook-clean {"calls":293,"combat_frames":0,"fps":59.7,"frames":97,"gpu_bytes":415744000.0,"median_ms":16.671,"nodes":5255.0,"p95_ms":17.911,"primitives":385164,"slowest_ms":25.223,"static_bytes":186804466}
+PROFILE finished

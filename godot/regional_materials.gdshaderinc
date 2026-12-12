@@ -51,3 +51,15 @@ vec3 projected_bump(vec3 n, vec2 tilt, mat4 view, vec3 normal){
 	vec3 slope=(view*vec4(bump,0.)).xyz;
 	return normalize(normal+slope-normal*dot(slope,normal));
 }
+
+// Convert a height in metres to a normal tilt on a world XZ projection.
+// Solve both screen derivatives together so turning the camera doesn't
+// reverse the relief. Suppress grazing projections and cap sharp edges.
+vec2 bed_tilt(vec2 bed, float height, float limit){
+	vec2 u=dFdx(bed);
+	vec2 v=dFdy(bed);
+	float det=u.x*v.y-u.y*v.x;
+	vec2 slope=dFdy(height)*vec2(u.y,-u.x)+dFdx(height)*vec2(-v.y,v.x);
+	float scale=max(abs(det),length(slope)/limit);
+	return slope*sign(det)/max(scale,1e-8);
+}

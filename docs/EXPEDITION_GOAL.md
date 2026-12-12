@@ -139,7 +139,7 @@ Develop a reusable rendering and shader library covering:
 - [ ] Selective bloom and emissive materials
 - [ ] Local illumination from magical objects and environmental sources
 - [ ] Contact shadows
-- [ ] Ambient occlusion
+- [ ] Ambient occlusion · [Sand troughs and basalt fissures](proofs/expedition-relief-Iw40VgBu/README.md) verified in both benchmarks. Other regions and dynamic objects still need review.
 - [x] Atmospheric perspective
 - [ ] Volumetric effects and efficient browser approximations
 - [x] Light shafts

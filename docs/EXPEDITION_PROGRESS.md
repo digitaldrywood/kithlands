@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Terrain relief
+
+[Matched sand and glass captures, timings and commands](proofs/expedition-relief-Iw40VgBu/README.md).
+Inspected 16 frames, HUD shown and hidden, on Metal and Chrome. Source folders
+under `client/tmp/` are `lamplight-Iw40VgBu`, `expedition-benchmark-d0omDZ`
+and `expedition-benchmark-Sath9D`. Both runs finished. The client also passed
+`cd client && npm test && npm run build` with 880 passing tests.
+
 ## December 12 · Workshop, save slots and loot
 
 [Play the workshop](EXPEDITION_DELIVERY.md) · [Guide](../README.md) · [Storage](EXPEDITION_STORAGE.md) · [Patterns](EXPEDITION_PATTERNS.md)
