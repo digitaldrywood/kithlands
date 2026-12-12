@@ -286,7 +286,7 @@ func (f *fieldSession) spawnWave() {
 			continue
 		}
 		spec := f.rules.Foes[kind]
-		level := min(8, 2+c.Tier+f.level()/3)
+		level := min(10, 2+c.Tier+f.level()/3)
 		hp := spec.HP + 50 + level*11 + 25*(c.Tier-1)
 		name := spec.Name
 		if stage.Elite != "" {

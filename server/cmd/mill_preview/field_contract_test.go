@@ -145,3 +145,23 @@ func TestEliteLivery(t *testing.T) {
 		}
 	}
 }
+
+// Late contracts used to collapse all three tiers to level eight.
+func TestVeteranWaveLevels(t *testing.T) {
+	for _, tc := range []struct{ company, tier, want int }{{6, 1, 5}, {10, 3, 8}, {15, 1, 8}, {15, 2, 9}, {15, 3, 10}} {
+		f := contractParty(t, "alden")
+		f.Progress.XP = f.rules.Levels[tc.company-1]
+		f.questItem("contract:alden", tc.tier-1)
+		f.contractAction("alden")
+		if f.Contract == nil || f.Contract.Tier != tc.tier {
+			t.Fatal("failed to start tier", tc.tier)
+		}
+		for f.contractStage().Kind == "" {
+			f.Contract.Index++
+		}
+		f.spawnWave()
+		if got := f.contractEnemies()[0].Level; got != tc.want {
+			t.Errorf("company %d tier %d enemy %d, want %d", tc.company, tc.tier, got, tc.want)
+		}
+	}
+}
