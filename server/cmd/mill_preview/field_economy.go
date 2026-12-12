@@ -157,6 +157,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	LegacyNames          map[string]string `json:"legacy_names"`
 	Workshops            []kitDesign
 	Fittings             map[string]kitPart
 	Projects             map[string]craftProject

@@ -1,4 +1,5 @@
 {
+  "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {"opening":["main_hand","body"],"party_chance":80},
   "armor_types": ["Cloth","Leather","Mail","Plate"],
   "regalia": {

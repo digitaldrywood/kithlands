@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 func (f *fieldSession) checkArmor() error {
@@ -169,7 +170,17 @@ func (f *fieldSession) equipmentTemplate(g fieldItem) (fieldItem, bool) {
 		if g.Role != base.Role || g.Slot != base.Slot {
 			continue
 		}
-		if g.TemplateID == base.ID || g.TemplateID == "" && (g.Name == base.Name || g.Name == base.Name+" of the "+g.Affix) {
+		if g.TemplateID != "" {
+			if g.TemplateID == base.ID {
+				return base, true
+			}
+			continue
+		}
+		name := g.Name
+		if g.Affix != "" {
+			name = strings.TrimSuffix(name, " of the "+g.Affix)
+		}
+		if name == base.Name || name != "" && name == f.economy.LegacyNames[base.ID] {
 			return base, true
 		}
 	}
