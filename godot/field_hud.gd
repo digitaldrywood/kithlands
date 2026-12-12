@@ -75,6 +75,7 @@ const CRESTS := [
 	preload("res://icons/sage.svg")
 ]
 const RELICS := preload("res://field_relics.gd")
+const FOCUS := preload("res://battle_focus.gd")
 const CAMEO := preload("res://cameo.gd")
 const PORTRAITS := {
 	"alden": preload("res://portraits/alden.png"),
@@ -93,6 +94,7 @@ var hotkeys: Array[Button] = []
 var members: Array[Button] = []
 var nearby: Array[Button] = []
 var target := Button.new()
+var pursue := Button.new()
 var zoom := Button.new()
 var light := Button.new()
 var power_button := Button.new()
@@ -153,6 +155,7 @@ func _ready() -> void:
 		members.append(b)
 		_button(b, select_member.emit.bind(i))
 	_button(target, cycle_target.emit)
+	_button(pursue, _pursue)
 	_button(light, cycle_light.emit)
 	_button(zoom, cycle_zoom.emit)
 	zoom.visible = touch
@@ -490,9 +493,7 @@ func _layout() -> void:
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
-	_place(
-		target, tx, 128 if portrait else 14, 344, 73 if foe else 39, "Cycle nearby enemies  [Tab]"
-	)
+	FOCUS.layout(self, tx, 128 if portrait else 14)
 	var length := mini(hotkeys.size(), skills.size())
 	var pitch := minf(66, (w - 40) / float(length + 1))
 	var x := (w - pitch * (length + 1)) * 0.5
@@ -690,31 +691,9 @@ func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
 	_text(r, "%s    %.1fs" % [from.cast, remaining], 15)
 
 
-func _target() -> void:
-	var r := target.get_rect()
-	if foe.is_empty():
-		_box(r, GOLD if target.is_hovered() else BRASS)
-		_text(r, "Tap to select enemy" if touch else "Tab    ·    Select enemy", 16, GOLD)
-		return
-	_box(r, GOLD if target.is_hovered() else Color("da8055"))
-	if sheet.size.x > 860:
-		_scrolls(r, 42)
-	var x := r.position.x
-	var y := r.position.y
-	var caption := "%s  ·  Lv %d" % [foe.name, foe.level]
-	var pt := 19
-	while pt > 14 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > 262:
-		pt -= 1
-	_text(Rect2(x + 9, y + 4, 262, 28), caption, pt, Color("ffd2ad"), HORIZONTAL_ALIGNMENT_LEFT)
-	_text(Rect2(x + 272, y + 5, 64, 25), "Next  ›" if touch else "TAB  ›", 14, GOLD)
-	var bar := Rect2(x + 10, y + 34, 324, 17)
-	_bar(bar, foe.hp, foe.max_hp, Color("ba3732"))
-	_text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
-	var status: String = foe.status
-	if foe.get("phase", 1) > 1:
-		status = ("Phase %d" % foe.phase) + ("    ·    " + status if status else "")
-	_text(Rect2(x + 8, y + 52, 328, 19), status, 13, GOLD)
-	_cast(Rect2(x + 24, y + 78, 296, 27), foe, Color("d76224"))
+func _pursue() -> void:
+	if foe:
+		ordered.emit("engage:" + foe.id)
 
 
 func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
@@ -964,7 +943,7 @@ func _paint() -> void:
 	if touch:
 		_box(zoom.get_rect(), BRASS)
 		_text(zoom.get_rect(), "Zoom", 15, GOLD)
-	_target()
+	FOCUS.draw(self)
 	var area := Rect2(14, march.position.y + 48, 285, 25)
 	var xp := "%d" % info.xp
 	if info.get("next_level_xp", 0) > 0:

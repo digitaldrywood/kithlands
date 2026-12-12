@@ -166,6 +166,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Focus *focusReadout `json:"focus,omitempty"`
 	fieldJournal
 	Customization   []appearanceOption `json:"customization,omitempty"`
 	Headwear        []headwearOption   `json:"headwear,omitempty"`

@@ -346,6 +346,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
+		// Ranged leaders can open on the selected foe from outside its
+		// normal detection radius. Other patrols keep their usual behavior.
+		if e.ID == f.Target && e.dist(f.anchor()) < f.attackReach(f.Leader) {
+			spec.Aggro = max(spec.Aggro, f.attackReach(f.Leader))
+		}
 		if p.Group != "" {
 			for j, ally := range f.Foes {
 				if ally.Chasing && f.world.Patrols[j].Group == p.Group {
@@ -519,7 +524,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 	}
 	target := f.foe(f.Target)
-	if target == nil || target.dist(f.anchor()) > 18 {
+	if target == nil || (target.dist(f.anchor()) > 18 && f.engaging != f.Target) {
 		f.Target = ""
 		if closest != nil {
 			f.Target = closest.ID
@@ -558,24 +563,24 @@ func (f *fieldSession) fight(dt float64) {
 		if target == nil || target.HP == 0 || !target.Chasing || !f.mesh.clear(f.Members[i], target.point) {
 			continue
 		}
-		distance := target.dist(f.Members[i])
+		if target.dist(f.Members[i]) >= f.attackReach(i) {
+			continue
+		}
 		switch {
-		case role == tank && distance < 2.3:
+		case role == tank:
 			f.hit(target, i, f.power(), "attack")
 			f.Attack[i] = 1.45
 			if cadence := f.rules.Traits[f.hero(f.Lineup[i]).Trait].Interval; cadence > 0 {
 				f.Attack[i] = cadence
 			}
 		case role == striker && f.meleeDPS(i):
-			if distance < 2.55 {
-				f.hit(target, i, 6+f.heroLevel(f.Lineup[i]), "attack")
-				f.Attack[i] = 1.18
-			}
-		case role == striker && distance < 8 && f.Mana[i] >= 4:
+			f.hit(target, i, 6+f.heroLevel(f.Lineup[i]), "attack")
+			f.Attack[i] = 1.18
+		case role == striker && f.Mana[i] >= 4:
 			f.hit(target, i, 7+f.heroLevel(f.Lineup[i])*2, "spark")
 			f.Mana[i] -= 4
 			f.Attack[i] = 1.85
-		case role == healer && distance < 7:
+		case role == healer:
 			power := 4 + f.heroLevel(f.Lineup[i])
 			if f.Progress.Size == 1 {
 				power += 6

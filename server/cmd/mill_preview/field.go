@@ -462,6 +462,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
 	}
+	frame.Focus = f.focusReadout()
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 	}
