@@ -135,6 +135,32 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	badge.no_depth_test = true
 	badge.position.y = anchor_height
+	if ground:
+		_field_detail()
+
+
+# The inspection and creation stages have no terrain and keep full detail.
+# Let the renderer use the imported LODs against projected screen size, so
+# zooming in restores the fine meshes and animation never loses a joint.
+func _field_detail() -> void:
+	var mobile := OS.has_feature("web") or OS.has_feature("mobile")
+	for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		piece.lod_bias = .78 if mobile else .56
+		if (
+			piece.name
+			in [
+				&"Expression",
+				&"Wisps",
+				&"BeltCharm",
+				&"GuildSign",
+				&"FittedCharm",
+				&"FittedRing1",
+				&"FittedRing2",
+				&"FittedNeck"
+			]
+		):
+			# Small ornaments lie entirely within the body's cast shadow.
+			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func set_headwear(style: String) -> void:

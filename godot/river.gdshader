@@ -7,7 +7,8 @@ uniform vec3 crest : source_color;
 varying vec2 stream;
 
 void vertex(){
-	stream = VERTEX.xz;
+	// Adjacent spans sample the same wave and foam at their shared edge.
+	stream = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
 	VERTEX.y += 0.018*sin(stream.y*9.0 - TIME*5.0 + 2.5*sin(stream.x*7.0))
 		+ 0.012*cos(stream.y*16.0 - TIME*8.0 + stream.x*9.0);
 }

@@ -135,3 +135,20 @@ Two loopback trials in opposite order, plus one run using Chrome's 25 Mbps downl
 In all three pairs, the first transitions to Alden and Mira were faster. The median Alden transition fell from 1.79 to 1.50 seconds and Mira from 1.20 to 1.11 seconds. Returning to Alden rose from 0.59 to 0.62 seconds. All frames in each 15-second combat sample were fighting the same Mill Bat using the disposable three-hero scenario above. Combat ranged from 53.1–54.1 FPS before and 49.6–56.4 after, with 95th percentile frame times of 24.5–24.8 and 24.1–26.4 ms. Other apps shared this GPU. These measurements support a download size reduction of 22.8% for Brotli and 38.8% for optional packs. They do not show a consistent startup or frame rate gain.
 
 Local proof in `client/tmp/webboot-1797059316820/` includes `baseline.txt`, `new.txt`, `19009-{2,3}.txt`, `19010-{2,3}.txt`, `verify_final.log`, `mutation.txt` and `montage-1797059586723.jpg`. A later rebuild exposed a changing resource ID for the default audio bus. Persisting the generated ID and explicit default settings cleared the console warning on both Chrome launches. See `uid.txt` and `montage-1797060155247.jpg`. The final size table includes the subsequent integer formatting fix for the index.
+
+## Measuring geometry in the live scene
+
+The isolated profile supports `PROFILE_GROUPS=1 FIELD_PROFILE=1 FIELD_PORT=19003 ./scripts/expedition.command mac --resolution 1280x720`. For a web profile, append `?groups=1` to the printed URL. After the timed samples the game pauses briefly in the field and in Mira's settlement. The profiler removes one group at a time from the rendering layers, waits four rendered frames for counters to update, then restores each mask. The console prints estimated changes in draw calls and primitives. Depth and shadow passes count toward totals. Small differences can come from particles and batching, so these groups do not provide additive timings. The diagnostics stay out of normal builds.
+
+### First valley combat comparison
+
+On an Apple M1 Max with Godot 4.7.2 at 1280 × 720, the 184 m river accounted for roughly 340k primitive submissions per Metal frame, including shadow passes. Sixteen instances now share one short mesh. They use world coordinates for continuous wave displacement, and the river still receives shadows. Only visible spans render. The atmosphere group fell to roughly 18k primitives for this view. In the same sample, the three heroes' geometry fell from 293k to 254k and nearby enemies from 46k to 22k. Field models use projected detail and skip some overlapping accessory shadow passes. The creator and inventory retain their original detail.
+
+| Runtime | Build | Combat frames | Calls | Primitives | FPS | p95 frame ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Metal | Before | 944 | 988 | 1,216,094 | 110.9 | 12.69 |
+| Metal | After | 966 | 939 | 831,468 | 113.4 | 12.38 |
+| Chrome WebGL | Before | 439 | 827 | 716,156 | 51.5 | 25.8 |
+| Chrome WebGL | After | 463 | 806 | 578,725 | 54.3 | 24.9 |
+
+Each pair used the same disposable save with three party members, a local test server modified to retain the Mill Bat's inflated 99,999 HP, and 8.5 seconds of sustained combat. The default profile samples 15 seconds. The production server enforces normal health caps. Every measured frame was in combat. The table reports median draw counts and primitive counts. The group estimates were collected separately after sampling using a temporary layer probe that classified skeleton attachments separately. One pair per runtime shows lower geometry submission in this view. FPS depends on background load and location. Logs and screenshots remain local under `client/tmp/scale-1797066680403/` with prefixes `native-before`, `native-after`, `chrome-before` and `chrome-after`.

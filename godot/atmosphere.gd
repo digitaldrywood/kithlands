@@ -26,6 +26,8 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 			glass.shader = preload("res://glass.gdshader")
 			mesh.material_override = glass
 			continue
+		if mesh.name in [&"MillWorks", &"MillWheel"]:
+			mesh.lod_bias = .58
 		var surface := ShaderMaterial.new()
 		surface.shader = preload("res://patina.gdshader")
 		surface.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
@@ -37,18 +39,24 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		surface.set_shader_parameter("foliage", mesh.name == &"Grove")
 		mesh.material_override = surface
 		surfaces.append(surface)
-	var creek := MeshInstance3D.new()
+	# Split the long river into shared 11.5 m spans. Only the visible
+	# sections need wave displacement, lighting or reflection samples.
+	var spans := 16 if extended else 1
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(3.3, 184) if extended else Vector2(3.2, 40)
+	plane.size = Vector2(3.3, 184. / spans) if extended else Vector2(3.2, 40)
 	plane.subdivide_width = 32
-	plane.subdivide_depth = 1024 if extended else 256
+	plane.subdivide_depth = 63 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
 	water.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 	plane.material = water
-	creek.mesh = plane
-	creek.position.y = -0.30
-	add_child(creek)
+	for i in spans:
+		var creek := MeshInstance3D.new()
+		creek.mesh = plane
+		creek.position = Vector3(0., -.30, (i - .5 * (spans - 1)) * plane.size.y)
+		creek.extra_cull_margin = .04
+		creek.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(creek)
 	sky.background_mode = Environment.BG_SKY
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.adjustment_enabled = true
