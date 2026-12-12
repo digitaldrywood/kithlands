@@ -25,6 +25,7 @@ const SKYLINE := {
 	"oren": Vector3(1.06, 1.74, .32),
 	"sol": Vector3(.58, 0., .3),
 }
+var ground_weather := preload("res://ground_weather.gd").new()
 var daylight := preload("res://daylight.gd").new()
 var players: Dictionary = {}
 var environment
@@ -39,6 +40,7 @@ var indoors := false
 func setup(weather: Node3D) -> void:
 	environment = weather
 	add_child(daylight)
+	add_child(ground_weather)
 	for name_id in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
 		var stream: AudioStreamOggVorbis = load("res://audio/" + name_id + ".ogg")
 		stream.loop = true
@@ -76,6 +78,8 @@ func update(
 	# Match the visible front, including explicit look overrides and the
 	# local conversion of ordinary rain to mist or a clear tide.
 	var front: String = daylight.key[2] if report else ""
+	if report:
+		ground_weather.observe(environment.surfaces, zone, front, report)
 	preload("res://field_drape.gd").climate(get_viewport(), zone, front, sheltered)
 	_soundscape(pos, zone, sheltered, front)
 

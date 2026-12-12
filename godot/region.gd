@@ -156,6 +156,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			(materials.Reef if id == "fenn" else materials.Ground).duplicate()
 		)
 		paving.set_shader_parameter("habitat", FLOOR[id])
+		paving.set_meta("homeland", id)
 		weather.surfaces.append(paving)
 		materials[id] = paving
 	weather.set_look(weather.current)

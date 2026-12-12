@@ -28,6 +28,8 @@ uniform int habitat;
 uniform vec4 bed_area;
 uniform int estuary;
 uniform float wet;
+// Rain film, powder depth, airborne ash and overcast baseline.
+uniform vec4 deposits;
 uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
@@ -82,7 +84,8 @@ void fragment(){
 	// Keep broad weathering independent from the grain of each substrate.
 	float grit = .5 + (detail-.5)*.46;
 	float variation = clamp(.81+.22*stain+.16*detail,.84,1.16);
-	float sheen=wet*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*(foliage ? 0.17:1.0);
+	float damp=deposits.w>0. ? mix(deposits.w,1.,deposits.x) : max(wet,deposits.x);
+	float sheen=damp*smoothstep(0.38,0.72,stain*0.85+grit*0.15)*(foliage ? 0.17:1.0);
 	ALBEDO = COLOR.rgb*variation*(1.0-0.22*sheen);
 	ROUGHNESS=mix(0.9,0.26,sheen);
 	SPECULAR=0.15+0.23*sheen;
@@ -351,6 +354,7 @@ void fragment(){
 		vec2 uv = position.xz*0.162;
 		vec4 field = texture(geology,uv);
 		float cut = field.r;
+		float deposit_field = 0.;
 		float fleck = field.g;
 		float light = field.b;
 		float waterline=smoothstep(.03,.23,-UV.y);
@@ -370,6 +374,7 @@ void fragment(){
 			float ash=smoothstep(.24,.70,.58*stain+.42*crust.g-.18*UV.x);
 			float seam=max(cut*.68,crust.r*(.64+.36*fleck));
 			float plume=texture(grain,p*.079).r;
+			deposit_field=.65*plume+.35*crust.g;
 			float heat=smoothstep(.32,.62,.34*stain+.66*plume)*(1.-.6*ash)*(1.-.7*UV.x);
 			vec3 slate=vec3(.032,.041,.065)*(.48+fleck);
 			ALBEDO=mix(slate,ALBEDO*vec3(.82,.99,1.22),.27+.58*ash)*(1.-.77*seam);
@@ -430,10 +435,41 @@ void fragment(){
 			float ice = smoothstep(.32,.59,stain);
 			ROUGHNESS = mix(.88,.18,ice);
 			vec4 snow=texture(swell,position.xz*.077+.023*stain);
+			deposit_field=snow.b;
 			float drift=smoothstep(.37,.76,(.32*stain+.68*snow.b)-UV.x*.28);
 			ALBEDO=mix(ALBEDO*(.86+fleck*.23),vec3(.49,.62,.73)*(.67+.47*snow.b),drift*.76);
 			ROUGHNESS=mix(ROUGHNESS,.88,drift);
 			EMISSION += vec3(.18,.27,.35)*ice*cut;
+		}
+		// Accumulation uses the existing geology and grain samples. No
+		// screen texture or extra sampler, even in the Compatibility path.
+		if(deposits.x+deposits.y+deposits.z>0.){
+			float apron=smoothstep(.73,.97,axis.y)*(1.-waterline);
+			float hollow=.54*stain+.22*detail+.16*light+.08*fleck;
+			float trail=clamp(UV.x,0.,1.);
+			if(deposits.x>0.){
+				float film=deposits.x*apron;
+				float gloss=smoothstep(.63,.71,hollow+.19*film+.032*trail)*film*(.3+.7*trail);
+				ALBEDO*=1.-.18*film-.21*gloss;
+				ROUGHNESS=mix(ROUGHNESS,.155,gloss);
+				SPECULAR=mix(SPECULAR,.56,gloss);
+				NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.),.61*gloss));
+			}
+			if(habitat==6 && deposits.y>0.){
+				float snowfield=.73*deposit_field+.27*hollow+.38*deposits.y-.26*trail;
+				float drift=smoothstep(.55,.82,snowfield)*apron;
+				float powder=drift*smoothstep(.0,.28,deposits.y);
+				ALBEDO=mix(ALBEDO,vec3(.62,.72,.86)*(.74+.36*fleck),powder*.73);
+				ROUGHNESS=mix(ROUGHNESS,.94,powder);
+				NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.),.63*powder));
+				EMISSION*=1.-.81*powder;
+			}
+			if(habitat==2 && deposits.z>0.){
+				float blanket=smoothstep(.63,.93,.77*deposit_field+.23*hollow+.32*deposits.z-.18*trail);
+				float soot=apron*blanket*(1.-smoothstep(.04,.49,EMISSION.r))*smoothstep(.0,.31,deposits.z);
+				ALBEDO=mix(ALBEDO,vec3(.151,.14,.144)*(.65+.53*fleck),.58*soot);
+				ROUGHNESS=mix(ROUGHNESS,.93,soot);
+			}
 		}
 		// Keep the terrain detail under a root, lamp or shell. A single
 		// world-space field spans the entire district, including inclines.
