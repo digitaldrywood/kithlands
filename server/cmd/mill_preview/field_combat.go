@@ -80,7 +80,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState) fieldSkill {
 		switch {
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
-		case f.Casting.Remaining > 0 || f.support[s.Owner].Remaining > 0:
+		case f.Casting.Remaining > 0 || f.Support[s.Owner].Remaining > 0:
 			s.Reason = "Finish casting first."
 		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
 			s.Reason = "Everyone is healthy."
@@ -553,7 +553,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		speed += f.talent(i, "tempo")
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
-		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.support[i].Remaining > 0 {
+		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.Support[i].Remaining > 0 {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)

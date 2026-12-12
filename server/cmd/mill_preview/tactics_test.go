@@ -25,16 +25,33 @@ func TestTactics(t *testing.T) {
 	}
 	f.Mana[1] = 40
 	f.assist(.1, e)
-	if f.Cooldowns["spark"] > 0 || f.support[healer].Remaining <= 0 || f.Cooldowns["guard"] > 0 {
-		t.Fatal("mana reserve, healer, leader", f.Cooldowns, f.support)
+	if f.Cooldowns["spark"] > 0 || f.Support[healer].Remaining <= 0 || f.Cooldowns["guard"] > 0 {
+		t.Fatal("mana reserve, healer, leader", f.Cooldowns, f.Support)
 	}
 	f.Mana[1] = 100
 	f.assist(.1, e)
-	if f.support[striker].Remaining <= 0 || f.tacticCard(striker).Channel == nil {
+	if f.Support[striker].Remaining <= 0 || f.tacticCard(striker).Channel == nil {
 		t.Fatal("no attack cast")
 	}
+	// Restart while both spells are in flight, after paying their mana costs.
+	file := filepath.Join(t.TempDir(), "inflight.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resumed.Support != f.Support {
+		t.Fatal("lost pending spell on restart")
+	}
+	f = resumed
+	e = &f.Foes[0]
+	// Save reconciliation clamps test enemies to their authored maximum.
+	e.HP, e.MaxHP = 900, 900
+	before := e.HP
 	f.assist(2, e)
-	if e.HP == 900 || f.Progress.HP[0] <= 1 || f.Target != "" {
+	if e.HP >= before || f.Progress.HP[0] <= 1 || f.Target != "" {
 		t.Fatal("concurrent actions", e.HP, f.Progress.HP, f.Target)
 	}
 	f.Leader = 1
@@ -54,5 +71,23 @@ func TestTactics(t *testing.T) {
 	}
 	if g.tacticCard(striker).Mode != 2 || g.tacticCard(healer).Mode != 1 {
 		t.Fatal(g.Doctrine)
+	}
+}
+
+func TestTacticsFinishHealAfterCombat(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(300)
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	f.Progress.HP[0] = 1
+	f.cyclePlan(healer)
+	f.assist(.1, e)
+	e.Chasing = false
+	f.assist(2, nil)
+	if f.Progress.HP[0] <= 1 {
+		t.Fatal("lost pending heal when the last enemy fell")
 	}
 }

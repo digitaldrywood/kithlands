@@ -266,7 +266,7 @@ func (f *fieldSession) swap(id string) {
 }
 func (f *fieldSession) resetActions() {
 	f.posts = nil
-	f.support = [3]supportCast{}
+	f.Support = [3]supportCast{}
 	f.Casting = fieldCast{}
 	f.CastID = ""
 	f.CastTarget = ""
@@ -544,6 +544,15 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	for i, cast := range s.Support {
+		if cast.Remaining == 0 {
+			continue
+		}
+		skill := f.tacticSkill(cast.ID)
+		if i >= s.Progress.Size || cast.Owner != s.Lineup[i] || skill.ID == "" || skill.Owner != i || cast.Remaining < 0 || cast.Remaining > cast.Duration {
+			return errors.New("invalid companion cast")
+		}
+	}
 	if err := f.migrateChapters(s); err != nil {
 		return err
 	}

@@ -224,6 +224,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Support  [3]supportCast
 	Doctrine map[string]int `json:",omitempty"`
 	fieldJournal
 	Priorities map[string]string `json:",omitempty"`
@@ -259,7 +260,6 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
-	support           [3]supportCast
 	court             amberPlan
 	posts             map[string]point
 	appearanceOptions []appearanceOption

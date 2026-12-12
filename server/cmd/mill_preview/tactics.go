@@ -78,7 +78,7 @@ func (f *fieldSession) cyclePlan(i int) {
 func (f *fieldSession) tacticCard(i int) tacticCard {
 	mode, plan := f.plan(i)
 	c := tacticCard{Mode: mode, Label: plan.Label, Detail: plan.Detail}
-	if cast := f.support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
+	if cast := f.Support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
 		c.Channel = &cast.fieldCast
 	}
 	return c
@@ -107,8 +107,8 @@ func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
 // their actions independently without changing the player's target or cast.
 func (f *fieldSession) assist(dt float64, focus *foeState) {
 	for i := range enemyID {
-		queued := &f.support[i]
-		if i >= f.Progress.Size || i == f.Leader || f.Progress.HP[i] <= 0 || focus == nil || !focus.Chasing {
+		queued := &f.Support[i]
+		if i >= f.Progress.Size || i == f.Leader || f.Progress.HP[i] <= 0 {
 			*queued = supportCast{}
 			continue
 		}
@@ -130,6 +130,9 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 				}
 				*queued = supportCast{}
 			}
+			continue
+		}
+		if focus == nil || !focus.Chasing {
 			continue
 		}
 		target := f.priorityTarget(i, focus)
