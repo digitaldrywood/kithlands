@@ -14,11 +14,13 @@ type masteryTrack struct {
 	Path     string
 }
 type masteryRules struct {
+	Mentoring   mentorRules
 	Trees       talentBook
 	Thresholds  []int
 	Professions map[string]string
 }
 type masteryView struct {
+	Mentoring  *mentorView `json:"mentoring,omitempty"`
 	Talents    *talentView `json:"talents,omitempty"`
 	Mastery    string      `json:"mastery"`
 	Rank       int         `json:"mastery_rank"`
@@ -30,6 +32,9 @@ type masteryView struct {
 
 func (f *fieldSession) checkMastery() error {
 	r := f.rules.Mastery
+	if m := r.Mentoring; m.Percent < 1 || m.Percent > 100 || m.Ceiling <= 10 || m.Ceiling >= len(f.rules.Levels) {
+		return fmt.Errorf("invalid reserve mentoring")
+	}
 	last := 0
 	for _, n := range r.Thresholds {
 		if n <= last {
@@ -80,7 +85,7 @@ func (f *fieldSession) masteryRank(id string) int {
 }
 func (f *fieldSession) masteryView(id string) masteryView {
 	t := f.Masteries[id]
-	v := masteryView{Mastery: t.Path, XP: t.XP, Rank: f.masteryRank(id), Profession: f.rules.Mastery.Professions[id]}
+	v := masteryView{Mentoring: f.mentorStatus(id), Mastery: t.Path, XP: t.XP, Rank: f.masteryRank(id), Profession: f.rules.Mastery.Professions[id]}
 	if v.Rank < len(f.rules.Mastery.Thresholds) {
 		v.Next = f.rules.Mastery.Thresholds[v.Rank]
 	}

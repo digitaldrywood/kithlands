@@ -18,7 +18,7 @@ The driver uses the existing campaign helpers to make decisions every 0.9 simula
 
 The route knows site IDs, quest order, where to find secrets and how to solve the Amber Court puzzle. It deliberately visits optional content. These timings measure scripted game time for this route. Human reading, navigation, discovery, UI latency and rendering require separate playtests.
 
-## Seed 2048 with companion plans
+## Seed 2048 with companion plans before mentoring
 
 | Checkpoint | Stage seconds | Total seconds | Company level | Cumulative combat seconds | Lowest HP so far |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -54,10 +54,23 @@ These are pre-mentoring measurements from the Go expedition at `e3d1983`. Two as
 
 The walk estimate counts movement under one meter per tick and excludes portal jumps. Combat is sampled at the end of each tick. An encounter is a transition into combat, even if several enemies join. HP is the lowest sampled integer percentage among party members. Actions count issued commands, including retries and unavailable requests. A down means the HP of an active slot changed from positive to zero.
 
-## Findings and next playtests
+## Findings before mentoring
 
 1. **Protect the new-game save.** The first run exposed a panic on the first objective after saving immediately on creation. JSON omitted the empty chapter map. Commit `455af26` initializes it on load and adds `TestFounderFirstReload`. Keep this fast test in normal CI.
 2. **Vary the second half.** Seed 2048 reaches the first Confluence rescue in 51 minutes 25 seconds and finishes this route in 102 minutes 52 seconds. The three contract rounds account for 2,361.3 seconds (38.3%). The three return voyages account for another 1,488.6 seconds (24.1%). Together they take over three fifths of this run. Prioritize different objectives and consequential route choices before increasing travel distance or enemy health. The route alone falls short of two hours.
 3. **Check the incentive to rotate heroes.** Alden, Rook and Mira finish at personal level 15 with 6,293 to 6,568 training. The other six all finish at 10 with 198 to 771 training even after their third contract. Level 11 requires 1,640. Test a contract-specific personal training bonus or a way to mentor a chosen reserve with excess XP. Compare a rotating roster against this fixed trio before settling on a catch-up rate.
 4. **Watch early companion decisions.** By Amber Court, the 2048 manual run reaches 29% HP versus 71% with companion plans. Assisted play reduces actions by 206 and saves 220.3 seconds across the route. Part of this gap comes from 25 fewer encounters. Follow up with a slower decision cadence and a fresh player, especially around the queen and the first rescue. Automatic skills can protect a new party without guaranteeing that the player understands how to enable them.
 5. **Check spending opportunities.** The assisted 2048 route ends with 6,239 gold despite commissioning goods and buying ingredients. It skips most equipment improvements. Compare a route that buys upgrades between contracts before adjusting prices. The current route cannot establish whether players who spend freely will have enough currency.
+
+## Reserve mentoring follow-up
+
+The most experienced active hero shares newly earned personal XP above the level cap with all unlocked reserves. The `mastery.mentoring` settings in `shared/field_combat.json` set the share to 100% and the ceiling to level 12. Crossing the cap shares only the remainder. Multiple mentors cannot stack their contribution. Swapping into the active party allows the hero to keep gaining normal XP above the ceiling. Shared training leaves gold, company XP and individual Valor/Guild mastery untouched.
+
+| Assisted layout | Final reserve levels before | Final reserve levels after | Elapsed before | Elapsed after | Combat after | Downs after |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 2048 | Six at 10 | Six at 11 | 6,172.3 s | 6,157.9 s | 1,759.3 s | 0 |
+| 7331 | Six at 10 | Five at 11, one at 12 | 6,243.4 s | 6,229.9 s | 1,784.4 s | 0 |
+
+Both comparisons use the same routes, inputs and pre-memory quest set. On 2048, the six reserves finish with 1,746–2,199 training. On 7331, Brin earns 2,251 training including ordinary active XP. The level 12 mentoring limit applies to passive gains only. The clock difference first appears in third contracts. On both seeds the final XP, gold, encounter count and lowest HP match the corresponding baseline. Keep measuring paths that rotate heroes before Confluence, and repeat with personal quests to check the interaction between rewards.
+
+Run `go test ./cmd/mill_preview -run '^TestFieldMentoring' -count=1` from `server` to isolate cap crossings, fractional rates, reserve eligibility, progression displays, reload and party swaps.

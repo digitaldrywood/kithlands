@@ -93,6 +93,7 @@ static func sheet(
 		lines.append("Personal XP   %d / %d" % [e.get("veteran_xp", 0), e.veteran_next])
 	elif e.get("level", 0) >= 10:
 		lines.append("Maximum veteran level")
+		_mentoring(hero, lines, false)
 	lines.append("Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana])
 	lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
 	for slot in ["main_hand", "body", "charm"]:
@@ -116,6 +117,7 @@ static func mastery(e: Dictionary, rank: int, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + progress + "[/color]")
 	if e.get("mastery", ""):
 		lines.append("[color=#8de0b2]%s    %s[/color]" % [str(e.mastery).capitalize(), e.bonus])
+	_mentoring(e, lines, true)
 	var trade: String = e.get("profession", "")
 	lines.append("Earn mastery in the active party through adventures and " + trade + ".")
 	lines.append("[color=#f3ce87]Valor[/color]    Gain power and armor each rank.")
@@ -126,3 +128,23 @@ static func mastery(e: Dictionary, rank: int, lines: PackedStringArray) -> void:
 			+ " XP and improve results from rank 2."
 		)
 	)
+
+
+static func _mentoring(e: Dictionary, lines: PackedStringArray, progress: bool) -> void:
+	var m: Dictionary = e.get("mentoring", {})
+	if m.is_empty():
+		return
+	if progress:
+		var xp := "Lv %d    ·    %d personal XP" % [m.level, m.xp]
+		if m.get("next"):
+			xp = "Lv %d    ·    %d / %d personal XP" % [m.level, m.xp, m.next]
+		lines.append("[color=#93d8ff]" + xp + "[/color]")
+	var hint := "A Lv %d hero in your party can mentor reserves up to Lv %d." % [m.cap, m.ceiling]
+	if not e.get("active") and m.level >= m.ceiling:
+		if m.level == m.cap:
+			hint = "Join the party to mentor reserves."
+		else:
+			hint = "Join the party to train beyond the mentoring limit."
+	elif m.sharing:
+		hint = "Reserves earn %d%% of a mentor’s excess XP up to Lv %d." % [m.percent, m.ceiling]
+	lines.append("[color=#a5e3b4]" + hint + "[/color]")

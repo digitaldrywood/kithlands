@@ -615,6 +615,7 @@ func (f *fieldSession) awardXP(n int) {
 		f.gainMastery(id, n)
 		f.trainHero(id, n)
 	}
+	f.mentorReserves(n)
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
 			if hp > 0 {
