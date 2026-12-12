@@ -6,10 +6,15 @@ export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin"
 mode=${1:-mac}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$mode" in
-  mac|web|build) ;;
-  *) echo "Usage: $0 [mac|web|build] [Godot options]" >&2; exit 2 ;;
+  mac|web|build|app) ;;
+  *) echo "Usage: $0 [mac|web|build|app] [Godot options]" >&2; exit 2 ;;
 esac
+if [[ "$mode" == app && "$(uname -s)" != Darwin ]]; then
+  echo "Building the local Mac application requires macOS." >&2
+  exit 1
+fi
 port=18772
+if [[ "$mode" == app ]]; then port=18768; fi
 slot=founders
 if [[ "$mode" == mac ]]; then port=18769; slot=founders-mac; fi
 export FIELD_PORT=${FIELD_PORT:-$port}
@@ -24,7 +29,9 @@ if [[ -n "${FIELD_PROFILE:-}" && -n "${FIELD_PROOF:-}" ]]; then
   exit 2
 fi
 qa="${FIELD_PROFILE:-}${FIELD_PROOF:-}"
-if [[ "$mode" == build || -n "$qa" ]]; then
+if [[ "$mode" == app ]]; then
+  save=""
+elif [[ "$mode" == build || -n "$qa" ]]; then
   save=$(mktemp -d)/qa.json
   if [[ -n "$qa" && -n "${FIELD_SCENARIO:-}" ]]; then
     cp "$FIELD_SCENARIO" "$save"
@@ -38,7 +45,7 @@ fi
 # Isolate import cache, main scene, QA recordings and HTTP root per instance.
 rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
 sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands • Expedition/' "$out/game/project.godot"
-(cd server && go build -o "$out/field" ./cmd/mill_preview)
+if [[ "$mode" != app ]]; then (cd server && go build -o "$out/field" ./cmd/mill_preview); fi
 python3 scripts/expedition_mesh.py "$out/game"
 if [[ -n "${FIELD_PROFILE:-}" ]]; then
   cp scripts/field_profile.gd "$out/game/"
@@ -46,16 +53,21 @@ if [[ -n "${FIELD_PROFILE:-}" ]]; then
 	add_child(preload("res://field_profile.gd").new())
 ' "$out/game/expedition.gd"
 fi
-if [[ "$mode" != mac ]]; then
+if [[ "$mode" != mac && "$mode" != app ]]; then
   # Compress opaque detail textures in the staged copy. Leave channel-packed
   # material data, UI, procedural normals and native textures lossless.
   for surface in oak moraine geology; do
     sed -i '' -e 's@compress/mode=0@compress/mode=1@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/$surface.png.import"
   done
 fi
+if [[ "$mode" == app ]]; then
+  sed -i '' 's/^config\/name=.*/config\/name="Kithlands"/' "$out/game/project.godot"
+  printf '\ntextures/vram_compression/import_etc2_astc=true\n' >> "$out/game/project.godot"
+fi
 godot --headless --path "$out/game" --import
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
+if [[ "$mode" == app ]]; then exec bash scripts/expedition_app.sh "$out"; fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
 if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) ]]; then args+=(-create); fi

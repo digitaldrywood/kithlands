@@ -19,7 +19,15 @@ import (
 	"github.com/digitaldrywood/kithlands/internal/gamedata"
 )
 
+var desktopLaunch func() error
+
 func main() {
+	if desktopLaunch != nil {
+		if err := desktopLaunch(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	shared := flag.String("shared", "../shared", "path to shared game data")
 	save := flag.String("save", "", "local adventure JSON file (empty keeps progress in memory)")
 	web := flag.String("web", "", "optional Godot web export directory")

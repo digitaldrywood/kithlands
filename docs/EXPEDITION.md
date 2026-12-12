@@ -162,3 +162,21 @@ FIELD_PORT=18948 FIELD_PROOF="$prefix" FIELD_ORIGINS=rook,fenn \
 The tour creates a disposable save, sends ordinary player commands to the
 server, and writes local PNGs. Omit FIELD_ORIGINS for the bridge tour.
 Add FIELD_FILM=1 for timed JPEG captures. Proof media stays out of Git.
+
+## Local Mac application
+
+Run `./scripts/expedition.command app` on macOS with Godot 4.7.2, its matching standard macOS template, Go, Python 3 and the Apple command line tools. The local app is generated at `client/tmp/expedition-18768/Kithlands.app` by default. Use an isolated FIELD_PORT when building in parallel. This number names the staging directory. The app automatically chooses a free local port at runtime.
+
+Open Kithlands.app from Finder. The launcher serves the authoritative Go game only on loopback, starts the bundled Metal renderer and shuts the server down when the window closes. The packaged app runs without an installed Godot editor, network service or subscription. It uses the architecture of the build host. We have verified Apple silicon. This build is ad hoc signed for local play and has no Apple notarization for distribution.
+
+Desktop saves live under `~/Library/Application Support/Kithlands/` starting with `desktop.json`. A file lock prevents simultaneous writes. The diagnostic file is `desktop.log`. No other game saves are imported or overwritten.
+
+For a production renderer test, use a unique output prefix. This path starts an isolated profile automatically. The game closes after recording creation, recruitment and travel.
+
+```sh
+FIELD_PROOF="$PWD/client/tmp/app-$(date +%s)" FIELD_FOUNDER=1 \
+FIELD_ORIGINS=brin,rook,fenn FIELD_SHORT=1 \
+client/tmp/expedition-18768/Kithlands.app/Contents/MacOS/Kithlands
+```
+
+The app uses the [Godot Engine](https://godotengine.org/license/). Review [macOS export requirements](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) and bundle the engine and dependency notices before distributing the game.
