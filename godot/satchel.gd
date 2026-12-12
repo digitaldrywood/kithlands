@@ -11,6 +11,7 @@ const Exchange := preload("res://exchange_guide.gd")
 const Difficulty := preload("res://difficulty.gd")
 const Journal := preload("res://field_journal.gd")
 
+var garden := preload("res://garden_guide.gd").new()
 var training := preload("res://talents.gd").new()
 var equipment := preload("res://equipment.gd").new()
 var tracking := Button.new()
@@ -113,6 +114,8 @@ func _ready() -> void:
 		details.add_child(control)
 	details.add_child(training)
 	training.ordered.connect(ordered.emit)
+	details.add_child(garden)
+	garden.setup(self)
 	details.add_child(picker)
 	picker.ordered.connect(ordered.emit)
 	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -371,7 +374,7 @@ func _source() -> Array:
 		"quests":
 			return Journal.notes() if category == 4 else _journal()
 		"garden":
-			return _array(["seeds", "crops", "fieldwork"][category])
+			return _array(["seeds", "crops", "fieldwork", "angling", "channels"][category])
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
@@ -465,7 +468,8 @@ func _update() -> void:
 		equipment.refresh(state)
 		return
 	training.visible = page == "party" and category == 2
-	lore.visible = not training.visible
+	garden.visible = page == "garden" and category >= 3
+	lore.visible = not training.visible and not garden.visible
 	items.clear()
 	for record in _source():
 		if _include(record):
@@ -638,7 +642,7 @@ func _art(e: Dictionary) -> Texture2D:
 		return HUD.portrait(e.id, ART.charm)
 	if page == "quests":
 		return _quest_icon(e)
-	if page == "craft" or (page == "shop" and category >= 3):
+	if page == "craft" or (page in ["shop", "garden"] and category >= 3):
 		var fallback := ART.get(e.get("icon", ""), ART.gem) as Texture2D
 		return equipment.emblem(e.patron_slot) if e.get("patron_slot") else fallback
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
@@ -688,7 +692,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
 		return e.title + "   ·   " + e.role
 	if page == "garden":
-		if category == 2:
+		if category >= 2:
 			return e.status
 		if category == 0:
 			return (
@@ -920,48 +924,7 @@ func _detail(e: Dictionary) -> void:
 		"craft":
 			notebook.workshop(self, e, lines)
 		"garden":
-			if category == 2:
-				lines.append(e.description)
-				_action(e.command, e.caption, e.enabled)
-			elif category == 0:
-				lines.append(e.description)
-				if e.get("duration", 0):
-					lines.append("Growth    %d s     ·     Yield    %d+" % [e.duration, e.yield])
-				var plot: String = state.get("plot", "")
-				lines.append(
-					(
-						"Plot    " + str(site_names.get(plot, plot.capitalize()))
-						if plot
-						else "Stand near an open plot to sow seeds."
-					)
-				)
-				if e.quantity == 0:
-					lines.append("Buy seeds at the market.")
-				_action("seed:" + e.id, "Plant", e.can_plant and not plot.is_empty())
-			else:
-				var percent := clampf(1.0 - float(e.remaining) / maxf(0.01, e.duration), 0, 1)
-				lines.append("Growth    %d%%" % floori(100 * percent))
-				var watered: bool = e.get("watered", false)
-				var fed: bool = e.get("fed", false)
-				lines.append(
-					(
-						"Ready to gather."
-						if e.ripe
-						else (
-							"Growing"
-							if fed
-							else "Watered" if watered else "Water for faster growth."
-						)
-					)
-				)
-				if e.get("treatment"):
-					lines.append(e.treatment)
-				if e.get("can_feed"):
-					_alternate("compost:" + e.plot, "Add compost")
-				_action(
-					"use:" + e.plot,
-					"Harvest" if e.ripe else ("Visit plot" if watered or fed else "Water crop")
-				)
+			garden.describe(self, e, lines)
 		_:
 			if e.description:
 				lines.append(e.description)

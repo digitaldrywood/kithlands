@@ -72,6 +72,9 @@ type profession struct {
 }
 
 type fieldBank struct {
+	FarmTurn  int                 `json:"farm_turn,omitempty"`
+	Lines     map[string]lineRun  `json:"lines,omitempty"`
+	LastCrop  map[string]string   `json:"last_crop,omitempty"`
 	Prepared  map[string]bool     `json:"prepared,omitempty"`
 	Samples   map[string][]string `json:"samples,omitempty"`
 	Beds      map[string]farmBed
@@ -146,6 +149,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Husbandry            husbandryBook
 	Drops                dropRules
 	Exchange             exchangeRules
 	Regalia              map[string]struct{ Main, Off string }
@@ -232,6 +236,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 			}
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
+	}
+	if err = f.readHusbandry(dir); err != nil {
+		return err
 	}
 	if err = f.checkGarden(); err != nil {
 		return err
@@ -489,6 +496,8 @@ func (f *fieldSession) commerce(command string) {
 		f.sellPreview(id)
 	case "prepare":
 		f.prepareGathering(id)
+	case "cultivate":
+		f.farmAction(id)
 	case "compost":
 		f.feedBed(id)
 	case "seed":
@@ -666,6 +675,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.Refill[site.ID] = f.Elapsed + n.Delay
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.discover(n.Profession, n.Item)
+		f.hook(site.ID)
 	}
 	f.dirty = true
 	return true

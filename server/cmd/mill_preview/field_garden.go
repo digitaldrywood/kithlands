@@ -19,6 +19,7 @@ type seedKind struct {
 }
 
 type farmBed struct {
+	Flow    channels
 	ID      string
 	Due     float64
 	Watered bool
@@ -38,6 +39,8 @@ type cropView struct {
 	Watered   bool    `json:"watered"`
 }
 type gardenView struct {
+	Angling   []farmPlay        `json:"angling"`
+	Channels  []farmPlay        `json:"channels"`
 	Fieldwork []preparationCard `json:"fieldwork"`
 	Plot      string            `json:"plot"`
 	Crops     []cropView        `json:"crops"`
@@ -115,6 +118,7 @@ func (f *fieldSession) freeBed() string {
 func (f *fieldSession) gardenFrame(v *fieldFrame) {
 	v.gardenView = gardenView{Plot: f.freeBed(), Seeds: []seedKind{}, Crops: []cropView{}}
 	f.preparationFrame(v)
+	f.husbandryFrame(v)
 	for _, s := range f.economy.Seeds {
 		s.Quantity = -1
 		if s.Stock != "" {
@@ -131,6 +135,12 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 		s := f.seed(b.ID)
 		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
 		f.treatment(&c, site, v.Combat)
+		if b.Flow.Turn > 0 {
+			c.Treatment += "\nGarden / Water for irrigation rewards."
+		}
+		if b.Flow.Prize {
+			c.Treatment += "\nRoot gold reserved."
+		}
 		v.Crops = append(v.Crops, c)
 	}
 }
@@ -159,7 +169,7 @@ func (f *fieldSession) sow(plot, id string) {
 	case s.Stock != "" && !f.take(s.Stock, 1):
 		f.Progress.Message = "Buy seeds at the market."
 	default:
-		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + s.Duration}
+		f.Beds[plot] = farmBed{ID: id, Due: f.Elapsed + s.Duration, Flow: f.startChannels(plot, id)}
 		if plot == "plot" {
 			f.Progress.Growth = 1
 		}
@@ -189,6 +199,13 @@ func (f *fieldSession) tend(plot string) {
 		if b.Fed {
 			n += f.economy.Specialties["Farming"].ExtraYield
 		}
+		if b.Flow.Rotated && b.Flow.Wet == allWatered {
+			n += f.economy.Husbandry.Rotation
+		}
+		if f.LastCrop == nil {
+			f.LastCrop = map[string]string{}
+		}
+		f.LastCrop[plot] = s.ID
 		f.give(s.ID, n)
 		xp := f.practice("Farming", 2)
 		f.questItem("harvest:"+s.ID, n)
@@ -199,6 +216,11 @@ func (f *fieldSession) tend(plot string) {
 				f.give(s.Stock, 1)
 				f.Progress.Message += " • Seed saved"
 			}
+		}
+		if b.Flow.Prize {
+			sap := f.economy.Specialties["Farming"].Find
+			f.give(sap, 1)
+			f.Progress.Message += " • " + f.material(sap).Name + " for weir brocade"
 		}
 		f.discover("Farming", s.ID)
 		delete(f.Beds, plot)

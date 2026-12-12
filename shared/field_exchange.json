@@ -26,6 +26,7 @@
         "flax": 5,
         "apple": 3,
         "flaxlinen": 8,
+        "weircloth": 34,
         "sunroot": 14
       }
     },
@@ -592,6 +593,18 @@
     }
   },
   "orders": [
+    {
+      "id": "market_brocade",
+      "name": "The ferryman’s sash",
+      "merchant": "market",
+      "profession": "Weaving",
+      "level": 1,
+      "earn": 1,
+      "gold": 26,
+      "interval": 90,
+      "needs": {"weircloth": 1},
+      "description": "Each ferryman wears a sash woven from the banks they serve. Bring weir brocade from the workbench."
+    },
     {
       "id": "market_barter0",
       "name": "Caravan reserves",

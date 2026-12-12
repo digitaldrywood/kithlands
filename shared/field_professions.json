@@ -19,6 +19,7 @@
     "Enchanting": {"title":"Runesmith","level":3,"discount":4}
   },
   "materials": [
+    {"id":"weircloth","name":"Weir brocade","icon":"robe","value":21,"description":"A river silk threaded with gold. Take it to Bram for a charter, sell to coastal crews or bind an enchanted ring.","rarity":"rare"},
     {"id":"dewheart","name":"Dewheart","icon":"herb","value":16,"description":"Gather different wild herbs to recover this luminous sap. Used in restorative infusions and inks.","rarity":"rare"},
     {"id":"sunfibre","name":"Sunfibre","icon":"crop","value":16,"description":"Harvest different farm goods to find these golden strands. A staple of fine tailoring.","rarity":"rare"},
     {"id":"riverpearl","name":"River pearl","icon":"gem","value":19,"description":"Fish different waters to find iridescent pearls for inlays, seals and enchanted thread.","rarity":"rare"},
@@ -48,6 +49,10 @@
     "Sunrise platter": {"power":5,"armor":7,"duration":270}
   },
   "recipes": [
+    {"id":"weircloth","name":"Weave weir brocade","output":"weircloth","station":"craft","profession":"Weaving","level":1,"needs":{"opalscale":1,"rootgold":1,"flax":1},"description":"Release a prized fish for scales. Irrigate flax for root gold. Work the two together at the bench."},
+    {"id":"brocade_guard","name":"Weirguard braid","output":"weirguard_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Knot brocade around a tank’s ring. Epic or better."},
+    {"id":"brocade_arrow","name":"Ashwing braid","output":"ashwing_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Bind an attacker’s ring with brocade. Epic or better."},
+    {"id":"brocade_tear","name":"Moondrop braid","output":"moondrop_ring_1","quality":3,"station":"craft","profession":"Enchanting","level":2,"needs":{"weircloth":1,"ironink":1},"description":"Wind brocade around a healer’s ring. Epic or better."},
     {"id":"guild_riverhide","name":"Cure river hide","output":"riverhide","station":"craft","profession":"Leatherworking","level":1,"needs":{"trout":1,"sage":1},"description":"Prepare trout skin for supple armor. One hide per batch."},
     {"id":"guild_flaxlinen","name":"Spin flax linen","output":"flaxlinen","station":"craft","profession":"Tailoring","level":1,"needs":{"flax":1,"mint":1},"description":"Weave mint-scented linen for robes and linings."},
     {"id":"guild_ironink","name":"Grind iron ink","output":"ironink","station":"craft","profession":"Enchanting","level":1,"needs":{"iron":1,"sage":1},"description":"Prepare ink for an enchanted trinket. Socketing and enchanting also train this trade."},

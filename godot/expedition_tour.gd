@@ -167,14 +167,14 @@ func explore_origins() -> void:
 			push_error("Failed to enter " + id)
 			get_tree().quit(1)
 			return
-		if OS.get_environment("FIELD_SHORT"):
-			game.order("story:leave")
-			await pause(0.8)
-			continue
 		await key(KEY_M)
 		await pause(0.4)
 		await shot(id + "-map")
 		await key(KEY_M)
+		if OS.get_environment("FIELD_SHORT"):
+			game.order("story:leave")
+			await pause(0.8)
+			continue
 		var previous := ""
 		var seen := {}
 		for tick in range(420):

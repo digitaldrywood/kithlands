@@ -1,0 +1,292 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/bits"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+)
+
+type shoalRule struct {
+	Name                   string
+	Pulls                  []int
+	Marks, Land, ReleaseXP int
+}
+type husbandryBook struct {
+	Waters         map[string]shoalRule
+	Channels       map[string]int
+	Guide, Nursery string
+	Rotation       int
+}
+type lineRun struct{ Turn, Offset, Step, Tension, Marks int }
+type channels struct {
+	Turn, Start, Wet, Moves int
+	Prize, Rotated          bool
+}
+type farmPlay struct {
+	Board   bool   `json:"board,omitempty"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Status  string `json:"status"`
+	Icon    string `json:"icon"`
+	Detail  string `json:"detail"`
+	Command string `json:"command,omitempty"`
+	First   string `json:"first,omitempty"`
+	Second  string `json:"second,omitempty"`
+	Wet     int    `json:"wet,omitempty"`
+	Tension int    `json:"tension,omitempty"`
+	Pull    int    `json:"pull,omitempty"`
+}
+
+func (f *fieldSession) readHusbandry(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_husbandry.json"))
+	if err != nil {
+		return err
+	}
+	b := &f.economy.Husbandry
+	if err = json.Unmarshal(raw, b); err != nil {
+		return err
+	}
+	if b.Rotation < 1 || b.Guide == "" || b.Nursery == "" || len(b.Waters) == 0 {
+		return fmt.Errorf("missing husbandry rules")
+	}
+	for site, w := range b.Waters {
+		if f.economy.Nodes[site].Profession != "Fishing" || w.Name == "" || len(w.Pulls) < 3 || w.Marks < 1 || w.Marks > len(w.Pulls) || w.Land < 1 || w.ReleaseXP < 1 {
+			return fmt.Errorf("bad fishing site %s", site)
+		}
+		for _, p := range w.Pulls {
+			if p < -2 || p > 2 {
+				return fmt.Errorf("bad pull at %s", site)
+			}
+		}
+	}
+	for _, s := range f.economy.Seeds {
+		if n := b.Channels[s.ID]; n < 1 || n > 6 {
+			return fmt.Errorf("invalid channels for %s", s.ID)
+		}
+	}
+	return nil
+}
+func (f *fieldSession) nextFarmTurn() int { f.FarmTurn++; f.dirty = true; return f.FarmTurn }
+
+func (f *fieldSession) hook(site string) {
+	w, ok := f.economy.Husbandry.Waters[site]
+	if !ok {
+		return
+	}
+	if f.Lines == nil {
+		f.Lines = map[string]lineRun{}
+	}
+	n := f.nextFarmTurn()
+	offset := int((uint64(f.Seed) + uint64(n)) % uint64(len(w.Pulls)))
+	f.Lines[site] = lineRun{Turn: n, Offset: offset, Tension: 4}
+	f.Progress.Message += " • Second bite · Garden / Fish"
+}
+
+func (r lineRun) valid(w shoalRule) bool {
+	return r.Turn > 0 && r.Offset >= 0 && r.Offset < len(w.Pulls) && r.Step >= 0 && r.Step <= len(w.Pulls) &&
+		r.Marks >= 0 && r.Marks <= r.Step && r.Tension > 0 && r.Tension < 8
+}
+
+func (f *fieldSession) drawLine(id string, turn int, op string) {
+	r, ok := f.Lines[id]
+	w := f.economy.Husbandry.Waters[id]
+	if !ok || turn != r.Turn || !r.valid(w) {
+		return
+	}
+	if r.Step < len(w.Pulls) {
+		pull := w.Pulls[(r.Offset+r.Step)%len(w.Pulls)]
+		switch op {
+		case "a":
+			r.Tension += pull + 2
+		case "b":
+			r.Tension += pull - 2
+		default:
+			return
+		}
+		r.Turn = f.nextFarmTurn()
+		r.Step++
+		if r.Tension <= 0 || r.Tension >= 8 {
+			delete(f.Lines, id)
+			f.Progress.Message = "The fish slipped away. Your first catch is safe."
+			return
+		}
+		if r.Tension >= 3 && r.Tension <= 5 {
+			r.Marks++
+		}
+		f.Lines[id] = r
+		f.Progress.Message = fmt.Sprintf("Line tension %d • Steady pulls %d / %d", r.Tension, min(r.Marks, w.Marks), w.Marks)
+		return
+	}
+	item := f.economy.Nodes[id].Item
+	switch op {
+	case "a":
+		f.give(item, w.Land)
+		f.Progress.Message = fmt.Sprintf("Landed %d %s", w.Land, f.material(item).Name)
+	case "b":
+		xp := f.practice("Fishing", w.ReleaseXP)
+		f.Progress.Message = fmt.Sprintf("Released • Fishing +%d", xp)
+		if r.Marks >= w.Marks {
+			scale := f.economy.Specialties["Fishing"].Find
+			f.give(scale, 1)
+			f.Progress.Message += " • " + f.material(scale).Name + " for weir brocade"
+		}
+	default:
+		return
+	}
+	delete(f.Lines, id)
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: id, Kind: "gather"})
+}
+
+// Each tap toggles the gate and its orthogonal neighbours. Scramble by
+// applying legal taps from the solved state, making every board reversible.
+const allWatered = 511
+
+func sluice(i int) int {
+	mask := 1 << i
+	if i%3 > 0 {
+		mask |= 1 << (i - 1)
+	}
+	if i%3 < 2 {
+		mask |= 1 << (i + 1)
+	}
+	if i >= 3 {
+		mask |= 1 << (i - 3)
+	}
+	if i < 6 {
+		mask |= 1 << (i + 3)
+	}
+	return mask
+}
+func (f *fieldSession) startChannels(plot, id string) channels {
+	n := f.nextFarmTurn()
+	tiles := rand.New(rand.NewPCG(uint64(f.Seed), uint64(n))).Perm(9)
+	wet := allWatered
+	for _, i := range tiles[:f.economy.Husbandry.Channels[id]] {
+		wet ^= sluice(i)
+	}
+	last := f.LastCrop[plot]
+	return channels{Turn: n, Start: wet, Wet: wet, Rotated: last != "" && last != id}
+}
+func (f *fieldSession) irrigate(id string, turn int, op string) {
+	bed, ok := f.Beds[id]
+	if !ok || turn != bed.Flow.Turn || turn <= 0 {
+		return
+	}
+	flow := &bed.Flow
+	switch {
+	case flow.Wet != allWatered:
+		if op == "a" {
+			flow.Wet = flow.Start
+			flow.Moves = 0
+		} else {
+			i, err := strconv.Atoi(op)
+			if err != nil || i < 0 || i >= 9 {
+				return
+			}
+			flow.Wet ^= sluice(i)
+			flow.Moves++
+		}
+		flow.Turn = f.nextFarmTurn()
+		f.Progress.Message = fmt.Sprintf("Water reaches %d / 9 tiles", bits.OnesCount(uint(flow.Wet)))
+	case op == "a" && bed.Due > f.Elapsed:
+		bed.Due = f.Elapsed
+		flow.Turn = 0
+		f.Progress.Message = "Irrigation complete • Harvest now"
+	case op == "b":
+		flow.Prize = true
+		flow.Turn = 0
+		f.Progress.Message = "Sap reserved • Harvest when ripe"
+	default:
+		return
+	}
+	f.Beds[id] = bed
+	f.dirty = true
+}
+func (f *fieldSession) farmAction(args string) {
+	id, rest, _ := strings.Cut(args, ":")
+	key, op, _ := strings.Cut(rest, ":")
+	turn, err := strconv.Atoi(key)
+	s := f.place(id)
+	if err != nil || turn <= 0 || f.anchor().dist(s.point) > bedReach || !f.mesh.clear(f.anchor(), s.point) {
+		f.Progress.Message = "Stand beside the water or crop."
+		return
+	}
+	switch s.Kind {
+	case "fish":
+		f.drawLine(id, turn, op)
+	case "plant":
+		f.irrigate(id, turn, op)
+	}
+}
+
+func (f *fieldSession) farmOffer(c *farmPlay, site fieldSite, turn int, combat bool) {
+	switch {
+	case combat:
+		c.Status = "Leave combat first."
+	case f.anchor().dist(site.point) > bedReach || !f.mesh.clear(f.anchor(), site.point):
+		c.Status = "Return to " + site.Name
+	case turn > 0:
+		c.Command = fmt.Sprintf("cultivate:%s:%d:", site.ID, turn)
+	}
+}
+func (f *fieldSession) husbandryFrame(v *fieldFrame) {
+	book := f.economy.Husbandry
+	for _, site := range f.world.Sites {
+		id := site.ID
+		if bed, ok := f.Beds[id]; ok && bed.Flow.Turn > 0 {
+			s := f.seed(bed.ID)
+			flow := bed.Flow
+			c := farmPlay{ID: id, Name: s.Name + " · " + site.Name, Icon: s.Icon, First: "Reset channels", Status: fmt.Sprintf("%d / 9 watered · %d taps", bits.OnesCount(uint(flow.Wet)), flow.Moves), Detail: "Turn all nine tiles blue. Tap a gate to switch its tile and its neighbours above, below and beside it.", Wet: flow.Wet, Board: flow.Wet != allWatered}
+			if flow.Wet == allWatered {
+				c.Wet = 0
+				c.Status = "All channels flowing"
+				c.First = "Ripen now"
+				c.Second = "Save root gold"
+				c.Detail = "Choose instant growth or gather one root gold at harvest. Combine it with flax and an opal scale at the workbench for weir brocade."
+				if bed.Due <= f.Elapsed {
+					c.First = ""
+					c.Detail = "Your crop has ripened. Reserve the root gold before you harvest."
+				}
+			}
+			if flow.Rotated {
+				c.Detail += fmt.Sprintf("\nRotation · +%d yield", book.Rotation)
+			}
+			f.farmOffer(&c, site, flow.Turn, v.Combat)
+			v.Channels = append(v.Channels, c)
+		}
+		if r, ok := f.Lines[id]; ok {
+			w := book.Waters[id]
+			if !r.valid(w) {
+				continue
+			}
+			c := farmPlay{ID: id, Name: w.Name, Icon: f.material(f.economy.Nodes[id].Item).Icon, Status: fmt.Sprintf("Pull %d / %d   ·   Steady %d / %d", min(r.Step+1, len(w.Pulls)), len(w.Pulls), r.Marks, w.Marks)}
+			if r.Step < len(w.Pulls) {
+				c.Tension = r.Tension
+				c.Pull = w.Pulls[(r.Step+r.Offset)%len(w.Pulls)]
+				c.First = fmt.Sprintf("Reel +2   (to %d)", r.Tension+c.Pull+2)
+				c.Second = fmt.Sprintf("Ease −2   (to %d)", r.Tension+c.Pull-2)
+				c.Detail = fmt.Sprintf("Keep tension between 1 and 7. Reach the middle (3–5) on %d pulls for an opal scale on release.", w.Marks)
+			} else {
+				c.First = fmt.Sprintf("Land ×%d", w.Land)
+				c.Second = "Release"
+				c.Detail = fmt.Sprintf("Land %d %s for food or sale. Release instead for %d base Fishing XP.", w.Land, site.Name, w.ReleaseXP)
+				if r.Marks >= w.Marks {
+					c.Detail += "\n\nSteady line · Release also earns an opal scale. Combine with root gold and flax at the workbench."
+				}
+			}
+			f.farmOffer(&c, site, r.Turn, v.Combat)
+			v.Angling = append(v.Angling, c)
+		}
+	}
+	if len(v.Angling) == 0 {
+		v.Angling = []farmPlay{{ID: "how", Name: "Second bite", Status: "Fishing", Icon: f.economy.Icons["Fishing"], Detail: book.Guide}}
+	}
+	if len(v.Channels) == 0 {
+		v.Channels = []farmPlay{{ID: "how", Name: "Irrigate a crop", Status: "Farming", Icon: f.economy.Icons["Farming"], Detail: book.Nursery}}
+	}
+}

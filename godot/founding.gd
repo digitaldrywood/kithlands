@@ -11,6 +11,9 @@ const INK := Color("080f19")
 const ROLE := {"Tank": "86cdff", "Healer": "8fe5bd", "DPS": "ffab78"}
 var panel := Control.new()
 var backdrop := ColorRect.new()
+var hall := ShaderMaterial.new()
+var display := FontVariation.new()
+var turns: Array[Button] = []
 var figures := SubViewport.new()
 var starting_level: int
 var palette: Array = []
@@ -66,7 +69,12 @@ func _ready() -> void:
 	bold.base_font = regular
 	bold.variation_embolden = 0.75
 	add_child(backdrop)
-	backdrop.color = INK
+	display.base_font = preload("res://type/Cinzel.ttf")
+	display.variation_opentype = {
+		TextServerManager.get_primary_interface().name_to_tag("wght"): 650
+	}
+	hall.shader = preload("res://ancestry_hall.gdshader")
+	backdrop.material = hall
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(panel)
 	panel.draw.connect(_draw_screen)
@@ -86,6 +94,10 @@ func _ready() -> void:
 	preview.tooltip_text = "Drag to turn, scroll to zoom"
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
+	for direction in [-1, 1]:
+		var control := _button(_spin.bind(direction))
+		control.tooltip_text = "Turn left" if direction < 0 else "Turn right"
+		turns.append(control)
 	for i in 6:
 		for step in [-1, 1]:
 			var b := _button(_adjust.bind(i, step))
@@ -183,13 +195,17 @@ func _toggle_style() -> void:
 	_zoom(2.4 if editing else 1.0)
 
 
+func _spin(direction: int) -> void:
+	turn += direction * PI / 4.0
+
+
 func _toggle_zoom() -> void:
 	_zoom(2.4 if zoom < 1.4 else 1.0)
 
 
 func _zoom(value: float) -> void:
 	zoom = clampf(value, 1., 2.8 if actor and actor.kind == "oren" else 3.3)
-	camera.size = height / zoom
+	camera.size = height / zoom * lerpf(0.91, 1.0, smoothstep(1., 1.8, zoom))
 	# Keep eyes above centre without cropping the varied crests, horns and helms.
 	var center := lerpf(.295 * height, brow - .084 * camera.size, smoothstep(1., 2.4, zoom))
 	camera.position = Vector3(0, center + 1.22, 7)
@@ -264,6 +280,7 @@ func _choose(i: int) -> void:
 	_zoom(zoom)
 	nickname.placeholder_text = h.name
 	panorama = load("res://gallery/%s.webp" % h.id)
+	hall.set_shader_parameter("homeland", panorama)
 	for j in heroes.size():
 		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
@@ -337,13 +354,16 @@ func _layout() -> void:
 	panel.scale = Vector2.ONE * minf(screen.x / canvas.x, screen.y / canvas.y)
 	panel.size = canvas
 	panel.position = (screen - canvas * panel.scale) / 2
-	card = Rect2(386 if portrait else 424, 99, 432, 432)
+	card = Rect2(366 if portrait else 411, 81, 458, 458)
+	for i in turns.size():
+		turns[i].position = card.position + Vector2(9 + 394 * i, 303)
+		turns[i].size = Vector2(46, 46)
 	crop.position = card.position
-	crop.size = card.size - Vector2(0, 36)
+	crop.size = card.size - Vector2(0, 40)
 	preview.size = card.size
 	edit_button.position = Vector2(20 if portrait else 47, 87)
 	edit_button.size = Vector2(332, 46)
-	zoom_button.position = card.position + Vector2(376, 8)
+	zoom_button.position = card.position + Vector2(403, 8)
 	zoom_button.size = Vector2(46, 43)
 	for i in adjustments.size():
 		adjustments[i].size = Vector2(46, 52)
@@ -431,11 +451,16 @@ func _draw_screen() -> void:
 	var h: Dictionary = roster[index]
 	var c: Dictionary = h.classes[path]
 	var w := panel.size.x
-	panel.draw_rect(Rect2(Vector2.ZERO, panel.size), INK)
+	var column := _style(Color("09131de5"), Color("8470508e"), 10)
+	panel.draw_style_box(column, Rect2(edit_button.position.x - 11, 76, 354, 613))
+	var side := Rect2(9, 699, 822, 286) if portrait else Rect2(885, 76, 360, 613)
+	panel.draw_style_box(column, side)
 	_rule(24, 29, w * 0.5 - 140)
 	_rule(w * 0.5 + 116, 29, w * 0.5 - 140)
 	_text("K I T H L A N D S", 0, 36, w, 18, GOLD, true)
-	_text("Choose your hero", 0, 76, w, 33, MILK, true)
+	panel.draw_string(
+		display, Vector2(0, 68), "Choose your hero", HORIZONTAL_ALIGNMENT_CENTER, w, 34, MILK
+	)
 	var tab := _plate(edit_button, editing)
 	_text(
 		"Back to ancestries" if editing else "Customize appearance",
@@ -501,7 +526,9 @@ func _draw_gallery(h: Dictionary) -> void:
 			true
 		)
 	_rule(x + 4, 495, 324)
-	_text(h.ancestry, x, 532, 332, 24, MILK, true)
+	panel.draw_string(
+		display, Vector2(x, 532), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 22, MILK
+	)
 	_text("Passive    ·    " + h.passive.name, x, 567, 332, 18, GOLD, true)
 	_text(h.passive.description, x, 595, 332, 18, DIM)
 	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 642, 332, 16, DIM, true)
@@ -513,16 +540,20 @@ func _draw_world(h: Dictionary) -> void:
 	panel.draw_style_box(_style(Color("1a2737"), EDGE, 6), card.grow(5))
 	panel.draw_texture_rect(panorama, card, false)
 	panel.draw_texture_rect(shade, card, false)
-	for i in [181, 188]:
+	for i in [201, 205]:
 		panel.draw_arc(center, i, 0, TAU, 112, Color(GOLD, 0.26), 1.1, true)
 	for i in 32:
 		var d := Vector2.from_angle(TAU * i / 32)
-		_diamond(center + d * 184.5, 6 if i % 4 == 0 else 2.1, Color(GOLD, 0.74))
+		_diamond(center + d * 203.0, 6 if i % 4 == 0 else 2.1, Color(GOLD, 0.74))
 	panel.draw_rect(card, Color("d9b981"), false, 1.25)
 	for x in [top.x, card.end.x]:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
+	for i in turns.size():
+		var rect := _plate(turns[i], false)
+		_text("‹" if i == 0 else "›", rect.position.x, rect.position.y + 32, 46, 31, GOLD, true)
+		_text("Turn", rect.position.x, rect.end.y + 17, 46, 13, MILK)
 	var zoom_rect := _plate(zoom_button, false)
 	_text(
 		"−" if zoom >= 1.4 else "+",
@@ -534,12 +565,12 @@ func _draw_world(h: Dictionary) -> void:
 		true
 	)
 	var c: Dictionary = h.classes[path]
-	panel.draw_rect(Rect2(top.x + 1, card.end.y - 36, 430, 35), Color("0a121ef5"))
+	panel.draw_rect(Rect2(top.x + 1, card.end.y - 40, card.size.x - 2, 39), Color("0a121ef5"))
 	_text(
 		"Level %d   ·   %s   ·   %s" % [starting_level, c.starter_prop, c.starter_armor],
 		top.x,
 		card.end.y - 12,
-		432,
+		card.size.x,
 		18,
 		GOLD,
 		true
@@ -548,21 +579,29 @@ func _draw_world(h: Dictionary) -> void:
 		h.homeland if _valid else _name_hint,
 		top.x,
 		top.y + 22,
-		432,
+		card.size.x,
 		16,
 		DIM if _valid else Color("ffad92"),
 		true
 	)
-	_text("H E R O   N A M E", top.x, 561, 432, 15, GOLD, true)
+	_text("H E R O   N A M E", top.x, 561, card.size.x, 15, GOLD, true)
 	for i in 2:
 		var box := _plate(style_buttons[i], false)
 		_text("‹" if i == 0 else "›", box.position.x, box.position.y + 30, 48, 29, GOLD, true)
-	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, 432, 16, MILK, true)
+	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
 
 
 func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
-	_text("C L A S S", x, 728 if portrait else 123, 800 if portrait else 338, 16, GOLD, true)
+	panel.draw_string(
+		display,
+		Vector2(x, 730 if portrait else 122),
+		"Choose a class",
+		HORIZONTAL_ALIGNMENT_CENTER,
+		800 if portrait else 338,
+		22,
+		GOLD
+	)
 	for i in h.classes.size():
 		var option: Dictionary = h.classes[i]
 		var box := _plate(classes[i], i == path)

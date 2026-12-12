@@ -38,7 +38,7 @@ const FILTERS := {
 	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs", "Locked", "Better"],
 	"craft": ["Recipes", "At station", "Professions", "Masters", "Stocked"],
-	"garden": ["Seeds", "Crops", "Fieldwork"],
+	"garden": ["Seeds", "Crops", "Fieldwork", "Fish", "Water"],
 	"shop": ["Buy", "Sell", "Surplus", "Orders", "Works", "Tools"],
 	"quests": ["All", "Open", "Done", "Rescue", "Guide", "Bonds"]
 }

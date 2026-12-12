@@ -1,0 +1,11 @@
+{
+  "waters": {
+    "millrace": {"name":"Willowbank shallows","pulls":[1,1,-1,2],"marks":2,"land":1,"releaseXP":2},
+    "crossing": {"name":"Crossing eddy","pulls":[-1,1,-2,1,2],"marks":2,"land":2,"releaseXP":2},
+    "jetty": {"name":"Pike deep","pulls":[-2,2,1,1,-2,-1],"marks":3,"land":2,"releaseXP":3}
+  },
+  "guide":"Fish a shoal in the Vale. Return here beside the water for a second catch. Each visit gives one chance. The first catch stays in your bag.",
+  "channels":{"flax":2,"apple":2,"sage":2,"pumpkin":3,"blossom":3,"sunroot":4},
+  "nursery":"Sow a crop and stay by its plot to irrigate it. Finish the channels for a choice of immediate growth or root gold. Change crops at the same plot for an extra harvest.",
+  "rotation":1
+}
