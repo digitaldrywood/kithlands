@@ -2,12 +2,14 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"mime"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -34,7 +36,13 @@ func main() {
 	create := flag.Bool("create", false, "choose a founder for a new real-time expedition")
 	field := flag.Bool("field", false, "run the real-time expedition")
 	port := flag.Int("port", 18767, "loopback server port")
+	report := flag.Bool("report-port", false, "print the bound port on stdout when ready")
 	flag.Parse()
+	var lc net.ListenConfig
+	listener, err := lc.Listen(context.Background(), "tcp4", fmt.Sprintf("127.0.0.1:%d", *port))
+	if err != nil {
+		log.Fatal(err)
+	}
 	g, err := loadGame(*shared)
 	if err != nil {
 		log.Fatal(err)
@@ -52,9 +60,12 @@ func main() {
 	if *web != "" {
 		h = withWeb(h, *web)
 	}
-	s := http.Server{Addr: fmt.Sprintf("127.0.0.1:%d", *port), Handler: h, ReadHeaderTimeout: 5 * time.Second}
-	log.Printf("Old Mill preview on http://%s", s.Addr)
-	log.Fatal(s.ListenAndServe())
+	s := http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second}
+	log.Printf("Old Mill preview on http://%s", listener.Addr())
+	if *report {
+		fmt.Println(listener.Addr().(*net.TCPAddr).Port)
+	}
+	log.Fatal(s.Serve(listener))
 }
 
 type game struct {

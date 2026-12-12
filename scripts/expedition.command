@@ -104,10 +104,22 @@ if [[ "$mode" != mac ]]; then
   if [[ "$mode" == build ]]; then exit 0; fi
   exec "$out/field" "${args[@]}" -web "$out/web"
 fi
-"$out/field" "${args[@]}" &
+# A process may still be reading a save when a fixed delay expires.
+# QA gets a private OS-assigned port even if another checkout uses FIELD_PORT.
+if [[ -n "$qa" ]]; then args+=(-port 0); fi
+ready=$(mktemp)
+"$out/field" "${args[@]}" -report-port >"$ready" &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
-sleep 0.3
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; rm -f "$ready"' EXIT
+for ((i=0; i<600; i++)); do
+  if [[ -s "$ready" ]]; then break; fi
+  if ! kill -0 "$pid" 2>/dev/null; then echo "Expedition server exited before launch." >&2; exit 1; fi
+  sleep .05
+done
+if ! read -r FIELD_PORT <"$ready" || [[ ! "$FIELD_PORT" =~ ^[0-9]{1,5}$ ]]; then
+  echo "Expedition server did not report a port." >&2
+  exit 1
+fi
 kill -0 "$pid"
 if [[ "$(uname -s)" == Darwin && "${FIELD_QUALITY:-high}" == high ]]; then
   set -- --rendering-method forward_plus --rendering-driver metal "$@"
