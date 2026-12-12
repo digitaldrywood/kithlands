@@ -2,6 +2,40 @@
 
 The emulator runs the Godot ARM64 client. Go runs on the Mac, stores the party and evaluates every command. The debug APK relies on that host. It cannot play offline on its own.
 
+## Install the December 12 targeting build over USB
+
+This ARM64 debug package needs a paired Mac for game logic and saves.
+Use the browser on your tablet for a simpler trial. The instructions
+below are for a single USB-debugging device already authorized by you
+and a Mac with Android Platform Tools. They do not require LAN access.
+
+From the 3D checkout, start the matching host in one terminal. Keep it
+open. The printed number is the host port for this session.
+
+```bash
+cd client/tmp/Kithlands-Browser-kdeHasVf
+mkdir -p "$HOME/Library/Application Support/Kithlands"
+./field -field -create -shared "$PWD/shared" -port 0 -report-port \
+  -save "$HOME/Library/Application Support/Kithlands/tablet-targeting.json"
+```
+
+From the checkout in another terminal, replace HOST_PORT with that
+number. The debug keys vary by build. If another debug version is
+already installed under this package name, stop and use the browser
+or a fresh test device. The procedure does not remove an existing app.
+
+```bash
+adb -d install -t client/tmp/expedition-android-mr2HtKXM/field.apk
+adb -d reverse --no-rebind tcp:18772 tcp:HOST_PORT
+adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p org.kithlands.fieldqa
+```
+
+After closing the client, remove just the mapping you created with
+`adb -d reverse --remove tcp:18772` and stop the Mac host with Control-C.
+On later visits, restart the host and recreate the mapping with the new
+port. Skip installation if the same APK is present. The release was
+tested on an API 36 emulator. Physical USB installation remains unverified.
+
 ## Prerequisites
 
 - Install [Godot 4.7.2 stable](https://godotengine.org/download/archive/4.7.2-stable/) and download its standard non-Mono export template archive. Keep the archive intact. The launcher checks the [release digest](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) and extracts only `templates/android_debug.apk`.

@@ -1,5 +1,26 @@
 # Play the December 12 expedition
 
+## December 12 · Follow your target
+
+[Choose your first hero](http://127.0.0.1:51428/) · [Level-six practice](http://127.0.0.1:51437/) · [Level-ten boss drill](http://127.0.0.1:51450/#drill)
+
+All three links run locally with separate saves. For a quick handoff, enter
+the drill and press F3 to control Mira, then F1 to give her back to Auto.
+Tap a party portrait on a tablet. Tab or Next cycles targets. Match the
+portrait above the enemy to the target panel. The crown denotes an elite.
+
+The three packages use `5a7064de`. This revision includes [new targeting
+cues](proofs/expedition-target-pin/README.md), [action key swapping](proofs/expedition-action-keys/README.md),
+[Glasshouse channels](proofs/expedition-reef-5IH7SJ/README.md), the
+[Ashfall bridge](proofs/expedition-orchard-67Dsjmyp/orchard.webp) and
+[grounded enemy falls](proofs/expedition-landings/README.md).
+See [release checks and screenshots](proofs/expedition-release-2tllFaQE/README.md).
+
+- [Browser launchers](../client/tmp/Kithlands-Browser-kdeHasVf) include Play, Practice and Boss drill. Engine, JS and game data total 33,054,406 bytes before the extra asset packs. Launchers have separate saves from the links above.
+- [Mac application](../client/tmp/expedition-19842/Kithlands.app) is 170 MiB. Its ad hoc signature is verified for local use. It has not been notarized for distribution.
+- [Android debug client](../client/tmp/expedition-android-mr2HtKXM/field.apk) is 88,702,872 bytes. It requires a running Mac host. See [USB installation](EXPEDITION_ANDROID.md#install-the-december-12-targeting-build-over-usb).
+- On very tall screens a secondary foe's name can cross the XP line in this release. The follow-up fix is separate.
+
 ## December 12 · Take command in the Ninth Lock
 
 [Party practice](http://127.0.0.1:19798/) · [Boss drill](http://127.0.0.1:19799/#drill) · [New campaign](http://127.0.0.1:19800/)
