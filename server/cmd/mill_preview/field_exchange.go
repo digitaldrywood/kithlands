@@ -21,6 +21,7 @@ type exchangeRules struct {
 	Recipes                              []fieldRecipe
 	Effects                              map[string]recipeEffect
 	floors                               map[string]int
+	exports                              map[string]commission
 }
 type marketRules struct {
 	Region, Notes string
@@ -144,6 +145,7 @@ func (f *fieldSession) checkExchange() error {
 		}
 	}
 	seen := map[string]bool{}
+	x.exports = map[string]commission{}
 	for _, q := range x.Orders {
 		market, ok := x.Markets[q.Merchant]
 		if !ok || seen[q.ID] || q.ID == "" || q.Name == "" || q.Interval < 1 || q.Gold < 0 || q.Earn < 0 || q.Story && market.Region == "" {
@@ -159,10 +161,29 @@ func (f *fieldSession) checkExchange() error {
 		if q.Cost != 0 || q.Level < 1 || !slices.Contains(f.economy.Professions, q.Profession) || len(q.Needs) == 0 || q.Earn == 0 {
 			return fmt.Errorf("invalid commission %s", q.ID)
 		}
+		// Even without a specialization or counting seals, fulfilling an
+		// order should beat selling its inputs at the same counter.
+		direct := 0
 		for k, n := range q.Needs {
+			rate := market.bid(f.material(k))
+			for _, y := range x.Works.Yards {
+				if y.Merchant == q.Merchant && y.Demand == k {
+					rate = max(rate, y.Bid)
+				}
+			}
+			direct += rate * n
 			if f.material(k).ID == "" || n < 1 {
 				return fmt.Errorf("invalid order supply %s", k)
 			}
+			if len(q.Needs) == 1 && q.Level == x.SchoolLevel && slices.ContainsFunc(x.Materials, func(g fieldItem) bool { return g.ID == k }) {
+				if x.exports[k].ID != "" {
+					return fmt.Errorf("duplicate cargo order for %s", k)
+				}
+				x.exports[k] = q
+			}
+		}
+		if q.Gold <= direct {
+			return fmt.Errorf("order %s pays no premium over %dg direct sale", q.ID, direct)
 		}
 	}
 	return f.checkWorks()
@@ -232,6 +253,19 @@ func (f *fieldSession) cargoYield(r fieldRecipe) int {
 	return 2
 }
 
+func (f *fieldSession) cargoTip(r *fieldRecipe) {
+	q, ok := f.economy.Exchange.exports[r.Output]
+	if !ok {
+		return
+	}
+	gold, seals := f.delivery(q)
+	condition := ""
+	if q.Story && !f.roadCleared(f.economy.Exchange.Markets[q.Merchant].Region) {
+		condition = " Finish the local tale first."
+	}
+	r.Description = fmt.Sprintf("Trade → Orders at %s · %d for %dg and %d seals.%s %s", f.place(q.Merchant).Name, q.Needs[r.Output], gold, seals, condition, r.Description)
+}
+
 func (f *fieldSession) delivery(q commission) (int, int) {
 	if f.artisanPath(q.Profession) == 2 {
 		if f.tradeLevel(q.Profession) >= f.economy.Exchange.MasterLevel {
@@ -247,7 +281,9 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 	o := orderCard{ID: q.ID, Name: q.Name, Icon: f.economy.Icons[q.Profession], Description: q.Description}
 	var needs []string
 	missing := false
+	direct := 0
 	for id, n := range q.Needs {
+		direct += n * f.localBid(f.material(id), q.Merchant)
 		have := f.count(id)
 		missing = missing || have < n
 		needs = append(needs, fmt.Sprintf("%d / %d %s", have, n, f.material(id).Name))
@@ -261,6 +297,7 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 		needs = append(needs, fmt.Sprintf("%d / %d guild seals", f.Marks["seals"], q.Cost))
 	} else {
 		gold, seals := f.delivery(q)
+		o.Description = fmt.Sprintf("Sale %dg · Order %dg (+%dg)\n%s", direct, gold, gold-direct, o.Description)
 		o.Reward = fmt.Sprintf("%d gold · %d seal", gold, seals)
 		if seals != 1 {
 			o.Reward += "s"
@@ -270,7 +307,7 @@ func (f *fieldSession) orderQuote(q commission) orderCard {
 		}
 		needs = append(needs, fmt.Sprintf("%s Lv %d · Requires Lv %d", q.Profession, f.tradeLevel(q.Profession), q.Level))
 	}
-	o.Description += "\n\n" + strings.Join(needs, "\n")
+	o.Description += "\n" + strings.Join(needs, "\n")
 	switch {
 	case f.Refill["order:"+q.ID] > f.Elapsed:
 		o.Progress = fmt.Sprintf("Returns in %.0fs", math.Ceil(f.Refill["order:"+q.ID]-f.Elapsed))

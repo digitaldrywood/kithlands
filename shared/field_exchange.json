@@ -735,7 +735,7 @@
         "dewheart": 1,
         "reed": 1
       },
-      "gold": 17,
+      "gold": 23,
       "earn": 1,
       "interval": 165,
       "description": "Treat the ferrymen’s flooded boots."
@@ -749,7 +749,7 @@
       "needs": {
         "cargo_elder_balsam": 2
       },
-      "gold": 52,
+      "gold": 54,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -781,7 +781,7 @@
         "sunfibre": 1,
         "pumpkin": 1
       },
-      "gold": 17,
+      "gold": 24,
       "earn": 1,
       "interval": 165,
       "description": "Line the empty hives for their journey uphill."
@@ -827,7 +827,7 @@
         "riverpearl": 1,
         "pike": 1
       },
-      "gold": 17,
+      "gold": 30,
       "earn": 1,
       "interval": 165,
       "description": "Waterproof the skiff lamps before the next squall."
@@ -841,7 +841,7 @@
       "needs": {
         "cargo_pearl_lacquer": 2
       },
-      "gold": 52,
+      "gold": 75,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -873,7 +873,7 @@
         "starslate": 1,
         "silver": 1
       },
-      "gold": 17,
+      "gold": 30,
       "earn": 1,
       "interval": 165,
       "description": "Rebuild the moulds cracked by the Slag King."
@@ -887,7 +887,7 @@
       "needs": {
         "cargo_sky_alloy": 2
       },
-      "gold": 52,
+      "gold": 64,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -919,7 +919,7 @@
         "mooncord": 1,
         "blossom": 1
       },
-      "gold": 17,
+      "gold": 38,
       "earn": 1,
       "interval": 165,
       "description": "Stitch bright pennants to mark the mountain pass."
@@ -933,7 +933,7 @@
       "needs": {
         "cargo_blue_sailcloth": 2
       },
-      "gold": 52,
+      "gold": 103,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -965,7 +965,7 @@
         "riverhide": 1,
         "amber": 1
       },
-      "gold": 17,
+      "gold": 20,
       "earn": 1,
       "interval": 165,
       "description": "Keep the surveyors’ maps dry on wet trails."
@@ -979,7 +979,7 @@
       "needs": {
         "cargo_resin_hide": 2
       },
-      "gold": 52,
+      "gold": 74,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -1011,7 +1011,7 @@
         "flaxlinen": 1,
         "sunfibre": 1
       },
-      "gold": 17,
+      "gold": 26,
       "earn": 1,
       "interval": 165,
       "description": "Protect new apprentices from blue queen stings."
@@ -1025,7 +1025,7 @@
       "needs": {
         "cargo_padded_silk": 2
       },
-      "gold": 52,
+      "gold": 56,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -1057,7 +1057,7 @@
         "blackglass": 1,
         "crystal": 1
       },
-      "gold": 17,
+      "gold": 31,
       "earn": 1,
       "interval": 165,
       "description": "Replace the scorched iron hinges in the flue."
@@ -1071,7 +1071,7 @@
       "needs": {
         "cargo_froststeel": 2
       },
-      "gold": 52,
+      "gold": 89,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -1117,7 +1117,7 @@
       "needs": {
         "cargo_preserved_roots": 2
       },
-      "gold": 52,
+      "gold": 54,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -1195,7 +1195,7 @@
         "ironink": 1,
         "riverpearl": 1
       },
-      "gold": 17,
+      "gold": 29,
       "earn": 1,
       "interval": 165,
       "description": "Write the drowned sailors’ names in light beneath the tide."
@@ -1209,7 +1209,7 @@
       "needs": {
         "cargo_tidal_vellum": 2
       },
-      "gold": 52,
+      "gold": 65,
       "earn": 3,
       "interval": 300,
       "story": true,
@@ -1280,7 +1280,7 @@
         "amber": 1
       },
       "earn": 1,
-      "gold": 7,
+      "gold": 12,
       "interval": 360,
       "description": "Cora needs polished amber to inspect the fire from the cool gallery. The kiln runs short on ore."
     },
@@ -1319,7 +1319,7 @@
         "blossom": 1
       },
       "earn": 1,
-      "gold": 7,
+      "gold": 9,
       "interval": 360,
       "description": "Orla presses the first flower from each bed into a book. She buys river reeds and surplus moss."
     },
@@ -1373,7 +1373,7 @@
         "silver": 2
       },
       "earn": 3,
-      "gold": 33,
+      "gold": 56,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1436,7 +1436,7 @@
         "pike": 1
       },
       "earn": 1,
-      "gold": 7,
+      "gold": 9,
       "interval": 360,
       "description": "Isa uses pike skin to finish a lens. She pays extra for deep amber and lacquer."
     },
@@ -1451,7 +1451,7 @@
         "pike": 2
       },
       "earn": 3,
-      "gold": 33,
+      "gold": 43,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1475,7 +1475,7 @@
         "crystal": 1
       },
       "earn": 1,
-      "gold": 7,
+      "gold": 11,
       "interval": 360,
       "description": "Nim checks dyed cloth in blue light. Fine linen and cord earn a winter premium."
     },
@@ -1490,7 +1490,7 @@
         "crystal": 2
       },
       "earn": 3,
-      "gold": 33,
+      "gold": 78,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1529,7 +1529,7 @@
         "reed": 2
       },
       "earn": 3,
-      "gold": 33,
+      "gold": 43,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },
@@ -1553,7 +1553,7 @@
         "silver": 1
       },
       "earn": 1,
-      "gold": 7,
+      "gold": 9,
       "interval": 360,
       "description": "Ione melts silver for the welcoming feast. She pays extra for pike and trout."
     },
@@ -1568,7 +1568,7 @@
         "pike": 2
       },
       "earn": 3,
-      "gold": 33,
+      "gold": 50,
       "interval": 330,
       "description": "Deliver supplies for the next workshop class."
     },

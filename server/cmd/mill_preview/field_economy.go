@@ -434,6 +434,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 				r.Description += " Already carrying " + f.economy.Provisions[f.PackedMeal].Name + "."
 			}
 		}
+		f.cargoTip(&r)
 		if n := f.cargoYield(r); n > 1 {
 			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
 		}
