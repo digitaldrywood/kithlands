@@ -20,6 +20,7 @@ type fieldQuests struct {
 	Marks map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Previous    string `json:"previous,omitempty"`
 	Icon        string `json:"icon,omitempty"`
 	Local       bool   `json:"local,omitempty"`
 	StepsDone   int    `json:"steps_done,omitempty"`
@@ -126,7 +127,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		}
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		row := journalEntry{ID: q.ID, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		row := journalEntry{ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion

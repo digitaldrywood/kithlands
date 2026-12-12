@@ -20,6 +20,7 @@ func TestMemoryBranches(t *testing.T) {
 				f.questItem("pledge:"+h.ID+":"+string(rune('0'+branch)), 1)
 				gift := f.memoryGift(h.ID)
 				start := f.count(gift)
+				previous := ""
 				for _, chapter := range []int{branch, 2, 3} {
 					id := memoryID(h.ID, chapter)
 					book := f.openBook()
@@ -54,6 +55,10 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("boss reward did not open the Ninth Lock")
 					}
 					row := frame.Quests[pos]
+					if row.Previous != previous {
+						t.Fatal("wrong personal story link", row.ID, row.Previous, previous)
+					}
+					previous = id
 					if row.Action != "quest:"+id || row.Companion != h.ID || !row.Ready {
 						t.Fatal("missing claim", row)
 					}

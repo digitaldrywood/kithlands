@@ -91,7 +91,9 @@ func (f *fieldSession) openBook() []questDef {
 	book = f.addHomecoming(book)
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
-			q.After = "" // The active pledge and previous chapters were checked above.
+			if q.After == "opening" {
+				q.After = memoryID(q.Companion, f.memoryBranch(q.Companion))
+			}
 			book = append(book, q)
 		}
 	}

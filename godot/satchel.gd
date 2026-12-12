@@ -148,8 +148,7 @@ func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
 	if Exchange.handle_review(self, id):
 		return
-	if id == "open_log":
-		_filter(0)
+	if Journal.open_chapter(self, id):
 		return
 	if id == "inspect" and items.has(selection):
 		var record: Dictionary = items[selection]

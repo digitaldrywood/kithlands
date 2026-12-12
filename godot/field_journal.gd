@@ -219,6 +219,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#8de0b2]Reward[/color]    " + e.reward)
 		if e.action:
 			book._action(e.action, e.label)
+		_connections(book, e, lines)
 	if e.done:
 		return
 	var pinned: bool = e.id == book.state.get("pinned", "")
@@ -228,7 +229,9 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func direct_crew(meta: Variant, book) -> void:
-	if str(meta).begins_with("frontier:crew:"):
+	if str(meta).begins_with("chapter:"):
+		open_chapter(book, str(meta))
+	elif str(meta).begins_with("frontier:crew:"):
 		book.ordered.emit(str(meta))
 
 
@@ -277,3 +280,44 @@ static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 		book._action(e.action, e.label)
 	if e.active and e.action != "frontier:leave":
 		book._leave_mission()
+
+
+static func _connections(book, entry: Dictionary, lines: PackedStringArray) -> void:
+	var children := []
+	var previous: Dictionary = {}
+	for q in book.state.get("quests", []):
+		if q.get("previous", "") == entry.id:
+			children.append(q)
+		if q.id == entry.get("previous", ""):
+			previous = q
+	if entry.done:
+		for i in mini(2, children.size()):
+			var child: Dictionary = children[i]
+			var caption := "Read" if child.done else "Continue"
+			var command := "chapter:" + str(child.id)
+			var text := caption + "  ·  " + str(child.name)
+			if i == 0:
+				book._action(command, text)
+			else:
+				book._alternate(command, text)
+	if previous:
+		lines.append(
+			(
+				"[url=chapter:%s][color=#91dbef]Earlier  ·  %s[/color][/url]"
+				% [previous.id, previous.name]
+			)
+		)
+
+
+static func open_chapter(book, command: String) -> bool:
+	if command == "open_log":
+		book._filter(0)
+		return true
+	if not command.begins_with("chapter:") or book.page != "quests":
+		return false
+	var key := "quests/" + command.trim_prefix("chapter:")
+	if not book.items.has(key):
+		book._filter(0)
+	book._select(key)
+	book._reveal_selection()
+	return true
