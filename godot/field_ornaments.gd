@@ -8,7 +8,20 @@ const STEEL := Color("889dad")
 const DARK := Color("202633")
 const HIDE := Color("583521")
 const LINEN := Color("e7d7af")
-const FABRIC := {"Cloth": "d7c49e", "Leather": "8e4829", "Mail": "486683", "Plate": "8493a3"}
+const FABRIC := {"Cloth": "9c8a71", "Leather": "69412c", "Mail": "50616b", "Plate": "6f7a80"}
+# Forward depth at the collar of each imported coat. The clasp shank reaches
+# into the garment, while the visible bead and frame sit on the surface.
+const CHEST := {"Cloth": .207, "Leather": .170, "Mail": .179, "Plate": .206}
+# Dye, edge metal and vitreous inlay. Item rarity colors belong to the UI.
+const LIVERIES := {
+	"Weirguard": ["2b4651", "b48b53", "74949a"],
+	"Ashwing": ["652f2d", "bd7845", "bd5331"],
+	"Moondrop": ["375752", "bfb793", "8ab5ab"],
+	"Pinewatch": ["344331", "9d7a4a", "899456"],
+	"Tideglass": ["245253", "bc936b", "56a49e"],
+	"Crag": ["403c3a", "b27b4c", "9a6644"],
+	"Frostpine": ["354559", "9badb3", "7094b3"]
+}
 var tool := SurfaceTool.new()
 var trim: Color
 var stone: Color
@@ -22,12 +35,21 @@ var woven: bool
 var plated: bool
 var enchanted: bool
 var socketed: bool
+var family: String
+var rank: int
+
+
+static func palette(item: Dictionary, fallback: Color) -> Array[Color]:
+	var swatch: Array = LIVERIES.get(item.get("set_name", ""), [])
+	if swatch.is_empty():
+		return [fallback, Color("a28a66"), Color("647a7d")]
+	return [Color(swatch[0]), Color(swatch[1]), Color(swatch[2])]
 
 
 # A first-rank item has a plain mount. Later ranks earn folded filigree.
 static func level_tier(item: Dictionary) -> int:
-	var rank := int(item.get("level", 1))
-	return 2 if rank >= 8 else 1 if rank >= 4 else 0
+	var level := int(item.get("level", 1))
+	return 2 if level >= 8 else 1 if level >= 4 else 0
 
 
 func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: Color) -> ArrayMesh:
@@ -39,10 +61,14 @@ func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: 
 	plated = material == "Plate"
 	woven = material == "Cloth"
 	metallic = .22 if plated or material == "Mail" else 0.0
-	trim = Color("c09151") if rarity >= 2 else Color("ae8758")
-	stone = tint.darkened(.24)
-	dye = accent
 	enhanced = int(item.get("upgrade", 0))
+	family = item.get("set_name", "")
+	var swatch := palette(item, accent)
+	rank = mini(4, tier + mini(2, quality) + int(enhanced >= 2))
+	dye = swatch[0]
+	trim = Color("776451").lerp(swatch[1], minf(1., rarity * .27 + tier * .15))
+	stone = swatch[2].lerp(tint, .13)
+	shell = shell.lerp(dye, (.21 if metallic else .37) + rank * .043)
 	socketed = not str(item.get("gem", "")).is_empty()
 	enchanted = not str(item.get("enchant", "")).is_empty()
 	match section:
@@ -89,7 +115,7 @@ func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: 
 		"main_hand":
 			_emblem(Vector3(0, .172, .035), .026)
 		"body":
-			_emblem(Vector3(-.124, 1.435, .168), .036)
+			_coat(material)
 		"charm":
 			_emblem(Vector3(0, -.04, .06), .023)
 		"wrists":
@@ -152,34 +178,94 @@ func _gem(p: Vector3, rx: Vector3, ry: Vector3, axis: Vector3, t: Color, finish 
 		last = now
 
 
+# Unadorned gear uses a peened fastener, then a bezel, a shaped setting,
+# individual upgrade rivets and an inset gem only when one is actually fitted.
 func _emblem(p: Vector3, r: float) -> void:
-	_gem(p, X * r * 1.12, UP * r * 1.32, Z * r * .47, trim)
-	_gem(p + Z * r * .39, X * r * .82, UP * r, Z * r * .63, stone, 1.27 if enchanted else .68)
-	if quality >= 2:
-		for s: float in [-1., 1.]:
-			_gem(p + X * s * r * 1.26, X * r * .39, UP * r * .22, Z * r * .22, trim)
-	for j in tier:
-		for side: float in [-1., 1.]:
-			var direction := Vector3(side, .29 + j * .58, 0).normalized()
-			var tip := p + direction * r * (1.76 + .23 * j)
-			_gem(
-				tip,
-				direction * r * .8,
-				Vector3(-direction.y, direction.x, 0) * r * .17,
-				Z * .16 * r,
-				trim
-			)
-	if quality >= 4 or socketed:
-		_gem(p - UP * r * 1.46, X * r * .34, UP * r * .5, Z * r * .38, stone, 1.35)
+	var width := r * (.56 if rank == 0 else .78 if rank == 1 else .91)
+	if socketed:
+		width = r
+	var axial := Z * r
+	_wand(p - axial * .68, p + axial * .04, width, trim, .21, width * .84)
+	if rank == 0 and not socketed and not enhanced:
+		_gem(p + axial * .02, X * width * .68, UP * width * .68, axial * .18, DARK, .2)
+		return
+	var enamel := stone if socketed else dye
+	var shine := 1.17 if enchanted else .48 if socketed else .17
+	_gem(p + axial * .06, X * width * .68, UP * width * .76, axial * .43, enamel, shine)
+	var petals := 2 + tier
+	if rank >= 2:
+		for sign_x: float in [-1., 1.]:
+			for i in petals:
+				var a := -.53 + i * 1.06 / float(petals - 1)
+				var d := Vector3(cos(a) * sign_x, sin(a), 0)
+				var axis := Vector3(-d.y, d.x, 0)
+				var reach := .60 if family in ["Pinewatch", "Ashwing", "Frostpine"] else .37
+				_gem(p + d * width, d * width * reach, axis * width * .18, axial * .22, trim)
 	for j in enhanced:
-		_gem(
-			p + UP * r * 1.34 + X * (j - (enhanced - 1) * .5) * r * .57,
-			X * r * .2,
-			UP * r * .29,
-			Z * r * .27,
-			LINEN,
-			1.16
-		)
+		var pin := p + UP * width * .78 + X * (j - (enhanced - 1) * .5) * width * .5
+		_wand(pin - axial * .21, pin + axial * .24, width * .135, LINEN, .26)
+
+
+func _coat(material: String) -> void:
+	var z: float = CHEST.get(material, .18)
+	# A short curved yoke cut for the existing collar and the two clasps.
+	var span := .032 + .004 * rank
+	for side: float in [-1., 1.]:
+		var previous := PackedVector3Array()
+		for j in 8:
+			var f := j / 7.
+			var y := 1.498 - f * (.146 + tier * .019)
+			var x := .154 - f * .041
+			var edge := span * (.58 + .42 * sin(f * 2.54))
+			var face := z - .025 * (1.0 - f) + .01 * sin(f * PI)
+			var p := Vector3(x * side, y, face)
+			var row := PackedVector3Array(
+				[
+					p + Vector3(-edge * side, 0, .011),
+					p + Z * .013,
+					p + Vector3(edge * side, 0, -.012)
+				]
+			)
+			if j:
+				for k in 2:
+					var tone := shell if metallic else dye
+					_quad(previous[k], previous[k + 1], row[k + 1], row[k], tone, metallic)
+				_wand(previous[2], row[2], .004, trim if rank else HIDE)
+				if rank >= 2:
+					_wand(previous[0], row[0], .003, trim)
+			previous = row
+		_wand(previous[0], previous[2], .005, trim if rank else DARK)
+	_emblem(Vector3(-.132, 1.407, z + .009), .035)
+	if woven:
+		# Loose folded stole ends, carried from the outside of the collar.
+		for side: float in [-1., 1.]:
+			for j in 4 + tier:
+				var a := Vector3(side * (.117 - j * .008), 1.36 - .035 * j, .217 - .004 * j)
+				var b := a + Vector3(-side * .008, -.035, -.004)
+				if j == 0:
+					a.z -= .011
+				var w := X * (.028 + .003 * rank)
+				_quad(a - w, a + w, b + w, b - w, trim if j == 3 + tier else dye)
+	elif plated or metallic:
+		# Fit articulated lames to the lower torso without covering the center mail.
+		for j in range(1 + tier + int(plated)):
+			var bottom := 1.087 + .037 * j
+			var depth := (.19 if plated else .152) + j * .013
+			var width := .186 + .008 * j
+			var low := _section(UP * bottom, X * width, Z * depth)
+			var lip := _section(UP * (bottom + .008), X * (width + .004), Z * (depth + .004))
+			var upper := _section(UP * (bottom + .041), X * (width + .006), Z * (depth + .008))
+			_join(low, lip, trim, .22)
+			_join(lip, upper, shell, metallic)
+	else:
+		# Double leather waist cinch with punched eyelets.
+		for j in range(1 + int(rank > 0)):
+			var p := UP * (1.105 + j * .046)
+			_join(_section(p, X * .194, Z * .17), _section(p + UP * .038, X * .198, Z * .185), HIDE)
+			for i in range(-2, 3):
+				var a := i * .24
+				var pin := p + Vector3(.196 * sin(a), .018, .178 * cos(a))
+				_wand(pin - Z * .006, pin + Z * .006, .006, trim)
 
 
 func _coronet(role: String) -> void:
@@ -232,91 +318,173 @@ func _coronet(role: String) -> void:
 		if helm:
 			var plate := _section(root, Z * .056, X * .02)
 			_join(_section(root - UP * .098, Z * .023, X * .012), plate, shell, .24)
-		if (cap or hood) and s < 0.:
+		# Comb, folded leaves or fan sewn into the temple seam.
+		if not rank or (cap and s < 0.):
 			continue
-		for j in range(1 + mini(quality, 3)):
-			var up := Vector3(.048 * s, .067 + .023 * j, -.04 * j)
-			var base := root - Z * j * .018
-			var tint := trim if j % 2 else dye.lightened(.12)
-			_gem(base + up * .5, Vector3(.019 * s, 0, .008), up * .54, Z * .012, tint, .2)
-	_emblem(Vector3(0, .047, .165), .029)
+		if family in ["Weirguard", "Crag"]:
+			for j in range(rank):
+				var ear := Vector3(s * (.136 + .002 * j), .041 + j * .013, .062 - j * .042)
+				var sweep := Vector3(s * .018, .071 + j * .015, -.054)
+				_gem(ear + sweep * .43, Z * .038, sweep * .60, X * .012, trim if j == 0 else shell)
+		else:
+			for j in range(1 + rank):
+				var up := Vector3(.031 * s, .059 + .019 * j, -.027 * j)
+				if family == "Moondrop":
+					up = Vector3(.055 * s, .104 + .028 * sin(j * .91), -.022 * j)
+				elif family == "Frostpine":
+					up.y *= 1.39
+				elif family == "Tideglass":
+					up.z -= .068
+				var base := root - Z * j * .023
+				var tint := trim if j % 2 else dye.lightened(.08)
+				_gem(base + up * .46, Vector3(.019 * s, 0, .008), up * .56, Z * .018, tint, .2)
+	if plated and rank >= 2:
+		# Ridged metal comb tracking the sagittal arc of the helm.
+		for j in range(1, 12):
+			var a := (j - 1) * PI / 12.
+			var b := j * PI / 12.
+			var low := Vector3(0, .06 + .124 * sin(a), .153 * cos(a) - .023)
+			var high := Vector3(0, .06 + .124 * sin(b), .153 * cos(b) - .023)
+			var peak := .044 + tier * .023
+			for side in [-1., 1.]:
+				var edge := X * .033 * float(side)
+				_quad(
+					low + edge,
+					high + edge,
+					high + UP * peak * sin(b),
+					low + UP * peak * sin(a),
+					trim,
+					.27
+				)
+	_emblem(Vector3(0, .047, .156), .026)
 
 
 func _shoulder() -> void:
 	# Fitted upper arms replace the baked pauldrons completely.
 	var cuff := Vector3(.055, -.32, -.012)
 	var band := Vector3(.049, -.204, -.011)
-	var radius_cuff := .148 if woven else .089
+	var radius_cuff := (.112 + .008 * rank) if woven else .089
 	var hem := _section(cuff, X * radius_cuff, Z * radius_cuff)
 	var elbow := _section(band, X * .093, Z * .095)
 	_join(hem, elbow, shell if woven else DARK)
 	_join(elbow, _section(UP * .034, X * .112, Z * .115), shell if woven else DARK)
 	_join(hem, _section(cuff + UP * .017, X * radius_cuff, Z * radius_cuff), trim, .21)
-	var radius := .214 if plated else .183 if metallic else .139 if woven else .155
-	var count := 4 if plated else 3 if metallic else 1 if woven else 2
+	var radius := .177 if plated else .151 if metallic else .126 if woven else .137
+	radius += rank * (.011 if metallic else .008)
+	var count := (2 if metallic else 1) + mini(tier, 2) + int(quality >= 2 and not woven)
+	var edge_size := .008 if rank < 2 else .014
 	for j in count:
-		var root := Vector3(.047 + j * .013, -.015 - j * .049, 0)
-		var w := radius - j * .014
+		var root := Vector3(.047 + j * .009, -.009 - j * .046, 0)
+		var w := radius - j * .011
 		var cut := _section(root, X * w, Z * w)
-		var lip := _section(root + UP * .014, X * (w + .003), Z * (w + .003))
-		_join(cut, lip, trim, .2)
-		_join(lip, _section(root + UP * .095, X * w * .84, Z * w * .84), shell, metallic)
+		var lip := _section(root + UP * edge_size, X * (w + .002), Z * (w + .002))
+		var crown := _section(root + UP * .068, X * w * .83, Z * w * .83)
+		for k in cut.size():
+			var a := k * TAU / cut.size()
+			var hemline := 0.
+			if family in ["Tideglass", "Weirguard", "Moondrop"]:
+				hemline = .014 * cos(6 * a)
+			elif family in ["Pinewatch", "Ashwing", "Frostpine"]:
+				hemline = -.05 * pow(maxf(0, sin(a)), 4)
+			elif family == "Crag":
+				hemline = .016 * cos(4 * a)
+			cut[k].y += hemline
+			lip[k].y += hemline
+		_join(cut, lip, trim if rank else DARK, .2)
+		_join(lip, crown, shell if j % 2 == 0 else shell.darkened(.17), metallic)
 		if j == 0:
-			_join(
-				_section(root + UP * .095, X * w * .84, Z * w * .84),
-				_section(root + UP * .155, X * .028, Z * .028),
-				dye if woven else shell,
-				metallic
-			)
-			_wand(root + UP * .15, root + UP * .171, .033, trim, .21, .013)
-	for i in range(3 + mini(3, quality)):
-		var a := .21 * i + .1
-		var p := Vector3(.047 + radius * sin(a), .026, radius * cos(a))
-		_gem(p, X * .009, UP * .009, Z * .007, trim)
-	if woven or quality >= 2:
-		for i in range(2 + tier):
-			var p := Vector3(radius * .77, .054, -.09 + i * .046)
-			var end := Vector3(.106, .144 - i * .014, -.064)
-			_gem(
-				p + end * .5, Vector3(0, 0, .037), end * .56, X * .023, trim if i % 2 else dye, .21
-			)
-	_emblem(Vector3(.057, .038, radius), .034)
+			var apex := _section(root + UP * (.111 + .012 * rank), X * .028, Z * .028)
+			_join(crown, apex, dye if woven else shell, metallic)
+			for k in apex.size():
+				_triangle(apex[k - 1], apex[k], root + UP * (.12 + .012 * rank), trim, .18)
+			if rank >= 2:
+				_relief(root, radius)
+	_emblem(Vector3(.047, .024, radius * .936), .03)
+
+
+func _relief(root: Vector3, radius: float) -> void:
+	# Each crest starts against the top of the actual pauldron. No separate
+	# rigid accessories or world-space offsets during combat animation.
+	var height := .063 + .018 * rank
+	var count := 3 + tier
+	for i in count:
+		var t := i / float(count - 1) - .5
+		var foot := root + Vector3(radius * (.56 - absf(t) * .39), .066, radius * t * 1.24)
+		var tip := Vector3(.092, height * (1. - .54 * absf(t)), -.05)
+		var edge := Z * .044
+		var ridge := X * .018
+		match family:
+			"Crag":
+				tip = Vector3(.068, .079, -.013)
+				edge = Z * .038
+				ridge = X * .041
+			"Weirguard":
+				tip = Vector3(.052, .092 - .059 * absf(t), -.021)
+				edge = Z * .05
+			"Pinewatch":
+				tip = Vector3(.068, height * .64, -.13)
+			"Frostpine":
+				tip.y *= 1.24
+				edge = Z * .024
+			"Tideglass":
+				tip = Vector3(.09, height * .61, t * .093)
+			"Moondrop":
+				tip = Vector3(.069, height * (1. - absf(t)), t * .092)
+			"Ashwing":
+				tip = Vector3(.082, height * (.94 - t * .63), -.094)
+		var face := dye if i % 2 else shell
+		_gem(foot + tip * .37, edge, tip * .68, ridge, face, metallic)
+		_wand(foot + ridge * .52, foot + tip + ridge * .19, .006, trim, .24, .002)
 
 
 func _cloak_point(t: float, h: float) -> Vector3:
-	var flutter := sin(t * PI * 5) * (.013 + .022 * h)
+	var flutter := sin(t * PI * 5) * (.012 + .022 * h)
+	var reach := .73 + .094 * rank
+	var cut := .046 * cos(PI * t)
+	match family:
+		"Weirguard":
+			cut += .044 * cos(PI * t * 4)
+		"Crag":
+			cut = -.098 * int(absf(t) > .68)
+		"Pinewatch":
+			cut = .18 * (1. - absf(t))
+		"Tideglass":
+			cut += .067 * cos(PI * t * 5)
+		"Frostpine":
+			cut = .10 * cos(PI * t * 3) - .06 * absf(t)
+		"Moondrop":
+			cut = .176 * sqrt(1. - t * t)
+		"Ashwing":
+			cut = .145 * sin(absf(t) * PI)
 	return Vector3(
-		t * (.248 + .125 * h),
-		-.047 - 1.068 * h - .065 * h * h * cos(PI * t),
-		-.073 - .217 * h + .05 * t * t + flutter
+		t * (.248 + (.077 + .018 * rank) * h),
+		-.047 - reach * h - cut * h * h,
+		-.089 - .213 * h + .042 * t * t + flutter
 	)
 
 
 func _cloak() -> void:
+	# Send continuous pattern coordinates with the cloth. The negative finish
+	# identifies the woven motif, maintaining a single draw and moving all
+	# details together as the cape folds and the wearer runs.
+	var code := -float(LIVERIES.keys().find(family) + 2)
+	var cuts := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
 	for i in 32:
-		var t := (i - 16.) / 16.
-		for j in 12:
-			var h := j / 12.
-			var stripe := (
-				i in [1, 30] or j == 10 or (tier >= 1 and i in [3, 28]) or (tier == 2 and j == 8)
-			)
-			var tone := trim if stripe else dye.lightened(.034 if i % 4 < 2 else 0.)
-			_quad(
-				_cloak_point(t, h),
-				_cloak_point(t + .0625, h),
-				_cloak_point(t + .0625, h + 1. / 12.),
-				_cloak_point(t, h + 1. / 12.),
-				tone,
-				-.1
-			)
-	for s: float in [-1., 1.]:
-		for i in 7:
-			var a := _cloak_point(s * .059 * i, .3 + i * .052) - Z * .05
-			var b := _cloak_point(s * .059 * (i + 1), .3 + (i + 1) * .052) - Z * .05
-			var c := _cloak_point(s * .059 * (i + 1), .3 - (i + 1) * .026) - Z * .05
-			var d := _cloak_point(s * .059 * i, .3 - i * .026) - Z * .05
-			_quad(a, b, c, d, trim if i % 2 else stone, -.1)
-	_gem(_cloak_point(0, .31) - Z * .05, X * .055, UP * .106, Z * .035, stone, 1.2)
+		for j in 14:
+			var points := PackedVector3Array()
+			var coords := PackedVector2Array()
+			for corner in cuts:
+				var t := (i + corner.x) / 16. - 1.
+				var h := (j + corner.y) / 14.
+				points.append(_cloak_point(t, h))
+				coords.append(Vector2(t, h))
+			var normal := (points[1] - points[0]).cross(points[3] - points[0]).normalized()
+			tool.set_normal(normal)
+			tool.set_color(dye.srgb_to_linear())
+			tool.set_uv(Vector2(code, rank))
+			for v in [0, 1, 2, 2, 3, 0]:
+				tool.set_uv2(coords[v])
+				tool.add_vertex(points[v])
 
 
 func _necklace() -> void:
@@ -342,6 +510,14 @@ func _glove() -> void:
 	var broad := _section(palm - UP * .016, X * .068, Z * .08)
 	_join(narrow, broad, shell, metallic)
 	_join(narrow, _section(palm + UP * .074 - Z * .033, X * .082, Z * .081), trim, .2)
+	for j in tier:
+		var center := palm + UP * (.024 + j * .021) - Z * (.008 + .01 * j)
+		_join(
+			_section(center, X * .079, Z * .084),
+			_section(center + UP * .014, X * .083, Z * .087),
+			shell,
+			metallic
+		)
 	for i in 4:
 		var finger := palm + Vector3(.02, -.014, .045 - i * .028)
 		_wand(finger, finger + Vector3(-.015, -.04, .009), .019, shell, metallic, .016)
@@ -360,10 +536,10 @@ func _sash() -> void:
 	var high := _section(UP * 1.082, X * .219, Z * .177)
 	_join(low, high, shell, metallic)
 	for i in 18:
-		_wand(low[i - 1], low[i], .007, trim)
+		_wand(low[i - 1], low[i], .004 + .001 * enhanced, trim)
 		_wand(high[i - 1], high[i], .007, trim)
-		if i % 2 == 0:
-			_wand(low[i], high[i], .009, trim)
+		if i % (4 if rank < 2 else 2) == 0:
+			_wand(low[i], high[i], .007, trim)
 	_emblem(Vector3(0, 1.024, .196), .053)
 	var a := Vector3(.164, .898, .134)
 	_join(_section(a, X * .071, Z * .05), _section(a + UP * .127, X * .076, Z * .057), HIDE)
@@ -383,7 +559,7 @@ func _cuisse() -> void:
 		_section(Vector3.ZERO, X * .105, Z * .11),
 		DARK
 	)
-	var n := 4 if plated else 3 if metallic else 2
+	var n := (2 if plated else 1) + tier + int(rank >= 3)
 	for i in n:
 		var p := Vector3(.011, -.31 + .142 * i / n, .008)
 		var ring_points := _section(p, X * .11, Z * .116)
@@ -421,9 +597,9 @@ func _greave() -> void:
 	var bottom := Vector3(0, -.368, 0)
 	var top := Vector3(0, -.058, 0)
 	_join(_section(bottom, X * .081, Z * .084), _section(top, X * .103, Z * .109), shell, metallic)
-	for i in range(4):
-		var p := bottom.lerp(top, .06 + i * .301)
-		var w := .088 + .008 * i
+	for i in range(2 + tier):
+		var p := bottom.lerp(top, .06 + i * .90 / (1 + tier))
+		var w := .088 + .024 * i / (1 + tier)
 		_join(_section(p, X * w, Z * w), _section(p + UP * .016, X * w, Z * w), trim, .21)
 	_gem(Vector3(0, -.017, .108), X * .09, UP * .102, Z * .054, shell, metallic)
 	_emblem(Vector3(0, -.015, .165), .027)

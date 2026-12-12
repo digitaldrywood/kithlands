@@ -1,6 +1,7 @@
 extends Node3D
 ## Cosmetic attachments follow the existing animated rig pivots. A change in
 ## class, role, slot or quality is the only thing that rebuilds geometry.
+const SMITH := preload("res://field_ornaments.gd")
 const TINT := {
 	"common": "ede2cf",
 	"uncommon": "7edf9b",
@@ -9,7 +10,7 @@ const TINT := {
 	"legendary": "ffad55",
 	"artifact": "ffdc67"
 }
-const INLAY := {"Tank": "354e70", "DPS": "643058", "Healer": "286258"}
+const INLAY := {"Tank": "394651", "DPS": "594439", "Healer": "40514b"}
 const ENCHANT := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -21,14 +22,67 @@ void vertex(){
 		VERTEX.z+=smoothstep(0.01,0.52,1.0-VERTEX.y)*0.024*sin(3.4*TIME+VERTEX.y*8.0);
 	}
 }
+// A continuous woven device on each actual mantle. The shape code is the
+// LIVERIES order in field_ornaments, with the anonymous garment at 1.
+float weave(vec2 uv, float motif) {
+	vec2 p = vec2(uv.x, (uv.y-0.44)*3.1);
+	float r = length(p);
+	float x = abs(p.x);
+	float d = 1.0;
+	if (motif == 2.0) {
+		// Waterwheel with a forged hub and eight spokes.
+		float spoke = min(min(x,abs(p.y)),abs(x-abs(p.y))*0.707);
+		d = min(abs(r-0.444), min(abs(r-0.12), max(spoke,r-0.444)));
+	} else if (motif == 3.0) {
+		// Paired sweeping pinions.
+		float feather = abs(p.y + x*0.87 - 0.20);
+		d = max(min(feather,abs(feather-0.145)),max(x-0.58,abs(p.y)-0.43));
+	} else if (motif == 4.0) {
+		// Crescent with a single pearl.
+		d = min(max(r-0.37,0.327-length(p-vec2(0.13,-0.085))),length(p-vec2(0.18,-0.15))-0.055);
+	} else if (motif == 5.0) {
+		float crown = p.y-x*0.83;
+		float bough = min(min(abs(crown+0.40),abs(crown+0.18)),abs(crown-0.04));
+		d = min(max(bough,x-0.32-p.y*0.34), max(x,abs(p.y)-0.45));
+	} else if (motif == 6.0) {
+		float wave = abs(p.y-0.15*sin(7.0*p.x)-0.12);
+		d = min(max(min(wave,abs(wave-0.13)), x-0.56),length(p+vec2(0.18,0.22))-0.08);
+	} else if (motif == 7.0) {
+		float ridge = abs(p.y-x*1.35+0.39);
+		d = max(min(min(ridge,abs(ridge-0.24)),abs(p.y-0.31)),max(x-0.51,p.y-0.31));
+	} else if (motif == 8.0) {
+		vec2 q = vec2(x,abs(p.y));
+		float ray = min(q.x,abs(dot(q,vec2(0.50,-0.866))));
+		d = max(min(ray,abs(r-0.27)), r-0.47);
+	}
+	float aa = min(0.08, max(0.006, fwidth(r)*0.6));
+	return 1.0 - smoothstep(0.024-aa,0.024+aa,d);
+}
 void fragment(){
 	vec4 patina=texture(relief, surface.xy*1.45+surface.z*0.42);
 	float metal=step(0.05,UV.x)*(1.0-step(0.5,UV.x));
 	ALBEDO=COLOR.rgb*(0.65+0.68*patina.a)*patina.b;
+	if(UV.x < 0.0){
+		float code = round(-UV.x);
+		float edge = min((1.0-UV2.y)*1.55, 1.0-abs(UV2.x));
+		float seam = 1.0-smoothstep(0.022,0.044,edge);
+		if(UV.y > 1.5) seam=max(seam,1.0-smoothstep(0.006,0.025,abs(edge-0.086)));
+		float pattern = weave(UV2,code)*step(0.5,UV.y);
+		vec3 thread=vec3(0.48,0.29,0.12);
+		if(code==4.0 || code==8.0) thread=vec3(0.51,0.55,0.50);
+		if(code==3.0) thread=vec3(0.55,0.19,0.06);
+		float brightness=0.37 + 0.127*UV.y;
+		ALBEDO=mix(ALBEDO,thread*brightness*patina.b,max(seam,pattern));
+	}
+	// SurfaceTool stores linear colors. Compatibility renders directly to sRGB.
+	if (OUTPUT_IS_SRGB) {
+		vec3 c = max(ALBEDO, vec3(0.0));
+		ALBEDO = mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));
+	}
 	METALLIC=mix(0.06,0.49,metal);
 	ROUGHNESS=mix(0.73,0.52,metal)+0.25*(0.5-patina.a);
 	if(dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
-	float beat=0.18+sin(TIME*2.5+UV.y)*0.04;
+	float beat=0.095+sin(TIME*2.5+UV.y)*0.02;
 	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
 }
 """
@@ -50,6 +104,7 @@ var _cloth: Color
 var _grade := 0
 var _role := ""
 var _armor := ""
+var _bolt: Array = []
 
 
 func setup(rig: Node3D) -> void:
@@ -68,12 +123,8 @@ func setup(rig: Node3D) -> void:
 		var arm: Node3D = _body.get_node("Glove" + side)
 		_anchors[side] = _mount(arm.get_node("Wrist" + side), "Cuff")
 	_crest = _mount(_body, "GuildSign")
-	_crest.position = Vector3(-0.716 if _strong else -0.607, 1.956, -0.34 if _strong else -0.287)
-	if absf(_body.get_node("GloveL").position.x) > 0.31:
-		# Keep the sigil above the treant's canopy.
-		_crest.position = Vector3(-0.823, 2.235, -0.29)
-	_crest.scale = Vector3.ONE * 0.68
-	_crest.rotation = Vector3(-0.156, 0.0, 0.527)
+	_crest.scale = Vector3.ONE * .14
+	_crest.rotation = Vector3(-.11, .40, -.06)
 	_costume.bind(_body)
 	add_child(relics)
 	relics.setup(_body)
@@ -123,14 +174,20 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 		return
 	relics.fit(equipped, role)
 	var armor: String = equipped.get("armor", "")
-	if armor != _armor:
+	if armor != _armor or _bolt.is_empty():
 		_costume.dress(armor, _slim)
+		var depth: float = SMITH.CHEST.get(armor, .18)
+		var coat: Node3D = _costume.pieces.Coat
+		_crest.position = Vector3(.132, 1.415, depth + .017) * coat.scale + coat.position
+	_finish_materials(armor, equipment.get("body", {}))
 	relics.harness.fit(equipment, armor, role, TINT, Color(INLAY.get(role, INLAY.Tank)))
 	var rarity: String = equipped.get("wrists", "")
 	_grade = maxi(0, TINT.keys().find(rarity))
-	_dye = Color(TINT.get(rarity, TINT.common))
-	_gold = Color("cea055") if _grade > 0 else Color("988471")
-	_cloth = Color(INLAY.get(role, INLAY.Tank))
+	var cuff: Dictionary = equipment.get("wrists", {})
+	var swatch := SMITH.palette(cuff, Color(INLAY.get(role, INLAY.Tank)))
+	_gold = Color("806749").lerp(swatch[1], minf(1, _grade * .29))
+	_dye = swatch[2] if cuff.get("gem") else _gold.darkened(.27)
+	_cloth = swatch[0]
 	for side in ["L", "R"]:
 		var node: MeshInstance3D = _anchors[side]
 		node.visible = rarity != ""
@@ -142,6 +199,35 @@ func refresh(inventory: Array, role: String, title: String = "", starter: Dictio
 	_worn = equipped
 	_role = role
 	_art = null
+
+
+# Keep the imported cloth, hide and steel textures. Local overrides prevent
+# one hero's equipment from recoloring the wardrobe shared by all actors.
+func _finish_materials(armor: String, chest: Dictionary) -> void:
+	var key := [armor, chest.get("set_name", ""), chest.get("rarity", "")]
+	if _bolt == key:
+		return
+	_bolt = key
+	var cloth: Color = SMITH.palette(chest, Color("90816d"))[0]
+	for part in _costume.pieces.values():
+		if not part.mesh:
+			continue
+		for surface in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(surface) as StandardMaterial3D
+			if not source:
+				continue
+			var finish := source.duplicate() as StandardMaterial3D
+			match source.resource_name:
+				"cloth":
+					finish.albedo_color = Color("d8d3ca").lerp(cloth, .41 if chest else .18)
+					finish.roughness = .85
+				"leather":
+					finish.albedo_color = Color("ded8c9").lerp(cloth, .22 if chest else .11)
+					finish.roughness = .67
+				"steel":
+					finish.albedo_color = Color("d4cfbf").lerp(cloth, .18 if chest else .05)
+					finish.roughness = .49
+			part.set_surface_override_material(surface, finish)
 
 
 func _begin() -> void:
@@ -197,10 +283,10 @@ func _cuff(side: float, fabric: String) -> void:
 		for j in 7:
 			var edge := p + d * (.029 * j - .091)
 			var r := w * (1.13 - .041 * j)
-			_band(edge, edge + d * .033, r, r * .965, _cloth if j % 2 else Color("e8dec2"))
+			_band(edge, edge + d * .033, r, r * .965, _cloth if j % 2 else Color("baa889"))
 		return
 	if fabric == "Leather":
-		_band(p - d * .11, p + d * .105, w * 1.14, w * .87, Color("70391e"))
+		_band(p - d * .11, p + d * .105, w * 1.14, w * .87, Color("54382a"))
 		for i in 2:
 			var edge := p + d * (.134 * i - .086)
 			var radius := w * (1.16 - i * .155)
@@ -219,11 +305,11 @@ func _cuff(side: float, fabric: String) -> void:
 	_gem(outer + Vector3.RIGHT * side * 0.018, d * 0.049, 0.025, _dye, 0.83)
 
 
-# The class crest remains readable above the shoulder even without gear.
+# Seat the class insignia on the right collar clasp, opposite the set fastener.
 func _insignia(title: String) -> bool:
-	var brass := Color("dcab54")
+	var brass := Color("ac8653")
 	var wood := Color("663d27")
-	var light := Color("fff4b6")
+	var light := Color("cfbd95")
 	var up := Vector3.UP
 	var right := Vector3.RIGHT
 	var face := Vector3.BACK
@@ -290,8 +376,12 @@ func _insignia(title: String) -> bool:
 		_:
 			_art = null
 			return false
-	_band(-up * 1.05 - face * 0.043, -up * 0.147, 0.029, 0.033, wood)
-	_band(-up * 0.278, -up * 0.168, 0.051, 0.045, brass, 0.24)
+	_band(-face * .29, -face * .032, .216, .235, brass, .18)
+	_arc(.229, .018, brass)
+	for i in 16:
+		var a := up.rotated(face, TAU * i / 16)
+		var b := up.rotated(face, TAU * (i + 1) / 16)
+		_face(a * .23 - face * .032, b * .23 - face * .032, -face * .025, wood)
 	_crest.mesh = _art.commit()
 	_art = null
 	return true

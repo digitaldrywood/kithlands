@@ -141,6 +141,7 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			anchor.part,
 			role,
 			item.get("form", ""),
+			item.get("set_name", ""),
 			item.get("armor_type", ""),
 			rarity,
 			SMITH.level_tier(item),
