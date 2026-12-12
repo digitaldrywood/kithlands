@@ -15,6 +15,7 @@ var look := 0.
 var turn := 0.
 var grip := 0.
 var _tool := MeshInstance3D.new()
+var _stand := MeshInstance3D.new()
 var _line: MeshInstance3D
 var _part := SurfaceTool.new()
 var _mode := ""
@@ -24,6 +25,9 @@ var _pending := false
 
 
 func attach(rig: Node3D) -> void:
+	rig.add_child(_stand)
+	_stand.hide()
+	_stand.name = "FieldKit"
 	var wrist := rig.find_child("WristR", true, false)
 	wrist.add_child(_tool)
 	_tool.name = "Handcraft"
@@ -41,6 +45,16 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 	if not _library.has(kind):
 		_library[kind] = _model(kind)
 	_tool.mesh = _library[kind]
+	_stand.hide()
+	_stand.mesh = null
+	if kind in ["forge", "craft", "cook", "alchemy"]:
+		var key := "kit_" + kind
+		if not _library.has(key):
+			_library[key] = _kit(kind)
+		_stand.mesh = _library[key]
+		_stand.position = (
+			Vector3(.14, 0, .72) if kind in ["cook", "alchemy"] else Vector3(-.06, 0, 1.11)
+		)
 	if kind == "fish" and not _line:
 		_line = MeshInstance3D.new()
 		var twine := CylinderMesh.new()
@@ -89,6 +103,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
 		_elapsed += dt
 	weight = move_toward(weight, 1. if active else 0., dt * (6. if active else 4.8))
 	_tool.visible = _tool.mesh != null and weight > .1
+	_stand.visible = _stand.mesh != null and _tool.visible
+	if _stand.visible:
+		_stand.scale = Vector3.ONE * maxf(.001, smoothstep(.1, .68, weight))
 	if weight <= 0.:
 		return false
 	var t := _elapsed
@@ -117,14 +134,14 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
 			_tool.rotation.x = .78 + .39 * stroke
 		"cook", "alchemy":
 			var side := cos(TAU * t * 1.6)
-			spine = Vector3(.31 + .045 * beat, -.09 + .16 * side, .068 * beat)
+			spine = Vector3(.32 + .022 * beat, -.09 + .08 * side, .02 * beat)
 			hips = Vector3(.033 * side, -.06, .04)
-			lead = Vector3(-.87 + .086 * beat, -.8 + .09 * beat, .02 + .09 * side)
+			lead = Vector3(-.84 + .075 * beat, -.8 - .054 * beat, .02 + .03 * side)
 			free = Vector3(-.48, -1.01, .066)
 			look = .39
-			turn = -.29 + .13 * side
+			turn = -.29 + .045 * side
 			grip = .15 * side
-			_tool.rotation.x = -.16 - .2 * beat
+			_tool.rotation.x = -.24 - .12 * beat
 		"fish":
 			var pull := smoothstep(.48, .8, t) * (1. - smoothstep(.80, 1.3, t))
 			spine = Vector3(.17 - .35 * pull, .18 + .07 * pull, -.05)
@@ -138,12 +155,12 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool) -> bool:
 			# Squat, brace, pick and draw the hand back to the chest.
 			var reach := smoothstep(.06, .45, t) * (1. - smoothstep(.51, .94, t))
 			spine = Vector3(.48 + .43 * reach, -.08 - .22 * reach, .09 * reach)
-			hips = Vector3(-.049, -.213 - .15 * reach, -.119)
-			lead = Vector3(-.76 - .51 * reach, -1.13 + .89 * reach, .14 - .08 * reach)
+			hips = Vector3(-.049, -.213 - .22 * reach, -.119)
+			lead = Vector3(-.76 - .17 * reach, -1.13 + .89 * reach, .14 - .08 * reach)
 			free = Vector3(-.43 - .19 * reach, -.44, .28)
 			look = .45
-			turn = -.25 * reach
-			grip = -.4 * reach
+			turn = -.13 * reach
+			grip = -.18 * reach
 	return true
 
 
@@ -178,7 +195,7 @@ func _model(mode: String) -> ArrayMesh:
 			a = b
 	elif mode in ["cook", "alchemy"]:
 		_shaft(tip - z * .6, tip, .019, .022, BRASS)
-		_shaft(tip - z * .71, tip - z * .59, .059, .03, WOOD)
+		_shaft(tip - z * .74, tip - z * .59, .059, .03, WOOD)
 	elif mode == "mine":
 		_shaft(tip - y * .14, tip, .048, .065, STEEL)
 		_shaft(tip, tip + y * .12, .065, .039, STEEL)
@@ -187,6 +204,49 @@ func _model(mode: String) -> ArrayMesh:
 		_shaft(tip - y * .117, tip + y * .108, .079, .081, WOOD if mode == "craft" else STEEL)
 		for h in [-.11, .088]:
 			_shaft(tip + y * h, tip + y * (h + .023), .085, .085, BRASS)
+	return _finish()
+
+
+# A travel block under the striking face or a banded mixing pot under the spoon.
+# Keep both rooted independently of the wrist and share their baked surfaces.
+func _kit(mode: String) -> ArrayMesh:
+	_part.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y := Vector3.UP
+	var iron := Color("42444a")
+	var oak := Color("65402e")
+	var striking := mode in ["forge", "craft"]
+	var top := .57 if striking else .67
+	_shaft(Vector3.ZERO, y * top, .213, .17, oak)
+	for band in [.076, top - .086]:
+		var r: float = lerpf(.213, .17, band / top) + .006
+		_shaft(y * band, y * (band + .033), r, r, iron)
+	if striking:
+		var face := STEEL if mode == "forge" else WOOD
+		_shaft(y * top, y * .61, .208, .19, face)
+		_shaft(y * .61, y * .665, .131, .098, iron)
+		_shaft(y * .665, y * .711, .176, .176, face)
+		_shaft(
+			Vector3(-.135, .729, -.008),
+			Vector3(.135, .729, .008),
+			.022,
+			.027,
+			Color("ff8135") if mode == "forge" else BRASS
+		)
+	else:
+		var glaze := Color("576561") if mode == "alchemy" else iron
+		_shaft(y * top, y * .755, .104, .21, glaze)
+		_shaft(y * .755, y * .847, .21, .224, glaze)
+		_shaft(y * .847, y * .872, .234, .229, BRASS)
+		_shaft(
+			y * .873, y * .875, .21, .21, Color("518477") if mode == "alchemy" else Color("ae6537")
+		)
+		for side in [-1., 1.]:
+			var end := Vector3(.2 * side, .816, 0.)
+			_shaft(end, end + Vector3(.112 * side, 0, .005), .027, .037, WOOD)
+	return _finish()
+
+
+func _finish() -> ArrayMesh:
 	_part.generate_normals()
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true

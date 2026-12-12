@@ -115,6 +115,7 @@ var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
 
+var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
 var _landscape_root: Node3D
@@ -298,6 +299,8 @@ func place(kind: String, x: float, z: float, size: float, angle: float, h := 0.0
 	batches[key].append(
 		Transform3D(Basis(Vector3.UP, angle).scaled(Vector3.ONE * size), Vector3(x, h, z))
 	)
+	if kind in footing.DECKS:
+		footing.place(library.get(kind), batches[key].back(), _building_land)
 
 
 func contains(rects: Array[Rect2], p: Vector2) -> bool:
@@ -405,6 +408,7 @@ func _stream_homeland(point: Vector3) -> void:
 	if _active_land == next:
 		return
 	if _active_land != "":
+		footing.unload()
 		residents.unload(_active_land)
 		millwheels.clear()
 		_landscape_root.queue_free()

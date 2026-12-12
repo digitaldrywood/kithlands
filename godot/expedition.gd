@@ -423,6 +423,8 @@ func receive(data: Dictionary) -> void:
 				var actor := Actor.new()
 				add_child(actor)
 				actor.spawn(entity, hostile)
+				if not hostile:
+					actor.bones.footing = region.footing.sample
 				actor.set_meta("style", style)
 				actors[entity.id] = actor
 			var selected: bool = (

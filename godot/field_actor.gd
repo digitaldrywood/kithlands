@@ -256,7 +256,12 @@ func _process(dt: float) -> void:
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
 		bones.charge = _wind
 	if direction.length_squared() > 0.0009 and not down:
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-dt * 17))
+		var facing := atan2(direction.x, direction.z)
+		var target := lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 17))
+		if hostile or working or attack > 0.:
+			rotation.y = target
+		else:
+			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
 	phase += dt * (1.0 + 0.33 * motion)
 	var rate: float = 2.7 if hostile else 2.38 * bones.tempo()
 	attack = move_toward(attack, 0, dt * rate)

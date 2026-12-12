@@ -53,17 +53,36 @@ func run() -> void:
 			menu.hide()
 		advance(actor, 22)
 		check(job.weight == 1. and job._tool.visible, kind + " missing held prop")
+		check(job._stand.visible == (kind not in ["mine", "fish"]), kind + " incorrect travel kit")
 		var raised: Vector3 = job.lead
 		advance(actor, 21)
 		check(raised.distance_to(job.lead) > .04, kind + " motion missing")
 		actor.channel("", {}, false)
 		advance(actor, 84)
-		check(job.weight == 0. and not job._tool.visible, kind + " incomplete release")
+		check(
+			job.weight == 0. and not job._tool.visible and not job._stand.visible,
+			kind + " incomplete release"
+		)
 	var skeleton: Skeleton3D = actor.bones
 	for side in ["L", "R"]:
 		var ankle := skeleton.find_bone("Sole" + side)
 		var at := skeleton.get_bone_global_pose(ankle).origin
 		check(absf(at.y - .114) < .01, "idle foot off the ground")
+	# A sloped walkway sits above the flat mechanical ground. Test both
+	# support heights and deck clearance when the homeland streams out.
+	var floor_map := preload("res://field_footing.gd").new()
+	var ramp := PlaneMesh.new()
+	ramp.size = Vector2(2., 2.)
+	var center := actor.position + Vector3.UP * .07
+	floor_map.place(ramp, Transform3D(Basis(Vector3.RIGHT, .05), center), true)
+	actor.bones.footing = floor_map.sample
+	advance(actor, 10)
+	var planted := skeleton.get_bone_global_pose(skeleton.find_bone("SoleL"))
+	check(absf(planted.origin.y - .184) < .012, "boot missing raised deck")
+	check(absf((actor.bones.global_basis * planted.basis.y).z - .05) < .01, "sole missing slope")
+	floor_map.unload()
+	advance(actor, 10)
+	check(floor_map.sample(center) == 0., "stale ramp after unload")
 	actor.down = true
 	advance(actor, 55)
 	check(actor.bones.fallen > .99 and not actor.attire.relics.hand.visible, "fall incomplete")
