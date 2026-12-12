@@ -17,7 +17,10 @@ func TestRecipeGuide(t *testing.T) {
 	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources)+2*len(f.storyDefs) {
 		t.Fatal("missing wilderness harvest art")
 	}
+	farmSeeds := make(map[string]string)
 	for _, d := range f.storyDefs {
+		site, _, seed := d.croft()
+		farmSeeds[site] = seed
 		if w.Specimens[branchNode(d.ID)] != d.Detour.Hollow.Branch.Source {
 			t.Errorf("missing %s branch specimen", d.ID)
 		}
@@ -31,7 +34,10 @@ func TestRecipeGuide(t *testing.T) {
 		}
 	}
 	for id, src := range w.Specimens {
-		if f.economy.Nodes[id].Item == "" || f.economy.Nodes[id] != f.economy.Nodes[src] {
+		// Remote sites share the source harvest. Only the regional farm adds a packet.
+		want := f.economy.Nodes[src]
+		want.Seed = farmSeeds[id]
+		if want.Item == "" || f.economy.Nodes[id] != want {
 			t.Errorf("wrong specimen %s for %s", src, id)
 		}
 	}
