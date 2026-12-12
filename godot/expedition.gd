@@ -471,7 +471,13 @@ func receive(data: Dictionary) -> void:
 		sky.show()
 	if not booted:
 		if arrival:
+			# Present the selected panorama before scene construction and driver
+			# shader compilation block the main thread. Hold this single snapshot
+			# until the field camera has rendered its first frame.
+			link.set_process(false)
 			arrival.enter(data)
+			await RenderingServer.frame_post_draw
+			await get_tree().process_frame
 		setup_world(data.world)
 	if (
 		not state.is_empty()

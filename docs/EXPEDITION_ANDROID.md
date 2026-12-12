@@ -24,6 +24,8 @@ Use `build` instead of `play` to export and verify the debug signature without l
 
 `play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. For automated captures, `QA_HEADLESS=1` hides the emulator window. The launcher prints the emulator serial and its private adb server port.
 
+For a ready-made control test, run `QA_PARTY=1 scripts/expedition-android-qa.command play` with the same SDK settings. It places a disposable level-six party in the fresh output directory. Tap the upper-left party frames to switch among Alden, Rook and Mira. Tap Orders to change formation, hold a companion in place, or edit the companion's normal and boss plans. The standard launcher still begins with a new level-one founder. The party option changes the test host's save only.
+
 Close the emulator or press Ctrl+C to end the session. The launcher removes the temporary editor copy, isolated Android settings, AVD and debug key. It checks the emulator identity before installing, uses a separate adb daemon and forwards Android's loopback port 18772 to the fresh Go server's random loopback port using [adb reverse](https://developer.android.com/tools/adb). It does not require a physical device or LAN access. The separate `scripts/expedition-android.command` opens the browser version over USB.
 
 
@@ -46,3 +48,26 @@ Both runs used an Apple M1 Max, Godot 4.7.2, Temurin 17, Build Tools 36.0.0, emu
 | Proportional set size | 431,804 KiB | 405,047 KiB |
 
 The field samples use 126 consecutive presentation intervals from the game's BLAST surface in Android SurfaceFlinger. Memory comes from `dumpsys meminfo org.kithlands.fieldqa`. These short exploratory samples include concurrent desktop work. The AVD starts fresh each time but the host graphics driver can reuse compiled shaders. An earlier ANGLE trial took 22 seconds on its longest field frame. The final view appeared within 10 seconds of tapping Begin. Treat these results as emulator observations. Sustained frame rates, physical tablet performance and audio remain unverified.
+
+## December 12 follow-up
+
+The earlier timing table describes a smaller build and an Alden introduction. A later fresh API 36 emulator run on Apple silicon covered Fenn's level-one Field Alchemist in Glasshouse Hollow. The 87,265,644-byte debug build presented its creator within 17 seconds of Godot startup. After Begin the creator showed “Entering…” for a 33.48-second presentation gap before the underwater panorama appeared. The field was visible by 41 seconds. Using the touch joystick and the nearby action advanced the objective from sorting the discarded vials to escaping the nymph. A 126-interval walking sample recorded 22.9 frames/s with a 37.9 ms median and 82.5 ms p95. PSS was 415,701 KiB.
+
+A separate disposable party save tested the three role frames. The display moved from Alden to Vara and Oren and returned to Alden through Take lead. Column, Hold here and the normal plan editor responded. The hold action changed the control to Follow. Changing the mana reserve from 12 to 17 persisted in the QA file. Direct party entry produced a 47.07-second presentation gap on the preparation card. A camp sample under concurrent desktop work fell to 4.5 frames/s. These measurements show that an idle valley sample does not establish a sustained tablet frame rate.
+
+To avoid leaving a stale creator or generic preparation screen over loading, Android now pauses the network link and presents the selected destination before constructing the world. It resumes the link after the first rendered party view, as before. The display change alone does not remove driver compilation time.
+
+### Retest with the arrival change
+
+The ARM64 QA build in `client/tmp/expedition-android-P0VDBnlb/field.apk` occupied 87,269,740 bytes and passed the v2 and v3 signature checks. Its SHA-256 digest was `c2fb264c5132a107edc49c597ed0e2fa63983c9fc91ced1aa37b0c5efd17e6db`. Builds use fresh debug keys, so another export will have a different digest. The folder is local QA output. The APK needs the host and emulator port mapping supplied by the launcher.
+
+With `QA_HEADLESS=1 QA_PARTY=1`, the Kingfisher Vale destination was visible about 10 seconds after launch. Alden, Rook and Mira took turns leading via the party frames and Take lead. The special ability changed with the leader. Both Hold here and Follow worked and the joystick moved the party. After reconnecting the disposable emulator to a separate fresh creator on the same build, selecting Fenn and starting as a Field Alchemist showed the correct Glasshouse Hollow card in the capture requested 1.23 seconds after Begin. Touch movement and the interaction button advanced the first objective again.
+
+| Scenario | Longest arrival gap | Sampled frames/s | Median interval | p95 interval | PSS |
+|---|---:|---:|---:|---:|---:|
+| Level-six trio at camp | 67.01 s | 6.1 | 150.2 ms | 386.4 ms | 423,391 KiB |
+| Fenn on the first objective | 56.30 s | 5.4 | 172.0 ms | 474.5 ms | 414,606 KiB |
+
+These are 126-interval field samples from SurfaceFlinger under heavy concurrent host load. The changed order improved feedback during loading. It did not establish a speedup. The remaining long frames and variable performance are open issues. No Godot errors or connection retries appeared in the captured logs. All five new audio samples were present in the APK. The emulator runs with audio disabled, so this pass did not assess Android playback or volume.
+
+Local evidence in the output directory includes `entry-12.png`, `arrival-probe.png`, `rook-1797097053274.png`, `mira-1797097056729.png`, `follow-1797097068708.png`, `tank-1797097071025.png`, `arrival-fenn-1797097151627.png`, `glasslive-probe.png`, `taskdone-1797097236143.png`, `arrival-probe.txt`, `glasslive-probe.txt` and `game.log`.

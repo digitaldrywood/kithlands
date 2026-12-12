@@ -64,6 +64,12 @@ out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
 echo "QA output $out"
 if [[ "$mode" == play ]]; then
   (cd server && go build -o "$out/field" ./cmd/mill_preview)
+  if [[ "${QA_PARTY:-0}" == 1 ]]; then
+    # The fixture publishes only to a fresh path and validates it by reloading.
+    (cd server && KITHLANDS_PARTY_FIXTURE="$out/qa.json" go test -count=1 ./cmd/mill_preview -run '^TestPartyFixture$')
+    [[ -s "$out/qa.json" ]] || { echo 'Party fixture was not created.' >&2; exit 1; }
+    echo 'Starting a level-six QA party in Kingfisher Vale.'
+  fi
 fi
 # Use a canonical, private path outside the checkout. Keep the debug key,
 # keystore and temporary editor settings out of the project and its exports.
