@@ -39,6 +39,7 @@ type fieldStories struct {
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
+	Envoy  *fieldEnemy            `json:"envoy,omitempty"`
 	Trails map[string]trailStatus `json:"trails,omitempty"`
 	Detour *detourView            `json:"detour,omitempty"`
 	Trial  *trialView             `json:"trial,omitempty"`
@@ -288,6 +289,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	if q, ok := d.trial(step - 1); ok && f.Marks["trial:"+d.stepID(step-1)] > 0 {
 		frame.Story.Description += " Mastered " + q.Title + "."
 	}
+	f.accordStory(d, frame)
 	f.vowStory(d, &frame.Story)
 	f.fellowFrame(d, frame)
 	f.detourFrame(d, frame)
@@ -353,6 +355,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if !kill && f.vowVisit(d, id) {
 		return
 	}
+	if i == sentinel && id == d.stepID(fieldwork) && !kill {
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		return
+	}
 	if i == fieldwork && id == d.stepID(councilVisit) && !kill {
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
 		return
@@ -364,6 +370,12 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		return
 	}
 	_, combat := f.rules.Foes[d.Steps[i][0]]
+	if d.preparing(&f.expedition) {
+		if !kill {
+			f.beginTrial(d, d.Chronicle.Accord.Trial)
+		}
+		return
+	}
 	if combat != kill {
 		return
 	}

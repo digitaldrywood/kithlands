@@ -24,6 +24,7 @@ var camp: Node3D
 var herbs: Node3D
 var crop: Node3D
 var actors: Dictionary = {}
+var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
 var sites: Dictionary = {}
 var world: Dictionary = {}
@@ -284,6 +285,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
 		return
+	var meeting := envoy.pick(camera, mouse, 46.0 / lens)
+	if meeting and not state.combat:
+		order(meeting)
+		return
 	var site: String = ""
 	nearest = 47.0 / lens
 	for id in resources:
@@ -428,6 +433,7 @@ func receive(data: Dictionary) -> void:
 		almanac.refresh(data.sky, world.almanac)
 		region.residents.report = data.sky
 	feedback.observe(data, climate.active, weather.current)
+	envoy.refresh(self, data, hero)
 	var enemy_focus: Variant = null
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:

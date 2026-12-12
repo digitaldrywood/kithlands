@@ -34,6 +34,12 @@ func (d storyDef) trial(i int) (trialDef, bool) {
 	return trialDef{}, false
 }
 
+func (d storyDef) currentTrial(s *expedition) (trialDef, bool) {
+	if d.ID != "" && d.preparing(s) {
+		return d.Chronicle.Accord.Trial, true
+	}
+	return d.trial(s.Chapters[d.ID])
+}
 func (q trialDef) replay(trace string) (string, bool) {
 	state := q.Start
 	for i := 0; i < len(trace); i++ {
@@ -49,7 +55,7 @@ func (q trialDef) replay(trace string) (string, bool) {
 func (f *fieldSession) checkTrials(s *expedition) error {
 	for id, t := range s.Practice {
 		d := f.story(id)
-		q, ok := d.trial(s.Chapters[id])
+		q, ok := d.currentTrial(s)
 		if !ok || t == nil || len(t.Trace) > trialLimit || t.Hand < 0 || t.Hand > 7 || t.Hand != 0 && q.Kind != "signal" {
 			return fmt.Errorf("invalid trial for %s", id)
 		}
@@ -80,7 +86,7 @@ func (f *fieldSession) trialView(d storyDef) *trialView {
 		return nil
 	}
 	i := f.Chapters[d.ID]
-	q, ok := d.trial(i)
+	q, ok := d.currentTrial(&f.expedition)
 	site := d.stepID(i)
 	if !ok || d.ID != f.soloID() || !f.near(f.place(site)) || f.Progress.HP[f.Leader] <= 0 || f.pending != "" || len(f.path) > 0 {
 		return nil

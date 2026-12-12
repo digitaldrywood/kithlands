@@ -1,0 +1,188 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// A guardian may be fought as before or approached with a local trade.
+// Planning happens at the fieldwork station. The contract only changes
+// once the company has actually resolved the meeting.
+type accordPlan struct {
+	Voice, Clue, Offer, Result, Ally, Watch, Aid string
+	Room                                         int
+	Trial                                        trialDef
+}
+
+const (
+	offerAid   = 1
+	standWatch = 2
+)
+
+func loadAccords(dir string, book map[string]chronicle) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_accords.json"))
+	if err != nil {
+		return err
+	}
+	var plans map[string]*accordPlan
+	if err = json.Unmarshal(data, &plans); err != nil {
+		return err
+	}
+	if len(plans) != len(book) {
+		return fmt.Errorf("guardian decisions do not match chronicles")
+	}
+	for id, c := range book {
+		a := plans[id]
+		if a == nil || a.Voice == "" || a.Clue == "" || a.Offer == "" || a.Result == "" ||
+			a.Ally == "" || a.Watch == "" || a.Aid == "" || a.Room < councilVisit || a.Room > homecoming {
+			return fmt.Errorf("incomplete guardian decision for %s", id)
+		}
+		if !a.Trial.valid() || len(a.Trial.solution(a.Trial.Start)) < 3 {
+			return fmt.Errorf("invalid guardian trial for %s", id)
+		}
+		c.Accord = a
+		book[id] = c
+	}
+	return nil
+}
+
+func (d storyDef) preparing(s *expedition) bool {
+	return s.Chapters[d.ID] == sentinel && s.Marks["approach:"+d.ID] == offerAid
+}
+
+func (f *fieldSession) approachCard(d storyDef) *councilCard {
+	if d.ID == "" || f.Chapters[d.ID] != sentinel || !f.near(f.place(d.stepID(fieldwork))) {
+		return nil
+	}
+	a := d.Chronicle.Accord
+	c := &councilCard{Approach: true, HeroID: d.ID, Place: d.Chronicle.Title, Name: a.Voice, Clue: a.Clue,
+		Question: "Choose a local trial or face the guardian in combat. Your next contract will reflect the outcome.",
+		Reward:   "Close for combat", Replies: []answer{
+			{ID: "approach:" + d.ID + ":aid", Label: a.Offer + "  ·  One fewer wave"},
+			{ID: "approach:" + d.ID + ":watch", Label: d.Steps[sentinel][1] + "  ·  Extra " + f.material(d.Chronicle.Resource).Name},
+		}}
+	if f.Marks["approach:"+d.ID] != 0 {
+		c.Solved = true
+		c.Replies = []answer{}
+		c.Response = a.Watch
+		c.Reward = "Combat   ·   Extra supplies"
+		if d.preparing(&f.expedition) {
+			c.Response = a.Offer + " • " + a.Trial.Task
+			c.Reward = "Local trial   ·   One fewer wave"
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) approachReply(c *councilCard, action string) {
+	d := f.story(f.soloID())
+	if !c.Approach || c.HeroID != d.ID {
+		return
+	}
+	for i, r := range c.Replies {
+		if !strings.HasPrefix(r.ID, "approach:") || "reply:"+r.ID != action {
+			continue
+		}
+		f.questItem("approach:"+d.ID, i+1)
+		f.Progress.Message = d.Steps[sentinel][1]
+		if i == 0 {
+			f.Progress.Message = d.Chronicle.Accord.Offer
+			if e := f.foe(d.stepID(sentinel)); e != nil {
+				e.HP = 0
+				e.endWindup()
+				if f.Target == e.ID {
+					f.Target = ""
+				}
+			}
+		}
+		return
+	}
+}
+
+func (f *fieldSession) resolveAccord(d storyDef) {
+	key := "settled:" + d.ID
+	if f.Marks["approach:"+d.ID] == offerAid {
+		// No fabricated kill, loot roll or kill-quest credit. The first rescue
+		// teaches as much as the corresponding encounter, including guided play.
+		if f.Marks["rescueXP:"+d.ID] == 0 {
+			f.questItem("rescueXP:"+d.ID, 1)
+			f.awardXP(f.rules.Foes[d.Chronicle.Foe].XP)
+		}
+		f.Marks[key] = offerAid
+		f.Progress.Message = d.Chronicle.Accord.Result
+		f.tradeEvent("chime")
+	} else {
+		if f.Marks == nil {
+			f.Marks = map[string]int{}
+		}
+		f.Marks[key] = standWatch
+	}
+	delete(f.Marks, "approach:"+d.ID)
+}
+
+func (f *fieldSession) accordStory(d storyDef, v *fieldFrame) {
+	a := d.Chronicle.Accord
+	switch f.Chapters[d.ID] {
+	case sentinel:
+		if d.preparing(&f.expedition) {
+			v.Story.Objective = a.Offer
+			v.Story.Description = a.Clue + " " + a.Trial.Task
+			f.envoy(d, v, f.place(d.stepID(sentinel)))
+		} else if f.Marks["approach:"+d.ID] == 0 {
+			v.Story.Description += " Return to the fieldwork site before the fight to try another approach."
+		}
+	case restoration, homecoming:
+		switch f.Marks["settled:"+d.ID] {
+		case offerAid:
+			if f.Chapters[d.ID] == restoration {
+				v.Story.Description = a.Result
+			}
+			v.Story.Description += " Contract aid · " + a.Ally
+		case standWatch:
+			v.Story.Description += " " + a.Watch
+		}
+	}
+}
+
+func (f *fieldSession) envoy(d storyDef, v *fieldFrame, s fieldSite) {
+	p := s.add(point{.8, -1.35})
+	if !f.mesh.clear(s.point, p) {
+		p = s.point
+	}
+	c := d.Chronicle
+	v.Envoy = &fieldEnemy{point: p, ID: d.stepID(sentinel), Name: c.Guard, Kind: c.Foe, Livery: c.Livery, HP: 1, MaxHP: 1, Phase: 1}
+}
+
+func (f *fieldSession) helpedStage(stage contractStage) bool {
+	return stage.Waves > 1 && stage.Elite == "" && f.Marks["settled:"+f.Contract.ID] == offerAid
+}
+
+func (f *fieldSession) accordStage(stage contractStage) contractStage {
+	if f.helpedStage(stage) {
+		a := f.story(f.Contract.ID).Chronicle.Accord
+		stage.Room = a.Room
+		stage.Objective = a.Aid
+		stage.Waves--
+	}
+	return stage
+}
+
+func (f *fieldSession) accordRecall(id string) string {
+	switch f.Marks["settled:"+id] {
+	case offerAid:
+		return " " + f.story(id).Chronicle.Accord.Ally + " One fewer wave."
+	case standWatch:
+		return " " + f.story(id).Chronicle.Accord.Watch
+	}
+	return ""
+}
+
+func (f *fieldSession) watchSupplies(id string) string {
+	if f.Marks["settled:"+id] == standWatch {
+		return f.story(id).Chronicle.Resource
+	}
+	return ""
+}

@@ -21,6 +21,7 @@ const (
 )
 
 type chronicle struct {
+	Accord                                                        *accordPlan
 	Vows                                                          []vowRoute
 	Title, Speaker, Clue, Question                                string
 	Choices                                                       [][3]string
@@ -40,10 +41,18 @@ func loadChronicles(dir string) (map[string]chronicle, error) {
 	if err = json.Unmarshal(data, &book); err != nil {
 		return nil, err
 	}
+	if err = loadAccords(dir, book); err != nil {
+		return nil, err
+	}
 	return book, attachVows(dir, book)
 }
 
 func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
+	for _, t := range d.Trials {
+		if c.Accord == nil || c.Accord.Trial.Kind == t.Kind {
+			return fmt.Errorf("missing unique guardian trial for %s", d.ID)
+		}
+	}
 	if len(c.Steps) != 5 || len(c.Route) != 4 || len(c.Choices) != 2 || c.Title == "" || c.Speaker == "" || c.Clue == "" || c.Question == "" || c.Guard == "" {
 		return fmt.Errorf("incomplete chronicle for %s", d.ID)
 	}
@@ -153,7 +162,7 @@ func (f *fieldSession) chapterEncounter(e *foeState) bool {
 		return false
 	}
 	if index == strconv.Itoa(sentinel) {
-		if id != f.soloID() || f.Chapters[id] != sentinel {
+		if id != f.soloID() || f.Chapters[id] != sentinel || f.Marks["approach:"+id] == offerAid {
 			e.HP = 0
 			e.Chasing = false
 			e.Respawn = 0
@@ -239,6 +248,8 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 	switch i {
 	case councilVisit:
 		f.events = append(f.events, fieldEvent{Kind: "council", Target: d.stepID(i)})
+	case sentinel:
+		f.resolveAccord(d)
 	case fieldwork, restoration:
 		key := "chronicle:" + d.stepID(i)
 		if f.Marks[key] == 0 {
@@ -252,7 +263,7 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 			}
 		}
 		if i == fieldwork {
-			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)})
+			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)}, fieldEvent{Kind: "council", Target: d.stepID(i)})
 		} else {
 			f.tradeEvent("craft")
 		}

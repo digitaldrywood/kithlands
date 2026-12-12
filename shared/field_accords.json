@@ -1,0 +1,92 @@
+{
+  "alden": {
+    "voice":"Ada’s river chart",
+    "clue":"Siltbell swallows whatever catches on the wheel. Pull it off by force, or try opening the shallow channel where its young used to feed.",
+    "offer":"Open a channel for Siltbell",
+    "result":"The wheel shudders. Siltbell slips through the boards, leaving a clapper wrapped in pondweed.",
+    "ally":"Siltbell clogs the side sluice. A whole flight has to turn back.",
+    "watch":"The millers pay in trout for keeping both sluices clear.",
+    "room":7, "aid":"Guard Siltbell’s new channel",
+    "trial":{"kind":"push","title":"The shallow channel","task":"Push the oak stop into the ring to divert the current.","tint":"80dccc","start":"#...#..#..@.*...#...#...#","goal":"8","mastery":5}
+  },
+  "rook": {
+    "voice":"Seta’s tally",
+    "clue":"The Tollman took a basket for every lost hearth. We can break the scales, or mark a safe planting bed for each family he was trying to feed.",
+    "offer":"Lay out hearth plots with the Tollman",
+    "result":"The Tollman tips his scales. In the last basket a seed stirs, warm as the brick under a new hearth.",
+    "ally":"The Tollman opens his old firebreak. One surge of ash slips past the orchard.",
+    "watch":"The kiln keepers reserve a piece of amber for each successful patrol.",
+    "room":8, "aid":"Cover the Tollman’s firebreak",
+    "trial":{"kind":"trail","title":"A plot for every hearth","task":"Lay a continuous bed through the ash. Visit every empty tile once.","tint":"ff8650","start":"@....####.......####.....","goal":"","mastery":5}
+  },
+  "mira": {
+    "voice":"Iris’s dream map",
+    "clue":"Listen closely. The Echo has been repeating just half of a child’s song. Chase it from the arch or finish the missing bars.",
+    "offer":"Answer the Echo in song",
+    "result":"The Echo holds the last note long enough to shake a drop of ink from the carved arch.",
+    "ally":"The Echo calls one flock into the empty arch. The fountain can breathe again.",
+    "watch":"The gardeners save a listening blossom for each clean spring.",
+    "room":6, "aid":"Hold the upper spring for the Echo",
+    "trial":{"kind":"signal","title":"A missing refrain","task":"Answer the five beats that are missing from the child’s song.","tint":"f8a2c6","start":"","goal":"03542","mastery":5}
+  },
+  "brin": {
+    "voice":"Ulla’s shift notes",
+    "clue":"The Howler keeps coming back to the rescue cage. Its paw prints circle the lamps. Drive it off, or light the old route to its den.",
+    "offer":"Guide the Howler out by lamplight",
+    "result":"The Howler pads after the light. Its tail sweeps the dust off a chalk arrow pointing to the lift.",
+    "ally":"The Howler barks down the shaft. Half the scavengers scatter.",
+    "watch":"The lower crew pays an iron share to the rescue guard.",
+    "room":7, "aid":"Hold the Howler’s siding",
+    "trial":{"kind":"lamps","title":"Nine lamps below","task":"Light all nine cage lamps so the Howler can see the siding.","tint":"91ccff","start":"100110100","goal":"111111111","mastery":5}
+  },
+  "kest": {
+    "voice":"Yara’s torn sleeve",
+    "clue":"The Runner fetched the missing scout’s pack all the way down the ridge. We can wrestle it back or offer the water left in our flasks.",
+    "offer":"Give the Runner a drink",
+    "result":"The Runner drinks, then drops the pack beside me. A scout’s whistle is tied into its strap.",
+    "ally":"The Runner leads a hunting party down a false track. One pack remains.",
+    "watch":"The roost keeps fresh fern for scouts who guard the trail.",
+    "room":7, "aid":"Protect the Runner’s false trail",
+    "trial":{"kind":"pour","title":"A drink on the ridge","task":"Set aside four measures each for scout and Runner, one for the hawk.","tint":"f5c97b","vessels":"964","start":"900","goal":"414","mastery":5}
+  },
+  "fenn": {
+    "voice":"Kes’s glass slide",
+    "clue":"Glassback follows the gleam from the green bottles. We could scrape it off the crate or shade the nursery and let it drift out with the tide.",
+    "offer":"Darken the reef for Glassback",
+    "result":"Glassback drifts into deep water with a last curl of green. The false labels float up in one sheet.",
+    "ally":"Glassback seals the widest crack. A smaller spill spreads under the nets.",
+    "watch":"The dispensary reserves a pike for each successful cleanup.",
+    "room":6, "aid":"Seal the reef beside Glassback",
+    "trial":{"kind":"lamps","title":"A reef at dusk","task":"Extinguish all nine reflections so Glassback can find the open sea.","tint":"60e3de","start":"011011101","goal":"000000000","mastery":5}
+  },
+  "vara": {
+    "voice":"Siv’s private seal",
+    "clue":"The Witness swore his oath under a borrowed face. Challenge him in open court, or bring his true reflection out of the ice and let him speak.",
+    "offer":"Restore the Witness’s reflection",
+    "result":"The Witness gives his real name. He slides my sister’s sealed confession across the ice.",
+    "ally":"The Witness names the corrupt watch. One company lays down its badges.",
+    "watch":"The court pays its examiners in polished crystal.",
+    "room":5, "aid":"Guard the Witness in open court",
+    "trial":{"kind":"gears","title":"Four silver mirrors","task":"Turn the four silver mirrors upright to restore the Witness’s face.","tint":"c0b3ff","start":"1031","goal":"0000","mastery":5}
+  },
+  "oren": {
+    "voice":"Nim’s reed whistle",
+    "clue":"Hushwing casts a shadow over the nursery because the old pool is dry. Send it away, or share some of the brood water with the cave.",
+    "offer":"Refill Hushwing’s pool",
+    "result":"Hushwing follows the water into the cave. A hundred silver tails disturb the mud below the reed.",
+    "ally":"Hushwing sweeps the cave mouth clear. Only the stragglers reach the fen.",
+    "watch":"The basket makers offer flax to whoever keeps the caves quiet.",
+    "room":7, "aid":"Watch the pool beside Hushwing",
+    "trial":{"kind":"pour","title":"Water beneath the roots","task":"Reserve two measures for each pool and three for the roots.","tint":"95dc8a","vessels":"743","start":"700","goal":"223","mastery":5}
+  },
+  "sol": {
+    "voice":"Rua’s signal book",
+    "clue":"The Wick Thief is signalling the stranded boats. His code is years out of date. Take the wicks from him or teach him the new harbour call.",
+    "offer":"Signal the boats with the Wick Thief",
+    "result":"Three lanterns answer in order. The Thief presses the wet wicks into my palms and takes the tiller.",
+    "ally":"The Wick Thief flashes a warning. One flock turns back over the water.",
+    "watch":"The lighthouse pays its watch in quay silver.",
+    "room":7, "aid":"Keep the Thief’s signal clear",
+    "trial":{"kind":"signal","title":"Six lights to harbour","task":"Send the six flashes of the current harbour code.","tint":"ffca68","start":"","goal":"562130","mastery":5}
+  }
+}

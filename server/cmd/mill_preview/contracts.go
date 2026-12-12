@@ -93,7 +93,7 @@ func (f *fieldSession) contract(id string) contractDef {
 	return contractDef{}
 }
 func (f *fieldSession) contractStage() contractStage {
-	return f.contract(f.Contract.ID).Stages[f.Contract.Index]
+	return f.accordStage(f.contract(f.Contract.ID).Stages[f.Contract.Index])
 }
 func (f *fieldSession) contractGoal() fieldSite {
 	return f.place(f.story(f.Contract.ID).stepID(f.contractStage().Room))
@@ -203,6 +203,10 @@ func (f *fieldSession) leaveContract(won bool) {
 	f.awardXP(xp)
 	f.Gold += gold
 	reward := f.awardHeroPrize(d.ID, d.Relic, quality)
+	if extra := f.watchSupplies(d.ID); extra != "" {
+		f.give(extra, 1)
+		reward += " • " + f.material(extra).Name
+	}
 	if gift := f.fellowGift(d.ID); gift != "" {
 		f.give(gift, 1)
 		reward += " • " + f.material(gift).Name
@@ -325,11 +329,14 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		d := f.contract(c.ID)
 		stage := f.contractStage()
 		goal := f.contractGoal()
+		if f.helpedStage(d.Stages[c.Index]) {
+			f.envoy(f.story(d.ID), v, goal)
+		}
 		progress := fmt.Sprintf("%d / %d", c.Index, len(d.Stages))
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
 		}
-		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if c.Channel > 0 {
 			v.fieldCast = fieldCast{stage.Objective, c.Channel, stage.Seconds}
@@ -341,6 +348,9 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		tier := min(3, clears+1)
 		xp, gold, _ := f.contractReward(d, tier)
 		name := f.heroPrize(d.ID, d.Relic).Name
+		if extra := f.watchSupplies(d.ID); extra != "" {
+			name += " • " + f.material(extra).Name
+		}
 		if gift := f.fellowGift(d.ID); gift != "" {
 			name += " • " + f.material(gift).Name
 		}
@@ -351,6 +361,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID), Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

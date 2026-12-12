@@ -142,6 +142,9 @@ func _present() -> void:
 	response.add_theme_color_override("font_color", Color("99e7bd") if card.solved else PAPER)
 	listening.text = ("Answered as " if card.solved else "Reply as ") + str(hero.get("name", ""))
 	gift.text = ("Received   " if card.solved else "Reward   ") + card.reward
+	if card.get("approach"):
+		gift.text = card.reward
+		listening.text = "Plan for " + str(hero.get("name", ""))
 	if card.solved and card.replies:
 		listening.text = "Training " + str(hero.get("name", ""))
 	while replies.size() < card.replies.size():

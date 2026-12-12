@@ -34,7 +34,11 @@ func TestFieldVeteranContracts(t *testing.T) {
 }
 func runContract(t *testing.T, d contractDef, tier int) {
 	t.Helper()
-	f := contractParty(t, d.ID)
+	playContract(t, contractParty(t, d.ID), d, tier)
+}
+
+func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
+	t.Helper()
 	if tier > 1 {
 		f.questItem("contract:"+d.ID, tier-1)
 		f.Progress.XP = f.rules.Levels[9]
