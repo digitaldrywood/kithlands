@@ -50,8 +50,8 @@ const STUDY_VIEW := {
 	"feet": Vector2(.84, .285),
 	"hands": Vector2(1.46, 1.02),
 	"wrists": Vector2(1.52, 1.15),
-	"ring_1": Vector2(.35, .99),
-	"ring_2": Vector2(.35, .99),
+	"ring_1": Vector2(.24, .99),
+	"ring_2": Vector2(.24, .99),
 	"main_hand": Vector2(2.05, 1.12),
 	"off_hand": Vector2(1.21, 1.13)
 }
@@ -305,7 +305,12 @@ func _rotate(event: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if actor:
-		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-17 * dt))
+		var heading := turn
+		if closeup and not stylist.visible and slot in ["ring_1", "ring_2"]:
+			# Show the bezel on the outside of the hand. Keep drag offsets.
+			heading -= .55 if who == "fenn" else .19
+			heading += 1.50 if slot == "ring_1" else -1.58
+		actor.rotation.y = lerp_angle(actor.rotation.y, heading, 1 - exp(-17 * dt))
 		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
 			# Keep a small moving accessory in frame as the player turns.
 			var center := _study_center()

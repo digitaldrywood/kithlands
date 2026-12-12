@@ -14,7 +14,7 @@ From top to bottom, Kest traces the ground, Brin taps the rock, Oren raises both
 
 ![Four rigs in the inspection camera](fittings.webp)
 
-Rows show Alden, Kest, Fenn and Oren. Columns show head, first ring, hands, main hand and feet. The test equips sample rings, cuffs and an off-hand item only in the preview. The hands are free during ring and glove inspection. Fenn shows a tail in place of boots. A player can turn the model at any time.
+Rows show Alden, Kest, Fenn and Oren. Columns show head, first ring, hands, main hand and feet. The test equips upgraded sample rings, gloves, cuffs and an off-hand item only in the preview. The hands are free during ring and glove inspection. Ring closeups turn to show the bezel on the selected hand. Fenn shows a tail in place of boots. A player can turn the model at any time.
 
 ## Reproduce
 
@@ -22,6 +22,7 @@ Run from the root with the Godot project already imported.
 
 ```sh
 (cd server && go test ./cmd/mill_preview -run '^TestStarterInspection$' -count=1)
+godot --headless --path godot --script "$PWD/scripts/field_gear_test.gd"
 godot --headless --path godot --script "$PWD/scripts/field_inspection_test.gd"
 mkdir -p client/tmp
 STUDIO_OUT="$(mktemp -d "$PWD/client/tmp/inspection-XXXXXXXX")" \

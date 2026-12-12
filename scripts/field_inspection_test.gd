@@ -36,10 +36,11 @@ func _run() -> void:
 		panel._point_at("ring_1")
 		check(panel._tracking.name == &"WristL", row.id + " empty ring lost its hand")
 		var kit := []
-		for slot in ["ring_1", "ring_2", "wrists", "off_hand"]:
+		for slot in ["ring_1", "ring_2", "hands", "wrists", "off_hand"]:
 			kit.append({
 				"id": "study_" + slot, "equipped": true, "slot": slot,
 				"role": row.role, "armor_type": row.starter_armor, "level": 9, "rarity": "epic",
+				"upgrade": 3, "gem": "test",
 			})
 		panel.actor.attire.refresh(kit, row.role, row.title, row)
 		for slot in ["ring_1", "ring_2", "hands", "feet", "off_hand", "main_hand", "head"]:

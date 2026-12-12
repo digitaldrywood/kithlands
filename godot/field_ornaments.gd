@@ -255,23 +255,45 @@ func _glove() -> void:
 				_quad(prior[i], prior[i + 1], row[i + 1], row[i], trim if seam else finish, metallic)
 		if j == 2:
 			back = row[5]
+		if (j == 4 and tier >= 1) or (j == 1 and tier == 2):
+			# Raised welts follow the actual curve of the knuckles.
+			for i in range(1, 11):
+				_wand(row[i - 1], row[i], .0038, trim)
 		prior = row
 	# Rolled knuckle edge, with the fasteners seated on the outer face.
 	for i in range(2, 10, 2):
 		var p := prior[i] + UP * .008
 		_gem(p, UP * .006, Z * .007, X * .005, trim)
-	if rank >= 2:
-		_gem(back, UP * .021, Z * .032, X * .011, trim)
-		_gem(back + X * .009, UP * .013, Z * .021, X * .009, stone)
+	_hand_setting(back, .026)
+
+
+# Fit the bezel to the outward X face, mirrored by the wrist harness.
+# Both rings and gloves keep the finger side clear as the grip curls.
+func _hand_setting(center: Vector3, radius: float) -> void:
+	var span := radius * (.41 + quality * .093)
+	var face := center + X * radius * .23
+	_gem(center, UP * span, Z * span * 1.23, X * radius * .55, trim)
+	if quality >= 2 or socketed:
+		var inlay := stone if socketed else dye
+		_gem(face, UP * span * .69, Z * span * .76, X * radius * .49, inlay)
+	if quality >= 3:
+		for side in [-1., 1.]:
+			var wing: Vector3 = center + Z * side * span * 1.27
+			_gem(wing, UP * span * .28, Z * span * .58, X * radius * .32, trim)
+	for i in enhanced:
+		var angle := TAU * i / enhanced
+		var offset := UP * cos(angle) + Z * sin(angle)
+		var pin := face + offset * span * .76
+		_wand(pin - X * radius * .32, pin + X * radius * .34, radius * .127, LINEN)
 
 
 func _ring() -> void:
 	var p := Vector3(.051, -.334, .147)
-	for j in tier:
-		var edge := p - UP * (.004 + j * .012)
-		_wand(edge, edge - UP * .003, .018, stone)
 	_wand(p, p - UP * .014, .017, trim, .22, .017)
-	_gem(p + Vector3(.017, -.008, .0), UP * .007, Z * .009, X * .007, stone)
+	for j in tier:
+		var edge := p - UP * (.002 + j * .01)
+		_wand(edge, edge - UP * .002, .0185, dye)
+	_hand_setting(p + Vector3(.017, -.007, .0), .012)
 
 
 func _sash() -> void:
