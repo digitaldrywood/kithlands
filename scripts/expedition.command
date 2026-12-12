@@ -34,6 +34,14 @@ fi
 rsync -a --delete --exclude=.godot/ godot/ "$out/game/"
 sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill/Kithlands • Expedition/' "$out/game/project.godot"
 (cd server && go build -o "$out/field" ./cmd/mill_preview)
+python3 scripts/expedition_mesh.py "$out/game"
+if [[ "$mode" != mac ]]; then
+  # Compress opaque detail textures in the staged copy. Leave channel-packed
+  # material data, UI, procedural normals and native textures lossless.
+  for surface in oak moraine geology; do
+    sed -i '' -e 's@compress/mode=0@compress/mode=1@' -e 's@compress/lossy_quality=.*@compress/lossy_quality=0.92@' "$out/game/surfaces/$surface.png.import"
+  done
+fi
 godot --headless --path "$out/game" --import
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.

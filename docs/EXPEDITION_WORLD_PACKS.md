@@ -30,3 +30,11 @@ For the coverage pass, Playwright replayed a field frame returned by Go with the
 A separate live native Metal run reached its first field snapshot in 1.48 seconds and averaged 59.6 FPS over 3.2 seconds at the Alden entrance. Godot reported 117.5 MB of static memory and 351.2 MB of rendering memory. The native run loaded the complete source kit locally. Its verbose shutdown log exposed a stray Amber Court node from concurrent dungeon work, reported separately.
 
 Local proof includes `client/tmp/packproof-1797042971456.log`, `client/tmp/packproof-1797042971456-grid-1797043027341.jpg`, `client/tmp/packproof-1797042971456-frontier.png`, `client/tmp/retry-1797042856179-grid-1797042889849.jpg`, `client/tmp/packs-1797042758103-warm.log` and `client/tmp/packs-metal-1797043048509.log`.
+
+## Reducing the starting kit
+
+The source mill includes the original demo landscape. Expedition immediately hides those terrain nodes and draws its own regional surfaces. The export script now runs `scripts/expedition_mesh.py` on the disposable staging directory only. It retains named transforms and the mill, wheel and lights, removing 168,196 redundant triangles. It rejects unsupported GLB layouts. Run the launcher again after changing the source model. The original demo retains the complete asset.
+
+The Web export alone uses Godot lossy compression at 0.92 for the oak, moraine and geology detail maps. Channel-packed normals and UI remain unchanged. Source PNGs and native imports are unchanged.
+
+Compared identical 986f05f game code before and after both optimizations. The staged mill shrank from 18,498,120 bytes to 4,231,772. Initial PCK shrank from 45,221,584 bytes to 36,070,496. Its gzip transfer size decreased from 44,043,484 to 35,284,385 bytes (19.9%). Engine and optional packs are separate. Later content additions will change these figures. Inspected live Chrome `client/tmp/light-1797044729311/liteproof-1797044762182-{start,field,kit}.png` and native Metal `mac-1797044773070-{game,zoom}.png` in the same folder.

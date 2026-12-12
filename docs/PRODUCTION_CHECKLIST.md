@@ -9,6 +9,9 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Removed redundant hidden geometry in staged exports, see [measurements](EXPEDITION_WORLD_PACKS.md). The 35.28 MB figure covers only the gzipped base game pack.
+- 986f05f TestAllClassLessons checks all 27 combinations, new-game level, empty inventory, sole learned basic class move and upgrade gating. Caught and removed a second Frostblade naming override. Verified Chrome desktop all nine founders and portrait orientation in `client/tmp/academy-1797044591022/academyp-1797044619764-*.png`. Isolated export passed Go tests, vet, golangci-lint, validate_gamedata and ten-battle balance_sim.
+
 - Personal packs protect spare gear from sale and salvage. Confirmed the actual Satchel → Packs filter after stowing a Pine Hunter bow in Chrome with a prepared save, `client/tmp/packhouse-1797044376109/stash2-1797044446419-{grip,unequip,stored,pack}.png`. TestPersonalPacks covers reserve swap, release, server reload and transfer. Materials remain shared. Full `cd server && go test ./...` passed.
 - 707e0ac tiered harnesses, clasps, seven cloak cuts. 163 builds verified with `godot --headless --path godot --script "$PWD/scripts/field_gear_test.gd"`. Inspected native and Chrome `client/tmp/weave-1797044367672-grid-1797044428287.jpg` after correcting shader differences. Some animation combinations untested.
 
@@ -41,8 +44,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [x] Rotatable, zoomable, animated character previews.
 - [x] Actual class-appropriate clothing, armor and equipment.
 - [ ] Race-specific passive abilities and class restrictions.
-- [ ] Clear explanations of starting abilities and future unlocks.
-- [ ] All new characters begin at level one with basic equipment.
+- [x] Clear explanations of starting abilities and future unlocks.
+- [x] All new characters begin at level one with basic equipment.
 - [ ] Persistent character appearance throughout gameplay.
 - [x] Character selection, creation, management and multiple saves.
 
