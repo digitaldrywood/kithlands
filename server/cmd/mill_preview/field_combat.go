@@ -2,6 +2,8 @@ package main
 
 import (
 	"cmp"
+	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -48,6 +50,7 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 	return f.readinessAt(s, f.foe(f.Target), false)
 }
 func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
+	s.Approach = ""
 	s.MinParty = max(s.MinParty, 1)
 	s.Remaining = f.Cooldowns[s.ID]
 	if s.ShortName == "" {
@@ -86,8 +89,18 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Reason = "Everyone is healthy."
 		case s.Range > 0 && target == nil:
 			s.Reason = "Select an enemy first."
-		case s.Range > 0 && (f.Members[s.Owner].dist(target.point) > s.Range || !f.mesh.clear(f.Members[s.Owner], target.point)):
-			s.Reason = "Move closer for a clear shot."
+		case s.Range > 0:
+			at := f.Members[s.Owner]
+			owner := f.Company[s.Owner].Name
+			switch {
+			case !f.mesh.clear(at, target.point):
+				s.Approach = "Blocked"
+				s.Reason = owner + " needs a clear line of sight."
+			case at.dist(target.point) > s.Range:
+				gap := math.Ceil((at.dist(target.point)-s.Range)*10) / 10
+				s.Approach = fmt.Sprintf("%.1f m", gap)
+				s.Reason = fmt.Sprintf("Move %s %s closer.", owner, s.Approach)
+			}
 		}
 	}
 	return s

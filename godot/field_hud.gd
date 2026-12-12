@@ -799,6 +799,8 @@ func _hotbar() -> void:
 				15,
 				Color("83ebd5")
 			)
+		elif s.get("approach"):
+			GUIDE.approach(self, r, s.approach)
 		if glow > 0 and i in gains:
 			sheet.draw_rect(r.grow(1), GOLD, false, 2 + sin(glow * 10))
 		var name: String = s.short_name if s.get("short_name", "") else s.name

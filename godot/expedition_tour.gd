@@ -245,7 +245,7 @@ func act(frame: Dictionary) -> void:
 		if i in [3, 6] and not urgent:
 			continue
 		var skill: Dictionary = frame.skills[i]
-		if skill.locked or skill.remaining > 0 or skill.cost > frame.party[int(skill.owner)].mana:
+		if skill.locked or skill.get("reason", "") or skill.remaining > 0:
 			continue
 		await key(KEY_1 + i)
 		return

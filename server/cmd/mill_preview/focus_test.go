@@ -36,3 +36,28 @@ func TestFocusReach(t *testing.T) {
 		t.Fatal("stale target")
 	}
 }
+
+func TestSkillApproach(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.Leader = 1
+	e := &f.Foes[0]
+	f.warp(e.point)
+	f.Members[0] = e.add(point{X: 3.5})
+	s := fieldSkill{Owner: 0, Range: 2.55}
+	got := f.readinessAt(s, e, false)
+	if got.Approach != "1.0 m" || got.Reason == "" || got.Locked {
+		t.Fatalf("expected gap for caster: %+v", got)
+	}
+	f.Members[0] = e.point
+	if next := f.readinessAt(s, e, false); next.Approach != "" || next.Reason != "" {
+		t.Fatal(next)
+	}
+	f.Members[0] = f.place("cf01").point
+	if next := f.readinessAt(s, e, false); next.Approach != "Blocked" {
+		t.Fatal(next)
+	}
+	if next := f.readinessAt(s, nil, false); next.Approach != "" {
+		t.Fatal(next)
+	}
+}

@@ -58,6 +58,7 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	Approach           string  `json:"approach,omitempty"`
 	FollowThrough      string  `json:"follow_through,omitempty"`
 	NextRank           string  `json:"next_rank,omitempty"`
 	Link               string  `json:"link,omitempty"`

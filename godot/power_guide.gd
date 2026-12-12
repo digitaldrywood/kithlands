@@ -168,3 +168,10 @@ static func link_badge(hud, r: Rect2, label: String) -> void:
 	var callout := Rect2(r.position.x - 3, r.position.y - 26, r.size.x + 6, 23)
 	hud._box(callout, light)
 	hud._text(callout, label, 13, light)
+
+
+static func approach(hud, r: Rect2, label: String) -> void:
+	var amber := Color("ffba87")
+	var plate := Rect2(r.position.x, r.end.y - 21, r.size.x, 21)
+	hud._box(plate, amber, Color("341b19"), 3)
+	hud._text(plate, label if label == "Blocked" else "↑ " + label, 13, amber)
