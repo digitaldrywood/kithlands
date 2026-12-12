@@ -1,0 +1,116 @@
+extends SceneTree
+## Run headless for numerical checks or supply STUDIO_OUT with a display
+## to see the walk, run, stop and support exchange on a turn.
+const ACTOR := preload("res://field_actor.gd")
+const VIEWS := [54, 102, 120, 125, 130, 135, 146, 174, 182, 186, 190, 195, 203, 216]
+var out := OS.get_environment("STUDIO_OUT")
+var take := OS.get_environment("STUDIO_TAKE")
+var stage := SubViewport.new()
+var camera := Camera3D.new()
+var failed := false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(ok: bool, issue: String) -> void:
+	if not ok:
+		push_error(issue)
+		failed = true
+
+
+func _run() -> void:
+	stage.size = Vector2i(512, 392)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	stage.msaa_3d = Viewport.MSAA_4X
+	root.add_child(stage)
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	if out:
+		DirAccess.make_dir_recursive_absolute(out)
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
+	)
+	for row in roster:
+		for hz in [30, 60]:
+			await _route(row, hz)
+	quit(int(failed))
+
+
+func _route(row: Dictionary, hz: int) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := ACTOR.new()
+	stage.add_child(hero)
+	hero.spawn(sample, false)
+	hero.set_process(false)
+	hero.rotation = Vector3.ZERO
+	row.hero_id = id
+	row.starter_armor = row.get("starter_armor", row.armor_type)
+	hero.attire.refresh([], row.role, row.title, row)
+	var skeleton: Skeleton3D = hero.bones
+	hero.bones._time = 0.
+	var lost := 0.
+	var sweep := 0.
+	var foot_yaw := 0.
+	var previous := {}
+	var rate := 60 / hz
+	var dt := 1. / hz
+	for frame in range(0, 324, rate):
+		if frame % 6 == 0:
+			if frame >= 30 and frame < 120:
+				sample.z += .15 if frame < 66 else .46
+			var aim = null
+			if frame >= 180:
+				aim = Vector3(sample.x + (3. if frame < 246 else -3.), .0, sample.z)
+			hero.update(sample, false, 0., aim)
+			hero.badge.hide()
+		hero._process(dt)
+		if frame in [174, 240, 318]:
+			check(hero.position.distance_to(hero.goal) < .001, id + " moved after stop")
+		if frame in [240, 318]:
+			check(hero.bones._pivot_step == 1., id + " continued to shuffle at rest")
+			var angle := PI * .5 if frame == 240 else -PI * .5
+			check(absf(angle_difference(hero.rotation.y, angle)) < .01, id + " failed to turn")
+		if frame >= 120:
+			var planted := false
+			for leg in hero.bones._legs:
+				var p: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(leg.foot)
+				var clearance: float = leg.last_goal.y - .114
+				var on_floor := clearance < .006
+				planted = planted or on_floor
+				if on_floor and previous.has(leg.foot):
+					var prior: Transform3D = previous[leg.foot]
+					var travel := p.origin.distance_to(prior.origin)
+					if frame >= 180:
+						sweep = maxf(sweep, travel)
+						var delta := angle_difference(prior.basis.get_euler().y, p.basis.get_euler().y)
+						foot_yaw = maxf(foot_yaw, absf(delta))
+				if on_floor:
+					previous[leg.foot] = p
+				else:
+					previous.erase(leg.foot)
+			if not planted and not hero.bones._legs.is_empty() and frame >= 126:
+				lost += dt
+		var still := take.is_empty() and frame in VIEWS and id in ["alden", "brin", "kest", "sol"]
+		var sequence := take == id and frame >= 94 and frame < 300 and frame % 2 == 0
+		if out and hz == 60 and (still or sequence):
+			var center := hero.position + Vector3.UP * .98 * hero.rig.scale.y
+			camera.size = 2.53 * hero.rig.scale.y
+			camera.position = center + Vector3(4.3, 1.34, 3.8)
+			camera.look_at(center)
+			for tick in 2:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [id, frame])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+	if not hero.bones._legs.is_empty():
+		check(lost == 0., id + " two boots in flight during a planted step")
+		check(sweep < .006, id + " sliding ankle on pivot")
+		check(foot_yaw < .10, id + " spinning heel on pivot")
+	print("%s %d ungrounded %.3f slide %.4f pivot %.2f" % [id, hz, lost, sweep, foot_yaw])
+	hero.free()

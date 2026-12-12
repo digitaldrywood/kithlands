@@ -52,7 +52,11 @@ var _turning := false
 var _pivot_step := 1.
 var _pivot_side := 1.
 var _pivot_angle := 0.
+var _deceleration := 0.
+var _heft := 0.
 var _pivot_weight := 0.
+var _replant := false
+var _pivot_rate := 0.
 var _stopping := 1.
 var _flight := false
 var _landing_leg := 0
@@ -298,6 +302,8 @@ func setup(rig: Node3D) -> void:
 		return
 	_rig = rig
 	_last = rig.global_position
+	# Broader rigs set their feet farther apart and absorb a deeper stop.
+	_heft = smoothstep(.89, 1.32, rig.scale.x)
 	_time = (rig.get_instance_id() % 571) * 0.013
 	var root := rig.find_child("Traveler", true, false) as Node3D
 	if not root:
@@ -467,16 +473,33 @@ func _pace(dt: float, motion: float) -> void:
 	_old_facing = facing
 	# Preserve the direction of travel across an abrupt facing change.
 	_velocity = _velocity.rotated(Vector3.UP, -yaw)
-	_pivot_step = minf(1., _pivot_step + dt * 2.78)
-	if _move < .29 and _pivot_step >= 1. and fallen == 0.:
+	# Quantize a crossing to one supported frame. Skipping this sample
+	# at 30 Hz used to lift the trailing foot before the other had landed.
+	var contact_phase := .5 if _pivot_step < .5 else 1.
+	_pivot_step = minf(contact_phase, _pivot_step + dt * _pivot_rate)
+	if contact_phase - _pivot_step < .024:
+		_pivot_step = contact_phase
+	if (
+		_move < .29 and change.length_squared() < .00001 and not _swimmer
+		and (_moved or engaged)
+		and fallen == 0. and _work < .05 and _plant < .05 and not study
+	):
 		_pivot_angle = _pivot_angle * exp(-dt * 3.) + yaw
-		if absf(_pivot_angle) > .195:
-			_pivot_step = 0.
-			_pivot_side = signf(_pivot_angle)
-			_pivot_weight = clampf(absf(_pivot_angle) * 1.85, .52, 1.)
+		if _pivot_step >= 1. and (absf(_pivot_angle) > .11 or _replant):
+			# Replant if the torso was still turning as the first boot landed.
+			# This second, shorter pair of steps completes a full reversal.
+			if absf(_pivot_angle) > .11:
+				_pivot_side = signf(_pivot_angle)
+			_pivot_rate = clampf(absf(yaw) / maxf(dt, .001) * .61, 3.0, 4.9)
+			_pivot_step = minf(.5, dt * _pivot_rate)
+			_pivot_weight = clampf(absf(_pivot_angle) * 1.5, .47, 1.)
+			_replant = false
+		if _pivot_step < .5:
 			_pivot_angle = 0.
 	else:
 		_pivot_angle = 0.
+		_pivot_step = 1.
+		_replant = false
 	for leg in _legs:
 		leg.release *= exp(-dt * 15.)
 	_bank = lerpf(_bank, clampf(yaw / maxf(.001, dt), -5., 5.) * .031, 1. - exp(-dt * 8.))
@@ -516,6 +539,7 @@ func _settle(velocity: Vector3, dt: float, yaw: float) -> void:
 		_stopping = 1.
 	elif _flight and _move > .36:
 		_stopping = 0.
+		_deceleration = clampf(_velocity.length() / 4., .25, 1.)
 		_landing_leg = 0 if _legs[0].last_goal.y > _legs[1].last_goal.y else 1
 		for leg in _legs:
 			leg.landing = leg.last_goal
@@ -546,8 +570,11 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 	# anchors the stance foot at speed and places both soles on the ground.
 	var side := -1.0 if index == 0 else 1.0
 	p.z -= side * _style.stance.y * (1.0 - pace) * .42
-	p.x += side * (1.0 - pace) * .035
-	p.y += (rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)) * pace
+	p.x += side * (1.0 - pace) * (.031 + _heft * .042)
+	# A broad build travels lower through the knee. Lighter bodies
+	# fold the heel farther behind the hip when accelerating.
+	var recovery := rise * rise * (.084 + .071 * _run) + lift * (.061 + .071 * _run)
+	p.y += recovery * pace * (1.08 - .18 * _heft)
 	if study and index == 0:
 		p += study.foot()
 	p.z += side * .076 * _work
@@ -559,18 +586,22 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		p.z += _step_length * _plant
 		p.x += side * .034 * _plant
 	# A pivot transfers weight to one leg and then brings the heel around.
-	var step_start := 0. if side == _pivot_side else .41
-	var shuffle := sin(PI * clampf((_pivot_step - step_start) / .59, 0., 1.))
+	var opening := side == _pivot_side
+	var step_start := 0. if opening else .50
+	var pivot_phase := clampf((_pivot_step - step_start) * 2., .0, 1.)
+	var shuffle := sin(PI * pivot_phase)
 	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
-	p.y += .081 * shuffle
-	p.z -= .058 * side * _pivot_side * shuffle
-	p.x += .034 * side * shuffle
 	p.x = side * maxf(.043, p.x * side)
 	if _stopping < SETTLE_TIME:
-		var u := clampf((_stopping - (.0 if index == _landing_leg else .127)) / .208, 0., 1.)
+		var first := index == _landing_leg
+		var u := clampf((_stopping - (.0 if first else .164)) / .16, 0., 1.)
 		var span := minf(1., p.distance_to(leg.landing) / .15)
-		p = leg.landing.lerp(p, smoothstep(.1, .9, u))
-		p.y += .065 * sin(PI * u) * span
+		p = leg.landing.lerp(p, smoothstep(.0, 1., u))
+		# If the packet ends in flight, catch the lower foot before
+		# picking it up for the trailing half-step.
+		if not first:
+			p.y = lerpf(p.y, .114, smoothstep(0., .066, _stopping))
+		p.y += .066 * sin(PI * u) * span
 	elif t < support and _moved and _move > 0.67:
 		if not leg.fixed:
 			leg.fixed = true
@@ -601,14 +632,26 @@ func _foot_target(leg: Dictionary, index: int) -> Vector3:
 		p.x = side * maxf(.043, p.x * side)
 	# Keep the supporting heel on its old world mark while the leading
 	# foot turns, then release into the second swing without crossing knees.
-	if _pivot_step < .705 and side != _pivot_side and _move < .29 and _work < .05:
+	if _pivot_step < 1. and _move < .29 and _work < .05 and _plant < .05:
 		var old := _rig.to_local(leg.pivot)
-		var hold := 1. - smoothstep(.41, .705, _pivot_step)
-		var shift := (old - p).limit_length(.16)
-		p.x = side * maxf(.055, side * (p.x + shift.x * hold))
-		p.z += shift.z * hold
-	else:
-		leg.pivot = _rig.to_global(p)
+		if old.length_squared() > .49:
+			old = p
+			leg.heading = _old_facing
+		if (opening and _pivot_step > .5) or (not opening and pivot_phase <= .0):
+			if opening and old.distance_squared_to(p) > .000035:
+				_replant = true
+			p.x = side * maxf(.027, side * old.x)
+			p.z = old.z
+		else:
+			var swing_arc := smoothstep(.0, .89, pivot_phase)
+			p.x = side * maxf(.034, side * lerpf(old.x, p.x, swing_arc))
+			p.z = lerpf(old.z, p.z, swing_arc)
+			p.y += .112 * shuffle
+			var remaining := angle_difference(leg.heading, _old_facing)
+			leg.heading += remaining * smoothstep(.06, .78, pivot_phase)
+	elif not leg.fixed:
+		leg.heading = _old_facing
+	leg.pivot = _rig.to_global(Vector3(p.x, .114, p.z))
 	leg.roll = _toe_roll(leg, index)
 	# Roll about the toe on push-off, or heel when backing downhill.
 	# Pivoting in place at the ankle can drive the opposite end underground.
@@ -637,6 +680,8 @@ func _toe_roll(leg: Dictionary, index: int) -> float:
 
 func _yaw(leg: Dictionary, index: int) -> float:
 	var outward := (-1. if index == 0 else 1.) * (.11 - .063 * _move)
+	if _pivot_step < 1. and _move < .29 and _work < .05 and _plant < .05:
+		outward += clampf(angle_difference(_old_facing, leg.heading), -.91, .91)
 	if leg.fixed:
 		outward += clampf(angle_difference(_old_facing, leg.heading), -.36, .36)
 	return outward
@@ -859,6 +904,22 @@ func animate(
 		attack * clampf(posture.x * .72, -.04, .19) - flinch * 0.122
 	)
 	offset.x += weight_shift - _bank * _move * .21
+	if not _swimmer:
+		# A planted half-step briefly carries the whole upper body.
+		var balance := (1. - _work) * (1. - attack) * (1. - fallen)
+		# The landing knee takes the load before the torso rises again.
+		var compression := .5 + .5 * cos(beat * 2. + .54)
+		offset.y -= .016 * _heft * compression * _move * balance
+		var swivel := sin(TAU * _pivot_step) * _pivot_side * _pivot_weight * balance * (1. - _move)
+		var catch := sin(PI * minf(1., _stopping / .32)) * _deceleration * balance
+		var support_side := 1. if _landing_leg == 0 else -1.
+		var transfer := support_side * sin(TAU * minf(1., _stopping / .334)) * catch
+		offset.x += (.052 + .013 * _heft) * (transfer - swivel)
+		offset.y -= (.059 + .046 * _heft) * catch + .033 * absf(swivel)
+		offset.z -= (.04 + .035 * _heft) * catch
+		lean += .145 * catch + .068 * absf(swivel)
+		twist -= .204 * swivel
+		roll += .078 * (swivel - transfer)
 	offset += Vector3(-.054, -.078, -.129) * coil
 	offset += Vector3(.023, -.026, .041) * through
 	offset.z -= .091 * _withdraw

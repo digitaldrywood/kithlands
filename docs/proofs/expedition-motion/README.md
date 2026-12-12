@@ -89,3 +89,40 @@ or Ashfall Orchard with a new company. Stay still for the warning, then
 move across its edge while facing the attacker. Repeat with no warning
 to see the ordinary strafe. This test exercises movement presentation
 only. The server resolves impact when the cast expires.
+
+## Planting the feet during stops and turns
+
+![Sol in matching turn studies. Original on the left, revised on the right.](pivot.webp)
+
+Sol runs to a stop, turns through 90 degrees, then reverses through 180. The original is on the left. The revised pose on the right loads the supporting hip and lets the other foot finish its arc before switching support. The shoulders counterbalance the turn. Broader rigs brace wider and lower the hips more as they brake. This affects presentation only. No destination, facing command, damage or timing rule changed.
+
+The clip plays at half speed. It compares 103 matching frames at two-tick intervals from the same simulated 60 Hz route. A fixed camera follows the root. The old side uses the rig from before the pivot change with the same new test driver. These are staged Godot renders, not a live battle.
+
+| Flat-ground route, eight grounded founders | Original | Revised |
+| --- | ---: | ---: |
+| Largest ankle movement between consecutive grounded frames at 30 Hz | 69.7 mm | 4.3 mm |
+| Same measurement at 60 Hz | 36.9 mm | 4.4 mm |
+| Longest total time on this route with neither foot down after braking began, 30 Hz | 300 ms | 0 ms |
+| Same measurement at 60 Hz | 200 ms | 0 ms |
+
+The test calls a foot grounded when its target ankle is within 6 mm of standing height and measures the actual ankle bone in world coordinates. It starts measuring ground support 100 ms after the last forward segment to allow for the running flight phase. The ankle movement comparison covers the two stationary turns, including their exit to rest. Fenn is tested for heading and endpoint only. The swim solver remains separate. These results cover these specific routes and frame rates. The earlier curved, sloped and equipped route still measures 11.42 mm peak support drift. The separate 27 reversal cases measured a worst plant of 0.02 mm.
+
+![Live native stopping sequences in Sol’s starting court](stopping.webp)
+
+The live Mac check used Sol in a fresh slot, HUD hidden, on Godot 4.7.2 Metal. Each row shows the first settling frame, weight transfer at about 0.17 seconds and the final stance at about 0.60 seconds after releasing directional input. All five sampled positions in each of three stops stayed at the same endpoint. Two unobstructed examples are shown. The middle route passed behind a resident. These checks do not establish equivalent timing under browser or tablet load.
+
+Run the numerical checks and capture the current half of the comparison from an imported project with the following commands.
+
+```sh
+for name in pivot stride evasion reversal outfit_motion inspection
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${name}_test.gd" || exit 1
+done
+mkdir -p client/tmp
+out=$(mktemp -d "$PWD/client/tmp/turn-XXXXXXXX")
+STUDIO_OUT="$out" STUDIO_TAKE=sol godot --path godot \
+  --script "$PWD/scripts/field_pivot_test.gd" --resolution 96x96 \
+  --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+```
+
+Omit STUDIO_TAKE to capture a smaller set of stills for Alden, Brin, Kest and Sol.
