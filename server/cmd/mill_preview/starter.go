@@ -17,6 +17,7 @@ type councilHall struct {
 type storyDef struct {
 	Chronicle                 chronicle
 	Hall                      councilHall
+	Workshop                  workshopDef
 	Council                   councilDef
 	ID, Name, Intro           string
 	Resident, Model, Greeting string
@@ -140,6 +141,12 @@ func (f *fieldSession) initStories(dir string) error {
 		resident := hall.add(normal.mul(1.25))
 		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
 		sites = append(sites, person)
+		workRooms, facilities, err := workshop(d, hearth)
+		if err != nil {
+			return err
+		}
+		areas = append(areas, workRooms...)
+		sites = append(sites, facilities...)
 		for j, step := range d.Steps {
 			p := center.add(d.location(j))
 			prop := step[0]

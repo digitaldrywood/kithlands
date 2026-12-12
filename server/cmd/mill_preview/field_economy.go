@@ -56,6 +56,9 @@ type fieldRecipe struct {
 	Output       string         `json:"output"`
 }
 type profession struct {
+	Path   string `json:"path,omitempty"`
+	Choice bool   `json:"choice,omitempty"`
+
 	Specialty string `json:"specialty"`
 	Icon      string `json:"icon"`
 	Name      string `json:"name"`
@@ -75,6 +78,10 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Orders []orderCard `json:"orders,omitempty"`
+	Market string      `json:"market,omitempty"`
+	Seals  int         `json:"seals,omitempty"`
+
 	GearSlots   []gearSlot    `json:"gear_slots"`
 	Surplus     []string      `json:"surplus"`
 	StationName string        `json:"station_name"`
@@ -131,6 +138,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Exchange             exchangeRules
 	Regalia              map[string]struct{ Main, Off string }
 	Specialties          map[string]tradeSpecialty
 	Artificer            string
@@ -171,6 +179,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	if err := f.checkExchange(); err != nil {
+		return err
 	}
 	if err := f.checkArtifice(); err != nil {
 		return err
@@ -241,9 +252,9 @@ func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
 	return true
 }
 
-func (f *fieldSession) facilities() (string, bool) {
-	station := ""
-	vendor := false
+func (f *fieldSession) facilities() (fieldSite, string) {
+	var station fieldSite
+	vendor := ""
 	closest := 2.3
 	for _, s := range f.world.Sites {
 		d := f.anchor().dist(s.point)
@@ -251,10 +262,10 @@ func (f *fieldSession) facilities() (string, bool) {
 			continue
 		}
 		if s.Kind == "merchant" {
-			vendor = true
+			vendor = s.ID
 		}
 		if f.economy.Stations[s.Kind] != "" && d <= closest {
-			station = s.Kind
+			station = s
 			closest = d
 		}
 	}
@@ -263,8 +274,12 @@ func (f *fieldSession) facilities() (string, bool) {
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.GearSlots = f.economy.GearSlots
 	counts := map[string]int{}
-	v.Station, v.Vendor = f.facilities()
-	v.StationName = f.economy.Stations[v.Station]
+	station, vendor := f.facilities()
+	v.Station, v.StationName = station.Kind, station.Name
+	v.Vendor = vendor != ""
+	market := f.economy.Exchange.Markets[vendor]
+	f.exchangeFrame(v, vendor)
+	v.Seals = f.Marks["seals"]
 	v.Surplus = []string{}
 	if v.Vendor && !v.Combat {
 		v.Surplus = f.surplus()
@@ -282,11 +297,12 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if m.Rarity == "" {
 			m.Rarity = "common"
 		}
+		m.Value = market.bid(m)
 		m.Quantity = f.count(m.ID)
 		if m.Quantity > 0 {
 			v.Inventory = append(v.Inventory, m)
 		}
-		if price, ok := f.economy.Vendor[m.ID]; ok && v.Vendor {
+		if price, ok := f.ask(market, m.ID); ok && v.Vendor {
 			m.Quantity = 1
 			m.Value = price
 			v.Shop = append(v.Shop, m)
@@ -302,10 +318,14 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		v.Inventory = append(v.Inventory, f.fitted(g))
 	}
+	camp := f.canSwap()
 	for _, name := range f.economy.Professions {
-		v.Professions = append(v.Professions, profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5})
+		v.Professions = append(v.Professions, f.tradeView(name, camp))
 	}
 	for _, r := range f.economy.Recipes {
+		if r.Station == v.Station {
+			r.StationName = v.StationName
+		}
 		if piece := r.fittedOutput; piece != nil {
 			fit := f.fitted(*piece)
 			if fit.Form != "" && fit.Name != piece.Name {
@@ -315,6 +335,9 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if effect, ok := f.economy.Effects[r.Output]; ok {
 			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
 			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
+		}
+		if n := f.cargoYield(r); n > 1 {
+			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
 		}
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
 		v.Recipes = append(v.Recipes, r)
@@ -411,8 +434,9 @@ func (f *fieldSession) commerce(command string) {
 			return
 		}
 	}
-	station, vendor := f.facilities()
-	if (kind == "buy" || kind == "sell" || kind == "surplus") && !vendor {
+	facility, vendor := f.facilities()
+	station := facility.Kind
+	if (kind == "buy" || kind == "sell" || kind == "surplus" || kind == "order") && vendor == "" {
 		s.Message = "Visit a merchant first."
 		return
 	}
@@ -435,8 +459,12 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "school":
+		f.chooseTrade(id)
+	case "order":
+		f.deliver(id, vendor)
 	case "buy":
-		if price, ok := f.economy.Vendor[id]; ok {
+		if price, ok := f.ask(f.economy.Exchange.Markets[vendor], id); ok {
 			if f.Gold < price {
 				s.Message = "Not enough gold."
 				return
@@ -445,17 +473,18 @@ func (f *fieldSession) commerce(command string) {
 			f.give(id, 1)
 			s.Message = "Bought " + f.material(id).Name
 			f.questItem("buy", 1)
+			f.tradeEvent("trade")
 		}
 	case "sell":
 		m := f.material(id)
 		if m.ID != "" && f.take(id, 1) {
-			f.sold(m)
+			f.sold(m, vendor)
 			return
 		}
 		for i, g := range f.Equipment {
 			if g.ID == id && !g.Equipped && g.OwnerID == "" && g.PackID == "" {
 				f.Equipment = slices.Delete(f.Equipment, i, i+1)
-				f.sold(g)
+				f.sold(g, vendor)
 				return
 			}
 		}
@@ -496,7 +525,9 @@ func (f *fieldSession) commerce(command string) {
 		}
 	}
 }
-func (f *fieldSession) sold(m fieldItem) {
+func (f *fieldSession) sold(m fieldItem, vendor string) {
+	m.Value = f.economy.Exchange.Markets[vendor].bid(m)
+	f.tradeEvent("trade")
 	f.Gold += m.Value
 	f.Progress.Message = fmt.Sprintf("Sold %s • +%d gold", f.fitted(m).Name, m.Value)
 	f.questItem("sell", 1)
@@ -525,8 +556,9 @@ func (f *fieldSession) makeRecipe(r fieldRecipe) {
 			if effect, ok := f.economy.Effects[r.Output]; ok {
 				f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
 			} else if m := f.material(r.Output); m.ID != "" {
-				f.give(m.ID, 1)
-				s.Message = "Made " + m.Name
+				n := f.cargoYield(r)
+				f.give(m.ID, n)
+				s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
 			} else {
 				quality := max(1, r.Quality)
 				if rank := f.guildRank(r.Profession); rank >= 2 {
@@ -554,7 +586,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 	case site.Kind == "merchant":
 		s.Message = site.Name + " • Open your satchel to trade."
 	case f.economy.Stations[site.Kind] != "":
-		s.Message = f.economy.Stations[site.Kind] + " • Open your satchel for recipes."
+		s.Message = site.Name + " • Open your satchel for recipes."
 	default:
 		n, ok := f.economy.Nodes[site.ID]
 		if !ok || action == "gather" {

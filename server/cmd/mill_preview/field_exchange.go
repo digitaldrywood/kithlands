@@ -1,0 +1,346 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+// A quote, a delivery and the recorded cooldown all refer to the same board
+// entry. New companies have no marks, which is also the legacy default.
+type exchangeRules struct {
+	SchoolLevel, MasterLevel, ChangeCost int
+	Markets                              map[string]marketRules
+	Orders                               []commission
+	Materials                            []fieldItem
+	Recipes                              []fieldRecipe
+	Effects                              map[string]recipeEffect
+	floors                               map[string]int
+}
+type marketRules struct {
+	Region, Notes string
+	Ask, Bid      map[string]int
+}
+type commission struct {
+	ID, Name, Merchant, Profession, Description, Returning string
+	Needs                                                  map[string]int
+	Level, Cost, Earn, Gold, Count, Interval               int
+	Story                                                  bool
+}
+type orderCard struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Icon        string `json:"icon"`
+	Reward      string `json:"reward"`
+	Progress    string `json:"progress"`
+	Ready       bool   `json:"ready"`
+}
+
+func (f *fieldSession) readExchange(dir string, b *professionBook) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_exchange.json"))
+	if err != nil {
+		return err
+	}
+	x := &f.economy.Exchange
+	if err = json.Unmarshal(raw, x); err != nil {
+		return err
+	}
+	b.Materials = append(b.Materials, x.Materials...)
+	b.Recipes = append(b.Recipes, x.Recipes...)
+	for k, v := range x.Effects {
+		if _, dup := b.Effects[k]; dup {
+			return fmt.Errorf("duplicate effect %s", k)
+		}
+		b.Effects[k] = v
+	}
+	return nil
+}
+
+func (f *fieldSession) checkExchange() error {
+	x := &f.economy.Exchange
+	if x.SchoolLevel < 2 || x.MasterLevel <= x.SchoolLevel || x.ChangeCost <= 0 {
+		return fmt.Errorf("invalid artisan thresholds")
+	}
+	for _, story := range f.storyDefs {
+		if f.economy.Stations[story.Workshop.Station] == "" {
+			return fmt.Errorf("unknown workshop service %s", story.ID)
+		}
+	}
+	x.floors = map[string]int{}
+	for id, p := range f.economy.Vendor {
+		x.floors[id] = p
+	}
+	for key, m := range x.Markets {
+		if f.place(key).Kind != "merchant" || m.Region != "" && !slices.ContainsFunc(f.wild.Regions, func(r wildRegion) bool { return r.ID == m.Region }) {
+			return fmt.Errorf("unknown trading post %s", key)
+		}
+		for id, price := range m.Ask {
+			if price <= 0 || x.floors[id] == 0 {
+				return fmt.Errorf("invalid market price %s at %s", id, key)
+			}
+			x.floors[id] = min(x.floors[id], price)
+		}
+		for id, price := range m.Bid {
+			if price <= 0 || f.material(id).ID == "" {
+				return fmt.Errorf("invalid local demand for %s", id)
+			}
+		}
+	}
+	// Propagate the cheapest retail price through intermediate goods. This also
+	// caps gear crafted with a mixture of discounted cross-region purchases.
+	for pass := 0; pass < len(f.economy.Recipes); pass++ {
+		changed := false
+		for _, r := range f.economy.Recipes {
+			if f.material(r.Output).ID == "" {
+				continue
+			}
+			cost := f.recipeCost(r)
+			if cost == 0 {
+				continue
+			}
+			if r.Output == "potion" {
+				cost = (cost + 2) / 3
+			}
+			if cost <= 1 {
+				return fmt.Errorf("arbitrage in %s", r.ID)
+			}
+			if cur := x.floors[r.Output]; cur == 0 || cost < cur {
+				x.floors[r.Output] = cost
+				changed = true
+			}
+		}
+		if !changed {
+			break
+		}
+	}
+	for key, m := range x.Markets {
+		for _, good := range f.economy.Materials {
+			if cost := x.floors[good.ID]; cost > 0 && m.bid(good) >= cost {
+				return fmt.Errorf("profitable vendor loop for %s at %s", good.ID, key)
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for _, q := range x.Orders {
+		market, ok := x.Markets[q.Merchant]
+		if !ok || seen[q.ID] || q.ID == "" || q.Name == "" || q.Interval < 1 || q.Gold < 0 || q.Earn < 0 || q.Story && market.Region == "" {
+			return fmt.Errorf("invalid charter %s", q.ID)
+		}
+		seen[q.ID] = true
+		if q.Cost > 0 {
+			if q.Count <= 0 || f.material(q.Returning).ID == "" || q.Gold != 0 || q.Earn != 0 {
+				return fmt.Errorf("invalid barter %s", q.ID)
+			}
+			continue
+		}
+		if q.Cost != 0 || q.Level < 1 || !slices.Contains(f.economy.Professions, q.Profession) || len(q.Needs) == 0 || q.Earn == 0 {
+			return fmt.Errorf("invalid commission %s", q.ID)
+		}
+		for k, n := range q.Needs {
+			if f.material(k).ID == "" || n < 1 {
+				return fmt.Errorf("invalid order supply %s", k)
+			}
+		}
+	}
+	return nil
+}
+func (f *fieldSession) recipeCost(r fieldRecipe) int {
+	total := 0
+	for id, n := range r.Needs {
+		price := f.economy.Exchange.floors[id]
+		if price == 0 {
+			return 0
+		}
+		total += n * price
+	}
+	return total
+}
+func (m marketRules) bid(g fieldItem) int {
+	if p := m.Bid[g.ID]; p > 0 {
+		return p
+	}
+	return g.Value
+}
+func (f *fieldSession) ask(m marketRules, id string) (int, bool) {
+	if p := m.Ask[id]; p > 0 {
+		return p, true
+	}
+	p, ok := f.economy.Vendor[id]
+	return p, ok
+}
+func (f *fieldSession) artisanPath(name string) int {
+	if f.tradeLevel(name) < f.economy.Exchange.SchoolLevel {
+		return 0
+	}
+	return f.Marks["path:"+name]
+}
+func (f *fieldSession) chooseTrade(id string) {
+	name, choice, _ := strings.Cut(id, ":")
+	x := &f.economy.Exchange
+	if !f.canSwap() || !slices.Contains(f.economy.Professions, name) || f.tradeLevel(name) < x.SchoolLevel {
+		return
+	}
+	p := slices.Index([]string{"maker", "broker"}, choice) + 1
+	current := f.artisanPath(name)
+	if p < 1 || p == current {
+		return
+	}
+	if current != 0 {
+		if f.Gold < x.ChangeCost {
+			f.Progress.Message = "Insufficient gold to retrain."
+			return
+		}
+		f.Gold -= x.ChangeCost
+	}
+	f.questItem("path:"+name, p-current)
+	f.Progress.Message = name + "  •  " + f.tradePathLabel(name)
+}
+func (f *fieldSession) tradePathLabel(name string) string {
+	return []string{"Unchosen", "Maker", "Broker"}[min(2, max(0, f.artisanPath(name)))]
+}
+func (f *fieldSession) cargoYield(r fieldRecipe) int {
+	x := &f.economy.Exchange
+	if r.Level != x.SchoolLevel || f.artisanPath(r.Profession) != 1 || !slices.ContainsFunc(x.Materials, func(m fieldItem) bool { return m.ID == r.Output }) {
+		return 1
+	}
+	if f.tradeLevel(r.Profession) >= x.MasterLevel {
+		return 3
+	}
+	return 2
+}
+
+func (f *fieldSession) delivery(q commission) (int, int) {
+	if f.artisanPath(q.Profession) == 2 {
+		if f.tradeLevel(q.Profession) >= f.economy.Exchange.MasterLevel {
+			return q.Gold * 2, q.Earn * 2
+		}
+		return q.Gold + q.Gold/2, q.Earn + 1
+	}
+	return q.Gold, q.Earn
+}
+
+func (f *fieldSession) orderQuote(q commission) orderCard {
+	x := &f.economy.Exchange
+	o := orderCard{ID: q.ID, Name: q.Name, Icon: f.economy.Icons[q.Profession], Description: q.Description}
+	var needs []string
+	missing := false
+	for id, n := range q.Needs {
+		have := f.count(id)
+		missing = missing || have < n
+		needs = append(needs, fmt.Sprintf("%d / %d %s", have, n, f.material(id).Name))
+	}
+	slices.Sort(needs)
+	if q.Cost > 0 {
+		item := f.material(q.Returning)
+		o.Icon = item.Icon
+		o.Name = item.Name
+		o.Reward = fmt.Sprintf("%d × %s", q.Count, item.Name)
+		needs = append(needs, fmt.Sprintf("%d / %d guild seals", f.Marks["seals"], q.Cost))
+	} else {
+		gold, seals := f.delivery(q)
+		o.Reward = fmt.Sprintf("%d gold · %d seal", gold, seals)
+		if seals != 1 {
+			o.Reward += "s"
+		}
+		if q.Level >= x.MasterLevel {
+			o.Reward += " · Artifact"
+		}
+		needs = append(needs, fmt.Sprintf("%s Lv %d · Requires Lv %d", q.Profession, f.tradeLevel(q.Profession), q.Level))
+	}
+	o.Description += "\n\n" + strings.Join(needs, "\n")
+	switch {
+	case f.Refill["order:"+q.ID] > f.Elapsed:
+		o.Progress = fmt.Sprintf("Returns in %.0fs", math.Ceil(f.Refill["order:"+q.ID]-f.Elapsed))
+	case q.Story && !f.roadCleared(x.Markets[q.Merchant].Region):
+		o.Progress = "Finish the local tale"
+	case f.tradeLevel(q.Profession) < q.Level:
+		o.Progress = fmt.Sprintf("%s Lv %d required", q.Profession, q.Level)
+	case f.Marks["seals"] < q.Cost:
+		o.Progress = "Earn guild seals"
+	case missing:
+		o.Progress = "Gather supplies"
+	default:
+		o.Ready = true
+		o.Progress = "Ready"
+	}
+	return o
+}
+func (f *fieldSession) roadCleared(id string) bool {
+	for _, r := range f.wild.Regions {
+		if id == r.ID {
+			return f.wildStep(r) == len(r.Steps)
+		}
+	}
+	return false
+}
+func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
+	if merchant == "" {
+		return
+	}
+	x := &f.economy.Exchange
+	v.Market = f.place(merchant).Name
+	if notes := x.Markets[merchant].Notes; notes != "" {
+		v.Market += "  ·  " + notes
+	}
+	for _, q := range x.Orders {
+		if q.Merchant != merchant {
+			continue
+		}
+		card := f.orderQuote(q)
+		if v.Combat {
+			card.Ready = false
+			card.Progress = "Leave combat"
+		}
+		v.Orders = append(v.Orders, card)
+	}
+}
+func (f *fieldSession) deliver(id, merchant string) {
+	x := &f.economy.Exchange
+	for _, q := range x.Orders {
+		if q.ID != id || q.Merchant != merchant {
+			continue
+		}
+		card := f.orderQuote(q)
+		if !card.Ready {
+			f.Progress.Message = card.Progress
+			return
+		}
+		gold, seals := f.delivery(q)
+		for k, n := range q.Needs {
+			f.take(k, n)
+		}
+		f.Gold += gold
+		f.questItem("seals", seals-q.Cost)
+		if q.Returning != "" {
+			f.give(q.Returning, q.Count)
+		}
+		if q.Profession != "" {
+			f.practice(q.Profession, 2)
+		}
+		f.Refill["order:"+id] = f.Elapsed + float64(q.Interval)
+		f.Progress.Message = card.Name + " • " + card.Reward
+		if q.Level >= x.MasterLevel {
+			f.Progress.Message += " • " + f.rollGear("", len(f.economy.Rarities)-1)
+		}
+		f.tradeEvent("trade")
+		return
+	}
+}
+
+func (f *fieldSession) tradeView(name string, camp bool) profession {
+	p := profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5}
+	x := &f.economy.Exchange
+	if p.Level < x.SchoolLevel {
+		p.Specialty += fmt.Sprintf("\nLv %d · Choose Maker or Broker at camp.", x.SchoolLevel)
+		return p
+	}
+	p.Path = f.tradePathLabel(name)
+	p.Choice = camp
+	p.Specialty += fmt.Sprintf("\n%s · Maker doubles cargo. Broker adds 50%% gold and 1 seal per delivery.\nLv %d · Triple cargo or double payouts.\nFirst choice free. Retrain at camp for %d gold.", p.Path, x.MasterLevel, x.ChangeCost)
+	return p
+}

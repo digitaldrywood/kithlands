@@ -28,7 +28,7 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 				var rect: Rect2 = room.rect
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
-				if room.key in ["hall", "door"]:
+				if room.key in ["hall", "door", "shop", "porch"]:
 					built = built or maxf(edges.x, edges.y) < 1.07
 				elif rect.size.x == rect.size.y:
 					var extent := Vector2(6.1, 3.8) if id == "alden" else Vector2(3.12, 3.12)

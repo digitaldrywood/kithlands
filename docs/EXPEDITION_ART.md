@@ -38,7 +38,7 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie sovereigns relics camp region_origins council_halls civic hedgerow verge; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie sovereigns relics camp region_origins council_halls civic hedgerow verge artisan; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
@@ -172,3 +172,11 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   and higher follow the server's phase and hide on disengage. The checker
   traverses each encounter and confirms a return to the first stage.
   Keep Vesper separate from the Pale Runner, who shares a coat colour.
+- `art/artisan.py` builds one shop kit for all nine homelands. The
+  `<origin>Trade` meshes describe local work, including bell casting,
+  herb drying, spinning and basket weaving. The kit faces +Z. Keep the
+  central 6 × 5 m free for foot traffic and the 2 m entrance centered.
+  `artisan_house.gd` uses room and porch coordinates from Go for placement
+  and applies the council cutaway as the party crosses the threshold.
+  Check doors, trade, crafting, rest and return to council with
+  `cd server && go test ./cmd/mill_preview -run 'TestWorkshopServices|TestFieldStationNames'`.

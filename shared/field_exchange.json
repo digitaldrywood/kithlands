@@ -1,0 +1,1573 @@
+{
+  "schoolLevel": 5,
+  "masterLevel": 10,
+  "changeCost": 30,
+  "markets": {
+    "market": {
+      "region": "",
+      "notes": "Bram funds the Far Roads caravan. Trade seals for rare reagents from any outpost.",
+      "ask": {},
+      "bid": {
+        "riverhide": 7,
+        "ironink": 6,
+        "flaxlinen": 7
+      }
+    },
+    "brine_trade": {
+      "region": "brine",
+      "notes": "Coastal crews pay extra for dry cloth and inland fruit.",
+      "ask": {
+        "trout": 7,
+        "brook": 6,
+        "iron": 15,
+        "flax": 10
+      },
+      "bid": {
+        "flax": 5,
+        "apple": 3,
+        "flaxlinen": 8,
+        "sunroot": 14
+      }
+    },
+    "rowan_trade": {
+      "region": "rowan",
+      "notes": "Bee farmers buy stone and metal for smoke houses.",
+      "ask": {
+        "apple": 4,
+        "mint": 5,
+        "sage": 6,
+        "iron": 16
+      },
+      "bid": {
+        "iron": 6,
+        "silver": 12,
+        "crystal": 16,
+        "blackglass": 24
+      }
+    },
+    "clinker_trade": {
+      "region": "clinker",
+      "notes": "Hot crucibles raise the price of fish, drinking tonics and fresh herbs.",
+      "ask": {
+        "iron": 8,
+        "potion": 17,
+        "trout": 15
+      },
+      "bid": {
+        "pike": 12,
+        "trout": 6,
+        "mint": 3,
+        "reed": 8,
+        "brook": 5
+      }
+    },
+    "rime_trade": {
+      "region": "rime",
+      "notes": "The pass pays dearly for warmth, food and lamp oil.",
+      "ask": {
+        "redcap": 10,
+        "apple": 7,
+        "mint": 7,
+        "potion": 11
+      },
+      "bid": {
+        "honey": 10,
+        "pumpkin": 10,
+        "mooncord": 26,
+        "mireoil": 13
+      }
+    },
+    "shop_alden": {
+      "notes": "Lin trades the first catch for a share of the bakehouse profits. Honey and pumpkins fetch more here.",
+      "ask": {
+        "apple": 4,
+        "brook": 6
+      },
+      "bid": {
+        "honey": 8,
+        "pumpkin": 9
+      }
+    },
+    "shop_rook": {
+      "notes": "Cora needs polished amber to inspect the fire from the cool gallery. The kiln runs short on ore.",
+      "ask": {
+        "iron": 9,
+        "redcap": 10
+      },
+      "bid": {
+        "silver": 13,
+        "crystal": 15
+      }
+    },
+    "shop_mira": {
+      "notes": "Orla presses the first flower from each bed into a book. She buys river reeds and surplus moss.",
+      "ask": {
+        "sage": 6,
+        "apple": 4
+      },
+      "bid": {
+        "moss": 9,
+        "reed": 7
+      }
+    },
+    "shop_brin": {
+      "notes": "Flint weighs iron against a bronze bell. He offers a premium for glass sand and resin.",
+      "ask": {
+        "iron": 8,
+        "trout": 8
+      },
+      "bid": {
+        "amber": 17,
+        "crystal": 12
+      }
+    },
+    "shop_kest": {
+      "notes": "Alder tests the bend of fresh fronds before packing a bow case. Bring hide or ferns for better prices.",
+      "ask": {
+        "flax": 6,
+        "potion": 12
+      },
+      "bid": {
+        "riverhide": 8,
+        "fern": 6
+      }
+    },
+    "shop_fenn": {
+      "notes": "Isa uses pike skin to finish a lens. She pays extra for deep amber and lacquer.",
+      "ask": {
+        "trout": 7,
+        "brook": 6
+      },
+      "bid": {
+        "deepamber": 23,
+        "mireoil": 12
+      }
+    },
+    "shop_vara": {
+      "notes": "Nim checks dyed cloth in blue light. Fine linen and cord earn a winter premium.",
+      "ask": {
+        "flax": 6,
+        "mint": 6
+      },
+      "bid": {
+        "flaxlinen": 8,
+        "mooncord": 26
+      }
+    },
+    "shop_oren": {
+      "notes": "Alder hangs a length of flax in each window. He buys basket dyes made with flowers and roots.",
+      "ask": {
+        "flax": 6,
+        "iron": 13
+      },
+      "bid": {
+        "blossom": 13,
+        "sunroot": 14
+      }
+    },
+    "shop_sol": {
+      "notes": "Ione melts silver for the welcoming feast. She pays extra for pike and trout.",
+      "ask": {
+        "brook": 6,
+        "potion": 11
+      },
+      "bid": {
+        "pike": 13,
+        "trout": 6
+      }
+    }
+  },
+  "materials": [
+    {
+      "id": "cargo_elder_balsam",
+      "name": "Elder balsam",
+      "icon": "herb",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Treat the ferrymen’s flooded boots. Deliver to Cloudbreak traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_winter_straw",
+      "name": "Winter straw",
+      "icon": "crop",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Line the empty hives for their journey uphill. Deliver to Hartwood traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_pearl_lacquer",
+      "name": "Pearl lacquer",
+      "icon": "fish",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Waterproof the skiff lamps before the next squall. Deliver to Candlefen traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_sky_alloy",
+      "name": "Sky alloy",
+      "icon": "ore",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Rebuild the moulds cracked by the Slag King. Deliver to Sootscar traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_blue_sailcloth",
+      "name": "Blue sailcloth",
+      "icon": "robe",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Stitch bright pennants to mark the mountain pass. Deliver to Cloudbreak traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_resin_hide",
+      "name": "Resin hide",
+      "icon": "armor",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Keep the surveyors’ maps dry on wet trails. Deliver to Candlefen traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_padded_silk",
+      "name": "Padded silk",
+      "icon": "robe",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Protect new apprentices from blue queen stings. Deliver to Hartwood traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_froststeel",
+      "name": "Froststeel",
+      "icon": "armor",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Replace the scorched iron hinges in the flue. Deliver to Sootscar traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_preserved_roots",
+      "name": "Preserved roots",
+      "icon": "food",
+      "rarity": "epic",
+      "value": 12,
+      "description": "A fortnight of provisions for families crossing the pass. Deliver to Cloudbreak traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_lantern_oil",
+      "name": "Lantern oil",
+      "icon": "potion",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Light the shaded nursery under the old oak. Deliver to Hartwood traders or use in masterwork recipes."
+    },
+    {
+      "id": "cargo_tidal_vellum",
+      "name": "Tidal vellum",
+      "icon": "gem",
+      "rarity": "epic",
+      "value": 12,
+      "description": "Write the drowned sailors’ names in light beneath the tide. Deliver to Candlefen traders or use in masterwork recipes."
+    }
+  ],
+  "recipes": [
+    {
+      "id": "press_cargo_elder_balsam",
+      "name": "Elder balsam",
+      "output": "cargo_elder_balsam",
+      "level": 5,
+      "station": "alchemy",
+      "profession": "Herbalism",
+      "needs": {
+        "dewheart": 1,
+        "reed": 2
+      },
+      "description": "Treat the ferrymen’s flooded boots."
+    },
+    {
+      "id": "guildmaster_cargo_elder_balsam",
+      "name": "Cranebloom signet",
+      "output": "ashwing_ring_2",
+      "level": 8,
+      "quality": 5,
+      "station": "alchemy",
+      "profession": "Herbalism",
+      "needs": {
+        "cargo_elder_balsam": 1,
+        "cargo_winter_straw": 1,
+        "dewheart": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_winter_straw",
+      "name": "Winter straw",
+      "output": "cargo_winter_straw",
+      "level": 5,
+      "station": "craft",
+      "profession": "Farming",
+      "needs": {
+        "sunfibre": 1,
+        "pumpkin": 2
+      },
+      "description": "Line the empty hives for their journey uphill."
+    },
+    {
+      "id": "guildmaster_cargo_winter_straw",
+      "name": "Reaper’s seal",
+      "output": "weirguard_ring_1",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Farming",
+      "needs": {
+        "cargo_winter_straw": 1,
+        "cargo_pearl_lacquer": 1,
+        "sunfibre": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_pearl_lacquer",
+      "name": "Pearl lacquer",
+      "output": "cargo_pearl_lacquer",
+      "level": 5,
+      "station": "cook",
+      "profession": "Fishing",
+      "needs": {
+        "riverpearl": 1,
+        "pike": 2
+      },
+      "description": "Waterproof the skiff lamps before the next squall."
+    },
+    {
+      "id": "guildmaster_cargo_pearl_lacquer",
+      "name": "Oath of nacre",
+      "output": "moondrop_ring_1",
+      "level": 8,
+      "quality": 5,
+      "station": "cook",
+      "profession": "Fishing",
+      "needs": {
+        "cargo_pearl_lacquer": 1,
+        "cargo_sky_alloy": 1,
+        "riverpearl": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_sky_alloy",
+      "name": "Sky alloy",
+      "output": "cargo_sky_alloy",
+      "level": 5,
+      "station": "forge",
+      "profession": "Mining",
+      "needs": {
+        "starslate": 1,
+        "silver": 2
+      },
+      "description": "Rebuild the moulds cracked by the Slag King."
+    },
+    {
+      "id": "guildmaster_cargo_sky_alloy",
+      "name": "The locked gate",
+      "output": "weirguard_ring_2",
+      "level": 8,
+      "quality": 5,
+      "station": "forge",
+      "profession": "Mining",
+      "needs": {
+        "cargo_sky_alloy": 1,
+        "cargo_blue_sailcloth": 1,
+        "starslate": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_blue_sailcloth",
+      "name": "Blue sailcloth",
+      "output": "cargo_blue_sailcloth",
+      "level": 5,
+      "station": "craft",
+      "profession": "Weaving",
+      "needs": {
+        "mooncord": 1,
+        "blossom": 2
+      },
+      "description": "Stitch bright pennants to mark the mountain pass."
+    },
+    {
+      "id": "guildmaster_cargo_blue_sailcloth",
+      "name": "Wind silk seal",
+      "output": "moondrop_ring_2",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Weaving",
+      "needs": {
+        "cargo_blue_sailcloth": 1,
+        "cargo_resin_hide": 1,
+        "mooncord": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_resin_hide",
+      "name": "Resin hide",
+      "output": "cargo_resin_hide",
+      "level": 5,
+      "station": "craft",
+      "profession": "Leatherworking",
+      "needs": {
+        "riverhide": 1,
+        "amber": 2
+      },
+      "description": "Keep the surveyors’ maps dry on wet trails."
+    },
+    {
+      "id": "guildmaster_cargo_resin_hide",
+      "name": "Heron’s ring",
+      "output": "ashwing_ring_1",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Leatherworking",
+      "needs": {
+        "cargo_resin_hide": 1,
+        "cargo_padded_silk": 1,
+        "riverhide": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_padded_silk",
+      "name": "Padded silk",
+      "output": "cargo_padded_silk",
+      "level": 5,
+      "station": "craft",
+      "profession": "Tailoring",
+      "needs": {
+        "flaxlinen": 1,
+        "sunfibre": 2
+      },
+      "description": "Protect new apprentices from blue queen stings."
+    },
+    {
+      "id": "guildmaster_cargo_padded_silk",
+      "name": "Blue queen’s strand",
+      "output": "moondrop_neck",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Tailoring",
+      "needs": {
+        "cargo_padded_silk": 1,
+        "cargo_froststeel": 1,
+        "flaxlinen": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_froststeel",
+      "name": "Froststeel",
+      "output": "cargo_froststeel",
+      "level": 5,
+      "station": "forge",
+      "profession": "Blacksmithing",
+      "needs": {
+        "blackglass": 1,
+        "crystal": 2
+      },
+      "description": "Replace the scorched iron hinges in the flue."
+    },
+    {
+      "id": "guildmaster_cargo_froststeel",
+      "name": "The winter blade",
+      "output": "stonecut",
+      "level": 8,
+      "quality": 5,
+      "station": "forge",
+      "profession": "Blacksmithing",
+      "needs": {
+        "cargo_froststeel": 1,
+        "cargo_preserved_roots": 1,
+        "blackglass": 1
+      },
+      "description": "Artifact commission."
+    },
+    {
+      "id": "press_cargo_preserved_roots",
+      "name": "Preserved roots",
+      "output": "cargo_preserved_roots",
+      "level": 5,
+      "station": "cook",
+      "profession": "Cooking",
+      "needs": {
+        "sunroot": 1,
+        "honey": 2
+      },
+      "description": "A fortnight of provisions for families crossing the pass."
+    },
+    {
+      "id": "guildmaster_cargo_preserved_roots",
+      "name": "Fireside supper",
+      "output": "Fireside supper",
+      "level": 8,
+      "quality": 5,
+      "station": "cook",
+      "profession": "Cooking",
+      "needs": {
+        "cargo_preserved_roots": 1,
+        "cargo_lantern_oil": 1,
+        "sunroot": 1
+      },
+      "description": "Party-wide boon."
+    },
+    {
+      "id": "press_cargo_lantern_oil",
+      "name": "Lantern oil",
+      "output": "cargo_lantern_oil",
+      "level": 5,
+      "station": "alchemy",
+      "profession": "Alchemy",
+      "needs": {
+        "mireoil": 1,
+        "moss": 2
+      },
+      "description": "Light the shaded nursery under the old oak."
+    },
+    {
+      "id": "guildmaster_cargo_lantern_oil",
+      "name": "Wayfarer tonic",
+      "output": "Wayfarer tonic",
+      "level": 8,
+      "quality": 5,
+      "station": "alchemy",
+      "profession": "Alchemy",
+      "needs": {
+        "cargo_lantern_oil": 1,
+        "cargo_tidal_vellum": 1,
+        "mireoil": 1
+      },
+      "description": "Party-wide boon."
+    },
+    {
+      "id": "press_cargo_tidal_vellum",
+      "name": "Tidal vellum",
+      "output": "cargo_tidal_vellum",
+      "level": 5,
+      "station": "craft",
+      "profession": "Enchanting",
+      "needs": {
+        "ironink": 1,
+        "riverpearl": 2
+      },
+      "description": "Write the drowned sailors’ names in light beneath the tide."
+    },
+    {
+      "id": "guildmaster_cargo_tidal_vellum",
+      "name": "Chain of names",
+      "output": "weirguard_neck",
+      "level": 8,
+      "quality": 5,
+      "station": "craft",
+      "profession": "Enchanting",
+      "needs": {
+        "cargo_tidal_vellum": 1,
+        "cargo_elder_balsam": 1,
+        "ironink": 1
+      },
+      "description": "Artifact commission."
+    }
+  ],
+  "effects": {
+    "Fireside supper": {
+      "power": 6,
+      "armor": 9,
+      "mana": 1,
+      "duration": 420
+    },
+    "Wayfarer tonic": {
+      "power": 6,
+      "armor": 3,
+      "mana": 5,
+      "duration": 420
+    }
+  },
+  "orders": [
+    {
+      "id": "market_barter0",
+      "name": "Caravan reserves",
+      "merchant": "market",
+      "level": 0,
+      "cost": 3,
+      "returning": "mooncord",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Bram funds the Far Roads caravan. Trade seals for rare reagents from any outpost."
+    },
+    {
+      "id": "market_barter1",
+      "name": "Workshop supplies",
+      "merchant": "market",
+      "level": 0,
+      "cost": 2,
+      "returning": "starslate",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Bram funds the Far Roads caravan. Trade seals for rare reagents from any outpost."
+    },
+    {
+      "id": "brine_trade_barter0",
+      "name": "Caravan reserves",
+      "merchant": "brine_trade",
+      "level": 0,
+      "cost": 3,
+      "returning": "riverpearl",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Coastal crews pay extra for dry cloth and inland fruit."
+    },
+    {
+      "id": "brine_trade_barter1",
+      "name": "Workshop supplies",
+      "merchant": "brine_trade",
+      "level": 0,
+      "cost": 2,
+      "returning": "mireoil",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Coastal crews pay extra for dry cloth and inland fruit."
+    },
+    {
+      "id": "rowan_trade_barter0",
+      "name": "Caravan reserves",
+      "merchant": "rowan_trade",
+      "level": 0,
+      "cost": 3,
+      "returning": "dewheart",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Bee farmers buy stone and metal for smoke houses."
+    },
+    {
+      "id": "rowan_trade_barter1",
+      "name": "Workshop supplies",
+      "merchant": "rowan_trade",
+      "level": 0,
+      "cost": 2,
+      "returning": "deepamber",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Bee farmers buy stone and metal for smoke houses."
+    },
+    {
+      "id": "clinker_trade_barter0",
+      "name": "Caravan reserves",
+      "merchant": "clinker_trade",
+      "level": 0,
+      "cost": 3,
+      "returning": "starslate",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Hot crucibles raise the price of fish, drinking tonics and fresh herbs."
+    },
+    {
+      "id": "clinker_trade_barter1",
+      "name": "Workshop supplies",
+      "merchant": "clinker_trade",
+      "level": 0,
+      "cost": 2,
+      "returning": "ironink",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "Hot crucibles raise the price of fish, drinking tonics and fresh herbs."
+    },
+    {
+      "id": "rime_trade_barter0",
+      "name": "Caravan reserves",
+      "merchant": "rime_trade",
+      "level": 0,
+      "cost": 3,
+      "returning": "sunfibre",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "The pass pays dearly for warmth, food and lamp oil."
+    },
+    {
+      "id": "rime_trade_barter1",
+      "name": "Workshop supplies",
+      "merchant": "rime_trade",
+      "level": 0,
+      "cost": 2,
+      "returning": "blackglass",
+      "count": 1,
+      "interval": 80,
+      "story": false,
+      "description": "The pass pays dearly for warmth, food and lamp oil."
+    },
+    {
+      "id": "local_cargo_elder_balsam",
+      "name": "Herbalism supplies",
+      "profession": "Herbalism",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "dewheart": 1,
+        "reed": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Treat the ferrymen’s flooded boots."
+    },
+    {
+      "id": "export_cargo_elder_balsam",
+      "name": "Marsh poultices",
+      "profession": "Herbalism",
+      "merchant": "rime_trade",
+      "level": 5,
+      "needs": {
+        "cargo_elder_balsam": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Treat the ferrymen’s flooded boots."
+    },
+    {
+      "id": "master_cargo_elder_balsam",
+      "name": "Elder balsam charter",
+      "profession": "Herbalism",
+      "merchant": "rime_trade",
+      "level": 10,
+      "needs": {
+        "cargo_elder_balsam": 3,
+        "cargo_winter_straw": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_winter_straw",
+      "name": "Farming supplies",
+      "profession": "Farming",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "sunfibre": 1,
+        "pumpkin": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Line the empty hives for their journey uphill."
+    },
+    {
+      "id": "export_cargo_winter_straw",
+      "name": "Beekeeper blankets",
+      "profession": "Farming",
+      "merchant": "rowan_trade",
+      "level": 5,
+      "needs": {
+        "cargo_winter_straw": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Line the empty hives for their journey uphill."
+    },
+    {
+      "id": "master_cargo_winter_straw",
+      "name": "Winter straw charter",
+      "profession": "Farming",
+      "merchant": "rowan_trade",
+      "level": 10,
+      "needs": {
+        "cargo_winter_straw": 3,
+        "cargo_pearl_lacquer": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_pearl_lacquer",
+      "name": "Fishing supplies",
+      "profession": "Fishing",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "riverpearl": 1,
+        "pike": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Waterproof the skiff lamps before the next squall."
+    },
+    {
+      "id": "export_cargo_pearl_lacquer",
+      "name": "Lantern lenses",
+      "profession": "Fishing",
+      "merchant": "brine_trade",
+      "level": 5,
+      "needs": {
+        "cargo_pearl_lacquer": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Waterproof the skiff lamps before the next squall."
+    },
+    {
+      "id": "master_cargo_pearl_lacquer",
+      "name": "Pearl lacquer charter",
+      "profession": "Fishing",
+      "merchant": "brine_trade",
+      "level": 10,
+      "needs": {
+        "cargo_pearl_lacquer": 3,
+        "cargo_sky_alloy": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_sky_alloy",
+      "name": "Mining supplies",
+      "profession": "Mining",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "starslate": 1,
+        "silver": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Rebuild the moulds cracked by the Slag King."
+    },
+    {
+      "id": "export_cargo_sky_alloy",
+      "name": "Glassblower tools",
+      "profession": "Mining",
+      "merchant": "clinker_trade",
+      "level": 5,
+      "needs": {
+        "cargo_sky_alloy": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Rebuild the moulds cracked by the Slag King."
+    },
+    {
+      "id": "master_cargo_sky_alloy",
+      "name": "Sky alloy charter",
+      "profession": "Mining",
+      "merchant": "clinker_trade",
+      "level": 10,
+      "needs": {
+        "cargo_sky_alloy": 3,
+        "cargo_blue_sailcloth": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_blue_sailcloth",
+      "name": "Weaving supplies",
+      "profession": "Weaving",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "mooncord": 1,
+        "blossom": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Stitch bright pennants to mark the mountain pass."
+    },
+    {
+      "id": "export_cargo_blue_sailcloth",
+      "name": "Windcatchers",
+      "profession": "Weaving",
+      "merchant": "rime_trade",
+      "level": 5,
+      "needs": {
+        "cargo_blue_sailcloth": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Stitch bright pennants to mark the mountain pass."
+    },
+    {
+      "id": "master_cargo_blue_sailcloth",
+      "name": "Blue sailcloth charter",
+      "profession": "Weaving",
+      "merchant": "rime_trade",
+      "level": 10,
+      "needs": {
+        "cargo_blue_sailcloth": 3,
+        "cargo_resin_hide": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_resin_hide",
+      "name": "Leatherworking supplies",
+      "profession": "Leatherworking",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "riverhide": 1,
+        "amber": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Keep the surveyors’ maps dry on wet trails."
+    },
+    {
+      "id": "export_cargo_resin_hide",
+      "name": "Waxed packs",
+      "profession": "Leatherworking",
+      "merchant": "brine_trade",
+      "level": 5,
+      "needs": {
+        "cargo_resin_hide": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Keep the surveyors’ maps dry on wet trails."
+    },
+    {
+      "id": "master_cargo_resin_hide",
+      "name": "Resin hide charter",
+      "profession": "Leatherworking",
+      "merchant": "brine_trade",
+      "level": 10,
+      "needs": {
+        "cargo_resin_hide": 3,
+        "cargo_padded_silk": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_padded_silk",
+      "name": "Tailoring supplies",
+      "profession": "Tailoring",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "flaxlinen": 1,
+        "sunfibre": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Protect new apprentices from blue queen stings."
+    },
+    {
+      "id": "export_cargo_padded_silk",
+      "name": "Bee veils",
+      "profession": "Tailoring",
+      "merchant": "rowan_trade",
+      "level": 5,
+      "needs": {
+        "cargo_padded_silk": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Protect new apprentices from blue queen stings."
+    },
+    {
+      "id": "master_cargo_padded_silk",
+      "name": "Padded silk charter",
+      "profession": "Tailoring",
+      "merchant": "rowan_trade",
+      "level": 10,
+      "needs": {
+        "cargo_padded_silk": 3,
+        "cargo_froststeel": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_froststeel",
+      "name": "Blacksmithing supplies",
+      "profession": "Blacksmithing",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "blackglass": 1,
+        "crystal": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Replace the scorched iron hinges in the flue."
+    },
+    {
+      "id": "export_cargo_froststeel",
+      "name": "Double bellows",
+      "profession": "Blacksmithing",
+      "merchant": "clinker_trade",
+      "level": 5,
+      "needs": {
+        "cargo_froststeel": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Replace the scorched iron hinges in the flue."
+    },
+    {
+      "id": "master_cargo_froststeel",
+      "name": "Froststeel charter",
+      "profession": "Blacksmithing",
+      "merchant": "clinker_trade",
+      "level": 10,
+      "needs": {
+        "cargo_froststeel": 3,
+        "cargo_preserved_roots": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_preserved_roots",
+      "name": "Cooking supplies",
+      "profession": "Cooking",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "sunroot": 1,
+        "honey": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "A fortnight of provisions for families crossing the pass."
+    },
+    {
+      "id": "export_cargo_preserved_roots",
+      "name": "Rations for the choir",
+      "profession": "Cooking",
+      "merchant": "rime_trade",
+      "level": 5,
+      "needs": {
+        "cargo_preserved_roots": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "A fortnight of provisions for families crossing the pass."
+    },
+    {
+      "id": "master_cargo_preserved_roots",
+      "name": "Preserved roots charter",
+      "profession": "Cooking",
+      "merchant": "rime_trade",
+      "level": 10,
+      "needs": {
+        "cargo_preserved_roots": 3,
+        "cargo_lantern_oil": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_lantern_oil",
+      "name": "Alchemy supplies",
+      "profession": "Alchemy",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "mireoil": 1,
+        "moss": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Light the shaded nursery under the old oak."
+    },
+    {
+      "id": "export_cargo_lantern_oil",
+      "name": "Sunless gardens",
+      "profession": "Alchemy",
+      "merchant": "rowan_trade",
+      "level": 5,
+      "needs": {
+        "cargo_lantern_oil": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Light the shaded nursery under the old oak."
+    },
+    {
+      "id": "master_cargo_lantern_oil",
+      "name": "Lantern oil charter",
+      "profession": "Alchemy",
+      "merchant": "rowan_trade",
+      "level": 10,
+      "needs": {
+        "cargo_lantern_oil": 3,
+        "cargo_tidal_vellum": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "local_cargo_tidal_vellum",
+      "name": "Enchanting supplies",
+      "profession": "Enchanting",
+      "merchant": "market",
+      "level": 2,
+      "needs": {
+        "ironink": 1,
+        "riverpearl": 1
+      },
+      "gold": 17,
+      "earn": 1,
+      "interval": 165,
+      "description": "Write the drowned sailors’ names in light beneath the tide."
+    },
+    {
+      "id": "export_cargo_tidal_vellum",
+      "name": "Names of the lost",
+      "profession": "Enchanting",
+      "merchant": "brine_trade",
+      "level": 5,
+      "needs": {
+        "cargo_tidal_vellum": 2
+      },
+      "gold": 52,
+      "earn": 3,
+      "interval": 300,
+      "story": true,
+      "description": "Write the drowned sailors’ names in light beneath the tide."
+    },
+    {
+      "id": "master_cargo_tidal_vellum",
+      "name": "Tidal vellum charter",
+      "profession": "Enchanting",
+      "merchant": "brine_trade",
+      "level": 10,
+      "needs": {
+        "cargo_tidal_vellum": 3,
+        "cargo_elder_balsam": 1
+      },
+      "gold": 122,
+      "earn": 6,
+      "interval": 570,
+      "story": true,
+      "description": "Deliver a full cargo for a signed charter and a private artifact."
+    },
+    {
+      "id": "alden_sample",
+      "name": "Feast of the ford",
+      "merchant": "shop_alden",
+      "profession": "Fishing",
+      "level": 1,
+      "needs": {
+        "trout": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Lin trades the first catch for a share of the bakehouse profits. Honey and pumpkins fetch more here."
+    },
+    {
+      "id": "alden_bundle",
+      "name": "Oven mitts",
+      "merchant": "shop_alden",
+      "profession": "Tailoring",
+      "level": 3,
+      "needs": {
+        "flaxlinen": 2,
+        "flax": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "alden_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_alden",
+      "cost": 2,
+      "returning": "sunfibre",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "rook_sample",
+      "name": "Ash mirrors",
+      "merchant": "shop_rook",
+      "profession": "Mining",
+      "level": 1,
+      "needs": {
+        "amber": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Cora needs polished amber to inspect the fire from the cool gallery. The kiln runs short on ore."
+    },
+    {
+      "id": "rook_bundle",
+      "name": "Fireproof sigils",
+      "merchant": "shop_rook",
+      "profession": "Enchanting",
+      "level": 3,
+      "needs": {
+        "ironink": 2,
+        "amber": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "rook_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_rook",
+      "cost": 2,
+      "returning": "blackglass",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "mira_sample",
+      "name": "Blossom census",
+      "merchant": "shop_mira",
+      "profession": "Herbalism",
+      "level": 1,
+      "needs": {
+        "blossom": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Orla presses the first flower from each bed into a book. She buys river reeds and surplus moss."
+    },
+    {
+      "id": "mira_bundle",
+      "name": "Seed carriers",
+      "merchant": "shop_mira",
+      "profession": "Tailoring",
+      "level": 3,
+      "needs": {
+        "flaxlinen": 2,
+        "blossom": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "mira_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_mira",
+      "cost": 2,
+      "returning": "mireoil",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "brin_sample",
+      "name": "A test of steel",
+      "merchant": "shop_brin",
+      "profession": "Mining",
+      "level": 1,
+      "needs": {
+        "iron": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Flint weighs iron against a bronze bell. He offers a premium for glass sand and resin."
+    },
+    {
+      "id": "brin_bundle",
+      "name": "Tuning hammers",
+      "merchant": "shop_brin",
+      "profession": "Blacksmithing",
+      "level": 3,
+      "needs": {
+        "blackglass": 2,
+        "silver": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "brin_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_brin",
+      "cost": 2,
+      "returning": "starslate",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "kest_sample",
+      "name": "Fletching samples",
+      "merchant": "shop_kest",
+      "profession": "Herbalism",
+      "level": 1,
+      "needs": {
+        "fern": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Alder tests the bend of fresh fronds before packing a bow case. Bring hide or ferns for better prices."
+    },
+    {
+      "id": "kest_bundle",
+      "name": "Bow sleeves",
+      "merchant": "shop_kest",
+      "profession": "Leatherworking",
+      "level": 3,
+      "needs": {
+        "riverhide": 2,
+        "fern": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "kest_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_kest",
+      "cost": 2,
+      "returning": "mooncord",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "fenn_sample",
+      "name": "Sea glass polish",
+      "merchant": "shop_fenn",
+      "profession": "Fishing",
+      "level": 1,
+      "needs": {
+        "pike": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Isa uses pike skin to finish a lens. She pays extra for deep amber and lacquer."
+    },
+    {
+      "id": "fenn_bundle",
+      "name": "Diving lamps",
+      "merchant": "shop_fenn",
+      "profession": "Alchemy",
+      "level": 3,
+      "needs": {
+        "mireoil": 2,
+        "pike": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "fenn_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_fenn",
+      "cost": 2,
+      "returning": "riverpearl",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "vara_sample",
+      "name": "A frost prism",
+      "merchant": "shop_vara",
+      "profession": "Mining",
+      "level": 1,
+      "needs": {
+        "crystal": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Nim checks dyed cloth in blue light. Fine linen and cord earn a winter premium."
+    },
+    {
+      "id": "vara_bundle",
+      "name": "Silver veils",
+      "merchant": "shop_vara",
+      "profession": "Weaving",
+      "level": 3,
+      "needs": {
+        "mooncord": 2,
+        "crystal": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "vara_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_vara",
+      "cost": 2,
+      "returning": "dewheart",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "oren_sample",
+      "name": "The first cord",
+      "merchant": "shop_oren",
+      "profession": "Farming",
+      "level": 1,
+      "needs": {
+        "flax": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Alder hangs a length of flax in each window. He buys basket dyes made with flowers and roots."
+    },
+    {
+      "id": "oren_bundle",
+      "name": "Weatherproof covers",
+      "merchant": "shop_oren",
+      "profession": "Alchemy",
+      "level": 3,
+      "needs": {
+        "deepamber": 2,
+        "reed": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "oren_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_oren",
+      "cost": 2,
+      "returning": "sunfibre",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    },
+    {
+      "id": "sol_sample",
+      "name": "Tide spoon",
+      "merchant": "shop_sol",
+      "profession": "Mining",
+      "level": 1,
+      "needs": {
+        "silver": 1
+      },
+      "earn": 1,
+      "gold": 7,
+      "interval": 360,
+      "description": "Ione melts silver for the welcoming feast. She pays extra for pike and trout."
+    },
+    {
+      "id": "sol_bundle",
+      "name": "Night watch chowder",
+      "merchant": "shop_sol",
+      "profession": "Cooking",
+      "level": 3,
+      "needs": {
+        "sunroot": 2,
+        "pike": 2
+      },
+      "earn": 3,
+      "gold": 33,
+      "interval": 330,
+      "description": "Deliver supplies for the next workshop class."
+    },
+    {
+      "id": "sol_reserve",
+      "name": "Workshop reserves",
+      "merchant": "shop_sol",
+      "cost": 2,
+      "returning": "riverpearl",
+      "count": 1,
+      "interval": 70,
+      "description": "Exchange guild seals for this workshop’s reserve material."
+    }
+  ]
+}

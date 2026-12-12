@@ -59,6 +59,7 @@ func (f *fieldSession) sellPreview(list string) {
 		total += g.Value
 		return true
 	})
+	f.tradeEvent("trade")
 	f.Gold += total
 	f.questItem("sell", len(ids))
 	f.Progress.Message = fmt.Sprintf("Sold %d pieces • +%d gold", len(ids), total)
@@ -67,13 +68,7 @@ func (f *fieldSession) sellPreview(list string) {
 // If all ingredients can be bought in town, the merchant bids less for the
 // finished piece than the price of the bundle. Gathered ore keeps its value.
 func (f *fieldSession) craftPrice(r fieldRecipe, g *fieldItem) {
-	cost := 0
-	for id, n := range r.Needs {
-		price, ok := f.economy.Vendor[id]
-		if !ok {
-			return
-		}
-		cost += price * n
+	if cost := f.recipeCost(r); cost > 0 {
+		g.Value = min(g.Value, max(1, cost-1))
 	}
-	g.Value = min(g.Value, max(1, cost-1))
 }

@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+const Exchange := preload("res://exchange_guide.gd")
 const Journal := preload("res://field_journal.gd")
 
 var training := preload("res://talents.gd").new()
@@ -358,7 +359,7 @@ func _source() -> Array:
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
-			return _array("shop" if category == 0 else "inventory")
+			return _array(["shop", "inventory", "inventory", "orders"][category])
 	var key := "contracts" if page == "roster" and category == 1 else page
 	var records := _array("inventory" if key == "bag" else key)
 	if page == "bag" and sort_order:
@@ -376,7 +377,7 @@ func _include(record: Dictionary) -> bool:
 				3, 4:
 					return record.equipped if category == 3 else record.has("pack_id")
 		"shop":
-			if category != 0:
+			if category in [1, 2]:
 				return (
 					not record.get("owner_id") and not record.get("pack_id")
 					and not record.equipped
@@ -386,8 +387,10 @@ func _include(record: Dictionary) -> bool:
 			if category in [1, 2]:
 				return record.done == (category == 2)
 		"craft":
-			if category == 1:
-				return record.station == state.get("station", "")
+			return (
+				(category != 1 or record.station == state.get("station", ""))
+				and (category != 3 or record.level >= 5)
+			)
 	return true
 
 
@@ -600,7 +603,7 @@ func _art(e: Dictionary) -> Texture2D:
 		return HUD.portrait(e.id, ART.charm)
 	if page == "quests":
 		return _quest_icon(e)
-	if page == "craft":
+	if page == "craft" or (page == "shop" and category == 3):
 		return ART.get(e.get("icon", ""), ART.gem)
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)
@@ -627,7 +630,11 @@ func _subtitle(e: Dictionary) -> String:
 				% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]
 			)
 		"shop":
-			return "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
+			return (
+				e.progress
+				if category == 3
+				else "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
+			)
 	return _goods_subtitle(e)
 
 
@@ -858,31 +865,7 @@ func _detail(e: Dictionary) -> void:
 			else:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)
 		"craft":
-			if category == 2:
-				lines.append(e.get("specialty", ""))
-				for recipe in _array("recipes"):
-					if recipe.profession == e.name:
-						lines.append("Lv %d    %s" % [recipe.level, recipe.name])
-			else:
-				if e.get("description"):
-					lines.append(e.description)
-				lines.append("[color=#f3ce87]Ingredients[/color]\n" + e.ingredients)
-				for profession in _array("professions"):
-					if profession.name == e.profession:
-						lines.append("Your %s level    %d" % [e.profession, profession.level])
-				var here: bool = e.station == state.get("station", "")
-				if not here:
-					lines.append(
-						(
-							"Visit %s to make this recipe."
-							% e.get("station_name", str(e.station).capitalize())
-						)
-					)
-				_action(
-					"make:" + e.id,
-					"Craft" if e.can_make else "Requirements unmet",
-					here and e.can_make
-				)
+			Exchange.workshop(self, e, lines)
 		"garden":
 			if category == 0:
 				lines.append(e.description)
@@ -917,7 +900,7 @@ func _detail(e: Dictionary) -> void:
 		_:
 			if e.description:
 				lines.append(e.description)
-			if e.slot:
+			if e.get("slot"):
 				lines.append(
 					"Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()]
 				)
@@ -940,18 +923,8 @@ func _detail(e: Dictionary) -> void:
 							+ _delta(e.armor - worn.get("armor", 0))
 						)
 					)
-			if page == "shop" and category == 2:
-				_surplus(lines)
-			elif page == "shop":
-				var buy := category == 0
-				var merchant: bool = state.get("vendor", false)
-				if not merchant:
-					lines.append("Visit a merchant to trade.")
-				_action(
-					("buy:" if buy else "sell:") + e.id,
-					("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value,
-					merchant and (not buy or state.gold >= e.value)
-				)
+			if page == "shop":
+				Exchange.trade(self, e, lines)
 			elif e.slot:
 				_alternate("inspect", "Inspect gear")
 				if e.get("owner_id") and not e.equipped:

@@ -37,9 +37,9 @@ const FILTERS := {
 	"party": ["Heroes", "Powers", "Talents"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn", "Packs"],
-	"craft": ["Recipes", "At station", "Professions"],
+	"craft": ["Recipes", "At station", "Professions", "Masters"],
 	"garden": ["Seeds", "Crops"],
-	"shop": ["Buy", "Sell", "Surplus"],
+	"shop": ["Buy", "Sell", "Surplus", "Orders"],
 	"quests": ["All", "Open", "Done", "Rescue", "Guide"]
 }
 var highlight := StyleBoxFlat.new()

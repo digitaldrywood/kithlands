@@ -1,0 +1,252 @@
+package main
+
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestExchangeSchools(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("camp").point)
+	for _, prof := range f.economy.Professions {
+		cmd := "school:" + prof + ":"
+		f.commerce(cmd + "maker")
+		if f.artisanPath(prof) != 0 {
+			t.Fatal("early school", prof)
+		}
+		f.Trades[prof] = 20
+		f.commerce(cmd + "maker")
+		card := f.tradeView(prof, true)
+		if !card.Choice || card.Path != "Maker" {
+			t.Fatal(card)
+		}
+		recipe := slices.IndexFunc(f.economy.Recipes, func(r fieldRecipe) bool { return r.Level == 5 && r.Profession == prof })
+		if recipe < 0 {
+			t.Fatal("no cargo", prof)
+		}
+		r := f.economy.Recipes[recipe]
+		if f.cargoYield(r) != 2 {
+			t.Fatal("missing double yield")
+		}
+		f.Trades[prof] = 45
+		for _, s := range f.world.Sites {
+			if s.Kind == r.Station {
+				f.warp(s.point)
+				break
+			}
+		}
+		for k, n := range r.Needs {
+			f.give(k, n)
+		}
+		f.commerce("make:" + r.ID)
+		if f.count(r.Output) != 3 {
+			t.Fatal("missing triple yield", prof)
+		}
+		f.Gold = 30
+		f.warp(f.place("market").point)
+		f.commerce(cmd + "broker")
+		if f.artisanPath(prof) != 1 || f.Gold != 30 {
+			t.Fatal("remote retraining")
+		}
+		f.warp(f.place("camp").point)
+		f.commerce(cmd + "broker")
+		if f.Gold != 0 || f.artisanPath(prof) != 2 || f.cargoYield(r) != 1 {
+			t.Fatal("wrong path")
+		}
+		f.commerce(cmd + "maker")
+		if f.artisanPath(prof) != 2 {
+			t.Fatal("unpaid retraining")
+		}
+	}
+}
+
+func TestExchangeOrders(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	var done []string
+	for _, q := range f.economy.Exchange.Orders {
+		if q.Level != 10 {
+			continue
+		}
+		cmd := "order:" + q.ID
+		for k, n := range q.Needs {
+			f.give(k, 2*n)
+		}
+		f.Trades[q.Profession] = 45
+		f.warp(f.place("camp").point)
+		f.commerce("school:" + q.Profession + ":broker")
+		f.commerce(cmd)
+		if f.Refill[cmd] != 0 {
+			t.Fatal("remote order", q.ID)
+		}
+		f.warp(f.place(q.Merchant).point)
+		region := f.economy.Exchange.Markets[q.Merchant].Region
+		f.Marks["route:"+region] = 0
+		f.commerce(cmd)
+		if f.Refill[cmd] != 0 || f.orderQuote(q).Ready {
+			t.Fatal("early order", q.ID)
+		}
+		f.questItem("route:"+region, 6)
+		before, seals := f.Gold, f.Marks["seals"]
+		f.events = nil
+		f.commerce(cmd)
+		f.commerce(cmd)
+		if f.Gold != before+q.Gold*2 || f.Marks["seals"] != seals+q.Earn*2 || len(f.events) != 1 || f.events[0].Kind != "trade" || f.orderQuote(q).Ready {
+			t.Fatal("order reward or duplicate replay", q.ID)
+		}
+		done = append(done, q.Profession)
+	}
+	if len(done) != len(f.economy.Professions) || len(f.Equipment) != len(done) {
+		t.Fatal("missing artifact", done)
+	}
+	for _, item := range f.Equipment {
+		if item.Rarity != "artifact" {
+			t.Fatal("wrong quality")
+		}
+	}
+	file := filepath.Join(t.TempDir(), "exchange.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range done {
+		if g.artisanPath(name) != 2 {
+			t.Fatal("lost path")
+		}
+	}
+	if g.Marks["seals"] != f.Marks["seals"] {
+		t.Fatal("lost seals")
+	}
+	for _, q := range g.economy.Exchange.Orders {
+		if q.Level == 10 && !strings.Contains(g.orderQuote(q).Progress, "Returns") {
+			t.Fatal("lost delivery cooldown")
+		}
+	}
+}
+
+func TestExchangePrices(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	for key, market := range f.economy.Exchange.Markets {
+		f.warp(f.place(key).point)
+		v := fieldFrame{}
+		f.economyFrame(&v)
+		if v.Market == "" || len(v.Orders) < 3 {
+			t.Fatal("missing local market", key)
+		}
+		for _, good := range v.Shop {
+			f.Gold = good.Value
+			f.events = nil
+			f.commerce("buy:" + good.ID)
+			if f.Gold != 0 || len(f.events) != 1 {
+				t.Fatal("purchase mismatch", key, good)
+			}
+			f.commerce("sell:" + good.ID)
+			if f.Gold != market.bid(f.material(good.ID)) || f.Gold >= good.Value || len(f.events) != 2 {
+				t.Fatal("sale mismatch", key, good)
+			}
+		}
+		for _, q := range f.economy.Exchange.Orders {
+			if q.Merchant != key || q.Cost == 0 {
+				continue
+			}
+			f.Marks["seals"] = 0
+			before := f.count(q.Returning)
+			f.commerce("order:" + q.ID)
+			if before != f.count(q.Returning) {
+				t.Fatal("free exchange")
+			}
+			f.questItem("seals", q.Cost)
+			f.commerce("order:" + q.ID)
+			if f.count(q.Returning) != before+q.Count || f.Marks["seals"] != 0 {
+				t.Fatal("barter failed")
+			}
+		}
+	}
+	f.economy.Exchange.Markets["clinker_trade"].Bid["potion"] = 4
+	if err := f.checkExchange(); err == nil {
+		t.Fatal("buy, brew, resale exploit")
+	}
+}
+
+func TestWorkshopQuotes(t *testing.T) {
+	f := fresh(t)
+	for _, d := range f.storyDefs {
+		f.warp(f.place("bench_" + d.ID).point)
+		var v fieldFrame
+		f.economyFrame(&v)
+		if v.StationName != d.Workshop.Bench || v.Station != d.Workshop.Station {
+			t.Fatal("wrong workshop", d.ID, v.StationName)
+		}
+		for _, r := range v.Recipes {
+			if r.Station == v.Station && r.StationName != v.StationName {
+				t.Fatal("wrong local name", r.ID)
+			}
+		}
+		f.warp(f.place("shop_" + d.ID).point)
+		f.give(d.Chronicle.Resource, 1)
+		prev := f.Marks["seals"]
+		f.commerce("order:" + d.ID + "_sample")
+		if f.Marks["seals"] != prev+1 {
+			t.Fatal("missing local delivery", d.ID)
+		}
+	}
+}
+
+func TestExchangeMiningJourney(t *testing.T) {
+	if testing.Short() {
+		t.Skip("full mining journey")
+	}
+	// Start with a level-three company. Earn every ingredient, commission
+	// and guild seal using only the actions available to the player.
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.awardXP(f.rules.Levels[2])
+	f.rest(&f.Progress)
+	c := campaign{t: t, f: f, low: 100}
+	for turn := 0; turn < 10 && f.tradeLevel("Mining") < 5; turn++ {
+		for _, s := range []string{"iron", "silver", "crystal", "barrow"} {
+			c.visit(s)
+		}
+	}
+	c.report("gathered")
+	t.Log("Mining level", f.tradeLevel("Mining"), "silver", f.count("silver"), "starslate", f.count("starslate"))
+	c.visit("camp")
+	c.turn("school:Mining:maker")
+	c.visit("smith")
+	c.turn("make:press_cargo_sky_alloy")
+	if f.count("cargo_sky_alloy") != 2 {
+		c.fail("no craft")
+	}
+	c.visit("market")
+	c.turn("order:local_cargo_sky_alloy")
+	if f.Marks["seals"] != 1 {
+		c.fail("no seal")
+	}
+	c.visit("roads")
+	c.visit("brine_down")
+	c.visit("rowan_down")
+	for _, step := range f.wild.Regions[2].Steps {
+		if step.Source != "" {
+			c.visit(step.Source)
+		}
+		c.visit(step.Site)
+	}
+	c.visit("clinker_trade")
+	c.turn("order:export_cargo_sky_alloy")
+	if f.Marks["seals"] != 4 || f.count("cargo_sky_alloy") != 0 {
+		c.fail("no local delivery")
+	}
+	c.turn("order:clinker_trade_barter0")
+	if f.Marks["seals"] != 1 {
+		c.fail("no exchange")
+	}
+	c.report("delivered")
+}

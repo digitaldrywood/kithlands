@@ -43,6 +43,9 @@ func (f *fieldSession) initProfessions(dir string) error {
 	if err = json.Unmarshal(raw, &b); err != nil {
 		return err
 	}
+	if err = f.readExchange(dir, &b); err != nil {
+		return err
+	}
 	e := &f.economy
 	for _, l := range b.Licenses {
 		if l.Name == "" || l.Icon == "" || slices.Contains(e.Professions, l.Name) {

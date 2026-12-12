@@ -1,6 +1,7 @@
 {"stories":[
   {
     "id": "alden",
+    "workshop": {"x": -1, "z": 0, "name": "The Waterwheel Bakery", "merchant": "Baker Lin", "bench": "Millstone oven", "station": "cook"},
     "hall": {"name": "The Ropewalk", "offset": 1.5, "x": 0, "z": -1},
     "name": "The First Watch",
     "intro": "Elin tied the watch cord around my wrist and handed me the mill key. Before I could thank her, something shrieked in the rafters.",
@@ -14,6 +15,7 @@
   },
   {
     "id": "rook",
+    "workshop": {"x": -1, "z": 0, "name": "Emberworks", "merchant": "Kilnhand Cora", "bench": "Cinder anvil", "station": "forge"},
     "hall": {"name": "Coal Shrine", "x": 0, "z": -1},
     "name": "Ashfall Orchard",
     "intro": "The robbers left us a row of black trees. Three coals still glow in the roots. If I can carry a spark to the mother tree, we may see another harvest.",
@@ -27,6 +29,7 @@
   },
   {
     "id": "mira",
+    "workshop": {"x": 1, "z": 0, "name": "The Rain Conservatory", "merchant": "Seedkeeper Orla", "bench": "Dewdrop retort", "station": "alchemy"},
     "hall": {"name": "Hall of Rain", "x": -1, "z": 0},
     "name": "Briarwell Garden",
     "intro": "Every night the fountain whispers a new name. Every morning another bed of flowers lies dead. Tonight it whispered mine.",
@@ -40,6 +43,7 @@
   },
   {
     "id": "brin",
+    "workshop": {"x": -1, "z": 0, "name": "Copperbell Works", "merchant": "Ore buyer Flint", "bench": "Bellows forge", "station": "forge"},
     "hall": {"name": "The Stonecutters’ Lodge", "x": 0, "z": -1},
     "name": "Splitstone Pass",
     "intro": "The last cart is still below. The foreman counted us twice and forgot the three children who bring the shift its lunch.",
@@ -53,6 +57,7 @@
   },
   {
     "id": "kest",
+    "workshop": {"x": 1, "z": 0, "name": "Pine and Feather", "merchant": "Fletcher Alder", "bench": "Bowyer’s bench", "station": "craft"},
     "hall": {"name": "The High Roost", "x": -1, "z": 0},
     "name": "The High Pines",
     "intro": "Our kestrels return to the same nest every spring. This morning I found only a length of twine and boot prints.",
@@ -66,6 +71,7 @@
   },
   {
     "id": "fenn",
+    "workshop": {"x": 0, "z": 1, "name": "The Pearl Distillery", "merchant": "Pearl diver Isa", "bench": "Brine still", "station": "alchemy"},
     "hall": {"name": "The Pearl Crucible", "x": -1, "z": 0},
     "name": "Glasshouse Hollow",
     "intro": "I know what’s in the fever draught. I made it. What I don’t know is how someone switched the labels.",
@@ -79,6 +85,7 @@
   },
   {
     "id": "vara",
+    "workshop": {"x": -1, "z": 0, "name": "The Snow Loom", "merchant": "Dyer Nim", "bench": "Silver spindle", "station": "craft"},
     "hall": {"name": "Winter Archive", "x": 0, "z": -1},
     "name": "The Veiled Court",
     "intro": "My old crew trades in stolen relics. Their newest prize is my sister’s name, bound in a lock of ice.",
@@ -92,6 +99,7 @@
   },
   {
     "id": "oren",
+    "workshop": {"x": 1, "z": 0, "name": "The Willow Bindery", "merchant": "Reed seller Alder", "bench": "Basket frame", "station": "craft"},
     "hall": {"name": "House of Reeds", "x": 0, "z": -1},
     "name": "Moonfen Crossing",
     "intro": "The frogs stopped singing at moonrise. Across the water a pale light is moving against the current.",
@@ -105,6 +113,7 @@
   },
   {
     "id": "sol",
+    "workshop": {"x": 0, "z": 1, "name": "The Lantern Kitchen", "merchant": "Salt wife Ione", "bench": "Tidepool hearth", "station": "cook"},
     "hall": {"name": "The Bell Chamber", "x": 1, "z": 0},
     "name": "The Drowned Cloister",
     "intro": "At dusk we swore to guard a flame that could never go out. The night the river rose I was the first to run.",

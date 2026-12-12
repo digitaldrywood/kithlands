@@ -65,7 +65,17 @@ func TestFieldGarden(t *testing.T) {
 func TestFieldStationNames(t *testing.T) {
 	f := fresh(t)
 	for _, s := range f.world.Sites {
-		if name := f.economy.Stations[s.Kind]; name != "" && s.Name != name {
+		name := f.economy.Stations[s.Kind]
+		for _, region := range f.storyDefs {
+			if s.ID == "bench_"+region.ID {
+				if s.Kind != region.Workshop.Station || name == "" {
+					t.Errorf("invalid service %q at %q", s.Kind, s.ID)
+				}
+				name = region.Workshop.Bench
+				break
+			}
+		}
+		if name != "" && s.Name != name {
 			t.Errorf("station names disagree: %q / %q", s.Name, name)
 		}
 	}
