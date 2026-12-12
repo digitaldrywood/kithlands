@@ -157,19 +157,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	# Home positions are stable across visits, even if the resident goes on a walk.
 	var seed_key := "%s:%s:%d:%d" % [id, style, roundi(at.x * 10), roundi(at.z * 10)]
 	var look := absi(seed_key.hash())
-	var portrait: String = CUTS[style]
-	if look % 3 != 0:
-		portrait = (
-			"%s%d%d%s%d%s"
-			% [
-				portrait[0],
-				(look >> 4) % 4,
-				(look >> 7) % 4,
-				portrait[3],
-				(look >> 10) % 5,
-				portrait[5]
-			]
-		)
+	var portrait := _portrait(style, look)
 	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
 	var carried := _clothe(body, style, file, look)
 	var contact := MeshInstance3D.new()
@@ -195,6 +183,22 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 			"greeted": -100.0
 		}
 	)
+
+
+# Keep individual identities independent of spawn order, time and motion.
+# The occupation still weights the frame, while two residents with the
+# same job can differ in cheek structure, hair, marks and jewellery.
+static func _portrait(style: String, look: int) -> String:
+	# Nearby addresses can hash to adjacent numbers. Mix their low bits
+	# before assigning features so neighbours need not look related.
+	var variation := RandomNumberGenerator.new()
+	variation.seed = look
+	look = variation.randi()
+	var defaults: String = CUTS[style]
+	var build := int(defaults[0]) if look % 3 else (look >> 2) % 4
+	var cut := int(defaults[3]) if (look >> 20) % 3 == 0 else (look >> 22) % 4
+	var mark := int(defaults[5]) if (look >> 25) % 3 == 0 else (look >> 27) % 6
+	return "%d%d%d%d%d%d" % [build, (look >> 4) % 4, (look >> 7) % 4, cut, (look >> 10) % 5, mark]
 
 
 # The shared Riverfolk Cowl combines hair and facial hair. Make one
@@ -279,7 +283,8 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 		_piece(body, "TownCoat").transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
 	FINISH.cover(head)
-	if file not in ["rook", "kest", "oren", "sol", "fenn"]:
+	var bare := role in ["Trader", "Courier", "Weaver", "Hermit"] and (look >> 19) % 3 == 1
+	if not bare and file not in ["rook", "kest", "oren", "sol", "fenn"]:
 		var hat_key := role + "Hat"
 		if role in ["Trader", "Courier", "Weaver", "Warden"]:
 			match (look >> 17) % 4:
@@ -289,7 +294,7 @@ func _clothe(body: MeshInstance3D, role: String, file: String, look: int) -> Mes
 					hat_key = "DrapedHat"
 		var hat := _piece(head, hat_key)
 		var fit: Vector3 = FIT[file]
-		hat.position.y = fit.x + .014
+		hat.position.y = fit.x - .007
 		hat.rotation.x = -.085
 		hat.scale = Vector3(fit.y / .12, 1., fit.z / .12)
 	for side in ["L", "R"]:
@@ -367,6 +372,30 @@ func _ground(rig: Node3D) -> void:
 		rig.position.y = elevation.call(rig.position)
 
 
+# An approaching companion catches the eyes before the shoulders turn.
+# Away from visitors, a brief glance breaks the unblinking forward stare.
+func _glance(entry: Dictionary, point: Vector3, clock: float, blend: float) -> void:
+	var rig: Node3D = entry.rig
+	var target := point - rig.position
+	var t: float = clock + entry.phase
+	var beat := fmod(t, 4. + entry.phase * .16)
+	var shut := smoothstep(.0, .075, beat) * (1. - smoothstep(.086, .214, beat))
+	var focus := 0.
+	if target.length_squared() < 23. and target.length_squared() > .03:
+		var forward := rig.global_basis.z.normalized()
+		var turn := target.normalized()
+		if turn.dot(forward) > -.17:
+			focus = clampf(turn.dot(rig.global_basis.x.normalized()) * 1.9, -.88, .88)
+	elif beat > 1.15 and beat < 1.81:
+		focus = .56 * sin(t * .67)
+	var eyes: MeshInstance3D = entry.eyes
+	eyes.set_blend_shape_value(0, shut)
+	var old := eyes.get_blend_shape_value(3) - eyes.get_blend_shape_value(2)
+	var direction := lerpf(old, focus, minf(1., blend * 3.)) * (1. - shut)
+	eyes.set_blend_shape_value(2, maxf(-direction, 0.))
+	eyes.set_blend_shape_value(3, maxf(direction, 0.))
+
+
 func follow(point: Vector3, night := false) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
@@ -374,6 +403,8 @@ func follow(point: Vector3, night := false) -> void:
 	_critters.follow(point, clock, report)
 	for entry in locals:
 		var rig: Node3D = entry.rig
+		if rig.visible:
+			_glance(entry, point, clock, blend)
 		if entry.has("duty"):
 			_round(entry, point, clock, blend)
 			_ground(rig)
@@ -389,10 +420,6 @@ func follow(point: Vector3, night := false) -> void:
 		if not rig.visible:
 			continue
 		var t: float = clock + entry.phase
-		var blink := fmod(t, 4. + entry.phase * .16)
-		entry.eyes.set_blend_shape_value(
-			0, smoothstep(.0, .075, blink) * (1. - smoothstep(.086, .214, blink))
-		)
 		if entry.has("square"):
 			Circle.advance(entry, point, clock, blend, report)
 			_ground(rig)

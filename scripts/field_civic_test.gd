@@ -37,6 +37,16 @@ func _inspect(id: String, role: String) -> void:
 	var rig: Node3D = person.rig
 	var body: Node3D = person.body
 	var label := "%s %s" % [id, role]
+	# Eyes should respond to either side of the visitor and close together.
+	var eyes: MeshInstance3D = person.eyes
+	for sign_x in [-1., 1.]:
+		var index := 2 if sign_x < 0 else 3
+		residents._glance(person, Vector3(sign_x, 0, 2), .9, 1.)
+		check(eyes.get_blend_shape_value(index) > .4, label + " missed visitor")
+		check(eyes.get_blend_shape_value(5 - index) < .01, label + " crossed gaze")
+	residents._glance(person, Vector3.RIGHT, .08, 1.)
+	check(eyes.get_blend_shape_value(0) > .98, label + " failed blink")
+	check(eyes.get_blend_shape_value(3) < .01, label + " gaze through eyelid")
 	if id == "alden":
 		var whiskers := _whiskers(body.get_node("Cowl"))
 		if role in ["Courier", "Weaver", "Warden"]:
@@ -100,6 +110,16 @@ func _flight(id: String) -> void:
 
 
 func _run() -> void:
+	for role in WARDROBE.CUTS:
+		var identities := {}
+		for i in 24:
+			var key := "%s:%d" % [role, i]
+			var identity := WARDROBE._portrait(role, absi(key.hash()))
+			identities[identity] = true
+			check(
+				identity == WARDROBE._portrait(role, absi(key.hash())), role + " changed on revisit"
+			)
+		check(identities.size() > 16, role + " repeated portraits")
 	root.add_child(residents)
 	for id in ["alden", "brin", "mira", "kest", "oren", "rook", "fenn", "vara", "sol"]:
 		_flight(id)
