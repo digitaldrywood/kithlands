@@ -21,6 +21,7 @@ import facial_motion as motion
 import forge_heroes as kit
 import physiognomy as anatomy
 import likeness
+import kin_detail
 from forge_heroes import (
     brass,
     deep,
@@ -448,6 +449,11 @@ def pinna(h, s, y0, k):
     def pt(x, y, z):
         if k.name == "sol":
             x, y, z = x * 1.10, y * 0.86 + 6, z - 8
+        elif k.name == "vara":
+            high = max(x - 101, 0)
+            y += 0.28 * high
+            x -= 0.13 * high
+            z -= 0.23 * high
         return V((x * s * 0.001, y0 + y * 0.001, z * 0.001))
 
     shade = "a26457" if k.name == "mira" else "786589"
@@ -522,9 +528,10 @@ def sculpt(root):
     nose = 0.74 if k.elf else 0.55 if beast else 1.18 if big else 0.9
 
     def width(v):
-        return k.dx * (
-            1 + (0.21 if big else -0.095) * exp(-(((v - 0.042) / 0.042) ** 2))
+        jaw = {"mira": -0.17, "vara": -0.06, "sol": 0.27}.get(
+            k.name, 0.21 if big else -0.095
         )
+        return k.dx * (1 + jaw * exp(-(((v - 0.042) / 0.042) ** 2)))
 
     def shape(u, v, z):
         return (
@@ -554,9 +561,10 @@ def sculpt(root):
     first = motion.mark(h)
     h.loft(k.skin, rows, 52 if beast else 64, form)
     anatomy.complexions(h, first, y0, k.dx, k.dy, k.name in ("mira", "brin"))
-    if k.name == "fenn":
+    if not beast:
         likeness.undertone(h, first, y0, k.name, k.dx, k.dy)
-    anatomy.neck(h, k.skin, y0, k.dx, k.dz)
+    neck = {"sol": 1.16, "brin": 1.09, "kest": 1.07, "oren": 1.11}.get(k.name, 1.0)
+    anatomy.neck(h, k.skin, y0, k.dx * neck, k.dz * neck)
     for s in [-1, 1]:
         if beast:
             continue
@@ -568,11 +576,13 @@ def sculpt(root):
             likeness.orbit(h, point, s, k.name)
         if k.elf:
             pinna(h, s, y0, k)
-        elif not beast:
+        elif k.name != "sol":
             h.ball(k.skin, 0.092 * s * k.dx, y0 + 0.106, 0, 0.02, 0.038, 0.019, 10)
             h.ball(gold, 0.098 * s * k.dx, y0 + 0.074, 0.012, 0.008, 0.008, 0.007, 8)
     if not beast:
         anatomy.mouth(h, point, k.name)
+    if k.name in ("mira", "vara", "brin", "sol"):
+        kin_detail.features(h, point)
     if k.name == "kest":
         beak(h, point)
     elif k.name == "oren":
@@ -800,7 +810,10 @@ def elf(h, point):
             a = s * (0.16 + 0.2 * i)
             b = V((0.101 * sin(a), y + 0.171 + 0.022 * abs(a), 0.118 * cos(a)))
             tip = b + V((s * (0.021 + 0.009 * i), 0.046 + 0.023 * cos(i), -0.014))
-            h.petal(b, tip, 0.013, k.gem if snow else k.trim, silver if snow else gold)
+            if snow:
+                kin_detail.frost(h, b, s, i)
+            else:
+                h.petal(b, tip, 0.013, k.trim, gold)
     if not snow:
         # Sweep a full underlayer from the part down to a soft scalloped hem.
         # The lateral braids stay clear of the neck when the shoulders turn.
@@ -853,7 +866,10 @@ def elf(h, point):
         ],
         0.004,
     )
-    h.jewel(0, y + 0.16, 0.12, 0.012, k.gem)
+    if snow:
+        kin_detail.moon(h)
+    else:
+        h.jewel(0, y + 0.16, 0.12, 0.012, k.gem)
 
 
 def braids(h, point):
@@ -991,10 +1007,10 @@ def braids(h, point):
             h.sweep(
                 k.hair if j % 2 else k.strand,
                 [
-                    point(s * (0.0015 + j * 0.0012), 0.067 + j * 0.0014, 0.004),
+                    point(s * (0.0015 + j * 0.0012), 0.062 + j * 0.001, 0.004),
                     (
                         (0.022 + 0.002 * j) * s,
-                        y + 0.072 + 0.002 * j,
+                        y + 0.065 + 0.0017 * j,
                         0.143 + 0.004 * sin(j),
                     ),
                     (
@@ -1040,7 +1056,7 @@ def braids(h, point):
             [
                 (
                     x - 0.008,
-                    y + 0.167 + 0.007 * sin(i * 0.71) + 0.004 * sin(2.48 * i),
+                    y + 0.183 + 0.009 * sin(i * 0.71) + 0.004 * sin(2.48 * i),
                     0.121 - 0.00055 * i * i,
                 ),
                 (x * 0.96 - 0.012 + 0.004 * cos(i), y + 0.221 + 0.006 * sin(i), 0.115),
@@ -1054,6 +1070,7 @@ def braids(h, point):
             ],
             [0.002, 0.015, 0.016, 0.015, 0.0007],
         )
+    kin_detail.whiskers(h)
     for s in [-1, 0, 1]:
         height = 0.164 - 0.041 * abs(s)
         for j in range(3):
@@ -1083,7 +1100,6 @@ def braids(h, point):
             12,
         )
         h.ball(k.gem, 0.058 * s, y - height - 0.008, 0.233, 0.008, 0.009, 0.006, 7)
-    h.ball(k.skin, 0, y + 0.097, 0.138, 0.019, 0.012, 0.011, 16)
 
 
 def ogre(h, point):
@@ -1131,7 +1147,7 @@ def ogre(h, point):
                 (s * 0.034, y + 0.036, 0.13),
                 (s * 0.042, y + 0.05, 0.153),
                 (s * 0.051, y + 0.084, 0.169),
-                (s * 0.056, y + 0.116, 0.157),
+                (s * 0.059, y + 0.121, 0.152),
             ],
             [0.015, 0.013, 0.009, 0.0004],
             9,
@@ -1140,17 +1156,7 @@ def ogre(h, point):
             gold, [(s * 0.041, y + 0.05, 0.153), (s * 0.044, y + 0.058, 0.158)], 0.014
         )
         pinna(h, s, y, k)
-        h.sweep(
-            "332131",
-            [
-                (s * 0.079, y + 0.202, -0.003),
-                (s * 0.135, y + 0.211, 0.009),
-                (s * 0.178, y + 0.241, 0.027),
-                (s * 0.199, y + 0.315, -0.004),
-            ],
-            [0.044, 0.038, 0.023, 0.001],
-            10,
-        )
+        kin_detail.horn(h, s)
         h.thread(
             brass,
             [(s * 0.129, y + 0.211, 0.007), (s * 0.151, y + 0.221, 0.016)],
@@ -1282,7 +1288,7 @@ def beak(h, point):
         r, g, b, a = h.colors[i]
         h.colors[i] = r * shade, g * shade, b * shade, a
     for s in [-1, 1]:
-        h.ball(ink, s * 0.028, y + 0.093, 0.167, 0.0045, 0.0027, 0.004)
+        kin_detail.cere(h, s)
         # Soft orbital feathers overlap the edge of the globe. Keep the
         # rooted fringe outside of the animated lid and pupil ranges.
         for upper in (False, True):
@@ -1314,7 +1320,7 @@ def beak(h, point):
                 )
         eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.0255, 0.02, 16)
-        h.ball("945423", s * 0.056, y + 0.129, 0.103, 0.023, 0.019, 0.021, 18)
+        h.ball("bc6e23", s * 0.056, y + 0.129, 0.103, 0.023, 0.019, 0.021, 18)
         pupil = motion.mark(h)
         h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.0139, 0.0135, 0.009, 16)
         h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0024, 0.0024, 0.0024, 7)
@@ -1515,6 +1521,7 @@ def merfolk(h, point):
 def grove(h, point):
     k = h.k
     y = k.head
+    start = motion.mark(h)
     # Buttress roots meet the trunk at different heights behind the temples.
     for i in range(-7, 8):
         a = i * 0.165
@@ -1564,7 +1571,7 @@ def grove(h, point):
         eye = motion.mark(h)
         h.ball("c3a659", s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
         pupil = motion.mark(h)
-        h.ball("935129", s * 0.053, y + 0.15, 0.165, 0.012, 0.011, 0.005, 12)
+        h.ball("637429", s * 0.053, y + 0.15, 0.165, 0.012, 0.011, 0.005, 12)
         h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0081, 0.0088, 0.004, 12)
         h.ball(ivory, s * 0.053 - 0.003, y + 0.155, 0.171, 0.002, 0.002, 0.0015, 6)
         # The bark follows the hollow as a lid, not a separate painted disc.
@@ -1682,6 +1689,7 @@ def grove(h, point):
         ],
         [0.002, 0.008, 0.005, 0.008, 0.002],
     )
+    kin_detail.heartwood(h, start)
     h.jewel(0, y + 0.228, 0.159, 0.026, k.gem)
 
 

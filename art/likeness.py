@@ -14,6 +14,46 @@ def depth(kind, x, y):
     def mass(a, b, r, s):
         return exp(-(((u - a) / r) ** 2) - ((y - b) / s) ** 2)
 
+    if kind == "mira":
+        # Softer nasal root, small upturned tip, gently rounded midface.
+        return (
+            -0.0034 * mass(0, 0.112, 0.013, 0.022)
+            + 0.0037 * mass(0, 0.094, 0.011, 0.009)
+            + 0.0058 * mass(0.039, 0.081, 0.023, 0.024)
+            + 0.003 * mass(0.015, 0.055, 0.025, 0.011)
+            - 0.0044 * mass(0.003, 0.018, 0.027, 0.014)
+            - 0.002 * mass(0.044, 0.132, 0.031, 0.013)
+        )
+    if kind == "vara":
+        # High narrow vault and hooked nose, long hollow below the zygoma.
+        return (
+            0.0072 * mass(0, 0.111, 0.012, 0.027)
+            + 0.0045 * mass(0.001, 0.084, 0.009, 0.012)
+            + 0.006 * mass(0.054, 0.098, 0.025, 0.015)
+            - 0.0052 * mass(0.049, 0.067, 0.022, 0.019)
+            + 0.0031 * mass(0.021, 0.141, 0.023, 0.012)
+            + 0.0033 * mass(0.009, 0.026, 0.023, 0.017)
+        )
+    if kind == "brin":
+        # Strong bulb and flared alae, weathered cheekbones, close-set brow.
+        return (
+            0.009 * mass(0.006, 0.092, 0.017, 0.014)
+            + 0.008 * mass(0.019, 0.085, 0.012, 0.009)
+            + 0.0051 * mass(0.041, 0.137, 0.027, 0.016)
+            + 0.0042 * mass(0.042, 0.092, 0.023, 0.014)
+            - 0.003 * mass(0.031, 0.106, 0.02, 0.004)
+            - 0.003 * mass(0.053, 0.069, 0.019, 0.012)
+        )
+    if kind == "sol":
+        # A broad flat nasal bridge and an underbite between the two tusks.
+        return (
+            -0.014 * mass(0, 0.099, 0.013, 0.029)
+            + 0.0102 * mass(0.019, 0.089, 0.012, 0.012)
+            + 0.0074 * mass(0.033, 0.14, 0.03, 0.014)
+            + 0.007 * mass(0.043, 0.041, 0.024, 0.023)
+            + 0.006 * mass(0, 0.029, 0.034, 0.017)
+            - 0.004 * mass(0.039, 0.068, 0.021, 0.013)
+        )
     if kind == "rook":
         # Deep orbital ledge, wide alae, heavy mouth and square mental pad.
         return (
@@ -80,6 +120,26 @@ def undertone(h, first, floor, kind, dx=1.0, dy=1.0):
             r *= facet + 0.87 * high + 0.44 * brow + 0.84 * lip
             g *= facet + 0.29 * brow + 0.34 * high - 0.26 * side
             b *= facet + 0.36 * brow + 0.22 * high - 0.21 * side
+        elif kind == "mira":
+            flower = high + 0.53 * wash(0.018, 0.088, 0.021, 0.012)
+            r *= 1 + 0.075 * flower + 0.066 * brow
+            g *= 1 - 0.16 * flower - 0.14 * rim
+            b *= 1 - 0.1 * flower + 0.14 * side
+        elif kind == "vara":
+            moon = wash(0.054, 0.107, 0.03, 0.01)
+            r *= 1 + 0.23 * moon - 0.31 * side
+            g *= 1 + 0.05 * high - 0.22 * side - 0.14 * rim
+            b *= 1 + 0.13 * high + 0.09 * brow - 0.08 * side
+        elif kind == "brin":
+            weather = high + 0.94 * wash(0.014, 0.094, 0.022, 0.014)
+            r *= 1 + 0.072 * weather
+            g *= 1 - 0.14 * weather - 0.22 * rim
+            b *= 1 - 0.11 * weather + 0.21 * side
+        elif kind == "sol":
+            chin = wash(0.027, 0.037, 0.041, 0.025)
+            r *= 1 + 0.36 * high + 0.22 * brow - 0.18 * side - 0.22 * chin
+            g *= 1 - 0.13 * high - 0.24 * side - 0.15 * chin
+            b *= 1 - 0.14 * high - 0.21 * side
         else:
             beard = wash(0.068, 0.046, 0.027, 0.027) + 0.41 * wash(
                 0.031, 0.047, 0.023, 0.018

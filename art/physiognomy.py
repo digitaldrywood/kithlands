@@ -121,13 +121,14 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "brin": 0.0024,
     }.get(kind, 0.0018)
     opening = 0.00598 if light else 0.00512 if big else 0.00555
-    featured = kind in ("alden", "rook", "fenn")
-    if featured:
-        opening += 0.00073
+    opening += {"mira": 0.0012, "vara": 0.00091, "brin": 0.0012, "sol": 0.0014}.get(
+        kind, 0.00073
+    )
     start = 0.0178 if not big else 0.0163
     span = 0.0326 if light else 0.0317
-    if featured:
-        span += 0.0016
+    span += {"mira": 0.0026, "vara": 0.002, "brin": 0.0011, "sol": 0.003}.get(
+        kind, 0.0016
+    )
     center = start + span * 0.512
 
     def base(t):
@@ -239,8 +240,13 @@ def eyes(h, point, side, kind, skin, brow, iris):
                     if fire
                     else ("93867d" if j < 2 and i not in (1, 2, 15, 16) else "69534f")
                 )
-                if featured and not fire and tone == "93867d":
-                    tone = "b3a79c" if kind == "alden" else "98b9ae"
+                if not fire and tone == "93867d":
+                    tone = {
+                        "fenn": "98b9ae",
+                        "mira": "c3b3a3",
+                        "vara": "b9b7cf",
+                        "sol": "a99b95",
+                    }.get(kind, "b3a79c")
                 h.face(tone, *(face if s > 0 else reversed(face)))
         previous = ring
     h.thread(
@@ -315,7 +321,15 @@ def eyes(h, point, side, kind, skin, brow, iris):
     rnd = Random(192 + s)
 
     def growth(t):
-        rise = {"alden": 0.0025, "rook": 0.005, "fenn": 0.004}.get(kind, 0.001)
+        rise = {
+            "alden": 0.0025,
+            "rook": 0.005,
+            "fenn": 0.004,
+            "mira": 0.003,
+            "vara": 0.0058,
+            "brin": -0.001,
+            "sol": 0.006,
+        }.get(kind, 0.001)
         return 0.1358 + 0.0062 * sin(pi * t) + rise * t
 
     strip = []
@@ -390,7 +404,14 @@ def mouth(h, point, kind):
     }[kind]
     first = motion.mark(h)
     width = 0.031 if kind in ("sol", "alden", "brin") else 0.0274
-    width += {"alden": 0.001, "rook": 0.005, "fenn": 0.0028}.get(kind, 0.0)
+    width += {
+        "alden": 0.001,
+        "rook": 0.005,
+        "fenn": 0.0028,
+        "mira": 0.0026,
+        "vara": 0.0038,
+        "sol": 0.0047,
+    }.get(kind, 0.0)
     arc = {"alden": 0.0022, "mira": 0.0029, "sol": -0.0028, "brin": -0.0013}.get(
         kind, 0.0007
     )

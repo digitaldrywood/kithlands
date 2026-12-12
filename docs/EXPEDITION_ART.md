@@ -166,8 +166,10 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
 
 ## Character and settlement detail
 
-- `art/likeness.py` supplies profile offsets and local details for Alden, Fenn
-  and Rook. Apply each offset to both the skin and feature placement. Rebuild
+- `art/likeness.py` supplies profile offsets for the nine founders. Apply
+  each offset to both the skin and feature placement. Add lineage details
+  such as horn rings, bark ridges and bill seams in `art/kin_detail.py`
+  on the static head, clear of the animated eyes and brows. Rebuild
   all kin for the final comparison so Blender assigns stable mesh names.
   Compare `art/expression_studies.gd` renders under matching lights, then
   inspect the creator at full zoom. Fenn's swim cycle and custom builds
