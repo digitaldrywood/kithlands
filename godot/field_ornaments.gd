@@ -20,7 +20,9 @@ static func level_tier(item: Dictionary) -> int:
 	return 2 if level >= 8 else 1 if level >= 4 else 0
 
 
-func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: Color) -> ArrayMesh:
+func build(
+	section: String, item: Dictionary, rarity: int, tint: Color, accent: Color, profile := ""
+) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	quality = rarity
 	tier = level_tier(item)
@@ -51,7 +53,7 @@ func build(section: String, item: Dictionary, rarity: int, tint: Color, accent: 
 	enchanted = not str(item.get("enchant", "")).is_empty()
 	match section:
 		"head":
-			_coronet(item.role)
+			_coronet(item.role, profile)
 		"shoulders":
 			_shoulder()
 		"cloak":

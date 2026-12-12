@@ -20,6 +20,7 @@ var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
 var _left: MeshInstance3D
 var _head: MeshInstance3D
+var _wearer := ""
 var _coat: Vector3
 
 
@@ -35,9 +36,13 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 	var head: MeshInstance3D = root.get_node("Cowl")
 	_head = head
 	var kind := root.get_parent().scene_file_path.get_file().get_basename()
+	_wearer = kind
 	var fit: Vector3 = HEAD.FIT.get(kind, HEAD.FIT.hero)
 	var brow := _mount(head, "head", Vector3(fit.y / .12, minf(1.29, fit.y / .12), fit.z / .12))
 	brow.position = Vector3.UP * (fit.x + (.019 if kind == "brin" else 0.))
+	if kind == "oren":
+		# The antler span is wider than the skull below it.
+		brow.scale *= Vector3(.84, .94, .86)
 	_mount(root, "neck", _coat)
 	_mount(root, "body", _coat)
 	_mount(root, "waist", _coat)
@@ -166,8 +171,10 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 		):
 			continue
 		var rarity := maxi(0, tints.keys().find(item.rarity))
+		var profile := _wearer if anchor.part == "head" else ""
 		var key := [
 			anchor.part,
+			profile,
 			role,
 			item.get("form", ""),
 			item.get("set_name", ""),
@@ -182,7 +189,12 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			if _library.size() >= LIMIT:
 				_library.erase(_library.keys()[0])
 			_library[key] = SMITH.new().build(
-				anchor.part, item, rarity, Color(tints.get(item.rarity, tints.common)), accent
+				anchor.part,
+				item,
+				rarity,
+				Color(tints.get(item.rarity, tints.common)),
+				accent,
+				profile
 			)
 		pin.mesh = _library[key]
 		pin.visible = true

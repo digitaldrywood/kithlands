@@ -308,7 +308,7 @@ func _process(dt: float) -> void:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-17 * dt))
 		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
 			# Keep a small moving accessory in frame as the player turns.
-			var center := _tracking.to_global(_tracking.mesh.get_aabb().get_center())
+			var center := STAGE.inspection_center(_tracking, actor.kind)
 			var goal := center + Vector3(0, 1.22, 7)
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
 
@@ -321,7 +321,9 @@ func _zoom() -> void:
 func _frame() -> void:
 	var h: float = {"sol": 3.72, "brin": 2.81, "oren": 3.57, "fenn": 2.93}.get(who, 3.19)
 	camera.size = h * (.52 if closeup else .94)
-	var y := h * (.43 if closeup else .295)
+	var y := h * (.43 if closeup else .28)
+	if not closeup and who == "brin" and current.get("starter_prop") == "Stonecut":
+		camera.size += .33
 	_tracking = null
 	if actor:
 		actor.attire.relics.inspect_hands = (
@@ -336,7 +338,11 @@ func _frame() -> void:
 				focus.y += .18
 		camera.size = focus.x * actor.rig.scale.y
 		y = focus.y * actor.rig.scale.y
-		if slot in ["ring_1", "ring_2", "charm", "off_hand", "main_hand"]:
+		if slot == "head":
+			_tracking = actor.rig.find_child("Cowl", true, false)
+			camera.size = STAGE.portrait_span(actor.kind) * actor.rig.scale.y
+			y = STAGE.inspection_center(_tracking, actor.kind).y
+		elif slot in ["ring_1", "ring_2", "charm", "off_hand", "main_hand"]:
 			for pin in actor.attire.relics.harness._anchors:
 				if pin.slot == slot:
 					_tracking = pin.node

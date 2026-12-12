@@ -1,8 +1,22 @@
 extends RefCounted
 ## Matching lit turntables in the armory and founder preview.
 
-
 static var studio: Sky
+
+
+# Headgear shares the cowl's local coordinates. Track its actual pivot,
+# including swim and idle motion, even when the head slot is empty.
+static func inspection_center(part: MeshInstance3D, kind: String) -> Vector3:
+	if part.name != &"Cowl":
+		return part.to_global(part.mesh.get_aabb().get_center())
+	var fit: Vector3 = preload("res://headwear.gd").FIT[kind]
+	var offset := .029 if kind == "oren" else -.05
+	return part.to_global(Vector3(0., fit.x + offset, fit.z * .32))
+
+
+static func portrait_span(kind: String) -> float:
+	# Include the full branching antlers and keep room to rotate the braids.
+	return {"oren": 1.08, "fenn": .82, "mira": .85, "brin": .86, "sol": .87}.get(kind, .79)
 
 
 static func _reflections() -> Sky:

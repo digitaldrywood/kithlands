@@ -212,18 +212,42 @@ func _coat(material: String) -> void:
 				_wand(pin - Z * .006, pin + Z * .006, .006, trim)
 
 
-func _coronet(role: String) -> void:
+func _coronet(role: String, profile: String) -> void:
 	var helm := role == "Tank"
 	var cap := role == "DPS" and metallic == 0. and not woven
 	var hood := (role == "DPS" and not cap) or (role == "Healer" and not woven)
+	var vent := profile in ["kest", "rook", "oren", "fenn", "sol"]
 	var band := _section(Vector3.ZERO, X * .14, Z * .151)
 	var rim := _section(UP * .054, X * .145, Z * .159)
 	for i in band.size():
 		var a := TAU * i / band.size()
 		band[i].y += .023 * absf(sin(a))
 		rim[i].y += (.071 if plated else .038) * pow(maxf(cos(a), 0.), 6.)
+		if vent:
+			# Roll the band down above the temples to clear the fin and
+			# horn roots. A crest passes through the open centre.
+			var side := pow(absf(sin(a)), 4.)
+			rim[i].y -= side * .016
+			band[i].y -= side * .014
+			if profile in ["kest", "fenn", "rook", "sol"]:
+				rim[i].z += .092 * pow(maxf(-cos(a), 0.), 3.)
+				band[i].z += .06 * pow(maxf(-cos(a), 0.), 3.)
+			if profile in ["sol", "oren"]:
+				rim[i].y -= side * .024
+				band[i].y -= side * .016
 	_join(band, rim, shell, metallic)
-	if helm or cap or hood:
+	# Rolled lining closes the underside of the band against the brow.
+	var liner := PackedVector3Array()
+	for v in band:
+		liner.append(v * Vector3(.68, .9, .69) + UP * .004)
+	_join(liner, band, HIDE.darkened(.28))
+	if vent:
+		var fold := PackedVector3Array()
+		for v in rim:
+			fold.append(v * Vector3(.92, .93, .92))
+		_join(rim, fold, HIDE)
+		_join(fold, liner, shell.darkened(.37))
+	elif helm or cap or hood:
 		var crown := rim
 		var face := shell if helm else dye.darkened(.1)
 		for j in range(1, 7):
@@ -236,6 +260,8 @@ func _coronet(role: String) -> void:
 			_join(crown, top, face, metallic)
 			if helm:
 				_wand(crown[0], top[0], .009, trim)
+			for seam in [3, 6, 12, 15]:
+				_wand(crown[seam], top[seam], .0024, trim if helm else HIDE)
 			crown = top
 	if cap:
 		for j in range(-4, 4):
@@ -246,26 +272,25 @@ func _coronet(role: String) -> void:
 			_quad(band[p], a, b, band[q], shell)
 			_wand(a, b, .004, trim)
 	if hood:
-		for i in range(3, 15):
-			var a := band[i]
-			var b := band[i + 1]
-			var left := a * 1.37 - UP * .219
-			var right := b * 1.37 - UP * .219
-			_quad(a, left, right, b, dye.darkened(.11))
-			_wand(left, right, .006, trim)
+		_cowl_lining(band, profile)
 
 	for i in rim.size():
 		_wand(band[i - 1], band[i], .006, trim)
 		_wand(rim[i - 1], rim[i], .005, trim)
 	for s: float in [-1., 1.]:
 		var root := Vector3(.122 * s, .027, .08)
+		if profile in ["sol", "oren", "rook"]:
+			root += Vector3(-.02 * s, 0., .026)
 		if helm:
-			var plate := _section(root, Z * .056, X * .02)
-			_join(_section(root - UP * .098, Z * .023, X * .012), plate, shell, .24)
+			_cheek(s, profile, root)
 		# Comb, folded leaves or fan sewn into the temple seam.
 		if not rank or (cap and s < 0.):
 			continue
-		if family in ["Weirguard", "Crag"]:
+		if profile in ["sol", "oren", "rook"]:
+			var mount := root + Vector3(.009 * s, .015, -.006)
+			_gem(mount, X * .014, UP * .023, Z * .013, trim)
+			_gem(mount + Z * .012, X * .008, UP * .014, Z * .006, stone)
+		elif family in ["Weirguard", "Crag"]:
 			for j in range(rank):
 				var ear := Vector3(s * (.136 + .002 * j), .041 + j * .013, .062 - j * .042)
 				var sweep := Vector3(s * .018, .071 + j * .015, -.054)
@@ -282,7 +307,7 @@ func _coronet(role: String) -> void:
 				var base := root - Z * j * .023
 				var tint := trim if j % 2 else dye.lightened(.08)
 				_gem(base + up * .46, Vector3(.019 * s, 0, .008), up * .56, Z * .018, tint, .2)
-	if plated and rank >= 2:
+	if plated and rank >= 2 and not vent:
 		# Ridged metal comb tracking the sagittal arc of the helm.
 		for j in range(1, 12):
 			var a := (j - 1) * PI / 12.
@@ -303,6 +328,65 @@ func _coronet(role: String) -> void:
 	if quality >= 2:
 		_brow(band, rim, helm, cap)
 	_emblem(Vector3(0, .047, .16), .026)
+
+
+# Cut away the sides of the hood for the ears and flared gills. Narrow
+# folds below the temple open into a stitched mantle low on the nape.
+func _cowl_lining(band: PackedVector3Array, profile: String) -> void:
+	var start := 6 if profile in ["fenn", "oren", "kest", "sol", "mira", "vara"] else 4
+	var drop := .278 if profile == "rook" else .209 if profile == "oren" else .234
+	var prior := PackedVector3Array()
+	for col in range(start, 19 - start):
+		var edge := absf(col - 9.) / (9. - start)
+		var column := PackedVector3Array([band[col]])
+		for j in range(1, 6):
+			var t := j * .2
+			var gather := sin(PI * t)
+			var point := band[col]
+			point.z -= t * (.027 + .021 * edge) + .035 * gather
+			point.x *= 1. + t * .14 - gather * .26
+			point.y -= drop * t * (1. - .12 * edge) + .008 * t * sin(col * 1.6)
+			point.z += (.009 + .008 * t) * cos(col * 3.) * gather
+			column.append(point)
+			if edge > .99:
+				_wand(column[j - 1], point, .005, trim)
+			if prior:
+				_quad(
+					prior[j - 1],
+					column[j - 1],
+					point,
+					prior[j],
+					dye.darkened(.18 if col % 2 else .11)
+				)
+		if prior:
+			_wand(prior[-1], column[-1], .006, trim)
+			_wand(prior[-1] + UP * .014, column[-1] + UP * .014, .002, shell)
+		prior = column
+
+
+# A rolled plate around the ear, hinged at the brow. The upper and lower
+# curves differ so the rim follows the jaw without crossing the eye.
+func _cheek(side: float, profile: String, hinge: Vector3) -> void:
+	var short := profile in ["oren", "sol"]
+	var length := .071 if short else .098 if profile == "brin" else .119
+	var previous := PackedVector3Array()
+	for i in 5:
+		var t := i * .25
+		var span := .049 - .029 * t * t
+		var center := (
+			hinge
+			+ Vector3(side * (.007 - .025 * t + .006 * sin(PI * t)), -length * t, -.038 + .022 * t)
+		)
+		var ring := _section(center, Z * span, X * .011)
+		if previous:
+			_join(previous, ring, shell, metallic)
+			for k in [0, 9]:
+				_wand(previous[k], ring[k], .0036, trim)
+		previous = ring
+		if i in [0, 3]:
+			var stud := center + X * .011 * side
+			_gem(stud, Z * .011, UP * .011, X * side * .006, trim)
+	_wand(previous[0], previous[9], .0055, trim)
 
 
 func _shoulder() -> void:

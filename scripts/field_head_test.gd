@@ -1,0 +1,128 @@
+extends SceneTree
+## godot --headless --path godot --script "$PWD/scripts/field_head_test.gd"
+## Actual fitting-room actors, starter props and catalog head pieces.
+const ROOM := preload("res://equipment.gd")
+const FIT := preload("res://headwear.gd").FIT
+var failed := false
+var count := 0
+var lowest := 1.
+var highest := 0.
+var extent := 0.
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, why: String) -> void:
+	if not ok:
+		push_error(why)
+		failed = true
+
+
+func _run() -> void:
+	var shared := ProjectSettings.globalize_path("res://../shared/")
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared + "field_roster.json")
+	)
+	var gear: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(shared + "field_economy.json")
+	)
+	var classes := {}
+	for h in roster:
+		classes[h.trait] = h
+	var room := ROOM.new()
+	root.add_child(room)
+	for hero in roster:
+		room.who = hero.id
+		room.slot = "head"
+		room.current = hero
+		room._spawn()
+		for path in hero.paths:
+			var card: Dictionary = classes[path].duplicate()
+			card.starter_armor = card.get("starter_armor", card.armor_type)
+			room.current = card
+			for item in gear.equipment:
+				if (
+					item.slot == "head"
+					and item.role == card.role
+					and item.armor_type == card.starter_armor
+				):
+					var piece: Dictionary = item.duplicate()
+					piece.merge({"rarity": "legendary", "level": 11, "equipped": true}, true)
+					_inspect(room, card, piece)
+					break
+		await process_frame
+	print(
+		(
+			"Fittings %d, brow height from top %.3f..%.3f, largest half-span %.3f"
+			% [count, lowest, highest, extent]
+		)
+	)
+	_check(count == 27, "Missing fittings")
+	quit(1 if failed else 0)
+
+
+func _inspect(room: Control, card: Dictionary, piece: Dictionary) -> void:
+	var a: Node3D = room.actor
+	a.attire.refresh([piece], card.role, card.title, card)
+	var head := a.rig.find_child("Cowl", true, false) as MeshInstance3D
+	var hat := head.get_node("FittedHead") as MeshInstance3D
+	var label: String = room.who + "/" + card.title
+	_check(hat.visible and hat.mesh != null, label + " missing headgear")
+	var faces := hat.mesh.get_faces()
+	for side: float in [-1., 1.]:
+		var eye := Vector3(.047 * side, -.035, .082)
+		_check(_clear(faces, eye, eye + Vector3.BACK * .2), label + " blocks eye")
+	if a.kind in ["kest", "rook", "oren", "sol", "fenn"]:
+		_check(_clear(faces, Vector3.ZERO, Vector3.UP * .38), label + " sealed crest")
+	a.bones._time = .5
+	room.turn = 0.
+	a.rotation.y = 0.
+	room.closeup = true
+	room._frame()
+	for j in 64:
+		a._process(1. / 60.)
+		room._process(1. / 60.)
+	var fit: Vector3 = FIT[a.kind]
+	var brow := head.to_global(Vector3(0., fit.x, fit.z))
+	var height: float = room.camera.unproject_position(brow).y / room.figures.size.y
+	lowest = minf(lowest, height)
+	highest = maxf(highest, height)
+	_check(height > .33 and height < .64, label + " misplaced brow " + str(height))
+	_span(room, head, label)
+	_span(room, hat, label)
+	room.closeup = false
+	room._frame()
+	for node in a.rig.find_children("*", "MeshInstance3D", true, false):
+		if node.is_visible_in_tree() and node.mesh:
+			_span(room, node, label)
+	count += 1
+
+
+func _clear(faces: PackedVector3Array, start: Vector3, end: Vector3) -> bool:
+	for i in range(0, faces.size(), 3):
+		if (
+			Geometry3D.segment_intersects_triangle(start, end, faces[i], faces[i + 1], faces[i + 2])
+			!= null
+		):
+			return false
+	return true
+
+
+# The largest projection during a complete yaw is the distance from
+# the turntable axis. Account for camera pitch on the vertical edge.
+func _span(room: Control, node: MeshInstance3D, label: String) -> void:
+	var camera: Camera3D = room.camera
+	var pivot := camera.global_position - Vector3(0., 1.22, 7.)
+	var limit := 0.
+	for j in node.mesh.get_surface_count():
+		var pts: PackedVector3Array = (
+			node.global_transform * node.mesh.surface_get_arrays(j)[Mesh.ARRAY_VERTEX]
+		)
+		for p in pts:
+			var r := Vector2(p.x - pivot.x, p.z - pivot.z).length()
+			var y := absf(pivot.y - p.y) * camera.basis.y.y + r * absf(camera.basis.y.z)
+			limit = maxf(limit, maxf(y, r) / camera.size)
+	extent = maxf(extent, limit)
+	_check(limit < .493, "%s %s crop %.3f" % [label, node.name, limit])
