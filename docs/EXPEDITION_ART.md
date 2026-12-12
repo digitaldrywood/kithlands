@@ -38,7 +38,7 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin nocturnes reliquary relics camp region_origins; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary relics camp region_origins; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
@@ -67,10 +67,11 @@ details up close. Compare the forge fissures, light on the seafloor, shaded
 groves, crop beds, stalls, banners and local architecture. Decorative scenery
 adds no new collision rules.
 
-Cloth, leather, mail and plate layer over the base outfit. Inspect the panels
-during a stride, shoulder clearance and how the carried item stows during
-gathering. The 13 equipment designs share ten visual types across armor,
-main hand and belt charms. Six enemy families supply the underlying models.
+Cloth, leather, mail and plate replace the torso and upper sleeves at the
+existing skeleton pivots. Inspect the pleated robe during a stride, shoulder
+clearance and how the carried item stows during gathering. Check the ankle
+boots when entering and leaving a robe. The current 17 equipment designs span
+body, wrists, main hand and belt charms. Six enemy families supply the underlying models.
 The nine named contract variants use pigments and markings supplied by the
 server from `shared/field_contracts.json`.
 
@@ -92,8 +93,11 @@ Each career in `shared/field_roster.json` names a starter prop from
 `art/relics.py`. Creation and field play use the same class appearance.
 These are cosmetic defaults with no sale value or stat bonus. Equipped
 inventory replaces each corresponding slot. Main-hand loot still uses the
-three role models. Verify Kest switching from Pine Hunter to Frostblade,
-then entering the High Pines. Check level one on both screens and the
+three role models. The initial material defaults to the proficiency ceiling
+unless a class supplies `starter_armor`. Pine Hunters start in leather and
+can equip earned mail. At creation compare Alden as Mill Warden, Pine Hunter
+and Springkeeper, then switch back to Warden and enter the world. Check the
+headpiece on the live figure after a reload. HUD portraits stay static. Check level one on both screens and the
 separate ancestry unlock caption.
 
 The expedition launcher precompresses the web engine and pack using gzip.
@@ -112,3 +116,12 @@ splitting [resource packs](https://docs.godotengine.org/en/stable/tutorials/expo
 The current combined homeland scene would have to be separated first.
 Compare [Basis Universal](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html)
 against the current import on color textures before changing any masks or UI.
+
+
+## Settlement residency
+
+The region builds a homeland on approach and releases its terrain, instanced
+scenery, residents, wheel references and wildlife on departure. Common mesh
+templates and the main valley stay loaded. This limits live scene growth.
+All assets still ship in the initial web pack. Verify a round trip with
+`FIELD_ORIGINS=alden,fenn,alden` and check for missing or duplicated residents.

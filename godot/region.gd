@@ -84,7 +84,6 @@ var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
 var prologues: Dictionary = {}
-
 var villagers: Array[MeshInstance3D] = []
 var harvest: Dictionary = {}
 var library: Dictionary = {}
@@ -94,13 +93,15 @@ var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
 
+var _active_land := ""
+var _landscape_root: Node3D
+var _building_land := false
+
 
 func setup(world: Dictionary, weather: Node3D) -> void:
 	add_child(residents)
 	for story in world.get("origins", []):
-		prologues[story.id] = {
-			"center": Vector2(story.x, story.z), "rooms": [], "residents": [], "built": false
-		}
+		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
 	for pack in [KIT, VAULT, ORIGINS]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
@@ -212,7 +213,7 @@ func flush() -> void:
 		instance.visibility_range_end_margin = 4
 		if kind in ["Tuft", "Pebbles", "Litter", "Fern", "Foxglove", "Daisy"]:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(instance)
+		_scenery(instance)
 	batches.clear()
 
 
@@ -297,14 +298,42 @@ func _riverbed() -> void:
 			)
 
 
-func follow(point: Vector3) -> void:
+func _scenery(node: Node3D) -> void:
+	if _building_land:
+		_landscape_root.add_child(node)
+	else:
+		add_child(node)
+
+
+# Only one homeland needs live terrain, lights, villagers and instance buffers.
+# Keep shared templates resident so repeat visits don't require another import.
+func _stream_homeland(point: Vector3) -> void:
+	var next := ""
 	if point.x < -150:
 		for id in prologues:
-			var chapter: Dictionary = prologues[id]
-			if not chapter.built and absf(chapter.center.x - point.x) < 48:
-				landscape(id, chapter)
-				chapter.built = true
-				flush()
+			if absf(prologues[id].center.x - point.x) < 48:
+				next = id
+				break
+	if _active_land == next:
+		return
+	if _active_land != "":
+		residents.unload(_active_land)
+		millwheels.clear()
+		_landscape_root.queue_free()
+		_landscape_root = null
+	_active_land = next
+	if next != "":
+		_landscape_root = Node3D.new()
+		_landscape_root.name = "Homeland_" + next
+		add_child(_landscape_root)
+		_building_land = true
+		landscape(next, prologues[next])
+		flush()
+		_building_land = false
+
+
+func follow(point: Vector3) -> void:
+	_stream_homeland(point)
 	residents.follow(point)
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
@@ -331,7 +360,7 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	item.material_override = materials.Rock
 	item.position = Vector3(x, 0, z)
 	item.visibility_range_end = 30
-	add_child(item)
+	_scenery(item)
 	return item
 
 
@@ -377,7 +406,7 @@ func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 
 	glow.distance_fade_enabled = true
 	glow.distance_fade_begin = 22
 	glow.distance_fade_length = 6
-	add_child(glow)
+	_scenery(glow)
 
 
 func settlements() -> void:
@@ -662,7 +691,7 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 	land.mesh = mesh
 	land.material_override = materials[id]
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(land)
+	_scenery(land)
 	if water:
 		var lake := MeshInstance3D.new()
 		var plane := PlaneMesh.new()
@@ -672,7 +701,7 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 		lake.mesh = plane
 		lake.material_override = materials.Lava if id == "rook" else materials.Pool
 		lake.position = Vector3(focus.x, -0.244, focus.y)
-		add_child(lake)
+		_scenery(lake)
 
 
 # Collect footprints after the road union is known. Doorways can then face

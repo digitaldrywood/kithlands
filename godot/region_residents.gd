@@ -35,7 +35,7 @@ const FABRICS := {
 	"Yellow bud": 2
 }
 var locals: Array[Dictionary] = []
-var wildlife: Array[Dictionary] = []
+var _wildlife := preload("res://plaza_fauna.gd").new()
 var _dyes: Dictionary = {}
 var _mesh_cache: Dictionary = {}
 var _shadow := ShaderMaterial.new()
@@ -43,13 +43,14 @@ var _shadow := ShaderMaterial.new()
 
 func _ready() -> void:
 	_shadow.shader = SHADOW
+	add_child(_wildlife)
 
 
 func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	var lanes: Array[Vector2] = []
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
-		_person(id, Vector3(site.x, 0, site.z - 0.41), variant, site.get("model", "Warden"))
+		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
 	for room in rooms:
 		if room.key not in ["refuge", "summit"]:
 			continue
@@ -71,8 +72,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 			lanes.append(lane)
 			_person(id, p, 2, "Courier")
 			break
-		for j in 4:
-			_fauna(id, Vector3(plaza.x - 3.64, 1.23, plaza.y - 3.15), j)
+		_wildlife.populate(id, plaza, Color(DYES[id][2]))
 
 	return lanes
 
@@ -123,10 +123,15 @@ func _person(id: String, at: Vector3, variant: int, role: String) -> void:
 	rig.add_child(contact)
 	locals.append(
 		{
+			"origin": id,
 			"rig": rig,
 			"home": at,
 			"phase": fmod(absf(at.x * 0.31 + at.z), TAU),
-			"walking": variant == 2
+			"walking": variant == 2,
+			"body": body,
+			"role": style,
+			"close": false,
+			"greeted": -100.0
 		}
 	)
 
@@ -143,19 +148,20 @@ func _decoration(body: Node3D, role: String, tint: Color) -> void:
 		for i in 12:
 			var angle := i * TAU / 12
 			var d := Vector3(cos(angle) * 0.244, 0, sin(angle) * 0.214)
-			_jewel(art, mid + d, Vector3(0.084, 0.069, 0.073), tint if i % 2 else cord)
-		_jewel(art, mid + Vector3(0, -0.113, 0.226), Vector3(0.091, 0.13, 0.051), tint)
+			_jewel(art, mid + d, Vector3(0.064, 0.033, 0.048), tint if i % 2 else cord)
+		_jewel(art, mid + Vector3(0, -0.113, 0.226), Vector3(0.052, 0.076, 0.037), tint)
 		if role in ["Courier", "Trader", "Miner"]:
-			for j in 9:
-				var t := j / 8.0
-				_jewel(
-					art,
-					Vector3(0.23 - 0.5 * t, 1.45 - 0.55 * t, 0.194),
-					Vector3(0.064, 0.088, 0.066),
-					dark
-				)
-			_jewel(art, Vector3(-0.241, 0.91, 0.151), Vector3(0.18, 0.189, 0.153), Color("ae6438"))
-			_jewel(art, Vector3(-0.241, 0.92, 0.298), Vector3(0.053, 0.062, 0.029), tint)
+			for j in 12:
+				var t := j / 12.0
+				var offset := Vector3(0.22 - 0.46 * t, 1.46 - .53 * t, .18 + .054 * sin(PI * t))
+				_block(art, offset, Vector3(.038, .036, .013), dark)
+				if j % 4 == 1:
+					_jewel(art, offset + Vector3.BACK * .018, Vector3.ONE * .012, cord)
+			var bag := Vector3(-.225, .93, .172)
+			_block(art, bag, Vector3(.135, .105, .071), dark)
+			_block(art, bag + Vector3(0, .061, .048), Vector3(.141, .058, .034), Color("985632"))
+			_block(art, bag + Vector3(0, 0, .089), Vector3(.025, .052, .011), dark)
+			_block(art, bag + Vector3(0, 0, .103), Vector3(.031, .016, .005), cord)
 		elif role in ["Weaver", "Hermit"]:
 			for j in 7:
 				var a := TAU * j / 7
@@ -172,8 +178,20 @@ func _decoration(body: Node3D, role: String, tint: Color) -> void:
 	body.add_child(pin)
 
 
+func _block(art: SurfaceTool, p: Vector3, half: Vector3, c: Color) -> void:
+	for n in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
+		var u := Vector3(n.z, n.x, n.y)
+		var v := Vector3(n.y, n.z, n.x)
+		for side in [-1, 1]:
+			var pivot: Vector3 = p + half * n * side
+			var a: Vector3 = half * u * side
+			var b := half * v
+			_face(art, c, pivot - a - b, pivot + a + b, pivot + a - b)
+			_face(art, c, pivot - a - b, pivot - a + b, pivot + a + b)
+
+
 func _face(art: SurfaceTool, c: Color, a: Vector3, b: Vector3, d: Vector3) -> void:
-	art.set_color(c)
+	art.set_color(c.srgb_to_linear())
 	art.add_vertex(a)
 	art.add_vertex(b)
 	art.add_vertex(d)
@@ -191,118 +209,103 @@ func _jewel(art: SurfaceTool, p: Vector3, s: Vector3, c: Color) -> void:
 func _bake(art: SurfaceTool) -> ArrayMesh:
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.roughness = .76
+	art.generate_normals()
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	art.set_material(paint)
 	return art.commit()
 
 
-func _fauna(id: String, home: Vector3, index: int) -> void:
-	var fish := id == "fenn"
-	var bird := id in ["alden", "kest", "sol"]
-	var key := "reef" if fish else "swift" if bird else id
-	if not _mesh_cache.has(key):
-		var art := SurfaceTool.new()
-		art.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var shade := Color(DYES[id][2])
-		if fish:
-			_jewel(art, Vector3.ZERO, Vector3(0.079, 0.13, 0.264), Color("ef9160"))
-			_jewel(art, Vector3(0, 0, 0.064), Vector3(0.081, 0.129, 0.048), Color("fff1be"))
-			_face(
-				art, shade, Vector3(0, 0, -0.17), Vector3(0, 0.13, -0.35), Vector3(0, -0.13, -0.35)
-			)
-		else:
-			_jewel(art, Vector3.ZERO, Vector3(0.043, 0.056, 0.153), Color("4a3432"))
-			for side in [-1, 1]:
-				var tip := Vector3(side * 0.27, 0.19, 0.086)
-				if bird:
-					var joint := Vector3(0.154 * side, 0.086, 0.053)
-					_face(art, Color("f6eed4"), Vector3(0, 0, -0.061), joint, Vector3(0, 0, 0.11))
-					for feather in 4:
-						_face(
-							art,
-							Color("ccbeab") if feather % 2 else Color("8c7361"),
-							joint,
-							Vector3(
-								side * (0.32 - feather * 0.03),
-								0.18 - feather * 0.029,
-								-0.086 - feather * 0.044
-							),
-							Vector3(side * 0.042, 0.027, -0.092)
-						)
-					_face(
-						art,
-						Color("776052"),
-						Vector3(0, 0, -0.041),
-						Vector3(0.087 * side, 0.02, -0.206),
-						Vector3(0, 0, -0.137)
-					)
-					continue
-				_face(art, shade, Vector3.FORWARD * 0.123, tip, Vector3.BACK * 0.09)
-				_face(
-					art,
-					shade.darkened(0.3),
-					tip,
-					Vector3(side * 0.13, 0.112, -0.153),
-					Vector3.FORWARD * 0.123
-				)
-		_mesh_cache[key] = _bake(art)
-	var creature := MeshInstance3D.new()
-	creature.mesh = _mesh_cache[key]
-	creature.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(creature)
-	if bird:
-		home.y = 2.91
-	wildlife.append(
-		{
-			"body": creature,
-			"home": home,
-			"fish": fish,
-			"phase": index * 0.76,
-			"size": 1.25 if bird else 0.93 if fish else 0.49
-		}
-	)
-
-
 func follow(point: Vector3) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
+	_wildlife.follow(point, clock)
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		var p: Vector3 = entry.home
-		rig.visible = p.distance_squared_to(point) < 450
+		var distance := p.distance_squared_to(point)
+		rig.visible = distance < 450.0
+		if distance > 36.0:
+			entry.close = false
 		if not rig.visible:
 			continue
 		var t: float = clock + entry.phase
-		var diff := point - p
-		var angle := atan2(diff.x, diff.z)
-		var moving := false
 		if entry.walking:
-			var progress := t * 0.68
-			rig.position.x = p.x + sin(progress) * 1.51
-			moving = absf(cos(progress)) > 0.25
-			angle = signf(cos(progress)) * PI / 2 if moving else 0.0
-		elif diff.length_squared() > 66:
-			angle = sin(t * 0.75) * 0.36
-		rig.rotation.y = lerp_angle(rig.rotation.y, angle, blend)
-		Pose.pose(rig, t, moving, 0.0, false)
-		if not moving:
-			var body := rig.find_child("Traveler", true, false) as Node3D
-			body.get_node("Cowl").rotation.y = sin(t * 1.76) * 0.139
-			body.get_node("GloveL/WristL").rotation.x = -0.32 + 0.1 * sin(2.27 * t)
-			body.get_node("GloveR").rotation.x = sin(t * 2.27) * 0.071
-	for entry in wildlife:
-		var creature: MeshInstance3D = entry.body
-		var p: Vector3 = entry.home
-		creature.visible = p.distance_squared_to(point) < 310
-		if not creature.visible:
+			_courier(entry, t, blend)
 			continue
-		var t: float = clock * 0.74 + entry.phase
-		creature.position = p + Vector3(sin(t) * 2.7, 0.37 * sin(2.1 * t), cos(t) * 1.79)
-		var flap := sin(t * 21)
-		creature.rotation.y = (
-			atan2(2.7 * cos(t), -1.79 * sin(t)) + (flap * 0.15 if entry.fish else 0.0)
-		)
-		creature.scale = Vector3.ONE * entry.size
-		if not entry.fish:
-			creature.scale.y *= 0.73 + 0.66 * flap
+		# One greeting on approach. Leave a dead band to avoid repeated waves.
+		if distance < 17.0 and not entry.close:
+			entry.greeted = t
+			entry.close = true
+		var diff := point - p
+		var yaw := atan2(diff.x, diff.z) if distance < 66.0 else .46 * sin(.57 * t)
+		if distance > .06:
+			rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
+		Pose.pose(rig, t, false, 0.0, false)
+		_gesture(entry, t)
+
+
+func _courier(entry: Dictionary, t: float, blend: float) -> void:
+	var rig: Node3D = entry.rig
+	var cycle := fmod(t, 11.0)
+	var returning := cycle >= 5.5
+	var local_time := fmod(cycle, 5.5)
+	var stride := clampf(local_time / 3.0, 0.0, 1.0)
+	var facing: float = -1.0 if returning else 1.0
+	# The walk phase is tied to horizontal displacement. At either end,
+	# face the shop and briefly check the dispatch bag before setting off.
+	rig.position.x = entry.home.x + facing * (stride - .5) * 3.0
+	var yaw := facing * PI * .5 if local_time < 3.0 else PI
+	rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
+	Pose.pose(
+		rig, stride * 2.0 * TAU / 10.5 if local_time < 3.0 else t, local_time < 3.0, 0.0, false
+	)
+	var body: Node3D = entry.body
+	var check := smoothstep(3.31, 3.92, local_time) * (1.0 - smoothstep(4.6, 5.28, local_time))
+	body.get_node("Cowl").rotation.y = -.35 * check
+	body.get_node("Cowl").rotation.x += .48 * check
+	body.get_node("GloveL/WristL").rotation.x -= check * .83
+	body.get_node("GloveL").rotation.z = .16 * check
+
+
+func _gesture(entry: Dictionary, t: float) -> void:
+	var body: Node3D = entry.body
+	var head: Node3D = body.get_node("Cowl")
+	var arm: Node3D = body.get_node("GloveR")
+	var wrist: Node3D = arm.get_node("WristR")
+	var elapsed: float = t - entry.greeted
+	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
+	head.rotation.y = .14 * sin(1.3 * t)
+	var work := smoothstep(.12, .81, sin(t * .76)) * (1.0 - wave)
+	match entry.role:
+		"Trader", "Weaver", "Hermit":
+			# Bring both hands up to the brooch, inspect it, lower them again.
+			head.rotation.x += work * .38
+			arm.rotation.x = -.35 * work
+			wrist.rotation.x -= work * (1.39 + .19 * sin(6.0 * t))
+			body.get_node("GloveL").rotation.x = -.34 * work
+			body.get_node("GloveL/WristL").rotation.x -= work * 1.26
+		"Miner":
+			# Brush dust from a sleeve.
+			head.rotation.x += work * .31
+			body.get_node("GloveL").rotation.x = -.76 * work
+			body.get_node("GloveL/WristL").rotation.x -= work * .8
+			arm.rotation.x = -.71 * work
+			wrist.rotation.x -= work * (.52 + .29 * sin(t * 7))
+		_:
+			head.rotation.y += .44 * work
+			arm.rotation.x = -1.1 * work
+			wrist.rotation.x -= 1.13 * work
+	arm.rotation.z = -.43 * wave
+	arm.rotation.x -= wave * 1.42
+	wrist.rotation.x -= wave * 1.06
+	wrist.rotation.z = wave * .45 * sin(elapsed * 11.0)
+	head.rotation.x += wave * .11 * sin(elapsed * 6.2)
+
+
+func unload(id: String) -> void:
+	_wildlife.unload(id)
+	for i in range(locals.size() - 1, -1, -1):
+		if locals[i].origin == id:
+			locals[i].rig.queue_free()
+			locals.remove_at(i)
