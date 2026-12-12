@@ -115,8 +115,8 @@ kin = [
     Kin(
         "vara",
         "867cb3",
-        "b7cbdc",
-        "f5f3fe",
+        "8096b3",
+        "becfe3",
         "72daff",
         "453379",
         "7087b3",
@@ -606,11 +606,13 @@ def haircap(h):
 
     def hairline(p, a, j):
         x, v, z = p
+        # Raise the nape under the bound hair on Vara.
+        fall = 0.063 if k.name == "vara" else 0.077
         # Sol's heavier skull extends farther into the horn sockets.
         cover = {"sol": 1.081, "brin": 1.045}.get(k.name, 1.0)
         return (
             x * k.dx * cover,
-            y + (v - (1 - cos(a)) * 0.077 * (1 - j / 4)) * k.dy,
+            y + (v - (1 - cos(a)) * fall * (1 - j / 4)) * k.dy,
             z * k.dz * cover,
         )
 
@@ -638,6 +640,128 @@ def haircap(h):
                 if v >= 0.175
             ],
             36,
+        )
+
+
+def winter_sweep(h, side):
+    """Lift the side hair behind the ears and into the moon clasp."""
+    k = h.k
+    y = k.head
+    shadow = "586d93"
+    h.strands.add(shadow)
+    for j in range(13):
+        # Retain the original number of draws from the body palette stream.
+        color = rng.choice([k.hair, k.hair, k.strand])
+        t = j / 12
+        wave = 0.008 * sin(j * 2.8 + side)
+        h.sweep(
+            shadow if j in (6, 9, 11) else color,
+            [
+                (0.006 + side * 0.024 * t, y + 0.252, -0.061 + 0.14 * t),
+                (side * 0.067, y + 0.227 + wave, -0.083 + 0.175 * t),
+                (side * (0.087 + 0.006 * t), y + 0.186 + wave, -0.083 + 0.159 * t),
+                (side * 0.102, y + 0.106 + 0.088 * t, -0.041 + 0.068 * t),
+                (side * 0.091, y + 0.101 + 0.093 * t + wave * 1.6, -0.087),
+                (side * 0.054, y + 0.158 + 0.055 * t, -0.136),
+                (side * 0.008, y + 0.195 + wave, -0.153),
+            ],
+            [0.009, 0.018, 0.017, 0.012, 0.015, 0.013, 0.004],
+            6,
+            2,
+        )
+    # The short lower layer crosses the fan and tucks behind the ear.
+    for j in range(6):
+        t = j / 5
+        lift = 0.009 * sin(2.6 * j)
+        h.sweep(
+            k.hair if j in (1, 2, 4) else shadow,
+            [
+                (side * 0.066, y + 0.194, 0.054 - 0.028 * t),
+                (side * 0.092, y + 0.146 + lift, 0.047 - 0.037 * t),
+                (side * 0.099, y + 0.108 + 0.038 * t, -0.009 - 0.035 * t),
+                (side * 0.096, y + 0.086 + 0.036 * t + lift, -0.052 - 0.024 * t),
+                (side * 0.072, y + 0.085 + 0.05 * t, -0.097),
+                (side * 0.031, y + 0.132 + 0.039 * t, -0.137),
+            ],
+            [0.003, 0.009, 0.011, 0.008, 0.006, 0.0002],
+            5,
+            2,
+        )
+    # Lift curved layers from the nape. The haircap is left underneath
+    # as a shadow rather than exposed as a smooth, bright panel.
+    for j in range(9):
+        t = (j + 0.5) / 8.5
+        lift = 0.008 * sin(3 * j)
+        h.sweep(
+            shadow if j in (2, 7) else k.hair,
+            [
+                (side * 0.053 * t, y + 0.038 + 0.044 * t + lift, -0.071 + 0.023 * t),
+                (
+                    side * 0.087 * t,
+                    y + 0.061 + 0.028 * t + lift,
+                    -0.114 + 0.041 * t * t,
+                ),
+                (side * 0.091 * t, y + 0.112 + lift, -0.131 + 0.034 * t * t),
+                (side * 0.067 * t, y + 0.162 + lift, -0.137 + 0.013 * t * t),
+                (side * 0.021 * t, y + 0.213, -0.14),
+            ],
+            [0.002, 0.011, 0.012, 0.01, 0.002],
+            6,
+            2,
+        )
+    # Brush the outer layer from the offset part, clearing the circlet.
+    for j in range(8):
+        t = j / 7
+        lift = 0.006 * sin(4.2 * j)
+        h.sweep(
+            k.strand if j in (1, 5) else k.hair,
+            [
+                (0.004, y + 0.218, 0.078 - t * 0.027),
+                (side * 0.038, y + 0.238 + lift, 0.069 - t * 0.036),
+                (side * 0.076, y + 0.208 + lift + t * 0.03, 0.062 - t * 0.06),
+                (side * 0.094, y + 0.172 + t * 0.038, 0.029 - t * 0.063),
+                (side * 0.099, y + 0.163 + t * 0.036 + lift, -0.040 - t * 0.033),
+                (side * 0.075, y + 0.16 + t * 0.045, -0.102),
+            ],
+            [0.006, 0.011, 0.011, 0.008, 0.006, 0.0004],
+            6,
+            2,
+        )
+
+
+def winter_tail(h):
+    """A high, bound fall with staggered, curling ends above the mantle."""
+    k = h.k
+    y = k.head
+    for j in range(13):
+        a = tau * j / 13
+        x = sin(a)
+        z = cos(a)
+        h.sweep(
+            k.strand if j in (1, 4, 8) else k.hair,
+            [
+                (0.044 * x, y + 0.228, -0.075),
+                (0.032 * x, y + 0.206 + 0.021 * z, -0.15),
+                (0.035 * x, y + 0.24 + 0.024 * z, -0.187),
+                (0.055 * x, y + 0.215 + 0.021 * z, -0.237 + 0.032 * z),
+                (0.065 * x + 0.014, y + 0.114, -0.248 + 0.045 * z),
+                (0.063 * x + 0.065, y + 0.043 + 0.018 * x, -0.239 + 0.034 * z),
+                (0.05 * x + 0.079, y - 0.044 + 0.043 * x, -0.252 + 0.028 * z),
+                (0.053 * x + 0.059, y - 0.082 + 0.046 * x + 0.017 * sin(4 * a), -0.27),
+            ],
+            [0.013, 0.013, 0.019, 0.021, 0.021, 0.014, 0.009, 0.0005],
+            6,
+            2,
+        )
+    for i in range(3):
+        z = -0.144 - 0.009 * i
+        h.thread(
+            silver if i != 1 else k.dark,
+            [
+                (0.048 * sin(a), y + 0.207 + 0.004 * i + 0.038 * cos(a), z)
+                for a in (j * tau / 24 for j in range(25))
+            ],
+            0.005,
         )
 
 
@@ -676,52 +800,57 @@ def elf(h, point):
                 6,
                 2,
             )
-        # Side-parted locks swept past the ears and into braids at the nape.
-        for i in range(13):
-            t = i / 12
-            length = (0.208 if snow and s < 0 else 0.12 + 0.108 * t) + 0.018 * sin(
-                18 * t
-            )
-            strand = [
-                (0.014 * s + (0.018 if snow else -0.009), y + 0.26, -0.031 + t * 0.079),
-                (
-                    0.052 * s + (0.01 if snow else -0.004),
-                    y + 0.241 + 0.009 * cos(9 * t),
-                    0.083 - t * 0.146,
-                ),
-                (0.088 * s, y + 0.192, 0.062 - 0.166 * t),
-                ((0.092 + 0.005 * sin(7 * t)) * s, y + 0.12, 0.043 - 0.175 * t),
-                (
-                    (0.106 - 0.028 * t + 0.007 * sin(15 * t)) * s,
-                    y + 0.091 - length * 0.5,
-                    0.046 - t * 0.226,
-                ),
-                (
-                    (0.117 - 0.052 * t + 0.015 * sin(i * 2 + s)) * s,
-                    y + 0.072 - length + 0.023 * cos(2.56 * i),
-                    0.087 - t * 0.288 + 0.012 * sin(i),
-                ),
-            ]
-            h.sweep(
-                rng.choice([k.hair, k.hair, k.strand]),
-                strand,
-                [0.012, 0.019, 0.019, 0.016, 0.013, 0.0006],
-                6,
-            )
-        for i in range(9):
-            a = (0.33 + i * 0.147) * s
-            pts = [
-                (0.018 * s, y + 0.232, 0.052),
-                (0.077 * sin(a), y + 0.223, 0.113 * cos(a)),
-                (0.1 * sin(a), y + 0.192 + 0.009 * sin(i), 0.113 * cos(a)),
-                (0.109 * sin(a), y + 0.125 + 0.029 * cos(i), 0.081 * cos(a) - 0.017),
-            ]
-            h.sweep(
-                k.strand if i % 3 == 1 else k.hair,
-                pts,
-                [0.012, 0.016, 0.011, 0.0008],
-                6,
-            )
+        if snow:
+            winter_sweep(h, s)
+        else:
+            # Side-parted locks swept past the ears and into braids at the nape.
+            for i in range(13):
+                t = i / 12
+                length = (0.12 + 0.108 * t) + 0.018 * sin(18 * t)
+                strand = [
+                    (0.014 * s - 0.009, y + 0.26, -0.031 + t * 0.079),
+                    (
+                        0.052 * s - 0.004,
+                        y + 0.241 + 0.009 * cos(9 * t),
+                        0.083 - t * 0.146,
+                    ),
+                    (0.088 * s, y + 0.192, 0.062 - 0.166 * t),
+                    ((0.092 + 0.005 * sin(7 * t)) * s, y + 0.12, 0.043 - 0.175 * t),
+                    (
+                        (0.106 - 0.028 * t + 0.007 * sin(15 * t)) * s,
+                        y + 0.091 - length * 0.5,
+                        0.046 - t * 0.226,
+                    ),
+                    (
+                        (0.117 - 0.052 * t + 0.015 * sin(i * 2 + s)) * s,
+                        y + 0.072 - length + 0.023 * cos(2.56 * i),
+                        0.087 - t * 0.288 + 0.012 * sin(i),
+                    ),
+                ]
+                h.sweep(
+                    rng.choice([k.hair, k.hair, k.strand]),
+                    strand,
+                    [0.012, 0.019, 0.019, 0.016, 0.013, 0.0006],
+                    6,
+                )
+            for i in range(9):
+                a = (0.33 + i * 0.147) * s
+                pts = [
+                    (0.018 * s, y + 0.232, 0.052),
+                    (0.077 * sin(a), y + 0.223, 0.113 * cos(a)),
+                    (0.1 * sin(a), y + 0.192 + 0.009 * sin(i), 0.113 * cos(a)),
+                    (
+                        0.109 * sin(a),
+                        y + 0.125 + 0.029 * cos(i),
+                        0.081 * cos(a) - 0.017,
+                    ),
+                ]
+                h.sweep(
+                    k.strand if i % 3 == 1 else k.hair,
+                    pts,
+                    [0.012, 0.016, 0.011, 0.0008],
+                    6,
+                )
         # Three strands gathered from the temple into a flat crossing
         # plait. The outer strand returns through the gap below the middle.
         for j in range(3):
@@ -843,21 +972,7 @@ def elf(h, point):
                 2,
             )
     if snow:
-        # Frost elf's bound ponytail and crystal comb.
-        for i in range(13):
-            a = tau * i / 13
-            h.sweep(
-                k.hair if i % 3 else k.strand,
-                [
-                    (0.04 * sin(a), y + 0.22, -0.059),
-                    (0.041 * sin(a), y + 0.25, -0.144),
-                    (0.07 * sin(a), y + 0.177, -0.195 + 0.047 * cos(a)),
-                    (0.092 * sin(a), y + 0.058, -0.199 + 0.06 * cos(a)),
-                    (0.066 * sin(a) + 0.09, y - 0.073 + 0.05 * sin(a), -0.269),
-                ],
-                [0.022, 0.022, 0.027, 0.019, 0.001],
-                6,
-            )
+        winter_tail(h)
     h.thread(
         silver if snow else gold,
         [
@@ -881,11 +996,15 @@ def braids(h, point):
             k.hair if i % 3 else k.strand,
             [
                 (0.073 * sin(a), y + 0.205, -0.088 * cos(a)),
-                (0.112 * sin(a), y + 0.142, -0.134 * cos(a)),
-                (0.113 * sin(a), y + 0.066, -0.137 * cos(a)),
+                (0.112 * sin(a - 0.18), y + 0.142, -0.134 * cos(a)),
                 (
-                    0.127 * sin(a + 0.07),
-                    y + 0.015 + 0.009 * sin(i * 2),
+                    0.114 * sin(a + 0.087),
+                    y + 0.077 + 0.013 * sin(i * 3.71),
+                    -0.138 * cos(a),
+                ),
+                (
+                    0.108 * sin(a + 0.21),
+                    y + 0.021 + 0.011 * sin(i * 2),
                     -0.124 * cos(a),
                 ),
             ],
@@ -899,15 +1018,19 @@ def braids(h, point):
             v = i / 12
             a = s * (0.79 + 2.27 * v)
             h.sweep(
-                k.strand if i % 4 == 0 else k.hair,
+                k.strand if i in (2, 7) else k.hair,
                 [
                     (0.039 * sin(a), y + 0.254 + 0.008 * cos(5 * a), 0.057 * cos(a)),
                     (0.093 * sin(a), y + 0.235, 0.104 * cos(a)),
-                    (0.107 * sin(a), y + 0.149 + 0.019 * cos(3 * a), 0.119 * cos(a)),
                     (
-                        0.113 * sin(a),
-                        y + 0.053 + 0.022 * sin(i * 2.28 + s),
-                        0.079 * cos(a) - 0.037,
+                        0.108 * sin(a + s * 0.22),
+                        y + 0.163 + 0.015 * cos(3 * a),
+                        0.117 * cos(a + s * 0.22),
+                    ),
+                    (
+                        0.113 * sin(a + s * 0.37),
+                        y + 0.072 + 0.026 * sin(i * 2.28 + s),
+                        0.095 * cos(a + s * 0.37) - 0.029,
                     ),
                 ],
                 [0.017, 0.025, 0.017, 0.0008],
@@ -1049,26 +1172,41 @@ def braids(h, point):
                 4,
                 2,
             )
+    # A broad, uneven wave starts above the right brow. Keep the
+    # temple clear on the other side so the part reads in profile.
     for i in range(-6, 7):
-        x = i * 0.0086
+        t = i / 6
+        wave = 0.006 * sin(i * 2.37)
         h.sweep(
-            k.hair if i % 3 else k.strand,
+            k.strand if i in (-4, 1, 2) else k.hair,
             [
-                (
-                    x - 0.008,
-                    y + 0.183 + 0.009 * sin(i * 0.71) + 0.004 * sin(2.48 * i),
-                    0.121 - 0.00055 * i * i,
-                ),
-                (x * 0.96 - 0.012 + 0.004 * cos(i), y + 0.221 + 0.006 * sin(i), 0.115),
-                (x + 0.021, y + 0.292 - 0.0027 * abs(i) + 0.004 * sin(i * 2), 0.012),
-                (x + 0.009 * cos(i), y + 0.237 + 0.011 * sin(1.9 * i), -0.132),
-                (
-                    x + 0.022 * cos(i * 2),
-                    y + 0.111 + 0.029 * sin(2.7 * i),
-                    -0.159 + 0.016 * sin(i),
-                ),
+                (0.079 * t, y + 0.193 + 0.004 * t + wave, 0.106 - 0.024 * t * t),
+                (0.064 * t - 0.014, y + 0.209 + wave, 0.117 - 0.022 * t * t),
+                (0.045 * t - 0.026, y + 0.262 + wave, 0.095 - 0.022 * t * t),
+                (0.049 * t + 0.007, y + 0.296 - 0.02 * t * t + wave, 0.045),
+                (0.047 * t + 0.019, y + 0.279 - 0.013 * t * t, -0.038),
+                (0.062 * t + 0.033, y + 0.223 + wave, -0.102),
+                (0.076 * t + 0.008, y + 0.171 + wave, -0.122),
             ],
-            [0.002, 0.015, 0.016, 0.015, 0.0007],
+            [0.004, 0.017, 0.019, 0.015, 0.018, 0.014, 0.0005],
+            7,
+            2,
+        )
+    # A wide broken hairline across the part, beneath the falling curl.
+    for i in range(9):
+        t = i / 8
+        lift = 0.005 * sin(2.8 * i)
+        h.sweep(
+            k.strand if i == 3 else k.hair,
+            [
+                (-0.05 + 0.055 * t, y + 0.244, 0.105),
+                (-0.005 + 0.04 * t, y + 0.21 + lift, 0.124 - 0.008 * t),
+                (0.017 + 0.044 * t, y + 0.204 + lift, 0.12 - 0.019 * t),
+                (0.055 + 0.021 * t, y + 0.188 + lift, 0.097 - 0.014 * t),
+            ],
+            [0.003, 0.008, 0.006, 0.0003],
+            5,
+            2,
         )
     kin_detail.whiskers(h)
     for s in [-1, 0, 1]:

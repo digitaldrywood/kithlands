@@ -173,21 +173,23 @@ def whiskers(h):
                 5,
                 whisker=True,
             )
-        # A few locks fall over the part, tapering before the brow.
-        for i in range(7):
-            x = s * (0.008 + 0.0074 * i)
-            z = 0.128 - 0.0011 * i * i * 0.4
-            h.thread(
-                h.k.hair if i % 3 else h.k.strand,
-                [
-                    (x + 0.014, y + 0.241, z - 0.018),
-                    (x - 0.003, y + 0.206, z),
-                    (x - 0.009, y + 0.186, z + 0.002),
-                    (x - 0.017, y + 0.165 + 0.007 * sin(i * 1.1), z - 0.006),
-                ],
-                [0.001, 0.0042, 0.0024, 0.00011],
-                5,
-            )
+    # An uneven curl slips out from under the left side of the wave.
+    for i in range(8):
+        t = i / 7
+        lift = 0.007 * sin(i * 4.1)
+        h.sweep(
+            h.k.strand if i in (1, 4) else h.k.hair,
+            [
+                (-0.008 + 0.044 * t, y + 0.268, 0.083),
+                (-0.013 + 0.045 * t, y + 0.233 + lift, 0.114),
+                (-0.035 + 0.036 * t, y + 0.208 + lift, 0.127),
+                (-0.052 + 0.031 * t, y + 0.186 + lift, 0.122),
+                (-0.045 + 0.035 * t, y + 0.164 + 0.022 * t + lift, 0.117),
+            ],
+            [0.002, 0.0065, 0.006, 0.0042, 0.0002],
+            5,
+            2,
+        )
 
 
 def horn(h, s):

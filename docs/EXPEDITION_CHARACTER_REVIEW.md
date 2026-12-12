@@ -58,3 +58,22 @@ The December 12 Metal run saved 45 files under client/tmp/beard-1797101755936/he
 ## December 12 fitted elbows
 
 [Matched Alden and Fenn reach study](proofs/expedition-elbow/README.md) compares the starter sleeve with a deforming insert under Mail and Leather. It also covers Plate in the 27-kit attachment tests. The elbow seam now bends with the cuff. The shoulder and finger work in item 2 remains open.
+
+## December 12 Brin and Vara
+
+[Matched Metal profiles](proofs/expedition-faces/brin-vara.webp) show Brin before and after, then Vara before and after. Brin's broad forehead now has an off-center copper wave and a curl over one brow. The swept temples expose the ear and clasp above the three beard plaits. Vara's cooler, darker silver roots turn up behind the ears into a high tie. Shorter layers cover the nape. The moon circlet, cheek markings and paired front braids remain visible. The rear hair and bangs still have some straight edges in extreme close-up.
+
+[Live rig fittings](proofs/expedition-faces/brin-vara-fittings.webp) show the dawn headpiece at rest, blink, focus with a rightward glance, then equipped headgear. The middle two samples use explicit blend values on the live actor in the fittings studio. The animation check separately advanced the pose controller on 36 appearance combinations and checked both beard dyes and clasps. All 27 headgear fittings, 27 outfit motion routes and three imported tangent surfaces passed.
+
+| Founder | Cowl vertices before and after | GLB increase |
+| --- | --- | ---: |
+| Brin | 22,001 to 22,650 | 32,652 bytes |
+| Vara | 16,900 to 19,352 | 119,176 bytes |
+
+Only Cowl changed position data. Some procedural vertex tints changed on other parts. The two refreshed HUD portraits add 3,900 bytes combined. The sixth Blender iteration removed coincident nape locks found during export. The final build, import and native studio captures completed without warnings. Rebuild in a scratch copy with the following commands, then run the Metal head study and the three fit tests above. No package or browser check was made for this change.
+
+```sh
+KIN_ONLY=vara,brin /Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --factory-startup --python-exit-code 1 -P art/forge_kin.py
+godot --headless --path godot --import
+godot --headless --path godot --script "$PWD/art/check_expressions.gd"
+```
