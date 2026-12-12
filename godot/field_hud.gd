@@ -143,6 +143,7 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 
 func _ready() -> void:
 	add_child(cameos)
+	add_child(preload("res://field_reticle.gd").new())
 	add_child(sheet)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
@@ -844,7 +845,7 @@ func _guide() -> void:
 	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
 	var caption := "Journal" if tracked.is_empty() or collapsed else str(tracked.name)
 	_text(header.grow(-4), ("J  ·  " if not touch else "") + caption, 15, GOLD)
-	if collapsed or info.get("hide_objective", false):
+	if collapsed or info.get("hide_objective", false) or (info.combat and sheet.scale.x > 1):
 		return
 	var objective: String = info.objective
 	if not tracked.is_empty():

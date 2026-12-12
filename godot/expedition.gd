@@ -29,6 +29,8 @@ var world: Dictionary = {}
 var state: Dictionary = {}
 var center := Vector3(-5, 0, 0)
 var lens := 1.0
+var dueling := Vector3.ZERO
+var combat_pull := 0.0
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
@@ -440,6 +442,9 @@ func receive(data: Dictionary) -> void:
 			if not hostile and data.combat:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
+			if hostile and selected and hud.visible:
+				# The target card already carries the name, health and spell timer.
+				actors[entity.id].badge.hide()
 	for i in data.party.size():
 		actors[data.party[i].id].attire.refresh(
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
@@ -611,7 +616,7 @@ func play_event(hit: Dictionary) -> void:
 	pop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	pop.font_size = 68 if shelf.settings.values.numbers else 48
 	pop.outline_size = 12
-	pop.pixel_size = 0.007
+	pop.pixel_size = 0.007 * clampf(lens * 1.28, .46, 1.)
 	pop.no_depth_test = true
 	pop.modulate = tint
 	if hit.kind == "technique":
@@ -670,9 +675,23 @@ func _process(dt: float) -> void:
 	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
 	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)
 	# Keep the same compass heading as the camera lowers to eye level.
-	var close := 1.0 - smoothstep(0.315, 0.73, lens)
-	if optics and optics.dof_blur_far_enabled != (lens < 0.4 and not shelf.settings.values.motion):
-		optics.dof_blur_far_enabled = lens < 0.4 and not shelf.settings.values.motion
-	var focus := center + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
-	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * lens
+	var fighting: bool = state.get("combat", false) and not shelf.settings.values.motion
+	# At portrait distance the rear rank can fill the frame. Ease back for
+	# melee and return to the chosen zoom without changing wheel settings.
+	var floor_lens := .59 if hud.sheet.scale.x > 1.0 else .51
+	combat_pull = lerpf(combat_pull, 1.0 if fighting else 0.0, 1 - exp(-dt * 5.))
+	var view := lerpf(lens, maxf(lens, floor_lens), combat_pull)
+	var close := 1.0 - smoothstep(0.315, 0.73, view)
+	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not shelf.settings.values.motion):
+		optics.dof_blur_far_enabled = view < 0.4 and not shelf.settings.values.motion
+	# Share the close frame with a nearby opponent without turning the compass.
+	var bias := Vector3.ZERO
+	if close > 0 and fighting:
+		var other = actors.get(state.target)
+		if other and other.visible and not other.down:
+			var toward: Vector3 = other.position - center
+			bias = toward.limit_length(2.7) * .46 * (1 - smoothstep(.54, .73, view))
+	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
+	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
+	camera.position = focus + Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65) * view
 	camera.look_at(focus)
