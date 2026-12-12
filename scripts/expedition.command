@@ -62,7 +62,11 @@ if [[ "$mode" != mac && "$mode" != app ]]; then
 fi
 if [[ "$mode" == app ]]; then
   sed -i '' 's/^config\/name=.*/config\/name="Kithlands"/' "$out/game/project.godot"
-  printf '\ntextures/vram_compression/import_etc2_astc=true\n' >> "$out/game/project.godot"
+  # Shader globals follow rendering, so appending this key would define a malformed global.
+  sed -i '' '/^\[rendering\]$/a\
+textures/vram_compression/import_etc2_astc=true
+' "$out/game/project.godot"
+
 fi
 godot --headless --path "$out/game" --import
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
