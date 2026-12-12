@@ -140,8 +140,7 @@ func (f *fieldSession) activeTechnique(i int) (technique, int) {
 }
 
 // Capture the trigger before the signature changes shields, health or a
-// windup. Resolve only after the attack actually landed. This keeps effects
-// identical for directly commanded and companion casts.
+// windup. Resolve only after the attack actually landed.
 type techniqueCast struct {
 	technique
 	actor, firstEvent int
@@ -150,7 +149,7 @@ type techniqueCast struct {
 	target            *foeState
 }
 
-func (f *fieldSession) startTechnique(id string, target *foeState) techniqueCast {
+func (f *fieldSession) startTechnique(id string, target *foeState, automatic bool) techniqueCast {
 	if !f.signatures() {
 		return techniqueCast{}
 	}
@@ -170,6 +169,10 @@ func (f *fieldSession) startTechnique(id string, target *foeState) techniqueCast
 		return techniqueCast{}
 	}
 	switch k.Effect {
+	case "prism":
+		if p, active := f.activeProfile(i); automatic && active && !p.Damage {
+			return techniqueCast{}
+		}
 	case "rally", "rampart", "refill", "rime":
 		if !f.guarded(i) {
 			return techniqueCast{}

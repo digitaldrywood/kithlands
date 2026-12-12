@@ -148,7 +148,7 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 
 func (f *fieldSession) resolveOrderedCast(id string, target *foeState, automatic bool) {
 	first := len(f.events)
-	technique := f.startTechnique(id, target)
+	technique := f.startTechnique(id, target, automatic)
 	before := 0
 	if target != nil {
 		before = target.HP

@@ -192,3 +192,32 @@ func TestCompanionCareers(t *testing.T) {
 		})
 	}
 }
+
+func TestSupportMirrorWard(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("fenn")
+	f.swap("fenn")
+	f.awardXP(3000)
+	trainCore(t, f, "fenn")
+	pulse(f, fieldCommand{Action: f.talentFrame("fenn").Techniques[0].Action})
+	if k, r := f.activeTechnique(healer); r == 0 || k.Effect != "prism" {
+		t.Fatal("mirror ward missing")
+	}
+	p := f.profilePair(healer).Normal
+	p.Damage = false
+	setProfile(t, f, healer, "normal", p)
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing = true
+	hp := e.HP
+	f.Progress.HP[tank] = 2
+	f.assist(.1, e)
+	f.assist(2, e)
+	if f.Progress.HP[tank] <= 2 || f.Shield <= 0 || e.HP != hp {
+		t.Fatal("support-only mirror ward failed", f.Progress.HP, f.Shield, e.HP)
+	}
+	f.resolveCast("mend", e)
+	if e.HP >= hp {
+		t.Fatal("profile suppressed directly commanded reflection")
+	}
+}
