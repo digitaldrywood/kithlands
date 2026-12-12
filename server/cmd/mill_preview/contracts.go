@@ -15,7 +15,14 @@ type contractStage struct {
 	Objective, Kind, Partner, Elite, Livery string
 	Seconds                                 float64
 }
+type contractGuardian struct {
+	Warning string
+	Effect  tideEffect
+	Phases  []fieldPhase
+}
+
 type contractDef struct {
+	Guardian                     contractGuardian
 	ID, Name, Description, Relic string
 	Stages                       []contractStage
 }
@@ -58,12 +65,25 @@ func (f *fieldSession) initContracts(dir string) error {
 		return err
 	}
 	seen := map[string]bool{}
+	casts := map[string]bool{}
 	for _, d := range f.contractBook {
 		hero := f.hero(d.ID)
 		if seen[d.ID] || hero.ID == "" || len(d.Stages) == 0 || !slices.ContainsFunc(f.economy.Equipment, func(m fieldItem) bool { return m.ID == d.Relic && m.Role == hero.Role }) {
 			return fmt.Errorf("invalid contract %q", d.ID)
 		}
 		seen[d.ID] = true
+		g := d.Guardian
+		if len(g.Phases) < 2 || g.Warning == "" || g.Phases[0].Threshold != 100 || g.Effect.Leech < 0 || g.Effect.Delay < 0 || g.Effect.Mana < 0 {
+			return fmt.Errorf("invalid guardian %s", d.ID)
+		}
+		upper := 101.
+		for _, p := range g.Phases {
+			if p.Name == "" || casts[p.Name] || p.Threshold >= upper || p.Threshold <= 0 || p.Windup <= 0 || p.Radius <= 0 || p.Interval <= 0 || p.Frequency < 2 {
+				return fmt.Errorf("invalid guardian phase in %s", d.ID)
+			}
+			casts[p.Name] = true
+			upper = p.Threshold
+		}
 		for _, i := range []int{1, 3} {
 			if f.foe(f.story(d.ID).stepID(i)) == nil {
 				return fmt.Errorf("missing patrol for contract %q", d.ID)
@@ -336,8 +356,11 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
 		}
-		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID), Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
+		if stage.Elite != "" {
+			v.Story.Description = d.Guardian.Warning
+		}
 		if c.Channel > 0 {
 			v.fieldCast = fieldCast{stage.Objective, c.Channel, stage.Seconds}
 			v.Gathering = goal.ID
@@ -361,6 +384,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID), Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

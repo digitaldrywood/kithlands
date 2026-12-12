@@ -101,6 +101,32 @@ when safe, and record wildlife. The outdoor light override changes the view
 without advancing the clock. Use the mouse wheel to zoom, V to mute and H
 to hide the HUD. Escape backs out of panels or clears targeting.
 
+## Guardian choices, hunting and return journeys
+
+At the final homeland confrontation, talk to the envoy. Choose a local
+challenge to help the guardian or take the combat route. Completing a pact
+changes a later return contract and reduces the number of waves at one
+encounter. The combat route earns extra local supplies on later contracts.
+Your first outcome persists. Recruit other founders to see their own choices.
+
+Explore the shorter paths between districts. Open **Journal → Trails** to
+read the clues and follow directions to missing stops. There are 26 stops
+across nine mysteries. A wrong answer reveals a hint. Solving a mystery
+adds one practice XP to the associated trade when you practice it.
+
+When a selected enemy pursues a hero, look at the portrait reticle and
+the name under the enemy health bar. Ground attacks replace this line
+with a cast timer. Move out of the marked area even if you change who
+holds the enemy's attention. Check **Roster → Contracts** for how each
+local guardian fights, especially before a return trip on Tempest.
+
+Bosses and contract champions drop Bell ash. Combine it with sage at an
+apothecary to call one of five rare opponents. Read the recipe for its
+location, level and trophy. That opponent remains until defeated, including
+after quitting the game. Check the enchanting recipes before choosing a
+hunt. Six charms trade different trophy combinations for conditional
+benefits. The Counterweight adds damage during an enemy windup.
+
 ## Tracking
 
 Choose Journal → Done → Recent rewards to review the last eight recorded

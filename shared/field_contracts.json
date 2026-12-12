@@ -1,53 +1,107 @@
 [
-  {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken","stages":[
+  {"id":"alden","name":"The cracked sluice","description":"A split timber has drawn a colony to the mill. Hold the wheel while the millers brace it.","relic":"bracken",
+   "guardian":{"warning":"The Duchess slows the back rank. Spread out before her cry.","effect":{"farthest":true,"delay":0.55,"mana":0,"leech":0},
+     "phases":[
+       {"name":"Roostfall","threshold":100,"radius":2.2,"windup":2.09,"interval":2.04,"frequency":3,"power":0},
+       {"name":"Lockwheel cry","threshold":63,"radius":2.8,"windup":1.88,"interval":1.86,"frequency":2,"power":2},
+       {"name":"Last flight","threshold":27,"radius":3.1,"windup":1.64,"interval":1.59,"frequency":2,"power":3}]},
+   "stages":[
     {"room":0,"objective":"Inspect the ruined hinge","seconds":2},
     {"room":1,"objective":"Hold the sluice against two flights","kind":"bat","partner":"bat","waves":2},
     {"room":2,"objective":"Fit the replacement pin","seconds":3},
     {"room":3,"objective":"Hunt the rot feeder","kind":"slime","partner":"bat"},
     {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess","livery":"994879"}]},
-  {"id":"rook","name":"A fire without light","description":"A stranger has been gathering the orchard’s last embers. Follow the trail of cold ash.","relic":"starfall","stages":[
+  {"id":"rook","name":"A fire without light","description":"A stranger has been gathering the orchard’s last embers. Follow the trail of cold ash.","relic":"starfall",
+   "guardian":{"warning":"The Collector drains mana from the front line. Save a guard for Quench.","effect":{"farthest":false,"delay":0,"mana":15,"leech":0},
+     "phases":[
+       {"name":"Ash rake","threshold":100,"radius":2.6,"windup":2.21,"interval":2.16,"frequency":3,"power":0},
+       {"name":"Ember levy","threshold":63,"radius":2.85,"windup":2.0,"interval":1.98,"frequency":2,"power":2},
+       {"name":"Quench","threshold":27,"radius":3.25,"windup":1.76,"interval":1.71,"frequency":2,"power":3}]},
+   "stages":[
     {"room":1,"objective":"Chase off the orchard pickets","kind":"goblin"},
     {"room":3,"objective":"Recover the stolen coal cart","kind":"goblin","partner":"wolf"},
     {"room":0,"objective":"Stoke the smothered coals","seconds":2.5},
     {"room":2,"objective":"Defend the new orchard","kind":"slime","waves":3},
     {"room":4,"objective":"Challenge the thief","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
-  {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern","stages":[
+  {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern",
+   "guardian":{"warning":"The Bloom Eater heals on unguarded hits. Step off the roots.","effect":{"farthest":false,"delay":0,"mana":0,"leech":2},
+     "phases":[
+       {"name":"Root hunger","threshold":100,"radius":2.0,"windup":2.02,"interval":1.97,"frequency":3,"power":0},
+       {"name":"Bitter nectar","threshold":63,"radius":2.9,"windup":1.81,"interval":1.79,"frequency":2,"power":2},
+       {"name":"Thirst","threshold":27,"radius":3.5,"windup":1.57,"interval":1.52,"frequency":2,"power":3}]},
+   "stages":[
     {"room":0,"objective":"Fill the pilgrim’s bowl","seconds":2},
     {"room":2,"objective":"Clear the upper pool","kind":"slime","partner":"slime"},
     {"room":3,"objective":"Purge the living blight","kind":"slime","elite":"Bloom Eater","livery":"cc6588"},
     {"room":1,"objective":"Defend the fountain","kind":"bat","partner":"slime","waves":2},
     {"room":4,"objective":"Restore the spring","seconds":3}]},
-  {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut","stages":[
+  {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut",
+   "guardian":{"warning":"The Foreman slows attacks. Interrupt the wide Cave-in.","effect":{"farthest":false,"delay":0.82,"mana":0,"leech":0},
+     "phases":[
+       {"name":"Shift bell","threshold":100,"radius":2.85,"windup":2.29,"interval":2.24,"frequency":3,"power":0},
+       {"name":"Stone press","threshold":63,"radius":3.1,"windup":2.08,"interval":2.06,"frequency":2,"power":2},
+       {"name":"Cave-in","threshold":27,"radius":3.8,"windup":1.84,"interval":1.79,"frequency":2,"power":3}]},
+   "stages":[
     {"room":1,"objective":"Break the scavenger picket","kind":"goblin","partner":"goblin"},
     {"room":2,"objective":"Raise the rescue cage","seconds":3},
     {"room":3,"objective":"Hold the lower landing","kind":"wolf","waves":3},
     {"room":4,"objective":"Defeat the quarry tyrant","kind":"goblin","elite":"The Brass Foreman","livery":"edb649"},
     {"room":0,"objective":"Count the survivors","seconds":2}]},
-  {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night","stages":[
+  {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night",
+   "guardian":{"warning":"The Runner feeds on whoever strays furthest. Move after the mark appears.","effect":{"farthest":true,"delay":0,"mana":0,"leech":1},
+     "phases":[
+       {"name":"Pale track","threshold":100,"radius":1.9,"windup":1.99,"interval":1.94,"frequency":3,"power":0},
+       {"name":"Snap frost","threshold":63,"radius":2.2,"windup":1.78,"interval":1.76,"frequency":2,"power":2},
+       {"name":"White pursuit","threshold":27,"radius":2.65,"windup":1.54,"interval":1.49,"frequency":2,"power":3}]},
+   "stages":[
     {"room":2,"objective":"Search the broken nest","seconds":2},
     {"room":3,"objective":"Outlast the hunting party","kind":"wolf","partner":"bat","waves":2},
     {"room":4,"objective":"Face the leader of the pack","kind":"wolf","elite":"The Pale Runner","livery":"d6e7f4"},
     {"room":1,"objective":"Protect the rescued hatchlings","kind":"wolf","partner":"wolf"},
     {"room":0,"objective":"Return the chicks to the keeper","seconds":2}]},
-  {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather","stages":[
+  {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather",
+   "guardian":{"warning":"The Heart drains mana at the back. Draw the tide away from the party.","effect":{"farthest":true,"delay":0,"mana":13,"leech":0},
+     "phases":[
+       {"name":"Solvent","threshold":100,"radius":2.1,"windup":2.05,"interval":2.0,"frequency":3,"power":0},
+       {"name":"Glass tide","threshold":63,"radius":2.65,"windup":1.84,"interval":1.82,"frequency":2,"power":2},
+       {"name":"Decant","threshold":27,"radius":3.2,"windup":1.6,"interval":1.55,"frequency":2,"power":3}]},
+   "stages":[
     {"room":1,"objective":"Stop the leaking vats","kind":"slime","waves":2},
     {"room":3,"objective":"Recover a page from the ledger","seconds":2},
     {"room":2,"objective":"Protect the apothecary","kind":"goblin","partner":"slime"},
     {"room":0,"objective":"Distill a counteragent","seconds":3},
     {"room":4,"objective":"Neutralize the last spill","kind":"slime","elite":"Quicksilver Heart","livery":"91cae9"}]},
-  {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard","stages":[
+  {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard",
+   "guardian":{"warning":"The Mask steals time and mana from distant heroes. Leave room to dodge.","effect":{"farthest":true,"delay":0.42,"mana":8,"leech":0},
+     "phases":[
+       {"name":"False step","threshold":100,"radius":2.45,"windup":2.17,"interval":2.12,"frequency":3,"power":0},
+       {"name":"Stolen time","threshold":63,"radius":2.65,"windup":1.96,"interval":1.94,"frequency":2,"power":2},
+       {"name":"Curtain call","threshold":27,"radius":2.95,"windup":1.72,"interval":1.67,"frequency":2,"power":3}]},
+   "stages":[
     {"room":3,"objective":"Intercept the night courier","kind":"goblin","partner":"wolf"},
     {"room":2,"objective":"Read the coded cargo list","seconds":2},
     {"room":4,"objective":"Catch the smuggler captain","kind":"goblin","elite":"The Velvet Mask","livery":"795494"},
     {"room":1,"objective":"Repel the returning watch","kind":"bat","partner":"goblin","waves":2},
     {"room":0,"objective":"Return the cargo","seconds":2}]},
-  {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden","stages":[
+  {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden",
+   "guardian":{"warning":"The Hollow Moon steals life and mana. Guard the group or leave its roots.","effect":{"farthest":false,"delay":0,"mana":6,"leech":1},
+     "phases":[
+       {"name":"Pale sap","threshold":100,"radius":2.3,"windup":2.12,"interval":2.07,"frequency":3,"power":0},
+       {"name":"Hollow roots","threshold":63,"radius":3.15,"windup":1.91,"interval":1.89,"frequency":2,"power":2},
+       {"name":"Moon harvest","threshold":27,"radius":3.38,"windup":1.67,"interval":1.62,"frequency":2,"power":3}]},
+   "stages":[
     {"room":0,"objective":"Light the reed lantern","seconds":2},
     {"room":2,"objective":"Break the swarm","kind":"bat","partner":"bat","waves":2},
     {"room":3,"objective":"Release the trapped moonlight","kind":"slime","elite":"The Hollow Moon","livery":"9e76ef"},
     {"room":4,"objective":"Scatter the shadows","kind":"wolf","partner":"bat"},
     {"room":1,"objective":"Hang the lantern","seconds":3}]},
-  {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise","stages":[
+  {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise",
+   "guardian":{"warning":"The Sentinel slows the front line and feeds on unguarded hits. Interrupt Sunless hour.","effect":{"farthest":false,"delay":0.36,"mana":0,"leech":1},
+     "phases":[
+       {"name":"Evening toll","threshold":100,"radius":2.75,"windup":2.26,"interval":2.21,"frequency":3,"power":0},
+       {"name":"Night vigil","threshold":63,"radius":2.95,"windup":2.05,"interval":2.03,"frequency":2,"power":2},
+       {"name":"Sunless hour","threshold":27,"radius":3.25,"windup":1.81,"interval":1.76,"frequency":2,"power":3}]},
+   "stages":[
     {"room":1,"objective":"Open the monastery road","kind":"wolf","partner":"goblin"},
     {"room":2,"objective":"Find the missing pilgrims","seconds":2},
     {"room":3,"objective":"Hold the monastery steps","kind":"bat","partner":"wolf","waves":2},

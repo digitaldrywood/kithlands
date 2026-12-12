@@ -203,8 +203,27 @@ func (f *fieldSession) checkTidePrizes() error {
 	}
 	return nil
 }
+
+// Resolve the telegraphed cast, even if health crossed a phase boundary
+// during windup. Legacy shared boss casts finish without extra effects.
+func (f *fieldSession) impactEffect(e *foeState, cast string) tideEffect {
+	if f.Contract.owns(e.ID) {
+		g := f.contract(f.Contract.ID).Guardian
+		for _, p := range g.Phases {
+			if p.Name == cast {
+				return g.Effect
+			}
+		}
+		return tideEffect{}
+	}
+	if f.Rescue.Reckoning {
+		return f.rescue.Return.Effects[cast]
+	}
+	return tideEffect{}
+}
+
 func (f *fieldSession) windupPoint(e *foeState, phase string, center point) point {
-	if !f.Rescue.Reckoning || !f.rescue.Return.Effects[phase].Farthest {
+	if !f.impactEffect(e, phase).Farthest {
 		return center
 	}
 	for i := range f.Progress.Size {
@@ -216,10 +235,10 @@ func (f *fieldSession) windupPoint(e *foeState, phase string, center point) poin
 	return center
 }
 func (f *fieldSession) tideImpact(e *foeState, cast string, i, loss int) {
-	if !f.Rescue.Reckoning || f.guarded(i) || loss <= 0 {
+	if f.guarded(i) || loss <= 0 {
 		return
 	}
-	effect := f.rescue.Return.Effects[cast]
+	effect := f.impactEffect(e, cast)
 	f.Mana[i] = max(0, f.Mana[i]-effect.Mana)
 	f.Attack[i] += effect.Delay
 	if gain := min(e.MaxHP-e.HP, effect.Leech*loss); gain > 0 {

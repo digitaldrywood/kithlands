@@ -527,6 +527,11 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 					frame.Interrupted = &fieldOption{ID: site.ID, Label: "Resume · " + site.Name}
 				}
 			}
+			// Keep the marker on the map during a wave or a timed task, but
+			// don't offer to start the same objective again under the hotbar.
+			if c := f.Contract; c != nil && (c.Wave > 0 || c.Channel > 0) && site.ID == f.contractGoal().ID {
+				continue
+			}
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
 				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
 			}

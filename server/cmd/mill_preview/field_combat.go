@@ -387,7 +387,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		spec.Aggro = e.Aggro
 		if f.contractStage().Elite != "" {
-			spec.Phases = f.rules.Foes["boss"].Phases
+			spec.Phases = f.contract(f.Contract.ID).Guardian.Phases
 			spec.Power += 2
 		}
 	}
