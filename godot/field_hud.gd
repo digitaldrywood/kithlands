@@ -117,6 +117,8 @@ var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
 var skills: Array = []
+var danger := 0
+var high_contrast := false
 var action_keys := "123456789"
 var options: Array = []
 var hovered := -1
@@ -561,9 +563,9 @@ func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
 			a + Vector2(cut, 0)
 		]
 	)
-	sheet.draw_colored_polygon(p, bg)
+	sheet.draw_colored_polygon(p, Color(bg, 1.0) if high_contrast else bg)
 	sheet.draw_polyline(p, DARK, 4.0, true)
-	sheet.draw_polyline(p, edge, 1.35, true)
+	sheet.draw_polyline(p, GOLD if high_contrast and edge == BRASS else edge, 1.35, true)
 	sheet.draw_line(p[0] + Vector2(0, 2), p[1] + Vector2(0, 2), Color("ffdf9738"), 1)
 
 
@@ -675,13 +677,7 @@ func _member(i: int) -> void:
 		)
 		sheet.draw_circle(tip + Vector2(-28, 0), 3, accent)
 	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	_text(
-		Rect2(x + 150, y + 1, 90, 23),
-		m.status if m.status else m.role,
-		14,
-		accent,
-		HORIZONTAL_ALIGNMENT_RIGHT
-	)
+	FOCUS.condition(self, m, x, y, accent)
 	for resource in 2:
 		var life := resource == 0
 		if not life and m.tactic.has("channel"):
@@ -979,9 +975,9 @@ func _paint() -> void:
 	_hotbar()
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
-	_cast(Rect2(cast_x, h - 135, 306, 25), info, Color("346ab3"))
+	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	if toast_left > 0 and toast and hovered < 0:
-		var r := Rect2(w * 0.5 - 282, h - 172, 564, 30)
+		var r := Rect2(w * 0.5 - 282, h - 190, 564, 30)
 		if w < 940:
 			r.position.y -= 128 + options.size() * 49
 		var lines := _lines(toast, r.size.x, 16)

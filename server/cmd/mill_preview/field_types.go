@@ -112,6 +112,7 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Impact       float64    `json:"impact,omitempty"`
 	Tactic       tacticCard `json:"tactic"`
 	Level        int        `json:"level"`
 	VeteranXP    int        `json:"veteran_xp,omitempty"`

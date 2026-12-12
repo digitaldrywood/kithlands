@@ -430,7 +430,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.endWindup()
 		e.Status = "Attacking"
 		for j := range f.Progress.Size {
-			if f.Progress.HP[j] > 0 && f.Members[j].dist(center) <= radius && f.mesh.clear(center, f.Members[j]) {
+			if f.insideImpact(j, center, radius) {
 				hp := f.Progress.HP[j]
 				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
 					return

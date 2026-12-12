@@ -7,6 +7,8 @@ const CHOICES := {
 	"numbers": ["Combat text", "Standard", "Large"],
 	"movement": ["Movement", "WASD + arrows", "Arrows", "Pointer only"],
 	"wheel": ["Scroll zoom", "Standard", "Reversed"],
+	"danger": ["Area warnings", "Party", "Prominent", "Off"],
+	"contrast": ["HUD contrast", "Standard", "High"],
 	"map_size": ["Minimap size", "Standard", "Large", "Compact"],
 	"map_opacity": ["Map ground", "Clear", "25%", "50%", "75%", "Solid"],
 }
@@ -95,7 +97,7 @@ func _defaults() -> void:
 func layout() -> void:
 	var screen := get_viewport_rect().size
 	var wide := screen.x > screen.y
-	size = Vector2(820, 612) if wide else Vector2(440, 1020)
+	size = Vector2(820, 612) if wide else Vector2(440, 1110)
 	scale = Vector2.ONE * minf(screen.x / size.x, screen.y / size.y)
 	position = (screen - size * scale) * .5
 	bindings.layout(wide)
@@ -107,9 +109,11 @@ func layout() -> void:
 	info.size.x = size.x
 	var i := 0
 	for b in buttons.values():
-		var col := i / 6 if wide else 0
-		b.position = Vector2(20 + col * 400 if wide else 30, 86 + (i % 6 if wide else i) * 68)
-		b.size = Vector2(380, 54)
+		var col := i / 7 if wide else 0
+		b.position = Vector2(
+			20 + col * 400 if wide else 30, 86 + (i % 7 if wide else i) * (57 if wide else 64)
+		)
+		b.size = Vector2(380, 50)
 		i += 1
 	reset.size = Vector2(180, 50)
 	finish.size = reset.size
@@ -130,6 +134,8 @@ func _apply() -> void:
 	for i in 9:
 		letters += bindings.KEYS[int(values["action_%d" % i])]
 	game.hud.action_keys = letters
+	game.hud.danger = int(values.danger)
+	game.hud.high_contrast = values.contrast == 1
 	if bindings.visible:
 		bindings.select(bindings.chosen)
 	for key in buttons:

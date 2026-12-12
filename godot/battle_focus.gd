@@ -63,3 +63,21 @@ static func draw(hud) -> void:
 			status += "   ·   " + str(foe.status)
 	hud._text(Rect2(x + 7, y + 50, 252, 25), status, 14, tone)
 	hud._cast(Rect2(x + 24, y + 84, 296, 27), foe, Color("d76224"))
+
+
+static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> void:
+	var rect := Rect2(x + 150, y + 1, 90, 23)
+	if hud.danger == 2 or not m.get("impact"):
+		var status: String = m.status if m.status else m.role
+		hud._text(rect, status, 14, accent, HORIZONTAL_ALIGNMENT_RIGHT)
+		return
+	var light := Color("fff2a9")
+	var left := maxf(0, float(m.impact) - hud.age)
+	hud._box(rect, light, Color("812112"), 3)
+	hud._text(rect, "!  %.1f s" % left, 16, light)
+	if hud.danger == 1:
+		var card := Rect2(x, y, 248, 64)
+		hud.sheet.draw_rect(card.grow(2), light, false, 3.0)
+		var flag := Rect2(x + 5, y + 17, 54, 30)
+		hud._box(flag, Color.WHITE, Color("812112"))
+		hud._text(flag, "MOVE", 15, Color.WHITE)
