@@ -87,6 +87,7 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Tempest        tempestRules
 	Links          []partyLink
 	Tactics        map[string][]tacticPlan
 	SignatureLevel int                   `json:"signature_level"`
@@ -173,7 +174,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
-	Focus *focusReadout `json:"focus,omitempty"`
+	Difficulty difficultyCard `json:"difficulty"`
+	Focus      *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
@@ -229,6 +231,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Tempest  bool `json:",omitempty"`
 	Support  [3]supportCast
 	Doctrine map[string]int `json:",omitempty"`
 	fieldJournal

@@ -175,6 +175,10 @@ func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
 		gold += 20
 		quality++
 	}
+	if f.tempestActive() {
+		gold = f.tempestGold(gold)
+		quality += f.rules.Tempest.Rarity
+	}
 	return 24 + 12*tier, gold, quality
 }
 

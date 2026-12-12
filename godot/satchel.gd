@@ -6,6 +6,7 @@ signal ordered(id: String)
 signal closed
 
 const Exchange := preload("res://exchange_guide.gd")
+const Difficulty := preload("res://difficulty.gd")
 const Journal := preload("res://field_journal.gd")
 
 var training := preload("res://talents.gd").new()
@@ -351,8 +352,8 @@ func _before(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _source() -> Array:
-	if page == "party" and category == 1:
-		return _array("skills")
+	if page == "party" and category in [1, 3]:
+		return Difficulty.options(state) if category == 3 else _array("skills")
 	match page:
 		"quests":
 			return Journal.notes() if category == 4 else _journal()
@@ -461,7 +462,11 @@ func _update() -> void:
 			items[key] = record
 	if not items.has(selection):
 		selection = "" if items.is_empty() else items.keys()[0]
-		if page == "party":
+		if page == "party" and category == 3:
+			for key in items:
+				if items[key].active:
+					selection = key
+		elif page == "party":
 			for key in items:
 				var item: Dictionary = items[key]
 				if item.get("owner", int(item.id)) == state.leader and item.get("learned", true):
@@ -601,13 +606,17 @@ func _quest_caption(e: Dictionary) -> String:
 	)
 
 
+func _party_art(e: Dictionary) -> Texture2D:
+	if category == 3:
+		return ART.charm if e.id == "tempest" else HUD.COMPASS_ICON
+	if category == 1:
+		return HUD.ICONS.get(e.icon, ART.bag)
+	return HUD.portrait(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
+
+
 func _art(e: Dictionary) -> Texture2D:
 	if page == "party":
-		return (
-			HUD.ICONS.get(e.icon, ART.bag)
-			if category == 1
-			else HUD.portrait(e.get("hero_id", ""), HUD.CRESTS[int(e.id) % 3])
-		)
+		return _party_art(e)
 	if page == "roster" or e.get("prologue", false):
 		return HUD.portrait(e.id, ART.charm)
 	if page == "quests":
@@ -628,7 +637,11 @@ func _color(e: Dictionary) -> Color:
 func _subtitle(e: Dictionary) -> String:
 	match page:
 		"party":
-			return GUIDE.subtitle(e, state.level, category)
+			return (
+				("Active" if e.active else e.caption)
+				if category == 3
+				else GUIDE.subtitle(e, state.level, category)
+			)
 		"quests":
 			return _quest_caption(e)
 		"craft":
@@ -863,7 +876,9 @@ func _detail(e: Dictionary) -> void:
 		"quests":
 			Journal.describe(self, e, lines)
 		"party":
-			if category == 2:
+			if category == 3:
+				Difficulty.describe(self, e, lines)
+			elif category == 2:
 				training.refresh(_hero(e.hero_id))
 			elif category == 1:
 				GUIDE.detail(e, state, lines)

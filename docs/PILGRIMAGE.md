@@ -115,3 +115,25 @@ The second column uses `2048/bonds`, the third uses `2048/bonds-alt`. Both are a
 The two scripts take about 137 and 136 simulated minutes respectively. They include all contract rounds, the three repeat voyages, harvesting waits, patrol respawns and optional journeys. Combat accounts for 1,884.4 and 1,874.2 seconds. Neither run records a down, with a low of 31% HP in both. The three core heroes finish at personal level 15, while all six reserves reach 12. Every hero earns maximum mastery. This timing includes repeated encounters and does not establish two hours of unique authored story or two hours of human play.
 
 Oren takes longest in both runs. A separate test should compare gathering lantern nettles and reeds earlier against following one objective at a time. Signposting useful plants or sending the player to a second source would reduce the incentive to wait at one node. On both paths the company hits level 15 by Confluence. Compare alternative parties on the same route before increasing enemy power to compensate.
+
+## Tempest difficulty
+
+Open **Party → Difficulty** at camp or an inn with three heroes to change the current company. Older saves open in Normal. Origin stories remain solo with Normal rules. The server blocks switches during combat, contracts, rescues and travel. All existing movement and cast warnings remain available.
+
+In Tempest, enemies gain 3 power, attack intervals are divided by 1.22 and area attacks occur every second hit. A blast gains 6 power for each additional hero inside at impact. Heavies already double damage after armor, so a party standing inside one warning can lose its healer in a single cycle. Spread formation, moving allies, interrupting and timing group guard all matter. Kills and contracts pay 30% additional gold rounded down per award. Boss and contract drops gain one rarity tier up to the existing cap. Bosses also grant two star filings. Difficulty tuning lives in `shared/field_combat.json`.
+
+Run from `server`. The prepared routes activate companion skills, ask the healer to use Sustain, spread the party and equip earned gear when the actual stat comparison shows a gain with no losses. These runs skip optional bonds. The retry control deliberately uses a lightly equipped column and Rescue healing for the first Queen encounter on seed 2048.
+
+```sh
+go test ./cmd/mill_preview -run '^TestTempest' -count=1
+KITHLANDS_PILGRIMAGE=2048/prepared,2048/tempest,2048/tempest-retry,7331/tempest go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout=25m
+```
+
+| Route | Elapsed seconds | Encounters | Lowest HP | Party wipes | Final gold |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2048 prepared, Normal | 5,676.5 | 292 | 50% | 0 | 6,232 |
+| 2048 prepared, Tempest | 5,685.5 | 291 | 1% | 0 | 7,517 |
+| 2048 Tempest retry | 5,743.3 | 301 | 0% | 1 | 7,627 |
+| 7331 prepared, Tempest | 5,724.2 | 294 | 45% | 0 | 7,586 |
+
+The column lost its first Queen fight 535 seconds after creation. Two members hit zero HP before the final fall triggered automatic recall. The test then saves and cold loads at camp, changes formation and healing priorities, equips earned upgrades, re-enters the vault and defeats the Queen. That extra checkpoint brings the retry run to 21 restarts. All four parties finished the third contract round. On 2048 the prepared time difference was nine seconds, with a much smaller HP margin. The second seed exposes significant variance. These results cover one founder and party composition, with no claim of identical challenge across layouts.

@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && mode != "manual" && mode != "bonds" && mode != "bonds-alt" {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-retry", "prepared"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -44,6 +44,9 @@ type pilgrimage struct {
 	bytes       int64
 	load, write time.Duration
 	previous    float64
+	prepared    bool
+	retry       bool
+	tempest     bool
 	manual      bool
 	bonds       int
 }
@@ -91,7 +94,14 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			t.Fatal("damaged starting patrol", e.ID)
 		}
 	}
-	p := &pilgrimage{manual: mode == "manual", campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	p := &pilgrimage{
+		tempest:  strings.HasPrefix(mode, "tempest"),
+		prepared: mode == "tempest" || mode == "prepared",
+		retry:    mode == "tempest-retry",
+		manual:   mode == "manual",
+		campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
+		path:     path,
+	}
 	switch mode {
 	case "bonds":
 		p.bonds = 1
@@ -179,7 +189,7 @@ func (p *pilgrimage) checkpoint(label string) {
 		p.t.Fatal(label, err)
 	}
 	p.load += time.Since(begin)
-	if b.Seed != a.Seed || b.FounderName != a.FounderName || b.Lineup != a.Lineup || b.Leader != a.Leader || b.Formation != a.Formation || b.Members != a.Members || b.Progress.HP != a.Progress.HP || b.Progress.XP != a.Progress.XP || b.Gold != a.Gold || b.Elapsed != a.Elapsed {
+	if b.Tempest != a.Tempest || b.Seed != a.Seed || b.FounderName != a.FounderName || b.Lineup != a.Lineup || b.Leader != a.Leader || b.Formation != a.Formation || b.Members != a.Members || b.Progress.HP != a.Progress.HP || b.Progress.XP != a.Progress.XP || b.Gold != a.Gold || b.Elapsed != a.Elapsed {
 		p.t.Fatalf("%s changed party, position, growth or clock at reload: %v / %v, HP %v / %v", label, a.Members, b.Members, a.Progress.HP, b.Progress.HP)
 	}
 	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Doctrine, b.Doctrine) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
@@ -261,11 +271,21 @@ func (p *pilgrimage) origins() {
 	if len(p.v.Party) != 3 {
 		p.fail("party recruitment")
 	}
+	if p.tempest {
+		p.turn("difficulty:tempest")
+		if !p.v.Difficulty.Tempest {
+			p.fail("difficulty did not activate")
+		}
+	}
 	p.orders()
 	p.checkpoint("Founding party")
 }
 
 func (p *pilgrimage) orders() {
+	formation := "column"
+	if p.prepared {
+		formation = "spread"
+	}
 	for i := range p.f.Progress.Size {
 		if i == p.f.Leader {
 			continue
@@ -278,12 +298,17 @@ func (p *pilgrimage) orders() {
 		}
 		mode := "caster"
 		if i == healer {
+			if p.prepared && p.f.Doctrine[id] == 1 {
+				p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Hero: id, Mode: "tactics"}})
+				p.ticks++
+				p.actions++
+			}
 			mode = "wounded"
 		}
-		p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Hero: id, Mode: mode}, Formation: "column"})
+		p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Hero: id, Mode: mode}, Formation: formation})
 		p.ticks++
 		p.actions++
-		if (p.v.Party[i].Tactic.Mode == 0) != p.manual || p.v.Party[i].Priority != mode || p.v.Formation != "column" {
+		if (p.v.Party[i].Tactic.Mode == 0) != p.manual || p.v.Party[i].Priority != mode || p.v.Formation != formation {
 			p.fail("companion orders " + id)
 		}
 	}
@@ -301,25 +326,25 @@ func (p *pilgrimage) vale() {
 	}
 	p.turn("equip:" + p.f.Equipment[len(p.f.Equipment)-1].ID)
 	p.route("distillery", "make:brew", "well", "farm", "orchard", "herbbed", "farmer", "quest:brew", "apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron", "shaft", "quest:mine", "quest:smith", "silver", "crystal")
+	p.refit()
 	p.checkpoint("Valley trades")
 }
 
 func (p *pilgrimage) vaults() {
 	p.route("gateway", "dawn", "strongbox", "dusk", "reliquary")
+	p.refit()
 	p.checkpoint("Both bells")
-	p.visit("vault_seal")
-	for _, e := range p.v.Enemies {
-		if e.Kind == "boss" {
-			p.turn("engage:" + e.ID)
-			break
+	p.queenFight()
+	if p.retry {
+		if p.f.Progress.BossWins != 0 || !p.f.canSwap() || !p.f.tempestActive() {
+			p.fail("expected the unsupported party to wipe and regroup")
 		}
-	}
-	for i := 0; i < 180 && p.f.Progress.BossWins == 0; i++ {
-		if p.v.Combat {
-			p.fight()
-		} else {
-			p.turn("")
-		}
+		p.checkpoint("Queen defeat and recall")
+		p.prepared = true
+		p.orders()
+		p.refit()
+		p.visit("gateway")
+		p.queenFight()
 	}
 	if p.f.Progress.BossWins != 1 {
 		p.fail("queen survived")
@@ -332,6 +357,7 @@ func (p *pilgrimage) vaults() {
 		}
 		p.visit(p.f.court.Wings[j].Site.ID)
 	}
+	p.refit()
 	p.checkpoint("Amber Court")
 	p.route("amber_arch", "engage:vault_hound")
 	for i := 0; i < 300 && p.f.Marks["kill:warden_hound"] == 0; i++ {
@@ -380,6 +406,7 @@ func (p *pilgrimage) farRoads() {
 func (p *pilgrimage) contracts(round int) {
 	for _, h := range p.f.heroes {
 		p.route("camp", "swap:"+h.ID, "mastery:"+h.ID+":valor")
+		p.refit()
 		p.mission("contract", h.ID)
 		if p.f.Marks["contract:"+h.ID] != round {
 			p.fail("contract " + h.ID)
@@ -402,6 +429,7 @@ func (p *pilgrimage) returnVoyage(tier int) {
 	if p.v.Frontier.Action != "frontier:reckoning" {
 		p.fail("return unavailable")
 	}
+	p.refit()
 	p.turn(p.v.Frontier.Action)
 	resumed := false
 	for i := 0; i < 1300 && p.f.Rescue.Active; i++ {
@@ -586,4 +614,52 @@ func (p *pilgrimage) memoryHunt(q questDef) {
 		p.turn(action)
 	}
 	p.fail("hunt " + q.ID)
+}
+
+// Use only earned gear the satchel reports as a net upgrade. Re-read after
+// each equip because crossing a set threshold can change the next comparison.
+func (p *pilgrimage) refit() {
+	if !p.prepared {
+		return
+	}
+	for range 60 {
+		best := ""
+		score := 0
+		for _, g := range p.v.Inventory {
+			if g.GearDetails == nil || g.Change == nil {
+				continue
+			}
+			d := g.Change
+			if min(d.Power, d.Armor, d.Mana) >= 0 && d.Power+d.Armor+d.Mana > score {
+				score = d.Power + d.Armor + d.Mana
+				best = g.ID
+			}
+		}
+		if best == "" {
+			return
+		}
+		if p.v.Combat {
+			p.fight()
+			continue
+		}
+		p.turn("equip:" + best)
+	}
+	p.fail("gear selection stalled")
+}
+
+func (p *pilgrimage) queenFight() {
+	p.visit("vault_seal")
+	for _, e := range p.v.Enemies {
+		if e.Kind == "boss" {
+			p.turn("engage:" + e.ID)
+			break
+		}
+	}
+	for i := 0; i < 180 && p.f.Progress.BossWins == 0 && p.f.anchor().X > 150; i++ {
+		if p.v.Combat {
+			p.fight()
+		} else {
+			p.turn("")
+		}
+	}
 }

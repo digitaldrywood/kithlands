@@ -266,6 +266,9 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if s.Growth > 0 {
 		s.Growth = ripe
 	}
+	if f.tempestActive() {
+		spec.Gold = f.tempestGold(spec.Gold)
+	}
 	f.Gold += spec.Gold
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
 	if s.Wins%3 == 0 {
@@ -273,7 +276,14 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		s.Message += " • Potion"
 	}
 	if spec.Boss {
-		s.Message += " • " + f.rollGear("", 3)
+		quality := 3
+		if f.tempestActive() {
+			r := f.rules.Tempest
+			quality += r.Rarity
+			f.give(r.Material, r.Amount)
+			s.Message += " • +" + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
+		}
+		s.Message += " • " + f.rollGear("", quality)
 	} else if s.Wins%2 == 1 {
 		s.Message += " • " + f.rollGear("", 0)
 	}
@@ -409,6 +419,12 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		phase.Interval /= haste
 		phase.Windup /= haste
 	}
+	if f.tempestActive() {
+		rule := f.rules.Tempest
+		phase.Interval /= rule.Haste
+		phase.Frequency = min(phase.Frequency, rule.Frequency)
+		phase.Power += rule.Power
+	}
 	e.Bind = max(0, e.Bind-dt)
 	if e.Stun > 0 {
 		e.Stun -= dt
@@ -426,6 +442,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Timer = phase.Interval
 		center := point{e.AOEX, e.AOEZ}
 		radius := e.Radius
+		phase.Power += f.overlapPower(center, radius)
 		cast := e.Cast
 		e.endWindup()
 		e.Status = "Attacking"

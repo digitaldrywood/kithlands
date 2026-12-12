@@ -104,6 +104,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if err = f.checkTempest(); err != nil {
+		return nil, err
+	}
 	if err = f.checkWild(); err != nil {
 		return nil, err
 	}
@@ -367,6 +370,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 				break
 			}
 		}
+	} else if mode, ok := strings.CutPrefix(c.Action, "difficulty:"); ok {
+		f.setDifficulty(mode)
 	} else if choice, ok := strings.CutPrefix(c.Action, "mastery:"); ok {
 		f.chooseMastery(choice)
 	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
@@ -476,6 +481,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
 	}
+	frame.Difficulty = f.difficultyCard()
 	f.forecast(&frame)
 	frame.Focus = f.focusReadout()
 	for i, skill := range frame.Skills {
