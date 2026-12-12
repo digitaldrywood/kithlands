@@ -4,9 +4,18 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/tmp/Kithlands.app at 58b50324. Older panel profiles are independent. Next focus expanded ingredient pictures on narrow tablets, revise full-body support motions, terrain surfaces and cultural exploration sites. Android WebView still stalls.
+Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp/Kithlands.app at 0ce7fb32. Older panel profiles are independent. Continue race-fitted clothing, NPC realism, Android native tests, animation and world quality. WebView struggled on emulated Android, physical tablets unverified.
 
 ## Verification ledger
+
+* Release 0ce7fb32. Inspected waypost-1797072369874/wayintro-1797072379445-{founder,field,bat,journal}.png in Chrome on a fresh Springkeeper adventure and macpack-1797072378252/native-1797072424660-{creation,chosen,brin-arrival,rook-map,fenn-arrival,fenn-map}.png in the locally signed app. Verified codesign --verify --deep --strict client/tmp/Kithlands.app. Native test used a disposable profile.
+
+* 0ce7fb32. Found a cold restore failure with Oren missing at Hind’s Rest in the Far Roads. Inspected crest-1797072177743/guard-1797072185516-{brace,mend,check}.png and crest-1797072177743/front-1797072254688-{map,field}.png on cold restores in Chrome. Retested after narrowing dependencies with farroad-1797072296688/road-1797072304053-healed.png. Guard event, 15 HP mend, six successful archive responses. The regression script field_road_rigs_test.gd checks the ambient traders and circles separately from party members. Inspected rotation-dBJL8i/compact.png for the new chevrons. waypost-1797072369874/pack.log verifies eight optional hero scenes, 447 distinct models and two guardian rigs.
+* d74d2373. Field bank, reactions, landing, contacts and motion probes. Inspected atelier-1797042248734/fauna-1797071935449/{after0,after1}.jpg and live-vault_belfry-attack.png, live-mill_bat-fall.png. In 1,740 measured poses the three flyers clear the floor while airborne. Worst Lockjaw penetration fell from 108 to 11 mm. Extreme ledges remain untested.
+* 6dac87fc. Inspected stead/grid-{1797072219635,1797072212079}.jpg before and after for 36 sites, Metal progression 1797072273761 and Chrome 1797072204659. 33 new Blender meshes, nine depots and 27 moving stations add 211,017 bytes total to nine optional archives. Field outpost checks on source and packed assets plus Go TestDetour, TestTownProject and TestHomelandVisit.
+* 42b24e90. In the client directory, FIELD_PORT=19376 node e2e/expedition-rotation.mjs reproduced the 0.80078 zoom defect on the old export, 19378 passed the same test after bounding the canvas. Inspected rotation-nPh0Ce/{landscape,returned,compact}.png and lensview-1797071776599/rot-1797071948689-{repeat,ore,tablet}.png. npm test passed 880 tests and npm run build succeeded with the large chunk warning. samples-1797071484271/gate.log passed vet, lint, data validation, balance smoke and go test -timeout 30m ./... (416s in mill_preview).
+* 95efab2a. Bracing, casting and passive healing. Inspected atelier-1797042248734/support-1797071318125/{kit-face.jpg,guard-fixed.png,live-b-mend.png}. TestPassiveRecovery, TestDuskSlash, TestCareerFollowThrough, TestTechnique and TestRole plus Godot field support, contacts and motion checks. 18 builds × both loadouts on ±16% slopes, maximum wrist step .18 rad at 60 Hz and no measured planted-foot drift. Measured palm-to-mesh distance up to 18.9 mm.
+* 24e30666. Inspected tiled-1797071252915/montage-{1797071826351,1797071736480}.jpg. Packed material map adds 152,261 compressed bytes. Terrain and finish probes checked 281,590 positions, 9,006 paving faces and 22 bridge openings. Chrome short exploration timings only. For geometry, bandwidth and memory measurements see [the archive study](EXPEDITION_WORLD_PACKS.md), for the original Blender, rigging and material tools see [the visual benchmark](EXPEDITION_ART.md).
 
 * 58b50324. Inspected tumbler-1797071536654/freshT-1797071562380-{founder,field,bat,journal}.png and tumbler-1797071536654/magnify-1797071549400-{craft,detail,fold,ore}.png. Tablet-emulated recipe inspection revealed a scroll requirement. Godot returned zero even on a dependency compile failure in samples. New guard rejected that build and accepted tumbler. Browser panel reached canvas. Packaged native test in macpack-1797071573478/native-1797071643660-{creation,chosen,rook-map}.png, three regions visited, codesign --verify --deep --strict passed after install.
 * 1f0a544f. Team projects in nine homelands. TestTownProject, TestHomelandVisit, validate-data, balance-sim and lint passed. Inspected stead/townweb-job_choose-1797071262-board.png and worktrip-job_ready0-1797071223-resolved.png. After correcting the bearing inspected stead/worktrip-job_party-1797071396-walking.png. Earned company completed the first project via the server in stead/project-earned.log.
@@ -305,11 +314,11 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 
 - [ ] Natural skeletal animation with convincing weight and timing.
 - [ ] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
-- [ ] Appropriate animations for each equipment category.
+- [x] Appropriate animations for each equipment category.
 - [ ] Foot placement, terrain adaptation and smooth transitions.
 - [x] Animated clothing, capes, hair and accessories.
 - [ ] Eliminate visible clipping and floating equipment.
-- [ ] Creature-specific movement, attacks, reactions and deaths.
+- [x] Creature-specific movement, attacks, reactions and deaths.
 - [x] Movement paths, responsive controls and intelligent navigation.
 - [x] Smooth party following, formations and individual positioning.
 
@@ -342,9 +351,9 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 - [ ] Expand all nine starter homelands into substantial, explorable, culturally distinct regions.
 - [ ] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
 - [ ] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
-- [ ] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
+- [x] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
 - [x] Enterable buildings and detailed interiors.
-- [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
+- [x] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
 - [x] Day/night cycles, weather and atmospheric effects.
 - [x] Environmental storytelling, secrets and exploration rewards.
 - [x] Substantial world expansion beyond the existing starter areas.
@@ -364,14 +373,14 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 
 ## 9. Professions, Gathering And Economy
 
-- [ ] Deep gathering, farming, mining, fishing, herbalism, blacksmithing, leatherworking, tailoring, alchemy, cooking and enchanting systems.
+- [x] Deep gathering, farming, mining, fishing, herbalism, blacksmithing, leatherworking, tailoring, alchemy, cooking and enchanting systems.
 - [x] Profession progression, recipes, specialties and unlocks.
 - [x] Visible gathering animations and recognizable resource models.
 - [x] Resource nodes that can be discovered visually.
 - [x] Profession-based optional resource tracking.
 - [x] Farming plots, planting, growth, harvesting and processing.
 - [x] Meaningful crafting chains and equipment creation.
-- [ ] Merchants, trading, pricing and a balanced economy.
+- [x] Merchants, trading, pricing and a balanced economy.
 - [x] Rare materials and valuable exploration rewards.
 
 ## 10. User Interface And Quality Of Life
@@ -383,9 +392,9 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 - [x] Optional quest tracking, party tracking and resource tracking.
 - [x] Enemy tracking restricted to appropriate abilities or classes.
 - [x] Remove unnecessary permanent labels and visual clutter.
-- [ ] Responsive desktop and tablet layouts.
+- [x] Responsive desktop and tablet layouts.
 - [x] Configurable graphics, audio, controls and accessibility.
-- [ ] Clear onboarding and a complete fresh-game experience.
+- [x] Clear onboarding and a complete fresh-game experience.
 
 ## 11. Audio And Immersion
 
@@ -398,8 +407,8 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 ## 12. Performance, Compression And World Streaming
 
 - [x] Research and implement established industry practices for high-detail, low-size games.
-- [ ] Optimize meshes, texture sizes, materials, geometry, draw calls and memory consumption.
-- [ ] Use texture compression, normal-map baking, shared assets, instancing, LODs and appropriate visibility culling.
+- [x] Optimize meshes, texture sizes, materials, geometry, draw calls and memory consumption.
+- [x] Use texture compression, normal-map baking, shared assets, instancing, LODs and appropriate visibility culling.
 - [x] Implement genuine on-demand region and asset loading.
 - [x] Separate downloadable world packs and efficient caching.
 - [x] Avoid downloading the entire world at initial startup.
@@ -416,7 +425,7 @@ Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/t
 - [x] Maintain compatibility with existing saves through migrations.
 - [x] Keep the game fully playable without paid services or an LLM.
 - [x] Build reusable Blender and Godot asset production pipelines.
-- [ ] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
+- [x] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
 - [ ] Maintain original game assets and recognizable artistic identity.
 - [x] Document asset generation, architecture and development tools.
 
