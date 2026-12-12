@@ -4,6 +4,7 @@ var panel
 var hero := ""
 var slot := ""
 var draft := {}
+var previous := {}
 var mode := ""
 const MODES := {"auto": "Auto", "normal": "Normal", "boss": "Boss"}
 const SPENDING := {"ready": "When ready", "boss": "Boss only", "hold": "Hold"}
@@ -13,19 +14,36 @@ func edit(owner: Node, member: Dictionary, which: String) -> void:
 	panel = owner
 	hero = member.hero_id
 	slot = which
-	draft = member.tactic[slot].duplicate(true)
-	# JSON numbers arrive as floats. Go rejects 1.0 for an integer field.
-	for key in ["mana", "threat", "heal", "base"]:
-		draft[key] = int(draft[key])
-	if draft.get("moves") == null:
-		draft.moves = []
+	previous.clear()
+	draft = _settings(member.tactic[slot])
 	mode = member.tactic.switch
 	if mode == "preset":
 		mode = "auto"
 	panel.refresh()
 
 
+func _settings(source: Dictionary) -> Dictionary:
+	var settings := source.duplicate(true)
+	# JSON numbers arrive as floats. Go rejects 1.0 for an integer field.
+	for key in ["mana", "threat", "heal", "base"]:
+		settings[key] = int(settings[key])
+	if settings.get("moves") == null:
+		settings.moves = []
+	return settings
+
+
+func _copy(source: Dictionary) -> void:
+	if previous.is_empty():
+		previous = draft
+		draft = _settings(source)
+	else:
+		draft = previous
+		previous = {}
+	panel.refresh()
+
+
 func close() -> void:
+	previous.clear()
 	hero = ""
 	draft.clear()
 	panel.refresh()
@@ -171,5 +189,12 @@ func draw(member: Dictionary) -> void:
 		)
 	_priorities(member, y + (109 if tall else 85), width)
 	var bottom: float = panel.page.size.y - 52
-	panel._button("Cancel", panel._row(0, 2, bottom, 50), close)
-	panel._card("Save " + slot.capitalize(), panel._row(1, 2, bottom, 50), _save, true)
+	var other := "boss" if slot == "normal" else "normal"
+	panel._button("Cancel", panel._row(0, 3, bottom, 50), close)
+	panel._card(
+		"Copy " + other.capitalize() if previous.is_empty() else "Undo copy",
+		panel._row(1, 3, bottom, 50),
+		_copy.bind(member.tactic[other]),
+		false
+	)
+	panel._card("Save " + slot.capitalize(), panel._row(2, 3, bottom, 50), _save, true)

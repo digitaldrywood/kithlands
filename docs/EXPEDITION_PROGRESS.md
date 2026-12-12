@@ -130,3 +130,6 @@ Chrome party regression passed with `node client/e2e/expedition-party.mjs 19586`
 
 ### Reinforcement and starter equipment
 A playthrough from planting to harvest, weaving, fishing, combat, delivery and purchasing exposed a misleading body-slot label. Thornweave boosts the first party slot. It leaves the equipped garment in place. Character sheets now identify the starting weapon and material, then explain the reinforcement included in totals. Inspected `client/tmp/weavecheck-1797096752025-sheet-6.png` from FIELD_ADVENTURE=plot,mint,harvest:plot,bench,make:coat,wear. `go test . -run 'Test(WeaveSheet|FieldRecipes|FieldAdventure|RecipeReadiness)' -count=1` passed, including the five-rank cap and slot ownership across control changes.
+
+### Reusing profile settings
+Chrome QA with `node client/e2e/expedition-party.mjs 19591` passed on the finished export. A run begun before the export completed timed out on load. Inspected client/tmp/party-orders-Jk6SMu/{copy-boss,undo,edit-boss,copy-normal}.png. Copy brought the Boss reserve of 55 into Normal, Undo recovered the unsaved 40. After saving and reloading, copying Normal into Boss matched every saved setting and preserved Auto.

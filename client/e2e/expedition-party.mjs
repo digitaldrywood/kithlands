@@ -109,7 +109,11 @@ try {
   await shot("before-edit");
   await click(612, 213);
   await shot("reserve");
-  await click(872, 668);
+  await page.touchscreen.tap(640, 668);
+  await shot("copy-boss");
+  await click(640, 668);
+  await shot("undo");
+  await click(970, 668);
   await snapshot((f) => f.party[2].tactic.normal.mana === mana + 5);
   await click(300, 121);
   for (const [x, mode] of [
@@ -133,6 +137,22 @@ try {
   assert(end.party.every((h) => h.tactic.switch === "auto"));
   assert.equal(end.party[2].tactic.normal.mana, mana + 5);
   assert.deepEqual(end.party[2].tactic.boss, start.party[2].tactic.boss);
+  // Copy the newly saved Normal into Boss without changing the active mode.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await snapshot();
+  await page.keyboard.press("t");
+  await snapshot();
+  await click(966, 120);
+  await click(875, 468);
+  await shot("edit-boss");
+  await click(640, 668);
+  await shot("copy-normal");
+  await click(970, 668);
+  const copied = await snapshot(
+    (f) => f.party[2].tactic.boss.mana === mana + 5,
+  );
+  assert.deepEqual(copied.party[2].tactic.boss, end.party[2].tactic.normal);
+  assert.equal(copied.party[2].tactic.switch, "auto");
   assert.deepEqual(errors, []);
 } catch (e) {
   if (page)
