@@ -44,6 +44,7 @@ var bones
 var attire: Node3D
 var _cast_light: OmniLight3D
 var warning: MeshInstance3D
+var _surge: MeshInstance3D
 var _livery := ""
 var _identity := ""
 var _battle_stage := 1
@@ -493,7 +494,26 @@ func telegraph(info: Dictionary) -> void:
 	var duration := maxf(.001, info.get("duration", 0.))
 	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
 	warning.material_override.set_shader_parameter("charge", progress)
+	if _surge:
+		_surge.visible = kind in NATIVE_FAUNA
 	if kind in NATIVE_FAUNA:
+		if not _surge:
+			_surge = MeshInstance3D.new()
+			warning.add_child(_surge)
+			var curl := CylinderMesh.new()
+			curl.top_radius = 1.
+			curl.bottom_radius = 1.
+			curl.cap_top = false
+			curl.cap_bottom = false
+			curl.radial_segments = 96
+			curl.rings = 5
+			_surge.mesh = curl
+			_surge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var surf := ShaderMaterial.new()
+			surf.shader = preload("res://surge.gdshader")
+			_surge.material_override = surf
+		_surge.material_override.set_shader_parameter("undertow", kind == "reef_mantis")
+		_surge.material_override.set_shader_parameter("charge", progress)
 		if not _cast_light:
 			_cast_light = OmniLight3D.new()
 			add_child(_cast_light)
@@ -512,6 +532,10 @@ func telegraph(info: Dictionary) -> void:
 		warning.material_override.set_shader_parameter(
 			"shelf", bank.parameters() if bank else Vector4.ZERO
 		)
+		if _surge:
+			_surge.material_override.set_shader_parameter(
+				"shelf", bank.parameters() if bank else Vector4.ZERO
+			)
 
 
 func _position(info: Dictionary) -> Vector3:

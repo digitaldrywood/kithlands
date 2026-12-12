@@ -192,3 +192,9 @@ After the first rescue the mother tree sprouts and the dispensary gains shell tr
 ### Rain readability • December 12
 
 Compared native FIELD_RAIN=1 paired arrival and orbit captures under client/tmp/mistproof-1797100852391-{baseline,candidate}-{mira,vara,kest,fenn}-{arrival,orbit}.png. Moving the start of depth fog with the camera focus clears the coat, face and ground at the player's feet in the gardens, court and forest while distant silhouettes still disappear into weather. Fenn remains the underwater control. Checked native views, browser review pending.
+
+### Regional cast warnings
+
+[Orchard](proofs/expedition-surge/orchard.webp) and [reef](proofs/expedition-surge/reef.webp) each show the earlier ring above the new version, early, middle and late in the cast. Progress comes from the Go snapshot. The added surface curls inward for the mantis and flickers upward for the newt. The outer edge and the radial timer stay in place. One extra transparent draw per visible active native creature cast. No combat values changed.
+
+Inspected Metal FIELD_FOUNDER=1 FIELD_ORIGINS=rook,fenn on port 19594 ending in both recruitments, client/tmp/surge-1797101106944-{rook,fenn}-battle-2.png. Mac OpenGL compatibility at client/tmp/surge-1797101106944-glb/{1,5}/cast-{0,1,2}.png compared with glring-1797097606401. Both OpenGL runs logged the previously seen one-time sampler warning. No missing texture was obvious. This effect and the foot pivot adjustment postdate the practice panel.
