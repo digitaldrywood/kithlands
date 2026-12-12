@@ -61,25 +61,50 @@ static func read_boon(row: Button, e: Dictionary) -> void:
 	row.focus_mode = Control.FOCUS_ALL
 
 
+# Skill order in the book can differ from the action bar. Only advertise
+# bindings for learned actions with an actual slot in the current layout.
+static func binding(skill: Dictionary, slots: Array, keys: String) -> String:
+	if not skill.get("learned", true):
+		return ""
+	for i in mini(slots.size(), keys.length()):
+		if slots[i].id == skill.id:
+			return "Key %s   ·   " % keys[i]
+	return ""
+
+
+static func costs(s: Dictionary) -> PackedStringArray:
+	var stats := PackedStringArray()
+	if s.cost > 0:
+		stats.append("%d mana" % s.cost)
+	if s.cooldown > 0:
+		stats.append("%.1fs cooldown" % s.cooldown)
+	if s.duration > 0:
+		stats.append("%.1fs cast" % s.duration)
+	if s.get("range", 0) > 0:
+		stats.append("%s m" % String.num(s.range, 2))
+	return stats
+
+
 static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
 	if s.has("seconds") and s.has("source"):
 		lines.append("[color=#f3ce87]" + s.source + "[/color]")
 		lines.append(s.description)
 		return
 	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
-	lines.append(s.description)
-	if s.get("follow_through"):
-		lines.append("[color=#eec894]" + s.follow_through + "[/color]")
-	if s.get("link"):
-		lines.append("[color=#83ebd5]" + s.link + "[/color]")
-	var data := "%d mana   ·   %.1fs cooldown" % [s.cost, s.cooldown]
-	if s.duration > 0:
-		data += "   ·   %.1fs cast" % s.duration
-	if s.range > 0:
-		data += "   ·   %.1f m" % s.range
-	lines.append("[color=#93d8ff]" + data + "[/color]")
+	var stats := costs(s)
+	if s.get("aoe"):
+		stats.append("Area")
+	if stats:
+		lines.append("[color=#93d8ff]" + "  ·  ".join(stats) + "[/color]")
 	if s.get("reason"):
 		lines.append("[color=#ffc1a3]" + s.reason + "[/color]")
+	elif s.get("learned", false) and not s.locked:
+		lines.append("[color=#9ce0b9]Ready[/color]")
+	lines.append("\n" + s.description)
+	if s.get("follow_through"):
+		lines.append("\n[color=#eec894]" + s.follow_through + "[/color]")
+	if s.get("link"):
+		lines.append("\n[color=#83ebd5]" + s.link + "[/color]")
 	if s.get("next_rank"):
 		lines.append("[color=#8ce1ca]" + s.next_rank + "[/color]")
 	if s.get("basic") and s.get("upgrade_name"):

@@ -21,6 +21,7 @@ var sort_mode := Button.new()
 var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
+var action_keys := ""
 var notebook := Exchange.new()
 var trails := preload("res://field_waysides.gd").new()
 var site_names: Dictionary = {}
@@ -224,8 +225,13 @@ func _layout() -> void:
 	if not visible:
 		return
 	var viewport := get_viewport().get_visible_rect().size
-	var tall := viewport.y > viewport.x * 1.22
+	var tall := viewport.y > viewport.x * (1.10 if page == "party" else 1.22)
 	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
+	if tall and page == "party":
+		# Near-square tablet screens need space for the selected spell and
+		# its details even when the viewport is only slightly taller.
+		frame.scale = Vector2.ONE * minf(1.82, viewport.y / 982.)
+		call_deferred("_reveal_selection")
 	var w := minf(992, viewport.x / frame.scale.x - 28)
 	var h := minf(1120 if tall else 646, viewport.y / frame.scale.y - 30)
 	var paper := page == "equipment"
@@ -253,7 +259,7 @@ func _layout() -> void:
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
 	_place(filters, 20, 125, w - 40 if tall else 440, 42)
-	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests"] else 380.0
+	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests", "party"] else 380.0
 	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
 	if tall:
 		_place(details, 20, 194 + list_height, w - 40, h - 252 - list_height)
@@ -491,6 +497,8 @@ func _update() -> void:
 				if item.get("owner", int(item.id)) == state.leader and item.get("learned", true):
 					selection = key
 					break
+		if page == "party" and category == 1:
+			call_deferred("_reveal_selection")
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
 		if page == "quests" and category not in [2, 4, 6]:
@@ -512,6 +520,8 @@ func _update() -> void:
 		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
 		var caption := _subtitle(entry)
+		if page == "party" and category == 1:
+			caption = GUIDE.binding(entry, state.skills, action_keys) + caption
 		var color := _color(entry)
 		row.get_child(0).texture = art
 		row.get_child(1).text = entry.name
@@ -911,7 +921,10 @@ func _detail(e: Dictionary) -> void:
 	panorama.visible = hero_page and landscape != null
 	if panorama.visible:
 		panorama.texture = landscape
-	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page or e.get("slot") else 18)
+	var power := page == "party" and category == 1
+	lore.add_theme_font_size_override(
+		"normal_font_size", 16 if hero_page or e.get("slot") or power else 18
+	)
 	match page:
 		"roster":
 			if category == 3:
@@ -970,7 +983,12 @@ func _detail(e: Dictionary) -> void:
 		secondary.hide()
 	_place_actions()
 	_set_text(
-		("\n" if hero_page or e.get("slot") or page == "party" and category == 0 else "\n\n").join(
-			lines
+		(
+			(
+				"\n"
+				if hero_page or e.get("slot") or page == "party" and category in [0, 1]
+				else "\n\n"
+			)
+			. join(lines)
 		)
 	)

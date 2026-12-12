@@ -80,15 +80,7 @@ static func tooltip(hud) -> void:
 			hud.LIGHT,
 			HORIZONTAL_ALIGNMENT_LEFT
 		)
-	var details := PackedStringArray()
-	if s.cost > 0:
-		details.append("%d mana" % s.cost)
-	if s.cooldown > 0:
-		details.append("%.1fs cooldown" % s.cooldown)
-	if s.duration > 0:
-		details.append("%.1fs cast" % s.duration)
-	if s.get("range", 0) > 0:
-		details.append("%.1f m" % s.range)
+	var details: PackedStringArray = hud.GUIDE.costs(s)
 	hud._text(
 		Rect2(x + 13, y + 108, 422, 23),
 		"  ·  ".join(details),

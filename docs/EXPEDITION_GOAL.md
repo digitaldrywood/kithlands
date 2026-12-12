@@ -350,7 +350,7 @@ Develop substantial, explorable regions containing:
 - [x] Hidden paths
 - [x] Treasure
 - [x] Gathering locations
-- [ ] Farms
+- [x] [Farms](proofs/expedition-crofts/README.md)
 - [x] Workshops
 - [x] Environmental puzzles
 - [x] [Rare encounters](proofs/expedition-homeland-hunts/README.md) · nine opt-in quarry trails
@@ -526,7 +526,7 @@ Improve:
 - [ ] Inventory
 - [x] Equipment inspection
 - [ ] Talent selection
-- [ ] Spellbook
+- [x] [Spellbook](proofs/expedition-powers/README.md)
 - [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] Crafting
 - [ ] Trading

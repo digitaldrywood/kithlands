@@ -253,6 +253,7 @@ func _apply() -> void:
 	for i in 9:
 		letters += bindings.KEYS[int(values["action_%d" % i])]
 	game.hud.action_keys = letters
+	game.bag.action_keys = letters
 	game.hud.danger = int(values.danger)
 	game.hud.high_contrast = values.contrast == 1
 	if bindings.visible:

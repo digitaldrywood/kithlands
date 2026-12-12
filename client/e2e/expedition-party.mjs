@@ -98,7 +98,20 @@ try {
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--journal")) {
+  if (process.argv.includes("--powers")) {
+    await page.keyboard.press("c");
+    await click(297, 185);
+    await shot("powers");
+    await page.touchscreen.tap(310, 448);
+    await shot("heal");
+    await page.setViewportSize({ width: 790, height: 1120 });
+    await shot("portrait-heal");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("square-heal");
+    await page.keyboard.press("Escape");
+    await shot("return");
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--journal")) {
     await page.keyboard.press("j");
     await shot("journal");
     await click(330, 326);
