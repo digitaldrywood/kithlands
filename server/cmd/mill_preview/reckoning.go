@@ -1,0 +1,228 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+type tideModifier struct {
+	Health, Haste float64
+	Power         int
+}
+type tideEffect struct {
+	Mana, Delay float64
+	Leech       int
+	Farthest    bool
+}
+type tidePrize struct {
+	Base, Name         string
+	Power, Armor, Mana int
+}
+type reckoningPlan struct {
+	Name, Intro string
+	TierNames   []string
+	Tiers       []tideModifier
+	Rewards     []tidePrize
+	Foes        map[string]foeSpec
+	Effects     map[string]tideEffect
+	Gold, XP    int
+	Stages      []frontierStep
+}
+
+// Give the return journey its own persistent patrol IDs. The original
+// patrols, checkpoint indices and recovered villagers stay in the save.
+func (f *fieldSession) initReckoning(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_reckoning.json"))
+	if err != nil {
+		return err
+	}
+	b := &f.rescue.Return
+	if err = json.Unmarshal(raw, b); err != nil {
+		return err
+	}
+	if len(b.Tiers) < 2 || len(b.TierNames) != len(b.Tiers) || len(b.Rewards) != 3 || len(b.Stages) == 0 || !b.Stages[0].Checkpoint || b.XP <= 0 || b.Gold <= 0 {
+		return fmt.Errorf("incomplete return expedition")
+	}
+	for _, t := range b.Tiers {
+		if t.Health < 1 || t.Haste < 1 || t.Power < 0 {
+			return fmt.Errorf("invalid tide scaling")
+		}
+	}
+	for id, spec := range b.Foes {
+		if _, exists := f.rules.Foes[id]; exists || spec.Model == "" || spec.Name == "" || spec.HP <= 0 || spec.Interval <= 0 || spec.Speed <= 0 {
+			return fmt.Errorf("invalid tide foe %s", id)
+		}
+		if spec.Boss && len(spec.Phases) < 2 {
+			return fmt.Errorf("missing tide phases for %s", id)
+		}
+		for _, p := range spec.Phases {
+			if _, ok := b.Effects[p.Name]; !ok {
+				return fmt.Errorf("missing tide effect %s", p.Name)
+			}
+		}
+		f.rules.Foes[id] = spec
+	}
+	offsets := [3]point{{0, 0}, {-2.6, 1.8}, {2.6, -1.8}}
+	for i := range b.Stages {
+		s := &b.Stages[i]
+		site := f.place(s.ID)
+		if site.Kind != "frontier" || s.Objective == "" || s.Text == "" || len(s.Spawn) > len(offsets) || len(s.Spawn) == 0 && s.Seconds <= 0 {
+			return fmt.Errorf("bad return site %s", s.ID)
+		}
+		for j, kind := range s.Spawn {
+			if _, ok := b.Foes[kind]; !ok {
+				return fmt.Errorf("unknown tide foe %s", kind)
+			}
+			key := fmt.Sprintf("cf_tide_%02d_%d", i, j)
+			if j == 0 {
+				s.Patrol = key
+				s.Enemy = b.Foes[kind].Name
+			} else {
+				s.Wardens = append(s.Wardens, key)
+			}
+			pos := site.add(offsets[j])
+			f.world.Patrols = append(f.world.Patrols, patrol{point: pos, ToX: pos.X, ToZ: pos.Z, ID: key, Kind: kind, Level: 10, Group: "tide_" + s.ID})
+		}
+	}
+	var world map[string]json.RawMessage
+	if err := json.Unmarshal(f.raw, &world); err != nil {
+		return err
+	}
+	if world["patrols"], err = json.Marshal(f.world.Patrols); err != nil {
+		return err
+	}
+	f.raw, err = json.Marshal(world)
+	return err
+}
+func (f *fieldSession) checkTide(s *expedition) error {
+	r := s.Rescue
+	if r.Clears < 0 || r.Index < 0 || r.Index > len(f.rescue.Stages) || r.Index > f.rescue.Boundary && !r.Reckoning || r.Index < f.rescue.Boundary && (r.Reckoning || r.Clears > 0) {
+		return fmt.Errorf("invalid expedition stage")
+	}
+	if r.Active && (r.Index >= len(f.rescue.Stages) || r.Index == f.rescue.Boundary && !r.Reckoning || r.Secured == nil || s.Home != nil || s.Contract != nil || s.Progress.Size != 3) {
+		return fmt.Errorf("invalid expedition party")
+	}
+	if r.Reckoning && (r.Index >= len(f.rescue.Stages) || r.Secured == nil) {
+		return fmt.Errorf("invalid return checkpoint")
+	}
+	return nil
+}
+func (f *fieldSession) tideIndex(r rescueState) int {
+	return min(r.Clears, len(f.rescue.Return.Tiers)-1)
+}
+func (f *fieldSession) tideMax(e foeState, r rescueState) int {
+	if !r.Reckoning || !strings.HasPrefix(e.ID, "cf_tide_") {
+		return e.MaxHP
+	}
+	base := f.rules.Foes[e.Kind].HP + 12*(e.Level-1)
+	return int(float64(base) * f.rescue.Return.Tiers[f.tideIndex(r)].Health)
+}
+func (f *fieldSession) beginReturn() bool {
+	if !f.frontierAvailable() || !f.canSwap() || f.Rescue.Index < f.rescue.Boundary || f.Rescue.Active {
+		return false
+	}
+	f.Rescue.Reckoning = true
+	return true
+}
+func (f *fieldSession) finishReturn() {
+	b := f.rescue.Return
+	tier := f.tideIndex(f.Rescue)
+	item := b.Rewards[f.Rescue.Clears%len(b.Rewards)]
+	f.rollGear(item.Base, min(5, 4+tier))
+	g := &f.Equipment[len(f.Equipment)-1]
+	g.Name = item.Name + " of the " + g.Affix
+	g.Power += item.Power
+	g.Armor += item.Armor
+	g.Mana += item.Mana
+	f.Rescue.Clears++
+	f.Rescue.Index = f.rescue.Boundary
+	f.Rescue.Reckoning = false
+	for key := range f.Rescue.Secured {
+		if strings.HasPrefix(key, "cf_tide_") {
+			delete(f.Rescue.Secured, key)
+		}
+	}
+	f.exitFrontier()
+	f.awardXP(b.XP)
+	f.Gold += b.Gold
+	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, b.XP, b.Gold)
+	f.dirty = true
+}
+func (f *fieldSession) returnCard(r *rescueView) {
+	b := f.rescue.Return
+	index := f.Rescue.Index - f.rescue.Boundary
+	tier := f.tideIndex(f.Rescue)
+	r.Name = b.Name
+	r.Stage = index + 1
+	r.Progress = fmt.Sprintf("%s · %d / %d", b.TierNames[tier], index, len(b.Stages))
+	r.Reward = fmt.Sprintf("%s · %d XP · %d gold", b.Rewards[f.Rescue.Clears%len(b.Rewards)].Name, b.XP, b.Gold)
+	if index == 0 {
+		r.Description = b.Intro
+		if tier > 0 {
+			r.Description += fmt.Sprintf(" High tide increases enemy health by %.0f%% and attack speed by %.0f%%.", (b.Tiers[tier].Health-1)*100, (b.Tiers[tier].Haste-1)*100)
+		}
+	}
+	if r.Active {
+		if ward := f.frontierWard(); ward != "" {
+			if e := f.foe(ward); e != nil {
+				r.Objective = "Clear the escort • " + e.Name
+			}
+		}
+		return
+	}
+	r.NextExpedition = true
+	r.NextSite = ""
+	r.Objective = b.Stages[index].Objective
+	r.Action = ""
+	r.Label = ""
+	switch {
+	case !r.Available:
+		r.Objective = "Bring three heroes to camp."
+	case !f.canSwap():
+		r.Action = "use:camp"
+		r.Label = "Return to camp"
+	default:
+		r.Action = "frontier:reckoning"
+		r.Label = "Begin " + b.TierNames[tier]
+		if f.Rescue.Reckoning {
+			r.Label = "Resume voyage"
+		}
+	}
+}
+
+func (f *fieldSession) checkTidePrizes() error {
+	for _, p := range f.rescue.Return.Rewards {
+		if p.Name == "" || !slices.ContainsFunc(f.economy.Equipment, func(g fieldItem) bool { return g.ID == p.Base }) {
+			return fmt.Errorf("invalid tide prize %s", p.Base)
+		}
+	}
+	return nil
+}
+func (f *fieldSession) windupPoint(e *foeState, phase string, center point) point {
+	if !f.Rescue.Reckoning || !f.rescue.Return.Effects[phase].Farthest {
+		return center
+	}
+	for i := range f.Progress.Size {
+		p := f.Members[i]
+		if f.Progress.HP[i] > 0 && e.dist(p) > e.dist(center) && f.mesh.clear(e.point, p) {
+			center = p
+		}
+	}
+	return center
+}
+func (f *fieldSession) tideImpact(e *foeState, cast string, i, loss int) {
+	if !f.Rescue.Reckoning || f.guarded(i) || loss <= 0 {
+		return
+	}
+	effect := f.rescue.Return.Effects[cast]
+	f.Mana[i] = max(0, f.Mana[i]-effect.Mana)
+	f.Attack[i] += effect.Delay
+	if gain := min(e.MaxHP-e.HP, effect.Leech*loss); gain > 0 {
+		e.HP += gain
+		f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -gain, Kind: "mend"})
+	}
+}

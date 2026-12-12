@@ -23,6 +23,9 @@ func (g *game) member(s state, id int) *combat.Combatant {
 	class := g.data.ClassByID(slot.Class)
 	c := character.New(slot.Name, slot.Class, class)
 	c.Level = s.level()
+	if s.levels[id] > 0 {
+		c.Level = s.levels[id]
+	}
 	c.MaxHP += (c.Level - 1) * hpPerLevel
 	c.CurrentHP = s.HP[id]
 	inv := inventory.New()

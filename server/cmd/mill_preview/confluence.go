@@ -12,40 +12,46 @@ import (
 )
 
 type frontierStep struct {
+	Spawn                                               []string
 	ID, Objective, Text, Patrol, Enemy, Rescue, Salvage string
 	Wardens                                             []string
 	Seconds                                             float64
 	Checkpoint, Repair, Elite, Escort, Forge, Keepsake  bool
 }
 type rescuePlan struct {
+	Boundary    int
+	Return      reckoningPlan
 	Name, Intro string
 	Reward      fieldItem
 	Gold, XP    int
 	Stages      []frontierStep
 }
 type rescueState struct {
-	Index   int
-	Active  bool
-	Channel float64
-	Secured map[string]bool
+	Reckoning bool
+	Clears    int
+	Index     int
+	Active    bool
+	Channel   float64
+	Secured   map[string]bool
 }
 type rescueView struct {
-	Active      bool     `json:"active"`
-	Available   bool     `json:"available"`
-	Done        bool     `json:"done"`
-	Stage       int      `json:"stage"`
-	Rescued     []string `json:"rescued"`
-	Repaired    []string `json:"repaired"`
-	Escort      string   `json:"escort"`
-	Checkpoint  string   `json:"checkpoint"`
-	NextSite    string   `json:"next_site"`
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
-	Objective   string   `json:"objective"`
-	Reward      string   `json:"reward"`
-	Progress    string   `json:"progress"`
-	Action      string   `json:"action"`
-	Label       string   `json:"label"`
+	NextExpedition bool     `json:"next_expedition,omitempty"`
+	Active         bool     `json:"active"`
+	Available      bool     `json:"available"`
+	Done           bool     `json:"done"`
+	Stage          int      `json:"stage"`
+	Rescued        []string `json:"rescued"`
+	Repaired       []string `json:"repaired"`
+	Escort         string   `json:"escort"`
+	Checkpoint     string   `json:"checkpoint"`
+	NextSite       string   `json:"next_site"`
+	Name           string   `json:"name"`
+	Description    string   `json:"description"`
+	Objective      string   `json:"objective"`
+	Reward         string   `json:"reward"`
+	Progress       string   `json:"progress"`
+	Action         string   `json:"action"`
+	Label          string   `json:"label"`
 }
 
 // Only the patrols confronting the current expedition objective are live.
@@ -61,6 +67,11 @@ func (f *fieldSession) initConfluence(dir string) error {
 	if len(f.rescue.Stages) == 0 || f.rescue.Reward.ID == "" || f.place("cf00").Kind != "frontier" {
 		return errors.New("incomplete Confluence expedition")
 	}
+	if err := f.checkTidePrizes(); err != nil {
+		return err
+	}
+	f.rescue.Boundary = len(f.rescue.Stages)
+	f.rescue.Stages = append(f.rescue.Stages, f.rescue.Return.Stages...)
 	for _, s := range f.rescue.Stages {
 		if f.place(s.ID).Kind != "frontier" || s.Objective == "" {
 			return fmt.Errorf("missing Confluence stage %q", s.ID)
@@ -90,7 +101,7 @@ func (f *fieldSession) initConfluence(dir string) error {
 	return nil
 }
 func (f *fieldSession) frontierStage() frontierStep {
-	if f.Rescue.Index < 0 || f.Rescue.Index >= len(f.rescue.Stages) {
+	if f.Rescue.Index < 0 || f.Rescue.Index >= len(f.rescue.Stages) || !f.Rescue.Reckoning && f.Rescue.Index >= f.rescue.Boundary {
 		return frontierStep{}
 	}
 	return f.rescue.Stages[f.Rescue.Index]
@@ -99,12 +110,16 @@ func (f *fieldSession) frontierAvailable() bool {
 	return f.Progress.Size == 3 && f.Progress.BossWins > 0
 }
 func (f *fieldSession) frontierCheckpoint() string {
-	for i := f.Rescue.Index - 1; i >= 0; i-- {
+	start := 0
+	if f.Rescue.Index >= f.rescue.Boundary {
+		start = f.rescue.Boundary
+	}
+	for i := f.Rescue.Index - 1; i >= start; i-- {
 		if s := f.rescue.Stages[i]; s.Checkpoint {
 			return s.ID
 		}
 	}
-	return f.rescue.Stages[0].ID
+	return f.rescue.Stages[start].ID
 }
 func (f *fieldSession) deployFrontier() {
 	s := f.frontierStage()
@@ -119,6 +134,7 @@ func (f *fieldSession) deployFrontier() {
 		if !f.Rescue.Active || f.Rescue.Secured[e.ID] || e.ID != s.Patrol && !slices.Contains(s.Wardens, e.ID) {
 			continue
 		}
+		e.MaxHP = f.tideMax(*e, f.Rescue)
 		e.disengage()
 		e.Returning = false
 		e.Status = "Patrol"
@@ -135,6 +151,12 @@ func (f *fieldSession) frontierAction(action string) {
 			}
 		}
 		f.exitFrontier()
+		return
+	}
+	if action == "frontier:reckoning" && f.beginReturn() {
+		action = "frontier:go"
+	} else if f.Rescue.Index >= f.rescue.Boundary {
+		f.Progress.Message = "Choose the return voyage at camp with three heroes."
 		return
 	}
 	if action != "frontier:go" || !f.frontierAvailable() || !f.canSwap() || f.frontierStage().ID == "" {
@@ -237,6 +259,10 @@ func (f *fieldSession) advanceFrontier() {
 		}
 	}
 	if f.Rescue.Index >= len(f.rescue.Stages) {
+		f.finishReturn()
+		return
+	}
+	if !f.Rescue.Reckoning && f.Rescue.Index == f.rescue.Boundary {
 		f.exitFrontier()
 		f.awardXP(f.rescue.XP)
 		f.Gold += f.rescue.Gold
@@ -256,7 +282,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		Stage: min(len(plan.Stages), f.Rescue.Index+1), Name: plan.Name,
 		Description: plan.Intro, Objective: s.Objective, Reward: plan.Reward.Name + " • +1 mana/sec",
 		NextSite: s.ID, Checkpoint: f.frontierCheckpoint(), Rescued: []string{}, Repaired: []string{},
-		Progress: fmt.Sprintf("%d / %d", f.Rescue.Index, len(plan.Stages)),
+		Progress: fmt.Sprintf("%d / %d", f.Rescue.Index, plan.Boundary),
 	}
 	escort := ""
 	for _, prev := range plan.Stages[:f.Rescue.Index] {
@@ -273,14 +299,18 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		v.Inventory = append(v.Inventory, plan.Reward)
 		v.Boons = append(v.Boons, plan.Reward.Name)
 	}
+	if f.Rescue.Index >= plan.Boundary {
+		f.returnCard(&r)
+	}
 	switch {
+	case r.NextExpedition:
 	case r.Done:
 		r.Objective = "All three crews returned."
 	case r.Active:
 		if s.Escort {
 			r.Escort = escort
 		}
-		if f.frontierWard() != "" {
+		if !f.Rescue.Reckoning && f.frontierWard() != "" {
 			r.Objective = "Defeat both archive wardens"
 		}
 		if f.Rescue.Channel > 0 {

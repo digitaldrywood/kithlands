@@ -150,8 +150,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.loadRoster(&saved.fieldRoster, saved.Progress.Size); err != nil {
 			return nil, err
 		}
-		if saved.Rescue.Index < 0 || saved.Rescue.Index > len(f.rescue.Stages) || saved.Rescue.Active && (saved.Rescue.Index == len(f.rescue.Stages) || saved.Rescue.Secured == nil || saved.Home != nil || saved.Contract != nil) {
-			return nil, errors.New("invalid rescue state")
+		if err = f.checkTide(&saved); err != nil {
+			return nil, err
 		}
 		if err = f.validateContract(&saved); err != nil {
 			return nil, err
@@ -163,7 +163,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		check := saved.Progress
 		check.Wins = max(check.Wins, check.Size-1)
 		check.Battles = max(check.Battles, check.Wins)
-		if check.XP < 0 || !f.valid(f.stats(check)) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
+		if check.XP < 0 || !f.valid(f.statsFor(check, saved.Lineup, saved.Masteries)) || saved.Leader < 0 || saved.Leader >= saved.Progress.Size || saved.Cooldowns == nil {
 			return nil, errors.New("invalid field save")
 		}
 		// Reconcile by stable id when art and patrol positions change.
@@ -176,8 +176,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 				if old.ID == next.ID && old.Kind == next.Kind {
 					old.point, _ = f.mesh.project(old.point)
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
-					old.MaxHP = next.MaxHP
-					old.HP = min(old.HP, next.MaxHP)
+					old.MaxHP = f.tideMax(next, saved.Rescue)
+					old.HP = min(old.HP, old.MaxHP)
 					f.Foes[i] = old
 					break
 				}

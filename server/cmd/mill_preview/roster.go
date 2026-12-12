@@ -352,6 +352,13 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	}
 	for i := range v.Party {
 		v.Party[i].HeroID = f.Lineup[i]
+		v.Party[i].Level = f.heroLevel(f.Lineup[i])
+		if level := v.Party[i].Level; level >= 10 {
+			v.Party[i].VeteranXP = f.Masteries[f.Lineup[i]].Training
+			if level < len(f.rules.Levels) {
+				v.Party[i].VeteranNext = f.rules.Levels[level]
+			}
+		}
 		if f.Lineup[i] == f.Founder {
 			v.Party[i].Headwear = f.FounderHeadwear
 			v.Party[i].Appearance = f.FounderLook

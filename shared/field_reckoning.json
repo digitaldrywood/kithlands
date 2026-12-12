@@ -1,0 +1,60 @@
+{
+  "name":"The River Runs Backwards",
+  "intro":"At midnight the reefglass compass points upstream. The names we freed are drifting back to the Archive. Bring three heroes through the nine districts to stop the second tide.",
+  "tierNames":["Second Tide","High Water","Black Flood"],
+  "tiers":[{"health":1.0,"power":0,"haste":1.0},{"health":1.28,"power":1,"haste":1.08},{"health":1.55,"power":2,"haste":1.15}],
+  "rewards":[
+    {"base":"weirguard_ring_2","name":"Breakwater Signet","armor":4},
+    {"base":"ashwing_ring_2","name":"Sunken Star","power":4},
+    {"base":"moondrop_ring_2","name":"Pearl of Return","mana":2}
+  ],
+  "gold":165,"xp":185,
+  "foes":{
+    "wake_hound":{"name":"Scour hound","model":"wolf","livery":"96b9dc","monster":"wolf","cast":"Foam bite","hp":290,"power":6,"aggro":8,"speed":3.5,"interval":2.2,"respawn":200,"xp":26,"gold":9},
+    "wake_glass":{"name":"Glasswing","model":"bat","livery":"e5b5fa","monster":"mill_bat","cast":"Silver shriek","hp":230,"power":5,"aggro":8,"speed":3.8,"interval":2.1,"respawn":200,"xp":21,"gold":7},
+    "wake_warden":{"name":"Oath collector","model":"goblin","livery":"9ebdae","monster":"goblin","cast":"Chain lash","hp":415,"power":7,"aggro":8,"speed":2.9,"interval":2.4,"respawn":200,"xp":34,"gold":11},
+    "wake_ink":{"name":"Living ink","model":"slime","livery":"d394ea","monster":"slime","cast":"Spilled memory","hp":310,"power":6,"aggro":8,"speed":2.6,"interval":2.35,"respawn":200,"xp":28,"gold":10},
+    "wake_singer":{"name":"Ilyra, the Empty Choir","model":"boss","livery":"b6daff","monster":"mill_bat","cast":"Choir","hp":1950,"power":8,"aggro":8,"speed":2.8,"interval":2.5,"respawn":200,"xp":104,"gold":58,"boss":true,
+      "phases":[
+        {"name":"Hush","threshold":100,"windup":2.4,"radius":2.1,"interval":2.5,"power":0,"frequency":3},
+        {"name":"Hollow note","threshold":68,"windup":2.15,"radius":2.6,"interval":2.1,"power":1,"frequency":2},
+        {"name":"Final refrain","threshold":31,"windup":1.8,"radius":3.3,"interval":1.9,"power":1,"frequency":2}
+      ]},
+    "wake_forger":{"name":"Morr, Anchor Smith","model":"goblin","livery":"e68946","monster":"goblin","cast":"Sparks","hp":2430,"power":9,"aggro":8,"speed":2.8,"interval":2.3,"respawn":200,"xp":121,"gold":69,"boss":true,
+      "phases":[
+        {"name":"Brass rain","threshold":100,"windup":2.45,"radius":2.6,"interval":2.4,"power":0,"frequency":3},
+        {"name":"Rivet quake","threshold":70,"windup":2.3,"radius":3.2,"interval":2.15,"power":1,"frequency":2},
+        {"name":"Red heat","threshold":34,"windup":2.0,"radius":3.7,"interval":1.85,"power":2,"frequency":2}
+      ]},
+    "wake_lord":{"name":"The Nameless Pilot","model":"archivist","livery":"edce80","monster":"goblin","cast":"Keel strike","hp":3100,"power":9,"aggro":8,"speed":3.0,"interval":2.25,"respawn":200,"xp":164,"gold":95,"boss":true,
+      "phases":[
+        {"name":"Borrowed breath","threshold":100,"windup":2.3,"radius":2.5,"interval":2.35,"power":0,"frequency":3},
+        {"name":"Cold star","threshold":76,"windup":2.05,"radius":2.5,"interval":2.1,"power":1,"frequency":2},
+        {"name":"Capstan","threshold":48,"windup":2.2,"radius":3.7,"interval":2.05,"power":1,"frequency":2},
+        {"name":"Ebb of years","threshold":21,"windup":1.8,"radius":3.3,"interval":1.85,"power":2,"frequency":2}
+      ]}
+  },
+  "effects":{
+    "Hush":{"mana":15},"Hollow note":{"mana":28,"farthest":true},"Final refrain":{"mana":40,"farthest":true},
+    "Brass rain":{"farthest":true},"Rivet quake":{"delay":1.2},"Red heat":{"delay":1.65},
+    "Borrowed breath":{"leech":2},"Cold star":{"mana":35,"farthest":true},"Capstan":{"delay":1.5},"Ebb of years":{"leech":3}
+  },
+  "stages":[
+    {"id":"cf17","objective":"Read the compass in the silent archive","text":"Three currents run inland. Follow the pale one toward the echo of a choir.","seconds":2,"checkpoint":true},
+    {"id":"cf15","objective":"Break the collectors’ toll chain","text":"The collectors carried glass tuning forks. A high note rises from the far end of the span.","spawn":["wake_warden","wake_hound"],"seconds":2},
+    {"id":"cf14","objective":"Catch the two glasswings","text":"A single voice sings from three throats. Ilyra's last notes follow the furthest ally and drain mana. Spread out or interrupt her.","spawn":["wake_glass","wake_glass"]},
+    {"id":"cf13","objective":"Silence Ilyra at the span","text":"A chorus of children asks for the light to be put back in the furnace. In the silence we hear a hammer.","spawn":["wake_singer"]},
+    {"id":"cf12","objective":"Relight the fire at the kiln","text":"The ferrymen bind our wounds. Their copper needles all turn toward the flooded quarry.","seconds":3,"checkpoint":true},
+    {"id":"cf11","objective":"Unbolt the pressure doors","text":"The gauge reads backwards. Black water pours out of a drain above our heads.","spawn":["wake_ink","wake_warden"],"seconds":2},
+    {"id":"cf10","objective":"Free the trapped couriers","text":"They were taking anchors to the smith. He seals every lost name inside a rivet.","spawn":["wake_hound","wake_glass","wake_glass"]},
+    {"id":"cf09","objective":"Set a counterweight in the cistern","text":"We raise the lower bridge. Morr has chained two guardians to the landing. Break their ward first, then guard against his slowing quakes.","seconds":3,"checkpoint":true},
+    {"id":"cf08","objective":"Sever Morr’s anchor chain","text":"The last rivet cracks. Something beneath the river pulls us toward the quarry.","spawn":["wake_forger","wake_hound","wake_ink"]},
+    {"id":"cf07","objective":"Follow the submerged rail","text":"Fresh ink drips from a set of old manifests. Every boat was chartered by the same pilot.","spawn":["wake_ink","wake_ink"],"seconds":2},
+    {"id":"cf06","objective":"Reclaim the pilot’s bell","text":"Under the bell we find a passenger list. It begins with the names of our own company.","spawn":["wake_warden","wake_hound"],"seconds":1.5},
+    {"id":"cf05","objective":"Wash the names from the book","text":"Clean water returns to the pump. A ferryman spots the pilot rowing against the tide.","seconds":3,"checkpoint":true},
+    {"id":"cf04","objective":"Scatter the pursuit","text":"His last two collectors are waiting at the sounding horn. Their oath shields him from harm.","spawn":["wake_hound","wake_warden","wake_glass"]},
+    {"id":"cf03","objective":"Sound a warning to the divers","text":"The pilot steals life with his first and last blows. Guard, interrupt or leave the ring. His cold star seeks your furthest ally.","seconds":2,"checkpoint":true},
+    {"id":"cf02","objective":"End the Nameless Pilot’s voyage","text":"The compass spins once. Every name the pilot stole appears on a stone along the shore.","spawn":["wake_lord","wake_warden","wake_warden"]},
+    {"id":"cf01","objective":"Return the compass to its true course","text":"The tide turns seaward. Three rings wash ashore at the landing.","seconds":3}
+  ]
+}

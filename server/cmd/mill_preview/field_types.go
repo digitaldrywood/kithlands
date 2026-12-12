@@ -107,6 +107,9 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Level        int    `json:"level"`
+	VeteranXP    int    `json:"veteran_xp,omitempty"`
+	VeteranNext  int    `json:"veteran_next,omitempty"`
 	Priority     string `json:"priority"`
 	Post         *point `json:"post,omitempty"`
 	Appearance   string `json:"appearance,omitempty"`

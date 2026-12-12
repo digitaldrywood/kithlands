@@ -89,6 +89,10 @@ static func gains(old: Dictionary, data: Dictionary) -> Array[int]:
 static func sheet(
 	e: Dictionary, hero: Dictionary, equipment: Callable, lines: PackedStringArray
 ) -> void:
+	if e.get("veteran_next"):
+		lines.append("Personal XP   %d / %d" % [e.get("veteran_xp", 0), e.veteran_next])
+	elif e.get("level", 0) >= 10:
+		lines.append("Maximum veteran level")
 	lines.append("Health   %d / %d     ·     Mana   %d / %d" % [e.hp, e.max_hp, e.mana, e.max_mana])
 	lines.append("Power   %d     ·     Armor   %d" % [e.get("power", 0), e.get("armor", 0)])
 	for slot in ["main_hand", "body", "charm"]:
@@ -101,7 +105,7 @@ static func sheet(
 static func subtitle(e: Dictionary, level: int, category: int) -> String:
 	if category == 1:
 		return status(e)
-	return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), level]
+	return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), e.get("level", level)]
 
 
 static func mastery(e: Dictionary, rank: int, lines: PackedStringArray) -> void:

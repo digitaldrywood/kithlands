@@ -19,6 +19,8 @@ const (
 )
 
 type state struct {
+	// Optional field-only stat projection. Never serialized into the legacy game.
+	levels                  [enemyID]int
 	Version                 int
 	Size                    int
 	HP                      [enemyID]int

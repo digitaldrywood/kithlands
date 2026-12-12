@@ -125,7 +125,7 @@ func (f *fieldSession) finishCast() {
 	id, target := f.CastID, f.foe(f.CastTarget)
 	f.Casting = fieldCast{}
 	f.CastID, f.CastTarget = "", ""
-	level := f.level()
+	level := f.heroLevel(f.Lineup[tank])
 	switch id {
 	case "guard":
 		f.Shield = max(4+f.talent(tank, "guard"), f.Shield)
@@ -139,9 +139,13 @@ func (f *fieldSession) finishCast() {
 	case "retreat":
 		f.recall()
 	case "mend":
-		f.castMend(level)
+		if i := f.roleIndex(healer); i >= 0 {
+			f.castMend(f.heroLevel(f.Lineup[i]))
+		}
 	case "spark":
-		f.castSpark(target, level)
+		if i := f.roleIndex(striker); i >= 0 {
+			f.castSpark(target, f.heroLevel(f.Lineup[i]))
+		}
 	case "slash":
 		f.castSlash(target)
 	case "interrupt":
@@ -199,16 +203,16 @@ func (f *fieldSession) recall() {
 
 func (f *fieldSession) power() int {
 	m := f.member(f.Progress, tank)
-	return 2 + f.level() + m.STR/6 + m.WeaponPower/3
+	return 2 + f.heroLevel(f.Lineup[tank]) + m.STR/6 + m.WeaponPower/3
 }
 
 func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if e.HP <= 0 || e.Returning {
 		return
 	}
-	if e.Kind == "archivist" && f.frontierWard() != "" {
+	if e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
 		f.Target = f.frontierWard()
-		f.Progress.Message = "Defeat the archive wardens first."
+		f.Progress.Message = "Defeat the guardians first."
 		return
 	}
 	e.Chasing = true
@@ -304,10 +308,13 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 	p := f.currentPatrol(i)
 	spec := f.rules.Foes[e.Kind]
 	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
-		if e.Kind == "archivist" && f.frontierWard() != "" {
+		if e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
 			e.Status = "Warded"
 			e.Chasing = false
 			return
+		}
+		if f.Rescue.Reckoning {
+			spec.Power += f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Power
 		}
 		if f.frontierStage().Elite {
 			spec.Phases = f.rules.Foes["boss"].Phases
@@ -376,6 +383,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 	}
+	if f.Rescue.Reckoning && f.Rescue.Active {
+		haste := f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Haste
+		phase.Interval /= haste
+		phase.Windup /= haste
+	}
 	e.Bind = max(0, e.Bind-dt)
 	if e.Stun > 0 {
 		e.Stun -= dt
@@ -393,13 +405,16 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Timer = phase.Interval
 		center := point{e.AOEX, e.AOEZ}
 		radius := e.Radius
+		cast := e.Cast
 		e.endWindup()
 		e.Status = "Attacking"
 		for j := range f.Progress.Size {
 			if f.Progress.HP[j] > 0 && f.Members[j].dist(center) <= radius && f.mesh.clear(center, f.Members[j]) {
+				hp := f.Progress.HP[j]
 				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
 					return
 				}
+				f.tideImpact(e, cast, j, hp-f.Progress.HP[j])
 			}
 		}
 		return
@@ -421,6 +436,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Hits++
 		if (e.Hits-2)%phase.Frequency == 0 {
 			e.fieldCast = fieldCast{phase.Name, phase.Windup, phase.Windup}
+			pos = f.windupPoint(e, phase.Name, pos)
 			e.AOEX, e.AOEZ, e.Radius = pos.X, pos.Z, phase.Radius
 			e.Status = "Casting"
 			return
@@ -533,7 +549,7 @@ func (f *fieldSession) fight(dt float64) {
 		target := f.priorityTarget(i, target)
 		if role == healer {
 			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
-				f.heal(i, ally, 7+f.level())
+				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
 				continue
@@ -552,15 +568,15 @@ func (f *fieldSession) fight(dt float64) {
 			}
 		case role == striker && f.meleeDPS(i):
 			if distance < 2.55 {
-				f.hit(target, i, 6+f.level(), "attack")
+				f.hit(target, i, 6+f.heroLevel(f.Lineup[i]), "attack")
 				f.Attack[i] = 1.18
 			}
 		case role == striker && distance < 8 && f.Mana[i] >= 4:
-			f.hit(target, i, 7+f.level()*2, "spark")
+			f.hit(target, i, 7+f.heroLevel(f.Lineup[i])*2, "spark")
 			f.Mana[i] -= 4
 			f.Attack[i] = 1.85
 		case role == healer && distance < 7:
-			power := 4 + f.level()
+			power := 4 + f.heroLevel(f.Lineup[i])
 			if f.Progress.Size == 1 {
 				power += 6
 			}
@@ -578,7 +594,11 @@ func (f *fieldSession) fight(dt float64) {
 
 func (f *fieldSession) awardXP(n int) {
 	s := &f.Progress
-	level := f.level()
+	levels := f.heroLevels(f.Lineup, f.Masteries)
+	var homeLevels [3]int
+	if f.Home != nil {
+		homeLevels = f.heroLevels(f.Home.Lineup, f.Masteries)
+	}
 	s.XP += n
 	for _, id := range f.Lineup[:s.Size] {
 		f.gainMastery(id, n)
@@ -587,13 +607,13 @@ func (f *fieldSession) awardXP(n int) {
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {
 			if hp > 0 {
-				f.Home.HP[i] += hpPerLevel * (f.level() - level)
+				f.Home.HP[i] += hpPerLevel * (f.heroLevel(f.Home.Lineup[i]) - homeLevels[i])
 			}
 		}
 	}
 	for i := range s.Size {
 		if s.HP[i] > 0 {
-			s.HP[i] += hpPerLevel * (f.level() - level)
+			s.HP[i] += hpPerLevel * (f.heroLevel(f.Lineup[i]) - levels[i])
 		}
 	}
 	f.dirty = true

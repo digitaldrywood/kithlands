@@ -61,7 +61,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 			if s.ID == "moonwell" {
 				f.Mana[i] = min(100, f.Mana[i]+float64(s.Strength))
 			} else {
-				f.heal(owner, i, s.Strength+f.level())
+				f.heal(owner, i, s.Strength+f.heroLevel(f.Lineup[owner]))
 			}
 		}
 	case "caldera":
@@ -87,7 +87,7 @@ func (f *fieldSession) useHeritage(s ancestralSkill) {
 					e.point = f.mesh.slide(e.point, delta.mul(2.8/length))
 				}
 			}
-			f.hit(e, owner, s.Strength+f.level(), "attack")
+			f.hit(e, owner, s.Strength+f.heroLevel(f.Lineup[owner]), "attack")
 		}
 	}
 }
@@ -111,7 +111,7 @@ func (f *fieldSession) emberTick(dt float64) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.HP > 0 && !e.Returning && e.dist(pool.Center) <= s.Radius && f.mesh.clear(pool.Center, e.point) {
-			f.hit(e, pool.Owner, s.Strength+f.level(), "attack")
+			f.hit(e, pool.Owner, s.Strength+f.heroLevel(pool.Hero), "attack")
 			if pool.Ticks == 0 && pool.Hero == "" {
 				return
 			}

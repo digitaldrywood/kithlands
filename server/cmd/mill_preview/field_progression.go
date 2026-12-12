@@ -16,7 +16,7 @@ type fieldGrowth struct {
 
 func (f *fieldSession) checkLevels() error {
 	levels := f.rules.Levels
-	if len(levels) != 10 || levels[0] != 0 {
+	if len(levels) < 10 || levels[0] != 0 {
 		return errors.New("invalid level curve")
 	}
 	for i := 1; i < len(levels); i++ {
@@ -35,7 +35,7 @@ func (f *fieldSession) migrateLevels(e *expedition) error {
 		levels := f.rules.Levels
 		old := e.Progress.level()
 		credited := levels[old-1]
-		if old < len(levels) {
+		if old < 10 {
 			credited += (levels[old] - levels[old-1]) * (xp % 24) / 24
 		}
 		e.XPCredit = max(0, credited-xp)
@@ -61,11 +61,39 @@ func (f *fieldSession) nextLevelXP() int {
 	return 0
 }
 
-// Reuse the existing Old Mill class, equipment and healing calculations.
-// Project a copy to the corresponding Old Mill level for stat lookups only.
-func (f *fieldSession) stats(s state) state {
+// The original ten levels belong to the company. Beyond them, only
+// personal adventure XP earns veteran ranks. Changing class keeps that XP.
+func (f *fieldSession) personalLevel(training int) int {
+	cap := f.level()
+	for level := 10; level < cap; level++ {
+		if training < f.rules.Levels[level] {
+			return level
+		}
+	}
+	return cap
+}
+func (f *fieldSession) heroLevel(id string) int {
+	return f.personalLevel(f.Masteries[id].Training)
+}
+func (f *fieldSession) heroLevels(team [3]string, tracks map[string]masteryTrack) [3]int {
+	var levels [3]int
+	for i, id := range team {
+		if id != "" {
+			levels[i] = f.personalLevel(tracks[id].Training)
+		}
+	}
+	return levels
+}
+
+// Use the original combat formulas with a temporary projection. The
+// expedition stores lifetime XP and individual XP in their original fields.
+func (f *fieldSession) statsFor(s state, team [3]string, tracks map[string]masteryTrack) state {
 	s.XP = 24 * (f.level() - 1)
+	s.levels = f.heroLevels(team, tracks)
 	return s
+}
+func (f *fieldSession) stats(s state) state {
+	return f.statsFor(s, f.Lineup, f.Masteries)
 }
 func (f *fieldSession) member(s state, i int) *combat.Combatant { return f.game.member(f.stats(s), i) }
 func (f *fieldSession) injured(s state) int                     { return f.game.injured(f.stats(s)) }

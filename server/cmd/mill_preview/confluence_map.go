@@ -41,5 +41,8 @@ func (f *fieldSession) initFrontier(dir string) error {
 	if err != nil {
 		return err
 	}
-	return json.Unmarshal(f.raw, &f.world)
+	if err = json.Unmarshal(f.raw, &f.world); err != nil {
+		return err
+	}
+	return f.initReckoning(dir)
 }
