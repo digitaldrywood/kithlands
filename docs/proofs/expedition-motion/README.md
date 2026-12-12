@@ -311,12 +311,52 @@ The other seven use the existing sparse frame checks.
 A separate 22-frame sample of the three starting class choices for each of
 Alden, Mira, Kest and Rook on all three grades found no larger peak gap
 or penetration for any choice. Alternate gear can exceed the two fitted
-starter tolerances. Alden's Springkeeper outfit still reached 36.8 mm of
+starter tolerances. Alden's Springkeeper outfit initially reached 36.8 mm of
 transient penetration on the opposite slope. This pass does not cover
 every later loot combination.
 
 ```sh
 for test in knockdown volley reactions stride swim pivot outfit_motion
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+```
+
+## All 27 starter outfits on the bank
+
+![Alden Springkeeper, Fenn Springkeeper and Fenn Field Alchemist, earlier version above each correction](spring.webp)
+
+The earlier 22 samples missed the most pronounced clipping. With
+`STUDIO_OUTFITS=1`, the native test now measures every tick from frame 29
+through frame 141 on both inclines and the flat. That covers 9,153 poses
+at 60 Hz across all 27 legal ancestry and class pairings. It checks contact
+within 31 mm, with Fenn allowed to float during the approach and exit.
+The stricter 11 mm moving and 4 mm resting limits apply to Alden's
+Springkeeper, Kest's Pine Hunter and Rook's Ember Mage.
+
+The Metal comparison shows frames 55, 57, 58, 60 and 64 in the first
+pair, 93, 95, 97, 101 and 103 in the second and 99, 101, 102, 103 and 109
+in the last. The grade is (−0.16, 0.19). Alden's flared hem now lands on
+its outer fold and then the side seam as weight moves to the cuff.
+Equipped leg pieces disable this long hem contact. During Fenn's rise the
+wrist fin can briefly support the body before the tail clears the ground.
+
+| Peak penetration | Earlier | Corrected |
+| --- | ---: | ---: |
+| Alden Springkeeper | 39.3 mm | 4.4 mm |
+| Fenn Springkeeper | 54.9 mm | 8.6 mm |
+| Fenn Field Alchemist | 57.0 mm | 1.4 mm |
+
+The other 24 pairings retained their previous extrema to 0.1 mm. The
+largest remaining penetration was 28.3 mm on Sol's Dusk Knight. Brin's
+Ember Mage showed the largest resting gap at 24.8 mm. The full fall test
+covers starting clothing. The separate equipped motion test checked
+27 upgraded kits on a bend, stop and pivot. These latest comparisons are
+native only.
+
+```sh
+STUDIO_OUTFITS=1 godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd"
+for test in knockdown swim outfit_motion support
 do
   godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
 done

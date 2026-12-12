@@ -17,6 +17,9 @@ const TOE_CONTACTS := {
 		Vector3(.054, -.081, .199), Vector3(.070, -.081, .173),
 	],
 }
+const FIN_CONTACTS := [
+	Vector3(.050, -.353, .170), Vector3(.042, -.362, .171), Vector3(.201, .061, -.033),
+]
 const HEIGHTS = {
 	"reef_mantis": 1.49,
 	"kiln_newt": 1.28,
@@ -493,6 +496,11 @@ func _process(dt: float) -> void:
 		melee_contact.emit(bones.to_global(wrist * tip))
 	if _loss > 0.:
 		if kind == "fenn":
+			# The wrist fin supports the swimmer briefly on the way up.
+			var hand: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
+			for point in FIN_CONTACTS:
+				var limit := normal.dot(rig.basis * (hand * point)) / normal.y
+				rig.position.y = maxf(rig.position.y, -limit)
 			# Follow the chest as the twisting tail folds behind it. The
 			# contact patch stays on the sampled bank throughout recovery.
 			var tail: Vector3 = bones.get_bone_global_pose(bones._ids.Tail).origin
@@ -506,14 +514,19 @@ func _process(dt: float) -> void:
 
 func _land(normal: Vector3) -> void:
 	var low := INF
-	var contacts: Array = TOE_CONTACTS.get(kind, [])
+	# Alden and Rook share the same cloth cuffs and boot shape.
+	# Alden's cap ends six millimetres closer to the ankle.
+	var gown: bool = kind == "hero" and bones.robed
+	var full_sleeve: bool = gown or (kind == "rook" and bones.robed)
+	var contacts: Array = TOE_CONTACTS.rook if gown else TOE_CONTACTS.get(kind, [])
+	var inset := Vector3(0., 0., .006) if gown else Vector3.ZERO
 	# The soles pivot about the ankle. The toe makes contact first,
 	# followed by the outside of the boot as the body tips sideways.
 	for leg in bones._legs:
 		var sole: Transform3D = bones.get_bone_global_pose(leg.foot)
 		if not contacts.is_empty():
 			for toe in contacts:
-				low = minf(low, normal.dot(rig.basis * (sole * toe)))
+				low = minf(low, normal.dot(rig.basis * (sole * (toe - inset))))
 			continue
 		var bounds: AABB = leg.shoe.mesh.get_aabb()
 		var edge := Vector3(bounds.end.x * .65, -.102, bounds.end.z * .84)
@@ -525,7 +538,7 @@ func _land(normal: Vector3) -> void:
 	if sleeve.mesh:
 		width = sleeve.mesh.get_aabb().end.x * sleeve.scale.x * .95
 	var pad := Vector3(width, -.069, -.035)
-	if kind == "rook" and bones.robed and sleeve.mesh:
+	if full_sleeve and sleeve.mesh:
 		# The wide cuff rests on the ground before the upper arm.
 		pad = sleeve.transform * Vector3(sleeve.mesh.get_aabb().end.x, -.300, -.020)
 	low = minf(low, normal.dot(rig.basis * (shoulder * pad)))
@@ -540,9 +553,14 @@ func _land(normal: Vector3) -> void:
 			"Falconer":
 				edge = Vector3(.303, .626, -.125)
 		var torso: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
+		if gown and not (attire._costume.cut & 4):
+			# The outer fold lands before the wider side seam takes the load.
+			var fold := torso * coat.transform
+			low = minf(low, normal.dot(rig.basis * (fold * Vector3(.346, .171, .076))))
+			edge = Vector3(.366, .202, -.019)
 		low = minf(low, normal.dot(rig.basis * (torso * (coat.transform * edge))))
 	var wrist: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
-	if kind == "rook" and bones.robed:
+	if full_sleeve:
 		for pad_edge in [Vector3(.074, -.317, .147), Vector3(.060, -.347, .177)]:
 			low = minf(low, normal.dot(rig.basis * (wrist * pad_edge)))
 	else:

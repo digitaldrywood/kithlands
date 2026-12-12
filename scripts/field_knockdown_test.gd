@@ -2,8 +2,10 @@ extends SceneTree
 ## Sample the actual rigid-part vertices and sole pads as nine founders
 ## fall and rise on a bank. Optional STUDIO_OUT captures one rendered grade.
 
+## STUDIO_OUTFITS=1 checks every frame of every legal starter combination.
 const ACTOR := preload("res://field_actor.gd")
 var out := OS.get_environment("STUDIO_OUT")
+var all_outfits := OS.get_environment("STUDIO_OUTFITS") == "1"
 var stage := SubViewport.new()
 var camera := Camera3D.new()
 var floor_mesh := MeshInstance3D.new()
@@ -40,13 +42,25 @@ func _run() -> void:
 	var roster: Array = JSON.parse_string(
 		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
 	)
+	var outfits := []
+	var classes := {}
+	for row in roster:
+		classes[row.trait] = row
+	for row in roster:
+		for path in (row.paths if all_outfits else [row.trait]):
+			var kit: Dictionary = classes[path].duplicate()
+			kit.id = row.id
+			outfits.append(kit)
+	if all_outfits and outfits.size() != 27:
+		_fail("incomplete starter wardrobe")
+	print("Testing %d outfits" % outfits.size())
 	for slope in [Vector2(.17, -.05), Vector2(-.16, .19), Vector2.ZERO]:
-		for row in roster:
+		for row in outfits:
 			await _route(row, slope)
 		if out:
 			break
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
-	print("Kest and Rook contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
+	print("Fitted contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
 	if fitted_peak > .011 or fitted_rest > .004:
 		_fail("toe, cuff or stowed gear missed the bank")
 	quit(int(failed))
@@ -54,6 +68,7 @@ func _run() -> void:
 
 func _route(row: Dictionary, slope: Vector2) -> void:
 	var id: String = row.id
+	var label := id + "-" + str(row.trait) if all_outfits else id
 	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
 	var hero := ACTOR.new()
 	stage.add_child(hero)
@@ -77,8 +92,10 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 		camera.position = center + Vector3(1., 1., 5.)
 		camera.look_at(center)
 	# A bow tip can cross the bank between stills. Probe every tick
-	# of the two fitted contact paths, including the rise.
-	var fitted := id in ["kest", "rook"]
+	# of the fitted contact paths, including the rise.
+	var fitted: bool = (id == "alden" and row.trait == "spring") or (
+		(id == "kest" and row.trait == "chain") or (id == "rook" and row.trait == "flame")
+	)
 	for frame in 142:
 		if frame in [0, 30, 92]:
 			sample.hp = 0 if frame == 30 else 9
@@ -86,7 +103,7 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			hero.badge.hide()
 		hero._process(1. / 60.)
 		var still := frame in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]
-		if not still and (not fitted or frame < 29):
+		if not still and (frame < 29 or not (all_outfits or fitted)):
 			continue
 		for link in hero.bones._links:
 			link.on_skeleton_update()
@@ -94,14 +111,19 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 		if out and still:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
-			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [id, frame]))
+			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [label, frame]))
 		var gap := _gap(hero, vertices, slope)
+		if all_outfits:
+			# Fenn hovers until the tail lands. Other starters must keep
+			# a contact point close to the bank for the whole transition.
+			if gap < -.031 or (id != "fenn" and gap > .031):
+				_fail("%s grade %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if fitted:
 			fitted_peak = maxf(fitted_peak, absf(gap))
 			if frame == 84:
 				fitted_rest = maxf(fitted_rest, absf(gap))
 		if still:
-			print("%s %d %.4f" % [id, frame, gap])
+			print("%s %d %.4f" % [label, frame, gap])
 		# A swimming hero hovers on the way in and out. Only require
 		# sustained ground contact when the tail has landed.
 		if id == "fenn" and frame not in [65, 84]:
@@ -113,7 +135,7 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			if frame == 84:
 				resting = maxf(resting, absf(gap))
 			if not is_finite(gap) or absf(gap) > (.035 if frame == 84 else .05):
-				_fail("%s grade %s frame %d gap %.4f" % [id, slope, frame, gap])
+				_fail("%s grade %s frame %d gap %.4f" % [label, slope, frame, gap])
 		if not hero.position.is_zero_approx() or not hero.rig.transform.is_finite():
 			_fail(id + " displaced player")
 		if frame == 84 and (hero.bones.fallen < .99 or hero.attire.relics.hand.visible):
