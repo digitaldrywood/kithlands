@@ -1,6 +1,6 @@
 // Start an isolated FIELD_PROFILE=1 web export before running this capture.
 import { chromium } from "@playwright/test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,13 +12,17 @@ await mkdir(root, { recursive: true });
 const dir = await mkdtemp(join(root, "expedition-benchmark-"));
 console.log(dir);
 const profile = join(dir, "state");
-await capture(dir);
-if (process.env.FIELD_RETURNING === "1") {
-  const second = join(dir, "returning");
-  await mkdir(second);
-  // Relaunch on the same isolated disk profile, without retaining the game
-  // process or its in-memory shader, resource and world state.
-  await capture(second);
+try {
+  await capture(dir);
+  if (process.env.FIELD_RETURNING === "1") {
+    const second = join(dir, "returning");
+    await mkdir(second);
+    // Relaunch on the same isolated disk profile, without retaining the game
+    // process or its in-memory shader, resource and world state.
+    await capture(second);
+  }
+} finally {
+  await rm(profile, { recursive: true, force: true, maxRetries: 3 });
 }
 
 async function capture(dir) {

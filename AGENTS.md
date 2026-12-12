@@ -103,6 +103,13 @@ This repo is set up for parallel workers.
 - Browser automation must use worktree-local state under `client/tmp/` instead
   of shared global Chrome or Playwright profiles.
 
+- Reuse the active checkout for sequential tasks. After each parallel task,
+  preserve its commits and evidence, then remove its own clean, unused scratch
+  worktree with `git worktree remove`. Never force removal or discard local work.
+- Clean up disposable browser profiles and redundant export staging after each
+  proof. Preserve saves, unique evidence, deliverables and live preview files.
+  Only remove paths created by the task. Avoid blanket repository cleanup.
+
 See [docs/CODEX_WORKTREE_GUIDE.md](docs/CODEX_WORKTREE_GUIDE.md).
 
 ## 6. Priority Order

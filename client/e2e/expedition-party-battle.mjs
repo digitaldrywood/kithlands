@@ -1,5 +1,6 @@
 // Run after a build-only export. This server receives a new, disposable save.
 // The browser drives every tick and handoff. No fixture API runs in the game.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -272,7 +273,7 @@ try {
   }
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
-    await browser?.close();
+    await closeProofBrowser(browser, dir);
   } finally {
     server.kill();
   }

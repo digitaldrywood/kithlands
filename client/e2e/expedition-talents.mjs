@@ -1,4 +1,5 @@
 // Takes a build-only export and a TestPartyFixture save. Never use a live server.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -172,5 +173,5 @@ try {
   throw error;
 } finally {
   server.kill();
-  await context?.close();
+  await closeProofBrowser(context, dir);
 }

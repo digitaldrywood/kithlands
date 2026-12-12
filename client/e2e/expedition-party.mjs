@@ -1,4 +1,5 @@
 // Use a build-only export. This test never contacts an existing company server.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { meter, checkAudio } from "./expedition-audio.mjs";
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
@@ -370,5 +371,5 @@ try {
   throw e;
 } finally {
   server.kill();
-  await context?.close();
+  await closeProofBrowser(context, dir);
 }

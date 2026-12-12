@@ -1,5 +1,6 @@
 // Exercise the exported shell independently of WebGL and network speed.
 // Actual engine startup and handoff are covered by expedition-party.mjs.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -106,5 +107,5 @@ class Engine {
     "PASS · six viewports, download, preparation, canvas focus and retry",
   );
 } finally {
-  await context.close();
+  await closeProofBrowser(context, dir);
 }

@@ -1,4 +1,5 @@
 // Use the real founder menu against an isolated, empty Go save.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -102,5 +103,5 @@ try {
   assert.deepEqual(issues, []);
 } finally {
   server.kill();
-  await ctx?.close();
+  await closeProofBrowser(ctx, dir);
 }

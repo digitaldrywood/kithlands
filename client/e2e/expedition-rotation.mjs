@@ -1,4 +1,5 @@
 // Run against a local Expedition export. No hero selections or save mutations.
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
@@ -66,5 +67,5 @@ try {
   }
   assert.deepEqual(errors, []);
 } finally {
-  await browser.close();
+  await closeProofBrowser(browser, proof);
 }

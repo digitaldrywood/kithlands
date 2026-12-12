@@ -1,3 +1,4 @@
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
@@ -192,7 +193,7 @@ for (const [id, role] of battle
     }
     assert.deepEqual(issues, []);
   } finally {
-    await ctx?.close();
     server.kill();
+    await closeProofBrowser(ctx, dir);
   }
 }
