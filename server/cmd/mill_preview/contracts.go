@@ -300,6 +300,9 @@ func (f *fieldSession) spawnWave() {
 		}
 	}
 	f.Progress.Message = stage.Objective
+	if stage.Elite == "" {
+		f.tempestOpening()
+	}
 	f.dirty = true
 }
 func (f *fieldSession) contractKill(e *foeState) {
@@ -361,6 +364,9 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if stage.Elite != "" {
 			v.Story.Description = d.Guardian.Warning
 		}
+		if f.tempestActive() && c.Tier >= f.rules.Tempest.Opening.Tier && stage.Kind != "" && stage.Elite == "" {
+			v.Story.Description = f.rules.Tempest.Opening.Warning + " " + v.Story.Description
+		}
 		if c.Channel > 0 {
 			v.fieldCast = fieldCast{stage.Objective, c.Channel, stage.Seconds}
 			v.Gathering = goal.ID
@@ -384,6 +390,10 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+		description := d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning
+		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
+			description = f.rules.Tempest.Opening.Warning + " " + description
+		}
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

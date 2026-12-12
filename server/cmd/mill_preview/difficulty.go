@@ -5,7 +5,14 @@ import (
 	"fmt"
 )
 
+type tempestOpening struct {
+	Name, Warning           string
+	Tier                    int
+	Windup, Stagger, Radius float64
+}
+
 type tempestRules struct {
+	Opening                                         tempestOpening
 	Name, Material                                  string
 	Power, Overlap, Frequency, Gold, Rarity, Amount int
 	Haste                                           float64
@@ -21,6 +28,10 @@ type difficultyCard struct {
 
 func (f *fieldSession) checkTempest() error {
 	r := f.rules.Tempest
+	o := r.Opening
+	if o.Name == "" || o.Warning == "" || o.Tier < 2 || o.Tier > 3 || o.Windup < 1.5 || o.Windup > 4 || o.Stagger < .5 || o.Stagger >= o.Windup || o.Radius <= 0 || o.Radius > 4 {
+		return errors.New("invalid tempest contract opening")
+	}
 	if r.Name == "" || r.Haste <= 1 || r.Haste > 2 || r.Power < 1 || r.Frequency < 2 || r.Overlap <= 0 || r.Gold <= 0 || r.Gold > 100 || r.Rarity < 1 || r.Rarity >= len(f.economy.Rarities) || r.Amount < 1 || f.material(r.Material).ID == "" {
 		return errors.New("invalid tempest difficulty")
 	}
@@ -64,7 +75,7 @@ func (f *fieldSession) setDifficulty(mode string) {
 func (f *fieldSession) difficultyCard() difficultyCard {
 	r := f.rules.Tempest
 	return difficultyCard{Tempest: f.Tempest, Name: r.Name, Blocked: f.difficultyBlock(),
-		Risk:      fmt.Sprintf("Enemies attack %.0f%% faster with +%d power and cast more often. Each extra hero caught in a blast adds %d power to every hit.", 100*(r.Haste-1), r.Power, r.Overlap),
+		Risk:      fmt.Sprintf("+%.0f%% attack speed, +%d power, more casts. Blasts gain %d power per extra hero hit. Tier %d contract patrols open with %s. Spread out or interrupt.", 100*(r.Haste-1), r.Power, r.Overlap, r.Opening.Tier, r.Opening.Name),
 		Incentive: fmt.Sprintf("+%d%% kill and contract gold. Better drops from bosses and contracts. Bosses add %d %s.", r.Gold, r.Amount, f.material(r.Material).Name)}
 }
 
@@ -85,4 +96,34 @@ func (f *fieldSession) overlapPower(center point, radius float64) int {
 		}
 	}
 	return max(0, count-1) * f.rules.Tempest.Overlap
+}
+
+// Pin the first strike on the rear rank and the second on the most
+// separated ally. Lock both positions before anyone moves. These are
+// ordinary interrupts, dodges and guards, including across a mid-cast save.
+func (f *fieldSession) tempestOpening() {
+	r := f.rules.Tempest.Opening
+	if !f.tempestActive() || f.Contract.Tier < r.Tier {
+		return
+	}
+	origin := f.contractGoal().point
+	for i, e := range f.contractEnemies() {
+		if e.HP <= 0 {
+			continue
+		}
+		target := -1
+		for j := range f.Progress.Size {
+			if f.Progress.HP[j] <= 0 || !f.mesh.clear(e.point, f.Members[j]) {
+				continue
+			}
+			if target < 0 || origin.dist(f.Members[j]) > origin.dist(f.Members[target]) {
+				target = j
+			}
+		}
+		if target >= 0 {
+			origin = f.Members[target]
+			f.markCast(e, r.Name, r.Windup+float64(i)*r.Stagger, r.Radius, origin)
+			f.Progress.Message = r.Warning
+		}
+	}
 }

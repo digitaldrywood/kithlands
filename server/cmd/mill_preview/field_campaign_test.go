@@ -64,8 +64,14 @@ func (c *campaign) tick(action string) {
 	if d := c.f.anchor().dist(before); d < 1 {
 		c.walked += d
 	}
+	// A lethal area hit can restore the whole company in this same frame.
+	// Count every previously living member once on that transition.
+	wiped := c.v.Combat && !v.Combat && v.Message == "Defeated • Recovered at camp."
+	if wiped {
+		c.low = 0
+	}
 	for i, m := range v.Party {
-		if m.HP == 0 && i < len(c.v.Party) && c.v.Party[i].HP > 0 {
+		if (m.HP == 0 || wiped) && i < len(c.v.Party) && c.v.Party[i].HP > 0 {
 			c.downs++
 		}
 		c.low = min(c.low, 100*m.HP/m.MaxHP)
@@ -177,6 +183,16 @@ func (c *campaign) visit(id string) {
 }
 func (c *campaign) mission(kind, id string) {
 	c.t.Helper()
+	if !c.attemptMission(kind, id) {
+		c.fail("defeat in " + kind + " " + id)
+	}
+}
+
+// Compare with the starting clear count. An earlier victory should never
+// hide a wipe on the next tier.
+func (c *campaign) attemptMission(kind, id string) bool {
+	c.t.Helper()
+	before := c.f.Marks["contract:"+id]
 	c.turn(kind + ":" + id)
 	if c.v.Story.ID != id {
 		c.fail("cannot enter " + id)
@@ -184,10 +200,10 @@ func (c *campaign) mission(kind, id string) {
 	for range 360 {
 		switch {
 		case c.v.Story.ID == "":
-			if kind == "story" && c.f.Chapters[id] < len(c.f.story(id).Steps) || kind == "contract" && c.f.Marks["contract:"+id] < 1 {
-				c.fail("defeat in " + kind + " " + id)
+			if kind == "story" {
+				return c.f.Chapters[id] == len(c.f.story(id).Steps)
 			}
-			return
+			return c.f.Marks["contract:"+id] == before+1
 		case c.v.Combat:
 			c.fight()
 		case c.f.pending != "" || c.v.Remaining > 0 || c.f.Contract != nil && c.f.Contract.Delay > 0:
@@ -199,6 +215,7 @@ func (c *campaign) mission(kind, id string) {
 		}
 	}
 	c.fail("timeout in " + kind + " " + id)
+	return false
 }
 func (c *campaign) claim(id string) {
 	c.t.Helper()
