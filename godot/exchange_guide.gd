@@ -245,6 +245,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func empty_shop(bag, message: String) -> String:
+	bag.review_ids = ""
 	if bag.state.get("vendor", false):
 		if bag.category == 1:
 			return "Nothing to sell yet. Collect loot from fights and keep your worn gear."
@@ -331,27 +332,78 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	var buy: bool = bag.category == 0
 	var merchant: bool = state.get("vendor", false)
+	var held := _held(bag, e.id)
+	var affordable: bool = not buy or state.gold >= e.value
+	var enabled: bool = merchant and not state.combat and affordable
+	var command := "sell:" + str(e.id)
+	var caption := "Sell one    ·    %d gold" % e.value
+	if buy:
+		var quote := _purchase_quote(bag, e, held)
+		if bag.review_ids.begins_with("purchase:"):
+			if enabled and bag.review_ids == quote:
+				lines.clear()
+				lines.append("[color=#f3ce87]Buy 1 × %s for %d gold?[/color]" % [e.name, e.value])
+				lines.append(
+					"In bag    %d to %d\nGold       %d to %d"
+					% [held, held + 1, state.gold, state.gold - e.value]
+				)
+				bag._action(quote, "Pay %d gold" % e.value)
+				bag._alternate("cancel_lot", "Cancel")
+				return
+			bag.review_ids = ""
+		command = "check_lot:" + quote
+		caption = "Review ×1"
+	var stock := "[color=#f3ce87]In bag    %d[/color]" % held
+	if enabled:
+		var balance: int = state.gold - e.value if buy else state.gold + e.value
+		var verb := "buying" if buy else "selling"
+		stock += "    ·    %d gold after %s one" % [balance, verb]
+	lines.insert(0, stock)
 	if e.get("price_tip"):
 		lines.append("[color=#8dd9ec]" + e.price_tip + "[/color]")
 	lines.append(state.get("market", "Visit a merchant to trade."))
-	if not buy:
-		lines.append("Carry   %d" % e.quantity)
-	var caption := ("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value
-	var affordable: bool = not buy or state.gold >= e.value
 	if state.combat:
 		caption = "In combat"
 	elif not merchant:
 		caption = "Visit a merchant"
 	elif not affordable:
 		caption = "Need %d more gold" % (e.value - state.gold)
-	bag._action(
-		("buy:" if buy else "sell:") + e.id, caption, merchant and not state.combat and affordable
+	bag._action(command, caption, enabled)
+
+
+# Shop rows quote one unit, even when the satchel contains none or many.
+static func _held(bag, id: String) -> int:
+	for item in bag._array("inventory"):
+		if item.id == id:
+			return int(item.quantity)
+	return 0
+
+
+# Local review only. The server still checks the merchant and charges its own price.
+static func _purchase_quote(bag, e: Dictionary, held: int) -> String:
+	return "purchase:" + JSON.stringify(
+		[e.id, e.value, held, bag.state.gold, bag.state.get("market", "")]
 	)
 
 
 static func handle_review(bag, id: String) -> bool:
 	if id.begins_with("check_lot:"):
 		bag.review_ids = id.trim_prefix("check_lot:")
+	elif id.begins_with("purchase:"):
+		var item: Dictionary = bag.items.get(bag.selection, {})
+		var approved: bool = (
+			bag.page == "shop"
+			and bag.category == 0
+			and bag.review_ids == id
+			and bag.state.get("vendor", false)
+			and not bag.state.combat
+			and not item.is_empty()
+			and bag.state.gold >= item.value
+			and id == _purchase_quote(bag, item, _held(bag, item.id))
+		)
+		bag.review_ids = ""
+		if approved:
+			bag.ordered.emit("buy:" + item.id)
 	elif id == "cancel_lot":
 		bag.review_ids = ""
 	elif (
@@ -384,11 +436,17 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 		return false
 	if bag.review_ids != offer.command:
 		if bag.page != "shop" or (bag.category not in [3, 5] and not e.get("slot")):
-			bag._alternate("check_lot:" + offer.command, offer.label)
+			var caption: String = offer.label
+			if bag.page == "shop" and bag.category == 0:
+				caption = "Review " + caption.trim_prefix("Buy ")
+			bag._alternate("check_lot:" + offer.command, caption)
 		return false
 	lines.clear()
 	lines.append("[color=#f3ce87]Review   ·   " + offer.label + "[/color]")
-	lines.append(offer.detail)
+	if bag.page == "shop" and bag.category in [0, 1] and not e.get("slot"):
+		lines.append("In bag    %d\n%s" % [_held(bag, e.id), offer.detail])
+	else:
+		lines.append(offer.detail)
 	bag._action(offer.command, "Confirm")
 	bag._alternate("cancel_lot", "Cancel")
 	return true
