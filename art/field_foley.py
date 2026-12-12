@@ -1,0 +1,142 @@
+# /// script
+# dependencies = ["numpy>=2", "soundfile>=0.13"]
+# ///
+"""Original mono cloth, shell, ice and lava Foley. uv run art/field_foley.py"""
+
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+OUT = Path(__file__).resolve().parents[1] / "godot" / "audio" / "sfx"
+RATE = 24000
+rng = np.random.default_rng(33421)
+tau = 2 * np.pi
+
+
+def sound(name, duration, layers):
+    wave = np.zeros(round(duration * RATE))
+    for start, signal, gain in layers:
+        offset = round(start * RATE)
+        size = min(len(signal), len(wave) - offset)
+        wave[offset : offset + size] += signal[:size] * gain
+    # High crest factors for transient contacts. Leave space for simultaneous
+    # boot, garment, voice, environmental and musical layers on the mixer.
+    wave[-240:] *= np.linspace(1, 0, 240)
+    wave *= min(0.61 / np.max(abs(wave)), 0.093 / np.sqrt(np.mean(wave**2)))
+    sf.write(OUT / f"{name}.wav", wave, RATE, subtype="PCM_16")
+
+
+def pulse(hz, seconds, width=0, rise=0.002, sweep=0):
+    t = np.arange(round(seconds * RATE)) / RATE
+    if width:
+        bins = np.fft.rfftfreq(len(t), 1 / RATE)
+        band = np.exp(-0.5 * ((bins - hz) / width) ** 2)
+        band *= 1 - np.exp(-((bins / 62) ** 2))
+        carrier = np.fft.irfft(
+            band * np.exp(1j * rng.uniform(0, tau, len(bins))), n=len(t)
+        )
+        carrier /= np.std(carrier)
+    else:
+        carrier = np.sin(tau * t * (hz + sweep * t * 0.5))
+    return carrier * (1 - np.exp(-t / rise)) * np.exp(-5.2 * t / seconds)
+
+
+# The sleeve brushes twice, then settles against the body.
+sound(
+    "sleeve",
+    0.30,
+    [
+        (0.008, pulse(920, 0.25, 490, 0.049), 0.65),
+        (0.027, pulse(2360, 0.13, 900, 0.025), 0.29),
+        (0.097, pulse(1250, 0.19, 710, 0.033), 0.48),
+    ],
+)
+# Leather straps flex under tension then creak back against the buckle.
+sound(
+    "strap",
+    0.29,
+    [
+        (0.012, pulse(420, 0.20, 180, 0.017), 0.41),
+        (0.043, pulse(269, 0.15, sweep=760, rise=0.011), 0.28),
+        (0.072, pulse(890, 0.12, 240), 0.28),
+        (0.109, pulse(197, 0.18, sweep=-440), 0.26),
+    ],
+)
+# Independent rings moving against their neighbours.
+links = [(0.015, pulse(990, 0.23, 410, 0.031), 0.41)]
+for _ in range(19):
+    at = rng.triangular(0.006, 0.033, 0.16)
+    pitch = rng.uniform(1460, 3830)
+    links.append((at, pulse(pitch, rng.uniform(0.04, 0.13)), 0.13))
+    links.append((at, pulse(pitch * 1.83, 0.045), 0.036))
+sound("rings", 0.29, links)
+# Two overlapping plate contacts, low shell modes decaying under higher ones.
+plates = []
+for at, hz, level in [(0.009, 348, 0.66), (0.067, 423, 0.43)]:
+    plates.append((at, pulse(1100, 0.087, 670), level))
+    for k in [1, 1.71, 2.8, 4.63]:
+        plates.append((at, pulse(hz * k, 0.24 / np.sqrt(k)), level / k))
+sound("lames", 0.31, plates)
+
+# Friable glass and scoria, an ice slab, and a muffled underwater kick.
+sound(
+    "scoria",
+    0.24,
+    [
+        (0, pulse(155, 0.17, 81), 0.74),
+        (0.008, pulse(688, 0.12, 337), 0.57),
+    ]
+    + [
+        (rng.uniform(0.016, 0.148), pulse(rng.uniform(1200, 3690), 0.065, 430), 0.28)
+        for _ in range(13)
+    ],
+)
+sound(
+    "glaze",
+    0.28,
+    [
+        (0, pulse(307, 0.11, 160), 0.66),
+        (0.006, pulse(814, 0.24, sweep=-135), 0.28),
+        (0.026, pulse(1106, 0.18, sweep=198), 0.24),
+        (0.051, pulse(2440, 0.13, 620), 0.18),
+    ],
+)
+sound(
+    "fin",
+    0.36,
+    [
+        (0, pulse(155, 0.35, 65, 0.034), 0.88),
+        (0.062, pulse(454, 0.29, 181, 0.038), 0.39),
+        (0.11, pulse(404, 0.13, sweep=970), 0.071),
+        (0.143, pulse(594, 0.085, sweep=1250), 0.049),
+    ],
+)
+
+# A school rushing past followed by a trail of bubbles. A thermal vent
+# fractures, releases pressure in two breaths and trails off into steam.
+sound(
+    "shoal",
+    1.64,
+    [
+        (0, pulse(234, 1.4, 115, 0.32), 0.84),
+        (0.32, pulse(723, 1.19, 340, 0.23), 0.38),
+    ]
+    + [
+        (rng.uniform(0.36, 1.44), pulse(rng.uniform(440, 927), 0.13, sweep=1910), 0.065)
+        for _ in range(24)
+    ],
+)
+sound(
+    "vent",
+    1.93,
+    [
+        (0, pulse(83, 1.18, 33, 0.078), 0.47),
+        (0.13, pulse(380, 1.68, 161, 0.18), 0.58),
+        (0.45, pulse(1187, 1.46, 570, 0.24), 0.20),
+    ]
+    + [
+        (rng.uniform(0.035, 0.45), pulse(rng.uniform(430, 930), 0.091, 310), 0.16)
+        for _ in range(8)
+    ],
+)

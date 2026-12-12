@@ -101,11 +101,58 @@ func run() -> void:
 	check(fx.sounds.has("bow"), "ranged cue")
 	await create_timer(1.).timeout
 	check(fx.voices == 0, "3D cleanup")
+	var walker := snapshot.party[0] as Dictionary
+	walker.hero_id = "rook"
+	walker.role = "Tank"
+	walker.armor_type = "Plate"
+	walker.starter_armor = "Leather"
+	walker.x = -102.
+	snapshot.world = {
+		"sites": [],
+		"areas": [
+			{"story": "rook", "id": "rook_path_1", "w": 20, "d": 5, "x": -96, "z": 0},
+			{"story": "vara", "id": "vara_path_1", "w": 5, "d": 20, "x": -160, "z": 0},
+		],
+	}
+	fx.observe(snapshot, "rook", 0)
+	snapshot.erase("world")
+	walker.x += 1.2
+	fx.observe(snapshot, "rook", 0)
+	check(fx.road == "scoria" and fx.garment == "strap", "starter gear and ash")
+	check(fx.voices == 2 and fx.get_child(-1).bus == &"Effects", "armour layer")
+	var coat := {"role": "Tank", "slot": "body", "armor_type": "Mail", "equipped": true}
+	snapshot.inventory = [coat]
+	coat.owner_id = "brin"
+	check(fx._clothing(walker, snapshot.inventory) == "strap", "ignore another hero's gear")
+	coat.owner_id = "rook"
+	walker.x += 1.2
+	fx.observe(snapshot, "rook", 0)
+	walker.x += 1.2
+	fx.observe(snapshot, "rook", 0)
+	check(fx.road == "stone" and fx.garment == "rings", "slate crossing and worn mail")
+	coat.armor_type = "Plate"
+	check(fx._clothing(walker, snapshot.inventory) == "lames", "plate foley")
+	coat.armor_type = "Cloth"
+	check(fx._clothing(walker, snapshot.inventory) == "sleeve", "cloth foley")
+	walker.x = -160.
+	fx.observe(snapshot, "vara", 0)
+	walker.z += 1.2
+	fx.observe(snapshot, "vara", 0)
+	check(fx.road == "glaze", "ice bridge")
+	walker.z += 1.2
+	fx.observe(snapshot, "fenn", 0)
+	check(fx.road == "fin", "submerged stroke")
+	for cue in Feedback.REGIONAL.values():
+		fx.play_effect(cue, Vector2(-156, 2))
+		check(fx.get_child(-1).bus == &"Ambience", cue + " soundscape")
 	for sound in (
 		Feedback.ACCENTS.values()
 		+ Feedback.TRADES.values()
 		+ Feedback.VOICES.values()
 		+ Feedback.SURFACES.values()
+		+ Feedback.CLOTHING.values()
+		+ Feedback.REGIONAL.values()
+		+ Feedback.DECK.values()
 	):
 		check(ResourceLoader.exists("res://audio/sfx/" + sound + ".wav"), sound)
 	var climate := preload("res://field_climate.gd").new()
@@ -127,6 +174,7 @@ func run() -> void:
 	await create_timer(1.75).timeout
 	check(is_zero_approx(music.volume_db), "dialogue release")
 	check(is_equal_approx(climate.players.river.volume_db, -10.), "outdoor ambience")
+	check(fx.voices == 0, "movement and ambience cleanup")
 	climate.queue_free()
 	sky.motes.free()
 	sky.sun.free()

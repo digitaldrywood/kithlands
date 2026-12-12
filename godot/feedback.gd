@@ -14,14 +14,17 @@ const ACCENTS := {
 	"vault": "spring",
 	"court": "chime"
 }
-const QUIET := ["boot", "sand", "stone", "snow", "timber", "page", "tap"]
+const REGIONAL := {"fenn": "shoal", "rook": "vent"}
+const CLOTHING := {"Cloth": "sleeve", "Leather": "strap", "Mail": "rings", "Plate": "lames"}
+const DECK := {"alden": "timber", "oren": "timber", "rook": "stone", "vara": "glaze"}
+const QUIET := ["boot", "sand", "stone", "snow", "timber", "fin", "scoria", "glaze", "page", "tap"]
 const SURFACES := {
 	"brin": "stone",
-	"rook": "stone",
+	"rook": "scoria",
 	"vault": "stone",
 	"court": "stone",
 	"sol": "stone",
-	"fenn": "splash",
+	"fenn": "fin",
 	"vara": "snow",
 	"kest": "sand"
 }
@@ -51,6 +54,8 @@ var villages: Array[Dictionary] = []
 var listener: AudioListener3D
 var indoors := false
 var road := ""
+var garment := ""
+var decks := {}
 var calls := {}
 var footsteps := 0
 var leader_id := ""
@@ -88,6 +93,18 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		scenery_at = Time.get_ticks_msec() + 3000
 	if data.has("world"):
 		villages.clear()
+		decks.clear()
+		# Mirror homeland_trades.byway() spans. Each centred section is
+		# three metres long and the overlapping town squares have no deck.
+		for area in data.world.get("areas", []):
+			var origin: String = area.get("story", "")
+			if origin not in DECK or not area.id.begins_with(origin + "_path_"):
+				continue
+			var span := 3. * maxi(1, ceili((maxf(area.w, area.d) - 14.) / 3.))
+			var size := Vector2(span, area.d) if area.w > area.d else Vector2(area.w, span)
+			if not decks.has(origin):
+				decks[origin] = []
+			decks[origin].append(Rect2(Vector2(area.x, area.z) - size * .5, size))
 		for site in data.world.sites:
 			if site.kind in ["merchant", "rest", "forge", "craft", "npc"]:
 				villages.append({"point": Vector2(site.x, site.z), "kind": site.kind})
@@ -106,7 +123,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 	for foe in data.enemies:
 		calls[foe.id] = foe.kind
 	score.follow(data, here, zone, weather, indoors)
-	footfalls(hero.id, here, zone)
+	footfalls(hero.id, here, zone, hero, data.get("inventory", []))
 	var now := Time.get_ticks_msec()
 	if now >= scenery_at and not data.combat:
 		scenery_at = now + variation.randi_range(7800, 15200)
@@ -124,11 +141,13 @@ func _landscape(here: Vector2, zone: String, weather: int) -> void:
 		if gap < nearest:
 			nearest = gap
 			town = site
-	if town and variation.randf() > .27:
+	# Keep trade sounds near live workshops. Drowned lanes use shell chimes
+	# instead of a cart, with more gaps for passing shoals and pressure vents.
+	if town and variation.randf() > (.72 if zone in REGIONAL else .27):
 		var life := "chime"
 		if town.kind in ["forge", "craft"] and weather != 2:
 			life = "forge"
-		elif weather != 2 and town.kind != "rest":
+		elif weather != 2 and town.kind != "rest" and zone != "fenn":
 			life = "cart"
 		play_effect(life, town.point)
 		return
@@ -136,12 +155,32 @@ func _landscape(here: Vector2, zone: String, weather: int) -> void:
 		here + Vector2.from_angle(variation.randf_range(0., TAU)) * variation.randf_range(3., 7.)
 	)
 	var call: String = ACCENTS.get(zone, "warbler")
+	if zone in REGIONAL and variation.randf() < .56:
+		call = REGIONAL[zone]
 	if weather == 2 and zone in ["alden", "mira", "kest", "oren", ""]:
 		call = "owl" if variation.randf() < .71 else "frog"
 	play_effect(call, edge)
 
 
-func footfalls(id: String, here: Vector2, zone: String) -> void:
+# Use the same owner and equipped chest rules as field_attire.refresh().
+# Class proficiency is a ceiling and can be heavier than the actual coat.
+func _clothing(hero: Dictionary, inventory: Variant) -> String:
+	var armor: String = hero.get("starter_armor", "")
+	for item in inventory if inventory else []:
+		if item.get("slot") != "body" or not item.get("equipped", false):
+			continue
+		if item.get("role") != hero.get("role"):
+			continue
+		var owner: String = item.get("owner_id", "")
+		if owner and owner != hero.get("hero_id", ""):
+			continue
+		armor = item.get("armor_type", "")
+	return CLOTHING.get(armor, "")
+
+
+func footfalls(
+	id: String, here: Vector2, zone: String, hero := {}, inventory: Variant = []
+) -> void:
 	var moved := here.distance_to(last_point)
 	last_point = here
 	if id != leader_id or moved > 2.0:
@@ -154,10 +193,19 @@ func footfalls(id: String, here: Vector2, zone: String) -> void:
 	stride = fmod(stride, 1.12)
 	footsteps += 1
 	road = SURFACES.get(zone, "boot")
+	for deck: Rect2 in decks.get(zone, []):
+		if deck.has_point(here):
+			road = DECK[zone]
+			break
 	if indoors or (zone in ["alden", ""] and absf(here.x) < 3. and absf(here.y) < .82):
 		road = "timber"
 	var side := .16 if footsteps % 2 else -.16
-	play_effect(road, here + Vector2(side, 0.), -6. if road == "splash" else 0.)
+	play_effect(road, here + Vector2(side, 0.))
+	garment = _clothing(hero, inventory)
+	# Reserve voices for battle cues. Underwater, suppress bright transients.
+	if garment and voices < 8:
+		var gain := -20. if zone == "fenn" else -14.
+		play_effect(garment, here, gain + variation.randf_range(-3., .0))
 
 
 func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
@@ -169,7 +217,7 @@ func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	last_play[id] = now
 	if not sounds.has(id):
 		sounds[id] = load("res://audio/sfx/" + id + ".wav")
-	var ambient := id in ["owl", "cart"] or id in ACCENTS.values()
+	var ambient := id in ["owl", "cart"] or id in ACCENTS.values() or id in REGIONAL.values()
 	var player
 	if at.is_finite() and listener:
 		player = AudioStreamPlayer3D.new()
