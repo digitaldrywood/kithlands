@@ -99,3 +99,39 @@ Brotli transferred 46,573,984 body bytes for these three files together. Reload 
 The Go preview reads the current Web export once at startup. It gives the engine, JavaScript and positional audio worklets one SHA-256 identity and the campaign PCK a separate one. The shell is always fetched fresh. Content changes invalidate only the affected group. A direct static export uses ordinary Godot names. Restart the preview on the same port after rebuilding. Browser caches are scoped to the origin, including its port.
 
 On the M1 Max, a fresh persistent Chrome profile at 1280×720 took 5.68 seconds to reach the creator. A second tab in the same profile took 4.91 seconds. Resource Timing reported 65,124 bytes for the boot script, 8,066,902 for WebAssembly and 41,050,391 for the base game on first launch. The same three files recorded zero transferred bytes on return. Playwright checked class selection both times. This measures a local server and includes transfer overhead. Shader preparation and engine startup remain after the download. See the local proof riverbank-1797054722589/heatrun-1797054758465.log under client/tmp.
+
+## Reusing geometry and preserving regional downloads
+
+Web and build mode disable Godot's extra shadow meshes in the temporary GLB import presets. Shadow casting stays on. WebGL renders depth from each regular surface, with more vertex attributes to read during the depth pass. The Mac, app, editor and original demo import settings are unchanged. The original and optimized imports had matching transforms, bounding boxes, cast modes, material names, surface arrays and blend shapes across 920 mesh nodes and 1,577 surfaces. The optimized import omitted 902 duplicate depth meshes.
+
+A fresh world export also used to change every archive hash even if only one village changed. The standalone scenes now number local mesh, material and node IDs in a stable order. Numbering applies to these generated scenes without node ID references. The launcher writes ZIP entries with standard file permissions and a constant timestamp under UTC. Cached and freshly exported indexes both serialize byte counts as integers. The SHA-256 keys are still computed from the actual bytes. Two independent caches on the same host and Godot version produced identical indexes and base scenes. Moving only aldenCourt by 0.23 m in a disposable copy invalidated only Alden. This works across rebuilds at the same browser origin. Engine or importer upgrades can change the bytes.
+
+To repeat the identity check after an ordinary packed Web build, substitute its output directory below. Use the disposable staging project. The exporter rewrites the staged index and base scene.
+
+```bash
+out="$PWD/client/tmp/expedition-18772"
+scratch=$(mktemp -d)
+cp "$out/game/world_index.json" "$scratch/first.json"
+TZ=UTC godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$scratch"
+cmp "$scratch/first.json" "$out/game/world_index.json"
+cmp "$out/mesh_cache/origin_base.scn" "$scratch/mesh_cache/origin_base.scn"
+godot --headless --path "$out/game" --script "$PWD/scripts/world_pack_test.gd" -- "$scratch/web/packs"
+```
+
+### Browser measurements
+
+Matched Godot 4.7.2 builds on an M1 Max using the same snapshot of the game, including a disposable combat profile. The archive test verified 11 packs, 396 models and two guardian rigs. Sizes count current content, excluding older cached builds and engine files.
+
+| Body bytes | Baseline | Final |
+| --- | ---: | ---: |
+| Base PCK | 44,678,876 | 34,945,772 |
+| Base PCK with gzip | 43,621,929 | 33,879,851 |
+| Base PCK with Brotli | 42,776,291 | 33,005,911 |
+| Alden pack | 1,623,557 | 1,010,685 |
+| All optional packs | 20,822,244 | 12,736,409 |
+
+Two loopback trials in opposite order, plus one run using Chrome's 25 Mbps download and 35 ms latency emulation, compared the shadow geometry setting before stabilizing the archive metadata. Each used a new Chrome profile, 1280×720 and Metal ANGLE. Warm runs opened a second page in the same profile. All six repeat visits transferred zero bytes for the main pack, JavaScript and WebAssembly. The local cold ranges were 7.15–7.96 seconds before and 6.99–8.88 seconds after, measured from navigation through the first presented gameplay frame. Warm times were 5.91–6.09 and 5.54–5.91 seconds respectively. With network emulation, cold times were 25.24 and 25.42 seconds and warm times were 6.58 and 7.41 seconds.
+
+In all three pairs, the first transitions to Alden and Mira were faster. The median Alden transition fell from 1.79 to 1.50 seconds and Mira from 1.20 to 1.11 seconds. Returning to Alden rose from 0.59 to 0.62 seconds. All frames in each 15-second combat sample were fighting the same Mill Bat using the disposable three-hero scenario above. Combat ranged from 53.1–54.1 FPS before and 49.6–56.4 after, with 95th percentile frame times of 24.5–24.8 and 24.1–26.4 ms. Other apps shared this GPU. These measurements support a download size reduction of 22.8% for Brotli and 38.8% for optional packs. They do not show a consistent startup or frame rate gain.
+
+Local proof in `client/tmp/webboot-1797059316820/` includes `baseline.txt`, `new.txt`, `19009-{2,3}.txt`, `19010-{2,3}.txt`, `verify_final.log`, `mutation.txt` and `montage-1797059586723.jpg`. A later rebuild exposed a changing resource ID for the default audio bus. Persisting the generated ID and explicit default settings cleared the console warning on both Chrome launches. See `uid.txt` and `montage-1797060155247.jpg`. The final size table includes the subsequent integer formatting fix for the index.

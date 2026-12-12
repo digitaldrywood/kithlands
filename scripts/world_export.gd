@@ -27,6 +27,9 @@ const ORIGINS := "res://assets/region_origins.glb"
 const HERITAGE := "res://assets/heritage_houses.glb"
 const HALLS := "res://assets/council_halls.glb"
 const BASE := "res://assets/origin_base.scn"
+# ZIP permissions 0644 and 2000-01-01 UTC. Never put the build clock in a cache key.
+const ARCHIVE_MODE := 420
+const ARCHIVE_DATE := 946684800
 var output: String
 var cache: String
 var failed := false
@@ -36,6 +39,28 @@ func check(valid: bool, problem: String) -> void:
 	if not valid:
 		push_error(problem)
 		failed = true
+
+
+# These packs contain standalone meshes, no inherited scenes or scripted
+# node references. Use local numbering in place of random editor IDs so
+# an unchanged homeland keeps its cache key after rebuilding another.
+func _stable_ids(scene: PackedScene) -> void:
+	scene.resource_scene_unique_id = "Land"
+	var data: Dictionary = scene._bundled
+	if data.has("node_ids") and data.get("id_paths", []).is_empty():
+		data.node_ids = PackedInt32Array(range(1, data.node_count + 1))
+		scene._bundled = data
+	var tag := 0
+	for resource in data.variants:
+		if resource is ArrayMesh:
+			tag += 1
+			resource.resource_scene_unique_id = "Mesh_%d" % tag
+			if resource.shadow_mesh:
+				resource.shadow_mesh.resource_scene_unique_id = "Depth_%d" % tag
+			for i in resource.get_surface_count():
+				var mat: Material = resource.surface_get_material(i)
+				if mat:
+					mat.resource_scene_unique_id = "Mat_%d_%d" % [tag, i]
 
 
 func assemble(source: Node, keys: PackedStringArray, destination: String) -> void:
@@ -54,6 +79,7 @@ func assemble(source: Node, keys: PackedStringArray, destination: String) -> voi
 		part.owner = bundle
 	var scene := PackedScene.new()
 	check(scene.pack(bundle) == OK, "Scene assembly failed " + destination)
+	_stable_ids(scene)
 	var flags := ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_OMIT_EDITOR_PROPERTIES
 	check(ResourceSaver.save(scene, destination, flags) == OK, destination)
 	check(ResourceLoader.get_dependencies(destination).is_empty(), "External mesh " + destination)
@@ -70,6 +96,7 @@ func _assemble_guardian(id: String) -> void:
 	var scene := PackedScene.new()
 	check(scene.pack(root) == OK, "Guardian rig " + id)
 	var destination := cache + id + ".scn"
+	_stable_ids(scene)
 	var flags := ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_OMIT_EDITOR_PROPERTIES
 	check(ResourceSaver.save(scene, destination, flags) == OK, destination)
 	check(ResourceLoader.get_dependencies(destination).is_empty(), "External guardian " + id)
@@ -134,7 +161,7 @@ func build() -> Dictionary:
 		check(zip.open(filename) == OK, filename)
 		for part: String in parts:
 			var path := part + ".scn"
-			check(zip.start_file("homelands/" + path) == OK, path)
+			check(zip.start_file("homelands/" + path, ARCHIVE_MODE, ARCHIVE_DATE) == OK, path)
 			check(zip.write_file(FileAccess.get_file_as_bytes(cache + path)) == OK, path)
 			check(zip.close_file() == OK, path)
 		check(zip.close() == OK, filename)
@@ -198,6 +225,10 @@ func _initialize() -> void:
 		),
 		BASE
 	)
+	# JSON.parse_string decodes sizes as floats. A cache hit must generate
+	# the same index bytes as a fresh export or the entire PCK hash changes.
+	for entry in previous.values():
+		entry.bytes = int(entry.bytes)
 	var index_file := FileAccess.open("res://world_index.json", FileAccess.WRITE)
 	index_file.store_string(JSON.stringify(previous))
 	quit(int(failed))

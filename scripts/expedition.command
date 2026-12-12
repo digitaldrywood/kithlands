@@ -54,6 +54,9 @@ if [[ -n "${FIELD_PROFILE:-}" ]]; then
 ' "$out/game/expedition.gd"
 fi
 if [[ "$mode" != mac && "$mode" != app ]]; then
+  # Keep shadow casting. In WebGL the full surface can draw its own depth
+  # pass, saving a second position and index buffer per imported mesh.
+  sed -i '' 's@meshes/create_shadow_meshes=true@meshes/create_shadow_meshes=false@' "$out/game/assets/"*.glb.import
   # Compress opaque detail textures in the staged copy. Leave channel-packed
   # material data, UI, procedural normals and native textures lossless.
   for surface in oak moraine geology; do
@@ -77,7 +80,7 @@ args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 if [[ -z "$qa" || ( -z "${FIELD_PROFILE:-}" && -n "${FIELD_FOUNDER:-}" ) ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
   if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
-    godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
+    TZ=UTC godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
     sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter="@exclude_filter="assets/region_origins.glb,assets/council_halls.glb,assets/heritage_houses.glb,assets/sunwash.glb,assets/tollkeeper.glb,assets/lockjaw.glb,@' "$out/game/export_presets.cfg"
   fi
   cp scripts/expedition.html "$out/game/expedition.html"
