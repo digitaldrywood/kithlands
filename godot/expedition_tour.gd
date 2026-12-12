@@ -194,6 +194,10 @@ func explore_origins() -> void:
 			await key(KEY_SPACE)
 		await pause(0.45)
 		await shot(id + "-arrival")
+		if id in ["rook", "fenn"] and OS.get_environment("FIELD_RENEWAL"):
+			await compare_restoration(id)
+		if id == "rook" and OS.get_environment("FIELD_BANK"):
+			await compare_lava()
 		if OS.get_environment("FIELD_ORBIT"):
 			await orbit_review(id)
 		if OS.get_environment("FIELD_OBJECTS"):
@@ -914,3 +918,61 @@ func check_picking() -> void:
 			return
 		await pause(.22)
 		await shot("selected" if turn == 0. else "rotated")
+
+# Photograph a single live bank with the same camera and exposure.
+func compare_lava() -> void:
+	var bank = get_tree().get_first_node_in_group(preload("res://graphics_profile.gd").SHIMMER)
+	if not bank or bank._spill.is_empty() or not bank._smoke:
+		push_error("Missing live lava bank")
+		return
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	var lamp = bank._spill[0]
+	for item in bank._spill:
+		if item.global_position.distance_to(game.center) < lamp.global_position.distance_to(game.center):
+			lamp = item
+	var center: Vector3 = lamp.global_position
+	var back: Vector3 = (game.center - center).normalized()
+	game.camera.position = center + back.rotated(Vector3.UP, 2.6) * 4.5 + Vector3.UP * 4.6
+	game.camera.look_at(center)
+	var original: bool = bank._smoke.visible
+	for stage in ["bare", "spill", "smoke", "drift"]:
+		for item in bank._spill:
+			item.visible = stage != "bare"
+		bank._smoke.visible = stage in ["smoke", "drift"]
+		await pause(.73)
+		print("Bank ", stage, " energy ", lamp.light_energy, " at ", center)
+		await shot("bank-" + stage)
+	bank._smoke.visible = original
+	game.sky.show()
+	game.hud.show()
+	game.set_process(true)
+
+
+# QA-only art review. Exercise every appearance without advancing a save.
+func compare_restoration(id: String) -> void:
+	game.link.set_process(false)
+	while game.link.in_flight:
+		await get_tree().process_frame
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	var item: MeshInstance3D = game.region.renewal
+	if not item:
+		push_error("Restoration prop missing in " + id)
+		return
+	var prev: Transform3D = game.camera.global_transform
+	var point := item.global_position + Vector3.UP * (1.8 if id == "rook" else 1.32)
+	game.camera.position = point + Vector3(-1.35, 1.67, 7.1 if id == "rook" else 5.95)
+	game.camera.look_at(point)
+	for stage in 4:
+		game.region.restore_site(stage)
+		await pause(1.)
+		await shot(id + "-season-" + str(stage))
+	game.region.restore_site(int(game.state.get("renewal", 0)))
+	game.camera.global_transform = prev
+	game.sky.show()
+	game.hud.show()
+	game.set_process(true)
+	game.link.set_process(true)

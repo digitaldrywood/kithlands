@@ -87,7 +87,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Environmental storytelling
 - [ ] A visually impressive combat encounter
 - [x] An adjustable cinematic gameplay camera
-- [ ] A compelling starting quest
+- [x] A compelling starting quest
 
 SECOND BENCHMARK — ASHFALL ORCHARD
 
@@ -96,16 +96,16 @@ Create a dramatic volcanic fantasy environment featuring:
 - [x] Flowing molten lava
 - [x] Procedural volcanic rock and obsidian
 - [x] Emissive cracks and cooling lava
-- [ ] Dynamic illumination from lava
+- [x] Dynamic illumination from lava
 - [x] Drifting embers and ash
 - [x] Heat distortion
-- [ ] Smoke and atmospheric scattering
+- [x] Smoke and atmospheric scattering
 - [x] Volcanic vegetation
 - [x] Distinctive architecture
 - [x] Detailed volcanic inhabitants and enemies
 - [x] Environmental storytelling
 - [ ] A visually impressive combat encounter
-- [ ] A compelling starting quest
+- [x] A compelling starting quest
 
 Capture identical before-and-after camera views with and without the HUD.
 

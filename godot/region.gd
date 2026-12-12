@@ -119,6 +119,8 @@ var scatter: Array[Rect2] = []
 var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
+var renewal: MeshInstance3D
+var _season := -1
 var _landscape_root: Node3D
 var _heritage: Node3D
 var _outposts := preload("res://homeland_outposts.gd").new()
@@ -431,6 +433,8 @@ func _stream_homeland(point: Vector3) -> void:
 		for site in prologues[_active_land].hollows:
 			harvest.erase(site.id)
 		millwheels.clear()
+		renewal = null
+		_season = -1
 		_landscape_root.queue_free()
 		_landscape_root = null
 		_sky.motes.visible = true
@@ -486,6 +490,8 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	if renewal:
+		restore_site(int(data.get("renewal", 0)))
 	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
@@ -636,6 +642,16 @@ func story_site(site: Dictionary) -> void:
 			var evidence: String = site.story + "Trace" + site.id.get_slice("_", 2)
 			if library.has(evidence):
 				place(evidence, x, z - 0.66, 1, -.18)
+				if evidence in ["rookTrace4", "fennTrace9"]:
+					renewal = MeshInstance3D.new()
+					renewal.name = "RestoredSite"
+					renewal.position = Vector3(x, 0., z - .66)
+					renewal.position.y = footing.height(renewal.position)
+					renewal.rotation.y = -.18
+					renewal.material_override = materials.Craft
+					renewal.visibility_range_end = 31.
+					renewal.hide()
+					_scenery(renewal)
 				lamp(x, z, color, 2.9)
 				return
 			var pieces := {"ore": "Ore", "flower": "Moon", "altar": "Prism", "treasure": "Cache"}
@@ -1009,3 +1025,22 @@ func add_fishing_pool(id: String, at: Vector3) -> void:
 	pool.visibility_range_end = 25
 	add_child(pool)
 	harvest[id] = pool
+
+
+# The landscape owns the prop. Rebuild only on a chapter change. A loaded
+# save should already show its changes without replaying the first bloom.
+func restore_site(stage: int) -> void:
+	if stage == _season:
+		return
+	var animate := _season >= 0 and stage > _season
+	_season = stage
+	renewal.visible = stage > 0
+	if stage == 0:
+		return
+	if _active_land == "rook":
+		renewal.mesh = preload("res://orchard_renewal.gd").model(stage)
+	else:
+		renewal.mesh = preload("res://reef_dispensary.gd").model(stage)
+	if animate:
+		renewal.scale = Vector3.ONE * (.05 if stage == 1 else .88)
+		renewal.create_tween().tween_property(renewal, "scale", Vector3.ONE, .85).set_trans(Tween.TRANS_SINE)

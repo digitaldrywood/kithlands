@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, copyFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -16,16 +16,28 @@ assert(
 );
 const build = join(root, "client/tmp/expedition-" + buildPort);
 const index = JSON.parse(readFileSync(join(build, "game/world_index.json")));
-for (const [id, role] of [
-  ["kest", "chain"],
-  ["oren", "bloom"],
-]) {
+// The optional directory contains fresh copies exported by TestRenewalJourney.
+const restored = process.argv[3];
+for (const [id, role] of restored
+  ? [["rook"], ["fenn"]]
+  : [
+      ["kest", "chain"],
+      ["oren", "bloom"],
+    ]) {
   const pack = index[id];
   const file = readFileSync(join(build, "web/packs", pack.hash + ".zip"));
   assert.equal(file.length, pack.bytes);
   assert.equal(createHash("sha256").update(file).digest("hex"), pack.hash);
   const dir = mkdtempSync(join(root, "client/tmp/landmark-" + id + "-"));
   console.log(dir);
+  if (restored) {
+    const matches = readdirSync(restored).filter((n) => n.startsWith(id + "-"));
+    assert.equal(matches.length, 1);
+    copyFileSync(
+      join(restored, matches[0], "company.json"),
+      join(dir, "company.json"),
+    );
+  }
   const server = spawn(
     join(build, "field"),
     [
@@ -61,9 +73,12 @@ for (const [id, role] of [
       assert(response.ok);
       return response.json();
     };
-    const first = await step({ action: "create:" + id + ":" + role });
+    const first = await step(
+      restored ? {} : { action: "create:" + id + ":" + role },
+    );
     assert.equal(first.story.id, id);
-    await step({ action: "guide:seen" });
+    if (restored) assert.equal(first.renewal, 3);
+    else await step({ action: "guide:seen" });
     const issues = [];
     ctx = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
@@ -112,6 +127,13 @@ for (const [id, role] of [
     await page.waitForTimeout(4200);
     await shot("arrival");
     await page.keyboard.press("h");
+    if (restored) {
+      await shot("clean");
+      await page.keyboard.press("z");
+      await shot("zoom");
+      assert.deepEqual(issues, []);
+      continue;
+    }
     await page.keyboard.press("z");
     await page.mouse.move(684, 290);
     await page.mouse.wheel(0, 101);

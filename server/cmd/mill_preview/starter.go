@@ -50,6 +50,7 @@ type storyView struct {
 	Trial    *trialView             `json:"trial,omitempty"`
 	Fellow   *fellowshipView        `json:"fellow,omitempty"`
 	Legacy   *heritageView          `json:"legacy,omitempty"`
+	Renewal  int                    `json:"renewal,omitempty"`
 	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
@@ -270,7 +271,28 @@ func (f *fieldSession) story(id string) storyDef {
 	}
 	return storyDef{}
 }
+
+// Reconstruct scenery from the same chapter record as the journal. Nothing
+// new is written to saves, even on a return visit with the full company.
+func (f *fieldSession) renewalStage(d storyDef) int {
+	if d.ID == "" {
+		return 0
+	}
+	step := f.Chapters[d.ID]
+	switch {
+	case step >= len(d.Steps) || f.Marks["completed_origin:"+d.ID] > 0:
+		return 3
+	case step >= homecoming:
+		return 2
+	case step >= councilVisit:
+		return 1
+	default:
+		return 0
+	}
+}
+
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
+	frame.Renewal = f.renewalStage(f.heritageStory())
 	f.trailFrame(frame)
 	frame.Legacy = f.heritageState(f.heritageStory())
 	if f.Visiting != "" {
