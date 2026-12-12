@@ -277,3 +277,30 @@ The route still spends about 30% of this focused segment waiting on crops, resou
 ### Browser checks
 
 A disposable copy of the level-15 campaign at Cloudbreak had 6,172 gold and 18 seals. The Orders review quoted 320 gold, two seals, one sealed hide and one blue oil. Confirming deposited Weirguard Reef sabatons of the Fox in Rowan’s pack. Gold fell to 5,852 and seals to 16. The comparison predicted three net power despite the item’s raw thirteen power. Equipping visibly changed the boots and moved total power from 27 to 30. A five-mint purchase cost 35 and selling those five returned 10. A separate review at the camp workbench showed that five linen batches would leave three flax and three mint from eight of each. Crafting produced five linen, left the indicated stock and raised Tailoring from level one to three.
+
+## Active workshop investment
+
+```sh
+cd server
+KITHLANDS_PILGRIMAGE=2048/toolsmith,7331/toolsmith go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout=20m
+go test ./cmd/mill_preview -run '^TestWorkshop|^TestGuild' -count=1 -race
+```
+
+Trade → Tools offers one permanent tool for each of the five cooperatives. Level two in either relevant profession unlocks its purchase at any merchant. The tool immediately increases the listed harvests, including eligible garden crops. During a shift each practice of one of those professions, including each material batch, advances the work by 15 seconds. The merchant also lets players finish early by matching two settings. Overshooting resets the settings while the deadline keeps running. Changing merchant invalidates old inputs. Installations, deadlines and partially tuned gauges survive reloads.
+
+The toolsmith test repeats the full assisted campaign. It buys all five tools for 3,880 gold after Black Flood and the final contracts. The route can skip replanting a second root crop if the first harvest covers the smokehouse. It adjusts gauges only when a shift would otherwise block progress. The solver uses the displayed increments and targets. It sends each move through the same command path as a player.
+
+| Observation | Seed 2048 | Seed 7331 |
+| --- | ---: | ---: |
+| Network seconds without tools | 1,383.6 | 1,388.1 |
+| Network seconds with tools | 941.6 | 915.5 |
+| Explicit waiting without tools | 418.5 | 441.9 |
+| Explicit waiting with tools | 65.7 | 67.5 |
+| Shifts adjusted manually | 29 | 31 |
+| Gauge moves | 101 | 94 |
+| Final wallet with tools | 1,422 | 1,467 |
+| Total simulated campaign seconds | 7,153.5 | 7,189.5 |
+
+Both invested runs completed all 40 shifts, the five artifact commissions, four freight orders and 27 save/reload checkpoints. The same 1,435 gold from exports, 855 supply cost and 332 opening fees left the underlying trade margin unchanged. Harvest improvements also reduced gathering trips, so the amount of combat gold changed slightly. Waiting fell to about 7% of this segment. The solver makes no mistakes and does no reading. Human puzzle time and interest over many shifts still need playtesting. Players can skip any adjustment and keep gathering, crafting or adventuring while work completes.
+
+In Chrome, installing the cedar smoke rack at Cloudbreak reduced 6,172 gold to 5,182. Two Smoke inputs raised the displays to 4/4 and 2/5 with 22 seconds left. Vent filled the second gauge, made export immediately available, and the export paid the displayed 99 gold and two seals. The new shift started on its own 38-second deadline.

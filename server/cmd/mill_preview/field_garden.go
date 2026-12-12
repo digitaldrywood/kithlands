@@ -185,7 +185,7 @@ func (f *fieldSession) tend(plot string) {
 		}
 		f.Progress.Message = f.bedLabel(plot)
 	} else {
-		n := s.Yield + min(2, f.tradeLevel("Farming")/4) + f.harvestBonus("Farming")
+		n := s.Yield + min(2, f.tradeLevel("Farming")/4) + f.harvestBonus("Farming") + f.toolYield(s.ID)
 		if b.Fed {
 			n += f.economy.Specialties["Farming"].ExtraYield
 		}

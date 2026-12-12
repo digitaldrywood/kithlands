@@ -372,7 +372,7 @@ func _source() -> Array:
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
-			return _array(["shop", "inventory", "inventory", "orders", "works"][category])
+			return _array(["shop", "inventory", "inventory", "orders", "works", "tools"][category])
 	var key := "contracts" if page == "roster" and category == 1 else page
 	var records := _array("inventory" if key == "bag" else key)
 	if page == "bag" and sort_order:

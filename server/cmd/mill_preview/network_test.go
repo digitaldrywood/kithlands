@@ -7,21 +7,29 @@ import (
 )
 
 type tradeCircuit struct {
+	tools                     bool
+	invested, adjusted, moves int
 	*pilgrimage
 	inputs, expenses, exports, shifts, freight, purchases, crafts int
 	idle                                                          float64
 	commissions                                                   int
 }
 
-func (p *pilgrimage) network() {
-	c := tradeCircuit{pilgrimage: p}
+func (p *pilgrimage) network(tools bool) {
+	c := tradeCircuit{pilgrimage: p, tools: tools}
 	start, gold, seals := p.f.Elapsed, p.f.Gold, p.f.Marks["seals"]
 	p.t.Log("Initial", p.f.Trades, p.f.Goods, p.f.Beds, seals)
+	if tools {
+		c.installTools()
+	}
 	c.prepare()
 	p.checkpoint("Crew supplies")
 	c.shiftsRun()
 	p.route("camp")
 	p.t.Logf("NETWORK %.1fs (%0.1fs idle), %d buys, %d crafts, %d shifts, opening fees %d, stock %d, exports %d, net trade %d, commission costs %d, wallets %d to %d, %d freight, seals %d to %d", p.f.Elapsed-start, c.idle, c.purchases, c.crafts, c.shifts, c.expenses, c.inputs, c.exports, c.exports-c.expenses-c.inputs, c.commissions, gold, p.f.Gold, c.freight, seals, p.f.Marks["seals"])
+	if tools {
+		p.t.Logf("TOOLS %d gold invested, %d shifts adjusted in %d moves", c.invested, c.adjusted, c.moves)
+	}
 	p.t.Log("Final", p.f.Trades, p.f.Goods)
 	p.checkpoint("All cooperatives")
 }
@@ -89,7 +97,9 @@ func (c *tradeCircuit) prepare() {
 	c.wait(c.f.Beds["orchard"].Due)
 	c.visit("farm")
 	c.visit("orchard")
-	c.plantFed("orchard", "sunroot")
+	if c.f.count("sunroot") < 8 {
+		c.plantFed("orchard", "sunroot")
+	}
 	// Combine harvest laps with mill shifts so work continues while travelling.
 	y := c.f.economy.Exchange.Works.Yards[0]
 	c.visit("market")
@@ -120,7 +130,9 @@ func (c *tradeCircuit) prepare() {
 			break
 		}
 	}
-	c.visit("orchard")
+	if c.f.Beds["orchard"].ID != "" {
+		c.visit("orchard")
+	}
 	c.visit("distillery")
 	c.produce("guild_mireoil", 5)
 	c.visit("smith")
@@ -143,7 +155,11 @@ func (c *tradeCircuit) produceCircuit() {
 	}
 }
 func (c *tradeCircuit) work(y guildYard, op string) {
-	c.wait(c.f.Refill[y.key()])
+	if c.tools && c.f.Refill[y.key()] > c.f.Elapsed {
+		c.tendTools(y)
+	} else {
+		c.wait(c.f.Refill[y.key()])
+	}
 	_, vendor := c.f.facilities()
 	b := c.f.quoteYard(y, vendor, op)
 	if b.Blocked != "" {
@@ -236,4 +252,59 @@ func (c *tradeCircuit) commission(y guildYard) {
 		return
 	}
 	c.fail("commission unavailable " + y.Name)
+}
+func (c *tradeCircuit) installTools() {
+	c.visit("market")
+	for _, tool := range c.v.Tools {
+		current := c.liveTool(tool.ID)
+		if current.Lot == nil {
+			c.fail("cannot install " + tool.Name)
+		}
+		before := c.f.Gold
+		c.turn(current.Lot.Command)
+		if c.f.Gold >= before || c.f.Marks[tool.ID] != 1 {
+			c.fail("missing tool " + tool.Name)
+		}
+		c.invested += before - c.f.Gold
+	}
+	if c.invested == 0 {
+		c.fail("no workshop tools")
+	}
+	c.checkpoint("Installed tools")
+}
+func (c *tradeCircuit) liveTool(id string) toolCard {
+	for _, t := range c.v.Tools {
+		if t.ID == id {
+			return t
+		}
+	}
+	c.fail("missing tool " + id)
+	return toolCard{}
+}
+
+// Solve only from the gauges and actions presented to the player.
+func dialMove(card toolCard) int {
+	dx, dy := card.Target[0]-card.Current[0], card.Target[1]-card.Current[1]
+	a, b := card.Moves[0], card.Moves[1]
+	if (dx*b.Second-dy*b.First)/(a.First*b.Second-a.Second*b.First) > 0 {
+		return 0
+	}
+	return 1
+}
+func (c *tradeCircuit) tendTools(y guildYard) {
+	c.adjusted++
+	for range 4 {
+		if c.f.Refill[y.key()] <= c.f.Elapsed {
+			return
+		}
+		card := c.liveTool(y.toolMark())
+		if len(card.Moves) != 2 {
+			c.fail("unavailable tool " + y.Name)
+		}
+		c.turn(card.Moves[dialMove(card)].Command)
+		c.moves++
+	}
+	if c.f.Refill[y.key()] > c.f.Elapsed {
+		c.fail("gauges unresolved " + y.Name)
+	}
 }

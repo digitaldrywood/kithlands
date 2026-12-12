@@ -13,6 +13,7 @@ import (
 // A cooperative has one production line. Each rank requires both kinds of
 // work. The tally and its next opening use the ordinary save's Marks/Refill.
 type worksBook struct {
+	PracticeSeconds                        int
 	Licensed, Master                       yardTerms
 	LotSize                                int
 	LicensePairs, MasterPairs, Freight, XP int
@@ -20,6 +21,7 @@ type worksBook struct {
 	rates                                  map[string]rate
 }
 type guildYard struct {
+	Tool                                guildTool
 	Patron                              patronRules
 	Merchant, Name, Story, Icon, Demand string
 	Gold, Bid, Interval                 int
@@ -122,6 +124,9 @@ func (f *fieldSession) checkWorks() error {
 			}
 			w.rates[g.ID] = r
 		}
+	}
+	if err := f.checkTools(); err != nil {
+		return err
 	}
 	return f.checkPatron()
 }
@@ -234,6 +239,9 @@ func (f *fieldSession) quoteYard(y guildYard, merchant, action string) yardBill 
 		b.Blocked = "Visit " + f.place(y.Merchant).Name
 	case f.Refill[key] > f.Elapsed:
 		b.Blocked = fmt.Sprintf("Wait %.0fs", math.Ceil(f.Refill[key]-f.Elapsed))
+		if f.Marks[y.toolMark()] > 0 {
+			b.Blocked = "Tools · " + b.Blocked
+		}
 	case remote && f.Marks["seals"] < w.Freight:
 		b.Blocked = "Need freight seals"
 	case f.Gold+b.gold < 0:
@@ -310,6 +318,7 @@ func (f *fieldSession) runWorks(id, merchant string) {
 			}
 			if act != "open" {
 				f.practice(b.job.Profession, f.economy.Exchange.Works.XP)
+				f.clearDials(y)
 				f.Refill[key] = f.Elapsed + float64(f.shiftTime(y))
 				f.questItem(key+":"+act, 1)
 			}

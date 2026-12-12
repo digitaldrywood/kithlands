@@ -83,6 +83,7 @@ type fieldBank struct {
 }
 
 type marketView struct {
+	Tools  []toolCard  `json:"tools,omitempty"`
 	Works  []worksCard `json:"works,omitempty"`
 	Orders []orderCard `json:"orders,omitempty"`
 	Market string      `json:"market,omitempty"`
@@ -496,6 +497,10 @@ func (f *fieldSession) commerce(command string) {
 				return
 			}
 		}
+	case "adjust", "invest":
+		if vendor != "" {
+			f.toolCommand(vendor, command)
+		}
 	case "lot":
 		f.tradeLot(id, facility, vendor)
 	case "works":
@@ -642,7 +647,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		if !ok || action == "gather" {
 			return false
 		}
-		count := 1 + min(2, f.tradeLevel(n.Profession)/3) + f.harvestBonus(n.Profession)
+		count := 1 + min(2, f.tradeLevel(n.Profession)/3) + f.harvestBonus(n.Profession) + f.toolYield(n.Item)
 		f.give(n.Item, count)
 		xp := f.practice(n.Profession, 1)
 		f.Refill[site.ID] = f.Elapsed + n.Delay

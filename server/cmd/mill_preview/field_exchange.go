@@ -289,6 +289,7 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	v.Market = f.place(merchant).Name
 	for _, y := range x.Works.Yards {
 		card := f.yardCard(y, merchant, v.Combat)
+		tool := f.toolFrame(y, merchant, v.Combat)
 		if merchant == y.Merchant {
 			if f.yardPairs(y) >= x.Works.MasterPairs {
 				for _, slot := range y.Patron.Slots {
@@ -296,8 +297,10 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 				}
 			}
 			v.Works = append([]worksCard{card}, v.Works...)
+			v.Tools = append([]toolCard{tool}, v.Tools...)
 		} else {
 			v.Works = append(v.Works, card)
+			v.Tools = append(v.Tools, tool)
 		}
 	}
 	if notes := x.Markets[merchant].Notes; notes != "" {

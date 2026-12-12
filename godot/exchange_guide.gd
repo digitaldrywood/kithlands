@@ -113,6 +113,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if _reviewing(bag, e, lines):
 		return
+	if bag.category == 5:
+		_tools(bag, e, lines)
+		return
 	if bag.category == 4:
 		bag.lore.add_theme_font_size_override("normal_font_size", 16)
 		for i in e.options.size():
@@ -162,7 +165,7 @@ static func handle_review(bag, id: String) -> bool:
 		bag.review_ids = id.trim_prefix("check_lot:")
 	elif id == "cancel_lot":
 		bag.review_ids = ""
-	elif id.begins_with("lot:") or id.begins_with("order:patron:"):
+	elif id.begins_with("lot:") or id.begins_with("order:patron:") or id.begins_with("invest:"):
 		if id != bag.review_ids:
 			return true
 		bag.review_ids = ""
@@ -179,7 +182,7 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	if offer.is_empty() or (bag.page == "shop" and bag.category == 2):
 		return false
 	if bag.review_ids != offer.command:
-		if bag.page != "shop" or bag.category != 3:
+		if bag.page != "shop" or bag.category not in [3, 5]:
 			bag._alternate("check_lot:" + offer.command, offer.label)
 		return false
 	lines.clear()
@@ -188,3 +191,24 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	bag._action(offer.command, "Confirm")
 	bag._alternate("cancel_lot", "Cancel")
 	return true
+
+
+static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.has("lot"):
+		bag._action("check_lot:" + e.lot.command, "Review installation")
+		return
+	if not e.has("moves"):
+		return
+	var text: String = e.description
+	for i in 2:
+		var tint := "89d4bb" if e.current[i] == e.target[i] else "ffcd87"
+		text += "\n[color=#%s]%s     %d / %d[/color]" % [tint, e.axes[i], e.current[i], e.target[i]]
+	text += "\nMatch both exactly. Going over resets the gauges."
+	for i in 2:
+		var move: Dictionary = e.moves[i]
+		var label := "%s   +%d / +%d" % [move.label, move.first, move.second]
+		if i == 0:
+			bag._action(move.command, label)
+		else:
+			bag._alternate(move.command, label)
+	lines[0] = text

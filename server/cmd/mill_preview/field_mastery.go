@@ -148,6 +148,7 @@ func (f *fieldSession) harvestBonus(profession string) int {
 // Practicing their own trade gives a hero mastery even outside combat.
 // The highest active Guild specialist mentors the entire company.
 func (f *fieldSession) practice(profession string, n int) int {
+	f.practiceTools(profession)
 	xp := n + f.guildRank(profession)
 	for _, id := range f.Lineup[:f.Progress.Size] {
 		if f.hero(id).Passive.Profession == profession {

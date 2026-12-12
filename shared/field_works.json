@@ -1,10 +1,12 @@
 {
   "lotSize": 5, "licensePairs": 1, "masterPairs": 3, "freight": 1, "xp": 2,
+  "practiceSeconds": 15,
   "licensed": {"timePercent": 65, "bonusPercent": 25},
   "master": {"timePercent": 40, "bonusPercent": 50},
   "yards": [
     {
       "patron": {"gold": 180, "seals": 2, "slots": ["wrists", "hands", "waist"]},
+      "tool": {"name": "Twin-screw press", "price": 500, "level": 2, "tip": "Cut pulps to the right weight and balance the rollers.", "resources": ["fern", "pumpkin"], "quantity": 2, "axes": ["Pulp", "Pressure"], "moves": [{"label": "Feed", "first": 2, "second": 1}, {"label": "Press", "first": 1, "second": 2}]},
       "merchant": "market", "name": "Vale paper mill", "icon": "crop",
       "story": "Bram wants a waterwheel back on the millrace. Press fern pulp into herbal papers or pack garden produce for the school.",
       "gold": 22, "build": {"flaxlinen": 1, "ironink": 1}, "interval": 45,
@@ -14,6 +16,7 @@
     },
     {
       "patron": {"gold": 240, "seals": 2, "slots": ["off_hand", "neck", "ring_1"]},
+      "tool": {"name": "Tidal winch", "price": 680, "level": 2, "tip": "Raise the oyster cradle on an even tide.", "resources": ["pike", "reed"], "quantity": 2, "axes": ["Lift", "Tension"], "moves": [{"label": "Haul", "first": 3, "second": 1}, {"label": "Reel", "first": 1, "second": 1}]},
       "merchant": "brine_trade", "name": "Candlefen oyster beds", "icon": "fish",
       "story": "An old fisher threads shells onto the pilings. Set lines among the oysters or waterproof books for the tide readers.",
       "gold": 55, "build": {"riverhide": 2, "ironink": 1}, "interval": 70,
@@ -23,6 +26,7 @@
     },
     {
       "patron": {"gold": 290, "seals": 2, "slots": ["cloak", "shoulders", "legs"]},
+      "tool": {"name": "Mulberry loom", "price": 810, "level": 2, "tip": "Set the weave for the winter moth silk.", "resources": ["blossom", "moss"], "quantity": 2, "axes": ["Warp", "Weft"], "moves": [{"label": "Thread", "first": 2, "second": 0}, {"label": "Weave", "first": 1, "second": 3}]},
       "merchant": "rowan_trade", "name": "Hartwood silk shed", "icon": "robe",
       "story": "Winter moths spin their cocoons inside the eaves. Ease them off the leaves with sap or send lined coats to the hill camps.",
       "gold": 65, "build": {"flaxlinen": 2, "mireoil": 1}, "interval": 75,
@@ -32,6 +36,7 @@
     },
     {
       "patron": {"gold": 360, "seals": 2, "slots": ["body", "main_hand", "head"]},
+      "tool": {"name": "Bellows and anvil", "price": 900, "level": 2, "tip": "Temper the crucible before the next pour.", "resources": ["silver", "crystal", "amber"], "quantity": 2, "axes": ["Heat", "Air"], "moves": [{"label": "Stoke", "first": 3, "second": 0}, {"label": "Pump", "first": 1, "second": 2}]},
       "merchant": "clinker_trade", "name": "Sootscar assay house", "icon": "ore",
       "story": "Two crews share one furnace. Split the meteor seams for a smith or fit glass gauges for a train of ore carts.",
       "gold": 85, "build": {"blackglass": 1, "riverhide": 2}, "interval": 85,
@@ -41,6 +46,7 @@
     },
     {
       "patron": {"gold": 320, "seals": 2, "slots": ["feet", "ring_2", "charm"]},
+      "tool": {"name": "Cedar smoke rack", "price": 990, "level": 2, "tip": "Set the draft for honey-cured leather.", "resources": ["honey", "sunroot"], "quantity": 2, "axes": ["Smoke", "Draft"], "moves": [{"label": "Smoke", "first": 2, "second": 1}, {"label": "Vent", "first": 0, "second": 3}]},
       "merchant": "rime_trade", "name": "Cloudbreak smokehouse", "icon": "food",
       "story": "The mountain wind dries a hide overnight. Cure pelts with honey smoke or send warm flasks to the cliff watch.",
       "gold": 105, "build": {"deepamber": 1, "flaxlinen": 2}, "interval": 95,

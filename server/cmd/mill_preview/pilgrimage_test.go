@@ -23,7 +23,7 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network"}, mode) {
+		if hasMode && !slices.Contains([]string{"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith"}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -157,8 +157,8 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		p.returnVoyage(i)
 	}
 	p.contracts(3)
-	if mode == "network" {
-		p.network()
+	if mode == "network" || mode == "toolsmith" {
+		p.network(mode == "toolsmith")
 	}
 
 	if p.f.Rescue.Active || p.f.Rescue.Clears != len(p.f.rescue.Return.Tiers) || !p.f.canSwap() {
