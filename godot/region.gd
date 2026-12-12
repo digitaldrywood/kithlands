@@ -154,7 +154,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	orchard = preload("res://amber_court.gd").new()
 	add_child(orchard)
 	for story in world.get("origins", []):
-		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
+		prologues[story.id] = {
+			"center": Vector2(story.x, story.z), "rooms": [], "residents": [], "evidence": []
+		}
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
 	const SPECIMENS := preload("res://assets/specimens.glb")
 	for pack in [KIT, VAULT, common, preload("res://assets/verge.glb"), SPECIMENS]:
@@ -221,7 +223,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 				chapter.bench = site
 			continue
 		if site.kind == "story":
-			story_site(site)
+			if site.prop == "npc":
+				story_site(site)
+			else:
+				prologues[site.story].evidence.append(site)
 			continue
 		if site.kind == "plant" and site.id != "plot":
 			var bed := prop("Seedbed", site.x, site.z - 0.76)
@@ -618,14 +623,18 @@ func story_site(site: Dictionary) -> void:
 	var color := Color(BIOMES[site.story][2])
 	match site.prop:
 		"gate":
-			place("Prism", x, z, 1, 0)
-			place("Seal", x, z, 0.53, 0, 0.011)
+			place(site.story + "Hearth", x, z, 1, 0)
 			lamp(x, z, Color("54dafa"), 2.9)
 		"npc":
 			prologues[site.story].residents.append(site)
 		"trail":
 			place("Tide" if site.story in ["oren", "sol"] else "Sun", x, z, 0.61, 0, 0.012)
 		_:
+			var evidence: String = site.story + "Trace" + site.id.get_slice("_", 2)
+			if library.has(evidence):
+				place(evidence, x, z - 0.66, 1, -.18)
+				lamp(x, z, color, 2.9)
+				return
 			var pieces := {"ore": "Ore", "flower": "Moon", "altar": "Prism", "treasure": "Cache"}
 			place(pieces.get(site.prop, "Rune"), x, z - 0.47, 1, 0)
 			lamp(x, z, color, 2.9)
@@ -646,6 +655,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var rooms: Array = chapter.rooms
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
+	for item in chapter.evidence:
+		story_site(item)
 	preload("res://homeland_terrain.gd").build(self, id, chapter, water)
 	var building: Array[Vector2] = []
 	_hall = preload("res://council_house.gd").new()

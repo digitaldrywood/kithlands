@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
 
 import origin_courts
+import origin_evidence
 import origin_habitats
 import origin_masons as craft
 import origin_rooms
@@ -668,4 +669,5 @@ origin_courts.courts()
 origin_habitats.build()
 origin_trades.build()
 origin_rooms.build()
+origin_evidence.build()
 export("region_origins")

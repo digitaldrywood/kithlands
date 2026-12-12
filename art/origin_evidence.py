@@ -1,0 +1,452 @@
+"""Objects at the actual sites where the company's founders work and investigate."""
+
+from math import cos, sin, tau
+from region import V, bake, box, brass, gem, oak, oval, pick, radial, shaft, up
+
+iron = "45515c"
+rope = "d99854"
+linen = "f2d9a0"
+pearl = "a8f6ed"
+ink = "333343"
+
+
+def post(x, y, z, h, r, c, end=None):
+    shaft((x, y, z), (x, y + h, z), r, c, 12, end)
+
+
+def band(x, y, z, r, c, w=0.024, vertical=False):
+    p = V((x, y, z))
+    for i in range(16):
+        a, b = i * tau / 16, (i + 1) * tau / 16
+        u, v = radial(a), radial(b)
+        if vertical:
+            u, v = V((u.x, u.z, 0)), V((v.x, v.z, 0))
+        shaft(p + u * r, p + v * r, w, c, 5)
+
+
+def table():
+    for x in [-0.51, 0.51]:
+        for z in [-0.27, 0.27]:
+            box((x, 0.32, z), (0.1, 0.64, 0.1), pick(oak))
+            box((x, 0.12, z), (0.116, 0.08, 0.116), iron)
+        box((x, 0.53, 0), (0.13, 0.12, 0.77), oak[2])
+    for i in range(4):
+        box((0, 0.67, (i - 1.5) * 0.207), (1.36, 0.089, 0.2), pick(oak))
+    box((-0.25, 0.72, 0), (0.37, 0.018, 0.846), "386075")
+    box((-0.25, 0.59, 0.414), (0.37, 0.28, 0.022), "386075")
+    box((-0.25, 0.48, 0.434), (0.37, 0.035, 0.016), brass)
+
+
+def frame(h=1.65):
+    for x in [-0.59, 0.59]:
+        box((x, h * 0.5, 0), (0.154, h, 0.168), pick(oak))
+        for y in [0.14, h - 0.27]:
+            box((x, y, 0), (0.173, 0.12, 0.184), iron)
+            gem((x, y, 0.1), 0.046, 0.053, brass)
+    box((0, h - 0.08, 0), (1.57, 0.16, 0.23), oak[2])
+    for x in [-0.52, 0.52]:
+        box((x, h - 0.38, 0), (0.77, 0.084, 0.084), oak[1], 0, -x * 1.38)
+
+
+def bell():
+    frame(2.05)
+    for y, r, h, t in [
+        (0.64, 0.42, 0.11, 0.37),
+        (0.75, 0.37, 0.32, 0.24),
+        (1.07, 0.24, 0.24, 0.23),
+        (1.31, 0.23, 0.12, 0.082),
+    ]:
+        post(0, y, 0, h, r, "b6793a", t)
+        band(0, y, 0, r, "ffc468")
+    post(0, 1.43, 0, 0.46, 0.048, iron)
+    post(0, 0.4, 0, 0.31, 0.04, rope)
+    oval((0, 0.47, 0), 0.109, 0.12, 0.109, brass)
+
+
+def bottle(x, y, z, c, s=1.0):
+    post(x, y, z, s * 0.31, s * 0.104, c)
+    post(x, y + s * 0.31, z, s * 0.09, s * 0.104, c, s * 0.044)
+    post(x, y + s * 0.4, z, s * 0.09, s * 0.049, pearl)
+    post(x, y + s * 0.49, z, s * 0.05, s * 0.044, rope)
+    post(x, y + s * 0.12, z, s * 0.1, s * 0.108, linen)
+
+
+def ledger(c):
+    table()
+    for side in [-1, 1]:
+        x = side * 0.273
+        box((x, 0.799, 0), (0.556, 0.146, 0.686), c, 0, side * 0.09)
+        box((x, 0.88, 0), (0.506, 0.074, 0.602), linen, 0, side * 0.09)
+        for n in range(5):
+            box((x, 0.922, (n - 2) * 0.083), (0.354, 0.01, 0.018), ink, 0, side * 0.09)
+    post(0.32, 0.934, 0.125, 0.034, 0.091, "b9412a")
+    shaft((0.412, 0.899, 0.106), (0.61, 1.48, -0.23), 0.024, linen)
+    box((0.565, 1.34, -0.154), (0.37, 0.08, 0.038), pearl, 0, 1.22)
+
+
+def nest(y, eggs):
+    post(0, y, 0, 0.37, 0.445, "86552d", 0.596)
+    post(0, y + 0.367, 0, 0.038, 0.529, "493126")
+    for n in range(5):
+        band(
+            0,
+            y + 0.068 + n * 0.077,
+            0,
+            0.47 + 0.031 * n,
+            rope if n % 2 else "b67842",
+            0.036,
+        )
+    for n in range(10):
+        p = radial(n * tau / 10)
+        shaft(p * 0.44 + up * y, p * 0.632 + up * (y + 0.412), 0.026, linen)
+    if eggs:
+        for i in range(3):
+            p = radial(i * tau / 3) * 0.256 + up * (y + 0.5)
+            oval(p, 0.163, 0.245, 0.17, pearl)
+            for j in range(4):
+                gem(
+                    p + radial(j * tau / 4) * 0.125 + up * 0.145, 0.032, 0.052, "679699"
+                )
+    else:
+        band(0, y + 0.393, 0, 0.501, rope, 0.044, True)
+
+
+def crystal(c):
+    for i in range(7):
+        p = radial(i * tau / 7) * 0.46
+        oval(
+            p + up * 0.184,
+            0.305,
+            0.18 + (i % 3) * 0.048,
+            0.28,
+            pick([iron, "887874", "6e6063"]),
+        )
+        gem(p * 0.69 + up * 0.446, 0.173, 0.263 + (i % 3) * 0.14, c)
+    gem((0, 0.64, 0), 0.264, 0.635, c)
+
+
+def net():
+    for x in [-0.6, 0.6]:
+        post(x, 0, 0, 1.52, 0.068, oak[2])
+        band(x, 1.33, 0, 0.077, rope, 0.04)
+    for n in range(9):
+        x = -0.56 + n * 0.14
+        dy = 0.62 * x * x
+        shaft((x, 0.12 + dy, 0), (x, 1.126 + dy, 0), 0.014, linen)
+        if n % 2 == 0:
+            oval((x, 1.153 + dy, 0), 0.085, 0.11, 0.073, rope)
+        if n < 8:
+            for i in range(7):
+                y = 0.12 + i * 0.166
+                shaft(
+                    (x, y + dy, 0),
+                    (x + 0.14, y + 0.62 * (x + 0.14) ** 2, 0),
+                    0.014,
+                    linen,
+                )
+    oval((0, 0.697, 0.124), 0.347, 0.129, 0.087, "80b9ba")
+    box((-0.364, 0.69, 0.12), (0.238, 0.217, 0.031), pearl, 0, 0.72)
+    gem((0.21, 0.724, 0.208), 0.034, 0.044, ink)
+
+
+def blooms(c):
+    for i in range(7):
+        p = radial(i * 2.4) * (0.12 + i * 0.071)
+        q = p * 1.1 + up * (0.49 + (i % 3) * 0.207)
+        shaft(p, q, 0.029, "53713b")
+        for j in range(6):
+            v = radial(j * tau / 6 + i)
+            shaft(q + v * 0.15 + up * 0.07, q, 0.066, c, 6, 0.019)
+            if not j % 2:
+                shaft(
+                    q * 0.55 + v * 0.15,
+                    q * 0.55 + v * 0.31 + up * 0.19,
+                    0.061,
+                    "79a747",
+                    5,
+                    0.003,
+                )
+        gem(q + up * 0.066, 0.088, 0.092, "ffbe40")
+
+
+def wheel(x, y, z, r):
+    band(x, y, z, r, oak[1], 0.067, True)
+    band(x, y, z + 0.034, r, brass, 0.03, True)
+    shaft((x, y, z - 0.097), (x, y, z + 0.121), 0.114, iron)
+    for i in range(10):
+        a = i * tau / 10
+        shaft((x, y, z), (x + r * cos(a), y + r * sin(a), z), 0.035, rope)
+
+
+def roads():
+    # Home beacons share a floating return stone, framed by local craftsmanship.
+    for k, name in enumerate(
+        ["alden", "rook", "mira", "brin", "kest", "fenn", "vara", "oren", "sol"]
+    ):
+        if k == 0:
+            frame()
+            wheel(0, 0.67, 0, 0.58)
+        elif k == 1:
+            for i in range(6):
+                p = radial(i * tau / 6) * 0.53
+                post(p.x, 0, p.z, 1.06 - p.z, 0.158, iron, 0.11)
+                gem(p + up * (1.12 - p.z), 0.121, 0.196, "ff662e")
+        elif k == 2:
+            for i in range(13):
+                t = i * tau / 24
+                p = V((0.87 * cos(t), 1.01 + sin(t), 0))
+                oval(p, 0.235, 0.24, 0.21, "38683d")
+                for j in range(3):
+                    oval(
+                        p + V((0.118 * cos(j * 2), 0.125 * sin(j * 2), 0.17)),
+                        0.086,
+                        0.11,
+                        0.1,
+                        "efaec2",
+                    )
+            for x in [-0.87, 0.87]:
+                post(x, 0, 0, 1.1, 0.135, oak[1])
+        elif k == 3:
+            for side in [-1, 1]:
+                x = side * 0.66
+                for i in range(5):
+                    box(
+                        (x, 0.163 + i * 0.313, 0),
+                        (0.36, 0.3, 0.439),
+                        pick([iron, "837a7b"]),
+                    )
+                box(
+                    (side * 0.374, 1.685, 0), (0.976, 0.35, 0.51), iron, 0, -side * 0.47
+                )
+                band(x, 1.006, 0.246, 0.119, brass, 0.041, True)
+            box((0, 1.894, 0), (0.294, 0.434, 0.6), brass)
+        elif k == 4:
+            post(0, 0, 0, 1.24, 0.09, oak[0])
+            for s in [-1, 1]:
+                for i in range(6):
+                    box(
+                        (s * (0.69 - 0.065 * i), 1.582 - 0.097 * i, 0),
+                        (1.22 - 0.14 * i, 0.123, 0.092),
+                        linen if i % 2 else rope,
+                        0,
+                        s * 0.51,
+                    )
+        elif k == 5:
+            for i in range(13):
+                a = i * 0.209 + 0.31
+                p = V((cos(a) * 1.04, 0.13 + 1.57 * sin(a), -0.17))
+                shaft((0, 0.07, 0), p, 0.09, "bf7080" if i % 2 else "ffb4a8", 7, 0.18)
+                oval(p, 0.169, 0.18, 0.172, linen)
+        elif k == 6:
+            for i in [-1, 1]:
+                for j in range(3):
+                    h = 0.65 + 0.344 * j
+                    gem(
+                        (i * (0.924 - j * 0.198), h, 0.147 - j * 0.156),
+                        0.207,
+                        h,
+                        "9cbbef",
+                    )
+        elif k == 7:
+            for s in [-1, 1]:
+                for n in range(4):
+                    p = V((s * (0.883 - 0.109 * n), 0, n * 0.117 - 0.21))
+                    q = V((s * (0.7 - 0.134 * n), 1.96 - 0.227 * n, 0))
+                    shaft(p, q, 0.132, oak[n], 8, 0.024)
+                    oval(q, 0.096, 0.286, 0.132, "c1df59")
+        else:
+            for i in range(3):
+                post(0, i * 0.18, 0, 0.18, 0.71 - 0.139 * i, linen)
+            band(0, 1.19, 0, 0.666, brass, 0.076, True)
+            for i in range(12):
+                t = i * tau / 12
+                shaft(
+                    (0.68 * cos(t), 1.19 + 0.68 * sin(t), 0),
+                    (0.984 * cos(t), 1.19 + 0.984 * sin(t), 0),
+                    0.076,
+                    brass,
+                    5,
+                    0.006,
+                )
+        gem((0, 1.202, 0.326), 0.186, 0.363, "63e6ff")
+        band(0, 0.062, 0, 1.044, brass, 0.039)
+        bake(name + "Hearth")
+
+
+def build():
+    roads()
+    post(0, 0, 0, 0.16, 0.689, oak[2])
+    post(0, 0.16, 0, 0.339, 0.745, "958482")
+    for i in range(16):
+        a = tau * i / 16
+        box(radial(a) * 0.475 + up * 0.505, (0.431, 0.012, 0.021), iron, a)
+    post(0, 0.501, 0, 0.21, 0.159, iron)
+    bake("aldenTrace2")
+    frame()
+    wheel(0, 0.78, 0.204, 0.538)
+    bake("aldenTrace4")
+    net()
+    bake("aldenTrace6")
+    bell()
+    bake("aldenTrace8")
+    for z in [-0.452, 0.452]:
+        wheel(0, 0.391, z, 0.373)
+    for i in range(5):
+        box((0, 0.478 + i * 0.076, 0), (1.162, 0.078, 0.77), pick(oak))
+    for z in [-0.23, 0.23]:
+        box((0.86, 0.434, z), (1.119, 0.083, 0.083), oak[1], 0, -0.28)
+    bake("aldenTrace9")
+
+    for i, (y, r, h, t) in enumerate(
+        [
+            (0, 0.301, 0.38, 0.52),
+            (0.38, 0.52, 0.28, 0.42),
+            (0.66, 0.42, 0.128, 0.203),
+            (0.788, 0.203, 0.112, 0.222),
+        ]
+    ):
+        post(0, y, 0, h, r, "a64326", t)
+        band(0, y, 0, r, brass, 0.043)
+    for s in [-1, 1]:
+        band(s * 0.453, 0.637, 0, 0.171, brass, 0.031, True)
+    gem((0, 0.911, 0), 0.173, 0.342, "ff9528")
+    bake("rookTrace0")
+    blooms("ef6429")
+    bake("rookTrace2")
+    crystal("ff9439")
+    bake("rookTrace6")
+    table()
+    gem((0, 1.13, 0), 0.32, 0.441, "ff8b25")
+    for i in range(4):
+        band(0, 0.832 + 0.052 * i, 0, 0.382 - 0.052 * i, brass)
+    bake("rookTrace8")
+    for i in range(5):
+        p = radial(i * 1.257) * 0.453
+        post(p.x, 0, p.z, 0.512, 0.141, iron, 0.187)
+        gem(p + up * 0.562, 0.149, 0.196, "ff9138")
+    post(0, 0, 0, 1.25, 0.09, oak[2])
+    for i in range(6):
+        p = radial(i * 2.4) * 0.32 + up * (1 + i * 0.115)
+        shaft(up * 0.78, p, 0.062, oak[0])
+        oval(p, 0.296, 0.164, 0.269, "bd5024")
+    bake("rookTrace9")
+
+    blooms("ed799f")
+    bake("miraTrace0")
+    post(0, 0, 0, 1.38, 0.177, "34766d")
+    for y in [0.07, 0.921, 1.342]:
+        band(0, y, 0, 0.186, brass, 0.054)
+    shaft((0, 1, 0), (-0.512, 1, 0), 0.086, brass)
+    post(-0.512, 0.81, 0, 0.23, 0.09, brass)
+    box((0.378, 1.49, 0), (1.157, 0.095, 0.091), iron, 0, 0.281)
+    post(-0.512, 0, 0, 0.394, 0.236, oak[0], 0.312)
+    band(-0.512, 0.393, 0, 0.312, brass)
+    bake("miraTrace2")
+    blooms("9bc7ff")
+    bake("miraTrace6")
+
+    crystal("ad9f83")
+    bake("brinTrace0")
+    frame(1.91)
+    for i in range(9):
+        band(
+            0.187 * cos(i * 1.5),
+            0.246 + i * 0.178,
+            0,
+            0.145,
+            "9bb3bd" if i % 2 else brass,
+            0.046,
+            True,
+        )
+    bake("brinTrace2")
+    crystal("96aab7")
+    bake("brinTrace6")
+    table()
+    box((0, 0.948, 0), (0.443, 0.43, 0.33), iron)
+    box((0, 1.206, 0), (0.891, 0.174, 0.378), iron)
+    shaft((0.442, 1.21, 0), (0.81, 1.21, 0), 0.13, iron, 9, 0.023)
+    band(-0.1, 1.319, 0.062, 0.137, brass, 0.056)
+    bake("brinTrace8")
+
+    for i in range(6):
+        x = 0.217 * (-1) ** i
+        box((x, 0.029, i * 0.271 - 0.712), (0.214, 0.031, 0.319), "b88a53", x)
+        box((x, 0.032, i * 0.271 - 0.803), (0.219, 0.032, 0.052), ink, x)
+    for x in [-0.62, 0.62]:
+        for z in [-0.43, 0.15, 0.58]:
+            shaft((x, 0, z), (x * 1.327, 0.41, z + 0.13), 0.091, "92b533", 5, 0.002)
+    bake("kestTrace0")
+    nest(0, False)
+    bake("kestTrace2")
+    nest(0, True)
+    bake("kestTrace4")
+    table()
+    band(0, 0.746, 0, 0.324, rope, 0.05)
+    shaft((-0.321, 0.83, 0.314), (0.413, 0.83, 0.314), 0.086, brass)
+    bake("kestTrace8")
+    frame(1.94)
+    for x in [-0.327, 0, 0.327]:
+        box((x, 1.144, 0), (0.279, 1.285 - abs(x), 0.031), "d14727" if x else linen)
+    bake("kestTrace9")
+
+    table()
+    for j in range(2):
+        for i, c in enumerate(["55c2a2", "218eab", "7659a9", "e98548"]):
+            bottle(
+                i * 0.306 - 0.461, 0.72, j * 0.334 - 0.163, c, 1.331 if not j else 0.845
+            )
+    bake("fennTrace0")
+    crystal("f1e3c2")
+    bake("fennTrace2")
+    net()
+    bake("fennTrace6")
+    for name, c in [("mira", "588ed2"), ("fenn", "48b6af")]:
+        table()
+        post(-0.288, 0.717, 0, 0.143, 0.282, iron)
+        oval((-0.288, 1.14, 0), 0.287, 0.32, 0.284, c)
+        post(-0.288, 1.394, 0, 0.273, 0.097, pearl)
+        shaft((-0.288, 1.623, 0), (0.356, 1.249, 0), 0.046, brass)
+        bottle(0.379, 0.716, 0, c, 0.944)
+        bake(name + "Trace8")
+    for name, c, n in [
+        ("vara", ink, 2),
+        ("vara", "5b58a3", 8),
+        ("brin", "9a4022", 9),
+        ("sol", "603129", 0),
+    ]:
+        ledger(c)
+        bake(name + "Trace" + str(n))
+    crystal("8fe7ed")
+    bake("varaTrace6")
+    for i in range(7):
+        h = 1.271 + 0.424 * cos(i * 0.86)
+        post(i * 0.167 - 0.51, 0, 0, h, 0.074, "90aa50")
+        band(i * 0.167 - 0.51, h - 0.09, 0, 0.08, brass)
+    bake("orenTrace0")
+    nest(0, False)
+    bake("orenTrace2")
+    blooms("eff492")
+    bake("orenTrace4")
+    table()
+    nest(0.715, True)
+    bake("orenTrace8")
+    for x in [-0.643, 0.642]:
+        post(x, 0, 0, 0.351, 0.184, "aea498")
+    box((0, 0.492, 0), (1.804, 0.326, 0.48), "ccbb95")
+    for i in range(7):
+        gem((i * 0.217 - 0.643, 0.503, 0.243), 0.073, 0.118, brass)
+    bake("solTrace2")
+    crystal("c7d1ec")
+    bake("solTrace6")
+    table()
+    band(0, 1.14, 0, 0.406, brass, 0.061, True)
+    for i in range(11):
+        shaft(
+            (0, 1.14, -0.182),
+            (0.403 * cos(i * tau / 11), 1.14 + 0.403 * sin(i * tau / 11), 0),
+            0.076,
+            "b1cdd3",
+            6,
+            0.134,
+        )
+    bake("solTrace8")
