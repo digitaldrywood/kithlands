@@ -165,7 +165,7 @@ func (f *fieldSession) tradeSummary(name string) string {
 				options = append(options, f.material(id).Name)
 			}
 		}
-		return fmt.Sprintf("%s\nCollect %d different harvests for %s. Specialists need only %d.\n%d / %d sampled · Try %s.\nGarden → Fieldwork offers prepared harvests.", label, s.Require, f.material(s.Rare).Name, s.Expert, len(f.Samples[name]), f.discoveryGoal(name), strings.Join(options, ", "))
+		return fmt.Sprintf("%s\nCollect %d different harvests for %s. Specialists need only %d.\n%d / %d sampled · Try %s.\nGarden › Fieldwork offers prepared harvests.", label, s.Require, f.material(s.Rare).Name, s.Expert, len(f.Samples[name]), f.discoveryGoal(name), strings.Join(options, ", "))
 	case s.Duration > 0:
 		return fmt.Sprintf("%s\nBoons last %.0f seconds longer.", label, s.Duration)
 	case s.Discount > 0:

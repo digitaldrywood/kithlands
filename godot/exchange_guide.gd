@@ -1,8 +1,59 @@
 extends RefCounted
 ## Interpret the active station and merchant quotes supplied by the field.
 
+var notes: Dictionary = {}
+var history: Array[Dictionary] = []
 
-static func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
+
+func follow(meta: Variant, bag) -> void:
+	if bag.page != "craft":
+		return
+	var trail := history.duplicate()
+	var key := "craft/" + str(meta)
+	var category := 0
+	if meta == "back":
+		if trail.is_empty():
+			return
+		var last: Dictionary = trail.pop_back()
+		key = last.key
+		category = last.filter
+	else:
+		trail.append({"key": bag.selection, "filter": bag.category, "title": bag.heading.text})
+	bag._filter(category)
+	bag._select(key)
+	history = trail
+	bag._update()
+	# Wait for the resized list before scrolling across recipe filters.
+	await bag.get_tree().process_frame
+	if is_instance_valid(bag) and bag.selection == key:
+		bag.call_deferred("_reveal_selection")
+
+
+func ingredients(bag, e: Dictionary) -> String:
+	if notes.is_empty():
+		return e.ingredients
+	var parts := PackedStringArray()
+	var ids: Array = e.needs.keys()
+	ids.sort()
+	for id in ids:
+		var note: Dictionary = notes[id]
+		var held := 0
+		for item in bag._array("inventory"):
+			if item.id == id:
+				held = int(item.quantity)
+				break
+		var enough: bool = held >= e.needs[id]
+		var tint := "9edebe" if enough else "ffb485"
+		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
+		if note.has("recipe"):
+			line += "   [color=#8dd9ec][url=%s]Recipe[/url][/color]" % note.recipe
+		elif not enough:
+			line += "   [color=#bbcada]%s[/color]" % note.hint
+		parts.append(line)
+	return "\n".join(parts)
+
+
+func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if bag.category == 2:
 		lines.append(e.specialty)
 		if e.get("choice"):
@@ -14,17 +65,29 @@ static func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#f3ce87]Recipes[/color]")
 		for recipe in bag._array("recipes"):
 			if recipe.profession == e.name:
-				lines.append("Lv %d    %s" % [recipe.level, recipe.name])
+				lines.append(
+					(
+						"Lv %d    [color=#8dd9ec][url=%s]%s[/url][/color]"
+						% [recipe.level, recipe.id, recipe.name]
+					)
+				)
 		return
+	if not history.is_empty():
+		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
 	if e.get("description"):
 		lines.append(e.description)
-	lines.append("[color=#f3ce87]Ingredients[/color]\n" + e.ingredients)
+	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
 	for profession in bag._array("professions"):
 		if profession.name == e.profession:
 			lines.append("Your %s level    %d" % [e.profession, profession.level])
 	if e.station != bag.state.get("station", ""):
 		lines.append("Visit %s to make this recipe." % e.station_name)
-	bag._action("make:" + e.id, "Craft" if e.can_make else "Requirements unmet", e.can_make)
+	var caption := "Craft"
+	if not e.can_make:
+		caption = "Missing supplies" if not e.get("stocked") else "Check level and station"
+		if bag.state.combat:
+			caption = "In combat"
+	bag._action("make:" + e.id, caption, e.can_make)
 
 
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:

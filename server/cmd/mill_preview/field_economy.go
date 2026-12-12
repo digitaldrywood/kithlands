@@ -49,6 +49,7 @@ type fieldRecipe struct {
 	Name         string         `json:"name"`
 	Station      string         `json:"station"`
 	Ingredients  string         `json:"ingredients"`
+	Stocked      bool           `json:"stocked,omitempty"`
 	CanMake      bool           `json:"can_make"`
 	Profession   string         `json:"profession"`
 	Needs        map[string]int `json:"needs"`
@@ -230,7 +231,7 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	f.fieldBank = fieldBank{Beds: map[string]farmBed{}, Trades: map[string]int{}, Goods: map[string]int{}, Refill: map[string]float64{}, Buffs: map[string]float64{}}
-	return nil
+	return f.recipeGuide()
 }
 
 func (f *fieldSession) material(id string) fieldItem {
@@ -243,9 +244,9 @@ func (f *fieldSession) material(id string) fieldItem {
 }
 func (f *fieldSession) tradeLevel(name string) int { return 1 + f.Trades[name]/5 }
 func (f *fieldSession) canMake(r fieldRecipe, station string) bool {
-	if station != r.Station || f.tradeLevel(r.Profession) < r.Level {
-		return false
-	}
+	return station == r.Station && f.tradeLevel(r.Profession) >= r.Level && f.stocked(r)
+}
+func (f *fieldSession) stocked(r fieldRecipe) bool {
 	for id, n := range r.Needs {
 		if f.count(id) < n {
 			return false
@@ -356,6 +357,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if n := f.cargoYield(r); n > 1 {
 			r.Description = fmt.Sprintf("Makes %d. %s", n, r.Description)
 		}
+		r.Stocked = f.stocked(r)
 		r.CanMake = !v.Combat && f.canMake(r, v.Station)
 		v.Recipes = append(v.Recipes, r)
 	}

@@ -639,7 +639,7 @@ func _draw_slots() -> void:
 		box.get_child(2).add_theme_color_override("font_color", tint)
 		box.tooltip_text = entry.get("name", base if base else slot_names[key])
 		if upgrades.has(key):
-			box.get_child(2).text = "↑ " + box.get_child(2).text
+			box.get_child(2).text = "+ " + box.get_child(2).text
 			box.get_child(2).add_theme_color_override("font_color", AQUA)
 			box.tooltip_text += "\nUpgrade available in your bag."
 

@@ -16,6 +16,7 @@ var sort_mode := Button.new()
 var sort_order := 0
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
+var notebook := Exchange.new()
 var site_names: Dictionary = {}
 var page := "bag"
 var category := 0
@@ -120,6 +121,7 @@ func _ready() -> void:
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label(subtitle, 16, MUTED)
 	lore.bbcode_enabled = true
+	lore.meta_clicked.connect(notebook.follow.bind(self))
 	lore.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)
@@ -284,6 +286,7 @@ func show_page(id: String) -> void:
 
 func _filter(index: int) -> void:
 	category = index
+	notebook.history.clear()
 	review_ids = ""
 	selection = ""
 	scroll.scroll_vertical = 0
@@ -297,6 +300,7 @@ func _filter(index: int) -> void:
 func refresh(data: Dictionary) -> void:
 	state = data
 	if data.get("world") and data.world.get("sites"):
+		notebook.notes = data.world.get("material_notes", {})
 		for site in data.world.sites:
 			site_names[site.id] = site.name
 	if visible:
@@ -394,6 +398,7 @@ func _include(record: Dictionary) -> bool:
 			return (
 				(category != 1 or record.station == state.get("station", ""))
 				and (category != 3 or record.level >= 5)
+				and (category != 4 or record.get("stocked", false))
 			)
 	return true
 
@@ -438,6 +443,7 @@ func _row(key: String) -> Button:
 func _select(key: String) -> void:
 	if items.has(key):
 		selection = key
+		notebook.history.clear()
 		review_ids = ""
 		lore.scroll_to_line(0)
 		_update()
@@ -570,6 +576,8 @@ func _update() -> void:
 			review_ids = ""
 		if page == "shop" and not state.get("vendor", false):
 			message = "Visit a merchant to trade."
+		if page == "craft" and category == 4:
+			message = "Gather the ingredients for a recipe to see it here."
 		if page == "craft" and category == 1 and not state.get("station", ""):
 			message = "Visit a crafting station or browse all recipes."
 		_set_text(message)
@@ -678,7 +686,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
-	return ("↑ " if equipment.is_upgrade(e) else "") + _carry_status(e)
+	return ("Upgrade · " if equipment.is_upgrade(e) else "") + _carry_status(e)
 
 
 func _hint(e: Dictionary) -> String:
@@ -887,7 +895,7 @@ func _detail(e: Dictionary) -> void:
 			else:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)
 		"craft":
-			Exchange.workshop(self, e, lines)
+			notebook.workshop(self, e, lines)
 		"garden":
 			if category == 2:
 				lines.append(e.description)

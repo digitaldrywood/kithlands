@@ -1,0 +1,58 @@
+package main
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestRecipeGuide(t *testing.T) {
+	f := fresh(t)
+	var w struct {
+		Notes map[string]materialNote `json:"material_notes"`
+	}
+	if err := json.Unmarshal(f.raw, &w); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range f.economy.Recipes {
+		for id := range r.Needs {
+			note := w.Notes[id]
+			if note.Name != f.material(id).Name || (note.Hint == "" && note.Recipe == "") {
+				t.Errorf("%s missing source for %s", r.Name, id)
+			}
+		}
+	}
+	if w.Notes["flaxlinen"].Recipe != "guild_flaxlinen" || w.Notes["mooncord"].Recipe != "guild_mooncord" || w.Notes["opalscale"].Hint == "" {
+		t.Fatal(w.Notes)
+	}
+}
+
+func TestRecipeStockTracksConsumption(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("bench").point)
+	f.Trades["Tailoring"] = 5
+	f.give("flax", 2)
+	f.give("mint", 2)
+	f.give("reed", 2)
+	check := func(id string, want bool) {
+		t.Helper()
+		for _, r := range f.frame(true).Recipes {
+			if r.ID == id {
+				if r.Stocked != want || r.CanMake != want {
+					t.Fatalf("%s stocked=%v canMake=%v want=%v", id, r.Stocked, r.CanMake, want)
+				}
+				return
+			}
+		}
+		t.Fatalf("missing %s", id)
+	}
+	check("guild_night", false)
+	check("guild_flaxlinen", true)
+	f.commerce("make:guild_flaxlinen")
+	check("guild_night", false)
+	f.commerce("make:guild_flaxlinen")
+	check("guild_flaxlinen", false)
+	check("guild_night", true)
+	f.commerce("make:guild_night")
+	check("guild_night", false)
+}

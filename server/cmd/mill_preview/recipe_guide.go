@@ -1,0 +1,74 @@
+package main
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+)
+
+// A catalogue rides on the initial world response. It tells the player how to
+// find an ingredient without exposing resource locations or bypassing tracking.
+type materialNote struct {
+	Name   string `json:"name"`
+	Hint   string `json:"hint"`
+	Recipe string `json:"recipe,omitempty"`
+}
+
+func (f *fieldSession) recipeGuide() error {
+	var world map[string]json.RawMessage
+	if err := json.Unmarshal(f.raw, &world); err != nil {
+		return err
+	}
+	notes := map[string]materialNote{}
+	e := &f.economy
+	for _, r := range e.Recipes {
+		for id := range r.Needs {
+			if _, ok := notes[id]; ok {
+				continue
+			}
+			m := f.material(id)
+			note := materialNote{Name: m.Name}
+			var sources []string
+			for _, n := range e.Nodes {
+				if n.Item == id {
+					sources = append(sources, n.Profession)
+				}
+			}
+			for _, seed := range e.Seeds {
+				if seed.ID == id {
+					sources = append(sources, "Garden")
+				}
+			}
+			for name, s := range e.Specialties {
+				if s.Rare == id {
+					sources = append(sources, "Vary your "+name+" harvests")
+				}
+				if s.Find == id {
+					sources = append(sources, name+" with "+f.material(s.Preparation).Name)
+				}
+			}
+			if e.Vendor[id] > 0 {
+				sources = append(sources, "Merchant")
+			}
+			for _, recipe := range e.Recipes {
+				if recipe.Output == id {
+					note.Recipe = recipe.ID
+					break
+				}
+			}
+			slices.Sort(sources)
+			note.Hint = strings.Join(slices.Compact(sources), " or ")
+			if note.Hint == "" && note.Recipe == "" {
+				note.Hint = m.Description
+			}
+			notes[id] = note
+		}
+	}
+	b, err := json.Marshal(notes)
+	if err != nil {
+		return err
+	}
+	world["material_notes"] = b
+	f.raw, err = json.Marshal(world)
+	return err
+}
