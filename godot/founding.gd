@@ -531,7 +531,15 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var y := 859 if portrait else 458
 	var w := 411 if portrait else 338
 	var first: Dictionary = c.lesson
-	_text("Level 1   ·   " + first.name, x, y, w, 18, GOLD, true)
+	_text(
+		"Lv 1  %s   ›   Lv %d  %s" % [first.name, first.rank_level, first.rank_name],
+		x,
+		y,
+		w,
+		16,
+		GOLD,
+		true
+	)
 	_text(first.description, x, y + 24, w, 16, MILK)
 	_text(
 		"Lv %d   ·   %d heroes   ·   %s" % [first.level, first.party, c.signature],

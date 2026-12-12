@@ -420,6 +420,13 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		if !s.Upgraded {
 			s.Basic = true
 			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
+			if i >= 0 && f.level() >= f.rules.ApprenticeLevel {
+				rank := f.rules.Apprentice[hero.Trait]
+				s.Name, s.Description = rank.Name, rank.Description
+			} else if i >= 0 {
+				rank := f.rules.Apprentice[hero.Trait]
+				s.NextRank = fmt.Sprintf("Lv %d · %s — %s", f.rules.ApprenticeLevel, rank.Name, rank.Description)
+			}
 			s.Cost, s.Cooldown, s.Duration = basic.Cost, basic.Cooldown, basic.Duration
 		} else {
 			switch hero.Trait {
@@ -443,7 +450,22 @@ func (f *fieldSession) castMend(level int) {
 	}
 	if !f.signatures() {
 		if target := f.injured(f.Progress); target >= 0 {
-			f.heal(i, target, 10+level)
+			amount := 10 + level
+			if level >= f.rules.ApprenticeLevel {
+				trait := f.hero(f.Lineup[i]).Trait
+				a := f.rules.Apprentice[trait]
+				switch trait {
+				case "spring":
+					if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
+						amount += a.Amount
+					}
+				case "barrier":
+					f.Mana[target] = min(100, f.Mana[target]+float64(a.Amount))
+				case "bloom":
+					f.Attack[i] = max(0, f.Attack[i]-a.Seconds)
+				}
+			}
+			f.heal(i, target, amount)
 		}
 		return
 	}
@@ -472,7 +494,27 @@ func (f *fieldSession) castSpark(target *foeState, level int) {
 		return
 	}
 	if !f.signatures() {
-		f.hit(target, i, 14+2*level, "spark")
+		amount := 14 + 2*level
+		if level >= f.rules.ApprenticeLevel {
+			trait := f.hero(f.Lineup[i]).Trait
+			a := f.rules.Apprentice[trait]
+			switch trait {
+			case "flame":
+				if target.HP*2 < target.MaxHP {
+					amount += a.Amount
+				}
+			case "chain":
+				if target.dist(f.Members[i]) >= a.Range {
+					amount += a.Amount
+				}
+			case "frost":
+				if target.dist(f.Members[i]) > 2.55 {
+					return
+				}
+				target.Bind = max(target.Bind, a.Seconds)
+			}
+		}
+		f.hit(target, i, amount, "spark")
 		return
 	}
 	switch f.hero(f.Lineup[i]).Trait {
@@ -498,7 +540,23 @@ func (f *fieldSession) castSlash(target *foeState) {
 		return
 	}
 	if !f.signatures() {
-		f.hit(target, tank, 8+f.power(), "slash")
+		amount := 8 + f.power()
+		trait := f.hero(f.Lineup[tank]).Trait
+		a := f.rules.Apprentice[trait]
+		trained := f.level() >= f.rules.ApprenticeLevel
+		if trained && trait == "cleave" && f.guarded(tank) {
+			amount += a.Amount
+		}
+		before := target.HP
+		f.hit(target, tank, amount, "slash")
+		if trained && before > target.HP {
+			switch trait {
+			case "leech":
+				f.heal(tank, tank, min(before-target.HP, a.Amount))
+			case "ward":
+				f.Shield = max(f.Shield, a.Seconds)
+			}
+		}
 		return
 	}
 	switch f.hero(f.Lineup[tank]).Trait {

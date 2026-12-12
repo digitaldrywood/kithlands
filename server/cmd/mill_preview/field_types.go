@@ -57,6 +57,7 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	NextRank           string  `json:"next_rank,omitempty"`
 	Link               string  `json:"link,omitempty"`
 	LinkName           string  `json:"link_name,omitempty"`
 	LinkTime           float64 `json:"link_time,omitempty"`
@@ -86,17 +87,25 @@ type fieldSkill struct {
 	Locked             bool    `json:"locked"`
 }
 
+type apprenticeSkill struct {
+	Name, Description string
+	Amount            int
+	Seconds, Range    float64
+}
+
 type fieldRules struct {
-	Tempest        tempestRules
-	Links          []partyLink
-	Tactics        map[string][]tacticPlan
-	SignatureLevel int                   `json:"signature_level"`
-	BasicSkills    map[string]fieldSkill `json:"basic_skills"`
-	Levels         []int
-	Mastery        masteryRules
-	Ancestry       map[string]ancestralSkill
-	Origin         struct{ Health, Damage float64 }
-	Traits         map[string]struct {
+	ApprenticeLevel int `json:"apprentice_level"`
+	Apprentice      map[string]apprenticeSkill
+	Tempest         tempestRules
+	Links           []partyLink
+	Tactics         map[string][]tacticPlan
+	SignatureLevel  int                   `json:"signature_level"`
+	BasicSkills     map[string]fieldSkill `json:"basic_skills"`
+	Levels          []int
+	Mastery         masteryRules
+	Ancestry        map[string]ancestralSkill
+	Origin          struct{ Health, Damage float64 }
+	Traits          map[string]struct {
 		Icon, Description string
 		Power             int
 		Interval          float64

@@ -7,6 +7,8 @@ import (
 )
 
 type firstLesson struct {
+	RankName    string `json:"rank_name"`
+	RankLevel   int    `json:"rank_level"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Level       int    `json:"level"`
@@ -163,7 +165,7 @@ func (f *fieldSession) lessons(cards []classCard) []classCard {
 				continue
 			}
 			if basic, ok := f.openingSkill(s.ID, c.ID); ok {
-				out[i].Lesson = &firstLesson{basic.Name, basic.Description, f.rules.SignatureLevel, enemyID}
+				out[i].Lesson = &firstLesson{Name: basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID, RankName: f.rules.Apprentice[c.ID].Name, RankLevel: f.rules.ApprenticeLevel}
 				break
 			}
 		}

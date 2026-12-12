@@ -34,6 +34,18 @@
       {"label":"Sustain","detail":"Use the healing skill when an ally drops to 80% health.","moves":[{"skill":"mend","trigger":"injury","threshold":80}]}
     ]
   },
+  "apprentice_level":2,
+  "apprentice":{
+    "cleave":{"name":"Riposte","description":"Strike one foe. Deal 6 more while Guard is active.","amount":6},
+    "ward":{"name":"Stone knuckle","description":"Strike one foe. Block 75% of incoming damage for 0.8 s.","seconds":0.8},
+    "leech":{"name":"Dusk draw","description":"Cut one foe and regain up to 4 health from the damage.","amount":4},
+    "frost":{"name":"Rime cut","description":"Freeze one foe in place for 1.6 s. It can still attack.","seconds":1.6},
+    "chain":{"name":"Longshot","description":"Hit one foe. Deal 5 more at least 6 metres away.","amount":5,"range":6},
+    "flame":{"name":"Cinder","description":"Finish a wounded foe. Deal 7 more below half health.","amount":7},
+    "spring":{"name":"Deep mend","description":"Heal the most injured ally. Restore 6 more below half health.","amount":6},
+    "barrier":{"name":"Spark salve","description":"Heal one ally and restore 5 of their mana.","amount":5},
+    "bloom":{"name":"Wild regrowth","description":"Heal one ally. Your next basic attack comes 0.7 s sooner.","seconds":0.7}
+  },
   "basic_skills":{
     "chain":{"name":"Quickshot","description":"Loose one arrow at a distant foe.","icon":"chain","cost":9,"cooldown":3.6},
     "frost":{"name":"Frost cut","description":"Cut one enemy at close range.","icon":"frost","cost":8,"cooldown":3.2},

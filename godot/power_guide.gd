@@ -41,10 +41,12 @@ static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) ->
 	lines.append("[color=#93d8ff]" + data + "[/color]")
 	if s.get("reason"):
 		lines.append("[color=#ffc1a3]" + s.reason + "[/color]")
+	if s.get("next_rank"):
+		lines.append("[color=#8ce1ca]" + s.next_rank + "[/color]")
 	if s.get("basic") and s.get("upgrade_name"):
 		lines.append(
 			(
-				"[color=#f3ce87]Next   ·   %s   ·   %s[/color]\n%s"
+				"[color=#f3ce87]Signature   ·   %s   ·   %s[/color]\n%s"
 				% [
 					s.upgrade_name,
 					thresholds(s.upgrade_level, s.upgrade_party),
@@ -83,6 +85,11 @@ static func gains(old: Dictionary, data: Dictionary) -> Array[int]:
 		if (
 			(s.get("learned") and not before.get("learned"))
 			or (s.get("upgraded") and not before.get("upgraded"))
+			or (
+				s.get("basic")
+				and data.get("level", 1) > old.get("level", 1)
+				and s.name != before.name
+			)
 		):
 			gained.append(i)
 	return gained
