@@ -78,3 +78,17 @@ The compressed browser PCK fell from 41,880,607 to 37,855,010 bytes (9.6%). Engi
 For a transport-only check the optimized browser also ran against the earlier full-frame server, averaging 87.7 FPS with 18.0 ms p95 combat frames. On the new server consecutive direct samples with the same party returned 153,200 bytes without validators and 50,702 with matching validators. Corresponding manually gzipped native responses measured 26,002 and 10,983 bytes. Changing inventory or progression will send larger responses. Average battle FPS remained essentially flat and one long browser frame persisted. The improvement is principally lower bandwidth, geometry and GPU memory, with a few more terrain draw calls. Native startup and the warm native return were slightly slower. Repeat the measurements before attributing stationary FPS or individual peak frames to a single optimization.
 
 Inspected local proof in `client/tmp/measure-1797047427275/` including `web0-grid-1797047867059.jpg`, `webNew-grid-1797048170986.jpg`, `mac-run-grid-1797048169735.jpg` and `newmac-run-grid-1797048170346.jpg`. Full-frame captures and logs share the prefixes. The captured terrain, equipment and shadows remained visible across the combat and landscape views.
+
+## Compression negotiation
+
+The [Godot web export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) recommends compressing the exported files. With the free `brotli` CLI on PATH, `scripts/expedition.command web` or `build` adds level 7 Brotli sidecars when they beat gzip. Plain downloads and original byte ranges still work. The Go server sets Vary, compares accepted weights, and ignores older or oversized variants. World packs already contain compressed data and remain content-addressed.
+
+Chrome on localhost, cold profile then reload, 857f2cf with this delivery change. Values are bytes from the exported files, checked against Resource Timing on the Brotli path.
+
+| File | Unencoded | gzip | Brotli |
+| --- | ---: | ---: | ---: |
+| WebAssembly | 39514754 | 10114291 | 8066602 |
+| Base pack | 39907280 | 39016292 | 38442558 |
+| Loader | 279815 | 68740 | 64824 |
+
+Brotli transferred 46,573,984 body bytes for these three files together. Reload reported 300 transfer bytes each, with no repeat body transfer. Other shell assets and requested landscapes are additional. The biggest gain comes from the engine. On an earlier identical engine binary level 9 saved only 177,026 more bytes. Level 7 keeps local rebuilds shorter.

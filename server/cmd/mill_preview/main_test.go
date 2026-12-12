@@ -260,6 +260,7 @@ func TestWebAssetCompression(t *testing.T) {
 	dir := t.TempDir()
 	h := withWeb(http.NotFoundHandler(), dir)
 	for file, mimeType := range map[string]string{
+		"index.js":   "text/javascript; charset=utf-8",
 		"index.wasm": "application/wasm",
 		"index.pck":  "application/octet-stream",
 	} {
@@ -292,7 +293,19 @@ func TestWebAssetCompression(t *testing.T) {
 		check("*, gzip;q=0", "", "", "original", 200)
 		check("", "", "", "original", 200)
 		check("gzip", "bytes=0-2", "", "ori", 206)
+		if err := os.WriteFile(path+".br", []byte("brotli"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		check("gzip, br", "", "br", "brotli", 200)
+		check("gzip, br;q=0.2", "", "gzip", "sidecar", 200)
+		check("br;q=0, *", "", "gzip", "sidecar", 200)
+		check("br;q=NaN, gzip;q=0", "", "", "original", 200)
+		check("br", "bytes=0-2", "", "ori", 206)
 		old := time.Unix(1, 0)
+		if err := os.Chtimes(path+".br", old, old); err != nil {
+			t.Fatal(err)
+		}
+		check("br, gzip", "", "gzip", "sidecar", 200)
 		if err := os.Chtimes(path+".gz", old, old); err != nil {
 			t.Fatal(err)
 		}

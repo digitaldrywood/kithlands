@@ -82,9 +82,16 @@ if [[ "$mode" != mac ]]; then
   printf '\nhtml/custom_html_shell="res://expedition.html"\n' >> "$out/game/export_presets.cfg"
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
   # Keep the original bytes available for clients making range requests.
-  for asset in "$out/web/index.wasm" "$out/web/index.pck"; do
+  for asset in "$out/web/index.wasm" "$out/web/index.pck" "$out/web/index.js"; do
     gzip -nc "$asset" > "$asset.gz.tmp"
     mv "$asset.gz.tmp" "$asset.gz"
+    rm -f "$asset.br"
+    if command -v brotli >/dev/null && brotli -q 7 -c "$asset" > "$asset.br.tmp"; then
+      if (( $(wc -c < "$asset.br.tmp") < $(wc -c < "$asset.gz") )); then
+        mv "$asset.br.tmp" "$asset.br"
+      fi
+    fi
+    rm -f "$asset.br.tmp"
   done
   if [[ "$mode" == build ]]; then exit 0; fi
   exec "$out/field" "${args[@]}" -web "$out/web"

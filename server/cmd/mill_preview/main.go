@@ -203,6 +203,7 @@ func withWeb(api http.Handler, dir string) http.Handler {
 	mux.Handle("GET /state", api)
 	mux.Handle("POST /act", api)
 	mux.Handle("GET /index.wasm", webAsset(filepath.Join(dir, "index.wasm"), "application/wasm"))
+	mux.Handle("GET /index.js", webAsset(filepath.Join(dir, "index.js"), "text/javascript; charset=utf-8"))
 	mux.Handle("GET /index.pck", webAsset(filepath.Join(dir, "index.pck"), "application/octet-stream"))
 	// Each landscape URL contains the full SHA-256 of the compressed bytes.
 	assets := http.FileServer(http.Dir(dir))
@@ -221,19 +222,30 @@ func withWeb(api http.Handler, dir string) http.Handler {
 	return mux
 }
 
-// webAsset serves the exact same export to browsers with and without gzip.
+// webAsset serves the exact same export to browsers with or without precompression.
 // Keep ranges in the original byte space for partial pack reads.
 func webAsset(path, contentType string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Add("Vary", "Accept-Encoding")
-		if r.Header.Get("Range") == "" && acceptsGzip(r.Header.Values("Accept-Encoding")) {
-			src, err := os.Stat(path)
-			gz, gzErr := os.Stat(path + ".gz")
-			if err == nil && gzErr == nil && !gz.ModTime().Before(src.ModTime()) {
-				w.Header().Set("Content-Encoding", "gzip")
-				w.Header().Set("Content-Length", strconv.FormatInt(gz.Size(), 10))
-				http.ServeFile(w, r, path+".gz")
+		if src, err := os.Stat(path); err == nil && r.Header.Get("Range") == "" {
+			best := float64(0)
+			file, encoding, size := path, "", src.Size()
+			for _, variant := range []struct{ name, ext string }{{"br", ".br"}, {"gzip", ".gz"}} {
+				q := encodingWeight(r.Header.Values("Accept-Encoding"), variant.name)
+				if q <= 0 || q < best {
+					continue
+				}
+				side, err := os.Stat(path + variant.ext)
+				if err != nil || !side.Mode().IsRegular() || side.ModTime().Before(src.ModTime()) || side.Size() == 0 || side.Size() >= src.Size() || (q == best && side.Size() >= size) {
+					continue
+				}
+				best, file, encoding, size = q, path+variant.ext, variant.name, side.Size()
+			}
+			if encoding != "" {
+				w.Header().Set("Content-Encoding", encoding)
+				w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+				http.ServeFile(w, r, file)
 				return
 			}
 		}
@@ -241,21 +253,24 @@ func webAsset(path, contentType string) http.Handler {
 	})
 }
 
-func acceptsGzip(headers []string) bool {
-	wildcard := false
+func encodingWeight(headers []string, name string) float64 {
+	wildcard := 0.0
 	for _, header := range headers {
 		for _, token := range strings.Split(header, ",") {
 			encoding, params, err := mime.ParseMediaType(token)
 			if err != nil {
 				continue
 			}
-			allowed := true
+			allowed := 1.0
 			if q, ok := params["q"]; ok {
 				weight, err := strconv.ParseFloat(q, 64)
-				allowed = err == nil && weight > 0 && weight <= 1
+				allowed = 0
+				if err == nil && weight > 0 && weight <= 1 {
+					allowed = weight
+				}
 			}
 			switch encoding {
-			case "gzip":
+			case name:
 				return allowed
 			case "*":
 				wildcard = allowed
