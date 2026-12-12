@@ -77,3 +77,30 @@ func TestRecruitLegacyInProgress(t *testing.T) {
 		t.Fatal("new recruit opening")
 	}
 }
+
+func TestRosterStoryLevels(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[5])
+	check := func(want int) {
+		t.Helper()
+		for _, hero := range f.frame(false).Roster {
+			if hero.ID == "mira" {
+				if hero.StoryLevel != want {
+					t.Fatalf("Mira preview level %d, want %d", hero.StoryLevel, want)
+				}
+				return
+			}
+		}
+		t.Fatal("missing recruit")
+	}
+	check(1)
+	if !f.beginSolo("mira") {
+		t.Fatal("recruit")
+	}
+	f.awardXP(f.rules.Levels[1])
+	check(2)
+	f.endSolo()
+	check(2)
+	f.unlock("mira")
+	check(6)
+}

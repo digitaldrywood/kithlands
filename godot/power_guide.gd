@@ -108,7 +108,7 @@ static func heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 	if hero.get("lineage_skill"):
 		lines.append(
 			(
-				"[color=#f3ce87]Ancestry   ·   %s[/color]    Lv %d"
+				"[color=#f3ce87]%s[/color]    Unlocks at level %d"
 				% [hero.lineage_skill, hero.lineage_level]
 			)
 		)

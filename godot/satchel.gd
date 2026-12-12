@@ -700,7 +700,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 	if page == "roster":
 		if category == 1:
 			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
-		return e.title + "   ·   " + e.role
+		return "Lv %d   ·   %s   ·   %s" % [e.story_level, e.title, e.role]
 	if page == "garden":
 		if category >= 2:
 			return e.status

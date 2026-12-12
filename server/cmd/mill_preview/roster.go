@@ -19,6 +19,7 @@ type fieldHero struct {
 	Classes      []classCard  `json:"classes"`
 	ClassID      string       `json:"class_id"`
 	LineageSkill string       `json:"lineage_skill"`
+	StoryLevel   int          `json:"story_level"`
 	LineageLevel int          `json:"lineage_level"`
 	Passive      fieldPassive `json:"passive"`
 	masteryView
@@ -365,6 +366,13 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].masteryView = f.masteryView(h.ID)
 		v.Roster[i].Active = slices.Contains(f.Lineup[:f.Progress.Size], h.ID)
 		v.Roster[i].Available = f.unlocked(h.ID)
+		// A paused recruitment resumes on personal XP. An active legacy
+		// story can still use company level until it returns to camp.
+		if v.Roster[i].Available || v.Roster[i].Active {
+			v.Roster[i].StoryLevel = f.heroLevel(h.ID)
+		} else {
+			v.Roster[i].StoryLevel = f.recruitLevel(f.Masteries[h.ID].Training)
+		}
 		if f.Marks["kept:"+h.ID] > 0 {
 			if vow := f.vow(f.story(h.ID)); vow != nil {
 				v.Roster[i].Description += "\n\n" + vow.Title + " · " + vow.Outcome

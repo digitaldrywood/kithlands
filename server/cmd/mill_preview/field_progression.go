@@ -88,14 +88,18 @@ func (f *fieldSession) personalLevel(training int) int {
 // they sync to the company for group content, retaining personal training.
 func (f *fieldSession) trainedLevel(id string, xp int) int {
 	if id != "" && id == f.Initiate {
-		for i, threshold := range f.rules.Levels {
-			if xp < threshold {
-				return max(1, i)
-			}
-		}
-		return len(f.rules.Levels)
+		return f.recruitLevel(xp)
 	}
 	return f.personalLevel(xp)
+}
+
+func (f *fieldSession) recruitLevel(xp int) int {
+	for i, threshold := range f.rules.Levels {
+		if xp < threshold {
+			return max(1, i)
+		}
+	}
+	return len(f.rules.Levels)
 }
 
 func (f *fieldSession) activeLevel() int {
