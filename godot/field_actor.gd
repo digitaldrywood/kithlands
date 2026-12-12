@@ -283,11 +283,12 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 
 
 func _work_kind(site: Dictionary) -> String:
-	match site.get("id", ""):
+	var specimen: String = site.get("hollow", site.get("id", ""))
+	match specimen:
 		"mint":
 			return "herbs"
 		"redcap", "apiary", "apple":
-			return site.id
+			return specimen
 	return site.get("kind", "gather")
 
 

@@ -39,6 +39,8 @@ func run() -> void:
 		quit(1)
 		return
 	var kit: Node = load(REGION.ORIGINS).instantiate()
+	var plants := preload("res://assets/specimens.glb").instantiate()
+	var scenery := REGION.KIT.instantiate()
 	for origin in world.origins:
 		var region := REGION.new()
 		region.add_child(region.residents)
@@ -89,8 +91,33 @@ func run() -> void:
 		_check_approach(region, origin.id, focus, heights)
 		_check_vista(region, origin.id, chapter)
 		_check_lanes(region, origin.id, chapter, kit)
+		for pack in [kit, plants, scenery]:
+			for piece: MeshInstance3D in pack.get_children():
+				region.library[str(piece.name)] = piece.mesh
+		chapter.hollows = world.sites.filter(
+			func(site): return site.get("story") == origin.id and site.has("hollow")
+		)
+		if chapter.hollows.size() != 2:
+			push_error(origin.id + " missing hollow")
+			failed = true
+		else:
+			var nearby: Array[Vector2] = []
+			preload("res://homeland_hollows.gd").new(origin.id).mount(
+				region, origin.id, chapter, nearby
+			)
+			_check_geometry(region, origin.id + " hollow", rooms, region.get_node("Hollow"))
+			for site in chapter.hollows:
+				var node: MeshInstance3D = region.harvest[site.id]
+				if (
+					not node.mesh
+					or absf(node.position.y - region.footing.height(node.position)) > .001
+				):
+					push_error(site.id + " misses ground")
+					failed = true
 		region.free()
 	kit.free()
+	plants.free()
+	scenery.free()
 	print("Checked %d physical wayside clues" % traces)
 	print("Inspected %d paving faces and %d bridge openings" % [paving, apertures])
 	print("Inspected %d floor and slope positions in %d homelands" % [tested, world.origins.size()])
@@ -189,14 +216,17 @@ func _check_clearance(region: Node3D, id: String, rooms: Array) -> void:
 		failed = true
 		push_error(id + " missing departure passage")
 		return
-	var model: MeshInstance3D = passage.get_child(0)
+	_check_geometry(region, id + " passage", rooms, passage.get_child(0))
+
+
+func _check_geometry(region: Node3D, id: String, rooms: Array, model: MeshInstance3D) -> void:
 	var points: PackedVector3Array = model.global_transform * model.mesh.get_faces()
 	var grade = region.footing.dressing
 	var close: Array[Rect2] = []
-	var center := Vector2(passage.position.x, passage.position.z)
+	var center := Vector2(model.global_position.x, model.global_position.z)
 	for room in rooms:
 		var r: Rect2 = room.rect
-		if r.grow(5.).has_point(center):
+		if r.grow(7.).has_point(center):
 			close.append(r.grow(.028))
 	for i in range(0, points.size(), 3):
 		var bounds := Rect2(Vector2(points[i].x, points[i].z), Vector2.ZERO)
@@ -213,7 +243,7 @@ func _check_clearance(region: Node3D, id: String, rooms: Array) -> void:
 				push_error("%s obstructed route near %s at height %.2f" % [id, bounds, clearance])
 				failed = true
 				return
-	print(id, " passage clear (", points.size() / 3, " triangles)")
+	print(id, " clear (", points.size() / 3, " triangles)")
 
 
 func _check_trace(region: Node3D, id: String, room: Dictionary, rooms: Array) -> void:

@@ -116,6 +116,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.checkWild(); err != nil {
 		return nil, err
 	}
+	if err = f.checkHollows(); err != nil {
+		return nil, err
+	}
 	if err = f.checkMastery(); err != nil {
 		return nil, err
 	}

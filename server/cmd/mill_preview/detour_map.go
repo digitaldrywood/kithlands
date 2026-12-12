@@ -15,6 +15,7 @@ type detourStop struct {
 	Name, Model, Line string
 }
 type detourPlan struct {
+	Hollow                                                      hollowPlan
 	Name, District, Role, Mode, Item, Hook, Help, Carry, Finish string
 	Gold                                                        int
 	Sequence                                                    []int
@@ -94,6 +95,5 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 			}
 		}
 	}
-	offset := math.Copysign(15.5, p.Stops[0].Z)
-	return json.Marshal(map[string]any{"id": d.ID, "story": d.ID, "name": d.Name, "x": center.X, "z": 0, "w": 88, "d": 121, "offset": offset})
+	return json.Marshal(map[string]any{"id": d.ID, "story": d.ID, "name": d.Name, "x": center.X, "z": 0, "w": 88, "d": 152})
 }

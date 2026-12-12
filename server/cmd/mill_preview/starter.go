@@ -146,6 +146,9 @@ func (f *fieldSession) initStories(dir string) error {
 			return err
 		}
 		origins = append(origins, origin)
+		if err = f.hollowMap(d, center, &areas, &sites); err != nil {
+			return err
+		}
 		for j, p := range d.Points {
 			key := fmt.Sprintf("room_%d", j)
 			switch j {

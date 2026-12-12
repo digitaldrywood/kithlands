@@ -205,6 +205,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			elif site.kind != "rest":
 				chapter.bench = site
 			continue
+		if site.has("hollow"):
+			prologues[site.story].hollows.append(site)
+			continue
 		if site.kind == "detour":
 			prologues[site.story].outposts.append(site)
 			continue
@@ -423,6 +426,8 @@ func _stream_homeland(point: Vector3) -> void:
 	if _active_land != "":
 		footing.unload()
 		residents.unload(_active_land)
+		for site in prologues[_active_land].hollows:
+			harvest.erase(site.id)
 		millwheels.clear()
 		_landscape_root.queue_free()
 		_landscape_root = null

@@ -14,7 +14,8 @@ func chapter(story: Dictionary) -> Dictionary:
 		"rooms": [],
 		"residents": [],
 		"evidence": [],
-		"outposts": []
+		"outposts": [],
+		"hollows": []
 	}
 
 
@@ -44,6 +45,9 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		return
 	var host: Dictionary = land.outposts[0]
 	rows.append_array(range(-35, -21) if host.z < 0 else range(22, 36))
+	if land.hollows:
+		rows.append_array(range(22, 36) if host.z < 0 else range(-35, -21))
+		preload("res://homeland_hollows.gd").new(id).mount(region, id, land, buildings)
 	region.residents.populate(id, [host], [])
 	for room in land.rooms:
 		if (

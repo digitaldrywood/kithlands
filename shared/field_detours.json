@@ -10,6 +10,7 @@
       {"x":-4,"z":65,"name":"Driftwood kitchen","model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
       {"x":30,"z":58,"name":"Little Lock","model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
     ],
+    "hollow":{"name":"Pilots’ Graveyard","cache":"Lockmaster’s log chest","source":"marsh","stop":3,"path":[[25,-25],[34,-38],[29,-51],[15,-49],[9,-57],[19,-66],[32,-64]]},
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
@@ -23,6 +24,7 @@
       {"x":0,"z":66,"name":"Crown vent","model":"Cinder","line":"The mountain heaves beneath the glass."},
       {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"A red seam opens in the eastern ridge."}
     ],
+    "hollow":{"name":"Caldera Orchard","cache":"Kiln watcher’s coffer","source":"apple","stop":4,"path":[[25,0],[36,-11],[34,-34],[22,-43],[6,-40],[-6,-47],[-6,-58],[7,-65],[21,-59]]},
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
   "mira": {
@@ -36,6 +38,7 @@
       {"x":0,"z":-66,"name":"Midnight petal","model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
       {"x":30,"z":-51,"name":"Dawn petal","model":"Daisy","line":"A drop of nectar turns the brush bright gold."}
     ],
+    "hollow":{"name":"Orchard of Glass","cache":"Seed keeper’s reliquary","source":"blossom","stop":3,"path":[[-25,0],[-35,14],[-31,32],[-35,47],[-25,55],[-24,65],[-5,63],[3,64]]},
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
   },
   "brin": {
@@ -50,6 +53,7 @@
       {"x":4,"z":43,"name":"Release the brake","model":"CopperSeam","line":"Six years of rust break free at once."},
       {"x":27,"z":65,"name":"Catch the cart","model":"Cache","line":"A lunchbox rattles against the buffers."}
     ],
+    "hollow":{"name":"Fathom Quarry","cache":"Survey crew’s strongbox","source":"redcap","stop":4,"path":[[-24,0],[-24,-19],[-34,-29],[-34,-47],[-20,-47],[-20,-57],[-32,-64]]},
     "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
   },
   "kest": {
@@ -63,6 +67,7 @@
       {"x":3,"z":-58,"name":"Shrike tooth","model":"Mews","line":"Small fast birds dip below the clouds."},
       {"x":33,"z":-65,"name":"Kite tooth","model":"Beacon","line":"A white kite keeps pace with its own shadow."}
     ],
+    "hollow":{"name":"Sisters’ Eyrie","cache":"High courier’s trunk","source":"fern","stop":3,"path":[[24,24],[35,34],[29,43],[11,41],[4,50],[24,54],[32,64],[11,66]]},
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
   },
   "fenn": {
@@ -77,6 +82,7 @@
       {"x":2,"z":-65,"name":"Middle buoy","model":"Scallop","line":"The reef sings back."},
       {"x":31,"z":-53,"name":"Low buoy","model":"Coral","line":"Something far below answers with a shiver."}
     ],
+    "hollow":{"name":"The Pearling Shelf","cache":"Lost diver’s sea chest","source":"moss","stop":3,"path":[[0,24],[-4,39],[-22,44],[-31,56],[-17,66],[1,63],[11,66],[24,65]]},
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
@@ -90,6 +96,7 @@
       {"x":7,"z":54,"name":"Noon mirror","model":"Prism","line":"Three shafts of light cross in the glass."},
       {"x":33,"z":40,"name":"Evening mirror","model":"Column","line":"Mist clears above the court."}
     ],
+    "hollow":{"name":"The Blue Chasm","cache":"Ice reader’s case","source":"well","stop":3,"path":[[24,-24],[34,-36],[31,-51],[19,-58],[0,-52],[-11,-61],[-23,-67]]},
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
   },
   "oren": {
@@ -103,6 +110,7 @@
       {"x":16,"z":-66,"name":"The willow mother","model":"Glowcaps","line":"The old tree hums a song from the first spring."},
       {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","line":"A little rain falls under the branches."}
     ],
+    "hollow":{"name":"Cathedral of Roots","cache":"Sap keeper’s casket","source":"apiary","stop":4,"path":[[-24,24],[-32,37],[-22,44],[-11,37],[0,43],[2,55],[-8,64],[-23,62],[-32,64]]},
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
   },
   "sol": {
@@ -116,6 +124,7 @@
       {"x":-2,"z":-59,"name":"Gate of the seal","model":"Prism","line":"A seal watches the flame without blinking."},
       {"x":-32,"z":-42,"name":"Gate of the heron","model":"Bell","line":"A shallow channel glitters under the arch."}
     ],
+    "hollow":{"name":"The Broken Tideway","cache":"Bell founder’s offerings","source":"marsh","stop":4,"path":[[-24,24],[-24,39],[-35,49],[-31,63],[-11,66],[-2,57],[9,60],[17,67],[29,66]]},
     "paths":[[[24,-24],[24,-43],[34,-64],[15,-62],[-2,-59],[-19,-63],[-32,-42],[-24,-24]], [[24,-43],[11,-51],[-2,-59]]]
   }
 }
