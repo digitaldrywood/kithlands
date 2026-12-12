@@ -144,6 +144,10 @@ func _emblem(p: Vector3, r: float) -> void:
 		_wand(pin - axial * .21, pin + axial * .24, width * .135, LINEN, .26)
 
 
+func _facing(a: Vector3, b: Vector3, lining: Color) -> void:
+	_quad(a, b, Vector3(.95 * b.x, b.y, .054), Vector3(.95 * a.x, a.y, .054), lining, metallic)
+
+
 func _coat(material: String) -> void:
 	var z: float = CHEST.get(material, .18)
 	# A short curved yoke cut for the existing collar and the two clasps.
@@ -164,7 +168,15 @@ func _coat(material: String) -> void:
 					p + Vector3(edge * side, 0, -.012)
 				]
 			)
+			# Fold the ends and both edges back into the coat, especially
+			# where the lapel stands away from the shoulder at the chain pin.
+			var lining := (shell if metallic else dye).darkened(.31)
+			if j == 0 or j == 7:
+				for k in 2:
+					_facing(row[k], row[k + 1], lining)
 			if j:
+				_facing(previous[0], row[0], lining)
+				_facing(row[2], previous[2], lining)
 				for k in 2:
 					var tone := shell if metallic else dye
 					_quad(previous[k], previous[k + 1], row[k + 1], row[k], tone, metallic)

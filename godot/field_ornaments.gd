@@ -6,6 +6,8 @@ const BOOK_OFFSET := Vector3(-.049, .012, .081)
 const SHIELD_TILT := Vector3(.22, -.63, .04)
 const SHIELD_OFFSET := Vector3(-.098, .043, .15)
 
+var _links := PackedVector3Array()
+
 
 static func palette(item: Dictionary, fallback: Color) -> Array[Color]:
 	var swatch: Array = LIVERIES.get(item.get("set_name", ""), [])
@@ -161,33 +163,72 @@ func _cloak() -> void:
 				tool.add_vertex(points[v])
 
 
+# Build once per combination of garment and jewelry. Coat and fitted yoke
+# share the same local coordinates, including on the shorter swimmer cut.
+func fit_chain(coat: Mesh, yoke: Mesh) -> void:
+	var shell_faces := PackedVector3Array()
+	for layer in [coat, yoke]:
+		if layer:
+			shell_faces.append_array(layer.get_faces())
+	if shell_faces.is_empty():
+		return
+	var surface := TriangleMesh.new()
+	if not surface.create_from_faces(shell_faces):
+		return
+	for i in 13:
+		var p := _link_rest(i)
+		var depth := 0.
+		# The chain straddles narrow seams. Sample between links, too.
+		for offset: float in [-.5, 0., .5]:
+			var sample := _link_rest(clampf(i + offset, 0., 12.))
+			var hit := surface.intersect_segment(sample + Z, sample - Z)
+			if hit:
+				depth = maxf(depth, hit.position.z)
+		if depth > 0.:
+			p.z = depth + .01
+		_links.append(p)
+	# A taut segment bridges a high ridge instead of folding into the
+	# seam at its base. Do not shift the pin buried under the collar.
+	for i in range(2, 13):
+		_links[i].z = maxf(_links[i].z, _links[i - 1].z - .023)
+	for i in range(11, 0, -1):
+		_links[i].z = maxf(_links[i].z, _links[i + 1].z - .022)
+
+
+static func _link_rest(i: float) -> Vector3:
+	var u := (1. + 11. * i / 12.) / 12.
+	return Vector3(
+		.143 * (1. - u),
+		1.517 - .196 * (1. - pow(1. - u, 1.61)),
+		.156 + .075 * sin(u * 1.55) + .024 * sin(PI * u)
+	)
+
+
 func _necklace() -> void:
-	for s: float in [-1., 1.]:
-		var prev := Vector3(.143 * s, 1.517, .156)
-		for j in range(1, 13):
-			var u := j / 12.
-			var p := Vector3(
-				.143 * s * (1 - u),
-				1.517 - .196 * (1 - pow(1. - u, 1.61)),
-				.156 + .075 * sin(u * 1.55) + .024 * sin(PI * u)
-			)
-			_wand(prev, p, .005, trim)
-			if j % 2 == 0:
+	if _links.is_empty():
+		for i in 13:
+			_links.append(_link_rest(i))
+	for side: float in [-1., 1.]:
+		var mirror := Vector3(side, 1., 1.)
+		var stud := _links[0] * mirror
+		# Pin through the backing. This keeps both ends attached even
+		# where the raised lapels stand proud of the coat.
+		_wand(Vector3(stud.x, stud.y, .045), stud, .005, trim)
+		_gem(stud, X * .014, UP * .016, Z * .011, trim)
+		for i in range(1, 13):
+			var p := _links[i] * mirror
+			_wand(_links[i - 1] * mirror, p, .005, trim)
+			if i % 2 == 0:
 				_gem(p, X * .009, UP * .013, Z * .008, trim)
-			prev = p
-	for j in tier:
-		for s: float in [-1., 1.]:
-			var p := Vector3((.041 + .028 * j) * s, 1.339 + .016 * j, .244)
-			var u := 1. - absf(p.x) / .143
-			var hook := Vector3(
-				p.x,
-				1.517 - .196 * (1 - pow(1. - u, 1.61)),
-				.156 + .075 * sin(u * 1.55) + .024 * sin(PI * u)
-			)
+		for j in tier:
+			var hook := _links[9 - 2 * j] * mirror
+			var p := hook + Vector3(.004 * side, -.008, .014)
 			_wand(hook, p, .004, trim)
-			var axis := Vector3(.016 * s, -.052 - .012 * j, .011)
+			var axis := Vector3(.016 * side, -.052 - .012 * j, .011)
 			_gem(p + axis * .56, X * .014, axis * .59, Z * .011, stone)
-	_emblem(Vector3(0, 1.294, .241), .047)
+	var foot := _links[12] + Vector3(0., -.027, .012)
+	_wand(_links[12], foot, .008, trim)
+	_emblem(foot, .047)
 
 
 func _glove() -> void:

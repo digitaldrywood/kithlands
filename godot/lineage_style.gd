@@ -199,6 +199,15 @@ func _plait(fit: Vector3, x: float, hue: Color, kind: String) -> void:
 			var reach := x * (temple * (.78 + .56 * root) + .047 * sin(7. * t + side))
 			var drop := fit.x + .054 - length * t + .008 * side * t
 			var front := fit.z * (depth + .23 * root + .58 * t + .051 * sin(8. * t))
+			# Turn the lower plait over the raised collar. Keep the temple and
+			# earring anchors unchanged and carry the metal binding with the lock.
+			if kind in ["hero", "mira", "vara"]:
+				var curl := smoothstep(.58, 1., t)
+				front += (.032 if kind == "hero" else .019) * curl
+				drop += .016 * curl
+			elif kind == "fenn":
+				# The swimming stroke rotates the left tie onto a high lapel.
+				drop += .036 * smoothstep(.56, 1., t)
 			tip = Vector3(reach, drop, front)
 			var width := strand_width * (.24 + .76 * root - .48 * t)
 			path.append(tip + Vector3(cos(phase), 0, sin(phase * 2.) * .61) * width)

@@ -43,8 +43,9 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 	if kind == "oren":
 		# The antler span is wider than the skull below it.
 		brow.scale *= Vector3(.84, .94, .86)
-	_mount(root, "neck", _coat)
+	# The chain rests on both the base fabric and the detachable yoke.
 	_mount(root, "body", _coat)
+	_mount(root, "neck", _coat)
 	_mount(root, "waist", _coat)
 	_mount(charm, "charm")
 	_mount(hand, "main_hand")
@@ -185,10 +186,16 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			item.get("gem", ""),
 			item.get("enchant", "")
 		]
+		if anchor.part == "neck":
+			var chest := _root.get_node("FittedBody") as MeshInstance3D
+			key.append([armor, chest.mesh.get_instance_id() if chest.mesh else 0])
 		if not _library.has(key):
 			if _library.size() >= LIMIT:
 				_library.erase(_library.keys()[0])
-			_library[key] = SMITH.new().build(
+			var smith := SMITH.new()
+			if anchor.part == "neck":
+				smith.fit_chain(_root.get_node("Coat").mesh, _root.get_node("FittedBody").mesh)
+			_library[key] = smith.build(
 				anchor.part,
 				item,
 				rarity,
