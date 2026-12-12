@@ -40,3 +40,11 @@ func panel(edge: Color, fill: Color, cut: int) -> StyleBoxTexture:
 		_tiles.erase(_tiles.keys()[0])
 	_tiles[key] = tile
 	return tile
+
+
+static func roundel(
+	sheet: CanvasItem, center: Vector2, radius: float, tint: Color, rim := false
+) -> void:
+	var art := preload("res://icons/bezel.svg") if rim else preload("res://icons/disc.svg")
+	var half := Vector2.ONE * radius * (28.0 / 25.0)
+	sheet.draw_texture_rect(art, Rect2(center - half, half * 2), false, tint)

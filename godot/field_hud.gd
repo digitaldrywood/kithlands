@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Frames := preload("res://field_panels.gd")
 
 signal ordered(id: String)
 signal select_member(index: int)
@@ -688,7 +689,7 @@ func _member(i: int) -> void:
 	var crest := Rect2(x + 6, y + 6, 52, 52)
 	sheet.draw_texture_rect(portrait(m.get("hero_id", ""), CRESTS[i]), crest, false)
 	var tip := crest.get_center()
-	sheet.draw_arc(tip, 26, 0, TAU, 32, GOLD if info.leader == i else BRASS, 2, true)
+	Frames.roundel(sheet, tip, 26, GOLD if info.leader == i else BRASS, true)
 	if full_party and (not touch or (not leading and m.hp > 0)):
 		var badge := Rect2(x - 3, y + 45, 32 if touch else 26, 20)
 		_box(badge, GOLD if leading else BRASS, INK, 3)
@@ -709,7 +710,7 @@ func _member(i: int) -> void:
 		for j in crown.size():
 			crown[j] += center
 		sheet.draw_colored_polygon(crown, GOLD)
-		sheet.draw_circle(center, 2.4, Color("993022"))
+		Frames.roundel(sheet, center, 2.4, Color("993022"))
 		sheet.draw_colored_polygon(
 			PackedVector2Array(
 				[
@@ -721,7 +722,7 @@ func _member(i: int) -> void:
 			),
 			GOLD
 		)
-		sheet.draw_circle(tip + Vector2(-28, 0), 3, accent)
+		Frames.roundel(sheet, tip + Vector2(-28, 0), 3, accent)
 	_text(Rect2(x + 65, y + 1, 88, 23), m.name, 17, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	FOCUS.condition(self, m, x, y, accent)
 	var bar_width := 114 if full_party else 173
@@ -769,11 +770,11 @@ func _lines(text: String, width: float, pt: int) -> PackedStringArray:
 
 func _draw_stick() -> void:
 	var c := joystick.get_rect().get_center()
-	sheet.draw_circle(c, 67, Color("0c101884"))
+	Frames.roundel(sheet, c, 67, Color("0c101884"))
 	sheet.draw_arc(c, 66, 0, TAU, 48, Color("eac27faa"), 2.0, true)
 	var knob := c + stick * 42
-	sheet.draw_circle(knob, 24, Color("12343aca"))
-	sheet.draw_arc(knob, 24, 0, TAU, 32, GOLD, 2.0, true)
+	Frames.roundel(sheet, knob, 24, Color("12343aca"))
+	Frames.roundel(sheet, knob, 24, GOLD, true)
 
 
 # Use the empty journal hint strip only while camp controls are available.

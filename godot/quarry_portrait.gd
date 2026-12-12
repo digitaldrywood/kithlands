@@ -1,4 +1,5 @@
 extends RefCounted
+const Frames := preload("res://field_panels.gd")
 ## One offline render per creature family, without live portrait viewports.
 const FAMILIES := [
 	"archivist", "bat", "boss", "goblin", "kiln_newt",
@@ -19,12 +20,12 @@ static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool) -> bool:
 	var slot := FAMILIES.find(foe.get("model", foe.kind))
 	var metal := Color("efb363")
-	sheet.draw_circle(center, 27, Color("271321"), true, -1, true)
-	sheet.draw_circle(center, 24, Color("703433"), true, -1, true)
+	Frames.roundel(sheet, center, 27, Color("271321"))
+	Frames.roundel(sheet, center, 24, Color("703433"))
 	if slot >= 0:
 		var region := Rect2(Vector2(slot % 5, floori(slot / 5.)) * 96, Vector2.ONE * 96)
 		sheet.draw_texture_rect_region(ATLAS, Rect2(center - Vector2.ONE * 25, Vector2.ONE * 50), region)
-	sheet.draw_arc(center, 25, 0, TAU, 48, metal, 1.5, true)
+	Frames.roundel(sheet, center, 25, metal, true)
 	if elite:
 		# The same eligibility that activates Boss orders. Leave the eyes clear.
 		var top := center - Vector2(0, 24)
@@ -36,6 +37,6 @@ static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite
 		for i in crown.size():
 			crown[i] += top
 		sheet.draw_colored_polygon(crown, Color("ffcd6c"))
-		sheet.draw_circle(top, 3, Color("692132"), true, -1, true)
-		sheet.draw_circle(top - Vector2(.5, .5), 1.7, Color("ff7661"), true, -1, true)
+		Frames.roundel(sheet, top, 3, Color("692132"))
+		Frames.roundel(sheet, top - Vector2(.5, .5), 1.7, Color("ff7661"))
 	return slot >= 0

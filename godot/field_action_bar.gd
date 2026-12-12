@@ -1,4 +1,5 @@
 extends RefCounted
+const Frames := preload("res://field_panels.gd")
 ## Draw only. The HUD owns input and the field snapshot supplies all readiness data.
 
 
@@ -10,7 +11,7 @@ static func countdown(seconds: float) -> String:
 static func _cooldown(hud, r: Rect2, fraction: float, seconds: float) -> void:
 	preload("res://field_cooldown.gd").draw(hud.sheet, r, fraction, hud.GOLD)
 	var c := r.get_center()
-	hud.sheet.draw_circle(c, 17, Color("080e1ef2"))
+	Frames.roundel(hud.sheet, c, 17, Color("080e1ef2"))
 	hud.sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
 	hud._text(r, countdown(seconds), 17, Color.WHITE)
 
@@ -25,7 +26,7 @@ static func _icon(hud, b: Button, id: String, locked: bool) -> void:
 		var c := r.get_center()
 		hud.sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, hud.LIGHT, 3, true)
 		hud._box(Rect2(c.x - 10, c.y - 2, 20, 14), hud.LIGHT, hud.INK, 2)
-		hud.sheet.draw_circle(c + Vector2(0, 4), 2, hud.GOLD)
+		Frames.roundel(hud.sheet, c + Vector2(0, 4), 2, hud.GOLD)
 
 
 static func _keycap(hud, r: Rect2, key: String) -> void:
@@ -70,7 +71,7 @@ static func tooltip(hud) -> void:
 		var member: Dictionary = hud.info.party[owner]
 		var face := Rect2(x + 394, y + 11, 40, 40)
 		hud.sheet.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
-		hud.sheet.draw_arc(face.get_center(), 20, 0, TAU, 32, accent, 1.6, true)
+		Frames.roundel(hud.sheet, face.get_center(), 20, accent, true)
 	var description: PackedStringArray = hud._lines(s.description, 420, 14)
 	for i in 2:
 		hud._text(
@@ -119,9 +120,9 @@ static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
 	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
 	var edge: Color = hud.GOLD if i == hud.info.leader else hud.BRASS
 	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
-	hud.sheet.draw_circle(tip, radius + 2, hud.INK)
+	Frames.roundel(hud.sheet, tip, radius + 2, hud.INK)
 	hud.sheet.draw_texture_rect(hud.portrait(hero.get("hero_id", ""), hud.CRESTS[i]), bounds, false)
-	hud.sheet.draw_arc(tip, radius, 0, TAU, 24, edge, 1.5, true)
+	Frames.roundel(hud.sheet, tip, radius, edge, true)
 	if i == hud.info.leader:
 		hud.sheet.draw_line(
 			r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), hud.GOLD, 2

@@ -1,4 +1,5 @@
 extends Node2D
+const Frames := preload("res://field_panels.gd")
 ## Keep the selected enemy readable through party members. Draw below the HUD,
 ## using the interpolated actor rather than the last network position.
 
@@ -91,8 +92,8 @@ func _draw() -> void:
 		var bracket := PackedVector2Array([ends + wing, tip, ends - wing])
 		draw_polyline(bracket, INK, 6 * scale_ui, true)
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
-		draw_circle(ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
-		draw_circle(ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+		Frames.roundel(self, ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
+		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
 
 
 # The selected foe loses its world-space name so the focus plaque can carry
@@ -190,18 +191,18 @@ func _exposure() -> void:
 		var edge := Color("fff2a9") if hud.danger == 1 else GOLD
 		draw_line(foot, spot, INK, 5., true)
 		draw_line(foot, spot, edge, 2., true)
-		draw_circle(foot, 3., edge, true, -1., true)
-		draw_circle(spot, r + 4., INK, true, -1., true)
-		draw_circle(spot, r + 2., SCARLET, true, -1., true)
+		Frames.roundel(self, foot, 3., edge)
+		Frames.roundel(self, spot, r + 4., INK)
+		Frames.roundel(self, spot, r + 2., SCARLET)
 		var face: Texture2D = hud.portrait(member.hero_id, hud.CRESTS[i])
 		draw_texture_rect(face, Rect2(spot - Vector2.ONE * r, Vector2.ONE * r * 2.), false)
-		draw_arc(spot, r, 0., TAU, 32, edge, 1.5, true)
+		Frames.roundel(self, spot, r, edge, true)
 		if hud.danger == 1:
 			var flag := spot + Vector2.RIGHT * r
-			draw_circle(flag, 10., INK)
-			draw_circle(flag, 8., SCARLET)
+			Frames.roundel(self, flag, 10., INK)
+			Frames.roundel(self, flag, 8., SCARLET)
 			draw_line(flag - Vector2.UP * 1., flag + Vector2.UP * 5., Color.WHITE, 3., true)
-			draw_circle(flag + Vector2.DOWN * 4., 1.7, Color.WHITE)
+			Frames.roundel(self, flag + Vector2.DOWN * 4., 1.7, Color.WHITE)
 
 
 func _free_spot(foot: Vector2, taken: Array[Vector2], bounds: Rect2, radius: float) -> Vector2:
