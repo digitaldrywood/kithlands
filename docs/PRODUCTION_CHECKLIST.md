@@ -4,9 +4,17 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19128](http://127.0.0.1:19128/) and the locally signed Apple Silicon client/tmp/Kithlands.app are at a730cdfb. The earned party completed High Water at level 15 and is attempting Black Flood. Android WebView is unverified for gameplay. Continue wilderness, professions, residents and late-game checks.
+Panel [19150](http://127.0.0.1:19150/) and locally signed Apple Silicon client/tmp/Kithlands.app at c1b631c9. Black Flood complete. Continue veteran contracts, additional homeland discoveries, slope and presentation checks. Android WebView still stalls.
 
 ## Verification ledger
+
+- 52d07abc. TestFieldTradeAtMastery and TestFieldSurplusLockWhileReviewing cover 23 recipes and stale bulk sales. Inspected atelier-1797042248734/five-1797063915251-{finish-*,pack-*,review,retained}.png on Metal. Five more kits, 5,240 to 4,700 gold, iron round trip cost 8 and 10 pieces sold for 181. Locked edge retained.
+- b8912885 and c1b631c9. TestFoundersRespondToProximity covers 27 starters. Inspected switchback-1797064121654/switchQA-1797064132281-{founder,entered,field,route,talk,toward,bat,journal}.png, pursuit-1797064051677/chaser-1797064089689-{before,cover,stun,party}.png. Rooted bat used to stall melee at 3.37 m. Now closes to 2.03 m and strikes for 25 then 20. Tank interception, healer triage and ranged flanking tested across prior plays. Verified signed Mac build macpack-1797064120892/native-1797064176613-{creation,chosen,rook-map,brin-map,fenn-map,fenn-arrival}.png.
+- Earned Mac journey blackflood-1797063105018/field-1797063105018-{rescue-journal,rescue-map,home}.png. Third clear, Pearl of Return of the Fox, 185 XP, 165 gold. 6,893.22 s, 190 victories, level 15 and 4,737 gold. Inspected veterans-1797064114628/field-1797064114628-alden-trip-2-{4-5-fight,home}.png for the next contract.
+- 4fb30453. Inspected bestiary-1797063279539/montage-{1797063880770,1797063628098,1797063926676,1797063949422}.jpg. Fox and goblin stride drift at most 2.21 microns on flat terrain. 1130110e. Compared concerto-1797063504717/portrait-1797063824929-village.png with byways-1797063918468/tallfix-1797063948247-after.png for touch hint retirement.
+- 0f47e09b. 26 links at 5.37 to 20.75 m, 257,262 height samples, inspected forks-1797063919396/field-1797063919396-*-map.png across nine homelands and stead/grid-{1797063857023,1797063943331}.jpg. Go suite passed in byways-1797063918468/gate.log (362.398 s for mill_preview).
+- 2d10da01. Studio reflections and Web portrait exposure, window-1797063687478/compare-1797063778558.jpg and softlight-1797063770314/softQA-1797063777818-{model0-0,model0-1,model0-2,hair,equipped,close}.png. 746f631c. Six multi-trade kits, atelier-1797042248734/kits-1797063504162-{forge,second,finalweb,drilldown,return,finalpacked}.png.
+- 6369e94c. Seven deferred score layers. Inspected concerto-1797063504717/orchestraQA-1797063532507-{opening,arrival,field,next,again}.png. Simulated 503, opening loop at -27.2 dBFS, successful retry, two requests across two sessions. Base Brotli PCK down 2.28 MB, deferred 2,470,190 bytes. See EXPEDITION_AUDIO.md.
 
 - 84afd6d2. go test -race ./cmd/mill_preview -run 'TestTactics|TestMobileFiringLane' passed. Inspected isolated Chrome lanes-1797063248086/move-1797063358511-{cover,stun,party}.png and movement log, plus lanes-1797063248086/lane-1797063284195-cover.png. Rook and Mira moved to opposing lanes and returned. A manual roster substitution was invalid, so the test used an earlier earned team and staged an already engaged, rooted bat. Full Go suite at ae11f204 passed (388.386 s for mill_preview).
 - 3139e91c. Inspected crafters-1797062479660/montage-{1797063234834,1797063141045,1797063158565}.jpg for 54 civilian combinations, Mac and Chrome gestures, grips and clothing. Blender repeat was byte-identical. Compressed civic model +309,718 bytes. Faces still share ancestry bases.
@@ -240,7 +248,7 @@ Panel [19128](http://127.0.0.1:19128/) and the locally signed Apple Silicon clie
 
 ## 5. Real-Time Combat And Class Progression
 
-- [ ] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
+- [x] Responsive real-time combat with automatic engagement when enemies enter appropriate ranges.
 - [x] Clear enemy selection, targeting indicators and movement paths.
 - [x] Polished action bars, cooldown animations, resource bars, status effects and keyboard shortcuts.
 - [x] Distinct tank, healer, ranged DPS, melee DPS and hybrid roles.
@@ -257,7 +265,7 @@ Panel [19128](http://127.0.0.1:19128/) and the locally signed Apple Silicon clie
 - [x] Persistent roster and individual character progression.
 - [x] Individual equipment, inventories, skills and talents.
 - [x] Party composition, formation and leadership controls.
-- [ ] Intelligent tank, healer and damage-dealer behavior.
+- [x] Intelligent tank, healer and damage-dealer behavior.
 - [x] Configurable companion tactics and targeting priorities.
 - [x] Ability to issue individual orders or control the entire party.
 - [x] Challenging encounters that reward coordinated parties.
