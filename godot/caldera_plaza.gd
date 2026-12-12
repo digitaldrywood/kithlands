@@ -109,14 +109,16 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 	var v := u.cross(Y)
 	var rows := 5 if scale < 1. else 3
 	var radius := EDGE * scale
-	# Inner edge follows the circle. Reverse the splay gradually, ending
-	# on the five existing metre courses without disturbing their brass.
+	# Splay the basalt courses to meet the wheel. Stagger interior joints
+	# without shifting the actual boundaries of the causeway or its sill.
 	for i in rows:
 		for j in range(-2, 3):
 			var tile := PackedVector3Array()
 			for offset: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
 				var t := (i + offset.x) / rows
 				var x := j + offset.y - .5
+				if absf(x) < 2.:
+					x += .23 if i % 2 else -.23
 				var side := x * lerpf(.84 if scale < 1. else 1.14, 1., t)
 				var near := sqrt(maxf(.0, radius * radius - side * side))
 				tile.append(u * lerpf(near, end, t) + v * side)
@@ -130,12 +132,11 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 		var pin := sill + v * slot + Y * .003
 		quad(pin - u * .08, pin - v * .14, pin + u * .08, pin + v * .14, BRASS)
 	for side: float in [-1., 1.]:
-		for slot: float in [.59, 1.59, 2.42]:
-			var x := slot * (.84 if scale < 1. else 1.14)
-			var p := u * sqrt(radius * radius - x * x) + v * x * side + Y * .009
-			var q := u * end + v * slot * side + Y * .009
-			var w := v * (.042 if slot > 2. else .013)
-			quad(p - w, q - w, q + w, p + w, RIM)
+		var x := 2.42 * (.84 if scale < 1. else 1.14)
+		var p := u * sqrt(radius * radius - x * x) + v * x * side + Y * .009
+		var q := u * end + v * 2.42 * side + Y * .009
+		var w := v * .042
+		quad(p - w, q - w, q + w, p + w, RIM)
 
 
 func _wheel(s: float) -> void:
@@ -213,11 +214,16 @@ func _grate(u: Vector3, v: Vector3, s: float) -> void:
 	var b := p - Y * .002
 	quad(b - dx - dz, b + dx - dz, b + dx + dz, b - dx + dz, RIM)
 	quad(p - x - z, p + x - z, p + x + z, p - x + z, IRON)
-	for i in range(-4, 5):
-		var c := p + v * i * .143 * s + Y * .002
-		var w := v * .026 * s
-		var reach := x * (1. - absf(i) * .08) * .89
-		fire.quad(c - reach - w, c + reach - w, c + reach + w, c - reach + w, BRASS)
+	# Heat escapes through paired, pointed vents like the veins of an
+	# orchard leaf. Leave the iron midrib solid, even at the widest pair.
+	for i in range(-2, 3):
+		var c := p + v * i * .226 * s + Y * .002
+		for side: float in [-1., 1.]:
+			var base := c + x * side * .12 - z * .08
+			var tip := c + x * side * (.86 - absf(i) * .12) + z * .14
+			var mid := base.lerp(tip, .44)
+			var w := v * .052 * s
+			fire.quad(base, mid - w * side, tip, mid + w * side, BRASS)
 
 
 func _lantern(at: Vector3) -> void:

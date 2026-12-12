@@ -481,10 +481,30 @@ def crossings():
 
     for j in range(3):
         z = j - 1.0
-        for i in range(-2, 3):
-            box((i, -0.068, z), (0.965, 0.161, 0.956), pick(slate))
-            for side in sides:
-                box((i + side * 0.416, 0.015, z), (0.019, 0.003, 0.926), brass)
+        # Running bond of dressed basalt. Keep five stone picks per course
+        # so the shared seeded stream for subsequent settlements is stable.
+        joints = (
+            (-2.5, -1.74, -0.73, 0.56, 1.41, 2.5),
+            (-2.5, -1.23, -0.24, 0.97, 1.86, 2.5),
+            (-2.5, -1.47, -0.49, 0.21, 1.52, 2.5),
+        )[j]
+        for a, b in zip(joints, joints[1:]):
+            x = (a + b) / 2
+            stone = pick(slate)
+            # Slightly chipped shoulders meet a darker, solid mortar bed.
+            box((x, -0.077, z), (b - a - 0.006, 0.145, 0.994), coal)
+            rim = [
+                V((x + i * ((b - a) / 2 - 0.011), -0.0045, z + k * 0.489))
+                for i, k in [(-1, -1), (-1, 1), (1, 1), (1, -1)]
+            ]
+            crown = [
+                v.lerp(V((x, v.y, z)), 0.054 + 0.017 * sin(t + 6 * x + j))
+                + up * 0.017
+                for t, v in enumerate(rim)
+            ]
+            face(stone, *crown)
+            for t in range(4):
+                face(stone, rim[t - 1], rim[t], crown[t], crown[t - 1])
         for side in sides:
             box((side * 2.5, -0.042, z), (0.188, 0.151, 0.978), steel)
             box((side * 2.684, -0.014, z), (0.178, 0.054, 0.998), flame)
