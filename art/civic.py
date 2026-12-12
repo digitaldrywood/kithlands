@@ -6,6 +6,7 @@ pivot at the left grip. Each cultural head sits above its own neckline.
 """
 
 import sys
+from itertools import pairwise
 from math import cos, pi, sin, tau
 from pathlib import Path
 
@@ -43,6 +44,276 @@ def box(o, p, size, c):
     o.face(c, *top)
     for j in range(4):
         o.face(c, ring[j - 1], ring[j], top[j], top[j - 1])
+
+
+def rucksack(o):
+    # A pinched leather sack, with creases running from the tied mouth
+    # into the softer belly. Thread and rivets have their own silhouettes
+    # so the fittings read under the flat midday light on the quay.
+    dark, welt, oak = "35201d", "b97743", "73432e"
+
+    def grain(p, a, j):
+        x, y, z = p
+        fold = 1 + 0.042 * cos(7 * a + j * 0.26) + 0.018 * sin(13 * a - j * 0.8)
+        return (
+            x * fold,
+            y + 0.011 * cos(3 * a + j * 0.72),
+            -0.24 + (z + 0.24) * fold,
+        )
+
+    o.loft(
+        [dark, oak, hide, hide, oak, hide, dark],
+        [
+            (0, y, -0.24, w, d)
+            for y, w, d in [
+                (0.935, 0.105, 0.068),
+                (0.95, 0.163, 0.104),
+                (0.984, 0.188, 0.118),
+                (1.083, 0.199, 0.126),
+                (1.185, 0.19, 0.119),
+                (1.291, 0.183, 0.099),
+                (1.35, 0.149, 0.081),
+                (1.38, 0.101, 0.064),
+            ]
+        ],
+        24,
+        grain,
+    )
+    o.trim(dark, 0, 0.981, -0.24, 0.19, 0.122, 0.008, 28)
+
+    # Dipped flap with a raised turned edge, topstitched facing and wax seal.
+    rows = []
+    for y, w, depth, sag in [
+        (1.371, 0.149, 0.233, 0.018),
+        (1.344, 0.181, 0.333, 0.011),
+        (1.289, 0.183, 0.365, 0.018),
+        (1.238, 0.173, 0.381, 0.055),
+        (1.225, 0.16, 0.383, 0.061),
+    ]:
+        row = []
+        for i in range(-8, 9):
+            t = i / 8
+            row.append(
+                (
+                    w * t,
+                    y - sag * (1 - t * t),
+                    -depth + 0.071 * t * t + 0.005 * cos(8 * t),
+                )
+            )
+        if rows:
+            for j in range(16):
+                o.face(
+                    welt if len(rows) == 4 else russet,
+                    rows[-1][j],
+                    row[j],
+                    row[j + 1],
+                    rows[-1][j + 1],
+                )
+        rows.append(row)
+    o.thread(
+        dark,
+        [r[0] for r in rows[:-1]] + rows[-1] + [r[-1] for r in rows[-2::-1]],
+        0.006,
+        5,
+    )
+    o.ball(brass, 0, 1.228, -0.384, 0.042, 0.045, 0.01, 10)
+    o.ball(wine, 0, 1.228, -0.395, 0.031, 0.033, 0.007, 10)
+    o.thread(
+        canvas,
+        [(-0.021, 1.235, -0.402), (0.0, 1.218, -0.403), (0.021, 1.235, -0.402)],
+        0.004,
+        4,
+    )
+
+    # Outboard map cases have a folded lip and a tongue on the outward side.
+    for s in [-1, 1]:
+        x = s * 0.186
+        o.loft(
+            [dark, oak, hide, dark, russet, welt],
+            [
+                (x, h, -0.246, w, d)
+                for h, w, d in [
+                    (0.986, 0.026, 0.046),
+                    (1.003, 0.058, 0.072),
+                    (1.122, 0.06, 0.072),
+                    (1.154, 0.053, 0.068),
+                    (1.16, 0.066, 0.08),
+                    (1.21, 0.062, 0.077),
+                    (1.226, 0.044, 0.062),
+                ]
+            ],
+            12,
+        )
+        o.thread(
+            dark,
+            [(x, 1.225, -0.246), (s * 0.25, 1.201, -0.246), (s * 0.251, 1.113, -0.246)],
+            0.016,
+            6,
+        )
+        o.ball(brass, s * 0.267, 1.136, -0.246, 0.008, 0.011, 0.012, 6)
+        o.trim(welt, x, 1.014, -0.246, 0.058, 0.074, 0.005, 14)
+
+    # Rear pocket, narrower at the bottom and tucked behind the pair of belts.
+    o.loft(
+        [dark, oak, hide, russet, oak],
+        [
+            (0, h, -0.349, w, d)
+            for h, w, d in [
+                (0.961, 0.088, 0.011),
+                (0.984, 0.129, 0.043),
+                (1.069, 0.143, 0.052),
+                (1.112, 0.139, 0.047),
+                (1.12, 0.14, 0.056),
+                (1.153, 0.118, 0.04),
+            ]
+        ],
+        16,
+    )
+    for s in [-1, 1]:
+        o.thread(
+            canvas, [(s * 0.059, 1.092, -0.402), (-s * 0.054, 1.015, -0.401)], 0.005, 4
+        )
+        for h in [1.017, 1.09]:
+            o.ball(brass, s * 0.055, h, -0.401, 0.009, 0.009, 0.006, 6)
+
+    bedroll(o)
+    for s in [-1, 1]:
+        # Broad sling over the bedroll, with a peened brass frame and tongue.
+        path = [
+            (1.003, -0.374),
+            (1.118, -0.386),
+            (1.236, -0.364),
+            (1.322, -0.35),
+            (1.395, -0.341),
+            (1.466, -0.312),
+            (1.501, -0.253),
+            (1.49, -0.193),
+            (1.458, -0.149),
+            (1.477, -0.062),
+            (1.491, 0.052),
+            (1.292, 0.159),
+            (1.091, 0.158),
+        ]
+        x = s * 0.107
+        for (y, z), (h, d) in pairwise(path):
+            o.face(
+                dark,
+                (x - 0.019, y, z),
+                (x + 0.019, y, z),
+                (x + 0.019, h, d),
+                (x - 0.019, h, d),
+            )
+        for offset in [-0.018, 0.018]:
+            o.thread(oak, [(x + offset, y, z) for y, z in path], 0.004, 4)
+        o.thread(
+            brass,
+            [
+                (x + a, 1.186 + b, -0.383 + b * 0.18)
+                for a, b in [
+                    (-0.028, -0.028),
+                    (0.028, -0.028),
+                    (0.028, 0.028),
+                    (-0.028, 0.028),
+                    (-0.028, -0.028),
+                ]
+            ],
+            0.006,
+            5,
+        )
+        o.thread(brass, [(x, 1.215, -0.381), (x, 1.184, -0.389)], 0.005, 5)
+        o.ball(brass, x, 1.042, -0.385, 0.01, 0.011, 0.006, 6)
+
+
+def bedroll(o):
+    # Model the canvas end grain as a true winding on each end. Compressed
+    # under both bindings, the rolled fabric flares at its exposed edges.
+    stations = [
+        (-0.271, 0.068),
+        (-0.264, 0.079),
+        (-0.245, 0.087),
+        (-0.221, 0.084),
+        (-0.14, 0.09),
+        (-0.107, 0.078),
+        (-0.068, 0.087),
+        (0, 0.094),
+    ]
+    stations += [(-x, r) for x, r in reversed(stations[:-1])]
+
+    def roll(x, r, a):
+        fold = r * (1 + 0.043 * cos(6 * a + x * 4) + 0.023 * sin(a * 3 - x * 12))
+        return x, 1.411 + cos(a) * fold - 0.019 * x, -0.241 + sin(a) * fold
+
+    rows = []
+    for x, r in stations:
+        row = [roll(x, r, tau * i / 16) for i in range(16)]
+        if rows:
+            for i in range(16):
+                c = (
+                    "ab8858"
+                    if abs(x) in (0.245, 0.221)
+                    else "c9af7e"
+                    if i % 5
+                    else "dfc99c"
+                )
+                o.face(c, rows[-1][i - 1], rows[-1][i], row[i], row[i - 1])
+        rows.append(row)
+    for s, row in [(-1, rows[0]), (1, rows[-1])]:
+        o.face("a88761", *row)
+        spiral = []
+        for j in range(32):
+            a = j * tau / 12
+            spiral.append(roll(s * 0.274, 0.006 + 0.002 * j, a))
+        o.thread("d6bc85", spiral, 0.006, 5)
+
+
+def courier_sleeve(o):
+    # Bound sleeve cap with a pleated edge and a small guild rondel.
+    def shape(p, a, j):
+        x, y, z = p
+        return (
+            x + 0.005 * cos(6 * a) * sin(a),
+            y + 0.013 * cos(3 * a) - 0.019 * sin(a),
+            z + 0.005 * cos(6 * a) * cos(a),
+        )
+
+    o.loft(
+        [ink, copper, hide, russet, "764127"],
+        [
+            (x, y, 0, r, r)
+            for x, y, r in [
+                (0.013, -0.132, 0.102),
+                (0.013, -0.122, 0.109),
+                (0.013, -0.108, 0.108),
+                (0.011, -0.065, 0.111),
+                (0.002, -0.005, 0.108),
+                (-0.039, 0.043, 0.065),
+            ]
+        ],
+        18,
+        shape,
+    )
+    o.ball(ink, 0.124, -0.081, 0, 0.013, 0.042, 0.041, 9)
+    o.ball(brass, 0.135, -0.081, 0, 0.009, 0.034, 0.034, 9)
+    o.ball(wine, 0.142, -0.081, 0, 0.006, 0.025, 0.025, 8)
+    o.thread(
+        canvas,
+        [(0.149, -0.076, -0.016), (0.15, -0.091, 0), (0.149, -0.076, 0.016)],
+        0.0035,
+        4,
+    )
+    # Follow the same bias cut and puff as the cuff, even at the
+    # elbow, where a horizontal circle would float off the sleeve.
+    for j, (x, y, z, w) in [
+        (1, (0.041, -0.296, -0.015, 0.077)),
+        (3, (0.033, -0.238, -0.01, 0.073)),
+    ]:
+        seam = []
+        for i in range(23):
+            a = tau * i / 22
+            radius = w + 0.001 + 0.005 * cos(9 * a + 0.17 * j)
+            h = y + 0.008 * cos(a * 3 - 0.3 * j) - 0.012 * sin(a)
+            seam.append((x + radius * sin(a), h, z + radius * cos(a)))
+        o.thread(copper, seam, 0.005, 4)
 
 
 def coat(role):
@@ -172,23 +443,7 @@ def coat(role):
             o.thread(trim, [(-0.051, y, 0.176), (0.043, y + 0.018, 0.176)], 0.005, 5)
             o.ball(gold, 0.045, y + 0.018, 0.179, 0.009, 0.009, 0.008, 7)
         if role == "Courier":
-            box(o, (0, 1.182, -0.201), (0.189, 0.236, 0.111), hide)
-            box(o, (0, 1.306, -0.308), (0.195, 0.108, 0.029), russet)
-            for s in (-1, 1):
-                o.thread(
-                    hide,
-                    [
-                        (s * 0.139, 1.059, -0.336),
-                        (s * 0.134, 1.423, -0.316),
-                        (s * 0.131, 1.475, -0.145),
-                        (s * 0.142, 1.483, 0.055),
-                        (s * 0.135, 1.109, 0.145),
-                    ],
-                    0.022,
-                )
-            o.thread(
-                canvas, [(-0.265, 1.427, -0.228), (0.265, 1.427, -0.228)], 0.077, 12
-            )
+            rucksack(o)
     o.loft(
         [hide, sash, hide],
         [(0, y, 0, 0.212, 0.194) for y in [1.012, 1.025, 1.067, 1.079]],
@@ -239,6 +494,9 @@ def sleeve(role):
         o.ball(
             brass, 0.108 - 0.002 * i, -0.286 + 0.021 * i, -0.008, 0.008, 0.007, 0.007, 6
         )
+
+    if role == "Courier":
+        courier_sleeve(o)
 
 
 def headgear(role):
