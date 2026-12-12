@@ -111,7 +111,7 @@ func run() -> void:
 		var joints := {
 			"lockjaw": ["Snout", "Scull2", "Jaw", "CrestR", "ForeL"],
 			"tollkeeper": ["ClawL", "Escrow", "PincerR", "Stilt2L"],
-			"wolf": ["Jaw", "PinnaL", "PinnaR"],
+			"wolf": ["Jaw", "PinnaL", "PinnaR", "ForeLPad", "HindRPad"],
 			"boss": ["WingL", "HindwingL", "WingR", "HindwingR"],
 			"bat": ["WingL", "WingR", "PinnaL", "PinnaR"],
 			"goblin": ["Cowl", "HandR", "ElbowL", "ElbowR", "Chin"],
@@ -146,11 +146,30 @@ func run() -> void:
 				pivot.transform.is_finite() and not pivot.transform.is_equal_approx(tracks[pivot]),
 				shape + " rigid " + str(pivot.name)
 			)
+		foe.recoil = 1.
+		advance(foe, 4)
+		var collapse: bool = not (shape in ["lockjaw", "tollkeeper"])
+		for pivot in tracks:
+			tracks[pivot] = pivot.transform
 		foe.down = true
-		advance(foe, 76)
+		advance(foe, 30)
+		var bent := false
+		for pivot in tracks:
+			check(pivot.transform.is_finite(), shape + " invalid joint in collapse")
+			if not pivot.transform.is_equal_approx(tracks[pivot]):
+				bent = true
+		check(bent or not collapse, shape + " rigid collapse")
+		advance(foe, 46)
 		check(not foe.visible and foe.rig.transform.is_finite(), shape + " fall incomplete")
 		foe._creature.revive(foe.rig, foe._rest_scale)
 		check(is_equal_approx(mass, foe.rig.basis.determinant()), shape + " revive changed scale")
+		if collapse:
+			for pivot in tracks:
+				if pivot.name != &"Orbit":
+					check(
+						pivot.transform.is_equal_approx(tracks[pivot]),
+						shape + " retained collapsed " + str(pivot.name)
+					)
 		foe.free()
 	for id in HideKit.SENTINELS:
 		var shape := "goblin"

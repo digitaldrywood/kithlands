@@ -10,6 +10,9 @@ var _travel := Vector3.BACK
 var _parts := {}
 var _opening := 0.
 var _last_hit := 0.
+var _pads := {}
+var _plant := 0.
+var _loosened := {}
 
 
 func bind(body: Node3D) -> void:
@@ -27,6 +30,11 @@ func bind(body: Node3D) -> void:
 					if part.name in [&"Chin", &"ElbowL", &"ElbowR"]:
 						_parts[str(part.name)] = part
 		if _parts.has("Snout"):
+			for key in ["ForeL", "ForeR", "HindL", "HindR"]:
+				var joint: Node3D = _parts[key]
+				var pad := joint.get_node_or_null(key + "Pad") as Node3D
+				if pad:
+					_pads[joint] = pad
 			for part in _parts.Snout.get_children():
 				if part.name in [&"Jaw", &"PinnaL", &"PinnaR"]:
 					_parts[str(part.name)] = part
@@ -83,11 +91,22 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			_parts.PinnaR.rotation = Vector3(
 				-flatten, listen, -.17 * sin(phase * 3.7) + .16 * _opening
 			)
-			body.rotation.x = hit * .32 - _opening * .16
+			# Rotate around the chest instead of the point on the floor below.
+			var dip := hit * .38 - _opening * .19 - .27 * flinch
+			body.rotation.x = dip
+			body.position.z = -.74 * sin(dip)
+			body.position.y += .75 * (1. - cos(dip)) + .13 * flinch
 			body.rotation.z = sin(phase * 3.) * .081 - _travel.x * motion * .34
-			var tuck := -.23 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse))
-			_parts.WingL.rotation = Vector3(.14 * cos(pulse), tuck, -wing)
-			_parts.WingR.rotation = Vector3(.14 * cos(pulse), -tuck, wing)
+			var bank := .21 * flinch + .12 * motion * sin(phase * 3.6)
+			body.rotation.z += bank
+			body.position.x = .74 * sin(body.rotation.z)
+			var tuck := -.34 * hit - .13 * _opening - .12 * motion - .17 * maxf(0., cos(pulse))
+			_parts.WingL.rotation = Vector3(
+				.14 * cos(pulse), tuck, -wing + .6 * bank - .34 * flinch
+			)
+			_parts.WingR.rotation = Vector3(
+				.14 * cos(pulse), -tuck, wing + .6 * bank - .13 * flinch
+			)
 		"slime":
 			# One compress-launch-land cycle per push. The fronds lag the
 			# body and both mouthparts spread before the forward snap.
@@ -99,14 +118,15 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				+ sin(phase * 4.) * .062
 				+ hit * .23
 				+ bounce * .17
+				- flinch * .38
 				- landing * .23
 				- _opening * .14
 			)
 			var width := 1. / sqrt(stretch)
 			rig.scale = actor._rest_scale * Vector3(width, stretch, width)
-			rig.rotation.x += .067 * gait
+			rig.rotation.x = .067 * gait - .061 * flinch
 			_parts.Fronds.rotation = Vector3(
-				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening,
+				.13 * sin(phase * 4.2) - .25 * gait + .37 * hit - .19 * _opening - .45 * flinch,
 				.08 * sin(phase * 2),
 				.13 * sin(phase * 3.14)
 			)
@@ -119,17 +139,28 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			var wolf := kind == "wolf"
 			var size: float = actor._rest_scale.y
 			var rise := motion * (.008 + .033 * _running) * sin(angle * 2. - .81)
+			# Front feet step into a lunge, hind feet hold a longer brace.
+			# Recoil folds the legs before the weight returns to centre.
+			rig.rotation.x = 0.
+			rise -= (.106 if wolf else .094) * flinch
 			rig.position.y = rise * size
+			rig.position.z = size * ((.28 if wolf else .19) * hit - .157 * flinch)
+			_plant = rig.position.z / size
 			body.rotation.y = .048 * gait - .16 * hit
 			if wolf:
 				var hind := cos(angle - .46) * motion
-				if actor.actor_id == "vault_yew":
-					_parts.Snout.rotation.z = .066 * gait + .093 * hit
-				if actor.actor_id == "vault_dawn":
-					body.rotation.z = .083 * gait
 				var coil := _opening * (1. - hit)
 				body.rotation.x = .043 * motion * sin(angle * 2. + .4) - .106 * hit + .087 * coil
-				rig.position.z -= .144 * coil
+				rig.position.z -= .094 * size * coil
+				_plant -= .094 * coil
+				body.rotation.z = (
+					.105 * flinch + (.083 if actor.actor_id == "vault_dawn" else .036) * gait
+				)
+				_parts.Snout.rotation.z = (
+					-.22 * flinch
+					+ (.066 * gait + .093 * hit if actor.actor_id == "vault_yew" else 0.)
+				)
+				body.rotation.x -= .094 * flinch
 				rig.position.y -= .052 * coil * size
 				rise -= .052 * coil
 				_parts.Brush.rotation.x = .15 * cos(phase * 3.7) + .17 * hind + .18 * hit
@@ -165,23 +196,25 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				if actor.actor_id == "vault_elm":
 					brace = .123 + .074 * sin(phase * 2.)
 				body.rotation.x = .091 * motion + .21 * hit - .13 * flinch - .12 * _opening + brace
-				body.rotation.y += .24 * _opening - .11 * hit
+				body.rotation.y += .36 * _opening - .19 * hit - .24 * flinch
 				_parts.Cowl.rotation = Vector3(
 					.035 * sin(phase * 3.) - .14 * hit + .17 * flinch - brace,
 					glance * (1. - motion) + .2 * hit - .07 * gait,
-					-.065 * gait
+					-.065 * gait + .28 * flinch
 				)
 				_parts.HandR.rotation.y = .49 * _opening - .26 * hit
 				_parts.HandL.rotation.y = -.26 * _opening + .12 * hit
 				body.rotation.z = .084 * gait + .042 * sin(phase * 2.3) + .116 * hit
-				_parts.HandL.rotation.z = -.17 - .24 * hit
+				_parts.HandL.rotation.z = -.17 - .24 * hit - .43 * flinch
 				_parts.HandR.rotation.z = .17 + .32 * hit
 				_parts.HandL.rotation.x = .5 * gait - hit
 				# The fist winds back toward the shoulder, then straightens
 				# through contact while the free arm counterbalances.
 				var pump := sin(angle - .33) * motion
 				_parts.HandR.rotation.x = -.48 * gait - hit * 1.29 + .34 * _opening
-				_parts.ElbowR.rotation.x = -.23 + .18 * pump - .68 * _opening + .38 * hit
+				_parts.ElbowR.rotation.x = (
+					-.23 - .52 * flinch + .18 * pump - .68 * _opening + .38 * hit
+				)
 				_parts.ElbowL.rotation.x = -.18 - .19 * pump - .37 * _opening + .24 * hit
 				_parts.Chin.rotation.x = (
 					.062 + .045 * sin(phase * 3.4) + .34 * _opening + .12 * flinch
@@ -190,7 +223,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			_paw(_parts.ForeL, 0., reach, contact, rise, motion, length)
 			_paw(_parts.ForeR, .5, reach, contact, rise, motion, length)
 		"archivist":
-			rig.position.y = .18 + .13 * sin(phase * 2) - hit * .17
+			rig.position.y = .18 + .13 * sin(phase * 2) - hit * .17 + flinch * .23
 			body.rotation.x = .08 * hit + .033 * sin(phase * 1.47)
 			body.rotation.z = .045 * cos(phase * 1.47)
 			_parts.Orbit.rotation.y = phase * .85 + hit + effort * .38 * sin(phase * 4.)
@@ -201,6 +234,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 					.29 * sin(phase * 3. + a * 2.)
 					+ .12 * cos(phase * 4. + a)
 					+ (.62 + .17 * sin(a)) * hit
+					+ .5 * flinch * cos(a)
 					- _opening * (.18 + effort * .15)
 				)
 				# Keep the forward pair below the open codex. The arm beside
@@ -216,7 +250,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 				pivot.basis = Basis(Vector3.UP, spread) * Basis(Vector3(-sin(a), 0, cos(a)), lift)
 		"boss":
 			# Hold a low hover, banking into a thrust after drawing back.
-			rig.position.y = .153 * sin(phase * 2.8) - .2 * hit + .049 * cos(phase * 8.)
+			rig.position.y = .19 + .112 * sin(phase * 2.8) - .17 * hit + .049 * cos(phase * 8.)
 			rig.position.z -= .23 * _opening
 			body.rotation.z = .069 * sin(phase * 2.8) - .126 * _travel.x * motion
 			body.rotation.y = .087 * cos(phase * 2.3) * (1. - motion) - .12 * _opening
@@ -226,7 +260,7 @@ func advance(actor: Node3D, displacement: Vector3, dt: float, hit: float, flinch
 			_parts.WingL.rotation = Vector3(0, sweep, -lift)
 			_parts.WingR.rotation = Vector3(0, -sweep, lift)
 			# Lower fans trail each stroke with more flex while enraged.
-			var drag := .22 * cos(phase * 8.) + _opening * .31
+			var drag := .38 * flinch + .22 * cos(phase * 8.) + _opening * .31
 			var curl := .16 * sin(phase * 8. - .45) - .27 * hit + effort * .09
 			_parts.HindwingL.rotation = Vector3(curl, sweep - drag, -lift - curl)
 			_parts.HindwingR.rotation = Vector3(curl, -sweep + drag, lift + curl)
@@ -245,14 +279,50 @@ func _paw(
 	var swing := clampf((t - contact) / (1. - contact), 0., 1.)
 	var travel := (.5 - minf(t / contact, 1.) + smoothstep(0., 1., swing)) * reach * motion
 	var lift := sin(PI * swing) * sin(PI * swing) * motion * (.062 + .066 * _running)
-	var goal := Vector3(_travel.x * travel, -height - rise + lift, _travel.z * travel)
+	var pad: Node3D = _pads.get(part)
+	var anchor := pad.position if pad else Vector3.DOWN * height
+	var back := part.position.z < 0. and pad != null
+	var brace := _plant * (1. if back or not pad else .29)
+	if pad:
+		lift += .06 * sin(PI * clampf(_plant / .28, 0., 1.)) if not back else 0.
+	elif part == _parts.ForeL:
+		lift += .068 * sin(PI * clampf(_plant / .19, 0., 1.))
+		brace *= .16
+	else:
+		# Let the rear boot roll onto its toe as the heel lifts.
+		lift += .094 * maxf(0., _plant / .19)
+	var goal := anchor + Vector3(_travel.x * travel, -rise + lift, _travel.z * travel - brace)
 	var body := part.get_parent() as Node3D
 	var local := body.basis.inverse() * (goal + part.position) - part.position
-	part.quaternion = Quaternion(Vector3.DOWN, local.normalized())
-	part.scale.y = clampf(local.length() / height, .79, 1.15)
+	part.scale.y = clampf(local.length() / anchor.length(), .79, 1.15)
+	part.quaternion = Quaternion((anchor * part.scale).normalized(), local.normalized())
+	if pad:
+		# Keep all four toes level through stance, then curl them off the ground.
+		var roll := .66 * sin(TAU * swing) * motion * sin(PI * swing)
+		pad.quaternion = (
+			(body.quaternion * part.quaternion).inverse() * Quaternion(Vector3.RIGHT, roll)
+		)
+
+
+# Blend from the exact pose at defeat. Each joint follows its own delay
+# so the impact wave travels from load-bearing limbs to loose extremities.
+func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
+	if not _loosened.has(joint):
+		_loosened[joint] = joint.transform
+	var old: Transform3D = _loosened[joint]
+	joint.quaternion = old.basis.get_rotation_quaternion().slerp(
+		Quaternion.from_euler(rest), amount
+	)
+	joint.scale = old.basis.get_scale().lerp(Vector3.ONE, amount)
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	for joint in _loosened:
+		joint.transform = _loosened[joint]
+	_loosened.clear()
+	_opening = 0.
+	_last_hit = 0.
+	_running = 0.
 	_fall = 0.
 	rig.transform = Transform3D(Basis.from_scale(size), Vector3.ZERO)
 
@@ -268,6 +338,11 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var size: Vector3 = actor._rest_scale
 	var end := Vector3.ZERO
 	var lift := .0
+	var trail := smoothstep(.21, .61, _fall)
+	var buckle := smoothstep(.015, .43, _fall)
+	var bounce := sin(PI * smoothstep(.51, .68, _fall))
+	var final_z := -.22
+	var body: Node3D = actor.body
 	match actor.kind:
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
@@ -275,25 +350,68 @@ func fall(actor: Node3D, dt: float) -> bool:
 			lift = .44 if croc else 1.43
 			_guardian.fall(croc, impact)
 		"wolf":
-			end = Vector3(.025, 0, 1.43)
-			lift = .26
+			end = Vector3(.025, 0, 1.61)
+			lift = .355
+			_slump(body, Vector3(.1, .04, 0), buckle)
+			_slump(_parts.ForeL, Vector3(.96, 0, .14), buckle)
+			_slump(_parts.ForeR, Vector3(-.52, .2, .18), trail)
+			_slump(_parts.HindL, Vector3(-.44, 0, .09), buckle)
+			_slump(_parts.HindR, Vector3(-.12, 0, .22), trail)
+			_slump(_parts.Brush, Vector3(-.17, -.05, 0.), trail)
+			_slump(_parts.Snout, Vector3(.31, -.18, .13), trail)
+			_slump(_parts.Jaw, Vector3(.042, 0, 0), trail)
+			for pad in _pads.values():
+				_slump(pad, Vector3(.31, 0, 0), buckle)
 		"goblin":
-			end = Vector3(-1.43, 0, .16)
-			lift = .17
+			end = Vector3(-1.57, 0, .09)
+			lift = .322
+			final_z = .16
+			_slump(body, Vector3(-.112, 0., 0.), buckle)
+			_slump(_parts.ForeL, Vector3(.56, 0, -.31), buckle)
+			_slump(_parts.ForeR, Vector3(.29, 0, .19), impact)
+			_slump(_parts.HandL, Vector3(-.07, 0., -.61), trail)
+			_slump(_parts.HandR, Vector3(.01, 0., .89), trail)
+			_slump(_parts.ElbowL, Vector3(-.38, 0, 0), impact)
+			_slump(_parts.ElbowR, Vector3(-.17, 0, 0), trail)
+			_slump(_parts.Cowl, Vector3(-.16, .31, 0.), trail)
 		"slime":
-			size *= Vector3(1.29, .13, 1.29)
+			size *= Vector3(1.34 - .16 * bounce, .15 + .13 * bounce, 1.34 - .16 * bounce)
+			_slump(_parts.Fronds, Vector3(1.21, .2, 0.), trail)
 		"bat":
-			end = Vector3(.9, .41, 1.03)
-			lift = -.47
+			end = Vector3(1.53, -.21, .02)
+			final_z = -.85
+			lift = .212
+			_slump(body, Vector3.ZERO, buckle)
+			body.position = _loosened[body].origin.lerp(Vector3.ZERO, buckle)
+			_slump(_parts.WingL, Vector3(.15, .21, .62), buckle)
+			_slump(_parts.WingR, Vector3(.16, -.12, -.22), trail)
+			_slump(_parts.PinnaL, Vector3(-.41, 0, .05), impact)
+			_slump(_parts.PinnaR, Vector3(-.61, 0, -.12), impact)
 		"boss":
-			end = Vector3(.22, -.32, .61)
-			lift = -.51
+			end = Vector3(.06, -.32, .02)
+			lift = -.41
+			_slump(body, Vector3.ZERO, buckle)
+			_slump(_parts.WingL, Vector3(.12, .81, .44), buckle)
+			_slump(_parts.WingR, Vector3(.26, -.47, -.47), trail)
+			_slump(_parts.HindwingL, Vector3(.08, .55, -.46), impact)
+			_slump(_parts.HindwingR, Vector3(.08, -.43, .39), trail)
 		"archivist":
 			end = Vector3(.04, 1.46, -.11)
-			lift = -.65
+			lift = -.593
+			_slump(body, Vector3.ZERO, buckle)
 			_parts.Orbit.rotation.y += dt * 3.1 * (1. - impact)
-	var final := Vector3(0, lift * size.y, -.22 * size.z)
-	rig.position = _start.origin.lerp(final, impact) + Vector3.UP * (.076 * arc - .32 * settle)
+			for i in 8:
+				var a := TAU * (i + .5) / 8
+				var curl := .62 if i not in [1, 2] else .5
+				_slump(
+					_parts["Arm%d" % i],
+					Vector3(-sin(a) * curl, .1, cos(a) * curl),
+					trail if i % 2 else buckle
+				)
+	var final := Vector3(0, lift * size.y, final_z * size.z)
+	rig.position = (
+		_start.origin.lerp(final, impact) + Vector3.UP * (.076 * arc + .031 * bounce - .32 * settle)
+	)
 	rig.quaternion = _start.basis.get_rotation_quaternion().slerp(
 		Quaternion.from_euler(end), impact
 	)

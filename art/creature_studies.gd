@@ -42,6 +42,13 @@ func run() -> void:
 		lamp.light_color = [Color("fff2d6"), Color("ffd798"), Color("accfde")][i]
 		lamp.light_energy = [1.35, 1.08, .43][i]
 		lamp.shadow_enabled = i == 0
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.mesh = PlaneMesh.new()
+	floor_mesh.mesh.size = Vector2(20., 20.)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("51585c")
+	floor_mesh.material_override = stone
+	stage.add_child(floor_mesh)
 	for kind in SIZE:
 		var actor := ACTOR.new()
 		stage.add_child(actor)
@@ -51,26 +58,44 @@ func run() -> void:
 		actor.set_process(false)
 		actor.rotation.y = 0
 		actor.phase = 1.03
-		for pose in ["idle", "run", "hit", "field"]:
+		for pose in ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed"]:
 			actor.motion = 1. if pose == "run" else 0.
-			for i in 12:
+			var falling: bool = pose in ["fall", "landed"]
+			var frames := 12
+			if falling:
+				frames = 18 if kind in ["boss", "archivist"] else 14
+			for i in frames:
+				if falling:
+					actor._creature.fall(actor, .016)
+					continue
 				actor.phase += .016
 				actor._creature.advance(
 					actor,
 					Vector3.BACK * .054 * actor.motion,
 					.016,
-					float(i) / 11 if pose == "hit" else 0.,
-					0.
+					(
+						float(i) / 11 * (1. if pose == "hit" else .45)
+						if pose in ["hit", "brace"]
+						else 0.
+					),
+					float(i) / 18 if pose == "recoil" else 0.
 				)
 			lens.size = SIZE[kind][0] if pose != "field" else 6.5
 			var point := Vector3.UP * float(SIZE[kind][1])
+			if falling:
+				lens.size *= 1.32
+				point *= .57
 			lens.position = (
 				point
 				+ {
 					"idle": Vector3(2.4, 1.4, 5),
 					"run": Vector3(6, 1.6, 1),
 					"hit": Vector3(-2, 1.7, 6),
-					"field": Vector3(-2.8, 6., 3.6)
+					"field": Vector3(-2.8, 6., 3.6),
+					"brace": Vector3(-2, 1.7, 6),
+					"recoil": Vector3(-2, 1.7, 6),
+					"fall": Vector3(5, 1.6, 2),
+					"landed": Vector3(5, 1.6, 2)
 				}[pose]
 			)
 			lens.look_at(point)
@@ -81,4 +106,29 @@ func run() -> void:
 			)
 			assert(status == OK)
 		actor.free()
+	await wildlife(out)
 	quit()
+
+
+func wildlife(out: String) -> void:
+	var hedgerow := preload("res://hedgerow.gd").new()
+	stage.add_child(hedgerow)
+	for species in ["Hare", "Fox", "Newt", "Crab"]:
+		hedgerow.populate("alden", Vector2(0., -2.77), species)
+		var animal: Dictionary = hedgerow.trails.back()
+		animal.root.show()
+		animal.pace = 1.
+		for i in 6:
+			animal.gait = TAU * i / 6.
+			hedgerow._pose(animal, .65 + i / 12., i < 5, .12)
+			lens.size = 1.86 if species == "Fox" else 1.29
+			var point := Vector3.UP * (.48 if species in ["Hare", "Fox"] else .22)
+			lens.position = point + Vector3(5., 1.7, 3.)
+			lens.look_at(point)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var status := stage.get_texture().get_image().save_png(
+				out.path_join(species + "-%d.png" % i)
+			)
+			assert(status == OK)
+		animal.root.hide()

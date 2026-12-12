@@ -60,7 +60,8 @@ func populate(id: String, plaza: Vector2, species := "") -> void:
 			"goal": 1.,
 			"wait": fmod(seed, 2.),
 			"alert": 0.,
-			"gait": seed
+			"gait": seed,
+			"pace": 0.
 		}
 	)
 
@@ -104,7 +105,12 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		if moving and is_equal_approx(u, animal.goal):
 			animal.wait = (1.48 if active else 2.55) + sin(t)
 		root.position = animal.home + Vector3(u * animal.span, 0., .36 * sin(u * PI))
-		animal.gait += absf(u - old) * TAU
+		# A complete step covers a fixed path distance, even at a sprint.
+		var stride_length: float = {"Hare": .64, "Crab": .41, "Fox": .81, "Newt": .39}[
+			animal.species
+		]
+		var path := Vector2((u - old) * animal.span, .36 * (sin(u * PI) - sin(old * PI)))
+		animal.gait = fposmod(animal.gait + path.length() * TAU / stride_length, TAU)
 		var yaw := 0.
 		if animal.species == "Crab":
 			yaw = .42 * sin(t * .47)
@@ -116,12 +122,15 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 
 func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 	var body: Node3D = a.body
-	var stride := sin(a.gait * 2.) if moving else 0.
+	var pace := move_toward(float(a.pace), 1. if moving else 0., dt * 8.)
+	a.pace = pace
+	var stride := sin(a.gait) * pace
+	var recovery := cos(a.gait) * pace
 	var twitch := sin(t * 2.1)
 	match a.species:
 		"Fox":
 			var digging := smoothstep(.14, .71, twitch) if not moving and a.alert <= 0. else 0.
-			body.position.y = .396 + .023 * absf(stride) - .036 * digging
+			body.position.y = .396 - .017 * absf(stride) - .036 * digging
 			body.rotation.x = .03 * stride + .22 * digging
 			var muzzle: Node3D = body.get_node("FoxHead")
 			muzzle.rotation.x = .79 * digging + .07 * sin(t * 12.) - .19 * minf(1., a.alert)
@@ -135,24 +144,34 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 					parity * (.06 + .4 * maxf(0., sin(t * 3.1 + parity)) ** 9)
 				)
 				body.get_node("FoxFront" + side).rotation.x = (
-					parity * (.52 * stride + .34 * digging * sin(t * 11.))
+					parity * (.34 * stride + .34 * digging * sin(t * 11.))
 				)
-				body.get_node("FoxHind" + side).rotation.x = -.48 * stride * parity - .19 * digging
+				var front: Node3D = body.get_node("FoxFront" + side)
+				var hind: Node3D = body.get_node("FoxHind" + side)
+				hind.rotation.x = -.35 * stride * parity - .19 * digging
+				front.scale.y = 1. - .169 * maxf(0., -parity * recovery) - .15 * digging
+				hind.scale.y = 1. - .173 * maxf(0., parity * recovery)
 		"Hare":
-			var leap := maxf(0., sin(a.gait * 2.)) if moving else 0.
-			body.position.y = lerpf(body.position.y, .22 + leap * .217, 1. - exp(-dt * 23.))
-			body.rotation.x = .18 * stride
+			# Hind feet push first and fold underneath before the forefeet catch.
+			var leap := maxf(0., stride)
+			var gather := maxf(0., -stride)
+			body.position.y = .22 + leap * .217 - gather * .024
+			body.rotation.x = -.43 * recovery * leap + .06 * gather
 			var head: Node3D = body.get_node("HareHead")
 			head.rotation.x = (
 				.11 if moving else .67 * smoothstep(-.32, .66, twitch) + .051 * sin(t * 21.)
 			)
 			head.rotation.y = .24 * sin(t * 1.3) if not moving else 0.
 			for side in SIDES:
-				body.get_node("HareFront" + side).rotation.x = -leap * .73
-				body.get_node("HareBack" + side).rotation.x = leap * .61
+				body.get_node("HareFront" + side).rotation.x = (
+					leap * (recovery - .14) + .14 * gather
+				)
+				body.get_node("HareBack" + side).rotation.x = leap * (recovery + .35) - .27 * gather
 				var ear: Node3D = head.get_node("Ear" + side)
 				ear.rotation.x = (
-					-.76 * leap - .23 * maxf(0., sin(t * 6. + (1.3 if side == "L" else 0.))) ** 5
+					-.81 * leap
+					- .18 * recovery
+					- .23 * maxf(0., sin(t * 6. + (1.3 if side == "L" else 0.))) ** 5
 				)
 		"Crab":
 			body.rotation.y = .051 * stride
@@ -162,14 +181,21 @@ func _pose(a: Dictionary, t: float, moving: bool, dt: float) -> void:
 					var lift := maxf(0., sign_x * stride * (1. if i else -1.))
 					var leg: Node3D = body.get_node("Crab" + side + str(i))
 					leg.rotation.z = -sign_x * lift * .27
-					leg.rotation.y = .16 * stride * (1. if i else -1.)
+					leg.rotation.y = .24 * recovery * (1. if i else -1.)
 				body.get_node("Pinch" + side).rotation.x = -.33 - .26 * sin(t * 2.4 + sign_x)
 		"Newt":
 			body.rotation.y = .14 * stride
 			body.get_node("NewtHead").rotation.y = -.26 * stride + .16 * twitch
 			body.get_node("NewtTail").rotation.y = -.36 * stride + .28 * sin(t * 3.1)
 			for side in SIDES:
-				var turn := stride * (.47 if side == "L" else -.47)
+				var turn := stride * .47
+				var parity := -1. if side == "L" else 1.
+				body.get_node("NewtFore" + side).rotation.z = (
+					parity * .24 * maxf(0., parity * recovery)
+				)
+				body.get_node("NewtRear" + side).rotation.z = (
+					parity * .24 * maxf(0., -parity * recovery)
+				)
 				body.get_node("NewtFore" + side).rotation.y = turn
 				body.get_node("NewtRear" + side).rotation.y = -turn
 

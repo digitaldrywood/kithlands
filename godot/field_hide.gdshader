@@ -21,7 +21,7 @@ void vertex(){
 	if (wing) {
 		float lift = normalize(MODEL_MATRIX[0].xyz).y;
 		float reach = max(0., abs(p.x)-.39);
-		float bend = -sign(p.x)*lift*reach*1.17;
+		float bend = -lift*reach*1.37;
 		float cs=cos(bend), sn=sin(bend);
 		vec2 wrist=vec2(sign(p.x)*.39,.35);
 		mat2 hinge=mat2(vec2(cs,sn),vec2(-sn,cs));

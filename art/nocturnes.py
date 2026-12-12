@@ -477,12 +477,26 @@ def wolf():
                     blend(coal, blue, rng.uniform(0.15, 0.51)),
                 )
             paw_z = z + rows[-1][1] + 0.042
-            leg.oval(coal, (x, 0.076, paw_z), 0.102, 0.069, 0.116)
+            # Hinge at the carpal pad, above the metacarpals. Roll the
+            # toes independently of shin pitch at toe-off and paw strike.
+            ankle = Piece(leg.name + "Pad", (x, 0.094, paw_z - 0.042), leg)
+            ankle.oval(coal, (x, 0.096, paw_z - 0.036), 0.066, 0.061, 0.07, 9)
+            ankle.oval("291f28", (x, 0.022, paw_z), 0.071, 0.022, 0.063, 8)
+            if not rear:
+                ankle.line(
+                    "77675c",
+                    (x - s * 0.045, 0.12, paw_z - 0.04),
+                    (x - s * 0.071, 0.09, paw_z - 0.021),
+                    0.014,
+                    0.001,
+                    6,
+                )
+            ankle.oval(coal, (x, 0.076, paw_z), 0.102, 0.069, 0.116)
             for i in range(4):
                 offset = (i - 1.5) * 0.051
                 toe = paw_z + 0.089 - abs(offset) * 0.35
-                leg.oval(indigo, (x + offset, 0.046, toe), 0.034, 0.044, 0.061, 8)
-                leg.line(
+                ankle.oval(indigo, (x + offset, 0.046, toe), 0.034, 0.044, 0.061, 8)
+                ankle.line(
                     "6b605a",
                     (x + offset, 0.05, toe + 0.042),
                     (x + offset, 0.017, toe + 0.092),
