@@ -100,6 +100,9 @@ if [[ "$mode" != mac ]]; then
     python3 scripts/expedition_heroes.py "$out" shared/field_origins.json
   fi
   cp scripts/expedition.html "$out/game/expedition.html"
+  if [[ -n "${FIELD_PROFILE:-}" ]]; then
+    sed -i '' 's@<head>@<head><meta name="kithlands-run" content="profile">@' "$out/game/expedition.html"
+  fi
   cp godot/type/OFL.txt "$out/web/Cinzel-OFL.txt"
   cp godot/icons/compass.svg "$out/web/compass.svg"
   cp art/web/kingfisher.webp "$out/web/kingfisher.webp"

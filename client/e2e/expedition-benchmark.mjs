@@ -7,6 +7,20 @@ import { fileURLToPath } from "node:url";
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Usage: node client/e2e/expedition-benchmark.mjs PORT");
+// Check the static shell before any game code can start ticking a save.
+// A failed bind can otherwise leave a player's preview on the expected port.
+const origin = "http://127.0.0.1:" + port;
+const shell = await fetch(origin, {
+  redirect: "error",
+  signal: AbortSignal.timeout(5000),
+});
+if (
+  !shell.ok ||
+  !(await shell.text()).includes(
+    '<meta name="kithlands-run" content="profile">',
+  )
+)
+  throw Error("Expected an isolated FIELD_PROFILE=1 export on port " + port);
 const root = fileURLToPath(new URL("../tmp/", import.meta.url));
 await mkdir(root, { recursive: true });
 const dir = await mkdtemp(join(root, "expedition-benchmark-"));
@@ -107,7 +121,7 @@ async function capture(dir) {
           .catch((err) => errors.push(err.message)),
       );
     });
-    await page.goto("http://127.0.0.1:" + port + "/?benchmark=1");
+    await page.goto(origin + "/?benchmark=1");
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout: 120000,

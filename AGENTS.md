@@ -102,7 +102,10 @@ This repo is set up for parallel workers.
 - Secrets and local overrides belong in `.envrc.local`, never committed files.
 - Browser automation must use worktree-local state under `client/tmp/` instead
   of shared global Chrome or Playwright profiles.
-
+- Start isolated Expedition test servers with a disposable save and
+  `-port 0 -report-port`. Read the bound port from that process before
+  navigation. Abort on startup failure. Loading a live player URL can advance
+  a fight even when no buttons are pressed.
 - Reuse the active checkout for sequential tasks. After each parallel task,
   preserve its commits and evidence, then remove its own clean, unused scratch
   worktree with `git worktree remove`. Never force removal or discard local work.
