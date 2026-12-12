@@ -822,6 +822,8 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 	var styles: Array = BIOMES[id]
 	var rect: Rect2 = room.rect
 	var plaza := rect.get_center()
+	if room.key == "refuge":
+		preload("res://settlement_architecture.gd").build(self, id, plaza)
 	var village: bool = room.key in ["refuge", "summit"]
 	if village:
 		place(id + "Court", plaza.x, plaza.y, 1, 0)
@@ -981,6 +983,10 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		var kind: String = "Flag2" if id in ["sol", "vara", "brin"] else "Paving"
 		for i in range(-2, 3):
 			for j in range(-2, 3):
+				# The clock court has chamfered corners. The west nave of
+				# Sol instead meets its bridge with three rows of stone.
+				if room.key == "refuge" and id == "vara" and absi(i) + absi(j) == 4:
+					continue
 				place(
 					kind,
 					plaza.x + i * (2.28 if kind == "Paving" else 1.0),

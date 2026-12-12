@@ -132,3 +132,54 @@ local integrity checks from Developer ID and notarization. The temporary
 Godot path was identified but the original alert's cause was not established.
 The isolated bundle checks preserve macOS protections. Distribution signing
 and real-device validation remain open.
+
+## Follow-up on the nine arrivals
+
+The subsequent settlement pass adds one static surface per active refuge.
+It uses the existing shared Rock material, including foreground cutaway.
+The market additions stay local to the zero-height refuge. The summit
+keeps the original court. Regional architecture now includes a fluted
+nacre vault, a heated drying kiln, bakery awning, suspended ore hoist,
+garden trellis, falcon kite and paired willow branches. Vara's chamfered
+clock court and long ice needles contrast with Sol's westbound limestone
+procession and incomplete arcade. The changes preserve the underlying room
+graph, objectives and navigable boundaries. Shared building kits remain.
+
+After importing a staging project, run the geometry checks from the root.
+
+```sh
+godot --headless --audio-driver Dummy --path client/tmp/expedition-19662/game \
+  --script "$PWD/scripts/field_settlement_test.gd"
+```
+
+The nine meshes peaked at 2,014 triangles each. The test checks finite
+vertices, normalized normals, one material and clear central aisles above
+the floor. A temporary three-triangle limit exited 1 as intended. The
+native tour used an isolated QA party and port, Metal, 1280 × 720,
+`FIELD_SHORT=1`, `FIELD_ORIGINS=fenn,rook,sol,vara,alden,mira,kest,oren,brin`
+and a temporary HUD-off shot after arrival. The post-change run also used
+`FIELD_VISTA=1`. Inspected the nine arrival pairs and lower angles under
+`client/tmp/{archprev-1797099027370,market2-1797099292892}-<id>-clear.png`
+and `market2-1797099292892-<id>-vista.png`. These Metal captures precede
+the new rock projection.
+
+Chrome/Metal ANGLE checks include the new blended rock projection, added
+in `3541a4b4` after the initial projection audit above. The normal matrix
+now handles nonuniform transforms. The Rock material blends three weighted
+samples. Market meshes and other props assigned Rock also pay this cost.
+Inspected Fenn and Rook HUD and clean screenshots in both folders below.
+
+* `client/tmp/expedition-benchmark-khLigV` used the standard benchmark
+  and `FIELD_RETURNING=1 FIELD_SHADER_TIMING=1 node client/e2e/expedition-benchmark.mjs 19664`.
+  Both reports have empty error arrays. Fresh and repeat phase timings were
+  10624/4371/1365 and 8904/4254/1178 ms respectively, with 261 and 260
+  link status queries. Host load varied. No performance attribution to rock
+  blending or the new geometry is possible from this pass.
+* `client/tmp/expedition-benchmark-0NlCmR` used
+  `node client/e2e/expedition-benchmark.mjs 19665` with a temporary change
+  to the staged profile only. The camera subject moved by (−25, 0) for
+  Fenn and (−26, −23) for Rook relative to the standard landscape centers,
+  matching native refuge positions. Both show the new canopy and kiln.
+  The browser retained the benchmark hero rather than the native party.
+  HUD-on windows measured 90 and 109.3 fps respectively. They contain no
+  combat. These runs test appearance and do not establish sustained rates.
