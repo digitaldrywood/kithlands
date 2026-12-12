@@ -291,6 +291,80 @@ class Part(kit.Part):
                 radii_out.append(radii[j] * (1 - t) + radii[j + 1] * t)
         self.thread(col, pts + [points[-1]], radii_out + [radii[-1]], n)
 
+    def feather(self, a, b, width, color, vein, normal, camber):
+        """Asymmetric pennaceous vane with a curved rachis and parted barbs."""
+        along = (b - a).normalized()
+        lateral = along.cross(normal).normalized()
+        if lateral.length < 0.5:
+            lateral = along.orthogonal().normalized()
+        outward = lateral.cross(along)
+        phase = b.x * 113 + b.y * 73 + b.z * 36
+        lean = 0.15 * sin(phase)
+        long = (b - a).length > 0.20
+        segments = 15 if long else 10
+        spine, radii = [], []
+        last = []
+        previous = None
+        for i in range(segments + 1):
+            t = i / segments
+            # Smoothstep camber keeps the crown gently bent at the tip.
+            rise = sin(pi * t) * camber * (1.14 - 0.28 * t)
+            p = a.lerp(b, t) + outward * rise
+            p += lateral * (width * 0.36 * sin(pi * t) * sin(phase + 2.7 * t))
+            r = (
+                width
+                * (0.021 + sin(pi * t) ** 0.62)
+                * (0.82 + 0.14 * sin(phase + 3 * t))
+            )
+            row = [p]
+            tones = [1.0]
+            for s in (-1, 1):
+                cut = (i == segments - 3 or i == segments - 6) and s * (
+                    sin(phase + i)
+                ) > 0
+                spread = r * (1.0 + s * lean) * (0.55 if cut else 1.0)
+                lift = outward * (s * 0.18 * sin(phase + 2 * t) - 0.27) * spread
+                offset = lateral * (s * spread) + along * (spread * 0.67) + lift
+                edge = p + offset
+                tone = (0.62 + 0.56 * t) * (0.88 + 0.15 * sin(phase + i * 2.3 + s))
+                if long:
+                    # Split barbs stop short of the shaft.
+                    inner = p + offset * 0.48 + outward * r * 0.064
+                    if s < 0:
+                        row.insert(0, inner)
+                        tones.insert(0, tone)
+                    else:
+                        row.append(inner)
+                        tones.append(tone)
+                if s < 0:
+                    row.insert(0, edge)
+                    tones.insert(0, tone * 1.27)
+                else:
+                    row.append(edge)
+                    tones.append(tone * 1.19)
+            if previous:
+                for j in range(len(row) - 1):
+                    start = len(self.vertices)
+                    self.face(color, previous[j], previous[j + 1], row[j + 1], row[j])
+                    for n, value in zip(
+                        self.faces[-1], [last[j], last[j + 1], tones[j + 1], tones[j]]
+                    ):
+                        if n < start:
+                            continue
+                        red, green, blue, alpha = self.colors[n]
+                        glint = 0.014 * t * t if j != len(row) // 2 else 0.003 * t
+                        self.colors[n] = (
+                            red * value + glint * 0.4,
+                            green * value + glint,
+                            blue * value + glint * 0.77,
+                            alpha,
+                        )
+            previous, last = row, tones
+            spine.append(p + outward * 0.00024)
+            radii.append(width * (0.049 * (1.0 - t) ** 0.72 + 0.003))
+        if vein:
+            self.thread(vein, spine, radii, 4)
+
     def petal(self, a, b, w, c, vein=None, normal=front, curve=0.015):
         """A folded leaf, feather or fluted plate, changing width along the midrib."""
         a, b = V(a), V(b)
@@ -299,6 +373,14 @@ class Part(kit.Part):
         if across.length < 0.5:
             across = d.orthogonal().normalized()
         out = across.cross(d)
+        if (
+            self.name == "Cowl"
+            and self.k.name == "kest"
+            and w >= 0.014
+            and (b - a).length > 0.08
+        ):
+            self.feather(a, b, w, c, vein, normal, curve)
+            return
         organic = self.name == "Cowl" and self.k.name in ("kest", "oren")
         phase = b.x * 98 + b.y * 124
         prev = None
