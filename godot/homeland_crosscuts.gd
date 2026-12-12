@@ -1,0 +1,303 @@
+extends "res://wild_carving.gd"
+## Group the server's small walkable rectangles into lanes. Floor decoration
+## follows those same bends, with every facet clipped to the actual grade.
+const HUES := {
+	"alden": ["6a4730", "885d43", "af804f", "d2a767"],
+	"rook": ["442d38", "6e4444", "342d37", "ff9d45"],
+	"mira": ["795840", "a48764", "eab284", "de7a79"],
+	"brin": ["443739", "694d44", "656b78", "b88952"],
+	"kest": ["3f453c", "4b4940", "766854", "d3b582"],
+	"fenn": ["34676d", "8ab6aa", "dbd3a3", "9df4db"],
+	"vara": ["456188", "7285a8", "acc7d9", "d8b46e"],
+	"oren": ["51322c", "75443a", "9a7951", "b1df75"],
+	"sol": ["765a4b", "c5a375", "4d626d", "edc36a"]
+}
+var _id: String
+var _style: Array
+var _grade: RefCounted
+var _layer := 0.
+
+
+func mount(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector2]) -> void:
+	_id = id
+	_style = HUES[id]
+	_grade = region.footing.dressing
+	var paths: Dictionary = {}
+	var stops: Dictionary = {}
+	for room in chapter.rooms:
+		var key: String = room.key
+		var rect: Rect2 = room.rect
+		if key.begins_with("landing_"):
+			var number := key.get_slice("_", 1)
+			stops[number] = rect.get_center()
+			paths[number] = Curve2D.new()
+		elif key.begins_with("cut_"):
+			paths[key.get_slice("_", 1)].add_point(rect.get_center())
+	if paths.is_empty():
+		return
+	for key: String in paths:
+		var path: Curve2D = paths[key]
+		var stop: Vector2 = stops[key]
+		_layer = .003 * float(key)
+		path.bake_interval = .19
+		for i in range(1, path.point_count - 1):
+			var tangent: Vector2 = (
+				(path.get_point_position(i + 1) - path.get_point_position(i - 1)) * .17
+			)
+			path.set_point_in(i, -tangent)
+			path.set_point_out(i, tangent)
+		_pave(path, stops.values())
+		_emblem(stop, int(key))
+		_verge(region, chapter.rooms, houses, path, stop)
+	var road := MeshInstance3D.new()
+	road.name = "Crosscuts"
+	road.mesh = finish()
+	road.material_override = region.materials.Rock
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	region._scenery(road)
+
+
+func _pave(path: Curve2D, stops: Array) -> void:
+	var stride: float = {"alden": .43, "rook": .72, "brin": .63, "fenn": .86, "sol": .81}.get(
+		_id, 1.12
+	)
+	var n := ceili(path.get_baked_length() / stride)
+	var step := path.get_baked_length() / n
+	for i in n:
+		var d := (i + .5) * step
+		var p := path.sample_baked(d)
+		var a := path.sample_baked(d - step * .5)
+		var b := path.sample_baked(d + step * .5)
+		var along := a.direction_to(b)
+		if stops.any(func(stop: Vector2): return p.distance_to(stop) < 1.55):
+			continue
+		var side := along.orthogonal()
+		var u := _frame(path, i * step)
+		var v := _frame(path, (i + 1) * step)
+		var wood: String = _style[rng.randi() % 3]
+		var left := a.lerp(b, .025)
+		var right := b.lerp(a, .025)
+		match _id:
+			"alden":
+				var width := rng.randf_range(1.01, 1.22)
+				_patch(
+					[left - u * width, left + u * width, right + v * width, right - v * width],
+					wood,
+					0.
+				)
+				for s in [-.92, .92]:
+					_tile(p + side * float(s), side, .046, .045, _style[3], .006)
+			"brin":
+				_tile(p, side, 1.04, .156, wood)
+				for s in [-.68, .68]:
+					_band(a, b, u, v, s, .061, _style[3], .009)
+			"rook":
+				for j in [-1, 0, 1]:
+					_band(left, right, u, v, .65 * j, .31, _style[rng.randi() % 3])
+				if i % 3 == 0:
+					_tile(p, side, .095, .092, _style[3], .006)
+			"sol":
+				_band(left, right, u, v, 0., .78, _style[1])
+				for s in [-1., 1.]:
+					_band(left, right, u, v, .96 * s, .14, _style[2])
+					_tile(p + side * (.96 * s), side, .046, step * .114, _style[3], .005)
+			"mira", "oren":
+				var lean := .56 if _id == "mira" else .19
+				for s in [-1., 1.]:
+					var offset := side * float(s) * (.71 + .29 * sin(d * .57))
+					_leaf(p + offset, along.rotated(lean * s), .53, .14, wood)
+					if i % 2:
+						_leaf(p + offset, along.rotated(-lean * s), .32, .069, _style[3], .004)
+			"kest":
+				for s in [-1., 1.]:
+					_tile(p + side * float(s) * .22, side.rotated(.56 * s), .23, .058, _style[2])
+				_tile(
+					p + side * rng.randf_range(.81, 1.14),
+					along.rotated(rng.randf()),
+					.17,
+					.11,
+					wood
+				)
+			"fenn":
+				for j in range(-2, 3):
+					var ray := along.rotated(j * .53)
+					_leaf(p + ray * .41, ray, .39, .13, _style[(j + i + 2) % 3])
+			"vara":
+				for s in [-.79, .79]:
+					_leaf(p + side * float(s), along, .52, .26, _style[2])
+					_leaf(p + side * float(s), along, .38, .14, _style[0], .004)
+
+
+func _frame(path: Curve2D, d: float) -> Vector2:
+	return (
+		path
+		. sample_baked(maxf(0, d - .83))
+		. direction_to(path.sample_baked(minf(path.get_baked_length(), d + .83)))
+		. orthogonal()
+	)
+
+
+func _band(
+	a: Vector2,
+	b: Vector2,
+	u: Vector2,
+	v: Vector2,
+	offset: float,
+	width: float,
+	c: String,
+	bias := 0.
+) -> void:
+	var lo := offset - width
+	var hi := offset + width
+	_patch([a + u * lo, a + u * hi, b + v * hi, b + v * lo], c, bias)
+
+
+func _emblem(p: Vector2, index: int) -> void:
+	# A wheel, furnace mark, bloom, gear, feather, tidal spiral, crescent,
+	# leaf crown or compass rose. The number of rim pins marks the landing.
+	var n: int = {"rook": 6, "brin": 16, "kest": 4, "fenn": 20, "vara": 24, "sol": 16}.get(
+		_id, 8 + index * 2
+	)
+	for j in n:
+		var a := Vector2.from_angle(TAU * j / n)
+		var b := Vector2.from_angle(TAU * (j + 1) / n)
+		var mid := (a + b).normalized()
+		_patch([p, p + a * 1.35, p + b * 1.35], _style[0], .011)
+		var edge := 1.56 if _id == "brin" and j % 2 == 0 else 1.46
+		_patch([p + a * 1.35, p + a * edge, p + b * edge, p + b * 1.35], _style[1 + j % 2], .012)
+		if _id != "kest":
+			_patch([p + a * 1.21, p + a * 1.26, p + b * 1.26, p + b * 1.21], _style[3], .014)
+		match _id:
+			"alden":
+				_tile(p + mid * .72, mid, .48, .07, _style[2], .015)
+				_tile(p + mid * 1.04, mid, .091, .17, _style[3], .016)
+			"rook":
+				_patch([p + mid * .19, p + a * 1.04, p + b * 1.04], _style[2 if j % 2 else 1], .014)
+				if j % 2 == 0:
+					_leaf(p + mid * .53, mid, .53, .16, _style[3], .016)
+			"mira":
+				_leaf(p + mid * .51, mid.rotated(.41), .53, .19, _style[3 if j % 2 else 2], .015)
+			"brin":
+				if j % 2:
+					_tile(p + a * .85, a, .33, .14, _style[3], .015)
+					_tile(p + a * .93, a, .069, .069, _style[0], .016)
+				_patch([p + a * .41, p + a * .68, p + b * .68, p + b * .41], _style[2], .016)
+			"oren":
+				_leaf(p + mid * .68, mid, .46 if j % 2 == 0 else .31, .12, _style[3], .015)
+			"sol":
+				var r := 1.15 if j % 4 == 0 else (.83 if j % 2 == 0 else .57)
+				_patch(
+					[p + mid * .12, p + a * .42, p + mid * r, p + b * .42],
+					_style[3 if j % 2 == 0 else 1],
+					.015
+				)
+			"vara":
+				var phase := j * TAU / n
+				_patch(
+					[
+						p + a * .79,
+						p + b * .79,
+						p + Vector2(.28, -.12) + b * .61,
+						p + Vector2(.28, -.12) + a * .61
+					],
+					_style[2],
+					.015
+				)
+				if phase < 1.4:
+					_leaf(p + Vector2(.28, -.12) + a * .23, a, .17, .061, _style[3], .016)
+		if _id not in ["vara", "kest", "fenn", "rook"]:
+			_patch([p, p + a * .225, p + b * .225], _style[3] if _id == "brin" else _style[2], .016)
+	if _id == "kest":
+		var shaft := Vector2.from_angle(-.81)
+		_tile(p, shaft, 1.09, .043, _style[3], .015)
+		for i in 6:
+			for side in [-1., 1.]:
+				var offset: Vector2 = shaft * (.24 * i - .64) + shaft.orthogonal() * side * .165
+				_leaf(p + offset, shaft.rotated(-side * .69), .24, .086, _style[2 + i % 2], .015)
+	if _id == "fenn":
+		for i in 32:
+			var u := Vector2.from_angle(i * .35)
+			var v := Vector2.from_angle((i + 1) * .35)
+			var r := .11 + i * .029
+			_patch(
+				[p + u * r, p + u * (r + .146), p + v * (r + .175), p + v * (r + .029)],
+				_style[3 if i % 4 else 2],
+				.015
+			)
+	for i in index + 1:
+		_tile(
+			p + Vector2((i - index * .5) * .167, 1.37), Vector2.RIGHT, .046, .042, _style[3], .017
+		)
+
+
+func _verge(
+	region: Node3D, rooms: Array, houses: Array[Vector2], path: Curve2D, stop: Vector2
+) -> void:
+	var distance := path.get_closest_offset(stop)
+	var along := path.sample_baked(distance - .8).direction_to(path.sample_baked(distance + .8))
+	for side in [-1., 1.]:
+		var n := along.orthogonal() * float(side)
+		for i in 9:
+			var q := stop + n * (3.74 + i * .26)
+			if region.distance_to_floor(q, rooms) < .43:
+				continue
+			if houses.any(func(h: Vector2): return h.distance_squared_to(q) < 10.):
+				break
+			houses.append(q)
+			region.place(_id + "Post", q.x, q.y, 1.16, atan2(-n.x, -n.y))
+			for j in range(-3, 4):
+				if j == 0:
+					continue
+				var plant := q + along * j * .419
+				region.place(region.VERGE[_id], plant.x, plant.y, .87, rng.randf() * TAU, -.061)
+			region.lamp(q.x, q.y, Color(region.BIOMES[_id][2]), 1.43, 1.54)
+			break
+
+
+func _tile(p: Vector2, dir: Vector2, w: float, h: float, c: String, bias := 0.) -> void:
+	var across := dir * w
+	var down := -dir.orthogonal() * h
+	_patch([p - across - down, p + across - down, p + across + down, p - across + down], c, bias)
+
+
+func _leaf(p: Vector2, dir: Vector2, w: float, h: float, c: String, bias := 0.) -> void:
+	var across := dir * w
+	var down := -dir.orthogonal() * h
+	_patch([p - across, p - down, p + across, p + down], c, bias)
+
+
+func _patch(poly: Array, c: String, bias: float) -> void:
+	# Corners on opposite sides of a break cannot share a flat triangle.
+	var clip := PackedVector2Array(poly)
+	for limit: float in [_grade.offset, _grade.offset + _grade.rise]:
+		var low := PackedVector2Array()
+		var high := PackedVector2Array()
+		var prev := clip[-1]
+		var last: float = (prev - _grade.center).dot(_grade.gradient) - limit
+		for cur in clip:
+			var d: float = (cur - _grade.center).dot(_grade.gradient) - limit
+			if (last > 0 and d < 0) or (last < 0 and d > 0):
+				var cut := prev.lerp(cur, last / (last - d))
+				low.append(cut)
+				high.append(cut)
+			if d <= 0:
+				low.append(cur)
+			if d >= 0:
+				high.append(cur)
+			prev = cur
+			last = d
+		_emit(low, c, bias)
+		if high.size() < 3:
+			return
+		clip = high
+	_emit(clip, c, bias)
+
+
+func _emit(poly: PackedVector2Array, c: String, bias: float) -> void:
+	if poly.size() < 3:
+		return
+	var verts := PackedVector3Array()
+	for p in poly:
+		verts.append(Vector3(p.x, _grade.height(p) - .011 + _layer + bias, p.y))
+	for j in range(2, verts.size()):
+		quad(verts[0], verts[j - 1], verts[j], verts[0], c)

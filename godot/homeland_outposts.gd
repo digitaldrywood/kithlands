@@ -19,7 +19,18 @@ func chapter(story: Dictionary) -> Dictionary:
 func auxiliary(key: String) -> bool:
 	return (
 		key.get_slice("_", 0)
-		in ["trail", "terrace", "hall", "door", "shop", "porch", "gallery", "steps"]
+		in [
+			"trail",
+			"cut",
+			"landing",
+			"terrace",
+			"hall",
+			"door",
+			"shop",
+			"porch",
+			"gallery",
+			"steps"
+		]
 	)
 
 

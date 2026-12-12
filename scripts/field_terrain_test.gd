@@ -6,8 +6,11 @@ extends SceneTree
 const LAND := preload("res://homeland_terrain.gd")
 const VISTAS := preload("res://homeland_vistas.gd")
 const REGION := preload("res://region.gd")
+const TRADES := preload("res://homeland_trades.gd")
 var failed := false
 var tested := 0
+var paving := 0
+var apertures := 0
 
 
 func _initialize() -> void:
@@ -34,6 +37,7 @@ func run() -> void:
 		push_error("Expected all nine homelands")
 		quit(1)
 		return
+	var kit: Node = load(REGION.ORIGINS).instantiate()
 	for origin in world.origins:
 		var region := REGION.new()
 		region.add_child(region.residents)
@@ -45,7 +49,7 @@ func run() -> void:
 				var extent := Vector2(area.w, area.d)
 				var rect := Rect2(Vector2(area.x, area.z) - extent * .5, extent)
 				rooms.append({"key": area.id.trim_prefix(origin.id + "_"), "rect": rect})
-		region.materials = {"Pool": null, "Lava": null}
+		region.materials = {"Pool": null, "Lava": null, "Rock": null}
 		region.materials[origin.id] = null
 		region.rng.seed = origin.id.hash()
 		var chapter := {"rooms": rooms, "center": focus}
@@ -81,7 +85,10 @@ func run() -> void:
 				failed = true
 		_check_approach(region, origin.id, focus, heights)
 		_check_vista(region, origin.id, chapter)
+		_check_lanes(region, origin.id, chapter, kit)
 		region.free()
+	kit.free()
+	print("Inspected %d paving faces and %d bridge openings" % [paving, apertures])
 	print("Inspected %d floor and slope positions in %d homelands" % [tested, world.origins.size()])
 	quit(int(failed))
 
@@ -134,3 +141,34 @@ func _check_vista(region: Node3D, id: String, chapter: Dictionary) -> void:
 	if not placed:
 		push_error("Missing approach landmark in " + id)
 		failed = true
+
+
+func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) -> void:
+	if not chapter.rooms.any(func(r): return r.key.begins_with("cut_")):
+		return
+	var mesh: Mesh = region.get_node("Crosscuts").mesh
+	var faces := mesh.get_faces()
+	paving += faces.size() / 3
+	for i in range(0, faces.size(), 3):
+		var p: Vector3 = (faces[i] + faces[i + 1] + faces[i + 2]) / 3.
+		var delta: float = p.y - region.footing.height(p)
+		if delta < -.013 or delta > .013:
+			push_error("Crosscut pavement misses slope %s at %s" % [id, p])
+			failed = true
+			break
+	var key: String = TRADES.SPANS[id]
+	region.library[key] = kit.find_child(key, true, false).mesh
+	for room in chapter.rooms:
+		if room.key.begins_with("path_"):
+			TRADES.byway(region, id, room.rect, chapter.rooms)
+	for variant: String in region.land_keys:
+		if not variant.begins_with(key + "@"):
+			continue
+		var openings := variant.get_slice("@", 1).to_int()
+		var deck: Mesh = region.library[variant]
+		apertures += 1
+		for vertex in deck.get_faces():
+			if vertex.y > .073 and openings & (1 if vertex.x < 0 else 2):
+				push_error("Raised rail on path through " + variant)
+				failed = true
+				break

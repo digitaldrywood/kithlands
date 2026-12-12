@@ -1,0 +1,46 @@
+{
+  "alden": [
+    {"name": "Ferry Staithe", "from": 3, "to": 4, "width": 6, "landing": 1, "via": [[8, 18], [15, 16], [17, 8]]},
+    {"name": "Wheelwright’s Rest", "from": 2, "to": 0, "width": 5, "landing": 1, "via": [[-7, -18], [-12, -11], [-17, -4]]},
+    {"name": "Willow Bank", "from": 0, "to": 3, "width": 5, "landing": 1, "via": [[-21, 9], [-15, 17], [-7, 19]]}
+  ],
+  "rook": [
+    {"name": "Obsidian Scar", "from": 0, "to": 2, "width": 5, "landing": 1, "via": [[-17, -18], [-10, -14], [-10, -9]]},
+    {"name": "Cinder Saddle", "from": 2, "to": 4, "width": 5, "landing": 1, "via": [[6, 8], [12, 14], [18, 14]]}
+  ],
+  "mira": [
+    {"name": "Sunken Bower", "from": 3, "to": 4, "width": 6, "landing": 1, "via": [[16, -4], [10, -10], [4, -16]]},
+    {"name": "Bluebell Hollow", "from": 2, "to": 0, "width": 5, "landing": 1, "via": [[-15, 5], [-10, 10], [-4, 16]]},
+    {"name": "Rain Terrace", "from": 5, "to": 1, "width": 6, "landing": 1, "via": [[-15, -20], [-11, -13], [-6, -8]]}
+  ],
+  "brin": [
+    {"name": "Shift Junction", "from": 0, "to": 2, "width": 6, "landing": 1, "via": [[-15, 19], [-11, 11], [-5, 6]]},
+    {"name": "Split Seam", "from": 2, "to": 7, "width": 5, "landing": 1, "via": [[7, 10], [12, 13], [19, 17]]},
+    {"name": "Windlass Spur", "from": 4, "to": 2, "width": 5, "landing": 1, "via": [[16, -21], [12, -14], [9, -10]]}
+  ],
+  "kest": [
+    {"name": "Hawk’s Perch", "from": 2, "to": 3, "width": 5, "landing": 1, "via": [[-14, -20], [-10, -13], [-8, -6]]},
+    {"name": "Wolf Hollow", "from": 3, "to": 4, "width": 5, "landing": 1, "via": [[6, -9], [11, -14], [18, -15]]},
+    {"name": "Ridge Camp", "from": 3, "to": 0, "width": 5, "landing": 1, "via": [[-7, 7], [-15, 10], [-19, 15]]}
+  ],
+  "fenn": [
+    {"name": "Nursery Shoal", "from": 6, "to": 0, "width": 6, "landing": 1, "via": [[-3, -16], [-9, -9], [-16, -7]]},
+    {"name": "Pearl Sound", "from": 2, "to": 7, "width": 6, "landing": 1, "via": [[8, 17], [13, 10], [15, 1], [15, -9], [22, -16]]},
+    {"name": "Seagrass Fan", "from": 0, "to": 2, "width": 5, "landing": 1, "via": [[-15, 4], [-10, 9], [-4, 15]]}
+  ],
+  "vara": [
+    {"name": "Starfall Shelf", "from": 3, "to": 4, "width": 5, "landing": 2, "via": [[14, 3], [5, 9], [-5, 13], [-15, 14], [-20, 20]]},
+    {"name": "Dawn Steps", "from": 0, "to": 5, "width": 6, "landing": 1, "via": [[-16, -16], [-14, -10], [-8, -5]]},
+    {"name": "Northern Spire", "from": 7, "to": 2, "width": 5, "landing": 2, "via": [[-14, -10], [0, -13], [9, -13], [16, -18]]}
+  ],
+  "oren": [
+    {"name": "Sapwell", "from": 3, "to": 4, "width": 5, "landing": 1, "via": [[4, -8], [9, -15], [18, -20]]},
+    {"name": "Cradle Roots", "from": 2, "to": 7, "width": 6, "landing": 1, "via": [[-15, -6], [-10, -11], [-5, -16]]},
+    {"name": "Moonlit Fen", "from": 2, "to": 0, "width": 5, "landing": 1, "via": [[-19, 9], [-13, 14], [-8, 21]]}
+  ],
+  "sol": [
+    {"name": "Pilgrim’s Cross", "from": 7, "to": 2, "width": 6, "landing": 2, "via": [[14, -14], [8, -8], [0, 0], [-9, 9], [-16, 16]]},
+    {"name": "Votive Quay", "from": 0, "to": 4, "width": 5, "landing": 1, "via": [[16, 16], [10, 10], [0, 0], [0, -12]]},
+    {"name": "Vesper Step", "from": 3, "to": 4, "width": 5, "landing": 1, "via": [[-16, -6], [-14, -13], [-6, -16]]}
+  ]
+}

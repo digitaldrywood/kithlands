@@ -67,7 +67,9 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 	var count := maxi(1, ceili((length - 14.0) / 3.0))
 	for i in count:
 		var p := mid + along * (i + 0.5 - count * 0.5) * 3.0
-		region.place(SPANS[id], p.x, p.y, 1, yaw)
+		var name_id := _opening(region, id, _aperture(p, cross, rooms))
+		if name_id != "":
+			region.place(name_id, p.x, p.y, 1, yaw)
 	region.lamp(mid.x + cross.x * 2.6, mid.y + cross.y * 2.6, Color(region.BIOMES[id][2]), 2.3)
 	for i in ceili((length - 11) * 1.54):
 		for side in [-1, 1]:
@@ -88,3 +90,56 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 			)
 			if i % 3 == 0:
 				region.place(EDGES[id], p.x, p.y, 0.71, region.rng.randf() * TAU)
+
+
+static func _aperture(p: Vector2, cross: Vector2, rooms: Array) -> int:
+	# Test either verge separately. The model's local +X follows "cross".
+	var sides := 0
+	for room in rooms:
+		if not (room.key.begins_with("cut_") or room.key.begins_with("landing_")):
+			continue
+		var r: Rect2 = room.rect
+		var clearance := (
+			r.grow_individual(1.46, .39, 1.46, .39)
+			if cross.y
+			else r.grow_individual(.39, 1.46, .39, 1.46)
+		)
+		if clearance.has_point(p - cross * 2.62):
+			sides |= 1
+		if clearance.has_point(p + cross * 2.62):
+			sides |= 2
+	return sides
+
+
+static func _opening(region: Node3D, id: String, sides: int) -> String:
+	var base: String = SPANS[id]
+	if sides == 0:
+		return base
+	var variant := base + "@" + str(sides)
+	if region.library.has(variant):
+		return variant
+	# Keep the baked wearing surface and omit raised triangles on the
+	# approaching side. At most three deck variants per active homeland.
+	var mesh: Mesh = region.library[base]
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for i in range(0, indices.size(), 3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i + 1]]
+		var c := vertices[indices[i + 2]]
+		var side := 1 if a.x + b.x + c.x < 0 else 2
+		if sides & side and maxf(a.y, maxf(b.y, c.y)) > .072:
+			continue
+		kept.append(indices[i])
+		kept.append(indices[i + 1])
+		kept.append(indices[i + 2])
+	if kept.is_empty():
+		return ""
+	arrays[Mesh.ARRAY_INDEX] = kept
+	var opened := ArrayMesh.new()
+	opened.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	region.library[variant] = opened
+	region.land_keys.append(variant)
+	return variant

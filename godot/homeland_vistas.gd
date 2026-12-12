@@ -26,7 +26,10 @@ static func build(region: Node3D, id: String, chapter: Dictionary, houses: Array
 		region.place(id + "Vista", tower.x, tower.y, .91, atan2(toward.x, toward.y))
 		var glow := tower + toward * 1.92
 		region.lamp(glow.x, glow.y, lit, 2.12, 2.69)
+	preload("res://homeland_crosscuts.gd").new(id).mount(region, id, chapter, houses)
 	for room in chapter.rooms:
+		if not room.key.begins_with("path_"):
+			continue
 		var r: Rect2 = room.rect
 		if minf(r.size.x, r.size.y) >= 10:
 			continue

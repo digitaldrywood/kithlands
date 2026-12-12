@@ -99,6 +99,9 @@ func add(
 ) -> void:
 	if not batches.has(key):
 		batches[key] = []
-	if key[0] in DECKS:
+	var kind: String = key[0]
+	if dressing:
+		kind = kind.get_slice("@", 0)
+	if kind in DECKS:
 		place(mesh, transform, transient)
-	batches[key].append(dressing.surface(transform, key[0]) if dressing else transform)
+	batches[key].append(dressing.surface(transform, kind) if dressing else transform)

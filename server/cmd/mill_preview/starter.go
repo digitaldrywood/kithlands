@@ -104,6 +104,13 @@ func (f *fieldSession) initStories(dir string) error {
 	if err != nil {
 		return err
 	}
+	cuts, err := readCrosscuts(dir)
+	if err != nil {
+		return err
+	}
+	if len(cuts) != len(book.Stories) {
+		return fmt.Errorf("crosscut count differs from origins")
+	}
 	f.StoryEdition = 1
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
@@ -144,6 +151,11 @@ func (f *fieldSession) initStories(dir string) error {
 			}
 			areas = append(areas, tile(fmt.Sprintf("%s_path_%d", d.ID, j), d.ID, d.Name, "", center.add(a.add(b).mul(.5)), width, depth))
 		}
+		lanes, err := d.crosscuts(center, cuts[d.ID])
+		if err != nil {
+			return err
+		}
+		areas = append(areas, lanes...)
 		hearth := center.add(d.Points[0])
 		d.Start = hearth.add(point{-1, 0})
 		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))

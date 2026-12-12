@@ -47,6 +47,8 @@ static func build(
 	)
 	# Cull whole rows before rasterising the many small, angled trail segments.
 	# Upland silhouettes extend 25 m beyond the walkable bank.
+	for room in chapter.rooms:
+		room.trail = room.key.get_slice("_", 0) in ["trail", "cut", "landing"]
 	for j in 155:
 		var z := _outer(j - 77, 75)
 		var nearby: Array = []
@@ -67,7 +69,7 @@ static func build(
 				var rect: Rect2 = room.rect
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
-				if room.key.begins_with("trail_"):
+				if room.trail:
 					bank = minf(bank, maxf(edges.x, edges.y))
 					path = minf(path, offset.length() * .68)
 					continue
