@@ -15,6 +15,7 @@ const PASS := {
 
 
 static func build(region: Node3D, id: String, chapter: Dictionary, houses: Array[Vector2]) -> void:
+	preload("res://homeland_passage.gd").new(id).mount(region, id, chapter, houses)
 	var road: Vector2 = region.footing.dressing.gradient.normalized()
 	var side := Vector2.UP if road.x else Vector2.RIGHT
 	var p: Vector2 = chapter.center + PASS[id]

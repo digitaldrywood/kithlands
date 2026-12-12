@@ -49,7 +49,7 @@ func run() -> void:
 				var extent := Vector2(area.w, area.d)
 				var rect := Rect2(Vector2(area.x, area.z) - extent * .5, extent)
 				rooms.append({"key": area.id.trim_prefix(origin.id + "_"), "rect": rect})
-		region.materials = {"Pool": null, "Lava": null, "Rock": null}
+		region.materials = {"Craft": null, "Pool": null, "Lava": null, "Rock": null}
 		region.materials[origin.id] = null
 		region.rng.seed = origin.id.hash()
 		var chapter := {"rooms": rooms, "center": focus}
@@ -126,6 +126,7 @@ func _check_vista(region: Node3D, id: String, chapter: Dictionary) -> void:
 	region.footing.dressing = region.footing.grade(Vector3(p.x, 0, p.y))
 	var houses: Array[Vector2] = []
 	VISTAS.build(region, id, chapter, houses)
+	_check_clearance(region, id, chapter.rooms)
 	var placed := false
 	for key in region.batches:
 		if key[0] == id + "Vista":
@@ -172,3 +173,38 @@ func _check_lanes(region: Node3D, id: String, chapter: Dictionary, kit: Node) ->
 				push_error("Raised rail on path through " + variant)
 				failed = true
 				break
+
+
+# Conservative bounds per triangle, including overhangs and support footings.
+# The closest edge must still leave the entire road and side paths walkable.
+func _check_clearance(region: Node3D, id: String, rooms: Array) -> void:
+	var passage := region.get_node_or_null("Passage")
+	if not passage:
+		failed = true
+		push_error(id + " missing departure passage")
+		return
+	var model: MeshInstance3D = passage.get_child(0)
+	var points: PackedVector3Array = model.global_transform * model.mesh.get_faces()
+	var grade = region.footing.dressing
+	var close: Array[Rect2] = []
+	var center := Vector2(passage.position.x, passage.position.z)
+	for room in rooms:
+		var r: Rect2 = room.rect
+		if r.grow(5.).has_point(center):
+			close.append(r.grow(.028))
+	for i in range(0, points.size(), 3):
+		var bounds := Rect2(Vector2(points[i].x, points[i].z), Vector2.ZERO)
+		var clearance := INF
+		for j in 3:
+			var v := points[i + j]
+			var p := Vector2(v.x, v.z)
+			clearance = minf(clearance, v.y - grade.height(p))
+			bounds = bounds.expand(p)
+		if clearance >= 2.42:
+			continue
+		for r in close:
+			if r.intersects(bounds, true):
+				push_error("%s obstructed route near %s at height %.2f" % [id, bounds, clearance])
+				failed = true
+				return
+	print(id, " passage clear (", points.size() / 3, " triangles)")
