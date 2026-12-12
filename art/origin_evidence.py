@@ -323,6 +323,303 @@ def wheel(x, y, z, r):
         shaft((x, y, z), (x + r * cos(a), y + r * sin(a), z), 0.035, rope)
 
 
+def pinion(p, tip, side, front, c, edge):
+    """Carved quill with a raised spine and a contrasting tip."""
+    axis = tip - p
+    left = p + axis * 0.48 + side
+    right = p + axis * 0.48 - side * 0.88
+    high = p + axis * 0.56 + front
+    a = left.lerp(tip, 0.56)
+    b = right.lerp(tip, 0.56)
+    face(c, p, high, left)
+    face(c, p, right, high)
+    face(c, left, high, a)
+    face(c, a, high, b)
+    face(c, high, right, b)
+    face(edge, a, b, tip)
+    face(c, p, left, a, b, right)
+    face(edge, a, tip, b)
+    shaft(p, high, side.length * 0.085, edge, 4, side.length * 0.025)
+
+
+def eyrie_signal():
+    # A carved red kite guards the path home. Drooping pennants show a lull.
+    turned(
+        (0, 0, 0),
+        [
+            (-0.05, 0.45, iron),
+            (0.12, 0.4, iron),
+            (0.15, 0.4, brass),
+            (0.23, 0.31, oak[1]),
+            (0.33, 0.23, oak[1]),
+            (0.42, 0.24, brass),
+            (0.43, 0.17, oak[0]),
+            (1.33, 0.124, oak[0]),
+            (1.53, 0.19, brass),
+        ],
+        8,
+    )
+    for s in [-1, 1]:
+
+        def pt(x, y, z):
+            return V((x * s, y, z))
+
+        for i in range(3):
+            pinion(
+                pt(0, 1.16, 0.14),
+                pt(0.41 - i * 0.14, 0.55 - i * 0.09, 0.22),
+                pt(0.114, 0.052, 0),
+                pt(0, 0, 0.046),
+                "9e3720",
+                linen,
+            )
+        # Swept primaries and overlapping short coverts along the leading edge.
+        shaft(pt(0, 1.23, 0), pt(0.75, 1.68, 0), 0.12, oak[1], 7, 0.08)
+        for i in range(7):
+            t = i / 6
+            pinion(
+                pt(0.52 - 0.45 * t, 1.59 - t * 0.44, 0),
+                pt(1.28 - 0.64 * t * t, 2.27 - t * 1.21, -0.18 + t * 0.24),
+                pt(-0.105 + 0.11 * t, 0.16, 0.01),
+                pt(0, 0, 0.086),
+                ["692326", "9e3e29", "c66132"][i % 3],
+                "f8ca75",
+            )
+        for i in range(5):
+            pinion(
+                pt(0.04, 1.29, 0.09),
+                pt(0.94 - i * 0.114, 1.98 - i * 0.224, 0.09 + i * 0.026),
+                pt(-0.07, 0.131, 0),
+                pt(0, 0, 0.084),
+                linen if i % 2 else rope,
+                brass,
+            )
+        # Narrow forked cloth streamers on the outermost feathers.
+        a = pt(1.01, 1.57, -0.036)
+        gem(a, 0.078, 0.11, brass)
+        b = a + pt(-0.036, -0.38, 0.035)
+        for i in [-1, 1]:
+            w = pt(0.061 * i, 0, 0)
+            face("ae2723", a, a + w, b + w, b)
+            face("de5128", b, b + w, b + w + pt(0.083, -0.27, 0.065))
+        pinion(
+            pt(0.023, 1.71, 0.145),
+            pt(0.247, 1.335, 0.196),
+            pt(0.094, 0.051, 0.0),
+            pt(0, 0, 0.06),
+            "8b4323",
+            linen,
+        )
+        gem(pt(0.131, 1.69, 0.2), 0.048, 0.052, "ffb136")
+        shaft(pt(0.04, 1.71, 0.205), pt(0.245, 1.8, 0.144), 0.053, linen, 5, 0.02)
+    oval((0, 1.431, 0.072), 0.289, 0.24, 0.182, "9e432d")
+    oval((0, 1.64, 0.026), 0.202, 0.228, 0.201, oak[1])
+    shaft((0, 1.69, 0.193), (0, 1.639, 0.342), 0.094, "eda83f", 6, 0.056)
+    shaft((0, 1.639, 0.342), (0, 1.575, 0.349), 0.055, "eda83f", 6, 0.009)
+
+
+def bracken_sign():
+    # Alternating toe and heel impressions. Three fallen pinions mark the turn.
+    for i in range(5):
+        p = V((0.146 * (-1) ** i + 0.047 * i, 0.022, i * 0.364 - 0.79))
+        direction = radial(tau * 0.75 + 0.21 * (-1) ** i)
+        cross = direction.cross(up)
+        shape = [
+            (-0.058, -0.14),
+            (0.058, -0.14),
+            (0.059, -0.039),
+            (0.091, 0.045),
+            (0.081, 0.119),
+            (0.037, 0.149),
+            (-0.055, 0.145),
+            (-0.086, 0.084),
+            (-0.074, 0.008),
+            (-0.054, -0.045),
+        ]
+        for j, size in enumerate([1.19, 1.0]):
+            rim = [
+                p + (direction * z + cross * x) * size + up * 0.005 * j
+                for x, z in shape
+            ]
+            face("966232" if not j else "4b2c1c", *reversed(rim))
+        for z in [-0.052, 0.024, 0.073]:
+            q = p + direction * z + up * 0.011
+            shaft(q - cross * 0.058, q + cross * 0.058, 0.008, "b07f4a", 4)
+    for i in range(3):
+        p = V((-0.44 if i != 1 else 0.45, 0.04, 0.56 - i * 0.52))
+        d = radial(0.93 + i * 2.14)
+        pinion(
+            p,
+            p + d * 0.347 + up * 0.046,
+            d.cross(up) * 0.069,
+            up * 0.024,
+            linen,
+            "d25028",
+        )
+    for s in [-1, 1]:
+        for i in range(3):
+            p = V((s * 0.624, 0, 0.5 - i * 0.54))
+            for j in range(2):
+                d = radial(0.92 + j * 2.37 + i * 1.59)
+                q = p + d * 0.14 + up * (0.21 + j * 0.077)
+                end = q + d * 0.185 + up * 0.028
+                shaft(p, q, 0.012, "a89a43", 4, 0.008)
+                shaft(q, end, 0.008, "8f9848", 4, 0.003)
+                for k in range(6):
+                    a = p.lerp(q, (k + 2) / 5) if k < 3 else q.lerp(end, (k - 3) / 3)
+                    for side in [-1, 1]:
+                        reach = d.cross(up) * side * (0.123 - 0.014 * k) + d * 0.057
+                        petal(
+                            a,
+                            reach,
+                            d * 0.033,
+                            up * 0.045,
+                            ["597536", "86a236", "c2bd53"][k // 2],
+                        )
+
+
+def moon_bloom(p, r):
+    for i in range(12):
+        d = radial(i * tau / 6 + (0.45 if i >= 6 else 0))
+        petal(
+            p,
+            d * r * (1 if i < 6 else 0.62),
+            d.cross(up) * r * 0.37,
+            up * r * (0.44 if i < 6 else 0.92),
+            "f6ccd0" if i < 6 else "fdf9cf",
+        )
+    gem(p + up * r * 0.66, r * 0.26, r * 0.51, "ffe77b")
+
+
+def fen_portal():
+    # Two roots curl around the stone. A blossom marks each tree's inner bend.
+    for s in [-1, 1]:
+        for k in range(3):
+            old = V((s * (0.91 - k * 0.19), -0.07, 0.28 - k * 0.27))
+            for i in range(1, 10):
+                a = i * 0.306 - 1.23
+                twist = k * tau / 3 + i * 1.186
+                q = V(
+                    (
+                        s * (0.89 * cos(a) + 0.117 * cos(twist)),
+                        1.113 + sin(a) * 1.069,
+                        -0.02 + 0.131 * sin(twist),
+                    )
+                )
+                shaft(
+                    old,
+                    q,
+                    0.168 - 0.013 * i,
+                    [oak[1], "6a422b", "65532c"][k],
+                    6,
+                    0.153 - 0.013 * i,
+                )
+                if i in [3, 5, 7, 8]:
+                    for n in range(4):
+                        d = radial(n * 2.4 + k * 1.72 + i * 2.1)
+                        petal(
+                            q,
+                            d * 0.282,
+                            d.cross(up) * 0.113,
+                            up * (0.093 + 0.13 * cos(n)),
+                            ["497241", "809b35"][n % 2],
+                        )
+                if k == 0 and i in [5, 7]:
+                    moon_bloom(q + V((0, 0, 0.142)), 0.151)
+                old = q
+        for k in range(3):
+            p = V((s * (0.316 + k * 0.146), 2.1 - 0.087 * k, 0.06))
+            q = p - up * (0.419 + k * 0.081 + 0.12 * cos(k * 2.23 + s))
+            shaft(p, q, 0.014, "849537", 4)
+            gem(q, 0.06, 0.101, pearl)
+        for k in range(3):
+            moon_bloom(V((s * (0.39 + 0.165 * k), 0.06, 0.43 - 0.077 * k)), 0.164)
+    moon_bloom(V((0, 2.112, 0.103)), 0.333)
+
+
+def wind_shrine():
+    # Open tubes on a curved wind chest. The altar fronts a small seed basin.
+    turned(
+        (0, 0, 0),
+        [
+            (-0.06, 0.718, "364837"),
+            (0.093, 0.705, "546355"),
+            (0.156, 0.655, "91a266"),
+            (0.208, 0.674, oak[1]),
+            (0.249, 0.62, oak[2]),
+        ],
+    )
+    for i in range(9):
+        a = -0.11 - i * 0.362
+        p = radial(a) * 0.546
+        h = 1.636 + 0.357 * cos(i * 0.82) - i * 0.043
+        turned(
+            p,
+            [
+                (0.195, 0.088, oak[0]),
+                (0.356, 0.094, brass),
+                (0.386, 0.092, "69823b"),
+                (0.709, 0.083, "a6ae4e"),
+                (0.744, 0.089, "577338"),
+                (0.779, 0.083, "97b652"),
+                (h - 0.096, 0.077, "9dbe59"),
+                (h - 0.089, 0.087, brass),
+                (h, 0.087, brass),
+                (h, 0.064, linen),
+                (h - 0.094, 0.064, "343323"),
+            ],
+            10,
+        )
+        for j in range(3):
+            q = p + up * (h - 0.164 - 0.106 * j)
+            shaft(q + V((0, 0, 0.07)), q + V((0, 0, 0.083)), 0.028, ink, 7)
+        for j in range(2):
+            d = radial(a + (1 if j else -1) * 0.7)
+            petal(
+                p + up * 0.31,
+                d * 0.297,
+                d.cross(up) * 0.084,
+                up * (0.35 + 0.252 * sin(i + j)),
+                "728e38",
+            )
+    center = V((0, 0, 0.223))
+    turned(
+        center,
+        [
+            (0.226, 0.24, oak[1]),
+            (0.369, 0.149, oak[2]),
+            (0.445, 0.413, "296457"),
+            (0.58, 0.434, "467968"),
+            (0.6, 0.441, brass),
+            (0.618, 0.41, brass),
+            (0.584, 0.388, "43aaa2"),
+        ],
+    )
+    for i in range(12):
+        d = radial(i * tau / 12)
+        gem(center + d * 0.42 + up * 0.52, 0.034, 0.073, brass)
+    # The bindings sit below the air holes on the shortest reed.
+    for i in range(8):
+        for sign in [-1, 1]:
+            a = radial(-0.11 - i * 0.362) * 0.619
+            b = radial(-0.11 - (i + 1) * 0.362) * 0.619
+            shaft(
+                a + up * (0.59 + sign * 0.065),
+                b + up * (0.59 - sign * 0.065),
+                0.026,
+                rope,
+                5,
+            )
+    moon_bloom(center + up * 0.588, 0.333)
+    gem(center + up * 0.999, 0.084, 0.149, pearl)
+    for s in [-1, 1]:
+        for i in range(2):
+            p = V((s * (0.49 - i * 0.13), 0.226, 0.21 + i * 0.207))
+            h = 0.276 - i * 0.105
+            post(p.x, p.y, p.z, h, 0.062, linen)
+            gem(p + up * (h + 0.056), 0.033, 0.077, "ffb053")
+
+
 def roads():
     # Home beacons share a floating return stone, framed by local craftsmanship.
     for k, name in enumerate(
@@ -353,16 +650,7 @@ def roads():
                 band(x, 1.006, 0.246, 0.119, brass, 0.041, True)
             box((0, 1.894, 0), (0.294, 0.434, 0.6), brass)
         elif k == 4:
-            post(0, 0, 0, 1.24, 0.09, oak[0])
-            for s in [-1, 1]:
-                for i in range(6):
-                    box(
-                        (s * (0.69 - 0.065 * i), 1.582 - 0.097 * i, 0),
-                        (1.22 - 0.14 * i, 0.123, 0.092),
-                        linen if i % 2 else rope,
-                        0,
-                        s * 0.51,
-                    )
+            eyrie_signal()
         elif k == 5:
             for i in range(13):
                 a = i * 0.209 + 0.31
@@ -380,12 +668,7 @@ def roads():
                         "9cbbef",
                     )
         elif k == 7:
-            for s in [-1, 1]:
-                for n in range(4):
-                    p = V((s * (0.883 - 0.109 * n), 0, n * 0.117 - 0.21))
-                    q = V((s * (0.7 - 0.134 * n), 1.96 - 0.227 * n, 0))
-                    shaft(p, q, 0.132, oak[n], 8, 0.024)
-                    oval(q, 0.096, 0.286, 0.132, "c1df59")
+            fen_portal()
         else:
             for i in range(3):
                 post(0, i * 0.18, 0, 0.18, 0.71 - 0.139 * i, linen)
@@ -512,13 +795,7 @@ def build():
     band(-0.1, 1.319, 0.062, 0.137, brass, 0.056)
     bake("brinTrace8")
 
-    for i in range(6):
-        x = 0.217 * (-1) ** i
-        box((x, 0.029, i * 0.271 - 0.712), (0.214, 0.031, 0.319), "b88a53", x)
-        box((x, 0.032, i * 0.271 - 0.803), (0.219, 0.032, 0.052), ink, x)
-    for x in [-0.62, 0.62]:
-        for z in [-0.43, 0.15, 0.58]:
-            shaft((x, 0, z), (x * 1.327, 0.41, z + 0.13), 0.091, "92b533", 5, 0.002)
+    bracken_sign()
     bake("kestTrace0")
     nest(0, False)
     bake("kestTrace2")
@@ -557,10 +834,7 @@ def build():
         bake(name + "Trace" + str(n))
     crystal("8fe7ed")
     bake("varaTrace6")
-    for i in range(7):
-        h = 1.271 + 0.424 * cos(i * 0.86)
-        post(i * 0.167 - 0.51, 0, 0, h, 0.074, "90aa50")
-        band(i * 0.167 - 0.51, h - 0.09, 0, 0.08, brass)
+    wind_shrine()
     bake("orenTrace0")
     nest(0, False)
     bake("orenTrace2")
