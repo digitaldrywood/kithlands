@@ -1,0 +1,13 @@
+{
+  "gate":{"id":"amber_gate","name":"Descend into the Amber Court","kind":"dungeon","x":-24,"z":-56},
+  "entry":{"id":"rootstep","name":"The Stair of Roots","kind":"garden","site":{"id":"amber_exit","name":"Hollow stairs","kind":"dungeon","z":4}},
+  "heart":{"id":"kiln","name":"The Sap Kiln","kind":"garden","site":{"id":"amber_arch","name":"The Threefold Arch","kind":"dungeon","z":-4}},
+  "wings":[
+    {"id":"elm","name":"Garden of Resin","kind":"garden","enemy":"goblin","level":5,"site":{"id":"elm_key","kind":"dial","name":"Elm","x":-4}},
+    {"id":"ash","name":"The Burned Orchard","kind":"ash","enemy":"bat","level":6,"site":{"id":"ash_key","kind":"dial","name":"Ash","x":4}},
+    {"id":"yew","name":"A Hollow in the Yew","kind":"garden","enemy":"wolf","level":6,"site":{"id":"yew_key","kind":"dial","name":"Yew","z":-4}}
+  ],
+  "throne":{"id":"hound","name":"The Heartwood Den","kind":"ash","enemy":"warden_hound","level":7,"site":{"id":"amber_return","kind":"dungeon","name":"Return to Old Tor","x":-5,"z":5}},
+  "links":[3,7,6],
+  "inscription":"Light all three. Turning a tree also toggles its neighbours in the row above."
+}

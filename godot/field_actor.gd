@@ -31,7 +31,7 @@ var _stride := 0.0
 
 static func model(info: Dictionary) -> String:
 	if info.has("kind"):
-		return info.kind
+		return info.get("model", info.kind)
 	var id: String = info.hero_id
 	return "hero" if id == "alden" else id
 
@@ -53,6 +53,9 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
+		if info.has("model"):
+			rig.scale *= 1.52
+			anchor_height *= 1.52
 		_coat(info.get("livery", ""))
 	else:
 		bones = preload("res://field_skeleton.gd").new()

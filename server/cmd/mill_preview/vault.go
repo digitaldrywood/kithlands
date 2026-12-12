@@ -110,6 +110,9 @@ func (f *fieldSession) buildVault(dir, path string) error {
 	}
 	// The belfry is deliberately disconnected until both bells have rung.
 	room(plan.Final, point{296, 0})
+	if err = f.buildCourt(dir, floor, room); err != nil {
+		return err
+	}
 	for key, value := range map[string]any{"areas": append(areas, pieces...), "vault": pieces, "sites": f.world.Sites, "patrols": f.world.Patrols} {
 		data[key], err = json.Marshal(value)
 		if err != nil {

@@ -29,6 +29,8 @@ type journalEntry struct {
 	Done        bool   `json:"done"`
 }
 type questView struct {
+	Court    string         `json:"court,omitempty"`
+	Lights   int            `json:"lights,omitempty"`
 	Council  *councilCard   `json:"council,omitempty"`
 	Quests   []journalEntry `json:"quests"`
 	Dialogue string         `json:"dialogue"`
@@ -83,6 +85,17 @@ func (f *fieldSession) progress(q questDef) int {
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.Council = f.conversation()
 	inside := f.anchor().X > 150 && f.anchor().X < 400
+	court := inside && f.anchor().X > 310
+	if court {
+		frame.Lights = f.lights()
+		frame.Court = f.orchardText() + "   •   " + f.court.Inscription
+		if f.lights() == 7 {
+			frame.Court = "All three trees glow   •   The arch in the Sap Kiln is open"
+		}
+		if f.anchor().Z < -34 {
+			frame.Court = f.court.Throne.Name
+		}
+	}
 	for _, q := range f.questBook {
 		if !f.done(q.After) {
 			continue
@@ -108,6 +121,20 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 						dest = f.place(bell)
 						break
 					}
+				}
+			}
+		}
+		if court {
+			dest = f.place("amber_exit")
+			if f.anchor().Z < -34 {
+				dest = f.place("amber_return")
+			} else if !row.Ready {
+				if q.ID == "vesper" {
+					dest = f.place("amber_arch")
+				}
+				if q.ID == "orchard" {
+					dest = f.place(f.court.Wings[0].Site.ID)
+					row.Objective = f.court.Inscription
 				}
 			}
 		}
@@ -172,6 +199,9 @@ func (f *fieldSession) warp(p point) {
 	f.dirty = true
 }
 func (f *fieldSession) questSite(s fieldSite) bool {
+	if f.courtSite(s) {
+		return true
+	}
 	key := "visit:" + s.ID
 	switch s.Kind {
 	case "story":

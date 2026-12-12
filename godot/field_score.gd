@@ -27,7 +27,7 @@ func follow(data: Dictionary, leader: Vector2) -> void:
 	if data.combat:
 		next = 1
 		for enemy in data.enemies:
-			if enemy.hp <= 0 or enemy.kind not in ["boss", "archivist"]:
+			if enemy.hp <= 0 or enemy.kind not in ["boss", "archivist", "warden_hound"]:
 				continue
 			var distance := leader.distance_to(Vector2(enemy.x, enemy.z))
 			if enemy.id == data.target or distance < maxf(8, enemy.aggro):

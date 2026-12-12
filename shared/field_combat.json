@@ -44,6 +44,10 @@
   "foes":{
     "bat":{"name":"Mill Bat","monster":"mill_bat","cast":"Diving strike","hp":45,"power":4,"aggro":4.4,"speed":2.4,"interval":2.1,"respawn":46,"xp":12,"gold":6},
     "slime":{"name":"Moss Jelly","monster":"slime","cast":"Acid surge","hp":54,"power":4,"aggro":4,"speed":1.8,"interval":2.6,"respawn":42,"xp":13,"gold":7},
+    "warden_hound":{"name":"Vesper, Keeper of the Orchard","model":"wolf","livery":"d6e7f4","monster":"wolf","cast":"Briar circle","hp":1350,"power":8,"aggro":6,"speed":3.6,"interval":2.3,"respawn":135,"xp":48,"gold":68,"boss":true,
+      "phases":[{"name":"Briar circle","threshold":100,"radius":2.5,"windup":2.4,"interval":2.3,"frequency":3,"power":2},
+                {"name":"Wildfire","threshold":62,"radius":4.2,"windup":2.6,"interval":2,"frequency":3,"power":4},
+                {"name":"Snap of winter","threshold":30,"radius":2.1,"windup":1.2,"interval":1.9,"frequency":2,"power":3}]},
     "wolf":{"name":"Briar Wolf","monster":"wolf","cast":"Howling leap","hp":76,"power":6,"aggro":5.5,"speed":3.25,"interval":2,"respawn":55,"xp":16,"gold":10},
     "goblin":{"name":"Copper Thief","monster":"goblin","cast":"Rockfall","hp":86,"power":7,"aggro":5,"speed":2.5,"interval":2.4,"respawn":60,"xp":19,"gold":14},
     "archivist":{"name":"The Undertow Archivist","monster":"goblin","cast":"Flood pulse","hp":1960,"power":9,"aggro":7,"speed":2.8,"interval":2.1,"respawn":240,"xp":55,"gold":85,

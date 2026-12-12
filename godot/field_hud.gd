@@ -515,7 +515,6 @@ func _process(delta: float) -> void:
 		sheet.queue_redraw()
 	if toast_left > 0:
 		toast_left -= delta
-	# Animate cooldowns smoothly between authoritative snapshots.
 	if not info.is_empty() and (info.cast or foe.get("cast", "")):
 		sheet.queue_redraw()
 	elif not skills.is_empty():
@@ -995,6 +994,7 @@ func _paint() -> void:
 		r.position.y += 20
 		_text(r, lines[1], 16, GOLD)
 
+	preload("res://amber_court.gd").guide(self, w)
 	if reward_left > 0 and hovered < 0:
 		_reward()
 	_tooltip()

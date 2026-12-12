@@ -134,6 +134,8 @@ func _on_layer(site: Dictionary) -> bool:
 		return false
 	if story:
 		return site.get("story", "") == story.id
+	if center.x > 310 or site.x > 310:
+		return center.x > 310 and site.x > 310
 	return not site.get("story", "") and (site.x > 150) == (center.x > 150)
 
 
@@ -146,6 +148,8 @@ func origin() -> Vector2:
 		return world_point(expedition)
 	if not story.is_empty():
 		return world_point(story)
+	if center.x > 310:
+		return Vector2(350, -10)
 	return Vector2(252, 0) if center.x > 150 else Vector2.ZERO
 
 
@@ -241,6 +245,8 @@ func _relief() -> ImageTexture:
 	var tint := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
 	var density := N / _span()
 	for area in world.areas:
+		if below and (area.x > 310) != (center.x > 310):
+			continue
 		if area.get("frontier", false) == expedition.is_empty():
 			continue
 		var extent := Vector2(area.w, area.d)
@@ -328,6 +334,8 @@ func _backdrop() -> void:
 	if center.x > 150:
 		if expanded:
 			for area in world.vault:
+				if (area.x > 310) != (center.x > 310):
+					continue
 				var extent := Vector2(area.w, area.d) * factor
 				draw_rect(
 					Rect2(project(world_point(area)) - extent / 2, extent),
@@ -470,7 +478,18 @@ func _badge(kind: String) -> String:
 		return "quest"
 	if (
 		kind
-		in ["gate", "altar", "dungeon", "sigil", "exit", "return", "crossing", "bridge", "signal"]
+		in [
+			"gate",
+			"altar",
+			"dungeon",
+			"sigil",
+			"dial",
+			"exit",
+			"return",
+			"crossing",
+			"bridge",
+			"signal"
+		]
 	):
 		return "portal"
 	if kind in ["chest", "treasure", "salvage", "archive"]:
@@ -584,6 +603,8 @@ func _titles() -> void:
 		used.append(Rect2(region.emblem - Vector2.ONE * 10, Vector2.ONE * 20))
 	var font := ThemeDB.fallback_font
 	for area in world.areas:
+		if not expedition and (area.x > 310) != (center.x > 310):
+			continue
 		if expedition:
 			if (
 				not area.get("frontier", false)
@@ -641,7 +662,15 @@ func _portrait_panel(rows: PackedStringArray, below: bool) -> void:
 	var name: String = (
 		expedition.name
 		if expedition
-		else story.name if story else "Sunken Vault" if below else "Kingfisher Vale"
+		else (
+			story.name
+			if story
+			else (
+				("Amber Court" if center.x > 310 else "Sunken Vault")
+				if below
+				else "Kingfisher Vale"
+			)
+		)
 	)
 	_caption(Vector2(x, y + 34), name, 24, IVORY)
 	var subtitle: String = (
@@ -693,6 +722,10 @@ func _panel() -> void:
 		if below
 		else ["camp", "warden", "market", "recruit", "gateway"]
 	)
+	if below and center.x > 310:
+		rows = ["amber_exit", "elm_key", "ash_key", "yew_key", "amber_arch"]
+		if center.y < -34:
+			rows = ["amber_return"]
 	if expedition:
 		rows.clear()
 		var route := _route()
@@ -719,7 +752,15 @@ func _panel() -> void:
 		(
 			expedition.name
 			if expedition
-			else story.name if story else "Sunken Vault" if below else "Kingfisher Vale"
+			else (
+				story.name
+				if story
+				else (
+					("Amber Court" if center.x > 310 else "Sunken Vault")
+					if below
+					else "Kingfisher Vale"
+				)
+			)
 		),
 		18 if story else 22,
 		IVORY

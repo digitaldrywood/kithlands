@@ -81,6 +81,7 @@ const FLOOR := {
 	"oren": 7,
 	"sol": 4
 }
+var orchard: Node3D
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
@@ -105,6 +106,8 @@ var _building_land := false
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_motes = weather.motes
 	add_child(residents)
+	orchard = preload("res://amber_court.gd").new()
+	add_child(orchard)
 	for story in world.get("origins", []):
 		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
@@ -167,6 +170,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			plant.position.y = 0.112
 			plant.hide()
 			beds[site.id] = {"bed": bed, "plant": plant}
+			continue
+		if site.kind == "dial" or site.id.begins_with("amber_"):
+			orchard.site(self, site)
 			continue
 		if site.kind == "sigil":
 			place("Bell", site.x, site.z - 0.4, 1.0, 0)
@@ -389,6 +395,7 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 
 
 func refresh(data: Dictionary) -> void:
+	orchard.refresh(data)
 	var active: Array = data.get("available", [])
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
@@ -487,15 +494,7 @@ func dungeon(pieces: Array) -> void:
 			var p := center + Vector2(step) * 0.99
 			var high: bool = step in [Vector2i.UP, Vector2i.RIGHT] and tiles[cell] != "passage"
 			place("Bastion" if high else "Parapet", p.x, p.y, 1, PI * 0.5 * step.x)
-	var bed := MeshInstance3D.new()
-	var slab := PlaneMesh.new()
-	slab.size = Vector2(180, 180)
-	var darkness := StandardMaterial3D.new()
-	darkness.albedo_color = Color("060913")
-	slab.material = darkness
-	bed.mesh = slab
-	bed.position = Vector3(250, -1.1, 0)
-	add_child(bed)
+	orchard.undercroft()
 
 
 func arcade(room: Dictionary) -> void:
@@ -517,6 +516,9 @@ func arcade(room: Dictionary) -> void:
 
 
 func chamber(room: Dictionary) -> void:
+	if room.kind in ["garden", "ash"]:
+		orchard.garden(self, room)
+		return
 	var motifs := {
 		"shrine": "Sun",
 		"forge": "Forge",

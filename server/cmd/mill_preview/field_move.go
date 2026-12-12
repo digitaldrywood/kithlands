@@ -109,6 +109,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		}
 		return opt, step == strconv.Itoa(f.Chapters[id])
 	}
+	if site.Kind == "dial" {
+		return option{ID: site.ID, Label: "Turn " + site.Name}, f.lights() != 7
+	}
 	if site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}

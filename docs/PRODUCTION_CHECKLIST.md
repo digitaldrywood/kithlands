@@ -9,6 +9,9 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Added Amber Court, linked to Old Tor through two quests. Three seed-dependent garden wings, linked light puzzle, chamber, Vesper and return. Verified 24 TestCourtFight runs, full Go suite, map and battle in Chrome with prepared saves `client/tmp/lantern-1797043244605-{entrance,switch,map,battle}.png`. The previous map leaked adjacent vault outlines and was fixed. Repeated visits in combat initially caused test automation to toggle a lamp twice. Both field campaign simulations now exercise Amber Court.
+- Ten streamed regional archives. Inspected Chrome cache behavior, HTTP retry, native Mac fallback and isolated performance measurements in [world packs](EXPEDITION_WORLD_PACKS.md). Base PCK compressed 49.83 MB to 42.67 MB. Shared assets, engine and Vale remain startup costs.
+
 - Three-hero browser run with existing team test fixture. Inspected `client/tmp/orders-1797042638481-{party,hold,position,set}.png` and `client/tmp/regroup-1797042689872-{hold,leader,return}.png`. T opens party orders. Posts clear on regroup and reload. Priorities and formation persist. TestCompanionOrders and TestOrdersReload passed. Talent purchase and refund inspected on Metal in `client/tmp/atelier-1797042248734/tree-1797042700-*.png`. Council house entry tested for all nine homelands, see `client/tmp/hallqa/grid-1797042722435.jpg` and `grid-1797042767097.jpg`. Other buildings still need interiors.
 
 - Settings via F9 or Adventures. Chrome verified a second save after reload (integer normalization fix), portrait and landscape, enlarged map, game and equipment. Proof `client/tmp/verified-1797042441731-{restore,tablet,world,kit}.png`. Tested TestPresentationPreferences. Mixer verification on Mac and Chrome in `client/tmp/audio-1797042329135-mac.log` and accompanying captures. Combat and boss mix transitions used simulated encounters.
@@ -112,8 +115,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [ ] Distinct racial storylines, societies, conflicts and characters.
 - [ ] Main storyline, side quests, optional discoveries and interconnected regional quest chains.
 - [ ] Quest tracking, journals, objectives and map integration.
-- [ ] Authored dungeons with controlled procedural variation.
-- [ ] Multiple dungeon environments, layouts, puzzles and bosses.
+- [x] Authored dungeons with controlled procedural variation.
+- [x] Multiple dungeon environments, layouts, puzzles and bosses.
 - [ ] Elite encounters, rare creatures and meaningful treasure.
 - [ ] Repeatable activities and increasingly difficult content.
 - [ ] Enough finished content for multiple hours of meaningful play.
@@ -156,9 +159,9 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [ ] Research and implement established industry practices for high-detail, low-size games.
 - [ ] Optimize meshes, texture sizes, materials, geometry, draw calls and memory consumption.
 - [ ] Use texture compression, normal-map baking, shared assets, instancing, LODs and appropriate visibility culling.
-- [ ] Implement genuine on-demand region and asset loading.
-- [ ] Separate downloadable world packs and efficient caching.
-- [ ] Avoid downloading the entire world at initial startup.
+- [x] Implement genuine on-demand region and asset loading.
+- [x] Separate downloadable world packs and efficient caching.
+- [x] Avoid downloading the entire world at initial startup.
 - [ ] Preserve high-quality native Mac rendering.
 - [ ] Maintain a playable browser version wherever practical.
 - [ ] Support Android and tablet compatibility where feasible.

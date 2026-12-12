@@ -98,7 +98,18 @@ func (c *campaign) fail(reason string) {
 func (c *campaign) visit(id string) {
 	c.t.Helper()
 	issued := false
+	dial := c.f.place(id).Kind == "dial"
+	initial := c.f.Marks["amber:switch"]
 	for range 180 {
+		if dial && c.f.Marks["amber:switch"] != initial {
+			return
+		}
+		if dial && c.f.lights() == 7 {
+			return
+		}
+		if (id == "amber_arch" && c.f.anchor().Z < -34 && c.f.anchor().X > 310) || (id == "amber_return" && c.f.anchor().X < 150) || (id == "amber_gate" && c.f.anchor().X > 310) {
+			return
+		}
 		if (id == "vault_seal" && c.f.anchor().X > 285) || (id == "vault_return" && c.f.anchor().X < 150) || (id == "gateway" && c.f.anchor().X > 150) {
 			return
 		}
@@ -111,7 +122,7 @@ func (c *campaign) visit(id string) {
 			c.turn("")
 			continue
 		}
-		if issued {
+		if issued && !dial {
 			if c.v.Message == "No path to that site." {
 				c.fail("unreachable " + id)
 			}
@@ -147,6 +158,12 @@ func (c *campaign) mission(kind, id string) {
 }
 func (c *campaign) claim(id string) {
 	c.t.Helper()
+	// A brief skirmish can cancel the last leg before the next tick.
+	for _, q := range c.f.questBook {
+		if q.ID == id && !c.f.near(c.f.place(q.NPC)) {
+			c.visit(q.NPC)
+		}
+	}
 	c.turn("quest:" + id)
 	if !c.f.done(id) {
 		c.fail("unclaimed " + id)
@@ -270,6 +287,28 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.claim("bells")
 	c.visit("hermit")
 	c.claim("cache")
+	c.visit("amber_gate")
+	// Three toggles, all eight states in Gray-code order.
+	for i := 1; i <= 7 && f.lights() != 7; i++ {
+		j := 0
+		for n := i; n%2 == 0; n /= 2 {
+			j++
+		}
+		c.visit(f.court.Wings[j].Site.ID)
+	}
+	c.visit("amber_arch")
+	c.turn("engage:vault_hound")
+	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
+		c.fight()
+	}
+	if f.Marks["kill:warden_hound"] != 1 {
+		c.fail("failed to defeat Vesper")
+	}
+	c.visit("amber_return")
+	c.visit("hermit")
+	c.claim("orchard")
+	c.claim("vesper")
+	c.report("Amber Court")
 	c.visit("warden")
 	c.claim("queen")
 	c.visit("market")

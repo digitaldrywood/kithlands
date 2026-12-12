@@ -48,6 +48,7 @@ type fieldPhase struct {
 	Power, Frequency                    int
 }
 type foeSpec struct {
+	Model, Livery                   string
 	Phases                          []fieldPhase
 	Name, Monster, Cast             string
 	HP, Power, XP, Gold             int
@@ -126,6 +127,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	Model  string  `json:"model,omitempty"`
 	AOEX   float64 `json:"aoe_x"`
 	AOEZ   float64 `json:"aoe_z"`
 	Radius float64 `json:"radius"`
@@ -247,6 +249,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	court             amberPlan
 	posts             map[string]point
 	appearanceOptions []appearanceOption
 	headwear          []headwearOption

@@ -10,6 +10,7 @@ const PALETTES := {
 	"vara": ["d1d5ff", "b3bfff", "767f9e", "ebeeff", 1.21, 0.016, "cavern"],
 	"oren": ["7bdfdb", "b7b6fc", "396572", "afff96", 1.26, 0.012, "grove"],
 	"sol": ["ffc177", "b7afd8", "865745", "ffac3c", 1.39, 0.007, "caldera"],
+	"court": ["ffd1a1", "dac9ac", "442539", "fec452", 1.03, 0.009, "cavern"],
 	"vault": ["91aac9", "8fa8ce", "142337", "92dedb", 0.39, 0.012, "cavern"]
 }
 var players: Dictionary = {}
@@ -36,6 +37,8 @@ func setup(weather: Node3D) -> void:
 
 func update(pos: Vector3, id: String, _muted: bool) -> void:
 	var zone := "vault" if pos.x > 150 else id
+	if pos.x > 310:
+		zone = "court"
 	if pos.x > 400:
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
 	if zone != active:
@@ -43,7 +46,7 @@ func update(pos: Vector3, id: String, _muted: bool) -> void:
 		change()
 	var ambience: String = PALETTES[zone][6] if zone else ("river" if absf(pos.x) < 7 else "grove")
 	var air: String = ["drizzle", "wind", "night"][environment.current]
-	if zone in ["vault", "brin", "rook", "sol", "fenn"]:
+	if zone in ["court", "vault", "brin", "rook", "sol", "fenn"]:
 		air = ""
 	elif zone == "vara":
 		air = "wind"
