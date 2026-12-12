@@ -58,6 +58,10 @@ var action := Button.new()
 var action_id := ""
 var secondary := Button.new()
 var secondary_id := ""
+var compare := Button.new()
+var pair := {}
+var inspected_key := ""
+var inspected_filter := 0
 var rows: Dictionary = {}
 var items: Dictionary = {}
 
@@ -124,7 +128,7 @@ func _ready() -> void:
 	for l in [heading, subtitle]:
 		l.add_theme_constant_override("outline_size", 4)
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
-	for control in [panorama, illustration, heading, subtitle, lore, action, secondary]:
+	for control in [panorama, illustration, heading, subtitle, lore, action, secondary, compare]:
 		details.add_child(control)
 	details.add_child(training)
 	training.ordered.connect(ordered.emit)
@@ -150,6 +154,8 @@ func _ready() -> void:
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)
 	lore.add_theme_constant_override("line_separation", 2)
+	_button(compare, "", _compare)
+	compare.hide()
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
@@ -165,7 +171,10 @@ func _perform(alternate: bool) -> void:
 		return
 	if id == "inspect" and items.has(selection):
 		var record: Dictionary = items[selection]
+		var index := category
 		show_page("equipment")
+		inspected_key = "bag/" + record.id
+		inspected_filter = index
 		equipment.open_item(record)
 		return
 	if id == "review" or id == "review_scrap":
@@ -208,6 +217,13 @@ func _perform(alternate: bool) -> void:
 func _place_actions() -> void:
 	_layout_actions(details.size, lore, action, secondary)
 	if items.get(selection, {}).get("slot"):
+		if compare.visible:
+			var width := floorf((details.size.x - 62) / 3.)
+			action.size.x = width
+			compare.size = action.size
+			compare.position = action.position + Vector2(width + 10, 0)
+			secondary.size = action.size
+			secondary.position = compare.position + Vector2(width + 10, 0)
 		# At 16 pt the gear view advances 25 logical pixels per line.
 		# Snap after reserving space for the current action buttons.
 		lore.size.y = floorf(lore.size.y / 25.0) * 25.0
@@ -296,6 +312,11 @@ func show_page(id: String, destination := "") -> void:
 	picker.refresh({}, state)
 	if not PAGES.has(id):
 		return
+	var restore := visible and page == "equipment" and id == "bag" and not inspected_key.is_empty()
+	if not restore:
+		inspected_key = ""
+	if not visible or id not in ["bag", "equipment"]:
+		pair.clear()
 	page = id
 	list.columns = 3 if page == "roster" else 1
 	show()
@@ -321,7 +342,12 @@ func show_page(id: String, destination := "") -> void:
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
-	_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
+	if restore:
+		_filter(inspected_filter, inspected_key)
+		_focus_gear(inspected_key)
+		inspected_key = ""
+	else:
+		_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
 	if at_station and destination == bench_target and items.has(planned_recipe):
 		_select(planned_recipe)
 		call_deferred("_reveal_selection")
@@ -329,14 +355,14 @@ func show_page(id: String, destination := "") -> void:
 	bench_target = ""
 
 
-func _filter(index: int) -> void:
+func _filter(index: int, preferred := "") -> void:
 	category = index
 	if page == "party":
 		filters.get_child(index).grab_focus()
 	notebook.history.clear()
 	notebook.expanded = ""
 	review_ids = ""
-	selection = ""
+	selection = preferred
 	scroll.scroll_vertical = 0
 	for i in filters.get_child_count():
 		filters.get_child(i).add_theme_stylebox_override(
@@ -355,6 +381,14 @@ func refresh(data: Dictionary) -> void:
 			if not site.get("resource", false):
 				journal_sites[site.id] = Vector2(site.x, site.z)
 	if visible:
+		# An equip can remove the selected piece from Better, Packs or Worn.
+		# Follow the server's confirmed change before the list picks another row.
+		if page == "bag" and category and items.get(selection, {}).get("slot"):
+			var old: Dictionary = items[selection]
+			for item in _array("inventory"):
+				if item.id == old.id and item.equipped != old.equipped and not _include(item):
+					_focus_gear(selection, true)
+					return
 		_update()
 
 
@@ -400,6 +434,58 @@ func show_find(id: String) -> void:
 	show_page("bag")
 	_select("bag/" + id)
 	call_deferred("_reveal_selection")
+
+
+func _focus_gear(key: String, reset_filter := false) -> void:
+	if reset_filter or not items.has(key):
+		_filter(0, key)
+	if items.has(key):
+		_select(key)
+		call_deferred("_reveal_selection")
+
+
+func _compare() -> void:
+	if page == "bag" and compare.visible and pair.has(selection):
+		_focus_gear(pair[selection])
+
+
+func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
+	var caption := "Equip"
+	if item.equipped:
+		caption = "Unequip"
+		if item.get("owner_name"):
+			subtitle.text = "%s   ·   %s   ·   On %s" % [
+				str(item.rarity).capitalize(), str(item.slot).capitalize(), item.owner_name
+			]
+	elif not item.get("requirement"):
+		for hero in _array("party"):
+			if hero.role == item.role:
+				caption = "Equip " + hero.name
+				break
+	_action("equip:" + item.id, caption, item.equipped or not item.get("requirement"))
+	# Remember only the two IDs. Recheck the live slot and eligibility on
+	# every refresh, including after a swap, sale or change of party.
+	if item.get("change") and not item.equipped:
+		var worn := _equipment(item.role, item.slot)
+		if worn:
+			var key: String = "bag/" + worn.id
+			if pair.get(selection) != key:
+				pair.clear()
+				pair[selection] = key
+				pair[key] = selection
+			compare.text = "View worn"
+			return true
+	elif item.equipped and pair.has(selection):
+		for peer in _array("inventory"):
+			if (
+				"bag/" + peer.id == pair[selection] and peer.get("change")
+				and peer.slot == item.slot and peer.role == item.role and not peer.equipped
+			):
+				lines.append("If you switch to " + peer.name)
+				lines.append(equipment.change_summary(peer))
+				compare.text = "View other"
+				return true
+	return false
 
 
 func _sort() -> void:
@@ -559,6 +645,7 @@ func _update() -> void:
 			_detail(entry)
 		index += 1
 	if items.is_empty():
+		compare.hide()
 		picker.refresh({}, state)
 		panorama.hide()
 		heading.tooltip_text = ""
@@ -922,6 +1009,7 @@ func _surplus(lines: PackedStringArray) -> void:
 
 
 func _detail(e: Dictionary) -> void:
+	var paired := false
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
 	secondary_id = ""
@@ -979,15 +1067,12 @@ func _detail(e: Dictionary) -> void:
 					)
 					_action("", "")
 				else:
-					_action(
-						"equip:" + e.id,
-						"Unequip" if e.equipped else "Equip",
-						e.equipped or not e.get("requirement")
-					)
+					paired = _gear_actions(e, lines)
 			else:
 				lines.append(
 					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
 				)
+	compare.visible = paired
 	if action_id.is_empty():
 		action.hide()
 	if secondary_id.is_empty():
