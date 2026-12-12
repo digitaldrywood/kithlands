@@ -10,6 +10,8 @@ import (
 // level and its fraction toward the following level without rewriting earned
 // XP or resetting the party's health, gear or currency.
 type fieldGrowth struct {
+	// Older saves in the middle of recruitment finish on their original curve.
+	Initiate     string `json:"initiate,omitempty"`
 	CurveVersion int
 	XPCredit     int
 }
@@ -81,14 +83,36 @@ func (f *fieldSession) personalLevel(training int) int {
 	}
 	return cap
 }
+
+// New recruits earn their first techniques in their own homeland. On joining
+// they sync to the company for group content, retaining personal training.
+func (f *fieldSession) trainedLevel(id string, xp int) int {
+	if id != "" && id == f.Initiate {
+		for i, threshold := range f.rules.Levels {
+			if xp < threshold {
+				return max(1, i)
+			}
+		}
+		return len(f.rules.Levels)
+	}
+	return f.personalLevel(xp)
+}
+
+func (f *fieldSession) activeLevel() int {
+	if f.Initiate != "" {
+		return f.heroLevel(f.Initiate)
+	}
+	return f.level()
+}
+
 func (f *fieldSession) heroLevel(id string) int {
-	return f.personalLevel(f.Masteries[id].Training)
+	return f.trainedLevel(id, f.Masteries[id].Training)
 }
 func (f *fieldSession) heroLevels(team [3]string, tracks map[string]masteryTrack) [3]int {
 	var levels [3]int
 	for i, id := range team {
 		if id != "" {
-			levels[i] = f.personalLevel(tracks[id].Training)
+			levels[i] = f.trainedLevel(id, tracks[id].Training)
 		}
 	}
 	return levels

@@ -63,7 +63,10 @@ and protect it from sale and salvage.
    Combat can interrupt travel. E uses the first nearby action. Click
    a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
 5. Gather mint, plant flax and return when it ripens. Use K to review
-   recipes. Visit the matching station before crafting. Trade with Bram.
+   recipes. Choose Professions to browse the recipes of a trade. Follow a
+   Recipe link to make an ingredient, then click the previous recipe title to
+   go back. Stocked lists recipes with enough materials. You still need the
+   listed trade level and station. Trade with Bram.
    Talk to Warden Elin west of the mill for the village story.
 6. Visit the mine and enter the Sunken Vault. Ring Dawn and Dusk to open
    the belfry. Bring a full company, equipment and potions.
@@ -72,7 +75,9 @@ and protect it from sale and salvage.
    and repair the bridge. Defeat both wardens to break the Archivist’s shield.
    Finish the compass and bring it home for permanent mana recovery.
 
-Use the mouse wheel to zoom, L to cycle outdoor light, V to mute and H
+Use L for the Almanac. Review the local forecast, wait for a time of day
+when safe, and record wildlife. The outdoor light override changes the view
+without advancing the clock. Use the mouse wheel to zoom, V to mute and H
 to hide the HUD. Escape backs out of panels or clears targeting.
 
 ## Tracking
@@ -111,7 +116,11 @@ If an unlocked reserve can fill the empty role, that hero joins automatically.
 | Mail | Mill Warden, Pine Hunter |
 | Plate | Stonebreaker, Dusk Knight |
 
-Level is shared by the company. Each recruit also gains personal mastery.
+A new companion starts a solo story at level one. Earn XP in that homeland to
+learn their first techniques. Leaving a story preserves their training. Once
+recruited, they match company levels through ten, then earn further veteran
+levels through personal XP. Older saves already inside a recruitment story
+keep their existing power and health until the hero returns to camp.
 Press Powers under XP to see the leader's current skill and upcoming upgrade.
 At level one use Strike, Ember or Mend according to role, plus automatic
 attacks, Potion and Recall. Bulwark arrives at level 2 and Daze at 3.

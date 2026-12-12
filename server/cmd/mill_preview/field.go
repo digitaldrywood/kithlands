@@ -521,6 +521,14 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	default:
 		frame.Objective = "Explore the valley and hunt for relics"
 	}
+	if f.Initiate != "" {
+		frame.Level = f.activeLevel()
+		frame.XP = f.Masteries[f.Initiate].Training
+		frame.NextLevelXP = 0
+		if frame.Level < len(f.rules.Levels) {
+			frame.NextLevelXP = f.rules.Levels[frame.Level]
+		}
+	}
 	frame.Sky = f.skyReport()
 	f.economyFrame(&frame)
 	f.gardenFrame(&frame)

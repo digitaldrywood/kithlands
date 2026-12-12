@@ -60,7 +60,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 	switch {
 	case s.Owner >= f.Progress.Size:
 		s.Reason = "Recruit a " + s.Role + " hero."
-	case s.Unlock > f.level():
+	case s.Unlock > f.activeLevel():
 		s.Reason = "Unlocks at level " + strconv.Itoa(s.Unlock) + "."
 	case s.MinParty > f.Progress.Size:
 		s.Reason = "Requires a full party."

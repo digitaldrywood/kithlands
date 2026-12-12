@@ -307,6 +307,9 @@ func (f *fieldSession) beginSolo(id string) bool {
 			}
 		}
 	}
+	if !f.unlocked(id) {
+		f.Initiate = id
+	}
 	f.Home = &homeTeam{f.Lineup, f.Leader, f.Progress.HP, f.Mana, f.Cooldowns}
 	f.Lineup = [3]string{id}
 	f.Progress.Size = 1
@@ -324,6 +327,7 @@ func (f *fieldSession) endSolo() {
 		return
 	}
 	team := f.Home
+	f.Initiate = ""
 	f.Home = nil
 	f.Lineup = team.Lineup
 	f.Progress.Size = 0
@@ -425,7 +429,7 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		if !s.Upgraded {
 			s.Basic = true
 			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
-			if i >= 0 && f.level() >= f.rules.ApprenticeLevel {
+			if i >= 0 && f.activeLevel() >= f.rules.ApprenticeLevel {
 				rank := f.rules.Apprentice[hero.Trait]
 				s.Name, s.Description = rank.Name, rank.Description
 			} else if i >= 0 {
@@ -548,7 +552,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 		amount := 8 + f.power()
 		trait := f.hero(f.Lineup[tank]).Trait
 		a := f.rules.Apprentice[trait]
-		trained := f.level() >= f.rules.ApprenticeLevel
+		trained := f.activeLevel() >= f.rules.ApprenticeLevel
 		if trained && trait == "cleave" && f.guarded(tank) {
 			amount += a.Amount
 		}
@@ -607,6 +611,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if id := s.Initiate; id != "" && (s.Home == nil || s.Progress.Size != 1 || s.Lineup[0] != id || s.Unlocked[id] || f.hero(id).ID == "") {
+		return errors.New("invalid recruitment training")
+	}
 	for i, cast := range s.Support {
 		if cast.Remaining == 0 {
 			continue
