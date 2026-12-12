@@ -101,6 +101,7 @@ var leader_id := ""
 var last_point := Vector2.ZERO
 var stride := 0.0
 var voices := 0
+var _closing := false
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
 var _trail_mesh: PlaneMesh
@@ -285,8 +286,20 @@ func footfalls(
 		play_effect(garment, here, gain + variation.randf_range(-3., .0))
 
 
+# Stop playback before tree teardown. A WAV still on the mixer can outlive
+# its player, even after the synchronized score has been stopped.
+func silence() -> void:
+	_closing = true
+	for player in get_children():
+		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
+			player.stop()
+			if player != score:
+				player.queue_free()
+	voices = 0
+
+
 func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
-	if muted or voices >= 12:
+	if _closing or muted or voices >= 12:
 		return
 	# Sol's distant chimes and a puzzle confirmation use the same sample.
 	# Keep foreground confirmations audible when ambience has been turned off.

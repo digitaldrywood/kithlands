@@ -748,17 +748,7 @@ func vista(id: String) -> void:
 
 
 func finish() -> void:
-	# Give the audio mixer a chance to release Ogg playback references.
-	game.set_process(false)
-	game.link.set_process(false)
-	if game.link.snapshot.is_connected(game.receive):
-		game.link.snapshot.disconnect(game.receive)
-	if game.feedback.score:
-		game.feedback.score.stop()
-	for layer in game.climate.players.values():
-		layer.stop()
-	await pause(.25)
-	get_tree().quit()
+	await game.shutdown()
 
 
 # Photograph field specimens where players find them, with the live terrain,

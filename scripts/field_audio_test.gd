@@ -209,7 +209,23 @@ func run() -> void:
 	sky.sun.free()
 	sky.mist.free()
 	sky.queue_free()
-	fx.score.stop()
+	# Close during both a spatial ambience cue and a non-spatial UI sound.
+	# Releasing only the score leaves an active WAV on the Dummy mixer.
+	fx.play_effect("chime", Vector2.ZERO)
+	fx.play_effect("owl")
+	await create_timer(.12).timeout
+	check(fx.voices == 2, "both exit cues still playing")
+	fx.silence()
+	check(not fx.score.playing, "score stopped")
+	fx.play_effect("notice")
+	check(fx.voices == 0, "ignore late cue after shutdown")
+	await process_frame
+	for child in fx.get_children():
+		if child != fx.score:
+			check(
+				not (child is AudioStreamPlayer or child is AudioStreamPlayer3D),
+				"release both WAV players on exit"
+			)
 	fx.queue_free()
 	await create_timer(.3).timeout
 	if not failed:

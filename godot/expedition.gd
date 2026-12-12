@@ -67,6 +67,9 @@ func prop(file: String, point := Vector3.ZERO) -> Node3D:
 
 
 func _ready() -> void:
+	if OS.has_feature("macos"):
+		get_tree().auto_accept_quit = false
+		get_window().close_requested.connect(shutdown, CONNECT_ONE_SHOT)
 	camera.fov = 37
 	# A soft bounce brings the eyes out of shade at portrait distance.
 	portrait_fill.omni_range = 3.25
@@ -173,6 +176,20 @@ func _ready() -> void:
 		var tour := preload("res://expedition_tour.gd").new()
 		add_child(tour)
 		tour.run(self, OS.get_environment("FIELD_PROOF"))
+
+
+# Keep the mixer alive long enough to release the last audio buffers.
+# Stop new frames and delayed impact sounds during this short drain.
+func shutdown(code := 0) -> void:
+	set_process(false)
+	link.set_process(false)
+	if link.snapshot.is_connected(receive):
+		link.snapshot.disconnect(receive)
+	feedback.silence()
+	for layer in climate.players.values():
+		layer.stop()
+	await get_tree().create_timer(.35, true, false, true).timeout
+	get_tree().quit(code)
 
 
 func formation() -> void:

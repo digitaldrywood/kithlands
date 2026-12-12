@@ -87,9 +87,13 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
-		benchmark = "benchmark=1" in str(JavaScriptBridge.get_interface("window").location.search).trim_prefix("?").split("&")
-	if not benchmark:
+		var search := str(JavaScriptBridge.get_interface("window").location.search)
+		var flags := search.trim_prefix("?").split("&")
+		benchmark = "benchmark=1" in flags
+		laps = 8 if "travel=1" in flags else 0
+	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
 	# Reuse real world data for a controlled rendering-only transition.
 	# Disconnect input and block further world updates during the tour.
@@ -97,6 +101,9 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if laps > 0:
+		await _travel(laps)
+		return
 	var groups := OS.get_environment("PROFILE_GROUPS") == "1"
 	if OS.has_feature("web"):
 		var query := str(JavaScriptBridge.get_interface("window").location.search)
@@ -141,18 +148,7 @@ func _tour() -> void:
 		previous = place
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
-		# Release synchronized music and ambience after measurement. With
-		# the Dummy driver, shutdown can race the last two mixer buffers.
-		game.set_process(false)
-		game.link.set_process(false)
-		if game.link.snapshot.is_connected(game.receive):
-			game.link.snapshot.disconnect(game.receive)
-		if game.feedback.score:
-			game.feedback.score.stop()
-		for layer in game.climate.players.values():
-			layer.stop()
-		await get_tree().create_timer(.35).timeout
-		get_tree().quit(int(_failed))
+		await game.shutdown(int(_failed))
 
 
 # Estimate contribution by toggling geometry after each timed sample.
@@ -205,3 +201,59 @@ func _counts() -> Vector2i:
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 	)
+
+
+## Opt in with FIELD_PROFILE=1 FIELD_TRAVEL_LAPS=8 scripts/expedition.command mac
+## Web profile exports use ?travel=1 for eight laps.
+## Use the same live actors and terrain renderer. No campaign or server travel.
+## The snapshot source is disconnected before entering this loop.
+func _travel(laps: int) -> void:
+	var baseline: Dictionary = game.state.duplicate(true)
+	var failed := false
+	for lap in laps:
+		for zone in game.world.origins:
+			var start := Time.get_ticks_msec()
+			var packet := baseline.duplicate(true)
+			packet.story.id = zone.id
+			packet.story.name = zone.name
+			packet.sky.place = zone.id
+			packet.sky.look = ""
+			packet.events = []
+			packet.combat = false
+			for actor in packet.party:
+				actor.x = zone.x + 1.2 * int(actor.id)
+				actor.z = zone.z
+			game.receive(packet)
+			# Web can fetch both the homeland and its resident rig. Do not
+			# time the first loading overlay as the destination frame.
+			while game.region._active_land != zone.id and Time.get_ticks_msec() - start < 60000:
+				await get_tree().process_frame
+			game.link.set_process(false)
+			game.curtain.hide()
+			await RenderingServer.frame_post_draw
+			var first := Time.get_ticks_msec() - start
+			for frame in 11:
+				await RenderingServer.frame_post_draw
+			if game.region._active_land != zone.id:
+				push_error("Missed destination " + zone.id)
+				failed = true
+			print(
+				"TRAVEL ",
+				JSON.stringify(
+					{
+						"lap": lap + 1,
+						"id": zone.id,
+						"first_ms": first,
+						"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+						"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+						"orphans": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+						"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+						"static_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
+						"gpu_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+						"voices": game.feedback.voices
+					}
+				)
+			)
+	print("PROFILE incomplete" if failed else "PROFILE finished")
+	if not OS.has_feature("web"):
+		await game.shutdown(int(failed))
