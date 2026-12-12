@@ -92,7 +92,8 @@ class Piece:
             mesh.materials.append(palette[index])
         layer = mesh.color_attributes.new("Coat", "FLOAT_COLOR", "POINT")
         for v, c in zip(layer.data, self.shades):
-            v.color = (*c, 1)
+            # glTF COLOR_0 is normalized, including the tips of bright scales.
+            v.color = (*(min(1.0, max(0.0, x)) for x in c), 1)
         for p, m in zip(mesh.polygons, self.slots):
             p.material_index = slots.index(m)
             p.use_smooth = True

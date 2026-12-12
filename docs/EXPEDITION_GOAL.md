@@ -36,21 +36,21 @@ to change technologies.
 Research, evaluate and install appropriate trustworthy free tools, plugins,
 MCP integrations and Codex skills for:
 
-- [ ] Godot development
-- [ ] Blender automation
-- [ ] Procedural 3D modeling
-- [ ] Character modeling and rigging
-- [ ] Skeletal animation
-- [ ] GLSL and Godot shaders
-- [ ] Physically based rendering
-- [ ] Procedural terrain
-- [ ] Vegetation generation
-- [ ] Texture generation and processing
-- [ ] Asset optimization and compression
-- [ ] Visual benchmarking
-- [ ] Automated gameplay testing
-- [ ] Game UI and UX
-- [ ] Performance profiling
+- [x] Godot development
+- [x] Blender automation
+- [x] Procedural 3D modeling
+- [x] Character modeling and rigging
+- [x] Skeletal animation
+- [x] GLSL and Godot shaders
+- [x] Physically based rendering
+- [x] Procedural terrain
+- [x] Vegetation generation
+- [x] Texture generation and processing
+- [x] Asset optimization and compression
+- [x] Visual benchmarking
+- [x] Automated gameplay testing
+- [x] Game UI and UX
+- [x] Performance profiling
 
 Use AI-assisted asset creation and procedural generation wherever they
 improve quality.

@@ -262,3 +262,29 @@ godot --headless --path godot --script "$PWD/scripts/field_specimens.gd" -- "$pr
 Each mesh name matches the base site ID. The Go recipe guide publishes a shared specimen key for the same plant or mineral outside the Vale. All sites retain independent availability. Mint uses its original asset and fishing pools use the animated shoal shader. The 16 notebook plates show the actual harvest in its habitat. The first pass includes every loaded remote node for inspection. For reproducible lighting use FIELD_SCENARIO with a copy of a daytime camp save and no recently depleted nodes.
 
 Inspect the near and normal-distance views and the square WebP exports. Check each silhouette, legibility at 42 pixels, terrain clipping and vegetation in front of the subject. Copy accepted WebP files into godot/specimens/ and retain import metadata. Recheck Crafting → Recipes and Crafting → Professions on desktop and tablet. No marker, compass overlay or coordinate belongs in these pictures.
+
+## Reproducible local tooling
+
+The game runs without a model service or networked editor plug-in. The project uses local Blender Python recipes with a limited export directory, the Godot command line, the Godot GDScript Patterns and Game Studio playtest workflows, and project-owned validation scripts. The actor and environment generators have direct access to mesh data, pivots and material assignments. An additional editor automation server would duplicate those capabilities for this pipeline.
+
+| Work | Local tools and evidence |
+|---|---|
+| Modeling, rigging and animation | Blender batch mode, art/forge_heroes.py, forge_kin.py and facial_motion.py, Godot field_skeleton.gd and the stride and support suites |
+| Terrain, vegetation and materials | art/region.py, hedgerow.py and weathered_stone.py, Godot shader imports, field_terrain_test.gd and field_finish_test.gd |
+| Texture processing and transfer size | ImageMagick, Godot imports, field_codec_probe.py, Brotli and gzip. Keep masks lossless where channel error changes material boundaries. |
+| Rendering and interface review | Metal, GL Compatibility, Playwright Chromium in isolated profiles, expedition-benchmark.mjs and expedition-party.mjs |
+| Profiling and simulation | scripts/field_profile.gd, the Go campaign and balance simulators, browser cold and repeat loads described in [streaming results](EXPEDITION_STREAMING.md) |
+
+The optional [Khronos validator](https://github.com/KhronosGroup/glTF-Validator) and [GDToolkit](https://pypi.org/project/gdtoolkit/) live under client/tmp. Neither is included in game packages. Install and run from the repository root. The project path in the last command must be an imported staging copy.
+
+```sh
+mkdir -p client/tmp/field-tools
+npm install --prefix client/tmp/field-tools --ignore-scripts --no-audit --no-fund gltf-validator@2.0.0-dev.3.10
+uv venv client/tmp/field-tools/venv
+uv pip install --python client/tmp/field-tools/venv/bin/python gdtoolkit==4.5.0
+client/tmp/field-tools/venv/bin/gdparse godot/party_orders.gd godot/companion_profiles.gd
+node scripts/field_validate_models.cjs
+godot --headless --path client/tmp/expedition-19591/game --script "$PWD/scripts/field_tangent_test.gd"
+```
+
+On December 12 the validator found 1,619 out-of-range COLOR_0 components in 15 of 46 GLBs. Rebuilding those recipes with normalized vertex colors changed exactly those components. Projected geometry, material indices and texture bytes stayed identical. A second pass reported zero errors. Three warnings on wardrobe.glb indicate normal maps without stored tangents. Enabling Blender's tangent exporter alone produced identical bytes because some faces require triangulation. Native and web staging both imported four finite tangent components per vertex for all three affected surfaces. Keep the import check alongside the source check when switching engines or exporters.

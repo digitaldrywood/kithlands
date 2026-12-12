@@ -156,3 +156,6 @@ Press / and select Take command or Heal or attack? in the Guide. Shortened the t
 
 ### Quick orders in the field
 Browser run `node client/e2e/expedition-party.mjs 19591` confirmed Shift+B, Shift+N and Shift+T in sequence, preserving leader 0 and every profile through reload. Inspected client/tmp/party-orders-xdmrn8/{orders,quick-boss,quick-auto}.png. Touch panels omit the keyboard labels. `go test . -run 'Test(PartyProfileShortcut|Profile|Guardian)' -count=1` and `go vet .` passed in server/cmd/mill_preview. The prior full GOFLAGS=-timeout=30m make validate-data balance-sim test including Tide passed (821.463s in mill_preview).
+
+### Source-model and tool audit
+See [the tool inventory and rebuild commands](EXPEDITION_ART.md#reproducible-local-tooling). Installed GDToolkit 4.5.0 and Khronos gltf-validator 2.0.0-dev.3.10 under client/tmp/field-tools. Ran gdparse on six modified interface and actor scripts. Ran the source validator, compared fifteen difficult files against the exact clipped source bytes, then ran field_tangent_test.gd on both native and WebGL staging projects. All three normal-mapped garment surfaces have finite tangent data in both. See client/tmp/gltf-1797098111094-final.log. Inspected Metal client/tmp/normalproof-1797098192827-{rook,fenn}-{arrival,orbit}.png, where saturated edges still read clearly against volcanic paving and the reef.

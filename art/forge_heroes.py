@@ -237,7 +237,9 @@ class Part:
         attr = mesh.color_attributes.new(
             name="Tint", type="FLOAT_COLOR", domain="POINT"
         )
-        attr.data.foreach_set("color", np.array(self.colors, dtype="f").ravel())
+        # Keep baked highlights in glTF’s normalized COLOR_0 range.
+        colors = np.array(self.colors, dtype="f").clip(0.0, 1.0)
+        attr.data.foreach_set("color", colors.ravel())
         mesh.color_attributes.active_color = attr
         uv = mesh.uv_layers.new(name="Grain")
         for poly, group in zip(mesh.polygons, self.groups):
