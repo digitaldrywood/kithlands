@@ -14,8 +14,18 @@ func TestRecipeGuide(t *testing.T) {
 	if err := json.Unmarshal(f.raw, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources) {
+	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources)+len(f.storyDefs) {
 		t.Fatal("missing wilderness harvest art")
+	}
+	for _, d := range f.storyDefs {
+		id, source := hollowNode(d.ID), d.Detour.Hollow.Source
+		note := w.Notes[f.economy.Nodes[id].Item]
+		if w.Specimens[id] != source || note.Plate != source {
+			t.Errorf("%s must share the %s field illustration, got %+v", id, source, note)
+		}
+		if _, leaked := f.wild.Resources[id]; leaked {
+			t.Errorf("guide added %s to wilderness spawns", id)
+		}
 	}
 	for id, src := range w.Specimens {
 		if f.economy.Nodes[id].Item == "" || f.economy.Nodes[id] != f.economy.Nodes[src] {

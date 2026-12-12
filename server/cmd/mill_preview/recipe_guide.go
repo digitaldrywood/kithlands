@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -90,7 +91,12 @@ func (f *fieldSession) recipeGuide() error {
 	world["material_notes"] = b
 	// The same wild material keeps its silhouette across regions. Aliases
 	// describe art only. Availability still comes from each field snapshot.
-	aliases, err := json.Marshal(f.wild.Resources)
+	plates := make(map[string]string, len(f.wild.Resources)+len(f.storyDefs))
+	maps.Copy(plates, f.wild.Resources)
+	for _, d := range f.storyDefs {
+		plates[hollowNode(d.ID)] = d.Detour.Hollow.Source
+	}
+	aliases, err := json.Marshal(plates)
 	if err != nil {
 		return err
 	}
