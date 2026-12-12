@@ -203,6 +203,10 @@ func _perform(alternate: bool) -> void:
 
 func _place_actions() -> void:
 	_layout_actions(details.size, lore, action, secondary)
+	if items.get(selection, {}).get("slot"):
+		# At 16 pt the gear view advances 25 logical pixels per line.
+		# Snap after reserving space for the current action buttons.
+		lore.size.y = floorf(lore.size.y / 25.0) * 25.0
 
 
 func handle_escape() -> void:
