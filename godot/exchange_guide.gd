@@ -2,11 +2,17 @@ extends RefCounted
 ## Interpret the active station and merchant quotes supplied by the field.
 
 var notes: Dictionary = {}
+var expanded := ""
 var history: Array[Dictionary] = []
 
 
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
+		return
+	if str(meta).begins_with("sample/"):
+		var site := str(meta).trim_prefix("sample/")
+		expanded = "" if expanded == site else site
+		bag.call_deferred("_update")
 		return
 	var trail := history.duplicate()
 	var key := "craft/" + str(meta)
@@ -56,6 +62,8 @@ func ingredients(bag, e: Dictionary) -> String:
 		var enough: bool = held >= e.needs[id]
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
+		if note.get("plate"):
+			line = _sample(note, 44, line)
 		if (
 			not enough
 			and prices.has(id)
@@ -68,10 +76,8 @@ func ingredients(bag, e: Dictionary) -> String:
 		elif note.has("recipe"):
 			var verb := "Hunt" if str(note.recipe).begins_with("call_") else "Recipe"
 			line += "   [color=#8dd9ec][url=%s]%s[/url][/color]" % [note.recipe, verb]
-		elif not enough:
+		elif not enough and expanded != note.get("plate"):
 			line += "   [color=#bbcada]%s[/color]" % note.hint
-		if note.get("plate"):
-			line = _plate(note, 42) + line
 		if not enough and not prices.has(id):
 			outside = true
 		parts.append(line)
@@ -86,15 +92,22 @@ func ingredients(bag, e: Dictionary) -> String:
 	return "\n".join(parts)
 
 
-func _plate(note: Dictionary, side: int) -> String:
-	return "[img=%dx%d]res://specimens/%s.webp[/img]   " % [side, side, note.plate]
+func _sample(note: Dictionary, side: int, label: String) -> String:
+	var open: bool = expanded == note.plate
+	var size := 144 if open else side
+	var photo := "[img=%dx%d]res://specimens/%s.webp[/img]" % [size, size, note.plate]
+	var verb := "Shrink" if open else "Inspect"
+	var link := "[url=sample/%s]%s   [color=#8dd9ec]%s[/color][/url]" % [note.plate, photo, verb]
+	if open:
+		return link + "\n" + label + "   [color=#bbcada]%s[/color]" % note.hint
+	return link + "   " + label
 
 
 func _samples(trade: String, lines: PackedStringArray) -> void:
 	var samples := PackedStringArray()
 	for note in notes.values():
 		if note.get("trade") == trade:
-			samples.append(_plate(note, 70) + note.name)
+			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
 		lines.append("Use the gathering filter on your compass to search by sight.")

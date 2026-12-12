@@ -74,6 +74,13 @@ fi
 godot --headless --path "$out/game" --import
 godot --headless --path "$out/game" --script "$PWD/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$out/game/region.gd"
+# Godot 4.7 may exit successfully even when a nested preload failed.
+# Check the staged entry point before launching a server or signing an app.
+godot --headless --path "$out/game" --check-only --script res://expedition.gd 2>&1 | tee "$out/compile.log"
+if grep -Eq '^(SCRIPT ERROR|ERROR):' "$out/compile.log"; then
+  echo "Expedition script check failed. See $out/compile.log" >&2
+  exit 1
+fi
 if [[ "$mode" == app ]]; then exec bash scripts/expedition_app.sh "$out"; fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.

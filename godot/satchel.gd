@@ -130,6 +130,7 @@ func _ready() -> void:
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label(subtitle, 16, MUTED)
 	lore.bbcode_enabled = true
+	lore.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	lore.meta_clicked.connect(notebook.follow.bind(self))
 	lore.meta_clicked.connect(HOUSE.follow_link.bind(self))
 	lore.meta_clicked.connect(Roster.follow_project.bind(self))
@@ -306,6 +307,7 @@ func _filter(index: int) -> void:
 	if page == "party":
 		filters.get_child(index).grab_focus()
 	notebook.history.clear()
+	notebook.expanded = ""
 	review_ids = ""
 	selection = ""
 	scroll.scroll_vertical = 0
@@ -466,6 +468,7 @@ func _select(key: String) -> void:
 	if items.has(key):
 		selection = key
 		notebook.history.clear()
+		notebook.expanded = ""
 		review_ids = ""
 		lore.scroll_to_line(0)
 		_update()
