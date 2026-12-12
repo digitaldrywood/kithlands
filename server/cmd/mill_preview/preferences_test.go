@@ -20,11 +20,15 @@ func TestPresentationPreferences(t *testing.T) {
 		return w.Body.String()
 	}
 	post(`{"Music":50,"motion":1}`, 200)
+	post(`{"action_0":1}`, 400)
+	post(`{"action_0":1,"action_1":0}`, 200)
+	post(`{"action_2":18}`, 400)
+	post(`{"action_2":17}`, 200)
 	for _, bad := range []string{`{"Music":30,"xp":1}`, `{"Effects":-1}`, `{"motion":null}`, `{"resolution":3}`, `null`, `{}{}`} {
 		post(bad, 400)
 	}
 	h = preferences(path)
-	if got := post("{}", 200); got != `{"Music":50,"motion":1}` {
+	if got := post("{}", 200); got != `{"Music":50,"action_0":1,"action_1":0,"action_2":17,"motion":1}` {
 		t.Fatal(got)
 	}
 }

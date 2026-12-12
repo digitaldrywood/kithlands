@@ -112,6 +112,7 @@ var finger := -1
 var info: Dictionary = {}
 var foe: Dictionary = {}
 var skills: Array = []
+var action_keys := "123456789"
 var options: Array = []
 var hovered := -1
 var age := 0.0
@@ -766,7 +767,7 @@ func _tooltip() -> void:
 	_box(pane, edge_color)
 	var art: Texture2D = ICONS.get(s.icon, ICONS.bag)
 	sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
-	var name: String = s.name if touch else "%s    [%d]" % [s.name, hovered + 1]
+	var name: String = s.name if touch else "%s    [%s]" % [s.name, action_keys[hovered]]
 	_text(Rect2(x + 69, y + 6, 367, 26), name, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	_text(
 		Rect2(x + 69, y + 32, 367, 23), GUIDE.source(s, info), 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT
@@ -803,7 +804,7 @@ func _hotbar() -> void:
 	for i in mini(skills.size(), hotkeys.size()):
 		var b := hotkeys[i]
 		var s: Dictionary = skills[i]
-		_icon(b, s.icon, str(i + 1), not s.get("learned", not s.locked))
+		_icon(b, s.icon, action_keys[i], not s.get("learned", not s.locked))
 		var r := b.get_rect()
 		var remaining := maxf(0, s.remaining - age)
 		if remaining > 0 and s.cooldown > 0:

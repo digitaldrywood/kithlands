@@ -6,14 +6,35 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 )
+
+// A permutation of nine distinct keys from the action bar palette.
+// Missing assignments in older files retain the original number row.
+func validActionKeys(values map[string]int) bool {
+	var seen [18]bool
+	for i := range 9 {
+		key, ok := values["action_"+strconv.Itoa(i)]
+		if !ok {
+			key = i
+		}
+		if key < 0 || key >= len(seen) || seen[key] {
+			return false
+		}
+		seen[key] = true
+	}
+	return true
+}
 
 // Preferences are local to a server installation and shared by all nine saves.
 // An empty object reads current choices. Updates merge only known controls.
 func preferences(base string) http.Handler {
 	limits := map[string]int{"Master": 100, "Music": 100, "Ambience": 100, "Effects": 100,
 		"resolution": 2, "shadows": 1, "motion": 1, "movement": 2, "wheel": 1, "numbers": 1, "map_size": 2, "map_opacity": 4}
+	for i := range 9 {
+		limits["action_"+strconv.Itoa(i)] = 17
+	}
 	var mu sync.Mutex
 	path := base + ".preferences.json"
 	current := map[string]int{}
@@ -25,6 +46,11 @@ func preferences(base string) http.Handler {
 					current[k] = v
 				}
 			}
+		}
+	}
+	if !validActionKeys(current) {
+		for i := range 9 {
+			delete(current, "action_"+strconv.Itoa(i))
 		}
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -47,6 +73,10 @@ func preferences(base string) http.Handler {
 				return
 			}
 			next[k] = v
+		}
+		if !validActionKeys(next) {
+			http.Error(w, "duplicate assignment", 400)
+			return
 		}
 		buf, _ := json.Marshal(next)
 		if len(patch) > 0 && base != "" {

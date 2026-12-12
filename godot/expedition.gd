@@ -169,7 +169,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if tactics.handle_key(event):
 			return
-		var index: int = event.keycode - KEY_1
+		var index := -1
+		if event.keycode >= KEY_0 and event.keycode <= KEY_Z:
+			index = hud.action_keys.find(String.chr(event.keycode))
 		if index >= 0 and index < state.skills.size():
 			order(state.skills[index].id)
 			return

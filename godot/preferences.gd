@@ -22,6 +22,8 @@ var saved := false
 var finish := Button.new()
 var reset := Button.new()
 var heading := Label.new()
+var change_page := Button.new()
+var bindings := preload("res://action_keys.gd").new()
 
 
 func setup(owner_shelf: Node) -> void:
@@ -48,11 +50,42 @@ func setup(owner_shelf: Node) -> void:
 	finish.pressed.connect(save)
 	shelf._button(reset, "Restore defaults", self)
 	reset.pressed.connect(_defaults)
+	shelf._button(change_page, "Action keys", self)
+	change_page.pressed.connect(_change)
+	add_child(bindings)
+	bindings.setup(self)
+	visibility_changed.connect(_opened)
 	_defaults()
 	_request({})
 
 
+func _opened() -> void:
+	if visible:
+		bindings.show()
+		_change()
+
+
+func _change() -> void:
+	bindings.visible = not bindings.visible
+	for b in buttons.values():
+		b.visible = not bindings.visible
+	change_page.text = "Settings" if bindings.visible else "Action keys"
+	heading.text = "Action keys" if bindings.visible else "Settings"
+	if bindings.visible:
+		bindings.select(bindings.chosen)
+	info.text = (
+		"Choose a slot, then a key. Used keys swap."
+		if bindings.visible
+		else "Select to cycle   ·   Applies to all adventures"
+	)
+
+
 func _defaults() -> void:
+	for i in 9:
+		values["action_%d" % i] = i
+	if bindings.visible:
+		_apply()
+		return
 	for key in buttons:
 		values[key] = 100 if key in MIX else 0
 	values.map_opacity = 3
@@ -65,7 +98,10 @@ func layout() -> void:
 	size = Vector2(820, 612) if wide else Vector2(440, 1020)
 	scale = Vector2.ONE * minf(screen.x / size.x, screen.y / size.y)
 	position = (screen - size * scale) * .5
-	heading.size = Vector2(size.x, 78)
+	bindings.layout(wide)
+	change_page.size = Vector2(150, 48)
+	change_page.position = Vector2(size.x - 170, 16)
+	heading.size = Vector2(size.x if wide else 264, 78)
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.position = Vector2(0, size.y - 112)
 	info.size.x = size.x
@@ -90,6 +126,12 @@ func _cycle(key: String) -> void:
 
 
 func _apply() -> void:
+	var letters := ""
+	for i in 9:
+		letters += bindings.KEYS[int(values["action_%d" % i])]
+	game.hud.action_keys = letters
+	if bindings.visible:
+		bindings.select(bindings.chosen)
 	for key in buttons:
 		var n := int(values[key])
 		if key in MIX:
@@ -117,7 +159,7 @@ func save() -> void:
 func _request(body: Dictionary) -> void:
 	busy = true
 	info.text = "Saving settings…" if saved else "Loading settings…"
-	for b in buttons.values() + [reset, finish]:
+	for b in buttons.values() + [reset, finish, change_page]:
 		b.disabled = true
 	var url: String = game.link.endpoint.get_slice("/step", 0) + "/preferences"
 	if network.request(url, game.link.headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
@@ -126,7 +168,7 @@ func _request(body: Dictionary) -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	busy = false
-	for b in buttons.values() + [reset, finish]:
+	for b in buttons.values() + [reset, finish, change_page]:
 		b.disabled = false
 	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
 	if result != HTTPRequest.RESULT_SUCCESS or not data is Dictionary:
