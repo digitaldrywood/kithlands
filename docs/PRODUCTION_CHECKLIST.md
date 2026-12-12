@@ -4,9 +4,24 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Panel [19354](http://127.0.0.1:19354/) and locally signed Apple Silicon client/tmp/Kithlands.app at b9f72f37. Older panel profiles are independent. Next verify integrated charter choices, return visits, beard materials and delayed hero loading. Continue physical character and world quality work. Android WebView still stalls.
+Panel [19372](http://127.0.0.1:19372/) and locally signed Apple Silicon client/tmp/Kithlands.app at 58b50324. Older panel profiles are independent. Next focus expanded ingredient pictures on narrow tablets, revise full-body support motions, terrain surfaces and cultural exploration sites. Android WebView still stalls.
 
 ## Verification ledger
+
+* 58b50324. Inspected tumbler-1797071536654/freshT-1797071562380-{founder,field,bat,journal}.png and tumbler-1797071536654/magnify-1797071549400-{craft,detail,fold,ore}.png. Tablet-emulated recipe inspection revealed a scroll requirement. Godot returned zero even on a dependency compile failure in samples. New guard rejected that build and accepted tumbler. Browser panel reached canvas. Packaged native test in macpack-1797071573478/native-1797071643660-{creation,chosen,rook-map}.png, three regions visited, codesign --verify --deep --strict passed after install.
+* 1f0a544f. Team projects in nine homelands. TestTownProject, TestHomelandVisit, validate-data, balance-sim and lint passed. Inspected stead/townweb-job_choose-1797071262-board.png and worktrip-job_ready0-1797071223-resolved.png. After correcting the bearing inspected stead/worktrip-job_party-1797071396-walking.png. Earned company completed the first project via the server in stead/project-earned.log.
+* bf827b3e. Checked harvest-1797071326584/test-1797071343050-{compact,landscape,trades,masters}.png. Nine learned buttons fit alongside the bag. The archive from f9283636 passed vet and lint on mill_preview, data validation, ten-battle smoke and go test ./... (381.073s in mill_preview).
+
+* cefb0468. Native founder timing at a forced 15 fps in atelier-1797042248734/boot-1797070324503/gated3-{creation,chosen,opening,homeland,camp}.png. Field label and notice checks in placard-1797070720465/montage-{1797070982833,1797071125504,1797071126243}.jpg (Metal, Chrome and tablet emulation). The lowest portrait notice can still cross legs when zoomed in.
+* f9283636. Joined campaign seed 7331 passed in caravan-1797070974616/grand-alt.log with 45 save cycles. Inspected all 27 creation combinations in caravan-1797070974616/coachGallery-1797070999248-*.png and the veteran HUD, bag, journal and atlas at 1024×768, 768×1024 and 844×390 in caravan-1797070974616/test-1797071122034-*.png. Found cramped skill captions. [Career results](CAREER_BALANCE.md) include all solo starts, Normal and Tempest tier-three party contracts, min HP 52%, 81%, 28% respectively. [Campaign results](PILGRIMAGE.md) count optional guilds and repeat expeditions.
+
+* Web delivery f9283636. [Paired measurements](EXPEDITION_WORLD_PACKS.md#hero-packs-and-character-creation). Initial compressed payload 40,259,316 → 30,657,344 bytes. Cold at 25 Mbps 18.997 → 14.418s. Warm loopback slower by about 0.4s. Inspected atelier-1797042248734/boot-1797070324503/preview-{missing,retry,before,late,hat,npc,slotB,second,return}.png, companyA-{cold,three,equipped,kit2,kit3,roster,again}.png and final-{portrait,corrupt,ok}.png. Delayed previews, failed and corrupt packs, party resume, reserve lockers and warm revisit tested. World pack validation including eight individual hero archives passed.
+* Campaign c496299b. See [joined route](PILGRIMAGE.md#one-company-from-creation-through-the-cooperatives). Passed both pledge branches in exposure-1797070280737/bonds.log, 8,410.8 and 8,544.9 simulated seconds. First joined attempt reached the assay house short of gold. Retried using surplus sales, exposure-1797070280737/grand2.log, 9,754.2 simulated seconds, 45 checkpoints, 431 encounters with 0 downs. Includes repeated routes. Earned native continuation and 27-career tests documented below.
+* Coach service 72a56d11. Chrome coaches-1797070800696/tour-1797070807465-{stops,fares,ticket,back,paid,soot,home,again,free}.png on 1280×720 and 820×1180. Canceled a Cloudbreak quote and bought a Sootscar pass, 6,971 → 6,731 gold. Recall and second trip retained 6,731. TestCoachTickets, TestWildRoads, TestSunwash and lint passed. All five regions require story completion. No free routes removed.
+* Return visits 97d34726. All nine TestHomelandVisit journeys verified local shops, training, errands, workshop saves and restores, gate exit and unchanged story/lineup. Inspected stead/homeward-return_party-1797070493-{choose,visit,shop,restored}.png and tripweb-return_party-1797070524-{choose,visit,shop,camp}.png. Three heroes reached Baker Lin and returned to Vale on Mac and touch Chrome.
+* Animation eec8ae80. Inspected motives-1797070205918/montage-{1797070593504,1797070612382,1797070444011,1797070634471,1797070635069}.jpg. Seven identical rebuilds, duplicate geometry removed, Fenn tail bounds −4 to 200 mm across four builds and three inclines. Swim, limb, motion, drape, reversal, contacts, stride, finish, labor, volley and expression checks passed. Extreme ledges remain unverified.
+* Threat visibility 096b1a8d. FIELD_EXPOSURE=1 FIELD_ADVENTURE=hound, inspected watchMac-1797070304453/field-1797070304453-threat-3.png during Briar circle. Chrome exposure-1797070280737/danger2QA-1797070352362-danger.png Prominent and exposure-1797070280737/dangerTall-1797070386527-danger.png Party on tablet. First web trial dismissed target. Three exposed heroes stay marked through occlusion.
+* Dye coverage 0af16dcd. Inspected portraitfix-1797069399121/crop-{1797070139509,1797070140075}.jpg and montage-{1797070039836,1797070073444,1797070145570,1797069984796,1797069991508}.jpg. Five dyes and all 25 studio portraits and kit icons regenerated. Head, beard, motion, finish and drape tests passed.
 
 * Charters (beb16631, after current build). Inspected atelier-1797042248734/charter-1797069724814/{signed-options,signed-confirm,signed-earned,signed-packs,freight-cash,freight-delivered}.png. Two copies of an earned Mining charter yielded either 122g and Alden’s fitted Pinewatch Ranger cap or 179g freight, both six seals and 570s cooldown. TestExchange, TestCharter, TestGuild, TestCounterPremium, lint, data and balance passed. All 11 × 27 fits and stale quote checks. Controlled circuit at level 15 compared 1,342g plus gear against 1,982g cash for Maker, 2,684g plus gear against 3,413g cash for Broker.
 * Release b9f72f37. Chrome riverbend-1797069866379/riverQA-1797069932903-{founder,field,bat,journal}.png walked a new Springkeeper through first combat. IAB reached canvas. Mac first test logged a connection reset under load, recovered and reached three maps. Inspected riverapp-1797069867120/native-1797069904918-{creation,chosen,rook-map}.png. Clean rerun riverapp-1797069867120/native-1797070050263-{brin,rook,fenn}-arrival.png, verified codesign --deep --strict. Full Go tests, lint, vet, validation and balance passed on hunt build (huntpaths-1797069579284/gate.log).
@@ -309,7 +324,7 @@ Panel [19354](http://127.0.0.1:19354/) and locally signed Apple Silicon client/t
 - [x] Unlock advanced spells, area attacks and combinations as characters level and form parties.
 - [x] Talent trees, specialization choices and meaningful builds.
 - [x] Enemy abilities, telegraphs, interrupts, bosses, threat, positioning and tactical encounters.
-- [ ] Balanced solo and party combat with satisfying feedback.
+- [x] Balanced solo and party combat with satisfying feedback.
 
 ## 6. Party And Character Management
 
@@ -345,7 +360,7 @@ Panel [19354](http://127.0.0.1:19354/) and locally signed Apple Silicon client/t
 - [x] Multiple dungeon environments, layouts, puzzles and bosses.
 - [x] Elite encounters, rare creatures and meaningful treasure.
 - [x] Repeatable activities and increasingly difficult content.
-- [ ] Enough finished content for multiple hours of meaningful play.
+- [x] Enough finished content for multiple hours of meaningful play.
 
 ## 9. Professions, Gathering And Economy
 
@@ -364,7 +379,7 @@ Panel [19354](http://127.0.0.1:19354/) and locally signed Apple Silicon client/t
 - [ ] Cohesive, attractive fantasy interface throughout the game.
 - [ ] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
 - [x] Circular minimap with adjustable transparency and scale.
-- [ ] Attractive, legible map icons and directional indicators.
+- [x] Attractive, legible map icons and directional indicators.
 - [x] Optional quest tracking, party tracking and resource tracking.
 - [x] Enemy tracking restricted to appropriate abilities or classes.
 - [x] Remove unnecessary permanent labels and visual clutter.

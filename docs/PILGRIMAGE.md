@@ -304,3 +304,51 @@ The toolsmith test repeats the full assisted campaign. It buys all five tools fo
 Both invested runs completed all 40 shifts, the five artifact commissions, four freight orders and 27 save/reload checkpoints. The same 1,435 gold from exports, 855 supply cost and 332 opening fees left the underlying trade margin unchanged. Harvest improvements also reduced gathering trips, so the amount of combat gold changed slightly. Waiting fell to about 7% of this segment. The solver makes no mistakes and does no reading. Human puzzle time and interest over many shifts still need playtesting. Players can skip any adjustment and keep gathering, crafting or adventuring while work completes.
 
 In Chrome, installing the cedar smoke rack at Cloudbreak reduced 6,172 gold to 5,182. Two Smoke inputs raised the displays to 4/4 and 2/5 with 22 seconds left. Vent filled the second gauge, made export immediately available, and the export paid the displayed 99 gold and two seals. The new shift started on its own 38-second deadline.
+
+## One company from creation through the cooperatives
+
+Run from server with a private test directory. The initial world seed is
+fixed for comparison. The driver starts a new company, plays the stories
+and buys materials with earned gold. It never reads a player's save.
+
+```sh
+KITHLANDS_PILGRIMAGE=2048/grand,7331/grand-alt go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout 45m
+```
+
+This route takes the first or second pledge in every homeland. It follows
+each choice into a three-chapter companion story and continues into the
+Far Roads. It brings the same group through the first contract circuit,
+Crownwater, the fifth crossing, the Ninth Lock and the river memorial.
+It then sells spare equipment through the merchant's surplus review,
+builds workshop tools, opens cooperatives and completes trade shifts.
+The last leg repeats contracts at higher tiers and plays the three
+return voyages.
+
+| Seed 2048 checkpoint | Simulated minutes elapsed | Encounters | Gold |
+| --- | ---: | ---: | ---: |
+| Nine stories, Vale and both courts | 24.5 | 52 | 1,135 |
+| Companion chapters | 58.3 | 156 | 2,619 |
+| First nine contracts | 84.4 | 237 | 3,898 |
+| Paper boats | 96.9 | 276 | 4,862 |
+| All cooperatives | 111.1 | 293 | 1,908 |
+| Higher tiers and voyages | 162.6 | 431 | 5,337 |
+
+The first attempt lacked cash for the second cooperative. Selling surplus
+gear raised 1,980 gold before the retry reached the workshops. The trade
+circuit used 40 purchases, 29 crafts and 40 shifts, including 48.6 seconds
+waiting on production. Exports paid 1,435 gold against opening and stock
+costs of 332 and 909 gold. Commissions and tool investments are separate.
+The result suggests keeping a reserve of saleable finds before attempting
+all cooperatives in one visit.
+
+These times include walking, repeat harvests, encounters and production.
+They exclude human reading and decision time. The driver knows the
+solutions, takes optional routes and does not use the paid coaches.
+No claim about a typical player's completion time follows from this run.
+
+Seed 7331 with the alternate pledge also completed all 40 shifts and
+45 save cycles. First clears took 6,826.9 simulated seconds with 301
+encounters. Including the additional tiers and voyages the route took
+9,922.5 seconds (2 h 45 min 22.5 s) with 438 encounters, 3,080 actions,
+25.68 km walked, minimum health 38% and no knockouts. Surplus gear
+provided 1,819 gold. The company returned home with 5,236 gold.

@@ -101,6 +101,34 @@ when safe, and record wildlife. The outdoor light override changes the view
 without advancing the clock. Use the mouse wheel to zoom, V to mute and H
 to hide the HUD. Escape backs out of panels or clears targeting.
 
+## Visiting a finished homeland
+
+At camp open **Roster → Homelands** and choose the hero whose homeland
+you want to visit. **Visit homeland** brings the current party along.
+You can take on a local errand, train or visit a workshop. Return through
+the gate to resume your earlier Vale lead. **Play story** is the separate
+solo replay.
+
+Bring a tank, damage dealer and healer to contribute to the local project.
+Use the Homelands page to follow the directions, read the problem and
+choose the matching job. Return to the bench together when all three are
+done to choose payment.
+
+## Identifying materials
+
+In Crafting, choose **Inspect** next to an ingredient or a trade sample.
+The larger picture shows how the resource looks outdoors and names its
+sources. **Shrink** returns to the small picture. The compass gathering
+filter is optional.
+
+## Getting back to a district
+
+Complete a district story in the Far Roads, then open the atlas at
+Kingfisher Camp or the inn. Choose **Far Roads coaches**. A single
+fare covers everyone. A pass costs ten fares and includes the first ride.
+You can review the destination and remaining gold before committing.
+The ferry and walking routes remain free.
+
 ## Following a lead
 
 After a founder’s first homecoming, **Choose a hero** suggests a missing
