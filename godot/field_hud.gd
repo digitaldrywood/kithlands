@@ -900,7 +900,7 @@ func _guide() -> void:
 	area.position.y = header.position.y + 104
 	if steps.visible:
 		return
-	if route.tutor.visible:
+	if route.tutor and route.tutor.visible:
 		route.draw_tutor(self)
 		return
 	var hint := PackedStringArray()

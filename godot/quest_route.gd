@@ -3,7 +3,7 @@ extends Button
 ## objective only. Keep deliveries, choices and claims inside their menus.
 
 const BADGE := preload("res://compass/quest.svg")
-var tutor := Button.new()
+var tutor: Button
 var teacher := ""
 var order := ""
 var caption := ""
@@ -63,7 +63,10 @@ func draw_goal(hud, lines: PackedStringArray) -> void:
 
 
 func training(hud, y: float) -> void:
-	if not tutor.get_parent():
+	# Creation can close before the first field snapshot. Create the
+	# button only when the HUD can take ownership in the same call.
+	if not tutor:
+		tutor = Button.new()
 		hud._button(tutor, _visit.bind(hud))
 		tutor.button_down.connect(func(): teacher = hud.tracked.get("instructor", ""))
 	tutor.visible = (
