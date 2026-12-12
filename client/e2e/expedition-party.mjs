@@ -118,15 +118,18 @@ try {
   if (workshop) {
     assert.equal(start.party[0].rested_xp, 80);
     assert(start.rest_area);
-    for (const [id, quantity] of [
-      ["flax", 7],
-      ["mint", 5],
-      ["iron", 9],
-    ]) {
-      const stacks = start.inventory.filter((item) => item.id === id);
-      assert.equal(stacks.length, 1);
-      assert.equal(stacks[0].quantity, quantity);
+    function checkMaterialStacks(inventory) {
+      for (const [id, quantity] of [
+        ["flax", 7],
+        ["mint", 5],
+        ["iron", 9],
+      ]) {
+        const stacks = inventory.filter((item) => item.id === id);
+        assert.equal(stacks.length, 1);
+        assert.equal(stacks[0].quantity, quantity);
+      }
     }
+    checkMaterialStacks(start.inventory);
     await page.keyboard.press("k");
     await shot("crafting");
     await click(405, 184);
@@ -189,6 +192,7 @@ try {
     const back = await enter();
     assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
     assert.equal(back.party[0].rested_xp, 80);
+    checkMaterialStacks(back.inventory);
     assert.equal(back.storage.route_loot, true);
     assert.equal(back.storage.packs.company.used, 1);
     assert.equal(back.storage.packs.alden.used, 1);

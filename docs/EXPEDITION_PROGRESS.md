@@ -4,6 +4,22 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Check stacks after loading an adventure
+
+On `codex/old-mill-3d` after a7408cdb, ran
+`node client/e2e/expedition-party.mjs 19908 --workshop` twice.
+Inspected `client/tmp/party-orders-qcZjoD/sort-*.png`, `routing.png`,
+`packed.png` and `packed-twice.png`. The second run in
+`party-orders-7NNl0o` also verifies one row each for seven flax, five mint
+and nine iron after F8 and reload. Packs first stayed on, with one helmet
+in Alden's pack and one in the shared bag. Both Go checks passed.
+
+```sh
+cd server
+go test ./cmd/mill_preview -run '^Test(CommissionOverflow|Storage.*|Charter.*|GuildPatrons|PersonalPacks|PackedKit|FieldVaultPacks|RegionalTechniqueSupplies|RegionalSeedPackets)$' -count=1 -v
+go test ./cmd/mill_preview -run '^Test(FieldGathering|PrimarySchoolHandoffAndGathering)$' -count=1 -v
+```
+
 ## December 12 · Reflected light on characters
 
 [Matched crossing captures and commands](proofs/expedition-lamplight-K39q6Y8r/README.md)
