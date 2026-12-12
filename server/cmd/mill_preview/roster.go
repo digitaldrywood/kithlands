@@ -266,6 +266,7 @@ func (f *fieldSession) swap(id string) {
 	f.dirty = true
 }
 func (f *fieldSession) resetActions() {
+	f.clearRhythms()
 	f.posts = nil
 	f.Support = [3]supportCast{}
 	f.Casting = fieldCast{}

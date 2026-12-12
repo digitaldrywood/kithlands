@@ -35,7 +35,7 @@ func (f *fieldSession) checkLevels() error {
 			return errors.New("invalid level threshold")
 		}
 	}
-	return nil
+	return f.checkRhythms()
 }
 func (f *fieldSession) migrateLevels(e *expedition) error {
 	if e.CurveVersion == 0 {

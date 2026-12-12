@@ -130,6 +130,7 @@ func (f *fieldSession) finishCast() {
 	f.resolveCast(id, target)
 }
 func (f *fieldSession) resolveCast(id string, target *foeState) {
+	first := len(f.events)
 	technique := f.startTechnique(id, target)
 	before := 0
 	if target != nil {
@@ -175,11 +176,13 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 			f.hit(target, tank, f.power()+8, id)
 		}
 	}
+	f.startRhythm(id, first)
 	f.finishTechnique(technique)
 	f.resolveLinks(id, target, before)
 }
 
 func (f *fieldSession) recall() {
+	f.clearRhythms()
 	for _, l := range f.rules.Links {
 		delete(f.Cooldowns, "link:"+l.Start)
 	}
@@ -508,6 +511,9 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	}
 	amount = min(f.mitigate(victim, amount, heavy), f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
+	if f.Progress.HP[victim] == 0 {
+		delete(f.Cooldowns, f.rhythmKey(victim))
+	}
 	if e.Kind == "archivist" && e.Phase >= 2 && heavy {
 		drained := min(amount, e.MaxHP-e.HP)
 		e.HP += drained
@@ -516,6 +522,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 		}
 	}
 	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"})
+	f.ripple(victim)
 	if f.Progress.HP[f.Leader] > 0 {
 		return false
 	}
@@ -588,20 +595,23 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		role := f.roleOrder(f.Company[i].Role)
 		target := f.priorityTarget(i, target)
-		if role == healer {
-			if ally := f.triage(i); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
+		canHit := target != nil && target.HP > 0 && target.Chasing && target.dist(f.Members[i]) < f.attackReach(i) && f.mesh.clear(f.Members[i], target.point)
+		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, canHit) {
+			if ally := f.triage(i); ally >= 0 {
 				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
 				f.Attack[i] = 3.2
 				f.Mana[i] -= 7
+				if f.Progress.Size == 1 {
+					f.Cooldowns["solo-mend"] = f.Attack[i] + 1
+				}
+				f.releaseRhythm(i, nil, ally)
 				continue
 			}
 		}
-		if target == nil || target.HP == 0 || !target.Chasing || !f.mesh.clear(f.Members[i], target.point) {
+		if !canHit {
 			continue
 		}
-		if target.dist(f.Members[i]) >= f.attackReach(i) {
-			continue
-		}
+		hp := target.HP
 		switch {
 		case role == tank:
 			f.hit(target, i, f.power(), "attack")
@@ -617,12 +627,11 @@ func (f *fieldSession) fight(dt float64) {
 			f.Mana[i] -= 4
 			f.Attack[i] = 1.85
 		case role == healer:
-			power := 4 + f.heroLevel(f.Lineup[i])
-			if f.Progress.Size == 1 {
-				power += 6
-			}
-			f.hit(target, i, power, "attack")
+			f.hit(target, i, f.healerStrike(i), "attack")
 			f.Attack[i] = 1.4
+		}
+		if target.HP < hp {
+			f.releaseRhythm(i, target, -1)
 		}
 	}
 	if f.Recovery > 4 {

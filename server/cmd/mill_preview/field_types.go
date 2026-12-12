@@ -58,6 +58,7 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	FollowThrough      string  `json:"follow_through,omitempty"`
 	NextRank           string  `json:"next_rank,omitempty"`
 	Link               string  `json:"link,omitempty"`
 	LinkName           string  `json:"link_name,omitempty"`
@@ -95,6 +96,7 @@ type apprenticeSkill struct {
 }
 
 type fieldRules struct {
+	Rhythms         rhythmBook
 	ApprenticeLevel int `json:"apprentice_level"`
 	Apprentice      map[string]apprenticeSkill
 	Tempest         tempestRules

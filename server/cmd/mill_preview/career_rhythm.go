@@ -1,0 +1,235 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type rhythmRule struct {
+	Name, Detail    string
+	Value, Distance float64
+}
+type rhythmBook struct {
+	Level  int
+	Window float64
+	Paths  map[string]rhythmRule
+}
+
+func (f *fieldSession) checkRhythms() error {
+	b := f.rules.Rhythms
+	if b.Level <= f.rules.SignatureLevel || b.Level > len(f.rules.Levels) || b.Window <= 0 || len(b.Paths) != len(f.heroes) {
+		return fmt.Errorf("invalid career follow-up progression")
+	}
+	for _, h := range f.heroes {
+		r := b.Paths[h.Trait]
+		if r.Name == "" || r.Value <= 0 || !strings.Contains(r.Detail, "#") || r.Distance < 0 || h.Trait == "chain" && (r.Distance <= 0 || r.Distance >= 8) {
+			return fmt.Errorf("invalid career follow-up %s", h.Trait)
+		}
+	}
+	return nil
+}
+func (f *fieldSession) rhythmKey(i int) string {
+	id := f.Lineup[i]
+	return "follow:" + id + ":" + f.hero(id).Trait
+}
+func (f *fieldSession) rhythmHint(s *fieldSkill) {
+	if !s.Upgraded || s.Owner >= f.Progress.Size {
+		return
+	}
+	b := f.rules.Rhythms
+	r := b.Paths[f.hero(f.Lineup[s.Owner]).Trait]
+	detail := strings.ReplaceAll(r.Detail, "#", fmt.Sprint(r.Value))
+	if r.Distance > 0 {
+		detail = strings.ReplaceAll(detail, "@", fmt.Sprint(r.Distance))
+	}
+	info := fmt.Sprintf("%s · Once within %.0fs of this skill in combat, %s", r.Name, b.Window, detail)
+	if f.heroLevel(f.Lineup[s.Owner]) < b.Level {
+		s.NextRank = fmt.Sprintf("Lv %d · %s", b.Level, info)
+		return
+	}
+	s.FollowThrough = info
+	if remaining := f.Cooldowns[f.rhythmKey(s.Owner)]; remaining > 0 {
+		s.LinkName = r.Name
+		s.LinkTime = remaining
+	}
+}
+
+// Save the window on the individual hero and career. A second signature
+// refreshes one opportunity, never a stack. Missed strikes earn nothing.
+func (f *fieldSession) startRhythm(id string, first int) {
+	if !f.signatures() || !f.inBattle() {
+		return
+	}
+	var i int
+	switch id {
+	case "slash":
+		i = tank
+	case "spark":
+		i = striker
+	case "mend":
+		i = healer
+	default:
+		return
+	}
+	if f.Progress.HP[i] <= 0 || f.heroLevel(f.Lineup[i]) < f.rules.Rhythms.Level {
+		return
+	}
+	if i != healer {
+		actor := strconv.Itoa(i)
+		landed := false
+		for _, ev := range f.events[first:] {
+			if ev.Actor == actor && ev.Kind == id && ev.Amount > 0 {
+				landed = true
+				break
+			}
+		}
+		if !landed {
+			return
+		}
+	}
+	f.Cooldowns[f.rhythmKey(i)] = f.rules.Rhythms.Window
+}
+
+// Springwell instead anticipates the next enemy hit. The ally has to
+// survive that blow and the healer has to be conscious.
+func (f *fieldSession) ripple(victim int) {
+	if !f.signatures() || f.Progress.HP[healer] <= 0 || f.Progress.HP[victim] <= 0 || f.hero(f.Lineup[healer]).Trait != "spring" {
+		return
+	}
+	key := f.rhythmKey(healer)
+	r := f.rules.Rhythms.Paths["spring"]
+	if f.Cooldowns[key] > 0 && f.techniqueHeal(healer, victim, int(r.Value)) {
+		f.rhythmEvent(healer, key, r.Name)
+	}
+}
+
+// These follow-ups only use successful automatic attacks or automatic heals.
+// Links, active spells and follow-ups never trigger one another.
+func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
+	if !f.signatures() {
+		return
+	}
+	key := f.rhythmKey(i)
+	if f.Cooldowns[key] <= 0 || f.Progress.HP[i] <= 0 {
+		return
+	}
+	path := f.hero(f.Lineup[i]).Trait
+	rule := f.rules.Rhythms.Paths[path]
+	v := rule.Value
+	switch path {
+	case "cleave":
+		for j := range f.Foes {
+			other := &f.Foes[j]
+			if other == e || !other.Chasing || other.HP <= 0 || other.Returning || other.dist(f.Members[i]) > f.attackReach(i) || !f.mesh.clear(f.Members[i], other.point) {
+				continue
+			}
+			before := other.HP
+			f.hit(other, i, int(v), "link")
+			if other.HP < before {
+				f.rhythmEvent(i, key, rule.Name)
+				return
+			}
+		}
+		return
+	case "ward":
+		if e.HP <= 0 || e.Remaining > 0 {
+			return
+		}
+		e.Timer += v
+	case "leech":
+		if f.Progress.HP[i]*2 >= f.member(f.Progress, i).MaxHP {
+			v /= 2
+		}
+		if !f.techniqueRecharge("guard", v) {
+			return
+		}
+	case "flame":
+		if e.HP <= 0 || e.HP*2 >= e.MaxHP {
+			return
+		}
+		before := e.HP
+		f.hit(e, i, int(v), "link")
+		if before == e.HP {
+			return
+		}
+	case "chain":
+		if e.dist(f.Members[i]) < rule.Distance && e.Stun <= 0 && e.Bind <= 0 || !f.techniqueRecharge("spark", v) {
+			return
+		}
+	case "frost":
+		if e.HP <= 0 || e.Stun <= 0 || e.Bind >= e.Stun+v {
+			return
+		}
+		e.Bind = e.Stun + v
+	case "barrier":
+		if !f.guarded(i) || !f.refillLowest(i, v) {
+			return
+		}
+	case "bloom":
+		if ally < 0 {
+			return
+		}
+		var nearest *foeState
+		radius := f.attackReach(i)
+		for j := range f.Foes {
+			other := &f.Foes[j]
+			d := other.dist(f.Members[i])
+			if other.Chasing && !other.Returning && other.HP > 0 && d <= radius && f.mesh.clear(f.Members[i], other.point) {
+				nearest, radius = other, d
+			}
+		}
+		if nearest == nil {
+			return
+		}
+		hp := nearest.HP
+		f.hit(nearest, i, int(v), "link")
+		if hp == nearest.HP {
+			return
+		}
+	default:
+		return
+	}
+	f.rhythmEvent(i, key, rule.Name)
+}
+func (f *fieldSession) rhythmEvent(i int, key, name string) {
+	delete(f.Cooldowns, key)
+	actor := strconv.Itoa(i)
+	f.events = append(f.events, fieldEvent{Actor: actor, Target: actor, Kind: "technique", Label: name})
+}
+
+func (f *fieldSession) healerStrike(i int) int {
+	power := 4 + f.heroLevel(f.Lineup[i])
+	if f.Progress.Size == 1 {
+		power += 6
+	}
+	return power
+}
+
+// A solo healer used to spend successive turns matching the enemy's
+// incoming damage, even while the enemy had only one hit point left.
+func (f *fieldSession) prioritizeHeal(i int, target *foeState, canHit bool) bool {
+	if f.Progress.Size > 1 {
+		return true
+	}
+	hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP
+	if hp >= capHP*2/3 {
+		return false
+	}
+	if !canHit {
+		return true
+	}
+	if target.HP <= f.healerStrike(i) {
+		return false
+	}
+	return hp*3 < capHP || f.Cooldowns["solo-mend"] <= 0
+}
+
+func (f *fieldSession) clearRhythms() {
+	delete(f.Cooldowns, "solo-mend")
+	for key := range f.Cooldowns {
+		if strings.HasPrefix(key, "follow:") {
+			delete(f.Cooldowns, key)
+		}
+	}
+}

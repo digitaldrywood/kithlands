@@ -31,6 +31,8 @@ static func status(s: Dictionary) -> String:
 static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
 	lines.append(s.description)
+	if s.get("follow_through"):
+		lines.append("[color=#eec894]" + s.follow_through + "[/color]")
 	if s.get("link"):
 		lines.append("[color=#83ebd5]" + s.link + "[/color]")
 	var data := "%d mana   ·   %.1fs cooldown" % [s.cost, s.cooldown]
@@ -85,6 +87,7 @@ static func gains(old: Dictionary, data: Dictionary) -> Array[int]:
 		if (
 			(s.get("learned") and not before.get("learned"))
 			or (s.get("upgraded") and not before.get("upgraded"))
+			or (s.get("follow_through") and not before.get("follow_through"))
 			or (
 				s.get("basic")
 				and data.get("level", 1) > old.get("level", 1)

@@ -1,0 +1,98 @@
+package main
+
+import (
+	"os"
+	"testing"
+	"time"
+)
+
+// Run from the actual empty founder selection to each first story's handoff.
+// This is an opt-in campaign run with no gear, class changes, warps or XP grants.
+func TestCareerOrigins(t *testing.T) {
+	if os.Getenv("KITHLANDS_CAREERS") == "" {
+		t.Skip("Set KITHLANDS_CAREERS=1 for all starter playthroughs")
+	}
+	g := testGame(t)
+	g.chooseFounder = true
+	for _, h := range fresh(t).heroes {
+		for _, path := range h.Paths {
+			t.Run(h.ID+"/"+path, func(t *testing.T) {
+				f, err := g.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				f.Seed = 2048
+				if v := f.step(fieldCommand{Init: true}, time.Unix(1, 0)); !v.Creating || len(v.Party) != 0 {
+					t.Fatal("missing creation")
+				}
+				v := pulse(f, fieldCommand{Action: "create:" + h.ID + ":" + path})
+				if v.Level != 1 || v.Story.ID != h.ID || len(v.Party) != 1 || f.hero(h.ID).Trait != path {
+					t.Fatal("invalid career", v.Message)
+				}
+				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
+				p.recruit(h.ID)
+				t.Logf("CAREER %s %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, f.hero(h.ID).Role, p.ticks, p.combat, p.encounters, p.downs, p.low, p.v.Level)
+				if p.encounters < 1 || p.v.Level < 2 || p.downs > 0 {
+					t.Fatal("starter balance")
+				}
+			})
+		}
+	}
+}
+
+// Optionally replay veteran contracts from a completed pilgrimage. Each
+// path starts with a fresh copy, so the player's save is never written.
+func TestCareerContracts(t *testing.T) {
+	src := os.Getenv("KITHLANDS_CAREER_SAVE")
+	if src == "" {
+		t.Skip("set KITHLANDS_CAREER_SAVE to a completed pilgrimage")
+	}
+	replayCareerContracts(t, src, os.Getenv("KITHLANDS_CAREER_STYLE"))
+}
+func replayCareerContracts(t *testing.T, src, style string) {
+	data, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := testGame(t)
+	for _, h := range fresh(t).heroes {
+		for _, path := range h.Paths {
+			t.Run(h.ID+"/"+path, func(t *testing.T) {
+				file := t.TempDir() + "/campaign.json"
+				if err := os.WriteFile(file, data, 0600); err != nil {
+					t.Fatal(err)
+				}
+				f, err := g.newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, techniqueHits: map[string]int{}}}
+				p.visit("camp")
+				p.turn("class:" + h.ID + ":" + path)
+				p.turn("swap:" + h.ID)
+				role := f.roleOrder(f.hero(h.ID).Role)
+				if f.Progress.Size != 3 || f.Lineup[role] != h.ID || f.hero(h.ID).Trait != path || f.Marks["contract:"+h.ID] < 3 {
+					t.Fatal("ineligible save", f.Lineup, f.Progress.Message)
+				}
+				if style == "prepared" || style == "tempest" {
+					p.specialize = 2
+					p.trainCareer(h.ID)
+					if style == "tempest" {
+						p.turn("difficulty:tempest")
+						if !f.tempestActive() {
+							t.Fatal("no tempest")
+						}
+					}
+				}
+				p.orders()
+				before := f.Marks["contract:"+h.ID]
+				p.mission("contract", h.ID)
+				n := p.techniqueHits[f.rules.Rhythms.Paths[path].Name]
+				t.Logf("PARTY %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d charges=%d", h.ID, path, p.ticks, p.combat, p.encounters, p.downs, p.low, n)
+				if f.Marks["contract:"+h.ID] != before+1 {
+					t.Fatal("did not finish veteran contract")
+				}
+			})
+		}
+	}
+}

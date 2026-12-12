@@ -32,6 +32,7 @@ func (f *fieldSession) checkLinks() error {
 }
 
 func (f *fieldSession) linkHint(s *fieldSkill) {
+	f.rhythmHint(s)
 	for _, l := range f.rules.Links {
 		if s.ID != l.Finish {
 			continue

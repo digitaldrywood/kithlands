@@ -12,6 +12,17 @@
   },
   "spawn":{"x":-5,"z":0},
   "signature_level":4,
+  "rhythms":{"level":6,"window":5,"paths":{
+    "cleave":{"name":"Reap","detail":"a basic swing deals # damage to a second engaged foe in reach.","value":7},
+    "ward":{"name":"Stagger","detail":"a basic hit delays a foe’s next attack by #s outside a windup.","value":0.65},
+    "leech":{"name":"Defy","detail":"a basic hit cuts Bulwark’s cooldown by #s below half health, half that otherwise.","value":2},
+    "flame":{"name":"Ember","detail":"an automatic bolt leaving a foe below half health burns for # more damage.","value":8},
+    "chain":{"name":"Draw","detail":"a basic shot from @m away or against a rooted or stunned foe cuts Ricochet’s cooldown by #s.","distance":4,"value":1.25},
+    "frost":{"name":"Rime","detail":"a basic hit on a stunned foe keeps it rooted for #s after the stun.","value":1.4},
+    "spring":{"name":"Ripple","detail":"the next ally struck recovers # health if they survive.","value":6},
+    "barrier":{"name":"Flux","detail":"an automatic hit or heal while guarded gives # mana to a companion.","value":6},
+    "bloom":{"name":"Graft","detail":"an automatic heal hits the nearest engaged foe within 7m for # damage.","value":8}
+  }},
   "links":[
     {"start":"guard","finish":"mend","level":4,"name":"Haven","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to each living ally"},
     {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","amount":12,"detail":"deal 12 extra base damage"},
