@@ -68,6 +68,8 @@ func run() -> void:
 			var p := a * .27 + b * .32 + c * .41 - Vector3(focus.x, 0., focus.y)
 			_verify(p, heights)
 		for room in rooms:
+			if water:
+				_verify_edge(room.rect, focus, region.footing, heights)
 			var middle: Vector2 = room.rect.get_center() - focus
 			var world_point := Vector3(middle.x + focus.x, 0, middle.y + focus.y)
 			var grade: float = region.footing.height(world_point)
@@ -230,3 +232,24 @@ func _check_trace(region: Node3D, id: String, room: Dictionary, rooms: Array) ->
 		push_error("Inaccessible or obstructing clue by " + label)
 		failed = true
 	traces += 1
+
+
+# Wet basins are carved on a one-metre grid. Sample each walkable perimeter
+# at a half-metre cadence plus both exact corners, including narrow stairs.
+func _verify_edge(
+	rect: Rect2, focus: Vector2, footing: RefCounted, heights: PackedVector2Array
+) -> void:
+	var corners := [
+		rect.position,
+		Vector2(rect.end.x, rect.position.y),
+		rect.end,
+		Vector2(rect.position.x, rect.end.y)
+	]
+	for j in 4:
+		var a: Vector2 = corners[j - 1]
+		var b: Vector2 = corners[j]
+		var n := ceili(a.distance_to(b) * 2.)
+		for i in n:
+			var p := a.lerp(b, float(i) / n)
+			var y: float = footing.height(Vector3(p.x, 0., p.y))
+			_verify(Vector3(p.x - focus.x, y - .018, p.y - focus.y), heights)

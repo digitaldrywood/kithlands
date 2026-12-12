@@ -70,6 +70,7 @@ static func build(
 		for i in N:
 			var p := focus + Vector2(_outer(i - 46), z)
 			var bank := 100.0
+			var margin := 10.
 			var built := false
 			var path := 100.0
 			var wave := sin(p.x * 0.59) * cos(p.y * 0.54)
@@ -77,6 +78,12 @@ static func build(
 				var rect: Rect2 = room.rect
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
+				if water and edges.x < 5. and edges.y < 5.:
+					# The navigation floor is a union of boxes. A smooth minimum
+					# of Euclidean corner distances closes their sawtooth notches.
+					var gap := edges.max(Vector2.ZERO).length()
+					var lap := maxf(0., 1.84 - absf(margin - gap))
+					margin = minf(margin, gap) - lap * lap / 7.36
 				if room.trail:
 					bank = minf(bank, maxf(edges.x, edges.y))
 					path = minf(path, offset.length() * .68)
@@ -103,7 +110,13 @@ static func build(
 			var rise := grade.height(p)
 			var h := rise - 0.018
 			if water:
-				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * (0.66 + rise)
+				# Keep every walkable half-grid corner level. Only the
+				# surrounding apron descends into the basin.
+				if bank > .71:
+					var swell := sin(p.x * .51 + p.y * .32) * cos(p.y * .39 - p.x * .21)
+					var toe := .45 + .28 * swell + .14 * wave
+					var width := 1.45 if id == "oren" else 1.3 if id == "alden" else 1.18
+					h -= smoothstep(toe, toe + width, margin) * (.66 + rise)
 			elif bank > 1.65:
 				# Sea trenches, flower terraces and weathered glacial hollows
 				# taper to zero before the four corners of a walkable metre.
@@ -191,6 +204,7 @@ static func build(
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	region._scenery(land)
 	if water:
+		_waterside(region, id, points)
 		var lake := MeshInstance3D.new()
 		var surface := ArrayMesh.new()
 		for index in points.size():
@@ -220,3 +234,30 @@ static func _outer(axis: int, inner := 44) -> float:
 	if absi(axis) == inner + 1:
 		return signi(axis) * (inner + 10.)
 	return float(axis)
+
+
+# Trace the actual water level across the near lattice. Roots and boulders
+# follow the emergent edge regardless of local grade, river width or bends.
+static func _waterside(region: Node3D, id: String, points: PackedVector3Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = id.hash() + 38917
+	var threshold: float = {"alden": .137, "oren": .18, "rook": .11, "sol": .132}[id]
+	for j in range(2, 152):
+		for i in range(2, N - 3):
+			var index := j * N + i
+			var a := points[index]
+			for step in [1, N]:
+				var b := points[index + step]
+				if (a.y > -.244) == (b.y > -.244) or rng.randf() > threshold:
+					continue
+				var p := a.lerp(b, (-.244 - a.y) / (b.y - a.y))
+				var roll := rng.randf()
+				var size := rng.randf_range(.41, .86)
+				var turn := rng.randf() * TAU
+				if id == "oren" and roll > .72:
+					region.place("Lilies", p.x, p.z, size * .78, turn, -.221)
+				elif id in ["alden", "oren"] and roll > .26:
+					region.place("Reeds", p.x, p.z, size, turn, -.244)
+				else:
+					var kind := "Slate" if id == "rook" else "Stone"
+					region.place(kind, p.x, p.z, size * .62, turn, -.32)
