@@ -25,6 +25,7 @@ type lockWard struct {
 	Wave                                               []string
 }
 type lockPlan struct {
+	Homecoming                                                     []questDef
 	Name, Intro, Captain, Table, Exit, Final, Finale, Finish, Sill string
 	Gate, Base                                                     fieldSite
 	Level, XP, Gold, Quality                                       int

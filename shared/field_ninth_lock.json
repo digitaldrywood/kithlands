@@ -8,12 +8,17 @@
   "table": "Senn’s chart",
   "exit": "Quarry lift",
   "final": "The Last Counterweight",
-  "finish": "The gates lift. In the morning the mill pond fills with paper boats. Each one bears the name of someone who came home.",
+  "finish": "The gates lift. The quarry whistle sounds three times. Linn is waiting at the mine with a list of names.",
   "finale": "One clutch still holds all three boats. The iron steward wakes when the pressure falls. Defeat it in the southern chamber and release the counterweight.",
   "level": 8,
   "xp": 185,
   "gold": 110,
   "quality": 3,
+  "homecoming": [
+    {"id":"manifest","icon":"belfry","after":"ninth_lock","name":"The names on the gate","npc":"shaft","description":"Linn • I chalked a mark here each time we heard a knock from below. All morning the children have been rubbing them out. Look, the youngest is standing on a pail to reach the last one.","objective":"Read the tally with Linn at the mine","event":"done:ninth_lock","goal":1,"to":"shaft","xp":14,"gold":12,"coda":"Linn folds three pages from the shift book into paper boats. She asks you to take them to Tor."},
+    {"id":"wick","icon":"beacon","after":"manifest","name":"Light enough for paper","npc":"hermit","description":"Tor • A candle will sink a paper boat. A single strand of lantern nettle will burn cold for a whole night. Find a sprig at the southern ruins. I still have the stone you used to grind the first one.","objective":"Bring Tor one lantern nettle for the wicks","item":"moss","goal":1,"to":"moss","xp":36,"gold":38,"coda":"Tor slips a green thread under each fold. Inside the last boat is a thumbprint in coal dust."},
+    {"id":"launch","icon":"tide","after":"wick","name":"The names we carried","npc":"warden","description":"Elin • We used to ring the bell for everyone we lost. Will you read out the names of the living this time? The whole riverbank is listening.","objective":"Read the roll with Warden Elin","event":"done:wick","goal":1,"to":"warden","xp":65,"gold":95,"quality":3,"coda":"Three voices answer from the crowd. Then thirty. Follow the paper boats from Kingfisher Bridge by the mill."}
+  ],
   "wards": [
     {
       "id": "foundry", "call": "Rigging", "cross": "Hoist Row", "name": "Chain House",

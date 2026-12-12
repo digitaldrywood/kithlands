@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -104,6 +105,7 @@ func TestNinthLockParty(t *testing.T) {
 	if err != nil || !loaded.done(lockQuest) || *loaded.Lock != *f.Lock {
 		t.Fatalf("lost completed crews: %v", err)
 	}
+	testHomecoming(t, loaded, save)
 	t.Log(c.ticks, c.encounters, c.walked, c.low)
 }
 
@@ -221,5 +223,45 @@ func TestNinthLockRecovery(t *testing.T) {
 	c.turn("")
 	if r.Barge != before || f.lockDest() != berth.ID {
 		t.Fatal("missing regroup route")
+	}
+}
+
+func testHomecoming(t *testing.T, f *fieldSession, save string) {
+	t.Helper()
+	for i, q := range f.court.Dock.Homecoming {
+		action := "quest:" + q.ID
+		if f.paperBoats() != 1+2*i || f.questAction(action) {
+			t.Fatal("payout away from homecoming host", q.ID)
+		}
+		f.warp(f.place(q.NPC).point)
+		if q.Item != "" {
+			if f.questAction(action) {
+				t.Fatal("delivery without goods")
+			}
+			f.give(q.Item, q.Goal)
+		}
+		f.journalAction("pin:" + q.ID)
+		if f.Pinned != q.ID || !f.questAction(action) || f.Pinned != "" || f.questAction(action) {
+			t.Fatal("chapter claim or pin", q.ID)
+		}
+		if err := f.save(save); err != nil {
+			t.Fatal(err)
+		}
+		next, err := testGame(t).newField(fieldShared, save)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = next
+		frame := fieldFrame{}
+		f.questFrame(&frame)
+		found := false
+		for _, row := range frame.Quests {
+			if row.ID == q.ID && row.Done && strings.Contains(row.Description, f.hero(f.Lock.Captains[i]).Name) {
+				found = true
+			}
+		}
+		if !found || frame.Boats != 3+i*2 {
+			t.Fatal("missing pilot or fleet", q.ID, frame.Boats)
+		}
 	}
 }

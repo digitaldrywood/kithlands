@@ -88,6 +88,7 @@ func (f *fieldSession) memoryAvailable(q questDef) bool {
 
 func (f *fieldSession) openBook() []questDef {
 	book := slices.Clip(f.questBook)
+	book = f.addHomecoming(book)
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			q.After = "" // The active pledge and previous chapters were checked above.

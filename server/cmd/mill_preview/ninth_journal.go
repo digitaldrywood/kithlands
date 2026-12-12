@@ -11,6 +11,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	q := journalEntry{ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · equipment", p.XP, p.Gold)}
 	if f.done(lockQuest) {
 		q.Description = p.Finish
+		frame.Boats = f.paperBoats()
 		if r != nil {
 			for i, h := range r.Captains {
 				q.Description += " " + f.hero(h).Name + " • " + p.Allies[h][r.Choices[i]][1] + "."

@@ -11,6 +11,7 @@ var atlas := Lens.new()
 var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
+var memorial := preload("res://paper_boats.gd").new()
 var feedback := Feedback.new()
 var impacts := preload("res://combat_text.gd").new()
 var powers := preload("res://ancestry_effects.gd").new()
@@ -86,6 +87,7 @@ func _ready() -> void:
 	lamp.light_energy = 1.5
 	lamp.omni_range = 2.5
 	add_child(weather)
+	add_child(memorial)
 	weather.setup(mill, camera, true)
 	weather.fit_camp(camp)
 	add_child(climate)
@@ -656,6 +658,7 @@ func play_event(hit: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	wheel.rotate_x(dt * 0.48)
+	memorial.drift(state.get("paper_boats", 0), center, dt)
 	if feedback.score:
 		feedback.score.reading = (
 			bag.visible or almanac.visible or trial.visible or council.visible or shelf.veil.visible

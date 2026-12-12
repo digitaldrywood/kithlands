@@ -36,6 +36,7 @@ type journalEntry struct {
 	Done        bool   `json:"done"`
 }
 type questView struct {
+	Boats    int            `json:"paper_boats,omitempty"`
 	Flotilla *lockView      `json:"flotilla,omitempty"`
 	Court    string         `json:"court,omitempty"`
 	Lights   int            `json:"lights,omitempty"`
@@ -60,6 +61,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		known[q.ID] = true
 	}
 	if err = f.checkLock(); err != nil {
+		return err
+	}
+	if err := f.checkHomecoming(known); err != nil {
 		return err
 	}
 	return f.initMemories(dir, known)
@@ -131,9 +135,9 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 				row.Reward += fmt.Sprintf(" · +%d mastery", bonus)
 			}
 			row.Description = name + " • " + row.Description
-			if row.Done {
-				row.Description = q.Coda
-			}
+		}
+		if row.Done && q.Coda != "" {
+			row.Description = q.Coda
 		}
 		if q.Quality > 0 {
 			row.Reward += " · equipment"
@@ -221,6 +225,8 @@ func (f *fieldSession) questAction(action string) bool {
 			loot = append(loot, f.material(f.memoryGift(q.Companion)).Name)
 			f.gainMastery(q.Companion, q.Training)
 			f.give(f.memoryGift(q.Companion), 1)
+		}
+		if q.Coda != "" {
 			f.Progress.Message = q.Coda
 		}
 		if q.Quality > 0 {
