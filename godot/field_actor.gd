@@ -36,6 +36,7 @@ var _charge := false
 var _wind := 0.
 var _rest_scale := Vector3.ONE
 var _loss := 0.
+var _drape
 
 
 static func model(info: Dictionary) -> String:
@@ -75,6 +76,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.add_child(attire)
 		attire.setup(rig)
 		preload("res://lineage_style.gd").new().sculpt(rig, kind, info.get("appearance", ""))
+		_drape = preload("res://field_drape.gd").new()
+		_drape.bind(rig, kind, attire._paint)
 		set_headwear(info.get("headwear", ""))
 	_rest_scale = rig.scale
 	body = rig.find_child("Beast", true, false)
@@ -239,6 +242,7 @@ func _process(dt: float) -> void:
 		bones.career = attire._title
 		bones.robed = attire._armor == "Cloth"
 		bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+		_drape.advance(dt, motion)
 		attire.relics.animate(dt, phase, motion, hit, working or _loss > .34)
 	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
 	if not hostile:

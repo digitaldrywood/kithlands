@@ -70,6 +70,19 @@ func run() -> void:
 	actor.down = false
 	advance(actor, 55)
 	check(actor.bones.fallen == 0. and actor.attire.relics.hand.visible, "revival incomplete")
+	# Exercise the rendered hair and both weights without depending on a clock.
+	var cloth = actor._drape
+	check(actor.rig.find_child("Wisps", true, false) != null, "missing groom")
+	for i in 40:
+		actor.rotation.y += .085
+		cloth.advance(.016, 1.)
+		if i == 5:
+			check(cloth._lift.z > cloth._swing.z, "plaits should respond before a heavy cloak")
+	check(cloth._swing.x > .5 and cloth._lift.x > .45, "turn lost angular drag")
+	cloth.advance(1.2, 0.)
+	for i in 80:
+		cloth.advance(.017, 0.)
+	check(cloth._swing.length() < .01 and cloth._lift.length() < .01, "cloth failed to settle")
 	actor.free()
 	for shape in ["bat", "archivist", "slime", "boss", "wolf", "goblin"]:
 		var foe := Actor.new()

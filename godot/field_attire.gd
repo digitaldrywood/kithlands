@@ -16,10 +16,11 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 surface;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
+""" + preload("res://field_drape.gd").FOLDS + """
 void vertex(){
 	surface=VERTEX;
 	if(UV.x<0.0){
-		VERTEX.z+=smoothstep(0.01,0.52,1.0-VERTEX.y)*0.024*sin(3.4*TIME+VERTEX.y*8.0);
+		fold(VERTEX, UV2.y);
 	}
 }
 // A continuous woven device on each actual mantle. The shape code is the
