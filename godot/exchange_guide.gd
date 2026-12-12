@@ -29,10 +29,21 @@ func follow(meta: Variant, bag) -> void:
 		bag.call_deferred("_reveal_selection")
 
 
+static func here(state: Dictionary, recipe: Dictionary) -> bool:
+	var station: String = state.get("station", "")
+	if station.is_empty():
+		station = state.get("workshop", {}).get("station", "")
+	return recipe.station == station
+
+
 func ingredients(bag, e: Dictionary) -> String:
 	if notes.is_empty():
 		return e.get("ingredients", "")
 	var parts := PackedStringArray()
+	var local: Dictionary = bag.state.get("workshop", {})
+	var prices: Dictionary = local.get("prices", {})
+	var bill := 0
+	var outside := false
 	var ids: Array = e.needs.keys()
 	ids.sort()
 	for id in ids:
@@ -45,14 +56,33 @@ func ingredients(bag, e: Dictionary) -> String:
 		var enough: bool = held >= e.needs[id]
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
-		if note.has("recipe"):
+		if (
+			not enough
+			and prices.has(id)
+			and e.get("station") == local.station
+			and bag.category != 6
+		):
+			var cost := int(prices[id]) * (int(e.needs[id]) - held)
+			bill += cost
+			line += "   [color=#f3ce87]%dg to buy[/color]" % cost
+		elif note.has("recipe"):
 			var verb := "Hunt" if str(note.recipe).begins_with("call_") else "Recipe"
 			line += "   [color=#8dd9ec][url=%s]%s[/url][/color]" % [note.recipe, verb]
 		elif not enough:
 			line += "   [color=#bbcada]%s[/color]" % note.hint
 		if note.get("plate"):
 			line = _plate(note, 42) + line
+		if not enough and not prices.has(id):
+			outside = true
 		parts.append(line)
+	if bill > 0:
+		var label := "Partial cost" if outside else "Cost"
+		var tip := "%s at %s   ·   %dg" % [label, local.merchant, bill]
+		if bill > bag.state.gold:
+			tip += "   ·   Earn %dg more from fights or sales." % (bill - bag.state.gold)
+		parts.append(tip)
+		if not bag.state.combat:
+			bag._alternate("use:" + local.shop, "Visit merchant")
 	return "\n".join(parts)
 
 
@@ -140,21 +170,53 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			)
 		)
 	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
+	var trained := false
 	for profession in bag._array("professions"):
 		if profession.name == e.profession:
+			trained = profession.level >= e.level
 			lines.append("Your %s level    %d" % [e.profession, profession.level])
-	if e.station != bag.state.get("station", ""):
-		lines.append("Visit %s to make this recipe." % e.station_name)
+			break
+	var local: Dictionary = bag.state.get("workshop", {})
+	var elsewhere: bool = e.station != bag.state.get("station", "")
+	if local and e.station != local.station:
+		lines.append("Visit %s in the Vale. See Here for local recipes." % e.station_name)
+	elif elsewhere:
+		if local:
+			lines.append("%s   ·   %s" % [local.room, e.station_name])
+			if not bag.state.combat and bag.secondary_id.is_empty():
+				bag._alternate("use:" + local.bench, "Visit bench")
+		else:
+			lines.append("Visit %s to make this recipe." % e.station_name)
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
 	if e.get("provision"):
 		caption = "Pack meal"
 	if not e.can_make:
-		caption = "Missing supplies" if not e.get("stocked") else "Check level and station"
+		caption = "At station only" if e.get("stocked") else "Missing supplies"
+		if not trained:
+			caption = "%s Lv %d needed" % [e.profession, e.level]
 		if e.get("full"):
 			caption = "Meal packed"
 		if bag.state.combat:
 			caption = "In combat"
 	bag._action("make:" + e.id, caption, e.can_make)
+
+
+static func empty_shop(bag, message: String) -> String:
+	if bag.state.get("vendor", false):
+		if bag.category == 1:
+			return "Nothing to sell yet. Collect loot from fights and keep your worn gear."
+		return message
+	var local: Dictionary = bag.state.get("workshop", {})
+	if local.is_empty():
+		return "Visit a merchant to trade."
+	bag.heading.text = local.merchant
+	bag.subtitle.text = local.room
+	bag._action(
+		"use:" + local.shop,
+		"In combat" if bag.state.combat else "Visit merchant",
+		not bag.state.combat
+	)
+	return "Earn gold in fights and side trips. In Crafting, choose Here for local recipes."
 
 
 static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
@@ -214,10 +276,16 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append(state.get("market", "Visit a merchant to trade."))
 	if not buy:
 		lines.append("Carry   %d" % e.quantity)
+	var caption := ("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value
+	var affordable: bool = not buy or state.gold >= e.value
+	if state.combat:
+		caption = "In combat"
+	elif not merchant:
+		caption = "Visit a merchant"
+	elif not affordable:
+		caption = "Need %d more gold" % (e.value - state.gold)
 	bag._action(
-		("buy:" if buy else "sell:") + e.id,
-		("Buy" if buy else "Sell one") + "    ·    %d gold" % e.value,
-		merchant and not state.combat and (not buy or state.gold >= e.value)
+		("buy:" if buy else "sell:") + e.id, caption, merchant and not state.combat and affordable
 	)
 
 

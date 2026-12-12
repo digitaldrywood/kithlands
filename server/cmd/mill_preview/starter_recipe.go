@@ -1,0 +1,51 @@
+package main
+
+// Routes identify existing services. They never waive proximity, combat,
+// affordability or station checks when the corresponding command is sent.
+type workshopGuide struct {
+	Room     string         `json:"room"`
+	Merchant string         `json:"merchant"`
+	Shop     string         `json:"shop"`
+	Bench    string         `json:"bench"`
+	Station  string         `json:"station"`
+	Prices   map[string]int `json:"prices"`
+}
+
+func (f *fieldSession) guideWorkshop(v *fieldFrame) {
+	d := f.heritageStory()
+	if d.ID == "" {
+		return
+	}
+	w := d.Workshop
+	g := &workshopGuide{Room: w.Name, Merchant: w.Merchant, Shop: "shop_" + d.ID, Bench: "bench_" + d.ID, Station: w.Station, Prices: map[string]int{}}
+	v.Workshop = g
+	market := f.economy.Exchange.Markets[g.Shop]
+	// Lead with a beginner recipe whose entire bill can be sourced here.
+	// Prefer authored starter equipment and provisions over later processing
+	// recipes. Buying ingredients must not reshuffle the list.
+	first := -1
+	for i := range v.Recipes {
+		r := &v.Recipes[i]
+		if r.Station != w.Station {
+			continue
+		}
+		r.StationName = w.Bench
+		local := true
+		for id := range r.Needs {
+			price, ok := f.ask(market, id)
+			if !ok {
+				local = false
+				continue
+			}
+			g.Prices[id] = price
+		}
+		if local && r.Level == 1 && first < 0 {
+			first = i
+		}
+	}
+	if first > 0 {
+		card := v.Recipes[first]
+		copy(v.Recipes[1:first+1], v.Recipes[:first])
+		v.Recipes[0] = card
+	}
+}

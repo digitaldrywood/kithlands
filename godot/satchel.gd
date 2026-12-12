@@ -420,7 +420,7 @@ func _include(record: Dictionary) -> bool:
 				return record.done == (category == 2)
 		"craft":
 			return (
-				(category != 1 or record.station == state.get("station", ""))
+				(category != 1 or Exchange.here(state, record))
 				and (category != 3 or record.level >= 5)
 				and (category != 4 or record.get("stocked", false))
 				and (category != 5 or record.has("project"))
@@ -607,15 +607,16 @@ func _update() -> void:
 		if page == "shop" and category == 2:
 			message = "No surplus gear. " + KEPT
 			review_ids = ""
-		if page == "shop" and not state.get("vendor", false):
-			message = "Visit a merchant to trade."
 		if page == "craft" and category == 4:
 			message = "Gather the ingredients for a recipe to see it here."
 		if page == "craft" and category == 1 and not state.get("station", ""):
 			message = "Visit a crafting station or browse all recipes."
-		_set_text(message)
 		_action("", "")
 		secondary.hide()
+		if page == "shop":
+			message = Exchange.empty_shop(self, message)
+		_place_actions()
+		_set_text(message)
 
 
 func _reveal_selection() -> void:
