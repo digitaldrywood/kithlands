@@ -398,11 +398,7 @@ func refresh(data: Dictionary) -> void:
 	if data.get("world") and data.world.get("sites"):
 		for site in data.world.sites:
 			sites[site.id] = site
-	if data.get("message", "") != info.get("message", ""):
-		var text: String = data.message
-		if data.get("story") and data.story.get("id", ""):
-			text = text.trim_suffix("  •  " + str(data.story.objective))
-		notify("" if not collapsed and text == data.get("objective", "") else text)
+	FOCUS.refresh_notice(self, data)
 	info = data
 	tracked = preload("res://field_journal.gd").tracked(info)
 	foe = {}

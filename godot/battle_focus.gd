@@ -3,6 +3,27 @@ extends RefCounted
 ## deliberately separate so the player can inspect threats without moving.
 
 
+static func refresh_notice(hud, data: Dictionary) -> void:
+	if data.get("message", "") != hud.info.get("message", ""):
+		var text: String = data.message
+		if data.get("story") and data.story.get("id", ""):
+			text = text.trim_suffix("  •  " + str(data.story.objective))
+		hud.notify("" if not hud.collapsed and text == data.get("objective", "") else text)
+	# A distance notice belongs to the specific ability and enemy that
+	# produced it. Follow the server's live range without renewing its timer.
+	if hud.toast_left <= 0 or not hud.toast:
+		return
+	for old in hud.skills:
+		if old.get("approach", "") and old.reason == hud.toast:
+			hud.toast = ""
+			if hud.info.get("target") == data.get("target"):
+				for current in data.skills:
+					if current.id == old.id and current.get("approach", ""):
+						hud.toast = current.reason
+						break
+			return
+
+
 static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
