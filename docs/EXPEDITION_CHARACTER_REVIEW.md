@@ -30,3 +30,7 @@ The [motion](proofs/expedition-motion/README.md) and [inspection](proofs/expedit
 
 - `company-gallery-4xsndsbr/index.html` with the nine `*-1.png` Mac views and every Chrome `*-3.png` through `*-5.png` kit.
 - `homepredators-67Dsjmyp/` with `check-face.jpg`, `portrait-compare.jpg`, `six-comparison.jpg`, `armorapproved-high-Cowl.jpg`, `wildfinal.jpg`, `wildlive.jpg`, `finalswingalden-cleave.jpg`, `hunterfinalshot.jpg` and `keeperfinalmend.jpg`.
+
+## Follow-up after the review
+
+[Seven regional patterns](proofs/expedition-tailoring/README.md) address the first priority. Their matched front, rear and running captures include a correction to calf coverage discovered when testing Brin’s shorter hem. The earlier gallery remains the baseline. The other priorities are still open.
