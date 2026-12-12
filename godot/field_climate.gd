@@ -49,6 +49,9 @@ func update(
 		zone = ["fenn", "oren", "rook", "brin"][clampi(floori((pos.z + 160) / 80), 0, 3)]
 	if report.get("place") == "delta":
 		zone = "delta"
+	preload("res://field_drape.gd").climate(
+		get_viewport(), zone, report.get("weather", ""), sheltered
+	)
 	var look: int = environment.current
 	if report and zone not in ["court", "vault"]:
 		look = 2 if report.minute < 330 or report.minute >= 1110 else 1

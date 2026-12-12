@@ -304,7 +304,7 @@ func _process(dt: float) -> void:
 	bones.robed = attire._armor == "Cloth"
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	_drape.advance(dt, motion, bones.running())
-	attire.draft = _drape._swing
+	attire.draft = _drape.hem
 	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
 	rig.rotation.z = -1.56 * smoothstep(.29, 1., _loss)
 	rig.position.y = .31 * smoothstep(.57, 1., _loss)

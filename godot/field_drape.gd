@@ -1,23 +1,38 @@
 extends RefCounted
-## Two damped followers per actor. The ends of a plait catch up quickly,
+## Damped followers per actor. The ends of a plait catch up quickly,
 ## while heavy cloth carries a turn out past the wearer's shoulders.
 const FINISH := preload("res://field_finish.gd")
 const FOLDS := """
 uniform vec3 draft = vec3(0.0);
-void fold(inout vec3 p, float length_ratio) {
+uniform vec3 trailing = vec3(0.0);
+void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
 	float h = clamp(length_ratio, 0.0, 1.0);
-	float weight = h * h * (2.0 - h);
-	// A moving fold travels down the cloth, with gravity drawing the
-	// hem back below the billowing middle. The neck seam stays pinned.
+	float weight = h*h*(2.-h);
+	float reach = smoothstep(.20, 1., h);
+	vec3 pull = mix(draft, trailing, reach);
+	// Torso and lining share the collar. The last handspan of material
+	// can still be travelling left after the shoulder turns right.
+	vec3 rest = p;
 	float phase = TIME * 3.1 - h * 6.8 + p.x * 4.4;
-	float ripple = (.009 + draft.z*.021)*sin(phase)+.004*sin(phase*2.3);
+	float tension = clamp(abs(pull.x)*.54 + pull.z, 0., 1.);
+	float ripple = (.006 + tension*.024)*sin(phase)+.004*sin(phase*2.3);
 	float rise = sin(3.141593*h)*smoothstep(0.,.28,h);
-	float curl = .095*draft.z*rise + .023*draft.y*rise;
-	float drag = weight*(.055*draft.z+.013*abs(draft.x));
-	float sway = weight*draft.x;
-	p.x += .144*sway + weight*(.61*ripple+.05*p.x*draft.z);
-	p.y += .54*curl + drag + weight*(.032*draft.y-.23*ripple);
-	p.z += weight*ripple - curl - .49*drag - .093*sway*p.x;
+	float curl = .095*pull.z*rise + .023*pull.y*rise;
+	float drag = weight*(.057*pull.z+.019*abs(pull.x));
+	float sway = weight*pull.x;
+	float twist = (draft.x-trailing.x)*rise;
+	// Outside pleats open on the turn. The lee edge rolls away from the leg.
+	float outer = smoothstep(.16,.36,abs(p.x))*weight;
+	float roll = outer * max(0.,-sign(p.x)*pull.x);
+	float billow = outer * tension * sin(phase + p.x*4.);
+	p.x += .148*sway + weight*(.61*ripple+.05*p.x*pull.z)+.041*twist + .015*billow;
+	p.y += .54*curl + drag + weight*(.032*pull.y-.23*ripple)+.024*sway*sway+.049*roll+.018*billow;
+	p.z += weight*ripple - curl - .57*drag - .17*sway*p.x - .031*abs(twist) - .074*roll + .015*billow;
+	// Never push the loaded inside fold through the back or the skirt.
+	p.z = min(p.z, rest.z + .011*weight);
+	normal.y += dot(normal, p-rest)*1.56;
+	normal.x += normal.z*(.17*sway + .26*sign(p.x)*roll);
+	normal = normalize(normal);
 }
 """
 const CLOTH := (
@@ -30,7 +45,7 @@ uniform sampler2D finish : repeat_enable, filter_linear_mipmap;
 """
 	+ FOLDS
 	+ """
-void vertex() { fold(VERTEX, -VERTEX.y); }
+void vertex() { fold(VERTEX, NORMAL, -VERTEX.y); }
 void fragment() {
 	ALBEDO = texture(weave, UV).rgb * COLOR.rgb;
 	vec4 tile = texture(finish,UV);
@@ -47,22 +62,28 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D fibers : source_color, repeat_enable, filter_linear_mipmap;
 uniform vec3 wake = vec3(0.0);
+uniform vec3 ends = vec3(0.0);
 varying float growth;
 void vertex() {
 	// Blender unwraps each strand from root to tip at 4.6 UV units/metre.
 	growth = max(0.0, 1.0 - UV.y);
 	float tip = smoothstep(0.19, 1.82, growth);
+	vec3 air = mix(wake, ends, smoothstep(.57, 1.98, growth));
 	float wind = sin(TIME*3.1 + VERTEX.x*11.0 - growth*2.6);
 	float rear = 1.0 - smoothstep(-0.04, 0.07, VERTEX.z);
 	float ripple = sin(TIME*5.4 - growth*4.6 + VERTEX.x*24.0);
-	float fan = clamp(VERTEX.x*7.0,-1.0,1.0) * wake.z;
+	float fan = clamp(VERTEX.x*7.0,-1.0,1.0) * air.z;
 	// Long locks arc around the neckline during a turn. Front strands
 	// ride outwards across the collar rather than through the chest.
-	float sweep = wake.x * (.29 + .71*rear);
+	float sweep = air.x * (.29 + .71*rear);
 	float tension = .054 + .014*sin(growth*2.1);
-	VERTEX += tip*vec3(tension*sweep+.008*wind+.021*fan+.003*ripple,
-		.017*wake.y+(.018+.008*ripple)*wake.z+.013*abs(sweep)+.002*wind,
-		-.059*wake.z*rear+.005*wind+.003*ripple+.09*VERTEX.x*sweep);
+	float lift = (.018+.008*ripple)*air.z+.015*abs(sweep);
+	float collar = .021*abs(sweep)+.015*air.z;
+	vec3 offset = tip*vec3(tension*sweep+.007*wind+.021*fan+.003*ripple,
+		.017*air.y+lift+.002*wind,
+		-.066*air.z*rear+.005*wind+.003*ripple+.07*VERTEX.x*sweep + (1.-rear)*collar);
+	VERTEX += offset;
+	NORMAL = normalize(NORMAL + vec3(0.,dot(NORMAL,offset)*2.,0.));
 }
 void fragment() {
 	vec2 strand = UV;
@@ -75,9 +96,39 @@ void fragment() {
 	SPECULAR = 0.24 + 0.12*grain;
 }
 """
+# Authored plaits carry a separate gold ferrule. The UV length stays
+# identical across each interlocked ring and across the end fitting.
+const BRAID := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform vec3 follow;
+void vertex() {
+	float h = UV.x;
+	float pull = smoothstep(.05,1.,h);
+	float jewel = step(1.5,UV.y);
+	float side = sign(VERTEX.x);
+	float trail = sin(TIME*3.5 + side*.9 - h*2.1);
+	float fan = abs(follow.x) + .51*follow.z;
+	vec3 drift = vec3(.043*follow.x + side*.013*fan + .004*trail,
+		.018*fan + .013*follow.y, .021*fan + .008*follow.z + .003*trail);
+	// Earrings have a much shorter chain. Marks have h=0 at every vertex.
+	VERTEX += drift * pull * mix(1.,.32,jewel);
+}
+void fragment(){
+	float metal = step(.5,UV.y);
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = mix(.56,.32,metal);
+	METALLIC = .57*metal;
+	SPECULAR = mix(.24,.46,metal);
+}
+"""
+const WIND := &"field_wind"
 static var _cloth_shader: Shader
 static var _hair_shader: Shader
+static var _braid_shader: Shader
+var hem := Vector3.ZERO
 var _hair: ShaderMaterial
+var _braid: ShaderMaterial
 var _coat: Array[ShaderMaterial] = []
 var _cape: ShaderMaterial
 var _mantle: MeshInstance3D
@@ -89,6 +140,35 @@ var _swing := Vector3.ZERO
 var _speed := Vector3.ZERO
 var _lift := Vector3.ZERO
 var _flutter := Vector3.ZERO
+var _air := Vector3.ZERO
+var _tail := Vector3.ZERO
+var _tug := Vector3.ZERO
+var _tips := Vector3.ZERO
+var _tip_speed := Vector3.ZERO
+
+
+# Viewport scope keeps save portraits, the creator and fitting rooms
+# independent of the current weather outside.
+static func climate(view: Viewport, zone: String, weather: String, sheltered: bool) -> void:
+	var strength := .34
+	if sheltered or zone in ["court", "vault", "brin", "rook", "fenn"]:
+		strength = 0.
+	elif weather in ["Rain", "Snow", "Ash"]:
+		strength = .83
+	elif zone == "vara":
+		strength = .56
+	view.set_meta(WIND, strength)
+
+
+func _breeze() -> Vector3:
+	var weather: float = _body.get_viewport().get_meta(WIND, .118)
+	var point := _body.global_position
+	var seconds := Time.get_ticks_msec() * .001
+	# Use the same prevailing direction and wavelength as the local foliage.
+	var pulse := sin(seconds * 1.5 + point.z * 1.7 + point.x)
+	var eddy := sin(seconds * 3.8 + point.x * 3.)
+	var force := weather * (.64 + .42 * pulse + .13 * eddy)
+	return _body.global_basis.orthonormalized().transposed() * Vector3(force, 0., force * .45)
 
 
 func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
@@ -103,6 +183,14 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 		_hair_shader.code = HAIR
 		_cloth_shader = Shader.new()
 		_cloth_shader.code = CLOTH
+	var plait := _head.get_node_or_null("Tresses") as MeshInstance3D
+	if plait:
+		if not _braid_shader:
+			_braid_shader = Shader.new()
+			_braid_shader.code = BRAID
+		_braid = ShaderMaterial.new()
+		_braid.shader = _braid_shader
+		plait.material_override = _braid
 	if kind != "oren":
 		_tresses(_head)
 	# Fin, feather and leaf fans retain the original pivot animation.
@@ -145,6 +233,9 @@ func advance(dt: float, movement: float, run := .5) -> void:
 	var speed := movement * (.58 + .42 * run)
 	var cloth := Vector3(clampf(turn * .14, -1., 1.), nod, speed)
 	var hair := Vector3(clampf(toss * .12, -1., 1.), nod, speed)
+	_air = _air.lerp(_breeze(), 1. - exp(-dt * 6.2))
+	var gust := Vector3(_air.x, .17 * absf(_air.x), maxf(0., -_air.z) * .56)
+	var breeze := gust * (1. - .49 * speed)
 	# Semi-implicit steps are capped even on a render stall or scene change.
 	var n := clampi(ceili(dt * 90.), 1, 9)
 	var t := minf(dt / n, 1. / 90.)
@@ -153,15 +244,26 @@ func advance(dt: float, movement: float, run := .5) -> void:
 		_swing += _speed * t
 		_flutter += ((hair - _lift) * 284. - _flutter * 19.) * t
 		_lift += _flutter * t
+		_tug += ((_swing + breeze - _tail) * 136. - _tug * 18.) * t
+		_tail += _tug * t
+		_tip_speed += ((_lift + breeze - _tips) * 390. - _tip_speed * 26.) * t
+		_tips += _tip_speed * t
+	var pull := _swing + breeze * .68
+	hem = pull.lerp(_tail, .48)
 	if _hair:
-		_hair.set_shader_parameter("wake", _lift)
+		_hair.set_shader_parameter("wake", _lift + breeze * .74)
+		_hair.set_shader_parameter("ends", _tips)
+	if _braid:
+		_braid.set_shader_parameter("follow", _tips.lerp(_tail, .29))
 	if not _mantle.visible:
 		return
 	if not _mantle.mesh:
-		_cape.set_shader_parameter("draft", _swing)
+		_cape.set_shader_parameter("draft", pull)
+		_cape.set_shader_parameter("trailing", _tail)
 		return
 	for i in _coat.size():
 		# The active cloak slot temporarily removes the base mesh.
 		if not _mantle.get_surface_override_material(i):
 			_mantle.set_surface_override_material(i, _coat[i])
-		_coat[i].set_shader_parameter("draft", _swing)
+		_coat[i].set_shader_parameter("draft", pull)
+		_coat[i].set_shader_parameter("trailing", _tail)

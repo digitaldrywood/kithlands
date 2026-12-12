@@ -8,7 +8,8 @@ uniform vec4 knee;
 uniform vec4 ankle;
 uniform vec2 boot_lift;
 uniform vec3 hem_wake;
-void drape(inout vec3 point) {
+void drape(inout vec3 point, inout vec3 normal) {
+	vec3 base = point;
 	float drop = max(0., .979 - point.y);
 	if(drop>0.0001) {
 		float side = smoothstep(-.099,.099,point.x);
@@ -37,9 +38,17 @@ void drape(inout vec3 point) {
 		float back = 1.-smoothstep(-.18,.03,point.z);
 		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
 		point.z -= loose*back*(.109*hem_wake.z+.019*wave);
-		point.x += loose*(.097*hem_wake.x+.046*point.x*hem_wake.z);
+		// Weight the air pressure to the side free of the supporting shin.
+		// Rotate the shading through the same fold as the skirt and inset.
+		float clear = smoothstep(-.34,.06,sign(hem_wake.x)*point.x);
+		float roll = loose*clear*abs(hem_wake.x);
+		point.x += loose*(.107*clear*hem_wake.x+.046*point.x*hem_wake.z);
+		point.z += dir*.023*roll*edge;
+		point.y += roll*(.031+.015*wave);
 		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
 		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
+		normal.y += dot(normal,point-base)*1.34;
+		normal = normalize(normal);
 	}
 }
 """
@@ -56,7 +65,7 @@ uniform float specular;
 """
 	+ LIFT
 	+ """
-void vertex() { drape(VERTEX); }
+void vertex() { drape(VERTEX, NORMAL); }
 void fragment() {
 	ALBEDO = COLOR.rgb * tint * texture(pattern,UV).rgb;
 	METALLIC = metal;

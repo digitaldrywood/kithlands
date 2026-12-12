@@ -42,7 +42,9 @@ func run() -> void:
 		if matrix in ["materials", "grades", "motion", "action"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
-		for path in careers.keys() if matrix and matrix != "action_all" else ancestry.paths:
+		for path in (
+			careers.keys() if matrix and matrix not in ["action_all", "wind"] else ancestry.paths
+		):
 			await _fit(ancestry.id, careers[path], economy)
 	quit()
 
@@ -104,7 +106,10 @@ func _kit(card: Dictionary, economy: Dictionary) -> Array:
 func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	var model := ACTOR.new()
 	stage.add_child(model)
-	model.spawn({"hero_id": id, "id": "actor", "x": 0., "z": 0., "headwear": "dawn"}, false)
+	var info := {"hero_id": id, "id": "actor", "x": 0., "z": 0., "headwear": "dawn"}
+	if matrix == "wind":
+		info.appearance = "000333" if card.armor_type == "Cloth" else "000335"
+	model.spawn(info, false)
 	model.badge.hide()
 	model.ring.hide()
 	model.rotation.y = -.25
@@ -123,7 +128,7 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 		await _action(model, label, height)
 		model.free()
 		return
-	if matrix == "motion":
+	if matrix in ["motion", "wind"]:
 		await _motion(model, label, height, starter, items)
 		model.free()
 		return
@@ -269,6 +274,8 @@ func _capture(label: String) -> void:
 	print(label)
 
 
+# STUDIO_MATRIX=wind captures the same poses for every legal pairing with
+# plaits, face markings or earrings. Expose the actor to a gust then shelter.
 # STUDIO_MATRIX=motion advances the in-game packet interpolator at 60 Hz.
 # Nine different body plans, first in starter kit then in fitted equipment.
 func _motion(
@@ -294,6 +301,8 @@ func _motion(
 		332: ["cape", 3.]
 	}
 	for frame in 333:
+		if matrix == "wind" and frame in [0, 90, 239]:
+			preload("res://field_drape.gd").climate(stage, starter.hero_id, "Rain", frame != 90)
 		if frame > 95 and frame <= 216 and frame % 6 == 0:
 			model._stride.sample()
 			var dir := Vector3.BACK.rotated(Vector3.UP, smoothstep(184., 215., frame) * 1.89)
@@ -304,8 +313,10 @@ func _motion(
 			model.facing_target = true
 			model.aim = model.position + Vector3.BACK * 4.
 		model._process(1. / 60.)
-		if frame % 4 == 0:
+		if frame % (16 if matrix == "wind" else 4) == 0:
 			await process_frame
+		if matrix == "wind" and frame not in [32, 188, 203, 216, 240, 332]:
+			continue
 		if not VIEWS.has(frame):
 			continue
 		var center: Vector3 = model.position + Vector3.UP * height

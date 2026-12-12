@@ -71,22 +71,29 @@ func sculpt(rig: Node3D, kind: String, code: String) -> void:
 	if style != 3 and gem == 0:
 		return
 	details.begin(Mesh.PRIMITIVE_TRIANGLES)
+	details.set_uv(Vector2.ZERO)
 	for sign_x in [-1., 1.]:
 		var x: float = fit.y * sign_x
 		if style == 3:
 			var hue := Color(HAIR[dye]) if dye else Color("673d2a")
 			_plait(fit, x, hue)
+		# Markings are painted on the face; only free strands and hanging
+		# ornaments move. All three can be present in this one surface.
+		details.set_uv(Vector2.ZERO)
 		if gem >= 4:
 			preload("res://lineage_marks.gd").new().draw(details, kind, fit, sign_x, gem == 5)
 		elif gem:
 			var tint := Color(["", "ebc372", "ff892e", "47e3b0"][gem])
 			for j in gem:
+				details.set_uv(Vector2((j + 1) / 3., 2.))
 				_bead(
 					Vector3(x * .95, fit.x - .03 - j * .023, fit.z * .66),
 					Vector3(.011, .016, .012),
 					tint
 				)
 	var trim := MeshInstance3D.new()
+	if style == 3 or gem in [1, 2, 3]:
+		trim.name = "Tresses"
 	trim.mesh = details.commit()
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true
@@ -180,6 +187,8 @@ func _plait(fit: Vector3, x: float, hue: Color) -> void:
 						var shade := .73 + .14 * cos(k * TAU / 6.) + .09 * strand
 						details.set_color(hue.srgb_to_linear() * Color(shade, shade, shade))
 						details.set_normal(dir.normalized())
+						details.set_uv(Vector2((i - 1 if corner < 2 else i) / 48., 0.))
 						details.add_vertex(path[i - 1 if corner < 2 else i] + dir)
 			previous = ring
+	details.set_uv(Vector2(1., 1.))
 	_bead(tip, Vector3(.022, .017, .022), Color("deb570"))

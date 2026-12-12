@@ -29,9 +29,9 @@ uniform bool apron;
 	+ """
 void vertex(){
 	surface=VERTEX;
-	if(apron) drape(VERTEX);
+	if(apron) drape(VERTEX, NORMAL);
 	if(UV.x<0.0){
-		fold(VERTEX, UV2.y);
+		fold(VERTEX, NORMAL, UV2.y);
 	}
 }
 // A continuous woven device on each actual mantle. The shape code is the
