@@ -106,6 +106,21 @@ func (f *fieldSession) checkExchange() error {
 			if cost == 0 {
 				continue
 			}
+			// Price the inputs net of every saleable byproduct, including
+			// perks a fresh company has not earned yet.
+			if p := f.economy.Projects[r.Profession]; p.Trigger == r.ID {
+				m := f.material(p.Grant)
+				rebate := m.Value
+				for _, market := range x.Markets {
+					rebate = max(rebate, market.bid(m))
+				}
+				for _, y := range x.Works.Yards {
+					if y.Demand == m.ID {
+						rebate = max(rebate, y.Bid)
+					}
+				}
+				cost -= rebate
+			}
 			if r.Output == "potion" {
 				cost = (cost + 2) / 3
 			}
@@ -358,6 +373,12 @@ func (f *fieldSession) deliver(id, merchant string) {
 func (f *fieldSession) tradeView(name string, camp bool) profession {
 	p := profession{Specialty: f.tradeSummary(name), Icon: f.economy.Icons[name], Name: name, Level: f.tradeLevel(name), XP: f.Trades[name] % 5}
 	x := &f.economy.Exchange
+	project := f.economy.Projects[name]
+	if f.completedProject(project) {
+		p.Specialty += "\n" + project.Recipe.Name + " · " + project.perk
+	} else {
+		p.Specialty += fmt.Sprintf("\nLv %d · Projects / %s", project.Recipe.Level, project.Recipe.Name)
+	}
 	if p.Level < x.SchoolLevel {
 		p.Specialty += fmt.Sprintf("\nLv %d · Choose Maker or Broker at camp.", x.SchoolLevel)
 		return p

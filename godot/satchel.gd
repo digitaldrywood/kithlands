@@ -293,7 +293,7 @@ func show_page(id: String) -> void:
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if page == "bag":
+		if page in ["bag", "craft"]:
 			b.add_theme_font_size_override("font_size", 15)
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
@@ -413,6 +413,7 @@ func _include(record: Dictionary) -> bool:
 				(category != 1 or record.station == state.get("station", ""))
 				and (category != 3 or record.level >= 5)
 				and (category != 4 or record.get("stocked", false))
+				and (category != 5 or record.has("project"))
 			)
 	return true
 
@@ -674,12 +675,7 @@ func _subtitle(e: Dictionary) -> String:
 		"quests":
 			return _quest_caption(e)
 		"craft":
-			if category == 2:
-				return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
-			return (
-				"%s    ·    Lv %d    ·    %s"
-				% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]
-			)
+			return Exchange.caption(e, category)
 		"shop":
 			return (
 				e.progress

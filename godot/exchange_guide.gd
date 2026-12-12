@@ -96,6 +96,26 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
 	if e.get("description"):
 		lines.append(e.description)
+	if e.has("project"):
+		var p: Dictionary = e.project
+		var status := "Perk active" if p.complete else "First craft unlocks"
+		var benefit: String = p.benefit
+		if p.get("trigger"):
+			benefit = "[color=#8dd9ec][url=%s]%s[/url][/color]" % [p.trigger, benefit]
+		lines.append("[color=#f3ce87]%s[/color]   %s" % [status, benefit])
+		var intro := "Joint craft" if p.linked else "Unlock joint craft"
+		var bill: String = p.finish
+		var source: Dictionary = notes.get(p.catalyst, {})
+		if source.get("recipe"):
+			bill += "   [color=#8dd9ec][url=%s]Recipe[/url][/color]" % source.recipe
+		elif source.get("hint"):
+			bill += "\n" + source.hint
+		lines.append(
+			(
+				"%s  [color=#8dd9ec][url=%s]%s[/url][/color]\n%s"
+				% [intro, p.partner_id, p.partner, bill]
+			)
+		)
 	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
 	for profession in bag._array("professions"):
 		if profession.name == e.profession:
@@ -182,6 +202,7 @@ static func handle_review(bag, id: String) -> bool:
 	elif (
 		id.begins_with("sell:gear-")
 		or id.begins_with("lot:")
+		or id.begins_with("finish:")
 		or id.begins_with("order:patron:")
 		or id.begins_with("invest:")
 	):
@@ -231,3 +252,17 @@ static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		else:
 			bag._alternate(move.command, label)
 	lines[0] = text
+
+
+static func caption(e: Dictionary, category: int) -> String:
+	if category == 5:
+		return (
+			"%s   ·   %s"
+			% [e.profession, "Perk active" if e.project.complete else "Lv %d" % e.level]
+		)
+	if category == 2:
+		return "Lv %d    ·    %d / 5 XP" % [e.level, e.xp]
+	return (
+		"%s    ·    Lv %d    ·    %s"
+		% [e.profession, e.level, e.get("station_name", str(e.station).capitalize())]
+	)

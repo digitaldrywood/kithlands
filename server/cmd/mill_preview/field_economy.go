@@ -12,6 +12,7 @@ import (
 )
 
 type fieldItem struct {
+	Design   string    `json:"design,omitempty"`
 	Lot      *guildLot `json:"lot,omitempty"`
 	PriceTip string    `json:"price_tip,omitempty"`
 	Form     string    `json:"form,omitempty"`
@@ -43,7 +44,8 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	Lot          *guildLot `json:"lot,omitempty"`
+	Project      *projectCard `json:"project,omitempty"`
+	Lot          *guildLot    `json:"lot,omitempty"`
 	fittedOutput *fieldItem
 	Description  string         `json:"description,omitempty"`
 	Quality      int            `json:"quality,omitempty"`
@@ -150,6 +152,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Projects             map[string]craftProject
 	Husbandry            husbandryBook
 	Drops                dropRules
 	Exchange             exchangeRules
@@ -237,6 +240,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 			}
 		}
 		e.Recipes[i].Ingredients = strings.Join(parts, ", ")
+	}
+	if err = f.checkProjects(); err != nil {
+		return err
 	}
 	if err = f.readHusbandry(dir); err != nil {
 		return err
@@ -393,6 +399,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if r.CanMake {
 			r.Lot = f.recipeLot(r, station.ID)
 		}
+		f.projectView(&r, station)
 		v.Recipes = append(v.Recipes, r)
 	}
 	for key, due := range f.Buffs {
@@ -506,6 +513,8 @@ func (f *fieldSession) commerce(command string) {
 		f.feedBed(id)
 	case "seed":
 		f.sow(f.freeBed(), id)
+	case "finish":
+		f.finishProject(command, facility)
 	case "make":
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
@@ -609,6 +618,13 @@ func (f *fieldSession) sold(m fieldItem, vendor string) {
 	f.questItem("sell", 1)
 	f.dirty = true
 }
+func (f *fieldSession) craftQuality(r fieldRecipe) int {
+	quality := max(1, r.Quality)
+	if rank := f.guildRank(r.Profession); rank >= 2 {
+		quality = max(quality, rank)
+	}
+	return quality + f.expertise(r.Profession).Quality
+}
 func (f *fieldSession) makeRecipe(r fieldRecipe) {
 	if f.makeBatch(r) {
 		f.tradeEvent("craft")
@@ -641,17 +657,17 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 				f.give(m.ID, n)
 				s.Message = fmt.Sprintf("Made %s ×%d", m.Name, n)
 			} else {
-				quality := max(1, r.Quality)
-				if rank := f.guildRank(r.Profession); rank >= 2 {
-					quality = max(quality, rank)
-				}
-				s.Message = "Crafted " + f.rollGear(r.Output, quality+f.expertise(r.Profession).Quality)
+				s.Message = "Crafted " + f.rollGear(r.Output, f.craftQuality(r))
 				f.craftPrice(r, &f.Equipment[len(f.Equipment)-1])
 			}
 		}
 	}
 	f.practice(r.Profession, 2)
 	f.questItem("craft:"+r.ID, 1)
+	f.projectGrant(r.Profession, r.ID)
+	if p := f.economy.Projects[r.Profession]; r.ID == p.Recipe.ID && f.Marks["craft:"+r.ID] == 1 {
+		f.Progress.Message += " • " + r.Profession + " perk unlocked"
+	}
 	f.dirty = true
 	return true
 }

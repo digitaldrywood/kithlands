@@ -102,6 +102,9 @@ func (f *fieldSession) forecastGear(g *fieldItem, kit *gearLoadout, station stri
 
 func (f *fieldSession) modifiers(g fieldItem) string {
 	var parts []string
+	if p, ok := f.economy.Projects[g.Design]; ok {
+		parts = append(parts, p.Recipe.Name+" · "+p.Boost.label())
+	}
 	for _, a := range f.economy.Affixes {
 		if a.Name == g.Affix {
 			parts = append(parts, a.Name+" · "+gearStats{a.Power, a.Armor, a.Mana}.label())

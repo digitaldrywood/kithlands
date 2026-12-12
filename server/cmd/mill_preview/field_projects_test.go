@@ -1,0 +1,141 @@
+package main
+
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func workProject(t *testing.T, f *fieldSession, r fieldRecipe, n int) fieldSite {
+	t.Helper()
+	for _, site := range f.world.Sites {
+		if site.Kind != r.Station {
+			continue
+		}
+		f.warp(site.point)
+		f.Trades[r.Profession] = max(f.Trades[r.Profession], (r.Level-1)*5)
+		for id, count := range r.Needs {
+			f.give(id, n*count)
+		}
+		return site
+	}
+	t.Fatal(r.ID, "no station")
+	return fieldSite{}
+}
+
+func TestGuildProjects(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.Gold = 5000
+	for _, name := range f.economy.Professions {
+		p := f.economy.Projects[name]
+		r := p.Recipe
+		site := workProject(t, f, r, 1)
+		if f.recipeCost(r) > 0 {
+			t.Fatal(name, "fully buyable project")
+		}
+		f.take(p.Catalyst, f.count(p.Catalyst))
+		if f.finishQuote(p, site) != nil {
+			t.Fatal(name, "missing catalyst accepted")
+		}
+		f.commerce("make:" + r.ID)
+		if !f.completedProject(p) {
+			t.Fatal(name, "project failed", f.Progress.Message)
+		}
+		g := f.Equipment[len(f.Equipment)-1]
+		if g.TemplateID != r.Output || slices.Index(f.economy.Rarities, g.Rarity) < 3 || g.Design != "" {
+			t.Fatal(name, "poor project")
+		}
+		if p.Trigger == "" {
+			before := f.count(p.Grant)
+			s := f.economy.Specialties[name]
+			for _, id := range s.Sources[:f.discoveryGoal(name)] {
+				f.discover(name, id)
+			}
+			if f.count(p.Grant) != before+1 {
+				t.Fatal(name, "missing gathering perk")
+			}
+		} else {
+			for _, q := range f.economy.Recipes {
+				if q.ID == p.Trigger {
+					workProject(t, f, q, 1)
+					before := f.count(p.Grant)
+					f.commerce("make:" + q.ID)
+					if f.count(p.Grant) != before+1 {
+						t.Fatal(name, "missing workshop perk", f.Progress.Message)
+					}
+				}
+			}
+		}
+	}
+	file := filepath.Join(t.TempDir(), "projects.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f = g
+	f.Foes = nil
+	for _, name := range f.economy.Professions {
+		p := f.economy.Projects[name]
+		r := p.Recipe
+		s := workProject(t, f, r, 2)
+		f.give(p.Catalyst, 2)
+		card := f.finishQuote(p, s)
+		if card == nil || !strings.Contains(card.Detail, r.Ingredients) || !f.completedProject(p) {
+			t.Fatal(name, "no joint recipe")
+		}
+		before := len(f.Equipment)
+		gold, stock, xp := f.Gold, f.count(p.Catalyst), f.Trades[p.Partner]
+		f.warp(f.place("market").point)
+		f.commerce(card.Command)
+		f.warp(s.point)
+		f.Gold--
+		f.commerce(card.Command)
+		if len(f.Equipment) != before || f.count(p.Catalyst) != stock {
+			t.Fatal("stale quote or wrong location accepted")
+		}
+		f.Gold++
+		f.commerce(card.Command)
+		f.commerce(card.Command)
+		if len(f.Equipment) != before+1 || f.count(p.Catalyst) != stock-1 || f.Gold != gold-p.Fee || f.Trades[p.Partner] <= xp {
+			t.Fatal("wrong charges", name, f.Progress.Message)
+		}
+		item := f.Equipment[before]
+		if item.Design != name || slices.Index(f.economy.Rarities, item.Rarity) < 4 || !strings.Contains(f.modifiers(item), p.Boost.label()) {
+			t.Fatal("wrong boost", item)
+		}
+	}
+}
+
+func TestGuildProjectPrices(t *testing.T) {
+	f := fresh(t)
+	x := f.economy.Exchange
+	for _, r := range f.economy.Recipes {
+		p := f.economy.Projects[r.Profession]
+		cost := f.recipeCost(r)
+		if cost <= 0 || r.ID != p.Trigger {
+			continue
+		}
+		price := func(id string) int {
+			best := 0
+			for _, m := range x.Markets {
+				best = max(best, m.bid(f.material(id)))
+			}
+			for _, y := range x.Works.Yards {
+				if y.Demand == id {
+					best = max(best, y.Bid)
+				}
+			}
+			return best
+		}
+		total := price(r.Output) + price(p.Grant)
+		t.Log(r.ID, cost, total)
+		if total >= cost {
+			t.Fatal(r.ID, "vendor loop")
+		}
+	}
+}

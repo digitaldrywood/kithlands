@@ -45,6 +45,9 @@ func (f *fieldSession) initProfessions(dir string) error {
 	if err = json.Unmarshal(raw, &b); err != nil {
 		return err
 	}
+	if err = f.readProjects(dir, &b); err != nil {
+		return err
+	}
 	if err = f.readExchange(dir, &b); err != nil {
 		return err
 	}
@@ -149,6 +152,7 @@ func (f *fieldSession) discover(name, source string) {
 	delete(f.Samples, name)
 	f.give(s.Rare, 1)
 	f.Progress.Message += " • Found " + f.material(s.Rare).Name
+	f.projectGrant(name, "")
 }
 
 func (f *fieldSession) tradeSummary(name string) string {
