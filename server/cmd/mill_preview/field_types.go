@@ -128,6 +128,7 @@ type fieldEnemy struct {
 	Kind    string  `json:"kind"`
 	Name    string  `json:"name"`
 	HP      int     `json:"hp"`
+	Livery  string  `json:"livery,omitempty"`
 	MaxHP   int     `json:"max_hp"`
 	Level   int     `json:"level"`
 	Status  string  `json:"status"`

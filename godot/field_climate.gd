@@ -2,12 +2,12 @@ extends Node
 ## Sun, haze, particles and original stereo loops follow the current world.
 const PALETTES := {
 	"alden": ["ffdba8", "abc5d0", "698693", "ffc65d", 1.25, 0.004, "river"],
-	"rook": ["ff955a", "de927e", "8e3e2b", "ff782d", 1.24, 0.011, "caldera"],
-	"mira": ["ffeed3", "bfdbcd", "bfc692", "fff588", 1.54, 0.004, "grove"],
+	"rook": ["ffb07d", "be9391", "8e3e2b", "ff782d", 1.24, 0.011, "caldera"],
+	"mira": ["ffeed3", "bfdbcd", "bfc692", "fff588", 1.27, 0.004, "grove"],
 	"brin": ["bedbff", "a7c2eb", "505366", "84dcff", 1.31, 0.009, "cavern"],
 	"kest": ["ffdf9d", "c0d5de", "93a98f", "fde593", 1.75, 0.005, "grove"],
-	"fenn": ["75fffa", "72d2eb", "006980", "befbff", 1.48, 0.023, "reef"],
-	"vara": ["d1d5ff", "b3bfff", "9498d4", "ebeeff", 1.21, 0.016, "cavern"],
+	"fenn": ["93e2e0", "79b9cd", "006980", "befbff", 1.29, 0.017, "reef"],
+	"vara": ["d1d5ff", "b3bfff", "767f9e", "ebeeff", 1.21, 0.016, "cavern"],
 	"oren": ["7bdfdb", "b7b6fc", "396572", "afff96", 1.26, 0.012, "grove"],
 	"sol": ["ffc177", "b7afd8", "865745", "ffac3c", 1.39, 0.007, "caldera"],
 	"vault": ["91aac9", "8fa8ce", "142337", "92dedb", 0.39, 0.012, "cavern"]
@@ -63,7 +63,7 @@ func change() -> void:
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)
 	flecks.amount = 110
-	flecks.mesh.size = Vector2(0.034, 0.034)
+	flecks.mesh.size = Vector2(0.052, 0.052)
 	if not active or not PALETTES.has(active):
 		return
 	var palette: Array = PALETTES[active]
@@ -71,9 +71,11 @@ func change() -> void:
 	environment.sun.light_color = Color(palette[0])
 	environment.sun.light_energy = palette[4]
 	environment.sky.ambient_light_color = Color(palette[1])
-	environment.sky.ambient_light_energy = 0.58 if active == "vault" else 0.89
+	environment.sky.ambient_light_energy = 0.58 if active == "vault" else 0.74
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		environment.sky.ambient_light_energy *= 1.22
 	environment.sky.fog_light_color = Color(palette[2])
-	environment.sky.background_color = Color(palette[2]).darkened(0.38)
+	environment.horizon(Color(palette[2]), Color(palette[1]).darkened(.53), Color(palette[0]))
 	environment.sky.fog_density = palette[5]
 	flecks.show()
 	flecks.color = Color(palette[3])

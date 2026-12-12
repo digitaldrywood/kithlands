@@ -9,7 +9,25 @@ const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
 const TIMBER := [
-	"Inn", "Smithy", "Lodge", "Bazaar", "Cabin", "Barn", "Apothecary", "Crossing", "Banner", "Cache"
+	"Weirhouse",
+	"Watch",
+	"Ranger",
+	"Eyrie",
+	"Nesthouse",
+	"Heartwood",
+	"Bower",
+	"Springhouse",
+	"Lift",
+	"Inn",
+	"Smithy",
+	"Lodge",
+	"Bazaar",
+	"Cabin",
+	"Barn",
+	"Apothecary",
+	"Crossing",
+	"Banner",
+	"Cache"
 ]
 const TREES := [
 	"Maple", "Alder", "Fir", "Fern", "Kelp", "Reeds", "Daisy", "Foxglove", "Tuft", "Wheat"
@@ -38,17 +56,30 @@ const PRODUCE := {
 }
 # ground, road, light, home, destination, canopy, understory, settlement ornament
 const BIOMES := {
-	"alden": ["456538", "95693f", "ffab50", "Lodge", "Watch", "Alder", "Fern", "Beacon"],
-	"rook": ["302634", "65403b", "ff6424", "Kiln", "Maple", "Cinder", "Basalt", "Ember"],
-	"mira": ["6e9344", "c4a66c", "ffd490", "Bower", "Glasshouse", "Rosewood", "Flax", "Spring"],
-	"brin": ["424454", "7b7986", "5dccff", "Foundry", "Portal", "Slate", "Azurite", "Ore"],
-	"kest": ["20432d", "725735", "ffa954", "Ranger", "Watch", "Fir", "Fern", "Banner"],
-	"fenn": ["3c777c", "bba885", "5ffff9", "Glasshouse", "Glasshouse", "Kelp", "Coral", "Fan"],
-	"vara": ["7591ac", "adc8d3", "cfabff", "Inn", "Arch", "Silverleaf", "Frost", "Column"],
+	"alden": ["456538", "95693f", "ffab50", "Weirhouse", "Watch", "Alder", "Fern", "Beacon"],
+	"rook": ["302634", "65403b", "ff6424", "Kiln", "MotherTree", "Cinder", "Basalt", "Ember"],
+	"mira": ["6e9344", "c4a66c", "ffd490", "Bower", "Springhouse", "Rosewood", "Flax", "Spring"],
+	"brin": ["424454", "7b7986", "5dccff", "Foundry", "Lift", "Slate", "Azurite", "Ore"],
+	"kest": ["20432d", "725735", "ffa954", "Ranger", "Eyrie", "Fir", "Fern", "Banner"],
+	"fenn": ["3c777c", "bba885", "5ffff9", "Glasshouse", "Dispensary", "Kelp", "Coral", "Fan"],
+	"vara":
+	["7591ac", "adc8d3", "cfabff", "IceCourt", "Clocktower", "Silverleaf", "Frost", "Column"],
 	"oren": ["39582d", "7b6740", "baf87e", "Nesthouse", "Heartwood", "Alder", "Reeds", "Spirit"],
-	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Sanctuary", "Column", "Candles", "Spirit"]
+	"sol": ["687886", "c5a574", "ffc673", "Sanctuary", "Belltower", "Column", "Candles", "Spirit"]
 }
 
+# Geological treatment of the path beneath each settlement.
+const FLOOR := {
+	"alden": 1,
+	"rook": 2,
+	"mira": 3,
+	"brin": 4,
+	"kest": 3,
+	"fenn": 5,
+	"vara": 6,
+	"oren": 7,
+	"sol": 4
+}
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
@@ -89,6 +120,14 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
 		weather.surfaces.append(material)
 		materials[kind] = material
+	for id in FLOOR:
+		var paving: ShaderMaterial = (
+			(materials.Reef if id == "fenn" else materials.Ground).duplicate()
+		)
+		paving.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
+		paving.set_shader_parameter("habitat", FLOOR[id])
+		weather.surfaces.append(paving)
+		materials[id] = paving
 	weather.set_look(weather.current)
 	var soil := EARTH.instantiate()
 	add_child(soil)
@@ -621,7 +660,7 @@ func terrain(id: String, chapter: Dictionary, water: bool) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 	var land := MeshInstance3D.new()
 	land.mesh = mesh
-	land.material_override = materials.Reef if id == "fenn" else materials.Ground
+	land.material_override = materials[id]
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
 	if water:
@@ -643,6 +682,8 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 	var rect: Rect2 = room.rect
 	var plaza := rect.get_center()
 	var village: bool = room.key in ["refuge", "summit"]
+	if village:
+		place(id + "Court", plaza.x, plaza.y, 1, 0)
 	var built := 0
 	for i in [0, -1, 1, -2, 2]:
 		var angle: float = i * PI / 2.0 if absi(i) < 2 else 0.0
@@ -682,9 +723,11 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		var accent := door - along * 1.6
 		match id:
 			"alden":
-				if built == 0 and not main:
-					var wheel := prop("FamilyWheel", door.x, door.y)
-					wheel.position.y = 1.41
+				if house == "Weirhouse":
+					var axle := p + toward * 2.42 * scale_factor
+					var wheel := prop("FamilyWheel", axle.x, axle.y)
+					wheel.scale = Vector3.ONE * scale_factor
+					wheel.position.y = 1.41 * scale_factor
 					wheel.rotation.y = -angle
 					millwheels.append(wheel)
 			"rook":

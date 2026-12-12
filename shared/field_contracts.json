@@ -4,29 +4,29 @@
     {"room":1,"objective":"Hold the sluice against two flights","kind":"bat","partner":"bat","waves":2},
     {"room":2,"objective":"Fit the replacement pin","seconds":3},
     {"room":3,"objective":"Hunt the rot feeder","kind":"slime","partner":"bat"},
-    {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess"}]},
+    {"room":4,"objective":"Silence the colony","kind":"bat","elite":"The Rafter Duchess","livery":"994879"}]},
   {"id":"rook","name":"A fire without light","description":"A stranger has been gathering the orchard’s last embers. Follow the trail of cold ash.","relic":"starfall","stages":[
     {"room":1,"objective":"Chase off the orchard pickets","kind":"goblin"},
     {"room":3,"objective":"Recover the stolen coal cart","kind":"goblin","partner":"wolf"},
     {"room":0,"objective":"Stoke the smothered coals","seconds":2.5},
     {"room":2,"objective":"Defend the new orchard","kind":"slime","waves":3},
-    {"room":4,"objective":"Challenge the thief","kind":"goblin","elite":"Cinder Collector"}]},
+    {"room":4,"objective":"Challenge the thief","kind":"goblin","elite":"Cinder Collector","livery":"bf4925"}]},
   {"id":"mira","name":"The bitter spring","description":"A blue film has spread across the pools. Carry clean water back before the roots wither.","relic":"lantern","stages":[
     {"room":0,"objective":"Fill the pilgrim’s bowl","seconds":2},
     {"room":2,"objective":"Clear the upper pool","kind":"slime","partner":"slime"},
-    {"room":3,"objective":"Purge the living blight","kind":"slime","elite":"Bloom Eater"},
+    {"room":3,"objective":"Purge the living blight","kind":"slime","elite":"Bloom Eater","livery":"cc6588"},
     {"room":1,"objective":"Defend the fountain","kind":"bat","partner":"slime","waves":2},
     {"room":4,"objective":"Restore the spring","seconds":3}]},
   {"id":"brin","name":"Fault beneath the pass","description":"Cries echo through the quarry wall. Secure both exits and pull the trapped miners to safety.","relic":"stonecut","stages":[
     {"room":1,"objective":"Break the scavenger picket","kind":"goblin","partner":"goblin"},
     {"room":2,"objective":"Raise the rescue cage","seconds":3},
     {"room":3,"objective":"Hold the lower landing","kind":"wolf","waves":3},
-    {"room":4,"objective":"Defeat the quarry tyrant","kind":"goblin","elite":"The Brass Foreman"},
+    {"room":4,"objective":"Defeat the quarry tyrant","kind":"goblin","elite":"The Brass Foreman","livery":"edb649"},
     {"room":0,"objective":"Count the survivors","seconds":2}]},
   {"id":"kest","name":"The missing nest","description":"The new fledglings are gone. Rescue them from the pack stalking the high pines.","relic":"night","stages":[
     {"room":2,"objective":"Search the broken nest","seconds":2},
     {"room":3,"objective":"Outlast the hunting party","kind":"wolf","partner":"bat","waves":2},
-    {"room":4,"objective":"Face the leader of the pack","kind":"wolf","elite":"The Pale Runner"},
+    {"room":4,"objective":"Face the leader of the pack","kind":"wolf","elite":"The Pale Runner","livery":"d6e7f4"},
     {"room":1,"objective":"Protect the rescued hatchlings","kind":"wolf","partner":"wolf"},
     {"room":0,"objective":"Return the chicks to the keeper","seconds":2}]},
   {"id":"fenn","name":"The antidote ledger","description":"Recover the lost formula before the fumes reach the village.","relic":"feather","stages":[
@@ -34,17 +34,17 @@
     {"room":3,"objective":"Recover a page from the ledger","seconds":2},
     {"room":2,"objective":"Protect the apothecary","kind":"goblin","partner":"slime"},
     {"room":0,"objective":"Distill a counteragent","seconds":3},
-    {"room":4,"objective":"Neutralize the last spill","kind":"slime","elite":"Quicksilver Heart"}]},
+    {"room":4,"objective":"Neutralize the last spill","kind":"slime","elite":"Quicksilver Heart","livery":"91cae9"}]},
   {"id":"vara","name":"Bells in the mist","description":"A smuggler’s bell calls a new watch to the ruins. Strike before they close the pass.","relic":"shard","stages":[
     {"room":3,"objective":"Intercept the night courier","kind":"goblin","partner":"wolf"},
     {"room":2,"objective":"Read the coded cargo list","seconds":2},
-    {"room":4,"objective":"Catch the smuggler captain","kind":"goblin","elite":"The Velvet Mask"},
+    {"room":4,"objective":"Catch the smuggler captain","kind":"goblin","elite":"The Velvet Mask","livery":"795494"},
     {"room":1,"objective":"Repel the returning watch","kind":"bat","partner":"goblin","waves":2},
     {"room":0,"objective":"Return the cargo","seconds":2}]},
   {"id":"oren","name":"A moonless fen","description":"The reeds have fallen silent. Carry a lantern through the marsh and drive away the shadows.","relic":"linden","stages":[
     {"room":0,"objective":"Light the reed lantern","seconds":2},
     {"room":2,"objective":"Break the swarm","kind":"bat","partner":"bat","waves":2},
-    {"room":3,"objective":"Release the trapped moonlight","kind":"slime","elite":"The Hollow Moon"},
+    {"room":3,"objective":"Release the trapped moonlight","kind":"slime","elite":"The Hollow Moon","livery":"9e76ef"},
     {"room":4,"objective":"Scatter the shadows","kind":"wolf","partner":"bat"},
     {"room":1,"objective":"Hang the lantern","seconds":3}]},
   {"id":"sol","name":"The last vigil","description":"The monastery’s fire has dimmed. Find the pilgrims and escort them through the last watch.","relic":"sunrise","stages":[
@@ -52,5 +52,5 @@
     {"room":2,"objective":"Find the missing pilgrims","seconds":2},
     {"room":3,"objective":"Hold the monastery steps","kind":"bat","partner":"wolf","waves":2},
     {"room":0,"objective":"Renew the watch fire","seconds":3},
-    {"room":4,"objective":"Lay the restless sentinel to rest","kind":"wolf","elite":"Dusk Sentinel"}]}
+    {"room":4,"objective":"Lay the restless sentinel to rest","kind":"wolf","elite":"Dusk Sentinel","livery":"517294"}]}
 ]

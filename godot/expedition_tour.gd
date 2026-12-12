@@ -88,13 +88,13 @@ func run(parent: Node, file: String) -> void:
 	await shot("camp")
 	if OS.get_environment("FIELD_FIND"):
 		await discovery()
-		get_tree().quit()
+		await finish()
 		return
 	if OS.get_environment("FIELD_CLASSES"):
 		await choose_classes()
 	if OS.get_environment("FIELD_ADVENTURE") and not OS.get_environment("FIELD_ORIGINS"):
 		await adventure()
-		get_tree().quit()
+		await finish()
 		return
 	if OS.get_environment("FIELD_ORIGINS"):
 		await explore_origins()
@@ -137,7 +137,7 @@ func run(parent: Node, file: String) -> void:
 	await key(KEY_ESCAPE)
 	await pause(0.4)
 	await shot("village")
-	get_tree().quit()
+	await finish()
 
 
 func explore_origins() -> void:
@@ -153,6 +153,8 @@ func explore_origins() -> void:
 			await key(KEY_SPACE)
 		await pause(0.45)
 		await shot(id + "-arrival")
+		if OS.get_environment("FIELD_VISTA"):
+			await vista(id)
 		if game.state.story.id != id:
 			push_error("Failed to enter " + id)
 			get_tree().quit(1)
@@ -207,7 +209,7 @@ func explore_origins() -> void:
 			return
 	if OS.get_environment("FIELD_ADVENTURE"):
 		await adventure()
-	get_tree().quit()
+	await finish()
 
 
 func act(frame: Dictionary) -> void:
@@ -408,3 +410,30 @@ func discovery() -> void:
 	await key(KEY_M)
 	await pause(.6)
 	await shot("big-map")
+
+
+# Same arrival state, using a lower camera for the architectural review.
+func vista(id: String) -> void:
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	var eye: Vector3 = game.center + Vector3(-3.6, 3.55, 7.2)
+	game.camera.position = eye
+	game.camera.look_at(game.center + Vector3(0, 1.38, -3.85))
+	await pause(.55)
+	await shot(id + "-vista")
+	game.sky.show()
+	game.hud.show()
+	game.set_process(true)
+
+
+func finish() -> void:
+	# Give the audio mixer a chance to release Ogg playback references.
+	game.set_process(false)
+	game.link.set_process(false)
+	if game.link.snapshot.is_connected(game.receive):
+		game.link.snapshot.disconnect(game.receive)
+	for layer in game.climate.players.values():
+		layer.stop()
+	await pause(.25)
+	get_tree().quit()

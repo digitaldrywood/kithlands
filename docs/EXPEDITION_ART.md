@@ -38,11 +38,14 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes nocturnes; do
+for model in mill forge_heroes forge_kin nocturnes reliquary relics camp region_origins; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
 uv run art/surface_maps.py
+uv run art/geology.py
+godot --headless --path godot --import
+STUDIO_OUT="$PWD/godot/portraits" godot --path godot --script "$PWD/art/studio.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal
 godot --headless --path godot --import
 mkdir -p client/tmp
 FIELD_PORT=18965 FIELD_PROOF="$PWD/client/tmp/visual-$(date +%s)" FIELD_VISUAL=1 ./scripts/expedition.command mac --max-fps 36
@@ -56,7 +59,29 @@ A comparison of the old Compatibility and new Metal defaults includes both
 lighting and asset changes. Test creation and travel separately on a fresh
 web save. Do not treat the posed captures as proof of combat or frame rate.
 
-This pass covers Alden, Rook, the wolf, bat, mill, trees, water and surface
-materials. Class gear overlays change shoulder construction, trims and cuffs.
-They do not replace the underlying outfit. Other heroes, many props and the
-illustrated portraits still use earlier assets.
+## Coverage
+
+Each of the nine founders has a distinct model, a portrait rendered from that
+model and a homeland. Check the silhouette at normal distance before checking
+details up close. Compare the forge fissures, light on the seafloor, shaded
+groves, crop beds, stalls, banners and local architecture. Decorative scenery
+adds no new collision rules.
+
+Cloth, leather, mail and plate layer over the base outfit. Inspect the panels
+during a stride, shoulder clearance and how the carried item stows during
+gathering. The 13 equipment designs share ten visual types across armor,
+main hand and belt charms. Six enemy families supply the underlying models.
+The nine named contract variants use pigments and markings supplied by the
+server from `shared/field_contracts.json`.
+
+Run these checks separately to isolate motion, contract appearances and
+homeland arrivals. Use a fresh proof prefix on each run.
+
+```bash
+review_expedition_art() {
+  FIELD_PORT=18965 FIELD_PROOF="$PWD/client/tmp/review-$(date +%s)" env "$@" ./scripts/expedition.command mac --max-fps 36
+}
+review_expedition_art FIELD_VISUAL=1 FIELD_MOTION=1
+review_expedition_art FIELD_VISUAL=1 FIELD_SUBJECTS=slime,bat,goblin,wolf FIELD_ELITES="$PWD/shared/field_contracts.json"
+review_expedition_art FIELD_SHORT=1 FIELD_VISTA=1 FIELD_ORIGINS=alden,rook,mira,brin,kest,fenn,vara,oren,sol
+```

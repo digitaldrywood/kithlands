@@ -48,14 +48,23 @@ func record(game, recorder) -> void:
 		if subjects and not kind in subjects.split(","):
 			continue
 		await subject(kind, roster.get(kind, {}))
-	get_tree().quit()
+	if OS.get_environment("FIELD_ELITES"):
+		var book: Array = JSON.parse_string(
+			FileAccess.get_file_as_string(OS.get_environment("FIELD_ELITES"))
+		)
+		for contract in book:
+			for step in contract.stages:
+				if step.has("livery"):
+					await subject(step.kind, {}, contract.id, step.livery)
+	await tour.finish()
 
 
-func subject(kind: String, card: Dictionary) -> void:
+func subject(kind: String, card: Dictionary, chapter := "", dye := "") -> void:
 	var enemy := card.is_empty()
 	var info := {"id": "portrait", "x": -4.9, "z": .96}
 	if enemy:
 		info.kind = kind
+		info.livery = dye
 	else:
 		info.hero_id = kind
 	var model := Actor.new()
@@ -79,7 +88,11 @@ func subject(kind: String, card: Dictionary) -> void:
 	)
 	var focus := model.position + Vector3.UP * height
 	var eye := Vector3(-.28, .36, maxf(4.2, height * 3.89))
-	await view(kind, focus, eye)
+	if chapter:
+		await view(chapter + "-elite", focus, eye * (.72 if kind in ["slime", "bat"] else .89))
+		model._coat("")
+	else:
+		await view(kind, focus, eye)
 	if not enemy:
 		var equipment := []
 		for slot in ["body", "main_hand", "charm"]:
@@ -95,7 +108,32 @@ func subject(kind: String, card: Dictionary) -> void:
 		model.attire.refresh(equipment, card.role, card.title)
 		await view(kind + "-kit", focus, eye)
 		await view(kind + "-detail", focus + Vector3.UP * height * .38, Vector3(-.53, .14, 2.16))
+		if OS.get_environment("FIELD_MOTION"):
+			await motion_preview(model, kind, focus, eye)
 		model.attire.refresh([], card.role, card.title)
 		assert(not model.attire.relics.hand.visible and not model.attire.relics.charm.visible)
+	elif OS.get_environment("FIELD_MOTION"):
+		await motion_preview(model, kind, focus, eye)
 	model.queue_free()
 	await get_tree().process_frame
+
+
+# Evaluate the same pose controller at repeatable intervals. Simulated
+# transforms live only on the disconnected portrait rig.
+func motion_preview(model: Node3D, kind: String, focus: Vector3, eye: Vector3) -> void:
+	scene.camera.position = focus + eye * 1.09
+	scene.camera.look_at(focus)
+	model.set_process(false)
+	model.rotation.y = -.97
+	model.phase = 0
+	for action in ["walk", "action", "gather", "rest"]:
+		if model.hostile and action == "gather":
+			continue
+		model.gathering = action == "gather"
+		model.attack = 1.0 if action == "action" else 0.0
+		var frames := 7 if action == "action" else 23
+		for frame in frames:
+			model.motion = 1.0 if action == "walk" else 0.0
+			model._process(1.0 / 60)
+
+		await tour.shot(kind + "-" + action)

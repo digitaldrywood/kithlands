@@ -123,3 +123,21 @@ func TestFieldContractExit(t *testing.T) {
 		}
 	}
 }
+
+func TestEliteLivery(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		f := contractParty(t, d.ID)
+		pulse(f, fieldCommand{Action: "contract:" + d.ID})
+		for i, stage := range d.Stages {
+			if stage.Kind == "" {
+				continue
+			}
+			f.Contract.Index = i
+			f.spawnWave()
+			enemy := f.contractEnemies()[0]
+			if enemy.Livery != stage.Livery || (enemy.Livery != "") != (stage.Elite != "") {
+				t.Fatalf("%s stage %d: %q has livery %q", d.ID, i, enemy.Name, enemy.Livery)
+			}
+		}
+	}
+}

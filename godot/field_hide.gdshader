@@ -3,6 +3,8 @@ render_mode cull_disabled;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
 uniform bool gel;
+uniform bool elite;
+uniform vec3 marking : source_color;
 uniform float rough;
 uniform float metal;
 varying vec3 p;
@@ -40,5 +42,15 @@ void fragment(){
 		ALBEDO += vec3(.035,.049,.003)*smoothstep(.61,.78,detail.a);
 		ROUGHNESS = .24+variation*.36;
 		EMISSION = vec3(.05,.15,.068)*edge;
+	}
+	if(elite){
+		// Name-specific pigment with broken bands along the flank.
+		float bands = sin(p.y*27.0+sin(p.x*11.0)*2.0+p.z*8.0+variation*2.5);
+		float raised = smoothstep(.54,.93,bands);
+		float pigment = dot(ALBEDO,vec3(.21,.72,.07));
+		vec3 dye = marking*(.24+pigment*1.24);
+		ALBEDO = mix(ALBEDO,dye, (.43+.48*raised)*smoothstep(.01,.15,value));
+		METALLIC = min(1.,METALLIC+.22*raised);
+		EMISSION += marking*raised*.081;
 	}
 }

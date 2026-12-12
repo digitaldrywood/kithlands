@@ -25,6 +25,7 @@ var gathering := false
 var bones
 var attire: Node3D
 var warning: MeshInstance3D
+var _livery := ""
 var _stride := 0.0
 
 
@@ -52,7 +53,7 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		rig.scale.x = 1.2
 		rig.scale.z = 1.15
 	if hostile:
-		preload("res://field_hide.gd").apply(rig, kind)
+		_coat(info.get("livery", ""))
 	else:
 		bones = preload("res://field_skeleton.gd").new()
 		rig.add_child(bones)
@@ -95,6 +96,11 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	badge.position.y = anchor_height
 
 
+func _coat(livery: String) -> void:
+	_livery = livery
+	preload("res://field_hide.gd").apply(rig, kind, _livery)
+
+
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
 	goal = Vector3(info.x, 0, info.z)
 	down = info.hp <= 0
@@ -102,6 +108,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		position = goal
 	visible = dist < 23 and not (hostile and down)
 	if hostile:
+		if _livery != info.get("livery", ""):
+			_coat(info.get("livery", ""))
 		telegraph(info)
 	if not visible:
 		return

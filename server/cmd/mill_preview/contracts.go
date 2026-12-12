@@ -11,9 +11,9 @@ import (
 )
 
 type contractStage struct {
-	Room, Waves                     int
-	Objective, Kind, Partner, Elite string
-	Seconds                         float64
+	Room, Waves                             int
+	Objective, Kind, Partner, Elite, Livery string
+	Seconds                                 float64
 }
 type contractDef struct {
 	ID, Name, Description, Relic string
@@ -67,6 +67,11 @@ func (f *fieldSession) initContracts(dir string) error {
 			}
 		}
 		for _, s := range d.Stages {
+			if s.Elite != "" || s.Livery != "" {
+				if _, err := strconv.ParseUint(s.Livery, 16, 24); err != nil || len(s.Livery) != 6 || s.Elite == "" {
+					return fmt.Errorf("invalid elite livery for %q", d.ID)
+				}
+			}
 			_, enemy := f.rules.Foes[s.Kind]
 			_, other := f.rules.Foes[s.Partner]
 			if s.Objective == "" || s.Room < 0 || s.Room >= len(f.story(d.ID).Steps) || enemy == (s.Seconds > 0) || s.Partner != "" && !other {
@@ -253,7 +258,7 @@ func (f *fieldSession) spawnWave() {
 			name = stage.Elite
 		}
 		pos, _ := f.mesh.project(origin.add(point{1.6, float64(2*i-1) * 1.6}))
-		*e = foeState{fieldEnemy: fieldEnemy{ID: e.ID, point: pos, Kind: kind, Name: name, Level: level, HP: hp, MaxHP: hp, Aggro: 7, Status: "Pursuing"}, Chasing: true, Timer: 1.2 + float64(i)*.6}
+		*e = foeState{fieldEnemy: fieldEnemy{ID: e.ID, point: pos, Kind: kind, Name: name, Livery: stage.Livery, Level: level, HP: hp, MaxHP: hp, Aggro: 7, Status: "Pursuing"}, Chasing: true, Timer: 1.2 + float64(i)*.6}
 		if i == 0 {
 			f.Target = e.ID
 		}

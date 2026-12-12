@@ -3,6 +3,8 @@ render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform int habitat;
 uniform float wet;
 uniform bool foliage;
 uniform bool timber;
@@ -57,7 +59,7 @@ void fragment(){
 		EMISSION=mix(vec3(0.58,0.017,0.0),vec3(1.55,0.58,0.011),edge)*smoothstep(0.31,0.45,crust+heat*0.18);
 		ROUGHNESS=0.8;
 	}
-	if(reef){
+	if(reef && habitat==0){
 		vec2 uv=position.xz*vec2(0.28,0.36);
 		float a=texture(grain,uv+TIME*vec2(0.038,0.051)+detail*0.11).r;
 		float b=texture(grain,uv*0.71-TIME*vec2(0.027,0.043)).r;
@@ -79,5 +81,44 @@ void fragment(){
 		AO = relief.b;
 		ALBEDO *= mix(0.24,1.74,relief.a)*relief.b;
 		ROUGHNESS = clamp(ROUGHNESS+0.32*(0.52-relief.a),0.19,0.98);
+	}
+	if(habitat>0){
+		vec2 uv = position.xz*0.162;
+		vec4 field = texture(geology,uv);
+		float cut = field.r;
+		float fleck = field.g;
+		float light = field.b;
+		if(habitat==1){
+			// Damp shingle in the floodplain.
+			float mud = smoothstep(.50,.72,stain+.1*fleck);
+			ALBEDO *= mix(vec3(1.0),vec3(.53,.52,.51),mud);
+			ROUGHNESS = mix(.81,.23,mud);
+		} else if(habitat==2){
+			// Heat breaks through fissures in cooling basalt.
+			ALBEDO *= (.52+fleck*.72)*(1.-.74*cut);
+			EMISSION += vec3(.85,.115,.009)*cut*cut*smoothstep(.38,.68,stain)*(.87+.13*sin(TIME+uv.x*4.));
+		} else if(habitat==3 || habitat==7){
+			// Shifting dapple across the trail beneath the canopy.
+			float leaf = texture(grain,uv*.63+.021*sin(uv.yx*5.+TIME*.52)).r;
+			float dapple = smoothstep(.36,.72,leaf*.72+detail*.28);
+			ALBEDO *= mix(vec3(.48,.53,.57),vec3(1.13,1.12,.94),dapple);
+			if(habitat==7){
+				ROUGHNESS=mix(.69,.19,smoothstep(.39,.63,stain));
+				ALBEDO *= vec3(.93,.86,.84);
+			}
+		} else if(habitat==4){
+			ALBEDO *= (.52+fleck*.86)*(1.-.7*cut);
+			ROUGHNESS=clamp(.74+.22*cut-.36*fleck,.35,.97);
+		} else if(habitat==5){
+			float ray=texture(geology,uv+vec2(TIME*.012,.02*sin(uv.x*6.0+TIME*.51))).a;
+			float band=texture(geology,uv.yx*.87-vec2(TIME*.017,.025*detail)).a;
+			ALBEDO*=.79+light*.18;
+			EMISSION=vec3(.093,.31,.29)*(ray*band+.32*ray+.26*band);
+		} else if(habitat==6){
+			float ice = smoothstep(.32,.59,stain);
+			ROUGHNESS = mix(.88,.18,ice);
+			ALBEDO *= .86+fleck*.23;
+			EMISSION += vec3(.18,.27,.35)*ice*cut;
+		}
 	}
 }

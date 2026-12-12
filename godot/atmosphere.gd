@@ -9,6 +9,7 @@ var surfaces: Array[ShaderMaterial] = []
 var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
 var motes := CPUParticles3D.new()
+var backdrop := ShaderMaterial.new()
 var current := 0
 var mist := Node3D.new()
 
@@ -47,12 +48,14 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	creek.mesh = plane
 	creek.position.y = -0.30
 	add_child(creek)
-	sky.background_mode = Environment.BG_COLOR
+	sky.background_mode = Environment.BG_SKY
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.adjustment_enabled = true
 	sky.adjustment_saturation = 0.81
 	sky.sky = Sky.new()
-	sky.sky.sky_material = ProceduralSkyMaterial.new()
+	backdrop.shader = preload("res://horizon.gdshader")
+	backdrop.set_shader_parameter("grain", noise)
+	sky.sky.sky_material = backdrop
 	sky.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		sky.tonemap_mode = Environment.TONE_MAPPER_ACES
@@ -65,6 +68,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		sky.glow_intensity = 0.31
 		sun.light_angular_distance = 0.65
 	sky.fog_enabled = true
+	sky.fog_sky_affect = 0.18
 	camera.environment = sky
 	add_child(sun)
 	sun.shadow_enabled = true
@@ -151,7 +155,9 @@ func set_look(index: int) -> void:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		sky.ambient_light_energy *= 1.26
 	sky.fog_light_color = Color(["586784", "b99a6f", "36477b"][current])
-	sky.background_color = sky.fog_light_color
+	horizon(
+		sky.fog_light_color, Color(["455974", "6993ad", "192741"][current]), sky.ambient_light_color
+	)
 	sky.fog_density = [0.006, 0.002, 0.008][current]
 	sun.rotation_degrees = [Vector3(-42, -48, 0), Vector3(-53, -24, 0), Vector3(-54, 30, 0)][current]
 	sun.light_color = Color(["bbd4ff", "ffdfb2", "779fff"][current])
@@ -165,3 +171,9 @@ func set_look(index: int) -> void:
 	mist.visible = current != 1
 	motes.visible = current != 0
 	motes.color = Color("ffce64") if current == 1 else Color("52faff")
+
+
+func horizon(low: Color, high: Color, mist_color: Color) -> void:
+	backdrop.set_shader_parameter("horizon", low)
+	backdrop.set_shader_parameter("zenith", high)
+	backdrop.set_shader_parameter("haze", mist_color)

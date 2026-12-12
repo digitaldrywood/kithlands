@@ -10,6 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
 
+import origin_courts
+import origin_masons as craft
+import origin_spires as spires
 from region import (
     V,
     bake,
@@ -192,6 +195,7 @@ def landmarks():
             r - 0.435,
         )
     gem((0, 8.19, 0), 0.171, 0.47, brass)
+    craft.watch()
     bake("Watch")
     # Stained glass conservatory, often reclaimed by the forest.
     shaft((0, -0.4, 0), (0, 0.67, 0), 2.55, steel, 14)
@@ -213,6 +217,7 @@ def landmarks():
         if j % 3 == 1:
             leaves(d * 2.16 + up * 3.07, pick(leaf))
     gem((0, 5.44, 0), 0.31, 0.55, "81eedc")
+    spires.reef()
     bake("Glasshouse")
     for k in range(5):
         shaft((0, k * 0.22, 0), (0, k * 0.22 + 0.2, 0), 3 - k * 0.23, pick(slate), 12)
@@ -225,6 +230,7 @@ def landmarks():
     shaft(up * 4.47, up * 5.76, 2.31, "456376", 8, 0.55)
     shaft(up * 5.73, up * 7.36, 0.73, brass, 8, 0.027)
     gem(up * 2.52, 0.66, 1.21, "68e6dc")
+    spires.cloister()
     bake("Sanctuary")
 
 
@@ -250,6 +256,7 @@ def homes():
     box((0, 0.84, 2), (1.26, 1.75, 0.31), "472637")
     for j in [-1, 1]:
         box((0.62 * j, 0.88, 2), (0.112, 1.82, 0.39), brass)
+    craft.kiln()
     bake("Kiln")
     # The gardeners raise their roofs like upturned petals.
     shaft(up * -0.5, up * 2.36, 1.89, "d1af8a", 14)
@@ -271,6 +278,7 @@ def homes():
     shaft(up * 2.3, up * 4.51, 2.19, "36725a", 16, 0.039)
     box((0, 0.96, 1.87), (1.11, 1.92, 0.16), "6d493d")
     gem(up * 4.66, 0.198, 0.371, "eea091")
+    craft.bower()
     bake("Bower")
     # Deep stonework and twin furnace stacks dominate the quarry.
     box((0, 1.47, 0), (4.9, 3.14, 3.86), "465066")
@@ -293,6 +301,7 @@ def homes():
         shaft((side * 1.68, 6.03, -1), (side * 1.68, 6.23, -1), 0.39, brass, 8)
     box((0, 1, 1.94), (1.36, 2, 0.22), "292636")
     gem((0, 2.46, 2.27), 0.183, 0.456, "80e5ee")
+    spires.foundry()
     bake("Foundry")
     # A folded timber A-frame stretches along the hunting trail.
     for i in range(12):
@@ -313,6 +322,7 @@ def homes():
     box((0, 1, 2.14), (1.29, 2, 0.137), "38322d")
     for side in [-1, 1]:
         gem((side * 0.89, 1.85, 2.37), 0.19, 0.426, warm)
+    spires.ranger()
     bake("Ranger")
     # Fen homes stand on high stilts under deep thatched eaves.
     for i in range(12):
@@ -353,6 +363,7 @@ def culture():
             shaft(t - e * 0.337, t + e * 0.337, 0.112, pick(oak), 5)
             gem(t + offset * 0.39, 0.071, 0.086, brass)
         box(d * 1.74, (0.424, 0.115, 0.81), pick(oak), 0, a + tau / 4)
+    craft.paddle()
     bake("FamilyWheel")
     shaft(up * -0.27, up * 2.27, 0.42, "3d2831", 7, 0.18)
     for i in range(8):
@@ -538,7 +549,8 @@ def tree_village():
     for name, scale in [("Heartwood", 1.42), ("Nesthouse", 0.88)]:
         point = up * -0.79
         for i in range(6):
-            tip = radial(i * 1.14) * 0.38 + up * (i + 1) * 1.26 * scale
+            rise = (i + 1) * 1.26 if i < 5 else 6.67
+            tip = radial(i * 1.14) * 0.38 + up * rise * scale
             shaft(
                 point,
                 tip,
@@ -559,8 +571,22 @@ def tree_village():
             shaft(joint, tip, 0.319 * scale, pick(bark), 6, 0.139)
             for k in range(3):
                 cap = tip + radial(k * 2.095) * 0.79
-                oval(cap, 1.26 * scale, 0.876 * scale, 1.14 * scale, pick(moss))
-                leaves(cap + up * 0.69, pick(moss))
+                # Broad sprays break the outline into individual drooping fronds.
+                for j in range(6):
+                    d2 = radial(j * 2.4)
+                    q = cap + d2 * scale * 0.67 + up * u(-0.299, 0.584)
+                    shaft(cap, q, 0.079, pick(bark), 4, 0.026)
+                    c = pick(moss)
+                    for n in range(10):
+                        e = radial(n * 2.4)
+                        blade(
+                            q,
+                            e * scale * u(0.421, 0.951) + up * u(-0.592, 0.417),
+                            e.cross(up) * 0.239,
+                            c,
+                        )
+                    if j == 1:
+                        craft.vine(q, u(0.67, 1.796))
             if i % 2:
                 end = tip - up * u(1.25, 2.54)
                 shaft(tip, end, 0.017, pick(leaf), 4)
@@ -591,6 +617,20 @@ def tree_village():
                     1.05 - j * 0.47,
                 )
             gem(p + up * 2.78, 0.172, 0.33, brass)
+        spires.willow(name == "Heartwood")
+        # New growth reaches up from the lightning scar at the crown.
+        for j in range(21):
+            d = radial(j * 2.4)
+            q = point + d * u(0.17, 1.739) + up * u(0.083, 1.246)
+            shaft(point - up * 0.223, q, 0.083, pick(bark), 5, 0.026)
+            for k in range(18):
+                v = radial(k * 2.4)
+                blade(
+                    q,
+                    v * u(0.291, 0.867) + up * u(-0.486, 0.336),
+                    v.cross(up) * 0.186,
+                    pick(moss),
+                )
         bake(name)
 
 
@@ -603,4 +643,23 @@ homes()
 culture()
 reef()
 tree_village()
+craft.weirhouse()
+bake("Weirhouse")
+craft.mothertree()
+bake("MotherTree")
+craft.springhouse()
+bake("Springhouse")
+spires.lift()
+bake("Lift")
+spires.eyrie()
+bake("Eyrie")
+spires.reef(dispensary=True)
+bake("Dispensary")
+spires.frost()
+bake("IceCourt")
+spires.frost(clock=True)
+bake("Clocktower")
+spires.cloister(bell=True)
+bake("Belltower")
+origin_courts.courts()
 export("region_origins")
