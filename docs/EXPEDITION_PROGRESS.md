@@ -226,3 +226,24 @@ The local [play guide](EXPEDITION_DELIVERY.md) lists stage 19706 for Chrome and 
 The [selection study](proofs/expedition-targets/README.md) and [action cards](proofs/expedition-actions/README.md) cover live Tab and touch selection, encounter mode, the casting hero’s mana, deliberate inspection, cooldown rounding and dismissal. The Go suite with the new focus flag passed in client/tmp/crown-1797104003813-gate.log (field package 500.100 s). This precedes the separate workshop hunts. The stage 19718 profile rehearsal returned from the fresh slot. Native app stage 19719 finished creation through the roster. The local browser package and matching app are in the [play guide](EXPEDITION_DELIVERY.md). The Android package is a [host-dependent debug build](EXPEDITION_ANDROID.md).
 
 Rechecked after splitting the action bar out of field_hud.gd with the same Chrome inspection commands at port 19720 and the keyboard cycle test. Inspected party-orders-CooOK5/portrait-healer.png and party-orders-SmeqMN/cooldown.png under client/tmp. The latter shows 7.3 seconds on both the dial and inspection card. The native action tip script and gdlint passed. These were stage checks. The packaged launchers retain the earlier equivalent drawing code.
+
+## Saved orders and two return visits · December 12
+
+[Play the comparison camp](http://127.0.0.1:19737/) or [enter the boss drill](http://127.0.0.1:19733/#drill). See the [current builds](EXPEDITION_DELIVERY.md) and [order summaries](proofs/expedition-party/README.md#compare-saved-orders). The earlier drill and the updated camp use independent saves. The browser package at 19735 and Mac application at 19736 include the [starter and upgraded outfit contact corrections](proofs/expedition-motion/README.md). The Android build at expedition-android-SAEVO6wt predates them.
+
+After 43500d49 gameplay changes, `make validate-data balance-sim test` passed, including 457.284 seconds for mill_preview. Logs are in client/tmp/breaker-1797105349812/profilegate.log. The 880 client tests and production build passed. Vite still warns about the older Phaser client's large bundle. The [pressure comparison](proofs/expedition-pressure/README.md) exposes the remaining Normal route balance question. The [bench release proof](proofs/expedition-rupture/README.md) includes two real early fights with clean-dodge coverage in Go.
+
+### Matched landscape recheck
+
+[Offline wipe viewer](../client/tmp/field-comparison-5esahofg/index.html) · [Metal frames and timings](../client/tmp/partyproof-1797106372317.metal.log) · [Chrome report](../client/tmp/expedition-benchmark-WDsq4S/report.json)
+
+Metal used the profile command above at 19738, 1280×720, capped at 60. Web used 19739 and `node client/e2e/expedition-benchmark.mjs 19739`. Both reached PROFILE finished. Inspected all eight new PNGs at original resolution. Verified the 16 source PNGs decode at the matched size and the viewer moves by keyboard in Chrome. The camera fixture places Alden over each zone with camp state, explaining the camp action and empty objective below the region name. Use the live stage for quest and combat verification. Weather, moving fish and suspended particles differ between samples.
+
+| Scene with HUD | Mean reported FPS | Median interval | 95th percentile | Transition |
+| --- | ---: | ---: | ---: | ---: |
+| Metal · Hollow | 56.4 | 16.7 ms | 25.0 ms | 1.13 s |
+| Metal · Orchard | 57.5 | 16.8 ms | 23.9 ms | 0.91 s |
+| Chrome · Hollow | 120.0 | 8.3 ms | 9.9 ms | 2.29 s |
+| Chrome · Orchard | 120.0 | 8.3 ms | 9.9 ms | 1.20 s |
+
+First rendered frame after engine startup took 5.995 s on Metal and 7.589 s on Chrome. These short stationary samples report frame callbacks, including the uncapped browser, and cannot establish sustained combat performance. Native frame pacing warrants more work. Dark cloth reads more clearly under the native reef lighting. The reef’s mottled floor and the orchard's glowing grid compete with character details at this distance. The ring around the orchard hearth breaks up the former flat red surface. A stray plant rises through the paving by the center of the hearth in this view. Inspect the source before changing gathering placements.
