@@ -1,0 +1,140 @@
+extends SceneTree
+## Run only against the disposable export copy. Source GLBs remain intact.
+const COMMON := "Seedbed Irrigated Squash Sapling Moon Flax Sunroot Sage Planks Lilies Reeds"
+const GROUPS := {
+	"alden": "Weirhouse FamilyWheel Watch",
+	"rook": "Kiln Cinder Coal MotherTree Basalt Embers",
+	"mira": "Springhouse Bower Botanist Rosewood",
+	"brin": "Foundry Council Azurite Lift",
+	"kest": "Ranger Roost Eyrie",
+	"fenn": "Glasshouse Dispensary Kelp Coral Fan Scallop Starfish",
+	"vara": "IceCourt Clocktower Frost Silverleaf",
+	"oren": "Nesthouse Heartwood Skiff Glowcaps",
+	"sol": "Sanctuary Belltower Candles",
+	"frontier":
+	(
+		"Glasshouse Stilthouse Kiln Watch Bower Foundry Nesthouse Ranger Sanctuary Coral Fan Kelp "
+		+ "Scallop Skiff Rosewood Glowcaps Basalt Azurite Cinder Frost Silverleaf Starfish Embers Candles"
+	)
+}
+const ORIGINS := "res://assets/region_origins.glb"
+const HALLS := "res://assets/council_halls.glb"
+const BASE := "res://assets/origin_base.scn"
+var output: String
+var cache: String
+var failed := false
+
+
+func check(valid: bool, problem: String) -> void:
+	if not valid:
+		push_error(problem)
+		failed = true
+
+
+func assemble(source: Node, keys: PackedStringArray, destination: String) -> void:
+	var bundle := Node3D.new()
+	bundle.name = "Assembly"
+	for key in keys:
+		var original := source.get_node(key) as MeshInstance3D
+		if not original:
+			check(false, "Missing mesh " + key)
+			continue
+		var part := MeshInstance3D.new()
+		part.name = key
+		part.transform = original.transform
+		part.mesh = original.mesh.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+		bundle.add_child(part)
+		part.owner = bundle
+	var scene := PackedScene.new()
+	check(scene.pack(bundle) == OK, "Scene assembly failed " + destination)
+	var flags := ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_OMIT_EDITOR_PROPERTIES
+	check(ResourceSaver.save(scene, destination, flags) == OK, destination)
+	check(ResourceLoader.get_dependencies(destination).is_empty(), "External mesh " + destination)
+	bundle.free()
+
+
+func build() -> Dictionary:
+	var origin: Node = load(ORIGINS).instantiate()
+	var halls: Node = load(HALLS).instantiate()
+	var seen := COMMON.split(" ")
+	assemble(origin, seen, cache + "origin_base.scn")
+	var index := {}
+	for id: String in GROUPS:
+		var keys: PackedStringArray = GROUPS[id].split(" ")
+		var parts := [id]
+		if id != "frontier":
+			keys.append(id + "Court")
+			var furniture := PackedStringArray(["Floor", "Shelves"])
+			for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
+				furniture.append(id + name)
+			parts.append(id + "_hall")
+			assemble(halls, furniture, cache + id + "_hall.scn")
+		seen.append_array(keys)
+		assemble(origin, keys, cache + id + ".scn")
+		var zip := ZIPPacker.new()
+		var filename := cache + id + ".zip"
+		check(zip.open(filename) == OK, filename)
+		for part: String in parts:
+			var path := part + ".scn"
+			check(zip.start_file("homelands/" + path) == OK, path)
+			check(zip.write_file(FileAccess.get_file_as_bytes(cache + path)) == OK, path)
+			check(zip.close_file() == OK, path)
+		check(zip.close() == OK, filename)
+		var hash_key := FileAccess.get_sha256(filename)
+		var dest := output + hash_key + ".zip"
+		check(DirAccess.copy_absolute(filename, dest) == OK, dest)
+		var size := FileAccess.open(dest, FileAccess.READ).get_length()
+		index[id] = {"hash": hash_key, "bytes": size}
+		print("Pack ", id, " ", size, " bytes")
+	for item in origin.get_children():
+		check(str(item.name) in seen, "Unassigned region mesh " + str(item.name))
+	origin.free()
+	halls.free()
+	return index
+
+
+func valid(index: Dictionary) -> bool:
+	if not FileAccess.file_exists(cache + "origin_base.scn") or index.size() != GROUPS.size():
+		return false
+	for group in index.values():
+		var path: String = output + group.hash + ".zip"
+		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != group.hash:
+			return false
+	return true
+
+
+func _initialize() -> void:
+	var root_dir := OS.get_cmdline_user_args()[0]
+	output = root_dir + "/web/packs/"
+	cache = root_dir + "/mesh_cache/"
+	DirAccess.make_dir_recursive_absolute(output)
+	DirAccess.make_dir_recursive_absolute(cache)
+	var signature := (
+		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
+	)
+	for path: String in [ORIGINS, HALLS]:
+		signature += FileAccess.get_sha256(path) + FileAccess.get_sha256(path + ".import")
+	var marker := cache + "build.json"
+	var previous: Dictionary = {}
+	if FileAccess.file_exists(marker):
+		var state = JSON.parse_string(FileAccess.get_file_as_string(marker))
+		if state is Dictionary and state.get("signature", "") == signature:
+			previous = state.get("index", {})
+	if not valid(previous):
+		previous = build()
+		if failed:
+			quit(1)
+			return
+		FileAccess.open(marker, FileAccess.WRITE).store_string(
+			JSON.stringify({"signature": signature, "index": previous})
+		)
+	check(
+		(
+			DirAccess.copy_absolute(cache + "origin_base.scn", ProjectSettings.globalize_path(BASE))
+			== OK
+		),
+		BASE
+	)
+	var index_file := FileAccess.open("res://world_index.json", FileAccess.WRITE)
+	index_file.store_string(JSON.stringify(previous))
+	quit(int(failed))

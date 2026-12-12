@@ -299,3 +299,29 @@ func TestWebAssetCompression(t *testing.T) {
 		check("gzip", "", "", "original", 200)
 	}
 }
+
+func TestWebLandscapeCaching(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "packs"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	hash := strings.Repeat("ab", 32) + ".zip"
+	for _, name := range []string{hash, "stale.zip"} {
+		if err := os.WriteFile(filepath.Join(dir, "packs", name), []byte("landscape"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	handler := withWeb(http.NotFoundHandler(), dir)
+	for _, name := range []string{hash, "stale.zip", strings.Repeat("f", 64) + ".zip"} {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/packs/"+name, nil))
+		cache := rec.Header().Get("Cache-Control")
+		if name == hash {
+			if rec.Code != 200 || rec.Body.String() != "landscape" || !strings.Contains(cache, "immutable") {
+				t.Fatalf("expected immutable landscape, got %d %s", rec.Code, cache)
+			}
+		} else if rec.Code != 404 || cache != "" {
+			t.Fatalf("unexpected cache for %s, got %d %s", name, rec.Code, cache)
+		}
+	}
+}

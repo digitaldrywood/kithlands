@@ -36,7 +36,7 @@ func _ready() -> void:
 		for step in 2:
 			if step == 1:
 				var arrow := Label.new()
-				arrow.text = " → "
+				arrow.text = " > "
 				arrow.add_theme_color_override("font_color", GOLD)
 				pair.add_child(arrow)
 			options.append(_button(pair, _select.bind(branch * 2 + step)))
@@ -121,7 +121,7 @@ func _paint() -> void:
 	for i in options.size():
 		var c: Dictionary = data.choices[i]
 		var b := options[i]
-		b.text = ("✓  " if c.learned else "") + c.name
+		b.text = ("•  " if c.learned else "") + c.name
 		b.tooltip_text = c.detail
 		var tint := GREEN if c.learned else (PAPER if c.get("action") else Color("9aabb7"))
 		b.add_theme_color_override("font_color", tint)

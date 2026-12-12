@@ -32,7 +32,11 @@ func furnish(id: String, rooms: Array, library: Dictionary, materials: Dictionar
 		return
 	position = Vector3(center.x, 0, center.y)
 	rotation.y = atan2(sill.x - center.x, sill.y - center.y)
-	var kit: Node = load("res://assets/council_halls.glb").instantiate()
+	var file := "res://homelands/" + id + "_hall.scn"
+	var kit: Node = (
+		load(file if FileAccess.file_exists(file) else "res://assets/council_halls.glb")
+		. instantiate()
+	)
 	var surface: Material = (
 		materials.Rock if id in ["rook", "brin", "fenn", "vara", "sol"] else materials.Wood
 	)

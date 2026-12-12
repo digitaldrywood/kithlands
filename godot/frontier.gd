@@ -76,11 +76,13 @@ func _rectangle(area: Dictionary) -> Rect2:
 
 func _initialize_land() -> void:
 	_initialized = true
-	for pack in [KIT, VAULT, ORIGINS]:
+	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
+	for pack in [KIT, VAULT, common]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
 		templates.free()
+	_load_kit("frontier")
 	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
 		var mat := ShaderMaterial.new()
 		mat.shader = OCCLUSION

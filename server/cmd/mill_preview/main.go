@@ -196,7 +196,20 @@ func withWeb(api http.Handler, dir string) http.Handler {
 	mux.Handle("POST /act", api)
 	mux.Handle("GET /index.wasm", webAsset(filepath.Join(dir, "index.wasm"), "application/wasm"))
 	mux.Handle("GET /index.pck", webAsset(filepath.Join(dir, "index.pck"), "application/octet-stream"))
-	mux.Handle("GET /", http.FileServer(http.Dir(dir)))
+	// Each landscape URL contains the full SHA-256 of the compressed bytes.
+	assets := http.FileServer(http.Dir(dir))
+	mux.Handle("GET /packs/", http.NotFoundHandler())
+	packs, _ := os.ReadDir(filepath.Join(dir, "packs"))
+	for _, pack := range packs {
+		file := pack.Name()
+		if pack.Type().IsRegular() && len(file) == 68 && strings.HasSuffix(file, ".zip") && strings.Trim(file[:64], "0123456789abcdef") == "" {
+			mux.HandleFunc("GET /packs/"+file, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+				assets.ServeHTTP(w, r)
+			})
+		}
+	}
+	mux.Handle("GET /", assets)
 	return mux
 }
 

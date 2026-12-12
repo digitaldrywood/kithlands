@@ -3,7 +3,8 @@ extends Node3D
 # Foliage and small stones are deterministic, renderer-only dressing.
 const CELL := 13.0
 const KIT := preload("res://assets/region.glb")
-const ORIGINS := preload("res://assets/region_origins.glb")
+const ORIGINS := "res://assets/region_origins.glb"
+const BASE := "res://assets/origin_base.scn"
 const VAULT := preload("res://assets/region_vault.glb")
 const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
@@ -93,17 +94,21 @@ var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
 
+var land_keys: Array[String] = []
 var _active_land := ""
 var _landscape_root: Node3D
 var _hall: Node3D
+var _motes: CPUParticles3D
 var _building_land := false
 
 
 func setup(world: Dictionary, weather: Node3D) -> void:
+	_motes = weather.motes
 	add_child(residents)
 	for story in world.get("origins", []):
 		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
-	for pack in [KIT, VAULT, ORIGINS]:
+	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
+	for pack in [KIT, VAULT, common]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
@@ -308,6 +313,20 @@ func _scenery(node: Node3D) -> void:
 
 # Only one homeland needs live terrain, lights, villagers and instance buffers.
 # Keep shared templates resident so repeat visits don't require another import.
+func _load_kit(id: String) -> void:
+	for key in land_keys:
+		library.erase(key)
+	land_keys.clear()
+	var file := "res://homelands/" + id + ".scn"
+	if id.is_empty() or not FileAccess.file_exists(file):
+		return
+	var templates: Node = load(file).instantiate()
+	for item in templates.get_children():
+		library[str(item.name)] = item.mesh
+		land_keys.append(str(item.name))
+	templates.free()
+
+
 func _stream_homeland(point: Vector3) -> void:
 	var next := ""
 	if point.x < -150:
@@ -323,6 +342,7 @@ func _stream_homeland(point: Vector3) -> void:
 		_landscape_root.queue_free()
 		_landscape_root = null
 	_active_land = next
+	_load_kit(next)
 	if next != "":
 		_landscape_root = Node3D.new()
 		_landscape_root.name = "Homeland_" + next
@@ -336,8 +356,9 @@ func _stream_homeland(point: Vector3) -> void:
 func follow(point: Vector3) -> void:
 	_stream_homeland(point)
 	residents.follow(point)
-	if is_instance_valid(_hall):
+	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)
+		_motes.visible = not _hall.inside
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 

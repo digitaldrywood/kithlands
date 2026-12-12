@@ -39,6 +39,10 @@ args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.
 if [[ -z "${FIELD_PROOF:-}" || -n "${FIELD_FOUNDER:-}" ]]; then args+=(-create); fi
 if [[ "$mode" != mac ]]; then
+  if [[ "${FIELD_PACKS:-1}" == 1 ]]; then
+    godot --headless --path "$out/game" --script "$PWD/scripts/world_export.gd" -- "$out"
+    sed -i '' 's@include_filter=""@include_filter="world_index.json"@;s@exclude_filter=""@exclude_filter="assets/region_origins.glb,assets/council_halls.glb"@' "$out/game/export_presets.cfg"
+  fi
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
   # Keep the original bytes available for clients making range requests.
   for asset in "$out/web/index.wasm" "$out/web/index.pck"; do

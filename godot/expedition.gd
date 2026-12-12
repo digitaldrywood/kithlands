@@ -6,6 +6,7 @@ const Link = preload("res://field_link.gd")
 const Atmosphere = preload("res://atmosphere.gd")
 const Feedback = preload("res://feedback.gd")
 var link := Link.new()
+var landscapes := preload("res://world_packs.gd").new()
 var atlas := Lens.new()
 var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
@@ -118,6 +119,7 @@ func _ready() -> void:
 		atlas.connect("interact", func(id: String): order("use:" + id))
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
+	add_child(landscapes)
 	add_child(link)
 	add_child(shelf)
 	add_child(tactics)
@@ -355,6 +357,8 @@ func receive(data: Dictionary) -> void:
 		return
 	if not booted and not data.has("world"):
 		link.initialized = false
+		return
+	if landscapes.waiting(data, world):
 		return
 	if founding:
 		founding.queue_free()

@@ -1,0 +1,164 @@
+extends CanvasLayer
+## Request only the landscape reached by an authoritative expedition snapshot.
+## Native builds and ordinary editor exports have all meshes on disk.
+const INDEX := "res://world_index.json"
+const CACHE := "user://landscapes/"
+var index: Dictionary = {}
+var pending: Dictionary = {}
+var key := ""
+var request: HTTPRequest
+var message: Label
+var retry: Button
+var bar: ProgressBar
+var started := 0
+var game
+
+
+func _ready() -> void:
+	hide()
+	set_process(false)
+	if not OS.has_feature("web") or not FileAccess.file_exists(INDEX):
+		return
+	index = JSON.parse_string(FileAccess.get_file_as_string(INDEX))
+	game = get_parent()
+	request = HTTPRequest.new()
+	message = Label.new()
+	bar = ProgressBar.new()
+	retry = Button.new()
+	layer = 80
+	add_child(request)
+	request.timeout = 35
+	request.request_completed.connect(_downloaded)
+	var shade := ColorRect.new()
+	shade.color = Color("07111bf6")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel := VBoxContainer.new()
+	panel.custom_minimum_size.x = 340
+	panel.add_theme_constant_override("separation", 18)
+	center.add_child(panel)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.add_theme_color_override("font_color", Color("f5d598"))
+	message.add_theme_font_size_override("font_size", 19)
+	panel.add_child(message)
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 6
+	panel.add_child(bar)
+	retry.text = "Try again"
+	retry.pressed.connect(_download)
+	panel.add_child(retry)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CACHE))
+	var current := index.values().map(func(entry): return entry.hash + ".zip")
+	for file in DirAccess.get_files_at(CACHE):
+		if file.ends_with(".zip") and file not in current:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(CACHE + file))
+
+
+func _region(at: Dictionary, map: Dictionary) -> String:
+	if at.x < -150:
+		for land in map.get("origins", []):
+			if absf(land.x - at.x) < 48:
+				return land.id
+	elif map.has("frontier"):
+		var bounds: Dictionary = map.frontier
+		if absf(at.x - bounds.x) < bounds.w / 2 and absf(at.z - bounds.z) < bounds.d / 2:
+			return "frontier"
+	return ""
+
+
+func waiting(data: Dictionary, world: Dictionary) -> bool:
+	if index.is_empty():
+		return false
+	var at: Dictionary = data.party[int(data.leader)]
+	key = _region(at, data.get("world", world))
+	if not index.has(key) or FileAccess.file_exists("res://homelands/" + key + ".scn"):
+		return false
+	started = Time.get_ticks_msec()
+	if _mount():
+		print("Landscape ", key, " cache ", Time.get_ticks_msec() - started, " ms")
+		return false
+	# Don't send additional movement or discard an event while awaiting a pack.
+	pending = data
+	game.link.set_process(false)
+	show()
+	_download()
+	return true
+
+
+func _file() -> String:
+	return CACHE + index[key].hash + ".zip"
+
+
+func _mount() -> bool:
+	var file := _file()
+	if not FileAccess.file_exists(file) or FileAccess.get_sha256(file) != index[key].hash:
+		return false
+	if not ProjectSettings.load_resource_pack(file, false):
+		return false
+	return FileAccess.file_exists("res://homelands/" + key + ".scn")
+
+
+func _download() -> void:
+	retry.hide()
+	started = Time.get_ticks_msec()
+	bar.value = 0
+	bar.max_value = index[key].bytes
+	var title: String = pending.get("story", {}).get("name", "")
+	if key == "frontier":
+		title = "The Confluence"
+	if title.is_empty():
+		title = "Opening the trail"
+	message.text = "%s  ·  %d KB" % [title, ceili(bar.max_value / 1000)]
+	var origin := str(JavaScriptBridge.get_interface("window").location.origin)
+	request.body_size_limit = int(index[key].bytes)
+	if request.request(origin + "/packs/" + index[key].hash + ".zip") != OK:
+		_failed()
+	else:
+		set_process(true)
+
+
+func _process(_delta: float) -> void:
+	bar.value = request.get_downloaded_bytes()
+
+
+func _downloaded(
+	result: int, status: int, _headers: PackedStringArray, body: PackedByteArray
+) -> void:
+	set_process(false)
+	if (
+		result != HTTPRequest.RESULT_SUCCESS
+		or status != 200
+		or body.size() != int(index[key].bytes)
+	):
+		push_warning(
+			"Landscape transfer %s HTTP %d received %d bytes" % [result, status, body.size()]
+		)
+		_failed()
+		return
+	var file := FileAccess.open(_file(), FileAccess.WRITE)
+	if not file:
+		push_warning("Cannot open landscape cache %d" % FileAccess.get_open_error())
+		_failed()
+		return
+	file.store_buffer(body)
+	file.close()
+	if not _mount():
+		push_warning(
+			"Cannot mount landscape %s, received %s" % [key, FileAccess.get_sha256(_file())]
+		)
+		_failed()
+		return
+	print("Landscape ", key, " download ", Time.get_ticks_msec() - started, " ms")
+	hide()
+	game.link.set_process(true)
+	var frame := pending
+	pending = {}
+	game.receive(frame)
+
+
+func _failed() -> void:
+	message.text = "The landscape could not be loaded."
+	retry.show()
