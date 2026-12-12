@@ -107,6 +107,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initEconomy(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initRounds(dir); err != nil {
+		return nil, err
+	}
 	if err = f.checkTempest(); err != nil {
 		return nil, err
 	}

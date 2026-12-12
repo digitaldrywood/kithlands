@@ -20,6 +20,7 @@ const CUTS := {
 	"Miner": "222010",
 	"Warden": "010233"
 }
+var elevation: Callable
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
 var report: Dictionary = {}
@@ -56,6 +57,7 @@ func configure(world: Dictionary) -> void:
 			_critters.populate("", square, habitats.vale.model)
 			_circle("vale", square)
 			_person("alden", Vector3(site.x - 2., .022, site.z + 1.08), 2, "Courier", true)
+			_instructor("vale")
 			break
 
 
@@ -99,8 +101,10 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 		var plaza := rect.get_center()
 		if room.key == "refuge":
 			_circle(id, plaza)
+			_person(id, Vector3(plaza.x, .022, plaza.y), 2, "Courier")
+			_instructor(id)
 		# Follow a short east-west path in front of the houses, outside navigation.
-		for edge in [-1, 1]:
+		for edge in [] if room.key == "refuge" else [-1, 1]:
 			var lane := plaza + Vector2(edge * 4.79, rect.size.y / 2 + 0.79)
 			var blocked := false
 			for other in rooms:
@@ -219,6 +223,26 @@ func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D
 	return carried
 
 
+func _instructor(place: String) -> void:
+	var entry: Dictionary = locals.back()
+	entry.duty = place
+	entry.stride = 0.
+	var tag := Label3D.new()
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 32
+	tag.outline_size = 8
+	tag.pixel_size = .007
+	tag.modulate = Color("ffdc92")
+	tag.position.y = 2.36
+	entry.rig.add_child(tag)
+	entry.nameplate = tag
+
+
+func _ground(rig: Node3D) -> void:
+	if elevation.is_valid() and rig.visible:
+		rig.position.y = elevation.call(rig.position)
+
+
 func follow(point: Vector3, night := false) -> void:
 	var clock := Time.get_ticks_msec() * 0.001
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
@@ -226,7 +250,12 @@ func follow(point: Vector3, night := false) -> void:
 	_critters.follow(point, clock, report)
 	for entry in locals:
 		var rig: Node3D = entry.rig
+		if entry.has("duty"):
+			_round(entry, point, clock, blend)
+			_ground(rig)
+			continue
 		if entry.has("guide") and fellow.advance(entry, point, clock):
+			_ground(rig)
 			continue
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
@@ -242,9 +271,11 @@ func follow(point: Vector3, night := false) -> void:
 		)
 		if entry.has("square"):
 			Circle.advance(entry, point, clock, blend, report)
+			_ground(rig)
 			continue
 		if entry.walking:
 			_courier(entry, t, blend, int(report.get("watch", 3 if night else 1)))
+			_ground(rig)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
 		if distance < 17.0 and not entry.close:
@@ -256,11 +287,11 @@ func follow(point: Vector3, night := false) -> void:
 			rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
 		Pose.pose(rig, t, false, 0.0, false)
 		_gesture(entry, t)
+		_ground(rig)
 
 
 func _courier(entry: Dictionary, t: float, blend: float, watch: int) -> void:
 	var rig: Node3D = entry.rig
-	var night := watch >= 2
 	# Fast mail collection at dawn, slower lamp inspections before the evening patrol.
 	var cadence: float = [1.28, 1., .71, .83][watch]
 	if report.get("weather") in ["Rain", "Ash", "Snow"]:
@@ -281,8 +312,45 @@ func _courier(entry: Dictionary, t: float, blend: float, watch: int) -> void:
 	Pose.pose(
 		rig, stride * 2.0 * TAU / 10.5 if local_time < 3.0 else t, local_time < 3.0, 0.0, false
 	)
-	var body: Node3D = entry.body
 	var check := smoothstep(3.31, 3.92, local_time) * (1.0 - smoothstep(4.6, 5.28, local_time))
+	_shift(entry, t, watch, check)
+
+
+func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
+	var rig: Node3D = entry.rig
+	if entry.duty != report.get("place", "") or not report.has("instructor"):
+		rig.hide()
+		return
+	var guide: Dictionary = report.instructor
+	var at := Vector3(guide.x, rig.position.y, guide.z)
+	var distance := at.distance_squared_to(player)
+	rig.visible = distance < 450.
+	if not rig.visible:
+		return
+	var tag: Label3D = entry.nameplate
+	tag.visible = guide.active or (distance < 14. and guide.result == 0)
+	if tag.visible:
+		tag.text = guide.name + ("  ·  L" if guide.can else "")
+	var change := at - rig.position
+	var moving := change.length() > .025 and change.length() < 3.
+	if moving:
+		var step := change * (1. - exp(-get_process_delta_time() * 16.))
+		rig.position += step
+		entry.stride += step.length() * .4
+		rig.rotation.y = lerp_angle(rig.rotation.y, atan2(change.x, change.z), blend * 1.2)
+	else:
+		rig.position = at
+		var turn := player - at
+		var yaw := atan2(turn.x, turn.z) if distance < 20. else PI
+		rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
+	Pose.pose(rig, entry.stride if moving else t, moving, 0., false)
+	var check := 0. if moving else smoothstep(-.6, .9, sin(t * 1.5))
+	_shift(entry, t, int(report.watch), check)
+
+
+func _shift(entry: Dictionary, t: float, watch: int, check: float) -> void:
+	var body: Node3D = entry.body
+	var night := watch >= 2
 	# After dark the runner lights the verge and checks the eaves.
 	var carried: MeshInstance3D = entry.prop
 	var light: OmniLight3D = carried.get_child(0)

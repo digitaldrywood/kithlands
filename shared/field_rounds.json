@@ -1,0 +1,55 @@
+{
+ "speed": 2.25, "pause": 15, "training": 2,
+ "towns": {
+  "vale":{"guide":"Pip Hazelnut","shifts":[
+   {"site":"market","trade":"Farming","item":"compost","tip":"Bram stacks spring apples upside down. Find the bruises before a whole basket turns."},
+   {"site":"smith","trade":"Blacksmithing","item":"wedge","tip":"Watch the cold edge of the iron. Draw the tongs away when the last blue line reaches your chalk mark."},
+   {"site":"distillery","trade":"Herbalism","item":"blotter","tip":"Juniper keeps two books. Press a wild leaf in the first and sketch its colour before it fades in the second."},
+   {"site":"hearth","trade":"Cooking","item":"trout","tip":"Night crews eat from the same kettle. Wrap the broth in a crust of bread so the last bowl stays hot."}]},
+  "alden":{"guide":"Pella Reed","shifts":[
+   {"site":"shop","trade":"Fishing","item":"fly","tip":"The mill sends trout upriver before breakfast. Tie the silver wing low so it slips beneath the foam."},
+   {"site":"bench","trade":"Cooking","item":"apple","tip":"Heat the griddle with the first sweepings from the grain bins. A fallen apple will sweeten three oatcakes."},
+   {"site":"hall","trade":"Weaving","item":"flax","tip":"Each gate bell has a cord you can tell by touch. Put two knots in the weir cord for high water."},
+   {"site":"cot","trade":"Tailoring","item":"flaxlinen","tip":"Patch the night ferryman’s coat from inside. A raised seam catches in the ropes."}]},
+  "rook":{"guide":"Cinder Pell","shifts":[
+   {"site":"shop","trade":"Mining","item":"wedge","tip":"Test the glass by tapping two chips together. A flat tick means an ash seam runs through the middle."},
+   {"site":"bench","trade":"Blacksmithing","item":"iron","tip":"Set the hot plate over the orchard vents. Count four breaths between each pass of the bellows."},
+   {"site":"hall","trade":"Farming","item":"compost","tip":"Our oldest sapling lives in a cracked furnace. Record how much white ash you mixed into its soil."},
+   {"site":"cot","trade":"Enchanting","item":"ironink","tip":"Trace the mark for cool air below each pillow. The line must meet itself before the embers dim."}]},
+  "mira":{"guide":"Bay Thicket","shifts":[
+   {"site":"shop","trade":"Farming","item":"apple","tip":"Turn the seed trays so the seedlings lean away from the wind before the carts arrive."},
+   {"site":"bench","trade":"Alchemy","item":"mint","tip":"Steep the leaves in rainwater. Watch the green cloud settle before you pour off the clear tonic."},
+   {"site":"hall","trade":"Herbalism","item":"blotter","tip":"Press a fresh garden leaf beside the winter sketch. The hidden vein tells us which root survived."},
+   {"site":"cot","trade":"Tailoring","item":"flaxlinen","tip":"The ward needs soft slings for injured wings. Roll the seam under twice before the last stitch."}]},
+  "brin":{"guide":"Dorra Brass","shifts":[
+   {"site":"shop","trade":"Mining","item":"iron","tip":"The ore scales drift in the cold. Balance the empty pans with a shaving from yesterday’s ingot."},
+   {"site":"bench","trade":"Blacksmithing","item":"wedge","tip":"Match the ring of the new bell to the old tunnel bell. Thin the lip where the note is lowest."},
+   {"site":"hall","trade":"Enchanting","item":"ironink","tip":"Trace the lower workings in iron ink. When the lamps fade these lines still catch a thread of light."},
+   {"site":"cot","trade":"Cooking","item":"sage","tip":"Steam the shift bread inside a covered pan. Loose flour in a lamp room is a terrible idea."}]},
+  "kest":{"guide":"Willow Kite","shifts":[
+   {"site":"shop","trade":"Leatherworking","item":"riverhide","tip":"Fold a sample back on itself. Only hide without a pale crease is fit for a falcon’s jess."},
+   {"site":"bench","trade":"Weaving","item":"flax","tip":"Braid three fine strands around a feather. Slide the feather out to leave room for the cord to flex."},
+   {"site":"hall","trade":"Tailoring","item":"flaxlinen","tip":"Match the flight pennants to the day’s wind. A torn corner means the cliff path is closed."},
+   {"site":"cot","trade":"Herbalism","item":"blotter","tip":"Lay a fern by the window and an identical one in the rafters. Compare where the dew gathers first."}]},
+  "fenn":{"guide":"Tide Linn","shifts":[
+   {"site":"shop","trade":"Fishing","item":"fly","tip":"Hold a shell to the sluice. If the note is rising, cast on the landward edge of the current."},
+   {"site":"bench","trade":"Alchemy","item":"sage","tip":"Cool the brine in a shell cup. Draw the thin film across its rim before the first crystal forms."},
+   {"site":"hall","trade":"Enchanting","item":"ironink","tip":"Write a tide mark on the glass below the old one. Check that their reflections meet at the same depth."},
+   {"site":"cot","trade":"Weaving","item":"reed","tip":"We sleep in woven cradles during the swell. Thread fresh reed through the rim without waking anyone."}]},
+  "vara":{"guide":"Isel Grey","shifts":[
+   {"site":"shop","trade":"Tailoring","item":"flaxlinen","tip":"Unroll the silk over a dark board. Ice burns leave white stars on cloth that looks sound in daylight."},
+   {"site":"bench","trade":"Weaving","item":"flax","tip":"Keep the shuttle warm in your palm. Cold silver thread breaks on the return stroke."},
+   {"site":"hall","trade":"Enchanting","item":"ironink","tip":"Wet the empty margin of the ledger. Copy the letters that rise in the frost before the page thaws."},
+   {"site":"cot","trade":"Leatherworking","item":"riverhide","tip":"Cut the felt liners a finger wider than the boot. The air pocket keeps the archive runners warm."}]},
+  "oren":{"guide":"Elder Knot","shifts":[
+   {"site":"shop","trade":"Herbalism","item":"mint","tip":"Check the mint roots for a blue sheen. Those grown under the old willow carry traces of moonwater."},
+   {"site":"bench","trade":"Weaving","item":"reed","tip":"Bend each strand around the living frame. Leave space for the branch to thicken after rain."},
+   {"site":"hall","trade":"Farming","item":"compost","tip":"The root council keeps a record of every cutting. Match the bark pattern before you plant a new tree."},
+   {"site":"cot","trade":"Alchemy","item":"sage","tip":"Set a cool cup under the hollow root. Collect the first drops of sap before the marsh mist enters."}]},
+  "sol":{"guide":"Marl Wick","shifts":[
+   {"site":"shop","trade":"Fishing","item":"brook","tip":"Sort the catch by the salt line on each fin. The smaller pool fish go to the sisters who tend the lamps."},
+   {"site":"bench","trade":"Cooking","item":"trout","tip":"Wrap each fish in wet leaves and pack warm salt around it. The outer shell cracks when supper is ready."},
+   {"site":"hall","trade":"Mining","item":"wedge","tip":"Test the paving stones by sound. Mark a hollow one before the evening tide floods the chamber beneath it."},
+   {"site":"cot","trade":"Enchanting","item":"ironink","tip":"Write the names of the night crew on a floating wick. Give each letter a gap so the light can travel."}]}
+ }
+}

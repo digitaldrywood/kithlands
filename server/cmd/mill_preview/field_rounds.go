@@ -1,0 +1,230 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+type roundBook struct {
+	Speed, Pause float64
+	Training     int
+	Towns        map[string]roundTown
+}
+type roundTown struct {
+	Guide  string
+	Shifts []roundShift
+}
+type roundShift struct {
+	Site, Trade, Item, Tip string
+	stop                   fieldSite
+	route                  []point
+	length                 float64
+}
+
+// Pending lessons survive a change of watch, travel or a cold reload.
+// Only the accepted route is persisted, never a frame-by-frame position.
+type roundWork struct {
+	Pending int     `json:"pending"` // 1-based, 0 if off duty
+	Start   float64 `json:"start"`
+	Offset  float64 `json:"offset"`
+	Results [4]int  `json:"results"`
+}
+type roundView struct {
+	offset float64
+	point
+	Name     string `json:"name"`
+	Stop     string `json:"stop"`
+	Trade    string `json:"trade"`
+	Tip      string `json:"tip"`
+	Prize    string `json:"prize"`
+	Training int    `json:"training"`
+	Watch    int    `json:"watch"`
+	Active   bool   `json:"active"`
+	Arrived  bool   `json:"arrived"`
+	Can      bool   `json:"can"`
+	Result   int    `json:"result"`
+	Count    int    `json:"count"`
+	Distance int    `json:"distance"`
+	Follow   bool   `json:"follow"`
+}
+
+func (f *fieldSession) initRounds(dir string) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_rounds.json"))
+	if err != nil {
+		return err
+	}
+	b := &f.almanac.rounds
+	if err = json.Unmarshal(data, b); err != nil {
+		return err
+	}
+	if b.Speed <= 0 || b.Pause <= 0 || b.Training < 1 || len(b.Towns) != 1+len(f.storyDefs) {
+		return fmt.Errorf("invalid rounds")
+	}
+	for id, t := range b.Towns {
+		if t.Guide == "" || len(t.Shifts) != 4 || (id != "vale" && f.hero(id).ID == "") {
+			return fmt.Errorf("bad instructor at %s", id)
+		}
+		for i := range t.Shifts {
+			w := &t.Shifts[i]
+			site := w.Site
+			if id != "vale" {
+				if site == "hall" {
+					site = storyDef{ID: id}.stepID(-2)
+				} else {
+					site += "_" + id
+				}
+			}
+			w.stop = f.place(site)
+			if w.stop.ID == "" || w.Tip == "" || !slices.Contains(f.economy.Professions, w.Trade) || f.material(w.Item).ID == "" {
+				return fmt.Errorf("invalid lesson %s %q %s %s %s", id, site, w.stop.Name, w.Trade, w.Item)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) validRounds(rounds map[string]roundWork) bool {
+	for id, j := range rounds {
+		if _, ok := f.almanac.rounds.Towns[id]; !ok || j.Start < 0 || j.Offset < 0 || j.Pending < 0 || j.Pending > 4 || (j.Pending > 0 && j.Results[j.Pending-1] != 0) {
+			return false
+		}
+		for _, n := range j.Results {
+			if n < 0 || n > 2 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// Build at most one static route per settlement and watch, leaving the
+// actual merchant and quest interaction targets untouched.
+func (w *roundShift) prepare(m navMesh, center point) {
+	if w.route != nil {
+		return
+	}
+	home, _ := m.project(center.add(point{-2, 1.08}))
+	w.route = append([]point{home}, m.route(home, w.stop.point)...)
+	for i := 1; i < len(w.route); i++ {
+		w.length += w.route[i-1].dist(w.route[i])
+	}
+	w.length -= min(w.length*.2, 1.3)
+}
+
+func (w *roundShift) position(offset float64) point {
+	at := w.route[0]
+	for _, p := range w.route[1:] {
+		d := at.dist(p)
+		if d > offset {
+			return at.toward(p, offset)
+		}
+		at = p
+		offset -= d
+	}
+	return at
+}
+
+func (f *fieldSession) reportRound(r *skyReport, quiet bool) {
+	b := f.almanac.rounds
+	town, ok := b.Towns[r.Place]
+	if !ok {
+		return
+	}
+	j := f.Rounds[r.Place]
+	watch := r.Watch
+	if j.Pending != 0 {
+		watch = j.Pending - 1
+	}
+	w := &town.Shifts[watch]
+	w.prepare(f.mesh, f.almanac.Places[r.Place].center)
+	v := &roundView{
+		Name: town.Guide, Stop: w.stop.Name, Watch: watch, Trade: w.Trade,
+		Tip: w.Tip, Training: b.Training, Prize: f.material(w.Item).Name,
+		Active: j.Pending != 0, Result: j.Results[watch],
+	}
+	for _, n := range j.Results {
+		if n != 0 {
+			v.Count++
+		}
+	}
+	// A loop starts in the square, pauses at work, then walks back.
+	half := b.Pause + w.length/b.Speed
+	elapsed := float64((r.Minute+1440-f.almanac.Watches[r.Watch].Hour*60)%1440) + f.Elapsed - math.Floor(f.Elapsed)
+	phase := math.Mod(elapsed, half*2)
+	offset := max(0, phase-b.Pause) * b.Speed
+	if phase >= half {
+		offset = w.length - max(0, phase-half-b.Pause)*b.Speed
+	}
+	if v.Active {
+		offset = j.Offset + max(0, f.Elapsed-j.Start)*b.Speed
+	} else if v.Result != 0 {
+		offset = w.length
+	}
+	offset = max(0, min(w.length, offset))
+	v.point = w.position(offset)
+	v.Arrived = offset >= w.length
+	v.Distance = int(math.Ceil(f.anchor().dist(w.position(w.length))))
+	nearby := quiet && f.anchor().dist(v.point) <= 3.3 && f.mesh.clear(f.anchor(), v.point)
+	v.Can = v.Result == 0 && ((v.Active && v.Arrived && nearby) || (!v.Active && (r.Gather || nearby)))
+	v.Follow = v.Active && quiet && !v.Can && (v.Distance > 2 || !nearby) && v.Distance <= 48 && f.pending == "" && len(f.path) == 0
+	r.Instructor = v
+	v.offset = offset
+}
+
+func (f *fieldSession) roundAction(r skyReport, action string) {
+	v := r.Instructor
+	if v == nil {
+		return
+	}
+	verb, ok := strings.CutPrefix(action, fmt.Sprintf("round:%s:%d:", r.Place, v.Watch))
+	if !ok {
+		return
+	}
+	if verb == "follow" && v.Follow {
+		w := f.almanac.rounds.Towns[r.Place].Shifts[v.Watch]
+		// Stop a step short of the instructor, not on the occupied interaction point.
+		goal := w.position(w.length)
+		// Tight doorways can put even a short step behind a blind corner.
+		for _, d := range []float64{1.25, 1, .75, .5} {
+			approach := w.position(max(0, w.length-d))
+			if f.mesh.clear(approach, goal) {
+				goal = approach
+				break
+			}
+		}
+		f.path = f.mesh.route(f.anchor(), goal)
+		return
+	}
+	if !v.Can {
+		return
+	}
+	j := f.Rounds[r.Place]
+	switch {
+	case !v.Active && verb == "join":
+		j.Pending = v.Watch + 1
+		j.Start, j.Offset = f.Elapsed, v.offset
+		f.Progress.Message = fmt.Sprintf("Meet %s at %s • L for guild rounds", v.Name, v.Stop)
+	case v.Active && verb == "train":
+		j.Results[v.Watch] = 1
+		j.Pending = 0
+		xp := f.practice(v.Trade, v.Training)
+		f.Progress.Message = fmt.Sprintf("%s • +%d %s practice", v.Name, xp, v.Trade)
+	case v.Active && verb == "supply":
+		j.Results[v.Watch] = 2
+		j.Pending = 0
+		f.give(f.almanac.rounds.Towns[r.Place].Shifts[v.Watch].Item, 1)
+		f.Progress.Message = v.Name + " • Received " + v.Prize
+	default:
+		return
+	}
+	if f.Rounds == nil {
+		f.Rounds = map[string]roundWork{}
+	}
+	f.Rounds[r.Place] = j
+	f.dirty = true
+}

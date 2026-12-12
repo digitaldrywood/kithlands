@@ -12,6 +12,7 @@ import (
 // A minute of daylight passes per active second. Resting advances only
 // the celestial clock. Gathering, enemies and crops still use Elapsed.
 type almanac struct {
+	rounds  roundBook
 	Circles map[string]streetCircle `json:"circles"`
 	Reward  int                     `json:"reward"`
 	Watches []watchPeriod           `json:"watches"`
@@ -33,25 +34,27 @@ type habitat struct {
 	center  point
 }
 type calendar struct {
-	Recollections map[string]int `json:"recollections,omitempty"`
-	RestMinutes   int            `json:"rest_minutes,omitempty"`
-	SkyLook       string         `json:"sky_look,omitempty"`
-	Sightings     []string       `json:"sightings,omitempty"`
+	Rounds        map[string]roundWork `json:"rounds,omitempty"`
+	Recollections map[string]int       `json:"recollections,omitempty"`
+	RestMinutes   int                  `json:"rest_minutes,omitempty"`
+	SkyLook       string               `json:"sky_look,omitempty"`
+	Sightings     []string             `json:"sightings,omitempty"`
 }
 type skyReport struct {
-	Day      int            `json:"day"`
-	Minute   int            `json:"minute"`
-	Watch    int            `json:"watch"`
-	Place    string         `json:"place"`
-	Weather  string         `json:"weather"`
-	Next     string         `json:"next"`
-	Change   int            `json:"change"`
-	Look     string         `json:"look"`
-	Shelter  bool           `json:"shelter"`
-	Gather   bool           `json:"gather,omitempty"`
-	Mementos map[string]int `json:"mementos,omitempty"`
-	Present  bool           `json:"present"`
-	Seen     []string       `json:"seen"`
+	Instructor *roundView     `json:"instructor,omitempty"`
+	Day        int            `json:"day"`
+	Minute     int            `json:"minute"`
+	Watch      int            `json:"watch"`
+	Place      string         `json:"place"`
+	Weather    string         `json:"weather"`
+	Next       string         `json:"next"`
+	Change     int            `json:"change"`
+	Look       string         `json:"look"`
+	Shelter    bool           `json:"shelter"`
+	Gather     bool           `json:"gather,omitempty"`
+	Mementos   map[string]int `json:"mementos,omitempty"`
+	Present    bool           `json:"present"`
+	Seen       []string       `json:"seen"`
 }
 
 func (f *fieldSession) initAlmanac(dir string) error {
@@ -108,6 +111,9 @@ func (f *fieldSession) initAlmanac(dir string) error {
 }
 
 func (f *fieldSession) validCalendar(c calendar) bool {
+	if !f.validRounds(c.Rounds) {
+		return false
+	}
 	for id, mark := range c.Recollections {
 		if _, ok := f.almanac.Circles[id]; !ok || mark == 0 || mark < -2 || mark > 2 {
 			return false
@@ -179,17 +185,22 @@ func (f *fieldSession) skyReport() skyReport {
 			shelter = f.anchor().dist(cot.point) <= 3.3 && f.mesh.clear(f.anchor(), cot.point)
 		}
 	}
-	return skyReport{
+	out := skyReport{
 		Day: day + 1, Minute: minute, Watch: w, Place: id,
 		Weather: forecast(total), Next: forecast(next), Change: next % 1440, Look: f.SkyLook,
 		Shelter: shelter, Present: quiet && near && h.Watch == w, Seen: f.Sightings,
 		Gather: quiet && near, Mementos: f.Recollections,
 	}
+	f.reportRound(&out, quiet)
+	return out
 }
 
 func (f *fieldSession) skyAction(action string) {
 	report := f.skyReport()
 	switch {
+	case strings.HasPrefix(action, "round:"):
+		f.roundAction(report, action)
+		return
 	case strings.HasPrefix(action, "circle:"):
 		f.circleAction(report, action)
 		return

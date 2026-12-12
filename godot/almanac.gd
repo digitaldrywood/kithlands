@@ -20,6 +20,8 @@ var company := Button.new()
 var choice_a := Button.new()
 var choice_b := Button.new()
 var talking := false
+var duty := Button.new()
+var teaching := false
 var gathering := ""
 
 
@@ -37,6 +39,8 @@ func _ready() -> void:
 	var close := Button.new()
 	_button(close, "Close", 516, 18, 90)
 	close.pressed.connect(hide)
+	_button(duty, "Guild rounds", 240, 18, 142)
+	duty.pressed.connect(_rounds)
 	for i in 4:
 		var b := Button.new()
 		waits.append(b)
@@ -61,7 +65,30 @@ func _ready() -> void:
 	choice_b.pressed.connect(_answer.bind(2))
 
 
+func _rounds() -> void:
+	teaching = not teaching
+	talking = false
+	_update()
+
+
+func _lesson() -> void:
+	var guide: Dictionary = sky.instructor
+	page.hide()
+	record.hide()
+	note.position.y = 308.
+	note.size = Vector2(582, 66)
+	note.text = guide.tip
+	choice_a.visible = guide.can or guide.follow
+	choice_b.visible = guide.can and guide.active
+	choice_a.text = ("+%d %s XP" % [guide.training, guide.trade] if guide.active else "Join round")
+	if guide.follow:
+		choice_a.text = "Walk to guide"
+	choice_b.text = "Take " + guide.prize
+	paper.queue_redraw()
+
+
 func _switch_page() -> void:
+	teaching = false
 	talking = not talking
 	archive = sky.place
 	gathering = sky.place
@@ -69,6 +96,16 @@ func _switch_page() -> void:
 
 
 func _answer(index: int) -> void:
+	if teaching:
+		var guide: Dictionary = sky.instructor
+		var verb := "train" if index == 1 else "supply"
+		if guide.follow:
+			verb = "follow"
+		elif not guide.active:
+			verb = "join"
+		ordered.emit("sky:round:%s:%d:%s" % [sky.place, guide.watch, verb])
+		hide()
+		return
 	var mark := int(sky.get("mementos", {}).get(gathering, 0))
 	ordered.emit("sky:circle:" + gathering + ":" + ("return" if mark > 0 else str(index)))
 
@@ -194,7 +231,10 @@ func open() -> void:
 		return
 	archive = sky.place
 	gathering = sky.place
-	talking = sky.get("gather", false) and sky.get("mementos", {}).get(sky.place, 0) >= 0
+	teaching = sky.get("instructor", {}).get("active", false)
+	talking = (
+		not teaching and sky.get("gather", false) and sky.get("mementos", {}).get(sky.place, 0) >= 0
+	)
 	_update()
 	show()
 
@@ -203,6 +243,7 @@ func refresh(report: Dictionary, almanac: Dictionary) -> void:
 	if report == sky:
 		return
 	if sky.get("place", "") != report.place:
+		teaching = false
 		archive = report.place
 		gathering = report.place
 	sky = report
@@ -228,6 +269,12 @@ func _update() -> void:
 		if talking
 		else "Local stories   ·   %d / %d" % [sky.get("mementos", {}).size(), book.circles.size()]
 	)
+	duty.visible = sky.has("instructor")
+	duty.text = "Field notes" if teaching else "Guild rounds"
+	page.show()
+	if teaching and duty.visible:
+		_lesson()
+		return
 	if talking:
 		_neighbors()
 		return
@@ -301,6 +348,26 @@ func _draw_page() -> void:
 		BRASS
 	)
 	_text(355, 505, "Lighting only changes the view.", MIST, 14)
+	if teaching and duty.visible:
+		var guide: Dictionary = sky.instructor
+		_text(24, 294, guide.name + "   ·   " + guide.stop, IVORY, 19)
+		_text(469, 294, "%s    %d / 4" % [book.watches[int(guide.watch)].name, guide.count], BRASS)
+		if guide.result > 0:
+			var prize: String = guide.trade + " practice" if guide.result == 1 else guide.prize
+			_text(24, 405, prize + " earned. Rest for another watch.", BRASS)
+		elif guide.follow:
+			_text(243, 405, "%d m   ·   Open the almanac on arrival." % guide.distance, BRASS)
+		elif not guide.can:
+			var hint := "Meet the guide or return to the arrival square when safe."
+			if guide.active:
+				hint = (
+					"Follow %s to work   ·   %d m   ·   Reopen here when safe."
+					% [guide.name, guide.distance]
+				)
+			_text(24, 405, hint, BRASS)
+		elif not guide.active:
+			_text(243, 405, guide.trade + " practice or " + guide.prize, BRASS)
+		return
 	if talking:
 		var c: Dictionary = book.circles[gathering]
 		var mark := int(sky.get("mementos", {}).get(gathering, 0))

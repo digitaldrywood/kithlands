@@ -1,0 +1,156 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"testing"
+)
+
+func TestGuildRounds(t *testing.T) {
+	for id := range fresh(t).almanac.rounds.Towns {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			center := f.almanac.Places[id].center
+			if id != "vale" {
+				pulse(f, fieldCommand{Action: "story:" + id})
+			}
+			for i := 0; i < 4; i++ {
+				f.warp(center)
+				f.skyAction(f.almanac.Watches[i].Name)
+				v := f.skyReport().Instructor
+				if v == nil || v.Watch != i || !v.Can || v.Count != i {
+					t.Fatalf("visit %d: %+v", i, v)
+				}
+				w := f.almanac.rounds.Towns[id].Shifts[i]
+				t.Logf("%d %s %.1fm", i, v.Stop, w.length)
+				if w.length < 1 || w.position(w.length).dist(w.stop.point) > 1.31 {
+					t.Fatalf("bad route %v", w)
+				}
+				for k := 1; k < len(w.route); k++ {
+					if !f.mesh.clear(w.route[k-1], w.route[k]) {
+						t.Fatalf("obstructed leg %d %v", k, w.route)
+					}
+				}
+				cmd := fmt.Sprintf("round:%s:%d:", id, i)
+				f.Foes[0].Chasing = true
+				f.skyAction(cmd + "join")
+				f.Foes[0].Chasing = false
+				f.skyAction("round:elsewhere:0:join")
+				if f.skyReport().Instructor.Active {
+					t.Fatal("unsafe start")
+				}
+				xp, stock := f.Trades[w.Trade], f.count(w.Item)
+				pulse(f, fieldCommand{Action: "sky:" + cmd + "join"})
+				if !f.skyReport().Instructor.Active {
+					t.Fatal("join failed")
+				}
+				f.skyAction(cmd + "supply")
+				f.skyAction(f.almanac.Watches[(i+1)%4].Name)
+				if i == 0 {
+					file := filepath.Join(t.TempDir(), "round.json")
+					if err := f.save(file); err != nil {
+						t.Fatal(err)
+					}
+					var err error
+					f, err = testGame(t).newField(fieldShared, file)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				f.Elapsed += 50
+				v = f.skyReport().Instructor
+				if !v.Active || !v.Arrived || v.Watch != i || f.count(w.Item) != stock {
+					t.Fatalf("lost shift %+v", v)
+				}
+				f.skyAction(cmd + "follow")
+				if len(f.path) == 0 {
+					t.Fatalf("missing approach at %s", v.Stop)
+				}
+				f.warp(f.path[len(f.path)-1])
+				if !f.skyReport().Instructor.Can {
+					t.Fatalf("guide blocked at %s", v.Stop)
+				}
+				if f.place(w.stop.ID).point != w.stop.point {
+					t.Fatal("shift moved permanent site")
+				}
+				pick := "train"
+				if i%2 == 1 {
+					pick = "supply"
+				}
+				f.skyAction(cmd + pick)
+				f.skyAction(f.almanac.Watches[i].Name)
+				f.skyAction(cmd + "join")
+				f.skyAction(cmd + "train")
+				f.skyAction(cmd + "supply")
+				j := f.Rounds[id]
+				if j.Pending != 0 || j.Results[i] != 1+i%2 {
+					t.Fatalf("bad round %+v", j)
+				}
+				if i%2 == 1 {
+					stock++
+				} else if f.Trades[w.Trade]-xp < 2 {
+					t.Fatal("no practice")
+				}
+				if stock != f.count(w.Item) || i%2 == 1 && xp != f.Trades[w.Trade] {
+					t.Fatal("duplicate reward")
+				}
+			}
+		})
+	}
+}
+
+func TestRoundFollowsWithoutTakingQuestPath(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.almanac.Places["vale"].center)
+	f.skyAction("day")
+	f.skyAction("round:vale:1:join")
+	f.pending = "market"
+	f.path = []point{f.place("market").point}
+	f.skyAction("round:vale:1:follow")
+	if f.pending != "market" || len(f.path) != 1 || f.path[0] != f.place("market").point {
+		t.Fatal("overrode quest routing")
+	}
+	f.pending = ""
+	f.path = nil
+	f.skyAction("round:vale:1:follow")
+	if len(f.path) == 0 {
+		t.Fatal("missing follow path")
+	}
+	for i := 0; i < 240 && !f.skyReport().Instructor.Can; i++ {
+		pulse(f, fieldCommand{})
+	}
+	if !f.skyReport().Instructor.Can {
+		t.Fatalf("did not reach instructor %+v at %v", f.skyReport().Instructor, f.anchor())
+	}
+}
+
+func TestRoundMigration(t *testing.T) {
+	f := fresh(t)
+	if !f.validRounds(nil) {
+		t.Fatal("missing calendar must remain valid")
+	}
+	for _, bad := range []roundWork{{Pending: 5}, {Start: -2}, {Offset: -1}, {Pending: 1, Results: [4]int{1}}, {Results: [4]int{0, 3}}} {
+		if f.validRounds(map[string]roundWork{"vale": bad}) {
+			t.Errorf("accepted malformed %+v", bad)
+		}
+	}
+}
+
+func BenchmarkRoundView(b *testing.B) {
+	g, err := loadGame(fieldShared)
+	if err != nil {
+		b.Fatal(err)
+	}
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		b.Fatal(err)
+	}
+	r := skyReport{Place: "vale", Watch: 1, Minute: 480}
+	f.reportRound(&r, true)
+	b.ReportAllocs()
+	for b.Loop() {
+		f.Elapsed += .1
+		r.Minute = 480 + int(f.Elapsed)%420
+		f.reportRound(&r, true)
+	}
+}
