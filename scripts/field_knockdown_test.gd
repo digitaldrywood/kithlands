@@ -11,6 +11,8 @@ var failed := false
 var minimum := INF
 var maximum := -INF
 var resting := .0
+var fitted_peak := .0
+var fitted_rest := .0
 
 
 func _initialize() -> void:
@@ -44,6 +46,9 @@ func _run() -> void:
 		if out:
 			break
 	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
+	print("Kest and Rook contact %.4f m. Resting error %.4f m." % [fitted_peak, fitted_rest])
+	if fitted_peak > .011 or fitted_rest > .004:
+		_fail("toe, cuff or stowed gear missed the bank")
 	quit(int(failed))
 
 
@@ -71,23 +76,32 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 		var center := Vector3(.53, .92, 0.) * hero.rig.scale.y
 		camera.position = center + Vector3(1., 1., 5.)
 		camera.look_at(center)
+	# A bow tip can cross the bank between stills. Probe every tick
+	# of the two fitted contact paths, including the rise.
+	var fitted := id in ["kest", "rook"]
 	for frame in 142:
 		if frame in [0, 30, 92]:
 			sample.hp = 0 if frame == 30 else 9
 			hero.update(sample, false, 0., null)
 			hero.badge.hide()
 		hero._process(1. / 60.)
-		if frame not in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]:
+		var still := frame in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]
+		if not still and (not fitted or frame < 29):
 			continue
 		for link in hero.bones._links:
 			link.on_skeleton_update()
 		hero.bones._apply()
-		if out:
+		if out and still:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [id, frame]))
 		var gap := _gap(hero, vertices, slope)
-		print("%s %d %.4f" % [id, frame, gap])
+		if fitted:
+			fitted_peak = maxf(fitted_peak, absf(gap))
+			if frame == 84:
+				fitted_rest = maxf(fitted_rest, absf(gap))
+		if still:
+			print("%s %d %.4f" % [id, frame, gap])
 		# A swimming hero hovers on the way in and out. Only require
 		# sustained ground contact when the tail has landed.
 		if id == "fenn" and frame not in [65, 84]:

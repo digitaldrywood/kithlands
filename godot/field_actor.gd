@@ -8,6 +8,15 @@ var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")
 const NATIVE_FAUNA := ["reef_mantis", "kiln_newt"]
+# Ankle-space contact landmarks from the rig meshes. The spread toes
+# land on either side, while the curved boot rolls from tip to welt.
+const TOE_CONTACTS := {
+	"kest": [Vector3(-.087, -.106, .135), Vector3(0., -.106, .158), Vector3(.087, -.106, .135)],
+	"rook": [
+		Vector3(0., -.108, .191), Vector3(.052, -.108, .150),
+		Vector3(.054, -.081, .199), Vector3(.070, -.081, .173),
+	],
+}
 const HEIGHTS = {
 	"reef_mantis": 1.49,
 	"kiln_newt": 1.28,
@@ -460,7 +469,9 @@ func _process(dt: float) -> void:
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
-	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
+	# Stow the longbow before its lower tip sweeps below the bank.
+	var stow := .22 if attire.relics.volley.active else .34
+	attire.relics.animate(dt, phase, motion, hit, working or _loss > stow, bones.flourish)
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
 	if attire.relics.caster and (bones.swing_clock > 0. or bones.support.mending()):
@@ -495,10 +506,15 @@ func _process(dt: float) -> void:
 
 func _land(normal: Vector3) -> void:
 	var low := INF
+	var contacts: Array = TOE_CONTACTS.get(kind, [])
 	# The soles pivot about the ankle. The toe makes contact first,
 	# followed by the outside of the boot as the body tips sideways.
 	for leg in bones._legs:
 		var sole: Transform3D = bones.get_bone_global_pose(leg.foot)
+		if not contacts.is_empty():
+			for toe in contacts:
+				low = minf(low, normal.dot(rig.basis * (sole * toe)))
+			continue
 		var bounds: AABB = leg.shoe.mesh.get_aabb()
 		var edge := Vector3(bounds.end.x * .65, -.102, bounds.end.z * .84)
 		low = minf(low, normal.dot(rig.basis * (sole * edge)))
@@ -508,20 +524,35 @@ func _land(normal: Vector3) -> void:
 	var width := .15
 	if sleeve.mesh:
 		width = sleeve.mesh.get_aabb().end.x * sleeve.scale.x * .95
-	low = minf(low, normal.dot(rig.basis * (shoulder * Vector3(width, -.069, -.035))))
+	var pad := Vector3(width, -.069, -.035)
+	if kind == "rook" and bones.robed and sleeve.mesh:
+		# The wide cuff rests on the ground before the upper arm.
+		pad = sleeve.transform * Vector3(sleeve.mesh.get_aabb().end.x, -.300, -.020)
+	low = minf(low, normal.dot(rig.basis * (shoulder * pad)))
 	var coat: MeshInstance3D = attire._costume.pieces.Coat
 	if coat.mesh:
 		var bounds := coat.mesh.get_aabb()
 		var edge := Vector3(bounds.end.x * .953, bounds.position.y + .041, -.046)
+		# The flared gown and split skirt rest on different seams.
+		match attire._costume.skirt:
+			"Ashfall":
+				edge = Vector3(.346, .171, .076)
+			"Falconer":
+				edge = Vector3(.303, .626, -.125)
 		var torso: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
 		low = minf(low, normal.dot(rig.basis * (torso * (coat.transform * edge))))
 	var wrist: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
-	var palm := wrist * preload("res://work_contact.gd").RIGHT
-	low = minf(low, normal.dot(rig.basis * palm) - .067 * _rest_scale.x)
+	if kind == "rook" and bones.robed:
+		for pad_edge in [Vector3(.074, -.317, .147), Vector3(.060, -.347, .177)]:
+			low = minf(low, normal.dot(rig.basis * (wrist * pad_edge)))
+	else:
+		var palm := wrist * preload("res://work_contact.gd").RIGHT
+		low = minf(low, normal.dot(rig.basis * palm) - .067 * _rest_scale.x)
 	if kind == "oren":
 		# Oren's outer spur projects beyond the bracer.
 		low = minf(low, normal.dot(rig.basis * (wrist * Vector3(.201, .061, -.033))))
-	rig.position.y = maxf(0., -low / normal.y) * smoothstep(.0, .17, _loss)
+	var ease := .17 if contacts.is_empty() else .08
+	rig.position.y = maxf(0., -low / normal.y) * smoothstep(.0, ease, _loss)
 
 
 func telegraph(info: Dictionary) -> void:

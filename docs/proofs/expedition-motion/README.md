@@ -238,7 +238,7 @@ passed. WebGL repeated the 30 and 60 Hz peak low-ankle displacement results
 above, including 8.4 mm on departure, 6.7 mm in travel and 5.9 mm braking.
 Fenn's route checks the endpoint without treating the tail as a foot.
 
-On the rendered bank with gradient (0.17, −0.05), WebGL still showed up
+Before the contact changes below, the bank at (0.17, −0.05) showed up
 to 40 mm of transient rigid-part penetration for Kest at frame 40. The
 largest settled gap was 20.1 mm under Rook. Those figures exclude secondary
 cloth and shader offsets. They are pose measurements, not a guarantee of
@@ -276,4 +276,48 @@ Native regression commands in the isolated checkout:
 ```sh
 godot --headless --path godot --script "$PWD/scripts/field_pivot_test.gd"
 godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd"
+```
+
+## Kest and Rook ground contact
+
+![Kest before and after, followed by Rook before and after, rendered on Metal](brace.webp)
+
+Each pair uses a fixed camera and the same bank. Kest frames 37, 38, 40,
+41 and 46 show when the longbow is stowed. Rook frames 56, 61, 65, 84 and
+96 show the shift from gown to cuff and the beginning of the rise.
+
+Checking every tick found the bow tip dipped 58.6 mm into the slope at
+frame 41. The previous check caught 40 mm one frame earlier. The bow now
+stows earlier in the fall. Kest's spread toes and Rook's curved boots use
+measured ankle-space points. The outer seams of the two starter garments,
+the cuff and Rook's hand supply the other contact points. These landmarks
+depend on the current mesh shapes and should be checked again after rig
+or garment changes.
+
+| Starter contact | Before | After |
+| --- | ---: | ---: |
+| Kest, largest penetration | 58.6 mm | under 6 mm |
+| Kest, largest gap at rest | 14.2 mm | 0.3 mm |
+| Rook, largest penetration | 27.7 mm | under 6 mm |
+| Rook, largest gap at rest | 21.2 mm | under 0.1 mm |
+
+The native test measures both starters on flat ground and opposing slopes,
+every tick from 29 to 141 at 60 Hz. The test now rejects errors above 11 mm
+in motion or 4 mm at frame 84. Neither starter exceeded 6 mm on native or
+in the single-bank WebGL 2 replay. Across all nine starters the native
+sampled range was −21.8 to +24.5 mm with 10.4 mm maximum settled error.
+The other seven use the existing sparse frame checks.
+
+A separate 22-frame sample of the three starting class choices for each of
+Alden, Mira, Kest and Rook on all three grades found no larger peak gap
+or penetration for any choice. Alternate gear can exceed the two fitted
+starter tolerances. Alden's Springkeeper outfit still reached 36.8 mm of
+transient penetration on the opposite slope. This pass does not cover
+every later loot combination.
+
+```sh
+for test in knockdown volley reactions stride swim pivot outfit_motion
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
 ```
