@@ -810,6 +810,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				if roots > -.08:
 					place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a, roots)
 	if id == "rook":
+		preload("res://caldera_shores.gd").build(self, chapter, shore)
 		var caldera := preload("res://caldera.gd").new()
 		_scenery(caldera)
 		caldera.setup(materials.Lava, focus, shore, batches)

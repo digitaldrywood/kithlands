@@ -1,0 +1,199 @@
+extends "res://wild_carving.gd"
+## Folded basalt, burned rootstocks and kiln-stone abutments. Fit the slopes
+## directly on the submerged side of each shoulder. One surface per crossing.
+const LAND := preload("res://homeland_terrain.gd")
+const TALUS := ["342c37", "4b3b41", "60474b", "543e48", "80625a"]
+const CLINKER := ["71342a", "582e30", "392833", "584045", "755345"]
+const LAVA := -.244
+
+
+static func build(region: Node3D, chapter: Dictionary, shore: PackedVector2Array) -> void:
+	var obstacles := PackedVector2Array()
+	for key in region.batches:
+		if key[0] in ["Basalt", "Caldera", "Cinder", "Kiln", "MotherTree"]:
+			for placement: Transform3D in region.batches[key]:
+				obstacles.append(Vector2(placement.origin.x, placement.origin.z))
+	for room in chapter.rooms:
+		if room.key.begins_with("path_"):
+			var apron := preload("res://caldera_shores.gd").new("kiln-" + room.key)
+			apron._crossing(region, room.rect, chapter, shore, obstacles)
+	# Stock remains are sparse, and never compete with the cart wrecks.
+	for room in chapter.rooms:
+		if room.key.begins_with("room_") or room.key == "refuge":
+			var bank := preload("res://caldera_shores.gd").new("orchard-" + room.key)
+			if bank.rng.randf() < .66:
+				bank._bank(region, room.rect, chapter, shore, obstacles)
+
+
+func _unobstructed(center: Vector2, obstacles: PackedVector2Array, clearance: float) -> bool:
+	for item in obstacles:
+		if item.distance_squared_to(center) < clearance * clearance:
+			return false
+	return true
+
+
+func _bank(
+	region: Node3D, rect: Rect2, chapter: Dictionary,
+	shore: PackedVector2Array, obstacles: PackedVector2Array
+) -> void:
+	# One isolated, fire-split stock on an open bank. The apron also acts
+	# as its root ball, half in the melt and half fused into the cliff.
+	var mid := rect.get_center()
+	var start := rng.randi_range(0, 7)
+	for i in 8:
+		var edge := (start + i) % 8
+		var out := Vector2.RIGHT.rotated(PI * .5 * (edge >> 1))
+		var tangent := out.orthogonal()
+		var p := mid + out * 8.74 + tangent * (4.86 if edge % 2 else -4.86)
+		if region.distance_to_floor(p, chapter.rooms) < 1.36 or not _unobstructed(p, obstacles, 1.95):
+			continue
+		if LAND.height_at(p - chapter.center, shore) > LAVA:
+			continue
+		var u := Vector3(tangent.x, 0., tangent.y)
+		var v := Vector3(out.x, 0., out.y)
+		var crown: float = region.footing.height(Vector3(mid.x, 0., mid.y))
+		var foot := Y * LAVA
+		crag(foot - v * .57 - Y * .31, Vector3(.9, .83 + crown * .8, .9), TALUS)
+		crag(foot + u * .53 - Y * .31, Vector3(.62, .67, .62), CLINKER)
+		_stock(foot, u, v)
+		obstacles.append(p)
+		_mount(region, p)
+		break
+
+
+func _crossing(
+	region: Node3D, rect: Rect2, chapter: Dictionary,
+	shore: PackedVector2Array, obstacles: PackedVector2Array
+) -> void:
+	var along := Vector2.RIGHT if rect.size.x > rect.size.y else Vector2.DOWN
+	var mid := rect.get_center()
+	var half := (maxf(rect.size.x, rect.size.y) - 14.) * .5
+	var grade: RefCounted = region.footing.grade(Vector3(mid.x, 0., mid.y))
+	var wreck := false
+	for side: float in [-1., 1.]:
+		var out := along.orthogonal() * side
+		for sign_dir: float in [-1., 1.]:
+			var face := along * sign_dir
+			var joint := mid + face * (half - 1.12) + out * 3.21
+			# A side path or a landing can cut through either approach.
+			if region.distance_to_floor(joint, chapter.rooms) < .67:
+				continue
+			var level: float = grade.height(joint)
+			var base := Vector3(joint.x - mid.x, level, joint.y - mid.y)
+			_abutment(base)
+			var outer := joint + out * 1.12 - face * .81
+			if region.distance_to_floor(outer, chapter.rooms) < 1.07:
+				continue
+			if LAND.height_at(outer - chapter.center, shore) > LAVA:
+				continue
+			var foot := Vector3(outer.x - mid.x, LAVA, outer.y - mid.y)
+			var u := Vector3(face.x, 0., face.y)
+			var v := Vector3(out.x, 0., out.y)
+			# Each ledge steps down towards the stream. Leave an unbroken
+			# ribbon of visible lava between the shelves and the next bank.
+			for k in 3:
+				var p := foot - u * (.68 * k) - v * rng.randf_range(.13, .59)
+				var width := rng.randf_range(.57, .75)
+				var h := lerpf(.68 + level * .66, .26, k / 2.)
+				var sample := mid + Vector2(p.x, p.z)
+				if region.distance_to_floor(sample, chapter.rooms) < width + .08:
+					continue
+				crag(p - Y * .24, Vector3(width, h + .24, width), CLINKER, 6, .78)
+				if k == 0:
+					var chip := p + v * .63 + u * .16
+					var gap := mid + Vector2(chip.x, chip.z)
+					if region.distance_to_floor(gap, chapter.rooms) > .52:
+						crag(chip - Y * .21, Vector3(.39, .54, .44), TALUS, 6, .64)
+			if wreck or region.distance_to_floor(outer - face, chapter.rooms) < 1.21:
+				continue
+			if not _unobstructed(outer - face * .57, obstacles, 1.56):
+				continue
+			if rng.randf() < .45:
+				_stock(foot - u * .57, u, v)
+			else:
+				_cart(foot - u * .57, u, v)
+			obstacles.append(outer - face * .57)
+			wreck = true
+	# The bucket hoist is on the first clear section of the bridge.
+	var passage := preload("res://homeland_passage.gd")
+	var gate := passage.site(chapter.rooms)
+	if gate != Transform2D.IDENTITY and rect.has_point(gate.origin):
+		for side: float in [-1., 1.]:
+			var site := gate.origin + gate.x * passage.HALF * side
+			var plinth := Vector3(site.x - mid.x, grade.height(site), site.y - mid.y)
+			crag(plinth - Y * .71, Vector3(.76, 1.16, .76), CLINKER, 8, .72)
+			beam(plinth + Y * .39, plinth + Y * .54, .57, "965036", .49, 8)
+			beam(plinth + Y * .54, plinth + Y * .59, .5, "de9453", .49, 8)
+	_mount(region, mid)
+
+
+func _mount(region: Node3D, mid: Vector2) -> void:
+	if _points.is_empty():
+		return
+	var model := MeshInstance3D.new()
+	model.name = "KilnApron"
+	model.position = Vector3(mid.x, 0., mid.y)
+	model.mesh = finish()
+	model.material_override = region.materials.Rock
+	model.visibility_range_end = 32.
+	model.visibility_range_end_margin = 2.
+	region._scenery(model)
+
+
+func _abutment(base: Vector3) -> void:
+	# Heat-darkened courses below a pale, chamfered coping. The two
+	# contrasting bands pick out the end of the rail in either direction.
+	crag(base - Y * 1.62, Vector3(.55, 1.97, .55), TALUS, 7, .87)
+	var yaw := rng.randf_range(-.035, .035)
+	slab(base + Y * .27, Vector3(.8, .185, .8), "49323a", yaw)
+	slab(base + Y * .39, Vector3(.81, .058, .81), "b36c42", yaw)
+	slab(base + Y * .51, Vector3(.74, .19, .74), "624345", yaw)
+	slab(base + Y * .64, Vector3(.81, .08, .81), "c2925d", yaw)
+	crag(base + Y * .66, Vector3(.45, .17, .45), TALUS, 8, .67)
+
+
+func _stock(p: Vector3, u: Vector3, v: Vector3) -> void:
+	var bend := sin(p.x * 2.2 + p.z * .83 + u.z)
+	var knee := p + Y * .94 - v * .12 + u * (.11 * bend)
+	var fork := p + Y * (1.33 + bend * .22) + v * .09 - u * .17
+	var elbow := fork - u * .33 + Y * .19 - v * .14
+	beam(p - Y * .2, knee, .25, "34232c", .198, 8)
+	beam(knee, fork, .202, "42282d", .141, 8)
+	beam(knee + u * .19, fork + u * .13, .034, "ba502e", .008, 4)
+	beam(fork, elbow, .145, "512d2e", .112)
+	var tip := elbow + Y * .32 - u * .16
+	beam(elbow, tip, .115, "432528", .07)
+	beam(tip, tip + Y * .043, .068, "d0763c", .059)
+	beam(tip - u * .04, tip - u * .095 + Y * .22, .033, "613632", .003)
+	beam(elbow, elbow - u * .44 + v * .13, .071, "35212a", .018)
+	var snag := fork + u * .37 + Y * .32 + v * .24
+	beam(fork, snag, .134, "46292c", .087)
+	beam(snag, snag + v * .27 + Y * .31, .092, "522a2d", .036)
+	beam(snag, snag + u * .38 - Y * .04, .074, "732f24", .045)
+	for i in 5:
+		var dir := u.rotated(Y, TAU * i / 5. + .35 * bend)
+		var collar := p + dir * .31 + Y * (.62 + .1 * sin(i * 3.8))
+		var root := p + dir.rotated(Y, bend * .35) * .68 + Y * .26
+		beam(knee, collar, .118, "4f3032", .11, 5)
+		beam(collar, root, .11, "472428", .071, 5)
+		beam(root, root + dir * .18 - Y * .37, .075, "291d24", .019, 5)
+
+
+func _cart(p: Vector3, u: Vector3, v: Vector3) -> void:
+	# A fractured fruit wagon wheel caught on its axle, canted towards
+	# the heat. The lower spokes vanish into the clinkered foot.
+	var hub := p + Y * .93 + v * .12
+	var tilt := (Y + v * .46).normalized()
+	var axle := tilt.cross(u)
+	beam(hub - axle * .61, hub + axle * .21, .109, "58372f", .1)
+	beam(hub - axle * .22, hub + axle * .22, .146, "845138")
+	for edge: float in [-1., 1.]:
+		beam(hub + axle * edge * .17, hub + axle * edge * .23, .16, "b98650")
+		beam(hub + axle * edge * .23, hub + axle * edge * .28, .078, "35232b")
+	for i in range(-2, 9):
+		var a := hub + u.rotated(axle, i * PI / 7.) * .69
+		var b := hub + u.rotated(axle, (i + 1) * PI / 7.) * .69
+		beam(a, b, .071, "774135", .065, 5)
+		beam(a + axle * .043, b + axle * .043, .024, "c07843", .022, 4)
+		if i % 2 == 0:
+			beam(hub, a, .044, "915335", .033, 5)

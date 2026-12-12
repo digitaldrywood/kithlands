@@ -81,7 +81,7 @@ static func byway(region: Node3D, id: String, rect: Rect2, rooms: Array) -> void
 			if region.distance_to_floor(p, rooms) < 0.24:
 				continue
 			region.place(
-				"Slate" if id in ["brin", "sol", "vara"] else "Stone",
+				"Slate" if id in ["brin", "rook", "sol", "vara"] else "Stone",
 				p.x,
 				p.y,
 				region.rng.randf_range(0.41, 0.88),
