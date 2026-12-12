@@ -20,7 +20,7 @@ export GODOT_TPZ="$HOME/Downloads/Godot_v4.7.2-stable_export_templates.tpz"
 scripts/expedition-android-qa.command play
 ```
 
-Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The default editor is `/Applications/Godot.app`, overridable with `GODOT_APP`. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK, logs and local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
+Use `build` instead of `play` to export and verify the debug signature without launching an emulator. The default editor is `/Applications/Godot.app`, overridable with `GODOT_APP`. The command prints a fresh output folder under `client/tmp/expedition-android-*`. It retains the APK and logs. Only `play` creates a host and a local QA save. Each invocation uses its own temporary debug signing key. The APK includes the full native assets.
 
 `play` starts a clean 1280 × 800 emulated tablet. Dismiss Android's fullscreen introduction if shown. Select a class, begin the adventure and try dragging the lower-left movement stick. Follow the journal to the first quest giver. For automated captures, `QA_HEADLESS=1` hides the emulator window. The launcher prints the emulator serial and its private adb server port.
 
@@ -28,6 +28,64 @@ For a ready-made control test, run `QA_PARTY=1 scripts/expedition-android-qa.com
 
 Close the emulator or press Ctrl+C to end the session. The launcher removes the temporary editor copy, isolated Android settings, AVD and debug key. It checks the emulator identity before installing, uses a separate adb daemon and forwards Android's loopback port 18772 to the fresh Go server's random loopback port using [adb reverse](https://developer.android.com/tools/adb). It does not require a physical device or LAN access. The separate `scripts/expedition-android.command` opens the browser version over USB.
 
+
+## December 12 package verification
+
+These local files are debug clients for disposable QA, excluded from Git.
+No emulator, tablet, player save or host session was opened for these
+packaging checks.
+
+| Godot client revision | File under `client/tmp/` | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `bf7bf03d` current | `expedition-android-KZReJ3jG/field.apk` | 87,770,268 | `eec9a75d7ceb320afe171950e51470aa1e72c6b678bc0d654dfc32e13bd28a81` |
+| `1a13e36c` fallback | `expedition-android-Wu7L2qKu/field.apk` | 87,770,268 | `e0c8b756228aeae7cf53ef453407238ef1f057c18d637f7b43ffddbe5c7d36c3` |
+
+The current package includes the calf coverage correction, per-profile
+targeting and changes to camera-relative fog. It was staged at `dcb24338`
+with four pending fog files. SHA-256 checks against the subsequent
+`bf7bf03d` commit matched all four source files. The corresponding nine
+compiled scripts covering movement, targeting and fog changed between
+packages. The two restoration scripts remained identical. Check the digest
+to distinguish the APKs because their lengths coincide. Each folder has
+`verification.log` and `package.log` alongside the Godot build logs.
+
+Run `scripts/expedition-android-qa.command build` with the prerequisites
+above. The launcher verifies the official template hash and checks the
+editor and isolated copy with macOS signing and Gatekeeper tools.
+To inspect the current retained APK offline, run this from the checkout.
+
+```bash
+apk="client/tmp/expedition-android-KZReJ3jG/field.apk"
+tools="$ANDROID_HOME/build-tools/36.0.0"
+"$tools/apksigner" verify --verbose "$apk"
+"$tools/zipalign" -c -P 16 4 "$apk"
+"$tools/aapt2" dump badging "$apk"
+unzip -tq "$apk"
+shasum -a 256 "$apk"
+```
+
+The checks confirmed one signer, APK v2 and v3 signatures, alignment,
+all 1,065 ZIP entry checksums and a byte-identical Cinzel license per APK. AAPT2 reports
+`org.kithlands.fieldqa`, debuggable, ARM64 only, minimum API 24, target API
+36 and INTERNET permission. It warns of an unresolved themed icon resource
+at `res/mipmap-anydpi-v26/themed_icon.xml`. The selected application icon
+`res/mipmap-anydpi-v26/icon.xml` is present. Launcher appearance on a device
+remains unverified.
+
+The exported assets include `orchard_renewal.gdc`, `reef_dispensary.gdc`,
+`field_costume.gdc` and `field_attire.gdc`. Decoding the Zstandard blocks
+in the packaged Godot wardrobe scene confirmed Glade, Ashfall, Highland,
+Foundry, Falconer, Icewing and Reedwing by name. This checks packaging only.
+The Go host supplies the restoration stages and saved progression.
+
+**Release limits.** Each export uses a fresh temporary debug key. A new
+build will have a different hash and cannot be assumed to update an
+installed QA copy in place. This workflow does not provide a release
+keystore, store bundle or standalone game. Use `play` for a new isolated
+host and emulator pair. It rebuilds from the current checkout. The earlier
+party, arrival and frame-time evidence below belongs to those earlier
+builds, particularly `expedition-android-P0VDBnlb`. It cannot establish that
+the new outfits, restored sites or controls work on Android hardware.
 
 ## Native renderer and first frame
 
