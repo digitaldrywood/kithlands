@@ -307,6 +307,8 @@ func show_page(id: String) -> void:
 
 func _filter(index: int) -> void:
 	category = index
+	if page == "party":
+		filters.get_child(index).grab_focus()
 	notebook.history.clear()
 	review_ids = ""
 	selection = ""

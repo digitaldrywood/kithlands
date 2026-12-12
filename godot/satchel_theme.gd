@@ -59,6 +59,9 @@ func _button(b: Button, caption: String, callback: Callable) -> void:
 	b.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	b.text = caption
 	b.focus_mode = Control.FOCUS_NONE
+	var ring := _plate(Color.TRANSPARENT, Color("ffda8b"))
+	ring.set_border_width_all(3)
+	b.add_theme_stylebox_override("focus", ring)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 17)
 	b.add_theme_color_override("font_color", PAPER)
