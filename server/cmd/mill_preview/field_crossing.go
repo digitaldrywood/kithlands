@@ -174,7 +174,9 @@ func (f *fieldSession) visitCrossing(id string) {
 		f.questItem(passage, 1)
 		f.awardXP(t.XP)
 		f.Gold += t.Gold
-		f.Progress.Message = t.Finish + " • " + f.rollGear("", t.Quality)
+		prize := f.rollGear("", t.Quality)
+		f.receipt(t.Title, t.XP, t.Gold, prize)
+		f.Progress.Message = t.Finish + " • " + prize
 		if f.Pinned == t.ID {
 			f.Pinned = ""
 		}

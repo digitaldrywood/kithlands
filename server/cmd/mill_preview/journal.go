@@ -2,9 +2,24 @@ package main
 
 import "strings"
 
+// Keep a short company history. The item name is the actual roll, even after
+// the player sells, equips or upgrades the original item.
+type questPayout struct {
+	Name string `json:"name"`
+	Loot string `json:"loot,omitempty"`
+	XP   int    `json:"xp,omitempty"`
+	Gold int    `json:"gold,omitempty"`
+}
+
+func (f *fieldSession) receipt(name string, xp, gold int, loot string) {
+	f.Recent = append([]questPayout{{name, loot, xp, gold}}, f.Recent[:min(7, len(f.Recent))]...)
+	f.dirty = true
+}
+
 // Journal preferences live with each company, including when it changes leaders.
 // A blank pin follows the current campaign or the closest available turn-in.
 type fieldJournal struct {
+	Recent []questPayout `json:"recent,omitempty"`
 	surveyPrefs
 	HideObjective bool   `json:"hide_objective,omitempty"`
 	Pinned        string `json:"pinned,omitempty"`

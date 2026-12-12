@@ -215,14 +215,19 @@ func (f *fieldSession) questAction(action string) bool {
 		f.awardXP(q.XP)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
+		var loot []string
 		if q.Companion != "" {
+			loot = append(loot, f.material(f.memoryGift(q.Companion)).Name)
 			f.gainMastery(q.Companion, q.Training)
 			f.give(f.memoryGift(q.Companion), 1)
 			f.Progress.Message = q.Coda
 		}
 		if q.Quality > 0 {
-			f.Progress.Message += "  •  " + f.rollGear("", q.Quality)
+			gear := f.rollGear("", q.Quality)
+			loot = append(loot, gear)
+			f.Progress.Message += "  •  " + gear
 		}
+		f.receipt(q.Name, q.XP, q.Gold, strings.Join(loot, " • "))
 		return true
 	}
 	return false

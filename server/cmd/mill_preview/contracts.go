@@ -207,6 +207,7 @@ func (f *fieldSession) leaveContract(won bool) {
 		f.give(gift, 1)
 		reward += " • " + f.material(gift).Name
 	}
+	f.receipt(d.Name, xp, gold, reward)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
 }
 func (f *fieldSession) nextContractStage() {

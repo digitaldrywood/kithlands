@@ -193,7 +193,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		if i+1 == len(r.Steps) {
 			f.awardXP(r.XP)
 			f.Gold += r.Gold
-			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", r.XP, r.Gold, f.rollGear("", r.Quality))
+			prize := f.rollGear("", r.Quality)
+			f.receipt(r.Title, r.XP, r.Gold, prize)
+			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", r.XP, r.Gold, prize)
 			if f.Pinned == r.ID {
 				f.Pinned = ""
 			}

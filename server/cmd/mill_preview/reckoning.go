@@ -149,6 +149,7 @@ func (f *fieldSession) finishReturn() {
 	f.exitFrontier()
 	f.awardXP(b.XP)
 	f.Gold += b.Gold
+	f.receipt(b.TierNames[tier], b.XP, b.Gold, g.Name)
 	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, b.XP, b.Gold)
 	f.dirty = true
 }

@@ -163,7 +163,32 @@ static func tracked(info: Dictionary) -> Dictionary:
 	return pick
 
 
+static func rewards(recent: Array) -> Dictionary:
+	return {
+		"id": "reward_history",
+		"name": "Recent rewards",
+		"icon": "gem",
+		"caption": "Newest first   ·   Last eight awards",
+		"help": true,
+		"done": true,
+		"receipts": recent
+	}
+
+
 static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
+	if e.get("receipts"):
+		for row in e.receipts:
+			var details := PackedStringArray()
+			if row.get("xp"):
+				details.append("%d XP" % row.xp)
+			if row.get("gold"):
+				details.append("%d gold" % row.gold)
+			if row.get("loot"):
+				details.append(row.loot)
+			lines.append("[color=#f3ce87]%s[/color]" % row.name)
+			lines.append("  ·  ".join(details))
+		book._action("open_log", "Return to journal")
+		return
 	if e.get("help"):
 		lines.append("[color=#f3ce87]Controls[/color]")
 		lines.append(e.description)

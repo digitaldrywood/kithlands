@@ -111,6 +111,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		f.Gold += p.Gold
 		f.give(p.Item, 2)
 		delete(f.Marks, "track:"+key)
+		f.receipt(p.Name, 0, p.Gold, f.material(p.Item).Name+" ×2")
 		line = fmt.Sprintf("%s • +%d gold • %s ×2", p.Finish, p.Gold, f.material(p.Item).Name)
 	case n == 0:
 		if !t.active {

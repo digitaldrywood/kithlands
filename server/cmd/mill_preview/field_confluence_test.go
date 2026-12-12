@@ -96,7 +96,8 @@ func TestFieldArchiveWard(t *testing.T) {
 		want := []string{"Defeat the Ink Warden and Echo Warden", "Defeat the Echo Warden"}[i]
 		var frame fieldFrame
 		f.frontierFrame(&frame)
-		if frame.Objective != want || frame.Story.Objective != want {
+		option, ok := f.siteAction(f.place("cf16"))
+		if !ok || option.Label != want || frame.Objective != want || frame.Story.Objective != want {
 			t.Fatalf("warden target: %+v", frame.Story)
 		}
 		f.hit(f.foe(id), 0, 5000, "attack")

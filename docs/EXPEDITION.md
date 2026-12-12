@@ -92,6 +92,10 @@ to hide the HUD. Escape backs out of panels or clears targeting.
 
 ## Tracking
 
+Choose Journal → Done → Recent rewards to review the last eight recorded
+quest payouts, including the rolled equipment name. Existing saves begin
+recording on the next completion. Abandoned contracts are excluded.
+
 Use the minimap settings to change transparency and quest guidance.
 Party positions remain visible. Hostile tracking requires a Pine Hunter
 in the active company. The gathering locator hints at a search area,

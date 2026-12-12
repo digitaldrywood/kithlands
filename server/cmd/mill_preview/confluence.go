@@ -177,7 +177,7 @@ func (f *fieldSession) frontierAction(action string) {
 	f.resetActions()
 	f.warp(f.place(f.frontierCheckpoint()).point)
 	f.deployFrontier()
-	f.Progress.Message = f.frontierStage().Objective
+	f.Progress.Message = f.archiveObjective(f.frontierStage())
 }
 func (f *fieldSession) exitFrontier() {
 	f.Rescue.Active = false
@@ -186,6 +186,20 @@ func (f *fieldSession) exitFrontier() {
 	f.resetActions()
 	f.warp(f.rules.Spawn)
 	f.Progress.Message = "Back at camp • Rescue progress saved."
+}
+func (f *fieldSession) archiveObjective(s frontierStep) string {
+	if !f.Rescue.Reckoning && f.Rescue.Active && len(s.Wardens) > 0 {
+		var names []string
+		for _, id := range s.Wardens {
+			if !f.Rescue.Secured[id] {
+				names = append(names, f.foe(id).Name)
+			}
+		}
+		if len(names) > 0 {
+			return "Defeat the " + strings.Join(names, " and ")
+		}
+	}
+	return s.Objective
 }
 func (f *fieldSession) frontierWard() string {
 	for _, id := range f.frontierStage().Wardens {
@@ -208,7 +222,7 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 	}
 	goal := f.frontierStage()
 	if s.ID != goal.ID {
-		f.Progress.Message = goal.Objective
+		f.Progress.Message = f.archiveObjective(goal)
 		return true
 	}
 	id := goal.Patrol
@@ -221,7 +235,7 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 	}
 	if goal.Seconds > 0 {
 		f.Rescue.Channel = goal.Seconds
-		f.Progress.Message = goal.Objective
+		f.Progress.Message = f.archiveObjective(goal)
 	} else {
 		f.advanceFrontier()
 	}
@@ -273,6 +287,7 @@ func (f *fieldSession) advanceFrontier() {
 		f.exitFrontier()
 		f.awardXP(f.rescue.XP)
 		f.Gold += f.rescue.Gold
+		f.receipt(f.rescue.Name, f.rescue.XP, f.rescue.Gold, f.rescue.Reward.Name)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, f.rescue.XP, f.rescue.Gold)
 	} else {
 		f.deployFrontier()
@@ -317,14 +332,8 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		if s.Escort {
 			r.Escort = escort
 		}
-		if !f.Rescue.Reckoning && f.frontierWard() != "" {
-			var names []string
-			for _, id := range s.Wardens {
-				if !f.Rescue.Secured[id] {
-					names = append(names, f.foe(id).Name)
-				}
-			}
-			r.Objective = "Defeat the " + strings.Join(names, " and ")
+		if !f.Rescue.Reckoning {
+			r.Objective = f.archiveObjective(s)
 		}
 		if f.Rescue.Channel > 0 {
 			v.fieldCast = fieldCast{s.Objective, f.Rescue.Channel, s.Seconds}

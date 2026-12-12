@@ -335,8 +335,11 @@ func _story() -> Dictionary:
 
 
 func _journal() -> Array:
+	var quests := _array("quests")
+	if category == 2 and state.get("recent"):
+		quests = [Journal.rewards(state.recent)] + quests
 	if category == 5:
-		return _array("quests").filter(func(q): return q.has("companion"))
+		return quests.filter(func(q): return q.has("companion"))
 	var entry: Dictionary = {}
 	if state.get("frontier") and state.frontier.get("name", ""):
 		entry = state.frontier.duplicate()
@@ -346,15 +349,15 @@ func _journal() -> Array:
 	if category == 3:
 		return [entry] if entry else []
 	if entry and entry.active:
-		return [entry] + _array("quests")
+		return [entry] + quests
 	var story := _story()
 	if story:
 		var current := story.duplicate()
 		current.merge({"ready": false, "done": false, "prologue": true})
-		return [current] + _array("quests")
+		return [current] + quests
 	if entry and (entry.available or entry.done):
-		return [entry] + _array("quests")
-	return _array("quests")
+		return [entry] + quests
+	return quests
 
 
 func _sort() -> void:

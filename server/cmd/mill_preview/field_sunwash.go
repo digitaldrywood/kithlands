@@ -181,10 +181,12 @@ func (f *fieldSession) visitDelta(id string) string {
 		f.questItem(deltaDone, 1)
 		f.awardXP(t.XP)
 		f.Gold += t.Gold
+		prize := f.rollGear("", t.Quality)
+		f.receipt(t.Title, t.XP, t.Gold, prize)
 		if f.Pinned == t.ID {
 			f.Pinned = ""
 		}
-		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, t.XP, t.Gold, f.rollGear("", t.Quality))
+		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, t.XP, t.Gold, prize)
 	case "sun_heart":
 		d := f.deltaState()
 		if i := d.hint(); i >= 0 {

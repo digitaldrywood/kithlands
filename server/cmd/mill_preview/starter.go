@@ -358,7 +358,11 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		if first {
 			f.awardXP(12)
 			f.Gold += 10
+			f.receipt(d.Name, 12, 10, reward)
 			f.Progress.Message = f.hero(d.ID).Name + " joined the company  •  +12 XP  •  +10 gold"
+		}
+		if !first && reward != "" {
+			f.receipt(d.Name, 0, 0, reward)
 		}
 		if reward != "" {
 			f.Progress.Message += " • " + reward
