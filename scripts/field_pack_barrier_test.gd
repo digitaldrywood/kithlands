@@ -1,0 +1,59 @@
+extends SceneTree
+## godot --headless --path godot --script "$PWD/scripts/field_pack_barrier_test.gd"
+
+class MockGame extends Node:
+	var link := Node.new()
+	var received := []
+
+	func receive(frame: Dictionary) -> void:
+		received.append(frame)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var game := MockGame.new()
+	root.add_child(game)
+	game.add_child(game.link)
+	var packs := preload("res://world_packs.gd").new()
+	game.add_child(packs)
+	packs.game = game
+	packs.message = Label.new()
+	packs.retry = Button.new()
+	packs.bar = ProgressBar.new()
+	for control in [packs.message, packs.retry, packs.bar]:
+		packs.add_child(control)
+	for order in ["land_first", "rigs_first", "bad_land", "bad_rig"]:
+		var frame := {"order": order}
+		game.received.clear()
+		game.link.set_process(false)
+		packs.pending = frame
+		packs.assembling = {"a": true, "b": true}
+		packs.party_total = 2
+		packs.loading_land = true
+		packs.retry.hide()
+		packs.show()
+		if order == "land_first":
+			packs.loading_land = false
+			packs._check_ready()
+		elif order == "bad_land":
+			packs._failed()
+		packs._joined("a", order != "bad_rig")
+		assert(game.received.is_empty() and not packs.retry.visible)
+		assert(not game.link.is_processing())
+		packs._joined("b", true)
+		if packs.loading_land:
+			assert(game.received.is_empty() and not packs.retry.visible)
+			packs.loading_land = false
+			packs._check_ready()
+		if order.begins_with("bad"):
+			assert(packs.retry.visible and game.received.is_empty())
+			assert(not game.link.is_processing())
+			packs._retry()
+		assert(game.link.is_processing() and game.received == [frame])
+		assert(not packs.visible and packs.pending.is_empty() and packs.assembling.is_empty())
+	game.free()
+	print("Pack completion order, failures and retry passed")
+	quit()

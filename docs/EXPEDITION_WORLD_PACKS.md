@@ -6,6 +6,27 @@ The exporter follows [Godot's resource pack workflow](https://docs.godotengine.o
 
 The browser checks the party location returned by Go. When a landscape is missing, it holds that snapshot, pauses outgoing gameplay requests and displays a retryable loader. It verifies the archive size and SHA-256 against a manifest inside the base PCK before mounting it. The archive cannot replace existing resources. No progress or saves are stored in the browser. Cached asset files in `user://landscapes/` are checked on reuse and removed when the manifest no longer references them. HTTP responses use [immutable caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) for hash-named archives. Upload the new packs before switching the main PCK. Keep old pack URLs available for existing clients during deployment.
 
+## Parallel loading and performance measurements
+
+Hero rigs and the current landscape now download concurrently. The loader waits for every outstanding result before it applies the frame or enables retry. Retry rechecks the same frame and reuses every successfully mounted pack. A direct Sunwash load still mounts its shared frontier dependency first. Terrain generation classifies the room rectangles once per landscape and uses only their bank distance outside the seven-metre verge.
+
+Use an isolated profile build and a disposable save. Keep the browser foregrounded.
+
+```sh
+godot --headless --path godot --script "$PWD/scripts/field_pack_barrier_test.gd"
+FIELD_PROFILE=1 FIELD_PORT=19622 scripts/expedition.command build
+out="$PWD/client/tmp/expedition-19622"
+"$out/field" -field -port 19622 -shared "$PWD/shared" -save "$out/qa.json" -web "$out/web"
+
+# In another terminal, run one capture at a time.
+node client/e2e/expedition-benchmark.mjs 19622
+FIELD_SHADER_TIMING=1 node client/e2e/expedition-benchmark.mjs 19622
+```
+
+Each run writes four images and a report under a new `client/tmp/expedition-benchmark-*` directory. The download and main-thread timing arrays use milliseconds relative to page start. The WebGL diagnostic records compile and link status calls taking at least one millisecond, with start, duration and query name. These waits overlap browser long tasks and can include driver overhead. Instrumentation changes execution costs, so use the plain capture for comparisons.
+
+On a local Mac with Chrome Metal at 1280×720, a fresh browser profile measured Glasshouse Hollow at 3,203 ms before and 2,116 ms after this change, and Ashfall Orchard at 1,885 ms before and 1,478 ms after. Both archive requests started in the same millisecond on each revised transition. A separate diagnostic pass recorded approximately 817 ms and 300 ms of WebGL status waits respectively, plus 2.75 s at initial load. Driver cache state and competing GPU work can substantially change these single-run measurements. The benchmark isolates scene transitions using a controlled party position. It does not measure a complete journey over a remote network.
+
 ## Reproduce
 
 ```sh

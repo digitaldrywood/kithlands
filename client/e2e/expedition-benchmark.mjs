@@ -22,13 +22,51 @@ const browser = await chromium.launchPersistentContext(join(dir, "state"), {
 const evidence = [];
 const errors = [];
 const shots = new Map();
+const landscapes = [];
+let timing = {};
 try {
   const page = browser.pages()[0] || (await browser.newPage());
+  await page.addInitScript(() => {
+    const stalls = [];
+    if (PerformanceObserver.supportedEntryTypes.includes("longtask")) {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          stalls.push([
+            Math.round(entry.startTime),
+            Math.round(entry.duration),
+          ]);
+      }).observe({ type: "longtask", buffered: true });
+    }
+    window.expeditionStalls = stalls;
+  });
+  // Diagnostic runs only. Timing WebGL status calls can itself perturb compilation.
+  if (process.env.FIELD_SHADER_TIMING === "1") {
+    await page.addInitScript(() => {
+      const waits = (window.shaderWaits = []);
+      const gl = WebGL2RenderingContext.prototype;
+      for (const [name, status] of [
+        ["getShaderParameter", gl.COMPILE_STATUS],
+        ["getProgramParameter", gl.LINK_STATUS],
+      ]) {
+        const query = gl[name];
+        gl[name] = function (object, parameter) {
+          if (parameter !== status) return query.call(this, object, parameter);
+          const start = performance.now();
+          const value = query.call(this, object, parameter);
+          const duration = performance.now() - start;
+          if (duration >= 1)
+            waits.push([Math.round(start), Math.round(duration), name]);
+          return value;
+        };
+      }
+    });
+  }
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     const line = msg.text();
     if (msg.type() === "error" || /SCRIPT ERROR|SHADER ERROR/.test(line))
       errors.push(line);
+    if (/^(Landscape |Hero pack )/.test(line)) landscapes.push(line);
     if (!line.includes("PROFILE ")) return;
     evidence.push(line);
     console.log(line);
@@ -49,6 +87,22 @@ try {
     timeout: 120000,
   });
   await Promise.all(shots.values());
+  timing = await page.evaluate(() => ({
+    // Durations include cache lookup and network, not Godot resource parsing.
+    downloads: performance
+      .getEntriesByType("resource")
+      .filter((r) => /\.(zip|pck|wasm)$/.test(r.name))
+      .map((r) => ({
+        file: new URL(r.name).pathname,
+        start_ms: Math.round(r.startTime),
+        end_ms: Math.round(r.responseEnd),
+        transfer_bytes: r.transferSize,
+        decoded_bytes: r.decodedBodySize,
+      })),
+    // Pairs of page-relative start time and duration in milliseconds.
+    long_tasks_ms: window.expeditionStalls,
+    shader_waits_ms: window.shaderWaits,
+  }));
   if (!finish.text().includes("finished") || shots.size !== 4)
     errors.push("Expected four complete benchmark windows");
   if (errors.length) throw Error(errors.join("\n"));
@@ -56,6 +110,10 @@ try {
   await browser.close();
   await writeFile(
     join(dir, "report.json"),
-    JSON.stringify({ evidence, errors, shots: [...shots.keys()] }, null, 2),
+    JSON.stringify(
+      { evidence, landscapes, timing, errors, shots: [...shots.keys()] },
+      null,
+      2,
+    ),
   );
 }

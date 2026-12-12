@@ -4,6 +4,21 @@ extends RefCounted
 const N := 93
 
 
+class Patch:
+	var center: Vector2
+	var half: Vector2
+	var trail: bool
+	var building: bool
+	var refuge: bool
+
+	func _init(room: Dictionary) -> void:
+		center = room.rect.get_center()
+		half = room.rect.size / 2
+		trail = room.trail
+		building = room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]
+		refuge = room.key == "refuge"
+
+
 # Match the diagonal of each pair of terrain triangles. Beyond the central
 # metre grid, two longer intervals extend the hills to the horizon.
 static func _cell(distance: float, inner := 44.) -> float:
@@ -58,14 +73,17 @@ static func build(
 	)
 	# Cull whole rows before rasterising the many small, angled trail segments.
 	# Upland silhouettes extend 25 m beyond the walkable bank.
+	var patches: Array[Patch] = []
+	var deck := id in ["alden", "brin", "oren", "rook", "sol", "vara"]
+	var extent := Vector2(6.1, 3.8) if id == "alden" else Vector2(3.12, 3.12)
 	for room in chapter.rooms:
 		room.trail = room.key.get_slice("_", 0) in ["trail", "cut", "landing"]
+		patches.append(Patch.new(room))
 	for j in 155:
 		var z := _outer(j - 77, 75)
-		var nearby: Array = []
-		for room in chapter.rooms:
-			var rect: Rect2 = room.rect
-			if absf(rect.get_center().y - focus.y - z) <= rect.size.y * .5 + 25.:
+		var nearby: Array[Patch] = []
+		for room in patches:
+			if absf(room.center.y - focus.y - z) <= room.half.y + 25.:
 				nearby.append(room)
 		for i in N:
 			var p := focus + Vector2(_outer(i - 46), z)
@@ -75,9 +93,14 @@ static func build(
 			var path := 100.0
 			var wave := sin(p.x * 0.59) * cos(p.y * 0.54)
 			for room in nearby:
-				var rect: Rect2 = room.rect
-				var offset := (p - rect.get_center()).abs()
-				var edges := offset - rect.size / 2
+				var offset := (p - room.center).abs()
+				var edges := offset - room.half
+				var distance := maxf(edges.x, edges.y)
+				bank = minf(bank, distance)
+				# Beyond seven metres only the distant bank affects the mesh.
+				# Even the widest building clearance ends at 6.5 metres.
+				if distance > 7.:
+					continue
 				if water and edges.x < 5. and edges.y < 5.:
 					# The navigation floor is a union of boxes. A smooth minimum
 					# of Euclidean corner distances closes their sawtooth notches.
@@ -85,25 +108,22 @@ static func build(
 					var lap := maxf(0., 1.84 - absf(margin - gap))
 					margin = minf(margin, gap) - lap * lap / 7.36
 				if room.trail:
-					bank = minf(bank, maxf(edges.x, edges.y))
 					path = minf(path, offset.length() * .68)
 					continue
-				if room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]:
+				if room.building:
 					built = built or maxf(edges.x, edges.y) < 1.07
-				elif rect.size.x == rect.size.y:
-					var extent := Vector2(6.1, 3.8) if id == "alden" else Vector2(3.12, 3.12)
+				elif room.half.x == room.half.y:
 					built = built or (offset.x <= extent.x and offset.y <= extent.y)
-					if room.key == "refuge":
+					if room.refuge:
 						built = (
-							built or (p - rect.get_center() - Vector2(-5, 2)).length_squared() < 2.2
+							built or (p - room.center - Vector2(-5, 2)).length_squared() < 2.2
 						)
-				elif id in ["alden", "brin", "oren", "rook", "sol", "vara"]:
+				elif deck:
 					# Decks and masonry sit on the route. Keep verge plants off the walking surface.
 					built = built or maxf(edges.x, edges.y) < 0.49
-				bank = minf(bank, maxf(edges.x, edges.y))
-				if rect.size.x == rect.size.y:
+				if room.half.x == room.half.y:
 					path = minf(path, offset.length() * 0.72)
-				elif rect.size.x > rect.size.y:
+				elif room.half.x > room.half.y:
 					path = minf(path, maxf(edges.x, offset.y))
 				else:
 					path = minf(path, maxf(edges.y, offset.x))

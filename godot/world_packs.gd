@@ -14,6 +14,9 @@ var started := 0
 var game
 var heroes := preload("res://hero_packs.gd").new()
 var assembling := {}
+var party_total := 0
+var loading_land := false
+var land_failed := false
 var roads: Array = []
 
 
@@ -29,9 +32,10 @@ func _ready() -> void:
 	message = Label.new()
 	bar = ProgressBar.new()
 	retry = Button.new()
-	layer = 80
+	layer = 120  # Keep party controls and arrival overlays behind the retry button.
 	add_child(request)
 	request.timeout = 35
+	request.download_chunk_size = 512 * 1024
 	request.request_completed.connect(_downloaded)
 	var shade := ColorRect.new()
 	shade.color = Color("07111bf6")
@@ -83,12 +87,9 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 
 
 func _retry() -> void:
-	if assembling.is_empty():
-		_download()
-	else:
-		var frame := pending
-		assembling.clear()
-		_resume(frame)
+	assembling.clear()
+	land_failed = false
+	_resume(pending)
 
 
 func _assemble(id: String) -> void:
@@ -99,13 +100,27 @@ func _assemble(id: String) -> void:
 func _joined(id: String, success: bool) -> void:
 	if not assembling.has(id):
 		return
-	if not success:
-		message.text = "Could not load the company."
-		retry.show()
+	if success:
+		assembling.erase(id)
+	else:
+		assembling[id] = false
+	_check_ready()
+
+
+# Wait for all callbacks before retry, including any siblings of a failed request.
+func _check_ready() -> void:
+	if loading_land:
 		return
-	assembling.erase(id)
-	bar.value += 1
-	if assembling.is_empty():
+	if true in assembling.values():
+		message.text = "Gathering the company…"
+		bar.max_value = party_total
+		bar.value = party_total - assembling.size()
+	elif land_failed or not assembling.is_empty():
+		message.text = (
+			"The landscape could not be loaded." if land_failed else "Could not load the company."
+		)
+		retry.show()
+	else:
 		_resume(pending)
 
 
@@ -161,26 +176,28 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		for row in data.get("roster", []):
 			if row.has("locker"):
 				_assemble(row.id)
-		if not assembling.is_empty():
-			pending = data
-			game.link.set_process(false)
-			retry.hide()
-			message.text = "Gathering the company…"
-			bar.max_value = assembling.size()
-			bar.value = 0
-			show()
-			return true
-	if not index.has(key) or FileAccess.file_exists("res://homelands/" + key + ".scn"):
+	# Rig and landscape archives have independent hashes. Start both before
+	# yielding, then release the authoritative snapshot exactly once.
+	var needs_land := index.has(key) and not FileAccess.file_exists("res://homelands/" + key + ".scn")
+	if needs_land:
+		started = Time.get_ticks_msec()
+		if _mount():
+			print("Landscape ", key, " cache ", Time.get_ticks_msec() - started, " ms")
+			needs_land = false
+			if key == "frontier" and assembling.is_empty():
+				return waiting(data, world)
+	if not needs_land and assembling.is_empty():
 		return false
-	started = Time.get_ticks_msec()
-	if _mount():
-		print("Landscape ", key, " cache ", Time.get_ticks_msec() - started, " ms")
-		return waiting(data, world) if key == "frontier" else false
-	# Don't send additional movement or discard an event while awaiting a pack.
 	pending = data
 	game.link.set_process(false)
+	party_total = assembling.size()
+	retry.hide()
 	show()
-	_download()
+	if needs_land:
+		loading_land = true
+		_download()
+	else:
+		_check_ready()
 	return true
 
 
@@ -198,7 +215,6 @@ func _mount() -> bool:
 
 
 func _download() -> void:
-	retry.hide()
 	started = Time.get_ticks_msec()
 	bar.value = 0
 	bar.max_value = index[key].bytes
@@ -250,9 +266,11 @@ func _downloaded(
 		_failed()
 		return
 	print("Landscape ", key, " download ", Time.get_ticks_msec() - started, " ms")
-	_resume(pending)
+	loading_land = false
+	_check_ready()
 
 
 func _failed() -> void:
-	message.text = "The landscape could not be loaded."
-	retry.show()
+	loading_land = false
+	land_failed = true
+	_check_ready()
