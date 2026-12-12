@@ -89,6 +89,9 @@ func TestHeritageHouses(t *testing.T) {
 				}
 			}
 			reload()
+			if !localCard(t, f.frame(false)).Technique.Learned {
+				t.Fatal("restored house failed to teach regional technique")
+			}
 			if !f.heritageState(d).Complete || f.count(h.Reward) != start+2 || f.Gold != cash+8 {
 				t.Fatal("reward", f.heritageState(d), f.Progress.Message)
 			}

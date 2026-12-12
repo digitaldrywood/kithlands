@@ -49,13 +49,14 @@ type fieldItem struct {
 	Level       int    `json:"level"`
 }
 type fieldRecipe struct {
-	Provision    bool         `json:"provision,omitempty"`
-	Full         bool         `json:"full,omitempty"`
-	Trophy       string       `json:"trophy,omitempty"`
-	Hunting      bool         `json:"hunting,omitempty"`
-	Quarry       string       `json:"quarry,omitempty"`
-	Project      *projectCard `json:"project,omitempty"`
-	Lot          *guildLot    `json:"lot,omitempty"`
+	Technique    *techniqueView `json:"technique,omitempty"`
+	Provision    bool           `json:"provision,omitempty"`
+	Full         bool           `json:"full,omitempty"`
+	Trophy       string         `json:"trophy,omitempty"`
+	Hunting      bool           `json:"hunting,omitempty"`
+	Quarry       string         `json:"quarry,omitempty"`
+	Project      *projectCard   `json:"project,omitempty"`
+	Lot          *guildLot      `json:"lot,omitempty"`
 	fittedOutput *fieldItem
 	lesson       *hollowLesson
 	Description  string         `json:"description,omitempty"`
@@ -229,6 +230,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	if err := f.readNursery(dir); err != nil {
+		return err
+	}
+	if err := f.checkTechniques(); err != nil {
 		return err
 	}
 	if err := f.checkExchange(); err != nil {
@@ -481,7 +485,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		v.Recipes = append(v.Recipes, r)
 	}
-	f.guideWorkshop(v)
+	f.guideWorkshop(v, station)
 	v.Services = f.serviceRoutes()
 	f.prioritizeHunts(v)
 	for key, due := range f.Buffs {
@@ -615,6 +619,10 @@ func (f *fieldSession) commerce(command string) {
 	case "finish":
 		f.finishProject(command, facility)
 	case "make":
+		if strings.HasPrefix(id, "local_") {
+			f.makeTechnique(id, facility)
+			return
+		}
 		for _, r := range f.economy.Recipes {
 			if r.ID == id {
 				if !f.canMake(r, station) {

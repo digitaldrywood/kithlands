@@ -29,6 +29,9 @@ func (f *fieldSession) recipeGuide() error {
 	for _, r := range e.Recipes {
 		requirements = append(requirements, r.Needs)
 	}
+	for _, d := range f.storyDefs {
+		requirements = append(requirements, d.localBill())
+	}
 	for _, g := range e.Workshops {
 		for _, p := range slices.Concat(g.Parts, g.Finishes) {
 			requirements = append(requirements, p.Needs)

@@ -1,5 +1,7 @@
 package main
 
+import "slices"
+
 // Routes identify existing services. They never waive proximity, combat,
 // affordability or station checks when the corresponding command is sent.
 type workshopGuide struct {
@@ -11,7 +13,7 @@ type workshopGuide struct {
 	Prices   map[string]int `json:"prices"`
 }
 
-func (f *fieldSession) guideWorkshop(v *fieldFrame) {
+func (f *fieldSession) guideWorkshop(v *fieldFrame, station fieldSite) {
 	d := f.heritageStory()
 	if d.ID == "" {
 		return
@@ -48,4 +50,13 @@ func (f *fieldSession) guideWorkshop(v *fieldFrame) {
 		copy(v.Recipes[1:first+1], v.Recipes[:first])
 		v.Recipes[0] = card
 	}
+	// Leave the starter recipe first so a fresh company can always buy its bill.
+	r := f.localRecipe(d)
+	r.CanMake = !v.Combat && r.Technique.Learned && station.ID == g.Bench && f.canMake(r, station.Kind)
+	for id := range r.Needs {
+		if price, ok := f.ask(market, id); ok {
+			g.Prices[id] = price
+		}
+	}
+	v.Recipes = slices.Insert(v.Recipes, min(1, len(v.Recipes)), r)
 }

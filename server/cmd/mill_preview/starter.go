@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Technique                 regionalTechnique
 	Habitat                   *storyHabitat
 	Project                   *townProject `json:"-"`
 	Wayside                   *wayside     `json:"-"`

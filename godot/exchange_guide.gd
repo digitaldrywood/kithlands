@@ -160,7 +160,19 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
-	if e.get("description"):
+	if e.has("technique"):
+		bag.lore.add_theme_font_size_override("normal_font_size", 17)
+		var art: Dictionary = e.technique
+		var benefit := "[color=#9edebe]%s[/color]" % art.benefit
+		if not art.learned:
+			var house: Dictionary = bag.state.legacy
+			lines.append("[color=#f3ce87]Restore %s to learn this technique.[/color]" % house.name)
+			lines.append(benefit + "\n" + e.description)
+			lines.append(e.ingredients + "\n" + art.source)
+			bag._action("use:" + house.read, "Visit heritage site", not bag.state.combat)
+			return
+		lines.append(benefit + "\n" + e.description)
+	elif e.get("description"):
 		lines.append(e.description)
 	if e.get("quarry"):
 		var rewards := PackedStringArray()
@@ -193,6 +205,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			)
 		)
 	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
+	if e.has("technique"):
+		lines.append(e.technique.source)
 	var trained := false
 	for profession in bag._array("professions"):
 		if profession.name == e.profession:
@@ -402,6 +416,9 @@ static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func caption(e: Dictionary, category: int) -> String:
+	if e.has("technique"):
+		var status := "Learned" if e.technique.learned else "To learn"
+		return "Local   ·   %s   ·   %s" % [e.profession, status]
 	if category == 6:
 		return e.caption
 	if category == 5:

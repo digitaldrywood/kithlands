@@ -99,9 +99,21 @@ func (f *fieldSession) checkExchange() error {
 	}
 	// Propagate the cheapest retail price through intermediate goods. This also
 	// caps gear crafted with a mixture of discounted cross-region purchases.
-	for pass := 0; pass < len(f.economy.Recipes); pass++ {
+	catalogue := slices.Clone(f.economy.Recipes)
+	byproducts := map[string]string{}
+	for _, p := range f.economy.Projects {
+		if p.Trigger != "" {
+			byproducts[p.Trigger] = p.Grant
+		}
+	}
+	for _, d := range f.storyDefs {
+		id := "local_" + d.ID
+		catalogue = append(catalogue, fieldRecipe{ID: id, Output: d.Technique.Output, Needs: d.localBill()})
+		byproducts[id] = d.Technique.Bonus
+	}
+	for pass := 0; pass < len(catalogue); pass++ {
 		changed := false
-		for _, r := range f.economy.Recipes {
+		for _, r := range catalogue {
 			if f.material(r.Output).ID == "" {
 				continue
 			}
@@ -111,8 +123,8 @@ func (f *fieldSession) checkExchange() error {
 			}
 			// Price the inputs net of every saleable byproduct, including
 			// perks a fresh company has not earned yet.
-			if p := f.economy.Projects[r.Profession]; p.Trigger == r.ID {
-				m := f.material(p.Grant)
+			if bonus := byproducts[r.ID]; bonus != "" {
+				m := f.material(bonus)
 				rebate := m.Value
 				for _, market := range x.Markets {
 					rebate = max(rebate, market.bid(m))

@@ -111,7 +111,7 @@ func (f *fieldSession) heritageState(d storyDef) *heritageView {
 	}
 	if f.Marks[v.Read] > 0 {
 		v.Complete = true
-		v.Hint = h.Finish
+		v.Hint = h.Finish + " Learned " + d.Technique.Name + " at " + d.Workshop.Bench + "."
 	}
 	return v
 }
@@ -169,7 +169,7 @@ func (f *fieldSession) restoreHouse(site fieldSite) {
 		f.questItem(v.Read, 1)
 		f.give(h.Reward, 2)
 		f.Gold += 8
-		f.Progress.Message = fmt.Sprintf("%s restored  •  +2 %s  •  +8 gold", h.Name, f.material(h.Reward).Name)
+		f.Progress.Message = fmt.Sprintf("Learned %s • Crafting → Here • +2 %s • +8 gold", d.Technique.Name, f.material(h.Reward).Name)
 		f.events = append(f.events, fieldEvent{Kind: "gather", Target: site.ID, Actor: strconv.Itoa(f.Leader)})
 	}
 }
