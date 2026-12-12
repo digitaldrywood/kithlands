@@ -39,6 +39,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
 		return nil, err
 	}
+	if err = f.checkLinks(); err != nil {
+		return nil, err
+	}
 	if err = f.checkTactics(); err != nil {
 		return nil, err
 	}
@@ -468,6 +471,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	frame.Focus = f.focusReadout()
 	for i, skill := range frame.Skills {
 		frame.Skills[i] = f.readiness(f.ability(skill))
+		f.linkHint(&frame.Skills[i])
 	}
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	for _, site := range f.world.Sites {

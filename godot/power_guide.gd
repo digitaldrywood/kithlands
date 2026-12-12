@@ -31,6 +31,8 @@ static func status(s: Dictionary) -> String:
 static func detail(s: Dictionary, info: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]" + source(s, info) + "[/color]")
 	lines.append(s.description)
+	if s.get("link"):
+		lines.append("[color=#83ebd5]" + s.link + "[/color]")
 	var data := "%d mana   ·   %.1fs cooldown" % [s.cost, s.cooldown]
 	if s.duration > 0:
 		data += "   ·   %.1fs cast" % s.duration
@@ -148,3 +150,11 @@ static func _mentoring(e: Dictionary, lines: PackedStringArray, progress: bool) 
 	elif m.sharing:
 		hint = "Reserves earn %d%% of a mentor’s excess XP up to Lv %d." % [m.percent, m.ceiling]
 	lines.append("[color=#a5e3b4]" + hint + "[/color]")
+
+
+static func link_badge(hud, r: Rect2, label: String) -> void:
+	var light := Color("83ebd5")
+	hud.sheet.draw_rect(r.grow(1), light, false, 2.0)
+	var callout := Rect2(r.position.x - 3, r.position.y - 26, r.size.x + 6, 23)
+	hud._box(callout, light)
+	hud._text(callout, label, 13, light)

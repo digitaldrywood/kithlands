@@ -8,6 +8,11 @@
   },
   "spawn":{"x":-5,"z":0},
   "signature_level":4,
+  "links":[
+    {"start":"guard","finish":"mend","level":4,"name":"Haven","window":5,"effect":"mana","amount":7,"detail":"restore 7 mana to each living ally"},
+    {"start":"interrupt","finish":"spark","level":5,"name":"Fracture","window":4,"effect":"damage","amount":12,"detail":"deal 12 extra base damage"},
+    {"start":"spark","finish":"slash","level":7,"name":"Aegis","window":4,"effect":"ward","amount":1,"detail":"add one second of party shielding"}
+  ],
   "tactics":{
     "Tank":[
       {"label":"Manual","detail":"Use the action bar to activate skills."},

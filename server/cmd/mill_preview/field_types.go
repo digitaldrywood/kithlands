@@ -57,6 +57,9 @@ type foeSpec struct {
 }
 
 type fieldSkill struct {
+	Link               string  `json:"link,omitempty"`
+	LinkName           string  `json:"link_name,omitempty"`
+	LinkTime           float64 `json:"link_time,omitempty"`
 	Basic              bool    `json:"basic"`
 	Learned            bool    `json:"learned"`
 	AOE                bool    `json:"aoe"`
@@ -84,6 +87,7 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Links          []partyLink
 	Tactics        map[string][]tacticPlan
 	SignatureLevel int                   `json:"signature_level"`
 	BasicSkills    map[string]fieldSkill `json:"basic_skills"`

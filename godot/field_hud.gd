@@ -807,6 +807,10 @@ func _hotbar() -> void:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
 		var caption := Rect2(r.position.x - 3, r.end.y + 5, r.size.x + 6, 23)
 		var tag := GUIDE.tag(s, info)
+		var window := float(s.get("link_time", 0.0)) - age
+		if window > 0:
+			GUIDE.link_badge(self, r, s.link_name)
+			tag = "%.1fs" % window
 		if glow > 0 and i in gains:
 			sheet.draw_rect(r.grow(1), GOLD, false, 2 + sin(glow * 10))
 		if tag:

@@ -130,6 +130,10 @@ func (f *fieldSession) finishCast() {
 	f.resolveCast(id, target)
 }
 func (f *fieldSession) resolveCast(id string, target *foeState) {
+	before := 0
+	if target != nil {
+		before = target.HP
+	}
 	level := f.heroLevel(f.Lineup[tank])
 	switch id {
 	case "guard":
@@ -170,9 +174,13 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 			f.hit(target, tank, f.power()+8, id)
 		}
 	}
+	f.resolveLinks(id, target, before)
 }
 
 func (f *fieldSession) recall() {
+	for _, l := range f.rules.Links {
+		delete(f.Cooldowns, "link:"+l.Start)
+	}
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.Chasing {
@@ -221,8 +229,11 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		return
 	}
 	e.Chasing = true
-	power, _, _ := f.bonus(actor)
-	amount = min(e.HP, f.attackImpact(e, actor, amount+power, kind))
+	if kind != "link" {
+		power, _, _ := f.bonus(actor)
+		amount = f.attackImpact(e, actor, amount+power, kind)
+	}
+	amount = min(e.HP, amount)
 	e.HP -= amount
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind})
 	if e.HP > 0 {
