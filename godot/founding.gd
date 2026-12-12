@@ -665,7 +665,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
 		display,
-		Vector2(x, 730 if portrait else 122),
+		Vector2(x, 730 if portrait else 108),
 		"Choose a class",
 		HORIZONTAL_ALIGNMENT_CENTER,
 		800 if portrait else 338,
@@ -703,7 +703,9 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		)
 		if not portrait and i == path:
 			_diamond(box.end - Vector2(24, 41), 7, GOLD)
-	var y := 859 if portrait else 458
+	var guide := "%s   ·   %s" % [c.difficulty, c.playstyle]
+	_text(guide, x, 859 if portrait else 135, 411 if portrait else 338, 16, DIM)
+	var y := 888 if portrait else 458
 	var w := 411 if portrait else 338
 	var first: Dictionary = c.lesson
 	_text(

@@ -375,16 +375,16 @@ Create a polished zero-state experience for completely new players.
 
 Support:
 
-- [ ] New game
-- [ ] Character creation
-- [ ] Race selection
-- [ ] Class selection
-- [ ] Character naming
-- [ ] Appearance customization
-- [ ] Rotatable, zoomable 3D character preview
-- [ ] Class-specific equipment previews
-- [ ] Racial trait explanations
-- [ ] Class difficulty and playstyle descriptions
+- [x] New game
+- [x] Character creation
+- [x] Race selection
+- [x] Class selection
+- [x] Character naming
+- [x] Appearance customization
+- [x] Rotatable, zoomable 3D character preview
+- [x] Class-specific equipment previews
+- [x] Racial trait explanations
+- [x] Class difficulty and playstyle descriptions
 - [ ] Character management
 - [ ] Multiple characters
 - [ ] Save and continue

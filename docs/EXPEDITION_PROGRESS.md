@@ -82,3 +82,7 @@ Run the Metal command above, then run the web profile and point `node client/e2e
 The integrated `GOFLAGS=-timeout=25m make validate-data balance-sim test` passed on the habitat changes, including 455.950 seconds for mill_preview in `habitat-merged-1797093271.log`. The previous 27 creation journeys and 437-encounter campaign used separate disposable profiles. Recheck after equipment work. The later verbose Metal rerun at `ashrelease-1797093616989.log` completed both regions without reproducing the exit leak.
 
 The twelve field Foley sources were auditioned. The first shell cue had a rising whistle. The revised sample breaks up the timing into two clicks and irregular escaping bubbles. The equipment creak has less pitched resonance. The headless mixer verified per-cast suppression, interruptions, second pulses and voice cleanup. A source audition does not establish final mix balance.
+
+### Choosing a class
+
+On codex/old-mill-3d the shared class records now describe the learning curve and one playstyle cue. The Go founder response supplies them for every available combination. Chrome previews in client/tmp/guides-1797094033319-*.png covered all 27 choices, level, starter kit and class restrictions. After shortening the Stonebreaker and Dusk Knight text, clarity-179709*.png shows both labels fit at 1280×720. This checks the selection screen separately from completing each campaign. Focused tests from server/cmd/mill_preview passed with `go test . -run 'TestFounder|TestClass' -count=1`.

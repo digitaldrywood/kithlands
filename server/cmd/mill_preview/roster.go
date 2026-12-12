@@ -10,6 +10,7 @@ import (
 )
 
 type fieldHero struct {
+	ClassGuide
 	VisitOpen    bool            `json:"visit_open,omitempty"`
 	Locker       *personalLocker `json:"locker,omitempty"`
 	StarterArmor string          `json:"starter_armor"`

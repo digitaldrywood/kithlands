@@ -15,7 +15,14 @@ type firstLesson struct {
 	Party       int    `json:"party"`
 }
 
+// ClassGuide describes learning effort independently of campaign difficulty.
+type ClassGuide struct {
+	Difficulty string `json:"difficulty"`
+	Playstyle  string `json:"playstyle"`
+}
+
 type classCard struct {
+	ClassGuide
 	Lesson       *firstLesson `json:"lesson,omitempty"`
 	StarterArmor string       `json:"starter_armor"`
 	StarterProp  string       `json:"starter_prop"`
@@ -43,6 +50,7 @@ func (f *fieldSession) specialize(h fieldHero, path string) fieldHero {
 			h.StarterProp = t.StarterProp
 			h.ArmorType = t.ArmorType
 			h.Description = t.Description
+			h.ClassGuide = t.ClassGuide
 			h.ClassID, h.Class, h.Title, h.Role, h.Trait, h.Signature = path, t.Class, t.Title, t.Role, t.Trait, t.Signature
 			return h
 		}
@@ -55,6 +63,9 @@ func (f *fieldSession) initClasses() error {
 	for i, h := range f.heroes {
 		if h.StarterProp == "" || len(h.Paths) < 2 || len(h.Paths) >= len(f.heroes) || h.Paths[0] != h.Trait || known[h.Trait] {
 			return fmt.Errorf("invalid classes for %s", h.ID)
+		}
+		if strings.TrimSpace(h.Playstyle) == "" || strings.TrimSpace(h.Difficulty) == "" {
+			return fmt.Errorf("missing class introduction for %s", h.ID)
 		}
 		known[h.Trait] = true
 		if h.StarterArmor == "" {
@@ -69,7 +80,11 @@ func (f *fieldSession) initClasses() error {
 			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
 				return fmt.Errorf("invalid class %q for %s", path, h.ID)
 			}
-			h.Classes = append(h.Classes, classCard{StarterArmor: t.StarterArmor, StarterProp: t.StarterProp, ArmorType: t.ArmorType, ID: path, Title: t.Title, Signature: t.Signature, Role: t.Role, Description: t.Description})
+			h.Classes = append(h.Classes, classCard{
+				ClassGuide:   t.ClassGuide,
+				StarterArmor: t.StarterArmor, StarterProp: t.StarterProp, ArmorType: t.ArmorType,
+				ID: path, Title: t.Title, Signature: t.Signature, Role: t.Role, Description: t.Description,
+			})
 		}
 		f.heroes[i] = h
 	}

@@ -38,7 +38,16 @@ func TestFounderHTTP(t *testing.T) {
 	if len(v.World) == 0 || len(v.Roster) != 9 || v.CanSwap || v.Level != 1 || v.CanTrackEnemies || v.Trackable == nil || v.Party == nil || v.Skills == nil {
 		t.Fatal("incomplete creation frame")
 	}
+	guides := make(map[string]ClassGuide)
 	for _, h := range v.Roster {
+		guides[h.Trait] = h.ClassGuide
+	}
+	for _, h := range v.Roster {
+		for _, c := range h.Classes {
+			if c.Difficulty == "" || c.Playstyle == "" || c.ClassGuide != guides[c.ID] {
+				t.Fatalf("wrong guidance for %s / %s: %+v", h.ID, c.ID, c.ClassGuide)
+			}
+		}
 		if h.Active || h.Available || len(h.Classes) == 0 {
 			t.Fatal(h.ID)
 		}
