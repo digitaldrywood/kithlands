@@ -55,6 +55,9 @@ func (f *fieldSession) wearer(g fieldItem) string {
 
 func (f *fieldSession) requirement(g fieldItem) string {
 	id := f.wearer(g)
+	if g.PackID != "" && g.PackID != id {
+		return "Packed for " + f.hero(g.PackID).Name + ". Return it to the company first."
+	}
 	if id == "" {
 		return "Recruit a " + g.Role + " first."
 	}
@@ -98,6 +101,9 @@ func (f *fieldSession) restoreArmor() error {
 	rules := f.economy.Artifice
 	for i := range f.Equipment {
 		g := &f.Equipment[i]
+		if g.PackID != "" && (g.Equipped || g.OwnerID != "" || f.hero(g.PackID).ID == "") {
+			return fmt.Errorf("invalid pack for %s", g.ID)
+		}
 		if g.Upgrade < 0 || g.Upgrade > len(rules.Upgrades) || g.Mana < 0 || !knownTreatment(rules.Socket, g.Gem) || !knownTreatment(rules.Enchant, g.Enchant) {
 			return fmt.Errorf("invalid enhancement for %s", g.ID)
 		}
@@ -160,6 +166,9 @@ func (f *fieldSession) fitted(item fieldItem) fieldItem {
 		return item
 	}
 	id := item.OwnerID
+	if id == "" && item.PackID != "" && f.hero(item.PackID).Role == item.Role {
+		id = item.PackID
+	}
 	if id == "" {
 		id = f.wearer(item)
 	}

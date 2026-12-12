@@ -36,7 +36,7 @@ const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
 	"party": ["Heroes", "Powers", "Talents"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
-	"bag": ["All", "Gear", "Goods", "Worn"],
+	"bag": ["All", "Gear", "Goods", "Worn", "Packs"],
 	"craft": ["Recipes", "At station", "Professions"],
 	"garden": ["Seeds", "Crops"],
 	"shop": ["Buy", "Sell", "Surplus"],
@@ -76,3 +76,22 @@ func _label(l: Label, pt: int, tint: Color) -> void:
 	l.add_theme_color_override("font_color", tint)
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _carry_status(e: Dictionary) -> String:
+	if e.has("pack_id"):
+		return "%s’s pack    ·    %s" % [e.owner_name, str(e.slot).capitalize()]
+	if e.slot:
+		return (
+			"%s    ·    %s    ·    %s"
+			% [
+				str(e.rarity).capitalize(),
+				e.role,
+				(
+					"Worn"
+					if e.equipped
+					else "Reserved" if e.get("owner_id") else str(e.slot).capitalize()
+				)
+			]
+		)
+	return "Quantity  %d    ·    %d gold each" % [e.quantity, e.value]

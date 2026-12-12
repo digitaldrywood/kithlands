@@ -8,7 +8,7 @@ import (
 
 // A retained loadout or player investment always requires an individual sale.
 func (g fieldItem) protected() bool {
-	return g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
+	return g.PackID != "" || g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
 }
 
 // Never offer equipped gear, legendary or artifact finds, or the strongest

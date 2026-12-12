@@ -373,12 +373,12 @@ func _include(record: Dictionary) -> bool:
 			match category:
 				1, 2:
 					return (record.slot != "") == (category == 1)
-				3:
-					return record.equipped
+				3, 4:
+					return record.equipped if category == 3 else record.has("pack_id")
 		"shop":
 			if category != 0:
 				return (
-					not record.get("owner_id")
+					not record.get("owner_id") and not record.get("pack_id")
 					and not record.equipped
 					and (category == 1 or record.id in _array("surplus"))
 				)
@@ -647,20 +647,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
-	if e.slot:
-		return (
-			"%s    ·    %s    ·    %s"
-			% [
-				str(e.rarity).capitalize(),
-				e.role,
-				(
-					"Worn"
-					if e.equipped
-					else "Reserved" if e.get("owner_id") else str(e.slot).capitalize()
-				)
-			]
-		)
-	return "Quantity  %d    ·    %d gold each" % [e.quantity, e.value]
+	return _carry_status(e)
 
 
 func _hint(e: Dictionary) -> String:

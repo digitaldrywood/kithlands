@@ -15,6 +15,7 @@ type fieldItem struct {
 	Form string `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
+	PackID      string `json:"pack_id,omitempty"`
 	OwnerID     string `json:"owner_id,omitempty"`
 	SetName     string `json:"set_name,omitempty"`
 	Upgrade     int    `json:"upgrade,omitempty"`
@@ -451,12 +452,14 @@ func (f *fieldSession) commerce(command string) {
 			return
 		}
 		for i, g := range f.Equipment {
-			if g.ID == id && !g.Equipped && g.OwnerID == "" {
+			if g.ID == id && !g.Equipped && g.OwnerID == "" && g.PackID == "" {
 				f.Equipment = slices.Delete(f.Equipment, i, i+1)
 				f.sold(g)
 				return
 			}
 		}
+	case "pack", "unpack":
+		f.packGear(kind, id)
 	case "equip":
 		for i, m := range f.Equipment {
 			if m.ID != id {
@@ -479,8 +482,10 @@ func (f *fieldSession) commerce(command string) {
 				if g.OwnerID == owner && g.Slot == m.Slot {
 					f.Equipment[j].Equipped = false
 					f.Equipment[j].OwnerID = ""
+					f.Equipment[j].PackID = m.PackID
 				}
 			}
+			f.Equipment[i].PackID = ""
 			f.Equipment[i].OwnerID = owner
 			f.Equipment[i].Equipped = true
 			f.tradeEvent("equip")

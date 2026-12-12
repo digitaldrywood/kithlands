@@ -4,10 +4,19 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-- Save selection and customization, interchangeable gear and item progression.
-- Next checks include browser and native reloads, all class combinations, save migration and equipment interaction.
+- Personal gear reserves, wilderness expansion, armor and terrain materials.
+- Next checks include pack transfers, native and browser lighting parity, gear clipping and new journeys.
 
 ## Verification ledger
+
+- Personal packs protect spare gear from sale and salvage. Confirmed the actual Satchel → Packs filter after stowing a Pine Hunter bow in Chrome with a prepared save, `client/tmp/packhouse-1797044376109/stash2-1797044446419-{grip,unequip,stored,pack}.png`. TestPersonalPacks covers reserve swap, release, server reload and transfer. Materials remain shared. Full `cd server && go test ./...` passed.
+- 707e0ac tiered harnesses, clasps, seven cloak cuts. 163 builds verified with `godot --headless --path godot --script "$PWD/scripts/field_gear_test.gd"`. Inspected native and Chrome `client/tmp/weave-1797044367672-grid-1797044428287.jpg` after correcting shader differences. Some animation combinations untested.
+
+- aded000 brought six civilian occupations and three ambient species. Inspected Metal and browser builds in `client/tmp/civic/grid-1797044152155.jpg` and `grid-1797044250617.jpg`. Some camera angles obscure residents. Browser check preceded final wildlife shader adjustment.
+- cb8b9a5 added two heritage looks per ancestry and portrait captures for HUD and save cards. Native `art/check_portraits.gd` produced 18 inspected renders. Chrome proof in `client/tmp/hearth-1797044182023/pcheck-1797044201606-{portrait,world,equipment,shelf}.png`. TestIndependentCompanies and TestFounderHTTP verified saved features after server restart. Session portraits use GPU readback once per unique look.
+- 4ba6098 added the return expedition with three challenge tiers, tactical boss fights, and individual XP from levels 11–15. The first ten levels are shared. TestReturnVoyage, TestTideTactics, TestVeteranRanks, TestFieldCurveMigration, make test, make validate-data and make balance-sim passed. Native saved fight resumed and completed in `client/tmp/atelier-1797042248734/resume-1797044007-clear.png`, Chrome `tideweb-1797043946-{levels,journal,embark,map}.png`. 1,707 simulated seconds include repeating the route across three tiers. A multi-hour human playthrough has not been verified.
+- 46e145c extended all nine origins to ten steps with branching dialogue and heirlooms. Go tested all origins, Alden inspected natively in `client/tmp/atelier-1797042248734/chronicle-1797043237-alden-{pledge,answer,battle-2,company}.png`. 42d9f34 faces, blinks and hands reviewed in `client/tmp/faces/grid-1797043319207.jpg`. Faces remain stylized.
+- 7bf3835 class-specific hand equipment checked with TestClassRegalia, TestEveryCareerCanFillEverySlot, TestEquipmentOwnership and 108 Metal fittings in `client/tmp/discipline-1797043562180/all/`. fc66ec8 guide and quest pins. Chrome Pine Hunter proof in `client/tmp/round-1797043729912/hunter-1797043769384-{field,kit,manual,journal}.png`.
 
 - Added Amber Court, linked to Old Tor through two quests. Three seed-dependent garden wings, linked light puzzle, chamber, Vesper and return. Verified 24 TestCourtFight runs, full Go suite, map and battle in Chrome with prepared saves `client/tmp/lantern-1797043244605-{entrance,switch,map,battle}.png`. The previous map leaked adjacent vault outlines and was fixed. Repeated visits in combat initially caused test automation to toggle a lamp twice. Both field campaign simulations now exercise Amber Court.
 - Ten streamed regional archives. Inspected Chrome cache behavior, HTTP retry, native Mac fallback and isolated performance measurements in [world packs](EXPEDITION_WORLD_PACKS.md). Base PCK compressed 49.83 MB to 42.67 MB. Shared assets, engine and Vale remain startup costs.
@@ -28,7 +37,7 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 - [ ] Fully redesigned, polished character creation experience.
 - [ ] All nine existing races with genuinely distinct anatomy, proportions, faces and cultural identities.
-- [ ] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
+- [x] Multiple body types, faces, hairstyles, hair colors, skin tones, facial features and race-specific customization.
 - [x] Rotatable, zoomable, animated character previews.
 - [x] Actual class-appropriate clothing, armor and equipment.
 - [ ] Race-specific passive abilities and class restrictions.
@@ -183,7 +192,7 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 - [ ] Use multiple parallel sub-agents throughout the project.
 - [ ] Assign independent agents to art, animation, environments, combat, equipment, progression, interface and optimization.
-- [ ] Maintain a persistent implementation checklist covering every requirement in this goal.
+- [x] Maintain a persistent implementation checklist covering every requirement in this goal.
 - [ ] Regularly launch and actually play the game.
 - [ ] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
 - [ ] Test every race, class combination and equipment category.

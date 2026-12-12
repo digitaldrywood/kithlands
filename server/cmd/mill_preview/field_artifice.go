@@ -176,6 +176,9 @@ func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (
 }
 
 func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
+	if g.PackID != "" {
+		return 0, "Return this piece to the company first."
+	}
 	if g.Equipped || g.OwnerID != "" {
 		return 0, "Remove from the hero first."
 	}
@@ -187,6 +190,9 @@ func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
 
 func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[string]int) *GearDetails {
 	info := &GearDetails{}
+	if g.PackID != "" {
+		info.OwnerName = f.hero(g.PackID).Name
+	}
 	if g.OwnerID != "" {
 		info.OwnerName = f.hero(g.OwnerID).Name
 	}

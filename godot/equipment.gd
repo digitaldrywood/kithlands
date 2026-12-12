@@ -60,6 +60,7 @@ var description := RichTextLabel.new()
 var equip := Button.new()
 var try_on := Button.new()
 var improve := {}
+var pack := Button.new()
 var tip := Label.new()
 var item_prev := Button.new()
 var item_next := Button.new()
@@ -213,6 +214,7 @@ func _build_details() -> void:
 			15
 		)
 		improve[action] = b
+	_button(right, pack, Rect2(17, 429, 402, 44), "", _pack)
 	_label(right, tip, Rect2(20, 416, 396, 76), 15, PALE, true)
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -379,6 +381,15 @@ func _step(direction: int) -> void:
 func _preview() -> void:
 	compare = not compare
 	refresh(state)
+
+
+func _pack() -> void:
+	if inspected.is_empty():
+		return
+	compare = false
+	var carrier: String = inspected.get("pack_id", "")
+	var verb := "unpack:" + carrier if carrier else "pack:" + who
+	ordered.emit(verb + ":" + inspected.id)
 
 
 func _equip() -> void:
@@ -563,6 +574,24 @@ func _detail() -> void:
 	art.texture = HUD.RELICS.gear_icon(inspected, emblem(slot))
 	tip.add_theme_color_override("font_color", PALE)
 	art.modulate = Color.WHITE
+	pack.visible = (
+		inspected.has("pack_id")
+		or (
+			not empty
+			and not inspected.get("owner_id")
+			and not inspected.get("requirement")
+			and inspected.role == current.role
+		)
+	)
+	tip.visible = not pack.visible
+	if pack.visible:
+		var packed := inspected.has("pack_id")
+		pack.text = ("Return to company satchel" if packed else "Store in %s’s pack" % current.name)
+		pack.tooltip_text = (
+			"Make this item available to other heroes and merchants."
+			if packed
+			else "Keep this piece safe from sale and salvage, even in reserve."
+		)
 	try_on.visible = not empty
 	equip.disabled = false
 	equip.position.x = 17 if empty else 222
@@ -622,7 +651,9 @@ func _detail() -> void:
 			)
 			if item.get("mana", 0) or old.get("mana", 0):
 				lines.append("Mana/s change   " + _delta(item.get("mana", 0) - old.get("mana", 0)))
-		if item.get("owner_name"):
+		if item.has("pack_id"):
+			lines.append("In %s’s pack · Protected from sale" % item.owner_name)
+		elif item.get("owner_name"):
 			lines.append("Owner    " + item.owner_name)
 		if item.get("set_name"):
 			lines.append(
@@ -635,6 +666,10 @@ func _detail() -> void:
 		try_on.disabled = not _can_preview()
 		try_on.text = "End preview" if compare else "Try on"
 		equip.text = "Unequip" if item.equipped else "Release" if _reserve(item) else "Equip"
+		if item.has("pack_id"):
+			equip.text = "Swap" if worn.has(slot) else "Equip"
+			if item.get("requirement"):
+				lines.append(item.requirement)
 		equip.disabled = (
 			not item.equipped and not _reserve(item) and not item.get("requirement", "").is_empty()
 		)
