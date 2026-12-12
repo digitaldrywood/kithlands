@@ -111,6 +111,8 @@ func animate(
 		var rest := Vector3(angle, .16, -.31 if caster else -.49)
 		var peak := rest + Vector3(tilt, 0, 0)
 		match _prop:
+			"Stonecut":
+				peak = Vector3(2.98, 0., -.32)
 			"Longbow":
 				rest = Vector3(.62, .06, -.53)
 				peak = Vector3(1.48, .46, -.08)
@@ -119,12 +121,12 @@ func animate(
 				peak = Vector3(1.72, .18, -.16)
 			"Icebrand":
 				rest = Vector3(.83, .15, -.71)
-				peak = Vector3(2.94, .15, -.26)
+				peak = Vector3(2.92, 0., -.47)
 			"Nightfall":
-				peak = Vector3(2.44, -.12, -.74)
+				peak = Vector3(2.84, 0., -.34)
 			"Craghammer":
 				rest = Vector3(.96, .33, -.56)
-				peak = Vector3(2.62, .11, -.27)
+				peak = Vector3(3.08, 0., -.06)
 			"Linden":
 				# Keep the crest above the silhouette through the casting arc.
 				rest.x += .56
@@ -137,7 +139,7 @@ func animate(
 		var trail := Vector3(.22, -.055, .12)
 		match _prop:
 			"Craghammer", "Nightfall":
-				trail = Vector3(.43, .14, .23)
+				trail = Vector3(.27, -.08, .26)
 			"Longbow":
 				trail = Vector3(.047, -.083, -.04)
 			"Linden", "Starfall":

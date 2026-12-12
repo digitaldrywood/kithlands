@@ -55,6 +55,7 @@ var _step_side := 1.
 var _step_length := 0.
 var _lift := 0.0
 var _settle_arm := 0.0
+var _withdraw := 0.0
 var _rig: Node3D
 var _parts: Array[Node3D] = []
 var _links: Array[BoneAttachment3D] = []
@@ -88,6 +89,8 @@ class Stance:
 	# Degrees of freedom under load. Mass governs trunk and arm excursion.
 	# Brace is the shoulder rise and spread when a foe comes into range.
 	var mass := .46
+	# Local weight transfer into a close strike, with the front foot planted.
+	var drive := 0.
 	var brace := Vector3(-.16, -.09, .07)
 	var cadence := 1.0
 	var stance := Vector3.ZERO
@@ -110,9 +113,11 @@ static func _stance_for(title: String) -> Stance:
 	var pose := Stance.new()
 	match title:
 		"Mill Warden":
+			pose.drive = .76
+			pose.strike = Vector3(-1.48, .11, .13)
 			pose.timing = Vector3(.30, .055, .91)
-			pose.gather = Vector3(-.31, -.37, .32)
-			pose.extend = Vector3(.2, -.14, .25)
+			pose.gather = Vector3(-.37, -.11, .33)
+			pose.extend = Vector3(.14, .09, -.24)
 			pose.counter = Vector3(-.44, -.26, .15)
 			pose.mass = 0.76
 			pose.brace = Vector3(-.16, -.37, .06)
@@ -166,9 +171,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.36, .08, .13)
 			pose.arc = .38
 		"Stonebreaker":
+			pose.drive = 1.
 			pose.timing = Vector3(.41, .036, .97)
-			pose.gather = Vector3(-.93, -.36, .42)
-			pose.extend = Vector3(.61, .03, .19)
+			pose.gather = Vector3(-.85, -.05, .3)
+			pose.extend = Vector3(.32, .11, .21)
 			pose.counter = Vector3(-.22, -.29, .21)
 			pose.mass = 0.94
 			pose.brace = Vector3(-.21, -.31, .12)
@@ -177,7 +183,7 @@ static func _stance_for(title: String) -> Stance:
 			pose.lead = Vector3(.25, -.62, .1)
 			pose.free = Vector3(-.17, -.25, .17)
 			pose.effort = Vector3(.36, -.24, .19)
-			pose.strike = Vector3(-1.89, .02, .12)
+			pose.strike = Vector3(-1.68, .14, .12)
 			pose.gesture = Vector3(-.54, -.24, .54)
 			pose.arc = -.53
 		"Field Alchemist":
@@ -196,9 +202,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.14, -.23, .74)
 			pose.arc = .51
 		"Frostblade":
+			pose.drive = .43
 			pose.timing = Vector3(.216, .048, .74)
-			pose.gather = Vector3(-.29, -.24, .38)
-			pose.extend = Vector3(.16, .08, .46)
+			pose.gather = Vector3(-.23, -.03, .16)
+			pose.extend = Vector3(.21, .08, .85)
 			pose.counter = Vector3(-.53, -.08, .14)
 			pose.mass = 0.16
 			pose.brace = Vector3(-.33, -.11, .12)
@@ -206,8 +213,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.stance = Vector3(.145, -.25, -.04)
 			pose.lead = Vector3(.18, -.13, .06)
 			pose.free = Vector3(-.24, -.37, .09)
-			pose.effort = Vector3(.31, -.74, -.08)
-			pose.strike = Vector3(-1.81, .13, -.05)
+			pose.effort = Vector3(.31, -.55, -.08)
+			pose.strike = Vector3(-1.69, .16, .06)
 			pose.gesture = Vector3(.69, -.12, .28)
 			pose.arc = .71
 		"Fen Druid":
@@ -226,9 +233,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.4, -.08, .31)
 			pose.arc = -.62
 		"Dusk Knight":
+			pose.drive = .89
 			pose.timing = Vector3(.36, .07, .96)
-			pose.gather = Vector3(-.47, -.54, .42)
-			pose.extend = Vector3(.28, .04, .51)
+			pose.gather = Vector3(-.62, -.13, .32)
+			pose.extend = Vector3(.19, .07, -.26)
 			pose.counter = Vector3(-.35, -.26, .16)
 			pose.mass = 0.83
 			pose.brace = Vector3(-.17, -.24, .09)
@@ -236,8 +244,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.stance = Vector3(.082, .19, .03)
 			pose.lead = Vector3(-.18, -.32, .065)
 			pose.free = Vector3(.09, -.26, .14)
-			pose.effort = Vector3(.16, -.83, .12)
-			pose.strike = Vector3(-1.36, -.31, .38)
+			pose.effort = Vector3(.16, -.61, .12)
+			pose.strike = Vector3(-1.22, .07, .24)
 			pose.gesture = Vector3(-.56, -.53, .19)
 			pose.arc = .74
 	return pose
@@ -675,12 +683,23 @@ func _step_action(magic: bool) -> void:
 			_step_length = .055
 		"Dusk Knight":
 			_step_length = .182
-	var prep := rhythm.x * .45
+	var prep := rhythm.x * (.45 + .12 * _style.drive)
 	var release := rhythm.x + rhythm.y
-	var arc := lerpf(release, rhythm.z, .37)
+	var arc := lerpf(release, rhythm.z, .37 - .09 * _style.drive)
 	_lift = smoothstep(0., prep, t) * (1. - smoothstep(prep, rhythm.x, t)) * hold
 	_settle_arm = smoothstep(release, arc, t) * (1. - smoothstep(arc, rhythm.z, t)) * hold
 	flourish = _settle_arm - _lift
+	# Draw back the elbow before turning the wrist home. The returning arc
+	# should clear the target instead of repeating the contact in reverse.
+	_withdraw = 0.
+	if _style.drive > 0. and t > release and t < 1.:
+		var pull := lerpf(release, 1., .43)
+		_withdraw = (
+			smoothstep(release, pull, t)
+			* (1. - smoothstep(pull, 1., t))
+			* _style.drive
+			* hold
+		)
 
 
 func animate(
@@ -719,6 +738,10 @@ func animate(
 	# Different arcs on extension and recovery. Both meet at peak effort.
 	var sweep := (_lift - .55 * _settle_arm) * (0. if gathering else 1.)
 	var poise := (1.0 - _work) * (1.0 - attack) * (1.0 - _move * .52)
+	# Counter-rotate over the back foot as the front leg lifts. The
+	# shoulders cross the centerline on the way out while the grip settles.
+	var coil := _style.drive * _lift * (1. - charge)
+	var through := _style.drive * _settle_arm
 	var posture := _style.stance * poise + _style.effort * attack
 	posture.y += (sweep * .36 - flourish * .21) * _style.arc
 	posture.x += flourish * (.037 if magic else .084)
@@ -727,6 +750,7 @@ func animate(
 	posture.y += shift * .043 - _counter * (.63 + mass * .37)
 	posture.z += alert * sin(pulse * 1.32) * .009
 	var wind := charge * (1. - attack) * (1. - _work)
+	posture += Vector3(-.11, .28, .1) * coil + Vector3(.063, -.24, -.06) * through
 	posture += support.spine
 	posture += Vector3(-.094, -.16 * _style.arc, -.031) * wind
 	var flinch := sin(_hurt * PI * 0.77)
@@ -769,6 +793,9 @@ func animate(
 		attack * clampf(posture.x * .72, -.04, .19) - flinch * 0.122
 	)
 	offset.x += weight_shift - _bank * _move * .21
+	offset += Vector3(-.054, -.078, -.129) * coil
+	offset += Vector3(.023, -.026, .041) * through
+	offset.z -= .091 * _withdraw
 	offset += job.hips * _work + support.hips
 	offset += _plant * Vector3(.036 * _step_side, -.038, _step_length * .33)
 	# The knees yield before the body tips. Curl the upper body, then settle.
@@ -862,6 +889,7 @@ func animate(
 		var approach := _lift * (1. - charge)
 		if lead:
 			pose += _style.gather * approach + _style.extend * _settle_arm
+			pose += Vector3(1.09, -.85, .11) * _withdraw
 		else:
 			pose += _style.counter * approach
 			# The support hand opens after the main gesture, rather than
@@ -903,7 +931,7 @@ func animate(
 		if lead:
 			rotation += _style.arc * sweep
 			elbow -= absf(sweep) * .17
-			elbow -= absf(flourish) * .24
+			elbow -= absf(flourish) * (.24 - .16 * _style.drive)
 			rotation += flourish * _style.arc * .19
 		else:
 			rotation -= _style.arc * sweep * .34

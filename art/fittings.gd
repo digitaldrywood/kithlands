@@ -7,6 +7,7 @@ const ACTOR := preload("res://field_actor.gd")
 # default remains only legal race/career paths. Never touch a player save.
 # STUDIO_MATRIX=materials captures a starter and a high-tier kit for each ancestry
 # under identical light, in close-up.
+var misses := 0
 var matrix := OS.get_environment("STUDIO_MATRIX")
 var out := ""
 var stage := SubViewport.new()
@@ -43,10 +44,12 @@ func run() -> void:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in (
-			careers.keys() if matrix and matrix not in ["action_all", "wind"] else ancestry.paths
+			careers.keys()
+			if matrix and matrix not in ["action_all", "wind", "contact"]
+			else ancestry.paths
 		):
 			await _fit(ancestry.id, careers[path], economy)
-	quit()
+	quit(1 if misses else 0)
 
 
 func _lights() -> void:
@@ -124,6 +127,11 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "contact":
+		if not model.attire.relics.caster:
+			_contact(model, label)
+		model.free()
+		return
 	if matrix in ["action", "action_all"]:
 		await _action(model, label, height)
 		model.free()
@@ -340,25 +348,71 @@ func _action(model: Node3D, label: String, height: float) -> void:
 	for frame in 39:
 		model._process(1. / 60.)
 	model.attack = 1.
-	var center := Vector3.UP * height
-	camera.size = height * 3.16
+	var center := Vector3.UP * height + Vector3.BACK * .29
+	camera.size = height * 3.74
+	var side := center + Vector3(0, .37, 5).rotated(Vector3.UP, .91)
 	var samples := [.87, .69, .49, .25, .0]
 	var peak := false
 	for frame in 48:
 		model._process(1. / 60.)
 		if samples and model.attack <= samples.front():
 			var value: float = samples.pop_front()
-			var angle: float = .98 if value > .0 else -.56
-			camera.position = center + Vector3(0, .37, 5).rotated(Vector3.UP, angle)
+			camera.position = side
 			camera.look_at(center)
 			await _capture(label + "-" + str(roundi(value * 100.)))
 		if not peak and model.bones.effort(model.attack) > .998:
 			peak = true
+			camera.position = side
+			camera.look_at(center)
+			await _capture(label + "-contact")
 			camera.position = center + Vector3(-2.6, 3.7, 6.9)
 			camera.size = height * 5.4
 			camera.look_at(center)
 			await _capture(label + "-field")
-			camera.size = height * 3.16
+			camera.size = height * 3.74
 		if not samples:
 			break
 	assert(peak, "Missed held pose for " + label)
+
+
+# STUDIO_MATRIX=contact exercises legal melee poses without rendering. Read
+# the current skeleton directly, since bone attachments update at end of frame.
+func _contact(model: Node3D, label: String) -> void:
+	model.set_process(false)
+	model.rotation.y = 0.
+	model.facing_target = true
+	model.aim = Vector3.BACK * 3.
+	var hand: MeshInstance3D = model.attire.relics.hand
+	var wrist: int = model.bones.find_bone("WristR")
+	var edge := Vector3.UP * hand.get_aabb().end.y
+	model.phase = 0.
+	model.bones._time = 0.
+	for hz in [20, 30, 60, 120]:
+		var dt := 1. / float(hz)
+		for i in hz:
+			model._process(dt)
+		model.attack = 1.
+		var tip := Vector3.ZERO
+		var best := -1.
+		var passes := 0
+		var inside := false
+		for i in hz:
+			model._process(dt)
+			var grip: Transform3D = model.bones.get_bone_global_pose(wrist) * hand.transform
+			var point := grip * edge
+			var effort: float = model.bones.effort(model.attack)
+			if effort > best:
+				best = effort
+				tip = point
+			# A chest-sized window in the unscaled rig, centered on local +Z.
+			# Count entries so a return arc cannot mimic a second impact.
+			var close := absf(point.x) < .3 and absf(point.y - 1.13) < .33 and point.z > 1.65
+			if close and not inside:
+				passes += 1
+			inside = close
+			if not model.attack:
+				break
+		print(label, " ", hz, " Hz ", tip.snapped(Vector3.ONE * .01), " passes ", passes)
+		if passes != 1 or absf(tip.x) > .3 or absf(tip.y - 1.13) > .33 or tip.z < 1.65:
+			misses += 1
+			push_error("Check contact on %s at %d Hz" % [label, hz])
