@@ -216,11 +216,20 @@ func explore_origins() -> void:
 			continue
 		var previous := ""
 		var seen := {}
-		for tick in range(420):
+		# Keep a stall limit on each chapter, but don't stop a slow device
+		# on the final walk home. Repeating actions cannot buy extra time.
+		var milestones := {}
+		var deadline := 420
+		for tick in range(1260):
 			var frame: Dictionary = game.state
 			if not frame.story.id:
 				break
 			var task: String = frame.story.action
+			if not milestones.has(task):
+				milestones[task] = true
+				deadline = tick + 420
+			if tick >= deadline:
+				break
 			if frame.combat:
 				if not seen.has(task):
 					await shot(id + "-battle-" + str(seen.size()))
