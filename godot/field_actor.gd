@@ -429,7 +429,25 @@ func _process(dt: float) -> void:
 		var displacement := (basis.inverse() * travel) / _rest_scale
 		_creature.advance(self, displacement, dt, hit, flinch)
 		return
+	var was_fallen := _loss > 0.
 	_loss = move_toward(_loss, float(down), dt * 1.65)
+	var normal := Vector3.UP
+	if _loss > 0.:
+		# The shadow holds the sampled terrain in actor space. Lay the rig on
+		# that plane without moving its authoritative position or selection.
+		var tipped := smoothstep(.29, 1., _loss)
+		shadow.position = Vector3.UP * .038 + shadow.basis.x * (.64 * _rest_scale.y * tipped)
+		normal = Vector3(-shadow.basis.x.y, 1., -shadow.basis.z.y).normalized()
+		var bank := Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), smoothstep(.0, .5, _loss))
+		var roll := Basis.from_euler(Vector3(.46 * sin(_loss * PI), 0., -1.56 * tipped))
+		rig.basis = Basis(bank) * roll * Basis.from_scale(_rest_scale)
+		if kind == "fenn":
+			# The swimmer solves three points along the tail against terrain.
+			rig.position.y = .31 * smoothstep(.57, 1., _loss)
+	elif was_fallen:
+		shadow.position = Vector3.UP * .038
+		rig.basis = Basis.from_scale(_rest_scale)
+		rig.position.y = 0.
 	bones.fallen = smoothstep(.04, .87, _loss)
 	# The shoulders start the rise before the legs straighten. An
 	# interrupted fall has less time to load the supporting arm.
@@ -462,13 +480,39 @@ func _process(dt: float) -> void:
 		var wrist: Transform3D = bones.get_bone_global_pose(bones.find_bone("WristR"))
 		var tip := hand.transform * (Vector3.UP * hand.get_aabb().end.y)
 		melee_contact.emit(bones.to_global(wrist * tip))
-	var tipped := smoothstep(.29, 1., _loss)
-	rig.rotation.z = -1.56 * tipped
-	# Keep the contact patch underneath the torso as it rolls onto one
-	# side. The ring and the authoritative position remain under the feet.
-	shadow.position = Vector3.UP * .038 + shadow.basis.x * (.64 * _rest_scale.y * tipped)
-	rig.position.y = .31 * smoothstep(.57, 1., _loss)
-	rig.rotation.x = .46 * sin(_loss * PI)
+	if _loss > 0. and kind != "fenn":
+		_land(normal)
+
+
+func _land(normal: Vector3) -> void:
+	var low := INF
+	# The soles pivot about the ankle. The toe makes contact first,
+	# followed by the outside of the boot as the body tips sideways.
+	for leg in bones._legs:
+		var sole: Transform3D = bones.get_bone_global_pose(leg.foot)
+		var bounds: AABB = leg.shoe.mesh.get_aabb()
+		var edge := Vector3(bounds.end.x * .65, -.102, bounds.end.z * .84)
+		low = minf(low, normal.dot(rig.basis * (sole * edge)))
+	# The support point moves from the boots to the arm and shoulder.
+	var shoulder: Transform3D = bones.get_bone_global_pose(bones._ids.GloveR)
+	var sleeve: MeshInstance3D = attire._costume.pieces.Right
+	var width := .15
+	if sleeve.mesh:
+		width = sleeve.mesh.get_aabb().end.x * sleeve.scale.x * .95
+	low = minf(low, normal.dot(rig.basis * (shoulder * Vector3(width, -.069, -.035))))
+	var coat: MeshInstance3D = attire._costume.pieces.Coat
+	if coat.mesh:
+		var bounds := coat.mesh.get_aabb()
+		var edge := Vector3(bounds.end.x * .953, bounds.position.y + .041, -.046)
+		var torso: Transform3D = bones.get_bone_global_pose(bones._ids.Traveler)
+		low = minf(low, normal.dot(rig.basis * (torso * (coat.transform * edge))))
+	var wrist: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
+	var palm := wrist * preload("res://work_contact.gd").RIGHT
+	low = minf(low, normal.dot(rig.basis * palm) - .067 * _rest_scale.x)
+	if kind == "oren":
+		# Oren's outer spur projects beyond the bracer.
+		low = minf(low, normal.dot(rig.basis * (wrist * Vector3(.201, .061, -.033))))
+	rig.position.y = maxf(0., -low / normal.y) * smoothstep(.0, .17, _loss)
 
 
 func telegraph(info: Dictionary) -> void:

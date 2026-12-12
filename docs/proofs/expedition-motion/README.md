@@ -126,3 +126,50 @@ STUDIO_OUT="$out" STUDIO_TAKE=sol godot --path godot \
 ```
 
 Omit STUDIO_TAKE to capture a smaller set of stills for Alden, Brin, Kest and Sol.
+
+## Falling and standing on a bank
+
+![Brin, Sol, Oren and Fenn before and after a fall across a slope](bank.webp)
+
+Each founder has two rows, old above revised. The columns are ticks 46,
+56, 84, 99, 106 and 138 at 60 Hz. The actor receives zero health at
+tick 30 and positive health at tick 92. These are staged Metal captures
+from the live actor and skeleton against a plane rising 17% to the right
+and falling 5% forward. The exaggerated side view reveals the old
+clipping during the first moments of revival.
+
+The old roll lifted every hero 31 cm. The new pose uses the terrain
+normal and estimates support from the outer boot, shoulder, coat hem
+and hand. On the way up, the shoulder rolls away from the supporting
+arm. Fenn folds the finned arm inward and the tail samples the bank
+after the body tilts. The server position and selection point stay fixed.
+Creatures already had separate landing and dissolve behavior. Their
+scripts were left unchanged.
+
+| Sampled vertical gap on the pictured grade | Before | After |
+| --- | ---: | ---: |
+| Sol at rest, tick 84 | −437.9 mm | −6.1 mm |
+| Sol pushing up, tick 99 | −647.2 mm | 16.5 mm |
+| Brin pushing up, tick 99 | −467.4 mm | 18.4 mm |
+| Oren pushing up, tick 99 | −411.6 mm | 14.3 mm |
+
+Across flat ground and two diagonal grades the largest absolute resting
+error measured 21.2 mm. Contact samples ranged from −40.0 to 24.5 mm.
+The separate swimming route covers four body builds on three grades.
+All eight tests below passed on Godot 4.7.2, including interrupted
+revival resets, enemy landing, dissolution and respawn. The visual study
+covers each founder's default starter kit. The test measures rigid mesh
+vertices and the skin-weighted sole pads, omits secondary mantle meshes,
+and does not evaluate shader displacement. Fenn hovers outside the
+landing phase, so those samples have separate limits. Small gaps or
+intersections can still occur. This was a native check.
+
+```sh
+for test in knockdown evasion swim motion landing reactions bank stride
+do
+  godot --headless --path godot --script "$PWD/scripts/field_${test}_test.gd" || exit 1
+done
+out=$(mktemp -d "$PWD/client/tmp/ko-review-XXXXXXXX")
+STUDIO_OUT="$out" godot --path godot --script "$PWD/scripts/field_knockdown_test.gd" \
+  --resolution 96x96 --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy
+```

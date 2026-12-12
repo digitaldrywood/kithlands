@@ -972,8 +972,8 @@ func animate(
 	if not _swimmer:
 		lean += .21 * push_up
 		twist += .34 * push_up
-		roll -= .14 * push_up
-		offset += Vector3(.089, .043, .072) * push_up
+		roll += .044 * push_up
+		offset += Vector3(-.015, .043, .072) * push_up
 	var basis_pose := Basis.from_euler(Vector3(lean, twist, roll))
 	var pivot := Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
@@ -1120,10 +1120,12 @@ func animate(
 		arm = lerpf(arm, -.87 if lead else -.53, fallen)
 		elbow = lerpf(elbow, -.4 if lead else -1.27, fallen)
 		spread = lerpf(spread, -.094 if lead else .057, fallen)
+		if _swimmer and lead:
+			spread -= .24 * fallen
 		if push_up > 0.:
 			arm = lerpf(arm, -.15 if lead else -.94, push_up)
 			elbow = lerpf(elbow, -.24 if lead else -.57, push_up)
-			spread = lerpf(spread, .29 if lead else .51, push_up)
+			spread = lerpf(spread, .085 if lead else .51, push_up)
 		var follow := _style.arc * sweep * (.23 if lead else -.12)
 		follow += flourish * (.17 if lead else -.06)
 		if carrying and lead:

@@ -1,0 +1,162 @@
+extends SceneTree
+## Sample the actual rigid-part vertices and sole pads as nine founders
+## fall and rise on a bank. Optional STUDIO_OUT captures one rendered grade.
+
+const ACTOR := preload("res://field_actor.gd")
+var out := OS.get_environment("STUDIO_OUT")
+var stage := SubViewport.new()
+var camera := Camera3D.new()
+var floor_mesh := MeshInstance3D.new()
+var failed := false
+var minimum := INF
+var maximum := -INF
+var resting := .0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	stage.size = Vector2i(496, 400)
+	stage.own_world_3d = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	stage.msaa_3d = Viewport.MSAA_4X
+	root.add_child(stage)
+	stage.add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	stage.add_child(floor_mesh)
+	if out:
+		DirAccess.make_dir_recursive_absolute(out)
+		preload("res://hero_stage.gd").portrait_lights(stage, camera, Color("273240"))
+		floor_mesh.mesh = PlaneMesh.new()
+		floor_mesh.mesh.size = Vector2(6, 6)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("677062")
+		floor_mesh.material_override = mat
+	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
+	var roster: Array = JSON.parse_string(
+		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
+	)
+	for slope in [Vector2(.17, -.05), Vector2(-.16, .19), Vector2.ZERO]:
+		for row in roster:
+			await _route(row, slope)
+		if out:
+			break
+	print("Sampled contact %.4f..%.4f m. Resting error %.4f m." % [minimum, maximum, resting])
+	quit(int(failed))
+
+
+func _route(row: Dictionary, slope: Vector2) -> void:
+	var id: String = row.id
+	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := ACTOR.new()
+	stage.add_child(hero)
+	hero.spawn(sample, false)
+	hero.set_process(false)
+	hero.rotation = Vector3.ZERO
+	hero.bones._time = .0
+	hero.bones.footing = func(at: Vector3) -> float: return slope.dot(Vector2(at.x, at.z))
+	row.hero_id = id
+	row.starter_armor = row.get("starter_armor", row.armor_type)
+	hero.attire.refresh([], row.role, row.title, row)
+	var plane := Basis.IDENTITY
+	plane.x.y = slope.x
+	plane.z.y = slope.y
+	hero.shadow.basis = plane
+	var vertices := {}
+	if out:
+		floor_mesh.basis = plane
+		camera.size = 2.7 * hero.rig.scale.y
+		var center := Vector3(.53, .92, 0.) * hero.rig.scale.y
+		camera.position = center + Vector3(1., 1., 5.)
+		camera.look_at(center)
+	for frame in 142:
+		if frame in [0, 30, 92]:
+			sample.hp = 0 if frame == 30 else 9
+			hero.update(sample, false, 0., null)
+			hero.badge.hide()
+		hero._process(1. / 60.)
+		if frame not in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]:
+			continue
+		for link in hero.bones._links:
+			link.on_skeleton_update()
+		hero.bones._apply()
+		if out:
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			stage.get_texture().get_image().save_png(out.path_join("%s-%03d.png" % [id, frame]))
+		var gap := _gap(hero, vertices, slope)
+		print("%s %d %.4f" % [id, frame, gap])
+		# A swimming hero hovers on the way in and out. Only require
+		# sustained ground contact when the tail has landed.
+		if id == "fenn" and frame not in [65, 84]:
+			if not is_finite(gap) or gap < -.035 or gap > .26:
+				_fail("Fenn at frame %d crossed the bank %.4f" % [frame, gap])
+		else:
+			minimum = minf(minimum, gap)
+			maximum = maxf(maximum, gap)
+			if frame == 84:
+				resting = maxf(resting, absf(gap))
+			if not is_finite(gap) or absf(gap) > (.035 if frame == 84 else .05):
+				_fail("%s grade %s frame %d gap %.4f" % [id, slope, frame, gap])
+		if not hero.position.is_zero_approx() or not hero.rig.transform.is_finite():
+			_fail(id + " displaced player")
+		if frame == 84 and (hero.bones.fallen < .99 or hero.attire.relics.hand.visible):
+			_fail(id + " did not settle")
+		if frame == 138:
+			if hero.bones.fallen or not hero.rig.position.is_zero_approx():
+				_fail(id + " did not rise")
+			if not hero.rig.basis.is_equal_approx(Basis.from_scale(hero._rest_scale)):
+				_fail(id + " changed scale or posture")
+			if not hero.shadow.position.is_equal_approx(Vector3.UP * .038):
+				_fail(id + " displaced contact patch")
+	# Reverse a partial fall before it settles. No bank angle or scale
+	# may persist once control returns to the player.
+	for life in [0, 9]:
+		sample.hp = life
+		hero.update(sample, false, 0., null)
+		for i in 13:
+			hero._process(1. / 30.)
+	if not hero.rig.transform.is_equal_approx(Transform3D(Basis.from_scale(hero._rest_scale), Vector3.ZERO)):
+		_fail(id + " interrupted collapse did not reset")
+	hero.free()
+
+
+func _gap(hero: Node3D, vertices: Dictionary, slope: Vector2) -> float:
+	var normal := Vector3(-slope.x, 1., -slope.y)
+	var low := INF
+	for leg in hero.bones._legs:
+		# Below the ankle, every vertex has full weight on the sole bone.
+		var mesh: Mesh = leg.shoe.mesh
+		if not vertices.has(mesh):
+			var pad := PackedVector3Array()
+			for surface in mesh.get_surface_count():
+				for p in mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					if p.y <= leg.lower.y:
+						pad.append(p - leg.lower)
+			vertices[mesh] = pad
+		var foot: Transform3D = hero.rig.global_transform * hero.bones.get_bone_global_pose(leg.foot)
+		for point in foot * vertices[mesh]:
+			low = minf(low, normal.dot(point))
+	for part in hero.rig.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh or not part.is_visible_in_tree():
+			continue
+		# Skip secondary fabric and shader-only offsets, and measure the
+		# skin below the ankle separately using its actual bone transform.
+		if part.name in ["ArticulatedBootL", "ArticulatedBootR", "Mantle", "ApprenticeMantle", "Cape"]:
+			continue
+		if not vertices.has(part.mesh):
+			var points := PackedVector3Array()
+			for i in part.mesh.get_surface_count():
+				points.append_array(part.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+			vertices[part.mesh] = points
+		var pts: PackedVector3Array = part.global_transform * vertices[part.mesh]
+		for point in pts:
+			low = minf(low, normal.dot(point))
+	return low
+
+
+func _fail(message: String) -> void:
+	failed = true
+	push_error(message)
