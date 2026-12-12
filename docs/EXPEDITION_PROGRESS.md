@@ -4,6 +4,10 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Ninth Lock replay
+
+[Rebuilt all three targets](EXPEDITION_DELIVERY.md) at b26116f4. [Combat shader timing](proofs/expedition-shaders/README.md) now covers the casting ribbons and enemy dissolve. The settings work in [a4355d90](proofs/expedition-settings/README.md) adds independent reset and preview cancellation after this release. Physical touch performance and long-run memory remain open.
+
 ## December 12 · Support and first encounters
 
 [Play the support release](EXPEDITION_DELIVERY.md). All three builds use 8cc44049. [Mira’s profile walkthrough](EXPEDITION.md#try-a-healer-handoff) covers spare mana, saving burst skills and direct control. Desktop and touch-emulated tests cover the editor and active encounters. The later regional light changes are outside this release.

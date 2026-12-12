@@ -1,5 +1,19 @@
 # Play the December 12 expedition
 
+## December 12 · Take command in the Ninth Lock
+
+[Party practice](http://127.0.0.1:19798/) · [Boss drill](http://127.0.0.1:19799/#drill) · [New campaign](http://127.0.0.1:19800/)
+
+**Start in practice** to edit a level-six party with Auto enabled. Press T, choose Mira and try [these healer priorities](EXPEDITION.md#try-a-healer-handoff). In the level-ten boss drill, press F3 to take over Mira, then F1 to return to Alden. On touch, tap the portraits. The drill uses its own profiles. All three previews use separate saves.
+
+Build `b26116f4` includes [seven preloaded combat effects](proofs/expedition-shaders/README.md), [class-specific spell impacts](proofs/expedition-cast-impacts/README.md), [eyelid animation](proofs/expedition-faces/folds.webp), [illuminated terrain](proofs/expedition-spill/README.md), [roof weather](proofs/expedition-eaves/README.md) and [shared boot meshes](proofs/expedition-motion/STORAGE.md). The later settings revision is outside this snapshot.
+
+- [Browser folder](../client/tmp/Kithlands-Browser-afdpx3Ct) contains the three launchers. Initial Brotli engine, JS and game data total 33,051,931 bytes before the extra asset packs.
+- [Mac app](../client/tmp/expedition-19797/Kithlands.app) occupies 171 MiB locally. Ad hoc signature verified. The disposable founder tour captured all 14 screens with no reported shader error.
+- [Android debug APK](../client/tmp/expedition-android-nA60Skm5/field.apk) is 88,678,149 bytes. Verified signatures v2 and v3. [Installation guide](EXPEDITION_ANDROID.md). Physical tablet testing remains open.
+
+The portrait handoff trace in client/tmp/party-battle-fc235f passed via `FIELD_SHADER_TIMING=1 node client/e2e/expedition-party-battle.mjs 19796 --touch`. Loading took 11,308 ms. The longest observed frame after arrival was 33 ms. The 37 identified shader links all preceded arrival. This short Chrome run on a Mac uses touch emulation.
+
 ## December 12 · Healing and guard
 
 [Practice camp](http://127.0.0.1:19783/) · [Ninth Lock boss drill](http://127.0.0.1:19784/#drill) · [Level-one campaign](http://127.0.0.1:19786/) · [Try a healer handoff](EXPEDITION.md#try-a-healer-handoff)
