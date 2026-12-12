@@ -1,0 +1,711 @@
+[
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      89,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        214
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "leader": 2,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      89,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        214
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "leader": 2,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      89,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        200
+      ]
+    ],
+    "hits": [
+      [
+        "2",
+        "attack",
+        "lock_scribe",
+        14
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      89,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        200
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        200
+      ]
+    ],
+    "hits": [
+      [
+        "lock_scribe",
+        "hit",
+        "0",
+        14
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        96
+      ],
+      [
+        "lock_scribe",
+        183
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ],
+      [
+        "1",
+        "spark",
+        "lock_captain",
+        28
+      ]
+    ]
+  },
+  {
+    "leader": 1,
+    "active": "boss",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        96
+      ],
+      [
+        "lock_scribe",
+        183
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "leader": 1,
+    "active": "boss",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        96
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "interrupt",
+        "lock_scribe",
+        14
+      ]
+    ]
+  },
+  {
+    "leader": 1,
+    "active": "boss",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        79
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_captain",
+        17
+      ]
+    ]
+  },
+  {
+    "leader": 1,
+    "active": "boss",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        79
+      ],
+      [
+        "lock_scribe",
+        141
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_scribe",
+        28
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        79
+      ],
+      [
+        "lock_scribe",
+        141
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        79
+      ],
+      [
+        "lock_scribe",
+        124
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        51
+      ],
+      [
+        "lock_scribe",
+        124
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_captain",
+        28
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      53,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        51
+      ],
+      [
+        "lock_scribe",
+        124
+      ]
+    ],
+    "hits": [
+      [
+        "lock_captain",
+        "hit",
+        "0",
+        22
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      39,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        51
+      ],
+      [
+        "lock_scribe",
+        107
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ],
+      [
+        "lock_scribe",
+        "hit",
+        "0",
+        14
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      76,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        51
+      ],
+      [
+        "lock_scribe",
+        107
+      ]
+    ],
+    "hits": [
+      [
+        "2",
+        "mend",
+        "0",
+        -37
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      76,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        23
+      ],
+      [
+        "lock_scribe",
+        107
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_captain",
+        28
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      76,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        23
+      ],
+      [
+        "lock_scribe",
+        90
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      56,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        23
+      ],
+      [
+        "lock_scribe",
+        90
+      ]
+    ],
+    "hits": [
+      [
+        "lock_captain",
+        "hit",
+        "0",
+        44
+      ],
+      [
+        "2",
+        "mend",
+        "0",
+        -6
+      ],
+      [
+        "2",
+        "mend",
+        "0",
+        -18
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      42,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        23
+      ],
+      [
+        "lock_scribe",
+        90
+      ]
+    ],
+    "hits": [
+      [
+        "lock_scribe",
+        "hit",
+        "0",
+        14
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      42,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        23
+      ],
+      [
+        "lock_scribe",
+        73
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "normal",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat Ink moth",
+    "hp": [
+      42,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        0
+      ],
+      [
+        "lock_scribe",
+        73
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_captain",
+        23
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "normal",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat Ink moth",
+    "hp": [
+      42,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        0
+      ],
+      [
+        "lock_scribe",
+        56
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ]
+    ]
+  },
+  {
+    "leader": 0,
+    "active": "normal",
+    "priority": "focus",
+    "focus": "lock_scribe",
+    "objective": "Defeat Ink moth",
+    "hp": [
+      42,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        0
+      ],
+      [
+        "lock_scribe",
+        28
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_scribe",
+        28
+      ]
+    ]
+  }
+]

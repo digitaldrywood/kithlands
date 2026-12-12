@@ -37,8 +37,11 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		if r.Leg == 3 {
 			q.Description = p.Finale
 			q.Objective = "Defeat the Iron Steward"
-			if !f.lockStanding("") {
+			if defender := f.lockDefender(""); defender == nil {
 				q.Objective = "Release the counterweight"
+			} else if defender.ID != lockGuard+"captain" {
+				q.Objective = "Defeat " + defender.Name
+				q.Description = q.Objective + " before releasing the counterweight."
 			}
 		} else {
 			w := f.wardAt(r.Leg)

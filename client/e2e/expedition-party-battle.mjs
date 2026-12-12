@@ -1,0 +1,186 @@
+// Run after a build-only export. This server receives a new, disposable save.
+// The browser drives every tick and handoff. No fixture API runs in the game.
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const port = Number(process.argv[2]);
+assert(
+  Number.isInteger(port) && port >= 1024 && port <= 65535,
+  "Provide the build's FIELD_PORT",
+);
+const portrait = process.argv.includes("--touch");
+const build = join(root, "client/tmp", "expedition-" + port);
+const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
+console.log(dir);
+const save = join(dir, "fixture.json");
+execFileSync(
+  "go",
+  ["test", ".", "-run", "^TestPartyBattleFixture$", "-count=1"],
+  {
+    cwd: join(root, "server/cmd/mill_preview"),
+    env: { ...process.env, KITHLANDS_BATTLE_FIXTURE: save },
+    stdio: "inherit",
+  },
+);
+const server = spawn(
+  join(build, "field"),
+  [
+    "-field",
+    "-create",
+    "-shared",
+    join(root, "shared"),
+    "-save",
+    save,
+    "-web",
+    join(build, "web"),
+    "-port",
+    String(port),
+    "-report-port",
+  ],
+  { stdio: ["ignore", "pipe", "inherit"] },
+);
+const trace = [],
+  errors = [];
+let browser, page;
+try {
+  const [bound] = await Promise.race([
+    once(createInterface({ input: server.stdout }), "line"),
+    once(server, "exit").then(() => {
+      throw Error("Fixture server exited");
+    }),
+  ]);
+  assert.equal(Number(bound), port);
+  browser = await chromium.launchPersistentContext(join(dir, "profile"), {
+    viewport: portrait
+      ? { width: 840, height: 1020 }
+      : { width: 1280, height: 720 },
+    headless: false,
+    hasTouch: portrait,
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
+  });
+  page = await browser.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
+      errors.push(m.text().slice(0, 220));
+  });
+  page.on("response", async (r) => {
+    if (!r.url().includes("/step?") || !r.ok()) return;
+    const f = await r.json().catch(() => null);
+    if (!f?.party?.[1]?.tactic) return;
+    const rook = f.party[1];
+    const entry = {
+      leader: f.leader,
+      active: rook.tactic.active,
+      priority: rook.priority,
+      focus: f.target,
+      objective: f.quests?.find((q) => q.id === "ninth_lock")?.objective,
+      hp: f.party.map((h) => h.hp),
+      foes: f.enemies
+        .filter((e) => ["lock_captain", "lock_scribe"].includes(e.id))
+        .map((e) => [e.id, e.hp]),
+      hits: (f.events ?? [])
+        .filter((e) => e.amount)
+        .map((e) => [e.actor, e.kind, e.target, e.amount]),
+    };
+    const last = trace.at(-1);
+    if (
+      entry.hits.length ||
+      !last ||
+      last.leader !== entry.leader ||
+      last.active !== entry.active
+    ) {
+      trace.push(entry);
+      console.log(JSON.stringify(entry));
+    }
+  });
+  let cursor = 0;
+  async function waitFor(condition) {
+    const until = Date.now() + 90000;
+    while (Date.now() < until) {
+      while (cursor < trace.length) {
+        const f = trace[cursor++];
+        if (condition(f)) return f;
+      }
+      if (errors.length) throw Error(errors.join("\n"));
+      await page.waitForTimeout(20);
+    }
+    throw Error("Missing " + condition);
+  }
+  async function shot(name) {
+    await page.screenshot({ path: join(dir, name + ".jpg"), quality: 88 });
+  }
+  async function lead(index) {
+    if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
+    else await page.keyboard.press("F" + (index + 1));
+    const f = await waitFor((f) => f.leader === index);
+    assert.equal(f.focus, "lock_scribe");
+    assert.equal(f.active, "boss");
+    assert.equal(f.priority, index === 1 ? "focus" : "wounded");
+  }
+  async function strike(leader, target, profile) {
+    const f = await waitFor(
+      (f) =>
+        f.leader === leader &&
+        f.hits.some(([actor, kind]) => actor === "1" && kind === "spark"),
+    );
+    assert.equal(f.focus, "lock_scribe");
+    assert.equal(f.active, profile);
+    assert.equal(
+      f.priority,
+      leader === 1 || profile === "normal" ? "focus" : "wounded",
+    );
+    assert.equal(
+      f.hits.find(([actor, kind]) => actor === "1" && kind === "spark")[2],
+      target,
+    );
+  }
+  await page.goto("http://127.0.0.1:" + port + "/");
+  await page
+    .locator("#arrival")
+    .waitFor({ state: "detached", timeout: 120000 });
+  await waitFor((f) => f.active === "boss" && f.leader === 0);
+  await lead(2);
+  await shot("healer");
+  await lead(0);
+  await strike(0, "lock_captain", "boss");
+  await lead(1);
+  await shot("direct");
+  await strike(1, "lock_scribe", "boss");
+  await lead(0);
+  await shot("resumed");
+  await strike(0, "lock_captain", "boss");
+  const finished = await waitFor(
+    (f) =>
+      f.active === "normal" &&
+      f.foes.some(([id, hp]) => id === "lock_captain" && hp === 0) &&
+      f.foes.some(([id, hp]) => id === "lock_scribe" && hp > 0),
+  );
+  assert.equal(finished.objective, "Defeat Ink moth");
+  await shot("normal");
+  await strike(0, "lock_scribe", "normal");
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS · Rook followed Boss, direct control, Boss again, then Normal",
+  );
+} catch (error) {
+  if (page)
+    await page.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
+  throw error;
+} finally {
+  writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
+  try {
+    await browser?.close();
+  } finally {
+    server.kill();
+  }
+}

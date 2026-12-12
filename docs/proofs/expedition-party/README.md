@@ -1,0 +1,32 @@
+# A live handoff in the Ninth Lock
+
+Chrome ran the exported game at 1280×720 with the keyboard and 840×1020 with touch emulation. Both sessions used new disposable saves with a level 10 party. The server started the fight in progress with Scrip at 124 HP, an Ink moth at 214 HP, established tank threat and staggered attack timers. This isolates targeting. It cannot establish the difficulty of the full encounter or physical tablet performance.
+
+The party kept the moth selected throughout. The browser took control of Mira, returned to Alden, took control of Rook and returned to Alden again. Each handoff used F3, F1, F2, F1 or the corresponding party frames. All input after loading the fixture came through the game UI.
+
+| Rook’s state | First recorded hit in that state |
+| --- | --- |
+| Boss profile, lowest health percentage | Scrip for 28 |
+| Direct control, selected target | Ink moth for 28 |
+| Boss profile restored | Scrip for 28 |
+| Scrip defeated and Normal restored | Ink moth for 28 |
+
+The [keyboard trace](keyboard.json) and [touch trace](touch.json) record server responses on changes of leader, profile or damage. The leader and actor IDs 0, 1 and 2 mean Alden, Rook and Mira. The active profile and priority belong to Rook. `lock_captain` is Scrip and `lock_scribe` is the moth. The killing hit is in the first Normal frame because the server has already resolved the attack. Alden also interrupted the moth while Rook led. Mira restored 37 HP to Alden.
+
+[Direct control on touch](touch-direct.jpg) · [Normal after the boss on desktop](keyboard-normal.jpg)
+
+The portrait screenshot also shows a readability issue. A floating damage number briefly crosses Scrip’s name when the two enemies converge. The target frame and red ring still identify the moth.
+
+The first run exposed a stale objective. The tracker asked the party to defeat Scrip after he had fallen. The corrected journal and counterweight now name the surviving guard. Both runs checked that the objective changed when Scrip fell. The Go test also keeps the counterweight locked for each living escort.
+
+## Repeat
+
+Use a free port and the build-only export from the repository root. The two browser runs use the port sequentially. Each prints a fresh directory under `client/tmp/` containing screenshots and `events.json`.
+
+```sh
+FIELD_PORT=19621 bash scripts/expedition.command build
+node client/e2e/expedition-party-battle.mjs 19621
+node client/e2e/expedition-party-battle.mjs 19621 --touch
+cd server/cmd/mill_preview
+go test . -run '^Test(NinthLock|PartyBattleFixture|ProfileTarget)' -count=1
+```

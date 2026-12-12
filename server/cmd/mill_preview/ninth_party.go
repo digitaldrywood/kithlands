@@ -64,13 +64,19 @@ func (f *fieldSession) wakeLock(id string) {
 	}
 }
 func (f *fieldSession) lockStanding(prefix string) bool {
+	return f.lockDefender(prefix) != nil
+}
+
+// Keep the counterweight prompt and the pinned journal on the same living
+// defender. The steward may fall before either escort.
+func (f *fieldSession) lockDefender(prefix string) *foeState {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.HP > 0 && strings.HasPrefix(e.ID, lockGuard+prefix) {
-			return true
+			return e
 		}
 	}
-	return false
+	return nil
 }
 
 // An appropriate pledge eliminates a sentry. Completed town projects add
@@ -258,8 +264,11 @@ func (f *fieldSession) visitLock(s fieldSite) {
 			f.Progress.Message = f.place(f.lockDest()).Name
 		}
 	case steward:
-		if r.Phase != "steward" || f.lockStanding("") {
-			f.Progress.Message = "Hold the chamber until the steward falls."
+		if r.Phase != "steward" {
+			return
+		}
+		if defender := f.lockDefender(""); defender != nil {
+			f.Progress.Message = "Defeat " + defender.Name + " before releasing the counterweight."
 			return
 		}
 		r.Phase = "done"
