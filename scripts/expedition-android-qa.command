@@ -4,15 +4,46 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
 mode="${1:-build}"
-if [[ $# -gt 1 || ( "$mode" != build && "$mode" != play ) ]]; then
-  echo 'Usage: scripts/expedition-android-qa.command [build|play]' >&2
+if [[ $# -gt 1 || ( "$mode" != build && "$mode" != play && "$mode" != check-editor ) ]]; then
+  echo 'Usage: scripts/expedition-android-qa.command [build|play|check-editor]' >&2
   exit 2
+fi
+# Keep the bundle intact. A loose executable named app/godot or a link to
+# the editor is not a signed application bundle and must never be staged.
+app="${GODOT_APP:-/Applications/Godot.app}"
+verify_editor() {
+  local bundle=$1 executable="$1/Contents/MacOS/Godot"
+  local requirement='identifier "org.godotengine.godot" and anchor apple generic and certificate leaf[subject.OU] = "6K46PWY5DM"'
+  if [[ ! -d "$bundle" || -L "$bundle" || ! -f "$executable" || -L "$executable" || ! -x "$executable" ]] ||
+     ! /usr/bin/codesign --verify --strict --deep -R="$requirement" "$bundle" ||
+     ! /usr/sbin/spctl --assess --type execute "$bundle"; then
+    echo "Expected a complete, signed, Gatekeeper-accepted official Godot.app at $bundle" >&2
+    exit 1
+  fi
+}
+stage_editor() {
+  local target=$1
+  cp -cR "$app" "$target/Godot.app"
+  verify_editor "$target/Godot.app"
+  # Godot's self-contained mode reads this beside the app on macOS.
+  touch "$target/_sc_"
+}
+remove_work() {
+  python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' "$work"
+}
+umask 077
+verify_editor "$app"
+if [[ "$mode" == check-editor ]]; then
+  work=$(mktemp -d /private/tmp/kithlands-android.XXXXXXXX)
+  trap remove_work EXIT
+  stage_editor "$work"
+  echo 'The installed editor and private copy passed signature and Gatekeeper checks.'
+  exit 0
 fi
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 : "${JAVA_HOME:?Point JAVA_HOME at an OpenJDK 17 home}"
 : "${GODOT_TPZ:?Point GODOT_TPZ at the official Godot 4.7.2 .tpz file}"
-app="${GODOT_APP:-/Applications/Godot.app}"
 sdk="$ANDROID_HOME"
 adb="$sdk/platform-tools/adb"
 signer="$sdk/build-tools/36.0.0/apksigner"
@@ -28,7 +59,6 @@ sha=f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
 if [[ $(shasum -a 256 "$GODOT_TPZ" | cut -d' ' -f1) != "$sha" ]]; then
   echo 'Expected the 4.7.2 stable export templates archive' >&2; exit 1
 fi
-umask 077
 mkdir -p client/tmp
 out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
 echo "QA output $out"
@@ -44,7 +74,7 @@ cleanup() {
   if [[ -n "$emulator" ]]; then kill "$emulator" 2>/dev/null || true; wait "$emulator" || true; fi
   if [[ -n "$host" ]]; then kill "$host" 2>/dev/null || true; wait "$host" 2>/dev/null || true; fi
   if [[ -n "$started" ]]; then "$adb" kill-server || true; fi
-  python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' "$work"
+  remove_work
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
@@ -76,8 +106,7 @@ export ANDROID_ADB_SERVER_PORT
 export ADB_SERVER_SOCKET="tcp:localhost:$ANDROID_ADB_SERVER_PORT"
 serial="emulator-$console"
 mkdir -p "$ANDROID_USER_HOME" "$work/editor_data" "$work/expedition-android/game"
-cp -cR "$app" "$work/Godot.app"
-touch "$work/_sc_"
+stage_editor "$work"
 godot="$work/Godot.app/Contents/MacOS/Godot"
 if [[ $("$godot" --version) != 4.7.2.stable.* ]]; then echo 'Use Godot 4.7.2 stable' >&2; exit 1; fi
 unzip -p "$GODOT_TPZ" templates/android_debug.apk >"$work/android_debug.apk"
@@ -137,6 +166,7 @@ stage terrain --script "$root/scripts/terrain_export.gd"
 sed -i '' 's@assets/region_ground.glb@assets/valley_tiles.scn@' "$game/region.gd"
 stage compile --check-only --script res://expedition.gd
 stage export --export-debug Android "$out/field.apk"
+verify_editor "$work/Godot.app"
 unzip -p "$out/field.apk" assets/type/OFL.txt | cmp - godot/type/OFL.txt
 "$signer" verify --verbose "$out/field.apk"
 echo "Signed debug export $out/field.apk"

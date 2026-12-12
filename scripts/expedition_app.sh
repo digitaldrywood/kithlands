@@ -1,6 +1,41 @@
 #!/bin/bash
 # Called from expedition.command after mesh staging and native imports.
 set -euo pipefail
+identity="${KITHLANDS_DEVELOPER_ID-}"
+if [[ "${KITHLANDS_DEVELOPER_ID+x}" && "$identity" != "Developer ID Application: "?* ]]; then
+  echo 'Set KITHLANDS_DEVELOPER_ID to the full Developer ID Application certificate name or unset it for local play.' >&2
+  exit 2
+fi
+
+sign_bundle() {
+  local bundle=$1 renderer="$1/Contents/MacOS/KithlandsRenderer"
+  local options=(--force --sign -)
+  if [[ -n "$identity" ]]; then
+    options=(--force --timestamp --options runtime --sign "$identity")
+  fi
+
+  # Sign inside out. No --deep on signing and no relaxed entitlements.
+  /usr/bin/codesign "${options[@]}" "$renderer"
+  /usr/bin/codesign "${options[@]}" "$bundle"
+  /usr/bin/codesign --verify --deep --strict "$bundle"
+  if [[ -z "$identity" ]]; then
+    echo 'Local ad hoc signature verified. This app is for local play only.'
+    return
+  fi
+
+  # Refuse a locally issued namesake. Both binaries need Apple Developer
+  # ID Application signatures before archiving for an external notary.
+  local requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+  /usr/bin/codesign --verify --strict -R="$requirement" "$renderer"
+  /usr/bin/codesign --verify --strict -R="$requirement" "$bundle"
+  local staging
+  staging=$(mktemp -d "$out/notary-XXXXXXXX")
+  /usr/bin/ditto -c -k --keepParent "$bundle" "$staging/Kithlands.zip"
+  /usr/bin/unzip -tq "$staging/Kithlands.zip"
+  echo "Prepared $staging/Kithlands.zip for notarization. No submission was made."
+  echo 'Follow docs/EXPEDITION_SIGNING.md before distribution.'
+}
+
 out=$1
 app="$out/Kithlands.app"
 preset="$out/game/export_presets.cfg"
@@ -29,7 +64,5 @@ mv "$out/launcher" "$bin/Kithlands"
 # The local server consumes the JSON definitions, including layouts, but
 # the older Phaser dungeon artwork has no consumers in the expedition.
 rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$resources/shared/"
-codesign --force --sign - "$bin/KithlandsRenderer"
-codesign --force --sign - "$app"
-codesign --verify --deep --strict "$app"
+sign_bundle "$app"
 du -sh "$app"
