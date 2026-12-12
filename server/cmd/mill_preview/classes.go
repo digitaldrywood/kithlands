@@ -6,9 +6,17 @@ import (
 	"strings"
 )
 
+type firstLesson struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Level       int    `json:"level"`
+	Party       int    `json:"party"`
+}
+
 type classCard struct {
-	StarterArmor string `json:"starter_armor"`
-	StarterProp  string `json:"starter_prop"`
+	Lesson       *firstLesson `json:"lesson,omitempty"`
+	StarterArmor string       `json:"starter_armor"`
+	StarterProp  string       `json:"starter_prop"`
 
 	ArmorType   string `json:"armor_type"`
 	ID          string `json:"id"`
@@ -59,7 +67,7 @@ func (f *fieldSession) initClasses() error {
 			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
 				return fmt.Errorf("invalid class %q for %s", path, h.ID)
 			}
-			h.Classes = append(h.Classes, classCard{t.StarterArmor, t.StarterProp, t.ArmorType, path, t.Title, t.Signature, t.Role, t.Description})
+			h.Classes = append(h.Classes, classCard{StarterArmor: t.StarterArmor, StarterProp: t.StarterProp, ArmorType: t.ArmorType, ID: path, Title: t.Title, Signature: t.Signature, Role: t.Role, Description: t.Description})
 		}
 		f.heroes[i] = h
 	}
@@ -143,4 +151,36 @@ func (f *fieldSession) changeClass(action string) {
 		f.Progress.HP[i] = f.member(f.Progress, i).MaxHP
 		f.Mana[i] = 100
 	}
+}
+
+// Pair creation cards with the same basic move selected by the live action bar.
+// Clone the class slice so lessons do not inflate every simulation response.
+func (f *fieldSession) lessons(cards []classCard) []classCard {
+	out := slices.Clone(cards)
+	for i, c := range out {
+		for _, s := range f.rules.Skills {
+			if s.Owner != f.roleOrder(c.Role) {
+				continue
+			}
+			if basic, ok := f.openingSkill(s.ID, c.ID); ok {
+				out[i].Lesson = &firstLesson{basic.Name, basic.Description, f.rules.SignatureLevel, enemyID}
+				break
+			}
+		}
+	}
+	return out
+}
+
+func (f *fieldSession) openingSkill(id, trait string) (fieldSkill, bool) {
+	basic, ok := f.rules.BasicSkills[id]
+	if !ok {
+		return fieldSkill{}, false
+	}
+	if specific, found := f.rules.BasicSkills[trait]; found {
+		basic = specific
+	}
+	if basic.Icon == "" {
+		basic.Icon = id
+	}
+	return basic, true
 }

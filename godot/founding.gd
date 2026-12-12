@@ -521,11 +521,22 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		)
 		if not portrait and i == path:
 			_diamond(box.end - Vector2(24, 41), 7, GOLD)
-	var y := 873 if portrait else 469
+	var y := 859 if portrait else 458
 	var w := 411 if portrait else 338
-	_text("Class specialty    ·    " + c.signature, x, y, w, 18, GOLD, true)
+	var first: Dictionary = c.lesson
+	_text("Level 1   ·   " + first.name, x, y, w, 18, GOLD, true)
+	_text(first.description, x, y + 24, w, 16, MILK)
+	_text(
+		"Lv %d   ·   %d heroes   ·   %s" % [first.level, first.party, c.signature],
+		x,
+		y + 59,
+		w,
+		17,
+		GOLD,
+		true
+	)
 	panel.draw_multiline_string(
-		regular, Vector2(x, y + 33), c.description, HORIZONTAL_ALIGNMENT_CENTER, w - 1, 18, 3, DIM
+		regular, Vector2(x, y + 81), c.description, HORIZONTAL_ALIGNMENT_CENTER, w - 1, 16, 2, DIM
 	)
 	var box := begin.get_rect()
 	var hot := begin.is_hovered() or begin.has_focus()

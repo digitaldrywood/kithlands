@@ -8,9 +8,15 @@
   "spawn":{"x":-5,"z":0},
   "signature_level":4,
   "basic_skills":{
+    "chain":{"name":"Quickshot","description":"Loose one arrow at a distant foe.","icon":"chain","cost":9,"cooldown":3.6},
+    "frost":{"name":"Frost cut","description":"Cut one enemy at close range.","icon":"frost","cost":8,"cooldown":3.2},
+    "ward":{"name":"Knuckle","description":"Pummel a foe within arm’s reach.","icon":"ward","cost":6,"cooldown":2.9},
+    "leech":{"name":"Dusk cut","description":"Strike one foe in melee.","icon":"leech","cost":7,"cooldown":3},
+    "barrier":{"name":"Salve","description":"Treat the most injured living ally.","icon":"barrier","cost":8,"cooldown":3.8},
+    "bloom":{"name":"Regrow","description":"Heal the most injured living ally.","icon":"bloom","cost":9,"cooldown":3.9},
     "slash":{"name":"Strike","description":"Strike one enemy within melee reach.","cost":7,"cooldown":3},
-    "spark":{"name":"Ember","description":"Launch a small ember at one enemy.","cost":10,"cooldown":4},
-    "mend":{"name":"Mend","description":"Restore health to the most injured living ally.","cost":10,"cooldown":4}
+    "spark":{"name":"Ember","description":"Send an ember at one distant foe.","cost":10,"cooldown":4},
+    "mend":{"name":"Mend","description":"Heal the most injured living ally.","cost":10,"cooldown":4}
   },
   "skills":[
     {"id":"slash","name":"Crescent","icon":"slash","description":"Sweep every foe within reach.","owner":0,"cost":9,"cooldown":3,"duration":0,"unlock_level":1,"range":2.55},

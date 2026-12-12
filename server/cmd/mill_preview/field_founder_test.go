@@ -137,3 +137,35 @@ func TestFounderTradeTracking(t *testing.T) {
 		t.Fatal("class specialization did not grant tracking")
 	}
 }
+
+func TestAllClassLessons(t *testing.T) {
+	f := fresh(t)
+	seen := map[string]bool{}
+	for _, hero := range f.creationFrame(true, "").Roster {
+		for _, c := range hero.Classes {
+			g := fresh(t)
+			g.creating = true
+			v := g.creationStep(fieldCommand{Action: "create:" + hero.ID + ":" + c.ID})
+			if v.Creating || v.Level != 1 || len(v.Inventory) != 0 || c.Lesson == nil {
+				t.Fatalf("%s %s: invalid new game %s", hero.ID, c.ID, v.Message)
+			}
+			count := 0
+			for _, s := range v.Skills {
+				if !s.Basic || !s.Learned {
+					continue
+				}
+				count++
+				if s.Name != c.Lesson.Name || s.Description != c.Lesson.Description || s.UpgradeName != c.Signature || s.UpgradeParty != c.Lesson.Party || s.UpgradeLevel != c.Lesson.Level || s.AOE || s.Cooldown <= 0 || s.Cost <= 0 {
+					t.Fatalf("%s %s: lesson %#v does not match %#v", hero.ID, c.ID, c.Lesson, s)
+				}
+				seen[s.Name] = true
+			}
+			if count != 1 {
+				t.Fatalf("%s %s: got %d starting abilities", hero.ID, c.ID, count)
+			}
+		}
+	}
+	if len(seen) != len(f.heroes) {
+		t.Fatal("shared lessons", seen)
+	}
+}

@@ -225,10 +225,6 @@ func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
 	}
 	if s.ID == "spark" && f.meleeDPS(i) {
 		s.Range = 2.55
-		if s.Basic {
-			s.Name = "Frost cut"
-			s.Description = "Strike one enemy in melee reach."
-		}
 	}
 	switch s.ID {
 	case "mend", "slash", "spark":

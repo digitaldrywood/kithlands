@@ -396,7 +396,7 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Owner = i
 		hero = f.hero(f.Lineup[i])
 	}
-	if basic, ok := f.rules.BasicSkills[s.ID]; ok {
+	if basic, ok := f.openingSkill(s.ID, hero.Trait); ok {
 		s.Name = hero.Signature
 		if mod, ok := f.rules.Traits[hero.Trait]; ok {
 			s.Icon = mod.Icon
@@ -407,7 +407,7 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 		s.Upgraded = f.signatures() && i >= 0
 		if !s.Upgraded {
 			s.Basic = true
-			s.Name, s.Description, s.Icon = basic.Name, basic.Description, s.ID
+			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
 			s.Cost, s.Cooldown, s.Duration = basic.Cost, basic.Cooldown, basic.Duration
 		} else {
 			switch hero.Trait {

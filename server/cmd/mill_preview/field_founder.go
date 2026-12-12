@@ -91,6 +91,9 @@ func (f *fieldSession) creationFrame(init bool, msg string) fieldFrame {
 		v.World = f.raw
 	}
 	f.rosterFrame(&v)
+	for i, h := range v.Roster {
+		v.Roster[i].Classes = f.lessons(h.Classes)
+	}
 	v.CanSwap = false
 	return v
 }
