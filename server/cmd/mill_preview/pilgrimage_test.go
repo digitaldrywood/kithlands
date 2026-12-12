@@ -568,6 +568,8 @@ func (p *pilgrimage) recruit(id string) {
 			p.fight()
 		case p.f.pending != "" || p.v.Remaining > 0:
 			p.turn("")
+		case p.v.Trial != nil:
+			p.turn(p.v.Trial.Serial + "guide")
 		default:
 			c := p.v.Council
 			if p.bonds > 0 && c != nil && len(c.Replies) == 2 && strings.HasPrefix(c.Replies[0].ID, "pledge:") {

@@ -38,6 +38,7 @@ var notice := Label.new()
 var bag := preload("res://satchel.gd").new()
 var almanac := preload("res://almanac.gd").new()
 var climate := preload("res://field_climate.gd").new()
+var trial := preload("res://field_trial.gd").new()
 var council := preload("res://council.gd").new()
 var curtain := preload("res://story_curtain.gd").new()
 var booted := false
@@ -120,6 +121,8 @@ func _ready() -> void:
 	add_child(curtain)
 	add_child(almanac)
 	almanac.ordered.connect(order)
+	add_child(trial)
+	trial.ordered.connect(order)
 	add_child(council)
 	council.ordered.connect(order)
 	bag.ordered.connect(order)
@@ -176,7 +179,14 @@ func order(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if shelf.veil.visible or not booted or founding or almanac.visible or council.visible:
+	if (
+		shelf.veil.visible
+		or not booted
+		or founding
+		or almanac.visible
+		or trial.visible
+		or council.visible
+	):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if tactics.handle_key(event):
@@ -502,6 +512,7 @@ func receive(data: Dictionary) -> void:
 	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs
 	bag.refresh(data)
+	trial.refresh(data)
 	council.refresh(data)
 	curtain.refresh(data)
 	if data.path.is_empty() and not link.intent.has("go"):
@@ -628,7 +639,7 @@ func _process(dt: float) -> void:
 	wheel.rotate_x(dt * 0.48)
 	if feedback.score:
 		feedback.score.reading = (
-			bag.visible or almanac.visible or council.visible or shelf.veil.visible
+			bag.visible or almanac.visible or trial.visible or council.visible or shelf.veil.visible
 		)
 	var mode := int(shelf.settings.values.movement)
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
@@ -649,6 +660,7 @@ func _process(dt: float) -> void:
 		or bag.visible
 		or atlas.expanded
 		or almanac.visible
+		or trial.visible
 		or council.visible
 	):
 		link.axis = Vector2.ZERO

@@ -388,6 +388,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.swap(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "contract:"); ok {
 		f.contractAction(id)
+	} else if strings.HasPrefix(c.Action, "trial:") {
+		f.trialAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "story:") {
 		f.storyAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "class:") {

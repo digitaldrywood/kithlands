@@ -1,0 +1,185 @@
+{
+  "alden": [
+    {
+      "kind": "gears",
+      "title": "The millstone",
+      "task": "Engage the spindle. Align every brass pointer with its upper notch.",
+      "tint": "edbf79",
+      "start": "3123",
+      "goal": "0000",
+      "mastery": 3
+    },
+    {
+      "kind": "signal",
+      "title": "First watch",
+      "task": "Raise three signal flags when the watchman turns the winch.",
+      "tint": "ffba5c",
+      "start": "",
+      "goal": "251",
+      "mastery": 5
+    }
+  ],
+  "rook": [
+    {
+      "kind": "lamps",
+      "title": "Coals in the bloom",
+      "task": "Bank the last coals. Every petal should glow.",
+      "tint": "ff8051",
+      "start": "010101001",
+      "goal": "111111111",
+      "mastery": 3
+    },
+    {
+      "kind": "pour",
+      "title": "Sap and fire",
+      "task": "Share the warming sap equally between the two large crucibles.",
+      "tint": "ffbe75",
+      "start": "800",
+      "goal": "440",
+      "vessels": "853",
+      "mastery": 5
+    }
+  ],
+  "mira": [
+    {
+      "kind": "pour",
+      "title": "The dry pump",
+      "task": "Set aside two measures of spring water in each small jug.",
+      "tint": "82dced",
+      "start": "700",
+      "goal": "322",
+      "vessels": "742",
+      "mastery": 3
+    },
+    {
+      "kind": "trail",
+      "title": "A living channel",
+      "task": "Water every bed once. Keep the roots dry.",
+      "tint": "b5d973",
+      "start": "@...#....#.....##...##...",
+      "goal": "",
+      "mastery": 5
+    }
+  ],
+  "brin": [
+    {
+      "kind": "push",
+      "title": "The chain trolley",
+      "task": "Push the packed chain onto the brass ring.",
+      "tint": "c7a788",
+      "start": "######...##.*.##@..######",
+      "goal": "8",
+      "mastery": 3
+    },
+    {
+      "kind": "gears",
+      "title": "The rescue roster",
+      "task": "Set the four tally wheels to their marks. Each represents one cage.",
+      "tint": "dbbf7f",
+      "start": "1312",
+      "goal": "0000",
+      "mastery": 5
+    }
+  ],
+  "kest": [
+    {
+      "kind": "trail",
+      "title": "Nest lining",
+      "task": "Collect all the down in one sweep around the thorns.",
+      "tint": "afc67c",
+      "start": "##...#..#.#.#..#....##@#.",
+      "goal": "",
+      "mastery": 3
+    },
+    {
+      "kind": "signal",
+      "title": "A break in the wind",
+      "task": "Nestle four eggs into the eyrie as the wind drops.",
+      "tint": "b7dcfc",
+      "start": "",
+      "goal": "1425",
+      "mastery": 5
+    }
+  ],
+  "fenn": [
+    {
+      "kind": "gears",
+      "title": "The chalk reef",
+      "task": "Turn the shell cutters until their tips face the light.",
+      "tint": "80ecf5",
+      "start": "3103",
+      "goal": "0000",
+      "mastery": 3
+    },
+    {
+      "kind": "pour",
+      "title": "A violet cure",
+      "task": "Divide the sea balm evenly. One dose for now and one for morning.",
+      "tint": "daacff",
+      "start": "600",
+      "goal": "330",
+      "vessels": "641",
+      "mastery": 5
+    }
+  ],
+  "vara": [
+    {
+      "kind": "push",
+      "title": "An archive on ice",
+      "task": "Slide the ledger chest into the moonlight to read its seal.",
+      "tint": "cba6ff",
+      "start": "....##...##.*..#..@.#####",
+      "goal": "1",
+      "mastery": 3
+    },
+    {
+      "kind": "lamps",
+      "title": "The names beneath",
+      "task": "Break the frost on every name. Leave no pane lit.",
+      "tint": "9ccafa",
+      "start": "110101110",
+      "goal": "000000000",
+      "mastery": 5
+    }
+  ],
+  "oren": [
+    {
+      "kind": "signal",
+      "title": "A woven cradle",
+      "task": "Catch the reed ends as the shuttle passes through the frame.",
+      "tint": "b5e38a",
+      "start": "",
+      "goal": "421",
+      "mastery": 3
+    },
+    {
+      "kind": "trail",
+      "title": "Twining roots",
+      "task": "Cover all the silt once. Take the roots around the stones.",
+      "tint": "daca7a",
+      "start": "@...#..#....#..#....#....",
+      "goal": "",
+      "mastery": 5
+    }
+  ],
+  "sol": [
+    {
+      "kind": "push",
+      "title": "Weight of the arch",
+      "task": "Move the sandstone block onto the plinth to brace the door.",
+      "tint": "ffe7a3",
+      "start": "...##.#..#..*.#..@.#....#",
+      "goal": "0",
+      "mastery": 3
+    },
+    {
+      "kind": "lamps",
+      "title": "Nine vows",
+      "task": "Light every votive bowl. The flame travels along carved channels.",
+      "tint": "f5c679",
+      "start": "101110011",
+      "goal": "111111111",
+      "mastery": 5
+    }
+  ]
+}

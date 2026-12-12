@@ -14,7 +14,9 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 			return
 		}
 		var cmd fieldCommand
-		if tick%6 == 0 {
+		if trial := f.trialView(d); trial != nil {
+			cmd.Action = trial.Serial + "guide"
+		} else if tick%6 == 0 {
 			if f.frame(false).Combat {
 				for _, skill := range f.frame(false).Skills {
 					if skill.Remaining == 0 && !skill.Locked && f.Casting.Remaining == 0 && skill.ID != "retreat" && skill.ID != "potion" && skill.ID != "guard" {

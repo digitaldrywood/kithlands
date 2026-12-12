@@ -187,6 +187,11 @@ func explore_origins() -> void:
 					await shot(id + "-battle-" + str(seen.size()))
 					seen[task] = true
 				await act(frame)
+			elif frame.has("trial"):
+				if not seen.has(task + "trial"):
+					await shot(id + "-trial-" + str(task.right(1)))
+					seen[task + "trial"] = true
+				game.order(frame.trial.serial + "guide")
 			elif previous != task or (not frame.path and tick % 6 == 0):
 				if previous != task:
 					await shot(id + "-step-" + str(task.right(1)))

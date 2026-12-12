@@ -107,7 +107,11 @@ func TestFieldFirstStoryAuto(t *testing.T) {
 			for i := range d.Steps {
 				pulse(f, fieldCommand{Action: "use:" + d.stepID(i)})
 				for tick := 0; tick < 500 && f.Chapters[d.ID] == i && f.soloID() != ""; tick++ {
-					v := pulse(f, fieldCommand{})
+					var cmd fieldCommand
+					if trial := f.trialView(d); trial != nil {
+						cmd.Action = trial.Serial + "guide"
+					}
+					v := pulse(f, cmd)
 					low = min(low, f.Progress.HP[0])
 					for _, e := range v.Events {
 						if e.Actor == "0" && e.Amount > 0 {

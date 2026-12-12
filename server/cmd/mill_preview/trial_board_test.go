@@ -1,0 +1,136 @@
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestTrialSolutions(t *testing.T) {
+	for _, s := range fresh(t).storyDefs {
+		for i, d := range s.Trials {
+			t.Run(s.ID+"/"+d.Kind, func(t *testing.T) {
+				route := d.solution(d.Start)
+				if route == "" || len(route) > trialLimit {
+					t.Fatalf("unsolvable %s", d.Title)
+				}
+				after := 2*i + 2
+				f := fresh(t)
+				pulse(f, fieldCommand{Action: "story:" + s.ID})
+				f.Chapters[s.ID] = after
+				site := s.stepID(after)
+				f.warp(f.place(site).point)
+				before := f.Masteries[s.ID].XP
+				v := pulse(f, fieldCommand{Action: "use:" + site})
+				act := func(key string) {
+					if v.Trial == nil {
+						t.Fatal("closed before last move")
+					}
+					v = pulse(f, fieldCommand{Action: v.Trial.Serial + key})
+				}
+				if d.Kind == "signal" {
+					act("2")
+					if !v.Trial.Manual {
+						t.Fatal("could not pause")
+					}
+					if v.Trial.Needle == int(d.Goal[0]-'0') {
+						act("3")
+					}
+					act("1")
+					if v.Trial.Count != 0 {
+						t.Fatal("timing ignored")
+					}
+				}
+				for j, key := range route {
+					if d.Kind == "signal" {
+						for n := 0; n < 7 && v.Trial.Needle != int(d.Goal[j]-'0'); n++ {
+							act("3")
+						}
+					}
+					act(string(key))
+					if j == 0 {
+						file := filepath.Join(t.TempDir(), "trial.json")
+						if err := f.save(file); err != nil {
+							t.Fatal(err)
+						}
+						var err error
+						f, err = testGame(t).newField(fieldShared, file)
+						if err != nil {
+							t.Fatal(err)
+						}
+						next := f.frame(false)
+						if next.Trial == nil || next.Trial.Serial != v.Trial.Serial || next.Trial.Board != v.Trial.Board || next.Trial.Manual != v.Trial.Manual {
+							t.Fatal("lost trial checkpoint")
+						}
+						v = next
+					}
+				}
+				if v.Trial != nil || f.Chapters[s.ID] != after+1 || f.Masteries[s.ID].XP != before+d.Mastery || f.Marks["trial:"+site] != 1 {
+					t.Fatalf("trial not credited %+v, xp %d", v.Trial, f.Masteries[s.ID].XP)
+				}
+				// Replaying a finished trial still advances the chapter without farming XP.
+				f.Chapters[s.ID] = after
+				v = pulse(f, fieldCommand{Action: "use:" + site})
+				if v.Trial.Award != 0 {
+					t.Fatal("repeat bonus")
+				}
+				for range route {
+					act("guide")
+				}
+				if f.Chapters[s.ID] != after+1 || f.Masteries[s.ID].XP != before+d.Mastery {
+					t.Fatal("guided replay")
+				}
+			})
+		}
+	}
+}
+
+func TestTrialControls(t *testing.T) {
+	f := fresh(t)
+	d := f.story("alden")
+	pulse(f, fieldCommand{Action: "story:" + d.ID})
+	f.Chapters[d.ID] = 2
+	at := f.place(d.stepID(2))
+	f.warp(at.point)
+	v := pulse(f, fieldCommand{Action: "use:" + at.ID})
+	first := v.Trial.Serial
+	send := func(cmd string) *trialView {
+		v = pulse(f, fieldCommand{Action: cmd})
+		return v.Trial
+	}
+	if send(first+"1").Count != 1 {
+		t.Fatal("did not move")
+	}
+	if send(first+"1").Count != 1 {
+		t.Fatal("repeated stale input")
+	}
+	if send(v.Trial.Serial+"undo").Count != 0 || send(v.Trial.Serial+"guide").Award != 0 {
+		t.Fatal("guidance")
+	}
+	if send(v.Trial.Serial+"reset").Count != 0 || !v.Trial.Guided {
+		t.Fatal("reset restored mastery")
+	}
+	resume := v.Trial.Serial
+	if send(resume+"close") != nil || send(resume+"guide") != nil {
+		t.Fatal("input after close")
+	}
+	send("use:" + at.ID)
+	if v.Trial == nil || !v.Trial.Guided {
+		t.Fatal("lost guidance flag")
+	}
+	cmd := v.Trial.Serial + "1"
+	f.Foes[0].Chasing = true
+	f.trialAction(cmd)
+	f.Foes[0].Chasing = false
+	f.warp(d.Start)
+	f.trialAction(cmd)
+	if f.Practice[d.ID].Trace != "" {
+		t.Fatal("remote action or combat input")
+	}
+	for _, trace := range []string{"12x", "9", "1224", strings.Repeat("1", trialLimit+1)} {
+		f.Practice[d.ID].Trace = trace
+		if f.checkTrials(&f.expedition) == nil {
+			t.Errorf("invalid trace %q", trace)
+		}
+	}
+}

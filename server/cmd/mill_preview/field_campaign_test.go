@@ -171,6 +171,8 @@ func (c *campaign) mission(kind, id string) {
 			c.fight()
 		case c.f.pending != "" || c.v.Remaining > 0 || c.f.Contract != nil && c.f.Contract.Delay > 0:
 			c.turn("")
+		case c.v.Trial != nil:
+			c.turn(c.v.Trial.Serial + "guide")
 		default:
 			c.turn(c.v.Story.Action)
 		}

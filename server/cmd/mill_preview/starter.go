@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Trials                    []trialDef
 	Fellow                    *fellowshipDef
 	Heritage                  heritageHouse
 	Chronicle                 chronicle
@@ -30,11 +31,13 @@ type storyDef struct {
 	Start                     point
 }
 type fieldStories struct {
+	Practice     map[string]*trialRun      `json:"practice,omitempty"`
 	Fellows      map[string]*fellowshipRun `json:"fellows,omitempty"`
 	StoryEdition int                       `json:"story_edition,omitempty"`
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
+	Trial  *trialView      `json:"trial,omitempty"`
 	Fellow *fellowshipView `json:"fellow,omitempty"`
 	Legacy *heritageView   `json:"legacy,omitempty"`
 	Story  storyCard       `json:"story"`
@@ -61,6 +64,9 @@ func (f *fieldSession) initStories(dir string) error {
 		return err
 	}
 	if err = json.Unmarshal(b, &book); err != nil {
+		return err
+	}
+	if err = readTrials(dir, book.Stories); err != nil {
 		return err
 	}
 	var raw map[string]json.RawMessage
@@ -235,6 +241,13 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 			}
 		}
 	}
+	frame.Trial = f.trialView(d)
+	if q, ok := d.trial(step); ok {
+		frame.Story.Description += " " + q.Task
+	}
+	if q, ok := d.trial(step - 1); ok && f.Marks["trial:"+d.stepID(step-1)] > 0 {
+		frame.Story.Description += " Mastered " + q.Title + "."
+	}
 	f.vowStory(d, &frame.Story)
 	f.fellowFrame(d, frame)
 	frame.Objective = frame.Story.Objective
@@ -313,6 +326,13 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if combat != kill {
 		return
 	}
+	if q, ok := d.trial(i); ok {
+		f.beginTrial(d, q)
+		return
+	}
+	f.finishChapter(d, i, kill)
+}
+func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 	f.Chapters[d.ID] = i + 1
 	f.dirty = true
 	f.Progress.Message = d.Steps[i][2]
