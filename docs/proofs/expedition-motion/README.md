@@ -592,3 +592,37 @@ PATROL_OUT="$out" FIELD_PORT="$FIELD_PORT" godot --path godot \
   --script "$PWD/scripts/field_patrol_profile.gd" --resolution 1152x648 \
   --rendering-method forward_plus --rendering-driver metal --audio-driver Dummy --max-fps 50
 ```
+
+## Fenn on a diagonal bank
+
+A gathering reach used to suppress the body lift that keeps the tail out
+of the sand. On the diagonal bank with slopes −0.16 and +0.19, the near
+spur crossed the floor by 72 mm in the broadest tested pose. Fenn now
+adjusts pitch at the tail joint during a reach, checking the clearance
+again after the bend. The support point at each fluke tip includes its
+outer edge when the swimmer is lying down.
+
+![Metal before above and after below at frames 26, 43 and 58 of a reach](reach-tmJPzvO6.jpg)
+
+These Metal frames use appearance 300000 at a 60 Hz simulation step.
+The reaching wrist matched the old pose at frames 12, 26 and 43.
+On release it shifted vertically by 1.6 mm at frame 58 and 3.1 mm at
+frame 72. The browser study uses the same slope and camera, with the
+actual Fenn mesh included in an isolated WebGL export. The rows show
+gathering, falling and rising. The far fluke bears the weight at rest,
+which is difficult to see from this side. These are posed studies.
+Live harvesting on arbitrary uneven ground still needs review.
+
+![Chrome frames 26, 43 and 58 for each motion](swim-web-tmJPzvO6.jpg)
+
+The headless test projects every vertex of both tail parts against the
+bank on **every simulated frame**. Four builds, five gradients, ten motion
+states and two rates (30 and 60 Hz) gave 27,000 poses. The lowest vertex
+stayed 1–185 mm above the test plane. Once down and settled, the maximum
+gap was 1.34 mm rounded up. These bounds cover tail and fluke geometry
+only. The separate 27-outfit test also passed its own tolerances.
+
+```sh
+godot --headless --path godot --script "$PWD/scripts/field_swim_test.gd"
+STUDIO_OUTFITS=1 godot --headless --path godot --script "$PWD/scripts/field_knockdown_test.gd"
+```

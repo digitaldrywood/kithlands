@@ -50,22 +50,20 @@ func settle(
 			* sweep
 		)
 	)
+	var world := _rig.global_transform
+	var hips := world * base
+	var joint := hips * Transform3D(Basis(tail), _tail)
+	var low := _clearance(bones.footing, joint, tip)
+	# A reaching swimmer must stay anchored at the hands. Curl the tail
+	# up a rising bank, or let it trail lower when the ground drops away.
+	if work > 0.:
+		var bend := clampf((.09 - low) * 1.4, -.27, .32) * work
+		var axis := base.basis.inverse() * Vector3.RIGHT
+		tail = Quaternion(axis.normalized(), bend) * tail
+		joint = hips * Transform3D(Basis(tail), _tail)
+		low = _clearance(bones.footing, joint, tip)
 	bones.set_bone_pose_rotation(bones._ids.Tail, tail)
 	bones.set_bone_pose_rotation(bones._ids.Fluke, tip)
-	var world := _rig.global_transform
-	var joint := world * base * Transform3D(Basis(tail), _tail)
-	var fin := joint * Transform3D(Basis(tip), _fluke)
-	# Sample the path under the two lobes. Pitch and roll are both
-	# relevant on banks and when the entire rig falls on its side.
-	var root := _rig.get_parent_node_3d().global_position
-	var low := minf(
-		_gap(bones.footing, joint * Vector3(0., -.631, -.42), root) - .012,
-		_gap(bones.footing, fin.origin, root) - .066
-	)
-	for side in [-1., 1.]:
-		var spur := joint * Vector3(.244 * side, -.681, -.224)
-		low = minf(low, _gap(bones.footing, spur, root) - .009)
-		low = minf(low, _gap(bones.footing, fin * Vector3(.317 * side, .186, -.297), root))
 	var height: float = (
 		(.103 + .032 * sin(cycle - .39) + .029 * move - .041 * load - .033 * flinch) * (1. - fallen)
 	)
@@ -81,6 +79,22 @@ func settle(
 	_floor = maxf(-low + buffer, lerpf(_floor, fix, 1. - exp(-dt * 24.)))
 	base.origin += world.basis.inverse() * Vector3.UP * _floor * (1. - work)
 	return base
+
+
+func _clearance(footing: Callable, joint: Transform3D, tip: Quaternion) -> float:
+	var fin := joint * Transform3D(Basis(tip), _fluke)
+	# Sample the path under the two lobes. Pitch and roll are both
+	# relevant on banks and when the entire rig falls on its side.
+	var root := _rig.get_parent_node_3d().global_position
+	var low := minf(
+		_gap(footing, joint * Vector3(0., -.631, -.42), root) - .012,
+		_gap(footing, fin.origin, root) - .066
+	)
+	for side in [-1., 1.]:
+		var spur := joint * Vector3(.244 * side, -.681, -.224)
+		low = minf(low, _gap(footing, spur, root) - .009)
+		low = minf(low, _gap(footing, fin * Vector3(.318 * side, .186, -.297), root) - .001)
+	return low
 
 
 func _gap(footing: Callable, at: Vector3, root: Vector3) -> float:

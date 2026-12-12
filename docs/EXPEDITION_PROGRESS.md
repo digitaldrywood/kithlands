@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Banks and benchmark isolation
+
+[Fenn’s tail and fluke](proofs/expedition-motion/README.md#fenn-on-a-diagonal-bank)
+cleared all 27,000 simulated poses after a correction to gathering on slopes.
+Uneven terrain and contact during real harvesting remain open for review.
+The browser benchmark now checks the static shell for a timing build before
+starting the game. A mock ordinary server received one GET and no gameplay
+requests. An isolated profile passed all four windows in
+`client/tmp/expedition-benchmark-5QiXpX/report.json`. Packaging refused the
+timing build. Rebuild older timing exports before running the new harness.
+
 ## December 12 · Hero preview and repeated travel
 
 On M1 Max Metal at 1100×700, hiding the main 3D viewport until company
