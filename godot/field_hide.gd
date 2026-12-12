@@ -4,9 +4,10 @@ const DETAIL := preload("res://field_hide.gdshader")
 const FIBRES := preload("res://surfaces/oak.png")
 const SPECKLE := preload("res://surfaces/moraine.png")
 static var cache := {}
+static var variants := {}
 
 
-static func apply(rig: Node3D, kind: String, livery: String) -> void:
+static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> void:
 	for mesh: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		if mesh.has_meta("regalia"):
 			mesh.free()
@@ -34,37 +35,68 @@ static func apply(rig: Node3D, kind: String, livery: String) -> void:
 				finish.set_shader_parameter("metal", source.metallic)
 				cache[key] = finish
 			mesh.set_surface_override_material(i, cache[key])
-	_dress(rig, livery)
+	_dress(rig, livery, identity)
 
 
 # The Blender library stores offsets in the target bone's rest frame. Mount
 # only the requested meshes, even when an actor is already mid-stride.
-static func _dress(rig: Node3D, livery: String) -> void:
-	if livery.is_empty():
+static func _dress(rig: Node3D, livery: String, identity: String) -> void:
+	if livery.is_empty() and identity not in ["boss", "archivist"]:
 		return
-	var library := preload("res://assets/menagerie.glb").instantiate()
-	for part: MeshInstance3D in library.get_children():
-		if not part.name.begins_with("E" + livery + "_"):
-			continue
-		var fields := part.name.split("_")
-		var joint := rig.find_child(fields[1], true, false)
+	if variants.is_empty():
+		_index(preload("res://assets/menagerie.glb"), "_")
+		_index(preload("res://assets/sovereigns.glb"), "__")
+	# Vesper and the Pale Runner share a coat, but only one wears the thorn collar.
+	var key := identity if variants.has(identity) else "E" + livery
+	for outfit in variants.get(key, []):
+		var joint := rig.find_child(outfit.bone, true, false)
 		if not joint:
 			continue
+		var part := MeshInstance3D.new()
+		part.name = outfit.name
+		part.mesh = outfit.mesh
+		part.transform = outfit.transform
+		part.set_meta("regalia", true)
+		if outfit.style.begins_with("Phase"):
+			part.set_meta("stage", int(outfit.style.trim_prefix("Phase")))
+			part.hide()
+		joint.add_child(part)
+		_flutter(part, outfit.style)
+
+
+# Keep mesh resources shared and avoid instantiating the full catalogue on
+# each spawn. Delimiters distinguish original contract IDs from Go kinds.
+static func _index(scene: PackedScene, delimiter: String) -> void:
+	var library := scene.instantiate()
+	for part: MeshInstance3D in library.get_children():
+		var fields := part.name.split(delimiter)
+		var key := fields[0]
+		if not variants.has(key):
+			variants[key] = []
 		for index in part.mesh.get_surface_count():
 			var mat := part.mesh.surface_get_material(index) as StandardMaterial3D
 			if mat and not mat.emission_enabled:
 				mat.vertex_color_use_as_albedo = true
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		part.owner = null
-		part.reparent(joint, false)
-		part.set_meta("regalia", true)
-		_flutter(part, fields[2])
+		variants[key].append(
+			{
+				"name": part.name,
+				"bone": fields[1],
+				"style": fields[2],
+				"mesh": part.mesh,
+				"transform": part.transform
+			}
+		)
 	library.free()
 
 
 static func _flutter(part: Node3D, style: String) -> void:
 	var side := -1.0 if style.ends_with("0") else 1.0
 	match style:
+		"Fist0", "Fist2":
+			_sway(part, "rotation:x", .25 * side, .65)
+		"Helmspin":
+			_sway(part, "rotation:z", .21, 3.1)
 		"Twitch0", "Twitch2":
 			_sway(part, "rotation:z", .14 * side, .51)
 		"Plume":

@@ -38,7 +38,7 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls civic hedgerow verge; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie sovereigns relics camp region_origins council_halls civic hedgerow verge; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
@@ -50,6 +50,7 @@ STUDIO_OUT="$PWD/godot/portraits" godot --path godot --script "$PWD/art/studio.g
 godot --headless --path godot --import
 godot --headless --path godot --script "$PWD/art/check_expressions.gd"
 godot --headless --path godot --script "$PWD/art/check_terrain.gd"
+godot --headless --path godot --script "$PWD/art/check_sovereigns.gd"
 mkdir -p client/tmp
 STUDIO_OUT="$PWD/client/tmp/fittings-$(date +%s)" godot --path godot --script "$PWD/art/fittings.gd" --resolution 640x640 --rendering-method forward_plus --rendering-driver metal
 FIELD_PORT=18965 FIELD_PROOF="$PWD/client/tmp/visual-$(date +%s)" FIELD_VISUAL=1 ./scripts/expedition.command mac --max-fps 36
@@ -166,3 +167,8 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   in UV.y. Keep the same grid and triangle order for the water surface.
   Check the first path at play distance, especially the flooded banks
   in Alden and Oren. Review shadows separately on Metal and in a browser.
+- `art/sovereigns.py` exports mounted anatomy for bosses and the returning
+  tide. Use `kind__joint__style` as each mesh name. Styles named `Phase2`
+  and higher follow the server's phase and hide on disengage. The checker
+  traverses each encounter and confirms a return to the first stage.
+  Keep Vesper separate from the Pale Runner, who shares a coat colour.

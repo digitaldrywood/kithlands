@@ -26,6 +26,8 @@ var bones
 var attire: Node3D
 var warning: MeshInstance3D
 var _livery := ""
+var _identity := ""
+var _battle_stage := 1
 var _stride := 0.0
 var _channel := ""
 var _work_origin := Vector3.ZERO
@@ -63,7 +65,8 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 		if info.has("model"):
 			rig.scale *= 1.52
 			anchor_height *= 1.52
-		_coat(info.get("livery", ""))
+		_coat(info.get("livery", ""), info.kind)
+		_show_phase(info.get("phase", 1))
 	else:
 		bones = preload("res://field_skeleton.gd").new()
 		rig.add_child(bones)
@@ -113,9 +116,37 @@ func set_headwear(style: String) -> void:
 	preload("res://headwear.gd").new().wear(rig, kind, style)
 
 
-func _coat(livery: String) -> void:
+func _coat(livery: String, identity := "") -> void:
 	_livery = livery
-	preload("res://field_hide.gd").apply(rig, kind, _livery)
+	_identity = identity
+	_battle_stage = 1
+	preload("res://field_hide.gd").apply(rig, kind, _livery, identity)
+	if hostile:
+		anchor_height = HEIGHTS[kind] * rig.scale.y
+		# Keep cast labels above added antlers, pipes and forge chimneys.
+		var extra: float = (
+			{
+				"rowan_boss": .64,
+				"warden_hound": .25,
+				"wake_singer": .47,
+				"wake_forger": .15,
+				"wake_lord": .43,
+				"clinker_boss": .19
+			}
+			. get(identity, 0.)
+		)
+		anchor_height += extra * rig.scale.y
+		badge.position.y = anchor_height
+
+
+# A boss can disengage and return to the first phase. Never infer the
+# current phase from HP or keep an old mantle after the server resets it.
+func _show_phase(stage: int) -> void:
+	if stage == _battle_stage:
+		return
+	_battle_stage = stage
+	for piece in rig.find_children("*__Phase*", "MeshInstance3D", true, false):
+		piece.visible = piece.get_meta("stage", 1) == stage
 
 
 func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> void:
@@ -125,8 +156,9 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		position = goal
 	visible = dist < 23 and not (hostile and down)
 	if hostile:
-		if _livery != info.get("livery", ""):
-			_coat(info.get("livery", ""))
+		if _livery != info.get("livery", "") or _identity != info.kind:
+			_coat(info.get("livery", ""), info.kind)
+		_show_phase(info.get("phase", 1))
 		telegraph(info)
 	if not visible:
 		return
