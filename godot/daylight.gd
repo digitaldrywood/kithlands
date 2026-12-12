@@ -140,8 +140,7 @@ func render(
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)
 	env.backdrop.set_shader_parameter("starlight", night * maxf(0., 1. - dim * 2.5))
 	env.mist.visible = zone == "" and front in ["Mist", "Rain", "Storm"]
-	for lamp in env.lamps:
-		lamp.light_energy = .72 + night * 3. + dim * 3.
+	env.set_lamps(.72 + night * 3. + dim * 3.)
 	var wind := 2.1 if front == "Storm" else 1.45 if front in ["Rain", "Swell"] else 1.
 	for surface in env.surfaces:
 		surface.set_shader_parameter("wind_strength", wind)

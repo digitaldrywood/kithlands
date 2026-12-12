@@ -1,18 +1,21 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://stream_bed.gdshaderinc"
+#include "res://millrace.gdshaderinc"
 uniform sampler2D gravel : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep : source_color;
 uniform vec3 crest : source_color;
 varying vec2 stream;
+varying float height;
 
 void vertex(){
 	// Adjacent spans sample the same wave and foam at their shared edge.
 	stream = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
 	VERTEX.y += 0.018*sin(stream.y*9.0 - TIME*5.0 + 2.5*sin(stream.x*7.0))
 		+ 0.012*cos(stream.y*16.0 - TIME*8.0 + stream.x*9.0);
+	height = (MODEL_MATRIX * vec4(VERTEX, 1.)).y;
 }
 
 void fragment(){
@@ -39,12 +42,30 @@ void fragment(){
 	float depth = mix(.86, .13, banks) + .13 * (1. - eddy);
 	water = bed_light(gravel, stream, eye_ray, normalize(vec3(slope.x,1.,slope.y)),
 			depth, ripple.b, water, .86 * (1. - reflection));
+	float lantern = 0.;
+	if (stream.y > -11. && stream.y < 6.) {
+		vec3 ray = reflect(eye_ray, normalize(vec3(slope.x*.26, 1., slope.y*.26)));
+		vec3 surface = vec3(stream.x, height, stream.y);
+		float lod = clamp(log2(max(.1, -VERTEX.z)*.135), 0., 2.);
+		vec4 panel = mill_image(surface, ray, lod);
+		float fade = smoothstep(-11., -8., stream.y) * (1. - smoothstep(4., 6., stream.y));
+		float strength = (.19 + .48 * reflection) * smoothstep(.02, .28, ray.y);
+		water = mix(water, panel.rgb * vec3(.49, .55, .6), strength * panel.a * fade);
+		// The closest approach of this reflected ray to each lamp. Warm
+		// highlights move across the river when the player orbits.
+		for (int i = 0; i < 3; i++) {
+			vec3 delta = lanterns[i] - surface;
+			vec3 miss = delta - ray * max(0., dot(ray, delta));
+			float spread = 1. + dot(miss, miss) * 23.;
+			lantern += 1. / (spread * spread);
+		}
+		lantern *= lamp_power * fade * (1. - white);
+	}
 	ALBEDO=mix(water,vec3(.49,.7,.74),white);
 	SPECULAR=.33;
 	ROUGHNESS=mix(.18+.06*return_wave.b,.69,white);
 	float shimmer=smoothstep(.54,.85,ripple.b*.66+waves*.34);
-	float windows=exp(-abs(stream.x-.86+.16*eddy)*3.8)*smoothstep(1.,2.3,-stream.y);
 	EMISSION=water*.08+vec3(.38,.68,.81)*(shimmer*.032+white*.14)
-		+vec3(1.,.39,.08)*windows*shimmer*.42
+		+vec3(1.,.39,.08)*lantern*.55
 		+vec3(.16,.24,.31)*reflection*(1.-white);
 }

@@ -143,7 +143,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Atmospheric perspective
 - [ ] Volumetric effects and efficient browser approximations
 - [x] Light shafts
-- [ ] Water reflections and refraction
+- [x] [Water reflections and refraction](proofs/expedition-millrace/README.md) at the Old Mill. Regional lakes still need local reflections.
 - [x] Animated caustics
 - [x] Wind-responsive vegetation
 - [x] Environmental particles

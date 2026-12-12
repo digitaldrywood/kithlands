@@ -335,7 +335,7 @@ func slot(i: int) -> Vector3:
 
 func _process(delta: float) -> void:
 	clock += delta
-	wheel.rotate_x(delta * 0.48)
+	weather.turn_wheel(wheel, delta)
 	var combat := not state.is_empty() and state.enemy != null
 	if mode == Mode.FREE and not combat:
 		var axis := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")

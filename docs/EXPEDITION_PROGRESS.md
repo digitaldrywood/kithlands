@@ -4,6 +4,11 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · At the mill
+
+- [Moving reflections](proofs/expedition-millrace/README.md) at the bridge and wheel in Metal and WebGL. The new atlas imports at 87,174 bytes. Water, stream and graphics checks passed, along with 880 client tests and a client build.
+- [Permanent dialogue choices](proofs/expedition-dialogue/README.md) preview the reward before confirmation. [Patrol culling](proofs/expedition-motion/README.md#patrols-outside-the-camera) keeps the animation clocks running off screen.
+
 ## December 12 · Riverfolk and regalia
 
 [Play the combined release](EXPEDITION_DELIVERY.md). Code through bebcf26a on codex/old-mill-3d. Isolated local proof under client/tmp/part-1797107891687. Inspected the live panel at hero selection without starting an adventure.

@@ -795,7 +795,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 
 
 func _process(dt: float) -> void:
-	wheel.rotate_x(dt * 0.48)
+	weather.turn_wheel(wheel, dt)
 	memorial.drift(state.get("paper_boats", 0), center, dt)
 	if feedback.score:
 		feedback.score.reading = (

@@ -14,6 +14,12 @@ var current := 0
 var mist := Node3D.new()
 
 
+func turn_wheel(wheel: Node3D, seconds: float) -> void:
+	wheel.rotate_x(seconds * .48)
+	# The game can stop the wheel independently of the shader clock.
+	water.set_shader_parameter("axle", Vector2(wheel.basis.y.y, wheel.basis.y.z))
+
+
 func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	var source := FastNoiseLite.new()
 	source.frequency = 0.024
@@ -48,6 +54,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	plane.subdivide_depth = 63 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
+	water.set_shader_parameter("millrace", preload("res://surfaces/millrace.png"))
 	water.set_shader_parameter("gravel", preload("res://surfaces/moraine.png"))
 	water.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 	plane.material = water
@@ -101,6 +108,9 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		halo.material_override = glow
 		halo.position = point + Vector3(0, 0.09, 0.18)
 		add_child(halo)
+	water.set_shader_parameter(
+		"lanterns", PackedVector3Array([lamps[0].position, lamps[1].position, lamps[2].position])
+	)
 	# Spray coming off the river side of the paddle wheel.
 	var spray := CPUParticles3D.new()
 	add_child(spray)
@@ -158,6 +168,12 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	set_look(0)
 
 
+func set_lamps(power: float) -> void:
+	for lamp in lamps:
+		lamp.light_energy = power
+	water.set_shader_parameter("lamp_power", power)
+
+
 func set_look(index: int) -> void:
 	current = wrapi(index, 0, LOOKS.size())
 	sky.ambient_light_color = Color(["a8c4eb", "bdceed", "849fff"][current])
@@ -172,8 +188,7 @@ func set_look(index: int) -> void:
 	sun.rotation_degrees = [Vector3(-42, -48, 0), Vector3(-53, -24, 0), Vector3(-54, 30, 0)][current]
 	sun.light_color = Color(["bbd4ff", "ffdfb2", "779fff"][current])
 	sun.light_energy = [0.76, 1.64, 0.78][current]
-	for lamp in lamps:
-		lamp.light_energy = [4.1, 0.72, 3.5][current]
+	set_lamps([4.1, 0.72, 3.5][current])
 	for surface in surfaces:
 		surface.set_shader_parameter("wet", [1.0, 0.13, 0.56][current])
 	water.set_shader_parameter("deep", Color(["07192d", "093037", "06173c"][current]))
