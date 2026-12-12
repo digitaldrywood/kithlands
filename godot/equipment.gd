@@ -32,7 +32,7 @@ const SLOT_ART := [
 	"ring_2",
 	"charm"
 ]
-const ACTIONS := ["upgrade", "socket", "enchant", "salvage"]
+const ACTIONS := ["upgrade", "socket", "enchant", "rework", "salvage"]
 const LEFT := 680.0
 const HEIGHT := 502.0
 const RIGHT := 436.0
@@ -94,6 +94,8 @@ var modal := Panel.new()
 var confirm_title := Label.new()
 var confirm_detail := Label.new()
 var confirm := Button.new()
+var cycle := Button.new()
+var pattern := 0
 var prompt := ""
 var quote := ""
 var state := {}
@@ -247,12 +249,7 @@ func _build_details() -> void:
 		var b := Button.new()
 		var action: String = ACTIONS[i]
 		_button(
-			right,
-			b,
-			Rect2(17 + 102 * i, 367, 96, 42),
-			action.capitalize(),
-			_review.bind(action),
-			15
+			right, b, Rect2(17 + 81 * i, 367, 78, 42), action.capitalize(), _review.bind(action), 14
 		)
 		improve[action] = b
 	_button(right, pack, Rect2(17, 429, 260, 44), "", _pack, 16)
@@ -265,10 +262,11 @@ func _build_details() -> void:
 func _build_confirm() -> void:
 	_put(right, modal, 1, 1, 434, 500)
 	modal.add_theme_stylebox_override("panel", _border(Color("101e2b"), OCHRE))
-	_label(modal, confirm_title, Rect2(25, 46, 384, 85), 23, OCHRE, true)
+	_label(modal, confirm_title, Rect2(25, 26, 384, 85), 23, OCHRE, true)
 	confirm_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(modal, confirm_detail, Rect2(28, 136, 378, 213), 18, BONE, true)
+	_label(modal, confirm_detail, Rect2(22, 114, 390, 195), 17, BONE, true)
 	confirm_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(modal, cycle, Rect2(22, 316, 388, 48), "", _next_affix)
 	_button(modal, Button.new(), Rect2(22, 385, 186, 54), "Back", _cancel)
 	_button(modal, confirm, Rect2(224, 385, 186, 54), "Confirm", _commit)
 	confirm.add_theme_stylebox_override("normal", _border(Color("1d534e"), OCHRE))
@@ -527,10 +525,57 @@ func _reserve(item: Dictionary) -> bool:
 	return not item.get("equipped", false) and not item.get("owner_id", "").is_empty()
 
 
+func _next_affix() -> void:
+	pattern += 1
+	_review("rework")
+
+
+func _affix_options() -> Array:
+	return state.get("rework", []).filter(func(a): return a.name != inspected.get("affix"))
+
+
+func _replacement() -> Dictionary:
+	var options := _affix_options()
+	return options[pattern % options.size()]
+
+
+func _rework_terms() -> String:
+	for old in state.get("rework", []):
+		if old.name == inspected.get("affix"):
+			var target := _replacement()
+			return (
+				"Lose  %s · %s\nGain  %s · %s\n\n%s   (%dg held)\n%s"
+				% [
+					old.name,
+					old.stats,
+					target.name,
+					target.stats,
+					target.price,
+					state.gold,
+					target.get(
+						"blocked", "All other properties stay. Each change costs the full price."
+					)
+				]
+			)
+	return ""
+
+
 func _review(action: String) -> void:
 	personal.hide()
+	if action != prompt:
+		pattern = 0
 	prompt = action
+	cycle.visible = prompt == "rework"
 	quote = _terms()
+	if cycle.visible:
+		confirm_title.text = "Rework " + inspected.name + "?"
+		confirm_detail.text = quote
+		confirm.disabled = quote.is_empty() or _replacement().has("blocked")
+		confirm.text = "Rework"
+		var n := _affix_options().size()
+		cycle.text = "Next affix   ·   %d / %d    ›" % [1 + pattern % n, n]
+		modal.show()
+		return
 	if action == "kit":
 		confirm_title.text = "Switch %s’s kit?" % current.name
 		confirm_detail.text = quote
@@ -551,6 +596,8 @@ func _review(action: String) -> void:
 
 
 func _terms() -> String:
+	if prompt == "rework":
+		return _rework_terms()
 	if prompt == "kit":
 		return change_kit.detail
 	if prompt == "release":
@@ -579,11 +626,17 @@ func _commit() -> void:
 	var expected := ":%d" % inspected.get("upgrade", 0) if verb == "upgrade" else ""
 	if verb in ["socket", "enchant"]:
 		expected = ":" + state.get("station", "")
+	if verb == "rework":
+		expected = (
+			":%s:%d:%s" % [inspected.affix, inspected.get("reworks", 0), _replacement().token]
+		)
 	if verb == "salvage":
 		expected = (
 			":%d:%s:%s"
 			% [inspected.get("upgrade", 0), inspected.get("gem", ""), inspected.get("enchant", "")]
 		)
+		if inspected.get("reworks", 0):
+			expected += ":%d" % inspected.reworks
 	ordered.emit(verb + ":" + inspected.id + expected)
 
 
@@ -789,6 +842,8 @@ func _detail() -> void:
 	for verb in improve:
 		var b: Button = improve[verb]
 		var hint: String = inspected.get(verb + "_hint", "")
+		if verb == "rework" and inspected.get("affix") and state.get("rework"):
+			hint = "Replace this affix at a forge or workbench. Compare costs and bonuses."
 		b.visible = not hint.is_empty()
 		b.tooltip_text = hint + "\n" + inspected.get(verb + "_blocked", "")
 	if empty:

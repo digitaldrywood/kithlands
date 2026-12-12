@@ -36,6 +36,7 @@ type fieldItem struct {
 	Slot        string `json:"slot"`
 	Rarity      string `json:"rarity"`
 	Role        string `json:"role"`
+	Reworks     int    `json:"reworks,omitempty"`
 	Affix       string `json:"affix"`
 	Description string `json:"description"`
 	Power       int    `json:"power"`
@@ -105,6 +106,7 @@ type marketView struct {
 	Market string      `json:"market,omitempty"`
 	Seals  int         `json:"seals,omitempty"`
 
+	Rework      []affixChoice `json:"rework,omitempty"`
 	GearSlots   []gearSlot    `json:"gear_slots"`
 	Surplus     []string      `json:"surplus"`
 	Reclaim     string        `json:"reclaim,omitempty"`
@@ -189,11 +191,9 @@ type economyRules struct {
 	Professions, Rarities []string
 	Stations              map[string]string
 	Recipes               []fieldRecipe
-	Affixes               []struct {
-		Name               string
-		Power, Armor, Mana int
-	}
-	Effects map[string]recipeEffect
+	Rework                reworkRules
+	Affixes               []itemAffix
+	Effects               map[string]recipeEffect
 }
 
 func (f *fieldSession) initEconomy(dir string) error {
@@ -215,6 +215,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		return err
 	}
 	if err := f.checkExchange(); err != nil {
+		return err
+	}
+	if err := f.checkRework(); err != nil {
 		return err
 	}
 	if err := f.checkArtifice(); err != nil {
@@ -318,6 +321,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	station, vendor := f.facilities()
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
+	v.Rework = f.reworkChoices(v.Station, v.Combat)
 	market := f.economy.Exchange.Markets[vendor]
 	f.exchangeFrame(v, vendor)
 	v.Seals = f.Marks["seals"]
@@ -542,6 +546,8 @@ func (f *fieldSession) commerce(command string) {
 	}
 	s.Message = "That item is unavailable."
 	switch kind {
+	case "rework":
+		f.reworkGear(id, station)
 	case "workkit":
 		f.buildKit(id, facility)
 	case "upgrade", "socket", "enchant", "salvage":

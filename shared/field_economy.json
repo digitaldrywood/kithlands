@@ -509,11 +509,12 @@
     {"id":"frostpine_feet","name":"Frostpine Iron boots","icon":"armor","slot":"feet","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],
+  "rework":{"gold":160,"level":4,"ink":"ironink"},
   "affixes":[
-    {"name":"Fox","power":2,"armor":0},
-    {"name":"Oak","power":0,"armor":2},
-    {"name":"Kingfisher","power":1,"armor":1},
-    {"name":"Minnow","power":1,"armor":0,"mana":1},
-    {"name":"Heron","power":0,"armor":1,"mana":1}
+    {"name":"Fox","material":"starslate","power":2,"armor":0},
+    {"name":"Oak","material":"sealhide","power":0,"armor":2},
+    {"name":"Kingfisher","material":"sunfibre","power":1,"armor":1},
+    {"name":"Minnow","material":"riverpearl","power":1,"armor":0,"mana":1},
+    {"name":"Heron","material":"dewheart","power":0,"armor":1,"mana":1}
   ]
 }

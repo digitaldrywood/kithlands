@@ -25,7 +25,11 @@ func (f *fieldSession) lockGear(args string) {
 }
 
 func (g fieldItem) disposalKey() string {
-	return fmt.Sprintf("%d:%s:%s", g.Upgrade, g.Gem, g.Enchant)
+	key := fmt.Sprintf("%d:%s:%s", g.Upgrade, g.Gem, g.Enchant)
+	if g.Reworks > 0 {
+		key += fmt.Sprintf(":%d", g.Reworks)
+	}
+	return key
 }
 
 func (f *fieldSession) gearOffer(g fieldItem, vendor string) *guildLot {
