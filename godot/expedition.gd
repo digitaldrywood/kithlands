@@ -425,9 +425,10 @@ func receive(data: Dictionary) -> void:
 		actors[data.party[i].id].attire.refresh(
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
 		)
-		actors[data.party[i].id].gathering = (
-			i == int(data.leader) and data.get("gathering", "") != ""
-		)
+		var player = actors[data.party[i].id]
+		var leading: bool = i == int(data.leader)
+		var gather: String = data.get("gathering", "") if leading else ""
+		player.channel(gather, sites.get(gather, {}), leading and data.cast != "" and gather == "")
 	for id in markers:
 		var marker: Label3D = markers[id]
 		var site: Dictionary = sites[id]
@@ -511,6 +512,19 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.kind == "craft" and actors.has(hit.actor):
+		var maker = actors[hit.actor]
+		var station: String = state.get("station", "")
+		var nearest := INF
+		var location := {}
+		for place in sites.values():
+			if place.kind != station:
+				continue
+			var gap: float = maker.position.distance_squared_to(Vector3(place.x, 0, place.z))
+			if gap < nearest:
+				nearest = gap
+				location = place
+		maker.handcraft(location, bag)
 	if hit.kind in ["equip", "craft"]:
 		feedback.play_effect(hit.kind)
 		return
@@ -539,11 +553,13 @@ func play_event(hit: Dictionary) -> void:
 		return
 	var source = actors.get(hit.actor)
 	var target = actors.get(hit.target)
-	if source and source.visible:
-		source.attack = 1.0
 	if hit.kind == "gather":
+		if source and source.visible:
+			source.collect(sites.get(hit.target, {}))
 		feedback.gather()
 		return
+	if source and source.visible:
+		source.attack = 1.0
 	if not target or target.position.distance_to(center) > 18:
 		return
 	if hit.amount > 0:

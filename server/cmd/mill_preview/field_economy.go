@@ -316,6 +316,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			stats := gearStats{Power: effect.Power, Armor: effect.Armor, Mana: effect.Mana}
 			r.Description = fmt.Sprintf("Party gains %s for %.0f seconds.", stats.label(), f.boonDuration(r.Profession, effect))
 		}
+		r.CanMake = !v.Combat && f.canMake(r, v.Station)
 		v.Recipes = append(v.Recipes, r)
 	}
 	for key, due := range f.Buffs {

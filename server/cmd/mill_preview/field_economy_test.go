@@ -133,3 +133,35 @@ func TestFieldTreasures(t *testing.T) {
 		}
 	}
 }
+
+func TestRecipeReadinessTracksCraftingCommand(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("bench").point)
+	check := func(combat, want bool) {
+		t.Helper()
+		v := fieldFrame{Combat: combat}
+		f.economyFrame(&v)
+		for _, r := range v.Recipes {
+			if r.ID == "coat" {
+				if r.CanMake != want {
+					t.Fatalf("craft readiness %v, want %v at %s, combat=%v", r.CanMake, want, v.Station, combat)
+				}
+				return
+			}
+		}
+		t.Fatal("missing starter recipe")
+	}
+	check(false, false)
+	f.give("mint", 1)
+	f.give("flax", 1)
+	check(false, true)
+	check(true, false)
+	f.warp(f.place("market").point)
+	check(false, false)
+	f.warp(f.place("bench").point)
+	pulse(f, fieldCommand{Action: "make:coat"})
+	check(false, false)
+	if f.Progress.Weave != 1 {
+		t.Fatal("craft action did not consume supplies")
+	}
+}
