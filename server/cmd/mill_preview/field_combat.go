@@ -458,7 +458,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		f.pending = ""
 		f.Progress.Message = e.Name + " spotted you!"
 	}
-	if e.dist(f.anchor()) > 11 || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
+	if e.dist(f.anchor()) > pursuitRange || (e.dist(p.point) > 14 && e.dist(point{p.ToX, p.ToZ}) > 14) {
 		e.disengage()
 		return
 	}

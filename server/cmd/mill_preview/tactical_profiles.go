@@ -267,7 +267,7 @@ func (f *fieldSession) decision(i int) string {
 func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 	best := 0.
 	for j := range f.Progress.Size {
-		if j == i || f.Progress.HP[j] <= 0 || f.Members[j].dist(f.anchor()) > 4 {
+		if j == i || !f.threatCandidate(e, j) {
 			continue
 		}
 		score := e.Threat[j]

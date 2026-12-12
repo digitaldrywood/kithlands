@@ -90,12 +90,24 @@ func (f *fieldSession) callHomelandHunt(id string, station fieldSite) {
 }
 
 func (f *fieldSession) endVisit() {
-	if f.Visiting != "" {
-		if e := f.foe(rarePrefix + f.Visiting); e != nil && e.HP > 0 {
+	if f.Visiting == "" {
+		return
+	}
+	id := rarePrefix + f.Visiting
+	f.Visiting = ""
+	if f.Hunting[id] == 0 {
+		return
+	}
+	// Recall releases aggro first. A returning quarry is no longer a
+	// selectable target, but must still be retired before a solo replay.
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == id {
 			e.disengage()
 			e.Returning = false
+			e.Status = "Dormant"
 			e.HP = 0
+			return
 		}
-		f.Visiting = ""
 	}
 }

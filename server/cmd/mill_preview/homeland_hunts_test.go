@@ -156,3 +156,32 @@ func TestTravelForRareHunts(t *testing.T) {
 		})
 	}
 }
+
+func TestRecallDuringRareHunt(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := contractParty(t, d.ID)
+			if !f.travelHome(d.ID) {
+				t.Fatal(f.Progress.Message)
+			}
+			id := rarePrefix + d.ID
+			f.callQuarry(id)
+			e := f.foe(id)
+			f.warp(e.point)
+			f.hit(e, tank, 3, "link")
+			f.recall()
+			if f.Hunting[id] == 0 || f.Visiting != "" {
+				t.Fatal("lost call or stuck in visit")
+			}
+			for range 4 {
+				f.fight(.1)
+			}
+			if e.HP > 0 || e.Chasing || e.Returning {
+				t.Fatalf("quarry still active after recall, hp=%d returning=%t", e.HP, e.Returning)
+			}
+			if !f.travelHome(d.ID) || f.foe(id) != e || e.HP != e.MaxHP {
+				t.Fatal("paid hunt not restored", f.Progress.Message)
+			}
+		})
+	}
+}
