@@ -78,22 +78,14 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 # and portrait framing reserve the full name, including a cast or level.
 func _reserve_badges(game, forbidden: Array[Rect2]) -> void:
 	var camera: Camera3D = game.camera
-	var right := camera.global_basis.x.normalized()
 	for actor in game.actors.values():
 		var tag: Label3D = actor.badge
 		if not tag.is_visible_in_tree() or tag.text.is_empty():
 			continue
-		var at := tag.global_position
-		if camera.is_position_behind(at):
-			continue
-		var center := camera.unproject_position(at)
-		var pixels := center.distance_to(camera.unproject_position(at + right))
-		var face: Font = tag.font if tag.font else font
-		var size := face.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
-		size += Vector2.ONE * tag.outline_size * 2
-		size *= pixels * tag.pixel_size * tag.global_basis.y.length()
-		# Leave breathing room for camera follow during the short ascent.
-		forbidden.append(Rect2(center - size * .5, size).grow(10.))
+		var bounds := preload("res://field_sign.gd").caption_bounds(camera, tag)
+		if bounds.has_area():
+			# Leave breathing room for camera follow during the short ascent.
+			forbidden.append(bounds.grow(10.))
 
 
 func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:

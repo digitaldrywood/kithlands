@@ -17,7 +17,10 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
-const portrait = process.argv.includes("--touch");
+const tall = process.argv.includes("--tall");
+if (tall && !process.argv.includes("--cycle"))
+  throw Error("Use --tall with --cycle for portrait targeting");
+const portrait = tall || process.argv.includes("--touch");
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
@@ -43,7 +46,7 @@ const server = spawn(
     "-web",
     join(build, "web"),
     "-port",
-    String(port),
+    "0",
     "-report-port",
   ],
   { stdio: ["ignore", "pipe", "inherit"] },
@@ -58,10 +61,16 @@ try {
       throw Error("Fixture server exited");
     }),
   ]);
-  assert.equal(Number(bound), port);
+  assert(
+    Number.isInteger(Number(bound)) &&
+      Number(bound) > 0 &&
+      Number(bound) <= 65535,
+  );
   browser = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: portrait
-      ? { width: 840, height: 1020 }
+      ? tall
+        ? { width: 740, height: 1120 }
+        : { width: 840, height: 1020 }
       : { width: 1280, height: 720 },
     headless: false,
     hasTouch: portrait,
@@ -197,7 +206,7 @@ try {
     );
   }
   const brief = process.argv.includes("--brief");
-  await page.goto("http://127.0.0.1:" + port + "/" + (brief ? "#drill" : ""));
+  await page.goto("http://127.0.0.1:" + bound + "/" + (brief ? "#drill" : ""));
   if (brief) {
     const enter = page.getByRole("button", { name: "Enter the fight" });
     await enter.waitFor();
@@ -220,7 +229,8 @@ try {
   await waitFor((f) => f.active === "boss" && f.leader === 0);
   if (process.argv.includes("--cycle")) {
     const select = async (id) => {
-      if (portrait) await page.touchscreen.tap(510, 35);
+      if (tall) await page.touchscreen.tap(675, 179);
+      else if (portrait) await page.touchscreen.tap(510, 35);
       else await page.keyboard.press("Tab");
       const next = await waitFor((f) => f.focus === id);
       assert.equal(next.leader, 0);

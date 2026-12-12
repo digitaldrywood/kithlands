@@ -24,3 +24,26 @@ node client/e2e/expedition-party-battle.mjs 19826 --touch
 ```
 
 Both Godot checks passed. The client suite passed 880 tests. Vite built with a chunk-size advisory.
+
+## Protect the party readout
+
+Follow-up to the 740×1120 overlap reported above. During camera motion,
+nearby ordinary enemy names now yield to the party panel. The selection
+pin, cast warnings and party status remain available. Floating combat
+numbers use the same projected text bounds. The earlier release package
+at 5a7064de predates this fix.
+
+![Before and after the XP line correction in Chrome](xp-2tllFaQE.jpg)
+
+![Metal Tab cycle above and Chrome Next taps below](portrait-2tllFaQE.webp)
+
+The 740×1120 Metal keyboard test and Chrome touch-emulated test both
+selected Scrip and then the Ink moth. The XP readout is clear in both
+positions. The Ink moth name remains when it is outside the party panel.
+Chrome also passed the landscape cycle, with Alden still in control.
+
+Run `node client/e2e/expedition-party-battle.mjs 19841 --cycle --tall`
+after a build-only export on that slot. The fixture now starts on its own
+OS-assigned port. Remove --tall for desktop. Both field_reticle_test.gd
+and combat_text_test.gd passed headlessly on this build, along with
+880 client tests and the client build.

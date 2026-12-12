@@ -66,6 +66,20 @@ func _icon(site: Dictionary) -> Texture2D:
 	return TRAVEL
 
 
+static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
+	var at := tag.global_position
+	if camera.is_position_behind(at):
+		return Rect2()
+	var center := camera.unproject_position(at)
+	var right := camera.global_basis.x.normalized()
+	var pixels := center.distance_to(camera.unproject_position(at + right))
+	var face: Font = tag.font if tag.font else ThemeDB.fallback_font
+	var size := face.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
+	size += Vector2.ONE * tag.outline_size * 2
+	size *= pixels * tag.pixel_size * tag.global_basis.y.length()
+	return Rect2(center - size * .5, size)
+
+
 # Project one loose silhouette per active member. Reuse it across
 # nearby signs, avoiding per-pixel tests or scene searches.
 static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Array[Rect2]:

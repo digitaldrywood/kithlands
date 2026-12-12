@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Targeting release
+
+[Play the three 5a7064de builds](EXPEDITION_DELIVERY.md). Verified the
+panel's level-one start, all 14 Mac tour frames, the browser handoff,
+save/reload and the Android debug signature. The [portrait readout
+correction](proofs/expedition-target-pin/README.md#protect-the-party-readout)
+was verified in a later build and remains to be packaged. Physical tablet
+performance and sustained combat frame times are open.
+
 ## December 12 · Banks and benchmark isolation
 
 [Fenn’s tail and fluke](proofs/expedition-motion/README.md#fenn-on-a-diagonal-bank)

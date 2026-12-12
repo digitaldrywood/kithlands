@@ -29,6 +29,7 @@ var crop: Node3D
 var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
+var enemy_names: Array[Label3D] = []
 var sign_index := Sign.Index.new()
 var sites: Dictionary = {}
 var world: Dictionary = {}
@@ -535,6 +536,7 @@ func receive(data: Dictionary) -> void:
 		if not actors[id].hostile and int(id) >= data.party.size():
 			actors[id].queue_free()
 			actors.erase(id)
+	enemy_names.clear()
 	for group in [data.party, data.enemies]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
@@ -578,6 +580,8 @@ func receive(data: Dictionary) -> void:
 			if hostile and selected and hud.visible:
 				# The target card already carries the name, health and spell timer.
 				actors[entity.id].badge.hide()
+			elif hostile and entity.cast.is_empty() and actors[entity.id].badge.is_visible_in_tree():
+				enemy_names.append(actors[entity.id].badge)
 	for i in data.party.size():
 		actors[data.party[i].id].attire.refresh(
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
@@ -920,6 +924,15 @@ func _process(dt: float) -> void:
 			if lift > 0.:
 				camera.position.y += lift / step
 	camera.look_at(focus)
+	# Ordinary names yield to the party panel as the camera moves. Cast
+	# warnings and the selected target have their own presentation.
+	if booted and not enemy_names.is_empty():
+		var panel := Rect2(Vector2.ZERO, hud.journal_button.get_rect().end)
+		panel.size.x = maxf(panel.size.x, hud.power_button.get_rect().end.x)
+		panel.size *= hud.sheet.scale
+		for tag in enemy_names:
+			if is_instance_valid(tag):
+				tag.visible = not panel.intersects(Sign.caption_bounds(camera, tag))
 	if booted:
 		climate.camera_depth(camera.position.distance_to(focus))
 	# Skylight reaches the camera-facing side of a diver even at combat zoom.
