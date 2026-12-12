@@ -6,6 +6,11 @@ import (
 )
 
 func (f *fieldSession) checkArmor() error {
+	drops := f.economy.Drops
+	if len(drops.Opening) == 0 || drops.PartyChance < 0 || drops.PartyChance > 100 {
+		return fmt.Errorf("invalid equipment drop rules")
+	}
+
 	types := f.economy.ArmorTypes
 	for i, material := range types {
 		if material == "" || slices.Contains(types[:i], material) {
@@ -26,6 +31,18 @@ func (f *fieldSession) checkArmor() error {
 			return fmt.Errorf("invalid equipment slot %q", s.ID)
 		}
 		slots[s.ID] = s
+	}
+	for slot := range slots {
+		for _, h := range f.heroes {
+			if f.classPiece(h, slot).ID == "" {
+				return fmt.Errorf("missing %s gear for %s", slot, h.Title)
+			}
+		}
+	}
+	for _, slot := range drops.Opening {
+		if slots[slot].ID == "" {
+			return fmt.Errorf("unknown opening slot %q", slot)
+		}
 	}
 	seen := map[string]bool{}
 	for _, g := range f.economy.Equipment {

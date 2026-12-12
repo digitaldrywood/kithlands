@@ -35,12 +35,7 @@ func (f *fieldSession) conversation() *councilCard {
 	}
 	cfg := d.Council
 	c := &councilCard{HeroID: d.ID, Name: d.Resident, Clue: d.Greeting, Question: cfg.Question, Replies: []answer{}, Solved: f.Marks["council:"+d.ID] > 0}
-	for _, gear := range f.economy.Equipment {
-		if gear.ID == cfg.Item {
-			c.Reward = gear.Name
-			break
-		}
-	}
+	c.Reward = f.heroPrize(d.ID, cfg.Item).Name
 	if c.Solved {
 		c.Response = cfg.Response
 		return c
@@ -80,7 +75,7 @@ func (f *fieldSession) reply(action string) {
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)
-		f.Progress.Message = c.Name + " • " + f.rollGear(cfg.Item, 1)
+		f.Progress.Message = c.Name + " • " + f.awardHeroPrize(c.HeroID, cfg.Item, 1)
 		return
 	}
 }

@@ -82,6 +82,7 @@ var slot := "body"
 var picked := ""
 var choices: Array = []
 var worn := {}
+var upgrades := {}
 var compare := false
 var current := {}
 var inspected := {}
@@ -478,16 +479,20 @@ func refresh(snapshot: Dictionary) -> void:
 	var previous := picked
 	choices = []
 	worn = {}
+	upgrades = {}
 	inspected = {}
 	for item in state.inventory:
 		if not item.slot:
 			continue
+		if item.role == current.role and is_upgrade(item):
+			upgrades[item.slot] = true
 		if item.role == current.role and item.equipped:
 			worn[item.slot] = item
 		if item.slot == slot and (item.role == current.role or item.id == picked):
 			choices.append(item)
 			if item.id == picked:
 				inspected = item
+	choices.sort_custom(_choice_before)
 	if inspected.is_empty() and choices:
 		inspected = worn.get(slot, choices[0])
 	picked = inspected.get("id", "")
@@ -509,6 +514,7 @@ func refresh(snapshot: Dictionary) -> void:
 		picked,
 		compare,
 		choices,
+		upgrades,
 		worn
 	]
 	if _last_kit != kit:
@@ -563,6 +569,10 @@ func _draw_slots() -> void:
 		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
 		box.get_child(2).add_theme_color_override("font_color", tint)
 		box.tooltip_text = entry.get("name", base if base else slot_names[key])
+		if upgrades.has(key):
+			box.get_child(2).text = "↑ " + box.get_child(2).text
+			box.get_child(2).add_theme_color_override("font_color", AQUA)
+			box.tooltip_text += "\nUpgrade available in your bag."
 
 
 func _can_preview() -> bool:
@@ -650,19 +660,8 @@ func _detail() -> void:
 		)
 		if item.get("mana", 0):
 			lines.append("Mana regeneration  +%d" % item.mana)
-		if not item.equipped and item.role == current.role:
-			var old: Dictionary = worn.get(slot, {})
-			lines.append(
-				(
-					"Change    Power %s   Armor %s"
-					% [
-						_delta(item.power - old.get("power", 0)),
-						_delta(item.armor - old.get("armor", 0))
-					]
-				)
-			)
-			if item.get("mana", 0) or old.get("mana", 0):
-				lines.append("Mana/s change   " + _delta(item.get("mana", 0) - old.get("mana", 0)))
+		if item.get("change"):
+			lines.append(change_summary(item))
 		if item.has("pack_id"):
 			lines.append("In %s’s pack · Protected from sale" % item.owner_name)
 		elif item.get("owner_name"):
@@ -697,3 +696,37 @@ func _detail() -> void:
 
 func _delta(amount: int) -> String:
 	return "[color=%s]%+d[/color]" % ["#8de0b2" if amount >= 0 else "#ff9684", amount]
+
+
+func is_upgrade(item: Dictionary) -> bool:
+	var d: Dictionary = item.get("change", {})
+	return (
+		not d.is_empty()
+		and mini(d.power, mini(d.armor, d.mana)) >= 0
+		and d.power + d.armor + d.mana > 0
+	)
+
+
+func _choice_before(a: Dictionary, b: Dictionary) -> bool:
+	if a.equipped != b.equipped:
+		return a.equipped
+	if is_upgrade(a) != is_upgrade(b):
+		return is_upgrade(a)
+	if a.has("change") != b.has("change"):
+		return a.has("change")
+	if a.level != b.level:
+		return a.level > b.level
+	return a.id < b.id
+
+
+func change_summary(item: Dictionary) -> String:
+	var d: Dictionary = item.change
+	var text := (
+		"Net    Power %s   Armor %s   Mana/s %s"
+		% [_delta(d.power), _delta(d.armor), _delta(d.mana)]
+	)
+	if d.get("gain"):
+		text += "\n[color=#8de0b2]Activate " + d.gain + "[/color]"
+	if d.get("loss"):
+		text += "\n[color=#ff9684]Lose " + d.loss + "[/color]"
+	return text

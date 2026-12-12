@@ -38,16 +38,17 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
-	OwnerName      string `json:"owner_name,omitempty"`
-	SetSummary     string `json:"set_summary,omitempty"`
-	UpgradeHint    string `json:"upgrade_hint"`
-	UpgradeBlocked string `json:"upgrade_blocked,omitempty"`
-	SocketHint     string `json:"socket_hint"`
-	SocketBlocked  string `json:"socket_blocked,omitempty"`
-	EnchantHint    string `json:"enchant_hint"`
-	EnchantBlocked string `json:"enchant_blocked,omitempty"`
-	SalvageHint    string `json:"salvage_hint"`
-	SalvageBlocked string `json:"salvage_blocked,omitempty"`
+	Change         *gearChange `json:"change,omitempty"`
+	OwnerName      string      `json:"owner_name,omitempty"`
+	SetSummary     string      `json:"set_summary,omitempty"`
+	UpgradeHint    string      `json:"upgrade_hint"`
+	UpgradeBlocked string      `json:"upgrade_blocked,omitempty"`
+	SocketHint     string      `json:"socket_hint"`
+	SocketBlocked  string      `json:"socket_blocked,omitempty"`
+	EnchantHint    string      `json:"enchant_hint"`
+	EnchantBlocked string      `json:"enchant_blocked,omitempty"`
+	SalvageHint    string      `json:"salvage_hint"`
+	SalvageBlocked string      `json:"salvage_blocked,omitempty"`
 }
 
 func (f *fieldSession) checkArtifice() error {
@@ -298,24 +299,14 @@ func gearRating(raw, knee int) int {
 	return result
 }
 func (f *fieldSession) gearBonus(hero string) gearStats {
-	var out gearStats
-	counts := map[string]int{}
+	var kit gearLoadout
 	for _, g := range f.Equipment {
-		if !g.Equipped || g.OwnerID != hero {
-			continue
-		}
-		out.Power += g.Power
-		out.Armor += g.Armor
-		out.Mana += g.Mana
-		if g.SetName != "" {
-			counts[g.SetName]++
+		if g.Equipped && g.OwnerID == hero {
+			kit.add(g)
 		}
 	}
-	r := f.economy.Artifice
-	out.Power = gearRating(out.Power, r.PowerKnee)
-	out.Armor = gearRating(out.Armor, r.ArmorKnee)
-	out.Mana = gearRating(out.Mana, r.ManaKnee)
-	for name, count := range counts {
+	out := f.ratedGear(kit.raw)
+	for name, count := range kit.counts {
 		for _, tier := range f.economy.Sets[name] {
 			if count >= tier.Pieces {
 				out.Power += tier.Power

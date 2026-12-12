@@ -198,7 +198,7 @@ func (f *fieldSession) leaveContract(won bool) {
 	f.questItem("contract:"+d.ID, 1)
 	f.awardXP(xp)
 	f.Gold += gold
-	reward := f.rollGear(d.Relic, quality)
+	reward := f.awardHeroPrize(d.ID, d.Relic, quality)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", d.Name, xp, gold, reward)
 }
 func (f *fieldSession) nextContractStage() {
@@ -331,12 +331,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		clears := f.Marks["contract:"+d.ID]
 		tier := min(3, clears+1)
 		xp, gold, _ := f.contractReward(d, tier)
-		name := ""
-		for _, m := range f.economy.Equipment {
-			if m.ID == d.Relic {
-				name = m.Name
-			}
-		}
+		name := f.heroPrize(d.ID, d.Relic).Name
 		objective := "Start at camp with a full party."
 		if !f.completedOrigin(d.ID) {
 			objective = "Finish " + f.hero(d.ID).Name + "’s story."

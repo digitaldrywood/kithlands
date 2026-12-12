@@ -381,7 +381,8 @@ func _include(record: Dictionary) -> bool:
 		"shop":
 			if category in [1, 2]:
 				return (
-					not record.get("owner_id") and not record.get("pack_id")
+					not record.get("owner_id")
+					and not record.get("pack_id")
 					and not record.equipped
 					and (category == 1 or record.id in _array("surplus"))
 				)
@@ -662,7 +663,7 @@ func _goods_subtitle(e: Dictionary) -> String:
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
-	return _carry_status(e)
+	return ("↑ " if equipment.is_upgrade(e) else "") + _carry_status(e)
 
 
 func _hint(e: Dictionary) -> String:
@@ -690,10 +691,6 @@ func _equipment(role: String, slot: String) -> Dictionary:
 		if item.equipped and item.role == role and item.slot == slot:
 			return item
 	return {}
-
-
-func _delta(n: int) -> String:
-	return "[color=%s]%+d[/color]" % ["#8de0b2" if n >= 0 else "#ff9684", n]
 
 
 func _alternate(id: String, caption: String) -> void:
@@ -920,17 +917,10 @@ func _detail(e: Dictionary) -> void:
 				if not e.equipped:
 					if e.get("requirement"):
 						lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
-					var worn := _equipment(e.role, e.slot)
-					lines.append(
-						(
-							"Compared with "
-							+ worn.get("name", "empty slot")
-							+ "\nPower  "
-							+ _delta(e.power - worn.get("power", 0))
-							+ "     Armor  "
-							+ _delta(e.armor - worn.get("armor", 0))
-						)
-					)
+					if e.get("change"):
+						var worn := _equipment(e.role, e.slot)
+						lines.append("Compared with " + worn.get("name", "empty slot"))
+						lines.append(equipment.change_summary(e))
 			if page == "shop":
 				Exchange.trade(self, e, lines)
 			elif e.slot:

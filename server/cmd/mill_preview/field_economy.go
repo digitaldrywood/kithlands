@@ -138,6 +138,7 @@ func (f *fieldSession) give(id string, count int) {
 }
 
 type economyRules struct {
+	Drops                dropRules
 	Exchange             exchangeRules
 	Regalia              map[string]struct{ Main, Off string }
 	Specialties          map[string]tradeSpecialty
@@ -273,7 +274,7 @@ func (f *fieldSession) facilities() (fieldSite, string) {
 }
 func (f *fieldSession) economyFrame(v *fieldFrame) {
 	v.GearSlots = f.economy.GearSlots
-	counts := map[string]int{}
+	kits := map[string]*gearLoadout{}
 	station, vendor := f.facilities()
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
@@ -286,7 +287,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	for _, g := range f.Equipment {
 		if g.Equipped {
-			counts[g.SetName]++
+			kit := kits[g.Role]
+			if kit == nil {
+				kit = &gearLoadout{worn: map[string]fieldItem{}}
+				kits[g.Role] = kit
+			}
+			kit.add(g)
+			kit.worn[g.Slot] = g
 			v.GearRank += 1 + g.Upgrade + max(0, slices.Index(f.economy.Rarities, g.Rarity))
 			if g.Slot == "main_hand" && g.Role == f.Company[tank].Role {
 				v.Gear = f.fitted(g).Name
@@ -310,9 +317,17 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	bills := gearBills{}
 	for _, g := range f.Equipment {
+		kit := kits[g.Role]
+		var counts map[string]int
+		if kit != nil {
+			counts = kit.counts
+		}
 		g.GearDetails = f.describeGear(g, v, counts, bills)
 		if g.OwnerID == "" {
 			g.Requirement = f.requirement(g)
+			if g.Requirement == "" && !g.Equipped {
+				g.Change = f.comparison(g, kit)
+			}
 		}
 		if g.Requirement != "" {
 			g.Equipped = false
@@ -390,13 +405,10 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 				break
 			}
 		}
-	} else if f.Serial == 1 {
-		for _, candidate := range e.Equipment {
-			if candidate.Slot == "main_hand" && candidate.Role == f.hero(f.Lineup[f.Leader]).Role {
-				m = candidate
-				break
-			}
-		}
+	} else {
+		// A separate stream keeps the rarity and affix sequence stable.
+		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(f.Serial)))
+		m = f.partyDrop(m, pick.IntN(600))
 	}
 	for quality < len(e.Rarities)-1 && roll.IntN(3) == 0 {
 		quality++
