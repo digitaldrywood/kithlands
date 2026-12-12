@@ -275,6 +275,48 @@ func ripe_crop(plot: String) -> bool:
 	return false
 
 
+# Exercise a return trip through the live roster, with no advance, kit or currency grants.
+func return_contract(hero: String) -> bool:
+	var initial := -1
+	for job in game.state.contracts:
+		if job.id == hero and job.available:
+			initial = job.clears
+	if initial < 0:
+		return false
+	await acknowledged("swap:" + hero)
+	await pause(.5)
+	if not game.state.party.any(func(member): return member.hero_id == hero):
+		return false
+	await acknowledged("contract:" + hero)
+	await pause(.8)
+	var seen := {}
+	var label := hero + "-trip-" + str(initial + 1)
+	for tick in 700:
+		var frame: Dictionary = game.state
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		if not frame.contract_id:
+			await shot(label + "-home")
+			return frame.contracts.any(func(c): return c.id == hero and c.clears == initial + 1)
+		var stage: String = (
+			frame.story.progress.replace(" / ", "-").replace(" • Wave ", "w").replace("/", "-")
+		)
+		if frame.combat:
+			if not seen.has(stage + "fight"):
+				seen[stage + "fight"] = true
+				await shot(label + "-" + stage + "-fight")
+			await act(frame)
+		elif not frame.path and not frame.gathering:
+			if not seen.has(stage):
+				seen[stage] = true
+				await shot(label + "-" + stage)
+				game.order(frame.story.action)
+			elif tick % 5 == 0:
+				game.order(frame.story.action)
+		await pause(.4)
+	return false
+
+
 func adventure() -> void:
 	var road := OS.get_environment("FIELD_ADVENTURE").split(",")
 	var combat_index := 0
@@ -299,9 +341,14 @@ func adventure() -> void:
 			await shot("mobile")
 			await key(KEY_ESCAPE)
 			continue
-		if id in ["belfry", "hound"]:
-			if not await defeat(id):
-				push_error("Encounter did not resolve for " + id)
+		if id in ["belfry", "hound"] or id.begins_with("return:"):
+			var resolved: bool
+			if id.begins_with("return:"):
+				resolved = await return_contract(id.trim_prefix("return:"))
+			else:
+				resolved = await defeat(id)
+			if not resolved:
+				push_error("Unfinished encounter " + id + " " + game.state.message)
 				get_tree().quit(1)
 				return
 			continue
