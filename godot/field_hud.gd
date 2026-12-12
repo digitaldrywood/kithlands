@@ -479,7 +479,7 @@ func _layout() -> void:
 	for i in mini(hotkeys.size(), skills.size()):
 		if skills[i].get("learned", true):
 			length += 1
-	var pitch := minf(66, (w - (40 if portrait else 580)) / float(length + 1))
+	var pitch := minf(72, (w - (40 if portrait else 580)) / float(length + 1))
 	bar_start = (w - pitch * (length + 1)) * 0.5
 	var x := bar_start
 	for i in hotkeys.size():
@@ -489,9 +489,12 @@ func _layout() -> void:
 				hovered = -1
 			b.hide()
 			continue
-		_place(b, x, h - 96, pitch - 6, pitch - 6, "")
+		_place(b, x, h - 104, pitch - 6, pitch - 6, "")
+		b.accessibility_name = (
+			skills[i].name + "  [" + action_keys[i] + "] " + _requirement(skills[i])
+		)
 		x += pitch
-	_place(pack, x + 4, h - 96, pitch - 6, pitch - 6, "Backpack  [B]")
+	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "Backpack  [B]")
 	var base := h - 226 if portrait else h - 18
 	for i in nearby.size():
 		if i >= options.size():
@@ -686,10 +689,13 @@ func _pursue() -> void:
 
 func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
 	preload("res://field_cooldown.gd").draw(sheet, r, fraction, GOLD)
-	_text(r, "%.1f" % seconds if seconds < 2 else str(ceili(seconds)), 23, Color.WHITE)
+	var c := r.get_center()
+	sheet.draw_circle(c, 17, Color("080e1ef2"))
+	sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, GOLD, 2.0, true)
+	_text(r, "%.1f" % seconds if seconds < 2 else str(ceili(seconds)), 19, Color.WHITE)
 
 
-func _icon(b: Button, id: String, key: String, locked: bool) -> void:
+func _icon(b: Button, id: String, locked: bool) -> void:
 	var r := b.get_rect()
 	var art: Texture2D = ICONS.get(id, ICONS.bag)
 	_box(r, GOLD if b.is_hovered() else BRASS, INK, 5)
@@ -700,11 +706,14 @@ func _icon(b: Button, id: String, key: String, locked: bool) -> void:
 		sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, LIGHT, 3, true)
 		_box(Rect2(c.x - 10, c.y - 2, 20, 14), LIGHT, INK, 2)
 		sheet.draw_circle(c + Vector2(0, 4), 2, GOLD)
+
+
+func _keycap(r: Rect2, key: String) -> void:
 	if touch:
 		return
-	var badge := Rect2(r.position.x - 2, r.position.y - 3, 20, 20)
+	var badge := Rect2(r.position.x - 2, r.position.y - 4, 21, 21)
 	_box(badge, BRASS, INK, 3)
-	_text(badge, key, 14)
+	_text(badge, key, 15, GOLD)
 
 
 func _lines(text: String, width: float, pt: int) -> PackedStringArray:
@@ -764,7 +773,8 @@ func _tooltip() -> void:
 
 func _hotbar() -> void:
 	var rail := pack.get_rect().expand(Vector2(bar_start, pack.position.y)).grow(6)
-	_box(rail, BRASS, Color("100d14"))
+	rail.end.y = sheet.size.y + 6
+	_box(rail, BRASS, Color("0c111bf5"), 9)
 	if sheet.size.x >= 1340:
 		_scrolls(rail, 42)
 
@@ -773,33 +783,36 @@ func _hotbar() -> void:
 		if not b.visible:
 			continue
 		var s: Dictionary = skills[i]
-		_icon(b, s.icon, action_keys[i], not s.get("learned", not s.locked))
+		_icon(b, s.icon, s.locked and s.remaining <= age)
 		var r := b.get_rect()
 		var remaining := maxf(0, s.remaining - age)
 		if remaining > 0 and s.cooldown > 0:
 			_cooldown(r.grow(-3), clampf(remaining / s.cooldown, 0, 1), remaining)
-		var caption := Rect2(r.position.x - 3, r.end.y + 5, r.size.x + 6, 23)
-		var tag := GUIDE.tag(s, info)
+		_keycap(r, action_keys[i])
+		var caption := Rect2(r.position.x - 2, r.end.y + 2, r.size.x + 4, 23)
 		var window := float(s.get("link_time", 0.0)) - age
 		if window > 0:
 			GUIDE.link_badge(self, r, s.link_name)
-			tag = "%.1fs" % window
+			_text(
+				Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
+				"%.1fs" % window,
+				15,
+				Color("83ebd5")
+			)
 		if glow > 0 and i in gains:
 			sheet.draw_rect(r.grow(1), GOLD, false, 2 + sin(glow * 10))
-		if tag:
-			caption.position.y -= 5
-			_text(Rect2(r.position.x, r.end.y + 18, r.size.x, 16), tag, 12, GOLD)
 		var name: String = s.short_name if s.get("short_name", "") else s.name
-		var pt := 13
+		var pt := 15
 		while (
 			pt > 10
 			and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
 		):
 			pt -= 1
 		_text(caption, name, pt, Color("c5b9ab") if s.locked else (GOLD if i == 8 else LIGHT))
-	_icon(pack, "bag", "B", false)
+	_icon(pack, "bag", false)
+	_keycap(pack.get_rect(), "B")
 	_text(
-		Rect2(pack.position.x - 4, pack.position.y + pack.size.y + 5, pack.size.x + 8, 23),
+		Rect2(pack.position.x - 4, pack.position.y + pack.size.y + 2, pack.size.x + 8, 23),
 		"%d g" % info.gold,
 		14,
 		GOLD
