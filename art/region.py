@@ -899,6 +899,8 @@ def ground():
 
 def vault():
     """The drowned king's basalt masonry, sunken sockets and sun compass."""
+    # Keep the vault independent of random draws in the outdoor kit.
+    rng.seed(3819)
     reset()
     basalt = ["303746", "3f4356", "545465", "56596b", "5d6273", "494d60"]
     pale = ["727680", "615e65", "787782", "585c6d"]

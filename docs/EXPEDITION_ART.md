@@ -32,16 +32,30 @@ the hero's feet. Return to the default view before a large fight.
 
 ## Rebuild and review
 
-Run from the worktree root with Blender 4.2.2, uv and Godot 4.7.2. Models
-and maps are checked in. Only run the generators for assets being edited.
-Run these after legacy actor and fauna scripts, which share some output paths.
+Run from the checkout root with Blender 4.2.2, uv and Godot 4.7.2.
+The expedition uses 42 source GLBs. The mill demo also has two legacy
+companions. Run the full comparison or select the generators being edited.
 
 ```bash
-blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie sovereigns relics camp region_origins council_halls civic hedgerow verge artisan; do
-  "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
-done
-"$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
+python3 scripts/rebuild_field_art.py
+python3 scripts/rebuild_field_art.py --only forge_heroes --only forge_kin
+```
+
+The script snapshots the local art and shared data under a fresh
+`client/tmp/field-art-*` directory and runs Blender with factory settings.
+Each recipe writes a log alongside its temporary output. A mismatch exits
+with an error and leaves the original GLBs untouched. When changes are
+intentional, inspect the changed models and copy only accepted GLBs from
+the scratch directory's `godot/assets` folder. Reuse the existing import
+sidecars. Check the result in Godot and the exported game. A Blender
+version change may also produce byte differences. The vault uses its own
+seed so adding a tree outdoors cannot alter the masonry indoors.
+
+The following map and portrait commands write directly to the checkout.
+Run the relevant generators before testing the altered surfaces.
+
+```bash
+uv run art/finish_maps.py
 uv run art/surface_maps.py
 uv run art/geology.py
 uv run art/riparian_maps.py
@@ -76,8 +90,8 @@ adds no new collision rules.
 Cloth, leather, mail and plate replace the torso and upper sleeves at the
 existing skeleton pivots. Inspect the pleated robe during a stride, shoulder
 clearance and how the carried item stows during gathering. Check the ankle
-boots when entering and leaving a robe. The current 17 equipment designs span
-body, wrists, main hand and belt charms. Six enemy families supply the underlying models.
+boots when entering and leaving a robe. Check the harness, alternate hands, jewelry and mantle attachments
+in the fitting room. Compare both the front and back of the outfit.
 The nine named contract variants use pigments and markings supplied by the
 server from `shared/field_contracts.json`.
 
@@ -98,28 +112,28 @@ review_expedition_art FIELD_SHORT=1 FIELD_VISTA=1 FIELD_ORIGINS=alden,rook,mira,
 Each career in `shared/field_roster.json` names a starter prop from
 `art/relics.py`. Creation and field play use the same class appearance.
 These are cosmetic defaults with no sale value or stat bonus. Equipped
-inventory replaces each corresponding slot. Main-hand loot still uses the
-three role models. The initial material defaults to the proficiency ceiling
+inventory replaces each corresponding slot. The hand and charm libraries include
+role defaults for records without a specific model. The initial material defaults to the proficiency ceiling
 unless a class supplies `starter_armor`. Pine Hunters start in leather and
 can equip earned mail. At creation compare Alden as Mill Warden, Pine Hunter
 and Springkeeper, then switch back to Warden and enter the world. Check the
-headpiece on the live figure after a reload. HUD portraits stay static. Check level one on both screens and the
-separate ancestry unlock caption.
+headpiece on the live figure after a reload. Check the live HUD cameo, level one on both screens
+and the separate ancestry unlock caption.
 
-The expedition launcher precompresses the web engine and pack using gzip.
+The expedition launcher precompresses the web engine and pack using Brotli and gzip.
 The HTTP server negotiates encoding and preserves the originals for range
 requests. This saves transfer bytes and uses extra disk space for the copies.
 Measure both sizes after exporting with the following commands.
 
 ```bash
 FIELD_PORT=18964 ./scripts/expedition.command build
-wc -c client/tmp/expedition-18964/web/index.{wasm,pck}{,.gz}
+wc -c client/tmp/expedition-18964/web/index.{wasm,pck}{,.br,.gz}
 ```
 
 See [Godot web hosting](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
 for delivery settings. For larger regions, profile the imported scenes before
 splitting [resource packs](https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html).
-The current combined homeland scene would have to be separated first.
+See the [regional pack pipeline](EXPEDITION_WORLD_PACKS.md) for the current split.
 Compare [Basis Universal](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html)
 against the current import on color textures before changing any masks or UI.
 
