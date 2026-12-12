@@ -107,6 +107,10 @@ func (d storyDef) location(i int) point {
 }
 
 func (f *fieldSession) migrateChapters(s *expedition) error {
+	// A save made before the first objective omits the empty chapters map.
+	if s.Chapters == nil {
+		s.Chapters = make(map[string]int)
+	}
 	for id, n := range s.Chapters {
 		d := f.story(id)
 		if d.ID == "" || n < 0 || n > len(d.Steps) {
