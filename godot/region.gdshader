@@ -19,10 +19,13 @@ uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
-uniform sampler2D leaflets : repeat_enable, filter_linear_mipmap;
+// Leaf variation on trees, baked contact on terrain. These surfaces never
+// coincide, so the WebGL sampler count stays unchanged.
+uniform sampler2D canopy_or_bed : hint_default_white, repeat_enable, filter_linear_mipmap;
 uniform bool canopy;
 uniform bool thicket;
 uniform int habitat;
+uniform vec4 bed_area;
 uniform int estuary;
 uniform float wet;
 uniform float wind_strength = 1.0;
@@ -239,7 +242,7 @@ void fragment(){
 		if(canopy && position.y>.59){
 			// The crown atlas is projected using the rest position, so its
 			// veins and notches travel with the vertex wind motion.
-			vec4 leaf=texture(leaflets,position.xz*.46+position.y*vec2(.31,.19));
+			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
 			bool wood=COLOR.r>COLOR.g*1.24 && COLOR.b<COLOR.g*.81 && COLOR.r<.19;
 			if(!wood && position.y>1.23){
 				if(leaf.a<.21)discard;
@@ -406,6 +409,13 @@ void fragment(){
 			ROUGHNESS=mix(ROUGHNESS,.88,drift);
 			EMISSION += vec3(.18,.27,.35)*ice*cut;
 		}
+		// Keep the terrain detail under a root, lamp or shell. A single
+		// world-space field spans the entire district, including inclines.
+		vec2 bed_uv = (position.xz-bed_area.xy)*bed_area.zw+.5;
+		float contact = 1. - texture(canopy_or_bed,clamp(bed_uv, vec2(.001), vec2(.999))).r;
+		ALBEDO *= 1. - .68*contact;
+		SPECULAR *= 1. - .56*contact;
+		EMISSION *= 1. - (habitat==5 ? .75 : .38)*contact;
 	}
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.

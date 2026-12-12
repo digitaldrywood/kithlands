@@ -428,6 +428,7 @@ func _stream_homeland(point: Vector3) -> void:
 	if _active_land == next:
 		return
 	if _active_land != "":
+		materials[_active_land].set_shader_parameter("canopy_or_bed", null)
 		footing.unload()
 		residents.unload(_active_land)
 		for site in prologues[_active_land].hollows:
@@ -446,6 +447,7 @@ func _stream_homeland(point: Vector3) -> void:
 		add_child(_landscape_root)
 		_building_land = true
 		landscape(next, prologues[next])
+		preload("res://soil_contacts.gd").apply(materials[next], prologues[next].center, batches)
 		flush()
 		_building_land = false
 

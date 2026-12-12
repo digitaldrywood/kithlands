@@ -59,6 +59,7 @@ func run() -> void:
 		var water: bool = origin.id in ["alden", "oren", "sol", "rook"]
 		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water)
+		_check_contacts(origin.id, focus, region.batches)
 		var mesh: Mesh = region.find_children("*", "MeshInstance3D", false, false)[0].mesh
 		var surface := mesh.surface_get_arrays(0)
 		var triangles: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
@@ -308,3 +309,39 @@ func _verify_edge(
 			var p := a.lerp(b, float(i) / n)
 			var y: float = footing.height(Vector3(p.x, 0., p.y))
 			_verify(Vector3(p.x - focus.x, y - .018, p.y - focus.y), heights)
+
+
+func _check_contacts(id: String, center: Vector2, batches: Dictionary) -> void:
+	const SOIL := preload("res://soil_contacts.gd")
+	var bed := SOIL.bake(center, batches)
+	var size := bed.get_size()
+	if bed.get_format() != Image.FORMAT_R8 or not bed.has_mipmaps():
+		push_error("Unexpected contact texture format for " + id)
+		failed = true
+	for x in size.x:
+		if bed.get_pixel(x, 0).r != 1. or bed.get_pixel(x, size.y - 1).r != 1.:
+			push_error("Contact crosses north or south border for " + id)
+			failed = true
+			break
+	for y in size.y:
+		if bed.get_pixel(0, y).r != 1. or bed.get_pixel(size.x - 1, y).r != 1.:
+			push_error("Contact crosses east or west border for " + id)
+			failed = true
+			break
+	var hits := 0
+	for key in batches:
+		if key[0] != REGION.VERGE[id]:
+			continue
+		for item: Transform3D in batches[key]:
+			var delta := Vector2(item.origin.x, item.origin.z) - center
+			var uv := Vector2i((delta * SOIL.DENSITY + Vector2(size) * .5).floor())
+			if Rect2i(Vector2i.ZERO, size).grow(-22).has_point(uv):
+				hits += 1
+				if bed.get_pixelv(uv).r > .6:
+					push_error("Unshaded plant in %s at %s" % [id, uv])
+					failed = true
+					return
+	if hits == 0:
+		push_error("No verge contacts checked for " + id)
+		failed = true
+	print("%s ground contacts checked: %d (%d bytes)" % [id, hits, bed.get_data_size()])

@@ -54,7 +54,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		material.set_shader_parameter("pool", kind == "Pool")
 		material.set_shader_parameter("foliage", kind in ["Plant", "Crown"])
 		material.set_shader_parameter("canopy", kind == "Crown")
-		material.set_shader_parameter("leaflets", preload("res://surfaces/leaflets.png"))
+		material.set_shader_parameter("canopy_or_bed", preload("res://surfaces/leaflets.png"))
 		material.set_shader_parameter("timber", kind in ["Wood", "Grove"])
 		material.set_shader_parameter("thicket", kind in ["Thicket", "Grove"])
 		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
