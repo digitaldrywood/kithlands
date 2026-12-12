@@ -13,7 +13,7 @@ The six movements use D Aeolian, 96 BPM and a shared 24-bar harmony. Each runs f
 * **Long Land** opens on the cliffs and in the frost. Horn calls carry over the bar line and receive a nearer string reply.
 * **Watchfires** opens at twilight outdoors. Low vowel harmonies leave space for struck bowls and wildlife.
 
-Exploration cycles through all six movements. The biome and weather choose their order. Equal-power crossfades preserve the chord progression through a change of region. **Pursuit** adds drum and pizzicato patterns in battle. **Crown** adds low drums and horns when an engaged boss is near or selected. A 1.5-second hold and smooth gain changes protect against rapid target switching. The menu, dialogue and save overlay lower music by 4.5 dB. The harmonic cycle remains audible after repeated play.
+Exploration cycles through all six movements. The biome and weather choose their order. Equal-power crossfades preserve the chord progression through a change of region. **Pursuit** adds drum and pizzicato patterns in battle. **Crown** adds low drums and horns when a boss, multi-phase guardian or active elite in a rescue or contract attacks the party. A 1.5-second hold and smooth gain changes protect against rapid target switching. The menu, dialogue and save overlay lower music by 4.5 dB. The harmonic cycle remains audible after repeated play.
 
 ## World and controls
 
@@ -21,7 +21,7 @@ Terrain and weather beds fade independently. The nine starting regions have dist
 
 The 3D listener follows the leader and camera azimuth, independent of camera height and zoom. Wildlife, smithing, passing carts, alternating footfalls, gathering, creature cries and combat impacts use positional voices. The bridge and interior floors sound like timber, the frost like snow and the reef like water. Teleports reset the step counter. Class cues distinguish ranged shots, ice, heavy impacts, vines, spellwork and other abilities. Go events confirm successful trading, crafting, gathering and equipment changes. Button taps and page turns stay centered. Per-sound cooldowns and a twelve-voice cap bound busy fights. The master limiter has a −1.2 dB ceiling.
 
-Settings control Master, Music, Ambience and Effects. V toggles Master while the audio clock continues. A browser may need a user gesture to start sound.
+F9 opens four volume sliders. Drag or tap a track to set its level from 0 to 100 percent. Select Master, Music, Ambience or Effects to silence that channel or restore its previous level. Changes fade over 90 ms. Save & return stores the mix for all nine adventures on this server. V toggles Master while the audio clock continues. A browser may need a user gesture to start sound.
 
 ## Verification
 

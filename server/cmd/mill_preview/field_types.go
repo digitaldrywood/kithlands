@@ -185,6 +185,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Climax     bool           `json:"climax,omitempty"`
 	Delta      *deltaSnapshot `json:"delta,omitempty"`
 	Sky        skyReport      `json:"sky"`
 	Difficulty difficultyCard `json:"difficulty"`

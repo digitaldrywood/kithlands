@@ -486,7 +486,13 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 	}
 	for _, e := range f.Foes {
-		if spec := f.rules.Foes[e.Kind]; spec.Model != "" {
+		spec := f.rules.Foes[e.Kind]
+		if e.Chasing && e.HP > 0 && !e.Returning {
+			frame.Climax = frame.Climax || spec.Boss || len(spec.Phases) > 0 ||
+				(f.Rescue.Active && f.frontierStage().Elite && f.frontierStage().Patrol == e.ID) ||
+				(f.Contract.owns(e.ID) && f.contractStage().Elite != "")
+		}
+		if spec.Model != "" {
 			e.Model = spec.Model
 			e.Livery = spec.Livery
 		}

@@ -43,10 +43,14 @@ func run() -> void:
 	check(music.movement == 1 and music.balance[1] > .2, "reef movement")
 	check(music.intensity == 1 and music.levels.y > .2 and music.levels.z == 0, "combat")
 	snapshot.target = "b"
+	fx.observe(snapshot, "fenn", 0)
+	check(music.intensity == 1, "selection alone does not trigger boss music")
+	snapshot.climax = true
 	fx.observe(snapshot, "kest", 0)
 	await create_timer(.5).timeout
 	check(music.intensity == 2 and music.levels.z > .3, "boss")
 	snapshot.combat = false
+	snapshot.climax = false
 	fx.observe(snapshot, "kest", 0)
 	check(music.intensity == 2, "hold on brief disengage")
 	await create_timer(1.2).timeout

@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func follow(
-	data: Dictionary, leader: Vector2, zone: String = "", weather: int = 0, sheltered := false
+	data: Dictionary, _leader: Vector2, zone: String = "", weather: int = 0, sheltered := false
 ) -> void:
 	if sheltered:
 		_route = HALL
@@ -52,16 +52,9 @@ func follow(
 		_route = RIDGE
 	else:
 		_route = MEADOW
-	var next := 0
-	if data.combat:
-		next = 1
-		for enemy in data.enemies:
-			if enemy.hp <= 0 or enemy.kind not in ["boss", "archivist", "warden_hound"]:
-				continue
-			var distance := leader.distance_to(Vector2(enemy.x, enemy.z))
-			if enemy.id == data.target or distance < maxf(8, enemy.aggro):
-				next = 2
-				break
+	# Only an engaged guardian raises the score. Selecting a distant guardian
+	# during a skirmish must not change the current fight.
+	var next := (2 if data.get("climax", false) else 1) if data.combat else 0
 	var now := Time.get_ticks_msec()
 	if next < intensity and now < hold_until:
 		return

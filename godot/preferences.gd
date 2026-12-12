@@ -12,7 +12,9 @@ const CHOICES := {
 	"map_size": ["Minimap size", "Standard", "Large", "Compact"],
 	"map_opacity": ["Map ground", "Clear", "25%", "50%", "75%", "Solid"],
 }
+const Fader := preload("res://volume_fader.gd")
 const MIX := ["Master", "Music", "Ambience", "Effects"]
+var fades := {}
 var shelf: Node
 var game: Node
 var values := {}
@@ -47,10 +49,14 @@ func setup(owner_shelf: Node) -> void:
 	info.add_theme_color_override("font_color", Color("eac17b"))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for key in CHOICES.keys() + MIX:
-		var b := Button.new()
+		var b := Fader.new() if key in MIX else Button.new()
 		shelf._button(b, "", self)
 		b.add_theme_font_size_override("font_size", 18)
-		b.pressed.connect(_cycle.bind(key))
+		if b is Fader:
+			b.build(key)
+			b.adjusted.connect(_level.bind(key))
+		else:
+			b.pressed.connect(_cycle.bind(key))
 		buttons[key] = b
 	shelf._button(finish, "Save & return", self)
 	finish.pressed.connect(save)
@@ -161,11 +167,31 @@ func layout() -> void:
 
 
 func _cycle(key: String) -> void:
-	if key in MIX:
-		values[key] = (int(values[key]) + 100) % 125
-	else:
-		values[key] = (int(values[key]) + 1) % (CHOICES[key].size() - 1)
+	values[key] = (int(values[key]) + 1) % (CHOICES[key].size() - 1)
 	_apply()
+
+
+func _level(n: int, key: String) -> void:
+	if not busy:
+		values[key] = n
+		_gain(key, n)
+
+
+func _gain(key: String, n: int) -> void:
+	buttons[key].display(n)
+	var bus := AudioServer.get_bus_index(key)
+	if bus < 0:
+		return
+	if fades.has(key):
+		fades[key].kill()
+	var level := n * .01
+	if not is_visible_in_tree():
+		AudioServer.set_bus_volume_linear(bus, level)
+		return
+	var start := AudioServer.get_bus_volume_linear(bus)
+	var tween := create_tween()
+	fades[key] = tween
+	tween.tween_method(func(v: float): AudioServer.set_bus_volume_linear(bus, v), start, level, .09)
 
 
 func _apply() -> void:
@@ -180,10 +206,7 @@ func _apply() -> void:
 	for key in buttons:
 		var n := int(values[key])
 		if key in MIX:
-			buttons[key].text = "%s     ·     %d%%" % [key, n]
-			var bus := AudioServer.get_bus_index(key)
-			if bus >= 0:
-				AudioServer.set_bus_volume_db(bus, linear_to_db(n * 0.01) if n else -80.0)
+			_gain(key, n)
 		else:
 			buttons[key].text = "%s     ·     %s" % [CHOICES[key][0], CHOICES[key][n + 1]]
 	get_viewport().scaling_3d_scale = [1.0, .85, .7][int(values.resolution)]
@@ -238,6 +261,8 @@ func _request(body: Dictionary) -> void:
 	info.text = "Saving settings…" if saved else "Loading settings…"
 	for b in buttons.values() + [reset, finish, change_page, about]:
 		b.disabled = true
+		if b is Fader:
+			b.track.editable = false
 	var url: String = game.link.endpoint.get_slice("/step", 0) + "/preferences"
 	if network.request(url, game.link.headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		_received(-1, 0, [], PackedByteArray())
@@ -247,6 +272,8 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	busy = false
 	for b in buttons.values() + [reset, finish, change_page, about]:
 		b.disabled = false
+		if b is Fader:
+			b.track.editable = true
 	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
 	if pending_compass:
 		var next := pending_compass
