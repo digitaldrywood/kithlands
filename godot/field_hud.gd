@@ -161,9 +161,9 @@ func _ready() -> void:
 		var b := Button.new()
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
-		b.mouse_entered.connect(_preview.bind(i))
+		b.mouse_entered.connect(_hover_skill.bind(i))
 		b.button_down.connect(_hold.bind(i))
-		b.mouse_exited.connect(func(): hovered = -1)
+		b.mouse_exited.connect(_leave_skill.bind(i))
 	for i in 3:
 		var b := PARTY_FRAME.new()
 		members.append(b)
@@ -255,6 +255,18 @@ func _move_stick(event: InputEvent) -> void:
 	sheet.queue_redraw()
 
 
+func _hover_skill(i: int) -> void:
+	# A simulated mouse-enter precedes a tablet tap. Only a hold inspects.
+	if not touch:
+		_preview(i)
+
+
+func _leave_skill(i: int) -> void:
+	if not touch and hovered == i:
+		hovered = -1
+		sheet.queue_redraw()
+
+
 func _preview(i: int) -> void:
 	hovered = i
 	touch_tip_left = 2.7 if touch else 0.0
@@ -264,6 +276,9 @@ func _preview(i: int) -> void:
 func _hold(i: int) -> void:
 	inspecting = false
 	if touch:
+		hovered = -1
+		touch_tip_left = 0.
+		sheet.queue_redraw()
 		hold_serial += 1
 		var serial := hold_serial
 		await get_tree().create_timer(0.45).timeout
@@ -278,8 +293,6 @@ func _activate(i: int) -> void:
 	if i < skills.size():
 		var skill: Dictionary = skills[i]
 		if skill.locked:
-			if touch:
-				_preview(i)
 			notify(_requirement(skill))
 		else:
 			ordered.emit(skill.id)
@@ -712,12 +725,17 @@ func _pursue() -> void:
 		ordered.emit("engage:" + foe.id)
 
 
+static func countdown(seconds: float) -> String:
+	var tenths := ceili(maxf(0., seconds) * 10.)
+	return "%.1f" % (tenths / 10.) if tenths < 100 else str(ceili(seconds))
+
+
 func _cooldown(r: Rect2, fraction: float, seconds: float) -> void:
 	preload("res://field_cooldown.gd").draw(sheet, r, fraction, GOLD)
 	var c := r.get_center()
 	sheet.draw_circle(c, 17, Color("080e1ef2"))
 	sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, GOLD, 2.0, true)
-	_text(r, "%.1f" % seconds if seconds < 2 else str(ceili(seconds)), 19, Color.WHITE)
+	_text(r, countdown(seconds), 17, Color.WHITE)
 
 
 func _icon(b: Button, id: String, locked: bool) -> void:
@@ -758,42 +776,57 @@ func _tooltip() -> void:
 		return
 	var s: Dictionary = skills[hovered]
 	var r := hotkeys[hovered].get_rect()
-	var edge := 297 if sheet.size.x > 940 else 10
+	var compact := sheet.size.x < 1042
+	var edge := 12 if compact else 296
 	var x := clampf(r.get_center().x - 224, edge, sheet.size.x - edge - 448)
-	var y := r.position.y - 172
+	var y := r.position.y - 184
 	if sheet.size.x < 940:
 		y -= 174 + options.size() * 49
-	var pane := Rect2(x, y, 448, 162)
-	var edge_color := Color("d88972") if s.locked else GOLD
-	_box(pane, edge_color)
+	var pane := Rect2(x, y, 448, 172)
+	var owner := int(s.owner)
+	var has_owner: bool = owner >= 0 and owner < info.party.size()
+	var accent: Color = ACCENTS[owner] if has_owner else GOLD
+	_box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
 	var art: Texture2D = ICONS.get(s.icon, ICONS.bag)
 	sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
-	var name: String = s.name if touch else "%s    [%s]" % [s.name, action_keys[hovered]]
-	_text(Rect2(x + 69, y + 6, 367, 26), name, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	_text(
-		Rect2(x + 69, y + 32, 367, 23), GUIDE.source(s, info), 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT
-	)
+	var title: String = s.name if touch else "%s    [%s]" % [s.name, action_keys[hovered]]
+	var width := 320 if has_owner else 367
+	_text(Rect2(x + 69, y + 6, width, 26), title, 18, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_text(Rect2(x + 69, y + 32, width, 23), GUIDE.source(s, info), 14, accent, HORIZONTAL_ALIGNMENT_LEFT)
+	if has_owner:
+		var member: Dictionary = info.party[owner]
+		var face := Rect2(x + 394, y + 11, 40, 40)
+		sheet.draw_texture_rect(portrait(member.hero_id, CRESTS[owner]), face, false)
+		sheet.draw_arc(face.get_center(), 20, 0, TAU, 32, accent, 1.6, true)
 	var description := _lines(s.description, 420, 14)
 	for i in 2:
 		_text(
-			Rect2(x + 13, y + (71 if description[1].is_empty() else 61) + i * 20, 422, 21),
-			description[i],
-			14,
-			LIGHT,
-			HORIZONTAL_ALIGNMENT_LEFT
+			Rect2(x + 13, y + (73 if description[1].is_empty() else 63) + i * 20, 422, 21),
+			description[i], 14, LIGHT, HORIZONTAL_ALIGNMENT_LEFT
 		)
-	var cost := "%d mana  ·  %.1fs cooldown" % [s.cost, s.cooldown]
+	var details := PackedStringArray()
+	if s.cost > 0:
+		details.append("%d mana" % s.cost)
+	if s.cooldown > 0:
+		details.append("%.1fs cooldown" % s.cooldown)
 	if s.duration > 0:
-		cost += "  ·  %.1fs cast" % s.duration
+		details.append("%.1fs cast" % s.duration)
 	if s.get("range", 0) > 0:
-		cost += "  ·  %.1f m" % s.range
-	_text(Rect2(x + 13, y + 103, 422, 23), cost, 14, Color("87d3ff"), HORIZONTAL_ALIGNMENT_LEFT)
-	sheet.draw_line(Vector2(x + 13, y + 129), Vector2(x + 434, y + 129), BRASS, 1)
+		details.append("%.1f m" % s.range)
+	_text(Rect2(x + 13, y + 108, 422, 23), "  ·  ".join(details), 14, Color("a4d6ff"), HORIZONTAL_ALIGNMENT_LEFT)
+	sheet.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), BRASS, 1)
 	var hint := _requirement(s)
 	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
 	if s.remaining > age:
-		hint += "   %.1fs" % maxf(0, s.remaining - age)
-	_text(Rect2(x + 13, y + 132, 422, 26), hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
+		hint += "   %ss" % countdown(s.remaining - age)
+	var line := Rect2(x + 13, y + 139, 422, 26)
+	if has_owner and s.cost > 0 and font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= 293:
+		line.size.x = 293
+		var mana := Rect2(x + 317, y + 144, 116, 16)
+		var actor: Dictionary = info.party[owner]
+		_bar(mana, actor.mana, actor.max_mana, Color("2766a4"))
+		_text(mana, "%d / %d mana" % [actor.mana, actor.max_mana], 13, LIGHT)
+	_text(line, hint, 15, color, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func _caster(r: Rect2, skill: Dictionary) -> void:

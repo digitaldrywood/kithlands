@@ -55,7 +55,7 @@ try {
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
     headless: false,
-    hasTouch: true,
+    hasTouch: !process.argv.includes("--mouse"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
@@ -98,165 +98,198 @@ try {
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--audio"))
-    await checkAudio(page, async (name) => {
-      // Opening preferences deliberately suspends the field link.
-      await page.waitForTimeout(500);
+  if (process.argv.includes("--actions")) {
+    const mouse = process.argv.includes("--mouse");
+    const hold = async (x, y, name) => {
+      await page.mouse.move(x, y);
+      if (!mouse) await page.mouse.down();
+      await page.waitForTimeout(750);
+      await shot(name);
+      if (!mouse) await page.mouse.up();
+    };
+    const guard = (f) => f.skills.find((s) => s.id === "guard");
+    assert.equal(guard(start).remaining, 0);
+    await hold(530, 648, "healer");
+    await hold(388, 648, "guard");
+    assert.equal(guard(await snapshot()).remaining, 0);
+    if (mouse) await click(388, 648);
+    else await page.touchscreen.tap(388, 648);
+    await snapshot((f) => guard(f).remaining > 0);
+    await shot("activated");
+    await hold(388, 648, "cooldown");
+    await page.mouse.move(680, 350);
+    await page.waitForTimeout(3100);
+    await shot("released");
+    if (!mouse) {
+      await page.setViewportSize({ width: 840, height: 1020 });
+      await shot("portrait");
+      await hold(354, 971, "portrait-healer");
+    }
+    assert.deepEqual(errors, []);
+  } else {
+    if (process.argv.includes("--audio"))
+      await checkAudio(page, async (name) => {
+        // Opening preferences deliberately suspends the field link.
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: join(dir, name + ".png") });
+      });
+    assert.equal(start.leader, 0);
+    assert.deepEqual(
+      start.party.map((h) => h.role),
+      ["Tank", "DPS", "Healer"],
+    );
+    const mana = start.party[2].tactic.normal.mana;
+    await page.keyboard.press("t");
+    await shot("orders");
+    await page.touchscreen.tap(1040, 50);
+    await page.waitForTimeout(720);
+    await shot("cheer");
+    await page.keyboard.press("t");
+    await snapshot();
+    await click(966, 120);
+    await click(240, 55);
+    await shot("before-edit");
+    await click(950, 47); // Normal targets nearest threat.
+    await click(612, 213);
+    await page.touchscreen.tap(515, 475); // Save burst, retain defensive casts.
+    await shot("reserve");
+    await page.touchscreen.tap(640, 668);
+    await shot("copy-boss");
+    await click(640, 668);
+    await shot("undo");
+    await click(970, 668);
+    await snapshot(
+      (f) =>
+        f.party[2].tactic.normal.mana === mana + 5 &&
+        f.party[2].tactic.normal.cooldowns === "burst" &&
+        f.party[2].priority === "nearest",
+    );
+    await shot("target-normal");
+    await click(1030, 346); // Pin Casting first, even through a slot switch.
+    await snapshot((f) => f.party[2].tactic.target_override === "caster");
+    await click(1020, 408); // Boss
+    await snapshot(
+      (f) =>
+        f.party[2].tactic.active === "boss" && f.party[2].priority === "caster",
+    );
+    await shot("target-pinned");
+    await click(245, 346); // Release the persistent order with Use profile.
+    await snapshot(
+      (f) =>
+        !f.party[2].tactic.target_override && f.party[2].priority === "focus",
+    );
+    await shot("target-resumed");
+    await click(300, 121);
+    for (const [x, mode] of [
+      [964, "boss"],
+      [638, "normal"],
+      [310, "auto"],
+    ]) {
+      await click(x, 483);
+      await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
+      await shot(mode);
+    }
+    await page.keyboard.press("Escape");
+    await snapshot();
+    for (const [key, mode] of [
+      ["b", "boss"],
+      ["n", "normal"],
+      ["t", "auto"],
+    ]) {
+      await page.keyboard.press("Shift+" + key);
+      const confirmed = await snapshot((f) =>
+        f.party.every((h) => h.tactic.switch === mode),
+      );
+      assert.equal(confirmed.leader, 0);
+      assert.match(confirmed.message, /Party orders/);
+      await shot("quick-" + mode);
+    }
+    await page.keyboard.press("t");
+    await snapshot();
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await shot("portrait");
+    await page.keyboard.press("Escape");
+    for (const index of [2, 1, 0]) {
+      await page.keyboard.press("F" + (index + 1));
+      const switched = await snapshot((f) => f.leader === index);
+      assert.equal(
+        switched.party[2].priority,
+        index === 2 ? "focus" : "nearest",
+      );
+      await shot("leader-" + index);
+    }
+    const end = await enter();
+    assert(end.party.every((h) => h.tactic.switch === "auto"));
+    assert.equal(end.party[2].tactic.normal.mana, mana + 5);
+    assert.equal(end.party[2].tactic.normal.target, "nearest");
+    assert.equal(end.party[2].priority, "nearest");
+    assert.deepEqual(end.party[2].tactic.boss, start.party[2].tactic.boss);
+    // Copy the newly saved Normal into Boss without changing the active mode.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
+    await page.keyboard.press("t");
+    await snapshot();
+    await click(966, 120);
+    await click(875, 468);
+    await shot("edit-boss");
+    await click(640, 668);
+    await shot("copy-normal");
+    await click(970, 668);
+    const copied = await snapshot(
+      (f) => f.party[2].tactic.boss.mana === mana + 5,
+    );
+    assert.deepEqual(copied.party[2].tactic.boss, end.party[2].tactic.normal);
+    assert.equal(copied.party[2].tactic.switch, "auto");
+    // F8 pauses the normal step loop. Wait on the shelf response instead.
+    async function shelf() {
+      const listed = page.waitForResponse(
+        (r) => r.url().includes("&list=1") && r.ok(),
+      );
+      await page.keyboard.press("F8");
+      const cards = await (await listed).json();
+      assert.equal(cards[0].party, 3);
+      assert.equal(cards[1].hero, undefined);
+      await page.waitForTimeout(550);
+    }
+    async function capture(name) {
+      await page.waitForTimeout(460);
       await page.screenshot({ path: join(dir, name + ".png") });
-    });
-  assert.equal(start.leader, 0);
-  assert.deepEqual(
-    start.party.map((h) => h.role),
-    ["Tank", "DPS", "Healer"],
-  );
-  const mana = start.party[2].tactic.normal.mana;
-  await page.keyboard.press("t");
-  await shot("orders");
-  await page.touchscreen.tap(1040, 50);
-  await page.waitForTimeout(720);
-  await shot("cheer");
-  await page.keyboard.press("t");
-  await snapshot();
-  await click(966, 120);
-  await click(240, 55);
-  await shot("before-edit");
-  await click(950, 47); // Normal targets nearest threat.
-  await click(612, 213);
-  await page.touchscreen.tap(515, 475); // Save burst, retain defensive casts.
-  await shot("reserve");
-  await page.touchscreen.tap(640, 668);
-  await shot("copy-boss");
-  await click(640, 668);
-  await shot("undo");
-  await click(970, 668);
-  await snapshot(
-    (f) =>
-      f.party[2].tactic.normal.mana === mana + 5 &&
-      f.party[2].tactic.normal.cooldowns === "burst" &&
-      f.party[2].priority === "nearest",
-  );
-  await shot("target-normal");
-  await click(1030, 346); // Pin Casting first, even through a slot switch.
-  await snapshot((f) => f.party[2].tactic.target_override === "caster");
-  await click(1020, 408); // Boss
-  await snapshot(
-    (f) =>
-      f.party[2].tactic.active === "boss" && f.party[2].priority === "caster",
-  );
-  await shot("target-pinned");
-  await click(245, 346); // Release the persistent order with Use profile.
-  await snapshot(
-    (f) =>
-      !f.party[2].tactic.target_override && f.party[2].priority === "focus",
-  );
-  await shot("target-resumed");
-  await click(300, 121);
-  for (const [x, mode] of [
-    [964, "boss"],
-    [638, "normal"],
-    [310, "auto"],
-  ]) {
-    await click(x, 483);
-    await snapshot((f) => f.party.every((h) => h.tactic.switch === mode));
-    await shot(mode);
-  }
-  await page.keyboard.press("Escape");
-  await snapshot();
-  for (const [key, mode] of [
-    ["b", "boss"],
-    ["n", "normal"],
-    ["t", "auto"],
-  ]) {
-    await page.keyboard.press("Shift+" + key);
-    const confirmed = await snapshot((f) =>
-      f.party.every((h) => h.tactic.switch === mode),
+      console.log(name);
+    }
+    await page.keyboard.press("Escape");
+    await snapshot();
+    await shelf();
+    await page.mouse.click(530, 664);
+    await capture("fresh-confirm");
+    await page.keyboard.press("Escape");
+    await capture("fresh-cancel");
+    await page.setViewportSize({ width: 840, height: 1020 });
+    await capture("fresh-portrait");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForTimeout(600);
+    await page.mouse.click(530, 664);
+    await page.waitForTimeout(350);
+    const creation = page.waitForResponse(
+      async (r) =>
+        r.url().includes("/step?slot=2") &&
+        r.ok() &&
+        (await r.json()).creating === true,
+      { timeout: 60000 },
     );
-    assert.equal(confirmed.leader, 0);
-    assert.match(confirmed.message, /Party orders/);
-    await shot("quick-" + mode);
-  }
-  await page.keyboard.press("t");
-  await snapshot();
-  await page.setViewportSize({ width: 840, height: 1020 });
-  await shot("portrait");
-  await page.keyboard.press("Escape");
-  for (const index of [2, 1, 0]) {
-    await page.keyboard.press("F" + (index + 1));
-    const switched = await snapshot((f) => f.leader === index);
-    assert.equal(switched.party[2].priority, index === 2 ? "focus" : "nearest");
-    await shot("leader-" + index);
-  }
-  const end = await enter();
-  assert(end.party.every((h) => h.tactic.switch === "auto"));
-  assert.equal(end.party[2].tactic.normal.mana, mana + 5);
-  assert.equal(end.party[2].tactic.normal.target, "nearest");
-  assert.equal(end.party[2].priority, "nearest");
-  assert.deepEqual(end.party[2].tactic.boss, start.party[2].tactic.boss);
-  // Copy the newly saved Normal into Boss without changing the active mode.
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await snapshot();
-  await page.keyboard.press("t");
-  await snapshot();
-  await click(966, 120);
-  await click(875, 468);
-  await shot("edit-boss");
-  await click(640, 668);
-  await shot("copy-normal");
-  await click(970, 668);
-  const copied = await snapshot(
-    (f) => f.party[2].tactic.boss.mana === mana + 5,
-  );
-  assert.deepEqual(copied.party[2].tactic.boss, end.party[2].tactic.normal);
-  assert.equal(copied.party[2].tactic.switch, "auto");
-  // F8 pauses the normal step loop. Wait on the shelf response instead.
-  async function shelf() {
-    const listed = page.waitForResponse(
-      (r) => r.url().includes("&list=1") && r.ok(),
+    await page.mouse.click(530, 664);
+    await creation;
+    await page.waitForTimeout(2600);
+    await capture("fresh-founder");
+    await shelf();
+    await page.mouse.click(330, 204);
+    const restored = await snapshot((f) => f.party[2].tactic?.boss, 60000);
+    assert.deepEqual(
+      restored.party.map((h) => h.tactic),
+      copied.party.map((h) => h.tactic),
     );
-    await page.keyboard.press("F8");
-    const cards = await (await listed).json();
-    assert.equal(cards[0].party, 3);
-    assert.equal(cards[1].hero, undefined);
-    await page.waitForTimeout(550);
+    await shot("fresh-return");
+    assert.deepEqual(errors, []);
   }
-  async function capture(name) {
-    await page.waitForTimeout(460);
-    await page.screenshot({ path: join(dir, name + ".png") });
-    console.log(name);
-  }
-  await page.keyboard.press("Escape");
-  await snapshot();
-  await shelf();
-  await page.mouse.click(530, 664);
-  await capture("fresh-confirm");
-  await page.keyboard.press("Escape");
-  await capture("fresh-cancel");
-  await page.setViewportSize({ width: 840, height: 1020 });
-  await capture("fresh-portrait");
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.waitForTimeout(600);
-  await page.mouse.click(530, 664);
-  await page.waitForTimeout(350);
-  const creation = page.waitForResponse(
-    async (r) =>
-      r.url().includes("/step?slot=2") &&
-      r.ok() &&
-      (await r.json()).creating === true,
-    { timeout: 60000 },
-  );
-  await page.mouse.click(530, 664);
-  await creation;
-  await page.waitForTimeout(2600);
-  await capture("fresh-founder");
-  await shelf();
-  await page.mouse.click(330, 204);
-  const restored = await snapshot((f) => f.party[2].tactic?.boss, 60000);
-  assert.deepEqual(
-    restored.party.map((h) => h.tactic),
-    copied.party.map((h) => h.tactic),
-  );
-  await shot("fresh-return");
-  assert.deepEqual(errors, []);
 } catch (e) {
   if (page)
     await page.screenshot({ path: join(dir, "failure.png") }).catch(() => {});

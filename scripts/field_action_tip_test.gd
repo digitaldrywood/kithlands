@@ -1,0 +1,46 @@
+extends SceneTree
+const HUD := preload("res://field_hud.gd")
+var orders := []
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func run() -> void:
+	assert(HUD.countdown(7.01) == "7.1")
+	assert(HUD.countdown(0.001) == "0.1")
+	assert(HUD.countdown(12.5) == "13")
+	var hud := HUD.new()
+	root.add_child(hud)
+	hud.ordered.connect(func(id): orders.append(id))
+	hud.touch = true
+	hud.skills = [{"id": "guard", "locked": false, "owner": 0}]
+	hud.info = {"party": [{}]}
+	var guard: Button = hud.hotkeys[0]
+	guard.mouse_entered.emit()
+	assert(hud.hovered == -1)
+	guard.button_down.emit()
+	guard.pressed.emit()
+	assert(hud.hovered == -1 and orders == ["guard"])
+	# Simulate the completed inspection delay, then release without an order.
+	hud._preview(0)
+	hud.inspecting = true
+	guard.pressed.emit()
+	assert(orders.size() == 1 and hud.hovered == 0)
+	guard.mouse_exited.emit()
+	assert(hud.hovered == 0)
+	guard.button_down.emit()
+	assert(hud.hovered == -1 and hud.touch_tip_left == 0)
+	hud.skills[0].locked = true
+	hud.skills[0].reason = "Recovering"
+	guard.pressed.emit()
+	assert(hud.toast == "Recovering" and orders.size() == 1 and hud.hovered == -1)
+	hud.touch = false
+	guard.mouse_entered.emit()
+	assert(hud.hovered == 0)
+	guard.mouse_exited.emit()
+	assert(hud.hovered == -1)
+	hud.free()
+	print("Action tip tap, hold, dismissal, unavailable skill and hover passed")
+	quit()

@@ -1,6 +1,12 @@
 # Play the December 12 expedition
 
-## Current party rehearsal
+## December 12 target and action bar update
+
+For the [creature portraits and elite crown](proofs/expedition-targets/README.md), [action cards](proofs/expedition-actions/README.md), [regional farms](proofs/expedition-farms/README.md) and [camp loading changes](proofs/expedition-join/README.md), use the newest [browser launchers](../client/tmp/Kithlands-Browser-L0fHted5) or [Mac app](../client/tmp/expedition-19719/Kithlands.app). The already running previews below keep their earlier renderer until the next launch. The new launchers do not take over a running game.
+
+The three Brotli startup files total 32,769,650 bytes at stage 19718. Additional packs load by region and party. Stage 19719 occupies 171 MiB and passed local signature verification. The app completed the isolated founder tour with FIELD_FOUNDER=1 and FIELD_PROOF set. Inspected creation, opening, selected target and combat in client/tmp/polish-1797104332052-*.png. This was a desktop QA save.
+
+## Earlier party rehearsal
 
 - [Practice camp](http://127.0.0.1:19712/) is an isolated party at level six. Press **T** to try [Save burst](EXPEDITION_PARTY_PLAY.md). New practice parties start in Auto.
 - [Boss drill](http://127.0.0.1:19713/) starts mid-fight. **F3** takes Mira, **F1** returns to Alden and **F2** takes Rook. On a touchscreen tap the party frames. Rook prefers wounded enemies while a boss is engaged. Take him over to follow your target, then return to Alden and watch Rook resume his orders. This short demonstration has custom health, threat and timers. It uses a temporary save.
