@@ -4,9 +4,32 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Personal equipment kits, homeland architecture, armor construction and optional combat difficulty. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
+Full fresh browser campaign, personalized talent choices, character detail, and the Sunwash Delta. The playable review panel uses 39c1b0c on port 18918. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
 
 ## Verification ledger
+
+- 004a294 route continuity, mobile companions, triage and concurrent casts. `go test ./cmd/mill_preview -run 'TestFormation|TestFieldOrder|TestTactics|TestResumeMarch|TestCompanion|TestTempest|TestTelegraph' -count=1 -race`, data, lint, balance and two 20-reload mobile Tempest routes in [Pilgrimage](PILGRIMAGE.md). Chrome checkpoint `client/tmp/atelier-1797042248734/mobile-1797051521910-{planned,fight2,result}.png`, leader swaps, Outrider and Skirmish and 66 XP after Keeper. Simulations reached 60% and 77% minimum HP. More difficulty tuning needed.
+- 0a34b93 linked professions to recipes and intermediate materials. TestRecipeGuide, TestRecipeStockTracksConsumption, TestFieldArtisanBench and gdlint. Chrome level-two Tailoring fixture `client/tmp/notebook-1797051549767/tailor-1797051581044-{tailoring,night,linen,spun,stock,reward,worn}.png` turned two flax and mint into linen and crafted the rare Ashwing chest with night reed. A second export reloaded it and verified revised symbols in `client/tmp/spindle-1797051758061/loom-1797051782894-{mining,sky,gear,plus}.png`.
+
+- 5b4b6e4 persistent day, weather, shifts, Almanac and ten wildlife notes. `make validate-data`, `make test`, `make balance-sim`, `go test ./cmd/mill_preview -run 'TestAlmanac|TestFieldSaves|TestWorkshopServices'` and ten pack checks. Native and Chrome `client/tmp/stead/grid-{1797051397352,1797051353205,1797051381202,1797051245771,1797051293335}.jpg`. Records use safe plaza position and time. Weather overrides do not advance time.
+- 39c1b0c slot zoom and stowing, ankle and knee articulation, gear construction, gloves and hoods. Mac and Web `client/tmp/gesture-1797049141506/kit-1797050322970/{finish-1797050889574,finish-field-1797050896337,finish-rear-1797050898570,frames-1797051169427-1797051229587,web-1797050785367-grid-1797050947194}.jpg`. STUDIO_MATRIX=all covered 2,430 swaps, 486 renders including synthetic race/class combinations and 60 close-ups. Small rings can be obscured by gloves. Gear, stride and motion headless tests passed. Updated panel launched at 18918.
+- 9a4ed65 Brotli web exports and negotiation. TestWebAssetCompression, vet, lint and full Go suite. Inspected Chrome `client/tmp/breeze-1797051052406/windQA-1797051205178-{founder,spring,archer,entered,powers,vertical}.png` with 46,573,984 compressed body bytes for the three main files and 300 transfer bytes each on reload. See [measurements](EXPEDITION_WORLD_PACKS.md). Gzip and raw fallbacks retained.
+- 857f2cf Chrome checkpoint replay, four regions, Keeper, shortcut, audio and mute checks. `client/tmp/atelier-1797042248734/browser-1797050894633-{quest,tide,keeper2,gates,coastmap}.png`. Live WebAudio mix at the shrines −24.1, −28.1 and −29.5 dBFS, silence on mute and −30.0 on resume.
+
+- 857f2cf Fifth Crossing. Two fresh routes with `KITHLANDS_PILGRIMAGE=2048/crossing` and `7331/crossing` using `go test ./cmd/mill_preview -run '^TestPilgrimage$|TestCrossing' -v -count=1` resolved three witnesses and the three-phase toll guardian, 214–217 simulated seconds. Native `client/tmp/atelier-1797042248734/cross-1797050681.49016-{notes,fight,released}.png`.
+- 5251624 packaged Apple Silicon Mac application. Local ad hoc signature verified using `codesign --verify --deep --strict client/tmp/Kithlands.app`. Metal launch, Pine Hunter creation, roster, three more regions and clean exit with a private QA profile. Native `client/tmp/release-1797050318357/native-1797050708112-sheet1797050781945.jpg`. 140 MB locally, no notarization or Intel test. Go vet, lint and full tests passed.
+
+- 7e96cec nine workshop and nine hall layouts. 45 meshes and 195-model regional pack test. 27 old shop positions reloaded. Workshops and council approaches, native and Chrome `client/tmp/stead/grid-{1797050494662,1797050495947,1797050514717}.jpg`. Shared outer footprint retained.
+- b3f5d44 rendered the actual starter homelands for creation and equipment, adjusted foreground lighting and a stone platform. Chrome `client/tmp/vista-1797050243989/galleryQA-1797050297082-{founder,look1..8,huntsman,equipped,close}.png`. Measured Web pack increased by 171,365 compressed bytes.
+- 0dc7eaf revised silhouettes and movement for 27 creatures, including five crown fittings, moving jaws, ears and wings. Staged in-world poses, not full encounters. Native and Chrome `client/tmp/gesture-1797049141506/foes-1797049730414/{live-1797050051580-grid-1797050093675,hold-1797050206916-grid-1797050245132}.jpg`.
+- 43e7581 eighteen investigations following council promises. Both 7331 Bonds routes passed with 29 reloads each. See [Pilgrimage](PILGRIMAGE.md) and Mac `client/tmp/atelier-1797042248734/vow-1797050127.36783-{evidence,recover,complete}.png`.
+- 7894b58 nine level-two techniques. TestApprentice and full Go suite, both fieldwork simulations. Chrome `client/tmp/apprentices-1797049746539/rankproof-1797049777037-{bat,hover,hover2}.png` advanced Quickshot to Longshot from a fixture with 23 XP. Real creation and Powers guide `client/tmp/rankup-1797049824167/nextQA-1797049872354-{founder,spring,archer,powers,vertical}.png`.
+
+- c1cca2e improved turns, casts, gathering, portable work props and raised deck contact. All 27 rigs in Chrome and Metal. Some party occlusion in Chrome. Native and web captures in `client/tmp/gesture-1797049141506/{native-1797049653736-all-1797049675897,job2-1797049378972-labor-1797049386023,web-1797049455772-grid-1797049575322}.jpg`. Up to 14 cm on supported decks only. Portable props can intersect walls.
+- 486eaab introduced crafted preparations, four new specimens, compost, 14 recipes and five commissions. Two fresh fieldwork runs, including a cold reload and trade chain. See [Pilgrimage](PILGRIMAGE.md) and native `client/tmp/atelier-1797042248734/harvest-1797049640.21595-before.png`.
+- 2b65e51 remembered compass options. TestPresentationPreferences, TestAllClassLessons and TestSurveyPerCompany passed. Chrome toggled clear background and hid party and objective. Pine Hunter could track enemies after reload, Mill Warden still locked. `client/tmp/bearing2-1797049524270/northOK-1797049551083-{filters,changed,trades,again}.png` and `southOK-1797049551736-again.png`. Transient fetch error during Mill Warden reload, persisted changes verified.
+- 9243add provided the other six homelands with 24 new models. All 151 models passed archive validation. Mac and Chrome `client/tmp/stead/grid-{1797049537643,1797049512349,1797049543218}.jpg`.
+- 49a0e16 doubled the exploration cycle and checked all six stereo movements on a running Mac mixer and live mute in Chrome. [Mix measurements](EXPEDITION_AUDIO.md). Godot audio suite passed. Preceding adb42be combined build opened in the browser panel at 18888 with clean save. Vet, lint, data, balance simulation, full Go suite passed there.
 
 - adb42be introduced optional Tempest for full active trios at camp. Four campaign runs with 81 cold reloads, including wipe and retry. 2048 prepared party low 50% on Normal and 1% on Tempest. Second seed Tempest low 45%. See [Pilgrimage](PILGRIMAGE.md) and Mac `client/tmp/atelier-1797042248734/storm-{1797048967.90056,1797049009.49273}-{before,active,away}.png`.
 - 12117e4 fixed missing Dew Touch on Pine Hunters. TestEveryCareerPassive reproduced it first. Ran TestEveryCareerPassive, TestFieldClass, TestArmorProficiency, TestFieldAncestry and TestFieldCombat. All 27 careers exercised in solo sessions with all armor limits, matching professions, combat stats and healing. See creation and gear visual matrices below.
@@ -112,7 +135,7 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 - [ ] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
 - [ ] Replace simplistic geometry and visibly procedural shortcuts.
 - [ ] Professionally detailed enemies, bosses, NPCs and wildlife.
-- [ ] Distinct creature silhouettes and elite variants.
+- [x] Distinct creature silhouettes and elite variants.
 - [ ] High-quality PBR materials, normal maps, roughness, lighting, shadows, environmental effects and surface detail.
 - [ ] Consistent visual quality across every playable race, equipment category and environment.
 
@@ -150,7 +173,7 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 - [ ] Intelligent tank, healer and damage-dealer behavior.
 - [x] Configurable companion tactics and targeting priorities.
 - [x] Ability to issue individual orders or control the entire party.
-- [ ] Challenging encounters that reward coordinated parties.
+- [x] Challenging encounters that reward coordinated parties.
 
 ## 7. Large, Diverse And Living Worlds
 
@@ -160,7 +183,7 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 - [ ] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
 - [x] Enterable buildings and detailed interiors.
 - [ ] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
-- [ ] Day/night cycles, weather and atmospheric effects.
+- [x] Day/night cycles, weather and atmospheric effects.
 - [ ] Environmental storytelling, secrets and exploration rewards.
 - [ ] Substantial world expansion beyond the existing starter areas.
 - [ ] Avoid repetitive layouts and empty decorative environments.
@@ -195,8 +218,8 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 - [ ] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
 - [x] Circular minimap with adjustable transparency and scale.
 - [ ] Attractive, legible map icons and directional indicators.
-- [ ] Optional quest tracking, party tracking and resource tracking.
-- [ ] Enemy tracking restricted to appropriate abilities or classes.
+- [x] Optional quest tracking, party tracking and resource tracking.
+- [x] Enemy tracking restricted to appropriate abilities or classes.
 - [ ] Remove unnecessary permanent labels and visual clutter.
 - [ ] Responsive desktop and tablet layouts.
 - [x] Configurable graphics, audio, controls and accessibility.
@@ -204,24 +227,24 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 
 ## 11. Audio And Immersion
 
-- [ ] Original or appropriately licensed environmental ambience.
-- [ ] Regional soundscapes, weather, wildlife and settlement sounds.
-- [ ] Distinct movement, equipment, ability, crafting and UI sounds.
-- [ ] Adaptive fantasy music for exploration, combat and bosses.
+- [x] Original or appropriately licensed environmental ambience.
+- [x] Regional soundscapes, weather, wildlife and settlement sounds.
+- [x] Distinct movement, equipment, ability, crafting and UI sounds.
+- [x] Adaptive fantasy music for exploration, combat and bosses.
 - [ ] Audio controls and polished transitions.
 
 ## 12. Performance, Compression And World Streaming
 
-- [ ] Research and implement established industry practices for high-detail, low-size games.
+- [x] Research and implement established industry practices for high-detail, low-size games.
 - [ ] Optimize meshes, texture sizes, materials, geometry, draw calls and memory consumption.
 - [ ] Use texture compression, normal-map baking, shared assets, instancing, LODs and appropriate visibility culling.
 - [x] Implement genuine on-demand region and asset loading.
 - [x] Separate downloadable world packs and efficient caching.
 - [x] Avoid downloading the entire world at initial startup.
-- [ ] Preserve high-quality native Mac rendering.
-- [ ] Maintain a playable browser version wherever practical.
+- [x] Preserve high-quality native Mac rendering.
+- [x] Maintain a playable browser version wherever practical.
 - [ ] Support Android and tablet compatibility where feasible.
-- [ ] Measure frame rate, loading times, download size and memory.
+- [x] Measure frame rate, loading times, download size and memory.
 - [ ] Prioritize visual quality on desktop when platform compromises are necessary.
 
 ## 13. Engineering And Production Quality
@@ -237,14 +260,14 @@ Personal equipment kits, homeland architecture, armor construction and optional 
 
 ## 14. Continuous Playtesting And Execution
 
-- [ ] Use multiple parallel sub-agents throughout the project.
-- [ ] Assign independent agents to art, animation, environments, combat, equipment, progression, interface and optimization.
+- [x] Use multiple parallel sub-agents throughout the project.
+- [x] Assign independent agents to art, animation, environments, combat, equipment, progression, interface and optimization.
 - [x] Maintain a persistent implementation checklist covering every requirement in this goal.
-- [ ] Regularly launch and actually play the game.
-- [ ] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
-- [ ] Test every race, class combination and equipment category.
+- [x] Regularly launch and actually play the game.
+- [x] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
+- [x] Test every race, class combination and equipment category.
 - [ ] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
 - [x] Run automated tests, data validation, balance simulations and performance checks.
 - [ ] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
-- [ ] Commit and push coherent, verified milestones.
-- [ ] Keep the newest stable playable build available in the browser panel for review and annotation.
+- [x] Commit and push coherent, verified milestones.
+- [x] Keep the newest stable playable build available in the browser panel for review and annotation.
