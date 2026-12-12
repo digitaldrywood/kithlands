@@ -40,7 +40,7 @@ func run() -> void:
 	snapshot.combat = true
 	fx.observe(snapshot, "fenn", 0)
 	await create_timer(.5).timeout
-	check(music.movement == 1 and music.balance.y > .2, "reef movement")
+	check(music.movement == 1 and music.balance[1] > .2, "reef movement")
 	check(music.intensity == 1 and music.levels.y > .2 and music.levels.z == 0, "combat")
 	snapshot.target = "b"
 	fx.observe(snapshot, "kest", 0)
@@ -55,10 +55,22 @@ func run() -> void:
 	check(music.intensity == 0 and music.levels.z < .4, "return to field")
 	fx.observe(snapshot, "brin", 0)
 	music._process(.6)
-	check(music.movement == 2 and music.balance.z > .2, "mountain movement")
+	check(music.movement == 2 and music.balance[2] > .2, "mountain movement")
 	fx.observe(snapshot, "alden", 2)
 	music._process(.2)
-	check(music.movement == 1, "night movement")
+	check(music.movement == 5, "night movement")
+	fx.indoors = true
+	fx.observe(snapshot, "alden", 2)
+	music._process(.4)
+	check(music.movement == 3, "shelter movement")
+	fx.indoors = false
+	fx.observe(snapshot, "kest", 0)
+	music._process(.4)
+	check(music.movement == 4, "ridge movement")
+	for route in [music.MEADOW, music.PEAKS, music.RIDGE, music.REEF, music.NIGHT, music.HALL]:
+		var order: Array = route.duplicate()
+		order.sort()
+		check(order == range(music.LEADS.size()), "incomplete music route")
 	fx.craft("craft")
 	fx.play_effect("craft")
 	fx.play_effect("owl")

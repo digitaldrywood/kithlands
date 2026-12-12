@@ -105,7 +105,7 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 		calls[member.id] = member.get("class_name", "")
 	for foe in data.enemies:
 		calls[foe.id] = foe.kind
-	score.follow(data, here, zone, weather)
+	score.follow(data, here, zone, weather, indoors)
 	footfalls(hero.id, here, zone)
 	var now := Time.get_ticks_msec()
 	if now >= scenery_at and not data.combat:

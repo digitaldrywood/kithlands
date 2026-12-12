@@ -668,3 +668,86 @@ foley(
         (0.63, ring(715, 0.43), 0.21),
     ],
 )
+
+# Lamplighter's round. Two fretted instruments trade the pickup across
+# the room. The pulse alternates a long and a short half-beat.
+for bar, chord in enumerate(bars):
+    notes = chords[chord]
+    side = 0.43 if (bar // 2) % 2 else -0.43
+    play(0, notes[0], 2.3, "pizz", 0.62, 0)
+    play(2, notes[1], 1.9, "pizz", 0.44, 0.06)
+    if bar % 8 == 7:
+        play(0.67, notes[4], 4.1, "horn", 0.32, -side)
+        continue
+    pattern = [(2, 4, 3, 2, 1), (3, 4, 2, 3, 4), (4, 3, 4, 3, 2), (1, 2, 3, 1, 2)][
+        bar % 4
+    ]
+    for onset, index in zip([0.03, 0.67, 1.0, 2.02, 3.67], pattern):
+        play(onset, notes[index] + 12, 1.8, "lute", 0.46 if onset < 2 else 0.34, side)
+    for onset in (1.65, 2.66):
+        play(onset, notes[2], 1.7, "lute", 0.26, -side)
+        play(onset + 0.035, notes[3], 1.6, "lute", 0.21, -side)
+    if 8 <= bar < 16:
+        play(0.6, notes[4] + 12, 2.8, "reed", 0.14, -side)
+render(mix, "lamplighter", 0.062, 0.2)
+
+# Long Land. Across the high passes a low horn plays into the rest of
+# the next bar. The answering solo is a little nearer on each return.
+for bar, chord in enumerate(bars):
+    notes = chords[chord]
+    play(0.0, notes[0], 5.25, "bow", 0.28, 0.06)
+    if bar % 2 == 0:
+        play(0.4, notes[1], 4.8, "horn", 0.39, -0.33)
+        play(2.55, notes[3], 3.1, "horn", 0.21, -0.26)
+    else:
+        for offset, idx in [(1.0, 4), (2.5, 3), (3.0, 2)]:
+            play(offset, notes[idx] + 12, 2.8, "lute", 0.23, 0.38)
+    if bar % 8 in (2, 3, 4, 5):
+        play(0.15, notes[4] + 12, 4.4, "bow", 0.09 + 0.003 * bar, 0.41 - 0.012 * bar)
+    if 7 < bar < 22:
+        for offset, pitch in [(0, 67), (3.5, 104)]:
+            place(strike(pitch, 0.12), (4 * bar + offset) * BEAT, 0.12, -0.09)
+render(mix, "longland", 0.061, 0.4)
+
+# Watchfires. Silence between moving voices leaves room for the night
+# fauna. A sustained natural fifth below each phrase anchors the bowls.
+for bar, chord in enumerate(bars):
+    notes = chords[chord]
+    place(vowel(notes[0] + 12, 5.6 * BEAT, False), 4 * bar * BEAT, 0.4, -0.22)
+    if bar % 4 in (0, 2):
+        place(vowel(notes[1] + 12, 5 * BEAT, True), (4 * bar + 1) * BEAT, 0.21, 0.25)
+    if 8 <= bar < 16:
+        play(1, notes[3], 3.9, "bow", 0.095, 0.14)
+line(
+    [
+        (0, 62, 7),
+        (3.5, 69, 4),
+        (6, 65, 4),
+        (11, 60, 7),
+        (13, 64, 5),
+        (21, 58, 6),
+        (23, 62, 5),
+        (27, 69, 6),
+        (30, 64, 5),
+        (36, 72, 5),
+        (38.5, 69, 6),
+        (41, 67, 6),
+        (47, 65, 4),
+        (48, 62, 6),
+        (53.5, 60, 4),
+        (58.5, 55, 6),
+        (62, 57, 6),
+        (66, 62, 7),
+        (72, 65, 5),
+        (73.5, 69, 4),
+        (77, 74, 6),
+        (83, 70, 5),
+        (86, 65, 5),
+        (89.5, 64, 7),
+        (92, 62, 8),
+    ],
+    glass,
+    0.115,
+    0.36,
+)
+render(mix, "watchfires", 0.053, 0.5)

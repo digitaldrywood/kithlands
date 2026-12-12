@@ -1,17 +1,26 @@
 extends AudioStreamPlayer
-## Three original movements and two combat layers on one clock. All parts
+## Six original movements and two combat layers on one clock. All parts
 ## share bar lengths and harmony so even short battles retain the phrase.
-const PARTS := ["reeds", "pursuit", "crown", "saltglass", "basalt"]
+const PARTS := [
+	"reeds", "pursuit", "crown", "saltglass", "basalt", "lamplighter", "longland", "watchfires"
+]
 const MIX := [Vector3(.66, 0, 0), Vector3(.48, .54, 0), Vector3(.33, .48, .61)]
-const LEADS := [0, 3, 4]
+const LEADS := [0, 3, 4, 5, 6, 7]
+const MEADOW := [0, 3, 4, 1, 2, 5]
+const PEAKS := [2, 4, 5, 0, 3, 1]
+const REEF := [1, 5, 0, 4, 2, 3]
+const RIDGE := [4, 2, 0, 3, 1, 5]
+const HALL := [3, 0, 1, 5, 4, 2]
+const NIGHT := [5, 1, 4, 2, 0, 3]
 var arrangement := AudioStreamSynchronized.new()
 var intensity := 0
 var levels := Vector3.ZERO
 var hold_until := 0
 var reading := false
 var movement := 0
-var balance := Vector3.ZERO
-var _route := [0, 1, 2]
+var balance := PackedFloat32Array([0., 0., 0., 0., 0., 0.])
+var settled := -1
+var _route := MEADOW
 var _elapsed := 0.
 
 
@@ -28,13 +37,21 @@ func _ready() -> void:
 	play()
 
 
-func follow(data: Dictionary, leader: Vector2, zone: String = "", weather: int = 0) -> void:
-	if zone in ["brin", "rook", "sol", "vault", "court"]:
-		_route = [2, 1, 0]
-	elif zone in ["fenn", "vara", "oren"] or weather == 2:
-		_route = [1, 0, 2]
+func follow(
+	data: Dictionary, leader: Vector2, zone: String = "", weather: int = 0, sheltered := false
+) -> void:
+	if sheltered:
+		_route = HALL
+	elif weather == 2 and zone not in ["vault", "court"]:
+		_route = NIGHT
+	elif zone in ["brin", "rook", "sol", "vault", "court"]:
+		_route = PEAKS
+	elif zone in ["fenn", "oren"]:
+		_route = REEF
+	elif zone in ["vara", "kest"]:
+		_route = RIDGE
 	else:
-		_route = [0, 1, 2]
+		_route = MEADOW
 	var next := 0
 	if data.combat:
 		next = 1
@@ -55,20 +72,22 @@ func follow(data: Dictionary, leader: Vector2, zone: String = "", weather: int =
 func _process(delta: float) -> void:
 	volume_db = move_toward(volume_db, -4.5 if reading else 0., delta * 8.)
 	_elapsed += delta
-	movement = _route[floori(_elapsed / 60.) % 3]
-	var desired := Vector3.ZERO
-	desired[movement] = 1.
+	movement = _route[floori(_elapsed / 60.) % _route.size()]
 	var target: Vector3 = MIX[intensity]
-	if levels == target and balance == desired:
+	if levels == target and settled == movement:
 		return
-	# Equal-power crossfade. Normalizing the weights preserves energy even
-	# when a change of region interrupts an already sounding transition.
-	if balance == Vector3.ZERO:
-		balance = desired
-	balance = balance.lerp(desired, 1. - exp(-delta * .76))
-	if balance.distance_squared_to(desired) < .000001:
-		balance = desired
-	var lead := balance.normalized()
+	# Equal power even when shelter or weather interrupts a transition.
+	var energy := 0.
+	var weight := 1. - exp(-delta * .76)
+	settled = movement
+	for i in balance.size():
+		var desired := 1. if i == movement else 0.
+		balance[i] = lerpf(balance[i], desired, weight)
+		if absf(balance[i] - desired) < .0001:
+			balance[i] = desired
+		else:
+			settled = -1
+		energy += balance[i] * balance[i]
 	for i in 3:
 		var rate := 1.65 if target[i] > levels[i] else .96
 		levels[i] = lerpf(levels[i], target[i], 1.0 - exp(-rate * delta))
@@ -76,4 +95,6 @@ func _process(delta: float) -> void:
 			levels[i] = target[i]
 		if i > 0:
 			arrangement.set_sync_stream_volume(i, linear_to_db(maxf(.0001, levels[i])))
-		arrangement.set_sync_stream_volume(LEADS[i], linear_to_db(maxf(.0001, lead[i] * levels.x)))
+	var gain := levels.x / sqrt(maxf(energy, .000001))
+	for i in balance.size():
+		arrangement.set_sync_stream_volume(LEADS[i], linear_to_db(maxf(.0001, balance[i] * gain)))
