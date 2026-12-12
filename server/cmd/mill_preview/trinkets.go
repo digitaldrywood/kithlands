@@ -53,7 +53,7 @@ func (f *fieldSession) trinketDetail(g fieldItem) string {
 	case benefit.Name == "":
 		return trigger.trinketText() + " · Add a gem to choose the effect."
 	}
-	return trigger.trinketText() + " → " + benefit.trinketText()
+	return trigger.trinketText() + "\n" + benefit.trinketText()
 }
 
 // Resolve after everyone in the ring has taken damage. A trinket cannot

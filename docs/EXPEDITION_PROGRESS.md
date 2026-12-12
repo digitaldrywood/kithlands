@@ -86,3 +86,7 @@ The twelve field Foley sources were auditioned. The first shell cue had a rising
 ### Choosing a class
 
 On codex/old-mill-3d the shared class records now describe the learning curve and one playstyle cue. The Go founder response supplies them for every available combination. Chrome previews in client/tmp/guides-1797094033319-*.png covered all 27 choices, level, starter kit and class restrictions. After shortening the Stonebreaker and Dusk Knight text, clarity-179709*.png shows both labels fit at 1280×720. This checks the selection screen separately from completing each campaign. Focused tests from server/cmd/mill_preview passed with `go test . -run 'TestFounder|TestClass' -count=1`.
+
+### Trinket inspection
+
+The first build hid the effect below the fold. Chrome also rendered the arrow as a missing glyph. The revised view gives the trigger and reward their own lines. Inspected client/tmp/gemcheck-1797094465784-trinket.png and client/tmp/gemcheck-1797094465784-tablet.png from a disposable three-hero save at 1280×720 and 840×1020. Comparison with an unfinished item in client/tmp/gem-1797094374200-compare.png showed its instructions. From server/cmd/mill_preview, `go test . -run 'TestTrinket|TestGear' -count=1` passed across the four combinations.

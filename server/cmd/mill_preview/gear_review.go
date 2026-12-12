@@ -133,8 +133,5 @@ func (f *fieldSession) modifiers(g fieldItem) string {
 			parts = append(parts, g.Enchant+" · "+r.Enchant[station].label())
 		}
 	}
-	if g.Slot == "charm" {
-		parts = append(parts, f.trinketDetail(g))
-	}
 	return strings.Join(parts, "\n")
 }

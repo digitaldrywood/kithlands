@@ -330,3 +330,7 @@ Open **Party orders** with **T**. Select a portrait to inspect a companion. **En
 Your party shares one action bar. Each class skill shows the portrait of the hero who will use it. A gold underline marks your current hero’s skills. You can still order a companion to cast without changing heroes. Potions and Recall follow whoever leads.
 
 Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.
+
+### Make a reactive trinket
+
+Equip a trinket and inspect it with **I**. Look at **Enchant** to choose the trigger and **Socket** to choose the reward. Compare the workshop and forge previews before spending materials. One combination rewards guarding a hit in a warning ring with 1.5 seconds off the primary skill cooldown. Another rewards escaping a ring with healing for the most wounded ally. Read the two gold lines below your ratings to check the finished combination.

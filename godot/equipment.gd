@@ -892,6 +892,8 @@ func _detail() -> void:
 				% [item.role, ("   ·   " + material) if material else "", item.power, item.armor]
 			)
 		)
+		if item.get("combat_effect"):
+			lines.append("[color=#f7cf86]" + item.combat_effect + "[/color]")
 		if item.get("mana", 0):
 			lines.append("Mana regeneration  +%d" % item.mana)
 		if item.get("change"):
@@ -905,7 +907,7 @@ func _detail() -> void:
 				"[color=#8ce1ca]" + item.set_name + "[/color]    " + item.get("set_summary", "")
 			)
 		if item.get("modifiers"):
-			lines.append("Included in ratings\n" + item.modifiers)
+			lines.append("Stat bonuses\n" + item.modifiers)
 		try_on.disabled = not _can_preview()
 		try_on.text = "End preview" if compare else "Try on"
 		equip.text = "Unequip" if item.equipped else "Release" if _reserve(item) else "Equip"
@@ -967,6 +969,8 @@ func change_summary(item: Dictionary) -> String:
 func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()])
 	lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+	if e.get("combat_effect"):
+		lines.append("[color=#f7cf86]" + e.combat_effect + "[/color]")
 	if e.get("mana"):
 		lines.append("Mana regeneration   +%d/s" % e.mana)
 	if e.get("armor_type"):
@@ -981,7 +985,7 @@ func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	if e.get("set_name"):
 		lines.append("[color=#8ce1ca]" + e.set_name + "[/color]   " + e.get("set_summary", ""))
 	if e.get("modifiers"):
-		lines.append("Included in ratings\n" + e.modifiers)
+		lines.append("Stat bonuses\n" + e.modifiers)
 	if e.get("locked"):
 		lines.append("Locked against sale and salvage. Unlock in Inspect gear.")
 

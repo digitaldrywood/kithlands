@@ -41,6 +41,7 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
+	CombatEffect   string      `json:"combat_effect,omitempty"`
 	Modifiers      string      `json:"modifiers,omitempty"`
 	Change         *gearChange `json:"change,omitempty"`
 	OwnerName      string      `json:"owner_name,omitempty"`
@@ -218,6 +219,9 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		bills[key] = info
 	}
 	info.Modifiers = f.modifiers(g)
+	if g.Slot == "charm" {
+		info.CombatEffect = f.trinketDetail(g)
+	}
 	if g.PackID != "" {
 		info.OwnerName = f.hero(g.PackID).Name
 	}

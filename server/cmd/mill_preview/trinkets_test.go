@@ -35,7 +35,8 @@ func TestTrinketCraftAndResume(t *testing.T) {
 				order("socket", socket)
 				order("enchant", enchant)
 				g = f.Equipment[0]
-				if !g.Equipped || g.Gem == "" || g.Enchant == "" || !strings.Contains(f.modifiers(g), "→") {
+				bill = f.describeGear(g, &fieldFrame{}, nil, gearBills{})
+				if !g.Equipped || g.Gem == "" || g.Enchant == "" || bill.CombatEffect != f.economy.Artifice.Enchant[enchant].trinketText()+"\n"+f.economy.Artifice.Socket[socket].trinketText() || strings.Contains(bill.Modifiers, "ring") {
 					t.Fatal("missing combination", g, f.Progress.Message)
 				}
 				e := &f.Foes[0]
