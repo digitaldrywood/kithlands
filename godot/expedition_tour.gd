@@ -279,9 +279,9 @@ func adventure() -> void:
 			await shot("mobile")
 			await key(KEY_ESCAPE)
 			continue
-		if id == "belfry":
-			if not await belfry():
-				push_error("Belfry encounter did not resolve")
+		if id in ["belfry", "hound"]:
+			if not await defeat(id):
+				push_error("Encounter did not resolve for " + id)
 				get_tree().quit(1)
 				return
 			continue
@@ -296,6 +296,15 @@ func adventure() -> void:
 				return
 		if ":" in id:
 			var reply := await acknowledged(id)
+			if (
+				id.begins_with("quest:")
+				and not reply.quests.any(
+					func(q): return q.id == id.trim_prefix("quest:") and q.done
+				)
+			):
+				push_error("Turn-in failed for " + id + "  " + reply.message)
+				get_tree().quit(1)
+				return
 			if id.begins_with("make:") and not reply.events.any(func(e): return e.kind == "craft"):
 				push_error("Craft failed for " + id + "  " + reply.message)
 				get_tree().quit(1)
@@ -348,6 +357,9 @@ func adventure() -> void:
 				if (
 					id == "vault_seal" and game.center.x > 285
 					or id == "gateway" and game.center.x > 150
+					or id == "amber_gate" and game.center.x > 310
+					or id == "amber_arch" and game.center.z < -34
+					or id in ["amber_return", "amber_exit"] and game.center.x < 150
 					or id in ["vault_return", "vault_exit"] and game.center.x < 150
 				):
 					break
@@ -366,16 +378,16 @@ func adventure() -> void:
 	print("END TOUR ", game.state.level, " ", game.state.gold, " ", game.state.message)
 
 
-func belfry() -> bool:
+func defeat(id: String) -> bool:
 	var last := ""
 	var engaged := false
 	for tick in 240:
 		var frame: Dictionary = game.state
 		for enemy in frame.enemies:
-			if enemy.kind != "boss" or absf(enemy.x - game.center.x) > 35:
+			if enemy.id != "vault_" + id:
 				continue
 			if enemy.hp <= 0:
-				await shot("belfry-defeated")
+				await shot(id + "-defeated")
 				return true
 			if not engaged or (not frame.combat and not frame.path and tick % 8 == 0):
 				game.order("engage:" + enemy.id)
@@ -383,7 +395,7 @@ func belfry() -> bool:
 			var phase := str(enemy.phase)
 			if last != phase:
 				last = phase
-				await shot("belfry-" + phase + "-" + str(tick))
+				await shot(id + "-" + phase + "-" + str(tick))
 		if frame.combat:
 			await act(frame)
 		elif engaged and not frame.path and game.center.x < 150:
