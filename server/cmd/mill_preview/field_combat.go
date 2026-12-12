@@ -45,6 +45,9 @@ func (f *fieldSession) selectTarget(id string) {
 // Keep target and cooldown hints separate from hard locks. The player can
 // still cycle to a new target while an ability is waiting for one.
 func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
+	return f.readinessAt(s, f.foe(f.Target))
+}
+func (f *fieldSession) readinessAt(s fieldSkill, target *foeState) fieldSkill {
 	s.MinParty = max(s.MinParty, 1)
 	s.Remaining = f.Cooldowns[s.ID]
 	if s.ShortName == "" {
@@ -54,7 +57,6 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 		s.Role = f.Company[s.Owner].Role
 		s = f.trainedSkill(s)
 	}
-	target := f.foe(f.Target)
 	switch {
 	case s.Owner >= f.Progress.Size:
 		s.Reason = "Recruit a " + s.Role + " hero."
@@ -78,7 +80,7 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 		switch {
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
-		case f.Casting.Remaining > 0:
+		case f.Casting.Remaining > 0 || f.support[s.Owner].Remaining > 0:
 			s.Reason = "Finish casting first."
 		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
 			s.Reason = "Everyone is healthy."
@@ -125,6 +127,9 @@ func (f *fieldSession) finishCast() {
 	id, target := f.CastID, f.foe(f.CastTarget)
 	f.Casting = fieldCast{}
 	f.CastID, f.CastTarget = "", ""
+	f.resolveCast(id, target)
+}
+func (f *fieldSession) resolveCast(id string, target *foeState) {
 	level := f.heroLevel(f.Lineup[tank])
 	switch id {
 	case "guard":
@@ -534,6 +539,7 @@ func (f *fieldSession) fight(dt float64) {
 	if target != nil && !target.Chasing && closest != nil {
 		target = closest
 	}
+	f.assist(dt, target)
 	f.Recovery += dt
 	if closest != nil {
 		f.Recovery = 0
@@ -547,7 +553,7 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		speed += f.talent(i, "tempo")
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
-		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 {
+		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.support[i].Remaining > 0 {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)

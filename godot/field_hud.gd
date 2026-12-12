@@ -675,6 +675,12 @@ func _member(i: int) -> void:
 	)
 	for resource in 2:
 		var life := resource == 0
+		if not life and m.tactic.has("channel"):
+			var spell: Dictionary = m.tactic.channel
+			var track := Rect2(x + 65, y + 43, 173, 15)
+			_bar(track, spell.duration - spell.remaining + age, spell.duration, Color("915e24"))
+			_text(track, spell.cast, 12, LIGHT)
+			continue
 		var bar := Rect2(x + 65, y + 26 + resource * 17, 173, 15)
 		var amount: int = m.hp if life else m.mana
 		var limit: int = m.max_hp if life else m.max_mana

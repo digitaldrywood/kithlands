@@ -84,6 +84,7 @@ type fieldSkill struct {
 }
 
 type fieldRules struct {
+	Tactics        map[string][]tacticPlan
 	SignatureLevel int                   `json:"signature_level"`
 	BasicSkills    map[string]fieldSkill `json:"basic_skills"`
 	Levels         []int
@@ -107,20 +108,21 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
-	Level        int    `json:"level"`
-	VeteranXP    int    `json:"veteran_xp,omitempty"`
-	VeteranNext  int    `json:"veteran_next,omitempty"`
-	Priority     string `json:"priority"`
-	Post         *point `json:"post,omitempty"`
-	Appearance   string `json:"appearance,omitempty"`
-	Headwear     string `json:"headwear,omitempty"`
-	HeroID       string `json:"hero_id"`
-	Power        int    `json:"power"`
-	Armor        int    `json:"armor"`
-	StarterArmor string `json:"starter_armor"`
-	StarterProp  string `json:"starter_prop"`
-	ArmorType    string `json:"armor_type"`
-	ClassName    string `json:"class_name"`
+	Tactic       tacticCard `json:"tactic"`
+	Level        int        `json:"level"`
+	VeteranXP    int        `json:"veteran_xp,omitempty"`
+	VeteranNext  int        `json:"veteran_next,omitempty"`
+	Priority     string     `json:"priority"`
+	Post         *point     `json:"post,omitempty"`
+	Appearance   string     `json:"appearance,omitempty"`
+	Headwear     string     `json:"headwear,omitempty"`
+	HeroID       string     `json:"hero_id"`
+	Power        int        `json:"power"`
+	Armor        int        `json:"armor"`
+	StarterArmor string     `json:"starter_armor"`
+	StarterProp  string     `json:"starter_prop"`
+	ArmorType    string     `json:"armor_type"`
+	ClassName    string     `json:"class_name"`
 	point
 	unit
 	ID      string `json:"id"`
@@ -221,6 +223,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Doctrine map[string]int `json:",omitempty"`
 	fieldJournal
 	Priorities map[string]string `json:",omitempty"`
 	Rescue     rescueState
@@ -255,6 +258,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	support           [3]supportCast
 	court             amberPlan
 	posts             map[string]point
 	appearanceOptions []appearanceOption

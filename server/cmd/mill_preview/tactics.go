@@ -1,0 +1,158 @@
+package main
+
+import "fmt"
+
+// Roles use authored decision lists. The leader always has direct control.
+// A companion consumes exactly the mana and cooldown shown on the action bar.
+type tacticPlan struct {
+	Label  string       `json:"label"`
+	Detail string       `json:"detail"`
+	Moves  []tacticMove `json:"moves,omitempty"`
+}
+type tacticMove struct {
+	Skill     string
+	Trigger   string
+	Threshold int
+	Reserve   int
+}
+type supportCast struct {
+	fieldCast
+	Owner, ID, Target string
+}
+type tacticCard struct {
+	Mode    int        `json:"mode"`
+	Label   string     `json:"label"`
+	Detail  string     `json:"detail"`
+	Channel *fieldCast `json:"channel,omitempty"`
+}
+
+func (f *fieldSession) checkTactics() error {
+	for role, h := range f.heroes[:enemyID] {
+		plans := f.rules.Tactics[h.Role]
+		if len(plans) < 2 || len(plans[0].Moves) > 0 {
+			return fmt.Errorf("invalid manual tactics for %s", h.Role)
+		}
+		for j, plan := range plans {
+			if plan.Label == "" || plan.Detail == "" || (j > 0 && len(plan.Moves) == 0) {
+				return fmt.Errorf("empty tactic for %s", h.Role)
+			}
+			for _, move := range plan.Moves {
+				raw := f.tacticSkill(move.Skill)
+				if raw.ID == "" || raw.Owner != role || move.Reserve < 0 || move.Reserve > 100 || move.Threshold < 0 || move.Threshold > 100 {
+					return fmt.Errorf("invalid move %s", move.Skill)
+				}
+				switch move.Trigger {
+				case "injury", "windup", "threat", "strike":
+				default:
+					return fmt.Errorf("unknown trigger %s", move.Trigger)
+				}
+			}
+		}
+	}
+	return nil
+}
+func (f *fieldSession) tacticSkill(id string) fieldSkill {
+	for _, raw := range f.rules.Skills {
+		if raw.ID == id {
+			return raw
+		}
+	}
+	return fieldSkill{}
+}
+func (f *fieldSession) plan(i int) (int, tacticPlan) {
+	plans := f.rules.Tactics[f.Company[i].Role]
+	mode := f.Doctrine[f.Lineup[i]]
+	if mode < 0 || mode >= len(plans) {
+		mode = 0
+	}
+	return mode, plans[mode]
+}
+func (f *fieldSession) cyclePlan(i int) {
+	if f.Doctrine == nil {
+		f.Doctrine = map[string]int{}
+	}
+	mode, _ := f.plan(i)
+	f.Doctrine[f.Lineup[i]] = (mode + 1) % len(f.rules.Tactics[f.Company[i].Role])
+	f.dirty = true
+}
+func (f *fieldSession) tacticCard(i int) tacticCard {
+	mode, plan := f.plan(i)
+	c := tacticCard{Mode: mode, Label: plan.Label, Detail: plan.Detail}
+	if cast := f.support[i]; cast.Remaining > 0 && cast.Owner == f.Lineup[i] {
+		c.Channel = &cast.fieldCast
+	}
+	return c
+}
+
+func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
+	switch move.Trigger {
+	case "injury":
+		for i := range f.Progress.Size {
+			hp := f.Progress.HP[i]
+			if hp > 0 && hp*100 <= move.Threshold*f.member(f.Progress, i).MaxHP {
+				return true
+			}
+		}
+	case "threat":
+		return f.Shield <= 0 && (enemy.Remaining > 0 || f.Progress.HP[tank]*100 <= move.Threshold*f.member(f.Progress, tank).MaxHP)
+	case "windup":
+		return enemy.Remaining > 0
+	case "strike":
+		return true
+	}
+	return false
+}
+
+// Candidates are restricted to active enemies by priorityTarget. Resolve
+// their actions independently without changing the player's target or cast.
+func (f *fieldSession) assist(dt float64, focus *foeState) {
+	for i := range enemyID {
+		queued := &f.support[i]
+		if i >= f.Progress.Size || i == f.Leader || f.Progress.HP[i] <= 0 || focus == nil || !focus.Chasing {
+			*queued = supportCast{}
+			continue
+		}
+		mode, plan := f.plan(i)
+		if mode == 0 || f.Progress.Size < 2 {
+			*queued = supportCast{}
+			continue
+		}
+		if queued.Remaining > 0 {
+			queued.Remaining -= dt
+			if queued.Owner != f.Lineup[i] {
+				*queued = supportCast{}
+				continue
+			}
+			if queued.Remaining <= 0 {
+				e := f.foe(queued.Target)
+				if e != nil && e.Chasing || f.tacticSkill(queued.ID).Range == 0 {
+					f.resolveCast(queued.ID, e)
+				}
+				*queued = supportCast{}
+			}
+			continue
+		}
+		target := f.priorityTarget(i, focus)
+		if target == nil || target.Returning || !target.Chasing || target.HP <= 0 {
+			continue
+		}
+		for _, m := range plan.Moves {
+			if f.Cooldowns[m.Skill] > 0 || !f.shouldAssist(m, target) {
+				continue
+			}
+			skill := f.readinessAt(f.ability(f.tacticSkill(m.Skill)), target)
+			if skill.Owner != i || skill.Reason != "" || float64(skill.Cost+m.Reserve) > f.Mana[i] {
+				continue
+			}
+			f.Mana[i] -= float64(skill.Cost)
+			f.Cooldowns[m.Skill] = skill.Cooldown
+			f.dirty = true
+			if skill.Duration > 0 {
+				*queued = supportCast{fieldCast{skill.Name, skill.Duration, skill.Duration}, f.Lineup[i], m.Skill, target.ID}
+			} else {
+				f.resolveCast(m.Skill, target)
+			}
+			break
+		}
+	}
+}

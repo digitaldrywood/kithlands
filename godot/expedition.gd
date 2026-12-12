@@ -442,7 +442,10 @@ func receive(data: Dictionary) -> void:
 		var player = actors[data.party[i].id]
 		var leading: bool = i == int(data.leader)
 		var gather: String = data.get("gathering", "") if leading else ""
-		player.channel(gather, sites.get(gather, {}), leading and data.cast != "" and gather == "")
+		var helping: bool = data.party[i].tactic.has("channel")
+		player.channel(
+			gather, sites.get(gather, {}), helping or (leading and data.cast != "" and gather == "")
+		)
 	for id in markers:
 		var marker: Label3D = markers[id]
 		var site: Dictionary = sites[id]

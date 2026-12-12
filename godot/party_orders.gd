@@ -51,7 +51,7 @@ func _process(_dt: float) -> void:
 	if curtain.visible and allowed:
 		var key: String = str(game.state.leader) + game.state.formation
 		for member in game.state.party:
-			key += member.hero_id + member.priority + str(member.has("post"))
+			key += member.hero_id + member.priority + str(member.has("post")) + member.tactic.label
 		if key != signature:
 			signature = key
 			refresh()
@@ -95,16 +95,18 @@ func refresh() -> void:
 		child.queue_free()
 	_label("Party orders", Rect2(0, 0, 800, 60), 34)
 	_label(
-		"Select a priority to cycle targets. Only engaged foes count.", Rect2(0, 58, 800, 32), 17
+		"Choose companion skills and targets. The leader stays under your control.",
+		Rect2(0, 58, 800, 32),
+		17
 	)
 	for i in game.state.party.size():
 		var m: Dictionary = game.state.party[i]
 		var id: String = m.hero_id
 		var lead: bool = i == int(game.state.leader)
-		var y: int = 112 + i * 88
+		var y: int = 96 + i * 97
 		var face := _button(
 			m.name + "\n" + ("Leading" if lead else "Take lead"),
-			Rect2(8, y, 201, 70),
+			Rect2(8, y, 201, 62),
 			_lead.bind(i)
 		)
 		face.icon = game.shelf.HUD.portrait(id)
@@ -112,27 +114,29 @@ func refresh() -> void:
 		var priority: String = m.priority
 		var index := (PRIORITIES.keys().find(priority) + 1) % PRIORITIES.size()
 		_button(
-			"Target priority\n" + PRIORITIES[priority],
-			Rect2(219, y, 214, 70),
+			"Target\n" + PRIORITIES[priority],
+			Rect2(215, y, 164, 62),
 			_order.bind(id, PRIORITIES.keys()[index])
 		)
 		if lead:
-			_label("Move directly to guide the party", Rect2(441, y, 350, 70), 17)
+			_label("Manual skills    ·    Direct movement", Rect2(384, y, 408, 62), 17)
 		else:
 			var held := m.has("post")
+			_button("Skills\n" + m.tactic.label, Rect2(385, y, 144, 62), _order.bind(id, "tactics"))
+			_label(m.tactic.detail, Rect2(15, y + 62, 770, 30), 15)
 			_button(
 				"Follow" if held else "Hold here",
-				Rect2(444, y, 158, 70),
+				Rect2(535, y, 116, 62),
 				_order.bind(id, "follow" if held else "hold")
 			)
-			_button("Set position", Rect2(612, y, 180, 70), _post.bind(id, m.name))
+			_button("Set position", Rect2(657, y, 135, 62), _post.bind(id, m.name))
 	if game.state.party.size() == 1:
 		_label(
 			"Finish a homeland story to recruit a hero.\nOpen the roster with R to begin.",
 			Rect2(0, 211, 800, 100),
 			20
 		)
-	_label("Formation", Rect2(0, 373, 800, 36), 19)
+	_label("Formation", Rect2(0, 383, 800, 32), 19)
 	var shapes := ["wedge", "column", "spread"]
 	for i in shapes.size():
 		var shape: String = shapes[i]

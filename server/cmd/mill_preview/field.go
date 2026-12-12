@@ -39,6 +39,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(rules, &f.rules); err != nil {
 		return nil, err
 	}
+	if err = f.checkTactics(); err != nil {
+		return nil, err
+	}
 	if err = f.checkLevels(); err != nil {
 		return nil, err
 	}

@@ -266,6 +266,7 @@ func (f *fieldSession) swap(id string) {
 }
 func (f *fieldSession) resetActions() {
 	f.posts = nil
+	f.support = [3]supportCast{}
 	f.Casting = fieldCast{}
 	f.CastID = ""
 	f.CastTarget = ""
@@ -358,6 +359,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		v.Roster[i].Available = f.unlocked(h.ID)
 	}
 	for i := range v.Party {
+		v.Party[i].Tactic = f.tacticCard(i)
 		v.Party[i].HeroID = f.Lineup[i]
 		v.Party[i].Level = f.heroLevel(f.Lineup[i])
 		if level := v.Party[i].Level; level >= 10 {

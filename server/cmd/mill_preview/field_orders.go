@@ -19,6 +19,8 @@ func (f *fieldSession) command(o fieldOrder) {
 			continue
 		}
 		switch o.Mode {
+		case "tactics":
+			f.cyclePlan(i)
 		case "focus", "nearest", "wounded", "caster":
 			if f.Priorities == nil {
 				f.Priorities = map[string]string{}

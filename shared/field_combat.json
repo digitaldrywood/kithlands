@@ -7,6 +7,23 @@
   },
   "spawn":{"x":-5,"z":0},
   "signature_level":4,
+  "tactics":{
+    "Tank":[
+      {"label":"Manual","detail":"Use the action bar to activate skills."},
+      {"label":"Sentinel","detail":"Interrupt casts. Guard during windups or below 65% health.","moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"guard","trigger":"threat","threshold":65}]},
+      {"label":"Vanguard","detail":"Interrupt casts and strike in reach. Save 12 mana for defense.","moves":[{"skill":"interrupt","trigger":"windup"},{"skill":"slash","trigger":"strike","reserve":12}]}
+    ],
+    "DPS":[
+      {"label":"Manual","detail":"Use the action bar to activate skills."},
+      {"label":"Measured","detail":"Use the class strike while keeping 35 mana in reserve.","moves":[{"skill":"spark","trigger":"strike","reserve":35}]},
+      {"label":"Burst","detail":"Use the class strike as soon as it is ready.","moves":[{"skill":"spark","trigger":"strike"}]}
+    ],
+    "Healer":[
+      {"label":"Manual","detail":"Use the action bar to activate skills."},
+      {"label":"Rescue","detail":"Use the healing skill when an ally drops to 45% health.","moves":[{"skill":"mend","trigger":"injury","threshold":45}]},
+      {"label":"Sustain","detail":"Use the healing skill when an ally drops to 80% health.","moves":[{"skill":"mend","trigger":"injury","threshold":80}]}
+    ]
+  },
   "basic_skills":{
     "chain":{"name":"Quickshot","description":"Loose one arrow at a distant foe.","icon":"chain","cost":9,"cooldown":3.6},
     "frost":{"name":"Frost cut","description":"Cut one enemy at close range.","icon":"frost","cost":8,"cooldown":3.2},

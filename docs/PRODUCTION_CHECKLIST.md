@@ -4,10 +4,15 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-- Appearance editing after creation, boss variants, trade, audio and expanded interiors.
-- Next checks include style persistence across changes, cooldown rendering, audio transitions and the longer live campaign.
+- Companion tactics, new workshop interiors, regional markets, learned trade filters and facial detail.
+- Next checks include automated abilities in a three-member company, indoor audio, workshop trade, the longer campaign and new facial variants.
 
 ## Verification ledger
+
+- 4e026f7 split pursuit from cycling targets. The server now reports actual leader reach and opens on selected enemies within range and line of sight. TestFocusReach, TestFieldEngageOrder and the full mill_preview suite passed. Vesper touch proof `client/tmp/focus-1797046039754/aimbar-1797046074096-{enemy,pursue,cycle}.png` shows distance closing. Chrome game pack 38,465,895 bytes plus 10,114,291 bytes engine, both gzipped.
+- af8e84c expanded music and positional effects. Bus controls, peaks and Chrome audio measurements in [audio guide](EXPEDITION_AUDIO.md). Live workshop shelter still needs verification.
+- a518d51 tablet browser emulation in Chrome. Created Pine Hunter, walked to Elin and rotated viewport. Inspected `client/tmp/tablet-1797045740663/zoom-1797045764759-{hunter,walk,near,close,tall}.png`. Verified a second touch on Vesper issues engage. Android launcher syntax and missing dependency handling checked. Physical hardware, adb and SDK unavailable here.
+- d300f15 corrected full-charge cooldown geometry. Checked 40,004 fractions and replayed Vesper in Chrome through all phases. Local grid `client/tmp/sovereigns/grid-1797045596766.jpg`.
 
 - Equipment → Appearance allows preview, cancel, restore and apply for any active hero. TestCompanionLooks exercised two heroes, invalid inputs, reset and a server restart. Inspected Chrome `client/tmp/tailor-1797045491792/fashion-1797045523515-{try,cancel,preview,apply,field,restored}.png`. Chrome logged one failed fetch during deliberate page reload and then loaded the correct appearance.
 
