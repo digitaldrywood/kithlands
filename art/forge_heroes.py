@@ -327,8 +327,13 @@ class Part:
                     p
                     + w
                     * (
-                        across * 1.12 * cos(a)
-                        + normal * (0.82 * sin(a) + 0.11 * cos(2 * a))
+                        across * (1.12 + 0.045 * sin(5 * a + curl * 3.0)) * cos(a)
+                        + normal
+                        * (
+                            0.82 * sin(a)
+                            + 0.09 * cos(2 * a)
+                            + 0.054 * cos(4 * a + curl * 2.0)
+                        )
                     )
                     for a in (i * tau / n for i in range(n))
                 ]
@@ -555,89 +560,112 @@ def portrait(root, fire):
                     )
     else:
         h.strands = locks
-        # A broken growth line for the beard, with a warm strip on the lips.
-        for s in (-1, 1):
-            for i in range(90):
-                x = s * rng.uniform(0.001, 0.074)
-                y = 0.035 + 0.042 * (abs(x) / 0.074) ** 2 + rng.uniform(-0.005, 0.006)
-                y2 = max(0.0007 + 0.0039 * sin(1100 * x), y - rng.uniform(0.019, 0.036))
-                u = x * 0.81
-                h.thread(
-                    rng.choice([hair, "50342b", "593529"]),
-                    [
-                        face(x, y, 0.0005),
-                        face(0.5 * (x + u), (y + y2) * 0.5, 0.0028),
-                        face(u, y2, 0.004),
-                    ],
-                    [0.00034, 0.0038, 0.00082],
-                    4,
-                )
-            for i in range(9):
-                t = i / 8
-                h.thread(
-                    rng.choice([hair, "50342b", "593529"]),
-                    [
-                        face(
-                            s * (0.00025 + t * 0.017),
-                            0.070 + 0.003 * sin(t * pi),
-                            0.0003,
-                        ),
-                        face(
-                            s * (0.006 + t * 0.018), 0.067 + 0.004 * sin(t * pi), 0.004
-                        ),
-                        face(
-                            s * (0.021 + t * 0.012), 0.062 + 0.003 * sin(t * pi), 0.006
-                        ),
-                        face(
-                            s * (0.030 + t * 0.009),
-                            0.051 + 0.005 * t + 0.002 * cos(i * 4),
-                            0.005,
-                        ),
-                        face(
-                            s * (0.032 + t * 0.009),
-                            0.034 + 0.009 * t + 0.004 * sin(i * 5),
-                            0.001,
-                        ),
-                    ],
-                    [0.00067, 0.0032, 0.0045, 0.0032, 0.00027],
-                    5,
-                )
-            for i in range(12):
-                t = i / 11.0
-                h.thread(
-                    hair,
-                    [
-                        face(s * (0.002 + 0.020 * t), 0.037 - 0.004 * t, 0.0006),
-                        face(s * (0.003 + 0.022 * t), 0.024 - 0.002 * t, 0.003),
-                        face(s * (0.004 + 0.020 * t), 0.002, 0.003),
-                    ],
-                    [0.0008, 0.004, 0.001],
-                    4,
-                )
-        for s in (-1.0, 1.0):
-            for i in range(9):
-                t = i / 8
-                h.thread(
-                    rng.choice([hair, "50342b", "593529"]),
-                    [
-                        face(s * (0.063 + 0.017 * t), 0.086 + 0.037 * t, 0.0001),
-                        face(s * (0.064 + 0.013 * t), 0.065 + 0.022 * t, 0.0022),
-                        face(s * (0.054 + 0.013 * t), 0.039 + 0.019 * t, 0.001),
-                    ],
-                    [0.00091, 0.0041, 0.00027],
-                    4,
-                )
+        trim_beard(h, y0, face, rng)
         for i in range(26):
             x = rng.choice([-1, 1]) * rng.uniform(0.028, 0.069)
             y = rng.uniform(0.081, 0.106)
             h.ball("9c5d42", *face(x, y, 0.0006), 0.00093, 0.00087, 0.00056, 5)
 
 
+def trim_beard(h, y0, face, rng):
+    # Parametrize the hair bed on the same jaw rings as the skin. Moving
+    # along an arc avoids gaps where a flat projection leaves the jaw.
+    def bed(u, t, extra=0.0):
+        r = abs(u)
+        angle = 1.43 * u + 0.13 * t * sin(pi * 1.25 * u)
+        top = (
+            0.041
+            - 0.006 * exp(-(((r - 0.22) / 0.14) ** 2))
+            + 0.081 * r**2.17
+            + 0.00165 * sin(79 * u)
+            + 0.0014 * cos(22 * u)
+        )
+        base = 0.001 + 0.050 * r**3.01
+        y = top * (1 - t) + base * t
+        w, d, z = profile(skull, y)
+        x = w * sin(angle)
+        depth = (0.00068 + 0.0065 * sin(pi * t * 0.72) + extra) * min(
+            1.0, (1.0 - r) * 14
+        )
+        return (
+            x + depth * sin(angle),
+            y0 + y - 0.0038 * t * t,
+            z + (d + depth) * cos(angle) + relief(x, y) * min(1.0, 2 * cos(angle)),
+        )
+
+    prev = None
+    for i in range(57):
+        u = i / 28 - 1.0
+        row = [bed(u, j / 9) for j in range(10)]
+        if prev:
+            for j in range(1, 10):
+                h.face(hair, prev[j - 1], prev[j], row[j], row[j - 1])
+                h.groups[-1] = "locks"
+            for v, band in [(u - 1 / 28, prev), (u, row)]:
+                for j, p in enumerate(band):
+                    h.fibers[h.lookup[p, hair]] = (v * 1.5 + 1.6, j * 0.028)
+        prev = row
+    for i in range(93):
+        u = (i - 46 + rng.uniform(-0.26, 0.26)) / 47
+        top = rng.uniform(-0.06, 0.15)
+        base = rng.uniform(0.87, 1.08)
+        vec = []
+        for j in range(5):
+            t = j / 4
+            a = u + 0.008 * sin(j * 0.86 + i)
+            vec.append(
+                bed(
+                    a,
+                    top + (base - top) * t,
+                    0.0004 * sin(pi * t) - 0.002 * (1.0 - t) ** 5,
+                )
+            )
+        h.thread(
+            rng.choice([hair, hair, "42251a", "492922"]),
+            vec,
+            [0.00013, 0.0021, 0.0028, 0.0023, 0.00014],
+            4,
+        )
+    for i in range(54):
+        u = rng.uniform(-0.94, 0.94)
+        t = rng.uniform(-0.19, -0.03)
+        h.thread(
+            "492922",
+            [
+                bed(u, t, 0.00001),
+                bed(u * 0.996, 0, 0.0007),
+                bed(u * 0.993, 0.19, 0.0012),
+            ],
+            [0.00012, 0.00078, 0.00013],
+            4,
+        )
+    # Each side of the moustache curls into the cheek instead of floating
+    # above the upper lip. Leave a narrow part below the philtrum.
+    for side in [-1, 1]:
+        for i in range(11):
+            t = i / 10
+            coords = [
+                (0.0005 + 0.01 * t, 0.066 + 0.003 * t, 0.0003),
+                (0.007 + 0.012 * t, 0.065 + 0.003 * t, 0.0024),
+                (0.016 + 0.012 * t, 0.063 + 0.002 * t, 0.004),
+                (0.025 + 0.010 * t, 0.058 + 0.002 * t, 0.003),
+                (0.031 + 0.01 * t, 0.051 + 0.003 * t, 0.003),
+                (0.034 + 0.009 * t, 0.042 + 0.002 * t, 0.002),
+                (0.032 + 0.009 * t, 0.029 + 0.004 * t, 0.003),
+            ]
+            h.thread(
+                rng.choice([hair, hair, "492922", "50342b"]),
+                [face(side * x, y, d) for x, y, d in coords],
+                [0.00025, 0.0017, 0.0021, 0.0027, 0.0028, 0.0023, 0.0007],
+                6,
+            )
+
+
 def crown(h, y, fire):
     # Hair cap follows the scalp with a higher hairline over the forehead.
     def dome(p, a, j):
         x, v, z = p
-        return (x, v - (1 - cos(a)) * 0.068 * (1 - j / 5), z)
+        return (x, v - (1 - cos(a)) * (0.068 if fire else 0.057) * (1 - j / 5), z)
 
     h.loft(
         coal if fire else hair,
@@ -655,6 +683,18 @@ def crown(h, y, fire):
         32,
         dome,
     )
+    if not fire:
+        # Conceal the pale scalp at the temples between the side part and
+        # crown. Follow the skull as it narrows towards the occiput.
+        h.loft(
+            hair,
+            [
+                (0, y + v, z, w + 0.0032, d + 0.0031)
+                for v, w, d, z in skull
+                if v >= 0.175
+            ],
+            44,
+        )
     if fire:
         # Spires are layered over luminous veins, rather than a hat.
         for i in range(11):
@@ -732,66 +772,90 @@ def crown(h, y, fire):
                     [0.014, 0.018, 0.012, 0.001],
                     6,
                 )
-        # Swept waves and fine warm strands along each ridge.
-        for i in range(25):
-            v = i / 24
-            x = -0.095 + 0.168 * v
-            lift = 0.010 * (1.0 - (2 * v - 1) ** 2) + rng.uniform(-0.006, 0.009)
+        # Part the crown over the right temple, sweep one side across the
+        # forehead and trail both into the nape. Each root emerges from
+        # beneath the cap. Keep short locks continuous around the brow.
+        for i in range(31):
+            v = i / 30
+            x = -0.091 + 0.177 * v
+            lean = 0.036 if v < 0.78 else -0.015
+            lift = 0.011 * (1 - (2 * v - 1) ** 2) + rng.uniform(-0.0025, 0.003)
             pts = []
             widths = []
             ridge = []
-            for j in range(17):
-                t = j / 16
-                tilt = (
-                    pi * (t * 1.04 - 0.023)
-                    + 0.065 * sin(8 * v)
-                    + 0.057 * cos(17 * v + 2 * t)
-                )
-                taper = 1 - 0.42 * abs(x / 0.10) ** 2
+            for j in range(16):
+                t = j / 15
+                a = pi * (t - 0.037) + 0.04 * cos(12 * v + 3 * t)
                 X = (
                     x
-                    + 0.033 * sin(t * pi * 1.43 - 0.26)
-                    + 0.012 * sin(7 * t + i * 0.49)
+                    + lean * sin(pi * t * 1.27)
+                    + 0.004 * sin(11 * t + 14 * v)
+                    - 0.007 * (1 - t) ** 4
+                )
+                taper = sqrt(max(0.19, 1 - (X / 0.109) ** 2))
+                line = (
+                    0.165
+                    + 0.0038 * sin(i * 1.71)
+                    + 0.0017 * cos(i)
+                    + 0.016 * exp(-(((v - 0.72) / 0.18) ** 2))
+                    - 0.014 * exp(-(((v - 0.23) / 0.23) ** 2))
                 )
                 Y = (
                     y
-                    + 0.169
-                    + (0.013 * sin(11 * v + 2 * t) + 0.009 * cos(2.17 * i))
-                    * exp(-8 * t)
-                    + (0.079 + lift) * sin(tilt) * taper
-                    + 0.008 * sin(7 * v + 6 * t)
-                    + 0.004 * cos(i)
+                    + 0.17
+                    + (line - 0.17) * exp(-8 * t)
+                    + (0.099 + lift) * sin(a) * taper
                 )
                 Z = (
-                    (0.115 + 0.008 * sin(i * 2.1) * exp(-8 * t)) * cos(tilt) * taper
-                    - 0.013 * t
-                    - 0.009 * cos(9 * v + 1.5 * t)
+                    (0.113 + 0.005 * sin(11 * v)) * cos(a) * taper
+                    - 0.015 * t
+                    - 0.016 * exp(-37 * t)
                 )
                 pts.append((X, Y, Z))
-                w = 0.00063 + 0.015 * (sin(t * pi) ** 0.53)
+                w = (
+                    0.0032
+                    + 0.0088 * sin(t * pi) ** 0.56
+                    + 0.0015 * exp(-(((t - 0.074) / 0.07) ** 2))
+                )
                 widths.append(w)
-                ridge.append((X, Y + w * sin(tilt), Z + w * cos(tilt)))
-            h.thread(rng.choice([hair, "49291e", "613e29", "42251a"]), pts, widths, 6)
-            # Thin broken guard locks just outside the swept mass.
-            # Stagger their tips across the fringe instead of following
-            # a single repeated straight edge.
-            if i % 2 == 0:
+                ridge.append((X, Y + w * sin(a), Z + w * cos(a)))
+            h.thread(
+                rng.choice([hair, "49291e", hair, "42251a", "492922"]), pts, widths, 6
+            )
+            if i % 3 == 0:
                 wisp = []
-                for j, (X, Y, Z) in enumerate(ridge[0:12]):
+                for j, (X, Y, Z) in enumerate(ridge[:12]):
                     t = j / 11
                     wisp.append(
                         (
-                            X + 0.006 * cos(5 * t + i),
-                            Y + 0.005 * sin(4 * t + i) - 0.009 * (1 - t) ** 4,
-                            Z + 0.004 * cos(i + t),
+                            X + 0.004 * cos(5 * t + i),
+                            Y + 0.002 * sin(4 * t + i),
+                            Z + 0.002 * cos(i + t),
                         )
                     )
                 h.thread(
-                    hair if i % 4 else "492922",
+                    "492922" if i % 4 else "593529",
                     wisp,
-                    [0.0001 + 0.0038 * sin(pi * j / 11) ** 1.6 for j in range(12)],
-                    5,
+                    [0.00015 + 0.0022 * sin(pi * j / 11) ** 1.3 for j in range(12)],
+                    4,
                 )
+        # A few softer strands leave the parting and brush the temple.
+        for i in range(10):
+            t = i / 9
+            x = -0.02 - 0.051 * t
+            end = 0.16 - 0.012 * t + 0.005 * sin(i * 1.7)
+            z = 0.116 - 0.035 * t * t
+            h.thread(
+                hair if i % 3 else "492922",
+                [
+                    (x + 0.042, y + 0.219, z - 0.021),
+                    (x + 0.019, y + 0.196, z + 0.001),
+                    (x + 0.004, y + 0.175, z + 0.002),
+                    (x, y + end, z - 0.004),
+                ],
+                [0.0008, 0.0025, 0.0019, 0.0001],
+                5,
+            )
         # The small curls above the ears turn towards the nape, grazing
         # the broad side sections and interrupting their parallel ridges.
         for s in (-1, 1):

@@ -120,7 +120,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "sol": 0.002,
         "brin": 0.0024,
     }.get(kind, 0.0033)
-    opening = 0.00635 if light else 0.00515 if big else 0.0058
+    opening = 0.00574 if light else 0.00474 if big else 0.00506
     start = 0.0178 if not big else 0.0163
     span = 0.0336 if light else 0.033
     center = start + span * 0.512
@@ -130,8 +130,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
 
     def line(t, r):
         edge = sin(pi * t) ** 0.8
-        y = base(t) + r * (opening if r >= 0 else 0.0049) * edge
-        z = 0.0018 + edge * (0.0025 + 0.002 * (1.0 - r * r))
+        y = base(t) + r * (opening if r >= 0 else 0.00444) * edge
+        z = 0.0018 + edge * (0.0026 + 0.0016 * (1.0 - r * r))
         return point(s * (start + span * t), y, z)
 
     # Upper lid and its fold stay on the face as the eye closes.
@@ -152,9 +152,9 @@ def eyes(h, point, side, kind, skin, brow, iris):
         x = s * (start + span * t)
         y = base(t)
         r = sin(pi * t) ** 0.76
-        ridge.append(point(x, y + 0.008 * r, 0.0028 * r))
+        ridge.append(point(x, y + (opening + 0.0026) * r, 0.0038 * r))
         crease.append(point(x, y + 0.0112 * r, 0.0019 * r))
-        low.append(point(x, y - 0.0066 * r, 0.0019 * r))
+        low.append(point(x, y - 0.0057 * r, 0.0025 * r))
     h.thread(
         skin, ridge, [0.0028 * sin(pi * i / 16) ** 0.72 + 0.00009 for i in range(17)], 6
     )
@@ -203,7 +203,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
     h.thread(
         "211a20" if not fire else "ff4c08",
         upper,
-        [0.00024 + 0.00114 * sin(pi * i / 16) ** 0.66 for i in range(17)],
+        [0.00021 + 0.00105 * sin(pi * i / 16) ** 0.66 for i in range(17)],
         5,
     )
     h.thread(
@@ -218,14 +218,21 @@ def eyes(h, point, side, kind, skin, brow, iris):
     dark = "160f14" if not fire else "7a2e14"
     last = None
     for j, (radius, d) in enumerate(
-        [(0.00685, 0.0062), (0.00575, 0.0069), (0.00335, 0.00735), (0.00016, 0.0076)]
+        [(0.00666, 0.0059), (0.0058, 0.00656), (0.00366, 0.00694), (0.00016, 0.00715)]
     ):
         ring = []
         for i in range(16):
             a = tau * i / 16
-            p = point(
-                s * center + cos(a) * radius, y + 0.00058 + sin(a) * radius * 0.76, d
+            # The upper lid conceals the limbus. Keep the curved iris
+            # inside the lid margins through focus and gaze movement.
+            x = s * center + cos(a) * radius
+            t = (s * x - start) / span
+            edge = sin(pi * t) ** 0.8
+            offset = max(
+                -0.00395 * edge,
+                min(opening * 0.90 * edge, 0.00042 + sin(a) * radius * 0.86),
             )
+            p = point(x, base(t) + offset, d)
             ring.append(p)
         if j:
             for i in range(16):
@@ -239,9 +246,9 @@ def eyes(h, point, side, kind, skin, brow, iris):
     h.face(dark, *last)
     h.ball(
         "fffbea",
-        *point(s * center - 0.0023, y + 0.0021, 0.0084),
-        0.00095,
-        0.00089,
+        *point(s * center - 0.0023, y + 0.0017, 0.0076),
+        0.00079,
+        0.00072,
         0.00088,
         7,
     )
@@ -363,12 +370,14 @@ def neck(h, skin, y, dx=1.0, dz=1.0):
         (-0.021, -0.014, 0.051, 0.054),
         (0.003, -0.013, 0.052, 0.056),
         (0.026, -0.019, 0.059, 0.063),
-        (0.061, -0.024, 0.064, 0.066),
+        (0.053, -0.020, 0.059, 0.063),
+        (0.075, -0.012, 0.061, 0.063),
+        (0.093, -0.006, 0.06, 0.06),
     ]
 
     def tendon(p, a, j):
         x, height, z = p
-        t = (height - y + 0.112) / 0.173
+        t = (height - y + 0.112) / 0.205
         ridge = exp(
             -(((abs(a % tau if a < pi else a - tau) - 0.34 - 1.3 * t) / 0.24) ** 2)
         )
