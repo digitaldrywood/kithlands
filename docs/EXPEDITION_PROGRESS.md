@@ -147,3 +147,6 @@ The post-route gate `GOFLAGS=-timeout=25m make validate-data balance-sim test` p
 
 ### Party gestures
 Inspected the first cheer in client/tmp/salute-1797097277876-cheer.png and corrected the backward prop angle. Native FIELD_ADVENTURE=salute on Metal, client/tmp/ceremony-1797097353922-{bow,cheer}.png, shows both final poses. Rebuilt port 19591 and ran `node client/e2e/expedition-party.mjs 19591`. Inspected party-orders-48Bvvj/{leader-orders,cheer}.png in Chrome. The same run passed the profile editor, portrait leader swap and reload checks.
+
+### Hostile casts and entry into Orders
+Inspected the first, middle and closing frames of both starter hazards. The inner edge now tracks the server's remaining windup, with a dark line against bright scenery. The newt and mantis cast local light as they charge. Metal proof in client/tmp/spot-1797097572081/{1,5}/cast-{0,1,2}.png. OpenGL Compatibility in client/tmp/glring-1797097606401/{1,5}/cast-{0,1,2}.png. The Mac OpenGL driver issued a one-time texture unit warning in each run. Neither cast had an obvious missing surface. Chrome party check on rebuilt port 19591 passed, including direct touch activation of Cheer on first open. Inspected client/tmp/party-orders-JKH3Fv/orders.png. The older panel build defaults to a companion. Select the leader to see the same party profile controls.

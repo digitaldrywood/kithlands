@@ -42,6 +42,7 @@ var anchor_height := 2.36
 var gathering := false
 var bones
 var attire: Node3D
+var _cast_light: OmniLight3D
 var warning: MeshInstance3D
 var _livery := ""
 var _identity := ""
@@ -242,6 +243,8 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		ring.hide()
 		if warning:
 			warning.hide()
+		if _cast_light:
+			_cast_light.hide()
 		return
 	visible = dist < 23
 	if hostile:
@@ -423,6 +426,8 @@ func telegraph(info: Dictionary) -> void:
 	if not visible or info.get("radius", 0.0) <= 0:
 		if warning:
 			warning.hide()
+		if _cast_light:
+			_cast_light.hide()
 		return
 	if not warning:
 		warning = MeshInstance3D.new()
@@ -436,6 +441,20 @@ func telegraph(info: Dictionary) -> void:
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://danger.gdshader")
 		warning.material_override = paint
+	# Both the light and ring follow the server clock, even on a mid-cast join.
+	var duration := maxf(.001, info.get("duration", 0.))
+	var progress := clampf(1. - float(info.get("remaining", 0.)) / duration, 0., 1.)
+	warning.material_override.set_shader_parameter("charge", progress)
+	if kind in NATIVE_FAUNA:
+		if not _cast_light:
+			_cast_light = OmniLight3D.new()
+			add_child(_cast_light)
+			_cast_light.position = Vector3(.28, .94, 1.34)
+			_cast_light.omni_range = 2.45
+			_cast_light.light_color = Color("ffb16b" if kind == "kiln_newt" else "72e6ff")
+			_cast_light.shadow_enabled = false
+		_cast_light.light_energy = .46 + 1.24 * progress
+		_cast_light.show()
 	warning.show()
 	warning.global_position = Vector3(info.aoe_x, 0.086, info.aoe_z)
 	warning.scale = Vector3(info.radius, 1, info.radius)

@@ -153,7 +153,7 @@ func _row(index: int, count: int, y: float, height: float) -> Rect2:
 func _roles(party: Array, leader: int) -> int:
 	var pick := 0
 	if not party.any(func(m): return m.hero_id == selected):
-		selected = party[(leader + 1) % party.size()].hero_id
+		selected = party[leader].hero_id
 	for i in party.size():
 		var m: Dictionary = party[i]
 		var chosen: bool = m.hero_id == selected
