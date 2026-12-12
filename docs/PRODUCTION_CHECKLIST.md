@@ -9,6 +9,8 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Verification ledger
 
+- Three-hero browser run with existing team test fixture. Inspected `client/tmp/orders-1797042638481-{party,hold,position,set}.png` and `client/tmp/regroup-1797042689872-{hold,leader,return}.png`. T opens party orders. Posts clear on regroup and reload. Priorities and formation persist. TestCompanionOrders and TestOrdersReload passed. Talent purchase and refund inspected on Metal in `client/tmp/atelier-1797042248734/tree-1797042700-*.png`. Council house entry tested for all nine homelands, see `client/tmp/hallqa/grid-1797042722435.jpg` and `grid-1797042767097.jpg`. Other buildings still need interiors.
+
 - Settings via F9 or Adventures. Chrome verified a second save after reload (integer normalization fix), portrait and landscape, enlarged map, game and equipment. Proof `client/tmp/verified-1797042441731-{restore,tablet,world,kit}.png`. Tested TestPresentationPreferences. Mixer verification on Mac and Chrome in `client/tmp/audio-1797042329135-mac.log` and accompanying captures. Combat and boss mix transitions used simulated encounters.
 - Eleven trades, specialist rewards and seven intermediate materials, tested TestFieldRareHarvest, TestFieldArtisanBench, TestFieldGuildCatalog and native crafting views in `client/tmp/atelier-1797042248734/`. Nine elite variants inspected in `client/tmp/beastqa/grid-1797042275.jpg`. Family rigs still shared.
 
@@ -85,10 +87,10 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 - [ ] Recruit additional playable characters through their own completed starter campaigns.
 - [ ] Persistent roster and individual character progression.
 - [ ] Individual equipment, inventories, skills and talents.
-- [ ] Party composition, formation and leadership controls.
+- [x] Party composition, formation and leadership controls.
 - [ ] Intelligent tank, healer and damage-dealer behavior.
-- [ ] Configurable companion tactics and targeting priorities.
-- [ ] Ability to issue individual orders or control the entire party.
+- [x] Configurable companion tactics and targeting priorities.
+- [x] Ability to issue individual orders or control the entire party.
 - [ ] Challenging encounters that reward coordinated parties.
 
 ## 7. Large, Diverse And Living Worlds

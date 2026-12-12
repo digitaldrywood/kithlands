@@ -95,6 +95,7 @@ var scatter: Array[Rect2] = []
 
 var _active_land := ""
 var _landscape_root: Node3D
+var _hall: Node3D
 var _building_land := false
 
 
@@ -335,6 +336,8 @@ func _stream_homeland(point: Vector3) -> void:
 func follow(point: Vector3) -> void:
 	_stream_homeland(point)
 	residents.follow(point)
+	if is_instance_valid(_hall):
+		_hall.follow(point)
 	for material in materials.values():
 		material.set_shader_parameter("subject", point)
 
@@ -557,6 +560,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	rng.seed = id.hash()
 	terrain(id, chapter, water)
 	var building: Array[Vector2] = []
+	_hall = preload("res://council_house.gd").new()
+	_scenery(_hall)
+	_hall.furnish(id, rooms, library, materials)
+	var hall := Vector2(_hall.position.x, _hall.position.z)
+	building.append(hall)
 	for lane in residents.populate(id, chapter.residents, rooms):
 		building.append(lane)
 		for offset in [-1, 1]:
@@ -568,6 +576,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
 	for room in rooms:
 		var rect: Rect2 = room.rect
+		if room.key in ["hall", "door"]:
+			continue
 		if minf(rect.size.x, rect.size.y) < 10:
 			byway(id, rect, rooms)
 		else:
@@ -581,6 +591,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				)
 			)
 			var dist := distance_to_floor(p, rooms)
+			if p.distance_to(hall) < 6.2:
+				continue
 			var a := rng.randf() * TAU
 			var k := rng.randf_range(0.74, 1.32)
 			var n := rng.randf()

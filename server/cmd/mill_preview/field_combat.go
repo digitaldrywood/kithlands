@@ -52,6 +52,7 @@ func (f *fieldSession) readiness(s fieldSkill) fieldSkill {
 	}
 	if s.Owner < f.Progress.Size {
 		s.Role = f.Company[s.Owner].Role
+		s = f.trainedSkill(s)
 	}
 	target := f.foe(f.Target)
 	switch {
@@ -127,7 +128,8 @@ func (f *fieldSession) finishCast() {
 	level := f.level()
 	switch id {
 	case "guard":
-		f.Shield = max(4, f.Shield)
+		f.Shield = max(4+f.talent(tank, "guard"), f.Shield)
+		f.challenge()
 		f.events = append(f.events, fieldEvent{Actor: "0", Target: "0", Kind: "guard"})
 	case "potion":
 		if i := f.injured(f.Progress); i >= 0 {
@@ -145,7 +147,7 @@ func (f *fieldSession) finishCast() {
 	case "interrupt":
 		if target != nil {
 			target.endWindup()
-			target.Stun = 2
+			target.Stun = 2 + f.talent(tank, "stun")
 			if target.Phase > 1 {
 				target.Stun = .8
 			}
@@ -211,7 +213,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	e.Chasing = true
 	power, _, _ := f.bonus(actor)
-	amount = min(e.HP, amount+power)
+	amount = min(e.HP, f.attackImpact(e, actor, amount+power, kind))
 	e.HP -= amount
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind})
 	if e.HP > 0 {
@@ -267,6 +269,9 @@ func (f *fieldSession) heal(source, target, amount int) {
 		p, _, _ := f.bonus(source)
 		amount += p / 2
 		amount += f.hero(f.Lineup[source]).Passive.Healing
+		if amount > 2 {
+			amount = f.healingImpact(source, target, amount)
+		}
 	}
 	event := f.aid(&f.Progress, source, target, amount)
 	if event.Amount != 0 {
@@ -277,6 +282,7 @@ func (f *fieldSession) heal(source, target, amount int) {
 func (e *foeState) disengage() {
 	e.Chasing = false
 	e.Returning = true
+	e.Threat = [3]float64{}
 	e.HP = e.MaxHP
 	e.Status = "Returning"
 	e.endWindup()
@@ -373,10 +379,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Status = "Stunned"
 		return
 	}
-	victim := tank
-	if f.Progress.HP[tank] <= 0 || f.Members[tank].dist(f.anchor()) > 4 {
-		victim = f.Leader
-	}
+	victim := f.threatTarget(e, dt)
 	pos := f.Members[victim]
 	heavy := e.Remaining > 0
 	if heavy {
@@ -444,7 +447,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if f.guarded(victim) {
 		amount = max(1, amount/4)
 	}
-	amount = min(amount, f.Progress.HP[victim])
+	amount = min(f.mitigate(victim, amount, heavy), f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if e.Kind == "archivist" && e.Phase >= 2 && heavy {
 		drained := min(amount, e.MaxHP-e.HP)
@@ -518,11 +521,13 @@ func (f *fieldSession) fight(dt float64) {
 		if f.Haste > 0 {
 			speed = 1.6
 		}
+		speed += f.talent(i, "tempo")
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
 		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)
+		target := f.priorityTarget(i, target)
 		if role == healer {
 			if ally := f.injured(f.Progress); ally >= 0 && f.Mana[i] >= 7 && (f.Progress.Size > 1 || f.Progress.HP[i] < f.member(f.Progress, i).MaxHP*2/3) {
 				f.heal(i, ally, 7+f.level())
@@ -541,6 +546,11 @@ func (f *fieldSession) fight(dt float64) {
 			f.Attack[i] = 1.45
 			if cadence := f.rules.Traits[f.hero(f.Lineup[i]).Trait].Interval; cadence > 0 {
 				f.Attack[i] = cadence
+			}
+		case role == striker && f.meleeDPS(i):
+			if distance < 2.55 {
+				f.hit(target, i, 6+f.level(), "attack")
+				f.Attack[i] = 1.18
 			}
 		case role == striker && distance < 8 && f.Mana[i] >= 4:
 			f.hit(target, i, 7+f.level()*2, "spark")
@@ -569,6 +579,7 @@ func (f *fieldSession) awardXP(n int) {
 	s.XP += n
 	for _, id := range f.Lineup[:s.Size] {
 		f.gainMastery(id, n)
+		f.trainHero(id, n)
 	}
 	if f.Home != nil {
 		for i, hp := range f.Home.HP {

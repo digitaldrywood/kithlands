@@ -6,9 +6,10 @@ import (
 )
 
 type fieldCommand struct {
-	DX float64 `json:"dx"`
-	DZ float64 `json:"dz"`
-	Go bool    `json:"go"`
+	Order *fieldOrder `json:"order"`
+	DX    float64     `json:"dx"`
+	DZ    float64     `json:"dz"`
+	Go    bool        `json:"go"`
 	point
 	Target    string `json:"target"`
 	Action    string `json:"action"`
@@ -105,6 +106,8 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Priority     string `json:"priority"`
+	Post         *point `json:"post,omitempty"`
 	Appearance   string `json:"appearance,omitempty"`
 	Headwear     string `json:"headwear,omitempty"`
 	HeroID       string `json:"hero_id"`
@@ -201,7 +204,8 @@ type fieldFrame struct {
 }
 
 type foeState struct {
-	Bind float64
+	Threat [3]float64
+	Bind   float64
 	fieldEnemy
 	Returning, Chasing bool
 	Reverse            bool
@@ -210,7 +214,8 @@ type foeState struct {
 }
 
 type expedition struct {
-	Rescue rescueState
+	Priorities map[string]string `json:",omitempty"`
+	Rescue     rescueState
 	fieldGrowth
 	Masteries map[string]masteryTrack
 	Haste     float64
@@ -242,6 +247,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	posts             map[string]point
 	appearanceOptions []appearanceOption
 	headwear          []headwearOption
 	creating          bool

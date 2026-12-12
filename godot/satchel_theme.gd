@@ -34,7 +34,7 @@ const LAND := {
 const CREST := preload("res://icons/scroll.svg")
 const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
-	"party": ["Heroes", "Powers"],
+	"party": ["Heroes", "Powers", "Talents"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
 	"bag": ["All", "Gear", "Goods", "Worn"],
 	"craft": ["Recipes", "At station", "Professions"],

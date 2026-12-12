@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+var training := preload("res://talents.gd").new()
 var equipment := preload("res://equipment.gd").new()
 var sort_mode := Button.new()
 var sort_order := 0
@@ -96,6 +97,8 @@ func _ready() -> void:
 		l.add_theme_color_override("font_outline_color", Color("0c1018"))
 	for control in [panorama, illustration, heading, subtitle, lore, action, secondary]:
 		details.add_child(control)
+	details.add_child(training)
+	training.ordered.connect(ordered.emit)
 	details.add_child(picker)
 	picker.ordered.connect(ordered.emit)
 	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -421,6 +424,8 @@ func _update() -> void:
 	if page == "equipment":
 		equipment.refresh(state)
 		return
+	training.visible = page == "party" and category == 2
+	lore.visible = not training.visible
 	items.clear()
 	for record in _source():
 		if _include(record):
@@ -736,23 +741,7 @@ func _hero_details(e: Dictionary, lines: PackedStringArray) -> void:
 
 func _mastery_details(e: Dictionary, lines: PackedStringArray) -> void:
 	var rank: int = e.get("mastery_rank", 0)
-	var progress := "Rank %d    ·    %d" % [rank, e.get("mastery_xp", 0)]
-	if e.get("mastery_next", 0) > 0:
-		progress += " / %d" % e.mastery_next
-	progress += " XP"
-	lines.append("[color=#f3ce87]" + progress + "[/color]")
-	if e.get("mastery", ""):
-		lines.append("[color=#8de0b2]%s    %s[/color]" % [str(e.mastery).capitalize(), e.bonus])
-	var trade: String = e.get("profession", "")
-	lines.append("Earn mastery in the active party through adventures and " + trade + ".")
-	lines.append("[color=#f3ce87]Valor[/color]    Gain power and armor each rank.")
-	lines.append(
-		(
-			"[color=#f3ce87]Guild[/color]    Earn extra "
-			+ trade
-			+ " XP and improve results from rank 2."
-		)
-	)
+	GUIDE.mastery(e, rank, lines)
 	if not e.available:
 		lines.append("Complete this hero’s story to unlock them.")
 	elif rank < 1:
@@ -867,7 +856,9 @@ func _detail(e: Dictionary) -> void:
 				if e.action:
 					_action(e.action, e.label)
 		"party":
-			if category == 1:
+			if category == 2:
+				training.refresh(_hero(e.hero_id))
+			elif category == 1:
 				GUIDE.detail(e, state, lines)
 			else:
 				GUIDE.sheet(e, _hero(e.get("hero_id", "")), _equipment, lines)

@@ -301,9 +301,13 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	f.events = []fieldEvent{}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.Leader = *c.Leader
+		delete(f.posts, f.Lineup[f.Leader])
 		f.path = nil
 	}
-	if c.Formation == "wedge" || c.Formation == "column" {
+	if c.Order != nil {
+		f.command(*c.Order)
+	}
+	if c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread" {
 		f.Formation = c.Formation
 	}
 	f.direction = point{c.DX, c.DZ}
@@ -423,7 +427,15 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			status = "Guarded"
 		}
 		p, a, _ := f.bonus(i)
-		frame.Party = append(frame.Party, fieldMember{Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+		var post *point
+		if p, ok := f.posts[f.Lineup[i]]; ok {
+			post = &p
+		}
+		priority := f.Priorities[f.Lineup[i]]
+		if priority == "" {
+			priority = "focus"
+		}
+		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 	}
 	for _, e := range f.Foes {
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)

@@ -1,0 +1,88 @@
+package main
+
+// Targeting stays with the hero, even while benched. Orders to stand on a
+// particular patch of ground expire on travel, death, or crossing the leash.
+type fieldOrder struct {
+	Hero string `json:"hero"`
+	Mode string `json:"mode"`
+	point
+}
+
+func (f *fieldSession) command(o fieldOrder) {
+	if o.Mode == "rally" {
+		f.posts = nil
+		f.Progress.Message = "Regroup on the leader"
+		return
+	}
+	for i := range f.Progress.Size {
+		if f.Lineup[i] != o.Hero || f.Progress.HP[i] <= 0 {
+			continue
+		}
+		switch o.Mode {
+		case "focus", "nearest", "wounded", "caster":
+			if f.Priorities == nil {
+				f.Priorities = map[string]string{}
+			}
+			f.Priorities[o.Hero] = o.Mode
+			f.dirty = true
+		case "follow":
+			delete(f.posts, o.Hero)
+		case "guard", "hold":
+			if i == f.Leader {
+				return
+			}
+			goal := f.Members[i]
+			if o.Mode == "guard" {
+				goal, _ = f.mesh.project(o.point)
+			}
+			if goal.dist(f.anchor()) > 10 || (goal.dist(f.Members[i]) > .1 && len(f.mesh.route(f.Members[i], goal)) == 0) {
+				f.Progress.Message = "Choose reachable ground within 10 m"
+				return
+			}
+			if f.posts == nil {
+				f.posts = map[string]point{}
+			}
+			f.posts[o.Hero] = goal
+		}
+		return
+	}
+}
+
+func (f *fieldSession) priorityTarget(i int, focus *foeState) *foeState {
+	mode := f.Priorities[f.Lineup[i]]
+	if mode != "nearest" && mode != "caster" && mode != "wounded" {
+		return focus
+	}
+	here := f.Members[i]
+	var best *foeState
+	score := 1e9
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		if !e.Chasing || e.Returning || e.HP <= 0 {
+			continue
+		}
+		d := here.dist(e.point)
+		if d > 8 || !f.mesh.clear(here, e.point) {
+			continue
+		}
+		if (f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i)) && d > 2.55 {
+			continue
+		}
+		cost := d
+		switch mode {
+		case "caster":
+			if e.Remaining <= 0 {
+				continue
+			}
+		case "wounded":
+			cost = 100 * float64(e.HP) / float64(max(1, e.MaxHP))
+		}
+		if cost < score {
+			best, score = e, cost
+		}
+	}
+	if best == nil {
+		return focus
+	}
+	return best
+}

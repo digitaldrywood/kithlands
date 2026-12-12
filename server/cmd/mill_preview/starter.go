@@ -8,7 +8,14 @@ import (
 	"strings"
 )
 
+type councilHall struct {
+	point
+	Offset float64
+	Name   string
+}
+
 type storyDef struct {
+	Hall                      councilHall
 	Council                   councilDef
 	ID, Name, Intro           string
 	Resident, Model, Greeting string
@@ -100,7 +107,27 @@ func (f *fieldSession) initStories(dir string) error {
 		hearth := center.add(d.Points[0])
 		d.Start = hearth.add(point{-1, 0})
 		sites = append(sites, tile(d.stepID(-1), d.ID, "Return to camp", "gate", hearth.add(point{-5, 2}), 0, 0))
-		resident := hearth.add(point{2, -4})
+		// Legal agent centers leave the walls and the furnished alcoves
+		// outside the walkable floor. Only the doorway joins the square.
+		normal := d.Hall.point
+		w, depth := 6.0, 5.0
+		switch normal {
+		case point{0, -1}, point{0, 1}:
+		case point{-1, 0}, point{1, 0}:
+			w, depth = depth, w
+		default:
+			return fmt.Errorf("invalid council hall direction for %s", d.ID)
+		}
+		if d.Hall.Name == "" || d.Hall.Offset < -3 || d.Hall.Offset > 3 {
+			return fmt.Errorf("invalid council hall for %s", d.ID)
+		}
+		threshold := hearth.add(point{-normal.Z, normal.X}.mul(d.Hall.Offset))
+		hall := threshold.add(normal.mul(11.5))
+		areas = append(areas,
+			tile(d.ID+"_door", d.ID, d.Hall.Name, "", threshold.add(normal.mul(8)), 2, 2),
+			tile(d.ID+"_hall", d.ID, d.Hall.Name, "", hall, w, depth),
+		)
+		resident := hall.add(normal.mul(1.25))
 		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
 		sites = append(sites, person)
 		for j, step := range d.Steps {

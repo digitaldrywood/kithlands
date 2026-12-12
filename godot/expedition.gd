@@ -7,6 +7,7 @@ const Atmosphere = preload("res://atmosphere.gd")
 const Feedback = preload("res://feedback.gd")
 var link := Link.new()
 var atlas := Lens.new()
+var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
 var feedback := Feedback.new()
@@ -119,6 +120,7 @@ func _ready() -> void:
 	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
 	add_child(link)
 	add_child(shelf)
+	add_child(tactics)
 	if OS.get_environment("FIELD_PROOF"):
 		var tour := preload("res://expedition_tour.gd").new()
 		add_child(tour)
@@ -127,7 +129,9 @@ func _ready() -> void:
 
 func formation() -> void:
 	if not state.is_empty():
-		link.intent.formation = "column" if state.formation == "wedge" else "wedge"
+		link.intent.formation = {"column": "spread", "spread": "wedge", "wedge": "column"}[
+			state.formation
+		]
 
 
 func change_light() -> void:
@@ -160,6 +164,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if shelf.veil.visible or not booted or founding or council.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if tactics.handle_key(event):
+			return
 		var index: int = event.keycode - KEY_1
 		if index >= 0 and index < state.skills.size():
 			order(state.skills[index].id)
@@ -225,6 +231,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func handle_click(event: InputEventMouseButton) -> void:
+	if tactics.pending:
+		tactics.position_member(event.position)
+		return
 	var mouse: Vector2 = event.position
 	var target := ""
 	var nearest := 63.0 / lens
@@ -569,6 +578,8 @@ func _process(dt: float) -> void:
 		or atlas.expanded
 		or council.visible
 	):
+		link.axis = Vector2.ZERO
+	if tactics.curtain.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-Lens.COMPASS).limit_length()
 	if booted:

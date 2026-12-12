@@ -39,19 +39,33 @@ func (f *fieldSession) move(dt float64) {
 	side := point{-f.Facing.Z, f.Facing.X}
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
+		if goal, ok := f.posts[f.Lineup[i]]; ok {
+			if goal.dist(next) <= 12 && f.Progress.HP[i] > 0 {
+				f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+				continue
+			}
+			delete(f.posts, f.Lineup[i])
+		}
 		if f.Progress.HP[i] == 0 {
 			continue
 		}
 		off := f.Facing.mul(-1.25 * float64(j))
-		if f.Formation == "wedge" {
+		switch f.Formation {
+		case "spread":
+			off = f.Facing.mul(-1.8).add(side.mul(2.7 * float64(2*j-3)))
+		case "wedge":
 			off = f.Facing.mul(-1.18).add(side.mul(0.67 * float64(2*j-3)))
 		}
 		goal, _ := f.mesh.project(next.add(off))
 		if !f.mesh.clear(next, goal) || goal.dist(next) < 0.55 {
 			goal = next
 		}
-		if i == tank {
-			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < 2.85 && f.mesh.clear(next, target.point) {
+		if i == tank || f.meleeDPS(i) {
+			reach := 2.85
+			if f.meleeDPS(i) {
+				reach = 5.0
+			}
+			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < reach && f.mesh.clear(next, target.point) {
 				goal = target.toward(next, 1.1)
 			}
 		}
@@ -248,7 +262,9 @@ func (f *fieldSession) approachTarget() {
 	reach := 2.1
 	switch f.roleOrder(f.Company[f.Leader].Role) {
 	case striker:
-		reach = 7.5
+		if !f.meleeDPS(f.Leader) {
+			reach = 7.5
+		}
 	case healer:
 		reach = 6.5
 	}

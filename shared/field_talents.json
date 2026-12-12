@@ -1,0 +1,61 @@
+{
+  "steps":[24,65,132,350],
+  "roles":{
+    "Tank":[
+      {"name":"Iron watch","detail":"Guard lasts one extra second and holds enemy attention.","kind":"guard","value":1},
+      {"name":"Stand fast","detail":"Take 3 less damage from heavy blows, even outside Guard.","kind":"heavy","value":3},
+      {"name":"Vanguard","detail":"Deal 3 more damage with a manual melee strike.","kind":"slash","value":3},
+      {"name":"Riposte","detail":"All attacks deal 5 more damage while guarded.","kind":"shielded","value":5}
+    ],
+    "DPS":[
+      {"name":"Quiet step","detail":"Generate 35% less threat when dealing damage.","kind":"threat","value":0.35},
+      {"name":"Quickdraw","detail":"Recharge your primary attack skill 1 second faster.","kind":"cooldown","value":1},
+      {"name":"First blood","detail":"Deal 6 more damage against an enemy at full health.","kind":"ambush","value":6},
+      {"name":"Finisher","detail":"Deal 7 more damage against enemies at or below one third health.","kind":"wound","value":7}
+    ],
+    "Healer":[
+      {"name":"Gentle hands","detail":"Active and automatic heals restore 3 additional health.","kind":"restore","value":3},
+      {"name":"Last light","detail":"Heal an extra 7 health for allies below half health.","kind":"rescue","value":7},
+      {"name":"Clear mind","detail":"Your manual healing skill costs 4 less mana.","kind":"cost","value":4},
+      {"name":"Ebb and flow","detail":"Recharge your manual healing skill 1.5 seconds faster.","kind":"cooldown","value":1.5}
+    ]
+  },
+  "classes":{
+    "cleave":{"slot":0,"nodes":[
+      {"name":"Mill rush","detail":"Rush deals 8 more damage once unlocked at level 5.","kind":"rush","value":8},
+      {"name":"Mill wheel","detail":"Automatic attacks run 18% faster.","kind":"tempo","value":0.18}
+    ]},
+    "flame":{"slot":1,"nodes":[
+      {"name":"Far flame","detail":"Attacks from at least 4 metres deal 2 more damage.","kind":"far","value":2},
+      {"name":"Flash fire","detail":"Shorten the cast of Wildfire by 0.7 seconds.","kind":"cast","value":0.7}
+    ]},
+    "spring":{"slot":2,"nodes":[
+      {"name":"Clear stream","detail":"Shorten the cast of Springwell by 0.6 seconds.","kind":"cast","value":0.6},
+      {"name":"Rapid tides","detail":"Automatic attacks and healing run 20% faster.","kind":"tempo","value":0.2}
+    ]},
+    "ward":{"slot":3,"nodes":[
+      {"name":"Bedrock","detail":"Take 1 less damage per guarded hit.","kind":"block","value":1},
+      {"name":"Granite wall","detail":"Granite fist protects the company for an extra second.","kind":"brace","value":1}
+    ]},
+    "chain":{"slot":4,"nodes":[
+      {"name":"Long sight","detail":"Shots from at least 4 metres away deal 3 more damage.","kind":"far","value":3},
+      {"name":"Snare hunter","detail":"Deal 6 more damage to stunned, rooted or casting enemies.","kind":"control","value":6}
+    ]},
+    "barrier":{"slot":5,"nodes":[
+      {"name":"Still water","detail":"Take 2 less damage from heavy blows.","kind":"heavy","value":2},
+      {"name":"Prism","detail":"Extend Glass veil protection by 1.4 seconds.","kind":"veil","value":1.4}
+    ]},
+    "frost":{"slot":6,"melee":true,"nodes":[
+      {"name":"Ice edge","detail":"Deal 3 more damage when within 4 metres.","kind":"close","value":3},
+      {"name":"Deep winter","detail":"Freeze enemies for an extra second with Cold snap.","kind":"freeze","value":1}
+    ]},
+    "bloom":{"slot":7,"nodes":[
+      {"name":"Briar reach","detail":"Deal 3 more damage from at least 4 metres away.","kind":"far","value":3},
+      {"name":"Thorn storm","detail":"Briar bloom deals 8 more damage to each nearby enemy.","kind":"bloom","value":8}
+    ]},
+    "leech":{"slot":8,"nodes":[
+      {"name":"Twilight","detail":"Deal 5 more damage to stunned, rooted or casting enemies.","kind":"control","value":5},
+      {"name":"Night feast","detail":"Eclipse restores 6 additional health on hit.","kind":"siphon","value":6}
+    ]}
+  }
+}

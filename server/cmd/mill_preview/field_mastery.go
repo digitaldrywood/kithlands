@@ -7,20 +7,25 @@ import (
 )
 
 type masteryTrack struct {
-	XP   int
-	Path string
+	Trained  bool
+	Training int
+	Builds   [9]uint8
+	XP       int
+	Path     string
 }
 type masteryRules struct {
+	Trees       talentBook
 	Thresholds  []int
 	Professions map[string]string
 }
 type masteryView struct {
-	Mastery    string `json:"mastery"`
-	Rank       int    `json:"mastery_rank"`
-	XP         int    `json:"mastery_xp"`
-	Next       int    `json:"mastery_next"`
-	Profession string `json:"profession"`
-	Bonus      string `json:"bonus"`
+	Talents    *talentView `json:"talents,omitempty"`
+	Mastery    string      `json:"mastery"`
+	Rank       int         `json:"mastery_rank"`
+	XP         int         `json:"mastery_xp"`
+	Next       int         `json:"mastery_next"`
+	Profession string      `json:"profession"`
+	Bonus      string      `json:"bonus"`
 }
 
 func (f *fieldSession) checkMastery() error {
@@ -61,6 +66,7 @@ func (f *fieldSession) migrateMastery() {
 func (f *fieldSession) gainMastery(id string, n int) {
 	t := f.Masteries[id]
 	steps := f.rules.Mastery.Thresholds
+	t.Trained = true
 	t.XP = min(steps[len(steps)-1], t.XP+n)
 	f.Masteries[id] = t
 }
@@ -94,11 +100,16 @@ func (f *fieldSession) masteryView(id string) masteryView {
 			}
 		}
 	}
+	if slices.Contains(f.Lineup[:f.Progress.Size], id) {
+		v.Talents = f.talentFrame(id)
+	}
 	return v
 }
 func (f *fieldSession) chooseMastery(action string) {
 	id, path, _ := strings.Cut(action, ":")
 	switch {
+	case strings.HasPrefix(path, "talent:"):
+		f.chooseTalent(id, strings.TrimPrefix(path, "talent:"))
 	case !f.canSwap():
 		f.Progress.Message = "Visit camp to choose a path."
 	case !f.unlocked(id) || f.masteryRank(id) < 1:

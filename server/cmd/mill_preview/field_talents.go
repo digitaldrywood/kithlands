@@ -1,0 +1,317 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/bits"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+)
+
+type talentNode struct {
+	Name   string  `json:"name"`
+	Detail string  `json:"detail"`
+	Kind   string  `json:"kind"`
+	Value  float64 `json:"value"`
+}
+type talentClass struct {
+	Slot  int
+	Melee bool
+	Nodes []talentNode
+}
+type talentBook struct {
+	Steps   []int
+	Roles   map[string][]talentNode
+	Classes map[string]talentClass
+}
+type talentView struct {
+	XP        int            `json:"xp"`
+	Next      int            `json:"next"`
+	Available int            `json:"available"`
+	Spent     int            `json:"spent"`
+	Choices   []talentChoice `json:"choices"`
+	Reset     string         `json:"reset,omitempty"`
+}
+type talentChoice struct {
+	Name    string `json:"name"`
+	Detail  string `json:"detail"`
+	Learned bool   `json:"learned"`
+	Action  string `json:"action,omitempty"`
+	Reason  string `json:"reason,omitempty"`
+}
+
+func (f *fieldSession) initTalents(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "field_talents.json"))
+	if err != nil {
+		return err
+	}
+	b := &f.rules.Mastery.Trees
+	if err = json.Unmarshal(raw, b); err != nil {
+		return err
+	}
+	if len(b.Steps) < 2 || len(b.Steps) >= 6 {
+		return fmt.Errorf("invalid training curve")
+	}
+	last := 0
+	for _, n := range b.Steps {
+		if n <= last {
+			return fmt.Errorf("invalid training step %d", n)
+		}
+		last = n
+	}
+	var slots [9]bool
+	for _, h := range f.heroes {
+		c := b.Classes[h.Trait]
+		if c.Slot < 0 || c.Slot >= len(slots) || slots[c.Slot] || len(c.Nodes) != 2 || len(b.Roles[h.Role]) != 4 {
+			return fmt.Errorf("invalid talent tree %s", h.Title)
+		}
+		slots[c.Slot] = true
+		for _, n := range b.tree(h) {
+			if n.Value <= 0 || n.Name == "" || n.Detail == "" {
+				return fmt.Errorf("invalid talent %s", n.Name)
+			}
+			switch n.Kind {
+			case "guard", "stun", "tempo", "cost", "cooldown", "veil", "freeze", "brace", "siphon", "wound", "rescue", "restore", "heavy", "block", "far", "close", "ambush", "bloom", "slash", "spark", "rush", "control", "cast", "shielded", "threat":
+			default:
+				return fmt.Errorf("unknown talent effect %s", n.Kind)
+			}
+		}
+	}
+	return nil
+}
+func (b talentBook) tree(h fieldHero) [6]talentNode {
+	var nodes [6]talentNode
+	copy(nodes[:4], b.Roles[h.Role])
+	copy(nodes[4:], b.Classes[h.Trait].Nodes)
+	return nodes
+}
+func (b talentBook) points(xp int) int {
+	for i, n := range b.Steps {
+		if xp < n {
+			return i
+		}
+	}
+	return len(b.Steps)
+}
+func (f *fieldSession) trainHero(id string, n int) {
+	t := f.Masteries[id]
+	t.Training += n
+	t.Trained = true
+	f.Masteries[id] = t
+}
+
+// Saves retain each build by explicit career slot, independent of roster order.
+// The first four nodes teach the role and the last pair teach the class.
+func (f *fieldSession) checkTraining(s *expedition) error {
+	b := f.rules.Mastery.Trees
+	for id, t := range s.Masteries {
+		h := f.hero(id)
+		// Before talent books, mastery was the only per-hero record.
+		// Credit that portion without granting bench heroes the whole campaign.
+		if !t.Trained {
+			t.Training = max(t.Training, min(t.XP, s.Progress.XP))
+			t.Trained = true
+			s.Masteries[id] = t
+		}
+		if h.ID == "" || t.Training < 0 || t.Training > s.Progress.XP {
+			return fmt.Errorf("invalid training for %s", id)
+		}
+		for slot, mask := range t.Builds {
+			if mask == 0 {
+				continue
+			}
+			allowed := slices.ContainsFunc(h.Paths, func(path string) bool { return b.Classes[path].Slot == slot })
+			if !allowed || mask >= 64 || (mask&0x2a)>>1 & ^mask != 0 || bits.OnesCount8(mask) > b.points(t.Training) {
+				return fmt.Errorf("invalid talent build for %s", id)
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) talentFrame(id string) *talentView {
+	b := f.rules.Mastery.Trees
+	h := f.hero(id)
+	t := f.Masteries[id]
+	mask := t.Builds[b.Classes[h.Trait].Slot]
+	points := b.points(t.Training)
+	v := &talentView{XP: t.Training, Spent: bits.OnesCount8(mask)}
+	v.Available = points - v.Spent
+	if points < len(b.Steps) {
+		v.Next = b.Steps[points]
+	}
+	base := "mastery:" + id + ":talent:" + h.Trait + ":" + strconv.Itoa(int(mask)) + ":"
+	ready := f.unlocked(id) && f.canSwap()
+	if ready && mask != 0 {
+		v.Reset = base + "reset"
+	}
+	for i, n := range b.tree(h) {
+		c := talentChoice{Name: n.Name, Detail: n.Detail, Learned: mask&(1<<i) != 0}
+		switch {
+		case c.Learned:
+			c.Reason = "Learned"
+		case i%2 == 1 && mask&(1<<(i-1)) == 0:
+			c.Reason = "Requires " + v.Choices[i-1].Name
+		case !ready:
+			c.Reason = "Visit camp to train."
+		case v.Available <= 0:
+			c.Reason = "No points available."
+		default:
+			c.Action = base + strconv.Itoa(i)
+		}
+		v.Choices = append(v.Choices, c)
+	}
+	return v
+}
+
+func (f *fieldSession) chooseTalent(id, action string) {
+	f.Progress.Message = "Review your hero’s talents at camp."
+	if !slices.Contains(f.Lineup[:f.Progress.Size], id) || !f.canSwap() || !f.unlocked(id) {
+		return
+	}
+	v := f.talentFrame(id)
+	h := f.hero(id)
+	slot := f.rules.Mastery.Trees.Classes[h.Trait].Slot
+	t := f.Masteries[id]
+	key := "mastery:" + id + ":talent:" + action
+	if key == v.Reset {
+		t.Builds[slot] = 0
+		f.Progress.Message = h.Name + " • Talent points refunded"
+	} else {
+		i := slices.IndexFunc(v.Choices, func(c talentChoice) bool { return c.Action == key })
+		if i < 0 {
+			return
+		}
+		t.Builds[slot] |= 1 << i
+		f.Progress.Message = h.Name + " learned " + v.Choices[i].Name
+	}
+	f.Masteries[id] = t
+	f.dirty = true
+}
+
+func (f *fieldSession) meleeDPS(i int) bool {
+	return f.rules.Mastery.Trees.Classes[f.hero(f.Lineup[i]).Trait].Melee
+}
+func (f *fieldSession) talent(i int, kind string) float64 {
+	if i < 0 || i >= f.Progress.Size {
+		return 0
+	}
+	id := f.Lineup[i]
+	t := f.Masteries[id]
+	if t.Training == 0 {
+		return 0
+	}
+	h := f.hero(id)
+	b := f.rules.Mastery.Trees
+	mask := t.Builds[b.Classes[h.Trait].Slot]
+	if mask == 0 {
+		return 0
+	}
+	var total float64
+	for j, n := range b.tree(h) {
+		if mask&(1<<j) != 0 && n.Kind == kind {
+			total += n.Value
+		}
+	}
+	return total
+}
+
+func (f *fieldSession) trainedSkill(s fieldSkill) fieldSkill {
+	i := s.Owner
+	if s.ID == "guard" {
+		s.Description = fmt.Sprintf("Hold nearby foes’ attention and block 75%% of damage for %.0fs. Protect everyone at level 4 with three heroes.", 4+f.talent(i, "guard"))
+	}
+	if s.ID == "spark" && f.meleeDPS(i) {
+		s.Range = 2.55
+		if s.Basic {
+			s.Name = "Frost cut"
+			s.Description = "Strike one enemy in melee reach."
+		}
+	}
+	switch s.ID {
+	case "mend", "slash", "spark":
+		s.Cooldown = max(.8, s.Cooldown-f.talent(i, "cooldown"))
+		s.Cost = max(1, s.Cost-int(f.talent(i, "cost")))
+		s.Duration = max(0, s.Duration-f.talent(i, "cast"))
+	}
+	return s
+}
+func (f *fieldSession) attackImpact(e *foeState, i, amount int, kind string) int {
+	add := f.talent(i, kind)
+	if e.HP*3 <= e.MaxHP {
+		add += f.talent(i, "wound")
+	}
+	if e.HP == e.MaxHP {
+		add += f.talent(i, "ambush")
+	}
+	if e.Remaining > 0 || e.Stun > 0 || e.Bind > 0 {
+		add += f.talent(i, "control")
+	}
+	if f.guarded(i) {
+		add += f.talent(i, "shielded")
+	}
+	if f.Members[i].dist(e.point) >= 4 {
+		add += f.talent(i, "far")
+	} else {
+		add += f.talent(i, "close")
+	}
+	amount += int(add)
+	threat := float64(amount) * (1 - f.talent(i, "threat"))
+	if i == f.roleIndex(tank) {
+		threat *= 1.8
+	}
+	e.Threat[i] += threat
+	return amount
+}
+func (f *fieldSession) healingImpact(i, target, amount int) int {
+	amount += int(f.talent(i, "restore"))
+	if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
+		amount += int(f.talent(i, "rescue"))
+	}
+	return amount
+}
+func (f *fieldSession) mitigate(victim, amount int, heavy bool) int {
+	if heavy {
+		amount -= int(f.talent(victim, "heavy"))
+	}
+	if f.guarded(victim) {
+		amount -= int(f.talent(victim, "block"))
+	}
+	return max(1, amount)
+}
+func (f *fieldSession) challenge() {
+	i := f.roleIndex(tank)
+	if i < 0 {
+		return
+	}
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		if e.Chasing && e.dist(f.Members[i]) <= 8 {
+			e.Threat[i] = slices.Max(e.Threat[:]) + 30
+		}
+	}
+}
+func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
+	victim := f.Leader
+	best := -1.0
+	for i := range f.Progress.Size {
+		e.Threat[i] *= max(0, 1-dt*.16)
+		if f.Progress.HP[i] <= 0 || f.Members[i].dist(f.anchor()) > 4 {
+			continue
+		}
+		score := e.Threat[i]
+		if i == f.roleIndex(tank) {
+			score += 22
+			if f.Shield > 0 {
+				score += 1000
+			}
+		}
+		if score > best {
+			best = score
+			victim = i
+		}
+	}
+	return victim
+}

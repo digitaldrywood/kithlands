@@ -103,7 +103,10 @@ func (f *fieldSession) initRoster(dir string) error {
 		}
 		unique[h.ID] = true
 	}
-	return f.initClasses()
+	if err := f.initClasses(); err != nil {
+		return err
+	}
+	return f.initTalents(dir)
 }
 func (f *fieldSession) hero(id string) fieldHero {
 	for _, h := range f.heroes {
@@ -255,6 +258,7 @@ func (f *fieldSession) swap(id string) {
 	f.dirty = true
 }
 func (f *fieldSession) resetActions() {
+	f.posts = nil
 	f.Casting = fieldCast{}
 	f.CastID = ""
 	f.CastTarget = ""
@@ -429,7 +433,7 @@ func (f *fieldSession) castMend(level int) {
 	switch trait {
 	case "barrier":
 		amount = 9 + level
-		f.Shield = max(f.Shield, 2.8)
+		f.Shield = max(f.Shield, 2.8+f.talent(i, "veil"))
 	case "bloom":
 		amount = 11 + level
 		for j := range f.Foes {
@@ -463,7 +467,7 @@ func (f *fieldSession) castSpark(target *foeState, level int) {
 			}
 		}
 	case "frost":
-		target.Stun = 1.8
+		target.Stun = 1.8 + f.talent(i, "freeze")
 		target.endWindup()
 		f.hit(target, i, 17+3*level, "spark")
 	default:
@@ -480,12 +484,12 @@ func (f *fieldSession) castSlash(target *foeState) {
 	}
 	switch f.hero(f.Lineup[tank]).Trait {
 	case "ward":
-		f.Shield = max(f.Shield, 1.6)
+		f.Shield = max(f.Shield, 1.6+f.talent(tank, "brace"))
 		f.hit(target, tank, 8+f.power(), "slash")
 	case "leech":
 		amount := target.HP
 		f.hit(target, tank, 10+f.power(), "slash")
-		f.heal(tank, tank, (amount-target.HP)/3)
+		f.heal(tank, tank, (amount-target.HP)/3+int(f.talent(tank, "siphon")))
 	default:
 		for j := range f.Foes {
 			e := &f.Foes[j]
@@ -521,6 +525,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if err := f.checkTraining(s); err != nil {
+		return err
+	}
 	if s.Gold < 0 || s.Elapsed < 0 || s.Serial < 0 || s.Progress.Wins < 0 || s.Progress.Battles < s.Progress.Wins || s.Progress.EnemyHP != 0 ||
 		!f.validLineup(s.Lineup, s.Leader, s.Progress.HP) {
 		return errors.New("invalid expedition progress")

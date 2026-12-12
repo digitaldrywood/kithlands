@@ -102,3 +102,23 @@ static func subtitle(e: Dictionary, level: int, category: int) -> String:
 	if category == 1:
 		return status(e)
 	return "%s    ·    %s    ·    Lv %d" % [e.role, e.get("class_name", ""), level]
+
+
+static func mastery(e: Dictionary, rank: int, lines: PackedStringArray) -> void:
+	var progress := "Rank %d    ·    %d" % [rank, e.get("mastery_xp", 0)]
+	if e.get("mastery_next", 0) > 0:
+		progress += " / %d" % e.mastery_next
+	progress += " XP"
+	lines.append("[color=#f3ce87]" + progress + "[/color]")
+	if e.get("mastery", ""):
+		lines.append("[color=#8de0b2]%s    %s[/color]" % [str(e.mastery).capitalize(), e.bonus])
+	var trade: String = e.get("profession", "")
+	lines.append("Earn mastery in the active party through adventures and " + trade + ".")
+	lines.append("[color=#f3ce87]Valor[/color]    Gain power and armor each rank.")
+	lines.append(
+		(
+			"[color=#f3ce87]Guild[/color]    Earn extra "
+			+ trade
+			+ " XP and improve results from rank 2."
+		)
+	)

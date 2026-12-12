@@ -1,6 +1,7 @@
 {"stories":[
   {
     "id": "alden",
+    "hall": {"name": "The Ropewalk", "offset": 1.5, "x": 0, "z": -1},
     "name": "The First Watch",
     "intro": "Elin tied the watch cord around my wrist and handed me the mill key. Before I could thank her, something shrieked in the rafters.",
     "steps": [["npc", "Ask Elin about the wheel", "The millrace is dry. Clear the jam and listen for the bell."], ["bat", "Drive the bat from the sluice", "The rope is frayed. That was no accident."], ["ore", "Reset the millstone", "The spindle turns again. Downstream, black water pours from the floodgate."], ["slime", "Clear the blocked floodgate", "There’s a brass key beneath the silt."], ["altar", "Open the watchtower", "From here I can see the whole valley. This will be my watch."]],
@@ -13,6 +14,7 @@
   },
   {
     "id": "rook",
+    "hall": {"name": "Coal Shrine", "x": 0, "z": -1},
     "name": "Ashfall Orchard",
     "intro": "The robbers left us a row of black trees. Three coals still glow in the roots. If I can carry a spark to the mother tree, we may see another harvest.",
     "steps": [["treasure", "Find the ember jar", "A cracked clay vessel, still warm. One coal glows inside."], ["slime", "Burn away the ash jelly", "The second coal rolls free. Something moved in the canopy."], ["flower", "Gather a coal from the last bloom", "Three embers. Now I need the orchard brazier."], ["goblin", "Stop the orchard thief", "He drops the copper bellows and flees."], ["altar", "Rekindle the mother tree", "The first green leaf unfolds before the last flame dies."]],
@@ -25,6 +27,7 @@
   },
   {
     "id": "mira",
+    "hall": {"name": "Hall of Rain", "x": -1, "z": 0},
     "name": "Briarwell Garden",
     "intro": "Every night the fountain whispers a new name. Every morning another bed of flowers lies dead. Tonight it whispered mine.",
     "steps": [["flower", "Collect the speckled petals", "The mould smells like still water. Find its source."], ["bat", "Disperse the well bats", "A nest of dry roots chokes the well."], ["altar", "Prime the spring pump", "Water rises. The blight crawls out instead of washing away."], ["slime", "Cleanse the living blight", "The garden has gone quiet. The petals are opening."], ["npc", "Bring clean water to the gardener", "She calls me Springkeeper. The fountain never spoke again."]],
@@ -37,6 +40,7 @@
   },
   {
     "id": "brin",
+    "hall": {"name": "The Stonecutters’ Lodge", "x": 0, "z": -1},
     "name": "Splitstone Pass",
     "intro": "The last cart is still below. The foreman counted us twice and forgot the three children who bring the shift its lunch.",
     "steps": [["ore", "Knock on the rock face", "Three knocks in reply. They are alive."], ["goblin", "Break through the raiders", "A torn lunch bag lies beside a loose support."], ["treasure", "Recover the lifting chain", "The lift creaks. Something is circling the trapped children."], ["wolf", "Defend the rescue lift", "Little hands grip the rails as the cage climbs."], ["npc", "Count the survivors", "This time we count everyone."]],
@@ -49,6 +53,7 @@
   },
   {
     "id": "kest",
+    "hall": {"name": "The High Roost", "x": -1, "z": 0},
     "name": "The High Pines",
     "intro": "Our kestrels return to the same nest every spring. This morning I found only a length of twine and boot prints.",
     "steps": [["flower", "Read the marks in the bracken", "A small boot. A heavy basket. A trail of feathers."], ["wolf", "Draw the wolf off the trail", "No shells in its den. The clutch is still intact."], ["treasure", "Recover the padded basket", "The eggs tremble in my hands. I can hear a tiny tapping."], ["goblin", "Intercept the returning poacher", "The nest is safe for another year."], ["altar", "Set the clutch in the eyrie", "A beak splits the first shell. From the pines comes an answering cry."]],
@@ -61,6 +66,7 @@
   },
   {
     "id": "fenn",
+    "hall": {"name": "The Pearl Crucible", "x": -1, "z": 0},
     "name": "Glasshouse Hollow",
     "intro": "I know what’s in the fever draught. I made it. What I don’t know is how someone switched the labels.",
     "steps": [["treasure", "Sort the discarded vials", "A blue stain on the cork. We will need a mineral binder."], ["slime", "Dissolve the runaway culture", "The glass stops rattling. Now to fetch that binder."], ["ore", "Scrape chalk for the antidote", "It turns violet in the vial. A good sign."], ["bat", "Protect the boiling mixture", "The colour clears. The potion is ready."], ["npc", "Treat the apprentice", "The fever breaks. From now on, we etch the labels into the glass."]],
@@ -73,6 +79,7 @@
   },
   {
     "id": "vara",
+    "hall": {"name": "Winter Archive", "x": 0, "z": -1},
     "name": "The Veiled Court",
     "intro": "My old crew trades in stolen relics. Their newest prize is my sister’s name, bound in a lock of ice.",
     "steps": [["npc", "Find the court informant", "The ledger is hidden beneath the broken clock."], ["goblin", "Disarm the lookout", "A shard of blue ice warms in my palm."], ["treasure", "Steal back the ledger", "Every name here once belonged to someone."], ["wolf", "Escape the watch hound", "The ink is running. The names are waking up."], ["altar", "Thaw the names", "I came for one and freed a hundred."]],
@@ -85,6 +92,7 @@
   },
   {
     "id": "oren",
+    "hall": {"name": "House of Reeds", "x": 0, "z": -1},
     "name": "Moonfen Crossing",
     "intro": "The frogs stopped singing at moonrise. Across the water a pale light is moving against the current.",
     "steps": [["altar", "Listen at the reed shrine", "The light is a seed looking for a place to land."], ["bat", "Keep the seed out of the swarm", "The light settles in my sleeve."], ["flower", "Weave a floating nest", "We need quiet water and a sheltered bank."], ["slime", "Purify the stagnant pool", "The seed grows roots before I can set it down."], ["flower", "Plant the moon reed", "One frog sings. Then every voice in the marsh joins in."]],
@@ -97,6 +105,7 @@
   },
   {
     "id": "sol",
+    "hall": {"name": "The Bell Chamber", "x": 1, "z": 0},
     "name": "The Drowned Cloister",
     "intro": "At dusk we swore to guard a flame that could never go out. The night the river rose I was the first to run.",
     "steps": [["altar", "Read the broken oath", "Only the last words remain. Until the light returns."], ["wolf", "Pass the cloister guardian", "The old guardian yields to the seal on my sleeve."], ["ore", "Lift the fallen lintel", "Under the stones a thin thread of smoke still rises."], ["goblin", "Drive back the scavenger", "The oil is gone. My own strength will have to feed the flame."], ["altar", "Renew the vow at sunset", "It burns again. I will carry it beyond these walls."]],
