@@ -2,7 +2,16 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
 
-varying vec3 point;
+// Swim up over the party. Compute a shared offset for the entire animal
+// so crossing the sight line never punches holes in the fins.
+float rise(vec3 center, vec4 subject, vec3 eye) {
+	if (subject.w <= 0.) return 0.;
+	vec3 to_eye = eye - subject.xyz;
+	float t = clamp((center.y - subject.y) / max(to_eye.y, .1), .0, .88);
+	vec2 gap = center.xz - (subject.xz + to_eye.xz * t);
+	return 1. - smoothstep(.35, 3.15, length(gap) / subject.w);
+}
+
 varying vec3 pigment;
 varying vec2 flank;
 varying float variety;
@@ -26,15 +35,18 @@ void vertex() {
 	mat2 bank = mat2(vec2(cos(tilt),sin(tilt)),vec2(-sin(tilt),cos(tilt)));
 	VERTEX.yz = bank*VERTEX.yz;
 	NORMAL.yz = bank*NORMAL.yz;
-	VERTEX.xz = turn*VERTEX.xz + vec2(wide*cos(phase),deep*sin(phase))/size;
+	vec2 swim = vec2(wide*cos(phase),deep*sin(phase));
+	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, 0., swim.y);
+	float lift = max(rise(center, field_lead, CAMERA_POSITION_WORLD), rise(center, field_second, CAMERA_POSITION_WORLD));
+	lift = max(lift, max(rise(center, field_third, CAMERA_POSITION_WORLD), rise(center, field_mark, CAMERA_POSITION_WORLD)));
+	VERTEX.xz = turn*VERTEX.xz + swim/size;
+	VERTEX.y += lift * (1.45 + .47*INSTANCE_CUSTOM.g) / size;
 	VERTEX.y += (.29*cos(phase*2.+INSTANCE_CUSTOM.g*1.1) + .16*sin(seed+phase))/size;
 	NORMAL.xz = turn*NORMAL.xz;
-	point = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	pigment = COLOR.rgb;
 }
 
 void fragment() {
-	if(cuts_view(point,CAMERA_POSITION_WORLD,FRAGCOORD.xy,PROJECTION_MATRIX)) discard;
 	if(dot(NORMAL,VIEW)<0.) NORMAL = -NORMAL;
 	vec3 ink = pigment;
 	float glow = 0.;

@@ -369,6 +369,13 @@ void fragment(){
 	// glTF and the procedural floor both supply linear vertex colours.
 	// Keep shadow detail on the compatibility renderer's sRGB lighting path.
 	if(OUTPUT_IS_SRGB){
-		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),.31);
+		float lift = habitat == 5 ? .57 : .31;
+		ALBEDO=mix(ALBEDO,sqrt(clamp(ALBEDO,vec3(0.),vec3(1.))),lift);
+		// Preserve the thin caustic ridges and cooling cracks in the
+		// compatibility path. Only the two ground materials author these masks.
+		if (habitat == 2 || habitat == 5) {
+			vec3 soft = sqrt(max(EMISSION,vec3(0.)));
+			EMISSION = mix(EMISSION, soft, habitat == 5 ? .48 : .42);
+		}
 	}
 }

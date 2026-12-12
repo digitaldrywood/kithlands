@@ -99,7 +99,7 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 			mm.set_instance_custom_data(
 				i, Color(phase, float(i) / mm.instance_count, rng.randf(), rng.randf())
 			)
-		mm.custom_aabb = AABB(Vector3(-5.6, -1.84, -4.), Vector3(11.2, 3.68, 8.))
+		mm.custom_aabb = AABB(Vector3(-5.6, -1.84, -4.), Vector3(11.2, 5.68, 8.))
 		school.multimesh = mm
 		school.material_override = fish
 		school.position = anchor + Vector3(.28, 2.54, -.93)
