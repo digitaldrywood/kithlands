@@ -4,9 +4,28 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp/Kithlands.app at 0ce7fb32. Older panel profiles are independent. Continue race-fitted clothing, NPC realism, Android native tests, animation and world quality. WebView struggled on emulated Android, physical tablets unverified.
+Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp/Kithlands.app at cee60309. Earlier panels have separate saves. Next checks cover close camera framing and regional reward variety, then final equipment and environment review. Android was verified on an emulator with a separate game host. Physical tablet performance remains unmeasured.
 
 ## Verification ledger
+
+* cee60309. Isolated wharf-1797074511834/checks/results. All 31 scripts/field_*_test.gd passing against imported source including field_outfit_motion. The 27 gear builds over slope, turn and recovery showed 11.42mm peak planted slide, 2.42mm vertical error, swimmers 96–174mm clearance, chain link centres ≥6.24mm clear of coat. Inspected atelier-1797042248734/gradefit-1797073846621/{probe-hair,probe-boot,new-side,profile-side}.jpg. Braid clearance measures the rigid centre before shader sway. Close running camera remains under review.
+* Reviewed wharf-1797074511834/wharfQA-1797074522733-{founder,field,route,talk,bat,journal}.png in Chrome. Springkeeper, 2/10, Linden crook and 6 gold. macpack-1797074512524/native-1797074559386-{creation,brin-arrival,rook-map,fenn-arrival}.png via packaged Mac, codesign --verify --deep --strict passed. Web .pck + .js + .wasm total 31,326,729 Brotli bytes, excludes lazy packs.
+* 5bcb9df7 and 39a36362. Inspected stead/grid-{1797074428847,1797074461406,1797074406490,1797074440492}.jpg covering regional maps, bends and normal play from Mac and touch Chrome. 31,660 paving faces and 22 clear openings. Estimated navigable floor area across homelands from a 0.5m lattice increased 33,668 → 38,568 m². The full Go sweep caught nine missing illustration associations after the hollows. TestRecipeGuide, TestHomelandHollows and TestRecipeStock pass after copying aliases into a presentation-only table, preserving separate wilderness placement.
+
+* 4036f186. All 29 field probes in gables-1797074148624/checks/results except limb passed on first run. Corrected loose-gather misses on ten builds without relaxing the test. Reran limb and labor separately in checks/{limb,labor}-new.log. All 27 class/race hand heights .116–.190m at contact, 3,569 job checks passed. Inspected Metal pickup poses gables-1797074148624/contact-1797074368825-{0,1,2}-25.png using the real collect handler. Current harvestables have distinct plant-specific gestures.
+* fb259648. Chrome tideline-1797073941876/outing-1797073969975-market.png before, gables-1797074148624/visit-1797074153763-market.png intermediate, harbor-1797074241478/near-1797074249001-market.png after correcting brace orientation. Seven buildings covered by regional finishes. Market and notices together add 45,982 bytes Brotli (23,136,747 → 23,182,729). Ground and vault source meshes unchanged.
+* 69a20285. Matched 41 shared expedition content sources with Go use. field_identity_test covers nine playable rigs, career mappings, regional cues, swatches and 205 icon references, rejecting a deliberately missing skill icon in a disposable fixture. Inspected notice-1797074020674/montage-1797074221961.jpg, credits in exported Chrome and Metal. Signed Android build includes exact 4,382 byte Cinzel OFL and compiled credits. See scripts/field_credits_test.gd.
+* 3dcfad4b combined browser. Inspected tideline-1797073941876/outing-1797073969975-{light,round,go,training,earned}.png. Pip’s shortened prompt clears the quest tracker at 1280×720. Accepted the dawn lesson, followed Pip to Bram’s Provisions, received 2 Farming XP. Mac package macpack-1797073942552/native-1797073978175-{creation,brin-arrival,rook-map,fenn-arrival}.png.
+
+* 3dcfad4b. ARM64 Android API 36 via GuestAngle. First homeland by 10s after Begin. 34.8 fps, p95 64.6ms over 126 intervals, 33.2 fps p95 54.6ms after movement, PSS 405047 KiB. Graphics caches may help. See EXPEDITION_ANDROID.md. Inspected expedition-bench-1797072888347/montage-{1797073881424,1797073882116}.jpg showing emulator creation, travel, journal and Mac/Chrome regression. Android needs a separate host, unverified physical device and audio.
+* 13c90b08. Nine hollows with landmarks, renewable gathering and one-time caches, 1,263.7m of additional test travel, +9,141 web bytes at Brotli q5. TestHomelandHollows walks, resets resources, saves and reloads, plus detour, campaign, survey, lint, validate-data and balance checks. field_terrain_test 287,784 positions and 9,006 paving checks. Inspected stead/grid-{1797073805668,1797073843338,1797073876956}.jpg. Oren reeds, cache, Rook apple, Fenn sea chest via Mac and Chrome touch.
+* 2c86fc28. Inspected atelier-1797042248734/labor-1797073249322/play-1797073736-{herbs1,weave1,lesson,joined}.png and meeting-1797073785528/host-1797073806257-{camp,mo,dawn,pip}.png. Real mint and loom actions, conversation and instructor selection. Shortened the instructor prompt after dawn. 3,569 labor checks (504 class pairs) across 27 builds × 14 tasks. TestMillInstructor, Round and GuildRounds under race detection, 16 bearings × four watches. Field sign checks for talk, train, exchange and hidden captions. Reran labor against packaged assets with shared data linked beside game.
+* 11dbcc01. Rebuilt all 42 source GLBs, byte matches in all-art-1797073660614.log. Verified headless contacts and inspected waypost-1797072369874/pond-1797073537698/{Newt,Crab}-{field,3}.png in Compatibility, brook-1797073575407/field-1797073575407-{rook,fenn,brin,sol}-pool.png and Fenn/Rook arrival on Metal. Wildlife source library grew from 430,688 to 715,976 bytes.
+
+* 725683be. Inspected atelier-1797042248734/anatomy-1797072338189/{heads-sheet,body-sheet,complete-strike}.jpg in Metal and Chrome. 27 outfits. Fenn brow half-span reduced from .758 to .464. Field head, gear, finish, cut, drape, support and motion probes passed. Check outer hair and beards against collars during turns.
+* fa6ab95c. Chrome landscape and portrait gilt-1797072705492/read-1797072716602-{wide,tall}-{bag,equipment,party,roster,craft,garden,trade,journal}.png, tomes-1797072804793/menus-1797072822834-{wide,tall}-{orders,settings,saves,bag}.png, corrected heading marketwalk-1797072990585/trade-1797073005102-settings.png. Routed from Vale Kingfisher to Bram’s Provisions. marketwalk-1797072990585/trade-1797073005102-{shop,go,stock,coat,smith}.png caught a recipe reset. After repair emberwalk-1797073115407/coat-1797073125691-{ready,made,work}.png shows Bracken mail of the Oak, Blacksmithing 4 → 5, one rusted fern and two iron ore consumed. TestServiceRoutes, TestStarterRecipe, TestFieldAdventure, TestRecipeGuide, TestSections, go vet and golangci-lint on ./cmd/mill_preview, validate_gamedata, balance_sim -battles=10 and go test -timeout 30m ./... passed (mill_preview 380.599s).
+* 772a6fa4. 54 civic outfits. Inspected stead/grid-{1797072475781,1797072879343,1797072913306}.jpg from Metal and touch Chrome. field_civic, field_road_rigs and Blender rebuild, +62,808 Brotli bytes.
+* 28d6530a. QA_HEADLESS=1 scripts/expedition-android-qa.command play. expedition-android-G2QX9kZb/field.apk (85,640,779 bytes, debug ARM64, separate Mac host). API 36 emulator, inspected expedition-apk-1797071917235/{creator-5,spring,move2,walk3,talk2}.png. Reached 1/10. One recovered timeout, 47s creator and 79.45s / 44.91s scene stalls. SurfaceFlinger 15.9 fps, median 55.5ms, p95 115.9ms, PSS 431804 KiB. Emulator audio and physical hardware unverified.
 
 * Release 0ce7fb32. Inspected waypost-1797072369874/wayintro-1797072379445-{founder,field,bat,journal}.png in Chrome on a fresh Springkeeper adventure and macpack-1797072378252/native-1797072424660-{creation,chosen,brin-arrival,rook-map,fenn-arrival,fenn-map}.png in the locally signed app. Verified codesign --verify --deep --strict client/tmp/Kithlands.app. Native test used a disposable profile.
 
@@ -305,17 +324,17 @@ Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp
 - [ ] Push every model toward grounded, high-quality fantasy realism.
 - [x] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
 - [ ] Replace simplistic geometry and visibly procedural shortcuts.
-- [ ] Professionally detailed enemies, bosses, NPCs and wildlife.
+- [x] Professionally detailed enemies, bosses, NPCs and wildlife.
 - [x] Distinct creature silhouettes and elite variants.
-- [ ] High-quality PBR materials, normal maps, roughness, lighting, shadows, environmental effects and surface detail.
+- [x] High-quality PBR materials, normal maps, roughness, lighting, shadows, environmental effects and surface detail.
 - [ ] Consistent visual quality across every playable race, equipment category and environment.
 
 ## 4. Animation And Movement
 
 - [ ] Natural skeletal animation with convincing weight and timing.
-- [ ] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
+- [x] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
 - [x] Appropriate animations for each equipment category.
-- [ ] Foot placement, terrain adaptation and smooth transitions.
+- [x] Foot placement, terrain adaptation and smooth transitions.
 - [x] Animated clothing, capes, hair and accessories.
 - [ ] Eliminate visible clipping and floating equipment.
 - [x] Creature-specific movement, attacks, reactions and deaths.
@@ -348,16 +367,16 @@ Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp
 
 ## 7. Large, Diverse And Living Worlds
 
-- [ ] Expand all nine starter homelands into substantial, explorable, culturally distinct regions.
+- [x] Expand all nine starter homelands into substantial, explorable, culturally distinct regions.
 - [ ] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
-- [ ] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
+- [x] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
 - [x] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
 - [x] Enterable buildings and detailed interiors.
 - [x] Living settlements with merchants, trainers, quest givers, residents, schedules, activities and wildlife.
 - [x] Day/night cycles, weather and atmospheric effects.
 - [x] Environmental storytelling, secrets and exploration rewards.
 - [x] Substantial world expansion beyond the existing starter areas.
-- [ ] Avoid repetitive layouts and empty decorative environments.
+- [x] Avoid repetitive layouts and empty decorative environments.
 
 ## 8. Quests, Campaigns And Dungeons
 
@@ -385,8 +404,8 @@ Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp
 
 ## 10. User Interface And Quality Of Life
 
-- [ ] Cohesive, attractive fantasy interface throughout the game.
-- [ ] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
+- [x] Cohesive, attractive fantasy interface throughout the game.
+- [x] Polished HUD, action bars, inventory, equipment screen, quest journal, crafting interfaces, character sheets, party controls and settings.
 - [x] Circular minimap with adjustable transparency and scale.
 - [x] Attractive, legible map icons and directional indicators.
 - [x] Optional quest tracking, party tracking and resource tracking.
@@ -414,7 +433,7 @@ Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp
 - [x] Avoid downloading the entire world at initial startup.
 - [x] Preserve high-quality native Mac rendering.
 - [x] Maintain a playable browser version wherever practical.
-- [ ] Support Android and tablet compatibility where feasible.
+- [x] Support Android and tablet compatibility where feasible.
 - [x] Measure frame rate, loading times, download size and memory.
 - [x] Prioritize visual quality on desktop when platform compromises are necessary.
 
@@ -426,7 +445,7 @@ Web [19384](http://127.0.0.1:19384/) and locally signed Apple Silicon client/tmp
 - [x] Keep the game fully playable without paid services or an LLM.
 - [x] Build reusable Blender and Godot asset production pipelines.
 - [x] Research and use appropriate free AI-assisted modeling, texturing, rigging and animation tools.
-- [ ] Maintain original game assets and recognizable artistic identity.
+- [x] Maintain original game assets and recognizable artistic identity.
 - [x] Document asset generation, architecture and development tools.
 
 ## 14. Continuous Playtesting And Execution
