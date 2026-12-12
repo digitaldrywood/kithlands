@@ -104,6 +104,13 @@ try {
   const mana = start.party[2].tactic.normal.mana;
   await page.keyboard.press("t");
   await shot("orders");
+  await click(300, 121);
+  await shot("leader-orders");
+  await page.touchscreen.tap(1040, 50);
+  await page.waitForTimeout(720);
+  await shot("cheer");
+  await page.keyboard.press("t");
+  await snapshot();
   await click(966, 120);
   await click(240, 55);
   await shot("before-edit");

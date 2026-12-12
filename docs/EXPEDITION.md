@@ -350,3 +350,7 @@ Look along the outer rim of the full map for two named trails. One holds a harve
 ### Isolated party controls test
 
 Run `FIELD_PORT=19586 bash scripts/expedition.command build` and then `node client/e2e/expedition-party.mjs 19586`. The test starts its own local server on a free port with a fresh level-six QA party. It edits the healer's reserve, changes party overrides, switches leaders in portrait, reloads and verifies the saved profiles. Screenshots and the disposable save stay under the printed client/tmp directory.
+
+### Greeting someone in town
+
+While standing still outside combat, press **T**, select the current leader and choose **Bow** or **Cheer**. **F6** and **F7** trigger the same gestures in the field. Living companions follow in sequence. Starting to move, gathering or entering combat interrupts the pose.

@@ -57,7 +57,7 @@ func _process(_dt: float) -> void:
 		curtain.hide()
 	trigger.visible = allowed and not curtain.visible and pending.is_empty()
 	if curtain.visible and allowed:
-		var key: String = selected + str(game.state.leader) + game.state.formation
+		var key: String = selected + str(game.state.leader) + game.state.formation + str(game.state.combat)
 		for member in game.state.party:
 			key += (
 				member.hero_id
@@ -302,6 +302,11 @@ func refresh() -> void:
 			profiles.edit.bind(self, m, "boss"),
 			false
 		)
+	if index == int(game.state.leader) and not game.state.combat:
+		var y := 460 if party.size() == 1 else 3
+		var w := 118 if tall else 160
+		_button("Bow", Rect2(0, y, w, 46), _greet.bind(false))
+		_button("Cheer", Rect2(width - w, y, w, 46), _greet.bind(true))
 	if party.size() == 1:
 		_label(
 			"Homeland stories are solo journeys.\nUse the roster to recruit a hero or return to camp.",
@@ -385,7 +390,22 @@ func position_member(mouse: Vector2) -> void:
 	cancel()
 
 
+func _greet(celebrate: bool) -> void:
+	if curtain.visible:
+		toggle()
+	if game.state.combat:
+		return
+	for i in game.state.party.size():
+		var member: Dictionary = game.state.party[i]
+		var actor = game.actors.get(member.id)
+		if actor and actor.bones and member.hp > 0:
+			actor.bones.greet(celebrate, .13 * i)
+
+
 func handle_key(event: InputEventKey) -> bool:
+	if event.keycode in [KEY_F6, KEY_F7] and trigger.visible:
+		_greet(event.keycode == KEY_F7)
+		return true
 	if event.keycode == KEY_T and (trigger.visible or curtain.visible):
 		toggle()
 		return true

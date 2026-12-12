@@ -31,6 +31,9 @@ var charge := 0.
 var fallen := 0.
 var swing_clock := 0.
 var flourish := 0.
+var _greeting := 0.
+var _cheer := false
+var salute_pitch := 0.
 var volley: RefCounted
 var _guard := 0.
 var _scan := 0.
@@ -721,6 +724,11 @@ func _step_action(magic: bool) -> void:
 		)
 
 
+func greet(celebrate: bool, delay: float) -> void:
+	_cheer = celebrate
+	_greeting = 1.85 + delay
+
+
 func animate(
 	dt: float, motion: float, hit: float, gathering: bool, magic: bool, carrying: bool
 ) -> void:
@@ -738,6 +746,17 @@ func animate(
 	_guard = lerpf(_guard, float(engaged), 1. - exp(-dt * (9. if engaged else 3.6)))
 	var alert := _guard * rest * (1. - fallen) * (1. - charge)
 	var relaxed := (1. - _guard) * rest * (1. - fallen) * (1. - charge)
+	# Idle gestures yield to movement, work, combat and injury.
+	if engaged or gathering or fallen > 0. or motion > .18 or hit > 0. or _hurt > 0.:
+		_greeting = minf(_greeting, .22)
+	_greeting = maxf(0., _greeting - dt)
+	var elapsed := 1.85 - _greeting
+	var greet_weight := (
+		smoothstep(.0, .5, elapsed) * smoothstep(.0, .57, _greeting) * relaxed
+	)
+	var lift := greet_weight if _cheer else 0.
+	var bow := 0. if _cheer else greet_weight
+	salute_pitch = lift * 1.9
 	var mass: float = _style.mass
 	# Transfer weight onto one leg for several breaths. The pelvis leads
 	# the shoulders, with a shorter trip under a heavy load.
@@ -774,6 +793,8 @@ func animate(
 	var wind := charge * (1. - attack) * (1. - _work)
 	posture += Vector3(-.11, .28, .1) * coil + Vector3(.063, -.24, -.06) * through
 	posture += support.spine
+	posture.x += .41 * bow - .092 * lift
+	posture.y += .14 * lift
 	posture += Vector3(-.094, -.16 * _style.arc, -.031) * wind
 	var flinch := sin(_hurt * PI * 0.77)
 	_express(dt, attack, flinch, magic, breath)
@@ -871,6 +892,7 @@ func animate(
 			(
 				-lean * 0.53
 				+ support.nod
+				+ bow * .36 - lift * .17
 				+ job.look * _work
 				+ breath * 0.019
 				+ .13 * flinch
@@ -966,6 +988,14 @@ func animate(
 			rotation += .37 * attack + .15 * sweep
 			spread += .098 * sweep
 			elbow -= .16 * maxf(0., sweep)
+		if lead and lift > 0.:
+			var pump := sin(clampf((elapsed - .52) / .6, 0., 1.) * PI)
+			arm = lerpf(arm, -1.96 + .44 * pump, lift)
+			elbow = lerpf(elbow, -.48 - .3 * pump, lift)
+			spread = lerpf(spread, .42, lift)
+		elif bow > 0.:
+			arm += bow * .28
+			spread += bow * .12
 		var job_arm := job.lead if lead else job.free
 		arm = lerpf(arm, job_arm.x, _work)
 		elbow = lerpf(elbow, job_arm.y, _work)

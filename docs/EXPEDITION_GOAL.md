@@ -243,7 +243,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Crafting
 - [ ] Interacting with objects
 - [ ] Equipment inspection
-- [ ] Celebration and emotes
+- [x] Celebration and emotes
 
 Address sliding feet, clipping, stiffness, floating equipment,
 unconvincing transitions and incorrect attachment positions.

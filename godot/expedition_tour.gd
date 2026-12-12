@@ -384,6 +384,20 @@ func adventure() -> void:
 		if game.curtain.visible:
 			await key(KEY_SPACE)
 		game.bag.handle_escape()
+		if id == "salute":
+			await key(KEY_T)
+			await pause(.25)
+			await shot("orders-gestures")
+			await key(KEY_T)
+			game.lens = .42
+			game._turn_view(-2.35, 0.)
+			await pause(.8)
+			for code in [KEY_F6, KEY_F7]:
+				await key(code)
+				await pause(.65)
+				await shot("bow" if code == KEY_F6 else "cheer")
+				await pause(1.6)
+			continue
 		if id == "mobile":
 			for member in game.state.party:
 				if member.hero_id == game.state.party[int(game.state.leader)].hero_id:

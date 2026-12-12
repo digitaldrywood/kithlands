@@ -395,6 +395,8 @@ func _process(dt: float) -> void:
 	_drape.advance(dt, motion, bones.running())
 	attire.draft = _drape.hem
 	attire.relics.animate(dt, phase, motion, hit, working or _loss > .34, bones.flourish)
+	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
+		attire.relics.hand.rotation.x += bones.salute_pitch
 	if attire.relics.caster and (bones.swing_clock > 0. or bones.support.mending()):
 		if not weave:
 			weave = preload("res://field_weave.gd").new()
