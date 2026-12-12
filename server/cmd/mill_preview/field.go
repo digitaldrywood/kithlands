@@ -381,6 +381,8 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.restyle(args)
 	} else if strings.HasPrefix(c.Action, "frontier:") {
 		f.frontierAction(c.Action)
+	} else if strings.HasPrefix(c.Action, "lesson:") {
+		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
 	} else if strings.HasPrefix(c.Action, "quest:") {

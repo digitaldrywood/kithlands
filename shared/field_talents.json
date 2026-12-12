@@ -1,4 +1,15 @@
 {
+  "lessons": {
+    "cleave": [{"name":"Hold the ford","detail":"Block 1 more while guarded","kind":"block","value":1},{"name":"Broad arc","detail":"+2 primary strike damage","kind":"slash","value":2}],
+    "flame": [{"name":"Kindling","detail":"+3 damage to wounded foes","kind":"wound","value":3},{"name":"Banked fire","detail":"Primary spell costs 3 less mana","kind":"cost","value":3}],
+    "spring": [{"name":"Deep roots","detail":"Heal 4 more below half health","kind":"rescue","value":4},{"name":"Rain dance","detail":"Heal 0.2 seconds faster","kind":"cast","value":0.2}],
+    "ward": [{"name":"Granite","detail":"Take 2 less from heavy hits","kind":"heavy","value":2},{"name":"Hold fast","detail":"Extend Bulwark by 0.6 seconds","kind":"guard","value":0.6}],
+    "chain": [{"name":"Far sight","detail":"+2 damage beyond 4 metres","kind":"far","value":2},{"name":"Fletching","detail":"+4 damage to full-health foes","kind":"ambush","value":4}],
+    "barrier": [{"name":"Distill","detail":"Primary heal costs 3 less mana","kind":"cost","value":3},{"name":"Glass veil","detail":"Extend the party ward by 0.6s","kind":"veil","value":0.6}],
+    "frost": [{"name":"Rime","detail":"Extend your freeze by 0.4s","kind":"freeze","value":0.4},{"name":"Icebreaker","detail":"+3 damage to controlled foes","kind":"control","value":3}],
+    "bloom": [{"name":"Root surge","detail":"+3 damage from flowering vines","kind":"bloom","value":3},{"name":"Dewfall","detail":"Restore 2 more health per heal","kind":"restore","value":2}],
+    "leech": [{"name":"Red tide","detail":"Drain 2 more health per strike","kind":"siphon","value":2},{"name":"Ebb","detail":"Take 2 less from heavy hits","kind":"heavy","value":2}]
+  },
   "steps":[24,65,132,350],
   "roles":{
     "Tank":[

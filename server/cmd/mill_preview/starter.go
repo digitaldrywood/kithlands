@@ -34,6 +34,8 @@ type storyView struct {
 	Story storyCard `json:"story"`
 }
 type storyCard struct {
+	Instructor  string `json:"instructor,omitempty"`
+	Lesson      string `json:"lesson,omitempty"`
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -199,6 +201,8 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	frame.Story.Instructor = "use:" + d.stepID(-2)
+	frame.Story.Lesson = f.lesson(d.ID).Name
 	if step >= councilVisit {
 		frame.Story.Name = d.Chronicle.Title
 		if step == fieldwork {

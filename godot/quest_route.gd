@@ -3,6 +3,8 @@ extends Button
 ## objective only. Keep deliveries, choices and claims inside their menus.
 
 const BADGE := preload("res://compass/quest.svg")
+var tutor := Button.new()
+var teacher := ""
 var order := ""
 var caption := ""
 var pressed_order := ""
@@ -58,3 +60,30 @@ func draw_goal(hud, lines: PackedStringArray) -> void:
 		hud._text(line, lines[1], 14, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	else:
 		hud._text(line, caption, 13, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+func training(hud, y: float) -> void:
+	if not tutor.get_parent():
+		hud._button(tutor, _visit.bind(hud))
+		tutor.button_down.connect(func(): teacher = hud.tracked.get("instructor", ""))
+	tutor.visible = (
+		visible
+		and not hud.steps.visible
+		and hud.tracked.has("instructor")
+		and (not hud.touch or y + 42 < hud.joystick.position.y)
+	)
+	if tutor.visible:
+		hud._place(tutor, 17, y, 276, 41, "Meet the local instructor")
+
+
+func _visit(hud) -> void:
+	if tutor.visible and teacher and teacher == hud.tracked.get("instructor", ""):
+		hud.ordered.emit(teacher)
+
+
+func draw_tutor(hud) -> void:
+	var r := tutor.get_rect()
+	hud._box(r, hud.GOLD if tutor.is_hovered() else hud.BRASS)
+	var lesson: String = hud.tracked.get("lesson", "")
+	var label := "Visit class trainer" if lesson.is_empty() else "Training   ·   " + lesson
+	hud._text(r, label + "   ›", 15, hud.GOLD)

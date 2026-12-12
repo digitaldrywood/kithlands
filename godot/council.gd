@@ -142,6 +142,8 @@ func _present() -> void:
 	response.add_theme_color_override("font_color", Color("99e7bd") if card.solved else PAPER)
 	listening.text = ("Answered as " if card.solved else "Reply as ") + str(hero.get("name", ""))
 	gift.text = ("Received   " if card.solved else "Reward   ") + card.reward
+	if card.solved and card.replies:
+		listening.text = "Training " + str(hero.get("name", ""))
 	while replies.size() < card.replies.size():
 		var b := Button.new()
 		_button(b, "", _choose.bind(replies.size()))
@@ -149,11 +151,11 @@ func _present() -> void:
 		replies.append(b)
 	for i in replies.size():
 		var b := replies[i]
-		b.visible = i < card.replies.size() and not card.solved
+		b.visible = i < card.replies.size()
 		if b.visible:
 			b.disabled = pending > 0
 			b.text = ("    ›    " if touch else "    %d      " % (i + 1)) + card.replies[i].label
-	farewell.visible = card.solved
+	farewell.visible = card.solved and not card.replies
 	_layout()
 
 
@@ -170,7 +172,7 @@ func _layout() -> void:
 	panel.scale = Vector2.ONE * (1.82 if tall else 1.0)
 	var w := minf(790, view.x / panel.scale.x - 38)
 	var text_width := w - 70
-	var height: float = 550.0 if card.solved else (635.0 - 63 * (3 - card.replies.size()))
+	var height: float = 550.0 if farewell.visible else (635.0 - 63 * (3 - card.replies.size()))
 	if tall:
 		height += 70
 	panel.size = Vector2(w, height)
@@ -181,7 +183,7 @@ func _layout() -> void:
 	_place(close_button, w - 61, 16, 44, 44)
 	_place(clue, 35, 156, text_width, 77)
 	_place(question, 35, 229, text_width, 84)
-	_place(response, 35, 312, text_width, 70 if card.solved else 36)
+	_place(response, 35, 312, text_width, 70 if farewell.visible else 36)
 	var y := height - 75
 	_place(portrait, 32, y, 54, 54)
 	_place(listening, 96, y, w * 0.52 - 96, 54)
@@ -192,13 +194,14 @@ func _layout() -> void:
 
 
 func _choose(i: int) -> void:
-	if not visible or pending > 0 or card.is_empty() or card.solved or i >= card.replies.size():
+	if not visible or pending > 0 or card.is_empty() or i >= card.replies.size():
 		return
 	pending = 0.48
 	set_process(true)
 	for button in replies:
 		button.disabled = true
-	ordered.emit("reply:" + card.replies[i].id)
+	var id: String = card.replies[i].id
+	ordered.emit(id if id.begins_with("lesson:") else "reply:" + id)
 
 
 func _process(delta: float) -> void:

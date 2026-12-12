@@ -489,6 +489,7 @@ func _layout() -> void:
 	joystick.visible = touch
 	joystick.size = Vector2.ONE * 144
 	joystick.position = Vector2(34, h - (294 if portrait else 201))
+	route.training(self, dy + 104)
 	var tx := (w - 344) * 0.5
 	if portrait:
 		tx = w - 362
@@ -858,6 +859,9 @@ func _guide() -> void:
 			area.position.y += 21
 	area.position.y = header.position.y + 104
 	if steps.visible:
+		return
+	if route.tutor.visible:
+		route.draw_tutor(self)
 		return
 	var hint := PackedStringArray()
 	if _frontier_active() and not foe:

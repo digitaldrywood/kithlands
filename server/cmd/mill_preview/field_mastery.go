@@ -7,6 +7,7 @@ import (
 )
 
 type masteryTrack struct {
+	Lessons  [9]uint8
 	Trained  bool
 	Training int
 	Builds   [9]uint8

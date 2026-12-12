@@ -22,11 +22,13 @@ type talentClass struct {
 	Nodes []talentNode
 }
 type talentBook struct {
+	Lessons map[string][]talentNode
 	Steps   []int
 	Roles   map[string][]talentNode
 	Classes map[string]talentClass
 }
 type talentView struct {
+	Lesson    string         `json:"lesson,omitempty"`
 	XP        int            `json:"xp"`
 	Next      int            `json:"next"`
 	Available int            `json:"available"`
@@ -64,11 +66,12 @@ func (f *fieldSession) initTalents(dir string) error {
 	var slots [9]bool
 	for _, h := range f.heroes {
 		c := b.Classes[h.Trait]
-		if c.Slot < 0 || c.Slot >= len(slots) || slots[c.Slot] || len(c.Nodes) != 2 || len(b.Roles[h.Role]) != 4 {
+		if len(b.Lessons[h.Trait]) != 2 || c.Slot < 0 || c.Slot >= len(slots) || slots[c.Slot] || len(c.Nodes) != 2 || len(b.Roles[h.Role]) != 4 {
 			return fmt.Errorf("invalid talent tree %s", h.Title)
 		}
 		slots[c.Slot] = true
-		for _, n := range b.tree(h) {
+		nodes := b.tree(h)
+		for _, n := range append(nodes[:], b.Lessons[h.Trait]...) {
 			if n.Value <= 0 || n.Name == "" || n.Detail == "" {
 				return fmt.Errorf("invalid talent %s", n.Name)
 			}
@@ -138,6 +141,9 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	mask := t.Builds[b.Classes[h.Trait].Slot]
 	points := b.points(t.Training)
 	v := &talentView{XP: t.Training, Spent: bits.OnesCount8(mask)}
+	if n := f.lesson(id); n.Name != "" {
+		v.Lesson = n.Name + " · " + n.Detail
+	}
 	v.Available = points - v.Spent
 	if points < len(b.Steps) {
 		v.Next = b.Steps[points]
@@ -200,16 +206,21 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 	}
 	id := f.Lineup[i]
 	t := f.Masteries[id]
+	var total float64
+	if t.Lessons != [9]uint8{} {
+		if n := f.lesson(id); n.Kind == kind {
+			total = n.Value
+		}
+	}
 	if t.Training == 0 {
-		return 0
+		return total
 	}
 	h := f.hero(id)
 	b := f.rules.Mastery.Trees
 	mask := t.Builds[b.Classes[h.Trait].Slot]
 	if mask == 0 {
-		return 0
+		return total
 	}
-	var total float64
 	for j, n := range b.tree(h) {
 		if mask&(1<<j) != 0 && n.Kind == kind {
 			total += n.Value

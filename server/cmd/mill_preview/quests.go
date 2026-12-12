@@ -94,6 +94,7 @@ func (f *fieldSession) progress(q questDef) int {
 }
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	frame.Council = f.conversation()
+	f.lessonCard(frame.Council)
 	inside := f.anchor().X > 150 && f.anchor().X < 400
 	court := inside && f.anchor().X > 310
 	if court {

@@ -130,6 +130,8 @@ func _paint() -> void:
 		b.add_theme_stylebox_override("normal", _panel(bg, border))
 	var entry: Dictionary = data.choices[selected]
 	description.text = entry.detail + "\n" + entry.get("reason", "Spend one point to learn.")
+	if data.get("lesson"):
+		description.text += "\n" + data.lesson
 	learn.disabled = not entry.get("action")
 	learn.text = "Learn talent" if not entry.learned else "Learned"
 	refund.disabled = not data.get("reset")
