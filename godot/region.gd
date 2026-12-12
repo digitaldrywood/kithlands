@@ -659,10 +659,6 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
 	var shore := LAND.build(self, id, chapter, water)
-	if id == "rook":
-		var caldera := preload("res://caldera.gd").new()
-		_scenery(caldera)
-		caldera.setup(materials.Lava, focus, shore)
 	footing.dressing = footing.grade(Vector3(focus.x, 0, focus.y))
 	for item in chapter.evidence:
 		story_site(item)
@@ -813,6 +809,10 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				var roots := LAND.height_at(p - focus - Vector2(.62, .55), shore)
 				if roots > -.08:
 					place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a, roots)
+	if id == "rook":
+		var caldera := preload("res://caldera.gd").new()
+		_scenery(caldera)
+		caldera.setup(materials.Lava, focus, shore, batches)
 
 
 # Collect footprints after the road union is known. Doorways can then face

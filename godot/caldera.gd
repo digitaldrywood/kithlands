@@ -7,9 +7,12 @@ var _spill: Array[OmniLight3D] = []
 var _clock := 0.0
 var _molten: ShaderMaterial
 var _mirage: ShaderMaterial
+var _smoke: MultiMeshInstance3D
 
 
-func setup(lava: ShaderMaterial, focus: Vector2, shore: PackedVector2Array) -> void:
+func setup(
+	lava: ShaderMaterial, focus: Vector2, shore: PackedVector2Array, batches := {}
+) -> void:
 	for child in get_parent().get_children():
 		if child is MeshInstance3D and child.material_override == lava:
 			_molten = ShaderMaterial.new()
@@ -22,7 +25,6 @@ func setup(lava: ShaderMaterial, focus: Vector2, shore: PackedVector2Array) -> v
 			_mirage.shader = preload("res://caldera_air.gdshader")
 			_mirage.set_shader_parameter("grain", grain)
 			child.material_override = _molten
-			preload("res://graphics_profile.gd").bind_caldera(self)
 			break
 	# Place spill on the submerged side of a true shoreline, spaced far enough
 	# apart that most roadside objects receive one additional light at most.
@@ -48,9 +50,61 @@ func setup(lava: ShaderMaterial, focus: Vector2, shore: PackedVector2Array) -> v
 			if clear:
 				occupied.append(p)
 				_add_spill(p + focus)
+	if _molten:
+		_vents(batches)
+		preload("res://graphics_profile.gd").bind_caldera(self)
+
+
+# One transparent draw call. Feed the shader static vent positions from the
+# live rock placements before region.flush() releases the batch dictionary.
+func _vents(batches: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 55031
+	var sites := PackedVector3Array()
+	for light in _spill:
+		sites.append(Vector3(light.position.x, -.23, light.position.z))
+	var sulfur := sites.size()
+	for key in batches:
+		var kind: String = key[0]
+		if kind not in ["Caldera", "Basalt"]:
+			continue
+		for rock: Transform3D in batches[key]:
+			if kind == "Basalt" and rng.randf() > .18:
+				continue
+			var height := .91 if kind == "Caldera" else 1.55
+			sites.append(rock * Vector3(0, height, 0))
+	if sites.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = sites.size() * 2
+	for index in sites.size():
+		for layer in 2:
+			var slot := index * 2 + layer
+			var offset := Vector3(.247, .138, -.226) * layer
+			mm.set_instance_transform(slot, Transform3D(Basis.IDENTITY, sites[index] + offset))
+			mm.set_instance_color(slot, Color.WHITE)
+			mm.set_instance_custom_data(
+				slot, Color(rng.randf(), rng.randf(), float(index >= sulfur), float(layer))
+			)
+	var haze := ShaderMaterial.new()
+	haze.shader = preload("res://caldera_smoke.gdshader")
+	haze.set_shader_parameter("grain", _molten.get_shader_parameter("grain"))
+	_smoke = MultiMeshInstance3D.new()
+	_smoke.name = "Fumaroles"
+	_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_smoke.extra_cull_margin = 5.
+	_smoke.multimesh = mm
+	_smoke.material_override = haze
+	add_child(_smoke)
 
 
 func set_shimmer(enabled: bool) -> void:
+	if _smoke:
+		_smoke.visible = enabled
 	if _molten:
 		_molten.next_pass = _mirage if enabled else null
 
