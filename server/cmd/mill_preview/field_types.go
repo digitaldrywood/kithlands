@@ -267,6 +267,7 @@ type fieldSession struct {
 	gathering         string
 	gatherCast        fieldCast
 	economy           economyRules
+	wild              wildRoads
 	questBook         []questDef
 	*game
 	rules fieldRules

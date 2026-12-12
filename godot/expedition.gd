@@ -15,6 +15,7 @@ var feedback := Feedback.new()
 var powers := preload("res://ancestry_effects.gd").new()
 var region
 var frontier
+var wilderness
 var hud
 var mill: Node3D
 var wheel: Node3D
@@ -315,6 +316,9 @@ func setup_world(data: Dictionary) -> void:
 	frontier = load("res://frontier.gd").new()
 	add_child(frontier)
 	frontier.setup(world, weather)
+	wilderness = load("res://wilderness.gd").new()
+	add_child(wilderness)
+	wilderness.setup(world, weather)
 	for site in world.sites:
 		sites[site.id] = site
 		if site.resource:
@@ -381,6 +385,7 @@ func receive(data: Dictionary) -> void:
 	state = data
 	region.refresh(data)
 	frontier.refresh(data)
+	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
 	climate.update(
 		hero,
@@ -435,7 +440,10 @@ func receive(data: Dictionary) -> void:
 		marker.visible = marker.position.distance_to(hero) < 7.4
 		if not marker.visible:
 			continue
-		if site.kind == "frontier":
+		if site.kind == "wild":
+			marker.visible = not data.combat and (site.has("to") or site.prop == "npc")
+			marker.position.y = 2.65
+		elif site.kind == "frontier":
 			marker.visible = (
 				not data.combat
 				and (
@@ -626,6 +634,7 @@ func _process(dt: float) -> void:
 		)
 		region.follow(center)
 		frontier.follow(center)
+		wilderness.follow(center)
 	weather.motes.position = center + Vector3.UP
 	camp.visible = not (center.x > -7 and center.x < -4 and center.z < -1 and center.z > -5)
 	mill.visible = not (center.x > 1.6 and center.x < 7 and center.z < -2.5 and center.z > -10)

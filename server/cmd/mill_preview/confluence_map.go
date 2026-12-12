@@ -13,6 +13,14 @@ func (f *fieldSession) initFrontier(dir string) error {
 	if err != nil {
 		return err
 	}
+	if err = f.mergeRealm("frontier", b); err != nil {
+		return err
+	}
+	return f.initReckoning(dir)
+}
+
+func (f *fieldSession) mergeRealm(key string, b []byte) error {
+	var err error
 	var world, extra map[string]json.RawMessage
 	if err = json.Unmarshal(f.raw, &world); err != nil {
 		return err
@@ -20,10 +28,10 @@ func (f *fieldSession) initFrontier(dir string) error {
 	if err = json.Unmarshal(b, &extra); err != nil {
 		return err
 	}
-	if extra["frontier"] == nil {
-		return fmt.Errorf("missing frontier bounds")
+	if extra[key] == nil {
+		return fmt.Errorf("missing %s bounds", key)
 	}
-	world["frontier"] = extra["frontier"]
+	world[key] = extra[key]
 	for _, key := range []string{"areas", "sites", "patrols", "blocks"} {
 		var base, extension []json.RawMessage
 		if err = json.Unmarshal(world[key], &base); err != nil {
@@ -41,8 +49,5 @@ func (f *fieldSession) initFrontier(dir string) error {
 	if err != nil {
 		return err
 	}
-	if err = json.Unmarshal(f.raw, &f.world); err != nil {
-		return err
-	}
-	return f.initReckoning(dir)
+	return json.Unmarshal(f.raw, &f.world)
 }

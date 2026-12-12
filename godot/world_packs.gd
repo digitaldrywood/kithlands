@@ -62,6 +62,8 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 		for land in map.get("origins", []):
 			if absf(land.x - at.x) < 48:
 				return land.id
+	elif map.has("wilderness") and absf(at.z - map.wilderness.z) < map.wilderness.d / 2:
+		return "frontier"
 	elif map.has("frontier"):
 		var bounds: Dictionary = map.frontier
 		if absf(at.x - bounds.x) < bounds.w / 2 and absf(at.z - bounds.z) < bounds.d / 2:
@@ -108,7 +110,7 @@ func _download() -> void:
 	bar.max_value = index[key].bytes
 	var title: String = pending.get("story", {}).get("name", "")
 	if key == "frontier":
-		title = "The Confluence"
+		title = "Loading the outer lands"
 	if title.is_empty():
 		title = "Opening the trail"
 	message.text = "%s  ·  %d KB" % [title, ceili(bar.max_value / 1000)]

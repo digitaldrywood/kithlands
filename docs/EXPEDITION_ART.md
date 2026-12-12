@@ -25,7 +25,7 @@ the hero's feet. Return to the default view before a large fight.
   building shares geometry batches, the wheel rotates independently and
   woodland instances are grouped by cell. Preserve animation pivots on export.
 - Separate [color, surface relief, roughness and occlusion](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html).
-  The two custom linear data maps encode XY slopes, cavity occlusion and
+  The oak and moraine data maps encode XY slopes, cavity occlusion and
   diffuse variation in RGBA. Keep mipmaps on and alpha-border processing off.
   The actor textures are embedded in GLBs and extracted by Godot at import.
   Inspect vertex colors on every surface, particularly the first material.
@@ -38,16 +38,18 @@ Run these after legacy actor and fauna scripts, which share some output paths.
 
 ```bash
 blender=/Applications/Blender.app/Contents/MacOS/Blender
-for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls civic hedgerow; do
+for model in mill forge_heroes forge_kin wardrobe nocturnes reliquary menagerie relics camp region_origins council_halls civic hedgerow verge; do
   "$blender" -b -t 2 --factory-startup --python-exit-code 1 -P "art/$model.py"
 done
 "$blender" -b -t 2 --factory-startup --python-exit-code 1 --python-expr 'import runpy; runpy.run_path("art/region.py")["kit"]()'
 uv run art/surface_maps.py
 uv run art/geology.py
+uv run art/riparian_maps.py
 godot --headless --path godot --import
 STUDIO_OUT="$PWD/godot/portraits" godot --path godot --script "$PWD/art/studio.gd" --resolution 384x384 --rendering-method forward_plus --rendering-driver metal
 godot --headless --path godot --import
 godot --headless --path godot --script "$PWD/art/check_expressions.gd"
+godot --headless --path godot --script "$PWD/art/check_terrain.gd"
 mkdir -p client/tmp
 STUDIO_OUT="$PWD/client/tmp/fittings-$(date +%s)" godot --path godot --script "$PWD/art/fittings.gd" --resolution 640x640 --rendering-method forward_plus --rendering-driver metal
 FIELD_PORT=18965 FIELD_PROOF="$PWD/client/tmp/visual-$(date +%s)" FIELD_VISUAL=1 ./scripts/expedition.command mac --max-fps 36
@@ -125,7 +127,8 @@ against the current import on color textures before changing any masks or UI.
 The region builds a homeland on approach and releases its terrain, instanced
 scenery, residents, wheel references and wildlife on departure. Common mesh
 templates and the main valley stay loaded. This limits live scene growth.
-All assets still ship in the initial web pack. Verify a round trip with
+With regional packs enabled the browser loads each homeland’s unique scenery
+when needed. Shared vegetation ships in the main pack. Verify a round trip with
 `FIELD_ORIGINS=alden,fenn,alden` and check for missing or duplicated residents.
 
 
@@ -153,3 +156,13 @@ All assets still ship in the initial web pack. Verify a round trip with
   swap. `art/hedgerow.py` builds animals with named pivots for
   `hedgerow.gd`. Keep patrols in pedestrian clearings. These animals are
   ambient scenery and have no interaction or combat targets.
+- `art/verge.py` builds eight ground-cover meshes and a tree-root island.
+  Keep mesh LOD generation enabled. The renderer groups clusters into
+  MultiMeshes, with reduced range for low foliage and gravel.
+  `art/riparian_maps.py` bakes linear data. RG stores surface slopes,
+  B stores brightness and A holds coverage, foam breakup or grass density.
+  Use mipmaps and disable alpha-border processing for all three.
+- Starter terrain stores the road blend in UV.x and the ground elevation
+  in UV.y. Keep the same grid and triangle order for the water surface.
+  Check the first path at play distance, especially the flooded banks
+  in Alden and Oren. Review shadows separately on Metal and in a browser.

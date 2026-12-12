@@ -12,17 +12,19 @@ func TestFieldGathering(t *testing.T) {
 		if id == "mint" {
 			continue
 		}
+		// A mineral or herb may occur in more than one region.
+		initial := f.count(n.Item)
 		f.warp(f.place(id).point)
 		got := pulse(f, fieldCommand{Action: "use:" + id})
 		if got.Gathering != id || got.Duration <= 0 {
 			t.Fatal(id, "no gathering channel")
 		}
 		pulse(f, fieldCommand{DZ: 1})
-		if f.count(n.Item) != 0 || f.pending != "" {
+		if f.count(n.Item) != initial || f.pending != "" {
 			t.Fatal("movement did not cancel gathering")
 		}
 		use(t, f, id)
-		if f.count(n.Item) == 0 || f.Refill[id] <= f.Elapsed || f.Trades[n.Profession] == 0 {
+		if f.count(n.Item) <= initial || f.Refill[id] <= f.Elapsed || f.Trades[n.Profession] == 0 {
 			t.Fatal("missing resources", id)
 		}
 		before := f.count(n.Item)

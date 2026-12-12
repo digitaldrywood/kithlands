@@ -77,6 +77,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
 	}
+	if site.Kind == "wild" || site.Kind == "secret" {
+		return f.wildOption(site)
+	}
 	if site.Kind == "chest" {
 		return option{ID: site.ID, Label: "Open " + site.Name}, f.Refill[site.ID] == 0
 	}
@@ -180,7 +183,7 @@ func (f *fieldSession) interact() {
 			f.Progress.Message = site.Name
 			return
 		}
-		if f.frontierSite(site) || f.contractSite(site) || f.questSite(site) {
+		if f.wildSite(site) || f.frontierSite(site) || f.contractSite(site) || f.questSite(site) {
 			return
 		}
 		action, ok := f.siteAction(site)

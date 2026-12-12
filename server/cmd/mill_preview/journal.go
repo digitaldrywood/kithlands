@@ -40,7 +40,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := false
+		valid := f.canPinWild(id)
 		for _, q := range f.questBook {
 			if q.ID == id && f.done(q.After) && !f.done(id) {
 				valid = true

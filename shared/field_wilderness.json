@@ -1,0 +1,2339 @@
+{
+  "wilderness": {
+    "id": "wild",
+    "name": "The Far Roads",
+    "x": 0,
+    "z": 280,
+    "w": 218,
+    "d": 328,
+    "decor": [
+      [
+        "Planks",
+        -6.8,
+        165.0,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        6.5,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        163.2,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        4.7,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        161.4,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        2.9,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        159.6,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        1.1,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        157.8,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        -0.7,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        156.0,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        -2.5,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        154.2,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        -4.3,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Planks",
+        -6.8,
+        152.4,
+        0.94,
+        0,
+        -0.087
+      ],
+      [
+        "Planks",
+        -6.1,
+        154.5,
+        0.93,
+        1.57,
+        -0.092
+      ],
+      [
+        "Reeds",
+        4.7,
+        158,
+        1.15,
+        0.0,
+        0
+      ],
+      [
+        "Beacon",
+        -5.5,
+        156.35,
+        0.86,
+        0.0,
+        0
+      ],
+      [
+        "Reeds",
+        5.51,
+        158,
+        1.15,
+        0.9,
+        0
+      ],
+      [
+        "Beacon",
+        -4.46,
+        156.35,
+        0.86,
+        0.41,
+        0
+      ],
+      [
+        "Reeds",
+        6.32,
+        158,
+        1.15,
+        1.8,
+        0
+      ],
+      [
+        "Beacon",
+        -3.42,
+        156.35,
+        0.86,
+        0.82,
+        0
+      ],
+      [
+        "Skiff",
+        3.4,
+        157,
+        0.79,
+        0.72,
+        -0.11
+      ],
+      [
+        "Bushel",
+        4.2,
+        156.6,
+        0.85,
+        -0.2,
+        0
+      ],
+      [
+        "Coral",
+        -4.8,
+        162,
+        0.84,
+        0,
+        0
+      ],
+      [
+        "Starfish",
+        -5.7,
+        161,
+        0.69,
+        0,
+        0
+      ],
+      [
+        "Maple",
+        -20.0,
+        234.7,
+        0.73,
+        0.0,
+        -0.16
+      ],
+      [
+        "Glowcaps",
+        -20.0,
+        236.2,
+        0.77,
+        0.0,
+        0
+      ],
+      [
+        "Fern",
+        -16.7,
+        244.7,
+        1.17,
+        0.0,
+        0
+      ],
+      [
+        "Alder",
+        -20.9,
+        234.7,
+        0.85,
+        1.13,
+        -0.16
+      ],
+      [
+        "Glowcaps",
+        -20.9,
+        236.2,
+        0.77,
+        0.9,
+        0
+      ],
+      [
+        "Fern",
+        -15.8,
+        244.7,
+        1.17,
+        0.54,
+        0
+      ],
+      [
+        "Maple",
+        -21.8,
+        234.7,
+        0.97,
+        2.26,
+        -0.16
+      ],
+      [
+        "Glowcaps",
+        -21.8,
+        236.2,
+        0.77,
+        1.8,
+        0
+      ],
+      [
+        "Fern",
+        -14.9,
+        244.7,
+        1.17,
+        1.08,
+        0
+      ],
+      [
+        "Alder",
+        -22.7,
+        234.7,
+        1.0899999999999999,
+        3.3899999999999997,
+        -0.16
+      ],
+      [
+        "Glowcaps",
+        -22.7,
+        236.2,
+        0.77,
+        2.7,
+        0
+      ],
+      [
+        "Fern",
+        -14.0,
+        244.7,
+        1.17,
+        1.62,
+        0
+      ],
+      [
+        "Bushel",
+        -25,
+        239,
+        1,
+        0.33,
+        0
+      ],
+      [
+        "Rosewood",
+        -15,
+        244.2,
+        0.91,
+        0.32,
+        -0.16
+      ],
+      [
+        "Spring",
+        -17.8,
+        236.2,
+        1.13,
+        0,
+        0
+      ],
+      [
+        "Basalt",
+        21.9,
+        316.9,
+        0.69,
+        0.0,
+        -0.25
+      ],
+      [
+        "Embers",
+        22.58,
+        317.8,
+        1.12,
+        0.0,
+        0
+      ],
+      [
+        "Azurite",
+        13.6,
+        315.3,
+        0.93,
+        0.0,
+        -0.22
+      ],
+      [
+        "Basalt",
+        22.82,
+        316.9,
+        0.82,
+        0.91,
+        -0.25
+      ],
+      [
+        "Embers",
+        23.0,
+        317.8,
+        1.12,
+        0.93,
+        0
+      ],
+      [
+        "Azurite",
+        14.54,
+        315.3,
+        0.93,
+        0.93,
+        -0.22
+      ],
+      [
+        "Basalt",
+        23.74,
+        316.9,
+        0.95,
+        1.82,
+        -0.25
+      ],
+      [
+        "Embers",
+        23.42,
+        317.8,
+        1.12,
+        1.86,
+        0
+      ],
+      [
+        "Azurite",
+        15.48,
+        315.3,
+        0.93,
+        1.86,
+        -0.22
+      ],
+      [
+        "Basalt",
+        24.66,
+        316.9,
+        1.08,
+        2.73,
+        -0.25
+      ],
+      [
+        "Embers",
+        23.84,
+        317.8,
+        1.12,
+        2.79,
+        0
+      ],
+      [
+        "Azurite",
+        16.42,
+        315.3,
+        0.93,
+        2.79,
+        -0.22
+      ],
+      [
+        "Anvil",
+        23.1,
+        318.5,
+        1.1,
+        -0.5,
+        0
+      ],
+      [
+        "Ore",
+        21.9,
+        323.3,
+        1.22,
+        -0.31,
+        0
+      ],
+      [
+        "Ore",
+        22.6,
+        323.2,
+        0.86,
+        0.5,
+        0
+      ],
+      [
+        "Frost",
+        1.8,
+        397,
+        1.06,
+        0.0,
+        -0.32
+      ],
+      [
+        "Column",
+        -5.4,
+        394,
+        1.2,
+        0,
+        0
+      ],
+      [
+        "Candles",
+        -5.4,
+        395.6,
+        1.22,
+        0.0,
+        0
+      ],
+      [
+        "Frost",
+        2.72,
+        397,
+        1.1700000000000002,
+        0.24,
+        -0.32
+      ],
+      [
+        "Column",
+        -4.18,
+        394,
+        1.2,
+        0,
+        0
+      ],
+      [
+        "Candles",
+        -4.18,
+        395.6,
+        1.22,
+        0.4,
+        0
+      ],
+      [
+        "Frost",
+        3.64,
+        397,
+        1.28,
+        0.48,
+        -0.32
+      ],
+      [
+        "Column",
+        -2.96,
+        394,
+        1.2,
+        0,
+        0
+      ],
+      [
+        "Candles",
+        -2.96,
+        395.6,
+        1.22,
+        0.8,
+        0
+      ],
+      [
+        "Frost",
+        4.56,
+        397,
+        1.3900000000000001,
+        0.72,
+        -0.32
+      ],
+      [
+        "Column",
+        -1.74,
+        394,
+        1.2,
+        0,
+        0
+      ],
+      [
+        "Candles",
+        -1.74,
+        395.6,
+        1.22,
+        1.2000000000000002,
+        0
+      ],
+      [
+        "Frost",
+        5.48,
+        397,
+        1.5,
+        0.96,
+        -0.32
+      ],
+      [
+        "Column",
+        -0.52,
+        394,
+        1.2,
+        0,
+        0
+      ],
+      [
+        "Candles",
+        -0.52,
+        395.6,
+        1.22,
+        1.6,
+        0
+      ],
+      [
+        "Prism",
+        -3,
+        396.2,
+        1.44,
+        0,
+        0
+      ],
+      [
+        "Seal",
+        -3,
+        396.2,
+        1.13,
+        0,
+        0.02
+      ],
+      [
+        "Silverleaf",
+        -8.2,
+        401.7,
+        0.73,
+        0.23,
+        -0.21
+      ],
+      [
+        "Frost",
+        -7.4,
+        402.2,
+        1.08,
+        0,
+        0
+      ]
+    ]
+  },
+  "areas": [
+    {
+      "id": "brine",
+      "name": "Sailcloth Quay",
+      "x": 0,
+      "z": 160,
+      "w": 30,
+      "d": 30,
+      "kind": "clearing",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_west",
+      "name": "Wreck of the Cricket",
+      "x": -70,
+      "z": 160,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_east",
+      "name": "Drowned chapel",
+      "x": 69,
+      "z": 160,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_spur",
+      "name": "Pearl Cut",
+      "x": -70,
+      "z": 132,
+      "w": 16,
+      "d": 16,
+      "kind": "clearing",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_hide",
+      "name": "Widow’s Teeth",
+      "x": 69,
+      "z": 189,
+      "w": 15,
+      "d": 15,
+      "kind": "clearing",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_trail",
+      "name": "Candlefen trail",
+      "x": -0.5,
+      "z": 160,
+      "w": 139,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_climb",
+      "name": "Pearl Cut steps",
+      "x": -70,
+      "z": 146.0,
+      "w": 8,
+      "d": 28,
+      "kind": "road",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "brine_vein",
+      "name": "Widow’s Teeth trace",
+      "x": 69,
+      "z": 174.5,
+      "w": 6,
+      "d": 29,
+      "kind": "road",
+      "wild": true,
+      "district": "reef"
+    },
+    {
+      "id": "rowan",
+      "name": "Hind’s Rest",
+      "x": -21,
+      "z": 240,
+      "w": 30,
+      "d": 30,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_west",
+      "name": "Orphan Oak",
+      "x": -76,
+      "z": 240,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_east",
+      "name": "Red Antler Ring",
+      "x": 61,
+      "z": 240,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_spur",
+      "name": "Waxpress Hill",
+      "x": 61,
+      "z": 263,
+      "w": 16,
+      "d": 16,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_hide",
+      "name": "Moon Hollow",
+      "x": -76,
+      "z": 214,
+      "w": 15,
+      "d": 15,
+      "kind": "clearing",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_trail",
+      "name": "Hartwood trail",
+      "x": -7.5,
+      "z": 240,
+      "w": 137,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_climb",
+      "name": "Waxpress Hill steps",
+      "x": 61,
+      "z": 251.5,
+      "w": 8,
+      "d": 23,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_vein",
+      "name": "Moon Hollow trace",
+      "x": -76,
+      "z": 227.0,
+      "w": 6,
+      "d": 26,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_link",
+      "name": "Hartwood caravan road",
+      "x": 0,
+      "z": 182,
+      "w": 10,
+      "d": 45,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_link2",
+      "name": "Hartwood caravan road",
+      "x": -21,
+      "z": 220,
+      "w": 10,
+      "d": 42,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_link3",
+      "name": "Hartwood caravan road",
+      "x": -10.5,
+      "z": 200,
+      "w": 30,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "rowan_high",
+      "name": "Smugglers’ pass",
+      "x": 66,
+      "z": 200,
+      "w": 7,
+      "d": 82,
+      "kind": "road",
+      "wild": true,
+      "district": "grove"
+    },
+    {
+      "id": "clinker",
+      "name": "Cinder Yard",
+      "x": 19,
+      "z": 320,
+      "w": 30,
+      "d": 30,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_west",
+      "name": "Flue No. 6",
+      "x": -59,
+      "z": 320,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_east",
+      "name": "Bellows Deep",
+      "x": 79,
+      "z": 320,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_spur",
+      "name": "The Split Anvil",
+      "x": -59,
+      "z": 296,
+      "w": 16,
+      "d": 16,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_hide",
+      "name": "Charcoal Pit",
+      "x": 79,
+      "z": 347,
+      "w": 15,
+      "d": 15,
+      "kind": "clearing",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_trail",
+      "name": "Sootscar trail",
+      "x": 10.0,
+      "z": 320,
+      "w": 138,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_climb",
+      "name": "The Split Anvil steps",
+      "x": -59,
+      "z": 308.0,
+      "w": 8,
+      "d": 24,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_vein",
+      "name": "Charcoal Pit trace",
+      "x": 79,
+      "z": 333.5,
+      "w": 6,
+      "d": 27,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_link",
+      "name": "Sootscar caravan road",
+      "x": -21,
+      "z": 262,
+      "w": 10,
+      "d": 45,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_link2",
+      "name": "Sootscar caravan road",
+      "x": 19,
+      "z": 300,
+      "w": 10,
+      "d": 42,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_link3",
+      "name": "Sootscar caravan road",
+      "x": -1.0,
+      "z": 280,
+      "w": 49,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "clinker_high",
+      "name": "Smugglers’ pass",
+      "x": -66,
+      "z": 280,
+      "w": 7,
+      "d": 82,
+      "kind": "road",
+      "wild": true,
+      "district": "ember"
+    },
+    {
+      "id": "rime",
+      "name": "Starfall Hospice",
+      "x": -3,
+      "z": 400,
+      "w": 30,
+      "d": 30,
+      "kind": "clearing",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_west",
+      "name": "Blue Stair",
+      "x": -81,
+      "z": 400,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_east",
+      "name": "Silent Choir",
+      "x": 67,
+      "z": 400,
+      "w": 24,
+      "d": 24,
+      "kind": "clearing",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_spur",
+      "name": "Last Lens",
+      "x": 67,
+      "z": 426,
+      "w": 16,
+      "d": 16,
+      "kind": "clearing",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_hide",
+      "name": "Snowshoe Cairn",
+      "x": -81,
+      "z": 372,
+      "w": 15,
+      "d": 15,
+      "kind": "clearing",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_trail",
+      "name": "Cloudbreak trail",
+      "x": -7.0,
+      "z": 400,
+      "w": 148,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_climb",
+      "name": "Last Lens steps",
+      "x": 67,
+      "z": 413.0,
+      "w": 8,
+      "d": 26,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_vein",
+      "name": "Snowshoe Cairn trace",
+      "x": -81,
+      "z": 386.0,
+      "w": 6,
+      "d": 28,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_link",
+      "name": "Cloudbreak caravan road",
+      "x": 19,
+      "z": 342,
+      "w": 10,
+      "d": 45,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_link2",
+      "name": "Cloudbreak caravan road",
+      "x": -3,
+      "z": 380,
+      "w": 10,
+      "d": 42,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_link3",
+      "name": "Cloudbreak caravan road",
+      "x": 8.0,
+      "z": 360,
+      "w": 31,
+      "d": 9,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    },
+    {
+      "id": "rime_high",
+      "name": "Smugglers’ pass",
+      "x": 72,
+      "z": 360,
+      "w": 7,
+      "d": 82,
+      "kind": "road",
+      "wild": true,
+      "district": "archive"
+    }
+  ],
+  "blocks": [
+    {
+      "x": -9,
+      "z": 151,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Lodge",
+      "yaw": 0
+    },
+    {
+      "x": 9,
+      "z": 151,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Stilthouse",
+      "yaw": 0
+    },
+    {
+      "x": 10,
+      "z": 169,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Watch",
+      "yaw": 3.14
+    },
+    {
+      "x": -30,
+      "z": 231,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Bower",
+      "yaw": 0
+    },
+    {
+      "x": -12,
+      "z": 231,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Apothecary",
+      "yaw": 0
+    },
+    {
+      "x": -11,
+      "z": 249,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Nesthouse",
+      "yaw": 3.14
+    },
+    {
+      "x": 10,
+      "z": 311,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Foundry",
+      "yaw": 0
+    },
+    {
+      "x": 28,
+      "z": 311,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Kiln",
+      "yaw": 0
+    },
+    {
+      "x": 29,
+      "z": 329,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Watch",
+      "yaw": 3.14
+    },
+    {
+      "x": -12,
+      "z": 391,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Sanctuary",
+      "yaw": 0
+    },
+    {
+      "x": 6,
+      "z": 391,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Glasshouse",
+      "yaw": 0
+    },
+    {
+      "x": 7,
+      "z": 409,
+      "w": 5.8,
+      "d": 5.4,
+      "wild": true,
+      "house": "Inn",
+      "yaw": 3.14
+    }
+  ],
+  "sites": [
+    {
+      "id": "roads",
+      "name": "Far Roads ferry",
+      "x": -6,
+      "z": 4.1,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": false,
+      "to": "brine_home"
+    },
+    {
+      "id": "brine_home",
+      "name": "Lio the lamplighter",
+      "x": -3,
+      "z": 158,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "oren"
+    },
+    {
+      "id": "brine_camp",
+      "name": "Sailcloth Quay",
+      "x": 5,
+      "z": 164,
+      "kind": "rest",
+      "prop": "Kettle",
+      "wild": true
+    },
+    {
+      "id": "brine_trade",
+      "name": "Candlefen trader",
+      "x": 7,
+      "z": 156,
+      "kind": "merchant",
+      "prop": "npc",
+      "wild": true,
+      "race": "oren"
+    },
+    {
+      "id": "brine_back",
+      "name": "Return to Vale",
+      "x": -7,
+      "z": 166,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": true,
+      "to": "roads"
+    },
+    {
+      "id": "brine_down",
+      "name": "To Hartwood",
+      "x": -2,
+      "z": 170,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "rowan_home"
+    },
+    {
+      "id": "brine_ore0",
+      "name": "Night reed",
+      "x": -76,
+      "z": 164,
+      "kind": "herbs",
+      "prop": "Reeds",
+      "wild": true
+    },
+    {
+      "id": "brine_ore1",
+      "name": "Sage",
+      "x": 74,
+      "z": 154,
+      "kind": "herbs",
+      "prop": "Foxglove",
+      "wild": true
+    },
+    {
+      "id": "brine_hint",
+      "name": "Widow’s Teeth inscription",
+      "x": -66,
+      "z": 136,
+      "kind": "wild",
+      "prop": "Coral",
+      "wild": true,
+      "hint": "The widow left her dowry beyond the eastern teeth."
+    },
+    {
+      "id": "brine_cache",
+      "name": "Widow’s Teeth heirloom",
+      "x": 69,
+      "z": 189,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
+      "id": "brine_0",
+      "name": "Find the broken keel",
+      "x": -70,
+      "z": 160,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": true
+    },
+    {
+      "id": "brine_1",
+      "name": "Read the tide marks",
+      "x": -70,
+      "z": 132,
+      "kind": "wild",
+      "prop": "Spring",
+      "wild": true
+    },
+    {
+      "id": "brine_2",
+      "name": "Float a night reed at Pearl Cut",
+      "x": -64,
+      "z": 154,
+      "kind": "wild",
+      "prop": "Spring",
+      "wild": true
+    },
+    {
+      "id": "brine_3",
+      "name": "Silence Saltmaw and ring the bell",
+      "x": 69,
+      "z": 160,
+      "kind": "wild",
+      "prop": "Bell",
+      "wild": true
+    },
+    {
+      "id": "rowan_home",
+      "name": "Sable the beekeeper",
+      "x": -17,
+      "z": 239,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "mira"
+    },
+    {
+      "id": "rowan_camp",
+      "name": "Hind’s Rest",
+      "x": -23,
+      "z": 246,
+      "kind": "rest",
+      "prop": "Kettle",
+      "wild": true
+    },
+    {
+      "id": "rowan_trade",
+      "name": "Hartwood trader",
+      "x": -29,
+      "z": 236,
+      "kind": "merchant",
+      "prop": "npc",
+      "wild": true,
+      "race": "mira"
+    },
+    {
+      "id": "rowan_back",
+      "name": "Return to Vale",
+      "x": -28,
+      "z": 246,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": true,
+      "to": "roads"
+    },
+    {
+      "id": "rowan_up",
+      "name": "To Candlefen",
+      "x": -18,
+      "z": 231,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "brine_home"
+    },
+    {
+      "id": "rowan_down",
+      "name": "To Sootscar",
+      "x": -23,
+      "z": 250,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "clinker_home"
+    },
+    {
+      "id": "rowan_ore0",
+      "name": "Moss",
+      "x": 55,
+      "z": 244,
+      "kind": "herbs",
+      "prop": "Fern",
+      "wild": true
+    },
+    {
+      "id": "rowan_ore1",
+      "name": "Blossom",
+      "x": -71,
+      "z": 234,
+      "kind": "herbs",
+      "prop": "Daisy",
+      "wild": true
+    },
+    {
+      "id": "rowan_hint",
+      "name": "Moon Hollow inscription",
+      "x": 65,
+      "z": 267,
+      "kind": "wild",
+      "prop": "Maple",
+      "wild": true,
+      "hint": "In Moon Hollow look for a cache beneath an autumn crown."
+    },
+    {
+      "id": "rowan_cache",
+      "name": "Moon Hollow heirloom",
+      "x": -76,
+      "z": 214,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
+      "id": "rowan_0",
+      "name": "Search the antler stones",
+      "x": 61,
+      "z": 240,
+      "kind": "wild",
+      "prop": "Bushel",
+      "wild": true
+    },
+    {
+      "id": "rowan_1",
+      "name": "Lift the waxpress",
+      "x": 61,
+      "z": 263,
+      "kind": "wild",
+      "prop": "Glowcaps",
+      "wild": true
+    },
+    {
+      "id": "rowan_2",
+      "name": "Line the old hive with moss",
+      "x": 67,
+      "z": 234,
+      "kind": "wild",
+      "prop": "Glowcaps",
+      "wild": true
+    },
+    {
+      "id": "rowan_3",
+      "name": "Defeat the Hart and plant a new tree",
+      "x": -76,
+      "z": 240,
+      "kind": "wild",
+      "prop": "Sun",
+      "wild": true
+    },
+    {
+      "id": "clinker_home",
+      "name": "Brann the glasswright",
+      "x": 19,
+      "z": 316,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "brin"
+    },
+    {
+      "id": "clinker_camp",
+      "name": "Cinder Yard",
+      "x": 15,
+      "z": 321,
+      "kind": "rest",
+      "prop": "Kettle",
+      "wild": true
+    },
+    {
+      "id": "clinker_trade",
+      "name": "Sootscar trader",
+      "x": 27,
+      "z": 318,
+      "kind": "merchant",
+      "prop": "npc",
+      "wild": true,
+      "race": "brin"
+    },
+    {
+      "id": "clinker_back",
+      "name": "Return to Vale",
+      "x": 12,
+      "z": 326,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": true,
+      "to": "roads"
+    },
+    {
+      "id": "clinker_up",
+      "name": "To Hartwood",
+      "x": 15,
+      "z": 311,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "rowan_home"
+    },
+    {
+      "id": "clinker_down",
+      "name": "To Cloudbreak",
+      "x": 17,
+      "z": 330,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "rime_home"
+    },
+    {
+      "id": "clinker_ore0",
+      "name": "Iron",
+      "x": -65,
+      "z": 324,
+      "kind": "mine",
+      "prop": "Ore",
+      "wild": true
+    },
+    {
+      "id": "clinker_ore1",
+      "name": "Amber",
+      "x": 84,
+      "z": 314,
+      "kind": "mine",
+      "prop": "Azurite",
+      "wild": true
+    },
+    {
+      "id": "clinker_hint",
+      "name": "Charcoal Pit inscription",
+      "x": -55,
+      "z": 300,
+      "kind": "wild",
+      "prop": "Basalt",
+      "wild": true,
+      "hint": "The pit beyond the bellows hides a miner’s strongbox."
+    },
+    {
+      "id": "clinker_cache",
+      "name": "Charcoal Pit heirloom",
+      "x": 79,
+      "z": 347,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
+      "id": "clinker_0",
+      "name": "Inspect Flue No. 6",
+      "x": -59,
+      "z": 320,
+      "kind": "wild",
+      "prop": "Anvil",
+      "wild": true
+    },
+    {
+      "id": "clinker_1",
+      "name": "Release the regulator",
+      "x": -59,
+      "z": 296,
+      "kind": "wild",
+      "prop": "Ore",
+      "wild": true
+    },
+    {
+      "id": "clinker_2",
+      "name": "Hammer one iron into a pin",
+      "x": -53,
+      "z": 314,
+      "kind": "wild",
+      "prop": "Ore",
+      "wild": true
+    },
+    {
+      "id": "clinker_3",
+      "name": "Break the Slag King’s hold and stoke the fire",
+      "x": 79,
+      "z": 320,
+      "kind": "wild",
+      "prop": "Ember",
+      "wild": true
+    },
+    {
+      "id": "rime_home",
+      "name": "Iria the wayfinder",
+      "x": 1,
+      "z": 402,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "sol"
+    },
+    {
+      "id": "rime_camp",
+      "name": "Starfall Hospice",
+      "x": -6,
+      "z": 397,
+      "kind": "rest",
+      "prop": "Kettle",
+      "wild": true
+    },
+    {
+      "id": "rime_trade",
+      "name": "Cloudbreak trader",
+      "x": -10,
+      "z": 396,
+      "kind": "merchant",
+      "prop": "npc",
+      "wild": true,
+      "race": "sol"
+    },
+    {
+      "id": "rime_back",
+      "name": "Return to Vale",
+      "x": -10,
+      "z": 406,
+      "kind": "wild",
+      "prop": "Skiff",
+      "wild": true,
+      "to": "roads"
+    },
+    {
+      "id": "rime_up",
+      "name": "To Sootscar",
+      "x": -1,
+      "z": 391,
+      "kind": "wild",
+      "prop": "Arch",
+      "wild": true,
+      "to": "clinker_home"
+    },
+    {
+      "id": "rime_ore0",
+      "name": "Silver",
+      "x": 61,
+      "z": 404,
+      "kind": "mine",
+      "prop": "Ore",
+      "wild": true
+    },
+    {
+      "id": "rime_ore1",
+      "name": "Crystal",
+      "x": -76,
+      "z": 394,
+      "kind": "mine",
+      "prop": "Azurite",
+      "wild": true
+    },
+    {
+      "id": "rime_hint",
+      "name": "Snowshoe Cairn inscription",
+      "x": 71,
+      "z": 430,
+      "kind": "wild",
+      "prop": "Frost",
+      "wild": true,
+      "hint": "There is a pilgrim’s purse by Snowshoe Cairn."
+    },
+    {
+      "id": "rime_cache",
+      "name": "Snowshoe Cairn heirloom",
+      "x": -81,
+      "z": 372,
+      "kind": "secret",
+      "prop": "Cache",
+      "wild": true
+    },
+    {
+      "id": "rime_0",
+      "name": "Search for the missing choir",
+      "x": 67,
+      "z": 400,
+      "kind": "wild",
+      "prop": "Rune",
+      "wild": true
+    },
+    {
+      "id": "rime_1",
+      "name": "Sound the tuning fork",
+      "x": 67,
+      "z": 426,
+      "kind": "wild",
+      "prop": "Prism",
+      "wild": true
+    },
+    {
+      "id": "rime_2",
+      "name": "Back the lens with one silver",
+      "x": 73,
+      "z": 394,
+      "kind": "wild",
+      "prop": "Prism",
+      "wild": true
+    },
+    {
+      "id": "rime_3",
+      "name": "Drive away the White Howl and light the stair",
+      "x": -81,
+      "z": 400,
+      "kind": "wild",
+      "prop": "Seal",
+      "wild": true
+    }
+  ],
+  "patrols": [
+    {
+      "id": "brine_pack0",
+      "kind": "wolf",
+      "level": 2,
+      "x": -35.0,
+      "z": 160,
+      "to_x": -32.0,
+      "to_z": 160
+    },
+    {
+      "id": "brine_pack1",
+      "kind": "bat",
+      "level": 2,
+      "x": -67,
+      "z": 132,
+      "to_x": -64,
+      "to_z": 132
+    },
+    {
+      "id": "brine_pack2",
+      "kind": "wolf",
+      "level": 2,
+      "x": 34.5,
+      "z": 161,
+      "to_x": 31.5,
+      "to_z": 161
+    },
+    {
+      "id": "brine_pack3",
+      "kind": "bat",
+      "level": 2,
+      "x": 71,
+      "z": 189,
+      "to_x": 68,
+      "to_z": 189
+    },
+    {
+      "id": "brine_pack4",
+      "kind": "wolf",
+      "level": 2,
+      "x": 0,
+      "z": 182,
+      "to_x": -3,
+      "to_z": 182
+    },
+    {
+      "id": "brine_boss",
+      "kind": "brine_boss",
+      "level": 2,
+      "x": 69,
+      "z": 160,
+      "to_x": 66,
+      "to_z": 160
+    },
+    {
+      "id": "rowan_pack0",
+      "kind": "goblin",
+      "level": 4,
+      "x": 20.0,
+      "z": 240,
+      "to_x": 17.0,
+      "to_z": 240
+    },
+    {
+      "id": "rowan_pack1",
+      "kind": "wolf",
+      "level": 4,
+      "x": 64,
+      "z": 263,
+      "to_x": 61,
+      "to_z": 263
+    },
+    {
+      "id": "rowan_pack2",
+      "kind": "goblin",
+      "level": 4,
+      "x": -48.5,
+      "z": 241,
+      "to_x": -45.5,
+      "to_z": 241
+    },
+    {
+      "id": "rowan_pack3",
+      "kind": "wolf",
+      "level": 4,
+      "x": -74,
+      "z": 214,
+      "to_x": -71,
+      "to_z": 214
+    },
+    {
+      "id": "rowan_pack4",
+      "kind": "goblin",
+      "level": 4,
+      "x": -21,
+      "z": 262,
+      "to_x": -18,
+      "to_z": 262
+    },
+    {
+      "id": "rowan_boss",
+      "kind": "rowan_boss",
+      "level": 4,
+      "x": -76,
+      "z": 240,
+      "to_x": -73,
+      "to_z": 240
+    },
+    {
+      "id": "clinker_pack0",
+      "kind": "slime",
+      "level": 6,
+      "x": -20.0,
+      "z": 320,
+      "to_x": -17.0,
+      "to_z": 320
+    },
+    {
+      "id": "clinker_pack1",
+      "kind": "goblin",
+      "level": 6,
+      "x": -56,
+      "z": 296,
+      "to_x": -53,
+      "to_z": 296
+    },
+    {
+      "id": "clinker_pack2",
+      "kind": "slime",
+      "level": 6,
+      "x": 49.0,
+      "z": 321,
+      "to_x": 46.0,
+      "to_z": 321
+    },
+    {
+      "id": "clinker_pack3",
+      "kind": "goblin",
+      "level": 6,
+      "x": 81,
+      "z": 347,
+      "to_x": 78,
+      "to_z": 347
+    },
+    {
+      "id": "clinker_pack4",
+      "kind": "slime",
+      "level": 6,
+      "x": 19,
+      "z": 342,
+      "to_x": 16,
+      "to_z": 342
+    },
+    {
+      "id": "clinker_boss",
+      "kind": "clinker_boss",
+      "level": 6,
+      "x": 79,
+      "z": 320,
+      "to_x": 76,
+      "to_z": 320
+    },
+    {
+      "id": "rime_pack0",
+      "kind": "bat",
+      "level": 8,
+      "x": 32.0,
+      "z": 400,
+      "to_x": 29.0,
+      "to_z": 400
+    },
+    {
+      "id": "rime_pack1",
+      "kind": "slime",
+      "level": 8,
+      "x": 70,
+      "z": 426,
+      "to_x": 67,
+      "to_z": 426
+    },
+    {
+      "id": "rime_pack2",
+      "kind": "bat",
+      "level": 8,
+      "x": -42.0,
+      "z": 401,
+      "to_x": -39.0,
+      "to_z": 401
+    },
+    {
+      "id": "rime_pack3",
+      "kind": "slime",
+      "level": 8,
+      "x": -79,
+      "z": 372,
+      "to_x": -76,
+      "to_z": 372
+    },
+    {
+      "id": "rime_pack4",
+      "kind": "bat",
+      "level": 8,
+      "x": -3,
+      "z": 377,
+      "to_x": 0,
+      "to_z": 377
+    },
+    {
+      "id": "rime_boss",
+      "kind": "rime_boss",
+      "level": 8,
+      "x": -81,
+      "z": 400,
+      "to_x": -78,
+      "to_z": 400
+    }
+  ],
+  "regions": [
+    {
+      "id": "brine",
+      "name": "Candlefen",
+      "title": "Night of the Lanterns",
+      "z": 160,
+      "level": 2,
+      "steps": [
+        {
+          "site": "brine_home",
+          "objective": "Meet Lio the lamplighter",
+          "text": "Seven skiffs went out. Six lamps came home. Look for the Cricket west of the quay."
+        },
+        {
+          "site": "brine_0",
+          "objective": "Find the broken keel",
+          "text": "Her keel reads ‘home by the flood’. She drifted north without a mast."
+        },
+        {
+          "site": "brine_1",
+          "objective": "Read the tide marks",
+          "text": "Reed wicks will float even in a storm. Bring one night reed to the old font."
+        },
+        {
+          "site": "brine_2",
+          "objective": "Float a night reed at Pearl Cut",
+          "item": "reed",
+          "source": "brine_ore0",
+          "text": "The wick draws a line of light across the water. A dark fin turns under the eastern bell."
+        },
+        {
+          "site": "brine_3",
+          "objective": "Silence Saltmaw and ring the bell",
+          "guardian": "brine_boss",
+          "text": "The bell answers from deep below. A child lifts a lantern from the seventh skiff."
+        },
+        {
+          "site": "brine_home",
+          "objective": "Return to Lio the lamplighter",
+          "text": "The seventh lamp is burning in my window again. Thank you."
+        }
+      ],
+      "xp": 52,
+      "gold": 40,
+      "quality": 2,
+      "exit": "brine_back",
+      "arrival": {
+        "x": 0,
+        "z": 162
+      }
+    },
+    {
+      "id": "rowan",
+      "name": "Hartwood",
+      "title": "The Last Blue Hive",
+      "z": 240,
+      "level": 4,
+      "steps": [
+        {
+          "site": "rowan_home",
+          "objective": "Meet Sable the beekeeper",
+          "text": "The new queen fled a smoke fire. Follow the fall of pale petals by the antler stones."
+        },
+        {
+          "site": "rowan_0",
+          "objective": "Search the antler stones",
+          "text": "One blue wing. The ground thrums under the old press to the south."
+        },
+        {
+          "site": "rowan_1",
+          "objective": "Lift the waxpress",
+          "text": "A hollow branch could hold a hive, if you line it with moss. Look under a western oak."
+        },
+        {
+          "site": "rowan_2",
+          "objective": "Line the old hive with moss",
+          "item": "moss",
+          "source": "rowan_ore0",
+          "text": "Bees settle into the branch. Smoke swirls again. Something is pawing at the roots."
+        },
+        {
+          "site": "rowan_3",
+          "objective": "Defeat the Hart and plant a new tree",
+          "guardian": "rowan_boss",
+          "text": "Fresh green shoots pierce the ash. Return to Sable before the bees wake."
+        },
+        {
+          "site": "rowan_home",
+          "objective": "Return to Sable the beekeeper",
+          "text": "Listen to them. By spring these trees will be heavy with fruit."
+        }
+      ],
+      "xp": 76,
+      "gold": 59,
+      "quality": 2,
+      "exit": "rowan_back",
+      "arrival": {
+        "x": -21,
+        "z": 242
+      }
+    },
+    {
+      "id": "clinker",
+      "name": "Sootscar",
+      "title": "A Furnace for Winter",
+      "z": 320,
+      "level": 6,
+      "steps": [
+        {
+          "site": "clinker_home",
+          "objective": "Meet Brann the glasswright",
+          "text": "Heat runs downhill to the infirmary. The glass pipes went dark this morning. Inspect the flue."
+        },
+        {
+          "site": "clinker_0",
+          "objective": "Inspect Flue No. 6",
+          "text": "There is a handprint in the soot. A broken pin holds the regulator shut."
+        },
+        {
+          "site": "clinker_1",
+          "objective": "Release the regulator",
+          "text": "The cracked pin needs fresh iron. Set one ingot on the split anvil."
+        },
+        {
+          "site": "clinker_2",
+          "objective": "Hammer one iron into a pin",
+          "item": "iron",
+          "source": "clinker_ore0",
+          "text": "The pin cools into place. You can hear claws scraping inside the bellows."
+        },
+        {
+          "site": "clinker_3",
+          "objective": "Break the Slag King’s hold and stoke the fire",
+          "guardian": "clinker_boss",
+          "text": "Heat shimmers above the ward. A row of slippers appears on the windowsill."
+        },
+        {
+          "site": "clinker_home",
+          "objective": "Return to Brann the glasswright",
+          "text": "They can let the winter blankets go to the pass now."
+        }
+      ],
+      "xp": 100,
+      "gold": 78,
+      "quality": 3,
+      "exit": "clinker_back",
+      "arrival": {
+        "x": 19,
+        "z": 322
+      }
+    },
+    {
+      "id": "rime",
+      "name": "Cloudbreak",
+      "title": "A Sky Without Stars",
+      "z": 400,
+      "level": 8,
+      "steps": [
+        {
+          "site": "rime_home",
+          "objective": "Meet Iria the wayfinder",
+          "text": "Avalanche snow has covered the boundary posts. The choir knows the old route. Go east."
+        },
+        {
+          "site": "rime_0",
+          "objective": "Search for the missing choir",
+          "text": "No singers. Just a crystal tuning fork and a map of the northern stars."
+        },
+        {
+          "site": "rime_1",
+          "objective": "Sound the tuning fork",
+          "text": "The lens is blind. Give it a silver backing and it will catch the light."
+        },
+        {
+          "site": "rime_2",
+          "objective": "Back the lens with one silver",
+          "item": "silver",
+          "source": "rime_ore0",
+          "text": "One star becomes two. A trail of blue lanterns leads down the western stair."
+        },
+        {
+          "site": "rime_3",
+          "objective": "Drive away the White Howl and light the stair",
+          "guardian": "rime_boss",
+          "text": "Beneath the wind you hear the choir. Their voices carry across the pass."
+        },
+        {
+          "site": "rime_home",
+          "objective": "Return to Iria the wayfinder",
+          "text": "The children are tracing the route home in the sky. I’ll name a star for you."
+        }
+      ],
+      "xp": 124,
+      "gold": 97,
+      "quality": 3,
+      "exit": "rime_back",
+      "arrival": {
+        "x": -3,
+        "z": 402
+      }
+    }
+  ],
+  "foes": {
+    "brine_boss": {
+      "name": "Saltmaw",
+      "model": "wolf",
+      "monster": "wolf",
+      "livery": "78a799",
+      "cast": "Breaking wave",
+      "hp": 175,
+      "power": 6,
+      "aggro": 6,
+      "speed": 3,
+      "interval": 2.4,
+      "respawn": 160,
+      "xp": 28,
+      "gold": 23,
+      "phases": [
+        {
+          "name": "Breaking wave",
+          "threshold": 100,
+          "radius": 2.2,
+          "windup": 1.8,
+          "interval": 2.1,
+          "frequency": 3,
+          "power": 2
+        },
+        {
+          "name": "Shipwreck",
+          "threshold": 40,
+          "radius": 3.6,
+          "windup": 2.6,
+          "interval": 1.85,
+          "frequency": 2,
+          "power": 3
+        }
+      ]
+    },
+    "rowan_boss": {
+      "name": "Hart of Ash",
+      "model": "wolf",
+      "monster": "wolf",
+      "livery": "ba7846",
+      "cast": "Stag rush",
+      "hp": 305,
+      "power": 7,
+      "aggro": 6,
+      "speed": 3,
+      "interval": 2.4,
+      "respawn": 160,
+      "xp": 36,
+      "gold": 35,
+      "phases": [
+        {
+          "name": "Stag rush",
+          "threshold": 100,
+          "radius": 2.5,
+          "windup": 1.8,
+          "interval": 2.1,
+          "frequency": 3,
+          "power": 3
+        },
+        {
+          "name": "Runaway swarm",
+          "threshold": 40,
+          "radius": 3.95,
+          "windup": 2.6,
+          "interval": 1.85,
+          "frequency": 2,
+          "power": 4
+        }
+      ]
+    },
+    "clinker_boss": {
+      "name": "The Slag King",
+      "model": "slime",
+      "monster": "slime",
+      "livery": "fc874b",
+      "cast": "Furnace breath",
+      "hp": 435,
+      "power": 8,
+      "aggro": 6,
+      "speed": 3,
+      "interval": 2.4,
+      "respawn": 160,
+      "xp": 44,
+      "gold": 47,
+      "phases": [
+        {
+          "name": "Furnace breath",
+          "threshold": 100,
+          "radius": 2.8000000000000003,
+          "windup": 1.8,
+          "interval": 2.1,
+          "frequency": 3,
+          "power": 4
+        },
+        {
+          "name": "Scalding air",
+          "threshold": 40,
+          "radius": 4.3,
+          "windup": 2.6,
+          "interval": 1.85,
+          "frequency": 2,
+          "power": 5
+        }
+      ]
+    },
+    "rime_boss": {
+      "name": "The White Howl",
+      "model": "bat",
+      "monster": "mill_bat",
+      "livery": "c2dcfe",
+      "cast": "Rime choir",
+      "hp": 565,
+      "power": 9,
+      "aggro": 6,
+      "speed": 3,
+      "interval": 2.4,
+      "respawn": 160,
+      "xp": 52,
+      "gold": 59,
+      "phases": [
+        {
+          "name": "Rime choir",
+          "threshold": 100,
+          "radius": 3.1,
+          "windup": 1.8,
+          "interval": 2.1,
+          "frequency": 3,
+          "power": 5
+        },
+        {
+          "name": "Whiteout",
+          "threshold": 40,
+          "radius": 4.65,
+          "windup": 2.6,
+          "interval": 1.85,
+          "frequency": 2,
+          "power": 6
+        }
+      ]
+    }
+  },
+  "routes": {
+    "roads": "brine_home",
+    "brine_back": "roads",
+    "brine_down": "rowan_home",
+    "rowan_back": "roads",
+    "rowan_up": "brine_home",
+    "rowan_down": "clinker_home",
+    "clinker_back": "roads",
+    "clinker_up": "rowan_home",
+    "clinker_down": "rime_home",
+    "rime_back": "roads",
+    "rime_up": "clinker_home"
+  },
+  "secrets": {
+    "brine_cache": {
+      "clue": "brine_hint",
+      "item": "sage",
+      "quality": 2,
+      "hint": "The widow left her dowry beyond the eastern teeth."
+    },
+    "rowan_cache": {
+      "clue": "rowan_hint",
+      "item": "blossom",
+      "quality": 2,
+      "hint": "In Moon Hollow look for a cache beneath an autumn crown."
+    },
+    "clinker_cache": {
+      "clue": "clinker_hint",
+      "item": "amber",
+      "quality": 3,
+      "hint": "The pit beyond the bellows hides a miner’s strongbox."
+    },
+    "rime_cache": {
+      "clue": "rime_hint",
+      "item": "crystal",
+      "quality": 4,
+      "hint": "There is a pilgrim’s purse by Snowshoe Cairn."
+    }
+  },
+  "resources": {
+    "brine_ore0": "marsh",
+    "brine_ore1": "well",
+    "rowan_ore0": "moss",
+    "rowan_ore1": "blossom",
+    "clinker_ore0": "iron",
+    "clinker_ore1": "barrow",
+    "rime_ore0": "silver",
+    "rime_ore1": "crystal"
+  }
+}

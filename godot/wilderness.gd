@@ -1,0 +1,161 @@
+extends "res://frontier.gd"
+## The Far Roads share the streamed kit with the Confluence. The coast becomes
+## upland scree and forest ridges as the route climbs inland.
+const EARTH_TONES := ["617e57", "686e34", "69402f", "a4b5bf"]
+const TRACKS := ["cab592", "946435", "a9724c", "767b89"]
+const GROVES := [
+	["Alder", "Reeds", "Kelp", "Rosewood", "Maple", "Reeds"],
+	["Alder", "Fir", "Maple", "Fir", "Rosewood", "Fern"],
+	["Basalt", "Slate", "Basalt", "Cinder", "Azurite", "Basalt"],
+	["Slate", "Frost", "Fir", "Frost", "Column", "Silverleaf"]
+]
+var _growth := FastNoiseLite.new()
+
+
+func setup(world: Dictionary, weather: Node3D) -> void:
+	add_child(residents)
+	_world = world
+	_weather = weather
+	hide()
+	if not world.has("wilderness"):
+		return
+	_boundary = _rectangle(world.wilderness)
+	for area in world.areas:
+		if area.get("wild"):
+			_areas.append(_rectangle(area))
+	for c in EARTH_TONES:
+		_soil.append(Color(c).srgb_to_linear())
+	for c in TRACKS:
+		_roads.append(Color(c).srgb_to_linear())
+	_growth.seed = 443
+	_growth.frequency = 0.078
+
+
+func _district(z: float) -> int:
+	return clampi(floori((z - _boundary.get_center().y) / 80) + 2, 0, 3)
+
+
+func _blend(z: float) -> float:
+	return clampf((z - _boundary.get_center().y) / 80 + 1.5, 0, 3)
+
+
+func _elevation(p: Vector2, shore: float, bank: float) -> float:
+	if bank < 0.35:
+		return -0.022
+	var ridge := smoothstep(0.35, 9.0, bank)
+	var slope := _growth.get_noise_2dv(p)
+	var stone := ridge * (4.9 + 3.1 * slope) + shore * slope * 0.47
+	var inlet := smoothstep(0.05, 0.31, slope + 0.42 * smoothstep(182, 224, p.y))
+	return -0.022 + lerpf(-shore * 0.86, stone, inlet)
+
+
+func _initialize_land() -> void:
+	_terrain_kit()
+	for item in _world.wilderness.decor:
+		place(item[0], item[1], item[2], item[3], item[4], item[5])
+		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
+	for block in _world.blocks:
+		if not block.get("wild"):
+			continue
+		place(block.house, block.x, block.z, 0.81, block.yaw)
+		var side := 1 if block.yaw == 0 else -1
+		place("Banner", block.x + 2.33, block.z + side * 2.3, 0.98, 0.16)
+		lamp(block.x, block.z + side * 2.8, Color(LIGHTS[_district(block.z)]), 3.6)
+		scatter.append(_rectangle(block).grow(0.9))
+	for site in _world.sites:
+		if site.get("wild"):
+			_station(site)
+	flush()
+	_sync()
+
+
+func _station(site: Dictionary) -> void:
+	var p := Vector2(site.x, site.z)
+	var band := _district(site.z)
+	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))
+	if site.prop == "npc":
+		var actor := {
+			"id": site.id,
+			"x": site.x,
+			"z": site.z - 0.87,
+			"model": "Trader" if site.kind == "merchant" else "Warden"
+		}
+		residents.populate(site.race, [actor], [])
+		if site.kind == "merchant":
+			place("Bushel", site.x + 1.2, site.z - 0.7, 0.8, 0.1)
+			place("Elixirs", site.x + 1, site.z + 0.1, 1, 0.4)
+		else:
+			place(SYMBOLS[band], site.x, site.z, 0.83, 0.0, 0.017)
+	elif site.resource or site.kind == "secret":
+		harvest[site.id] = prop(site.prop, site.x, site.z - 0.46)
+	elif site.prop == "Arch":
+		place("Arch", site.x, site.z - 1.3, 0.83, 0)
+		for sign_x in [-1, 1]:
+			place("Spirit", site.x + 1.78 * sign_x, site.z - 1, 1, 0)
+	elif site.prop == "Skiff":
+		place("Skiff", site.x, site.z - 1.7, 1, 1.31)
+		place("Planks", site.x, site.z - 0.42, 1, 0, -0.08)
+		place("Banner", site.x - 1.68, site.z, 0.84, 0.11)
+	elif site.kind == "rest":
+		place("Kettle", site.x, site.z - 1.6, 1, 0)
+		place("Ember", site.x, site.z - 1, 0.82, 0)
+		place("Bushel", site.x + 1.13, site.z - 1.2, 0.91, 0.23)
+	else:
+		place(site.prop, site.x, site.z - 1.27, 1.26, 0)
+		for sign_x in [-1, 1]:
+			place("Column", site.x + 1.84 * sign_x, site.z - 1.18, 0.73, 0)
+		place(SYMBOLS[band], site.x, site.z, 0.64, 0, 0.018)
+	if not site.resource and site.kind != "secret":
+		lamp(site.x, site.z - 0.64, Color(LIGHTS[band]), 2.83)
+
+
+func refresh(data: Dictionary) -> void:
+	_progress = data
+	if _initialized:
+		_sync()
+
+
+func _sync() -> void:
+	for id in harvest:
+		harvest[id].visible = id in _progress.get("available", [])
+
+
+func follow(point: Vector3) -> void:
+	var p := Vector2(point.x, point.z)
+	visible = _boundary.has_point(p)
+	if not visible:
+		return
+	if not _initialized:
+		_initialize_land()
+	for material in materials.values():
+		material.set_shader_parameter("subject", point)
+	residents.follow(point, _weather.current == 2)
+	_stream(p)
+
+
+func _wilds(corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+	for i in 15:
+		for j in 15:
+			var p := corner + Vector2(i + rng.randf(), j + rng.randf()) * (TILE / 15.0)
+			if contains(scatter, p):
+				continue
+			var bank := 100.0
+			for area in nearby:
+				var edge := (p - area.get_center()).abs() - area.size / 2
+				bank = minf(bank, maxf(edge.x, edge.y))
+			var size := rng.randf_range(0.62, 1.6)
+			var angle := rng.randf() * TAU
+			var density := _growth.get_noise_2dv(p)
+			if bank > 0.84 and bank < 12 and rng.randf() < 0.48 + density:
+				var y := _elevation(p, clampf((bank - 0.42) * 0.78, 0, 1), bank)
+				var tree: String = GROVES[band][rng.randi() % 6]
+				if y < -0.4:
+					tree = "Reeds" if band == 0 else "Slate"
+				# Leave room to read targeting circles along narrow ridgelines.
+				if tree in CANOPY:
+					size *= lerpf(0.51, 0.79, smoothstep(1, 8, bank))
+				place(tree, p.x, p.y, size, angle, y - 0.15)
+			elif absf(bank) < 1.14:
+				place("Stone" if band < 2 else "Slate", p.x, p.y, size * 0.78, angle, -0.28)
+			elif bank < -1 and rng.randf() < 0.16 + density * 0.23:
+				place(DETAILS[band][rng.randi() % 5], p.x, p.y, size * 0.42, angle)

@@ -128,6 +128,13 @@ func _in_frontier(p: Vector2) -> bool:
 
 
 func _on_layer(site: Dictionary) -> bool:
+	if site.get("wild", false) or expedition.get("id") == "wild":
+		return (
+			site.get("wild", false)
+			and expedition.get("id") == "wild"
+			and site.kind != "secret"
+			and site.id in frame.available
+		)
 	if expedition:
 		return site.kind == "frontier" or _in_frontier(world_point(site))
 	if site.kind == "frontier":
@@ -171,6 +178,12 @@ func update_state(data: Dictionary) -> void:
 	center = world_point(data.party[int(data.leader)])
 	story = {}
 	expedition = world.frontier if _in_frontier(center) else {}
+	if (
+		world.has("wilderness")
+		and absf(center.y - world.wilderness.z) < world.wilderness.d / 2
+		and absf(center.x - world.wilderness.x) < world.wilderness.w / 2
+	):
+		expedition = world.wilderness
 	for section in world.get("origins", []):
 		if absf(center.x - section.x) < 48:
 			story = section
@@ -247,7 +260,10 @@ func _relief() -> ImageTexture:
 	for area in world.areas:
 		if below and (area.x > 310) != (center.x > 310):
 			continue
-		if area.get("frontier", false) == expedition.is_empty():
+		if (
+			area.get("wild" if expedition.get("id") == "wild" else "frontier", false)
+			== expedition.is_empty()
+		):
 			continue
 		var extent := Vector2(area.w, area.d)
 		var corner := (world_point(area) - origin() - extent * 0.5) * density + Vector2.ONE * N / 2
@@ -365,9 +381,9 @@ func _roads() -> void:
 	var zones: Array = []
 	for area in world.areas:
 		if expedition:
-			if not area.get("frontier", false):
+			if not area.get("wild" if expedition.get("id") == "wild" else "frontier", false):
 				continue
-		elif area.get("story", "") != story.get("id", "") or area.x > 150:
+		elif area.get("wild") or area.get("story", "") != story.get("id", "") or area.x > 150:
 			continue
 		var extent := Vector2(area.w, area.d)
 		zones.append(Rect2(world_point(area) - extent / 2, extent))
@@ -480,6 +496,8 @@ func _badge(kind: String) -> String:
 		kind
 		in [
 			"gate",
+			"Arch",
+			"Skiff",
 			"altar",
 			"dungeon",
 			"sigil",
@@ -578,6 +596,8 @@ func _caption(at: Vector2, word: String, pt: int, c: Color, outline: int = 4) ->
 
 
 func _route() -> Dictionary:
+	if expedition.get("id") == "wild":
+		return {"progress": heading}
 	return frame.frontier if frame.get("frontier") else {}
 
 
@@ -607,7 +627,7 @@ func _titles() -> void:
 			continue
 		if expedition:
 			if (
-				not area.get("frontier", false)
+				not area.get("wild" if expedition.get("id") == "wild" else "frontier", false)
 				or maxf(area.w, area.d) > minf(area.w, area.d) * 2.25
 				or not area.get("name", "")
 				or area.get("kind", "") in ["path", "passage", "road"]
@@ -720,13 +740,18 @@ func _panel() -> void:
 	var rows: PackedStringArray = (
 		["vault_exit", "dawn", "dusk", "vault_seal", "vault_return"]
 		if below
-		else ["camp", "warden", "market", "recruit", "gateway"]
+		else ["camp", "warden", "market", "recruit", "gateway", "roads"]
 	)
 	if below and center.x > 310:
 		rows = ["amber_exit", "elm_key", "ash_key", "yew_key", "amber_arch"]
 		if center.y < -34:
 			rows = ["amber_return"]
-	if expedition:
+	if expedition.get("id") == "wild":
+		rows.clear()
+		for site in world.sites:
+			if site.get("wild") and absf(site.z - center.y) <= 40 and site.get("to"):
+				rows.append(site.id)
+	elif expedition:
 		rows.clear()
 		var route := _route()
 		for id in [route.get("next_site", ""), route.get("checkpoint", ""), "cf00"]:
@@ -816,7 +841,7 @@ func _panel() -> void:
 	var labels := [
 		"Camp & trade", "People", "Party leader", "Gates & bells", "Found treasure", "Objectives"
 	]
-	if expedition:
+	if expedition and expedition.get("id") != "wild":
 		labels = ["Stations", "Crews", "Party leader", "Crossings", "Salvage", "Objectives"]
 	for i in keys.size():
 		var p := Vector2(x, y + 155 + (8.25 + i * 0.87) * h)

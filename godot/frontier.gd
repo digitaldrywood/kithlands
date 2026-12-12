@@ -74,7 +74,7 @@ func _rectangle(area: Dictionary) -> Rect2:
 	return Rect2(Vector2(area.x, area.z) - extent / 2, extent)
 
 
-func _initialize_land() -> void:
+func _terrain_kit() -> void:
 	_initialized = true
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
 	for pack in [KIT, VAULT, common]:
@@ -83,20 +83,11 @@ func _initialize_land() -> void:
 			library[str(item.name)] = item.mesh
 		templates.free()
 	_load_kit("frontier")
-	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
-		var mat := ShaderMaterial.new()
-		mat.shader = OCCLUSION
-		mat.set_shader_parameter("grain", _weather.noise)
-		mat.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
-		mat.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
-		mat.set_shader_parameter("lava", kind == "Lava")
-		mat.set_shader_parameter("reef", kind == "Reef")
-		mat.set_shader_parameter("pool", kind == "Pool")
-		mat.set_shader_parameter("foliage", kind == "Plant")
-		mat.set_shader_parameter("timber", kind == "Wood")
-		mat.set_shader_parameter("ground", kind in ["Ground", "Reef"])
-		_weather.surfaces.append(mat)
-		materials[kind] = mat
+	_terrain_materials(_weather)
+
+
+func _initialize_land() -> void:
+	_terrain_kit()
 	rng.seed = 1489
 	for way in _world.areas:
 		if way.get("frontier", false) and way.w != way.d:
@@ -255,6 +246,14 @@ func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	return root
 
 
+func _elevation(_p: Vector2, shore: float, _bank: float) -> float:
+	return -0.022 - shore * 0.86
+
+
+func _blend(z: float) -> float:
+	return clampf((z + 160) / 80 - 0.5, 0, 3)
+
+
 func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -277,9 +276,9 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 					lane = minf(lane, maxf(offset.x, edge.y))
 			var wave := sin(p.x * 0.82) * cos(p.y * 0.62) + 0.31 * sin(p.y * 2.4 + p.x)
 			var shore := clampf((bank - 0.42 + wave * 0.24) * 0.78, 0, 1)
-			var height := -0.022 - shore * 0.86
+			var height := _elevation(p, shore, bank)
 			var trail := smoothstep(3.21, 0.43, lane + wave * 0.62)
-			var blend := clampf((p.y + 160) / 80 - 0.5, 0, 3)
+			var blend := _blend(p.y)
 			var a := floori(blend)
 			var b := mini(a + 1, 3)
 			var weight := smoothstep(0.29, 0.71, blend - a)
@@ -295,6 +294,11 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 				tris.append_array(
 					PackedInt32Array([n - TILE - 2, n - TILE - 1, n, n - TILE - 2, n, n - 1])
 				)
+	for j in range(1, TILE):
+		for i in range(1, TILE):
+			var n := j * (TILE + 1) + i
+			var north := points[n - TILE - 1] - points[n + TILE + 1]
+			normals[n] = (points[n + 1] - points[n - 1]).cross(north).normalized()
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points

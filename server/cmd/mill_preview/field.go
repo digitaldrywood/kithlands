@@ -63,6 +63,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initFrontier(dir); err != nil {
 		return nil, err
 	}
+	if err = f.initWild(dir); err != nil {
+		return nil, err
+	}
 	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
@@ -93,6 +96,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		f.Foes = append(f.Foes, foeState{fieldEnemy: fieldEnemy{point: p.point, ID: p.ID, Name: spec.Name, Kind: p.Kind, Level: p.Level, HP: hp, MaxHP: hp, Aggro: spec.Aggro}})
 	}
 	if err = f.initEconomy(dir); err != nil {
+		return nil, err
+	}
+	if err = f.checkWild(); err != nil {
 		return nil, err
 	}
 	if err = f.checkMastery(); err != nil {
@@ -484,6 +490,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.gardenFrame(&frame)
 	f.rosterFrame(&frame)
 	f.questFrame(&frame)
+	f.wildFrame(&frame)
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)

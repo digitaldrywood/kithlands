@@ -9,6 +9,18 @@ const VAULT := preload("res://assets/region_vault.glb")
 const EARTH := preload("res://assets/region_ground.glb")
 const OCCLUSION := preload("res://region.gdshader")
 const FOREST := ["Alder", "Maple", "Fir", "Fir"]
+const CANOPY := ["Alder", "Maple", "Silverleaf", "Rosewood", "Cinder", "Fir"]
+const VERGE := {
+	"alden": "Clover",
+	"rook": "Scoria",
+	"mira": "Campion",
+	"brin": "Pyrite",
+	"kest": "Briar",
+	"fenn": "Anemone",
+	"vara": "Rime",
+	"oren": "Briar",
+	"sol": "Straw"
+}
 const TIMBER := [
 	"Weirhouse",
 	"Watch",
@@ -102,6 +114,28 @@ var _sky: Node3D
 var _building_land := false
 
 
+func _terrain_materials(weather: Node3D) -> void:
+	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef", "Crown"]:
+		var material := ShaderMaterial.new()
+		material.shader = OCCLUSION
+		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
+		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
+		material.set_shader_parameter("grain", weather.noise)
+		material.set_shader_parameter("sward", preload("res://surfaces/sward.png"))
+		material.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
+		material.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
+		material.set_shader_parameter("lava", kind == "Lava")
+		material.set_shader_parameter("reef", kind == "Reef")
+		material.set_shader_parameter("pool", kind == "Pool")
+		material.set_shader_parameter("foliage", kind in ["Plant", "Crown"])
+		material.set_shader_parameter("canopy", kind == "Crown")
+		material.set_shader_parameter("leaflets", preload("res://surfaces/leaflets.png"))
+		material.set_shader_parameter("timber", kind == "Wood")
+		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
+		weather.surfaces.append(material)
+		materials[kind] = material
+
+
 func setup(world: Dictionary, weather: Node3D) -> void:
 	_sky = weather
 	add_child(residents)
@@ -110,30 +144,16 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for story in world.get("origins", []):
 		prologues[story.id] = {"center": Vector2(story.x, story.z), "rooms": [], "residents": []}
 	var common: PackedScene = load(ORIGINS if ResourceLoader.exists(ORIGINS) else BASE)
-	for pack in [KIT, VAULT, common]:
+	for pack in [KIT, VAULT, common, preload("res://assets/verge.glb")]:
 		var templates: Node = pack.instantiate()
 		for item in templates.find_children("*", "MeshInstance3D", true, false):
 			library[str(item.name)] = item.mesh
 		templates.free()
-	for kind in ["Ground", "Plant", "Rock", "Wood", "Pool", "Lava", "Reef"]:
-		var material := ShaderMaterial.new()
-		material.shader = OCCLUSION
-		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
-		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
-		material.set_shader_parameter("grain", weather.noise)
-		material.set_shader_parameter("lava", kind == "Lava")
-		material.set_shader_parameter("reef", kind == "Reef")
-		material.set_shader_parameter("pool", kind == "Pool")
-		material.set_shader_parameter("foliage", kind == "Plant")
-		material.set_shader_parameter("timber", kind == "Wood")
-		material.set_shader_parameter("ground", kind in ["Ground", "Reef"])
-		weather.surfaces.append(material)
-		materials[kind] = material
+	_terrain_materials(weather)
 	for id in FLOOR:
 		var paving: ShaderMaterial = (
 			(materials.Reef if id == "fenn" else materials.Ground).duplicate()
 		)
-		paving.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
 		paving.set_shader_parameter("habitat", FLOOR[id])
 		weather.surfaces.append(paving)
 		materials[id] = paving
@@ -144,6 +164,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		mesh.material_override = materials.Ground
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for zone in world.areas:
+		if zone.get("wild", false):
+			continue
 		var extent := Vector2(zone.w, zone.d)
 		var rect := Rect2(Vector2(zone.x, zone.z) - extent / 2, extent)
 		if zone.has("story"):
@@ -160,6 +182,13 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			entry.kind, entry.x, entry.z, entry.get("size", 1.0), deg_to_rad(entry.get("angle", 0))
 		)
 	for site in world.sites:
+		if site.get("wild", false):
+			continue
+		if site.id == "roads":
+			place("Banner", site.x - 1, site.z - 1, 1, 0)
+			place("Bushel", site.x + 1, site.z - 1, 1, 0)
+			lamp(site.x - 1, site.z, Color("f6c466"), 3)
+			continue
 		if site.kind == "story":
 			story_site(site)
 			continue
@@ -204,6 +233,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 
 
 func flush() -> void:
+	var verge_kinds := VERGE.values()
 	for key in batches:
 		var transforms: Array = batches[key]
 		var kind: String = key[0]
@@ -222,7 +252,19 @@ func flush() -> void:
 		)
 		instance.visibility_range_end = 38.0
 		instance.visibility_range_end_margin = 4
-		if kind in ["Tuft", "Pebbles", "Litter", "Fern", "Foxglove", "Daisy"]:
+		if kind in CANOPY:
+			instance.material_override = materials.get("Crown", materials.Plant)
+		elif kind in verge_kinds:
+			instance.material_override = (
+				materials.Rock if kind in ["Scoria", "Pyrite"] else materials.Plant
+			)
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			instance.visibility_range_end = 20
+			instance.visibility_range_end_margin = 2
+			instance.lod_bias = 0.56
+		elif kind in ["Tuft", "Pebbles", "Litter", "Fern", "Foxglove", "Daisy"]:
+			instance.visibility_range_end = 25
+			instance.lod_bias = 0.7
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_scenery(instance)
 	batches.clear()
@@ -569,7 +611,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	var rooms: Array = chapter.rooms
 	var water := id in ["alden", "oren", "sol", "rook"]
 	rng.seed = id.hash()
-	terrain(id, chapter, water)
+	preload("res://homeland_terrain.gd").build(self, id, chapter, water)
 	var building: Array[Vector2] = []
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)
@@ -646,6 +688,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					place("Reeds", p.x, p.y, k, a, -0.29)
 				continue
 			if n > 0.67:
+				if id in ["alden", "oren"] and dist > 0.8:
+					place("Hummock", p.x, p.y, k, a)
 				place(styles[5], p.x, p.y, k * (2.6 if id == "brin" else 1.04), a)
 			elif n < 0.31:
 				place(
@@ -658,73 +702,6 @@ func landscape(id: String, chapter: Dictionary) -> void:
 			if dist < 4 or n < 0.38:
 				place(styles[6], p.x + 0.51, p.y + 0.56, k * 0.84, a)
 				place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a)
-
-
-func terrain(id: String, chapter: Dictionary, water: bool) -> void:
-	var focus: Vector2 = chapter.center
-	var soil := Color(BIOMES[id][0]).srgb_to_linear()
-	var road := Color(BIOMES[id][1]).srgb_to_linear()
-	var mesh := ArrayMesh.new()
-	var data := []
-	data.resize(Mesh.ARRAY_MAX)
-	var points := PackedVector3Array()
-	var colors := PackedColorArray()
-	var normals := PackedVector3Array()
-	var triangles := PackedInt32Array()
-	const N := 93
-	for j in N:
-		for i in N:
-			var p := focus + Vector2(i - 46, j - 46)
-			var bank := 100.0
-			var path := 100.0
-			var wave := sin(p.x * 0.59) * cos(p.y * 0.54)
-			for room in chapter.rooms:
-				var rect: Rect2 = room.rect
-				var offset := (p - rect.get_center()).abs()
-				var edges := offset - rect.size / 2
-				bank = minf(bank, maxf(edges.x, edges.y))
-				if rect.size.x == rect.size.y:
-					path = minf(path, offset.length() * 0.72)
-				elif rect.size.x > rect.size.y:
-					path = minf(path, maxf(edges.x, offset.y))
-				else:
-					path = minf(path, maxf(edges.y, offset.x))
-			var h := -0.018
-			if water:
-				h -= clampf(bank - 0.46 + wave * 0.32, 0, 1) * 0.66
-			var mix := clampf(2.24 - path + wave * 0.51 + rng.randf_range(-0.42, 0.42), 0, 1)
-			var tint := soil.lerp(road, mix)
-			var value := clampf(
-				0.86 + wave * 0.34 + rng.randf_range(-0.18, 0.18) - clampf(bank * 0.1, 0, 0.4),
-				0.34,
-				1.38
-			)
-			colors.append(Color(tint.r * value, tint.g * value, tint.b * value))
-			points.append(Vector3(p.x, h, p.y))
-			normals.append(Vector3.UP)
-			if i > 0 and j > 0:
-				var n := j * N + i
-				triangles.append_array(PackedInt32Array([n - N - 1, n - N, n, n - N - 1, n, n - 1]))
-	data[Mesh.ARRAY_VERTEX] = points
-	data[Mesh.ARRAY_INDEX] = triangles
-	data[Mesh.ARRAY_NORMAL] = normals
-	data[Mesh.ARRAY_COLOR] = colors
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-	var land := MeshInstance3D.new()
-	land.mesh = mesh
-	land.material_override = materials[id]
-	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_scenery(land)
-	if water:
-		var lake := MeshInstance3D.new()
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(92, 92)
-		plane.subdivide_width = 92
-		plane.subdivide_depth = 92
-		lake.mesh = plane
-		lake.material_override = materials.Lava if id == "rook" else materials.Pool
-		lake.position = Vector3(focus.x, -0.244, focus.y)
-		_scenery(lake)
 
 
 # Collect footprints after the road union is known. Doorways can then face

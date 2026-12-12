@@ -73,6 +73,9 @@ func (f *fieldSession) questItem(id string, amount int) {
 }
 func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
+	if _, ok := f.wild.Foes[e.Kind]; ok {
+		f.questItem("guardian:"+e.ID, 1)
+	}
 	f.advanceStory(e.ID, true)
 }
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
