@@ -1,6 +1,7 @@
 extends RefCounted
 ## Ground gaits use actual distance in rig space. The upper limb pivots
 ## remain attached, with the paw rising only during the recovery stroke.
+const FOOTPRINT := preload("res://creature_footprint.gd")
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
@@ -24,7 +25,7 @@ var _frame := Transform3D.IDENTITY
 var _loosened := {}
 var _vanish: ShaderMaterial
 var _surfaces := {}
-var _shadow_size := Basis.IDENTITY
+var _footprint: FOOTPRINT
 
 
 func bind(body: Node3D) -> void:
@@ -451,8 +452,9 @@ func revive(rig: Node3D, size: Vector3) -> void:
 		if is_instance_valid(node):
 			node.material_override = _surfaces[node]
 	_surfaces.clear()
-	if _fall > 0.:
-		rig.get_parent().shadow.basis = _shadow_size
+	if _footprint:
+		rig.get_parent().shadow.transform = _footprint.shadow
+		_footprint = null
 	for joint in _loosened:
 		joint.transform = _loosened[joint]
 	_loosened.clear()
@@ -470,7 +472,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var rig: Node3D = actor.rig
 	if _fall == 0.:
 		_start = rig.transform
-		_shadow_size = actor.shadow.basis
+		_footprint = FOOTPRINT.new(actor)
 	_fall = minf(1., _fall + dt / (1.12 if actor.kind in ["boss", "archivist"] else .86))
 	var impact := smoothstep(.06, .57, _fall)
 	var settle := smoothstep(.70, 1., _fall)
@@ -575,7 +577,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var final := Vector3(0, lift * size.y, final_z * size.z)
 	# Guardians and flyers already track the grade throughout the
 	# fall. Other rigs roll onto the grade as they make contact.
-	var normal := Vector3(-_shadow_size.x.y, 1., -_shadow_size.z.y).normalized()
+	var normal := _footprint.normal
 	var tilt := Quaternion(Vector3.UP, normal)
 	var end_pose := Quaternion.from_euler(end)
 	if _guardian or _native or _airborne:
@@ -594,6 +596,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 			+ settle_axis * (.036 * arc + .016 * bounce - dip) * size.y
 		)
 	)
+	_footprint.follow(actor, _fall, impact, _airborne)
 	if settle > 0.:
 		_fade(actor, settle)
 	return _fall >= 1.
@@ -606,11 +609,12 @@ func _fade(actor: Node3D, progress: float) -> void:
 		if not _vanish:
 			_vanish = ShaderMaterial.new()
 			_vanish.shader = preload("res://field_release.gdshader")
+		_vanish.set_shader_parameter("front", _footprint.release_plane(actor))
 		for node: MeshInstance3D in actor.rig.find_children("*", "MeshInstance3D", true, false):
 			_surfaces[node] = node.material_override
 			node.material_override = _vanish
 	_vanish.set_shader_parameter("progress", progress)
-	actor.shadow.basis = _shadow_size.scaled(Vector3.ONE * maxf(.005, 1. - progress))
+	actor.shadow.basis = _footprint.landed.scaled(Vector3.ONE * maxf(.005, 1. - progress))
 
 
 # Recoil pulls in the siphons. The collector's dial winds up before
