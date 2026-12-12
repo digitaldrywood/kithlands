@@ -327,6 +327,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		}
 		f.engaging = ""
 	}
+	// Repeated taps on the same site must not restart a running channel.
+	if f.gathering != "" && c.Action == "use:"+f.gathering {
+		c.Action = ""
+	}
 	if f.direction != (point{}) || c.Go || c.Action != "" {
 		f.gathering = ""
 		f.gatherCast = fieldCast{}

@@ -107,7 +107,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			opt.Label = f.contractStage().Objective
 			return opt, site.ID == f.contractGoal().ID
 		}
-		return opt, step == strconv.Itoa(f.Chapters[id])
+		return opt, step == strconv.Itoa(f.Chapters[id]) || (f.Chapters[id] == fieldwork && step == strconv.Itoa(councilVisit))
 	}
 	if site.Kind == "dial" {
 		return option{ID: site.ID, Label: "Turn " + site.Name}, f.lights() != 7
@@ -153,14 +153,18 @@ func (f *fieldSession) interact() {
 				return
 			}
 		}
+		duration := f.chapterChannel(site)
 		if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" && f.Refill[site.ID] <= f.Elapsed {
+			duration = 1.1
+		}
+		if duration > 0 {
 			if f.Casting.Remaining > 0 {
 				f.Progress.Message = "Finish casting first."
 				return
 			}
 			if f.gathering == "" {
 				f.gathering = site.ID
-				f.gatherCast = fieldCast{site.Name, 1.1, 1.1}
+				f.gatherCast = fieldCast{site.Name, duration, duration}
 			}
 			if f.gatherCast.Remaining > 0 {
 				f.pending = site.ID

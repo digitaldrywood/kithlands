@@ -295,6 +295,9 @@ func (e *foeState) disengage() {
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
+	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
+		return
+	}
 	if strings.HasPrefix(e.ID, "cf_") && e.HP == 0 {
 		return
 	}

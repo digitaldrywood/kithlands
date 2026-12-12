@@ -47,6 +47,9 @@ type contractRun struct {
 }
 
 func (f *fieldSession) initContracts(dir string) error {
+	if err := f.checkChronicles(); err != nil {
+		return err
+	}
 	b, err := os.ReadFile(filepath.Join(dir, "field_contracts.json"))
 	if err != nil {
 		return err
@@ -126,7 +129,7 @@ func (f *fieldSession) validateContract(s *expedition) error {
 	return nil
 }
 func (f *fieldSession) contractReady(d contractDef) bool {
-	return f.unlocked(d.ID) && f.Chapters[d.ID] >= len(f.story(d.ID).Steps) && f.Progress.Size == 3 && f.canSwap()
+	return f.unlocked(d.ID) && f.completedOrigin(d.ID) && f.Progress.Size == 3 && f.canSwap()
 }
 func (f *fieldSession) contractAction(id string) {
 	if id == "leave" {
@@ -335,7 +338,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 			}
 		}
 		objective := "Start at camp with a full party."
-		if f.Chapters[d.ID] < len(f.story(d.ID).Steps) {
+		if !f.completedOrigin(d.ID) {
 			objective = "Finish " + f.hero(d.ID).Name + "’s story."
 		}
 		if v.ContractID == d.ID {

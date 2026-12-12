@@ -1,0 +1,237 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// The original five site IDs also anchor contracts and old save files.
+// Each second act adds a decision, expedition, encounter, repair and return.
+const (
+	councilVisit = iota + 5
+	fieldwork
+	sentinel
+	restoration
+	homecoming
+)
+
+type chronicle struct {
+	Title, Speaker, Clue, Question                                string
+	Choices                                                       [][3]string
+	Rooms                                                         [][2]float64
+	Roads                                                         [][2]int
+	Route                                                         []int
+	Foe, Guard, Livery, Profession, Resource, Prop, Trade, Reward string
+	Steps                                                         [][2]string
+}
+
+func loadChronicles(dir string) (map[string]chronicle, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "field_chronicles.json"))
+	if err != nil {
+		return nil, err
+	}
+	var book map[string]chronicle
+	if err = json.Unmarshal(data, &book); err != nil {
+		return nil, err
+	}
+	return book, nil
+}
+
+func (f *fieldSession) extendStory(d *storyDef, c chronicle) error {
+	if len(c.Steps) != 5 || len(c.Route) != 4 || len(c.Choices) != 2 || c.Title == "" || c.Speaker == "" || c.Clue == "" || c.Question == "" || c.Guard == "" {
+		return fmt.Errorf("incomplete chronicle for %s", d.ID)
+	}
+	for _, r := range c.Rooms {
+		d.Points = append(d.Points, point{r[0], r[1]})
+	}
+	for _, room := range c.Route {
+		if room < 0 || room >= len(d.Points) {
+			return fmt.Errorf("invalid route for %s", d.ID)
+		}
+	}
+	d.Roads = append(d.Roads, c.Roads...)
+	d.Chronicle = c
+	if _, ok := f.rules.Foes[c.Foe]; !ok {
+		return fmt.Errorf("unknown guardian for %s", d.ID)
+	}
+	if _, err := strconv.ParseUint(c.Livery, 16, 24); err != nil || len(c.Livery) != 6 {
+		return fmt.Errorf("invalid guardian color for %s", d.ID)
+	}
+	props := []string{"npc", c.Prop, c.Foe, "altar", "treasure"}
+	for i, s := range c.Steps {
+		if s[0] == "" || s[1] == "" {
+			return fmt.Errorf("missing step %d for %s", i, d.ID)
+		}
+		d.Steps = append(d.Steps, [3]string{props[i], s[0], s[1]})
+	}
+	return nil
+}
+
+func (f *fieldSession) checkChronicles() error {
+	for _, d := range f.storyDefs {
+		c := d.Chronicle
+		if !slices.Contains(f.economy.Professions, c.Profession) || !slices.Contains(f.economy.Professions, c.Trade) || f.material(c.Resource).ID == "" {
+			return fmt.Errorf("invalid trade for %s", d.ID)
+		}
+		for _, choice := range c.Choices {
+			if choice[0] == "" || choice[1] == "" || f.material(choice[2]).ID == "" {
+				return fmt.Errorf("invalid choice for %s", d.ID)
+			}
+		}
+		for _, path := range f.hero(d.ID).Classes {
+			if !slices.ContainsFunc(f.economy.Equipment, func(g fieldItem) bool { return g.Slot == c.Reward && g.Role == path.Role }) {
+				return fmt.Errorf("missing reward for %s %s", d.ID, path.Title)
+			}
+		}
+	}
+	return nil
+}
+
+func (d storyDef) location(i int) point {
+	switch i {
+	case 0:
+		return d.Points[0].add(point{3, 2})
+	case councilVisit:
+		return d.Points[4].add(point{3, -2})
+	case fieldwork, sentinel, restoration, homecoming:
+		offsets := []point{{-2, -2}, {0, 0}, {-3, 2}, {3, 3}}
+		return d.Points[d.Chronicle.Route[i-fieldwork]].add(offsets[i-fieldwork])
+	default:
+		return d.Points[i]
+	}
+}
+
+func (f *fieldSession) migrateChapters(s *expedition) error {
+	for id, n := range s.Chapters {
+		d := f.story(id)
+		if d.ID == "" || n < 0 || n > len(d.Steps) {
+			return fmt.Errorf("invalid chapter for %s", id)
+		}
+		if s.StoryEdition == 0 && n == councilVisit && s.Unlocked[id] {
+			// Completed legacy stories keep their contract access. Replaying
+			// them offers the new chapters and their one-time rewards.
+			s.Chapters[id] = len(d.Steps)
+		}
+	}
+	s.StoryEdition = 1
+	return nil
+}
+
+func (f *fieldSession) chapterEncounter(e *foeState) bool {
+	id, index, ok := strings.Cut(strings.TrimPrefix(e.ID, "origin_"), "_")
+	if !ok {
+		return false
+	}
+	if index == strconv.Itoa(sentinel) {
+		if id != f.soloID() || f.Chapters[id] != sentinel {
+			e.HP = 0
+			e.Chasing = false
+			e.Respawn = 0
+			return true
+		}
+		c := f.story(id).Chronicle
+		e.Name = c.Guard
+		e.Livery = c.Livery
+	} else if id == f.soloID() && f.Chapters[id] >= councilVisit {
+		e.HP = 0
+		e.Chasing = false
+		return true
+	}
+	return false
+}
+
+func (f *fieldSession) chapterChannel(site fieldSite) float64 {
+	if site.Kind != "story" || f.Home == nil {
+		return 0
+	}
+	id := f.soloID()
+	step := f.Chapters[id]
+	if (step == fieldwork || step == restoration) && site.ID == f.story(id).stepID(step) {
+		if step == restoration {
+			return 2.2
+		}
+		return 1.5
+	}
+	return 0
+}
+
+func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
+	c := d.Chronicle
+	card := &councilCard{Name: c.Speaker, HeroID: d.ID, Clue: c.Clue, Question: c.Question, Replies: []answer{}, Reward: "Rare material"}
+	for i, choice := range c.Choices {
+		id := "pledge:" + d.ID + ":" + strconv.Itoa(i)
+		if f.Marks[id] > 0 {
+			card.Solved = true
+			card.Response = choice[1]
+			card.Reward = f.material(choice[2]).Name
+			card.Replies = []answer{}
+			return card
+		}
+		card.Replies = append(card.Replies, answer{ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name})
+	}
+	return card
+}
+func (f *fieldSession) pledge(card *councilCard, action string) {
+	d := f.story(card.HeroID)
+	if f.Chapters[d.ID] != fieldwork || !f.near(f.place(d.stepID(councilVisit))) {
+		return
+	}
+	for i, r := range card.Replies {
+		if action == "reply:"+r.ID {
+			choice := d.Chronicle.Choices[i]
+			f.questItem(r.ID, 1)
+			f.give(choice[2], 1)
+			f.Progress.Message = choice[1]
+			return
+		}
+	}
+}
+
+func (f *fieldSession) chronicleStep(d storyDef, i int) {
+	c := d.Chronicle
+	switch i {
+	case councilVisit:
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: d.stepID(i)})
+	case fieldwork, restoration:
+		key := "chronicle:" + d.stepID(i)
+		if f.Marks[key] == 0 {
+			f.questItem(key, 1)
+			if i == fieldwork {
+				f.practice(c.Profession, 2)
+				f.give(c.Resource, 1)
+				f.discover(c.Profession, c.Resource)
+			} else {
+				f.practice(c.Trade, 3)
+			}
+		}
+		if i == fieldwork {
+			f.events = append(f.events, fieldEvent{Kind: "gather", Actor: "0", Target: d.stepID(i)})
+		} else {
+			f.tradeEvent("craft")
+		}
+	}
+}
+
+func (f *fieldSession) chronicleReward(d storyDef) string {
+	key := "heirloom:" + d.ID
+	if f.Marks[key] > 0 {
+		return ""
+	}
+	for _, g := range f.economy.Equipment {
+		if g.Slot == d.Chronicle.Reward && g.Role == f.hero(d.ID).Role {
+			f.questItem(key, 1)
+			return f.rollGear(g.ID, 2)
+		}
+	}
+	return ""
+}
+
+// Leaving midway through a replay must not lock previously earned contracts.
+func (f *fieldSession) completedOrigin(id string) bool {
+	return f.Chapters[id] >= len(f.story(id).Steps) || f.Marks["completed_origin:"+id] > 0
+}

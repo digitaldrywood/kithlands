@@ -525,6 +525,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if err := f.migrateChapters(s); err != nil {
+		return err
+	}
 	if err := f.checkTraining(s); err != nil {
 		return err
 	}

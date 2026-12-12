@@ -15,6 +15,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Chronicle                 chronicle
 	Hall                      councilHall
 	Council                   councilDef
 	ID, Name, Intro           string
@@ -25,7 +26,8 @@ type storyDef struct {
 	Start                     point
 }
 type fieldStories struct {
-	Chapters map[string]int `json:"chapters,omitempty"`
+	StoryEdition int            `json:"story_edition,omitempty"`
+	Chapters     map[string]int `json:"chapters,omitempty"`
 }
 type storyView struct {
 	Story storyCard `json:"story"`
@@ -73,12 +75,20 @@ func (f *fieldSession) initStories(dir string) error {
 		buf, _ := json.Marshal(item)
 		return buf
 	}
+	chronicles, err := loadChronicles(dir)
+	if err != nil {
+		return err
+	}
+	f.StoryEdition = 1
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
 		}
 		seen[d.ID] = true
+		if err = f.extendStory(&d, chronicles[d.ID]); err != nil {
+			return err
+		}
 		center := point{-300 - 100*float64(i), 0}
 		origins = append(origins, tile(d.ID, d.ID, d.Name, "", center, 72, 72))
 		for j, p := range d.Points {
@@ -131,17 +141,17 @@ func (f *fieldSession) initStories(dir string) error {
 		person, _ := json.Marshal(map[string]any{"id": d.stepID(-2), "name": d.Resident, "story": d.ID, "prop": "npc", "model": d.Model, "kind": "story", "x": resident.X, "z": resident.Z})
 		sites = append(sites, person)
 		for j, step := range d.Steps {
-			p := center.add(d.Points[j])
-			switch j {
-			case 0:
-				p = p.add(point{3, 2})
-			}
+			p := center.add(d.location(j))
 			prop := step[0]
 			if _, enemy := f.rules.Foes[prop]; enemy {
 				f.world.Patrols = append(f.world.Patrols, patrol{point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
 				prop = "trail"
 			}
-			sites = append(sites, tile(d.stepID(j), d.ID, step[1], prop, p, 0, 0))
+			name := step[1]
+			if j == councilVisit {
+				name = d.Chronicle.Speaker
+			}
+			sites = append(sites, tile(d.stepID(j), d.ID, name, prop, p, 0, 0))
 		}
 		f.storyDefs = append(f.storyDefs, d)
 	}
@@ -182,6 +192,14 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 		text = d.Steps[step-1][2]
 	}
 	frame.Story = storyCard{ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	if step >= councilVisit {
+		frame.Story.Name = d.Chronicle.Title
+		if step == fieldwork {
+			if c := f.chronicleCard(d); c.Solved {
+				frame.Story.Description = c.Response + " " + text
+			}
+		}
+	}
 	frame.Objective = frame.Story.Objective
 }
 func (f *fieldSession) storyAction(action string) bool {
@@ -202,6 +220,9 @@ func (f *fieldSession) storyAction(action string) bool {
 	}
 	if f.Chapters == nil {
 		f.Chapters = map[string]int{}
+	}
+	if f.Chapters[id] >= len(d.Steps) {
+		f.questItem("completed_origin:"+id, 1)
 	}
 	if f.Chapters[id] >= len(d.Steps) || f.Chapters[id] < 0 {
 		f.Chapters[id] = 0
@@ -235,6 +256,10 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	if i < 0 || i >= len(d.Steps) {
 		return
 	}
+	if i == fieldwork && id == d.stepID(councilVisit) && !kill {
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		return
+	}
 	if id != d.stepID(i) {
 		if !kill {
 			f.Progress.Message = d.Steps[i][1]
@@ -248,7 +273,9 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	f.Chapters[d.ID] = i + 1
 	f.dirty = true
 	f.Progress.Message = d.Steps[i][2]
+	f.chronicleStep(d, i)
 	if i+1 == len(d.Steps) {
+		reward := f.chronicleReward(d)
 		first := !f.unlocked(d.ID)
 		f.unlock(d.ID)
 		f.endSolo()
@@ -257,6 +284,9 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 			f.awardXP(12)
 			f.Gold += 10
 			f.Progress.Message = f.hero(d.ID).Name + " joined the company  •  +12 XP  •  +10 gold"
+		}
+		if reward != "" {
+			f.Progress.Message += " • " + reward
 		}
 	} else if kill {
 		f.Progress.Message += "  •  " + d.Steps[i+1][1]

@@ -1,0 +1,98 @@
+package main
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestChronicleChoices(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			if len(d.Steps) != 10 || !f.storyAction("story:"+d.ID) {
+				t.Fatal("incomplete origin", d.ID)
+			}
+			f.Chapters[d.ID] = councilVisit
+			f.warp(f.place(d.stepID(councilVisit)).point)
+			frame := pulse(f, fieldCommand{Action: "use:" + d.stepID(councilVisit)})
+			c := frame.Council
+			if c == nil || len(c.Replies) != 2 || c.Name != d.Chronicle.Speaker || frame.Story.Name != d.Chronicle.Title {
+				t.Fatal("no choice", c, frame.Story)
+			}
+			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
+			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
+			pulse(f, fieldCommand{Action: "reply:" + c.Replies[1].ID})
+			pulse(f, fieldCommand{Action: "reply:" + c.Replies[0].ID})
+			if f.count(second) != 1 || f.count(first) != 0 || !f.conversation().Solved {
+				t.Fatal("choice missing or duplicated")
+			}
+			path := filepath.Join(t.TempDir(), "chronicle.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			g, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if g.Chapters[d.ID] != fieldwork || g.conversation() == nil || !g.conversation().Solved || g.conversation().Response != d.Chronicle.Choices[1][1] {
+				t.Fatal("lost pledge")
+			}
+			g.warp(g.place(d.stepID(fieldwork)).point)
+			cmd := fieldCommand{Action: "use:" + d.stepID(fieldwork)}
+			if pulse(g, cmd).Gathering != d.stepID(fieldwork) {
+				t.Fatal("missing forage cast")
+			}
+			for range 6 {
+				pulse(g, cmd)
+			}
+			pulse(g, fieldCommand{DX: 1})
+			if g.Chapters[d.ID] != fieldwork || g.count(d.Chronicle.Resource) != 0 {
+				t.Fatal("cancelled harvest rewarded")
+			}
+			for i := fieldwork; i < len(d.Steps); i++ {
+				playChapter(t, g, d, i)
+			}
+			if !g.unlocked(d.ID) || g.count(d.Chronicle.Resource) != 1 || g.Trades[d.Chronicle.Profession] == 0 || g.Trades[d.Chronicle.Trade] == 0 {
+				t.Fatal("no profession credit")
+			}
+			reward := g.Equipment[len(g.Equipment)-1]
+			if reward.Slot != d.Chronicle.Reward || reward.Role != g.hero(d.ID).Role || reward.Affix == "" {
+				t.Fatal("wrong heirloom", reward)
+			}
+			if g.chronicleReward(d) != "" {
+				t.Fatal("repeat reward")
+			}
+		})
+	}
+}
+
+func TestChronicleMigration(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.StoryEdition = 0
+	f.Chapters = map[string]int{"alden": 5, "mira": 3}
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := g.contract("alden")
+	if !g.contractReady(d) || g.Chapters["mira"] != 3 || g.contractReady(g.contract("mira")) {
+		t.Fatal("broken legacy access", g.Chapters)
+	}
+	if !g.storyAction("story:alden") || !g.storyAction("story:leave") || !g.contractReady(d) {
+		t.Fatal("replay blocked a completed contract")
+	}
+	g.Chapters["alden"] = councilVisit
+	if err := g.save(path); err != nil {
+		t.Fatal(err)
+	}
+	h, err := testGame(t).newField(fieldShared, path)
+	if err != nil || h.Chapters["alden"] != councilVisit {
+		t.Fatal("new midpoint mistaken for legacy completion", err)
+	}
+}

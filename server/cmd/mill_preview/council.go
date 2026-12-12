@@ -1,6 +1,9 @@
 package main
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 type councilDef struct {
 	Question, Response, Item string
@@ -24,6 +27,9 @@ type councilCard struct {
 
 func (f *fieldSession) conversation() *councilCard {
 	d := f.story(f.soloID())
+	if d.ID != "" && f.Chapters[d.ID] == fieldwork && f.near(f.place(d.stepID(councilVisit))) {
+		return f.chronicleCard(d)
+	}
 	if d.ID == "" || !f.near(f.place(d.stepID(-2))) {
 		return nil
 	}
@@ -58,6 +64,10 @@ func (f *fieldSession) reply(action string) {
 	}
 	c := f.conversation()
 	if c == nil || c.Solved {
+		return
+	}
+	if strings.HasPrefix(action, "reply:pledge:") {
+		f.pledge(c, action)
 		return
 	}
 	cfg := f.story(c.HeroID).Council
