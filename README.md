@@ -28,6 +28,11 @@ Choose where to play.
 
 The Mac window and browser have [separate saves](docs/EXPEDITION.md#play-from-this-checkout).
 
+On **Choose your hero**, try [three outfits on the same hero](docs/proofs/expedition-drafts-tqwhz058/README.md).
+You can switch to another face and back. The creator remembers each
+name, look and class until you leave. Choose **Begin adventure** to keep
+the one you picked.
+
 ## Save a game and switch heroes
 
 1. Press **F8** (try **Fn + F8** on a Mac) or choose **Adventures** in the

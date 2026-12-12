@@ -4,6 +4,18 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Creator drafts, saves and browser reload
+
+[Class comparison, save and reload](proofs/expedition-drafts-tqwhz058/README.md).
+Local Chrome runs under `client/tmp/` used `regalia-dgDKXH` for desktop,
+`regalia-lBOfeA` for touch and `regalia-KM53Zu` for an abrupt refresh.
+The shelf test reproduced a level-10 hero appearing as level 12 with
+the wrong appearance, then passed after the fix. Mac export 19883 passed
+signature verification and the 14-frame walkthrough. See
+`departure-tqwhz058` for studio output, Mac frames and logs. All 880
+client tests, client build and formatting checks for the two edited
+browser tests passed.
+
 ## December 12 · Head proportions and eye movement
 
 [Comparison and test instructions](proofs/expedition-gaze-TsuN2Om5/README.md).

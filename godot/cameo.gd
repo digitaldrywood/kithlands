@@ -1,5 +1,6 @@
 extends Node
 ## One portrait per distinct appearance. Discard both render targets after capture.
+signal draft_changed
 const HEADS := {
 	"alden": [1.758, .435, "385b80"],
 	"rook": [1.74, .56, "9f4426"],
@@ -15,11 +16,31 @@ static var gallery := {}
 static var current := {}
 var work := {}
 var rendering := false
+# A separate studio belongs to the creator. Its disposable portraits
+# never replace a saved hero in the HUD or populate the permanent cache.
+var drafts_only := false
+var drafts := {}
+var _wanted := {}
 
 
 func _ready() -> void:
-	current.clear()
+	if not drafts_only:
+		current.clear()
 	set_process(false)
+
+
+func preview(hero: String, code: String, hat: String) -> void:
+	assert(drafts_only)
+	var key := hero + "/" + code + "/" + hat
+	if _wanted.get(hero) == key:
+		return
+	_wanted[hero] = key
+	drafts.erase(hero)
+	if hat.is_empty() and code == "000000":
+		draft_changed.emit()
+		return
+	work[key] = []
+	set_process(true)
 
 
 func remember(member: Dictionary, button: Button = null) -> void:
@@ -60,6 +81,9 @@ func _process(_delta: float) -> void:
 	var key: String = work.keys()[0]
 	var parts := key.split("/")
 	var hero := parts[0]
+	if drafts_only and _wanted.get(hero) != key:
+		work.erase(key)
+		return
 	var packs = get_tree().get_first_node_in_group("hero_packs")
 	if packs and not packs.ensure(hero, _portrait_ready.bind(key)):
 		set_process(false)
@@ -109,10 +133,16 @@ func _process(_delta: float) -> void:
 	subject.material = paint
 	for n in 3:
 		await RenderingServer.frame_post_draw
-	gallery[key] = ImageTexture.create_from_image(frame.get_texture().get_image())
+	var portrait := ImageTexture.create_from_image(frame.get_texture().get_image())
+	if drafts_only:
+		if _wanted.get(hero) == key:
+			drafts[hero] = portrait
+			draft_changed.emit()
+	else:
+		gallery[key] = portrait
 	for button in work[key]:
 		if is_instance_valid(button) and button.get_meta("cameo", "") == key:
-			button.icon = gallery[key]
+			button.icon = portrait
 	work.erase(key)
 	frame.queue_free()
 	stage.queue_free()

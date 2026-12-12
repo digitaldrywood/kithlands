@@ -191,7 +191,7 @@ Improve:
 - [ ] Skin weighting
 - [ ] Clothing deformation
 - [x] Equipment attachment
-- [ ] Character customization
+- [ ] Character customization · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
 - [ ] Visible individuality between characters
 
 Maintain a diverse set of original playable societies including aquatic,

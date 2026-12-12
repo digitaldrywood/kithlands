@@ -11,6 +11,7 @@ const MILK := Color("fff5da")
 const DIM := Color("afc7d0")
 const INK := Color("080f19")
 const ROLE := {"Tank": "86cdff", "Healer": "8fe5bd", "DPS": "ffab78"}
+var studio := HUD.CAMEO.new()
 var panel := Control.new()
 var backdrop := ColorRect.new()
 var hall := ShaderMaterial.new()
@@ -82,6 +83,9 @@ func _ready() -> void:
 	backdrop.material = hall
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(panel)
+	studio.drafts_only = true
+	studio.draft_changed.connect(panel.queue_redraw)
+	add_child(studio)
 	panel.draw.connect(_draw_screen)
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	for i in 9:
@@ -211,6 +215,14 @@ func _toggle_style() -> void:
 	for b in adjustments + tools:
 		b.visible = editing
 	_zoom(5. if editing else 1.0)
+	_refresh_face()
+
+
+func _refresh_face() -> void:
+	# Wait until the grid is visible and the model is local. A shuffle
+	# or repeated dye changes in the editor need only one final portrait.
+	if not editing and actor:
+		studio.preview(roster[index].id, _code(), headwear[accessory].id)
 
 
 func _spin(direction: int) -> void:
@@ -307,9 +319,12 @@ func _choose(i: int) -> void:
 		return
 	if index >= 0:
 		drafts[index] = _snapshot()
+		drafts[index].name = nickname.text
 		var next: Dictionary = drafts.get(i, {"look": [0, 0, 0, 0, 0, 0], "hat": 0})
 		appearance = next.look.duplicate()
 		accessory = next.hat
+		nickname.text = next.get("name", "")
+		_check_name(nickname.text)
 	index = i
 	var h: Dictionary = roster[index]
 	if actor:
@@ -372,6 +387,7 @@ func _arrived(id: String, success: bool) -> void:
 	portrait_span = maxf(portrait_span, maxf(box.size.x * 1.26, 5.6 * fit.y))
 	_zoom(zoom)
 	_specialize(path)
+	_refresh_face()
 
 
 func _specialize(i: int) -> void:
@@ -392,6 +408,7 @@ func _cycle(step: int) -> void:
 	accessory = posmod(accessory + step, headwear.size())
 	if actor:
 		actor.set_headwear(headwear[accessory].id)
+		_refresh_face()
 	panel.queue_redraw()
 
 
@@ -623,7 +640,9 @@ func _draw_gallery(h: Dictionary) -> void:
 		var face: Vector2 = box.position + Vector2(54, 42)
 		panel.draw_circle(face, 35.5, GOLD if index == i else EDGE)
 		panel.draw_texture_rect(
-			HUD.PORTRAITS[info.id], Rect2(face - Vector2.ONE * 34, Vector2.ONE * 68), false
+			studio.drafts.get(info.id, HUD.PORTRAITS[info.id]),
+			Rect2(face - Vector2.ONE * 34, Vector2.ONE * 68),
+			false
 		)
 		_text(
 			info.name,

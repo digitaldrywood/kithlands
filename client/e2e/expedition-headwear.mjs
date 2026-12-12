@@ -77,6 +77,8 @@ try {
     touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
   const arrival = () =>
     page.locator("#arrival").waitFor({ state: "detached", timeout: 120000 });
+  const draft = process.argv.includes("--draft");
+  let chosen;
   const hero = async () => {
     const reply = await page.waitForResponse(
       async (r) =>
@@ -88,7 +90,23 @@ try {
     const member = (await reply.json()).party[0];
     assert.equal(member.level, 1);
     assert.equal(member.headwear, styles.at(-1).id);
+    if (draft) {
+      assert.equal(member.name, "Rowan");
+      assert.equal(member.appearance, "010010");
+      assert.equal(member.class_name, chosen.title);
+      assert.equal(member.starter_armor, chosen.starter_armor);
+      assert.equal(member.starter_prop, chosen.starter_prop);
+    }
   };
+  const first = draft
+    ? page.waitForResponse(
+        async (r) =>
+          r.ok() &&
+          r.url().includes("/step?") &&
+          (await r.json()).roster?.[0]?.classes?.length === 3,
+        { timeout: 120000 },
+      )
+    : null;
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival();
   await shot("ready");
@@ -127,6 +145,25 @@ try {
     await press(touch ? 736 : 782, 656);
     await shot(style.id);
   }
+  if (draft) {
+    const paths = (await (await first).json()).roster[0].classes;
+    chosen = paths[2];
+    const plus = touch ? 329 : 356;
+    await press(plus, 272);
+    await press(plus, 515);
+    await press(160, 110);
+    await press(touch ? 594 : 640, 598);
+    await page.keyboard.type("Rowan");
+    await page.keyboard.press("Enter");
+    for (const [i, path] of paths.entries()) {
+      await press(touch ? 150 + i * 270 : 1065, touch ? 790 : 192 + i * 95);
+      await shot("class-" + path.id);
+    }
+    await press(touch ? 186 : 213, 196);
+    await shot("away");
+    await press(touch ? 74 : 101, 196);
+    await shot("returned");
+  }
   await press(touch ? 782 : 831, 408);
   await shot("side");
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
@@ -142,8 +179,22 @@ try {
       (r) => r.ok() && new URL(r.url()).searchParams.get("list") === "1",
     );
     await page.keyboard.press("F8");
-    assert.equal((await (await saved).json()).length, 9);
+    const cards = await (await saved).json();
+    assert.equal(cards.length, 9);
+    if (draft) {
+      assert.equal(cards[0].name, "Rowan");
+      assert.equal(cards[0].career, chosen.title);
+      assert.equal(cards[0].appearance, "010010");
+      assert.equal(cards[0].headwear, styles.at(-1).id);
+      assert.equal(cards[0].level, 1);
+    }
     await shot("saved");
+  } else {
+    // Start the reload at the next field update instead of hoping the
+    // arbitrary screenshot delay lands during a request.
+    await page.waitForRequest(
+      (r) => r.method() === "POST" && new URL(r.url()).pathname === "/step",
+    );
   }
   console.log("Reloading");
   await page.reload();

@@ -28,4 +28,27 @@ func inspect() -> void:
 		frame.save_png(out.path_join(key.replace("/", "-") + "portrait.png"))
 		assert(frame.get_pixel(72, 72).a > .9)
 		assert(frame.get_pixel(1, 1).a < .1)
+
+	# Switch looks while the first portrait is still being rendered.
+	var saved := CAMEO.current.duplicate()
+	var creator := CAMEO.new()
+	creator.drafts_only = true
+	root.add_child(creator)
+	creator.preview("alden", "010010", "wings")
+	await RenderingServer.frame_post_draw
+	creator.preview("alden", "000000", "")
+	creator.preview("rook", "010010", "")
+	for tick in 60:
+		await RenderingServer.frame_post_draw
+		if creator.work.is_empty():
+			break
+	assert(creator.drafts.keys() == ["rook"])
+	creator.preview("alden", "010010", "wings")
+	for tick in 60:
+		await RenderingServer.frame_post_draw
+		if creator.work.is_empty():
+			break
+	assert(creator.drafts.size() == 2)
+	assert(CAMEO.current == saved and CAMEO.gallery.size() == 18)
+	print("PASS · 18 saved portraits, isolated drafts and stale render cancellation")
 	quit()
