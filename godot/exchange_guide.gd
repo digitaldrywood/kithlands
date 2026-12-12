@@ -146,6 +146,20 @@ static func trade(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		else:
 			bag._action("order:" + e.id, "Exchange" if e.ready else e.progress, e.ready)
 		return
+	if e.get("slot"):
+		if e.has("lot"):
+			bag._action("check_lot:" + e.lot.command, "Review sale · %dg" % e.value)
+		else:
+			bag._action(
+				"",
+				(
+					"Locked"
+					if e.get("locked")
+					else "In combat" if state.combat else "Visit a merchant"
+				),
+				false
+			)
+		return
 	var buy: bool = bag.category == 0
 	var merchant: bool = state.get("vendor", false)
 	if e.get("price_tip"):
@@ -165,7 +179,12 @@ static func handle_review(bag, id: String) -> bool:
 		bag.review_ids = id.trim_prefix("check_lot:")
 	elif id == "cancel_lot":
 		bag.review_ids = ""
-	elif id.begins_with("lot:") or id.begins_with("order:patron:") or id.begins_with("invest:"):
+	elif (
+		id.begins_with("sell:gear-")
+		or id.begins_with("lot:")
+		or id.begins_with("order:patron:")
+		or id.begins_with("invest:")
+	):
 		if id != bag.review_ids:
 			return true
 		bag.review_ids = ""
@@ -182,7 +201,7 @@ static func _reviewing(bag, e: Dictionary, lines: PackedStringArray) -> bool:
 	if offer.is_empty() or (bag.page == "shop" and bag.category == 2):
 		return false
 	if bag.review_ids != offer.command:
-		if bag.page != "shop" or bag.category not in [3, 5]:
+		if bag.page != "shop" or (bag.category not in [3, 5] and not e.get("slot")):
 			bag._alternate("check_lot:" + offer.command, offer.label)
 		return false
 	lines.clear()

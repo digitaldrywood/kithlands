@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Navigation, typography and common controls for the expedition menus.
-const KEPT := "Keeps worn gear, rarest tiers and the best spare per role, slot and material."
+const KEPT := "Keeps locked, worn and improved gear, top tiers and unique stat or set choices."
 const GOLD := Color("f3ce87")
 const PAPER := Color("eee5d0")
 const MUTED := Color("b7c4cb")
@@ -36,7 +36,7 @@ const GUIDE := preload("res://power_guide.gd")
 const FILTERS := {
 	"party": ["Heroes", "Powers", "Talents", "Difficulty"],
 	"roster": ["Hero stories", "Contracts", "Mastery"],
-	"bag": ["All", "Gear", "Goods", "Worn", "Packs"],
+	"bag": ["All", "Gear", "Goods", "Worn", "Packs", "Locked", "Better"],
 	"craft": ["Recipes", "At station", "Professions", "Masters", "Stocked"],
 	"garden": ["Seeds", "Crops", "Fieldwork"],
 	"shop": ["Buy", "Sell", "Surplus", "Orders", "Works", "Tools"],

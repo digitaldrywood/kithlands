@@ -284,6 +284,8 @@ func show_page(id: String) -> void:
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if page == "bag":
+			b.add_theme_font_size_override("font_size", 15)
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
@@ -347,6 +349,7 @@ func _journal() -> Array:
 
 
 func _sort() -> void:
+	selection = ""
 	sort_order = (sort_order + 1) % 4
 	sort_mode.text = ["Sort by arrival", "Sort by name", "Sort by rarity", "Sort by value"][sort_order]
 	scroll.scroll_vertical = 0
@@ -384,11 +387,7 @@ func _source() -> Array:
 func _include(record: Dictionary) -> bool:
 	match page:
 		"bag":
-			match category:
-				1, 2:
-					return (record.slot != "") == (category == 1)
-				3, 4:
-					return record.equipped if category == 3 else record.has("pack_id")
+			return equipment.bag_filter(record, category)
 		"shop":
 			if category in [1, 2]:
 				return (
@@ -577,6 +576,10 @@ func _update() -> void:
 				"Finish a homeland story and bring its hero to the Vale. Their council choice "
 				+ "opens a personal quest. Keep them in the party to advance it."
 			)
+		if page == "bag" and category == 5:
+			message = "Inspect a piece of gear and choose Lock to protect it from sale and salvage."
+		if page == "bag" and category == 6:
+			message = "No clear upgrades. This filter shows net gains without any stat losses."
 		if page == "shop" and category == 2:
 			message = "No surplus gear. " + KEPT
 			review_ids = ""
@@ -670,7 +673,11 @@ func _subtitle(e: Dictionary) -> String:
 			return (
 				e.progress
 				if category >= 3
-				else "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
+				else (
+					"Protected · Locked"
+					if e.get("locked")
+					else "%d gold    ·    %s" % [e.value, ["Buy", "Sell one", "Surplus"][category]]
+				)
 			)
 	return _goods_subtitle(e)
 
@@ -693,12 +700,18 @@ func _goods_subtitle(e: Dictionary) -> String:
 			+ "   ·   "
 			+ ("Ready to harvest" if e.ripe else "%d s remaining" % ceili(e.remaining))
 		)
-	return ("Upgrade · " if equipment.is_upgrade(e) else "") + _carry_status(e)
+	return (
+		("Locked · " if e.get("locked") else "Upgrade · " if equipment.is_upgrade(e) else "")
+		+ _carry_status(e)
+	)
 
 
 func _hint(e: Dictionary) -> String:
 	if e.get("slot", ""):
-		return "%+d power    %+d armor\n%s" % [e.power, e.armor, e.description]
+		return (
+			"%+d power    %+d armor    %+d mana/s\n%s\n%s"
+			% [e.power, e.armor, e.get("mana", 0), e.get("modifiers", ""), e.description]
+		)
 	return e.get("description", e.get("ingredients", _subtitle(e)))
 
 
@@ -884,7 +897,7 @@ func _detail(e: Dictionary) -> void:
 	panorama.visible = hero_page and landscape != null
 	if panorama.visible:
 		panorama.texture = landscape
-	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page else 18)
+	lore.add_theme_font_size_override("normal_font_size", 16 if hero_page or e.get("slot") else 18)
 	match page:
 		"roster":
 			if category == 2:
@@ -953,21 +966,7 @@ func _detail(e: Dictionary) -> void:
 			if e.description:
 				lines.append(e.description)
 			if e.get("slot"):
-				lines.append(
-					"Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()]
-				)
-				lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
-				if e.get("mana"):
-					lines.append("Mana regeneration   +%d/s" % e.mana)
-				if e.get("armor_type"):
-					lines.append("Material    " + e.armor_type)
-				if not e.equipped:
-					if e.get("requirement"):
-						lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
-					if e.get("change"):
-						var worn := _equipment(e.role, e.slot)
-						lines.append("Compared with " + worn.get("name", "empty slot"))
-						lines.append(equipment.change_summary(e))
+				equipment.bag_summary(self, e, lines)
 			if page == "shop":
 				Exchange.trade(self, e, lines)
 			elif e.slot:

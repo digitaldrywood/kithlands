@@ -38,6 +38,7 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
+	Modifiers      string      `json:"modifiers,omitempty"`
 	Change         *gearChange `json:"change,omitempty"`
 	OwnerName      string      `json:"owner_name,omitempty"`
 	SetSummary     string      `json:"set_summary,omitempty"`
@@ -177,6 +178,9 @@ func (f *fieldSession) quote(g fieldItem, action, station string, combat bool) (
 }
 
 func (f *fieldSession) salvage(g fieldItem, combat bool) (int, string) {
+	if g.Locked {
+		return 0, "Unlock this piece before salvaging."
+	}
 	if g.PackID != "" {
 		return 0, "Return this piece to the company first."
 	}
@@ -206,6 +210,7 @@ func (f *fieldSession) describeGear(g fieldItem, v *fieldFrame, counts map[strin
 		info.EnchantHint, info.EnchantBlocked = f.quote(g, "enchant", v.Station, v.Combat)
 		bills[key] = info
 	}
+	info.Modifiers = f.modifiers(g)
 	if g.PackID != "" {
 		info.OwnerName = f.hero(g.PackID).Name
 	}
@@ -238,7 +243,14 @@ func (f *fieldSession) improve(action, id, station string) {
 		if g.ID != id {
 			continue
 		}
-		if quoted && (action != "upgrade" || expected != strconv.Itoa(g.Upgrade)) {
+		token := station
+		switch action {
+		case "upgrade":
+			token = strconv.Itoa(g.Upgrade)
+		case "salvage":
+			token = g.disposalKey()
+		}
+		if quoted && expected != token {
 			f.Progress.Message = "Gear changed. Review the current cost."
 			return
 		}
@@ -250,6 +262,7 @@ func (f *fieldSession) improve(action, id, station string) {
 			}
 			mat := f.economy.Artifice.Salvage
 			f.Equipment = slices.Delete(f.Equipment, i, i+1)
+			f.dirty = true
 			f.give(mat, n)
 			f.Progress.Message = fmt.Sprintf("Salvaged %s · +%d %s", g.Name, n, f.material(mat).Name)
 			return

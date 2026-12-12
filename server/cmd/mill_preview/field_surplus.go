@@ -8,30 +8,42 @@ import (
 
 // A retained loadout or player investment always requires an individual sale.
 func (g fieldItem) protected() bool {
-	return g.PackID != "" || g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
+	return g.Locked || g.PackID != "" || g.OwnerID != "" || g.Upgrade > 0 || g.Gem != "" || g.Enchant != "" || g.Equipped
 }
 
-// Never offer equipped gear, legendary or artifact finds, or the strongest
-// unequipped backup in each role and slot. Include the actual instance ids,
-// not item names, so matching affixes cannot sell the wrong piece.
+// A higher sum must not erase a different build. An alternative has to
+// match or beat every stat and preserve the same set, material and slot.
+func (g fieldItem) covers(other fieldItem) bool {
+	return g.Power >= other.Power && g.Armor >= other.Armor && g.Mana >= other.Mana &&
+		(g.Power > other.Power || g.Armor > other.Armor || g.Mana > other.Mana || g.Value >= other.Value)
+}
+
 func (f *fieldSession) surplus() []string {
-	type group struct{ Role, Slot, Material string }
-	best := map[group]fieldItem{}
+	type group struct{ Role, Slot, Material, Set string }
+	best := map[group][]fieldItem{}
+	keep := map[string]bool{}
 	for _, g := range f.Equipment {
 		if g.protected() {
 			continue
 		}
-		k := group{g.Role, g.Slot, g.ArmorType}
-		prev := best[k]
-		score := g.Power + g.Armor + g.Mana
-		before := prev.Power + prev.Armor + prev.Mana
-		if prev.ID == "" || score > before || score == before && g.Value > prev.Value {
-			best[k] = g
+		k := group{g.Role, g.Slot, g.ArmorType, g.SetName}
+		options := best[k]
+		if slices.ContainsFunc(options, func(other fieldItem) bool { return other.covers(g) }) {
+			continue
 		}
+		options = slices.DeleteFunc(options, func(other fieldItem) bool {
+			if !g.covers(other) {
+				return false
+			}
+			delete(keep, other.ID)
+			return true
+		})
+		best[k] = append(options, g)
+		keep[g.ID] = true
 	}
 	ids := []string{}
 	for _, g := range f.Equipment {
-		if g.protected() || best[group{g.Role, g.Slot, g.ArmorType}].ID == g.ID {
+		if g.protected() || keep[g.ID] {
 			continue
 		}
 		switch g.Rarity {

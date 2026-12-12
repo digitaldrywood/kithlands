@@ -82,6 +82,7 @@ var try_on := Button.new()
 var improve := {}
 var change_kit := preload("res://packed_kit.gd").new()
 var pack := Button.new()
+var protect := Button.new()
 var tip := Label.new()
 var item_prev := Button.new()
 var item_next := Button.new()
@@ -254,7 +255,9 @@ func _build_details() -> void:
 			15
 		)
 		improve[action] = b
-	_button(right, pack, Rect2(17, 429, 402, 44), "", _pack)
+	_button(right, pack, Rect2(17, 429, 260, 44), "", _pack, 16)
+	_button(right, protect, Rect2(286, 429, 133, 44), "Lock", _protect)
+	protect.tooltip_text = "Prevent sale and salvage. Equipping and improving still work."
 	_label(right, tip, Rect2(20, 416, 396, 76), 15, PALE, true)
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -487,6 +490,11 @@ func _preview() -> void:
 	refresh(state)
 
 
+func _protect() -> void:
+	if not inspected.is_empty():
+		ordered.emit("lock:" + inspected.id + (":0" if inspected.get("locked") else ":1"))
+
+
 func _pack() -> void:
 	if inspected.is_empty():
 		return
@@ -567,7 +575,15 @@ func _commit() -> void:
 	var verb: String = "equip" if prompt == "release" else prompt
 	_cancel()
 	compare = false
-	var expected := ":" + str(inspected.get("upgrade", 0)) if verb == "upgrade" else ""
+	# Godot JSON numbers may be floats. The server compares an integer rank token.
+	var expected := ":%d" % inspected.get("upgrade", 0) if verb == "upgrade" else ""
+	if verb in ["socket", "enchant"]:
+		expected = ":" + state.get("station", "")
+	if verb == "salvage":
+		expected = (
+			":%d:%s:%s"
+			% [inspected.get("upgrade", 0), inspected.get("gem", ""), inspected.get("enchant", "")]
+		)
 	ordered.emit(verb + ":" + inspected.id + expected)
 
 
@@ -754,6 +770,9 @@ func _detail() -> void:
 		)
 	)
 	tip.visible = not pack.visible
+	protect.visible = not empty
+	protect.text = "Unlock" if inspected.get("locked") else "Lock"
+	tip.size.x = 396 if empty else 254
 	if pack.visible:
 		var packed := inspected.has("pack_id")
 		pack.text = ("Return to company satchel" if packed else "Store in %s’s pack" % current.name)
@@ -798,6 +817,8 @@ func _detail() -> void:
 		var status: String = "Worn" if item.equipped else "Reserved" if _reserve(item) else "In bag"
 		if item.has("pack_id"):
 			status = "Packed"
+		if item.get("locked"):
+			status += " · Locked"
 		subtitle.text = (
 			"%s   ·   Level %d   ·   %s" % [item.rarity.capitalize(), item.level, status]
 		)
@@ -820,10 +841,8 @@ func _detail() -> void:
 			lines.append(
 				"[color=#8ce1ca]" + item.set_name + "[/color]    " + item.get("set_summary", "")
 			)
-		if item.get("gem"):
-			lines.append("Gem    " + item.gem)
-		if item.get("enchant"):
-			lines.append("Enchant    " + item.enchant)
+		if item.get("modifiers"):
+			lines.append("Included in ratings\n" + item.modifiers)
 		try_on.disabled = not _can_preview()
 		try_on.text = "End preview" if compare else "Try on"
 		equip.text = "Unequip" if item.equipped else "Release" if _reserve(item) else "Equip"
@@ -880,3 +899,38 @@ func change_summary(item: Dictionary) -> String:
 	if d.get("loss"):
 		text += "\n[color=#ff9684]Lose " + d.loss + "[/color]"
 	return text
+
+
+func bag_summary(bag, e: Dictionary, lines: PackedStringArray) -> void:
+	lines.append("Level %d    ·    %s    ·    %s" % [e.level, e.role, str(e.slot).capitalize()])
+	lines.append("Power   %+d     ·     Armor   %+d" % [e.power, e.armor])
+	if e.get("mana"):
+		lines.append("Mana regeneration   +%d/s" % e.mana)
+	if e.get("armor_type"):
+		lines.append("Material    " + e.armor_type)
+	if not e.equipped:
+		if e.get("requirement"):
+			lines.append("[color=#ffc1a3]" + e.requirement + "[/color]")
+		if e.get("change"):
+			var equipped_piece: Dictionary = bag._equipment(e.role, e.slot)
+			lines.append("Compared with " + equipped_piece.get("name", "empty slot"))
+			lines.append(change_summary(e))
+	if e.get("set_name"):
+		lines.append("[color=#8ce1ca]" + e.set_name + "[/color]   " + e.get("set_summary", ""))
+	if e.get("modifiers"):
+		lines.append("Included in ratings\n" + e.modifiers)
+	if e.get("locked"):
+		lines.append("Locked against sale and salvage. Unlock in Inspect gear.")
+
+
+func bag_filter(record: Dictionary, category: int) -> bool:
+	match category:
+		1, 2:
+			return (record.slot != "") == (category == 1)
+		5:
+			return record.get("locked", false)
+		6:
+			return is_upgrade(record)
+		3, 4:
+			return record.equipped if category == 3 else record.has("pack_id")
+	return true

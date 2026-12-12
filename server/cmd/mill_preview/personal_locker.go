@@ -51,6 +51,7 @@ func (f *fieldSession) fittingFrame(v *fieldFrame, id string) {
 			if !g.Equipped && g.Requirement == "" {
 				g.Change = f.comparison(g, &loadout)
 			}
+			f.forecastGear(&g, &loadout, v.Station)
 			if g.Role == h.Role {
 				g = f.fittedFor(g, h)
 			}

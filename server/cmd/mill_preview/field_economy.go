@@ -17,6 +17,7 @@ type fieldItem struct {
 	Form     string    `json:"form,omitempty"`
 	*GearDetails
 	TemplateID  string `json:"template_id,omitempty"`
+	Locked      bool   `json:"locked,omitempty"`
 	PackID      string `json:"pack_id,omitempty"`
 	OwnerID     string `json:"owner_id,omitempty"`
 	SetName     string `json:"set_name,omitempty"`
@@ -349,6 +350,10 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		if g.Requirement != "" {
 			g.Equipped = false
 		}
+		f.forecastGear(&g, kit, v.Station)
+		if v.Vendor && !v.Combat {
+			g.Lot = f.gearOffer(g, vendor)
+		}
 		v.Inventory = append(v.Inventory, f.fitted(g))
 	}
 	camp := f.canSwap()
@@ -478,6 +483,8 @@ func (f *fieldSession) commerce(command string) {
 	switch kind {
 	case "upgrade", "socket", "enchant", "salvage":
 		f.improve(kind, id, station)
+	case "lock":
+		f.lockGear(id)
 	case "surplus":
 		f.sellPreview(id)
 	case "prepare":
@@ -527,8 +534,14 @@ func (f *fieldSession) commerce(command string) {
 			f.sold(m, vendor)
 			return
 		}
+		item, _, quoted := strings.Cut(id, ":")
 		for i, g := range f.Equipment {
-			if g.ID == id && !g.Equipped && g.OwnerID == "" && g.PackID == "" {
+			if g.ID == item {
+				offer := f.gearOffer(g, vendor)
+				if offer == nil || quoted && offer.Command != command {
+					f.Progress.Message = "Protected or changed gear. Review the offer again."
+					return
+				}
 				f.Equipment = slices.Delete(f.Equipment, i, i+1)
 				f.sold(g, vendor)
 				return
