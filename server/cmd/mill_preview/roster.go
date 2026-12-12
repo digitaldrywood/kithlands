@@ -613,6 +613,9 @@ func (f *fieldSession) validLineup(team [3]string, leader int, hp [3]int) bool {
 }
 
 func (f *fieldSession) checkExpedition(s *expedition) error {
+	if !f.validSeams(s.Prospecting) {
+		return errors.New("invalid mine survey")
+	}
 	if id := s.Initiate; id != "" && (s.Home == nil || s.Progress.Size != 1 || s.Lineup[0] != id || s.Unlocked[id] || f.hero(id).ID == "") {
 		return errors.New("invalid recruitment training")
 	}

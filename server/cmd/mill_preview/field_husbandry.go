@@ -17,6 +17,7 @@ type shoalRule struct {
 	Marks, Land, ReleaseXP int
 }
 type husbandryBook struct {
+	Prospecting    seamBook
 	Waters         map[string]shoalRule
 	Channels       map[string]int
 	Guide, Nursery string
@@ -69,7 +70,7 @@ func (f *fieldSession) readHusbandry(dir string) error {
 			return fmt.Errorf("invalid channels for %s", s.ID)
 		}
 	}
-	return nil
+	return f.checkSeams()
 }
 func (f *fieldSession) nextFarmTurn() int { f.FarmTurn++; f.dirty = true; return f.FarmTurn }
 
@@ -213,10 +214,12 @@ func (f *fieldSession) farmAction(args string) {
 	turn, err := strconv.Atoi(key)
 	s := f.place(id)
 	if err != nil || turn <= 0 || f.anchor().dist(s.point) > bedReach || !f.mesh.clear(f.anchor(), s.point) {
-		f.Progress.Message = "Stand beside the water or crop."
+		f.Progress.Message = "Move closer to the pool, plot or deposit."
 		return
 	}
 	switch s.Kind {
+	case "mine":
+		f.cutSeam(id, turn, op)
 	case "fish":
 		f.drawLine(id, turn, op)
 	case "plant":
@@ -236,6 +239,7 @@ func (f *fieldSession) farmOffer(c *farmPlay, site fieldSite, turn int, combat b
 }
 func (f *fieldSession) husbandryFrame(v *fieldFrame) {
 	book := f.economy.Husbandry
+	f.miningFrame(v)
 	for _, site := range f.world.Sites {
 		id := site.ID
 		if bed, ok := f.Beds[id]; ok && bed.Flow.Turn > 0 {

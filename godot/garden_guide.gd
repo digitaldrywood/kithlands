@@ -10,6 +10,10 @@ var tension := 0
 var plate_wet: StyleBoxFlat
 var plate_dry: StyleBoxFlat
 var plate_hover: StyleBoxFlat
+var rich: StyleBoxFlat
+var locked: StyleBoxFlat
+var active: StyleBoxFlat
+var trace := PackedVector2Array()
 
 
 func setup(bag) -> void:
@@ -22,6 +26,9 @@ func setup(bag) -> void:
 	plate_wet = bag._plate(Color("125572"), Color("6ddceb"), 6)
 	plate_dry = bag._plate(Color("492f23"), Color("ac8055"), 6)
 	plate_hover = bag._plate(Color("504a31"), Color("ffd584"), 6)
+	rich = bag._plate(Color("594125"), Color("ffca73"), 8)
+	active = bag._plate(Color("13545c"), Color("7ae6d9"), 8)
+	locked = bag._plate(Color("202932"), Color("495766"), 8)
 	for k in 9:
 		var gate := Button.new()
 		add_child(gate)
@@ -87,7 +94,21 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		)
 
 
+func _cut(gate: Button, cut: Dictionary) -> void:
+	var chosen := bool(cut.get("chosen", false))
+	var ready := bool(cut.get("ready", false))
+	var style := active if chosen else rich if ready else locked
+	gate.add_theme_stylebox_override("normal", style)
+	gate.add_theme_stylebox_override("disabled", style)
+	gate.disabled = not prefix or not ready
+	gate.text = ("[+%d]\n−%d" if chosen else "+%d\n−%d") % [cut.grade, cut.cost]
+	gate.tooltip_text = "Grade +%d, strain %d" % [cut.grade, cut.cost]
+	if chosen:
+		trace.append(gate.position + gate.size * .5)
+
+
 func _display(bag, e: Dictionary) -> void:
+	trace.clear()
 	prefix = e.get("command", "")
 	tension = int(e.get("tension", 0))
 	var grid: bool = e.get("board", false)
@@ -100,6 +121,9 @@ func _display(bag, e: Dictionary) -> void:
 		var wet := bool(int(e.get("wet", 0)) & (1 << i))
 		gate.position = Vector2(i % 3, floori(i / 3.0)) * gap
 		gate.size = Vector2.ONE * (gap - 5)
+		if e.has("cuts"):
+			_cut(gate, e.cuts[i])
+			continue
 		gate.text = "Wet" if wet else "Dry"
 		gate.disabled = not prefix
 		gate.add_theme_stylebox_override("normal", plate_wet if wet else plate_dry)
@@ -121,6 +145,11 @@ func _display(bag, e: Dictionary) -> void:
 
 
 func _draw() -> void:
+	if not trace.is_empty():
+		var ordered := Array(trace)
+		ordered.sort_custom(func(a, b): return a.x < b.x)
+		for i in range(1, ordered.size()):
+			draw_line(ordered[i - 1], ordered[i], Color("78edd2"), 5, true)
 	if not tension:
 		return
 	var width := size.x / 9.0

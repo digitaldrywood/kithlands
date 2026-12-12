@@ -39,6 +39,7 @@ type cropView struct {
 	Watered   bool    `json:"watered"`
 }
 type gardenView struct {
+	Seams     []seamView        `json:"seams"`
 	Angling   []farmPlay        `json:"angling"`
 	Channels  []farmPlay        `json:"channels"`
 	Fieldwork []preparationCard `json:"fieldwork"`

@@ -75,18 +75,19 @@ type profession struct {
 }
 
 type fieldBank struct {
-	FarmTurn  int                 `json:"farm_turn,omitempty"`
-	Lines     map[string]lineRun  `json:"lines,omitempty"`
-	LastCrop  map[string]string   `json:"last_crop,omitempty"`
-	Prepared  map[string]bool     `json:"prepared,omitempty"`
-	Samples   map[string][]string `json:"samples,omitempty"`
-	Beds      map[string]farmBed
-	Goods     map[string]int
-	Equipment []fieldItem
-	Trades    map[string]int
-	Refill    map[string]float64
-	Buffs     map[string]float64
-	Serial    int
+	Prospecting seamLedger          `json:"prospecting,omitzero"`
+	FarmTurn    int                 `json:"farm_turn,omitempty"`
+	Lines       map[string]lineRun  `json:"lines,omitempty"`
+	LastCrop    map[string]string   `json:"last_crop,omitempty"`
+	Prepared    map[string]bool     `json:"prepared,omitempty"`
+	Samples     map[string][]string `json:"samples,omitempty"`
+	Beds        map[string]farmBed
+	Goods       map[string]int
+	Equipment   []fieldItem
+	Trades      map[string]int
+	Refill      map[string]float64
+	Buffs       map[string]float64
+	Serial      int
 }
 
 type marketView struct {
@@ -717,6 +718,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		s.Message = fmt.Sprintf("+%d %s • %s +%d", count, f.material(n.Item).Name, n.Profession, xp)
 		f.discover(n.Profession, n.Item)
 		f.hook(site.ID)
+		f.exposeSeam(site.ID)
 	}
 	f.dirty = true
 	return true

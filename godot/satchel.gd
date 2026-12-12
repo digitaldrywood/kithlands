@@ -294,7 +294,7 @@ func show_page(id: String) -> void:
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if page in ["bag", "craft"]:
+		if page in ["bag", "craft", "garden"]:
 			b.add_theme_font_size_override("font_size", 15)
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
@@ -384,7 +384,7 @@ func _source() -> Array:
 		"quests":
 			return Journal.notes() if category == 4 else _journal()
 		"garden":
-			return _array(["seeds", "crops", "fieldwork", "angling", "channels"][category])
+			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
 			return _array("professions" if category == 2 else "recipes")
 		"shop":
