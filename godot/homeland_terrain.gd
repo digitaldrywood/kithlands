@@ -37,6 +37,9 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 						built = (
 							built or (p - rect.get_center() - Vector2(-5, 2)).length_squared() < 2.2
 						)
+				elif id in ["alden", "brin", "oren", "rook", "sol", "vara"]:
+					# Decks and masonry sit on the route. Keep verge plants off the walking surface.
+					built = built or maxf(edges.x, edges.y) < 0.49
 				bank = minf(bank, maxf(edges.x, edges.y))
 				if rect.size.x == rect.size.y:
 					path = minf(path, offset.length() * 0.72)

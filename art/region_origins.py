@@ -14,6 +14,7 @@ import origin_courts
 import origin_habitats
 import origin_masons as craft
 import origin_spires as spires
+import origin_trades
 from region import (
     V,
     bake,
@@ -664,4 +665,5 @@ spires.cloister(bell=True)
 bake("Belltower")
 origin_courts.courts()
 origin_habitats.build()
+origin_trades.build()
 export("region_origins")

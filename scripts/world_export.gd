@@ -2,19 +2,19 @@ extends SceneTree
 ## Run only against the disposable export copy. Source GLBs remain intact.
 const COMMON := "Seedbed Irrigated Squash Sapling Moon Flax Sunroot Sage Planks Lilies Reeds"
 const GROUPS := {
-	"alden": "Weirhouse FamilyWheel Watch",
+	"alden": "Weirhouse FamilyWheel Watch Ropewalk Capstan Pollard TowSpan",
 	"rook": "Kiln Cinder Coal MotherTree Basalt Embers BlastPortal SapTap Caldera KilnSpan",
-	"mira": "Springhouse Bower Botanist Rosewood",
-	"brin": "Foundry Council Azurite Lift",
-	"kest": "Ranger Roost Eyrie",
+	"mira": "Springhouse Bower Botanist Rosewood RainPorch RainChimes ChalkBeds GardenRun",
+	"brin": "Foundry Council Azurite Lift Lodge AbsentSeat CopperSeam CopperRail",
+	"kest": "Ranger Roost Eyrie WingGate Mews Windfall ScoutTrail",
 	"fenn":
 	(
 		"Glasshouse Dispensary Kelp Coral Fan Scallop Starfish "
 		+ "ConchPortal PearlBed Atoll NacreSpan"
 	),
-	"vara": "IceCourt Clocktower Frost Silverleaf",
+	"vara": "IceCourt Clocktower Frost Silverleaf Scriptorium WinterLoom IceFloe RuneRoad",
 	"oren": "Nesthouse Heartwood Skiff Glowcaps RootPortal HeartSpring Elder RootSpan",
-	"sol": "Sanctuary Belltower Candles",
+	"sol": "Sanctuary Belltower Candles Vespers Votive SunkArch PilgrimSpan",
 	"frontier":
 	(
 		"Glasshouse Stilthouse Kiln Watch Bower Foundry Nesthouse Ranger Sanctuary Coral Fan Kelp "

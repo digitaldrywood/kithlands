@@ -21,9 +21,13 @@ const VERGE := {
 	"oren": "Briar",
 	"sol": "Straw"
 }
-const GATES := {"rook": "BlastPortal", "fenn": "ConchPortal", "oren": "RootPortal"}
-const SPANS := {"rook": "KilnSpan", "fenn": "NacreSpan", "oren": "RootSpan"}
+const TRADES := preload("res://homeland_trades.gd")
 const TIMBER := [
+	"TowSpan",
+	"Capstan",
+	"ScoutTrail",
+	"Windfall",
+	"WinterLoom",
 	"RootSpan",
 	"HeartSpring",
 	"Elder",
@@ -247,6 +251,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 
 func flush() -> void:
 	var verge_kinds := VERGE.values()
+	var bank_kinds := TRADES.BANKS.values()
 	for key in batches:
 		var transforms: Array = batches[key]
 		var kind: String = key[0]
@@ -267,7 +272,7 @@ func flush() -> void:
 		instance.visibility_range_end_margin = 4
 		if kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)
-		elif kind in ["Elder", "Caldera", "Atoll"]:
+		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31
 		elif kind in verge_kinds:
@@ -629,16 +634,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		_scenery(_workshop)
 		shop = _workshop.open_shop(id, chapter, library, materials)
 		building.append(shop)
-	# Front reliefs are children of the removable roof, so they never hide the shop interior.
-	if id in GATES:
-		for house in [_hall, _workshop]:
-			if not is_instance_valid(house) or not house.roof:
-				continue
-			var arch := MeshInstance3D.new()
-			house.roof.add_child(arch)
-			arch.mesh = library[GATES[id]]
-			arch.material_override = house.roof.material_override
-			arch.transform = house.roof.transform.affine_inverse()
+	TRADES.furnish(self, id, [_hall, _workshop])
 	for lane in residents.populate(id, chapter.residents, rooms):
 		building.append(lane)
 		for offset in [-1, 1]:
@@ -653,7 +649,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 		if room.key in ["hall", "door", "shop", "porch"]:
 			continue
 		if minf(rect.size.x, rect.size.y) < 10:
-			byway(id, rect, rooms)
+			TRADES.byway(self, id, rect, rooms)
 		else:
 			neighborhood(id, room, rooms, building)
 	for i in range(-21, 22):
@@ -684,7 +680,14 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					blocked = true
 			if blocked:
 				continue
-			# Keep the root spans visible beneath the canopy at normal camera height.
+			# Keep the span visible beneath the canopy at normal camera height.
+			if id in TRADES.BANKS:
+				if dist > 2.32 and n > 0.854:
+					place(TRADES.BANKS[id], p.x, p.y, k, a, -0.088)
+					continue
+				if dist < 2.97 and n > 0.67:
+					place(TRADES.EDGES[id], p.x, p.y, k, a, -0.196 if water else 0.)
+					continue
 			if id == "oren" and dist <= 3.35 and n > 0.67:
 				place("Lilies" if n > 0.82 else "Reeds", p.x, p.y, k, a, -0.22)
 				continue
@@ -732,7 +735,8 @@ func landscape(id: String, chapter: Dictionary) -> void:
 					a
 				)
 			if dist < 4 or n < 0.38:
-				place(styles[6], p.x + 0.51, p.y + 0.56, k * 0.84, a)
+				var height := 0.39 if id == "brin" and dist < 3.74 else 0.84
+				place(styles[6], p.x + 0.51, p.y + 0.56, k * height, a)
 				place("Daisy" if id == "mira" else "Tuft", p.x - 0.62, p.y - 0.55, k, a)
 
 
@@ -816,21 +820,20 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 		var east := plaza + Vector2(4.8, 4.4)
 		match id:
 			"alden":
-				place("Banner", west.x, west.y, 0.94, 0)
+				place("Capstan", west.x, west.y, 1, 0.19)
 				place("Hay", east.x, east.y, 0.84, 0.14)
 			"rook":
 				place("SapTap", west.x, west.y, 1, 0.26)
 				place("Sapling", east.x, east.y, 1, 0.22)
 				place("Bushel", east.x - 0.78, east.y + 0.1, 0.87, 0)
 			"mira":
-				place("Spring", west.x, west.y, 0.82, 0)
+				place("RainChimes", west.x, west.y, 1, 0.17)
 				place("Botanist", east.x, east.y, 0.83, -0.73)
 			"brin":
-				place("Council", west.x, west.y, 0.88, 0)
+				place("AbsentSeat", west.x, west.y, 1.1, 0.23)
 				place("Anvil", east.x, east.y, 1, 0.32)
 			"kest":
-				place("Roost", west.x, west.y, 1, 0)
-				place("Banner", west.x - 0.89, west.y, 0.84, 0)
+				place("Mews", west.x, west.y, 1, 0.17)
 				place("Kettle", east.x, east.y, 1, 0)
 				place("Fence", west.x, west.y - 0.59, 1, 0)
 				place("Fir", east.x + 1, east.y + 0.84, 0.8, 0.5)
@@ -839,15 +842,14 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				place("Coral", west.x - 0.84, west.y - 0.72, 0.92, 0)
 				place("Fan", east.x, east.y, 0.88, -0.43)
 			"vara":
-				place("Rune", west.x, west.y, 0.72, 0)
+				place("WinterLoom", west.x, west.y, 1.08, 0.13)
 				place("Frost", east.x, east.y, 1, 0)
 			"oren":
 				place("HeartSpring", west.x, west.y, 1.1, 0.28)
 				place("Reeds", west.x - 1, west.y - 0.16, 1, 0)
 				place("Reeds", east.x, east.y, 1.4, 0)
 			"sol":
-				place("Ember", west.x, west.y, 1.14, 0)
-				place("Candles", west.x, west.y + 0.44, 1, 0)
+				place("Votive", west.x, west.y, 1, 0)
 				place("Banner", east.x, east.y, 0.98, 0)
 		lamp(west.x + 0.66, west.y + 0.35, Color(styles[2]), 4, 1.94)
 		lamp(east.x - 0.36, east.y - 0.35, Color(styles[2]), 2.8, 1.61)
@@ -909,72 +911,6 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 					plaza.y + j * (1.34 if kind == "Paving" else 1.0),
 					1,
 					0
-				)
-
-
-func byway(id: String, rect: Rect2, rooms: Array) -> void:
-	var along := Vector2.RIGHT if rect.size.x > rect.size.y else Vector2.DOWN
-	var cross := along.orthogonal()
-	var yaw := PI / 2 if along == Vector2.RIGHT else 0.0
-	var mid := rect.get_center()
-	var length := maxf(rect.size.x, rect.size.y)
-	if id in SPANS:
-		# Roads overlap each square by seven metres. Terminate railings at the junction.
-		var count := maxi(1, ceili((length - 14.0) / 3.0))
-		for i in count:
-			var p := mid + along * (i + 0.5 - count * 0.5) * 3.0
-			place(SPANS[id], p.x, p.y, 1, yaw)
-		lamp(mid.x + cross.x * 2.6, mid.y + cross.y * 2.6, Color(BIOMES[id][2]), 2.3)
-	else:
-		for side in [-1, 1]:
-			var p := mid + cross * float(side) * 2.96
-			if distance_to_floor(p, rooms) < 0.39:
-				continue
-			var prop_name: String = {
-				"alden": "Beacon",
-				"mira": "Botanist",
-				"brin": "Azurite",
-				"kest": "Roost",
-				"vara": "Frost",
-				"sol": "Column"
-			}[id]
-			place(prop_name, p.x, p.y, 0.87, yaw)
-			if side == 1:
-				lamp(p.x, p.y, Color(BIOMES[id][2]), 2.3)
-	if id in ["brin", "sol", "vara"]:
-		var step: float = 2.4 if id == "brin" else 1.0
-		var part: String = {"brin": "Track", "sol": "Flag3", "vara": "Flag0"}[id]
-		for i in floori((length - 5) / step):
-			var p := mid + along * ((i + 0.5) * step - (length - 5) / 2)
-			place(part, p.x, p.y, 1, yaw, -0.114 if id == "brin" else 0)
-	for i in ceili((length - 11) * 1.54):
-		for side in [-1, 1]:
-			var p := (
-				mid
-				+ along * ((i * 0.65) - (length - 11) * 0.5)
-				+ cross * float(side) * rng.randf_range(2.61, 2.96)
-			)
-			if distance_to_floor(p, rooms) < 0.24:
-				continue
-			place(
-				"Slate" if id in ["brin", "sol"] else "Stone",
-				p.x,
-				p.y,
-				rng.randf_range(0.41, 0.88),
-				rng.randf() * TAU,
-				-0.27
-			)
-			if i % 3 == 0:
-				place(
-					(
-						"Reeds"
-						if id == "oren"
-						else "Kelp" if id == "fenn" else "Embers" if id == "rook" else "Fern"
-					),
-					p.x,
-					p.y,
-					0.71,
-					rng.randf() * TAU
 				)
 
 
