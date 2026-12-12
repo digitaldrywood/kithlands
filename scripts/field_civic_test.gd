@@ -93,6 +93,27 @@ func _flight(id: String) -> void:
 	var raised := limb.basis
 	wildlife.follow(Vector3.ZERO, 1.58)
 	check(not raised.is_equal_approx(limb.basis), id + " tail or wing stuck")
+	if id in ["brin", "oren", "rook"]:
+		check(group.animals.size() == 3 and group.animals[0].rear.size() == 2, id + " flight rig")
+		var rear: MeshInstance3D = group.animals[0].rear[0]
+		check(rear.mesh == group.animals[1].rear[1].mesh, id + " duplicated rear wing")
+		check(not rear.basis.is_equal_approx(limb.basis), id + " paired wing phase")
+		var least := INF
+		for frame in 240:
+			wildlife.follow(Vector3(5., 0., 0.), frame / 12.)
+			for i in 3:
+				var a: Node3D = group.animals[i].body
+				var b: Node3D = group.animals[(i + 1) % 3].body
+				least = minf(least, a.position.distance_to(b.position))
+		check(least > .68, id + " overlapping flight %.2f" % least)
+		group.lift = -1.
+		wildlife.follow(Vector3(5., 0., 0.), 1., {"weather": "Rain"})
+		check(absf(first.global_position.y - .089 * first.scale.y) < .001, id + " rain roost")
+		group.lift = 1.
+		wildlife.follow(group.root.position, 1., {"weather": "Rain"})
+		check(first.global_position.y > 1., id + " did not flee")
+		wildlife.follow(Vector3(40., 0., 0.), 1.)
+		check(not group.root.visible, id + " distant insects still rendering")
 	if not group.fish:
 		# Start at rest, off the player's path, under a full night sky.
 		group.lift = -1.

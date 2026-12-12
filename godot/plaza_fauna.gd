@@ -2,6 +2,7 @@ extends Node3D
 ## Decorative flocks live over each court. The body's shape stays rigid while
 ## each wing hinges at the shoulder or the tail oscillates behind the gills.
 const SPECIES := preload("res://plaza_species.gd")
+const INSECTS := preload("res://court_insects.gd")
 var elevation: Callable
 var _flocks: Array[Dictionary] = []
 var _cache := {}
@@ -15,34 +16,52 @@ func _init() -> void:
 
 
 func populate(id: String, center: Vector2, tint: Color = Color.WHITE) -> void:
+	var local := id in INSECTS.TYPES
 	var fish := id == "fenn"
 	var swift := id in ["alden", "kest", "sol"]
 	var group := Node3D.new()
 	group.position = Vector3(center.x - 2.04, 2.84 if swift else 1.49, center.y - 2.7)
+	if local:
+		# Keep the flight corridor between the traders along the square.
+		group.position.x = center.x
 	if elevation.is_valid():
 		group.position.y += elevation.call(group.position)
 	add_child(group)
 	var wings: Array = []
 	var key := id
 	if not _cache.has(key):
-		_cache[key] = SPECIES.new(key).model(id, _paint, tint)
-	for i in 4:
+		_cache[key] = (
+			INSECTS.new(key).shapes(id, _paint)
+			if local
+			else SPECIES.new(key).model(id, _paint, tint)
+		)
+	for i in 3 if local else 4:
 		var body := _instance(group, _cache[key][0])
 		var limbs: Array[MeshInstance3D] = []
+		var rear: Array[MeshInstance3D] = []
 		for side in [0] if fish else [-1, 1]:
 			var limb := _instance(body, _cache[key][1])
 			limb.position = Vector3(side * (.038 if swift else .013), 0, -.137 if fish else .018)
+			if local:
+				limb.position = INSECTS.JOINT * Vector3(side, 1, 1)
+				var hind := _instance(body, _cache[key][2])
+				hind.position = Vector3(.036 * side, .015, -.021)
+				hind.scale.x = side
+				rear.append(hind)
 			if swift:
 				var tip := _instance(limb, _cache[key][2])
 				tip.position = SPECIES.ELBOW
 			if side < 0:
 				limb.scale.x = -1
 			limbs.append(limb)
-		body.scale = Vector3.ONE * (1.0 - i * .048) * (1.1 if swift or fish else .61)
-		wings.append({"body": body, "limbs": limbs})
+		body.scale = (
+			Vector3.ONE * (1.0 - i * .048) * (1.1 if swift or fish else .93 if local else .61)
+		)
+		wings.append({"body": body, "limbs": limbs, "rear": rear})
 	_flocks.append(
 		{
 			"origin": id,
+			"local": local,
 			"root": group,
 			"animals": wings,
 			"lift": 0.,
@@ -67,8 +86,9 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 		root.visible = root.position.distance_squared_to(point) < 310
 		if not root.visible:
 			continue
+		var alarm := 2.25 if flock.local else 10.
 		var spooked := (
-			Vector2(root.position.x - point.x, root.position.z - point.z).length_squared() < 10.
+			Vector2(root.position.x - point.x, root.position.z - point.z).length_squared() < alarm
 		)
 		var roost: bool = (
 			not flock.fish
@@ -88,18 +108,38 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 				t * (1.08 if flock.bird else .55 if flock.fish else .41)
 				+ .17 * sin(i * 3. + t * .97)
 			)
-			var rx := 3.15 - i * .26
-			var rz := 1.62 + i * .26
+			if flock.local:
+				# Darter: bursts separated by near-still hovers. Bees work
+				# short loops, beetles make lower, more deliberate passes.
+				match flock.origin:
+					"oren":
+						phase = .66 * t + .34 * sin(1.91 * t)
+					"rook":
+						phase = .59 * t + .21 * sin(2.56 * t)
+					"brin":
+						phase = .57 * t
+				phase += i * TAU / 3.
+			var rx := 1.59 - i * .08 if flock.local else 3.15 - i * .26
+			var rz := .76 + i * .12 if flock.local else 1.62 + i * .26
 			var bob := 2.4 * t + .72 * i
 			body.position = Vector3(
 				rx * sin(phase), .31 * sin(bob) + .16 * cos(t * 1.5), rz * cos(phase)
 			)
+			if flock.local:
+				match flock.origin:
+					"oren":
+						body.position.y = -.39 + .11 * sin(phase * 2.7) + .034 * sin(7. * t)
+					"rook":
+						body.position.y = -.24 + .33 * cos(1.86 * t) + .057 * sin(7.4 * t)
+					"brin":
+						body.position.y = -.75 + .24 * sin(phase * 2.) + .058 * sin(3.1 * t)
 			body.position.y += maxf(0., lift) * .92
 			if lift < 0.:
+				var feet := .098 if flock.bird else INSECTS.FEET if flock.local else .02
 				var nest := Vector3(
-					-.8 + i * .37,
-					-root.position.y + (.098 if flock.bird else .02) * body.scale.y,
-					1.92 + sin(i) * .38
+					(i - 1.) * .82 if flock.local else -.8 + i * .37,
+					-root.position.y + feet * body.scale.y,
+					.47 + cos(i) * .24 if flock.local else 1.92 + sin(i) * .38
 				)
 				if elevation.is_valid():
 					nest.y += elevation.call(root.position + nest)
@@ -112,7 +152,9 @@ func follow(point: Vector3, clock: float, report: Dictionary = {}) -> void:
 					smoothstep(.44, 1., -lift)
 				)
 			body.rotation.x = -.19 * cos(bob)
-			if flock.fish:
+			if flock.local:
+				INSECTS.fly(animal, flock.origin, t, lift, smoothstep(0., 1., -lift))
+			elif flock.fish:
 				animal.limbs[0].rotation.y = .63 * sin(t * 9.4)
 				body.rotation.y += .1 * sin(t * 9.4 - .6)
 			else:

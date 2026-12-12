@@ -15,10 +15,7 @@ const BIRDS := {
 }
 # Inner, middle, marginal spots, eye.
 const MOTHS := {
-	"brin": ["2a2730", "bd5221", "ffac3d", "f6e795"],
 	"mira": ["41305e", "aa4765", "fcaca1", "ffedcc"],
-	"oren": ["194341", "438267", "add481", "e3963c"],
-	"rook": ["5c2722", "c04019", "f98d23", "fecc60"],
 	"vara": ["354266", "688bb5", "b9efff", "fff8fa"]
 }
 
@@ -236,10 +233,8 @@ func _wing(id: String, p: Array):
 			var t := float(i) / 14.
 			var a := lerpf(-.33, 1.21, t) if front else lerpf(-1.48, -.22, t)
 			var span := .217 + .117 * sin(PI * t) if front else .126 + .116 * sin(PI * t)
-			if id in ["oren", "mira"] and not front:
+			if id == "mira" and not front:
 				span += .103 * exp(-pow((t - .285) * 16., 2.))
-			if id == "rook" and front:
-				span += .088 * t * t
 			if id == "vara" and front:
 				span += .092 * pow(t, 2)
 			if i % 2 == 0:

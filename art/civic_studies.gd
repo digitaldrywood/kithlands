@@ -22,6 +22,10 @@ func _run() -> void:
 	stage.add_child(lens)
 	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
 	preload("res://hero_stage.gd").portrait_lights(stage, lens, Color("273240"))
+	if OS.has_environment("STUDIO_FLIGHT"):
+		await _flight(out)
+		quit()
+		return
 	lens.size = 2.75
 	lens.position = Vector3(0, 1.72, 7.)
 	lens.look_at(Vector3(0, 1.23, 0))
@@ -51,3 +55,39 @@ func _run() -> void:
 			person.rig.free()
 		residents.locals.clear()
 	quit()
+
+
+func _flight(out: String) -> void:
+	var birds := preload("res://plaza_fauna.gd").new()
+	stage.add_child(birds)
+	stage.size = Vector2i(448, 360)
+	lens.size = .78
+	for id in birds.INSECTS.TYPES:
+		birds.populate(id, Vector2.ZERO)
+		var flock: Dictionary = birds._flocks.back()
+		var animal: Dictionary = flock.animals[0]
+		var body: MeshInstance3D = animal.body
+		var origin := Vector3(0., 0., -.04)
+		for i in range(1, flock.animals.size()):
+			flock.animals[i].body.hide()
+		var triangles := 0
+		for mesh in [body] + body.get_children():
+			triangles += mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3
+		print(id, " triangles per insect ", triangles)
+		for i in 5:
+			var t := 1.5 + i * .05
+			var land := 1. if i == 4 else 0.
+			body.global_position = Vector3.ZERO
+			body.rotation = Vector3.ZERO
+			birds.INSECTS.fly(animal, id, t, -land, land)
+			lens.position = (
+				origin + Vector3(1.46, 1.1, 2.) if i < 3 else origin + Vector3(.23, 2.4, 1.)
+			)
+			lens.look_at(origin)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var result := stage.get_texture().get_image().save_png(
+				out.path_join(id + "-%d.png" % i)
+			)
+			assert(result == OK)
+		birds.unload(id)
