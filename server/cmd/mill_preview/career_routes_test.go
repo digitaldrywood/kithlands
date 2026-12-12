@@ -31,8 +31,22 @@ func TestCareerOrigins(t *testing.T) {
 				}
 				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
 				p.recruit(h.ID)
+				if !f.unlocked(h.ID) || f.soloID() != "" || f.Chapters[h.ID] != len(f.story(h.ID).Steps) || f.anchor() != f.rules.Spawn || !p.v.CanSwap || f.Lineup[0] != h.ID {
+					t.Fatal("incomplete founder handoff", f.Lineup, p.v.Message)
+				}
+				file := t.TempDir() + "/camp.json"
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				restored, err := g.newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if restored.creating || restored.Founder != h.ID || restored.hero(h.ID).Trait != path || !restored.completedOrigin(h.ID) || restored.Lineup != f.Lineup || !restored.canSwap() {
+					t.Fatal("founder lost at camp")
+				}
 				t.Logf("CAREER %s %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, f.hero(h.ID).Role, p.ticks, p.combat, p.encounters, p.downs, p.low, p.v.Level)
-				if p.encounters < 1 || p.v.Level < 2 || p.downs > 0 {
+				if p.encounters < 3 || p.v.Level < 2 || p.downs > 0 {
 					t.Fatal("starter balance")
 				}
 			})

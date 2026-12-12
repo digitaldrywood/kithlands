@@ -35,6 +35,12 @@ func lockCampaign(t *testing.T) *campaign {
 }
 
 func TestNinthLockParty(t *testing.T) {
+	t.Run("ordinary", func(t *testing.T) { lockPassage(t, false) })
+	t.Run("regroup", func(t *testing.T) { lockPassage(t, true) })
+}
+
+func lockPassage(t *testing.T, exerciseDefeat bool) {
+	t.Helper()
 	c := lockCampaign(t)
 	// Keep the lightly equipped party mobile through the Steward’s blasts.
 	for _, id := range c.f.Lineup[1:] {
@@ -45,7 +51,7 @@ func TestNinthLockParty(t *testing.T) {
 		c.v = pulse(c.f, fieldCommand{Formation: "spread", Order: &fieldOrder{Hero: id, Mode: "plan", Plan: &mobile}})
 	}
 	save := filepath.Join(t.TempDir(), "lock.json")
-	sailLock(t, c, save)
+	sailLockWithRetry(t, c, save, exerciseDefeat)
 	f := c.f
 	gold := f.Gold
 	f.visitLock(f.place(steward))
@@ -89,6 +95,54 @@ func (p *pilgrimage) lastLock() {
 
 func sailLock(t *testing.T, c *campaign, save string) {
 	t.Helper()
+	sailLockWithRetry(t, c, save, false)
+}
+
+// A real wipe returns the company to the Vale. Save at camp, reload, then
+// follow the pinned journal route on foot.
+func resumeLock(t *testing.T, c *campaign, save string) {
+	t.Helper()
+	f := c.f
+	if f.anchor() != f.rules.Spawn || f.inBattle() || f.Pinned != lockQuest || f.Lock == nil || f.Target != "" || f.Support != ([3]supportCast{}) {
+		c.fail("missing defeat checkpoint")
+	}
+	for i := range f.Progress.Size {
+		if f.Progress.HP[i] != f.member(f.Progress, i).MaxHP || f.Mana[i] != 100 {
+			t.Fatal("incomplete party recovery", f.Progress.HP, f.Mana)
+		}
+	}
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Lock == nil || *g.Lock != *f.Lock || g.Lineup != f.Lineup || g.Progress.HP != f.Progress.HP || g.Leader != f.Leader || g.Pinned != lockQuest || g.Gold != f.Gold || g.Progress.XP != f.Progress.XP {
+		t.Fatal("lost recovery state")
+	}
+	c.f = g
+	c.tick("")
+	j := slices.IndexFunc(c.v.Quests, func(q journalEntry) bool { return q.ID == lockQuest })
+	if j < 0 || c.v.Quests[j].Action != "use:"+lift {
+		t.Fatal("missing lift route")
+	}
+	lead := 0
+	c.v = pulse(g, fieldCommand{Leader: &lead})
+	for _, id := range g.Lineup[1:] {
+		mobile := slices.IndexFunc(g.rules.Tactics[g.hero(id).Role], func(plan tacticPlan) bool { return plan.Evade })
+		c.v = pulse(g, fieldCommand{Formation: "spread", Order: &fieldOrder{Hero: id, Mode: "plan", Plan: &mobile}})
+	}
+	c.visit(lift)
+	if !g.inLock() || *g.Lock != *f.Lock {
+		c.fail("could not resume rescue")
+	}
+}
+
+func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bool) {
+	t.Helper()
+	retries := 0
+	standDown := exerciseDefeat
 	initial := c.encounters
 	seen := map[string]bool{}
 	for i := range 500 {
@@ -97,7 +151,23 @@ func sailLock(t *testing.T, c *campaign, save string) {
 		if r.Phase == "done" {
 			break
 		}
+		if !f.inLock() {
+			if retries >= 3 {
+				c.fail("too many rescue defeats")
+			}
+			t.Logf("defeat %d in %s at %.1fs", retries+1, r.Phase, f.Elapsed)
+			resumeLock(t, c, save)
+			retries++
+			if r.Phase == "steward" {
+				standDown = false
+			}
+			continue
+		}
 		if c.v.Combat {
+			if standDown && r.Phase == "steward" {
+				c.turn("")
+				continue
+			}
 			c.fight()
 			continue
 		}
@@ -141,9 +211,18 @@ func sailLock(t *testing.T, c *campaign, save string) {
 		if c.v.Quests[0].ID != lockQuest {
 			t.Fatalf("wrong destination %v %s %s", f.anchor(), c.v.Quests[0].ID, f.Progress.Message)
 		}
+		if standDown && r.Phase == "steward" {
+			manual := 0
+			for _, id := range f.Lineup[1:] {
+				c.v = pulse(f, fieldCommand{Formation: "wedge", Order: &fieldOrder{Hero: id, Mode: "plan", Plan: &manual}})
+			}
+		}
 		c.turn(c.v.Quests[0].Action)
 	}
 	f := c.f
+	if standDown {
+		t.Fatal("missing steward defeat")
+	}
 	if !f.done(lockQuest) || f.inLock() || !seen["tow"] || !seen["winch"] || c.encounters-initial < 6 {
 		t.Fatalf("incomplete %+v %v %d fights", f.Lock, seen, c.encounters)
 	}

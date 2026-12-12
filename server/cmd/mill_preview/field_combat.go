@@ -196,7 +196,7 @@ func (f *fieldSession) resolveCast(id string, target *foeState) {
 
 func (f *fieldSession) recall() {
 	f.interrupted = ""
-	f.clearRhythms()
+	f.resetActions()
 	for _, l := range f.rules.Links {
 		delete(f.Cooldowns, "link:"+l.Start)
 	}
@@ -206,22 +206,12 @@ func (f *fieldSession) recall() {
 			e.disengage()
 		}
 	}
-	f.path = nil
-	f.Pool = emberPool{}
-	f.Haste = 0
-	f.Shield = 0
-	f.pending = ""
-	f.engaging = ""
-	f.Target = ""
 	f.Recovery = 0
 	f.rest(&f.Progress)
 	for i := range f.Members {
 		f.Members[i] = f.rules.Spawn
 		f.Mana[i] = 100
 	}
-	f.Casting = fieldCast{}
-	f.CastID = ""
-	f.CastTarget = ""
 	f.Progress.Message = "The company regrouped at camp."
 	f.storyDefeat()
 	if f.Rescue.Active {
@@ -676,6 +666,10 @@ func (f *fieldSession) fight(dt float64) {
 		if e.Chasing && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
 			closest = e
 		}
+	}
+	// A later foe may have wiped the party, ending the earlier chase.
+	if closest != nil && !closest.Chasing {
+		closest = nil
 	}
 	target := f.foe(f.Target)
 	if target == nil || (target.dist(f.anchor()) > 18 && f.engaging != f.Target) {
