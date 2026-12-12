@@ -6,6 +6,7 @@ uniform float flexible;
 uniform float length_scale;
 uniform vec4 knee;
 uniform vec4 ankle;
+uniform vec3 hem_wake;
 void drape(inout vec3 point) {
 	float drop = max(0., .979 - point.y);
 	if(drop>0.0001) {
@@ -23,6 +24,15 @@ void drape(inout vec3 point) {
 		point.x += mix(delta.x, delta.z, side)*gain*.78;
 		point.x += sign(point.x)*gain*push*.091;
 		point.y += min(.092,push*push*.67)*gain*edge;
+		// Spread the robe behind the supporting leg. Both the inset apron
+		// and lining use identical coordinates so trim never separates.
+		float loose = smoothstep(.35,.91,drop);
+		float back = 1.-smoothstep(-.18,.03,point.z);
+		float wave = sin(TIME*4.1+point.x*8.-drop*5.);
+		point.z -= loose*back*(.109*hem_wake.z+.019*wave);
+		point.x += loose*(.097*hem_wake.x+.046*point.x*hem_wake.z);
+		float billow = smoothstep(.03,.26,abs(mix(delta.y,delta.w,side)));
+		point.y += loose*(.014*abs(hem_wake.x)+(.056+.091*billow)*hem_wake.z+.009*wave);
 	}
 }
 """
@@ -104,7 +114,7 @@ func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
 		_surfaces.append(mat)
 
 
-func update() -> void:
+func update(wake := Vector3.ZERO) -> void:
 	if _surfaces.is_empty() or not _coat.is_visible_in_tree():
 		return
 	var inverse := _coat.global_transform.affine_inverse()
@@ -117,3 +127,4 @@ func update() -> void:
 	for mat in _surfaces:
 		mat.set_shader_parameter("knee", knee)
 		mat.set_shader_parameter("ankle", ankle)
+		mat.set_shader_parameter("hem_wake", wake)

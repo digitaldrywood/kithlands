@@ -39,7 +39,7 @@ func run() -> void:
 	for ancestry in roster:
 		if matrix == "sample" and ancestry.id not in ["alden", "sol", "mira"]:
 			continue
-		if matrix in ["materials", "grades"]:
+		if matrix in ["materials", "grades", "motion"]:
 			await _fit(ancestry.id, ancestry, economy)
 			continue
 		for path in careers.keys() if matrix else ancestry.paths:
@@ -119,6 +119,10 @@ func _fit(id: String, card: Dictionary, economy: Dictionary) -> void:
 	camera.position = Vector3(0, height + .25, 5)
 	camera.look_at(Vector3(0, height, 0))
 	var label := id + "-" + str(card.trait)
+	if matrix == "motion":
+		await _motion(model, label, height, starter, items)
+		model.free()
+		return
 	if matrix == "grades":
 		# Hold career, set and upgrades fixed. Each column changes only the
 		# rarity; the next row changes only level.
@@ -259,3 +263,50 @@ func _capture(label: String) -> void:
 	var status := stage.get_texture().get_image().save_png(out.path_join(label + ".png"))
 	assert(status == OK)
 	print(label)
+
+
+# STUDIO_MATRIX=motion advances the in-game packet interpolator at 60 Hz.
+# Nine different body plans, first in starter kit then in fitted equipment.
+func _motion(
+	model: Node3D, label: String, height: float, starter: Dictionary, items: Array
+) -> void:
+	model.set_process(false)
+	model.rotation.y = 0.
+	model.phase = 0.
+	model.bones._time = 0.
+	model.bones._blink_due = 2.8
+	model.attire.refresh([], starter.role, starter.title, starter)
+	const VIEWS := {
+		32: ["rest", -.42],
+		89: ["look", .75],
+		128: ["walk", 1.4],
+		177: ["run", -1.4],
+		188: ["stride", 2.38],
+		203: ["turn", 2.8],
+		216: ["trail", -2.3],
+		240: ["brake", .71],
+		283: ["hold", -.56],
+		324: ["guard", -.56],
+		332: ["cape", 3.]
+	}
+	for frame in 333:
+		if frame > 95 and frame <= 216 and frame % 6 == 0:
+			model._stride.sample()
+			var dir := Vector3.BACK.rotated(Vector3.UP, smoothstep(184., 215., frame) * 1.89)
+			model.goal += dir * (.144 if frame < 138 else .405)
+		if frame == 138:
+			model.attire.refresh(items, starter.role, starter.title, starter)
+		if frame == 286:
+			model.facing_target = true
+			model.aim = model.position + Vector3.BACK * 4.
+		model._process(1. / 60.)
+		if frame % 4 == 0:
+			await process_frame
+		if not VIEWS.has(frame):
+			continue
+		var center: Vector3 = model.position + Vector3.UP * height
+		var angle: float = VIEWS[frame][1]
+		camera.size = height * 2.64
+		camera.position = center + Vector3(0, .49, 5).rotated(Vector3.UP, model.rotation.y + angle)
+		camera.look_at(center)
+		await _capture(label + "-" + VIEWS[frame][0])

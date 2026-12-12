@@ -24,10 +24,15 @@ var robed := false:
 
 var footing := Callable()
 var job := preload("res://field_labor.gd").new()
+var engaged := false
 var charge := 0.
 var fallen := 0.
 var swing_clock := 0.
 var flourish := 0.
+var _guard := 0.
+var _scan := 0.
+var _transfer := 0.
+var _counter := 0.
 var _style := Stance.new()
 var _trail := Vector3.ZERO
 var _bank := 0.
@@ -75,6 +80,10 @@ var _release := 0.
 ## Pitch, yaw and roll are radians, in the skeleton's local axes. The poses
 ## blend over the existing gait and never affect attack timing or movement.
 class Stance:
+	# Degrees of freedom under load. Mass governs trunk and arm excursion.
+	# Brace is the shoulder rise and spread when a foe comes into range.
+	var mass := .46
+	var brace := Vector3(-.16, -.09, .07)
 	var cadence := 1.0
 	var stance := Vector3.ZERO
 	var effort := Vector3(0.22, -0.52, 0)
@@ -90,6 +99,8 @@ static func _stance_for(title: String) -> Stance:
 	var pose := Stance.new()
 	match title:
 		"Mill Warden":
+			pose.mass = 0.76
+			pose.brace = Vector3(-.16, -.37, .06)
 			pose.cadence = .94
 			pose.stance = Vector3(.018, -.13, 0)
 			pose.free = Vector3(-.19, -.57, .05)
@@ -97,6 +108,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.26, -.53, .26)
 			pose.arc = .46
 		"Pine Hunter":
+			pose.mass = 0.25
+			pose.brace = Vector3(-.41, -.25, .11)
 			pose.cadence = 1.12
 			pose.stance = Vector3(.08, -.22, .03)
 			pose.lead = Vector3(-.09, -.16, .04)
@@ -106,6 +119,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-.13, -1.65, .31)
 			pose.arc = -.36
 		"Springkeeper":
+			pose.mass = 0.38
+			pose.brace = Vector3(-.25, -.23, .17)
 			pose.stance = Vector3(-.042, .11, -.034)
 			pose.lead = Vector3(.07, -.33, .05)
 			pose.free = Vector3(-.21, -.44, .2)
@@ -114,6 +129,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.09, -.24, .68)
 			pose.arc = -.26
 		"Ember Mage":
+			pose.mass = 0.43
+			pose.brace = Vector3(-.31, -.28, .13)
 			pose.stance = Vector3(.018, .18, -.032)
 			pose.lead = Vector3(.15, -.59, .05)
 			pose.free = Vector3(-.12, -.42, .21)
@@ -122,6 +139,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.36, .08, .13)
 			pose.arc = .38
 		"Stonebreaker":
+			pose.mass = 0.94
+			pose.brace = Vector3(-.21, -.31, .12)
 			pose.cadence = .87
 			pose.stance = Vector3(.095, .05, -.042)
 			pose.lead = Vector3(.25, -.62, .1)
@@ -131,6 +150,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-.54, -.24, .54)
 			pose.arc = -.53
 		"Field Alchemist":
+			pose.mass = 0.49
+			pose.brace = Vector3(-.14, -.31, .15)
 			pose.cadence = 1.09
 			pose.stance = Vector3(.067, .12, .036)
 			pose.lead = Vector3(.13, -1.02, -.045)
@@ -140,6 +161,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.14, -.23, .74)
 			pose.arc = .51
 		"Frostblade":
+			pose.mass = 0.16
+			pose.brace = Vector3(-.33, -.11, .12)
 			pose.cadence = 1.16
 			pose.stance = Vector3(.145, -.25, -.04)
 			pose.lead = Vector3(.18, -.13, .06)
@@ -149,6 +172,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(.69, -.12, .28)
 			pose.arc = .71
 		"Fen Druid":
+			pose.mass = 0.54
+			pose.brace = Vector3(-.23, -.14, .15)
 			pose.cadence = .91
 			pose.stance = Vector3(.05, -.095, .02)
 			pose.lead = Vector3(-.24, -.21, .14)
@@ -158,6 +183,8 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-1.4, -.08, .31)
 			pose.arc = -.62
 		"Dusk Knight":
+			pose.mass = 0.83
+			pose.brace = Vector3(-.17, -.24, .09)
 			pose.cadence = .89
 			pose.stance = Vector3(.082, .19, .03)
 			pose.lead = Vector3(-.18, -.32, .065)
@@ -167,6 +194,10 @@ static func _stance_for(title: String) -> Stance:
 			pose.gesture = Vector3(-.56, -.53, .19)
 			pose.arc = .74
 	return pose
+
+
+func running() -> float:
+	return _run
 
 
 func tempo() -> float:
@@ -554,7 +585,21 @@ func animate(
 	var pulse := _time * 2.47 * _style.cadence
 	var breath := sin(pulse) + 0.12 * sin(2.0 * pulse)
 	var rest := (1.0 - _move) * (1.0 - _work) * (1.0 - hit)
-	var shift := sin(_time * 1.11) * rest
+	_guard = lerpf(_guard, float(engaged), 1. - exp(-dt * (9. if engaged else 3.6)))
+	var alert := _guard * rest * (1. - fallen) * (1. - charge)
+	var relaxed := (1. - _guard) * rest * (1. - fallen) * (1. - charge)
+	var mass: float = _style.mass
+	# Transfer weight onto one leg for several breaths. The pelvis leads
+	# the shoulders, with a shorter trip under a heavy load.
+	var pulse_side := sin(_time * .93 + .38 * sin(_time * .51))
+	_transfer = lerpf(_transfer, clampf(pulse_side * 1.86, -1., 1.), 1. - exp(-dt * 3.4))
+	var shift := _transfer * relaxed
+	var glance := fposmod(_time, 7.41)
+	var scan_to := (
+		-1. if glance > 1.55 and glance < 2.17 else 1. if glance > 5.14 and glance < 5.62 else 0.
+	)
+	_scan = lerpf(_scan, scan_to, 1. - exp(-dt * 5.1))
+	_counter = lerpf(_counter, _bank, 1. - exp(-dt * (10. - 4. * mass)))
 	var beat := TAU * (_phase - _contact * 0.5)
 	var stride := sin(beat) * _move
 	var sway := cos(beat) * _move
@@ -567,6 +612,9 @@ func animate(
 	posture.y += (sweep * .36 - flourish * .21) * _style.arc
 	posture.x += flourish * (.037 if magic else .084)
 	posture.z -= _plant * _step_side * .039
+	posture.x += alert * (.064 - .031 * mass) + _move * (mass - .5) * .051
+	posture.y += shift * .043 - _counter * (.63 + mass * .37)
+	posture.z += alert * sin(pulse * 1.32) * .009
 	var wind := charge * (1. - attack) * (1. - _work)
 	posture += Vector3(-.094, -.16 * _style.arc, -.031) * wind
 	var flinch := sin(_hurt * PI * 0.77)
@@ -582,12 +630,12 @@ func animate(
 		- flinch * 0.31
 		+ breath * 0.018
 	)
-	var twist := stride * 0.14 + posture.y + job.spine.y * _work + flinch * 0.17
+	var twist := stride * (.163 - mass * .068) + posture.y + job.spine.y * _work + flinch * 0.17
 	var roll := (
 		posture.z
 		- 0.048 * sway
 		+ flinch * 0.14
-		+ shift * 0.023
+		+ shift * (.019 + .015 * mass)
 		+ job.spine.z * _work
 		- _bank * _move
 		- _direction.x * _move * .091
@@ -595,14 +643,16 @@ func animate(
 	var drop := (
 		0.012
 		+ _move * (0.051 + 0.055 * cos(beat * 2))
-		+ absf(_brake) * .021
+		+ absf(_brake) * (.013 + .018 * mass)
+		+ alert * (.052 - .033 * mass)
+		+ absf(shift) * .011
 		+ .047 * wind
 		+ attack * clampf(.036 + posture.x * .15, .01, .10)
 		+ poise * maxf(0.0, _style.stance.x) * .38
 		+ flinch * 0.096
 	)
 	var offset := Vector3(
-		-0.051 * sway + 0.019 * shift,
+		-(.046 + .009 * mass) * sway + (.047 - .011 * mass) * shift,
 		-drop,
 		attack * clampf(posture.x * .72, -.04, .19) - flinch * 0.122
 	)
@@ -654,7 +704,9 @@ func animate(
 			-lean * 0.53 + job.look * _work + breath * 0.019 + .13 * flinch - .074 * sweep,
 			(
 				-twist * 0.68
-				+ sin(_time * 0.83) * rest * 0.093
+				+ sin(_time * 0.83) * relaxed * .047
+				+ _scan * relaxed * (.27 - .13 * mass)
+				+ _counter * .38
 				- sweep * .052
 				+ _bank * (1.28 - .63 * _move)
 			),
@@ -664,10 +716,10 @@ func animate(
 	# Mantle drag trails acceleration, bank and the shoulders' recoil.
 	var fabric := Vector3(
 		(
-			.09
-			+ _move * (.36 + .14 * sin(beat * 2. - .57))
-			+ .045 * breath
-			- lean * .19
+			.052
+			+ _move * (.109 + .116 * _run + .063 * sin(beat * 2. - .57))
+			+ .024 * breath
+			- lean * .47
 			+ absf(_brake) * .07
 			+ absf(_bank) * .25
 		),
@@ -682,6 +734,13 @@ func animate(
 		var ready := _style.lead if lead else _style.free
 		var action := _style.strike if lead else _style.gesture
 		var pose := ready * poise + action * attack
+		pose.x += (_style.brace.x if lead else _style.brace.y) * alert
+		pose.z += _style.brace.z * alert
+		pose.y -= .11 * alert
+		# Rebalance the grip toward the loaded side and relax the other arm.
+		pose.x += shift * sign_side * .039
+		pose.y -= (.033 + .046 * mass) * shift * sign_side
+		pose.x += _counter * sign_side * .52 * (1. - attack)
 		var prepare := Vector3(-.34, -.66, .16) if lead else Vector3(-.66, -.37, .39)
 		if career == "Pine Hunter":
 			prepare = Vector3(-1.15, -.1, -.03) if lead else Vector3(-.14, -1.17, .35)
@@ -690,11 +749,11 @@ func animate(
 		pose += prepare * wind
 		if magic and career.is_empty():
 			pose += Vector3(-1.27 if not lead else 0.0, -.21, .29) * attack
-		var arm := stride * sign_side * 0.58 + pose.x + flinch * 0.43
+		var arm := stride * sign_side * (.58 if lead else .55 - .24 * mass) + pose.x + flinch * 0.43
 		var spread := -.08 + pose.z + flinch * 0.31
 		# Soften the loaded arm's arc and let the free one counterbalance.
 		if side == "R" and carrying:
-			arm -= stride * sign_side * 0.34
+			arm -= stride * sign_side * (.305 + .134 * mass)
 			spread += .035
 			# Loaded wrists follow the change of direction more slowly than the
 			# elbow. Keep long props out of the pumping knee on a run.
@@ -702,7 +761,7 @@ func animate(
 			spread += _move * (.044 + .058 * _run)
 		arm += breath * 0.027 + shift * sign_side * 0.026
 		var elbow := -0.23 - 0.47 * _move * (1.0 - attack) + pose.y
-		var rotation := 0.
+		var rotation := -_counter * (.86 if lead else .46) * (1. - attack)
 		if lead:
 			rotation += _style.arc * sweep
 			elbow -= absf(sweep) * .29
@@ -731,6 +790,7 @@ func animate(
 		follow += flourish * (.17 if lead else -.06)
 		if carrying and lead:
 			follow += .072 * _move * sin(beat - .7)
+		follow += sign_side * (alert * .066 + _counter * .24 + shift * .053)
 		var grip := lerpf(follow, job.grip if lead else 0., _work)
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		_rotation("Wrist" + side, Vector3(elbow, sign_side * attack * 0.21, grip))
@@ -753,7 +813,7 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 	var scan := -.67 if beat > 1.42 and beat < 2.34 else 0.
 	if beat > 5.02 and beat < 5.71:
 		scan = .73
-	var target := clampf(_bank * 5.5 + scan * (1. - _move), -.92, .92)
+	var target := clampf(_bank * 5.5 + scan * (1. - _move) * (1. - _guard), -.92, .92)
 	_gaze = lerpf(_gaze, target * (1. - attack) * (1. - _work), 1. - exp(-dt * 25.))
 	_eyes.set_blend_shape_value(2, maxf(-_gaze, 0.) * (1. - blink))
 	_eyes.set_blend_shape_value(3, maxf(_gaze, 0.) * (1. - blink))

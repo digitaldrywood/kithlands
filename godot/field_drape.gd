@@ -7,11 +7,17 @@ uniform vec3 draft = vec3(0.0);
 void fold(inout vec3 p, float length_ratio) {
 	float h = clamp(length_ratio, 0.0, 1.0);
 	float weight = h * h * (2.0 - h);
-	float phase = TIME * 3.4 - h * 6.0 + p.x * 4.4;
-	float ripple = (0.013 + draft.z * 0.018) * sin(phase) + 0.007 * sin(phase*1.57);
-	float lift = draft.z * 0.051 + abs(draft.x) * 0.015;
-	p += weight * vec3(0.097*draft.x + ripple*0.62,
-		lift + 0.024*draft.y - ripple*0.28, ripple - lift - 0.073*draft.x*p.x);
+	// A moving fold travels down the cloth, with gravity drawing the
+	// hem back below the billowing middle. The neck seam stays pinned.
+	float phase = TIME * 3.1 - h * 6.8 + p.x * 4.4;
+	float ripple = (.009 + draft.z*.021)*sin(phase)+.004*sin(phase*2.3);
+	float rise = sin(3.141593*h)*smoothstep(0.,.28,h);
+	float curl = .095*draft.z*rise + .023*draft.y*rise;
+	float drag = weight*(.055*draft.z+.013*abs(draft.x));
+	float sway = weight*draft.x;
+	p.x += .144*sway + weight*(.61*ripple+.05*p.x*draft.z);
+	p.y += .54*curl + drag + weight*(.032*draft.y-.23*ripple);
+	p.z += weight*ripple - curl - .49*drag - .093*sway*p.x;
 }
 """
 const CLOTH := (
@@ -50,9 +56,13 @@ void vertex() {
 	float rear = 1.0 - smoothstep(-0.04, 0.07, VERTEX.z);
 	float ripple = sin(TIME*5.4 - growth*4.6 + VERTEX.x*24.0);
 	float fan = clamp(VERTEX.x*7.0,-1.0,1.0) * wake.z;
-	VERTEX += tip * vec3(0.039*wake.x + 0.005*wind + 0.012*fan + ripple*0.002,
-		0.011*wake.y + (0.016 + 0.008*ripple)*wake.z + 0.0015*wind,
-		-0.041*wake.z*rear + 0.004*wind + 0.002*ripple);
+	// Long locks arc around the neckline during a turn. Front strands
+	// ride outwards across the collar rather than through the chest.
+	float sweep = wake.x * (.29 + .71*rear);
+	float tension = .054 + .014*sin(growth*2.1);
+	VERTEX += tip*vec3(tension*sweep+.008*wind+.021*fan+.003*ripple,
+		.017*wake.y+(.018+.008*ripple)*wake.z+.013*abs(sweep)+.002*wind,
+		-.059*wake.z*rear+.005*wind+.003*ripple+.09*VERTEX.x*sweep);
 }
 void fragment() {
 	vec2 strand = UV;
@@ -120,7 +130,7 @@ func _tresses(head: MeshInstance3D) -> void:
 			return
 
 
-func advance(dt: float, movement: float) -> void:
+func advance(dt: float, movement: float, run := .5) -> void:
 	var current := Vector3(
 		_body.global_rotation.y, _head.global_position.y, _head.global_rotation.y
 	)
@@ -132,8 +142,9 @@ func advance(dt: float, movement: float) -> void:
 	var nod := clampf((_previous.y - current.y) * inv, -1., 1.)
 	var toss := angle_difference(_previous.z, current.z) * inv
 	_previous = current
-	var cloth := Vector3(clampf(turn * .14, -1., 1.), nod, movement)
-	var hair := Vector3(clampf(toss * .12, -1., 1.), nod, movement)
+	var speed := movement * (.58 + .42 * run)
+	var cloth := Vector3(clampf(turn * .14, -1., 1.), nod, speed)
+	var hair := Vector3(clampf(toss * .12, -1., 1.), nod, speed)
 	# Semi-implicit steps are capped even on a render stall or scene change.
 	var n := clampi(ceili(dt * 90.), 1, 9)
 	var t := minf(dt / n, 1. / 90.)

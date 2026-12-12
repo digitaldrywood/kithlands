@@ -85,6 +85,36 @@ func _swing(actor: Node3D, label: String) -> void:
 	_check(actor.global_position == start and bones._plant == 0., label + " changed position")
 
 
+# Turn toward the attacker, settle the weapon and release the guard.
+func _guard_turn(actor: Node3D, label: String) -> void:
+	actor.facing_target = true
+	actor.aim = actor.position + Vector3.RIGHT * 4.
+	var hand = actor.attire.relics.hand
+	var pivot: Vector3 = hand.position
+	var largest := 0.
+	var fabric := 0.
+	for tick in 93:
+		actor._process(1. / 60.)
+		var arc: Vector3 = actor.attire.relics._lag
+		largest = maxf(largest, arc.length())
+		fabric = maxf(fabric, absf(actor._drape._swing.x))
+		_check(
+			hand.position.is_equal_approx(pivot) and hand.transform.is_finite(),
+			label + " lost grip during turn"
+		)
+	_check(actor.bones._guard > .99, label + " failed to raise guard")
+	_check(largest > .037 and largest < .22, label + " unbounded wrist response " + str(largest))
+	_check(fabric > .23 and fabric < 1.3, label + " failed to follow turn")
+	_check(
+		actor.attire.relics._lag.length() < .002 and absf(actor._drape._swing.x) < .002,
+		label + " residual turn"
+	)
+	actor.facing_target = false
+	for tick in 86:
+		actor._process(1. / 60.)
+	_check(actor.bones._guard < .01, label + " held guard after release")
+
+
 # Stop after eleven different points in a run. Count only horizontal
 # displacement while the boot remains within 15 mm of resting height.
 func _braking() -> void:
@@ -143,6 +173,7 @@ func _run() -> void:
 			var label: String = hero.id + " " + card.title
 			_collect(actor, label)
 			_swing(actor, label)
+			_guard_turn(actor, label)
 			actor.free()
 			count += 1
 	_check(largest_drift < .006, "swing drift exceeds 6 mm")

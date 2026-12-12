@@ -251,27 +251,33 @@ func _cuisse() -> void:
 
 
 func _panels() -> void:
-	for s: float in [-1., 1.]:
-		for j in 10:
-			var a := j * .1
-			var b := (j + 1) * .1
-			_quad(
-				_panel(s, a, 0.),
-				_panel(s, a, 1.),
-				_panel(s, b, 1.),
-				_panel(s, b, 0.),
-				trim if j in [0, 8] else shell,
-				metallic
-			)
-		_emblem(_panel(s, .68, .5) + Z * .012, .031)
+	# Work down from the sash. A curved section fits over the skirt even
+	# when each side of the apron follows a different leg on a long stride.
+	for side: float in [-1., 1.]:
+		var prev := PackedVector3Array()
+		for j in 17:
+			var row := PackedVector3Array()
+			for u: float in [0., .065, .44, .56, .935, 1.]:
+				row.append(_panel(side, j / 16., u))
+			if j:
+				for k in 5:
+					var thread := k == 0 or k == 4 or j == 16 or (k == 2 and quality >= 3)
+					var color := trim if thread else dye.lightened(.12 if k == 1 else .04)
+					_quad(prev[k], row[k], row[k + 1], prev[k + 1], color, .16 if thread else 0.)
+			prev = row
+		_emblem(_panel(side, .82, .5) + Z * .012, .028)
 
 
 func _panel(side: float, t: float, u: float) -> Vector3:
-	var a := side * (.27 + .48 * u + .22 * t)
+	var point := 1. - absf(u * 2. - 1.)
+	var angle := side * (.251 + .48 * u + .16 * t)
+	var radius := .205 + .138 * t + .011 * sin(PI * t)
+	var depth := .165 + .067 * t
+	var pleat := .011 * cos(16. * angle - .5 * t)
 	return Vector3(
-		(.215 + .122 * t) * sin(a),
-		.977 - .654 * t - .03 * sin(u * PI),
-		(.168 + .067 * t) * cos(a) + .022
+		(radius + pleat) * sin(angle),
+		.986 - .638 * t - .077 * point * t * t,
+		(depth + pleat) * cos(angle) + .023
 	)
 
 

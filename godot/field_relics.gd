@@ -31,6 +31,11 @@ var charm := MeshInstance3D.new()
 var caster := false
 var inspect_hands := false
 var _swing := 0.0
+var _weight := 0.
+var _wrist := Vector3.ZERO
+var _lag := Vector3.ZERO
+var _previous := Basis.IDENTITY
+var _settled := false
 var _prop := ""
 
 
@@ -77,6 +82,13 @@ func fit(equipped: Dictionary, role: String) -> void:
 	if equipped.has("main_hand"):
 		var item: Dictionary = equipped.get("details", {}).get("main_hand", {})
 		prop = item.get("form", prop if prop else IN_HAND.get(role, ""))
+	if _prop != prop:
+		_settled = false
+		_weight = (
+			.9
+			if prop in ["Craghammer", "Nightfall"]
+			else .31 if prop in ["Tideflask", "Longbow", "Icebrand"] else .61
+		)
 	_prop = prop
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
@@ -126,8 +138,24 @@ func animate(
 				trail = Vector3(.12, .06, -.16)
 			"Tideflask":
 				trail = Vector3(.28, -.03, .05)
-		hand.rotation = rest.lerp(peak, hit) + flourish * trail
+		# Preserve the grip point. The long end trails angular acceleration
+		# of the forearm and rebounds less on lighter implements.
+		var basis_now := hand.get_parent_node_3d().global_basis.orthonormalized()
+		if working or not _settled or dt > .17:
+			_previous = basis_now
+			_settled = not working
+			_lag = Vector3.ZERO
+			_wrist = Vector3.ZERO
+		var torque := (_previous.inverse() * basis_now).get_euler() / maxf(dt, .001)
+		_previous = basis_now
+		var target := -torque.limit_length(5.) * (.013 + .018 * _weight)
+		var steps := clampi(ceili(dt * 90.), 1, 12)
+		var step := minf(dt / steps, 1. / 90.)
+		for i in steps:
+			_wrist += ((target - _lag) * (233. - 108. * _weight) - _wrist * 17.) * step
+			_lag += _wrist * step
+		hand.rotation = rest.lerp(peak, hit) + flourish * trail + _lag * (1. - hit)
 	if charm.visible:
 		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
-		charm.rotation.z = sin(phase * 9.0) * _swing * .19
+		charm.rotation.z = sin(phase * 9.0) * _swing * .19 + _lag.y * 1.65 - _lag.z * .57
 		charm.rotation.x = -.13 - _swing * .19 * absf(cos(phase * 9.0)) - hit * .29

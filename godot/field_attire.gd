@@ -133,6 +133,7 @@ void fragment(){
 )
 var casting := false
 var relics := preload("res://field_relics.gd").new()
+var draft := Vector3.ZERO
 var _paint := ShaderMaterial.new()
 var _anchors: Dictionary = {}
 var _worn: Dictionary = {}
@@ -283,7 +284,7 @@ func _finish_materials(armor: String, chest: Dictionary) -> void:
 
 
 func _process(_dt: float) -> void:
-	_hem.update()
+	_hem.update(draft)
 
 
 func _begin() -> void:
