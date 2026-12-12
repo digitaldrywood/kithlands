@@ -4,9 +4,16 @@ The complete assignment and completion rules are in [the original goal](KITHLAND
 
 ## Current work
 
-Full fresh browser campaign, personalized talent choices, character detail, and the Sunwash Delta. The playable review panel uses 39c1b0c on port 18918. The 2048 Bonds simulation lasted 8,220.9 seconds across 387 encounters and 29 cold loads. Automated play verifies reachability and elapsed in-game time. It cannot measure whether the pacing remains enjoyable over a full play session. Reserve equipment, fighting difficulty and repetition remain open.
+The review panel runs f8da63f on port 18950 with a fresh adventure. A separate campaign progressed from browser creation through two recruits to level 8, 12 quest rewards and two dungeon bosses on Mac. Next up are target visibility at close zoom, hero movement, reserve kits and occupied interiors. Longer multiplayer-free playthroughs, pacing, visual consistency and device testing remain open.
 
 ## Verification ledger
+
+- 7df998b and 7ffbc9a. Created a Pine Hunter by clicking through Chrome, played Alden and Mira, reloaded and recruited Brin. Continued with copies of this earned save via scripted orders in native Metal. No free items or XP. Level 8 at camp with 893 XP, 842 gold, 34 wins, 12 completed errands, Queen and Vesper dead. First coat attempt missed harvest time. Separate replay waited on ripe flax and confirmed coat and hammer recipes. Proof under client/tmp/ in spindle-1797051758061 (pine-1797051879123 and journey-1797051927018), novice-1797052261893/brin-1797052320029-regroup.png, weaving-1797052781475 (make-coat-7, make-oreblade-12), riverroad-1797052654957 (belfry-defeated) and sap-1797053336377 (stop-yew_key-5, hound-defeated, quest-cloth-18). This route used advance knowledge of puzzle solutions.
+- f8da63f clears rewards from the party buttons and provides a backing for objective text. Ran real Chrome quest turn-ins at 1280×720 and 820×1180. Reviewed clearing-1797053188059/spot-1797053194367-{bench,gift,watch}.png. Godot check-only, gdlint, Go vet, lint, validation, balance and full Go suite passed (preview 205.417 s).
+- 091fd02 introduced 18 career techniques. Focused race tests and two 2048 pilgrimage paths passed. All 18 activated across ordinary and alternate party rotations including the injured-party variant in atelier-1797042248734/tech-1797052263434-heal5.log. Chrome rank preview and reload in tech-1797052263434-review-1797052710393-{restored,mira}.png.
+- e997c35 and 27c0039. Sunwash adds 30 sites, 20 patrols, three outposts, linked wheel locks and two packet boat routes. TestSunwashJourney covered 961 m and 11 encounters. Lockjaw and the Toll Collector have animated rigs. Ten other sentinels have individual attachments. World pack and motion tests, data checks and targeted Go tests passed. Native and Chrome proof in stead/grid-{1797052999666,1797053023305,1797053055481,1797053105002,1797053116074}.jpg and webguard-sun_lockjaw-1797053031-approach.png. Party occlusion still visible at maximum zoom.
+- b68c878 and 315a5ea. Face detail, poses, blinking, five generated surface finishes, contact shading. Checked 27 outfits and 208 surfaces via field_gear, field_motion, field_stride and field_finish tests. Mac and Chrome review in gesture-1797049141506/forge-1797051288346/final-front-1797051952028.jpg and finish-1797052188316/final-starter-1797052770924.jpg. Finish data added about 454 KB to web.
+- 83da874. New recruits start at personal level one, then join at company level. Existing chapters retain progress. TestRecruit and 2048/crossing,7331/bonds pilgrimage passed including 29 reloads on the 8,468 s route. This is simulated time.
 
 - 004a294 route continuity, mobile companions, triage and concurrent casts. `go test ./cmd/mill_preview -run 'TestFormation|TestFieldOrder|TestTactics|TestResumeMarch|TestCompanion|TestTempest|TestTelegraph' -count=1 -race`, data, lint, balance and two 20-reload mobile Tempest routes in [Pilgrimage](PILGRIMAGE.md). Chrome checkpoint `client/tmp/atelier-1797042248734/mobile-1797051521910-{planned,fight2,result}.png`, leader swaps, Outrider and Skirmish and 66 XP after Keeper. Simulations reached 60% and 77% minimum HP. More difficulty tuning needed.
 - 0a34b93 linked professions to recipes and intermediate materials. TestRecipeGuide, TestRecipeStockTracksConsumption, TestFieldArtisanBench and gdlint. Chrome level-two Tailoring fixture `client/tmp/notebook-1797051549767/tailor-1797051581044-{tailoring,night,linen,spun,stock,reward,worn}.png` turned two flax and mint into linen and crafted the rare Ashwing chest with night reed. A second export reloaded it and verified revised symbols in `client/tmp/spindle-1797051758061/loom-1797051782894-{mining,sky,gear,plus}.png`.
@@ -132,7 +139,7 @@ Full fresh browser campaign, personalized talent choices, character detail, and 
 ## 3. Character And Creature Visual Quality
 
 - [ ] Push every model toward grounded, high-quality fantasy realism.
-- [ ] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
+- [x] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
 - [ ] Replace simplistic geometry and visibly procedural shortcuts.
 - [ ] Professionally detailed enemies, bosses, NPCs and wildlife.
 - [x] Distinct creature silhouettes and elite variants.
@@ -160,7 +167,7 @@ Full fresh browser campaign, personalized talent choices, character detail, and 
 - [ ] Meaningfully different class mechanics and playstyles.
 - [x] Basic starting abilities with earned progression.
 - [x] Unlock advanced spells, area attacks and combinations as characters level and form parties.
-- [ ] Talent trees, specialization choices and meaningful builds.
+- [x] Talent trees, specialization choices and meaningful builds.
 - [x] Enemy abilities, telegraphs, interrupts, bosses, threat, positioning and tactical encounters.
 - [ ] Balanced solo and party combat with satisfying feedback.
 
@@ -207,7 +214,7 @@ Full fresh browser campaign, personalized talent choices, character detail, and 
 - [ ] Visible gathering animations and recognizable resource models.
 - [ ] Resource nodes that can be discovered visually.
 - [ ] Profession-based optional resource tracking.
-- [ ] Farming plots, planting, growth, harvesting and processing.
+- [x] Farming plots, planting, growth, harvesting and processing.
 - [ ] Meaningful crafting chains and equipment creation.
 - [ ] Merchants, trading, pricing and a balanced economy.
 - [ ] Rare materials and valuable exploration rewards.
@@ -220,7 +227,7 @@ Full fresh browser campaign, personalized talent choices, character detail, and 
 - [ ] Attractive, legible map icons and directional indicators.
 - [x] Optional quest tracking, party tracking and resource tracking.
 - [x] Enemy tracking restricted to appropriate abilities or classes.
-- [ ] Remove unnecessary permanent labels and visual clutter.
+- [x] Remove unnecessary permanent labels and visual clutter.
 - [ ] Responsive desktop and tablet layouts.
 - [x] Configurable graphics, audio, controls and accessibility.
 - [ ] Clear onboarding and a complete fresh-game experience.
@@ -266,7 +273,7 @@ Full fresh browser campaign, personalized talent choices, character detail, and 
 - [x] Regularly launch and actually play the game.
 - [x] Capture and visually inspect screenshots and animation sequences at normal gameplay distance and close-up.
 - [x] Test every race, class combination and equipment category.
-- [ ] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
+- [x] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
 - [x] Run automated tests, data validation, balance simulations and performance checks.
 - [ ] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
 - [x] Commit and push coherent, verified milestones.
