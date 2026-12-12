@@ -28,8 +28,8 @@ No player saves or gameplay rules changed.
 - At 720×1280 with simulated touches, the final rank replaced the XP meter
   with a maximum rank label. The preview disappeared and the current effect
   showed the final value.
-- These are native input checks. A physical tablet and WebGL remain separate
-  verification targets.
+- These are native input checks. A physical tablet remains a separate
+  verification target.
 
 [840×1020 after specialization](selected.webp) · [720×1280 at maximum rank](mastered.webp)
 
@@ -42,3 +42,41 @@ godot --headless --path godot --script "$PWD/scripts/field_talents_test.gd" --qu
 The success line confirms both pane sizes, XP thresholds, comparison text,
 command forwarding, disabled actions, canceling a refund directly and by
 leaving the menu, and the maximum rank state.
+
+## WebGL gameplay
+
+Tested the existing 19752 browser export in Chrome on macOS using Metal.
+The compressed pack SHA-256 was
+`81ea646f8464aed9b5a03fa041cae48c456344ae286e7b03fb23a17312ab5c12`.
+The harness uses an ephemeral loopback port, a new browser profile and a
+copy of a three-hero QA save. It sets Alden’s training to the first technique
+threshold in the shared data. Every purchase and refund goes through the
+game canvas. The test checks the authoritative roster using the server’s
+section tags, since unchanged frames omit the roster.
+
+At 1280×720, the mouse selected the locked Mill wheel, then bought Iron
+watch, Stand fast, Vanguard and Riposte. After comparing the two techniques,
+the player chose Rallying cry. Each core purchase reduced available points
+by one and learning a technique left the other technique unselected.
+
+![Desktop WebGL talent decisions](web-mouse.webp)
+
+After resizing to [840×1020](web-portrait.webp), simulated touches opened
+the refund prompt and canceled it. Rallying cry stayed equipped. Confirming
+a second refund cleared the technique and restored four points. A touch
+purchase of Mill rush left three. Reloading the game returned that same
+build from the server. The disposable save also contained only Mill rush
+for Alden. No page, console or Godot script errors appeared during the pass.
+
+![WebGL touch confirmation, cancel, refund and new purchase](web-touch.webp)
+
+To repeat from the project root, supply the export number and a fresh
+`TestPartyFixture` save. A previous unused QA fixture also works. The test
+reads that file once, then writes only under a unique `client/tmp/talent-orders-*`
+directory. The existing playable server does not need to stop.
+
+```sh
+qa=$(mktemp -d "$PWD/client/tmp/talent-source-XXXXXX")
+(cd server/cmd/mill_preview && KITHLANDS_PARTY_FIXTURE="$qa/party.json" go test . -run '^TestPartyFixture$' -count=1)
+node client/e2e/expedition-talents.mjs 19752 "$qa/party.json"
+```
