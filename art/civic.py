@@ -59,15 +59,38 @@ def coat(role):
     def folds(p, a, j):
         x, y, z = p
         r = max(0, 1 - j / 5)
-        f = 1 + 0.054 * r * cos(a * 14)
-        return x * f, y + r * (0.018 * cos(7 * a) - 0.051 * (1 - cos(a))), z * f
+        f = 1 + r * (0.051 * cos(a * 10 + 0.41 * j) + 0.023 * sin(6 * a - 0.35 * j))
+        f += 0.011 * sin(5 * a + 2 * j) if j < 8 else 0
+        return (
+            x * f,
+            y + r * (0.018 * cos(7 * a) - 0.051 * (1 - cos(a)) + 0.017 * sin(a * 3)),
+            z * f,
+        )
 
     o.loft(
         [sash, trim, outer, outer, outer, outer, outer, outer, canvas],
         [
-            (0, length, 0, 0.304, 0.232),
-            (0, length + 0.029, 0, 0.303, 0.232),
-            (0, length + 0.042, 0, 0.301, 0.23),
+            (
+                0,
+                length,
+                0,
+                0.275 if role == "Courier" else 0.304,
+                0.212 if role == "Courier" else 0.232,
+            ),
+            (
+                0,
+                length + 0.029,
+                0,
+                0.274 if role == "Courier" else 0.303,
+                0.212 if role == "Courier" else 0.232,
+            ),
+            (
+                0,
+                length + 0.042,
+                0,
+                0.272 if role == "Courier" else 0.301,
+                0.211 if role == "Courier" else 0.23,
+            ),
             (0, 0.89, 0, 0.232, 0.172),
             (0, 1.014, 0, 0.206, 0.158),
             (0, 1.116, 0, 0.179, 0.154),
@@ -222,13 +245,14 @@ def headgear(role):
     if role in ("Trader", "Courier", "Warden"):
         brim = 0.219 if role == "Trader" else 0.16
         o.loft(
-            [sash, outer, outer, outer],
+            [sash, outer, outer, outer, outer],
             [
                 (0, 0.048, 0, 0.145, 0.155),
                 (0, 0.051, 0, brim, brim * 1.08),
                 (0, 0.068, 0, 0.15, 0.15),
-                (-0.041, 0.153, -0.024, 0.145, 0.131),
-                (-0.038, 0.186, -0.05, 0.05, 0.069),
+                (-0.038, 0.153, -0.024, 0.155, 0.15),
+                (-0.018, 0.194, -0.036, 0.104, 0.101),
+                (-0.006, 0.205, -0.022, 0.047, 0.053),
             ],
             22,
         )
@@ -289,7 +313,9 @@ def headgear(role):
 
 def work(role):
     outer, trim, sash = dye[role]
-    o = Part(role + "Work", (0, 0, 0))
+    # The lantern hangs from the bale, sharing the scroll grip so the
+    # night watch can swap tools without breaking hand contact.
+    o = Part(role + "Work", (0, 0.18 if role == "Warden" else 0, 0))
     if role == "Trader":
         for y in [-0.072, 0.069]:
             box(o, (0, y, 0), (0.16, 0.01, 0.109), wine)
@@ -370,7 +396,183 @@ def work(role):
             )
 
 
+def footwear():
+    # Local origins at the hip and knee. Match the ankle reach in Godot
+    # so all six occupations can use the same two meshes on each leg.
+    wool, wick, cord = "453a37", "392420", "bd935b"
+    hose = Part("Breeches", (0, 0, 0))
+    hose.loft(
+        [wick, wool, wool, wool, wool, wool, wool, wool],
+        [
+            (0, -0.459, 0.023, 0.068, 0.072),
+            (0, -0.429, 0.023, 0.077, 0.079),
+            (0, -0.389, 0.022, 0.096, 0.095),
+            (0, -0.371, 0.019, 0.089, 0.087),
+            (0, -0.341, 0.019, 0.104, 0.103),
+            (0, -0.309, 0.019, 0.099, 0.097),
+            (0, -0.202, 0.009, 0.111, 0.119),
+            (0, -0.106, 0.005, 0.113, 0.127),
+            (0, 0.015, 0, 0.101, 0.115),
+        ],
+        16,
+        lambda p, a, j: (
+            p[0] + 0.004 * cos(7 * a + j * 0.16),
+            p[1] + 0.007 * sin(3 * a + j),
+            p[2],
+        ),
+    )
+    b = Part("StreetShoe", (0, 0, 0))
+    b.loft(
+        [wick, wick, hide, hide, hide, hide, russet, hide, hide, hide, wool, wool],
+        [
+            (0, -0.47, 0.049, 0.081, 0.157),
+            (0, -0.445, 0.049, 0.086, 0.159),
+            (0, -0.439, 0.05, 0.087, 0.157),
+            (0, -0.408, 0.049, 0.084, 0.154),
+            (0, -0.384, 0.019, 0.075, 0.12),
+            (0, -0.352, -0.012, 0.068, 0.088),
+            (0, -0.314, -0.023, 0.061, 0.069),
+            (0, -0.297, -0.021, 0.063, 0.075),
+            (0, -0.243, -0.019, 0.067, 0.081),
+            (0, -0.185, -0.012, 0.083, 0.089),
+            (0, -0.142, -0.006, 0.082, 0.092),
+            (0, -0.079, -0.006, 0.079, 0.084),
+            (0, 0.032, 0, 0.081, 0.08),
+        ],
+        18,
+    )
+    b.loft(
+        [wick, russet, hide],
+        [
+            (0, y, -0.007, w, w + 0.01)
+            for y, w in [
+                (-0.205, 0.086),
+                (-0.195, 0.094),
+                (-0.129, 0.09),
+                (-0.121, 0.077),
+            ]
+        ],
+        16,
+    )
+    for j in range(4):
+        y = -0.36 + j * 0.033
+        z = [0.082, 0.051, 0.049, 0.057][j]
+        b.thread(
+            cord,
+            [
+                (-0.037, y - 0.009, z - 0.015),
+                (0, y + 0.004, z),
+                (0.037, y + 0.016, z - 0.013),
+            ],
+            0.004,
+            4,
+        )
+        b.thread(
+            wick,
+            [
+                (0.037, y - 0.009, z - 0.015),
+                (0, y + 0.004, z + 0.002),
+                (-0.037, y + 0.016, z - 0.013),
+            ],
+            0.004,
+            4,
+        )
+    box(b, (0.078, -0.16, 0.042), (0.013, 0.021, 0.014), brass)
+
+
+# Fasteners sit over a shoulder scarf with a lined collar. Tail length,
+# pleating and ornaments reflect a local craft instead of a uniform badge.
+drapes = {
+    "hero": ("28576a", "86c3bb", 0.24),
+    "brin": ("722d1c", "de8543", 0.17),
+    "rook": ("382d38", "ec5f24", 0.23),
+    "mira": ("245944", "bdd57c", 0.39),
+    "vara": ("405370", "bcdfee", 0.44),
+    "fenn": ("1f6873", "fa9876", 0.28),
+    "kest": ("596333", "ddca61", 0.23),
+    "sol": ("5b3257", "cb9179", 0.18),
+    "oren": ("654329", "9cc551", 0.32),
+}
+
+
+def shawl(name):
+    ink, edge, drop = drapes[name]
+    o = Part(name + "Wrap", (0, 0, 0))
+
+    def pleats(p, a, j):
+        x, y, z = p
+        return (
+            x + 0.007 * sin(7 * a),
+            y - 0.025 * sin(a) + 0.004 * cos(9 * a),
+            z + 0.006 * cos(9 * a),
+        )
+
+    o.loft(
+        [edge, ink, ink, ink, edge, ink],
+        [
+            (0, 1.384, 0, 0.266, 0.192),
+            (0, 1.395, 0, 0.266, 0.193),
+            (0, 1.422, 0, 0.276, 0.189),
+            (0, 1.469, 0, 0.269, 0.179),
+            (0, 1.496, 0, 0.205, 0.148),
+            (0, 1.515, 0, 0.188, 0.143),
+            (0, 1.539, 0, 0.137, 0.125),
+        ],
+        32,
+        pleats,
+    )
+    if name in ("kest", "mira", "oren", "vara", "fenn"):
+        # Folded plumes, leaves and fluted shells.
+        for j in range(7):
+            t = j / 6
+            x = 0.028 + 0.195 * t
+            a = 1.435 - 0.031 * t
+            z = 0.216 - 0.088 * t * t
+            left = (x - 0.023, a - 0.036, z + 0.008)
+            mid = (x + 0.006, a - 0.055, z + 0.024)
+            right = (x + 0.029, a - 0.032, z + 0.009)
+            base = (x, a + 0.018, z - 0.026)
+            tip = (
+                x + 0.012 + 0.038 * t,
+                a - 0.058 - drop * (0.43 - 0.29 * t),
+                z + 0.003,
+            )
+            c = edge if j % 3 == 0 else ink
+            o.face(c, base, left, mid)
+            o.face(c, base, mid, right)
+            o.face(c, mid, left, tip)
+            o.face(c, right, mid, tip)
+            o.thread(
+                brass if name == "vara" else edge,
+                [base, mid, tip],
+                [0.001, 0.003, 0.0004],
+                4,
+            )
+    else:
+        for j in range(5):
+            # Heavy looped cord draped between metal toggles.
+            path = []
+            for i in range(10):
+                t = i / 9
+                path.append(
+                    (
+                        0.05 + 0.174 * t,
+                        1.416 - 0.014 * j - (0.061 + 0.016 * j) * sin(pi * t),
+                        0.214 - 0.079 * t * t + 0.003 * j,
+                    )
+                )
+            o.thread(edge if j % 2 == 0 else ink, path, 0.006, 5)
+    for x in (0.044, 0.213):
+        z = 0.213 - 0.07 * (x / 0.219) ** 2
+        o.ball(brass, x, 1.416, z, 0.025, 0.025, 0.015, 8)
+        o.ball(edge, x, 1.416, z + 0.013, 0.015, 0.016, 0.009, 7)
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
+footwear()
+for name in drapes:
+    shawl(name)
+
 for role in dye:
     coat(role)
     sleeve(role)

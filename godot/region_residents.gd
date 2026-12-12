@@ -11,6 +11,7 @@ const SIZE := {
 	"oren": Vector3(1.07, 1.06, 1.07)
 }
 const FIT := preload("res://headwear.gd").FIT
+const FINISH := preload("res://field_finish.gd")
 const CIVIC := preload("res://assets/civic.glb")
 const CUTS := {
 	"Trader": "021012",
@@ -30,6 +31,7 @@ var _critters := preload("res://hedgerow.gd").new()
 var _wildlife := preload("res://plaza_fauna.gd").new()
 var _paint := StandardMaterial3D.new()
 var _mesh_cache: Dictionary = {}
+var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
 
 
@@ -39,6 +41,11 @@ func _ready() -> void:
 	_paint.roughness = .88
 	_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_paint.albedo_texture = preload("res://assets/hero_Handworked cloth.png")
+	FINISH.detail(_paint, "cloth")
+	_work_hide.vertex_color_use_as_albedo = true
+	_work_hide.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_work_hide.albedo_texture = preload("res://assets/hero_Handworked leather.png")
+	FINISH.detail(_work_hide, "leather")
 	var wardrobe := CIVIC.instantiate()
 	for part: MeshInstance3D in wardrobe.get_children():
 		_mesh_cache[str(part.name)] = part.mesh
@@ -149,6 +156,8 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	rig.scale = SIZE.get(id, Vector3.ONE) * (0.91 if variant == 2 else 1.0)
 	var body := rig.find_child("Traveler", true, false) as MeshInstance3D
 	var style := role if CUTS.has(role) else "Warden"
+	if file == "hero" and style in ["Warden", "Courier", "Weaver"]:
+		_shave(body.get_node("Cowl"))
 	preload("res://lineage_style.gd").new().sculpt(rig, file, CUTS[style])
 	var carried := _clothe(body, style, file)
 	var contact := MeshInstance3D.new()
@@ -163,6 +172,7 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 			"origin": "" if valley else id,
 			"prop": carried,
 			"eyes": body.get_node("Cowl/Expression"),
+			"hand": body.get_node("GloveR/WristR/Palm"),
 			"rig": rig,
 			"home": at,
 			"phase": fmod(absf(at.x * 0.31 + at.z), TAU),
@@ -173,6 +183,61 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 			"greeted": -100.0
 		}
 	)
+
+
+# The shared Riverfolk Cowl combines hair and facial hair. Make one
+# local clean-shaven base for Elin, Tess and couriers. Keep eyes, fingers
+# and the shared playable model untouched. Coordinates are chin-relative.
+func _shave(head: MeshInstance3D) -> void:
+	if not _mesh_cache.has("Shaved"):
+		var source := head.mesh
+		var shaved := ArrayMesh.new()
+		for i in source.get_surface_count():
+			var material := source.surface_get_material(i)
+			var data := source.surface_get_arrays(i)
+			if material.resource_name.ends_with("skin"):
+				_clear_contact(data)
+			if material.resource_name.ends_with("locks"):
+				var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+				var keep := PackedInt32Array()
+				for j in range(0, indices.size(), 3):
+					var p := points[indices[j]]
+					if p.y < .136 and p.z > .021 and absf(p.x) < .086:
+						continue
+					keep.append(indices[j])
+					keep.append(indices[j + 1])
+					keep.append(indices[j + 2])
+				data[Mesh.ARRAY_INDEX] = keep
+			shaved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			shaved.surface_set_material(i, material)
+		_mesh_cache.Shaved = shaved
+	head.mesh = _mesh_cache.Shaved
+
+
+# Soften the beard's baked contact shadow on skin only. Sample the
+# cheek above the whisker line, retaining freckles and lips on other surfaces.
+func _clear_contact(data: Array) -> void:
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var cheek := Color(0, 0, 0, 0)
+	for j in vertices.size():
+		var p := vertices[j]
+		if absf(p.x) > .025 and absf(p.x) < .057 and p.y > .081 and p.y < .102 and p.z > .055:
+			cheek += colors[j]
+	if cheek.a < 1.:
+		return
+	cheek /= cheek.a
+	for j in vertices.size():
+		var p := vertices[j]
+		if p.y < -.003 or p.y > .112 or p.z < .019:
+			continue
+		var blend := (1. - smoothstep(.067, .112, p.y)) * smoothstep(.019, .044, p.z)
+		var amount := clampf(1. - colors[j].r / cheek.r, 0., .61)
+		var light := colors[j].lerp(cheek, blend * smoothstep(.0, .32, amount) * .89)
+		light.a = 1.
+		colors[j] = light
+	data[Mesh.ARRAY_COLOR] = colors
 
 
 func _piece(parent: Node3D, key: String) -> MeshInstance3D:
@@ -193,34 +258,71 @@ func _clothe(body: MeshInstance3D, role: String, file: String) -> MeshInstance3D
 	var height := shoulder.y / 1.483
 	var jacket := _piece(body, role + "Jacket")
 	jacket.scale = Vector3(width, height, sqrt(width))
-	if file == "fenn":
+	if file == "fenn" and role != "Courier":
 		jacket.scale.y *= .74
 		jacket.position.y = height * .39
+	var wrap := _piece(body, file + "Wrap")
+	wrap.transform = jacket.transform
 	var head: MeshInstance3D = body.get_node("Cowl")
-	if file not in ["rook", "kest", "oren", "sol"]:
+	FINISH.cover(head)
+	if file not in ["rook", "kest", "oren", "sol", "fenn"]:
 		var hat := _piece(head, role + "Hat")
 		var fit: Vector3 = FIT[file]
-		hat.position.y = fit.x
+		hat.position.y = fit.x + .014
+		hat.rotation.x = -.085
 		hat.scale = Vector3(fit.y / .12, 1., fit.z / .12)
 	for side in ["L", "R"]:
 		var arm: MeshInstance3D = body.get_node("Glove" + side)
 		arm.mesh = null
+		# Hold onto the original wrist mesh and finger shape keys.
+		var cuff := arm.get_node("Wrist" + side) as MeshInstance3D
+		if side == "R":
+			# Combat rigs keep a closed right grip. Mirror the expressive
+			# left mesh below the elbow, leaving its pose transform intact.
+			var palm := MeshInstance3D.new()
+			palm.name = "Palm"
+			palm.mesh = body.get_node("GloveL/WristL").mesh
+			palm.scale.x = -1.
+			cuff.mesh = null
+			cuff.add_child(palm)
+			cuff = palm
+		for index in cuff.mesh.get_surface_count():
+			var source := cuff.mesh.surface_get_material(index)
+			if source and source.resource_name in ["steel", "leather"]:
+				cuff.set_surface_override_material(index, _work_hide)
+		if file not in ["fenn", "oren", "kest"]:
+			_footwear(body, side, width)
 		var sleeve := _piece(arm, role + "Sleeve")
 		sleeve.scale = Vector3((-1. if side == "L" else 1.) * sqrt(width), height, sqrt(width))
 	var wrist: MeshInstance3D = body.get_node("GloveL/WristL")
 	var carried := _piece(wrist, role + "Work")
-	carried.position = Vector3(-.021, -.324, .139)
+	carried.position = Vector3(-.036, -.323, .132)
 	if role in ["Warden", "Courier"]:
-		if role == "Warden":
-			carried.position.y -= .12
 		var light := OmniLight3D.new()
 		carried.add_child(light)
 		light.visible = role == "Warden"
-		light.position.y = -.12
+		light.position.y = -.307
 		light.light_color = Color("ffba59")
 		light.omni_range = 1.85
 		light.light_energy = .76
 	return carried
+
+
+# Measure the original hip and knee pivots, preserving their gait and
+# shin reach. Bird talons, flukes and root feet keep their authored form.
+func _footwear(body: Node3D, side: String, width: float) -> void:
+	var thigh := body.get_node("Thigh" + side) as MeshInstance3D
+	var boot := thigh.get_node("Boot" + side) as MeshInstance3D
+	thigh.mesh = null
+	boot.mesh = null
+	var reach := -boot.position.y
+	var trousers := _piece(thigh, "Breeches")
+	trousers.scale = Vector3(width, reach / .426, sqrt(width))
+	var shoe := _piece(boot, "StreetShoe")
+	shoe.scale = Vector3(
+		width if side == "R" else -width, (thigh.position.y - reach) / .47, sqrt(width)
+	)
+	shoe.material_override = _work_hide
 
 
 func _instructor(place: String) -> void:
@@ -357,7 +459,6 @@ func _shift(entry: Dictionary, t: float, watch: int, check: float) -> void:
 	light.light_energy = 1.54 + sin(t * 8.) * .14 + check * .81
 	if light.visible != night:
 		carried.mesh = _mesh_cache.WardenWork if night else _mesh_cache.CourierWork
-		carried.position.y = -.444 if night else -.324
 		light.visible = night
 	var arm: Node3D = body.get_node("GloveL")
 	var wrist: Node3D = body.get_node("GloveL/WristL")
@@ -386,7 +487,7 @@ func _gesture(entry: Dictionary, t: float) -> void:
 	var body: Node3D = entry.body
 	var head: Node3D = body.get_node("Cowl")
 	var arm: Node3D = body.get_node("GloveR")
-	var wrist: Node3D = arm.get_node("WristR")
+	var wrist: MeshInstance3D = arm.get_node("WristR")
 	var elapsed: float = t - entry.greeted
 	var wave := smoothstep(.12, .62, elapsed) * (1.0 - smoothstep(1.56, 2.25, elapsed))
 	head.rotation.y = .14 * sin(1.3 * t)
@@ -398,47 +499,70 @@ func _gesture(entry: Dictionary, t: float) -> void:
 	var fore: Node3D = left.get_node("WristL")
 	var item: Node3D = entry.prop
 	var turn := sin(3.7 * t)
-	left.rotation = Vector3(-.12 - .35 * work, 0., -.11)
-	fore.rotation = Vector3(-.54 - .86 * work, .36 * work, .1)
+	var settle := sin(1.67 * t + entry.phase) * (1. - wave)
+	body.rotation.y = settle * .058 - .092 * work
+	body.rotation.z = .022 * settle
+	head.rotation.z = .037 * turn * work - body.rotation.z
+	head.rotation.y += .12 * turn * work
+	left.rotation = Vector3(-.11 - .27 * work, 0., -.11)
+	fore.rotation = Vector3(-.5 - .62 * work, .46 * work, .1)
 	arm.rotation.y = -.61 * work
-	head.rotation.x += .37 * work
+	head.rotation.x += .27 * work
 	head.rotation.y -= .31 * work
 	entry.eyes.set_blend_shape_value(1, .56 * work)
 	item.rotation.x = -(fore.rotation.x + left.rotation.x)
 	match entry.role:
 		"Miner":
 			# Roll a loose crystal and inspect its facets against the light.
-			fore.rotation.x -= .37 * work
+			fore.rotation.x -= .20 * work
 			item.rotation.y = turn * .64
-			arm.rotation.x = -.53 * work
+			arm.rotation.x = -.36 * work
 			wrist.rotation.x -= work * (1.05 + .29 * turn)
 		"Weaver":
 			# Turn a spool while measuring out the next length.
 			item.rotation.y = t * 2.4
-			arm.rotation.x = -.58 * work
+			arm.rotation.x = -.34 * work
 			arm.rotation.y -= turn * .42 * work
 			wrist.rotation.x -= work * (.97 + .23 * turn)
 		"Trader":
 			# Balance the ledger on the open palm.
 			fore.set_blend_shape_value(0, .74)
-			item.position = Vector3(.039, -.372, .202)
+			item.position = Vector3(.039, -.351, .177)
 			item.rotation.x -= .36
-			arm.rotation.x = -.42 * work
-			wrist.rotation.x -= work * (1.19 + .18 * turn)
+			arm.rotation.x = -.26 * work
+			wrist.rotation.x -= work * (1.08 + .14 * turn)
 		"Hermit":
-			fore.rotation.x -= .33 * work
+			fore.rotation.x -= .21 * work
 			item.rotation.z = .24 * turn
 			arm.rotation.x = -.25 * work
 			wrist.rotation.x -= work * 1.26
-		_:
-			head.rotation.y += .77 * work
-			item.rotation.z = sin(t * 3.7) * .078
-			arm.rotation.x = -1.1 * work
-			wrist.rotation.x -= 1.13 * work
-	arm.rotation.z = -.43 * wave
-	arm.rotation.x -= wave * 1.42
-	wrist.rotation.x -= wave * 1.06
-	wrist.rotation.z = wave * .45 * sin(elapsed * 11.0)
+		"Courier":
+			# Look up the road while steadying the pack strap.
+			head.rotation.y += .84 * work
+			head.rotation.x -= .47 * work
+			arm.rotation.x = -.18 * work
+			arm.rotation.y = -1.14 * work
+			wrist.rotation.x -= 1.43 * work
+			item.rotation.z = .09 * turn
+		"Warden":
+			# Lantern raised just above the belt. Free arm balances
+			# the weight instead of pointing at the approaching player.
+			left.rotation.x -= .22 * work
+			fore.rotation.y = -.09
+			head.rotation.y += .86 * work + .33 * settle
+			head.rotation.x -= .35 * work
+			arm.rotation.x = .14 * work
+			wrist.rotation.x -= .28 * work
+			item.rotation.x += .22 * work
+			item.rotation.z = .078 * turn
+	# Uncurl the fingers and bring the palm outside the cheek rather
+	# than through the plane of the hat brim. Wave from the elbow.
+	entry.hand.set_blend_shape_value(0, .96 * wave)
+	entry.hand.set_blend_shape_value(1, (.62 - .38 * work) * (1. - wave))
+	arm.rotation.z = .56 * wave
+	arm.rotation.x -= wave * 1.37
+	wrist.rotation.x -= wave * 1.32
+	wrist.rotation.z = wave * .39 * sin(elapsed * 11.0)
 	head.rotation.x += wave * .11 * sin(elapsed * 6.2)
 
 
