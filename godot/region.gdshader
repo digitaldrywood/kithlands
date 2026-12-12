@@ -106,12 +106,16 @@ void fragment(){
 		float lace=.61*wake.a+.39*roll.a;
 		float wash=1.-smoothstep(.018,.051,abs(depth-.095-.07*(roll.b-.5)));
 		float foam=max(rim*smoothstep(.39,.78,lace),wash*smoothstep(.53,.75,lace)*.64);
-		float fresnel=.021+.979*pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),4.);
-		// The same shoreline that darkens roots on land breaks up the
-		// reflected sky. Probe the reflected ray at three heights, using
-		// softer mip levels for the distant crowns. No screen/depth copy.
+		float facing=clamp(dot(NORMAL,VIEW),0.,1.);
+		float fresnel=.021+.979*pow(1.-facing,4.);
+		// Trace the mirrored view through the district's actual contact
+		// field. Low roots interrupt the waterline. Higher samples widen
+		// the reflected silhouette away from the bank.
 		float cover = 0.;
-		if (estuary!=0) {
+		bool local_bank=estuary==1 || estuary==4 || estuary==7;
+		float skyline = 0.;
+		float high_bank = 0.;
+		if (local_bank) {
 			vec3 mirror = reflect(incident,upward);
 			vec2 slope = mirror.xz/max(.28,mirror.y);
 			vec2 base = (position.xz-bed_area.xy)*bed_area.zw+.5;
@@ -120,6 +124,14 @@ void fragment(){
 			float trunk = textureLod(canopy_or_bed,clamp(base+step_uv*1.18,.006,.994),1.5).r;
 			float crown = textureLod(canopy_or_bed,clamp(base+step_uv*2.43,.012,.988),2.5).r;
 			cover = 1. - foot*trunk*crown;
+			// Filter the capillary waves for the longer ray. Otherwise
+			// distant tree tops sparkle across several metres per ripple.
+			vec3 high = reflect(incident,normalize(vec3(tilt.x*.37,1.,tilt.y*.37)));
+			vec2 reach = high.xz * bed_area.zw / max(.33,high.y);
+			float middle = textureLod(canopy_or_bed,clamp(base+reach*3.95,.018,.982),2.15).r;
+			float upper = textureLod(canopy_or_bed,clamp(base+reach*6.35,.025,.975),2.82).r;
+			high_bank=smoothstep(.09,.62,1.-middle*upper);
+			skyline=smoothstep(.041,.73,1.-middle*upper*crown*trunk);
 		}
 		vec3 bed=mix(vec3(.007,.093,.122),vec3(.072,.292,.235),shoal);
 		if(estuary==1){
@@ -148,6 +160,25 @@ void fragment(){
 		EMISSION=(1.-foam)*open_sky*(vec3(.135,.235,.29)*fresnel+bed*vec3(.033,.125,.14));
 		ROUGHNESS=mix(.115+shoal*.14,.78,foam);
 		SPECULAR=.15+.46*open_sky;
+		if(local_bank){
+			// Keep reflected colours in the lighting path so they track
+			// sunlight and moonlight, including in Compatibility.
+			vec3 shade=vec3(.029,.047,.033);
+			vec3 edge=vec3(.144,.111,.043);
+			if(estuary==7){
+				shade=vec3(.008,.026,.026);
+				edge=vec3(.086,.153,.058);
+			}else if(estuary==4){
+				shade=vec3(.034,.067,.092);
+				edge=vec3(.266,.239,.165);
+			}
+			float weight=(1.-foam)*skyline*(.83-.34*facing)*(.99-.51*shoal);
+			vec3 bank=mix(shade,edge,high_bank*(1.-.79*cover));
+			ALBEDO=mix(ALBEDO,bank*(.74+.52*roll.b),weight);
+			EMISSION*=1.-weight;
+			SPECULAR=mix(SPECULAR,.11,weight);
+			ROUGHNESS=mix(ROUGHNESS,.23,weight);
+		}
 	}
 	if(lava){
 		vec2 stream=position.xz*vec2(0.26,0.33);

@@ -8,6 +8,8 @@ const DENSITY := 6.
 const RADIUS := {
 	"Fir": 1.44,
 	"Alder": 1.6,
+	# Oren root feet reach 1.42 m with a 0.41 m flare at authored scale.
+	"Elder": 1.84,
 	"Maple": 1.6,
 	"Rosewood": 1.65,
 	"Silverleaf": 1.6,

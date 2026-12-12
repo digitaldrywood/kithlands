@@ -1,9 +1,45 @@
 extends SceneTree
 ## Use the same disposable field init frame as field_terrain_test.gd.
 ## godot --headless --path godot --script "$PWD/scripts/field_water_test.gd" -- "$frame"
-const REGION := preload("res://region.gd")
+const SOIL := preload("res://soil_contacts.gd")
 const PROFILE := preload("res://graphics_profile.gd")
 var failed := false
+
+
+class Shore:
+	extends "res://region.gd"
+	var elders := {}
+
+	func flush() -> void:
+		if _building_land and _active_land == "oren":
+			for key in batches:
+				if key[0] == "Elder":
+					elders[key] = batches[key]
+		super.flush()
+
+
+func _check_elders(region: Shore, center: Vector2) -> void:
+	var roots := SOIL.bake(center, region.elders)
+	var count := 0
+	var clearance := INF
+	for key in region.elders:
+		for tree: Transform3D in region.elders[key]:
+			var at := Vector2(tree.origin.x, tree.origin.z)
+			var texel := Vector2i(((at - center) * SOIL.DENSITY + Vector2(SOIL.SIZE) * .5).floor())
+			if not Rect2i(Vector2i.ZERO, SOIL.SIZE).grow(-22).has_point(texel):
+				continue
+			var reach: float = tree.basis.x.length() * SOIL.RADIUS.Elder + 2. / SOIL.DENSITY
+			var gap := region.distance_to_floor(at, region.prologues.oren.rooms) - reach
+			clearance = minf(clearance, gap)
+			if roots.get_pixelv(texel).r > .4 or gap < 0.:
+				push_error("Missing or encroaching Oren reflection at " + str(at))
+				failed = true
+				return
+			count += 1
+	if count == 0:
+		push_error("No Oren root contacts tested")
+		failed = true
+	print(count, " elder contacts, minimum route clearance ", clearance)
 
 
 func _initialize() -> void:
@@ -19,14 +55,14 @@ func _run() -> void:
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0])).world
 	var sky := preload("res://atmosphere.gd").new()
 	var camera := Camera3D.new()
-	var region := REGION.new()
+	var region := Shore.new()
 	root.add_child(sky)
 	root.add_child(camera)
 	root.add_child(region)
 	sky.setup(region, camera, true)
 	region.setup(world, sky)
 	region.residents.configure(world)
-	for id in ["alden", "fenn", "oren", "sol"]:
+	for id in ["alden", "fenn", "rook", "oren", "sol"]:
 		var lean: bool = id == "sol"
 		root.set_meta(PROFILE.LEAN, lean)
 		var center: Vector2 = region.prologues[id].center
@@ -46,9 +82,11 @@ func _run() -> void:
 		for part in region._landscape_root.get_children():
 			if part is MeshInstance3D and part.material_override == water:
 				count += 1
-		if id == "fenn":
+		if id == "oren":
+			_check_elders(region, center)
+		if id in ["fenn", "rook"]:
 			if count != 0:
-				push_error("An air interface covers the submerged Fenn shelf")
+				push_error("Unexpected pool surface over " + id)
 				failed = true
 		elif (
 			count != (15 if lean else 1)
