@@ -134,6 +134,8 @@ void fragment(){
 var casting := false
 var relics := preload("res://field_relics.gd").new()
 var draft := Vector3.ZERO
+# Keep one compiled program. Each wearer retains independent uniforms.
+static var _enchant_shader: Shader
 var _paint := ShaderMaterial.new()
 var _anchors: Dictionary = {}
 var _worn: Dictionary = {}
@@ -161,9 +163,10 @@ func setup(rig: Node3D) -> void:
 	_body = rig.find_child("Traveler", true, false)
 	if _body == null:
 		return
-	var shader := Shader.new()
-	shader.code = ENCHANT
-	_paint.shader = shader
+	if not _enchant_shader:
+		_enchant_shader = Shader.new()
+		_enchant_shader.code = ENCHANT
+	_paint.shader = _enchant_shader
 	FINISH.layer(_paint)
 	_slim = _body.has_node("Tail")
 	_strong = absf(_body.get_node("GloveL").position.x) > 0.286

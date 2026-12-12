@@ -4,6 +4,10 @@ extends SceneTree
 class MockGame extends Node:
 	var link := Node.new()
 	var received := []
+	var prepared := []
+
+	func prepare_world(map: Dictionary) -> void:
+		prepared.append(map)
 
 	func receive(frame: Dictionary) -> void:
 		received.append(frame)
@@ -54,6 +58,36 @@ func _run() -> void:
 			packs._retry()
 		assert(game.link.is_processing() and game.received == [frame])
 		assert(not packs.visible and packs.pending.is_empty() and packs.assembling.is_empty())
+	# Keep a pending company frozen even when core scenery finishes early.
+	# A superseding frame may have identical contents but a different identity.
+	for order in ["slow", "failed", "replaced", "fast"]:
+		var frame := {"world": {"id": order}}
+		game.received.clear()
+		game.prepared.clear()
+		game.link.set_process(false)
+		packs.pending = frame
+		packs.assembling = {"a": true, "b": true}
+		packs.retry.hide()
+		packs.show()
+		packs._stage_vale(frame)
+		if order == "failed":
+			packs._joined("a", false)
+		elif order == "replaced":
+			packs.pending = frame.duplicate(true)
+		elif order == "fast":
+			packs._joined("a", true)
+			packs._joined("b", true)
+		await create_timer(0.15).timeout
+		assert(game.prepared == ([frame.world] if order == "slow" else []))
+		if order != "fast":
+			assert(game.received.is_empty() and not game.link.is_processing())
+			if order != "failed":
+				packs._joined("a", true)
+			packs._joined("b", true)
+			if order == "failed":
+				assert(packs.retry.visible and game.received.is_empty())
+				packs._retry()
+		assert(game.link.is_processing() and game.received == [frame])
 	game.free()
-	print("Pack completion order, failures and retry passed")
+	print("Pack completion order, camp staging, failures and retry passed")
 	quit()

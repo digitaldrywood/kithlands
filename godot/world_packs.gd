@@ -198,7 +198,18 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		_download()
 	else:
 		_check_ready()
+		if key.is_empty() and not game.booted and not game.founding and data.has("world"):
+			_stage_vale(data)
 	return true
+
+
+func _stage_vale(frame: Dictionary) -> void:
+	# Let HTTPRequest dispatch Fetch before synchronous scene construction.
+	# A cache hit, a failed response or leaving the tree cancels this work.
+	message.text = "Preparing the valley and company…"
+	await get_tree().create_timer(0.1).timeout
+	if is_same(pending, frame) and not assembling.is_empty() and not false in assembling.values():
+		game.prepare_world(pending.world)
 
 
 func _file() -> String:

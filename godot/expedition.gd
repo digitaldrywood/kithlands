@@ -379,6 +379,15 @@ func setup_world(data: Dictionary) -> void:
 		link.set_process(false)
 	else:
 		get_viewport().disable_3d = false
+	prepare_world(data)
+	booted = true
+
+
+# The Vale and its residents use only core assets. Never enable rendering,
+# start input or apply the pending party until all required packs verify.
+func prepare_world(data: Dictionary) -> void:
+	if region:
+		return
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
@@ -422,7 +431,6 @@ func setup_world(data: Dictionary) -> void:
 			resources[site.id] = spot
 			continue
 		sign_index.add(site)
-	booted = true
 
 
 func make_marker(site: Dictionary) -> Label3D:
