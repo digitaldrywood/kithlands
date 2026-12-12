@@ -98,7 +98,11 @@ try {
     return f;
   }
   const start = await enter();
-  if (process.argv.includes("--resume")) {
+  if (process.argv.includes("--settings")) {
+    const { checkSettings } = await import("./expedition-settings.mjs");
+    await checkSettings(page, dir, snapshot);
+    assert.deepEqual(errors, []);
+  } else if (process.argv.includes("--resume")) {
     for (const [key, mode] of [
       ["t", "auto"],
       ["b", "boss"],

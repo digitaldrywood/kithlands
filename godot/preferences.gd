@@ -31,6 +31,10 @@ var pending_compass := {}
 var compass_only := false
 var finish := Button.new()
 var reset := Button.new()
+var cancel := Button.new()
+var opened_values := {}
+var choices := {}
+var previous: Array[Button] = []
 var heading := Label.new()
 var credits := preload("res://expedition_credits.gd").new()
 var about := Button.new()
@@ -82,11 +86,16 @@ func setup(owner_shelf: Node) -> void:
 			b.build(key)
 			b.adjusted.connect(_level.bind(key))
 		else:
-			b.pressed.connect(_cycle.bind(key))
+			_choice(b, key)
 		buttons[key] = b
 	shelf._button(finish, "Save & return", self)
 	finish.pressed.connect(save)
-	shelf._button(reset, "Restore defaults", self)
+	var primary := finish.get_theme_stylebox("normal") as StyleBoxFlat
+	primary.bg_color = Color("245156")
+	primary.border_color = Color("f4c073")
+	shelf._button(cancel, "Cancel", self)
+	cancel.pressed.connect(shelf._back)
+	shelf._button(reset, "Reset settings", self)
 	reset.pressed.connect(_defaults)
 	shelf._button(change_page, "Action keys", self)
 	change_page.pressed.connect(_change)
@@ -101,10 +110,62 @@ func setup(owner_shelf: Node) -> void:
 	_request({})
 
 
+func _choice(row: Button, key: String) -> void:
+	row.text = CHOICES[key][0]
+	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_theme_font_size_override("font_size", 17)
+	row.pressed.connect(_cycle.bind(key, 1))
+	var value := Label.new()
+	value.size = Vector2(138, 50)
+	value.position.x = 196
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	value.add_theme_font_size_override("font_size", 17)
+	value.add_theme_color_override("font_color", Color("efc573"))
+	row.add_child(value)
+	choices[key] = value
+	for direction in [-1, 1]:
+		var arrow := Button.new()
+		arrow.flat = true
+		arrow.focus_mode = Control.FOCUS_NONE
+		arrow.text = "‹" if direction < 0 else "›"
+		arrow.add_theme_font_size_override("font_size", 26)
+		arrow.add_theme_color_override("font_color", Color("efc573"))
+		arrow.size = Vector2(46, 50)
+		arrow.position.x = 150 if direction < 0 else 334
+		row.add_child(arrow)
+		if direction < 0:
+			arrow.pressed.connect(_cycle.bind(key, -1))
+			previous.append(arrow)
+		else:
+			arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
 func _opened() -> void:
 	if visible:
+		opened_values = values.duplicate()
 		bindings.show()
 		_change()
+	elif opened_values:
+		# Cancel and keyboard exits restore the entire preview, across tabs.
+		if values != opened_values:
+			values.merge(opened_values, true)
+			_apply()
+		opened_values.clear()
+
+
+func _status() -> void:
+	if busy or not visible:
+		return
+	var changed := values != opened_values
+	cancel.text = "Cancel" if changed else "Back"
+	if bindings.visible:
+		info.text = "Choose a slot, then a key. Used keys swap."
+	elif credits.visible:
+		info.text = "Engine and third-party notices"
+	else:
+		info.text = "Unsaved changes  ·  Applies to all adventures" if changed else "Save to apply across all adventures"
 
 
 func _credits() -> void:
@@ -136,16 +197,15 @@ func _change() -> void:
 	heading.text = ("Action keys" if size.x > 600 else "Keys") if bindings.visible else "Settings"
 	if bindings.visible:
 		bindings.select(bindings.chosen)
-	info.text = (
-		"Choose a slot, then a key. Used keys swap."
-		if bindings.visible
-		else "Select to cycle   ·   Applies to all adventures"
-	)
+	reset.text = "Reset keys" if bindings.visible else "Reset settings"
+	_status()
 
 
 func _defaults() -> void:
-	for i in 9:
-		values["action_%d" % i] = i
+	# The initial call seeds both pages. Later resets affect only the open one.
+	if bindings.visible or values.is_empty():
+		for i in 9:
+			values["action_%d" % i] = i
 	if bindings.visible:
 		_apply()
 		return
@@ -155,11 +215,8 @@ func _defaults() -> void:
 	if OS.has_feature("android"):
 		# Render 28% fewer 3D pixels at first launch. Saved preferences win.
 		values.resolution = 1
-	values.map_zoom = 1
 	values.map_opacity = 3
-	values.map_party = 1
-	values.map_objective = 1
-	values.map_tracks = 0
+	values.merge({"map_zoom": 1, "map_party": 1, "map_objective": 1, "map_tracks": 0})
 	_apply()
 
 
@@ -203,14 +260,20 @@ func layout() -> void:
 		)
 		b.size = Vector2(380, 50)
 		i += 1
-	reset.size = Vector2(180, 50)
-	finish.size = reset.size
-	reset.position = Vector2(size.x / 2 - 190, size.y - 72)
-	finish.position = reset.position + Vector2(200, 0)
+	info.add_theme_font_size_override("font_size", 16 if wide else 15)
+	reset.size = Vector2(174 if wide else 138, 50)
+	cancel.size = Vector2(125 if wide else 94, 50)
+	finish.size = Vector2(174 if wide else 142, 50)
+	reset.position = Vector2(20 if wide else 24, size.y - 72)
+	finish.position = Vector2(size.x - reset.position.x - finish.size.x, size.y - 72)
+	cancel.position = finish.position - Vector2(cancel.size.x + (12 if wide else 9), 0)
+	for button in [reset, cancel, finish]:
+		button.add_theme_font_size_override("font_size", 16 if wide else 14)
 
 
 func _profile(index: int) -> void:
 	values.graphics = index
+	_status()
 	_graphics()
 
 
@@ -220,14 +283,15 @@ func _graphics() -> void:
 	Graphics.apply(game, values)
 
 
-func _cycle(key: String) -> void:
-	values[key] = (int(values[key]) + 1) % (CHOICES[key].size() - 1)
+func _cycle(key: String, step: int) -> void:
+	values[key] = posmod(int(values[key]) + step, CHOICES[key].size() - 1)
 	_apply()
 
 
 func _level(n: int, key: String) -> void:
 	if not busy:
 		values[key] = n
+		_status()
 		_gain(key, n)
 
 
@@ -263,7 +327,7 @@ func _apply() -> void:
 		if key in MIX:
 			_gain(key, n)
 		else:
-			buttons[key].text = "%s     ·     %s" % [CHOICES[key][0], CHOICES[key][n + 1]]
+			choices[key].text = CHOICES[key][n + 1]
 	_graphics()
 	game.atlas.options.magnification = int(values.map_zoom)
 	game.atlas.options.opacity = values.map_opacity * .25
@@ -273,6 +337,7 @@ func _apply() -> void:
 	game.atlas.options.queue_redraw()
 	game.atlas.mini_scale = [1.0, 1.20, .85][int(values.map_size)]
 	game.atlas.layout()
+	_status()
 
 
 # Send only map choices. Coalesce taps while the previous request is in flight.
@@ -315,7 +380,7 @@ func save() -> void:
 func _request(body: Dictionary) -> void:
 	busy = true
 	info.text = "Saving settings…" if saved else "Loading settings…"
-	for b in buttons.values() + presets + [reset, finish, change_page, about]:
+	for b in buttons.values() + previous + presets + [reset, cancel, finish, change_page, about]:
 		b.disabled = true
 		if b is Fader:
 			b.track.editable = false
@@ -326,7 +391,7 @@ func _request(body: Dictionary) -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	busy = false
-	for b in buttons.values() + presets + [reset, finish, change_page, about]:
+	for b in buttons.values() + previous + presets + [reset, cancel, finish, change_page, about]:
 		b.disabled = false
 		if b is Fader:
 			b.track.editable = true
@@ -339,17 +404,18 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 	var skip_layout := compass_only
 	compass_only = false
 	if result != HTTPRequest.RESULT_SUCCESS or not data is Dictionary:
-		info.text = "Settings unavailable. Esc to leave."
+		info.text = "Settings unavailable. Retry or go back."
 		saved = false
 		return
 	# Rebuilding the atlas here would close the panel after the first tap.
 	if skip_layout:
-		info.text = "Select to cycle   ·   Applies to all adventures"
+		_status()
 		return
 	for key in data:
 		values[key] = int(data[key])
+	if visible:
+		opened_values = values.duplicate()
 	_apply()
-	info.text = "Select to cycle   ·   Applies to all adventures"
 	if saved:
 		saved = false
 		shelf._back()
