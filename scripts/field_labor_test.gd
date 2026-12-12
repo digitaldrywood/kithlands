@@ -12,6 +12,9 @@ const WORK := [
 	"cook",
 	"alchemy",
 	"herbs",
+	"apple",
+	"apiary",
+	"redcap",
 	"weave",
 	"stitch",
 	"leather",
@@ -84,11 +87,27 @@ func _run() -> void:
 			var job = actor.bones.job
 			job.begin(kind, actor.to_global(Vector3(0, 0, 3)), 1.5, true)
 			_check(not job.advance(.12, false, true, false), actor, kind, "covered action")
-		for i in 16:
+		for i in 22:
 			for actor in all:
 				actor.bones.job.advance(.05, false, false, false)
 				actor.bones.animate(.05, 0., 0., true, false, false)
 			await process_frame
+			if i >= 4 and kind in ["mine", "plant"]:
+				for actor in all:
+					var work = actor.bones.job
+					var support := work._ik.left.to_global(work._ik.LEFT) as Vector3
+					var mark := work._tool.to_global(Vector3(0, 0, -.117)) as Vector3
+					_check(
+						support.distance_to(mark) < .005,
+						actor,
+						kind,
+						"released the shaft at frame " + str(i)
+					)
+			if i == 17 and kind in ["herbs", "apple", "apiary", "redcap"]:
+				for actor in all:
+					var work = actor.bones.job
+					var held: Vector3 = actor.rig.to_local(work._sprig.global_position)
+					_check(held.y > 1.0, actor, kind, "sample not lifted")
 			if i == (7 if kind == "forge" else 10):
 				for actor in all:
 					_contact(actor, kind)
@@ -114,10 +133,13 @@ func _contact(actor: Node3D, kind: String) -> void:
 	var tool: MeshInstance3D = job._tool
 	var kit: MeshInstance3D = job._stand
 	var grip := tool.position
-	if kind == "herbs":
+	if kind in ["herbs", "apple", "apiary", "redcap"]:
 		var hand: Node3D = job._ik.left
 		var reach := rig.to_local(hand.to_global(job._ik.LEFT))
-		_check(reach.y < .36, actor, kind, "plant out of reach")
+		if kind == "apiary":
+			_check(reach.y > .62 and reach.y < .9, actor, kind, "missed the hive")
+		else:
+			_check(reach.y < .36, actor, kind, "plant out of reach")
 		_check(
 			job._sprig.visible and job._sprig.position == job._ik.LEFT, actor, kind, "lost sprig"
 		)
@@ -136,6 +158,13 @@ func _contact(actor: Node3D, kind: String) -> void:
 			"float detached"
 		)
 		return
+	if kind in ["forge", "cook", "alchemy", "leather", "weave", "stitch", "inscribe"]:
+		_check(
+			job._marks.visible and job._marks.mesh.get_surface_count() == 1,
+			actor,
+			kind,
+			"missing material feedback"
+		)
 	if kind != "plant":
 		_check(kit.visible and absf(kit.position.y) < .01, actor, kind, "unrooted station")
 	var tip := Vector3(0, 0, -.268)

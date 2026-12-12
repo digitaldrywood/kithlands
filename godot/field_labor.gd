@@ -4,6 +4,7 @@ extends RefCounted
 const WOOD := Color("815135")
 const STEEL := Color("81919a")
 const BRASS := Color("cc9550")
+const HARVEST := ["herbs", "apple", "redcap", "apiary"]
 const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
 var focus := Vector3.ZERO
@@ -18,6 +19,7 @@ var grip := 0.
 var opening := 0.
 var pick := 0.
 var _tool := MeshInstance3D.new()
+var _marks: MeshInstance3D
 var _stand := MeshInstance3D.new()
 var _ik := preload("res://work_contact.gd").new()
 var _line: MeshInstance3D
@@ -80,8 +82,11 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 	if kind in ["forge", "craft", "cook", "alchemy", "mine"] or kind in SEW:
 		var key := "kit_" + kind
 		if not _library.has(key):
-			_library[key] = _kit(kind)
+			_library[key] = preload("res://work_surfaces.gd").new().make(kind)
 		_stand.mesh = _library[key]
+		if not _marks:
+			_marks = preload("res://work_marks.gd").new()
+			_stand.add_child(_marks)
 		_kit_at = Vector3(.075, 0, .78)
 		if kind in ["cook", "alchemy"]:
 			_kit_at = Vector3(.137, 0, .678)
@@ -90,13 +95,17 @@ func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> v
 		elif kind == "mine":
 			_kit_at = Vector3(.04, 0, 1.05)
 		_stand.position = _kit_at
-	if kind == "herbs" and not _sprig:
-		_sprig = MeshInstance3D.new()
-		if not _library.has("cutting"):
-			_library.cutting = _cutting()
-		_sprig.mesh = _library.cutting
-		_ik.left.add_child(_sprig)
-		_sprig.position = _ik.LEFT
+	if _sprig:
+		_sprig.hide()
+	if kind in HARVEST:
+		if not _sprig:
+			_sprig = MeshInstance3D.new()
+			_ik.left.add_child(_sprig)
+			_sprig.position = _ik.LEFT
+		var sample := "picked_" + kind
+		if not _library.has(sample):
+			_library[sample] = _cutting() if kind == "herbs" else _crop(kind)
+		_sprig.mesh = _library[sample]
 		_sprig.hide()
 	if kind == "fish" and not _line:
 		_line = MeshInstance3D.new()
@@ -145,24 +154,38 @@ func line_after_pose(footing: Callable) -> void:
 	match _mode:
 		"mine", "forge", "craft", "plant":
 			var deep := _mode in ["mine", "plant"]
-			var down := blend * smoothstep(.02, .99, _stroke)
+			var planting := _mode == "plant"
 			var target := at + Vector3.UP * (.184 if deep else .754)
 			var tip := Vector3(0, -.14, .59) if deep else Vector3(0, -.117, .39)
-			if _mode == "plant":
+			if planting:
 				var bed := _ik.rig.to_local(focus)
 				var raised := bed.z < 1.78 and bed.y > .075
 				target = Vector3(0, bed.y + .02 if raised else .046, 1.078 if raised else .933)
 				tip = Vector3(0, -.13, .656)
-			var hold := Vector3(.1, .78, -.61) if deep else Vector3(.17, .82, -.55)
-			_ik.reach(_ik.right, target + hold.normalized() * tip.length(), down)
-			_ik.strike(_tool, tip, target, down)
+			# Carry the load outside the head, then move it over the
+			# workpiece. Only the right hand guides the short mallet.
+			var hold := Vector3(.012, .807, -.585) if deep else Vector3(.17, .82, -.55)
+			var high := Vector3(.158, 1.65, .425) if deep else Vector3(.388, 1.404, .493)
+			var raised_tip := Vector3(.436, 2.03, .703) if deep else Vector3(.44, 1.84, .694)
+			if planting:
+				high = Vector3(.052, 1.037, .453)
+				raised_tip = Vector3(.236, 1.167, .899)
+			var arc := sin(_stroke * PI)
+			var mark := target + hold.normalized() * tip.length()
+			var palm := high.lerp(mark, _stroke) + Vector3(.024, .085, .047) * arc
+			_ik.reach(_ik.right, palm, blend)
+			var end := raised_tip.lerp(target, _stroke) + Vector3(.016, .064, .341) * arc
+			_ik.strike(_tool, tip, end, blend)
 			if deep:
-				_ik.reach(_ik.left, Vector3(-.31, .586, .4), down)
+				_ik.brace(_tool, Vector3(0., 0., -.117), blend)
 			else:
-				_ik.reach(_ik.left, Vector3(-.21, .83, .62), blend)
+				_ik.reach(_ik.left, at + Vector3(-.246, .81, -.087), blend)
 		"cook", "alchemy":
-			var a := TAU * _elapsed * (1.28 if _mode == "cook" else -.84)
-			var tip := at + Vector3(.128 * cos(a), .816, .095 * sin(a))
+			var brew := _mode == "alchemy"
+			var a := TAU * _elapsed * (1.28 if not brew else -.84)
+			var draw := smoothstep(.68, 1.05, _elapsed) * (1. - smoothstep(1.11, 1.44, _elapsed))
+			var tip := at + Vector3(.128 * cos(a), .804 + .02 * sin(a * 2.), .095 * sin(a))
+			tip += Vector3(-.06, .154, -.069) * draw if brew else Vector3(0., .039, 0.) * draw
 			_ik.reach(_ik.right, tip + Vector3(.02, .347, -.024), blend)
 			_ik.strike(_tool, Vector3(0, 0, -.35), tip, blend)
 			_ik.reach(_ik.left, at + Vector3(-.273, .816, 0), blend)
@@ -171,34 +194,87 @@ func line_after_pose(footing: Callable) -> void:
 		"weave", "stitch", "leather", "inscribe":
 			_fine_work(at, blend)
 		_:
-			_ik.reach(_ik.left, Vector3(-.092, .185, .652), blend * pick)
-			_ik.reach(_ik.right, Vector3(.294, .517, .293), blend * pick)
+			var touch := Vector3(-.092, .185, .652)
+			var support := Vector3(.294, .517, .293)
+			if _mode == "apiary":
+				touch = Vector3(-.095, .783, .70)
+				support = Vector3(.224, .813, .677)
+			elif _mode == "apple":
+				touch = Vector3(-.142, .163, .579)
+			elif _mode == "redcap":
+				touch = Vector3(-.102, .208, .657)
+			_ik.reach(_ik.left, touch, blend * pick)
+			_ik.reach(_ik.right, support, blend * pick)
+			# Bring the sample back into view as the character stands.
+			if _mode in HARVEST:
+				var inspect := smoothstep(.56, .845, _elapsed)
+				var cradle := smoothstep(.88, 1.28, _elapsed)
+				var weigh := sin((_elapsed - .88) * 4.15)
+				var sample := (
+					Vector3(-.172, 1.204, .437)
+					+ Vector3(.054 + .043 * weigh, .068 * weigh, -.014) * cradle
+				)
+				_ik.reach(_ik.left, sample, blend * inspect)
+				# Longer channels let the free hand brush the find clean.
+				# This continues while waiting for the server's result.
+				var brush := Vector3(.146 + .024 * weigh, .04 * cos(_elapsed * 4.15), .055 * weigh)
+				_ik.reach(_ik.right, sample + brush, blend * cradle)
+	if _stand.visible:
+		_marks.visible = blend > .96
+		if _marks.visible:
+			_marks.draw(_mode, _elapsed, _tool)
 
 
 func _fine_work(at: Vector3, blend: float) -> void:
-	var a := TAU * _elapsed * 1.45
-	var pass_side := sin(a)
-	var lift := smoothstep(-.25, .75, cos(a))
+	var t := _elapsed
 	var tip := Vector3(0, 0, -.268)
-	var work := Vector3(.1 * pass_side, .853, .03 * cos(a))
+	var work := Vector3(0, .855, 0)
+	var support := Vector3(-.155, .903, -.027)
+	var handle := Vector3(.115, .208, -.09)
 	match _mode:
 		"weave":
-			work.y += .03 * (1. - lift)
-			work.x *= 1.55
+			# Bring the shuttle across and return through the next shed.
+			var pass_side := sin(TAU * t * .873)
+			work.x = .138 * pass_side
+			work.z = .024 * cos(TAU * t * .873)
+			work.y += .034 * pass_side * pass_side
+			support += Vector3(.033 * pass_side, .029 * (1. - pass_side), .126)
+			handle.x = .16 - .058 * pass_side
 		"stitch":
-			work.y += .23 * lift
-			work.x += .053
+			var pass_id := smoothstep(.44, .59, t) + smoothstep(.96, 1.11, t)
+			var pull := _pull()
+			work += Vector3(-.051 + .043 * pass_id + .085 * pull, .234 * pull, .064 - .042 * pull)
+			support.x += .043 * pass_id
+			handle.x = .066 + .081 * pull
 		"leather":
-			work.y += .091 * lift
-			work.z += .063 * pass_side
+			var stamp := _stamp()
+			work += Vector3(
+				.043 * (smoothstep(.34, .54, t) + smoothstep(.8, 1., t) - 1.),
+				.127 * (1. - stamp),
+				.072
+			)
+			handle = Vector3(.049, .232, -.038)
+			support.z += .115
 		"inscribe":
-			work.y += .046 + .035 * lift
-			work.z += .052 * cos(a)
+			var a := TAU * smoothstep(.11, 1.36, t)
+			work += Vector3(.124 * cos(a), .012 + .014 * sin(3. * a), .124 * sin(a))
+			handle.x -= .07 * cos(a)
+			support.x = -.211
 	var goal := at + work
-	var palm := goal + Vector3(.128, .208, -.106).normalized() * tip.length()
+	var palm := goal + handle.normalized() * tip.length()
 	_ik.reach(_ik.right, palm, blend)
 	_ik.strike(_tool, tip, goal, blend)
-	_ik.reach(_ik.left, at + Vector3(-.174, .896, .015), blend)
+	_ik.reach(_ik.left, at + support, blend)
+
+
+func _pull() -> float:
+	var p := fmod(_elapsed, .52) / .52
+	return smoothstep(.19, .67, p) * (1. - smoothstep(.69, 1., p))
+
+
+func _stamp() -> float:
+	var p := fmod(_elapsed, .46) / .46
+	return smoothstep(.17, .46, p) * (1. - smoothstep(.56, .97, p))
 
 
 func _cast(blend: float) -> void:
@@ -253,7 +329,7 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 	if _stand.visible:
 		_stand.scale = Vector3.ONE * maxf(.001, smoothstep(.1, .68, weight))
 	if _sprig:
-		_sprig.visible = _mode == "herbs" and _elapsed > .438 and weight > .18
+		_sprig.visible = _mode in HARVEST and _elapsed > .438 and weight > .18
 		if _sprig.visible:
 			var size := smoothstep(.438, .533, _elapsed) * smoothstep(.18, .62, weight)
 			_sprig.scale = Vector3.ONE * maxf(.001, size)
@@ -261,6 +337,9 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		return false
 	var t := _elapsed
 	var beat := sin(TAU * t * 1.6)
+	# Solve from a stable handle orientation on every frame. Reusing the
+	# last contact quaternion would accumulate roll on repeated strokes.
+	_tool.rotation = Vector3.ZERO
 	_tool.scale = Vector3.ONE * maxf(.001, smoothstep(.08, .53, weight))
 	turn = 0.
 	grip = 0.
@@ -271,8 +350,11 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			# Slow lift, brief acceleration into contact and a smaller rebound.
 			var deep := _mode in ["mine", "plant"]
 			var p := fmod(t * (1.13 if deep else 1.68), 1.)
-			var drive := smoothstep(.36, .63, p) * (1. - smoothstep(.7, 1.22, p))
-			drive += (1. - smoothstep(0., .22, p)) * .37
+			var drive := smoothstep(.30, .604, p) * (1. - smoothstep(.69, 1., p))
+			if _mode == "plant":
+				drive = smoothstep(.19, .59, p) * (1. - smoothstep(.74, 1., p))
+			else:
+				drive -= .079 * sin(PI * smoothstep(.68, .83, p))
 			var stroke := clampf(drive, 0., 1.)
 			_stroke = stroke
 			pick = stroke if deep else .34 * stroke
@@ -282,20 +364,36 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			hips = Vector3(
 				.05 - .09 * stroke, -.046 - stroke * (.21 if deep else .121), -.043 + .095 * stroke
 			)
+			if deep:
+				spine.y = .124 + .022 * stroke
+				spine.z = -.026 - .026 * stroke
+				hips = Vector3(.012, -.05 - .238 * stroke, .026 + .11 * stroke)
 			lead = Vector3(-1.75 + .85 * stroke, -.85 + .59 * stroke, .26 - .13 * stroke)
 			free = Vector3(-.61 + .13 * stroke, -.58, .18 + .15 * stroke)
 			look = .34
 			turn = -.21 * stroke
 			_tool.rotation.x = .78 + .39 * stroke
 		"weave", "stitch", "leather", "inscribe":
-			spine = Vector3(.381 + .043 * beat, -.08 + .045 * beat, .02 * beat)
-			hips = Vector3(.018, -.094, .051)
+			var pull := _pull() if _mode == "stitch" else 0.
+			var stamp := _stamp() if _mode == "leather" else 0.
+			var cross := sin(TAU * t * .873) if _mode == "weave" else 0.
+			var trace := sin(TAU * smoothstep(.11, 1.36, t)) if _mode == "inscribe" else 0.
+			spine = Vector3(
+				.34 - .184 * pull + .117 * stamp + .061 * trace,
+				-.087 + .165 * cross - .098 * pull,
+				-.064 * cross - .058 * stamp
+			)
+			hips = Vector3(
+				.018 + .053 * cross, -.094 + .052 * pull - .048 * stamp, .051 + .036 * trace
+			)
+			turn = .15 * cross - .23 * pull + .14 * stamp
+			grip = .08 * cross + .12 * trace
 			lead = Vector3(-.72, -.81, .15)
 			free = Vector3(-.65, -.53, .063)
-			look = .411
+			look = .437 - .184 * pull - .058 * trace
 			opening = .21
 		"cook", "alchemy":
-			var side := cos(TAU * t * 1.6)
+			var side := cos(TAU * t * (1.28 if _mode == "cook" else -.84))
 			spine = Vector3(.32 + .022 * beat, -.09 + .08 * side, .02 * beat)
 			hips = Vector3(.033 * side, -.06, .04)
 			lead = Vector3(-.84 + .075 * beat, -.8 - .054 * beat, .02 + .03 * side)
@@ -326,6 +424,23 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			free = Vector3(-.66 - .56 * reach, -1.22 + 1.13 * reach, .13 - .24 * reach)
 			look = .33 + .17 * reach
 			turn = .32 * reach
+			if _mode in HARVEST:
+				look += .216 * smoothstep(.56, .83, t)
+				opening *= 1. - .74 * smoothstep(.51, .693, t)
+			if _mode == "apiary":
+				spine = Vector3(.17 + .171 * reach, .143 * reach, .026)
+				hips = Vector3(.02, -.068 - .105 * reach, .039)
+				look = .377
+			elif _mode == "redcap":
+				grip = .22 * sin(PI * gather)
+				spine.y += .17 * gather
+			elif _mode == "apple":
+				hips.x -= .086 * reach
+			if _mode in HARVEST:
+				var rise := smoothstep(.75, 1.23, t)
+				spine = spine.lerp(Vector3(.084, .165 + .065 * sin(t * 4.15), .018), rise)
+				hips = hips.lerp(Vector3(-.021, -.063, .016), rise)
+				look = lerpf(look, .463 - .09 * sin((t - .88) * 4.15), rise)
 	return true
 
 
@@ -389,50 +504,31 @@ func _model(mode: String) -> ArrayMesh:
 	return _finish()
 
 
-# A travel block under the striking face or a banded mixing pot under the spoon.
-# Keep both rooted independently of the wrist and share their baked surfaces.
-func _kit(mode: String) -> ArrayMesh:
+func _crop(kind: String) -> ArrayMesh:
 	_part.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var y := Vector3.UP
-	var iron := Color("42444a")
-	var oak := Color("65402e")
-	if mode == "mine":
-		_shaft(Vector3.ZERO, y * .156, .223, .136, iron)
-		_shaft(y * .156, y * .186, .12, .061, STEEL)
-		_shaft(Vector3(.067, .11, .057), Vector3(.13, .143, .08), .062, .022, BRASS)
-		return _finish()
-	if mode in SEW:
-		_frame(mode)
-		return _finish()
-	var striking := mode in ["forge", "craft"]
-	var top := .57 if striking else .67
-	_shaft(Vector3.ZERO, y * top, .213, .17, oak)
-	for band in [.076, top - .086]:
-		var r: float = lerpf(.213, .17, band / top) + .006
-		_shaft(y * band, y * (band + .033), r, r, iron)
-	if striking:
-		var face := STEEL if mode == "forge" else WOOD
-		_shaft(y * top, y * .61, .208, .19, face)
-		_shaft(y * .61, y * .665, .131, .098, iron)
-		_shaft(y * .665, y * .711, .176, .176, face)
-		_shaft(
-			Vector3(-.135, .729, -.008),
-			Vector3(.135, .729, .008),
-			.022,
-			.027,
-			Color("ff8135") if mode == "forge" else BRASS
-		)
-	else:
-		var glaze := Color("576561") if mode == "alchemy" else iron
-		_shaft(y * top, y * .755, .104, .21, glaze)
-		_shaft(y * .755, y * .847, .21, .224, glaze)
-		_shaft(y * .847, y * .872, .234, .229, BRASS)
-		_shaft(
-			y * .873, y * .875, .21, .21, Color("518477") if mode == "alchemy" else Color("ae6537")
-		)
-		for side in [-1., 1.]:
-			var end := Vector3(.2 * side, .816, 0.)
-			_shaft(end, end + Vector3(.112 * side, 0, .005), .027, .037, WOOD)
+	var root := Vector3.BACK * .068
+	match kind:
+		"apiary":
+			for i in 7:
+				var angle := TAU * i / 6
+				var tile := (
+					root if i == 6 else root + Vector3(.052 * cos(angle), 0., .052 * sin(angle))
+				)
+				_shaft(
+					tile - Vector3.UP * .024, tile + Vector3.UP * .024, .03, .03, Color("da9130")
+				)
+				_shaft(
+					tile + Vector3.UP * .024, tile + Vector3.UP * .026, .023, .022, Color("ffca4b")
+				)
+		"redcap":
+			_shaft(Vector3.ZERO, root, .018, .031, Color("e7c594"))
+			_shaft(root, root * 1.35, .081, .065, Color("a64423"))
+			_shaft(root * 1.35, root * 1.74, .065, .014, Color("d0743f"))
+		"apple":
+			_shaft(root * .24, root, .04, .072, Color("a32623"))
+			_shaft(root, root * 1.95, .072, .038, Color("c13523"))
+			_shaft(root * 1.87, root * 2.44, .009, .004, WOOD)
+			_shaft(root * 2.04, root * 2.35 + Vector3.RIGHT * .076, .018, .002, Color("75953a"))
 	return _finish()
 
 
@@ -465,34 +561,6 @@ func _needle(mode: String) -> void:
 		_shaft(-z * .211, -z * .268, .046, .002, Color("80ffe6"))
 	else:
 		_shaft(-z * .107, -z * .268, .026 if mode == "leather" else .012, .003, STEEL)
-
-
-func _frame(mode: String) -> void:
-	var y := Vector3.UP
-	var cloth: Color = {
-		"leather": Color("934324"),
-		"stitch": Color("4b7a9b"),
-		"weave": Color("d4a165"),
-		"inscribe": Color("487774")
-	}[mode]
-	_shaft(Vector3.ZERO, y * .784, .194, .128, WOOD)
-	_shaft(y * .745, y * .779, .14, .142, BRASS)
-	_shaft(y * .783, y * .827, .245, .247, WOOD)
-	_shaft(y * .827, y * .848, .22, .219, cloth)
-	if mode == "weave":
-		for i in range(-4, 5):
-			var pos := Vector3(.04 * i, .85, 0)
-			_shaft(
-				pos + Vector3.FORWARD * .134, pos + Vector3.BACK * .134, .006, .006, Color("f4e8bf")
-			)
-	elif mode == "inscribe":
-		for i in 6:
-			var pos := Vector3(.158, .848, 0).rotated(y, TAU * i / 6.)
-			_shaft(pos, pos + y * .056, .027, .004, Color("80ffe6"))
-	else:
-		for i in range(-3, 4):
-			var pos := Vector3(.043 * i, .85, .088)
-			_shaft(pos, pos + Vector3.RIGHT * .024, .006, .006, BRASS)
 
 
 func _finish() -> ArrayMesh:

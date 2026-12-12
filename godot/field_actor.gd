@@ -273,7 +273,12 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 
 
 func _work_kind(site: Dictionary) -> String:
-	return "herbs" if site.get("id") == "mint" else site.get("kind", "gather")
+	match site.get("id", ""):
+		"mint":
+			return "herbs"
+		"redcap", "apiary", "apple":
+			return site.id
+	return site.get("kind", "gather")
 
 
 func collect(site: Dictionary, panel: CanvasLayer = null) -> void:
