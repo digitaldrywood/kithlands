@@ -2,6 +2,20 @@ extends RefCounted
 ## Matching lit turntables in the armory and founder preview.
 
 
+static var studio: Sky
+
+
+static func _reflections() -> Sky:
+	if not studio:
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://portrait_studio.gdshader")
+		studio = Sky.new()
+		studio.radiance_size = Sky.RADIANCE_SIZE_128
+		studio.process_mode = Sky.PROCESS_MODE_QUALITY
+		studio.sky_material = material
+	return studio
+
+
 static func setup(host: Node, figures: SubViewport, camera: Camera3D) -> void:
 	figures.transparent_bg = true
 	figures.own_world_3d = true
@@ -49,17 +63,19 @@ static func portrait_lights(figures: SubViewport, camera: Camera3D, background: 
 		light_env.ambient_light_color = Color("bad7ff")
 		light_env.ambient_light_energy = 0.69
 		light_env.adjustment_enabled = true
-		light_env.adjustment_saturation = .59
-		light_env.adjustment_contrast = .78
-		light_env.adjustment_brightness = 1.02
+		light_env.adjustment_saturation = .68
+		light_env.adjustment_contrast = .82
+		light_env.adjustment_brightness = 1.075
+	light_env.sky = _reflections()
+	light_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	camera.environment = light_env
 	for i in 3:
 		var light := DirectionalLight3D.new()
 		light.light_color = [Color("ffedda"), Color("b7dbff"), Color("ffb980")][i]
 		light.light_energy = [1.56, 1.19, 0.47][i]
 		if display_space and i == 0:
-			light.light_color = Color("eaf4ff")
-			light.light_energy = 1.42
+			light.light_color = Color("eef5ff")
+			light.light_energy = 1.47
 		light.rotation_degrees = [Vector3(-28, -48, 0), Vector3(-22, 142, 0), Vector3(-9, 61, 0)][i]
 		# One short shadow frustum for brows, hair and the collar. Splits
 		# would waste the map on empty space behind this fixed turntable.
