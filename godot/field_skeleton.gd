@@ -369,15 +369,20 @@ func _apply() -> void:
 	job.line_after_pose(footing)
 
 
-func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
-	_hip = thigh.position.y
-	var heel := -boot.mesh.get_aabb().position.y
-	var ankle := Vector3.DOWN * (heel - 0.108)
-	var foot := _bone("Sole" + side, Transform3D(Basis.IDENTITY, ankle), boot.name)
-	var shin := int(_ids[boot.name])
-	var binding := Skin.new()
-	binding.add_bind(shin, Transform3D.IDENTITY)
-	binding.add_bind(foot, Transform3D(Basis.IDENTITY, -ankle))
+# Bone indices in the vertex buffer address the same two local Skin slots
+# for every copy. Keep Skin, material overrides and pose state on each
+# actor. A weak reference expires with the last wearer, including previews.
+func _weighted_boot(boot: MeshInstance3D, ankle: Vector3) -> ArrayMesh:
+	var source := boot.mesh
+	var stock := true
+	for i in source.get_surface_count():
+		if boot.get_active_material(i) != source.surface_get_material(i):
+			stock = false
+			break
+	if stock and source.has_meta(&"_weighted_boot"):
+		var existing: ArrayMesh = source.get_meta(&"_weighted_boot").get_ref()
+		if existing:
+			return existing
 	var skin_mesh := ArrayMesh.new()
 	for i in boot.mesh.get_surface_count():
 		var surface := boot.mesh.surface_get_arrays(i)
@@ -396,6 +401,21 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 		surface[Mesh.ARRAY_WEIGHTS] = weights
 		skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		skin_mesh.surface_set_material(i, boot.get_active_material(i))
+	if stock:
+		source.set_meta(&"_weighted_boot", weakref(skin_mesh))
+	return skin_mesh
+
+
+func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
+	_hip = thigh.position.y
+	var heel := -boot.mesh.get_aabb().position.y
+	var ankle := Vector3.DOWN * (heel - 0.108)
+	var foot := _bone("Sole" + side, Transform3D(Basis.IDENTITY, ankle), boot.name)
+	var shin := int(_ids[boot.name])
+	var binding := Skin.new()
+	binding.add_bind(shin, Transform3D.IDENTITY)
+	binding.add_bind(foot, Transform3D(Basis.IDENTITY, -ankle))
+	var skin_mesh := _weighted_boot(boot, ankle)
 	var limb := MeshInstance3D.new()
 	limb.name = "ArticulatedBoot" + side
 	limb.mesh = skin_mesh
@@ -436,6 +456,10 @@ func _leg(thigh: Node3D, boot: MeshInstance3D, side: String) -> void:
 # Ease the calf under the cloth while preserving the ankle weights,
 # sole and original mesh intact for the next wardrobe change.
 func _slim_boot(full: ArrayMesh) -> ArrayMesh:
+	if full.has_meta(&"_slim_boot"):
+		var existing: ArrayMesh = full.get_meta(&"_slim_boot").get_ref()
+		if existing:
+			return existing
 	var boot := ArrayMesh.new()
 	var ankle := full.get_aabb().position.y + .104
 	for i in full.get_surface_count():
@@ -449,6 +473,7 @@ func _slim_boot(full: ArrayMesh) -> ArrayMesh:
 		surface[Mesh.ARRAY_VERTEX] = vertices
 		boot.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		boot.surface_set_material(i, full.surface_get_material(i))
+	full.set_meta(&"_slim_boot", weakref(boot))
 	return boot
 
 
