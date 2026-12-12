@@ -108,7 +108,11 @@ func (f *fieldSession) readHunts(dir string) error {
 		}
 		known[r.ID] = true
 		b.byRecipe[r.ID] = d
-		r.Description = fmt.Sprintf("%s charm · %s · %s.", e.Equipment[piece].Role, e.Rarities[r.Quality], d.perk())
+		tier := e.Rarities[r.Quality]
+		if r.Quality < len(e.Rarities)-1 {
+			tier += " or better"
+		}
+		r.Description = fmt.Sprintf("%s charm · %s · %s.", e.Equipment[piece].Role, tier, d.perk())
 		e.Recipes = append(e.Recipes, r)
 	}
 	if len(used) != len(b.Targets) {
