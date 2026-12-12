@@ -4,6 +4,39 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Workshop, save slots and loot
+
+[Play the workshop](EXPEDITION_DELIVERY.md) · [Guide](../README.md) · [Storage](EXPEDITION_STORAGE.md) · [Patterns](EXPEDITION_PATTERNS.md)
+
+The browser workshop fixture starts with a practice party. A new player starts
+at level one. The fixture gives the leader a simulated day of rest at camp,
+then learns Alchemy and checks that Herbalism appears without animal tracking.
+Seven flax, five mint and nine ore occupy three material stacks. The browser
+test changes loot routing and reloads the adventure through F8, checking
+the rested reserve, profession and routing preference. The server tests
+cover duplicate gear, full bags, locked gear, upgrades and vault transfers.
+
+![Material grouping](proofs/expedition-workshop-Ysv4iS/supplies.webp)
+![Choosing where new gear goes](proofs/expedition-workshop-Ysv4iS/routing.webp)
+
+Reproduce from the repository root with a free staging port.
+
+```sh
+FIELD_PORT=19870 scripts/expedition.command build
+node client/e2e/expedition-party.mjs 19870 --workshop
+godot --headless --path client/tmp/expedition-19870/game --quit-after 240 --script "$PWD/scripts/field_storage_test.gd"
+godot --headless --path client/tmp/expedition-19870/game --quit-after 240 --script "$PWD/scripts/field_tracking_test.gd"
+(cd server && go test -race ./cmd/mill_preview -run 'Test(Storage|PersonalPacks|PackedKit|TrackingFollowsControlledHero|FounderTradeTracking|SurveyPerCompany)' -count=1)
+(cd server && GOMAXPROCS=2 KITHLANDS_PILGRIMAGE=7331/toolsmith go test ./cmd/mill_preview -timeout 25m -run '^TestPilgrimage$' -count=1 -v)
+```
+
+The toolsmith journey covered 381 encounters, 28 reload checks and five
+commissions across three artisans. The main suite ran with `make test`
+before the routing preference was added. Other checks included
+`make validate-data`, `make balance-sim`, and `cd client && npm test && npm run build`.
+The [Android timing runs](proofs/expedition-vesper-I2CVA77S/README.md)
+predate the storage changes and used an emulator.
+
 ## December 12 · Android boss timing and cleanup
 
 [Eight Vesper runs](proofs/expedition-vesper-ryTtZtkb/README.md) isolated

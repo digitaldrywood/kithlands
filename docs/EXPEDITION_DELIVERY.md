@@ -1,5 +1,14 @@
 # Play the December 12 expedition
 
+## December 12 · The workshop
+
+[Start or resume the workshop preview](http://127.0.0.1:19720/) on this Mac.
+The preview uses its own workshop-preview.json in the Kithlands application
+support directory. Earlier previews keep their saves. Start at level one.
+Open **F8** for adventures, **K** for trades and **B** for supplies.
+Try **I → Bags & vault → Bag**, then change **Bag first** to **Packs first**.
+See the [family guide](../README.md) for save slots and other controls.
+
 ## December 12 · Follow your target
 
 [Choose your first hero](http://127.0.0.1:51428/) · [Level-six practice](http://127.0.0.1:51437/) · [Level-ten boss drill](http://127.0.0.1:51450/#drill)

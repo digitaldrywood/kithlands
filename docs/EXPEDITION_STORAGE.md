@@ -7,6 +7,16 @@ Open **Equipment → Bags & vault**. Choose a hero from the list. At camp the li
 - **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to active heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
 - **Vault** is the company’s shared store at camp. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
 
+**Bag first** is the default. Tap it in Bag to choose **Packs first**.
+This preference stays with your adventure across reloads. New drops try the
+first matching active hero with space and no spare in that slot. Other pieces
+go to the shared bag. Switch back at any time. Existing assignments stay put.
+
+Press **B** for the satchel. Matching materials combine into one stack per
+type across the company. **Auto · by use** picks a trade from the recipes
+using each material, preferring the controlled hero's primary trades, then
+the trade with the most uses. Bigger stacks come first within each group.
+
 Supplies, coins and quest items use no gear slots. When the company bag fills, new loot tries an open, compatible party pack slot first. If there is no match, the extra gear stays visible in the bag. Older saves also keep every piece, even above the limit. Make room or expand before moving another piece into a full bag.
 
 ## Make more room
@@ -31,6 +41,7 @@ Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, ca
 
 | Action | Command |
 | --- | --- |
+| Set preferred loot destination | `bag:route:on` for packs or `bag:route:off` for bag |
 | Place matching loose spares | `bag:sort` |
 | Store with expected source | `vault:deposit:<instance>:<hero or company>` |
 | Move from the vault | `vault:withdraw:<instance>:<hero or company>` |

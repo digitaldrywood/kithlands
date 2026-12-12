@@ -15,6 +15,7 @@ var picker := OptionButton.new()
 var roster: Array[String] = []
 var seen := []
 var expand := Button.new()
+var route := Button.new()
 var sort_gear := Button.new()
 var upgrades := false
 var pending := ""
@@ -36,6 +37,8 @@ func setup(parent) -> void:
 	picker.item_selected.connect(func(i: int): choose.emit(roster[i]))
 	host._button(self, expand, Rect2(324, 46, 95, 42), "Expand", _expand, 15)
 	host._button(self, sort_gear, Rect2(15, 441, 110, 46), "Auto-pack", _sort_gear, 15)
+	host._button(self, route, Rect2(167, 2, 149, 40), "", _route, 15)
+	route.tooltip_text = "Choose where new gear goes first. Matching packs keep one spare per slot."
 	for i in 4:
 		var b := Button.new()
 		host._button(self, b, Rect2(15 + i * 102, 96, 98, 44), "", _tab.bind(i), 15)
@@ -62,6 +65,11 @@ func _tab(i: int) -> void:
 func _expand() -> void:
 	upgrades = not upgrades
 	_tab(2 if category in [2, 3] else 1)
+
+
+func _route() -> void:
+	var active: bool = host.state.storage.get("route_loot", false)
+	host.ordered.emit("bag:route:off" if active else "bag:route:on")
 
 
 func _sort_gear() -> void:
@@ -221,6 +229,9 @@ func refresh() -> void:
 	expand.text = "View gear" if upgrades else "Expand"
 	expand.disabled = storage.is_empty()
 	sort_gear.visible = category == 2 and not upgrades
+	route.visible = sort_gear.visible
+	route.disabled = host.state.get("combat", false)
+	route.text = "Packs first" if storage.get("route_loot", false) else "Bag first"
 	sort_gear.disabled = groups[2].is_empty() or host.state.get("combat", false)
 	tip.position.x = 136 if sort_gear.visible else 15
 	tip.size.x = 283 if sort_gear.visible else 404

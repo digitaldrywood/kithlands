@@ -797,3 +797,14 @@ Added December 12 at the player's request. This work is part of the goal and mus
 - [x] Include a level-six practice party with Auto enabled and a separate replayable [boss drill](EXPEDITION_DELIVERY.md). Verify changes of control, automatic profile transitions, and isolation from normal campaign saves. Provide a [camp lesson](proofs/expedition-party/CAMP.md) for companies on presets.
 
 Design references include the [three switchable sets in Final Fantasy XII](https://blog.playstation.com/archive/2020/04/24/final-fantasy-xii-the-zodiac-age-gets-new-update-on-ps4-today/) and [ordered party tactics in Dragon Age](https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf#page=16). Use original controls and presentation.
+
+## 18. Returning players, trades and storage
+
+Added December 12 at the player's request.
+
+- [x] Explain the tools, skills, game structure and first experiments for young game makers in the README.
+- [x] Offer a save menu, resumable adventures and individual rested combat XP at safe lodgings.
+- [x] Give each hero two primary trades, related gathering skills and independent ranks. Leave common skills open to all.
+- [x] Limit animal and resource tracking to the controlled hero's capabilities.
+- [x] Give each homeland a taught and a discoverable [pattern](EXPEDITION_PATTERNS.md).
+- [x] Add [shared storage](EXPEDITION_STORAGE.md) within an adventure, personal packs, purchasable and craftable upgrades, material stacks, automatic sorting and saved routing for new gear.

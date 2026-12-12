@@ -92,6 +92,7 @@ type profession struct {
 
 type fieldBank struct {
 	Vault      []fieldItem       `json:"gear_vault,omitempty"`
+	RouteLoot  bool              `json:"route_loot,omitempty"`
 	BagTiers   map[string]int    `json:"bag_tiers,omitempty"`
 	Cuttings   map[string]string `json:"cuttings,omitempty"`
 	PackedMeal string            `json:"packed_meal,omitempty"`
@@ -610,7 +611,7 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	// Roll after the affix so old seeds retain the same rewards.
 	f.assignAttributes(&m, offensive, roll.IntN(2) == 0)
 	// Preserve every reward, even if all potential recipients are full.
-	if f.bagFull(companyBag) {
+	if f.RouteLoot || f.bagFull(companyBag) {
 		m.PackID = f.sparePack(m)
 	}
 	f.Equipment = append(f.Equipment, m)
@@ -732,7 +733,14 @@ func (f *fieldSession) commerce(command string) {
 			}
 		}
 	case "bag":
-		if id == "sort" {
+		if id == "route:on" || id == "route:off" {
+			f.RouteLoot = id == "route:on"
+			f.dirty = true
+			f.Progress.Message = "New gear goes to the company bag first."
+			if f.RouteLoot {
+				f.Progress.Message = "New gear goes to matching party packs first."
+			}
+		} else if id == "sort" {
 			f.smartPack()
 		} else {
 			f.extendBag(id, station, vendor != "")

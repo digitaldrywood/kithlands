@@ -148,6 +148,16 @@ try {
     await page.keyboard.press("b");
     await shot("supplies");
     await page.keyboard.press("Escape");
+    await page.keyboard.press("i");
+    await shot("worn");
+    await click(677, 610);
+    await shot("packs");
+    await click(1043, 260);
+    await shot("company");
+    await click(1015, 165);
+    await snapshot((f) => f.storage?.route_loot);
+    await shot("routing");
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });
     await snapshot();
     const list = page.waitForResponse(
@@ -163,6 +173,7 @@ try {
     const back = await enter();
     assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
     assert.equal(back.party[0].rested_xp, 80);
+    assert.equal(back.storage.route_loot, true);
     assert.deepEqual(errors, []);
     console.log("PASS · Camp rest, trade, gathering, patterns and F8 reload");
   } else if (process.argv.includes("--settings")) {

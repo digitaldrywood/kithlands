@@ -59,6 +59,27 @@ shows the selected hero’s reserve. Defeat enemies to earn double combat
 XP until the reserve runs out. Logging in and finishing quests leave the
 bonus intact.
 
+### Organize loot and learn a trade
+
+- Press **B**. Gather seven flax and you'll see one stack of seven.
+  Materials use no equipment slots. **Auto · by use** groups supplies by
+  what you can make, favoring the selected hero's trades. Use the sort
+  button to switch to newest, name, rarity or value.
+- Press **I → Bags & vault → Bag**. Click **Bag first** to change it to
+  **Packs first**. New gear will go to the first active hero who can use
+  it and has room for that spare slot. Click again to switch back. Choose
+  **Auto-pack** to organize gear you already have. Your worn gear stays put.
+- Select **Expand** to buy more room from a merchant or craft a bag upgrade
+  with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
+  so another hero in the same adventure can take it.
+- Press **K → Trades** at a rest area. Pick up to two primary trades per hero.
+  Alchemy teaches Herbalism and Blacksmithing teaches Mining. Fishing,
+  Cooking and Farming don't use these slots. Try **Patterns** to see
+  [what a teacher or a hidden chest can unlock](docs/EXPEDITION_PATTERNS.md).
+- Switch heroes and check the compass. Pine Hunters can track animals.
+  A trained herbalist can look for herbs. Resource filters depend on the
+  current hero's training and heritage.
+
 ## How we made it
 
 - **Storytelling** — Read [the first quests](shared/field_origins.json).

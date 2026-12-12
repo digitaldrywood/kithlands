@@ -201,3 +201,26 @@ func TestStorageSmartPack(t *testing.T) {
 		t.Fatal("sorting changed existing assignments")
 	}
 }
+
+func TestStorageRouteLoot(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.commerce("bag:route:on")
+	f.commerce("bag:route:on")
+	path := filepath.Join(t.TempDir(), "route.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.Foes = nil
+	loaded.rollGear("weirguard_head", 1)
+	loaded.rollGear("weirguard_head", 1)
+	loaded.commerce("bag:route:off")
+	loaded.rollGear("weirguard_feet", 1)
+	if loaded.Equipment[0].PackID != "alden" || loaded.Equipment[1].PackID != "" || loaded.Equipment[2].PackID != "" || loaded.RouteLoot {
+		t.Fatal("wrong loot routing after reload, duplicate or disable")
+	}
+}

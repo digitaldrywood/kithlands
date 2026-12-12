@@ -80,6 +80,14 @@ func _run() -> void:
 	host.state.storage.accessible = false
 	bags.tabs[3].pressed.emit()
 	_check(bags.list.get_child(0) is Label, "vault accessible remotely")
+	bags.tabs[2].pressed.emit()
+	bags.route.pressed.emit()
+	_check(orders[-1] == "bag:route:on" and bags.route.text == "Bag first", "route pending")
+	host.state = host.state.duplicate(true)
+	host.state.storage.route_loot = true
+	bags.refresh()
+	bags.route.pressed.emit()
+	_check(orders[-1] == "bag:route:off" and bags.route.text == "Packs first", "route active")
 	host.queue_free()
 	await process_frame
 	print("Storage controls ", "failed" if failed else "passed")
