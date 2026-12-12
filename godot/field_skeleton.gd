@@ -57,6 +57,7 @@ var _moved := false
 var _eyes: MeshInstance3D
 var _hand: MeshInstance3D
 var _blink_due := 0.
+var _gaze := 0.
 var _focus := 0.
 var _release := 0.
 
@@ -660,12 +661,23 @@ func _express(dt: float, attack: float, flinch: float, magic: bool, breath: floa
 	_focus = lerpf(_focus, clampf(attack + .68 * flinch + .21 * _move, 0., 1.), 1. - exp(-dt * 15.))
 	_eyes.set_blend_shape_value(0, blink)
 	_eyes.set_blend_shape_value(1, _focus * (1. - blink))
-	var open := .31 + .048 * breath - .18 * _move
+	# Brief scans at rest. Eyes lead the head on turns and centre when aiming.
+	var beat := fposmod(_time, 7.41)
+	var scan := -.67 if beat > 1.42 and beat < 2.34 else 0.
+	if beat > 5.02 and beat < 5.71:
+		scan = .73
+	var target := clampf(_bank * 5.5 + scan * (1. - _move), -.92, .92)
+	_gaze = lerpf(_gaze, target * (1. - attack) * (1. - _work), 1. - exp(-dt * 25.))
+	_eyes.set_blend_shape_value(2, maxf(-_gaze, 0.) * (1. - blink))
+	_eyes.set_blend_shape_value(3, maxf(_gaze, 0.) * (1. - blink))
+	var open := .46 + .042 * breath - .18 * _move
 	if magic:
 		open += attack * .76
 	else:
-		open -= attack * .21
+		open -= attack * .33
 	if _hand.get_node_or_null("FittedOffHand") and _hand.get_node("FittedOffHand").visible:
 		open = 0.
 	_release = lerpf(_release, clampf(open * (1. - _work), 0., 1.), 1. - exp(-dt * 17.))
-	_hand.set_blend_shape_value(0, _release)
+	# Move through an authored half-open pose to retain finger length.
+	_hand.set_blend_shape_value(0, maxf(0., 2. * _release - 1.))
+	_hand.set_blend_shape_value(1, 1. - absf(2. * _release - 1.))

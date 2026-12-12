@@ -23,7 +23,7 @@ func run() -> void:
 				quit(1)
 				return
 			count += 1
-	print("Verified animated eyes, brows and free-hand grip on %d heads." % count)
+	print("Verified blinks, gaze, brows, resting hands, gestures and grips on %d heads." % count)
 	quit()
 
 
@@ -39,12 +39,23 @@ func _test_rig(id: String, code: String) -> bool:
 	var valid := (
 		eyes.find_blend_shape_by_name("Blink") == 0
 		and eyes.find_blend_shape_by_name("Focus") == 1
+		and eyes.find_blend_shape_by_name("GlanceLeft") == 2
+		and eyes.find_blend_shape_by_name("GlanceRight") == 3
 		and hand.find_blend_shape_by_name("Release") == 0
+		and hand.find_blend_shape_by_name("Relax") == 1
 	)
+	model.bones._time = 1.49
+	for frame in 19:
+		model.bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and eyes.get_blend_shape_value(2) > .61 and hand.get_blend_shape_value(1) > .81
+	model.bones._time = 5.04
+	for frame in 18:
+		model.bones.animate(.015, 0., 0., false, false, true)
+	valid = valid and eyes.get_blend_shape_value(3) > .65 and eyes.get_blend_shape_value(2) < .01
 	model.bones._blink_due = .01
 	for frame in 6:
 		model.bones.animate(.015, 0., 0., false, false, true)
-	valid = valid and eyes.get_blend_shape_value(0) > .91
+	valid = valid and eyes.get_blend_shape_value(0) > .91 and eyes.get_blend_shape_value(3) < .07
 	for frame in 32:
 		model.bones.animate(.015, 0., 1., false, true, true)
 	valid = valid and eyes.get_blend_shape_value(1) > .91 and hand.get_blend_shape_value(0) > .92
@@ -52,6 +63,6 @@ func _test_rig(id: String, code: String) -> bool:
 	offhand.show()
 	for frame in 25:
 		model.bones.animate(.015, 0., 1., false, true, true)
-	valid = valid and hand.get_blend_shape_value(0) < .01
+	valid = valid and hand.get_blend_shape_value(0) < .01 and hand.get_blend_shape_value(1) < .01
 	model.free()
 	return valid

@@ -338,6 +338,76 @@ def setup_materials(k):
     )
 
 
+def pinna(h, s, y0, k):
+    """Leaf-shaped pinna with rolled helix, deep bowl and forked antihelix."""
+
+    def pt(x, y, z):
+        if k.name == "sol":
+            x, y, z = x * 1.10, y * 0.86 + 6, z - 8
+        return V((x * s * 0.001, y0 + y * 0.001, z * 0.001))
+
+    shade = "a26457" if k.name == "mira" else "786589"
+    outline = [
+        pt(*xyz)
+        for xyz in [
+            (75, 86, 4),
+            (88, 70, 7),
+            (99, 69, 10),
+            (110, 76, 10),
+            (125, 93, 4),
+            (146, 124, -15),
+            (172, 171, -45),
+            (146, 153, -23),
+            (117, 144, -2),
+            (96, 137, 10),
+            (85, 128, 13),
+            (76, 109, 12),
+        ]
+    ]
+    bowl = pt(102, 101, 12)
+    previous = None
+    for scale, depth, color in [
+        (0.02, -16, k.skin),
+        (0.74, -13, k.skin),
+        (1.0, 0, k.skin),
+        (0.84, 5, k.skin),
+        (0.61, 3, k.skin),
+        (0.48, 0, shade),
+        (0.045, -3, shade),
+    ]:
+        ring = [bowl.lerp(v, scale) + V((0, 0, depth * 0.001)) for v in outline]
+        if previous:
+            for i in range(len(ring)):
+                quad = (previous[i - 1], previous[i], ring[i], ring[i - 1])
+                h.face(color, *(quad if s > 0 else reversed(quad)))
+        else:
+            h.face(color, *(reversed(ring) if s > 0 else ring))
+        previous = ring
+    h.face(color, *(ring if s > 0 else reversed(ring)))
+    h.sweep(
+        k.skin,
+        [
+            pt(96, 84, 13),
+            pt(109, 96, 15),
+            pt(115, 114, 13),
+            pt(141, 140, -14),
+            pt(168, 165, -40),
+        ],
+        [0.003, 0.0038, 0.0032, 0.002, 0.00055],
+    )
+    h.sweep(
+        k.skin,
+        [pt(114, 109, 12), pt(108, 119, 15), pt(97, 125, 15)],
+        [0.003, 0.002, 0.001],
+    )
+    h.ball(k.skin, *pt(93, 98, 13), 0.006, 0.009, 0.005, 8)
+    h.ball(gold, *pt(102, 78, 15), 0.0046, 0.005, 0.004, 8)
+    if k.name == "sol":
+        return
+    h.thread(gold, [pt(102, 78, 15), pt(102, 61, 17)], 0.0014)
+    h.ball(k.gem, *pt(102, 58, 17), 0.0045, 0.009, 0.004, 8)
+
+
 def sculpt(root):
     k = root.k
     h = Part(k, "Cowl", (0, 1.52 if k.tall else 1.555, 0), root)
@@ -392,28 +462,7 @@ def sculpt(root):
         )
         anatomy.eyes(h, point, s, k.name, k.skin, brow, k.iris)
         if k.elf:
-            base = V(point(s * 0.083, 0.089, -0.023))
-            tip = V((0.202 * s, y0 + 0.191, -0.043))
-            h.petal(base - up * 0.024, tip, 0.032, k.skin, curve=0.003)
-            h.petal(
-                base,
-                tip - (tip - base) * 0.22,
-                0.017,
-                "9c5261" if k.name == "mira" else "695481",
-                curve=0.008,
-            )
-            h.sweep(
-                k.skin,
-                [base + up * 0.032, base + right * 0.029 * s + up * 0.044, tip],
-                [0.012, 0.006, 0.001],
-            )
-            h.ball(gold, 0.112 * s, y0 + 0.091, 0.011, 0.006, 0.008, 0.006)
-            h.thread(
-                gold,
-                [(0.112 * s, y0 + 0.094, 0.011), (0.112 * s, y0 + 0.065, 0.015)],
-                0.002,
-            )
-            h.ball(k.gem, 0.112 * s, y0 + 0.058, 0.015, 0.006, 0.012, 0.005)
+            pinna(h, s, y0, k)
         elif not beast:
             h.ball(k.skin, 0.092 * s * k.dx, y0 + 0.106, 0, 0.02, 0.038, 0.019, 10)
             h.ball(gold, 0.098 * s * k.dx, y0 + 0.074, 0.012, 0.008, 0.008, 0.007, 8)
@@ -469,6 +518,36 @@ def elf(h, point):
     snow = k.name == "vara"
     y = k.head
     for s in [-1, 1]:
+        # Tuck a fan of finer roots under the metal band, break the parting
+        # just above the brow and sweep each wisp back into the hair cap.
+        for i in range(8):
+            t = i / 7
+            part = (0.012 if snow else -0.008) * (1.0 - t)
+            h.sweep(
+                k.strand if i in [2, 6] else k.hair,
+                [
+                    (
+                        part + s * (0.002 + 0.026 * t),
+                        y + 0.174 + 0.010 * t,
+                        0.108 - 0.006 * t,
+                    ),
+                    (
+                        part + s * (0.004 + 0.041 * t),
+                        y + 0.201 + 0.005 * sin(i),
+                        0.107 - 0.012 * t,
+                    ),
+                    (
+                        part + s * (0.014 + 0.041 * t),
+                        y + 0.238 - 0.011 * t,
+                        0.080 - 0.007 * t,
+                    ),
+                    (part + s * (0.015 + 0.038 * t), y + 0.266 - 0.009 * t, 0.021),
+                    (part + s * (0.029 + 0.024 * t), y + 0.241, -0.048),
+                ],
+                [0.002, 0.0068, 0.008, 0.007, 0.0006],
+                6,
+                2,
+            )
         # Side-parted locks swept past the ears and into braids at the nape.
         for i in range(13):
             t = i / 12
@@ -756,6 +835,26 @@ def ogre(h, point):
     y = k.head
     # A pronounced lower jaw, bone tusks, brass horn bands, and a high knot.
     for s in [-1, 1]:
+        # Lift a broken ridge of hair from the diadem into the knot.
+        for i in range(8):
+            t = i / 7
+            h.sweep(
+                k.strand if i in [3, 7] else k.hair,
+                [
+                    (s * (0.003 + 0.073 * t), y + 0.166 + 0.025 * t, 0.126 - 0.025 * t),
+                    (
+                        s * (0.004 + 0.072 * t),
+                        y + 0.206 + 0.006 * cos(i),
+                        0.119 - 0.024 * t,
+                    ),
+                    (s * (0.007 + 0.055 * t), y + 0.249, 0.079 - 0.022 * t),
+                    (s * (0.008 + 0.042 * t), y + 0.27, 0.012 - 0.024 * t),
+                    (s * (0.004 + 0.031 * t), y + 0.283, -0.042),
+                ],
+                [0.003, 0.009, 0.009, 0.008, 0.0006],
+                6,
+                2,
+            )
         # Sweep temple hair behind the horn socket into the tied knot.
         for j in range(7):
             t = j / 6
@@ -784,9 +883,7 @@ def ogre(h, point):
         h.thread(
             gold, [(s * 0.041, y + 0.05, 0.153), (s * 0.044, y + 0.058, 0.158)], 0.014
         )
-        h.petal(
-            (s * 0.093, y + 0.076, 0.011), (s * 0.187, y + 0.158, -0.032), 0.025, k.skin
-        )
+        pinna(h, s, y, k)
         h.sweep(
             "332131",
             [
@@ -922,8 +1019,10 @@ def beak(h, point):
         eye = motion.mark(h)
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.029, 0.02, 16)
         h.ball("c8791e", s * 0.056, y + 0.129, 0.103, 0.023, 0.020, 0.021, 18)
+        pupil = motion.mark(h)
         h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.012, 0.012, 0.009, 16)
         h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0024, 0.0024, 0.0024, 7)
+        iris_end = motion.mark(h)
         for i in range(14):
             a = tau * i / 14
             h.thread(
@@ -944,7 +1043,9 @@ def beak(h, point):
                 k.strand if i == 0 else k.hair,
                 edge if not i else None,
             )
-        motion.eyes(h, eye, y + 0.128, brow_start, motion.mark(h))
+        motion.eyes(
+            h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034)
+        )
         # Orbital feather tracts follow the round socket, with a dark
         # malar stripe and a narrow cream edge swept over the cheek.
         for j in range(13):
@@ -1107,6 +1208,7 @@ def grove(h, point):
         h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
         eye = motion.mark(h)
         h.ball(k.gem, s * 0.053, y + 0.151, 0.159, 0.031, 0.011, 0.009, 16)
+        pupil = motion.mark(h)
         h.ball("935129", s * 0.053, y + 0.15, 0.165, 0.009, 0.011, 0.004, 12)
         h.ball(deep, s * 0.053, y + 0.15, 0.168, 0.0047, 0.008, 0.003, 12)
         h.ball(ivory, s * 0.053 - 0.003, y + 0.155, 0.171, 0.002, 0.002, 0.0015, 6)
@@ -1122,7 +1224,9 @@ def grove(h, point):
                 ],
                 [0.01, 0.018, 0.012, 0.001],
             )
-        motion.eyes(h, eye, y + 0.151, brow_start, motion.mark(h))
+        motion.eyes(
+            h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046)
+        )
         h.strands = {bark, grain}
         for j in range(3):
             h.sweep(
@@ -1412,9 +1516,7 @@ def coat(h):
                 fabric = (
                     trim
                     if i in (0, 11) or j == 11
-                    else k.dark
-                    if i in (1, 10) or j == 10
-                    else main
+                    else k.dark if i in (1, 10) or j == 10 else main
                 )
                 h.face(
                     fabric,
@@ -1553,9 +1655,7 @@ def mantle(root):
             mat = (
                 k.trim
                 if i in (0, 33) or j == 17
-                else k.dark
-                if i in (1, 32) or j == 16
-                else k.main
+                else k.dark if i in (1, 32) or j == 16 else k.main
             )
             h.face(
                 mat,
@@ -1741,11 +1841,7 @@ def arms(root, s, side):
     plate = (
         steel
         if k.name == "brin"
-        else shade
-        if k.name == "sol"
-        else main
-        if tree or fish
-        else hide
+        else shade if k.name == "sol" else main if tree or fish else hide
     )
     wrist.loft(
         [deep, plate, plate, k.dark],
@@ -1819,11 +1915,7 @@ def legs(h, s, side):
     plate = (
         bark
         if tree
-        else steel
-        if k.name == "brin"
-        else shade
-        if k.name == "sol"
-        else hide
+        else steel if k.name == "brin" else shade if k.name == "sol" else hide
     )
     w = 1.06 if tree else 1 if k.heavy else 0.862
     leg = Part(k, "Thigh" + side, (x, hip, 0), h)

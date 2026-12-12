@@ -20,9 +20,15 @@ def targets(mesh, name):
     return mesh.motion.setdefault(name, {})
 
 
-def eyes(mesh, first, y, brow_start, brow_end):
+def eyes(mesh, first, y, brow_start, brow_end, gaze):
     blink = targets(mesh, "Blink")
     focus = targets(mesh, "Focus")
+    pupil, end, travel = gaze
+    for i in range(pupil, end):
+        # Each iris follows the rounded globe as it traverses its socket.
+        x = mesh.vertices[i].x
+        for name, amount in (("GlanceLeft", -travel), ("GlanceRight", travel)):
+            targets(mesh, name)[i] = V((amount, amount * (0.18 if x > 0 else -0.18), 0))
     cy = y - mesh.pivot.z
     for i in range(first, brow_start):
         _, _, h = mesh.vertices[i]
@@ -38,7 +44,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
     """An arched palm, opposing thumb and three joint arcs per digit.
 
     Profiles run from the back of the hand towards the palm, around a
-    shared grip axis. Both poses use corresponding points on each joint.
+    shared grip axis. All three poses use corresponding points on each joint.
     """
     origin = V((hand.pivot.x, hand.pivot.z, -hand.pivot.y))
 
@@ -88,7 +94,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
             # Integrate physical lengths instead of stretching the fingertips.
             p = pos(0.051, -0.309 + shift, z)
             result = [p]
-            splay = (1.5 - i) * 0.168 if opened else 0.052
+            splay = 0.052 + ((1.5 - i) * 0.168 - 0.052) * opened
             for length, bent, extended in [
                 (0.026, 0.04, 0.04),
                 (0.024, 0.345, 0.08),
@@ -98,7 +104,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
                 (0.01, 2.86, 0.49),
                 (0.006, 3.02, 0.51),
             ]:
-                a = extended if opened else bent
+                a = bent + (extended - bent) * opened
                 p = (
                     p
                     + V((-side * sin(a), -cos(a), splay)).normalized()
@@ -117,6 +123,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
             [r * k for k in [1, 1.1, 0.93, 1, 0.91, 0.86, 0.7, 0.21]],
             glove,
             claw,
+            path(0.64 - 0.08 * i),
         )
     thumb = [
         pos(0.032, -0.271, 0.141),
@@ -144,7 +151,7 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
     )
 
 
-def _curve(hand, side, bent, free, radii, shade, claw):
+def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
     # Offset cardinal midpoints through both poses so thumb opposition,
     # fingertip flexion and knuckles retain the same topology.
     def curved(path):
@@ -155,6 +162,7 @@ def _curve(hand, side, bent, free, radii, shade, claw):
             out.extend((a, (a + b) * 0.5 + d * 0.064))
         return [*out, path[-1]]
 
+    rest = curved(relaxed or [a.lerp(b, 0.52) for a, b in zip(bent, free)])
     bent, free, radii = curved(bent), curved(free), curved(radii)
 
     def ring(path, j):
@@ -167,10 +175,11 @@ def _curve(hand, side, bent, free, radii, shade, claw):
             for a in range(8)
         ]
 
-    last = prev_open = None
+    last = prev_open = prev_rest = None
     for j in range(len(bent)):
         base = ring(bent, j)
         opened = ring(free, j)
+        resting = ring(rest, j)
         color = claw if claw and j >= len(bent) - 3 else shade
         if last:
             for i in range(8):
@@ -189,6 +198,11 @@ def _curve(hand, side, bent, free, radii, shade, claw):
             for a, b in zip((last or []) + base, (prev_open if last else []) + opened):
                 delta = b - a
                 release[hand.lookup[tuple(a), color]] = V((delta.x, -delta.z, delta.y))
+            relax = targets(hand, "Relax")
+            for a, b in zip((last or []) + base, (prev_rest or []) + resting):
+                d = b - a
+                relax[hand.lookup[tuple(a), color]] = V((d.x, -d.z, d.y))
+        prev_rest = resting
         last = base
         prev_open = opened
     hand.face(color, *last)

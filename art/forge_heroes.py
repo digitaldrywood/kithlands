@@ -316,9 +316,25 @@ class Part:
             v = direction.cross(u).normalized()
             u = v.cross(direction)
             w = r[j] if isinstance(r, list) else r
-            ring = [
-                p + w * (u * cos(i * tau / n) + v * sin(i * tau / n)) for i in range(n)
-            ]
+            if fiber:
+                # Flatten and twist each tuft around its own transported axis.
+                curl = 0.63 * sin(pts[0].x * 43 + pts[0].z * 23) * j / (len(pts) - 1)
+                across = u * cos(curl) + v * sin(curl)
+                normal = direction.cross(across)
+                ring = [
+                    p
+                    + w
+                    * (
+                        across * 1.12 * cos(a)
+                        + normal * (0.82 * sin(a) + 0.11 * cos(2 * a))
+                    )
+                    for a in (i * tau / n for i in range(n))
+                ]
+            else:
+                ring = [
+                    p + w * (u * cos(i * tau / n) + v * sin(i * tau / n))
+                    for i in range(n)
+                ]
             if not prev:
                 self.face(c, *reversed(ring))
             else:
@@ -548,7 +564,7 @@ def portrait(root, fire):
             for i in range(90):
                 x = s * rng.uniform(0.001, 0.074)
                 y = 0.035 + 0.042 * (abs(x) / 0.074) ** 2 + rng.uniform(-0.005, 0.006)
-                y2 = max(0.001, y - rng.uniform(0.019, 0.036))
+                y2 = max(0.0015 + 0.002 * sin(1100 * x), y - rng.uniform(0.019, 0.036))
                 u = x * 0.81
                 h.thread(
                     rng.choice([hair, "50342b", "593529"]),
@@ -576,8 +592,16 @@ def portrait(root, fire):
                         face(
                             s * (0.021 + t * 0.012), 0.062 + 0.003 * sin(t * pi), 0.006
                         ),
-                        face(s * (0.030 + t * 0.009), 0.051 + 0.005 * t, 0.005),
-                        face(s * (0.032 + t * 0.009), 0.034 + 0.009 * t, 0.001),
+                        face(
+                            s * (0.030 + t * 0.009),
+                            0.051 + 0.005 * t + 0.002 * cos(i * 4),
+                            0.005,
+                        ),
+                        face(
+                            s * (0.032 + t * 0.009),
+                            0.034 + 0.009 * t + 0.004 * sin(i * 5),
+                            0.001,
+                        ),
                     ],
                     [0.00067, 0.0032, 0.0045, 0.0032, 0.00027],
                     5,
@@ -736,13 +760,14 @@ def crown(h, y, fire):
                 Y = (
                     y
                     + 0.169
+                    + 0.008 * sin(11 * v + 2 * t) * exp(-8 * t)
                     + (0.079 + lift) * sin(tilt) * taper
                     + 0.008 * sin(7 * v + 6 * t)
                     + 0.004 * cos(i)
                 )
                 Z = 0.115 * cos(tilt) * taper - 0.013 * t - 0.009 * cos(9 * v + 1.5 * t)
                 pts.append((X, Y, Z))
-                w = 0.0015 + 0.015 * (sin(t * pi) ** 0.53)
+                w = 0.00063 + 0.015 * (sin(t * pi) ** 0.53)
                 widths.append(w)
                 ridge.append((X, Y + w * sin(tilt), Z + w * cos(tilt)))
             h.thread(rng.choice([hair, "49291e", "613e29", "42251a"]), pts, widths, 6)

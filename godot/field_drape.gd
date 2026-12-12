@@ -13,12 +13,15 @@ void fold(inout vec3 p, float length_ratio) {
 		lift + 0.024*draft.y - ripple*0.28, ripple - lift - 0.073*draft.x*p.x);
 }
 """
-const CLOTH := """
+const CLOTH := (
+	"""
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap;
 uniform float steel;
-""" + FOLDS + """
+"""
+	+ FOLDS
+	+ """
 void vertex() { fold(VERTEX, -VERTEX.y); }
 void fragment() {
 	ALBEDO = texture(weave, UV).rgb * COLOR.rgb;
@@ -26,6 +29,7 @@ void fragment() {
 	METALLIC = steel * 0.62;
 }
 """
+)
 const HAIR := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -35,11 +39,14 @@ varying float growth;
 void vertex() {
 	// Blender unwraps each strand from root to tip at 4.6 UV units/metre.
 	growth = max(0.0, 1.0 - UV.y);
-	float tip = smoothstep(0.25, 1.95, growth);
+	float tip = smoothstep(0.19, 1.82, growth);
 	float wind = sin(TIME*3.1 + VERTEX.x*11.0 - growth*2.6);
 	float rear = 1.0 - smoothstep(-0.04, 0.07, VERTEX.z);
-	VERTEX += tip * vec3(0.039*wake.x + 0.005*wind,
-		0.011*wake.y + 0.015*wake.z, -0.041*wake.z*rear + 0.004*wind);
+	float ripple = sin(TIME*5.4 - growth*4.6 + VERTEX.x*24.0);
+	float fan = clamp(VERTEX.x*7.0,-1.0,1.0) * wake.z;
+	VERTEX += tip * vec3(0.039*wake.x + 0.005*wind + 0.012*fan + ripple*0.002,
+		0.011*wake.y + (0.016 + 0.008*ripple)*wake.z + 0.0015*wind,
+		-0.041*wake.z*rear + 0.004*wind + 0.002*ripple);
 }
 void fragment() {
 	vec2 strand = UV;
@@ -49,7 +56,7 @@ void fragment() {
 	float soft = smoothstep(0.04, 0.78, growth);
 	ALBEDO = COLOR.rgb * pigment * (0.78 + 0.29 * grain) * (0.76 + soft * 0.28);
 	ROUGHNESS = clamp(0.69 - grain * 0.23, 0.46, 0.68);
-	SPECULAR = 0.31;
+	SPECULAR = 0.24 + 0.12*grain;
 }
 """
 static var _cloth_shader: Shader
@@ -105,7 +112,9 @@ func _tresses(head: MeshInstance3D) -> void:
 
 
 func advance(dt: float, movement: float) -> void:
-	var current := Vector3(_body.global_rotation.y, _head.global_position.y, _head.global_rotation.y)
+	var current := Vector3(
+		_body.global_rotation.y, _head.global_position.y, _head.global_rotation.y
+	)
 	if not _began or dt > .24:
 		_previous = current
 		_began = true

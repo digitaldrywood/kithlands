@@ -67,8 +67,13 @@ def complexions(mesh, start, floor, dx=1.0, dy=1.0, warm=True):
             - 0.28 * nose
             - 0.13 * temple
         )
+        # Soft suborbital shadow, warm cheek planes, and uneven pigmentation.
+        under_eye = wash(0.037, 0.104, 0.019, 0.005)
+        occlusion *= (
+            1 - 0.12 * under_eye + 0.019 * sin(x * 839) * cos(v * 527 + depth * 394)
+        )
         if warm:
-            flush = 0.041 * wash(0.015, 0.086, 0.021, 0.013) + 0.046 * wash(
+            flush = 0.068 * wash(0.015, 0.086, 0.021, 0.013) + 0.084 * wash(
                 0.048, 0.092, 0.02, 0.021
             )
             r *= 1.0 + flush
@@ -106,10 +111,10 @@ def eyes(h, point, side, kind, skin, brow, iris):
         "sol": 0.002,
         "brin": 0.0024,
     }.get(kind, 0.0033)
-    opening = 0.0069 if light else 0.0056 if big else 0.0061
+    opening = 0.0064 if light else 0.0056 if big else 0.0061
     start = 0.0188 if not big else 0.0163
     span = 0.0358 if light else 0.035
-    center = start + span * 0.463
+    center = start + span * 0.512
 
     def base(t):
         return y0 + rise * t - 0.0008 * cos(pi * t)
@@ -138,7 +143,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         x = s * (start + span * t)
         y = base(t)
         r = sin(pi * t) ** 0.76
-        ridge.append(point(x, y + 0.009 * r, 0.0023 * r))
+        ridge.append(point(x, y + 0.0084 * r, 0.0023 * r))
         crease.append(point(x, y + 0.0114 * r, 0.002 * r))
         low.append(point(x, y - 0.0071 * r, 0.0019 * r))
     h.thread(
@@ -173,7 +178,8 @@ def eyes(h, point, side, kind, skin, brow, iris):
         [0.00012 + 0.00058 * sin(pi * i / 16) ** 0.69 for i in range(17)],
         5,
     )
-    y = base(0.46)
+    y = base(0.512)
+    iris_first = motion.mark(h)
     # Concentric limbal ring, striated iris and pupil, tilted with the socket.
     dark = "160f14" if not fire else "7a2e14"
     last = None
@@ -200,6 +206,14 @@ def eyes(h, point, side, kind, skin, brow, iris):
         0.00119,
         0.00088,
         7,
+    )
+    h.ball(
+        "d5c5ac",
+        *point(s * center + 0.0034, y - 0.0016, 0.0079),
+        0.00058,
+        0.00049,
+        0.00044,
+        5,
     )
     eyebrow = motion.mark(h)
     controls = [
@@ -230,7 +244,14 @@ def eyes(h, point, side, kind, skin, brow, iris):
             0.00064,
             3,
         )
-    motion.eyes(h, first, point(0, y)[1], eyebrow, motion.mark(h))
+    motion.eyes(
+        h,
+        first,
+        point(0, y)[1],
+        eyebrow,
+        motion.mark(h),
+        (iris_first, eyebrow, 0.00295),
+    )
     stroke(
         h,
         "341d21" if not fire else "120f14",
