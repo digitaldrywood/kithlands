@@ -36,7 +36,7 @@ func (f *fieldSession) move(dt float64) {
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
 	}
-	side := point{-f.Facing.Z, f.Facing.X}
+	side := f.wingAxis()
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
 		if goal, ok := f.posts[f.Lineup[i]]; ok {
@@ -49,27 +49,20 @@ func (f *fieldSession) move(dt float64) {
 		if f.Progress.HP[i] == 0 {
 			continue
 		}
-		off := f.Facing.mul(-1.25 * float64(j))
-		switch f.Formation {
-		case "spread":
-			off = f.Facing.mul(-1.8).add(side.mul(2.7 * float64(2*j-3)))
-		case "wedge":
-			off = f.Facing.mul(-1.18).add(side.mul(0.67 * float64(2*j-3)))
-		}
-		goal, _ := f.mesh.project(next.add(off))
-		if !f.mesh.clear(next, goal) || goal.dist(next) < 0.55 {
-			goal = next
-		}
 		if i == tank || f.meleeDPS(i) {
 			reach := 2.85
 			if f.meleeDPS(i) {
 				reach = 5.0
 			}
 			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < reach && f.mesh.clear(next, target.point) {
-				goal = target.toward(next, 1.1)
+				goal := target.toward(next, 1.1)
+				f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+				continue
 			}
 		}
-		f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+		wing := side.mul(float64(2*j - 3))
+		goal := f.formationGoal(j, wing)
+		f.Members[i] = f.followStep(f.Members[i], goal, wing, dt*5.65)
 	}
 }
 

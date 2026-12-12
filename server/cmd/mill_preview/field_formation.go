@@ -1,0 +1,76 @@
+package main
+
+func along(axis, offset point) float64 {
+	return axis.X*offset.X + axis.Z*offset.Z
+}
+
+// Choose the nearer wings after a change of heading. The assignment depends only
+// on current positions, so a reload midway through a reversal needs no new state.
+func (f *fieldSession) wingAxis() point {
+	side := point{-f.Facing.Z, f.Facing.X}
+	if f.Progress.Size < 2 || f.Formation == "column" {
+		return side
+	}
+	a := f.Members[(f.Leader+1)%f.Progress.Size]
+	b := f.Members[(f.Leader+2)%f.Progress.Size]
+	if along(side, a.sub(b)) > .001 {
+		return side.mul(-1)
+	}
+	return side
+}
+
+func (f *fieldSession) formationGoal(rank int, wing point) point {
+	lead := f.anchor()
+	offset := f.Facing.mul(-1.25 * float64(rank))
+	switch f.Formation {
+	case "spread":
+		offset = f.Facing.mul(-1.8).add(wing.mul(2.7))
+	case "wedge":
+		offset = f.Facing.mul(-1.18).add(wing.mul(.94))
+	}
+	goal, _ := f.mesh.project(lead.add(offset))
+	space := .7
+	if f.Formation == "column" && rank == 2 {
+		space = 1.96
+	}
+	if goal.dist(lead) >= space && f.mesh.clear(lead, goal) {
+		return goal
+	}
+	// Fold a wing behind its leader through a doorway, or fan out along
+	// the wall when the leader has turned back against a dead end.
+	for _, slot := range []point{f.Facing.mul(-1.08 * float64(rank)), wing.mul(.87), wing.mul(-.87)} {
+		if p := lead.add(slot); f.mesh.clear(lead, p) {
+			return p
+		}
+	}
+	return lead
+}
+
+func (f *fieldSession) followStep(at, goal, wing point, step float64) point {
+	lead := f.anchor()
+	relative := at.sub(lead)
+	// When the leader doubles back in a column, make a passing lane.
+	// Preserve the step budget and give tight passages precedence.
+	if at.dist(lead) < 2.35 && along(f.Facing, relative) > -.22 && along(f.Facing, goal.sub(lead)) < -.4 {
+		if along(wing, relative) < -.12 {
+			wing = wing.mul(-1)
+		}
+		if along(wing, relative) < .88 {
+			pass := at.add(wing.mul(.94 - along(wing, relative)))
+			if f.mesh.clear(at, pass) {
+				return at.toward(pass, step)
+			}
+		}
+	}
+	// Stay beside the column until past the preceding rank. Cutting
+	// diagonally back to the rear slot would clip the closer follower.
+	if f.Formation == "column" && along(f.Facing, at.sub(goal)) > .57 {
+		if along(wing, relative) < 0 {
+			wing = wing.mul(-1)
+		}
+		if lane := goal.add(wing.mul(.94)); f.mesh.clear(at, lane) {
+			return at.toward(lane, step)
+		}
+	}
+	return f.mesh.approach(at, goal, step)
+}
