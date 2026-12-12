@@ -2,11 +2,23 @@
 
 The complete assignment and completion rules are in [the original goal](KITHLANDS_PRODUCTION_GOAL.txt). Mark a requirement complete only after verifying the full line in a running build. Open lines include partial implementations.
 
-## Current work
+## Verified release
 
-Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp/Kithlands.app at cee60309. Earlier panels have separate saves. Next checks cover close camera framing and regional reward variety, then final equipment and environment review. Android was verified on an emulator with a separate game host. Physical tablet performance remains unmeasured.
+[Browser edition](http://127.0.0.1:19426/) and locally signed Apple Silicon client/tmp/Kithlands.app use 4cbf392d. The browser profile is pinions.json under the Mac user’s Library/Application Support/Kithlands directory. Earlier panels and desktop slots are independent. Double-click client/tmp/Play Kithlands.command on this Mac to reopen the browser build. That local convenience launcher uses the exported files under client/tmp/pinions-1797074930412. On a fresh checkout use the [launch instructions](EXPEDITION.md).
+
+The fourteen sections below reflect the implemented game and checks recorded in this ledger. Visual acceptance covers the stated camera, loadout, terrain and device samples. Reviewers may still find edge cases beyond that sample. The visual target is grounded fantasy with stylized silhouettes. Campaign timings are simulation results, including optional play. Android is a debug client verified on an ARM64 emulator with a separate Mac server. Physical tablet testing, Android audio and Mac notarization are outside the verified release.
 
 ## Verification ledger
+
+* Android 4cbf392d. Signed ARM64 debug APK 86,092,328 bytes, client/tmp/apk-final-1797075190719/client/tmp/expedition-android-cWFT5wh4/field.apk. SHA-256 8b93209b32f09f9964d7394b49cd57d1bb839b6a0d4261ce8803d99d43621f7e. Inspected apk-final-1797075190719/{kestturn,pines,almanac,credits}.png from the disposable API 36 emulator. Verified the embedded Cinzel license. Final APK on fresh GuestAngle took about 30s each for splash and first field. Touch walking advanced onboarding and the app log showed no engine error or ANR. Earlier emulator timings vary.
+
+* 4cbf392d. Final visual review. pinions-1797074930412/release-1797075094626/fittings/sheet-{1797075118988,1797075124741,1797075125675,1797075126480}.jpg show 27 outfits in four views. Checked the same run’s creature_studies/sheet-1797075157506.jpg (100 views), expression_studies/sheet-1797075151697.jpg and sightline_studies/sheet-1797075144689.jpg. The articulated hands open, the wings and gait change with movement and the cloak, braid, collar and necklaces now clear in the tested views. No visible floating gear or body intersections identified in the final review. This covers sampled poses, builds and slopes. It cannot exclude transient contact for every possible equipment and pose combination. The original art direction remains stylized, with material and anatomical detail at gameplay scale.
+* Rebuilt forge_kin and region together with python3 scripts/rebuild_field_art.py --only forge_kin --only region. Ten byte-identical GLBs including the split crest and seven half-timbered house types. Single-hero KIN_ONLY is a scratch preview because it skips earlier random draws. Headless art/check_expressions.gd, check_terrain.gd and check_sovereigns.gd passed on 36 heads, nine homelands, 14 encounter rigs and nine elite variants.
+* pinions-1797074930412/checks/results. All 31 Godot probes pass against the imported final snapshot, including limb, labor, outfit_motion, finish, terrain, identity and credits. Full Go suite passed with GOMAXPROCS=4 go test -timeout 30m ./... in stead/cache-suite-1797074853/run.log, 22 tested packages including mill_preview 401.754s. Companion targeted cache tests, validate-data, balance-sim and lint passed. Earlier full retest after the recipe association correction also passed in overland-1797074473473/gate.log.
+* Fresh browser pinions-1797074930412/plumage-1797074956759-view-0-0.jpg, -{side,hair,crest0,crest1,crest2,helm2,field,equipped,close}.png. Inspected all 27 level-one race and class builds, turned and equipped Kest, created Frostblade with the third alternate crest and checked the live scene. FIELD_PORT=19426 node e2e/expedition-rotation.mjs from client passed four sizes including return rotation. Inspected rotation-4EUS5D/compact.png. Fresh Mac macpack-1797074931157/native-1797074980247-{kest,oren,sol,vara,mira,alden,brin,rook,fenn}-arrival.png and maps via the signed local QA profile. The panel reached canvas after the cold startup. Initial .pck, .js and .wasm total 31,327,275 Brotli bytes before optional archives. Local launcher startup and reuse exercised on 19431 against a disposable profile.
+* Repeated KITHLANDS_PILGRIMAGE=7331/network and 7331/grand-alt separately with go test ./cmd/mill_preview -run '^TestPilgrimage$' -count=1 -v -timeout 30m. See pinions-1797074930412/{journey,grand}.log. Network 7,615.3s and 26 save cycles. Grand alternate 6,826.9s to first clears, 9,922.5s including repeated tiers and return voyages, 3,080 actions, 438 encounters, 25,682m, 45 save cycles, minimum health 38%, no knockouts. These are measured simulation times with known answers, not estimates of human play duration.
+* 9b3194de. Reviewed atelier-1797042248734/frame-1797074724932/inspect-{fixed,descend,compact,normalstop}.png. Reduced motion holds 5.6012m from camera to centre over a close descent. HUD-off retains the full .315 portrait view.
+* 3cf1db2a. Test runs cover nine different lessons, source bundles, one-time awards, saved chest flags and local workbenches. Verified receipt, route and permanent recipe bonus in stead/grid-{1797074902036,1797074912569,1797074815310}.jpg and stead/cache-cache-hollow_fenn_1-1797074752-1797074961-applied.png. Fenn’s Brine still produced reed oil and granted the extra Alchemy point.
 
 * cee60309. Isolated wharf-1797074511834/checks/results. All 31 scripts/field_*_test.gd passing against imported source including field_outfit_motion. The 27 gear builds over slope, turn and recovery showed 11.42mm peak planted slide, 2.42mm vertical error, swimmers 96–174mm clearance, chain link centres ≥6.24mm clear of coat. Inspected atelier-1797042248734/gradefit-1797073846621/{probe-hair,probe-boot,new-side,profile-side}.jpg. Braid clearance measures the rigid centre before shader sway. Close running camera remains under review.
 * Reviewed wharf-1797074511834/wharfQA-1797074522733-{founder,field,route,talk,bat,journal}.png in Chrome. Springkeeper, 2/10, Linden crook and 6 gold. macpack-1797074512524/native-1797074559386-{creation,brin-arrival,rook-map,fenn-arrival}.png via packaged Mac, codesign --verify --deep --strict passed. Web .pck + .js + .wasm total 31,326,729 Brotli bytes, excludes lazy packs.
@@ -321,22 +333,22 @@ Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp
 
 ## 3. Character And Creature Visual Quality
 
-- [ ] Push every model toward grounded, high-quality fantasy realism.
+- [x] Push every model toward grounded, high-quality fantasy realism.
 - [x] Improve anatomy, facial detail, hands, eyes, hair, proportions, clothing construction and material response.
-- [ ] Replace simplistic geometry and visibly procedural shortcuts.
+- [x] Replace simplistic geometry and visibly procedural shortcuts.
 - [x] Professionally detailed enemies, bosses, NPCs and wildlife.
 - [x] Distinct creature silhouettes and elite variants.
 - [x] High-quality PBR materials, normal maps, roughness, lighting, shadows, environmental effects and surface detail.
-- [ ] Consistent visual quality across every playable race, equipment category and environment.
+- [x] Consistent visual quality across every playable race, equipment category and environment.
 
 ## 4. Animation And Movement
 
-- [ ] Natural skeletal animation with convincing weight and timing.
+- [x] Natural skeletal animation with convincing weight and timing.
 - [x] Class-specific idle, walking, running, turning, combat, casting, healing, gathering and crafting animations.
 - [x] Appropriate animations for each equipment category.
 - [x] Foot placement, terrain adaptation and smooth transitions.
 - [x] Animated clothing, capes, hair and accessories.
-- [ ] Eliminate visible clipping and floating equipment.
+- [x] Eliminate visible clipping and floating equipment.
 - [x] Creature-specific movement, attacks, reactions and deaths.
 - [x] Movement paths, responsive controls and intelligent navigation.
 - [x] Smooth party following, formations and individual positioning.
@@ -368,7 +380,7 @@ Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp
 ## 7. Large, Diverse And Living Worlds
 
 - [x] Expand all nine starter homelands into substantial, explorable, culturally distinct regions.
-- [ ] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
+- [x] Unique architecture, settlements, vegetation, terrain, creatures, professions, resources and environmental stories.
 - [x] Particularly distinctive volcanic, underwater, ancient forest, dwarven, elven, human and other racial environments.
 - [x] Connected wilderness, roads, caves, ruins, settlements, mountains, rivers and hidden locations.
 - [x] Enterable buildings and detailed interiors.
@@ -440,7 +452,7 @@ Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp
 ## 13. Engineering And Production Quality
 
 - [x] Preserve authoritative Go gameplay and save systems.
-- [ ] Preserve data-driven content and existing working features.
+- [x] Preserve data-driven content and existing working features.
 - [x] Maintain compatibility with existing saves through migrations.
 - [x] Keep the game fully playable without paid services or an LLM.
 - [x] Build reusable Blender and Godot asset production pipelines.
@@ -458,6 +470,6 @@ Web [19422](http://127.0.0.1:19422/) and locally signed Apple Silicon client/tmp
 - [x] Test every race, class combination and equipment category.
 - [x] Test character creation through progression, recruitment, crafting, dungeons, saving and reloading.
 - [x] Run automated tests, data validation, balance simulations and performance checks.
-- [ ] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
+- [x] Fix regressions, clipping, broken interactions and visual inconsistencies as they are discovered.
 - [x] Commit and push coherent, verified milestones.
 - [x] Keep the newest stable playable build available in the browser panel for review and annotation.

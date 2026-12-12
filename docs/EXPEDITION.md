@@ -6,10 +6,21 @@ The Phaser game remains in place.
 
 ## Guild rounds
 
-Press L in the field and choose **Guild rounds**. Select **Join round**,
+Select a nearby instructor’s **Train** caption, or press L to open the
+Almanac and choose **Guild rounds**. Select **Join round**,
 then **Walk to guide** to follow the instructor. Once within speaking
 distance, reopen Guild rounds and choose trade experience or the listed
 supply reward. Instructors move with the watch.
+
+## Hidden routes
+
+Each homeland has a side trail with a renewable gathering spot and a
+single-use cache. Watch for local clues along the path. The cache supplies
+ingredients for a level-one recipe at a local workshop. Learning the recipe
+bonus awards one extra trade XP each time you make it. Open Crafting to see
+the chest name and the bonus on that recipe, then use the travel button to
+reach the station. Existing saves with an opened cache already have the
+lesson. The supplies are awarded only on opening the cache.
 
 ## Play from this checkout
 
@@ -34,6 +45,9 @@ Python 3 for the export step and the checked-in models. Blender is needed only t
   Never direct automation at a player save.
 
 ## Tablets
+
+For a native ARM64 debug build with a separate Mac host see the
+[Android QA guide](EXPEDITION_ANDROID.md).
 
 The server stays on your Mac and only listens on loopback. For an Android
 tablet with USB debugging already authorized and Android SDK Platform Tools

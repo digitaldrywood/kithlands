@@ -1,9 +1,9 @@
 # The Old Mill visual benchmark
 
-Use **Z** for the close camera, **H** to hide the interface and **L** to cycle
-weather. The wheel also adjusts distance. The camera keeps its compass bearing.
-The close view gives up some situational awareness and the hotbar can cover
-the hero's feet. Return to the default view before a large fight.
+Use **Z** for the close camera, **H** to hide the interface and **L** to
+open the Almanac. The wheel also adjusts distance. The camera keeps its compass
+bearing. Close framing eases back for running, work and combat. Reduced motion
+keeps the close distance steady. Hide the interface for the closest view.
 
 ## Production choices
 
