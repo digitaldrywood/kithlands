@@ -20,6 +20,7 @@ HOMES = "alden brin fenn kest mira oren rook sol vara"
 # Enumerate expected names deliberately. A new download needs its own review.
 GROUPS = [
     ("gallery", "webp", "godot/expedition_tour.gd", HOMES),
+    ("portraits", "webp", "art/creature_studies.gd", "quarry"),
     (
         "portraits",
         "png",
@@ -50,7 +51,7 @@ GROUPS = [
         "audio/sfx",
         "wav",
         "art/field_foley.py",
-        "anvil clack crackle detent fin glaze hiss lames loam rings scoria shoal sleeve sprig strap vent vial",
+        "anvil breaker clack crackle detent fin fracture glaze hiss lames loam rings scoria shoal sleeve sprig strap vent vial",
     ),
     (
         "audio/sfx",
@@ -81,7 +82,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reef_current reef_light region ribbon_kelp river selection shoal surge turntable wild_falls",
+        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reef_current reef_light region ribbon_kelp river rupture selection shoal surge turntable wild_falls",
     ),
 ]
 

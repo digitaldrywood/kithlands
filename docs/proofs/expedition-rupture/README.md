@@ -15,3 +15,9 @@ Metal close orbit, early, middle and late in the 620 ms effect. The mesh follows
 - Run `cd server && go test ./cmd/mill_preview -run TestHabitat` for contact, dodge, pulse, resume and identity checks.
 - Run `FIELD_PORT=19728 bash scripts/expedition.command build` then `node client/e2e/expedition-landmarks.mjs 19728 --battle`. The harness waits for warning and impact snapshots. It fails on browser errors and missing packs.
 - Chrome files came from `client/tmp/landmark-rook-4sgq0P` and `client/tmp/landmark-fenn-xXwwYM`. Metal used the local capture script `client/tmp/breaker-1797105349812/look.gd` on the isolated 19726 stage with the updated Go server and rendering files. Indices 1 and 5 select Rook and Fenn.
+
+## Hearing a dodge
+
+The mantis clack and newt hiss still announce a cast. On release, a low crack or a rising stream of bubbles plays **at the marked ground** through Effects, even on a miss. A separate contact cue plays only when the hero is hit. This lets the player tell when an avoided cast is over without relying on the cooldown display. The pulse uses the same basalt cue at the creature's location.
+
+Both 24 kHz mono samples are original. Regenerate with `uv run art/field_foley.py`. The pair totals 60,568 bytes before packaging. `scripts/field_audio_test.gd` verifies the routing, source position and cleanup. `scripts/field_audio_mix_test.gd` measured individual vent and surge peaks of 0.1721 and 0.1718 on the Effects bus. The test uses the engine mixer and does not capture other applications. The browser build on port 19730 predates the release sounds.

@@ -260,3 +260,36 @@ sound(
         (0.003, pulse(1640, 0.066, 620), 0.21),
     ],
 )
+
+# A pressure front followed by streams of tiny, rising bubble resonances.
+# Leave room for the dry hit cue that only plays on actual contact.
+spray = np.random.default_rng(4721)
+sound(
+    "breaker",
+    0.72,
+    [
+        (0, pulse(184, 0.21, sweep=-610), 0.95),
+        (0.009, pulse(295, 0.61, 135, 0.013), 1.1),
+        (0.035, pulse(1130, 0.67, 535, 0.066), 0.58),
+    ]
+    + [
+        (at, pulse(hz, 0.066, sweep=hz * 8), 0.48 * (1 - at))
+        for at, hz in zip(spray.uniform(0.04, 0.55, 61), spray.uniform(335, 1770, 61))
+    ],
+)
+# Short basalt fracture with diminishing chips. The next windup can begin
+# on the same frame, so keep the main weight below its crackling warning.
+sound(
+    "fracture",
+    0.54,
+    [
+        (0, pulse(139, 0.36, sweep=-330), 1.15),
+        (0.002, pulse(143, 0.53, 78), 1.1),
+        (0.004, pulse(590, 0.17, 335), 0.64),
+        (0.062, pulse(243, 0.39, 108, 0.03), 0.52),
+    ]
+    + [
+        (at, pulse(hz, 0.06, 170), 0.31 * (1 - at * 2))
+        for at, hz in zip(spray.uniform(0.04, 0.44, 28), spray.uniform(740, 3100, 28))
+    ],
+)

@@ -330,6 +330,11 @@ func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	player.play()
 
 
+func rupture(hit: Dictionary) -> void:
+	var cue := "breaker" if hit.label == "surge" else "fracture"
+	play_effect(cue, Vector2(hit.x, hit.z), -3.)
+
+
 func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
 	var origin: String = calls.get(hit.get("actor", ""), "")
 	var cue_id := "spark"

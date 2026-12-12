@@ -84,6 +84,10 @@ func _run() -> void:
 	captures.Effects.clear_buffer()
 	fx.play_effect("clack")
 	await _listen("mantis", "Effects", .94)
+	for motion in ["vent", "surge"]:
+		captures.Effects.clear_buffer()
+		fx.rupture({"label": motion, "x": 0., "z": 0.})
+		await _listen(motion, "Effects", .92)
 	var climate := preload("res://field_climate.gd").new()
 	root.add_child(climate)
 	var sky := preload("res://atmosphere.gd").new()

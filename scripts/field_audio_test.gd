@@ -195,6 +195,13 @@ func run() -> void:
 	foe.cast = "pulse"
 	fx.observe(snapshot, "rook", 0)
 	check(fx.sounds.has("crackle"), "follow-up cue")
+	for motion in ["vent", "surge"]:
+		fx.rupture({"label": motion, "x": -2., "z": 3.})
+		var release = fx.get_child(-1)
+		var sound := "breaker" if motion == "surge" else "fracture"
+		check(release is AudioStreamPlayer3D and release.bus == &"Effects", "release routing")
+		check(release.stream == fx.sounds.get(sound), sound)
+		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
 	await create_timer(1.4).timeout
 	check(fx.voices == 0, "native cue cleanup")
 	climate.queue_free()
