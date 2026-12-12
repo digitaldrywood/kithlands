@@ -24,6 +24,7 @@ const GROUPS := {
 const GUARDIANS := {"frontier": "tollkeeper", "sunwash": "lockjaw"}
 const SUNWASH := "res://assets/sunwash.glb"
 const ORIGINS := "res://assets/region_origins.glb"
+const HERITAGE := "res://assets/heritage_houses.glb"
 const HALLS := "res://assets/council_halls.glb"
 const BASE := "res://assets/origin_base.scn"
 var output: String
@@ -77,6 +78,7 @@ func _assemble_guardian(id: String) -> void:
 
 func build() -> Dictionary:
 	var origin: Node = load(ORIGINS).instantiate()
+	var heritage: Node = load(HERITAGE).instantiate()
 	var halls: Node = load(HALLS).instantiate()
 	var delta: Node = load(SUNWASH).instantiate()
 	var groups := GROUPS.duplicate()
@@ -99,6 +101,23 @@ func build() -> Dictionary:
 			var furniture := PackedStringArray(["Floor"])
 			for name: String in ["Carpet", "Door", "Rear", "Left", "Right", "Roof"]:
 				furniture.append(id + name)
+			parts.append(id + "_heritage")
+			var legacy := PackedStringArray()
+			for name: String in [
+				"Deck",
+				"Entry",
+				"Gallery",
+				"West",
+				"East",
+				"Canopy",
+				"Relics",
+				"Mechanism",
+				"Signal0",
+				"Signal1",
+				"Signal2"
+			]:
+				legacy.append(id + name)
+			assemble(heritage, legacy, cache + id + "_heritage.scn")
 			parts.append(id + "_hall")
 			assemble(halls, furniture, cache + id + "_hall.scn")
 		seen.append_array(keys)
@@ -122,6 +141,7 @@ func build() -> Dictionary:
 		check(str(item.name) in seen, "Unassigned region mesh " + str(item.name))
 	origin.free()
 	halls.free()
+	heritage.free()
 	delta.free()
 	return index
 
@@ -145,7 +165,7 @@ func _initialize() -> void:
 	var signature := (
 		str(Engine.get_version_info()) + FileAccess.get_sha256(get_script().resource_path)
 	)
-	var sources := [ORIGINS, HALLS, SUNWASH]
+	var sources := [ORIGINS, HALLS, SUNWASH, HERITAGE]
 	for id in GUARDIANS.values():
 		sources.append("res://assets/%s.glb" % id)
 	for path: String in sources:

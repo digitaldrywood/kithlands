@@ -73,6 +73,9 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.Kind == "legacy" {
+		return f.heritageOption(site)
+	}
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
 	}
@@ -160,6 +163,10 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Leave combat to interact."
 				return
 			}
+		}
+		if site.Kind == "legacy" {
+			f.restoreHouse(site)
+			return
 		}
 		duration := f.chapterChannel(site)
 		if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" && f.Refill[site.ID] <= f.Elapsed {

@@ -1,6 +1,7 @@
 {"stories":[
   {
     "id": "alden",
+    "heritage": {"anchor": 2, "x": 0, "z": -1, "name": "The Ferry Winch", "mode": "sequence", "pattern": [2, 0, 1], "controls": ["Rope", "Drum", "Bell"], "hint": "Ring the bell before tying the rope. Wind the drum last.", "finish": "The ferry brings a cradle across the flood. Small knots mark the newborns.", "reward": "flax"},
     "workshop": {"x": -1, "z": 0, "name": "The Waterwheel Bakery", "merchant": "Baker Lin", "bench": "Millstone oven", "station": "cook", "layout": {"counter": {"x": -2.06, "z": 0.74}, "cot": {"x": -1.46, "z": -2.4}, "bench": {"x": 2.83, "z": -0.27}}},
     "hall": {"name": "The Ropewalk", "offset": 1.5, "x": 0, "z": -1, "host_offset": -0.67},
     "name": "The First Watch",
@@ -15,6 +16,7 @@
   },
   {
     "id": "rook",
+    "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Ash Nursery", "mode": "dials", "pattern": [2, 1, 1], "controls": ["Ash", "Soil", "Coal"], "hint": "Layer two scoops of ash with one of soil and a single coal.", "finish": "Nine blackened pits split. The orchard smells of apples again.", "reward": "apple"},
     "workshop": {"x": -1, "z": 0, "name": "Emberworks", "merchant": "Kilnhand Cora", "bench": "Cinder anvil", "station": "forge", "layout": {"counter": {"x": 2.07, "z": 1.06}, "cot": {"x": 1.6, "z": -2.4}, "bench": {"x": -2.83, "z": -0.54}}},
     "hall": {"name": "Coal Shrine", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "Ashfall Orchard",
@@ -29,6 +31,7 @@
   },
   {
     "id": "mira",
+    "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Hollow Well", "mode": "links", "pattern": [0, 1, 0], "controls": ["Rain", "Mist", "Root"], "hint": "Fill all three wells. Rain feeds Mist, Mist feeds Root. Root feeds only itself.", "finish": "Three notes join. A spring long thought dry stirs beneath your feet.", "reward": "sage"},
     "workshop": {"x": 1, "z": 0, "name": "The Rain Conservatory", "merchant": "Seedkeeper Orla", "bench": "Dewdrop retort", "station": "alchemy", "layout": {"counter": {"x": -2.03, "z": 1}, "cot": {"x": 2.85, "z": -0.56}, "bench": {"x": 1.62, "z": -2.35}}},
     "hall": {"name": "Hall of Rain", "x": -1, "z": 0},
     "name": "Briarwell Garden",
@@ -43,6 +46,7 @@
   },
   {
     "id": "brin",
+    "heritage": {"anchor": 3, "x": 0, "z": -1, "name": "The Supper Lift", "mode": "sequence", "pattern": [1, 2, 0], "controls": ["Crank", "Chain", "Latch"], "hint": "Seat the chain, slide the latch, then turn the crank.", "finish": "The lift brings two copper bowls up from the sealed seam. Someone kept the table set.", "reward": "iron"},
     "workshop": {"x": -1, "z": 0, "name": "Copperbell Works", "merchant": "Ore buyer Flint", "bench": "Bellows forge", "station": "forge", "layout": {"counter": {"x": -1.55, "z": -1.72}, "cot": {"x": -2.85, "z": 0.91}, "bench": {"x": 2.83, "z": -0.88}}},
     "hall": {"name": "The Stonecutters’ Lodge", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "Splitstone Pass",
@@ -57,6 +61,7 @@
   },
   {
     "id": "kest",
+    "heritage": {"anchor": 6, "x": 0, "z": -1, "name": "The Returning Wind", "mode": "dials", "pattern": [1, 2, 2], "controls": ["Gale", "Wing", "Tail"], "hint": "One gust, two folded wings, two tail feathers. Set the kite to fly.", "finish": "A strip of blue cloth flutters on the line. The lost scout has seen your signal.", "reward": "honey"},
     "workshop": {"x": 1, "z": 0, "name": "Pine and Feather", "merchant": "Fletcher Alder", "bench": "Bowyer’s bench", "station": "craft", "layout": {"counter": {"x": 2.06, "z": -0.63}, "cot": {"x": -2.85, "z": -1.02}, "bench": {"x": -1.65, "z": -2.35}}},
     "hall": {"name": "The High Roost", "x": -1, "z": 0},
     "name": "The High Pines",
@@ -71,6 +76,7 @@
   },
   {
     "id": "fenn",
+    "heritage": {"anchor": 2, "x": -1, "z": 0, "name": "The Bottle Tide", "mode": "sequence", "pattern": [0, 2, 1], "controls": ["Sand", "Glass", "Flame"], "hint": "Pour the sand. Feed the flame. Turn the soft glass.", "finish": "A curl of smoke rises in the glass. You found the maker of the broken bottles.", "reward": "crystal"},
     "workshop": {"x": 0, "z": 1, "name": "The Pearl Distillery", "merchant": "Pearl diver Isa", "bench": "Brine still", "station": "alchemy", "layout": {"counter": {"x": 1.78, "z": -1.69}, "cot": {"x": 2.85, "z": 0.31}, "bench": {"x": -2.83, "z": 0.72}}},
     "hall": {"name": "The Pearl Crucible", "x": -1, "z": 0},
     "name": "Glasshouse Hollow",
@@ -85,6 +91,7 @@
   },
   {
     "id": "vara",
+    "heritage": {"anchor": 3, "x": 0, "z": 1, "name": "The Melt Registry", "mode": "links", "pattern": [0, 1, 1], "controls": ["Seal", "Ink", "Ice"], "hint": "Light all names. Seal also turns Ink. Ink also turns Ice. Ice turns alone.", "finish": "A second ledger shines through the ice. The debts were paid three winters ago.", "reward": "silver"},
     "workshop": {"x": -1, "z": 0, "name": "The Snow Loom", "merchant": "Dyer Nim", "bench": "Silver spindle", "station": "craft", "layout": {"counter": {"x": -2.07, "z": 0.42}, "cot": {"x": 1.71, "z": -2.4}, "bench": {"x": 2.83, "z": 0.88}}},
     "hall": {"name": "Winter Archive", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "The Veiled Court",
@@ -99,6 +106,7 @@
   },
   {
     "id": "oren",
+    "heritage": {"anchor": 5, "x": 1, "z": 0, "name": "The Floating Cradle", "mode": "dials", "pattern": [2, 2, 1], "controls": ["Reed", "Vine", "Seed"], "hint": "Two rings of reed, two twists of vine and one seed will hold a new home.", "finish": "A reed island breaks free. Its roots carry the name of the newest child.", "reward": "reed"},
     "workshop": {"x": 1, "z": 0, "name": "The Willow Bindery", "merchant": "Reed seller Alder", "bench": "Basket frame", "station": "craft", "layout": {"counter": {"x": 2.09, "z": -0.66}, "cot": {"x": -1.55, "z": -2.4}, "bench": {"x": -2.83, "z": 0.86}}},
     "hall": {"name": "House of Reeds", "x": 0, "z": -1, "host_offset": -0.67},
     "name": "Moonfen Crossing",
@@ -113,6 +121,7 @@
   },
   {
     "id": "sol",
+    "heritage": {"anchor": 4, "x": 0, "z": -1, "name": "The Hearth Choir", "mode": "links", "pattern": [1, 0, 1], "controls": ["Wick", "Oil", "Coal"], "hint": "Kindle every lamp. Wick also turns Oil. Oil also turns Coal. Coal turns alone.", "finish": "The bronze bell hums. Candlelight reaches the empty seats along the nave.", "reward": "sunroot"},
     "workshop": {"x": 0, "z": 1, "name": "The Lantern Kitchen", "merchant": "Salt wife Ione", "bench": "Tidepool hearth", "station": "cook", "layout": {"counter": {"x": -1.64, "z": -1.72}, "cot": {"x": 2.85, "z": -0.83}, "bench": {"x": -2.83, "z": 0.98}}},
     "hall": {"name": "The Bell Chamber", "x": 1, "z": 0},
     "name": "The Drowned Cloister",

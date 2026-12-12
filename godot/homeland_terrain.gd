@@ -19,7 +19,9 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 	const N := 93
 	for j in N:
 		for i in N:
-			var p := focus + Vector2(i - 46, j - 46)
+			# The walkable floors end by 43 m. Spend the last two rings on
+			# distant ground, including behind high-angle corner approaches.
+			var p := focus + Vector2(_outer(i - 46), _outer(j - 46))
 			var bank := 100.0
 			var built := false
 			var path := 100.0
@@ -28,7 +30,7 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 				var rect: Rect2 = room.rect
 				var offset := (p - rect.get_center()).abs()
 				var edges := offset - rect.size / 2
-				if room.key in ["hall", "door", "shop", "porch"]:
+				if room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]:
 					built = built or maxf(edges.x, edges.y) < 1.07
 				elif rect.size.x == rect.size.y:
 					var extent := Vector2(6.1, 3.8) if id == "alden" else Vector2(3.12, 3.12)
@@ -120,3 +122,37 @@ static func build(region: Node3D, id: String, chapter: Dictionary, water: bool) 
 		lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lake.material_override = region.materials.Lava if id == "rook" else region.materials.Pool
 		region._scenery(lake)
+
+	# Break up long views from the perimeter houses. Use only the
+	# active biome's meshes and avoid shifting the settlement RNG.
+	var fringe := RandomNumberGenerator.new()
+	fringe.seed = id.hash() + 217
+	for side in 4:
+		for i in 24:
+			var p := (
+				focus
+				+ (
+					Vector2(
+						fringe.randf_range(-2., 2.) + float(i) * 4. - 46.,
+						fringe.randf_range(48.6, 52.2)
+					)
+					. rotated(side * PI / 2.)
+				)
+			)
+			var tree: String = region.BIOMES[id][5]
+			region.place(
+				tree,
+				p.x,
+				p.y,
+				fringe.randf_range(.82, 1.81),
+				fringe.randf() * TAU,
+				-.62 if water else -.06
+			)
+
+
+static func _outer(axis: int) -> float:
+	if absi(axis) == 46:
+		return signi(axis) * 80.
+	if absi(axis) == 45:
+		return signi(axis) * 54.
+	return float(axis)

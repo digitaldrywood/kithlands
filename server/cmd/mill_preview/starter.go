@@ -16,6 +16,7 @@ type councilHall struct {
 }
 
 type storyDef struct {
+	Heritage                  heritageHouse
 	Chronicle                 chronicle
 	Hall                      councilHall
 	Workshop                  workshopDef
@@ -32,7 +33,8 @@ type fieldStories struct {
 	Chapters     map[string]int `json:"chapters,omitempty"`
 }
 type storyView struct {
-	Story storyCard `json:"story"`
+	Legacy *heritageView `json:"legacy,omitempty"`
+	Story  storyCard     `json:"story"`
 }
 type storyCard struct {
 	Instructor  string `json:"instructor,omitempty"`
@@ -151,6 +153,12 @@ func (f *fieldSession) initStories(dir string) error {
 		}
 		areas = append(areas, workRooms...)
 		sites = append(sites, facilities...)
+		floors, panels, err := d.heritageRooms(center)
+		if err != nil {
+			return err
+		}
+		areas = append(areas, floors...)
+		sites = append(sites, panels...)
 		for j, step := range d.Steps {
 			p := center.add(d.location(j))
 			prop := step[0]
@@ -190,6 +198,7 @@ func (f *fieldSession) story(id string) storyDef {
 	return storyDef{}
 }
 func (f *fieldSession) storyFrame(frame *fieldFrame) {
+	frame.Legacy = f.heritageState(f.heritageStory())
 	d := f.story(f.soloID())
 	if d.ID == "" {
 		return

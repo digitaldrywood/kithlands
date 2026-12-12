@@ -119,6 +119,7 @@ var footing := preload("res://field_footing.gd").new()
 var land_keys: Array[String] = []
 var _active_land := ""
 var _landscape_root: Node3D
+var _heritage: Node3D
 var _hall: Node3D
 var _workshop: Node3D
 var _sky: Node3D
@@ -199,6 +200,12 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			place("Banner", site.x - 1, site.z - 1, 1, 0)
 			place("Bushel", site.x + 1, site.z - 1, 1, 0)
 			lamp(site.x - 1, site.z, Color("f6c466"), 3)
+			continue
+		if site.kind == "legacy":
+			var land: Dictionary = prologues[site.story]
+			if not land.has("consoles"):
+				land.consoles = []
+			land.consoles.append(site)
 			continue
 		if site.get("workshop", false):
 			var chapter: Dictionary = prologues[site.story]
@@ -430,7 +437,11 @@ func indoors() -> bool:
 	return (
 		not _active_land.is_empty()
 		and is_instance_valid(_hall)
-		and (_hall.inside or (is_instance_valid(_workshop) and _workshop.inside))
+		and (
+			_hall.inside
+			or (is_instance_valid(_heritage) and _heritage.inside)
+			or (is_instance_valid(_workshop) and _workshop.inside)
+		)
 	)
 
 
@@ -439,6 +450,7 @@ func follow(point: Vector3) -> void:
 	residents.follow(point, _sky.current == 2)
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)
+		_heritage.follow(point)
 		if is_instance_valid(_workshop):
 			_workshop.follow(point)
 		_sky.motes.visible = not indoors()
@@ -462,6 +474,8 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	if _active_land and is_instance_valid(_heritage):
+		_heritage.refresh(data.get("legacy", {}), data.combat)
 	var active: Array = data.get("available", [])
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
@@ -630,6 +644,10 @@ func landscape(id: String, chapter: Dictionary) -> void:
 	_hall = preload("res://council_house.gd").new()
 	_scenery(_hall)
 	_hall.furnish(id, rooms, library, materials)
+	_heritage = preload("res://heritage_house.gd").new()
+	_scenery(_heritage)
+	var gallery: Vector2 = _heritage.open(id, chapter, materials)
+	building.append(gallery)
 	var hall := Vector2(_hall.position.x, _hall.position.z)
 	building.append(hall)
 	var shop := hall
@@ -650,7 +668,7 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				place(flooring, lane.x + offset * 1.01, lane.y, 1.04, 0, -0.098)
 	for room in rooms:
 		var rect: Rect2 = room.rect
-		if room.key in ["hall", "door", "shop", "porch"]:
+		if room.key in ["hall", "door", "shop", "porch", "gallery", "steps"]:
 			continue
 		if minf(rect.size.x, rect.size.y) < 10:
 			TRADES.byway(self, id, rect, rooms)
@@ -665,7 +683,11 @@ func landscape(id: String, chapter: Dictionary) -> void:
 				)
 			)
 			var dist := distance_to_floor(p, rooms)
-			if p.distance_to(hall) < 6.2 or p.distance_to(shop) < 8.4:
+			if (
+				p.distance_to(gallery) < 7.58
+				or p.distance_to(hall) < 6.2
+				or p.distance_to(shop) < 8.4
+			):
 				continue
 			var a := rng.randf() * TAU
 			var k := rng.randf_range(0.74, 1.32)

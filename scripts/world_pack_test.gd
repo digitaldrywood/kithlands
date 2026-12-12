@@ -57,6 +57,7 @@ func _initialize() -> void:
 		FileAccess.get_file_as_string("res://world_index.json")
 	)
 	var originals: Node = load("res://assets/region_origins.glb").instantiate()
+	var heritage: Node = load("res://assets/heritage_houses.glb").instantiate()
 	var halls: Node = load("res://assets/council_halls.glb").instantiate()
 	var delta: Node = load("res://assets/sunwash.glb").instantiate()
 	var touched := {}
@@ -72,7 +73,8 @@ func _initialize() -> void:
 			check_guardian("tollkeeper" if id == "frontier" else "lockjaw")
 		else:
 			inspect("res://homelands/" + id + "_hall.scn", halls, touched)
-	for kit in [originals, halls, delta]:
+			inspect("res://homelands/" + id + "_heritage.scn", heritage, touched)
+	for kit in [originals, halls, delta, heritage]:
 		for part in kit.get_children():
 			check(touched.has(part.name), "Unpacked model " + str(part.name))
 		kit.free()
