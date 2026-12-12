@@ -132,6 +132,7 @@ func _ready() -> void:
 	lore.bbcode_enabled = true
 	lore.meta_clicked.connect(notebook.follow.bind(self))
 	lore.meta_clicked.connect(HOUSE.follow_link.bind(self))
+	lore.meta_clicked.connect(Roster.follow_project.bind(self))
 	lore.meta_clicked.connect(FELLOW.follow_link.bind(self))
 	lore.meta_clicked.connect(Journal.direct_crew.bind(self))
 	lore.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
@@ -259,7 +260,7 @@ func _layout() -> void:
 
 func show_recruits() -> void:
 	show_page("roster")
-	_select("roster/" + picker.recommend(state))
+	_select("roster/" + state.get("visiting", picker.recommend(state)))
 
 
 func show_page(id: String) -> void:
@@ -799,6 +800,7 @@ func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:
 
 
 func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
+	Roster.project(state, lines)
 	lines.append(story.description)
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
 	if not state.get("contract_id", ""):

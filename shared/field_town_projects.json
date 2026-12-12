@@ -1,0 +1,86 @@
+{
+  "mastery": 8, "training": 3, "gold": 24, "quantity": 4,
+  "towns": {
+    "alden": {
+      "title":"The floating bakehouse", "need":"Lin wants a moving oven for the flood season. Even the smallest island must get warm bread.",
+      "finish":"From the bank, a line of chimney smoke now shows which island has breakfast.",
+      "tasks":[
+        {"role":"Tank","at":"gallery","clue":"The loaded ferry leans towards its oven. Spare stones sit on the same side.","options":["Shift the stones across","Lash them to the oven"],"correct":1,"result":"The deck sits level at last."},
+        {"role":"Healer","at":"3","clue":"The night watch sleeps past the first bell. A wet cloth leaves every loaf sodden.","options":["Wrap in river linen","Line a lidded basket"],"correct":2,"result":"Dry crusts keep until the watch wakes."},
+        {"role":"DPS","at":"hall","clue":"Ivo taps twice for the chain and once to cast off. The ferry is still chained.","options":["One tap, then two","Two taps, then one"],"correct":2,"result":"The ferry slides into the current."}
+      ]
+    },
+    "rook": {
+      "title":"Red Lung in winter","need":"Ash wants to heat the nursery with a vein of steam. A single rush would strip the young coals bare.",
+      "finish":"For the first time the small coals spend winter above ground. Each leaves a tiny orange print on the glass.",
+      "tasks":[
+        {"role":"DPS","at":"2","clue":"Each Crown vent breath ends in a long silence. The collar fits only while the stone contracts.","options":["Set it in the silence","Set it at full glow"],"correct":1,"result":"The lip grips the cooling collar."},
+        {"role":"Tank","at":"hall","clue":"The new flue needs a brace. One pier rings true. Its twin sheds grit at a touch.","options":["Use the gritty pier","Brace the ringing pier"],"correct":2,"result":"The flue holds through a tremor."},
+        {"role":"Healer","at":"gallery","clue":"Nursery coals sleep under dark ash and wake at an orange glow. It is their rest hour.","options":["Bank the ash","Rake it away"],"correct":1,"result":"A hundred embers settle into sleep."}
+      ]
+    },
+    "mira": {
+      "title":"A garden for the blind","need":"Lyra’s elders still know every flower by scent. They want a path they can follow without sight.",
+      "finish":"Three scents lead from the well to the garden. Children race their grandparents there with their eyes shut.",
+      "tasks":[
+        {"role":"Healer","at":"1","clue":"The elders walk after supper. Sunset petals release scent only as the day fades.","options":["Pick them at dawn","Keep them on the stem"],"correct":2,"result":"The west path smells of pears."},
+        {"role":"DPS","at":"gallery","clue":"Water strikes two bells. Only the low note can be heard over the evening chorus.","options":["Cut the high cord","Cut the low cord"],"correct":1,"result":"A deep note marks the turn."},
+        {"role":"Tank","at":"hall","clue":"Lyra follows the rail by hand. A row of knots must warn her before the step.","options":["Knot the approach","Knot the far landing"],"correct":1,"result":"Lyra finds every step unaided."}
+      ]
+    },
+    "brin": {
+      "title":"The quiet shift","need":"Tarn’s night crew eats cold. The supper lift wakes the whole dormitory on its way down.",
+      "finish":"No one hears the first midnight supper arrive. Tarn has to wake the cook to collect the bowls.",
+      "tasks":[
+        {"role":"Tank","at":"3","clue":"A loaded cart runs downhill. The old stop stands on the uphill side.","options":["Raise the old stop","Brace the lower rail"],"correct":2,"result":"The cart settles without a crash."},
+        {"role":"DPS","at":"gallery","clue":"A bright scrape crosses one proud rivet. The rest sit flush.","options":["File the bright head","Trim the entire chain"],"correct":1,"result":"The chain slips past in silence."},
+        {"role":"Healer","at":"hall","clue":"Tarn tests two bowl sleeves. Wool muffles the clatter. Tin carries it down the hall.","options":["Choose tin","Choose wool"],"correct":2,"result":"Even the spoons ride quietly."}
+      ]
+    },
+    "kest": {
+      "title":"A perch for the storm","need":"Sen’s fishing birds circle the cliffs in bad weather. Build them a sheltered place to land.",
+      "finish":"The first bird to land brings a silver fish. Sen leaves it for the next arrival.",
+      "tasks":[
+        {"role":"DPS","at":"hall","clue":"Sen needs a whistle below the roar of the wind. The long pipe sings lower.","options":["Cut a short pipe","Keep the long pipe"],"correct":2,"result":"A low call carries to the cliffs."},
+        {"role":"Healer","at":"gallery","clue":"Returning birds grip the perch with cold feet. The smooth rail is slick with mist.","options":["Wrap the rail in cord","Polish the rail"],"correct":1,"result":"Even the youngest bird holds fast."},
+        {"role":"Tank","at":"1","clue":"The cliff grass bends east. The windbreak must catch the gust before it reaches the nest.","options":["Build east of the nest","Build west of the nest"],"correct":2,"result":"The grass around the nest goes still."}
+      ]
+    },
+    "fenn": {
+      "title":"The school of bubbles","need":"Pip wants every young diver to hear a safe route home when moon silt darkens the water.",
+      "finish":"Through a cloud of purple silt the children come home in pairs, humming the three notes of the tide.",
+      "tasks":[
+        {"role":"Healer","at":"hall","clue":"The smallest divers cannot hear the thin chime. They can feel the bass through their palms.","options":["Teach a hand rhythm","Raise the pitch"],"correct":1,"result":"The children answer through the rail."},
+        {"role":"Tank","at":"3","clue":"The low buoy vanishes under a swell. Its tether is taut all the way down.","options":["Shorten the tether","Pay out another loop"],"correct":2,"result":"The buoy rides the swell."},
+        {"role":"DPS","at":"gallery","clue":"The blue bottle gives the home note. Shell grit plugs its narrow neck.","options":["Seal the neck","Clear the neck"],"correct":2,"result":"Bubbles strike the glass in time."}
+      ]
+    },
+    "vara": {
+      "title":"The names beneath the thaw","need":"Vey found a ledger in a melting wall. Save the winter names before their ink runs together.",
+      "finish":"Vey reads out the lost names. Half the square answers with a family name of its own.",
+      "tasks":[
+        {"role":"Tank","at":"gallery","clue":"The archive floor slopes towards the scrolls. A channel can turn the melt into the yard.","options":["Brace the channel open","Plug the channel"],"correct":1,"result":"The last puddle drains away."},
+        {"role":"Healer","at":"hall","clue":"Two pages cling together. A test corner tears when pulled but parts when gently warmed.","options":["Pull the seam","Warm the seam"],"correct":2,"result":"The two names survive intact."},
+        {"role":"DPS","at":"2","clue":"The noon beam bleaches the ink. Vey needs light reflected off the snow instead.","options":["Aim the mirror down","Focus it on the book"],"correct":1,"result":"Pale letters emerge in the soft light."}
+      ]
+    },
+    "oren": {
+      "title":"The wandering orchard","need":"Nel’s saplings have outgrown their island. Float a grove downriver without breaking its roots.",
+      "finish":"The new orchard takes root along both banks. In spring even the old raft puts out green shoots.",
+      "tasks":[
+        {"role":"Healer","at":"2","clue":"The willow’s smallest roots curl in open air. Damp moss keeps them supple.","options":["Bundle in dry reed","Pack in wet moss"],"correct":2,"result":"The fine roots uncurl."},
+        {"role":"DPS","at":"hall","clue":"Nel marked young branches with chalk. Only fallen wood may leave the grove.","options":["Split the fallen trunk","Cut the chalked boughs"],"correct":1,"result":"A sound keel costs no living branch."},
+        {"role":"Tank","at":"gallery","clue":"The saplings crowd one corner of the cradle. Water laps over its edge.","options":["Stack them higher","Spread the root balls"],"correct":2,"result":"The cradle finds its balance."}
+      ]
+    },
+    "sol": {
+      "title":"The supper signal","need":"Vos promises a hot meal to every returning boat. The shore lights must tell Ione how many pots to fill.",
+      "finish":"On the first foggy night, thirteen bowls go out and thirteen come back empty.",
+      "tasks":[
+        {"role":"DPS","at":"1","clue":"Gull gate signals one flash per pair of rowers. Four rowers pass below.","options":["Give two flashes","Give four flashes"],"correct":1,"result":"A pair of lights answers from shore."},
+        {"role":"Tank","at":"hall","clue":"Vos needs the bell held still while the lanterns burn. Only a cross brace stops the sway.","options":["Fit a hanging weight","Fit a cross brace"],"correct":2,"result":"The light stays steady on the water."},
+        {"role":"Healer","at":"gallery","clue":"A steady flame means supper is hot. The last wick is starved of oil.","options":["Refill the reservoir","Trim the wick again"],"correct":1,"result":"The hearth light shines all night."}
+      ]
+    }
+  }
+}

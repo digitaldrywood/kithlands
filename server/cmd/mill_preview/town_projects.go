@@ -1,0 +1,271 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// A town project is a permanent collaboration. Roles can contribute on
+// separate visits. A full crew assembles the result at the local workshop.
+type townProject struct {
+	Title, Need, Finish string
+	Tasks               []projectTask
+	prize               projectPrize
+}
+type projectPrize struct{ Mastery, Training, Gold, Quantity int }
+type projectTask struct {
+	At, Role, Clue, Result string
+	Options                []string
+	Correct                int
+}
+type workBearing struct {
+	Name      string `json:"name"`
+	Progress  string `json:"progress"`
+	Objective string `json:"objective"`
+	NextSite  string `json:"next_site"`
+}
+type projectView struct {
+	Route  *workBearing `json:"route,omitempty"`
+	Title  string       `json:"title"`
+	Need   string       `json:"need"`
+	Reward string       `json:"reward"`
+	Tasks  []workOrder  `json:"tasks,omitempty"`
+}
+type workOrder struct {
+	place   fieldSite
+	ID      string   `json:"id"`
+	Role    string   `json:"role"`
+	Site    string   `json:"site"`
+	Status  string   `json:"status,omitempty"`
+	Clue    string   `json:"clue,omitempty"`
+	Options []string `json:"options,omitempty"`
+	Ready   bool     `json:"ready,omitempty"`
+	Done    bool     `json:"done,omitempty"`
+}
+
+func (f *fieldSession) readTownProjects(dir string, defs []storyDef) error {
+	data, err := os.ReadFile(filepath.Join(dir, "field_town_projects.json"))
+	if err != nil {
+		return err
+	}
+	var book struct {
+		projectPrize
+		Towns map[string]*townProject
+	}
+	if err = json.Unmarshal(data, &book); err != nil {
+		return err
+	}
+	if len(book.Towns) != len(defs) || book.Mastery < 1 || book.Training < 1 || book.Gold < 1 || book.Quantity < 1 {
+		return fmt.Errorf("invalid town project book")
+	}
+	for i, d := range defs {
+		p := book.Towns[d.ID]
+		if p == nil || p.Title == "" || p.Need == "" || p.Finish == "" || len(p.Tasks) != 3 {
+			return fmt.Errorf("invalid town project for %s", d.ID)
+		}
+		roles, locations := map[string]bool{}, map[string]bool{}
+		for _, t := range p.Tasks {
+			if f.roleOrder(t.Role) < 0 || roles[t.Role] || t.Clue == "" || t.Result == "" ||
+				len(t.Options) != 2 || t.Options[0] == "" || t.Options[1] == "" ||
+				t.Options[0] == t.Options[1] || t.Correct < 1 || t.Correct > 2 {
+				return fmt.Errorf("invalid assignment in %s", d.ID)
+			}
+			switch t.At {
+			case "hall", "gallery", "1", "2", "3":
+			default:
+				return fmt.Errorf("invalid work site in %s", d.ID)
+			}
+			roles[t.Role] = true
+			locations[t.At] = true
+		}
+		if len(locations) != 3 || !locations["hall"] || !locations["gallery"] {
+			return fmt.Errorf("missing work site in %s", d.ID)
+		}
+		p.prize = book.projectPrize
+		defs[i].Project = p
+	}
+	return nil
+}
+
+func (d storyDef) projectSite(at string) string {
+	switch at {
+	case "hall":
+		return d.stepID(-2)
+	case "gallery":
+		return d.heritageID(3)
+	case "bench":
+		return "bench_" + d.ID
+	default:
+		return detourID(d.ID) + "_" + at
+	}
+}
+
+func (f *fieldSession) crewStatus(role string, site fieldSite, here bool) (string, bool) {
+	if role == "" {
+		if f.Progress.Size != 3 {
+			return "Bring all three roles", false
+		}
+		for i := range f.Progress.Size {
+			if f.Progress.HP[i] <= 0 {
+				return "Rest at the inn", false
+			}
+			if here && f.Members[i].dist(site.point) > 6 {
+				return "Regroup at the bench", false
+			}
+		}
+		return "", true
+	}
+	n := f.roleIndex(f.roleOrder(role))
+	if n < 0 {
+		return "Recruit a " + role, false
+	}
+	name := f.hero(f.Lineup[n]).Name
+	if f.Progress.HP[n] <= 0 {
+		return "Rest at the inn", false
+	}
+	if here && f.Members[n].dist(site.point) > 6 {
+		return "Regroup with " + name, false
+	}
+	return name, true
+}
+
+func (f *fieldSession) projectOrder(d storyDef, role, at string) workOrder {
+	site := f.place(d.projectSite(at))
+	w := workOrder{place: site, ID: d.ID + ":" + at, Role: role, Site: site.Name}
+	if role == "" {
+		w.Role = "Team"
+	}
+	if f.done("town:" + w.ID) {
+		w.Done = true
+		return w
+	}
+	here := f.near(site)
+	if f.inBattle() || f.Casting.Remaining > 0 {
+		w.Status = "Busy"
+		return w
+	}
+	w.Status, w.Ready = f.crewStatus(role, site, here)
+	return w
+}
+func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
+	p := d.Project
+	if p == nil {
+		return
+	}
+	v := &projectView{Title: p.Title, Need: p.Need}
+	frame.TownWork = v
+	if f.done("town:" + d.ID + ":bench") {
+		v.Need = p.Finish
+		return
+	}
+	prize := p.prize
+	v.Reward = fmt.Sprintf("Up to %d mastery each • Finish together for %s XP and either %d gold or %s ×%d.", prize.Mastery, d.Wayside.Trade, prize.Gold, f.material(d.Detour.Item).Name, prize.Quantity)
+	complete := true
+	for _, t := range p.Tasks {
+		w := f.projectOrder(d, t.Role, t.At)
+		complete = complete && w.Done
+		if w.Done {
+			w.Status = t.Result
+		} else if w.Ready && f.near(w.place) {
+			w.Clue = t.Clue
+			w.Options = t.Options
+		}
+		v.Tasks = append(v.Tasks, w)
+	}
+	if complete {
+		w := f.projectOrder(d, "", "bench")
+		if w.Ready && f.near(w.place) {
+			w.Clue = "Pool the work of your three specialists. Choose your payment."
+			w.Options = []string{fmt.Sprintf("%d gold", prize.Gold), fmt.Sprintf("%s ×%d", f.material(d.Detour.Item).Name, prize.Quantity)}
+		}
+		v.Tasks = []workOrder{w}
+	}
+	// Show the actual bearing, never a "use:" order. A follow command
+	// for the underlying site could start a different errand or puzzle.
+	for _, w := range v.Tasks {
+		travel := len(f.path) > 0 && f.path[len(f.path)-1].dist(w.place.point) < .1
+		arrived := len(f.path) == 0 && len(w.Options) > 0 && f.Marks["track:"+detourID(d.ID)] == 0
+		if f.pending == "" && w.Ready && (travel || arrived) {
+			v.Route = &workBearing{Name: p.Title, Progress: w.Role, Objective: w.Site, NextSite: w.place.ID}
+		}
+		if len(w.Options) > 0 {
+			frame.Nearby = append(frame.Nearby, fieldOption{ID: "@roster", Label: w.Role + " • Town project"})
+		}
+	}
+}
+
+// Route to a real interaction point without firing the site's normal action.
+// Opening a commission must never mutate a puzzle or take a detour step.
+func (f *fieldSession) projectAction(action string) bool {
+	key, verb, ok := strings.Cut(action, ":")
+	if !ok || key == "" || key != f.Visiting {
+		return false
+	}
+	d := f.story(key)
+	at, choice, ok := strings.Cut(verb, ":")
+	if !ok || d.Project == nil {
+		return false
+	}
+	var frame fieldFrame
+	f.projectFrame(d, &frame)
+	for _, w := range frame.TownWork.Tasks {
+		if w.ID != key+":"+at || !w.Ready || w.Done {
+			continue
+		}
+		site := f.place(d.projectSite(at))
+		if choice == "go" {
+			f.path = f.mesh.route(f.anchor(), site.point)
+			f.pending, f.engaging, f.interrupted = "", "", ""
+			f.Target = ""
+			f.Progress.Message = w.Site + " • Open Homelands on arrival to work together."
+			return true
+		}
+		if len(w.Options) != 2 || (choice != "1" && choice != "2") {
+			return false
+		}
+		n := int(choice[0] - '0')
+		if at == "bench" {
+			f.finishTownProject(d, n)
+		} else {
+			for _, t := range d.Project.Tasks {
+				if t.At != at {
+					continue
+				}
+				if t.Correct != n {
+					f.Progress.Message = "Try again • " + t.Clue
+					return false
+				}
+				id := f.Lineup[f.roleIndex(f.roleOrder(w.Role))]
+				before := f.Masteries[id].XP
+				f.gainMastery(id, d.Project.prize.Mastery)
+				f.Progress.Message = f.hero(id).Name + " • " + t.Result
+				if earned := f.Masteries[id].XP - before; earned > 0 {
+					f.Progress.Message += fmt.Sprintf(" • +%d mastery", earned)
+				}
+			}
+		}
+		f.questItem("done:town:"+w.ID, 1)
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
+		return true
+	}
+	return false
+}
+func (f *fieldSession) finishTownProject(d storyDef, choice int) {
+	prize := d.Project.prize
+	trade := d.Wayside.Trade
+	xp := f.practice(trade, prize.Training)
+	result := fmt.Sprintf("+%d %s XP", xp, trade)
+	gold := 0
+	if choice == 1 {
+		gold = prize.Gold
+		f.Gold += gold
+	} else {
+		f.give(d.Detour.Item, prize.Quantity)
+		result += fmt.Sprintf(" • %s ×%d", f.material(d.Detour.Item).Name, prize.Quantity)
+	}
+	f.receipt(d.Project.Title, 0, gold, result)
+	f.Progress.Message = d.Project.Finish
+}

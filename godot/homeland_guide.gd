@@ -49,3 +49,57 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if not book.state.get("can_swap", false):
 		lines.append("Gather at camp or an inn to travel.")
 	book._action("story:visit:" + e.id, "Visit homeland", book.state.get("can_swap", false))
+
+
+static func project(state: Dictionary, lines: PackedStringArray) -> void:
+	var work: Dictionary = state.get("town_work", {})
+	if not work:
+		return
+	var tasks: Array = work.get("tasks", [])
+	var badge := "Town project" if tasks else "Completed"
+	lines.append("[color=#f3ce87]%s   ·   %s[/color]" % [badge, work.title])
+	for task in tasks:
+		if task.get("options"):
+			lines.append("[color=#8de0b2]%s    %s[/color]" % [_worker(task), task.site])
+			lines.append(task.clue)
+			for i in task.options.size():
+				lines.append(_project_link(task.id, str(i + 1), task.options[i]))
+			if str(state.get("message", "")).begins_with("Try again"):
+				lines.append("[color=#f3ce87]Try the other approach.[/color]")
+	lines.append(work.need)
+	for task in tasks:
+		if task.get("done") or task.get("options"):
+			continue
+		var label: String = task.role + "   ·   " + task.site
+		if task.get("ready"):
+			lines.append(
+				_project_link(task.id, "go", "Go to " + task.site) + "    " + _worker(task)
+			)
+		else:
+			lines.append(label + "    " + task.status)
+	for task in tasks:
+		if task.get("done"):
+			lines.append("[color=#8de0b2]%s   ·   %s[/color]" % [task.role, task.status])
+	if work.reward:
+		lines.append("[color=#f3ce87]" + work.reward + "[/color]")
+	lines.append("")
+
+
+static func _worker(task: Dictionary) -> String:
+	return task.role + (" · " + task.status if task.get("status") else "")
+
+
+static func _project_link(id: String, step: String, label: String) -> String:
+	var link := "[url=story:work:%s:%s][color=#91dbef][u]%s[/u][/color][/url]" % [id, step, label]
+	return "[font_size=19]" + link + "[/font_size]"
+
+
+static func follow_project(meta: Variant, book) -> void:
+	var cmd := str(meta)
+	if not cmd.begins_with("story:work:"):
+		return
+	book.ordered.emit(cmd)
+	if cmd.ends_with(":go"):
+		book.handle_escape()
+	else:
+		book.lore.scroll_to_line(0)

@@ -80,10 +80,11 @@ func (f *fieldSession) returnFromVisit() bool {
 
 func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
+	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
 	frame.Story = storyCard{
 		ID: d.ID, Name: f.hero(d.ID).Homeland, Progress: "Visit",
-		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or follow the local errand in your journal.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
+		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or open the journal for your town project.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
 		Objective:   d.Workshop.Name,
 		Action:      "use:shop_" + d.ID, Label: "Visit merchant", Instructor: "use:" + d.stepID(-2), Lesson: f.lesson(d.ID).Name,
 	}

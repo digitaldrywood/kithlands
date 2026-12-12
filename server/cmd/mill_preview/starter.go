@@ -16,7 +16,8 @@ type councilHall struct {
 }
 
 type storyDef struct {
-	Wayside                   *wayside `json:"-"`
+	Project                   *townProject `json:"-"`
+	Wayside                   *wayside     `json:"-"`
 	Detour                    *detourPlan
 	Trials                    []trialDef
 	Fellow                    *fellowshipDef
@@ -40,6 +41,7 @@ type fieldStories struct {
 	Chapters     map[string]int            `json:"chapters,omitempty"`
 }
 type storyView struct {
+	TownWork *projectView           `json:"town_work,omitempty"`
 	Visiting string                 `json:"visiting,omitempty"`
 	Envoy    *fieldEnemy            `json:"envoy,omitempty"`
 	Trails   map[string]trailStatus `json:"trails,omitempty"`
@@ -122,6 +124,9 @@ func (f *fieldSession) initStories(dir string) error {
 	}
 	if len(stories) != len(book.Stories) {
 		return fmt.Errorf("wayside story count differs from origins")
+	}
+	if err = f.readTownProjects(dir, book.Stories); err != nil {
+		return err
 	}
 	var cards []trailCard
 	f.StoryEdition = 1
@@ -303,6 +308,9 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 }
 func (f *fieldSession) storyAction(action string) bool {
 	id := strings.TrimPrefix(action, "story:")
+	if task, ok := strings.CutPrefix(id, "work:"); ok {
+		return f.projectAction(task)
+	}
 	if next, ok := strings.CutPrefix(id, "visit:"); ok {
 		return f.travelHome(next)
 	}
