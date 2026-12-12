@@ -9,6 +9,7 @@ const BRASS := "dfa85a"
 const IRON := "312733"
 const COAL := "241d28"
 const EDGE := 4.38
+const BLOOM_OFFSET := -.36
 var fire: RefCounted
 
 
@@ -45,6 +46,8 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 				if region.distance_to_floor(world, rooms) >= .67:
 					_lantern(stem)
 	_wheel(scale)
+	if not small:
+		_coal_bed()
 	var paving := MeshInstance3D.new()
 	paving.name = "OrchardKiln"
 	paving.mesh = finish()
@@ -163,6 +166,42 @@ func _wheel(s: float) -> void:
 			quad(a, b - v * .091 * s, c, b + v * .094 * s, RIM)
 		if i % 2:
 			_grate(u, v, s)
+
+
+# The Last Bloom takes root in a pocket of clinker inside the iron wheel.
+# Keep even the raised rim below the foot markers. Both materials are part
+# of the existing kiln batches, including the scattered live coals.
+func _coal_bed() -> void:
+	var origin := Z * BLOOM_OFFSET
+	for i in 32:
+		var a := _ray(TAU * i / 32.)
+		var b := _ray(TAU * (i + 1) / 32.)
+		var base := origin + Y * .015
+		var left := base + a * .61
+		var right := base + b * .61
+		quad(base, left, right, base, "211822")
+		var u := base + a * .66 + Y * .041
+		var v := base + b * .66 + Y * .041
+		quad(left, u, v, right, IRON)
+		var x := u + a * .036
+		var y := v + b * .036
+		quad(u, x, y, v, BRASS if i % 4 == 0 else RIM)
+		quad(x, base + a * .76, base + b * .76, y, "49333a" if i % 4 else IRON)
+	# A golden-angle scatter avoids rows of identical clinker chips.
+	for i in 67:
+		var dir := _ray(i * 2.39996)
+		var middle := origin + dir * sqrt(i / 67.) * .55 + Y * .016
+		var side := dir.cross(Y) * rng.randf_range(.035, .081)
+		var end := dir * rng.randf_range(.042, .087)
+		var tip := middle + Y * rng.randf_range(.014, .041)
+		var tone: String = ["503436", "372733", "6c4134", "382732"][i % 4]
+		quad(middle - side, middle + end, tip, middle - side, tone)
+		quad(middle + side, middle - end, tip, middle + side, IRON)
+		quad(middle - end, middle - side, tip, middle - end, COAL)
+		if i % 6 == 1:
+			fire.quad(middle + end, middle + side, tip, middle + end, BRASS)
+		else:
+			quad(middle + end, middle + side, tip, middle + end, tone)
 
 
 func _grate(u: Vector3, v: Vector3, s: float) -> void:

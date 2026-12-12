@@ -658,7 +658,10 @@ func story_site(site: Dictionary) -> void:
 		_:
 			var evidence: String = site.story + "Trace" + site.id.get_slice("_", 2)
 			if library.has(evidence):
-				place(evidence, x, z - 0.66, 1, -.18)
+				var offset := -.66
+				if evidence == "rookTrace2":
+					offset = preload("res://caldera_plaza.gd").BLOOM_OFFSET
+				place(evidence, x, z + offset, 1, -.18)
 				if evidence in ["rookTrace4", "fennTrace9"]:
 					renewal = MeshInstance3D.new()
 					renewal.name = "RestoredSite"
