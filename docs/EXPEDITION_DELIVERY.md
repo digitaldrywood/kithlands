@@ -1,5 +1,19 @@
 # Play the December 12 expedition
 
+## December 12 · inspect a handoff
+
+[Practice camp](http://127.0.0.1:19751/) and [boss drill](http://127.0.0.1:19746/#drill) run the same release. Camp starts at level six. The Ninth Lock drill starts at party level ten. Their saves live in client/tmp/practice-GpzZljR5 and client/tmp/battle-hnTpF2b7. Your regular company is separate.
+
+1. In camp, press **T** and choose Mira. Compare Normal with Boss, set priorities and save. Press **Shift+T** to enable Auto across the party.
+2. Hover over Alden or tap his frame. [On handoff](proofs/expedition-party/README.md#inspect-before-switching) tells you what he’ll do if you switch now.
+3. In the separate drill select **Enter the fight**. Press **F3** or tap Mira. Watch Alden’s badge. Press **F1** to take him back. Changes made in camp do not transfer to this drill.
+
+[Browser launchers](../client/tmp/Kithlands-Browser-lp1gah0C) include Play for a normal level-one start, Practice for a persistent training party and Boss drill for a temporary battle. The three initial compressed engine and game files total 32,815,197 bytes. Region packs load separately.
+
+[Mac app](../client/tmp/expedition-19754/Kithlands.app) passed local ad hoc signature verification and an isolated level-one tour. It occupies 171 MiB. This build is for local use. [Android debug APK](../client/tmp/expedition-android-VpUjzERN/field.apk) is 88,336,890 bytes and passed v2 and v3 signature verification. [Installation guide](EXPEDITION_ANDROID.md). Physical tablet performance remains unverified.
+
+Also available in this release are the [spellbook](proofs/expedition-powers/README.md), [talent comparisons](proofs/expedition-talents/README.md), [regional seed rewards](proofs/expedition-crofts/README.md) and [Moonfen’s three trees](proofs/expedition-moonfen/README.md).
+
 ## December 12 · compare two profiles
 
 [Compare orders at camp](http://127.0.0.1:19737/) and [practice handoffs in a boss fight](http://127.0.0.1:19733/#drill). These are separate saves. The camp is newer and adds [two saved plan summaries](proofs/expedition-party/README.md#compare-saved-orders) plus [improved slope contact](proofs/expedition-motion/README.md). Open **T** and select Mira or Rook.

@@ -4,6 +4,16 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · verify control transfer and first harvests
+
+Build c4b0b255 on codex/old-mill-3d. [Packages and controls](EXPEDITION_DELIVERY.md). Local log directory client/tmp/paving-1797106647529. Browser profiles and saves were isolated from the campaign.
+
+- **Companions.** Verified the [handoff preview](proofs/expedition-party/README.md#inspect-before-switching) with mouse and touch. Ran `node client/e2e/expedition-party-battle.mjs 19752 --brief` and again with `--touch --brief`. Both drills reached Normal with the Ink moth alive after the Iron Steward fell. Reviewed healer.jpg and resumed.jpg in party-battle-N8xHJB and healer.jpg and normal.jpg in party-battle-OmEUMe. The first desktop fixture server was stopped after its assertions and events file completed.
+- **World.** Inspected [the Last Bloom](proofs/expedition-rupture/README.md#the-third-coal), [Moonfen](proofs/expedition-moonfen/README.md), [regional farms](proofs/expedition-crofts/README.md) and [Powers](proofs/expedition-powers/README.md). The initial full Go run exposed TestRecipeGuide assuming equal seed bonuses at all sites. The revised check verifies both the base resource and the expected regional seed. The full `make test` rerun passed, including 479.670 s in mill_preview.
+- **Gates.** `make validate-data` and `make balance-sim` passed. The balance simulation covers the original campaign. The real-time drills above exercise expedition combat. `cd client && npm test && npm run build` passed 880 tests and built with a chunk-size warning. The packaged Mac founder tour exited successfully in an isolated profile. Inspected lead-creation.png, lead-combat.png and lead-homeland.png. Android has signature checks only for this build.
+
+The [trade review](proofs/expedition-trade-review/README.md) landed after the c4b0b255 packages. It was tested in a separate desktop and portrait browser export.
+
 ## December 12 · first benchmark pass
 
 - [x] Record both starter scenes at 1280×720 on Metal and Chrome, including a fixed camera with the HUD toggled. The instrumented renderer uses a synthetic party snapshot for reproducible placement. Ignore its camp objective and use the live tour for story and combat acceptance.

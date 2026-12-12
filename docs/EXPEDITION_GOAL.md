@@ -525,11 +525,11 @@ Improve:
 - [x] [Target frames](proofs/expedition-targets/README.md)
 - [ ] Inventory
 - [x] Equipment inspection
-- [ ] Talent selection
+- [x] [Talent selection](proofs/expedition-talents/README.md)
 - [x] [Spellbook](proofs/expedition-powers/README.md)
 - [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] Crafting
-- [ ] Trading
+- [x] [Trading](proofs/expedition-trade-review/README.md)
 - [ ] Loot windows
 - [ ] Dialogue
 - [x] World map
