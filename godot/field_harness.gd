@@ -7,9 +7,12 @@ const ONE := Vector3.ONE
 const LIMIT := 192
 
 static var _library := {}
+static var _buff_hide: StandardMaterial3D
 var _paint: Material
 var _root: MeshInstance3D
 var _ordinary := {}
+var _lining: Array[MeshInstance3D] = []
+var _lighter := false
 var _sleeves: Array[MeshInstance3D] = []
 var _anchors: Array[Dictionary] = []
 var _left: MeshInstance3D
@@ -51,6 +54,7 @@ func attach(root: MeshInstance3D, paint: Material, hand: Node3D, charm: Node3D) 
 		var sleeve: MeshInstance3D = arm.get_node("Right" if side == "R" else "Left")
 		_sleeves.append(sleeve)
 		_mount(arm, "shoulders", flip * sleeve.scale)
+		_lining.append(wrist)
 		_mount(wrist, "hands", flip)
 		_mount(wrist, "wrists", flip)
 		_mount(wrist, "ring_1" if side == "L" else "ring_2", flip)
@@ -74,6 +78,7 @@ func _fit_boot(side: String) -> void:
 			break
 	if not skeleton:
 		return
+	_lining.append(skeleton.get_node("ArticulatedBoot" + side))
 	for prefix in ["Boot", "Sole"]:
 		var link := BoneAttachment3D.new()
 		link.name = "Dress" + prefix + side
@@ -115,7 +120,15 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 			pivot.mesh = null if items.has("cloak") else _ordinary[pivot]
 			pivot.visible = items.has("cloak") or armor in ["", "Plate", "Mail"]
 		else:
-			pivot.mesh = null if items.has("legs") and not robed else _ordinary[pivot]
+			# Stock armored thighs penetrate every coat, even the plate fauld.
+			if items.has("legs") and not robed:
+				pivot.mesh = null
+			elif armor:
+				var shapes := preload("res://field_costume.gd").shapes
+				pivot.mesh = shapes.PlateThigh if armor == "Plate" else shapes.TravelThigh
+			else:
+				pivot.mesh = _ordinary[pivot]
+	_line_cuffs(armor in ["Cloth", "Leather"])
 	_left.position = Vector3(-.024, -.323, .132)
 	_left.rotation = Vector3(.4, .0, -.2)
 	if role == "Tank":
@@ -161,3 +174,23 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 
 func animate(working: bool) -> void:
 	_left.visible = _left.mesh != null and not working
+
+
+# Keep animated fingers and ankle skinning intact. These surfaces use the same
+# color masks on the original rigs, without steel reflections on light outfits.
+func _line_cuffs(light: bool) -> void:
+	if _lighter == light:
+		return
+	_lighter = light
+	if not _buff_hide:
+		_buff_hide = StandardMaterial3D.new()
+		_buff_hide.vertex_color_use_as_albedo = true
+		_buff_hide.albedo_texture = preload("res://assets/hero_Handworked leather.png")
+		_buff_hide.albedo_color = Color("b57546")
+		_buff_hide.roughness = .73
+		_buff_hide.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for joint in _lining:
+		for i in joint.mesh.get_surface_count():
+			var m := joint.mesh.surface_get_material(i)
+			if m and m.resource_name == "steel":
+				joint.set_surface_override_material(i, _buff_hide if light else null)

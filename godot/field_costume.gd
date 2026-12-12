@@ -44,9 +44,30 @@ func dress(fabric: String, swimmer: bool) -> void:
 	for label in pieces:
 		var piece: MeshInstance3D = pieces[label]
 		piece.mesh = shapes.get(fabric + label)
-		if label == "Coat" and swimmer:
-			# Keep the swimming tail and fins free of the long robe.
-			var height: float = piece.get_parent().get_node("GloveR").position.y / 1.492
-			var ratio := .56 if fabric == "Cloth" else .87
-			piece.scale.y = height * ratio
-			piece.position.y = 1.51 * height * (1.0 - ratio)
+		if label == "Coat" and swimmer and active:
+			piece.mesh = _tail_cut(fabric, piece.mesh)
+
+
+# Only shorten the fabric below the sash. A whole-coat scale moves the
+# neckline, squeezes clasps and leaves the crest hovering above the chest.
+static func _tail_cut(fabric: String, source: Mesh) -> Mesh:
+	var key := fabric + "Tail"
+	if shapes.has(key):
+		return shapes[key]
+	var result := ArrayMesh.new()
+	var taper := .38 if fabric == "Cloth" else .68
+	for i in source.get_surface_count():
+		var surface := source.surface_get_arrays(i)
+		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+		for j in points.size():
+			if points[j].y < .97:
+				points[j].y = .97 + (points[j].y - .97) * taper
+				normals[j].y /= taper
+				normals[j] = normals[j].normalized()
+		surface[Mesh.ARRAY_VERTEX] = points
+		surface[Mesh.ARRAY_NORMAL] = normals
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+		result.surface_set_material(i, source.surface_get_material(i))
+	shapes[key] = result
+	return result

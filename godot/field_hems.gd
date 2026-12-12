@@ -1,0 +1,98 @@
+extends RefCounted
+## Skirts respond to the legs inside them. Leave the chest, belt and sleeve
+## meshes rigid and stretch only cloth below the hip along the lifted knee.
+const DRAPE := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D pattern : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform vec3 tint : source_color;
+uniform float gloss;
+uniform float metal;
+uniform bool linked;
+uniform float flexible;
+uniform float length_scale;
+uniform vec4 knee;
+uniform vec4 ankle;
+void vertex() {
+	float drop = max(0., .979 - VERTEX.y);
+	if(drop>0.0001) {
+		float side = smoothstep(-.099,.099,VERTEX.x);
+		float shin = smoothstep(.38,.81,drop);
+		vec4 delta = mix(knee, ankle, shin);
+		float dir = sign(VERTEX.z);
+		float push = max(0., dir*mix(delta.y,delta.w,side));
+		float middle = 1.0 - smoothstep(.0,.105,abs(VERTEX.x));
+		push = mix(push, max(push,max(dir*delta.y,dir*delta.w)), 0.72*middle);
+		float gain = smoothstep(.0, length_scale, drop)*flexible;
+		float edge = smoothstep(.003,.116,abs(VERTEX.z));
+		push = min(.38, push);
+		VERTEX.z += dir * push * gain * (.18+.82*edge);
+		VERTEX.x += mix(delta.x, delta.z, side)*gain*.78;
+		VERTEX.x += sign(VERTEX.x)*gain*push*.091;
+		VERTEX.y += min(.092,push*push*.67)*gain*edge;
+	}
+}
+void fragment() {
+	ALBEDO = COLOR.rgb * tint * texture(pattern,UV).rgb;
+	METALLIC = metal;
+	ROUGHNESS = gloss;
+	NORMAL_MAP = linked ? texture(relief,UV).rgb : vec3(.5,.5,1.);
+}
+"""
+static var shader: Shader
+var _surfaces: Array[ShaderMaterial] = []
+var _coat: MeshInstance3D
+var _right: Node3D
+var _left: Node3D
+var _shin_r: Node3D
+var _shin_l: Node3D
+var _flex := 1.
+
+
+func bind(body: Node3D, coat: MeshInstance3D, armor: String) -> void:
+	_surfaces.clear()
+	_coat = coat
+	if body.has_node("Tail") or not coat.mesh:
+		return
+	if not shader:
+		shader = Shader.new()
+		shader.code = DRAPE
+	_flex = {"Plate": .68, "Cloth": .71, "Mail": 1.08}.get(armor, 1.)
+	var reach: float = .412 if armor == "Cloth" else .325
+	_right = body.get_node("ThighR")
+	_left = body.get_node("ThighL")
+	_shin_r = _right.get_node("BootR")
+	_shin_l = _left.get_node("BootL")
+	for i in coat.mesh.get_surface_count():
+		var original := coat.get_active_material(i) as StandardMaterial3D
+		if not original:
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		mat.set_shader_parameter("pattern", original.albedo_texture)
+		mat.set_shader_parameter("linked", original.normal_enabled)
+		if original.normal_enabled:
+			mat.set_shader_parameter("relief", original.normal_texture)
+		mat.set_shader_parameter("metal", original.metallic)
+		mat.set_shader_parameter("gloss", original.roughness)
+		mat.set_shader_parameter("tint", original.albedo_color)
+		mat.set_shader_parameter("flexible", _flex)
+		mat.set_shader_parameter("length_scale", reach)
+		coat.set_surface_override_material(i, mat)
+		_surfaces.append(mat)
+
+
+func update() -> void:
+	if _surfaces.is_empty() or not _coat.is_visible_in_tree():
+		return
+	var inverse := _coat.global_transform.affine_inverse()
+	var l := inverse * _shin_l.global_transform
+	var r := inverse * _shin_r.global_transform
+	var knee := Vector4(l.origin.x + .112, l.origin.z - .013, r.origin.x - .112, r.origin.z - .013)
+	var a := l * Vector3(0, -.378, .041)
+	var b := r * Vector3(0, -.378, .041)
+	var ankle := Vector4(a.x + .112, a.z - .045, b.x - .112, b.z - .045)
+	for mat in _surfaces:
+		mat.set_shader_parameter("knee", knee)
+		mat.set_shader_parameter("ankle", ankle)

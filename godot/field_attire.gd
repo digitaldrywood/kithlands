@@ -11,12 +11,15 @@ const TINT := {
 	"artifact": "ffdc67"
 }
 const INLAY := {"Tank": "394651", "DPS": "594439", "Healer": "40514b"}
-const ENCHANT := """
+const ENCHANT := (
+	"""
 shader_type spatial;
 render_mode cull_disabled;
 varying vec3 surface;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
-""" + preload("res://field_drape.gd").FOLDS + """
+"""
+	+ preload("res://field_drape.gd").FOLDS
+	+ """
 void vertex(){
 	surface=VERTEX;
 	if(UV.x<0.0){
@@ -87,6 +90,7 @@ void fragment(){
 	EMISSION=COLOR.rgb*smoothstep(0.57,1.34,UV.x)*beat;
 }
 """
+)
 var casting := false
 var relics := preload("res://field_relics.gd").new()
 var _paint := ShaderMaterial.new()
@@ -106,6 +110,7 @@ var _grade := 0
 var _role := ""
 var _armor := ""
 var _bolt: Array = []
+var _hem := preload("res://field_hems.gd").new()
 
 
 func setup(rig: Node3D) -> void:
@@ -227,8 +232,18 @@ func _finish_materials(armor: String, chest: Dictionary) -> void:
 					finish.roughness = .67
 				"steel":
 					finish.albedo_color = Color("d4cfbf").lerp(cloth, .18 if chest else .05)
-					finish.roughness = .49
+					finish.roughness = .41 if armor == "Plate" else .53
+					finish.metallic = .61 if armor == "Plate" else .43
+				"ringmail":
+					finish.albedo_color = Color("e3e6e7").lerp(cloth, .17 if chest else .03)
+					finish.roughness = .61
+					finish.metallic = .48
 			part.set_surface_override_material(surface, finish)
+	_hem.bind(_body, _costume.pieces.Coat, armor)
+
+
+func _process(_dt: float) -> void:
+	_hem.update()
 
 
 func _begin() -> void:
