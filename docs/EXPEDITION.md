@@ -221,6 +221,8 @@ trains that trade. Active specialists can spot their resources earlier.
 
 ## Choose a class
 
+[Try a level-one skill](proofs/expedition-practice-q730d8wg/README.md) in the creator. Press the skill row below your classes. Compare Strike, Quickshot and Mend on Alden before choosing **Begin adventure**.
+
 Each origin belongs to one named hero. The class can change freely at camp
 or an inn. Class determines combat role, signature, stats and maximum armor.
 Alden starts in mail as a Mill Warden, leather as a Pine Hunter and cloth as a

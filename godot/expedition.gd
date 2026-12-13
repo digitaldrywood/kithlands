@@ -566,6 +566,7 @@ func receive(data: Dictionary) -> void:
 			hud.hide()
 			sky.hide()
 			curtain.refresh(data)
+		founding.reduced_motion = shelf.settings.values.motion > 0
 		founding.refresh(data)
 		if arrival and arrival.visible:
 			arrival.reveal()

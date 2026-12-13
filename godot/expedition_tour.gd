@@ -63,6 +63,71 @@ func key(code: Key) -> void:
 		await get_tree().process_frame
 
 
+# Use actual controls and let the actor advance on the normal render clock.
+func _lessons(creator) -> bool:
+	for i in creator.roster.size():
+		creator._choose(i)
+		if not await _await_snapshot(func(): return creator.actor != null, "practice-model"):
+			return false
+		var hero: Dictionary = creator.roster[i]
+		for j in hero.classes.size():
+			var path: Dictionary = hero.classes[j]
+			var label: String = hero.id + "-" + path.id
+			creator.classes[j].pressed.emit()
+			await pause(.12)
+			creator.practice.pressed.emit()
+			await pause(.31)
+			if (
+				not creator.actor.practicing
+				or creator.actor.healing != (path.role == "Healer")
+				or creator.actor.bones.career != path.title
+				or creator.actor.attire._armor != path.starter_armor
+				or game.booted
+			):
+				push_error("Wrong lesson or equipment for " + label)
+				return false
+			await shot("practice-" + label)
+			if not await _await_snapshot(func(): return not creator.actor.practicing, label):
+				return false
+		# Switch immediately after starting another lesson.
+		creator.practice.pressed.emit()
+		creator.classes[0].pressed.emit()
+		if creator.actor.practicing or creator.actor.attack > 0. or creator.actor.bones.support.mending():
+			push_error("Lesson survived a class change")
+			return false
+	creator._choose(0)
+	if not await _await_snapshot(func(): return creator.actor != null, "practice-return"):
+		return false
+	# The creator receives the setting on every server refresh. Change
+	# the in-memory preference only inside this disposable tour.
+	var settings = game.shelf.settings
+	var original: int = settings.values.motion
+	settings.values.motion = 1
+	if not await _await_snapshot(func(): return creator.reduced_motion, "practice-motion"):
+		return false
+	creator._zoom(2.4)
+	creator.practice.pressed.emit()
+	await pause(.25)
+	if creator.zoom != 1. or creator.framing != 0.:
+		push_error("Reduced motion added an automatic turn")
+		return false
+	if not await _await_snapshot(func(): return creator.zoom == 2.4, "practice-zoom"):
+		return false
+	settings.values.motion = 0
+	if not await _await_snapshot(func(): return not creator.reduced_motion, "practice-normal"):
+		return false
+	creator._zoom(1.)
+	creator._spin(1)
+	await pause(.5)
+	creator.practice.pressed.emit()
+	await pause(.32)
+	settings.values.motion = original
+	if absf(angle_difference(creator.actor.rotation.y, creator.turn)) > .01:
+		push_error("Overrode manual orientation")
+		return false
+	return true
+
+
 func run(parent: Node, file: String) -> void:
 	game = parent
 	prefix = file
@@ -78,6 +143,10 @@ func run(parent: Node, file: String) -> void:
 			return
 		assert(game.get_viewport().disable_3d, "World rendering behind the creator")
 		await shot("creation")
+		if OS.get_environment("FIELD_PRACTICE"):
+			var passed := await _lessons(game.founding)
+			await game.shutdown(0 if passed else 1)
+			return
 		if OS.get_environment("FIELD_HOMELANDS"):
 			var creator = game.founding
 			creator.homeland_button.pressed.emit()

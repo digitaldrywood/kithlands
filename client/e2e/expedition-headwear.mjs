@@ -69,8 +69,8 @@ try {
     if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
       issues.push(m.text());
   });
-  async function shot(name) {
-    await page.waitForTimeout(650);
+  async function shot(name, delay = 650) {
+    await page.waitForTimeout(delay);
     await page.screenshot({ path: join(dir, name + ".png") });
     console.log(name);
   }
@@ -85,7 +85,17 @@ try {
     console.log("Arrival", label, elapsed, "ms");
   };
   const homelands = process.argv.includes("--homelands");
-  const draft = homelands || process.argv.includes("--draft");
+  const practice = process.argv.includes("--practice");
+  const draft = practice || homelands || process.argv.includes("--draft");
+  const creations = [];
+  if (practice) {
+    page.on("request", (r) => {
+      if (r.method() !== "POST" || new URL(r.url()).pathname !== "/step")
+        return;
+      const action = r.postDataJSON()?.action;
+      if (action?.startsWith("create:")) creations.push(action);
+    });
+  }
   let chosen;
   const hero = async () => {
     const reply = await page.waitForResponse(
@@ -184,6 +194,12 @@ try {
     for (const [i, path] of paths.entries()) {
       await press(touch ? 150 + i * 270 : 1065, touch ? 790 : 192 + i * 95);
       await shot("class-" + path.id);
+      if (practice) {
+        await press(touch ? 225 : 1065, touch ? 896 : 465);
+        await shot("practice-" + path.id, 330);
+        await shot("recovered-" + path.id, 1250);
+        assert.deepEqual(creations, [], "Practice submitted a character");
+      }
     }
     if (homelands) {
       const roster = (await (await first).json()).roster;
@@ -215,8 +231,13 @@ try {
   const rejected = retryField
     ? page.waitForResponse((r) => r.url().endsWith(fieldPath))
     : null;
+  if (practice) assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
+  if (practice) {
+    assert.equal(creations.length, 1);
+    assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));
+  }
   if (rejected) {
     await (await rejected).finished();
     await shot("retry-field");

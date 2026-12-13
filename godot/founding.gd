@@ -1,8 +1,46 @@
 extends CanvasLayer
 ## First-run choices are staged locally. Only the final selection is sent.
 signal ordered(id: String)
+
+
+# Only the turntable runs in slow motion. A preview never submits a field
+# command, changes the time scale, or needs an enemy to aim at.
+class PreviewActor extends "res://field_actor.gd":
+	signal sampled
+	var practicing := false
+	var healing := false
+
+	func play_lesson(heal: bool) -> void:
+		if practicing:
+			return
+		healing = heal
+		practicing = true
+		gesture("mend" if heal else "attack")
+
+	func progress() -> float:
+		return bones.support.phase if healing else 1. - attack
+
+	func cancel_lesson() -> void:
+		if not practicing:
+			return
+		practicing = false
+		attack = 0.
+		bones.swing_clock = 0.
+		if healing:
+			bones.support = preload("res://field_support.gd").new()
+		if weave:
+			weave.clear()
+
+	func _process(dt: float) -> void:
+		if practicing:
+			dt *= .84 if healing else .51
+		super._process(dt)
+		if practicing:
+			practicing = bones.support.mending() or attack > 0.
+			sampled.emit()
+
+
 const HUD := preload("res://field_hud.gd")
-const ACTOR := preload("res://field_actor.gd")
 const STAGE := preload("res://hero_stage.gd")
 const FULL_VIEW := .91
 const GOLD := Color("f8cf88")
@@ -41,7 +79,12 @@ var preview := TextureRect.new()
 var arrival := Button.new()
 var crop := Control.new()
 var camera := Camera3D.new()
-var actor: Node3D
+var actor: PreviewActor
+var practice: Button
+var manual_angle := false
+var reduced_motion := false
+var framing := 0.
+var resume_zoom := 0.
 var portrait := false
 var roster: Array = []
 var index := -1
@@ -98,6 +141,8 @@ func _ready() -> void:
 		heroes.append(_button(_choose.bind(i)))
 	for i in 3:
 		classes.append(_button(_specialize.bind(i)))
+	practice = _button(_practice)
+	practice.draw.connect(_draw_play)
 	STAGE.setup(self, figures, camera)
 	studio_ambient = camera.environment.ambient_light_energy
 	panel.add_child(crop)
@@ -209,18 +254,24 @@ func _adjust(i: int, step: int) -> void:
 
 
 func _redress(distance: float) -> void:
+	if resume_zoom > 0.:
+		distance = resume_zoom
 	var previous := index
 	var old_turn := turn
+	var adjusted := manual_angle
 	index = -1
 	_choose(previous)
 	turn = old_turn
+	manual_angle = adjusted
 	if actor:
 		actor.rotation.y = turn
 	_zoom(distance)
 
 
 func _toggle_homeland() -> void:
+	_cancel_practice()
 	exploring = not exploring
+	practice.visible = not exploring
 	homeland_button.accessibility_name = "Show classes" if exploring else "Explore homeland"
 	back_to_classes.visible = exploring
 	begin.visible = not exploring
@@ -235,6 +286,7 @@ func _toggle_homeland() -> void:
 func _toggle_style() -> void:
 	if exploring:
 		_toggle_homeland()
+	_cancel_practice()
 	editing = not editing
 	homeland_button.visible = not editing
 	for b in heroes:
@@ -253,6 +305,7 @@ func _refresh_face() -> void:
 
 
 func _spin(direction: int) -> void:
+	manual_angle = true
 	turn += direction * PI / 4.0
 
 
@@ -266,6 +319,7 @@ func _camera_offset() -> Vector3:
 
 
 func _zoom(value: float) -> void:
+	resume_zoom = 0.
 	zoom = clampf(value, 1., 5.)
 	camera.size = maxf(
 		portrait_span, height / zoom * lerpf(FULL_VIEW, 1., smoothstep(1., 1.8, zoom))
@@ -304,8 +358,10 @@ func _rotate(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
 	if event is InputEventMouseMotion and drag:
+		manual_angle = true
 		turn += event.relative.x * 0.014
 	if event is InputEventScreenDrag:
+		manual_angle = true
 		turn += event.relative.x * 0.014
 
 
@@ -321,7 +377,29 @@ func _input(event: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if actor and visible:
-		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
+		if not actor.practicing and resume_zoom > 0.:
+			_zoom(resume_zoom)
+		var heading := turn
+		# Make room for the extended arms. Keep the pedestal planted while
+		# the upper edge opens up for the longbow and raised staves.
+		var frame := 0.
+		if actor.practicing and not actor.healing and not reduced_motion and zoom == 1.:
+			var phase := actor.progress()
+			frame = smoothstep(0., .19, phase) * (1. - smoothstep(.73, 1., phase))
+			if not manual_angle:
+				var side := 1.02 if actor.attire.relics.volley.active else .68
+				heading = lerpf(turn, side, frame)
+		if frame > 0. or framing > 0.:
+			framing = frame
+			var full := maxf(portrait_span, height * FULL_VIEW)
+			# Short heroes still carry a full-length weapon.
+			var extra := maxf(height * 1.17, 3.62) - full
+			camera.v_offset = .39 * extra * frame
+			var reach: bool = actor.bones.has_melee_pose() and not manual_angle
+			camera.h_offset = .088 * height * frame if reach else 0.
+			if zoom == 1.:
+				camera.size = full + extra * frame
+		actor.rotation.y = lerp_angle(actor.rotation.y, heading, 1 - exp(-16 * dt))
 		# The orthographic camera faces along -Z. Let a close portrait
 		# meet the viewer's eyes, then release the gaze for a profile.
 		var yaw := wrapf(-actor.rotation.y, -PI, PI)
@@ -363,6 +441,7 @@ func _choose(i: int) -> void:
 	if i >= roster.size() or i == index:
 		return
 	if index >= 0:
+		_cancel_practice()
 		drafts[index] = _snapshot()
 		drafts[index].name = nickname.text
 		var next: Dictionary = drafts.get(i, {"look": [0, 0, 0, 0, 0, 0], "hat": 0})
@@ -375,6 +454,7 @@ func _choose(i: int) -> void:
 	if actor:
 		actor.queue_free()
 		actor = null
+	manual_angle = false
 	turn = 0.55 if h.id == "fenn" else 0.19
 	nickname.placeholder_text = h.name
 	panorama = load("res://gallery/%s.webp" % h.id)
@@ -415,7 +495,8 @@ func _arrived(id: String, success: bool) -> void:
 	arrival.hide()
 	preview.show()
 	var h: Dictionary = roster[index]
-	actor = ACTOR.new()
+	actor = PreviewActor.new()
+	actor.sampled.connect(practice.queue_redraw)
 	figures.add_child(actor)
 	actor.spawn({"id": h.id, "hero_id": h.id, "appearance": _code(), "x": 0, "z": 0}, false)
 	actor.set_headwear(headwear[accessory].id)
@@ -435,16 +516,39 @@ func _arrived(id: String, success: bool) -> void:
 	_refresh_face()
 
 
+func _practice() -> void:
+	if not actor or exploring or begin.disabled or actor.practicing:
+		return
+	if zoom > 1.:
+		var previous := zoom
+		_zoom(1.)
+		resume_zoom = previous
+	actor.play_lesson(roster[index].classes[path].role == "Healer")
+	panel.queue_redraw()
+
+
+func _cancel_practice() -> void:
+	if actor:
+		actor.cancel_lesson()
+		if resume_zoom > 0.:
+			_zoom(resume_zoom)
+
+
 func _specialize(i: int) -> void:
 	var h: Dictionary = roster[index]
 	if i >= h.classes.size():
 		return
+	_cancel_practice()
 	path = i
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
 	if actor:
 		actor.attire.refresh([], c.role, c.title, c)
+	practice.disabled = not actor
+	practice.accessibility_name = "Preview " + c.lesson.name
+	practice.tooltip_text = "Preview " + c.lesson.name
 	tint = Color(ROLE[c.role])
+	practice.queue_redraw()
 	panel.queue_redraw()
 
 
@@ -536,6 +640,8 @@ func _layout() -> void:
 		var b := classes[i]
 		b.position = Vector2(20 + 270 * i, 747) if portrait else Vector2(896, 151 + 95 * i)
 		b.size = Vector2(260, 83) if portrait else Vector2(338, 83)
+	practice.position = Vector2(20, 869) if portrait else Vector2(896, 436)
+	practice.size = Vector2(411 if portrait else 338, 58)
 	begin.position = Vector2(472, 875) if portrait else Vector2(896, 583)
 	begin.size = Vector2(338, 66)
 	homeland_button.position = Vector2(edit_button.position.x, 634)
@@ -808,6 +914,21 @@ func _draw_world(h: Dictionary) -> void:
 	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
 
 
+func _draw_play() -> void:
+	var center := Vector2(23, 29)
+	var ink := DIM if practice.disabled else tint
+	practice.draw_arc(center, 13, 0., TAU, 32, Color(ink, .45), 1.5, true)
+	if actor and actor.practicing:
+		var end := TAU * actor.progress() - PI / 2.
+		practice.draw_arc(center, 13, -PI / 2., end, 32, ink, 2.5, true)
+		practice.draw_circle(center, 3., ink)
+	else:
+		var points := PackedVector2Array([
+			center + Vector2(-4, -6), center + Vector2(7, 0), center + Vector2(-4, 6)
+		])
+		practice.draw_colored_polygon(points, ink)
+
+
 func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
@@ -853,18 +974,14 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var guide := "%s   ·   %s" % [c.difficulty, c.playstyle]
 	_text(guide, x, 859 if portrait else 135, 411 if portrait else 338, 16, DIM)
 	var y := 888 if portrait else 458
-	var w := 411 if portrait else 338
+	var w := practice.size.x
 	var first: Dictionary = c.lesson
-	_text(
-		"Lv 1  %s   ›   Lv %d  %s" % [first.name, first.rank_level, first.rank_name],
-		x,
-		y,
-		w,
-		16,
-		GOLD,
-		true
-	)
-	_text(first.description, x, y + 24, w, 16, MILK)
+	var lesson := _plate(practice, false)
+	var label := "Lv 1  %s   ›   Lv %d  %s" % [first.name, first.rank_level, first.rank_name]
+	_text(label, x + 39, lesson.position.y + 23, w - 46, 16, GOLD, true)
+	var width := regular.get_string_size(first.description, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var size := 16 if width <= w - 46 else 15
+	_text(first.description, x + 39, lesson.position.y + 45, w - 46, size, MILK)
 	_text(
 		"Lv %d   ·   %d heroes   ·   %s" % [first.level, first.party, c.signature],
 		x,

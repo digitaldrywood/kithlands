@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Preview a class in motion
+
+[Try a level-one skill](proofs/expedition-practice-q730d8wg/README.md). Press the play symbol beside the starting skill on **Choose your hero**. Turn the model to keep a preferred angle. Only **Begin adventure** creates the character.
+
 ## December 13 · Helping companions get around a blast
 
 [Stormbreak replay](proofs/expedition-evasion-tpuJTD4k/README.md). With **Dodge blasts** enabled, mobile companions check for room on either side of a warning. In the Iron Steward drill, Alden reached melee range before impact while Rook stayed under player control. The player must still move Rook.
