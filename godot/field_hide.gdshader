@@ -11,6 +11,7 @@ uniform bool gel;
 uniform bool bell;
 uniform bool elite;
 uniform bool focused;
+uniform bool lootable;
 uniform vec3 marking : source_color;
 uniform float rough;
 uniform float metal;
@@ -31,7 +32,7 @@ void vertex(){
 		VERTEX.xy = wrist + hinge*(p.xy-wrist);
 		NORMAL.xy = hinge*NORMAL.xy;
 	}
-	if (bell && gel) {
+	if (bell && gel && !lootable) {
 		// A pair of travelling waves along the creeping edge. Fade out
 		// below the rigid pores, mandibles and plant attachments.
 		float phase = TIME * 4.3 + MODEL_MATRIX[3].x * .73;
@@ -119,6 +120,14 @@ void fragment(){
 		ALBEDO = mix(ALBEDO,dye, (.43+.48*raised)*smoothstep(.01,.15,value));
 		METALLIC = min(1.,METALLIC+.22*raised);
 		EMISSION += marking*raised*.081;
+	}
+	if (lootable) {
+		// The same finish follows each moving part. Keep the central
+		// pigment legible while the rim catches a slow amber pulse.
+		float pulse = .80 + .20 * sin(TIME * 3.0);
+		float edge = 1.0 - smoothstep(.04, .58, grazing);
+		vec3 gold = OUTPUT_IS_SRGB ? vec3(.65,.34,.075) : vec3(1.02,.40,.055);
+		EMISSION += gold * (.085 + .84 * edge) * pulse;
 	}
 	if(focused){
 		// Warm reflected light on grazing facets. At portrait distance

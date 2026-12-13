@@ -75,19 +75,22 @@ bonus intact.
 
 ### Loot a defeated enemy
 
-Look for a small leather pouch with gold sparks where the enemy fell.
-Click or tap it, or press **Y** to walk to the closest one. Pick a single
+Look for gold sparks on the fallen enemy. Click or tap the body, or
+press **Y** to approach the nearest loot. Pick a single
 row, choose **Loot all**, or close the panel to leave the rest for later.
-XP arrives when the enemy falls. Gold and items wait in the pouch,
-even if you save and leave.
+XP arrives when the enemy falls. If it respawns or you return after
+leaving, a leather pouch holds the remaining items and gold at the
+original spot. Saving and reloading preserves the roll.
 
 **Auto-loot** starts off. Turn it on in the loot window or **B → Satchel**.
-It collects nearby pouches and future drops, including ranged kills.
+It collects nearby loot and future drops, including ranged kills.
 Each adventure remembers the setting. **Bag first** and **Packs first**
-choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-loot-vDg2eOYN/README.md).
+choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-fallen-SX2uFAaF/README.md).
 
 To see how this works, open `server/cmd/mill_preview/field_loot.go`.
-Go rolls the item once and tracks what remains. Godot draws the pouch
+Go rolls the item once and tracks what remains. The enemy's `loot_id`
+points to that specific drop until pickup or respawn. Godot holds the
+landing pose in `godot/field_creature_motion.gd`, draws sparks or a pouch
 in `godot/loot_lights.gd` and sends your selection from `godot/loot_window.gd`.
 Try changing the gold spark color in the shader and rebuilding the game.
 

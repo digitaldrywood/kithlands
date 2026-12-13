@@ -1,5 +1,19 @@
 # Play the December 12 expedition
 
+## December 12 · Loot a fallen enemy
+
+[Play in the browser](http://127.0.0.1:20074/) or open the
+[Mac app](../client/tmp/expedition-20073/Kithlands.app).
+The browser uses fallen-SX2uFAaF.json on this Mac. The Mac app has a
+local ad hoc signature. The [browser launchers](../client/tmp/Kithlands-Browser-4nwDAS1C)
+can start their own local adventure.
+
+In the mill village, defeat the bat near the bridge. Tap the gold
+sparks on its body or press Y. Take the gold and close the window.
+The body keeps glowing until the last item is taken or a pouch replaces
+it. Auto-loot is optional in B or the loot window.
+[See the animation and pickup](proofs/expedition-fallen-SX2uFAaF/README.md).
+
 ## December 12 · Mill Warden and loot
 
 [Start in the browser](http://127.0.0.1:20067/) or open the

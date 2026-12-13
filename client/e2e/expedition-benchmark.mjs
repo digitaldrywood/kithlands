@@ -1,9 +1,12 @@
-// Start an isolated FIELD_PROFILE=1 web export before running this capture.
+// Use FIELD_PROFILE=1 or FIELD_DEATH=1 with scripts/expedition.command web.
+// For the death study set FIELD_DEATH=1 on this capture as well.
 import { chromium } from "@playwright/test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const death = process.env.FIELD_DEATH === "1";
+const tour = death ? "death_study" : "profile";
 const orbit = process.env.FIELD_ORBIT === "1";
 const exposures = process.env.FIELD_EXPOSURES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
@@ -20,10 +23,10 @@ const shell = await fetch(origin, {
 if (
   !shell.ok ||
   !(await shell.text()).includes(
-    '<meta name="kithlands-run" content="profile">',
+    `<meta name="kithlands-run" content="${tour}">`,
   )
 )
-  throw Error("Expected an isolated FIELD_PROFILE=1 export on port " + port);
+  throw Error("Expected an isolated " + tour + " export on port " + port);
 const root = fileURLToPath(new URL("../tmp/", import.meta.url));
 await mkdir(root, { recursive: true });
 const dir = await mkdtemp(join(root, "expedition-benchmark-"));
@@ -116,9 +119,13 @@ async function capture(dir) {
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
-      const match = line.match(
-        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
-      );
+      const match = death
+        ? line.match(
+            /PROFILE (bat|slime)(field|0|22|39|51|62|72|84|100) (\{.*\})/,
+          )
+        : line.match(
+            /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
+          );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
@@ -147,7 +154,7 @@ async function capture(dir) {
     );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
-      timeout: 120000,
+      timeout: death ? 300000 : 120000,
     });
     await Promise.all(shots.values());
     timing = await page.evaluate(() => ({
@@ -174,7 +181,8 @@ async function capture(dir) {
     }));
     if (
       !finish.text().includes("finished") ||
-      shots.size !== (garden ? 8 : (orbit ? 12 : 4) + (exposures ? 6 : 0))
+      shots.size !==
+        (death ? 18 : garden ? 8 : (orbit ? 12 : 4) + (exposures ? 6 : 0))
     )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -36,6 +37,34 @@ func TestLootFixture(t *testing.T) {
 	}
 }
 
+func checkLootLink(t *testing.T, f *fieldSession, enemy, want string) {
+	t.Helper()
+	raw, err := json.Marshal(f.frame(true).Enemies)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []struct {
+		ID   string  `json:"id"`
+		Drop *string `json:"loot_id"`
+	}
+	if err := json.Unmarshal(raw, &rows); err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.ID == enemy {
+			if want == "" {
+				if row.Drop != nil {
+					t.Fatalf("expected omitted loot_id for %s, got %q", enemy, *row.Drop)
+				}
+			} else if row.Drop == nil || *row.Drop != want {
+				t.Fatalf("wrong link for %s, want %q", enemy, want)
+			}
+			return
+		}
+	}
+	t.Fatal("enemy missing", enemy)
+}
+
 func TestLootLifecycle(t *testing.T) {
 	f := fresh(t)
 	bat := f.foe("mill_bat")
@@ -50,6 +79,7 @@ func TestLootLifecycle(t *testing.T) {
 		t.Fatal(p)
 	}
 	item := p.Items[0]
+	checkLootLink(t, f, bat.ID, p.ID)
 	act := func(choice string) { f.step(fieldCommand{Action: "loot:" + p.ID + ":" + choice}, f.last) }
 	act("all")
 	if f.Gold != start || len(f.Drops) != 1 {
@@ -77,7 +107,9 @@ func TestLootLifecycle(t *testing.T) {
 	if len(f.Drops) != 1 || f.Drops[0].Gold != 0 || f.Drops[0].Items[0].ID != item.ID {
 		t.Fatal("lost partial pile")
 	}
+	checkLootLink(t, f, bat.ID, p.ID)
 	act(item.ID)
+	checkLootLink(t, f, bat.ID, "")
 	act("all")
 	if f.Gold != start+p.Gold || len(f.Equipment) != n+1 || f.Equipment[n].ID != item.ID || len(f.Drops) != 0 {
 		t.Fatal("lost or duplicated gear")
@@ -175,19 +207,120 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 	bat.point = f.anchor()
 	f.hit(bat, 0, bat.HP, "link")
 	first := f.Drops[0]
-	bat.point = bat.point.add(point{50, 0})
-	bat.HP = bat.MaxHP
+	for i := range f.Foes {
+		if &f.Foes[i] == bat {
+			f.advanceFoe(i, bat.Respawn+1)
+			f.advanceFoe(i, 0.1) // Resume patrol at the spawn point.
+			break
+		}
+	}
+	if bat.HP <= 0 || bat.LootID != "" {
+		t.Fatal("respawn kept the old link")
+	}
+	bat.point = f.anchor().add(point{50, 0})
 	f.hit(bat, 0, bat.HP, "link")
 	if len(f.Drops) != 2 || f.Drops[1].ID == first.ID || len(f.nearbyLoot()) != 1 {
 		t.Fatal("piles moved, merged or leaked from another area")
 	}
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
-	if len(f.Drops) != 1 || f.Drops[0].ID == first.ID || f.Gold != first.Gold {
+	if len(f.Drops) != 1 || f.Drops[0].ID == first.ID || f.Gold != first.Gold || bat.LootID != f.Drops[0].ID {
 		t.Fatal("remote pile collected on toggle")
 	}
 	f.warp(bat.point)
 	f.step(fieldCommand{}, f.last)
-	if len(f.Drops) != 0 {
-		t.Fatal("returning did not sweep the remaining gold")
+	if len(f.Drops) != 0 || bat.LootID != "" {
+		t.Fatal("returning did not sweep the remaining gold and link")
 	}
+}
+
+func TestLootNoLink(t *testing.T) {
+	f := fresh(t)
+	if id := f.drop(lootPile{}); id != "" {
+		t.Fatal("empty pile got an ID", id)
+	}
+	f.AutoLoot = true
+	bat := f.foe("mill_bat")
+	f.hit(bat, tank, bat.HP, "link")
+	checkLootLink(t, f, bat.ID, "")
+	if len(f.Drops) != 0 || f.Gold == 0 {
+		t.Fatal("automatic collection left a pile or missed the payout")
+	}
+}
+
+func TestLootLegacyPile(t *testing.T) {
+	f := fresh(t)
+	bat := f.foe("mill_bat")
+	bat.point = f.anchor()
+	f.hit(bat, tank, bat.HP, "link")
+	bat.LootID = "" // Saves written before the link have no loot_id.
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkLootLink(t, g, bat.ID, "")
+	g.takeLoot(f.Drops[0].ID + ":all")
+	if len(g.Drops) != 0 || g.Gold != f.Gold+f.Drops[0].Gold {
+		t.Fatal("unlinked pile no longer collectible")
+	}
+}
+
+func TestLootContractLink(t *testing.T) {
+	f := contractParty(t, "alden")
+	f.contractAction("alden")
+	for i, stage := range f.contract("alden").Stages {
+		if stage.Elite == "" {
+			continue
+		}
+		f.Contract.Index = i
+		f.spawnWave()
+		for _, enemy := range f.contractEnemies() {
+			if enemy.HP <= 0 {
+				continue
+			}
+			name, at := enemy.Name, enemy.point
+			f.hit(enemy, tank, enemy.HP, "link")
+			if len(f.Drops) == 0 {
+				continue
+			}
+			p := f.Drops[0]
+			if p.Name != name || p.point != at {
+				t.Fatal("champion loot moved to the restored patrol")
+			}
+			if f.Contract != nil {
+				checkLootLink(t, f, enemy.ID, p.ID)
+				f.leaveContract(false)
+			}
+			checkLootLink(t, f, enemy.ID, "")
+			return
+		}
+	}
+	t.Fatal("no champion loot")
+}
+
+func TestLootContractBackupPickup(t *testing.T) {
+	f := contractParty(t, "alden")
+	id := f.story("alden").stepID(1)
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == id {
+			e.HP = 0
+			e.LootID = f.drop(lootPile{point: f.story("alden").Start, Gold: 2})
+			break
+		}
+	}
+	f.contractAction("alden")
+	if f.Contract == nil || f.Contract.Backup[0].LootID == "" {
+		t.Fatal("expected a pending patrol drop")
+	}
+	checkLootLink(t, f, id, "")
+	f.takeLoot(f.Contract.Backup[0].LootID + ":all")
+	if len(f.Drops) != 0 {
+		t.Fatal("patrol drop unavailable")
+	}
+	f.leaveContract(false)
+	checkLootLink(t, f, id, "")
 }

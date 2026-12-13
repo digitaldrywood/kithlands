@@ -282,6 +282,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		return
 	}
 	spec := f.rules.Foes[e.Kind]
+	e.LootID = ""
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
@@ -300,11 +301,16 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 				elite = false
 			}
 		}
+		// Completing the final stage can restore the original patrol in
+		// place. Never attach a champion's pile to its replacement.
+		p := lootPile{point: e.point, Name: e.Name}
 		f.contractKill(e)
 		if elite {
-			p := lootPile{point: e.point, Name: e.Name}
 			f.huntLoot(e, true, &p)
-			f.drop(p)
+			id := f.drop(p)
+			if f.Contract != nil {
+				e.LootID = id
+			}
 		}
 		return
 	}
@@ -350,7 +356,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	stage := f.frontierStage()
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
-	f.drop(p)
+	e.LootID = f.drop(p)
 	f.questKill(e)
 	f.dirty = true
 }
@@ -380,6 +386,7 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 }
 
 func (e *foeState) disengage() {
+	e.LootID = ""
 	e.Chasing = false
 	e.Returning = true
 	e.Threat = [3]float64{}

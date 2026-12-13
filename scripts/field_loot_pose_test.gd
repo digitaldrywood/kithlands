@@ -1,0 +1,87 @@
+extends SceneTree
+## Exercise real enemy rigs with a partial pile, a fresh respawn over an
+## older drop and the same kill without loot. No player save is involved.
+const Actor := preload("res://field_actor.gd")
+const Lights := preload("res://loot_lights.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		push_error(label)
+		failures += 1
+
+
+func _run() -> void:
+	for kind in Actor.HEIGHTS:
+		_trial(kind)
+	print("Loot rests, release, respawn and fallback • ", Actor.HEIGHTS.size(), " families • ", failures, " failures")
+	quit(1 if failures else 0)
+
+
+func _trial(kind: String) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	var info := {"id": "foe", "kind": kind, "x": 1., "z": 2., "hp": 3, "name": kind, "level": 1, "cast": ""}
+	actor.spawn(info, true)
+	actor.set_process(false)
+	var lights := Lights.new()
+	root.add_child(lights)
+	var pile := {"id": "first", "gold": 3, "items": [{"id": "ring"}], "x": 1., "z": 2.}
+	var packet := {"loot": [pile], "enemies": [info]}
+	var actors := {"foe": actor}
+	var ground := func(_p): return 0.
+	for revive in [false, true]:
+		actor.update(info, true, 1., null)
+		info.hp = 0
+		info.loot_id = pile.id
+		actor.update(info, false, 1., null)
+		actor._process(.15)
+		actor._process(.99)
+		var pose := actor.rig.transform
+		pile.gold = 0
+		actor.update(info, false, 1., null)
+		actor._process(2.)
+		lights.refresh(packet, ground, actors)
+		var marker: MeshInstance3D = lights._drops[pile.id]
+		_check(actor.visible and actor.down and not actor.ring.visible, kind + " should rest without target")
+		_check(is_equal_approx(actor._creature._fall, .70) and actor.rig.transform == pose, kind + " drift")
+		_check(marker.mesh == lights._glints and marker.mesh.get_surface_count() == 1, kind + " duplicate pouch")
+		var offset := marker.global_position - actor.shadow.global_position
+		_check(offset.is_equal_approx(Vector3.UP * actor.loot_lift), kind + " misplaced glints")
+		var torso: AABB = actor.body.global_transform * actor.body.get_aabb()
+		_check(marker.global_position.y + marker.scale.y * .5 >= torso.end.y, kind + " buried sparks")
+		_check(_gold(actor), kind + " missing glow")
+		info.erase("loot_id")
+		if not revive:
+			packet.loot = []
+			actor.update(info, false, 1., null)
+			lights.refresh(packet, ground, actors)
+			actor._process(.4)
+			_check(not actor.visible and lights._drops.is_empty(), kind + " stayed after pickup")
+			packet.loot = [pile]
+		info.hp = 3
+		actor.update(info, false, 1., null)
+		lights.refresh(packet, ground, actors)
+		_check(actor.visible and not _gold(actor) and actor._creature._fall == 0., kind + " stale glow")
+		_check(lights._drops[pile.id].mesh == lights._mesh, kind + " no pouch after respawn")
+		pile.id = "second"
+	info.hp = 0
+	actor.update(info, false, 1., null)
+	actor._process(1.3)
+	_check(not actor.visible, kind + " delayed auto-loot")
+	lights.free()
+	actor.free()
+
+
+func _gold(actor: Node3D) -> bool:
+	for node in actor.rig.find_children("*", "MeshInstance3D", true, false):
+		for i in node.get_surface_override_material_count():
+			var mat := node.get_surface_override_material(i) as ShaderMaterial
+			if mat and mat.get_shader_parameter("lootable"):
+				return true
+	return false

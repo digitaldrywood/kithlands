@@ -177,6 +177,7 @@ func (f *fieldSession) contractAction(id string) {
 			enemy := &f.Foes[j]
 			if enemy.ID == target {
 				c.Backup[i] = *enemy
+				enemy.LootID = ""
 				enemy.HP = 0
 				enemy.Chasing = false
 				enemy.endWindup()

@@ -246,7 +246,7 @@ func _loot_height(at: Vector3) -> float:
 
 
 func _refresh_loot(data: Dictionary) -> void:
-	drops.refresh(data, _loot_height)
+	drops.refresh(data, _loot_height, actors)
 	spoils.refresh(data)
 	if bag.visible or atlas.expanded or shelf.veil.visible or almanac.visible or trial.visible or council.visible:
 		approaching = ""
@@ -577,7 +577,6 @@ func receive(data: Dictionary) -> void:
 	var was_fighting: bool = state.get("combat", false)
 	state = data
 	region.refresh(data)
-	_refresh_loot(data)
 	frontier.refresh(data)
 	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
@@ -649,6 +648,7 @@ func receive(data: Dictionary) -> void:
 				actors[entity.id].badge.hide()
 			elif hostile and entity.cast.is_empty() and actors[entity.id].badge.is_visible_in_tree():
 				enemy_names.append(actors[entity.id].badge)
+	_refresh_loot(data)
 	for i in data.party.size():
 		actors[data.party[i].id].attire.refresh(
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]

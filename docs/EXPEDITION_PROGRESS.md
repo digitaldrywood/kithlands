@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Glowing fallen enemies
+
+[Before and after, ten rigs, live touch and restart](proofs/expedition-fallen-SX2uFAaF/README.md)
+after 9ed4719b. The server associates each manual drop with its fallen
+enemy. A creature settles on the grade, catches gold light and holds
+its pose until the last item is collected. Pouches still work with
+old saves and respawned enemies. Raised glints over large bodies after
+the first studio review. Mac and Chrome recorded 18 animation frames
+each. The Chrome party took gold, restarted and collected the same rare
+item. Native pickup and ad hoc signature verification passed.
+
 ## December 12 · Mill Warden shoulder caps and loot checks
 
 [Creator, four camera angles and live drops](proofs/expedition-metal-bn1hl8WZ/README.md)

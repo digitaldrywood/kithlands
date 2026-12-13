@@ -1,10 +1,23 @@
 extends Node3D
 ## A drop outlives its actor. Both surfaces are shared by all visible drops.
-var _drops: Dictionary[String, MeshInstance3D] = {}
+class Marker extends MeshInstance3D:
+	var lift := 0.
+
+
+var _drops: Dictionary[String, Marker] = {}
 var _mesh: ArrayMesh
+var _glints: ArrayMesh
 
 
-func refresh(data: Dictionary, ground: Callable) -> void:
+func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
+	var linked := {}
+	if data.get("loot"):
+		for enemy in data.enemies:
+			if not enemy.get("loot_id"):
+				continue
+			var actor = actors.get(enemy.id)
+			if actor and actor.visible and actor.down and actor.loot_id == enemy.loot_id:
+				linked[enemy.loot_id] = actor
 	var remaining := {}
 	for drop in data.get("loot", []):
 		var id := str(drop.id)
@@ -14,14 +27,27 @@ func refresh(data: Dictionary, ground: Callable) -> void:
 		if not _drops.has(id):
 			if not _mesh:
 				_mesh = _build_mesh()
-			var marker := MeshInstance3D.new()
+			var fresh := Marker.new()
+			fresh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(fresh)
+			_drops[id] = fresh
+		var marker := _drops[id]
+		if linked.has(id):
+			# Follow the contact under the resting chest, including rolled
+			# bodies on grades. The server still owns the pickup coordinates.
+			var actor = linked[id]
+			var breadth := clampf(actor.shadow.basis.x.length(), 1., 2.)
+			marker.mesh = _glints
+			marker.scale = Vector3.ONE * breadth
+			marker.lift = actor.loot_lift
+			marker.global_position = actor.shadow.global_position + Vector3.UP * marker.lift
+		else:
+			var at := Vector3(drop.x, 0., drop.z)
+			at.y = ground.call(at)
 			marker.mesh = _mesh
-			marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(marker)
-			_drops[id] = marker
-		var at := Vector3(drop.x, 0., drop.z)
-		at.y = ground.call(at)
-		_drops[id].position = at
+			marker.scale = Vector3.ONE
+			marker.lift = 0.
+			marker.position = at
 	for id in _drops.keys():
 		if not remaining.has(id):
 			_drops[id].hide()
@@ -34,12 +60,14 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
 	var chosen := ""
 	for id in _drops:
 		var marker := _drops[id]
-		var center := marker.global_position + Vector3.UP * .22
+		var span := marker.scale.x
+		var radius := .64 * span if marker.mesh == _glints else .32
+		var center := marker.global_position + Vector3.UP * .22 * span
 		if not marker.is_visible_in_tree() or not camera.is_position_in_frustum(center):
 			continue
-		var low := camera.unproject_position(center)
-		var high := camera.unproject_position(center + Vector3.UP * .85)
-		var width := low.distance_to(camera.unproject_position(center + camera.global_basis.x * .32))
+		var low := camera.unproject_position(center - Vector3.UP * marker.lift)
+		var high := camera.unproject_position(center + Vector3.UP * .85 * span)
+		var width := low.distance_to(camera.unproject_position(center + camera.global_basis.x * radius))
 		var gap := mouse.distance_to(Geometry2D.get_closest_point_to_segment(mouse, low, high))
 		if gap <= maxf(width, 38. if touch else 22.) and gap < best:
 			best = gap
@@ -97,8 +125,10 @@ func _build_mesh() -> ArrayMesh:
 	glow.shader = Shader.new()
 	glow.shader.code = GLOW
 	sprites.set_material(glow)
+	_glints = sprites.commit()
+	_glints.custom_aabb = AABB(Vector3(-.7, -.2, -.7), Vector3(1.4, 1.8, 1.4))
 	sprites.commit(mesh)
-	mesh.custom_aabb = AABB(Vector3(-.7, -.2, -.7), Vector3(1.4, 1.8, 1.4))
+	mesh.custom_aabb = _glints.custom_aabb
 	return mesh
 
 

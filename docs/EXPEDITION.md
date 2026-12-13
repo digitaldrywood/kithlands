@@ -72,10 +72,12 @@ and protect it from sale and salvage.
 
 ## After a fight
 
-Tap the pouch with rising gold sparks or press Y. The leader walks over
+Tap a fallen enemy with rising gold sparks or press Y. If you leave
+the area or the enemy respawns, look for a pouch. The leader walks over
 if needed. Pick rows separately or choose Loot all. Escape closes the
 panel. Walking away leaves unclaimed items in place. B opens the
 Satchel where you can change Auto-loot for this adventure.
+[See glowing enemies and leftover pouches](proofs/expedition-fallen-SX2uFAaF/README.md).
 [See manual pickup and the saved toggle](proofs/expedition-loot-vDg2eOYN/README.md).
 
 ## First journey

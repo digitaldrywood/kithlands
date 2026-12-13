@@ -92,12 +92,12 @@ const NOTES := [
 	[
 		"coffer",
 		"Collect your loot",
-		"Glowing pouches",
-		"Click a glowing pouch or press Y to approach the closest one.",
-		"Tap a glowing pouch to walk over and see what’s inside.",
+		"Gold sparks",
+		"Click a glowing enemy or pouch. Y approaches the nearest loot.",
+		"Tap a fallen enemy or pouch with gold sparks to inspect it.",
 		(
-			"Take gold or individual items, or choose Loot all. Close the window to"
-			+ " leave the rest on the ground. Auto-loot collects nearby pouches and"
+			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"
+			+ " returns. Auto-loot collects nearby loot and"
 			+ " future drops. Switch it off in the Satchel."
 		)
 	],

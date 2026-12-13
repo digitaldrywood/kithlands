@@ -1,6 +1,7 @@
 extends SceneTree
 ## STUDIO_OUT=/absolute/new/path godot --path godot --script "$PWD/art/creature_studies.gd"
 ## Set STUDIO_GRADE=0.18778 to simulate the steepest starter crossing.
+## STUDIO_LOOT=1 compares all ten held poses with their actual glints.
 const ACTOR := preload("res://field_actor.gd")
 const SIZE := {
 	"reef_mantis": [2.78, .59],
@@ -83,9 +84,26 @@ func run() -> void:
 		actor.phase = 1.03
 		actor.shadow.basis.z.y = grade
 		actor.ring.basis.z.y = grade
-		for pose in ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed", "release"]:
+		var poses := ["idle", "run", "hit", "field", "brace", "recoil", "fall", "landed", "release"]
+		if OS.get_environment("STUDIO_LOOT") == "1":
+			poses = ["idle", "fall", "loot"]
+		for pose in poses:
 			actor.motion = 1. if pose == "run" else 0.
-			var falling: bool = pose in ["fall", "landed", "release"]
+			var falling: bool = pose in ["fall", "landed", "release", "loot"]
+			if pose == "loot":
+				info.name = kind
+				actor.update(info, false, 1., null)
+				info.loot_id = "sample"
+				info.hp = 0
+				actor.update(info, false, 1., null)
+				actor._creature.fall(actor, 1.)
+				var lights := preload("res://loot_lights.gd").new()
+				actor.add_child(lights)
+				var data := {
+					"enemies": [{"id": "study", "loot_id": "sample"}],
+					"loot": [{"id": "sample", "gold": 1, "x": 0., "z": 0.}]
+				}
+				lights.refresh(data, func(_at): return 0., {"study": actor})
 			var frames := 12
 			if falling:
 				frames = 18 if kind in ["boss", "archivist"] else 14
@@ -127,7 +145,8 @@ func run() -> void:
 					"recoil": Vector3(-2, 1.7, 6),
 					"fall": Vector3(5, 1.6, 2),
 					"landed": Vector3(5, 1.6, 2),
-					"release": Vector3(5, 1.6, 2)
+					"release": Vector3(5, 1.6, 2),
+					"loot": Vector3(-2.8, 6., 3.6)
 				}[pose]
 			)
 			lens.look_at(point)
@@ -138,7 +157,7 @@ func run() -> void:
 			)
 			assert(status == OK)
 		actor.free()
-	if filter.is_empty():
+	if filter.is_empty() and OS.get_environment("STUDIO_LOOT") != "1":
 		await wildlife(out)
 	quit()
 

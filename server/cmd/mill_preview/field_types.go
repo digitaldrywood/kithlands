@@ -165,6 +165,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	LootID  string  `json:"loot_id,omitempty"`
 	Variant string  `json:"variant,omitempty"`
 	Model   string  `json:"model,omitempty"`
 	AOEX    float64 `json:"aoe_x"`

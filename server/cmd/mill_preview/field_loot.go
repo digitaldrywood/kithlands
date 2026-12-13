@@ -42,14 +42,15 @@ func (f *fieldSession) nearbyLoot() []lootView {
 	return out
 }
 
-func (f *fieldSession) drop(p lootPile) {
+// Only a persistent, nonempty pile can keep its fallen actor on screen.
+func (f *fieldSession) drop(p lootPile) string {
 	if p.Gold == 0 && len(p.Items) == 0 {
-		return
+		return ""
 	}
 	f.dirty = true
 	if f.AutoLoot {
 		f.collect(&p, "all")
-		return
+		return ""
 	}
 	f.LootSerial++
 	p.ID = fmt.Sprintf("drop-%d", f.LootSerial)
@@ -57,6 +58,7 @@ func (f *fieldSession) drop(p lootPile) {
 		p.Items = []fieldItem{}
 	}
 	f.Drops = append(f.Drops, p)
+	return p.ID
 }
 
 func (f *fieldSession) collect(p *lootPile, what string) {
@@ -79,6 +81,22 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 		f.dirty = true
 	}
 	p.Items = keep
+	if p.ID != "" && p.Gold == 0 && len(p.Items) == 0 {
+		// Contracts temporarily replace patrols. A pickup must not let a
+		// restored patrol point at a pile that has already been emptied.
+		clearLootLink(f.Foes, p.ID)
+		if f.Contract != nil {
+			clearLootLink(f.Contract.Backup[:], p.ID)
+		}
+	}
+}
+
+func clearLootLink(foes []foeState, id string) {
+	for i := range foes {
+		if foes[i].LootID == id {
+			foes[i].LootID = ""
+		}
+	}
 }
 
 func (f *fieldSession) takeLoot(request string) {

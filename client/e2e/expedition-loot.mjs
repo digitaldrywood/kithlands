@@ -163,11 +163,33 @@ try {
     const killed = await frame((f) => f.loot?.length > 0, 45000);
     assert(killed.xp > start.xp);
     assert.equal(killed.gold, start.gold);
+    const pile = killed.loot[0];
+    const linked = (f) => f.enemies.find((e) => e.id === "mill_bat")?.loot_id;
+    assert.equal(linked(killed), pile.id);
+    const returning = process.argv.includes("--return");
+    // Let the bat reach its resting pose before tapping its near wing.
+    await page.waitForTimeout(650);
     await shot("live-drop");
-    await page.keyboard.press("y");
+    if (returning) await page.touchscreen.tap(728, 367);
+    else await page.keyboard.press("y");
     await frame((f) => f.loot.some((p) => p.near));
     await shot("live-panel");
+    if (returning) {
+      const partial = await choose(205, 101, (f) => f.gold > start.gold);
+      assert.equal(linked(partial), pile.id);
+      assert.equal(partial.loot[0].gold, 0);
+      await page.keyboard.press("Escape");
+      await shot("live-partial");
+      const resumed = await restart();
+      assert.equal(resumed.gold, partial.gold);
+      assert.equal(resumed.loot[0].id, pile.id);
+      assert.deepEqual(resumed.loot[0].items, pile.items);
+      await shot("live-pouch");
+      await page.keyboard.press("y");
+      await shot("live-returned");
+    }
     const picked = await choose(310, 352, (f) => !f.loot.length);
+    assert.equal(linked(picked), undefined);
     assert.equal(picked.gold, start.gold + killed.loot[0].gold);
     assert(
       picked.inventory.some((item) => item.id === killed.loot[0].items[0].id),

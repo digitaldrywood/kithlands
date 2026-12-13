@@ -24,6 +24,17 @@ out="$PWD/client/tmp/expedition-$FIELD_PORT"
 mkdir -p "$out/game" "$out/web"
 save="${FIELD_SAVE:-$HOME/Library/Application Support/Kithlands/$slot.json}"
 legacy="$HOME/Library/Application Support/Kithlands/old-mill.json"
+tour=profile
+if [[ "${FIELD_DEATH:-}" == 1 ]]; then
+  if [[ "$mode" == app ]]; then echo "Use mac or web for the death study." >&2; exit 2; fi
+  FIELD_PROFILE=1
+  tour=death_study
+  if [[ "$mode" == mac && -z "${PROFILE_OUT:-}" ]]; then
+    PROFILE_OUT="$(mktemp -d "$PWD/client/tmp/field-death-XXXXXXXX")/death"
+    export PROFILE_OUT
+    echo "Death study capture prefix: $PROFILE_OUT"
+  fi
+fi
 if [[ -n "${FIELD_PROFILE:-}" && -n "${FIELD_PROOF:-}" ]]; then
   echo "Run the timing profile separately from the visual proof tour." >&2
   exit 2
@@ -48,7 +59,7 @@ sed -i '' 's@res://mill.tscn@res://expedition.tscn@;s/Kithlands • The Old Mill
 if [[ "$mode" != app ]]; then (cd server && go build -o "$out/field" ./cmd/mill_preview); fi
 python3 scripts/expedition_mesh.py "$out/game"
 if [[ -n "${FIELD_PROFILE:-}" ]]; then
-  cp scripts/field_profile.gd "$out/game/"
+  cp "scripts/field_$tour.gd" "$out/game/field_profile.gd"
   sed -i '' '/func _ready() -> void:/a\
 	add_child(preload("res://field_profile.gd").new())
 ' "$out/game/expedition.gd"
@@ -101,7 +112,7 @@ if [[ "$mode" != mac ]]; then
   fi
   cp scripts/expedition.html "$out/game/expedition.html"
   if [[ -n "${FIELD_PROFILE:-}" ]]; then
-    sed -i '' 's@<head>@<head><meta name="kithlands-run" content="profile">@' "$out/game/expedition.html"
+    sed -i '' 's@<head>@<head><meta name="kithlands-run" content="'"$tour"'">@' "$out/game/expedition.html"
   fi
   cp godot/type/OFL.txt "$out/web/Cinzel-OFL.txt"
   cp godot/icons/compass.svg "$out/web/compass.svg"

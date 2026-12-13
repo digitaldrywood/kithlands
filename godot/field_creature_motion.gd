@@ -487,7 +487,13 @@ func fall(actor: Node3D, dt: float) -> bool:
 	if _fall == 0.:
 		_start = rig.transform
 		_footprint = FOOTPRINT.new(actor)
-	_fall = minf(1., _fall + dt / (1.12 if actor.kind in ["boss", "archivist"] else .86))
+	# Stay on the last grounded pose until the server clears this drop.
+	# No repeated joint evaluation or material swaps while resting.
+	var holding: bool = actor.loot_id != ""
+	if holding and _fall >= .70:
+		return false
+	var duration := 1.12 if actor.kind in ["boss", "archivist"] else .86
+	_fall = minf(.70 if holding else 1., _fall + dt / duration)
 	var impact := smoothstep(.06, .57, _fall)
 	var settle := smoothstep(.70, 1., _fall)
 	# The landing pose is still once the dissolve begins.
@@ -632,6 +638,12 @@ func fall(actor: Node3D, dt: float) -> bool:
 		)
 	)
 	_footprint.follow(actor, _fall, impact, _airborne)
+	if holding and _fall >= .70:
+		# Lift the sparks clear of tall carapaces without marking the
+		# bounding box of the entire rig (wings, tails or accessories).
+		var torso: AABB = body.global_transform * body.get_aabb()
+		actor.loot_lift = maxf(0., torso.end.y - actor.shadow.global_position.y - .37 * size.y)
+		preload("res://field_hide.gd").mark(rig, true, true)
 	if settle > 0.:
 		_fade(actor, settle)
 	return _fall >= 1.

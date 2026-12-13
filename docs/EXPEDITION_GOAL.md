@@ -236,7 +236,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Dodging
 - [x] Taking damage
 - [x] Healing
-- [ ] Death
+- [ ] Death · [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
 - [x] Revival
 - [x] Gathering
 - [x] Mining
@@ -308,6 +308,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization
 - [x] Equipment tooltips
+- [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
 - [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md)
 - [x] Inventory sorting and filtering
 

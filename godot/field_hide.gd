@@ -28,6 +28,7 @@ const GRAIN := preload("res://surfaces/hide.png")
 const SPECKLE := preload("res://surfaces/moraine.png")
 static var cache := {}
 static var focused := {}
+static var spoils := {}
 static var variants := {}
 
 
@@ -43,7 +44,8 @@ static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> 
 
 # Selection belongs to one opponent. Never mutate a finish shared by its
 # neighbours, or add another render pass over every articulated part.
-static func mark(rig: Node3D, selected: bool) -> void:
+static func mark(rig: Node3D, selected: bool, loot := false) -> void:
+	var finishes := spoils if loot else focused
 	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		for i in part.get_surface_override_material_count():
 			var skin := part.get_surface_override_material(i) as ShaderMaterial
@@ -54,12 +56,12 @@ static func mark(rig: Node3D, selected: bool) -> void:
 			if not selected:
 				part.set_surface_override_material(i, skin.get_meta("plain_hide"))
 				continue
-			if not focused.has(skin):
+			if not finishes.has(skin):
 				var lit := skin.duplicate() as ShaderMaterial
 				lit.set_meta("plain_hide", skin)
-				lit.set_shader_parameter("focused", true)
-				focused[skin] = lit
-			part.set_surface_override_material(i, focused[skin])
+				lit.set_shader_parameter("lootable" if loot else "focused", true)
+				finishes[skin] = lit
+			part.set_surface_override_material(i, finishes[skin])
 
 
 # The Blender library stores offsets in the target bone's rest frame. Mount

@@ -9,8 +9,8 @@ src="$PWD/client/tmp/expedition-$port"
 for path in field web/index.html web/index.wasm web/index.pck web/index.js web/kingfisher.webp; do
   test -s "$src/$path" || { echo "Missing $src/$path" >&2; exit 1; }
 done
-if grep -Fq '<meta name="kithlands-run" content="profile">' "$src/web/index.html"; then
-  echo "Cannot distribute a timing profile. Rebuild without FIELD_PROFILE." >&2
+if grep -Fq '<meta name="kithlands-run" content=' "$src/web/index.html"; then
+  echo "Cannot distribute a QA tour. Rebuild without FIELD_PROFILE or FIELD_DEATH." >&2
   exit 1
 fi
 pkg=$(mktemp -d "$PWD/client/tmp/Kithlands-Browser-XXXXXXXX")

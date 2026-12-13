@@ -37,6 +37,8 @@ var attack := 0.0
 var recoil := 0.0
 var phase := 0.0
 var down := false
+var loot_id := ""
+var loot_lift := 0.
 var motion := 0.0
 var badge := Label3D.new()
 var ring := MeshInstance3D.new()
@@ -256,6 +258,13 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 	goal = _position(info)
 	var was_down := down
 	down = info.hp <= 0
+	if hostile:
+		var next: String = info.get("loot_id", "") if down else ""
+		if loot_id != next and loot_id != "":
+			HIDE_KIT.mark(rig, false)
+		loot_id = next
+		if not down:
+			loot_lift = 0.
 	if not visible or goal.distance_to(position) > 4.8 or (was_down and hostile and not down):
 		position = goal
 		_stride.reset(goal)
@@ -267,7 +276,10 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 			_marked = false
 		if not was_down:
 			_falling = _observed and visible and dist < 23
-		visible = _falling and dist < 23
+		# A distant or reloaded drop uses a pouch. Never replay a stale
+		# collapse when the camera returns after leaving the area.
+		_falling = _falling and dist < 23
+		visible = _falling
 		badge.hide()
 		ring.hide()
 		if warning:
