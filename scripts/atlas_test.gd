@@ -52,7 +52,24 @@ func _check_companions() -> void:
 	check(map.allies.is_empty(), "Party overlay disabled")
 
 
+func _check_trail() -> void:
+	const Labels := preload("res://homeland_labels.gd")
+	var tiles := [
+		{"story": "shore", "name": "Jetty", "x": 12., "z": 6.},
+		{"story": "shore", "name": "Jetty", "x": 9., "z": 6.},
+		{"story": "shore", "name": "Jetty", "x": 6., "z": 6., "trail_label": true},
+	]
+	var stop := Labels.approach(tiles, 2)
+	check(stop.get("id") == "@trail" and stop.get("x") == 12., "Trail stops short of gathering site")
+	tiles[0].name = "Bridge"
+	check(Labels.approach(tiles, 2).is_empty(), "Do not cross a trail boundary")
+	tiles[0].name = "Jetty"
+	tiles[0].story = "grove"
+	check(Labels.approach(tiles, 2).is_empty(), "Do not cross a homeland boundary")
+
+
 func _initialize() -> void:
+	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)
 	for round_map in [true, false]:
@@ -108,5 +125,5 @@ func _initialize() -> void:
 	atlas.options.free()
 	atlas.free()
 	if failures == 0:
-		print("Atlas clipping, journal priorities, contract and hidden markers passed")
+		print("Atlas trails, clipping, journal priorities, contract and hidden markers passed")
 	quit(int(failures > 0))

@@ -320,6 +320,9 @@ func _gui_input(event: InputEvent) -> void:
 			elif selected.get("id", "") == "@coach":
 				coaches.opened = true
 				queue_redraw()
+			elif selected.get("id") == "@trail":
+				destination.emit(world_point(selected))
+				toggle()
 			elif not selected.is_empty():
 				waypoint = world_point(selected)
 				interact.emit(selected.id)

@@ -345,7 +345,7 @@ Each region must feel like a distinct civilization with its own:
 Develop substantial, explorable regions containing:
 
 - [ ] Villages and settlements
-- [x] Roads and trails
+- [x] Roads and trails · [18 map shortcuts and nine level-one journeys](proofs/expedition-trails-ff7XRNb4/README.md).
 - [ ] Rivers and lakes · [Mill current and spray](proofs/expedition-foam-5SV2cHV4/README.md) reviewed on Mac and Chrome. Wider shoreline and lake review remains open.
 - [ ] Mountains and valleys
 - [ ] Caves
@@ -358,7 +358,7 @@ Develop substantial, explorable regions containing:
 - [x] Environmental puzzles
 - [x] [Rare encounters](proofs/expedition-homeland-hunts/README.md) · nine opt-in quarry trails
 - [x] Regional bosses
-- [ ] Interesting landmarks · [Ice reader and bell founder](proofs/expedition-frost-Gex7W2kC/README.md) reviewed alongside all nine homeland caches in Mac and Chrome. Complete approach routes remain open.
+- [ ] Interesting landmarks · [Ice reader and bell founder](proofs/expedition-frost-Gex7W2kC/README.md) reviewed alongside all nine homeland caches in Mac and Chrome. [Nine browser trips to the chests and nine server journeys through crafting](proofs/expedition-trails-ff7XRNb4/README.md) verified. Unaided discovery still needs player feedback.
 
 Use handcrafted world composition combined with controlled procedural
 variation.
@@ -541,7 +541,7 @@ Improve:
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.
 - [x] World map
-- [ ] Tooltips · [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. Other surfaces still need review.
+- [ ] Tooltips · [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. [Skill hover after map travel](proofs/expedition-trails-ff7XRNb4/hover.webp) checked in Chrome. Other surfaces still need review.
 - [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)
 - [x] Loading screens
 

@@ -1,0 +1,49 @@
+=== RUN   TestFounderHollowJourney
+=== RUN   TestFounderHollowJourney/alden
+    hollow_journey_test.go:76: Pilots’ Graveyard approach {-279 -50} after 20.2s
+    hollow_journey_test.go:83: chest 28.3s • Found pattern · Pilot’s storm cape • Herbed trout supplies · +1 XP per craft • +18 gold • Stonecut edge of the Heron
+    hollow_journey_test.go:98: bench 55.4s • Herbed trout · +3 armor • +1 Cooking XP from Lockmaster’s log chest
+=== RUN   TestFounderHollowJourney/rook
+    hollow_journey_test.go:76: Caldera Orchard approach {-389 -41} after 23.2s
+    hollow_journey_test.go:83: chest 34.9s • Found pattern · Caldera signet • Bracken mail supplies · +1 XP per craft • +18 gold • Starfall branch of the Kingfisher
+    hollow_journey_test.go:98: bench 62.1s • Crafted Bracken mail of the Fox • +1 Blacksmithing XP from Kiln watcher’s coffer
+=== RUN   TestFounderHollowJourney/mira
+    hollow_journey_test.go:76: Orchard of Glass approach {-533 41} after 15.4s
+    hollow_journey_test.go:83: chest 26.2s • Found pattern · Briar veil • Potions supplies · +1 XP per craft • +18 gold • Linden crook of the Heron
+    hollow_journey_test.go:98: bench 40.8s • Distill 3 potions • +1 Alchemy XP from Seed keeper’s reliquary
+=== RUN   TestFounderHollowJourney/brin
+    hollow_journey_test.go:76: Fathom Quarry approach {-626 -47} after 21.2s
+    hollow_journey_test.go:83: chest 26.6s • Found pattern · Fathom treads • Split wedge supplies · +1 XP per craft • +18 gold • Craghammer of the Kingfisher
+    hollow_journey_test.go:98: bench 55.6s • Made Split wedge ×1 • +1 Blacksmithing XP from Survey crew’s strongbox
+=== RUN   TestFounderHollowJourney/kest
+    hollow_journey_test.go:76: Sisters’ Eyrie approach {-683 42} after 31.0s
+    hollow_journey_test.go:83: chest 42.7s • Found pattern · Tailwind grips • River hide supplies · +1 XP per craft • +18 gold • Frost leather of the Minnow
+    hollow_journey_test.go:98: bench 63.6s • Made River hide ×1 • +1 Leatherworking XP from High courier’s trunk
+=== RUN   TestFounderHollowJourney/fenn
+    hollow_journey_test.go:76: The Pearling Shelf approach {-827 50} after 16.1s
+    hollow_journey_test.go:83: chest 28.7s • Found pattern · Pearl diver’s band • Reed oil supplies · +1 XP per craft • +18 gold • Tideflask of the Minnow
+    hollow_journey_test.go:98: bench 53.2s • Made Reed oil ×1 • +1 Alchemy XP from Lost diver’s sea chest
+=== RUN   TestFounderHollowJourney/vara
+    hollow_journey_test.go:76: The Blue Chasm approach {-875 -55} after 24.4s
+    hollow_journey_test.go:83: chest 35.2s • Found pattern · Ice reader’s chain • Flax linen supplies · +1 XP per craft • +18 gold • Frost leather of the Oak
+    hollow_journey_test.go:98: bench 53.4s • Made Flax linen ×1 • +1 Tailoring XP from Ice reader’s case
+=== RUN   TestFounderHollowJourney/oren
+    hollow_journey_test.go:76: Cathedral of Roots approach {-1006 40} after 5.6s
+    hollow_journey_test.go:83: chest 17.3s • Found pattern · Oldgrowth clasp • Leaf compost supplies · +1 XP per craft • +18 gold • Briarhook of the Kingfisher
+    hollow_journey_test.go:98: bench 32.7s • Made Leaf compost ×1 • +1 Farming XP from Sap keeper’s casket
+=== RUN   TestFounderHollowJourney/sol
+    hollow_journey_test.go:76: The Broken Tideway approach {-1117 65} after 17.7s
+    hollow_journey_test.go:83: chest 28.5s • Found pattern · Tide bell ring • Mint broth supplies · +1 XP per craft • +18 gold • Nightfall of the Kingfisher
+    hollow_journey_test.go:98: bench 45.7s • Mint broth · restore party • +1 Cooking XP from Bell founder’s offerings
+--- PASS: TestFounderHollowJourney (3.25s)
+    --- PASS: TestFounderHollowJourney/alden (0.38s)
+    --- PASS: TestFounderHollowJourney/rook (0.41s)
+    --- PASS: TestFounderHollowJourney/mira (0.30s)
+    --- PASS: TestFounderHollowJourney/brin (0.36s)
+    --- PASS: TestFounderHollowJourney/kest (0.41s)
+    --- PASS: TestFounderHollowJourney/fenn (0.35s)
+    --- PASS: TestFounderHollowJourney/vara (0.37s)
+    --- PASS: TestFounderHollowJourney/oren (0.26s)
+    --- PASS: TestFounderHollowJourney/sol (0.32s)
+PASS
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	3.401s

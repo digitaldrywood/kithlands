@@ -1,0 +1,27 @@
+trail -279 -50
+loot Found pattern · Pilot’s storm cape • Herbed trout supplies · +1 XP per craft • +18 gold • Stonecut edge of the Heron
+PASS alden
+trail -626 -47
+loot Found pattern · Fathom treads • Split wedge supplies · +1 XP per craft • +18 gold • Craghammer of the Oak
+PASS brin
+trail -827 50
+loot Found pattern · Pearl diver’s band • Reed oil supplies · +1 XP per craft • +18 gold • Tideflask of the Heron
+PASS fenn
+trail -683 42
+loot Found pattern · Tailwind grips • River hide supplies · +1 XP per craft • +18 gold • Frost leather of the Oak
+PASS kest
+trail -533 41
+loot Found pattern · Briar veil • Potions supplies · +1 XP per craft • +18 gold • Linden crook of the Oak
+PASS mira
+trail -1006 40
+loot Found pattern · Oldgrowth clasp • Leaf compost supplies · +1 XP per craft • +18 gold • Briarhook of the Oak
+PASS oren
+trail -389 -41
+loot Found pattern · Caldera signet • Bracken mail supplies · +1 XP per craft • +18 gold • Starfall branch of the Fox
+PASS rook
+trail -1117 65
+loot Found pattern · Tide bell ring • Mint broth supplies · +1 XP per craft • +18 gold • Nightfall of the Minnow
+PASS sol
+trail -875 -55
+loot Found pattern · Ice reader’s chain • Flax linen supplies · +1 XP per craft • +18 gold • Frost leather of the Oak
+PASS vara

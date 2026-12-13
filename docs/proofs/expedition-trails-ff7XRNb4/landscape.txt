@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+
+alden Pilots’ Graveyard (-279.0, -50.0) [P: (743.0, 127.2105), S: (156.0, 34.0)]
+alden Hearthbank (-315.0, -48.0) [P: (160.0, 135.8421), S: (123.0, 34.0)]
+rook Caldera Orchard (-389.0, -41.0) [P: (745.0, 166.0526), S: (154.0, 34.0)]
+rook Sulfur Flume (-424.0, -49.0) [P: (160.0, 131.5263), S: (128.0, 34.0)]
+mira Orchard of Glass (-533.0, 41.0) [P: (160.0, 519.9474), S: (155.0, 34.0)]
+mira Moonwell Walk (-484.0, 48.0) [P: (753.0, 550.1579), S: (146.0, 34.0)]
+brin Fathom Quarry (-626.0, -47.0) [P: (160.0, 140.1579), S: (146.0, 34.0)]
+brin Assay Stair (-597.0, -60.0) [P: (783.0, 84.05261), S: (116.0, 34.0)]
+kest Sisters’ Eyrie (-683.0, 42.0) [P: (772.0, 524.2632), S: (127.0, 34.0)]
+kest Falcon Perch (-728.0, 58.0) [P: (160.0, 593.3158), S: (129.0, 34.0)]
+fenn The Pearling Shelf (-827.0, 50.0) [P: (160.0, 558.7895), S: (164.0, 34.0)]
+fenn The Nautilus (-783.0, 46.0) [P: (771.0, 541.5263), S: (128.0, 34.0)]
+vara The Blue Chasm (-875.0, -55.0) [P: (748.0, 105.6316), S: (151.0, 34.0)]
+vara Star Steps (-914.0, -43.0) [P: (160.0, 157.421), S: (110.0, 34.0)]
+oren Cathedral of Roots (-1006.0, 40.0) [P: (160.0, 515.6316), S: (168.0, 34.0)]
+oren Fallen Bough (-976.0, 59.0) [P: (769.0, 597.6316), S: (130.0, 34.0)]
+sol The Broken Tideway (-1117.0, 65.0) [P: (160.0, 623.5264), S: (179.0, 34.0)]
+sol Saltwind Stair (-1081.0, 44.0) [P: (763.0, 532.8948), S: (136.0, 34.0)]
+Checked 18 trail buttons

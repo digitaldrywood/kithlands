@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Walk to a side trail
+
+[Choose either named trail](proofs/expedition-trails-ff7XRNb4/README.md) on the homeland map. Both buttons leave the final discovery to the player. All nine default founders reached a cache and crafted at their workshop in server tests. All nine made the trip to the chest in Chrome, including a touch-only run for Alden and a second map selection after combat for Kest and Vara. Moving the cursor over a skill still opens its details. Closing the map over a skill leaves the reward visible.
+
 ## December 13 · Ice reader and bell founder
 
 [Compare two revised landmarks and all nine cache approaches](proofs/expedition-frost-Gex7W2kC/README.md). Vara’s cliffs now display a broken dial and suspended name tablets. Sol’s surviving arch carries a cast bell above the tideline. The Mac and Chrome review mode now visits every cache without relocating resource nodes. See the proof for the intermittent shutdown warning and reversal timing.

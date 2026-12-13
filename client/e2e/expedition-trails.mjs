@@ -1,0 +1,179 @@
+// Run with FIELD_PORT and optional --touch. Exercise a map walk and a
+// separate trip to the hidden chest, with no position overrides.
+import { chromium } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { mkdtempSync, readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
+
+const port = Number(process.argv[2]);
+assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const build = join(root, "client/tmp", "expedition-" + port);
+
+const touch = process.argv.includes("--touch");
+const hero = touch ? "alden" : (process.argv[3] ?? "sol");
+const roster = JSON.parse(readFileSync(join(root, "shared/field_roster.json")));
+const skill = roster.find((h) => h.id === hero)?.trait;
+assert(skill, "Supply a founder ID");
+const dir = mkdtempSync(join(root, "client/tmp", hero + "-trail-"));
+console.log(dir);
+const server = spawn(
+  join(build, "field"),
+  [
+    "-port",
+    "0",
+    "-report-port",
+    "-field",
+    "-create",
+    "-shared",
+    join(root, "shared"),
+    "-web",
+    join(build, "web"),
+  ],
+  { stdio: ["ignore", "pipe", "inherit"] },
+);
+let context;
+try {
+  const lines = createInterface({ input: server.stdout });
+  const bound = Number((await lines[Symbol.asyncIterator]().next()).value);
+  assert(bound > 0);
+  const base = "http://127.0.0.1:" + bound;
+  const command = async (action) =>
+    (
+      await fetch(base + "/step?slot=1", {
+        method: "POST",
+        body: JSON.stringify({ action, init: true }),
+      })
+    ).json();
+  const first = await command("create:" + hero + ":" + skill);
+  assert.equal(first.story.id, hero);
+  await command("guide:seen");
+  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+    headless: true,
+    hasTouch: touch,
+    viewport: touch
+      ? { width: 720, height: 1280 }
+      : { width: 1280, height: 720 },
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
+  });
+  const page = context.pages()[0];
+  const errors = [];
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
+      errors.push(m.text().slice(0, 240));
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  const frame = async (predicate) => {
+    const r = await page.waitForResponse(
+      async (r) =>
+        r.ok() && r.url().includes("/step?") && predicate(await r.json()),
+      { timeout: 65000 },
+    );
+    return r.json();
+  };
+  const press = ([x, y]) =>
+    touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+  const shot = async (name) => {
+    await page.waitForTimeout(440);
+    await page.screenshot({ path: join(dir, name + ".png") });
+  };
+  const chart = async (name) => {
+    if (touch) await press([586, 61]);
+    else await page.keyboard.press("m");
+    await shot(name);
+  };
+  const box = "relic_" + hero;
+  const { origins, areas, sites } = first.world;
+  const home = origins.find((s) => s.id === hero);
+  const gate = areas.findIndex((a) => a.story === hero && a.trail_label);
+  const approach = areas[gate - 2];
+  const chest = sites.find((s) => s.id === box);
+  // Pin the test to a 1280x720 chart and check the real movement request.
+  // The final click lands beside the chest, outside direct interaction range of the trail.
+  const unit = 656 / home.d;
+  const label = touch
+    ? [609, 288]
+    : [approach.x < home.x ? 205 : 850, 360 + (approach.z - home.z) * unit];
+  const end = touch
+    ? [486, 238]
+    : hero === "sol"
+      ? [654, 645]
+      : [
+          530 + (chest.x - home.x) * unit,
+          360 + (chest.z - home.z + 1.4) * unit,
+        ];
+  const branch = "byway_" + hero;
+  const node = "upland_" + hero;
+  await page.goto(base + "/");
+  await page.locator("#arrival").waitFor({ state: "detached", timeout: 90000 });
+  const start = await frame(
+    (f) => f.party?.length === 1 && f.available.includes(box),
+  );
+  await page.waitForTimeout(900);
+  await chart("map");
+  const [request] = await Promise.all([
+    page.waitForRequest(
+      (r) => r.url().includes("/step?") && r.postData() && r.postDataJSON().go,
+      { timeout: 5000 },
+    ),
+    press(label),
+  ]);
+  const cmd = request.postDataJSON();
+  console.log("trail", cmd.x, cmd.z);
+  assert(!cmd.action);
+  assert.deepEqual([cmd.x, cmd.z], [approach.x, approach.z]);
+  const dist = (f) => Math.hypot(f.party[0].x - cmd.x, f.party[0].z - cmd.z);
+  await frame((f) => f.path?.length > 0);
+  await chart("route");
+  if (touch) await press([665, 142]);
+  else await page.keyboard.press("m");
+  let arrived = await frame(
+    (f) => f.combat || (dist(f) < 0.4 && !f.path?.length),
+  );
+  if (arrived.combat) {
+    await shot("combat");
+    await frame((f) => !f.combat);
+    await chart("resume");
+    await press(label);
+    arrived = await frame((f) => dist(f) < 0.4 && !f.path?.length);
+  }
+  assert.equal(arrived.gold, start.gold);
+  for (const id of [box, branch, node])
+    assert(arrived.available.includes(id), id);
+  await shot("trail");
+  await chart("explore");
+  await press(end);
+  const near = await frame((f) => f.nearby?.[0]?.id === box);
+  assert.equal(near.gold, start.gold);
+  await shot("chest");
+  if (touch) await press([560, 1016]);
+  else await page.keyboard.press("e");
+  const receipt = await frame(
+    (f) => f.gold === start.gold + 18 && !f.available.includes(box),
+  );
+  console.log("loot", receipt.message);
+  await shot("reward");
+  if (hero === "sol") {
+    // The last map destination was directly above Recall on the hotbar.
+    // A real movement inside that button should now reveal the skill.
+    await page.mouse.move(660, 650, { steps: 3 });
+    await shot("hover");
+    await page.mouse.move(855, 445);
+    await shot("leave");
+  }
+  await chart("after");
+  assert.deepEqual(errors, []);
+  console.log("PASS", hero);
+} catch (err) {
+  console.error("Trail check failed", err);
+  throw err;
+} finally {
+  server.kill();
+  await closeProofBrowser(context, dir);
+}

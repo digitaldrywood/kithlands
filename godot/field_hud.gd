@@ -179,7 +179,7 @@ func _ready() -> void:
 		var b := Button.new()
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
-		b.mouse_entered.connect(_hover_skill.bind(i))
+		b.gui_input.connect(_hover_skill.bind(i))
 		b.button_down.connect(_hold.bind(i))
 		b.mouse_exited.connect(_leave_skill.bind(i))
 	for i in 3:
@@ -275,9 +275,12 @@ func _move_stick(event: InputEvent) -> void:
 	_redraw()
 
 
-func _hover_skill(i: int) -> void:
-	# A simulated mouse-enter precedes a tablet tap. Only a hold inspects.
-	if not touch:
+func _hover_skill(event: InputEvent, i: int) -> void:
+	# Closing a map or bag can uncover a button beneath a stationary
+	# cursor. Keep the reward receipt visible until the player moves.
+	if touch or hovered == i or not event is InputEventMouseMotion:
+		return
+	if event.relative != Vector2.ZERO:
 		_preview(i)
 
 

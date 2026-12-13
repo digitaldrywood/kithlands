@@ -14,8 +14,14 @@ supply reward. Instructors move with the watch.
 
 ## Hidden routes
 
-Each homeland has a side trail with a renewable gathering spot and a
-single-use cache. Watch for local clues along the path. The cache supplies
+Press **M** or tap the minimap and choose one of the two teal trail names.
+The gold line takes you to the approach. If a fight stops the walk, select
+the trail again after combat. Continue exploring on foot or select another
+stretch of road. Watch for local clues, then press **E** or tap **Open**
+beside the chest. Gathering still depends on your professions.
+
+[See all nine routes from the starting villages](proofs/expedition-trails-ff7XRNb4/README.md).
+Each homeland has a renewable gathering spot and a single-use cache. The cache supplies
 ingredients for a level-one recipe at a local workshop. Learning the recipe
 bonus awards one extra trade XP each time you make it. Open Crafting to see
 the chest name and the bonus on that recipe, then use the travel button to
