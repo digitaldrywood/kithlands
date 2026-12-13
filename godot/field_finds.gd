@@ -2,13 +2,46 @@ extends RefCounted
 ## Session-local arrival order. Retain only IDs still in this company's inventory.
 ## A new scene (including a save-slot switch) starts with an empty history.
 var recent := PackedStringArray()
+var latest_lesson := ""
+var new_lesson := false
+
+
+# Opening a second homeland cache should point at that recipe, even if
+# a previous lesson appears earlier in the workshop catalogue.
+func _lessons(before: Dictionary, after: Dictionary) -> void:
+	new_lesson = false
+	if not before.get("recipes") or not after.get("recipes") or is_same(before.recipes, after.recipes):
+		return
+	for recipe in after.recipes:
+		if recipe.has("lesson_source") and not before.recipes.any(
+			func(old): return old.id == recipe.id and old.has("lesson_source")
+		):
+			latest_lesson = recipe.id
+			new_lesson = true
+			return
+
+
+func lessons_first(recipes: Array) -> Array:
+	var lessons := []
+	var rest := []
+	for recipe in recipes:
+		if not recipe.has("lesson_source"):
+			rest.append(recipe)
+		elif recipe.id == latest_lesson:
+			lessons.push_front(recipe)
+		else:
+			lessons.append(recipe)
+	return recipes if lessons.is_empty() else lessons + rest
 
 
 func collect(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
 	var gains: Array[Dictionary] = []
 	if before.is_empty() or after.has("world"):
 		recent.clear()
+		latest_lesson = ""
+		new_lesson = false
 		return gains
+	_lessons(before, after)
 	var held := {}
 	for item in before.get("inventory", []) if before.get("inventory") else []:
 		held[item.id] = maxi(1, item.quantity)

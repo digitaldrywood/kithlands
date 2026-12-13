@@ -1,4 +1,4 @@
-// Run with FIELD_PORT and optional --touch. Exercise a map walk and a
+// Run with FIELD_PORT and optional --touch or --lesson. Exercise a map walk and a
 // separate trip to the hidden chest, with no position overrides.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -15,7 +15,11 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
 const touch = process.argv.includes("--touch");
-const hero = touch ? "alden" : (process.argv[3] ?? "sol");
+const hero =
+  process.argv.slice(3).find((s) => !s.startsWith("--")) ??
+  (touch ? "alden" : "sol");
+if (touch)
+  assert(["alden", "brin"].includes(hero), "Touch routes cover Alden and Brin");
 const roster = JSON.parse(readFileSync(join(root, "shared/field_roster.json")));
 const skill = roster.find((h) => h.id === hero)?.trait;
 assert(skill, "Supply a founder ID");
@@ -94,14 +98,16 @@ try {
   const gate = areas.findIndex((a) => a.story === hero && a.trail_label);
   const approach = areas[gate - 2];
   const chest = sites.find((s) => s.id === box);
-  // Pin the test to a 1280x720 chart and check the real movement request.
+  // Pin the test to 1280x720 or 720x1280 and check the real movement request.
   // The final click lands beside the chest, outside direct interaction range of the trail.
   const unit = 656 / home.d;
   const label = touch
-    ? [609, 288]
+    ? hero === "brin"
+      ? [106, 298]
+      : [609, 288]
     : [approach.x < home.x ? 205 : 850, 360 + (approach.z - home.z) * unit];
   const end = touch
-    ? [486, 238]
+    ? [hero === "brin" ? 234 : 486, 238]
     : hero === "sol"
       ? [654, 645]
       : [
@@ -159,7 +165,66 @@ try {
   );
   console.log("loot", receipt.message);
   await shot("reward");
-  if (hero === "sol") {
+  if (process.argv.includes("--lesson")) {
+    const lesson = receipt.recipes.find((r) => r.lesson_source);
+    assert(lesson?.stocked && !lesson.can_make);
+    const trade = (f) =>
+      f.professions.find((t) => t.name === lesson.profession);
+    const initial = trade(receipt);
+    if (touch) {
+      await press([475, 1200]);
+      await shot("satchel");
+      await press([400, 156]);
+    } else await page.keyboard.press("k");
+    await shot("recipe");
+    if (!initial.learned) {
+      assert(initial.editable && initial.primary);
+      await press(touch ? [202, 1108] : [755, 578]);
+      await shot("review");
+      assert(!trade(await frame(() => true)).learned);
+      const [trained] = await Promise.all([
+        frame((f) => trade(f).learned),
+        press(touch ? [202, 1108] : [755, 578]),
+      ]);
+      assert.deepEqual(trained.party[0].primaries, [initial.name]);
+      await shot("learned");
+      await press(touch ? [512, 1108] : [972, 579]);
+      await shot("return");
+    }
+    const [walk] = await Promise.all([
+      page.waitForRequest(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.postDataJSON()?.action === "use:" + receipt.workshop.bench,
+        { timeout: 6000 },
+      ),
+      press(touch ? [512, 1108] : [972, 579]),
+    ]);
+    console.log("walk", walk.postDataJSON().action);
+    const station = await frame((f) => f.station === lesson.station);
+    await shot("bench");
+    const [made] = await Promise.all([
+      frame((f) =>
+        f.message?.includes(
+          "+1 " + initial.name + " XP from " + lesson.lesson_source,
+        ),
+      ),
+      page.waitForRequest(
+        (r) =>
+          r.url().includes("/step?") &&
+          r.postDataJSON()?.action === "make:" + lesson.id,
+        { timeout: 6000 },
+      ),
+      press(touch ? [362, 1108] : [860, 578]),
+    ]);
+    assert(
+      trade(made).xp > trade(station).xp ||
+        trade(made).level > trade(station).level,
+    );
+    assert.equal(made.gold, receipt.gold);
+    console.log("crafted", made.message);
+    await shot("crafted");
+  } else if (hero === "sol") {
     // The last map destination was directly above Recall on the hotbar.
     // A real movement inside that button should now reveal the skill.
     await page.mouse.move(660, 650, { steps: 3 });
@@ -167,13 +232,21 @@ try {
     await page.mouse.move(855, 445);
     await shot("leave");
   }
-  await chart("after");
+  if (!process.argv.includes("--lesson")) await chart("after");
   assert.deepEqual(errors, []);
   console.log("PASS", hero);
 } catch (err) {
+  await context
+    ?.pages()[0]
+    ?.screenshot({ path: join(dir, "failure.png") })
+    .catch(() => {});
   console.error("Trail check failed", err);
   throw err;
 } finally {
+  await context
+    ?.pages()[0]
+    ?.goto("about:blank")
+    .catch(() => {});
   server.kill();
   await closeProofBrowser(context, dir);
 }

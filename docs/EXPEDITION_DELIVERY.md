@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · From cache to workshop
+
+[Follow the first craft](proofs/expedition-lessons-au6Nb2m4/README.md). Open Crafting with **K** or from the Satchel. New cache lessons appear first. Review a primary trade before spending a slot, then return to the recipe and visit the bench. All nine default founders earned the bonus in Chrome. A portrait map fix kept a tap on Fathom Quarry from activating the trainer underneath.
+
 ## December 13 · Preview a class in motion
 
 [Try a level-one skill](proofs/expedition-practice-q730d8wg/README.md). Press the play symbol beside the starting skill on **Choose your hero**. Turn the model to keep a preferred angle. Only **Begin adventure** creates the character.

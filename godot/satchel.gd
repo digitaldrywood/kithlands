@@ -199,6 +199,9 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if page == "craft" and id.begins_with("notebook/"):
+		notebook.follow(id.trim_prefix("notebook/"), self)
+		return
 	if Exchange.handle_review(self, id):
 		return
 	if Journal.open_chapter(self, id):
@@ -675,6 +678,8 @@ func _source() -> Array:
 		"garden":
 			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
+			if category in [0, 1]:
+				return finds.lessons_first(_array("recipes"))
 			if category == 7:
 				var patterns := _array("recipes").filter(func(r): return r.get("pattern", false))
 				patterns.sort_custom(_pattern_before)

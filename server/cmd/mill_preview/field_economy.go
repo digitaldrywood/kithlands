@@ -63,6 +63,7 @@ type fieldRecipe struct {
 	Lot          *guildLot      `json:"lot,omitempty"`
 	fittedOutput *fieldItem
 	lesson       *hollowLesson
+	LessonSource string         `json:"lesson_source,omitempty"`
 	Description  string         `json:"description,omitempty"`
 	Quality      int            `json:"quality,omitempty"`
 	StationName  string         `json:"station_name"`
@@ -507,6 +508,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			}
 		}
 		if f.knowsLesson(r) {
+			r.LessonSource = r.lesson.source
 			r.Description = strings.TrimSpace(fmt.Sprintf("%s · +1 %s XP per craft. %s\n%s", r.lesson.source, r.Profession, r.lesson.Note, r.Description))
 		}
 		if r.Pattern {

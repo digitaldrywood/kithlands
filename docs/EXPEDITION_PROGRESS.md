@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · From cache to workshop
+
+[Follow the first craft](proofs/expedition-lessons-au6Nb2m4/README.md). Open Crafting with **K** or from the Satchel. New cache lessons appear first. Review a primary trade before spending a slot, then return to the recipe and visit the bench. All nine default founders earned the bonus in Chrome. A portrait map fix kept a tap on Fathom Quarry from activating the trainer underneath.
+
 ## December 13 · Gold on pickup
 
 [Compare manual and automatic pickup](proofs/expedition-coins-L1RA5Vpg/README.md). The bag shows new gold separately from its balance. Chrome preserved unclaimed gear and the auto-loot preference across restarts in separate runs.

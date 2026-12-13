@@ -291,6 +291,21 @@ func _inspect_district(at: Vector2) -> bool:
 	return false
 
 
+# Godot dispatches the emulated mouse press before the matching touch.
+# Keep the chart above the HUD until both have been delivered. Otherwise
+# a button under the selected road can replace the movement command.
+func _close_chart(event: InputEventMouseButton) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		_finish_close.call_deferred()
+	else:
+		_finish_close()
+
+
+func _finish_close() -> void:
+	if expanded:
+		toggle()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse = event.position
@@ -301,13 +316,15 @@ func _gui_input(event: InputEvent) -> void:
 			coaches.click(self, event.position)
 		elif compass.menu.has_point(event.position):
 			options.display()
-		elif event.button_index == MOUSE_BUTTON_RIGHT or not expanded:
+		elif not expanded:
 			toggle()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_close_chart(event)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			var p: Vector2 = event.position
 			var selected := _hit(p)
 			if close.has_point(p) or not window.has_point(p):
-				toggle()
+				_close_chart(event)
 			elif journal.has_point(p):
 				open_journal.emit()
 			elif _inspect_district(p):
@@ -322,18 +339,18 @@ func _gui_input(event: InputEvent) -> void:
 				queue_redraw()
 			elif selected.get("id") == "@trail":
 				destination.emit(world_point(selected))
-				toggle()
+				_close_chart(event)
 			elif not selected.is_empty():
 				waypoint = world_point(selected)
 				interact.emit(selected.id)
-				toggle()
+				_close_chart(event)
 			elif (
 				map.has_point(p)
 				and not compass.in_region(p)
 				and not compass.is_resource_point(unproject(p))
 			):
 				destination.emit(unproject(p))
-				toggle()
+				_close_chart(event)
 		accept_event()
 
 

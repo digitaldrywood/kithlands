@@ -23,9 +23,13 @@ beside the chest. Gathering still depends on your professions.
 [See all nine routes from the starting villages](proofs/expedition-trails-ff7XRNb4/README.md).
 Each homeland has a renewable gathering spot and a single-use cache. The cache supplies
 ingredients for a level-one recipe at a local workshop. Learning the recipe
-bonus awards one extra trade XP each time you make it. Open Crafting to see
-the chest name and the bonus on that recipe, then use the travel button to
-reach the station. Existing saves with an opened cache already have the
+bonus awards one extra trade XP each time you make it. Press **K** or choose
+**Satchel → Crafting**. Look for **Cache lesson** at the top of Recipes.
+If you see **Review trade**, check the gathering skills it includes before
+you spend a primary slot. **Back to recipe** returns without changing your
+selection. Choose **Visit bench**, then **Craft** at the workshop.
+[Follow Brin or Alden through a first craft](proofs/expedition-lessons-au6Nb2m4/README.md).
+Existing saves with an opened cache already have the
 lesson. The supplies are awarded only on opening the cache.
 
 ## Play from this checkout
@@ -127,7 +131,7 @@ New gold appears briefly on the bag above your total.
    E uses the first nearby action. Click
    a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
 5. Gather mint, plant flax and return when it ripens. Use K to review
-   recipes. Choose Professions to browse the recipes of a trade. Follow a
+   recipes. Choose Trades to browse the recipes of a trade. Follow a
    Recipe link to make an ingredient, then click the previous recipe title to
    go back. Stocked lists recipes with enough materials. You still need the
    listed trade level and station. Trade with Bram.

@@ -448,7 +448,9 @@ func _gain(data: Dictionary) -> void:
 		)
 		if rank:
 			caption = rank
-		if names.size() > 1:
+		if finds.new_lesson:
+			caption = "Lesson   ·   " + ("Satchel › Crafting" if touch else "K   Crafting")
+		elif names.size() > 1:
 			caption += "   ·   +%d more" % (names.size() - 1)
 		_notice(
 			RELICS.gear_icon(feature, ART.get(feature.icon, ART.bag)),

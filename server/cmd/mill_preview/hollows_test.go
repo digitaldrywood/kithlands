@@ -33,7 +33,7 @@ func TestHomelandHollows(t *testing.T) {
 			}
 			lesson := d.Detour.Hollow.Lesson
 			recipe := hollowRecipe(t, c.f, lesson.Recipe)
-			if strings.Contains(recipe.Description, lesson.Note) {
+			if recipe.LessonSource != "" || strings.Contains(recipe.Description, lesson.Note) {
 				c.fail("revealed undiscovered lesson")
 			}
 			before := map[string]int{}
@@ -42,6 +42,9 @@ func TestHomelandHollows(t *testing.T) {
 			}
 			gear, gold := len(c.f.Equipment), c.f.Gold
 			c.visit(box)
+			if got := hollowRecipe(t, c.f, lesson.Recipe).LessonSource; got != d.Detour.Hollow.Cache {
+				t.Fatalf("opened lesson source %q, want %q", got, d.Detour.Hollow.Cache)
+			}
 			if !strings.Contains(c.v.Message, lesson.Label) || c.f.Gold != gold+18 || len(c.f.Equipment) != gear+1 {
 				c.fail("reward receipt")
 			}
@@ -70,7 +73,7 @@ func TestHomelandHollows(t *testing.T) {
 			c.f = f
 			c.visit("bench_" + d.ID)
 			r := hollowRecipe(t, f, lesson.Recipe)
-			if !r.CanMake || !strings.Contains(r.Description, lesson.Note) {
+			if !r.CanMake || r.LessonSource != d.Detour.Hollow.Cache || !strings.Contains(r.Description, lesson.Note) {
 				c.fail("lesson unavailable after reload")
 			}
 			xp := f.Trades[r.Profession]
@@ -115,7 +118,7 @@ func TestHollowLessonRetroactive(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := hollowRecipe(t, g, h.Lesson.Recipe)
-	if !strings.Contains(r.Description, h.Lesson.Note) || g.Gold != f.Gold || len(g.Equipment) != len(f.Equipment) {
+	if r.LessonSource != h.Cache || !strings.Contains(r.Description, h.Lesson.Note) || g.Gold != f.Gold || len(g.Equipment) != len(f.Equipment) {
 		t.Fatal("legacy unlock or duplicate reward")
 	}
 	for id := range r.Needs {
@@ -125,7 +128,7 @@ func TestHollowLessonRetroactive(t *testing.T) {
 	}
 	for _, other := range g.storyDefs[1:] {
 		old := other.Detour.Hollow.Lesson
-		if strings.Contains(hollowRecipe(t, g, old.Recipe).Description, old.Note) {
+		if hidden := hollowRecipe(t, g, old.Recipe); hidden.LessonSource != "" || strings.Contains(hidden.Description, old.Note) {
 			t.Fatal("leaked other lesson")
 		}
 	}

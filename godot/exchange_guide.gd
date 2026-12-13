@@ -30,6 +30,9 @@ func follow(meta: Variant, bag) -> void:
 		key = last.key
 		category = last.filter
 	else:
+		if str(meta).begins_with("trade/"):
+			category = 2
+			key = "craft/" + str(meta).trim_prefix("trade/")
 		trail.append({"key": bag.selection, "filter": bag.category, "title": bag.heading.text})
 	bag._filter(category)
 	bag._select(key)
@@ -170,6 +173,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				bag._action(prefix + "maker", "Train Maker")
 			if e.path != "Broker":
 				bag._alternate(prefix + "broker", "Train Broker")
+		if not history.is_empty():
+			if bag.secondary_id.is_empty():
+				bag._alternate("notebook/back", "Back to recipe")
+			else:
+				lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
 		_samples(e.name, lines)
 		lines.append("[color=#f3ce87]Recipes[/color]")
 		for recipe in bag._array("recipes"):
@@ -233,11 +241,16 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
 	if e.has("technique"):
 		lines.append(e.technique.source)
+	var review_trade := false
 	var trained := false
 	for profession in bag._array("professions"):
 		if profession.name == e.profession:
-			trained = profession.level >= e.level
-			lines.append("Your %s level    %d" % [e.profession, profession.level])
+			review_trade = profession.get("primary", false) and not profession.get("learned", true)
+			trained = not review_trade and profession.level >= e.level
+			if review_trade:
+				lines.append("[color=#ffb485]%s   ·   Not learned[/color]" % e.profession)
+			else:
+				lines.append("Your %s level    %d" % [e.profession, profession.level])
 			break
 	var local: Dictionary = bag.state.get("workshop", {})
 	var elsewhere: bool = e.station != bag.state.get("station", "")
@@ -256,6 +269,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 					bag._alternate("use:" + bench.id, "Walk to station")
 			else:
 				lines.append("Visit %s to make this recipe." % e.station_name)
+	if review_trade and not bag.state.combat:
+		bag._action("notebook/trade/" + e.profession, "Review trade")
+		return
 	var caption := "Call quarry" if e.get("quarry") else "Craft"
 	if e.get("provision"):
 		caption = "Pack meal"
@@ -502,6 +518,8 @@ static func _tools(bag, e: Dictionary, lines: PackedStringArray) -> void:
 
 
 static func caption(e: Dictionary, category: int) -> String:
+	if e.get("lesson_source") and category in [0, 1]:
+		return "Cache lesson   ·   " + e.profession
 	if e.has("technique"):
 		var status := "Learned" if e.technique.learned else "To learn"
 		return "Local   ·   %s   ·   %s" % [e.profession, status]

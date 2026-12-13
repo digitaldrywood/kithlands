@@ -495,7 +495,7 @@ Implement:
 - [x] Region-specific materials
 - [x] Resource respawning
 - [x] Crafting recipes
-- [x] Recipe discovery
+- [x] Recipe discovery · [From a homeland cache to the first craft](proofs/expedition-lessons-au6Nb2m4/README.md)
 - [x] Crafting quality
 - [x] Rare ingredients
 - [x] Crafting stations

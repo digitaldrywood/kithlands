@@ -82,6 +82,15 @@ func TestFieldSectionInvalidation(t *testing.T) {
 	check("")
 	frame.Inventory[0].OwnerID = "mira"
 	check("inventory")
+	if strings.Contains(string(full["recipes"]), `"lesson_source"`) {
+		t.Fatal("undiscovered lesson source must be omitted")
+	}
+	frame.Recipes[0].LessonSource = "Survey chest"
+	check("recipes")
+	if !strings.Contains(string(full["recipes"]), `"lesson_source":"Survey chest"`) {
+		t.Fatal("missing lesson source in recipe update")
+	}
+	check("")
 	frame.Recipes[0].Needs["seed"]++
 	check("recipes")
 	frame.Roster[0].Paths[0] = "flame"
