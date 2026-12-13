@@ -5,6 +5,9 @@ render_mode unshaded, blend_mix, depth_draw_never;
 uniform vec4 feet[6];
 uniform float support = 0.0;
 uniform float size_factor = 1.0;
+uniform vec2 extent = vec2(0.675, 0.84);
+uniform float strength = 1.0;
+uniform vec4 wings[2];
 uniform vec2 chest;
 uniform vec2 tail;
 varying vec2 ground;
@@ -25,7 +28,7 @@ float print_at(vec4 mark) {
 
 void fragment() {
 	vec2 p = (ground - chest * support) / mix(1.0, size_factor, support);
-	float body = length(p / vec2(0.675, 0.84));
+	float body = length(p / mix(vec2(0.675, 0.84), extent, support));
 	float shade = 0.76 * (1.0 - smoothstep(0.04, 0.96, body));
 	float pads = 0.0;
 	for (int i = 0; i < 6; i++) {
@@ -33,13 +36,21 @@ void fragment() {
 			pads = max(pads, print_at(feet[i]));
 		}
 	}
-	// The newt's tail narrows from the haunch to the last moving joint.
+	for (int i = 0; i < 2; i++) {
+		if (wings[i].w > 0.0) {
+			vec2 delta = (ground - wings[i].xy) / size_factor;
+			float d = length(delta / wings[i].zw);
+			pads = max(pads, 0.52 * (1.0 - smoothstep(0.0, 1.0, d)));
+		}
+	}
+	// The tail narrows from the haunch to the last moving joint.
 	vec2 axis = (tail - chest) / size_factor;
 	float t = clamp(dot(p, axis) / max(dot(axis, axis), 0.001), 0.0, 1.0);
 	float trail = length(p - t * axis) / mix(0.36, 0.125, t);
 	float keel = 0.5 * (1.0 - smoothstep(0.0, 1.0, trail));
 	float edge = max(abs(UV.x - 0.5), abs(UV.y - 0.5));
-	float detail = max(keel, pads) * (1.0 - smoothstep(0.43, 0.5, edge));
+	float detail = max(keel, pads);
 	ALBEDO = vec3(0.012, 0.008, 0.024);
-	ALPHA = shade + (1.0 - shade) * support * detail;
+	ALPHA = (shade + (1.0 - shade) * support * detail)
+		* mix(1.0, strength, support) * (1.0 - smoothstep(0.43, 0.5, edge));
 }

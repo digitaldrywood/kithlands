@@ -2,6 +2,8 @@ extends RefCounted
 ## Ground gaits use actual distance in rig space. The upper limb pivots
 ## remain attached, with the paw rising only during the recovery stroke.
 const FOOTPRINT := preload("res://creature_footprint.gd")
+const CONTACT := preload("res://creature_contact.gd")
+var _contact: CONTACT
 var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
@@ -103,8 +105,11 @@ func advance(
 	if _native:
 		_native.advance(actor, hit, _opening, flinch, effort)
 		return
+	if not _contact:
+		_contact = CONTACT.new(body, kind)
 	if _guardian:
 		_guardian.advance(actor, displacement, dt, hit, _opening, effort, flinch)
+		_contact.project(actor)
 		return
 	match kind:
 		"bat":
@@ -345,6 +350,7 @@ func advance(
 		var bank := Quaternion(Vector3.UP, up)
 		rig.quaternion = bank * rig.quaternion
 		rig.position = bank * Vector3(0., rig.position.y * actor._rest_scale.y, rig.position.z)
+	_contact.project(actor)
 
 
 # The actor already samples the grade spanning its shadow. Use that for
@@ -499,13 +505,13 @@ func fall(actor: Node3D, dt: float) -> bool:
 	var bounce := sin(PI * smoothstep(.51, .68, _fall))
 	var final_z := -.22
 	var body: Node3D = actor.body
+	actor.shadow.material_override.set_shader_parameter(&"support", 1. - buckle)
 	match actor.kind:
 		"reef_mantis", "kiln_newt":
 			lift = -.185 if actor.kind == "reef_mantis" else -.085
 			end = Vector3(.015, -.12, -.035)
 			_slump(body, Vector3.ZERO, buckle)
 			_native.fall(buckle, trail, _slump)
-			actor.shadow.material_override.set_shader_parameter(&"support", 1. - buckle)
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
 			# Rock off the lead foot, then roll back onto the belly or shell.

@@ -104,8 +104,10 @@ async function capture(dir) {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (msg) => {
       const line = msg.text();
-      if (msg.type() === "error" || /SCRIPT ERROR|SHADER ERROR/.test(line))
+      if (msg.type() === "error" || /SCRIPT ERROR|SHADER ERROR/.test(line)) {
         errors.push(line);
+        console.error(line);
+      }
       if (/^(Landscape |Hero pack )/.test(line)) landscapes.push(line);
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
@@ -122,7 +124,10 @@ async function capture(dir) {
       );
     });
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
-    const wildlife = process.env.FIELD_WILDLIFE === "1" ? "&wildlife=1" : "";
+    const exhibit = process.env.FIELD_WILDLIFE;
+    const wildlife = ["1", "pack"].includes(exhibit)
+      ? `&wildlife=${exhibit}`
+      : "";
     await page.goto(origin + "/?benchmark=1" + crossing + wildlife);
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),

@@ -4,6 +4,20 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Ground contact across ten creature families
+
+[Mac and Chrome views, commands and measurements](proofs/expedition-footfall-eJcLNDfP/README.md)
+on `codex/old-mill-3d` from 3ba61005. Inspected 16 matched views in
+Glasshouse Hollow and Ashfall Orchard. The test now mounts both regional
+guardian packs before showing the eight visiting creatures. The initial
+Chrome captures lacked those models and were discarded. The single
+plane approximation remains visible on sharp ledges. The browser
+workshop and live party battle passed on disposable saves.
+
+Local evidence under `client/tmp/` includes `footfall-eJcLNDfP`,
+`field-comparison-8k7hyzyh/index.html`, `party-orders-0iiqoo/sort-auto.png`,
+`party-orders-0iiqoo/packed-twice.png` and `party-battle-4P9zcB/direct.jpg`.
+
 ## December 12 · Reef mantis and kiln newt
 
 [Sixteen matched captures, live encounters, timings and commands](proofs/expedition-tracks-uNxoUIJ6/README.md)

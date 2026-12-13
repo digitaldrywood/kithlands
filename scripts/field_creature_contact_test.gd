@@ -1,0 +1,165 @@
+extends SceneTree
+## godot --headless --path godot --script "$PWD/scripts/field_creature_contact_test.gd"
+const ACTOR := preload("res://field_actor.gd")
+const DECK := .104
+const CHESTS := {
+	"bat": Vector3(0., 1.022, .063),
+	"archivist": Vector3(0., .365, .169),
+	"boss": Vector3(0., .181, .115),
+}
+var failed := false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for kind in ["wolf", "goblin", "lockjaw", "tollkeeper", "bat", "boss", "archivist", "slime"]:
+		for size in [1., 1.52]:
+			_sequence(kind, size)
+			if failed:
+				quit(1)
+				return
+	quit(0)
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok and not failed:
+		push_error(message)
+		failed = true
+
+
+func _sequence(kind: String, size: float) -> void:
+	print("Checking ", kind, " at ", size)
+	var grid := preload("res://field_footing.gd").new()
+	for x in range(-12, 13):
+		for z in range(-12, 13):
+			grid._land[Vector2i(x, z)] = DECK
+	var a := ACTOR.new()
+	root.add_child(a)
+	a.set_process(false)
+	a.ground = grid
+	var info := {"id": "study", "kind": kind, "x": 0., "z": 0.}
+	if size > 1.:
+		info.model = kind
+	a.spawn(info, true)
+	a.phase = 0.
+	a._process(1. / 60.)
+	var mat := a.shadow.material_override as ShaderMaterial
+	_check(mat.shader == preload("res://predator_contact.gdshader"), "Missing contact shader")
+	_check(is_equal_approx(a._rest_scale.y, size), "Unexpected rig scale")
+	_check(is_equal_approx(a.shadow.global_position.y, DECK + ACTOR.PATCH_HEIGHT), "Buried shadow")
+	_project(a, mat)
+	var weakest := 1.
+	var strongest := 0.
+	a.motion = 1.
+	for tick in 72:
+		if failed:
+			a.free()
+			return
+		# Exercise both banks and a level deck with a turning stride and a dive.
+		var plane := Basis.IDENTITY
+		var bank := sin(tick * TAU / 72.)
+		plane.x.y = .17 * bank
+		plane.z.y = -.13 * bank
+		a.shadow.basis = plane
+		a.phase += .079
+		var travel := Vector3(sin(a.phase), 0., cos(a.phase)) * .075
+		var hit := maxf(0., sin(tick * TAU / 24.))
+		a._creature.advance(a, travel, .03, hit, 0.)
+		_project(a, mat)
+		var strength = mat.get_shader_parameter("strength")
+		if not strength is float or not is_finite(strength):
+			_check(false, "Missing or invalid shadow strength")
+			break
+		weakest = minf(weakest, strength)
+		strongest = maxf(strongest, strength)
+	if kind in CHESTS or kind == "slime":
+		_check(weakest < 1. and strongest > weakest, "Shadow did not respond to flight or jump")
+	var landed := false
+	for tick in 60:
+		if a._creature.fall(a, .02):
+			landed = true
+			break
+	_check(landed and mat.get_shader_parameter("support") == 0., "Contacts survived collapse")
+	a._creature.revive(a.rig, a._rest_scale)
+	a._process(1. / 60.)
+	_project(a, mat)
+	grid.unload()
+	a._process(1. / 60.)
+	_check(is_equal_approx(a.shadow.global_position.y, ACTOR.PATCH_HEIGHT), "Retained deck height")
+	_project(a, mat)
+	a.free()
+
+
+func _project(a: ACTOR, mat: ShaderMaterial) -> void:
+	_check(mat.get_shader_parameter("support") == 1., "Live contacts inactive")
+	var center := a.body.to_global(CHESTS.get(a.kind, Vector3.ZERO))
+	if a.kind == "slime":
+		center = a.rig.global_position
+	var local := a.shadow.to_local(center)
+	var chest = mat.get_shader_parameter("chest")
+	_check(chest is Vector2 and chest.distance_to(Vector2(local.x, local.z)) < .002, "Chest drift")
+	if a.kind in ["bat", "boss"]:
+		var wings = mat.get_shader_parameter("wings")
+		if not wings is PackedVector4Array or wings.size() != 2:
+			_check(false, "Missing wing shadows")
+			return
+		for i in 2:
+			var wing := a.body.get_node("WingL" if i == 0 else "WingR") as Node3D
+			var p := Vector3(.5, .066, -.094) if a.kind == "bat" else Vector3(.91, .37, -.042)
+			if i == 0:
+				p.x = -p.x
+			var at := a.shadow.to_local(wing.to_global(p))
+			var mark: Vector4 = wings[i]
+			_check(Vector2(mark.x, mark.y).distance_to(Vector2(at.x, at.z)) < .002, "Wing drift")
+			_check(mark.z > 0. and mark.w > 0., "Missing wing span")
+	var points := _feet(a)
+	var marks = mat.get_shader_parameter("feet")
+	if marks == null and points.is_empty():
+		return
+	if not marks is PackedVector4Array or marks.size() != 6:
+		_check(false, "Missing six-slot contact array")
+		return
+	# Match in world space without requiring a particular leg traversal order.
+	for mark: Vector4 in marks:
+		if mark == Vector4.ZERO:
+			continue
+		_check(mark.is_finite() and mark.w > 0., "Invalid contact radius or position")
+		var p := a.shadow.to_global(Vector3(mark.x, mark.z - ACTOR.PATCH_HEIGHT, mark.y))
+		var found := false
+		for i in points.size():
+			if points[i].distance_to(p) < .002:
+				points.remove_at(i)
+				found = true
+				break
+		_check(found, "Unmatched projected foot at %s" % p)
+	_check(points.is_empty(), "Missing contacts at %s" % [points])
+
+
+func _feet(a: ACTOR) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for s in [-1., 1.]:
+		var side := "L" if s < 0. else "R"
+		match a.kind:
+			"wolf", "lockjaw":
+				for d in [1., -1.]:
+					var key := ("Fore" if d > 0. else "Hind") + side
+					var point := Vector3(.323 * s, -.415, .094 * d + .036)
+					if a.kind == "wolf":
+						key += "Pad"
+						point = Vector3(0., -.094, .075)
+					var leg := a.body.find_child(key, true, false) as Node3D
+					points.append(leg.to_global(point))
+			"goblin":
+				var boot := a.body.find_child("Boot" + side, true, false) as Node3D
+				for z in [-.056, .056, .16]:
+					points.append(boot.to_global(Vector3(0., -.115, z)))
+			"tollkeeper":
+				for i in 3:
+					var key := "Stilt" + str(i) + side
+					var leg := a.body.find_child(key, true, false) as Node3D
+					var point := Vector3((.692 - .036 * i) * s, -.518, .391 - .446 * i)
+					points.append(leg.to_global(point))
+	return points

@@ -1,0 +1,18 @@
+PROFILE first_frame_ms 6545
+PROFILE transition fenn 1223 ms
+PROFILE rail fenn (-807.5, 0.0, 0.0)
+PROFILE wildlife bat (-809.08, 0.0, -1.05)
+PROFILE wildlife archivist (-805.92, 0.0, -1.05)
+PROFILE wildlife wolf (-809.08, 0.0, 1.08)
+PROFILE wildlife lockjaw (-805.92, 0.0, 1.08)
+PROFILE fenn {"calls":625,"combat_frames":0,"fps":59.9,"frames":193,"gpu_bytes":419414016.0,"median_ms":16.666,"nodes":5239.0,"p95_ms":17.1,"primitives":531800,"slowest_ms":20.454,"static_bytes":186307429}
+PROFILE fenn-clean {"calls":532,"combat_frames":0,"fps":60.4,"frames":98,"gpu_bytes":419414016.0,"median_ms":16.642,"nodes":5239.0,"p95_ms":17.05,"primitives":530249,"slowest_ms":17.28,"static_bytes":186298281}
+PROFILE transition rook 1054 ms
+PROFILE rail rook (-393.157, 0.0, 0.0)
+PROFILE wildlife boss (-394.737, 0.0, -1.05)
+PROFILE wildlife slime (-391.577, 0.007703, -1.05)
+PROFILE wildlife goblin (-394.737, 0.0, 1.08)
+PROFILE wildlife tollkeeper (-391.577, 0.007703, 1.08)
+PROFILE rook {"calls":522,"combat_frames":0,"fps":59.7,"frames":193,"gpu_bytes":417251328.0,"median_ms":16.702,"nodes":5364.0,"p95_ms":17.18,"primitives":427243,"slowest_ms":23.958,"static_bytes":191584249}
+PROFILE rook-clean {"calls":432,"combat_frames":0,"fps":60.5,"frames":98,"gpu_bytes":417251328.0,"median_ms":16.651,"nodes":5364.0,"p95_ms":17.033,"primitives":425730,"slowest_ms":17.285,"static_bytes":191575101}
+PROFILE finished

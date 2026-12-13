@@ -88,15 +88,16 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
-	var wildlife := OS.get_environment("FIELD_WILDLIFE") == "1"
+	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		crossing = "crossing=1" in flags
-		wildlife = "wildlife=1" in flags
+		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		laps = 8 if "travel=1" in flags else 0
+	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
 	# Reuse real world data for a controlled rendering-only transition.
@@ -105,6 +106,12 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if benchmark and exhibit == "pack" and OS.has_feature("web"):
+		for land in ["frontier", "sunwash"]:
+			if not await _guardian_pack(land):
+				push_error("Missing guardian archive " + land)
+				print("PROFILE incomplete")
+				return
 	if laps > 0:
 		await _travel(laps)
 		return
@@ -141,7 +148,7 @@ func _tour() -> void:
 			if crossing or wildlife:
 				_at_rail(snapshot, wildlife)
 				if wildlife:
-					visitor = _wildlife(snapshot)
+					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot)
 				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
 			await _window(place, 3200)
@@ -327,3 +334,63 @@ func _wildlife(snapshot: Dictionary) -> Node3D:
 	visitor.set_process(false)
 	print("PROFILE wildlife ", model, " ", visitor.position)
 	return visitor
+
+
+func _pack(snapshot: Dictionary) -> Node3D:
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	game.actors[lead.id].hide()
+	game.lens = .66
+	game.orbit = .36
+	game.tilt = .29
+	var group := Node3D.new()
+	game.add_child(group)
+	var models := (
+		["bat", "archivist", "wolf", "lockjaw"] if snapshot.story.id == "fenn"
+		else ["boss", "slime", "goblin", "tollkeeper"]
+	)
+	for i in range(models.size()):
+		var visitor := preload("res://field_actor.gd").new()
+		group.add_child(visitor)
+		visitor.ground = game.region.footing
+		var side := -1. if i % 2 == 0 else 1.
+		visitor.spawn({
+			"id": "visitor", "kind": models[i],
+			"x": lead.x + side * 1.58, "z": lead.z + (-1.05 if i < 2 else 1.08)
+		}, true)
+		visitor.rotation.y = -side * .67
+		visitor.ring.hide()
+		visitor.badge.hide()
+		visitor.phase = 0.
+		visitor._process(1. / 60.)
+		visitor.set_process(false)
+		print("PROFILE wildlife ", visitor.kind, " ", visitor.position)
+	return group
+
+
+# These two visitors normally appear only after the player crosses the frontier.
+# Use the same hashed archives without changing the benchmark party or region.
+func _guardian_pack(land: String) -> bool:
+	var packs = game.landscapes
+	var archive: Dictionary = packs.index[land]
+	var fetch := HTTPRequest.new()
+	add_child(fetch)
+	fetch.body_size_limit = int(archive.bytes)
+	fetch.timeout = 35
+	fetch.download_chunk_size = 512 * 1024
+	var origin := str(JavaScriptBridge.get_interface("window").location.origin)
+	var started := fetch.request(origin + "/packs/" + archive.hash + ".zip")
+	if started != OK:
+		fetch.queue_free()
+		return false
+	var response: Array = await fetch.request_completed
+	fetch.queue_free()
+	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
+		print("PROFILE pack failure ", land, " ", response[0], " ", response[1])
+		return false
+	var path: String = packs.CACHE + archive.hash + ".zip"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_buffer(response[3])
+	file.close()
+	return FileAccess.get_sha256(path) == archive.hash and ProjectSettings.load_resource_pack(path, false)
