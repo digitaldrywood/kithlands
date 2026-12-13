@@ -224,3 +224,60 @@ func TestCombatPositionSurrounded(t *testing.T) {
 		t.Fatal("surrounded party lost formation", posts, f.Members)
 	}
 }
+
+func TestBacklineCrossing(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		for _, obstacle := range []string{"target", "add"} {
+			t.Run(fmt.Sprint(member, "/", obstacle), func(t *testing.T) {
+				f := marchingTrio(t)
+				e := positionParty(f, point{X: 1.5})
+				e.Kind = "wolf"
+				settleParty(t, f)
+				post := f.Members[member]
+				center := e.point
+				if obstacle == "add" {
+					center = post.add(point{Z: math.Copysign(2.2, post.Z)})
+					add := *e
+					add.ID, add.point = "flanker", center
+					f.Foes = append(f.Foes, add)
+				}
+				f.Members[member] = center.add(center.sub(post))
+				closest := math.Inf(1)
+				for range 80 {
+					before := f.Members[member]
+					f.move(.05)
+					at := f.Members[member]
+					closest = min(closest, center.dist(at))
+					if before.dist(at) > .05*f.moveSpeed(member)+1e-6 || !f.mesh.clear(before, at) {
+						t.Fatal("invalid detour step", before, at)
+					}
+				}
+				// The nearer wing can change when crossing behind the leader.
+				at := f.Members[member]
+				f.move(.05)
+				if closest <= foeMeleeReach || f.Members[member] != at ||
+					e.dist(at) < 4.5 || e.dist(at) >= f.attackReach(member) || !f.aidVisible(healer, tank) || f.Target != e.ID {
+					t.Fatal("crossed melee or missed post", closest, f.Members[member], post)
+				}
+			})
+		}
+	}
+}
+
+func TestBacklineSteward(t *testing.T) {
+	f := stewardParty(t)
+	e := f.foe("lock_captain")
+	f.Target = e.ID
+	e.HP = e.MaxHP
+	f.Members[healer] = e.add(point{-2, -2})
+	for range 70 {
+		f.move(.05)
+		at := f.Members[healer]
+		if e.dist(at) <= foeMeleeReach || f.foe("lock_scribe").dist(at) <= foeMeleeReach {
+			t.Fatal("walked into melee", at)
+		}
+	}
+	if at := f.Members[healer]; e.dist(at) < 4.5 || !f.aidVisible(healer, tank) {
+		t.Fatal("stranded behind the steward", at)
+	}
+}

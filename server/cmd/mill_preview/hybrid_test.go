@@ -108,6 +108,9 @@ func TestHybridDrill(t *testing.T) {
 	f.Progress.HP[tank] -= 35
 	f.Target = "lock_captain"
 	f.foe(f.Target).HP = f.foe(f.Target).MaxHP
+	// Start in the formation players will use, without advancing enemy
+	// attacks, spending mana or ticking the practice cooldowns.
+	settleParty(t, f)
 	file := filepath.Join(t.TempDir(), "hybrids.json")
 	dest := os.Getenv("KITHLANDS_HYBRID_FIXTURE")
 	if dest != "" {
@@ -130,6 +133,12 @@ func TestHybridDrill(t *testing.T) {
 	v := pulse(g, fieldCommand{Init: true})
 	if v.Creating || !v.Combat || !g.signatures() || g.Lineup != f.Lineup {
 		t.Fatal("unable to resume practice encounter")
+	}
+	for _, i := range []int{striker, healer} {
+		d := g.foe(g.Target).dist(g.Members[i])
+		if d < 4.5 || d >= g.attackReach(i) || !g.mesh.clear(g.foe(g.Target).point, g.Members[i]) {
+			t.Fatal("practice should start on a clear firing lane", i, d)
+		}
 	}
 	for j := range 100 {
 		cmd := fieldCommand{}

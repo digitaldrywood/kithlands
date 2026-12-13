@@ -1166,6 +1166,8 @@ func _follow_party(dt: float) -> void:
 	var share := 0.
 	var line := Vector3.ZERO
 	var span_needed := 0.
+	var party_bias := Vector3.ZERO
+	var party_weight := 0.
 	if other and other.visible and not other.down:
 		var leader = actors[state.party[int(state.leader)].id]
 		line = other.position - leader.position
@@ -1177,7 +1179,32 @@ func _follow_party(dt: float) -> void:
 		var along := absf(line.dot(toward_eye))
 		# Reserve a metre past each endpoint and allow for foreshortening.
 		span_needed = maxf((width * .5 + 1.) / (4.35 * aspect), .69 + .065 * along)
-	var required := lerpf(view, maxf(view, minf(1.52, span_needed)), share)
+		# A tank and its target can both fit while the whole back line
+		# falls off the side of a tablet. Frame the engaged group at the
+		# wide lens. Leave deliberate close-ups and distant posts alone.
+		party_weight = smoothstep(.72, .98, lens) * (1. - smoothstep(.96, 1.36, aspect))
+		if party_weight > 0. and state.party.size() > 1 and distance < 9.:
+			var right := toward_eye.cross(Vector3.UP)
+			var low := minf(0., line.dot(right))
+			var high := maxf(0., line.dot(right))
+			var near_edge := maxf(0., line.dot(toward_eye))
+			var far_edge := minf(0., line.dot(toward_eye))
+			for member in state.party:
+				var ally = actors.get(member.id)
+				if not ally or ally == leader or ally.down or not ally.visible:
+					continue
+				var offset: Vector3 = ally.position - leader.position
+				var weight := 1. - smoothstep(7., 9., offset.length())
+				low = minf(low, offset.dot(right) * weight)
+				high = maxf(high, offset.dot(right) * weight)
+				near_edge = maxf(near_edge, offset.dot(toward_eye) * weight)
+				far_edge = minf(far_edge, offset.dot(toward_eye) * weight)
+			party_bias = right * ((high + low) * .5) + toward_eye * ((near_edge + far_edge) * .5)
+			span_needed = maxf(span_needed, ((high - low) * .5 + 1.) / (4.35 * aspect))
+			span_needed = maxf(span_needed, .72 + .075 * (near_edge - far_edge))
+		else:
+			party_weight = 0.
+	var required := lerpf(view, maxf(view, minf(1.52, span_needed)), maxf(share, party_weight))
 	ranged_view = lerpf(ranged_view, required - view, 1. - exp(-dt * 6.))
 	if not hud.visible or reduced:
 		ranged_view = 0.
@@ -1201,6 +1228,8 @@ func _follow_party(dt: float) -> void:
 			# leader and the near edge of the danger circle stay in frame.
 			var tall := smoothstep(3.3, 5.1, float(other.anchor_height))
 			var melee := 1. - smoothstep(2.7, 5., toward.length())
+			bias.x = lerpf(bias.x, party_bias.x, party_weight)
+			bias.z = lerpf(bias.z, party_bias.z, party_weight)
 			bias += Vector3.UP * (1.16 * tall * melee * smoothstep(.64, .95, view))
 	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)

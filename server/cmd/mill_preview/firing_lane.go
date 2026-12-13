@@ -135,3 +135,30 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	// passage even when neither flank is walkable.
 	return e.toward(lead, depth)
 }
+
+const meleeBuffer = foeMeleeReach + .3
+
+// A clear shot at the destination doesn't make the walk there safe.
+// Leave room for one normal movement tick and let an ally already
+// caught in melee move out. Deliberate orders bypass this check.
+func (f *fieldSession) skirtMelee(at, next, goal point) point {
+	// Only consider a threat if this step would bring us closer.
+	block := f.meleeAt(at, next, nil)
+	if block == nil {
+		return next
+	}
+	return f.skirtCircle(at, goal, block.point, meleeBuffer, at.dist(next), func(p point) bool {
+		return f.meleeAt(at, p, block) == nil
+	})
+}
+
+func (f *fieldSession) meleeAt(at, p point, exclude *foeState) *foeState {
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		if e != exclude && e.Chasing && !e.Returning && e.HP > 0 && e.dist(p) < meleeBuffer && e.dist(p) < e.dist(at) &&
+			f.basicSpec(e.fieldEnemy).Reach == 0 && f.mesh.clear(e.point, p) {
+			return e
+		}
+	}
+	return nil
+}

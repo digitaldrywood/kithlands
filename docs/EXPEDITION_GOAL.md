@@ -426,7 +426,7 @@ Include:
 - [x] Threat and aggro
 - [x] Enemy awareness and pursuit
 - [x] Enemy leashing
-- [x] Melee and ranged combat
+- [x] Melee and ranged combat · [Back-line movement and portrait handoffs](proofs/expedition-crossing-xvjHXmqz/README.md)
 - [x] Interruptible abilities
 - [x] Cast times
 - [x] Cooldowns

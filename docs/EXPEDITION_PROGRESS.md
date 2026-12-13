@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+## December 13 · Room for the back line
+
+[Compare the healer's route in Chrome and on Mac](proofs/expedition-crossing-xvjHXmqz/README.md).
+Ranged companions look for a way around engaged melee enemies. The
+class drill opens with Kest in front and two allies at range. Try the
+wide camera on a tablet to keep all three in sight during a handoff.
+
 ## December 13 · The old toll road
 
 [Compare the road in four directions](proofs/expedition-watch-TEp2JUWE/README.md).

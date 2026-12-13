@@ -28,8 +28,11 @@ as Ironbound, Brin as Skald and Alden as Oathkeeper. Switch with **F1–F3**
 or tap a portrait. **F8** lets you retry without changing your adventure.
 Watch the enemy panel for **Melee** or **Ranged** and who the enemy is targeting.
 A tank moves in, a melee companion flanks, and ranged companions look for clear
-shots from farther back. They also move away from a second melee enemy
-when they can keep a clear shot. Without a tank, a melee fighter or a plate healer
+shots from farther back. Try **Class drill.command** to see Kest take
+point while Brin and Alden start about six metres from the Steward.
+[Watch Mira walk around a melee enemy](docs/proofs/expedition-crossing-xvjHXmqz/README.md)
+on the way to her casting spot. If both sides are blocked, she may wait.
+Without a tank, a melee fighter or a plate healer
 can take point. Move your own hero whenever you like.
 
 [Read the fight](docs/proofs/expedition-cadence-vitei3pz/README.md) by watching

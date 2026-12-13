@@ -51,6 +51,9 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *
 		}
 		goal = f.combatPosition(i, e, wing)
 		next = f.mesh.approach(at, goal, step)
+		if f.attackReach(i) > 3 && next != at {
+			next = f.skirtMelee(at, next, goal)
+		}
 	} else {
 		goal = f.formationGoal(rank, wing)
 		next = f.followStep(at, goal, wing, step)
@@ -125,29 +128,41 @@ func (f *fieldSession) escapeRim(at, next point, e *foeState) point {
 // side remains preferred on later ticks, including after a handoff.
 // Leave navigation around walls to the normal route planner.
 func (f *fieldSession) skirtBlast(at, goal point, block *foeState, step float64) point {
-	if f.blastAt(goal) != nil || !f.mesh.clear(at, goal) {
+	center := point{block.AOEX, block.AOEZ}
+	if at.dist(center) <= block.Radius || f.blastAt(goal) != nil || !f.mesh.clear(at, goal) {
 		return at
 	}
-	center := point{block.AOEX, block.AOEZ}
+	return f.skirtCircle(at, goal, center, block.Radius, step, func(p point) bool {
+		return f.blastAt(p) == nil
+	})
+}
+
+func (f *fieldSession) skirtCircle(at, goal, center point, radius, step float64, safe func(point) bool) point {
 	out := at.sub(center)
 	r := at.dist(center)
-	if step <= 0 || r <= block.Radius || along(out, goal.sub(at)) >= 0 {
+	if step <= 0 || r == 0 || goal == center || along(out, goal.sub(at)) >= 0 {
 		return at
 	}
 	side := point{-out.Z, out.X}.mul(1 / r)
+	turn := 1.
 	if along(side, goal.sub(at)) < 0 {
-		side = side.mul(-1)
+		turn = -1
 	}
+	// The midpoint stays fixed as we turn. The radial direction
+	// at the destination is opposite the one at the start of the arc.
+	axis := goal.sub(center)
+	mid := point{axis.Z, -axis.X}.mul((radius + .15) / goal.dist(center))
 	// Check the middle of the arc before committing. A short legal
 	// step can otherwise lead into a wall or another warning, causing
 	// the companion to reverse direction on every following tick.
-	for _, direction := range [...]point{side, side.mul(-1)} {
-		flank := center.add(direction.mul(block.Radius + .15))
-		if !f.mesh.clear(at, flank) || f.blastAt(flank) != nil {
+	for _, sign := range [...]float64{turn, -turn} {
+		flank := center.add(mid.mul(sign))
+		if !f.mesh.clear(at, flank) || !safe(flank) {
 			continue
 		}
-		candidate := at.add(direction.mul(step))
-		if candidate.dist(f.anchor()) <= 6.8 && f.mesh.clear(at, candidate) && f.blastAt(candidate) == nil {
+		candidate := at.add(side.mul(sign * step))
+		// A scattered ally outside the tether may still move closer.
+		if candidate.dist(f.anchor()) <= max(6.8, at.dist(f.anchor())) && f.mesh.clear(at, candidate) && safe(candidate) {
 			return candidate
 		}
 	}
