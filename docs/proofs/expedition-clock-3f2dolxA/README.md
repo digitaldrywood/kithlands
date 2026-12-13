@@ -119,3 +119,20 @@ Under `client/tmp/` the Chrome baseline and revision are in
 covered.png. The native battle images use rook- and fenn- prefixes under
 `clock-3f2dolxA`. Browser counterparts are in `landmark-rook-8CI9Zs`
 and `landmark-fenn-MeNean`.
+
+### Final check on b129fd3a
+
+Both full Go runs passed. The final run included per-hero coverage and
+took 627.172 seconds for mill_preview. The targeted race run passed in
+82.208 seconds. Vet, balance simulation, all 880 client tests, the client
+build, Prettier and the two headless Godot checks also passed.
+
+```sh
+node client/e2e/expedition-party-battle.mjs 20368 --reckoning --evade --tall --headless
+node client/e2e/expedition-party-battle.mjs 20368 --reckoning --guard --break-echo --headless
+```
+
+The touch leader cleared the second circle by 3.73 metres and avoided
+its hit. The first hit's healing penalty remained. See evaded.jpg in
+party-battle-FBbW4I. In the other run a guard reduced the opening damage
+and Daze cancelled the follow-up. See broken.jpg in party-battle-pvqU1Q.
