@@ -28,3 +28,20 @@ node client/e2e/expedition-headwear.mjs 20297 --retry-field
 ```
 
 The browser shell test checks byte order across uneven block boundaries, a 17-byte final fragment, error propagation and partial response bypass. The separate retry runs deliberately corrupt a full-sized landscape or shared terrain archive and check recovery.
+
+## Compact landscapes
+
+[The same four views after repacking](compact.webp) show both destinations with their party and HUD intact. Chrome reached the first reveal in 8.175 s cold and 6.236 s on reload for Fenn, 8.209 s and 6.065 s for Rook. Timing varied in both directions versus grouped reads alone.
+
+Across the eleven separate downloads, total bytes fell from 14,104,468 to 9,941,587 (29.5%). Fenn fell from 1,680,676 to 1,191,621 and Rook from 924,216 to 614,841. The score stayed identical. Comparing builds 20297 and 20298 showed the same ZIP entry names and identical decoded bytes for all 32 scenes. Godot mounted both sets and verified 447 distinct models, two guardian rigs, eight optional heroes and 52 shared entries. The old shared asset count assertion expected 28 entries and has been replaced with named checks against the current field inventory.
+
+```sh
+python3 -B scripts/expedition_scenes_test.py
+python3 -B scripts/test_expedition_homelands.py
+FIELD_PORT=20298 scripts/expedition.command build
+out="$PWD/client/tmp/expedition-20298"
+godot --headless --path "$out/game" --script "$PWD/scripts/world_pack_test.gd" -- "$out/web/packs"
+node client/e2e/expedition-return.mjs 20298 fenn --timing
+node client/e2e/expedition-return.mjs 20298 rook --timing
+node client/e2e/expedition-return.mjs 20298 rook --retry
+```

@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Smaller landscapes
+
+The eleven landscapes take 29.5% fewer bytes combined. Each downloads only when needed. [Browser loading measurements](proofs/expedition-launch-KSgsfR59/README.md) include cold starts, saved reloads and retry checks.
+
 ## December 13 · Returning to your adventure
 
 The compass stays on screen until your hero or saved landscape is ready. [Compare Glasshouse Hollow and Ashfall Orchard on startup](proofs/expedition-arrival-frZL4fIF/README.md). If a download fails, use **Try again**.

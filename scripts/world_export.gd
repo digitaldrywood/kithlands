@@ -257,8 +257,9 @@ func _initialize() -> void:
 		quit(int(failed))
 		return
 	var root_dir := OS.get_cmdline_user_args()[0]
-	output = root_dir + "/web/packs/"
 	cache = root_dir + "/mesh_cache/"
+	# Keep the raw cache private when Python publishes compact archives.
+	output = cache + "raw/" if "--compact" in OS.get_cmdline_user_args() else root_dir + "/web/packs/"
 	DirAccess.make_dir_recursive_absolute(output)
 	DirAccess.make_dir_recursive_absolute(cache)
 	var signature := (

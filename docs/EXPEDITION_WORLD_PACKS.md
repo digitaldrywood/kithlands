@@ -23,6 +23,8 @@ when smaller and byte-identical after decompression. Use a fresh FIELD_PORT
 and FIELD_COMPACT=0 for an unmodified reference import. Older Python
 versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
 
+The landscape exporter builds separate scenes after the initial import pass. With compact mode enabled, Godot stages those archives under `mesh_cache/raw`. The launcher runs `scripts/expedition_homelands.py` to apply the same block conversion, check the decoded bytes and publish only the smaller representation under its new digest. Python installations without Zstandard copy the originals. The score always passes through unchanged. [Download sizes and launch measurements](proofs/expedition-launch-KSgsfR59/README.md).
+
 ## Parallel loading and performance measurements
 
 Hero rigs and the current landscape now download concurrently. The loader waits for every outstanding result before it applies the frame or enables retry. Retry rechecks the same frame and reuses every successfully mounted pack. A direct Sunwash load still mounts its shared frontier dependency first. Terrain generation classifies the room rectangles once per landscape and uses only their bank distance outside the seven-metre verge.

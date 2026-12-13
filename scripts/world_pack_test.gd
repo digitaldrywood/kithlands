@@ -64,7 +64,21 @@ func check_heroes(directory: String) -> void:
 		var field := ZIPReader.new()
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
-		check(files.size() == 28, "Expected ten field models, three surfaces and two scenes")
+		var models := [
+			"region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
+			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "sentinels",
+			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
+		]
+		var surfaces := ["lithic", "sward", "strandline", "leaflets"]
+		var scenes := ["origin_base", "valley_tiles"]
+		for model in models:
+			check(files.has("assets/%s.glb.import" % model), "Missing field model " + model)
+		for surface in surfaces:
+			check(files.has("surfaces/%s.png.import" % surface), "Missing texture " + surface)
+		for scene in scenes:
+			check(files.has("assets/%s.scn" % scene), "Missing scene " + scene)
+		var expected := 2 * (models.size() + surfaces.size()) + scenes.size()
+		check(files.size() == expected, "Unexpected shared field archive entries")
 		for file in files:
 			var body := field.read_file(file)
 			check(not body.is_empty(), file)
