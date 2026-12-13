@@ -118,6 +118,15 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 			return p
 		}
 	}
+	// In a short tunnel, fold the wings into a single file. Sample
+	// between the usual rows before conceding the tank's own position.
+	gap = .8
+	for d := depth; d >= spacing; d -= .2 {
+		p := e.add(back.mul(d))
+		if clear(p) {
+			return p
+		}
+	}
 	// Surrounded: preserve sight and formation over an impossible escape.
 	if haveFallback {
 		return fallback

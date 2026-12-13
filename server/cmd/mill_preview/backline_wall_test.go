@@ -40,3 +40,28 @@ func TestCombatPositionBackWall(t *testing.T) {
 		}
 	}
 }
+
+func TestCombatPositionNarrowFile(t *testing.T) {
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		t.Run(shape, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Formation = shape
+			e := positionParty(f, point{X: 1.5})
+			f.mesh = makeMesh([]fieldRect{{point: point{X: -.6}, W: 5.2, D: 1}}, nil)
+			f.warp(point{})
+			f.Target = e.ID
+			f.Members[striker] = point{X: -2.54}
+			check := func(p point) {
+				t.Helper()
+				if p.dist(f.anchor()) < .8 || p.dist(f.Members[striker]) < .8 ||
+					e.dist(p) <= foeMeleeReach || e.dist(p) >= f.attackReach(healer) ||
+					!f.mesh.clear(p, e.point) || !f.mesh.clear(p, f.anchor()) {
+					t.Fatalf("expected clear staggered healing position, got %v with party %v", p, f.Members)
+				}
+			}
+			check(f.combatPosition(healer, e, point{Z: 1}))
+			settleParty(t, f)
+			check(f.Members[healer])
+		})
+	}
+}

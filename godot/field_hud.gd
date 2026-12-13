@@ -104,6 +104,9 @@ const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
 # Draw the action rail and timed notices above the retained party and quest
 # panels. Node2D inherits the sheet transform without capturing touch input.
+var rail := Node2D.new()
+var slots: Array[Node2D] = []
+var purse := Node2D.new()
 var overlay := Node2D.new()
 var canvas: CanvasItem = sheet
 var panels := preload("res://field_panels.gd").new()
@@ -179,6 +182,11 @@ static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:
 	return CAMEO.gallery.get(CAMEO.current.get(id, ""), PORTRAITS.get(id, fallback))
 
 
+func _init() -> void:
+	for i in 9:
+		slots.append(Node2D.new())
+
+
 func _ready() -> void:
 	add_child(cameos)
 	add_child(reticle)
@@ -186,9 +194,18 @@ func _ready() -> void:
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
 	sheet.draw.connect(_paint)
+	# Retain unchanged commands between snapshots. Child order keeps the
+	# owner badges above the rail and below tooltips, even on touch.
+	sheet.add_child(rail)
+	rail.draw.connect(_paint_bar.bind(rail, BAR.rail))
+	for i in slots.size():
+		sheet.add_child(slots[i])
+		slots[i].draw.connect(_paint_bar.bind(slots[i], BAR.slot.bind(i)))
+	sheet.add_child(purse)
+	purse.draw.connect(_paint_bar.bind(purse, BAR.pack))
 	sheet.add_child(overlay)
 	overlay.draw.connect(_paint_overlay)
-	for i in 9:
+	for i in slots.size():
 		var b := Button.new()
 		hotkeys.append(b)
 		_button(b, _activate.bind(i))
@@ -626,6 +643,10 @@ func _layout() -> void:
 
 func _redraw() -> void:
 	sheet.queue_redraw()
+	rail.queue_redraw()
+	for slot in slots:
+		slot.queue_redraw()
+	purse.queue_redraw()
 	overlay.queue_redraw()
 
 
@@ -633,7 +654,8 @@ func _process(delta: float) -> void:
 	if gold_left > 0:
 		gold_left = maxf(0.0, gold_left - delta)
 		if gold_left == 0:
-			sheet.queue_redraw()
+			purse.queue_redraw()
+	var gaining := glow > 0
 	glow = maxf(0, glow - delta)
 	age += delta
 	if touch_tip_left > 0:
@@ -662,13 +684,21 @@ func _process(delta: float) -> void:
 		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > age - delta:
 			sheet.queue_redraw()
 			break
-	if info.cast or glow > 0:
+	if info.cast:
 		overlay.queue_redraw()
-	else:
-		for skill in skills:
-			if skill.remaining > age - delta or skill.get("link_time", 0.) > age - delta:
+	# Test at the start of the interval so the last frame clears the
+	# sweep, recovery lock, counter rim and combo label on expiry.
+	var previous := age - delta
+	for i in mini(skills.size(), slots.size()):
+		var skill: Dictionary = skills[i]
+		if (
+			skill.remaining > previous or skill.get("link_time", 0.) > previous
+			or (skill.get("counter", false) and foe.get("remaining", 0.) > previous)
+			or (gaining and i in gains)
+		):
+			slots[i].queue_redraw()
+			if hovered == i:
 				overlay.queue_redraw()
-				break
 
 
 func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
@@ -1123,13 +1153,20 @@ func _paint() -> void:
 		_prompt(i)
 
 
+func _paint_bar(layer: Node2D, paint: Callable) -> void:
+	if info.is_empty():
+		return
+	canvas = layer
+	paint.call(self)
+	canvas = sheet
+
+
 func _paint_overlay() -> void:
 	if info.is_empty():
 		return
 	canvas = overlay
 	var w := sheet.size.x
 	var h := sheet.size.y
-	BAR.draw(self)
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))

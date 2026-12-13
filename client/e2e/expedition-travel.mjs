@@ -43,6 +43,11 @@ const context = await chromium.launchPersistentContext(join(dir, "profile"), {
 });
 try {
   const page = context.pages()[0];
+  const checkpoint = process.argv.includes("--checkpoint");
+  if (checkpoint)
+    await page.addInitScript(() => {
+      window.completedLap = 0;
+    });
   const audio = process.argv.includes("--audio");
   if (audio) await meter(page);
   const session = await context.newCDPSession(page);
@@ -56,25 +61,27 @@ try {
       errors.push(line.slice(0, 300));
     if (!line.startsWith("TRAVEL ")) return;
     const data = JSON.parse(line.slice(7));
-    const sample = session
-      .send("Runtime.getHeapUsage")
-      .then((heap) => {
-        const entry = {
-          ...data,
-          js_bytes: heap.usedSize,
-          backing_bytes: heap.backingStorageSize,
-        };
-        appendFileSync(
-          join(dir, "samples.jsonl"),
-          JSON.stringify(entry) + "\n",
-        );
-        if (data.id === ids.at(-1))
-          console.log("Lap", data.lap, entry.js_bytes, entry.backing_bytes);
-        return entry;
-      })
-      .catch((e) => {
-        errors.push(e.message);
-      });
+    const atStop = checkpoint && data.id === ids.at(-1);
+    const sample = (async () => {
+      if (atStop) await session.send("HeapProfiler.collectGarbage");
+      const heap = await session.send("Runtime.getHeapUsage");
+      const entry = {
+        ...data,
+        collected: atStop,
+        js_bytes: heap.usedSize,
+        backing_bytes: heap.backingStorageSize,
+      };
+      appendFileSync(join(dir, "samples.jsonl"), JSON.stringify(entry) + "\n");
+      if (data.id === ids.at(-1))
+        console.log("Lap", data.lap, entry.js_bytes, entry.backing_bytes);
+      if (atStop)
+        await page.evaluate((lap) => {
+          window.completedLap = lap;
+        }, data.lap);
+      return entry;
+    })().catch((e) => {
+      errors.push(e.message);
+    });
     samples.push(sample);
   });
   const [finish] = await Promise.all([
@@ -83,7 +90,12 @@ try {
       timeout: 120000 + laps * 60000,
     }),
     (async () => {
-      await page.goto(origin + "/?travel=1&laps=" + laps);
+      await page.goto(
+        origin +
+          "/?travel=1&laps=" +
+          laps +
+          (checkpoint ? "&checkpoint=1" : ""),
+      );
       if (!audio) return;
       await page.waitForFunction(() => window.gameMeter);
       console.log(
@@ -104,6 +116,8 @@ try {
     assert.equal(row.lap, 1 + Math.floor(i / ids.length));
     assert.equal(row.id, ids[i % ids.length]);
     assert.equal(row.orphans, 0);
+    assert.equal(row.distant_foes, 0);
+    assert(row.resident_foes >= 0);
     assert(row.js_bytes > 0 && row.backing_bytes > 0 && row.gpu_bytes > 0);
   }
   if (audio) {
@@ -115,8 +129,8 @@ try {
   const peak = Math.max(...rows.map((row) => row.voices));
   console.log("Peak voices", peak);
   assert(peak < 12, "Voice budget exhausted during travel");
-  // Only collect after all timing samples. This isolates retained heap
-  // from transient allocations without changing the measured transitions.
+  // Normal timing runs collect only at the end. The optional memory
+  // run also collected at every lap boundary, outside transition timing.
   await session.send("HeapProfiler.collectGarbage");
   console.log(
     "Settled",

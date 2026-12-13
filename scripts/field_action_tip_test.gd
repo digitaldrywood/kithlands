@@ -37,7 +37,14 @@ func run() -> void:
 	guard.pressed.emit()
 	assert(hud.toast == "Recovering" and orders.size() == 1 and hud.hovered == -1)
 	hud.touch = false
+	# Opening a panel under a stationary cursor must not replace a reward.
 	guard.mouse_entered.emit()
+	assert(hud.hovered == -1)
+	var motion := InputEventMouseMotion.new()
+	guard.gui_input.emit(motion)
+	assert(hud.hovered == -1)
+	motion.relative = Vector2.RIGHT
+	guard.gui_input.emit(motion)
 	assert(hud.hovered == 0)
 	guard.mouse_exited.emit()
 	assert(hud.hovered == -1)

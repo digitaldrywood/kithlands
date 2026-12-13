@@ -401,6 +401,11 @@ func _counts() -> Vector2i:
 func _travel(laps: int) -> void:
 	var baseline: Dictionary = game.state.duplicate(true)
 	var failed := false
+	var checkpoint := false
+	var browser
+	if OS.has_feature("web"):
+		browser = JavaScriptBridge.get_interface("window")
+		checkpoint = "checkpoint=1" in str(browser.location.search).trim_prefix("?").split("&")
 	for lap in laps:
 		for zone in game.world.origins:
 			var start := Time.get_ticks_msec()
@@ -428,6 +433,18 @@ func _travel(laps: int) -> void:
 			if game.region._active_land != zone.id:
 				push_error("Missed destination " + zone.id)
 				failed = true
+			var resident := 0
+			var distant := 0
+			var here: Vector3 = game.point(packet.party[int(packet.leader)])
+			for actor in game.actors.values():
+				if actor.hostile:
+					resident += 1
+					var flat := Vector3(actor.goal.x, 0., actor.goal.z)
+					if flat.distance_to(here) > game.RELEASE_RADIUS + .01:
+						distant += 1
+			if distant:
+				push_error("Stale enemies in " + zone.id)
+				failed = true
 			print(
 				"TRAVEL ",
 				JSON.stringify(
@@ -435,6 +452,8 @@ func _travel(laps: int) -> void:
 						"lap": lap + 1,
 						"id": zone.id,
 						"first_ms": first,
+						"resident_foes": resident,
+						"distant_foes": distant,
 						"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
 						"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 						"orphans": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
@@ -445,6 +464,16 @@ func _travel(laps: int) -> void:
 					}
 				)
 			)
+			# A memory study stops at the same landmark until the browser
+			# has collected and measured. Normal timing runs never pause.
+			if checkpoint and zone.id == game.world.origins.back().id:
+				var deadline := Time.get_ticks_msec() + 15000
+				while browser.completedLap != lap + 1:
+					if Time.get_ticks_msec() > deadline:
+						push_error("Browser checkpoint timed out")
+						failed = true
+						break
+					await get_tree().process_frame
 	print("PROFILE incomplete" if failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(failed))

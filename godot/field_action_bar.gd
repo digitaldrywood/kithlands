@@ -141,7 +141,7 @@ static func _counter(hud, r: Rect2) -> void:
 	hud.canvas.draw_polyline(chevron, color, 3, true)
 
 
-static func draw(hud) -> void:
+static func rail(hud) -> void:
 	var rail: Rect2 = hud.pack.get_rect().expand(Vector2(hud.bar_start, hud.pack.position.y)).grow(
 		6
 	)
@@ -150,50 +150,54 @@ static func draw(hud) -> void:
 	if hud.sheet.size.x >= 1340:
 		hud._scrolls(rail, 42)
 
-	for i in mini(hud.skills.size(), hud.hotkeys.size()):
-		var b: Button = hud.hotkeys[i]
-		if not b.visible:
-			continue
-		var s: Dictionary = hud.skills[i]
-		_icon(hud, b, s.icon, s.locked and s.remaining <= hud.age)
-		var r: Rect2 = b.get_rect()
-		var remaining := maxf(0, s.remaining - hud.age)
-		if remaining > 0 and s.cooldown > 0:
-			var period: float = s.recovery if s.get("recovering", false) else s.cooldown
-			_cooldown(hud, r.grow(-3), clampf(remaining / period, 0, 1), remaining)
-		var counter: bool = s.get("counter", false) and hud.foe.get("remaining", 0.) > hud.age
-		if counter:
-			_counter(hud, r)
-		_keycap(hud, r, hud.action_keys[i])
-		_caster(hud, r, s)
-		# Keep a gutter between full-length hud.skills even with ten slots visible.
-		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
-		if r.position.x > hud.bar_start + 1:
-			var edge := Vector2(r.position.x - 3, r.end.y + 8)
-			hud.canvas.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
-		var window: float = float(s.get("link_time", 0.0)) - hud.age
-		if window > 0:
-			hud.GUIDE.link_badge(hud, r, s.link_name)
-			hud._text(
-				Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
-				"%.1fs" % window,
-				15,
-				Color("83ebd5")
-			)
-		elif s.get("approach"):
-			hud.GUIDE.approach(hud, r, s.approach)
-		if hud.glow > 0 and i in hud.gains:
-			hud.canvas.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
-		var name: String = s.short_name if s.get("short_name", "") else s.name
-		var pt := 15
-		while (
-			pt > 10
-			and hud.font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
-		):
-			pt -= 1
+
+static func slot(hud, i: int) -> void:
+	if i >= hud.skills.size() or not hud.hotkeys[i].visible:
+		return
+	var b: Button = hud.hotkeys[i]
+	var s: Dictionary = hud.skills[i]
+	_icon(hud, b, s.icon, s.locked and s.remaining <= hud.age)
+	var r: Rect2 = b.get_rect()
+	var remaining := maxf(0, s.remaining - hud.age)
+	if remaining > 0 and s.cooldown > 0:
+		var period: float = s.recovery if s.get("recovering", false) else s.cooldown
+		_cooldown(hud, r.grow(-3), clampf(remaining / period, 0, 1), remaining)
+	var counter: bool = s.get("counter", false) and hud.foe.get("remaining", 0.) > hud.age
+	if counter:
+		_counter(hud, r)
+	_keycap(hud, r, hud.action_keys[i])
+	_caster(hud, r, s)
+	# Keep a gutter between full-length hud.skills even with ten slots visible.
+	var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
+	if r.position.x > hud.bar_start + 1:
+		var edge := Vector2(r.position.x - 3, r.end.y + 8)
+		hud.canvas.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
+	var window: float = float(s.get("link_time", 0.0)) - hud.age
+	if window > 0:
+		hud.GUIDE.link_badge(hud, r, s.link_name)
 		hud._text(
-			caption, name, pt, Color("79fff2") if counter else (Color("c5b9ab") if s.locked else (hud.GOLD if i == 8 else hud.LIGHT))
+			Rect2(r.position.x, r.end.y - 19, r.size.x, 18),
+			"%.1fs" % window,
+			15,
+			Color("83ebd5")
 		)
+	elif s.get("approach"):
+		hud.GUIDE.approach(hud, r, s.approach)
+	if hud.glow > 0 and i in hud.gains:
+		hud.canvas.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
+	var name: String = s.short_name if s.get("short_name", "") else s.name
+	var pt := 15
+	while (
+		pt > 10
+		and hud.font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > caption.size.x
+	):
+		pt -= 1
+	hud._text(
+		caption, name, pt, Color("79fff2") if counter else (Color("c5b9ab") if s.locked else (hud.GOLD if i == 8 else hud.LIGHT))
+	)
+
+
+static func pack(hud) -> void:
 	_icon(hud, hud.pack, "bag", false)
 	_keycap(hud, hud.pack.get_rect(), "B")
 	hud._text(

@@ -30,6 +30,11 @@ func _run() -> void:
 	var layers := {"sheet": hud.sheet}
 	if "overlay" in hud:
 		layers.overlay = hud.overlay
+	if "slots" in hud:
+		layers.rail = hud.rail
+		layers.purse = hud.purse
+		for i in hud.slots.size():
+			layers["slot%d" % i] = hud.slots[i]
 	for layer in layers.values():
 		layer.draw.connect(_start)
 	root.add_child(hud)
@@ -54,7 +59,17 @@ func _run() -> void:
 				quit(1)
 				return
 	print("HUD draws ", draws, " callback_us ", elapsed)
-	if draws.has("overlay") and (draws.overlay != 120 or draws.sheet > 22):
+	if draws.has("slot0"):
+		if draws.slot0 != 120 or draws.sheet > 22 or draws.rail != 20 or draws.purse != 20:
+			push_error("Expected just the first skill to cool down")
+			quit(1)
+			return
+		for i in range(1, hud.slots.size()):
+			if draws["slot%d" % i] != 20:
+				push_error("Unexpected idle slot redraw " + str(i))
+				quit(1)
+				return
+	elif draws.has("overlay") and (draws.overlay != 120 or draws.sheet > 22):
 		push_error("Unexpected redraw count for the single-cooldown fixture")
 		quit(1)
 		return

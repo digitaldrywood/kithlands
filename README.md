@@ -15,6 +15,11 @@ Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap
 **Drill**, then **Retry fight** to start over. [Compare both shots and
 see how to test a formation](docs/proofs/expedition-amber-NYl0iNOC/README.md).
 
+Try a narrow passage with a tank in front. When both sides are blocked,
+ranged companions look for room in single file. To see how to keep the
+toolbar responsive, [measure one cooling button](docs/proofs/expedition-tempo-bjxnkK83/README.md)
+and compare the same frame before and after a change.
+
 To animate an attack, [follow a spell from cast to contact](docs/proofs/expedition-flight-Rubey3Ao/README.md).
 Go decides what the hit does. Godot draws its flight and the reaction.
 

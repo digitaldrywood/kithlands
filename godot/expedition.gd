@@ -25,6 +25,10 @@ var mill: Node3D
 var wheel: Node3D
 var camp: Node3D
 var herbs: Node3D
+# Presentation radii. Go still simulates every foe. Spawn a few metres
+# before the 23 m visibility boundary and allow room for short reversals.
+const PRELOAD_RADIUS := 26.
+const RELEASE_RADIUS := 35.
 var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
@@ -573,6 +577,13 @@ func point(data: Dictionary) -> Vector3:
 	return Vector3(data.x, 0, data.z)
 
 
+func _retire(id: String) -> void:
+	var actor: Node3D = actors[id]
+	actors.erase(id)
+	actor.hide()
+	actor.queue_free()
+
+
 func receive(data: Dictionary) -> void:
 	notice.text = ""
 	# A response may precede the queued switch. Only clear the preview once
@@ -641,20 +652,27 @@ func receive(data: Dictionary) -> void:
 	feedback.observe(data, climate.active, weather.current)
 	envoy.refresh(self, data, hero)
 	var enemy_focus: Variant = null
+	var nearby := {}
 	for e in data.enemies:
 		if e.id == data.target and e.hp > 0:
 			enemy_focus = point(e)
+		var distance := point(e).distance_squared_to(hero)
+		if distance <= PRELOAD_RADIUS * PRELOAD_RADIUS or (
+			distance <= RELEASE_RADIUS * RELEASE_RADIUS and actors.has(e.id)
+		):
+			nearby[e.id] = e
 	for id in actors.keys():
-		if not actors[id].hostile and int(id) >= data.party.size():
-			actors[id].queue_free()
-			actors.erase(id)
+		if actors[id].hostile:
+			# This also handles a rare enemy disappearing from the snapshot.
+			if not nearby.has(id):
+				_retire(id)
+		elif int(id) >= data.party.size():
+			_retire(id)
 	enemy_names.clear()
-	for group in [data.party, data.enemies]:
+	for group in [data.party, nearby.values()]:
 		for entity in group:
 			var hostile: bool = entity.has("kind")
 			var dist := point(entity).distance_to(hero)
-			if hostile and dist > 26 and not actors.has(entity.id):
-				continue
 			var style: String = entity.get("appearance", "") + "/" + entity.get("headwear", "")
 			if hostile:
 				style += "/" + entity.get("variant", "")
@@ -665,8 +683,7 @@ func receive(data: Dictionary) -> void:
 					or actors[entity.id].get_meta("style", "") != style
 				)
 			):
-				actors[entity.id].queue_free()
-				actors.erase(entity.id)
+				_retire(entity.id)
 			if not actors.has(entity.id):
 				var actor := Actor.new()
 				add_child(actor)
@@ -903,8 +920,11 @@ func play_event(hit: Dictionary) -> void:
 		and source.casts(hit.kind, hit.get("projectile", ""))
 		and not hit.get("passive", false)
 	):
+		# A warp can retire a recipient between wind-up and release.
+		# Resolve the original instance, never its same-ID replacement.
+		var recipient: int = target.get_instance_id()
 		var launch := func(point: Vector3, color: Color):
-			_launch(point, color, hit, source, target)
+			_launch(point, color, hit, source, instance_from_id(recipient))
 		if hit.kind == "mend" and source.bones.support.waiting():
 			source.mend_release.connect(launch, CONNECT_ONE_SHOT)
 			return
@@ -928,14 +948,18 @@ func play_event(hit: Dictionary) -> void:
 	):
 		# Bound methods compare equal even with different targets. Each
 		# area hit needs its own one-shot callback.
-		var on_contact := func(edge: Vector3): _land(edge, hit, source, target)
+		var recipient: int = target.get_instance_id()
+		var on_contact := func(edge: Vector3):
+			_land(edge, hit, source, instance_from_id(recipient))
 		source.melee_contact.connect(on_contact, CONNECT_ONE_SHOT)
 		return
 	_land(Vector3.INF, hit, source, target)
 
 
 func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> void:
-	if not point.is_finite() or not is_instance_valid(target) or actors.get(hit.target) != target:
+	if not point.is_finite() or not is_instance_valid(source):
+		return
+	if not is_instance_valid(target) or actors.get(hit.target) != target:
 		return
 	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
 	# Resolve the presentation once for both flight and impact. Preserve
@@ -974,7 +998,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 		var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .57
 		if edge.distance_squared_to(at) > .04:
 			feedback.spell(edge, at, tint, false, true)
-	elif not launched and source and source.position.distance_to(target.position) > 2.7:
+	elif not launched and is_instance_valid(source) and source.position.distance_to(target.position) > 2.7:
 		feedback.spell(
 			source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint,
 			hit.amount < 0, false, Callable(), null, "", false, shelf.settings.values.motion > 0

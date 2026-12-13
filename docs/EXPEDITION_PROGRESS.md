@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · Narrow passages
+
+When both flanks close, ranged companions try single file behind the tank.
+[Review combat views, travel memory and cooldown cost](proofs/expedition-tempo-bjxnkK83/README.md).
+Browser graphics handle tables still grow during travel.
+
 ## December 13 · Following a moving target
 
 [Compare a hit, a heal and a target marker](proofs/expedition-flight-Rubey3Ao/README.md).
