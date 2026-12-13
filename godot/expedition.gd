@@ -398,6 +398,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	handle_click(event)
 
 
+# A large opponent near the lens can cover the whole party on a combat
+# resume. Pick a clear opening bearing once, before accepting movement.
+# Never chase a circling enemy or override a turn during play.
+func _open_duel(opponent) -> void:
+	if not opponent or opponent.anchor_height < 3. or orbit != 0. or tilt != 0.:
+		return
+	var separation: Vector3 = center - opponent.position
+	separation.y = 0.
+	if separation.length_squared() < .01 or separation.length_squared() > 25.:
+		return
+	var eye := Vector3(-4.4, 0., 11.65).normalized()
+	var behind := separation.normalized()
+	if eye.dot(behind) < -.15:
+		_turn_view(eye.signed_angle_to(behind, Vector3.UP), .19)
+
+
 func _turn_view(yaw: float, pitch: float) -> void:
 	orbit = wrapf(orbit + yaw, -PI, PI)
 	tilt = clampf(tilt + pitch, -.4, .63)
@@ -697,6 +713,8 @@ func receive(data: Dictionary) -> void:
 	# even the first frame or projecting labels for a distant saved party.
 	if arriving:
 		center = actors[data.party[int(data.leader)].id].position
+		if data.combat and data.get("focus", {}).get("elite", false):
+			_open_duel(actors.get(data.target))
 		_follow_party(0.)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
@@ -1093,6 +1111,11 @@ func _follow_party(dt: float) -> void:
 			var ahead := clampf(toward.dot(toward_eye) - .65, 0., 3.1)
 			var wide := toward_eye * ahead * .52
 			bias = (toward.limit_length(2.7) * .46).lerp(wide, smoothstep(.54, .73, view))
+			# Keep a tall opponent's face below the cast timer while the
+			# leader and the near edge of the danger circle stay in frame.
+			var tall := smoothstep(3.3, 5.1, float(other.anchor_height))
+			var melee := 1. - smoothstep(2.7, 5., toward.length())
+			bias += Vector3.UP * (1.16 * tall * melee * smoothstep(.64, .95, view))
 	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93

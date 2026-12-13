@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Black Flood
+
+Open **Black Flood drill.command**. Once the Pilot begins casting and Wildfire is ready, press **3** then **5**. Rook keeps casting while Alden interrupts. Try **F8 → Retry fight** and set your companions to Auto through **T**. [See the opening camera, keyboard and touch runs and 28 matched fights](proofs/expedition-captain-jYrwE1SM/README.md).
+
 ## December 13 · Stop the second hit
 
 Open **Aftershock drill.command** and enter the fight. Use **2** to shield the party. Watch for double arrows and press **5** to interrupt, or move beyond the rim. Try **F8 → Retry fight** and interrupt the first cast instead. [Compare keyboard, touch and Mac runs](proofs/expedition-echo-Ld1l0lAo/README.md).

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -87,6 +88,8 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 		c.enableCompanionAuto()
 	}
 	retried := false
+	study := recoverPilot && (os.Getenv("KITHLANDS_PILOT_STUDY") == "1" || os.Getenv("KITHLANDS_PILOT_SAVE") != "")
+	ready := false
 	path := filepath.Join(t.TempDir(), "voyage.json")
 	for tier := range f.rescue.Return.Tiers {
 		if !c.v.Frontier.Done || !c.v.Frontier.NextExpedition || c.v.Frontier.Action != "frontier:reckoning" {
@@ -114,6 +117,12 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 					}
 					c.f = g
 					resumed = true
+				}
+				if study && !ready && tier == len(c.f.rescue.Return.Tiers)-1 && c.f.frontierStage().Patrol != "" && c.f.frontierWard() == "" {
+					if e := c.f.foe(c.f.frontierStage().Patrol); e != nil && e.Kind == "wake_lord" && e.Chasing {
+						ready = true
+						c.studyPilot(e.ID)
+					}
 				}
 				c.fight()
 				if recoverPilot && !retried && c.wipes == 1 {
@@ -144,6 +153,9 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 		}
 		c.turn("equip:" + item.ID)
 		c.report(c.f.rescue.Return.TierNames[tier])
+	}
+	if study && !ready {
+		c.fail("no final Pilot checkpoint")
 	}
 	if retried != recoverPilot || c.wipes > 1 || (!recoverPilot && c.wipes != 0) {
 		c.fail("unexpected voyage recovery count")

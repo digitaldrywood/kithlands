@@ -166,13 +166,20 @@ function launch() {
 }
 const vesper = location.hash === '#vesper';
 const aftershock = location.hash === '#aftershock';
-if (aftershock || vesper || location.hash === '#drill') {
+const flood = location.hash === '#flood';
+if (flood || aftershock || vesper || location.hash === '#drill') {
     const briefing = document.getElementById('briefing');
     const footer = arrival.querySelector('footer');
     arrival.classList.add('drill');
     arrival.querySelector('small').textContent = vesper ? 'Boss drill · The Heartwood Den' : 'Boss drill';
     arrival.querySelector('h1').textContent = vesper ? 'Vesper' : 'The Iron Steward';
-    if (aftershock) {
+    if (flood) {
+        arrival.querySelector('small').textContent = 'Veteran drill · The Soundings';
+        arrival.querySelector('h1').textContent = 'Black Flood';
+        const [lead, party] = briefing.querySelectorAll('p');
+        lead.innerHTML = 'Take command of a level 14 party facing the Nameless Pilot. Open <b>Orders (T)</b> to set Rook and Mira to <b>Auto</b>, or direct all three yourself.';
+        party.innerHTML = 'Start <b>Wildfire (3)</b>. Alden can still use <b>Daze (5)</b> or <b>Bulwark (2)</b> while Rook casts. Open <b>Drill (F8)</b> to retry.';
+    } else if (aftershock) {
         arrival.querySelector('small').textContent = 'Boss drill · The Soundings';
         arrival.querySelector('h1').textContent = 'Aftershock';
         const [lead, party] = briefing.querySelectorAll('p');

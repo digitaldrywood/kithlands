@@ -8,6 +8,7 @@ var _guardian: RefCounted
 var _native: RefCounted
 var _airborne := false
 var _draft := 0.
+var _recede := 0.
 var _cycle := 0.
 var _running := 0.
 var _fall := 0.
@@ -287,7 +288,15 @@ func advance(
 			# Draw up over the book, pitch forward, then trail the arms.
 			rig.position.y = .265 + .112 * sin(phase * 2) - hit * .115 + flinch * .23
 			rig.position.y += .084 * _opening + .07 * motion
-			rig.position.z -= .19 * _opening
+			# When the enlarged guardian confronts a hero at melee range,
+			# drift back over the tentacles to clear the open book. The
+			# ring, ground mark and authoritative position stay fixed.
+			var crowded := 0.
+			if actor.facing_target and actor._rest_scale.y > 1.3:
+				crowded = 1. - smoothstep(1.25, 2.38, actor.position.distance_to(actor.aim))
+			_recede = lerpf(_recede, crowded, 1. - exp(-dt * 6.))
+			rig.position.z -= .19 * _opening + .64 * _recede * (1. - hit)
+			rig.position.y += .16 * _recede
 			body.rotation.x = .11 * hit + .033 * sin(phase * 1.47) + .064 * motion
 			body.rotation.z = .045 * cos(phase * 1.47) - .097 * _draft
 			_parts.Orbit.rotation.y = phase * .85 + hit + effort * .38 * sin(phase * 4.)
@@ -462,6 +471,7 @@ func _slump(joint: Node3D, rest: Vector3, amount: float) -> void:
 
 
 func revive(rig: Node3D, size: Vector3) -> void:
+	_recede = 0.
 	for node in _surfaces:
 		if is_instance_valid(node):
 			node.material_override = _surfaces[node]

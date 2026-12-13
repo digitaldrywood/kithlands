@@ -112,7 +112,11 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Reason = f.Company[s.Owner].Name + " is recovering."
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
-		case (!assistant && f.Casting.Remaining > 0) || f.channeling(s.Owner):
+		case f.channeling(s.Owner):
+			s.Reason = "Finish casting first."
+		// A free tank can react while another hero finishes a paid cast.
+		// Only instant defenses bypass the shared manual command slot.
+		case !assistant && f.Casting.Remaining > 0 && (s.Duration != 0 || (s.ID != "guard" && s.ID != "interrupt")):
 			s.Reason = "Finish casting first."
 		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
 			s.Reason = "Everyone is healthy."
@@ -155,11 +159,13 @@ func (f *fieldSession) cast(id string) {
 			f.startCooldown(skill)
 			f.Progress.Message = skill.Name
 			f.dirty = true
+			if skill.Duration == 0 {
+				// Keep any other caster's deadline and original target intact.
+				f.resolveCast(id, f.foe(f.Target))
+				return
+			}
 			f.CastID, f.CastTarget = id, f.Target
 			f.Casting = fieldCast{skill.Name, skill.Duration, skill.Duration}
-			if skill.Duration == 0 {
-				f.finishCast()
-			}
 		}
 		return
 	}

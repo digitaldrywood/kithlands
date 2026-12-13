@@ -1,0 +1,63 @@
+extends SceneTree
+## Use the packaged Black Flood drill and a fresh STUDIO_OUT directory.
+var out := OS.get_environment("STUDIO_OUT")
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _shot(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png(out.path_join(label + ".png")) != OK:
+		push_error("Could not write " + label)
+		quit(1)
+
+
+func _run() -> void:
+	if not DirAccess.dir_exists_absolute(out) or not OS.get_environment("FIELD_PORT").is_valid_int():
+		quit(1)
+		return
+	create_timer(60.).timeout.connect(func(): quit(1))
+	change_scene_to_file("res://expedition.tscn")
+	while not current_scene or not current_scene.booted or not current_scene.shelf.drill:
+		await process_frame
+	var game = current_scene
+	var target: String = game.state.target
+	var tank: Vector3 = game.actors[game.state.party[0].id].position
+	var behind: Vector3 = tank - game.actors[target].position
+	behind.y = 0.
+	if behind.dot(game.camera.position - tank) <= 0.:
+		push_error("Camera opens behind the Pilot")
+		quit(1)
+		return
+	var start: float = game.orbit
+	while not game.state.skills[4].get("counter", false) or game.state.skills[2].remaining > 0.:
+		await process_frame
+	game.order("spark")
+	while not game.state.get("caster", "") == game.state.party[1].hero_id:
+		await process_frame
+	await _shot("wildfire")
+	game.order("interrupt")
+	while not game.state.get("events", []).any(func(e): return e.kind == "interrupt" and e.target == target):
+		await process_frame
+	if game.state.get("caster", "") != game.state.party[1].hero_id or game.state.remaining <= 0.:
+		push_error("Counter broke the channel")
+		quit(1)
+		return
+	await _shot("daze")
+	while not game.state.get("events", []).any(func(e): return e.kind == "spark" and e.target == target):
+		await process_frame
+	await create_timer(.19).timeout
+	await _shot("release")
+	if not is_equal_approx(start, game.orbit):
+		quit(1)
+		return
+	game._turn_view(-game.orbit, -game.tilt)
+	await create_timer(.32).timeout
+	if not is_zero_approx(game.orbit) or not is_zero_approx(game.tilt):
+		quit(1)
+		return
+	await _shot("reset")
+	print("Black Flood passed, opening angle ", rad_to_deg(start), " degrees")
+	quit()
