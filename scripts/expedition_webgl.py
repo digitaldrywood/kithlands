@@ -1,0 +1,54 @@
+"""Bound handle tables in the staged Godot 4.7.2 single-threaded web export.
+
+The stock Emscripten allocator fills every intervening slot with null.
+Cycling regions therefore grows several arrays even after GPU cleanup.
+Only reuse explicit deletions within the same table. Never infer that a
+null gap is free, or recycle programs, shaders or contexts.
+"""
+from pathlib import Path
+import sys
+
+
+def recycle(source: str) -> str:
+    def replace(old: str, new: str) -> None:
+        nonlocal source
+        if source.count(old) != 1:
+            raise ValueError("unrecognized WebGL export near " + old[:45])
+        source = source.replace(old, new)
+
+    allocate = "getNewId:table=>{"
+    fresh = "var ret=GL.counter++;for(var i=table.length;i<ret;i++){table[i]=null}return ret}"
+    reuse = "if(table.free?.length)return table.free.pop();"
+    replace(allocate + fresh, allocate + reuse + fresh)
+    for name, obj in (
+        ("buffers", "buffer"),
+        ("textures", "texture"),
+        ("framebuffers", "framebuffer"),
+        ("renderbuffers", "renderbuffer"),
+        ("syncs", "sync"),
+        ("vaos", "vertexArray"),
+    ):
+        table = "GL." + name
+        slot = f"{table}[id]"
+        # The stock VAO deletion doesn't skip missing IDs. Check all six
+        # tables after the native call, before the original slot is cleared.
+        arg = slot if name == "vaos" else obj
+        reset = "" if name == "vaos" else obj + ".name=0;"
+        method = obj[0].upper() + obj[1:]
+        delete = f"GLctx.delete{method}({arg});"
+        clear = slot + "=null"
+        old = delete + reset + clear
+        release = f"if({slot}){{({table}.free??=[]).push(id);{clear}}}"
+        replace(old, delete + reset + release)
+    return source
+
+
+if __name__ == "__main__":
+    dest = Path(sys.argv[1])
+    try:
+        result = recycle(dest.read_text())
+    except ValueError as error:
+        print(f"Using stock Godot allocator ({error})", file=sys.stderr)
+    else:
+        dest.write_text(result)
+        print("Enabled per-table WebGL handle reuse")

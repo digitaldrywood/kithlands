@@ -128,6 +128,9 @@ if [[ "$mode" != mac ]]; then
   cp godot/icons/compass.svg "$out/web/compass.svg"
   printf '\nhtml/custom_html_shell="res://expedition.html"\n' >> "$out/game/export_presets.cfg"
   godot --headless --path "$out/game" --export-release Web "$out/web/index.html"
+  if [[ "${FIELD_GL_REUSE:-1}" == 1 ]]; then
+    python3 scripts/expedition_webgl.py "$out/web/index.js"
+  fi
   # Keep the original bytes available for clients making range requests.
   for asset in "$out/web/index.wasm" "$out/web/index.pck" "$out/web/index.js"; do
     gzip -nc "$asset" > "$asset.gz.tmp"

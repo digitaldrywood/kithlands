@@ -30,6 +30,11 @@ func _test() -> void:
 	link.enqueue("loot:a:gold")
 	link.enqueue("loot:a:gear-1")
 	link.enqueue("loot:b:all")
+	link._warming = true
+	link._process(15.)
+	assert(link.sent.is_empty() and not link.in_flight)
+	assert(link.orders.size() == 3 and link.intent.leader == 1)
+	link._warming = false
 	assert(await link.prepare_save())
 	assert(link.sent == [[1, "loot:a:gold"], [-1, "loot:a:gear-1"], [-1, "loot:b:all"]])
 	await process_frame

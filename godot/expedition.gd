@@ -593,6 +593,7 @@ func receive(data: Dictionary) -> void:
 	bag.equipment.stylist.catalog(data)
 	if data.get("creating", false):
 		if not founding:
+			link.warm_scene()
 			founding = load("res://founding.gd").new()
 			add_child(founding)
 			founding.ordered.connect(order)
@@ -625,6 +626,7 @@ func receive(data: Dictionary) -> void:
 			arrival.enter(data)
 			await RenderingServer.frame_post_draw
 			await get_tree().process_frame
+		link.warm_scene()
 		setup_world(data.world)
 	if (
 		not state.is_empty()

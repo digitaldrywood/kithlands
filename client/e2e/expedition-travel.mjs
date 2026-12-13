@@ -63,7 +63,13 @@ try {
     const data = JSON.parse(line.slice(7));
     const atStop = checkpoint && data.id === ids.at(-1);
     const sample = (async () => {
-      if (atStop) await session.send("HeapProfiler.collectGarbage");
+      if (atStop) {
+        // The console retains each diagnostic line, including its chain of
+        // per-byte strings from the engine. Samples are already on disk or
+        // held in Node. Exclude that history from the page's retained heap.
+        await session.send("Runtime.discardConsoleEntries");
+        await session.send("HeapProfiler.collectGarbage");
+      }
       const heap = await session.send("Runtime.getHeapUsage");
       const entry = {
         ...data,

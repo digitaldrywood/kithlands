@@ -628,7 +628,7 @@ Target:
 - [ ] Reasonable initial downloads · [17.33 MB compressed core including engine and JS, 12.42 MB shared field](proofs/expedition-amber-NYl0iNOC/README.md#when-the-field-opens). Full cold mobile transfer still needs measurement.
 - [x] [Keep one loading screen through the first playable draw](proofs/expedition-arrival-frZL4fIF/README.md) and expose recovery after a failed pack.
 - [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. [Cache-enabled Chrome reloads](proofs/expedition-arrival-frZL4fIF/README.md#measuring-a-normal-reload) still took 6.2–6.5 seconds in two local samples. [Browser loading measurements](proofs/expedition-launch-KSgsfR59/README.md) show faster cold starts with grouped archive reads and 29.5% smaller landscapes. Multi-second startup and region loads remain open.
-- [ ] Stable memory consumption
+- [ ] Stable memory consumption · [Chrome handle reuse and 180 visits](proofs/expedition-handles-3dv53SLp/README.md). Full process and physical tablet measurements remain open.
 
 Maintain:
 

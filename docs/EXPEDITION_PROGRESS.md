@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+## December 13 · Repeated journeys
+
+[Compare Chrome memory across the same 108 stops](proofs/expedition-handles-3dv53SLp/README.md).
+Reusing released WebGL identifiers reduced JavaScript heap growth by 93%
+on that route. A separate 180-stop test excludes retained console logs.
+The Mac application uses Metal and needs no change to its graphics tables.
+
 ## December 13 · Narrow passages
 
 When both flanks close, ranged companions try single file behind the tank.

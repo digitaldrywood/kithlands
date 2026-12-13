@@ -8,7 +8,9 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
+
+const engine = process.argv.includes("--webkit") ? webkit : chromium;
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const port = Number(process.argv[2]);
@@ -45,6 +47,13 @@ if (tall && !court && !reckoning && !process.argv.includes("--cycle"))
     "Use --tall with --cycle, --reckoning or --court for portrait targeting",
   );
 const portrait = tall || process.argv.includes("--touch");
+if (
+  engine === webkit &&
+  reckoning &&
+  portrait &&
+  process.argv.includes("--evade")
+)
+  throw Error("The portrait dodge test uses Chrome touch events");
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
@@ -124,7 +133,7 @@ try {
       Number(bound) > 0 &&
       Number(bound) <= 65535,
   );
-  browser = await chromium.launchPersistentContext(join(dir, "profile"), {
+  browser = await engine.launchPersistentContext(join(dir, "profile"), {
     viewport: portrait
       ? tall
         ? { width: 740, height: 1120 }
@@ -132,7 +141,7 @@ try {
       : { width: 1280, height: 720 },
     headless: process.argv.includes("--headless"),
     hasTouch: portrait,
-    ...(process.platform === "darwin"
+    ...(engine === chromium && process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),
   });

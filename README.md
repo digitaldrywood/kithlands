@@ -345,6 +345,10 @@ changing the spray width and see how the pattern changes at soil level.
   it. The [HUD](godot/field_hud.gd) draws the timer on its own layer so
   the party portraits can stay in place. We [compared the same frames](docs/proofs/expedition-hud-CGkprO4Y/README.md)
   to make sure the faster version still looked the same.
+- **Memory** — A browser gives each texture a number. When you leave a
+  town, the game can reuse the numbers from textures it released. [Follow
+  the same route through nine towns](docs/proofs/expedition-handles-3dv53SLp/README.md)
+  to see how much memory the browser keeps.
 - **Playtesting** — [Playwright](client/e2e/expedition-benchmark.mjs) visits
   the same places in a browser so we can [compare pictures](docs/proofs/expedition-reef-5IH7SJ/README.md).
 

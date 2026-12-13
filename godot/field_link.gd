@@ -13,6 +13,7 @@ var in_flight := false
 var menu_open := false
 var _failures := 0
 var arrived := false
+var _warming := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
 var _tags := PackedStringArray()
@@ -39,9 +40,22 @@ func _ready() -> void:
 	request_completed.connect(receive)
 
 
+# WebGL can block the main thread long enough to time out a request
+# during shader compilation. Wait for the scene and the first camera
+# update to draw. Leave the pack loader and menu in charge of their own
+# pause states, and keep any pending inputs queued.
+func warm_scene() -> void:
+	if not OS.has_feature("web") or _warming:
+		return
+	_warming = true
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	_warming = false
+
+
 func _process(dt: float) -> void:
 	delay -= dt
-	if menu_open or in_flight or delay > 0:
+	if _warming or menu_open or in_flight or delay > 0:
 		return
 	_send(axis)
 
