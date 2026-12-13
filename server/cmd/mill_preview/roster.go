@@ -22,6 +22,7 @@ type fieldHero struct {
 	Paths        []string     `json:"paths,omitempty"`
 	Classes      []classCard  `json:"classes"`
 	ClassID      string       `json:"class_id"`
+	LineageID    string       `json:"lineage_id,omitempty"`
 	LineageSkill string       `json:"lineage_skill"`
 	StoryLevel   int          `json:"story_level"`
 	LineageLevel int          `json:"lineage_level"`
@@ -367,6 +368,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 	for i, h := range v.Roster {
 		v.Roster[i] = f.hero(h.ID)
 		lineage := f.rules.Ancestry[h.ID]
+		v.Roster[i].LineageID = lineage.ID
 		v.Roster[i].LineageSkill = lineage.Name
 		v.Roster[i].LineageLevel = lineage.Unlock
 		v.Roster[i].masteryView = f.masteryView(h.ID)

@@ -51,6 +51,44 @@ func _test() -> void:
 	hud.party_tip_left = duration
 	hud.coach_party(duration, true, false)
 	assert(not hud.party_tip.visible and hud.party_tip_left == 0)
+	_check_handoff(hud)
 	hud.free()
 	print("PASS party lesson visibility, timeout, handoff, controls and menu dismissal")
 	quit()
+
+
+func _check_handoff(hud: HUD) -> void:
+	hud.info = {
+		"party": [
+			{"name": "Alden", "hero_id": "alden", "id": "0", "hp": 40},
+			{"name": "Mira", "hero_id": "mira", "id": "1", "hp": 35}
+		],
+		"leader": 0,
+		"roster": [
+			{"id": "mira", "lineage_id": "moonwell"},
+			{"id": "alden", "lineage_id": "rally"}
+		]
+	}
+	hud.skills.resize(9)
+	hud.skills[8] = {"id": "rally", "owner": 0, "locked": true, "reason": "Not enough mana."}
+	hud.skills[0] = {"id": "slash", "locked": false}
+	var sent := []
+	hud.ordered.connect(func(id): sent.append(id))
+	hud.select_member.connect(func(i): hud.incoming_hero = hud.info.party[i].hero_id)
+	hud.touch = false
+	hud._activate(8)
+	assert(sent.is_empty() and hud.toast == "Not enough mana.")
+	hud.members[1].begin(hud, 1)
+	hud.members[1].handoff(hud, 1)
+	hud._activate(8)
+	hud.use_slot(0)
+	assert(sent == ["moonwell", "slash"])
+	# The displayed leader is still Alden. Re-selecting him must win.
+	hud.members[0].begin(hud, 0)
+	hud.members[0].handoff(hud, 0)
+	assert(hud.incoming_hero == "alden")
+	hud.use_slot(8)
+	assert(sent == ["moonwell", "slash", "rally"])
+	hud.incoming_hero = "removed"
+	hud.use_slot(8)
+	assert(sent.size() == 3)

@@ -98,7 +98,11 @@ func handoff(hud, slot: int) -> void:
 	_serial += 1
 	if _inspected or not _same(hud, slot):
 		return
-	if hud.info.party[slot].hp <= 0 or slot == hud.info.leader:
+	# A second tap can reverse a switch before the first response arrives.
+	var selected: bool = (
+		_pressed_hero == hud.incoming_hero if hud.incoming_hero else slot == hud.info.leader
+	)
+	if hud.info.party[slot].hp <= 0 or selected:
 		_inspect(hud, slot)
 		return
 	hud.select_member.emit(slot)

@@ -139,6 +139,7 @@ var skills: Array = []
 var danger := 0
 var high_contrast := false
 var action_keys := "123456789"
+var incoming_hero := ""
 var options: Array = []
 var hovered := -1
 var age := 0.0
@@ -309,12 +310,25 @@ func _hold(i: int) -> void:
 func _activate(i: int) -> void:
 	if inspecting:
 		return
-	if i < skills.size():
-		var skill: Dictionary = skills[i]
-		if skill.locked:
-			notify(_requirement(skill))
-		else:
-			ordered.emit(skill.id)
+	use_slot(i, true)
+
+
+func use_slot(i: int, check_lock := false) -> void:
+	if i < 0 or i >= skills.size():
+		return
+	# Only the ninth slot follows control. Resolve it at input time, before
+	# a later switch can redirect the order. The server validates readiness.
+	if i == 8 and incoming_hero:
+		for hero in info.get("roster", []):
+			if hero.id == incoming_hero and hero.get("lineage_id", ""):
+				ordered.emit(hero.lineage_id)
+				return
+		return
+	var skill: Dictionary = skills[i]
+	if check_lock and skill.locked:
+		notify(_requirement(skill))
+	else:
+		ordered.emit(skill.id)
 
 
 func interact_first() -> void:

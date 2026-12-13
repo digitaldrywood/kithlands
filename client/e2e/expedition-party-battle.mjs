@@ -360,6 +360,65 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS · Vesper defeated through browser controls");
+  } else if (process.argv.includes("--heritage")) {
+    // Delay Mira's handoff in flight. On return, delay the preceding poll
+    // so that the handoff and the cast leave in a single command.
+    await page.waitForTimeout(500);
+    for (const [slot, skill] of [
+      [2, "moonwell"],
+      [0, "rally"],
+    ]) {
+      let release;
+      const gate = new Promise((resolve) => {
+        release = resolve;
+      });
+      const match = (r) =>
+        r.url().includes("/step?") &&
+        (slot === 0 || r.postDataJSON()?.leader === slot);
+      const delay = async (route) => {
+        if (match(route.request())) await gate;
+        await route.continue();
+      };
+      await page.route("**/step?*", delay);
+      const switching = page.waitForRequest(match, { timeout: 6000 });
+      const cast = page.waitForResponse(
+        (r) =>
+          r.url().includes("/step?") && !!r.request().postDataJSON()?.action,
+        { timeout: 9000 },
+      );
+      try {
+        if (slot === 0) await switching;
+        if (portrait) await page.touchscreen.tap(43, 30 + slot * 47);
+        else await page.keyboard.press("F" + (slot + 1));
+        if (slot !== 0) await switching;
+        if (portrait) await page.touchscreen.tap(580, 973);
+        else await page.keyboard.press("9");
+        await page.waitForTimeout(120);
+      } finally {
+        release();
+      }
+      const response = await cast;
+      await page.unroute("**/step?*", delay);
+      const state = await response.json();
+      assert.equal(state.leader, slot);
+      const command = response.request().postDataJSON();
+      assert.equal(command.action, skill);
+      assert.equal(command.leader, slot === 0 ? 0 : undefined);
+      assert.equal(state.skills.at(-1).id, skill);
+      assert(
+        state.skills.at(-1).remaining > 0,
+        JSON.stringify(state.skills.at(-1)),
+      );
+      assert.equal(
+        state.events.filter((e) => e.kind === skill && e.actor === String(slot))
+          .length,
+        1,
+      );
+      await page.waitForTimeout(220);
+      await shot(skill);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS · Handoff uses the incoming hero’s heritage power");
   } else if (process.argv.includes("--channel")) {
     if (portrait) await page.touchscreen.tap(308, 973);
     else await page.keyboard.press("3");

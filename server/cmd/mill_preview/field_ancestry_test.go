@@ -17,6 +17,17 @@ func TestFieldAncestry(t *testing.T) {
 				t.Fatal("missing ancestry action")
 			}
 			s := v.Skills[8]
+			for _, member := range v.Party {
+				found := false
+				for _, hero := range v.Roster {
+					if hero.ID == member.HeroID {
+						found = hero.LineageID != "" && hero.LineageID == f.rules.Ancestry[member.HeroID].ID
+					}
+				}
+				if !found {
+					t.Fatalf("missing handoff skill for %s", member.HeroID)
+				}
+			}
 			if s.Locked || s.Owner != leader || s.ID != f.rules.Ancestry[h.ID].ID {
 				t.Fatal("wrong leader skill", s)
 			}

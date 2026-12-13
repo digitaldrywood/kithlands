@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Fast handoffs
+
+[Switch to Mira and cast immediately](proofs/expedition-handoff-gJd9L4TP/README.md). **F3 → 9** uses Moonwell even before the hotbar has refreshed. **F1 → 9** returns to Alden for Watch Cord. Tested in a boss fight with keyboard and emulated touch.
+
 ## December 13 · Shoreline rendering
 
 [Inspect the four districts](proofs/expedition-banks-qsoJPtMG/README.md). The renderer skips buried water and submerged ground while preserving a band around each shore. The matched Chrome views used 7.9–24.3% fewer primitives. Mac and Chrome kept similar frame rates. Physical tablet testing remains open.

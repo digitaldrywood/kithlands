@@ -796,7 +796,7 @@ Added December 12 at the player's request. This work is part of the goal and mus
 
 - [x] Switch control instantly among the tank, healer and damage dealer by key or party frame. Keep fighting in real time. The newly controlled hero yields decisions to the player, and the hero relinquished resumes the saved behavior.
 - [x] Offer intuitive saved profiles per hero without requiring a scripting language. Start with understandable defaults. Allow prioritization, healing thresholds, mana reserves, threat safety, evasion and major cooldown rules.
-- [x] Switch automatically between ordinary fights and engaged bosses, with quick player overrides. Keep long cooldowns for important fights when requested. No resets or duplicate casts on handoff.
+- [x] Switch automatically between ordinary fights and engaged bosses, with quick player overrides. Keep long cooldowns for important fights when requested. No resets or duplicate casts on handoff. [Delayed handoffs and immediate casts](proofs/expedition-handoff-gJd9L4TP/README.md) checked on desktop and emulated touch.
 - [x] Allow a healer to contribute damage when allies are safe, sufficient mana remains and the tank has established threat. Prevent companions from initiating unnecessary pulls. Show active profile, threat and a short explanation of what the hero is doing.
 - [x] Verify a tank → healer → tank emergency handoff, healing under pressure, safe damage with surplus mana, boss transitions, interrupt and cooldown behavior, save/reload and roster changes. Check desktop and touch layouts during combat.
 

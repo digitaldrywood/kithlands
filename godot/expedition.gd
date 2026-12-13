@@ -135,7 +135,7 @@ func _ready() -> void:
 	hud.add_child(impacts)
 	hud.move_child(impacts, 0)
 	hud.ordered.connect(order)
-	hud.select_member.connect(func(i: int): link.intent.leader = i)
+	hud.select_member.connect(_select_member)
 	hud.cycle_target.connect(func(): link.intent.target = "next")
 	hud.formation.connect(formation)
 	hud.cycle_light.connect(change_light)
@@ -177,7 +177,10 @@ func _ready() -> void:
 	if atlas.has_signal("interact"):
 		atlas.connect("interact", func(id: String): order("use:" + id))
 	link.snapshot.connect(receive)
-	link.disconnected.connect(func(): notice.text = "Reconnecting to the expedition…")
+	link.disconnected.connect(func():
+		hud.incoming_hero = ""
+		notice.text = "Reconnecting to the expedition…"
+	)
 	add_child(landscapes)
 	add_child(link)
 	add_child(shelf)
@@ -272,6 +275,14 @@ func navigate(p: Vector2) -> void:
 	link.navigate(p)
 
 
+func _select_member(slot: int) -> void:
+	if slot < 0 or slot >= state.party.size() or state.party[slot].hp <= 0:
+		return
+	hud.incoming_hero = state.party[slot].hero_id
+	link.intent.leader = slot
+	link.delay = 0.
+
+
 func order(id: String) -> void:
 	approaching = ""
 	if id.begins_with("use:") and sites.has(id.substr(4)):
@@ -319,11 +330,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode >= KEY_0 and event.keycode <= KEY_Z:
 			index = hud.action_keys.find(String.chr(event.keycode))
 		if index >= 0 and index < state.skills.size():
-			order(state.skills[index].id)
+			hud.use_slot(index)
 			return
 		match event.keycode:
 			KEY_F1, KEY_F2, KEY_F3:
-				link.intent.leader = event.keycode - KEY_F1
+				_select_member(event.keycode - KEY_F1)
 			KEY_TAB:
 				link.intent.target = "next"
 			KEY_ESCAPE:
@@ -542,6 +553,10 @@ func point(data: Dictionary) -> Vector3:
 
 func receive(data: Dictionary) -> void:
 	notice.text = ""
+	# A response may precede the queued switch. Only clear the preview once
+	# the latest request has actually left the single-flight queue.
+	if not link.intent.has("leader"):
+		hud.incoming_hero = ""
 	bag.equipment.stylist.catalog(data)
 	if data.get("creating", false):
 		if not founding:
