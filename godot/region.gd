@@ -128,6 +128,8 @@ var _workshop: Node3D
 var _sky: Node3D
 var _building_land := false
 var _broad_scatter := false
+var _toll_site := Vector3.INF
+var _watch_gate := Vector3.INF
 
 
 func _terrain_materials(weather: Node3D) -> void:
@@ -188,6 +190,13 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for site in world.sites:
 		if site.get("wild", false):
 			continue
+		if site.id == "toll_road":
+			_toll_site = Vector3(site.x, 0., site.z)
+			for prop_data in world.get("decor", []):
+				var at := Vector3(prop_data.x, 0., prop_data.z)
+				if prop_data.kind == "Arch" and at.distance_to(_toll_site) < 10.:
+					_watch_gate = at
+					break
 		if site.id == "roads":
 			place("Banner", site.x - 1, site.z - 1, 1, 0)
 			place("Bushel", site.x + 1, site.z - 1, 1, 0)
@@ -324,7 +333,7 @@ func flush() -> void:
 			instance.visibility_range_end = 31
 		elif kind in ["Fan", "Coral"]:
 			instance.material_override = materials.Colony
-		elif kind in verge_kinds:
+		elif kind in verge_kinds or kind == "WatchFescue":
 			instance.material_override = (
 				materials.Rock if kind in ["Scoria", "Pyrite"] else materials.Plant
 			)
@@ -523,6 +532,12 @@ func indoors() -> bool:
 
 func follow(point: Vector3) -> void:
 	_stream_homeland(point)
+	# Load once on the approach. The other homelands do not pay the
+	# geometry cost of the Vale crossing during initial scene assembly.
+	if _toll_site.is_finite() and point.distance_squared_to(_toll_site) < 54. * 54.:
+		preload("res://broken_watch.gd").new("Raven crossing").build(self, _toll_site, _watch_gate)
+		_toll_site = Vector3.INF
+		flush()
 	residents.follow(point, _sky.current == 2)
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)

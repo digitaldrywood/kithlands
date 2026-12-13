@@ -39,6 +39,7 @@ uniform float wind_strength = 1.0;
 uniform bool foliage;
 uniform bool timber;
 uniform bool ground;
+uniform vec2 toll;
 uniform bool pool;
 uniform bool lava;
 uniform bool reef;
@@ -390,6 +391,24 @@ void fragment(){
 		// the upland gravel on it obscures the sand and costs two taps.
 		vec4 relief=texture(moraine,p*.32);
 		float cover=0.;
+		// Vale meshes have no path UV. Follow the toll crossing in world space.
+		if(habitat==0 && toll.x!=0. && all(lessThan(abs(position.xz-toll+vec2(3.,0.)),vec2(16.5,12.)))){
+			vec2 lane=position.xz-toll;
+			vec2 lanes=abs(vec2(lane.x-4.-.17*sin(.65*lane.y),lane.y-.25*sin(.51*lane.x)));
+			float district=1.-smoothstep(9.,12.,max(abs(lane.y),abs(lane.x+3.)*.73));
+			float road=min(lanes.x,lanes.y);
+			vec4 grass=texture(scatter,position.xz*.54+.04*stain);
+			vec4 chip=texture(lithic,position.xz*1.23+.074*stain);
+			float edge=road+1.3*(grass.a-.55)+2.1*(stain-.5)+.7*(detail-.5);
+			cover=smoothstep(1.0,2.57,edge)*district;
+			float rut=1.-smoothstep(.045,.18,abs(road-.82+.13*(chip.b-.68)));
+			vec3 turf=mix(vec3(.016,.029,.014),vec3(.070,.095,.035),grass.a);
+			vec3 loam=mix(ALBEDO,vec3(.103,.071,.041),.52*district);
+			ALBEDO=mix(loam,turf*(.45+.62*detail+.41*stain)*(1.-.32*sheen),cover)*(1.-.35*district*rut);
+			relief.rg+=(chip.rg-.5)*.74*district;
+			relief.b*=mix(1.,chip.b,.84*district);
+			relief=mix(relief,vec4(mix(grass.rg,relief.rg,.24),.76+.24*grass.a,.2+.5*grass.b),cover);
+		}
 		if(habitat==1 || habitat==3 || habitat==7){
 			// A broken edge between compacted earth and wiry grass, with
 			// gradual colour at a distance and individual blades close up.

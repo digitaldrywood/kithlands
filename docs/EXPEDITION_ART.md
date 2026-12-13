@@ -1,5 +1,12 @@
 # The Old Mill visual benchmark
 
+## December 13 · The old toll road
+
+[Compare the road in four directions](proofs/expedition-watch-TEp2JUWE/README.md).
+Use **Range drill.command** to see the Copper Thief at Brokenwatch. Look
+for the broken wheel by the arch. The bottles and copper coil connect
+this spot to two local stories. The chest remains a separate object.
+
 ## December 13 · Following a moving target
 
 [Compare a hit, a heal and a target marker](proofs/expedition-flight-Rubey3Ao/README.md).

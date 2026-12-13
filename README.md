@@ -341,6 +341,10 @@ changing the spray width and see how the pattern changes at soil level.
   A flat sheet disappears when you turn it sideways. In the
   [reef shader](godot/reef_light.gdshader), find `span` to see how
   the sheet follows your eye while the light keeps its direction.
+- **Building places** — Look at [the old toll crossing](docs/proofs/expedition-watch-TEp2JUWE/README.md).
+  What happened to the cart? Find the loop in [the scenery script](godot/broken_watch.gd)
+  that draws the wheel. It skips two pieces of the rim so you can see
+  where it broke.
 - **Making games run smoothly** — Watch the timer on a skill after you use
   it. The [HUD](godot/field_hud.gd) draws the timer on its own layer so
   the party portraits can stay in place. We [compared the same frames](docs/proofs/expedition-hud-CGkprO4Y/README.md)

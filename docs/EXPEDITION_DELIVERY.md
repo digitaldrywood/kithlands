@@ -1,5 +1,12 @@
 # Play the December 13 expedition
 
+## December 13 · The old toll road
+
+[Compare the road in four directions](proofs/expedition-watch-TEp2JUWE/README.md).
+Use **Range drill.command** to see the Copper Thief at Brokenwatch. Look
+for the broken wheel by the arch. The bottles and copper coil connect
+this spot to two local stories. The chest remains a separate object.
+
 ## December 13 · Repeated journeys
 
 [Compare Chrome memory across the same 108 stops](proofs/expedition-handles-3dv53SLp/README.md).
