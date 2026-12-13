@@ -1406,6 +1406,35 @@ def wild_lids(h, side, center, rim, rise, tint, eye, brow_start):
             prev_shifts = shifts
 
 
+def wild_iris(h, cx, cy, front_depth, radius, curvature, dyes):
+    """A domed iris with a limbal ring and radial fibres on the moving cap."""
+    def socket(vertex, amount):
+        # The Blender depth axis points into the head.
+        return curvature * amount * (2 * (vertex.x - cx) + amount)
+
+    def point(i, r):
+        a = tau * (i % 32) / 32
+        x, y = r * radius * cos(a), r * radius * sin(a)
+        return cx + x, cy + y, front_depth - curvature * (x * x + y * y)
+
+    center = point(0, 0)
+    for i in range(32):
+        edge = 0.76 + 0.09 * sin(i * 2.7)
+        adjacent = 0.76 + 0.09 * sin(((i + 1) % 32) * 2.7)
+        a, b = point(i, 0.58), point(i + 1, 0.58)
+        h.face(deep, center, a, b)
+        for outer, other, dye in (
+            (edge, adjacent, dyes[i % 3]),
+            (0.93, 0.93, dyes[1]),
+            (1, 1, dyes[2]),
+        ):
+            u, v = point(i, outer), point(i + 1, other)
+            h.face(dye, a, u, v, b)
+            a, b = u, v
+    h.ball(ivory, cx - radius * 0.28, cy + radius * 0.27, front_depth, 0.0026, 0.0026, 0.002, 8)
+    return socket
+
+
 def beak(h, point):
     k = h.k
     y = k.head
@@ -1444,6 +1473,20 @@ def beak(h, point):
             k.trim if j % 3 == 0 else None,
             curve=0.043,
         )
+    # Shingled forehead feathers bridge the cere and the long crest.
+    for row in range(3):
+        for j in range(-4, 5):
+            t = (j + 0.25 * (row % 2)) / 4
+            lift = 0.029 * row + 0.018 * t * t
+            depth = 0.13 - 0.036 * t * t - 0.009 * row
+            h.petal(
+                (0.068 * t, y + 0.183 + lift, depth - 0.028),
+                (0.055 * t, y + 0.116 + lift + 0.004 * sin(5 * j), depth),
+                0.012,
+                k.hair if j % 3 == row else k.main,
+                k.strand if j % 4 == row else None,
+                curve=0.012,
+            )
     # Falcon maxilla curves down over a separate ochre lower mandible.
     # A continuous keratin surface, shaded from the dark hook to the
     # amber cere. Shared normals keep the beak from reading as metal bands.
@@ -1516,21 +1559,10 @@ def beak(h, point):
         h.ball(deep, s * 0.056, y + 0.128, 0.091, 0.037, 0.0255, 0.02, 16)
         h.ball("bc6e23", s * 0.056, y + 0.129, 0.104, 0.023, 0.019, 0.02, 16)
         pupil = motion.mark(h)
-        h.ball(ink, s * 0.055, y + 0.128, 0.117, 0.012, 0.0121, 0.009, 16)
-        h.ball(ivory, s * 0.049, y + 0.134, 0.125, 0.0032, 0.0032, 0.0022, 7)
-        # Short rays of amber stop at the pupillary border. They travel
-        # with the eye instead of scoring the pupil during a glance.
-        for i in range(12):
-            a = tau * i / 12
-            h.thread(
-                k.iris if i % 3 else "754021",
-                [
-                    (s * 0.055 + r * cos(a), y + 0.128 + r * 0.87 * sin(a), d)
-                    for r, d in [(0.013, 0.12), (0.016, 0.1187), (0.021, 0.112)]
-                ],
-                [0.0002, 0.00068, 0.00012],
-                4,
-            )
+        socket = wild_iris(
+            h, s * 0.056, y + 0.128, 0.126, 0.017, 20,
+            ("ffce61", k.iris, "713916"),
+        )
         iris_end = motion.mark(h)
         brow_start = motion.mark(h)
         for i in range(4):
@@ -1542,7 +1574,7 @@ def beak(h, point):
                 edge if not i else None,
             )
         motion.eyes(
-            h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034)
+            h, eye, y + 0.128, brow_start, motion.mark(h), (pupil, iris_end, 0.0034), socket
         )
         wild_lids(
             h, s, (0.056, y + 0.128, 0.104), 0.017, 0.014, "36432c", eye, brow_start
@@ -1740,7 +1772,7 @@ def grove(h, point):
     for s in [-1, 1]:
         h.strands = set()
         # Knotted hollows around a pair of sap-lit eyes.
-        h.ball(deep, s * 0.058, y + 0.155, 0.133, 0.058, 0.028, 0.03)
+        h.ball("37211b", s * 0.056, y + 0.153, 0.132, 0.054, 0.031, 0.029, 16)
         # Gnarled growth rings close over the eye hollows. Turn the
         # outer grain towards the cheek rather than tracing concentric ovals.
         for ring in range(3):
@@ -1766,24 +1798,29 @@ def grove(h, point):
         eye = motion.mark(h)
         h.ball("d7ac5c", s * 0.053, y + 0.151, 0.159, 0.028, 0.012, 0.009, 16)
         pupil = motion.mark(h)
-        h.ball("36482b", s * 0.053, y + 0.151, 0.165, 0.016, 0.014, 0.005, 12)
-        h.ball("8e9734", s * 0.053, y + 0.151, 0.166, 0.014, 0.013, 0.005, 14)
-        h.ball(deep, s * 0.053, y + 0.151, 0.169, 0.0091, 0.0096, 0.004, 14)
-        h.ball(ivory, s * 0.053 - 0.004, y + 0.155, 0.172, 0.0027, 0.0027, 0.0026, 6)
+        socket = wild_iris(
+            h, s * 0.053, y + 0.151, 0.171, 0.015, 10,
+            ("dad868", "95a438", "38482b"),
+        )
         brow_start = motion.mark(h)
+        # A raised knot on one side turns the gaze into a question.
         for i in range(4):
+            arch = 0.004 * s + i * 0.012
             h.sweep(
-                grain if i == 1 else bark,
+                ("72422a", "975832", bark, "79472a")[i],
                 [
-                    (s * 0.017, y + 0.157 + i * 0.012, 0.161),
-                    (s * 0.072, y + 0.192 + i * 0.013, 0.137),
-                    (s * 0.119, y + 0.216 + i * 0.018, 0.089),
-                    (s * 0.14, y + 0.295 + i * 0.021, 0.042),
+                    (s * (0.009 + i * 0.003), y + 0.168 + i * 0.01, 0.154),
+                    (s * 0.043, y + 0.182 + arch, 0.153 - 0.003 * i),
+                    (s * 0.079, y + 0.193 + arch, 0.142 - 0.003 * i),
+                    (s * 0.116, y + 0.212 + arch, 0.097),
+                    (s * (0.144 - 0.006 * i), y + 0.302 + arch, 0.042),
                 ],
-                [0.01, 0.018, 0.012, 0.001],
+                [0.007, 0.014, 0.017, 0.013, 0.0007],
+                7,
+                2,
             )
         motion.eyes(
-            h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046)
+            h, eye, y + 0.151, brow_start, motion.mark(h), (pupil, brow_start, 0.0046), socket
         )
         wild_lids(h, s, (0.053, y + 0.151, 0.157), 0.011, 0.011, bark, eye, brow_start)
         # The temple roots grow from two uneven forks at the ear.
@@ -1816,19 +1853,24 @@ def grove(h, point):
                 [0.002, 0.0055, 0.009, 0.001],
                 6,
             )
+        # The cheek buttresses wrap inwards under the smile line. Only
+        # the inner roots reach the collar. The rest follow the jaw.
         for i in range(19):
-            a = s * (0.29 + i * 0.146)
+            a = 0.31 + i * 0.146
+            curl = sin(2.19 * i + 0.49 * s)
+            reach = exp(-((i / 3.7) ** 2))
+            twist = 0.11 * sin(1.7 * i + s)
             h.sweep(
                 rng.choice([bark, k.skin, grain]),
                 [
-                    (0.124 * sin(a), y + 0.134 + 0.007 * sin(i), 0.151 * cos(a)),
-                    (0.139 * sin(a + 0.052 * cos(i)), y + 0.081, 0.15 * cos(a)),
-                    (0.109 * sin(a - 0.087 * sin(i)), y + 0.004, 0.139 * cos(a)),
-                    (0.072 * sin(a), y - 0.09 + 0.04 * sin(i), 0.142 * cos(a) + 0.071),
-                    (0.043 * sin(a), y - 0.165 + 0.071 * sin(2.19 * i), 0.213 * cos(a)),
+                    (s * 0.131 * sin(a + 0.19), y + 0.135 + 0.009 * curl, 0.153 * cos(a)),
+                    (s * 0.145 * sin(a + 0.1 + twist), y + 0.094, 0.152 * cos(a)),
+                    (s * 0.128 * sin(a - 0.036), y + 0.037, 0.148 * cos(a)),
+                    (s * 0.114 * sin(a + twist), y - 0.024 - 0.059 * reach, 0.137 * cos(a) + 0.05 * reach),
+                    (s * 0.066 * sin(a - twist), y - 0.059 - 0.115 * reach + 0.042 * curl, 0.129 * cos(a) + 0.092 * reach),
                 ],
-                [0.009, 0.016, 0.013, 0.011, 0.001],
-                5,
+                [0.007, 0.021, 0.019, 0.011, 0.0006],
+                6,
                 2,
             )
         b = V((s * 0.118, y + 0.268, -0.01))
@@ -1858,11 +1900,56 @@ def grove(h, point):
             ],
             [0.033, 0.052, 0.007],
         )
-    h.thread(
-        grain,
-        [point(0, 0.15, 0.004), point(0, 0.102, 0.019), point(0, 0.079, 0.011)],
-        [0.011, 0.026, 0.015],
+    # A fluted burl grows from a broad base into a narrow bridge.
+    def flute(p, angle, row):
+        x, height, depth = p
+        ripple = sin(7 * angle + row * 0.22) + 0.4 * cos(11 * angle)
+        return x, height, depth + 0.0016 * ripple
+
+    h.loft(
+        "844d2c",
+        [
+            (0, y + 0.094, 0.154, 0.009, 0.014),
+            (0, y + 0.099, 0.157, 0.021, 0.022),
+            (0, y + 0.108, 0.162, 0.026, 0.029),
+            (0.001, y + 0.117, 0.165, 0.021, 0.028),
+            (0.002, y + 0.139, 0.157, 0.015, 0.024),
+            (0, y + 0.167, 0.15, 0.013, 0.019),
+            (0, y + 0.189, 0.149, 0.02, 0.014),
+            (0, y + 0.213, 0.133, 0.011, 0.01),
+        ],
+        24,
+        flute,
     )
+    for s in (-1, 1):
+        h.sweep(
+            "693b23",
+            [
+                (s * 0.008, y + 0.155, 0.163),
+                (s * 0.017, y + 0.124, 0.167),
+                (s * 0.026, y + 0.11, 0.161),
+                (s * 0.033, y + 0.093, 0.154),
+                (s * 0.052, y + 0.071, 0.145),
+            ],
+            [0.003, 0.007, 0.011, 0.007, 0.001],
+            7,
+        )
+        h.ball("341f19", s * 0.022, y + 0.101, 0.172, 0.006, 0.003, 0.003)
+        # Split fibres fan back into the jaw above the mouth.
+        for j in range(3):
+            h.sweep(
+                ("734125", "91562d", "643821")[j],
+                [
+                    (s * (0.004 + 0.009 * j), y + 0.105, 0.151),
+                    (s * (0.009 + 0.01 * j), y + 0.085, 0.15),
+                    (s * (0.022 + 0.009 * j), y + 0.076 + 0.002 * j, 0.149),
+                    (s * (0.048 + 0.006 * j), y + 0.064 - 0.01 * j, 0.146),
+                    (s * 0.051, y - 0.013 * j, 0.148),
+                ],
+                [0.008, 0.012, 0.009, 0.006, 0.0005],
+                7,
+                2,
+            )
     for j in range(-4, 5):
         x = 0.02 * j
         h.sweep(
@@ -1875,17 +1962,22 @@ def grove(h, point):
             [0.005, 0.014, 0.002],
             5,
         )
-    h.sweep(
-        bark,
-        [
-            (-0.061, y + 0.06, 0.136),
-            (-0.033, y + 0.049, 0.146),
-            (0, y + 0.056, 0.145),
-            (0.034, y + 0.048, 0.145),
-            (0.064, y + 0.064, 0.132),
-        ],
-        [0.002, 0.008, 0.005, 0.008, 0.002],
-    )
+    lips = motion.mark(h)
+    for dye, height, depth, radius in [
+        ("72402b", 0.005, 0.15, 0.006),
+        ("45271c", -0.007, 0.145, 0.009),
+        ("281815", 0, 0.155, 0.0027),
+    ]:
+        h.sweep(
+            dye,
+            [
+                (0.044 * t, y + 0.061 + height + 0.006 * t**2 + 0.002 * t, depth - 0.005 * t**2)
+                for t in (-1, -0.55, 0, 0.55, 1)
+            ],
+            [0.0007, radius, radius, radius, 0.0007],
+            7,
+        )
+    motion.press(h, lips, y + 0.061)
     kin_detail.heartwood(h, start)
     h.jewel(0, y + 0.228, 0.159, 0.026, k.gem)
 

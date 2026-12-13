@@ -4,7 +4,7 @@ extends SceneTree
 ## the camera without crossing a stationary lid, lash or the white of the eye.
 ## This measures occlusion of mesh samples, not projected area or pixel colour.
 const ACTOR := preload("res://field_actor.gd")
-const PORTRAITS := ["alden", "brin", "fenn", "mira", "rook", "sol", "vara"]
+const PORTRAITS := ["alden", "brin", "fenn", "kest", "mira", "oren", "rook", "sol", "vara"]
 
 
 func _initialize() -> void:

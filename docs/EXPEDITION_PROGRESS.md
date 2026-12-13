@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · Kest and Oren
+
+[Compare the two sculpts](proofs/expedition-wood-VrufGAfJ/README.md) in the creator and in six eye poses. Kest has a layered feather bridge and Oren's bark now curves around a moving mouth. All nine playable faces pass both glance directions at four appearance settings.
+
+[Follow a Mill Bat drop through a restart](proofs/expedition-wood-VrufGAfJ/loot.webp). Select the glow or press **Y**. Take individual rows or **Loot all**. Auto-loot starts off and can also be changed in the Satchel.
+
 ## December 13 · Portraits and glances
 
 [Compare the new faces](proofs/expedition-faces-U44OHObQ/README.md). Turn Mira or Vara in **Customize appearance** to see the revised crown and side locks. Seven humanoid rigs now follow their own eye sockets during a glance. Checked in Mac Metal and Chrome, including portrait touch emulation.

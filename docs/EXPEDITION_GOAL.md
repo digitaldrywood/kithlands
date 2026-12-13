@@ -180,7 +180,7 @@ original, detailed, production-quality 3D assets.
 Improve:
 
 - [ ] Anatomy and proportions
-- [ ] Facial structure · [Nasal wings, lips, brows and glances](proofs/expedition-faces-U44OHObQ/README.md) checked for seven humanoid rigs. Kest and Oren use separate facial geometry.
+- [ ] Facial structure · [Nasal wings, lips, brows and glances](proofs/expedition-faces-U44OHObQ/README.md) checked for seven humanoid rigs. [Kest and Oren](proofs/expedition-wood-VrufGAfJ/README.md) have curved irises, revised plumage and mouth detail. The overall portrait quality review remains open.
 - [ ] Eyes, hair, beards and expressions · [Gaze and blink timing](proofs/expedition-gaze-TsuN2Om5/README.md) checked for all nine playable rigs. Hair, facial expression range and enemy faces need further work.
 - [ ] Hands, feet and extremities · [Palm and webbing studies](proofs/expedition-joint-lM2T5hBO/README.md#hero-close-ups)
 - [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
