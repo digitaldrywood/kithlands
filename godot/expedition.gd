@@ -158,6 +158,8 @@ func _ready() -> void:
 	add_child(bag)
 	add_child(drops)
 	add_child(spoils)
+	spoils.prompt.reparent(hud, false)
+	spoils.inspect.connect(_choose_loot)
 	spoils.ordered.connect(order)
 	add_child(curtain)
 	add_child(almanac)
@@ -245,8 +247,16 @@ func _refresh_loot(data: Dictionary) -> void:
 	if bag.visible or atlas.expanded or shelf.veil.visible or almanac.visible or trial.visible or council.visible:
 		approaching = ""
 		spoils.dismiss()
-	if approaching == "":
+		spoils.prompt.hide()
 		return
+	if approaching == "":
+		if data.get("combat", false) or tactics.curtain.visible:
+			spoils.prompt.hide()
+		else:
+			var leader := point(data.party[int(data.leader)])
+			spoils.offer(Vector2(leader.x, leader.z), hud.touch)
+		return
+	spoils.prompt.hide()
 	for pile in data.get("loot", []):
 		if pile.id == approaching:
 			if pile.near:
@@ -383,6 +393,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		tactics.position_member(event.position)
 		return
 	approaching = ""
+	var prior := spoils.selection()
 	spoils.dismiss()
 	var mouse: Vector2 = event.position
 	var target := preload("res://field_pick.gd").enemy(
@@ -393,7 +404,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
 		return
-	var pile := drops.pick(camera, mouse, hud.touch, spoils.selection())
+	var pile := drops.pick(camera, mouse, hud.touch, prior)
 	if pile != "":
 		_choose_loot(pile)
 		return

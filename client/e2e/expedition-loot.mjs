@@ -178,7 +178,8 @@ try {
     // Let the bat reach its resting pose before tapping its near wing.
     await page.waitForTimeout(650);
     await shot("live-drop");
-    if (returning) await page.touchscreen.tap(728, 367);
+    if (process.argv.includes("--prompt")) await page.touchscreen.tap(640, 577);
+    else if (returning) await page.touchscreen.tap(728, 367);
     else await page.keyboard.press("y");
     await frame((f) => f.loot.some((p) => p.near));
     await shot("live-panel");

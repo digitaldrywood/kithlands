@@ -21,6 +21,12 @@ func _run() -> void:
 		piles.append({"id": id, "near": id != "blocked", "name": id, "x": 1., "z": 0., "gold": 1})
 	piles[0].x = .4
 	window.refresh({"loot": piles})
+	window.offer(Vector2.ZERO, false)
+	_check(window.prompt.visible and window.prompt.text.contains("bat"), "Missing loot shortcut")
+	window.inspect.connect(window.open)
+	window.prompt.pressed.emit()
+	_check(window.selection() == "bat" and not window.prompt.visible, "Shortcut failed")
+	window.dismiss()
 	for id in ["bat", "jelly", "rat", "bat"]:
 		var choice := window.choose(Vector2.ZERO)
 		_check(choice.id == id, "Wrong pile while cycling to " + id)
@@ -43,6 +49,11 @@ func _run() -> void:
 	for pile in piles:
 		pile.near = false
 	_check(window.choose(Vector2.ZERO).id == "blocked", "Wrong remote target")
+	window.offer(Vector2(40., 40.), true)
+	_check(not window.prompt.visible, "Remote shortcut remained active")
+	window.refresh({"loot": []})
+	window.offer(Vector2.ZERO, true)
+	_check(not window.prompt.visible, "Empty field still offers loot")
 	window.free()
 
 	var lights := preload("res://loot_lights.gd").new()

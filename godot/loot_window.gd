@@ -1,9 +1,11 @@
 extends "res://satchel_theme.gd"
 ## A nearby pile is a server-owned inventory. Keep controls in place between
 ## snapshots so holding a row or scrolling cannot change the selected item.
+signal inspect(id: String)
 signal ordered(id: String)
 
 const Folio := preload("res://folio.gd")
+var prompt := Button.new()
 var _page := Control.new()
 var _title := Label.new()
 var _auto := CheckBox.new()
@@ -20,6 +22,15 @@ func _ready() -> void:
 	layer = 19
 	hide()
 	resting = _plate(Color("17232e"), Color("36434b"))
+	add_child(prompt)
+	prompt.hide()
+	_button(prompt, "Loot", _inspect)
+	prompt.add_theme_stylebox_override("normal", _plate(DEEP, GOLD))
+	prompt.icon = ART.coffer
+	prompt.expand_icon = true
+	prompt.clip_text = true
+	prompt.custom_minimum_size = Vector2(240, 46)
+	prompt.size = prompt.custom_minimum_size
 	add_child(_page)
 	_page.size = Vector2(410, 396)
 	_page.mouse_force_pass_scroll_events = false
@@ -85,6 +96,31 @@ func refresh(data: Dictionary) -> void:
 		_sync()
 
 
+func _inspect() -> void:
+	if prompt.visible:
+		inspect.emit(prompt.get_meta("pile"))
+
+
+# One contextual action above the hotbar, even when several drops overlap.
+func offer(origin: Vector2, touch: bool) -> void:
+	if visible or _piles.is_empty():
+		prompt.hide()
+		return
+	var pile := choose(origin)
+	if not pile.near and origin.distance_squared_to(Vector2(pile.x, pile.z)) > 144.:
+		prompt.hide()
+		return
+	var screen := get_viewport().get_visible_rect().size
+	var scale_factor := clampf(screen.x / 520., 1., 1.7) if screen.y > screen.x else 1.
+	prompt.scale = Vector2.ONE * scale_factor
+	var bottom := 166. if screen.x > screen.y else 300.
+	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
+	prompt.set_meta("pile", pile.id)
+	prompt.text = ("Loot  " if touch else "Y   Loot  ") + pile.name
+	prompt.tooltip_text = "Inspect " + pile.name
+	prompt.show()
+
+
 func selection() -> String:
 	return _selected
 
@@ -134,6 +170,7 @@ func choose(origin: Vector2, id := "") -> Dictionary:
 
 
 func open(id: String) -> void:
+	prompt.hide()
 	_selected = id
 	_scroll.scroll_vertical = 0
 	_sync()
