@@ -82,7 +82,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reef_current reef_light region ribbon_kelp river rupture selection shoal surge turntable wild_falls",
+        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal surge turntable wild_falls",
     ),
 ]
 

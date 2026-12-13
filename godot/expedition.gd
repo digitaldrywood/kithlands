@@ -597,6 +597,7 @@ func receive(data: Dictionary) -> void:
 		and (state.party.size() < data.party.size() or data.level > state.level)
 	):
 		feedback.fanfare()
+	var arriving := state.is_empty()
 	var was_fighting: bool = state.get("combat", false)
 	state = data
 	region.refresh(data)
@@ -688,6 +689,11 @@ func receive(data: Dictionary) -> void:
 		player.channel(
 			gather, sites.get(gather, {}), helping or (casting and data.cast != "" and gather == "")
 		)
+	# A response can arrive after _process. Place the camera before drawing
+	# even the first frame or projecting labels for a distant saved party.
+	if arriving:
+		center = actors[data.party[int(data.leader)].id].position
+		_follow_party(0.)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
 	var areas: Array[Rect2] = []
@@ -954,6 +960,10 @@ func _process(dt: float) -> void:
 	if tactics.curtain.visible:
 		link.axis = Vector2.ZERO
 	link.axis = link.axis.rotated(-atlas.bearing).limit_length()
+	_follow_party(dt)
+
+
+func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
 	var traveling := 0.

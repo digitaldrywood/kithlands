@@ -17,6 +17,14 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _draw_ready_frame() -> void:
+	# The dummy rendering backend has no physical frame to present.
+	if DisplayServer.get_name() == "headless":
+		RenderingServer.frame_post_draw.emit()
+	else:
+		await RenderingServer.frame_post_draw
+
+
 func _run() -> void:
 	var game := MockGame.new()
 	root.add_child(game)
@@ -56,6 +64,9 @@ func _run() -> void:
 			assert(packs.retry.visible and game.received.is_empty())
 			assert(not game.link.is_processing())
 			packs._retry()
+		if game.received.is_empty():
+			assert(not game.link.is_processing())
+			await _draw_ready_frame()
 		assert(game.link.is_processing() and game.received == [frame])
 		assert(not packs.visible and packs.pending.is_empty() and packs.assembling.is_empty())
 	# Keep a pending company frozen even when core scenery finishes early.
@@ -87,6 +98,9 @@ func _run() -> void:
 			if order == "failed":
 				assert(packs.retry.visible and game.received.is_empty())
 				packs._retry()
+		if game.received.is_empty():
+			assert(not game.link.is_processing())
+			await _draw_ready_frame()
 		assert(game.link.is_processing() and game.received == [frame])
 	game.free()
 	print("Pack completion order, camp staging, failures and retry passed")

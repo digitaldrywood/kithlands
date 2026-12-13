@@ -555,11 +555,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			}
 		}
 		phase.Power += f.overlapPower(center, radius)
+		// Release the expired mark once, even on a clean dodge. A vent or
+		// aftershock can replace it with a new warning on the same tick.
+		release := spec.Release
 		if native != nil {
-			// Resolve the marked ground once, including a clean dodge. A vent
-			// immediately replaces its warning with another at the caster.
+			release = native.habitat.Motion
+		}
+		if release != "" {
 			f.events = append(f.events, fieldEvent{
-				Actor: e.ID, Kind: "rupture", Label: native.habitat.Motion,
+				Actor: e.ID, Kind: "rupture", Label: release,
 				X: center.X, Z: center.Z, Radius: radius,
 			})
 		}

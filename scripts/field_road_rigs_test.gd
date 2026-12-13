@@ -15,6 +15,19 @@ func _initialize() -> void:
 			{"race": "alden"}
 		]
 	}
+	# Ilyra's arena shares its Z coordinate with a real Far Roads camp lane.
+	var wild := {"x": 0, "z": 381, "w": 218, "d": 530}
+	var district := {"x": 600, "z": 0, "w": 300, "d": 300}
+	var arena := {"x": 720, "z": 121}
+	if (
+		Packs.inside(arena, wild) or not Packs.inside(arena, district)
+		or not Packs.inside({"x": 0, "z": 121}, wild)
+		or Packs.inside({"x": 109, "z": 121}, wild)
+		or not Packs.inside({"x": -109, "z": 116}, wild)
+	):
+		push_error("Roadside rig selection differs from the visible region")
+		quit(1)
+		return
 	var ids := Packs.roadside_rigs(map)
 	ids.sort()
 	if ids != ["mira", "oren"]:

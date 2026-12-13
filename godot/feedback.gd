@@ -283,7 +283,7 @@ func silence() -> void:
 	voices = 0
 
 
-func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
+func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -> void:
 	if _closing or muted or voices >= 12:
 		return
 	# Sol's distant chimes and a puzzle confirmation use the same sample.
@@ -294,6 +294,10 @@ func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 		or id in REGIONAL.values()
 	)
 	var cooldown := "puzzle" if id == "chime" and not ambient else id
+	# A Frostblade can strike at the exact instant the Choir resolves.
+	# Keep the retuned voice independent of the source sample's cooldown.
+	if fixed_pitch > 0.:
+		cooldown = "retuned:" + id
 	var now := Time.get_ticks_msec()
 	if now - int(last_play.get(cooldown, -500)) < 110:
 		return
@@ -317,7 +321,9 @@ func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	player.volume_db = (-15. if ambient else (-16. if id in QUIET else -8.)) + trim
 	if player is AudioStreamPlayer3D:
 		player.max_db = player.volume_db
-	if id not in ["mend", "level", "notice", "chime", "rime", "briar"]:
+	if fixed_pitch > 0.:
+		player.pitch_scale = fixed_pitch
+	elif id not in ["mend", "level", "notice", "chime", "rime", "briar"]:
 		player.pitch_scale = variation.randf_range(.91, 1.08)
 	voices += 1
 	var release := _release_effect.bind(player)
@@ -340,8 +346,20 @@ func _release_effect(player: Node) -> void:
 
 
 func rupture(hit: Dictionary) -> void:
-	var cue := "breaker" if hit.label == "surge" else "fracture"
-	play_effect(cue, Vector2(hit.x, hit.z), -3.)
+	var at := Vector2(hit.x, hit.z)
+	# Keep one spatial voice per release so party hits have room in the mix.
+	match hit.label:
+		"choir":
+			# Stretch the five-note figure down an octave.
+			play_effect("rime", at, -6., .5)
+		"forge":
+			play_effect("anvil", at, -3., .8)
+		"keel":
+			play_effect("breaker", at, -4., .68)
+		"surge":
+			play_effect("breaker", at, -3.)
+		_:
+			play_effect("fracture", at, -3.)
 
 
 func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
@@ -438,6 +456,7 @@ func warm_combat(sky: Environment) -> void:
 		_trail_program,
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
+		preload("res://reckoning.gdshader"),
 		preload("res://support_bloom.gdshader"),
 		preload("res://cast_impact.gdshader"),
 		preload("res://selection.gdshader"),

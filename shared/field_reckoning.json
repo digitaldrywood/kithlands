@@ -14,19 +14,19 @@
     "wake_glass":{"name":"Glasswing","model":"bat","livery":"e5b5fa","monster":"mill_bat","cast":"Silver shriek","hp":230,"power":5,"aggro":8,"speed":3.8,"interval":2.1,"respawn":200,"xp":21,"gold":7},
     "wake_warden":{"name":"Oath collector","model":"goblin","livery":"9ebdae","monster":"goblin","cast":"Chain lash","hp":415,"power":7,"aggro":8,"speed":2.9,"interval":2.4,"respawn":200,"xp":34,"gold":11},
     "wake_ink":{"name":"Living ink","model":"slime","livery":"d394ea","monster":"slime","cast":"Spilled memory","hp":310,"power":6,"aggro":8,"speed":2.6,"interval":2.35,"respawn":200,"xp":28,"gold":10},
-    "wake_singer":{"name":"Ilyra, the Empty Choir","model":"boss","livery":"b6daff","monster":"mill_bat","cast":"Choir","hp":1950,"power":8,"aggro":8,"speed":2.8,"interval":2.5,"respawn":200,"xp":104,"gold":58,"boss":true,
+    "wake_singer":{"release":"choir","name":"Ilyra, the Empty Choir","model":"boss","livery":"b6daff","monster":"mill_bat","cast":"Choir","hp":1950,"power":8,"aggro":8,"speed":2.8,"interval":2.5,"respawn":200,"xp":104,"gold":58,"boss":true,
       "phases":[
         {"name":"Hush","threshold":100,"windup":2.4,"radius":2.1,"interval":2.5,"power":0,"frequency":3},
         {"name":"Hollow note","threshold":68,"windup":2.15,"radius":2.6,"interval":2.1,"power":1,"frequency":2},
         {"name":"Final refrain","threshold":31,"windup":1.8,"radius":3.3,"interval":1.9,"power":1,"frequency":2}
       ]},
-    "wake_forger":{"name":"Morr, Anchor Smith","model":"goblin","livery":"e68946","monster":"goblin","cast":"Sparks","hp":2430,"power":9,"aggro":8,"speed":2.8,"interval":2.3,"respawn":200,"xp":121,"gold":69,"boss":true,
+    "wake_forger":{"release":"forge","name":"Morr, Anchor Smith","model":"goblin","livery":"e68946","monster":"goblin","cast":"Sparks","hp":2430,"power":9,"aggro":8,"speed":2.8,"interval":2.3,"respawn":200,"xp":121,"gold":69,"boss":true,
       "phases":[
         {"name":"Brass rain","threshold":100,"windup":2.45,"radius":2.6,"interval":2.4,"power":0,"frequency":3},
         {"name":"Rivet quake","threshold":70,"windup":2.3,"radius":3.2,"interval":2.15,"power":1,"frequency":2},
         {"name":"Red heat","threshold":34,"windup":2.0,"radius":3.7,"interval":1.85,"power":2,"frequency":2}
       ]},
-    "wake_lord":{"name":"The Nameless Pilot","model":"archivist","livery":"edce80","monster":"goblin","cast":"Keel strike","hp":3100,"power":9,"aggro":8,"speed":3.0,"interval":2.25,"respawn":200,"xp":164,"gold":95,"boss":true,
+    "wake_lord":{"release":"keel","name":"The Nameless Pilot","model":"archivist","livery":"edce80","monster":"goblin","cast":"Keel strike","hp":3100,"power":9,"aggro":8,"speed":3.0,"interval":2.25,"respawn":200,"xp":164,"gold":95,"boss":true,
       "phases":[
         {"name":"Borrowed breath","threshold":100,"windup":2.3,"radius":2.5,"interval":2.35,"power":0,"frequency":3},
         {"name":"Cold star","threshold":76,"windup":2.05,"radius":2.5,"interval":2.1,"power":1,"frequency":2},

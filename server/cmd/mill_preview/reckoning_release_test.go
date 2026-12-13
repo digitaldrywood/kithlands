@@ -1,0 +1,106 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+// Start from a real return voyage warning after the wardens have fallen.
+func tideWindup(t *testing.T, kind string) (*fieldSession, int) {
+	t.Helper()
+	f := tideParty(t)
+	f.frontierAction("frontier:reckoning")
+	for ; f.Rescue.Index < len(f.rescue.Stages); f.Rescue.Index++ {
+		stage := f.frontierStage()
+		if len(stage.Spawn) == 0 || stage.Spawn[0] != kind {
+			continue
+		}
+		for _, id := range stage.Wardens {
+			f.Rescue.Secured[id] = true
+		}
+		f.deployFrontier()
+		i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == stage.Patrol })
+		e := &f.Foes[i]
+		f.warp(e.add(point{0, 1}))
+		f.Target = e.ID
+		e.Chasing, e.Hits = true, 1
+		f.advanceFoe(i, .01)
+		if !liveBlast(e) {
+			t.Fatal("expected opening warning", e)
+		}
+		return f, i
+	}
+	t.Fatal("missing tide boss", kind)
+	return nil, 0
+}
+
+func TestReckoningRelease(t *testing.T) {
+	for kind, label := range map[string]string{"wake_lord": "keel", "wake_singer": "choir", "wake_forger": "forge"} {
+		t.Run(kind, func(t *testing.T) {
+			f, i := tideWindup(t, kind)
+			e := &f.Foes[i]
+			resolve := func() {
+				t.Helper()
+				want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: label, X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
+				f.events = nil
+				f.advanceFoe(i, e.Remaining)
+				f.advanceFoe(i, .01)
+				var waves []fieldEvent
+				for _, event := range f.events {
+					if event.Kind == "rupture" {
+						waves = append(waves, event)
+					}
+				}
+				if len(waves) != 1 || waves[0] != want {
+					t.Fatalf("expected a single %+v, got %+v", want, waves)
+				}
+			}
+			resolve()
+			if !e.Aftershock || !liveBlast(e) {
+				t.Fatal("missing second warning")
+			}
+			hp := f.Progress.HP
+			for j := range f.Members {
+				f.Members[j].X += e.Radius + 1
+			}
+			resolve()
+			if f.Progress.HP != hp || liveBlast(e) {
+				t.Fatal("dodge failed")
+			}
+		})
+	}
+}
+
+// TestReckoningDrillSave publishes a disposable, verified in-combat save.
+func TestReckoningDrillSave(t *testing.T) {
+	path := os.Getenv("FIELD_RECKONING_SAVE")
+	if path == "" {
+		t.Skip("set FIELD_RECKONING_SAVE to a fresh file")
+	}
+	kind := os.Getenv("FIELD_RECKONING_BOSS")
+	if kind == "" {
+		kind = "wake_lord"
+	}
+	f, i := tideWindup(t, kind)
+	work, err := os.MkdirTemp(filepath.Dir(path), ".tide-fixture-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(work)
+	candidate := filepath.Join(work, "tide.json")
+	if err := f.save(candidate); err != nil {
+		t.Fatal(err)
+	}
+	reloaded, err := testGame(t).newField(fieldShared, candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !liveBlast(&reloaded.Foes[i]) || reloaded.Foes[i].Kind != kind {
+		t.Fatal("lost boss warning on reload")
+	}
+	if err := os.Link(candidate, path); err != nil {
+		t.Fatal(err)
+	}
+}

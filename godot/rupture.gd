@@ -1,6 +1,8 @@
 extends MeshInstance3D
 
 const SURFACE := preload("res://rupture.gdshader")
+const RECKONING := preload("res://reckoning.gdshader")
+const SIGILS := {"choir": 0, "forge": 1, "keel": 2}
 static var sheet: PlaneMesh
 
 
@@ -16,8 +18,14 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		sheet.subdivide_depth = 13
 	mesh = sheet
 	var paint := ShaderMaterial.new()
-	paint.shader = SURFACE
-	paint.set_shader_parameter("sea", hit.label == "surge")
+	# The next warning can begin while this release is fading.
+	paint.render_priority = -1
+	if SIGILS.has(hit.label):
+		paint.shader = RECKONING
+		paint.set_shader_parameter("sigil", SIGILS[hit.label])
+	else:
+		paint.shader = SURFACE
+		paint.set_shader_parameter("sea", hit.label == "surge")
 	paint.set_shader_parameter("reduced", reduced)
 	var bank: RefCounted = ground.grade(position)
 	if bank:

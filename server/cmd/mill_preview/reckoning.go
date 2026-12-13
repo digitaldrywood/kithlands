@@ -59,6 +59,9 @@ func (f *fieldSession) initReckoning(dir string) error {
 		if spec.Boss && len(spec.Phases) < 2 {
 			return fmt.Errorf("missing tide phases for %s", id)
 		}
+		if spec.Boss && spec.Release != "choir" && spec.Release != "forge" && spec.Release != "keel" {
+			return fmt.Errorf("unknown tide release %q for %s", spec.Release, id)
+		}
 		for _, p := range spec.Phases {
 			if _, ok := b.Effects[p.Name]; !ok {
 				return fmt.Errorf("missing tide effect %s", p.Name)

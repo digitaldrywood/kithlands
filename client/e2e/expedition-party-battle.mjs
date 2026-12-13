@@ -18,21 +18,36 @@ assert(
 );
 const court = process.argv.includes("--court");
 const detour = process.argv.includes("--detour");
-assert(!(court && detour), "Choose one encounter fixture");
+const reckoning = process.argv.includes("--reckoning");
+assert(
+  [court, detour, reckoning].filter(Boolean).length <= 1,
+  "Choose one encounter fixture",
+);
+const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
+const guardian =
+  reckoning &&
+  JSON.parse(readFileSync(join(root, "shared/field_reckoning.json"), "utf8"))
+    .foes[guardianKind];
+if (reckoning)
+  assert(guardian?.release, "Choose a Reckoning boss with a ground release");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
-if (tall && !court && !process.argv.includes("--cycle"))
-  throw Error("Use --tall with --cycle or --court for portrait targeting");
+if (tall && !court && !reckoning && !process.argv.includes("--cycle"))
+  throw Error(
+    "Use --tall with --cycle, --reckoning or --court for portrait targeting",
+  );
 const portrait = tall || process.argv.includes("--touch");
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-const [fixture, destination] = detour
-  ? ["TestStormbreakInterception", "KITHLANDS_DETOUR_FIXTURE"]
-  : court
-    ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
-    : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+const [fixture, destination] = reckoning
+  ? ["TestReckoningDrillSave", "FIELD_RECKONING_SAVE"]
+  : detour
+    ? ["TestStormbreakInterception", "KITHLANDS_DETOUR_FIXTURE"]
+    : court
+      ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
+      : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: { ...process.env, [destination]: save },
@@ -40,7 +55,7 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
 });
 const splitThreat = process.argv.includes("--split-threat");
 if (splitThreat) {
-  assert(!court && !detour);
+  assert(!court && !detour && !reckoning);
   // In this disposable save the tank has only tagged the moth. Scrip
   // remains the most wounded enemy and the Boss profile stays in force.
   const state = JSON.parse(readFileSync(save, "utf8"));
@@ -191,6 +206,20 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (reckoning) {
+      const boss = f.enemies.find((e) => e.kind === guardianKind);
+      if (boss?.remaining > 0) {
+        entry.warning = {
+          actor: boss.id,
+          x: boss.aoe_x,
+          z: boss.aoe_z,
+          radius: boss.radius,
+          remaining: boss.remaining,
+        };
+      }
+      entry.position = [f.party[0].x, f.party[0].z];
+      entry.waves = (f.events ?? []).filter((e) => e.kind === "rupture");
+    }
     if (detour) {
       const tank = f.party[0];
       const boss = f.enemies.find((e) => e.id === "lock_captain");
@@ -206,6 +235,7 @@ try {
     const last = trace.at(-1);
     if (
       detour ||
+      reckoning ||
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
@@ -291,9 +321,82 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!court && !detour)
+  if (!court && !detour && !reckoning)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (splitThreat) {
+  if (reckoning) {
+    // The disposable save starts in an active cast. Observe the real warning
+    // and release over the live transport without advancing combat from JS.
+    const { warning } = await waitFor((f) => f.warning);
+    assert(warning.radius > 0);
+    await shot("warning");
+    const { waves, warning: echo } = await waitFor((f) =>
+      f.waves.some((e) => e.actor === warning.actor),
+    );
+    const matching = waves.filter((e) => e.actor === warning.actor);
+    assert.equal(matching.length, 1);
+    assert.equal(matching[0].label, guardian.release);
+    for (const key of ["x", "z", "radius"])
+      assert.equal(matching[0][key], warning[key]);
+    const start = Date.now();
+    await page.waitForTimeout(65);
+    await shot("release");
+    const evade = process.argv.includes("--evade");
+    const touch = evade && portrait ? await browser.newCDPSession(page) : null;
+    if (evade) {
+      assert.equal(echo?.actor, warning.actor);
+      if (touch) {
+        assert(tall, "Use --tall for the portrait joystick");
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: 151, y: 860 }],
+        });
+      } else await page.keyboard.down("ArrowRight");
+    }
+    try {
+      for (const [name, ms] of [
+        ["crest", 200],
+        ["fade", 395],
+        ["cleared", 850],
+      ]) {
+        await page.waitForTimeout(Math.max(0, ms - (Date.now() - start)));
+        await shot(name);
+      }
+      if (evade) {
+        const frame = await waitFor((f) =>
+          f.waves.some((e) => e.actor === echo.actor),
+        );
+        assert.equal(frame.waves.length, 1);
+        for (const key of ["x", "z", "radius"])
+          assert.equal(frame.waves[0][key], echo[key]);
+        assert.equal(frame.waves[0].label, guardian.release);
+        const [x, z] = frame.position;
+        const gap = Math.hypot(x - echo.x, z - echo.z) - echo.radius;
+        assert(gap > 0, "Leader remained inside the aftershock");
+        assert(
+          !frame.hits.some(
+            ([actor, , target]) => actor === echo.actor && target === "0",
+          ),
+        );
+        await shot("evaded");
+        console.log("Leader clearance", gap.toFixed(2));
+      }
+    } finally {
+      if (touch)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      else if (evade) await page.keyboard.up("ArrowRight");
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS ·",
+      guardian.name,
+      "released",
+      guardian.release,
+      "on the marked ground",
+    );
+  } else if (splitThreat) {
     await strike(0, "lock_scribe", "boss");
     await shot("secured");
     if (portrait) await page.touchscreen.tap(510, 35);

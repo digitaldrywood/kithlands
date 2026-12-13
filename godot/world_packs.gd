@@ -65,12 +65,20 @@ func _ready() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(CACHE + file))
 
 
+# The Far Roads and Confluence share latitudes. Match the rectangles used
+# by frontier.follow and wilderness.follow before selecting resident rigs.
+static func inside(at: Dictionary, area: Dictionary) -> bool:
+	var extent := Vector2(area.w, area.d)
+	var bounds := Rect2(Vector2(area.x, area.z) - extent / 2, extent)
+	return bounds.has_point(Vector2(at.x, at.z))
+
+
 func _region(at: Dictionary, map: Dictionary) -> String:
 	if at.x < -150:
 		for land in map.get("origins", []):
 			if absf(land.x - at.x) < 48:
 				return land.id
-	elif map.has("wilderness") and absf(at.z - map.wilderness.z) < map.wilderness.d / 2:
+	elif map.has("wilderness") and inside(at, map.wilderness):
 		# Saves can load directly inside the delta. Mount its shared kit first.
 		if (
 			map.has("sunwash")
@@ -79,10 +87,8 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 		):
 			return "sunwash"
 		return "frontier"
-	elif map.has("frontier"):
-		var bounds: Dictionary = map.frontier
-		if absf(at.x - bounds.x) < bounds.w / 2 and absf(at.z - bounds.z) < bounds.d / 2:
-			return "frontier"
+	elif map.has("frontier") and inside(at, map.frontier):
+		return "frontier"
 	return ""
 
 
@@ -173,7 +179,7 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		if (
 			key == "frontier"
 			and map.has("wilderness")
-			and absf(at.z - map.wilderness.z) < map.wilderness.d / 2
+			and inside(at, map.wilderness)
 		):
 			if roads.is_empty():
 				roads = roadside_rigs(map)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Return voyage
+
+[Three bosses and the second circle](proofs/expedition-chorus-ixr3OeXN/README.md). The colored mark shows where the attack just landed. Watch the new red circle if several heroes were caught. Move out or interrupt before the second cast finishes. Checked Ilyra, Morr and the Nameless Pilot on Mac and in Chrome. A fresh browser can now resume directly at Ilyra's bridge without missing the Fenn model.
+
 ## December 13 · Kest and Oren
 
 [Compare the two sculpts](proofs/expedition-wood-VrufGAfJ/README.md) in the creator and in six eye poses. Kest has a layered feather bridge and Oren's bark now curves around a moving mouth. All nine playable faces pass both glance directions at four appearance settings.

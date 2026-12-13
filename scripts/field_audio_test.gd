@@ -202,10 +202,22 @@ func run() -> void:
 	foe.cast = "pulse"
 	fx.observe(snapshot, "rook", 0)
 	check(fx.sounds.has("crackle"), "follow-up cue")
-	for motion in ["vent", "surge"]:
-		fx.rupture({"label": motion, "x": -2., "z": 3.})
+	# Test shared source samples in the same frame as a party action.
+	fx.play_effect("rime", Vector2.ZERO)
+	for row in [
+		["vent", "fracture", 0.], ["surge", "breaker", 0.],
+		["choir", "rime", .5], ["forge", "anvil", .8], ["keel", "breaker", .68],
+	]:
+		var event := {"label": row[0], "x": -2., "z": 3.}
+		var before := fx.voices
+		fx.rupture(event)
+		fx.rupture(event)
+		check(fx.voices == before + 1, row[0] + " one voice per release")
 		var release = fx.get_child(-1)
-		var sound := "breaker" if motion == "surge" else "fracture"
+		var sound: String = row[1]
+		if row[2] > 0.:
+			check(is_equal_approx(release.pitch_scale, row[2]), row[0] + " pitch")
+		check(release.volume_db <= -11. and release.max_db == release.volume_db, "release gain")
 		check(release is AudioStreamPlayer3D and release.bus == &"Effects", "release routing")
 		check(release.stream == fx.sounds.get(sound), sound)
 		check(release.global_position == Vector3(-2, 1, 3), "marked ground")
