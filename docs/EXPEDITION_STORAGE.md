@@ -4,7 +4,7 @@ Open **Equipment → Bags & vault**. Choose a hero from the list. At camp the li
 
 - **Worn** shows equipped gear. It takes no bag space.
 - **Pack** holds four spares for that hero at first. They stay with the hero and cannot be sold or salvaged.
-- **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to active heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
+- **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to eligible heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
 - **Vault** is the company’s shared store at camp. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
 
 **Bag first** is the default. Tap it in Bag to choose **Packs first**.
@@ -27,9 +27,28 @@ that hero in this adventure, including when they move to the reserve.
 
 For example, choose Armor for Alden and Manual for Mira. With Packs first,
 Alden can take a helmet while Mira keeps her free slots. A second helmet
-goes to another eligible party member or the company bag. Auto-pack and
-overflow use the same rules. You can still move compatible gear by hand.
+stays in the company bag if nobody else can wear it. Overflow follows
+the same rules as new drops. You can still move compatible gear by hand.
 Changing a rule never empties an existing pack.
+
+### Outfit a reserve at camp
+
+At camp, select a reserve hero in the **Pack** menu and choose **Armor**,
+**Hand slots** or **Jewelry**. Open **Bag** and press **Auto-pack**.
+An active specialist gets first choice, then matching reserves in roster
+order, then active heroes on **Any gear**. Each piece still has to match
+the recipient’s role, level, armor proficiency, capacity and open slots.
+
+For example, put Brin on Armor and Alden on Any gear. With Alden active
+and Brin in reserve, the best compatible loose helmet goes to Brin.
+The next goes to Alden. Choose Brin in the pack menu to see his helmet.
+If both choose Armor, active Alden gets the first helmet.
+[Follow the helmet through a reload and the vault](proofs/expedition-reserve-HKIuxk/README.md).
+
+Reserve packs on Manual or Any gear stay out of automatic sorting.
+Outside camp, Auto-pack considers the active party alone. Even at camp,
+new drops and overflow never go straight to the bench. Existing packed,
+equipped, locked and vaulted pieces stay where you put them.
 
 ### Shared supplies
 

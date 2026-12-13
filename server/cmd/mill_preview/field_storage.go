@@ -455,12 +455,40 @@ func (f *fieldSession) sparePack(g fieldItem) string {
 	if bagOwner(g) != companyBag || g.Locked {
 		return ""
 	}
-	for _, id := range f.Lineup[:f.Progress.Size] {
+	return f.firstSpare(f.Lineup[:f.Progress.Size], g)
+}
+
+func (f *fieldSession) firstSpare(order []string, g fieldItem) string {
+	for _, id := range order {
 		if f.spareFits(id, g) {
 			return id
 		}
 	}
 	return ""
+}
+
+// Only an explicit Auto-pack at camp may send a spare to the bench.
+// Try dedicated packs first, breaking ties by party then roster order.
+// A reserve's default pack stays private until given a category.
+func (f *fieldSession) packingOrder() []string {
+	active := f.Lineup[:f.Progress.Size]
+	if !f.canSwap() || len(f.PackFilters) == 0 {
+		return active
+	}
+	var order, general []string
+	for _, id := range active {
+		if f.packFilter(id) == "any" {
+			general = append(general, id)
+		} else {
+			order = append(order, id)
+		}
+	}
+	for _, h := range f.heroes {
+		if f.packFilter(h.ID) != "any" && f.unlocked(h.ID) && !slices.Contains(active, h.ID) {
+			order = append(order, h.ID)
+		}
+	}
+	return append(order, general...)
 }
 
 func (f *fieldSession) smartPack() {
@@ -479,10 +507,11 @@ func (f *fieldSession) smartPack() {
 		}
 		return y.Value - x.Value
 	})
+	order := f.packingOrder()
 	moved := 0
 	var recipient string
 	for _, i := range indexes {
-		if id := f.sparePack(f.Equipment[i]); id != "" {
+		if id := f.firstSpare(order, f.Equipment[i]); id != "" {
 			f.Equipment[i].PackID = id
 			recipient = id
 			moved++

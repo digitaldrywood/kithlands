@@ -300,7 +300,8 @@ func refresh() -> void:
 	tip.text = [
 		"Choose a piece to inspect or stow it. Worn gear uses no bag slots.",
 		"Spare gear stays with this hero. Packed gear cannot be sold or salvaged.",
-		"Auto-pack respects pack filters and skips locked gear.",
+		("Auto-pack tries matching filters first, including reserves." if access
+		else "Auto-pack uses active heroes only. Return to camp for reserves."),
 		"Use Bag for the whole company or Pack for the selected hero."
 	][category]
 	if category == 3 and not access:

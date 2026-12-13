@@ -20,7 +20,8 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-const workshop = process.argv.includes("--workshop");
+const reserve = process.argv.includes("--reserve");
+const workshop = reserve || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
@@ -37,6 +38,13 @@ if (workshop) {
   fixture.Progress.Crops = 7;
   fixture.Progress.Herbs = 5;
   fixture.Goods = { ...fixture.Goods, iron: 9 };
+  if (reserve) {
+    // Two compatible tanks, only one in the active party. Leave a single
+    // loose helmet so we can see which pack won after a save and reload.
+    fixture.Unlocked.brin = true;
+    fixture.pack_filters = { brin: "armor" };
+    fixture.Equipment = fixture.Equipment.slice(0, 1);
+  }
   writeFileSync(save, JSON.stringify(fixture));
 }
 const server = spawn(
@@ -118,6 +126,19 @@ try {
     await shot("camp-" + f.party[2].tactic.switch);
     return f;
   }
+  async function reloadAdventure() {
+    const list = page.waitForResponse(
+      (r) => r.url().includes("list=1") && r.ok(),
+    );
+    await page.keyboard.press("F8");
+    const slots = await (await list).json();
+    assert.equal(slots.length, 9);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(dir, "adventures.png") });
+    await page.keyboard.press("F8");
+    await snapshot();
+    return enter();
+  }
   const start = await enter();
   if (garden) {
     const crop = (f) => f.crops.find((c) => c.plot === "plot");
@@ -179,6 +200,73 @@ try {
     await shot("harvested");
     assert.deepEqual(errors, []);
     console.log("PASS · Apple planted, watered, saved, reloaded and harvested");
+  } else if (reserve) {
+    const packs = start.storage.packs;
+    assert.equal(packs.company.used, 1);
+    assert.equal(packs.alden.filter, "any");
+    assert.equal(packs.brin.filter, "armor");
+    assert(!start.party.some((hero) => hero.hero_id === "brin"));
+    await page.keyboard.press("i");
+    await shot("equipped");
+    await click(677, 610);
+    await click(1043, 260);
+    await shot("loose");
+    await click(841, 610);
+    const packed = await snapshot((f) => f.storage?.packs?.brin?.used === 1);
+    assert.equal(packed.storage.packs.alden.used, 0);
+    assert.equal(packed.storage.packs.company.used, 0);
+    await shot("reserved");
+    await page.keyboard.press("Escape");
+    const restored = await reloadAdventure();
+    assert.equal(restored.storage.packs.brin.used, 1);
+    assert.equal(restored.storage.packs.alden.used, 0);
+    assert.equal(restored.storage.packs.company.used, 0);
+    // Open the reserve's personal pack in the live fitting room too.
+    await page.keyboard.press("i");
+    await shot("reloaded");
+    await click(677, 610);
+    await click(935, 210);
+    await shot("picker");
+    const selected = snapshot((f) => f.storage?.fitting === "brin");
+    await page.mouse.click(912, 362);
+    await selected;
+    await click(937, 260);
+    await shot("recovered");
+    await click(1154, 322);
+    const stored = await snapshot((f) => f.storage?.count === 1);
+    assert.equal(stored.storage.packs.brin.used, 0);
+    await click(1143, 260);
+    await shot("vault");
+    await click(1154, 322);
+    const returned = await snapshot(
+      (f) => f.storage?.packs?.company?.used === 1,
+    );
+    assert.equal(returned.storage.count, 0);
+    assert.equal(returned.storage.packs.brin.used, 0);
+    await click(1043, 260);
+    await shot("returned");
+    // Carry that same helmet beyond the camp boundary. Reserve gear
+    // should no longer be a candidate, even with a matching filter.
+    await page.keyboard.press("Escape");
+    await page.keyboard.down("d");
+    try {
+      await snapshot((f) => f.storage && !f.storage.accessible && !f.combat);
+    } finally {
+      await page.keyboard.up("d");
+    }
+    await shot("trail");
+    await page.keyboard.press("i");
+    await shot("trail-gear");
+    await click(677, 610);
+    await click(1043, 260);
+    await shot("trail-bag");
+    await click(841, 610);
+    const field = await snapshot((f) => f.storage?.packs?.alden?.used === 1);
+    assert.equal(field.storage.packs.brin.used, 0);
+    assert.equal(field.storage.packs.company.used, 0);
+    await shot("trail-packed");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Reserve armor assignment survives reload");
   } else if (workshop) {
     assert.equal(start.party[0].rested_xp, 80);
     assert(start.rest_area);
@@ -279,17 +367,7 @@ try {
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });
     await snapshot();
-    const list = page.waitForResponse(
-      (r) => r.url().includes("list=1") && r.ok(),
-    );
-    await page.keyboard.press("F8");
-    const slots = await (await list).json();
-    assert.equal(slots.length, 9);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: join(dir, "adventures.png") });
-    await page.keyboard.press("F8");
-    await snapshot();
-    const back = await enter();
+    const back = await reloadAdventure();
     assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
     assert.equal(back.party[0].rested_xp, 80);
     checkMaterialStacks(back.inventory);

@@ -81,6 +81,11 @@ bonus intact.
   pick the hero, then choose **Filter → Armor**. Try **Manual** to keep
   that pack out of automatic sorting. Changing a filter leaves its
   contents in place. Return to **Bag → Auto-pack** to try the new rules.
+- At camp, put **Armor** on a reserve tank and leave your active tank on
+  **Any gear**. Choose **Auto-pack**. The reserve gets the first compatible
+  helmet and the active tank gets the next one. To keep a reserve pack
+  private, choose **Manual** or leave it on **Any gear**. New drops and
+  overflow during travel only go to the active party or company bag.
 - Select **Expand** to buy more room from a merchant or craft a bag upgrade
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.

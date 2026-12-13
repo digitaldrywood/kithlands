@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Pack spare gear for reserves at camp
+
+[Go rules, commands and Chrome captures](proofs/expedition-reserve-HKIuxk/README.md)
+on the branch after 189a28ac. Replaced an invalid two-active-tanks test
+with a recruited reserve. Brin received a helmet at camp and kept it
+through reload. After a vault transfer and a walk outside camp Alden
+received the same piece. Inspected party-orders-5jOmY3/trail-packed.png,
+party-orders-HKIuxk/recovered.png and the separate workshop run in
+party-orders-NCxFyJ. The focused storage race test, Go vet and build,
+880 client tests, client build and local Mac tour passed.
+
 ## December 12 · Fit collars and custom jaws
 
 [Model changes, commands and comparisons](proofs/expedition-mantle-4eVFQWgr/README.md)

@@ -136,3 +136,56 @@ func TestStoragePackFilterOverflowAndManualMoves(t *testing.T) {
 		t.Fatal("filter blocked explicit withdrawal", f.Progress.Message)
 	}
 }
+
+func TestStorageCampSpecialist(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.unlock("brin") // Another tank stays in reserve.
+	f.warp(f.place("camp").point)
+	f.commerce("bag:filter:brin:armor")
+	for i := range 3 {
+		f.rollGear("weirguard_head", 1)
+		f.Equipment[i].Value = 3 - i
+	}
+	f.commerce("bag:sort")
+	for i, want := range []string{"brin", "alden", ""} {
+		if got := f.Equipment[i].PackID; got != want {
+			t.Fatalf("helmet %d went to %q, want %q", i, got, want)
+		}
+	}
+	f.commerce("bag:filter:alden:armor")
+	f.rollGear("weirguard_feet", 1)
+	f.commerce("bag:sort")
+	if f.Equipment[3].PackID != "alden" {
+		t.Fatal("active specialist should win ties")
+	}
+}
+
+func TestStorageReservePrivacy(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.unlock("brin")
+	f.commerce("bag:filter:alden:manual")
+	f.commerce("bag:route:on")
+	f.warp(f.place("camp").point)
+	f.rollGear("weirguard_feet", 1)
+	for _, filter := range []string{"any", "manual", "jewelry"} {
+		f.commerce("bag:filter:brin:" + filter)
+		f.commerce("bag:sort")
+		if f.Equipment[0].PackID != "" {
+			t.Fatal("used reserve pack with filter", filter)
+		}
+	}
+	f.commerce("bag:filter:brin:armor")
+	f.rollGear("weirguard_head", 1)
+	f.warp(f.place("farm").point)
+	f.commerce("bag:sort")
+	if f.Equipment[0].PackID != "" || f.Equipment[1].PackID != "" {
+		t.Fatal("automatic pickup or remote sort reached the reserve")
+	}
+	f.warp(f.place("camp").point)
+	f.commerce("bag:sort")
+	if f.Equipment[0].PackID != "brin" || f.Equipment[1].PackID != "brin" {
+		t.Fatal("camp sort missed reserved armor slots")
+	}
+}
