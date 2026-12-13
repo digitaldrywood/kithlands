@@ -28,7 +28,8 @@ Choose where to play.
 
 The Mac window and browser have [separate saves](docs/EXPEDITION.md#play-from-this-checkout).
 
-On **Choose your hero**, try [three outfits on the same hero](docs/proofs/expedition-drafts-tqwhz058/README.md).
+On **Choose your hero**, select [Explore homeland](docs/proofs/expedition-homes-iqw0sfvs/README.md).
+Compare the customs and workshops of all nine towns. Choose **Back to classes** and try [three outfits on the same hero](docs/proofs/expedition-drafts-tqwhz058/README.md).
 You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.

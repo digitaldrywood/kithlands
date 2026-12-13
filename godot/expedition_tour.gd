@@ -78,6 +78,19 @@ func run(parent: Node, file: String) -> void:
 			return
 		assert(game.get_viewport().disable_3d, "World rendering behind the creator")
 		await shot("creation")
+		if OS.get_environment("FIELD_HOMELANDS"):
+			var creator = game.founding
+			creator.homeland_button.pressed.emit()
+			for i in creator.roster.size():
+				creator._choose(i)
+				var id: String = creator.roster[i].id
+				if not creator.workshops.has(id) or not creator.artisans.has(id) or creator.begin.visible:
+					push_error("Missing workshop or exposed Begin for " + id)
+					await game.shutdown(1)
+					return
+				await pause(.25)
+				await shot("home-" + id)
+			creator.back_to_classes.pressed.emit()
 		game.founding._choose(4)
 		game.founding._specialize(0)
 		game.founding.nickname.text = "Robin"

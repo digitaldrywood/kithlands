@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Compare homelands in the creator
+
+[All nine Mac panels, browser and portrait comparisons](proofs/expedition-homes-iqw0sfvs/README.md)
+after 677d10fb. Inspected all nine cards on each layout. The Mac tour
+captured 23 frames. Both final browser runs preserved a named draft through
+the comparison and subsequent save and reload. The client build and all
+880 tests passed. One earlier fast typing failure did not recur in isolation.
+
 ## December 12 · Finish the turn and time each step
 
 [Mac before and after, Chrome founder checks and test commands](proofs/expedition-turn-GiQJiIiw/README.md)

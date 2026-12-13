@@ -72,7 +72,8 @@ and protect it from sale and salvage.
 
 ## First journey
 
-1. Choose an ancestry and one of three classes. Drag to rotate the preview.
+1. Choose an ancestry. Select **Explore homeland** to compare village life
+   and workshops. Choose **Back to classes** and pick one of three classes. Drag to rotate the preview.
    Enter a name or leave the default, then select Begin adventure. Your first
    hero starts alone, at level one in their homeland. Press J for the next
    objective. Leaving an origin preserves completed steps. During a trial,

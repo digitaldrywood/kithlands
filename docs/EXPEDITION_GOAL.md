@@ -520,7 +520,7 @@ RPG experience.
 
 Improve:
 
-- [ ] Character creation
+- [ ] Character creation · [Compare all nine homelands before creating a hero](proofs/expedition-homes-iqw0sfvs/README.md).
 - [ ] Main menu
 - [ ] HUD · [Separate action timers and notices](proofs/expedition-hud-CGkprO4Y/README.md) verified during cooldowns and live party play.
 - [x] [Action bars](proofs/expedition-actions/README.md)

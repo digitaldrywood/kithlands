@@ -78,7 +78,8 @@ try {
     touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
   const arrival = () =>
     page.locator("#arrival").waitFor({ state: "detached", timeout: 120000 });
-  const draft = process.argv.includes("--draft");
+  const homelands = process.argv.includes("--homelands");
+  const draft = homelands || process.argv.includes("--draft");
   let chosen;
   const hero = async () => {
     const reply = await page.waitForResponse(
@@ -154,11 +155,29 @@ try {
     await press(plus, 515);
     await press(160, 110);
     await press(touch ? 594 : 640, 598);
-    await page.keyboard.type("Rowan");
+    await page.keyboard.type("Rowan", { delay: 75 });
     await page.keyboard.press("Enter");
     for (const [i, path] of paths.entries()) {
       await press(touch ? 150 + i * 270 : 1065, touch ? 790 : 192 + i * 95);
       await shot("class-" + path.id);
+    }
+    if (homelands) {
+      const roster = (await (await first).json()).roster;
+      assert.equal(roster.length, 9);
+      await press(touch ? 175 : 203, 657);
+      for (const [i, founder] of roster.entries()) {
+        assert(founder.culture && founder.homeland);
+        await press(
+          (touch ? 74 : 101) + 112 * (i % 3),
+          196 + 111 * Math.floor(i / 3),
+        );
+        await shot("home-" + founder.id);
+      }
+      await press(touch ? 74 : 101, 196);
+      await shot("home-return");
+      for (let tap = 0; tap < 2; tap++)
+        await press(touch ? 691 : 1065, touch ? 905 : 633);
+      await shot("class-return");
     }
     await press(touch ? 186 : 213, 196);
     await shot("away");

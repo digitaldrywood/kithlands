@@ -24,6 +24,11 @@ var appearance := [0, 0, 0, 0, 0, 0]
 var editing := false
 var edit_button: Button
 var zoom_button: Button
+var homeland_button: Button
+var back_to_classes: Button
+var exploring := false
+var workshops := {}
+var artisans := {}
 var adjustments: Array[Button] = []
 var tools: Array[Button] = []
 var drafts := {}
@@ -63,6 +68,7 @@ var _valid := true
 var _name_hint := ""
 
 var _ready_after := 0
+var _returned_at := -1000
 
 
 func _ready() -> void:
@@ -114,6 +120,11 @@ func _ready() -> void:
 	arrival.hide()
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
+	homeland_button = _button(_toggle_homeland)
+	homeland_button.accessibility_name = "Explore homeland"
+	back_to_classes = _button(_toggle_homeland)
+	back_to_classes.accessibility_name = "Back to classes"
+	back_to_classes.hide()
 	for direction in [-1, 1]:
 		var control := _button(_spin.bind(direction))
 		control.tooltip_text = "Turn left" if direction < 0 else "Turn right"
@@ -208,8 +219,24 @@ func _redress(distance: float) -> void:
 	_zoom(distance)
 
 
+func _toggle_homeland() -> void:
+	exploring = not exploring
+	homeland_button.accessibility_name = "Show classes" if exploring else "Explore homeland"
+	back_to_classes.visible = exploring
+	begin.visible = not exploring
+	if not exploring:
+		# Back and Begin share screen space. Ignore a second tap on Back.
+		_returned_at = Time.get_ticks_msec()
+	for i in classes.size():
+		classes[i].visible = not exploring and i < roster[index].classes.size()
+	panel.queue_redraw()
+
+
 func _toggle_style() -> void:
+	if exploring:
+		_toggle_homeland()
 	editing = not editing
+	homeland_button.visible = not editing
 	for b in heroes:
 		b.visible = not editing
 	for b in adjustments + tools:
@@ -311,6 +338,14 @@ func refresh(data: Dictionary) -> void:
 		palette = data.customization
 		headwear.append_array(data.get("headwear", []))
 		roster = data.roster
+		# Only the first frame carries the world. Keep two labels per town.
+		for site in data.get("world", {}).get("sites", []):
+			if not site.get("workshop", false):
+				continue
+			if site.kind == "rest":
+				workshops[site.story] = site.name
+			elif site.kind == "merchant":
+				artisans[site.story] = site.name
 		_choose(0)
 
 
@@ -339,7 +374,7 @@ func _choose(i: int) -> void:
 		if heroes[j].visible:
 			heroes[j].tooltip_text = roster[j].ancestry
 	for j in classes.size():
-		classes[j].visible = j < h.classes.size()
+		classes[j].visible = not exploring and j < h.classes.size()
 	_specialize(homes.get(h.id, 0))
 	_request_hero()
 
@@ -413,8 +448,10 @@ func _cycle(step: int) -> void:
 
 
 func _enter() -> void:
+	if Time.get_ticks_msec() - _returned_at < 400:
+		return
 	_check_name(nickname.text)
-	if index < 0 or not actor or begin.disabled or not _valid:
+	if exploring or index < 0 or not actor or begin.disabled or not _valid:
 		return
 	var h: Dictionary = roster[index]
 	begin.disabled = true
@@ -491,6 +528,10 @@ func _layout() -> void:
 		b.size = Vector2(260, 83) if portrait else Vector2(338, 83)
 	begin.position = Vector2(472, 875) if portrait else Vector2(896, 583)
 	begin.size = Vector2(338, 66)
+	homeland_button.position = Vector2(edit_button.position.x, 634)
+	homeland_button.size = Vector2(332, 44)
+	back_to_classes.position = Vector2(581, 882) if portrait else Vector2(913, 611)
+	back_to_classes.size = Vector2(220 if portrait else 304, 50)
 	panel.queue_redraw()
 
 
@@ -602,7 +643,10 @@ func _draw_screen() -> void:
 	else:
 		_draw_gallery(h)
 	_draw_world(h)
-	_draw_classes(h, c)
+	if exploring:
+		_draw_homeland(h)
+	else:
+		_draw_classes(h, c)
 	_rule(24, panel.size.y - 22, w - 48)
 
 
@@ -655,11 +699,48 @@ func _draw_gallery(h: Dictionary) -> void:
 		)
 	_rule(x + 4, 495, 324)
 	panel.draw_string(
-		display, Vector2(x, 532), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 22, MILK
+		display, Vector2(x, 526), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 22, MILK
 	)
-	_text("Passive    ·    " + h.passive.name, x, 567, 332, 18, GOLD, true)
-	_text(h.passive.description, x, 595, 332, 18, DIM)
-	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 642, 332, 16, DIM, true)
+	_text("Passive    ·    " + h.passive.name, x, 557, 332, 18, GOLD, true)
+	_text(h.passive.description, x, 584, 332, 18, DIM)
+	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 614, 332, 16, DIM, true)
+	var rect := _plate(homeland_button, exploring)
+	_text(homeland_button.accessibility_name, x, rect.position.y + 29, rect.size.x, 18, GOLD, true)
+
+
+func _draw_homeland(h: Dictionary) -> void:
+	var image := Rect2(34, 738, 208, 208) if portrait else Rect2(961, 164, 208, 208)
+	var x := 265 if portrait else 903
+	var width := 545 if portrait else 324
+	var title_y := 743 if portrait else 135
+	var copy_y := 777 if portrait else 408
+	var shop_y := 883 if portrait else 523
+	var close := _plate(back_to_classes, false)
+	panel.draw_style_box(_style(INK, EDGE, 5), image.grow(6))
+	panel.draw_texture_rect(panorama, image, false)
+	panel.draw_rect(image, GOLD, false, 1.)
+	for px in [image.position.x, image.end.x]:
+		for py in [image.position.y, image.end.y]:
+			_diamond(Vector2(px, py), 5, GOLD)
+	if not portrait:
+		_text("H O M E L A N D", x, 104, width, 14, GOLD, true)
+	panel.draw_string(
+		display, Vector2(x, title_y), h.homeland, HORIZONTAL_ALIGNMENT_CENTER, width, 21, MILK
+	)
+	panel.draw_multiline_string(
+		regular, Vector2(x, copy_y), h.culture, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, MILK
+	)
+	if workshops.has(h.id):
+		_rule(x + 22, shop_y - 26, width - 44)
+		var shop_width := 300 if portrait else width
+		_text("V I L L A G E   W O R K S H O P", x, shop_y, shop_width, 13, GOLD, true)
+		_text(workshops[h.id], x, shop_y + 28, shop_width, 19, MILK, true)
+		_text(artisans.get(h.id, ""), x, shop_y + 51, shop_width, 16, DIM)
+	_text(
+		back_to_classes.accessibility_name, close.position.x + 10, close.position.y + 32,
+		close.size.x - 10, 18, GOLD, true
+	)
+	_chevron(Rect2(close.position, Vector2(50, close.size.y)), false)
 
 
 func _draw_world(h: Dictionary) -> void:

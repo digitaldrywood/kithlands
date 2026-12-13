@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Explore homeland
+
+[Open a new local adventure](http://127.0.0.1:20035/) or use the
+[local Mac app](../client/tmp/expedition-20036/Kithlands.app).
+The browser uses homes-iqw0sfvs.json. Pick a portrait and use
+[Explore homeland](proofs/expedition-homes-iqw0sfvs/README.md).
+The Mac build is ad hoc signed for this computer.
+
 ## December 12 · Finish a short turn
 
 [Play locally in the browser](http://127.0.0.1:20031/) or launch the
