@@ -53,7 +53,7 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	var paving := MeshInstance3D.new()
 	paving.name = "OrchardKiln"
 	paving.mesh = finish()
-	paving.material_override = region.materials.ExteriorRock
+	paving.material_override = region.materials.KilnPaving
 	paving.position = mid
 	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paving.visibility_range_end = 36.
@@ -76,6 +76,23 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 			region.lamp(place.x + 2.46 * s, place.y - 2.46, Color("ff7329"), 1.26, .53)
 
 
+# Store a finish per face in the opaque vertex alpha. Keep basalt at 1.
+# The region shader reads the same channel for fired clay, iron and bronze.
+func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: String) -> void:
+	var start := _paint.size()
+	super.quad(a, b, c, d, color)
+	var finish_id := 1.
+	if color == BRASS or color == RIM:
+		finish_id = .25
+	elif color == IRON:
+		finish_id = .5
+	elif color in HEARTH:
+		finish_id = .75
+	if finish_id < 1.:
+		for i in range(start, _paint.size()):
+			_paint[i].a = finish_id
+
+
 func _ray(a: float) -> Vector3:
 	return Vector3(cos(a), 0., sin(a))
 
@@ -85,7 +102,14 @@ func _ring(radius: float, edge: float, high: float, paint_key: String, count := 
 		var u := _ray(TAU * i / count)
 		var v := _ray(TAU * (i + 1) / count)
 		var p := Y * high
+		var start := _points.size()
 		quad(p + u * radius, p + u * edge, p + v * edge, p + v * radius, paint_key)
+		if paint_key == RIM:
+			# A rolled lip catches a moving highlight along both sides.
+			_normals[start] = (Y - .48 * u).normalized()
+			_normals[start + 1] = (Y + .48 * u).normalized()
+			_normals[start + 2] = (Y + .48 * v).normalized()
+			_normals[start + 3] = (Y - .48 * v).normalized()
 
 
 func _fan(radius: float, edge: float, count: int, colors: Array, phase := 0.) -> void:
@@ -104,6 +128,9 @@ func _stone(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: String) -> voi
 		cap.append(point.lerp(middle, rng.randf_range(.046, .094)) + Y * .006)
 	for i in 4:
 		quad(corners[i - 1], corners[i], cap[i], cap[i - 1], tint)
+		# Soot collects in the bevel where the stones meet.
+		for j in range(_paint.size() - 4, _paint.size() - 2):
+			_paint[j] = _paint[j].darkened(.48)
 	quad(cap[0], cap[1], cap[2], cap[3], tint)
 
 
@@ -117,10 +144,11 @@ func _apron(u: Vector3, end: float, scale: float) -> void:
 		for j in range(-2, 3):
 			var tile := PackedVector3Array()
 			for offset: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
-				var t := (i + offset.x) / rows
+				var boundary := i + int(offset.x)
+				var t := float(boundary) / rows
 				var x := j + offset.y - .5
 				if absf(x) < 2.:
-					x += .23 if i % 2 else -.23
+					x += .064 if boundary % 2 else -.064
 				var side := x * lerpf(.84 if scale < 1. else 1.14, 1., t)
 				var near := sqrt(maxf(.0, radius * radius - side * side))
 				tile.append(u * lerpf(near, end, t) + v * side)
@@ -159,8 +187,8 @@ func _wheel(s: float) -> void:
 		var r := p + (u * .93 + v * .12) * s
 		var tip := p + (u * .40 + v * .24) * s
 		var rib := p + u * .44 * s
-		quad(p, q, r, rib, BRASS)
-		quad(p, rib, r, tip, RIM)
+		quad(rib, p, q, r, BRASS)
+		quad(rib, r, tip, p, RIM)
 		# Narrow turning leaves flank each copper seed.
 		for side: float in [-1., 1.]:
 			var a := p + (u * .24 + v * side * .27) * s

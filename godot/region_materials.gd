@@ -75,6 +75,13 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		exposed.set_meta("exterior", true)
 		weather.surfaces.append(exposed)
 		materials["Exterior" + kind] = exposed
+	# Radial masonry has physical joints, so skip the rectangular grout grid.
+	var kiln: ShaderMaterial = materials.ExteriorPaving.duplicate(false)
+	kiln.set_meta("exterior", true)
+	kiln.set_shader_parameter("course", Vector2.ZERO)
+	kiln.set_shader_parameter("kiln", true)
+	materials.KilnPaving = kiln
+	weather.surfaces.append(kiln)
 	# Only the active crossing uses the ground light map. Never project
 	# that texture onto nearby buildings sharing ExteriorRock.
 	var span: ShaderMaterial = materials.ExteriorRock.duplicate(false)

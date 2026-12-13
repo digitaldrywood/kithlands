@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Ashfall kiln
+
+[Compare the revised stonework and metal inlays](proofs/expedition-kiln-hHPq2mw9/README.md). Both sizes and 16 approaches passed. Metal held 60 FPS. Chrome repeats held 30 FPS on both revisions after a 120 FPS first baseline. Browser timing remains open.
+
 [Promises at the council](proofs/expedition-tales-LQL9IEXH/README.md) ·
 All nine founders preview the two quest routes before committing. Chrome
 checked every council. Metal and Chrome checked both benchmark homelands.

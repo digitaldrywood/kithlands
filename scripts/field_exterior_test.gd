@@ -42,6 +42,11 @@ func _run() -> void:
 			"Duplicated texture"
 		)
 		_check(not base.has_meta("exterior"), "Protected surface exposed for " + kind)
+	var kiln: ShaderMaterial = materials.KilnPaving
+	_check(kiln.get_shader_parameter("kiln") == true, "kiln finishes missing")
+	_check(kiln.get_shader_parameter("course") == Vector2.ZERO, "rectangular grout on wheel")
+	_check(kiln.get_shader_parameter("lithic") == materials.Paving.get_shader_parameter("lithic"), "duplicated stone map")
+	_check(not materials.ExteriorPaving.get_shader_parameter("kiln"), "finish leaked to paving")
 	var packet := {"day": 1, "minute": 732, "change": 840, "look": ""}
 	for id in ["alden", "mira", "kest", "oren", "sol", "brin", "rook", "fenn", "vara"]:
 		var center: Vector2 = region.prologues[id].center
@@ -52,6 +57,12 @@ func _run() -> void:
 			_check(materials.LitSpan.get_shader_parameter("ground_spill") == true, id + " spill")
 			_check(map != materials.ExteriorRock.get_shader_parameter("canopy_or_bed"), id + " walls")
 			var active: Node3D = region._landscape_root
+			var wheels := 0
+			for surface in active.find_children("*", "MeshInstance3D", true, false):
+				if surface.material_override == kiln:
+					wheels += 1
+					_check(surface.mesh.get_surface_count() == 1, "split kiln batch")
+			_check(wheels == (2 if id == "rook" else 0), id + " misplaced kiln")
 			var lights := active.get_node_or_null("BridgeLights") as MultiMeshInstance3D
 			_check(lights != null and lights.multimesh.instance_count > 0, id + " lamps")
 			_check(region.bridge_lights == lights, id + " detached lamps")
@@ -69,6 +80,7 @@ func _run() -> void:
 		var front: String = {"fenn": "Swell", "rook": "Ash", "vara": "Snow"}.get(id, "Storm")
 		weather.observe(sky.surfaces, id, front, packet)
 		var expected := Vector4.ZERO if id == "fenn" else weather._current
+		_check(kiln.get_shader_parameter("deposits") == expected, id + " kiln weather")
 		for house in [region._hall, region._workshop, region._heritage]:
 			var roof: MeshInstance3D = house._roof if house == region._heritage else house.roof
 			_check(roof.material_override.has_meta("exterior"), id + " missing roof exposure")

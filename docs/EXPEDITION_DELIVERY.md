@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Ashfall kiln
+
+[Compare the revised stonework and metal inlays](proofs/expedition-kiln-hHPq2mw9/README.md). Both sizes and 16 approaches passed. Metal held 60 FPS. Chrome repeats held 30 FPS on both revisions after a 120 FPS first baseline. Browser timing remains open.
+
 ## December 13 · Compare two promises
 
 [Open the two-council preview](http://127.0.0.1:20162/) · [Browser folder](../client/tmp/Kithlands-Browser-TQXVzye2) · [Local Mac app](../client/tmp/expedition-20161/Kithlands.app) · [Screenshots](proofs/expedition-tales-LQL9IEXH/README.md)

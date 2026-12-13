@@ -8,6 +8,7 @@ uniform bool natural_rock;
 uniform bool crafted;
 uniform bool framed;
 uniform bool dressed;
+uniform bool kiln;
 uniform bool deck;
 uniform sampler2D lithic : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 course;
@@ -249,6 +250,30 @@ void fragment(){
 		AO=stone.b;
 		ROUGHNESS=clamp(stone.a-.4*sheen,.21,.96);
 		SPECULAR=.36;
+		if(kiln){
+			// Per-face finishes from caldera_plaza. The trim is hammered,
+			// the clay porous and the worn paving dark and slightly glossy.
+			if(COLOR.a < .62){
+				float bronze = 1. - step(.38,COLOR.a);
+				float oxide = smoothstep(.46,.71,.60*detail+.40*stain+.22*(1.-stone.b));
+				float polish = 1.-oxide;
+				vec3 patina = mix(vec3(.15,.051,.022),vec3(.058,.135,.108),bronze);
+				ALBEDO = mix(ALBEDO*(1.09+.32*polish),patina,oxide*.68);
+				METALLIC = .29+.43*polish;
+				ROUGHNESS = .34+.27*oxide+.12*stone.a;
+				SPECULAR = .48;
+			} else {
+				float fired = 1.-step(.88,COLOR.a);
+				// Offset the old fracture map per block. Seams should stop
+				// at the masonry joints and never cross the brass inlay.
+				vec4 pits = texture(cleft,p*.57+cutting.xy);
+				float wear = mix(.78,.43,fired);
+				NORMAL = projected_bump(n,(pits.rg-.5)*wear,VIEW_MATRIX,NORMAL);
+				AO *= mix(1.,pits.b,wear);
+				ALBEDO *= mix(.95,1.14,fired)*(.73+.49*detail)*mix(1.,pits.b,wear);
+				ROUGHNESS = clamp(.33+.24*stone.a+.21*fired+.14*stain-.32*sheen,.22,.94);
+			}
+		}
 	} else if(deck){
 		// Board length follows X. Rotate the grain and its tangent normal together.
 		bool top=n.y>max(n.x,n.z);
