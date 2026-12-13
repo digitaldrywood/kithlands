@@ -27,6 +27,7 @@ var network := HTTPRequest.new()
 var info := Label.new()
 var busy := false
 var saved := false
+var loaded := false
 var pending_compass := {}
 var compass_only := false
 var finish := Button.new()
@@ -158,6 +159,10 @@ func _opened() -> void:
 
 func _status() -> void:
 	if busy or not visible:
+		return
+	if not loaded:
+		info.text = "Couldn’t load settings. Retry to edit."
+		cancel.text = "Back"
 		return
 	var changed := values != opened_values
 	cancel.text = "Cancel" if changed else "Back"
@@ -356,40 +361,51 @@ func _compass_changed() -> void:
 		"map_objective": int(compass.objective),
 		"map_tracks": int(compass.enemies)
 	}
-	if patch == _map_values():
+	# Only write the fields actually touched. Before the first read, every
+	# other displayed value could still be a temporary device default.
+	for key in patch:
+		if patch[key] != values[key]:
+			pending_compass[key] = patch[key]
+			values[key] = patch[key]
+	if loaded and not busy:
+		_flush_compass()
+
+
+func _flush_compass() -> void:
+	if pending_compass.is_empty():
 		return
-	values.merge(patch, true)
-	if busy:
-		pending_compass = patch
-	else:
-		compass_only = true
-		_request(patch)
-
-
-func _map_values() -> Dictionary:
-	return {
-		"map_zoom": values.map_zoom,
-		"map_opacity": values.map_opacity,
-		"map_party": values.map_party,
-		"map_objective": values.map_objective,
-		"map_tracks": values.map_tracks
-	}
+	var patch := pending_compass
+	pending_compass = {}
+	compass_only = true
+	_request(patch)
 
 
 func save() -> void:
-	if not busy:
+	if busy:
+		return
+	if not loaded:
+		_request({})
+	else:
 		values.map_opacity = roundi(game.atlas.options.opacity * 4)
 		saved = true
 		_request(values)
 
 
+func _controls() -> void:
+	var locked := busy or not loaded
+	for b in buttons.values() + previous + presets + [reset, change_page, about]:
+		b.disabled = locked
+		if b is Fader:
+			b.track.editable = not locked
+	cancel.disabled = busy
+	finish.disabled = busy
+	finish.text = "Save & return" if loaded else "Retry load"
+
+
 func _request(body: Dictionary) -> void:
 	busy = true
-	info.text = "Saving settings…" if saved else "Loading settings…"
-	for b in buttons.values() + previous + presets + [reset, cancel, finish, change_page, about]:
-		b.disabled = true
-		if b is Fader:
-			b.track.editable = false
+	info.text = "Saving settings…" if saved or compass_only else "Loading settings…"
+	_controls()
 	var url: String = game.link.endpoint.get_slice("/step", 0) + "/preferences"
 	if network.request(url, game.link.headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		_received(-1, 0, [], PackedByteArray())
@@ -397,31 +413,30 @@ func _request(body: Dictionary) -> void:
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	busy = false
-	for b in buttons.values() + previous + presets + [reset, cancel, finish, change_page, about]:
-		b.disabled = false
-		if b is Fader:
-			b.track.editable = true
-	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
-	if pending_compass:
-		var next := pending_compass
-		pending_compass = {}
-		_request(next)
-		return
 	var skip_layout := compass_only
 	compass_only = false
+	var data = JSON.parse_string(body.get_string_from_utf8()) if code == 200 else null
 	if result != HTTPRequest.RESULT_SUCCESS or not data is Dictionary:
-		info.text = "Settings unavailable. Retry or go back."
 		saved = false
+		_controls()
+		_status()
+		if loaded:
+			info.text = "Couldn’t save settings. Retry or cancel."
+			_flush_compass()
 		return
+	loaded = true
+	_controls()
 	# Rebuilding the atlas here would close the panel after the first tap.
 	if skip_layout:
 		_status()
-		return
-	for key in data:
-		values[key] = int(data[key])
-	if visible:
-		opened_values = values.duplicate()
-	_apply()
-	if saved:
-		saved = false
-		shelf._back()
+	else:
+		for key in data:
+			values[key] = int(data[key])
+		values.merge(pending_compass, true)
+		if visible:
+			opened_values = values.duplicate()
+		_apply()
+		if saved:
+			saved = false
+			shelf._back()
+	_flush_compass()

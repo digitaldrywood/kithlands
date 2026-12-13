@@ -541,7 +541,7 @@ Improve:
 - [ ] Dialogue
 - [x] World map
 - [ ] Tooltips
-- [ ] Settings
+- [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)
 - [x] Loading screens
 
 Create a beautiful circular minimap with:

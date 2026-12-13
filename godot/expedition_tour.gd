@@ -135,6 +135,37 @@ func _tour() -> void:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_SETTINGS"):
+		var prefs = game.shelf.settings
+		if not await _await_snapshot(func(): return prefs.loaded and not prefs.busy, "preferences"):
+			return
+		await key(KEY_F9)
+		await pause(.35)
+		await shot("preferences")
+		var initial: Dictionary = prefs.values.duplicate()
+		prefs.buttons.motion.pressed.emit()
+		await pause(.3)
+		await shot("motion-preview")
+		await key(KEY_ESCAPE)
+		await pause(.2)
+		if prefs.visible or prefs.values != initial:
+			push_error("Failed to restore settings on Escape")
+			get_tree().quit(1)
+			return
+		await key(KEY_F9)
+		prefs.buttons.motion.pressed.emit()
+		prefs.finish.pressed.emit()
+		if not await _await_snapshot(func(): return not prefs.visible, "preferences-save"):
+			return
+		await key(KEY_F9)
+		await pause(.35)
+		await shot("motion-saved")
+		if not prefs.visible or prefs.values.motion == initial.motion:
+			push_error("Missing motion setting after reopening")
+			get_tree().quit(1)
+			return
+		await finish()
+		return
 	if OS.get_environment("FIELD_SHELF"):
 		await key(KEY_F8)
 		if not await _await_snapshot(func(): return game.shelf.cards.size() == 9, "shelf"):

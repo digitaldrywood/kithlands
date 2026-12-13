@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+[Settings recovery](proofs/expedition-options-XThaI05i/README.md) ·
+A failed first read no longer enables a full write of temporary defaults.
+A compass edit waits for the read and sends only changed fields. Chrome
+verified retry and saved keys, audio and tracking. Metal verified preview
+cancellation and a saved motion setting. Malformed preferences stay intact
+on disk and the server accepts a repaired file on retry.
+
 [Loot visibility and hand studies](proofs/expedition-joint-lM2T5hBO/README.md) ·
 Chrome and Metal showed a wider rim at field zoom. Chrome verified a partial pickup through restart. All ten creature families passed both single-reward cases. Nine founders have continuous palms and Fenn has articulated webbing.
 

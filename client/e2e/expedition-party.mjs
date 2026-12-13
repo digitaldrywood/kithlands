@@ -48,6 +48,10 @@ if (workshop) {
   }
   writeFileSync(save, JSON.stringify(fixture));
 }
+const recovery = process.argv.includes("--settings-recovery");
+const preferences = save + ".preferences.json";
+const truncated = '{"Music":';
+if (recovery) writeFileSync(preferences, truncated);
 const server = spawn(
   join(build, "field"),
   [
@@ -95,6 +99,17 @@ try {
   );
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
+    // Chrome reports the deliberate failed read even though Godot handles it.
+    if (
+      recovery &&
+      msg.location().url.endsWith("/preferences") &&
+      msg
+        .text()
+        .startsWith(
+          "Failed to load resource: the server responded with a status of 503",
+        )
+    )
+      return;
     if (msg.type() === "error" || msg.text().includes("SCRIPT ERROR"))
       errors.push(msg.text().slice(0, 240));
   });
@@ -149,7 +164,21 @@ try {
     // Keep the link paused until the new document owns it.
     return enter();
   }
+  const failedRead = recovery
+    ? page.waitForResponse("**/preferences", { timeout: 120000 })
+    : null;
   const start = await enter();
+  if (failedRead) {
+    const response = await failedRead;
+    assert.equal(response.status(), 503);
+    assert.deepEqual(response.request().postDataJSON(), {});
+    assert.equal(readFileSync(preferences, "utf8"), truncated);
+    // Repair the disposable file without restarting the game or its server.
+    writeFileSync(
+      preferences,
+      JSON.stringify({ Music: 37, action_0: 1, action_1: 0, map_party: 0 }),
+    );
+  }
   if (garden) {
     const crop = (f) => f.crops.find((c) => c.plot === "plot");
     const apples = (f) =>
@@ -457,9 +486,9 @@ try {
     assert.equal(back.storage.packs.alden.used, 1);
     assert.deepEqual(errors, []);
     console.log("PASS · Camp rest, trade, gathering, patterns and F8 reload");
-  } else if (process.argv.includes("--settings")) {
+  } else if (process.argv.includes("--settings") || recovery) {
     const { checkSettings } = await import("./expedition-settings.mjs");
-    await checkSettings(page, dir, snapshot);
+    await checkSettings(page, dir, snapshot, recovery);
     assert.deepEqual(errors, []);
   } else if (process.argv.includes("--resume")) {
     for (const [key, mode] of [

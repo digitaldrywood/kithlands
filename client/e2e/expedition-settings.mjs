@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 
-export async function checkSettings(page, dir, snapshot) {
+export async function checkSettings(page, dir, snapshot, recovery) {
   const shot = async (name) => {
     await page.waitForTimeout(400);
     await page.screenshot({ path: join(dir, name + ".png") });
@@ -27,6 +27,50 @@ export async function checkSettings(page, dir, snapshot) {
   };
 
   await key("F9");
+  if (recovery) {
+    await shot("load-failed");
+    await tap(780, 668); // Back must work even without a loaded profile.
+    await snapshot();
+    const writes = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/preferences"))
+        writes.push(request.postDataJSON());
+    });
+    await tap(1084, 188); // Compass can be used even before settings load.
+    await tap(769, 223); // Set just the background to 25%.
+    await shot("queued-map");
+    await key("Escape");
+    assert.deepEqual(writes, []);
+    await key("F9");
+    await page.setViewportSize({ width: 740, height: 1120 });
+    await tap(526, 165); // Locked resolution control
+    await shot("retry");
+    const synced = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/preferences") &&
+        response.request().postDataJSON().map_opacity === 1,
+    );
+    const restored = await save(483, 1075);
+    const merged = await (await synced).json();
+    assert.deepEqual(writes, [{}, { map_opacity: 1 }]);
+    assert.deepEqual(merged, { ...restored, map_opacity: 1 });
+    assert.deepEqual(restored, {
+      Music: 37,
+      action_0: 1,
+      action_1: 0,
+      map_party: 0,
+    });
+    await shot("loaded");
+    const persisted = await save(483, 1075);
+    for (const key in restored) assert.equal(persisted[key], restored[key]);
+    assert.equal(persisted.resolution, 0);
+    assert.equal(persisted.map_opacity, 1);
+    await snapshot();
+    console.log(
+      "PASS · Retry reads before writing and preserves existing preferences",
+    );
+    return;
+  }
   await shot("desktop");
   await tap(974, 44); // Action keys
   await key("q");

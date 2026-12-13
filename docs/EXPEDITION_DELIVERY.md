@@ -1,5 +1,11 @@
 # Play the December 13 expedition
 
+## December 13 · Settings recovery
+
+[New adventure](http://127.0.0.1:20158/) · [Browser folder](../client/tmp/Kithlands-Browser-CLAwtvIb) · [Local Mac app](../client/tmp/expedition-20157/Kithlands.app) · [Recovery tests](proofs/expedition-options-XThaI05i/README.md)
+
+After entering the world, press **F9** or open **Settings** from Adventures. Test a motion change with Escape, then save it. This preview uses a separate file named `options-XThaI05i.json` under Kithlands in Application Support.
+
 ## December 13 · Finding drops
 
 [Start a separate adventure](http://127.0.0.1:20154/) · [Browser folder](../client/tmp/Kithlands-Browser-LyEa4XhY) · [Local Mac app](../client/tmp/expedition-20153/Kithlands.app) · [Screenshots](proofs/expedition-joint-lM2T5hBO/README.md)

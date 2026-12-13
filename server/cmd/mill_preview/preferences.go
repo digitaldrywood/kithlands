@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -38,26 +39,55 @@ func preferences(base string) http.Handler {
 	}
 	var mu sync.Mutex
 	path := base + ".preferences.json"
-	current := map[string]int{}
-	if base != "" {
-		var disk map[string]int
-		if data, err := os.ReadFile(path); err == nil && json.Unmarshal(data, &disk) == nil {
-			for k, v := range disk {
-				if max, ok := limits[k]; ok && v >= 0 && v <= max {
-					current[k] = v
-				}
+	var current map[string]int
+	// Retry failed reads on the next request. Only a missing file means
+	// first launch. A temporary disk error must never authorize a reset.
+	load := func() (map[string]int, error) {
+		values := map[string]int{}
+		if base == "" {
+			return values, nil
+		}
+		data, err := os.ReadFile(path)
+		if os.IsNotExist(err) {
+			return values, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		var disk map[string]*int
+		if err := json.Unmarshal(data, &disk); err != nil {
+			return nil, err
+		}
+		if disk == nil {
+			return nil, errors.New("empty preferences")
+		}
+		for k, v := range disk {
+			if v == nil {
+				return nil, errors.New("null preference")
+			}
+			if max, ok := limits[k]; ok && *v >= 0 && *v <= max {
+				values[k] = *v
 			}
 		}
-	}
-	if !validActionKeys(current) {
-		for i := range 9 {
-			delete(current, "action_"+strconv.Itoa(i))
+		if !validActionKeys(values) {
+			for i := range 9 {
+				delete(values, "action_"+strconv.Itoa(i))
+			}
 		}
+		return values, nil
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var patch map[string]int
 		mu.Lock()
 		defer mu.Unlock()
+		if current == nil {
+			var err error
+			current, err = load()
+			if err != nil {
+				http.Error(w, "could not read preferences", http.StatusServiceUnavailable)
+				return
+			}
+		}
 		next := make(map[string]int)
 		for k, v := range current {
 			next[k] = v

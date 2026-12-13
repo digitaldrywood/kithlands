@@ -87,6 +87,9 @@ The game waits for pending actions in `godot/field_link.gd` before
 
 To take over a friend in the *same* adventure, tap a party portrait or
 press **F1**, **F2** or **F3**. **R** opens the roster. **F9** opens settings.
+If loading fails, choose **Retry load** to recover your controls or **Back** to
+play with temporary defaults. [Settings recovery](docs/proofs/expedition-options-XThaI05i/README.md)
+shows how a minimap edit survives the retry.
 
 Try a team spell when Rook knows Wildfire. Lead with Alden, select an
 enemy, press **3** with the default controls, then switch to Mira with
