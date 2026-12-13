@@ -22,3 +22,5 @@ LOOT_OUT="$PWD/client/tmp/study-$$" godot --path client/tmp/expedition-20175/gam
 ```
 
 The focused Go tests, 880 client tests, client build, browser inspection and native tour passed. The Vite bundle size warning remains. This pass covers enemy loot. Other tooltips still need review.
+
+Full regression for 5b945548 passed with `cd server && go test -timeout=30m ./...`. The first `make test` reached the default ten-minute package timeout during veteran contracts. The successful run took 951.656 seconds for mill_preview. No assertions, routes or cases were skipped to shorten it.
