@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 13 · Timing a guard
+
+[Compare the Pilot's countdown with the party portraits](proofs/expedition-clock-3f2dolxA/README.md).
+The Aftershock drill holds the last confirmed warning through pause
+and resume. A blue Guard label means the next hit should be reduced.
+A red warning can appear while a shield is active if the shield will
+run out too soon. Automatic defenders use the same forecast.
+
 ## December 13 · Room for the back line
 
 [Compare the healer's route in Chrome and on Mac](proofs/expedition-crossing-xvjHXmqz/README.md).

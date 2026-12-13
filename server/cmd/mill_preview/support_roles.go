@@ -32,7 +32,7 @@ func (f *fieldSession) anticipatoryAid(i int, p tacticProfile, s fieldSkill) str
 		}
 		for j := range f.Foes {
 			e := &f.Foes[j]
-			if e.Remaining > max(ready, f.Shield) && e.Remaining < s.Duration+f.veilDuration(i) && f.threatensParty(e) {
+			if e.Remaining > ready && !f.shieldCoversImpact(e) && e.Remaining < s.Duration+f.veilDuration(i) && f.threatensParty(e) {
 				if f.hero(f.Lineup[i]).ClassID == "oath" {
 					if target := f.protectTarget(i); target >= 0 && f.Cooldowns["intercede:"+f.Lineup[target]] < e.Remaining && (e.Radius <= 0 || f.insideImpact(target, point{e.AOEX, e.AOEZ}, e.Radius)) {
 						return f.hero(f.Lineup[i]).Signature

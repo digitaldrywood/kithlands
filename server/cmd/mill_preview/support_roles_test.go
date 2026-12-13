@@ -43,6 +43,7 @@ func TestSupportShield(t *testing.T) {
 		t.Fatal("too late to cast")
 	}
 	e.Remaining = 2
+	f.Shield = e.Remaining + .01 // Can expire on the impact tick.
 	f.assist(.1, e)
 	if f.Support[healer].Cast != r.Reason {
 		t.Fatal("missed incoming blast", f.Support, f.Mana)

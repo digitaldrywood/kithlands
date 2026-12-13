@@ -66,3 +66,48 @@ func TestBulwarkCoverage(t *testing.T) {
 		})
 	}
 }
+
+func TestShieldThroughImpact(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		shield        float64
+		refresh, auto bool
+	}{
+		{"expires first", .08, true, true},
+		{"exact tie", .098, true, true},
+		{"same tick", .099, true, true},
+		{"covered", .2, false, true},
+		{"manual without refresh", .098, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, i := veteranGuardian(t)
+			e := &f.Foes[i]
+			f.markCast(e, "Bell", .098, 2, f.anchor())
+			f.Shield = tc.shield
+			f.Attack = [3]float64{20, 20, 20}
+			f.Cooldowns["interrupt"] = 4
+			f.Mana[tank] = 100
+			f.assignPlan(tank, 1)
+			skills := []fieldSkill{f.readiness(f.ability(f.tacticSkill("guard")))}
+			f.counterHint(skills)
+			if skills[0].Counter != tc.refresh {
+				t.Errorf("counter = %t", skills[0].Counter)
+			}
+			if tc.auto {
+				f.handoff(healer)
+			}
+			before := f.Progress.HP
+			f.fight(combatStep)
+			if (f.Cooldowns["guard"] > 0) != (tc.auto && tc.refresh) {
+				t.Errorf("unexpected guard cooldown %v", f.Cooldowns["guard"])
+			}
+			f.fight(combatStep)
+			for j := range f.Progress.Size {
+				wounded := f.Cooldowns["wound:"+f.Lineup[j]] > 0
+				if f.Progress.HP[j] >= before[j] || wounded == tc.auto {
+					t.Errorf("hero %d hp %d -> %d, wound %v", j, before[j], f.Progress.HP[j], wounded)
+				}
+			}
+		})
+	}
+}

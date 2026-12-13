@@ -44,6 +44,13 @@ func TestDrillReplay(t *testing.T) {
 				if err := json.Unmarshal(w.Body.Bytes(), &frame); err != nil {
 					t.Fatal(err)
 				}
+				limit := maxFieldStep
+				if practice && strings.Contains(body, `"init":true`) {
+					limit = 0
+				}
+				if frame.StepLimit != limit {
+					t.Fatalf("step limit for %s = %v, want %v", body, frame.StepLimit, limit)
+				}
 				if frame.DrillAttempt != attempt {
 					t.Fatalf("attempt %d, want %d", frame.DrillAttempt, attempt)
 				}

@@ -942,7 +942,7 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			skills[i].Counter = true
 			return
 		case "guard":
-			if f.Shield < e.Remaining && f.guardCoversCast(s, e) {
+			if !f.shieldCoversImpact(e) && f.guardCoversCast(s, e) {
 				fallback = i
 			}
 		}

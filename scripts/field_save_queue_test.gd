@@ -25,17 +25,27 @@ func _initialize() -> void:
 func _test() -> void:
 	var link := Probe.new()
 	root.add_child(link)
+	var frame := {"step_limit": .4}
+	assert(link.frame_age(frame, .1, 3.) == .1)  # Disconnected.
+	link.initialized = true
+	assert(link.frame_age(frame, .1, 3.) == .4)
+	link.set_process(false)
+	assert(link.frame_age(frame, .1, 3.) == .1)
+	link.set_process(true)
 	link.axis = Vector2.RIGHT
 	link.intent.leader = 1
 	link.enqueue("loot:a:gold")
 	link.enqueue("loot:a:gear-1")
 	link.enqueue("loot:b:all")
 	link._warming = true
+	assert(link.frame_age(frame, .1, 3.) == .1)
 	link._process(15.)
 	assert(link.sent.is_empty() and not link.in_flight)
 	assert(link.orders.size() == 3 and link.intent.leader == 1)
 	link._warming = false
 	assert(await link.prepare_save())
+	assert(link.frame_age(frame, .1, 3.) == .1)  # Ordinary adventure menu.
+	assert(link.frame_age({"drill_attempt": 1}, .1, 3.) == 0.)
 	assert(link.sent == [[1, "loot:a:gold"], [-1, "loot:a:gear-1"], [-1, "loot:b:all"]])
 	await process_frame
 	assert(link.sent.size() == 3)
@@ -44,6 +54,7 @@ func _test() -> void:
 	assert(await link.prepare_save())
 	assert(link.sent.back() == [2, null])
 	link.menu_open = false
+	link.initialized = false
 	link.fail_at = 5
 	link.enqueue("loot:c:gold")
 	link.enqueue("loot:c:all")

@@ -160,6 +160,12 @@ func (f *fieldSession) threatensParty(e *foeState) bool {
 	return false
 }
 
+// Shields tick down before damage. The final step can be up to
+// combatStep long, even if the cast has only a fraction of it left.
+func (f *fieldSession) shieldCoversImpact(e *foeState) bool {
+	return f.Shield >= e.Remaining+combatStep
+}
+
 // Call after threatensParty. A tank who stepped out of a warning can
 // protect the allies still inside only after learning party-wide guard.
 func (f *fieldSession) guardCoversCast(s fieldSkill, e *foeState) bool {
@@ -179,15 +185,12 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 			}
 		}
 	case "threat":
-		if f.Shield > 0 {
-			return false
-		}
-		if injured(tank) {
+		if f.Shield <= 0 && injured(tank) {
 			return true
 		}
 		for i := range f.Foes {
 			e := &f.Foes[i]
-			if f.threatensParty(e) && f.guardCoversCast(skill, e) {
+			if f.threatensParty(e) && !f.shieldCoversImpact(e) && f.guardCoversCast(skill, e) {
 				return true
 			}
 		}

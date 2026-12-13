@@ -118,8 +118,11 @@ built and tested](docs/proofs/expedition-briar-xMuNZd7w/README.md).
 
 **Aftershock drill.command** starts with the Nameless Pilot already casting.
 Read the instructions and press **Enter the fight** when you're ready.
-Try **5** to interrupt, or **2** to protect everyone. If at least two heroes
-get caught, move out of the second circle. A red health bar with **Heal -30%**
+Try **5** to interrupt, or **2** to protect everyone. Watch each portrait.
+A blue **Guard** label means that hero's shield should last through the
+next hit. The timer counts down to the hit. You can still take damage.
+[Pause the fight and compare the timers](docs/proofs/expedition-clock-3f2dolxA/README.md).
+If at least two heroes get caught, move out of the second circle. A red health bar with **Heal -30%**
 means the hero is wounded. [Compare all three responses](docs/proofs/expedition-wounds-xnB84o82/README.md).
 
 **Black Flood drill.command** puts you in charge of a level 14 party at

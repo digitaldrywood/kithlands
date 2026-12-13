@@ -152,6 +152,7 @@ var incoming_hero := ""
 var options: Array = []
 var hovered := -1
 var age := 0.0
+var frame_age: Callable
 var finds := preload("res://field_finds.gd").new()
 var find_button := Button.new()
 var find_id := ""
@@ -657,7 +658,10 @@ func _process(delta: float) -> void:
 			purse.queue_redraw()
 	var gaining := glow > 0
 	glow = maxf(0, glow - delta)
-	age += delta
+	var previous := age
+	age = frame_age.call(info, previous, delta) if frame_age.is_valid() else previous + delta
+	if age < previous:
+		_redraw()
 	if touch_tip_left > 0:
 		touch_tip_left -= delta
 		if touch_tip_left <= 0:
@@ -676,19 +680,18 @@ func _process(delta: float) -> void:
 		toast_left -= delta
 		if toast_left <= 0:
 			overlay.queue_redraw()
-	if info.is_empty():
+	if info.is_empty() or (age == previous and not gaining):
 		return
 	if foe.get("cast", "") or info.has("caster"):
 		sheet.queue_redraw()
 	for member in info.party:
-		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > age - delta:
+		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > previous:
 			sheet.queue_redraw()
 			break
 	if info.cast:
 		overlay.queue_redraw()
 	# Test at the start of the interval so the last frame clears the
 	# sweep, recovery lock, counter rim and combo label on expiry.
-	var previous := age - delta
 	for i in mini(skills.size(), slots.size()):
 		var skill: Dictionary = skills[i]
 		if (
@@ -849,7 +852,7 @@ func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
 	_box(r)
 	var remaining := maxf(0, float(from.remaining) - age)
 	_bar(r.grow(-3), from.duration - remaining, from.duration, fill)
-	_text(r, "%s    %.1fs" % [from.cast, remaining], 15)
+	_text(r, "%s    %ss" % [from.cast, BAR.countdown(remaining)], 15)
 
 
 func _pursue() -> void:

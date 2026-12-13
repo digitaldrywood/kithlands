@@ -97,6 +97,8 @@ if (incoming) {
   writeFileSync(save, JSON.stringify(state));
 }
 const replay = process.argv.includes("--retry");
+const pauseClock = process.argv.includes("--pause-clock");
+if (pauseClock) assert(replay && !portrait);
 const original = replay && readFileSync(save);
 if (replay) assert(reckoning && process.argv.includes("--guard"));
 const server = spawn(
@@ -278,6 +280,8 @@ try {
         briar ? e.id === "vault_hound" : e.kind === guardianKind,
       );
       if (briar) entry.received = Date.now();
+      if (pauseClock)
+        entry.guarded = f.party.map((m) => m.impact_guarded ?? false);
       if (boss?.remaining > 0) {
         entry.warning = {
           actor: boss.id,
@@ -545,7 +549,13 @@ try {
       assert(defend && !replay);
       await shot("primary");
     }
+    if (pauseClock) assert(trace.at(-1).guarded.every((covered) => !covered));
     await useSkill(defend ? "2" : "5");
+    if (pauseClock) {
+      await waitFor((f) => f.guarded.every(Boolean));
+      await page.waitForTimeout(140);
+      await shot("covered");
+    }
     const resolved = await waitFor(
       (f) => f.waves.length || f.hits.some(([, kind]) => kind === "interrupt"),
     );
@@ -590,6 +600,9 @@ try {
       else await page.keyboard.press("F8");
       await page.waitForTimeout(420);
       await shot("review");
+      // The opaque centre of the cast bar excludes the animated background.
+      const timer = { clip: { x: 500, y: 104, width: 275, height: 15 } };
+      const clock = pauseClock ? await page.screenshot(timer) : null;
       const paused = trace.length;
       await page.waitForTimeout(500);
       assert.equal(trace.length, paused, "Practice menu left combat running");
@@ -609,6 +622,25 @@ try {
         await page.waitForTimeout(320);
         assert.equal(trace.length, paused, "Settings released practice early");
         await shot("return");
+        if (pauseClock) {
+          await page.waitForTimeout(2800);
+          assert.equal(trace.length, paused);
+          await shot("paused");
+          assert(
+            clock.equals(await page.screenshot(timer)),
+            "Paused cast bar changed",
+          );
+          await page.route(
+            "**/step?*",
+            async (route) => {
+              assert.equal(route.request().postDataJSON().resume_drill, true);
+              await page.waitForTimeout(700);
+              await shot("pending");
+              await route.continue();
+            },
+            { times: 1 },
+          );
+        }
         await page.keyboard.press("Escape");
         await waitFor((f) => f === trace[paused]);
         assert.deepEqual(trace[paused].warning, frozen);

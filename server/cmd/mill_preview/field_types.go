@@ -150,6 +150,7 @@ type fieldMember struct {
 	Reinforcement string     `json:"reinforcement,omitempty"`
 	StarterWeapon string     `json:"starter_weapon,omitempty"`
 	Impact        float64    `json:"impact,omitempty"`
+	ImpactGuarded bool       `json:"impact_guarded,omitempty"`
 	Tactic        tacticCard `json:"tactic"`
 	Level         int        `json:"level"`
 	VeteranXP     int        `json:"veteran_xp,omitempty"`
@@ -217,6 +218,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	StepLimit    float64        `json:"step_limit"`
 	DrillAttempt int            `json:"drill_attempt,omitempty"`
 	Loot         []lootView     `json:"loot"`
 	AutoLoot     bool           `json:"auto_loot"`

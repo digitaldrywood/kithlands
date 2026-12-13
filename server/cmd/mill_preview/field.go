@@ -368,9 +368,11 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		}
 		frame := f.step(cmd, now)
 		frame.DrillAttempt = attempt
+		frame.StepLimit = maxFieldStep
 		if attempt > 0 && cmd.Init {
 			// The next request arrives after loading the arena. Don't charge
 			// that time against an already active warning in a practice save.
+			frame.StepLimit = 0
 			f.last = time.Time{}
 		}
 		if !f.creating && savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
@@ -392,10 +394,11 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 }
 
 const combatStep = 0.05
+const maxFieldStep = 0.4
 
 func (f *fieldSession) anchor() point { return f.Members[f.Leader] }
 func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
-	dt := min(0.4, max(0.0, now.Sub(f.last).Seconds()))
+	dt := min(maxFieldStep, max(0.0, now.Sub(f.last).Seconds()))
 	if f.last.IsZero() {
 		dt = 0
 	}
