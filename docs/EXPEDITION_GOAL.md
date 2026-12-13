@@ -190,6 +190,7 @@ Improve:
 - [ ] Skeletal rigging
 - [ ] Skin weighting
 - [ ] Clothing deformation
+- [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
 - [ ] Character customization · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.
 - [ ] Visible individuality between characters

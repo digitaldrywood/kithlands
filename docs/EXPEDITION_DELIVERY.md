@@ -1,5 +1,15 @@
 # Play the December 12 expedition
 
+## December 12 · Mill Warden and loot
+
+[Start in the browser](http://127.0.0.1:20067/) or open the
+[local Mac app](../client/tmp/expedition-20064/Kithlands.app).
+The browser uses a separate metal-bn1hl8WZ.json save. The Mac app has
+a local ad hoc signature. [View the creator and pickup sequence](proofs/expedition-metal-bn1hl8WZ/README.md).
+
+Tap the glowing pouch or press Y. Choose an item, gold or Loot all.
+Auto-loot starts off. Toggle it in the window or press B for the Satchel.
+
 ## December 12 · Light on the reef and kiln
 
 [Play a fresh browser adventure](http://127.0.0.1:20061/) or launch

@@ -83,7 +83,7 @@ def cap(name, base, edge, size=1.0):
         for i in range(7):
             a = (i - 1) * pi / 4
             p.thread(
-                steel,
+                silver if name == "MillWarden" else steel,
                 [pattern(a, j, 0.003) for j in (1, 2, 3, 4, 5)],
                 [0.003, 0.006, 0.005, 0.003, 0.001],
                 5,
@@ -249,9 +249,9 @@ for i in range(6):
         p, 0.21 + i * 0.55, 0.082, -0.171 - 0.052 * (i % 2), "98c2ba", "f0e0c2", 0.055
     )
 roundel(p, 0.06, 0.004, 0.17, "529a97")
-p = cap("MillWarden", midnight, brass)
+p = cap("MillWarden", steel, brass)
 studs(p, gold)
-roundel(p, 0.087, 0.012, 0.155, steel)
+roundel(p, 0.087, 0.012, 0.155, midnight)
 for i in range(8):
     a = i * pi / 4
     p.thread(

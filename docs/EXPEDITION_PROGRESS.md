@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Mill Warden shoulder caps and loot checks
+
+[Creator, four camera angles and live drops](proofs/expedition-metal-bn1hl8WZ/README.md)
+after 1e724d00. Forged steel on the outer shell picks up the color of each
+region. The shaded side remains dark. All 27 shoulder replacements passed.
+Rebuilding the asset produced identical bytes. All 880 client tests, the
+client build, Go loot tests and local Mac signature check passed.
+
 ## December 12 · Reflected light and color in the benchmark worlds
 
 [Three iterations, matching camera views and live fights](proofs/expedition-grade-9dE5o5Hk/README.md)
