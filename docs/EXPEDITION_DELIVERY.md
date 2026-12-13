@@ -1,5 +1,14 @@
 # Play the December 12 expedition
 
+## December 12 · Multiple fallen enemies
+
+[Play in the browser](http://127.0.0.1:20084/) · [Mac app](../client/tmp/expedition-20086/Kithlands.app) · [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md)
+
+The browser uses piles-93bGkiGj.json as a separate adventure on this Mac.
+[Browser launchers](../client/tmp/Kithlands-Browser-2ATemr3E) can start their
+own local game. The Mac app is signed locally. Tap the gold sparks after
+a fight. Use Y or Next to switch drops and B to change Auto-loot.
+
 ## December 12 · Reef and orchard
 
 [Browser](http://127.0.0.1:20081/) · [Mac app](../client/tmp/expedition-20080/Kithlands.app) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md)

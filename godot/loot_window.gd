@@ -7,6 +7,7 @@ const Folio := preload("res://folio.gd")
 var _page := Control.new()
 var _title := Label.new()
 var _auto := CheckBox.new()
+var _next := Button.new()
 var _scroll := ScrollContainer.new()
 var _rows := GridContainer.new()
 var _piles: Array = []
@@ -51,7 +52,11 @@ func _ready() -> void:
 	_auto.focus_mode = Control.FOCUS_NONE
 	_auto.draw.connect(_draw_check)
 	_auto.toggled.connect(_toggle)
-	_place(_auto, 19, 330, 166, 44)
+	_place(_auto, 19, 330, 116, 44)
+	_page.add_child(_next)
+	_button(_next, "Next", _cycle)
+	_next.tooltip_text = "Inspect the next nearby enemy (Y)"
+	_place(_next, 140, 330, 79, 44)
 	var take := Button.new()
 	_page.add_child(take)
 	_button(take, "Loot all", _request.bind("all"))
@@ -80,6 +85,54 @@ func refresh(data: Dictionary) -> void:
 		_sync()
 
 
+func selection() -> String:
+	return _selected
+
+
+# Keep the server's stable drop order while cycling. Resorting by distance
+# every frame would skip bodies when the party shifts during a fight.
+func _following() -> Dictionary:
+	var first := {}
+	var found := false
+	for pile in _piles:
+		if not pile.near:
+			continue
+		if pile.id == _selected:
+			found = true
+		elif found:
+			return pile
+		elif first.is_empty():
+			first = pile
+	return first if found else {}
+
+
+func _cycle() -> void:
+	var following := _following()
+	if not following.is_empty():
+		open(following.id)
+
+
+func choose(origin: Vector2, id := "") -> Dictionary:
+	if id == "" and visible:
+		var following := _following()
+		if not following.is_empty():
+			return following
+	var nearest := {}
+	var best := INF
+	for pile in _piles:
+		if id != "":
+			if pile.id == id:
+				return pile
+			continue
+		var distance := origin.distance_squared_to(Vector2(pile.x, pile.z))
+		if nearest.is_empty() or (pile.near and not nearest.near) or (
+			pile.near == nearest.near and distance < best
+		):
+			best = distance
+			nearest = pile
+	return nearest
+
+
 func open(id: String) -> void:
 	_selected = id
 	_scroll.scroll_vertical = 0
@@ -95,6 +148,7 @@ func dismiss() -> void:
 func _sync() -> void:
 	for pile in _piles:
 		if pile.id == _selected and pile.near:
+			_next.visible = not _following().is_empty()
 			if pile != _shown:
 				_shown = pile.duplicate(true)
 				_present(pile)

@@ -2,6 +2,10 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) · Desktop and touch cycling, a Mac founder run,
+a live Chrome fight and full-pack overflow across a save and reload.
+The latest movement order replaces stale loot approaches.
+
 [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) · Verified both renders with and without the HUD,
 four orbit angles, two Chrome battles and the packaged Mac founder tour.
 The repeat native test measured 59.5 FPS in the reef and 60 in the orchard.

@@ -76,8 +76,10 @@ bonus intact.
 ### Loot a defeated enemy
 
 Look for gold sparks on the fallen enemy. Click or tap the body, or
-press **Y** to approach the nearest loot. Pick a single
-row, choose **Loot all**, or close the panel to leave the rest for later.
+press **Y** to inspect the closest drop in reach. If none are in reach,
+your leader walks toward the nearest one. Press **Y** again or tap
+**Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).
+Pick a single row, choose **Loot all**, or close the panel to leave the rest for later.
 XP arrives when the enemy falls. If it respawns or you return after
 leaving, a leather pouch holds the remaining items and gold at the
 original spot. Saving and reloading preserves the roll.

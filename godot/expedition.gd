@@ -222,21 +222,15 @@ func show_bag(page: String = "bag") -> void:
 
 
 func _choose_loot(id := "") -> void:
-	var best := INF
-	var chosen := {}
 	var origin := point(state.party[int(state.leader)])
-	for pile in state.get("loot", []):
-		if id != "" and pile.id != id:
-			continue
-		var distance := origin.distance_squared_to(point(pile))
-		if distance < best:
-			best = distance
-			chosen = pile
+	var chosen := spoils.choose(Vector2(origin.x, origin.z), id)
 	if chosen.is_empty():
 		return
 	if chosen.near:
+		approaching = ""
 		spoils.open(chosen.id)
 	else:
+		spoils.dismiss()
 		approaching = chosen.id
 		link.enqueue("approach-loot:" + approaching)
 
@@ -399,7 +393,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
 		return
-	var pile := drops.pick(camera, mouse, hud.touch)
+	var pile := drops.pick(camera, mouse, hud.touch, spoils.selection())
 	if pile != "":
 		_choose_loot(pile)
 		return

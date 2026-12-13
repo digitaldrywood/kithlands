@@ -137,8 +137,14 @@ func retry(reason := "") -> void:
 	disconnected.emit()
 
 
+# Only the newest pending destination should reach the server. Taking an
+# item from an open pile is independent of moving to another one.
+static func _is_navigation(id: String) -> bool:
+	return id.begins_with("use:") or id.begins_with("engage:") or id.begins_with("approach-loot:")
+
+
 func enqueue(id: String) -> void:
-	if id.begins_with("use:") or id.begins_with("engage:"):
+	if _is_navigation(id):
 		cancel_navigation()
 		intent.erase("go")
 	if orders.size() < 3:
@@ -148,7 +154,7 @@ func enqueue(id: String) -> void:
 
 func cancel_navigation() -> void:
 	for i in range(orders.size() - 1, -1, -1):
-		if orders[i].begins_with("use:") or orders[i].begins_with("engage:"):
+		if _is_navigation(orders[i]):
 			orders.remove_at(i)
 
 

@@ -221,6 +221,15 @@ try {
     if (process.argv.includes("--click")) await page.mouse.click(717, 385);
     else await page.keyboard.press("y");
     await shot("desktop-loot");
+    if (process.argv.includes("--cycle")) {
+      await page.keyboard.press("y");
+      await shot("next-pile");
+      await page.keyboard.press("y");
+      await shot("first-again");
+      const unchanged = await frame(() => true);
+      assert.equal(unchanged.gold, start.gold);
+      assert.deepEqual(unchanged.loot, start.loot);
+    }
 
     const gold = await choose(205, 101, (f) => f.gold > start.gold);
     assert.equal(gold.gold, start.gold + first.gold);
@@ -253,6 +262,12 @@ try {
 
     await page.setViewportSize(portrait);
     await shot("portrait-gear");
+    if (process.argv.includes("--cycle")) {
+      for (const name of ["portrait-next", "portrait-back"]) {
+        await choose(179, 352, (f) => f.loot.length === 2);
+        await shot(name);
+      }
+    }
     const taken = await choose(205, 101, (f) => f.loot?.length === 1);
     assert.equal(taken.gold, gold.gold);
     assert.equal(taken.loot[0].id, other.id);

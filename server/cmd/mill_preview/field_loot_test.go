@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -146,6 +147,58 @@ func TestLootOverflow(t *testing.T) {
 	if len(f.Drops) != 0 || len(f.Equipment) != n+1 || f.count("potion") != potions+2 {
 		t.Fatal("lost overflow or stack")
 	}
+}
+
+func TestLootAutoFullBagsReload(t *testing.T) {
+	f := marchingTrio(t)
+	for _, id := range f.Lineup[:f.Progress.Size] {
+		for range f.freeSpaces(id) {
+			g := f.rollItem("", 1)
+			g.PackID = id
+			f.Equipment = append(f.Equipment, g)
+		}
+	}
+	for range f.freeSpaces(companyBag) {
+		f.rollGear("", 1)
+	}
+	for id, bag := range f.frame(false).Storage.Packs {
+		if bag.Used != bag.Capacity {
+			t.Fatalf("expected a full %s bag, got %+v", id, bag)
+		}
+	}
+
+	// Switching on auto-loot sweeps what is left of an open pile. A later
+	// drop takes the immediate path. Neither may discard or repay anything.
+	gold, potions := f.Gold, f.count("potion")
+	old, next := f.rollItem("", 1), f.rollItem("", 2)
+	want := append(slices.Clone(f.Equipment), old, next)
+	id := f.drop(lootPile{point: f.anchor(), Gold: 7, Items: []fieldItem{old, f.lootMaterial("potion", 2)}})
+	f.step(fieldCommand{Action: "loot:" + id + ":gold"}, f.last)
+	if len(f.Drops) != 1 || f.Drops[0].Gold != 0 || len(f.Drops[0].Items) != 2 {
+		t.Fatal("expected only the gold to be taken")
+	}
+	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
+	f.drop(lootPile{point: f.anchor(), Gold: 4, Items: []fieldItem{next, f.lootMaterial("potion", 1)}})
+	check := func(g *fieldSession) {
+		t.Helper()
+		if !g.AutoLoot || len(g.Drops) != 0 || g.Gold != gold+11 || g.count("potion") != potions+3 {
+			t.Fatal("wrong auto-loot state, gold or potion count")
+		}
+		if !slices.Equal(g.Equipment, want) || g.freeSpaces(companyBag) != -2 {
+			t.Fatal("overflow gear lost, duplicated or routed into a full pack")
+		}
+	}
+	check(f)
+	path := filepath.Join(t.TempDir(), "full.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.step(fieldCommand{}, loaded.last)
+	check(loaded)
 }
 
 func TestLootClassPreview(t *testing.T) {

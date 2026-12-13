@@ -310,6 +310,7 @@ Develop:
 - [x] Equipment tooltips
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
 - [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md)
+- [x] [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) with Y or Next, including partial pickup and overlapping drops.
 - [x] Inventory sorting and filtering
 
 Make acquiring new equipment exciting and visibly rewarding.

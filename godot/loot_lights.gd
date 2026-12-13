@@ -55,9 +55,9 @@ func refresh(data: Dictionary, ground: Callable, actors: Dictionary) -> void:
 			_drops.erase(id)
 
 
-func pick(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
+func pick(camera: Camera3D, mouse: Vector2, touch: bool, current := "") -> String:
 	var best := INF
-	var chosen := ""
+	var tied: Array[String] = []
 	for id in _drops:
 		var marker := _drops[id]
 		var span := marker.scale.x
@@ -67,12 +67,19 @@ func pick(camera: Camera3D, mouse: Vector2, touch: bool) -> String:
 			continue
 		var low := camera.unproject_position(center - Vector3.UP * marker.lift)
 		var high := camera.unproject_position(center + Vector3.UP * .85 * span)
-		var width := low.distance_to(camera.unproject_position(center + camera.global_basis.x * radius))
+		var side := camera.unproject_position(center + camera.global_basis.x * radius)
+		var width := camera.unproject_position(center).distance_to(side)
 		var gap := mouse.distance_to(Geometry2D.get_closest_point_to_segment(mouse, low, high))
-		if gap <= maxf(width, 38. if touch else 22.) and gap < best:
+		if gap > maxf(width, 38. if touch else 22.):
+			continue
+		if gap < best - 0.5:
+			tied.clear()
 			best = gap
-			chosen = id
-	return chosen
+		if gap <= best + 0.5:
+			tied.append(id)
+	if tied.is_empty():
+		return ""
+	return tied[(tied.find(current) + 1) % tied.size()]
 
 
 # Radius and height of the leather body, gathered neck, brass tie and turned lip.
