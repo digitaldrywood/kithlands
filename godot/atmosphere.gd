@@ -10,7 +10,7 @@ var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
 var motes := CPUParticles3D.new()
 var backdrop := ShaderMaterial.new()
-var shelf := MeshInstance3D.new()
+var shelf: MeshInstance3D
 var reef := ShaderMaterial.new()
 var current := 0
 var mist := Node3D.new()
@@ -202,6 +202,7 @@ func set_look(index: int) -> void:
 
 
 func _setup_shelf(camera: Camera3D) -> void:
+	shelf = MeshInstance3D.new()
 	var rim := CylinderMesh.new()
 	rim.top_radius = 31.
 	rim.bottom_radius = 31.

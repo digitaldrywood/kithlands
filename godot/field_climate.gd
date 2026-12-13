@@ -80,11 +80,8 @@ func setup(weather: Node3D) -> void:
 	add_child(daylight)
 	add_child(ground_weather)
 	for name_id in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
-		var stream: AudioStreamOggVorbis = load("res://audio/" + name_id + ".ogg")
-		stream.loop = true
 		var layer := AudioStreamPlayer.new()
 		add_child(layer)
-		layer.stream = stream
 		layer.bus = &"Ambience"
 		layer.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		layer.volume_db = -70
@@ -158,6 +155,11 @@ func _soundscape(pos: Vector3, zone: String, sheltered: bool, front: String) -> 
 		if fades.has(key):
 			fades[key].kill()
 		if audible and not layer.playing:
+			# Keep each loop once visited. The creator has no ambience.
+			if not layer.stream:
+				var stream: AudioStreamOggVorbis = load("res://audio/" + key + ".ogg")
+				stream.loop = true
+				layer.stream = stream
 			layer.play()
 		var fade := layer.create_tween()
 		fades[key] = fade

@@ -86,6 +86,13 @@ try {
   });
   page = await context.newPage();
   if (process.argv.includes("--audio")) await meter(page);
+  page.on("requestfailed", (request) =>
+    console.log(
+      "Request failed",
+      new URL(request.url()).pathname,
+      request.failure()?.errorText,
+    ),
+  );
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     if (msg.type() === "error" || msg.text().includes("SCRIPT ERROR"))
@@ -138,8 +145,8 @@ try {
     assert.equal(slots.length, 9);
     await page.waitForTimeout(500);
     await page.screenshot({ path: join(dir, "adventures.png") });
-    await page.keyboard.press("F8");
-    await snapshot();
+    // The shelf drains the last step before listing saved adventures.
+    // Keep the link paused until the new document owns it.
     return enter();
   }
   const start = await enter();
@@ -642,7 +649,7 @@ try {
       );
       await shot("leader-" + index);
     }
-    const end = await enter();
+    const end = await reloadAdventure();
     assert(end.party.every((h) => h.tactic.switch === "auto"));
     assert.equal(end.party[2].tactic.normal.mana, mana + 5);
     assert.equal(end.party[2].tactic.normal.target, "nearest");

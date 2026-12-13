@@ -76,8 +76,14 @@ try {
   }
   const press = (x, y) =>
     touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
-  const arrival = () =>
-    page.locator("#arrival").waitFor({ state: "detached", timeout: 120000 });
+  // Measure handoff from navigation including the shell's 400 ms fade.
+  const arrival = async (label) => {
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 120000 });
+    const elapsed = await page.evaluate(() => Math.round(performance.now()));
+    console.log("Arrival", label, elapsed, "ms");
+  };
   const homelands = process.argv.includes("--homelands");
   const draft = homelands || process.argv.includes("--draft");
   let chosen;
@@ -110,7 +116,7 @@ try {
       )
     : null;
   await page.goto("http://127.0.0.1:" + port + "/");
-  await arrival();
+  await arrival("creator");
   await shot("ready");
   if (process.argv.includes("--faces")) {
     const roster = JSON.parse(
@@ -187,7 +193,12 @@ try {
   }
   await press(touch ? 782 : 831, 408);
   await shot("side");
+  const begin = performance.now();
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
+  // A second field snapshot requires the main thread to finish processing
+  // creation and return to the input loop. Include any first-use loading.
+  await hero();
+  console.log("Arrival field", Math.round(performance.now() - begin), "ms");
   await shot("started");
   // Normal exit waits for the server to save and stop the old document's
   // step requests. Keep abrupt navigation available for transport diagnostics.
@@ -220,7 +231,7 @@ try {
   console.log("Reloading");
   await page.reload();
   await hero();
-  await arrival();
+  await arrival("resume");
   await shot("restored");
   assert.deepEqual(issues, []);
 } finally {

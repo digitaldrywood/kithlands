@@ -92,6 +92,13 @@ func _run() -> void:
 	root.add_child(climate)
 	var sky := preload("res://atmosphere.gd").new()
 	climate.setup(sky)
+	for layer in climate.players.values():
+		_check(not layer.stream, "unused ambience loaded on startup")
+	climate._soundscape(Vector3.ZERO, "fenn", false, "Clear tide")
+	var reef: AudioStreamOggVorbis = climate.players.reef.stream
+	_check(reef and reef.loop, "first reef loop")
+	for key in climate.players:
+		_check((climate.players[key].stream != null) == (key == "reef"), "premature stream " + key)
 	for zone in climate.PALETTES:
 		climate._soundscape(Vector3.ZERO, zone, false, "")
 		var sound: String = climate.PALETTES[zone][6]
@@ -113,6 +120,7 @@ func _run() -> void:
 			var actual: float = climate.players[row[2]].volume_db
 			_check(absf(actual - float(row[3])) < .05, row[1] + " playback gain")
 	await create_timer(1.75).timeout
+	_check(reef == climate.players.reef.stream, "reef loop was reloaded")
 	for key in climate.players:
 		_check(climate.players[key].playing == (key == "reef"), "stale fade " + key)
 	var score := preload("res://field_score.gd").new()

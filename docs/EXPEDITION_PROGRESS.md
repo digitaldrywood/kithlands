@@ -2,6 +2,14 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) · Original 86945e5c and
+revised Mac release packs ran in five fresh processes each. The new entry
+gate fails on the original and passes on the revision. Both builds completed
+two Chrome creation and resume runs each. Motion tests started with four
+different enemy collections. Audio routing, mixed samples, contacts, grade,
+fog, all 880 client tests, Prettier and the client build passed. Browser
+pack size barely changed. Full startup still takes several seconds.
+
 [Woodland placement](EXPEDITION_ART.md#check-the-vale-woods) · After 9d464d1f,
 the headless Mac comparison measured 47.85 ms for a full scan and 28.04 ms
 for the column filter. Seven seeds matched exactly. Water and vegetation

@@ -32,6 +32,17 @@ func run() -> void:
 	actor.attire.refresh(
 		[], "Tank", "Mill Warden", {"starter_armor": "Mail", "starter_prop": "Stonecut"}
 	)
+	for library in ["menagerie", "sovereigns", "sentinels"]:
+		check(not ResourceLoader.has_cached("res://assets/" + library + ".glb"), "eager " + library)
+	if "--vault-first" in OS.get_cmdline_user_args():
+		_sentinels()
+		check(not HideKit.variants.has("boss"), "vault loaded sovereigns")
+		check(not HideKit.variants.has("Ed6e7f4"), "vault loaded coats")
+	elif "--rescue-first" in OS.get_cmdline_user_args():
+		_crownwater()
+		check(not HideKit.variants.has("boss"), "rescue loaded sovereigns")
+		check(not HideKit.variants.has("Ed6e7f4"), "rescue loaded coats")
+	_check_coats()
 	var job = actor.bones.job
 	var site := {"kind": "gather", "x": 1.8, "z": 0.}
 	# The server has stopped at the node while the client is still catching up.
@@ -171,40 +182,7 @@ func run() -> void:
 						shape + " retained collapsed " + str(pivot.name)
 					)
 		foe.free()
-	for id in HideKit.SENTINELS:
-		var shape := "goblin"
-		if id in ["vault_dawn", "vault_yew", "vault_choir"]:
-			shape = "wolf"
-		elif id in ["vault_dusk", "vault_ash", "vault_nave"]:
-			shape = "bat"
-		var foe := Actor.new()
-		root.add_child(foe)
-		foe.spawn({"id": id, "kind": shape, "x": 0., "z": 0.}, true)
-		var kit := foe.rig.find_children(id + "__*", "MeshInstance3D", true, false)
-		var pieces: Array = HideKit.variants.get(id, [])
-		if shape == "bat":
-			# A vane without its parent-relative transform hangs below
-			# the bat even though both attachment nodes are present.
-			var vanes := 0
-			var torso := foe.body as MeshInstance3D
-			for piece in kit:
-				if "__Vane" not in str(piece.name):
-					continue
-				vanes += 1
-				var gap := INF
-				for surface in torso.mesh.get_surface_count():
-					var points = torso.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-					for point in points:
-						gap = minf(gap, piece.position.distance_to(point))
-				check(piece.get_parent() == torso and gap < .055, "%s vane gap %.3f" % [id, gap])
-			check(vanes == 2, id + " missing tail")
-		if id == "lock_captain":
-			foe._show_phase(2)
-			for piece in kit:
-				if piece.has_meta("stage"):
-					check(piece.visible == (piece.get_meta("stage") == 2), "steward signal")
-		check(kit.size() > 0 and kit.size() == pieces.size(), id + " missing joint attachments")
-		foe.free()
+	_sentinels()
 	_crownwater()
 	menu.free()
 	if not failed:
@@ -262,3 +240,64 @@ func _crownwater() -> void:
 		)
 		foe.free()
 	print("Inspected ", world.patrols.size(), " Crownwater rigs")
+
+
+# Vesper and the Pale Runner share the same base coat. Their equipment must
+# stay distinct, including when the party encounters Vesper first.
+func _check_coats() -> void:
+	var order := ["wolf", "warden_hound"]
+	if "--boss-first" in OS.get_cmdline_user_args():
+		order.reverse()
+	var loaded_vault := HideKit.variants.has("vault_dawn")
+	var counts := {}
+	for identity in order + order:
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.spawn({"id": "1", "kind": identity, "model": "wolf", "livery": "d6e7f4", "x": 0., "z": 0.}, true)
+		var key := "Ed6e7f4" if identity == "wolf" else "warden_hound"
+		var kit := foe.rig.find_children(key + "_*", "MeshInstance3D", true, false)
+		check(not kit.is_empty(), "missing " + key)
+		check(kit.size() == counts.get(key, kit.size()), "duplicate " + key)
+		if counts.is_empty():
+			var other := "warden_hound" if identity == "wolf" else "Ed6e7f4"
+			check(not HideKit.variants.has(other), "unneeded equipment " + other)
+		counts[key] = kit.size()
+		check(HideKit.variants.has("vault_dawn") == loaded_vault, "premature vault load")
+		foe.free()
+
+
+func _sentinels() -> void:
+	for id in HideKit.SENTINELS:
+		var shape := "goblin"
+		if id in ["vault_dawn", "vault_yew", "vault_choir"]:
+			shape = "wolf"
+		elif id in ["vault_dusk", "vault_ash", "vault_nave"]:
+			shape = "bat"
+		var foe := Actor.new()
+		root.add_child(foe)
+		foe.spawn({"id": id, "kind": shape, "x": 0., "z": 0.}, true)
+		var kit := foe.rig.find_children(id + "__*", "MeshInstance3D", true, false)
+		var pieces: Array = HideKit.variants.get(id, [])
+		if shape == "bat":
+			# A vane without its parent-relative transform hangs below
+			# the bat even though both attachment nodes are present.
+			var vanes := 0
+			var torso := foe.body as MeshInstance3D
+			for piece in kit:
+				if "__Vane" not in str(piece.name):
+					continue
+				vanes += 1
+				var gap := INF
+				for surface in torso.mesh.get_surface_count():
+					var points = torso.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+					for point in points:
+						gap = minf(gap, piece.position.distance_to(point))
+				check(piece.get_parent() == torso and gap < .055, "%s vane gap %.3f" % [id, gap])
+			check(vanes == 2, id + " missing tail")
+		if id == "lock_captain":
+			foe._show_phase(2)
+			for piece in kit:
+				if piece.has_meta("stage"):
+					check(piece.visible == (piece.get_meta("stage") == 2), "steward signal")
+		check(kit.size() > 0 and kit.size() == pieces.size(), id + " missing joint attachments")
+		foe.free()

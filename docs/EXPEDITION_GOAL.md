@@ -608,7 +608,7 @@ Research and implement appropriate optimization techniques including:
 - [x] Lazy loading
 - [x] Compressed web delivery
 - [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)
-- [ ] Memory management · [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). Full process memory remains open.
+- [ ] Memory management · [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) reduced static memory at scene entry by 4.52 MiB. Full process memory remains open.
 - [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 
 Investigate KTX2, Basis Universal, mesh compression and other suitable
@@ -622,7 +622,7 @@ Target:
 - [ ] 30–60 FPS in supported browsers
 - [ ] Playable performance on Android tablets
 - [ ] Reasonable initial downloads
-- [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. Multi-second startup and region loads remain open.
+- [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. Multi-second startup and region loads remain open.
 - [ ] Stable memory consumption
 
 Maintain:

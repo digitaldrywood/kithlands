@@ -30,6 +30,7 @@ static var cache := {}
 static var focused := {}
 static var spoils := {}
 static var variants := {}
+static var _coats_loaded := false
 
 
 static func apply(rig: Node3D, kind: String, livery: String, identity := "") -> void:
@@ -75,14 +76,20 @@ static func _dress(rig: Node3D, livery: String, identity: String) -> void:
 		and identity not in SENTINELS
 	):
 		return
-	if variants.is_empty():
-		_index(preload("res://assets/menagerie.glb"), "_")
-		_index(preload("res://assets/sovereigns.glb"), "__")
-	if identity in SENTINELS and not variants.has(identity):
-		_index(preload("res://assets/sentinels.glb"), "__")
-	if rescue and not variants.has("cf_left"):
-		var path := "res://homelands/crownwater.scn"
-		_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
+	# These libraries enter memory independently. A visit to the vault or
+	# Crownwater can precede the first painted creature in the Vale.
+	if rescue:
+		if not variants.has("cf_left"):
+			var path := "res://homelands/crownwater.scn"
+			_index(load(path if FileAccess.file_exists(path) else "res://assets/crownwater.glb"), "__")
+	elif identity in SENTINELS:
+		if not variants.has(identity):
+			_index(load("res://assets/sentinels.glb"), "__")
+	elif identity not in ["", "wolf", "bat", "slime", "goblin"] and not variants.has("boss"):
+		_index(load("res://assets/sovereigns.glb"), "__")
+	if not variants.has(identity) and not livery.is_empty() and not _coats_loaded:
+		_index(load("res://assets/menagerie.glb"), "_")
+		_coats_loaded = true
 	var appendages := {}
 	# Vesper and the Pale Runner share a coat, but only one wears the thorn collar.
 	var key := identity if variants.has(identity) else "E" + livery

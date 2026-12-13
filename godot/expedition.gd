@@ -181,7 +181,7 @@ func _ready() -> void:
 	add_child(shelf)
 	add_child(tactics)
 	if OS.get_environment("FIELD_PROOF"):
-		var tour := preload("res://expedition_tour.gd").new()
+		var tour = load("res://expedition_tour.gd").new()
 		add_child(tour)
 		tour.run(self, OS.get_environment("FIELD_PROOF"))
 
