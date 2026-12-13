@@ -17,6 +17,8 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const court = process.argv.includes("--court");
+const detour = process.argv.includes("--detour");
+assert(!(court && detour), "Choose one encounter fixture");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
 if (tall && !court && !process.argv.includes("--cycle"))
@@ -26,24 +28,16 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
-execFileSync(
-  "go",
-  [
-    "test",
-    ".",
-    "-run",
-    court ? "^TestCourtFixture$" : "^TestPartyBattleFixture$",
-    "-count=1",
-  ],
-  {
-    cwd: join(root, "server/cmd/mill_preview"),
-    env: {
-      ...process.env,
-      [court ? "KITHLANDS_COURT_FIXTURE" : "KITHLANDS_BATTLE_FIXTURE"]: save,
-    },
-    stdio: "inherit",
-  },
-);
+const [fixture, destination] = detour
+  ? ["TestStormbreakInterception", "KITHLANDS_DETOUR_FIXTURE"]
+  : court
+    ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
+    : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
+  cwd: join(root, "server/cmd/mill_preview"),
+  env: { ...process.env, [destination]: save },
+  stdio: "inherit",
+});
 const server = spawn(
   join(build, "field"),
   [
@@ -187,8 +181,21 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (detour) {
+      const tank = f.party[0];
+      const boss = f.enemies.find((e) => e.id === "lock_captain");
+      if (!boss) return;
+      entry.intercept = {
+        time: boss.remaining,
+        gap: Math.hypot(tank.x - boss.x, tank.z - boss.z),
+        clearance:
+          Math.hypot(tank.x - boss.aoe_x, tank.z - boss.aoe_z) - boss.radius,
+        exposed: !!tank.impact,
+      };
+    }
     const last = trace.at(-1);
     if (
+      detour ||
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
@@ -274,8 +281,29 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!court) await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (court) {
+  if (!court && !detour)
+    await waitFor((f) => f.active === "boss" && f.leader === 0);
+  if (detour) {
+    const first = await waitFor((f) => f.intercept.time > 0);
+    assert(first.intercept.gap > 6);
+    await waitFor((f) => f.intercept.time < first.intercept.time - 0.35);
+    await shot("passing");
+    const arrived = await waitFor(
+      (f) => f.intercept.gap < 2.3 || !f.intercept.time,
+    );
+    assert(arrived.intercept.time > 0, "Tank waited for Stormbreak to expire");
+    await shot("intercept");
+    await waitFor((f) => !f.intercept.time);
+    for (const f of trace.filter((frame) => frame.intercept.time > 0)) {
+      assert.equal(f.leader, 1);
+      assert.equal(f.focus, "lock_captain");
+      assert(!f.intercept.exposed && f.intercept.clearance > 0);
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Alden reached Scrip during Stormbreak with Rook leading",
+    );
+  } else if (court) {
     // Start on the arch landing. All actions go through the live HUD.
     const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
     assert.equal(opening.striker, "kest");

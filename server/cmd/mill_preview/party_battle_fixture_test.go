@@ -9,8 +9,8 @@ import (
 // Only fixture creation is synthetic. A regular field save supplies a late
 // encounter with Scrip and his scribe already engaged. Offset the first swing
 // so the browser can render the initial selection before the first hit.
-func TestPartyBattleFixture(t *testing.T) {
-	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
+func stewardParty(t *testing.T) *fieldSession {
+	t.Helper()
 	f := lockCampaign(t).f
 	f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}
 	f.rest(&f.Progress)
@@ -42,6 +42,48 @@ func TestPartyBattleFixture(t *testing.T) {
 		setProfile(t, f, i, "normal", normal)
 		setProfile(t, f, i, "boss", elite)
 	}
+	return f
+}
+
+// Stage the real Tempest opening in the steward's hall. With Rook in
+// control, Alden must run around the circle to get back into melee.
+// Suppress interrupts so neither the test nor the browser can skip it.
+func TestStormbreakInterception(t *testing.T) {
+	f := stewardParty(t)
+	boss := f.foe("lock_captain")
+	rule := f.rules.Tempest.Opening
+	f.Leader, f.Target, f.Formation = striker, boss.ID, "column"
+	f.Members[striker] = boss.point.add(point{X: -3.8})
+	f.Members[tank] = f.anchor().add(point{X: -rule.Radius - .5})
+	f.Members[healer] = f.anchor().add(point{Z: 2})
+	p := f.profilePair(tank).Boss
+	p.Moves = []string{}
+	setProfile(t, f, tank, "boss", p)
+	f.markCast(boss, rule.Name, rule.Windup, rule.Radius, f.anchor())
+	if path := os.Getenv("KITHLANDS_DETOUR_FIXTURE"); path != "" {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reached := false
+	for tick := 0; tick < 50 && boss.Remaining > 0; tick++ {
+		if f.insideImpact(tank, f.anchor(), rule.Radius) || f.Leader != striker || f.Target != boss.ID {
+			t.Fatal("lost formation or entered Stormbreak", f.Members)
+		}
+		if !reached && f.Members[tank].dist(boss.point) < f.attackReach(tank) {
+			t.Logf("in reach with %.2fs remaining", boss.Remaining)
+			reached = true
+		}
+		pulse(f, fieldCommand{})
+	}
+	if !reached || boss.Remaining > 0 {
+		t.Fatal("missed interception or unresolved cast", f.Members)
+	}
+}
+
+func TestPartyBattleFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_BATTLE_FIXTURE")
+	f := stewardParty(t)
 	dir := t.TempDir()
 	if path != "" {
 		dir = filepath.Dir(path)

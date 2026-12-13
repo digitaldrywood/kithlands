@@ -42,7 +42,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64) point {
 			if offset.dist(f.anchor()) <= 4 && f.mesh.clear(at, offset) && f.mesh.clear(offset, e.point) {
 				goal = offset
 			}
-			return f.evade(at, f.mesh.approach(at, goal, step), step)
+			return f.evade(at, f.mesh.approach(at, goal, step), goal, step)
 		}
 	}
 	goal := f.formationGoal(rank, wing)
@@ -50,7 +50,7 @@ func (f *fieldSession) mobileStep(i, rank int, wing point, step float64) point {
 		goal = f.firingLane(i, goal, wing)
 	}
 	next := f.followStep(at, goal, wing, step)
-	return f.evade(at, next, step)
+	return f.evade(at, next, goal, step)
 }
 
 func liveBlast(e *foeState) bool {
@@ -72,12 +72,12 @@ func (f *fieldSession) blastAt(p point) *foeState {
 }
 
 // Sample landing points on the earliest blast rim. Stay on the mesh and
-// within the normal walking budget. Wait outside a hazard until it resolves.
-func (f *fieldSession) evade(at, next point, step float64) point {
+// within the normal walking budget. Pass around a warning only for a safe goal.
+func (f *fieldSession) evade(at, next, goal point, step float64) point {
 	e := f.blastAt(at)
 	if e == nil {
-		if f.blastAt(next) != nil {
-			return at
+		if block := f.blastAt(next); block != nil {
+			return f.skirtBlast(at, goal, block, step)
 		}
 		return next
 	}
@@ -111,4 +111,37 @@ func (f *fieldSession) escapeRim(at, next point, e *foeState) point {
 		best, cost = end, score
 	}
 	return best
+}
+
+// Move tangentially rather than cutting across the warning. The nearer
+// side remains preferred on later ticks, including after a handoff.
+// Leave navigation around walls to the normal route planner.
+func (f *fieldSession) skirtBlast(at, goal point, block *foeState, step float64) point {
+	if f.blastAt(goal) != nil || !f.mesh.clear(at, goal) {
+		return at
+	}
+	center := point{block.AOEX, block.AOEZ}
+	out := at.sub(center)
+	r := at.dist(center)
+	if step <= 0 || r <= block.Radius || along(out, goal.sub(at)) >= 0 {
+		return at
+	}
+	side := point{-out.Z, out.X}.mul(1 / r)
+	if along(side, goal.sub(at)) < 0 {
+		side = side.mul(-1)
+	}
+	// Check the middle of the arc before committing. A short legal
+	// step can otherwise lead into a wall or another warning, causing
+	// the companion to reverse direction on every following tick.
+	for _, direction := range [...]point{side, side.mul(-1)} {
+		flank := center.add(direction.mul(block.Radius + .15))
+		if !f.mesh.clear(at, flank) || f.blastAt(flank) != nil {
+			continue
+		}
+		candidate := at.add(direction.mul(step))
+		if candidate.dist(f.anchor()) <= 6.8 && f.mesh.clear(at, candidate) && f.blastAt(candidate) == nil {
+			return candidate
+		}
+	}
+	return at
 }

@@ -365,6 +365,8 @@ Your party shares one action bar. Each class skill shows the portrait of the her
 
 Watch the caster’s party frame. A gold progress bar replaces that hero’s mana while the spell builds. That hero slows down and pauses basic attacks. If you switch leaders mid-cast, the spell stays with its original caster. [See Wildfire during a handoff](proofs/expedition-guardian-gdhV6vq2/README.md).
 
+Enable **Dodge blasts** for a companion in **T → Party orders**. When a circle blocks the way to a safe destination, a mobile companion can skirt it to intercept an enemy or rejoin formation. **Hold** keeps the companion in place even during a warning. You control your own hero’s movement.
+
 Try changing from a tank to a healer during a warning circle. Let the tank interrupt while you heal, then switch back. Spread the party before a late guardian hits two heroes at once. If that happens, an Aftershock targets a distant ally. Move clear or interrupt its second warning.
 
 If you wipe against the Undertow Archivist, check **T → Party orders** at camp. Select each companion, enable Auto and check **Dodge blasts** in the Boss profile. Return to Confluence. You resume at the last station with the same rescue objective. Move your own hero clear of the circle.

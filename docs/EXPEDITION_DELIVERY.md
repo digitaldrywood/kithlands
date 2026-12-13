@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Helping companions get around a blast
+
+[Stormbreak replay](proofs/expedition-evasion-tpuJTD4k/README.md). With **Dodge blasts** enabled, mobile companions check for room on either side of a warning. In the Iron Steward drill, Alden reached melee range before impact while Rook stayed under player control. The player must still move Rook.
+
 ## December 13 · Two hidden caches
 
 [High Pines roost and Splitstone lift](proofs/expedition-roost-jjXJabki/README.md). Look for three pale eggs above the High courier’s trunk and a suspended load of blue ore behind the Survey crew’s strongbox. The new scenery clears the walking routes in both regions.
