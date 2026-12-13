@@ -25,6 +25,9 @@ const SORT_KEYS := ["newest", "name", "rarity", "value", "auto"]
 const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"]
 var sort_order := 4
 var material_uses := {}
+var shelf := OptionButton.new()
+var shelf_item := ""
+var shelf_options: Array[String] = []
 var picker := preload("res://class_picker.gd").new()
 var state: Dictionary = {}
 var action_keys := ""
@@ -166,6 +169,19 @@ func _ready() -> void:
 	lore.add_theme_font_size_override("normal_font_size", 18)
 	lore.add_theme_color_override("default_color", PAPER)
 	lore.add_theme_constant_override("line_separation", 2)
+	details.add_child(shelf)
+	shelf.hide()
+	shelf.add_theme_font_size_override("font_size", 17)
+	shelf.add_theme_color_override("font_color", PAPER)
+	var shelf_plate := _plate(Color("214345"), GOLD)
+	shelf_plate.content_margin_left = 14
+	shelf.add_theme_stylebox_override("normal", shelf_plate)
+	shelf.add_theme_stylebox_override("hover", shelf_plate)
+	shelf.add_theme_constant_override("arrow_margin", 12)
+	shelf.get_popup().add_theme_constant_override("v_separation", 20)
+	shelf.get_popup().add_theme_stylebox_override("panel", _plate(DEEP, BRASS))
+	shelf.get_popup().add_theme_color_override("font_color", PAPER)
+	shelf.item_selected.connect(_set_shelf)
 	_button(compare, "", _compare)
 	compare.hide()
 	_button(secondary, "", _perform.bind(true))
@@ -228,6 +244,9 @@ func _perform(alternate: bool) -> void:
 
 func _place_actions() -> void:
 	_layout_actions(details.size, lore, action, secondary)
+	if shelf.visible:
+		_place(shelf, 21, details.size.y - 68, details.size.x - 42, 47)
+		lore.size.y = details.size.y - 201
 	if items.get(selection, {}).get("slot"):
 		if compare.visible:
 			var width := floorf((details.size.x - 62) / 3.)
@@ -554,6 +573,40 @@ func _group_supplies() -> void:
 			elif counts[trade] > counts[current] or (counts[trade] == counts[current] and trade <= current):
 				material_uses[id] = trade
 
+	for id in state.get("storage", {}).get("shelves", {}):
+		material_uses[id] = state.storage.shelves[id]
+
+
+func _set_shelf(index: int) -> void:
+	if visible and page == "bag" and selection == "bag/" + shelf_item:
+		ordered.emit("bag-shelf:%s:%s" % [shelf_item, shelf_options[index]])
+
+
+func _material_shelf(item: Dictionary, lines: PackedStringArray) -> void:
+	# Leave the popup intact across simulation ticks while the player chooses.
+	var choices: Array[String] = []
+	for recipe in _array("recipes"):
+		if recipe.get("needs") and recipe.needs.has(item.id) and recipe.profession not in choices:
+			choices.append(recipe.profession)
+	if choices.size() < 2:
+		return
+	choices.sort()
+	choices.push_front("auto")
+	if choices != shelf_options or shelf_item != item.id:
+		shelf.get_popup().hide()
+		shelf_item = item.id
+		shelf_options = choices
+		shelf.clear()
+		for trade in choices:
+			shelf.add_item("Shelf · " + ("Automatic" if trade == "auto" else trade))
+	var saved: String = state.get("storage", {}).get("shelves", {}).get(item.id, "auto")
+	var index := maxi(0, choices.find(saved))
+	if not shelf.get_popup().visible and index != shelf.selected:
+		shelf.select(index)
+		_reveal_selection.call_deferred()
+	shelf.show()
+	lines.append("Auto · by use groups this stack here. All trades can use it.")
+
 
 func _group(item: Dictionary) -> String:
 	if item.slot:
@@ -746,6 +799,7 @@ func _update() -> void:
 			_detail(entry)
 		index += 1
 	if items.is_empty():
+		shelf.hide()
 		compare.hide()
 		picker.refresh({}, state)
 		panorama.hide()
@@ -1110,6 +1164,8 @@ func _surplus(lines: PackedStringArray) -> void:
 
 
 func _detail(e: Dictionary) -> void:
+	if page != "bag" or e.id != shelf_item:
+		shelf.hide()
 	var paired := false
 	picker.refresh(e if page == "roster" and category == 0 else {}, state)
 	action_id = ""
@@ -1173,6 +1229,8 @@ func _detail(e: Dictionary) -> void:
 				lines.append(
 					"Carry   %d\nTrade value   %d gold" % [e.quantity, e.value * e.quantity]
 				)
+				if page == "bag":
+					_material_shelf(e, lines)
 	compare.visible = paired
 	if action_id.is_empty():
 		action.hide()

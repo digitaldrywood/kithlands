@@ -319,6 +319,14 @@ try {
       await applied;
       await shot("sort-" + mode);
     }
+    await click(323, 399);
+    await shot("shelf-auto");
+    await click(870, 581);
+    await shot("shelf-choices");
+    const assigned = snapshot((f) => f.storage?.shelves?.mint === "Weaving");
+    await click(850, 693);
+    await assigned;
+    await shot("shelf-weaving");
     const newest = snapshot((f) => f.storage?.bag_order === "newest");
     await click(806, 69);
     await newest;
@@ -385,11 +393,21 @@ try {
     assert.deepEqual(back.party[0].primaries, ["Alchemy"]);
     assert.equal(back.party[0].rested_xp, 80);
     checkMaterialStacks(back.inventory);
+    assert.equal(back.storage.shelves.mint, "Weaving");
     assert.equal(back.storage.route_loot, true);
     assert.equal(back.storage.bag_order, "newest");
     assert.equal(back.storage.packs.alden.filter, "armor");
     await page.keyboard.press("b");
     await shot("sort-reloaded");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await snapshot();
+    await click(875, 582);
+    await shot("shelf-reset-menu");
+    const resetShelf = snapshot((f) => f.storage && !f.storage.shelves?.mint);
+    await click(854, 484);
+    const reset = await resetShelf;
+    assert.equal(reset.storage.bag_order, "newest");
+    await shot("shelf-reset");
     assert.equal(back.storage.packs.company.used, 1);
     assert.equal(back.storage.packs.alden.used, 1);
     assert.deepEqual(errors, []);

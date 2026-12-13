@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -58,6 +59,7 @@ type bagStatus struct {
 	Next     *bagOffer `json:"next,omitempty"`
 }
 type storageView struct {
+	Shelves    map[string]string    `json:"shelves,omitempty"`
 	Filters    []packFilterChoice   `json:"filters,omitempty"`
 	BagOrder   string               `json:"bag_order"`
 	RouteLoot  bool                 `json:"route_loot"`
@@ -131,7 +133,44 @@ func (r *storageRules) filter(id string) (packFilter, bool) {
 	return packFilter{}, false
 }
 
+// A shelf groups the whole stack in the satchel without reserving units.
+// It follows the material across harvests, even if a recipe uses the last one.
+func (f *fieldSession) validShelf(id, trade string) bool {
+	return trade != "" && f.material(id).ID != "" && slices.ContainsFunc(f.economy.Recipes, func(r fieldRecipe) bool {
+		return r.Profession == trade && r.Needs[id] > 0
+	})
+}
+
+func (f *fieldSession) setShelf(args string) {
+	id, trade, ok := strings.Cut(args, ":")
+	if !ok || trade == f.Shelves[id] {
+		return
+	}
+	if trade == "auto" {
+		if f.Shelves[id] == "" {
+			return
+		}
+		delete(f.Shelves, id)
+	} else {
+		if f.count(id) <= 0 || !f.validShelf(id, trade) {
+			return
+		}
+		if f.Shelves == nil {
+			f.Shelves = make(map[string]string)
+		}
+		f.Shelves[id] = trade
+	}
+	f.dirty = true
+}
+
 func (f *fieldSession) checkStorage() error {
+	// Dropping an obsolete display preference keeps older adventures playable.
+	for id, trade := range f.Shelves {
+		if !f.validShelf(id, trade) {
+			delete(f.Shelves, id)
+			f.dirty = true
+		}
+	}
 	for id, filter := range f.PackFilters {
 		if _, ok := f.economy.Storage.filter(filter); !ok || id == "" || f.hero(id).ID == "" {
 			return fmt.Errorf("invalid pack filter %q for %q", filter, id)
@@ -214,7 +253,10 @@ func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
 			packs[key] = p
 		}
 	}
-	v.Storage = &storageView{BagOrder: f.BagOrder, RouteLoot: f.RouteLoot, Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs}
+	v.Storage = &storageView{
+		Shelves: maps.Clone(f.Shelves), BagOrder: f.BagOrder, RouteLoot: f.RouteLoot,
+		Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs,
+	}
 }
 
 func (f *fieldSession) canManageBag(id string) bool {

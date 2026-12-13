@@ -91,6 +91,7 @@ type profession struct {
 }
 
 type fieldBank struct {
+	Shelves     map[string]string `json:"shelves,omitempty"`
 	PackFilters map[string]string `json:"pack_filters,omitempty"`
 	BagOrder    string            `json:"bag_order,omitempty"`
 	Vault       []fieldItem       `json:"gear_vault,omitempty"`
@@ -624,6 +625,10 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 func (f *fieldSession) commerce(command string) {
 	kind, id, _ := strings.Cut(command, ":")
 	// Changing the display order is safe even while commerce is locked.
+	if kind == "bag-shelf" {
+		f.setShelf(id)
+		return
+	}
 	if kind == "bag-order" {
 		switch id {
 		case "auto", "newest", "name", "rarity", "value":

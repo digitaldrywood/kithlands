@@ -497,7 +497,7 @@ Implement:
 - [x] Trading
 - [x] Merchants
 - [x] Selling and buying
-- [x] Resource storage
+- [x] Resource storage · [Shared stacks and saved trade shelves](proofs/expedition-shelves-OGXRl91V/README.md)
 - [x] Farming plots
 - [x] Plant growth and harvesting · [Six species and apple save test](proofs/expedition-croplight-RQENFIt1/README.md)
 

@@ -59,6 +59,13 @@ type across the company. **Auto · by use** picks a trade from the recipes
 using each material, preferring the controlled hero's primary trades, then
 the trade with the most uses. Bigger stacks come first within each group.
 
+For an ingredient used by several trades, select its stack and open
+**Shelf · Automatic**. Choose a trade to keep it in that group even if
+you switch heroes. Only trades with a recipe for that ingredient appear.
+The choice affects **Auto · by use** and lasts through reloads, including
+when you use the last unit and gather more later. Every recipe can still
+use the shared supply. Choose **Automatic** to follow the active hero again.
+
 Click the sort button to cycle through **Newest first**, **Name**, **Rarity**,
 **Value** and **Auto · by use**. Your adventure remembers this separately
 from **Packs first**. Older adventures start on Auto. Reordering the list
@@ -100,6 +107,7 @@ Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, ca
 | Action | Command |
 | --- | --- |
 | Set preferred loot destination | `bag:route:on` for packs or `bag:route:off` for bag |
+| Choose the shelf for a shared ingredient | `bag-shelf:<material>:<trade>` or `bag-shelf:<material>:auto` |
 | Remember display order | `bag-order:<newest, name, rarity, value or auto>` |
 | Choose automatic pack contents | `bag:filter:<hero>:<rule>` using a rule ID from `storage.filters` |
 | Place matching loose spares | `bag:sort` |

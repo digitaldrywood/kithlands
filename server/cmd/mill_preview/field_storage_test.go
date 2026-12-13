@@ -264,3 +264,41 @@ func TestStorageBagOrder(t *testing.T) {
 		t.Fatal("bag order lost or routing changed")
 	}
 }
+
+func TestStorageMaterialShelves(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.setCount("mint", 5)
+	f.setCount("flax", 0)
+	first := pulse(f, fieldCommand{Action: "bag-shelf:mint:Alchemy"})
+	if first.Storage.Shelves["mint"] != "Alchemy" {
+		t.Fatal("missing preference", first.Storage)
+	}
+	for _, bad := range []string{"mint", "mint:", "mint:auto:extra", "mint:Weaving:x", ":Alchemy", "fake:Alchemy", "mint:Blacksmithing", "flax:Weaving"} {
+		pulse(f, fieldCommand{Action: "bag-shelf:" + bad})
+		if len(f.Shelves) != 1 || f.Shelves["mint"] != "Alchemy" {
+			t.Fatalf("accepted invalid preference %q: %v", bad, f.Shelves)
+		}
+	}
+	pulse(f, fieldCommand{Action: "bag-shelf:mint:Weaving"})
+	if f.count("mint") != 5 || f.Shelves["mint"] != "Weaving" || first.Storage.Shelves["mint"] != "Alchemy" {
+		t.Fatal("changing the shelf changed a quantity or prior snapshot")
+	}
+	f.setCount("mint", 0)
+	path := filepath.Join(t.TempDir(), "shelves.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.setCount("mint", 3)
+	if loaded.frame(false).Storage.Shelves["mint"] != "Weaving" {
+		t.Fatal("shelf lost on depletion or reload")
+	}
+	loaded.commerce("bag-shelf:mint:auto")
+	if len(loaded.frame(false).Storage.Shelves) != 0 || loaded.count("mint") != 3 {
+		t.Fatal("reset failed")
+	}
+}

@@ -4,6 +4,13 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Give shared ingredients a home
+
+[Trade shelf picker, browser reload, native smoke and commands](proofs/expedition-shelves-OGXRl91V/README.md)
+on top of db67156f. Inspected mint under Alchemy and Weaving, the
+portrait reload and reset. Storage tests under the race detector passed.
+The client passed 880 tests and built successfully.
+
 ## December 12 · Pack directly from B
 
 [Satchel controls and reload proof](proofs/expedition-satchel-1vyHHC/README.md)
