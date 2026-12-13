@@ -149,11 +149,24 @@ func _line(key: String, art: Texture2D, caption: String, detail: String, tint: C
 	var icon := row.get_child(0) as TextureRect
 	icon.texture = art
 	_place(icon, 8, 5, 48, 48)
-	for i in 2:
-		var label := row.get_child(i + 1) as Label
-		label.text = caption if i == 0 else detail
-		label.offset_left = 66
-		label.offset_top = 4 + i * 25
-		label.offset_bottom = label.offset_top + 25
-		if i == 0:
-			label.add_theme_color_override("font_color", tint)
+	var title := row.get_child(1) as Label
+	var stats := row.get_child(2) as Label
+	title.offset_left = 66
+	title.offset_top = 3
+	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_color_override("font_color", tint)
+	title.text = caption
+	stats.offset_left = 66
+	stats.text = detail
+	# Reflow when the scrollbar appears or disappears after partial pickup.
+	title.minimum_size_changed.connect(_fit.bind(row, title, stats))
+	_fit(row, title, stats)
+
+
+func _fit(row: Button, title: Label, stats: Label) -> void:
+	var top := maxf(29., 3. + title.get_minimum_size().y)
+	title.offset_bottom = top
+	stats.offset_top = top
+	stats.offset_bottom = top + 25
+	row.custom_minimum_size.y = top + 29

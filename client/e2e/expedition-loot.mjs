@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,14 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   stdio: "inherit",
 });
 assert(existsSync(save), "TestLootFixture did not produce a save");
+if (!battle && process.argv.includes("--long-name")) {
+  // Stretch only the generated test item's suffix. This save is disposable.
+  const sample = JSON.parse(readFileSync(save, "utf8"));
+  const item = sample.loot[0].items[0];
+  item.affix = "Glasshouse Tidekeepers";
+  item.name = "Stonecut edge of the " + item.affix;
+  writeFileSync(save, JSON.stringify(sample));
+}
 let context, page, server, base;
 async function launch() {
   server = spawn(
@@ -204,6 +212,8 @@ try {
     assert.equal(first.items.length, 1);
     const other = start.loot.find((p) => p.id !== first.id);
     const gear = first.items[0];
+    if (process.argv.includes("--long-name"))
+      assert.match(gear.name, /Tidekeepers$/);
     const copies = (f) =>
       f.inventory.filter((item) => item.id === gear.id).length;
     assert.equal(copies(start), 0);

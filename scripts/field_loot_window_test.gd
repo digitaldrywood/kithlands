@@ -1,0 +1,63 @@
+extends SceneTree
+## Test the live panel at a width that also requires the vertical scroll bar.
+const Loot := preload("res://loot_window.gd")
+var errors := 0
+var orders := PackedStringArray()
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		errors += 1
+
+
+func _run() -> void:
+	var window := Loot.new()
+	root.add_child(window)
+	window.ordered.connect(func(id): orders.append(id))
+	var items := []
+	for caption in [
+		"Pinewatch longbow of the Minnow",
+		"Stonecut edge of the Kingfisher",
+		"Linden",
+		"Long ceremonial mantle of the Glasshouse Tidekeepers"
+	]:
+		items.append({
+			"id": "gear-%d" % items.size(), "name": caption,
+			"level": 12, "slot": "main_hand", "rarity": "uncommon", "icon": "bag"
+		})
+	var pile := {"id": "d", "name": "Mill Bat", "gold": 6, "items": items, "near": true}
+	window.refresh({"loot": [pile]})
+	window.open("d")
+	for i in 6:
+		await process_frame
+	_check(window._scroll.get_v_scroll_bar().visible, "missing scrollbar")
+	for row in window._rows.get_children():
+		var name_label := row.get_child(1) as Label
+		var detail := row.get_child(2) as Label
+		_check(name_label.get_visible_line_count() == name_label.get_line_count(), "hidden lines")
+		_check(name_label.get_rect().end.y <= detail.position.y, "overlapping detail")
+		_check(detail.get_rect().end.y <= row.size.y, "detail outside button")
+		_check(row.get_rect().end.x <= window._scroll.size.x, "button wider than panel")
+		if name_label.text.begins_with("Pinewatch"):
+			_check(name_label.get_line_count() > 1, "long name clipped")
+		if name_label.text == "Linden":
+			_check(row.size.y == 58, "short name inflated")
+	var out := OS.get_environment("LOOT_OUT")
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + ".png")
+	var last := window._rows.get_child(-1)
+	window._scroll.ensure_control_visible(last)
+	await process_frame
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + "-end.png")
+	last.pressed.emit()
+	_check(orders == PackedStringArray(["loot:d:gear-3"]), "incorrect loot selection")
+	print("Loot panel layout and final row selection, failures ", errors)
+	quit(1 if errors else 0)

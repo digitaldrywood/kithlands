@@ -1,5 +1,14 @@
 # Play the December 12 expedition
 
+## December 12 · Full loot names
+
+[Play in the browser](http://127.0.0.1:20076/) or open the
+[Mac app](../client/tmp/expedition-20075/Kithlands.app).
+This includes [glowing fallen enemies](proofs/expedition-fallen-SX2uFAaF/README.md)
+and [wrapping loot names](proofs/expedition-panel-qIXYEKuk/README.md).
+The browser uses panel-qIXYEKuk.json. The [launchers](../client/tmp/Kithlands-Browser-Af4mTLNd)
+can also start a local game. The app is signed locally for this Mac.
+
 ## December 12 · Loot a fallen enemy
 
 [Play in the browser](http://127.0.0.1:20074/) or open the

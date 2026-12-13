@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Item names in the loot window
+
+[Desktop, touch and scrolling](proofs/expedition-panel-qIXYEKuk/README.md)
+after f36457ea. Long names wrap above the detail line. The full Go
+suite, targeted loot and contract tests and balance simulation passed
+for the enemy changes. The 880 client tests, build, formatting and
+local Mac signature check passed for the panel.
+
 ## December 12 · Glowing fallen enemies
 
 [Before and after, ten rigs, live touch and restart](proofs/expedition-fallen-SX2uFAaF/README.md)

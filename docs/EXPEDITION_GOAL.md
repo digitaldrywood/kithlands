@@ -535,6 +535,7 @@ Improve:
 - [x] [Quest journal](proofs/expedition-journal/README.md)
 - [x] Crafting
 - [x] [Trading](proofs/expedition-trade-review/README.md)
+- [x] [Full item names in scrolling loot lists](proofs/expedition-panel-qIXYEKuk/README.md) at desktop and portrait sizes.
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [ ] Dialogue
 - [x] World map
