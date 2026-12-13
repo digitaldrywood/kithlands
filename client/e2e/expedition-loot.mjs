@@ -111,6 +111,8 @@ try {
       frame((f) => Array.isArray(f.inventory), 120000),
       page.locator("#arrival").waitFor({ state: "detached", timeout: 120000 }),
     ]);
+    // Terrain can still be loading after the first snapshot and HTML handoff.
+    await frame((f) => Array.isArray(f.loot), 120000);
     await page.waitForTimeout(550);
     return initial;
   }
@@ -244,6 +246,20 @@ try {
     assert.equal(left.gold, 0);
     assert.equal(left.items[0].id, gear.id);
     await shot("desktop-gear");
+    const inspect = process.argv.includes("--inspect");
+    if (inspect) {
+      assert(gear.requirement || (gear.loot_wearer && gear.change));
+      await page.mouse.move(580, 260);
+      await page.waitForTimeout(850);
+      await shot("desktop-hint");
+      await choose(356, 100, (f) => f.loot.length === 2);
+      await shot("desktop-inspect");
+      await page.keyboard.press("Escape");
+      await shot("desktop-back");
+      const still = await frame(() => true);
+      assert.deepEqual(still.loot, gold.loot);
+      assert.equal(still.gold, gold.gold);
+    }
     if (process.argv.includes("--return")) {
       await page.keyboard.press("Escape");
       await shot("closed");
@@ -260,9 +276,19 @@ try {
       const remaining = resumed.loot.find((p) => p.id === first.id);
       assert(remaining && !remaining.near);
       assert.equal(remaining.gold, 0);
-      assert.deepEqual(remaining.items, left.items);
+      // Distant piles omit transient comparison fields. Verify the complete
+      // projected item once it is reachable again, without rerolling.
+      assert.equal(remaining.items[0].id, gear.id);
+      assert.equal(remaining.items[0].change, undefined);
+      await frame((f) => f.loot.some((p) => p.id === first.id));
       await page.keyboard.press("y");
-      await frame((f) => f.loot.some((p) => p.id === first.id && p.near));
+      const near = await frame((f) =>
+        f.loot.some((p) => p.id === first.id && p.near),
+      );
+      assert.deepEqual(
+        near.loot.find((p) => p.id === first.id).items,
+        left.items,
+      );
       await shot("reopened");
     }
 
@@ -274,13 +300,29 @@ try {
         await shot(name);
       }
     }
-    const taken = await choose(205, 101, (f) => f.loot?.length === 1);
+    if (inspect) {
+      await choose(356, 100, (f) => f.loot.length === 2);
+      await shot("portrait-inspect");
+      await choose(98, 352, (f) => f.loot.length === 2);
+      await shot("portrait-list");
+      await choose(356, 100, (f) => f.loot.length === 2);
+      await shot("portrait-review");
+    }
+    const taken = await choose(
+      inspect ? 310 : 205,
+      inspect ? 352 : 101,
+      (f) => f.loot?.length === 1,
+    );
     assert.equal(taken.gold, gold.gold);
     assert.equal(taken.loot[0].id, other.id);
     assert.equal(copies(taken), 1);
     const received = taken.inventory.find((item) => item.id === gear.id);
     for (const key of ["name", "form", "power", "armor", "rarity", "level"]) {
       assert.equal(received[key], gear[key], key);
+    }
+    if (inspect) {
+      assert.deepEqual(received.change, gear.change);
+      assert.equal(received.requirement, gear.requirement);
     }
     await shot("portrait-collected");
 

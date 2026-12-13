@@ -30,6 +30,11 @@ func _run() -> void:
 			"id": "gear-%d" % items.size(), "name": caption,
 			"level": 12, "slot": "main_hand", "rarity": "uncommon", "icon": "bag"
 		})
+	items[-1].merge({
+		"power": 9, "armor": 4, "role": "Tank", "loot_wearer": "Brin",
+		"change": {"power": 2, "armor": -1, "gain": "Crag 2pc", "loss": "Weirguard 2pc"},
+		"attributes": "Wear Lv 5 · Might +2", "attribute_hint": "Power includes Might."
+	})
 	var pile := {"id": "d", "name": "Vesper, Keeper of the Orchard", "gold": 6, "items": items, "near": true}
 	window.refresh({"loot": [pile]})
 	window.open("d")
@@ -64,6 +69,32 @@ func _run() -> void:
 	if out:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(out + "-end.png")
+	var inspect := last.get_child(-1) as Button
+	_check(inspect.size.x >= 44 and inspect.size.y >= 44, "small inspect target")
+	_check(last.get_child(1).get_rect().end.x <= inspect.position.x, "inspect overlaps name")
+	_check("Brin" in last.tooltip_text and "Weirguard" in last.tooltip_text, "missing hover comparison")
+	inspect.pressed.emit()
+	for i in 4:
+		await process_frame
+	_check(window._study.visible and not window._scroll.visible and orders.is_empty(), "inspection took loot")
+	_check(window._single.visible and not window._take.visible and not window._auto.visible, "wrong detail controls")
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + "-inspect.png")
+	window._single.pressed.emit()
+	_check(orders == PackedStringArray(["loot:d:gear-3"]), "detail took the wrong item")
+	orders.clear()
+	items[-1].requirement = "Brin is level 4. Requires level 5."
+	items[-1].erase("change")
+	window.refresh({"loot": [pile]})
+	await process_frame
+	_check(window._study.visible and "Requires" in window._facts.get_child(3).text, "stale comparison")
+	if out:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out + "-blocked.png")
+	window._back.pressed.emit()
+	_check(window._scroll.visible and not window._study.visible, "back did not return to list")
+	last = window._rows.get_child(-1)
 	last.pressed.emit()
 	_check(orders == PackedStringArray(["loot:d:gear-3"]), "incorrect loot selection")
 	pile.name = "Mill Bat"

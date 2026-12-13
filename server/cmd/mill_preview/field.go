@@ -521,7 +521,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		gear = base.Name
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
-	frame := fieldFrame{Loot: f.nearbyLoot(), AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
+	frame := fieldFrame{AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}

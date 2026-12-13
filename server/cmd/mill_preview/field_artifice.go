@@ -41,6 +41,7 @@ type artificeRules struct {
 // Transient fields live only on copies in a network frame. Do not persist prices
 // or eligibility: station, combat and supply state must be checked on each order.
 type GearDetails struct {
+	LootWearer     string      `json:"loot_wearer,omitempty"`
 	Attributes     string      `json:"attributes,omitempty"`
 	AttributeHint  string      `json:"attribute_hint,omitempty"`
 	CombatEffect   string      `json:"combat_effect,omitempty"`
@@ -48,13 +49,13 @@ type GearDetails struct {
 	Change         *gearChange `json:"change,omitempty"`
 	OwnerName      string      `json:"owner_name,omitempty"`
 	SetSummary     string      `json:"set_summary,omitempty"`
-	UpgradeHint    string      `json:"upgrade_hint"`
+	UpgradeHint    string      `json:"upgrade_hint,omitempty"`
 	UpgradeBlocked string      `json:"upgrade_blocked,omitempty"`
-	SocketHint     string      `json:"socket_hint"`
+	SocketHint     string      `json:"socket_hint,omitempty"`
 	SocketBlocked  string      `json:"socket_blocked,omitempty"`
-	EnchantHint    string      `json:"enchant_hint"`
+	EnchantHint    string      `json:"enchant_hint,omitempty"`
 	EnchantBlocked string      `json:"enchant_blocked,omitempty"`
-	SalvageHint    string      `json:"salvage_hint"`
+	SalvageHint    string      `json:"salvage_hint,omitempty"`
 	SalvageBlocked string      `json:"salvage_blocked,omitempty"`
 }
 

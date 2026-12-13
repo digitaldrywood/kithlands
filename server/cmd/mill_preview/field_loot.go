@@ -25,18 +25,29 @@ func (f *fieldSession) inReach(p point) bool {
 	return f.Progress.HP[f.Leader] > 0 && f.anchor().dist(p) <= 2.5 && f.mesh.clear(f.anchor(), p)
 }
 
-func (f *fieldSession) nearbyLoot() []lootView {
+func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 	out := []lootView{}
 	for _, p := range f.Drops {
 		if f.anchor().dist(p.point) <= lootSight {
 			// Keep the saved template untouched. Use the same class form and
 			// displayed ratings as inventory, including after a party change.
+			near := f.inReach(p.point)
 			items := make([]fieldItem, len(p.Items))
 			for i, m := range p.Items {
+				// Only an openable pile needs comparison data. Reuse the
+				// satchel's active loadouts without quoting workshop services.
+				if near && m.Slot != "" {
+					m.GearDetails = &GearDetails{}
+					m.Attributes, m.AttributeHint = m.attributeInfo()
+					f.compareGear(&m, kits[m.Role])
+					if m.Change != nil {
+						m.LootWearer = f.hero(f.wearer(m)).Name
+					}
+				}
 				items[i] = f.fitted(m).ratedView()
 			}
 			p.Items = items
-			out = append(out, lootView{p, f.inReach(p.point)})
+			out = append(out, lootView{p, near})
 		}
 	}
 	return out

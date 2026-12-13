@@ -15,7 +15,8 @@ const Journal := preload("res://field_journal.gd")
 
 var garden := preload("res://garden_guide.gd").new()
 var training := preload("res://talents.gd").new()
-var equipment := preload("res://equipment.gd").new()
+const Equipment := preload("res://equipment.gd")
+var equipment := Equipment.new()
 var tracking := Button.new()
 var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
@@ -540,7 +541,7 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 				and peer.slot == item.slot and peer.role == item.role and not peer.equipped
 			):
 				lines.append("If you switch to " + peer.name)
-				lines.append(equipment.change_summary(peer))
+				lines.append(Equipment.change_summary(peer))
 				compare.text = "View other"
 				return true
 	return false
@@ -982,7 +983,7 @@ func _hint(e: Dictionary) -> String:
 				% [e.level, str(e.rarity).capitalize(), e.role, str(e.slot).capitalize()]
 			)
 		)
-		var stats := equipment.base_stats(e)
+		var stats := Equipment.base_stats(e)
 		if stats:
 			tip.append("   ·   ".join(stats))
 		if e.get("combat_effect"):
@@ -992,7 +993,7 @@ func _hint(e: Dictionary) -> String:
 		if e.get("requirement"):
 			tip.append(e.requirement)
 		elif e.get("change") and not e.equipped:
-			tip.append(equipment.change_summary(e, false))
+			tip.append(Equipment.change_summary(e, false))
 		if e.get("attribute_hint"):
 			tip.append(e.attribute_hint)
 		if e.get("modifiers"):

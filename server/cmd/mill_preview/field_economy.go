@@ -423,6 +423,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			v.Shop = append(v.Shop, m)
 		}
 	}
+	v.Loot = f.nearbyLoot(kits)
 	bills := gearBills{}
 	for _, g := range f.Equipment {
 		kit := kits[g.Role]
@@ -431,12 +432,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 			counts = kit.counts
 		}
 		g.GearDetails = f.describeGear(g, v, counts, bills)
-		if g.OwnerID == "" {
-			g.Requirement = f.requirement(g)
-			if g.Requirement == "" && !g.Equipped {
-				g.Change = f.comparison(g, kit)
-			}
-		}
+		f.compareGear(&g, kit)
 		if g.Requirement != "" {
 			g.Equipped = false
 		}

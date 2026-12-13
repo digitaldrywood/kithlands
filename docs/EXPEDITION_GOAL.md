@@ -540,7 +540,7 @@ Improve:
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.
 - [x] World map
-- [ ] Tooltips
+- [ ] Tooltips · [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. Other surfaces still need review.
 - [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)
 - [x] Loading screens
 

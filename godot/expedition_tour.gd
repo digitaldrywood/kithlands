@@ -284,6 +284,17 @@ func _tour() -> void:
 		if not await _await_snapshot(func(): return game.spoils.visible, "open-loot"):
 			return
 		await shot("inspect-loot")
+		for item in game.spoils._shown.get("items", []):
+			if item.slot:
+				game.spoils._read(item.id)
+				await pause(.35)
+				await shot("compare-drop")
+				await key(KEY_ESCAPE)
+				if not game.spoils.visible or game.spoils._reading != "" or int(game.state.gold) != gold_before:
+					push_error("Reading an item changed the loot")
+					get_tree().quit(1)
+					return
+				break
 		game.spoils._request("all")
 		if not await _await_snapshot(
 			func(): return not game.spoils.visible and game.state.gold > gold_before,

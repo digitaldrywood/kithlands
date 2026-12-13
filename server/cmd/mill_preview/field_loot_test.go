@@ -219,7 +219,7 @@ func TestLootClassPreview(t *testing.T) {
 			pulse(f, fieldCommand{Action: "create:" + lineage.ID + ":" + career})
 			item := f.rollItem("", 1)
 			f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item}})
-			shown := f.nearbyLoot()[0].Items[0]
+			shown := f.frame(false).Loot[0].Items[0]
 			if shown.Form != f.hero(lineage.ID).StarterProp || f.Drops[0].Items[0] != item {
 				t.Fatal("wrong preview or mutated template", career, shown)
 			}
@@ -278,7 +278,7 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 	}
 	bat.point = f.anchor().add(point{50, 0})
 	f.hit(bat, 0, bat.HP, "link")
-	if len(f.Drops) != 2 || f.Drops[1].ID == first.ID || len(f.nearbyLoot()) != 1 {
+	if len(f.Drops) != 2 || f.Drops[1].ID == first.ID || len(f.frame(false).Loot) != 1 {
 		t.Fatal("piles moved, merged or leaked from another area")
 	}
 	f.step(fieldCommand{Action: "loot-auto:on"}, f.last)
@@ -406,4 +406,69 @@ func TestLootContractBackupPickup(t *testing.T) {
 	}
 	f.leaveContract(false)
 	checkLootLink(t, f, id, "")
+}
+
+func TestLootPreviewFollowsParty(t *testing.T) {
+	f := marchingTrio(t)
+	f.Foes = nil
+	item := f.rollItem("cragplate", 3)
+	f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item, f.lootMaterial("potion", 2)}})
+	preview := func() fieldItem {
+		t.Helper()
+		v := f.frame(false)
+		if len(v.Loot) != 1 || !v.Loot[0].Near || v.Loot[0].Items[0].GearDetails == nil || v.Loot[0].Items[1].GearDetails != nil {
+			t.Fatalf("missing preview or compared a material: %+v", v.Loot)
+		}
+		if f.Drops[0].Items[0] != item {
+			t.Fatal("preview changed the saved roll")
+		}
+		return v.Loot[0].Items[0]
+	}
+	blocked := preview()
+	if blocked.Requirement == "" || blocked.Change != nil || blocked.LootWearer != "" {
+		t.Fatal("armor proficiency was ignored", blocked)
+	}
+	f.unlock("brin")
+	f.swap("brin")
+	g := preview()
+	if g.Requirement != "" || g.Change == nil || g.LootWearer != f.hero("brin").Name {
+		t.Fatal("wrong replacement tank", g)
+	}
+	other := healer
+	f.Members[other] = f.anchor()
+	pulse(f, fieldCommand{Leader: &other})
+	after := preview()
+	if f.Leader != other || after.LootWearer != g.LootWearer || after.Change == nil || *after.Change != *g.Change {
+		t.Fatal("changing leader redirected tank armor", after)
+	}
+	f.Members[other] = f.Drops[0].point.add(point{6, 0})
+	v := f.frame(false)
+	if len(v.Loot) != 1 || v.Loot[0].Near || v.Loot[0].Items[0].GearDetails != nil {
+		t.Fatal("out of reach pile exposed comparison")
+	}
+}
+
+func TestLootPreviewSetSwap(t *testing.T) {
+	f := fresh(t)
+	f.unlock("brin")
+	f.swap("brin")
+	for _, base := range []string{"weirguard_head", "bracken", "crag_legs"} {
+		f.rollGear(base, 4)
+		f.commerce("equip:" + f.Equipment[len(f.Equipment)-1].ID)
+	}
+	item := f.rollItem("crag_head", 4)
+	id := f.drop(lootPile{point: f.anchor(), Items: []fieldItem{item}})
+	g := f.frame(false).Loot[0].Items[0]
+	if g.GearDetails == nil || g.Change == nil || g.Change.Loss != "Weirguard 2pc" || g.Change.Gain != "Crag 2pc" {
+		t.Fatalf("missing set thresholds %+v", g.GearDetails)
+	}
+	f.takeLoot(id + ":all")
+	v := f.frame(false)
+	got := v.Inventory[len(v.Inventory)-1]
+	if got.ID != g.ID || got.Change == nil || *got.Change != *g.Change || got.Attributes != g.Attributes || got.AttributeHint != g.AttributeHint {
+		t.Fatal("satchel and drop disagree", g.GearDetails, got.GearDetails)
+	}
+	if f.Equipment[len(f.Equipment)-1].GearDetails != nil {
+		t.Fatal("pickup persisted comparison data")
+	}
 }

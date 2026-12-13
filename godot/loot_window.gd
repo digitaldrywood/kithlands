@@ -5,6 +5,13 @@ signal inspect(id: String)
 signal ordered(id: String)
 
 const Folio := preload("res://folio.gd")
+const Equipment := preload("res://equipment.gd")
+var _take := Button.new()
+var _single := Button.new()
+var _back := Button.new()
+var _study := ScrollContainer.new()
+var _facts := VBoxContainer.new()
+var _reading := ""
 var prompt := Button.new()
 var _page := Control.new()
 var _title := Label.new()
@@ -70,11 +77,22 @@ func _ready() -> void:
 	_button(_next, "Next", _cycle)
 	_next.tooltip_text = "Inspect the next nearby enemy (Y)"
 	_place(_next, 140, 330, 79, 44)
-	var take := Button.new()
-	_page.add_child(take)
-	_button(take, "Loot all", _request.bind("all"))
-	take.add_theme_stylebox_override("normal", _plate(Color("214345"), GOLD))
-	_place(take, 229, 330, 162, 44)
+	_page.add_child(_study)
+	_place(_study, 19, 72, 372, 250)
+	_study.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_facts.add_theme_constant_override("separation", 3)
+	_study.add_child(_facts)
+	_page.add_child(_back)
+	_button(_back, "Back to loot", back)
+	_place(_back, 19, 330, 176, 44)
+	_page.add_child(_take)
+	_page.add_child(_single)
+	_button(_take, "Loot all", _request.bind("all"))
+	_button(_single, "Take item", _take_selection)
+	for button in [_take, _single]:
+		button.add_theme_stylebox_override("normal", _plate(Color("214345"), GOLD))
+		_place(button, 229, 330, 162, 44)
 
 
 func _layout() -> void:
@@ -192,6 +210,7 @@ func choose(origin: Vector2, id := "") -> Dictionary:
 
 func open(id: String) -> void:
 	prompt.hide()
+	back()
 	_selected = id
 	_scroll.scroll_vertical = 0
 	_sync()
@@ -199,6 +218,7 @@ func open(id: String) -> void:
 
 func dismiss() -> void:
 	hide()
+	_reading = ""
 	_selected = ""
 	_shown = {}
 
@@ -206,7 +226,7 @@ func dismiss() -> void:
 func _sync() -> void:
 	for pile in _piles:
 		if pile.id == _selected and pile.near:
-			_next.visible = not _following().is_empty()
+			_next.visible = _reading.is_empty() and not _following().is_empty()
 			if pile != _shown:
 				_shown = pile.duplicate(true)
 				_present(pile)
@@ -233,7 +253,95 @@ func _request(key: String) -> void:
 		ordered.emit("loot:%s:%s" % [_selected, key])
 
 
+func _take_selection() -> void:
+	if _reading:
+		_request(_reading)
+
+
+func back() -> bool:
+	if _reading.is_empty():
+		return false
+	_reading = ""
+	_view()
+	return true
+
+
+func _view() -> void:
+	var reading := not _reading.is_empty()
+	_study.visible = reading
+	_back.visible = reading
+	_scroll.visible = not reading
+	_auto.visible = not reading
+	_next.visible = not reading and not _following().is_empty()
+	_take.visible = not reading
+	_single.visible = reading
+
+
+func _fact(text: String, color: Color, size := 16) -> void:
+	if text.is_empty():
+		return
+	var line := Label.new()
+	_label(line, size, color)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	line.text = text
+	_facts.add_child(line)
+
+
+func _read(key: String) -> void:
+	if _shown.is_empty():
+		return
+	for item in _shown.get("items", []):
+		if item.id != key:
+			continue
+		_reading = key
+		for child in _facts.get_children():
+			_facts.remove_child(child)
+			child.queue_free()
+		_fact(item.name, _color(item), 20)
+		_fact(_kind(item), MUTED)
+		for line in _details(item):
+			var color := PAPER
+			if line.begins_with("Gain"):
+				color = Color("8de0b2")
+			elif line.begins_with("Lose") or line == item.get("requirement", ""):
+				color = Color("ffac99")
+			elif line.begins_with("Compared"):
+				color = GOLD
+			_fact(line, color)
+		_fact(item.get("description", ""), MUTED)
+		_view()
+		_study.scroll_vertical = 0
+		return
+	back()
+
+
+func _kind(item: Dictionary) -> String:
+	var kind := PackedStringArray([str(item.rarity).capitalize(), "Lv %d" % item.level, str(item.slot).capitalize()])
+	for key in ["role", "armor_type"]:
+		if item.get(key):
+			kind.append(item[key])
+	return "  ·  ".join(kind)
+
+
+func _details(item: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var stats := Equipment.base_stats(item)
+	if stats:
+		lines.append("   ·   ".join(stats))
+	if item.get("requirement"):
+		lines.append(item.requirement)
+	elif item.has("change") and item.get("loot_wearer"):
+		lines.append("Compared with %s’s gear" % item.loot_wearer)
+		lines.append_array(Equipment.change_summary(item, false).split("\n"))
+	for key in ["attributes", "attribute_hint", "set_name"]:
+		if item.get(key):
+			lines.append(item[key])
+	return lines
+
+
 func _present(pile: Dictionary) -> void:
+	_view()
 	# Keep the enemy and epithet together without crowding Close.
 	var parts := str(pile.name).split(", ", false, 1)
 	var two_lines := parts.size() == 2
@@ -247,18 +355,49 @@ func _present(pile: Dictionary) -> void:
 	if pile.gold > 0:
 		_line("gold", ART.coffer, "%d gold" % pile.gold, "Currency", GOLD)
 	if not pile.get("items") is Array:
+		back()
 		return
 	for item in pile.items:
 		var detail := str(item.rarity).capitalize()
 		if item.slot:
-			detail += "   ·   Level %d   ·   %s" % [item.level, str(item.slot).capitalize()]
+			detail += " · Lv %d · %s" % [item.level, str(item.slot).capitalize()]
 		elif item.quantity > 1:
 			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
-		_line(item.id, art, item.name, detail, _color(item))
+		var row := _line(item.id, art, item.name, detail, _color(item))
+		if item.slot:
+			_inspector(row, item)
+		elif item.get("description"):
+			row.tooltip_text += "\n" + item.description
+	if _reading:
+		_read(_reading)
 
 
-func _line(key: String, art: Texture2D, caption: String, detail: String, tint: Color) -> void:
+func _inspector(row: Button, item: Dictionary) -> void:
+	var info := Button.new()
+	row.add_child(info)
+	_button(info, "i", _read.bind(item.id))
+	info.focus_mode = Control.FOCUS_ALL
+	info.accessibility_name = "Inspect " + item.name
+	info.tooltip_text = "Inspect without taking"
+	info.add_theme_color_override("font_color", GOLD)
+	info.add_theme_font_size_override("font_size", 22)
+	info.add_theme_stylebox_override("normal", _plate(DEEP, BRASS, 22))
+	info.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	info.offset_left = -52
+	info.offset_right = -8
+	info.offset_top = -22
+	info.offset_bottom = 22
+	row.get_child(1).offset_right = -58
+	row.get_child(2).offset_right = -58
+	row.get_child(2).add_theme_font_size_override("font_size", 14)
+	var lines := PackedStringArray([item.name, _kind(item)])
+	lines.append_array(_details(item))
+	row.tooltip_text = "\n".join(lines)
+	row.accessibility_description = row.tooltip_text
+
+
+func _line(key: String, art: Texture2D, caption: String, detail: String, tint: Color) -> Button:
 	var row := _row(_rows, _request.bind(key), false)
 	row.custom_minimum_size.y = 58
 	row.accessibility_name = "Loot %s, %s" % [caption, detail]
@@ -279,6 +418,7 @@ func _line(key: String, art: Texture2D, caption: String, detail: String, tint: C
 	# Reflow when the scrollbar appears or disappears after partial pickup.
 	title.minimum_size_changed.connect(_fit.bind(row, title, stats))
 	_fit(row, title, stats)
+	return row
 
 
 func _fit(row: Button, title: Label, stats: Label) -> void:

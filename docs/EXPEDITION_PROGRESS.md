@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Compare a drop before taking it
+
+[Inspect the same gear on the ground and in the satchel](proofs/expedition-compare-rdhUX9PM/README.md). Hover or choose **i** to see who can wear it, stat changes and set bonuses. **Esc** or **Back to loot** returns to the list. **Take item** collects that piece alone. Checked on Metal and Chrome with touch emulation.
+
 ## December 13 · Loot within reach
 
 [Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Satchel** to collect when you get close. Partial pickup, restart and collection checked in Chrome.

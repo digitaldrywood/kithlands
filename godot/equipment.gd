@@ -976,7 +976,7 @@ const RATINGS := {
 }
 
 
-func base_stats(item: Dictionary) -> PackedStringArray:
+static func base_stats(item: Dictionary) -> PackedStringArray:
 	var stats := PackedStringArray()
 	for key in ["power", "armor", "mana"]:
 		if item.get(key):
@@ -1016,7 +1016,7 @@ func _choice_before(a: Dictionary, b: Dictionary) -> bool:
 	return a.id < b.id
 
 
-func change_summary(item: Dictionary, rich := true) -> String:
+static func change_summary(item: Dictionary, rich := true) -> String:
 	var d: Dictionary = item.change
 	var lines := PackedStringArray()
 	for direction in [1, -1]:

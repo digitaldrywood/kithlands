@@ -39,6 +39,18 @@ type gearChange struct {
 	Loss  string `json:"loss,omitempty"`
 }
 
+// Compare an unowned piece against its active role, before ratedView adds
+// primary attributes to the displayed values. Only call on fresh view copies.
+func (f *fieldSession) compareGear(g *fieldItem, kit *gearLoadout) {
+	if g.OwnerID != "" {
+		return
+	}
+	g.Requirement = f.requirement(*g)
+	if g.Requirement == "" && !g.Equipped {
+		g.Change = f.comparison(*g, kit)
+	}
+}
+
 func (f *fieldSession) comparison(g fieldItem, kit *gearLoadout) *gearChange {
 	var raw gearStats
 	var old fieldItem
