@@ -164,12 +164,18 @@ function launch() {
         failed(error);
     }
 }
-if (location.hash === '#drill') {
+const vesper = location.hash === '#vesper';
+if (vesper || location.hash === '#drill') {
     const briefing = document.getElementById('briefing');
     const footer = arrival.querySelector('footer');
     arrival.classList.add('drill');
-    arrival.querySelector('small').textContent = 'Boss drill';
-    arrival.querySelector('h1').textContent = 'The Iron Steward';
+    arrival.querySelector('small').textContent = vesper ? 'Boss drill · The Heartwood Den' : 'Boss drill';
+    arrival.querySelector('h1').textContent = vesper ? 'Vesper' : 'The Iron Steward';
+    if (vesper) {
+        const [lead, party] = briefing.querySelectorAll('p');
+        lead.innerHTML = 'Lead as <b>Rowan</b>. Right-click Vesper or tap twice to engage. Use <b>Bulwark</b> to shield the party and <b>Daze</b> to interrupt a cast.';
+        party.innerHTML = 'Take over <b>Kest</b> with F2 or <b>Oren</b> with F3. Press F1 to return to Rowan. On touchscreens, tap the party portraits.';
+    }
     document.getElementById('hint').hidden = true;
     footer.hidden = true;
     briefing.hidden = false;

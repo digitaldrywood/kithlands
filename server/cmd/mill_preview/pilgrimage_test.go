@@ -62,8 +62,7 @@ type pilgrimage struct {
 	bonds       int
 }
 
-func runPilgrimage(t *testing.T, seed int64, mode string) {
-	start := time.Now()
+func pilgrimWorld(t *testing.T, seed int64, founder string) (*fieldSession, string) {
 	g := testGame(t)
 	g.chooseFounder = true
 	path := filepath.Join(t.TempDir(), "pilgrim.json")
@@ -75,8 +74,8 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	if !first.Creating || len(first.Party) != 0 {
 		t.Fatal("expected empty founder selection")
 	}
-	created := pulse(f, fieldCommand{Action: "create:alden:cleave:Rowan"})
-	if created.Creating || len(created.Party) != 1 || created.Level != 1 || created.Story.ID != "alden" || created.Gold != 0 || created.XP != 0 || len(created.Inventory) != 0 {
+	created := pulse(f, fieldCommand{Action: "create:" + founder + ":" + f.hero(founder).Trait + ":Rowan"})
+	if created.Creating || len(created.Party) != 1 || created.Level != 1 || created.Story.ID != founder || created.Gold != 0 || created.XP != 0 || len(created.Inventory) != 0 {
 		t.Fatal("invalid starting state", created.Message)
 	}
 
@@ -105,6 +104,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 			t.Fatal("damaged starting patrol", e.ID)
 		}
 	}
+	return loaded, path
+}
+
+func runPilgrimage(t *testing.T, seed int64, mode string) {
+	start := time.Now()
+	loaded, path := pilgrimWorld(t, seed, "alden")
 	p := &pilgrimage{
 		tempest:     strings.HasPrefix(mode, "tempest"),
 		mobile:      mode == "tempest-mobile",
@@ -137,7 +142,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		p.bonds = 2
 	}
 	p.turn("guide:seen")
-	p.origins()
+	p.origins([3]string{"alden", "rook", "mira"})
 	if mode == "crossing" {
 		p.crossingJourney()
 		return
@@ -378,16 +383,16 @@ func (p *pilgrimage) claim(id string) {
 	p.fail("unclaimed " + id)
 }
 
-func (p *pilgrimage) origins() {
+func (p *pilgrimage) origins(team [3]string) {
 	// Creation already opened the founder's first chapter.
-	p.recruit("alden")
+	p.recruit(team[0])
 	p.checkpoint("Founder")
 	p.route("trade:learn:Weaving", "plot", "mint")
-	for _, h := range p.f.heroes[1:3] {
+	for _, id := range team[1:] {
 		p.visit("camp")
-		p.recruit(h.ID)
+		p.recruit(id)
 	}
-	if len(p.v.Party) != 3 {
+	if len(p.v.Party) != 3 || p.f.Lineup != team {
 		p.fail("party recruitment")
 	}
 	if p.tempest {
@@ -478,7 +483,15 @@ func (p *pilgrimage) vale() {
 	if p.f.Progress.Weave < 1 {
 		p.fail("first weave")
 	}
-	p.route("mint", "millrace", "warden", "quest:letter", "quest:watch", "hearth", "make:broth", "warden", "quest:soup")
+	p.route("mint", "millrace", "warden", "quest:letter")
+	// Faster starter routes can reach Elin before two bat patrols have
+	// crossed the party. Follow her directions instead of claiming early.
+	for _, site := range []string{"mill_span", "east_cut"} {
+		if p.f.Marks["kill:bat"] < 2 {
+			p.visit(site)
+		}
+	}
+	p.route("quest:watch", "hearth", "make:broth", "warden", "quest:soup")
 	p.route("market", "buy:mint", "buy:sage", "buy:iron", "buy:iron", "smith", "make:oreblade")
 	if p.f.Trades["Blacksmithing"] == 0 || len(p.f.Equipment) == 0 {
 		p.fail("first smithing")
@@ -492,7 +505,7 @@ func (p *pilgrimage) vale() {
 	p.checkpoint("Valley trades")
 }
 
-func (p *pilgrimage) vaults() {
+func (p *pilgrimage) reachCourt() {
 	p.route("gateway", "dawn", "strongbox", "dusk", "reliquary")
 	p.refit()
 	p.checkpoint("Both bells")
@@ -521,6 +534,10 @@ func (p *pilgrimage) vaults() {
 	}
 	p.refit()
 	p.checkpoint("Amber Court")
+}
+
+func (p *pilgrimage) vaults() {
+	p.reachCourt()
 	if p.vesperRetry {
 		p.vesperRematch()
 		return

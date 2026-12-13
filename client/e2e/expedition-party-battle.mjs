@@ -16,6 +16,7 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const court = process.argv.includes("--court");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
 if (tall && !process.argv.includes("--cycle"))
@@ -27,10 +28,19 @@ console.log(dir);
 const save = join(dir, "fixture.json");
 execFileSync(
   "go",
-  ["test", ".", "-run", "^TestPartyBattleFixture$", "-count=1"],
+  [
+    "test",
+    ".",
+    "-run",
+    court ? "^TestCourtFixture$" : "^TestPartyBattleFixture$",
+    "-count=1",
+  ],
   {
     cwd: join(root, "server/cmd/mill_preview"),
-    env: { ...process.env, KITHLANDS_BATTLE_FIXTURE: save },
+    env: {
+      ...process.env,
+      [court ? "KITHLANDS_COURT_FIXTURE" : "KITHLANDS_BATTLE_FIXTURE"]: save,
+    },
     stdio: "inherit",
   },
 );
@@ -141,21 +151,27 @@ try {
       recipes.frames++;
       if (Object.hasOwn(f, "recipes")) recipes.received++;
     }
-    const rook = f.party[1];
+    const striker = f.party[1];
     const entry = {
       cast: f.cast,
       caster: f.caster,
-      rook: rook.hero_id,
-      channel: rook.tactic.channel?.cast,
+      striker: striker.hero_id,
+      channel: striker.tactic.channel?.cast,
       leader: f.leader,
-      active: rook.tactic.active,
-      priority: rook.priority,
+      active: striker.tactic.active,
+      priority: striker.priority,
       focus: f.target,
       elite: f.focus?.elite ?? false,
-      objective: f.quests?.find((q) => q.id === "ninth_lock")?.objective,
+      objective: f.quests?.find(
+        (q) => q.id === (court ? "vesper" : "ninth_lock"),
+      )?.objective,
       hp: f.party.map((h) => h.hp),
       foes: f.enemies
-        .filter((e) => ["lock_captain", "lock_scribe"].includes(e.id))
+        .filter((e) =>
+          court
+            ? e.id === "vault_hound"
+            : ["lock_captain", "lock_scribe"].includes(e.id),
+        )
         .map((e) => [e.id, e.hp]),
       hits: (f.events ?? [])
         .filter((e) => e.amount)
@@ -217,11 +233,18 @@ try {
       target,
     );
   }
-  const brief = process.argv.includes("--brief");
-  await page.goto("http://127.0.0.1:" + bound + "/" + (brief ? "#drill" : ""));
+  const brief = court || process.argv.includes("--brief");
+  await page.goto(
+    "http://127.0.0.1:" +
+      bound +
+      "/" +
+      (court ? "#vesper" : brief ? "#drill" : ""),
+  );
   if (brief) {
     const enter = page.getByRole("button", { name: "Enter the fight" });
     await enter.waitFor();
+    if (court)
+      assert.match(await page.locator("#briefing").innerText(), /Bulwark/);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: join(dir, "brief.png") });
     assert.equal(trace.length, 0);
@@ -238,8 +261,39 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (process.argv.includes("--channel")) {
+  if (!court) await waitFor((f) => f.active === "boss" && f.leader === 0);
+  if (court) {
+    // Start on the arch landing. All actions go through the live HUD.
+    const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
+    assert.equal(opening.striker, "kest");
+    assert.equal(opening.active, "normal");
+    await page.keyboard.press("Tab");
+    await waitFor((f) => f.focus === "vault_hound");
+    await shot("target");
+    await page.mouse.click(522, 180, { button: "right" });
+    await waitFor((f) => f.active === "boss");
+    await shot("engaged");
+    const keys = ["1", "3", "2", "5", "1", "4"];
+    const deadline = Date.now() + 70000;
+    let turn = 0;
+    while (Date.now() < deadline && trace.at(-1).foes[0]?.[1] > 0) {
+      await page.keyboard.press(keys[turn++ % keys.length]);
+      if (turn === 12) await shot("fight");
+      await page.waitForTimeout(740);
+    }
+    await shot("result");
+    assert.equal(trace.at(-1).foes[0]?.[1], 0);
+    assert(
+      trace.some((f) =>
+        f.hits.some(
+          ([actor, kind, target]) =>
+            actor === "0" && target === "vault_hound" && kind === "slash",
+        ),
+      ),
+    );
+    assert.deepEqual(errors, []);
+    console.log("PASS · Vesper defeated through browser controls");
+  } else if (process.argv.includes("--channel")) {
     if (portrait) await page.touchscreen.tap(308, 973);
     else await page.keyboard.press("3");
     const ordered = await waitFor((f) => !!f.cast);
@@ -249,7 +303,7 @@ try {
     await page.waitForTimeout(80);
     await shot("handoff");
     assert.equal(ordered.leader, 0);
-    assert.equal(ordered.caster, ordered.rook);
+    assert.equal(ordered.caster, ordered.striker);
     assert.equal(transferred.channel, ordered.cast);
     assert.equal(transferred.caster, undefined);
     const resolved = await waitFor((f) => !f.channel);
