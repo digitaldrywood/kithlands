@@ -2466,6 +2466,7 @@ def arms(root, s, side):
         glove,
         k.trim if fish else grain if tree else russet,
         ink if bird or tree else None,
+        web_rng=kit.rng if fish else None,
     )
 
 

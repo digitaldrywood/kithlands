@@ -5,7 +5,7 @@ The eye loop, brow and each digit are tagged as they are sculpted so a
 coincident headdress or gauntlet can never move along with an eyelid.
 """
 
-from math import cos, pi, sin, tau
+from math import cos, exp, pi, sin, tau
 
 from mathutils import Vector as V
 
@@ -48,7 +48,7 @@ def press(mesh, first, y):
         focus[i] = V((x * 0.036, -0.0008, -h * 0.24 - abs(x) * 0.067))
 
 
-def fingers(hand, side, size, palm, glove, seam, claw=None):
+def fingers(hand, side, size, palm, glove, seam, claw=None, *, web_rng=None):
     """An arched palm, opposing thumb and three joint arcs per digit.
 
     Profiles run from the back of the hand towards the palm, around a
@@ -65,30 +65,55 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
             )
         )
 
+    # One continuous palm. Lift the thumb and little-finger pads out
+    # of the same rings, leaving a hollow down the grip axis. The old
+    # intersecting spheres broke the highlight across both pads.
+    rows = [
+        (0.046, -0.355, 0.137, 0.008, 0.024),
+        (0.044, -0.348, 0.136, 0.019, 0.046),
+        (0.037, -0.335, 0.135, 0.031, 0.055),
+        (0.034, -0.321, 0.134, 0.038, 0.060),
+        (0.032, -0.305, 0.132, 0.040, 0.061),
+        (0.030, -0.289, 0.128, 0.040, 0.057),
+        (0.028, -0.270, 0.121, 0.037, 0.052),
+        (0.025, -0.253, 0.112, 0.034, 0.043),
+        (0.023, -0.236, 0.103, 0.031, 0.033),
+    ]
+
+    def sculpt(point, angle, j):
+        x, y, z = point
+        inner = max(0, -side * sin(angle))
+        lateral = cos(angle)
+        thumb = exp(-((lateral - 0.54) / 0.35) ** 2 - ((j - 5.2) / 1.7) ** 2)
+        heel = exp(-((lateral + 0.52) / 0.34) ** 2 - ((j - 4.5) / 1.8) ** 2)
+        cup = exp(-((lateral - 0.04) / 0.32) ** 2 - ((j - 3.6) / 1.6) ** 2)
+        relief = 0.016 * thumb + 0.012 * heel - 0.008 * cup
+        # The outside edge sweeps up towards the shorter little finger.
+        rise = max(0, -lateral) ** 2 * max(0, 1 - j / 5)
+        return x - side * size * inner * relief, y + size * 0.014 * rise, z
+
+    first = mark(hand)
     hand.loft(
         palm,
-        [
-            (*pos(x, y, z), w * size, d * size)
-            for x, y, z, w, d in [
-                (0.041, -0.356, 0.133, 0.007, 0.023),
-                (0.036, -0.349, 0.133, 0.021, 0.048),
-                (0.036, -0.333, 0.133, 0.034, 0.056),
-                (0.032, -0.314, 0.133, 0.039, 0.062),
-                (0.03, -0.287, 0.126, 0.042, 0.058),
-                (0.025, -0.253, 0.112, 0.034, 0.043),
-                (0.023, -0.236, 0.103, 0.031, 0.033),
-            ]
-        ],
-        14,
+        [(*pos(x, y, z), w * size, d * size) for x, y, z, w, d in rows],
+        22,
+        sculpt,
     )
-    # Thumb and little-finger pads cup the grip rather than leaving the
-    # inside of the hand flat. The knuckles sit just proud of the tendons.
-    hand.ball(
-        palm, *pos(0.006, -0.297, 0.153), 0.019 * size, 0.034 * size, 0.027 * size
-    )
-    hand.ball(
-        palm, *pos(0.011, -0.307, 0.107), 0.018 * size, 0.036 * size, 0.022 * size
-    )
+    # Darken the crease below the finger roots and wrap the shadow
+    # around the base of the thumb, including on the mirrored palm.
+    for idx in range(first, mark(hand)):
+        x, z, y = hand.vertices[idx]
+        u = (side * x - 0.036) / size + 0.036
+        v = (y + 0.323) / size
+        w = (-z - 0.132) / size
+        if u < 0.026:
+            fold = exp(-((v - 0.003 - w * 0.21) / 0.006) ** 2)
+            cup = exp(-((w - 0.005) / 0.017) ** 2 - ((v - 0.024) / 0.031) ** 2)
+            light = 1 - 0.26 * fold - 0.29 * cup
+            r, g, b, _ = hand.colors[idx]
+            hand.colors[idx] = (r * light, g * light, b * light, 1.0)
+
+    digits = []
     for i in range(4):
         z = 0.175 - 0.0284 * i
         # The index and little finger sit higher than the middle knuckle.
@@ -139,16 +164,25 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
                 result.append(p)
             return result
 
+        closed, open_hand, rest = path(False), path(True), path(0.64 - 0.08 * i)
+        digits.append((closed, open_hand, rest))
         _curve(
             hand,
             side,
-            path(False),
-            path(True),
+            closed,
+            open_hand,
             [r * k for k in [1, 1.1, 0.88, 1.03, 0.85, 0.92, 0.73, 0.24]],
             glove,
             claw,
-            path(0.64 - 0.08 * i),
+            rest,
         )
+    if web_rng is not None:
+        # Keep extra vertices from changing the seeded detail of later parts.
+        state = web_rng.getstate()
+        for upper, lower in zip(digits, digits[1:]):
+            _web(hand, side, size, palm, upper, lower)
+        web_rng.setstate(state)
+
     thumb = [
         pos(0.032, -0.271, 0.141),
         pos(0.015, -0.289, 0.16),
@@ -173,6 +207,44 @@ def fingers(hand, side, size, palm, glove, seam, claw=None):
         palm,
         claw,
     )
+
+
+def _web(hand, side, size, color, upper, lower):
+    """A closed, scalloped membrane follows two neighboring finger arcs."""
+    def surface(a, b, reach):
+        points = []
+        for depth in (-1, 1):
+            for j in range(4):
+                for i in range(7):
+                    t = i / 6
+                    arch = sin(pi * t)
+                    distance = 0.55 + (reach - 0.55 - arch * 0.92) * j / 3
+                    k = int(distance)
+                    start, end = a[k].lerp(b[k], t), a[k + 1].lerp(b[k + 1], t)
+                    p = start.lerp(end, distance - k)
+                    p.x += size * (0.0013 * depth + 0.002 * side * arch)
+                    points.append(p)
+        return points
+
+    poses = [surface(a, b, reach) for a, b, reach in zip(upper, lower, (2.4, 4.6, 3.5))]
+    base = poses[0]
+    for j in range(3):
+        for i in range(6):
+            n = j * 7 + i
+            hand.face(color, *(base[n + k] for k in (0, 1, 8, 7)))
+            hand.face(color, *(base[n + k] for k in (28, 35, 36, 29)))
+    loop = [*range(7), 13, 20, *range(27, 20, -1), 14, 7, 0]
+    for a, b in zip(loop, loop[1:]):
+        hand.face(color, base[a], base[a + 28], base[b + 28], base[b])
+    for i, point in enumerate(base):
+        idx = hand.lookup[tuple(point), color]
+        r, g, b, _ = hand.colors[idx]
+        light = 0.59 + (0.38 if i % 28 >= 21 else 0)
+        hand.colors[idx] = (r * light, g * light, b * light, 1.0)
+        if side < 0:
+            for key, pose in zip(("Release", "Relax"), poses[1:]):
+                delta = pose[i] - point
+                targets(hand, key)[idx] = V((delta.x, -delta.z, delta.y))
 
 
 def _curve(hand, side, bent, free, radii, shade, claw, relaxed=None):
