@@ -24,10 +24,12 @@ func _run() -> void:
 	window.refresh({"loot": piles})
 	window.offer(Vector2.ZERO, false)
 	_check(
-		window.prompt.visible and window.prompt.text.ends_with("bat")
+		window.prompt.visible and window.prompt.text == "Y   Loot  bat\n1 gold"
 		and window.prompt.tooltip_text.ends_with("Orchard"),
 		"Missing loot shortcut"
 	)
+	_check(window._contents({"items": [{}]}) == "1 item", "Gear without quantity")
+	_check(window._contents({"gold": 4, "items": [{}, {"quantity": 3}]}) == "4 gold   ·   4 items", "Stack count")
 	window.inspect.connect(window.open)
 	window.prompt.pressed.emit()
 	_check(window.selection() == "bat" and not window.prompt.visible, "Shortcut failed")

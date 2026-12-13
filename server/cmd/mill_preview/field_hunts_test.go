@@ -21,12 +21,14 @@ func TestHuntFromBoss(t *testing.T) {
 	}
 	for _, id := range []string{"vault_belfry", "vault_hound"} {
 		e := f.foe(id)
+		f.warp(e.point)
 		f.hit(e, tank, e.HP, "link")
 		f.hit(e, tank, e.MaxHP, "link")
 	}
 	if f.count("bell_ash") != 2 {
 		t.Fatal("guardian trophy award")
 	}
+	f.warp(f.place("distillery").point)
 	v := f.frame(false)
 	if v.Recipes[0].ID != "call_mine" || !v.Recipes[0].CanMake {
 		t.Fatal("call not surfaced at distillery")
@@ -50,10 +52,12 @@ func TestHuntFromBoss(t *testing.T) {
 	if g.Hunting["mine"] == 0 || rare.HP != e.HP || rare.MaxHP != 470 || rare.Livery != e.Livery || rare.Name != e.Name {
 		t.Fatal("quarry lost", rare)
 	}
+	g.warp(rare.point)
 	g.hit(rare, tank, rare.MaxHP, "link")
 	if g.count("suncoin") != 1 || g.Hunting["mine"] > 0 || rare.Livery != "" || rare.Name != g.rules.Foes[rare.Kind].Name {
 		t.Fatal("trophy or ordinary spawn not restored")
 	}
+	g.warp(g.place("distillery").point)
 	g.commerce("make:call_mine")
 	if g.Hunting["mine"] == 0 || rare.HP != 470 {
 		t.Fatal("could not repeat hunt", g.Progress.Message)
@@ -64,8 +68,8 @@ func TestHuntCatalogue(t *testing.T) {
 	f := marchingTrio(t)
 	f.AutoLoot = true
 	f.Trades["Alchemy"] = 5
-	f.warp(f.place("distillery").point)
 	for _, h := range f.economy.Hunts.Targets {
+		f.warp(f.place("distillery").point)
 		f.give("bell_ash", 1)
 		f.give("sage", 1)
 		f.commerce("make:call_" + h.ID)
@@ -73,6 +77,7 @@ func TestHuntCatalogue(t *testing.T) {
 		if e == nil || f.Hunting[h.ID] == 0 || e.Name != h.Name || e.MaxHP != h.Health || e.Livery != h.Livery {
 			t.Fatal("quarry missing", h.ID)
 		}
+		f.warp(e.point)
 		f.hit(e, tank, e.HP, "link")
 		if f.count(h.Trophy.ID) != 1 {
 			t.Fatal(h.ID, "no trophy")
@@ -144,6 +149,7 @@ func TestHuntContractChampion(t *testing.T) {
 		f.spawnWave()
 		for _, foe := range f.contractEnemies() {
 			if foe != nil && foe.HP > 0 {
+				f.warp(foe.point)
 				f.hit(foe, tank, foe.HP, "link")
 			}
 		}
@@ -170,6 +176,7 @@ func TestHuntScalingAndTiming(t *testing.T) {
 	if e.Level != 12 || e.HP != 1070 {
 		t.Fatal("missing scale cap", e)
 	}
+	f.warp(e.point)
 	f.hit(e, tank, e.HP, "link")
 	if e.Level != 4 || e.MaxHP != 122 {
 		t.Fatal("original patrol not restored")

@@ -193,8 +193,13 @@ try {
       assert.equal(resumed.gold, partial.gold);
       assert.equal(resumed.loot[0].id, pile.id);
       assert.deepEqual(resumed.loot[0].items, pile.items);
+      // The initial snapshot can arrive while Godot is still preparing terrain.
+      // Wait for a playable step before capturing the pouch and sending input.
+      await frame((f) => f.loot.some((p) => p.id === pile.id && p.near));
       await shot("live-pouch");
-      await page.keyboard.press("y");
+      if (process.argv.includes("--prompt"))
+        await page.touchscreen.tap(640, 577);
+      else await page.keyboard.press("y");
       await shot("live-returned");
     }
     const picked = await choose(310, 352, (f) => !f.loot.length);

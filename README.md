@@ -135,7 +135,9 @@ leaving, a leather pouch holds the remaining items and gold at the
 original spot. Saving and reloading preserves the roll.
 
 **Auto-loot** starts off. Turn it on in the loot window or **B → Satchel**.
-It collects nearby loot and future drops, including ranged kills.
+The prompt counts remaining gold and items, including units in stacks.
+Auto-loot takes nearby drops as you approach. After a ranged kill, press
+**Y** or tap **Collect** to walk over. A wall or a downed leader blocks pickup.
 Each adventure remembers the setting. **Bag first** and **Packs first**
 choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-fallen-SX2uFAaF/README.md).
 

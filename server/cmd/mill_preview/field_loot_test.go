@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -121,9 +122,14 @@ func TestLootLifecycle(t *testing.T) {
 	if !f.AutoLoot || len(f.Drops) != 0 || f.Gold != start+p.Gold+4 {
 		t.Fatal("auto preference or sweep")
 	}
-	f.drop(lootPile{point: bat.point, Gold: 9})
+	id := f.drop(lootPile{point: bat.point, Gold: 9})
+	if id == "" || f.Gold != start+p.Gold+4 || len(f.Drops) != 1 {
+		t.Fatal("ranged drop paid before approach")
+	}
+	f.warp(bat.point)
+	f.step(fieldCommand{}, f.last)
 	if f.Gold != start+p.Gold+13 || len(f.Drops) != 0 {
-		t.Fatal("ranged auto")
+		t.Fatal("approach did not collect ranged drop")
 	}
 	f.step(fieldCommand{Action: "loot-auto:off"}, f.last)
 	reload()
@@ -286,6 +292,29 @@ func TestLootDoesNotFollowRespawn(t *testing.T) {
 	}
 }
 
+func TestLootAutoRangedKill(t *testing.T) {
+	f := fresh(t)
+	f.AutoLoot = true
+	bat := f.foe("mill_bat")
+	gold, gear := f.Gold, len(f.Equipment)
+	f.hit(bat, tank, bat.HP, "link")
+	if len(f.Drops) != 1 || f.Gold != gold || len(f.Equipment) != gear {
+		t.Fatal("auto-loot collected out of reach")
+	}
+	p := f.Drops[0]
+	checkLootLink(t, f, bat.ID, p.ID)
+	if !strings.Contains(f.Progress.Message, "Approach") || strings.Contains(f.Progress.Message, " gold") {
+		t.Fatal(f.Progress.Message)
+	}
+	pulse(f, fieldCommand{Action: "approach-loot:" + p.ID})
+	waitFor(t, f, func() bool { return len(f.Drops) == 0 })
+	pulse(f, fieldCommand{})
+	if !f.inReach(p.point) || f.Gold != gold+p.Gold || len(f.Equipment) != gear+1 {
+		t.Fatal("expected one gold and gear payout on approach")
+	}
+	checkLootLink(t, f, bat.ID, "")
+}
+
 func TestLootNoLink(t *testing.T) {
 	f := fresh(t)
 	if id := f.drop(lootPile{}); id != "" {
@@ -293,6 +322,7 @@ func TestLootNoLink(t *testing.T) {
 	}
 	f.AutoLoot = true
 	bat := f.foe("mill_bat")
+	f.warp(bat.point)
 	f.hit(bat, tank, bat.HP, "link")
 	checkLootLink(t, f, bat.ID, "")
 	if len(f.Drops) != 0 || f.Gold == 0 {

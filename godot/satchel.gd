@@ -115,7 +115,7 @@ func _ready() -> void:
 	frame.add_child(auto_loot)
 	_button(auto_loot, "", _toggle_loot)
 	auto_loot.focus_mode = Control.FOCUS_ALL
-	auto_loot.tooltip_text = "Collect loot automatically or choose individual items from nearby piles."
+	auto_loot.tooltip_text = "Take nearby loot as you approach, or inspect each fallen enemy yourself."
 	frame.add_child(loot_route)
 	_button(loot_route, "Bag first", _toggle_route)
 	loot_route.tooltip_text = "Switch where new gear goes first. Only active heroes receive drops."

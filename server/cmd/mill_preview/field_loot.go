@@ -42,13 +42,27 @@ func (f *fieldSession) nearbyLoot() []lootView {
 	return out
 }
 
+// Describe the actual outcome, including elite drops from contracts.
+func (f *fieldSession) enemyDrop(p lootPile) string {
+	id := f.drop(p)
+	switch {
+	case id != "" && f.AutoLoot:
+		f.Progress.Message += " • Approach to loot [Y]"
+	case id != "":
+		f.Progress.Message += " • Loot [Y]"
+	case p.Gold > 0:
+		f.Progress.Message += fmt.Sprintf(" • +%d gold", p.Gold)
+	}
+	return id
+}
+
 // Only a persistent, nonempty pile can keep its fallen actor on screen.
 func (f *fieldSession) drop(p lootPile) string {
 	if p.Gold == 0 && len(p.Items) == 0 {
 		return ""
 	}
 	f.dirty = true
-	if f.AutoLoot {
+	if f.AutoLoot && f.inReach(p.point) {
 		f.collect(&p, "all")
 		return ""
 	}

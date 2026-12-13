@@ -301,17 +301,14 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 				elite = false
 			}
 		}
-		// Completing the final stage can restore the original patrol in
-		// place. Never attach a champion's pile to its replacement.
-		p := lootPile{point: e.point, Name: e.Name}
-		f.contractKill(e)
+		// Resolve pickup at the kill site before the final stage returns
+		// the party to camp and restores the patrol in place.
 		if elite {
+			p := lootPile{point: e.point, Name: e.Name}
 			f.huntLoot(e, true, &p)
-			id := f.drop(p)
-			if f.Contract != nil {
-				e.LootID = id
-			}
+			e.LootID = f.enemyDrop(p)
 		}
+		f.contractKill(e)
 		return
 	}
 	s := &f.Progress
@@ -330,11 +327,6 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
 	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP"
-	if f.AutoLoot {
-		s.Message += " • +" + strconv.Itoa(spec.Gold) + " gold"
-	} else {
-		s.Message += " • Loot [Y]"
-	}
 	if bonus > 0 {
 		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
 	}
@@ -348,7 +340,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 			r := f.rules.Tempest
 			quality += r.Rarity
 			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
-			s.Message += " • +" + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
+			s.Message += " • " + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
 		}
 		p.Items = append(p.Items, f.rollItem("", quality))
 	} else if s.Wins%2 == 1 {
@@ -356,7 +348,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	stage := f.frontierStage()
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
-	e.LootID = f.drop(p)
+	e.LootID = f.enemyDrop(p)
 	f.questKill(e)
 	f.dirty = true
 }

@@ -30,7 +30,7 @@ func _ready() -> void:
 	prompt.expand_icon = true
 	prompt.clip_text = true
 	prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	prompt.custom_minimum_size = Vector2(240, 46)
+	prompt.custom_minimum_size = Vector2(268, 58)
 	prompt.size = prompt.custom_minimum_size
 	add_child(_page)
 	_page.size = Vector2(410, 396)
@@ -58,6 +58,7 @@ func _ready() -> void:
 
 	_page.add_child(_auto)
 	_auto.text = "Auto-loot"
+	_auto.tooltip_text = "Take all nearby loot now and collect future drops as you approach."
 	_auto.add_theme_font_size_override("font_size", 17)
 	_auto.add_theme_color_override("font_color", PAPER)
 	_auto.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -114,13 +115,31 @@ func offer(origin: Vector2, touch: bool) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var scale_factor := clampf(screen.x / 520., 1., 1.7) if screen.y > screen.x else 1.
 	prompt.scale = Vector2.ONE * scale_factor
-	var bottom := 166. if screen.x > screen.y else 300.
+	var bottom := 178. if screen.x > screen.y else 312.
 	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
-	prompt.text = ("Loot  " if touch else "Y   Loot  ") + str(pile.name).get_slice(",", 0)
-	prompt.tooltip_text = "Inspect " + pile.name
+	var action := "Collect" if _automatic else "Loot"
+	var heading := ("" if touch else "Y   ") + action + "  " + str(pile.name).get_slice(",", 0)
+	var contents := _contents(pile)
+	prompt.text = heading + "\n" + contents
+	prompt.accessibility_name = action + " " + pile.name + ", " + contents
+	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name
 	prompt.show()
+
+
+# Count units in material stacks. Equipment may omit quantity.
+func _contents(pile: Dictionary) -> String:
+	var parts := PackedStringArray()
+	if pile.get("gold", 0) > 0:
+		parts.append("%d gold" % pile.gold)
+	var count := 0
+	if pile.get("items") is Array:
+		for item in pile.items:
+			count += maxi(1, int(item.get("quantity", 1)))
+	if count > 0:
+		parts.append("1 item" if count == 1 else "%d items" % count)
+	return "   ·   ".join(parts)
 
 
 func selection() -> String:

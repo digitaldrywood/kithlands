@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Loot within reach
+
+[Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Satchel** to collect when you get close. Partial pickup, restart and collection checked in Chrome.
+
 ## December 13 · Ashfall kiln
 
 [Compare the revised stonework and metal inlays](proofs/expedition-kiln-hHPq2mw9/README.md). Both sizes and 16 approaches passed. Metal held 60 FPS. Chrome repeats held 30 FPS on both revisions after a 120 FPS first baseline. Browser timing remains open.

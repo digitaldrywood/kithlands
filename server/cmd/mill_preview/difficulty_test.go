@@ -100,6 +100,7 @@ func TestTempestPressureAndRewards(t *testing.T) {
 	i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.Kind == "boss" })
 	e := &f.Foes[i]
 	e.HP = 1
+	f.warp(e.point)
 	before, mat := f.Gold, f.count(r.Material)
 	f.hit(e, 0, 100, "hit")
 	f.hit(e, 0, 100, "hit")
