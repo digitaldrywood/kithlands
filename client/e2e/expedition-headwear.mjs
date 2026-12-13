@@ -155,7 +155,8 @@ try {
     await press(plus, 515);
     await press(160, 110);
     await press(touch ? 594 : 640, 598);
-    await page.keyboard.type("Rowan", { delay: 75 });
+    // Click the next class immediately to exercise buffered Web keystrokes.
+    await page.keyboard.type("Rowan");
     await page.keyboard.press("Enter");
     for (const [i, path] of paths.entries()) {
       await press(touch ? 150 + i * 270 : 1065, touch ? 790 : 192 + i * 95);

@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Adventure cards and typing
+
+[Inspected browser flows](proofs/expedition-shelf-IAbqmyNp/README.md).
+F8 cards show the current party and objective. A failed save or copy
+disables slot selection through a resize. Retrying succeeded. The Web
+creator processed the final letters before switching focus in a
+zero-delay name entry and reload.
+
 ## December 12 · Compare homelands in the creator
 
 [All nine Mac panels, browser and portrait comparisons](proofs/expedition-homes-iqw0sfvs/README.md)

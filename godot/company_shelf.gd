@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The server stores each company. The tree remembers only the open slot
 ## across a scene change, never an expedition snapshot.
+const Card := preload("res://adventure_card.gd")
 const Folio := preload("res://folio.gd")
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
@@ -22,7 +23,7 @@ var page := Control.new()
 var network := HTTPRequest.new()
 var note := Label.new()
 var saved := Label.new()
-var rows: Array[Button] = []
+var rows: Array[Card] = []
 var active := 1
 var loading := false
 
@@ -61,7 +62,7 @@ func _ready() -> void:
 	saved.add_theme_font_size_override("font_size", 16)
 	saved.add_theme_color_override("font_color", Color("9ce8d5"))
 	for i in 9:
-		var row := Button.new()
+		var row := Card.new()
 		_button(row, "", page)
 		row.pressed.connect(_choose.bind(i + 1))
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -82,7 +83,14 @@ func _ready() -> void:
 func _button(b: Button, title: String, parent: Node) -> void:
 	parent.add_child(b)
 	b.text = title
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL if parent == page else Control.FOCUS_NONE
+	if parent == page:
+		var outline := StyleBoxFlat.new()
+		outline.draw_center = false
+		outline.border_color = GOLD
+		outline.set_corner_radius_all(8)
+		outline.set_border_width_all(3)
+		b.add_theme_stylebox_override("focus", outline)
 	b.add_theme_color_override("font_color", IVORY)
 	b.add_theme_color_override("font_hover_color", GOLD)
 	b.add_theme_font_size_override("font_size", 16)
@@ -206,6 +214,17 @@ func _input(event: InputEvent) -> void:
 			_close()
 		elif trigger.visible and event.keycode == KEY_F8:
 			_open()
+		elif page.is_visible_in_tree() and event.keycode in [
+			KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE
+		]:
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus and page.is_ancestor_of(focus):
+				return
+			var first := rows[active - 1]
+			if first.disabled:
+				page.get_node("Return").grab_focus()
+			else:
+				first.grab_focus()
 		elif not veil.visible:
 			return
 		get_viewport().set_input_as_handled()
@@ -216,19 +235,7 @@ func _open() -> void:
 		return
 	veil.show()
 	loading = true
-	selecting_copy = false
-	destination = 0
-	confirming = false
-	fresh.disabled = true
-	fresh.text = "Start fresh"
-	duplicate_save.disabled = true
-	duplicate_save.text = "Copy current"
-	for button in rows:
-		button.disabled = true
-		button.text = ""
-		button.icon = null
-		button.set_meta("cameo", "")
-	saved.text = ""
+	_invalidate_cards()
 	note.text = "Checking saved adventures…"
 	game.link.set_process(false)
 	while game.link.in_flight:
@@ -242,11 +249,30 @@ func _open() -> void:
 		_failed()
 
 
+# A resize, hover or return from Settings must never restore slots from
+# a previous request after a failed save or copy.
+func _invalidate_cards() -> void:
+	cards = []
+	empty_slot = 0
+	selecting_copy = false
+	destination = 0
+	confirming = false
+	fresh.disabled = true
+	fresh.text = "Start fresh"
+	duplicate_save.disabled = true
+	duplicate_save.text = "Copy current"
+	for button in rows:
+		button.disabled = true
+		button.clear_card()
+	saved.text = ""
+
+
 func _failed() -> void:
 	loading = false
-	duplicate_save.disabled = true
+	var copying := destination != 0
+	_invalidate_cards()
 	note.text = "Cannot confirm save. Return and try again."
-	if destination:
+	if copying:
 		note.text = "Could not copy. Reopen Adventures to check the slots."
 
 
@@ -256,9 +282,13 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 		_failed()
 		return
 	var data = JSON.parse_string(body.get_string_from_utf8())
-	if not data is Array or data.size() > rows.size():
+	if not data is Array or data.size() not in [1, rows.size()] or active > data.size():
 		_failed()
 		return
+	for i in data.size():
+		if not data[i] is Dictionary or data[i].get("slot", 0) != i + 1:
+			_failed()
+			return
 	cards = data
 	if active <= cards.size() and cards[active - 1].has("hero"):
 		saved.text = "Slot %02d saved   ·   Select a hero to resume or close the game" % active
@@ -295,38 +325,16 @@ func _draw_cards() -> void:
 	for card in cards:
 		var slot := int(card.slot)
 		var row := rows[slot - 1]
-		var prefix := "%02d   %s" % [slot, "·   CURRENT" if active == slot else ""]
 		var occupied: bool = card.has("hero")
 		row.disabled = card.get("unavailable", false) or confirming or (selecting_copy and occupied)
 		if slot == active:
 			can_copy = occupied
 		elif not empty_slot and not occupied and not card.get("unavailable", false):
 			empty_slot = slot
-		row.add_theme_color_override("font_color", GOLD if active == slot else IVORY)
-		if card.get("unavailable", false):
-			row.text = prefix + "\nSave unavailable"
-		elif occupied:
-			var minutes := int(card.get("minutes", 0))
-			prefix += "    %dh %02dm" % [floori(minutes / 60.0), minutes % 60]
+		row.present(card, slot == active, selecting_copy)
+		if occupied and not card.get("unavailable", false):
 			row.icon = HUD.PORTRAITS.get(card.hero)
 			game.hud.cameos.remember(card, row)
-			var party := "Solo" if card.get("party", 1) == 1 else "Party of %d" % card.party
-			var name_line := "%s   ·   %s" % [card.name, party]
-			var chapter: String = card.get("chapter", "")
-			if row.size.x > 400:
-				row.text = (
-					"%s     ·     %s\n%s   ·   Lv. %d   ·   %s\n%s"
-					% [prefix, party, card.name, card.level, card.career, chapter]
-				)
-			else:
-				row.text = (
-					"%s\n%s\nLv. %d   ·   %s\n%s"
-					% [prefix, name_line, card.level, card.career, chapter]
-				)
-			row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			row.accessibility_description = card.get("objective", "")
-		else:
-			row.text = prefix + ("\nCopy here" if selecting_copy else "\n+  Create a hero")
 	duplicate_save.text = "Cancel copy" if selecting_copy else "Copy current"
 	duplicate_save.disabled = confirming or not can_copy or not empty_slot
 	fresh.disabled = selecting_copy or not empty_slot or not can_copy
@@ -335,10 +343,8 @@ func _draw_cards() -> void:
 		note.text = "Start at level 1 in %02d? Slot %02d stays saved." % [empty_slot, active]
 	elif selecting_copy:
 		note.text = "Choose an empty slot for a copy of %02d." % active
-	elif not empty_slot and can_copy:
-		note.text = "All slots in use. Fresh starts need an empty slot."
 	else:
-		note.text = _rest_note()
+		_clear_inspection()
 
 
 func _rest_note() -> String:
@@ -366,15 +372,20 @@ func _inspect(index: int) -> void:
 
 
 func _clear_inspection() -> void:
-	if not loading and not selecting_copy and not confirming and empty_slot:
+	if loading or selecting_copy or confirming or cards.is_empty():
+		return
+	if not empty_slot and cards[active - 1].has("hero"):
+		note.text = "All slots in use. Fresh starts need an empty slot."
+	else:
 		note.text = _rest_note()
 
 
 func _close() -> void:
 	if loading:
 		return
-	if confirming:
+	if confirming or selecting_copy:
 		confirming = false
+		selecting_copy = false
 		_draw_cards()
 		return
 	veil.hide()
@@ -382,7 +393,9 @@ func _close() -> void:
 
 
 func _choose(slot: int) -> void:
-	if loading:
+	if loading or slot < 1 or slot > cards.size() or cards[slot - 1].get("unavailable", false):
+		return
+	if selecting_copy and cards[slot - 1].has("hero"):
 		return
 	if selecting_copy:
 		destination = slot

@@ -309,6 +309,16 @@ func _rotate(event: InputEvent) -> void:
 		turn += event.relative.x * 0.014
 
 
+# The Web display server queues keystrokes until the next frame, but
+# sends pointer clicks immediately. Deliver pending letters while the
+# name field still owns focus, before a click can select another draft.
+func _input(event: InputEvent) -> void:
+	if not OS.has_feature("web") or not nickname.has_focus():
+		return
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		DisplayServer.process_events()
+
+
 func _process(dt: float) -> void:
 	if actor and visible:
 		actor.rotation.y = lerp_angle(actor.rotation.y, turn, 1 - exp(-16 * dt))
