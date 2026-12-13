@@ -69,7 +69,8 @@ bonus intact.
 - Press **B**. Gather seven flax and you'll see one stack of seven.
   Materials use no equipment slots. **Auto · by use** groups supplies by
   what you can make, favoring the selected hero's trades. Use the sort
-  button to switch to newest, name, rarity or value.
+  button to switch to newest, name, rarity or value. Each adventure
+  remembers its own sort order.
 - Press **I → Bags & vault → Bag**. Click **Bag first** to change it to
   **Packs first**. New gear will go to the first active hero who can use
   it and has room for that spare slot. Click again to switch back. Choose

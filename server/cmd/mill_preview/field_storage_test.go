@@ -241,3 +241,26 @@ func expectedDelivery(f *fieldSession, owner, slot string) string {
 	}
 	return owner
 }
+
+func TestStorageBagOrder(t *testing.T) {
+	f := fresh(t)
+	for _, order := range []string{"newest", "name", "value", "auto", "rarity"} {
+		f.commerce("bag-order:" + order)
+		if f.BagOrder != order {
+			t.Fatal(order)
+		}
+	}
+	f.commerce("bag-order:unknown")
+	f.commerce("bag-order:rarity:extra")
+	path := filepath.Join(t.TempDir(), "order.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.BagOrder != "rarity" || loaded.RouteLoot {
+		t.Fatal("bag order lost or routing changed")
+	}
+}

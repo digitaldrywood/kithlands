@@ -17,6 +17,11 @@ type across the company. **Auto · by use** picks a trade from the recipes
 using each material, preferring the controlled hero's primary trades, then
 the trade with the most uses. Bigger stacks come first within each group.
 
+Click the sort button to cycle through **Newest first**, **Name**, **Rarity**,
+**Value** and **Auto · by use**. Your adventure remembers this separately
+from **Packs first**. Older adventures start on Auto. Reordering the list
+leaves gear in its current bag.
+
 Supplies, coins and quest items use no gear slots. When the company bag fills, new loot tries an open, compatible party pack slot first. If there is no match, the extra gear stays visible in the bag. Older saves also keep every piece, even above the limit. Make room or expand before moving another piece into a full bag.
 
 ## Collect a fitted artifact
@@ -53,6 +58,7 @@ Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, ca
 | Action | Command |
 | --- | --- |
 | Set preferred loot destination | `bag:route:on` for packs or `bag:route:off` for bag |
+| Remember display order | `bag-order:<newest, name, rarity, value or auto>` |
 | Place matching loose spares | `bag:sort` |
 | Store with expected source | `vault:deposit:<instance>:<hero or company>` |
 | Move from the vault | `vault:withdraw:<instance>:<hero or company>` |

@@ -44,6 +44,7 @@ type bagStatus struct {
 	Next     *bagOffer `json:"next,omitempty"`
 }
 type storageView struct {
+	BagOrder   string               `json:"bag_order"`
 	RouteLoot  bool                 `json:"route_loot"`
 	Fitting    string               `json:"fitting,omitempty"`
 	Accessible bool                 `json:"accessible"`
@@ -155,7 +156,7 @@ func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
 			packs[key] = p
 		}
 	}
-	v.Storage = &storageView{RouteLoot: f.RouteLoot, Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs}
+	v.Storage = &storageView{BagOrder: f.BagOrder, RouteLoot: f.RouteLoot, Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs}
 }
 
 func (f *fieldSession) canManageBag(id string) bool {

@@ -19,6 +19,8 @@ var equipment := preload("res://equipment.gd").new()
 var tracking := Button.new()
 var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
+const SORT_KEYS := ["newest", "name", "rarity", "value", "auto"]
+const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"]
 var sort_order := 4
 var material_uses := {}
 var picker := preload("res://class_picker.gd").new()
@@ -375,6 +377,10 @@ func _filter(index: int, preferred := "") -> void:
 
 func refresh(data: Dictionary) -> void:
 	state = data
+	if data.get("storage"):
+		var saved := SORT_KEYS.find(data.storage.get("bag_order", ""))
+		sort_order = saved if saved >= 0 else SORT_KEYS.find("auto")
+		sort_mode.text = SORT_LABELS[sort_order]
 	if data.get("world") and data.world.get("sites"):
 		trails.cards = data.world.get("trails", [])
 		notebook.notes = data.world.get("material_notes", {})
@@ -492,8 +498,9 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 
 func _sort() -> void:
 	selection = ""
-	sort_order = (sort_order + 1) % 5
-	sort_mode.text = ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"][sort_order]
+	sort_order = (sort_order + 1) % SORT_KEYS.size()
+	sort_mode.text = SORT_LABELS[sort_order]
+	ordered.emit("bag-order:" + SORT_KEYS[sort_order])
 	scroll.scroll_vertical = 0
 	_update()
 

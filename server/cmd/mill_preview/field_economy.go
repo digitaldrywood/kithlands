@@ -91,6 +91,7 @@ type profession struct {
 }
 
 type fieldBank struct {
+	BagOrder   string            `json:"bag_order,omitempty"`
 	Vault      []fieldItem       `json:"gear_vault,omitempty"`
 	RouteLoot  bool              `json:"route_loot,omitempty"`
 	BagTiers   map[string]int    `json:"bag_tiers,omitempty"`
@@ -621,6 +622,17 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 
 func (f *fieldSession) commerce(command string) {
 	kind, id, _ := strings.Cut(command, ":")
+	// Changing the display order is safe even while commerce is locked.
+	if kind == "bag-order" {
+		switch id {
+		case "auto", "newest", "name", "rarity", "value":
+			if f.BagOrder != id {
+				f.BagOrder = id
+				f.dirty = true
+			}
+		}
+		return
+	}
 	s := &f.Progress
 	for _, e := range f.Foes {
 		if e.Chasing {

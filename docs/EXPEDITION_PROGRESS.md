@@ -4,6 +4,13 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Remember the satchel order
+
+[Desktop and portrait Chrome run](proofs/expedition-satchel-T8ll4E/README.md)
+with a disposable save. All five display orders survive the command round
+trip. Checked Newest after F8 and reload in party-orders-T8ll4E/sort-reloaded.png.
+Gear routing is independent. The default for older saves is Auto.
+
 ## December 12 · Crops in raised beds
 
 [Mac and browser garden comparisons](proofs/expedition-croplight-RQENFIt1/README.md)

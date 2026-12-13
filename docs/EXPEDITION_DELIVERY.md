@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Satchel and garden
+
+[Play this local preview](http://127.0.0.1:19958/) while its server is running.
+It has a separate satchel-preview.json save. Press **B**, choose a sort,
+open **F8**, then resume and check the button. Try **Garden** near a bed.
+See [the stack and pack test](proofs/expedition-satchel-T8ll4E/README.md)
+and [apple planting through harvest](proofs/expedition-croplight-RQENFIt1/README.md).
+
 ## December 12 · The workshop
 
 [Start or resume the workshop preview](http://127.0.0.1:19720/) on this Mac.

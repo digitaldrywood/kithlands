@@ -219,9 +219,14 @@ try {
     await page.keyboard.press("b");
     await shot("supplies");
     for (const mode of ["newest", "name", "rarity", "value", "auto"]) {
+      const applied = snapshot((f) => f.storage?.bag_order === mode);
       await click(806, 69);
+      await applied;
       await shot("sort-" + mode);
     }
+    const newest = snapshot((f) => f.storage?.bag_order === "newest");
+    await click(806, 69);
+    await newest;
     await page.keyboard.press("Escape");
     await page.keyboard.press("i");
     await shot("worn");
@@ -258,6 +263,9 @@ try {
     assert.equal(back.party[0].rested_xp, 80);
     checkMaterialStacks(back.inventory);
     assert.equal(back.storage.route_loot, true);
+    assert.equal(back.storage.bag_order, "newest");
+    await page.keyboard.press("b");
+    await shot("sort-reloaded");
     assert.equal(back.storage.packs.company.used, 1);
     assert.equal(back.storage.packs.alden.used, 1);
     assert.deepEqual(errors, []);
