@@ -1,0 +1,29 @@
+PROFILE first_frame_ms 7493
+PROFILE transition alden 1278 ms
+PROFILE alden0 {"calls":258,"combat_frames":0,"fps":119.8,"frames":53,"gpu_bytes":210722970.0,"median_ms":8.3,"nodes":5406.0,"p95_ms":9.8,"primitives":232682,"slowest_ms":10.0,"static_bytes":0}
+PROFILE alden1 {"calls":42,"combat_frames":0,"fps":120.6,"frames":53,"gpu_bytes":210722970.0,"median_ms":8.3,"nodes":5406.0,"p95_ms":9.7,"primitives":135618,"slowest_ms":10.3,"static_bytes":0}
+PROFILE transition rook 1887 ms
+PROFILE rook0 {"calls":257,"combat_frames":0,"fps":119.5,"frames":53,"gpu_bytes":210418952.0,"median_ms":8.2,"nodes":5378.0,"p95_ms":10.1,"primitives":179765,"slowest_ms":14.7,"static_bytes":0}
+PROFILE rook1 {"calls":52,"combat_frames":0,"fps":120.3,"frames":53,"gpu_bytes":210418952.0,"median_ms":8.3,"nodes":5378.0,"p95_ms":9.7,"primitives":101580,"slowest_ms":10.6,"static_bytes":0}
+PROFILE transition mira 1357 ms
+PROFILE mira0 {"calls":243,"combat_frames":0,"fps":120.5,"frames":53,"gpu_bytes":250124162.0,"median_ms":8.2,"nodes":5315.0,"p95_ms":10.0,"primitives":216935,"slowest_ms":10.3,"static_bytes":0}
+PROFILE mira1 {"calls":83,"combat_frames":0,"fps":120.4,"frames":53,"gpu_bytes":250124162.0,"median_ms":8.4,"nodes":5315.0,"p95_ms":10.0,"primitives":177082,"slowest_ms":10.1,"static_bytes":0}
+PROFILE transition brin 1122 ms
+PROFILE brin0 {"calls":246,"combat_frames":0,"fps":119.2,"frames":53,"gpu_bytes":251281300.0,"median_ms":8.3,"nodes":5324.0,"p95_ms":10.0,"primitives":132811,"slowest_ms":16.5,"static_bytes":0}
+PROFILE brin1 {"calls":41,"combat_frames":0,"fps":120.1,"frames":53,"gpu_bytes":251281300.0,"median_ms":8.4,"nodes":5324.0,"p95_ms":10.3,"primitives":68740,"slowest_ms":10.6,"static_bytes":0}
+PROFILE transition kest 983 ms
+PROFILE kest0 {"calls":239,"combat_frames":0,"fps":119.8,"frames":53,"gpu_bytes":246085856.0,"median_ms":8.3,"nodes":5405.0,"p95_ms":9.9,"primitives":146817,"slowest_ms":14.1,"static_bytes":0}
+PROFILE kest1 {"calls":59,"combat_frames":0,"fps":123.7,"frames":55,"gpu_bytes":246085856.0,"median_ms":8.2,"nodes":5404.0,"p95_ms":9.8,"primitives":98332,"slowest_ms":10.5,"static_bytes":0}
+PROFILE transition fenn 1589 ms
+PROFILE fenn0 {"calls":263,"combat_frames":0,"fps":120.0,"frames":53,"gpu_bytes":253036842.0,"median_ms":8.4,"nodes":5442.0,"p95_ms":10.1,"primitives":257060,"slowest_ms":15.2,"static_bytes":0}
+PROFILE fenn1 {"calls":84,"combat_frames":0,"fps":120.0,"frames":53,"gpu_bytes":253036842.0,"median_ms":8.4,"nodes":5442.0,"p95_ms":9.9,"primitives":200792,"slowest_ms":10.3,"static_bytes":0}
+PROFILE transition vara 1063 ms
+PROFILE vara0 {"calls":238,"combat_frames":0,"fps":120.3,"frames":53,"gpu_bytes":249775394.0,"median_ms":8.3,"nodes":5472.0,"p95_ms":10.1,"primitives":174416,"slowest_ms":16.9,"static_bytes":0}
+PROFILE vara1 {"calls":32,"combat_frames":0,"fps":119.9,"frames":53,"gpu_bytes":249775394.0,"median_ms":8.4,"nodes":5471.0,"p95_ms":9.6,"primitives":69071,"slowest_ms":10.1,"static_bytes":0}
+PROFILE transition oren 1019 ms
+PROFILE oren0 {"calls":262,"combat_frames":0,"fps":119.9,"frames":53,"gpu_bytes":253166400.0,"median_ms":8.5,"nodes":5536.0,"p95_ms":10.5,"primitives":303668,"slowest_ms":10.6,"static_bytes":0}
+PROFILE oren1 {"calls":69,"combat_frames":0,"fps":120.4,"frames":54,"gpu_bytes":253166400.0,"median_ms":8.4,"nodes":5536.0,"p95_ms":10.0,"primitives":206546,"slowest_ms":10.7,"static_bytes":0}
+PROFILE transition sol 964 ms
+PROFILE sol0 {"calls":254,"combat_frames":0,"fps":120.0,"frames":53,"gpu_bytes":248854160.0,"median_ms":8.2,"nodes":5679.0,"p95_ms":10.0,"primitives":133842,"slowest_ms":15.4,"static_bytes":0}
+PROFILE sol1 {"calls":86,"combat_frames":0,"fps":120.3,"frames":53,"gpu_bytes":248854160.0,"median_ms":8.3,"nodes":5679.0,"p95_ms":10.2,"primitives":104189,"slowest_ms":10.4,"static_bytes":0}
+PROFILE finished

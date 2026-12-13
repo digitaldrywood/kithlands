@@ -1,0 +1,29 @@
+PROFILE first_frame_ms 4520
+PROFILE transition alden 1150 ms
+PROFILE alden0 {"calls":316,"combat_frames":0,"fps":59.9,"frames":27,"gpu_bytes":391774208.0,"median_ms":16.737,"nodes":5377.0,"p95_ms":18.708,"primitives":354818,"slowest_ms":18.768,"static_bytes":176917754}
+PROFILE alden1 {"calls":55,"combat_frames":0,"fps":64.0,"frames":29,"gpu_bytes":391774208.0,"median_ms":16.516,"nodes":5376.0,"p95_ms":19.073,"primitives":175586,"slowest_ms":19.383,"static_bytes":176901490}
+PROFILE transition rook 1179 ms
+PROFILE rook0 {"calls":324,"combat_frames":0,"fps":60.0,"frames":27,"gpu_bytes":390463488.0,"median_ms":16.617,"nodes":5347.0,"p95_ms":18.141,"primitives":262285,"slowest_ms":18.262,"static_bytes":181257969}
+PROFILE rook1 {"calls":75,"combat_frames":0,"fps":64.3,"frames":29,"gpu_bytes":390463488.0,"median_ms":16.519,"nodes":5347.0,"p95_ms":18.427,"primitives":126456,"slowest_ms":18.498,"static_bytes":181257473}
+PROFILE transition mira 1126 ms
+PROFILE mira0 {"calls":303,"combat_frames":0,"fps":60.0,"frames":27,"gpu_bytes":394854400.0,"median_ms":16.734,"nodes":5285.0,"p95_ms":17.986,"primitives":312665,"slowest_ms":19.066,"static_bytes":181481042}
+PROFILE mira1 {"calls":106,"combat_frames":0,"fps":64.1,"frames":29,"gpu_bytes":394854400.0,"median_ms":16.571,"nodes":5285.0,"p95_ms":18.551,"primitives":219490,"slowest_ms":18.781,"static_bytes":181533682}
+PROFILE transition brin 1231 ms
+PROFILE brin0 {"calls":316,"combat_frames":0,"fps":60.1,"frames":27,"gpu_bytes":397852672.0,"median_ms":17.035,"nodes":5294.0,"p95_ms":18.351,"primitives":200801,"slowest_ms":18.376,"static_bytes":182165065}
+PROFILE brin1 {"calls":60,"combat_frames":0,"fps":64.1,"frames":29,"gpu_bytes":397852672.0,"median_ms":16.559,"nodes":5294.0,"p95_ms":17.937,"primitives":81208,"slowest_ms":18.4,"static_bytes":182166729}
+PROFILE transition kest 1044 ms
+PROFILE kest0 {"calls":291,"combat_frames":0,"fps":60.0,"frames":27,"gpu_bytes":393363456.0,"median_ms":16.705,"nodes":5374.0,"p95_ms":18.441,"primitives":220444,"slowest_ms":19.096,"static_bytes":182898057}
+PROFILE kest1 {"calls":84,"combat_frames":0,"fps":64.1,"frames":29,"gpu_bytes":393363456.0,"median_ms":16.46,"nodes":5374.0,"p95_ms":17.6,"primitives":134651,"slowest_ms":18.582,"static_bytes":182933097}
+PROFILE transition fenn 1179 ms
+PROFILE fenn0 {"calls":331,"combat_frames":0,"fps":48.3,"frames":27,"gpu_bytes":398852096.0,"median_ms":16.706,"nodes":5412.0,"p95_ms":18.206,"primitives":346890,"slowest_ms":122.33,"static_bytes":185122772}
+PROFILE fenn1 {"calls":114,"combat_frames":0,"fps":35.2,"frames":19,"gpu_bytes":398852096.0,"median_ms":12.243,"nodes":5412.0,"p95_ms":93.465,"primitives":243435,"slowest_ms":93.465,"static_bytes":185123708}
+PROFILE transition vara 2506 ms
+PROFILE vara0 {"calls":296,"combat_frames":0,"fps":42.9,"frames":20,"gpu_bytes":397361152.0,"median_ms":13.044,"nodes":5442.0,"p95_ms":64.779,"primitives":277128,"slowest_ms":64.779,"static_bytes":185472030}
+PROFILE vara1 {"calls":46,"combat_frames":0,"fps":42.3,"frames":20,"gpu_bytes":397361152.0,"median_ms":13.073,"nodes":5442.0,"p95_ms":67.35,"primitives":90771,"slowest_ms":67.35,"static_bytes":185472222}
+PROFILE transition oren 2811 ms
+PROFILE oren0 {"calls":326,"combat_frames":0,"fps":46.9,"frames":23,"gpu_bytes":399753216.0,"median_ms":14.699,"nodes":5506.0,"p95_ms":51.694,"primitives":402835,"slowest_ms":56.383,"static_bytes":186158078}
+PROFILE oren1 {"calls":115,"combat_frames":0,"fps":39.7,"frames":20,"gpu_bytes":399753216.0,"median_ms":12.058,"nodes":5506.0,"p95_ms":96.18,"primitives":297624,"slowest_ms":96.18,"static_bytes":186185150}
+PROFILE transition sol 2331 ms
+PROFILE sol0 {"calls":314,"combat_frames":0,"fps":42.7,"frames":20,"gpu_bytes":397443072.0,"median_ms":14.636,"nodes":5650.0,"p95_ms":77.01,"primitives":193369,"slowest_ms":77.01,"static_bytes":187745986}
+PROFILE sol1 {"calls":120,"combat_frames":0,"fps":44.0,"frames":22,"gpu_bytes":397443072.0,"median_ms":12.851,"nodes":5650.0,"p95_ms":59.886,"primitives":147080,"slowest_ms":86.351,"static_bytes":187803650}
+PROFILE finished

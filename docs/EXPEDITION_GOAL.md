@@ -358,7 +358,7 @@ Develop substantial, explorable regions containing:
 - [x] Environmental puzzles
 - [x] [Rare encounters](proofs/expedition-homeland-hunts/README.md) · nine opt-in quarry trails
 - [x] Regional bosses
-- [ ] Interesting landmarks
+- [ ] Interesting landmarks · [Ice reader and bell founder](proofs/expedition-frost-Gex7W2kC/README.md) reviewed alongside all nine homeland caches in Mac and Chrome. Complete approach routes remain open.
 
 Use handcrafted world composition combined with controlled procedural
 variation.

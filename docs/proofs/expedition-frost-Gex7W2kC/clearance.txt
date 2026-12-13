@@ -1,0 +1,73 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+alden ground contacts checked: 513 (737270 bytes)
+alden exposed 32110 of 56672
+alden passage clear (2240 triangles)
+alden Crosscuts 1252 triangles
+alden croft clear (2438 triangles)
+alden yield clear (1008 triangles)
+alden hollow clear (2738 triangles)
+alden Tracks 1904 triangles
+rook ground contacts checked: 664 (737270 bytes)
+rook exposed 32147 of 56672
+rook passage clear (2010 triangles)
+rook Crosscuts 470 triangles
+rook croft clear (3046 triangles)
+rook yield clear (1008 triangles)
+rook hollow clear (2970 triangles)
+rook Tracks 2492 triangles
+mira ground contacts checked: 920 (737270 bytes)
+mira passage clear (7240 triangles)
+mira Crosscuts 604 triangles
+mira croft clear (1980 triangles)
+mira yield clear (1080 triangles)
+mira hollow clear (5080 triangles)
+mira Tracks 3688 triangles
+brin ground contacts checked: 680 (737270 bytes)
+brin passage clear (3640 triangles)
+brin Crosscuts 1090 triangles
+brin croft clear (928 triangles)
+brin yield clear (1792 triangles)
+brin hollow clear (2114 triangles)
+brin Tracks 2430 triangles
+kest ground contacts checked: 889 (737270 bytes)
+kest passage clear (2336 triangles)
+kest Crosscuts 456 triangles
+kest croft clear (2064 triangles)
+kest yield clear (216 triangles)
+kest hollow clear (5371 triangles)
+kest Tracks 2978 triangles
+fenn ground contacts checked: 985 (737270 bytes)
+fenn passage clear (3612 triangles)
+fenn Crosscuts 1468 triangles
+fenn croft clear (2670 triangles)
+fenn yield clear (756 triangles)
+fenn hollow clear (5317 triangles)
+fenn Tracks 4332 triangles
+vara ground contacts checked: 687 (737270 bytes)
+vara passage clear (1696 triangles)
+vara Crosscuts 1256 triangles
+vara croft clear (1584 triangles)
+vara yield clear (1080 triangles)
+vara hollow clear (4536 triangles)
+vara Tracks 2750 triangles
+oren ground contacts checked: 664 (737270 bytes)
+oren exposed 32305 of 56672
+oren passage clear (6144 triangles)
+oren Crosscuts 592 triangles
+oren croft clear (1680 triangles)
+oren yield clear (1296 triangles)
+oren hollow clear (4792 triangles)
+oren Tracks 3920 triangles
+sol ground contacts checked: 677 (737270 bytes)
+sol exposed 32434 of 56672
+sol passage clear (3154 triangles)
+sol Crosscuts 1818 triangles
+sol croft clear (1958 triangles)
+sol yield clear (216 triangles)
+sol hollow clear (2505 triangles)
+sol Tracks 3148 triangles
+Checked 27 gatherable and cache contacts
+Checked 26 physical wayside clues
+Inspected 36648 paving faces and 22 bridge openings
+Inspected 291741 floor and slope positions in 9 homelands

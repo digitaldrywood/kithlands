@@ -92,7 +92,8 @@ func _tour() -> void:
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var banks := OS.get_environment("FIELD_BANKS") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
-	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
+	var caches := OS.get_environment("FIELD_HOLLOW") == "all"
+	var hollow := caches or OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
@@ -105,7 +106,8 @@ func _tour() -> void:
 		exposures = "exposures=1" in flags
 		banks = "banks=1" in flags
 		garden = "garden=1" in flags
-		hollow = "hollow=1" in flags
+		caches = "hollow=all" in flags
+		hollow = caches or "hollow=1" in flags
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		laps = 8 if "travel=1" in flags else 0
@@ -113,7 +115,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
-	benchmark = benchmark or banks
+	benchmark = benchmark or banks or caches
 	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -148,6 +150,10 @@ func _tour() -> void:
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
 	if banks:
 		route = ["alden", "rook", "oren", "sol"]
+	if caches:
+		route.clear()
+		for zone in game.world.origins:
+			route.append(zone.id)
 	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
@@ -173,7 +179,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if banks:
+		if caches:
+			await _cache_study(snapshot, place)
+		elif banks:
 			await _bank_study(place, landmark)
 		elif benchmark:
 			var visitor: Node3D
@@ -544,9 +552,33 @@ func _guardian_pack(land: String) -> bool:
 	return FileAccess.get_sha256(path) == archive.hash and ProjectSettings.load_resource_pack(path, false)
 
 
+# Review every cache from the standard play camera and then frame the
+# adjoining landmark. Leave the two resource nodes at their world positions.
+func _cache_study(snapshot: Dictionary, place: String) -> void:
+	_at_cache(snapshot, true)
+	if _failed:
+		return
+	await get_tree().create_timer(1.2).timeout
+	game.set_process(false)
+	await _window(place + "0", 430)
+	var lead: Node3D = game.actors[snapshot.party[int(snapshot.leader)].id]
+	lead.hide()
+	game.hud.hide()
+	game.sky.hide()
+	var landmark := game.region._landscape_root.get_node("Hollow") as MeshInstance3D
+	var target := landmark.global_position + Vector3.UP * 1.55
+	game.camera.position = target + Vector3(-2.1, 2.1, 8.8)
+	game.camera.look_at(target)
+	await _window(place + "1", 430)
+	lead.show()
+	game.hud.show()
+	game.sky.show()
+	game.set_process(true)
+
+
 # In the disconnected rehearsal, arrange the local specimens on either
 # side of their real cache. Use the existing materials and terrain.
-func _at_cache(snapshot: Dictionary) -> Vector3:
+func _at_cache(snapshot: Dictionary, in_place := false) -> Vector3:
 	var land: Dictionary = game.region.prologues[snapshot.story.id]
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	var chest: MeshInstance3D
@@ -565,12 +597,14 @@ func _at_cache(snapshot: Dictionary) -> Vector3:
 		return Vector3.ZERO
 	lead.x = chest.position.x - .9
 	lead.z = chest.position.z + 1.38
-	game.lens = .4
-	game.tilt = .28
-	game.orbit = .33
+	game.lens = 1. if in_place else .4
+	game.tilt = 0. if in_place else .28
+	game.orbit = 0. if in_place else .33
 	game.receive(snapshot)
 	game.center = chest.position + Vector3.BACK * .34
 	game.actors[lead.id].rotation.y = 2.48
+	if in_place:
+		return chest.position
 	for i in 2:
 		var prop := specimens[i]
 		prop.position = chest.position + Vector3(-1.54 if i == 0 else 1.48, 0., .21)

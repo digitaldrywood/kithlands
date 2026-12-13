@@ -508,6 +508,69 @@ func _chasm():
 					.009,
 					6
 				)
+	var after_ice := rng.state
+	_frozen_register()
+	rng.state = after_ice
+
+
+func _frozen_register() -> void:
+	# An ice reader's instrument, with the lower rim split by the thaw.
+	# Stretch in model space to compensate for the low glacier's Y scale.
+	var hub := Vector3(-.32, 2.29, 1.46)
+	var rim := Vector3(1., 1.32, 1.)
+	var bronze := ["77412a", "366060", "986341", "528682"]
+	beam(hub - Z * 1.15, hub + Z * .04, 1.12, "2c414f", 1.14, 32)
+	for j in 48:
+		var a := TAU * j / 48.
+		var u := X.rotated(Z, a) * rim
+		var v := X.rotated(Z, a + TAU / 48.) * rim
+		var p := hub + Z * .08
+		quad(p, p + v * 1.13, p + u * 1.13, p, "123045" if j % 4 else "284759")
+		if j < 32 or j > 34:
+			var edge := 1.29 + .025 * cos(a * 9.)
+			var lip := p + Z * .115
+			quad(lip + u * 1.08, lip + v * 1.08, lip + v * edge, lip + u * edge, bronze[(j / 3) % 4])
+			quad(lip + u * edge, lip + v * edge, p + v * 1.18 - Z * .58, p + u * 1.18 - Z * .58, "4b3d35")
+			quad(lip + u * 1.08, p + u, p + v, lip + v * 1.08, BRONZE)
+			beam(lip + u * 1.18, lip + v * 1.18, .031, "ebba70", .031, 4)
+		var major := j % 4 == 0
+		var start := p + Z * .024
+		beam(start + u * 1.04, start + u * (.75 if major else .945),
+			.053 if major else .018, "f5d193" if major else "6db8c1", .014, 4)
+		beam(start + u * .58, start + v * .58, .014, "7ebfcb", .014, 3)
+	for hand: Vector3 in [Vector3(-.77, .66, .16), Vector3(.35, 1.22, .22)]:
+		beam(hub + Z * hand.z - hand * .19, hub + hand, .081, "f8ce79", .018, 6)
+	beam(hub + Z * .09, hub + Z * .33, .17, BRONZE, .12, 10)
+	beam(hub + Z * .33, hub + Z * .38, .09, "90f6ed", .075, 8)
+	# Rows of suspended name tablets. Melt has freed several from their pins.
+	for side: float in [-1., 1.]:
+		var rail := hub + X * side * 2.17 + Y * .48
+		beam(rail - X * .81, rail + X * .81, .078, "483836")
+		for end: float in [-.72, .72]:
+			var pin := rail + X * end
+			beam(pin - Z * 1.33, pin + Z * .1, .115, "32545a", .09, 6)
+			beam(pin + Z * .1, pin + Z * .14, .089, BRONZE, .053, 6)
+			beam(pin - Z * .06, pin - Z * 1.24 - Y * .54, .055, "32545a", .08, 4)
+		for j in 5:
+			var top := rail + X * (j - 2) * .314
+			var h := rng.randf_range(.49, 1.4)
+			var tag := top - Y * h
+			beam(top, tag, .024, BRONZE, .02, 4)
+			if (j == 1 and side < 0) or (j == 3 and side > 0):
+				continue
+			slab(tag - Y * .34, Vector3(.241, .74, .11), "305969")
+			slab(tag - Y * .34 + Z * .057, Vector3(.188, .64, .029), "86d6e5")
+			beam(tag + Z * .08, tag + Z * .11, .083, "be7134", .064, 6)
+			for k in 4:
+				beam(tag + Vector3(-.06, -.19 - k * .09, .079),
+					tag + Vector3(.045, -.16 - k * .095, .079), .015, "335867", .009, 3)
+		for j in 6:
+			var foot := Vector3(side * (j * .62 + .53), -.81, rng.randf_range(.74, 1.31))
+			var h := rng.randf_range(.95, 1.31)
+			crag(foot, Vector3(.76, h, .64), ["82accd", "aacade", "bed9ee"], 6, .31)
+			if j % 2 == 0:
+				var splinter := foot + Z * .24 + Y * .65
+				beam(splinter, splinter + Vector3(side * .39, .93, .16), .22, "699cca", .019, 5)
 
 
 func _cathedral():
@@ -534,17 +597,85 @@ func _cathedral():
 
 
 func _tideway():
-	var stone := ["8a6750", "b9906b", "d7b98e", "9c705a"]
+	# The low tide road fell away east of the bell founder's span.
+	var stone := ["ad8361", "c09b75", "d7b98e", "bd926a"]
+	var tide := ["525f56", "627260", "756956", "6e6957", "77806a", "9e8c69"]
 	for i: int in [-1, 0, 1]:
 		var p := X * i * 3.38
-		for j in range(9):
-			slab(p + Y * (j * .49 - 1.91), Vector3(1.11, .47, 1.22), stone[j % 4], .016 * sin(j))
+		for j in 9:
+			var color: String = tide[j] if j < tide.size() else stone[(j + i) % 4]
+			var width := 1.23 if j < 5 else 1.08
+			slab(p + Y * (j * .49 - 1.91), Vector3(width, .48, width + .12), color, .025 * sin(j))
 		slab(p + Y * 2.29, Vector3(1.43, .28, 1.48), stone[2])
 		if i != 1:
-			arch(p + Y * 2.41 + X * 1.69, 1.12, .57, 1.15, stone, 15, PI if i == -1 else 1.19)
+			arch(p + Y * 2.41 + X * 1.69, 1.12, .57, 1.15, stone, 15, PI if i == -1 else .84)
 	for i in range(-4, 2):
-		slab(X * i * .88 + Y * 4.17, Vector3(.858, .32, 1.45), stone[1])
-		slab(X * i * .88 + Y * 4.41 + Z * .61, Vector3(.85, .25, .27), stone[2])
+		# The last coping stone has already slipped into the breach.
+		var broken := i == 1
+		var p := Vector3(.61, -.18, .89) if broken else X * i * .88 + Y * 4.17
+		slab(p, Vector3(.858, .32, 1.45), stone[1], .29 if broken else 0., -.31 if broken else 0.)
+		slab(p + Y * .24 + Z * .61, Vector3(.85, .25, .27), stone[2], 0., -.31 if broken else 0.)
 	for i in range(15):
 		var p := Vector3(rng.randf_range(-4., 4.), -.68, rng.randf_range(.47, 1.64))
-		crag(p, Vector3(.46, rng.randf_range(.58, 1.38), .39), stone, 5)
+		crag(p, Vector3(.46, rng.randf_range(.58, 1.38), .39), tide, 5)
+
+	# Keep the seeded verge beyond the ruin identical when adding details.
+	var after_rubble := rng.state
+	for i in range(-1, 2):
+		var pier := X * 3.38 * i
+		slab(pier + .74 * Y, Vector3(1.24, .14, 1.38), "d6c4a4")
+		slab(pier + 2.1 * Y, Vector3(1.25, .13, 1.34), "876c56")
+		# Tide marks inlaid on the face of each pier.
+		var gauge := pier + Vector3(.29, 1.4, .616)
+		slab(gauge, Vector3(.2, 1.23, .072), "39645f")
+		for j in 7:
+			slab(gauge + Y * ((j - 3) * .165) + Z * .042, Vector3(.17 if j % 2 else .1, .045, .033), "e3b66f")
+		if i < 1:
+			# Recessed spandrels carry the surviving deck down to the arch.
+			for j in 4:
+				var extent: float = [.56, .69, .94, 1.23][j]
+				var offset := (extent - .8) * (-.5 if i == 0 else .5)
+				slab(pier + Y * (2.63 + j * .4) + X * offset, Vector3(extent + .8, .39, .92), stone[j])
+	# A matching pair of broken springers survives on either side of the gap.
+	for j in 3:
+		var a := .22 * j + .11
+		var wedge := Vector3(1.69 - 1.41 * cos(a), 2.41 + 1.41 * sin(a), 0.)
+		slab(wedge, Vector3(.57, .295, 1.13), stone[j], 0., -a)
+	# Copper stays fix the yoke into the masonry at both ends.
+	for side: float in [-1., 1.]:
+		var pin := Vector3(-1.69 + side * 1.21, 2.31, .72)
+		slab(pin, Vector3(.23, .39, .11), "37655e")
+		beam(pin, pin + Z * .13, .09, BRONZE, .066, 6)
+		beam(pin + Z * .04, pin - X * side * .4 - Z * .29, .064, "6a482c")
+	_founder_bell(Vector3(-1.69, 2.32, .29))
+	rng.state = after_rubble
+
+
+func _founder_bell(yoke: Vector3) -> void:
+	slab(yoke, Vector3(2.83, .26, .34), TIMBER[0])
+	for s: float in [-1., 1.]:
+		slab(yoke + X * .84 * s, Vector3(.16, .32, .39), IRON)
+		beam(yoke + X * .16 * s, yoke + X * .16 * s - Y * .39, .076, BRONZE, .076, 6)
+	# Turn a hollow bronze casting. Green patina collects under the raised bands.
+	var crown := yoke - Y * .34
+	var profile := [
+		Vector2(.09, .03), Vector2(.39, -.025), Vector2(.46, -.14),
+		Vector2(.47, -.22), Vector2(.45, -.25), Vector2(.51, -.68),
+		Vector2(.59, -.86), Vector2(.62, -.91), Vector2(.72, -.99),
+		Vector2(.73, -1.08), Vector2(.63, -1.08), Vector2(.38, -.32), Vector2(.09, -.18)
+	]
+	var finish_colors := [
+		"b18c55", "94724b", "e9b05b", "68472e", "407672", "658976",
+		"e4a95a", "885e3d", "da9d4f", "7a5437", "3c352f", "483631"
+	]
+	for i in 16:
+		var u := X.rotated(Y, TAU * i / 16.)
+		var v := X.rotated(Y, TAU * (i + 1) / 16.)
+		for j in finish_colors.size():
+			var a: Vector2 = profile[j]
+			var b: Vector2 = profile[j + 1]
+			var top := crown + Y * a.y
+			var base := crown + Y * b.y
+			quad(top + u * a.x, top + v * a.x, base + v * b.x, base + u * b.x, finish_colors[j])
+	beam(crown + Y * .06, crown - Y * 1.26, .094, IRON)
+	beam(crown - Y * 1.14, crown - Y * 1.36, .15, BRONZE, .11)

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Ice reader and bell founder
+
+[Compare two revised landmarks and all nine cache approaches](proofs/expedition-frost-Gex7W2kC/README.md). Vara’s cliffs now display a broken dial and suspended name tablets. Sol’s surviving arch carries a cast bell above the tideline. The Mac and Chrome review mode now visits every cache without relocating resource nodes. See the proof for the intermittent shutdown warning and reversal timing.
+
 ## December 13 · Companions in a mixed fight
 
 [Watch Rook change targets](proofs/expedition-priority-SuZJvi36/README.md). With Avoid aggro enabled, Rook can help on the Ink moth until Alden secures Scrip. Basic attacks now consider actual reach and threat during target selection. Focus orders, skill priorities and paid casts retain their own targeting. Checked in desktop Chrome and portrait touch emulation.
