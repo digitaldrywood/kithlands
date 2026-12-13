@@ -72,13 +72,21 @@ and protect it from sale and salvage.
 
 ## After a fight
 
-Tap a fallen enemy with rising gold sparks or press Y. If you leave
-the area or the enemy respawns, look for a pouch. The leader walks over
-if needed. Press Y again or tap Next to cycle through the enemies
-within reach. Inspecting them leaves the items in place.
-Pick rows separately or choose Loot all. Escape closes the
-panel. Walking away leaves unclaimed items in place. B opens the
-Satchel where you can change Auto-loot for this adventure.
+**Manual pickup is the default.** You earn XP immediately. Gold and items
+stay with the fallen enemy. Look for rising gold sparks or the Loot button
+above the action bar. Tap the body or button, or press **Y** to approach
+and inspect the nearest drop. With several bodies in reach, press **Y**
+again or tap **Next** to switch between them.
+
+Select a row to take just the gold or one item. Tap **i** to compare gear
+before taking it, or **Loot all** to empty the selected body. Close the
+window with **Escape** or walk away to leave the rest. Look for a pouch
+if the enemy has respawned or you return after reloading.
+
+**Auto-loot** in the loot window collects all drops within reach immediately
+and picks up future drops as you approach. Open the Satchel with **B** to
+switch it off again. The setting is saved with your adventure.
+
 [See glowing enemies and leftover pouches](proofs/expedition-fallen-SX2uFAaF/README.md).
 [See manual pickup and the saved toggle](proofs/expedition-loot-vDg2eOYN/README.md).
 
