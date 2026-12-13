@@ -1,6 +1,7 @@
 extends MeshInstance3D
 
 const SURFACE := preload("res://rupture.gdshader")
+static var sheet: PlaneMesh
 
 
 func release(hit: Dictionary, ground, reduced: bool) -> void:
@@ -8,9 +9,11 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	scale = Vector3(hit.radius, 1, hit.radius)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 3.
-	var sheet := PlaneMesh.new()
-	sheet.subdivide_width = 159
-	sheet.subdivide_depth = 9
+	if not sheet:
+		sheet = PlaneMesh.new()
+		sheet.subdivide_width = 159
+		# Four rows for the ground wave, ten for the breaking crest.
+		sheet.subdivide_depth = 13
 	mesh = sheet
 	var paint := ShaderMaterial.new()
 	paint.shader = SURFACE

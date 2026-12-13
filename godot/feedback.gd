@@ -437,6 +437,7 @@ func warm_combat(sky: Environment) -> void:
 		preload("res://field_weave.gd").shared_shader(),
 		_trail_program,
 		preload("res://danger.gdshader"),
+		preload("res://rupture.gdshader"),
 		preload("res://support_bloom.gdshader"),
 		preload("res://cast_impact.gdshader"),
 		preload("res://selection.gdshader"),

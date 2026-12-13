@@ -91,7 +91,15 @@ func run(parent: Node, file: String) -> void:
 				await pause(.25)
 				await shot("home-" + id)
 			creator.back_to_classes.pressed.emit()
-		game.founding._choose(4)
+		var hunt := OS.get_environment("FIELD_RUPTURE")
+		var index := 4
+		if hunt:
+			index = game.founding.roster.find_custom(func(hero): return hero.id == hunt)
+			if index < 0 or hunt not in ["rook", "fenn"]:
+				push_error("FIELD_RUPTURE expects rook or fenn")
+				await game.shutdown(1)
+				return
+		game.founding._choose(index)
 		game.founding._specialize(0)
 		game.founding.nickname.text = "Robin"
 		await pause(1)
@@ -109,6 +117,9 @@ func run(parent: Node, file: String) -> void:
 		await pause(1)
 		assert(game.state.party.size() == 1 and game.state.party[0].name == "Robin")
 		await shot("homeland")
+		if hunt:
+			await _first_cast(hunt)
+			return
 		game.order("story:leave")
 		if not await _await_snapshot(func(): return not game.state.story.id, "camp"):
 			return
@@ -202,6 +213,45 @@ func _tour() -> void:
 	await key(KEY_ESCAPE)
 	await pause(0.4)
 	await shot("village")
+	await finish()
+
+
+# Watch a real cast from a new founder. Only use ordinary movement and
+# engagement commands. Measure the release from the first visible wave.
+func _first_cast(id: String) -> void:
+	var foe := "origin_" + id + "_1"
+	var find_foe := func():
+		for enemy in game.state.enemies:
+			if enemy.id == foe:
+				return enemy
+		return {}
+	if not await _await_snapshot(func(): return not find_foe.call().is_empty(), "opponent"):
+		return
+	var target: Dictionary = find_foe.call()
+	var at := Vector2(target.x, target.z)
+	game.navigate(at)
+	var ready := func():
+		var hero: Dictionary = game.state.party[0]
+		return Vector2(hero.x, hero.z).distance_to(at) < 19.
+	if not await _await_snapshot(ready, "approach"):
+		return
+	game.order("engage:" + foe)
+	if not await _await_snapshot(func(): return find_foe.call().get("radius", 0.) > 0., "warning"):
+		return
+	await shot("warning")
+	var released := func():
+		for effect in game.powers.get_children():
+			if effect.get_script() == preload("res://rupture.gd"):
+				return true
+		return false
+	if not await _await_snapshot(released, "impact"):
+		return
+	await pause(.105)
+	await shot("impact")
+	await pause(.15)
+	await shot("crest")
+	await pause(.60)
+	await shot("recovery")
 	await finish()
 
 

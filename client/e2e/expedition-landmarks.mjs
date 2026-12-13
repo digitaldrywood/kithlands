@@ -163,7 +163,9 @@ for (const [id, role] of battle
       await impact;
       await page.waitForTimeout(105);
       await page.screenshot({ path: join(dir, "impact.png") });
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: join(dir, "crest.png") });
+      await page.waitForTimeout(650);
       await page.screenshot({ path: join(dir, "recovery.png") });
       assert.deepEqual(issues, []);
       continue;
