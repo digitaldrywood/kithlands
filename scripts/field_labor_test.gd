@@ -4,10 +4,17 @@ extends SceneTree
 
 const ACTOR := preload("res://field_actor.gd")
 const RACES := ["alden", "brin", "kest", "rook", "fenn", "mira", "oren", "sol", "vara"]
+const LABOR := preload("res://field_labor.gd")
 const WORK := [
 	"forge",
 	"mine",
 	"plant",
+	"water",
+	"pumpkin",
+	"sunroot",
+	"flax",
+	"sage",
+	"blossom",
 	"fish",
 	"cook",
 	"alchemy",
@@ -126,7 +133,7 @@ func _review(index: int) -> void:
 		for actor in all:
 			var job = actor.bones.job
 			movements.get_or_add(kind, {}).get_or_add(job.career, [])
-			job.begin(kind, actor.to_global(Vector3(0, 0, 3)), 1.5, true)
+			job.begin(kind, actor.to_global(Vector3(0, 0, 1.2 if kind == "water" else 3.)), 1.5, true)
 			_check(not job.advance(.12, false, true, false), actor, kind, "covered action")
 		for i in 22:
 			for actor in all:
@@ -157,7 +164,7 @@ func _review(index: int) -> void:
 						kind,
 						"released the shaft at frame " + str(i)
 					)
-			if i == 17 and kind in ["herbs", "apple", "apiary", "redcap"]:
+			if i == 17 and kind in LABOR.HARVEST:
 				for actor in all:
 					var work = actor.bones.job
 					var held: Vector3 = actor.rig.to_local(work._sprig.global_position)
@@ -172,6 +179,16 @@ func _review(index: int) -> void:
 					)
 		for actor in all:
 			var job = actor.bones.job
+			if kind == "water":
+				job.begin(kind, job.focus, .96, false)
+				job.advance(.55, false, false, false)
+				actor.bones.animate(.05, 0., 0., true, actor.attire.casting, false)
+				await process_frame
+				_check(job._pour.visible, actor, kind, "second pour")
+				job.advance(.016, false, false, true)
+				actor.bones.animate(.016, 0., 0., true, actor.attire.casting, false)
+				await process_frame
+				_check(not job._pour.visible, actor, kind, "still pouring")
 			job.advance(.32, false, false, true)
 			_check(
 				not job._stand.visible and not job._tool.visible and job.weight == 0.,
@@ -187,7 +204,7 @@ func _contact(actor: Node3D, kind: String) -> void:
 	var tool: MeshInstance3D = job._tool
 	var kit: MeshInstance3D = job._stand
 	var grip := tool.position
-	if kind in ["herbs", "apple", "apiary", "redcap"]:
+	if kind in LABOR.HARVEST:
 		var hand: Node3D = job._ik.left
 		var reach := rig.to_local(hand.to_global(job._ik.LEFT))
 		if kind == "apiary":
@@ -199,6 +216,19 @@ func _contact(actor: Node3D, kind: String) -> void:
 		)
 		return
 	_check(tool.visible and grip.is_equal_approx(job._ik.RIGHT), actor, kind, "right grip")
+	if kind == "water":
+		var support: Vector3 = job._ik.left.to_global(job._ik.LEFT)
+		var gap := support.distance_to(tool.to_global(job.WATER.GRIP))
+		_check(gap < .005, actor, kind, "bail gap " + str(gap))
+		var stream = job._pour
+		_check(stream.visible and stream.multimesh.visible_instance_count > 0, actor, kind, "dry")
+		for i in stream.emitted:
+			var start: Vector3 = stream.origins[i]
+			var height: float = start.y - job.focus.y - .02
+			var end: Vector3 = start + stream.speeds[i] * sqrt(maxf(0., height / 4.905))
+			end.y -= height + .02
+			_check(height > 0. and end.distance_to(job.focus) < .45, actor, kind, "missed bed")
+		return
 	if kind == "fish":
 		var tip := tool.to_global(Vector3(0, -.27, 1.53))
 		var line: MeshInstance3D = job._line

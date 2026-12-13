@@ -4,7 +4,9 @@ extends RefCounted
 const WOOD := Color("815135")
 const STEEL := Color("81919a")
 const BRASS := Color("cc9550")
-const HARVEST := ["herbs", "apple", "redcap", "apiary"]
+const WATER := preload("res://field_watering.gd")
+const HARVEST := ["herbs", "apple", "redcap", "apiary", "pumpkin", "sunroot", "flax", "sage", "blossom"]
+var _pour: WATER
 const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
 var career := ""
@@ -71,6 +73,11 @@ func handcraft(kind: String, target: Vector3, trade: String, deferred: bool) -> 
 
 func begin(kind: String, target: Vector3, seconds := 0., deferred := false) -> void:
 	_mode = kind
+	if kind == "water" and not _pour:
+		_pour = WATER.new()
+		_tool.add_child(_pour)
+	if _pour:
+		_pour.reset()
 	_tool.rotation = Vector3.ZERO
 	_surface = 0.
 	_elapsed = 0.
@@ -149,6 +156,24 @@ func line_after_pose(footing: Callable) -> void:
 		return
 	_ik.start()
 	var blend := smoothstep(.28, .93, weight)
+	if _mode == "water":
+		# The right hand carries the rear grip. The left steadies the bail.
+		var hand := Vector3(.092, .98 - .062 * _stroke, .39 + .164 * _stroke)
+		var tilt := Basis(Vector3.RIGHT, .06 + .95 * _stroke)
+		# The far handle limits the reach. Bring the whole vessel closer
+		# when a stance would leave the support hand floating behind it.
+		var shoulder := _ik.rig.to_local(_ik.left.get_parent().global_position)
+		var span := _ik.left.position.length() + _ik.LEFT.length() - .005
+		var offset := tilt * WATER.GRIP
+		var reach := (hand + _carry + offset - shoulder).limit_length(span)
+		_ik.reach(_ik.right, shoulder + reach - offset, blend)
+		_tool.global_basis = _ik.rig.global_basis * tilt.scaled(Vector3.ONE * maxf(.001, blend))
+		_ik.brace(_tool, WATER.GRIP, blend)
+		if _tail > 0.:
+			_pour.pour(_tool, focus + Vector3.UP * .02, _elapsed)
+		else:
+			_pour.reset()
+		return
 	if _mode.begins_with("study_"):
 		_inspect_hands(blend)
 		return
@@ -315,6 +340,10 @@ func _cast(blend: float) -> void:
 	_line.scale = Vector3(1, maxf(.001, strand.length()), 1)
 
 
+func at_ground() -> bool:
+	return _mode in ["plant", "water", "gather"] or _mode in HARVEST
+
+
 func finish(kind: String, target: Vector3, deferred := false) -> void:
 	# Immediate server events (planting and mint) have no channel.
 	if weight < .05 or deferred or kind != _mode:
@@ -344,6 +373,8 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			var size := smoothstep(.438, .533, _elapsed) * smoothstep(.18, .62, weight)
 			_sprig.scale = Vector3.ONE * maxf(.001, size)
 	if weight <= 0.:
+		if _pour and _pour.visible:
+			_pour.reset()
 		return false
 	var t := _elapsed
 	var beat := sin(TAU * t * 1.6)
@@ -360,6 +391,14 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		_inspect_posture(t)
 		return true
 	match _mode:
+		"water":
+			_stroke = smoothstep(.09, .39, t) * (1. - smoothstep(.69, .98, t))
+			spine = Vector3(.14 + .24 * _stroke, -.12 + .18 * _stroke, -.06)
+			hips = Vector3(.025, -.09 * _stroke, -.054)
+			lead = Vector3(-1.06, -.41, .12)
+			free = Vector3(-1.12, -.52, -.16)
+			look = .38
+			opening = .14
 		"mine", "forge", "craft", "plant":
 			# Slow lift, brief acceleration into contact and a smaller rebound.
 			var deep := _mode in ["mine", "plant"]
@@ -648,6 +687,8 @@ func _shaft(a: Vector3, b: Vector3, r: float, end: float, dye: Color) -> void:
 
 
 func _model(mode: String) -> ArrayMesh:
+	if mode == "water":
+		return WATER.can()
 	if (
 		mode not in ["mine", "forge", "craft", "fish", "cook", "alchemy", "plant"]
 		and mode not in SEW
@@ -714,6 +755,23 @@ func _crop(kind: String) -> ArrayMesh:
 			_shaft(Vector3.ZERO, root, .018, .031, Color("e7c594"))
 			_shaft(root, root * 1.35, .081, .065, Color("a64423"))
 			_shaft(root * 1.35, root * 1.74, .065, .014, Color("d0743f"))
+		"pumpkin":
+			for i in 8:
+				var rib := Vector3.UP.rotated(Vector3.BACK, TAU * i / 8.) * .067
+				_shaft(root * .25, root + rib, .029, .047, Color("e67f27"))
+				_shaft(root + rib, root * 2., .047, .026, Color("d96721"))
+			_shaft(root * 1.81, root * 2.54, .018, .008, Color("63723b"))
+		"sunroot":
+			_shaft(root * -.73, root * 1.55, .006, .047, Color("ef9f31"))
+			for i in 4:
+				var leaf := Vector3.UP.rotated(Vector3.BACK, i * 1.57) * .061
+				_shaft(root * 1.52, root * 2.94 + leaf, .027, .001, Color("7f9a42"))
+		"flax", "sage", "blossom":
+			var bloom := Color({"flax": "78acff", "sage": "c897d8", "blossom": "f4d9ab"}[kind])
+			for i in 5:
+				var tip := Vector3.UP.rotated(Vector3.BACK, i * 2.4) * .062 + root * (2.3 + .2 * i)
+				_shaft(-root, tip, .007, .004, Color("628039"))
+				_shaft(tip, tip + root * .42, .026, .012, bloom)
 		"apple":
 			_shaft(root * .24, root, .04, .072, Color("a32623"))
 			_shaft(root, root * 1.95, .072, .038, Color("c13523"))

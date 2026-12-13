@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · A drop at the mill and a garden at camp
+
+[Check the Mill Bat drop](proofs/expedition-canopy-fsQfRq66/loot.webp). Press **Y**, take the coins and close the window. Look for gold sparks until you take the last item. **Auto-loot** is optional.
+
+[Compare the camp garden](proofs/expedition-canopy-fsQfRq66/README.md). Close the Garden after watering. At close zoom, the view rises to show the seedling. Rotate to the side to see both hands on the can.
+
 ## December 13 · Keep the work in view
 
 [Compare the approach, arrival and reaching pose](proofs/expedition-frame-gypWeMLU/README.md). Press **Z** before approaching the Last Bloom. Watch the camera include the planter and return to your chosen zoom after the puzzle. **H** preserves the tight portrait.

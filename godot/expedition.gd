@@ -40,6 +40,7 @@ var tilt := 0.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
 var work_pull := 0.0
+var work_angle := 0.
 var study_site: Dictionary = {}
 var study_pull := 0.
 var study_bias := Vector3.ZERO
@@ -857,7 +858,7 @@ func play_event(hit: Dictionary) -> void:
 		return
 	if hit.kind == "gather":
 		if source and source.visible:
-			source.collect(sites.get(hit.target, {}), bag)
+			source.collect(sites.get(hit.target, {}), bag, hit.get("label", ""))
 		feedback.gather(sites.get(hit.target, {}))
 		return
 	if source and source.visible and not hit.get("passive", false):
@@ -974,11 +975,35 @@ func _process(dt: float) -> void:
 	_follow_party(dt)
 
 
+# Look over a cloak only when it lies between the camera and the work.
+# Measure across and along the sightline in metres. The compass and party
+# remain in their original places even when the leader is the obstruction.
+func _clearance(at: Vector3, toward_eye: Vector3, skip: Node3D = null) -> float:
+	var elevation := 0.
+	var across := toward_eye.cross(Vector3.UP)
+	for member in state.party:
+		var body = actors.get(member.id)
+		if not body or body == skip or not body.visible or body.down:
+			continue
+		var delta: Vector3 = body.position - at
+		var depth := delta.dot(toward_eye)
+		if depth <= 0. or depth > 5.:
+			continue
+		var width: float = .51 * body.rig.scale.x
+		var overlap := 1. - smoothstep(width, width + .42, absf(delta.dot(across)))
+		var height: float = delta.y + 1.99 * body.rig.scale.y
+		var angle := atan2(height, maxf(.01, depth - width * .72))
+		elevation = maxf(elevation, minf(1.21, angle) * overlap * smoothstep(0., .32, depth))
+	return elevation
+
+
 func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
 	var traveling := 0.
 	var attention := 0.
+	var toward_eye := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
+	var clearance := 0.
 	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
@@ -992,6 +1017,11 @@ func _follow_party(dt: float) -> void:
 				traveling = actor.motion * near
 				if near > 0. and (working > 0. or study_site):
 					var job = actor.bones.job
+					if working > 0. and job.at_ground():
+						var hands := actor.position.lerp(job.focus, .44) + Vector3.UP * .69
+						clearance = maxf(
+							_clearance(job.focus, toward_eye), _clearance(hands, toward_eye, actor)
+						) * working
 					var at: Vector3 = job.focus if working > 0. else actor.study_position(study_site)
 					subject = at - actor.position
 					subject.y = 0.
@@ -1037,7 +1067,6 @@ func _follow_party(dt: float) -> void:
 		var ease := 1. - exp(-dt * 6.)
 		study_pull = lerpf(study_pull, attention, ease)
 		study_bias = study_bias.lerp(subject.limit_length(5.) * (.5 * attention), ease)
-	var toward_eye := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
 	var depth := absf(study_bias.dot(toward_eye))
 	if study_pull > .001:
 		# Allow for perspective when either subject is in front. At 37°
@@ -1070,7 +1099,13 @@ func _follow_party(dt: float) -> void:
 	focus = focus.lerp(shared_center, study_pull)
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
-	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), clampf(elevation + tilt, .12, 1.24) - elevation)
+	var pitch := clampf(elevation + tilt, .12, 1.24)
+	if not hud.visible or reduced or fighting:
+		work_angle = 0.
+	else:
+		var speed := 10. if clearance > work_angle else 3.4
+		work_angle = lerpf(work_angle, clearance, 1. - exp(-dt * speed))
+	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), maxf(pitch, work_angle) - elevation)
 	camera.position = focus + arm * view
 	if booted and (tilt < 0. or orbit != 0.):
 		# Keep the view above uphill bends even on a tight orbit.

@@ -80,3 +80,35 @@ func TestFieldStationNames(t *testing.T) {
 		}
 	}
 }
+
+func TestGardenGestures(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("plot").point)
+	f.sow("plot", "apple")
+	check := func(want string) {
+		t.Helper()
+		var found []fieldEvent
+		for _, e := range f.events {
+			if e.Kind == "gather" {
+				found = append(found, e)
+			}
+		}
+		if len(found) != 1 || found[0].Label != want || found[0].Target != "plot" || found[0].Actor != "0" {
+			t.Fatalf("want %s on leader at plot, got %+v", want, found)
+		}
+		f.events = nil
+	}
+	check("sow")
+	f.tend("plot")
+	check("water")
+	f.tend("plot")
+	check("check")
+	f.Elapsed = f.Beds["plot"].Due
+	f.tend("plot")
+	check("harvest:apple")
+	f.sow("plot", "invalid")
+	if len(f.events) != 0 {
+		t.Fatal("rejected seed animated", f.events)
+	}
+}

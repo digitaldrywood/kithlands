@@ -400,10 +400,20 @@ func study_object(site: Dictionary) -> void:
 	bones.job.begin("study_" + site.prop, study_position(site), 1.42)
 
 
-func collect(site: Dictionary, panel: CanvasLayer = null) -> void:
+func collect(site: Dictionary, panel: CanvasLayer = null, action := "") -> void:
 	_work_menu = panel
 	_work_origin = goal
-	bones.job.finish(_work_kind(site), _site_position(site), panel != null and panel.visible)
+	var kind := _work_kind(site)
+	if kind == "plant":
+		if action == "water":
+			kind = "water"
+		elif action == "check":
+			kind = "gather"
+		elif action.begins_with("harvest:"):
+			kind = action.trim_prefix("harvest:")
+			if kind not in ["apple", "pumpkin", "sunroot", "flax", "sage", "blossom"]:
+				kind = "herbs"
+	bones.job.finish(kind, _site_position(site), panel != null and panel.visible)
 
 
 func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:

@@ -189,6 +189,18 @@ Let the party defeat the bat, press **Y**, take only the coins and close
 the window. The gold sparks should remain. Open the drop again to see
 the same item, then choose **Loot all**. The sparks should disappear.
 
+### Grow a Russet apple
+
+At an empty garden bed, use **B → Garden** and plant a Russet apple if you
+have a seed. Close the menu to see the planting stroke. Open **Garden → Crops**
+and choose **Water** to shorten the wait. When the fruit ripens, harvest it
+from the same tab. Press **Z** and rotate to the side to [watch the pour](docs/proofs/expedition-canopy-fsQfRq66/pour.webp).
+
+To see how the game draws it, start in `server/cmd/mill_preview/field_garden.go`.
+Go decides whether the bed needs water and tells Godot which action succeeded.
+In `godot/field_watering.gd`, each drop starts at the moving spout. Try
+changing the spray width and see how the pattern changes at soil level.
+
 ### Organize loot and learn a trade
 
 - Press **B**. Gather seven flax and you'll see one stack of seven.
