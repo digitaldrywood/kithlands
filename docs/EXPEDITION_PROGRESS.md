@@ -6,7 +6,7 @@
 Verified 28 comparison pairs, 880 client tests, the client build, 13 targeted
 Go tests, imported assets, climate, water, vegetation and the Mac signature.
 Manual pickup, portrait Auto-loot and a restart passed on the browser package.
-The benchmark center overlaps a patrol route in Fenn and a flower in Rook.
+After b7e579da the benchmark hero stands clear of the patrol and flower.
 Real arrivals use the refuge.
 
 [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md) · The two effects passed camera sweeps

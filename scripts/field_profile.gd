@@ -146,13 +146,18 @@ func _tour() -> void:
 	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
+		var landmark := Vector3.ZERO
 		for zone in game.world.origins:
 			if zone.id == place:
 				snapshot.story.id = zone.id
 				snapshot.story.name = zone.name
+				# The square's center is a patrol waypoint in Fenn and a
+				# gathering node in Rook. Keep those visible in the study.
+				landmark = Vector3(zone.x, 0., zone.z)
+				var offset := -3. if benchmark and not (hollow or crossing or wildlife) else 0.
 				for member in snapshot.party:
-					member.x = zone.x + 1.2 * int(member.id)
-					member.z = zone.z
+					member.x = zone.x + offset + 1.2 * int(member.id)
+					member.z = zone.z + offset
 		snapshot.events = []
 		snapshot.combat = false
 		game.receive(snapshot)
@@ -187,7 +192,7 @@ func _tour() -> void:
 			if orbit:
 				await _orbit_study(place)
 			if air:
-				await _air_study(place, snapshot if exposures else {})
+				await _air_study(place, landmark, snapshot if exposures else {})
 			if exposures and not air:
 				await _exposure_study(place, snapshot)
 			if visitor or hollow:
@@ -232,7 +237,7 @@ func _exposure_study(place: String, snapshot: Dictionary) -> void:
 
 # Inspect the nearest actual bundle or vent without moving the world.
 # The smoke direction is the mean lean of a sulfur plume, before gusts.
-func _air_study(place: String, report: Dictionary) -> void:
+func _air_study(place: String, landmark: Vector3, report: Dictionary) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var source := Vector3.INF
@@ -241,7 +246,7 @@ func _air_study(place: String, report: Dictionary) -> void:
 		for node in game.region.find_children("*", "MeshInstance3D", true, false):
 			var material = node.material_override
 			if material is ShaderMaterial and material.shader == preload("res://reef_light.gdshader"):
-				if node.global_position.distance_to(game.center) < source.distance_to(game.center):
+				if node.global_position.distance_to(landmark) < source.distance_to(landmark):
 					source = node.global_position
 	else:
 		axis = Vector3(.46, 3.2, 0.)
@@ -251,7 +256,7 @@ func _air_study(place: String, report: Dictionary) -> void:
 				if vents.multimesh.get_instance_custom_data(i).b > .5:
 					continue
 				var pos := vents.to_global(vents.multimesh.get_instance_transform(i).origin)
-				if pos.distance_to(game.center) < source.distance_to(game.center):
+				if pos.distance_to(landmark) < source.distance_to(landmark):
 					source = pos
 		source += axis * .5
 	if not source.is_finite():

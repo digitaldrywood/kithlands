@@ -90,3 +90,20 @@ Live encounters in Ashfall Orchard and Glasshouse Hollow used fresh
 characters. The last reef frame shows the loot prompt after the kill.
 
 ![Cinderling and Tideglass Nymph](battle.webp)
+
+## Follow-up on benchmark positioning
+
+The benchmark now places Alden three meters west and north of each
+square's center. The Tideglass Nymph and the flower stay visible. The
+light and vent cameras still choose their sources relative to the square,
+so the horizon regression covers the same water. Both renderers passed
+the four water checks again. For comparisons with older shots, regenerate
+both sides using the same version of scripts/field_profile.gd.
+
+![New position on Mac and Chrome, HUD on and off](square.webp)
+
+The locally signed Mac application completed the founder tour. The
+Pine Hunter saw a Pinewatch longbow of the Heron in the loot window and
+the same item in the Satchel.
+
+![Mac founder playthrough](founder.webp)
