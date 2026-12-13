@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Recover the compass after defeat
+
+[Seed sweep, matched replays and commands](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up)
+after b5d1f129. Full Go tests passed once but the parallel run lost a
+party. Two of 34 selected seeds reproduced the same defeat. On both,
+the company cleared from the saved checkpoint after changing companion
+orders. Auto from departure avoided every down. The regression now
+covers both outcomes and an unaided clear. No changes to combat rules.
+
 ## December 12 · Give the boots the last space
 
 [Original and revised bags, stacks, vault, tests and Mac tour](proofs/expedition-packing-wNZkHIZi/README.md)

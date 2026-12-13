@@ -67,12 +67,26 @@ func tideParty(t *testing.T) *fieldSession {
 
 func TestReturnVoyage(t *testing.T) {
 	if testing.Short() {
-		t.Skip("three complete voyages")
+		t.Skip("three tiers across three campaign runs")
 	}
+	// Reward affixes change the final fight. Keep an unaided clear and
+	// replay the same difficult roll with early and late companion orders.
+	t.Run("spread", func(t *testing.T) { returnVoyage(t, 7331, false, false) })
+	t.Run("auto", func(t *testing.T) { returnVoyage(t, 30, true, false) })
+	t.Run("recover", func(t *testing.T) { returnVoyage(t, 30, false, true) })
+}
+
+func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 	f := tideParty(t)
+	f.Seed = seed
 	// Thinly equipped at level ten. Isolate the marked hero on the wings
 	// rather than soaking consecutive guardian blasts with the whole party.
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{Formation: "spread"}), low: 100}
+
+	if proactive {
+		c.enableCompanionAuto()
+	}
+	retried := false
 	path := filepath.Join(t.TempDir(), "voyage.json")
 	for tier := range f.rescue.Return.Tiers {
 		if !c.v.Frontier.Done || !c.v.Frontier.NextExpedition || c.v.Frontier.Action != "frontier:reckoning" {
@@ -102,6 +116,10 @@ func TestReturnVoyage(t *testing.T) {
 					resumed = true
 				}
 				c.fight()
+				if recoverPilot && !retried && c.wipes == 1 {
+					c.resumePilot(t, path, tier)
+					retried = true
+				}
 			} else if c.v.Remaining > 0 || c.f.pending != "" || c.f.engaging != "" {
 				c.turn("")
 			} else {
@@ -115,8 +133,50 @@ func TestReturnVoyage(t *testing.T) {
 		if !strings.HasPrefix(item.Name, prize.Name) || item.TemplateID != prize.Base {
 			t.Fatal("wrong return prize", item)
 		}
+		copies := 0
+		for _, g := range c.f.Equipment {
+			if strings.HasPrefix(g.Name, prize.Name) {
+				copies++
+			}
+		}
+		if copies != 1 {
+			c.fail("duplicate return prize")
+		}
 		c.turn("equip:" + item.ID)
 		c.report(c.f.rescue.Return.TierNames[tier])
+	}
+	if retried != recoverPilot || c.wipes > 1 || (!recoverPilot && c.wipes != 0) {
+		c.fail("unexpected voyage recovery count")
+	}
+}
+
+// Resume the failed attempt from the camp save, keeping the loss and
+// the rewards from both previous voyages.
+func (c *campaign) resumePilot(t *testing.T, path string, tier int) {
+	t.Helper()
+	stages := c.f.rescue.Return.Stages
+	pilot := stages[len(stages)-2] // Final fight before returning the compass.
+	step, cp := c.f.frontierStage(), c.f.frontierCheckpoint()
+	if tier != len(c.f.rescue.Return.Tiers)-1 || step.ID != pilot.ID || c.f.Rescue.Active || !c.f.Rescue.Reckoning || c.f.Rescue.Clears != tier {
+		c.fail("unexpected wipe or early voyage credit")
+	}
+	if err := c.f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.f = loaded
+	leader := tank
+	c.v = pulse(loaded, fieldCommand{Leader: &leader})
+	c.enableCompanionAuto()
+	if c.v.Frontier.Action != "frontier:reckoning" {
+		c.fail("missing return voyage at camp")
+	}
+	c.turn(c.v.Frontier.Action)
+	if !c.f.Rescue.Active || c.f.frontierStage().ID != step.ID || c.f.frontierCheckpoint() != cp || !c.f.near(c.f.place(cp)) {
+		c.fail("lost return voyage checkpoint")
 	}
 }
 

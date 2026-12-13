@@ -91,3 +91,45 @@ client build passed. An independent run of all 408 Go preview entries
 in six groups had one failure in TestReturnVoyage at the Nameless Pilot.
 That test starts with a random seed and does not invoke Auto-pack.
 See the campaign follow-up in the production ledger.
+
+## Return voyage follow-up
+
+The full `GOFLAGS=-timeout=30m make test` run passed with a random voyage.
+Another run failed at the last fight in Black Flood. The old test rolled
+new gear every run and required a clear with no party wipe.
+
+[34 selected seeds with the original tactics](voyages.csv) include a
+targeted search for similar equipment rolls. These results cannot
+estimate the population wipe rate. Seeds 30 and 291 both reproduced
+the loss at 1,723.3 seconds on encounter 61. The other 32 cleared.
+The original seed was not logged.
+
+The regression now keeps a spread formation clear on 7331 and two
+runs of 30. A separate overlay repeated the latter pair on 291.
+Both difficult seeds gave the same results with each approach.
+
+| Companion orders | Fights | Time in seconds | Downs | Aftershock hits | Gold |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Auto from departure | 58 | 1,656.0 | 0 | 0 | 1,719 |
+| Auto after defeat | 62 | 1,816.2 | 4 | 10 | 1,719 |
+
+After defeat the test saves at camp, reloads, puts Alden in charge,
+switches both companions to Auto and uses Resume voyage. It checks
+the same station and checkpoint, all three clears and a single copy
+of each named reward. Starting with Auto changes the whole journey,
+including encounter counts and drops. This measures a strategy, without
+isolating an individual skill. No player difficulty or gear stats changed.
+
+Run from server/cmd/mill_preview. To repeat the wider search, use the
+spread subtest with the seed from each CSV row in place of 7331.
+The original search used temporary Go overlays on the previous test
+with only the seed fixed. The six groups used check.py beside the logs.
+
+```sh
+go vet .
+go test . -run '^Test(ReturnVoyage|FieldConfluenceResumeEveryStation)$' -v -count=1 -timeout=5m
+d=$(mktemp -d)
+sed 's/returnVoyage(t, 30,/returnVoyage(t, 291,/g' reckoning_test.go >"$d/alt.go"
+printf '{"Replace":{"%s/reckoning_test.go":"%s/alt.go"}}' "$PWD" "$d" >"$d/alt.json"
+go test . -overlay="$d/alt.json" -run '^TestReturnVoyage$/(recover|auto)$' -count=1 -v
+```

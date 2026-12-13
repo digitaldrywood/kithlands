@@ -122,6 +122,15 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	t.Run("recover", func(t *testing.T) { resumeStations(t, false) })
 }
 
+func (c *campaign) enableCompanionAuto() {
+	for _, slot := range []int{striker, healer} {
+		c.v = pulse(c.f, fieldCommand{Order: &fieldOrder{Mode: "switch", Hero: c.f.Lineup[slot], Switch: "auto"}})
+		if c.v.Party[slot].Tactic.Switch != "auto" {
+			c.fail("companion order rejected")
+		}
+	}
+}
+
 func resumeStations(t *testing.T, proactive bool) {
 	f := fresh(t)
 	f.unlock("rook")
@@ -134,16 +143,9 @@ func resumeStations(t *testing.T, proactive bool) {
 	// shared blasts and keep that order while reloading each station.
 	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
 	c := campaign{t: t, f: f, v: v, low: 100}
-	enableAuto := func() {
-		for _, slot := range []int{striker, healer} {
-			c.v = pulse(c.f, fieldCommand{Order: &fieldOrder{Mode: "switch", Hero: c.f.Lineup[slot], Switch: "auto"}})
-			if c.v.Party[slot].Tactic.Switch != "auto" {
-				c.fail("companion order rejected")
-			}
-		}
-	}
+
 	if proactive {
-		enableAuto()
+		c.enableCompanionAuto()
 	}
 	path := filepath.Join(t.TempDir(), "checkpoints.json")
 	saved := map[string]bool{}
@@ -170,7 +172,7 @@ func resumeStations(t *testing.T, proactive bool) {
 			c.f = loaded
 			leader := tank
 			c.v = pulse(loaded, fieldCommand{Leader: &leader})
-			enableAuto()
+			c.enableCompanionAuto()
 			c.turn("frontier:go")
 			if !c.v.Frontier.Active || c.v.Frontier.Checkpoint != cp || c.f.frontierStage().ID != step.ID || !c.f.near(c.f.place(cp)) {
 				c.fail("wrong station after defeat")
