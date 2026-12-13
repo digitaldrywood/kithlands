@@ -62,6 +62,12 @@ chevron. Press **5** for Daze to interrupt or **2** for Bulwark to protect
 the party. You can also tap the highlighted skill. See [both responses
 and how we tested them](docs/proofs/expedition-grove-x3h9Zmdy/README.md).
 Press **F3** to take over healing, then **F1** to lead again.
+
+Try one fight without interrupting. Watch for green vines, a burning ring
+and ice as Vesper loses health. The red warning gives you time to move.
+The thorns show where the hit landed. [See how the three spells were
+built and tested](docs/proofs/expedition-briar-xMuNZd7w/README.md).
+
 **Boss drill.command** opens a second fight against the Iron Steward.
 
 **Aftershock drill.command** starts with the Nameless Pilot already casting.

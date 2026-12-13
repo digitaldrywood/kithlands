@@ -1,0 +1,82 @@
+// Sap, wildfire and rime run the same length of the orchard's thorn collar.
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float age;
+uniform int season;
+uniform bool reduced;
+uniform vec4 shelf;
+varying float height;
+
+uniform vec4 bounds = vec4(0.);
+varying vec2 floor_pos;
+
+void vertex() {
+	float t = reduced ? .44 : age;
+	float lift = smoothstep(0., .32 + UV2.y * .12, t) * (1. - smoothstep(.52, 1., t));
+	float sprout = smoothstep(0., .24, t);
+	VERTEX.xz *= .85 + .15 * sprout;
+	// Wildfire curls around the collar. Frost draws the taller shoots
+	// inward, turning the rim into a row of long ice splinters.
+	float rise = max(0., VERTEX.y);
+	if (season == 1) {
+		float turn = .26 * rise * lift;
+		VERTEX.xz = mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn))) * VERTEX.xz;
+	} else if (season == 2) {
+		VERTEX.xz *= 1. - .16 * rise;
+		rise *= 1.28;
+	}
+	floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+	float ground = clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w);
+	height = rise;
+	VERTEX.y = ground + .07 + height * lift * (reduced ? .23 : 1.);
+}
+
+void fragment() {
+	float t = reduced ? .44 : age;
+	vec3 wood = vec3(.095,.032,.016);
+	vec3 sap = vec3(.48,.86,.075);
+	vec3 tip = vec3(1.65,1.17,.34);
+	if (season == 1) {
+		wood = vec3(.16,.009,.005);
+		sap = vec3(1.62,.12,.012);
+		tip = vec3(2.1,1.45,.29);
+	} else if (season == 2) {
+		wood = vec3(.023,.085,.22);
+		sap = vec3(.15,.78,1.62);
+		tip = vec3(1.3,1.95,2.);
+	}
+	float fade = 1. - smoothstep(.47, 1., age);
+	vec3 color;
+	float opacity;
+	if (UV2.x > 1.5) {
+		// Two broken tendrils on the ground between the roots.
+		float a = TAU * UV.x;
+		float scroll = sin(7.*a + t*3.);
+		float d = abs(abs(UV.y - .49) - .24 * scroll);
+		if (season == 1) {
+			float curl = .075 * sin(21.*a - 8.*t + sin(7.*a));
+			d = abs(abs(UV.y - .48 + curl) - .13);
+		} else if (season == 2) {
+			float facet = abs(fract(14.*UV.x) - .5);
+			d = abs(abs(UV.y - .5) - .34 + facet * .86);
+		}
+		float width = clamp(fwidth(d), .02, .14);
+		float thread = 1. - smoothstep(.013, .034 + width, d);
+		float scar = .5 + .5 * cos(14.*a);
+		float bed = max(0., 1. - abs(UV.y-.5)*2.);
+		color = mix(wood, sap, thread) + tip * thread * scar * scar;
+		opacity = bed * .38 + thread * .62;
+	} else {
+		float barb = step(.5, UV2.x);
+		float vein = max(0., cos(UV.x * TAU * 3. + UV.y*4. - 4.*t));
+		float edge = 1. - abs(NORMAL.z);
+		float pulse = 1. - smoothstep(.03, .32, abs(height + .16*UV2.y - t*2.));
+		float sapwood = .045 + .21*edge + .2*vein + .3*barb;
+		color = wood + sap * (sapwood + .42*pulse);
+		color += tip * (smoothstep(.54,1.,UV.y) + .2*pulse*vein);
+		opacity = .96;
+	}
+	ALBEDO = color;
+	float room = bounds.z > bounds.x ? float(all(greaterThanEqual(floor_pos, bounds.xy)) && all(lessThanEqual(floor_pos, bounds.zw))) : 1.;
+	ALPHA = room * opacity * fade * (reduced ? .76 : 1.);
+}

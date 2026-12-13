@@ -571,6 +571,14 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Release the expired mark once, even on a clean dodge. A vent or
 		// aftershock can replace it with a new warning on the same tick.
 		release := spec.Release
+		// Resolve the announced cast even if damage crossed a health
+		// threshold mid-windup. Follow-ups keep the encounter default.
+		for _, announced := range spec.Phases {
+			if announced.Name == cast && announced.Release != "" {
+				release = announced.Release
+				break
+			}
+		}
 		if native != nil {
 			release = native.habitat.Motion
 		}

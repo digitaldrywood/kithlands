@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Vesper’s thorn collar
+
+[Three orchard spells](proofs/expedition-briar-xMuNZd7w/README.md) follow the original warning through changes in Vesper’s health. Interrupt with Daze to stop the release or move out and watch it land on empty ground.
+
 ## December 13 · Smaller landscapes
 
 The eleven landscapes take 29.5% fewer bytes combined. Each downloads only when needed. [Browser loading measurements](proofs/expedition-launch-KSgsfR59/README.md) include cold starts, saved reloads and retry checks.

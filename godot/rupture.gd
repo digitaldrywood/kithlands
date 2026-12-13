@@ -1,5 +1,6 @@
 extends MeshInstance3D
 
+const BRIAR := preload("res://briar.gd")
 const SURFACE := preload("res://rupture.gdshader")
 const RECKONING := preload("res://reckoning.gdshader")
 const SIGILS := {"choir": 0, "forge": 1, "keel": 2}
@@ -20,7 +21,13 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
-	if SIGILS.has(hit.label):
+	if BRIAR.TYPES.has(hit.label):
+		mesh = BRIAR.collar()
+		paint.shader = BRIAR.PROGRAM
+		paint.set_shader_parameter("season", BRIAR.TYPES[hit.label])
+		if ground.has_method("cast_bounds"):
+			paint.set_shader_parameter("bounds", ground.cast_bounds(position))
+	elif SIGILS.has(hit.label):
 		paint.shader = RECKONING
 		paint.set_shader_parameter("sigil", SIGILS[hit.label])
 	else:

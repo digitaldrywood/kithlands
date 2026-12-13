@@ -17,6 +17,12 @@ assert(
   "Provide the build's FIELD_PORT",
 );
 const court = process.argv.includes("--court");
+const briar = process.argv.includes("--briar");
+if (briar)
+  assert(
+    court && !process.argv.includes("--rewards"),
+    "Use --briar with --court and without --rewards",
+  );
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
@@ -211,11 +217,15 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
-    if (reckoning) {
-      const boss = f.enemies.find((e) => e.kind === guardianKind);
+    if (reckoning || briar) {
+      const boss = f.enemies.find((e) =>
+        briar ? e.id === "vault_hound" : e.kind === guardianKind,
+      );
+      if (briar) entry.received = Date.now();
       if (boss?.remaining > 0) {
         entry.warning = {
           actor: boss.id,
+          ...(briar && { cast: boss.cast, level: boss.level }),
           followUp: boss.follow_up ?? false,
           x: boss.aoe_x,
           z: boss.aoe_z,
@@ -243,6 +253,7 @@ try {
     if (
       detour ||
       reckoning ||
+      briar ||
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
@@ -255,7 +266,13 @@ try {
       last.active !== entry.active
     ) {
       trace.push(entry);
-      console.log(JSON.stringify(entry));
+      if (
+        !briar ||
+        entry.hits.length ||
+        entry.waves.length ||
+        entry.warning?.cast !== last?.warning?.cast
+      )
+        console.log(JSON.stringify(entry));
     }
   });
   let cursor = 0;
@@ -339,6 +356,29 @@ try {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
     else await page.keyboard.press(key);
   };
+  async function enterCourt() {
+    // Start on the arch landing. All actions go through the live HUD.
+    const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
+    assert.equal(opening.striker, "kest");
+    assert.equal(opening.active, "normal");
+    // The first snapshot precedes on-demand scene loading. Input resumes
+    // when the renderer starts requesting subsequent field frames.
+    const readyBy = Date.now() + 60000;
+    while (recipes.frames < 4 && Date.now() < readyBy)
+      await page.waitForTimeout(50);
+    assert(recipes.frames >= 4, "Court did not resume after scene loading");
+    if (tall) {
+      await shot("landing");
+      await page.touchscreen.tap(675, 159);
+    } else await page.keyboard.press("Tab");
+    await waitFor((f) => f.focus === "vault_hound");
+    await shot("target");
+    if (tall) await page.touchscreen.tap(420, 183);
+    else await page.mouse.click(522, 180, { button: "right" });
+    await waitFor((f) => f.active === "boss");
+    await shot("engaged");
+    return opening;
+  }
   async function openingWarning() {
     // The initial snapshot starts the field download. Wait for the next
     // playable step before taking a screenshot or sending a counter.
@@ -580,27 +620,101 @@ try {
     console.log(
       "PASS · Alden reached Scrip during Stormbreak with Rook leading",
     );
+  } else if (briar) {
+    await enterCourt();
+    // Let Vesper's live casts resolve without driving any damage skills.
+    // Matching on cast name matters when the HP phase changes mid-cast.
+    const { foes, resonance } = JSON.parse(
+      readFileSync(join(root, "shared/field_combat.json"), "utf8"),
+    );
+    const spec = foes.warden_hound;
+    const labels = new Map(
+      spec.phases.map((p) => [p.name, p.release ?? spec.release]),
+    );
+    const seen = new Set();
+    const stop = process.argv.includes("--counter");
+    const deadline = Date.now() + 70000;
+    while (Date.now() < deadline && seen.size < labels.size) {
+      const opening = await waitFor((f) => f.warning || !f.foes[0]?.[1]);
+      const warning = opening.warning;
+      assert(warning, "Vesper fell before all phases were observed");
+      assert(
+        !warning.followUp && warning.level < resonance.level,
+        "The level-seven court does not trigger a resonance",
+      );
+      const label = labels.get(warning.cast);
+      assert(label && warning.radius > 0);
+      if (!seen.has(label)) await shot(label + "-warning");
+      if (stop) {
+        if (!opening.counter) await waitFor((f) => f.counter === "interrupt");
+        await useSkill("5");
+        const broken = await waitFor((f) =>
+          f.hits.some(
+            ([, kind, target]) =>
+              kind === "interrupt" && target === warning.actor,
+          ),
+        );
+        assert(!broken.warning);
+        await shot("briar-broken");
+        await waitFor(
+          (f) => f.received > opening.received + warning.remaining * 1000 + 350,
+        );
+        assert(
+          trace.slice(0, cursor).every((f) => !f.waves.length),
+          "Interrupted warning released a wave",
+        );
+        await shot("briar-suppressed");
+        console.log(
+          "PASS · Interrupted the first briar warning without a release",
+        );
+        break;
+      }
+      // Aid the tank without interrupting the warning.
+      await useSkill("2");
+      const resolved = await waitFor((f) => f.waves.length || !f.warning);
+      assert.equal(resolved.waves.length, 1);
+      const wave = resolved.waves[0];
+      assert.equal(wave.actor, warning.actor);
+      assert.equal(wave.label, label);
+      for (const key of ["x", "z", "radius"])
+        assert.equal(wave[key], warning[key]);
+      assert(!resolved.warning, "Unexpected follow-up warning");
+      assert(
+        resolved.hits.some(
+          ([actor, kind, , loss]) =>
+            actor === warning.actor && kind === "hit" && loss > 0,
+        ),
+        "No impact on the standing party",
+      );
+      if (seen.has(label)) continue;
+      seen.add(label);
+      for (const [name, ms] of [
+        ["start", 65],
+        ["crest", 210],
+        ["fade", 410],
+        ["clear", 850],
+      ]) {
+        await page.waitForTimeout(
+          Math.max(0, ms - (Date.now() - resolved.received)),
+        );
+        await shot(label + "-" + name);
+        console.log(
+          label,
+          name,
+          Date.now() - resolved.received,
+          "ms after event reception",
+        );
+      }
+    }
+    if (!stop) {
+      assert.deepEqual(seen, new Set(labels.values()));
+      console.log(
+        "PASS · Vesper released all three announced marks on the live party",
+      );
+    }
+    assert.deepEqual(errors, []);
   } else if (court) {
-    // Start on the arch landing. All actions go through the live HUD.
-    const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
-    assert.equal(opening.striker, "kest");
-    assert.equal(opening.active, "normal");
-    // The first snapshot precedes on-demand scene loading. Input resumes
-    // when the renderer starts requesting subsequent field frames.
-    const readyBy = Date.now() + 60000;
-    while (recipes.frames < 4 && Date.now() < readyBy)
-      await page.waitForTimeout(50);
-    assert(recipes.frames >= 4, "Court did not resume after scene loading");
-    if (tall) {
-      await shot("landing");
-      await page.touchscreen.tap(675, 159);
-    } else await page.keyboard.press("Tab");
-    await waitFor((f) => f.focus === "vault_hound");
-    await shot("target");
-    if (tall) await page.touchscreen.tap(420, 183);
-    else await page.mouse.click(522, 180, { button: "right" });
-    await waitFor((f) => f.active === "boss");
-    await shot("engaged");
+    const opening = await enterCourt();
     if (process.argv.includes("--counter")) {
       await waitFor((f) => f.counter === "interrupt");
       await page.waitForTimeout(120);

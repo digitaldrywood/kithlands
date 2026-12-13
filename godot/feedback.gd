@@ -349,6 +349,12 @@ func rupture(hit: Dictionary) -> void:
 	var at := Vector2(hit.x, hit.z)
 	# Keep one spatial voice per release so party hits have room in the mix.
 	match hit.label:
+		"briar":
+			play_effect("briar", at, -4., .72)
+		"briar_fire":
+			play_effect("fracture", at, -4., 1.14)
+		"briar_frost":
+			play_effect("rime", at, -5., .85)
 		"choir":
 			# Stretch the five-note figure down an octave.
 			play_effect("rime", at, -6., .5)
@@ -456,6 +462,7 @@ func warm_combat(sky: Environment) -> void:
 		_trail_program,
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
+		preload("res://briar.gdshader"),
 		preload("res://reckoning.gdshader"),
 		preload("res://support_bloom.gdshader"),
 		preload("res://cast_impact.gdshader"),

@@ -693,6 +693,10 @@ func telegraph(info: Dictionary) -> void:
 	warning.scale = Vector3(info.radius, 1, info.radius)
 
 	if ground:
+		if ground.has_method("cast_bounds"):
+			warning.material_override.set_shader_parameter(
+				"bounds", ground.cast_bounds(warning.global_position)
+			)
 		var bank: RefCounted = ground.grade(warning.global_position)
 		warning.material_override.set_shader_parameter(
 			"shelf", bank.parameters() if bank else Vector4.ZERO

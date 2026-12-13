@@ -3,9 +3,12 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 uniform bool follow_up = false;
 uniform float charge = 0.;
 uniform vec4 shelf = vec4(0.);
+uniform vec4 bounds = vec4(0.);
+varying vec2 floor_pos;
+
 void vertex() {
-	vec2 world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
-	VERTEX.y += clamp(dot(world, shelf.xy) + shelf.z, 0., shelf.w);
+	floor_pos = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+	VERTEX.y += clamp(dot(floor_pos, shelf.xy) + shelf.z, 0., shelf.w);
 }
 void fragment() {
 	float d = length(UV * 2.0 - 1.0);
@@ -36,5 +39,6 @@ void fragment() {
 		opacity = max(opacity, border * .97);
 	}
 	ALBEDO = mix(ink, light, max(rim, wave * .9));
-	ALPHA = (1. - smoothstep(.99 - aa, 1., d)) * opacity;
+	float room = bounds.z > bounds.x ? float(all(greaterThanEqual(floor_pos, bounds.xy)) && all(lessThanEqual(floor_pos, bounds.zw))) : 1.;
+	ALPHA = room * (1. - smoothstep(.99 - aa, 1., d)) * opacity;
 }

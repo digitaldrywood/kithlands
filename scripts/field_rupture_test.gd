@@ -22,7 +22,33 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 
+func _check_den() -> void:
+	var floor_grid := preload("res://field_footing.gd").new()
+	var residents := preload("res://region_residents.gd").new()
+	root.add_child(residents)
+	var room := {"id": "hound", "x": 20., "z": 27., "w": 14., "d": 12.}
+	floor_grid.configure({"vault": [room]}, residents)
+	var actor := preload("res://field_actor.gd").new()
+	root.add_child(actor)
+	actor.ground = floor_grid
+	actor.spawn({"id": "study", "kind": "wolf", "x": 20., "z": 27.}, true)
+	actor.telegraph({"aoe_x": 20., "aoe_z": 32., "radius": 4.2})
+	var paint: ShaderMaterial = actor.warning.material_override
+	var bounds := Vector4(13., 21., 27., 33.)
+	check(paint.get_shader_parameter("bounds") == bounds, "Warning over den wall")
+	var effect := Wave.new()
+	root.add_child(effect)
+	effect.release({"x": 20., "z": 32., "radius": 4.2, "label": "briar_fire"}, floor_grid, false)
+	check(effect.material_override.get_shader_parameter("bounds") == bounds, "Fire over den wall")
+	actor.telegraph({"aoe_x": 0., "aoe_z": 0., "radius": 2.})
+	check(paint.get_shader_parameter("bounds") == Vector4.ZERO, "Clipped distant warning")
+	effect.free()
+	actor.free()
+	residents.free()
+
+
 func _run() -> void:
+	_check_den()
 	var ground := Ground.new()
 	var fire := Wave.new()
 	var sea := Wave.new()
@@ -50,15 +76,26 @@ func _run() -> void:
 	ground.bank = Grade.new("kest", Vector2(-400., 0.))
 	if output:
 		_stage(center, ground.bank)
-	var labels := ["choir", "forge", "keel"]
+	var collar: ArrayMesh = preload("res://briar.gd").collar()
+	check(collar.get_faces().size() == (14 * 18 * 6 * 2 + 256) * 3, "Thorn budget")
+	for p in collar.get_faces():
+		var r := Vector2(p.x, p.z).length()
+		if not p.is_finite() or r > 1.001 or r < .4:
+			check(false, "Outside collar footprint " + str(p))
+			break
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost"]
 	for label in labels:
 		for quiet in [false, true]:
 			var release := Wave.new()
 			root.add_child(release)
 			release.release({"x": center.x, "z": center.z, "radius": 3., "label": label}, ground, quiet)
 			var paint: ShaderMaterial = release.material_override
-			check(release.mesh == original, "Extra sheet for " + label)
-			check(paint.get_shader_parameter("sigil") == labels.find(label), "Wrong boss")
+			if label.begins_with("briar"):
+				check(release.mesh == collar, "Extra collar for " + label)
+				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
+			else:
+				check(release.mesh == original, "Extra sheet for " + label)
+				check(paint.get_shader_parameter("sigil") == labels.find(label), "Wrong boss")
 			check(paint.get_shader_parameter("reduced") == quiet, "Motion mismatch")
 			check(paint.get_shader_parameter("shelf") == ground.bank.parameters(), "Slope mismatch")
 			check(paint.render_priority < 0, "Obscured next warning")

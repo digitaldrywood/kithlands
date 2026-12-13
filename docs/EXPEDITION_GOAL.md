@@ -438,7 +438,7 @@ Include:
 - [x] Area-of-effect attacks
 - [x] Telegraphs for dangerous abilities
 - [x] Meaningful movement during combat
-- [ ] Visually satisfying spell effects · [The first reef and orchard releases](proofs/expedition-crest-z4BuikK6/README.md#first-enemy-releases) now break into foam and hot ash against the terrain. [Nine heritage powers](proofs/expedition-handoff-gJd9L4TP/README.md#reading-the-floor-through-two-spells) checked against a warning disc on a slope and two overlapping casts in the Ninth Lock. [Reckoning releases](proofs/expedition-chorus-ixr3OeXN/README.md) checked for all three return bosses on Mac and Chrome, including overlapping warnings and movement out of aftershocks. Other regions and encounter families remain open.
+- [ ] Visually satisfying spell effects · [The first reef and orchard releases](proofs/expedition-crest-z4BuikK6/README.md#first-enemy-releases) now break into foam and hot ash against the terrain. [Nine heritage powers](proofs/expedition-handoff-gJd9L4TP/README.md#reading-the-floor-through-two-spells) checked against a warning disc on a slope and two overlapping casts in the Ninth Lock. [Reckoning releases](proofs/expedition-chorus-ixr3OeXN/README.md) checked for all three return bosses on Mac and Chrome, including overlapping warnings and movement out of aftershocks. [Vesper’s three phases](proofs/expedition-briar-xMuNZd7w/README.md) verified on Mac and Chrome with interrupt, reduced motion and room boundaries. Other regions and encounter families remain open.
 - [x] Distinct impact feedback
 - [x] [Appropriate combat audio](proofs/expedition-rupture/README.md#hearing-a-dodge) · distinct windup, release, contact and score cues
 
