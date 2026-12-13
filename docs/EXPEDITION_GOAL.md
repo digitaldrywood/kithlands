@@ -309,7 +309,7 @@ Develop:
 - [x] Appearance customization
 - [x] Equipment tooltips
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
-- [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md) · [Proximity and visible remaining contents](proofs/expedition-loot-kZsY9G/README.md)
+- [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md) · [Proximity and visible remaining contents](proofs/expedition-loot-kZsY9G/README.md) · [Gold pickup indicator](proofs/expedition-coins-L1RA5Vpg/README.md)
 - [x] [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) with Y or Next, including partial pickup and overlapping drops.
 - [x] Inventory sorting and filtering
 

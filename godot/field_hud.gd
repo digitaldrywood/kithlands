@@ -153,6 +153,8 @@ var reward_detail := ""
 var reward_color := GOLD
 var reward_duration := 2.8
 var reward_left := 0.0
+var gold_gain := 0
+var gold_left := 0.0
 var sites: Dictionary = {}
 var touch_tip_left := 0.0
 var inspected_slot := -1
@@ -392,6 +394,17 @@ func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> vo
 
 
 func _gain(data: Dictionary) -> void:
+	# Several nearby kills may pay out across successive server frames.
+	if info.is_empty() or data.has("world"):
+		gold_left = 0.0
+		gold_gain = 0
+	else:
+		var coins := int(data.get("gold", 0)) - int(info.get("gold", 0))
+		if coins > 0:
+			gold_gain = coins + (gold_gain if gold_left > 0 else 0)
+			gold_left = 2.5
+		elif coins < 0:
+			gold_left = 0.0
 	var drops := finds.collect(info, data)
 	if find_id and find_id not in finds.recent:
 		reward_left = 0
@@ -604,6 +617,10 @@ func _redraw() -> void:
 
 
 func _process(delta: float) -> void:
+	if gold_left > 0:
+		gold_left = maxf(0.0, gold_left - delta)
+		if gold_left == 0:
+			sheet.queue_redraw()
 	glow = maxf(0, glow - delta)
 	age += delta
 	if touch_tip_left > 0:

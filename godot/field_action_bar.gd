@@ -207,3 +207,10 @@ static func draw(hud) -> void:
 		14,
 		hud.GOLD
 	)
+	if hud.gold_left > 0:
+		var label := "+%d g" % hud.gold_gain
+		var span: float = hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var size := Vector2(maxf(hud.pack.size.x, span + 10), 22)
+		var badge := Rect2(hud.pack.get_rect().end - size, size)
+		hud._box(badge, hud.GOLD, Color("302211"), 4)
+		hud._text(badge, label, 15, hud.GOLD)

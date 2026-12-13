@@ -89,9 +89,11 @@ before taking it, or **Loot all** to empty the selected body. Close the
 window with **Escape** or walk away to leave the rest. Look for a pouch
 if the enemy has respawned or you return after reloading.
 
-**Auto-loot** in the loot window collects all drops within reach immediately
-and picks up future drops as you approach. Open the Satchel with **B** to
+New adventures start with **Auto-loot** off. Turn it on in the loot window
+to collect all drops within reach immediately
+and pick up future drops as you approach. Open the Satchel with **B** to
 switch it off again. The setting is saved with your adventure.
+New gold appears briefly on the bag above your total.
 
 [See glowing enemies and leftover pouches](proofs/expedition-fallen-SX2uFAaF/README.md).
 [See manual pickup and the saved toggle](proofs/expedition-loot-vDg2eOYN/README.md).

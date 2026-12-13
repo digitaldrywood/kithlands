@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Gold on pickup
+
+[Compare manual and automatic pickup](proofs/expedition-coins-L1RA5Vpg/README.md). The bag shows new gold separately from its balance. Chrome preserved unclaimed gear and the auto-loot preference across restarts in separate runs.
+
 ## December 13 · Walk to a side trail
 
 [Choose either named trail](proofs/expedition-trails-ff7XRNb4/README.md) on the homeland map. Both buttons leave the final discovery to the player. All nine default founders reached a cache and crafted at their workshop in server tests. All nine made the trip to the chest in Chrome, including a touch-only run for Alden and a second map selection after combat for Kest and Vara. Moving the cursor over a skill still opens its details. Closing the map over a skill leaves the reward visible.

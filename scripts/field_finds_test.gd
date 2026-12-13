@@ -94,6 +94,18 @@ func _run() -> void:
 	bag._sort()
 	bag.show_find("stack")
 	check(bag.SORT_KEYS[bag.sort_order] == "name" and bag.selection == "bag/stack", "keep explicit sort")
+	var coins := reward.duplicate(true)
+	coins.gold = 6
+	hud._gain(coins)
+	check(hud.gold_gain == 6 and hud.gold_left > 0, "show gold separately")
+	hud.info = coins
+	coins = coins.duplicate(true)
+	coins.gold += 4
+	hud._gain(coins)
+	check(hud.gold_gain == 10 and hud.find_id == "stack", "combine pickups without losing item")
+	coins.world = {}
+	hud._gain(coins)
+	check(hud.gold_left == 0, "no receipt on load")
 	hud.info = {}
 	hud.queue_free()
 	bag.queue_free()
