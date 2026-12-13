@@ -128,7 +128,7 @@ saturation or excessive glow as sufficient visual improvement.
 Develop a reusable rendering and shader library covering:
 
 - [x] Physically based materials
-- [ ] Albedo, normal, roughness and ambient occlusion maps
+- [ ] Albedo, normal, roughness and ambient occlusion maps · [Shell and basalt fragments](proofs/expedition-talus-X8pBf6Z4/README.md) use packed normals, cavity shading and coverage in both benchmarks. Other surfaces still need review.
 - [x] Procedural surface variation
 - [x] Terrain splat mapping and material blending
 - [x] Macro and micro texture detail

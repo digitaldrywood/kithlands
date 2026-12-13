@@ -17,6 +17,7 @@ FIELD = [
     )),
     "surfaces/lithic.png",
     "surfaces/sward.png",
+    "surfaces/strandline.png",
     "surfaces/leaflets.png",
     "assets/origin_base.scn",
     "assets/valley_tiles.scn",

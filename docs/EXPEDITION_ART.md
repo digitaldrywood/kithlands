@@ -6,6 +6,12 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Study a shell bed or broken basalt
+
+Run `uv run art/strandline.py` from the repository root to rebuild the shared fragment tile. The generator places small broken slabs and ribbed shells on a two-metre patch. It wraps the edges before finding slopes. Red and green store the normal's horizontal components. Blue records how much ambient light reaches the surface. Alpha records how much of each pixel is covered by a fragment. Keep alpha border repair off so the hollows in uncovered sand survive import.
+
+Add `FIELD_SEDIMENT=1` to a Mac benchmark to photograph the same patch of each opening square at close range. Compare the two `-deposit.png` files with the ordinary clean camera. The sharpest bits should catch light at close range and blend into the path at playing distance.
+
 ## Check the Vale woods
 
 The forest grows one column at a time. Each tree can shift up to 0.8 m

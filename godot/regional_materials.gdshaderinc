@@ -52,6 +52,13 @@ vec3 projected_bump(vec3 n, vec2 tilt, mat4 view, vec3 normal){
 	return normalize(normal+slope-normal*dot(slope,normal));
 }
 
+// Terrain samples follow XZ even on banks where Z dominates the normal.
+// Remove the component parallel to the face normal, preserving orientation.
+vec3 bed_bump(vec2 tilt, mat4 view, vec3 normal){
+	vec3 slope = (view * vec4(tilt.x, 0., tilt.y, 0.)).xyz;
+	return normalize(normal + slope - normal * dot(slope, normal));
+}
+
 // Convert a height in metres to a normal tilt on a world XZ projection.
 // Solve both screen derivatives together so turning the camera doesn't
 // reverse the relief. Suppress grazing projections and cap sharp edges.

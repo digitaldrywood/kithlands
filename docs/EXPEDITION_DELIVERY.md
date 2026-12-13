@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Shell beds and broken basalt
+
+[Compare the reef and orchard](proofs/expedition-talus-X8pBf6Z4/README.md). Look near the dial in Glasshouse Hollow or the bridge in Ashfall Orchard. Press **Z** for a close camera and **H** to hide the HUD. Both regions use one generated tile. The smaller bake saved 156 KB over the first version and added 363 KB to the original shared scenery pack.
+
 ## December 13 · Return voyage
 
 [Three bosses and the second circle](proofs/expedition-chorus-ixr3OeXN/README.md). The colored mark shows where the attack just landed. Watch the new red circle if several heroes were caught. Move out or interrupt before the second cast finishes. Checked Ilyra, Morr and the Nameless Pilot on Mac and in Chrome. A fresh browser can now resume directly at Ilyra's bridge without missing the Fenn model.

@@ -20,12 +20,20 @@ func _initialize() -> void:
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
 		if index.has("region"):
-			for file in ["assets/region.glb.import", "assets/valley_tiles.scn", "surfaces/sward.png.import"]:
+			for file in [
+				"assets/region.glb.import", "assets/valley_tiles.scn",
+				"surfaces/sward.png.import", "surfaces/strandline.png.import"
+			]:
 				_check(not FileAccess.file_exists("res://" + file), "Still in core " + file)
 		for id in index:
 			var archive := args[0].path_join(str(index[id].hash) + ".zip")
 			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
+	var tile := load("res://surfaces/strandline.png") as Texture2D
+	_check(tile != null and tile.get_size() == Vector2(512, 512), "Missing fragment tile")
+	if tile:
+		var pixels := tile.get_image()
+		_check(pixels.has_mipmaps() and pixels.detect_alpha() == Image.ALPHA_BLEND, "Lost fragment mipmaps or coverage")
 	var files := PackedStringArray(["res://assets/valley_tiles.scn"])
 	for file in DirAccess.get_files_at("res://assets"):
 		if file.ends_with(".glb.import"):

@@ -46,7 +46,7 @@ static func create(materials: Dictionary, weather: Node3D) -> void:
 		material.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
 		material.set_shader_parameter("moraine", preload("res://surfaces/moraine.png"))
 		material.set_shader_parameter("grain", weather.noise)
-		material.set_shader_parameter("sward", preload("res://surfaces/sward.png"))
+		material.set_shader_parameter("scatter", preload("res://surfaces/sward.png"))
 		material.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
 		material.set_shader_parameter("geology", preload("res://surfaces/geology.png"))
 		material.set_shader_parameter("lava", kind == "Lava")

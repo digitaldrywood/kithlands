@@ -18,7 +18,7 @@ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D moraine : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D geology : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D sward : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D scatter : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 // Leaf variation on trees, baked contact on terrain. These surfaces never
 // coincide, so the WebGL sampler count stays unchanged.
@@ -393,7 +393,7 @@ void fragment(){
 		if(habitat==1 || habitat==3 || habitat==7){
 			// A broken edge between compacted earth and wiry grass, with
 			// gradual colour at a distance and individual blades close up.
-			vec4 blades=texture(sward,position.xz*.47+.026*stain);
+			vec4 blades=texture(scatter,position.xz*.47+.026*stain);
 			float verge=1.-UV.x+.58*(blades.a-.63)+.31*(stain-.5);
 			cover=smoothstep(.21,.81,verge);
 			relief=mix(relief,vec4(blades.rg,.78+.21*blades.a,blades.b),cover);
@@ -514,9 +514,22 @@ void fragment(){
 			// the lips and dulls the reflected light on exposed basalt.
 			float bevel=smoothstep(.025,.64,seam);
 			float crust_height=(.022*(crust.g-.5)-.058*bevel)*(1.-.74*ash);
-			NORMAL=projected_bump(n,bed_tilt(position.xz,crust_height,.48),VIEW_MATRIX,NORMAL);
+			// Spalled edges settle on the cool shoulders. Leave the molten
+			// interior, steep banks and frequently travelled paths clear.
+			vec4 shards=texture(scatter,position.xz*.58+.035*vec2(stain,plume));
+			float apron=smoothstep(.52,.86,n.y)*(1.-.87*UV.x);
+			float cold=(1.-smoothstep(.30,.72,seam))*(1.-.74*heat);
+			float scree=apron*cold*smoothstep(.22,.59,.57*plume+.43*ash+.22*pocket);
+			float chip=shards.a*scree;
+			float contact=mix(1.,shards.b,scree);
+			vec2 relief=bed_tilt(position.xz,crust_height,.48);
+			relief+=1.92*(shards.rg-.5)*scree;
+			NORMAL=bed_bump(relief,VIEW_MATRIX,NORMAL);
+			vec3 flint=mix(vec3(.018,.018,.026),vec3(.22,.185,.168),fleck);
+			ALBEDO=mix(ALBEDO,flint,chip*.94)*contact;
+			AO*=contact;
 			AO*=1.-.38*bevel*(1.-ash);
-			ROUGHNESS=mix(.16+.43*ROUGHNESS,.86,ash)+.11*fleck;
+			ROUGHNESS=mix(mix(.16+.43*ROUGHNESS,.86,ash)+.11*fleck,.31+.28*fleck,chip);
 			SPECULAR=.45-.24*ash;
 			// Molten glass lights the rock on both sides of a large fracture.
 			// Sample the same plate field through a coarser mip. Keep the
@@ -568,30 +581,33 @@ void fragment(){
 			// Strong currents expose the reef face. Accumulated pale coral
 			// fragments gather along the shallower edge of the cut.
 			vec4 face=texture(cleft,bed*.17+warp);
-			vec4 chips=texture(lithic,bed*1.32+warp*.24);
+			vec4 chips=texture(scatter,bed*.5+.073*sin(bed.yx*1.13));
 			float outcrop=smoothstep(.49,.83,ridge+.35*(face.b-.8)-.31*UV.x);
 			float rubble=smoothstep(.12,.45,ridge)*(1.-outcrop)*(1.-trench)*(1.-.86*channel);
-			float shell=rubble*smoothstep(.57,.86,chips.a+.34*(stain-.5));
 			shelf*=mix(1.,face.b*(.67+face.a),outcrop);
 			vec2 slope=mix((sand.rg-.5)*.44,(face.rg-.5)*1.42,outcrop);
-			slope+=(chips.rg-.5)*rubble*.84;
 			float dunes=(1.-outcrop)*(1.-rubble)*(1.-trench)*(.38+.62*channel);
 			float trough=(.5-.5*wave)*dunes*resolved;
 			// Currents carry fine sand past heavier shell grit. Anchor
 			// patches to the bed so they stay still under moving light.
 			float grit_bed=trough*smoothstep(.33,.66,sand.a+.25*(stain-.5));
-			float fragments=grit_bed*smoothstep(.32,.71,chips.a);
-			slope+=(chips.rg-.5)*fragments*.95;
+			// Keep contact in the sand just outside a shell, where the
+			// coverage channel is zero but the cavity channel is still dark.
+			float settled=max(rubble,grit_bed*.86)*smoothstep(.48,.87,n.y);
+			float shell=settled*chips.a;
+			float contact=mix(1.,chips.b,settled);
+			slope+=(chips.rg-.5)*1.85*settled;
 			// Derive the slope before masking to avoid false rims at rock edges.
 			slope+=bed_tilt(bed,.024*wave,.34)*dunes*resolved;
-			NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
-			AO=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble)*(1.-.17*trough);
+			NORMAL=bed_bump(slope,VIEW_MATRIX,NORMAL);
+			AO=mix(1.,face.b,outcrop)*contact*(1.-.17*trough);
 			ROUGHNESS=mix(.84-.15*dunes+.12*trough,face.a,outcrop);
-			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
-			ALBEDO*=1.-.17*grit_bed-.28*fragments;
-			ROUGHNESS=mix(ROUGHNESS,.92,fragments);
+			ALBEDO=mix(silt,shelf,ridge*.73)*(1.-.17*grit_bed);
+			vec3 nacre=mix(vec3(.37,.18,.125),vec3(.68,.61,.45),smoothstep(.23,.74,fleck));
+			ALBEDO=mix(ALBEDO,nacre,shell*.82)*contact;
+			ALBEDO*=mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
+			ROUGHNESS=mix(ROUGHNESS,.34+.22*stain,shell);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
-			ALBEDO=mix(ALBEDO,vec3(.57,.29,.19)*chips.b,shell*.68);
 			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78)*(1.-.44*channel);
 		} else if(habitat==6){
 			float ice = smoothstep(.32,.59,stain);

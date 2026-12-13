@@ -204,6 +204,8 @@ func _tour() -> void:
 			game.hud.hide()
 			game.sky.hide()
 			await _window(place + "-clean", 1600)
+			if OS.get_environment("FIELD_SEDIMENT") == "1":
+				await _sediment_study(place, landmark)
 			if orbit:
 				await _orbit_study(place)
 			if air:
@@ -311,6 +313,19 @@ func _air_study(place: String, landmark: Vector3, report: Dictionary) -> void:
 
 # Revisit the same focal point from both edges of the former light plane,
 # from behind and from above. Keep range and focus haze fixed throughout.
+# Inspect a two-metre patch in the actual opening square. A fixed world
+# position makes it possible to compare the same patch across re-bakes.
+func _sediment_study(place: String, landmark: Vector3) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var at := landmark + (Vector3(-1.65, 0., 2.25) if place == "fenn" else Vector3(-4.6, 0., -2.9))
+	camera.position = at + Vector3(.32, 2.27, 1.22)
+	camera.look_at(at)
+	await get_tree().create_timer(.32).timeout
+	await _window(place + "-deposit", 800)
+	camera.transform = original
+
+
 func _orbit_study(place: String) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
