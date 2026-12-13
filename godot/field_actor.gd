@@ -357,13 +357,21 @@ func _site_position(site: Dictionary) -> Vector3:
 	return Vector3(site.x, position.y, site.z)
 
 
-func gesture(event: String) -> void:
+# A plate healer can take point and switch back to contact attacks.
+# The server identifies each ranged action, even before the new pose starts.
+func casts(event: String, projectile: String) -> bool:
+	return attire.relics.caster or (attire.casting and (event == "mend" or projectile != ""))
+
+
+func gesture(event: String, projectile := "") -> void:
 	if event == "technique":
 		# Secondary combat labels arrive alongside the actual action.
 		return
 	if bones and event in ["mend", "guard"]:
 		bones.support.start(event == "guard")
 	else:
+		if bones:
+			bones.sun_cast = bones.career == "Oathkeeper" and projectile != ""
 		attack = 1.
 
 
@@ -541,10 +549,14 @@ func _process(dt: float) -> void:
 	attire.draft = _drape.hem
 	# Stow the longbow before its lower tip sweeps below the bank.
 	var stow := .22 if attire.relics.volley.active else .34
+	if kind == "fenn" and attire.relics.volley.active:
+		# The swimmer plants a hand lower than the walking rigs on recovery.
+		stow = .11
 	attire.relics.animate(dt, phase, motion, hit, working or _loss > stow, bones.flourish)
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
-	if attire.relics.caster and (bones.swing_clock > 0. or bones.support.mending()):
+	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)
+	if casting or (bones.support.mending() and casts("mend", "")):
 		if not weave:
 			weave = preload("res://field_weave.gd").new()
 		weave.follow(bones, attire.relics.hand)
@@ -554,7 +566,7 @@ func _process(dt: float) -> void:
 			spell_release.emit(weave.origin, weave.tone)
 	elif weave:
 		weave.clear()
-	if contact and bones.has_melee_pose():
+	if contact and bones.has_melee_pose() and not bones.sun_cast:
 		# The attachment node will not receive this frame's pose until
 		# skeleton_updated. Read the wrist directly for the impact flash.
 		var hand: MeshInstance3D = attire.relics.hand

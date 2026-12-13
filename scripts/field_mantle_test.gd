@@ -1,4 +1,5 @@
 extends SceneTree
+const CAREERS := preload("field_career_data.gd")
 ## Verify starter fittings with real class switches on the same animated rig.
 const ACTOR := preload("res://field_actor.gd")
 
@@ -9,15 +10,11 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var data: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
-	var heroes: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(data + "/field_roster.json")
-	)
+	var heroes := CAREERS.roster()
 	var economy: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(data + "/field_economy.json")
 	)
-	var careers := {}
-	for card in heroes:
-		careers[card.trait] = card
+	var careers := CAREERS.classes(heroes)
 	var count := 0
 	for h in heroes:
 		var model := ACTOR.new()
@@ -66,4 +63,4 @@ func _run() -> void:
 			count += 1
 		model.free()
 	print("Career fittings and shoulder replacements ", count)
-	quit(0 if count == 27 else 1)
+	quit(0 if count == 38 else 1)

@@ -24,6 +24,15 @@ friends twin trails and Oathkeeper shields an ally in gold. To build your own,
 start with the timers in `server/cmd/mill_preview/hybrid.go`, follow them into
 `godot/signature_aura.gd`, then listen to the instruments made by `art/score.py`.
 
+### Try making a class outfit
+
+[Compare all 38 starting outfits](docs/proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits).
+Find the Skald in `art/career_mantles.py`. Its little gold strings are drawn
+between two points. Change their spacing and [run Blender in a scratch
+folder](docs/proofs/expedition-sunrise-ZcLCBZSr/README.md#reproduce). Open the exported `career_mantles.glb` in
+Blender to inspect the result. In the game, `godot/field_costume.gd` puts
+the same mesh on both shoulders and hides it when you equip new gear.
+
 ## Build and play the 3D game
 
 Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to

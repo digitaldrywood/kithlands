@@ -58,6 +58,7 @@ const SHOTS := {
 	"arrow": [Color("87ffdc"), 1, .26],
 	"ember": [Color("ff9436"), 0, .22],
 	"leaf": [Color("acff8c"), 4, .43],
+	"sun": [Color("ffcf68"), 5, .19],
 	"acid": [Color("c4f144"), 3, .79],
 	"stone": [Color("ffb678"), 2, 1.02],
 	"tide": [Color("47cbff"), 3, .55],

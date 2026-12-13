@@ -34,6 +34,7 @@ var charge := 0.
 var fallen := 0.
 var push_up := 0.
 var swing_clock := 0.
+var sun_cast := false
 var flourish := 0.
 var _greeting := 0.
 var _cheer := false
@@ -1285,6 +1286,15 @@ func animate(
 			follow += .072 * _move * sin(beat - .7)
 		follow += sign_side * (alert * .066 + _counter * .24 + shift * .053)
 		var grip := lerpf(follow, job.grip if lead else 0., _work)
+		if sun_cast and swing_clock > 0.:
+			# Present the sun crest with the free arm. Keep the other hand low.
+			var lift_sun := clampf(attack + .48 * approach, 0., 1.)
+			var offer := Vector3(-.35, -.28, .51) if lead else Vector3(-1.19, -.16, .16)
+			arm = lerpf(arm, offer.x, lift_sun)
+			elbow = lerpf(elbow, offer.y, lift_sun)
+			spread = lerpf(spread, offer.z, lift_sun)
+			rotation = lerpf(rotation, .07 if lead else -.17, lift_sun)
+			grip = lerpf(grip, .07, lift_sun)
 		if support.weight > 0.:
 			var arm_pose := support.lead if lead else support.free
 			arm = lerpf(arm, arm_pose.x, support.weight)

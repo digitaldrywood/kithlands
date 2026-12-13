@@ -1,5 +1,12 @@
 # Play the December 13 expedition
 
+## December 13 · Room to cast
+
+When a wall blocks both rows behind the tank, ranged companions try each
+side. Look for Alden’s gold crest leaving the palm or shield. The three
+hybrids have their own starter shoulders. Kest wears feathered plates as
+an Ironbound. [Compare the outfits and check the drill](proofs/expedition-sunrise-ZcLCBZSr/README.md).
+
 ## December 13 · Ranged handoffs
 
 [Inspect the before and after shots](proofs/expedition-range-tPoFbjGT/README.md). Once the tank engages,

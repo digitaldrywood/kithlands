@@ -7,7 +7,7 @@ uniform float age;
 uniform vec3 travel;
 uniform vec3 hue : source_color;
 uniform float lift;
-uniform int shape; // 0 spark, 1 arrow, 2 stone, 3 fluid, 4 leaf
+uniform int shape; // 0 spark, 1 arrow, 2 stone, 3 fluid, 4 leaf, 5 sun
 uniform bool hostile;
 uniform bool quiet;
 varying vec2 local;
@@ -85,6 +85,17 @@ void fragment() {
 		d = rib - .108 * (1. - radial * radial);
 		float veins = smoothstep(.63, .98, cos(56. * (x + rib * 1.17)));
 		body = hue * (.55 + .33 * step(bend, local.y) + .17 * veins) + vec3(.45) * exp(-rib * 86.);
+	} else if (shape == 5) {
+		// The four-ray crest leaves its outer ring behind in the wake.
+		vec2 q = abs(local - vec2(.29, 0.));
+		float rays = min(q.x, q.y) + .28 * max(q.x, q.y) - .078;
+		float ring = abs(length(q) - .174) - .018;
+		d = min(rays, ring);
+		body = mix(hue, vec3(1., .99, .85), 1. - smoothstep(.0, .19, length(q)));
+		if (!quiet) {
+			float wake = abs(y - .12 * sin((x - .44) * 4.6));
+			d = min(d, max(wake - .016, abs(x - .78) - .32));
+		}
 	}
 	float core = 1. - smoothstep(-a, a, d);
 	float rim = 1. - smoothstep(.011 - a, .011 + a, d);

@@ -1,4 +1,6 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## Fitted equipment on a two-axis grade. Move through a bend, stop, then pivot.
 ## Run headless with --path godot --script "$PWD/scripts/field_outfit_motion_test.gd".
 const ACTOR := preload("res://field_actor.gd")
@@ -39,19 +41,14 @@ func _check(ok: bool, reason: String) -> void:
 
 
 func _run() -> void:
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(
-			get_script().resource_path.get_base_dir().get_base_dir().path_join("shared/field_roster.json")
-		)
-	)
-	var paths := {}
+	var roster := CAREERS.roster()
 	for h in roster:
 		h.starter_armor = h.get("starter_armor", h.armor_type)
-		paths[h.trait] = h
+	var classes := CAREERS.classes(roster)
 	var count := 0
 	for hero in roster:
 		for path in hero.paths:
-			_trial(hero.id, paths[path])
+			_trial(hero.id, classes[path])
 			count += 1
 	print(
 		"Outfits ",
@@ -73,7 +70,7 @@ func _run() -> void:
 		", braid center clearance ",
 		hair_clearance
 	)
-	_check(count == 27, "incomplete roster")
+	_check(count == 38, "incomplete roster")
 	_check(horizontal < .001, "support slid across grade")
 	_check(max_slide < .016 and sole_error < .007, "shoe missed slope")
 	_check(swim_gap.x > -.01 and swim_gap.y < .26, "tail adornment missed slope")

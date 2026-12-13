@@ -1,4 +1,6 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## Each wearer cycles through all legal starter sets. Check both the skirt
 ## shader and the attachment materials after every move between sets.
 const ACTOR := preload("res://field_actor.gd")
@@ -122,15 +124,8 @@ func _check(part: MeshInstance3D, coat := false) -> void:
 
 
 func _run() -> void:
-	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
-		"shared"
-	)
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
-	)
-	var classes := {}
-	for row in roster:
-		classes[row.trait] = row
+	var roster := CAREERS.roster()
+	var classes := CAREERS.classes(roster)
 	var kits := 0
 	for hero in roster:
 		var actor := ACTOR.new()

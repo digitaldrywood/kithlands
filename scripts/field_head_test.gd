@@ -1,4 +1,6 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## godot --headless --path godot --script "$PWD/scripts/field_head_test.gd"
 ## Actual fitting-room actors, starter props and catalog head pieces.
 const ROOM := preload("res://equipment.gd")
@@ -27,15 +29,11 @@ func _run() -> void:
 		_check(style._contour(sample, -.24, face) == sample, "collar moved with jaw")
 		_check(style._contour(sample, -.13, face) != sample, "jaw lost its contour")
 	var shared := ProjectSettings.globalize_path("res://../shared/")
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(shared + "field_roster.json")
-	)
+	var roster := CAREERS.roster()
 	var gear: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(shared + "field_economy.json")
 	)
-	var classes := {}
-	for h in roster:
-		classes[h.trait] = h
+	var classes := CAREERS.classes(roster)
 	var room := ROOM.new()
 	root.add_child(room)
 	for hero in roster:
@@ -64,7 +62,7 @@ func _run() -> void:
 			% [count, lowest, highest, extent]
 		)
 	)
-	_check(count == 27, "Missing fittings")
+	_check(count == 38, "Missing fittings")
 	quit(1 if failed else 0)
 
 

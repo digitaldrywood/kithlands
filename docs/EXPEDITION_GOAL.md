@@ -185,7 +185,7 @@ Improve:
 - [ ] Hands, feet and extremities · [Palm and webbing studies](proofs/expedition-joint-lM2T5hBO/README.md#hero-close-ups)
 - [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints
-- [ ] Character silhouettes
+- [ ] Character silhouettes · [38 starting outfits and 10 hybrid fits](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) checked in Chrome and native Godot. Enemy silhouettes remain open.
 - [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
 - [ ] Skeletal rigging
 - [ ] Skin weighting
@@ -236,7 +236,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Dodging
 - [x] Taking damage
 - [x] Healing
-- [ ] Death · [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
+- [ ] Death · [Starter and equipped falls on three slopes](proofs/expedition-sunrise-ZcLCBZSr/README.md#compare-outfits) now include the new combinations. [Held loot poses](proofs/expedition-fallen-SX2uFAaF/README.md) reviewed on ten enemy rigs and live on Mac and Chrome for the bat and jelly. Wider live encounter and party coverage remains open.
 - [x] Revival
 - [x] Gathering
 - [x] Mining
@@ -438,7 +438,7 @@ Include:
 - [x] Area-of-effect attacks
 - [x] Telegraphs for dangerous abilities
 - [x] Meaningful movement during combat
-- [ ] Visually satisfying spell effects · [The first reef and orchard releases](proofs/expedition-crest-z4BuikK6/README.md#first-enemy-releases) now break into foam and hot ash against the terrain. [Nine heritage powers](proofs/expedition-handoff-gJd9L4TP/README.md#reading-the-floor-through-two-spells) checked against a warning disc on a slope and two overlapping casts in the Ninth Lock. [Reckoning releases](proofs/expedition-chorus-ixr3OeXN/README.md) checked for all three return bosses on Mac and Chrome, including overlapping warnings and movement out of aftershocks. [Vesper’s three phases](proofs/expedition-briar-xMuNZd7w/README.md) verified on Mac and Chrome with interrupt, reduced motion and room boundaries. Other regions and encounter families remain open.
+- [ ] Visually satisfying spell effects · [The Oathkeeper releases a gold crest](proofs/expedition-sunrise-ZcLCBZSr/README.md) from the animated palm or shield. [The first reef and orchard releases](proofs/expedition-crest-z4BuikK6/README.md#first-enemy-releases) now break into foam and hot ash against the terrain. [Nine heritage powers](proofs/expedition-handoff-gJd9L4TP/README.md#reading-the-floor-through-two-spells) checked against a warning disc on a slope and two overlapping casts in the Ninth Lock. [Reckoning releases](proofs/expedition-chorus-ixr3OeXN/README.md) checked for all three return bosses on Mac and Chrome, including overlapping warnings and movement out of aftershocks. [Vesper’s three phases](proofs/expedition-briar-xMuNZd7w/README.md) verified on Mac and Chrome with interrupt, reduced motion and room boundaries. Other regions and encounter families remain open.
 - [x] Distinct impact feedback
 - [x] [Appropriate combat audio](proofs/expedition-rupture/README.md#hearing-a-dodge) · distinct windup, release, contact and score cues
 
@@ -826,4 +826,5 @@ Added December 12 at the player's request.
 - [x] Show and sound [each hybrid specialty](proofs/expedition-cadence-vitei3pz/README.md) through party handoffs.
 - [x] Offer [four or five careers per ancestry](proofs/expedition-classes-1calfDYR/README.md), including a plate healer, a support damage dealer and a control tank. Keep the three active party slots.
 - [x] Keep [both sides of a ranged fight](proofs/expedition-range-tPoFbjGT/README.md) in view during class drill handoffs.
+- [x] [Try both flanks](proofs/expedition-sunrise-ZcLCBZSr/README.md) before abandoning ranged positions at a wall.
 - [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel.

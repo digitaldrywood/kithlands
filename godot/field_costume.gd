@@ -86,6 +86,8 @@ static func coverage(equipped: Dictionary) -> int:
 func hemline(title: String, fabric: String, cuts: int) -> String:
 	if cuts & 4:
 		return ""
+	if fabric == "Plate" and origin == "kest" and title == "Ironbound":
+		return "Pinion"
 	if fabric == "Leather" and origin == "kest":
 		return {"Pine Hunter": "Falconer", "Frostblade": "Icewing", "Fen Druid": "Reedwing"}.get(title, "")
 	if fabric == "Cloth":

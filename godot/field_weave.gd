@@ -112,7 +112,9 @@ func follow(bones, hand: MeshInstance3D) -> void:
 	# Clear the open book, flask or charm. With a free palm the light
 	# follows the opening fingers instead of hovering above the forearm.
 	var held := bones._hand.get_node_or_null("FittedOffHand") as MeshInstance3D
-	if healing and held and held.visible:
+	if bones.career == "Oathkeeper" and held and held.visible:
+		seed = palm * (held.transform * Vector3(0., 0., .17))
+	elif healing and held and held.visible:
 		# Rest the light on the cover emblem or the hanging lantern's ring.
 		if held.get_meta("cast_book", false):
 			seed = palm * (held.transform * Vector3(0., 0., .104))

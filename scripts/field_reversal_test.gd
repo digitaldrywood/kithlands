@@ -1,4 +1,6 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## godot --headless --path godot --script "$PWD/scripts/field_reversal_test.gd"
 ## An exaggerated cross-slope exercises nonuniform rig scales and shoe pitches.
 const ACTOR := preload("res://field_actor.gd")
@@ -25,13 +27,8 @@ func _height(p: Vector3) -> float:
 
 
 func _run() -> void:
-	var path: String = get_script().resource_path.get_base_dir().get_base_dir()
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(path.path_join("shared/field_roster.json"))
-	)
-	var classes := {}
-	for row in roster:
-		classes[row.trait] = row
+	var roster := CAREERS.roster()
+	var classes := CAREERS.classes(roster)
 	var count := 0
 	for hero in roster:
 		for trait_id in hero.paths:
@@ -56,7 +53,7 @@ func _run() -> void:
 			_measure(actor, hero.id + " " + card.title)
 			actor.free()
 			count += 1
-	_check(count >= 27, "Incomplete roster")
+	_check(count == 38, "Incomplete roster")
 	print(
 		(
 			"%d reversals, worst plant %.5f m, swing %.3f m, sole %.4f to %.4f m"

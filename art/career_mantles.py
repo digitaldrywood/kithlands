@@ -1,4 +1,4 @@
-"""Nine apprentice shoulder fittings. Mount at the shoulder pivot, mirrored left."""
+"""Twelve apprentice shoulder fittings. Mount at the shoulder pivot, mirrored left."""
 
 import sys
 from math import pi, sin, cos
@@ -26,7 +26,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 def cap(name, base, edge, size=1.0):
     """Cut the yoke to the armhole, then lay the binding along the same surface."""
     p = Part(name, (0, 0, 0))
-    metal = name in ("DuskKnight", "MillWarden")
+    metal = name in ("DuskKnight", "MillWarden", "Ironbound", "Oathkeeper")
     hidework = name in ("PineHunter", "FenDruid", "FieldAlchemist", "Frostblade")
     rows = [
         (0.059, -0.083, 0.145, 0.157),
@@ -296,6 +296,47 @@ for j in range(3):
             0.009,
             6,
         )
+# The oath crest echoes the four rays on the moving shield seal.
+p = cap("Oathkeeper", silver, gold, 1.1)
+for j in range(5):
+    plume(p, 0.46 + j * 0.56, 0.092, -0.16 - 0.041 * (2 - abs(j - 2)), silver, brass)
+roundel(p, 0.065, 0.02, 0.183, "813a2b")
+for j in range(8):
+    a = j * pi / 4
+    length = 0.042 if j % 2 else 0.072
+    p.thread(
+        gold,
+        [(0.065, 0.02, 0.221), (0.065 + length * cos(a), 0.02 + length * sin(a), 0.206)],
+        [0.009, 0.001],
+        5,
+    )
+
+# Overlapping bars and a raised bridge across the shoulder.
+p = cap("Ironbound", shade, brass, 1.13)
+for z in (-0.068, 0, 0.068):
+    p.thread(
+        steel,
+        [(0.012, 0.111, z), (0.113, 0.155, z), (0.201, 0.077, z),
+         (0.233, -0.084, z), (0.216, -0.172, z)],
+        [0.024, 0.034, 0.037, 0.034, 0.009],
+        6,
+    )
+    p.ball(brass, 0.254, -0.062, z, 0.017, 0.018, 0.017, 7)
+studs(p, brass, 0.184)
+
+# Three strings held by a bent brass yoke over a short red pleated cape.
+p = cap("Skald", "773a39", brass, 1.05)
+for i in range(5):
+    plume(p, 0.55 + 0.54 * i, 0.058, -0.158 - i * 0.025, "733435", "c1975b")
+p.thread(brass, [(0.018, 0.078, 0.158), (0.038, -0.042, 0.181),
+                 (0.092, -0.076, 0.181), (0.15, -0.012, 0.179),
+                 (0.174, 0.117, 0.146)], 0.012, 7)
+p.thread(gold, [(0.021, 0.049, 0.166), (0.164, 0.078, 0.16)], 0.009, 6)
+for j in range(3):
+    x = 0.056 + j * 0.032
+    p.thread(gold, [(x, -0.061 + abs(j - 1) * 0.017, 0.186),
+                    (x, 0.056 + j * 0.007, 0.165)], 0.0035, 5)
+
 for p in parts:
     # Keep the arm socket and the sleeve clearance fixed. Draw in the
     # outer edge and let it follow the slope of the upper arm.

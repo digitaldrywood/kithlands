@@ -894,11 +894,12 @@ func play_event(hit: Dictionary) -> void:
 		feedback.gather(sites.get(hit.target, {}))
 		return
 	if source and source.visible and not hit.get("passive", false):
-		source.gesture(hit.kind)
+		source.gesture(hit.kind, hit.get("projectile", ""))
 	if not target or target.position.distance_to(center) > 18:
 		return
 	if (
-		source and source.bones and source.visible and source.attire.relics.caster
+		source and source.bones and source.visible
+		and source.casts(hit.kind, hit.get("projectile", ""))
 		and not hit.get("passive", false)
 	):
 		var launch := func(point: Vector3, color: Color):
@@ -940,9 +941,12 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	if point.distance_squared_to(at) < .04:
 		arrival.call()
 	else:
+		var style: String = hit.get("projectile", "")
+		if style == "leaf" and source.bones and source.bones.career == "Oathkeeper":
+			style = "sun"
 		feedback.spell(
 			point, at, color, hit.amount < 0, false, arrival, target,
-			hit.get("projectile", ""), source.hostile, shelf.settings.values.motion > 0
+			style, source.hostile, shelf.settings.values.motion > 0
 		)
 
 

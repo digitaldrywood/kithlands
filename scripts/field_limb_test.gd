@@ -1,4 +1,6 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## Verify the evaluated bones, including the actual ancestry scale. Rendering
 ## expressions are local. No server, player save or point awards are involved.
 const ACTOR := preload("res://field_actor.gd")
@@ -153,15 +155,8 @@ func _braking() -> void:
 
 
 func _run() -> void:
-	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join(
-		"shared"
-	)
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
-	)
-	var classes := {}
-	for row in roster:
-		classes[row.trait] = row
+	var roster := CAREERS.roster()
+	var classes := CAREERS.classes(roster)
 	_braking()
 	var count := 0
 	for hero in roster:

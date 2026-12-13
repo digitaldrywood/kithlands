@@ -211,6 +211,9 @@ try {
     const striker = f.party[1];
     const entry = {
       ...(hybrids && {
+        sun: (f.events ?? []).some(
+          (e) => e.actor === f.party[2].id && e.projectile === "leaf",
+        ),
         skills: f.skills.map((s) => s.name),
         icons: f.skills.map((s) => s.icon),
         releases: (f.events ?? [])
@@ -494,6 +497,16 @@ try {
       ),
       "missing simultaneous effects",
     );
+    if (process.argv.includes("--sun")) {
+      // Wait for a fresh healer shot after handing the front line back to Kest.
+      cursor = trace.length;
+      await waitFor((f) => f.sun);
+      for (const phase of ["lift", "release", "flight", "arrival"]) {
+        await page.waitForTimeout(65);
+        await shot("sun-" + phase);
+      }
+      assert.deepEqual(errors, []);
+    }
     console.log("PASS · Three signatures and party handoffs");
   } else if (reckoning && (defend || interrupt)) {
     assert(defend !== interrupt && !process.argv.includes("--evade"));

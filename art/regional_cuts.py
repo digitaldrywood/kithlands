@@ -6,7 +6,7 @@ section, with a bias fold raised down its centre and a bound hem.
 """
 
 from math import cos, sin, tau
-from forge_heroes import hide, russet
+from forge_heroes import brass, hide, russet, shade, silver, steel
 
 # Cloth linings, bindings and face cloth. The Skyrill overlays sit outside
 # the existing tanned jerkin, leaving its pouch and lacing in place.
@@ -88,6 +88,34 @@ def panel(o, name, center, sweep, length, flare, point, outer, reverse=False):
         prior = band
 
 
+def flight_scales(o):
+    """Paired fans of creased steel feathers below the Skyrill hip plates."""
+    for side in (-1, 1):
+        for j in range(5):
+            # Room for the forward knee and tail. The longest flight feather
+            # hangs behind the side seam, with two shorter coverts in front.
+            angle = 0.54 + j * 0.47
+            length = (0.187, 0.242, 0.294, 0.315, 0.249)[j]
+            prior = []
+            for t in (1, 0.965, 0.905, 0.77, 0.56, 0.29, 0):
+                row = []
+                for i in range(7):
+                    u = i / 3 - 1
+                    a = side * (angle + 0.19 * t) + 0.28 * u * (1 - 0.94 * t**4)
+                    rib = 0.012 * (1 - abs(u)) + 0.005 * (j % 2)
+                    x = (0.273 + 0.092 * t + rib) * sin(a)
+                    z = (0.197 + 0.078 * t + rib) * cos(a)
+                    y = 0.785 - length * t - 0.017 * sin(angle)
+                    row.append((x, y, z))
+                if prior:
+                    for k, face in enumerate((shade, steel, silver, steel, steel, shade)):
+                        color = brass if t == 0.905 else face
+                        o.face(color, prior[k], prior[k + 1], row[k + 1], row[k])
+                if t == 0.56:
+                    o.ball(brass, *row[3], 0.009, 0.011, 0.009, n=6)
+                prior = row
+
+
 def make(garment):
     # Separate bolt names let Godot replace the skirt without copying a
     # complete torso into the game pack for every combination.
@@ -136,6 +164,8 @@ def make(garment):
         panel(o, "Foundry", 0.95 * s, 0.47, 0.438, 0.23, 0.12, 0)
     panel(o, "Foundry", 0, 0.59, 0.638, 0.18, 0.18, 0, True)
     panel(o, "Foundry", tau / 2, 0.87, 0.593, 0.19, 0.38, 0)
+
+    flight_scales(garment("Pinion"))
 
     o = garment("Falconer")
     # Asymmetric, short split tail with space for the forward leg.

@@ -1,7 +1,7 @@
 package main
 
 // Measure combat slots from the enemy, independent of the leader's last
-// movement direction. Near a wall shorten the lane before giving up sight.
+// movement direction. Near a wall try the flanks before shortening the lane.
 func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 	lead := f.anchor()
 	back := f.Facing.mul(-1)
@@ -46,25 +46,50 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		depth = reach * .87
 	}
 	front := f.frontliner()
-	for _, d := range []float64{depth, depth - .8, depth - 1.8, 3.5, 2.65} {
+	clear := func(p point) bool {
+		if d := p.dist(lead); d < gap || d > 6.8 || p.dist(e.point) >= reach-.1 {
+			return false
+		}
+		if f.Progress.Size == 3 {
+			other := 3 - i - f.Leader
+			if f.Progress.HP[other] > 0 && p.dist(f.Members[other]) < gap {
+				return false
+			}
+		}
+		return f.mesh.clear(lead, p) && f.mesh.clear(p, e.point) &&
+			(!healing || front < 0 || f.mesh.clear(p, f.Members[front]))
+	}
+	row := func(d float64) (point, bool) {
 		center := e.add(back.mul(d))
-		for _, lateral := range []float64{width, width + .9, .8, -width, -.8, 0} {
+		for _, lateral := range [...]float64{width, width + .9, .8, -width, -.8, 0} {
 			p := center.add(side.mul(lateral))
-			if p.dist(lead) < gap || p.dist(lead) > 6.8 || p.dist(e.point) >= reach-.1 {
-				continue
+			if clear(p) {
+				return p, true
 			}
-			if !f.mesh.clear(lead, p) || !f.mesh.clear(p, e.point) {
-				continue
-			}
-			if healing && front >= 0 && !f.mesh.clear(p, f.Members[front]) {
-				continue
-			}
-			if f.Progress.Size == 3 {
-				other := 3 - i - f.Leader
-				if f.Progress.HP[other] > 0 && p.dist(f.Members[other]) < gap {
-					continue
+		}
+		return point{}, false
+	}
+	for _, d := range [...]float64{depth, depth - .8} {
+		if p, ok := row(d); ok {
+			return p
+		}
+	}
+	// If a wall cuts off both rows, fan out on the leader's side of
+	// the foe before settling for a shorter shot. Each pair is a unit
+	// direction (back, side), so both wings keep the same attack radius.
+	for _, radius := range [...]float64{depth, 4.5} {
+		for _, arc := range [...]point{{.8, .6}, {.6, .8}, {.28, .96}, {0, 1}} {
+			center := e.add(back.mul(radius * arc.X))
+			offset := side.mul(radius * arc.Z)
+			for _, p := range [...]point{center.add(offset), center.sub(offset)} {
+				if clear(p) {
+					return p
 				}
 			}
+		}
+	}
+	for _, d := range [...]float64{depth - 1.8, 3.5, 2.65} {
+		if p, ok := row(d); ok {
 			return p
 		}
 	}

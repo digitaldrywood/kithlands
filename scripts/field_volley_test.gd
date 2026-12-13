@@ -2,6 +2,7 @@ extends SceneTree
 ## Sample the equipped grip, moving arc and both animated wrists in the same
 ## frame. Also guard against the casting arc crossing the face across
 ## all career pairings. Contact checks include a low render rate.
+const CAREERS := preload("field_career_data.gd")
 const ACTOR := preload("res://field_actor.gd")
 const FIT := preload("res://headwear.gd").FIT
 var failed := false
@@ -18,16 +19,17 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
-	var root_path: String = get_script().resource_path.get_base_dir().get_base_dir()
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(root_path.path_join("shared/field_roster.json"))
-	)
-	var paths := {}
-	for card in roster:
-		paths[card.trait] = card
+	var roster := CAREERS.roster()
+	var paths := CAREERS.classes(roster)
+	var builds := 0
+	var archers := 0
 	for hero in roster:
 		for path in hero.paths:
 			_swing(hero.id, paths[path])
+			builds += 1
+			if paths[path].starter_prop == "Longbow":
+				archers += 1
+	_check(builds == 38 and archers == 7, "Missing career combinations")
 	quit(1 if failed else 0)
 
 
@@ -55,17 +57,20 @@ func _swing(id: String, card: Dictionary) -> void:
 	var tick := 0
 	var slip := 0.
 	var label: String = id + " " + card.title
-	var hunter: bool = card.title == "Pine Hunter"
+	var hunter: bool = card.starter_prop == "Longbow"
 	_check(volley.active == hunter, label + " equipped arc")
 	actor.facing_target = true
 	actor.aim = Vector3.BACK * 4.
 	var vertices := PackedVector3Array()
 	for i in hand.mesh.get_surface_count():
 		vertices.append_array(hand.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+	var releases: Array[Vector3] = []
+	actor.spell_release.connect(func(at: Vector3, _tint: Color): releases.append(at))
 	var tests := [60, 24] if hunter else [60]
 	for hz in tests:
 		for frame in 22:
 			actor._process(1. / hz)
+		releases.clear()
 		actor.attack = 1.
 		var count := 0
 		for frame in hz:
@@ -94,6 +99,10 @@ func _swing(id: String, card: Dictionary) -> void:
 					label + " split arc"
 				)
 		if hunter:
+			_check(
+				releases.size() == 1 and releases[0].is_finite(),
+				label + " expected one release at %d Hz" % hz
+			)
 			_check(count >= 2 and slip < .0001, label + " lost palm contact")
 			_check(volley._nock == volley.CENTER and not volley._wisp.visible, label + " rest")
 	if hunter:

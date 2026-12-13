@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_support_test.gd"
 
+const CAREERS := preload("field_career_data.gd")
 const ACTOR := preload("res://field_actor.gd")
 const STEP := 1. / 60.
 var failed := false
@@ -24,11 +25,8 @@ func check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
-	var data := ProjectSettings.globalize_path("res://../shared/field_roster.json")
-	var roster: Array = JSON.parse_string(FileAccess.get_file_as_string(data))
-	var classes := {}
-	for row in roster:
-		classes[row.trait] = row
+	var roster := CAREERS.roster()
+	var classes := CAREERS.classes(roster)
 	for hero in roster:
 		for trait_name in hero.paths:
 			var card: Dictionary = classes[trait_name].duplicate()
@@ -45,9 +43,9 @@ func _run() -> void:
 	)
 	print("Maximum palm-to-prop distance in mm ", widest)
 	print("Offers ", offers, ", peak prop turn ", peak_prop_turn)
-	check(offers == 32, "Missing healer releases")
+	check(offers == 48, "Missing healer releases")
 	check(peak_prop_turn < .55, "Off-hand spun during cast")
-	check(builds == 18, "Missing classes")
+	check(builds == 25, "Missing classes")
 	check(min_block > .65, "Guard turned shield away")
 	check(drift < .002, "A planted ankle slipped")
 	check(change < .42, "Sudden wrist turn")
@@ -62,6 +60,8 @@ func _check_build(id: String, card: Dictionary) -> void:
 	var bones: Skeleton3D = a.bones
 	var build := id + "/" + str(card.title)
 	var guarding: bool = card.role == "Tank"
+	var sparks: Array[Vector3] = []
+	a.mend_release.connect(func(at: Vector3, _tint: Color): sparks.append(at))
 	a.facing_target = true
 	a.aim = Vector3.BACK
 	var gear := {
@@ -83,6 +83,7 @@ func _check_build(id: String, card: Dictionary) -> void:
 			var prop: MeshInstance3D = a.attire.relics.harness._left
 			var carried := prop.transform
 			var last := bones.get_bone_global_pose(wrist).basis * prop.basis
+			sparks.clear()
 			a.gesture("guard" if guarding else "mend")
 			a.gesture("technique")
 			for frame in 55:
@@ -104,10 +105,14 @@ func _check_build(id: String, card: Dictionary) -> void:
 						offers += 1
 						var hand := palm * Vector3(-.024, -.323, .132)
 						check(hand.x < -.3 and hand.z > .36, build + " obscured face")
-						check(bones.to_local(a.weave.origin).distance_to(hand) < .2, build + " loose spark")
+						check(sparks.size() == 1, build + " missing healing spark")
+						if sparks.size() == 1:
+							_check_origin(bones, prop, sparks[0], build)
 						if kit:
 							_grip(prop, card.title)
-							if card.starter_prop == "Linden":
+							if card.starter_prop == "Stonecut":
+								check(facing.z.normalized().z > .8, build + " turned shield away")
+							elif card.starter_prop == "Linden":
 								check(facing.z.y > .8, build + " dropped book")
 							else:
 								check(facing.y.y > .9, build + " inverted lantern")
@@ -118,17 +123,56 @@ func _check_build(id: String, card: Dictionary) -> void:
 						check(shield.visible, build + " missing shield")
 						var normal := shield.global_basis.z.normalized()
 						min_block = minf(min_block, normal.dot(a.global_basis.z))
+			check(sparks.size() == (0 if guarding else 1), build + " healing release count")
 			check(carried.is_equal_approx(prop.transform), build + " changed carry")
 			check(
 				bones.support.weight == 0. and bones.support.hips.is_zero_approx(),
 				build + " stalled"
 			)
+		if card.title == "Oathkeeper":
+			_check_handoff(a, build)
 	a.gesture("attack")
 	a._process(STEP)
 	var clock := a.attack
 	a.gesture("mend")
 	check(a.attack == clock and clock > 0., build + " interrupted attack")
 	a.free()
+
+
+func _check_origin(bones: Skeleton3D, prop: MeshInstance3D, point: Vector3, build: String) -> void:
+	check(point.is_finite(), build + " cancelled release")
+	var palm := bones.get_bone_global_pose(bones.find_bone("WristL"))
+	var local := palm.affine_inverse() * bones.to_local(point)
+	if bones.career == "Oathkeeper" and prop.visible:
+		var face := prop.transform.affine_inverse() * local
+		check(face.z > .10 and face.z < .25, build + " spark behind or beyond shield")
+		check(Vector2(face.x, face.y).length() < .05, build + " spark off shield center")
+	else:
+		check(local.distance_to(Vector3(-.024, -.323, .132)) < .2, build + " loose spark")
+
+
+func _check_handoff(a: Node3D, build: String) -> void:
+	var releases: Array[Vector3] = []
+	var contacts: Array[Vector3] = []
+	var cast := func(at: Vector3, _tint: Color):
+		releases.append(at)
+		_check_origin(a.bones, a.attire.relics.harness._left, at, build)
+	var strike := func(at: Vector3): contacts.append(at)
+	a.spell_release.connect(cast)
+	a.melee_contact.connect(strike)
+	for shot in ["leaf", "", "leaf"]:
+		releases.clear()
+		contacts.clear()
+		check(a.casts("attack", shot) == (shot != ""), build + " attack mode")
+		a.gesture("attack", shot)
+		for frame in 30:
+			a._process(1. / 24.)
+		if shot:
+			check(releases.size() == 1 and contacts.is_empty(), build + " ranged attack")
+		else:
+			check(releases.is_empty() and contacts.size() == 1, build + " melee fallback")
+	a.spell_release.disconnect(cast)
+	a.melee_contact.disconnect(strike)
 
 
 func _grip(item: MeshInstance3D, title: String) -> void:

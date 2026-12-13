@@ -1,10 +1,13 @@
 extends SceneTree
+
+const CAREERS := preload("field_career_data.gd")
 ## Sample the actual rigid-part vertices and sole pads as nine founders
 ## fall and rise on a bank. Optional STUDIO_OUT captures one rendered grade.
 ## STUDIO_OUTFITS=1 checks every frame of every legal starter combination.
 ## STUDIO_OUTFITS=equipped runs the same route with the upgraded motion-test gear.
 const ACTOR := preload("res://field_actor.gd")
 var out := OS.get_environment("STUDIO_OUT")
+var takes := OS.get_environment("STUDIO_TAKE").split(",", false)
 var equipped := OS.get_environment("STUDIO_OUTFITS") == "equipped"
 var all_outfits := equipped or OS.get_environment("STUDIO_OUTFITS") == "1"
 var stage := SubViewport.new()
@@ -39,24 +42,22 @@ func _run() -> void:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color("677062")
 		floor_mesh.material_override = mat
-	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
-	var roster: Array = JSON.parse_string(
-		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
-	)
+	var roster := CAREERS.roster()
 	var outfits := []
-	var classes := {}
-	for row in roster:
-		classes[row.trait] = row
+	var classes := CAREERS.classes(roster)
 	for row in roster:
 		for path in (row.paths if all_outfits else [row.trait]):
 			var kit: Dictionary = classes[path].duplicate()
 			kit.id = row.id
+			kit.path = path
 			outfits.append(kit)
-	if all_outfits and outfits.size() != 27:
+	if all_outfits and outfits.size() != 38:
 		_fail("incomplete starter wardrobe")
 	print("Testing %d outfits" % outfits.size())
 	for slope in [Vector2(.17, -.05), Vector2(-.16, .19), Vector2.ZERO]:
 		for row in outfits:
+			if out and not takes.is_empty() and row.id + "-" + row.path not in takes:
+				continue
 			await _route(row, slope)
 		if out:
 			break
@@ -70,7 +71,7 @@ func _run() -> void:
 
 func _route(row: Dictionary, slope: Vector2) -> void:
 	var id: String = row.id
-	var label := id + "-" + str(row.trait) if all_outfits else id
+	var label := id + "-" + str(row.path) if all_outfits else id
 	var sample := {"hero_id": id, "id": "0", "x": 0., "z": 0., "hp": 9}
 	var hero := ACTOR.new()
 	stage.add_child(hero)
@@ -111,6 +112,8 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			hero.badge.hide()
 		hero._process(1. / 60.)
 		var still := frame in [29, 40, 46, 51, 56, 60, 65, 84, 99, 106, 117, 138]
+		if out and frame in [37, 120, 124]:
+			still = true
 		if not still and (frame < 29 or (not all_outfits and id not in ["rook", "kest"])):
 			continue
 		for link in links:

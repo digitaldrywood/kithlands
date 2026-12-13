@@ -45,7 +45,7 @@ const PALMS := {
 	"rook": [Vector3(.042, -.365, .187), Vector3(.056, -.345, .186), Vector3(.074, -.317, .147)],
 	"sol": [Vector3(.051, -.358, .189), Vector3(.067, -.333, .179), Vector3(.076, -.317, .147)],
 	"oren": [Vector3(.053, -.363, .196), Vector3(.071, -.335, .185), Vector3(.201, .061, -.033)],
-	"kest": [Vector3(.201, .061, -.033)],
+	"kest": [Vector3(.201, .061, -.033), Vector3(.05764, -.34426, .17239), Vector3(.06231, -.33181, .17184)],
 }
 # The cloth cuff hangs below the elbow. Harder armor bears the load
 # farther up the arm, where the pauldron or segmented plates project.
@@ -55,6 +55,7 @@ const SLEEVES := {
 	"Plate": [Vector3(.194, -.014, 0.), Vector3(.202, -.094, 0.), Vector3(.200, -.168, 0.)],
 }
 const HEMS := {
+	"Plate": [Vector3(.28175, .69497, -.04651), Vector3(.289, .694, 0.)],
 	"Cloth": [Vector3(.346, .171, .076), Vector3(.366, .202, -.019)],
 	"Mail": [Vector3(.244, .626, -.088), Vector3(.259, .626, -.045)],
 	"Leather": [Vector3(.285, .695, -.040), Vector3(.295, .672, .004)],
@@ -136,7 +137,11 @@ static func height(actor: Node3D, normal: Vector3) -> float:
 	if coat.mesh:
 		var torso := bones.get_bone_global_pose(bones._ids.Traveler)
 		var cut: String = costume.skirt if costume.skirt else armor
-		if HEMS.has(cut) and (cut == "Cloth" or not (costume.cut & 4)):
+		if cut == "Pinion":
+			# A feather can touch before the hand as Kest rolls upright.
+			var marks := _marks(costume.shapes[cut], .25)
+			low = minf(low, _support(axis, torso * coat.transform, marks))
+		elif HEMS.has(cut) and (cut == "Cloth" or not (costume.cut & 4)):
 			low = minf(low, _support(axis, torso * coat.transform, HEMS[cut]))
 		else:
 			var bounds := coat.mesh.get_aabb()
