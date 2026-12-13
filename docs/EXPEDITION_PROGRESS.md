@@ -11,6 +11,9 @@ after 16813508. Tested a real Mill Bat fight, two separate pouches,
 gold before gear, portrait touch, server restart and disabling Auto-loot
 from B. Manual drops keep their rolled gear across saves. A native
 preview mismatch led to a regression test for every class pairing.
+After 9f029739, the browser also reopened a partial pile after walking
+away, saving and restarting the server. All nine rare hunt routes now
+find the trophy by item ID and take its row after the fight.
 
 ## December 12 · Adventure cards and typing
 

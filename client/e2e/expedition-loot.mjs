@@ -134,6 +134,27 @@ try {
     return result;
   }
 
+  async function restart() {
+    // Flush via the real adventure shelf, then start a fresh server on disk.
+    const [listing] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().startsWith(base + "/step?") &&
+          r.url().includes("list=1") &&
+          r.ok(),
+      ),
+      page.keyboard.press("F8"),
+    ]);
+    assert.equal((await listing.json()).length, 9);
+    await page.goto("about:blank");
+    const stopped = once(server, "exit");
+    server.kill();
+    await stopped;
+    await launch();
+    await page.setViewportSize(landscape);
+    return enter();
+  }
+
   const start = await enter();
   assert.equal(start.auto_loot, false);
   if (battle) {
@@ -176,6 +197,27 @@ try {
     assert.equal(left.gold, 0);
     assert.equal(left.items[0].id, gear.id);
     await shot("desktop-gear");
+    if (process.argv.includes("--return")) {
+      await page.keyboard.press("Escape");
+      await shot("closed");
+      await page.keyboard.down("d");
+      try {
+        await frame((f) => f.loot.length === 2 && f.loot.every((p) => !p.near));
+      } finally {
+        await page.keyboard.up("d");
+      }
+      await shot("away");
+      const resumed = await restart();
+      assert.equal(resumed.gold, gold.gold);
+      assert.equal(copies(resumed), 0);
+      const remaining = resumed.loot.find((p) => p.id === first.id);
+      assert(remaining && !remaining.near);
+      assert.equal(remaining.gold, 0);
+      assert.deepEqual(remaining.items, left.items);
+      await page.keyboard.press("y");
+      await frame((f) => f.loot.some((p) => p.id === first.id && p.near));
+      await shot("reopened");
+    }
 
     await page.setViewportSize(portrait);
     await shot("portrait-gear");
@@ -183,6 +225,10 @@ try {
     assert.equal(taken.gold, gold.gold);
     assert.equal(taken.loot[0].id, other.id);
     assert.equal(copies(taken), 1);
+    const received = taken.inventory.find((item) => item.id === gear.id);
+    for (const key of ["name", "form", "power", "armor", "rarity", "level"]) {
+      assert.equal(received[key], gear[key], key);
+    }
     await shot("portrait-collected");
 
     await page.keyboard.press("y");
@@ -195,24 +241,7 @@ try {
     assert.equal(automatic.gold, gold.gold + other.gold);
     await shot("portrait-auto");
 
-    // Flush via the real adventure shelf, then start a fresh server on disk.
-    const [listing] = await Promise.all([
-      page.waitForResponse(
-        (r) =>
-          r.url().startsWith(base + "/step?") &&
-          r.url().includes("list=1") &&
-          r.ok(),
-      ),
-      page.keyboard.press("F8"),
-    ]);
-    assert.equal((await listing.json()).length, 9);
-    await page.goto("about:blank");
-    const stopped = once(server, "exit");
-    server.kill();
-    await stopped;
-    await launch();
-    await page.setViewportSize(landscape);
-    const restored = await enter();
+    const restored = await restart();
     assert.equal(restored.auto_loot, true);
     assert.equal(restored.gold, automatic.gold);
     assert(!restored.loot?.length);

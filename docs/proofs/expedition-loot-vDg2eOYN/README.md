@@ -19,6 +19,13 @@ bag held exactly one copy and 18 gold. B switched Auto-loot back off.
 
 ![Desktop and portrait checks](choice.jpg)
 
+The return check took 11 gold and closed the window. The leader walked
+out of reach. After an F8 save and a fresh server process, Y walked back
+to the same pile. Its gold stayed gone. The remaining item kept its exact
+ID and attributes. Original screenshots are in client/tmp/loot-AiDEO3.
+
+![Closing a partial pile and returning after restarting](return.jpg)
+
 ## Mac
 
 The native tour creates a fresh hero, fights, presses Y, invokes Loot all
@@ -42,13 +49,13 @@ FIELD_PORT=20045 scripts/expedition.command build
 pkg=$(bash scripts/expedition_browser.sh 20045)
 node client/e2e/expedition-loot.mjs "$(basename "$pkg")" --battle
 node client/e2e/expedition-loot.mjs "$(basename "$pkg")" --click
-node client/e2e/expedition-loot.mjs "$(basename "$pkg")"
+node client/e2e/expedition-loot.mjs "$(basename "$pkg")" --return
 FIELD_PORT=20046 scripts/expedition.command app
 app=client/tmp/expedition-20046/Kithlands.app
 codesign --verify --deep --strict "$app"
 proof=$(mktemp -d "$PWD/client/tmp/loot-XXXXXXXX")
 FIELD_FOUNDER=1 FIELD_PROOF="$proof/fitted" "$app/Contents/MacOS/Kithlands"
-(cd server && go vet ./cmd/mill_preview && go test -race ./cmd/mill_preview -run 'Test(Loot|FieldAdventure$|Hunt|TempestPressure|HomelandQuarr)' -count=1)
+(cd server && go vet ./cmd/mill_preview && go test -race ./cmd/mill_preview -run 'Test(Loot|FieldAdventure$|Hunt|TravelForRareHunts|TempestPressure|HomelandQuarr)' -count=1)
 make balance-sim
 (cd client && npm test && npm run build)
 ```
