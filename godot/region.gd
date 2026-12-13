@@ -3,6 +3,7 @@ extends Node3D
 # Foliage and small stones are deterministic, renderer-only dressing.
 const SURFACES := preload("res://region_materials.gd")
 const CELL := 13.0
+const WOOD_JITTER := .8
 const KIT := preload("res://assets/region.glb")
 const ORIGINS := "res://assets/region_origins.glb"
 const BASE := "res://assets/origin_base.scn"
@@ -356,16 +357,30 @@ func contains(rects: Array[Rect2], p: Vector2) -> bool:
 	return false
 
 
+# Only rectangles touching this column can contain a sample. Keep the
+# exact point checks and random draws in their original order.
+func _column(rects: Array[Rect2], center: float) -> Array[Rect2]:
+	var candidates: Array[Rect2] = []
+	# Round the bounds to the same precision as the sampled Vector2.
+	var limits := Vector2(center - WOOD_JITTER, center + WOOD_JITTER)
+	for rect in rects:
+		if rect.position.x <= limits.y and rect.end.x >= limits.x:
+			candidates.append(rect)
+	return candidates
+
+
 func woods() -> void:
 	for a in range(-44, 45):
+		var blocks := _column(scatter, a * 2.)
+		var rooms := _column(masks, a * 2.)
 		for b in range(-39, 40):
-			var x := a * 2.0 + rng.randf_range(-0.8, 0.8)
-			var z := b * 2.0 + rng.randf_range(-0.8, 0.8)
-			if absf(x) < 1.95 or contains(scatter, Vector2(x, z)):
+			var x := a * 2.0 + rng.randf_range(-WOOD_JITTER, WOOD_JITTER)
+			var z := b * 2.0 + rng.randf_range(-WOOD_JITTER, WOOD_JITTER)
+			if absf(x) < 1.95 or contains(blocks, Vector2(x, z)):
 				continue
 			var yaw := rng.randf() * TAU
 			var n := rng.randf()
-			if contains(masks, Vector2(x, z)):
+			if contains(rooms, Vector2(x, z)):
 				var kind: String = "Litter" if n < 0.53 else "Tuft" if n < 0.77 else "Pebbles"
 				place(kind, x, z, rng.randf_range(0.4, 1.05), yaw, 0)
 				continue

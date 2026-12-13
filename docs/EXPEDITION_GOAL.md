@@ -622,7 +622,7 @@ Target:
 - [ ] 30–60 FPS in supported browsers
 - [ ] Playable performance on Android tablets
 - [ ] Reasonable initial downloads
-- [ ] Short startup and region transition times
+- [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. Multi-second startup and region loads remain open.
 - [ ] Stable memory consumption
 
 Maintain:

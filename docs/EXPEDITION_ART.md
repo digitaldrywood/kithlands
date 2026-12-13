@@ -6,6 +6,24 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Check the Vale woods
+
+The forest grows one column at a time. Each tree can shift up to 0.8 m
+either way, so only obstacles touching that strip can affect its placement.
+The final rectangle check keeps paths and buildings clear. Preserve the order
+of random draws because the riverbed uses the same generator afterwards.
+
+Use the staged game directory and a disposable field initialization response
+containing the world. Run from the repository root.
+
+```sh
+godot --headless --path "$stage/game" --script "$PWD/scripts/field_woods_test.gd" -- "$frame"
+```
+
+This alternates a full scan and a filtered one across seven seeds, checks
+the ordered transforms and the final generator state, then prints median
+microseconds for the woodland loop alone. Time first frames separately.
+
 ## Check shafts and vents
 
 Use `FIELD_AIR=1` on both the Mac benchmark and the Chrome driver.

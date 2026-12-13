@@ -2,6 +2,14 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[Woodland placement](EXPEDITION_ART.md#check-the-vale-woods) · After 9d464d1f,
+the headless Mac comparison measured 47.85 ms for a full scan and 28.04 ms
+for the column filter. Seven seeds matched exactly. Water and vegetation
+checks also passed. The locally signed Mac app completed the 16-shot founder tour
+(shelf-tiWuJxEL/woods.webp). The rebuilt Chrome release passed the Mill Bat
+fight, loot inspection and pickup (shelf-tiWuJxEL/wood-loot.webp).
+The remaining startup time needs separate profiling.
+
 [Distant reef and rough water](proofs/expedition-shelf-tiWuJxEL/README.md) · The horizon test passed all eight final views.
 Verified 28 comparison pairs, 880 client tests, the client build, 13 targeted
 Go tests, imported assets, climate, water, vegetation and the Mac signature.
