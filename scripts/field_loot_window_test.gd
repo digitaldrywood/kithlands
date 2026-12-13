@@ -30,11 +30,18 @@ func _run() -> void:
 			"id": "gear-%d" % items.size(), "name": caption,
 			"level": 12, "slot": "main_hand", "rarity": "uncommon", "icon": "bag"
 		})
-	var pile := {"id": "d", "name": "Mill Bat", "gold": 6, "items": items, "near": true}
+	var pile := {"id": "d", "name": "Vesper, Keeper of the Orchard", "gold": 6, "items": items, "near": true}
 	window.refresh({"loot": [pile]})
 	window.open("d")
 	for i in 6:
 		await process_frame
+	_check(window._title.get_line_count() == 2, "missing epithet")
+	_check(window._title.get_visible_line_count() == 2, "hidden epithet")
+	_check(window._title.get_rect().end.y < window._scroll.position.y, "header overlaps gold")
+	for line in window._title.text.split("\n"):
+		var font := window._title.get_theme_font("font")
+		var pt := window._title.get_theme_font_size("font_size")
+		_check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x <= window._title.size.x, "clipped title")
 	_check(window._scroll.get_v_scroll_bar().visible, "missing scrollbar")
 	for row in window._rows.get_children():
 		var name_label := row.get_child(1) as Label
@@ -59,5 +66,9 @@ func _run() -> void:
 		root.get_texture().get_image().save_png(out + "-end.png")
 	last.pressed.emit()
 	_check(orders == PackedStringArray(["loot:d:gear-3"]), "incorrect loot selection")
+	pile.name = "Mill Bat"
+	window.refresh({"loot": [pile]})
+	await process_frame
+	_check(window._title.text == "Mill Bat" and window._title.get_theme_font_size("font_size") == 20, "short title not restored")
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)

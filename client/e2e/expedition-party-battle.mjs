@@ -19,8 +19,8 @@ assert(
 const court = process.argv.includes("--court");
 const measureShaders = process.env.FIELD_SHADER_TIMING === "1";
 const tall = process.argv.includes("--tall");
-if (tall && !process.argv.includes("--cycle"))
-  throw Error("Use --tall with --cycle for portrait targeting");
+if (tall && !court && !process.argv.includes("--cycle"))
+  throw Error("Use --tall with --cycle or --court for portrait targeting");
 const portrait = tall || process.argv.includes("--touch");
 const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/party-battle-"));
@@ -154,6 +154,15 @@ try {
     const striker = f.party[1];
     const entry = {
       counter: f.skills?.find((s) => s.counter)?.id,
+      ...(court && {
+        gold: f.gold,
+        drop: f.loot?.find((p) => p.name.startsWith("Vesper")),
+        bag:
+          f.inventory &&
+          Object.fromEntries(
+            f.inventory.map((item) => [item.id, item.quantity]),
+          ),
+      }),
       cast: f.cast,
       caster: f.caster,
       striker: striker.hero_id,
@@ -183,6 +192,8 @@ try {
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
+      last.drop?.id !== entry.drop?.id ||
+      last.drop?.near !== entry.drop?.near ||
       last.counter !== entry.counter ||
       last.cast !== entry.cast ||
       last.channel !== entry.channel ||
@@ -269,17 +280,31 @@ try {
     const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
     assert.equal(opening.striker, "kest");
     assert.equal(opening.active, "normal");
-    await page.keyboard.press("Tab");
+    const useSkill = async (key) => {
+      if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
+      else await page.keyboard.press(key);
+    };
+    // The first snapshot precedes on-demand scene loading. Input resumes
+    // when the renderer starts requesting subsequent field frames.
+    const readyBy = Date.now() + 60000;
+    while (recipes.frames < 4 && Date.now() < readyBy)
+      await page.waitForTimeout(50);
+    assert(recipes.frames >= 4, "Court did not resume after scene loading");
+    if (tall) {
+      await shot("landing");
+      await page.touchscreen.tap(675, 159);
+    } else await page.keyboard.press("Tab");
     await waitFor((f) => f.focus === "vault_hound");
     await shot("target");
-    await page.mouse.click(522, 180, { button: "right" });
+    if (tall) await page.touchscreen.tap(420, 183);
+    else await page.mouse.click(522, 180, { button: "right" });
     await waitFor((f) => f.active === "boss");
     await shot("engaged");
     if (process.argv.includes("--counter")) {
       await waitFor((f) => f.counter === "interrupt");
       await page.waitForTimeout(120);
       await shot("counter");
-      await page.keyboard.press("5");
+      await useSkill("5");
       await waitFor((f) =>
         f.hits.some(
           ([actor, kind, target]) =>
@@ -293,7 +318,7 @@ try {
     const deadline = Date.now() + 70000;
     let turn = 0;
     while (Date.now() < deadline && trace.at(-1).foes[0]?.[1] > 0) {
-      await page.keyboard.press(keys[turn++ % keys.length]);
+      await useSkill(keys[turn++ % keys.length]);
       if (turn === 12) await shot("fight");
       await page.waitForTimeout(740);
     }
@@ -307,6 +332,32 @@ try {
         ),
       ),
     );
+    if (process.argv.includes("--rewards")) {
+      const defeated = await waitFor((f) => f.drop && !f.foes[0]?.[1]);
+      assert.equal(defeated.gold, opening.gold);
+      const { id, gold, items } = defeated.drop;
+      assert(gold > 0 && items?.some((i) => i.slot));
+      assert(items.some((i) => i.id === "bell_ash"));
+      if (tall) await page.touchscreen.tap(370, 850);
+      else await page.keyboard.press("y");
+      if (!defeated.drop.near) await waitFor((f) => f.drop?.near);
+      await page.waitForTimeout(350);
+      await shot("rewards");
+      if (tall) await page.touchscreen.tap(530, 793);
+      else await page.mouse.click(745, 514);
+      const collected = await waitFor(
+        (f) => !f.foes[0]?.[1] && f.drop?.id !== id,
+      );
+      assert.equal(collected.gold, defeated.gold + gold);
+      for (const item of items) {
+        assert.equal(
+          collected.bag[item.id],
+          (opening.bag[item.id] ?? 0) + item.quantity,
+        );
+      }
+      await page.waitForTimeout(250);
+      await shot("collected");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS · Vesper defeated through browser controls");
   } else if (process.argv.includes("--channel")) {

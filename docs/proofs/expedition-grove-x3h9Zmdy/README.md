@@ -11,7 +11,7 @@ action until the cast runs out. It issues no command.
 Chrome reported a Daze hit on Vesper from Rowan and cleared the cue.
 The browser driver resumed its regular rotation and defeated Vesper.
 The native capture stops at the first cue. The automated tests use
-disposable saves. The device runs here cover desktop only.
+disposable saves. These first two runs used desktop controls.
 
 ## Does the party need more healing?
 
@@ -65,3 +65,47 @@ node client/e2e/expedition-party-battle.mjs 20137 --court --counter
 pkg=$(bash scripts/expedition_browser.sh 20137 | tail -1)
 FIELD_SCENARIO="$pkg/vesper.json" FIELD_PORT=20138 FIELD_DEN=1 FIELD_COUNTER=1 FIELD_PROOF="$(mktemp -d)/mac" scripts/expedition.command mac
 ```
+
+## A third seed
+
+[63 further replays](third-seed.csv) used the same matrix on seed 4096
+after adding the cue. The nine basic-only parties had six knockdowns and
+zero wipes at the default threshold. At 60% there were 12 knockdowns and
+two wipes. At 90% all nine parties finished standing. Both single-skill
+approaches again kept every party member up. The driver uses server
+readiness and cast timing directly. It does not read the highlight.
+
+## From cast to collection
+
+The initial portrait test tapped during scene loading. The driver now
+waits for live field updates before selecting Vesper. Chrome touch
+emulation runs at 740 × 1120. It taps the target plaque to select and
+engage, then uses the action bar, Loot Vesper and Loot all. The desktop
+run uses Tab, right click, number keys, Y and a click on Loot all.
+
+![Touch controls during a cast, inspection and pickup](touch.webp)
+
+![Desktop loot before and after collection](loot.webp)
+
+The heading puts the title on its own line so Close stays in place.
+Both browser runs kept 243 gold until pickup. Loot all brought that
+to 311 and added the rolled gloves and Bell ash in the exact quantities
+shown. The isolated layout test uses synthetic rewards to force
+a scrollbar and changes the heading back to Mill Bat.
+
+```sh
+(cd server && KITHLANDS_COURT_SEED=4096 KITHLANDS_COURT_MATRIX=1 go test ./cmd/mill_preview -run '^TestCourtPressure$/.*-oren$' -count=1 -v -parallel=3 -timeout=20m)
+LOOT_OUT="$(mktemp -d)/panel" godot --path godot --script "$PWD/scripts/field_loot_window_test.gd"
+FIELD_PORT=20141 scripts/expedition.command build
+node client/e2e/expedition-party-battle.mjs 20141 --court --counter --rewards --tall
+node client/e2e/expedition-party-battle.mjs 20141 --court --counter --rewards
+bash scripts/expedition_browser.sh 20141
+FIELD_PORT=20142 scripts/expedition.command app
+codesign --verify --deep --strict client/tmp/expedition-20142/Kithlands.app
+```
+
+
+The full Go suite passed with `GOFLAGS=-timeout=25m make test`.
+In client, `npm test -- --maxWorkers=2` passed 880 tests and
+`npm run build` finished with a chunk size warning. The browser
+tests above run the Godot export independently of that client build.

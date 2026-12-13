@@ -215,7 +215,12 @@ func _request(key: String) -> void:
 
 
 func _present(pile: Dictionary) -> void:
-	_title.text = pile.name
+	# Keep the enemy and epithet together without crowding Close.
+	var parts := str(pile.name).split(", ", false, 1)
+	var two_lines := parts.size() == 2
+	_title.text = "\n".join(parts)
+	_title.add_theme_constant_override("line_spacing", 0)
+	_title.add_theme_font_size_override("font_size", 16 if two_lines else 20)
 	_title.tooltip_text = pile.name
 	for child in _rows.get_children():
 		_rows.remove_child(child)

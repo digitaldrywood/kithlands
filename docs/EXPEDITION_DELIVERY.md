@@ -1,5 +1,15 @@
 # Play the December 13 expedition
 
+## December 13 · From cast to loot
+
+[Vesper and rewards](http://127.0.0.1:20143/#vesper) · [New campaign](http://127.0.0.1:20144/) · [Browser folder](../client/tmp/Kithlands-Browser-jczBYUpm) · [Mac app](../client/tmp/expedition-20142/Kithlands.app) · [Touch and desktop](proofs/expedition-grove-x3h9Zmdy/README.md#from-cast-to-collection)
+
+On touch, tap the target selector, then the name on the target card
+to engage. Tap Daze when its turquoise chevron appears. After victory,
+tap **Loot Vesper** above the action bar to see the gold, gloves and
+Bell ash. Auto-loot starts off. The campaign uses
+`grove-final-x3h9Zmdy.json` and the drill uses a separate copy.
+
 ## December 13 · Counter a cast
 
 [Try the Vesper drill](http://127.0.0.1:19714/#vesper) · [Fresh campaign](http://127.0.0.1:20140/) · [Browser folder](../client/tmp/Kithlands-Browser-npw4k5bF) · [Mac app](../client/tmp/expedition-20139/Kithlands.app) · [Screens and measurements](proofs/expedition-grove-x3h9Zmdy/README.md)
