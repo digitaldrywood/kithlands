@@ -95,3 +95,29 @@ Reviewed warning, crest, impact and recovery in both landscapes. The web
 and Mac capture scripts sample at different times. In Glasshouse Hollow
 the browser crest image already showed loot, so it cannot verify the
 spell peak. These are single-hero framing checks.
+
+## Results for e4377622
+
+Both full Go runs passed. The second covered the final movement logic
+(629.793 s for mill_preview). The class drill setup changed after that
+run started, so the final fixture also ran separately and under the race
+detector. Balance simulation, the targeted race run, 880 client tests,
+the client build and local app signature verification passed.
+
+```sh
+(cd server && go test ./cmd/mill_preview -run '^TestHybridDrill$' -count=1)
+(cd server && go test -race ./cmd/mill_preview -run 'Test(Backline|CombatPosition|Tactics|Stormbreak|ResumeMarch|Ranged|Hybrid|Enemy|Focus|ProfileTarget|CompanionSafeBasic|BasicRange|GuardPost|Oathkeeper|FoundersRespond|SkillApproach)' -count=1)
+node client/e2e/expedition-party-battle.mjs 20365 --cycle --tall --headless
+node client/e2e/expedition-party-battle.mjs 20365 --reckoning --guard --tall --retry --brief --headless
+```
+
+The tall screen run switched enemy focus twice while keeping control of
+Alden. The boss test guarded on the first attempt and interrupted on the
+second. It measures automated inputs, not human reaction time.
+
+Local proof directories under client/tmp/ include party-battle-yoCEKR
+and party-battle-FA9nwi (hybrids-1.jpg through hybrids-4.jpg in Chrome
+and WebKit), party-battle-AnUPnT (arrow.jpg and stone.jpg),
+party-battle-4B77gU (passing.jpg and intercept.jpg), party-battle-1wTl2B
+(lock_captain.jpg and lock_scribe.jpg) and party-battle-3Fo3Nh
+(guarded.jpg, review.jpg and second.jpg).
