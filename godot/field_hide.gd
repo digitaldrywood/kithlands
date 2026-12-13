@@ -23,9 +23,7 @@ const PIGMENT := {
 	"cf_pat14": "735136"
 }
 const DETAIL := preload("res://field_hide.gdshader")
-const FIBRES := preload("res://surfaces/oak.png")
 const GRAIN := preload("res://surfaces/hide.png")
-const SPECKLE := preload("res://surfaces/moraine.png")
 static var cache := {}
 static var focused := {}
 static var spoils := {}
@@ -149,7 +147,7 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			var hide := kind == "kiln_newt" and source.resource_name == "Storm pelt"
 			finish.set_shader_parameter("newt", hide)
 			finish.set_shader_parameter("shell", shell)
-			var field := FIBRES if fur else SPECKLE
+			var field := load("res://surfaces/oak.png" if fur else "res://surfaces/moraine.png")
 			finish.set_shader_parameter("texture_field", GRAIN if hide else field)
 			finish.set_shader_parameter("rough", source.roughness)
 			finish.set_shader_parameter("metal", source.metallic)

@@ -1,5 +1,13 @@
 # Play the December 13 expedition
 
+## December 13 · Range practice
+
+Try **Range drill.command** for a solo exchange at 5.4 m. Use **Class
+drill.command** for party handoffs. Ranged companions look for space
+when a second melee enemy closes in. The browser loads terrain after
+character selection and can retry a damaged archive without repeating
+creation. [See both fights and download measurements](proofs/expedition-amber-NYl0iNOC/README.md).
+
 ## December 13 · Room to cast
 
 When a wall blocks both rows behind the tank, ranged companions try each

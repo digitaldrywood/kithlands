@@ -143,9 +143,14 @@ function packBlocks(response) {
     return new Response(stream, {headers: response.headers, status: response.status});
 }
 const packURL = location.origin + '/packs/';
+const requestedPacks = new Set();
 window.fetch = (url, init) => {
     if (init?.method === 'GET' && typeof url === 'string' && url.startsWith(packURL) && url.endsWith('.zip')) {
-        return send(url, init).then(packBlocks);
+        // The loader verifies the archive digest and retains valid packs.
+        // A second request can follow a corrupt but cacheable HTTP 200.
+        const retrying = requestedPacks.has(url);
+        requestedPacks.add(url);
+        return send(url, retrying ? {...init, cache: 'reload'} : init).then(packBlocks);
     }
     if (init?.method === 'POST' && typeof url === 'string' && url.startsWith(fieldURL)) {
         return send(url, {...init, keepalive: true});

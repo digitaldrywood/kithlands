@@ -8,6 +8,7 @@ case "$(basename "$0")" in
   "Black Flood drill.command") port=19725; company=flood ;;
   "Aftershock drill.command") port=19715; company=aftershock ;;
   "Vesper drill.command") port=19714; company=vesper ;;
+  "Range drill.command") port=19732; company=lane ;;
   "Class drill.command") port=19731; company=hybrids ;;
   "Boss drill.command") port=19713; company=battle ;;
   *) echo "Package a web build with scripts/expedition_browser.sh first." >&2; exit 2 ;;
@@ -29,7 +30,7 @@ show_game() {
 }
 drill=false
 if same_release; then show_game; exit 0; fi
-if [[ "$company" == hybrids || "$company" == battle || "$company" == vesper || "$company" == aftershock || "$company" == flood ]]; then
+if [[ "$company" == lane || "$company" == hybrids || "$company" == battle || "$company" == vesper || "$company" == aftershock || "$company" == flood ]]; then
   # The drill server reads this file once and keeps settings in memory.
   dir="$PWD"
   drill=true

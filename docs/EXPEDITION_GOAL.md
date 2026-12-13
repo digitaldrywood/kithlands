@@ -625,7 +625,7 @@ Target:
 - [ ] 60 FPS on the native Mac at an appropriate quality setting
 - [ ] 30–60 FPS in supported browsers
 - [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
-- [ ] Reasonable initial downloads · [14.12 MB initial Brotli pack, 8.19 MB first field](proofs/expedition-entry-Bb9PcisH/README.md). Full cold mobile transfer still needs measurement.
+- [ ] Reasonable initial downloads · [17.33 MB compressed core including engine and JS, 12.42 MB shared field](proofs/expedition-amber-NYl0iNOC/README.md#when-the-field-opens). Full cold mobile transfer still needs measurement.
 - [x] [Keep one loading screen through the first playable draw](proofs/expedition-arrival-frZL4fIF/README.md) and expose recovery after a failed pack.
 - [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. [Cache-enabled Chrome reloads](proofs/expedition-arrival-frZL4fIF/README.md#measuring-a-normal-reload) still took 6.2–6.5 seconds in two local samples. [Browser loading measurements](proofs/expedition-launch-KSgsfR59/README.md) show faster cold starts with grouped archive reads and 29.5% smaller landscapes. Multi-second startup and region loads remain open.
 - [ ] Stable memory consumption
@@ -827,4 +827,5 @@ Added December 12 at the player's request.
 - [x] Offer [four or five careers per ancestry](proofs/expedition-classes-1calfDYR/README.md), including a plate healer, a support damage dealer and a control tank. Keep the three active party slots.
 - [x] Keep [both sides of a ranged fight](proofs/expedition-range-tPoFbjGT/README.md) in view during class drill handoffs.
 - [x] [Try both flanks](proofs/expedition-sunrise-ZcLCBZSr/README.md) before abandoning ranged positions at a wall.
+- [x] [Avoid secondary melee threats and practice a two-way ranged fight](proofs/expedition-amber-NYl0iNOC/README.md).
 - [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel.

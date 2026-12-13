@@ -133,7 +133,7 @@ if [[ "$mode" != mac ]]; then
     gzip -nc "$asset" > "$asset.gz.tmp"
     mv "$asset.gz.tmp" "$asset.gz"
     rm -f "$asset.br"
-    if command -v brotli >/dev/null && brotli -q 7 -c "$asset" > "$asset.br.tmp"; then
+    if command -v brotli >/dev/null && bash scripts/expedition_brotli.sh "$asset" > "$asset.br.tmp"; then
       if (( $(wc -c < "$asset.br.tmp") < $(wc -c < "$asset.gz") )); then
         mv "$asset.br.tmp" "$asset.br"
       fi

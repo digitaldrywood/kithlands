@@ -59,7 +59,7 @@ func ensure(id: String, done: Callable) -> bool:
 	var request := HTTPRequest.new()
 	requests[id] = request
 	add_child(request)
-	request.timeout = 35
+	request.timeout = maxf(35.0, 10.0 + float(missing[id].bytes) / 250000.0)
 	request.download_chunk_size = 512 * 1024
 	request.body_size_limit = int(missing[id].bytes)
 	request.request_completed.connect(_received.bind(id, request))

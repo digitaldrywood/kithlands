@@ -154,3 +154,26 @@ func TestCombatPositionLineOfSight(t *testing.T) {
 		}
 	}
 }
+
+func TestCombatPositionSecondThreat(t *testing.T) {
+	for _, member := range []int{healer, striker} {
+		f := marchingTrio(t)
+		target := positionParty(f, point{X: 1.5})
+		settleParty(t, f)
+		post := f.Members[member]
+		add := *target
+		add.ID, add.Kind, add.point = "flanker", "wolf", post
+		f.Foes = append(f.Foes, add)
+		settleParty(t, f)
+		at := f.Members[member]
+		if at.dist(post) <= foeMeleeReach || at.dist(target.point) >= f.attackReach(member) ||
+			!f.mesh.clear(at, target.point) || !f.aidVisible(healer, tank) || f.Target != target.ID {
+			t.Fatal("failed to escape melee while supporting the party", member, post, f.Members)
+		}
+		f.Foes[1].Returning = true
+		settleParty(t, f)
+		if f.Members[member] != post {
+			t.Fatal("still avoiding a retreating foe", member, post, f.Members)
+		}
+	}
+}

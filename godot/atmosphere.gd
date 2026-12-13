@@ -32,25 +32,6 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	source.fractal_octaves = 5
 	noise.seamless = true
 	noise.noise = source
-	for mesh in valley.find_children("*", "MeshInstance3D", true, false):
-		if mesh.name == &"Lamplight":
-			var glass := ShaderMaterial.new()
-			glass.shader = preload("res://glass.gdshader")
-			mesh.material_override = glass
-			continue
-		if mesh.name in [&"MillWorks", &"MillWheel"]:
-			mesh.lod_bias = .58
-		var surface := ShaderMaterial.new()
-		surface.shader = preload("res://patina.gdshader")
-		surface.set_shader_parameter("oak", preload("res://surfaces/oak.png"))
-		surface.set_shader_parameter("cleft", preload("res://surfaces/cleft.png"))
-		surface.set_shader_parameter("grain", noise)
-		surface.set_shader_parameter(
-			"timber", mesh.name in [&"MillWorks", &"MillWheel", &"MillValley"]
-		)
-		surface.set_shader_parameter("foliage", mesh.name == &"Grove")
-		mesh.material_override = surface
-		surfaces.append(surface)
 	# Split the long river into shared 11.5 m spans. Only the visible
 	# sections need wave displacement, lighting or reflection samples.
 	var spans := 16 if extended else 1
@@ -60,9 +41,8 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	plane.subdivide_depth = 63 if extended else 256
 	water.shader = preload("res://river.gdshader")
 	water.set_shader_parameter("grain", noise)
-	water.set_shader_parameter("millrace", preload("res://surfaces/millrace.png"))
-	water.set_shader_parameter("gravel", preload("res://surfaces/moraine.png"))
-	water.set_shader_parameter("swell", preload("res://surfaces/swell.png"))
+	if valley:
+		fit_valley(valley)
 	plane.material = water
 	for i in spans:
 		var creek := MeshInstance3D.new()
@@ -176,6 +156,33 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	dust.shader = preload("res://field_motes.gdshader")
 	motes.mesh.material = dust
 	set_look(0)
+
+
+# The creator needs the sky for shader warmup. The river maps and mill
+# only arrive with the verified field pack on a streamed browser build.
+func fit_valley(valley: Node3D) -> void:
+	for mesh in valley.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name == &"Lamplight":
+			var glass := ShaderMaterial.new()
+			glass.shader = preload("res://glass.gdshader")
+			mesh.material_override = glass
+			continue
+		if mesh.name in [&"MillWorks", &"MillWheel"]:
+			mesh.lod_bias = .58
+		var surface := ShaderMaterial.new()
+		surface.shader = preload("res://patina.gdshader")
+		surface.set_shader_parameter("oak", load("res://surfaces/oak.png"))
+		surface.set_shader_parameter("cleft", load("res://surfaces/cleft.png"))
+		surface.set_shader_parameter("grain", noise)
+		surface.set_shader_parameter(
+			"timber", mesh.name in [&"MillWorks", &"MillWheel", &"MillValley"]
+		)
+		surface.set_shader_parameter("foliage", mesh.name == &"Grove")
+		mesh.material_override = surface
+		surfaces.append(surface)
+	water.set_shader_parameter("millrace", load("res://surfaces/millrace.png"))
+	water.set_shader_parameter("gravel", load("res://surfaces/moraine.png"))
+	water.set_shader_parameter("swell", load("res://surfaces/swell.png"))
 
 
 func set_lamps(power: float) -> void:

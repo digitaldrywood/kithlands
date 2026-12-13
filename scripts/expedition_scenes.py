@@ -71,7 +71,11 @@ def main(game: Path) -> None:
         print("Keeping native scene compression. Python 3.14 enables smaller exports.")
         return
     imports = game / ".godot" / "imported"
-    paths = [game / "assets" / "valley_tiles.scn", *sorted(imports.glob("*.glb-*.scn"))]
+    paths = [
+        game / "assets" / "valley_tiles.scn",
+        *sorted(imports.glob("*.glb-*.scn")),
+        *sorted((game / "homelands").glob("*.scn")),
+    ]
     savings = []
     for path in paths:
         if path.name.startswith("region_ground.glb-"):

@@ -12,10 +12,14 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 # expedition needs these, but character creation and the gallery do not.
 FIELD = [
     *(f"assets/{name}.glb" for name in (
-        "region", "civic", "specimens", "hedgerow", "artisan",
+        "mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan",
         "archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
         "reef_mantis", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
+    )),
+    *(f"surfaces/{name}.png" for name in ("oak", "cleft", "moraine", "millrace", "swell")),
+    *(f"audio/{name}.ogg" for name in (
+        "river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night",
     )),
     "surfaces/lithic.png",
     "surfaces/sward.png",
@@ -32,7 +36,7 @@ def resources(game: Path, name: str):
         return
     source = game / (name + ".import")
     remap, params = source.read_text().split("[deps]", maxsplit=1)
-    path = re.search(r'^path="res://(.+\.(?:scn|ctex))"$', remap, re.MULTILINE)
+    path = re.search(r'^path="res://(.+\.(?:scn|ctex|oggvorbisstr))"$', remap, re.MULTILINE)
     if not path or not path[1].startswith(".godot/imported/") or "source_file=" not in params:
         raise ValueError(f"Missing asset import for {name}")
     yield source.relative_to(game).as_posix(), remap.encode()

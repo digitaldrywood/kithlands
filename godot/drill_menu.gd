@@ -3,6 +3,8 @@ extends Control
 ## persistent save or a copy destination. Report the last server snapshot.
 const Folio := preload("res://folio.gd")
 var heading := Label.new()
+var distance := Label.new()
+var reach := Label.new()
 var names: Array[Label] = []
 var bars: Array[ProgressBar] = []
 var health: Array[Label] = []
@@ -24,7 +26,7 @@ func _label(label: Label, y: float, pt: int, text: String, color: String) -> voi
 func setup(shelf: Node) -> void:
 	size = Vector2(468, 398)
 	Folio.decorate(self)
-	_label(Label.new(), 24, 15, "B O S S   D R I L L", "efd095")
+	_label(Label.new(), 24, 15, "C O M B A T   P R A C T I C E", "efd095")
 	_label(heading, 48, 32, "", "fff1d6")
 	Folio.heading(heading)
 	for i in 3:
@@ -54,6 +56,8 @@ func setup(shelf: Node) -> void:
 		value.size.x = 104
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		health.append(value)
+	_label(distance, 157, 18, "", "b5eadc")
+	_label(reach, 191, 16, "", "fff1d6")
 	_label(Label.new(), 237, 16, "Retry restores the original party and encounter.", "e2d4b9")
 	_label(Label.new(), 261, 16, "Your adventures stay untouched.", "e2d4b9")
 	var controls := [resume, options, retry]
@@ -78,6 +82,16 @@ func _layout() -> void:
 
 func refresh(frame: Dictionary) -> void:
 	heading.text = "Attempt %d" % frame.drill_attempt
+	var focus: Dictionary = frame.get("focus", {})
+	var solo: bool = frame.party.size() == 1 and not focus.is_empty()
+	distance.visible = solo
+	reach.visible = solo
+	if solo:
+		var sight := "Clear sight" if focus.clear else "View blocked"
+		distance.text = "%.1f m apart  ·  %s" % [focus.distance, sight]
+		var shot := float(focus.get("shot_reach", 0))
+		var enemy := "%.1f m" % shot if shot > 0 else "Melee"
+		reach.text = "Your reach  %.1f m     ·     Enemy reach  %s" % [focus.reach, enemy]
 	for i in 3:
 		var present: bool = i < frame.party.size()
 		for part in [names[i], bars[i], health[i]]:

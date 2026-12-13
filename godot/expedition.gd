@@ -102,25 +102,9 @@ func _ready() -> void:
 		optics.dof_blur_far_transition = 5.5
 		optics.dof_blur_amount = 0.095
 		camera.attributes = optics
-	mill = prop("mill")
-	for n in ["Earth", "Grove", "Basalt"]:
-		mill.find_child(n, true, false).hide()
-	wheel = mill.find_child("MillWheel", true, false)
-	camp = prop("camp", Vector3(-6, 0, -1.65))
-	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
-	for sprig in herbs.get_children():
-		if sprig is MeshInstance3D:
-			preload("res://harvest_contact.gd").attach(sprig)
-	var lamp := OmniLight3D.new()
-	add_child(lamp)
-	lamp.position = Vector3(-6.48, 1.35, -1.17)
-	lamp.light_color = Color("ff983a")
-	lamp.light_energy = 1.5
-	lamp.omni_range = 2.5
 	add_child(weather)
 	add_child(memorial)
-	weather.setup(mill, camera, true)
-	weather.fit_camp(camp)
+	weather.setup(null, camera, true)
 	add_child(climate)
 	climate.setup(weather)
 	add_child(feedback)
@@ -506,11 +490,28 @@ func setup_world(data: Dictionary) -> void:
 	booted = true
 
 
-# The Vale and its residents use only core assets. Never enable rendering,
-# start input or apply the pending party until all required packs verify.
+# The shared field archive is mounted before this step. The Vale can
+# prepare while the last party rigs download, with 3D still disabled.
 func prepare_world(data: Dictionary) -> void:
 	if region:
 		return
+	mill = prop("mill")
+	for n in ["Earth", "Grove", "Basalt"]:
+		mill.find_child(n, true, false).hide()
+	wheel = mill.find_child("MillWheel", true, false)
+	camp = prop("camp", Vector3(-6, 0, -1.65))
+	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
+	for sprig in herbs.get_children():
+		if sprig is MeshInstance3D:
+			preload("res://harvest_contact.gd").attach(sprig)
+	var lamp := OmniLight3D.new()
+	add_child(lamp)
+	lamp.position = Vector3(-6.48, 1.35, -1.17)
+	lamp.light_color = Color("ff983a")
+	lamp.light_energy = 1.5
+	lamp.omni_range = 2.5
+	weather.fit_valley(mill)
+	weather.fit_camp(camp)
 	world = data
 	for site in data.sites:
 		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
@@ -981,7 +982,8 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 
 
 func _process(dt: float) -> void:
-	weather.turn_wheel(wheel, dt)
+	if wheel:
+		weather.turn_wheel(wheel, dt)
 	memorial.drift(state.get("paper_boats", 0), center, dt)
 	if feedback.score:
 		feedback.score.reading = (

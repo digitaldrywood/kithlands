@@ -43,7 +43,7 @@ func make() -> MeshInstance3D:
 				Vector3(0., 3.3, -6.52), Vector3(-x * .52, 2.5, -7.28), .22, rng)
 	var paint := ShaderMaterial.new()
 	paint.shader = BARK
-	paint.set_shader_parameter("grain", preload("res://surfaces/oak.png"))
+	paint.set_shader_parameter("grain", load("res://surfaces/oak.png"))
 	wood.set_material(paint)
 	var node := MeshInstance3D.new()
 	node.mesh = wood.commit()

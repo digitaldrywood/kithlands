@@ -20,7 +20,13 @@ func _study() -> void:
 	for key in game.climate.players:
 		if game.climate.players[key].stream:
 			eager.append(key)
+	for prop in ["mill", "camp", "wheel", "herbs"]:
+		if game.get(prop) != null:
+			eager.append(prop)
 	for path in [
+		"assets/mill.glb", "assets/camp.glb", "assets/herbs.glb",
+		"surfaces/oak.png", "surfaces/cleft.png", "surfaces/moraine.png",
+		"surfaces/millrace.png", "surfaces/swell.png",
 		"assets/menagerie.glb", "assets/sovereigns.glb", "assets/sentinels.glb", "expedition_tour.gd"
 	]:
 		if ResourceLoader.has_cached("res://" + path):

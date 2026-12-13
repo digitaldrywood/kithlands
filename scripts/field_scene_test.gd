@@ -17,6 +17,11 @@ func _check(ok: bool, detail: String) -> void:
 
 
 func _initialize() -> void:
+	var deferred := PackedStringArray(["assets/mill.glb", "assets/camp.glb", "assets/herbs.glb"])
+	for tile_name in ["oak", "cleft", "moraine", "millrace", "swell"]:
+		deferred.append("surfaces/" + tile_name + ".png")
+	for track in ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]:
+		deferred.append("audio/" + track + ".ogg")
 	var args := OS.get_cmdline_user_args()
 	if FileAccess.file_exists("res://hero_index.json"):
 		if args.is_empty():
@@ -25,6 +30,8 @@ func _initialize() -> void:
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
 		if index.has("region"):
+			for file in deferred:
+				_check(not ResourceLoader.exists("res://" + file), "Still in core " + file)
 			for enemy in ENEMIES:
 				_check(not ResourceLoader.exists("res://assets/" + enemy + ".glb"), "Still in core " + enemy)
 			for file in [
@@ -36,6 +43,11 @@ func _initialize() -> void:
 			var archive := args[0].path_join(str(index[id].hash) + ".zip")
 			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
+	for file in deferred:
+		var asset := load("res://" + file)
+		_check(asset != null, "Missing field asset " + file)
+		if file.ends_with(".ogg"):
+			_check(asset is AudioStream and asset.get_length() > 0, "Empty audio " + file)
 	var tile := load("res://surfaces/strandline.png") as Texture2D
 	_check(tile != null and tile.get_size() == Vector2(512, 512), "Missing fragment tile")
 	if tile:

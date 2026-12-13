@@ -46,8 +46,22 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		depth = reach * .87
 	}
 	front := f.frontliner()
+	// Check only engaged melee threats that can reach a candidate near
+	// the leader. Never avoid undiscovered patrols or retreating enemies.
+	const spacing = foeMeleeReach + .55
+	const tether = 6.8
+	var threats []point
+	for j := range f.Foes {
+		other := &f.Foes[j]
+		if other.Chasing && other.HP > 0 && !other.Returning && other.ID != e.ID &&
+			other.dist(lead) <= tether+spacing && f.basicSpec(other.fieldEnemy).Reach == 0 {
+			threats = append(threats, other.point)
+		}
+	}
+	var fallback point
+	haveFallback := false
 	clear := func(p point) bool {
-		if d := p.dist(lead); d < gap || d > 6.8 || p.dist(e.point) >= reach-.1 {
+		if d := p.dist(lead); d < gap || d > tether || p.dist(e.point) >= reach-.1 {
 			return false
 		}
 		if f.Progress.Size == 3 {
@@ -56,8 +70,19 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 				return false
 			}
 		}
-		return f.mesh.clear(lead, p) && f.mesh.clear(p, e.point) &&
-			(!healing || front < 0 || f.mesh.clear(p, f.Members[front]))
+		if !f.mesh.clear(lead, p) || !f.mesh.clear(p, e.point) ||
+			(healing && front >= 0 && !f.mesh.clear(p, f.Members[front])) {
+			return false
+		}
+		for _, threat := range threats {
+			if p.dist(threat) < spacing && f.mesh.clear(threat, p) {
+				if !haveFallback {
+					fallback, haveFallback = p, true
+				}
+				return false
+			}
+		}
+		return true
 	}
 	row := func(d float64) (point, bool) {
 		center := e.add(back.mul(d))
@@ -92,6 +117,10 @@ func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
 		if p, ok := row(d); ok {
 			return p
 		}
+	}
+	// Surrounded: preserve sight and formation over an impossible escape.
+	if haveFallback {
+		return fallback
 	}
 	// The leader has a clear shot. Their lane remains usable in a narrow
 	// passage even when neither flank is walkable.

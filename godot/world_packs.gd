@@ -14,7 +14,8 @@ var started := 0
 var game
 var heroes := preload("res://hero_packs.gd").new()
 var assembling := {}
-var party_total := 0
+var backdrop: TextureRect
+var heading: Label
 var loading_land := false
 var land_failed := false
 var roads: Array = []
@@ -37,15 +38,29 @@ func _ready() -> void:
 	request.timeout = 35
 	request.download_chunk_size = 512 * 1024
 	request.request_completed.connect(_downloaded)
+	backdrop = TextureRect.new()
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
 	var shade := ColorRect.new()
-	shade.color = Color("07111bf6")
+	shade.color = Color("07111bbd")
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
+	heading = Label.new()
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font", preload("res://type/Cinzel.ttf"))
+	heading.add_theme_font_size_override("font_size", 44)
+	heading.add_theme_color_override("font_color", Color("ffe6b3"))
+	heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	heading.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	heading.position.y -= 127
+	shade.add_child(heading)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var panel := VBoxContainer.new()
-	panel.custom_minimum_size.x = 340
+	panel.custom_minimum_size.x = 440
 	panel.add_theme_constant_override("separation", 18)
 	center.add_child(panel)
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -53,9 +68,17 @@ func _ready() -> void:
 	message.add_theme_font_size_override("font_size", 19)
 	panel.add_child(message)
 	bar.show_percentage = false
-	bar.custom_minimum_size.y = 6
+	bar.custom_minimum_size.y = 12
+	bar.add_theme_stylebox_override("background", _frame("0b191c", "977c51"))
+	bar.add_theme_stylebox_override("fill", _frame("56b8a3", "b1edd4"))
 	panel.add_child(bar)
 	retry.text = "Try again"
+	retry.custom_minimum_size = Vector2(230, 54)
+	retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	retry.add_theme_font_size_override("font_size", 21)
+	retry.add_theme_stylebox_override("normal", _frame("133e3e", "b69c68"))
+	retry.add_theme_stylebox_override("hover", _frame("21605a", "ffe0a1"))
+	retry.add_theme_stylebox_override("focus", _frame("00000000", "ffe0a1"))
 	retry.pressed.connect(_retry)
 	panel.add_child(retry)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CACHE))
@@ -63,6 +86,15 @@ func _ready() -> void:
 	for file in DirAccess.get_files_at(CACHE):
 		if file.ends_with(".zip") and file not in current:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(CACHE + file))
+
+
+func _frame(fill: String, edge: String) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(fill)
+	style.border_color = Color(edge)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(5)
+	return style
 
 
 # The Far Roads and Confluence share latitudes. Match the rectangles used
@@ -115,23 +147,18 @@ func _joined(id: String, success: bool) -> void:
 
 # Wait for all callbacks before retry, including any siblings of a failed request.
 func _check_ready() -> void:
-	if loading_land:
+	if loading_land or true in assembling.values():
+		set_process(true)
 		return
 	set_process(false)
-	if true in assembling.values():
-		message.text = "Loading the field…" if assembling.has("region") else "Gathering the company…"
-		bar.max_value = party_total
-		bar.value = party_total - assembling.size()
-		if assembling.get("region", false) and heroes.requests.has("region"):
-			bar.max_value = heroes.missing.region.bytes
-			bar.value = 0
-			set_process(true)
-	elif land_failed or not assembling.is_empty():
+	if land_failed or not assembling.is_empty():
+		bar.hide()
 		message.text = (
 			"The landscape could not be loaded."
 			if land_failed or assembling.has("region") else "Could not load the company."
 		)
 		retry.show()
+		retry.grab_focus()
 		# The retry control must remain reachable on a failed first load.
 		game.link.reveal()
 	else:
@@ -144,6 +171,8 @@ func _check_ready() -> void:
 
 func _resume(frame: Dictionary) -> void:
 	hide()
+	if backdrop:
+		backdrop.texture = null
 	game.link.set_process(true)
 	pending = {}
 	game.receive(frame)
@@ -211,7 +240,22 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		return false
 	pending = data
 	game.link.set_process(false)
-	party_total = assembling.size()
+	var total := int(index[key].bytes) if needs_land else 0
+	for id in assembling:
+		total += int(heroes.missing[id].bytes)
+	bar.max_value = maxi(1, total)
+	bar.value = 0
+	bar.show()
+	var portrait := "res://gallery/%s.webp" % key
+	backdrop.texture = load(portrait if ResourceLoader.exists(portrait) else "res://gallery/alden.webp")
+	heading.text = data.get("story", {}).get("name", "") if key in index else ""
+	if key == "frontier":
+		heading.text = "The Outer Lands"
+	elif key == "sunwash":
+		heading.text = "Sunwash"
+	if heading.text.is_empty():
+		heading.text = "Kithlands"
+	message.text = "Preparing the trail  ·  %.1f MB" % (total / 1000000.0)
 	retry.hide()
 	show()
 	if needs_land:
@@ -251,16 +295,6 @@ func _mount() -> bool:
 
 func _download() -> void:
 	started = Time.get_ticks_msec()
-	bar.value = 0
-	bar.max_value = index[key].bytes
-	var title: String = pending.get("story", {}).get("name", "")
-	if key == "frontier":
-		title = "Loading the outer lands"
-	if key == "sunwash":
-		title = "Following the river to Sunwash"
-	if title.is_empty():
-		title = "Opening the trail"
-	message.text = "%s  ·  %d KB" % [title, ceili(bar.max_value / 1000)]
 	var origin := str(JavaScriptBridge.get_interface("window").location.origin)
 	request.body_size_limit = int(index[key].bytes)
 	if request.request(origin + "/packs/" + index[key].hash + ".zip") != OK:
@@ -270,10 +304,17 @@ func _download() -> void:
 
 
 func _process(_delta: float) -> void:
+	var remaining := 0
 	if loading_land:
-		bar.value = request.get_downloaded_bytes()
-	elif heroes.requests.has("region"):
-		bar.value = heroes.requests.region.get_downloaded_bytes()
+		remaining += maxi(0, int(index[key].bytes) - request.get_downloaded_bytes())
+	for id in assembling:
+		if heroes.requests.has(id):
+			remaining += maxi(0, int(heroes.missing[id].bytes) - heroes.requests[id].get_downloaded_bytes())
+		elif heroes.missing.has(id):
+			remaining += int(heroes.missing[id].bytes)
+	# A request can reset its byte count before the completion signal.
+	# Reserve the last percent until every archive has passed verification.
+	bar.value = maxf(bar.value, minf(bar.max_value * 0.99, bar.max_value - remaining))
 
 
 func _downloaded(

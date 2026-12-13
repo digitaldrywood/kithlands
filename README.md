@@ -10,12 +10,18 @@ Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1cal
 Each hero has four or five choices. You start at level one, earn a new move at
 level two and learn your group specialty at level four with three heroes.
 
+To see ranged attacks, launch **Range drill.command** and stand still.
+Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap
+**Drill**, then **Retry fight** to start over. [Compare both shots and
+see how to test a formation](docs/proofs/expedition-amber-NYl0iNOC/README.md).
+
 Try **Class drill.command** in the browser package below. Lead with Kest
 as Ironbound, Brin as Skald and Alden as Oathkeeper. Switch with **F1–F3**
 or tap a portrait. **F8** lets you retry without changing your adventure.
 Watch the enemy panel for **Melee** or **Ranged** and who the enemy is targeting.
 A tank moves in, a melee companion flanks, and ranged companions look for clear
-shots from farther back. Without a tank, a melee fighter or a plate healer
+shots from farther back. They also move away from a second melee enemy
+when they can keep a clear shot. Without a tank, a melee fighter or a plate healer
 can take point. Move your own hero whenever you like.
 
 [Read the fight](docs/proofs/expedition-cadence-vitei3pz/README.md) by watching

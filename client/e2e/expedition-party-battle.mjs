@@ -95,7 +95,7 @@ const server = spawn(
   [
     "-field",
     "-create",
-    ...(replay || hybrids ? ["-drill"] : []),
+    ...(replay || hybrids || lane ? ["-drill"] : []),
     "-shared",
     join(root, "shared"),
     "-save",
@@ -198,6 +198,7 @@ try {
         if (hit.projectile)
           trace.push({
             shot: hit.projectile,
+            attempt: f.drill_attempt,
             distance: f.focus.distance,
             reach: f.focus.shot_reach,
           });
@@ -451,6 +452,7 @@ try {
   if (lane) {
     for (const style of ["stone", "arrow"]) {
       const event = await waitFor((f) => f.shot === style);
+      assert.equal(event.attempt, 1);
       assert(
         event.distance >= 5 && event.distance <= event.reach,
         JSON.stringify(event),
@@ -458,6 +460,15 @@ try {
       await page.waitForTimeout(115);
       await shot(style);
     }
+    if (portrait) await page.touchscreen.tap(72, tall ? 985 : 990);
+    else await page.keyboard.press("F8");
+    await page.waitForTimeout(420);
+    await shot("review");
+    if (portrait)
+      await page.touchscreen.tap(tall ? 566 : 641, tall ? 752 : 735);
+    else await page.mouse.click(784, 500);
+    const retry = await waitFor((f) => f.attempt === 2 && f.shot === "stone");
+    assert(retry.distance >= 5 && retry.distance <= retry.reach);
     assert.deepEqual(errors, []);
     console.log("PASS · Exchanged shots across an open lane", trace);
   } else if (hybrids) {

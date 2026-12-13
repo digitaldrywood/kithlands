@@ -24,6 +24,7 @@ rsync -a --include='*/' --include='*.json' --exclude='*' shared/ "$pkg/shared/"
   FIELD_RECKONING_BOSS=wake_lord FIELD_RECKONING_SAVE="$pkg/aftershock.json" go test . -run '^TestReckoningDrillSave$' -count=1 >&2
   KITHLANDS_PILOT_SAVE="$pkg/flood.json" go test . -run '^TestReturnVoyage$/^recover$' -count=1 >&2
   KITHLANDS_COURT_FIXTURE="$pkg/vesper.json" go test . -run '^TestCourtFixture$' -count=1 >&2
+  KITHLANDS_LANE_FIXTURE="$pkg/lane.json" go test . -run '^TestRangedExchange$' -count=1 >&2
   KITHLANDS_HYBRID_FIXTURE="$pkg/hybrids.json" go test . -run '^TestHybridDrill$' -count=1 >&2
   KITHLANDS_BATTLE_FIXTURE="$pkg/battle.json" go test . -run '^TestPartyBattleFixture$' -count=1 >&2
 )
@@ -31,11 +32,12 @@ test -s "$pkg/flood.json"
 test -s "$pkg/aftershock.json"
 test -s "$pkg/vesper.json"
 test -s "$pkg/hybrids.json"
+test -s "$pkg/lane.json"
 test -s "$pkg/battle.json"
 test -s "$pkg/practice.json"
 # Distinguish a previously running package even if only the Go binary changed.
 uuidgen > "$pkg/web/release.txt"
-for mode in Play Practice "Class drill" "Boss drill" "Vesper drill" "Aftershock drill" "Black Flood drill"; do
+for mode in Play Practice "Range drill" "Class drill" "Boss drill" "Vesper drill" "Aftershock drill" "Black Flood drill"; do
   cp scripts/expedition_open.command "$pkg/$mode.command"
   chmod +x "$pkg/$mode.command"
 done

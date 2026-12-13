@@ -1,8 +1,13 @@
 extends SceneTree
 ## godot --headless --path godot --script "$PWD/scripts/field_pack_barrier_test.gd"
 
+class MockLink extends Node:
+	func reveal() -> void:
+		pass
+
+
 class MockGame extends Node:
-	var link := Node.new()
+	var link := MockLink.new()
 	var received := []
 	var prepared := []
 
@@ -37,13 +42,26 @@ func _run() -> void:
 	packs.bar = ProgressBar.new()
 	for control in [packs.message, packs.retry, packs.bar]:
 		packs.add_child(control)
+	packs.bar.max_value = 1000
+	packs.assembling = {"a": true, "b": true}
+	packs.heroes.missing = {"a": {"bytes": 200}, "b": {"bytes": 500}}
+	packs._process(0)
+	assert(packs.bar.value == 300)
+	packs.assembling.erase("b")
+	packs._process(0)
+	assert(packs.bar.value == 800)
+	packs.heroes.missing.a.bytes = 400
+	packs._process(0)
+	assert(packs.bar.value == 800)
+	packs.heroes.missing.clear()
+	packs._process(0)
+	assert(packs.bar.value == 990)
 	for order in ["land_first", "rigs_first", "bad_land", "bad_rig"]:
 		var frame := {"order": order}
 		game.received.clear()
 		game.link.set_process(false)
 		packs.pending = frame
 		packs.assembling = {"a": true, "b": true}
-		packs.party_total = 2
 		packs.loading_land = true
 		packs.retry.hide()
 		packs.show()
