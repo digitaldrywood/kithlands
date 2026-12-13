@@ -87,6 +87,7 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var air := OS.get_environment("FIELD_AIR") == "1"
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
@@ -98,6 +99,7 @@ func _tour() -> void:
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
+		air = "air=1" in flags
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
 		garden = "garden=1" in flags
@@ -184,6 +186,8 @@ func _tour() -> void:
 			await _window(place + "-clean", 1600)
 			if orbit:
 				await _orbit_study(place)
+			if air:
+				await _air_study(place)
 			if exposures:
 				await _exposure_study(place, snapshot)
 			if visitor or hollow:
@@ -228,6 +232,44 @@ func _exposure_study(place: String, snapshot: Dictionary) -> void:
 
 # Revisit the same focal point from both edges of the former light plane,
 # from behind and from above. Keep range and focus haze fixed throughout.
+# Inspect the nearest actual bundle or vent without moving the world.
+# The smoke direction is the mean lean of a sulfur plume, before gusts.
+func _air_study(place: String) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var source := Vector3.INF
+	var axis := Vector3(-.38, 1., -.12)
+	if place == "fenn":
+		for node in game.region.find_children("*", "MeshInstance3D", true, false):
+			var material = node.material_override
+			if material is ShaderMaterial and material.shader == preload("res://reef_light.gdshader"):
+				if node.global_position.distance_to(game.center) < source.distance_to(game.center):
+					source = node.global_position
+	else:
+		axis = Vector3(.46, 3.2, 0.)
+		var vents := game.region.find_child("Fumaroles", true, false) as MultiMeshInstance3D
+		if vents and vents.visible:
+			for i in range(0, vents.multimesh.instance_count, 2):
+				if vents.multimesh.get_instance_custom_data(i).b > .5:
+					continue
+				var pos := vents.to_global(vents.multimesh.get_instance_transform(i).origin)
+				if pos.distance_to(game.center) < source.distance_to(game.center):
+					source = pos
+		source += axis * .5
+	if not source.is_finite():
+		_failed = true
+		push_error("Missing scattering source in " + place)
+		return
+	print("PROFILE air ", place, " ", source)
+	for view in ["axis", "side"]:
+		var direction := axis if view == "axis" else Vector3(.65, .48, 1.)
+		camera.position = source + direction.normalized() * 9.
+		camera.look_at(source)
+		await get_tree().create_timer(.32).timeout
+		await _window(place + "-" + view, 950)
+	camera.transform = original
+
+
 func _orbit_study(place: String) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform

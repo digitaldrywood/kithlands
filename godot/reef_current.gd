@@ -139,6 +139,10 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 	var extent := Vector3(.38, 1., .12) * beam_mesh.size.y * .5
 	for i in 3:
 		extent[i] += sqrt(1. - axis[i] * axis[i]) * beam_mesh.size.x * .5
+	# End-on the proxy blends toward a rectangle perpendicular to the eye.
+	# Its half diagonal bounds any rotation of that rectangle.
+	var cap_radius := Vector2(beam_mesh.size.x, beam_mesh.size.y * .79).length() * .5
+	extent = extent.max(Vector3.ONE * cap_radius)
 	for room in chapter.rooms:
 		if room.key not in ["refuge", "summit"] and not room.key.begins_with("room_"):
 			continue

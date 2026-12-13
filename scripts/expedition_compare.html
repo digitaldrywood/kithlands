@@ -23,9 +23,17 @@ a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-si
 <nav><select id="land" aria-label="Region"><option value="fenn">Glasshouse Hollow</option><option value="rook">Ashfall Orchard</option></select>
 <select id="platform" aria-label="Renderer"><option value="mac">Mac · Metal</option><option value="web">Chrome · WebGL</option></select>
 <select id="angle" hidden aria-label="Camera">
-<option value="">Arrival</option><option value="-orbit-80">Turn −80°</option>
+<option value="">Arrival</option>
+<!-- orbit -->
+<option value="-orbit-80">Turn −80°</option>
 <option value="-orbit120">Turn +120°</option><option value="-orbit180">Reverse</option>
-<option value="-orbit0">Overhead</option></select>
+<option value="-orbit0">Overhead</option>
+<!-- /orbit -->
+<!-- air -->
+<option value="-axis">Light or smoke · from above</option>
+<option value="-side">Light or smoke · from the side</option>
+<!-- /air -->
+</select>
 <label><input id="hud" type="checkbox"> Show HUD</label></nav></header>
 <figure><img id="old" alt="Original terrain"><img id="new" alt="Revised terrain"><i></i>
 <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of original view"></figure>

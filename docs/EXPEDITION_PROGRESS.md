@@ -2,6 +2,11 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md) · The two effects passed camera sweeps
+on Metal and Compatibility. Chrome and Mac comparisons cover 32 pairs.
+Open issues include the distant seabed edge in the WebGL side study
+and enemy overlap at the test hero's fixed location.
+
 [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) · Desktop and touch cycling, a Mac founder run,
 a live Chrome fight and full-pack overflow across a save and reload.
 The latest movement order replaces stale loot approaches.

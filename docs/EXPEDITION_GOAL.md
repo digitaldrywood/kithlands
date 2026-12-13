@@ -141,7 +141,7 @@ Develop a reusable rendering and shader library covering:
 - [ ] Contact shadows · [Animated boots, fins and sloped decks](proofs/expedition-contacts-nVP5wAZU/README.md) verified for heroes. [Reef mantis and kiln newt](proofs/expedition-tracks-uNxoUIJ6/README.md) now have independent foot shadows. [Eight more enemy rigs](proofs/expedition-footfall-eJcLNDfP/README.md) now follow paws, soles, stilts, wings and body height. [Gathering nodes and caches](proofs/expedition-roots-lJnFbfMn/README.md) follow harvest visibility and shelf elevation. [Raised beds](proofs/expedition-croplight-RQENFIt1/README.md) follow crop growth and harvest. Other scenery and abrupt ledges remain open.
 - [ ] Ambient occlusion · [Sand troughs and basalt fissures](proofs/expedition-relief-Iw40VgBu/README.md) verified in both benchmarks. Other regions and dynamic objects still need review.
 - [x] Atmospheric perspective
-- [ ] Volumetric effects and efficient browser approximations · [Projected reef light and camera-relative smoke](proofs/expedition-shafts-a54hbH4E/README.md) checked in both benchmarks. End-on fading, other climates and volume shadows remain open.
+- [ ] Volumetric effects and efficient browser approximations · [Projected reef light and camera-relative smoke](proofs/expedition-shafts-a54hbH4E/README.md) checked in both benchmarks. [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md) now retain visible area when the camera aligns with the effect. Other climates, the WebGL reef horizon and volume shadows remain open.
 - [x] Light shafts
 - [x] [Water reflections and refraction](proofs/expedition-millrace/README.md) at the Old Mill. Regional lakes still need local reflections.
 - [x] Animated caustics

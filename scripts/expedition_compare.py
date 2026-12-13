@@ -16,11 +16,15 @@ def build():
                 help="Path prefix before -fenn.png or a folder containing fenn.png",
             )
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
+    parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
     paths = vars(parser.parse_args())
+    air = paths.pop("air")
     orbit = paths.pop("orbit")
     suffixes = ["", "-clean"]
     if orbit:
         suffixes.extend(f"-orbit{yaw}" for yaw in (-80, 120, 180, 0))
+    if air:
+        suffixes.extend(["-axis", "-side"])
     sources = {}
     for group, path in paths.items():
         for region in ["fenn", "rook"]:
@@ -39,8 +43,13 @@ def build():
     for name, src in sources.items():
         copyfile(src, dest / name)
     page = Path(__file__).with_suffix(".html").read_text()
-    if orbit:
+    if air or orbit:
         page = page.replace('id="angle" hidden', 'id="angle"')
+    for group, enabled in [("orbit", orbit), ("air", air)]:
+        if not enabled:
+            start = page.index(f"<!-- {group} -->")
+            end = f"<!-- /{group} -->"
+            page = page[:start] + page[page.index(end, start) + len(end):]
     (dest / "index.html").write_text(page)
     print(dest / "index.html")
 

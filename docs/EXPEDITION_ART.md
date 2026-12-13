@@ -6,6 +6,15 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Check shafts and vents
+
+Use `FIELD_AIR=1` on both the Mac benchmark and the Chrome driver.
+The camera picks the nearest real light bundle or sulfur vent and
+captures its axis and side. Add `--air` to scripts/expedition_compare.py
+to compare those shots. The `--orbit` flag can be used independently.
+The [study](proofs/expedition-columns-SphbuLIG/README.md) also shows
+how to isolate a single effect against black on both rendering paths.
+
 ## Shape a reef or an orchard
 
 Start with art/reef_colonies.py, art/kelp.py and art/origin_cinder.py.

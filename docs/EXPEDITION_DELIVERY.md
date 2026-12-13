@@ -1,5 +1,14 @@
 # Play the December 12 expedition
 
+## December 12 · Reef light and volcanic smoke
+
+[Play in the browser](http://127.0.0.1:20093/) · [Mac app](../client/tmp/expedition-20092/Kithlands.app) · [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md)
+
+Choose Fenn or Rook. Turn and tilt with the middle mouse button.
+The browser preview uses a separate local save, columns-SphbuLIG.json.
+The [local launchers](../client/tmp/Kithlands-Browser-WGvCAtsy) can
+start another adventure. The Mac app has a local ad hoc signature.
+
 ## December 12 · Multiple fallen enemies
 
 [Play in the browser](http://127.0.0.1:20084/) · [Mac app](../client/tmp/expedition-20086/Kithlands.app) · [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md)
