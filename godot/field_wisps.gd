@@ -64,10 +64,12 @@ func _lock(chain: PackedInt32Array) -> void:
 		var normal := _normals[i]
 		var crosswise := normal.cross(along).normalized()
 		var bow := sin(PI * t)
-		var lift := .005 + .005 * sin(phase + t * 3.)
+		# Keep flyaways close to the clump. Long free arcs stand out as
+		# angular wires along the light edge of a backlit crown.
+		var lift := .0035 + .003 * sin(phase + t * 3.)
 		var p := _pts[i] + normal * (bow * lift - .002 + .005 * t)
-		p += crosswise * sin(phase + t * 5.) * (.008 * bow + .007 * t)
-		p += along.normalized() * .012 * t * t
+		p += crosswise * sin(phase + t * 5.) * (.0045 * bow + .004 * t)
+		p += along.normalized() * .008 * t * t
 		var edge := crosswise * (.00013 + .00115 * (1. - t))
 		if j:
 			var last := chain[j - 1]

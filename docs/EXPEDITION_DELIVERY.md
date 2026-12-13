@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Portraits and glances
+
+[Compare the new faces](proofs/expedition-faces-U44OHObQ/README.md). Turn Mira or Vara in **Customize appearance** to see the revised crown and side locks. Seven humanoid rigs now follow their own eye sockets during a glance. Checked in Mac Metal and Chrome, including portrait touch emulation.
+
 ## December 13 · From cache to workshop
 
 [Follow the first craft](proofs/expedition-lessons-au6Nb2m4/README.md). Open Crafting with **K** or from the Satchel. New cache lessons appear first. Review a primary trade before spending a slot, then return to the recipe and visit the bench. All nine default founders earned the bonus in Chrome. A portrait map fix kept a tap on Fathom Quarry from activating the trainer underneath.

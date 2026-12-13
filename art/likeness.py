@@ -9,6 +9,22 @@ from mathutils import Vector as V
 
 
 def depth(kind, x, y):
+    z = _profile(kind, x, y)
+    if kind in ("kest", "oren") or not 0.018 < y < 0.122:
+        return z
+    u = abs(x)
+    # Project the lower lateral cartilage before rolling the wing back
+    # into the cheek. Keep the outer fold above the smile line.
+    wing = 0.017 if kind in ("brin", "sol") else 0.015
+    z += 0.0027 * exp(-((u - wing) / 0.007) ** 2 - ((y - 0.088) / 0.008) ** 2)
+    groove = wing + 0.0065 - 0.21 * (y - 0.087)
+    z -= 0.0026 * exp(-((u - groove) / 0.0046) ** 2 - ((y - 0.087) / 0.008) ** 2)
+    z -= 0.0021 * exp(-((u - 0.0105) / 0.005) ** 2 - ((y - 0.081) / 0.004) ** 2)
+    # The labiomental fold separates the lower lip from the chin pad.
+    return z - 0.0022 * exp(-(x / 0.020) ** 2 - ((y - 0.042) / 0.0055) ** 2)
+
+
+def _profile(kind, x, y):
     u = abs(x)
 
     def mass(a, b, r, s):

@@ -295,14 +295,11 @@ def eyes(h, point, side, kind, skin, brow, iris):
             x = s * center + cos(a) * radius
             t = (s * x - start) / span
             edge = sin(pi * t) ** 0.8
-            offset = max(
-                -0.00395 * edge,
-                min(
-                    opening * 0.86 * edge,
-                    0.00078 + sin(a) * radius - rise * (t - 0.512),
-                ),
-            )
-            p = point(x, base(t) + offset, d)
+            offset = 0.00058 + sin(a) * radius - rise * (t - 0.512)
+            # Round behind each lid instead of flattening the outline onto it.
+            # Ease in before the margin to clear the lashes during a glance.
+            hidden = max(0, offset - opening * 0.72 * edge, -offset - 0.00325 * edge)
+            p = point(x, base(t) + offset, d - 1.28 * hidden)
             ring.append(p)
         if j:
             for i in range(16):
@@ -321,9 +318,9 @@ def eyes(h, point, side, kind, skin, brow, iris):
     h.ball(
         "fffbea",
         *point(s * center - 0.0023, y + 0.0017, 0.00819),
-        0.00103,
-        0.00085,
-        0.00088,
+        0.00089,
+        0.00073,
+        0.00076,
         7,
     )
     h.ball(
@@ -349,7 +346,9 @@ def eyes(h, point, side, kind, skin, brow, iris):
             "brin": -0.001,
             "sol": 0.006,
         }.get(kind, 0.001)
-        return 0.1358 + 0.0062 * sin(pi * t) + rise * t
+        # Lift the outer third and ease the inner edge into the ridge.
+        arch = sin(pi * (t - 0.085 * sin(pi * t)))
+        return 0.1358 + 0.0062 * arch + rise * t + s * 0.00078 * arch
 
     strip = []
     for i in range(20):
@@ -359,7 +358,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         w = (
             (0.0069 if big else 0.0051)
             * max(0.016, 1 - t) ** 0.64
-            * min(1, 0.38 + t * 4)
+            * min(1, 0.08 + t * 5.3)
         )
         row = [
             point(x, y + d * w, 0.00032 + z * w)
@@ -378,17 +377,35 @@ def eyes(h, point, side, kind, skin, brow, iris):
         h.thread(
             brow,
             [
-                point(s * x, v - 0.0023 * lift, 0.0002),
+                point(s * x, v - 0.0023 * lift, 0.00045),
                 point(s * (x + 0.002 + t * 0.003), v + 0.00035, 0.0038 * lift),
                 point(
                     s * (x + 0.004 + t * 0.006),
-                    v + lift * rnd.uniform(0.003, 0.006),
-                    0.00045,
+                    v + lift * rnd.uniform(0.004, 0.0074),
+                    0.00095,
                 ),
             ],
             [0.00024, 0.00097 * lift, 0.00008],
             4,
         )
+    # The bridge falls away more steeply than the outer eye. Reproject
+    # the iris and its highlights over the actual socket at both extremes.
+    # Convert Blender coordinates back to the unscaled sculpting frame.
+    floor = point(0, 0)[1]
+    height_scale = (point(0, y0)[1] - floor) / y0
+
+    def socket(vertex, travel):
+        v = (vertex.z - floor) / height_scale
+        scale = point(0.02, v)[0] / 0.02
+
+        def globe(x):
+            u = x / scale
+            t = (s * u - start) / span
+            return point(u, v, 0.0056 * sin(pi * t) ** 0.8)[2]
+
+        # Depth increases towards -Y on the exported rig.
+        return globe(vertex.x) - globe(vertex.x + travel)
+
     motion.eyes(
         h,
         first,
@@ -396,6 +413,7 @@ def eyes(h, point, side, kind, skin, brow, iris):
         eyebrow,
         motion.mark(h),
         (iris_first, eyebrow, 0.00295),
+        socket,
     )
     blink = motion.targets(h, "Blink")
     for p, target in folds.items():
@@ -422,18 +440,42 @@ def eyes(h, point, side, kind, skin, brow, iris):
         )
         dx, dy, dz = motion.V(target) - motion.V(path[j])
         blink[i] = motion.V((dx, -dz, dy))
-    stroke(
-        h,
-        "341d21" if not fire else "120f14",
-        point,
-        [
-            (s * 0.005, 0.080, 0.0012),
-            (s * 0.011, 0.081, 0.00155),
-            (s * 0.016, 0.083, 0.0012),
-        ],
-        0.00121,
-        6,
-    )
+    _nostril(h, point, s, kind, skin)
+
+
+def _nostril(h, point, side, kind, skin):
+    # Roll a shaded aperture into the nasal wing. Seven sections of five
+    # samples retain the old vertex budget and downstream seeded variation.
+    sections = []
+    previous = None
+    wide = kind in ("sol", "brin")
+    for i in range(7):
+        t = i / 6
+        edge = 0.08 + 0.92 * sin(pi * t) ** 0.72
+        x = side * (0.0046 + (0.014 if wide else 0.012) * t)
+        y = 0.0793 + 0.0028 * t + 0.00125 * sin(pi * t)
+        row = [
+            point(x, y + height * edge, 0.00063 + protrusion * edge)
+            for height, protrusion in [
+                (-0.0016, 0.0003),
+                (-0.0009, 0.001),
+                (0.00032, 0.0009),
+                (0.00145, 0.0018),
+                (0.0035, 0.0001),
+            ]
+        ]
+        if previous:
+            for j in range(4):
+                quad = [previous[j], row[j], row[j + 1], previous[j + 1]]
+                h.face(skin, *(quad if side > 0 else reversed(quad)))
+        previous = row
+        sections.append(row)
+    for row in sections:
+        for p, shade in zip(row, (0.72, 0.175, 0.082, 0.56, 1.0)):
+            k = h.lookup[tuple(p), skin]
+            r, g, b, a = h.colors[k]
+            scale = shade ** (0.7 if kind == "rook" else 1)
+            h.colors[k] = r * scale, g * scale, b * scale, a
 
 
 def mouth(h, point, kind):
@@ -468,10 +510,10 @@ def mouth(h, point, kind):
         y = 0.054 + arc * t * t + 0.00053 * sin(pi * abs(t) * 2) + 0.00046 * t
         upper = 0.0041 + 0.0019 * exp(-(((abs(t) - 0.29) / 0.21) ** 2))
         row = [
-            point(x, y + dy * volume, 0.00065 + dz * volume)
+            point(x, y + dy * volume, 0.00018 + (dz + 0.00052) * volume)
             for dy, dz in [
-                (-0.0074, 0.0002),
-                (-0.0041, 0.0047),
+                (-0.0087, 0.0001),
+                (-0.0047, 0.0056),
                 (-0.0014, 0.0048),
                 (0, 0.0039),
                 (0.0024, 0.0055),
@@ -488,7 +530,7 @@ def mouth(h, point, kind):
                     points.pop(2)
                 h.face(lower if j < 3 else lip, *points)
         last = row
-        seam.append(point(x, y, 0.0012 + 0.0041 * volume))
+        seam.append(point(x, y, 0.00018 + 0.00505 * volume))
     h.thread(
         "37202a", seam, [0.00019 + 0.00059 * sin(pi * i / 22) for i in range(23)], 5
     )

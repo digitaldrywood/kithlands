@@ -653,21 +653,24 @@ def winter_sweep(h, side):
         # Retain the original number of draws from the body palette stream.
         color = rng.choice([k.hair, k.hair, k.strand])
         t = j / 12
-        wave = 0.008 * sin(j * 2.8 + side)
+        # Start below the part. Fan the roots along the curved crown before
+        # turning back, so the front locks never double over the circlet.
+        wave = 0.004 * sin(j * 2.8 + side)
+        ridge = 0.260 - 0.021 * (2 * t - 0.89) ** 2
         h.sweep(
             shadow if j in (6, 9, 11) else color,
             [
-                (0.006 + side * 0.024 * t, y + 0.252, -0.061 + 0.14 * t),
-                (side * 0.067, y + 0.227 + wave, -0.083 + 0.175 * t),
-                (side * (0.087 + 0.006 * t), y + 0.186 + wave, -0.083 + 0.159 * t),
-                (side * 0.102, y + 0.106 + 0.088 * t, -0.041 + 0.068 * t),
-                (side * 0.091, y + 0.101 + 0.093 * t + wave * 1.6, -0.087),
-                (side * 0.054, y + 0.158 + 0.055 * t, -0.136),
-                (side * 0.008, y + 0.195 + wave, -0.153),
+                (0.006, y + ridge - 0.018, -0.052 + 0.105 * t),
+                (0.005 + side * 0.029, y + ridge + wave, -0.068 + 0.136 * t),
+                (side * 0.068, y + ridge - 0.025 + wave, -0.076 + 0.145 * t),
+                (side * 0.093, y + 0.161 + 0.025 * t + wave, -0.072 + 0.118 * t),
+                (side * 0.096, y + 0.118 + 0.055 * t, -0.088 + 0.045 * t),
+                (side * 0.065, y + 0.151 + 0.049 * t + wave, -0.126),
+                (side * 0.009, y + 0.197 + wave, -0.153),
             ],
-            [0.009, 0.018, 0.017, 0.012, 0.015, 0.013, 0.004],
-            6,
-            2,
+            [0.002, 0.013, 0.017, 0.016, 0.014, 0.013, 0.004],
+            5,
+            3,
         )
     # The short lower layer crosses the fan and tucks behind the ear.
     for j in range(6):
@@ -710,22 +713,22 @@ def winter_sweep(h, side):
             2,
         )
     # Brush the outer layer from the offset part, clearing the circlet.
-    for j in range(8):
-        t = j / 7
-        lift = 0.006 * sin(4.2 * j)
+    for j in range(5):
+        t = j / 4
+        lift = 0.004 * sin(4.2 * j)
         h.sweep(
-            k.strand if j in (1, 5) else k.hair,
+            k.strand if j == 1 else k.hair,
             [
-                (0.004, y + 0.218, 0.078 - t * 0.027),
-                (side * 0.038, y + 0.238 + lift, 0.069 - t * 0.036),
-                (side * 0.076, y + 0.208 + lift + t * 0.03, 0.062 - t * 0.06),
-                (side * 0.094, y + 0.172 + t * 0.038, 0.029 - t * 0.063),
-                (side * 0.099, y + 0.163 + t * 0.036 + lift, -0.040 - t * 0.033),
-                (side * 0.075, y + 0.16 + t * 0.045, -0.102),
+                (0.004, y + 0.216, 0.066 - t * 0.027),
+                (side * 0.039, y + 0.234 + lift + 0.015 * t, 0.076 - t * 0.039),
+                (side * 0.075, y + 0.207 + lift + t * 0.027, 0.064 - t * 0.052),
+                (side * 0.096, y + 0.179 + t * 0.029, 0.017 - t * 0.052),
+                (side * 0.101, y + 0.164 + t * 0.028 + lift, -0.043 - t * 0.03),
+                (side * 0.069, y + 0.16 + t * 0.038, -0.108),
             ],
-            [0.006, 0.011, 0.011, 0.008, 0.006, 0.0004],
-            6,
-            2,
+            [0.002, 0.009, 0.011, 0.009, 0.006, 0.0004],
+            5,
+            3,
         )
 
 
@@ -750,8 +753,8 @@ def winter_tail(h):
                 (0.053 * x + 0.059, y - 0.082 + 0.046 * x + 0.017 * sin(4 * a), -0.27),
             ],
             [0.013, 0.013, 0.019, 0.021, 0.021, 0.014, 0.009, 0.0005],
-            6,
-            2,
+            5,
+            3,
         )
     for i in range(3):
         z = -0.144 - 0.009 * i
@@ -789,16 +792,16 @@ def elf(h, point):
                         0.107 - 0.012 * t,
                     ),
                     (
-                        part + s * (0.014 + 0.041 * t),
-                        y + 0.238 - 0.011 * t,
-                        0.080 - 0.007 * t,
+                        part + s * (0.011 + 0.041 * t),
+                        y + 0.241 - 0.011 * t,
+                        0.078 - 0.007 * t,
                     ),
-                    (part + s * (0.015 + 0.038 * t), y + 0.266 - 0.009 * t, 0.021),
-                    (part + s * (0.029 + 0.024 * t), y + 0.241, -0.048),
+                    (part + s * (0.009 + 0.038 * t), y + 0.266 - 0.011 * t, 0.023),
+                    (part + s * (0.014 + 0.024 * t), y + 0.252, -0.048),
                 ],
-                [0.002, 0.0068, 0.008, 0.007, 0.0006],
-                6,
-                2,
+                [0.002, 0.008, 0.009, 0.008, 0.0006],
+                5,
+                3,
             )
         if snow:
             winter_sweep(h, s)
@@ -808,11 +811,18 @@ def elf(h, point):
                 t = i / 12
                 length = (0.12 + 0.108 * t) + 0.018 * sin(18 * t)
                 strand = [
-                    (0.014 * s - 0.009, y + 0.26, -0.031 + t * 0.079),
+                    # Root and tip keep the same order along the part,
+                    # avoiding a crossing fan of exposed ends over the scalp.
+                    (-0.009, y + 0.245 - 0.009 * t, 0.046 - t * 0.103),
+                    (
+                        0.022 * s - 0.009,
+                        y + 0.263 - 0.014 * (2 * t - 1) ** 2,
+                        0.061 - t * 0.129,
+                    ),
                     (
                         0.052 * s - 0.004,
-                        y + 0.241 + 0.009 * cos(9 * t),
-                        0.083 - t * 0.146,
+                        y + 0.245 + 0.006 * cos(9 * t),
+                        0.073 - t * 0.156,
                     ),
                     (0.088 * s, y + 0.192, 0.062 - 0.166 * t),
                     ((0.092 + 0.005 * sin(7 * t)) * s, y + 0.12, 0.043 - 0.175 * t),
@@ -830,13 +840,13 @@ def elf(h, point):
                 h.sweep(
                     rng.choice([k.hair, k.hair, k.strand]),
                     strand,
-                    [0.012, 0.019, 0.019, 0.016, 0.013, 0.0006],
-                    6,
+                    [0.002, 0.013, 0.018, 0.019, 0.016, 0.013, 0.0006],
+                    5,
                 )
             for i in range(9):
                 a = (0.33 + i * 0.147) * s
                 pts = [
-                    (0.018 * s, y + 0.232, 0.052),
+                    (0.018 * s, y + 0.222, 0.047),
                     (0.077 * sin(a), y + 0.223, 0.113 * cos(a)),
                     (0.1 * sin(a), y + 0.192 + 0.009 * sin(i), 0.113 * cos(a)),
                     (
@@ -848,7 +858,7 @@ def elf(h, point):
                 h.sweep(
                     k.strand if i % 3 == 1 else k.hair,
                     pts,
-                    [0.012, 0.016, 0.011, 0.0008],
+                    [0.003, 0.013, 0.011, 0.0008],
                     6,
                 )
         # Three strands gathered from the temple into a flat crossing
@@ -879,19 +889,19 @@ def elf(h, point):
                 )
                 widths.append((0.0105 - 0.004 * t) * (1 - 0.74 * root))
             h.thread(k.strand if j == 2 else k.hair, ribbon, widths, 5)
-        for j in range(4):
-            # Flyaways at the temples. Stagger the ends below the lobe.
-            a = 0.007 * j
+        for j in range(2):
+            # Keep the loose temple curls tucked behind each plait.
+            a = 0.009 * j
             h.sweep(
-                k.strand if j == 2 else k.hair,
+                k.strand if j == 1 else k.hair,
                 [
                     (s * (0.052 + a), y + 0.20, 0.086 - a),
                     (s * (0.082 + a), y + 0.158, 0.076 - a * 0.7),
-                    (s * (0.082 + a), y + 0.101, 0.098 - a),
+                    (s * (0.082 + a), y + 0.101, 0.074 - a),
                     (
                         s * (0.088 + 0.014 * cos(j)),
-                        y + 0.056 - 0.014 * j,
-                        0.096 - 0.02 * sin(j),
+                        y + 0.062 - 0.018 * j,
+                        0.065 - 0.018 * j,
                     ),
                 ],
                 [0.004, 0.0052, 0.002, 0.0001],
@@ -952,7 +962,8 @@ def elf(h, point):
             h.sweep(
                 k.hair if j % 3 else k.strand,
                 [
-                    (0.031 * t - 0.009, y + 0.263, -0.023),
+                    (0.031 * t - 0.009, y + 0.245, -0.023),
+                    (0.048 * t - 0.008, y + 0.258 - 0.011 * t * t, -0.068),
                     (
                         0.070 * t - 0.006,
                         y + 0.232 + 0.008 * wave,
@@ -967,8 +978,8 @@ def elf(h, point):
                         -0.232 + 0.018 * wave,
                     ),
                 ],
-                [0.012, 0.018, 0.019, 0.019, 0.015, 0.0006],
-                6,
+                [0.002, 0.013, 0.018, 0.019, 0.019, 0.015, 0.0006],
+                5,
                 2,
             )
     if snow:

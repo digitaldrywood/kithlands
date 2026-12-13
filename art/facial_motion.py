@@ -20,7 +20,7 @@ def targets(mesh, name):
     return mesh.motion.setdefault(name, {})
 
 
-def eyes(mesh, first, y, brow_start, brow_end, gaze):
+def eyes(mesh, first, y, brow_start, brow_end, gaze, socket=None):
     blink = targets(mesh, "Blink")
     focus = targets(mesh, "Focus")
     pupil, end, travel = gaze
@@ -28,7 +28,11 @@ def eyes(mesh, first, y, brow_start, brow_end, gaze):
         # Each iris follows the rounded globe as it traverses its socket.
         x = mesh.vertices[i].x
         for name, amount in (("GlanceLeft", -travel), ("GlanceRight", travel)):
-            targets(mesh, name)[i] = V((amount, amount * (0.18 if x > 0 else -0.18), 0))
+            if socket is None:
+                depth = amount * (0.18 if x > 0 else -0.18)
+            else:
+                depth = socket(mesh.vertices[i] + mesh.pivot, amount)
+            targets(mesh, name)[i] = V((amount, depth, 0))
     cy = y - mesh.pivot.z
     for i in range(first, brow_start):
         _, _, h = mesh.vertices[i]
