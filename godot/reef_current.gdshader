@@ -2,14 +2,14 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://sightline.gdshaderinc"
 
-// Swim up over the party. Compute a shared offset for the entire animal
-// so crossing the sight line never punches holes in the fins.
+// Use the nearest point on the sightline even when the camera is low.
+// The whole fish moves as one so no fin is cut away.
 float rise(vec3 center, vec4 subject, vec3 eye) {
 	if (subject.w <= 0.) return 0.;
-	vec3 to_eye = eye - subject.xyz;
-	float t = clamp((center.y - subject.y) / max(to_eye.y, .1), .0, .88);
-	vec2 gap = center.xz - (subject.xz + to_eye.xz * t);
-	return 1. - smoothstep(.35, 3.15, length(gap) / subject.w);
+	vec3 ray = eye - subject.xyz;
+	float t = clamp(dot(center - subject.xyz, ray) / max(.01, dot(ray, ray)), 0., .94);
+	float gap = length(center - subject.xyz - ray * t) / subject.w;
+	return 1. - smoothstep(.32, 2.35, gap);
 }
 
 varying vec3 pigment;
@@ -18,51 +18,97 @@ varying float variety;
 
 void vertex() {
 	float seed = INSTANCE_CUSTOM.r * 6.28318;
-	float phase = TIME*.39 + seed + INSTANCE_CUSTOM.g*1.24;
-	phase += .11*sin(phase*3.);
+	float phase = TIME * .39 + seed;
+	// Vary speed for the whole group before spacing the ranks. Independent
+	// angular speeds would eventually send the fish through one another.
+	float lane = float(INSTANCE_ID % 3) - 1.;
+	phase += .11 * sin(phase * 3.) + float(INSTANCE_ID / 3) * .85 + .10 * lane;
 	float size = length(MODEL_MATRIX[0].xyz);
-	float beat = TIME*(6.3+INSTANCE_CUSTOM.a*1.64) + INSTANCE_CUSTOM.b*9. + VERTEX.x*7.;
+	float beat = TIME * (6.3 + INSTANCE_CUSTOM.a * 1.64) + INSTANCE_CUSTOM.b * 9.;
 	flank = VERTEX.xy;
 	variety = INSTANCE_CUSTOM.b;
-	float tail = 1.-smoothstep(-.52,.12,VERTEX.x);
-	VERTEX.z += sin(beat)*tail*tail*.152;
-	VERTEX.y += .029*tail*cos(beat);
-	float wide = 3.24 + .63*INSTANCE_CUSTOM.b;
-	float deep = 1.45 + .53*INSTANCE_CUSTOM.a;
-	vec2 tangent = normalize(vec2(-wide*sin(phase),deep*cos(phase)));
-	mat2 turn = mat2(tangent,vec2(-tangent.y,tangent.x));
-	float tilt = .34*sin(phase*2.+seed);
-	mat2 bank = mat2(vec2(cos(tilt),sin(tilt)),vec2(-sin(tilt),cos(tilt)));
-	VERTEX.yz = bank*VERTEX.yz;
-	NORMAL.yz = bank*NORMAL.yz;
-	vec2 swim = vec2(wide*cos(phase),deep*sin(phase));
-	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, 0., swim.y);
+	// A travelling wave grows from the shoulder to the fork. Transport
+	// normals through the same shear to keep highlights on bending scales.
+	float flex = clamp((.10 - VERTEX.x) / .62, 0., 1.);
+	float wave = beat + VERTEX.x * 6.4;
+	float amplitude = .133 * flex * flex;
+	float slope = amplitude * 6.4 * cos(wave) - (.266 / .62) * flex * sin(wave);
+	VERTEX.z += amplitude * sin(wave);
+	NORMAL.x -= slope * NORMAL.z;
+	NORMAL = normalize(NORMAL);
+	// Fold paired fins on the recovery stroke.
+	float paddle = smoothstep(.09, .175, abs(VERTEX.z)) * smoothstep(-.18, -.08, VERTEX.x);
+	VERTEX.z *= 1. + .21 * paddle * sin(beat);
+	VERTEX.y += .029 * paddle * cos(beat);
+	float wide = 3.45 + .74 * lane;
+	float deep = 2.12 + .74 * lane;
+	vec2 tangent = normalize(vec2(-wide * sin(phase), deep * cos(phase)));
+	mat2 turn = mat2(tangent, vec2(-tangent.y, tangent.x));
+	float tilt = .25 * sin(2. * phase + seed) + .035 * sin(beat);
+	mat2 bank = mat2(vec2(cos(tilt), sin(tilt)), vec2(-sin(tilt), cos(tilt)));
+	VERTEX.yz = bank * VERTEX.yz;
+	NORMAL.yz = bank * NORMAL.yz;
+	vec2 swim = vec2(wide * cos(phase), deep * sin(phase));
+	float bob = .21 * cos(phase * 2. + lane * .24) + .14 * sin(seed + phase);
+	vec3 center = MODEL_MATRIX[3].xyz + vec3(swim.x, bob, swim.y);
 	float lift = max(rise(center, field_lead, CAMERA_POSITION_WORLD), rise(center, field_second, CAMERA_POSITION_WORLD));
 	lift = max(lift, max(rise(center, field_third, CAMERA_POSITION_WORLD), rise(center, field_mark, CAMERA_POSITION_WORLD)));
-	VERTEX.xz = turn*VERTEX.xz + swim/size;
-	VERTEX.y += lift * (1.45 + .47*INSTANCE_CUSTOM.g) / size;
-	VERTEX.y += (.29*cos(phase*2.+INSTANCE_CUSTOM.g*1.1) + .16*sin(seed+phase))/size;
-	NORMAL.xz = turn*NORMAL.xz;
+	VERTEX.xz = turn * VERTEX.xz + swim / size;
+	VERTEX.y += (bob + lift * (1.45 + .47 * INSTANCE_CUSTOM.g)) / size;
+	NORMAL.xz = turn * NORMAL.xz;
 	pigment = COLOR.rgb;
 }
 
 void fragment() {
-	if(dot(NORMAL,VIEW)<0.) NORMAL = -NORMAL;
+	if (dot(NORMAL, VIEW) < 0.) NORMAL = -NORMAL;
 	vec3 ink = pigment;
-	float glow = 0.;
-	if(min(min(ink.g,ink.b),ink.r)>.82) {
-		float line = flank.x + .28*flank.y - 1.5*flank.y*flank.y;
-		float stripe = abs(sin(18.6*line-.47));
-		float band = smoothstep(.36,.54,stripe);
-		vec3 blue = vec3(.006,.032,.107);
-		vec3 jasper = mix(vec3(.02,.42,.56),vec3(.97,.29,.036),step(.68,variety));
-		vec3 nacre = mix(vec3(.96,.92,.66),jasper,smoothstep(-.08,.12,flank.y));
-		ink = mix(blue,nacre,band);
-		glow = 1.-smoothstep(.004,.018,abs(flank.y-.043-.03*cos(flank.x*13.)));
-		ink += vec3(.035,.56,.71)*glow;
+	float line = 0.;
+	float gloss = .44;
+	if (min(min(ink.g, ink.b), ink.r) > .82) {
+		float x = flank.x;
+		float y = flank.y;
+		float gold = smoothstep(.54, .82, variety);
+		float aa = max(.001, fwidth(x) + .35 * fwidth(y));
+		// A bronze or lagoon back fades into a warm pearl belly.
+		vec3 back = mix(vec3(.016, .145, .182), vec3(.32, .104, .039), gold);
+		vec3 side = mix(vec3(.071, .42, .44), vec3(.78, .355, .065), gold);
+		ink = mix(vec3(.72, .68, .49), side, smoothstep(-.098, .035, y));
+		ink = mix(ink, back, smoothstep(.024, .145, y));
+		float arc = x + .16 * y - 1.8 * y * y;
+		float bars = abs(sin(17.2 * arc + .48 + .19 * sin(34. * arc)));
+		float mask = 1. - smoothstep(.28, .56 + aa * 10., bars);
+		mask *= smoothstep(-.152, -.055, y) * (1. - smoothstep(.106, .165, x));
+		ink = mix(ink, ink * .22 + vec3(.008, .025, .036), mask);
+		// Fine staggered scale arcs disappear before they alias at play distance.
+		vec2 cell = vec2(x * 42., y * 58.);
+		cell.x += .5 * mod(floor(cell.y), 2.);
+		vec2 tile = fract(cell) - .5;
+		float arc_edge = abs(tile.x + .14 - 1.36 * tile.y * tile.y);
+		float scale = (1. - smoothstep(.014, .19, arc_edge)) * (1. - smoothstep(.34, .50, abs(tile.y)));
+		float scales = (1. - smoothstep(.003, .013, aa)) * (1. - smoothstep(.093, .155, x));
+		ink *= 1. + (scale - .16) * .24 * scales;
+		float stripe = abs(y - .017 - .019 * cos(12. * x));
+		line = (1. - smoothstep(.002, .006 + aa, stripe)) * smoothstep(-.276, -.16, x)
+			* (1. - smoothstep(.06, .139, x)) * clamp(.011 / aa, .0, 1.);
+		ink = mix(ink, vec3(.39, .79, .74), line * .74);
+		// A crescent gill cover and lower jaw. Limit both to the cheek.
+		float gill = abs(x - .132 - 4.5 * y * y);
+		float lip = abs(y + .006 + .105 * (x - .31));
+		float crease = (1. - smoothstep(.002, .006 + aa, gill)) * (1. - smoothstep(.048, .091, abs(y)));
+		crease += (1. - smoothstep(.001, .004 + aa, lip)) * smoothstep(.257, .294, x);
+		ink *= 1. - .74 * min(1., crease) * clamp(.012 / aa, .0, 1.);
+		gloss = .39 + .09 * smoothstep(.015, .13, y);
+	} else if (flank.x < .12) {
+		// Pigment thins at the ray tips. Preserve the silhouette and depth
+		// of an opaque fin without an extra transparent sorting pass.
+		float tip = smoothstep(.114, .265, abs(flank.y)) + smoothstep(.30, .47, -flank.x);
+		float vein = sin(87. * atan(flank.y, flank.x - .10));
+		ink = mix(ink, vec3(.21, .44, .43), .43 * tip);
+		ink *= 1. + .10 * vein;
+		gloss = .56;
 	}
 	ALBEDO = ink;
-	METALLIC = .23;
-	ROUGHNESS = .32;
-	EMISSION = ink*.19 + vec3(.11,.85,1.)*glow*.86;
+	METALLIC = .035;
+	ROUGHNESS = gloss;
+	EMISSION = ink * .074 + vec3(.07, .37, .39) * line * .21;
 }

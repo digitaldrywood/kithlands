@@ -327,7 +327,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Lighting
 - [ ] Architecture
 - [ ] Vegetation
-- [ ] Wildlife
+- [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md)
 - [x] Resources
 - [ ] Economy
 - [ ] Settlements

@@ -1,67 +1,132 @@
 extends "res://wild_carving.gd"
-## The reef is submerged. Schools swim in three dimensions above the streets
-## and turn together under slanting columns of broken light. Both effects are
-## drawn only in Fenn's active landscape, with no per-frame CPU animation.
+## One indexed pennantfish shared by all the schools in Glasshouse.
+## The shader swims the entire school without a per-frame CPU update.
+
+const SIDES := 12
+# Longitudinal position, spine height, half-height and half-breadth.
+const BODY := [
+	Vector4(-.30, .005, .019, .012), Vector4(-.237, .002, .033, .022),
+	Vector4(-.152, .008, .092, .047), Vector4(-.048, .016, .143, .074),
+	Vector4(.048, .011, .162, .087), Vector4(.135, .001, .139, .081),
+	Vector4(.211, .004, .089, .059), Vector4(.263, .007, .046, .037),
+	Vector4(.312, .002, .022, .022), Vector4(.326, .003, .011, .011)
+]
 
 
-# Pennantfish. Tapered elliptical sections describe the head, high back,
-# silver belly and pinched caudal peduncle. Flexible trailing fin rays
-# share the flank's beat but travel farther than the trunk.
+func _skin(ring: Vector4, angle: float) -> Vector3:
+	var height := cos(angle)
+	# Pinch in below the dorsal ridge and keep the belly round.
+	var width := ring.w * sin(angle) * (1. - .23 * maxf(height, 0.))
+	return Vector3(ring.x, ring.y + ring.z * height, width)
+
+
+func _body() -> void:
+	for i in BODY.size():
+		var ring: Vector4 = BODY[i]
+		for j in SIDES:
+			var a := TAU * j / SIDES
+			var along := _skin(BODY[mini(i + 1, BODY.size() - 1)], a)
+			along -= _skin(BODY[maxi(i - 1, 0)], a)
+			var around := _skin(ring, a + .01) - _skin(ring, a - .01)
+			_points.append(_skin(ring, a))
+			_normals.append(around.cross(along).normalized())
+			_paint.append(Color.WHITE)
+			if i:
+				var b := i * SIDES + j
+				var c := i * SIDES + (j + 1) % SIDES
+				_indices.append_array([b - SIDES, b, c, b - SIDES, c, c - SIDES])
+	# Close the snout and the tail root.
+	var end := (BODY.size() - 1) * SIDES
+	for j in range(1, SIDES - 1):
+		_indices.append_array([0, j, j + 1, end, end + j + 1, end + j])
+
+
+func _face(side: float) -> void:
+	# Concentric round iris, convex pupil and a small catchlight on the brow.
+	var eye := Vector3(.205, .038, .054 * side)
+	var forward := Vector3(1., 0., -.39 * side)
+	var up := Vector3(0., 1., -.28 * side)
+	for j in 12:
+		var a := TAU * j / 12.
+		var b := TAU * (j + 1) / 12.
+		var u := forward * cos(a) + up * sin(a)
+		var v := forward * cos(b) + up * sin(b)
+		var dome := eye + Z * side * .009
+		quad(eye + u * .027, eye + v * .027, dome + v * .016, dome + u * .016,
+			"b4752e" if j >= 6 else "ffd26f")
+		quad(dome + u * .016, dome + v * .016, dome + Z * side * .005,
+			dome + u * .016, "091525")
+	var glint := eye + Vector3(.006, .007, .010 * side)
+	quad(glint - X * .004, glint + Y * .004, glint + X * .004, glint - Y * .004, "b8dde0")
+
+
+func _fins(side: float) -> void:
+	# A cupped pectoral fan. A shorter base follows the gill plate.
+	var root := Vector3(.112, .005, .079 * side)
+	var edge := Vector3(-.067, -.041, .163 * side)
+	for j in range(1, 7):
+		var t := j / 6.
+		var base := Vector3(.112 - .029 * t, .005 - .049 * t, .082 * side)
+		var tip := Vector3(-.067 + .14 * t * t, -.041 - .055 * sin(t * 2.21),
+			side * (.163 - .058 * t * t))
+		quad(root, edge, tip, base, "aa7240" if j % 2 else "c58c4d")
+		root = base
+		edge = tip
+	# Sweep the dorsal streamer back and fork the caudal fin into two lobes.
+	var ray := Vector3(-.273, .005, 0.)
+	var fork := Vector3(-.386, .005, 0.)
+	var keel := Vector3(.109, .113 * side, 0.)
+	var crest := keel + Y * .012 * side
+	for j in range(1, 11):
+		var t := j / 10.
+		var lobe := sin(t * 1.51)
+		var tip := Vector3(-.386 - .081 * t * t, .005 + side * .141 * lobe, .015 * lobe)
+		var base := Vector3(-.273 + .021 * t, .005 + .027 * side * t, 0.)
+		quad(ray, fork, tip, base, "b76138" if j % 3 else "cb8855")
+		ray = base
+		fork = tip
+		var sail := .143 if side > 0 else .061
+		var rib := .005 if j % 2 else 0.
+		var sweep := Vector3(
+			.109 - .414 * t + .086 * sin(PI * t),
+			side * (.125 + sail * sin(3.04 * t) + rib - .034 * t - .055 * pow(t, 6.)),
+			.026 * sin(t * 5.) * t
+		)
+		var anchor := Vector3(.109 - .34 * t, side * (.113 - .085 * t), 0.)
+		quad(keel, crest, sweep, anchor, "437c8b" if j % 2 else "56949a")
+		keel = anchor
+		crest = sweep
+	if side > 0.:
+		# Long, flexible leading spine above the shorter dorsal rays.
+		var start := Vector3(.081, .124, .003)
+		var last := start
+		var trailing := start - X * .032
+		for j in range(1, 11):
+			var t := j / 10.
+			var next := start + Vector3(-.544 * t * t, .212 * sin(2.11 * t), .033 * t)
+			var inner := next - Vector3(.034, .021, 0.) * (1. - .96 * t)
+			quad(last, trailing, inner, next, "c7ae70" if j < 4 else "97c8c1")
+			last = next
+			trailing = inner
+
+
 func _fish() -> ArrayMesh:
-	var rings := [
-		Vector3(-.32, .018, .012), Vector3(-.25, .032, .023),
-		Vector3(-.16, .103, .048), Vector3(-.044, .165, .078),
-		Vector3(.065, .171, .085), Vector3(.144, .143, .078),
-		Vector3(.214, .09, .057), Vector3(.27, .044, .038),
-		Vector3(.326, .016, .018), Vector3(.336, .001, .001)
-	]
-	var previous := PackedVector3Array()
-	for ring: Vector3 in rings:
-		var rim := PackedVector3Array()
-		for j in 12:
-			var a := TAU * j / 12.
-			var y := ring.y * cos(a)
-			rim.append(Vector3(ring.x, y + .024 * smoothstep(.16, .31, ring.x), ring.z * sin(a)))
-		if previous:
-			for j in 12:
-				quad(previous[j - 1], previous[j], rim[j], rim[j - 1], "ffffff")
-				# Smooth the body around the circumference for pearly reflections.
-				for k in range(_points.size() - 4, _points.size()):
-					var q := _points[k]
-					var slope := smoothstep(.127, .336, q.x) - smoothstep(.13, .29, -q.x)
-					_normals[k] = Vector3(slope, q.y * 6., q.z * 21.).normalized()
-		previous = rim
+	_body()
 	for side: float in [-1., 1.]:
-		var eye := Vector3(.207, .037, .054 * side)
-		beam(eye, eye + Z * side * .012, .026, "ffc955", .024, 9)
-		beam(eye + Z * side * .011, eye + Z * side * .023, .018, "05142b", .001, 9)
-		var shoulder := Vector3(.098, -.014, .081 * side)
-		quad(shoulder, Vector3(-.083, -.095, side * .174),
-			Vector3(-.052, -.039, side * .102), shoulder, "e17b23")
-		var rise := side * (.34 if side > 0 else .232)
-		var base := Vector3(-.29, 0., 0.)
-		var keel := Vector3(.134, .12 * side, 0.)
-		var last := Vector3(-.391, 0., 0.)
-		var crest := Vector3(.134, .132 * side, 0.)
-		for i in range(1, 10):
-			var t := i / 9.
-			var tip := Vector3(-.391 - .115 * t * t, .17 * side * t, 0.)
-			var ray := Vector3(-.29, .023 * side * t, 0.)
-			var color := "ffb72b" if i % 3 else "ef7222"
-			quad(base, last, tip, ray, color)
-			var edge := Vector3(.134 - .48 * t, side * .132 + rise * t * t * .62, 0.)
-			var root := Vector3(.134 - .35 * t, side * (.12 - .08 * t), 0.)
-			quad(keel, crest, edge, root, "73d3e6" if i % 4 else "195ea9")
-			base = ray
-			keel = root
-			last = tip
-			crest = edge
+		_face(side)
+		_fins(side)
 	return finish()
 
 
 func release(region: Node3D, chapter: Dictionary) -> void:
 	preload("res://shoal.gd").new("ribbon_kelp").plant(region, chapter)
+	# Give the model its own pigment stream. The original mesh consumed 182
+	# tint samples before the first room. Keep existing light and shoal seeds.
+	var placement_seed := rng.state
 	var minnow := _fish()
+	rng.state = placement_seed
+	for sample in 182:
+		rng.randf_range(.89, 1.04)
 	var fish := ShaderMaterial.new()
 	fish.shader = preload("res://reef_current.gdshader")
 	var light := ShaderMaterial.new()
@@ -90,11 +155,11 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 		mm.instance_count = rng.randi_range(7, 11)
 		var phase := rng.randf()
 		for i in mm.instance_count:
-			var size := rng.randf_range(.79, 1.32)
+			var size := rng.randf_range(.81, 1.08)
 			var rest := Vector3(
-				rng.randf_range(-.23, .23),
-				(i % 3 - 1) * .47 + rng.randf_range(-.11, .11),
-				rng.randf_range(-.44, .44)
+				rng.randf_range(-.035, .035),
+				(i % 3 - 1) * .43 + rng.randf_range(-.054, .054),
+				rng.randf_range(-.035, .035)
 			)
 			mm.set_instance_transform(
 				i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), rest)
