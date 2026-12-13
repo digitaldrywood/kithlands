@@ -80,9 +80,21 @@ func _run() -> void:
 			push_error(id + " lost the current bank field")
 			failed = true
 		var count := 0
+		var lava := 0
 		for part in region._landscape_root.get_children():
 			if part is MeshInstance3D and part.material_override == water:
 				count += 1
+			if (
+				part is MeshInstance3D and part.material_override is ShaderMaterial
+				and part.material_override.shader == preload("res://caldera.gdshader")
+			):
+				if part.extra_cull_margin < .58:
+					push_error("Missing heat shimmer bounds")
+					failed = true
+				lava += 1
+		if lava != (1 if id == "rook" else 0):
+			push_error(id + " incorrect molten surface count")
+			failed = true
 		if id == "oren":
 			_check_elders(region, center)
 		if id in ["fenn", "rook"]:

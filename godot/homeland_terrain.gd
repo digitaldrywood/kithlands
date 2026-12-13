@@ -3,6 +3,10 @@ extends RefCounted
 
 const N := 93
 const TILE := 31
+const LEVEL := -.244
+# Pool waves move by .021 m, molten rock by up to .053 m. Allow depth precision too.
+const SHORE_MARGIN := .065
+enum Layer { FULL, LAND, WATER }
 
 
 class Patch:
@@ -211,11 +215,11 @@ static func build(
 	data[Mesh.ARRAY_NORMAL] = normals
 	data[Mesh.ARRAY_COLOR] = colors
 	var lean := preload("res://graphics_profile.gd").lean_surface(region.get_viewport())
-	_surface(region, data, region.materials[id], lean)
+	_surface(region, data, region.materials[id], lean, Layer.LAND if water else Layer.FULL)
 	if water:
 		_waterside(region, id, points)
 		for index in points.size():
-			points[index].y = -0.244
+			points[index].y = LEVEL
 		data[Mesh.ARRAY_VERTEX] = points
 		normals.fill(Vector3.UP)
 		data[Mesh.ARRAY_NORMAL] = normals
@@ -226,7 +230,7 @@ static func build(
 		if water_surface and id != "rook":
 			# The region owns one pool material. All visible tiles share its bank field.
 			water_surface.set_shader_parameter("estuary", region.FLOOR[id])
-		_surface(region, data, water_surface, lean)
+		_surface(region, data, water_surface, lean, Layer.WATER)
 
 	return shore
 
@@ -234,21 +238,32 @@ static func build(
 # Large one-piece strips still touch the camera frustum at their far
 # corners. Compact tiles let the GPU skip untouched ground and water.
 # Every shared border copies the same bank samples, normals and colours.
-static func _surface(region: Node3D, data: Array, material: Material, lean: bool) -> void:
+static func _surface(
+	region: Node3D, data: Array, material: Material, lean: bool, layer: Layer
+) -> void:
 	var rows: int = data[Mesh.ARRAY_VERTEX].size() / N - 1
 	var stride := TILE if lean else rows
 	var layouts := {}
 	for row in range(0, rows, stride):
 		for col in range(0, N - 1, stride):
-			var mesh := ArrayMesh.new()
 			var size := Vector2i(mini(stride, N - 1 - col), mini(stride, rows - row))
 			var tile := _tile(data, col, row, size.x, size.y) if lean else data
-			if not layouts.has(size):
-				layouts[size] = _grid(size.x, size.y)
-			tile[Mesh.ARRAY_INDEX] = layouts[size]
+			if layer == Layer.FULL:
+				if not layouts.has(size):
+					layouts[size] = _grid(size.x, size.y)
+				tile[Mesh.ARRAY_INDEX] = layouts[size]
+			else:
+				var indices := _exposed(size.x, size.y, tile[Mesh.ARRAY_TEX_UV], layer)
+				if indices.is_empty():
+					continue
+				tile[Mesh.ARRAY_INDEX] = indices
+			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tile)
 			var part := MeshInstance3D.new()
 			part.mesh = mesh
+			if layer == Layer.WATER:
+				# Ashfall's second pass lifts the heat shimmer .58 m.
+				part.extra_cull_margin = .6 if material == region.materials.Lava else .03
 			part.material_override = material
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			region._scenery(part)
@@ -266,6 +281,36 @@ static func _tile(data: Array, col: int, row: int, w: int, h: int) -> Array:
 			part.append_array(data[attr].slice(first, first + w + 1))
 		tile[attr] = part
 	return tile
+
+
+# The two opaque height fields use the same diagonal. If one surface is
+# above the other at all three corners, it covers the entire lower triangle.
+# Keep the original height samples and normals for picking and bank shading.
+static func _exposed(
+	w: int, h: int, shore: PackedVector2Array, layer: Layer
+) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	indices.resize(w * h * 6)
+	var count := 0
+	var side := 1. if layer == Layer.LAND else -1.
+	var cutoff := LEVEL * side - SHORE_MARGIN
+	for z in h:
+		for x in w:
+			var a := z * (w + 1) + x
+			var b := a + w + 1
+			var both := shore[a].y * side >= cutoff or shore[b + 1].y * side >= cutoff
+			if both or shore[a + 1].y * side >= cutoff:
+				indices[count] = a
+				indices[count + 1] = a + 1
+				indices[count + 2] = b + 1
+				count += 3
+			if both or shore[b].y * side >= cutoff:
+				indices[count] = a
+				indices[count + 1] = b + 1
+				indices[count + 2] = b
+				count += 3
+	indices.resize(count)
+	return indices
 
 
 static func _grid(w: int, h: int) -> PackedInt32Array:
@@ -299,16 +344,16 @@ static func _waterside(region: Node3D, id: String, points: PackedVector3Array) -
 			var a := points[index]
 			for step in [1, N]:
 				var b := points[index + step]
-				if (a.y > -.244) == (b.y > -.244) or rng.randf() > threshold:
+				if (a.y > LEVEL) == (b.y > LEVEL) or rng.randf() > threshold:
 					continue
-				var p := a.lerp(b, (-.244 - a.y) / (b.y - a.y))
+				var p := a.lerp(b, (LEVEL - a.y) / (b.y - a.y))
 				var roll := rng.randf()
 				var size := rng.randf_range(.41, .86)
 				var turn := rng.randf() * TAU
 				if id == "oren" and roll > .72:
 					region.place("Lilies", p.x, p.z, size * .78, turn, -.221)
 				elif id in ["alden", "oren"] and roll > .26:
-					region.place("Reeds", p.x, p.z, size, turn, -.244)
+					region.place("Reeds", p.x, p.z, size, turn, LEVEL)
 				else:
 					var kind := "Slate" if id == "rook" else "Stone"
 					region.place(kind, p.x, p.z, size * .62, turn, -.32)

@@ -90,6 +90,7 @@ func _tour() -> void:
 	var air := OS.get_environment("FIELD_AIR") == "1"
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
+	var banks := OS.get_environment("FIELD_BANKS") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
@@ -102,6 +103,7 @@ func _tour() -> void:
 		air = "air=1" in flags
 		orbit = "orbit=1" in flags
 		exposures = "exposures=1" in flags
+		banks = "banks=1" in flags
 		garden = "garden=1" in flags
 		hollow = "hollow=1" in flags
 		crossing = "crossing=1" in flags
@@ -111,6 +113,7 @@ func _tour() -> void:
 			for flag in flags:
 				if flag.begins_with("laps="):
 					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
+	benchmark = benchmark or banks
 	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -143,6 +146,8 @@ func _tour() -> void:
 		await _groups("field")
 	var previous := ""
 	var route := ["fenn", "rook"] if benchmark else ["alden", "mira", "alden"]
+	if banks:
+		route = ["alden", "rook", "oren", "sol"]
 	for place in route:
 		var start := Time.get_ticks_msec()
 		var snapshot: Dictionary = game.state.duplicate(true)
@@ -168,7 +173,9 @@ func _tour() -> void:
 		print("PROFILE transition ", place, " ", Time.get_ticks_msec() - start, " ms")
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
-		if benchmark:
+		if banks:
+			await _bank_study(place, landmark)
+		elif benchmark:
 			var visitor: Node3D
 			var target: Vector3
 			if hollow:
@@ -210,6 +217,23 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+# Compare the playable plaza and its nearest exposed water or lava bank.
+func _bank_study(place: String, landmark: Vector3) -> void:
+	await _window(place + "0", 800)
+	game.set_process(false)
+	game.sky.hide()
+	game.hud.hide()
+	var shore := Vector3(8.9, .05, -6.2) if place == "rook" else Vector3(-7.8, .18, -6.2)
+	var target := landmark + shore
+	game.camera.position = target + Vector3(2.6, 4.5, 6.2)
+	game.camera.look_at(target)
+	await get_tree().create_timer(.35).timeout
+	await _window(place + "1", 800)
+	game.set_process(true)
+	game.sky.show()
+	game.hud.show()
 
 
 # Hold the same view through two time overrides, then stress the regional

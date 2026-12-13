@@ -39,6 +39,7 @@ func run() -> void:
 		push_error("Expected all nine homelands")
 		quit(1)
 		return
+	_check_shore_extremes()
 	_check_spill()
 	_check_pearl_and_basalt()
 	var kit: Node = load(REGION.ORIGINS).instantiate()
@@ -63,9 +64,19 @@ func run() -> void:
 		region.footing.configure(world, region.residents)
 		var heights := LAND.build(region, origin.id, chapter, water)
 		_check_contacts(origin.id, focus, region.batches)
-		var mesh: Mesh = region.find_children("*", "MeshInstance3D", false, false)[0].mesh
+		var parts := region.find_children("*", "MeshInstance3D", false, false)
+		var mesh: Mesh = parts[0].mesh
 		var surface := mesh.surface_get_arrays(0)
-		_check_tiles(origin.id, surface)
+		if water:
+			# Check emitted indices first, then retain the complete lattice for
+			# picking and slope tests, including every hidden bed triangle.
+			var liquid: Mesh = parts[1].mesh
+			var overlay := liquid.surface_get_arrays(0)
+			var rows := heights.size() / LAND.N - 1
+			_check_cover(origin.id, heights, LAND.N - 1, rows,
+				surface[Mesh.ARRAY_INDEX], overlay[Mesh.ARRAY_INDEX])
+			surface[Mesh.ARRAY_INDEX] = LAND._grid(LAND.N - 1, rows)
+		_check_tiles(origin.id, surface, water)
 		var triangles: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
 		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		for i in range(0, triangles.size(), 3):
@@ -473,7 +484,51 @@ func _check_contacts(id: String, center: Vector2, batches: Dictionary) -> void:
 	print("%s ground contacts checked: %d (%d bytes)" % [id, hits, bed.get_data_size()])
 
 
-func _check_tiles(id: String, surface: Array) -> void:
+func _check_shore_extremes() -> void:
+	# All 256 arrangements include fully hidden layers, mixed diagonals and
+	# the one-millimetre strips just inside and outside both guard bands.
+	var levels := [-.310, -.308, -.180, -.178]
+	for pattern in 256:
+		var shore := PackedVector2Array()
+		for i in 4:
+			shore.append(Vector2(0., levels[(pattern >> (i * 2)) & 3]))
+		_check_cover(
+			"bank %d" % pattern, shore, 1, 1,
+			LAND._exposed(1, 1, shore, LAND.Layer.LAND),
+			LAND._exposed(1, 1, shore, LAND.Layer.WATER)
+		)
+
+
+func _check_cover(
+	id: String, heights: PackedVector2Array, w: int, h: int,
+	land: PackedInt32Array, water: PackedInt32Array
+) -> void:
+	var full := LAND._grid(w, h)
+	var kept := [land, water]
+	var cursor := [0, 0]
+	for i in range(0, full.size(), 3):
+		var a := heights[full[i]].y
+		var b := heights[full[i + 1]].y
+		var c := heights[full[i + 2]].y
+		var required := [maxf(a, maxf(b, c)) >= -.309, minf(a, minf(b, c)) <= -.179]
+		for layer in 2:
+			if not required[layer]:
+				continue
+			for corner in 3:
+				var j: int = cursor[layer]
+				if j >= kept[layer].size() or kept[layer][j] != full[i + corner]:
+					push_error("%s layer %d wrong triangle %d" % [id, layer, i / 3])
+					failed = true
+					return
+				cursor[layer] += 1
+	if cursor != [land.size(), water.size()]:
+		push_error(id + " surplus bank triangles")
+		failed = true
+	if w == LAND.N - 1:
+		print(id, " exposed ", (land.size() + water.size()) / 3, " of ", 2 * full.size() / 3)
+
+
+func _check_tiles(id: String, surface: Array, water: bool) -> void:
 	# Streaming Performance reshapes the full mesh without changing any
 	# triangle or border attributes. Compare even the short final rows.
 	var rows: int = surface[Mesh.ARRAY_VERTEX].size() / LAND.N - 1
@@ -484,6 +539,11 @@ func _check_tiles(id: String, surface: Array) -> void:
 			var h := mini(LAND.TILE, rows - row)
 			var tile := LAND._tile(surface, col, row, w, h)
 			var grid := LAND._grid(w, h)
+			if water:
+				var shore: PackedVector2Array = tile[Mesh.ARRAY_TEX_UV]
+				_check_cover(id, shore, w, h,
+					LAND._exposed(w, h, shore, LAND.Layer.LAND),
+					LAND._exposed(w, h, shore, LAND.Layer.WATER))
 			for z in h + 1:
 				var start := (row + z) * LAND.N + col
 				var local := z * (w + 1)

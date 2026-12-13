@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Shoreline rendering
+
+[Inspect the four districts](proofs/expedition-banks-qsoJPtMG/README.md). The renderer skips buried water and submerged ground while preserving a band around each shore. The matched Chrome views used 7.9–24.3% fewer primitives. Mac and Chrome kept similar frame rates. Physical tablet testing remains open.
+
 ## December 13 · Mill current
 
 [Watch the wheel in motion](proofs/expedition-foam-5SV2cHV4/README.md). The lowest blade now moves downstream and the foam follows the paddles. Checked on Metal and Chrome, including a browser fight at the bridge.
