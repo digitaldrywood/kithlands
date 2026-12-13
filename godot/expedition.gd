@@ -45,6 +45,9 @@ var portrait_fill := OmniLight3D.new()
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
+var drops := preload("res://loot_lights.gd").new()
+var spoils := preload("res://loot_window.gd").new()
+var approaching := ""
 var bag := preload("res://satchel.gd").new()
 var almanac := preload("res://almanac.gd").new()
 var climate := preload("res://field_climate.gd").new()
@@ -153,6 +156,9 @@ func _ready() -> void:
 	notice.add_theme_constant_override("outline_size", 5)
 	notice.text = "Arriving in Kingfisher Vale…"
 	add_child(bag)
+	add_child(drops)
+	add_child(spoils)
+	spoils.ordered.connect(order)
 	add_child(curtain)
 	add_child(almanac)
 	almanac.ordered.connect(order)
@@ -215,12 +221,55 @@ func show_bag(page: String = "bag") -> void:
 		bag.show_page(page)
 
 
+func _choose_loot(id := "") -> void:
+	var best := INF
+	var chosen := {}
+	var origin := point(state.party[int(state.leader)])
+	for pile in state.get("loot", []):
+		if id != "" and pile.id != id:
+			continue
+		var distance := origin.distance_squared_to(point(pile))
+		if distance < best:
+			best = distance
+			chosen = pile
+	if chosen.is_empty():
+		return
+	if chosen.near:
+		spoils.open(chosen.id)
+	else:
+		approaching = chosen.id
+		link.enqueue("approach-loot:" + approaching)
+
+
+func _loot_height(at: Vector3) -> float:
+	return region.footing.height(at) + region.footing.sample(at)
+
+
+func _refresh_loot(data: Dictionary) -> void:
+	drops.refresh(data, _loot_height)
+	spoils.refresh(data)
+	if bag.visible or atlas.expanded or shelf.veil.visible or almanac.visible or trial.visible or council.visible:
+		approaching = ""
+		spoils.dismiss()
+	if approaching == "":
+		return
+	for pile in data.get("loot", []):
+		if pile.id == approaching:
+			if pile.near:
+				spoils.open(approaching)
+				approaching = ""
+			return
+	approaching = ""
+
+
 func navigate(p: Vector2) -> void:
+	approaching = ""
 	atlas.waypoint = p
 	link.navigate(p)
 
 
 func order(id: String) -> void:
+	approaching = ""
 	if id.begins_with("use:") and sites.has(id.substr(4)):
 		var site: Dictionary = sites[id.substr(4)]
 		atlas.waypoint = Vector2(site.x, site.z)
@@ -251,6 +300,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					lens = 1.
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE and (spoils.visible or approaching != ""):
+			spoils.dismiss()
+			approaching = ""
+			return
+		if event.keycode == KEY_Y and not bag.visible and not atlas.expanded:
+			_choose_loot()
+			return
 		if tactics.handle_key(event):
 			return
 		var index := -1
@@ -332,6 +388,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 	if tactics.pending:
 		tactics.position_member(event.position)
 		return
+	approaching = ""
+	spoils.dismiss()
 	var mouse: Vector2 = event.position
 	var target := preload("res://field_pick.gd").enemy(
 		camera, actors.values(), mouse, lens, hud.touch
@@ -340,6 +398,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 		link.intent.target = target
 		if event.button_index == MOUSE_BUTTON_RIGHT or (hud.touch and state.target == target):
 			order("engage:" + target)
+		return
+	var pile := drops.pick(camera, mouse, hud.touch)
+	if pile != "":
+		_choose_loot(pile)
 		return
 	if not state.combat:
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
@@ -515,6 +577,7 @@ func receive(data: Dictionary) -> void:
 	var was_fighting: bool = state.get("combat", false)
 	state = data
 	region.refresh(data)
+	_refresh_loot(data)
 	frontier.refresh(data)
 	wilderness.refresh(data)
 	var hero := point(data.party[int(data.leader)])
@@ -848,6 +911,8 @@ func _process(dt: float) -> void:
 		)
 	if "stick" in hud:
 		link.axis += hud.stick
+	if link.axis != Vector2.ZERO:
+		approaching = ""
 	if (
 		shelf.veil.visible
 		or not booted

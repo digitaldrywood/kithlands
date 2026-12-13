@@ -70,6 +70,14 @@ In Equipment choose Appearance to preview changes for the selected hero.
 Choose Apply to save or Cancel to discard. Personal packs store spare gear
 and protect it from sale and salvage.
 
+## After a fight
+
+Tap the pouch with rising gold sparks or press Y. The leader walks over
+if needed. Pick rows separately or choose Loot all. Escape closes the
+panel. Walking away leaves unclaimed items in place. B opens the
+Satchel where you can change Auto-loot for this adventure.
+[See manual pickup and the saved toggle](proofs/expedition-loot-vDg2eOYN/README.md).
+
 ## First journey
 
 1. Choose an ancestry. Select **Explore homeland** to compare village life

@@ -274,7 +274,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		t.Fatal(err)
 	}
 	initial.Seed = 2048
-	initial.Foes = nil // Regenerate the first patrol positions using that same seed.
+	initial.AutoLoot = true // This route budgets the proceeds of each fight.
+	initial.Foes = nil      // Regenerate the first patrol positions using that same seed.
 	if err = initial.save(tmp); err != nil {
 		t.Fatal(err)
 	}

@@ -175,6 +175,19 @@ func _tour() -> void:
 		else:
 			break
 	await shot("reward")
+	if not game.state.get("loot", []).is_empty():
+		var gold_before := int(game.state.gold)
+		await key(KEY_Y)
+		if not await _await_snapshot(func(): return game.spoils.visible, "open-loot"):
+			return
+		await shot("inspect-loot")
+		game.spoils._request("all")
+		if not await _await_snapshot(
+			func(): return not game.spoils.visible and game.state.gold > gold_before,
+			"take-loot"
+		):
+			return
+		await shot("collected")
 	game.order("use:recruit")
 	await pause(4)
 	await shot("roster")

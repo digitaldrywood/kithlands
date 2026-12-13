@@ -177,18 +177,18 @@ func (f *fieldSession) callQuarry(id string) {
 	}
 }
 
-func (f *fieldSession) huntLoot(e *foeState, elite bool) {
+func (f *fieldSession) huntLoot(e *foeState, elite bool, p *lootPile) {
 	if f.Hunting[e.ID] > 0 {
 		t := f.economy.Hunts.bySite[e.ID]
 		delete(f.Hunting, e.ID)
-		f.give(t.Trophy.ID, 1)
+		p.Items = append(p.Items, f.lootMaterial(t.Trophy.ID, 1))
 		f.Progress.Message += " • " + t.Trophy.Name + " • Craft a hunt charm"
 		e.Level = t.baseLevel
 		base := f.rules.Foes[e.Kind]
 		e.Name, e.Livery, e.MaxHP = base.Name, "", base.HP+12*(e.Level-1)
 	} else if elite {
 		ash := f.economy.Hunts.Ash
-		f.give(ash.ID, 1)
+		p.Items = append(p.Items, f.lootMaterial(ash.ID, 1))
 		f.Progress.Message += " • " + ash.Name + " • Call a hunt at the apothecary"
 	}
 }

@@ -302,7 +302,9 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		}
 		f.contractKill(e)
 		if elite {
-			f.huntLoot(e, true)
+			p := lootPile{point: e.point, Name: e.Name}
+			f.huntLoot(e, true, &p)
+			f.drop(p)
 		}
 		return
 	}
@@ -320,13 +322,18 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if f.tempestActive() {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
-	f.Gold += spec.Gold
-	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP • +" + strconv.Itoa(spec.Gold) + " gold"
+	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
+	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP"
+	if f.AutoLoot {
+		s.Message += " • +" + strconv.Itoa(spec.Gold) + " gold"
+	} else {
+		s.Message += " • Loot [Y]"
+	}
 	if bonus > 0 {
 		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
 	}
 	if s.Wins%3 == 0 {
-		f.give("potion", 1)
+		p.Items = append(p.Items, f.lootMaterial("potion", 1))
 		s.Message += " • Potion"
 	}
 	if spec.Boss {
@@ -334,15 +341,16 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		if f.tempestActive() {
 			r := f.rules.Tempest
 			quality += r.Rarity
-			f.give(r.Material, r.Amount)
+			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
 			s.Message += " • +" + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
 		}
-		s.Message += " • " + f.rollGear("", quality)
+		p.Items = append(p.Items, f.rollItem("", quality))
 	} else if s.Wins%2 == 1 {
-		s.Message += " • " + f.rollGear("", 0)
+		p.Items = append(p.Items, f.rollItem("", 0))
 	}
 	stage := f.frontierStage()
-	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID))
+	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
+	f.drop(p)
 	f.questKill(e)
 	f.dirty = true
 }

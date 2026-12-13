@@ -1,0 +1,145 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+const lootSight = 36
+
+// Persist the actual rolls. Opening a pile never consumes another gear roll.
+type lootPile struct {
+	point
+	ID    string      `json:"id"`
+	Name  string      `json:"name"`
+	Gold  int         `json:"gold"`
+	Items []fieldItem `json:"items"`
+}
+
+type lootView struct {
+	lootPile
+	Near bool `json:"near"`
+}
+
+func (f *fieldSession) inReach(p point) bool {
+	return f.Progress.HP[f.Leader] > 0 && f.anchor().dist(p) <= 2.5 && f.mesh.clear(f.anchor(), p)
+}
+
+func (f *fieldSession) nearbyLoot() []lootView {
+	out := []lootView{}
+	for _, p := range f.Drops {
+		if f.anchor().dist(p.point) <= lootSight {
+			// Keep the saved template untouched. Use the same class form and
+			// displayed ratings as inventory, including after a party change.
+			items := make([]fieldItem, len(p.Items))
+			for i, m := range p.Items {
+				items[i] = f.fitted(m).ratedView()
+			}
+			p.Items = items
+			out = append(out, lootView{p, f.inReach(p.point)})
+		}
+	}
+	return out
+}
+
+func (f *fieldSession) drop(p lootPile) {
+	if p.Gold == 0 && len(p.Items) == 0 {
+		return
+	}
+	f.dirty = true
+	if f.AutoLoot {
+		f.collect(&p, "all")
+		return
+	}
+	f.LootSerial++
+	p.ID = fmt.Sprintf("drop-%d", f.LootSerial)
+	if p.Items == nil {
+		p.Items = []fieldItem{}
+	}
+	f.Drops = append(f.Drops, p)
+}
+
+func (f *fieldSession) collect(p *lootPile, what string) {
+	if (what == "all" || what == "gold") && p.Gold > 0 {
+		f.Gold += p.Gold
+		p.Gold = 0
+		f.dirty = true
+	}
+	keep := p.Items[:0]
+	for _, m := range p.Items {
+		if what != "all" && m.ID != what {
+			keep = append(keep, m)
+			continue
+		}
+		if strings.HasPrefix(m.ID, "gear-") {
+			f.storeGear(m)
+		} else {
+			f.give(m.ID, m.Quantity)
+		}
+		f.dirty = true
+	}
+	p.Items = keep
+}
+
+func (f *fieldSession) takeLoot(request string) {
+	id, what, _ := strings.Cut(request, ":")
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if p.ID != id {
+			continue
+		}
+		if !f.inReach(p.point) {
+			f.Progress.Message = "Move closer to loot."
+			return
+		}
+		if what == "all" || (what == "gold" && p.Gold > 0) {
+			f.Progress.Message = "Looted " + p.Name
+			if p.Gold > 0 {
+				f.Progress.Message += fmt.Sprintf(" • +%d gold", p.Gold)
+			}
+		} else {
+			for _, m := range p.Items {
+				if m.ID == what {
+					f.Progress.Message = "Picked up " + m.Name
+					break
+				}
+			}
+		}
+		f.collect(p, what)
+		if p.Gold == 0 && len(p.Items) == 0 {
+			f.Drops = append(f.Drops[:i], f.Drops[i+1:]...)
+		}
+		return
+	}
+}
+
+func (f *fieldSession) sweepLoot() {
+	if !f.AutoLoot || len(f.Drops) == 0 {
+		return
+	}
+	keep := f.Drops[:0]
+	for _, p := range f.Drops {
+		if f.inReach(p.point) {
+			f.collect(&p, "all")
+		} else {
+			keep = append(keep, p)
+		}
+	}
+	f.Drops = keep
+}
+
+func (f *fieldSession) approachLoot(id string) {
+	for _, p := range f.Drops {
+		if p.ID == id && f.anchor().dist(p.point) <= lootSight {
+			f.pending, f.engaging = "", ""
+			f.path = f.mesh.route(f.anchor(), p.point)
+			return
+		}
+	}
+}
+
+func (f *fieldSession) lootMaterial(id string, n int) fieldItem {
+	m := f.material(id)
+	m.Quantity = n
+	return m
+}

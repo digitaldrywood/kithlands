@@ -66,6 +66,13 @@ func TestFieldAdventure(t *testing.T) {
 		t.Fatal("cast through cooldown")
 	}
 	waitFor(t, f, func() bool { return f.Progress.Wins == 1 })
+	if len(f.Drops) != 1 || f.Gold != 0 {
+		t.Fatal("expected unclaimed loot")
+	}
+	id := f.Drops[0].ID
+	pulse(f, fieldCommand{Action: "approach-loot:" + id})
+	waitFor(t, f, func() bool { return f.inReach(f.Drops[0].point) })
+	pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
 	if f.Foes[0].Respawn <= 0 || f.Gold <= 0 || f.Progress.XP <= 0 {
 		t.Fatal(f.Foes[0])
 	}

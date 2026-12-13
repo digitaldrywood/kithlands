@@ -1,0 +1,239 @@
+// Run on a build-only export or a standalone Kithlands-Browser package.
+// The server has an ephemeral port, a fresh party and no access to a player save.
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const target = process.argv[2] ?? "";
+const packaged = /^Kithlands-Browser-[a-zA-Z0-9]+$/.test(target);
+const port = Number(target);
+assert(
+  packaged || (Number.isInteger(port) && port >= 1024 && port <= 65535),
+  "Supply FIELD_PORT or the browser package directory name",
+);
+const build = join(
+  root,
+  "client/tmp",
+  packaged ? target : "expedition-" + port,
+);
+const dir = mkdtempSync(join(root, "client/tmp/loot-"));
+console.log(dir);
+const battle = process.argv.includes("--battle");
+const save = join(dir, "fixture.json");
+execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
+  cwd: join(root, "server/cmd/mill_preview"),
+  env: {
+    ...process.env,
+    KITHLANDS_LOOT_FIXTURE: save,
+    KITHLANDS_LOOT_BATTLE: battle ? "1" : "0",
+  },
+  stdio: "inherit",
+});
+assert(existsSync(save), "TestLootFixture did not produce a save");
+let context, page, server, base;
+async function launch() {
+  server = spawn(
+    join(build, "field"),
+    [
+      "-field",
+      "-create",
+      "-shared",
+      join(packaged ? build : root, "shared"),
+      "-save",
+      save,
+      "-web",
+      join(build, "web"),
+      "-port",
+      "0",
+      "-report-port",
+    ],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+
+  const [bound] = await Promise.race([
+    once(createInterface({ input: server.stdout }), "line"),
+    once(server, "exit").then(() => {
+      throw Error("Server exited during startup");
+    }),
+  ]);
+  assert(Number(bound) > 0);
+  base = "http://127.0.0.1:" + bound;
+}
+try {
+  await launch();
+  const landscape = { width: 1280, height: 720 },
+    portrait = { width: 840, height: 1020 };
+  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+    viewport: landscape,
+    hasTouch: true,
+    headless: true,
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
+  });
+  page = context.pages()[0];
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.text().includes("SCRIPT ERROR")) errors.push(m.text().slice(0, 240));
+  });
+
+  async function frame(matches, timeout = 15000) {
+    const response = await page.waitForResponse(
+      async (r) => {
+        if (!r.url().startsWith(base + "/step?") || !r.ok()) return false;
+        const f = await r.json();
+        return f.party?.length && matches(f);
+      },
+      { timeout },
+    );
+    return response.json();
+  }
+
+  async function enter() {
+    await page.goto(base + "/", { waitUntil: "commit" });
+    const [initial] = await Promise.all([
+      frame((f) => Array.isArray(f.inventory), 120000),
+      page.locator("#arrival").waitFor({ state: "detached", timeout: 120000 }),
+    ]);
+    await page.waitForTimeout(550);
+    return initial;
+  }
+
+  async function shot(name) {
+    await page.waitForTimeout(550);
+    await page.screenshot({ path: join(dir, name + ".png") });
+    console.log(name);
+  }
+
+  // LootWindow uses a centered 410 × 396 panel, scaling up in portrait.
+  async function choose(x, y, matches) {
+    const { width, height } = page.viewportSize();
+    const touch = height > width;
+    const canvas = Math.min(width / landscape.width, height / landscape.height);
+    const scale = Math.min(
+      width / 434,
+      height / 420,
+      canvas * (touch ? 2.62 : 1),
+    );
+    const device = touch ? page.touchscreen : page.mouse;
+    const [result] = await Promise.all([
+      frame(matches),
+      device[touch ? "tap" : "click"](
+        width / 2 + (x - 205) * scale,
+        height / 2 + (y - 198) * scale,
+      ),
+    ]);
+    return result;
+  }
+
+  const start = await enter();
+  assert.equal(start.auto_loot, false);
+  if (battle) {
+    assert.equal(start.loot.length, 0);
+    await shot("live-combat");
+    const killed = await frame((f) => f.loot?.length > 0, 45000);
+    assert(killed.xp > start.xp);
+    assert.equal(killed.gold, start.gold);
+    await shot("live-drop");
+    await page.keyboard.press("y");
+    await frame((f) => f.loot.some((p) => p.near));
+    await shot("live-panel");
+    const picked = await choose(310, 352, (f) => !f.loot.length);
+    assert.equal(picked.gold, start.gold + killed.loot[0].gold);
+    assert(
+      picked.inventory.some((item) => item.id === killed.loot[0].items[0].id),
+    );
+    await shot("live-cleared");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Live combat, inspection and Loot all.");
+  } else {
+    assert.equal(start.loot.length, 2);
+    assert(start.loot.every((p) => p.near && p.gold > 0));
+    const first = start.loot.find((p) => p.items?.length);
+    assert.equal(first.items.length, 1);
+    const other = start.loot.find((p) => p.id !== first.id);
+    const gear = first.items[0];
+    const copies = (f) =>
+      f.inventory.filter((item) => item.id === gear.id).length;
+    assert.equal(copies(start), 0);
+    await shot("desktop-piles");
+    if (process.argv.includes("--click")) await page.mouse.click(717, 385);
+    else await page.keyboard.press("y");
+    await shot("desktop-loot");
+
+    const gold = await choose(205, 101, (f) => f.gold > start.gold);
+    assert.equal(gold.gold, start.gold + first.gold);
+    assert.equal(gold.loot.length, 2);
+    const left = gold.loot.find((p) => p.id === first.id);
+    assert.equal(left.gold, 0);
+    assert.equal(left.items[0].id, gear.id);
+    await shot("desktop-gear");
+
+    await page.setViewportSize(portrait);
+    await shot("portrait-gear");
+    const taken = await choose(205, 101, (f) => f.loot?.length === 1);
+    assert.equal(taken.gold, gold.gold);
+    assert.equal(taken.loot[0].id, other.id);
+    assert.equal(copies(taken), 1);
+    await shot("portrait-collected");
+
+    await page.keyboard.press("y");
+    await shot("portrait-second");
+    const automatic = await choose(
+      95,
+      352,
+      (f) => f.auto_loot && !f.loot?.length,
+    );
+    assert.equal(automatic.gold, gold.gold + other.gold);
+    await shot("portrait-auto");
+
+    // Flush via the real adventure shelf, then start a fresh server on disk.
+    const [listing] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().startsWith(base + "/step?") &&
+          r.url().includes("list=1") &&
+          r.ok(),
+      ),
+      page.keyboard.press("F8"),
+    ]);
+    assert.equal((await listing.json()).length, 9);
+    await page.goto("about:blank");
+    const stopped = once(server, "exit");
+    server.kill();
+    await stopped;
+    await launch();
+    await page.setViewportSize(landscape);
+    const restored = await enter();
+    assert.equal(restored.auto_loot, true);
+    assert.equal(restored.gold, automatic.gold);
+    assert(!restored.loot?.length);
+    assert.equal(copies(restored), 1);
+    await shot("desktop-restored");
+    await page.keyboard.press("b");
+    await shot("desktop-bag");
+    await Promise.all([
+      frame((f) => f.auto_loot === false),
+      page.mouse.click(382, 70),
+    ]);
+    await shot("desktop-disabled");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Gold, equipment and auto-loot survived a server restart.",
+    );
+  }
+} catch (error) {
+  await page?.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
+  throw error;
+} finally {
+  server?.kill();
+  await closeProofBrowser(context, dir);
+}

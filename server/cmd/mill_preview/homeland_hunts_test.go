@@ -100,6 +100,10 @@ func TestHomelandQuarries(t *testing.T) {
 			}
 			before := f.count(h.Claim)
 			f.hit(e, tank, e.HP, "link")
+			if f.count(h.Claim) != before || len(f.Drops) == 0 {
+				t.Fatal("trophy must wait for pickup")
+			}
+			f.takeLoot(f.Drops[len(f.Drops)-1].ID + ":all")
 			f.advanceFoe(i, 100)
 			if f.count(h.Claim) != before+1 || f.Hunting[h.ID] != 0 || e.HP != 0 || seen(f.frame(false)) {
 				t.Fatal("trophy or despawn", f.Progress.Message)

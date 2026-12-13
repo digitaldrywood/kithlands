@@ -11,6 +11,7 @@ import (
 
 func TestHuntFromBoss(t *testing.T) {
 	f := marchingTrio(t)
+	f.AutoLoot = true
 	f.Trades["Alchemy"] = 5
 	f.warp(f.place("distillery").point)
 	f.give("sage", 2)
@@ -61,6 +62,7 @@ func TestHuntFromBoss(t *testing.T) {
 
 func TestHuntCatalogue(t *testing.T) {
 	f := marchingTrio(t)
+	f.AutoLoot = true
 	f.Trades["Alchemy"] = 5
 	f.warp(f.place("distillery").point)
 	for _, h := range f.economy.Hunts.Targets {
@@ -132,6 +134,7 @@ func TestHuntCatalogue(t *testing.T) {
 
 func TestHuntContractChampion(t *testing.T) {
 	f := contractParty(t, "alden")
+	f.AutoLoot = true
 	f.contractAction("alden")
 	for i, stage := range f.contract("alden").Stages {
 		if stage.Elite == "" {
@@ -154,6 +157,7 @@ func TestHuntContractChampion(t *testing.T) {
 
 func TestHuntScalingAndTiming(t *testing.T) {
 	f := marchingTrio(t)
+	f.AutoLoot = true
 	// Train the active heroes as well as the company so the crafted
 	// charm is wearable at the level used for the scaling check.
 	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])

@@ -21,6 +21,7 @@ var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
 var auto_pack := Button.new()
 var loot_route := Button.new()
+var auto_loot := Button.new()
 const SORT_KEYS := ["newest", "name", "rarity", "value", "stacks", "auto"]
 const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Largest stacks", "Auto · by use"]
 var sort_order := SORT_KEYS.find("auto")
@@ -111,6 +112,10 @@ func _ready() -> void:
 	frame.add_child(auto_pack)
 	_button(auto_pack, "Auto-pack", func(): ordered.emit("bag:sort"))
 	auto_pack.tooltip_text = "Move loose spares to matching packs. Set filters in Equipment → Bags & vault."
+	frame.add_child(auto_loot)
+	_button(auto_loot, "", _toggle_loot)
+	auto_loot.focus_mode = Control.FOCUS_ALL
+	auto_loot.tooltip_text = "Collect loot automatically or choose individual items from nearby piles."
 	frame.add_child(loot_route)
 	_button(loot_route, "Bag first", _toggle_route)
 	loot_route.tooltip_text = "Switch where new gear goes first. Only active heroes receive drops."
@@ -296,17 +301,18 @@ func _layout() -> void:
 	scroll.visible = not paper
 	details.visible = not paper
 	sort_mode.visible = page == "bag"
-	var compact := sort_mode.visible and w < 850
-	title.visible = not compact
-	ornament.visible = not compact
+	title.visible = not sort_mode.visible or w >= 984
+	ornament.visible = not sort_mode.visible
+	auto_loot.visible = sort_mode.visible
 	auto_pack.visible = sort_mode.visible
 	loot_route.visible = sort_mode.visible
-	coins.visible = not compact or w >= 690
+	coins.visible = not sort_mode.visible or w >= 840
 	var edge := 244 if coins.visible else 77
 	var sort_width := minf(160, (w - edge - 16) * 0.4)
-	var slot := minf(140, (w - edge - sort_width - 16) / 2.0)
-	for button in [loot_route, auto_pack, sort_mode]:
+	var slot := minf(140, (w - edge - sort_width - 16) / 3.0)
+	for button in [auto_loot, loot_route, auto_pack, sort_mode]:
 		button.add_theme_font_size_override("font_size", 14 if slot < 110 else 17)
+	_place(auto_loot, w - edge - sort_width - 3 * slot, 13, slot - 8, 40)
 	_place(loot_route, w - edge - sort_width - 2 * slot, 13, slot - 8, 40)
 	_place(auto_pack, w - edge - sort_width - slot, 13, slot - 8, 40)
 	tracking.visible = page == "quests"
@@ -315,7 +321,10 @@ func _layout() -> void:
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
-	_place(title, 75, 12, w - (490 if sort_mode.visible or tracking.visible else 300), 43)
+	if sort_mode.visible:
+		_place(title, 20, 12, 140, 43)
+	else:
+		_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_place(tabs, 20, 65, w - 40, 48)
@@ -537,6 +546,10 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 	return false
 
 
+func _toggle_loot() -> void:
+	ordered.emit("loot-auto:off" if state.get("auto_loot", false) else "loot-auto:on")
+
+
 func _toggle_route() -> void:
 	var active: bool = state.storage.get("route_loot", false)
 	ordered.emit("bag:route:off" if active else "bag:route:on")
@@ -721,6 +734,9 @@ func _update() -> void:
 	coins.text = "%d gold" % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
+	var automatic: bool = state.get("auto_loot", false)
+	auto_loot.text = "Auto-loot: On" if automatic else "Auto-loot: Off"
+	auto_loot.add_theme_stylebox_override("normal", highlight if automatic else resting)
 	loot_route.disabled = state.get("combat", false) or not state.get("storage")
 	auto_pack.disabled = true
 	if page == "bag" and state.get("storage"):

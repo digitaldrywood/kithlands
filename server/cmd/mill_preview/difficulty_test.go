@@ -71,6 +71,7 @@ func TestTempestOptIn(t *testing.T) {
 
 func TestTempestPressureAndRewards(t *testing.T) {
 	f := contractParty(t, "alden")
+	f.AutoLoot = true
 	d := f.contract("alden")
 	xp, gold, quality := f.contractReward(d, 1)
 	center := f.anchor()

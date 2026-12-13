@@ -90,6 +90,18 @@ const NOTES := [
 		)
 	],
 	[
+		"coffer",
+		"Collect your loot",
+		"Glowing pouches",
+		"Click a glowing pouch or press Y to approach the closest one.",
+		"Tap a glowing pouch to walk over and see what’s inside.",
+		(
+			"Take gold or individual items, or choose Loot all. Close the window to"
+			+ " leave the rest on the ground. Auto-loot collects nearby pouches and"
+			+ " future drops. Switch it off in the Satchel."
+		)
+	],
+	[
 		"gem",
 		"Wear your finds",
 		"Gear and improvements",

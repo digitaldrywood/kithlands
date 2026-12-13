@@ -73,6 +73,24 @@ shows the selected hero’s reserve. Defeat enemies to earn double combat
 XP until the reserve runs out. Logging in and finishing quests leave the
 bonus intact.
 
+### Loot a defeated enemy
+
+Look for a small leather pouch with gold sparks where the enemy fell.
+Click or tap it, or press **Y** to walk to the closest one. Pick a single
+row, choose **Loot all**, or close the panel to leave the rest for later.
+XP arrives when the enemy falls. Gold and items wait in the pouch,
+even if you save and leave.
+
+**Auto-loot** starts off. Turn it on in the loot window or **B → Satchel**.
+It collects nearby pouches and future drops, including ranged kills.
+Each adventure remembers the setting. **Bag first** and **Packs first**
+choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-loot-vDg2eOYN/README.md).
+
+To see how this works, open `server/cmd/mill_preview/field_loot.go`.
+Go rolls the item once and tracks what remains. Godot draws the pouch
+in `godot/loot_lights.gd` and sends your selection from `godot/loot_window.gd`.
+Try changing the gold spark color in the shader and rebuilding the game.
+
 ### Organize loot and learn a trade
 
 - Press **B**. Gather seven flax and you'll see one stack of seven.

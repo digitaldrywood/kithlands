@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Manual loot and Auto-loot
+
+[Browser and Mac pickup evidence](proofs/expedition-loot-vDg2eOYN/README.md)
+after 16813508. Tested a real Mill Bat fight, two separate pouches,
+gold before gear, portrait touch, server restart and disabling Auto-loot
+from B. Manual drops keep their rolled gear across saves. A native
+preview mismatch led to a regression test for every class pairing.
+
 ## December 12 · Adventure cards and typing
 
 [Inspected browser flows](proofs/expedition-shelf-IAbqmyNp/README.md).

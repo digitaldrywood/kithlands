@@ -307,7 +307,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization
 - [x] Equipment tooltips
-- [x] Loot inspection
+- [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md)
 - [x] Inventory sorting and filtering
 
 Make acquiring new equipment exciting and visibly rewarding.

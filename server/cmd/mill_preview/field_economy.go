@@ -571,6 +571,11 @@ func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, war
 }
 func (f *fieldSession) gearValue(quality int) int { return 6 + quality*7 + f.level() }
 func (f *fieldSession) rollGear(base string, quality int) string {
+	m := f.rollItem(base, quality)
+	f.storeGear(m)
+	return f.fitted(m).Name
+}
+func (f *fieldSession) rollItem(base string, quality int) fieldItem {
 	e := f.economy
 	f.Serial++
 	roll := rand.New(rand.NewPCG(uint64(f.Serial), uint64(f.Seed)))
@@ -613,13 +618,15 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	}
 	// Roll after the affix so old seeds retain the same rewards.
 	f.assignAttributes(&m, offensive, roll.IntN(2) == 0)
+	return m
+}
+func (f *fieldSession) storeGear(m fieldItem) {
 	// Preserve every reward, even if all potential recipients are full.
 	if f.RouteLoot || f.bagFull(companyBag) {
 		m.PackID = f.sparePack(m)
 	}
 	f.Equipment = append(f.Equipment, m)
 	f.dirty = true
-	return f.fitted(m).Name
 }
 
 func (f *fieldSession) commerce(command string) {

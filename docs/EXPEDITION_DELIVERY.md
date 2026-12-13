@@ -1,5 +1,14 @@
 # Play the December 12 expedition
 
+## December 12 · Loot the fallen
+
+[Try two ready-to-open pouches](http://127.0.0.1:20047/) or
+[start a fresh adventure](http://127.0.0.1:20045/).
+These use separate saves on this Mac. The first link is a practice
+party and the second starts in hero creation. The
+[local Mac app](../client/tmp/expedition-20046/Kithlands.app) is
+ad hoc signed for this machine. [Controls and playtest](proofs/expedition-loot-vDg2eOYN/README.md).
+
 ## December 12 · Explore homeland
 
 [Open a new local adventure](http://127.0.0.1:20035/) or use the

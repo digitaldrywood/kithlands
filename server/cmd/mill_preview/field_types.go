@@ -204,6 +204,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Loot         []lootView     `json:"loot"`
+	AutoLoot     bool           `json:"auto_loot"`
 	Caster       string         `json:"caster,omitempty"`
 	PrimaryLimit int            `json:"primary_limit"`
 	RestArea     string         `json:"rest_area"`
@@ -273,9 +275,12 @@ type foeState struct {
 }
 
 type expedition struct {
-	Studies  map[string]heroStudy   `json:"studies,omitempty"`
-	RestedAt int64                  `json:"rested_at,omitempty"`
-	Profiles map[string]profilePair `json:",omitempty"`
+	Drops      []lootPile             `json:"loot,omitempty"`
+	LootSerial int                    `json:"loot_serial,omitempty"`
+	AutoLoot   bool                   `json:"auto_loot,omitempty"`
+	Studies    map[string]heroStudy   `json:"studies,omitempty"`
+	RestedAt   int64                  `json:"rested_at,omitempty"`
+	Profiles   map[string]profilePair `json:",omitempty"`
 	calendar
 	Tempest  bool `json:",omitempty"`
 	Support  [3]supportCast

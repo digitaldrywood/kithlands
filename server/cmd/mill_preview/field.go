@@ -383,6 +383,15 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.skyAction(action)
 		c.Action = ""
 	}
+	if c.Action == "loot-auto:on" || c.Action == "loot-auto:off" {
+		f.AutoLoot = c.Action == "loot-auto:on"
+		f.Progress.Message = "Auto-loot off"
+		if f.AutoLoot {
+			f.Progress.Message = "Auto-loot on"
+		}
+		f.dirty = true
+		c.Action = ""
+	}
 	if f.journalAction(c.Action) {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}
@@ -431,7 +440,11 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.gatherCast = fieldCast{}
 	}
 	f.selectTarget(c.Target)
-	if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
+	if id, ok := strings.CutPrefix(c.Action, "approach-loot:"); ok {
+		f.approachLoot(id)
+	} else if request, ok := strings.CutPrefix(c.Action, "loot:"); ok {
+		f.takeLoot(request)
+	} else if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
 		f.engage(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
 		for _, s := range f.world.Sites {
@@ -492,6 +505,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	f.grow()
 	f.interact()
 	f.grow()
+	f.sweepLoot()
 	frame := f.frame(c.Init)
 	f.fittingFrame(&frame, c.Fitting)
 	return frame
@@ -507,7 +521,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		gear = base.Name
 	}
 	bag := fmt.Sprintf("%s %d • %s %d • %s %d", f.Herb, s.Herbs, f.Crop, s.Crops, f.data.ConsumableByID(f.Potion).Name, s.Potions)
-	frame := fieldFrame{Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
+	frame := fieldFrame{Loot: f.nearbyLoot(), AutoLoot: f.AutoLoot, Trackable: []string{}, fieldCast: f.Casting, Party: make([]fieldMember, 0, s.Size), Enemies: make([]fieldEnemy, 0, len(f.Foes)), Leader: f.Leader, Formation: f.Formation,
 		Target: f.Target, Skills: append(make([]fieldSkill, 0, len(f.rules.Skills)+1), f.rules.Skills...), Events: f.events, Nearby: []fieldOption{}, Level: f.level(), NextLevelXP: f.nextLevelXP(), XP: s.XP, Gold: f.Gold,
 		Gear: gear, GearRank: s.Weave + s.Weapon, Bag: bag, Message: s.Message,
 		Planted: s.Growth > 0, Ripe: s.Growth == ripe, Herbs: !s.Picked, Boons: []string{}, Available: make([]string, 0, len(f.world.Sites)), Path: append([]point{}, f.path...)}
