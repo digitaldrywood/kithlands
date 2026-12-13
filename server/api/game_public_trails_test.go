@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/digitaldrywood/kithlands/internal/locality"
 )
@@ -135,6 +136,23 @@ func TestNewPublicTrailGamesKeepCurrentResourcePlacementOnLoad(t *testing.T) {
 	}
 }
 
+// Saves preserve the absolute respawn deadline. The countdown is computed
+// again at each read and can tick during terrain generation or disk I/O.
+func trailResourceSnapshot(t *testing.T, game *Game) []ResourceNodeState {
+	t.Helper()
+	start := time.Now().Unix()
+	nodes := game.State().Resources
+	end := time.Now().Unix()
+	for i := range nodes {
+		n := &nodes[i]
+		if n.RemainingSeconds < max(0, n.ReadyAt-end) || n.RemainingSeconds > max(0, n.ReadyAt-start) || n.Gathered != (n.RemainingSeconds > 0) {
+			t.Fatalf("invalid live respawn for %s: ready %d, remaining %d, gathered %t", n.ID, n.ReadyAt, n.RemainingSeconds, n.Gathered)
+		}
+		n.RemainingSeconds = 0 // Already checked above. Compare ReadyAt exactly.
+	}
+	return nodes
+}
+
 func TestBiomeMigrationPreservesPublicTrailResourceState(t *testing.T) {
 	game := newTownTestGame(t)
 	game.tileMap = locality.GenerateTileMapBeforeBiomeCleanup(game.loc, game.walk.Spawn.ID, game.walk)
@@ -152,7 +170,7 @@ func TestBiomeMigrationPreservesPublicTrailResourceState(t *testing.T) {
 	if err := game.Gather(node.ID); err != nil {
 		t.Fatal(err)
 	}
-	before = game.State().Resources
+	before = trailResourceSnapshot(t, game)
 	checkpoint := *game.worldCheckpoint
 	saved, err := game.ToSaveState("before biome cleanup", "test-user")
 	if err != nil {
@@ -162,7 +180,7 @@ func TestBiomeMigrationPreservesPublicTrailResourceState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if loaded.resourcePlacementVersion != resourcePlacementTrails || !reflect.DeepEqual(before, loaded.State().Resources) || !reflect.DeepEqual(game.inv.ResourceReadyAt, loaded.inv.ResourceReadyAt) || !reflect.DeepEqual(game.inv.Materials, loaded.inv.Materials) {
+	if loaded.resourcePlacementVersion != resourcePlacementTrails || !reflect.DeepEqual(before, trailResourceSnapshot(t, loaded)) || !reflect.DeepEqual(game.inv.ResourceReadyAt, loaded.inv.ResourceReadyAt) || !reflect.DeepEqual(game.inv.Materials, loaded.inv.Materials) {
 		t.Fatal("migration changed public-trail gathering sites or harvest state")
 	}
 	got := loaded.State().WorldCheckpoint
@@ -177,7 +195,7 @@ func TestBiomeMigrationPreservesPublicTrailResourceState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(before, reloaded.State().Resources) || !reflect.DeepEqual(got, reloaded.State().WorldCheckpoint) {
+	if !reflect.DeepEqual(before, trailResourceSnapshot(t, reloaded)) || !reflect.DeepEqual(got, reloaded.State().WorldCheckpoint) {
 		t.Fatal("second load changed migrated state")
 	}
 }
