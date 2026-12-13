@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"testing"
 )
@@ -175,5 +176,51 @@ func TestCombatPositionSecondThreat(t *testing.T) {
 		if f.Members[member] != post {
 			t.Fatal("still avoiding a retreating foe", member, post, f.Members)
 		}
+	}
+}
+
+func TestCombatPositionUninvolvedFoes(t *testing.T) {
+	f := marchingTrio(t)
+	target := positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	posts := f.Members
+	nearby := *target
+	nearby.ID, nearby.Kind, nearby.point = "nearby", "wolf", posts[healer]
+	for _, state := range []string{"patrolling", "defeated", "ranged"} {
+		foe := nearby
+		switch state {
+		case "patrolling":
+			foe.Chasing = false
+		case "defeated":
+			foe.HP = 0
+		case "ranged":
+			foe.Kind = "goblin"
+		}
+		f.Foes = append(f.Foes[:1], foe)
+		settleParty(t, f)
+		if f.Members != posts {
+			t.Fatal("unnecessary formation change", state, posts, f.Members)
+		}
+	}
+}
+
+func TestCombatPositionSurrounded(t *testing.T) {
+	f := marchingTrio(t)
+	target := positionParty(f, point{X: 1.5})
+	settleParty(t, f)
+	posts := f.Members
+	// Cover every reachable position, including both flanks. Once no
+	// safe shot remains, retain the original firing and healing lines.
+	for x := -7; x <= 7; x += 2 {
+		for z := -7; z <= 7; z += 2 {
+			foe := *target
+			foe.ID, foe.Kind = fmt.Sprintf("wolf-%d-%d", x, z), "wolf"
+			foe.point = point{X: float64(x), Z: float64(z)}
+			f.Foes = append(f.Foes, foe)
+		}
+	}
+	settleParty(t, f)
+	if f.Members != posts || !f.aidVisible(healer, tank) {
+		t.Fatal("surrounded party lost formation", posts, f.Members)
 	}
 }

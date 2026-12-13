@@ -17,7 +17,12 @@ a healer and then a ranged striker. Both move out of reach while keeping
 the selected foe and a healing line to the tank. When the wolf returns home,
 they can reuse the old position. The preferred buffer is 0.55 m beyond melee
 reach. In a confined space with no safe firing spot, they keep a clear shot
-and a line to the front. The controlled hero is yours to move.
+and a line to the front. Two more regression tests cover the limits of
+this behavior. A second patrol, defeated wolf or ranged opponent leaves
+the original formation intact. A synthetic grid of 64 engaged wolves
+covers all possible slots and verifies that the party holds formation
+instead of shuffling between equally exposed spots. The controlled hero
+is yours to move.
 
 ## When the field opens
 
