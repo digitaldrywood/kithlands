@@ -621,7 +621,7 @@ Target:
 - [ ] 60 FPS on the native Mac at an appropriate quality setting
 - [ ] 30–60 FPS in supported browsers
 - [ ] Playable performance on Android tablets
-- [ ] Reasonable initial downloads
+- [ ] Reasonable initial downloads · [16.40 MB initial Brotli pack, 5.49 MB first field](proofs/expedition-tiles-R9uk2EvM/README.md). Full cold mobile transfer still needs measurement.
 - [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. Multi-second startup and region loads remain open.
 - [ ] Stable memory consumption
 

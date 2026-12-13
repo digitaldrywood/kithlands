@@ -11,6 +11,7 @@ connecting a tablet. Open Terminal in the folder that contains this README.
 
 Install [Godot 4.7.2](https://godotengine.org/download/archive/),
 [Go 1.24 or newer](https://go.dev/dl/) and [Python 3](https://www.python.org/downloads/).
+Python 3.14 enables optional [smaller game downloads](docs/EXPEDITION_WORLD_PACKS.md#shared-field-archive).
 Check that `godot --version`, `go version` and `python3 --version` each
 print a version. The 3D models are already in the project.
 
@@ -75,7 +76,8 @@ bonus intact.
 
 ### Loot a defeated enemy
 
-Look for gold sparks on the fallen enemy. Click or tap the body, or
+Look for gold sparks on the fallen enemy. After combat, a [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp)
+above the action bar names the closest available drop. Use it, click the body, or
 press **Y** to inspect the closest drop in reach. If none are in reach,
 your leader walks toward the nearest one. Press **Y** again or tap
 **Next** to [cycle between enemies](docs/proofs/expedition-piles-93bGkiGj/README.md).

@@ -55,6 +55,30 @@ func check_heroes(directory: String) -> void:
 	var index: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://hero_index.json")
 	)
+	check(index.has("region"), "Missing common field archive")
+	if index.has("region"):
+		var entry: Dictionary = index.region
+		var path := directory.path_join(str(entry.hash) + ".zip")
+		check(FileAccess.get_sha256(path) == entry.hash, path)
+		check(FileAccess.open(path, FileAccess.READ).get_length() == entry.bytes, path)
+		var field := ZIPReader.new()
+		check(field.open(path) == OK, path)
+		var files := field.get_files()
+		check(files.size() == 28, "Expected ten field models, three surfaces and two scenes")
+		for file in files:
+			var body := field.read_file(file)
+			check(not body.is_empty(), file)
+			var source := FileAccess.get_file_as_bytes("res://" + file)
+			if file.ends_with(".import"):
+				source = source.get_string_from_utf8().get_slice("[deps]", 0).to_utf8_buffer()
+				var remap := ConfigFile.new()
+				check(remap.parse(body.get_string_from_utf8()) == OK, file)
+				var target: String = remap.get_value("remap", "path", "")
+				check(files.has(target.trim_prefix("res://")), "Missing " + target)
+			check(body == source, "Altered field asset " + file)
+		field.close()
+		index.erase("region")
+		print("Verified ", files.size(), " shared field entries byte for byte")
 	check(index.size() == 8, "Expected eight optional hero rigs")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")

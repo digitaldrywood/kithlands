@@ -1,0 +1,59 @@
+extends SceneTree
+## Load a release PCK with --main-pack. Optionally pass the web packs
+## directory after -- to include all eight streamed character rigs.
+
+var failures := 0
+
+
+func _check(ok: bool, detail: String) -> void:
+	if not ok:
+		push_error(detail)
+		failures += 1
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if FileAccess.file_exists("res://hero_index.json"):
+		if args.is_empty():
+			push_error("Supply the matching browser packs directory")
+			quit(1)
+			return
+		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
+		if index.has("region"):
+			for file in ["assets/region.glb.import", "assets/valley_tiles.scn", "surfaces/sward.png.import"]:
+				_check(not FileAccess.file_exists("res://" + file), "Still in core " + file)
+		for id in index:
+			var archive := args[0].path_join(str(index[id].hash) + ".zip")
+			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
+			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)
+	var files := PackedStringArray(["res://assets/valley_tiles.scn"])
+	for file in DirAccess.get_files_at("res://assets"):
+		if file.ends_with(".glb.import"):
+			files.append("res://assets/" + file.trim_suffix(".import"))
+	for id in ["hero", "fenn", "rook", "mill", "wardrobe", "boss", "region"]:
+		_check(files.has("res://assets/" + id + ".glb"), "Missing " + id)
+	var start := Time.get_ticks_msec()
+	var surfaces := 0
+	for file in files:
+		var scene := load(file) as PackedScene
+		_check(scene != null, "Cannot decode " + file)
+		if not scene:
+			continue
+		var model := scene.instantiate()
+		var parts := model.find_children("*", "MeshInstance3D", true, false)
+		_check(not parts.is_empty(), "Empty model " + file)
+		var triangles := 0
+		for part: MeshInstance3D in parts:
+			if part.mesh == null:
+				_check(false, "Missing mesh in " + file)
+				continue
+			for i in part.mesh.get_surface_count():
+				_check(part.mesh.surface_get_array_len(i) > 0, "Empty surface in " + file)
+				triangles += part.mesh.surface_get_array_index_len(i) / 3
+				surfaces += 1
+		if file.ends_with("valley_tiles.scn"):
+			_check(parts.size() == 64 and triangles == 201600, "Valley geometry changed")
+		model.free()
+	print("Decoded ", files.size(), " scenes, ", surfaces, " surfaces in ",
+		Time.get_ticks_msec() - start, " ms. Failures ", failures)
+	quit(int(failures > 0))

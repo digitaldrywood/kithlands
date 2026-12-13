@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Enemy loot and smaller game packs
+
+[Play locally](http://127.0.0.1:20119/) · [Mac app](../client/tmp/expedition-20117/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-nCps70wc) · [Proof](proofs/expedition-tiles-R9uk2EvM/README.md)
+
+After a fight, tap **Loot** above the action bar to inspect the named enemy.
+Use **Y** or **Next** to switch bodies. Auto-loot starts off. This preview
+has its own save in `tiles-R9uk2EvM.json`. The Mac app is signed locally.
+
 ## December 12 · Faster hero selection, loot and the distant reef
 
 [Play in Chrome](http://127.0.0.1:20104/) · [Mac app](../client/tmp/expedition-20108/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-ZpbQwIjK) · [Compare lighting](../client/tmp/field-comparison-jcdy5a8p/index.html) · [Proof](proofs/expedition-shelf-tiWuJxEL/README.md)

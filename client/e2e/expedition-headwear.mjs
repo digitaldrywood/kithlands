@@ -115,6 +115,23 @@ try {
         { timeout: 120000 },
       )
     : null;
+  const retryField = process.argv.includes("--retry-field");
+  let fieldRequests = 0;
+  let fieldPath;
+  if (retryField) {
+    assert(!touch, "This recovery test uses the desktop retry button");
+    const field = JSON.parse(
+      readFileSync(join(build, "game/hero_index.json"), "utf8"),
+    ).region;
+    fieldPath = "/packs/" + field.hash + ".zip";
+    await page.route("**" + fieldPath, async (route) => {
+      fieldRequests++;
+      if (fieldRequests === 1) {
+        // Correct length, wrong digest. A size check alone would accept it.
+        await route.fulfill({ status: 200, body: Buffer.alloc(field.bytes) });
+      } else await route.continue();
+    });
+  }
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival("creator");
   await shot("ready");
@@ -193,13 +210,25 @@ try {
   }
   await press(touch ? 782 : 831, 408);
   await shot("side");
+  if (retryField)
+    assert.equal(fieldRequests, 0, "Field data downloaded during creation");
+  const rejected = retryField
+    ? page.waitForResponse((r) => r.url().endsWith(fieldPath))
+    : null;
   const begin = performance.now();
   await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
+  if (rejected) {
+    await (await rejected).finished();
+    await shot("retry-field");
+    assert.equal(fieldRequests, 1);
+    await press(640, 390);
+  }
   // A second field snapshot requires the main thread to finish processing
   // creation and return to the input loop. Include any first-use loading.
   await hero();
   console.log("Arrival field", Math.round(performance.now() - begin), "ms");
   await shot("started");
+  if (retryField) assert.equal(fieldRequests, 2);
   // Normal exit waits for the server to save and stop the old document's
   // step requests. Keep abrupt navigation available for transport diagnostics.
   if (!process.argv.includes("--abrupt")) {
@@ -233,6 +262,8 @@ try {
   await hero();
   await arrival("resume");
   await shot("restored");
+  if (retryField)
+    assert.equal(fieldRequests, 2, "Field cache missed on reload");
   assert.deepEqual(issues, []);
 } finally {
   server.kill();

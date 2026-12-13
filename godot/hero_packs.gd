@@ -1,9 +1,10 @@
 extends Node
-## One request per outstanding hero. The gallery, portraits and field all
+## One request per hero or shared field archive. The gallery, portraits and field all
 ## use the original import path so the mounted scene stays shared.
 const INDEX := "res://hero_index.json"
 const CACHE := "user://hero_packs/"
 var missing: Dictionary = {}
+var requests := {}
 var listeners: Dictionary = {}
 
 
@@ -56,6 +57,7 @@ func ensure(id: String, done: Callable) -> bool:
 		return true
 	listeners[id] = [done]
 	var request := HTTPRequest.new()
+	requests[id] = request
 	add_child(request)
 	request.timeout = 35
 	request.download_chunk_size = 512 * 1024
@@ -90,6 +92,7 @@ func _received(
 
 
 func _complete(id: String, request: HTTPRequest, success: bool) -> void:
+	requests.erase(id)
 	request.queue_free()
 	var waiting: Array = listeners[id]
 	listeners.erase(id)

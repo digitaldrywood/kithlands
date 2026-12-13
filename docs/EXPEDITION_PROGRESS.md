@@ -2,6 +2,12 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[Loot shortcut and compact scenes](proofs/expedition-tiles-R9uk2EvM/README.md) ·
+A live Mill Bat fight, two simultaneous drops, touch selection and save
+recovery cover manual pickup and the optional auto-loot switch. The Mac
+and Web release packs loaded all tested scenes. Chrome entered and resumed
+the field with a separately cached landscape.
+
 [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) · Original 86945e5c and
 revised Mac release packs ran in five fresh processes each. The new entry
 gate fails on the original and passes on the revision. Both builds completed

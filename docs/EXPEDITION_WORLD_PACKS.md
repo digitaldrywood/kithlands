@@ -1,10 +1,27 @@
 # Expedition landscape streaming
 
-The browser launcher builds one archive per homeland, including the local council and heritage house, plus shared frontier and Sunwash Delta archives. The starter screen and valley work without any of the eleven downloads. Shared farms, valley scenery, dungeon tiles, the default hero, clothing, common textures and the opening music remain in the initial package. The other eight heroes and the adaptive score have separate downloads. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
+The browser launcher builds one archive per homeland, including the local council and heritage house, plus shared frontier and Sunwash Delta archives. The starter screen and valley work without any of the eleven downloads. The default hero, clothing, common textures and opening music remain in the initial package. Entering play fetches one shared field archive for the valley, farms and dungeon scenery. The other eight heroes and the adaptive score have separate downloads. The native Mac launcher reads the original imported models. A direct Godot editor export also retains those models.
 
 The exporter follows [Godot's resource pack workflow](https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html). It deep copies the imported meshes, retaining their transforms, compressed surfaces, shadows and Godot-generated LODs. Every scene must be self-contained. The build fails on unassigned origin meshes. Add new scenery to the appropriate group in `scripts/world_export.gd` and keep shared props in COMMON. The export script modifies only the temporary project copy.
 
 The browser checks the party location returned by Go. When a landscape is missing, it holds that snapshot, pauses outgoing gameplay requests and displays a retryable loader. It verifies the archive size and SHA-256 against a manifest inside the base PCK before mounting it. The archive cannot replace existing resources. No progress or saves are stored in the browser. Cached asset files in `user://landscapes/` are checked on reuse and removed when the manifest no longer references them. HTTP responses use [immutable caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) for hash-named archives. Upload the new packs before switching the main PCK. Keep old pack URLs available for existing clients during deployment.
+
+## Shared field archive
+
+The hero manifest also carries a `region` entry. The browser waits for its
+SHA-256 check and mount before building any landscape, even on a direct
+resume. The same cache and retry logic handles a corrupt or missing file.
+The creator can run without it. Scene entries in this ZIP use stored mode
+so Godot can seek directly to their compressed blocks.
+
+Python 3.14 enables an optional export step. In the disposable staging
+directory, `scripts/expedition_scenes.py` reads [Godot's compressed file
+format](https://github.com/godotengine/godot/blob/4.7-stable/core/io/file_access_compressed.cpp#L112-L151)
+and uses [compression.zstd](https://docs.python.org/3/library/compression.zstd.html)
+to rebuild 4 KiB scene blocks as 256 KiB blocks. It replaces a scene only
+when smaller and byte-identical after decompression. Use a fresh FIELD_PORT
+and FIELD_COMPACT=0 for an unmodified reference import. Older Python
+versions use Godot's original blocks. [Measurements and retry proof](proofs/expedition-tiles-R9uk2EvM/README.md).
 
 ## Parallel loading and performance measurements
 

@@ -100,6 +100,11 @@ if grep -Eq '^(SCRIPT ERROR|ERROR):' "$out/compile.log"; then
   echo "Expedition script check failed. See $out/compile.log" >&2
   exit 1
 fi
+# Only touch the staged imports. The archive hashes below must cover the
+# final scene bytes, including any streamed character models.
+if [[ "$mode" != mac && "${FIELD_COMPACT:-1}" == 1 ]]; then
+  python3 scripts/expedition_scenes.py "$out/game"
+fi
 if [[ "$mode" == app ]]; then exec bash scripts/expedition_app.sh "$out"; fi
 args=(-field -shared "$PWD/shared" -port "$FIELD_PORT" -save "$save")
 # QA tours may opt into the same blank creation flow as an ordinary launch.

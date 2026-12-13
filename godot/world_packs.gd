@@ -111,17 +111,27 @@ func _joined(id: String, success: bool) -> void:
 func _check_ready() -> void:
 	if loading_land:
 		return
+	set_process(false)
 	if true in assembling.values():
-		message.text = "Gathering the company…"
+		message.text = "Loading the field…" if assembling.has("region") else "Gathering the company…"
 		bar.max_value = party_total
 		bar.value = party_total - assembling.size()
+		if assembling.get("region", false) and heroes.requests.has("region"):
+			bar.max_value = heroes.missing.region.bytes
+			bar.value = 0
+			set_process(true)
 	elif land_failed or not assembling.is_empty():
 		message.text = (
-			"The landscape could not be loaded." if land_failed else "Could not load the company."
+			"The landscape could not be loaded."
+			if land_failed or assembling.has("region") else "Could not load the company."
 		)
 		retry.show()
 	else:
-		_resume(pending)
+		message.text = "Preparing the landscape…"
+		bar.value = bar.max_value
+		await RenderingServer.frame_post_draw
+		if not pending.is_empty():
+			_resume(pending)
 
 
 func _resume(frame: Dictionary) -> void:
@@ -155,6 +165,9 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 	# A homeland uses the local hero rig for its inhabitants. Reserve
 	# locker snapshots arrive only when they actually need a 3D preview.
 	if not heroes.missing.is_empty():
+		# The same verified archive loader handles the shared terrain and
+		# the individual hero packs. The creator never needs the terrain.
+		_assemble("region")
 		# The Confluence and Far Roads instantiate their full town populations
 		# when first entered. A cold save can have none of their rigs mounted.
 		if (
@@ -198,7 +211,10 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		_download()
 	else:
 		_check_ready()
-		if key.is_empty() and not game.booted and not game.founding and data.has("world"):
+		if (
+			key.is_empty() and not game.booted and not game.founding
+			and data.has("world") and not assembling.has("region")
+		):
 			_stage_vale(data)
 	return true
 
@@ -246,7 +262,10 @@ func _download() -> void:
 
 
 func _process(_delta: float) -> void:
-	bar.value = request.get_downloaded_bytes()
+	if loading_land:
+		bar.value = request.get_downloaded_bytes()
+	elif heroes.requests.has("region"):
+		bar.value = heroes.requests.region.get_downloaded_bytes()
 
 
 func _downloaded(

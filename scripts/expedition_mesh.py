@@ -133,7 +133,16 @@ if __name__ == "__main__":
     result = trim(source)
     print(f"Expedition mill {len(source):,} → {len(result):,} bytes")
     path.write_bytes(result)
-    omitted = ["assets/region_ground.glb", *share(path.parent)]
+    # The preserved Old Mill prototype has its own companion rigs.
+    # Expedition uses the chosen hero for every role, including healers.
+    omitted = [
+        "assets/region_ground.glb",
+        "mill.tscn",
+        "mill.gd",
+        "assets/dps.glb",
+        "assets/healer.glb",
+        *share(path.parent),
+    ]
     preset = path.parent.parent / "export_presets.cfg"
     source = preset.read_text()
     if 'exclude_filter=""' not in source:
