@@ -180,6 +180,8 @@ try {
     );
   }
   if (garden) {
+    const close = process.argv.includes("--close");
+    if (close) await page.keyboard.press("z");
     const crop = (f) => f.crops.find((c) => c.plot === "plot");
     const apples = (f) =>
       f.inventory?.find((item) => item.id === "apple")?.quantity ?? 0;
@@ -200,12 +202,14 @@ try {
     const dry = await snapshot((f) => crop(f)?.id === "apple");
     assert(!crop(dry).ripe && !crop(dry).watered);
     await page.keyboard.press("Escape");
+    if (close) await page.waitForTimeout(480);
     await shot("dry");
     await openGarden(true);
     await shot("water-action");
     await click(760, 580);
     const wet = await snapshot((f) => crop(f)?.watered);
     assert(crop(wet).remaining < crop(dry).remaining);
+    if (close) await page.waitForTimeout(480);
     await shot("wet");
 
     const shelf = page.waitForResponse(
@@ -229,6 +233,7 @@ try {
     // Wait for the server's crop clock. The inventory table is sent only
     // on change, so start listening before pressing the harvest button.
     await snapshot((f) => crop(f)?.ripe, 90000);
+    if (close) await page.keyboard.press("z");
     await shot("ripe");
     await openGarden(true);
     await shot("harvest-action");
@@ -236,6 +241,7 @@ try {
     await page.mouse.click(760, 580);
     const after = await collected;
     assert.equal(after.plot, "plot");
+    if (close) await page.waitForTimeout(480);
     await shot("harvested");
     assert.deepEqual(errors, []);
     console.log("PASS · Apple planted, watered, saved, reloaded and harvested");

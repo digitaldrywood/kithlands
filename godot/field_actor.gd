@@ -385,14 +385,19 @@ func _work_kind(site: Dictionary) -> String:
 	return site.get("kind", "gather")
 
 
+# Use the same resting place as region.story_site. An explicit planting
+# position replaces the generic offset behind the arrival point.
+func study_position(site: Dictionary) -> Vector3:
+	var focus := _site_position(site)
+	if not site.has("work_spot") and site.prop not in ["npc", "trail", "gate"]:
+		focus.z -= .66
+	return focus
+
+
 func study_object(site: Dictionary) -> void:
 	_work_origin = goal
 	_work_menu = null
-	var focus := _site_position(site)
-	if site.prop != "npc":
-		# Story objects are set slightly behind the arrival marker.
-		focus.z -= .66
-	bones.job.begin("study_" + site.prop, focus, 1.42)
+	bones.job.begin("study_" + site.prop, study_position(site), 1.42)
 
 
 func collect(site: Dictionary, panel: CanvasLayer = null) -> void:

@@ -40,6 +40,9 @@ var tilt := 0.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
 var work_pull := 0.0
+var study_site: Dictionary = {}
+var study_pull := 0.
+var study_bias := Vector3.ZERO
 var travel_pull := 0.0
 var portrait_fill := OmniLight3D.new()
 var optics: CameraAttributesPractical
@@ -699,6 +702,7 @@ func receive(data: Dictionary) -> void:
 	var areas: Array[Rect2] = []
 	if not data.combat:
 		areas = Sign.clearances(camera, data.party, actors)
+	study_site = {}
 	sign_index.follow(hero, self)
 	for id in markers:
 		var marker = markers[id]
@@ -731,6 +735,13 @@ func receive(data: Dictionary) -> void:
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
 		if marker.visible:
+			# Only a visible, tracked story prop can invite an approach.
+			# Hidden gathering nodes never steer the camera.
+			if (
+				site.kind == "story" and not objective.is_empty()
+				and site.prop in ["flower", "ore", "altar", "treasure"]
+			):
+				study_site = site
 			marker.present(camera, site, objective, hud.touch, areas)
 	herbs.visible = data.herbs
 	bag.refresh(data)
@@ -967,6 +978,8 @@ func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
 	var traveling := 0.
+	var attention := 0.
+	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
 		# At portrait zoom a normal tracking delay can push a descending
@@ -977,6 +990,13 @@ func _follow_party(dt: float) -> void:
 			if not reduced:
 				working = actor.bones.job.weight * near
 				traveling = actor.motion * near
+				if near > 0. and (working > 0. or study_site):
+					var job = actor.bones.job
+					var at: Vector3 = job.focus if working > 0. else actor.study_position(study_site)
+					subject = at - actor.position
+					subject.y = 0.
+					var weight: float = job.weight if working > 0. else 1.
+					attention = near * weight * (1. - smoothstep(4.9, 7., subject.length()))
 		center = (
 			center.lerp(actor.position, 1 - exp(-dt * (7. + 13. * near)))
 			if center.distance_to(actor.position) < 10
@@ -1008,6 +1028,27 @@ func _follow_party(dt: float) -> void:
 	)
 	view = lerpf(view, maxf(view, .413), travel_pull)
 	view = lerpf(view, maxf(view, .47), work_pull)
+	# Centre between the hands and the subject, without changing navigation,
+	# orbit or the player's chosen lens. Restore a clean photo immediately.
+	if not hud.visible or reduced or fighting:
+		study_pull = 0.
+		study_bias = Vector3.ZERO
+	else:
+		var ease := 1. - exp(-dt * 6.)
+		study_pull = lerpf(study_pull, attention, ease)
+		study_bias = study_bias.lerp(subject.limit_length(5.) * (.5 * attention), ease)
+	var toward_eye := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
+	var depth := absf(study_bias.dot(toward_eye))
+	if study_pull > .001:
+		# Allow for perspective when either subject is in front. At 37°
+		# vertical FOV a metre of arm shows ~.67 m of vertical space.
+		var aspect := get_viewport().get_visible_rect().size.aspect()
+		var across := absf(study_bias.dot(toward_eye.cross(Vector3.UP)))
+		var span := maxf(
+			.49 + .04 * across + .117 * depth,
+			(.56 + across) / (4.2 * maxf(.5, aspect))
+		)
+		view = lerpf(view, maxf(view, minf(1.28, span)), study_pull)
 	var close := 1.0 - smoothstep(0.315, 0.73, view)
 	close *= 1. - maxf(.53 * work_pull, .17 * travel_pull)
 	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not reduced):
@@ -1020,12 +1061,13 @@ func _follow_party(dt: float) -> void:
 			var toward: Vector3 = other.position - center
 			# In the overhead view, bias only toward foes between us and
 			# the camera, where the action bar can cover a second attack.
-			var front := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
-			var ahead := clampf(toward.dot(front) - .65, 0., 3.1)
-			var wide := front * ahead * .52
+			var ahead := clampf(toward.dot(toward_eye) - .65, 0., 3.1)
+			var wide := toward_eye * ahead * .52
 			bias = (toward.limit_length(2.7) * .46).lerp(wide, smoothstep(.54, .73, view))
 	dueling = dueling.lerp(bias, 1 - exp(-dt * 5.0))
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
+	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
+	focus = focus.lerp(shared_center, study_pull)
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
 	arm = arm.rotated(arm.cross(Vector3.UP).normalized(), clampf(elevation + tilt, .12, 1.24) - elevation)

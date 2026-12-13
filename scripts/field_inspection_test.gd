@@ -82,10 +82,15 @@ func _pose(panel: Control, slot: String) -> void:
 
 func _survey(hero: Node3D, id: String) -> void:
 	hero.rotation = Vector3.ZERO
+	var bed := Vector3(1.16, 0., -.48)
+	hero.study_object({"x": 0., "z": 0., "prop": "flower", "work_spot": bed})
+	check(hero.bones.job.focus.is_equal_approx(bed), id + " applied the planting offset twice")
 	var right: Node3D = hero.rig.find_child("WristR", true, false)
 	var left: Node3D = hero.rig.find_child("WristL", true, false)
 	for prop in ["ore", "altar", "npc", "flower", "treasure"]:
 		hero.study_object({"x": 0., "z": 1.6, "prop": prop})
+		var z := 1.6 if prop == "npc" else .94
+		check(is_equal_approx(hero.bones.job.focus.z, z), id + " study position " + prop)
 		var low := INF
 		var high := -INF
 		for tick in 108:

@@ -10,6 +10,12 @@ Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to
 walk slowly. Release Shift to run again. On a tablet, drag the stick a
 little way from its center to walk, or farther to run.
 
+Press **Z** for a closer view. Approach a tracked story flower, altar,
+ore deposit or treasure to frame it with your hero. Work animations also
+bring the subject into view. **H** hides the interface for a portrait.
+Turn on reduced motion to keep the camera steady.
+[See the Last Bloom example](docs/proofs/expedition-frame-gypWeMLU/README.md).
+
 These steps use a Mac. Ask a grown-up to help with installing tools and
 connecting a tablet. Open Terminal in the folder that contains this README.
 
