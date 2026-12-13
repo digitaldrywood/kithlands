@@ -103,6 +103,9 @@ func _ready() -> void:
 	prop("plot", Vector3(-4, 0, -1.65))
 	crop = prop("crop", Vector3(-4, 0, -1.65))
 	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
+	for sprig in herbs.get_children():
+		if sprig is MeshInstance3D:
+			preload("res://harvest_contact.gd").attach(sprig)
 	var lamp := OmniLight3D.new()
 	add_child(lamp)
 	lamp.position = Vector3(-6.48, 1.35, -1.17)

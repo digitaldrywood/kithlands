@@ -12,6 +12,7 @@ var tested := 0
 var paving := 0
 var apertures := 0
 var traces := 0
+var contacts := 0
 
 
 func _initialize() -> void:
@@ -102,6 +103,7 @@ func run() -> void:
 			func(site): return site.get("story") == origin.id and site.has("hollow")
 		)
 		var stops: Array = chapter.hollows.map(func(site): return site.id)
+		var contact_ids: Array[int] = []
 		var missing_mesh := false
 		for site in chapter.hollows:
 			if not region.library.has(site.hollow):
@@ -139,6 +141,13 @@ func run() -> void:
 			_check_geometry(region, origin.id + " hollow", rooms, region.get_node("Hollow"))
 			for site in chapter.hollows:
 				var node: MeshInstance3D = region.harvest[site.id]
+				var contact := node.get_node_or_null("GroundContact") as MeshInstance3D
+				if not contact or not contact.mesh:
+					push_error(site.id + " missing ground contact")
+					failed = true
+				else:
+					contact_ids.append(contact.get_instance_id())
+					_check_harvest_contact(site.id, node, contact)
 				if (
 					not node.mesh
 					or absf(node.position.y - region.footing.height(node.position)) > .001
@@ -153,13 +162,52 @@ func run() -> void:
 		)
 		_check_paving(region, origin.id, "Tracks")
 		region.free()
+		for contact_id in contact_ids:
+			if is_instance_id_valid(contact_id):
+				push_error(origin.id + " ground contact survived unload")
+				failed = true
 	kit.free()
 	plants.free()
 	scenery.free()
+	if contacts != world.origins.size() * 3:
+		push_error("Expected two harvests and a cache per hollow")
+		failed = true
+	print("Checked %d gatherable and cache contacts" % contacts)
 	print("Checked %d physical wayside clues" % traces)
 	print("Inspected %d paving faces and %d bridge openings" % [paving, apertures])
 	print("Inspected %d floor and slope positions in %d homelands" % [tested, world.origins.size()])
 	quit(int(failed))
+
+
+func _check_harvest_contact(id: String, prop: MeshInstance3D, contact: MeshInstance3D) -> void:
+	if (
+		contact.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		or not is_equal_approx(contact.visibility_range_end, prop.visibility_range_end)
+	):
+		push_error(id + " ground contact has incorrect shadow or range settings")
+		failed = true
+	contacts += 1
+	var shade := contact.material_override as ShaderMaterial
+	var shelf: Vector4 = shade.get_shader_parameter("shelf")
+	var p := prop.position
+	var elevation := clampf(shelf.x * p.x + shelf.y * p.z + shelf.z, 0., shelf.w)
+	if absf(elevation - p.y) > .001:
+		push_error(id + " contact is on the wrong shelf")
+		failed = true
+	var texture := shade.get_shader_parameter("footprint") as Texture2D
+	if not texture or texture != prop.mesh.get_meta("root_mask"):
+		push_error(id + " missing cached footprint")
+		failed = true
+	if id.begins_with("relic_"):
+		var box := prop.mesh.get_aabb()
+		if box.size.x > 1.5 or box.size.y < .72 or box.size.y > .9 or absf(box.position.y) > .002:
+			push_error(id + " coffer outside the interactable envelope " + str(box))
+			failed = true
+	for available in [true, false, true]:
+		prop.visible = available
+		if contact.is_visible_in_tree() != available:
+			push_error(id + " ground contact did not follow harvest visibility")
+			failed = true
 
 
 func _check_approach(

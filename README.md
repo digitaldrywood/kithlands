@@ -98,6 +98,11 @@ bonus intact.
   [Blender](https://www.blender.org/) how to build heroes. A
   [Godot script](godot/field_skeleton.gd) moves their bones. You only need
   Blender if you want to rebuild the models.
+- **Building shapes with code** — [The chest maker](godot/hollow_coffer.gd)
+  bends eleven boards around an arch. Look for `_lid`, then compare the
+  [shell and ember chests](docs/proofs/expedition-roots-lJnFbfMn/README.md).
+  Both use the same lid. A different stain and a new carving above the lock
+  tell you where each chest came from.
 - **Playtesting** — [Playwright](client/e2e/expedition-benchmark.mjs) visits
   the same places in a browser so we can [compare pictures](docs/proofs/expedition-reef-5IH7SJ/README.md).
 

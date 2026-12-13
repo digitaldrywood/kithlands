@@ -87,6 +87,7 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
@@ -94,6 +95,7 @@ func _tour() -> void:
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
+		hollow = "hollow=1" in flags
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		laps = 8 if "travel=1" in flags else 0
@@ -145,18 +147,28 @@ func _tour() -> void:
 		await get_tree().create_timer(.7).timeout
 		if benchmark:
 			var visitor: Node3D
-			if crossing or wildlife:
+			var target: Vector3
+			if hollow:
+				target = _at_cache(snapshot)
+				await get_tree().create_timer(1.2).timeout
+			elif crossing or wildlife:
 				_at_rail(snapshot, wildlife)
 				if wildlife:
 					visitor = _pack(snapshot) if exhibit == "pack" else _wildlife(snapshot)
 				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
+			if hollow:
+				game.actors[snapshot.party[int(snapshot.leader)].id].hide()
+				game.camera.position = target + Vector3(-.64, 2.42, 4.15)
+				game.camera.look_at(target)
+				await get_tree().create_timer(.32).timeout
 			await _window(place, 3200)
 			game.hud.hide()
 			game.sky.hide()
 			await _window(place + "-clean", 1600)
-			if visitor:
-				visitor.free()
+			if visitor or hollow:
+				if visitor:
+					visitor.free()
 				game.actors[snapshot.party[int(snapshot.leader)].id].show()
 			game.hud.show()
 			game.sky.show()
@@ -394,3 +406,38 @@ func _guardian_pack(land: String) -> bool:
 	file.store_buffer(response[3])
 	file.close()
 	return FileAccess.get_sha256(path) == archive.hash and ProjectSettings.load_resource_pack(path, false)
+
+
+# In the disconnected rehearsal, arrange the local specimens on either
+# side of their real cache. Use the existing materials and terrain.
+func _at_cache(snapshot: Dictionary) -> Vector3:
+	var land: Dictionary = game.region.prologues[snapshot.story.id]
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	var chest: MeshInstance3D
+	var specimens: Array[MeshInstance3D] = []
+	for site in land.hollows:
+		var item: MeshInstance3D = game.region.harvest[site.id]
+		if site.kind == "chest":
+			chest = item
+		else:
+			specimens.append(item)
+		if site.id not in snapshot.available:
+			snapshot.available.append(site.id)
+	if not chest or specimens.size() != 2:
+		_failed = true
+		push_error("Missing hollow specimens")
+		return Vector3.ZERO
+	lead.x = chest.position.x - .9
+	lead.z = chest.position.z + 1.38
+	game.lens = .4
+	game.tilt = .28
+	game.orbit = .33
+	game.receive(snapshot)
+	game.center = chest.position + Vector3.BACK * .34
+	game.actors[lead.id].rotation.y = 2.48
+	for i in 2:
+		var prop := specimens[i]
+		prop.position = chest.position + Vector3(-1.54 if i == 0 else 1.48, 0., .21)
+		prop.position.y = game.region.footing.height(prop.position)
+	print("PROFILE cache ", snapshot.story.id, " ", chest.position, " ", specimens.size())
+	return chest.position + Vector3(0., .35, .16)

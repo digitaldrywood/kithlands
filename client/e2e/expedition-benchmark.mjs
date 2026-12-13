@@ -123,12 +123,13 @@ async function capture(dir) {
           .catch((err) => errors.push(err.message)),
       );
     });
+    const hollow = process.env.FIELD_HOLLOW === "1" ? "&hollow=1" : "";
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
     const exhibit = process.env.FIELD_WILDLIFE;
     const wildlife = ["1", "pack"].includes(exhibit)
       ? `&wildlife=${exhibit}`
       : "";
-    await page.goto(origin + "/?benchmark=1" + crossing + wildlife);
+    await page.goto(origin + "/?benchmark=1" + crossing + wildlife + hollow);
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout: 120000,

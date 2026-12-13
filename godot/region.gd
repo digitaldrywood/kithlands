@@ -254,6 +254,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			continue
 		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:
 			harvest[site.id] = prop(kind, site.x, site.z - 0.46)
+			preload("res://harvest_contact.gd").attach(harvest[site.id])
 		else:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	rng.seed = 507

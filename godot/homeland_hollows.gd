@@ -17,12 +17,14 @@ func mount(region: Node3D, id: String, land: Dictionary, houses: Array[Vector2])
 		region.harvest[site.id] = prop
 		if site.kind == "chest":
 			chest = Vector2(site.x, site.z)
+			prop.mesh = preload("res://hollow_coffer.gd").new(id).build(id)
 			prop.material_override = region.materials.Craft
 			prop.rotation.y = -.17
 		else:
 			prop.scale = Vector3.ONE * 1.25
 			prop.material_override = region.materials.Craft
 			_garden(region, id, Vector2(site.x, site.z))
+		preload("res://harvest_contact.gd").attach(prop, region.footing.grade(prop.position))
 	if chest == Vector2.ZERO:
 		return
 	var anchor := chest + (Vector2(-.75, -5.21) if id == "oren" else Vector2(1.3, -4.97))

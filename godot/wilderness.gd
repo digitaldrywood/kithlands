@@ -108,6 +108,7 @@ func _station(site: Dictionary) -> void:
 		else:
 			model = site.prop
 		harvest[site.id] = prop(model, site.x, site.z - 0.46)
+		preload("res://harvest_contact.gd").attach(harvest[site.id])
 	elif site.has("emblem"):
 		place("Bell", site.x, site.z - 1.3, 1.06, 0)
 		for side in [-1.0, 1.0]:

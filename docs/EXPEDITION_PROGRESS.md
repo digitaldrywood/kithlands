@@ -4,6 +4,20 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Gathering nodes and regional chests
+
+[Matched images, costs, coverage and commands](proofs/expedition-roots-lJnFbfMn/README.md)
+on `codex/old-mill-3d` from 67858dde. Checked all 27 hollow attachments
+and inspected 16 matched Mac and Chrome views including the HUD. The
+profile places local specimens beside each cache for comparison. Actual
+site positions are unchanged. The new contact masks also cover the
+valley mint, loose harvest props and Far Roads pickups. Raised crop beds
+and sharper ledges remain open.
+
+Local evidence under `client/tmp/` includes `roots-lJnFbfMn`,
+`field-comparison-ma_wp99y/index.html`, `landmark-rook-qrjQ3Z/impact.png`
+and `landmark-fenn-KMHOB6/recovery.png`.
+
 ## December 12 · Ground contact across ten creature families
 
 [Mac and Chrome views, commands and measurements](proofs/expedition-footfall-eJcLNDfP/README.md)

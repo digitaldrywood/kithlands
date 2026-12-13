@@ -50,6 +50,12 @@ void vertex(){
 		cutting.zw=VERTEX.xz;
 	}
 	finish = crafted ? object_finish(COLOR.rgb) : CERAMIC;
+	// The opaque coffer reserves half alpha for its stained planks.
+	if(crafted && abs(COLOR.a-.5)<.004){
+		finish=OAK;
+		cutting.xy=vec2(abs(NORMAL.x)>.8 ? VERTEX.z : VERTEX.x, VERTEX.y-.82*VERTEX.z);
+		cutting.z=1.;
+	}
 	if(framed) finish=house_finish(COLOR.rgb);
 	if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
@@ -80,6 +86,7 @@ void fragment(){
 	vec2 p = axis.y>max(axis.x,axis.z) ? position.xz : vec2(axis.x>axis.z ? position.z:position.x,position.y);
 	// Keep broad stains continuous over ridges even when the dominant axis changes.
 	if(natural_rock) p = position.xz + position.y * vec2(.47,.81);
+	if(crafted && finish==OAK && cutting.z>.99) p=cutting.yx*vec2(1.28,.57);
 	float stain = texture(grain,p*0.25).r;
 	float detail = texture(grain,p*(timber ? vec2(1.46,0.19):vec2(0.96))+stain*0.06).r;
 	// Keep broad weathering independent from the grain of each substrate.

@@ -201,6 +201,15 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   in B and microsurface roughness in A. Keep mipmaps on, alpha-border
   correction off and the texture linear. Use `cleft.png` for masonry and
   `moraine.png` for loose gravel. The stone tile is shared across regions.
+- `godot/hollow_coffer.gd` builds one surface per hollow chest. The opaque
+  vertex color stores half alpha on stained boards so the regional shader
+  can apply oak grain along the plank even when it is painted teal.
+  `godot/harvest_contact.gd` projects low vertices onto a small grayscale
+  image, then spreads two bands of shade around the feet. Attach it to
+  the harvest mesh after choosing its final geometry. The parent controls
+  visibility, the source mesh owns the reusable mask, and the shader
+  samples the homeland grade at each grid vertex. Keep fishing pools and
+  raised planters separate from the ground plane.
 - `art/origin_evidence.py` uses the same linear pigment encoding as
   `art/region.py`. Keep glass, brass and bloom pigments in sync with
   `godot/regional_materials.gdshaderinc` to retain per-face finishes on
