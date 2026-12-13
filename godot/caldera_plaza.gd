@@ -9,7 +9,9 @@ const BRASS := "dfa85a"
 const IRON := "312733"
 const COAL := "241d28"
 const EDGE := 4.38
-const BLOOM_OFFSET := -.36
+# Nest the planter between two bronze seeds. Leave the action point
+# at the hub free for the hero and the selection ring.
+const BLOOM_OFFSET := Vector3(1.16, 0., -.48)
 var fire: RefCounted
 
 
@@ -173,7 +175,7 @@ func _wheel(s: float) -> void:
 # Keep even the raised rim below the foot markers. Both materials are part
 # of the existing kiln batches, including the scattered live coals.
 func _coal_bed() -> void:
-	var origin := Z * BLOOM_OFFSET
+	var origin := BLOOM_OFFSET
 	for i in 32:
 		var a := _ray(TAU * i / 32.)
 		var b := _ray(TAU * (i + 1) / 32.)

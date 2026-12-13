@@ -6,6 +6,13 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Keep quest props clear of the hero
+
+Stand at the quest destination with the HUD on. Check the boots and the
+selection ring from above and behind. If you shift a prop, use its
+`work_spot` for the actor, light and click target. The [kiln comparison](proofs/expedition-kiln-8nIMRtfA/README.md)
+shows why a clear circle matters and how to test the interaction.
+
 ## Check a light shaft from the side
 
 Set `FIELD_ORBIT=1` on both the native benchmark command and the browser

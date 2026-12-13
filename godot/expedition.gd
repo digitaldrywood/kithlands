@@ -459,6 +459,9 @@ func make_marker(site: Dictionary) -> Label3D:
 	var marker := Sign.new()
 	marker.layers = Sign.HUD_MASK
 	marker.prepare(site)
+	if site.has("work_spot"):
+		marker.position.x = site.work_spot.x
+		marker.position.z = site.work_spot.z
 	marker.position.y += region.footing.height(marker.position)
 	add_child(marker)
 	return marker
@@ -937,13 +940,25 @@ func _process(dt: float) -> void:
 				tag.visible = not panel.intersects(Sign.caption_bounds(camera, tag))
 	if booted:
 		climate.camera_depth(camera.position.distance_to(focus))
-	# Skylight reaches the camera-facing side of a diver even at combat zoom.
-	var bounce := .93 if climate.active == "fenn" else 0.
+	# Reuse the portrait light for diffuse reef and lava bounce. Keep
+	# the source near shoulder height as the camera pitches overhead.
+	var reef: bool = climate.active == "fenn"
+	var orchard: bool = climate.active == "rook"
+	var bounce := 1.42 if reef else 1.18 if orchard else 0.
 	portrait_fill.visible = booted and (close > .1 or bounce > 0.)
 	if portrait_fill.visible:
 		var side := camera.global_basis.x
 		var front := camera.global_basis.z
-		portrait_fill.position = center + front * 1.35 - side * .62 + Vector3.UP * 1.72
+		var offset := front * 1.35 - side * .62 + Vector3.UP * 1.72
+		var tint := Color("dfecff")
+		if bounce > 0.:
+			var reflected := Color("ffbc89") if orchard else Color("a9eaff")
+			var level := 1.18 if orchard else 1.69
+			var source := Vector3(front.x, 0., front.z).normalized() * 1.16
+			offset = (source - side * .72 + Vector3.UP * level).lerp(offset, close)
+			tint = reflected.lerp(tint, close)
+		portrait_fill.light_color = tint
+		portrait_fill.position = center + offset
 		portrait_fill.light_energy = maxf(bounce, close * 1.38)
 	if OS.has_feature("android") and booted and get_viewport().disable_3d:
 		get_viewport().disable_3d = false

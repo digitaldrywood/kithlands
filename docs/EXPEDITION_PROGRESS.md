@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Clear the kiln hub and vary sediment
+
+[48 matched frames, live puzzle and combat, timings and commands](proofs/expedition-kiln-8nIMRtfA/README.md)
+after 394d6a38. Moved the Last Bloom and all its visual anchors away
+from the hero's standing point. Clicking the flower and solving all four
+moves gave Rook three mastery points. Reused the portrait light and
+existing terrain maps in the two benchmark climates. Native performance
+dipped to 57.6 FPS during exports and held 60 on the isolated repeat.
+Chrome stayed above 118 in these views. Client tests passed 880 and
+the production build succeeded. Other climates still need review.
+
 ## December 12 · Recover the compass after defeat
 
 [Seed sweep, matched replays and commands](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up)

@@ -215,6 +215,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			if site.prop == "npc":
 				story_site(site)
 			else:
+				if site.id == "origin_rook_2":
+					var bed := preload("res://caldera_plaza.gd").BLOOM_OFFSET
+					site.work_spot = Vector3(site.x, 0., site.z) + bed
 				prologues[site.story].evidence.append(site)
 			continue
 		if site.kind == "plant":
@@ -653,8 +656,10 @@ func story_site(site: Dictionary) -> void:
 			var evidence: String = site.story + "Trace" + site.id.get_slice("_", 2)
 			if library.has(evidence):
 				var offset := -.66
-				if evidence == "rookTrace2":
-					offset = preload("res://caldera_plaza.gd").BLOOM_OFFSET
+				if site.has("work_spot"):
+					x = site.work_spot.x
+					z = site.work_spot.z
+					offset = 0.
 				place(evidence, x, z + offset, 1, -.18)
 				if evidence in ["rookTrace4", "fennTrace9"]:
 					renewal = MeshInstance3D.new()

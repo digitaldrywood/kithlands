@@ -447,8 +447,15 @@ void fragment(){
 			float plume=texture(grain,p*.079).r;
 			deposit_field=.65*plume+.35*crust.g;
 			float heat=smoothstep(.32,.62,.34*stain+.66*plume)*(1.-.6*ash)*(1.-.7*UV.x);
+			// Cold fracture shoulders trap windblown fines. Keep the
+			// molten centre clear and let traffic scour the trail.
+			float pocket=smoothstep(.04,.34,seam)*(1.-smoothstep(.36,.74,seam));
+			pocket*=(1.-heat)*(1.-.78*UV.x)*smoothstep(.18,.62,detail);
+			ash=mix(ash,1.,.82*pocket);
+			deposit_field+=.24*pocket;
 			vec3 slate=vec3(.032,.041,.065)*(.48+fleck);
 			ALBEDO=mix(slate,ALBEDO*vec3(.82,.99,1.22),.27+.58*ash)*(1.-.77*seam);
+			ALBEDO=mix(ALBEDO,vec3(.151,.14,.144)*(.65+.53*fleck),.54*pocket);
 			// Dark glass breaks toward the fissures. Loose ash fills in
 			// the lips and dulls the reflected light on exposed basalt.
 			float bevel=smoothstep(.025,.64,seam);
@@ -498,7 +505,8 @@ void fragment(){
 			float phase=dot(bed,vec2(3.,10.))+sand.b*6.+stain*1.2;
 			// Fade crests before their wavelengths fall below two pixels.
 			float resolved=1.-smoothstep(.85,3.1,fwidth(phase));
-			float ripples=sin(phase)*resolved;
+			float wave=sin(phase);
+			float ripples=wave*resolved;
 			float ridge=smoothstep(.35,.9,sand.b+.35*(1.-UV.x)+.08*detail)*(1.-.59*channel);
 			float trench=smoothstep(.19,1.95,-UV.y);
 			vec3 silt=ALBEDO*vec3(.63,.65,.64)*(.92+.08*light+.023*ripples);
@@ -514,13 +522,20 @@ void fragment(){
 			vec2 slope=mix((sand.rg-.5)*.44,(face.rg-.5)*1.42,outcrop);
 			slope+=(chips.rg-.5)*rubble*.84;
 			float dunes=(1.-outcrop)*(1.-rubble)*(1.-trench)*(.38+.62*channel);
-			float trough=(.5-.5*sin(phase))*dunes*resolved;
+			float trough=(.5-.5*wave)*dunes*resolved;
+			// Currents carry fine sand past heavier shell grit. Anchor
+			// patches to the bed so they stay still under moving light.
+			float grit_bed=trough*smoothstep(.33,.66,sand.a+.25*(stain-.5));
+			float fragments=grit_bed*smoothstep(.32,.71,chips.a);
+			slope+=(chips.rg-.5)*fragments*.95;
 			// Derive the slope before masking to avoid false rims at rock edges.
-			slope+=bed_tilt(bed,.024*sin(phase),.34)*dunes*resolved;
+			slope+=bed_tilt(bed,.024*wave,.34)*dunes*resolved;
 			NORMAL=projected_bump(n,slope,VIEW_MATRIX,NORMAL);
 			AO=mix(1.,face.b,outcrop)*mix(1.,chips.b,rubble)*(1.-.17*trough);
 			ROUGHNESS=mix(.84-.15*dunes+.12*trough,face.a,outcrop);
 			ALBEDO=mix(silt,shelf,ridge*.73)*mix(vec3(.32,.55,.7),vec3(1.05,1.06,.99),pool_light);
+			ALBEDO*=1.-.17*grit_bed-.28*fragments;
+			ROUGHNESS=mix(ROUGHNESS,.92,fragments);
 			ALBEDO=mix(ALBEDO,vec3(.002,.022,.051),trench*.9);
 			ALBEDO=mix(ALBEDO,vec3(.57,.29,.19)*chips.b,shell*.68);
 			EMISSION=vec3(.13,.42,.47)*caustic*(.14+.86*pool_light)*(1.-trench*.78)*(1.-.44*channel);

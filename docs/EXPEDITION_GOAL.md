@@ -134,7 +134,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Macro and micro texture detail
 - [x] Triplanar mapping where appropriate
 - [x] Height and slope-based material transitions
-- [ ] Wetness, weathering, erosion and surface accumulation
+- [ ] Wetness, weathering, erosion and surface accumulation · [Shell grit and cool ash pockets](proofs/expedition-kiln-8nIMRtfA/README.md) inspected in both benchmarks. Other regions remain open.
 - [x] Dynamic lighting
 - [ ] Selective bloom and emissive materials · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.
 - [ ] Local illumination from magical objects and environmental sources · [Pearls, basalt bands and rail lamps](proofs/expedition-lights-g714VZux/README.md) light fixed terrain and crossings. [Bridge lamps](proofs/expedition-lamplight-K39q6Y8r/README.md) also light field characters in both benchmarks. Other regions and magical objects remain open.
