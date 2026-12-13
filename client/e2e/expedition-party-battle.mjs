@@ -51,6 +51,7 @@ const server = spawn(
   ],
   { stdio: ["ignore", "pipe", "inherit"] },
 );
+const recipes = { frames: 0, received: 0 };
 const trace = [],
   errors = [];
 let browser, page;
@@ -136,6 +137,10 @@ try {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
     if (!f?.party?.[1]?.tactic) return;
+    if (f.section_tags) {
+      recipes.frames++;
+      if (Object.hasOwn(f, "recipes")) recipes.received++;
+    }
     const rook = f.party[1];
     const entry = {
       leader: f.leader,
@@ -281,6 +286,7 @@ try {
       .catch(() => null);
     if (data) writeFileSync(join(dir, "shaders.json"), JSON.stringify(data));
   }
+  console.log("Recipe tables", JSON.stringify(recipes));
   writeFileSync(join(dir, "events.json"), JSON.stringify(trace, null, 2));
   try {
     await closeProofBrowser(browser, dir);

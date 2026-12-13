@@ -1,5 +1,12 @@
 # Play the December 12 expedition
 
+## December 12 · Personal pack rules
+
+[Play the updated local preview](http://127.0.0.1:19966/) while its server is
+running. It uses pack-filter-preview.json. Choose **I → Bags & vault →
+Pack → Filter**. Set one hero to Manual, choose Armor for another and
+try **Bag → Auto-pack**. [See the test with two helmets](proofs/expedition-filters-0Gs1y6/README.md).
+
 ## December 12 · Satchel and garden
 
 [Play this local preview](http://127.0.0.1:19958/) while its server is running.

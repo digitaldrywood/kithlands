@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Reuse recipes while fighting
+
+[Cache comparisons and playthroughs](proofs/expedition-recipe-cache-CGkprO4Y/README.md)
+include party-battle-Fj4j1j/direct.jpg and party-orders-GM8W7c/filter-portrait.png.
+The three-run median for unchanged tables fell from 339 µs to 61 µs.
+Replacing recipes took 176 µs longer. One of 124 tagged battle responses
+included a recipe table. No change to the save format or authority of Go.
+
 ## December 12 · Filter each personal pack
 
 [Desktop and portrait flow](proofs/expedition-filters-0Gs1y6/README.md)

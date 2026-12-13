@@ -601,7 +601,7 @@ Research and implement appropriate optimization techniques including:
 - [x] Lazy loading
 - [x] Compressed web delivery
 - [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)
-- [ ] Memory management
+- [ ] Memory management · [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). Extended memory checks remain open.
 - [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 
 Investigate KTX2, Basis Universal, mesh compression and other suitable

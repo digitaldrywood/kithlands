@@ -18,10 +18,19 @@ func _initialize() -> void:
 	assert(next.inventory[0].nested[0] == 2 and next.combat)
 	next.inventory.clear()
 	var changed := [a, "b".repeat(32), a]
-	var update := {"section_tags": changed, "recipes": [{"can_make": true}]}
+	var row := {"can_make": true, "needs": [{"amount": 2}]}
+	var update := {"section_tags": changed, "recipes": [row]}
 	assert(link._complete(update))
 	assert(update.inventory[0].nested[0] == 2)
-	assert(not link._complete({"section_tags": tags}))
+	var hit := {"section_tags": changed}
+	assert(link._complete(hit))
+	assert(is_same(hit.recipes, update.recipes) and hit.recipes.is_read_only())
+	assert(hit.recipes[0].is_read_only() and hit.recipes[0].needs.is_read_only())
+	assert(hit.recipes[0].needs[0].is_read_only())
+	var replacement := {"section_tags": tags, "recipes": [{"can_make": false}]}
+	assert(link._complete(replacement))
+	assert(hit.recipes[0].can_make and not replacement.recipes[0].can_make)
+	assert(not link._complete({"section_tags": changed}))
 	assert(not link._complete({"section_tags": [a, a]}))
 	assert(not link._complete({"section_tags": [a, "x".repeat(32), a]}))
 	link.retry()

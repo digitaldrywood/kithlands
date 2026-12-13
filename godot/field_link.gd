@@ -81,8 +81,18 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 			browser.kithlandsReady()
 
 
-# Rebuild a full frame before any view or pack loader sees it. Keep a private
-# copy so UI grouping, sorting and previews cannot mutate the next snapshot.
+# Recipe rows and their nested requirements are read-only in every view.
+# Freeze the decoded tree once so the next snapshot can borrow it directly.
+func _freeze(value: Variant) -> void:
+	if value == null:
+		return
+	for child in value.values() if value is Dictionary else value:
+		if child is Array or child is Dictionary:
+			_freeze(child)
+	value.make_read_only()
+
+
+# Inventory previews and roster views still receive independent mutable copies.
 func _complete(data: Dictionary) -> bool:
 	var tags = data.get("section_tags")
 	if tags == null:
@@ -99,9 +109,14 @@ func _complete(data: Dictionary) -> bool:
 		if data.has(key):
 			if data[key] != null and not data[key] is Array:
 				return false
-			_tables[key] = data[key].duplicate(true) if data[key] != null else null
+			if key == "recipes" or data[key] == null:
+				_freeze(data[key])
+				_tables[key] = data[key]
+			else:
+				_tables[key] = data[key].duplicate(true)
 		elif i < _tags.size() and _tags[i] == tag and _tables.has(key):
-			data[key] = _tables[key].duplicate(true) if _tables[key] != null else null
+			var cached = _tables[key]
+			data[key] = cached if key == "recipes" or cached == null else cached.duplicate(true)
 		else:
 			return false
 	_tags = PackedStringArray(tags)
