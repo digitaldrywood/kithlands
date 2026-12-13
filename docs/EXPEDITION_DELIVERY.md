@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Kiln silkmoths
+
+[See the Last Bloom in Ashfall Orchard](proofs/expedition-silk-7moOeHik/README.md). After the Cinderling, cross the eastern bridge and pause at the bronze wheel. Use the default camera to see both moths climb as you approach and descend when you leave.
+
 ## December 13 · Practice the first drop
 
 [Start beside the Mill Bat](../README.md#practice-the-first-drop) with a separate party. Collect just the gold and check the remaining drop. The browser package passed both manual and automatic pickup across a restart.

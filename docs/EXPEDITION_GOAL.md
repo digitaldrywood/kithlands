@@ -330,7 +330,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Lighting
 - [ ] Architecture
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
-- [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md)
+- [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
 - [ ] Economy
 - [ ] Settlements

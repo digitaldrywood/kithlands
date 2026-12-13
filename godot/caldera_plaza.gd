@@ -50,6 +50,10 @@ func _build(region: Node3D, place: Vector2, rooms: Array, small: bool) -> void:
 	_wheel(scale)
 	if not small:
 		_coal_bed()
+		var moths := preload("res://ash_silk.gd").new()
+		moths.position = mid + BLOOM_OFFSET
+		region._scenery(moths)
+		region.silkmoths = moths
 	var paving := MeshInstance3D.new()
 	paving.name = "OrchardKiln"
 	paving.mesh = finish()

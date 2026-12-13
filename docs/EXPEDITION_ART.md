@@ -6,6 +6,10 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Animate paired wings
+
+[Study the wing stroke](proofs/expedition-silk-7moOeHik/README.md) in Metal and Compatibility. In `godot/ash_silk.gd`, the shape starts on the right side. When you reflect a vertex across the body, reflect its normal and reverse the triangle order too. Check the result under a single light before judging the warm kiln lighting. To change the flight path, adjust the radius and its derivative together so the nose follows the turn.
+
 ## Study a shell bed or broken basalt
 
 Run `uv run art/strandline.py` from the repository root to rebuild the shared fragment tile. The generator places small broken slabs and ribbed shells on a two-metre patch. It wraps the edges before finding slopes. Red and green store the normal's horizontal components. Blue records how much ambient light reaches the surface. Alpha records how much of each pixel is covered by a fragment. Keep alpha border repair off so the hollows in uncovered sand survive import.

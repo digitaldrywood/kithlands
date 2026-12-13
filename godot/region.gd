@@ -109,6 +109,8 @@ var materials: Dictionary = {}
 var batches: Dictionary = {}
 const BRIDGE_LIGHTS := preload("res://bridge_lights.gd")
 var bridge_lights: BRIDGE_LIGHTS
+const SILK := preload("res://ash_silk.gd")
+var silkmoths: SILK
 var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
@@ -483,6 +485,7 @@ func _stream_homeland(point: Vector3) -> void:
 		renewal = null
 		_season = -1
 		bridge_lights = null
+		silkmoths = null
 		_landscape_root.queue_free()
 		_landscape_root = null
 		_sky.motes.visible = true
@@ -527,6 +530,8 @@ func follow(point: Vector3) -> void:
 		if is_instance_valid(_workshop):
 			_workshop.follow(point)
 		_sky.motes.visible = not indoors()
+	if silkmoths:
+		silkmoths.follow(point, get_process_delta_time())
 	if bridge_lights:
 		bridge_lights.follow(point, indoors(), get_process_delta_time())
 
