@@ -5,6 +5,9 @@ var game
 var out := OS.get_environment("STUDIO_OUT")
 var saved := false
 var wave := false
+var evade := OS.get_environment("FIELD_EVADE") == "1"
+var escaped := false
+var healing_loss := 0
 var failed := false
 
 
@@ -34,12 +37,31 @@ func _frame(data: Dictionary) -> void:
 			push_error("First frame missed the arena")
 			failed = true
 		_shot("warning")
+	if evade and escaped and not data.party[0].get("wound", 0.):
+		evade = false
+		await _shot("recovered")
+		game.shutdown(int(failed or not saved))
+		return
 	for hit in data.get("events", []):
+		if evade and wave and not escaped and hit.kind == "rupture":
+			Input.action_release("ui_right")
+			escaped = true
+			var leader: Dictionary = data.party[0]
+			var gap: float = Vector2(leader.x - hit.x, leader.z - hit.z).length() - hit.radius
+			print("Aftershock clearance ", gap, " healing loss ", leader.get("heal_loss", 0))
+			if gap <= 0. or healing_loss <= 0 or leader.get("heal_loss", 0) != healing_loss:
+				failed = true
+			await _shot("evaded")
+			return
 		if not wave and hit.kind == "rupture":
 			wave = true
 			print("RELEASE ", hit)
 			await create_timer(.17).timeout
 			await _shot("release")
+			if evade:
+				healing_loss = data.party[0].get("heal_loss", 0)
+				Input.action_press("ui_right")
+				return
 			await create_timer(.65).timeout
 			await _shot("after")
 			game.shutdown(int(failed or not saved))

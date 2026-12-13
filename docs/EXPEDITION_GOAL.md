@@ -430,7 +430,7 @@ Include:
 - [x] Cast times
 - [x] Cooldowns
 - [x] Global cooldowns where appropriate
-- [x] Buffs and debuffs
+- [x] Buffs and debuffs · [Guardian wounds and recovery](proofs/expedition-wounds-xnB84o82/README.md)
 - [x] Status effects
 - [x] Damage over time
 - [x] Healing over time
@@ -467,7 +467,7 @@ Do not artificially inflate difficulty through health increases alone.
 
 - [x] Trace zero aftershocks · [Boss profile comparison](proofs/expedition-guardian-gdhV6vq2/README.md) identified both companions leaving the mark on every resolved primary across two Auto routes. Disabling Dodge blasts produced 86 aftershocks.
 - [x] [Companion basic attacks in a mixed fight](proofs/expedition-priority-SuZJvi36/README.md) · Use reachable enemies within the threat cap while respecting Focus and healing priority.
-- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. [27 trios and a browser drill](proofs/expedition-crest-z4BuikK6/README.md) show four knockdowns with basic attacks and none with regular or slower skill use. [Two seeds and seven responses](proofs/expedition-grove-x3h9Zmdy/README.md) show 2 wipes with basic attacks and no knockdowns using either timed counter in 18 Oren parties. A [third seed and portrait touch run](proofs/expedition-grove-x3h9Zmdy/README.md#a-third-seed) extend the comparison through pickup. [Stormbreak replay](proofs/expedition-evasion-tpuJTD4k/README.md) covers mobile interception and includes 252 Vesper and 108 veteran trials. Human reaction to the cue and sustained campaign difficulty across seeds remain open.
+- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. [27 trios and a browser drill](proofs/expedition-crest-z4BuikK6/README.md) show four knockdowns with basic attacks and none with regular or slower skill use. [Two seeds and seven responses](proofs/expedition-grove-x3h9Zmdy/README.md) show 2 wipes with basic attacks and no knockdowns using either timed counter in 18 Oren parties. A [third seed and portrait touch run](proofs/expedition-grove-x3h9Zmdy/README.md#a-third-seed) extend the comparison through pickup. [Stormbreak replay](proofs/expedition-evasion-tpuJTD4k/README.md) covers mobile interception and includes 252 Vesper and 108 veteran trials. The [paired Archivist saves](proofs/expedition-wounds-xnB84o82/README.md) compare an unguarded healing penalty with the earlier rule. Passive play now produces a knockdown or wipe on those two saves, while active counters win both. All 27 default trios won with regular counters on both seeds. Human reaction and Oren’s automatic healing priorities remain open.
 
 ## 10. GATHERING, CRAFTING AND ECONOMY
 
@@ -621,7 +621,7 @@ Target:
 
 - [ ] 60 FPS on the native Mac at an appropriate quality setting
 - [ ] 30–60 FPS in supported browsers
-- [ ] Playable performance on Android tablets
+- [ ] Playable performance on Android tablets · [API 36 emulator dodge and recovery](proofs/expedition-wounds-xnB84o82/android.webp) verified. Physical tablet performance remains open.
 - [ ] Reasonable initial downloads · [14.12 MB initial Brotli pack, 8.19 MB first field](proofs/expedition-entry-Bb9PcisH/README.md). Full cold mobile transfer still needs measurement.
 - [ ] Short startup and region transition times · [Vale woodland placement](EXPEDITION_ART.md#check-the-vale-woods) saves about 20 ms on the M1 Max. [Separate creator, field and reload checks](proofs/expedition-arrival-MqJ3fRVV/README.md) confirm less startup work. Multi-second startup and region loads remain open.
 - [ ] Stable memory consumption

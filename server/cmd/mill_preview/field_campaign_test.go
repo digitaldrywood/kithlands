@@ -21,9 +21,13 @@ type campaign struct {
 	f                                         *fieldSession
 	v                                         fieldFrame
 	actions, ticks, combat, encounters, downs int
-	aftershocks, echoHits                     int
 	low                                       int
 	walked                                    float64
+	aftershocks, echoHits                     int
+
+	guardianHits, guardianDamage, guardianPeak, guardianSmall int
+	skipCounters                                              bool
+	skippedCounters                                           int
 }
 
 func (c *campaign) tick(action string) {
@@ -55,7 +59,20 @@ func (c *campaign) tick(action string) {
 			continue
 		}
 		for _, previous := range c.v.Enemies {
-			if hit.Actor == previous.ID && previous.Cast == c.f.rules.Resonance.Name {
+			if hit.Actor != previous.ID || previous.Remaining <= 0 {
+				continue
+			}
+			// Count damage per victim on resolved late guardian warnings.
+			// This includes blocked blows and excludes clean dodges.
+			if c.f.resonant(&foeState{fieldEnemy: previous}, c.f.combatSpec(previous)) {
+				c.guardianHits++
+				c.guardianDamage += hit.Amount
+				c.guardianPeak = max(c.guardianPeak, hit.Amount)
+				if hit.Amount <= 2 {
+					c.guardianSmall++
+				}
+			}
+			if previous.Cast == c.f.rules.Resonance.Name {
 				c.echoHits++
 				break
 			}
@@ -163,8 +180,16 @@ func (c *campaign) fight() {
 		if s.Locked || s.Reason != "" || (c.onlySkill != "" && s.ID != c.onlySkill) {
 			continue
 		}
-		if (slot == 4 || slot == 1) && !heavy {
-			continue
+		if slot == 4 || slot == 1 {
+			if !heavy {
+				continue
+			}
+			// Keep spending mana on damage and emergency heals. Only
+			// withhold the player's counters once the company is complete.
+			if c.skipCounters && v.Combat && len(v.Party) == 3 {
+				c.skippedCounters++
+				continue
+			}
 		}
 		if c.slowDecision() && slot == 4 && c.actions%2 == 1 {
 			c.skippedInterrupts++

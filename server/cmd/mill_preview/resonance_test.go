@@ -168,3 +168,100 @@ func TestBossProfileAftershock(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardianWound(t *testing.T) {
+	for _, mode := range []string{"hit", "spread", "guard", "interrupt", "early", "reload", "rest", "expire"} {
+		t.Run(mode, func(t *testing.T) {
+			f, i := veteranGuardian(t)
+			e := &f.Foes[i]
+			if mode == "early" {
+				e.Level = f.rules.Resonance.Level - 1
+			}
+			e.Hits, e.Timer = 1, 0
+			f.advanceFoe(i, .01)
+			if !liveBlast(e) {
+				t.Fatal("expected guardian warning")
+			}
+			duration := e.Remaining
+			switch mode {
+			case "spread":
+				f.Members[1] = e.add(point{e.Radius + 1, 0})
+			case "guard", "interrupt":
+				f.resolveCast(mode, e)
+			}
+			f.advanceFoe(i, duration)
+			if mode == "reload" {
+				file := filepath.Join(t.TempDir(), "wounded.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				var err error
+				f, err = testGame(t).newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			frame := f.frame(false)
+			for j, m := range frame.Party {
+				wounded := mode != "guard" && mode != "interrupt" && mode != "early" && !(mode == "spread" && j == 1)
+				if wounded {
+					if m.Wound != 4 || m.HealLoss != 30 {
+						t.Fatalf("member %d wound %.2f loss %d", j, m.Wound, m.HealLoss)
+					}
+				} else if m.Wound != 0 || m.HealLoss != 0 {
+					t.Fatalf("unexpected wound on %d", j)
+				}
+			}
+			switch mode {
+			case "rest":
+				f.recall()
+			case "expire":
+				f.Foes = nil
+				for range 41 {
+					f.fight(.1)
+				}
+			}
+			for j, m := range f.frame(false).Party {
+				if (mode == "rest" || mode == "expire") && m.Wound != 0 {
+					t.Fatal("wound persisted", m.Wound)
+				}
+				f.Progress.HP[j] = m.MaxHP - 20
+				want := 10
+				if m.Wound > 0 {
+					want = 7
+				}
+				if got := -f.aid(&f.Progress, healer, j, 10).Amount; got != want {
+					t.Fatalf("heal %d expected %d", got, want)
+				}
+				if got := -f.aid(&f.Progress, healer, j, 1).Amount; got != 1 {
+					t.Fatal("lost small heal")
+				}
+				if got := -f.aid(&f.Progress, healer, j, 100).Amount; got != 19-want {
+					t.Fatal("healing capped too early", got)
+				}
+			}
+		})
+	}
+}
+
+func TestGuardianNoticeLifetime(t *testing.T) {
+	f, i := veteranGuardian(t)
+	e := &f.Foes[i]
+	e.Hits, e.Timer = 1, 0
+	f.advanceFoe(i, .01)
+	if f.frame(false).Message != f.rules.Resonance.Warning {
+		t.Fatal("missing warning", f.frame(false).Message)
+	}
+	f.advanceFoe(i, e.Remaining)
+	if f.frame(false).Message != f.rules.Resonance.Alert {
+		t.Fatal("missing aftershock alert")
+	}
+	e.endWindup()
+	if f.frame(false).Message != "" {
+		t.Fatal("stale aftershock alert")
+	}
+	f.Progress.Message = "Loot"
+	if f.frame(false).Message != "Loot" {
+		t.Fatal("lost unrelated notice")
+	}
+}

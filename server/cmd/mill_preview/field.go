@@ -560,6 +560,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+		if remaining := f.Cooldowns["wound:"+f.Lineup[i]]; remaining > 0 {
+			frame.Party[i].Wound = remaining
+			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent
+		}
 	}
 	for _, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
@@ -581,6 +585,19 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing
+	}
+	// A cast can expire, be interrupted or die with its caster. Don't
+	// keep asking the player to leave a circle that has disappeared.
+	if frame.Message == f.rules.Resonance.Alert || frame.Message == f.rules.Resonance.Warning {
+		echo := frame.Message == f.rules.Resonance.Alert
+		frame.Message = ""
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if liveBlast(e) && e.Aftershock == echo && (echo || f.resonant(e, f.combatSpec(e.fieldEnemy))) {
+				frame.Message = s.Message
+				break
+			}
+		}
 	}
 	frame.RestedBonus = f.restedBonus
 	if !frame.Combat {

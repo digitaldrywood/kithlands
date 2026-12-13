@@ -3,6 +3,8 @@ package main
 import "errors"
 
 type resonanceRules struct {
+	WoundSeconds             float64
+	WoundPercent             int
 	Level, Power             int
 	Interval, Radius, Windup float64
 	Name, Warning, Alert     string
@@ -10,6 +12,9 @@ type resonanceRules struct {
 
 func (f *fieldSession) checkResonance() error {
 	r := f.rules.Resonance
+	if r.WoundSeconds <= 0 || r.WoundSeconds > 8 || r.WoundPercent < 1 || r.WoundPercent >= 100 {
+		return errors.New("invalid guardian wound")
+	}
 	if r.Level <= f.rules.SignatureLevel || r.Level > len(f.rules.Levels) || r.Power <= 0 || r.Interval <= 0 || r.Radius <= 0 || r.Windup <= 0 || r.Name == "" || r.Warning == "" || r.Alert == "" {
 		return errors.New("invalid guardian resonance")
 	}

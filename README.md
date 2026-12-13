@@ -57,6 +57,13 @@ the party. You can also tap the highlighted skill. See [both responses
 and how we tested them](docs/proofs/expedition-grove-x3h9Zmdy/README.md).
 Press **F3** to take over healing, then **F1** to lead again.
 **Boss drill.command** opens a second fight against the Iron Steward.
+
+**Aftershock drill.command** starts with the Nameless Pilot already casting.
+Read the instructions and press **Enter the fight** when you're ready.
+Try **5** to interrupt, or **2** to protect everyone. If at least two heroes
+get caught, move out of the second circle. A red health bar with **Heal -30%**
+means the hero is wounded. [Compare all three responses](docs/proofs/expedition-wounds-xnB84o82/README.md).
+
 Each drill uses a temporary copy. Stop its Terminal with Control+C and
 relaunch it to start over.
 

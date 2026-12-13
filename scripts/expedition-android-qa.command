@@ -65,7 +65,12 @@ out="$(mktemp -d "$root/client/tmp/expedition-android-XXXXXXXX")"
 echo "QA output $out"
 if [[ "$mode" == play ]]; then
   (cd server && go build -o "$out/field" ./cmd/mill_preview)
-  if [[ "${QA_PARTY:-0}" == 1 ]]; then
+  if [[ "${QA_AFTERSHOCK:-0}" == 1 ]]; then
+    [[ "${QA_PARTY:-0}" != 1 ]] || { echo 'Select only one QA party.' >&2; exit 1; }
+    (cd server && FIELD_RECKONING_SAVE="$out/qa.json" go test -count=1 ./cmd/mill_preview -run '^TestReckoningDrillSave$')
+    [[ -s "$out/qa.json" ]] || { echo 'Missing guardian fight.' >&2; exit 1; }
+    echo 'Starting at the first guardian warning.'
+  elif [[ "${QA_PARTY:-0}" == 1 ]]; then
     # The fixture publishes only to a fresh path and validates it by reloading.
     (cd server && KITHLANDS_PARTY_FIXTURE="$out/qa.json" go test -count=1 ./cmd/mill_preview -run '^TestPartyFixture$')
     [[ -s "$out/qa.json" ]] || { echo 'Party fixture was not created.' >&2; exit 1; }

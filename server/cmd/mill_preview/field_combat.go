@@ -392,6 +392,33 @@ func (e *foeState) disengage() {
 	e.Timer = 0
 }
 
+// A contract guardian can use the same creature as an ordinary patrol.
+// Resolve its current phases for both the combat clock and warnings.
+func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
+	spec := f.rules.Foes[e.Kind]
+	if f.Hunting[e.ID] > 0 {
+		t := f.economy.Hunts.bySite[e.ID]
+		spec.Phases = t.Phases
+		spec.Power += t.Power
+	}
+	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
+		if f.Rescue.Reckoning {
+			spec.Power += f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Power
+		}
+		if f.frontierStage().Elite {
+			spec.Phases = f.rules.Foes["boss"].Phases
+		}
+	}
+	if f.Contract.owns(e.ID) {
+		spec.Aggro = e.Aggro
+		if f.contractStage().Elite != "" {
+			spec.Phases = f.contract(f.Contract.ID).Guardian.Phases
+			spec.Power += 2
+		}
+	}
+	return spec
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
@@ -401,35 +428,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	p := f.currentPatrol(i)
-	spec := f.rules.Foes[e.Kind]
-	if f.Hunting[e.ID] > 0 {
-		t := f.economy.Hunts.bySite[e.ID]
-		spec.Phases = t.Phases
-		spec.Power += t.Power
+	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") && e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
+		e.Status = "Warded"
+		e.Chasing = false
+		return
 	}
-	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") {
-		if e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
-			e.Status = "Warded"
-			e.Chasing = false
-			return
-		}
-		if f.Rescue.Reckoning {
-			spec.Power += f.rescue.Return.Tiers[f.tideIndex(f.Rescue)].Power
-		}
-		if f.frontierStage().Elite {
-			spec.Phases = f.rules.Foes["boss"].Phases
-		}
+	if e.HP == 0 && f.Contract.owns(e.ID) {
+		return
 	}
-	if f.Contract.owns(e.ID) {
-		if e.HP == 0 {
-			return
-		}
-		spec.Aggro = e.Aggro
-		if f.contractStage().Elite != "" {
-			spec.Phases = f.contract(f.Contract.ID).Guardian.Phases
-			spec.Power += 2
-		}
-	}
+	spec := f.combatSpec(e.fieldEnemy)
 	if e.HP == 0 {
 		e.Respawn = max(0, e.Respawn-dt)
 		if e.Respawn <= 0 {
@@ -577,6 +584,9 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 				dodged &^= 1 << j
 				if f.guarded(j) {
 					blocked |= 1 << j
+				} else if resonant && !echo {
+					// A new primary refreshes the wound, never stacks it.
+					f.Cooldowns["wound:"+f.Lineup[j]] = f.rules.Resonance.WoundSeconds
 				}
 				hp := f.Progress.HP[j]
 				if f.hurt(e, j, spec.Power+e.Level+phase.Power, true) {
@@ -670,6 +680,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	amount = min(f.mitigate(victim, amount, heavy), f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if f.Progress.HP[victim] == 0 {
+		delete(f.Cooldowns, "wound:"+f.Lineup[victim])
 		delete(f.Cooldowns, f.rhythmKey(victim))
 		f.Support[victim] = supportCast{}
 		if f.manualCaster() == victim {

@@ -49,8 +49,10 @@ build:
 demo:
 	cd server && go run ./cmd/demo
 
+# Campaign and checkpoint replays share one Go package. Under load they
+# can exceed Go's default ten-minute per-package limit.
 test:
-	cd server && go test ./...
+	cd server && go test -timeout=25m ./...
 
 # End-to-end tests: set up an isolated DB, run tests against it, then drop it.
 # Currently runs go tests with the `integration` build tag; add e2e suites

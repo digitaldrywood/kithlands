@@ -1,0 +1,49 @@
+ARCHIVIST seed=2048 style=previous won=true low=38 downs=0 wipes=0 hits=9 damage=326 seconds=45.0
+FIRST DOWN hero=alden encounter=0 elapsed=3947.4s location={483.45751218901603 117.87058151202412} objective="Defeat the Undertow Archivist" target="cf_boss"
+WIPE encounter=0 elapsed=3976.8s location={478.1764367094859 119.19673873733367} objective="Defeat the Undertow Archivist" target="cf_boss"
+ARCHIVIST seed=2048 style=basic won=false low=0 downs=3 wipes=1 hits=14 damage=493 seconds=63.9
+ARCHIVIST seed=2048 style=open won=true low=28 downs=0 wipes=0 hits=6 damage=194 seconds=26.1
+ARCHIVIST seed=2048 style=regular won=true low=69 downs=0 wipes=0 hits=2 damage=18 seconds=21.6
+PRESSURE seed=2048 mode=profiles-archivist encounters=191 downs=0 wipes=0 low=8 slow_turns=0 skipped_interrupts=0
+PASS
+Confluence (+363.6s) 3584.7s / 685.7s combat, 184 encounters, 1133 actions, 10792m walked, level 13 (3557 XP), minimum HP 38%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=2048 ticks=65493 wall=1m17.285s ticks/s=847.4 save_count=20 largest_save=191736 bytes save_total=96ms reload_total=2.251s combat=28.1%
+PRESSURE seed=2048 mode=profiles encounters=320 downs=0 wipes=0 low=38 slow_turns=0 skipped_interrupts=0
+PASS
+Confluence (+372.6s) 3640.5s / 719.4s combat, 179 encounters, 1100 actions, 10916m walked, level 13 (3483 XP), minimum HP 18%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=7331 ticks=67653 wall=1m44.409s ticks/s=648.0 save_count=20 largest_save=190096 bytes save_total=54ms reload_total=2.772s combat=30.0%
+PRESSURE seed=7331 mode=profiles-open encounters=315 downs=0 wipes=0 low=18 slow_turns=0 skipped_interrupts=0
+PASS
+Confluence (+376.8s) 3691.5s / 734.9s combat, 186 encounters, 1081 actions, 10838m walked, level 13 (3559 XP), minimum HP 45%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=7331 ticks=67956 wall=1m44.792s ticks/s=648.5 save_count=20 largest_save=192104 bytes save_total=57ms reload_total=3.29s combat=29.4%
+PRESSURE seed=7331 mode=profiles-relaxed encounters=322 downs=0 wipes=0 low=45 slow_turns=1327 skipped_interrupts=101
+PASS
+Confluence (+367.2s) 3654.0s / 708.7s combat, 191 encounters, 1158 actions, 10980m walked, level 13 (3623 XP), minimum HP 57%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=7331 ticks=66177 wall=1m17.874s ticks/s=849.8 save_count=20 largest_save=193025 bytes save_total=98ms reload_total=2.279s combat=28.2%
+PRESSURE seed=7331 mode=profiles encounters=327 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+PASS
+ARCHIVIST seed=9107 style=previous won=true low=21 downs=0 wipes=0 hits=9 damage=328 seconds=42.3
+FIRST DOWN hero=alden encounter=0 elapsed=3975.2s location={483.45751111418474 117.87058313848799} objective="Defeat the Undertow Archivist" target="cf_boss"
+ARCHIVIST seed=9107 style=basic won=true low=0 downs=1 wipes=0 hits=9 damage=326 seconds=43.2
+ARCHIVIST seed=9107 style=open won=true low=39 downs=0 wipes=0 hits=5 damage=156 seconds=25.2
+ARCHIVIST seed=9107 style=regular won=true low=49 downs=0 wipes=0 hits=2 damage=47 seconds=19.8
+PRESSURE seed=9107 mode=profiles-archivist encounters=195 downs=0 wipes=0 low=7 slow_turns=0 skipped_interrupts=0
+PASS
+FIRST DOWN hero=alden encounter=195 elapsed=3975.2s location={483.45751111418474 117.87058313848799} objective="Defeat the Undertow Archivist" target="cf_boss"
+Confluence (+406.8s) 3987.0s / 1067.0s combat, 195 encounters, 674 actions, 10942m walked, level 13 (3701 XP), minimum HP 0%, 1 downs, 1392 gold, 0 aftershocks (0 hits)
+Recovered company (+0.9s) 3987.9s / 1067.0s combat, 195 encounters, 675 actions, 10942m walked, level 13 (3701 XP), minimum HP 0%, 1 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=9107 ticks=72837 wall=1m31.307s ticks/s=797.7 save_count=21 largest_save=195416 bytes save_total=57ms reload_total=2.538s combat=35.1%
+PRESSURE seed=9107 mode=profiles-only encounters=335 downs=1 wipes=0 low=0 slow_turns=0 skipped_interrupts=0
+PASS
+Confluence (+372.6s) 3627.0s / 718.9s combat, 185 encounters, 1094 actions, 10857m walked, level 13 (3558 XP), minimum HP 7%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=9107 ticks=67329 wall=1m43.439s ticks/s=650.9 save_count=20 largest_save=192039 bytes save_total=59ms reload_total=3.653s combat=29.9%
+PRESSURE seed=9107 mode=profiles-open encounters=321 downs=0 wipes=0 low=7 slow_turns=0 skipped_interrupts=0
+PASS
+Confluence (+373.5s) 3645.9s / 724.6s combat, 184 encounters, 1070 actions, 10678m walked, level 13 (3541 XP), minimum HP 40%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=9107 ticks=67350 wall=1m44.44s ticks/s=644.9 save_count=20 largest_save=191278 bytes save_total=52ms reload_total=2.972s combat=29.4%
+PRESSURE seed=9107 mode=profiles-relaxed encounters=319 downs=0 wipes=0 low=40 slow_turns=1310 skipped_interrupts=108
+PASS
+Confluence (+363.6s) 3546.9s / 683.1s combat, 181 encounters, 1122 actions, 10629m walked, level 13 (3514 XP), minimum HP 60%, 0 downs, 1392 gold, 0 aftershocks (0 hits)
+TOTAL seed=9107 ticks=65160 wall=1m16.933s ticks/s=847.0 save_count=20 largest_save=190883 bytes save_total=168ms reload_total=2.297s combat=28.3%
+PRESSURE seed=9107 mode=profiles encounters=317 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+PASS

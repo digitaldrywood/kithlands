@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Aftershock drill
+
+[Compare Daze, Bulwark and a dodge](proofs/expedition-wounds-xnB84o82/README.md). In the Mac browser package, open **Aftershock drill.command** and press **Enter the fight** when ready. This starts a temporary party at the Nameless Pilot. If you take an unguarded blast, check the healing penalty in your party frame. Try **5** to stop the cast entirely.
+
 ## December 13 · The first drop
 
 [Follow one drop through a restart](proofs/expedition-entry-Bb9PcisH/README.md). Tap the gold sparks or press **Y** to inspect the contents. Use **B → Satchel → Auto-loot** for automatic pickup. Eleven enemy models now download with the field, reducing the initial browser asset pack by 14.3%.

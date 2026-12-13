@@ -13,7 +13,14 @@ func (c *campaign) rescue() {
 	if !c.v.Frontier.Active {
 		c.fail("Confluence start")
 	}
+	c.rescueRoute(false)
+}
+
+func (c *campaign) rescueRoute(stopAtBoss bool) {
 	for range 750 {
+		if stopAtBoss && c.v.Combat && c.f.Target == "cf_boss" && c.f.frontierWard() == "" {
+			return
+		}
 		switch {
 		case !c.v.Frontier.Active:
 			if !c.v.Frontier.Done || len(c.v.Frontier.Rescued) != 3 || len(c.v.Frontier.Repaired) != 3 {
@@ -118,8 +125,9 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full rescue replay")
 	}
-	t.Run("proactive", func(t *testing.T) { resumeStations(t, true) })
-	t.Run("recover", func(t *testing.T) { resumeStations(t, false) })
+	t.Run("proactive", func(t *testing.T) { resumeStations(t, true, false) })
+	t.Run("manual", func(t *testing.T) { resumeStations(t, false, false) })
+	t.Run("recover", func(t *testing.T) { resumeStations(t, false, true) })
 }
 
 func (c *campaign) enableCompanionAuto() {
@@ -131,7 +139,7 @@ func (c *campaign) enableCompanionAuto() {
 	}
 }
 
-func resumeStations(t *testing.T, proactive bool) {
+func resumeStations(t *testing.T, proactive, recovery bool) {
 	f := fresh(t)
 	f.unlock("rook")
 	f.unlock("mira")
@@ -152,11 +160,10 @@ func resumeStations(t *testing.T, proactive bool) {
 	retried := false
 	for range 800 {
 		if !c.v.Frontier.Active {
-			if c.v.Frontier.Done || proactive || retried || c.wipes != 1 {
+			if c.v.Frontier.Done || !recovery || retried || c.wipes != 1 {
 				break
 			}
-			// Keep the original unassisted route. If it wipes, recover once
-			// through camp orders instead of reloading a pre-defeat save.
+			// Save after defeat and recover once through real camp orders.
 			cp := c.f.frontierCheckpoint()
 			step := c.f.frontierStage()
 			if step.Patrol != "cf_boss" || !saved[cp] || c.f.count("reefglass") != 0 {
@@ -181,6 +188,9 @@ func resumeStations(t *testing.T, proactive bool) {
 			continue
 		}
 		if c.v.Combat {
+			// Keep the manual rotation as its own route. Only the recovery
+			// run withholds player specials at the first Archivist attempt.
+			c.companionsOnly = recovery && !retried && c.f.Target == "cf_boss"
 			c.fight()
 			continue
 		}
@@ -216,7 +226,7 @@ func resumeStations(t *testing.T, proactive bool) {
 		}
 		c.turn(c.v.Frontier.Action)
 	}
-	if !proactive && !retried {
+	if recovery != retried || (!recovery && c.wipes != 0) {
 		c.fail("expected a checkpoint recovery against the Archivist")
 	}
 	if !c.v.Frontier.Done || len(saved) != 5 || c.f.count("reefglass") != 1 {

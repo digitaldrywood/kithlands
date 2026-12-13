@@ -120,6 +120,12 @@ static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> 
 		for axis in [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]:
 			hud.sheet.draw_line(eye + axis * 6, eye + axis * 11, Color.WHITE, 2)
 	if hud.danger == 2 or not m.get("impact"):
+		# Incoming strikes take precedence. Keep the health tint while the
+		# dodge countdown temporarily occupies this corner.
+		if m.get("wound", 0.0) > 0.0:
+			var left := maxi(1, ceili(float(m.wound) - hud.age))
+			hud._text(rect, "Heal -%d%%  %ds" % [m.heal_loss, left], 13, Color("ffad99"), HORIZONTAL_ALIGNMENT_RIGHT)
+			return
 		var status: String = m.status if m.status else m.role
 		hud._text(rect, status, 14, accent, HORIZONTAL_ALIGNMENT_RIGHT)
 		return

@@ -797,7 +797,8 @@ func _member(i: int) -> void:
 		var bar := Rect2(x + 65, y + 26 + resource * 17, bar_width, 15)
 		var amount: int = m.hp if life else m.mana
 		var limit: int = m.max_hp if life else m.max_mana
-		_bar(bar, amount, limit, Color("218554") if life else Color("2467ae"))
+		var health := Color("aa4637") if m.get("wound", 0.0) > 0.0 else Color("218554")
+		_bar(bar, amount, limit, health if life else Color("2467ae"))
 		_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
 
 

@@ -25,7 +25,7 @@ func TestPilgrimage(t *testing.T) {
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
 		if hasMode && !slices.Contains([]string{
-			"profiles", "profiles-hold", "profiles-relaxed", "profiles-only", "vesper-retry",
+			"profiles", "profiles-open", "profiles-archivist", "profiles-trios", "profiles-hold", "profiles-relaxed", "profiles-only", "vesper-retry",
 			"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry",
 			"techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works",
 			"network", "toolsmith", "careers", "projects", "grand", "grand-alt",
@@ -121,11 +121,13 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
 		path:        path,
 	}
+	p.skipCounters = mode == "profiles-open"
 	p.holdBoss = mode == "profiles-hold"
 	p.relaxedParty = mode == "profiles-relaxed"
-	p.companionsOnly = mode == "profiles-only" || p.vesperRetry
+	p.companionsOnly = mode == "profiles-only" || mode == "profiles-archivist" || p.vesperRetry
 	if p.profiles {
 		defer func() {
+			t.Logf("IMPACTS seed=%d mode=%s guardian_targets=%d damage=%d peak=%d two_or_less=%d tank_damage=%d tank_healed=%d skipped_counters=%d", seed, mode, p.guardianHits, p.guardianDamage, p.guardianPeak, p.guardianSmall, p.tankHits, p.tankHeals, p.skippedCounters)
 			t.Logf("PRESSURE seed=%d mode=%s encounters=%d downs=%d wipes=%d low=%d slow_turns=%d skipped_interrupts=%d", seed, mode, p.encounters, p.downs, p.wipes, p.low, p.slowTurns, p.skippedInterrupts)
 		}()
 	}
@@ -175,6 +177,14 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	}
 	p.farRoads()
 	p.contracts(1)
+	if mode == "profiles-trios" {
+		p.archivistTrios()
+		return
+	}
+	if mode == "profiles-archivist" {
+		p.archivistReplay()
+		return
+	}
 	p.rescue()
 	p.checkpoint("Confluence")
 	// The next leg can require every hero to lead. Recover any casualties
@@ -998,4 +1008,74 @@ func TestPilgrimageProfilePacing(t *testing.T) {
 	if c.slowDecision() {
 		t.Fatal("smaller party combat slowed")
 	}
+}
+
+// Take the same party through the wardens before testing four responses.
+// Change one input at a time after loading the fight from disk.
+func (p *pilgrimage) archivistReplay() {
+	p.visit("camp")
+	p.turn("frontier:go")
+	p.rescueRoute(true)
+	if p.f.Target != "cf_boss" || !p.v.Combat {
+		p.fail("did not reach the Archivist")
+	}
+	p.checkpoint("Archivist")
+	downs := map[string]int{}
+	for _, style := range []string{"previous", "basic", "open", "regular"} {
+		g := testGame(p.t)
+		g.chooseFounder = true
+		f, err := g.newField(fieldShared, p.path)
+		if err != nil {
+			p.t.Fatal(err)
+		}
+		if f.Progress.HP != p.f.Progress.HP || f.Members != p.f.Members || f.Elapsed != p.f.Elapsed || f.Mana != p.f.Mana || !maps.Equal(f.Cooldowns, p.f.Cooldowns) {
+			p.t.Fatal("unmatched Archivist replay")
+		}
+		if style == "previous" {
+			f.rules.Resonance.WoundPercent = 0
+		}
+		c := campaign{t: p.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100, companionsOnly: style == "previous" || style == "basic", skipCounters: style == "open"}
+		for range 400 {
+			if c.wipes > 0 || f.foe("cf_boss") == nil {
+				break
+			}
+			c.fight()
+		}
+		downs[style] = c.downs
+		won := c.wipes == 0 && f.Rescue.Secured["cf_boss"]
+		p.t.Logf("ARCHIVIST seed=%d team=%s style=%s won=%t low=%d downs=%d wipes=%d hits=%d damage=%d seconds=%.1f", f.Seed, strings.Join(f.Lineup[:], "-"), style, won, c.low, c.downs, c.wipes, c.guardianHits, c.guardianDamage, f.Elapsed-p.f.Elapsed)
+		if !won && (c.wipes == 0 || style == "regular") {
+			c.fail("incomplete Archivist replay")
+		}
+	}
+	if p.companionsOnly && (p.f.Seed == 9107 || p.f.Seed == 2048) {
+		if downs["basic"] <= downs["previous"] || downs["regular"] != 0 {
+			p.t.Fatalf("lost counterplay on seed %d: %v", p.f.Seed, downs)
+		}
+	}
+}
+
+// All teams start from the same earned camp save after the first contracts.
+// Travel with the normal rotation, then branch only once the wardens fall.
+func (p *pilgrimage) archivistTrios() {
+	eachDefaultTrio(p.t, func(t *testing.T, team [3]string) {
+		g := testGame(t)
+		g.chooseFounder = true
+		f, err := g.newField(fieldShared, p.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		trial := pilgrimage{
+			campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
+			profiles: true, path: filepath.Join(t.TempDir(), "fight.json"),
+		}
+		for _, id := range team {
+			trial.turn("swap:" + id)
+		}
+		if f.Lineup != team {
+			trial.fail("wrong trio at camp")
+		}
+		trial.orders()
+		trial.archivistReplay()
+	})
 }

@@ -1,10 +1,11 @@
 #!/bin/bash
-# The packaging step installs this as Play, Practice and both boss drills.
+# The packaging step installs this as Play, Practice and the boss drills.
 set -euo pipefail
 cd "$(dirname "$0")"
 case "$(basename "$0")" in
   Play.command) port=19710; company=expedition-browser ;;
   Practice.command) port=19711; company=expedition-practice ;;
+  "Aftershock drill.command") port=19715; company=aftershock ;;
   "Vesper drill.command") port=19714; company=vesper ;;
   "Boss drill.command") port=19713; company=battle ;;
   *) echo "Package a web build with scripts/expedition_browser.sh first." >&2; exit 2 ;;
@@ -17,12 +18,13 @@ same_release() {
 show_game() {
   local entry="$url"
   if [[ "$company" == battle ]]; then entry+="#drill"; fi
+  if [[ "$company" == aftershock ]]; then entry+="#aftershock"; fi
   if [[ "$company" == vesper ]]; then entry+="#vesper"; fi
   echo "Kithlands is ready at $entry"
   if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$entry"; fi
 }
 if same_release; then show_game; exit 0; fi
-if [[ "$company" == battle || "$company" == vesper ]]; then
+if [[ "$company" == battle || "$company" == vesper || "$company" == aftershock ]]; then
   dir=$(mktemp -d "${TMPDIR:-/tmp}/kithlands-drill-XXXXXXXX")
   cp "$company.json" "$dir/$company.json"
   echo "Boss drill uses a temporary party. Stop this terminal with Control-C and relaunch to retry."

@@ -137,6 +137,8 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Wound     float64  `json:"wound,omitempty"`
+	HealLoss  int      `json:"heal_loss,omitempty"`
 	Primaries []string `json:"primaries"`
 	restedView
 	Reinforcement string     `json:"reinforcement,omitempty"`

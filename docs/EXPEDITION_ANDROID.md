@@ -2,6 +2,14 @@
 
 The emulator runs the Godot ARM64 client. Go runs on the Mac, stores the party and evaluates every command. The debug APK relies on that host. It cannot play offline on its own.
 
+## December 13 · Aftershock on Android
+
+With the SDK settings below, run `QA_AFTERSHOCK=1 scripts/expedition-android-qa.command play` to start directly at the Nameless Pilot. Use this option separately from `QA_PARTY`. The launcher creates an isolated emulator and a fresh Go save. For an unattended render add `QA_HEADLESS=1`.
+
+[Native Android frames](proofs/expedition-wounds-xnB84o82/android.webp) show the warning after the first blast, a joystick dodge and normal healing returning. The initial unattended run ended in defeat and the company reappeared at camp. For the second run we cold-started the app in the same emulator against a new server with a fresh copy of the packaged Aftershock save. At the first change from green to red on Alden's HP bar, we sent a 1,560 ms swipe from (106,675) to (210,675) in the 1280 × 800 guest. The party cleared the second circle. This used Godot 4.7.2 Compatibility, API 36 ARM64 and Guest ANGLE on Apple silicon. No script errors appeared in the captured log.
+
+The local debug export `client/tmp/expedition-android-a6Ow3xJt/field.apk` was 89,381,599 bytes, SHA-256 `9edd71b2cada7dc745a16bba3d2e09e1e43cd9ef53674c88051b682038a3e108`. This is an emulator check. Physical tablet performance and touch comfort remain open.
+
 ## Install the December 12 targeting build over USB
 
 This ARM64 debug package needs a paired Mac for game logic and saves.

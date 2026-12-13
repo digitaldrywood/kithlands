@@ -218,6 +218,7 @@ try {
         };
       }
       entry.position = [f.party[0].x, f.party[0].z];
+      entry.wounds = f.party.map((m) => [m.wound ?? 0, m.heal_loss ?? 0]);
       entry.waves = (f.events ?? []).filter((e) => e.kind === "rupture");
     }
     if (detour) {
@@ -294,15 +295,17 @@ try {
     );
   }
   const brief = court || process.argv.includes("--brief");
-  await page.goto(
-    "http://127.0.0.1:" +
-      bound +
-      "/" +
-      (court ? "#vesper" : brief ? "#drill" : ""),
-  );
+  let fragment = "";
+  if (brief)
+    fragment = court ? "#vesper" : reckoning ? "#aftershock" : "#drill";
+  await page.goto("http://127.0.0.1:" + bound + "/" + fragment);
   if (brief) {
     const enter = page.getByRole("button", { name: "Enter the fight" });
     await enter.waitFor();
+    if (reckoning) {
+      assert.equal(await page.locator("h1").textContent(), "Aftershock");
+      assert.match(await page.locator("#briefing").innerText(), /Daze/);
+    }
     if (court)
       assert.match(await page.locator("#briefing").innerText(), /Bulwark/);
     await page.evaluate(() => document.fonts.ready);
@@ -323,15 +326,53 @@ try {
     });
   if (!court && !detour && !reckoning)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (reckoning) {
+  const useSkill = async (key) => {
+    if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
+    else await page.keyboard.press(key);
+  };
+  const defend = process.argv.includes("--guard");
+  const interrupt = process.argv.includes("--interrupt");
+  if (reckoning && (defend || interrupt)) {
+    assert(defend !== interrupt && !process.argv.includes("--evade"));
+    assert(!portrait || tall, "Use --tall for touch counters");
+    const { warning } = await waitFor((f) => f.warning);
+    await useSkill(defend ? "2" : "5");
+    const resolved = await waitFor(
+      (f) => f.waves.length || f.hits.some(([, kind]) => kind === "interrupt"),
+    );
+    assert(resolved.wounds.every(([duration]) => !duration));
+    if (defend) {
+      assert.equal(resolved.waves[0]?.actor, warning.actor);
+      assert(
+        resolved.hp.every(
+          (hp, i) => hp < trace[0].hp[i] && hp >= trace[0].hp[i] * 0.8,
+        ),
+      );
+      assert(resolved.warning, "Guard still allows an aftershock");
+    } else {
+      assert(!resolved.warning && !resolved.waves.length);
+      assert.deepEqual(resolved.hp, trace[0].hp);
+    }
+    await page.waitForTimeout(180);
+    await shot(defend ? "guarded" : "interrupted");
+    assert.deepEqual(errors, []);
+    console.log("PASS", defend ? "Bulwark" : "Daze", resolved.hp);
+  } else if (reckoning) {
     // The disposable save starts in an active cast. Observe the real warning
     // and release over the live transport without advancing combat from JS.
     const { warning } = await waitFor((f) => f.warning);
     assert(warning.radius > 0);
     await shot("warning");
-    const { waves, warning: echo } = await waitFor((f) =>
-      f.waves.some((e) => e.actor === warning.actor),
+    const {
+      waves,
+      warning: echo,
+      wounds,
+    } = await waitFor((f) => f.waves.some((e) => e.actor === warning.actor));
+    const { resonance } = JSON.parse(
+      readFileSync(join(root, "shared/field_combat.json"), "utf8"),
     );
+    assert(wounds[0][0] > 0 && wounds[0][0] <= resonance.woundSeconds);
+    assert.equal(wounds[0][1], resonance.woundPercent);
     const matching = waves.filter((e) => e.actor === warning.actor);
     assert.equal(matching.length, 1);
     assert.equal(matching[0].label, guardian.release);
@@ -377,6 +418,7 @@ try {
             ([actor, , target]) => actor === echo.actor && target === "0",
           ),
         );
+        assert(frame.wounds[0][0] > 0 && frame.wounds[0][0] < wounds[0][0]);
         await shot("evaded");
         console.log("Leader clearance", gap.toFixed(2));
       }
@@ -444,10 +486,6 @@ try {
     const opening = await waitFor((f) => f.foes[0]?.[1] > 0);
     assert.equal(opening.striker, "kest");
     assert.equal(opening.active, "normal");
-    const useSkill = async (key) => {
-      if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
-      else await page.keyboard.press(key);
-    };
     // The first snapshot precedes on-demand scene loading. Input resumes
     // when the renderer starts requesting subsequent field frames.
     const readyBy = Date.now() + 60000;

@@ -1,7 +1,8 @@
 {
   "resonance":{
+    "woundSeconds":4,"woundPercent":30,
     "level":8,"interval":1.35,"radius":2.8,"windup":1.9,"power":18,
-    "name":"Aftershock","warning":"Spread apart • Hitting two heroes causes an aftershock",
+    "name":"Aftershock","warning":"Guard or dodge • Two heroes hit cause an aftershock",
     "alert":"Aftershock • Leave the second circle or interrupt"
   },
   "tempest":{

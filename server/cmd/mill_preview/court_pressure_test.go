@@ -23,6 +23,12 @@ func TestCourtPressure(t *testing.T) {
 		}
 		seed = n
 	}
+	eachDefaultTrio(t, func(t *testing.T, team [3]string) {
+		compareCourt(t, team, seed)
+	})
+}
+
+func eachDefaultTrio(t *testing.T, run func(*testing.T, [3]string)) {
 	heroes := fresh(t).heroes
 	var byRole [3][]string
 	for _, h := range heroes {
@@ -38,7 +44,7 @@ func TestCourtPressure(t *testing.T) {
 				team := [3]string{a, b, c}
 				t.Run(strings.Join(team[:], "-"), func(t *testing.T) {
 					t.Parallel()
-					compareCourt(t, team, seed)
+					run(t, team)
 				})
 			}
 		}
