@@ -1,5 +1,15 @@
 # Play the December 12 expedition
 
+## December 12 · Sort a loaded satchel
+
+[Practice with a stocked party](http://127.0.0.1:20027/) or
+[begin at level one](http://127.0.0.1:20026/). These local previews use
+separate saves. The first is a disposable training party. In practice,
+press **B** to see **Largest stacks**, then **Auto-pack** to move one
+of two helmets into Alden’s armor pack. Press the sort button to cycle
+through the [other views](proofs/expedition-stacks-1OCOLe/README.md).
+The fresh adventure uses haul-1OCOLe.json in Application Support/Kithlands.
+
 ## December 12 · Personal pack rules
 
 [Play the updated local preview](http://127.0.0.1:19966/) while its server is

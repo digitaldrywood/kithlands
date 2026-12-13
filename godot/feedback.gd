@@ -335,12 +335,23 @@ func play_effect(id: String, at := Vector2.INF, trim := 0.) -> void:
 	if id not in ["mend", "level", "notice", "chime", "rime", "briar"]:
 		player.pitch_scale = variation.randf_range(.91, 1.08)
 	voices += 1
-	player.finished.connect(
-		func():
-			voices -= 1
-			player.queue_free()
-	)
+	var release := _release_effect.bind(player)
+	player.finished.connect(release)
 	player.play()
+	# Some one-shot cues never signalled completion during web travel.
+	# Give the sample its full pitched duration plus mixer and frame slack.
+	# Freeing the player on normal completion also cancels its tween.
+	if OS.has_feature("web"):
+		var lifetime: float = player.stream.get_length() / player.pitch_scale + 1.0
+		player.create_tween().tween_callback(release).set_delay(lifetime)
+
+
+func _release_effect(player: Node) -> void:
+	if _closing or player.is_queued_for_deletion():
+		return
+	voices -= 1
+	player.stop()
+	player.queue_free()
 
 
 func rupture(hit: Dictionary) -> void:

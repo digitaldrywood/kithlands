@@ -150,8 +150,7 @@ func _sync() -> void:
 
 func follow(point: Vector3) -> void:
 	var p := Vector2(point.x, point.z)
-	visible = _boundary.has_point(p)
-	if not visible:
+	if not _show_region(p):
 		return
 	if not _initialized:
 		_initialize_land()

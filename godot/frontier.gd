@@ -143,10 +143,20 @@ func _sync() -> void:
 				marker.lights[i].visible = rescued.size() > i
 
 
+# Only terrain and incidental dressing belong to the streaming ring.
+# Keep authored landmarks and their current quest state across visits.
+func _show_region(p: Vector2) -> bool:
+	visible = _boundary.has_point(p)
+	if not visible and not _tiles.is_empty():
+		for tile: Node3D in _tiles.values():
+			tile.queue_free()
+		_tiles.clear()
+	return visible
+
+
 func follow(point: Vector3) -> void:
 	var p := Vector2(point.x, point.z)
-	visible = _boundary.has_point(p)
-	if not visible:
+	if not _show_region(p):
 		return
 	if not _initialized:
 		_initialize_land()

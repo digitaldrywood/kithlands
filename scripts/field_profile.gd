@@ -103,6 +103,10 @@ func _tour() -> void:
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
 		laps = 8 if "travel=1" in flags else 0
+		if laps:
+			for flag in flags:
+				if flag.begins_with("laps="):
+					laps = clampi(int(flag.trim_prefix("laps=")), 1, 100)
 	var wildlife := exhibit in ["1", "pack"]
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -266,7 +270,7 @@ func _counts() -> Vector2i:
 
 
 ## Opt in with FIELD_PROFILE=1 FIELD_TRAVEL_LAPS=8 scripts/expedition.command mac
-## Web profile exports use ?travel=1 for eight laps.
+## Web profile exports default to eight laps. Use ?travel=1&laps=20 for more.
 ## Use the same live actors and terrain renderer. No campaign or server travel.
 ## The snapshot source is disconnected before entering this loop.
 func _travel(laps: int) -> void:

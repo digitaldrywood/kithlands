@@ -1,0 +1,60 @@
+extends SceneTree
+## Run on an imported game with --script scripts/field_tile_lifetime_test.gd -- /path/to/init.json.
+var failed := false
+
+
+class TestSky extends Node3D:
+	var noise := NoiseTexture2D.new()
+	var surfaces: Array[ShaderMaterial] = []
+	var current := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		push_error("Supply a field init frame")
+		quit(1)
+		return
+	var frame: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	for site in frame.world.sites:
+		site.resource = site.kind in ["plant", "gather", "fish", "mine", "herbs"]
+	var sky := TestSky.new()
+	root.add_child(sky)
+	var frontier := preload("res://frontier.gd").new()
+	var roads := preload("res://wilderness.gd").new()
+	for land in [frontier, roads]:
+		root.add_child(land)
+		land.setup(frame.world, sky)
+	await _visit(frontier, Vector3(480, 0, -120))
+	await _visit(roads, Vector3(0, 0, 271))
+	frontier.free()
+	roads.free()
+	sky.free()
+	quit(int(failed))
+
+
+func _visit(land, point: Vector3) -> void:
+	land.follow(point)
+	var old: Array = land._tiles.values()
+	var count: int = land.find_children("*", "", true, false).size()
+	if not land.visible or old.size() != 9:
+		push_error("Missing initial terrain ring at " + str(point))
+		failed = true
+	land.follow(Vector3.ZERO)
+	await process_frame
+	var released: int = count - land.find_children("*", "", true, false).size()
+	print(point, " descendants released: ", released)
+	if land.visible or not land._tiles.is_empty() or old.any(is_instance_valid):
+		push_error("Retained hidden tiles at " + str(point))
+		failed = true
+	var start := Time.get_ticks_usec()
+	land.follow(point)
+	print(point, " tiles on return: ", land._tiles.size(), ", us: ", Time.get_ticks_usec() - start)
+	var restored: int = land.find_children("*", "", true, false).size()
+	if not land.visible or land._tiles.size() != 9 or count != restored:
+		push_error("Terrain or fixed landmarks changed on re-entry at " + str(point))
+		failed = true

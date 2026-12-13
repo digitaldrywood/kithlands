@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Release hidden terrain and short sounds
+
+[Matched travel runs, tile re-entry and web audio](proofs/expedition-travel-64ivS2UX/README.md)
+after 8e7fa475. The baseline visited all nine homelands 20 times per
+platform. A separate test caught hidden tile rings in two other lands.
+Both now release on departure. A web effect deadline protects the
+12-voice budget. The no-input retest peaked at one sampled voice.
+The cause of the earlier saturation is still uncertain. The normal
+party and audio checks passed in party-orders-c20WhE. Inspected
+travel-64ivS2UX/practice.png on the [stocked preview](EXPEDITION_DELIVERY.md).
+
 ## December 12 · Compare gathered stacks
 
 [Chrome comparison, Go tests and Godot list check](proofs/expedition-stacks-1OCOLe/README.md)
