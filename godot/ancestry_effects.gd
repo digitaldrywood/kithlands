@@ -5,7 +5,7 @@ enum Motion { STILL, ROTATE, SURGE, EMBER, RISE, SPIN, SURF, TREMOR, GROW, FLOAT
 const TINTS := {
 	"rally": ["ffd370", "fff6c5"],
 	"caldera": ["ff650b", "ffca49"],
-	"moonwell": ["a88aff", "efceff"],
+	"moonwell": ["8271fb", "bdfaff"],
 	"bedrock": ["5989da", "ffcc70"],
 	"gale": ["27c8a4", "a4ffdf"],
 	"tide": ["28badf", "79ffff"],
@@ -17,6 +17,8 @@ const SCRIPT := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform float age;
+uniform vec4 shelf = vec4(0.);
+uniform bool reduced;
 uniform float lifetime;
 uniform vec3 ink : source_color;
 uniform vec3 light : source_color;
@@ -63,10 +65,17 @@ void vertex(){
 		p.y+=0.12*sin(t*3.7+phase*6.283);
 		spin=-t*0.29;
 	}
+	if(reduced){
+		spin=0.;
+		if(mode==2 || mode==3 || mode==4) a=0.;
+		else p=VERTEX;
+	}
 	float c=cos(spin);
 	float s=sin(spin);
-	p.xz=mat2(vec2(c,-s),vec2(s,c))*p.xz*(0.35+0.65*show);
-	p.y*=fade;
+	p.xz=mat2(vec2(c,-s),vec2(s,c))*p.xz*(reduced ? 1. : 0.35+0.65*show);
+	if(!reduced) p.y*=fade;
+	vec2 world=(MODEL_MATRIX*vec4(p,1.)).xz;
+	p.y+=clamp(dot(world,shelf.xy)+shelf.z,0.,shelf.w);
 	VERTEX=p;
 	opacity=a*fade*show*(0.66+0.34*strike);
 }
@@ -90,7 +99,7 @@ func _ready() -> void:
 	_shader.code = SCRIPT
 
 
-func play(event: Dictionary) -> void:
+func play(event: Dictionary, ground = null, reduced := false) -> void:
 	var kind: String = event.get("kind", "")
 	var radius: float = event.get("radius", 0.0)
 	if not TINTS.has(kind) or radius <= 0:
@@ -101,6 +110,9 @@ func play(event: Dictionary) -> void:
 		_cache[key] = _build(kind, radius)
 	var paint := ShaderMaterial.new()
 	paint.shader = _shader
+	# Enemy warnings must stay legible through friendly spell layers.
+	paint.render_priority = -1
+	paint.set_shader_parameter("reduced", reduced)
 	paint.set_shader_parameter("ink", Color(TINTS[kind][0]))
 	paint.set_shader_parameter("light", Color(TINTS[kind][1]))
 	paint.set_shader_parameter("lifetime", life)
@@ -110,12 +122,16 @@ func play(event: Dictionary) -> void:
 	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rune.position = Vector3(event.x, 0.081, event.z)
 	rune.extra_cull_margin = 3.0
+	if ground:
+		var bank: RefCounted = ground.grade(rune.position)
+		if bank:
+			paint.set_shader_parameter("shelf", bank.parameters())
 	add_child(rune)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(TINTS[kind][0])
-	glow.position.y = 1.41
+	glow.position.y = 1.41 + (ground.height(rune.position) if ground else 0.)
 	glow.omni_range = radius * 1.37
-	glow.light_energy = 4.5
+	glow.light_energy = 1.4 if reduced else 4.5
 	rune.add_child(glow)
 	var duration := rune.create_tween()
 	duration.tween_method(func(t: float): paint.set_shader_parameter("age", t), 0.0, life, life)
@@ -173,20 +189,27 @@ func _gem(p: Vector3, h: Vector3, width: float, shade := 0.8) -> void:
 func _build(kind: String, r: float) -> ArrayMesh:
 	_rng.seed = kind.hash()
 	_mode(Motion.STILL)
-	_ring(r, 0.052, 0.45, 0.98)
-	_ring(r, 0.27, 0.04, 0.14)
-	_mode(Motion.ROTATE)
-	_ring(r - 0.17, 0.031, 0.97, 0.86, true)
-	_ring(r * 0.38, 0.038, 0.53, 0.8)
-	_ring(r * 0.38, r * 0.38, 0.26, 0.07)
-	for i in 12:
-		var d := _direction(TAU * i / 12)
-		var p := d * (r - 0.17)
-		var side := d.cross(Vector3.UP)
-		_quad(p + d * 0.151, p + side * 0.094, p - d * 0.268, p - side * 0.094, 0.72, 1)
-	_mode(Motion.SURGE)
-	_ring(r, 0.1, 0.54, 0.65)
-	_ring(r - 0.1, 0.41, 0.32, 0.15)
+	if kind in ["moonwell", "rally"]:
+		# Keep the feet and hazard markings clear inside the support radius.
+		_ring(r, .035, .56, .57)
+		_ring(r, .16, .04, .11)
+		_mode(Motion.SURGE)
+		_ring(r, .083, .69, .38)
+	else:
+		_ring(r, 0.052, 0.45, 0.98)
+		_ring(r, 0.27, 0.04, 0.14)
+		_mode(Motion.ROTATE)
+		_ring(r - 0.17, 0.031, 0.97, 0.86, true)
+		_ring(r * 0.38, 0.038, 0.53, 0.8)
+		_ring(r * 0.38, r * 0.38, 0.26, 0.07)
+		for i in 12:
+			var d := _direction(TAU * i / 12)
+			var p := d * (r - 0.17)
+			var side := d.cross(Vector3.UP)
+			_quad(p + d * 0.151, p + side * 0.094, p - d * 0.268, p - side * 0.094, 0.72, 1)
+		_mode(Motion.SURGE)
+		_ring(r, 0.1, 0.54, 0.65)
+		_ring(r - 0.1, 0.41, 0.32, 0.15)
 	match kind:
 		"rally":
 			_rally(r)
@@ -206,7 +229,7 @@ func _build(kind: String, r: float) -> ArrayMesh:
 			_roots(r)
 		"quake":
 			_quake(r)
-	for j in 48:
+	for j in (26 if kind in ["moonwell", "rally"] else 48):
 		var phase := _rng.randf()
 		_mode(Motion.EMBER if kind in ["quake", "caldera"] else Motion.RISE, phase)
 		var p := _direction(j * 2.4) * _rng.randf_range(0.16 * r, 0.96 * r)
@@ -225,27 +248,37 @@ func _build(kind: String, r: float) -> ArrayMesh:
 	return model
 
 
+# Fade from a bright thread to a transparent edge using vertex opacity.
+# All strips share the spell mesh, including the soft glow either side.
+func _silk(a: Vector3, b: Vector3, c: Vector3, d: Vector3, alpha: float) -> void:
+	for p in [a, b, c, a, c, d]:
+		_points.append(p)
+		_motion.append(_stroke)
+	_color.append_array(PackedVector2Array([
+		Vector2(.87, alpha), Vector2(.87, alpha), Vector2.ZERO,
+		Vector2(.87, alpha), Vector2.ZERO, Vector2.ZERO
+	]))
+
+
 func _rally(r: float) -> void:
 	_mode(Motion.ROTATE)
-	for i in 96:
-		var t := TAU * i / 96
-		var d := _direction(t)
-		var e := _direction(t + TAU / 96)
-		for side in [-1, 1]:
-			_line(
-				d * r * (0.68 + 0.067 * side * sin(t * 6)),
-				e * r * (0.68 + 0.067 * side * sin((t + TAU / 96) * 6)),
-				0.066
-			)
-	for j in 6:
-		_mode(Motion.FLOAT, j / 6.0)
-		var d := _direction(j * TAU / 6)
-		var side := d.cross(Vector3.UP)
-		for k in 2:
-			var top := d * r * 0.59 + Vector3.UP * (0.81 + 0.29 * k)
-			for s in [-1, 1]:
-				var end: Vector3 = top + side * 0.411 * s - Vector3.UP * 0.26
-				_quad(top, end, end - Vector3.UP * 0.15, top - Vector3.UP * 0.15, k * 0.79, 0.98)
+	for side in [-1., 1.]:
+		var prev := Vector3.ZERO
+		var normal := Vector3.ZERO
+		for i in 121:
+			var t := TAU * i / 120.
+			var d := _direction(t)
+			var at: Vector3 = d * r * (.71 + .053 * side * sin(t * 6.))
+			at.y = .1 + .065 * side * cos(t * 6.)
+			if i:
+				for signum in [-1., 1.]:
+					var w: float = signum * .092
+					_silk(prev, at, at + d * w, prev + normal * w, .79)
+			prev = at
+			normal = d
+	for j in 12:
+		var knot := _direction(j * TAU / 12.) * r * .71 + Vector3.UP * .12
+		_gem(knot, Vector3.UP * .15, .084, 1.)
 
 
 func _caldera(r: float) -> void:
@@ -267,18 +300,28 @@ func _caldera(r: float) -> void:
 
 
 func _petals(r: float) -> void:
-	_mode(Motion.FLOAT)
+	# Cupped water lilies with a fine vein, curved rim and dew at the tip.
 	for i in 9:
-		var d := _direction(TAU * i / 9)
+		_mode(Motion.FLOAT, i / 9.)
+		var d := _direction(TAU * i / 9.)
 		var side := d.cross(Vector3.UP)
-		var mid := d * r * 0.485 + Vector3.UP * 0.22
-		var tip := d * r * 0.764 + Vector3.UP * 0.97
-		for s in [-1, 1]:
-			var edge: Vector3 = mid + side * 0.72 * s
-			_triangle(d * 0.77, edge, mid, 0.14, 0.64)
-			_triangle(mid, edge, tip, 0.91 if s == 1 else 0.44, 0.6)
-			_line(edge, tip, 0.042)
-		_gem(tip, Vector3.UP * 0.11, 0.057, 1)
+		var base := d * r * .29 + Vector3.UP * .14
+		for signum in [-1., 1.]:
+			var spine := base
+			var rim := base
+			for j in range(1, 13):
+				var t := j / 12.
+				var curve := sin(PI * t)
+				var mid := d * r * (.29 + .5 * t) + side * (.21 * curve)
+				mid.y = .14 + .64 * t * t * t
+				var edge: Vector3 = mid + (side * (.54 * signum) + Vector3.UP * .17) * curve
+				_silk(spine, mid, edge, rim, .29)
+				_silk(rim, edge, mid.lerp(edge, .73), spine.lerp(rim, .73), .67)
+				_silk(rim, edge, mid.lerp(edge, 1.23), spine.lerp(rim, 1.23), .41)
+				spine = mid
+				rim = edge
+			if signum > 0.:
+				_gem(spine, Vector3.UP * .096, .056, 1.)
 
 
 func _barrier(r: float) -> void:

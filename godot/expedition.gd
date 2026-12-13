@@ -808,7 +808,7 @@ func play_event(hit: Dictionary) -> void:
 			feedback.play_effect("coins" if hit.kind == "trade" else hit.kind)
 		return
 	if hit.get("radius", 0) > 0:
-		powers.play(hit)
+		powers.play(hit, region.footing, shelf.settings.values.motion > 0)
 		feedback.play_effect("notice")
 		return
 	if hit.kind == "council":
