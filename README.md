@@ -46,7 +46,11 @@ bash scripts/expedition_browser.sh 20125
 
 Open the folder printed at the end. **Vesper drill.command** starts at
 level eight with Rowan, Kest and Oren. Right-click Vesper or tap twice
-to start. Press **F3** to take over healing, then **F1** to lead again.
+to start. When the red circle appears, look for a turquoise outline and
+chevron. Press **5** for Daze to interrupt or **2** for Bulwark to protect
+the party. You can also tap the highlighted skill. See [both responses
+and how we tested them](docs/proofs/expedition-grove-x3h9Zmdy/README.md).
+Press **F3** to take over healing, then **F1** to lead again.
 **Boss drill.command** opens a second fight against the Iron Steward.
 Each drill uses a temporary copy. Stop its Terminal with Control+C and
 relaunch it to start over.

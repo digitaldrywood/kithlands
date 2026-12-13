@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+[Responding to Briar Circle](proofs/expedition-grove-x3h9Zmdy/README.md) ·
+The action bar marks a ready response while the target threatens an ally.
+The browser driver interrupted the cast and finished the fight. Metal
+showed the same cue. In 126 scripted rematches with Oren, the two
+default basic-only wipes occurred on seed 2048. No profile defaults
+or damage values changed.
+
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
 [First casts and Vesper](proofs/expedition-crest-z4BuikK6/README.md) ·

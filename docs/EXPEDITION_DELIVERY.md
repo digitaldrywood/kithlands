@@ -1,5 +1,16 @@
 # Play the December 13 expedition
 
+## December 13 · Counter a cast
+
+[Try the Vesper drill](http://127.0.0.1:19714/#vesper) · [Fresh campaign](http://127.0.0.1:20140/) · [Browser folder](../client/tmp/Kithlands-Browser-npw4k5bF) · [Mac app](../client/tmp/expedition-20139/Kithlands.app) · [Screens and measurements](proofs/expedition-grove-x3h9Zmdy/README.md)
+
+Right-click Vesper or tap twice. Wait for Briar Circle, then press
+**5** when Daze lights up turquoise. Watch the circle disappear. When
+Daze is unavailable, look for Bulwark on **2**. The shield reduces
+damage while the cast completes. The drill has its own disposable save.
+The new browser campaign uses `grove-x3h9Zmdy.json`. The earlier
+campaign below stays on its original build.
+
 ## December 13 · Vesper and the first hunts
 
 [Try Vesper locally](http://127.0.0.1:20134/#vesper) · [New campaign](http://127.0.0.1:20135/) · [Browser launchers](../client/tmp/Kithlands-Browser-VqkVAcgj) · [Mac app](../client/tmp/expedition-20133/Kithlands.app) · [Fight comparisons](proofs/expedition-crest-z4BuikK6/README.md)

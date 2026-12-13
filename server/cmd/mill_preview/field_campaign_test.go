@@ -11,6 +11,9 @@ import (
 // lower-bound pacing check, not a measurement of human reading or exploration.
 type campaign struct {
 	techniqueHits                             map[string]int
+	onlySkill                                 string
+	counters                                  int
+	tankHits, tankHeals                       int
 	aidCasts                                  int
 	relaxed, relaxedParty, companionsOnly     bool
 	slowTurns, skippedInterrupts, wipes       int
@@ -36,6 +39,18 @@ func (c *campaign) tick(action string) {
 		}
 	}
 	for _, hit := range v.Events {
+		// The court matrix keeps the tank in party slot zero.
+		if hit.Actor == "0" && (hit.Kind == "guard" || hit.Kind == "interrupt") {
+			c.counters++
+		}
+		if hit.Target == "0" {
+			switch hit.Kind {
+			case "mend":
+				c.tankHeals -= hit.Amount
+			case "hit":
+				c.tankHits += hit.Amount
+			}
+		}
 		if hit.Kind != "hit" {
 			continue
 		}
@@ -145,7 +160,7 @@ func (c *campaign) fight() {
 	}
 	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {
 		s := v.Skills[slot]
-		if s.Locked || s.Reason != "" {
+		if s.Locked || s.Reason != "" || (c.onlySkill != "" && s.ID != c.onlySkill) {
 			continue
 		}
 		if (slot == 4 || slot == 1) && !heavy {

@@ -466,7 +466,7 @@ being knocked down.
 Do not artificially inflate difficulty through health increases alone.
 
 - [x] Trace zero aftershocks · [Boss profile comparison](proofs/expedition-guardian-gdhV6vq2/README.md) identified both companions leaving the mark on every resolved primary across two Auto routes. Disabling Dodge blasts produced 86 aftershocks.
-- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. [27 trios and a browser drill](proofs/expedition-crest-z4BuikK6/README.md) show four knockdowns with basic attacks and none with regular or slower skill use. Check human play and sustained difficulty across seeds.
+- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. [27 trios and a browser drill](proofs/expedition-crest-z4BuikK6/README.md) show four knockdowns with basic attacks and none with regular or slower skill use. [Two seeds and seven responses](proofs/expedition-grove-x3h9Zmdy/README.md) show 2 wipes with basic attacks and no knockdowns using either timed counter in 18 Oren parties. Check human reaction to the new cue, other bosses and sustained difficulty across seeds.
 
 ## 10. GATHERING, CRAFTING AND ECONOMY
 

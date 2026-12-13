@@ -859,3 +859,30 @@ func (f *fieldSession) grantXP(n int, kill bool) int {
 	f.dirty = true
 	return best
 }
+
+// counterHint decorates a freshly built snapshot. Never change the order
+// queue or suggest spending mana after everyone has left the impact area.
+func (f *fieldSession) counterHint(skills []fieldSkill) {
+	e := f.foe(f.Target)
+	if e == nil || !f.threatensParty(e) {
+		return
+	}
+	fallback := -1
+	for i, s := range skills {
+		if !s.Learned || s.Locked || s.Reason != "" || s.Remaining > 0 {
+			continue
+		}
+		switch s.ID {
+		case "interrupt":
+			skills[i].Counter = true
+			return
+		case "guard":
+			if f.Shield < e.Remaining && (s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)) {
+				fallback = i
+			}
+		}
+	}
+	if fallback >= 0 {
+		skills[fallback].Counter = true
+	}
+}

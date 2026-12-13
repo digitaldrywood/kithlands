@@ -593,6 +593,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Skills[i] = f.readiness(f.ability(skill))
 		f.linkHint(&frame.Skills[i])
 	}
+	f.counterHint(frame.Skills)
 	frame.Skills = append(frame.Skills, f.ancestralAbility().fieldSkill)
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {

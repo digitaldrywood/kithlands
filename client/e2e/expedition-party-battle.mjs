@@ -153,6 +153,7 @@ try {
     }
     const striker = f.party[1];
     const entry = {
+      counter: f.skills?.find((s) => s.counter)?.id,
       cast: f.cast,
       caster: f.caster,
       striker: striker.hero_id,
@@ -182,6 +183,7 @@ try {
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
+      last.counter !== entry.counter ||
       last.cast !== entry.cast ||
       last.channel !== entry.channel ||
       last.focus !== entry.focus ||
@@ -273,6 +275,20 @@ try {
     await page.mouse.click(522, 180, { button: "right" });
     await waitFor((f) => f.active === "boss");
     await shot("engaged");
+    if (process.argv.includes("--counter")) {
+      await waitFor((f) => f.counter === "interrupt");
+      await page.waitForTimeout(120);
+      await shot("counter");
+      await page.keyboard.press("5");
+      await waitFor((f) =>
+        f.hits.some(
+          ([actor, kind, target]) =>
+            actor === "0" && kind === "interrupt" && target === "vault_hound",
+        ),
+      );
+      await waitFor((f) => !f.counter);
+      await shot("broken");
+    }
     const keys = ["1", "3", "2", "5", "1", "4"];
     const deadline = Date.now() + 70000;
     let turn = 0;

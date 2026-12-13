@@ -2,17 +2,26 @@ package main
 
 import (
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
 
 // Each trio earns its own checkpoint through normal recruitment and crafting.
-// Only compare the three drivers within a row. Different parties arrive with
+// Only compare the drivers within a row. Different parties arrive with
 // different timing, gear, health and mana.
 func TestCourtPressure(t *testing.T) {
 	if os.Getenv("KITHLANDS_COURT_MATRIX") != "1" {
 		t.Skip("set KITHLANDS_COURT_MATRIX=1 for complete starter journeys")
+	}
+	seed := int64(7331)
+	if raw := os.Getenv("KITHLANDS_COURT_SEED"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || n < 1 || n > 1<<52 {
+			t.Fatalf("invalid world seed %q", raw)
+		}
+		seed = n
 	}
 	heroes := fresh(t).heroes
 	var byRole [3][]string
@@ -29,15 +38,15 @@ func TestCourtPressure(t *testing.T) {
 				team := [3]string{a, b, c}
 				t.Run(strings.Join(team[:], "-"), func(t *testing.T) {
 					t.Parallel()
-					compareCourt(t, team)
+					compareCourt(t, team, seed)
 				})
 			}
 		}
 	}
 }
 
-func arriveAtCourt(t *testing.T, team [3]string) *pilgrimage {
-	f, path := pilgrimWorld(t, 7331, team[tank])
+func arriveAtCourt(t *testing.T, team [3]string, seed int64) *pilgrimage {
+	f, path := pilgrimWorld(t, seed, team[tank])
 	p := &pilgrimage{
 		campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
 		profiles: true, path: path,
@@ -52,9 +61,9 @@ func arriveAtCourt(t *testing.T, team [3]string) *pilgrimage {
 	return p
 }
 
-func compareCourt(t *testing.T, team [3]string) {
-	p := arriveAtCourt(t, team)
-	for _, mode := range []string{"regular", "relaxed", "basic"} {
+func compareCourt(t *testing.T, team [3]string, seed int64) {
+	p := arriveAtCourt(t, team, seed)
+	for _, mode := range []string{"regular", "relaxed", "basic", "basic-early", "basic-late", "guard", "interrupt"} {
 		t.Run(mode, func(t *testing.T) {
 			g := testGame(t)
 			g.chooseFounder = true
@@ -64,14 +73,34 @@ func compareCourt(t *testing.T, team [3]string) {
 			}
 			q := &pilgrimage{campaign: &campaign{
 				t: t, f: run, v: run.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100,
-				relaxedParty: mode == "relaxed", companionsOnly: mode == "basic",
+				relaxedParty: mode == "relaxed", companionsOnly: strings.HasPrefix(mode, "basic"),
 			}}
 			if run.Lineup != team || run.Progress.HP != p.f.Progress.HP || run.Members != p.f.Members || run.Elapsed != p.f.Elapsed || run.Mana != p.f.Mana {
 				t.Fatal("checkpoint drift")
 			}
+			// Change just the healer's Boss threshold before the first tick.
+			boss := run.profilePair(healer).Boss
+			switch mode {
+			case "basic-early":
+				boss.Heal = 90
+			case "basic-late":
+				boss.Heal = 60
+			}
+			if strings.HasPrefix(mode, "basic-") {
+				run.updateProfile(healer, fieldOrder{Mode: "profile", Slot: "boss", Hero: team[healer], Profile: &boss})
+			}
+			if pair := run.profilePair(healer); pair.Switch != "auto" || pair.Boss.Heal != boss.Heal {
+				t.Fatal("inactive healer profile")
+			}
+			if mode == "guard" || mode == "interrupt" {
+				q.onlySkill = mode
+			}
 			q.fightVesper()
+			if q.onlySkill != "" && q.counters == 0 {
+				q.fail("no counter resolved")
+			}
 			won := run.Marks["kill:warden_hound"] == 1
-			t.Logf("COURT team=%s mode=%s start=%v won=%t downs=%d wipes=%d low=%d seconds=%.1f skipped=%d", strings.Join(team[:], "-"), mode, p.f.Progress.HP, won, q.downs, q.wipes, q.low, run.Elapsed-p.f.Elapsed, q.skippedInterrupts)
+			t.Logf("COURT team=%s mode=%s start=%v won=%t downs=%d wipes=%d low=%d seconds=%.1f skipped=%d seed=%d heal=%d received=%d restored=%d counters=%d", strings.Join(team[:], "-"), mode, p.f.Progress.HP, won, q.downs, q.wipes, q.low, run.Elapsed-p.f.Elapsed, q.skippedInterrupts, seed, boss.Heal, q.tankHits, q.tankHeals, q.counters)
 			if q.combat == 0 || (!won && q.wipes == 0) || (mode == "regular" && !won) {
 				q.fail("unresolved Vesper fight or regular driver loss")
 			}
@@ -86,7 +115,7 @@ func TestCourtFixture(t *testing.T) {
 	if out == "" {
 		t.Skip("browser fixture only")
 	}
-	p := arriveAtCourt(t, [3]string{"alden", "kest", "oren"})
+	p := arriveAtCourt(t, [3]string{"alden", "kest", "oren"}, 7331)
 	p.visit("amber_arch")
 	if p.v.Combat || p.f.Marks["kill:warden_hound"] != 0 {
 		t.Fatal("expected an unengaged boss")

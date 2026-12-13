@@ -129,6 +129,18 @@ static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
 		)
 
 
+# The server chooses one available response. Keep the corners free for
+# the shortcut and owner portrait. No flashing or additional input surface.
+static func _counter(hud, r: Rect2) -> void:
+	var color := Color("79fff2")
+	hud.canvas.draw_rect(r.grow(1), Color("08292d"), false, 5)
+	hud.canvas.draw_rect(r.grow(1), color, false, 2)
+	var tip := Vector2(r.get_center().x, r.position.y + 6)
+	var chevron := PackedVector2Array([tip + Vector2(-7, -6), tip, tip + Vector2(7, -6)])
+	hud.canvas.draw_polyline(chevron, Color("08292d"), 6, true)
+	hud.canvas.draw_polyline(chevron, color, 3, true)
+
+
 static func draw(hud) -> void:
 	var rail: Rect2 = hud.pack.get_rect().expand(Vector2(hud.bar_start, hud.pack.position.y)).grow(
 		6
@@ -149,6 +161,9 @@ static func draw(hud) -> void:
 		if remaining > 0 and s.cooldown > 0:
 			var period: float = s.recovery if s.get("recovering", false) else s.cooldown
 			_cooldown(hud, r.grow(-3), clampf(remaining / period, 0, 1), remaining)
+		var counter: bool = s.get("counter", false) and hud.foe.get("remaining", 0.) > hud.age
+		if counter:
+			_counter(hud, r)
 		_keycap(hud, r, hud.action_keys[i])
 		_caster(hud, r, s)
 		# Keep a gutter between full-length hud.skills even with ten slots visible.
@@ -177,7 +192,7 @@ static func draw(hud) -> void:
 		):
 			pt -= 1
 		hud._text(
-			caption, name, pt, Color("c5b9ab") if s.locked else (hud.GOLD if i == 8 else hud.LIGHT)
+			caption, name, pt, Color("79fff2") if counter else (Color("c5b9ab") if s.locked else (hud.GOLD if i == 8 else hud.LIGHT))
 		)
 	_icon(hud, hud.pack, "bag", false)
 	_keycap(hud, hud.pack.get_rect(), "B")

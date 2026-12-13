@@ -141,6 +141,14 @@ func _tour() -> void:
 			return
 		await pause(.45)
 		await shot("den")
+		if OS.get_environment("FIELD_COUNTER"):
+			game.order("engage:vault_hound")
+			var ready := func(): return game.state.skills.any(func(s): return s.get("counter", false))
+			if not await _await_snapshot(ready, "counter"):
+				return
+			await shot("counter")
+			await finish()
+			return
 		await key(KEY_H)
 		await pause(.25)
 		await shot("clean")
