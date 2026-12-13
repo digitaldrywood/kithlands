@@ -391,6 +391,12 @@ func _tour() -> void:
 # Watch a real cast from a new founder. Only use ordinary movement and
 # engagement commands. Measure the release from the first visible wave.
 func _first_cast(id: String) -> void:
+	if OS.get_environment("FIELD_CLEAN") == "1":
+		await key(KEY_H)
+		if game.hud.visible:
+			push_error("HUD still visible in combat proof")
+			await game.shutdown(1)
+			return
 	var foe := "origin_" + id + "_1"
 	var find_foe := func():
 		for enemy in game.state.enemies:
@@ -411,17 +417,46 @@ func _first_cast(id: String) -> void:
 	if not await _await_snapshot(func(): return find_foe.call().get("radius", 0.) > 0., "warning"):
 		return
 	await shot("warning")
+	var wave := {}
 	var released := func():
 		for effect in game.powers.get_children():
 			if effect.get_script() == preload("res://rupture.gd"):
+				wave.node = effect
 				return true
 		return false
 	if not await _await_snapshot(released, "impact"):
 		return
-	await pause(.105)
-	await shot("impact")
-	await pause(.15)
-	await shot("crest")
+	# Capture the material phase that was drawn. Encoding the first PNG
+	# in the middle of the release used to push the second past its peak.
+	var frames := {}
+	var sampled := {}
+	var phases := {"impact": .16, "crest": .45}
+	for label in phases:
+		while is_instance_valid(wave.node):
+			await RenderingServer.frame_post_draw
+			if not is_instance_valid(wave.node):
+				break
+			var age: float = wave.node.material_override.get_shader_parameter("age")
+			if age < phases[label] - .025:
+				continue
+			if age <= phases[label] + .10:
+				frames[label] = get_viewport().get_texture().get_image()
+				sampled[label] = age
+			break
+		if not frames.has(label):
+			push_error("Missed release phase " + label)
+			await game.shutdown(1)
+			return
+	for label in frames:
+		if frames[label].save_png(prefix + "-" + label + ".png") != OK:
+			await game.shutdown(1)
+			return
+	var report := FileAccess.open(prefix + "-phases.json", FileAccess.WRITE)
+	if not report:
+		await game.shutdown(1)
+		return
+	report.store_string(JSON.stringify(sampled))
+	report.close()
 	await pause(.60)
 	await shot("recovery")
 	await finish()

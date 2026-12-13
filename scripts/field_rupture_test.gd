@@ -55,12 +55,20 @@ func _run() -> void:
 	root.add_child(fire)
 	root.add_child(sea)
 	ground.bank = Grade.new("rook", Vector2.ZERO)
-	fire.release({"x": 1., "z": 12., "radius": 2.5, "label": "ember"}, ground, false)
+	fire.release({"x": 1., "z": 12., "radius": 2.5, "label": "vent"}, ground, false)
 	var slope: Vector4 = ground.bank.parameters()
 	ground.bank = Grade.new("fenn", Vector2.ZERO)
 	sea.release({"x": 11., "z": 2., "radius": 3., "label": "surge"}, ground, true)
 	check(fire.mesh == sea.mesh, "Redundant sheet allocation")
-	check(fire.mesh.get_faces().size() == 160 * 14 * 6, "Unexpected wave geometry")
+	check(fire.mesh.get_surface_count() == 1, "Extra wave draw")
+	check(fire.mesh.get_faces().size() == (160 * 14 + Wave.FLECKS) * 6, "Unexpected wave geometry")
+	var tags: PackedVector2Array = fire.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+	var fragments := 0
+	for tag in tags:
+		if tag.x > .5:
+			fragments += 1
+			check(tag.y > 0. and tag.y < 1., "Invalid fragment phase")
+	check(fragments == 4 * Wave.FLECKS, "Missing wave fragments")
 	check(fire.position == Vector3(1., 0., 12.), "Release moved off the cast")
 	check(sea.scale == Vector3(3., 1., 3.), "Warning radius changed")
 	var ash := fire.material_override as ShaderMaterial
@@ -83,7 +91,7 @@ func _run() -> void:
 		if not p.is_finite() or r > 1.001 or r < .4:
 			check(false, "Outside collar footprint " + str(p))
 			break
-	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost"]
+	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "vent", "surge"]
 	for label in labels:
 		for quiet in [false, true]:
 			var release := Wave.new()
@@ -93,8 +101,12 @@ func _run() -> void:
 			if label.begins_with("briar"):
 				check(release.mesh == collar, "Extra collar for " + label)
 				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
+			elif label in ["vent","surge"]:
+				check(release.mesh == original, "Extra breaker")
+				check(paint.get_shader_parameter("sea") == (label == "surge"), "Wrong release")
 			else:
-				check(release.mesh == original, "Extra sheet for " + label)
+				check(release.mesh == Wave.sheet and release.mesh != original, "Spill into boss sigil")
+				check(release.mesh.get_faces().size() == 160 * 14 * 6, "Wrong boss sheet")
 				check(paint.get_shader_parameter("sigil") == labels.find(label), "Wrong boss")
 			check(paint.get_shader_parameter("reduced") == quiet, "Motion mismatch")
 			check(paint.get_shader_parameter("shelf") == ground.bank.parameters(), "Slope mismatch")

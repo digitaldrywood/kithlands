@@ -4,7 +4,50 @@ const BRIAR := preload("res://briar.gd")
 const SURFACE := preload("res://rupture.gdshader")
 const RECKONING := preload("res://reckoning.gdshader")
 const SIGILS := {"choir": 0, "forge": 1, "keel": 2}
+const FLECKS := 88
 static var sheet: PlaneMesh
+static var _breaker: ArrayMesh
+
+
+static func _plane() -> PlaneMesh:
+	if not sheet:
+		sheet = PlaneMesh.new()
+		sheet.subdivide_width = 159
+		# Four rows for the ground wave, ten for the breaking crest.
+		sheet.subdivide_depth = 13
+	return sheet
+
+
+# Use one indexed surface for the wave and its airborne fragments.
+# UV2.x distinguishes a fragment from the sheet, UV2.y seeds its flight.
+static func breaker() -> ArrayMesh:
+	if _breaker:
+		return _breaker
+	var arrays := _plane().get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tags := PackedVector2Array()
+	tags.resize(vertices.size())
+	for i in FLECKS:
+		var start := vertices.size()
+		for corner in 4:
+			var p := Vector2(corner & 1, corner >> 1)
+			vertices.append(Vector3(p.x, 0., p.y))
+			uv.append(p)
+			tags.append(Vector2(1., (i + .5) / FLECKS))
+		for j in [0, 1, 2, 1, 3, 2]:
+			indices.append(start + j)
+	# The unshaded material constructs its normals from the deformed surface.
+	var buffers := []
+	buffers.resize(Mesh.ARRAY_MAX)
+	buffers[Mesh.ARRAY_VERTEX] = vertices
+	buffers[Mesh.ARRAY_TEX_UV] = uv
+	buffers[Mesh.ARRAY_TEX_UV2] = tags
+	buffers[Mesh.ARRAY_INDEX] = indices
+	_breaker = ArrayMesh.new()
+	_breaker.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, buffers)
+	return _breaker
 
 
 func release(hit: Dictionary, ground, reduced: bool) -> void:
@@ -12,12 +55,6 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 	scale = Vector3(hit.radius, 1, hit.radius)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 3.
-	if not sheet:
-		sheet = PlaneMesh.new()
-		sheet.subdivide_width = 159
-		# Four rows for the ground wave, ten for the breaking crest.
-		sheet.subdivide_depth = 13
-	mesh = sheet
 	var paint := ShaderMaterial.new()
 	# The next warning can begin while this release is fading.
 	paint.render_priority = -1
@@ -28,9 +65,11 @@ func release(hit: Dictionary, ground, reduced: bool) -> void:
 		if ground.has_method("cast_bounds"):
 			paint.set_shader_parameter("bounds", ground.cast_bounds(position))
 	elif SIGILS.has(hit.label):
+		mesh = _plane()
 		paint.shader = RECKONING
 		paint.set_shader_parameter("sigil", SIGILS[hit.label])
 	else:
+		mesh = breaker()
 		paint.shader = SURFACE
 		paint.set_shader_parameter("sea", hit.label == "surge")
 	paint.set_shader_parameter("reduced", reduced)

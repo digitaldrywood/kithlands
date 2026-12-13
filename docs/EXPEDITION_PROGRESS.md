@@ -1,5 +1,7 @@
 # Expedition production ledger
 
+[December 13 pause, open issues and Mac/browser wave comparisons](EXPEDITION_HANDOFF.md)
+
 ## December 13 · Timing a guard
 
 [Compare the Pilot's countdown with the party portraits](proofs/expedition-clock-3f2dolxA/README.md).

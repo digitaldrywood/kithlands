@@ -495,7 +495,8 @@ func warm_combat(sky: Environment) -> void:
 		var sample := MeshInstance3D.new()
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
-		sample.mesh = _trail_mesh
+		const Wave := preload("res://rupture.gd")
+		sample.mesh = Wave.breaker() if shader == Wave.SURFACE else _trail_mesh
 		sample.material_override = paint
 		if shader != release:
 			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

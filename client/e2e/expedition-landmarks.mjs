@@ -1,10 +1,17 @@
+import { observeWave } from "./expedition-wave.mjs";
 import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { mkdtempSync, readFileSync, copyFileSync, readdirSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  copyFileSync,
+  readdirSync,
+} from "node:fs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -105,6 +112,7 @@ for (const [id, role] of battle
     page.on("response", (r) => {
       if (!r.ok() && r.status() !== 304) issues.push([r.status(), r.url()]);
     });
+    if (battle) await page.addInitScript(observeWave);
     const shot = async (name) => {
       await page.waitForTimeout(1800);
       await page.screenshot({ path: join(dir, name + ".png") });
@@ -133,6 +141,7 @@ for (const [id, role] of battle
     await leaderAt(first.party[0].x, first.party[0].z);
     await page.waitForTimeout(4200);
     if (battle) {
+      if (process.argv.includes("--clean")) await page.keyboard.press("h");
       const foe = "origin_" + id + "_1";
       const waitForStep = (condition) =>
         page.waitForResponse(
@@ -156,16 +165,25 @@ for (const [id, role] of battle
       );
       await step({ action: "engage:" + foe });
       await warning;
+      await page.evaluate(() => {
+        window.watchWave = true;
+      });
       const impact = waitForStep((frame) =>
         frame.events?.some((e) => e.actor === foe && e.kind === "rupture"),
       );
       await page.screenshot({ path: join(dir, "warning.png") });
       await impact;
-      await page.waitForTimeout(105);
-      await page.screenshot({ path: join(dir, "impact.png") });
-      await page.waitForTimeout(150);
-      await page.screenshot({ path: join(dir, "crest.png") });
-      await page.waitForTimeout(650);
+      await page.waitForTimeout(1150);
+      const samples = await page.evaluate(() => window.readWave());
+      assert.deepEqual(
+        samples.map((f) => f.name),
+        ["impact", "crest"],
+        "Missed release phase",
+      );
+      for (const { name, age, png } of samples) {
+        console.log(id, name, "phase", age);
+        writeFileSync(join(dir, name + ".png"), Buffer.from(png, "base64"));
+      }
       await page.screenshot({ path: join(dir, "recovery.png") });
       assert.deepEqual(issues, []);
       continue;
