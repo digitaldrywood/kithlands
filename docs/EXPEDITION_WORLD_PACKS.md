@@ -11,7 +11,7 @@ The browser checks the party location returned by Go. When a landscape is missin
 The hero manifest also carries a `region` entry. The browser waits for its
 SHA-256 check and mount before building any landscape, even on a direct
 resume. The same cache and retry logic handles a corrupt or missing file.
-The creator can run without it. Scene entries in this ZIP use stored mode
+The creator can run without it. Keep [enemy models](proofs/expedition-entry-Bb9PcisH/README.md) in the field pack and load them only after mount. Scene entries in this ZIP use stored mode
 so Godot can seek directly to their compressed blocks.
 
 Python 3.14 enables an optional export step. In the disposable staging

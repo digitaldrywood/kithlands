@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · The first drop
+
+[Follow one drop through a restart](proofs/expedition-entry-Bb9PcisH/README.md). Tap the gold sparks or press **Y** to inspect the contents. Use **B → Satchel → Auto-loot** for automatic pickup. Eleven enemy models now download with the field, reducing the initial browser asset pack by 14.3%.
+
 ## December 13 · Shell beds and broken basalt
 
 [Compare the reef and orchard](proofs/expedition-talus-X8pBf6Z4/README.md). Look near the dial in Glasshouse Hollow or the bridge in Ashfall Orchard. Press **Z** for a close camera and **H** to hide the HUD. Both regions use one generated tile. The smaller bake saved 156 KB over the first version and added 363 KB to the original shared scenery pack.

@@ -1,4 +1,4 @@
-"""Move field-only scenery and non-default heroes from the disposable Web export to verified packs."""
+"""Move field-only scenery, enemies and non-default heroes from the disposable Web export to verified packs."""
 
 import json
 import re
@@ -13,6 +13,8 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 FIELD = [
     *(f"assets/{name}.glb" for name in (
         "region", "civic", "specimens", "hedgerow", "artisan",
+        "archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
+        "reef_mantis", "sentinels", "slime", "sovereigns", "wolf",
         "buried", "region_vault", "verge", "crop", "plot",
     )),
     "surfaces/lithic.png",

@@ -2,6 +2,11 @@ extends SceneTree
 ## Load a release PCK with --main-pack. Optionally pass the web packs
 ## directory after -- to include all eight streamed character rigs.
 
+const ENEMIES := [
+	"archivist", "bat", "boss", "goblin", "kiln_newt", "menagerie",
+	"reef_mantis", "sentinels", "slime", "sovereigns", "wolf"
+]
+
 var failures := 0
 
 
@@ -20,6 +25,8 @@ func _initialize() -> void:
 			return
 		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hero_index.json"))
 		if index.has("region"):
+			for enemy in ENEMIES:
+				_check(not ResourceLoader.exists("res://assets/" + enemy + ".glb"), "Still in core " + enemy)
 			for file in [
 				"assets/region.glb.import", "assets/valley_tiles.scn",
 				"surfaces/sward.png.import", "surfaces/strandline.png.import"
@@ -38,7 +45,7 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at("res://assets"):
 		if file.ends_with(".glb.import"):
 			files.append("res://assets/" + file.trim_suffix(".import"))
-	for id in ["hero", "fenn", "rook", "mill", "wardrobe", "boss", "region"]:
+	for id in ["hero", "fenn", "rook", "mill", "wardrobe", "region"] + ENEMIES:
 		_check(files.has("res://assets/" + id + ".glb"), "Missing " + id)
 	var start := Time.get_ticks_msec()
 	var surfaces := 0
