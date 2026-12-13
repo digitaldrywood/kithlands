@@ -12,7 +12,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08101b;col
 canvas{display:block;position:fixed;inset:0;max-width:100vw;max-height:100vh;outline:none;touch-action:none}
 main{position:fixed;inset:0;isolation:isolate;background:#090f19;transition:opacity .35s}
 main::before,main::after{content:"";position:absolute;inset:0;z-index:-1}
-main::before{left:32%;background:url(kingfisher.webp) center/cover}
+main::before{background:radial-gradient(ellipse at 73% 48%,#195057 0,#0f2939 23%,#09131f 54%,#080d15 86%)}
+#rose{position:absolute;z-index:-1;left:73%;top:48%;width:min(46vw,78vh);transform:translate(-50%,-50%);filter:drop-shadow(0 4px 12px #020916)}
 main::after{background:linear-gradient(90deg,#090f19 32%,#0b121fc7 41%,transparent 64%),linear-gradient(transparent 58%,#070e19ee 98%)}
 section{display:flex;flex-direction:column;justify-content:center;position:absolute;inset:6% 6% 9%}
 header{margin-bottom:7vh}
@@ -32,7 +33,8 @@ progress:indeterminate{opacity:.75;animation:breathe 1.5s ease-in-out alternate 
 button{font:inherit;cursor:pointer;color:#ffe1a3;border:1px solid #c09662;border-radius:5px;padding:.6em 1.2em;background:#182d3f;margin-top:.6em}
 [hidden]{display:none}
 @media(max-aspect-ratio:6/5){
- main::before{left:0;top:11%;bottom:12%;background-position:50% center}
+ main::before{background:radial-gradient(ellipse at 50% 49%,#195057,#0f2939 32%,#090f19 71%)}
+ #rose{top:50%;left:50%;width:min(91vw,56vh)}
  main::after{background:linear-gradient(#090f19 11%,transparent 34%,transparent 60%,#090f19 88%)}
  section{justify-content:flex-start;inset:5% 6% 6%}
  h1{font-size:min(12vw,8vh)}
@@ -64,6 +66,33 @@ main.drill section{overflow:auto;justify-content:safe center}
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Kithlands expedition"></canvas>
 <main id="arrival">
+<svg id="rose" viewBox="-240 -240 480 480" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="brass" x1="0" y1="0" x2=".8" y2="1">
+  <stop stop-color="#91603c"/><stop offset=".31" stop-color="#ffedb4"/><stop offset=".68" stop-color="#c98a4b"/><stop offset="1" stop-color="#fae0a4"/>
+ </linearGradient>
+ <radialGradient id="sea"><stop stop-color="#72e2cd"/><stop offset=".45" stop-color="#1b8e90"/><stop offset="1" stop-color="#0a2d43"/></radialGradient>
+ <g id="needle"><path d="M0 -209 31 -32 0 0 -31 -32Z" fill="#4a3526" stroke="#ecc183"/><path d="M0 -209 0 0 -31 -32Z" fill="url(#brass)"/><path d="M0 -176 17 -46 0 -18Z" fill="#173447"/></g>
+ <g id="points"><use href="#needle"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/></g>
+ <g id="gem"><path d="M-6 -178 0 -190 6 -178 0 -166Z" fill="#93ded3" stroke="#eac48a"/></g>
+</defs>
+<g fill="none" stroke="url(#brass)">
+ <circle r="229" opacity=".19"/><circle r="215" stroke-dasharray="1 10.257" stroke-width="3" opacity=".6"/>
+ <circle r="189" stroke-width="2"/><circle r="185"/><circle r="170"/>
+ <circle r="158" stroke-width="10" stroke-dasharray="1.2 5.694" opacity=".72"/>
+ <circle r="144" fill="#08192b" fill-opacity=".56"/><circle r="139" stroke-dasharray="2 4"/>
+ <circle r="101" opacity=".44"/><circle r="85" opacity=".54"/>
+ <path d="M-136 0 0 -136 136 0 0 136Z M-96 -96H96V96H-96Z" opacity=".44"/>
+</g>
+<g transform="rotate(45)"><use href="#gem"/><use href="#gem" transform="rotate(90)"/><use href="#gem" transform="rotate(180)"/><use href="#gem" transform="rotate(270)"/></g>
+<use href="#points" transform="rotate(22.5) scale(.43)" opacity=".75"/>
+<use href="#points" transform="rotate(-22.5) scale(.43)" opacity=".75"/>
+<use href="#points" transform="rotate(45) scale(.69)"/>
+<use href="#points"/>
+<circle r="36" fill="#0a1926" stroke="url(#brass)" stroke-width="4"/>
+<circle r="27" fill="url(#sea)" stroke="#dcab67" stroke-width="2"/>
+<path d="M0 -20 6 -6 16 0 6 6 0 20 -6 6 -16 0 -6 -6Z" fill="#f9edc0"/>
+</svg>
 <section>
 <header><small>Expedition</small><h1>Kithlands</h1>
 <p id="hint">Select a party portrait to take the lead. Your previous hero keeps fighting alongside you.</p></header>

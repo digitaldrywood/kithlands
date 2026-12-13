@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Returning to your adventure
+
+The compass stays on screen until your hero or saved landscape is ready. [Compare Glasshouse Hollow and Ashfall Orchard on startup](proofs/expedition-arrival-frZL4fIF/README.md). If a download fails, use **Try again**.
+
 ## December 13 · Braids and beards
 
 In **Choose Your Hero**, zoom in on Brin and turn him to the side. Look for three braided bundles passing over the collar. Try Mira and Vara with a different hair dye. [Compare the Metal portraits and all nine creator turns in Chrome](proofs/expedition-groom-frZL4fIF/README.md).

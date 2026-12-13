@@ -144,7 +144,7 @@ def inventory():
             "bytes": path.stat().st_size,
         }
 
-    # The HTML arrival art ships next to the PCK and bypasses the Godot importer.
+    # Retain the original Kingfisher study in the art provenance inventory.
     add(ROOT / "art/web/kingfisher.webp", "godot/expedition_tour.gd")
     for folder, ext, source, names in GROUPS:
         for stem in names.split():

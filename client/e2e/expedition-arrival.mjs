@@ -39,7 +39,9 @@ class Engine {
  }
 }`,
       });
-    if (["/compass.svg", "/kingfisher.webp"].includes(path))
+    if (path === "/kingfisher.webp")
+      errors.push("Unexpected Kingfisher artwork");
+    if (path === "/compass.svg")
       return route.fulfill({ path: join(root, path) });
     return route.abort();
   });

@@ -132,6 +132,8 @@ func _check_ready() -> void:
 			if land_failed or assembling.has("region") else "Could not load the company."
 		)
 		retry.show()
+		# The retry control must remain reachable on a failed first load.
+		game.link.reveal()
 	else:
 		message.text = "Preparing the landscape…"
 		bar.value = bar.max_value

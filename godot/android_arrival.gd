@@ -10,6 +10,10 @@ var mark := TextureRect.new()
 
 func _ready() -> void:
 	layer = 110
+	var shade := ColorRect.new()
+	shade.color = Color("091420")
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -53,14 +57,12 @@ func _layout() -> void:
 func enter(frame: Dictionary) -> void:
 	var story: Dictionary = frame.get("story", {})
 	var scene := "res://gallery/%s.webp" % story.get("id", "")
-	if not ResourceLoader.exists(scene):
-		scene = "res://gallery/alden.webp"
-	backdrop.texture = load(scene)
+	backdrop.texture = load(scene) if story.get("id") and ResourceLoader.exists(scene) else null
 	var nameplate := str(story.get("name", ""))
 	caption.text = (
 		"Preparing your company…"
-		if frame.is_empty()
-		else ("Entering %s…" % (nameplate if nameplate else "Kingfisher Vale"))
+		if nameplate.is_empty()
+		else "Entering %s…" % nameplate
 	)
 	show()
 

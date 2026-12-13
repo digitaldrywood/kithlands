@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 port=${1:?Pass the FIELD_PORT used for a build-only export}
 if [[ ! "$port" =~ ^[1-9][0-9]{3,4}$ ]] || (( port > 65535 )); then exit 2; fi
 src="$PWD/client/tmp/expedition-$port"
-for path in field web/index.html web/index.wasm web/index.pck web/index.js web/kingfisher.webp; do
+for path in field web/index.html web/index.wasm web/index.pck web/index.js web/compass.svg; do
   test -s "$src/$path" || { echo "Missing $src/$path" >&2; exit 1; }
 done
 if grep -Fq '<meta name="kithlands-run" content=' "$src/web/index.html"; then

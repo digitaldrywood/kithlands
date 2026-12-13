@@ -158,7 +158,7 @@ func _ready() -> void:
 	sky.add_child(notice)
 	notice.position = Vector2(30, 185)
 	notice.add_theme_constant_override("outline_size", 5)
-	notice.text = "Arriving in Kingfisher Vale…"
+	notice.text = "Opening your adventure…"
 	add_child(bag)
 	add_child(drops)
 	add_child(spoils)
@@ -588,6 +588,7 @@ func receive(data: Dictionary) -> void:
 			curtain.refresh(data)
 		founding.reduced_motion = shelf.settings.values.motion > 0
 		founding.refresh(data)
+		link.reveal()
 		if arrival and arrival.visible:
 			arrival.reveal()
 		return
@@ -778,6 +779,8 @@ func receive(data: Dictionary) -> void:
 	draw_route(hero, data.path)
 	for hit in data.events:
 		play_event(hit)
+	if arriving:
+		link.reveal()
 
 
 func _footfall(at: Vector3, swimming: bool, id: String) -> void:

@@ -100,6 +100,11 @@ func receive(result: int, code: int, _headers: PackedStringArray, body: PackedBy
 		return
 	initialized = true
 	snapshot.emit(data)
+
+
+# A snapshot can still be waiting on a verified landscape or company pack.
+# Only the view that accepted it can hand off the browser loading screen.
+func reveal() -> void:
 	if OS.has_feature("web") and not arrived:
 		arrived = true
 		await RenderingServer.frame_post_draw
