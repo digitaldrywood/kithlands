@@ -95,7 +95,7 @@ Satchel where you can change Auto-loot for this adventure.
    open Classes and start a recruitment story. Complete it to unlock the
    companion. A new role joins automatically. For an occupied role, choose
    Replace in the roster. Each named hero can join only once.
-3. Walk with WASD or click the ground. Enemies detect the company. Click or
+3. Steer with WASD or the arrows, hold Shift to slow down, or click the ground. Enemies detect the company. Click or
    Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
    ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. F changes formation and F1–F3
    switch leader. Open **Orders** and select a portrait to set a skill

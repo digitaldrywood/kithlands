@@ -14,10 +14,17 @@ assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
-for (const [hero, skill] of [
-  ["alden", "cleave"],
-  ["fenn", "barrier"],
-]) {
+const analog = process.argv.includes("--analog");
+const walk = process.argv.includes("--walk");
+for (const [hero, skill] of analog
+  ? [
+      ["alden", "cleave"],
+      ["rook", "flame"],
+    ]
+  : [
+      ["alden", "cleave"],
+      ["fenn", "barrier"],
+    ]) {
   const dir = mkdtempSync(join(root, "client/tmp", hero + "-turn-"));
   console.log(dir);
   const server = spawn(
@@ -53,6 +60,7 @@ for (const [hero, skill] of [
     await command("guide:seen");
     context = await chromium.launchPersistentContext(join(dir, "profile"), {
       headless: true,
+      hasTouch: analog,
       viewport: { width: 1280, height: 720 },
       ...(process.platform === "darwin"
         ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -78,6 +86,115 @@ for (const [hero, skill] of [
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (walk) {
+      const key = hero === "alden" ? "s" : "ArrowDown";
+      const side = hero === "alden" ? "d" : "ArrowRight";
+      const shot = (name) =>
+        page.screenshot({ path: join(dir, name + ".png") });
+      const axis = async (value) => {
+        const r = await page.waitForRequest(
+          (r) => {
+            if (!r.url().includes("/step?") || !r.postData()) return false;
+            const { dx, dz } = r.postDataJSON();
+            return Math.abs(Math.hypot(dx, dz) - value) < 0.001;
+          },
+          { timeout: 10000 },
+        );
+        return r.postDataJSON();
+      };
+      await page.keyboard.press("/");
+      await page.waitForTimeout(600);
+      await shot("guide");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("z");
+      await page.waitForTimeout(700);
+      const [x, z] = await position();
+      await page.keyboard.down("Shift");
+      await page.keyboard.down(key);
+      try {
+        const straight = await axis(0.22);
+        await shot("walk");
+        await page.keyboard.down(side);
+        let diagonal;
+        for (let i = 0; i < 5; i++) {
+          diagonal = await axis(0.22);
+          if (
+            Math.hypot(diagonal.dx - straight.dx, diagonal.dz - straight.dz) >
+            0.1
+          )
+            break;
+        }
+        assert(
+          Math.hypot(diagonal.dx - straight.dx, diagonal.dz - straight.dz) >
+            0.1,
+        );
+        await shot("diagonal");
+        await page.keyboard.up(side);
+        await page.keyboard.up("Shift");
+        await axis(1);
+        await shot("run");
+      } finally {
+        await page.keyboard.up(side);
+        await page.keyboard.up(key);
+        await page.keyboard.up("Shift");
+      }
+      await axis(0);
+      await page.waitForTimeout(850);
+      const [a, b] = await position();
+      await shot("rest");
+      const [u, v] = await position();
+      assert(Math.hypot(a - x, b - z) > 0.05);
+      assert(Math.hypot(a - u, b - v) < 0.001);
+      assert.deepEqual(errors, []);
+      console.log(hero, "walk, diagonal, run and stop passed");
+      continue;
+    }
+    if (analog) {
+      // Hold just outside the nine-unit dead zone. Use the real touch HUD,
+      // not a keyboard command or a synthetic server position.
+      const touch = await context.newCDPSession(page);
+      const shot = (name) =>
+        page.screenshot({ path: join(dir, name + ".png") });
+      await page.keyboard.press("z");
+      await page.waitForTimeout(700);
+      await shot("idle");
+      const [x, z] = await position();
+      const samples = [];
+      const listen = (request) => {
+        if (!request.url().includes("/step?") || !request.postData()) return;
+        const { dx, dz } = request.postDataJSON();
+        samples.push(Math.hypot(dx, dz));
+      };
+      page.on("request", listen);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: 106, y: 601 }],
+      });
+      try {
+        for (let i = 0; i < 6; i++) {
+          await page.waitForTimeout(145);
+          await shot("step-" + i);
+        }
+      } finally {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      await page.waitForTimeout(850);
+      const [a, b] = await position();
+      await shot("rest");
+      const [u, v] = await position();
+      page.off("request", listen);
+      const distance = Math.hypot(a - x, b - z);
+      console.log(hero, "travel", distance, "input", Math.max(...samples));
+      assert(samples.filter((s) => s > 0.2 && s < 0.24).length >= 2);
+      assert(distance > 0.18);
+      assert(Math.hypot(a - u, b - v) < 0.001);
+      assert.equal(samples.at(-1), 0);
+      assert.deepEqual(errors, []);
+      continue;
+    }
     await page.keyboard.press("h");
     await page.keyboard.press("z");
     await page.mouse.move(684, 290);

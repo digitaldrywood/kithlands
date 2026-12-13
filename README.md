@@ -6,6 +6,10 @@ Some dungeon rooms, encounters and treasures change from run to run.
 
 ## Build and play the 3D game
 
+Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to
+walk slowly. Release Shift to run again. On a tablet, drag the stick a
+little way from its center to walk, or farther to run.
+
 These steps use a Mac. Ask a grown-up to help with installing tools and
 connecting a tablet. Open Terminal in the folder that contains this README.
 

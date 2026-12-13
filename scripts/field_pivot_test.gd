@@ -37,6 +37,14 @@ func _run() -> void:
 		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
 	)
 	for row in roster:
+		var slow_only := OS.get_environment("STUDIO_AMBLE")
+		if slow_only or (not out and not redirect):
+			if row.id != "fenn" and (not take or row.id == take):
+				for hz in [30, 60, 120]:
+					for speed in [.44, .48, .62, 1.0]:
+						await _amble(row, hz, speed)
+			if slow_only:
+				continue
 		if OS.get_environment("STUDIO_SHORT"):
 			if row.id == OS.get_environment("STUDIO_SHORT"):
 				await _short(row)
@@ -269,4 +277,66 @@ func _short(row: Dictionary) -> void:
 			var path := out.path_join("%s-%03d.png" % [row.id, frame + 1])
 			check(stage.get_texture().get_image().save_png(path) == OK, path)
 			print(frame, " x=", hero.position.x, " yaw=", rad_to_deg(hero.rotation.y))
+	hero.free()
+
+# A small analog input during a channel moves about 48 mm per snapshot.
+# Measure drift over the whole contact, including frames before an IK lock.
+func _amble(row: Dictionary, hz: int, speed: float) -> void:
+	var sample := {"hero_id": row.id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	var skeleton: Skeleton3D = hero.bones
+	var launch := 0.
+	var previous := {}
+	var marks := {}
+	var spans := [0, 0]
+	var drift := 0.
+	var stop := 0.
+	var contacts: Array[Vector3] = []
+	hero.bones.footfall.connect(func(at: Vector3, _swim: bool): contacts.append(at))
+	for frame in 7 * hz:
+		if frame % (hz / 10) == 0:
+			if frame >= hz and frame < 6 * hz:
+				sample.z += speed * .1
+			hero.update(sample, false, 0., null)
+			hero.badge.hide()
+			hero.ring.hide()
+		hero._process(1. / hz)
+		if frame < 2 * hz:
+			contacts.clear()
+		for i in 2:
+			var leg: Dictionary = hero.bones._legs[i]
+			var boot := skeleton.global_transform * skeleton.get_bone_global_pose(leg.foot)
+			if frame >= hz and frame < hz * 2:
+				launch = maxf(launch, boot.origin.distance_to(previous[i]) * hz)
+			previous[i] = boot.origin
+			if frame < 2 * hz:
+				continue
+			if boot.origin.y > .121 * hero.rig.scale.y:
+				marks.erase(i)
+				continue
+			if not marks.has(i):
+				marks[i] = boot.origin
+				spans[i] += 1
+			var distance := boot.origin.distance_to(marks[i])
+			if frame < 6 * hz:
+				drift = maxf(drift, distance)
+			else:
+				stop = maxf(stop, distance)
+		if out and hz == 60 and speed == .48 and frame in [141, 149, 157, 165, 173, 181, 189, 197]:
+			camera.size = 1.72
+			var subject := Vector3(.0, .56, 1.)
+			camera.position = subject + Vector3(4., .52, 1.35)
+			camera.look_at(subject)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [row.id, frame])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+	var label := "%s %d %.2f" % [row.id, hz, speed]
+	print("AMBLE %s drift %.5f stop %.5f steps %s cues %s start %.3f" % [label, drift, stop, spans, contacts.size(), launch])
+	check(launch < 5.2, label + " abrupt first step")
+	for i in range(1, contacts.size()):
+		check(contacts[i].x * contacts[i - 1].x < 0., label + " repeated footfall")
+	check(spans.min() >= 2 and contacts.size() >= 4, label + " lost steps")
+	check(drift < .016 and stop < .016, label + " skating")
+	check(hero.position.distance_to(hero.goal) < .001 and marks.size() == 2, label + " missed rest")
 	hero.free()

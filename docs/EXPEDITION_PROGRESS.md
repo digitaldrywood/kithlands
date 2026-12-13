@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Slow walking
+
+[Compare the planted steps](proofs/expedition-walk-Yeo7jA5K/README.md). Hold **Shift** with WASD or the arrows, or move the touch stick slightly. Eight walking rigs passed 96 slow travel and stopping cases. Fenn swims. Chrome tests covered keyboard speed changes and emulated touch. Physical tablet review remains open.
+
 ## December 13 · Compare a drop before taking it
 
 [Inspect the same gear on the ground and in the satchel](proofs/expedition-compare-rdhUX9PM/README.md). Hover or choose **i** to see who can wear it, stat changes and set bonuses. **Esc** or **Back to loot** returns to the list. **Take item** collects that piece alone. Checked on Metal and Chrome with touch emulation.

@@ -916,6 +916,10 @@ func _process(dt: float) -> void:
 			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
+	# A short stick throw for precision movement on the keyboard. Clamp
+	# diagonals before scaling. The server still sets each hero's speed.
+	if Input.is_key_pressed(KEY_SHIFT):
+		link.axis = link.axis.limit_length() * .22
 	if "stick" in hud:
 		link.axis += hud.stick
 	if link.axis != Vector2.ZERO:

@@ -91,6 +91,7 @@ var _hurt := 0.0
 var _hip := 0.9
 var _contact := 0.5
 var _stride := 1.24
+var _walk_weight := 0.
 var _run := 0.0
 var _direction := Vector3.BACK
 var _swimming_forward := false
@@ -577,6 +578,16 @@ func _pace(dt: float, motion: float) -> void:
 	# Slow, deliberate attack gestures mustn't stretch a running step
 	# beyond the reach of a planted ankle on the inside of a bend.
 	_stride = lerpf(0.54, 0.71, _run) / (_contact * maxf(.91, _style.cadence))
+	# A light stick deflection still needs a full transfer of weight.
+	# Shorten the distance between plants instead of shrinking the swing
+	# inside a full-length cycle, which carries both soles along the ground.
+	if _flight and not _swimmer:
+		var slow := 1. - smoothstep(.32, 1.15, maxf(target.length(), speed))
+		_stride *= lerpf(1., .44, slow)
+		# Transfer weight over a tenth of a second, regardless of frame rate.
+		_walk_weight = move_toward(_walk_weight, smoothstep(0., .1, slow), dt * 9.)
+	else:
+		_walk_weight = 0.
 	_phase = fposmod(_phase + minf(delta.length() / _stride, 0.23), 1.0)
 
 
@@ -611,7 +622,7 @@ func _settle(velocity: Vector3, dt: float) -> void:
 			leg.transfer = 0.
 	if walking or fallen > .0:
 		_stopping = 1.
-	elif _flight and _move > .36:
+	elif _flight and maxf(_move, _walk_weight) > .36:
 		_stopping = 0.
 		_deceleration = clampf(_velocity.length() / 4., .25, 1.)
 		_landing_leg = 0 if _legs[0].last_goal.y > _legs[1].last_goal.y else 1
@@ -644,7 +655,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var lateral := _direction.x * reach
 	if lateral * leg.hip.x < 0.:
 		reach *= 1. - .58 * absf(_direction.x)
-	var pace := 0. if _stopping < SETTLE_TIME else _move
+	var pace := 0. if _stopping < SETTLE_TIME else maxf(_move, _walk_weight)
 	var p := Vector3(leg.hip.x, 0.114, 0.018) + _direction * reach * pace
 	# Stagger the planted feet to support the torso turn; the IK still
 	# anchors the stance foot at speed and places both soles on the ground.
@@ -688,7 +699,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 		if not first:
 			p.y = lerpf(p.y, .114, smoothstep(0., .066, _stopping))
 		p.y += .066 * sin(PI * u) * span
-	elif t < support and _moved and (_move > .67 or _launch == index):
+	elif t < support and _moved and (pace > .67 or _launch == index):
 		if not leg.fixed:
 			leg.fixed = true
 			# A low, trailing heel may have touched on the previous tick.

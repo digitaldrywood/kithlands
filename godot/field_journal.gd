@@ -6,11 +6,11 @@ const NOTES := [
 		"Your first steps",
 		"Travel and speak to a local",
 		(
-			"Click a patch of ground to follow a path. You can steer with WASD or the"
-			+ " arrow keys. Press E for the nearest interaction."
+			"Click the ground to follow a path. Steer with WASD or the"
+			+ " arrow keys. Hold Shift to walk slowly. Press E to interact."
 		),
 		(
-			"Tap the ground to follow a path or drag the stick to steer. Tap the nearby"
+			"Tap the ground to follow a path. Drag the stick lightly to walk. Tap the nearby"
 			+ " action when you reach a person. Zoom cycles camera distance."
 		),
 		(
