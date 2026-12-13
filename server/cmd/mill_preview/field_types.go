@@ -6,11 +6,12 @@ import (
 )
 
 type fieldCommand struct {
-	Fitting string      `json:"fitting,omitempty"`
-	Order   *fieldOrder `json:"order"`
-	DX      float64     `json:"dx"`
-	DZ      float64     `json:"dz"`
-	Go      bool        `json:"go"`
+	ResumeDrill bool        `json:"resume_drill,omitempty"`
+	Fitting     string      `json:"fitting,omitempty"`
+	Order       *fieldOrder `json:"order"`
+	DX          float64     `json:"dx"`
+	DZ          float64     `json:"dz"`
+	Go          bool        `json:"go"`
 	point
 	Target    string `json:"target"`
 	Action    string `json:"action"`
@@ -208,6 +209,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	DrillAttempt int            `json:"drill_attempt,omitempty"`
 	Loot         []lootView     `json:"loot"`
 	AutoLoot     bool           `json:"auto_loot"`
 	Caster       string         `json:"caster,omitempty"`

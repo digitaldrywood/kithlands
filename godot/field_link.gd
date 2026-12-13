@@ -33,6 +33,9 @@ func _ready() -> void:
 		var port := OS.get_environment("FIELD_PORT")
 		endpoint = "http://127.0.0.1:%s/step" % ("18772" if port.is_empty() else port)
 	endpoint += "?slot=%d" % get_tree().get_meta("company_slot", 1)
+	if get_tree().has_meta("retry_drill"):
+		get_tree().remove_meta("retry_drill")
+		intent.action = "retry-drill"
 	request_completed.connect(receive)
 
 

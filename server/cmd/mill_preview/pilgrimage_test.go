@@ -1020,6 +1020,9 @@ func (p *pilgrimage) archivistReplay() {
 		p.fail("did not reach the Archivist")
 	}
 	p.checkpoint("Archivist")
+	if os.Getenv("KITHLANDS_WARNING_DELAYS") == "1" {
+		p.warningDelays()
+	}
 	downs := map[string]int{}
 	for _, style := range []string{"previous", "basic", "open", "regular"} {
 		g := testGame(p.t)

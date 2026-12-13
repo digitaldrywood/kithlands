@@ -1,6 +1,6 @@
 # Aftershock practice and guardian wounds
 
-In the Mac browser package, double-click **Aftershock drill.command**. [Read the briefing](brief.webp) before pressing **Enter the fight**. The Nameless Pilot is already casting in the saved scenario. Each launch copies the fixture into a private temporary directory. Close the server with Control-C before relaunching for a new attempt. Reloading the page alone continues that copy.
+In the Mac browser package, double-click **Aftershock drill.command**. [Read the briefing](brief.webp) before pressing **Enter the fight**. The Nameless Pilot is already casting in the saved scenario. The original package required a relaunch. In the [updated package](../expedition-reprise-0S1ChHaj/README.md), choose **Drill → Retry fight**.
 
 ## Three responses to one warning
 

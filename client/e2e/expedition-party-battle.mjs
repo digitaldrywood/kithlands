@@ -63,11 +63,15 @@ if (splitThreat) {
   boss.Threat = [0, 0, 0];
   writeFileSync(save, JSON.stringify(state));
 }
+const replay = process.argv.includes("--retry");
+const original = replay && readFileSync(save);
+if (replay) assert(reckoning && process.argv.includes("--guard"));
 const server = spawn(
   join(build, "field"),
   [
     "-field",
     "-create",
+    ...(replay ? ["-drill"] : []),
     "-shared",
     join(root, "shared"),
     "-save",
@@ -102,7 +106,7 @@ try {
         ? { width: 740, height: 1120 }
         : { width: 840, height: 1020 }
       : { width: 1280, height: 720 },
-    headless: false,
+    headless: process.argv.includes("--headless"),
     hasTouch: portrait,
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -172,6 +176,7 @@ try {
     }
     const striker = f.party[1];
     const entry = {
+      attempt: f.drill_attempt,
       counter: f.skills?.find((s) => s.counter)?.id,
       ...(court && {
         gold: f.gold,
@@ -336,6 +341,11 @@ try {
     assert(defend !== interrupt && !process.argv.includes("--evade"));
     assert(!portrait || tall, "Use --tall for touch counters");
     const { warning } = await waitFor((f) => f.warning);
+    if (replay) {
+      // The initial response precedes loading of the playable 3D arena.
+      const ready = await waitFor((f) => f.attempt === 1 && f.warning);
+      assert.deepEqual(ready.warning, warning);
+    }
     await useSkill(defend ? "2" : "5");
     const resolved = await waitFor(
       (f) => f.waves.length || f.hits.some(([, kind]) => kind === "interrupt"),
@@ -355,6 +365,57 @@ try {
     }
     await page.waitForTimeout(180);
     await shot(defend ? "guarded" : "interrupted");
+    if (replay) {
+      assert.equal(resolved.attempt, 1);
+      if (tall) await page.touchscreen.tap(72, 985);
+      else await page.keyboard.press("F8");
+      await page.waitForTimeout(420);
+      await shot("review");
+      const paused = trace.length;
+      await page.waitForTimeout(500);
+      assert.equal(trace.length, paused, "Practice menu left combat running");
+      if (!tall) {
+        const frozen = trace.at(-1).warning;
+        assert(frozen, "Expected the second warning behind the menu");
+        const panel = { clip: { x: 435, y: 210, width: 410, height: 300 } };
+        const review = await page.screenshot(panel);
+        await page.keyboard.press("F9");
+        await page.waitForTimeout(440);
+        assert(
+          !review.equals(await page.screenshot(panel)),
+          "F9 did not open settings",
+        );
+        await shot("settings");
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(320);
+        assert.equal(trace.length, paused, "Settings released practice early");
+        await shot("return");
+        await page.keyboard.press("Escape");
+        await waitFor((f) => f === trace[paused]);
+        assert.deepEqual(trace[paused].warning, frozen);
+        await page.keyboard.press("F8");
+        await page.waitForTimeout(300);
+      }
+      if (tall) await page.touchscreen.tap(566, 752);
+      else await page.mouse.click(784, 500);
+      const reset = await waitFor((f) => f.attempt === 2);
+      assert.deepEqual(reset.hp, trace[0].hp);
+      assert.deepEqual(reset.warning, trace[0].warning);
+      assert.equal(reset.leader, trace[0].leader);
+      const readyAgain = await waitFor((f) => f.attempt === 2 && f.warning);
+      assert.deepEqual(readyAgain.warning, reset.warning);
+      await useSkill("5");
+      const second = await waitFor(
+        (f) =>
+          f.attempt === 2 && f.hits.some(([, kind]) => kind === "interrupt"),
+      );
+      assert.deepEqual(second.hp, trace[0].hp);
+      assert(!second.warning);
+      await page.waitForTimeout(230);
+      await shot("second");
+      assert.deepEqual(readFileSync(save), original);
+      console.log("PASS · Replayed the same cast and interrupted it");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS", defend ? "Bulwark" : "Daze", resolved.hp);
   } else if (reckoning) {

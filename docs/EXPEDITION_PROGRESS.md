@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Repeat a boss fight
+
+Use the new Mac browser package. Open **Aftershock drill.command**, then press **2** for Bulwark. Open **Drill** with **F8**, select **Retry fight**, and try **5** for Daze. [Compare attempts and timing trials](proofs/expedition-reprise-0S1ChHaj/README.md). Each retry restores the original warning and party. The same menu is available in the Vesper and Iron Steward drills.
+
 ## December 13 · A drop at the mill and a garden at camp
 
 [Check the Mill Bat drop](proofs/expedition-canopy-fsQfRq66/loot.webp). Press **Y**, take the coins and close the window. Look for gold sparks until you take the last item. **Auto-loot** is optional.

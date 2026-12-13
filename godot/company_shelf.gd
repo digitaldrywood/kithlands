@@ -6,6 +6,8 @@ const Folio := preload("res://folio.gd")
 const HUD := preload("res://field_hud.gd")
 const GOLD := Color("efd095")
 const IVORY := Color("f9f1dc")
+const DrillMenu := preload("res://drill_menu.gd")
+var drill: DrillMenu
 var direct_settings := false
 var settings := preload("res://preferences.gd").new()
 var tune := Button.new()
@@ -221,6 +223,14 @@ func _process(_dt: float) -> void:
 			)
 		)
 	)
+	if not drill and game.state.get("drill_attempt", 0) > 0:
+		drill = DrillMenu.new()
+		veil.add_child(drill)
+		drill.setup(self)
+		trigger.tooltip_text = "Review or retry this practice fight  [F8]"
+		page.hide()
+	if drill and drill.is_visible_in_tree():
+		drill.refresh(game.state)
 	if game.founding:
 		trigger.scale = Vector2.ONE
 		trigger.position = Vector2(14, 12)
@@ -232,7 +242,9 @@ func _process(_dt: float) -> void:
 func place_shortcut(button: Button, orders: bool) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var tall := screen.y > screen.x * 1.25
-	if not orders:
+	if not orders and drill:
+		button.text = "Drill" if game.hud.touch else "Drill  ·  F8"
+	elif not orders:
 		var at_rest: bool = not game.state.get("rest_area", "").is_empty()
 		if game.hud.touch:
 			button.text = "Rest & save" if at_rest else "Saves  ·  %d" % active
@@ -255,7 +267,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if settings.visible and event.keycode in [KEY_ESCAPE, KEY_F8, KEY_F9]:
 			_back()
-		elif event.keycode == KEY_F9 and (trigger.visible or page.is_visible_in_tree()):
+		elif event.keycode == KEY_F9 and (
+			trigger.visible or page.is_visible_in_tree() or (drill and drill.is_visible_in_tree())
+		):
 			direct_settings = not veil.visible
 			if direct_settings:
 				game.link.menu_open = true
@@ -280,6 +294,8 @@ func _input(event: InputEvent) -> void:
 				page.get_node("Return").grab_focus()
 			else:
 				first.grab_focus()
+		elif drill and drill.is_visible_in_tree():
+			return
 		elif not veil.visible:
 			return
 		get_viewport().set_input_as_handled()
@@ -289,6 +305,10 @@ func _open() -> void:
 	if veil.visible or loading:
 		return
 	veil.show()
+	if drill:
+		game.link.menu_open = true
+		drill.resume.grab_focus()
+		return
 	_list()
 
 
@@ -497,6 +517,8 @@ func _close() -> void:
 		_draw_cards()
 		return
 	veil.hide()
+	if drill:
+		game.link.intent.resume_drill = true
 	game.link.menu_open = false
 
 
@@ -525,6 +547,8 @@ func _choose(slot: int) -> void:
 
 
 func _settings() -> void:
+	if drill:
+		drill.hide()
 	page.hide()
 	settings.values.map_opacity = roundi(game.atlas.options.opacity * 4)
 	settings._apply()
@@ -535,7 +559,11 @@ func _back() -> void:
 	if settings.busy:
 		return
 	settings.hide()
-	page.show()
+	if drill:
+		drill.show()
+		drill.resume.grab_focus()
+	else:
+		page.show()
 	if direct_settings:
 		direct_settings = false
 		_close()

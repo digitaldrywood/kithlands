@@ -24,7 +24,7 @@ type vaultPlan struct {
 
 // Restore the seed before building geometry. A renamed or copied save must
 // resolve to the same rooms before the stored actors are projected onto them.
-func (f *fieldSession) buildVault(dir, path string) error {
+func (f *fieldSession) buildVault(dir string, save []byte) error {
 	var plan vaultPlan
 	b, err := os.ReadFile(filepath.Join(dir, "field_vault.json"))
 	if err != nil {
@@ -36,7 +36,7 @@ func (f *fieldSession) buildVault(dir, path string) error {
 	if len(plan.Spine) != 3 || len(plan.Branches) != 4 {
 		return fmt.Errorf("invalid vault layout")
 	}
-	if save, err := os.ReadFile(path); err == nil {
+	if save != nil {
 		var header struct{ Seed int64 }
 		if err = json.Unmarshal(save, &header); err != nil {
 			return err

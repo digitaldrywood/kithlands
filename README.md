@@ -70,8 +70,17 @@ Try **5** to interrupt, or **2** to protect everyone. If at least two heroes
 get caught, move out of the second circle. A red health bar with **Heal -30%**
 means the hero is wounded. [Compare all three responses](docs/proofs/expedition-wounds-xnB84o82/README.md).
 
-Each drill uses a temporary copy. Stop its Terminal with Control+C and
-relaunch it to start over.
+In any boss drill, press **F8** or tap **Drill** to pause and [check the
+party](docs/proofs/expedition-reprise-0S1ChHaj/touch.webp). **Retry fight** restores the original
+encounter, including health, equipment, position and the boss timer.
+**Resume** keeps your current attempt. Practice fights and their settings live
+in memory until you close the server. The normal **Play** and **Practice**
+shortcuts still save adventures.
+
+To learn how it works, follow the `-drill` option from
+`scripts/expedition_open.command` to `server/cmd/mill_preview/field.go`.
+Go keeps the original save in memory. Each retry reads those same bytes.
+Godot draws the health bars in `godot/drill_menu.gd` from the live party.
 
 Want to see how we made the save? In
 [`court_pressure_test.go`](server/cmd/mill_preview/court_pressure_test.go),

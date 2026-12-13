@@ -23,11 +23,13 @@ show_game() {
   echo "Kithlands is ready at $entry"
   if [[ -z "${KITHLANDS_NO_OPEN:-}" ]]; then open "$entry"; fi
 }
+drill=false
 if same_release; then show_game; exit 0; fi
 if [[ "$company" == battle || "$company" == vesper || "$company" == aftershock ]]; then
-  dir=$(mktemp -d "${TMPDIR:-/tmp}/kithlands-drill-XXXXXXXX")
-  cp "$company.json" "$dir/$company.json"
-  echo "Boss drill uses a temporary party. Stop this terminal with Control-C and relaunch to retry."
+  # The drill server reads this file once and keeps settings in memory.
+  dir="$PWD"
+  drill=true
+  echo "Practice party. Press F8 or tap Drill to retry the encounter."
 else
   dir="$HOME/Library/Application Support/Kithlands"
   mkdir -p "$dir"
@@ -43,7 +45,7 @@ if [[ "$company" == expedition-practice && ! -e "$save" ]]; then
   trap - EXIT
 fi
 ready=$(mktemp)
-./field -field -shared "$PWD/shared" -create -save "$save" -port "$port" -web "$PWD/web" -report-port >"$ready" &
+./field -field -drill="$drill" -shared "$PWD/shared" -create -save "$save" -port "$port" -web "$PWD/web" -report-port >"$ready" &
 host=$!
 cleanup() {
   kill "$host" 2>/dev/null || true

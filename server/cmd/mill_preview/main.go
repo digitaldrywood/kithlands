@@ -34,6 +34,7 @@ func main() {
 	save := flag.String("save", "", "local adventure JSON file (empty keeps progress in memory)")
 	web := flag.String("web", "", "optional Godot web export directory")
 	create := flag.Bool("create", false, "choose a founder for a new real-time expedition")
+	drill := flag.Bool("drill", false, "practice from a read-only field save with in-game retries")
 	field := flag.Bool("field", false, "run the real-time expedition")
 	port := flag.Int("port", 18767, "loopback server port")
 	report := flag.Bool("report-port", false, "print the bound port on stdout when ready")
@@ -48,6 +49,15 @@ func main() {
 		log.Fatal(err)
 	}
 	var h http.Handler
+	if *drill {
+		if !*field || *save == "" {
+			log.Fatal("-drill requires -field and a practice -save")
+		}
+		g.drillSeed, err = os.ReadFile(*save)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 	if *field {
 		g.chooseFounder = *create
 		h, err = g.fieldHandler(*shared, *save)
@@ -69,6 +79,7 @@ func main() {
 }
 
 type game struct {
+	drillSeed                 []byte
 	chooseFounder             bool
 	data                      *gamedata.GameData
 	Company                   []struct{ Name, Role, Class string }

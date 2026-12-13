@@ -65,7 +65,16 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 	}
 	f.expedition = expedition{fieldGrowth: fieldGrowth{CurveVersion: 1}, Version: 2, Formation: "wedge", Facing: point{1, 0}, Cooldowns: map[string]float64{}}
-	if err = f.buildVault(dir, path); err != nil {
+	// Geometry and actors must be restored from the same snapshot, including
+	// a practice retry with no backing path. Read each adventure only once.
+	b := g.drillSeed
+	if b == nil && path != "" {
+		b, err = os.ReadFile(path)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
+	}
+	if err = f.buildVault(dir, b); err != nil {
 		return nil, err
 	}
 	if err = f.initStories(dir); err != nil {
@@ -143,15 +152,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		return nil, err
 	}
 	f.indexServices()
-	if path == "" {
+	if b == nil {
 		return f.startField()
-	}
-	b, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return f.startField()
-	}
-	if err != nil {
-		return nil, err
 	}
 	saved := expedition{fieldBank: f.fieldBank, fieldQuests: f.fieldQuests}
 	if err = f.decodeExpedition(b, &saved); err != nil {
@@ -300,10 +302,18 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	saves := newShelf(g, sharedDir, savePath, f)
+	// Drills always start from the same bytes. No autosave, copies or
+	// alternate companies can write through to the practice fixture.
+	attempt := 0
+	base := savePath
+	if g.drillSeed != nil {
+		base = ""
+		attempt = 1
+	}
+	saves := newShelf(g, sharedDir, base, f)
 	var lock sync.Mutex
 	mux := http.NewServeMux()
-	mux.Handle("POST /preferences", preferences(savePath))
+	mux.Handle("POST /preferences", preferences(base))
 	mux.HandleFunc("POST /step", func(w http.ResponseWriter, r *http.Request) {
 		var cmd fieldCommand
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&cmd); err != nil {
@@ -316,6 +326,16 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		if !ok {
 			http.Error(w, "unknown adventure", http.StatusBadRequest)
 			return
+		}
+		if attempt > 0 && cmd.Init && cmd.Action == "retry-drill" && !r.URL.Query().Has("list") {
+			replay, err := g.newField(sharedDir, "")
+			if err != nil {
+				http.Error(w, "Could not restart the drill.", http.StatusConflict)
+				return
+			}
+			saves.sessions[0] = replay
+			attempt++
+			cmd = fieldCommand{Init: true}
 		}
 		f, err := saves.open(slot)
 		if err != nil {
@@ -338,7 +358,16 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			return
 		}
 		now := time.Now()
+		if attempt > 0 && cmd.ResumeDrill {
+			f.last = time.Time{}
+		}
 		frame := f.step(cmd, now)
+		frame.DrillAttempt = attempt
+		if attempt > 0 && cmd.Init {
+			// The next request arrives after loading the arena. Don't charge
+			// that time against an already active warning in a practice save.
+			f.last = time.Time{}
+		}
 		if !f.creating && savePath != "" && (f.dirty || now.Sub(f.saved) >= time.Second*2) {
 			if err := f.save(savePath); err != nil {
 				log.Printf("field save: %v", err)

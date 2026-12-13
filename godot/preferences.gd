@@ -173,6 +173,8 @@ func _status() -> void:
 		)
 	elif credits.visible:
 		info.text = "Engine and third-party notices"
+	elif shelf.drill:
+		info.text = "Unsaved changes  ·  This drill only" if changed else "Settings last until you close this drill"
 	else:
 		info.text = "Unsaved changes  ·  Applies to all adventures" if changed else "Save to apply across all adventures"
 
