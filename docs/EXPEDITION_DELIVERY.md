@@ -10,6 +10,11 @@ of two helmets into Alden’s armor pack. Press the sort button to cycle
 through the [other views](proofs/expedition-stacks-1OCOLe/README.md).
 The fresh adventure uses haul-1OCOLe.json in Application Support/Kithlands.
 
+[Local Mac app](../client/tmp/expedition-20028/Kithlands.app) built from
+1db07d5a includes the new satchel and travel changes. The 177 MiB app
+passed local signature verification and a 14-screen founder tour.
+This is an ad hoc build for this Mac. It has no Developer ID notarization.
+
 ## December 12 · Personal pack rules
 
 [Play the updated local preview](http://127.0.0.1:19966/) while its server is
