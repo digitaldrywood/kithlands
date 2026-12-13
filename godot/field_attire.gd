@@ -83,6 +83,9 @@ void fragment(){
 	bool cloth=fabric==1.0 && metal<.5;
 	bool hide=!cloth && metal<.5 && UV.x<.5;
 	vec2 coord = layer*vec2(1.,-1.)*(linked?16.:3.65);
+	// The fitted warp runs from the yoke to the hem even when a fold
+	// turns edge-on. Keep the stitches on a single continuous textile.
+	if(UV.x<0.) coord=UV2*vec2(1.08,3.42);
 	vec2 dx=dFdx(coord);
 	vec2 dy=dFdy(coord);
 	vec4 tile;
@@ -99,15 +102,35 @@ void fragment(){
 	SPECULAR=cloth?.21:(hide?.36:.52);
 	if(UV.x < 0.0){
 		float code = round(-UV.x);
-		float edge = min((1.0-UV2.y)*1.55, 1.0-abs(UV2.x));
-		float seam = 1.0-smoothstep(0.022,0.044,edge);
-		if(UV.y > 1.5) seam=max(seam,1.0-smoothstep(0.006,0.025,abs(edge-0.086)));
-		float pattern = weave(UV2,code)*step(0.5,UV.y);
+		vec2 border = vec2(1.-abs(UV2.x), (1.-UV2.y)*2.85);
+		float edge = min(border.x,border.y);
+		float aa = clamp(.55*fwidth(edge),.004,.085);
+		float seam = 1.-smoothstep(.012-aa,.012+aa,abs(edge-.023));
+		float band = 1.-smoothstep(.112-aa,.112+aa,edge);
+		float pattern = weave(UV2,code)*step(.5,UV.y);
+		// Interlocked strands meet along the diagonal at the corners.
+		// Fade the crossing detail before it falls below one pixel.
+		float run = max(border.x,border.y);
+		float resolved = 1.-smoothstep(.026,.096,fwidth(run));
+		float braid = abs(sin(34.*run));
+		float strand = abs(abs(edge-.068) - .025*braid*resolved);
+		float plait = 1.-smoothstep(.008-aa,.008+aa,strand);
+		if(UV.y>1.5) seam=max(seam,plait*mix(.43,1.,resolved));
+		// The triangular collar facing echoes the lower braid.
+		float collar = UV2.y + .065*abs(UV2.x);
+		float join = abs(collar-.108)*2.85;
+		if(UV.y>.5) seam=max(seam,1.-smoothstep(.01-aa,.01+aa,join));
+		float facing = max(band,1.-smoothstep(.088,.11,collar));
+		ALBEDO *= 1.-.48*facing;
 		vec3 thread=vec3(0.48,0.29,0.12);
 		if(code==4.0 || code==8.0) thread=vec3(0.51,0.55,0.50);
 		if(code==3.0) thread=vec3(0.55,0.19,0.06);
 		float brightness=0.37 + 0.127*UV.y;
-		ALBEDO=mix(ALBEDO,thread*brightness*tile.b,max(seam,pattern));
+		float embroidery=max(seam,pattern);
+		float stitch = 1.-.23*resolved*pow(abs(cos(96.*(UV2.x+UV2.y*2.85))),6.);
+		ALBEDO=mix(ALBEDO,thread*brightness*tile.b*stitch,embroidery);
+		grain=mix(grain,.42,embroidery);
+		metal=.43*embroidery;
 	}
 	// SurfaceTool stores linear colors. Compatibility renders directly to sRGB.
 	if (OUTPUT_IS_SRGB) {

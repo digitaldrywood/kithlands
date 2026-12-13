@@ -6,7 +6,8 @@ const FOLDS := """
 uniform vec3 draft = vec3(0.0);
 uniform vec3 trailing = vec3(0.0);
 void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
-	float h = clamp(length_ratio, 0.0, 1.0);
+	// Pin the yoke. The moving folds start below the shoulder seam.
+	float h = clamp((length_ratio - .08) / .92, 0.0, 1.0);
 	float weight = h*h*(2.-h);
 	float reach = smoothstep(.20, 1., h);
 	vec3 pull = mix(draft, trailing, reach);
@@ -16,6 +17,7 @@ void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
 	float phase = TIME * 3.1 - h * 6.8 + p.x * 4.4;
 	float tension = clamp(abs(pull.x)*.54 + pull.z, 0., 1.);
 	float ripple = (.006 + tension*.024)*sin(phase)+.004*sin(phase*2.3);
+	float slope = (.006 + tension*.024)*cos(phase)+.0092*cos(phase*2.3);
 	float rise = sin(3.141593*h)*smoothstep(0.,.28,h);
 	float curl = .095*pull.z*rise + .023*pull.y*rise;
 	float drag = weight*(.057*pull.z+.019*abs(pull.x));
@@ -30,6 +32,10 @@ void fold(inout vec3 p, inout vec3 normal, float length_ratio) {
 	p.z += weight*ripple - curl - .57*drag - .17*sway*p.x - .031*abs(twist) - .074*roll + .015*billow;
 	// Never push the loaded inside fold through the back or the skirt.
 	p.z = min(p.z, rest.z + .011*weight);
+	// Turn the light along the travelling crest and the arc of the cloth.
+	float bend = (weight*6.8*slope - (4.*h-3.*h*h)*ripple)
+		+ (.095*pull.z+.023*pull.y)*3.141593*cos(3.141593*h)*smoothstep(0.,.28,h);
+	normal.xy -= normal.z*vec2(4.4*weight*slope, bend);
 	normal.y += dot(normal, p-rest)*1.56;
 	normal.x += normal.z*(.17*sway + .26*sign(p.x)*roll);
 	normal = normalize(normal);
@@ -41,12 +47,20 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap;
 uniform float steel;
+uniform vec2 drop;
 uniform sampler2D finish : repeat_enable, filter_linear_mipmap;
 """
 	+ FOLDS
 	+ """
-void vertex() { fold(VERTEX, NORMAL, -VERTEX.y); }
+void vertex() {
+	vec3 rest = NORMAL;
+	fold(VERTEX, NORMAL, (drop.x - VERTEX.y) * drop.y);
+	// Parallel transport the original weave over the new surface.
+	TANGENT = normalize(TANGENT - NORMAL * dot(TANGENT, NORMAL));
+	BINORMAL = cross(NORMAL,TANGENT) * sign(dot(cross(rest,TANGENT),BINORMAL));
+}
 void fragment() {
+	if(dot(NORMAL,VIEW)<0.) NORMAL = -NORMAL;
 	ALBEDO = texture(weave, UV).rgb * COLOR.rgb;
 	vec4 tile = texture(finish,UV);
 	ROUGHNESS = tile.a;
@@ -205,10 +219,15 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 		_tresses(_head)
 	# Fin, feather and leaf fans retain the original pivot animation.
 	if kind not in ["fenn", "kest", "oren"]:
+		# One range for the entire garment. Measuring the piping or the
+		# embroidered emblem separately would slide them across the fabric.
+		var bounds := _mantle.mesh.get_aabb()
+		var drop := Vector2(bounds.end.y, 1. / maxf(.001, bounds.size.y))
 		for i in _mantle.mesh.get_surface_count():
 			var source := _mantle.mesh.surface_get_material(i) as StandardMaterial3D
 			var mat := ShaderMaterial.new()
 			mat.shader = _cloth_shader
+			mat.set_shader_parameter("drop", drop)
 			mat.set_shader_parameter("weave", source.albedo_texture)
 			mat.set_shader_parameter("finish", FINISH.TILES.get(source.resource_name, FINISH.TWILL))
 			mat.set_shader_parameter("steel", float(source.resource_name == "steel"))

@@ -41,7 +41,7 @@ func _check(ok: bool, reason: String) -> void:
 func _run() -> void:
 	var roster: Array = JSON.parse_string(
 		FileAccess.get_file_as_string(
-			ProjectSettings.globalize_path("res://../shared/field_roster.json")
+			get_script().resource_path.get_base_dir().get_base_dir().path_join("shared/field_roster.json")
 		)
 	)
 	var paths := {}

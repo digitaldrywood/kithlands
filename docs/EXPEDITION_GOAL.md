@@ -189,7 +189,7 @@ Improve:
 - [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
 - [ ] Skeletal rigging
 - [ ] Skin weighting
-- [ ] Clothing deformation
+- [ ] Clothing deformation · [Nine mantle fits, turns and sprint recovery](proofs/expedition-drape-pZ6PBEwn/README.md)
 - [x] [Mill Warden forged shoulder caps and replacement checks](proofs/expedition-metal-bn1hl8WZ/README.md)
 - [x] Equipment attachment
 - [ ] Character customization · [Class comparisons and per-hero drafts](proofs/expedition-drafts-tqwhz058/README.md) verified on desktop and emulated touch.

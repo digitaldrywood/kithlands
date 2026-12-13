@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · Loot and cloaks
+
+[Try the Mill Bat drop](proofs/expedition-drape-pZ6PBEwn/loot.webp). Tap the gold sparks or press **Y**. Take one row or use **Loot all**. For automatic pickup, check **Auto-loot** here or in **B → Satchel**. It starts off.
+
+[Compare the seven cloak cuts](proofs/expedition-drape-pZ6PBEwn/README.md). Press **Z** for close zoom, **H** to hide the HUD and drag with the middle mouse button to look from behind. Run, then stop to watch the hem settle.
+
 ## December 13 · Repeat a boss fight
 
 Use the new Mac browser package. Open **Aftershock drill.command**, then press **2** for Bulwark. Open **Drill** with **F8**, select **Retry fight**, and try **5** for Daze. [Compare attempts and timing trials](proofs/expedition-reprise-0S1ChHaj/README.md). Each retry restores the original warning and party. The same menu is available in the Vesper and Iron Steward drills.

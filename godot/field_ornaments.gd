@@ -115,19 +115,29 @@ func build(
 				var p := Vector3(.069, -.093 - j * .078, .117 + j * .018)
 				_gem(p, X * .018, Vector3(.021, -.061, .019), Z * .014, trim)
 			_emblem(Vector3(.08, -.144, .123), .024)
-	tool.index()
+	if section != "cloak":
+		tool.index()
 	return tool.commit()
 
 
 func _cloak_point(t: float, h: float) -> Vector3:
-	var flutter := sin(t * PI * 5) * (.012 + .022 * h)
+	# Shoulder gathers open into wider, less regular valleys. Bias the
+	# cloth to one side so the large lower folds do not mirror each other.
+	var side := absf(t)
+	var shoulder := 1. - smoothstep(.0, .35, h)
+	var ridge := 13. * t + 2.06 * h + .86 * sin(4.7*t - h)
+	var ripple := sin(ridge) + .43 * sin(23. * t - 3.9 * h)
+	var pleat := ripple * (.009 + .018 * h + .005 * shoulder)
+	var width := .157 + .063 * smoothstep(.0, .33, h) + (.105 + .009 * tier + .009 * quality) * h
+	var yoke := .049 * (1. - t*t) * shoulder
+	var sweep := .031 * h * h * sin(3. * h - 1.)
 	var reach := .636 + .073 * tier + .037 * quality + .028 * rank
 	var cut := .046 * cos(PI * t)
 	match family:
 		"Weirguard":
 			cut += .044 * cos(PI * t * 4)
 		"Crag":
-			cut = -.098 * int(absf(t) > .68)
+			cut = -.098 * smoothstep(.61, .77, side)
 		"Pinewatch":
 			cut = .18 * (1. - absf(t))
 		"Tideglass":
@@ -135,38 +145,43 @@ func _cloak_point(t: float, h: float) -> Vector3:
 		"Frostpine":
 			cut = .10 * cos(PI * t * 3) - .06 * absf(t)
 		"Moondrop":
-			cut = .176 * sqrt(1. - t * t)
+			cut = .176 * (sqrt(1.04 - t * t) - .2)
 		"Ashwing":
 			cut = .145 * sin(absf(t) * PI)
 	return Vector3(
-		t * (.248 + (.054 + .008 * tier + .012 * quality) * h),
-		-.047 - reach * h - cut * h * h + .036 * h * h * cos(PI * t * (quality + 1)),
-		-.089 - .213 * h + .042 * t * t + flutter
+		t * width + sweep,
+		-.012 - reach * h - yoke + (.068 * t*t + pleat * .54) * h*h - cut * h*h*h*h,
+		-.097 - .249 * h + (.053 + .036 * h) * t*t + pleat - .028 * sin(PI*h)
 	)
 
 
 func _cloak() -> void:
-	# Send continuous pattern coordinates with the cloth. The negative finish
-	# identifies the woven motif, maintaining a single draw and moving all
-	# details together as the cape folds and the wearer runs.
+	# A single, indexed cloth panel. Use both neighbouring pleats to
+	# estimate the normal even at the edges of the embroidered border.
+	const ACROSS := 48
+	const DOWN := 18
 	var code := -float(LIVERIES.keys().find(family) + 2)
-	var cuts := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
-	for i in 32:
-		for j in 14:
-			var points := PackedVector3Array()
-			var coords := PackedVector2Array()
-			for corner in cuts:
-				var t := (i + corner.x) / 16. - 1.
-				var h := (j + corner.y) / 14.
-				points.append(_cloak_point(t, h))
-				coords.append(Vector2(t, h))
-			var normal := (points[1] - points[0]).cross(points[3] - points[0]).normalized()
-			tool.set_normal(normal)
-			tool.set_color(dye.srgb_to_linear())
+	var grid := PackedVector3Array()
+	for row in DOWN + 1:
+		for col in ACROSS + 1:
+			grid.append(_cloak_point(2. * col / ACROSS - 1., float(row) / DOWN))
+	var stride := ACROSS + 1
+	for row in DOWN + 1:
+		for col in stride:
+			var at := row * stride + col
+			var dx := grid[at + int(col < ACROSS)] - grid[at - int(col > 0)]
+			var dy := grid[at + stride * int(row < DOWN)] - grid[at - stride * int(row > 0)]
+			var uv := Vector2(2. * col / ACROSS - 1., float(row) / DOWN)
+			var cavity := .5 + .5 * sin(13. * uv.x + 2.06 * uv.y + .86 * sin(4.7 * uv.x - uv.y))
+			var shade := .95 - .22 * cavity - .18 * (1. - smoothstep(.0, .22, uv.y))
+			tool.set_normal(dx.cross(dy).normalized())
+			tool.set_color(dye.srgb_to_linear().darkened(1. - shade))
 			tool.set_uv(Vector2(code, rank))
-			for v in [0, 1, 2, 2, 3, 0]:
-				tool.set_uv2(coords[v])
-				tool.add_vertex(points[v])
+			tool.set_uv2(uv)
+			tool.add_vertex(grid[at])
+			if row < DOWN and col < ACROSS:
+				for offset in [0, 1, stride + 1, stride + 1, stride, 0]:
+					tool.add_index(at + offset)
 
 
 # Build once per combination of garment and jewelry. Coat and fitted yoke

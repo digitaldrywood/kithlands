@@ -172,18 +172,8 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	motes.gravity = Vector3(0.035, 0.12, 0)
 	motes.mesh = QuadMesh.new()
 	motes.mesh.size = Vector2(0.061, 0.061)
-	var dust := StandardMaterial3D.new()
-	dust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dust.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	dust.vertex_color_use_as_albedo = true
-	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var falloff := GradientTexture2D.new()
-	falloff.fill = GradientTexture2D.FILL_RADIAL
-	falloff.fill_from = Vector2(0.5, 0.5)
-	falloff.fill_to = Vector2(1, 0.5)
-	falloff.gradient = Gradient.new()
-	falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
-	dust.albedo_texture = falloff
+	var dust := ShaderMaterial.new()
+	dust.shader = preload("res://field_motes.gdshader")
 	motes.mesh.material = dust
 	set_look(0)
 

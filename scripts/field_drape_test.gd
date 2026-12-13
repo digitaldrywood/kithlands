@@ -22,6 +22,28 @@ func _exercise(id: String, code: String) -> void:
 	hero.spawn({"hero_id": id, "id": "0", "x": 0., "z": 0., "appearance": code}, false)
 	hero.rotation.y = 0.
 	var cloth: RefCounted = hero._drape
+	var mantle: MeshInstance3D = cloth._mantle
+	var stock := mantle.mesh
+	if id in ["oren","kest","fenn"]:
+		check(cloth._coat.is_empty(), id + " treated fan as fabric")
+	else:
+		check(cloth._coat.size() == stock.get_surface_count(), id + " missing lining")
+		var bounds := stock.get_aabb()
+		for mat in cloth._coat:
+			var drop: Vector2 = mat.get_shader_parameter("drop")
+			check(absf((drop.x - bounds.position.y)*drop.y - 1.) < .001, id + " short hem")
+			check(absf((drop.x - bounds.end.y)*drop.y) < .001, id + " shifted yoke")
+	var cape := mantle.get_node("FittedCloak") as MeshInstance3D
+	var item := {"slot":"cloak", "equipped":true, "set_name":"Weirguard", "role":"Tank", "rarity":"rare"}
+	hero.attire.refresh([item],"Tank")
+	cloth.advance(.03,.8)
+	check(mantle.mesh == null and cape.visible and cape.mesh != null, id + " cloak swap")
+	check(cloth._cape.get_shader_parameter("draft").z > 0., id + " rigid fitted hem")
+	hero.attire.refresh([],"Tank")
+	cloth.advance(.03,0.)
+	check(mantle.mesh == stock and not cape.visible, id + " lost original")
+	for i in cloth._coat.size():
+		check(mantle.get_surface_override_material(i) == cloth._coat[i], id + " lost material")
 	DRAPE.climate(root, "alden", "Rain", false)
 	for i in 90:
 		cloth.advance(1. / 60., 0.)

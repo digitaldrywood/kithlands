@@ -28,6 +28,28 @@ func geometry(part: String, item: Dictionary, grade: int) -> int:
 	if part == "cloak":
 		var uvs: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV2]
 		check(uvs.size() == vertices.size(), item.id + " broken embroidery")
+		var faces: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+		check(faces.size() > vertices.size()*4, item.id + " split pleats")
+		check(normals.size() == vertices.size(), item.id + " missing normals")
+		var collar := 0.
+		var hem := 0.
+		for i in vertices.size():
+			if uvs[i].y == 0.:
+				collar = maxf(collar, absf(vertices[i].x))
+			if uvs[i].y == 1.:
+				hem = maxf(hem, absf(vertices[i].x))
+			if not normals[i].is_normalized() or normals[i].z >= 0.:
+				check(false, item.id + " inverted normal at " + str(uvs[i]))
+				break
+		check(hem > collar * 1.5, item.id + " ungathered cloak")
+		for i in range(0,faces.size(),3):
+			var a := vertices[faces[i]]
+			var b := vertices[faces[i+1]]
+			var c := vertices[faces[i+2]]
+			if (b-a).cross(c-a).z >= 0.:
+				check(false, item.id + " reversed hem at " + str(uvs[faces[i]]))
+				break
 	count += 1
 	return hash(vertices)
 
