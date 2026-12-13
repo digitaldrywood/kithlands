@@ -974,11 +974,7 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var option: Dictionary = h.classes[i]
 		var box := _plate(classes[i], i == path)
 		var p := box.position
-		var icon: String = {
-			"cleave": "slash", "spring": "mend", "flame": "spark",
-			"oath": "moonwell", "song": "rally", "anchor": "guard"
-		}.get(option.id, option.id)
-		var glyph: Texture2D = HUD.ICONS.get(option.id, HUD.ICONS.get(icon, HUD.COMPASS_ICON))
+		var glyph := HUD.class_icon(option.id)
 		var color := GOLD if i == path else MILK
 		var role := "%s  ·  %s" % [option.role, option.starter_armor]
 		var accent := Color(ROLE[option.role])

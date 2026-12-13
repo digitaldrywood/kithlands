@@ -171,12 +171,16 @@ func TestTechniqueSignatures(t *testing.T) {
 					base := f.classEffect(tank).Seconds + f.talent(tank, "brace")
 					assert(f.Foes[0].Bind, base+v)
 					assert(f.Foes[1].Bind, base)
+					assert(f.Foes[0].Lockdown, base+v)
+					assert(f.Foes[1].Lockdown, base)
 				case "bulwark":
 					assert(f.Cooldowns["guard"], 5-v)
 				case "encore":
 					assert(f.Haste, f.classEffect(striker).Seconds+v)
+					assert(f.frame(false).Party[tank].Quickstep, f.Haste)
 				case "vigil":
 					assert(f.Cooldowns["intercede:"+f.Lineup[protected]], f.veilDuration(healer)+v)
+					assert(f.frame(false).Party[protected].Intercede, f.veilDuration(healer)+v)
 				case "tithe":
 					assert(f.Mana[tank], 33+v)
 				case "sweep":

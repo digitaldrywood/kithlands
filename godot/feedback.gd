@@ -110,9 +110,9 @@ var decks := {}
 var calls := {}
 var windups := {}
 var voices := 0
-var _closing := false
 var scenery_at := 0
 var variation := RandomNumberGenerator.new()
+var _closing := false
 var _trail_mesh: PlaneMesh
 var _trail_program: Shader
 
@@ -381,6 +381,13 @@ func rupture(hit: Dictionary) -> void:
 			play_effect("fracture", at, -3.)
 
 
+# Signature events belong to the caster. A party-wide heal or root produces
+# one musical gesture even when several targets react on the same frame.
+func play_signature(id: String, world_position: Vector3) -> void:
+	if id in ["oath", "song", "anchor"] and world_position.is_finite():
+		play_effect(id, Vector2(world_position.x, world_position.z), 0., 1.)
+
+
 func impact(hit: Dictionary, at := Vector2.INF, source := Vector2.INF) -> void:
 	var origin: String = calls.get(hit.get("actor", ""), "")
 	var cue_id := "spark"
@@ -474,6 +481,7 @@ func warm_combat(sky: Environment) -> void:
 		preload("res://field_weave.gd").shared_shader(),
 		_trail_program,
 		SHOT,
+		preload("res://signature_aura.gdshader"),
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://briar.gdshader"),

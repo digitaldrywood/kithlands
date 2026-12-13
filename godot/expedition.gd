@@ -688,6 +688,9 @@ func receive(data: Dictionary) -> void:
 			if not hostile and data.combat:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
+			preload("res://signature_aura.gd").sync(
+				actors[entity.id], entity, shelf.settings.values.motion > 0
+			)
 			if hostile and selected and hud.visible:
 				# The target card already carries the name, health and spell timer.
 				actors[entity.id].badge.hide()
@@ -822,6 +825,13 @@ func draw_route(start: Vector3, route: Array) -> void:
 
 
 func play_event(hit: Dictionary) -> void:
+	if hit.kind == "signature":
+		# One release per cast. The persistent markings come from actor
+		# snapshots so a resume can restore them without replaying audio.
+		var origin = actors.get(hit.actor)
+		if origin and origin.visible:
+			feedback.play_signature(hit.label, origin.global_position)
+		return
 	if hit.kind == "rupture":
 		var wave := preload("res://rupture.gd").new()
 		feedback.rupture(hit)

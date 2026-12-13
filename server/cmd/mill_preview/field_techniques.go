@@ -250,7 +250,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		if e.Bind >= duration {
 			return false
 		}
-		e.Bind = duration
+		e.pin(duration)
 	case "bulwark":
 		return f.techniqueRecharge("guard", v)
 	case "encore":
@@ -258,7 +258,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		if f.Haste >= duration {
 			return false
 		}
-		f.Haste = duration
+		f.quickstep(duration)
 	case "vigil":
 		for _, id := range f.Lineup[:f.Progress.Size] {
 			key := "intercede:" + id

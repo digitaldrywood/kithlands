@@ -751,3 +751,44 @@ line(
     0.36,
 )
 render(mix, "watchfires", 0.053, 0.5)
+
+# Three signatures share the score's D minor, 96 BPM and instrument palette.
+# Intercede opens the fifth from a struck bowl into a soft answering choir.
+rng = np.random.default_rng(7349)
+step = BEAT / 4
+foley(
+    "oath",
+    1.03,
+    [
+        (0, glass(62, 0.89), 0.63),
+        (0.012, dust(1450, 0.19, 0.026), 0.095),
+        (0.025, vowel(57, 0.97, False), 1.45),
+        (step, glass(69, 0.75), 0.47),
+        (step * 2, glass(74, 0.65), 0.27),
+    ],
+)
+# Quickstep is a picked D-F-A-D run with the final octave on the offbeat.
+foley(
+    "song",
+    0.8,
+    [
+        (0, voice(62, 0.52, "lute"), 0.66),
+        (step, voice(65, 0.44, "pizz"), 0.61),
+        (step * 1.5, voice(69, 0.42, "lute"), 0.54),
+        (step * 2, voice(74, 0.47, "lute"), 0.74),
+        (step * 2, voice(62, 0.45, "reed"), 0.22),
+    ],
+)
+# Lockdown's two chain catches close on a low D drum and a ringing iron fifth.
+foley(
+    "anchor",
+    0.77,
+    [
+        (0, ring(880, 0.22), 0.27),
+        (0.004, dust(2300, 0.14), 0.18),
+        (step / 2, ring(587.33, 0.26), 0.35),
+        (step, strike(73.42, 0.32), 0.77),
+        (step, ring(220, 0.55), 0.42),
+        (step + 0.013, dust(410, 0.36), 0.24),
+    ],
+)

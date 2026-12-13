@@ -36,5 +36,23 @@ func _initialize() -> void:
 	lines.clear()
 	Guide.detail(boon, info, lines)
 	assert(lines.size() == 2 and lines[1] == "Food")
+	_badges()
 	print("Powers binding, range, reason and boon checks passed")
 	quit()
+
+
+func _badges() -> void:
+	var hud := {"sheet": {"size": Vector2(740, 1120)}, "hotkeys": [], "skills": [], "age": 0.}
+	for i in 4:
+		var key := Button.new()
+		key.position = Vector2(20 + i * 70, 1016)
+		key.size = Vector2(64, 64)
+		hud.hotkeys.append(key)
+		hud.skills.append({"link_time": 2. if i != 1 else 0.})
+	var first := Guide.badge_rect(hud, hud.hotkeys[0].get_rect(), 86.)
+	assert(first.position.x >= 4 and first.size.x >= 86.)
+	var third := Guide.badge_rect(hud, hud.hotkeys[2].get_rect(), 77.)
+	var fourth := Guide.badge_rect(hud, hud.hotkeys[3].get_rect(), 70.)
+	assert(third.size.x >= 77. and third.end.x < fourth.position.x)
+	for key in hud.hotkeys:
+		key.free()

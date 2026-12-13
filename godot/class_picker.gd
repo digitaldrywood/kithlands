@@ -1,6 +1,7 @@
 extends Control
 
 signal ordered(id: String)
+const HUD := preload("res://field_hud.gd")
 var toggle := Button.new()
 var body := PanelContainer.new()
 var scroll := ScrollContainer.new()
@@ -122,6 +123,8 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		var button := Button.new()
 		choices.add_child(button)
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_constant_override("icon_max_width", 36)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_style(button)
 		button.pressed.connect(_choose.bind(buttons.size()))
@@ -132,6 +135,7 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 		if not b.visible:
 			continue
 		var c: Dictionary = hero.classes[i]
+		b.icon = HUD.class_icon(c.id)
 		var selected: bool = c.id == hero.class_id
 		b.disabled = selected or not data.can_swap
 		var detail: String = "Signature   ·   " + c.signature

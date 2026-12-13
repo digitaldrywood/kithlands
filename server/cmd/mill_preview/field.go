@@ -596,6 +596,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
 		frame.Party[i].IncomingHeal = incoming[i]
+		if m.HP > 0 {
+			frame.Party[i].Intercede = f.Cooldowns["intercede:"+f.Lineup[i]]
+			frame.Party[i].Quickstep = min(f.Haste, f.Cooldowns["quickstep"])
+		}
 		if remaining := f.Cooldowns["wound:"+f.Lineup[i]]; remaining > 0 {
 			frame.Party[i].Wound = remaining
 			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent
@@ -618,6 +622,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		f.nativeAppearance(&e.fieldEnemy)
 		// Presentation only. Keep the saved Aftershock flag on foeState.
 		e.FollowUp = e.Aftershock && liveBlast(&e)
+		e.Lockdown = min(e.Lockdown, e.Bind)
+		if e.HP <= 0 || e.Returning || !e.Chasing {
+			e.Lockdown = 0
+		}
 		if f.bellGuard(e.ID) {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
 		}

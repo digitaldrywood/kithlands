@@ -76,7 +76,14 @@ func TestHybridControlAndTempo(t *testing.T) {
 		t.Fatal("expected haste instead of a second hit", f.Haste)
 	}
 	f.castSlash(&f.Foes[0])
+	frame := f.frame(false)
+	if cues := signatureCues(frame); len(cues) != 2 {
+		t.Fatalf("wanted one cue each for Quickstep and multi-target Lockdown, got %+v", cues)
+	}
 	for j, e := range f.Foes {
+		if frame.Enemies[j].Lockdown != e.Bind {
+			t.Fatalf("incorrect Lockdown marker on %d", j)
+		}
 		if (e.Bind == 2.5) != (j < 2) || j >= 2 && e.Bind != 0 {
 			t.Fatalf("unexpected bind on %d: %v", j, e.Bind)
 		}

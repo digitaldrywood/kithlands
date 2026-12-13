@@ -293,6 +293,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	spec := f.rules.Foes[e.Kind]
 	e.LootID = ""
+	e.Lockdown = 0
 	e.Status = "Defeated"
 	e.Respawn = spec.Respawn
 	e.Chasing = false
@@ -400,7 +401,7 @@ func (e *foeState) disengage() {
 	e.Status = "Returning"
 	e.endWindup()
 	e.Stun = 0
-	e.Bind = 0
+	e.Bind, e.Lockdown = 0, 0
 	e.Hits = 0
 	e.Phase = 1
 	e.Timer = 0
@@ -567,6 +568,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		phase.Power += rule.Power
 	}
 	e.Bind = max(0, e.Bind-dt)
+	e.Lockdown = max(0, e.Lockdown-dt)
 	if e.Stun > 0 {
 		e.Stun -= dt
 		e.Status = "Stunned"

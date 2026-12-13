@@ -823,5 +823,6 @@ Added December 12 at the player's request.
 - [x] Give each homeland a taught and a discoverable [pattern](EXPEDITION_PATTERNS.md).
 - [x] Add [shared storage](EXPEDITION_STORAGE.md) within an adventure, personal packs, purchasable and craftable upgrades, material stacks, automatic sorting, per-hero pack filters and saved routing for new gear.
 - [x] [Resolve competing pack assignments](proofs/expedition-packing-wNZkHIZi/README.md) without moving existing gear. Protect commissions above the buyer’s level and reject stale delivery quotes.
+- [x] Show and sound [each hybrid specialty](proofs/expedition-cadence-vitei3pz/README.md) through party handoffs.
 - [x] Offer [four or five careers per ancestry](proofs/expedition-classes-1calfDYR/README.md), including a plate healer, a support damage dealer and a control tank. Keep the three active party slots.
 - [x] Position companions according to their reach, available cover and front line. Show incoming and outgoing ranged attacks and distinguish melee from ranged opponents on the target panel.

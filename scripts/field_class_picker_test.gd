@@ -74,7 +74,15 @@ func _run() -> void:
 		assert(picker.body.get_rect().end.y <= holder.size.y)
 		assert(picker.buttons[0].disabled)
 		for i in picker.buttons.size():
-			assert(picker.buttons[i].visible == (i < count))
+			var button := picker.buttons[i]
+			assert(button.visible == (i < count))
+			if button.visible:
+				var id: String = hero.classes[i].id
+				assert(button.icon == Founding.HUD.class_icon(id))
+				assert(button.icon != Founding.HUD.COMPASS_ICON)
+				if id in ["oath", "song", "anchor"]:
+					assert(button.icon == Founding.HUD.ICONS.get(id))
+					assert(button.icon.resource_path == "res://icons/%s.svg" % id)
 		var last := picker.buttons[count - 1]
 		assert(last.accessibility_name.begins_with(Picker.describe(hero.classes.back(), false)))
 		assert(last.accessibility_name.contains(hero.classes.back().description))

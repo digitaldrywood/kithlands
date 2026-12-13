@@ -235,12 +235,35 @@ static func _mentoring(e: Dictionary, lines: PackedStringArray, progress: bool) 
 	lines.append("[color=#a5e3b4]" + hint + "[/color]")
 
 
+# An active follow-through can borrow half an empty slot on either side.
+# Bound it by the adjacent live labels and keep a gap between their borders.
+static func badge_rect(hud, r: Rect2, width: float) -> Rect2:
+	var left := maxf(4., r.position.x - r.size.x * .5)
+	var right := minf(hud.sheet.size.x - 4., r.end.x + r.size.x * .5)
+	for i in mini(hud.skills.size(), hud.hotkeys.size()):
+		if not hud.hotkeys[i].visible or hud.skills[i].get("link_time", 0.) <= hud.age:
+			continue
+		var other: Rect2 = hud.hotkeys[i].get_rect()
+		if other.end.x < r.position.x:
+			left = maxf(left, (r.position.x + other.end.x) * .5 + 1.)
+		elif other.position.x > r.end.x:
+			right = minf(right, (r.end.x + other.position.x) * .5 - 1.)
+	width = minf(maxf(width, r.size.x), right - left)
+	var x := clampf(r.get_center().x - width * .5, left, right - width)
+	return Rect2(roundf(x), r.position.y - 26, floorf(width), 23)
+
+
 static func link_badge(hud, r: Rect2, label: String) -> void:
 	var light := Color("83ebd5")
 	hud.canvas.draw_rect(r.grow(1), light, false, 2.0)
-	var callout := Rect2(r.position.x - 3, r.position.y - 26, r.size.x + 6, 23)
+	var pt := 13
+	var width: float = hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
+	var callout := badge_rect(hud, r, width + 10.)
+	while pt > 11 and width + 2. > callout.size.x:
+		pt -= 1
+		width = hud.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
 	hud._box(callout, light)
-	hud._text(callout, label, 13, light)
+	hud._text(callout, label, pt, light)
 
 
 static func approach(hud, r: Rect2, label: String) -> void:

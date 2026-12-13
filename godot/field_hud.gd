@@ -45,6 +45,9 @@ const ART := {
 	"bag": preload("res://icons/bag.svg"),
 }
 const ICONS := {
+	"oath": preload("res://icons/oath.svg"),
+	"song": preload("res://icons/song.svg"),
+	"anchor": preload("res://icons/anchor.svg"),
 	"rally": preload("res://icons/rally.svg"),
 	"caldera": preload("res://icons/caldera.svg"),
 	"moonwell": preload("res://icons/moonwell.svg"),
@@ -162,6 +165,11 @@ var toast := ""
 var toast_left := 0.0
 var font: Font
 var cameos := CAMEO.new()
+
+
+static func class_icon(id: String) -> Texture2D:
+	var key: String = {"cleave": "slash", "spring": "mend", "flame": "spark"}.get(id, id)
+	return ICONS.get(key, COMPASS_ICON)
 
 
 static func portrait(id: String, fallback: Texture2D = null) -> Texture2D:

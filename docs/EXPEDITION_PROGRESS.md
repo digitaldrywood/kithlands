@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+## December 13 · Reading a party fight
+
+[Mac and Chrome captures and test commands](proofs/expedition-cadence-vitei3pz/README.md)
+cover the three class icons, distinct cast sounds and overlapping effects.
+Read-only browser drills can use a separate port if another version is open.
+Regular adventures still keep one server per save.
+
 ## December 13 · Classes and combat distance
 
 [Compare all 38 combinations](proofs/expedition-classes-1calfDYR/README.md). In **Class drill.command**, switch from the Ironbound to the Skald or Oathkeeper and watch the party adjust its distance. A Copper Thief, Moss Jelly or Undertow Archivist can now fire from a distance. Break line of sight to prevent the shot.

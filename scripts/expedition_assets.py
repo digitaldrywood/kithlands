@@ -59,7 +59,7 @@ GROUPS = [
         "audio/sfx",
         "wav",
         "art/score.py",
-        "bark boot bow briar bubbles cart chime coins craft embers equip forge frog gather guard hawk hit ice level mend notice owl page quarry rime sand snow spark splash spring stir stone strike sunder tap tide timber warbler wings",
+        "anchor bark boot bow briar bubbles cart chime coins craft embers equip forge frog gather guard hawk hit ice level mend notice oath owl page quarry rime sand snow song spark splash spring stir stone strike sunder tap tide timber warbler wings",
     ),
     (
         "compass",
@@ -77,14 +77,14 @@ GROUPS = [
         "icons",
         "svg",
         None,
-        "alden_land bag barrier bedrock bezel bloom brin brin_land caldera chain compass confluence_land disc ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land spark tide vanguard vara vara_land vault_land ward",
+        "alden_land anchor bag barrier bedrock bezel bloom brin brin_land caldera chain compass confluence_land disc ember fenn fenn_land folio frost gale guard interrupt kest kest_land leech mend mira_land moonwell oath oren oren_land potion quake rally retreat rime rook_land roots rush sage scroll slash sol sol_land song spark tide vanguard vara vara_land vault_land ward",
     ),
     ("", "gdshaderinc", None, "sightline regional_materials stream_bed millrace"),
     (
         "",
         "gdshader",
         None,
-        "ancestry_hall buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom",
+        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom",
     ),
 ]
 

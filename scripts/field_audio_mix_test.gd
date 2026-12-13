@@ -31,6 +31,34 @@ func _listen(label: String, bus: String, seconds := .36) -> void:
 	_check(n > 0 and rms > .0001 and peak < 1., label + " silent, stalled or clipped")
 
 
+func _signatures(fx: Feedback) -> void:
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	fx.listener = AudioListener3D.new()
+	fx.add_child(fx.listener)
+	fx.listener.make_current()
+	var caster := Vector3(2, 0, -3)
+	fx.play_signature("spring", caster)
+	fx.muted = true
+	fx.play_signature("song", caster)
+	fx.muted = false
+	_check(fx.voices == 0, "unsupported and muted signatures must stay silent")
+	for id in ["oath", "song", "anchor"]:
+		captures.Effects.clear_buffer()
+		fx.play_signature(id, caster)
+		fx.play_signature(id, caster)
+		_check(fx.voices == 1, "single signature cue " + id)
+		var voice := fx.get_child(-1) as AudioStreamPlayer3D
+		_check(voice and voice.bus == &"Effects", "spatial effects routing " + id)
+		if voice:
+			_check(voice.global_position == Vector3(2, 1, -3), "caster position " + id)
+			_check(voice.stream == fx.sounds[id] and voice.pitch_scale == 1., "tuning " + id)
+		await _listen(id, "Effects", 1.24)
+		_check(fx.voices == 0, "signature voice cleanup " + id)
+	fx.listener.free()
+	camera.free()
+
+
 func _run() -> void:
 	for bus in ["Effects", "Ambience", "Music"]:
 		var capture := AudioEffectCapture.new()
@@ -88,6 +116,7 @@ func _run() -> void:
 		captures.Effects.clear_buffer()
 		fx.rupture({"label": motion, "x": 0., "z": 0.})
 		await _listen(motion, "Effects", 1.3)
+	await _signatures(fx)
 	var climate := preload("res://field_climate.gd").new()
 	root.add_child(climate)
 	var sky := preload("res://atmosphere.gd").new()

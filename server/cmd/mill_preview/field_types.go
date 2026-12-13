@@ -140,6 +140,8 @@ type fieldCast struct {
 }
 
 type fieldMember struct {
+	Intercede    float64  `json:"intercede,omitempty"`
+	Quickstep    float64  `json:"quickstep,omitempty"`
 	IncomingHeal int      `json:"incoming_heal,omitempty"`
 	Wound        float64  `json:"wound,omitempty"`
 	HealLoss     int      `json:"heal_loss,omitempty"`
@@ -172,6 +174,7 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
+	Lockdown float64 `json:"lockdown,omitempty"`
 	FollowUp bool    `json:"follow_up,omitempty"`
 	LootID   string  `json:"loot_id,omitempty"`
 	Variant  string  `json:"variant,omitempty"`

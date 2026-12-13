@@ -212,6 +212,13 @@ try {
     const entry = {
       ...(hybrids && {
         skills: f.skills.map((s) => s.name),
+        icons: f.skills.map((s) => s.icon),
+        releases: (f.events ?? [])
+          .filter((e) => e.kind === "signature")
+          .map((e) => e.label),
+        protected: f.party.filter((m) => m.intercede > 0).map((m) => m.hero_id),
+        fast: f.party.filter((m) => m.quickstep > 0).length,
+        pinned: f.enemies.filter((m) => m.lockdown > 0).map((m) => m.id),
         party: f.party.map((h) => h.hero_id),
       }),
       attempt: f.drill_attempt,
@@ -287,6 +294,7 @@ try {
     }
     const last = trace.at(-1);
     if (
+      hybrids ||
       detour ||
       reckoning ||
       briar ||
@@ -454,6 +462,10 @@ try {
     assert.deepEqual(opening.party, ["kest", "brin", "alden"]);
     for (const name of ["Lockdown", "Quickstep", "Intercede"])
       assert(opening.skills.includes(name), name);
+    assert.deepEqual(
+      [opening.icons[0], opening.icons[2], opening.icons[3]],
+      ["anchor", "song", "oath"],
+    );
     for (const [index, key] of [
       [0, "1"],
       [1, "3"],
@@ -468,6 +480,20 @@ try {
       await shot("hybrids-" + key);
     }
     assert.deepEqual(errors, []);
+    for (const move of ["anchor", "song", "oath"])
+      assert(
+        trace.some((f) => f.releases.includes(move)),
+        move,
+      );
+    assert(
+      trace.some(
+        (f) =>
+          f.fast === 3 &&
+          f.protected.length === 1 &&
+          f.pinned.includes("lock_captain"),
+      ),
+      "missing simultaneous effects",
+    );
     console.log("PASS · Three signatures and party handoffs");
   } else if (reckoning && (defend || interrupt)) {
     assert(defend !== interrupt && !process.argv.includes("--evade"));

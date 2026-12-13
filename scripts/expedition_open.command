@@ -33,6 +33,16 @@ if [[ "$company" == hybrids || "$company" == battle || "$company" == vesper || "
   # The drill server reads this file once and keeps settings in memory.
   dir="$PWD"
   drill=true
+  # Older packages may still be running. Only drills are read-only, so
+  # allow them to coexist without sharing a mutable adventure save.
+  first=$port
+  for ((offset=100;offset<=900;offset+=100)); do
+    prior=$(curl --noproxy '*' -fsS --max-time 1 "${url}release.txt" 2>/dev/null) || break
+    [[ "$prior" =~ ^[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}$ ]] || break
+    port=$((first + offset))
+    url="http://127.0.0.1:$port/"
+    if same_release; then show_game; exit 0; fi
+  done
   echo "Practice party. Press F8 or tap Drill to retry the encounter."
 else
   dir="$HOME/Library/Application Support/Kithlands"

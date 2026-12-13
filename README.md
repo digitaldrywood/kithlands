@@ -18,6 +18,12 @@ A tank moves in, a melee companion flanks, and ranged companions look for clear
 shots from farther back. Without a tank, a melee fighter or a plate healer
 can take point. Move your own hero whenever you like.
 
+[Read the fight](docs/proofs/expedition-cadence-vitei3pz/README.md) by watching
+who wears each effect. Ironbound pins enemies in bronze links, Skald gives
+friends twin trails and Oathkeeper shields an ally in gold. To build your own,
+start with the timers in `server/cmd/mill_preview/hybrid.go`, follow them into
+`godot/signature_aura.gd`, then listen to the instruments made by `art/score.py`.
+
 ## Build and play the 3D game
 
 Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to

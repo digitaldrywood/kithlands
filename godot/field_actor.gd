@@ -4,6 +4,7 @@ signal melee_contact(edge: Vector3)
 signal spell_release(point: Vector3, tint: Color)
 signal mend_release(point: Vector3, tint: Color)
 
+var signature: MeshInstance3D
 var weave: RefCounted
 
 const HIDE_KIT := preload("res://field_hide.gd")

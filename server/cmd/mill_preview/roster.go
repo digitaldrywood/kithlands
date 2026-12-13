@@ -285,6 +285,7 @@ func (f *fieldSession) resetActions() {
 	f.Pool = emberPool{}
 	f.Tide = nil
 	f.Haste = 0
+	delete(f.Cooldowns, "quickstep")
 	f.Target = ""
 	f.pending = ""
 	f.engaging = ""
@@ -466,6 +467,9 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 			}
 			s.Cost, s.Cooldown, s.Duration = basic.Cost, basic.Cooldown, basic.Duration
 		} else {
+			if hero.ClassID != hero.Trait {
+				s.Icon = hero.ClassID
+			}
 			switch hero.ClassID {
 			case "anchor", "song", "oath", "cleave", "chain", "spring", "barrier", "bloom", "ward":
 				s.AOE = true
@@ -625,10 +629,14 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	if automatic && signature && f.hero(f.Lineup[i]).ClassID == "chain" {
 		profile, custom = f.activeProfile(i)
 	}
+	before := target.HP
 	f.hit(target, i, f.sparkPower(i, target, level), "spark")
 	if f.hero(f.Lineup[i]).ClassID == "song" {
 		if signature {
-			f.Haste = max(f.Haste, f.classEffect(i).Seconds)
+			if target.HP < before {
+				f.quickstep(f.classEffect(i).Seconds)
+				f.signatureEvent(i, target.ID)
+			}
 		} else if level >= f.rules.ApprenticeLevel {
 			f.Attack[i] = max(0, f.Attack[i]-f.rules.Apprentice["song"].Seconds)
 		}
