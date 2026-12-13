@@ -209,7 +209,10 @@ when needed. Shared vegetation ships in the main pack. Verify a round trip with
   the harvest mesh after choosing its final geometry. The parent controls
   visibility, the source mesh owns the reusable mask, and the shader
   samples the homeland grade at each grid vertex. Keep fishing pools and
-  raised planters separate from the ground plane.
+  raised planters separate from the ground plane. In garden_plot.gd the
+  soil shade uses a second copy of the bed mesh. The shader bounds it to
+  the furrows so wet soil stays inside the wooden frame. The crop and its
+  shadow share a scale and disappear together at harvest.
 - `art/origin_evidence.py` uses the same linear pigment encoding as
   `art/region.py`. Keep glass, brass and bloom pigments in sync with
   `godot/regional_materials.gdshaderinc` to retain per-face finishes on

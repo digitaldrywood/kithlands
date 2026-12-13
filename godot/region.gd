@@ -69,14 +69,7 @@ const SPECIAL := {"apple": "Apples", "apiary": "Hive"}
 const PEOPLE := {
 	"warden": "Warden", "market": "Trader", "hermit": "Hermit", "shaft": "Miner", "farmer": "Weaver"
 }
-const PRODUCE := {
-	"flax": "Flax",
-	"sage": "Sage",
-	"apple": "Sapling",
-	"pumpkin": "Squash",
-	"blossom": "Moon",
-	"sunroot": "Sunroot"
-}
+const GARDEN := preload("res://garden_plot.gd")
 # ground, road, light, home, destination, canopy, understory, settlement ornament
 const BIOMES := {
 	"alden": ["456538", "95693f", "ffab50", "Weirhouse", "Watch", "Alder", "Fern", "Beacon"],
@@ -107,6 +100,7 @@ var orchard: Node3D
 var residents := preload("res://region_residents.gd").new()
 var millwheels: Array[MeshInstance3D] = []
 var beds: Dictionary = {}
+var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var harvest: Dictionary = {}
 var library: Dictionary = {}
@@ -223,12 +217,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			else:
 				prologues[site.story].evidence.append(site)
 			continue
-		if site.kind == "plant" and site.id != "plot":
-			var bed := prop("Seedbed", site.x, site.z - 0.76)
-			var plant := prop("Flax", site.x, site.z - 0.76)
-			plant.position.y = 0.112
-			plant.hide()
-			beds[site.id] = {"bed": bed, "plant": plant}
+		if site.kind == "plant":
+			beds[site.id] = _garden.mount(self, site)
 			continue
 		if site.kind == "dial" or site.id.begins_with("amber_"):
 			orchard.site(self, site)
@@ -545,31 +535,7 @@ func refresh(data: Dictionary) -> void:
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
 		item.visible = id in active
-	for id in beds:
-		var record: Dictionary = beds[id]
-		var plant: MeshInstance3D = record.plant
-		var bed: MeshInstance3D = record.bed
-		var watered := false
-		var occupied := false
-		for crop in data.get("crops", []):
-			if crop.plot != id:
-				continue
-			occupied = true
-			watered = crop.watered
-			var model: Mesh = library[PRODUCE.get(crop.id, "Flax")]
-			if plant.mesh != model:
-				plant.mesh = model
-			var grow := clampf(1.0 - crop.remaining / maxf(0.1, crop.duration), 0, 1)
-			plant.scale = (
-				Vector3.ONE
-				if crop.ripe
-				else Vector3(0.68 + 0.26 * grow, 0.23 + 0.61 * grow, 0.68 + 0.26 * grow)
-			)
-			break
-		plant.visible = occupied
-		var soil: Mesh = library["Irrigated" if watered else "Seedbed"]
-		if bed.mesh != soil:
-			bed.mesh = soil
+	_garden.refresh(beds, library, materials, data)
 
 
 func lamp(x: float, z: float, tint: Color, energy: float = 1.4, height: float = 2.06) -> void:

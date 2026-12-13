@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Crops in raised beds
+
+[Mac and browser garden comparisons](proofs/expedition-croplight-RQENFIt1/README.md)
+cover camp and regional beds. Checked 72 combinations, older flax frames,
+291,741 terrain samples, 27 roofs and 880 client tests. Local captures
+include croplight-RQENFIt1/viewer/index.html and party-orders-RqJDhR/harvested.png.
+The Chrome run used the normal clock and saved the watered apple before reload.
+
 ## December 12 · Gathering nodes and regional chests
 
 [Matched images, costs, coverage and commands](proofs/expedition-roots-lJnFbfMn/README.md)

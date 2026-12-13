@@ -1,0 +1,10 @@
+PROFILE first_frame_ms 7472
+PROFILE sprout {"calls":195,"combat_frames":0,"fps":119.9,"frames":205,"gpu_bytes":172790252.0,"median_ms":8.3,"nodes":4042.0,"p95_ms":9.8,"primitives":316717,"slowest_ms":10.7,"static_bytes":0}
+PROFILE sprout-clean {"calls":88,"combat_frames":0,"fps":119.9,"frames":151,"gpu_bytes":172790252.0,"median_ms":8.3,"nodes":4042.0,"p95_ms":10.0,"primitives":314730,"slowest_ms":10.7,"static_bytes":0}
+PROFILE apple {"calls":195,"combat_frames":0,"fps":119.7,"frames":205,"gpu_bytes":172988402.0,"median_ms":8.3,"nodes":4042.0,"p95_ms":10.1,"primitives":324163,"slowest_ms":12.2,"static_bytes":0}
+PROFILE apple-clean {"calls":88,"combat_frames":0,"fps":119.8,"frames":151,"gpu_bytes":172988402.0,"median_ms":8.4,"nodes":4042.0,"p95_ms":9.9,"primitives":322176,"slowest_ms":10.3,"static_bytes":0}
+PROFILE squash {"calls":195,"combat_frames":0,"fps":120.0,"frames":206,"gpu_bytes":173084420.0,"median_ms":8.3,"nodes":4042.0,"p95_ms":10.1,"primitives":322497,"slowest_ms":11.3,"static_bytes":0}
+PROFILE squash-clean {"calls":88,"combat_frames":0,"fps":120.0,"frames":151,"gpu_bytes":173084420.0,"median_ms":8.3,"nodes":4042.0,"p95_ms":9.8,"primitives":320510,"slowest_ms":10.7,"static_bytes":0}
+PROFILE terrace {"calls":185,"combat_frames":0,"fps":119.9,"frames":205,"gpu_bytes":192034964.0,"median_ms":8.3,"nodes":4043.0,"p95_ms":10.0,"primitives":130946,"slowest_ms":10.7,"static_bytes":0}
+PROFILE terrace-clean {"calls":78,"combat_frames":0,"fps":120.0,"frames":152,"gpu_bytes":194140580.0,"median_ms":8.3,"nodes":4043.0,"p95_ms":10.1,"primitives":128959,"slowest_ms":10.3,"static_bytes":0}
+PROFILE finished

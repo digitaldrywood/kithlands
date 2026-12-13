@@ -25,7 +25,6 @@ var mill: Node3D
 var wheel: Node3D
 var camp: Node3D
 var herbs: Node3D
-var crop: Node3D
 var actors: Dictionary = {}
 var envoy := preload("res://field_envoy.gd").new()
 var markers: Dictionary = {}
@@ -100,8 +99,6 @@ func _ready() -> void:
 		mill.find_child(n, true, false).hide()
 	wheel = mill.find_child("MillWheel", true, false)
 	camp = prop("camp", Vector3(-6, 0, -1.65))
-	prop("plot", Vector3(-4, 0, -1.65))
-	crop = prop("crop", Vector3(-4, 0, -1.65))
 	herbs = prop("herbs", Vector3(-3.4, 0, 1.55))
 	for sprig in herbs.get_children():
 		if sprig is MeshInstance3D:
@@ -635,8 +632,6 @@ func receive(data: Dictionary) -> void:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
 		if marker.visible:
 			marker.present(camera, site, objective, hud.touch, areas)
-	crop.visible = data.planted or data.ripe
-	crop.scale = Vector3.ONE if data.ripe else Vector3(0.66, 0.35, 0.66)
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data)

@@ -87,6 +87,7 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
 	var exhibit := OS.get_environment("FIELD_WILDLIFE")
@@ -95,6 +96,7 @@ func _tour() -> void:
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
+		garden = "garden=1" in flags
 		hollow = "hollow=1" in flags
 		crossing = "crossing=1" in flags
 		exhibit = "pack" if "wildlife=pack" in flags else ("1" if "wildlife=1" in flags else "")
@@ -108,6 +110,12 @@ func _tour() -> void:
 	while game.link.in_flight:
 		await get_tree().process_frame
 	game.link.delay = 3600.
+	if benchmark and garden:
+		await _garden()
+		print("PROFILE incomplete" if _failed else "PROFILE finished")
+		if not OS.has_feature("web"):
+			await game.shutdown(int(_failed))
+		return
 	if benchmark and exhibit == "pack" and OS.has_feature("web"):
 		for land in ["frontier", "sunwash"]:
 			if not await _guardian_pack(land):
@@ -441,3 +449,50 @@ func _at_cache(snapshot: Dictionary) -> Vector3:
 		prop.position.y = game.region.footing.height(prop.position)
 	print("PROFILE cache ", snapshot.story.id, " ", chest.position, " ", specimens.size())
 	return chest.position + Vector3(0., .35, .16)
+
+
+# Exercise the normal snapshot reader on a disconnected profile only. Compare
+# three camp crops and bring the three distant beds together at Sunspool.
+func _garden() -> void:
+	var snapshot: Dictionary = game.state.duplicate(true)
+	snapshot.events = []
+	snapshot.combat = false
+	game.set_process(false)
+	for label: String in ["sprout", "apple", "squash", "terrace"]:
+		var terrace := label == "terrace"
+		var target := Vector3(-4., .46, -1.65)
+		var offset := Vector3(-.54, 1.72, 2.51)
+		if terrace:
+			target = game.region.beds.farm.bed.position + Vector3.UP * .51
+			offset = Vector3(.08, 3.66, 5.84)
+			for i in 2:
+				var record: Dictionary = game.region.beds[["orchard", "herbbed"][i]]
+				var point := target + Vector3(-2.19 if i == 0 else 2.19, -.51, 0.)
+				record.bed.position = point
+				record.plant.position = point + Vector3.UP * .112
+		var ripe := label != "sprout"
+		snapshot.crops = []
+		snapshot.planted = not ripe
+		snapshot.ripe = ripe
+		for plot in ["plot", "orchard", "farm", "herbbed"]:
+			var seed: String = {
+				"plot": "pumpkin" if label == "squash" else "apple",
+				"orchard": "blossom", "farm": "sunroot", "herbbed": "sage"
+			}[plot]
+			snapshot.crops.append({
+				"id": seed, "plot": plot, "name": seed.capitalize(), "icon": seed,
+				"duration": 45., "remaining": 0. if ripe else 25.,
+				"ripe": ripe, "watered": ripe, "forecast": ""
+			})
+		game.receive(snapshot)
+		for actor in game.actors.values():
+			actor.hide()
+		game.camera.position = target + offset
+		game.camera.look_at(target)
+		await get_tree().create_timer(.65).timeout
+		await _window(label, 1700)
+		game.hud.hide()
+		game.sky.hide()
+		await _window(label + "-clean", 1250)
+		game.hud.show()
+		game.sky.show()

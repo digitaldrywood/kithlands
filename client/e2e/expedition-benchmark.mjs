@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const garden = process.env.FIELD_GARDEN === "1";
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error("Usage: node client/e2e/expedition-benchmark.mjs PORT");
@@ -112,7 +113,9 @@ async function capture(dir) {
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
-      const match = line.match(/PROFILE (fenn|rook)(-clean)? (\{.*\})/);
+      const match = line.match(
+        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean)? (\{.*\})/,
+      );
       if (!match) return;
       const key = match[1] + (match[2] || "");
       if (shots.has(key)) errors.push("Duplicate benchmark window " + key);
@@ -129,7 +132,14 @@ async function capture(dir) {
     const wildlife = ["1", "pack"].includes(exhibit)
       ? `&wildlife=${exhibit}`
       : "";
-    await page.goto(origin + "/?benchmark=1" + crossing + wildlife + hollow);
+    await page.goto(
+      origin +
+        "/?benchmark=1" +
+        crossing +
+        wildlife +
+        hollow +
+        (garden ? "&garden=1" : ""),
+    );
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout: 120000,
@@ -157,8 +167,8 @@ async function capture(dir) {
       shader_waits_ms: window.shaderWaits,
       shader_totals: window.shaderTotals,
     }));
-    if (!finish.text().includes("finished") || shots.size !== 4)
-      errors.push("Expected four complete benchmark windows");
+    if (!finish.text().includes("finished") || shots.size !== (garden ? 8 : 4))
+      errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));
   } finally {
     await browser.close();

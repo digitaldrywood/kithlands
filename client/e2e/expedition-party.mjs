@@ -21,6 +21,7 @@ const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
 const workshop = process.argv.includes("--workshop");
+const garden = process.argv.includes("--garden");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
@@ -103,7 +104,10 @@ try {
     await snapshot();
   }
   async function enter() {
-    const initial = workshop ? snapshot((f) => !!f.inventory, 120000) : null;
+    const initial =
+      workshop || garden
+        ? snapshot((f) => (garden ? !!f.seeds?.length : !!f.inventory), 120000)
+        : null;
     await page.goto("http://127.0.0.1:" + bound + "/");
     await page
       .locator("#arrival")
@@ -115,7 +119,67 @@ try {
     return f;
   }
   const start = await enter();
-  if (workshop) {
+  if (garden) {
+    const crop = (f) => f.crops.find((c) => c.plot === "plot");
+    const apples = (f) =>
+      f.inventory?.find((item) => item.id === "apple")?.quantity ?? 0;
+    async function openGarden(crops = false) {
+      await page.keyboard.press("b");
+      await snapshot();
+      await click(820, 126);
+      if (crops) await click(272, 183);
+    }
+    assert.equal(start.plot, "plot");
+    const index = start.seeds.findIndex((s) => s.id === "apple");
+    assert(index >= 0 && start.seeds[index].can_plant);
+    await shot("empty");
+    await openGarden();
+    await click(316, 251 + index * 74);
+    await shot("apple-seed");
+    await click(760, 580);
+    const dry = await snapshot((f) => crop(f)?.id === "apple");
+    assert(!crop(dry).ripe && !crop(dry).watered);
+    await page.keyboard.press("Escape");
+    await shot("dry");
+    await openGarden(true);
+    await shot("water-action");
+    await click(760, 580);
+    const wet = await snapshot((f) => crop(f)?.watered);
+    assert(crop(wet).remaining < crop(dry).remaining);
+    await shot("wet");
+
+    const shelf = page.waitForResponse(
+      (r) => r.url().includes("list=1") && r.ok(),
+    );
+    await page.keyboard.press("F8");
+    assert.equal((await (await shelf).json()).length, 9);
+    // Godot disables closing the shelf while it decodes the response.
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(dir, "garden-save.png") });
+    const saved = JSON.parse(readFileSync(save, "utf8")).Beds.plot;
+    assert.equal(saved.ID, "apple");
+    assert(saved.Watered);
+    await page.keyboard.press("F8");
+    await snapshot();
+    const back = await enter();
+    assert.equal(crop(back).id, "apple");
+    assert(crop(back).watered && crop(back).remaining <= crop(wet).remaining);
+    await shot("reloaded");
+
+    // Wait for the server's crop clock. The inventory table is sent only
+    // on change, so start listening before pressing the harvest button.
+    await snapshot((f) => crop(f)?.ripe, 90000);
+    await shot("ripe");
+    await openGarden(true);
+    await shot("harvest-action");
+    const collected = snapshot((f) => !crop(f) && apples(f) > apples(start));
+    await page.mouse.click(760, 580);
+    const after = await collected;
+    assert.equal(after.plot, "plot");
+    await shot("harvested");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Apple planted, watered, saved, reloaded and harvested");
+  } else if (workshop) {
     assert.equal(start.party[0].rested_xp, 80);
     assert(start.rest_area);
     function checkMaterialStacks(inventory) {

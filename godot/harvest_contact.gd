@@ -5,17 +5,22 @@ const SIDE := 40
 const BORDER := .38
 
 
-static func attach(prop: MeshInstance3D, bank: RefCounted = null) -> void:
-	var source := prop.mesh
+static func footprint(source: Mesh) -> Texture2D:
 	var box := source.get_aabb()
 	var width := maxf(box.size.x, box.size.z) + 2. * BORDER
 	# Keep the mask with its source so streamed kits release both together.
 	if not source.has_meta(&"root_mask"):
 		var mask := _mask(source, box.get_center(), width)
 		source.set_meta(&"root_mask", ImageTexture.create_from_image(mask))
+	return source.get_meta(&"root_mask")
+
+
+static func attach(prop: MeshInstance3D, bank: RefCounted = null) -> void:
+	var box := prop.mesh.get_aabb()
+	var width := maxf(box.size.x, box.size.z) + 2. * BORDER
 	var shade := ShaderMaterial.new()
 	shade.shader = preload("res://harvest_contact.gdshader")
-	shade.set_shader_parameter(&"footprint", source.get_meta(&"root_mask"))
+	shade.set_shader_parameter(&"footprint", footprint(prop.mesh))
 	shade.set_shader_parameter(&"shelf", bank.parameters() if bank else Vector4.ZERO)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * width
