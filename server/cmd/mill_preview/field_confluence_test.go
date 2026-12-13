@@ -118,6 +118,11 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full rescue replay")
 	}
+	t.Run("proactive", func(t *testing.T) { resumeStations(t, true) })
+	t.Run("recover", func(t *testing.T) { resumeStations(t, false) })
+}
+
+func resumeStations(t *testing.T, proactive bool) {
 	f := fresh(t)
 	f.unlock("rook")
 	f.unlock("mira")
@@ -129,11 +134,49 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 	// shared blasts and keep that order while reloading each station.
 	v := pulse(f, fieldCommand{Action: "frontier:go", Formation: "spread"})
 	c := campaign{t: t, f: f, v: v, low: 100}
+	enableAuto := func() {
+		for _, slot := range []int{striker, healer} {
+			c.v = pulse(c.f, fieldCommand{Order: &fieldOrder{Mode: "switch", Hero: c.f.Lineup[slot], Switch: "auto"}})
+			if c.v.Party[slot].Tactic.Switch != "auto" {
+				c.fail("companion order rejected")
+			}
+		}
+	}
+	if proactive {
+		enableAuto()
+	}
 	path := filepath.Join(t.TempDir(), "checkpoints.json")
 	saved := map[string]bool{}
+	retried := false
 	for range 800 {
 		if !c.v.Frontier.Active {
-			break
+			if c.v.Frontier.Done || proactive || retried || c.wipes != 1 {
+				break
+			}
+			// Keep the original unassisted route. If it wipes, recover once
+			// through camp orders instead of reloading a pre-defeat save.
+			cp := c.f.frontierCheckpoint()
+			step := c.f.frontierStage()
+			if step.Patrol != "cf_boss" || !saved[cp] || c.f.count("reefglass") != 0 {
+				c.fail("unexpected defeat or early reward")
+			}
+			if err := c.f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			loaded, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.f = loaded
+			leader := tank
+			c.v = pulse(loaded, fieldCommand{Leader: &leader})
+			enableAuto()
+			c.turn("frontier:go")
+			if !c.v.Frontier.Active || c.v.Frontier.Checkpoint != cp || c.f.frontierStage().ID != step.ID || !c.f.near(c.f.place(cp)) {
+				c.fail("wrong station after defeat")
+			}
+			retried = true
+			continue
 		}
 		if c.v.Combat {
 			c.fight()
@@ -156,7 +199,12 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 			}
 			c.turn("frontier:leave")
 			c.turn("frontier:go")
-			if c.v.Frontier.NextSite != before.NextSite || c.v.Frontier.Checkpoint != cp || !c.f.near(c.f.place(cp)) {
+			for _, slot := range []int{striker, healer} {
+				if (proactive || retried) && c.v.Party[slot].Tactic.Switch != "auto" {
+					c.fail("lost companion order on resume")
+				}
+			}
+			if c.v.Formation != "spread" || c.v.Frontier.NextSite != before.NextSite || c.v.Frontier.Checkpoint != cp || !c.f.near(c.f.place(cp)) {
 				c.fail("checkpoint did not resume")
 			}
 			if c.f.frontierSite(c.f.place("cf18")); c.v.Frontier.NextSite != "cf18" && c.f.Rescue.Index != before.Stage-1 {
@@ -165,6 +213,9 @@ func TestFieldConfluenceResumeEveryStation(t *testing.T) {
 			saved[cp] = true
 		}
 		c.turn(c.v.Frontier.Action)
+	}
+	if !proactive && !retried {
+		c.fail("expected a checkpoint recovery against the Archivist")
 	}
 	if !c.v.Frontier.Done || len(saved) != 5 || c.f.count("reefglass") != 1 {
 		c.fail("checkpoint playthrough")

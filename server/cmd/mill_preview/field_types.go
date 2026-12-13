@@ -204,6 +204,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Caster       string         `json:"caster,omitempty"`
 	PrimaryLimit int            `json:"primary_limit"`
 	RestArea     string         `json:"rest_area"`
 	RestedBonus  int            `json:"rested_bonus"`

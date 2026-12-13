@@ -143,6 +143,10 @@ try {
     }
     const rook = f.party[1];
     const entry = {
+      cast: f.cast,
+      caster: f.caster,
+      rook: rook.hero_id,
+      channel: rook.tactic.channel?.cast,
       leader: f.leader,
       active: rook.tactic.active,
       priority: rook.priority,
@@ -162,6 +166,8 @@ try {
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
+      last.cast !== entry.cast ||
+      last.channel !== entry.channel ||
       last.focus !== entry.focus ||
       last.active !== entry.active
     ) {
@@ -192,6 +198,7 @@ try {
     assert.equal(f.focus, "lock_scribe");
     assert.equal(f.active, "boss");
     assert.equal(f.priority, index === 1 ? "focus" : "wounded");
+    return f;
   }
   async function strike(leader, target, profile) {
     const f = await waitFor(
@@ -232,7 +239,29 @@ try {
       window.combatProbe.arrival = performance.now();
     });
   await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (process.argv.includes("--cycle")) {
+  if (process.argv.includes("--channel")) {
+    if (portrait) await page.touchscreen.tap(308, 973);
+    else await page.keyboard.press("3");
+    const ordered = await waitFor((f) => !!f.cast);
+    await page.waitForTimeout(150);
+    await shot("ordered");
+    const transferred = await lead(2);
+    await page.waitForTimeout(80);
+    await shot("handoff");
+    assert.equal(ordered.leader, 0);
+    assert.equal(ordered.caster, ordered.rook);
+    assert.equal(transferred.channel, ordered.cast);
+    assert.equal(transferred.caster, undefined);
+    const resolved = await waitFor((f) => !f.channel);
+    const impacts = resolved.hits.filter(
+      ([actor, kind, target]) =>
+        actor === "1" && kind === "spark" && target === "lock_scribe",
+    );
+    assert.equal(impacts.length, 1);
+    assert.equal(resolved.leader, 2);
+    assert.deepEqual(errors, []);
+    console.log("PASS · Ordered a companion spell from the tank");
+  } else if (process.argv.includes("--cycle")) {
     const select = async (id) => {
       if (tall) await page.touchscreen.tap(675, 179);
       else if (portrait) await page.touchscreen.tap(510, 35);

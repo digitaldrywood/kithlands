@@ -591,8 +591,12 @@ func receive(data: Dictionary) -> void:
 		var leading: bool = i == int(data.leader)
 		var gather: String = data.get("gathering", "") if leading else ""
 		var helping: bool = data.party[i].tactic.has("channel")
+		# Rituals have no spell owner and still belong to the leader.
+		var casting: bool = leading
+		if data.has("caster"):
+			casting = data.caster == data.party[i].hero_id
 		player.channel(
-			gather, sites.get(gather, {}), helping or (leading and data.cast != "" and gather == "")
+			gather, sites.get(gather, {}), helping or (casting and data.cast != "" and gather == "")
 		)
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")

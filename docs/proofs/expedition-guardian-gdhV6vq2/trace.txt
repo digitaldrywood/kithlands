@@ -1,0 +1,1476 @@
+>>> new-profiles
+CANCEL vault_belfry 1728 7
+CANCEL vault_belfry 1270 7
+CANCEL vault_belfry 657 7
+CANCEL vault_belfry 267 7
+CANCEL vault_belfry 0 7
+CANCEL vault_hound 1163 7
+CANCEL vault_hound 374 7
+CANCEL origin_kest_7 0 1
+CANCEL origin_vara_7 0 1
+CANCEL origin_sol_7 0 1
+CANCEL rowan_boss 117 7
+CANCEL clinker_boss 221 7
+CANCEL clinker_boss 0 7
+BEGIN rime_boss 7 1 8
+CANCEL rime_boss 433 7
+BEGIN rime_boss 7 2 8
+LAND rime_boss 1 6 1 false
+CANCEL origin_alden_1 808 7
+CANCEL origin_alden_1 206 7
+CANCEL origin_rook_1 742 7
+CANCEL origin_rook_1 90 7
+CANCEL origin_mira_1 746 7
+CANCEL origin_mira_1 128 7
+CANCEL origin_brin_1 780 7
+CANCEL origin_brin_1 226 7
+CANCEL origin_kest_1 855 7
+CANCEL origin_kest_1 267 7
+CANCEL origin_fenn_1 832 7
+CANCEL origin_fenn_1 257 7
+CANCEL origin_vara_1 682 7
+CANCEL origin_vara_1 65 7
+CANCEL origin_oren_1 694 7
+CANCEL origin_oren_1 527 7
+CANCEL origin_sol_1 730 7
+CANCEL origin_sol_1 587 7
+CANCEL origin_sol_1 142 7
+BEGIN cf_pat06 7 2 8
+CANCEL cf_pat06 183 7
+BEGIN cf_pat06 7 3 8
+CANCEL cf_pat06 0 7
+BEGIN cf_pat11 7 2 8
+CANCEL cf_pat11 151 7
+BEGIN cf_pat11 7 3 8
+CANCEL cf_pat11 0 7
+BEGIN cf_pat14 7 2 9
+CANCEL cf_pat14 185 7
+BEGIN cf_pat14 7 3 9
+CANCEL cf_pat14 0 7
+BEGIN cf_boss 7 1 10
+CANCEL cf_boss 1708 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 1 6 1 false
+BEGIN cf_boss 7 2 10
+CANCEL cf_boss 950 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 1 6 1 false
+BEGIN cf_boss 7 3 10
+CANCEL cf_boss 343 7
+BEGIN origin_alden_1 7 1 8
+CANCEL origin_alden_1 1019 7
+BEGIN origin_alden_1 7 2 8
+LAND origin_alden_1 1 6 1 false
+BEGIN origin_alden_1 7 2 8
+CANCEL origin_alden_1 363 7
+BEGIN origin_rook_1 7 1 8
+CANCEL origin_rook_1 1011 7
+BEGIN origin_rook_1 7 2 8
+LAND origin_rook_1 1 6 1 false
+BEGIN origin_rook_1 7 3 8
+CANCEL origin_rook_1 229 7
+BEGIN origin_mira_1 7 1 8
+CANCEL origin_mira_1 1080 7
+BEGIN origin_mira_1 7 2 8
+LAND origin_mira_1 1 6 1 false
+BEGIN origin_mira_1 7 3 8
+CANCEL origin_mira_1 343 7
+BEGIN origin_brin_1 7 1 8
+CANCEL origin_brin_1 1035 7
+BEGIN origin_brin_1 7 2 8
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_brin_1 7 2 8
+CANCEL origin_brin_1 384 7
+BEGIN origin_brin_1 7 3 8
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_kest_1 7 1 8
+CANCEL origin_kest_1 1134 7
+BEGIN origin_kest_1 7 2 8
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_kest_1 7 2 8
+CANCEL origin_kest_1 428 7
+BEGIN origin_kest_1 7 3 8
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_fenn_1 7 1 8
+CANCEL origin_fenn_1 1118 7
+BEGIN origin_fenn_1 7 2 8
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 2 8
+CANCEL origin_fenn_1 476 7
+BEGIN origin_fenn_1 7 3 8
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_vara_1 7 1 8
+CANCEL origin_vara_1 935 7
+BEGIN origin_vara_1 7 2 8
+LAND origin_vara_1 1 6 1 false
+BEGIN origin_vara_1 7 3 8
+CANCEL origin_vara_1 202 7
+BEGIN origin_oren_1 7 1 8
+CANCEL origin_oren_1 999 7
+BEGIN origin_oren_1 7 2 8
+LAND origin_oren_1 1 6 1 false
+BEGIN origin_oren_1 7 3 8
+CANCEL origin_oren_1 270 7
+BEGIN origin_sol_1 7 1 8
+CANCEL origin_sol_1 963 7
+BEGIN origin_sol_1 7 2 8
+LAND origin_sol_1 1 6 1 false
+BEGIN origin_sol_1 7 3 8
+CANCEL origin_sol_1 345 7
+CANCEL cf_tide_01_0 179 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 1641 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 740 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 1 6 0 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 94 7
+CANCEL cf_tide_05_1 42 7
+CANCEL cf_tide_06_0 161 7
+CANCEL cf_tide_08_1 14 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 2308 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 1552 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 802 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+CANCEL cf_tide_09_0 34 7
+CANCEL cf_tide_10_1 14 7
+CANCEL cf_tide_10_0 0 7
+CANCEL cf_tide_12_1 42 7
+CANCEL cf_tide_12_2 0 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 38 7
+CANCEL cf_tide_14_1 107 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 2549 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 1629 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 804 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 245 7
+CANCEL cf_tide_01_1 0 7
+CANCEL cf_tide_01_0 242 7
+CANCEL cf_tide_02_1 0 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2322 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 1372 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 508 7
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 0 7
+CANCEL cf_tide_05_1 242 7
+CANCEL cf_tide_06_2 0 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 177 7
+CANCEL cf_tide_08_1 82 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3047 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 2043 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 829 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 19 7
+CANCEL cf_tide_09_1 59 7
+CANCEL cf_tide_09_0 120 7
+CANCEL cf_tide_10_1 82 7
+CANCEL cf_tide_12_1 110 7
+CANCEL cf_tide_12_2 17 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 149 7
+CANCEL cf_tide_14_1 207 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 3398 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 2470 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1553 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 797 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 0 false
+CANCEL cf_tide_01_1 70 7
+CANCEL cf_tide_02_1 69 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2858 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 1635 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 0 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 850 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 1 6 1 false
+CANCEL cf_tide_05_1 412 7
+CANCEL cf_tide_05_0 328 7
+CANCEL cf_tide_06_2 27 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 380 7
+CANCEL cf_tide_08_1 120 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3602 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 2716 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 1585 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 796 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 0 false
+CANCEL cf_tide_09_1 210 7
+CANCEL cf_tide_09_0 83 7
+CANCEL cf_tide_10_1 162 7
+CANCEL cf_tide_12_1 412 7
+CANCEL cf_tide_12_2 184 7
+CANCEL cf_tide_14_2 264 7
+CANCEL cf_tide_14_1 331 7
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 4646 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 3618 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 2627 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1884 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 938 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 45 7
+BEGIN origin_alden_1 7 1 10
+CANCEL origin_alden_1 1267 7
+BEGIN origin_alden_1 7 2 10
+LAND origin_alden_1 1 6 1 false
+BEGIN origin_alden_1 7 2 10
+CANCEL origin_alden_1 453 7
+BEGIN origin_rook_1 7 1 10
+CANCEL origin_rook_1 1219 7
+BEGIN origin_rook_1 7 2 10
+LAND origin_rook_1 1 6 1 false
+BEGIN origin_rook_1 7 3 10
+CANCEL origin_rook_1 321 7
+BEGIN origin_mira_1 7 1 10
+CANCEL origin_mira_1 1359 7
+BEGIN origin_mira_1 7 2 10
+LAND origin_mira_1 1 6 1 false
+BEGIN origin_mira_1 7 3 10
+CANCEL origin_mira_1 453 7
+BEGIN origin_brin_1 7 1 10
+CANCEL origin_brin_1 1397 7
+BEGIN origin_brin_1 7 2 10
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_brin_1 7 2 10
+CANCEL origin_brin_1 344 7
+BEGIN origin_brin_1 7 3 10
+CANCEL origin_brin_1 0 7
+BEGIN origin_kest_1 7 1 10
+CANCEL origin_kest_1 1447 7
+BEGIN origin_kest_1 7 2 10
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_kest_1 7 2 10
+CANCEL origin_kest_1 607 7
+BEGIN origin_kest_1 7 3 10
+LAND origin_kest_1 1 6 0 false
+BEGIN origin_kest_1 7 3 10
+CANCEL origin_kest_1 3 7
+BEGIN origin_fenn_1 7 1 10
+CANCEL origin_fenn_1 1388 7
+BEGIN origin_fenn_1 7 2 10
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 2 10
+CANCEL origin_fenn_1 634 7
+BEGIN origin_fenn_1 7 3 10
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 3 10
+CANCEL origin_fenn_1 28 7
+BEGIN origin_vara_1 7 1 10
+CANCEL origin_vara_1 1218 7
+BEGIN origin_vara_1 7 2 10
+LAND origin_vara_1 1 6 1 false
+BEGIN origin_vara_1 7 3 10
+CANCEL origin_vara_1 402 7
+BEGIN origin_oren_1 7 1 10
+CANCEL origin_oren_1 1282 7
+BEGIN origin_oren_1 7 2 10
+LAND origin_oren_1 1 6 1 false
+BEGIN origin_oren_1 7 3 10
+CANCEL origin_oren_1 393 7
+BEGIN origin_sol_1 7 1 10
+CANCEL origin_sol_1 1235 7
+BEGIN origin_sol_1 7 2 10
+LAND origin_sol_1 1 6 1 false
+BEGIN origin_sol_1 7 2 10
+CANCEL origin_sol_1 530 7
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 433 7
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 61 7
+>>> hold
+CANCEL vault_belfry 1728 7
+CANCEL vault_belfry 1270 7
+CANCEL vault_belfry 657 7
+CANCEL vault_belfry 267 7
+CANCEL vault_belfry 0 7
+CANCEL vault_hound 1163 7
+CANCEL vault_hound 374 7
+CANCEL origin_kest_7 0 1
+CANCEL origin_vara_7 0 1
+CANCEL origin_sol_7 0 1
+CANCEL rowan_boss 117 7
+CANCEL clinker_boss 221 7
+CANCEL clinker_boss 0 7
+BEGIN rime_boss 7 1 8
+CANCEL rime_boss 433 7
+BEGIN rime_boss 7 2 8
+LAND rime_boss 3 0 7 false
+CANCEL rime_boss 0 7
+CANCEL origin_alden_1 808 7
+CANCEL origin_alden_1 206 7
+CANCEL origin_rook_1 742 7
+CANCEL origin_rook_1 122 7
+CANCEL origin_mira_1 746 7
+CANCEL origin_mira_1 128 7
+CANCEL origin_brin_1 780 7
+CANCEL origin_brin_1 226 7
+CANCEL origin_kest_1 855 7
+CANCEL origin_kest_1 267 7
+CANCEL origin_fenn_1 832 7
+CANCEL origin_fenn_1 257 7
+CANCEL origin_vara_1 682 7
+CANCEL origin_vara_1 65 7
+CANCEL origin_oren_1 694 7
+CANCEL origin_oren_1 527 7
+CANCEL origin_sol_1 730 7
+CANCEL origin_sol_1 587 7
+CANCEL origin_sol_1 122 7
+BEGIN cf_pat06 7 2 8
+CANCEL cf_pat06 183 7
+BEGIN cf_pat06 7 3 8
+CANCEL cf_pat06 0 7
+BEGIN cf_pat11 7 2 8
+CANCEL cf_pat11 151 7
+BEGIN cf_pat11 7 3 8
+CANCEL cf_pat11 0 7
+BEGIN cf_pat14 7 2 9
+CANCEL cf_pat14 185 7
+BEGIN cf_pat14 7 3 9
+CANCEL cf_pat14 0 7
+BEGIN cf_boss 7 1 10
+CANCEL cf_boss 1708 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 3 0 7 false
+LAND cf_boss 3 0 7 true
+BEGIN cf_boss 7 2 10
+CANCEL cf_boss 929 7
+BEGIN cf_boss 7 3 10
+LAND cf_boss 3 0 7 false
+LAND cf_boss 3 0 7 true
+BEGIN cf_boss 7 3 10
+CANCEL cf_boss 20 7
+BEGIN origin_alden_1 7 1 8
+CANCEL origin_alden_1 1019 7
+BEGIN origin_alden_1 7 2 8
+LAND origin_alden_1 3 0 7 false
+LAND origin_alden_1 3 0 7 true
+BEGIN origin_alden_1 7 3 8
+CANCEL origin_alden_1 260 7
+BEGIN origin_rook_1 7 1 8
+CANCEL origin_rook_1 1011 7
+BEGIN origin_rook_1 7 2 8
+LAND origin_rook_1 3 0 7 false
+LAND origin_rook_1 3 0 7 true
+BEGIN origin_rook_1 7 3 8
+CANCEL origin_rook_1 49 7
+BEGIN origin_mira_1 7 1 8
+CANCEL origin_mira_1 1080 7
+BEGIN origin_mira_1 7 2 8
+LAND origin_mira_1 3 0 7 false
+LAND origin_mira_1 3 0 7 true
+BEGIN origin_mira_1 7 3 8
+CANCEL origin_mira_1 161 7
+BEGIN origin_brin_1 7 1 8
+CANCEL origin_brin_1 1035 7
+BEGIN origin_brin_1 7 2 8
+LAND origin_brin_1 3 0 7 false
+LAND origin_brin_1 3 0 7 true
+BEGIN origin_brin_1 7 3 8
+CANCEL origin_brin_1 228 7
+BEGIN origin_kest_1 7 1 8
+CANCEL origin_kest_1 1134 7
+BEGIN origin_kest_1 7 2 8
+LAND origin_kest_1 3 0 7 false
+LAND origin_kest_1 3 0 7 true
+BEGIN origin_kest_1 7 3 8
+CANCEL origin_kest_1 323 7
+BEGIN origin_fenn_1 7 1 8
+CANCEL origin_fenn_1 1118 7
+BEGIN origin_fenn_1 7 2 8
+LAND origin_fenn_1 3 0 7 false
+LAND origin_fenn_1 3 0 7 true
+BEGIN origin_fenn_1 7 3 8
+CANCEL origin_fenn_1 365 7
+BEGIN origin_fenn_1 7 3 8
+CANCEL origin_fenn_1 0 7
+BEGIN origin_vara_1 7 1 8
+CANCEL origin_vara_1 935 7
+BEGIN origin_vara_1 7 2 8
+LAND origin_vara_1 3 0 7 false
+CANCEL origin_vara_1 433 7
+BEGIN origin_vara_1 7 3 8
+CANCEL origin_vara_1 202 7
+BEGIN origin_oren_1 7 1 8
+CANCEL origin_oren_1 999 7
+BEGIN origin_oren_1 7 2 8
+LAND origin_oren_1 3 0 7 false
+CANCEL origin_oren_1 505 7
+BEGIN origin_oren_1 7 3 8
+CANCEL origin_oren_1 266 7
+BEGIN origin_sol_1 7 1 8
+CANCEL origin_sol_1 963 7
+BEGIN origin_sol_1 7 2 8
+LAND origin_sol_1 3 0 7 false
+CANCEL origin_sol_1 563 7
+BEGIN origin_sol_1 7 3 8
+CANCEL origin_sol_1 323 7
+CANCEL cf_tide_01_0 179 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 1641 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 645 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 0 7
+CANCEL cf_tide_05_1 42 7
+CANCEL cf_tide_06_0 161 7
+CANCEL cf_tide_08_1 14 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 2308 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 1552 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 3 0 0 false
+LAND cf_tide_08_0 3 0 7 true
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 802 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 0 7
+CANCEL cf_tide_09_0 34 7
+CANCEL cf_tide_10_1 14 7
+CANCEL cf_tide_10_0 0 7
+CANCEL cf_tide_12_1 42 7
+CANCEL cf_tide_12_2 0 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 38 7
+CANCEL cf_tide_14_1 107 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 2759 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 3 0 0 true
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 1728 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 924 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+CANCEL cf_tide_01_1 0 7
+CANCEL cf_tide_01_0 242 7
+CANCEL cf_tide_02_1 0 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2322 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 7 false
+CANCEL cf_tide_03_0 1437 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 0 false
+CANCEL cf_tide_03_0 650 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+CANCEL cf_tide_05_1 242 7
+CANCEL cf_tide_06_2 0 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 177 7
+CANCEL cf_tide_08_1 82 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3047 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 2199 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 3 0 0 false
+LAND cf_tide_08_0 3 0 7 true
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 1269 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 7 false
+LAND cf_tide_08_0 3 0 7 true
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 353 7
+CANCEL cf_tide_09_1 59 7
+CANCEL cf_tide_09_0 120 7
+CANCEL cf_tide_10_1 82 7
+CANCEL cf_tide_12_1 110 7
+CANCEL cf_tide_12_2 17 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 149 7
+CANCEL cf_tide_14_1 207 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 3624 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 0 false
+CANCEL cf_tide_14_0 2671 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1628 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 812 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 3 0 7 true
+CANCEL cf_tide_01_1 70 7
+CANCEL cf_tide_02_1 69 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2858 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 7 false
+CANCEL cf_tide_03_0 1920 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 0 false
+CANCEL cf_tide_03_0 1028 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 169 7
+CANCEL cf_tide_05_1 412 7
+CANCEL cf_tide_05_0 328 7
+CANCEL cf_tide_06_2 27 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 380 7
+CANCEL cf_tide_08_1 120 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3602 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 2858 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 3 0 0 false
+LAND cf_tide_08_0 3 0 0 true
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 1800 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 1086 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 0 false
+LAND cf_tide_08_0 3 0 0 true
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 177 7
+CANCEL cf_tide_09_1 143 7
+CANCEL cf_tide_09_0 91 7
+CANCEL cf_tide_10_1 162 7
+CANCEL cf_tide_12_1 412 7
+CANCEL cf_tide_12_2 184 7
+CANCEL cf_tide_14_2 264 7
+CANCEL cf_tide_14_1 331 7
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 4646 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 3 0 0 false
+CANCEL cf_tide_14_0 3812 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 2775 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1908 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 769 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 3 0 0 true
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 222 7
+BEGIN origin_alden_1 7 1 10
+CANCEL origin_alden_1 1267 7
+BEGIN origin_alden_1 7 2 10
+LAND origin_alden_1 3 0 7 false
+LAND origin_alden_1 3 0 7 true
+BEGIN origin_alden_1 7 3 10
+CANCEL origin_alden_1 327 7
+BEGIN origin_rook_1 7 1 10
+CANCEL origin_rook_1 1219 7
+BEGIN origin_rook_1 7 2 10
+LAND origin_rook_1 3 0 7 false
+LAND origin_rook_1 3 0 7 true
+BEGIN origin_rook_1 7 3 10
+CANCEL origin_rook_1 103 7
+BEGIN origin_mira_1 7 1 10
+CANCEL origin_mira_1 1359 7
+BEGIN origin_mira_1 7 2 10
+LAND origin_mira_1 3 0 7 false
+LAND origin_mira_1 3 0 7 true
+BEGIN origin_mira_1 7 3 10
+CANCEL origin_mira_1 260 7
+BEGIN origin_brin_1 7 1 10
+CANCEL origin_brin_1 1397 7
+BEGIN origin_brin_1 7 2 10
+LAND origin_brin_1 3 0 7 false
+CANCEL origin_brin_1 726 7
+BEGIN origin_brin_1 7 3 10
+LAND origin_brin_1 3 0 7 false
+LAND origin_brin_1 3 0 7 true
+BEGIN origin_kest_1 7 1 10
+CANCEL origin_kest_1 1447 7
+BEGIN origin_kest_1 7 2 10
+LAND origin_kest_1 3 0 7 false
+CANCEL origin_kest_1 883 7
+BEGIN origin_kest_1 7 3 10
+LAND origin_kest_1 3 0 0 false
+CANCEL origin_kest_1 350 7
+BEGIN origin_fenn_1 7 1 10
+CANCEL origin_fenn_1 1388 7
+BEGIN origin_fenn_1 7 2 10
+LAND origin_fenn_1 3 0 7 false
+CANCEL origin_fenn_1 832 7
+BEGIN origin_fenn_1 7 3 10
+LAND origin_fenn_1 3 0 7 false
+CANCEL origin_fenn_1 210 7
+BEGIN origin_vara_1 7 1 10
+CANCEL origin_vara_1 1218 7
+BEGIN origin_vara_1 7 2 10
+LAND origin_vara_1 3 0 7 false
+CANCEL origin_vara_1 662 7
+BEGIN origin_vara_1 7 3 10
+CANCEL origin_vara_1 402 7
+BEGIN origin_oren_1 7 1 10
+CANCEL origin_oren_1 1282 7
+BEGIN origin_oren_1 7 2 10
+LAND origin_oren_1 3 0 7 false
+CANCEL origin_oren_1 728 7
+BEGIN origin_oren_1 7 3 10
+CANCEL origin_oren_1 388 7
+BEGIN origin_sol_1 7 1 10
+CANCEL origin_sol_1 1235 7
+BEGIN origin_sol_1 7 2 10
+LAND origin_sol_1 3 0 7 false
+CANCEL origin_sol_1 819 7
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 450 7
+>>> 7331-profiles
+CANCEL vault_belfry 1705 7
+CANCEL vault_belfry 1196 7
+CANCEL vault_belfry 650 7
+CANCEL vault_belfry 154 7
+CANCEL vault_hound 1129 7
+CANCEL vault_hound 426 7
+CANCEL origin_kest_7 0 1
+CANCEL origin_vara_7 0 1
+CANCEL origin_sol_7 0 1
+CANCEL rowan_boss 92 7
+CANCEL clinker_boss 193 7
+BEGIN rime_boss 7 1 8
+CANCEL rime_boss 396 7
+BEGIN rime_boss 7 2 8
+LAND rime_boss 1 6 1 false
+CANCEL origin_alden_1 818 7
+CANCEL origin_alden_1 234 7
+CANCEL origin_rook_1 790 7
+CANCEL origin_rook_1 120 7
+CANCEL origin_mira_1 794 7
+CANCEL origin_mira_1 156 7
+CANCEL origin_brin_1 780 7
+CANCEL origin_brin_1 226 7
+CANCEL origin_kest_1 855 7
+CANCEL origin_kest_1 267 7
+CANCEL origin_fenn_1 832 7
+CANCEL origin_fenn_1 257 7
+CANCEL origin_vara_1 682 7
+CANCEL origin_vara_1 65 7
+CANCEL origin_oren_1 694 7
+CANCEL origin_oren_1 527 7
+CANCEL origin_sol_1 730 7
+CANCEL origin_sol_1 587 7
+CANCEL origin_sol_1 142 7
+BEGIN cf_pat06 7 2 8
+CANCEL cf_pat06 307 7
+BEGIN cf_pat06 7 3 8
+CANCEL cf_pat06 0 7
+BEGIN cf_pat11 7 2 8
+CANCEL cf_pat11 317 7
+BEGIN cf_pat11 7 3 8
+CANCEL cf_pat11 0 7
+BEGIN cf_pat14 7 2 9
+CANCEL cf_pat14 195 7
+BEGIN cf_pat14 7 3 9
+CANCEL cf_pat14 0 7
+BEGIN cf_boss 7 1 10
+CANCEL cf_boss 1808 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 1 6 1 false
+BEGIN cf_boss 7 2 10
+CANCEL cf_boss 1039 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 1 6 1 false
+BEGIN cf_boss 7 3 10
+CANCEL cf_boss 452 7
+BEGIN origin_alden_1 7 1 8
+CANCEL origin_alden_1 1016 7
+BEGIN origin_alden_1 7 2 8
+LAND origin_alden_1 1 6 1 false
+BEGIN origin_alden_1 7 2 8
+CANCEL origin_alden_1 353 7
+BEGIN origin_rook_1 7 1 8
+CANCEL origin_rook_1 1016 7
+BEGIN origin_rook_1 7 2 8
+LAND origin_rook_1 1 6 1 false
+BEGIN origin_rook_1 7 3 8
+CANCEL origin_rook_1 244 7
+BEGIN origin_mira_1 7 1 8
+CANCEL origin_mira_1 1086 7
+BEGIN origin_mira_1 7 2 8
+LAND origin_mira_1 1 6 1 false
+BEGIN origin_mira_1 7 3 8
+CANCEL origin_mira_1 346 7
+BEGIN origin_brin_1 7 1 8
+CANCEL origin_brin_1 1035 7
+BEGIN origin_brin_1 7 2 8
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_brin_1 7 2 8
+CANCEL origin_brin_1 384 7
+BEGIN origin_brin_1 7 3 8
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_kest_1 7 1 8
+CANCEL origin_kest_1 1134 7
+BEGIN origin_kest_1 7 2 8
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_kest_1 7 2 8
+CANCEL origin_kest_1 428 7
+BEGIN origin_kest_1 7 3 8
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_fenn_1 7 1 8
+CANCEL origin_fenn_1 1118 7
+BEGIN origin_fenn_1 7 2 8
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 2 8
+CANCEL origin_fenn_1 476 7
+BEGIN origin_fenn_1 7 3 8
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_vara_1 7 1 8
+CANCEL origin_vara_1 935 7
+BEGIN origin_vara_1 7 2 8
+LAND origin_vara_1 1 6 1 false
+BEGIN origin_vara_1 7 3 8
+CANCEL origin_vara_1 202 7
+BEGIN origin_oren_1 7 1 8
+CANCEL origin_oren_1 999 7
+BEGIN origin_oren_1 7 2 8
+LAND origin_oren_1 1 6 1 false
+BEGIN origin_oren_1 7 3 8
+CANCEL origin_oren_1 270 7
+BEGIN origin_sol_1 7 1 8
+CANCEL origin_sol_1 963 7
+BEGIN origin_sol_1 7 2 8
+LAND origin_sol_1 1 6 1 false
+BEGIN origin_sol_1 7 3 8
+CANCEL origin_sol_1 345 7
+CANCEL cf_tide_01_0 187 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 1651 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 772 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 1 6 0 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 121 7
+CANCEL cf_tide_05_1 54 7
+CANCEL cf_tide_05_0 0 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 113 7
+CANCEL cf_tide_08_1 22 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 2316 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 1578 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 856 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 8 7
+CANCEL cf_tide_09_0 42 7
+CANCEL cf_tide_10_1 22 7
+CANCEL cf_tide_10_0 0 7
+CANCEL cf_tide_12_1 50 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 42 7
+CANCEL cf_tide_14_1 80 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 2536 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 1652 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 869 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 181 7
+CANCEL cf_tide_01_1 0 7
+CANCEL cf_tide_01_0 246 7
+CANCEL cf_tide_02_1 0 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2325 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 1387 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 532 7
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 0 7
+CANCEL cf_tide_05_1 246 7
+CANCEL cf_tide_06_2 0 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 181 7
+CANCEL cf_tide_08_1 86 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3050 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 2057 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 856 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 56 7
+CANCEL cf_tide_09_1 64 7
+CANCEL cf_tide_09_0 124 7
+CANCEL cf_tide_10_1 83 7
+CANCEL cf_tide_12_1 147 7
+CANCEL cf_tide_12_2 11 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 147 7
+CANCEL cf_tide_14_1 207 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 3398 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 2470 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1553 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 797 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 1 false
+CANCEL cf_tide_01_1 73 7
+CANCEL cf_tide_02_1 70 7
+CANCEL cf_tide_02_0 0 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 2695 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 1 false
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 1641 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 1 6 0 false
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 860 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 1 6 1 false
+CANCEL cf_tide_05_1 414 7
+CANCEL cf_tide_05_0 182 7
+CANCEL cf_tide_06_2 29 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 382 7
+CANCEL cf_tide_08_1 163 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 3604 7
+BEGIN cf_tide_08_0 7 1 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 2723 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 1 6 0 false
+BEGIN cf_tide_08_0 7 2 10
+CANCEL cf_tide_08_0 1596 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 1 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 811 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 1 6 0 false
+CANCEL cf_tide_09_1 211 7
+CANCEL cf_tide_09_0 84 7
+CANCEL cf_tide_10_1 163 7
+CANCEL cf_tide_12_1 414 7
+CANCEL cf_tide_12_2 185 7
+CANCEL cf_tide_14_2 267 7
+CANCEL cf_tide_14_1 333 7
+BEGIN cf_tide_14_0 7 1 10
+CANCEL cf_tide_14_0 4649 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 3618 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 2638 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1898 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 1 6 1 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 957 7
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 1 6 0 false
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 67 7
+BEGIN origin_alden_1 7 1 10
+CANCEL origin_alden_1 1268 7
+BEGIN origin_alden_1 7 2 10
+LAND origin_alden_1 1 6 1 false
+BEGIN origin_alden_1 7 2 10
+CANCEL origin_alden_1 454 7
+BEGIN origin_rook_1 7 1 10
+CANCEL origin_rook_1 1219 7
+BEGIN origin_rook_1 7 2 10
+LAND origin_rook_1 1 6 1 false
+BEGIN origin_rook_1 7 3 10
+CANCEL origin_rook_1 346 7
+BEGIN origin_mira_1 7 1 10
+CANCEL origin_mira_1 1358 7
+BEGIN origin_mira_1 7 2 10
+LAND origin_mira_1 1 6 1 false
+BEGIN origin_mira_1 7 3 10
+CANCEL origin_mira_1 451 7
+BEGIN origin_brin_1 7 1 10
+CANCEL origin_brin_1 1389 7
+BEGIN origin_brin_1 7 2 10
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_brin_1 7 2 10
+CANCEL origin_brin_1 515 7
+BEGIN origin_brin_1 7 3 10
+LAND origin_brin_1 1 6 1 false
+BEGIN origin_kest_1 7 1 10
+CANCEL origin_kest_1 1445 7
+BEGIN origin_kest_1 7 2 10
+LAND origin_kest_1 1 6 1 false
+BEGIN origin_kest_1 7 2 10
+CANCEL origin_kest_1 600 7
+BEGIN origin_kest_1 7 3 10
+LAND origin_kest_1 1 6 0 false
+BEGIN origin_kest_1 7 3 10
+CANCEL origin_kest_1 0 7
+BEGIN origin_fenn_1 7 1 10
+CANCEL origin_fenn_1 1388 7
+BEGIN origin_fenn_1 7 2 10
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 2 10
+CANCEL origin_fenn_1 634 7
+BEGIN origin_fenn_1 7 3 10
+LAND origin_fenn_1 1 6 1 false
+BEGIN origin_fenn_1 7 3 10
+CANCEL origin_fenn_1 28 7
+BEGIN origin_vara_1 7 1 10
+CANCEL origin_vara_1 1207 7
+BEGIN origin_vara_1 7 2 10
+LAND origin_vara_1 1 6 1 false
+BEGIN origin_vara_1 7 3 10
+CANCEL origin_vara_1 392 7
+BEGIN origin_oren_1 7 1 10
+CANCEL origin_oren_1 1282 7
+BEGIN origin_oren_1 7 2 10
+LAND origin_oren_1 1 6 1 false
+BEGIN origin_oren_1 7 3 10
+CANCEL origin_oren_1 393 7
+BEGIN origin_sol_1 7 1 10
+CANCEL origin_sol_1 1230 7
+BEGIN origin_sol_1 7 2 10
+LAND origin_sol_1 1 6 1 false
+BEGIN origin_sol_1 7 2 10
+CANCEL origin_sol_1 517 7
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 420 7
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 43 7
+>>> 7331-profiles-hold
+CANCEL vault_belfry 1705 7
+CANCEL vault_belfry 1196 7
+CANCEL vault_belfry 650 7
+CANCEL vault_belfry 154 7
+CANCEL vault_hound 1129 7
+CANCEL vault_hound 426 7
+CANCEL origin_kest_7 0 1
+CANCEL origin_vara_7 0 1
+CANCEL origin_sol_7 0 1
+CANCEL rowan_boss 92 7
+CANCEL clinker_boss 193 7
+BEGIN rime_boss 7 1 8
+CANCEL rime_boss 396 7
+BEGIN rime_boss 7 2 8
+LAND rime_boss 3 0 7 false
+CANCEL rime_boss 0 7
+CANCEL origin_alden_1 818 7
+CANCEL origin_alden_1 234 7
+CANCEL origin_rook_1 790 7
+CANCEL origin_rook_1 152 7
+CANCEL origin_mira_1 794 7
+CANCEL origin_mira_1 156 7
+CANCEL origin_brin_1 780 7
+CANCEL origin_brin_1 226 7
+CANCEL origin_kest_1 855 7
+CANCEL origin_kest_1 267 7
+CANCEL origin_fenn_1 832 7
+CANCEL origin_fenn_1 257 7
+CANCEL origin_vara_1 682 7
+CANCEL origin_vara_1 65 7
+CANCEL origin_oren_1 694 7
+CANCEL origin_oren_1 527 7
+CANCEL origin_sol_1 730 7
+CANCEL origin_sol_1 587 7
+CANCEL origin_sol_1 122 7
+BEGIN cf_pat06 7 2 8
+CANCEL cf_pat06 307 7
+BEGIN cf_pat06 7 3 8
+CANCEL cf_pat06 0 7
+BEGIN cf_pat11 7 2 8
+CANCEL cf_pat11 317 7
+BEGIN cf_pat11 7 3 8
+CANCEL cf_pat11 0 7
+BEGIN cf_pat14 7 2 9
+CANCEL cf_pat14 195 7
+BEGIN cf_pat14 7 3 9
+CANCEL cf_pat14 0 7
+BEGIN cf_boss 7 1 10
+CANCEL cf_boss 1808 7
+BEGIN cf_boss 7 2 10
+LAND cf_boss 3 0 7 false
+LAND cf_boss 3 0 7 true
+BEGIN cf_boss 7 2 10
+CANCEL cf_boss 1008 7
+BEGIN cf_boss 7 3 10
+LAND cf_boss 3 0 7 false
+CANCEL cf_boss 435 7
+BEGIN origin_alden_1 7 1 8
+CANCEL origin_alden_1 1016 7
+BEGIN origin_alden_1 7 2 8
+LAND origin_alden_1 3 0 7 false
+LAND origin_alden_1 3 0 7 true
+BEGIN origin_alden_1 7 3 8
+CANCEL origin_alden_1 245 7
+BEGIN origin_rook_1 7 1 8
+CANCEL origin_rook_1 1016 7
+BEGIN origin_rook_1 7 2 8
+LAND origin_rook_1 3 0 7 false
+LAND origin_rook_1 3 0 7 true
+BEGIN origin_rook_1 7 3 8
+CANCEL origin_rook_1 66 7
+BEGIN origin_mira_1 7 1 8
+CANCEL origin_mira_1 1086 7
+BEGIN origin_mira_1 7 2 8
+LAND origin_mira_1 3 0 7 false
+LAND origin_mira_1 3 0 7 true
+BEGIN origin_mira_1 7 3 8
+CANCEL origin_mira_1 191 7
+BEGIN origin_brin_1 7 1 8
+CANCEL origin_brin_1 1035 7
+BEGIN origin_brin_1 7 2 8
+LAND origin_brin_1 3 0 7 false
+LAND origin_brin_1 3 0 7 true
+BEGIN origin_brin_1 7 3 8
+CANCEL origin_brin_1 228 7
+BEGIN origin_kest_1 7 1 8
+CANCEL origin_kest_1 1134 7
+BEGIN origin_kest_1 7 2 8
+LAND origin_kest_1 3 0 7 false
+LAND origin_kest_1 3 0 7 true
+BEGIN origin_kest_1 7 3 8
+CANCEL origin_kest_1 323 7
+BEGIN origin_fenn_1 7 1 8
+CANCEL origin_fenn_1 1118 7
+BEGIN origin_fenn_1 7 2 8
+LAND origin_fenn_1 3 0 7 false
+LAND origin_fenn_1 3 0 7 true
+BEGIN origin_fenn_1 7 3 8
+CANCEL origin_fenn_1 365 7
+BEGIN origin_fenn_1 7 3 8
+CANCEL origin_fenn_1 0 7
+BEGIN origin_vara_1 7 1 8
+CANCEL origin_vara_1 935 7
+BEGIN origin_vara_1 7 2 8
+LAND origin_vara_1 3 0 7 false
+CANCEL origin_vara_1 433 7
+BEGIN origin_vara_1 7 3 8
+CANCEL origin_vara_1 202 7
+BEGIN origin_oren_1 7 1 8
+CANCEL origin_oren_1 999 7
+BEGIN origin_oren_1 7 2 8
+LAND origin_oren_1 3 0 7 false
+CANCEL origin_oren_1 505 7
+BEGIN origin_oren_1 7 3 8
+CANCEL origin_oren_1 266 7
+BEGIN origin_sol_1 7 1 8
+CANCEL origin_sol_1 963 7
+BEGIN origin_sol_1 7 2 8
+LAND origin_sol_1 3 0 7 false
+CANCEL origin_sol_1 563 7
+BEGIN origin_sol_1 7 3 8
+CANCEL origin_sol_1 323 7
+CANCEL cf_tide_01_0 187 7
+BEGIN cf_tide_03_0 7 1 10
+CANCEL cf_tide_03_0 1651 7
+BEGIN cf_tide_03_0 7 2 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+BEGIN cf_tide_03_0 7 2 10
+CANCEL cf_tide_03_0 681 7
+BEGIN cf_tide_03_0 7 3 10
+LAND cf_tide_03_0 3 0 7 false
+LAND cf_tide_03_0 3 0 7 true
+BEGIN cf_tide_03_0 7 3 10
+CANCEL cf_tide_03_0 0 7
+CANCEL cf_tide_05_1 54 7
+CANCEL cf_tide_05_0 0 7
+CANCEL cf_tide_06_1 0 7
+CANCEL cf_tide_06_0 113 7
+CANCEL cf_tide_08_1 22 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 2316 7
+BEGIN cf_tide_08_0 7 1 10
+CANCEL cf_tide_08_0 1578 7
+BEGIN cf_tide_08_0 7 2 10
+LAND cf_tide_08_0 3 0 0 false
+LAND cf_tide_08_0 3 0 7 true
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 856 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 71 7
+CANCEL cf_tide_09_0 42 7
+CANCEL cf_tide_10_1 22 7
+CANCEL cf_tide_10_0 0 7
+CANCEL cf_tide_12_1 50 7
+CANCEL cf_tide_12_0 0 7
+CANCEL cf_tide_14_2 42 7
+CANCEL cf_tide_14_1 80 7
+BEGIN cf_tide_14_0 7 1 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 2789 7
+BEGIN cf_tide_14_0 7 2 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 3 0 7 true
+BEGIN cf_tide_14_0 7 2 10
+CANCEL cf_tide_14_0 1676 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 3 0 0 true
+BEGIN cf_tide_14_0 1 1 10
+CANCEL cf_tide_14_0 2891 1
+BEGIN cf_tide_14_0 4 2 10
+LAND cf_tide_14_0 1 0 4 false
+BEGIN cf_tide_14_0 4 2 10
+CANCEL cf_tide_14_0 1856 4
+BEGIN cf_tide_14_0 4 2 10
+LAND cf_tide_14_0 1 0 4 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1172 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 476 4
+BEGIN cf_tide_14_0 7 4 10
+CANCEL cf_tide_14_0 0 7
+CANCEL cf_tide_01_1 0 1
+CANCEL cf_tide_01_0 246 1
+CANCEL cf_tide_02_1 0 1
+CANCEL cf_tide_02_0 0 1
+BEGIN cf_tide_03_0 1 1 10
+CANCEL cf_tide_03_0 2325 1
+BEGIN cf_tide_03_0 2 2 10
+LAND cf_tide_03_0 1 0 2 false
+BEGIN cf_tide_03_0 2 2 10
+CANCEL cf_tide_03_0 1363 2
+BEGIN cf_tide_03_0 2 2 10
+LAND cf_tide_03_0 1 0 2 false
+BEGIN cf_tide_03_0 3 3 10
+CANCEL cf_tide_03_0 508 3
+BEGIN cf_tide_03_0 3 3 10
+CANCEL cf_tide_03_0 0 3
+CANCEL cf_tide_05_1 246 1
+CANCEL cf_tide_06_2 0 1
+CANCEL cf_tide_06_1 0 1
+CANCEL cf_tide_06_0 181 1
+CANCEL cf_tide_08_1 46 1
+BEGIN cf_tide_08_0 4 1 10
+CANCEL cf_tide_08_0 3050 4
+BEGIN cf_tide_08_0 4 1 10
+LAND cf_tide_08_0 1 0 4 false
+BEGIN cf_tide_08_0 1 2 10
+CANCEL cf_tide_08_0 2057 1
+BEGIN cf_tide_08_0 1 2 10
+LAND cf_tide_08_0 1 0 0 false
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 856 7
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 7 false
+CANCEL cf_tide_08_0 186 4
+CANCEL cf_tide_09_1 64 1
+CANCEL cf_tide_09_0 124 1
+CANCEL cf_tide_10_1 83 1
+CANCEL cf_tide_12_1 147 1
+CANCEL cf_tide_12_2 67 1
+CANCEL cf_tide_14_2 147 1
+CANCEL cf_tide_14_1 207 1
+BEGIN cf_tide_14_0 1 1 10
+LAND cf_tide_14_0 1 0 1 false
+BEGIN cf_tide_14_0 1 1 10
+CANCEL cf_tide_14_0 3398 1
+BEGIN cf_tide_14_0 2 2 10
+LAND cf_tide_14_0 1 0 0 false
+BEGIN cf_tide_14_0 2 2 10
+CANCEL cf_tide_14_0 2470 2
+BEGIN cf_tide_14_0 2 2 10
+LAND cf_tide_14_0 1 0 2 false
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1553 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 7 false
+CANCEL cf_tide_14_0 797 2
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 1 0 0 true
+CANCEL cf_tide_01_1 73 1
+CANCEL cf_tide_01_0 378 1
+CANCEL cf_tide_02_1 29 1
+CANCEL cf_tide_02_0 0 1
+BEGIN cf_tide_03_0 1 1 10
+CANCEL cf_tide_03_0 2695 1
+BEGIN cf_tide_03_0 4 2 10
+LAND cf_tide_03_0 1 0 4 false
+BEGIN cf_tide_03_0 4 2 10
+CANCEL cf_tide_03_0 1616 4
+BEGIN cf_tide_03_0 4 2 10
+LAND cf_tide_03_0 1 0 0 false
+BEGIN cf_tide_03_0 5 3 10
+CANCEL cf_tide_03_0 860 5
+BEGIN cf_tide_03_0 5 3 10
+LAND cf_tide_03_0 2 0 5 false
+LAND cf_tide_03_0 1 0 0 true
+CANCEL cf_tide_05_1 414 1
+CANCEL cf_tide_05_0 182 1
+CANCEL cf_tide_06_2 29 1
+CANCEL cf_tide_06_1 0 1
+CANCEL cf_tide_06_0 382 1
+CANCEL cf_tide_08_1 122 1
+BEGIN cf_tide_08_0 4 1 10
+CANCEL cf_tide_08_0 3604 4
+BEGIN cf_tide_08_0 4 1 10
+LAND cf_tide_08_0 1 0 4 false
+BEGIN cf_tide_08_0 1 2 10
+CANCEL cf_tide_08_0 2723 1
+BEGIN cf_tide_08_0 1 2 10
+LAND cf_tide_08_0 1 0 0 false
+BEGIN cf_tide_08_0 1 2 10
+CANCEL cf_tide_08_0 1571 1
+BEGIN cf_tide_08_0 7 3 10
+LAND cf_tide_08_0 3 0 7 false
+LAND cf_tide_08_0 1 0 4 true
+BEGIN cf_tide_08_0 7 3 10
+CANCEL cf_tide_08_0 490 7
+CANCEL cf_tide_09_1 30 1
+CANCEL cf_tide_09_0 133 1
+CANCEL cf_tide_10_1 163 1
+CANCEL cf_tide_12_1 414 1
+CANCEL cf_tide_12_2 185 1
+CANCEL cf_tide_14_2 267 1
+CANCEL cf_tide_14_1 333 1
+BEGIN cf_tide_14_0 1 1 10
+CANCEL cf_tide_14_0 4649 1
+BEGIN cf_tide_14_0 1 1 10
+LAND cf_tide_14_0 1 0 0 false
+BEGIN cf_tide_14_0 2 2 10
+CANCEL cf_tide_14_0 3618 2
+BEGIN cf_tide_14_0 2 2 10
+LAND cf_tide_14_0 1 0 2 false
+BEGIN cf_tide_14_0 2 2 10
+CANCEL cf_tide_14_0 2588 2
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 0 false
+LAND cf_tide_14_0 1 0 2 true
+BEGIN cf_tide_14_0 7 3 10
+CANCEL cf_tide_14_0 1823 7
+BEGIN cf_tide_14_0 7 3 10
+LAND cf_tide_14_0 3 0 0 false
+CANCEL cf_tide_14_0 835 2
+BEGIN cf_tide_14_0 7 4 10
+LAND cf_tide_14_0 3 0 7 false
+LAND cf_tide_14_0 1 0 2 true
+BEGIN origin_alden_1 4 1 10
+CANCEL origin_alden_1 1268 4
+BEGIN origin_alden_1 4 2 10
+LAND origin_alden_1 1 0 4 false
+BEGIN origin_alden_1 4 2 10
+CANCEL origin_alden_1 454 4
+BEGIN origin_rook_1 1 1 10
+CANCEL origin_rook_1 1193 1
+BEGIN origin_rook_1 1 2 10
+LAND origin_rook_1 1 0 1 false
+BEGIN origin_rook_1 7 3 10
+CANCEL origin_rook_1 350 7
+BEGIN origin_mira_1 1 1 10
+CANCEL origin_mira_1 1358 1
+BEGIN origin_mira_1 1 2 10
+LAND origin_mira_1 1 0 1 false
+BEGIN origin_mira_1 7 3 10
+CANCEL origin_mira_1 451 7
+BEGIN origin_brin_1 1 1 10
+CANCEL origin_brin_1 1389 1
+BEGIN origin_brin_1 1 2 10
+LAND origin_brin_1 1 0 1 false
+BEGIN origin_brin_1 1 2 10
+CANCEL origin_brin_1 515 1
+BEGIN origin_brin_1 7 3 10
+LAND origin_brin_1 3 0 7 false
+LAND origin_brin_1 1 0 4 true
+BEGIN origin_kest_1 4 1 10
+CANCEL origin_kest_1 1477 4
+BEGIN origin_kest_1 4 2 10
+CANCEL origin_kest_1 884 4
+BEGIN origin_kest_1 4 3 10
+LAND origin_kest_1 1 0 4 false
+BEGIN origin_fenn_1 2 1 10
+CANCEL origin_fenn_1 1388 2
+BEGIN origin_fenn_1 2 2 10
+LAND origin_fenn_1 1 0 2 false
+BEGIN origin_fenn_1 2 2 10
+CANCEL origin_fenn_1 634 2
+BEGIN origin_fenn_1 2 3 10
+LAND origin_fenn_1 1 0 0 false
+BEGIN origin_fenn_1 2 3 10
+CANCEL origin_fenn_1 15 2
+BEGIN origin_vara_1 4 1 10
+CANCEL origin_vara_1 1207 4
+BEGIN origin_vara_1 4 2 10
+LAND origin_vara_1 1 0 4 false
+BEGIN origin_vara_1 4 3 10
+CANCEL origin_vara_1 392 4
+BEGIN origin_oren_1 3 1 10
+CANCEL origin_oren_1 1282 3
+BEGIN origin_oren_1 3 2 10
+LAND origin_oren_1 2 0 3 false
+CANCEL origin_oren_1 728 4
+BEGIN origin_oren_1 7 3 10
+CANCEL origin_oren_1 388 7
+BEGIN origin_sol_1 3 1 10
+CANCEL origin_sol_1 1230 3
+BEGIN origin_sol_1 3 2 10
+LAND origin_sol_1 2 0 3 false
+CANCEL origin_sol_1 810 4
+BEGIN origin_sol_1 7 3 10
+CANCEL origin_sol_1 437 7

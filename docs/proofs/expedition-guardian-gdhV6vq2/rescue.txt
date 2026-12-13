@@ -1,0 +1,10 @@
+=== RUN   TestFieldConfluenceResumeEveryStation
+=== RUN   TestFieldConfluenceResumeEveryStation/proactive
+=== RUN   TestFieldConfluenceResumeEveryStation/recover
+    field_campaign_test.go:86: FIRST DOWN hero=rook encounter=17 elapsed=389.8s location={481.1716363763287 119.27084418560683} objective="Defeat the Undertow Archivist" target="cf_boss"
+    field_campaign_test.go:80: WIPE encounter=17 elapsed=428.9s location={481.1716363763287 119.27084418560683} objective="Defeat the Undertow Archivist" target="cf_boss"
+--- PASS: TestFieldConfluenceResumeEveryStation (9.46s)
+    --- PASS: TestFieldConfluenceResumeEveryStation/proactive (4.46s)
+    --- PASS: TestFieldConfluenceResumeEveryStation/recover (5.00s)
+PASS
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	9.644s

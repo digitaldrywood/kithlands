@@ -17,15 +17,22 @@ func (m navMesh) approach(a, b point, dist float64) point {
 	return a.toward(path[0], dist)
 }
 
+func (f *fieldSession) moveSpeed(i int) float64 {
+	if f.channeling(i) {
+		return 2.2
+	}
+	if i == f.Leader {
+		return 4.6
+	}
+	return 5.65
+}
+
 func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
 	a := f.anchor()
 	next := a
-	speed := 4.6
-	if f.Casting.Remaining > 0 {
-		speed = 2.2
-	}
+	speed := f.moveSpeed(f.Leader)
 	if f.direction != (point{}) {
 		next = f.mesh.slide(a, f.direction.mul(dt*speed))
 	} else if len(f.path) > 0 {
@@ -42,9 +49,10 @@ func (f *fieldSession) move(dt float64) {
 	side := f.wingAxis()
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
+		step := dt * f.moveSpeed(i)
 		if goal, ok := f.posts[f.Lineup[i]]; ok {
 			if goal.dist(next) <= 12 && f.Progress.HP[i] > 0 {
-				f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+				f.Members[i] = f.mesh.approach(f.Members[i], goal, step)
 				continue
 			}
 			delete(f.posts, f.Lineup[i])
@@ -55,7 +63,7 @@ func (f *fieldSession) move(dt float64) {
 		_, plan := f.plan(i)
 		if plan.Evade {
 			wing := side.mul(float64(2*j - 3))
-			f.Members[i] = f.mobileStep(i, j, wing, dt*5.65)
+			f.Members[i] = f.mobileStep(i, j, wing, step)
 			continue
 		}
 		if f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i) {
@@ -65,13 +73,13 @@ func (f *fieldSession) move(dt float64) {
 			}
 			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < reach && f.mesh.clear(next, target.point) {
 				goal := target.toward(next, 1.1)
-				f.Members[i] = f.mesh.approach(f.Members[i], goal, dt*5.65)
+				f.Members[i] = f.mesh.approach(f.Members[i], goal, step)
 				continue
 			}
 		}
 		wing := side.mul(float64(2*j - 3))
 		goal := f.formationGoal(j, wing)
-		f.Members[i] = f.followStep(f.Members[i], goal, wing, dt*5.65)
+		f.Members[i] = f.followStep(f.Members[i], goal, wing, step)
 	}
 }
 

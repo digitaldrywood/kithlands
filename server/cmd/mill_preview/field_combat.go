@@ -59,6 +59,19 @@ func (f *fieldSession) startCooldown(s fieldSkill) {
 	}
 }
 
+// The party bar can order another hero's spell. A handoff can put that
+// same paid cast in Support instead. Both channels occupy only their owner.
+func (f *fieldSession) manualCaster() int {
+	if f.Casting.Remaining <= 0 {
+		return -1
+	}
+	return f.ability(f.tacticSkill(f.CastID)).Owner
+}
+
+func (f *fieldSession) channeling(i int) bool {
+	return f.Support[i].Remaining > 0 || f.manualCaster() == i
+}
+
 func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant bool) fieldSkill {
 	s.Approach = ""
 	s.MinParty = max(s.MinParty, 1)
@@ -99,7 +112,7 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 			s.Reason = f.Company[s.Owner].Name + " is recovering."
 		case s.Remaining > 0:
 			s.Reason = s.Name + " is recharging."
-		case f.Support[s.Owner].Remaining > 0 || f.Casting.Remaining > 0 && (!assistant || f.ability(f.tacticSkill(f.CastID)).Owner == s.Owner):
+		case (!assistant && f.Casting.Remaining > 0) || f.channeling(s.Owner):
 			s.Reason = "Finish casting first."
 		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
 			s.Reason = "Everyone is healthy."
@@ -648,7 +661,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, f.rhythmKey(victim))
 		f.Support[victim] = supportCast{}
-		if f.Casting.Remaining > 0 && f.ability(f.tacticSkill(f.CastID)).Owner == victim {
+		if f.manualCaster() == victim {
 			f.Casting = fieldCast{}
 			f.CastID, f.CastTarget = "", ""
 		}
@@ -735,15 +748,10 @@ func (f *fieldSession) fight(dt float64) {
 		}
 		speed += f.talent(i, "tempo") + float64(haste)/100
 		f.Attack[i] = max(0, f.Attack[i]-dt*speed)
-		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.Support[i].Remaining > 0 {
+		if f.Progress.HP[i] <= 0 || f.Attack[i] > 0 || f.channeling(i) {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)
-		// A manual Mend can belong to a companion. Like a support
-		// channel, it occupies that healer until the paid cast resolves.
-		if role == healer && f.CastID == "mend" && f.Casting.Remaining > 0 {
-			continue
-		}
 		target := f.priorityTarget(i, target)
 		canHit := target != nil && target.HP > 0 && target.Chasing && target.dist(f.Members[i]) < f.attackReach(i) && f.mesh.clear(f.Members[i], target.point)
 		profile, custom := f.activeProfile(i)

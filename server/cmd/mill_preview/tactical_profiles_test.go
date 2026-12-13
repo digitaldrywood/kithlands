@@ -243,13 +243,20 @@ func TestProfileInput(t *testing.T) {
 // the same switch command as the editor, including all nine contract swaps.
 func (p *pilgrimage) enableProfiles() {
 	for i, m := range p.v.Party {
-		if m.Tactic.Switch == "auto" {
+		order := fieldOrder{Mode: "switch", Switch: "auto", Hero: m.HeroID}
+		// Change only the Boss evasion flag in the same input tick. An
+		// extra pulse would change patrol timing before the first fight.
+		if p.holdBoss && p.f.profilePair(i).Boss.Evade {
+			boss := p.f.profilePair(i).Boss
+			boss.Evade = false
+			order.Mode, order.Slot, order.Profile = "profile", "boss", &boss
+		} else if m.Tactic.Switch == "auto" {
 			continue
 		}
-		p.v = pulse(p.f, fieldCommand{Order: &fieldOrder{Mode: "switch", Switch: "auto", Hero: m.HeroID}})
+		p.v = pulse(p.f, fieldCommand{Order: &order})
 		p.ticks++
 		p.actions++
-		if p.v.Party[i].Tactic.Switch != "auto" {
+		if p.v.Party[i].Tactic.Switch != "auto" || (p.holdBoss && p.f.profilePair(i).Boss.Evade) {
 			p.fail("profile activation " + m.HeroID)
 		}
 	}

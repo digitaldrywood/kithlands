@@ -138,3 +138,33 @@ func TestResonanceTactics(t *testing.T) {
 		}
 	}
 }
+
+// The same three heroes begin inside the same windup. Let the actual
+// movement and profile code decide who is still inside at impact.
+func TestBossProfileAftershock(t *testing.T) {
+	for _, evade := range []bool{true, false} {
+		f, index := veteranGuardian(t)
+		e := &f.Foes[index]
+		e.Hits, e.Timer = 1, 0
+		f.advanceFoe(index, .01)
+		if !liveBlast(e) || e.Marked != 7 {
+			t.Fatal("expected a forecast covering all three heroes", e.Marked)
+		}
+		for i := range f.Progress.Size {
+			boss := f.profilePair(i).Boss
+			boss.Evade = evade
+			setProfile(t, f, i, "boss", boss)
+			if f.tacticCard(i).Active != "boss" {
+				t.Fatal("did not engage boss profile", i)
+			}
+		}
+		for liveBlast(e) && !e.Aftershock {
+			dt := min(.05, e.Remaining)
+			f.move(dt)
+			f.advanceFoe(index, dt)
+		}
+		if e.Aftershock == evade {
+			t.Fatalf("evade=%v aftershock=%v party=%v", evade, e.Aftershock, f.Members)
+		}
+	}
+}

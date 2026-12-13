@@ -4,6 +4,16 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Keep Wildfire on its caster
+
+[Before and after, handoff events, campaign evidence and commands](proofs/expedition-guardian-gdhV6vq2/README.md)
+on top of c1c79522. Corrected an extra basic hit during manual casting
+and applied the speed limit to the hero casting. Verified Rook's timer
+through the switch from Alden to Mira on desktop and portrait touch.
+Both automatic parties avoided every aftershock. Switching off Boss
+evasion produced 55 and 31 aftershocks and a recoverable wipe on 7331.
+The Vesper control still passed. The client passed 880 tests and built.
+
 ## December 12 · Replay Vesper with and without player specials
 
 [Two seeds, six journeys and paired rematches](proofs/expedition-vesper-OGXRl91V/README.md)

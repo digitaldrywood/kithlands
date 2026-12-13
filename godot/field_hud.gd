@@ -609,7 +609,7 @@ func _process(delta: float) -> void:
 			overlay.queue_redraw()
 	if info.is_empty():
 		return
-	if foe.get("cast", ""):
+	if foe.get("cast", "") or info.has("caster"):
 		sheet.queue_redraw()
 	for member in info.party:
 		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > age - delta:
@@ -748,10 +748,12 @@ func _member(i: int) -> void:
 	FOCUS.condition(self, m, x, y, accent)
 	var bar_width := 114 if full_party else 173
 	var plan: Dictionary = m.get("tactic", {})
+	var spell: Dictionary = plan.get("channel", {})
+	if info.has("caster") and info.caster == m.get("hero_id", ""):
+		spell = info
 	for resource in 2:
 		var life := resource == 0
-		if not life and plan.has("channel"):
-			var spell: Dictionary = plan.channel
+		if not life and not spell.is_empty():
 			var track := Rect2(x + 65, y + 43, bar_width, 15)
 			_bar(track, spell.duration - spell.remaining + age, spell.duration, Color("915e24"))
 			_text(track, spell.cast, 12, LIGHT)

@@ -53,6 +53,14 @@ the one you picked.
 To take over a friend in the *same* adventure, tap a party portrait or
 press **F1**, **F2** or **F3**. **R** opens the roster. **F9** opens settings.
 
+Try a team spell when Rook knows Wildfire. Lead with Alden, select an
+enemy, press **3** with the default controls, then switch to Mira with
+**F3**. Watch [Rook’s cast bar](docs/proofs/expedition-guardian-gdhV6vq2/README.md).
+Rook still finishes the spell. Casting slows Rook while Alden can move
+normally. To see how this works, look for `manualCaster` in
+`server/cmd/mill_preview/field_combat.go`. Go sends the hero's ID and
+Godot uses it to choose whose hands to animate.
+
 ### Rest at an inn
 
 Move close to a camp, inn or starter cot and finish any fight. Open

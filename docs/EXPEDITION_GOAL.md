@@ -462,7 +462,8 @@ being knocked down.
 
 Do not artificially inflate difficulty through health increases alone.
 
-- [ ] Balance follow-up · [Matched Vesper rematches and two-seed pressure tests](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. Check why late guardians never triggered aftershocks in the five completed Auto runs.
+- [x] Trace zero aftershocks · [Boss profile comparison](proofs/expedition-guardian-gdhV6vq2/README.md) identified both companions leaving the mark on every resolved primary across two Auto routes. Disabling Dodge blasts produced 86 aftershocks.
+- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. Evaluate pressure across other compositions and hands-on play before changing difficulty.
 
 ## 10. GATHERING, CRAFTING AND ECONOMY
 

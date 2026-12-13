@@ -1,0 +1,45 @@
+>>> profiles
+    pilgrimage_test.go:664: All third contracts · Home (+748.8s) 6523.2s / 1795.8s combat, 326 encounters, 2270 actions, 17402m walked, level 15 (7977 XP), minimum HP 52%, 0 downs, 6521 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:274: TOTAL seed=9107 ticks=65232 wall=1m31.02s ticks/s=716.7 save_count=20 largest_save=138178 bytes save_total=45ms reload_total=2.322s combat=27.5%
+    pilgrimage_test.go:122: PRESSURE seed=9107 mode=profiles encounters=326 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (91.02s)
+>>> manual
+    field_campaign_test.go:86: FIRST DOWN hero=mira encounter=250 elapsed=4783.4s location={564.9667860531567 -119.99780226095578} objective="End the Nameless Pilot’s voyage" target="cf_tide_14_0"
+    field_campaign_test.go:80: WIPE encounter=250 elapsed=4797.5s location={566.2167859307849 -119.99724915206268} objective="End the Nameless Pilot’s voyage" target="cf_tide_14_0"
+    pilgrimage_test.go:664: All third contracts · Home (+791.3s) 6733.8s / 1988.5s combat, 329 encounters, 2468 actions, 17482m walked, level 15 (8017 XP), minimum HP 0%, 4 downs, 6552 gold, 45 aftershocks (45 hits)
+    pilgrimage_test.go:274: TOTAL seed=9107 ticks=67338 wall=1m32.39s ticks/s=728.8 save_count=21 largest_save=136833 bytes save_total=53ms reload_total=2.494s combat=29.5%
+--- PASS: TestPilgrimage (92.39s)
+>>> new-profiles
+    pilgrimage_test.go:664: All third contracts · Home (+755.1s) 6515.1s / 1840.2s combat, 317 encounters, 2287 actions, 17213m walked, level 15 (7861 XP), minimum HP 52%, 0 downs, 6460 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:274: TOTAL seed=9107 ticks=65151 wall=2m4.325s ticks/s=524.0 save_count=20 largest_save=137526 bytes save_total=114ms reload_total=3.21s combat=28.2%
+    pilgrimage_test.go:122: PRESSURE seed=9107 mode=profiles encounters=317 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (124.33s)
+>>> new-manual
+    pilgrimage_test.go:664: All third contracts · Home (+795.8s) 6632.9s / 1949.2s combat, 318 encounters, 2431 actions, 17241m walked, level 15 (7846 XP), minimum HP 16%, 0 downs, 6443 gold, 64 aftershocks (87 hits)
+    pilgrimage_test.go:274: TOTAL seed=9107 ticks=66329 wall=2m4.74s ticks/s=531.7 save_count=20 largest_save=135062 bytes save_total=87ms reload_total=2.981s combat=29.4%
+--- PASS: TestPilgrimage (124.74s)
+>>> hold
+    pilgrimage_test.go:666: All third contracts · Home (+753.3s) 6536.7s / 1862.7s combat, 317 encounters, 2306 actions, 17213m walked, level 15 (7861 XP), minimum HP 23%, 0 downs, 6460 gold, 55 aftershocks (90 hits)
+    pilgrimage_test.go:276: TOTAL seed=9107 ticks=65367 wall=1m55.529s ticks/s=565.8 save_count=20 largest_save=137623 bytes save_total=162ms reload_total=3.107s combat=28.5%
+    pilgrimage_test.go:124: PRESSURE seed=9107 mode=profiles-hold encounters=317 downs=0 wipes=0 low=23 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (115.53s)
+>>> 7331-profiles
+    pilgrimage_test.go:666: All third contracts · Home (+752.4s) 6615.0s / 1861.4s combat, 327 encounters, 2317 actions, 17564m walked, level 15 (7970 XP), minimum HP 53%, 0 downs, 6513 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:276: TOTAL seed=7331 ticks=66150 wall=1m56.052s ticks/s=570.0 save_count=20 largest_save=137991 bytes save_total=65ms reload_total=2.943s combat=28.1%
+    pilgrimage_test.go:124: PRESSURE seed=7331 mode=profiles encounters=327 downs=0 wipes=0 low=53 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (116.05s)
+>>> 7331-profiles-hold
+    field_campaign_test.go:86: FIRST DOWN hero=rook encounter=250 elapsed=4831.4s location={565.1827034086895 -119.997752555093} objective="End the Nameless Pilot’s voyage" target="cf_tide_14_0"
+    field_campaign_test.go:80: WIPE encounter=250 elapsed=4832.8s location={565.1827034086895 -119.997752555093} objective="End the Nameless Pilot’s voyage" target="cf_tide_14_0"
+    pilgrimage_test.go:666: All third contracts · Home (+751.5s) 6666.4s / 1892.3s combat, 330 encounters, 2345 actions, 17638m walked, level 15 (7970 XP), minimum HP 0%, 3 downs, 6513 gold, 31 aftershocks (42 hits)
+    pilgrimage_test.go:276: TOTAL seed=7331 ticks=66664 wall=1m56.87s ticks/s=570.4 save_count=21 largest_save=137947 bytes save_total=92ms reload_total=3.011s combat=28.4%
+    pilgrimage_test.go:124: PRESSURE seed=7331 mode=profiles-hold encounters=330 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (116.87s)
+>>> vesper
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=28 elapsed=676.1s location={293.7600000000002 0} objective="Watch enemy casts • Guard or interrupt" target="vault_belfry"
+    pilgrimage_test.go:568: CONTROL camp=false hp=[0 67 70] companions_only=false won=true downs=0 wipes=0 elapsed=59.4s
+    field_campaign_test.go:80: WIPE encounter=37 elapsed=907.9s location={351.64048773235277 -39.64048773235279} objective="Watch enemy casts • Guard or interrupt" target="vault_hound"
+    pilgrimage_test.go:568: CONTROL camp=true hp=[77 67 70] companions_only=true won=true downs=0 wipes=0 elapsed=51.3s
+    pilgrimage_test.go:590: Vesper rematch won (+48.6s) 957.0s / 345.8s combat, 40 encounters, 201 actions, 2182m walked, level 8 (872 XP), minimum HP 0%, 3 downs, 743 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:124: PRESSURE seed=7331 mode=vesper-retry encounters=40 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (18.38s)

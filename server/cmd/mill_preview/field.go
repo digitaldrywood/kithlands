@@ -515,6 +515,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.gathering != "" {
 		frame.Gathering = f.gathering
 		frame.fieldCast = f.gatherCast
+	} else if i := f.manualCaster(); i >= 0 && i < s.Size {
+		frame.Caster = f.Lineup[i]
 	}
 	if init {
 		frame.World = f.raw

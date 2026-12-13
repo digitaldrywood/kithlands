@@ -25,7 +25,7 @@ func TestPilgrimage(t *testing.T) {
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
 		if hasMode && !slices.Contains([]string{
-			"profiles", "profiles-relaxed", "profiles-only", "vesper-retry",
+			"profiles", "profiles-hold", "profiles-relaxed", "profiles-only", "vesper-retry",
 			"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry",
 			"techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works",
 			"network", "toolsmith", "careers", "projects", "grand", "grand-alt",
@@ -57,6 +57,7 @@ type pilgrimage struct {
 	tempest     bool
 	manual      bool
 	profiles    bool
+	holdBoss    bool
 	vesperRetry bool
 	bonds       int
 }
@@ -115,6 +116,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
 		path:        path,
 	}
+	p.holdBoss = mode == "profiles-hold"
 	p.relaxedParty = mode == "profiles-relaxed"
 	p.companionsOnly = mode == "profiles-only" || p.vesperRetry
 	if p.profiles {

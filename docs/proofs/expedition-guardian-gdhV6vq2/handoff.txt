@@ -1,0 +1,13 @@
+ordered
+{"cast":"","rook":"rook","leader":0,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",214]],"hits":[]}
+{"cast":"Wildfire","caster":"rook","rook":"rook","leader":0,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",214]],"hits":[]}
+{"cast":"","rook":"rook","channel":"Wildfire","leader":2,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",200]],"hits":[["2","attack","lock_scribe",14]]}
+{"cast":"","rook":"rook","leader":2,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",135]],"hits":[["1","spark","lock_scribe",65]]}
+PASS · Ordered a companion spell from the tank
+touchCast
+{"cast":"","rook":"rook","leader":0,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",214]],"hits":[]}
+{"cast":"Wildfire","caster":"rook","rook":"rook","leader":0,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",214]],"hits":[]}
+{"cast":"","rook":"rook","channel":"Wildfire","leader":2,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",214]],"hits":[]}
+{"cast":"","rook":"rook","channel":"Wildfire","leader":2,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",200]],"hits":[["2","attack","lock_scribe",14]]}
+{"cast":"","rook":"rook","leader":2,"active":"boss","priority":"wounded","focus":"lock_scribe","elite":false,"objective":"Defeat the Iron Steward","hp":[89,79,82],"foes":[["lock_captain",124],["lock_scribe",135]],"hits":[["1","spark","lock_scribe",65]]}
+PASS · Ordered a companion spell from the tank
