@@ -2,6 +2,12 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[First casts and Vesper](proofs/expedition-crest-z4BuikK6/README.md) ·
+Matched Chrome and Mac hunts show the terrain under the eruption and surge.
+Two runs of the 27-party comparison matched across all 81 fights. The
+browser package now includes a Vesper drill with the earned checkpoint
+used by the Alden, Kest and Oren group.
+
 [Loot shortcut and compact scenes](proofs/expedition-tiles-R9uk2EvM/README.md) ·
 A live Mill Bat fight, two simultaneous drops, touch selection and save
 recovery cover manual pickup and the optional auto-loot switch. The Mac

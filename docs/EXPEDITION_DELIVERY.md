@@ -1,4 +1,15 @@
-# Play the December 12 expedition
+# Play the December 13 expedition
+
+## December 13 · Vesper and the first hunts
+
+[Try Vesper locally](http://127.0.0.1:20130/#vesper) · [Browser launchers](../client/tmp/Kithlands-Browser-BcDxA0A7) · [Mac app](../client/tmp/expedition-20129/Kithlands.app) · [Fight comparisons](proofs/expedition-crest-z4BuikK6/README.md)
+
+Choose **Enter the fight**, then right-click Vesper. Your two companions
+switch to their boss profiles. Use **F1**, **F2**, **F3** or tap portraits
+to change who you lead. The preview uses an isolated save. To replay
+from the arch, use **Vesper drill.command** in the browser package. Each
+launcher restart creates a fresh copy. The Mac app is locally signed and
+opens the campaign. Start as Rook or Fenn to see the new enemy casts.
 
 ## December 12 · Enemy loot and smaller game packs
 

@@ -35,6 +35,28 @@ You can switch to another face and back. The creator remembers each
 name, look and class until you leave. Choose **Begin adventure** to keep
 the one you picked.
 
+## Try a boss with a ready party
+
+To build the Mac browser shortcuts, run the following in the project folder.
+
+```sh
+FIELD_PORT=20125 ./scripts/expedition.command build
+bash scripts/expedition_browser.sh 20125
+```
+
+Open the folder printed at the end. **Vesper drill.command** starts at
+level eight with Rowan, Kest and Oren. Right-click Vesper or tap twice
+to start. Press **F3** to take over healing, then **F1** to lead again.
+**Boss drill.command** opens a second fight against the Iron Steward.
+Each drill uses a temporary copy. Stop its Terminal with Control+C and
+relaunch it to start over.
+
+Want to see how we made the save? In
+[`court_pressure_test.go`](server/cmd/mill_preview/court_pressure_test.go),
+`arriveAtCourt` plays the three starting stories, crafts gear and solves the
+gate puzzle using the same commands as the game. `TestCourtFixture` saves
+the party at the arch. See [the fight and the 27 party comparisons](docs/proofs/expedition-crest-z4BuikK6/README.md).
+
 ## Save a game and switch heroes
 
 1. Press **F8** (try **Fn + F8** on a Mac) or choose **Adventures** in the

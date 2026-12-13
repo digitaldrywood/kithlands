@@ -29,6 +29,7 @@ func _ready() -> void:
 	prompt.icon = ART.coffer
 	prompt.expand_icon = true
 	prompt.clip_text = true
+	prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	prompt.custom_minimum_size = Vector2(240, 46)
 	prompt.size = prompt.custom_minimum_size
 	add_child(_page)
@@ -116,7 +117,8 @@ func offer(origin: Vector2, touch: bool) -> void:
 	var bottom := 166. if screen.x > screen.y else 300.
 	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
 	prompt.set_meta("pile", pile.id)
-	prompt.text = ("Loot  " if touch else "Y   Loot  ") + pile.name
+	# Keep the epithet in the tooltip and full inventory heading.
+	prompt.text = ("Loot  " if touch else "Y   Loot  ") + str(pile.name).get_slice(",", 0)
 	prompt.tooltip_text = "Inspect " + pile.name
 	prompt.show()
 

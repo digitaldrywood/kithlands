@@ -437,7 +437,7 @@ Include:
 - [x] Area-of-effect attacks
 - [x] Telegraphs for dangerous abilities
 - [x] Meaningful movement during combat
-- [ ] Visually satisfying spell effects
+- [ ] Visually satisfying spell effects · [The first reef and orchard releases](proofs/expedition-crest-z4BuikK6/README.md#first-enemy-releases) now break into foam and hot ash against the terrain. Review later bosses and other regions.
 - [x] Distinct impact feedback
 - [x] [Appropriate combat audio](proofs/expedition-rupture/README.md#hearing-a-dodge) · distinct windup, release, contact and score cues
 
@@ -466,7 +466,7 @@ being knocked down.
 Do not artificially inflate difficulty through health increases alone.
 
 - [x] Trace zero aftershocks · [Boss profile comparison](proofs/expedition-guardian-gdhV6vq2/README.md) identified both companions leaving the mark on every resolved primary across two Auto routes. Disabling Dodge blasts produced 86 aftershocks.
-- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. Evaluate pressure across other compositions and hands-on play before changing difficulty.
+- [ ] Balance follow-up · The [matched Vesper rematches](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. [Black Flood replays](proofs/expedition-packing-wNZkHIZi/README.md#return-voyage-follow-up) confirm recovery on two equipment rolls. [27 trios and a browser drill](proofs/expedition-crest-z4BuikK6/README.md) show four knockdowns with basic attacks and none with regular or slower skill use. Check human play and sustained difficulty across seeds.
 
 ## 10. GATHERING, CRAFTING AND ECONOMY
 

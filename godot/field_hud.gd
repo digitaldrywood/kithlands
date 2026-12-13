@@ -1079,8 +1079,9 @@ func _paint_overlay() -> void:
 	_cast(Rect2(cast_x, h - 154, 306, 25), info, Color("346ab3"))
 	if toast_left > 0 and toast and hovered < 0:
 		FOCUS.draw_notice(self)
-
-	preload("res://amber_court.gd").guide(self, w)
+	else:
+		# The room guide occupies the same strip as the victory message.
+		preload("res://amber_court.gd").guide(self, w)
 	if reward_left > 0 and hovered < 0:
 		_reward()
 	BAR.tooltip(self)

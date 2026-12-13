@@ -20,9 +20,14 @@ func _run() -> void:
 	for id in ["blocked", "bat", "jelly", "rat"]:
 		piles.append({"id": id, "near": id != "blocked", "name": id, "x": 1., "z": 0., "gold": 1})
 	piles[0].x = .4
+	piles[1].name = "bat, Keeper of the Orchard"
 	window.refresh({"loot": piles})
 	window.offer(Vector2.ZERO, false)
-	_check(window.prompt.visible and window.prompt.text.contains("bat"), "Missing loot shortcut")
+	_check(
+		window.prompt.visible and window.prompt.text.ends_with("bat")
+		and window.prompt.tooltip_text.ends_with("Orchard"),
+		"Missing loot shortcut"
+	)
 	window.inspect.connect(window.open)
 	window.prompt.pressed.emit()
 	_check(window.selection() == "bat" and not window.prompt.visible, "Shortcut failed")

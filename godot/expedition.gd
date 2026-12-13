@@ -250,7 +250,7 @@ func _refresh_loot(data: Dictionary) -> void:
 		spoils.prompt.hide()
 		return
 	if approaching == "":
-		if data.get("combat", false) or tactics.curtain.visible:
+		if data.get("combat", false) or data.get("cast", "") or tactics.curtain.visible:
 			spoils.prompt.hide()
 		else:
 			var leader := point(data.party[int(data.leader)])
