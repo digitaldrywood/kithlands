@@ -305,6 +305,8 @@ func flush() -> void:
 			)
 		elif "Trace" in kind or kind.ends_with("Hearth"):
 			instance.material_override = materials.Craft
+		elif kind in ["Kelp", "Cinder"]:
+			instance.material_override = materials[kind]
 		elif kind in CANOPY:
 			instance.material_override = materials.get("Crown", materials.Plant)
 		elif kind in ["Elder", "Caldera", "Atoll"] or kind in bank_kinds:
@@ -315,7 +317,7 @@ func flush() -> void:
 			instance.lod_bias = 0.53
 			instance.visibility_range_end = 31
 		elif kind in ["Fan", "Coral"]:
-			instance.material_override = materials.Thicket
+			instance.material_override = materials.Colony
 		elif kind in verge_kinds:
 			instance.material_override = (
 				materials.Rock if kind in ["Scoria", "Pyrite"] else materials.Plant

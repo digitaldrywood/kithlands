@@ -10,6 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import itertools
 
+import kelp
+import origin_cinder
 import origin_courts
 import origin_evidence
 import origin_habitats
@@ -19,6 +21,7 @@ import origin_spires as spires
 import origin_trades
 import origin_vistas
 import origin_yards
+import reef_colonies
 import road_props
 from region import (
     V,
@@ -28,7 +31,6 @@ from region import (
     box,
     brass,
     export,
-    face,
     flower,
     gem,
     leaf,
@@ -372,16 +374,7 @@ def culture():
         box(d * 1.74, (0.424, 0.115, 0.81), pick(oak), 0, a + tau / 4)
     craft.paddle()
     bake("FamilyWheel")
-    shaft(up * -0.27, up * 2.27, 0.42, "3d2831", 7, 0.18)
-    for i in range(8):
-        a = radial(i * 2.4)
-        start = up * u(0.68, 1.96)
-        tip = start + a * u(0.51, 1.15) + up * u(0.37, 0.64)
-        shaft(start, tip, 0.134, "432235", 6, 0.074)
-        shaft(tip, tip + up * u(0.27, 0.83) + a * 0.12, 0.078, "392330", 6, 0.027)
-        gem(tip, 0.087, 0.083, warm)
-        if i % 2:
-            leaves(tip + up * 0.09, pick(["943a28", "962023", "d84a1a"]))
+    origin_cinder.build()
     bake("Cinder")
     for i in range(6):
         d = radial(i * tau / 6)
@@ -476,40 +469,8 @@ def culture():
 
 
 def reef():
-    for i in range(7):
-        d = radial(i * 2.4)
-        h = u(0.78, 2.93)
-        p = d * u(0.18, 0.55) - up * 0.043
-        for j in range(10):
-            k = (j + 1) / 10
-            q = d * (0.38 + k * 0.36 + 0.134 * radial(j * 0.72).x) + up * h * k
-            side = d.cross(up) * 0.087 * (1.14 - k * 0.78)
-            face(
-                pick(["38794b", "588657", "628849", "276448"]),
-                p - side,
-                p + side,
-                q + side,
-                q - side,
-            )
-            if j % 2 == 0:
-                blade(q, d * 0.29 + up * 0.29, side, pick(leaf))
-            p = q
-    bake("Kelp")
-    for name, base, top in [("Coral", "b83a56", "ef8a71"), ("Fan", "7868bc", "cc87ce")]:
-        for j in range(6):
-            d = radial(j * 2.4)
-            mid = d * u(0.23, 0.72) + up * u(0.49, 1.36)
-            shaft(up * -0.1, mid, 0.14, base, 6, 0.097)
-            for i in range(3):
-                e = radial(i * 2.09)
-                tip = mid + e * u(0.22, 0.51) + up * u(0.28, 0.64)
-                shaft(mid, tip, 0.088, base, 6, 0.047)
-                for k in range(2):
-                    f = radial(k * 3.1 + i)
-                    t = tip + f * 0.151 + up * u(0.2, 0.41)
-                    shaft(tip, t, 0.053, top, 5, 0.042)
-                    gem(t, 0.059, 0.084, top)
-        bake(name)
+    kelp.bed()
+    reef_colonies.build()
     for j in range(13):
         d = radial(0.36 + j * 0.203)
         p = V((d.x, 0, d.z))

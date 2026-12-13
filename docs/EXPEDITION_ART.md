@@ -6,6 +6,16 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Shape a reef or an orchard
+
+Start with art/reef_colonies.py, art/kelp.py and art/origin_cinder.py.
+These Blender scripts build branching tubes, twisted blades and layered
+crowns. Keep random choices local so changing one model leaves nearby
+assets untouched. Run `python3 scripts/rebuild_field_art.py --only region_origins`
+to check the output. Use Blender in background mode with art/region_origins.py to update the asset.
+Godot shares maps between the new materials and their parent surfaces.
+Check both renderers with the [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md).
+
 ## Grade a climate without changing the interface
 
 Use the [lighting comparison](proofs/expedition-grade-9dE5o5Hk/README.md)

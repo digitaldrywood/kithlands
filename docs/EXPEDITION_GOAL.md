@@ -328,7 +328,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Climate
 - [ ] Lighting
 - [ ] Architecture
-- [ ] Vegetation
+- [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
 - [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md)
 - [x] Resources
 - [ ] Economy

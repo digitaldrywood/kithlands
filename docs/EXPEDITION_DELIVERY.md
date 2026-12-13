@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Reef and orchard
+
+[Browser](http://127.0.0.1:20081/) · [Mac app](../client/tmp/expedition-20080/Kithlands.app) · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md)
+
+Choose Fenn or Rook. Use H to see the scenery and Home to reset the
+camera. The browser has a separate local save, masonry-93bGkiGj.json.
+The Mac build is signed locally.
+
 ## December 12 · Full loot names
 
 [Play in the browser](http://127.0.0.1:20076/) or open the

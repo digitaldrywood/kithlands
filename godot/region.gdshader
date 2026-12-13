@@ -23,6 +23,9 @@ uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 // coincide, so the WebGL sampler count stays unchanged.
 uniform sampler2D canopy_or_bed : hint_default_white, repeat_enable, filter_linear_mipmap;
 uniform bool canopy;
+uniform bool colony;
+uniform bool cinder;
+uniform bool kelp;
 uniform bool thicket;
 uniform int habitat;
 uniform vec4 bed_area;
@@ -57,7 +60,14 @@ void vertex(){
 		cutting.z=1.;
 	}
 	if(framed) finish=house_finish(COLOR.rgb);
-	if(foliage || finish == PETAL){
+	if(kelp){
+		// A shared wave moves through each bed, with the tips lagging
+		// the anchored bases. Displace in world space across rotated tufts.
+		float bend=smoothstep(.04,2.6,VERTEX.y);
+		float phase=dot(position.xz,vec2(.56,.27))-TIME*1.13+VERTEX.y*.71;
+		vec3 flow=vec3(.21*sin(phase),-.018,.086*cos(phase*.79))*bend;
+		VERTEX+=transpose(mat3(MODEL_MATRIX))*flow;
+	} else if(foliage || finish == PETAL){
 		float gust=sin(TIME*1.5+position.z*1.7+position.x);
 		float flex=canopy ? 0. : smoothstep(0.04,0.54,VERTEX.y)*(1.0-smoothstep(0.9,1.6,VERTEX.y));
 		VERTEX.x += smoothstep(1.0,4.0,VERTEX.y)*0.048*wind_strength*gust;
@@ -302,9 +312,22 @@ void fragment(){
 			NORMAL=projected_bump(n,(clay.rg-.5)*.43,VIEW_MATRIX,NORMAL);
 			ROUGHNESS=clamp(clay.a-.13*sheen,.37,.93);
 		}
+	} else if(colony){
+		// Pale new growth on the tips. The grooves in the old limestone
+		// are much finer than the surrounding fractured reef.
+		vec4 pores=texture(lithic,p*2.74);
+		float tips=smoothstep(.19,.77,COLOR.g);
+		float blue=smoothstep(.0,.30,COLOR.b-COLOR.r);
+		float glow=.82+.18*sin(TIME*1.35+dot(position,vec3(.67,1.48,.27)));
+		vec3 light=mix(vec3(1.,.37,.15),vec3(.16,.94,1.),blue);
+		EMISSION=COLOR.rgb*.135+light*glow*tips*(.30+.49*pores.a);
+		NORMAL=projected_bump(n,(pores.rg-.5)*.47,VIEW_MATRIX,NORMAL);
+		ALBEDO*=mix(.76,1.14,pores.b);
+		ROUGHNESS=.63-.31*tips;
+		SPECULAR=.33;
 	} else if(foliage){
 		ALBEDO *= mix(vec3(.53,.58,.53),vec3(.90,.98,.86),smoothstep(0.,canopy?4.2:.38,position.y));
-		if(canopy && position.y>.59){
+		if(canopy && (cinder || position.y>.59)){
 			// The crown atlas is projected using the rest position, so its
 			// veins and notches travel with the vertex wind motion.
 			vec4 leaf=texture(canopy_or_bed,position.xz*.46+position.y*vec2(.31,.19));
@@ -321,6 +344,12 @@ void fragment(){
 				NORMAL=projected_bump(n,(bark.rg-.5)*.89,VIEW_MATRIX,NORMAL);
 				ROUGHNESS=clamp(.93-.28*bark.a-.24*sheen,.35,.94);
 				AO=bark.b;
+				if(cinder){
+					float warmth=1.-smoothstep(.08,1.52,cutting.w);
+					float ash=1.-smoothstep(.24,.65,bark.b*detail);
+					ALBEDO*=1.+.57*warmth;
+					EMISSION+=vec3(.21,.047,.009)*warmth*(.23+.88*ash);
+				}
 			}
 		}
 		else if(!canopy){

@@ -2,6 +2,11 @@
 
 [Full requirements and delivery checklist](EXPEDITION_GOAL.md) · [Play guide](EXPEDITION.md) · [Art workflow](EXPEDITION_ART.md) · [Mac distribution](EXPEDITION_SIGNING.md)
 
+[Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) · Verified both renders with and without the HUD,
+four orbit angles, two Chrome battles and the packaged Mac founder tour.
+The repeat native test measured 59.5 FPS in the reef and 60 in the orchard.
+Other regions and startup performance remain open.
+
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
 ## December 12 · Item names in the loot window
