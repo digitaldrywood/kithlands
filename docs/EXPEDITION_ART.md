@@ -15,6 +15,11 @@ to compare those shots. The `--orbit` flag can be used independently.
 The [study](proofs/expedition-columns-SphbuLIG/README.md) also shows
 how to isolate a single effect against black on both rendering paths.
 
+Combine `FIELD_AIR=1 FIELD_EXPOSURES=1` to hold the side camera
+through noon, night and Performance weather. Pass `--air --exposures`
+to the comparison tool. The [horizon study](proofs/expedition-shelf-tiWuJxEL/README.md)
+explains how to check for a visible clipping line with ImageMagick.
+
 ## Shape a reef or an orchard
 
 Start with art/reef_colonies.py, art/kelp.py and art/origin_cinder.py.

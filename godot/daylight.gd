@@ -16,7 +16,7 @@ const LIGHT := {
 var key := []
 # The clear foreground moves with the party. Width controls how rapidly
 # the background is lost in mist after passing the camera focus.
-const HAZE_WIDTH := {"fenn": 15.5, "rook": 23., "mira": 44., "kest": 39., "vara": 26.}
+const HAZE_WIDTH := {"fenn": 25.5, "rook": 23., "mira": 44., "kest": 39., "vara": 26.}
 var _front := ""
 
 
@@ -73,6 +73,14 @@ func _precipitation(front: String) -> void:
 		particle_flag_align_y = false
 	emitting = true
 	restart()
+
+
+# The far seabed must disappear into the water before the camera clips
+# it. Match the old clear and swell opacity at the midpoint of the depth
+# interval, then let both fronts reach full density at the far end.
+func reef_fog(sky: Environment, swell: bool) -> void:
+	sky.fog_depth_curve = 1.21 if swell else 1.35
+	sky.fog_density = 1.
 
 
 func render(
@@ -134,7 +142,7 @@ func render(
 	env.sky.fog_light_color = fog.lerp(haze, dim)
 	env.sky.fog_density = float(base[5]) + night * .002 + (.006 if front == "Mist" else dim * .009)
 	if zone == "fenn":
-		env.sky.fog_density = .98 if front == "Swell" else .89
+		reef_fog(env.sky, front == "Swell")
 	elif zone in HAZE_WIDTH:
 		env.sky.fog_density = clampf(.44 + float(base[5]) * 16. + dim * .57 + night * .1, .4, .95)
 	env.horizon(env.sky.fog_light_color, zenith.lerp(haze, dim), glow)

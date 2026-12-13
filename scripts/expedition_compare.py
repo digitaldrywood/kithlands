@@ -17,7 +17,9 @@ def build():
             )
     parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
     parser.add_argument("--air", action="store_true", help="Include FIELD_AIR shaft and vent views")
+    parser.add_argument("--exposures", action="store_true", help="Include FIELD_EXPOSURES light and weather views")
     paths = vars(parser.parse_args())
+    exposures = paths.pop("exposures")
     air = paths.pop("air")
     orbit = paths.pop("orbit")
     suffixes = ["", "-clean"]
@@ -25,6 +27,8 @@ def build():
         suffixes.extend(f"-orbit{yaw}" for yaw in (-80, 120, 180, 0))
     if air:
         suffixes.extend(["-axis", "-side"])
+    if exposures:
+        suffixes.extend(["-noon", "-night", "-weather"])
     sources = {}
     for group, path in paths.items():
         for region in ["fenn", "rook"]:
@@ -43,9 +47,9 @@ def build():
     for name, src in sources.items():
         copyfile(src, dest / name)
     page = Path(__file__).with_suffix(".html").read_text()
-    if air or orbit:
+    if air or orbit or exposures:
         page = page.replace('id="angle" hidden', 'id="angle"')
-    for group, enabled in [("orbit", orbit), ("air", air)]:
+    for group, enabled in [("orbit", orbit), ("air", air), ("exposures", exposures)]:
         if not enabled:
             start = page.index(f"<!-- {group} -->")
             end = f"<!-- /{group} -->"

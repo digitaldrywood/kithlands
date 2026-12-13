@@ -1,5 +1,15 @@
 # Play the December 12 expedition
 
+## December 12 · Loot and the distant reef
+
+[Play in Chrome](http://127.0.0.1:20100/) · [Mac app](../client/tmp/expedition-20099/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-rO5cF8py) · [Compare lighting](../client/tmp/field-comparison-jcdy5a8p/index.html) · [Proof](proofs/expedition-shelf-tiWuJxEL/README.md)
+
+Defeat an enemy and tap the gold sparks or press **Y**. Take one row
+or choose **Loot all**. Toggle Auto-loot in that window or the Satchel
+(**B**). For the reef, choose Fenn and tilt the camera with the middle
+mouse button. The browser uses a separate local adventure in
+shelf-tiWuJxEL.json. The Mac app is signed locally for testing.
+
 ## December 12 · Reef light and volcanic smoke
 
 [Play in the browser](http://127.0.0.1:20093/) · [Mac app](../client/tmp/expedition-20092/Kithlands.app) · [Reef light and vent smoke from above](proofs/expedition-columns-SphbuLIG/README.md)

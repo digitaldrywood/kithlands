@@ -187,8 +187,8 @@ func _tour() -> void:
 			if orbit:
 				await _orbit_study(place)
 			if air:
-				await _air_study(place)
-			if exposures:
+				await _air_study(place, snapshot if exposures else {})
+			if exposures and not air:
 				await _exposure_study(place, snapshot)
 			if visitor or hollow:
 				if visitor:
@@ -230,11 +230,9 @@ func _exposure_study(place: String, snapshot: Dictionary) -> void:
 	game.climate.update(game.center, place, true, false, snapshot.sky)
 
 
-# Revisit the same focal point from both edges of the former light plane,
-# from behind and from above. Keep range and focus haze fixed throughout.
 # Inspect the nearest actual bundle or vent without moving the world.
 # The smoke direction is the mean lean of a sulfur plume, before gusts.
-func _air_study(place: String) -> void:
+func _air_study(place: String, report: Dictionary) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform
 	var source := Vector3.INF
@@ -267,9 +265,15 @@ func _air_study(place: String) -> void:
 		camera.look_at(source)
 		await get_tree().create_timer(.32).timeout
 		await _window(place + "-" + view, 950)
+	# With both studies enabled, hold the side view across noon, night
+	# and the performance preset. This exposes the distant seabed.
+	if report:
+		await _exposure_study(place, report)
 	camera.transform = original
 
 
+# Revisit the same focal point from both edges of the former light plane,
+# from behind and from above. Keep range and focus haze fixed throughout.
 func _orbit_study(place: String) -> void:
 	var camera: Camera3D = game.camera
 	var original := camera.transform

@@ -10,6 +10,8 @@ var water := ShaderMaterial.new()
 var noise := NoiseTexture2D.new()
 var motes := CPUParticles3D.new()
 var backdrop := ShaderMaterial.new()
+var shelf := MeshInstance3D.new()
+var reef := ShaderMaterial.new()
 var current := 0
 var mist := Node3D.new()
 
@@ -73,6 +75,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	backdrop.shader = preload("res://horizon.gdshader")
 	backdrop.set_shader_parameter("grain", noise)
 	sky.sky.sky_material = backdrop
+	_setup_shelf(camera)
 	sky.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		sky.tonemap_mode = Environment.TONE_MAPPER_ACES
@@ -198,7 +201,28 @@ func set_look(index: int) -> void:
 	motes.color = Color("ffce64") if current == 1 else Color("52faff")
 
 
+func _setup_shelf(camera: Camera3D) -> void:
+	var rim := CylinderMesh.new()
+	rim.top_radius = 31.
+	rim.bottom_radius = 31.
+	rim.height = 16.
+	rim.cap_top = false
+	rim.cap_bottom = false
+	rim.radial_segments = 48
+	rim.rings = 0
+	rim.flip_faces = true
+	reef.shader = preload("res://reef_shelf.gdshader")
+	reef.set_shader_parameter("grain", noise)
+	reef.render_priority = -80
+	shelf.mesh = rim
+	shelf.material_override = reef
+	shelf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shelf.hide()
+	camera.add_child(shelf)
+
+
 func horizon(low: Color, high: Color, mist_color: Color) -> void:
+	reef.set_shader_parameter("water", low)
 	backdrop.set_shader_parameter("horizon", low)
 	backdrop.set_shader_parameter("zenith", high)
 	backdrop.set_shader_parameter("haze", mist_color)

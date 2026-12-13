@@ -57,6 +57,11 @@ void sky(){
 		water *= .73 + .27 * smoothstep(shelf - .014, shelf + .012, y);
 		water *= .7 + .3 * smoothstep(near_line - .008, near_line + .008, y);
 		COLOR = mix(water, haze, (.25 + .41 * ripples) * smoothstep(.39, .93, y));
+		// The water behind the clipped floor receives the same light as
+		// the last layer of depth fog. Keep the reef in the reflection probe.
+		if (!AT_CUBEMAP_PASS) {
+			COLOR = mix(horizon, COLOR, smoothstep(.025, .22, y));
+		}
 	} else {
 		COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
 	}
