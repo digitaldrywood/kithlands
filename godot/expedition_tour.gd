@@ -135,6 +135,17 @@ func _tour() -> void:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_DEN"):
+		await key(KEY_TAB)
+		if not await _await_snapshot(func(): return game.state.target == "vault_hound", "den"):
+			return
+		await pause(.45)
+		await shot("den")
+		await key(KEY_H)
+		await pause(.25)
+		await shot("clean")
+		await finish()
+		return
 	if OS.get_environment("FIELD_VISUAL"):
 		var visual := preload("res://visual_benchmark.gd").new()
 		add_child(visual)

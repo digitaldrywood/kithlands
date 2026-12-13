@@ -15,6 +15,10 @@ static func refresh_notice(hud, data: Dictionary) -> void:
 				text = text.trim_suffix("  •  " + objective)
 			if text == objective or text == tracked.get("name", ""):
 				text = ""
+		# The court guide already labels the room. Repeating it here
+		# leaves a toast over the boss after the player selects a target.
+		if text and text == data.get("court", ""):
+			text = ""
 		hud.notify(text)
 	# A distance notice belongs to the specific ability and enemy that
 	# produced it. Follow the server's live range without renewing its timer.

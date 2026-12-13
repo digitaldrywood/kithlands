@@ -46,5 +46,12 @@ func _initialize() -> void:
 	update.hide_objective = true
 	FOCUS.refresh_notice(self, update)
 	assert(toast == update.message)
+	update.court = "The Heartwood Den"
+	update.message = update.court
+	FOCUS.refresh_notice(self, update)
+	assert(toast.is_empty())
+	update.message = "Victory"
+	FOCUS.refresh_notice(self, update)
+	assert(toast == "Victory")
 	print("Field notice follows approach, arrival, target changes and story messages")
 	quit()

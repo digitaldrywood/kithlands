@@ -247,4 +247,12 @@ static func approach(hud, r: Rect2, label: String) -> void:
 	var amber := Color("ffba87")
 	var plate := Rect2(r.position.x, r.end.y - 21, r.size.x, 21)
 	hud._box(plate, amber, Color("341b19"), 3)
-	hud._text(plate, label if label == "Blocked" else "↑ " + label, 13, amber)
+	if label != "Blocked":
+		# Our HUD face has no arrow glyph. Keep the cue legible on WebGL.
+		var tip := Vector2(plate.position.x + 10., plate.get_center().y - 5.).round()
+		hud.canvas.draw_line(tip, tip + Vector2.DOWN * 10., amber, 1.8, true)
+		for side in [-1., 1.]:
+			hud.canvas.draw_line(tip, tip + Vector2(4. * side, 4.), amber, 1.8, true)
+		plate.position.x += 13.
+		plate.size.x -= 13.
+	hud._text(plate, label, 13, amber)

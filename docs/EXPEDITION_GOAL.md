@@ -349,7 +349,7 @@ Develop substantial, explorable regions containing:
 - [ ] Rivers and lakes
 - [ ] Mountains and valleys
 - [ ] Caves
-- [ ] Ruins
+- [ ] Ruins · [Heartwood Den](proofs/expedition-crest-z4BuikK6/README.md#heartwood-den) has roots breaking through the two rear walls. Other chambers still need distinct landmarks.
 - [x] Hidden paths
 - [x] Treasure
 - [x] Gathering locations

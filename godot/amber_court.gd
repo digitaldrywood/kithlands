@@ -2,6 +2,8 @@ extends Node3D
 ## Living amber lamps follow the server puzzle mask. Dormant trees still have
 ## an unlit prism, so a player without colour vision can read the change.
 var lamps := {}
+var den: Vector3
+var roots: MeshInstance3D
 var fleet := preload("res://ninth_lock.gd").new()
 
 
@@ -36,6 +38,12 @@ func site(region: Node, s: Dictionary) -> void:
 
 func refresh(state: Dictionary) -> void:
 	fleet.refresh(state)
+	if not roots and den != Vector3.ZERO and state.get("court", ""):
+		var leader: Dictionary = state.party[int(state.leader)]
+		if Vector2(leader.x - den.x, leader.z - den.z).length_squared() < 144.:
+			roots = preload("res://heartwood.gd").new().make()
+			roots.position = den
+			add_child(roots)
 	var mask := int(state.get("lights", 0))
 	for bit in lamps:
 		lamps[bit].visible = (mask & (1 << bit)) != 0
@@ -45,6 +53,8 @@ func garden(region: Node, room: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(room.id)
 	var ashen: bool = room.kind == "ash"
+	if room.id == "hound":
+		den = Vector3(room.x, 0., room.z)
 	var x: float = room.x
 	var z: float = room.z
 	region.lamp(x, z, Color("e27943") if ashen else Color("ffc065"), 2.7, 3.7)

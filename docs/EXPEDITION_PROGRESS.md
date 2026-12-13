@@ -6,7 +6,10 @@
 Matched Chrome and Mac hunts show the terrain under the eruption and surge.
 Two runs of the 27-party comparison matched across all 81 fights. The
 browser package now includes a Vesper drill with the earned checkpoint
-used by the Alden, Kest and Oren group.
+used by the Alden, Kest and Oren group. [A separate Oren comparison](proofs/expedition-crest-z4BuikK6/bloom.csv)
+found no reduction in tank knockdowns when holding offensive Bloom.
+[Heartwood Den](proofs/expedition-crest-z4BuikK6/README.md#heartwood-den)
+now has root-covered walls and clearer targeting cues.
 
 [Loot shortcut and compact scenes](proofs/expedition-tiles-R9uk2EvM/README.md) ·
 A live Mill Bat fight, two simultaneous drops, touch selection and save
