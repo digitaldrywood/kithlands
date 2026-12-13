@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Light on the reef and kiln
+
+[Play a fresh browser adventure](http://127.0.0.1:20061/) or launch
+the [local Mac app](../client/tmp/expedition-20062/Kithlands.app).
+Pick Fenn for Glasshouse Hollow or Rook for Ashfall Orchard.
+The browser uses a separate grade-9dE5o5Hk.json save. The app has a
+local ad hoc signature. [Compare the two renderers](proofs/expedition-grade-9dE5o5Hk/README.md).
+
 ## December 12 · Loot the fallen
 
 [Try two ready-to-open pouches](http://127.0.0.1:20047/) or

@@ -3,6 +3,7 @@ shader_type sky;
 uniform float starlight = 0.;
 uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool submerged = false;
+uniform bool kiln = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
 uniform vec3 haze : source_color;
@@ -58,5 +59,22 @@ void sky(){
 		COLOR = mix(water, haze, (.25 + .41 * ripples) * smoothstep(.39, .93, y));
 	} else {
 		COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+	}
+	// The bottom of the reflection probe sees the seabed or the kiln,
+	// while the background keeps the distant horizon. Fixed world-space
+	// bands break up polished surfaces as their normals turn.
+	if (AT_CUBEMAP_PASS && (submerged || kiln)) {
+		float lower = smoothstep(-.11, .55, -y);
+		float band = smoothstep(.29, .67, ridge) * (.58 + .42 * n);
+		vec3 reflected;
+		if (submerged) {
+			// Sand catches the blue daylight. Lose its return at night.
+			reflected = haze * vec3(.74, .88, .84) * (.34 + .51 * band);
+		} else {
+			// Copper-orange seams within the darker cooled basalt.
+			float fissure = 1. - smoothstep(.02, .12, abs(ridge - .52));
+			reflected = vec3(.13, .11, .12) + vec3(.74, .22, .046) * fissure * (.42 + .58 * band);
+		}
+		COLOR = mix(COLOR, reflected, lower);
 	}
 }

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const orbit = process.env.FIELD_ORBIT === "1";
+const exposures = process.env.FIELD_EXPOSURES === "1";
 const garden = process.env.FIELD_GARDEN === "1";
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
@@ -111,11 +112,12 @@ async function capture(dir) {
         console.error(line);
       }
       if (/^(Landscape |Hero pack )/.test(line)) landscapes.push(line);
+      if (line.startsWith("GRADE ")) evidence.push(line);
       if (!line.includes("PROFILE ")) return;
       evidence.push(line);
       console.log(line);
       const match = line.match(
-        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-orbit-?\d+)? (\{.*\})/,
+        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-noon|-night|-weather|-orbit-?\d+)? (\{.*\})/,
       );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -137,6 +139,7 @@ async function capture(dir) {
       origin +
         "/?benchmark=1" +
         (orbit ? "&orbit=1" : "") +
+        (exposures ? "&exposures=1" : "") +
         crossing +
         wildlife +
         hollow +
@@ -171,7 +174,7 @@ async function capture(dir) {
     }));
     if (
       !finish.text().includes("finished") ||
-      shots.size !== (garden ? 8 : orbit ? 12 : 4)
+      shots.size !== (garden ? 8 : (orbit ? 12 : 4) + (exposures ? 6 : 0))
     )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));

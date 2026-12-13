@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Reflected light and color in the benchmark worlds
+
+[Three iterations, matching camera views and live fights](proofs/expedition-grade-9dE5o5Hk/README.md)
+after e8ef58ed. Reviewed both scenes on Mac and Chrome with and without
+the HUD. Added noon, night and adverse weather checks. The browser
+median moved closer to native in both scenes. The darkest shoulder
+still loses detail. Other regions remain open. Both grade checks, the
+880 client tests, client build and Mac signature verification passed.
+
 ## December 12 · Manual loot and Auto-loot
 
 [Browser and Mac pickup evidence](proofs/expedition-loot-vDg2eOYN/README.md)

@@ -6,6 +6,17 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Grade a climate without changing the interface
+
+Use the [lighting comparison](proofs/expedition-grade-9dE5o5Hk/README.md)
+to check the same camera with the HUD visible and hidden. Set
+`FIELD_EXPOSURES=1` on the native benchmark and on the Chrome capture
+command to add noon, night and a storm or swell with glow disabled.
+The climate curves in `godot/field_climate.gd` correct the 3D image.
+For a black reflection on a belt or boot, check the lower half of
+`godot/horizon.gdshader` before increasing the whole scene's exposure.
+The radiance pass supplies the color reflected in metal.
+
 ## Keep quest props clear of the hero
 
 Stand at the quest destination with the HUD on. Check the boots and the

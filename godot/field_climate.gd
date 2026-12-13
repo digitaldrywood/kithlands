@@ -37,6 +37,44 @@ var fades: Dictionary = {}
 var indoors := false
 
 
+# Output values at black, deep shade, shadow, midtone, sun and white.
+# These curves apply after tone mapping, before canvas layers. Compatibility
+# lacks the Forward+ ACES shoulder, so give its darker middle tones more room.
+const GRADES := {
+	"fenn": [
+		["030509", "1c2025", "3e454a", "7e8286", "cdd2d6", "ffffff"],
+		["04060a", "20262c", "47545b", "8e989c", "d6e1e6", "ffffff"]
+	],
+	"rook": [
+		["030307", "191e25", "3a464b", "828282", "d4cfca", "fffdf9"],
+		["040509", "1c222a", "404e55", "92938e", "dedbd7", "fffefa"]
+	]
+}
+var _curves: Dictionary[String, GradientTexture1D] = {}
+
+
+func _grade(sky: Environment) -> void:
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	sky.adjustment_saturation = .81
+	if active not in GRADES:
+		sky.adjustment_color_correction = null
+		return
+	if not _curves.has(active):
+		var curve := Gradient.new()
+		var colors := PackedColorArray()
+		for color in GRADES[active][int(compatibility)]:
+			colors.append(Color(color))
+		curve.colors = colors
+		curve.offsets = PackedFloat32Array([0., .10, .25, .5, .81, 1.])
+		var texture := GradientTexture1D.new()
+		texture.width = 256
+		texture.gradient = curve
+		_curves[active] = texture
+	sky.adjustment_color_correction = _curves[active]
+	if compatibility:
+		sky.adjustment_saturation = .74 if active == "rook" else .77
+
+
 func setup(weather: Node3D) -> void:
 	environment = weather
 	add_child(daylight)
@@ -146,11 +184,13 @@ func camera_depth(distance: float) -> void:
 func change() -> void:
 	environment.set_look(environment.current)
 	var sky: Environment = environment.sky
+	_grade(sky)
 	var layered: bool = active in daylight.HAZE_WIDTH
 	sky.fog_mode = Environment.FOG_MODE_DEPTH if layered else Environment.FOG_MODE_EXPONENTIAL
 	if layered:
 		sky.fog_depth_curve = 1.18 if active == "fenn" else 1.28
 	environment.backdrop.set_shader_parameter("submerged", active == "fenn")
+	environment.backdrop.set_shader_parameter("kiln", active == "rook")
 	environment.backdrop.set_shader_parameter("relief", SKYLINE.get(active, Vector3.RIGHT))
 	var flecks: CPUParticles3D = environment.motes
 	flecks.gravity = Vector3(0.035, 0.12, 0)

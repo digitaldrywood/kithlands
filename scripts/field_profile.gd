@@ -88,6 +88,7 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
+	var exposures := OS.get_environment("FIELD_EXPOSURES") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
@@ -98,6 +99,7 @@ func _tour() -> void:
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		orbit = "orbit=1" in flags
+		exposures = "exposures=1" in flags
 		garden = "garden=1" in flags
 		hollow = "hollow=1" in flags
 		crossing = "crossing=1" in flags
@@ -182,6 +184,8 @@ func _tour() -> void:
 			await _window(place + "-clean", 1600)
 			if orbit:
 				await _orbit_study(place)
+			if exposures:
+				await _exposure_study(place, snapshot)
 			if visitor or hollow:
 				if visitor:
 					visitor.free()
@@ -197,6 +201,29 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+# Hold the same view through two time overrides, then stress the regional
+# weather at the lowest graphics setting. Do not submit preference changes.
+func _exposure_study(place: String, snapshot: Dictionary) -> void:
+	var graphics := preload("res://graphics_profile.gd")
+	var original: Dictionary = game.shelf.settings.values.duplicate()
+	var report: Dictionary = snapshot.sky.duplicate()
+	report.place = place
+	for mode in ["noon", "night", "weather"]:
+		report.look = {"noon": "sun", "night": "moon", "weather": "auto"}[mode]
+		if mode == "weather":
+			var lean := original.duplicate()
+			lean.graphics = graphics.Level.PERFORMANCE
+			graphics.apply(game, lean)
+			report.minute = 720
+			report.weather = "Swell" if place == "fenn" else "Ash"
+		game.climate.update(game.center, place, true, false, report)
+		await get_tree().create_timer(.7).timeout
+		print("GRADE ", place, " ", game.climate.daylight.key, " glow=", game.weather.sky.glow_enabled)
+		await _window(place + "-" + mode, 1200)
+	graphics.apply(game, original)
+	game.climate.update(game.center, place, true, false, snapshot.sky)
 
 
 # Revisit the same focal point from both edges of the former light plane,

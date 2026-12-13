@@ -147,7 +147,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Animated caustics
 - [x] Wind-responsive vegetation
 - [x] Environmental particles
-- [ ] Cinematic tone mapping and color grading
+- [ ] Cinematic tone mapping and color grading · [Reef and kiln grades, reflections and weather comparisons](proofs/expedition-grade-9dE5o5Hk/README.md) inspected on Mac and Chrome. Other regions remain open.
 - [x] Day and night transitions
 - [x] Region-specific weather
 - [x] Rain, snow, fog, ash and storms

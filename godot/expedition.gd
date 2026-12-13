@@ -1016,7 +1016,7 @@ func _process(dt: float) -> void:
 	# the source near shoulder height as the camera pitches overhead.
 	var reef: bool = climate.active == "fenn"
 	var orchard: bool = climate.active == "rook"
-	var bounce := 1.42 if reef else 1.18 if orchard else 0.
+	var bounce := 2.12 if reef else 1.48 if orchard else 0.
 	portrait_fill.visible = booted and (close > .1 or bounce > 0.)
 	if portrait_fill.visible:
 		var side := camera.global_basis.x
@@ -1024,10 +1024,10 @@ func _process(dt: float) -> void:
 		var offset := front * 1.35 - side * .62 + Vector3.UP * 1.72
 		var tint := Color("dfecff")
 		if bounce > 0.:
-			var reflected := Color("ffbc89") if orchard else Color("a9eaff")
-			var level := 1.18 if orchard else 1.69
-			var source := Vector3(front.x, 0., front.z).normalized() * 1.16
-			offset = (source - side * .72 + Vector3.UP * level).lerp(offset, close)
+			var reflected := Color("ffd4af") if orchard else Color("cef1fa")
+			var level := 1.36 if orchard else 1.83
+			var source := Vector3(front.x, 0., front.z).normalized() * 1.12
+			offset = (source + side * .68 + Vector3.UP * level).lerp(offset, close)
 			tint = reflected.lerp(tint, close)
 		portrait_fill.light_color = tint
 		portrait_fill.position = center + offset
