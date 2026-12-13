@@ -15,6 +15,9 @@ Alden and the Copper Thief start 5.4 metres apart. Press **F8** or tap
 **Drill**, then **Retry fight** to start over. [Compare both shots and
 see how to test a formation](docs/proofs/expedition-amber-NYl0iNOC/README.md).
 
+To animate an attack, [follow a spell from cast to contact](docs/proofs/expedition-flight-Rubey3Ao/README.md).
+Go decides what the hit does. Godot draws its flight and the reaction.
+
 Try **Class drill.command** in the browser package below. Lead with Kest
 as Ironbound, Brin as Skald and Alden as Oathkeeper. Switch with **F1–F3**
 or tap a portrait. **F8** lets you retry without changing your adventure.

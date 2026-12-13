@@ -1,5 +1,12 @@
 # The Old Mill visual benchmark
 
+## December 13 · Following a moving target
+
+[Compare a hit, a heal and a target marker](proofs/expedition-flight-Rubey3Ao/README.md).
+A shot follows the recipient up to contact. The trail then fades in place.
+Reduced motion uses a steady line for healing. When the quest panel shrinks,
+the enemy below it has room for a health marker again.
+
 ## How to weave a braid
 
 Start with [Brin’s beard](proofs/expedition-groom-frZL4fIF/weave.webp). The three columns show the previous beard, the revised braid and its side view. Look inside `braids` in `art/forge_kin.py`. One curve moves a strand left and right. A second moves it toward you and away twice as fast. Together they draw a figure eight. Start three strands a third of a turn apart and let them descend. As they approach the tie, bring the strands closer together.

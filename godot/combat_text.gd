@@ -35,7 +35,12 @@ func impact(game, hit: Dictionary, target, tint: Color) -> void:
 	var scale_ui: float = game.hud.sheet.scale.x
 	var reduced: bool = game.shelf.settings.values.motion > 0
 	Bloom.land(target, hit, reduced)
-	CastImpact.land(target, hit, game.state.party, reduced)
+	var incoming := Vector3.ZERO
+	if hit.get("projectile", ""):
+		var source: Node3D = game.actors.get(hit.actor)
+		if is_instance_valid(source):
+			incoming = source.global_position - target.global_position
+	CastImpact.land(target, hit, game.state.party, reduced, incoming)
 	var word: String = hit.kind.capitalize() if hit.amount == 0 else "%+d" % -int(hit.amount)
 	if hit.kind == "technique":
 		word = hit.label
@@ -103,7 +108,7 @@ func _slot(point: Vector2, room: Vector2, game, unit: float) -> Vector2:
 			0,
 			0,
 			305 * unit,
-			(hud.journal_button.get_rect().end.y + (6 if unit > 1 else 161)) * unit
+			(preload("res://field_reticle.gd").guide_edge(hud) + 6.) * unit
 		),
 		Rect2(canvas.x - 247 * unit, 0, 247 * unit, 231 * unit),
 		Rect2(focus.position * unit, focus.size * unit)

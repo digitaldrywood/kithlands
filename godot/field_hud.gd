@@ -123,6 +123,9 @@ var glow := 0.0
 var march := Button.new()
 var pack := Button.new()
 var journal_button := Button.new()
+# Bottom edge in sheet units of the last guide actually drawn. Reticles
+# and floating numbers reserve the same room as the retained HUD.
+var guide_bottom := 0.
 var fold := Button.new()
 var party_tip := Button.new()
 var tip_leader := -1
@@ -897,6 +900,7 @@ func _party_lesson() -> void:
 func _guide() -> void:
 	var area := journal_button.get_rect()
 	var header := Rect2(area.position, Vector2(area.size.x, 39))
+	guide_bottom = header.end.y
 	_box(header, GOLD if journal_button.is_hovered() else BRASS)
 	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)
 	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
@@ -910,21 +914,27 @@ func _guide() -> void:
 		objective = str(tracked.progress).replace(" ", "") + "    " + objective
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
 	if route.visible:
+		guide_bottom = route.get_rect().end.y
 		route.draw_goal(self, _lines(objective, 225, 15))
 	else:
 		var lines := _lines(objective, area.size.x - 16, 15)
-		_box(Rect2(area.position, Vector2(276, 52 if lines[1] else 31)), BRASS)
+		var box := Rect2(area.position, Vector2(276, 52 if lines[1] else 31))
+		guide_bottom = box.end.y
+		_box(box, BRASS)
 		area = area.grow_individual(-8, -4, -8, 4)
 		for line in lines:
 			_text(area, line, 15, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 			area.position.y += 21
 	area.position.y = header.position.y + 104
 	if steps.visible:
+		guide_bottom = steps.get_rect().end.y
 		return
 	if route.tutor and route.tutor.visible:
+		guide_bottom = route.tutor.get_rect().end.y
 		route.draw_tutor(self)
 		return
 	if party_tip.visible:
+		guide_bottom = party_tip.get_rect().end.y
 		_party_lesson()
 		return
 	var hint := PackedStringArray()
@@ -983,6 +993,7 @@ func _guide() -> void:
 	if rows <= 0:
 		return
 	var bounds := Rect2(header.position.x, area.position.y, 276, 22 * rows)
+	guide_bottom = bounds.end.y
 	sheet.draw_rect(bounds, INK if high_contrast else Color("081421cc"))
 	sheet.draw_rect(Rect2(bounds.position, Vector2(2, bounds.size.y)), BRASS)
 	area.position.x = bounds.position.x + 10

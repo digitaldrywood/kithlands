@@ -938,13 +938,17 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	if not point.is_finite() or not is_instance_valid(target) or actors.get(hit.target) != target:
 		return
 	var at: Vector3 = target.position + Vector3.UP * target.anchor_height * .55
+	# Resolve the presentation once for both flight and impact. Preserve
+	# the original snapshot for the combat log and other listeners.
+	var style: String = hit.get("projectile", "")
+	if style == "leaf" and source.bones and source.bones.career == "Oathkeeper":
+		style = "sun"
+		hit = hit.duplicate()
+		hit.projectile = style
 	var arrival := _land.bind(Vector3.INF, hit, source, target, true)
 	if point.distance_squared_to(at) < .04:
 		arrival.call()
 	else:
-		var style: String = hit.get("projectile", "")
-		if style == "leaf" and source.bones and source.bones.career == "Oathkeeper":
-			style = "sun"
 		feedback.spell(
 			point, at, color, hit.amount < 0, false, arrival, target,
 			style, source.hostile, shelf.settings.values.motion > 0
@@ -971,7 +975,10 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 		if edge.distance_squared_to(at) > .04:
 			feedback.spell(edge, at, tint, false, true)
 	elif not launched and source and source.position.distance_to(target.position) > 2.7:
-		feedback.spell(source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint, hit.amount < 0)
+		feedback.spell(
+			source.position + Vector3.UP * 1.3, target.position + Vector3.UP, tint,
+			hit.amount < 0, false, Callable(), null, "", false, shelf.settings.values.motion > 0
+		)
 	if hit.kind != "technique":
 		feedback.impact(
 			hit,

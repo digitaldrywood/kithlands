@@ -17,18 +17,46 @@ func _run() -> void:
 	while not current_scene or not current_scene.booted:
 		await process_frame
 	var game = current_scene
+	var contacts := OS.get_environment("FIELD_CONTACTS") == "1"
+	var quiet := OS.get_environment("FIELD_STILL") == "1"
+	if quiet:
+		game.shelf.settings.values.motion = 1
 	var announced := {}
+	var recipients := {}
+	var landed := {}
 	game.link.snapshot.connect(func(data):
 		for event in data.events:
 			if event.get("projectile"):
 				announced[event.projectile] = event.kind
+				recipients[event.projectile] = event.target
 	)
 	var expected := OS.get_cmdline_user_args()
 	if expected.is_empty():
 		expected = PackedStringArray(["arrow", "stone"])
 	var seen := {}
-	while seen.size() < expected.size():
+	while seen.size() < expected.size() or (contacts and landed.size() < expected.size()):
 		await RenderingServer.frame_post_draw
+		if contacts:
+			for key in seen:
+				if landed.has(key):
+					continue
+				var actor = game.actors.get(recipients[key])
+				var impact = actor.get_node_or_null("CastImpact") if actor else null
+				if not impact or not impact.visible or impact.elapsed < .07:
+					continue
+				var hue: Color = impact.paint.get_shader_parameter("contact_color")
+				# Strikers use the larger class reaction for their spark.
+				if announced[key] == "spark":
+					if impact.paint.get_shader_parameter("style") != {"arrow": 2, "ember": 0}.get(key):
+						continue
+				elif not hue.is_equal_approx(game.feedback.SHOTS[key][0]):
+					continue
+				assert(impact.paint.get_shader_parameter("still") == quiet)
+				if root.get_texture().get_image().save_png(out.path_join(key + "-contact.png")) != OK:
+					quit(1)
+					return
+				landed[key] = true
+				print("Contact ", key, " on ", recipients[key], " age ", impact.elapsed)
 		for stream in game.feedback.get_children():
 			if not stream is MeshInstance3D or not stream.name.begins_with("Shot_"):
 				continue

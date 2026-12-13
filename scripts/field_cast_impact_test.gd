@@ -63,6 +63,26 @@ func _run() -> void:
 	check(main.paint.get_shader_parameter("style") == 0, "ember impact")
 	check(not main.paint.get_shader_parameter("still"), "stale reduced setting")
 	check(first.get_child_count() == 1, "per-cast allocation")
+	var incoming := Vector3(1., 0., -3.)
+	var shot := {"actor":"0", "kind":"attack", "projectile":"leaf", "amount":6}
+	Impact.land(first, shot, party, false, incoming)
+	check(main.paint.get_shader_parameter("style") == 0, "basic erased a spell")
+	main.call("_process", 1.)
+	for key in ["leaf", "sun", "acid", "tide", "stone"]:
+		first.hostile = key in ["leaf", "sun"]
+		shot.kind = "attack" if first.hostile else "hit"
+		shot.projectile = key
+		Impact.land(first, shot, party, true, incoming)
+		check(main.visible and main.paint.get_shader_parameter("still"), "missing quiet contact " + key)
+		check(main.paint.get_shader_parameter("incoming") == incoming, "wrong direction " + key)
+		var style := Impact.CHIP if key == "stone" else Impact.SPLASH
+		check(main.paint.get_shader_parameter("style") == style, "wrong reaction " + key)
+		check(main.paint.get_shader_parameter("contact_color") == Impact.Feedback.SHOTS[key][0], "wrong color " + key)
+		main.call("_process", .38)
+		check(not main.visible, "long-lived contact " + key)
+	shot.passive = true
+	Impact.land(first, shot, party, false)
+	check(not main.visible and first.get_child_count() == 1, "passive contact or extra mesh")
 	first.free()
 	second.free()
 	await process_frame

@@ -4,6 +4,8 @@ render_mode blend_add, unshaded, depth_draw_never, shadows_disabled, cull_disabl
 uniform float age;
 uniform int style;
 uniform bool still;
+uniform vec3 contact_color : source_color;
+uniform vec3 incoming;
 varying float strength;
 
 void vertex() {
@@ -17,7 +19,25 @@ void vertex() {
 	float width = 0.13 * sin(PI * u);
 	float rise = 0.0;
 	strength = 1.0 - smoothstep(0.25, 1.0, age);
-	if (UV2.x > 0.5) {
+	if (style >= 3) {
+		// Compact flecks scatter back from the struck side. Keep the
+		// camera-relative fall independent of the recipient's facing.
+		vec2 from = (mat3(VIEW_MATRIX) * incoming).xy;
+		float bearing = length(from) > .001 ? atan(from.y, from.x) : 1.57;
+		bool chip = style == 3;
+		bool mote = UV2.x > .5;
+		angle = bearing + (UV2.y - .46) * (chip ? 3.05 : 5.25) + .55 * seed;
+		float reach = (.24 + .41 * seed) * (mote ? 1.35 : .84);
+		float lengthwise = mote ? .08 : chip ? .24 : .17;
+		radius = .07 + burst * reach + lengthwise * (u - .5);
+		width = (mote ? .027 : chip ? .029 : .064) * sin(PI * u);
+		if (mote) {
+			width = .030;
+			strength *= still ? 0. : smoothstep(.03, .16, t);
+		}
+		rise = .14 * t - (chip ? .35 : .49) * t * t;
+		if (!chip) angle += .24 * u;
+	} else if (UV2.x > 0.5) {
 		// Small cinders travel beyond the tips after the main strike.
 		radius = 0.23 + (0.5 + 0.51 * seed) * burst + 0.14 * (u - 0.5);
 		rise = t * t * (style == 0 ? 0.59 : -0.24);
@@ -56,5 +76,9 @@ void fragment() {
 		opacity *= 0.6 + 0.4 * sin(UV.x * 32.0 - y * 6.0);
 	}
 	ALBEDO = mix(hue, style == 1 ? vec3(0.7, 1.0, 1.0) : vec3(1.0, 0.84, 0.24), core * 0.77);
+	if (style >= 3) {
+		ALBEDO = mix(contact_color, vec3(1., .98, .81), core * .58);
+		opacity *= style == 3 ? .96 : .82;
+	}
 	ALPHA = opacity * strength * (still ? 0.64 : 1.0);
 }

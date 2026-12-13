@@ -40,7 +40,7 @@ func _run() -> void:
 	var neighbor := Foe.new()
 	var hud := {
 		"sheet":Control.new(), "target":Button.new(), "pursue":Button.new(),
-		"journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
+		"guide_bottom": 0., "journal_button":Button.new(), "info":{"combat":true}, "foe":{"id":"a", "hp":124, "max_hp":1944}
 	}
 	for node in [camera, selected, neighbor, numbers, hud.sheet, hud.target, hud.pursue, hud.journal_button]:
 		view.add_child(node)
@@ -71,6 +71,9 @@ func _run() -> void:
 			hud.journal_button.size = Vector2(230, 40)
 			var under_journal := Focus.marker_rect(scene)
 			check(under_journal.has_area() and under_journal.position.y >= hud.journal_button.get_rect().end.y * unit, "compact journal")
+			hud.guide_bottom = anchor.y / unit + 120.
+			check(not Focus.marker_rect(scene).has_area(), "marker covered quest text")
+			hud.guide_bottom = 0.
 			hud.journal_button.position.y = 0
 			selected.position.x = 1.45
 			hud.target.position = Vector2(360, anchor.y / unit - 86)

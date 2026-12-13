@@ -71,27 +71,28 @@ uniform vec3 travel;
 uniform vec3 hue : source_color;
 uniform float lift;
 uniform bool contact;
+uniform bool quiet;
 varying float fade;
 void vertex() {
 	float head = min(age * 1.36, 1.0);
-	float t = contact ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
+	float t = (contact || quiet) ? UV.x : max(0.0, head - (1.0 - UV.x) * 0.37 * (1.0 - age));
 	vec3 along = travel * t;
 	along.y += lift * 4.0 * t * (1.0 - t);
 	vec3 dir = mat3(VIEW_MATRIX) * (travel + vec3(0.0, 4.0 * lift * (1.0 - 2.0 * t), 0.0));
 	vec2 side = length(dir.xy) > 0.001 ? normalize(vec2(-dir.y, dir.x)) : vec2(1.0,0.0);
-	float width = contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
+	float width = quiet ? 0.095 : contact ? 0.16 : mix(0.10, 0.34, UV.x * UV.x);
 	VERTEX = along + mat3(INV_VIEW_MATRIX) * vec3(side * (UV.y * 2.0 - 1.0) * width, 0.0);
 	fade = smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.74, 1.0, age));
 }
 void fragment() {
 	float y = UV.y * 2.0 - 1.0;
 	float x = UV.x;
-	float ridge = y + sin(15.0*x - 12.0*age) * (1.0-x) * 0.36;
+	float ridge = quiet ? y : y + sin(15.0*x - 12.0*age) * (1.0-x) * 0.36;
 	float core = exp(-ridge*ridge*92.0);
 	float glow = exp(-y*y*5.0);
-	float flare = exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
+	float flare = quiet ? 0.0 : exp(-pow(abs((x-0.82)*10.0),2.0)-y*y*9.0);
 	ALBEDO = hue * (core + 0.55 * glow + flare) + vec3(0.86) * (flare + 0.32*core);
-	ALPHA = fade * x * smoothstep(0.0,0.19,1.0-x);
+	ALPHA = fade * (quiet ? .42 * sin(3.14159 * x) : x * smoothstep(0.0,0.19,1.0-x));
 }
 """
 var score: Score
@@ -517,7 +518,9 @@ func spell(
 		lift = .08 if quiet else shot[2]
 		paint.set_shader_parameter("shape", shot[1])
 		paint.set_shader_parameter("hostile", hostile)
-		paint.set_shader_parameter("quiet", quiet)
+	elif quiet:
+		lift = .08
+	paint.set_shader_parameter("quiet", quiet)
 	if melee:
 		# Show the entire short glint on the pose frame, even before
 		# the tween advances. Spell trails still travel from their source.
@@ -542,18 +545,30 @@ func spell(
 		duration = clampf(origin.distance_to(target) * .032, .14, .29)
 	# The server has already resolved this cast. Follow the rendered
 	# enemy for the fraction of a second it takes the trail to arrive.
-	var start := follow.position if follow else Vector3.ZERO
+	var tracking := follow.get_instance_id() if follow else 0
+	var start := follow.position if tracking else Vector3.ZERO
+	var age := func(t: float): paint.set_shader_parameter("age", t)
 	var advance := func(t: float):
-		paint.set_shader_parameter("age", t)
-		if is_instance_valid(follow):
-			var offset := follow.position - start
-			if offset.length_squared() < 9.:
-				paint.set_shader_parameter("travel", target + offset - origin)
-	motion.tween_method(
-		advance,
-		.47 if melee else 0., 1., duration
-	)
+		age.call(t)
+		if not tracking or not stream.visible:
+			return
+		# A despawn or warp breaks continuity. Retire this cosmetic shot
+		# without playing its local reaction on a new or distant body.
+		var body := instance_from_id(tracking) as Node3D
+		if not body or body.position.distance_squared_to(start) >= 9.:
+			stream.hide()
+			return
+		paint.set_shader_parameter("travel", target + (body.position - start) - origin)
 	if arrival.is_valid():
-		# The head reaches its destination at age 1 / 1.36 in TRAIL.
-		motion.parallel().tween_callback(arrival).set_delay(duration / 1.36)
+		# Stop steering exactly when the shader's head reaches the target.
+		# Only opacity and tail length change after this point.
+		const CONTACT := 1. / 1.36
+		motion.tween_method(advance, 0., CONTACT, duration * CONTACT)
+		motion.tween_callback(func():
+			if stream.visible and arrival.is_valid():
+				arrival.call()
+		)
+		motion.tween_method(age, CONTACT, 1., duration * (1. - CONTACT))
+	else:
+		motion.tween_method(advance, .47 if melee else 0., 1., duration)
 	motion.tween_callback(stream.queue_free)

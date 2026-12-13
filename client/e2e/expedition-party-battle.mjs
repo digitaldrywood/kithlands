@@ -459,6 +459,14 @@ try {
       );
       await page.waitForTimeout(115);
       await shot(style);
+      // The first response is authoritative. A short sequence records
+      // the local hand release, contact and recoil on slower frames too.
+      if (process.argv.includes("--contacts")) {
+        for (let i = 0; i < 5; i++) {
+          await page.waitForTimeout(38);
+          await shot(style + "-contact-" + i);
+        }
+      }
     }
     if (portrait) await page.touchscreen.tap(72, tall ? 985 : 990);
     else await page.keyboard.press("F8");

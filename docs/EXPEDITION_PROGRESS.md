@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+## December 13 · Following a moving target
+
+[Compare a hit, a heal and a target marker](proofs/expedition-flight-Rubey3Ao/README.md).
+A shot follows the recipient up to contact. The trail then fades in place.
+Reduced motion uses a steady line for healing. When the quest panel shrinks,
+the enemy below it has room for a health marker again.
+
 ## December 13 · Range practice
 
 Try **Range drill.command** for a solo exchange at 5.4 m. Use **Class

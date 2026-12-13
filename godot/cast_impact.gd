@@ -4,31 +4,50 @@ extends MeshInstance3D
 const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://cast_impact.gdshader")
 const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2, "Skald": 2}
+const Feedback := preload("res://feedback.gd")
 const LIFE := .58
+const CHIP := 3
+const SPLASH := 4
 static var shared: ArrayMesh
 var elapsed := 0.
+var duration := LIFE
 var paint := ShaderMaterial.new()
 
 
-static func land(target: Node3D, hit: Dictionary, party: Array, quiet: bool) -> void:
-	if hit.kind not in ["spark", "link"] or hit.amount <= 0 or not target.hostile:
+static func land(
+	target: Node3D, hit: Dictionary, party: Array, quiet: bool, incoming := Vector3.ZERO
+) -> void:
+	if hit.amount <= 0 or hit.get("passive", false):
 		return
-	for member in party:
-		if member.id != hit.actor:
-			continue
-		var style: int = STYLES.get(member.get("class_name", ""), -1)
-		if style < 0:
+	var style := -1
+	var tint := Color.WHITE
+	if hit.kind in ["spark", "link"] and target.hostile:
+		for member in party:
+			if member.id == hit.actor:
+				style = STYLES.get(member.get("class_name", ""), -1)
+				break
+	elif (hit.kind == "attack" and target.hostile) or (hit.kind == "hit" and not target.hostile):
+		var shot: String = hit.get("projectile", "")
+		if not Feedback.SHOTS.has(shot):
 			return
-		var impact = target.get_node_or_null("CastImpact")
-		if not impact:
-			impact = new()
-			impact.name = "CastImpact"
-			target.add_child(impact)
-		elif impact.visible and (hit.kind == "link" or impact.elapsed < .12):
-			return
-		impact.position.y = target.anchor_height * .55
-		impact.start(style, quiet)
+		style = CHIP if shot == "stone" else SPLASH
+		tint = Feedback.SHOTS[shot][0]
+	if style < 0:
 		return
+	var impact = target.get_node_or_null("CastImpact")
+	if not impact:
+		impact = new()
+		impact.name = "CastImpact"
+		target.add_child(impact)
+	elif impact.visible:
+		# A basic attack should never erase a stronger spell's reaction.
+		var active: int = impact.paint.get_shader_parameter("style")
+		if style >= CHIP and active < CHIP:
+			return
+		if hit.kind == "link" or (impact.elapsed < .12 and active == style):
+			return
+	impact.position.y = target.anchor_height * .55
+	impact.start(style, quiet, tint, incoming)
 
 
 func _ready() -> void:
@@ -41,7 +60,10 @@ func _ready() -> void:
 	material_override = paint
 
 
-func start(style: int, quiet: bool) -> void:
+func start(style: int, quiet: bool, tint: Color, incoming: Vector3) -> void:
+	duration = .29 if style == CHIP else .37 if style == SPLASH else LIFE
+	paint.set_shader_parameter("contact_color", tint)
+	paint.set_shader_parameter("incoming", incoming)
 	elapsed = 0.
 	paint.set_shader_parameter("style", style)
 	paint.set_shader_parameter("still", quiet)
@@ -52,8 +74,8 @@ func start(style: int, quiet: bool) -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	if elapsed >= LIFE:
+	if elapsed >= duration:
 		hide()
 		set_process(false)
 	else:
-		paint.set_shader_parameter("age", elapsed / LIFE)
+		paint.set_shader_parameter("age", elapsed / duration)

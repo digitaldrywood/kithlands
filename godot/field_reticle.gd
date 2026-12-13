@@ -37,9 +37,7 @@ func _draw() -> void:
 	var radius := clampf(245. / maxf(.1, -local.z), 16., 38.) * scale_ui
 	var margin := radius + 17 * scale_ui
 	var bounds := Rect2(Vector2.ZERO, size).grow(-margin)
-	var party_edge: float = (
-		hud.journal_button.get_rect().end.y if scale_ui > 1 and hud.info.combat else 415.
-	)
+	var party_edge: float = guide_edge(hud)
 	if point.x < 300 * scale_ui + margin and point.y < party_edge * scale_ui + margin:
 		bounds = bounds.grow_individual(-300 * scale_ui, 0, 0, 0)
 	if point.x > size.x - 259 * scale_ui and point.y < 249 * scale_ui:
@@ -96,6 +94,10 @@ func _draw() -> void:
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
 
 
+static func guide_edge(overlay) -> float:
+	return maxf(overlay.journal_button.get_rect().end.y, overlay.guide_bottom)
+
+
 # The selected foe loses its world-space name so the focus plaque can carry
 # the full title. Keep a compact match to that plaque clear of the melee.
 # Combat text reserves the same rectangle when placing damage numbers.
@@ -128,7 +130,7 @@ static func marker_rect(scene) -> Rect2:
 	var edge: Vector2 = overlay.sheet.size
 	# Let the pin ride below the collapsed journal and focus card on tall screens.
 	if area.position.x < 300:
-		area.position.y = maxf(area.position.y, overlay.journal_button.get_rect().end.y + 3.)
+		area.position.y = maxf(area.position.y, guide_edge(overlay) + 3.)
 	if area.end.x > edge.x - 250:
 		area.position.y = maxf(area.position.y, 245.)
 	var focus: Rect2 = overlay.pursue.get_rect().merge(overlay.target.get_rect())
