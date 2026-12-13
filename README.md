@@ -68,15 +68,22 @@ the party at the arch. See [the fight and the 27 party comparisons](docs/proofs/
    lodging look for **Rest & save**. You can also
    open it from the top left of the hero creator.
 2. Wait for **Your adventures** to finish loading. Opening this menu saves
-   the adventure you are playing. If it says the save failed, return and
-   try again before closing the game. The game also saves automatically
+   the adventure you are playing. Check the slot and leader at the top.
+   If a save or copy is unconfirmed, choose **Check saves again** before
+   closing the game. If the last action is unconfirmed, return to play
+   and check the result first. The game also saves automatically
    during play, normally every two seconds.
-3. Pick one of the nine slots to resume that adventure. To make another
-   hero, pick an empty slot or use **Start fresh** and confirm the number.
+3. Pick a card or press **1–9** to focus a slot and **Enter** to open it.
+   To make another hero, pick an empty slot or use **Start fresh** and confirm the number.
    Each slot keeps its own party, quests and gear. **Copy current** lets
    you try a different path using an empty slot.
-4. Choose **Return** to keep playing or close the window or browser tab
-   after saving. Reopen the same version and use **F8** to find your slot.
+4. Choose **Continue** to keep playing or close the window or browser tab
+   after saving. Reopening starts in slot one. Press **F8** to switch.
+
+[See the menu and how to test switching heroes](docs/proofs/expedition-haven-6UEz4zhN/README.md).
+The game waits for pending actions in `godot/field_link.gd` before
+`godot/company_shelf.gd` requests the save. Go writes it in
+`server/cmd/mill_preview/shelf.go`.
 
 To take over a friend in the *same* adventure, tap a party portrait or
 press **F1**, **F2** or **F3**. **R** opens the roster. **F9** opens settings.

@@ -45,13 +45,28 @@ func _line(i: int, value: String, x: int, y: int, width: int, pt: int, color: Co
 	line.show()
 
 
-func present(card: Dictionary, current: bool, copying: bool) -> void:
+func present(card: Dictionary, current: bool, copying: bool, first_empty := false) -> void:
 	clear_card()
 	var wide := size.x > 400
 	var slot := "%02d" % int(card.slot)
 	var tag := slot + ("   CURRENT" if current else "")
 	var ink := GOLD if current else DIM
 	var unavailable: bool = card.get("unavailable", false)
+	var empty := not unavailable and not card.has("hero")
+	var frame := get_theme_stylebox("normal") as StyleBoxFlat
+	frame.bg_color = Color("0b1928f5")
+	frame.border_color = Color("b59462")
+	frame.set_border_width_all(1)
+	if current:
+		frame.bg_color = Color("102e35fa")
+		frame.border_color = GOLD
+		frame.set_border_width_all(2)
+	elif empty:
+		frame.bg_color = Color("09162475")
+		frame.border_color = Color("bcc7cd55")
+		if first_empty or copying:
+			frame.bg_color = Color("0a1b29cb")
+			frame.border_color = Color("ceb070")
 	modulate = Color("ffffffa8") if disabled and not unavailable else Color.WHITE
 	if unavailable or not card.has("hero"):
 		var action := "Copy here" if copying else "Create a hero"
@@ -61,8 +76,12 @@ func present(card: Dictionary, current: bool, copying: bool) -> void:
 			action = "Save unavailable"
 		accessibility_name = "Slot %s, %s" % [tag, action]
 		_line(0, tag, 14, 8, 140, 14, ink)
-		_line(1, action if unavailable or current else "+  " + action, 0, int(size.y / 2) - 7,
-			int(size.x), 17, GOLD if copying or current else DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		var compact := empty and not copying and not first_empty and not current
+		if compact:
+			_line(1, "+", 0, int(size.y / 2) - 17, int(size.x), 24, PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			_line(1, action if unavailable or current else "+  " + action, 0, int(size.y / 2) - 10,
+				int(size.x), 17, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var minutes := int(card.get("minutes", 0))
 	var clock := "%dh %02dm" % [floori(minutes / 60.), minutes % 60]

@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+[Save, switch and return](proofs/expedition-haven-6UEz4zhN/README.md) ·
+A rapid F2 → F8 previously dropped the handoff behind a pending step.
+The saved file, its copy and the resumed party now agree on Rook.
+A lost copy reply can be checked safely. Chrome verified the full
+round trip between two distinct parties. Metal verified the menu,
+keyboard focus and return to the den.
+
 [Responding to Briar Circle](proofs/expedition-grove-x3h9Zmdy/README.md) ·
 The action bar marks a ready response while the target threatens an ally.
 The browser driver interrupted the cast and finished the fight. Metal

@@ -116,8 +116,8 @@ try {
     await page.keyboard.press("F8");
     await response;
   };
-  const attempt = async (copy) => {
-    const label = copy ? "copy" : "save";
+  const attempt = async (copy, lostReply = false) => {
+    const label = lostReply ? "lost" : copy ? "copy" : "save";
     if (copy) {
       await open();
       await page.mouse.click(750, 664);
@@ -126,19 +126,29 @@ try {
     const failed = page.waitForResponse(listing);
     await page.route(
       base + "/step?*list=1*",
-      (route) =>
-        route.fulfill({
+      async (route) => {
+        if (lostReply) {
+          // The server commits to slot three but the client loses the reply.
+          const committed = await route.fetch();
+          assert(committed.ok());
+          assert.equal((await committed.json())[2].party, 3);
+        }
+        await route.fulfill({
           status: 500,
           contentType: "text/plain",
           body: "Simulated " + label + " failure",
-        }),
+        });
+      },
       { times: 1 },
     );
-    if (copy) await page.mouse.click(640, 204);
+    if (copy) await page.mouse.click(lostReply ? 980 : 640, 204);
     else await page.keyboard.press("F8");
     const reply = await failed;
     assert.equal(reply.status(), 500);
-    assert.equal(params(reply).get("copy"), copy ? "2" : null);
+    assert.equal(
+      params(reply).get("copy"),
+      lostReply ? "3" : copy ? "2" : null,
+    );
     const checkpoint = requests.length;
     await shot(label + "-failed");
     await page.setViewportSize(portrait);
@@ -154,6 +164,17 @@ try {
       [],
       label + " error allowed a stale switch or unpaused the game",
     );
+    // Checking a failed copy must never repeat it. Only reload the list.
+    const checked = page.waitForResponse(listing);
+    await page.touchscreen.tap(420, 546);
+    const retry = await checked;
+    assert(retry.ok());
+    assert(!params(retry).has("copy"));
+    const slots = await retry.json();
+    assert(!slots[1].hero && !slots[1].unavailable);
+    if (lostReply) assert.equal(slots[2].party, 3);
+    await shot(label + "-recovered");
+    assert.equal(requests.length, checkpoint + 1);
     await resume();
     await page.setViewportSize(landscape);
     await active();
@@ -168,6 +189,7 @@ try {
   await resume();
   await attempt(false);
   await attempt(true);
+  await attempt(true, true);
   await open();
   await page.setViewportSize(portrait);
   await shot("retry");

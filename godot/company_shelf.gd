@@ -26,6 +26,10 @@ var saved := Label.new()
 var rows: Array[Card] = []
 var active := 1
 var loading := false
+var landscape := TextureRect.new()
+var back := Button.new()
+var status := Label.new()
+var retry := Button.new()
 
 
 func _ready() -> void:
@@ -46,15 +50,16 @@ func _ready() -> void:
 	veil.add_child(settings)
 	settings.setup(self)
 	Folio.decorate(page)
+	_landscape()
 	Folio.decorate(settings)
 	Folio.heading(settings.heading)
 	_button(tune, "Settings   ·   F9", page)
 	tune.pressed.connect(_settings)
 	_button(duplicate_save, "Copy current", page)
-	duplicate_save.pressed.connect(_toggle_copy)
+	duplicate_save.pressed.connect(_start_copy)
 	_button(fresh, "Start fresh", page)
 	fresh.pressed.connect(_fresh)
-	_label("K I T H L A N D S     /     M A I N   M E N U", 15, 12, GOLD)
+	_label("K I T H L A N D S", 15, 16, GOLD)
 	_label("Your adventures", 32, 43, IVORY)
 	page.add_child(saved)
 	saved.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -67,17 +72,52 @@ func _ready() -> void:
 		row.pressed.connect(_choose.bind(i + 1))
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.mouse_entered.connect(_inspect.bind(i))
-		row.mouse_exited.connect(_clear_inspection)
+		row.mouse_exited.connect(_leave_card)
+		row.focus_entered.connect(_inspect.bind(i))
+		row.focus_exited.connect(_clear_inspection)
 		rows.append(row)
 	page.add_child(note)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_color_override("font_color", GOLD)
-	var back := Button.new()
 	_button(back, "Return", page)
 	back.name = "Return"
 	back.pressed.connect(_close)
+	page.add_child(status)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.add_theme_color_override("font_color", IVORY)
+	status.add_theme_font_size_override("font_size", 20)
+	_button(retry, "Check saves again", page)
+	retry.pressed.connect(_list)
+	retry.hide()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+# Frame the roster with the founder's homeland. These images already
+# ship with creation. No extra viewport, world pack or character model.
+func _landscape() -> void:
+	page.add_child(landscape)
+	landscape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	landscape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	landscape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	landscape.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	landscape.offset_left = 12
+	landscape.offset_right = -12
+	landscape.offset_top = 12
+	landscape.offset_bottom = -12
+	var shade := GradientTexture2D.new()
+	shade.fill_to = Vector2.DOWN
+	shade.gradient = Gradient.new()
+	shade.gradient.colors = PackedColorArray([
+		Color("081320df"), Color("081320e8"), Color("08132080"),
+		Color("08132096"), Color("081320ed"), Color("081320ff")
+	])
+	shade.gradient.offsets = PackedFloat32Array([0., .17, .39, .68, .84, 1.])
+	var layer_shade := TextureRect.new()
+	landscape.add_child(layer_shade)
+	layer_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer_shade.texture = shade
+	layer_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _button(b: Button, title: String, parent: Node) -> void:
@@ -100,6 +140,9 @@ func _button(b: Button, title: String, parent: Node) -> void:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color("101f30") if mode == "normal" else Color("253849")
 		box.border_color = Color("8c7650") if mode == "normal" else GOLD
+		if b == back and mode != "disabled":
+			box.bg_color = Color("22514b") if mode == "normal" else Color("32675b")
+			box.border_color = Color("92d6bd")
 		box.set_border_width_all(1)
 		box.set_corner_radius_all(7)
 		box.content_margin_left = 14
@@ -135,12 +178,16 @@ func _layout() -> void:
 		rows[i].position = (
 			Vector2(26, 126) + Vector2(i % columns, floori(float(i) / columns)) * pitch
 		)
+	for label in [note, saved]:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.position.x = 20
+		label.size.x = page.size.x - 40
 	var count := 4 if columns == 3 else 2
 	var y := page.size.y - (74 if columns == 3 else 130)
 	note.position.y = y - 36
 	note.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
 	saved.add_theme_font_size_override("font_size", 14 if columns == 1 else 16)
-	var back := page.get_node("Return") as Button
 	var w := minf(190, (page.size.x - 40) / count - 10)
 	var x := (page.size.x - count * (w + 10) + 10) * .5
 	var controls := [back, fresh, duplicate_save, tune]
@@ -150,6 +197,10 @@ func _layout() -> void:
 
 	if cards and not loading:
 		_draw_cards()
+	status.position = Vector2(0, page.size.y / 2 - 60)
+	status.size.x = page.size.x
+	retry.size = Vector2(222, 48)
+	retry.position = Vector2((page.size.x - retry.size.x) * .5, page.size.y / 2 + 16)
 	settings.layout()
 
 
@@ -207,13 +258,17 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F9 and (trigger.visible or page.is_visible_in_tree()):
 			direct_settings = not veil.visible
 			if direct_settings:
-				game.link.set_process(false)
+				game.link.menu_open = true
 				veil.show()
 			_settings()
 		elif veil.visible and event.keycode in [KEY_ESCAPE, KEY_F8]:
 			_close()
 		elif trigger.visible and event.keycode == KEY_F8:
 			_open()
+		elif page.is_visible_in_tree() and event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			var index: int = event.keycode - KEY_1
+			if index < cards.size() and not rows[index].disabled:
+				rows[index].grab_focus()
 		elif page.is_visible_in_tree() and event.keycode in [
 			KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE
 		]:
@@ -234,12 +289,24 @@ func _open() -> void:
 	if veil.visible or loading:
 		return
 	veil.show()
+	_list()
+
+
+# A retry only refreshes the list. A lost copy acknowledgement may still
+# mean a new slot exists, so never repeat the previous copy request.
+func _list() -> void:
+	if loading:
+		return
 	loading = true
 	_invalidate_cards()
-	note.text = "Checking saved adventures…"
-	game.link.set_process(false)
-	while game.link.in_flight:
-		await get_tree().process_frame
+	status.text = "Checking saved adventures…"
+	note.text = ""
+	if not await game.link.prepare_save():
+		_failed()
+		retry.hide()
+		status.text = "Could not confirm the last action"
+		note.text = "Return and check your party before saving again."
+		return
 	if (
 		network.request(
 			game.link.endpoint + "&list=1", game.link.headers, HTTPClient.METHOD_POST, "{}"
@@ -252,6 +319,11 @@ func _open() -> void:
 # A resize, hover or return from Settings must never restore slots from
 # a previous request after a failed save or copy.
 func _invalidate_cards() -> void:
+	landscape.texture = null
+	retry.hide()
+	back.disabled = loading
+	back.text = "Return"
+	back.tooltip_text = ""
 	cards = []
 	empty_slot = 0
 	selecting_copy = false
@@ -264,6 +336,7 @@ func _invalidate_cards() -> void:
 	for button in rows:
 		button.disabled = true
 		button.clear_card()
+		button.hide()
 	saved.text = ""
 
 
@@ -271,9 +344,13 @@ func _failed() -> void:
 	loading = false
 	var copying := destination != 0
 	_invalidate_cards()
-	note.text = "Cannot confirm save. Return and try again."
+	status.text = "Save unconfirmed"
+	note.text = "Check your saves before closing the game."
 	if copying:
-		note.text = "Could not copy. Reopen Adventures to check the slots."
+		status.text = "Copy unconfirmed"
+		note.text = "Check your saves to see if the copy arrived."
+	retry.show()
+	retry.grab_focus()
 
 
 func _received(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -290,11 +367,23 @@ func _received(result: int, code: int, _headers: PackedStringArray, body: Packed
 			_failed()
 			return
 	cards = data
+	status.text = ""
+	back.disabled = false
+	var homeland: String = cards[active - 1].get("hero", "")
+	if not homeland:
+		for card in cards:
+			if card.has("hero"):
+				homeland = card.hero
+				break
+	if HUD.PORTRAITS.has(homeland):
+		landscape.texture = load("res://gallery/%s.webp" % homeland)
 	if active <= cards.size() and cards[active - 1].has("hero"):
-		saved.text = "Slot %02d saved   ·   Select a hero to resume or close the game" % active
+		saved.text = "Slot %02d saved" % active
+		if game.state.get("party"):
+			saved.text += "   ·   Leading with %s" % game.state.party[int(game.state.leader)].name
 		var area: String = game.state.get("rest_area", "")
 		if area:
-			saved.text = "Slot %02d saved   ·   Resting at %s" % [active, area]
+			saved.text += "   ·   Resting at %s" % area
 	else:
 		saved.text = "Select a saved adventure or create a hero in an empty slot"
 	selecting_copy = false
@@ -314,8 +403,8 @@ func _fresh() -> void:
 	_draw_cards()
 
 
-func _toggle_copy() -> void:
-	selecting_copy = not selecting_copy
+func _start_copy() -> void:
+	selecting_copy = true
 	_draw_cards()
 
 
@@ -325,18 +414,25 @@ func _draw_cards() -> void:
 	for card in cards:
 		var slot := int(card.slot)
 		var row := rows[slot - 1]
+		row.show()
 		var occupied: bool = card.has("hero")
 		row.disabled = card.get("unavailable", false) or confirming or (selecting_copy and occupied)
 		if slot == active:
 			can_copy = occupied
 		elif not empty_slot and not occupied and not card.get("unavailable", false):
 			empty_slot = slot
-		row.present(card, slot == active, selecting_copy)
+		row.present(card, slot == active, selecting_copy, slot == empty_slot)
 		if occupied and not card.get("unavailable", false):
 			row.icon = HUD.PORTRAITS.get(card.hero)
 			game.hud.cameos.remember(card, row)
-	duplicate_save.text = "Cancel copy" if selecting_copy else "Copy current"
-	duplicate_save.disabled = confirming or not can_copy or not empty_slot
+	back.text = "Continue" if can_copy else "Return"
+	back.tooltip_text = ""
+	if confirming or selecting_copy:
+		back.text = "Cancel"
+	elif can_copy:
+		back.tooltip_text = "Resume slot %02d   ·   F8" % active
+	duplicate_save.text = "Copy current"
+	duplicate_save.disabled = confirming or selecting_copy or not can_copy or not empty_slot
 	fresh.disabled = selecting_copy or not empty_slot or not can_copy
 	fresh.text = "Confirm slot %02d" % empty_slot if confirming else "Start fresh"
 	if confirming:
@@ -369,13 +465,25 @@ func _inspect(index: int) -> void:
 		return
 	if cards[index].get("objective", ""):
 		note.text = cards[index].objective
+	elif not cards[index].has("hero") and not cards[index].get("unavailable", false):
+		note.text = "Return to character creation"
+		if index + 1 != active:
+			note.text = "Select slot %02d to create a new hero" % (index + 1)
+
+
+func _leave_card() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus in rows:
+		_inspect(rows.find(focus))
+	else:
+		_clear_inspection()
 
 
 func _clear_inspection() -> void:
 	if loading or selecting_copy or confirming or cards.is_empty():
 		return
 	if not empty_slot and cards[active - 1].has("hero"):
-		note.text = "All slots in use. Fresh starts need an empty slot."
+		note.text = "All slots in use. Fresh starts need an empty slot." if cards.size() > 1 else _rest_note()
 	else:
 		note.text = _rest_note()
 
@@ -389,7 +497,7 @@ func _close() -> void:
 		_draw_cards()
 		return
 	veil.hide()
-	game.link.set_process(true)
+	game.link.menu_open = false
 
 
 func _choose(slot: int) -> void:
@@ -400,6 +508,7 @@ func _choose(slot: int) -> void:
 	if selecting_copy:
 		destination = slot
 		loading = true
+		back.disabled = true
 		for row in rows:
 			row.disabled = true
 		duplicate_save.disabled = true

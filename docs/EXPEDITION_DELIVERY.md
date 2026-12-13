@@ -1,5 +1,16 @@
 # Play the December 13 expedition
 
+## December 13 · Switch between two saved parties
+
+[Try the two-party preview](http://127.0.0.1:20150/) · [Browser folder](../client/tmp/Kithlands-Browser-SKFhoBVk) · [Mac app](../client/tmp/expedition-20149/Kithlands.app) · [Screens and tests](proofs/expedition-haven-6UEz4zhN/README.md)
+
+Press **F8** or tap **Saves**. Choose **2** and **Enter** to visit
+Vesper, then **F8**, **1**, **Enter** to return to Kingfisher Camp.
+Slot three is free for a new character. This preview uses separate
+copies in the Kithlands application support folder under
+`haven-L6y6dwZy/adventure.json`. The regular launchers retain their
+own saves. The Mac app is for local play.
+
 ## December 13 · From cast to loot
 
 [Vesper and rewards](http://127.0.0.1:20143/#vesper) · [New campaign](http://127.0.0.1:20144/) · [Browser folder](../client/tmp/Kithlands-Browser-jczBYUpm) · [Mac app](../client/tmp/expedition-20142/Kithlands.app) · [Touch and desktop](proofs/expedition-grove-x3h9Zmdy/README.md#from-cast-to-collection)

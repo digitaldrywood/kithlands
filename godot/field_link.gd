@@ -10,6 +10,8 @@ var fitting := ""
 var axis := Vector2.ZERO
 var delay := 0.0
 var in_flight := false
+var menu_open := false
+var _failures := 0
 var arrived := false
 var orders: Array[String] = []
 var headers := PackedStringArray(["Content-Type: application/json"])
@@ -36,16 +38,38 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	delay -= dt
-	if in_flight or delay > 0:
+	if menu_open or in_flight or delay > 0:
 		return
+	_send(axis)
+
+
+# Freeze polling separately from the scene loader. Send just the pending
+# inputs, in order, with no held movement. A timeout leaves the menu in its
+# failure state and never resubmits an ambiguous pickup or skill.
+func prepare_save() -> bool:
+	menu_open = true
+	var failures := _failures
+	while in_flight:
+		await get_tree().process_frame
+	var count := maxi(orders.size(), 0 if intent.is_empty() else 1)
+	for i in count:
+		if _failures != failures or not is_processing():
+			return false
+		_send(Vector2.ZERO)
+		while in_flight:
+			await get_tree().process_frame
+	return _failures == failures and intent.is_empty() and orders.is_empty()
+
+
+func _send(direction: Vector2) -> void:
 	var payload := intent.duplicate()
 	if fitting:
 		payload.fitting = fitting
 	if not orders.is_empty():
 		payload.action = orders.pop_front()
 	payload.init = not initialized
-	payload.dx = axis.x
-	payload.dz = axis.y
+	payload.dx = direction.x
+	payload.dz = direction.y
 	intent.clear()
 	in_flight = true
 	delay = 0.095 if orders.is_empty() else 0.0
@@ -125,6 +149,7 @@ func _complete(data: Dictionary) -> bool:
 
 
 func retry(reason := "") -> void:
+	_failures += 1
 	if reason and (initialized or not arrived):
 		push_warning("Expedition connection reset • " + reason)
 	_tags.clear()

@@ -524,7 +524,7 @@ RPG experience.
 Improve:
 
 - [ ] Character creation · [Compare all nine homelands before creating a hero](proofs/expedition-homes-iqw0sfvs/README.md).
-- [ ] Main menu
+- [x] [Main menu](proofs/expedition-haven-6UEz4zhN/README.md) · Current leader, homeland backdrop, keyboard selection, touch recovery and handoff before save.
 - [ ] HUD · [Separate action timers and notices](proofs/expedition-hud-CGkprO4Y/README.md) verified during cooldowns and live party play.
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames

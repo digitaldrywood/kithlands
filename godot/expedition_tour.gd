@@ -135,6 +135,20 @@ func _tour() -> void:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_SHELF"):
+		await key(KEY_F8)
+		if not await _await_snapshot(func(): return game.shelf.cards.size() == 9, "shelf"):
+			return
+		await pause(.45)
+		await shot("menu")
+		await key(KEY_3)
+		await pause(.2)
+		await shot("focus")
+		await key(KEY_ESCAPE)
+		await pause(.4)
+		await shot("resumed")
+		await finish()
+		return
 	if OS.get_environment("FIELD_DEN"):
 		await key(KEY_TAB)
 		if not await _await_snapshot(func(): return game.state.target == "vault_hound", "den"):
