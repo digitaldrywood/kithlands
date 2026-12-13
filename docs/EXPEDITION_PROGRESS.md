@@ -4,6 +4,17 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Pack directly from B
+
+[Satchel controls and reload proof](proofs/expedition-satchel-1vyHHC/README.md)
+on top of 83c53b0e. Five sort modes, duplicate helmets, three gathering
+stacks and saved preferences passed in Chrome. Inspected the portrait
+reload, Mac tour and two benchmark battles. All 880 client tests passed.
+
+[Glasshouse school](proofs/expedition-pennant-XYZcws7V/README.md) in
+83c53b0e. Both GPU tests passed. Cold browser transition time remains
+under review. The wildlife checklist stays open.
+
 ## December 12 · Keep shafts visible during a camera turn
 
 [Before, first pass, tuned shader and measurements](proofs/expedition-shafts-a54hbH4E/README.md)

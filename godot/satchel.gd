@@ -19,6 +19,8 @@ var equipment := preload("res://equipment.gd").new()
 var tracking := Button.new()
 var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
+var auto_pack := Button.new()
+var loot_route := Button.new()
 const SORT_KEYS := ["newest", "name", "rarity", "value", "auto"]
 const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"]
 var sort_order := 4
@@ -102,6 +104,13 @@ func _ready() -> void:
 	)
 	frame.add_child(sort_mode)
 	_button(sort_mode, "Auto · by use", _sort)
+	sort_mode.tooltip_text = "Change how the list is sorted. Items stay in their bags."
+	frame.add_child(auto_pack)
+	_button(auto_pack, "Auto-pack", func(): ordered.emit("bag:sort"))
+	auto_pack.tooltip_text = "Move loose spares to matching packs. Set filters in Equipment → Bags & vault."
+	frame.add_child(loot_route)
+	_button(loot_route, "Bag first", _toggle_route)
+	loot_route.tooltip_text = "Switch where new gear goes first. Only active heroes receive drops."
 	Folio.decorate(frame)
 	Folio.heading(title)
 	_label(title, 25, GOLD)
@@ -268,9 +277,22 @@ func _layout() -> void:
 	scroll.visible = not paper
 	details.visible = not paper
 	sort_mode.visible = page == "bag"
+	var compact := sort_mode.visible and w < 850
+	title.visible = not compact
+	ornament.visible = not compact
+	auto_pack.visible = sort_mode.visible
+	loot_route.visible = sort_mode.visible
+	coins.visible = not compact or w >= 690
+	var edge := 244 if coins.visible else 77
+	var sort_width := minf(160, (w - edge - 16) * 0.4)
+	var slot := minf(140, (w - edge - sort_width - 16) / 2.0)
+	for button in [loot_route, auto_pack, sort_mode]:
+		button.add_theme_font_size_override("font_size", 14 if slot < 110 else 17)
+	_place(loot_route, w - edge - sort_width - 2 * slot, 13, slot - 8, 40)
+	_place(auto_pack, w - edge - sort_width - slot, 13, slot - 8, 40)
 	tracking.visible = page == "quests"
 	_place(tracking, w - 404, 13, 160, 40)
-	_place(sort_mode, w - 404, 13, 160, 40)
+	_place(sort_mode, w - edge - sort_width, 13, sort_width, 40)
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
@@ -496,6 +518,11 @@ func _gear_actions(item: Dictionary, lines: PackedStringArray) -> bool:
 	return false
 
 
+func _toggle_route() -> void:
+	var active: bool = state.storage.get("route_loot", false)
+	ordered.emit("bag:route:off" if active else "bag:route:on")
+
+
 func _sort() -> void:
 	selection = ""
 	sort_order = (sort_order + 1) % SORT_KEYS.size()
@@ -631,8 +658,12 @@ func _update() -> void:
 	coins.text = "%d gold" % state.gold
 	tracking.text = "Tracking off" if state.get("hide_objective") else "Tracking on"
 	notice.text = state.message
+	loot_route.disabled = state.get("combat", false) or not state.get("storage")
+	auto_pack.disabled = true
 	if page == "bag" and state.get("storage"):
+		loot_route.text = "Packs first" if state.storage.get("route_loot", false) else "Bag first"
 		var pack: Dictionary = state.storage.packs.company
+		auto_pack.disabled = loot_route.disabled or pack.used == 0
 		notice.text = "Bag %d/%d   ·   Materials stack separately   ·   %s" % [
 			pack.used, pack.capacity, state.message
 		]

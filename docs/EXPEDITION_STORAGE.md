@@ -7,7 +7,9 @@ Open **Equipment → Bags & vault**. Choose a hero from the list. At camp the li
 - **Bag** starts with twelve shared gear slots. **Auto-pack** moves unlocked, compatible spares to eligible heroes, starting with higher-level gear and then higher-value pieces. It leaves worn gear alone and skips any slot already represented in the hero’s pack.
 - **Vault** is the company’s shared store at camp. Choose **Store** in Bag or Pack. In Vault, choose **To bag** for the company or **To pack** for the selected hero. Choose a different hero if the piece says **No fit**. Vault gear keeps its enhancements and lock but grants no combat bonuses. Other adventure saves have their own vaults.
 
-**Bag first** is the default. Tap it in Bag to choose **Packs first**.
+Press **B** for three shortcuts. **Auto · by use** sorts the list.
+**Auto-pack** moves existing spares. **Bag first** is the default for
+future pickups. Tap it to choose **Packs first**.
 This preference stays with your adventure across reloads. New drops try the
 first matching active hero with space and no spare in that slot. Other pieces
 go to the shared bag. Switch back at any time. Existing assignments stay put.

@@ -306,6 +306,13 @@ try {
     await page.keyboard.press("Escape");
     await page.keyboard.press("b");
     await shot("supplies");
+    for (const enabled of [true, false]) {
+      const routed = snapshot((f) => !!f.storage?.route_loot === enabled);
+      await click(515, 69);
+      const current = await routed;
+      assert.equal(current.storage.packs.company.used, 2);
+      await shot(enabled ? "packs-first" : "bag-first");
+    }
     for (const mode of ["newest", "name", "rarity", "value", "auto"]) {
       const applied = snapshot((f) => f.storage?.bag_order === mode);
       await click(806, 69);
@@ -357,12 +364,19 @@ try {
     assert.equal(held.storage.packs.alden.used, 0);
     await shot("filter-held");
     await chooseFilter("armor");
-    await click(1043, 260);
-    await click(841, 610);
-    const packed = await snapshot((f) => f.storage?.packs?.alden?.used === 1);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("b");
+    await shot("before-auto-pack");
+    const moved = snapshot(
+      (f) => f.storage?.packs?.alden?.used === 1 && !!f.inventory,
+    );
+    await click(654, 69);
+    const packed = await moved;
     assert.equal(packed.storage.packs.company.used, 1);
+    checkMaterialStacks(packed.inventory);
+    assert.equal(packed.storage.bag_order, "newest");
     await shot("packed");
-    await click(841, 610);
+    await click(654, 69);
     await shot("packed-twice");
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });

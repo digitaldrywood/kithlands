@@ -71,11 +71,14 @@ bonus intact.
   what you can make, favoring the selected hero's trades. Use the sort
   button to switch to newest, name, rarity or value. Each adventure
   remembers its own sort order.
-- Press **I → Bags & vault → Bag**. Click **Bag first** to change it to
+- In **B**, click **Bag first** to change it to
   **Packs first**. New gear will go to the first active hero who can use
   it and has room for that spare slot. Click again to switch back. Choose
   **Auto-pack** to organize gear you already have. Your worn gear stays put.
-  See [two helmets move through the bags](docs/proofs/expedition-packs-osfp7i/README.md).
+  [Follow two helmets through the satchel](docs/proofs/expedition-satchel-1vyHHC/README.md).
+  To see how it works, follow the button in `godot/satchel.gd` to
+  `smartPack` in `server/cmd/mill_preview/field_storage.go`. Godot asks
+  to move the spare. Go checks the rules and returns its new location.
   If a commissioned item won't fit, look for a locked piece in the company bag.
 - To reserve a hero’s pack for armor, open **I → Bags & vault → Pack**,
   pick the hero, then choose **Filter → Armor**. Try **Manual** to keep
