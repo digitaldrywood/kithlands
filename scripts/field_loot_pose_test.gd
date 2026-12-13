@@ -36,6 +36,8 @@ func _trial(kind: String) -> void:
 	var actors := {"foe": actor}
 	var ground := func(_p): return 0.
 	for revive in [false, true]:
+		pile.gold = 3
+		pile.items = [{"id": "ring"}]
 		actor.update(info, true, 1., null)
 		info.hp = 0
 		info.loot_id = pile.id
@@ -43,11 +45,17 @@ func _trial(kind: String) -> void:
 		actor._process(.15)
 		actor._process(.99)
 		var pose := actor.rig.transform
-		pile.gold = 0
+		lights.refresh(packet, ground, actors)
+		var original: MeshInstance3D = lights._drops[pile.id]
+		if revive:
+			pile.items = []
+		else:
+			pile.gold = 0
 		actor.update(info, false, 1., null)
 		actor._process(2.)
 		lights.refresh(packet, ground, actors)
 		var marker: MeshInstance3D = lights._drops[pile.id]
+		_check(marker == original and marker.visible, kind + " lost glow on partial pickup")
 		_check(actor.visible and actor.down and not actor.ring.visible, kind + " should rest without target")
 		_check(is_equal_approx(actor._creature._fall, .70) and actor.rig.transform == pose, kind + " drift")
 		_check(marker.mesh == lights._glints and marker.mesh.get_surface_count() == 1, kind + " duplicate pouch")

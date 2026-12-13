@@ -133,7 +133,7 @@ func _build_mesh() -> ArrayMesh:
 	glow.shader.code = GLOW
 	sprites.set_material(glow)
 	_glints = sprites.commit()
-	_glints.custom_aabb = AABB(Vector3(-.7, -.2, -.7), Vector3(1.4, 1.8, 1.4))
+	_glints.custom_aabb = AABB(Vector3(-.95, -.6, -.95), Vector3(1.9, 2.25, 1.9))
 	sprites.commit(mesh)
 	mesh.custom_aabb = _glints.custom_aabb
 	return mesh
@@ -153,9 +153,12 @@ void vertex() {
 	float turn = id * 2.4 + t * 3.0;
 	float pulse = sin(TIME * 3.0 + phase);
 	vec3 p = vec3(0.0, 0.36, 0.0);
-	p += spark * vec3(cos(turn) * 0.26, t * 0.91, sin(turn) * 0.26);
+	p += spark * vec3(cos(turn) * 0.37, t * 0.98, sin(turn) * 0.37);
 	VERTEX = (MODELVIEW_MATRIX * vec4(p, 1.0)).xyz;
-	VERTEX.xy += (UV * 2.0 - 1.0) * mix(0.67, 0.109, spark);
+	// Keep the glints legible at party zoom without enlarging them in portraits.
+	float wide = smoothstep(5.2, 11.4, -VERTEX.z);
+	float size = mix(0.67 + 0.21 * wide, 0.109 + 0.049 * wide, spark);
+	VERTEX.xy += (UV * 2.0 - 1.0) * size;
 	intensity = mix(0.67 + 0.12 * pulse, sin(t * PI), spark);
 }
 

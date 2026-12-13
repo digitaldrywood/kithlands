@@ -109,7 +109,7 @@ bonus intact.
 
 ### Loot a defeated enemy
 
-Look for gold sparks on the fallen enemy. After combat, a [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp)
+Look for [gold sparks on the fallen enemy](docs/proofs/expedition-joint-lM2T5hBO/drop.webp). After combat, a [Loot button](docs/proofs/expedition-tiles-R9uk2EvM/loot.webp)
 above the action bar names the closest available drop. Use it, click the body, or
 press **Y** to inspect the closest drop in reach. If none are in reach,
 your leader walks toward the nearest one. Press **Y** again or tap

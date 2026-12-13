@@ -1,5 +1,8 @@
 # Expedition production ledger
 
+[Loot visibility and hand studies](proofs/expedition-joint-lM2T5hBO/README.md) ·
+Chrome and Metal showed a wider rim at field zoom. Chrome verified a partial pickup through restart. All ten creature families passed both single-reward cases. Nine founders have continuous palms and Fenn has articulated webbing.
+
 [Save, switch and return](proofs/expedition-haven-6UEz4zhN/README.md) ·
 A rapid F2 → F8 previously dropped the handoff behind a pending step.
 The saved file, its copy and the resumed party now agree on Rook.

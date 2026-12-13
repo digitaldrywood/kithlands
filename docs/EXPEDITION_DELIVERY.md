@@ -1,5 +1,11 @@
 # Play the December 13 expedition
 
+## December 13 · Finding drops
+
+[Start a separate adventure](http://127.0.0.1:20154/) · [Browser folder](../client/tmp/Kithlands-Browser-LyEa4XhY) · [Local Mac app](../client/tmp/expedition-20153/Kithlands.app) · [Screenshots](proofs/expedition-joint-lM2T5hBO/README.md)
+
+Follow the gold sparks after combat. Select the fallen enemy or press **Y**. Take one row or **Loot all**. Toggle **Auto-loot** here or in the satchel. This browser preview has its own save under Kithlands in Application Support, `joint-lM2T5hBO.json`.
+
 ## December 13 · Switch between two saved parties
 
 [Try the two-party preview](http://127.0.0.1:20150/) · [Browser folder](../client/tmp/Kithlands-Browser-SKFhoBVk) · [Mac app](../client/tmp/expedition-20149/Kithlands.app) · [Screens and tests](proofs/expedition-haven-6UEz4zhN/README.md)

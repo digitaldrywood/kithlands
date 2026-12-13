@@ -182,7 +182,7 @@ Improve:
 - [ ] Anatomy and proportions
 - [ ] Facial structure
 - [ ] Eyes, hair, beards and expressions · [Gaze and blink timing](proofs/expedition-gaze-TsuN2Om5/README.md) checked for all nine playable rigs. Hair, facial expression range and enemy faces need further work.
-- [ ] Hands, feet and extremities
+- [ ] Hands, feet and extremities · [Palm and webbing studies](proofs/expedition-joint-lM2T5hBO/README.md#hero-close-ups)
 - [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints
 - [ ] Character silhouettes
