@@ -237,7 +237,7 @@ static func _mentoring(e: Dictionary, lines: PackedStringArray, progress: bool) 
 
 static func link_badge(hud, r: Rect2, label: String) -> void:
 	var light := Color("83ebd5")
-	hud.sheet.draw_rect(r.grow(1), light, false, 2.0)
+	hud.canvas.draw_rect(r.grow(1), light, false, 2.0)
 	var callout := Rect2(r.position.x - 3, r.position.y - 26, r.size.x + 6, 23)
 	hud._box(callout, light)
 	hud._text(callout, label, 13, light)

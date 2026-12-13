@@ -519,7 +519,7 @@ Improve:
 
 - [ ] Character creation
 - [ ] Main menu
-- [ ] HUD
+- [ ] HUD · [Separate action timers and notices](proofs/expedition-hud-CGkprO4Y/README.md) verified during cooldowns and live party play.
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames
 - [x] [Target frames](proofs/expedition-targets/README.md)

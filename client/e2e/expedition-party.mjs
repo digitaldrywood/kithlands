@@ -69,7 +69,7 @@ try {
   const errors = [];
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     viewport: { width: 1280, height: 720 },
-    headless: false,
+    headless: process.argv.includes("--headless"),
     hasTouch: !process.argv.includes("--mouse"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -373,8 +373,11 @@ try {
     assert.deepEqual(errors, []);
   } else if (process.argv.includes("--actions")) {
     const mouse = process.argv.includes("--mouse");
+    await page.locator("#canvas").focus();
     const hold = async (x, y, name) => {
-      await page.mouse.move(x, y);
+      // Cross the button boundary even when returning to the same action.
+      if (mouse) await page.mouse.move(x, y - 56);
+      await page.mouse.move(x, y, { steps: mouse ? 6 : 1 });
       if (!mouse) await page.mouse.down();
       await page.waitForTimeout(750);
       await shot(name);

@@ -99,6 +99,10 @@ const PORTRAITS := {
 }
 const SCROLL := preload("res://icons/scroll.svg")
 var sheet := Control.new()
+# Draw the action rail and timed notices above the retained party and quest
+# panels. Node2D inherits the sheet transform without capturing touch input.
+var overlay := Node2D.new()
+var canvas: CanvasItem = sheet
 var panels := preload("res://field_panels.gd").new()
 var hotkeys: Array[Button] = []
 var bar_start := 0.0
@@ -168,6 +172,8 @@ func _ready() -> void:
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = sheet.get_theme_default_font()
 	sheet.draw.connect(_paint)
+	sheet.add_child(overlay)
+	overlay.draw.connect(_paint_overlay)
 	for i in 9:
 		var b := Button.new()
 		hotkeys.append(b)
@@ -227,8 +233,8 @@ func _button(b: Button, callback: Callable) -> void:
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(state, empty)
 	b.pressed.connect(callback)
-	b.mouse_entered.connect(sheet.queue_redraw)
-	b.mouse_exited.connect(sheet.queue_redraw)
+	b.mouse_entered.connect(_redraw)
+	b.mouse_exited.connect(_redraw)
 
 
 func _fold() -> void:
@@ -239,7 +245,7 @@ func _fold() -> void:
 func _release_stick() -> void:
 	stick = Vector2.ZERO
 	finger = -1
-	sheet.queue_redraw()
+	_redraw()
 
 
 func _move_stick(event: InputEvent) -> void:
@@ -265,7 +271,7 @@ func _move_stick(event: InputEvent) -> void:
 		return
 	var offset: Vector2 = event.position - joystick.size * 0.5
 	stick = offset.limit_length(46.0) / 46.0 if offset.length() > 9 else Vector2.ZERO
-	sheet.queue_redraw()
+	_redraw()
 
 
 func _hover_skill(i: int) -> void:
@@ -277,13 +283,13 @@ func _hover_skill(i: int) -> void:
 func _leave_skill(i: int) -> void:
 	if not touch and hovered == i:
 		hovered = -1
-		sheet.queue_redraw()
+		_redraw()
 
 
 func _preview(i: int) -> void:
 	hovered = i
 	touch_tip_left = 2.7 if touch else 0.0
-	sheet.queue_redraw()
+	_redraw()
 
 
 func _hold(i: int) -> void:
@@ -291,7 +297,7 @@ func _hold(i: int) -> void:
 	if touch:
 		hovered = -1
 		touch_tip_left = 0.
-		sheet.queue_redraw()
+		_redraw()
 		hold_serial += 1
 		var serial := hold_serial
 		await get_tree().create_timer(0.45).timeout
@@ -355,7 +361,7 @@ func notify(message: String) -> void:
 	inspected_slot = -1
 	toast = message
 	toast_left = clampf(message.length() * .055, 3.4, 9.)
-	sheet.queue_redraw()
+	_redraw()
 
 
 func _notice(art: Texture2D, title: String, detail: String, color := GOLD) -> void:
@@ -572,7 +578,12 @@ func _layout() -> void:
 		else:
 			nearby[i].set_meta("site_id", options[i].id)
 			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, "")
+	_redraw()
+
+
+func _redraw() -> void:
 	sheet.queue_redraw()
+	overlay.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -582,10 +593,10 @@ func _process(delta: float) -> void:
 		touch_tip_left -= delta
 		if touch_tip_left <= 0:
 			hovered = -1
-			sheet.queue_redraw()
+			_redraw()
 	if reward_left > 0:
 		reward_left -= delta
-		sheet.queue_redraw()
+		overlay.queue_redraw()
 	if reward_left > 0 and find_id:
 		find_button.position = _reward_rect().position + Vector2(4, 4)
 		find_button.size = Vector2(58, 66)
@@ -594,12 +605,22 @@ func _process(delta: float) -> void:
 		find_button.hide()
 	if toast_left > 0:
 		toast_left -= delta
-	if not info.is_empty() and (info.cast or foe.get("cast", "")):
+		if toast_left <= 0:
+			overlay.queue_redraw()
+	if info.is_empty():
+		return
+	if foe.get("cast", ""):
 		sheet.queue_redraw()
-	elif not skills.is_empty():
-		for s in skills:
-			if s.remaining > age - delta:
-				sheet.queue_redraw()
+	for member in info.party:
+		if member.get("tactic", {}).has("channel") or member.get("impact", 0.) > age - delta:
+			sheet.queue_redraw()
+			break
+	if info.cast or glow > 0:
+		overlay.queue_redraw()
+	else:
+		for skill in skills:
+			if skill.remaining > age - delta or skill.get("link_time", 0.) > age - delta:
+				overlay.queue_redraw()
 				break
 
 
@@ -608,7 +629,7 @@ func _box(r: Rect2, edge: Color = BRASS, bg: Color = INK, cut := 6.0) -> void:
 		bg.a = 1.0
 		if edge == BRASS:
 			edge = GOLD
-	panels.draw(sheet, r, edge, bg, int(cut))
+	panels.draw(canvas, r, edge, bg, int(cut))
 
 
 func _text(
@@ -626,7 +647,7 @@ func _text(
 		):
 			line = line.left(-1)
 		line += "…"
-	sheet.draw_string_outline(
+	canvas.draw_string_outline(
 		font,
 		pos,
 		line,
@@ -640,7 +661,7 @@ func _text(
 		TextServer.ORIENTATION_HORIZONTAL,
 		1.5
 	)
-	sheet.draw_string(
+	canvas.draw_string(
 		font,
 		pos,
 		line,
@@ -656,21 +677,21 @@ func _text(
 
 
 func _bar(r: Rect2, value: float, limit: float, fill: Color) -> void:
-	sheet.draw_rect(r.grow(1), DARK)
-	sheet.draw_rect(r, fill.darkened(0.79))
+	canvas.draw_rect(r.grow(1), DARK)
+	canvas.draw_rect(r, fill.darkened(0.79))
 	r.size.x *= clampf(value / maxf(limit, 0.01), 0, 1)
 	if r.size.x <= 0:
 		return
-	sheet.draw_rect(r, fill)
+	canvas.draw_rect(r, fill)
 	r.size.y *= 0.36
-	sheet.draw_rect(r, Color("ffffff35"))
+	canvas.draw_rect(r, Color("ffffff35"))
 
 
 func _scrolls(r: Rect2, edge: float) -> void:
 	var half := edge / 2
 	var y := r.get_center().y - half
-	sheet.draw_texture_rect(SCROLL, Rect2(r.position.x - edge + 3, y, edge, edge), false)
-	sheet.draw_texture_rect(SCROLL, Rect2(r.end.x - 3, y, -edge, edge), false)
+	canvas.draw_texture_rect(SCROLL, Rect2(r.position.x - edge + 3, y, edge, edge), false)
+	canvas.draw_texture_rect(SCROLL, Rect2(r.end.x - 3, y, -edge, edge), false)
 
 
 func _member(i: int) -> void:
@@ -809,7 +830,7 @@ func coach_party(delta: float, field_open: bool, orders_open: bool) -> void:
 	var active: bool = show_tip and party_tip_left > 0
 	if party_tip.visible != active:
 		party_tip.visible = active
-		sheet.queue_redraw()
+		_redraw()
 
 
 func _party_lesson() -> void:
@@ -943,6 +964,7 @@ func _open_find() -> void:
 	if find_id and pressed_find == find_id and reward_left > 0 and _find_available():
 		reward_left = 0
 		find_button.hide()
+		overlay.queue_redraw()
 		view_find.emit(find_id)
 
 
@@ -962,10 +984,10 @@ func _reward() -> void:
 	if find_button.visible:
 		var b := find_button.get_rect()
 		_box(b, GOLD if find_button.is_hovered() else reward_color, Color("152537"), 5)
-		sheet.draw_texture_rect(reward_art, Rect2(b.position + Vector2(8, 2), Vector2(42, 42)), false)
+		canvas.draw_texture_rect(reward_art, Rect2(b.position + Vector2(8, 2), Vector2(42, 42)), false)
 		_text(Rect2(b.position + Vector2(0, 42), Vector2(58, 22)), "View", 14, GOLD)
 	else:
-		sheet.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
+		canvas.draw_texture_rect(reward_art, Rect2(r.position + Vector2(9, 14), Vector2(48, 48)), false)
 	var body := Rect2(r.position + Vector2(66, 5), Vector2(r.size.x - 74, 21))
 	var lines := _lines(reward_title, body.size.x, 15)
 	if lines[1].is_empty():
@@ -976,7 +998,7 @@ func _reward() -> void:
 		_text(body, lines[1], 15, reward_color, HORIZONTAL_ALIGNMENT_LEFT)
 	body.position.y += 21
 	_text(body, reward_detail, 13, LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	sheet.draw_line(
+	canvas.draw_line(
 		r.position + Vector2(6, 74),
 		r.position + Vector2(6 + (r.size.x - 12) * reward_left / reward_duration, 74),
 		reward_color,
@@ -1009,8 +1031,6 @@ func _paint() -> void:
 		if toast:
 			_text(Rect2(20, 40, sheet.size.x - 40, 42), toast, 18, GOLD)
 		return
-	var w := sheet.size.x
-	var h := sheet.size.y
 	for i in info.party.size():
 		_member(i)
 	for b in [march, light]:
@@ -1043,6 +1063,14 @@ func _paint() -> void:
 		_draw_stick()
 	for i in options.size():
 		_prompt(i)
+
+
+func _paint_overlay() -> void:
+	if info.is_empty():
+		return
+	canvas = overlay
+	var w := sheet.size.x
+	var h := sheet.size.y
 	BAR.draw(self)
 	# In portrait mode the lower-left shortcut row shares this strip.
 	var cast_x := w - 322 if w < 940 else w * 0.5 - 153
@@ -1054,3 +1082,4 @@ func _paint() -> void:
 	if reward_left > 0 and hovered < 0:
 		_reward()
 	BAR.tooltip(self)
+	canvas = sheet

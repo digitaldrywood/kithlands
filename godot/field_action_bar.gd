@@ -9,10 +9,10 @@ static func countdown(seconds: float) -> String:
 
 
 static func _cooldown(hud, r: Rect2, fraction: float, seconds: float) -> void:
-	preload("res://field_cooldown.gd").draw(hud.sheet, r, fraction, hud.GOLD)
+	preload("res://field_cooldown.gd").draw(hud.canvas, r, fraction, hud.GOLD)
 	var c := r.get_center()
-	Frames.roundel(hud.sheet, c, 17, Color("080e1ef2"))
-	hud.sheet.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
+	Frames.roundel(hud.canvas, c, 17, Color("080e1ef2"))
+	hud.canvas.draw_arc(c, 17, -PI / 2, TAU * fraction - PI / 2, 48, hud.GOLD, 2.0, true)
 	hud._text(r, countdown(seconds), 17, Color.WHITE)
 
 
@@ -21,12 +21,12 @@ static func _icon(hud, b: Button, id: String, locked: bool) -> void:
 	var art: Texture2D = hud.ICONS.get(id, hud.ICONS.bag)
 	hud._box(r, hud.GOLD if b.is_hovered() else hud.BRASS, hud.INK, 5)
 	var tint := Color("85818d") if locked else Color.WHITE
-	hud.sheet.draw_texture_rect(art, r.grow(-3), false, tint)
+	hud.canvas.draw_texture_rect(art, r.grow(-3), false, tint)
 	if locked:
 		var c := r.get_center()
-		hud.sheet.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, hud.LIGHT, 3, true)
+		hud.canvas.draw_arc(c - Vector2(0, 3), 6, PI, TAU, 16, hud.LIGHT, 3, true)
 		hud._box(Rect2(c.x - 10, c.y - 2, 20, 14), hud.LIGHT, hud.INK, 2)
-		Frames.roundel(hud.sheet, c + Vector2(0, 4), 2, hud.GOLD)
+		Frames.roundel(hud.canvas, c + Vector2(0, 4), 2, hud.GOLD)
 
 
 static func _keycap(hud, r: Rect2, key: String) -> void:
@@ -54,7 +54,7 @@ static func tooltip(hud) -> void:
 	var accent: Color = hud.ACCENTS[owner] if has_owner else hud.GOLD
 	hud._box(pane, Color("d88972") if s.locked else accent, Color("0a101bfa"))
 	var art: Texture2D = hud.ICONS.get(s.icon, hud.ICONS.bag)
-	hud.sheet.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
+	hud.canvas.draw_texture_rect(art, Rect2(x + 12, y + 10, 46, 46), false)
 	var title: String = (
 		s.name if hud.touch else "%s    [%s]" % [s.name, hud.action_keys[hud.hovered]]
 	)
@@ -70,8 +70,8 @@ static func tooltip(hud) -> void:
 	if has_owner:
 		var member: Dictionary = hud.info.party[owner]
 		var face := Rect2(x + 394, y + 11, 40, 40)
-		hud.sheet.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
-		Frames.roundel(hud.sheet, face.get_center(), 20, accent, true)
+		hud.canvas.draw_texture_rect(hud.portrait(member.hero_id, hud.CRESTS[owner]), face, false)
+		Frames.roundel(hud.canvas, face.get_center(), 20, accent, true)
 	var description: PackedStringArray = hud._lines(s.description, 420, 14)
 	for i in 2:
 		hud._text(
@@ -89,7 +89,7 @@ static func tooltip(hud) -> void:
 		Color("a4d6ff"),
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
-	hud.sheet.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), hud.BRASS, 1)
+	hud.canvas.draw_line(Vector2(x + 13, y + 135), Vector2(x + 434, y + 135), hud.BRASS, 1)
 	var hint: String = hud._requirement(s)
 	var color := Color("ffb496") if s.get("reason", "") else Color("9ee7ab")
 	if s.remaining > hud.age:
@@ -120,11 +120,11 @@ static func _caster(hud, r: Rect2, skill: Dictionary) -> void:
 	var tip := Vector2(r.end.x - radius + 2, r.position.y + radius - 4)
 	var edge: Color = hud.GOLD if i == hud.info.leader else hud.BRASS
 	var bounds := Rect2(tip - Vector2.ONE * radius, Vector2.ONE * radius * 2)
-	Frames.roundel(hud.sheet, tip, radius + 2, hud.INK)
-	hud.sheet.draw_texture_rect(hud.portrait(hero.get("hero_id", ""), hud.CRESTS[i]), bounds, false)
-	Frames.roundel(hud.sheet, tip, radius, edge, true)
+	Frames.roundel(hud.canvas, tip, radius + 2, hud.INK)
+	hud.canvas.draw_texture_rect(hud.portrait(hero.get("hero_id", ""), hud.CRESTS[i]), bounds, false)
+	Frames.roundel(hud.canvas, tip, radius, edge, true)
 	if i == hud.info.leader:
-		hud.sheet.draw_line(
+		hud.canvas.draw_line(
 			r.position + Vector2(2, r.size.y - 1), r.end - Vector2(2, 1), hud.GOLD, 2
 		)
 
@@ -155,7 +155,7 @@ static func draw(hud) -> void:
 		var caption := Rect2(r.position.x + 1, r.end.y + 2, r.size.x - 2, 23)
 		if r.position.x > hud.bar_start + 1:
 			var edge := Vector2(r.position.x - 3, r.end.y + 8)
-			hud.sheet.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
+			hud.canvas.draw_line(edge, edge + Vector2(0, 12), Color("b49b6c99"), 1.25)
 		var window: float = float(s.get("link_time", 0.0)) - hud.age
 		if window > 0:
 			hud.GUIDE.link_badge(hud, r, s.link_name)
@@ -168,7 +168,7 @@ static func draw(hud) -> void:
 		elif s.get("approach"):
 			hud.GUIDE.approach(hud, r, s.approach)
 		if hud.glow > 0 and i in hud.gains:
-			hud.sheet.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
+			hud.canvas.draw_rect(r.grow(1), hud.GOLD, false, 2 + sin(hud.glow * 10))
 		var name: String = s.short_name if s.get("short_name", "") else s.name
 		var pt := 15
 		while (

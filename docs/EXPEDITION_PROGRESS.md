@@ -4,6 +4,23 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Draw the cooldown layer independently
+
+[Comparison, playtests and commands](proofs/expedition-hud-CGkprO4Y/README.md).
+The 120-frame replay used 20 base draws and 120 overlay draws. Six
+matched pairs were identical. The median draw callback time fell 39%
+in the isolated test. Local evidence includes filters-CGkprO4Y/hud-release.jpg,
+party-orders-JC8bg7/cooldown.png and party-battle-zbHTmk/direct.jpg.
+A real mouse moved during an earlier run. Rechecked hover in headless
+Chrome and holds in touch emulation. Updated the pickup test to check
+Auto, Newest and Name in sequence. The 880 client tests and build passed.
+
+The first Go run caught a time-sensitive assertion in the older trail
+migration test. The revised test checks each countdown against its read
+time and compares the saved deadline exactly. The focused API test passed
+40 repetitions. The complete rerun with `GOFLAGS=-timeout=25m make test`
+passed, including 506.033 s in mill_preview.
+
 ## December 12 · Reuse recipes while fighting
 
 [Cache comparisons and playthroughs](proofs/expedition-recipe-cache-CGkprO4Y/README.md)

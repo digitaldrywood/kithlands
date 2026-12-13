@@ -108,6 +108,10 @@ bonus intact.
   [shell and ember chests](docs/proofs/expedition-roots-lJnFbfMn/README.md).
   Both use the same lid. A different stain and a new carving above the lock
   tell you where each chest came from.
+- **Making games run smoothly** — Watch the timer on a skill after you use
+  it. The [HUD](godot/field_hud.gd) draws the timer on its own layer so
+  the party portraits can stay in place. We [compared the same frames](docs/proofs/expedition-hud-CGkprO4Y/README.md)
+  to make sure the faster version still looked the same.
 - **Playtesting** — [Playwright](client/e2e/expedition-benchmark.mjs) visits
   the same places in a browser so we can [compare pictures](docs/proofs/expedition-reef-5IH7SJ/README.md).
 

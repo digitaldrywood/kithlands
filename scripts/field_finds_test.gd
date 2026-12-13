@@ -88,9 +88,12 @@ func _run() -> void:
 	hud._open_find()
 	check(opened == PackedStringArray(["stack"]), "single open on valid press")
 	check(bag.selection == "bag/stack" and bag.items.keys()[0] == "bag/stack", "focused stack")
+	check(bag.SORT_KEYS[bag.sort_order] == "auto", "default supply grouping")
+	bag._sort()
+	check(bag.SORT_KEYS[bag.sort_order] == "newest", "newest follows auto")
 	bag._sort()
 	bag.show_find("stack")
-	check(bag.sort_order == 1 and bag.selection == "bag/stack", "keep explicit sort")
+	check(bag.SORT_KEYS[bag.sort_order] == "name" and bag.selection == "bag/stack", "keep explicit sort")
 	hud.info = {}
 	hud.queue_free()
 	bag.queue_free()
