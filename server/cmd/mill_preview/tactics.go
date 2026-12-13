@@ -160,7 +160,13 @@ func (f *fieldSession) threatensParty(e *foeState) bool {
 	return false
 }
 
-func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
+// Call after threatensParty. A tank who stepped out of a warning can
+// protect the allies still inside only after learning party-wide guard.
+func (f *fieldSession) guardCoversCast(s fieldSkill, e *foeState) bool {
+	return s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)
+}
+
+func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *foeState) bool {
 	injured := func(i int) bool {
 		hp, capHP := f.Progress.HP[i], f.member(f.Progress, i).MaxHP
 		return hp > 0 && hp < capHP && hp*100 <= move.Threshold*capHP
@@ -180,7 +186,8 @@ func (f *fieldSession) shouldAssist(move tacticMove, enemy *foeState) bool {
 			return true
 		}
 		for i := range f.Foes {
-			if f.threatensParty(&f.Foes[i]) {
+			e := &f.Foes[i]
+			if f.threatensParty(e) && f.guardCoversCast(skill, e) {
 				return true
 			}
 		}
@@ -259,7 +266,7 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 			if m.Trigger == "windup" {
 				recipient = f.interruptTarget(i, target, ability)
 			}
-			primary := f.shouldAssist(m, recipient)
+			primary := f.shouldAssist(m, ability, recipient)
 			if !primary && (!custom || m.Skill != "mend" || !ability.Upgraded) {
 				continue
 			}

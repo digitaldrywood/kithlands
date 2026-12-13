@@ -609,6 +609,8 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			e.Livery = spec.Livery
 		}
 		f.nativeAppearance(&e.fieldEnemy)
+		// Presentation only. Keep the saved Aftershock flag on foeState.
+		e.FollowUp = e.Aftershock && liveBlast(&e)
 		if f.bellGuard(e.ID) {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
 		}
@@ -653,6 +655,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			// Keep the marker on the map during a wave or a timed task, but
 			// don't offer to start the same objective again under the hotbar.
 			if c := f.Contract; c != nil && (c.Wave > 0 || c.Channel > 0) && site.ID == f.contractGoal().ID {
+				continue
+			}
+			if f.frontierBusy(site, frame.Focus) {
 				continue
 			}
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {

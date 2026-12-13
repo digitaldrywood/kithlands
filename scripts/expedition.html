@@ -177,7 +177,7 @@ if (aftershock || vesper || location.hash === '#drill') {
         arrival.querySelector('h1').textContent = 'Aftershock';
         const [lead, party] = briefing.querySelectorAll('p');
         lead.innerHTML = 'The Pilot is already casting. Tap <b>Daze (5)</b> to interrupt or <b>Bulwark (2)</b> to shield your party. An unguarded hit briefly reduces healing.';
-        party.innerHTML = 'If two heroes get caught, a second circle appears. Move out with <b>WASD</b> or the stick before it bursts.';
+        party.innerHTML = 'Two heroes caught? Even if shielded, watch for <b>double arrows</b>. Leave that circle with <b>WASD</b> or the stick, or use <b>Daze</b>.';
     } else if (vesper) {
         const [lead, party] = briefing.querySelectorAll('p');
         lead.innerHTML = 'Lead as <b>Rowan</b>. Right-click Vesper or tap twice to engage. Use <b>Bulwark</b> to shield the party and <b>Daze</b> to interrupt a cast.';

@@ -169,13 +169,14 @@ type fieldMember struct {
 }
 
 type fieldEnemy struct {
-	LootID  string  `json:"loot_id,omitempty"`
-	Variant string  `json:"variant,omitempty"`
-	Model   string  `json:"model,omitempty"`
-	AOEX    float64 `json:"aoe_x"`
-	AOEZ    float64 `json:"aoe_z"`
-	Radius  float64 `json:"radius"`
-	Phase   int     `json:"phase"`
+	FollowUp bool    `json:"follow_up,omitempty"`
+	LootID   string  `json:"loot_id,omitempty"`
+	Variant  string  `json:"variant,omitempty"`
+	Model    string  `json:"model,omitempty"`
+	AOEX     float64 `json:"aoe_x"`
+	AOEZ     float64 `json:"aoe_z"`
+	Radius   float64 `json:"radius"`
+	Phase    int     `json:"phase"`
 	point
 	fieldCast
 	ID      string  `json:"id"`

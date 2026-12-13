@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
+uniform bool follow_up = false;
 uniform float charge = 0.;
 uniform vec4 shelf = vec4(0.);
 void vertex() {
@@ -16,7 +17,24 @@ void fragment() {
 	vec3 fill = mix(vec3(.72, .009, .031), vec3(.99, .058, .014), rising);
 	// A dark keyline keeps the outer edge distinct on snow and hot lava.
 	vec3 ink = mix(fill, vec3(.085, .008, .023), edge);
-	ALBEDO = mix(ink, vec3(1.0, .68, .26), max(rim, wave * .9));
-	ALPHA = (1.0 - smoothstep(.99 - aa, 1., d)) *
-		max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
+	vec3 light = vec3(1., .68, .26);
+	float opacity = max(.17 + rising * .16 + charge * .06, max(.89 * edge, .71 * wave));
+	if (follow_up) {
+		// Fold the disk into eight wedges. Each pair points out of the
+		// second hit. Keep the actual damage boundary and timing wave.
+		vec2 p = abs(UV * 2. - 1.);
+		float x = max(max(p.x, p.y), (p.x + p.y) * .707107);
+		float y = min(min(p.x, p.y), abs(p.x - p.y) * .707107);
+		float tip = x + .78 * y - .83;
+		float stroke = max(abs(abs(tip) - .055) - .024, y - .135);
+		float border = 1. - smoothstep(.018 - aa, .018 + aa, stroke);
+		float glyph = 1. - smoothstep(-aa, aa, stroke);
+		light = vec3(1., .87, .54);
+		ink = mix(ink, vec3(.086, .002, .018), border);
+		ink = mix(ink, light, glyph);
+		wave *= 1. - border;
+		opacity = max(opacity, border * .97);
+	}
+	ALBEDO = mix(ink, light, max(rim, wave * .9));
+	ALPHA = (1. - smoothstep(.99 - aa, 1., d)) * opacity;
 }

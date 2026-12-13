@@ -41,6 +41,15 @@ func TestReckoningRelease(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			f, i := tideWindup(t, kind)
 			e := &f.Foes[i]
+			checkMarker := func(want bool) {
+				t.Helper()
+				enemies := f.frame(false).Enemies
+				idx := slices.IndexFunc(enemies, func(enemy fieldEnemy) bool { return enemy.ID == e.ID })
+				if idx < 0 || enemies[idx].FollowUp != want || e.FollowUp {
+					t.Fatalf("want follow-up marker %v only in the outgoing frame for %s", want, e.ID)
+				}
+			}
+			checkMarker(false)
 			resolve := func() {
 				t.Helper()
 				want := fieldEvent{Actor: e.ID, Kind: "rupture", Label: label, X: e.AOEX, Z: e.AOEZ, Radius: e.Radius}
@@ -61,11 +70,13 @@ func TestReckoningRelease(t *testing.T) {
 			if !e.Aftershock || !liveBlast(e) {
 				t.Fatal("missing second warning")
 			}
+			checkMarker(true)
 			hp := f.Progress.HP
 			for j := range f.Members {
 				f.Members[j].X += e.Radius + 1
 			}
 			resolve()
+			checkMarker(false)
 			if f.Progress.HP != hp || liveBlast(e) {
 				t.Fatal("dodge failed")
 			}
@@ -103,4 +114,33 @@ func TestReckoningDrillSave(t *testing.T) {
 	if err := os.Link(candidate, path); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestFrontierEngagePrompt(t *testing.T) {
+	f, i := tideWindup(t, "wake_lord")
+	e := &f.Foes[i]
+	site := f.frontierStage().ID
+	check := func(want bool) {
+		t.Helper()
+		frame := f.frame(false)
+		shown := slices.ContainsFunc(frame.Nearby, func(a fieldOption) bool { return a.ID == site })
+		if shown != want || !slices.Contains(frame.Available, site) {
+			t.Fatalf("want prompt %v and map pin, got nearby %v, site %s, focus %+v", want, frame.Nearby, site, frame.Focus)
+		}
+	}
+	check(false)
+	f.Target = ""
+	check(true)
+	f.Target = e.ID
+	e.Chasing = false
+	check(true)
+	e.Chasing = true
+	e.X += 5
+	check(true)
+	e.X -= 5
+	check(false)
+	f.Rescue.Secured[e.ID] = true
+	check(true)
+	f.Rescue.Channel = 1
+	check(false)
 }

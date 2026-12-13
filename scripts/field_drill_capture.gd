@@ -35,6 +35,9 @@ func _run() -> void:
 				push_error("Missing health on entry")
 				quit(1)
 				return
+		if attempt == 1:
+			await create_timer(.28).timeout
+			await _shot("primary")
 		game.order("guard" if attempt == 1 else "interrupt")
 		if attempt == 1:
 			while game.state.party[0].hp == party[0].hp:

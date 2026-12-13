@@ -221,6 +221,36 @@ func (f *fieldSession) frontierWard() string {
 	}
 	return ""
 }
+func (f *fieldSession) frontierOpponent(goal frontierStep) string {
+	if ward := f.frontierWard(); ward != "" {
+		return ward
+	}
+	if !f.Rescue.Secured[goal.Patrol] {
+		return goal.Patrol
+	}
+	return ""
+}
+
+// Keep the site on the map while its action is already in progress. A
+// different target, a blocked path or a distant foe still needs Engage.
+func (f *fieldSession) frontierBusy(site fieldSite, focus *focusReadout) bool {
+	if site.Kind != "frontier" || !f.Rescue.Active || site.ID == "cf00" {
+		return false
+	}
+	goal := f.frontierStage()
+	if goal.ID != site.ID {
+		return false
+	}
+	if f.Rescue.Channel > 0 {
+		return true
+	}
+	if focus == nil || !focus.Clear || focus.Distance > focus.Reach || f.frontierOpponent(goal) != f.Target {
+		return false
+	}
+	e := f.foe(f.Target)
+	return e != nil && e.Chasing
+}
+
 func (f *fieldSession) frontierSite(s fieldSite) bool {
 	if s.Kind != "frontier" {
 		return false
@@ -237,11 +267,7 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.Progress.Message = f.archiveObjective(goal)
 		return true
 	}
-	id := goal.Patrol
-	if ward := f.frontierWard(); ward != "" {
-		id = ward
-	}
-	if id != "" && !f.Rescue.Secured[id] {
+	if id := f.frontierOpponent(goal); id != "" {
 		f.engage(id)
 		return true
 	}

@@ -1,5 +1,11 @@
 # Play the December 13 expedition
 
+## December 13 · Stop the second hit
+
+Open **Aftershock drill.command** and enter the fight. Use **2** to shield the party. Watch for double arrows and press **5** to interrupt, or move beyond the rim. Try **F8 → Retry fight** and interrupt the first cast instead. [Compare keyboard, touch and Mac runs](proofs/expedition-echo-Ld1l0lAo/README.md).
+
+Auto tanks now save Bulwark when only a teammate is in danger and they have yet to learn group protection. A low-health tank can still guard. Party-wide protection needs level four and three heroes.
+
 ## December 13 · Loot and cloaks
 
 [Try the Mill Bat drop](proofs/expedition-drape-pZ6PBEwn/loot.webp). Tap the gold sparks or press **Y**. Take one row or use **Loot all**. For automatic pickup, check **Auto-loot** here or in **B → Satchel**. It starts off.

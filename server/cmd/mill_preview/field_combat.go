@@ -883,7 +883,7 @@ func (f *fieldSession) counterHint(skills []fieldSkill) {
 			skills[i].Counter = true
 			return
 		case "guard":
-			if f.Shield < e.Remaining && (s.AOE || e.Radius <= 0 || f.insideImpact(s.Owner, point{e.AOEX, e.AOEZ}, e.Radius)) {
+			if f.Shield < e.Remaining && f.guardCoversCast(s, e) {
 				fallback = i
 			}
 		}

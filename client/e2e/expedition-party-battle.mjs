@@ -216,6 +216,7 @@ try {
       if (boss?.remaining > 0) {
         entry.warning = {
           actor: boss.id,
+          followUp: boss.follow_up ?? false,
           x: boss.aoe_x,
           z: boss.aoe_z,
           radius: boss.radius,
@@ -309,7 +310,10 @@ try {
     await enter.waitFor();
     if (reckoning) {
       assert.equal(await page.locator("h1").textContent(), "Aftershock");
-      assert.match(await page.locator("#briefing").innerText(), /Daze/);
+      assert.match(
+        await page.locator("#briefing").innerText(),
+        /Daze[\s\S]*double arrows/i,
+      );
     }
     if (court)
       assert.match(await page.locator("#briefing").innerText(), /Bulwark/);
@@ -335,16 +339,29 @@ try {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
     else await page.keyboard.press(key);
   };
+  async function openingWarning() {
+    // The initial snapshot starts the field download. Wait for the next
+    // playable step before taking a screenshot or sending a counter.
+    const { warning } = await waitFor((f) => f.warning);
+    const ready = await waitFor((f) => f.warning);
+    if (replay) {
+      assert.equal(ready.attempt, 1);
+      assert.deepEqual(ready.warning, warning);
+    }
+    assert.equal(ready.warning.followUp, false);
+    assert.equal(ready.warning.actor, warning.actor);
+    return ready.warning;
+  }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
   if (reckoning && (defend || interrupt)) {
     assert(defend !== interrupt && !process.argv.includes("--evade"));
     assert(!portrait || tall, "Use --tall for touch counters");
-    const { warning } = await waitFor((f) => f.warning);
-    if (replay) {
-      // The initial response precedes loading of the playable 3D arena.
-      const ready = await waitFor((f) => f.attempt === 1 && f.warning);
-      assert.deepEqual(ready.warning, warning);
+    const warning = await openingWarning();
+    const breakEcho = process.argv.includes("--break-echo");
+    if (breakEcho) {
+      assert(defend && !replay);
+      await shot("primary");
     }
     await useSkill(defend ? "2" : "5");
     const resolved = await waitFor(
@@ -359,12 +376,32 @@ try {
         ),
       );
       assert(resolved.warning, "Guard still allows an aftershock");
+      assert.equal(resolved.warning.followUp, true);
     } else {
       assert(!resolved.warning && !resolved.waves.length);
       assert.deepEqual(resolved.hp, trace[0].hp);
     }
     await page.waitForTimeout(180);
     await shot(defend ? "guarded" : "interrupted");
+    if (breakEcho) {
+      await useSkill("5");
+      const stopped = await waitFor((f) =>
+        f.hits.some(([, kind]) => kind === "interrupt"),
+      );
+      assert(!stopped.warning && !stopped.waves.length);
+      // The healer may already have restored lost health during the cast.
+      assert(stopped.hp.every((hp, i) => hp >= resolved.hp[i]));
+      const between = trace.slice(trace.indexOf(resolved) + 1, cursor);
+      assert(between.every((f) => !f.waves.length));
+      assert(
+        stopped.hits.some(
+          ([, kind, target]) =>
+            kind === "interrupt" && target === warning.actor,
+        ),
+      );
+      await page.waitForTimeout(250);
+      await shot("broken");
+    }
     if (replay) {
       assert.equal(resolved.attempt, 1);
       if (tall) await page.touchscreen.tap(72, 985);
@@ -421,7 +458,7 @@ try {
   } else if (reckoning) {
     // The disposable save starts in an active cast. Observe the real warning
     // and release over the live transport without advancing combat from JS.
-    const { warning } = await waitFor((f) => f.warning);
+    const warning = await openingWarning();
     assert(warning.radius > 0);
     await shot("warning");
     const {
@@ -439,6 +476,7 @@ try {
     assert.equal(matching[0].label, guardian.release);
     for (const key of ["x", "z", "radius"])
       assert.equal(matching[0][key], warning[key]);
+    assert.equal(echo?.followUp, true);
     const start = Date.now();
     await page.waitForTimeout(65);
     await shot("release");
