@@ -1,0 +1,240 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func mixedParty(t *testing.T) *fieldSession {
+	t.Helper()
+	f := marchingTrio(t)
+	equipMixedParty(t, f)
+	f.awardXP(350)
+	f.rest(&f.Progress)
+	if !f.signatures() {
+		t.Fatal("missing signatures")
+	}
+	return f
+}
+
+func equipMixedParty(t *testing.T, f *fieldSession) {
+	t.Helper()
+	f.ClassChoices = map[string]string{"kest": "anchor", "brin": "song", "alden": "oath"}
+	f.Lineup = [3]string{"kest", "brin", "alden"}
+	for _, id := range f.Lineup {
+		f.Unlocked[id] = true
+	}
+	if err := f.loadRoster(&f.fieldRoster, 3); err != nil {
+		t.Fatal(err)
+	}
+	f.stowArmor()
+}
+func TestHybridIntercede(t *testing.T) {
+	f := mixedParty(t)
+	f.Progress.HP[striker] = 1
+	forecast := f.mendAmounts(healer, f.level(), true)
+	f.castMend(f.level(), false)
+	key := "intercede:brin"
+	if f.Progress.HP[striker] != 1+forecast[striker] || forecast[striker] != 7+f.level() || f.Shield != 0 || f.Cooldowns[key] != 5 {
+		t.Fatal(f.Progress.HP, forecast, f.Shield, f.Cooldowns)
+	}
+	file := filepath.Join(t.TempDir(), "intercede.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.absorbIntercede(tank, 13) != 13 || g.absorbIntercede(striker, 13) != 5 || g.absorbIntercede(striker, 13) != 13 {
+		t.Fatal("expected one protected hit on the injured ally after reload", g.Cooldowns)
+	}
+	f.resetActions()
+	if f.Cooldowns[key] != 0 {
+		t.Fatal("lingering protection")
+	}
+}
+func TestHybridControlAndTempo(t *testing.T) {
+	f := mixedParty(t)
+	f.Leader = striker
+	if f.frame(true).CanTrackEnemies {
+		t.Fatal("skald inherited hunter tracking")
+	}
+	f.warp(point{})
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	f.Foes = f.Foes[:5]
+	for j := range f.Foes {
+		e := &f.Foes[j]
+		e.point = point{X: 1 + float64(j)*.25}
+		e.HP, e.MaxHP = 900, 900
+		e.Chasing, e.Returning = j != 2, j == 3
+	}
+	f.Foes[4].X = 6
+	f.castSpark(&f.Foes[0], f.level(), false)
+	if f.Haste != 3 || f.Foes[0].HP >= 900 || f.Foes[1].HP != 900 {
+		t.Fatal("expected haste instead of a second hit", f.Haste)
+	}
+	f.castSlash(&f.Foes[0])
+	for j, e := range f.Foes {
+		if (e.Bind == 2.5) != (j < 2) || j >= 2 && e.Bind != 0 {
+			t.Fatalf("unexpected bind on %d: %v", j, e.Bind)
+		}
+	}
+	if f.Shield != 0 || f.Foes[2].Chasing {
+		t.Fatal("lockdown granted a ward or pulled a bystander")
+	}
+}
+
+// Replay a late encounter with all three signatures available. Export only
+// to a new file when requested by a local playtester.
+func TestHybridDrill(t *testing.T) {
+	f := stewardParty(t)
+	f.Profiles = nil
+	equipMixedParty(t, f)
+	f.Lock.Captains = f.Lineup
+	for i := range f.Progress.Size {
+		pair := f.profilePair(i)
+		setProfile(t, f, i, "boss", pair.Boss)
+	}
+	f.rest(&f.Progress)
+	f.Progress.HP[tank] -= 35
+	f.Target = "lock_captain"
+	f.foe(f.Target).HP = f.foe(f.Target).MaxHP
+	file := filepath.Join(t.TempDir(), "hybrids.json")
+	dest := os.Getenv("KITHLANDS_HYBRID_FIXTURE")
+	if dest != "" {
+		dir, err := os.MkdirTemp(filepath.Dir(dest), ".hybrids-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer os.RemoveAll(dir)
+		file = filepath.Join(dir, "party.json")
+	}
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := pulse(g, fieldCommand{Init: true})
+	if v.Creating || !v.Combat || !g.signatures() || g.Lineup != f.Lineup {
+		t.Fatal("unable to resume practice encounter")
+	}
+	for j := range 100 {
+		cmd := fieldCommand{}
+		if j%24 == 0 {
+			who := (j / 24) % 3
+			cmd.Leader = &who
+		}
+		pulse(g, cmd)
+	}
+	if dest != "" {
+		if err := os.Link(file, dest); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestHybridApprentices(t *testing.T) {
+	for _, pair := range []struct{ hero, id, skill string }{{"kest", "anchor", "slash"}, {"brin", "song", "spark"}, {"alden", "oath", "mend"}} {
+		t.Run(pair.id, func(t *testing.T) {
+			f := fresh(t)
+			f.creating = true
+			v := f.creationStep(fieldCommand{Action: "create:" + pair.hero + ":" + pair.id})
+			if v.Creating || v.Level != 1 {
+				t.Fatal(v.Message)
+			}
+			f.awardXP(f.rules.Levels[f.rules.ApprenticeLevel-1])
+			rank := f.rules.Apprentice[pair.id]
+			found := false
+			for _, skill := range f.frame(false).Skills {
+				if skill.ID == pair.skill && skill.Basic && skill.Learned && skill.Name == rank.Name && !skill.AOE {
+					found = true
+				}
+			}
+			if !found {
+				t.Fatal("missing single-target rank", rank)
+			}
+			target := &f.Foes[0]
+			target.HP, target.MaxHP = 100, 100
+			target.point = f.Members[0]
+			f.Attack[0] = 2
+			f.Progress.HP[0] = 1
+			f.resolveCast(pair.skill, target)
+			switch pair.id {
+			case "anchor":
+				if target.Bind != rank.Seconds || f.Shield > 0 {
+					t.Fatal(target.Bind, f.Shield)
+				}
+			case "song":
+				if f.Attack[0] != 2-rank.Seconds || f.Haste > 0 {
+					t.Fatal(f.Attack, f.Haste)
+				}
+			case "oath":
+				if f.Progress.HP[0] <= 1 || f.absorbIntercede(0, 8) != 8-rank.Amount {
+					t.Fatal(f.Progress.HP, f.Cooldowns)
+				}
+			}
+		})
+	}
+}
+
+// A solo bow user and a stone thrower start on the same open patrol lane.
+// Neither should cross the gap to deliver a basic attack.
+func TestRangedExchange(t *testing.T) {
+	f := fresh(t)
+	f.ClassChoices = map[string]string{"alden": "chain"}
+	if err := f.loadRoster(&f.fieldRoster, 1); err != nil {
+		t.Fatal(err)
+	}
+	f.stowArmor()
+	f.rest(&f.Progress)
+	e := f.foe("watch")
+	f.warp(e.add(point{X: 5.4}))
+	e.Chasing = true
+	e.Timer = 1.1
+	f.Target = e.ID
+	f.Attack[0] = 2
+	initial := f.anchor()
+	file := filepath.Join(t.TempDir(), "lane.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	game := testGame(t)
+	game.chooseFounder = true
+	g, err := game.newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shots := map[string]bool{}
+	for n := range 32 {
+		v := pulse(g, fieldCommand{Init: n == 0})
+		if v.Focus == nil || v.Focus.ShotReach != g.rules.Foes["goblin"].Reach || !v.Focus.Clear || v.Focus.Distance < 5 || g.anchor() != initial {
+			t.Fatalf("lost ranged shot at %d: %+v", n, v.Focus)
+		}
+		for _, ev := range v.Events {
+			shots[ev.Projectile] = true
+		}
+	}
+	if !shots["arrow"] || !shots["stone"] {
+		t.Fatal("missing ranged exchange", shots)
+	}
+	if dest := os.Getenv("KITHLANDS_LANE_FIXTURE"); dest != "" {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer out.Close()
+		if _, err = out.Write(data); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

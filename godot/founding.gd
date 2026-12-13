@@ -41,6 +41,7 @@ class PreviewActor extends "res://field_actor.gd":
 
 
 const HUD := preload("res://field_hud.gd")
+const CLASS_PICKER := preload("res://class_picker.gd")
 const STAGE := preload("res://hero_stage.gd")
 const FULL_VIEW := .91
 const GOLD := Color("f8cf88")
@@ -139,8 +140,6 @@ func _ready() -> void:
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	for i in 9:
 		heroes.append(_button(_choose.bind(i)))
-	for i in 3:
-		classes.append(_button(_specialize.bind(i)))
 	practice = _button(_practice)
 	practice.draw.connect(_draw_play)
 	STAGE.setup(self, figures, camera)
@@ -463,8 +462,8 @@ func _choose(i: int) -> void:
 		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
 			heroes[j].tooltip_text = roster[j].ancestry
-	for j in classes.size():
-		classes[j].visible = not exploring and j < h.classes.size()
+			heroes[j].accessibility_name = roster[j].name + ", " + roster[j].ancestry
+	_layout_classes()
 	_specialize(homes.get(h.id, 0))
 	_request_hero()
 
@@ -540,6 +539,8 @@ func _specialize(i: int) -> void:
 		return
 	_cancel_practice()
 	path = i
+	for j in h.classes.size():
+		classes[j].accessibility_name = CLASS_PICKER.describe(h.classes[j], j == path)
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
 	if actor:
@@ -636,11 +637,9 @@ func _layout() -> void:
 		var b := heroes[i]
 		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 143 + 111 * floori(i / 3.0))
 		b.size = Vector2(108, 107)
-	for i in classes.size():
-		var b := classes[i]
-		b.position = Vector2(20 + 270 * i, 747) if portrait else Vector2(896, 151 + 95 * i)
-		b.size = Vector2(260, 83) if portrait else Vector2(338, 83)
-	practice.position = Vector2(20, 869) if portrait else Vector2(896, 436)
+	if index >= 0:
+		_layout_classes()
+	practice.position = Vector2(20, 860) if portrait else Vector2(896, 436)
 	practice.size = Vector2(411 if portrait else 338, 58)
 	begin.position = Vector2(472, 875) if portrait else Vector2(896, 583)
 	begin.size = Vector2(338, 66)
@@ -649,6 +648,30 @@ func _layout() -> void:
 	back_to_classes.position = Vector2(581, 882) if portrait else Vector2(913, 611)
 	back_to_classes.size = Vector2(220 if portrait else 304, 50)
 	panel.queue_redraw()
+
+
+# Reuse controls across ancestry changes, keeping keyboard traversal between
+# the ancestry gallery and the lesson preview. The rest of the panel stays put.
+func _layout_classes() -> void:
+	var count: int = roster[index].classes.size()
+	while classes.size() < count:
+		var button := _button(_specialize.bind(classes.size()))
+		panel.move_child(button, practice.get_index())
+		classes.append(button)
+	var gap := 12. if count <= 3 else 6.
+	var height := minf(83., (273. - gap * (count - 1)) / count)
+	var width := (800. - 10. * (count - 1)) / count
+	for i in classes.size():
+		var b := classes[i]
+		b.visible = not exploring and i < count
+		if i >= count:
+			continue
+		if portrait:
+			b.position = Vector2(20. + (width + 10.) * i, 747.)
+			b.size = Vector2(width, 83.)
+		else:
+			b.position = Vector2(896., 151. + (height + gap) * i)
+			b.size = Vector2(338., height)
 
 
 func _style(fill: Color, edge: Color, r: int) -> StyleBoxFlat:
@@ -736,7 +759,7 @@ func _draw_screen() -> void:
 	var w := panel.size.x
 	var column := _style(Color("09131de5"), Color("8470508e"), 10)
 	panel.draw_style_box(column, Rect2(edit_button.position.x - 11, 76, 354, 613))
-	var side := Rect2(9, 699, 822, 286) if portrait else Rect2(885, 76, 360, 613)
+	var side := Rect2(9, 699, 822, 292) if portrait else Rect2(885, 76, 360, 613)
 	panel.draw_style_box(column, side)
 	_rule(24, 29, w * 0.5 - 140)
 	_rule(w * 0.5 + 116, 29, w * 0.5 - 140)
@@ -929,6 +952,13 @@ func _draw_play() -> void:
 		practice.draw_colored_polygon(points, ink)
 
 
+func _fit_size(face: Font, text: String, width: float, preferred: int) -> int:
+	var pt := preferred
+	while pt > 14 and face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > width:
+		pt -= 1
+	return pt
+
+
 func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var x := classes[0].position.x
 	panel.draw_string(
@@ -944,43 +974,48 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var option: Dictionary = h.classes[i]
 		var box := _plate(classes[i], i == path)
 		var p := box.position
-		var icon: String = {"cleave": "slash", "spring": "mend", "flame": "spark"}.get(
-			option.id, option.id
-		)
-		var glyph: Texture2D = HUD.ICONS.get(icon, HUD.COMPASS_ICON)
-		panel.draw_texture_rect(glyph, Rect2(p + Vector2(14, 16), Vector2(51, 51)), false)
+		var icon: String = {
+			"cleave": "slash", "spring": "mend", "flame": "spark",
+			"oath": "moonwell", "song": "rally", "anchor": "guard"
+		}.get(option.id, option.id)
+		var glyph: Texture2D = HUD.ICONS.get(option.id, HUD.ICONS.get(icon, HUD.COMPASS_ICON))
+		var color := GOLD if i == path else MILK
+		var role := "%s  ·  %s" % [option.role, option.starter_armor]
+		var accent := Color(ROLE[option.role])
+		if portrait and h.classes.size() > 3:
+			var mid := box.get_center().x
+			panel.draw_texture_rect(glyph, Rect2(mid - 14, p.y + 6, 28, 28), false)
+			var width := box.size.x - 14.
+			var pt := _fit_size(bold, option.title, width, 18)
+			_text(option.title, p.x + 7, p.y + 52, width, pt, color, true)
+			_text(role, p.x + 7, p.y + 72, width, 16, accent)
+			continue
+		var compact := box.size.y < 70.
+		var side := 36. if compact else 51.
+		var mid := box.get_center().y
+		var left := p.x + side + 26.
+		var width := box.end.x - left - (10. if portrait else 36.)
+		panel.draw_texture_rect(glyph, Rect2(p.x + 14, mid - side / 2., side, side), false)
 		_text(
-			option.title,
-			p.x + 77,
-			p.y + 35,
-			box.size.x - 84,
-			19 if portrait else 21,
-			GOLD if i == path else MILK,
-			true,
-			HORIZONTAL_ALIGNMENT_LEFT
+			option.title, left, mid - (2 if compact else 6), width,
+			19 if portrait or compact else 21, color, true, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		_text(
-			"%s    ·    %s" % [option.role, option.starter_armor],
-			p.x + 77,
-			p.y + 62,
-			box.size.x - 84,
-			17,
-			Color(ROLE[option.role]),
-			false,
-			HORIZONTAL_ALIGNMENT_LEFT
+			role, left, mid + (17 if compact else 20), width,
+			16 if compact else 17, accent, false, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		if not portrait and i == path:
-			_diamond(box.end - Vector2(24, 41), 7, GOLD)
+			_diamond(Vector2(box.end.x - 24, mid), 7, GOLD)
 	var guide := "%s   ·   %s" % [c.difficulty, c.playstyle]
-	_text(guide, x, 859 if portrait else 135, 411 if portrait else 338, 16, DIM)
-	var y := 888 if portrait else 458
 	var w := practice.size.x
+	_text(guide, x, 852 if portrait else 135, w, _fit_size(regular, guide, w, 16), DIM)
+	var y := 878 if portrait else 458
 	var first: Dictionary = c.lesson
 	var lesson := _plate(practice, false)
 	var label := "Lv 1  %s   ›   Lv %d  %s" % [first.name, first.rank_level, first.rank_name]
-	_text(label, x + 39, lesson.position.y + 23, w - 46, 16, GOLD, true)
-	var width := regular.get_string_size(first.description, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var size := 16 if width <= w - 46 else 15
+	var label_size := _fit_size(bold, label, w - 46, 16)
+	_text(label, x + 39, lesson.position.y + 23, w - 46, label_size, GOLD, true)
+	var size := _fit_size(regular, first.description, w - 46, 16)
 	_text(first.description, x + 39, lesson.position.y + 45, w - 46, size, MILK)
 	_text(
 		"Lv %d   ·   %d heroes   ·   %s" % [first.level, first.party, c.signature],

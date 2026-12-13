@@ -33,8 +33,8 @@ func (b talentBook) checkTechniques(heroes []fieldHero) error {
 		last = n
 	}
 	seen := map[string]bool{}
-	for _, h := range heroes {
-		paths := book.Paths[h.Trait]
+	for id, h := range careerCards(heroes) {
+		paths := book.Paths[id]
 		if len(paths) != 2 {
 			return fmt.Errorf("expected two techniques for %s", h.Title)
 		}
@@ -51,15 +51,15 @@ func (b talentBook) checkTechniques(heroes []fieldHero) error {
 				previous = v
 			}
 			switch k.Effect {
-			case "sweep", "rally", "rampart", "quake", "bloodgift", "hunger":
+			case "hold", "bulwark", "sweep", "rally", "rampart", "quake", "bloodgift", "hunger":
 				if h.Role != "Tank" {
 					return fmt.Errorf("expected tank for %s", k.Name)
 				}
-			case "scatter", "execute", "snare", "volley", "shatter", "rime":
+			case "pin", "encore", "scatter", "execute", "snare", "volley", "shatter", "rime":
 				if h.Role != "DPS" {
 					return fmt.Errorf("expected damage dealer for %s", k.Name)
 				}
-			case "revive", "wave", "prism", "refill", "roots", "nectar":
+			case "vigil", "tithe", "revive", "wave", "prism", "refill", "roots", "nectar":
 				if h.Role != "Healer" {
 					return fmt.Errorf("expected healer for %s", k.Name)
 				}
@@ -98,7 +98,7 @@ func (b techniqueBook) offer(v *talentView, h fieldHero, base string, mask uint8
 	if rank < len(b.Steps) {
 		v.TechniqueNext = b.Steps[rank]
 	}
-	for i, k := range b.Paths[h.Trait] {
+	for i, k := range b.Paths[h.ClassID] {
 		entry := talentChoice{Name: k.Name, Detail: k.detail(rank), Learned: mask&(1<<(i+6)) != 0}
 		if rank > 0 && rank < len(b.Steps) {
 			entry.Preview = fmt.Sprintf("%g %s", k.Power[rank], k.Unit)
@@ -130,11 +130,11 @@ func (f *fieldSession) activeTechnique(i int) (technique, int) {
 	if t.Builds == [9]uint8{} {
 		return technique{}, 0
 	}
-	trait := f.hero(id).Trait
+	h := f.hero(id)
 	b := f.rules.Mastery.Trees
-	side := t.Builds[b.Classes[trait].Slot] >> 6
+	side := t.Builds[b.Classes[h.Trait].Slot] >> 6
 	if side == 1 || side == 2 {
-		return b.Techniques.Paths[trait][side-1], b.Techniques.rank(t.Training)
+		return b.Techniques.Paths[h.ClassID][side-1], b.Techniques.rank(t.Training)
 	}
 	return technique{}, 0
 }
@@ -189,7 +189,7 @@ func (f *fieldSession) startTechnique(id string, target *foeState, automatic boo
 		if f.Progress.HP[i]*4 >= 3*f.member(f.Progress, i).MaxHP {
 			return techniqueCast{}
 		}
-	case "snare":
+	case "snare", "pin":
 		if target.dist(f.Members[i]) < 4 {
 			return techniqueCast{}
 		}
@@ -239,6 +239,37 @@ func (k techniqueCast) nectarAmount(hits int) int {
 func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	v := k.value
 	switch k.Effect {
+	case "hold":
+		// Extend only the marked target’s Lockdown. A longer existing
+		// root takes precedence and can never stack with this bonus.
+		e := k.target
+		if e.HP <= 0 || e.Bind <= 0 {
+			return false
+		}
+		duration := f.classEffect(k.actor).Seconds + f.talent(k.actor, "brace") + v
+		if e.Bind >= duration {
+			return false
+		}
+		e.Bind = duration
+	case "bulwark":
+		return f.techniqueRecharge("guard", v)
+	case "encore":
+		duration := f.classEffect(k.actor).Seconds + v
+		if f.Haste >= duration {
+			return false
+		}
+		f.Haste = duration
+	case "vigil":
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			key := "intercede:" + id
+			if f.Cooldowns[key] > 0 {
+				f.Cooldowns[key] += v
+				return true
+			}
+		}
+		return false
+	case "tithe":
+		return f.refillLowest(-1, v)
 	case "sweep":
 		if hits < 2 && k.shield <= 0 {
 			return false
@@ -271,7 +302,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 		return k.target.HP < before
 	case "execute":
 		return f.techniqueRecharge("spark", v)
-	case "snare":
+	case "snare", "pin":
 		if k.target.HP <= 0 || k.target.Bind >= v {
 			return false
 		}

@@ -11,6 +11,9 @@
   ],
   "armor_types": ["Cloth","Leather","Mail","Plate"],
   "regalia": {
+    "class:oath":{"main":"Dawnsteel oathblade","off":"Dawnsteel sun shield"},
+    "class:song":{"main":"Harpstring longbow","off":"Revel horn"},
+    "class:anchor":{"main":"Ironbound maul","off":"Ironbound bulwark"},
     "Stonecut":{"main":"Stonecut edge","off":"Weirguard Sluice shield"},
     "Craghammer":{"main":"Craghammer","off":"Weirguard bronze rondel"},
     "Nightfall":{"main":"Nightfall","off":"Weirguard eclipse ward"},
@@ -196,6 +199,11 @@
         "pieces": 6,
         "mana": 3
       }
+    ],
+    "Dawnsteel": [
+      {"pieces": 2, "armor": 1},
+      {"pieces": 4, "mana": 2},
+      {"pieces": 6, "power": 3}
     ]
   },
   "artifice": {
@@ -434,7 +442,15 @@
     {"id":"bind_frostpine_legs","name":"Frostpine Linked chausses · DPS","station":"forge","needs":{"iron":2,"crystal":1},"output":"frostpine_legs","profession":"Blacksmithing","level":2},
     {"id":"bind_frostpine_feet","name":"Frostpine Iron boots · DPS","station":"forge","needs":{"iron":2,"fern":1},"output":"frostpine_feet","profession":"Blacksmithing","level":2},
     {"id":"bind_linden","name":"Linden crook · Healer","station":"craft","needs":{"flax":2,"reed":1,"moss":1},"output":"linden","profession":"Weaving","level":1},
-    {"id":"bind_shard","name":"Smoldering eye · DPS","station":"forge","needs":{"crystal":1,"amber":1},"output":"shard","profession":"Blacksmithing","level":2}
+    {"id":"bind_shard","name":"Smoldering eye · DPS","station":"forge","needs":{"crystal":1,"amber":1},"output":"shard","profession":"Blacksmithing","level":2},
+    {"id":"bind_dawnsteel_body","name":"Dawnsteel cuirass · Healer","station":"forge","needs":{"iron":3,"silver":2},"output":"dawnsteel_body","profession":"Blacksmithing","level":3},
+    {"id":"bind_dawnsteel_head","name":"Dawnsteel suncrest helm · Healer","station":"forge","needs":{"iron":2,"fern":1},"output":"dawnsteel_head","profession":"Blacksmithing","level":1},
+    {"id":"bind_dawnsteel_shoulders","name":"Dawnsteel pauldrons · Healer","station":"forge","needs":{"silver":1,"iron":2},"output":"dawnsteel_shoulders","profession":"Blacksmithing","level":1},
+    {"id":"bind_dawnsteel_cloak","name":"Dawnsteel prayer mantle · Healer","station":"forge","needs":{"iron":2,"crystal":1},"output":"dawnsteel_cloak","profession":"Blacksmithing","level":1},
+    {"id":"bind_dawnsteel_hands","name":"Dawnsteel gauntlets · Healer","station":"forge","needs":{"iron":2,"fern":1},"output":"dawnsteel_hands","profession":"Blacksmithing","level":1},
+    {"id":"bind_dawnsteel_waist","name":"Dawnsteel girdle · Healer","station":"forge","needs":{"silver":1,"iron":2},"output":"dawnsteel_waist","profession":"Blacksmithing","level":2},
+    {"id":"bind_dawnsteel_legs","name":"Dawnsteel greaves · Healer","station":"forge","needs":{"iron":2,"crystal":1},"output":"dawnsteel_legs","profession":"Blacksmithing","level":2},
+    {"id":"bind_dawnsteel_feet","name":"Dawnsteel sabatons · Healer","station":"forge","needs":{"iron":2,"fern":1},"output":"dawnsteel_feet","profession":"Blacksmithing","level":2}
   ],
   "equipment":[
     {"id":"stonecut","name":"Stonecut edge","icon":"blade","slot":"main_hand","role":"Tank","power":3,"set_name":"Weirguard"},
@@ -514,7 +530,15 @@
     {"id":"frostpine_hands","name":"Frostpine Chill gloves","icon":"armor","slot":"hands","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
     {"id":"frostpine_waist","name":"Frostpine Winter belt","icon":"armor","slot":"waist","role":"DPS","set_name":"Frostpine","armor_type":"Mail","armor":1},
     {"id":"frostpine_legs","name":"Frostpine Linked chausses","icon":"armor","slot":"legs","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
-    {"id":"frostpine_feet","name":"Frostpine Iron boots","icon":"armor","slot":"feet","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1}
+    {"id":"frostpine_feet","name":"Frostpine Iron boots","icon":"armor","slot":"feet","role":"DPS","set_name":"Frostpine","armor_type":"Mail","power":1},
+    {"id":"dawnsteel_body","name":"Dawnsteel cuirass","icon":"armor","slot":"body","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","armor":5,"power":1},
+    {"id":"dawnsteel_head","name":"Dawnsteel suncrest helm","icon":"armor","slot":"head","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","mana":1},
+    {"id":"dawnsteel_shoulders","name":"Dawnsteel pauldrons","icon":"armor","slot":"shoulders","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","armor":2},
+    {"id":"dawnsteel_cloak","name":"Dawnsteel prayer mantle","icon":"armor","slot":"cloak","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","power":1},
+    {"id":"dawnsteel_hands","name":"Dawnsteel gauntlets","icon":"armor","slot":"hands","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","power":1},
+    {"id":"dawnsteel_waist","name":"Dawnsteel girdle","icon":"armor","slot":"waist","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","armor":1},
+    {"id":"dawnsteel_legs","name":"Dawnsteel greaves","icon":"armor","slot":"legs","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","armor":2},
+    {"id":"dawnsteel_feet","name":"Dawnsteel sabatons","icon":"armor","slot":"feet","role":"Healer","set_name":"Dawnsteel","armor_type":"Plate","armor":1}
   ],
   "rarities":["common","uncommon","rare","epic","legendary","artifact"],
   "rework":{"gold":160,"level":4,"ink":"ironink"},

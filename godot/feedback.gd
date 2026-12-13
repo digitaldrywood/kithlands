@@ -38,6 +38,9 @@ const TRADES := {
 	"herbs": "sprig",
 }
 const VOICES := {
+	"Oathkeeper": "strike",
+	"Skald": "bow",
+	"Ironbound": "sunder",
 	"Mill Warden": "strike",
 	"Pine Hunter": "bow",
 	"Frostblade": "rime",
@@ -49,6 +52,16 @@ const VOICES := {
 	"Springkeeper": "briar"
 }
 # A single view-facing strip. UV.x travels from the tail to the bright head.
+const SHOT := preload("res://basic_shot.gdshader")
+# Tint, silhouette and arc height. The event supplies the visual identity.
+const SHOTS := {
+	"arrow": [Color("87ffdc"), 1, .26],
+	"ember": [Color("ff9436"), 0, .22],
+	"leaf": [Color("acff8c"), 4, .43],
+	"acid": [Color("c4f144"), 3, .79],
+	"stone": [Color("ffb678"), 2, 1.02],
+	"tide": [Color("47cbff"), 3, .55],
+}
 const TRAIL := """
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
@@ -460,6 +473,7 @@ func warm_combat(sky: Environment) -> void:
 		release,
 		preload("res://field_weave.gd").shared_shader(),
 		_trail_program,
+		SHOT,
 		preload("res://danger.gdshader"),
 		preload("res://rupture.gdshader"),
 		preload("res://briar.gdshader"),
@@ -481,11 +495,20 @@ func warm_combat(sky: Environment) -> void:
 
 func spell(
 	origin: Vector3, target: Vector3, tint: Color, healing := false, melee := false,
-	arrival := Callable(), follow: Node3D = null
+	arrival := Callable(), follow: Node3D = null,
+	projectile := "", hostile := false, quiet := false
 ) -> void:
 	_prepare_trail()
 	var paint := ShaderMaterial.new()
-	paint.shader = _trail_program
+	paint.shader = SHOT if projectile else _trail_program
+	var lift := 0.82 if healing else .04 if melee else 0.22
+	if projectile:
+		var shot: Array = SHOTS.get(projectile, [tint, 0, .28])
+		tint = shot[0]
+		lift = .08 if quiet else shot[2]
+		paint.set_shader_parameter("shape", shot[1])
+		paint.set_shader_parameter("hostile", hostile)
+		paint.set_shader_parameter("quiet", quiet)
 	if melee:
 		# Show the entire short glint on the pose frame, even before
 		# the tween advances. Spell trails still travel from their source.
@@ -493,7 +516,7 @@ func spell(
 		paint.set_shader_parameter("age", .47)
 	paint.set_shader_parameter("travel", target - origin)
 	paint.set_shader_parameter("hue", tint)
-	paint.set_shader_parameter("lift", 0.82 if healing else .04 if melee else 0.22)
+	paint.set_shader_parameter("lift", lift)
 	var stream := MeshInstance3D.new()
 	stream.mesh = _trail_mesh
 	stream.material_override = paint
@@ -503,7 +526,10 @@ func spell(
 	stream.position = origin
 	var motion := stream.create_tween()
 	var duration := .14 if melee else .32
-	if arrival.is_valid():
+	if projectile:
+		stream.name = "Shot_" + projectile
+		duration = .19 if quiet else clampf(origin.distance_to(target) * .056, .25, .46)
+	elif arrival.is_valid():
 		duration = clampf(origin.distance_to(target) * .032, .14, .29)
 	# The server has already resolved this cast. Follow the rendered
 	# enemy for the fraction of a second it takes the trail to arrive.

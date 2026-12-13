@@ -28,10 +28,10 @@ func (f *fieldSession) checkLevels() error {
 	if f.rules.ApprenticeLevel < 2 || f.rules.ApprenticeLevel >= f.rules.SignatureLevel {
 		return errors.New("invalid apprentice level")
 	}
-	for _, h := range f.heroes {
-		a := f.rules.Apprentice[h.Trait]
+	for id := range careerCards(f.heroes) {
+		a := f.rules.Apprentice[id]
 		if a.Name == "" || a.Description == "" || a.Amount < 0 || a.Seconds < 0 || a.Range < 0 || a.Amount == 0 && a.Seconds == 0 {
-			return errors.New("invalid apprentice skill for " + h.Trait)
+			return errors.New("invalid apprentice skill for " + id)
 		}
 	}
 	levels := f.rules.Levels

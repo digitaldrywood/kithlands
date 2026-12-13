@@ -1,7 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -22,6 +25,9 @@ type ClassGuide struct {
 }
 
 type classCard struct {
+	statClass string
+	effect    classEffect
+	Trait     string `json:"trait"`
 	ClassGuide
 	Lesson       *firstLesson `json:"lesson,omitempty"`
 	StarterArmor string       `json:"starter_armor"`
@@ -35,39 +41,54 @@ type classCard struct {
 	Description string `json:"description"`
 }
 
-// The nine original careers are the teaching templates. Only career fields
-// transfer. Ancestry, origin, trades and earned progress stay with the hero.
+// A career can share a combat trait and talent tree with a founding class
+// while retaining its own equipment, signature, orders and save identity.
+type classEffect struct {
+	HealBase int     `json:"heal_base"`
+	Prevent  int     `json:"prevent"`
+	Seconds  float64 `json:"seconds"`
+	Radius   float64 `json:"radius"`
+}
+
+func (f *fieldSession) classEffect(i int) classEffect {
+	if i >= 0 && i < f.Progress.Size {
+		h := f.hero(f.Lineup[i])
+		for _, c := range h.Classes {
+			if c.ID == h.ClassID {
+				return c.effect
+			}
+		}
+	}
+	return classEffect{}
+}
+
+// Only career fields transfer. Ancestry, origin, trades and earned progress
+// stay with the hero. Only the options offered to this hero are eligible.
 func (f *fieldSession) specialize(h fieldHero, path string) fieldHero {
 	if path == "" {
 		return h
 	}
-	for _, t := range f.heroes {
-		if t.Trait == path {
-			h.StarterArmor = t.StarterArmor
-			if h.StarterArmor == "" {
-				h.StarterArmor = t.ArmorType
-			}
-			h.StarterProp = t.StarterProp
-			h.ArmorType = t.ArmorType
-			h.Description = t.Description
-			h.ClassGuide = t.ClassGuide
-			h.ClassID, h.Class, h.Title, h.Role, h.Trait, h.Signature = path, t.Class, t.Title, t.Role, t.Trait, t.Signature
+	for _, c := range h.Classes {
+		if c.ID == path {
+			h.StarterArmor, h.StarterProp, h.ArmorType = c.StarterArmor, c.StarterProp, c.ArmorType
+			h.Description, h.ClassGuide = c.Description, c.ClassGuide
+			h.ClassID, h.Class, h.Title, h.Role, h.Trait, h.Signature = c.ID, c.statClass, c.Title, c.Role, c.Trait, c.Signature
 			return h
 		}
 	}
 	return fieldHero{}
 }
 
-func (f *fieldSession) initClasses() error {
-	known := map[string]bool{}
-	for i, h := range f.heroes {
-		if h.StarterProp == "" || len(h.Paths) < 2 || len(h.Paths) >= len(f.heroes) || h.Paths[0] != h.Trait || known[h.Trait] {
+func (f *fieldSession) initClasses(dir string) error {
+	catalog := map[string]classCard{}
+	for i := range f.heroes {
+		h := &f.heroes[i]
+		if h.StarterProp == "" || len(h.Paths) < 2 || h.Paths[0] != h.Trait || h.Trait == "" || catalog[h.Trait].ID != "" {
 			return fmt.Errorf("invalid classes for %s", h.ID)
 		}
 		if strings.TrimSpace(h.Playstyle) == "" || strings.TrimSpace(h.Difficulty) == "" {
 			return fmt.Errorf("missing class introduction for %s", h.ID)
 		}
-		known[h.Trait] = true
 		if h.StarterArmor == "" {
 			h.StarterArmor = h.ArmorType
 		}
@@ -75,20 +96,68 @@ func (f *fieldSession) initClasses() error {
 		if err := h.Passive.describe(); err != nil {
 			return err
 		}
-		for j, path := range h.Paths {
-			t := f.specialize(h, path)
-			if path == "" || t.ID == "" || slices.Contains(h.Paths[:j], path) {
+		catalog[h.Trait] = classCard{
+			ClassGuide: h.ClassGuide, statClass: h.Class, Trait: h.Trait,
+			StarterArmor: h.StarterArmor, StarterProp: h.StarterProp, ArmorType: h.ArmorType,
+			ID: h.ClassID, Title: h.Title, Signature: h.Signature, Role: h.Role, Description: h.Description,
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "field_classes.json"))
+	if err != nil {
+		return err
+	}
+	var additions []struct {
+		classCard
+		Effect classEffect `json:"effect"`
+	}
+	if err := json.Unmarshal(data, &additions); err != nil {
+		return err
+	}
+	for _, extra := range additions {
+		c := extra.classCard
+		base, ok := catalog[c.Trait]
+		if !ok || base.ID != base.Trait || c.ID == "" || strings.Contains(c.ID, ":") || catalog[c.ID].ID != "" {
+			return fmt.Errorf("invalid career %q with base %q", c.ID, c.Trait)
+		}
+		if c.Title == "" || c.Signature == "" || c.StarterProp == "" || c.ArmorType == "" || c.Playstyle == "" || c.Difficulty == "" || c.Description == "" {
+			return fmt.Errorf("incomplete career %s", c.ID)
+		}
+		c.statClass, c.Role, c.effect = base.statClass, base.Role, extra.Effect
+		if c.StarterArmor == "" {
+			c.StarterArmor = c.ArmorType
+		}
+		if c.effect.Seconds <= 0 || c.effect.Prevent < 0 || c.effect.HealBase < 0 || c.effect.Radius < 0 {
+			return fmt.Errorf("invalid signature tuning for %s", c.ID)
+		}
+		catalog[c.ID] = c
+	}
+	for i := range f.heroes {
+		h := &f.heroes[i]
+		if len(h.Paths) >= len(catalog) {
+			return fmt.Errorf("unrestricted class choices for %s", h.ID)
+		}
+		h.Classes = make([]classCard, 0, len(h.Paths))
+		for _, path := range h.Paths {
+			c, ok := catalog[path]
+			if !ok || slices.ContainsFunc(h.Classes, func(other classCard) bool { return other.Trait == c.Trait }) {
 				return fmt.Errorf("invalid class %q for %s", path, h.ID)
 			}
-			h.Classes = append(h.Classes, classCard{
-				ClassGuide:   t.ClassGuide,
-				StarterArmor: t.StarterArmor, StarterProp: t.StarterProp, ArmorType: t.ArmorType,
-				ID: path, Title: t.Title, Signature: t.Signature, Role: t.Role, Description: t.Description,
-			})
+			h.Classes = append(h.Classes, c)
 		}
-		f.heroes[i] = h
 	}
 	return nil
+}
+
+// Every career must have training and follow-up data, including options
+// which are not the first choice for any member of the roster.
+func careerCards(heroes []fieldHero) map[string]classCard {
+	cards := make(map[string]classCard)
+	for _, h := range heroes {
+		for _, c := range h.Classes {
+			cards[c.ID] = c
+		}
+	}
+	return cards
 }
 
 func (f *fieldSession) validateChoices(choices map[string]string) error {
@@ -180,7 +249,7 @@ func (f *fieldSession) lessons(cards []classCard) []classCard {
 			if s.Owner != f.roleOrder(c.Role) {
 				continue
 			}
-			if basic, ok := f.openingSkill(s.ID, c.ID); ok {
+			if basic, ok := f.openingSkill(s.ID, c.Trait); ok {
 				out[i].Lesson = &firstLesson{Name: basic.Name, Description: basic.Description, Level: f.rules.SignatureLevel, Party: enemyID, RankName: f.rules.Apprentice[c.ID].Name, RankLevel: f.rules.ApprenticeLevel}
 				break
 			}

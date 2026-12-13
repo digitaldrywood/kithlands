@@ -18,27 +18,28 @@ type rhythmBook struct {
 
 func (f *fieldSession) checkRhythms() error {
 	b := f.rules.Rhythms
-	if b.Level <= f.rules.SignatureLevel || b.Level > len(f.rules.Levels) || b.Window <= 0 || len(b.Paths) != len(f.heroes) {
+	cards := careerCards(f.heroes)
+	if b.Level <= f.rules.SignatureLevel || b.Level > len(f.rules.Levels) || b.Window <= 0 || len(b.Paths) != len(cards) {
 		return fmt.Errorf("invalid career follow-up progression")
 	}
-	for _, h := range f.heroes {
-		r := b.Paths[h.Trait]
+	for id, h := range cards {
+		r := b.Paths[id]
 		if r.Name == "" || r.Value <= 0 || !strings.Contains(r.Detail, "#") || r.Distance < 0 || h.Trait == "chain" && (r.Distance <= 0 || r.Distance >= 8) {
-			return fmt.Errorf("invalid career follow-up %s", h.Trait)
+			return fmt.Errorf("invalid career follow-up %s", id)
 		}
 	}
 	return nil
 }
 func (f *fieldSession) rhythmKey(i int) string {
 	id := f.Lineup[i]
-	return "follow:" + id + ":" + f.hero(id).Trait
+	return "follow:" + id + ":" + f.hero(id).ClassID
 }
 func (f *fieldSession) rhythmHint(s *fieldSkill) {
 	if !s.Upgraded || s.Owner >= f.Progress.Size {
 		return
 	}
 	b := f.rules.Rhythms
-	r := b.Paths[f.hero(f.Lineup[s.Owner]).Trait]
+	r := b.Paths[f.hero(f.Lineup[s.Owner]).ClassID]
 	detail := strings.ReplaceAll(r.Detail, "#", fmt.Sprint(r.Value))
 	if r.Distance > 0 {
 		detail = strings.ReplaceAll(detail, "@", fmt.Sprint(r.Distance))
@@ -114,7 +115,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 	if f.Cooldowns[key] <= 0 || f.Progress.HP[i] <= 0 {
 		return
 	}
-	path := f.hero(f.Lineup[i]).Trait
+	path := f.hero(f.Lineup[i]).ClassID
 	rule := f.rules.Rhythms.Paths[path]
 	v := rule.Value
 	switch path {
@@ -132,7 +133,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 			}
 		}
 		return
-	case "ward":
+	case "ward", "anchor":
 		if e.HP <= 0 || e.Remaining > 0 {
 			return
 		}
@@ -153,7 +154,7 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 		if before == e.HP {
 			return
 		}
-	case "chain":
+	case "chain", "song":
 		if e.dist(f.Members[i]) < rule.Distance && e.Stun <= 0 && e.Bind <= 0 || !f.techniqueRecharge("spark", v) {
 			return
 		}
@@ -162,6 +163,10 @@ func (f *fieldSession) releaseRhythm(i int, e *foeState, ally int) {
 			return
 		}
 		e.Bind = e.Stun + v
+	case "oath":
+		if ally < 0 || !f.refillLowest(i, v) {
+			return
+		}
 	case "barrier":
 		if !f.guarded(i) || !f.refillLowest(i, v) {
 			return

@@ -15,42 +15,50 @@ func (f *fieldSession) resumeMarch() {
 }
 
 func (f *fieldSession) canIntercept(e *foeState) bool {
-	return e != nil && e.Chasing && !e.Returning && e.HP > 0 && e.dist(f.anchor()) < 5.1 && f.mesh.clear(f.anchor(), e.point)
+	return e != nil && e.Chasing && !e.Returning && e.HP > 0 &&
+		e.dist(f.anchor()) <= max(8, f.attackReach(f.Leader)) && f.mesh.clear(f.anchor(), e.point)
 }
 
-// Mobile companions respect player orders first (the caller has already
-// handled guard posts). Approach only enemies already engaged by this party.
-func (f *fieldSession) mobileStep(i, rank int, wing point, step float64) point {
+// A move order brings the company along, even when retreating from a fight.
+// Inspecting an idle enemy does not cause the party to abandon an attacker.
+func (f *fieldSession) formationTarget() *foeState {
+	if f.Progress.Size < 2 || f.direction != (point{}) || len(f.path) > 0 && f.engaging == "" {
+		return nil
+	}
+	if focus := f.foe(f.Target); f.canIntercept(focus) {
+		return focus
+	}
+	var closest *foeState
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.canIntercept(e) && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
+			closest = e
+		}
+	}
+	return closest
+}
+
+// Positioning is independent of the profile's permission to dodge. A held
+// companion or a directly controlled hero never passes through this method.
+func (f *fieldSession) mobileStep(i, rank int, wing point, step float64, focus *foeState, dodge bool) point {
 	at := f.Members[i]
-	if f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i) {
-		focus := f.foe(f.Target)
-		// Selecting an idle foe must not stop a companion defending the
-		// group. Match fight's fallback without changing the HUD selection.
-		if focus == nil || !focus.Chasing {
-			focus = nil
-			for n := range f.Foes {
-				active := &f.Foes[n]
-				if f.canIntercept(active) && (focus == nil || active.dist(f.anchor()) < focus.dist(f.anchor())) {
-					focus = active
-				}
-			}
-		}
+	var goal, next point
+	if focus != nil {
 		e := f.priorityInReach(i, focus, true)
-		if f.canIntercept(e) && f.mesh.clear(at, e.point) {
-			goal := e.toward(f.anchor(), 1.25)
-			offset := goal.add(wing.mul(.58))
-			if offset.dist(f.anchor()) <= 4 && f.mesh.clear(at, offset) && f.mesh.clear(offset, e.point) {
-				goal = offset
-			}
-			return f.evade(at, f.mesh.approach(at, goal, step), goal, step)
+		// Keep a non-evading profile committed to its attack during a tell.
+		if !dodge && liveBlast(e) && at.dist(e.point) < f.attackReach(i) && f.mesh.clear(at, e.point) {
+			return at
 		}
+		goal = f.combatPosition(i, e, wing)
+		next = f.mesh.approach(at, goal, step)
+	} else {
+		goal = f.formationGoal(rank, wing)
+		next = f.followStep(at, goal, wing, step)
 	}
-	goal := f.formationGoal(rank, wing)
-	if f.attackReach(i) > 3 {
-		goal = f.firingLane(i, goal, wing)
+	if dodge {
+		return f.evade(at, next, goal, step)
 	}
-	next := f.followStep(at, goal, wing, step)
-	return f.evade(at, next, goal, step)
+	return next
 }
 
 func liveBlast(e *foeState) bool {

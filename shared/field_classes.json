@@ -1,0 +1,38 @@
+[
+  {
+    "id": "oath",
+    "trait": "barrier",
+    "title": "Oathkeeper",
+    "signature": "Intercede",
+    "armor_type": "Plate",
+    "starter_prop": "Stonecut",
+    "difficulty": "Moderate",
+    "playstyle": "Protect a wounded ally",
+    "description": "Heal the party and soften the next hit on the most injured ally.",
+    "effect": {"heal_base": 7, "prevent": 8, "seconds": 5}
+  },
+  {
+    "id": "song",
+    "trait": "chain",
+    "title": "Skald",
+    "signature": "Quickstep",
+    "armor_type": "Mail",
+    "starter_prop": "Longbow",
+    "difficulty": "Moderate",
+    "playstyle": "Set the pace from range",
+    "description": "Strike one foe to speed up the party’s attacks.",
+    "effect": {"seconds": 3}
+  },
+  {
+    "id": "anchor",
+    "trait": "ward",
+    "title": "Ironbound",
+    "signature": "Lockdown",
+    "armor_type": "Plate",
+    "starter_prop": "Craghammer",
+    "difficulty": "Easy",
+    "playstyle": "Pin enemies in place",
+    "description": "Root nearby enemies already fighting your party.",
+    "effect": {"seconds": 2.5, "radius": 4}
+  }
+]

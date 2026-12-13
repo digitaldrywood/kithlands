@@ -50,6 +50,8 @@ type fieldPhase struct {
 	Power, Frequency                    int
 }
 type foeSpec struct {
+	Projectile                      string
+	Reach                           float64
 	Model, Livery                   string
 	Phases                          []fieldPhase
 	Name, Monster, Cast, Release    string
@@ -193,16 +195,17 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
-	Passive  bool    `json:"passive,omitempty"`
-	Label    string  `json:"label,omitempty"`
-	X        float64 `json:"x"`
-	Z        float64 `json:"z"`
-	Radius   float64 `json:"radius,omitempty"`
-	Duration float64 `json:"duration,omitempty"`
-	Actor    string  `json:"actor"`
-	Target   string  `json:"target"`
-	Amount   int     `json:"amount"`
-	Kind     string  `json:"kind"`
+	Projectile string  `json:"projectile,omitempty"`
+	Passive    bool    `json:"passive,omitempty"`
+	Label      string  `json:"label,omitempty"`
+	X          float64 `json:"x"`
+	Z          float64 `json:"z"`
+	Radius     float64 `json:"radius,omitempty"`
+	Duration   float64 `json:"duration,omitempty"`
+	Actor      string  `json:"actor"`
+	Target     string  `json:"target"`
+	Amount     int     `json:"amount"`
+	Kind       string  `json:"kind"`
 }
 
 type fieldOption struct {

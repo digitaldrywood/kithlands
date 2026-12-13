@@ -287,7 +287,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
-	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind})
+	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind, Projectile: f.shotStyle(actor, kind)})
 	if e.HP > 0 {
 		return
 	}
@@ -406,10 +406,20 @@ func (e *foeState) disengage() {
 	e.Timer = 0
 }
 
+func (f *fieldSession) basicSpec(e fieldEnemy) foeSpec {
+	spec := f.rules.Foes[e.Kind]
+	// Local species reuse a patrol kind for rewards but have their own
+	// surge or vent opener. Don't inherit the replaced model's projectiles.
+	if f.natives[e.ID] != nil {
+		spec.Reach, spec.Projectile = 0, ""
+	}
+	return spec
+}
+
 // A contract guardian can use the same creature as an ordinary patrol.
 // Resolve its current phases for both the combat clock and warnings.
 func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
-	spec := f.rules.Foes[e.Kind]
+	spec := f.basicSpec(e)
 	if f.Hunting[e.ID] > 0 {
 		t := f.economy.Hunts.bySite[e.ID]
 		spec.Phases = t.Phases
@@ -432,6 +442,8 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 	}
 	return spec
 }
+
+const foeMeleeReach = 1.55
 
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
@@ -495,7 +507,15 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		}
 		// Keep closing on the requested target, which may be rooted or
 		// channeling. An unrelated patrol still interrupts the approach.
-		if f.engaging != e.ID {
+		// A solo melee hero following a quest route can be pinned outside
+		// reach when a stationary shooter intercepts them. Approach only
+		// on that automatic route or when the shooter is the requested foe.
+		// Inspecting a target, steering or heading to open ground stays manual.
+		reach := f.attackReach(f.Leader)
+		soloRoute := f.Progress.Size == 1 && reach <= 3 && f.pending != "" && len(f.path) > 0 && f.direction == (point{})
+		if (f.pending == e.ID || soloRoute) && spec.Projectile != "" && e.dist(f.anchor()) > reach {
+			f.engage(e.ID)
+		} else if f.engaging != e.ID {
 			f.path = nil
 			f.engaging = ""
 		}
@@ -636,13 +656,23 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.Progress.Message = native.habitat.Warning
 			return
 		}
-		if e.dist(pos) > 1.55 || !f.mesh.clear(e.point, pos) {
+		// A shooter holds its ground once it has a clear shot. A melee
+		// party member can still close and pin it in place.
+		reach := max(foeMeleeReach, spec.Reach)
+		distance := e.dist(pos)
+		visible := f.mesh.clear(e.point, pos)
+		if distance > reach || !visible {
 			if e.Bind > 0 {
 				e.Status = "Rooted"
 				return
 			}
 			e.Status = "Pursuing"
-			e.point = f.mesh.approach(e.point, pos, spec.Speed*dt)
+			if visible && spec.Projectile != "" {
+				// Stop just inside range to avoid rounding at the boundary.
+				e.point = e.point.toward(pos, min(spec.Speed*dt, distance-reach+.01))
+			} else {
+				e.point = f.mesh.approach(e.point, pos, spec.Speed*dt)
+			}
 			return
 		}
 		e.Status = "Attacking"
@@ -699,7 +729,8 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if f.guarded(victim) {
 		amount = max(1, amount/4)
 	}
-	amount = min(f.mitigate(victim, amount, heavy), f.Progress.HP[victim])
+	amount = f.absorbIntercede(victim, f.mitigate(victim, amount, heavy))
+	amount = min(amount, f.Progress.HP[victim])
 	f.Progress.HP[victim] -= amount
 	if f.Progress.HP[victim] == 0 {
 		delete(f.Cooldowns, "wound:"+f.Lineup[victim])
@@ -717,7 +748,11 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 			f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -drained, Kind: "mend"})
 		}
 	}
-	f.events = append(f.events, fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"})
+	impact := fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"}
+	if !heavy {
+		impact.Projectile = f.basicSpec(e.fieldEnemy).Projectile
+	}
+	f.events = append(f.events, impact)
 	f.ripple(victim)
 	if f.Progress.HP[f.Leader] > 0 {
 		return false

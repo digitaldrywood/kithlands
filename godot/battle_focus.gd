@@ -101,11 +101,17 @@ static func draw(hud) -> void:
 	var alert := Rect2(x + 24, y + 84, 296, 27)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
-	elif aim.get("pursued", "") and hud.info.party.size() > 1:
+	elif aim.get("pursued", ""):
 		for member in hud.info.party:
 			if member.id == aim.pursued:
 				hud._box(alert, Color("cf8055"), Color("291921ed"), 4)
-				hud._text(alert, "Targeting   " + member.name, 15, Color("ffe7c5"))
+				var reach := float(aim.get("shot_reach", 0.0))
+				var mode := "Ranged %.1f m" % reach if reach > 0.0 else "Melee"
+				var line := "%s  ·  Targeting %s" % [mode, member.name]
+				var size := 15
+				while size > 11 and hud.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 284:
+					size -= 1
+				hud._text(alert, line, size, Color("ffe7c5"))
 				break
 
 

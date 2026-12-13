@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Classes and combat distance
+
+[Compare all 38 combinations](proofs/expedition-classes-1calfDYR/README.md). In **Class drill.command**, switch from the Ironbound to the Skald or Oathkeeper and watch the party adjust its distance. A Copper Thief, Moss Jelly or Undertow Archivist can now fire from a distance. Break line of sight to prevent the shot.
+
 ## December 13 · Healing during a handoff
 
 [Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) appears as stripes on the patient’s health bar. The number beside the spell shows the caster’s remaining mana.

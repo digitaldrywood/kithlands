@@ -86,7 +86,10 @@ try {
   };
   const homelands = process.argv.includes("--homelands");
   const practice = process.argv.includes("--practice");
-  const draft = practice || homelands || process.argv.includes("--draft");
+  const allPaths = process.argv.includes("--paths");
+  const faces = process.argv.includes("--faces");
+  const draft =
+    allPaths || practice || homelands || process.argv.includes("--draft");
   const creations = [];
   if (practice) {
     page.on("request", (r) => {
@@ -121,7 +124,7 @@ try {
         async (r) =>
           r.ok() &&
           r.url().includes("/step?") &&
-          (await r.json()).roster?.[0]?.classes?.length === 3,
+          (await r.json()).roster?.[0]?.classes?.length >= 3,
         { timeout: 120000 },
       )
     : null;
@@ -145,14 +148,22 @@ try {
   await page.goto("http://127.0.0.1:" + port + "/");
   await arrival("creator");
   await shot("ready");
-  if (process.argv.includes("--faces")) {
+  const choosePath = (index, count) => {
+    const fraction = (index + 0.5) / count;
+    return press(
+      touch ? 20 + fraction * 800 : 1065,
+      touch ? 790 : 151 + fraction * 273,
+    );
+  };
+  if (faces || allPaths) {
     const roster = JSON.parse(
       readFileSync(join(root, "shared/field_roster.json"), "utf8"),
     );
     const packs = JSON.parse(
       readFileSync(join(build, "game/hero_index.json"), "utf8"),
     );
-    for (const [i, { id }] of roster.entries()) {
+    const offered = allPaths ? (await (await first).json()).roster : [];
+    for (const [i, { id, paths }] of roster.entries()) {
       const downloaded = packs[id]
         ? page.waitForResponse(
             (r) =>
@@ -165,11 +176,32 @@ try {
       );
       await downloaded;
       await page.waitForTimeout(650);
-      await press(160, 110);
-      await shot(id + "-front");
-      await press(touch ? 782 : 831, 408);
-      await shot(id + "-profile");
-      await press(160, 110);
+      if (allPaths) {
+        const choices = offered[i].classes;
+        assert.equal(offered[i].id, id);
+        assert.deepEqual(
+          choices.map((c) => c.id),
+          paths,
+        );
+        for (const [index, choice] of choices.entries()) {
+          assert(
+            choice.title &&
+              choice.role &&
+              choice.starter_armor &&
+              choice.playstyle,
+          );
+          await choosePath(index, choices.length);
+          await shot(id + "-" + choice.id, 400);
+        }
+        await choosePath(0, choices.length);
+      }
+      if (faces) {
+        await press(160, 110);
+        await shot(id + "-front");
+        await press(touch ? 782 : 831, 408);
+        await shot(id + "-profile");
+        await press(160, 110);
+      }
     }
     await press(101, 196);
     await page.waitForTimeout(650);
@@ -182,7 +214,7 @@ try {
   }
   if (draft) {
     const paths = (await (await first).json()).roster[0].classes;
-    chosen = paths[2];
+    chosen = paths.at(-1);
     const plus = touch ? 329 : 356;
     await press(plus, 272);
     await press(plus, 515);
@@ -191,8 +223,9 @@ try {
     // Click the next class immediately to exercise buffered Web keystrokes.
     await page.keyboard.type("Rowan");
     await page.keyboard.press("Enter");
+    // Aim at the middle of each class card, including extra ancestry paths.
     for (const [i, path] of paths.entries()) {
-      await press(touch ? 150 + i * 270 : 1065, touch ? 790 : 192 + i * 95);
+      await choosePath(i, paths.length);
       await shot("class-" + path.id);
       if (practice) {
         await press(touch ? 225 : 1065, touch ? 896 : 465);

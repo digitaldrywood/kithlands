@@ -151,3 +151,34 @@ func TestFocusCrownFollowsSelection(t *testing.T) {
 		t.Fatal("inspecting an elite must not engage it")
 	}
 }
+
+func TestFrontlineFallback(t *testing.T) {
+	f := mixedParty(t)
+	if f.frontliner() != tank || f.attackReach(healer) != 7 || f.shotStyle(healer, "attack") != "leaf" || f.shotStyle(striker, "spark") != "arrow" {
+		t.Fatal("full party did not protect ranged roles")
+	}
+	f.Progress.HP[tank] = 0
+	f.Leader = striker
+	if f.frontliner() != healer || f.attackReach(healer) > 3 || f.shotStyle(healer, "attack") != "" {
+		t.Fatal("plate healer should cover a fallen tank")
+	}
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, nil)
+	f.Members[striker] = point{X: 7}
+	f.Members[healer] = point{X: 1}
+	e := foeState{Chasing: true}
+	if f.threatTarget(&e, 0) != healer {
+		t.Fatal("ranged leader took point over a nearby plate healer")
+	}
+	f.posts = map[string]point{f.Lineup[healer]: f.Members[healer]}
+	if f.threatTarget(&e, 0) != striker {
+		t.Fatal("distant guard post pulled an untagged enemy")
+	}
+	f.posts = nil
+	f.ClassChoices["alden"] = "spring"
+	if f.frontliner() != -1 || f.attackReach(healer) != 7 {
+		t.Fatal("pure healer should stay back")
+	}
+	if f.shotStyle(healer, "mend") != "" {
+		t.Fatal("heal emitted a hostile projectile")
+	}
+}

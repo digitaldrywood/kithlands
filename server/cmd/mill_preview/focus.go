@@ -4,12 +4,13 @@ import "strconv"
 
 // Report only the selected foe. Do not reveal other creatures to the map.
 type focusReadout struct {
-	Elite    bool    `json:"elite,omitempty"`
-	Pursued  string  `json:"pursued,omitempty"`
-	Distance float64 `json:"distance"`
-	Reach    float64 `json:"reach"`
-	Clear    bool    `json:"clear"`
-	Closing  bool    `json:"closing"`
+	ShotReach float64 `json:"shot_reach,omitempty"`
+	Elite     bool    `json:"elite,omitempty"`
+	Pursued   string  `json:"pursued,omitempty"`
+	Distance  float64 `json:"distance"`
+	Reach     float64 `json:"reach"`
+	Clear     bool    `json:"clear"`
+	Closing   bool    `json:"closing"`
 }
 
 func (f *fieldSession) attackReach(i int) float64 {
@@ -20,6 +21,9 @@ func (f *fieldSession) attackReach(i int) float64 {
 		}
 		return 8
 	case healer:
+		if f.Progress.Size > 1 && f.frontliner() == i {
+			return 2.3
+		}
 		return 7
 	default:
 		return 2.3
@@ -33,7 +37,7 @@ func (f *fieldSession) focusReadout() *focusReadout {
 	}
 	here := f.anchor()
 	view := &focusReadout{
-		Elite:    f.elite(e),
+		ShotReach: f.basicSpec(e.fieldEnemy).Reach, Elite: f.elite(e),
 		Distance: e.dist(here), Reach: f.attackReach(f.Leader),
 		Clear: f.mesh.clear(e.point, here), Closing: f.engaging == e.ID,
 	}
@@ -44,4 +48,42 @@ func (f *fieldSession) focusReadout() *focusReadout {
 		view.Pursued = strconv.Itoa(f.threatTarget(&sample, 0))
 	}
 	return view
+}
+
+// A standing tank takes point. A melee striker can hold the line in a
+// smaller group, then a plate healer. A party of casters has no front.
+func (f *fieldSession) frontliner() int {
+	for i := range f.Progress.Size {
+		if f.Progress.HP[i] <= 0 {
+			continue
+		}
+		switch f.roleOrder(f.Company[i].Role) {
+		case tank:
+			return i
+		case striker:
+			if f.meleeDPS(i) {
+				return i
+			}
+		case healer:
+			if f.Progress.Size > 1 && f.hero(f.Lineup[i]).ClassID == "oath" {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// Projectile cues describe resolved attacks. They never cause a second hit.
+func (f *fieldSession) shotStyle(i int, kind string) string {
+	if (kind != "attack" && kind != "spark") || f.attackReach(i) <= 3 {
+		return ""
+	}
+	h := f.hero(f.Lineup[i])
+	if h.Trait == "chain" {
+		return "arrow"
+	}
+	if h.Role == f.heroes[healer].Role {
+		return "leaf"
+	}
+	return "ember"
 }

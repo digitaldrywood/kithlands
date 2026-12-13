@@ -1,5 +1,8 @@
 {
   "lessons": {
+    "oath": [{"name":"Devotion","detail":"Healing costs 3 less mana","kind":"cost","value":3},{"name":"Vow","detail":"Extend Intercede protection by 0.6s","kind":"veil","value":0.6}],
+    "song": [{"name":"Echo","detail":"+2 damage from 4 metres away","kind":"far","value":2},{"name":"Prelude","detail":"+4 damage to full-health foes","kind":"ambush","value":4}],
+    "anchor": [{"name":"Iron hide","detail":"Take 2 less from heavy hits","kind":"heavy","value":2},{"name":"Deep hold","detail":"Extend Lockdown by 0.6s","kind":"brace","value":0.6}],
     "cleave": [{"name":"Hold the ford","detail":"Block 1 more while guarded","kind":"block","value":1},{"name":"Broad arc","detail":"+2 primary strike damage","kind":"slash","value":2}],
     "flame": [{"name":"Kindling","detail":"+3 damage to wounded foes","kind":"wound","value":3},{"name":"Banked fire","detail":"Primary spell costs 3 less mana","kind":"cost","value":3}],
     "spring": [{"name":"Deep roots","detail":"Heal 4 more below half health","kind":"rescue","value":4},{"name":"Rain dance","detail":"Heal 0.2 seconds faster","kind":"cast","value":0.2}],
@@ -13,6 +16,18 @@
   "techniques":{
     "steps":[510,1190,3000],
     "paths":{
+      "oath":[
+        {"name":"Night vigil","effect":"vigil","unit":"seconds","detail":"Intercede protects its chosen ally for #s longer, until the first hit.","power":[1,1.5,2]},
+        {"name":"Tithe","effect":"tithe","unit":"mana","detail":"Intercede restores # mana to the party member with the least.","power":[8,12,16]}
+      ],
+      "song":[
+        {"name":"Fermata","effect":"pin","unit":"seconds","detail":"Quickstep from at least 4m roots its target for #s.","power":[1.4,2,2.6]},
+        {"name":"Encore","effect":"encore","unit":"seconds","detail":"Quickstep hastens the party for #s longer.","power":[0.5,0.8,1]}
+      ],
+      "anchor":[
+        {"name":"Iron grip","effect":"hold","unit":"seconds","detail":"Lockdown pins the primary target for #s longer.","power":[0.6,1,1.4]},
+        {"name":"Dig in","effect":"bulwark","unit":"seconds","detail":"A successful Lockdown strike cuts Bulwark’s cooldown by #s.","power":[1,1.5,2]}
+      ],
       "cleave":[
         {"name":"Turn the mill","effect":"sweep","unit":"seconds","detail":"Crescent while guarded or hitting two foes cuts Daze's cooldown by #s.","power":[1.5,2,2.5]},
         {"name":"Rallying cry","effect":"rally","unit":"mana","detail":"A guarded Crescent gives each other ally # mana.","power":[4,6,8]}
@@ -73,6 +88,18 @@
     ]
   },
   "classes":{
+    "oath":{"slot":5,"nodes":[
+      {"name":"Sanctuary","detail":"Take 2 less damage from heavy blows.","kind":"heavy","value":2},
+      {"name":"Long watch","detail":"Extend Intercede protection by 1.4 seconds.","kind":"veil","value":1.4}
+    ]},
+    "song":{"slot":4,"nodes":[
+      {"name":"Carry the tune","detail":"Shots from at least 4 metres away deal 3 more damage.","kind":"far","value":3},
+      {"name":"Counterpoint","detail":"Deal 6 more damage to stunned, rooted or casting enemies.","kind":"control","value":6}
+    ]},
+    "anchor":{"slot":3,"nodes":[
+      {"name":"Chain links","detail":"Take 1 less damage per guarded hit.","kind":"block","value":1},
+      {"name":"Ballast","detail":"Lockdown roots enemies for an extra second.","kind":"brace","value":1}
+    ]},
     "cleave":{"slot":0,"nodes":[
       {"name":"Mill rush","detail":"Rush deals 8 more damage once unlocked at level 5.","kind":"rush","value":8},
       {"name":"Mill wheel","detail":"Automatic attacks run 18% faster.","kind":"tempo","value":0.18}

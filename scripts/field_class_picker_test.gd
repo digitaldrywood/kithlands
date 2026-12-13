@@ -1,0 +1,100 @@
+extends SceneTree
+## Exercise the range of class counts without an account, field or network.
+const Founding := preload("res://founding.gd")
+const Picker := preload("res://class_picker.gd")
+var commands: Array[String] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	create_timer(10.).timeout.connect(func(): quit(1))
+	var gallery := Founding.new()
+	root.add_child(gallery)
+	var holder := Control.new()
+	holder.size = Vector2(494, 463)
+	root.add_child(holder)
+	var picker := Picker.new()
+	holder.add_child(picker)
+	picker.ordered.connect(func(order): commands.append(order))
+	var hero := {
+		"id": "alden", "name": "Alden", "class_id": "cleave",
+		"available": true, "active": false, "classes": []
+	}
+	var options := []
+	for info in [
+		["cleave", "Mill Warden", "Tank", "Mail"],
+		["barrier", "Field Alchemist", "Healer", "Leather"],
+		["oath", "Oathkeeper", "Healer", "Plate"],
+		["song", "Skald", "DPS", "Mail"],
+		["anchor", "Ironbound", "Tank", "Plate"],
+	]:
+		options.append({
+			"id": info[0], "title": info[1], "role": info[2],
+			"starter_armor": info[3], "armor_type": info[3],
+			"difficulty": "Easy", "playstyle": "Hold the front line",
+			"lesson": {"name": "Lesson"}, "signature": "Signature",
+			"description": "A sweeping strike keeps packs at bay."
+		})
+	gallery.roster = [hero]
+	gallery.index = 0
+	var data := {"party": [], "can_swap": true}
+	for count in [3, 4, 5, 3]:
+		hero.classes = options.slice(0, count)
+		for portrait in [false, true]:
+			gallery.portrait = portrait
+			gallery._layout_classes()
+			var area := Rect2(20, 747, 800, 83) if portrait else Rect2(896, 151, 338, 273)
+			var previous := Rect2()
+			for i in gallery.classes.size():
+				var button := gallery.classes[i]
+				assert(button.visible == (i < count))
+				if not button.visible:
+					continue
+				var box := button.get_rect()
+				assert(area.encloses(box) and not previous.intersects(box))
+				assert(box.size.y >= 44. and button.focus_mode == Control.FOCUS_ALL)
+				previous = box
+				button.pressed.emit()
+				assert(gallery.path == i)
+				var option: Dictionary = hero.classes[i]
+				for key in ["title", "role", "starter_armor", "playstyle"]:
+					assert(button.accessibility_name.contains(option[key]))
+			gallery.show()
+			gallery.classes[0].grab_focus()
+			_accept()
+			assert(gallery.path == 0)
+			gallery.hide()
+		picker.refresh(hero, data)
+		picker._expand(true)
+		await process_frame
+		await process_frame
+		assert(picker.body.get_rect().end.y <= holder.size.y)
+		assert(picker.buttons[0].disabled)
+		for i in picker.buttons.size():
+			assert(picker.buttons[i].visible == (i < count))
+		var last := picker.buttons[count - 1]
+		assert(last.accessibility_name.begins_with(Picker.describe(hero.classes.back(), false)))
+		assert(last.accessibility_name.contains(hero.classes.back().description))
+		assert(picker.scroll.scroll_vertical == 0)
+		assert(picker.scroll.get_global_rect().encloses(last.get_global_rect()))
+		last.grab_focus()
+		await process_frame
+		assert(picker.scroll.get_global_rect().encloses(last.get_global_rect()))
+		_accept()
+		assert(commands.pop_back() == "class:alden:" + hero.classes.back().id)
+		picker.refresh(hero, {"can_swap": false, "party": []})
+		assert(last.disabled)
+		picker._expand(false)
+	print("Founding and camp class selection passed")
+	quit()
+
+
+func _accept() -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ENTER
+		event.pressed = down
+		root.push_input(event)

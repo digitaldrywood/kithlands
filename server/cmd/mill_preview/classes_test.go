@@ -86,3 +86,97 @@ func TestFieldClassReassignment(t *testing.T) {
 		t.Fatal("missing healing", f.Progress.HP)
 	}
 }
+
+// The first three choices are in existing saves, keyboard flows and tours.
+// New paths must extend those choices without becoming new roster members.
+func TestCareerCatalog(t *testing.T) {
+	f := fresh(t)
+	original := map[string][3]string{
+		"alden": {"cleave", "chain", "spring"},
+		"rook":  {"flame", "ward", "leech"},
+		"mira":  {"spring", "chain", "bloom"},
+		"brin":  {"ward", "cleave", "flame"},
+		"kest":  {"chain", "frost", "bloom"},
+		"fenn":  {"barrier", "spring", "frost"},
+		"vara":  {"frost", "leech", "barrier"},
+		"oren":  {"bloom", "cleave", "ward"},
+		"sol":   {"leech", "ward", "flame"},
+	}
+	if len(f.heroes) != len(original) {
+		t.Fatal("changed roster size", len(f.heroes))
+	}
+	careers := map[string]bool{}
+	for _, h := range f.heroes {
+		if len(h.Paths) < 4 || len(h.Paths) > 5 || len(h.Classes) != len(h.Paths) || [3]string(h.Paths) != original[h.ID] || h.ClassID != h.Paths[0] {
+			t.Fatal("unexpected choices", h.ID, h.Paths)
+		}
+		roles := map[string]bool{}
+		for index, card := range h.Classes {
+			if h.Paths[index] != card.ID || f.specialize(h, card.ID).Trait != card.Trait {
+				t.Fatal("card differs from selected class", h.ID, card)
+			}
+			roles[card.Role] = true
+			careers[card.ID] = true
+		}
+		if !roles["Tank"] || !roles["DPS"] || !roles["Healer"] {
+			t.Fatal("missing role", h.ID, roles)
+		}
+	}
+	if len(careers) != 12 {
+		t.Fatal("missing career", careers)
+	}
+}
+
+func TestHybridClassIdentity(t *testing.T) {
+	for _, tc := range []struct{ id, path, base, title, signature, armor string }{
+		{"alden", "oath", "barrier", "Oathkeeper", "Intercede", "Plate"},
+		{"brin", "song", "chain", "Skald", "Quickstep", "Mail"},
+		{"kest", "anchor", "ward", "Ironbound", "Lockdown", "Plate"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			f := fresh(t)
+			f.changeClass(tc.id + ":" + tc.path)
+			h := f.hero(tc.id)
+			if h.ClassID != tc.path || h.Trait != tc.base || h.Title != tc.title || h.Signature != tc.signature || h.ArmorType != tc.armor || h.StarterArmor != tc.armor {
+				t.Fatal("lost career identity", h)
+			}
+			if f.specialize(h, tc.base).ID != "" || f.validateChoices(map[string]string{tc.id: tc.base}) == nil {
+				t.Fatal("base trait granted an unavailable career")
+			}
+			if !f.beginSolo(tc.id) {
+				t.Fatal("could not start")
+			}
+			effect := f.classEffect(0)
+			if effect.Seconds <= 0 || tc.path == "anchor" && effect.Radius <= 0 || tc.path == "oath" && (effect.HealBase <= 0 || effect.Prevent <= 0) {
+				t.Fatal("missing signature values", effect)
+			}
+			if f.frame(false).CanTrackEnemies {
+				t.Fatal("only hunters can track animals")
+			}
+		})
+	}
+}
+
+func TestHybridClassTraining(t *testing.T) {
+	for _, tc := range []struct{ hero, path string }{{"alden", "oath"}, {"brin", "song"}, {"fenn", "anchor"}} {
+		t.Run(tc.path, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.unlock(tc.hero)
+			f.changeClass(tc.hero + ":" + tc.path)
+			f.swap(tc.hero)
+			f.awardXP(510)
+			trainCore(t, f, tc.hero)
+			file := filepath.Join(t.TempDir(), "trained.json")
+			if err := f.save(file); err != nil {
+				t.Fatal(err)
+			}
+			reloaded, err := testGame(t).newField(fieldShared, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reloaded.hero(tc.hero).ClassID != tc.path || reloaded.talentFrame(tc.hero).Spent != 4 {
+				t.Fatal("lost trained career")
+			}
+		})
+	}
+}

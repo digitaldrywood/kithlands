@@ -134,7 +134,7 @@ class Stance:
 static func _stance_for(title: String) -> Stance:
 	var pose := Stance.new()
 	match title:
-		"Mill Warden":
+		"Mill Warden", "Oathkeeper":
 			pose.drive = .85
 			pose.strike = Vector3(-1.48, .11, .13)
 			pose.timing = Vector3(.30, .055, .91)
@@ -149,7 +149,7 @@ static func _stance_for(title: String) -> Stance:
 			pose.lead = Vector3(.06, -.22, .03)
 			pose.gesture = Vector3(.26, -.53, .26)
 			pose.arc = .46
-		"Pine Hunter":
+		"Pine Hunter", "Skald":
 			pose.timing = Vector3(.375, .156, .926)
 			pose.gather = Vector3(-.53, .08, .18)
 			pose.extend = Vector3(-.46, .05, .16)
@@ -192,7 +192,7 @@ static func _stance_for(title: String) -> Stance:
 			pose.strike = Vector3(-1.74, -.24, .15)
 			pose.gesture = Vector3(-1.36, .08, .13)
 			pose.arc = .38
-		"Stonebreaker":
+		"Stonebreaker", "Ironbound":
 			pose.drive = 1.
 			pose.timing = Vector3(.41, .036, .97)
 			pose.gather = Vector3(-.85, -.05, .3)
@@ -885,14 +885,14 @@ func _step_action(magic: bool) -> void:
 	)
 	var hold := (1. - _work) * (1. - fallen)
 	_plant = contact * hold * (1. - smoothstep(.035, .50, _move))
-	_step_side = -1. if magic or career == "Pine Hunter" else 1.
+	_step_side = -1. if magic or career in ["Pine Hunter", "Skald"] else 1.
 	_step_length = .115 if magic else .159
 	match career:
-		"Stonebreaker":
+		"Stonebreaker", "Ironbound":
 			_step_length = .203
 		"Frostblade":
 			_step_length = .231
-		"Pine Hunter":
+		"Pine Hunter", "Skald":
 			_step_length = .055
 		"Dusk Knight":
 			_step_length = .182
@@ -1201,7 +1201,7 @@ func animate(
 			pose += _style.counter * approach
 			# The support hand opens after the main gesture, rather than
 			# lowering in lockstep with the carrying wrist.
-			if career == "Pine Hunter":
+			if career in ["Pine Hunter", "Skald"]:
 				pose += Vector3(.29, .59, .18) * _settle_arm
 			elif magic:
 				pose += Vector3(-.16, .08, .22) * _settle_arm
@@ -1215,9 +1215,9 @@ func animate(
 		pose.y -= (.033 + .046 * mass) * shift * sign_side
 		pose.x += _counter * sign_side * .52 * (1. - attack)
 		var prepare := Vector3(-.34, -.66, .16) if lead else Vector3(-.66, -.37, .39)
-		if career == "Pine Hunter":
+		if career in ["Pine Hunter", "Skald"]:
 			prepare = Vector3(-1.15, -.1, -.03) if lead else Vector3(-.14, -1.17, .35)
-		elif career in ["Stonebreaker", "Dusk Knight"]:
+		elif career in ["Stonebreaker", "Ironbound", "Dusk Knight"]:
 			prepare = Vector3(-1.63, -.51, .33) if lead else Vector3(-.28, -.44, .29)
 		pose += prepare * wind
 		if magic and career.is_empty():

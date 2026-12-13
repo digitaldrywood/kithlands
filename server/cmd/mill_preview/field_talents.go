@@ -68,15 +68,24 @@ func (f *fieldSession) initTalents(dir string) error {
 		}
 		last = n
 	}
-	var slots [9]bool
-	for _, h := range f.heroes {
-		c := b.Classes[h.Trait]
-		if len(b.Lessons[h.Trait]) != 2 || c.Slot < 0 || c.Slot >= len(slots) || slots[c.Slot] || len(c.Nodes) != 2 || len(b.Roles[h.Role]) != 4 {
+	// Variants share a save slot with their base trait. Class selection
+	// rejects two choices using the same trait on any one hero.
+	var slots [9]string
+	cards := careerCards(f.heroes)
+	if len(b.Classes) != len(cards) || len(b.Lessons) != len(cards) {
+		return fmt.Errorf("incomplete career training")
+	}
+	for id, h := range cards {
+		c := b.Classes[id]
+		if c.Slot < 0 || c.Slot >= len(slots) || c.Slot != b.Classes[h.Trait].Slot || slots[c.Slot] != "" && slots[c.Slot] != h.Trait {
+			return fmt.Errorf("invalid talent slot for %s", h.Title)
+		}
+		slots[c.Slot] = h.Trait
+		if len(b.Lessons[id]) != 2 || len(c.Nodes) != 2 || len(b.Roles[h.Role]) != 4 {
 			return fmt.Errorf("invalid talent tree %s", h.Title)
 		}
-		slots[c.Slot] = true
-		nodes := b.tree(h)
-		for _, n := range append(nodes[:], b.Lessons[h.Trait]...) {
+		nodes := b.tree(h.Role, id)
+		for _, n := range append(nodes[:], b.Lessons[id]...) {
 			if n.Value <= 0 || n.Name == "" || n.Detail == "" {
 				return fmt.Errorf("invalid talent %s", n.Name)
 			}
@@ -89,10 +98,10 @@ func (f *fieldSession) initTalents(dir string) error {
 	}
 	return b.checkTechniques(f.heroes[:])
 }
-func (b talentBook) tree(h fieldHero) [6]talentNode {
+func (b talentBook) tree(role, classID string) [6]talentNode {
 	var nodes [6]talentNode
-	copy(nodes[:4], b.Roles[h.Role])
-	copy(nodes[4:], b.Classes[h.Trait].Nodes)
+	copy(nodes[:4], b.Roles[role])
+	copy(nodes[4:], b.Classes[classID].Nodes)
 	return nodes
 }
 func (b talentBook) points(xp int) int {
@@ -130,7 +139,7 @@ func (f *fieldSession) checkTraining(s *expedition) error {
 			if mask == 0 {
 				continue
 			}
-			allowed := slices.ContainsFunc(h.Paths, func(path string) bool { return b.Classes[path].Slot == slot })
+			allowed := slices.ContainsFunc(h.Classes, func(c classCard) bool { return b.Classes[c.Trait].Slot == slot })
 			if !allowed || !b.validBuild(mask, t.Training) {
 				return fmt.Errorf("invalid talent build for %s", id)
 			}
@@ -153,12 +162,12 @@ func (f *fieldSession) talentFrame(id string) *talentView {
 	if points < len(b.Steps) {
 		v.Next = b.Steps[points]
 	}
-	base := "mastery:" + id + ":talent:" + h.Trait + ":" + strconv.Itoa(int(mask)) + ":"
+	base := "mastery:" + id + ":talent:" + h.ClassID + ":" + strconv.Itoa(int(mask)) + ":"
 	ready := f.unlocked(id) && f.canSwap()
 	if ready && mask != 0 {
 		v.Reset = base + "reset"
 	}
-	for i, n := range b.tree(h) {
+	for i, n := range b.tree(h.Role, h.ClassID) {
 		c := talentChoice{Name: n.Name, Detail: n.Detail, Learned: mask&(1<<i) != 0}
 		switch {
 		case c.Learned:
@@ -228,7 +237,7 @@ func (f *fieldSession) talent(i int, kind string) float64 {
 	if mask == 0 {
 		return total
 	}
-	for j, n := range b.tree(h) {
+	for j, n := range b.tree(h.Role, h.ClassID) {
 		if mask&(1<<j) != 0 && n.Kind == kind {
 			total += n.Value
 		}
@@ -322,7 +331,12 @@ func (f *fieldSession) threatCandidate(e *foeState, i int) bool {
 		return false
 	}
 	at := f.Members[i]
-	return at.dist(f.anchor()) <= 4 || (e.Threat[i] > 0 && at.dist(e.point) <= pursuitRange && f.mesh.clear(e.point, at))
+	if at.dist(f.anchor()) <= 4 {
+		return true
+	}
+	_, posted := f.posts[f.Lineup[i]]
+	intercept := e.Chasing && !posted && i == f.frontliner() && at.dist(e.point) <= f.attackReach(i)
+	return (intercept || e.Threat[i] > 0 && at.dist(e.point) <= pursuitRange) && f.mesh.clear(e.point, at)
 }
 
 func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
@@ -334,7 +348,7 @@ func (f *fieldSession) threatTarget(e *foeState, dt float64) int {
 			continue
 		}
 		score := e.Threat[i]
-		if i == f.roleIndex(tank) {
+		if i == f.frontliner() {
 			score += tankThreat
 			if f.Shield > 0 {
 				score += 1000

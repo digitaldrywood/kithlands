@@ -898,6 +898,14 @@ func play_event(hit: Dictionary) -> void:
 		if target.hostile and hit.amount > 0 and source.attack == 1.:
 			source.spell_release.connect(launch, CONNECT_ONE_SHOT)
 			return
+	# Casters above release from their animated hand. A creature's shot
+	# starts near the front of its rig, clear of its body and facing the mark.
+	if source and source.visible and hit.get("projectile", "") and not hit.get("passive", false):
+		var muzzle: Vector3 = source.position + Vector3.UP * source.anchor_height * .63
+		var gap: Vector3 = (target.position - source.position) * Vector3(1., 0., 1.)
+		muzzle += gap.limit_length(.46)
+		_launch(muzzle, Color("ff8063"), hit, source, target)
+		return
 	# Damage, health bars and logs remain on server time. Time the local
 	# reaction and sound to the pose, including every target of one swing.
 	if (
@@ -921,7 +929,10 @@ func _launch(point: Vector3, color: Color, hit: Dictionary, source, target) -> v
 	if point.distance_squared_to(at) < .04:
 		arrival.call()
 	else:
-		feedback.spell(point, at, color, hit.amount < 0, false, arrival, target)
+		feedback.spell(
+			point, at, color, hit.amount < 0, false, arrival, target,
+			hit.get("projectile", ""), source.hostile, shelf.settings.values.motion > 0
+		)
 
 
 func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) -> void:

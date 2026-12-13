@@ -149,6 +149,12 @@ func (c *campaign) fight() {
 		c.turn("")
 		return
 	}
+	// A stationary shooter will not walk into melee. Use the same explicit
+	// pursuit command as a player after a ground-click route is interrupted.
+	if aim := v.Focus; len(v.Party) == 1 && aim != nil && aim.ShotReach > 0 && !aim.Closing && aim.Distance > aim.Reach && aim.Clear {
+		c.turn("engage:" + v.Target)
+		return
+	}
 	heavy := false
 	for _, e := range v.Enemies {
 		if e.ID == v.Target {

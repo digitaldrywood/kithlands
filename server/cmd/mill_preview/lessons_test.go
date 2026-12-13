@@ -7,14 +7,15 @@ import (
 )
 
 func TestHomelandTraining(t *testing.T) {
-	for _, hero := range fresh(t).heroes {
-		t.Run(hero.ID, func(t *testing.T) {
+	for _, hero := range trainingCareers(fresh(t)) {
+		t.Run(hero.ID+"/"+hero.ClassID, func(t *testing.T) {
 			f := fresh(t)
+			f.changeClass(hero.ID + ":" + hero.ClassID)
 			d := f.story(hero.ID)
 			pulse(f, fieldCommand{Action: "story:" + d.ID})
 			pulse(f, fieldCommand{Action: "use:" + d.stepID(-2)})
 			waitFor(t, f, func() bool { return f.conversation() != nil })
-			f.study("lesson:" + hero.ID + ":" + hero.Trait + ":0")
+			f.study("lesson:" + hero.ID + ":" + hero.ClassID + ":0")
 			if f.lesson(hero.ID).Name != "" {
 				t.Fatal("trained before council")
 			}
@@ -23,7 +24,7 @@ func TestHomelandTraining(t *testing.T) {
 				t.Fatal("missing lessons")
 			}
 			for j, reply := range v.Council.Replies {
-				node := f.rules.Mastery.Trees.Lessons[hero.Trait][j]
+				node := f.rules.Mastery.Trees.Lessons[hero.ClassID][j]
 				before := f.talent(0, node.Kind)
 				pulse(f, fieldCommand{Action: reply.ID})
 				if f.lesson(hero.ID).Name != node.Name || f.talent(0, node.Kind) != before+node.Value {
@@ -34,7 +35,7 @@ func TestHomelandTraining(t *testing.T) {
 					t.Fatal("stacked")
 				}
 			}
-			first := f.rules.Mastery.Trees.Lessons[hero.Trait][0]
+			first := f.rules.Mastery.Trees.Lessons[hero.ClassID][0]
 			if f.talent(0, first.Kind) != 0 {
 				t.Fatal("previous technique remained")
 			}

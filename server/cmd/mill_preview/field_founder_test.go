@@ -44,9 +44,11 @@ func TestFounderHTTP(t *testing.T) {
 	}
 	for _, h := range v.Roster {
 		for _, c := range h.Classes {
-			if c.Difficulty == "" || c.Playstyle == "" || c.ClassGuide != guides[c.ID] {
+			guide, known := guides[c.ID]
+			if c.Difficulty == "" || c.Playstyle == "" || known && c.ClassGuide != guide {
 				t.Fatalf("wrong guidance for %s / %s: %+v", h.ID, c.ID, c.ClassGuide)
 			}
+			guides[c.ID] = c.ClassGuide
 		}
 		if h.Active || h.Available || len(h.Classes) == 0 {
 			t.Fatal(h.ID)

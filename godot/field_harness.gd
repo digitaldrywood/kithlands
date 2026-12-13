@@ -164,13 +164,13 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 	_line_cuffs(armor in ["Cloth", "Leather"])
 	_left.position = GRIP
 	_left.rotation = Vector3(.4, .0, -.2)
-	if role == "Tank":
+	if role == "Tank" or items.get("off_hand", {}).get("form", "") == "Stonecut":
 		_left.position += SMITH.SHIELD_OFFSET
 		_left.rotation = SMITH.SHIELD_TILT
 	_healer = role == "Healer"
 	var book: bool = (
 		_healer
-		and items.get("off_hand", {}).get("form", "") not in ["Briarhook", "Tideflask"]
+		and items.get("off_hand", {}).get("form", "") not in ["Briarhook", "Tideflask", "Stonecut"]
 	)
 	_left.set_meta("cast_book", book)
 	if book:

@@ -1,0 +1,156 @@
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+// Exercise movement with a stationary threat. The foe clock is deliberately
+// frozen so its own pursuit cannot hide a failure to close or to keep range.
+func positionParty(f *fieldSession, target point) *foeState {
+	f.mesh = makeMesh([]fieldRect{{W: 48, D: 48}}, nil)
+	f.warp(point{})
+	f.Facing = point{X: 1}
+	f.Foes = f.Foes[:1]
+	e := &f.Foes[0]
+	e.point, e.Chasing = target, true
+	f.Target = e.ID
+	return e
+}
+
+func settleParty(t *testing.T, f *fieldSession) {
+	t.Helper()
+	for range 55 {
+		before := f.Members
+		f.approachTarget()
+		f.move(.05)
+		for i := range f.Progress.Size {
+			if before[i].dist(f.Members[i]) > f.moveSpeed(i)*.05+1e-6 || !f.mesh.clear(before[i], f.Members[i]) {
+				t.Fatalf("illegal step for member %d: %v to %v", i, before[i], f.Members[i])
+			}
+		}
+	}
+	before := f.Members
+	f.move(.05)
+	if before != f.Members {
+		t.Fatal("formation did not settle", before, f.Members)
+	}
+}
+
+func TestCombatPositionRoles(t *testing.T) {
+	for _, shape := range []string{"wedge", "column", "spread"} {
+		t.Run(shape, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.Formation = shape
+			e := positionParty(f, point{X: 1.5})
+			f.Facing = point{Z: 1}
+			settleParty(t, f)
+			gap := 1.35
+			if shape == "column" {
+				gap = .8
+			}
+			if f.anchor() != (point{}) || f.Members[striker].dist(f.Members[healer]) < gap {
+				t.Fatal("leader moved or ranged allies stacked", f.Members)
+			}
+			for _, i := range []int{striker, healer} {
+				d := e.dist(f.Members[i])
+				if d < 4.5 || d >= f.attackReach(i) || !f.mesh.clear(e.point, f.Members[i]) || f.Members[i].X >= 0 {
+					t.Fatal("expected clear back line", i, d, f.Members)
+				}
+			}
+			f.handoff(striker)
+			here := f.anchor()
+			settleParty(t, f)
+			if f.Members[striker].dist(f.Members[healer]) < gap || here != f.anchor() || e.dist(f.Members[tank]) >= f.attackReach(tank) || !f.aidVisible(healer, tank) {
+				t.Fatal("lost the front line on handoff", f.Members)
+			}
+		})
+	}
+}
+
+func TestCombatPositionEngage(t *testing.T) {
+	for _, lead := range []int{striker, healer, tank} {
+		f := marchingTrio(t)
+		f.Leader = lead
+		e := positionParty(f, point{X: 12})
+		e.Chasing = false
+		f.engage(e.ID)
+		if len(f.path) != 1 || math.Abs(e.dist(f.path[0])-(f.attackReach(lead)-.2)) > .001 {
+			t.Fatal("approach route ends outside the correct range", lead, f.path)
+		}
+		settleParty(t, f)
+		if !e.Chasing || f.engaging != "" || len(f.path) > 0 || math.Abs(e.dist(f.anchor())-(f.attackReach(lead)-.2)) > .001 {
+			t.Fatal("did not stop in attack range", lead, f.Members)
+		}
+		if e.dist(f.Members[tank]) >= f.attackReach(tank) || e.dist(f.Members[healer]) < 4.5 {
+			t.Fatal("incorrect engagement distances", lead, f.Members)
+		}
+	}
+}
+
+func TestCombatPositionTankless(t *testing.T) {
+	f := mixedParty(t)
+	f.Leader = striker
+	e := positionParty(f, point{X: 7.6})
+	settleParty(t, f)
+	if e.dist(f.Members[healer]) < 4.5 || e.dist(f.Members[tank]) >= f.attackReach(tank) {
+		t.Fatal("Oathkeeper should support a living tank", f.Members)
+	}
+	f.Progress.HP[tank] = 0
+	settleParty(t, f)
+	if e.dist(f.Members[healer]) >= f.attackReach(healer) || f.attackReach(healer) > 3 {
+		t.Fatal("Oathkeeper did not take point", f.Members)
+	}
+	f.Progress.HP[tank] = 1
+	settleParty(t, f)
+	if e.dist(f.Members[healer]) < 4.5 {
+		t.Fatal("Oathkeeper did not return to support", f.Members)
+	}
+}
+
+func TestCombatPositionMeleeAndOrders(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("vara")
+	f.swap("vara")
+	f.Leader = healer
+	e := positionParty(f, point{X: 6.7})
+	f.command(fieldOrder{Hero: f.Lineup[striker], Mode: "hold"})
+	settleParty(t, f)
+	if f.Members[striker] != (point{}) || e.dist(f.Members[tank]) >= f.attackReach(tank) {
+		t.Fatal("did not respect a held post", f.Members)
+	}
+	f.command(fieldOrder{Mode: "rally"})
+	settleParty(t, f)
+	if !f.meleeDPS(striker) || e.dist(f.Members[striker]) >= f.attackReach(striker) || f.Members[tank].dist(f.Members[striker]) < .8 {
+		t.Fatal("melee striker did not flank", f.Members)
+	}
+	before := f.Members[tank]
+	f.direction = point{X: -1}
+	for range 12 {
+		f.move(.05)
+	}
+	if f.anchor().X >= 0 || f.Members[tank].X >= before.X {
+		t.Fatal("manual retreat did not recall the front line", f.Members)
+	}
+}
+
+func TestCombatPositionLineOfSight(t *testing.T) {
+	f := marchingTrio(t)
+	f.Leader = striker
+	e := positionParty(f, point{X: 6.5})
+	e.Chasing = false
+	f.mesh = makeMesh([]fieldRect{{W: 32, D: 32}}, []fieldRect{{point: point{X: 2}, W: .8, D: 2}})
+	f.engage(e.ID)
+	if f.engaging == "" || e.Chasing || len(f.path) == 0 {
+		t.Fatal("attempted to fire through a wall")
+	}
+	settleParty(t, f)
+	if !e.Chasing || !f.mesh.clear(f.anchor(), e.point) || e.dist(f.anchor()) < 4 || e.dist(f.anchor()) >= f.attackReach(striker) {
+		t.Fatal("did not stop on a clear firing line", f.Members)
+	}
+	for i := range f.Progress.Size {
+		if !f.mesh.clear(f.Members[i], e.point) || f.Members[i].dist(e.point) >= f.attackReach(i) {
+			t.Fatal("companion has no clear attack", i, f.Members)
+		}
+	}
+}

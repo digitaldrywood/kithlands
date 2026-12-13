@@ -66,6 +66,12 @@ float weave(vec2 uv, float motif) {
 		vec2 q = vec2(x,abs(p.y));
 		float ray = min(q.x,abs(dot(q,vec2(0.50,-0.866))));
 		d = max(min(ray,abs(r-0.27)), r-0.47);
+	} else if (motif == 9.0) {
+		// Dawnsteel sun rising over the embroidered horizon.
+		float ray = min(min(x,abs(p.y)),abs(x-abs(p.y))*0.707);
+		float sun = min(r-0.19,max(ray,max(0.29-r,r-0.51)));
+		float horizon = max(abs(p.y-0.14),x-0.5);
+		d = min(max(sun,p.y-0.055),horizon);
 	}
 	float aa = min(0.08, max(0.006, fwidth(r)*0.6));
 	return 1.0 - smoothstep(0.024-aa,0.024+aa,d);
@@ -436,6 +442,24 @@ func _insignia(title: String) -> bool:
 	var p := Vector3.ZERO
 	_begin()
 	match title:
+		"Oathkeeper":
+			_arc(.135, .018, brass)
+			for i in 8:
+				var d := up.rotated(face, TAU * i / 8)
+				_gem(d * .15, d * .095, .032, brass)
+			_gem(p, face * .12, .1, light)
+		"Skald":
+			_arc(.177, .025, brass, PI, TAU)
+			for i in [-1., 0., 1.]:
+				var base: Vector3 = right * i * .105
+				_band(base - up * .145, base + up * .148, .012, .012, light)
+				_gem(base + up * .148, up * .06, .04, Color("e6a45a"))
+		"Ironbound":
+			for i in [-1., 1.]:
+				var post: Vector3 = right * i * .141
+				_band(post - up * .16, post + up * .18, .044, .059, brass)
+			_band(-right * .19, right * .19, .042, .042, light)
+			_gem(p, face * .11, .105, Color("61b4c2"))
 		"Mill Warden":
 			# Brass waterwheel with blue enamel vanes.
 			_arc(0.20, 0.025, brass)

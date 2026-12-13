@@ -18,14 +18,6 @@ func (f *fieldSession) checkArmor() error {
 			return fmt.Errorf("invalid armor type %q", material)
 		}
 	}
-	for _, h := range f.heroes {
-		if form := f.economy.Regalia[h.StarterProp]; form.Main == "" || form.Off == "" {
-			return fmt.Errorf("missing regalia for %s", h.Title)
-		}
-		if !slices.Contains(types, h.StarterArmor) || slices.Index(types, h.StarterArmor) > slices.Index(types, h.ArmorType) {
-			return fmt.Errorf("unknown armor proficiency for %s", h.ID)
-		}
-	}
 	slots := map[string]gearSlot{}
 	for _, s := range f.economy.GearSlots {
 		if s.ID == "" || s.Name == "" || slots[s.ID].ID != "" {
@@ -33,10 +25,27 @@ func (f *fieldSession) checkArmor() error {
 		}
 		slots[s.ID] = s
 	}
-	for slot := range slots {
-		for _, h := range f.heroes {
-			if f.classPiece(h, slot).ID == "" {
-				return fmt.Errorf("missing %s gear for %s", slot, h.Title)
+	// Validate every offered build, including careers with no default founder.
+	for _, origin := range f.heroes {
+		for _, path := range origin.Paths {
+			h := f.specialize(origin, path)
+			if _, ok := f.economy.Regalia[h.StarterProp]; !ok {
+				return fmt.Errorf("unknown starter prop %q for %s", h.StarterProp, h.Title)
+			}
+			if form := f.regalia(h); form.Main == "" || form.Off == "" {
+				return fmt.Errorf("missing regalia for %s", h.Title)
+			}
+			if !slices.Contains(types, h.StarterArmor) || slices.Index(types, h.StarterArmor) > slices.Index(types, h.ArmorType) {
+				return fmt.Errorf("unknown armor proficiency for %s", h.Title)
+			}
+			for slot := range slots {
+				g := f.classPiece(h, slot)
+				if g.ID == "" || f.proficiency(h, g) != "" {
+					return fmt.Errorf("missing wearable %s gear for %s", slot, h.Title)
+				}
+				if slot == "body" && g.ArmorType != h.StarterArmor {
+					return fmt.Errorf("missing %s chest for %s", h.StarterArmor, h.Title)
+				}
 			}
 		}
 	}
@@ -222,12 +231,20 @@ func (f *fieldSession) fitted(item fieldItem) fieldItem {
 	return f.fittedFor(item, f.hero(id))
 }
 
+// Careers sharing a prop can give it their own names without changing its model.
+func (f *fieldSession) regalia(h fieldHero) struct{ Main, Off string } {
+	if form, ok := f.economy.Regalia["class:"+h.ClassID]; ok {
+		return form
+	}
+	return f.economy.Regalia[h.StarterProp]
+}
+
 func (f *fieldSession) fittedFor(item fieldItem, h fieldHero) fieldItem {
 	if item.Slot != "main_hand" && item.Slot != "off_hand" {
 		return item
 	}
 	item.Form = h.StarterProp
-	form := f.economy.Regalia[item.Form]
+	form := f.regalia(h)
 	item.Name = form.Main
 	if item.Slot == "off_hand" {
 		item.Name = form.Off

@@ -47,6 +47,7 @@ func (f *fieldSession) move(dt float64) {
 		f.visitWayside(next)
 	}
 	side := f.wingAxis()
+	focus := f.formationTarget()
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
 		step := dt * f.moveSpeed(i)
@@ -61,25 +62,8 @@ func (f *fieldSession) move(dt float64) {
 			continue
 		}
 		_, plan := f.plan(i)
-		if plan.Evade {
-			wing := side.mul(float64(2*j - 3))
-			f.Members[i] = f.mobileStep(i, j, wing, step)
-			continue
-		}
-		if f.roleOrder(f.Company[i].Role) == tank || f.meleeDPS(i) {
-			reach := 2.85
-			if f.meleeDPS(i) {
-				reach = 5.0
-			}
-			if target := f.foe(f.Target); target != nil && target.Chasing && target.dist(next) < reach && f.mesh.clear(next, target.point) {
-				goal := target.toward(next, 1.1)
-				f.Members[i] = f.mesh.approach(f.Members[i], goal, step)
-				continue
-			}
-		}
 		wing := side.mul(float64(2*j - 3))
-		goal := f.formationGoal(j, wing)
-		f.Members[i] = f.followStep(f.Members[i], goal, wing, step)
+		f.Members[i] = f.mobileStep(i, j, wing, step, focus, plan.Evade)
 	}
 }
 
@@ -350,16 +334,14 @@ func (f *fieldSession) approachTarget() {
 		f.path = nil
 		return
 	}
-	reach := 2.1
-	switch f.roleOrder(f.Company[f.Leader].Role) {
-	case striker:
-		if !f.meleeDPS(f.Leader) {
-			reach = 7.5
+	// Stop just inside basic attack range. Cut the visible route short as
+	// soon as a bend opens a firing line, even if the enemy is moving.
+	reach := f.attackReach(f.Leader) - .2
+	if f.mesh.clear(e.point, f.anchor()) {
+		if e.dist(f.anchor()) > reach+1e-6 {
+			f.path = append(f.path[:0], e.toward(f.anchor(), reach))
+			return
 		}
-	case healer:
-		reach = 6.5
-	}
-	if e.dist(f.anchor()) <= reach && f.mesh.clear(e.point, f.anchor()) {
 		if !e.Chasing {
 			e.Chasing = true
 			e.Timer = 1.25

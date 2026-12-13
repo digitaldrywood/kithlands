@@ -21,7 +21,8 @@
     "paths": [
       "cleave",
       "chain",
-      "spring"
+      "spring",
+      "oath"
     ],
     "armor_type": "Mail"
   },
@@ -47,7 +48,8 @@
     "paths": [
       "flame",
       "ward",
-      "leech"
+      "leech",
+      "oath"
     ],
     "armor_type": "Cloth"
   },
@@ -73,7 +75,8 @@
     "paths": [
       "spring",
       "chain",
-      "bloom"
+      "bloom",
+      "cleave"
     ],
     "armor_type": "Cloth"
   },
@@ -99,7 +102,9 @@
     "paths": [
       "ward",
       "cleave",
-      "flame"
+      "flame",
+      "oath",
+      "song"
     ],
     "armor_type": "Plate"
   },
@@ -126,7 +131,8 @@
     "paths": [
       "chain",
       "frost",
-      "bloom"
+      "bloom",
+      "anchor"
     ],
     "armor_type": "Mail"
   },
@@ -152,7 +158,9 @@
     "paths": [
       "barrier",
       "spring",
-      "frost"
+      "frost",
+      "anchor",
+      "song"
     ],
     "armor_type": "Leather"
   },
@@ -178,7 +186,8 @@
     "paths": [
       "frost",
       "leech",
-      "barrier"
+      "barrier",
+      "song"
     ],
     "armor_type": "Leather"
   },
@@ -204,7 +213,8 @@
     "paths": [
       "bloom",
       "cleave",
-      "ward"
+      "ward",
+      "song"
     ],
     "armor_type": "Leather"
   },
@@ -230,7 +240,8 @@
     "paths": [
       "leech",
       "ward",
-      "flame"
+      "flame",
+      "oath"
     ],
     "armor_type": "Plate"
   }

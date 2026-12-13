@@ -8,10 +8,10 @@ func (f *fieldSession) lesson(id string) talentNode {
 	h := f.hero(id)
 	c := f.rules.Mastery.Trees.Classes[h.Trait]
 	n := int(f.Masteries[id].Lessons[c.Slot])
-	if n == 0 || n > len(f.rules.Mastery.Trees.Lessons[h.Trait]) {
+	if n == 0 || n > len(f.rules.Mastery.Trees.Lessons[h.ClassID]) {
 		return talentNode{}
 	}
-	return f.rules.Mastery.Trees.Lessons[h.Trait][n-1]
+	return f.rules.Mastery.Trees.Lessons[h.ClassID][n-1]
 }
 
 func (f *fieldSession) instructor(card *councilCard) bool {
@@ -35,8 +35,8 @@ func (f *fieldSession) lessonCard(card *councilCard) {
 	if current.Name != "" {
 		card.Response = "Practising " + current.Name + " · " + current.Detail
 	}
-	for i, node := range f.rules.Mastery.Trees.Lessons[h.Trait] {
-		card.Replies = append(card.Replies, answer{ID: "lesson:" + id + ":" + h.Trait + ":" + strconv.Itoa(i), Label: node.Name + "   ·   " + node.Detail})
+	for i, node := range f.rules.Mastery.Trees.Lessons[h.ClassID] {
+		card.Replies = append(card.Replies, answer{ID: "lesson:" + id + ":" + h.ClassID + ":" + strconv.Itoa(i), Label: node.Name + "   ·   " + node.Detail})
 	}
 }
 

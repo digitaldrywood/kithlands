@@ -54,7 +54,7 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				f.step(fieldCommand{Init: true}, time.Unix(1, 0))
 				pulse(f, fieldCommand{Action: "class:" + h.ID + ":" + path})
 				pulse(f, fieldCommand{Action: "swap:" + h.ID})
-				if f.unlocked(h.ID) || f.Lineup[0] != founder || f.hero(h.ID).Trait != path {
+				if f.unlocked(h.ID) || f.Lineup[0] != founder || f.hero(h.ID).ClassID != path {
 					t.Fatal("early recruitment or missing class")
 				}
 				v := pulse(f, fieldCommand{Action: "story:" + h.ID})
@@ -81,7 +81,7 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				}
 				view := r.step(fieldCommand{Init: true}, time.Unix(1, 0))
 				i := slices.Index(r.Lineup[:r.Progress.Size], h.ID)
-				if i < 0 || !r.unlocked(h.ID) || !r.unlocked(founder) || !r.completedOrigin(h.ID) || r.hero(h.ID).Trait != path || r.Lineup != f.Lineup || view.Party[i].Level < 2 || view.Party[i].ClassName != f.hero(h.ID).Title || !view.CanSwap {
+				if i < 0 || !r.unlocked(h.ID) || !r.unlocked(founder) || !r.completedOrigin(h.ID) || r.hero(h.ID).ClassID != path || r.Lineup != f.Lineup || view.Party[i].Level < 2 || view.Party[i].ClassName != f.hero(h.ID).Title || !view.CanSwap {
 					t.Fatal("recruit failed to rejoin after reload", r.Lineup, view.Message)
 				}
 				t.Logf("RECRUIT %s %s role=%s founder=%s auto=%t encounters=%d downs=%d low=%d level=%d", h.ID, path, r.hero(h.ID).Role, founder, active, p.encounters, p.downs, p.low, view.Party[i].Level)

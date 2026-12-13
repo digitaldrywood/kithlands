@@ -89,6 +89,11 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = f.initAlmanac(dir); err != nil {
 		return nil, err
 	}
+	for kind, spec := range f.rules.Foes {
+		if spec.Projectile == "" && spec.Reach != 0 || spec.Projectile != "" && (spec.Reach <= foeMeleeReach || spec.Reach >= pursuitRange) {
+			return nil, fmt.Errorf("invalid basic attack range for %q", kind)
+		}
+	}
 	f.mesh = makeMesh(f.world.Areas, f.world.Blocks)
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
@@ -573,7 +578,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
 	incoming := f.incomingMend()
-	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).Trait == f.rules.Tracking.Hunter
+	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).ClassID == f.rules.Tracking.Hunter
 	for i := range s.Size {
 		member := f.member(s, i)
 		m := unit{member.Name, f.Company[i].Role, s.HP[i], member.MaxHP}

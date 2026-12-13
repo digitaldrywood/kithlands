@@ -36,7 +36,11 @@ func build(
 	metallic = .22 if plated or material == "Mail" else 0.0
 	enhanced = int(item.get("upgrade", 0))
 	family = item.get("set_name", "")
-	var swatch := palette(item, accent)
+	# Shared healer regalia takes its form from the wearer. A borrowed codex
+	# becomes the Oathkeeper's sun shield without changing its saved set.
+	if section == "off_hand" and item.role == "Healer" and item.get("form") == "Stonecut":
+		family = "Dawnsteel"
+	var swatch := palette({"set_name": family}, accent)
 	rank = mini(
 		4,
 		(
@@ -50,7 +54,11 @@ func build(
 	dye = swatch[0]
 	trim = Color("776451").lerp(swatch[1], minf(1., rarity * .27 + tier * .15))
 	stone = swatch[2].lerp(tint, .13)
-	shell = shell.lerp(dye, (.21 if metallic else .37) + rank * .043)
+	if family == "Dawnsteel":
+		shell = Color("c7d1d4")
+		trim = trim.lerp(swatch[1], .53)
+	else:
+		shell = shell.lerp(dye, (.21 if metallic else .37) + rank * .043)
 	socketed = not str(item.get("gem", "")).is_empty()
 	enchanted = not str(item.get("enchant", "")).is_empty()
 	match section:
@@ -138,6 +146,8 @@ func _cloak_point(t: float, h: float) -> Vector3:
 			cut += .044 * cos(PI * t * 4)
 		"Crag":
 			cut = -.098 * smoothstep(.61, .77, side)
+		"Dawnsteel":
+			cut = .115 * (1. - side * side) + .036 * cos(PI * t * 3.)
 		"Pinewatch":
 			cut = .18 * (1. - absf(t))
 		"Tideglass":
@@ -527,7 +537,12 @@ func _shield() -> void:
 			_wand(a * .895 + Z * .012, b * .895 + Z * .012, .006, LINEN)
 		if tier == 2:
 			_gem(a * .94 + Z * .016, X * .023, UP * .033, Z * .011, trim)
-		_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
+		if family == "Dawnsteel":
+			var ray := (a + b) * .34
+			var edge := Vector3(-ray.y, ray.x, 0.).normalized() * .023
+			_gem(ray * .53 + Z * .067, edge, ray * .53 - Z * .031, Z * .008, trim)
+		else:
+			_wand(a * .68 + Z * .038, Z * .09, .009, trim, .24, .021)
 	_emblem(Z * .113, .074)
 	_shield_back()
 

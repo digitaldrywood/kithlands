@@ -1,47 +1,74 @@
 package main
 
-// Mobile ranged companions keep their normal wing when they can fight from it.
-// Otherwise seek a clear firing lane near the leader. Never chase a patrol
-// around a corner, through a hazard or outside the formation's leash.
-func (f *fieldSession) firingLane(i int, slot, wing point) point {
-	lead, at := f.anchor(), f.Members[i]
-	e := f.priorityTarget(i, f.foe(f.Target))
-	if e == nil || !e.Chasing || e.Returning || e.HP <= 0 || !f.mesh.clear(lead, e.point) {
-		return slot
+// Measure combat slots from the enemy, independent of the leader's last
+// movement direction. Near a wall shorten the lane before giving up sight.
+func (f *fieldSession) combatPosition(i int, e *foeState, wing point) point {
+	lead := f.anchor()
+	back := f.Facing.mul(-1)
+	if d := e.dist(lead); d > .1 {
+		back = lead.sub(e.point).mul(1 / d)
+	} else if back == (point{}) {
+		back = point{X: -1}
 	}
-	reach := f.attackReach(i) - .15
-	if slot.dist(e.point) < reach && f.mesh.clear(slot, e.point) {
-		return slot
-	}
-	distance := lead.dist(e.point)
-	if distance < .1 || distance > reach+3.25 || at.dist(lead) > 4 {
-		return slot
-	}
-	forward := e.sub(lead).mul(1 / distance)
-	side := point{-forward.Z, forward.X}
-	if along(side, wing) < 0 {
+	side := point{-back.Z, back.X}
+	if dot := along(side, wing); dot < -.001 || dot <= .001 && along(back, wing) < 0 {
 		side = side.mul(-1)
 	}
-	best, cost := slot, 1e9
-	for _, lateral := range []float64{1.1, 2.1, .55, -1.1, -2.1} {
-		for _, depth := range []float64{-1, 0, 1, 2, 3} {
-			p := lead.add(forward.mul(depth)).add(side.mul(lateral))
-			if p.dist(lead) > 3.25 || p.dist(lead) < .9 || p.dist(e.point) >= reach || p.dist(e.point) < 2.4 {
+	reach := f.attackReach(i)
+	if reach <= 3 {
+		// A second melee fighter attacks from the flank, leaving the
+		// shortest position to the tank or the designated substitute.
+		depth, offset := reach*.55, .55
+		if i != f.frontliner() {
+			depth, offset = reach*.7, 1.05
+		}
+		goal := e.add(back.mul(depth))
+		for _, lateral := range []float64{offset, -offset, 0} {
+			p := goal.add(side.mul(lateral))
+			if f.mesh.clear(e.point, p) && f.mesh.clear(lead, p) && p.dist(lead) > .7 {
+				return p
+			}
+		}
+		return e.toward(lead, depth)
+	}
+
+	width, gap := 1.35, 1.35
+	switch f.Formation {
+	case "column":
+		// Keep the file when it already provides a clear back line.
+		width, gap = 0, .8
+	case "spread":
+		width = 2.55
+	}
+	depth := reach * .73
+	healing := f.roleOrder(f.Company[i].Role) == healer
+	if healing {
+		depth = reach * .87
+	}
+	front := f.frontliner()
+	for _, d := range []float64{depth, depth - .8, depth - 1.8, 3.5, 2.65} {
+		center := e.add(back.mul(d))
+		for _, lateral := range []float64{width, width + .9, .8, -width, -.8, 0} {
+			p := center.add(side.mul(lateral))
+			if p.dist(lead) < gap || p.dist(lead) > 6.8 || p.dist(e.point) >= reach-.1 {
 				continue
 			}
-			score := p.dist(slot) + .45*p.dist(at)
-			if lateral < 0 {
-				score += 1
-			}
-			if score >= cost || !f.mesh.clear(lead, p) || !f.mesh.clear(at, p) || !f.mesh.clear(p, e.point) || f.blastAt(p) != nil {
+			if !f.mesh.clear(lead, p) || !f.mesh.clear(p, e.point) {
 				continue
 			}
-			// In a trio the slot indices sum to 0 + 1 + 2. Leave the other wing clear.
-			if f.Progress.Size == 3 && p.dist(f.Members[3-i-f.Leader]) < .8 {
+			if healing && front >= 0 && !f.mesh.clear(p, f.Members[front]) {
 				continue
 			}
-			best, cost = p, score
+			if f.Progress.Size == 3 {
+				other := 3 - i - f.Leader
+				if f.Progress.HP[other] > 0 && p.dist(f.Members[other]) < gap {
+					continue
+				}
+			}
+			return p
 		}
 	}
-	return best
+	// The leader has a clear shot. Their lane remains usable in a narrow
+	// passage even when neither flank is walkable.
+	return e.toward(lead, depth)
 }

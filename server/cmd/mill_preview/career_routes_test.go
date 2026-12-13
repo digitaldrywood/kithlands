@@ -26,7 +26,7 @@ func TestCareerOrigins(t *testing.T) {
 					t.Fatal("missing creation")
 				}
 				v := pulse(f, fieldCommand{Action: "create:" + h.ID + ":" + path})
-				if v.Level != 1 || v.Story.ID != h.ID || len(v.Party) != 1 || f.hero(h.ID).Trait != path {
+				if v.Level != 1 || v.Story.ID != h.ID || len(v.Party) != 1 || f.hero(h.ID).ClassID != path {
 					t.Fatal("invalid career", v.Message)
 				}
 				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
@@ -42,7 +42,7 @@ func TestCareerOrigins(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if restored.creating || restored.Founder != h.ID || restored.hero(h.ID).Trait != path || !restored.completedOrigin(h.ID) || restored.Lineup != f.Lineup || !restored.canSwap() {
+				if restored.creating || restored.Founder != h.ID || restored.hero(h.ID).ClassID != path || !restored.completedOrigin(h.ID) || restored.Lineup != f.Lineup || !restored.canSwap() {
 					t.Fatal("founder lost at camp")
 				}
 				t.Logf("CAREER %s %s %s ticks=%d combat=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, f.hero(h.ID).Role, p.ticks, p.combat, p.encounters, p.downs, p.low, p.v.Level)
@@ -85,7 +85,7 @@ func replayCareerContracts(t *testing.T, src, style string) {
 				p.turn("class:" + h.ID + ":" + path)
 				p.turn("swap:" + h.ID)
 				role := f.roleOrder(f.hero(h.ID).Role)
-				if f.Progress.Size != 3 || f.Lineup[role] != h.ID || f.hero(h.ID).Trait != path || f.Marks["contract:"+h.ID] < 3 {
+				if f.Progress.Size != 3 || f.Lineup[role] != h.ID || f.hero(h.ID).ClassID != path || f.Marks["contract:"+h.ID] < 3 {
 					t.Fatal("ineligible save", f.Lineup, f.Progress.Message)
 				}
 				if style == "prepared" || style == "tempest" {

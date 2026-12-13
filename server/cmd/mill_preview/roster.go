@@ -112,7 +112,7 @@ func (f *fieldSession) initRoster(dir string) error {
 		}
 		unique[h.ID] = true
 	}
-	if err := f.initClasses(); err != nil {
+	if err := f.initClasses(dir); err != nil {
 		return err
 	}
 	return f.initTalents(dir)
@@ -274,6 +274,7 @@ func (f *fieldSession) swap(id string) {
 }
 func (f *fieldSession) resetActions() {
 	f.clearRhythms()
+	f.clearIntercede()
 	f.posts = nil
 	f.Support = [3]supportCast{}
 	f.Casting = fieldCast{}
@@ -407,7 +408,7 @@ func (f *fieldSession) rosterFrame(v *fieldFrame) {
 		h := f.hero(f.Lineup[i])
 		v.Party[i].ClassName = h.Title
 		v.Party[i].StarterProp = h.StarterProp
-		v.Party[i].StarterWeapon = f.economy.Regalia[h.StarterProp].Main
+		v.Party[i].StarterWeapon = f.regalia(h).Main
 		if power, armor := f.Progress.weaveBonus(i); armor > 0 {
 			v.Party[i].Reinforcement = fmt.Sprintf("%s +%d  ·  +%d power, +%d armor", f.Craft, f.Progress.Weave, power, armor)
 		}
@@ -447,6 +448,9 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 			s.Icon = mod.Icon
 			s.Description = mod.Description
 		}
+		if hero.ClassID != hero.Trait {
+			s.Description = hero.Description
+		}
 		s.UpgradeName, s.UpgradeDescription = s.Name, s.Description
 		s.UpgradeLevel, s.UpgradeParty = f.rules.SignatureLevel, enemyID
 		s.Upgraded = f.signatures() && i >= 0
@@ -454,16 +458,16 @@ func (f *fieldSession) ability(s fieldSkill) fieldSkill {
 			s.Basic = true
 			s.Name, s.Description, s.Icon = basic.Name, basic.Description, basic.Icon
 			if i >= 0 && f.activeLevel() >= f.rules.ApprenticeLevel {
-				rank := f.rules.Apprentice[hero.Trait]
+				rank := f.rules.Apprentice[hero.ClassID]
 				s.Name, s.Description = rank.Name, rank.Description
 			} else if i >= 0 {
-				rank := f.rules.Apprentice[hero.Trait]
+				rank := f.rules.Apprentice[hero.ClassID]
 				s.NextRank = fmt.Sprintf("Lv %d · %s — %s", f.rules.ApprenticeLevel, rank.Name, rank.Description)
 			}
 			s.Cost, s.Cooldown, s.Duration = basic.Cost, basic.Cooldown, basic.Duration
 		} else {
-			switch hero.Trait {
-			case "cleave", "chain", "spring", "barrier", "bloom", "ward":
+			switch hero.ClassID {
+			case "anchor", "song", "oath", "cleave", "chain", "spring", "barrier", "bloom", "ward":
 				s.AOE = true
 			}
 		}
@@ -493,6 +497,9 @@ func (f *fieldSession) mendAmounts(i, level int, group bool) (amounts [enemyID]i
 	switch trait {
 	case "barrier":
 		amount = 9 + level
+		if base := f.classEffect(i).HealBase; base > 0 {
+			amount = base + level
+		}
 	case "bloom":
 		amount = 11 + level
 	}
@@ -523,7 +530,11 @@ func (f *fieldSession) castMend(level int, automatic bool) {
 	if group {
 		switch trait {
 		case "barrier":
-			f.Shield = max(f.Shield, f.veilDuration(i))
+			if f.hero(f.Lineup[i]).ClassID == "oath" {
+				f.intercede(i)
+			} else {
+				f.Shield = max(f.Shield, f.veilDuration(i))
+			}
 		case "bloom":
 			if f.bloomAllowed(i, automatic) {
 				for j := range f.Foes {
@@ -540,8 +551,12 @@ func (f *fieldSession) castMend(level int, automatic bool) {
 			continue
 		}
 		if !group && level >= f.rules.ApprenticeLevel {
-			a := f.rules.Apprentice[trait]
-			switch trait {
+			career := f.hero(f.Lineup[i]).ClassID
+			a := f.rules.Apprentice[career]
+			switch career {
+			case "oath":
+				f.clearIntercede()
+				f.Cooldowns["intercede:"+f.Lineup[target]] = a.Seconds
 			case "barrier":
 				f.Mana[target] = min(100, f.Mana[target]+float64(a.Amount))
 			case "bloom":
@@ -558,7 +573,7 @@ func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {
 		amount := 14 + 2*level
 		if level >= f.rules.ApprenticeLevel {
 			a := f.rules.Apprentice[trait]
-			if trait == "flame" && target.HP*2 < target.MaxHP || trait == "chain" && target.dist(f.Members[i]) >= a.Range {
+			if trait == "flame" && target.HP*2 < target.MaxHP || f.hero(f.Lineup[i]).ClassID == "chain" && target.dist(f.Members[i]) >= a.Range {
 				amount += a.Amount
 			}
 		}
@@ -607,11 +622,18 @@ func (f *fieldSession) castSpark(target *foeState, level int, automatic bool) {
 	// during the cast. Check the actual second target at impact.
 	var profile tacticProfile
 	var custom bool
-	if automatic && signature && trait == "chain" {
+	if automatic && signature && f.hero(f.Lineup[i]).ClassID == "chain" {
 		profile, custom = f.activeProfile(i)
 	}
 	f.hit(target, i, f.sparkPower(i, target, level), "spark")
-	if signature && trait == "chain" {
+	if f.hero(f.Lineup[i]).ClassID == "song" {
+		if signature {
+			f.Haste = max(f.Haste, f.classEffect(i).Seconds)
+		} else if level >= f.rules.ApprenticeLevel {
+			f.Attack[i] = max(0, f.Attack[i]-f.rules.Apprentice["song"].Seconds)
+		}
+	}
+	if signature && f.hero(f.Lineup[i]).ClassID == "chain" {
 		if other := f.chainTarget(target); other != nil {
 			power := 15 + level*2
 			if custom && (!profile.Damage || !f.threatSafe(i, profile, other, power, "spark")) {
@@ -627,7 +649,7 @@ func (f *fieldSession) castSlash(target *foeState) {
 	}
 	if !f.signatures() {
 		amount := 8 + f.power()
-		trait := f.hero(f.Lineup[tank]).Trait
+		trait := f.hero(f.Lineup[tank]).ClassID
 		a := f.rules.Apprentice[trait]
 		trained := f.activeLevel() >= f.rules.ApprenticeLevel
 		if trained && trait == "cleave" && f.guarded(tank) {
@@ -639,6 +661,8 @@ func (f *fieldSession) castSlash(target *foeState) {
 			switch trait {
 			case "leech":
 				f.restoreHealth(tank, tank, min(before-target.HP, a.Amount), true)
+			case "anchor":
+				target.Bind = max(target.Bind, a.Seconds)
 			case "ward":
 				f.Shield = max(f.Shield, a.Seconds)
 			}
@@ -647,7 +671,11 @@ func (f *fieldSession) castSlash(target *foeState) {
 	}
 	switch f.hero(f.Lineup[tank]).Trait {
 	case "ward":
-		f.Shield = max(f.Shield, 1.6+f.talent(tank, "brace"))
+		if f.hero(f.Lineup[tank]).ClassID == "anchor" {
+			f.lockdown(target)
+		} else {
+			f.Shield = max(f.Shield, 1.6+f.talent(tank, "brace"))
+		}
 		f.hit(target, tank, 8+f.power(), "slash")
 	case "leech":
 		amount := target.HP

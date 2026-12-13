@@ -21,8 +21,9 @@ func TestCareerFollowThrough(t *testing.T) {
 				}
 				f.changeClass(h.ID + ":" + path)
 				f.swap(h.ID)
-				i := f.roleOrder(f.hero(h.ID).Role)
-				if f.Lineup[i] != h.ID || f.hero(h.ID).Trait != path || f.Progress.Size != 3 {
+				chosen := f.hero(h.ID)
+				i := f.roleOrder(chosen.Role)
+				if f.Lineup[i] != h.ID || chosen.ClassID != path || f.Progress.Size != 3 {
 					t.Fatal(f.Lineup, f.Progress.Message)
 				}
 				f.awardXP(350)
@@ -34,7 +35,7 @@ func TestCareerFollowThrough(t *testing.T) {
 					e.HP, e.MaxHP = 900, 2400
 					e.Chasing, e.Returning, e.Timer = true, false, 4
 					e.point = point{X: 1, Z: float64(j)}
-					if path == "chain" {
+					if chosen.Trait == "chain" {
 						e.X = 6.7
 					}
 					f.world.Patrols[j].point = e.point
@@ -55,19 +56,19 @@ func TestCareerFollowThrough(t *testing.T) {
 				if f.Mana[i] != 70-float64(s.Cost) {
 					t.Fatal("cast was not paid")
 				}
-				expected := f.rules.Rhythms.Paths[path]
+				expected := f.rules.Rhythms.Paths[chosen.ClassID]
 				f.linkHint(&s)
 				if !strings.Contains(s.FollowThrough, expected.Name) || s.LinkName != expected.Name || s.LinkTime <= 0 {
 					t.Fatalf("missing charge %v %v", s, f.events)
 				}
-				if i == healer || path == "leech" {
+				if i == healer || chosen.Trait == "leech" {
 					f.Progress.HP[0] = 1
 					f.Progress.HP[1] = 1
 				}
 				f.Cooldowns["guard"] = 7
 				f.Attack[i] = 0
 				f.events = nil
-				if path == "spring" {
+				if chosen.Trait == "spring" {
 					f.Progress.HP[0] = 30
 					f.hurt(target, 0, 10, false)
 				}
@@ -83,7 +84,7 @@ func TestCareerFollowThrough(t *testing.T) {
 					}
 				}
 				v := expected.Value
-				switch path {
+				switch chosen.Trait {
 				case "cleave", "bloom", "flame":
 					if !slices.ContainsFunc(f.events, func(ev fieldEvent) bool { return ev.Kind == "link" && ev.Amount == int(v) }) {
 						t.Error("no secondary hit", f.events)

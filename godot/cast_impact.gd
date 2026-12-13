@@ -3,7 +3,7 @@ extends MeshInstance3D
 ## impact, but a bounce onto another enemy gets its own independent clock.
 const ImpactMesh := preload("res://impact_mesh.gd")
 const PAINT := preload("res://cast_impact.gdshader")
-const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2}
+const STYLES := {"Ember Mage": 0, "Frostblade": 1, "Pine Hunter": 2, "Skald": 2}
 const LIFE := .58
 static var shared: ArrayMesh
 var elapsed := 0.

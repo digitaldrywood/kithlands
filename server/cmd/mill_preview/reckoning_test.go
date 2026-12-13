@@ -118,14 +118,31 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 					c.f = g
 					resumed = true
 				}
-				if study && !ready && tier == len(c.f.rescue.Return.Tiers)-1 && c.f.frontierStage().Patrol != "" && c.f.frontierWard() == "" {
+				if recoverPilot && !ready && tier == len(c.f.rescue.Return.Tiers)-1 && c.f.frontierStage().Patrol != "" && c.f.frontierWard() == "" {
 					if e := c.f.foe(c.f.frontierStage().Patrol); e != nil && e.Kind == "wake_lord" && e.Chasing {
 						ready = true
-						c.studyPilot(e.ID)
+						// Save the normal approach for the playable drill. Only the
+						// first recovery attempt stacks everyone in the Pilot's
+						// shared blasts and ignores interrupts and guard prompts.
+						if study {
+							c.studyPilot(e.ID)
+						}
+						c.skipCounters = true
+						post := c.f.anchor()
+						for _, slot := range []int{striker, healer} {
+							c.v = pulse(c.f, fieldCommand{Order: &fieldOrder{Hero: c.f.Lineup[slot], Mode: "guard", point: post}})
+							if c.v.Party[slot].Post == nil {
+								c.fail("could not set the shared post")
+							}
+						}
 					}
 				}
 				c.fight()
 				if recoverPilot && !retried && c.wipes == 1 {
+					if !ready || c.skippedCounters == 0 {
+						c.fail("lost the party before ignoring a Pilot warning")
+					}
+					c.skipCounters = false
 					c.resumePilot(t, path, tier)
 					retried = true
 				}

@@ -4,6 +4,20 @@ In the **3D Expedition**, you can start in an underwater town, meet a new
 teammate and lead a party into a dungeon. The towns are built by hand.
 Some dungeon rooms, encounters and treasures change from run to run.
 
+## Choose a party
+
+Pick from [12 classes across nine homelands](docs/proofs/expedition-classes-1calfDYR/README.md).
+Each hero has four or five choices. You start at level one, earn a new move at
+level two and learn your group specialty at level four with three heroes.
+
+Try **Class drill.command** in the browser package below. Lead with Kest
+as Ironbound, Brin as Skald and Alden as Oathkeeper. Switch with **F1–F3**
+or tap a portrait. **F8** lets you retry without changing your adventure.
+Watch the enemy panel for **Melee** or **Ranged** and who the enemy is targeting.
+A tank moves in, a melee companion flanks, and ranged companions look for clear
+shots from farther back. Without a tank, a melee fighter or a plate healer
+can take point. Move your own hero whenever you like.
+
 ## Build and play the 3D game
 
 Steer with **WASD** or the **arrow keys**. Hold **Shift** as you move to

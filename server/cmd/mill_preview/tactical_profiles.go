@@ -271,7 +271,7 @@ func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 			continue
 		}
 		score := e.Threat[j]
-		if j == f.roleIndex(tank) {
+		if j == f.frontliner() {
 			score += tankThreat
 		}
 		best = max(score, best)
@@ -288,7 +288,7 @@ func (f *fieldSession) threatPercent(i int, e *foeState, extra float64) int {
 // Project one attack on a copy. This includes equipment, threat talents,
 // opening bonuses and target state without drawing aggro or spending mana.
 func (f *fieldSession) threatSafe(i int, p tacticProfile, e *foeState, base int, kind string) bool {
-	if !p.Avoid || i == f.roleIndex(tank) {
+	if !p.Avoid || i == f.frontliner() {
 		return true
 	}
 	if guard := f.roleIndex(tank); guard >= 0 && f.Progress.HP[guard] > 0 && e.Threat[guard] <= 0 {
@@ -340,7 +340,7 @@ func (f *fieldSession) allowSkill(i int, p tacticProfile, m tacticMove, s fieldS
 		if !f.threatSafe(i, p, e, f.sparkPower(i, e, level), "spark") {
 			return false
 		}
-		if f.signatures() && f.hero(f.Lineup[i]).Trait == "chain" {
+		if f.signatures() && f.hero(f.Lineup[i]).ClassID == "chain" {
 			if other := f.chainTarget(e); other != nil && !f.threatSafe(i, p, other, 15+level*2, "spark") {
 				return false
 			}

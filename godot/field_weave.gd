@@ -123,6 +123,9 @@ func follow(bones, hand: MeshInstance3D) -> void:
 	var hue := Color("9efddd")
 	var spread := .231
 	match bones.career:
+		"Oathkeeper":
+			hue = Color("ffda82")
+			spread = .265
 		"Field Alchemist":
 			hue = Color("51daff")
 			spread = .18

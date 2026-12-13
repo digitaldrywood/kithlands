@@ -226,13 +226,19 @@ function launch() {
 const vesper = location.hash === '#vesper';
 const aftershock = location.hash === '#aftershock';
 const flood = location.hash === '#flood';
-if (flood || aftershock || vesper || location.hash === '#drill') {
+const hybrids = location.hash === '#hybrids';
+if (hybrids || flood || aftershock || vesper || location.hash === '#drill') {
     const briefing = document.getElementById('briefing');
     const footer = arrival.querySelector('footer');
     arrival.classList.add('drill');
     arrival.querySelector('small').textContent = vesper ? 'Boss drill · The Heartwood Den' : 'Boss drill';
     arrival.querySelector('h1').textContent = vesper ? 'Vesper' : 'The Iron Steward';
-    if (flood) {
+    if (hybrids) {
+        arrival.querySelector('small').textContent = 'Party practice · Three new classes';
+        const [lead, party] = briefing.querySelectorAll('p');
+        lead.innerHTML = 'Lead with <b>Kest</b>. Pin nearby enemies with <b>Lockdown (1)</b>. Order <b>Brin</b> to speed up the party with <b>Quickstep (3)</b>.';
+        party.innerHTML = '<b>Alden</b> heals and shields the most injured ally with <b>Intercede (4)</b>. Tap a portrait or press F1–F3 to switch. Open <b>Drill (F8)</b> to retry.';
+    } else if (flood) {
         arrival.querySelector('small').textContent = 'Veteran drill · The Soundings';
         arrival.querySelector('h1').textContent = 'Black Flood';
         const [lead, party] = briefing.querySelectorAll('p');

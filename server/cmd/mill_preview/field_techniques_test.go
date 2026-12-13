@@ -81,13 +81,34 @@ func TestTechniqueEligibility(t *testing.T) {
 	}
 }
 
+// One representative per career, retaining the original founders and
+// exercising every advanced path with no default founder as well.
+func trainingCareers(f *fieldSession) []fieldHero {
+	out := slices.Clone(f.heroes)
+	for _, h := range f.heroes {
+		for _, id := range h.Paths {
+			if !slices.ContainsFunc(out, func(c fieldHero) bool { return c.ClassID == id }) {
+				out = append(out, f.specialize(h, id))
+			}
+		}
+	}
+	return out
+}
+
 func TestTechniqueSignatures(t *testing.T) {
 	sample := fresh(t)
-	for _, h := range sample.heroes {
-		for choice, path := range sample.rules.Mastery.Trees.Techniques.Paths[h.Trait] {
-			t.Run(h.Trait+"/"+path.Effect, func(t *testing.T) {
+	for _, h := range trainingCareers(sample) {
+		for choice, path := range sample.rules.Mastery.Trees.Techniques.Paths[h.ClassID] {
+			t.Run(h.ClassID+"/"+path.Effect, func(t *testing.T) {
 				f := marchingTrio(t)
-				f.unlock(h.ID)
+				if h.ClassID != h.Trait {
+					for _, hero := range f.heroes {
+						f.unlock(hero.ID)
+					}
+					f.changeClass(h.ID + ":" + h.ClassID)
+				} else {
+					f.unlock(h.ID)
+				}
 				f.swap(h.ID)
 				f.awardXP(3000)
 				trainCore(t, f, h.ID)
@@ -109,13 +130,15 @@ func TestTechniqueSignatures(t *testing.T) {
 					e.HP, e.MaxHP = 1000, 2400
 					e.Chasing, e.Returning = j < 3, false
 					e.Remaining = 2
-					if path.Effect == "snare" {
+					if path.Effect == "snare" || path.Effect == "pin" {
 						e.X = 5.5
 					}
 				}
-				f.Shield = 4
+				if h.ClassID == h.Trait {
+					f.Shield = 4
+				}
 				f.Mana = [3]float64{33, 45, 60}
-				for _, n := range []string{"interrupt", "spark", "mend"} {
+				for _, n := range []string{"interrupt", "spark", "mend", "guard"} {
 					f.Cooldowns[n] = 5
 				}
 				for j := range f.Progress.Size {
@@ -124,6 +147,7 @@ func TestTechniqueSignatures(t *testing.T) {
 						f.Progress.HP[j] = f.member(f.Progress, j).MaxHP
 					}
 				}
+				protected := f.protectTarget(healer)
 				f.events = nil
 				f.resolveCast(key, &f.Foes[0])
 				if !slices.ContainsFunc(f.events, func(e fieldEvent) bool { return e.Kind == "technique" && e.Label == path.Name }) {
@@ -139,7 +163,22 @@ func TestTechniqueSignatures(t *testing.T) {
 						t.Fatalf("got %v want %v", got, want)
 					}
 				}
+				if h.ClassID == "song" && (f.Foes[1].HP != 1000 || f.Foes[2].HP != 1000) {
+					t.Fatal("Quickstep bounced to an extra enemy")
+				}
 				switch path.Effect {
+				case "hold":
+					base := f.classEffect(tank).Seconds + f.talent(tank, "brace")
+					assert(f.Foes[0].Bind, base+v)
+					assert(f.Foes[1].Bind, base)
+				case "bulwark":
+					assert(f.Cooldowns["guard"], 5-v)
+				case "encore":
+					assert(f.Haste, f.classEffect(striker).Seconds+v)
+				case "vigil":
+					assert(f.Cooldowns["intercede:"+f.Lineup[protected]], f.veilDuration(healer)+v)
+				case "tithe":
+					assert(f.Mana[tank], 33+v)
 				case "sweep":
 					assert(f.Cooldowns["interrupt"], 5-v)
 				case "rally", "rime":
@@ -165,7 +204,7 @@ func TestTechniqueSignatures(t *testing.T) {
 					}
 				case "execute":
 					assert(f.Cooldowns["spark"], 5-v)
-				case "snare":
+				case "snare", "pin":
 					assert(f.Foes[0].Bind, v)
 				case "revive":
 					assert(f.Cooldowns["mend"], 5-v)

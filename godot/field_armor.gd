@@ -20,7 +20,8 @@ const LIVERIES := {
 	"Pinewatch": ["344331", "9d7a4a", "899456"],
 	"Tideglass": ["245253", "bc936b", "56a49e"],
 	"Crag": ["403c3a", "b27b4c", "9a6644"],
-	"Frostpine": ["354559", "9badb3", "7094b3"]
+	"Frostpine": ["354559", "9badb3", "7094b3"],
+	"Dawnsteel": ["193760", "edbb62", "75beca"]
 }
 var tool := SurfaceTool.new()
 var trim: Color
@@ -225,9 +226,9 @@ func _coat(material: String) -> void:
 
 
 func _coronet(role: String, profile: String) -> void:
-	var helm := role == "Tank"
+	var helm := role == "Tank" or family == "Dawnsteel"
 	var cap := role == "DPS" and metallic == 0. and not woven
-	var hood := (role == "DPS" and not cap) or (role == "Healer" and not woven)
+	var hood := (role == "DPS" and not cap) or (role == "Healer" and not woven and not helm)
 	var vent := profile in ["kest", "rook", "oren", "fenn", "sol"]
 	var nape_span: float = (
 		{"kest": .018, "rook": .026, "fenn": -.024, "sol": -.012}.get(profile, 0.)
@@ -303,6 +304,15 @@ func _coronet(role: String, profile: String) -> void:
 		var root := Vector3(.122 * s, .027, .08)
 		if profile in ["sol", "oren", "rook"]:
 			root += Vector3(-.02 * s, 0., .026)
+		if family == "Dawnsteel":
+			# Leave the face open. Fan the gilded rays up from the rolled brow.
+			for j in 2 + rank:
+				var a := .34 + j * .23
+				var tip := Vector3(s * sin(a), cos(a), -.26) * (.07 + .005 * tier)
+				var base := Vector3(s * .044, .056, .144)
+				var edge := Vector3(cos(a), -s * sin(a), 0.) * .011
+				_gem(base + tip * .43, edge, tip * .58, Z * .007, trim)
+			continue
 		if helm:
 			_cheek(s, profile, root)
 		# Comb, folded leaves or fan sewn into the temple seam.
@@ -329,7 +339,7 @@ func _coronet(role: String, profile: String) -> void:
 				var base := root - Z * j * .023
 				var tint := trim if j % 2 else dye.lightened(.08)
 				_gem(base + up * .46, Vector3(.019 * s, 0, .008), up * .56, Z * .018, tint, .2)
-	if plated and rank >= 2 and not vent:
+	if plated and rank >= 2 and not vent and family != "Dawnsteel":
 		# Ridged metal comb tracking the sagittal arc of the helm.
 		for j in range(1, 12):
 			var a := (j - 1) * PI / 12.
@@ -517,6 +527,8 @@ func _shoulder() -> void:
 				hemline = .014 * cos(6 * a)
 			elif family in ["Pinewatch", "Ashwing", "Frostpine"]:
 				hemline = -.05 * pow(maxf(0, sin(a)), 4)
+			elif family == "Dawnsteel":
+				hemline = .012 * cos(3 * a)
 			elif family == "Crag":
 				hemline = .016 * cos(4 * a)
 			# A short split sleeve becomes a full, curved outer guard.
@@ -574,6 +586,9 @@ func _relief(root: Vector3, radius: float) -> void:
 				tip = Vector3(.048 + .014 * (quality - 3), height * .84, -.013)
 				edge = Z * .038
 				ridge = X * .041
+			"Dawnsteel":
+				tip = Vector3(.056, height * (1.13 - .65 * absf(t)), t * .091)
+				edge = Z * .031
 			"Weirguard":
 				tip = Vector3(.049, height - .059 * absf(t), -.021)
 				edge = Z * .05

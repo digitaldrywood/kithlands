@@ -66,7 +66,7 @@ func _brace(career: String, reach: float, load: float) -> void:
 	free = Vector3(-.31, -1.25, .12)
 	swivel = 1.12
 	match career:
-		"Stonebreaker":
+		"Stonebreaker", "Ironbound":
 			depth = .155
 			lead = Vector3(-.13, -.91, .53)
 			free = Vector3(-.57, -.97, .16)
@@ -97,6 +97,11 @@ func _mend(career: String, reach: float, load: float) -> void:
 	lead = Vector3(.18, -.58, .45).lerp(Vector3(-.26, -.34, .31), reach)
 	swivel = .38 - .76 * reach
 	match career:
+		"Oathkeeper":
+			# Raise the shield face while keeping the sword clear of the rim.
+			lead = Vector3(-.35, -.28, .51)
+			offer = Vector3(-1.19, -.16, .16)
+			swivel = .24 - .41 * reach
 		"Field Alchemist":
 			# Tip the flask before extending the opposite arm.
 			lead = Vector3(-.95, -.57, .28).lerp(Vector3(-.32, -.74, .5), reach)

@@ -16,6 +16,8 @@ assert(
   Number.isInteger(port) && port >= 1024 && port <= 65535,
   "Provide the build's FIELD_PORT",
 );
+const lane = process.argv.includes("--lane");
+const hybrids = process.argv.includes("--hybrids");
 const court = process.argv.includes("--court");
 const briar = process.argv.includes("--briar");
 if (briar)
@@ -26,7 +28,7 @@ if (briar)
 const detour = process.argv.includes("--detour");
 const reckoning = process.argv.includes("--reckoning");
 assert(
-  [court, detour, reckoning].filter(Boolean).length <= 1,
+  [lane, hybrids, court, detour, reckoning].filter(Boolean).length <= 1,
   "Choose one encounter fixture",
 );
 const guardianKind = process.env.FIELD_RECKONING_BOSS || "wake_lord";
@@ -53,7 +55,11 @@ const [fixture, destination] = reckoning
     ? ["TestStormbreakInterception", "KITHLANDS_DETOUR_FIXTURE"]
     : court
       ? ["TestCourtFixture", "KITHLANDS_COURT_FIXTURE"]
-      : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
+      : hybrids
+        ? ["TestHybridDrill", "KITHLANDS_HYBRID_FIXTURE"]
+        : lane
+          ? ["TestRangedExchange", "KITHLANDS_LANE_FIXTURE"]
+          : ["TestPartyBattleFixture", "KITHLANDS_BATTLE_FIXTURE"];
 execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: { ...process.env, [destination]: save },
@@ -89,7 +95,7 @@ const server = spawn(
   [
     "-field",
     "-create",
-    ...(replay ? ["-drill"] : []),
+    ...(replay || hybrids ? ["-drill"] : []),
     "-shared",
     join(root, "shared"),
     "-save",
@@ -187,6 +193,16 @@ try {
   page.on("response", async (r) => {
     if (!r.url().includes("/step?") || !r.ok()) return;
     const f = await r.json().catch(() => null);
+    if (lane && f?.focus) {
+      for (const hit of f.events ?? [])
+        if (hit.projectile)
+          trace.push({
+            shot: hit.projectile,
+            distance: f.focus.distance,
+            reach: f.focus.shot_reach,
+          });
+      return;
+    }
     if (!f?.party?.[1]?.tactic) return;
     if (f.section_tags) {
       recipes.frames++;
@@ -194,6 +210,10 @@ try {
     }
     const striker = f.party[1];
     const entry = {
+      ...(hybrids && {
+        skills: f.skills.map((s) => s.name),
+        party: f.party.map((h) => h.hero_id),
+      }),
       attempt: f.drill_attempt,
       counter: f.skills?.find((s) => s.counter)?.id,
       ...(court && {
@@ -334,10 +354,16 @@ try {
       target,
     );
   }
-  const brief = court || process.argv.includes("--brief");
+  const brief = hybrids || court || process.argv.includes("--brief");
   let fragment = "";
   if (brief)
-    fragment = court ? "#vesper" : reckoning ? "#aftershock" : "#drill";
+    fragment = hybrids
+      ? "#hybrids"
+      : court
+        ? "#vesper"
+        : reckoning
+          ? "#aftershock"
+          : "#drill";
   await page.goto("http://127.0.0.1:" + bound + "/" + fragment);
   if (brief) {
     const enter = page.getByRole("button", { name: "Enter the fight" });
@@ -367,7 +393,7 @@ try {
     await page.evaluate(() => {
       window.combatProbe.arrival = performance.now();
     });
-  if (!court && !detour && !reckoning)
+  if (!lane && !hybrids && !court && !detour && !reckoning)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
   const useSkill = async (key) => {
     if (tall) await page.touchscreen.tap(54 + 70 * (Number(key) - 1), 1040);
@@ -411,7 +437,39 @@ try {
   }
   const defend = process.argv.includes("--guard");
   const interrupt = process.argv.includes("--interrupt");
-  if (reckoning && (defend || interrupt)) {
+  if (lane) {
+    for (const style of ["stone", "arrow"]) {
+      const event = await waitFor((f) => f.shot === style);
+      assert(
+        event.distance >= 5 && event.distance <= event.reach,
+        JSON.stringify(event),
+      );
+      await page.waitForTimeout(115);
+      await shot(style);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS · Exchanged shots across an open lane", trace);
+  } else if (hybrids) {
+    const opening = await waitFor((f) => f.leader === 0);
+    assert.deepEqual(opening.party, ["kest", "brin", "alden"]);
+    for (const name of ["Lockdown", "Quickstep", "Intercede"])
+      assert(opening.skills.includes(name), name);
+    for (const [index, key] of [
+      [0, "1"],
+      [1, "3"],
+      [2, "4"],
+      [0, "2"],
+    ]) {
+      if (portrait) await page.touchscreen.tap(43, 30 + index * 47);
+      else await page.keyboard.press("F" + (index + 1));
+      if (index !== 0 || key === "2") await waitFor((f) => f.leader === index);
+      await useSkill(key);
+      await page.waitForTimeout(650);
+      await shot("hybrids-" + key);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS · Three signatures and party handoffs");
+  } else if (reckoning && (defend || interrupt)) {
     assert(defend !== interrupt && !process.argv.includes("--evade"));
     assert(!portrait || tall, "Use --tall for touch counters");
     const warning = await openingWarning();

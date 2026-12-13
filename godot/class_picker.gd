@@ -3,12 +3,23 @@ extends Control
 signal ordered(id: String)
 var toggle := Button.new()
 var body := PanelContainer.new()
+var scroll := ScrollContainer.new()
+var choices := VBoxContainer.new()
 var buttons: Array[Button] = []
 var legend := Label.new()
 var party := Label.new()
 var data_cache: Dictionary = {}
 var hero_id := ""
 var current: Dictionary = {}
+
+
+static func describe(option: Dictionary, selected: bool) -> String:
+	var label := "%s, %s, %s armor" % [option.title, option.role, option.starter_armor]
+	if option.get("armor_type") and option.armor_type != option.starter_armor:
+		label += ", up to " + option.armor_type
+	return "%s%s. %s. %s" % [
+		"Selected, " if selected else "", label, option.difficulty, option.playstyle
+	]
 
 
 func _plate(color: Color, edge: Color) -> StyleBoxFlat:
@@ -18,12 +29,14 @@ func _plate(color: Color, edge: Color) -> StyleBoxFlat:
 	plate.set_border_width_all(1)
 	plate.set_corner_radius_all(6)
 	plate.set_content_margin_all(6)
+	plate.content_margin_top = 3.
+	plate.content_margin_bottom = 3.
 	return plate
 
 
 func _style(b: Button) -> void:
 	b.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 16)
 	b.add_theme_stylebox_override("normal", _plate(Color("302634"), Color("bf985c")))
@@ -58,14 +71,14 @@ func _ready() -> void:
 		label.add_theme_font_size_override("font_size", 15)
 		label.add_theme_color_override("font_color", Color("c9d9dc"))
 	stack.add_child(legend)
-	for index in 3:
-		var b := Button.new()
-		buttons.append(b)
-		stack.add_child(b)
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_style(b)
-		b.pressed.connect(_choose.bind(index))
+	stack.add_child(scroll)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.add_child(choices)
+	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	choices.add_theme_constant_override("separation", 5)
 	stack.add_child(party)
 	_expand(false)
 	hide()
@@ -74,7 +87,9 @@ func _ready() -> void:
 func _expand(open: bool) -> void:
 	body.visible = open
 	toggle.text = "Done" if open else "Classes  ›"
+	toggle.accessibility_name = "Close class choices" if open else "Choose a class"
 	if open:
+		scroll.scroll_vertical = 0
 		refresh(current, data_cache)
 
 
@@ -103,6 +118,14 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 	for m in data.party:
 		names.append(m.name + " (" + m.role + ")")
 	party.text = "Party    " + "   ·   ".join(names)
+	while buttons.size() < hero.classes.size():
+		var button := Button.new()
+		choices.add_child(button)
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_style(button)
+		button.pressed.connect(_choose.bind(buttons.size()))
+		buttons.append(button)
 	for i in buttons.size():
 		var b := buttons[i]
 		b.visible = i < hero.classes.size()
@@ -116,9 +139,17 @@ func refresh(hero: Dictionary, data: Dictionary) -> void:
 			for m in data.party:
 				if m.role == c.role and m.hero_id != hero.id:
 					detail += "   ·   Reserves " + m.name
-		var armor: String = "    ·    Up to " + c.armor_type if c.get("armor_type") else ""
-		var line: String = ("•  " if selected else "") + c.title + "    ·    " + c.role + armor
-		b.text = line + "\n" + detail + "\n" + c.description
+		var armor: String = c.starter_armor
+		if c.get("armor_type") and c.armor_type != armor:
+			armor += " → " + c.armor_type
+		var line := "%s%s   ·   %s   ·   %s" % ["•  " if selected else "", c.title, c.role, armor]
+		var compact: bool = hero.classes.size() > 3
+		b.custom_minimum_size.y = 48. if compact else 70.
+		b.text = line + "\n" + detail
+		if not compact:
+			b.text += "\n" + c.description
+		b.accessibility_name = describe(c, selected) + ". " + detail + ". " + c.description
+		b.tooltip_text = c.playstyle + "\n" + c.description
 		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_stylebox_override(
 			"disabled",

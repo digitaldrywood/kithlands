@@ -596,14 +596,14 @@ func _technique(t: float) -> void:
 	_guide = Vector3.ZERO
 	_ik.elbow = Vector2.ZERO
 	match career:
-		"Mill Warden":
+		"Mill Warden", "Oathkeeper":
 			# Plant on the left hip. The other arm stays low and braced.
 			hips += Vector3(-.065, -.048, .031) * (.44 + .56 * load)
 			spine.z += .124 * load
 			_ik.elbow = Vector2(.29, -.39)
 			_guide = Vector3(-.067, .018, -.066) * lift
 			_appraise = Vector3(-.072, -.084, .015)
-		"Stonebreaker":
+		"Stonebreaker", "Ironbound":
 			# Compress then drive with both shoulders, elbows flared.
 			hips += Vector3(.019 * swing, -.096 + .032 * load, .045)
 			spine.x += .143 * lift
@@ -611,7 +611,7 @@ func _technique(t: float) -> void:
 			_carry = Vector3(.073, -.082, -.048)
 			_appraise = Vector3(.022, -.139, .029)
 			_guide = Vector3(-.066, .086, -.01) * back
-		"Pine Hunter":
+		"Pine Hunter", "Skald":
 			# Offset the hips and sight down the working arm.
 			hips += Vector3(.088 * lift, -.045, .024)
 			spine += Vector3(.092 * lift, -.18 * lift, -.142 * lift)
