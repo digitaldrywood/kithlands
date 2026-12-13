@@ -572,6 +572,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	if f.Shield > 0 {
 		frame.Boons = append(frame.Boons, "Guarded")
 	}
+	incoming := f.incomingMend()
 	frame.CanTrackEnemies = f.rules.Tracking.Hunter != "" && f.hero(f.Lineup[f.Leader]).Trait == f.rules.Tracking.Hunter
 	for i := range s.Size {
 		member := f.member(s, i)
@@ -589,6 +590,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		priority := f.targetPriority(i)
 		frame.Party = append(frame.Party, fieldMember{Post: post, Priority: priority, Power: p + member.WeaponPower, Armor: a + member.ArmorAbsorb, point: f.Members[i], unit: m, ID: strconv.Itoa(i), Mana: int(f.Mana[i]), MaxMana: 100, Status: status})
+		frame.Party[i].IncomingHeal = incoming[i]
 		if remaining := f.Cooldowns["wound:"+f.Lineup[i]]; remaining > 0 {
 			frame.Party[i].Wound = remaining
 			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent

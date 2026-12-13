@@ -799,6 +799,7 @@ further progress.
 
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
+- [x] [Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) follows the current patient through a leadership change and shows the caster’s remaining mana.
 - [x] [Check sight when choosing a patient and when direct healing lands](proofs/expedition-aidline-9rRsU4JI/README.md#healing-across-walls).
 - [x] Switch control instantly among the tank, healer and damage dealer by key or party frame. Keep fighting in real time. The newly controlled hero yields decisions to the player, and the hero relinquished resumes the saved behavior.
 - [x] Offer intuitive saved profiles per hero without requiring a scripting language. Start with understandable defaults. Allow prioritization, healing thresholds, mana reserves, threat safety, evasion and major cooldown rules.

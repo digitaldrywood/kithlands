@@ -9,6 +9,8 @@ var _inspected := false
 static func summary(member: Dictionary, leading: bool, party_size: int) -> String:
 	if member.hp <= 0:
 		return "Down   ·   Rest to recover"
+	var incoming := int(member.get("incoming_heal", 0))
+	var aid := "\nIncoming heal   ·   +%d HP" % incoming if incoming > 0 else ""
 	var plan: Dictionary = member.get("tactic", {})
 	var mode: String = plan.get("switch", "preset")
 	var active: String = plan.get("active", "")
@@ -23,7 +25,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 			resume = mode.capitalize() + " (pinned)"
 		if party_size > 1 and resume:
 			status += "\nOn handoff   ·   " + resume
-		return status
+		return status + aid
 	var lines := PackedStringArray()
 	if mode == "auto":
 		lines.append("Auto   ·   " + active.capitalize())
@@ -36,7 +38,7 @@ static func summary(member: Dictionary, leading: bool, party_size: int) -> Strin
 	var reason: String = plan.get("reason", "")
 	if reason:
 		lines.append(reason)
-	return "   ·   ".join(lines)
+	return "   ·   ".join(lines) + aid
 
 
 static func hint(
@@ -106,6 +108,55 @@ func handoff(hud, slot: int) -> void:
 		_inspect(hud, slot)
 		return
 	hud.select_member.emit(slot)
+
+
+# The server reports healing that would land now. Keep current HP solid
+# and hatch only the pending segment so it cannot be mistaken for health.
+static func aid_segment(bar: Rect2, member: Dictionary) -> Rect2:
+	var gain := int(member.get("incoming_heal", 0))
+	if gain <= 0 or member.hp <= 0 or member.hp >= member.max_hp:
+		return Rect2()
+	var unit := bar.size.x / float(member.max_hp)
+	var left := bar.position.x + unit * float(member.hp)
+	var right := minf(bar.end.x, left + unit * gain)
+	return Rect2(left, bar.position.y, right - left, bar.size.y)
+
+
+static func draw_aid(hud, bar: Rect2, member: Dictionary) -> bool:
+	var segment := aid_segment(bar, member)
+	if not segment.has_area():
+		return false
+	hud.canvas.draw_rect(segment, Color("11625f"))
+	var x := segment.position.x - segment.size.y
+	while x < segment.end.x:
+		var start := maxf(x, segment.position.x)
+		var end := minf(x + segment.size.y, segment.end.x)
+		hud.canvas.draw_line(
+			Vector2(start, segment.end.y - (start - x)),
+			Vector2(end, segment.end.y - (end - x)), Color("4baea2"), 2.
+		)
+		x += 6.
+	hud.canvas.draw_rect(Rect2(segment.end.x - 1., segment.position.y, 1., segment.size.y), Color("aeffe5"))
+	var amount := "+%d" % int(member.incoming_heal)
+	var pt := 15 if hud.touch else 13
+	var width: float = hud.font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x + 10.
+	var label := Rect2(bar.end.x - width, bar.position.y, width, bar.size.y)
+	bar.size.x -= width
+	hud._text(bar, "%d / %d" % [member.hp, member.max_hp], 12, Color.WHITE)
+	hud.canvas.draw_rect(label.grow_individual(-1., -1., -1., -1.), Color("031e277a"))
+	hud._text(label, amount, pt, Color("b5ffdc"))
+	return true
+
+
+# A cast may continue on Auto after a handoff. Keep the mana reserve
+# visible next to its progress, including on the previous leader.
+static func draw_channel(hud, bar: Rect2, member: Dictionary, spell: Dictionary) -> void:
+	var reserve := Rect2(bar.end.x - 31., bar.position.y, 31., bar.size.y)
+	bar.size.x -= reserve.size.x + 2.
+	hud._bar(bar, spell.duration - spell.remaining + hud.age, spell.duration, Color("915e24"))
+	hud._text(bar, spell.cast, 12, hud.LIGHT)
+	hud._bar(reserve, member.mana, member.max_mana, Color("2467ae"))
+	hud._text(reserve, str(int(member.mana)), 13, Color("dcf5ff"))
 
 
 func badge(hud, member: Dictionary, leading: bool) -> void:

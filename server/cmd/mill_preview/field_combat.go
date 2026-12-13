@@ -267,11 +267,15 @@ func (f *fieldSession) power() int {
 	return 2 + f.heroLevel(f.Lineup[tank]) + m.STR/6 + m.WeaponPower/3
 }
 
+func (f *fieldSession) wardedPatrol(e *foeState) bool {
+	return e.ID == f.frontierStage().Patrol && f.frontierWard() != ""
+}
+
 func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if e.HP <= 0 || e.Returning {
 		return
 	}
-	if e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
+	if f.wardedPatrol(e) {
 		f.Target = f.frontierWard()
 		f.Progress.Message = "Defeat the guardians first."
 		return
@@ -369,6 +373,13 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 	if f.Progress.HP[target] <= 0 {
 		return
 	}
+	event := f.aid(&f.Progress, source, target, f.healingAmount(source, target, amount))
+	if event.Amount != 0 {
+		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
+	}
+}
+
+func (f *fieldSession) healingAmount(source, target, amount int) int {
 	amount += f.hero(f.Lineup[source]).Passive.Healing
 	if source == f.roleIndex(healer) {
 		p, _, _ := f.bonus(source)
@@ -377,10 +388,7 @@ func (f *fieldSession) restoreHealth(source, target, amount int, passive bool) {
 			amount = f.healingImpact(source, target, amount)
 		}
 	}
-	event := f.aid(&f.Progress, source, target, amount)
-	if event.Amount != 0 {
-		f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(source), Target: strconv.Itoa(target), Amount: event.Amount, Kind: "mend", Passive: passive})
-	}
+	return amount
 }
 
 func (e *foeState) disengage() {
@@ -434,7 +442,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	p := f.currentPatrol(i)
-	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") && e.ID == f.frontierStage().Patrol && f.frontierWard() != "" {
+	if f.Rescue.Active && strings.HasPrefix(e.ID, "cf_") && f.wardedPatrol(e) {
 		e.Status = "Warded"
 		e.Chasing = false
 		return

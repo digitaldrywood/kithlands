@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Healing during a handoff
+
+[Incoming healing](proofs/expedition-triage-t9R19hWr/README.md) appears as stripes on the patient’s health bar. The number beside the spell shows the caster’s remaining mana.
+
 ## December 13 · Vesper’s thorn collar
 
 [Three orchard spells](proofs/expedition-briar-xMuNZd7w/README.md) follow the original warning through changes in Vesper’s health. Interrupt with Daze to stop the release or move out and watch it land on empty ground.

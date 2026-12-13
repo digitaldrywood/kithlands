@@ -16,7 +16,27 @@ func _initialize() -> void:
 	plan.switch = "preset"
 	assert(Frame.summary(member, true, 3).contains("Guard"))
 	assert(not Frame.summary(member, false, 3).contains("handoff"))
+	var bar := Rect2(81., 41., 114., 15.)
+	assert(Frame.aid_segment(bar, member) == Rect2())
+	member.max_hp = 24
+	member.incoming_heal = 12
+	var area := Frame.aid_segment(bar, member)
+	assert(area == Rect2(109.5, 41., 57., 15.))
+	for leading in [true, false]:
+		for touch in [true, false]:
+			var text := Frame.hint(member, leading, 0, touch, 3)
+			assert(text.contains("Incoming heal") and text.contains("+12 HP"))
+	var data := {"party": [member], "leader": 0}
+	assert(Frame.notice(data, 0).contains("+12 HP"))
+	member.incoming_heal = 30
+	assert(Frame.aid_segment(bar, member).end == bar.end)
+	member.erase("incoming_heal")
+	assert(not Frame.notice(data, 0).contains("Incoming heal"))
+	assert(not Frame.aid_segment(bar, member).has_area())
+	member.incoming_heal = 12
 	member.hp = 0
+	assert(not Frame.aid_segment(bar, member).has_area())
+	assert(not Frame.summary(member, false, 3).contains("Incoming heal"))
 	assert(not Frame.summary(member, true, 3).contains("handoff"))
 	print("Handoff previews passed")
 	quit()

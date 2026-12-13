@@ -69,6 +69,18 @@ if (splitThreat) {
   boss.Threat = [0, 0, 0];
   writeFileSync(save, JSON.stringify(state));
 }
+const incoming = process.argv.includes("--incoming");
+if (incoming) {
+  assert(!court && !detour && !reckoning && !splitThreat);
+  // Isolate a single ordered Springwell. Keep other damage and automatic
+  // healing out of the measurement window in this private save.
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  state.Progress.HP[0] -= 42;
+  state.Attack.fill(12);
+  state.Profiles.mira.boss.moves = [];
+  for (const foe of state.Foes) if (foe.Chasing) foe.Timer = 12;
+  writeFileSync(save, JSON.stringify(state));
+}
 const replay = process.argv.includes("--retry");
 const original = replay && readFileSync(save);
 if (replay) assert(reckoning && process.argv.includes("--guard"));
@@ -217,6 +229,10 @@ try {
         .filter((e) => e.amount)
         .map((e) => [e.actor, e.kind, e.target, e.amount]),
     };
+    if (incoming) {
+      entry.projection = f.party.map((h) => h.incoming_heal ?? 0);
+      entry.support = f.party[2].tactic.channel?.cast;
+    }
     if (reckoning || briar) {
       const boss = f.enemies.find((e) =>
         briar ? e.id === "vault_hound" : e.kind === guardianKind,
@@ -254,6 +270,7 @@ try {
       detour ||
       reckoning ||
       briar ||
+      incoming ||
       entry.hits.length ||
       !last ||
       last.leader !== entry.leader ||
@@ -834,6 +851,48 @@ try {
     }
     assert.deepEqual(errors, []);
     console.log("PASS · Handoff uses the incoming hero’s heritage power");
+  } else if (incoming) {
+    await page.waitForTimeout(150);
+    await shot("wounded");
+    const initial = trace.at(-1);
+    const start = trace.length;
+    if (portrait) await page.touchscreen.tap(349, 973);
+    else await page.keyboard.press("4");
+    const ordered = await waitFor((f) => !!f.cast);
+    await page.waitForTimeout(110);
+    await shot("casting");
+    const transferred = await lead(1);
+    await page.waitForTimeout(110);
+    await shot("support");
+    const resolved = await waitFor((f) => !f.support);
+    await page.waitForTimeout(240);
+    await shot("healed");
+
+    const empty = [0, 0, 0];
+    assert.deepEqual(initial.projection, empty);
+    assert.equal(ordered.caster, "mira");
+    assert.equal(ordered.leader, 0);
+    assert.equal(transferred.support, ordered.cast);
+    assert.equal(transferred.caster, undefined);
+    const amount = ordered.projection[0];
+    assert(amount > 0, "Missing incoming healing on the wounded tank");
+    const frames = trace.slice(start);
+    for (const f of frames) {
+      const pending = f.cast || f.support;
+      assert.deepEqual(f.projection, pending ? [amount, 0, 0] : empty);
+      if (pending) assert.deepEqual(f.hp, initial.hp);
+    }
+    assert.equal(resolved.leader, 1);
+    assert.deepEqual(resolved.projection, empty);
+    assert.equal(resolved.hp[0], initial.hp[0] + amount);
+    const heals = frames.flatMap((f) =>
+      f.hits.filter(([, kind]) => kind === "mend"),
+    );
+    assert.deepEqual(heals, [["2", "mend", "0", -amount]]);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · One projected heal through handoff, cleared on resolution",
+    );
   } else if (process.argv.includes("--channel")) {
     if (portrait) await page.touchscreen.tap(308, 973);
     else await page.keyboard.press("3");

@@ -232,6 +232,10 @@ func (f *fieldSession) finishTechnique(k techniqueCast) {
 	}
 }
 
+func (k techniqueCast) nectarAmount(hits int) int {
+	return min(hits, 3) * int(k.value)
+}
+
 func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	v := k.value
 	switch k.Effect {
@@ -284,7 +288,7 @@ func (k techniqueCast) apply(f *fieldSession, hits int, second string) bool {
 	case "nectar":
 		added := false
 		for i := range f.Progress.Size {
-			if f.techniqueHeal(k.actor, i, min(hits, 3)*int(v)) {
+			if f.techniqueHeal(k.actor, i, k.nectarAmount(hits)) {
 				added = true
 			}
 		}

@@ -791,15 +791,15 @@ func _member(i: int) -> void:
 		var life := resource == 0
 		if not life and not spell.is_empty():
 			var track := Rect2(x + 65, y + 43, bar_width, 15)
-			_bar(track, spell.duration - spell.remaining + age, spell.duration, Color("915e24"))
-			_text(track, spell.cast, 12, LIGHT)
+			PARTY_FRAME.draw_channel(self, track, m, spell)
 			continue
 		var bar := Rect2(x + 65, y + 26 + resource * 17, bar_width, 15)
 		var amount: int = m.hp if life else m.mana
 		var limit: int = m.max_hp if life else m.max_mana
 		var health := Color("aa4637") if m.get("wound", 0.0) > 0.0 else Color("218554")
 		_bar(bar, amount, limit, health if life else Color("2467ae"))
-		_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
+		if not life or not PARTY_FRAME.draw_aid(self, bar, m):
+			_text(bar, "%d / %d" % [amount, limit], 12, Color.WHITE)
 
 
 func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:

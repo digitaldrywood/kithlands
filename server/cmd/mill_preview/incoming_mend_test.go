@@ -1,0 +1,180 @@
+package main
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+// Check the wire representation as well as the typed view. A zero must clear
+// the bar from the previous snapshot, not reserve space for an empty heal.
+func mendSnapshot(t *testing.T, f *fieldSession) (amounts [enemyID]int) {
+	t.Helper()
+	hp, mana, shield, attack, events := f.Progress.HP, f.Mana, f.Shield, f.Attack, len(f.events)
+	for i, m := range f.frame(false).Party {
+		body, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var wire struct {
+			Heal *int `json:"incoming_heal"`
+		}
+		if err := json.Unmarshal(body, &wire); err != nil {
+			t.Fatal(err)
+		}
+		if wire.Heal != nil {
+			if *wire.Heal <= 0 || *wire.Heal > m.MaxHP-m.HP || m.HP <= 0 {
+				t.Fatalf("invalid forecast %d for member %d at %d/%d", *wire.Heal, i, m.HP, m.MaxHP)
+			}
+			amounts[i] = *wire.Heal
+		}
+	}
+	if hp != f.Progress.HP || mana != f.Mana || shield != f.Shield || attack != f.Attack || events != len(f.events) {
+		t.Fatal("snapshot applied combat effects")
+	}
+	return
+}
+
+func checkMendLanding(t *testing.T, f *fieldSession, resolve func()) {
+	t.Helper()
+	before := f.Progress.HP
+	want := mendSnapshot(t, f)
+	if want == [enemyID]int{} {
+		t.Fatal("no predicted healing")
+	}
+	resolve()
+	for i := range f.Progress.Size {
+		if got := f.Progress.HP[i] - before[i]; got != want[i] {
+			t.Fatalf("member %d healed %d, predicted %d", i, got, want[i])
+		}
+	}
+	if got := mendSnapshot(t, f); got != [enemyID]int{} {
+		t.Fatal("stale forecast after resolution", got)
+	}
+}
+
+func TestIncomingMendBasic(t *testing.T) {
+	f := marchingTrio(t)
+	f.rest(&f.Progress)
+	// Basic Mend normally resolves instantly. Give it a cast window in the
+	// fixture only, so both triage decisions are observable before impact.
+	s := f.rules.BasicSkills["mend"]
+	s.Duration = 1
+	f.rules.BasicSkills["mend"] = s
+	f.Progress.HP[tank] = 1
+	f.Progress.HP[striker] -= 5
+	f.cast("mend")
+	if got := mendSnapshot(t, f); got[tank] <= 0 || got[striker] != 0 {
+		t.Fatal("basic triage", got)
+	}
+	f.Progress.HP[tank] = f.member(f.Progress, tank).MaxHP
+	if got := mendSnapshot(t, f); got != [enemyID]int{0, 5, 0} {
+		t.Fatal("did not retarget and cap at missing HP", got)
+	}
+	checkMendLanding(t, f, f.finishCast)
+}
+
+func TestIncomingMendGroup(t *testing.T) {
+	f := aidBehindWall(t)
+	f.Progress.HP[striker] = 1
+	f.Progress.HP[healer] -= 2
+	f.cast("mend")
+	full := mendSnapshot(t, f)
+	if full[tank] != 0 || full[striker] <= 2 || full[healer] != 2 {
+		t.Fatal("unexpected visible recipients", full)
+	}
+	f.Cooldowns["wound:"+f.Lineup[striker]] = 3
+	if got := mendSnapshot(t, f); got[striker] <= 0 || got[striker] >= full[striker] {
+		t.Fatal("wound did not reduce forecast", got)
+	}
+	checkMendLanding(t, f, f.finishCast)
+}
+
+func TestIncomingMendHandoff(t *testing.T) {
+	for _, mode := range []string{"manual", "auto"} {
+		t.Run(mode, func(t *testing.T) {
+			f := aidBehindWall(t)
+			f.Progress.HP[striker] = 8
+			if mode == "manual" {
+				f.cast("mend")
+			} else {
+				setProfile(t, f, healer, "normal", f.profilePair(healer).Normal)
+				f.assist(.1, &f.Foes[0])
+			}
+			before := mendSnapshot(t, f)
+			f.handoff(striker)
+			f.handoff(healer)
+			if got := mendSnapshot(t, f); got != before || got[striker] <= 0 || f.Support[healer].ID != "mend" {
+				t.Fatalf("handoff changed forecast %v to %v", before, got)
+			}
+			f.Members[tank], f.Members[striker] = f.Members[striker], f.Members[tank]
+			if got := mendSnapshot(t, f); got[striker] != 0 || got[tank] == 0 {
+				t.Fatal("did not update line of sight", got)
+			}
+			checkMendLanding(t, f, func() { f.assist(f.Support[healer].Remaining, &f.Foes[0]) })
+		})
+	}
+}
+
+func TestIncomingMendStale(t *testing.T) {
+	f, _ := profileParty(t)
+	f.Progress.HP[tank] = 1
+	f.cast("mend")
+	if mendSnapshot(t, f)[tank] <= 0 {
+		t.Fatal("missing manual forecast")
+	}
+	check := func() {
+		t.Helper()
+		if got := mendSnapshot(t, f); got != [enemyID]int{} {
+			t.Fatal("stale forecast", got)
+		}
+	}
+	f.Casting.Remaining = 0
+	check()
+	f.Casting.Remaining = 1
+	f.CastID = "spark"
+	check()
+	f.CastID = "mend"
+	f.handoff(striker)
+	cast := &f.Support[healer]
+	cast.Owner = f.Lineup[tank]
+	check()
+	cast.Owner = f.Lineup[healer]
+	cast.Remaining = 0
+	check()
+	cast.Remaining = 1
+	f.Progress.HP[tank] = 0
+	check()
+	f.Progress.HP[tank], f.Progress.HP[healer] = 1, 0
+	check()
+}
+
+func TestIncomingMendNectar(t *testing.T) {
+	f := marchingTrio(t)
+	f.unlock("oren")
+	f.swap("oren")
+	f.awardXP(3000)
+	trainCore(t, f, "oren")
+	for choice, path := range f.rules.Mastery.Trees.Techniques.Paths["bloom"] {
+		if path.Effect == "nectar" {
+			pulse(f, fieldCommand{Action: f.talentFrame("oren").Techniques[choice].Action})
+		}
+	}
+	f.rest(&f.Progress)
+	f.Progress.HP[tank] = 1
+	f.Cooldowns["wound:"+f.Lineup[tank]] = 3
+	e := &f.Foes[0]
+	f.warp(e.point)
+	e.Chasing, e.HP, e.MaxHP = true, 1000, 1000
+	f.Target = e.ID
+	f.cast("mend")
+	if f.incomingNectar(healer, false) <= 0 {
+		t.Fatal("expected Nectar on an engaged target")
+	}
+	enemy := *e
+	checkMendLanding(t, f, func() {
+		if *e != enemy {
+			t.Fatal("preview applied offensive effects")
+		}
+		f.finishCast()
+	})
+}

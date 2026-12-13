@@ -476,59 +476,82 @@ func (f *fieldSession) signatures() bool {
 }
 func (f *fieldSession) guarded(i int) bool { return f.Shield > 0 && (i == tank || f.signatures()) }
 
+// Compute the health portion at impact, independently of mana, shield and
+// offensive effects. A queued cast uses the same triage and visibility rules.
+func (f *fieldSession) mendAmounts(i, level int, group bool) (amounts [enemyID]int) {
+	trait := f.hero(f.Lineup[i]).Trait
+	if !group {
+		if target := f.triage(i); target >= 0 {
+			amounts[target] = 10 + level
+			if level >= f.rules.ApprenticeLevel && trait == "spring" && f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
+				amounts[target] += f.rules.Apprentice[trait].Amount
+			}
+		}
+		return
+	}
+	amount := 16 + level*2
+	switch trait {
+	case "barrier":
+		amount = 9 + level
+	case "bloom":
+		amount = 11 + level
+	}
+	for j := range f.Progress.Size {
+		if f.aidVisible(i, j) {
+			amounts[j] = amount
+		}
+	}
+	return
+}
+
+func (f *fieldSession) bloomAllowed(i int, automatic bool) bool {
+	if automatic {
+		if p, ok := f.activeProfile(i); ok {
+			return f.safeBloom(i, p)
+		}
+	}
+	return true
+}
+
 func (f *fieldSession) castMend(level int, automatic bool) {
 	i := f.roleIndex(healer)
 	if i < 0 || f.Progress.HP[i] <= 0 {
 		return
 	}
-	if !f.signatures() {
-		if target := f.triage(i); target >= 0 {
-			amount := 10 + level
-			if level >= f.rules.ApprenticeLevel {
-				trait := f.hero(f.Lineup[i]).Trait
-				a := f.rules.Apprentice[trait]
-				switch trait {
-				case "spring":
-					if f.Progress.HP[target]*2 < f.member(f.Progress, target).MaxHP {
-						amount += a.Amount
+	trait := f.hero(f.Lineup[i]).Trait
+	group := f.signatures()
+	if group {
+		switch trait {
+		case "barrier":
+			f.Shield = max(f.Shield, f.veilDuration(i))
+		case "bloom":
+			if f.bloomAllowed(i, automatic) {
+				for j := range f.Foes {
+					e := &f.Foes[j]
+					if f.bloomTarget(i, e) {
+						f.hit(e, i, bloomPower(level), "bloom")
 					}
-				case "barrier":
-					f.Mana[target] = min(100, f.Mana[target]+float64(a.Amount))
-				case "bloom":
-					f.Attack[i] = max(0, f.Attack[i]-a.Seconds)
 				}
 			}
-			f.heal(i, target, amount)
-		}
-		return
-	}
-	trait := f.hero(f.Lineup[i]).Trait
-	amount := 16 + level*2
-	switch trait {
-	case "barrier":
-		amount = 9 + level
-		f.Shield = max(f.Shield, f.veilDuration(i))
-	case "bloom":
-		amount = 11 + level
-		if automatic {
-			if p, ok := f.activeProfile(i); ok && !f.safeBloom(i, p) {
-				break
-			}
-		}
-		for j := range f.Foes {
-			e := &f.Foes[j]
-			if f.bloomTarget(i, e) {
-				f.hit(e, i, bloomPower(level), "bloom")
-			}
 		}
 	}
-	// Positions may have changed while the spell was channeling.
-	for j := range f.Progress.Size {
-		if f.aidVisible(i, j) {
-			f.heal(i, j, amount)
+	for target, amount := range f.mendAmounts(i, level, group) {
+		if amount == 0 {
+			continue
 		}
+		if !group && level >= f.rules.ApprenticeLevel {
+			a := f.rules.Apprentice[trait]
+			switch trait {
+			case "barrier":
+				f.Mana[target] = min(100, f.Mana[target]+float64(a.Amount))
+			case "bloom":
+				f.Attack[i] = max(0, f.Attack[i]-a.Seconds)
+			}
+		}
+		f.heal(i, target, amount)
 	}
 }
+
 func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {
 	trait := f.hero(f.Lineup[i]).Trait
 	if !f.signatures() {
