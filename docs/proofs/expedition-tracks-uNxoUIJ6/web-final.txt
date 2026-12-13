@@ -1,0 +1,12 @@
+PROFILE first_frame_ms 8841
+PROFILE transition fenn 3104 ms
+PROFILE rail fenn (-807.5, 0.0, 0.0)
+PROFILE wildlife reef_mantis (-807.5, 0.0, 0.0)
+PROFILE fenn {"calls":280,"combat_frames":0,"fps":120.0,"frames":386,"gpu_bytes":208844092.0,"median_ms":8.3,"nodes":5218.0,"p95_ms":9.9,"primitives":162359,"slowest_ms":10.6,"static_bytes":0}
+PROFILE fenn-clean {"calls":187,"combat_frames":0,"fps":120.1,"frames":194,"gpu_bytes":208844092.0,"median_ms":8.3,"nodes":5218.0,"p95_ms":10.0,"primitives":160808,"slowest_ms":11.0,"static_bytes":0}
+PROFILE transition rook 1397 ms
+PROFILE rail rook (-393.157, 0.0, 0.0)
+PROFILE wildlife kiln_newt (-393.157, 0.0125, 0.0)
+PROFILE rook {"calls":268,"combat_frames":0,"fps":120.0,"frames":386,"gpu_bytes":207956988.0,"median_ms":8.3,"nodes":5343.0,"p95_ms":10.2,"primitives":213081,"slowest_ms":16.5,"static_bytes":0}
+PROFILE rook-clean {"calls":178,"combat_frames":0,"fps":120.0,"frames":194,"gpu_bytes":207956988.0,"median_ms":8.3,"nodes":5343.0,"p95_ms":10.0,"primitives":211568,"slowest_ms":10.5,"static_bytes":0}
+PROFILE finished

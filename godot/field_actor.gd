@@ -149,6 +149,10 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	if not enemy:
 		shadow.mesh.size = Vector2(2.1, 2.6)
 		dark.shader = preload("res://sole.gdshader")
+	elif kind in NATIVE_FAUNA:
+		shadow.mesh.size = Vector2(2.2, 3.36 if kind == "kiln_newt" else 2.18) * _rest_scale.y
+		dark.shader = preload("res://predator_contact.gdshader")
+		dark.set_shader_parameter(&"size_factor", _rest_scale.y)
 	shadow.material_override = dark
 	add_child(ring)
 	var disk := PlaneMesh.new()
@@ -412,8 +416,8 @@ func _process(dt: float) -> void:
 	delta.y = 0.
 	var origin := position
 	position = _stride.advance(position, goal, dt)
-	if ground and position.x < -150.:
-		position.y = ground.height(position)
+	if ground and (position.x < -150. or kind in NATIVE_FAUNA):
+		position.y = _surface_height(position)
 	var travel := position - origin
 	travel.y = 0.
 	var speed := travel.length() / maxf(dt, .001)
@@ -666,8 +670,14 @@ func telegraph(info: Dictionary) -> void:
 func _position(info: Dictionary) -> Vector3:
 	var p := Vector3(info.x, 0, info.z)
 	if ground:
-		p.y = ground.height(p)
+		p.y = _surface_height(p)
 	return p
+
+
+func _surface_height(at: Vector3) -> float:
+	# These low creatures solve all limbs against a single bank. Lift the
+	# whole rig and its shadow together over a raised deck, including falls.
+	return ground.height(at) + (ground.sample(at) if kind in NATIVE_FAUNA else 0.)
 
 
 func shoe(at: Vector3) -> float:

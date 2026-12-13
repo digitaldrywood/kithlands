@@ -88,12 +88,14 @@ func _tour() -> void:
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
+	var wildlife := OS.get_environment("FIELD_WILDLIFE") == "1"
 	var laps := int(OS.get_environment("FIELD_TRAVEL_LAPS"))
 	if OS.has_feature("web"):
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
 		crossing = "crossing=1" in flags
+		wildlife = "wildlife=1" in flags
 		laps = 8 if "travel=1" in flags else 0
 	if laps <= 0 and not benchmark:
 		await _window("fight", 15000)
@@ -135,14 +137,20 @@ func _tour() -> void:
 		game.curtain.hide()
 		await get_tree().create_timer(.7).timeout
 		if benchmark:
-			if crossing:
-				_at_rail(snapshot)
+			var visitor: Node3D
+			if crossing or wildlife:
+				_at_rail(snapshot, wildlife)
+				if wildlife:
+					visitor = _wildlife(snapshot)
 				await get_tree().create_timer(1.2).timeout
 			game.set_process(false)
 			await _window(place, 3200)
 			game.hud.hide()
 			game.sky.hide()
 			await _window(place + "-clean", 1600)
+			if visitor:
+				visitor.free()
+				game.actors[snapshot.party[int(snapshot.leader)].id].show()
 			game.hud.show()
 			game.sky.show()
 			game.set_process(true)
@@ -265,7 +273,7 @@ func _travel(laps: int) -> void:
 
 # Choose a real paired railing and frame the party leader beside one fitting.
 # Only the disconnected rendering rehearsal uses this local snapshot.
-func _at_rail(snapshot: Dictionary) -> void:
+func _at_rail(snapshot: Dictionary, wildlife: bool) -> void:
 	var lights: MultiMesh = game.region._landscape_root.get_node("BridgeLights").multimesh
 	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
 	var start := Vector3(lead.x, 0., lead.z)
@@ -282,15 +290,40 @@ func _at_rail(snapshot: Dictionary) -> void:
 			var d := start.distance_squared_to(at)
 			if d < nearest:
 				nearest = d
-				destination = at.move_toward(other, 1.12)
+				destination = at.lerp(other, .5) if wildlife else at.move_toward(other, 1.12)
 	if is_inf(nearest):
 		_failed = true
 		push_error("No paired bridge posts")
 		return
 	lead.x = destination.x
 	lead.z = destination.z
-	game.lens = .43
+	game.lens = .46 if wildlife else .43
+	if wildlife:
+		game.tilt = .39
 	game.receive(snapshot)
 	game.center = game.actors[lead.id].goal
 	game.actors[lead.id].rotation.y = -.35
 	print("PROFILE rail ", snapshot.story.id, " ", game.center)
+
+
+# Place the actual regional rig in the same lighting as the hero test.
+# Keep this isolated from selection, combat, drops and the server save.
+func _wildlife(snapshot: Dictionary) -> Node3D:
+	var lead: Dictionary = snapshot.party[int(snapshot.leader)]
+	game.actors[lead.id].hide()
+	var visitor := preload("res://field_actor.gd").new()
+	game.add_child(visitor)
+	visitor.ground = game.region.footing
+	var model := "reef_mantis" if snapshot.story.id == "fenn" else "kiln_newt"
+	visitor.spawn({
+		"id": "visitor", "kind": "slime", "model": model, "variant": "guardian",
+		"x": lead.x, "z": lead.z
+	}, true)
+	visitor.rotation.y = -.89
+	visitor.ring.hide()
+	visitor.badge.hide()
+	visitor.phase = 0.
+	visitor._process(1. / 60.)
+	visitor.set_process(false)
+	print("PROFILE wildlife ", model, " ", visitor.position)
+	return visitor

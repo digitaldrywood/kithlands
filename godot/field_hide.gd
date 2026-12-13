@@ -24,6 +24,7 @@ const PIGMENT := {
 }
 const DETAIL := preload("res://field_hide.gdshader")
 const FIBRES := preload("res://surfaces/oak.png")
+const GRAIN := preload("res://surfaces/hide.png")
 const SPECKLE := preload("res://surfaces/moraine.png")
 static var cache := {}
 static var focused := {}
@@ -115,7 +116,9 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			continue
 
 		var bell := kind == "slime" and mesh.name == &"Beast"
-		var key := [kind, source, livery, wing, bell]
+		# The smooth stalk eyes share a base material with the hard shell.
+		var shell := kind == "reef_mantis" and not str(mesh.name).begins_with("Lens")
+		var key := [kind, source, livery, wing, bell, shell]
 		if not cache.has(key):
 			var finish := ShaderMaterial.new()
 			finish.shader = DETAIL
@@ -134,7 +137,11 @@ static func _surface(mesh: MeshInstance3D, kind: String, livery: String, wing: b
 			finish.set_shader_parameter(
 				"gel", kind == "slime" and source.resource_name == "Acid glaze"
 			)
-			finish.set_shader_parameter("texture_field", FIBRES if fur else SPECKLE)
+			var hide := kind == "kiln_newt" and source.resource_name == "Storm pelt"
+			finish.set_shader_parameter("newt", hide)
+			finish.set_shader_parameter("shell", shell)
+			var field := FIBRES if fur else SPECKLE
+			finish.set_shader_parameter("texture_field", GRAIN if hide else field)
 			finish.set_shader_parameter("rough", source.roughness)
 			finish.set_shader_parameter("metal", source.metallic)
 			cache[key] = finish

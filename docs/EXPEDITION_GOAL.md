@@ -138,7 +138,7 @@ Develop a reusable rendering and shader library covering:
 - [x] Dynamic lighting
 - [ ] Selective bloom and emissive materials · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.
 - [ ] Local illumination from magical objects and environmental sources · [Pearls, basalt bands and rail lamps](proofs/expedition-lights-g714VZux/README.md) light fixed terrain and crossings. [Bridge lamps](proofs/expedition-lamplight-K39q6Y8r/README.md) also light field characters in both benchmarks. Other regions and magical objects remain open.
-- [ ] Contact shadows · [Animated boots, fins and sloped decks](proofs/expedition-contacts-nVP5wAZU/README.md) verified for heroes. Enemy limbs, props and uneven ledges still need work.
+- [ ] Contact shadows · [Animated boots, fins and sloped decks](proofs/expedition-contacts-nVP5wAZU/README.md) verified for heroes. [Reef mantis and kiln newt](proofs/expedition-tracks-uNxoUIJ6/README.md) now have independent foot shadows. Other enemies, props and uneven ledges remain open.
 - [ ] Ambient occlusion · [Sand troughs and basalt fissures](proofs/expedition-relief-Iw40VgBu/README.md) verified in both benchmarks. Other regions and dynamic objects still need review.
 - [x] Atmospheric perspective
 - [ ] Volumetric effects and efficient browser approximations
@@ -183,7 +183,7 @@ Improve:
 - [ ] Facial structure
 - [ ] Eyes, hair, beards and expressions · [Gaze and blink timing](proofs/expedition-gaze-TsuN2Om5/README.md) checked for all nine playable rigs. Hair, facial expression range and enemy faces need further work.
 - [ ] Hands, feet and extremities
-- [ ] Skin, scales, bark, fur and other organic materials
+- [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints
 - [ ] Character silhouettes
 - [ ] Race-specific anatomy

@@ -122,7 +122,8 @@ async function capture(dir) {
       );
     });
     const crossing = process.env.FIELD_CROSSING === "1" ? "&crossing=1" : "";
-    await page.goto(origin + "/?benchmark=1" + crossing);
+    const wildlife = process.env.FIELD_WILDLIFE === "1" ? "&wildlife=1" : "";
+    await page.goto(origin + "/?benchmark=1" + crossing + wildlife);
     const finish = await page.waitForEvent("console", {
       predicate: (m) => /PROFILE (finished|incomplete)/.test(m.text()),
       timeout: 120000,

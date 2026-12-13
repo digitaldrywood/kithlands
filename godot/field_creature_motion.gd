@@ -505,6 +505,7 @@ func fall(actor: Node3D, dt: float) -> bool:
 			end = Vector3(.015, -.12, -.035)
 			_slump(body, Vector3.ZERO, buckle)
 			_native.fall(buckle, trail, _slump)
+			actor.shadow.material_override.set_shader_parameter(&"support", 1. - buckle)
 		"lockjaw", "tollkeeper":
 			var croc: bool = actor.kind == "lockjaw"
 			# Rock off the lead foot, then roll back onto the belly or shell.

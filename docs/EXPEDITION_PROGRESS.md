@@ -4,6 +4,24 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Reef mantis and kiln newt
+
+[Sixteen matched captures, live encounters, timings and commands](proofs/expedition-tracks-uNxoUIJ6/README.md)
+on `codex/old-mill-3d` from d7fa18dc. Inspected the 1280 × 720 views in
+`field-comparison-ds6xdrrx/index.html`. Moved the review camera to clear
+the rail and separated the mantis eye material after examining the first
+shell pattern. Animated feet, the newt's tail and both body shadows
+share one plane per animal. A sharp step still needs separate support.
+
+The bank test covers both species at three sizes, three grades for
+guardians, collapse, revival and deck clearance. Highlight, patrol,
+landing and stride tests passed, along with 880 client tests, the client
+build and benchmark formatting. Chrome ran two isolated battles in
+`landmark-rook-L1Yr07` and `landmark-fenn-4pBgFl`. Inspected the warning,
+impact and recovery frames and 14 Mac smoke screens in
+`tracks-uNxoUIJ6/mac.jpg`. Local releases are `Kithlands-Browser-P9LSE9ot`
+and `expedition-19924/Kithlands.app`. No campaign rules or save changes.
+
 ## December 12 · Foot placement and swimmer recovery
 
 [Captures, limits and reproduction commands](proofs/expedition-contacts-nVP5wAZU/README.md)

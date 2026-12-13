@@ -26,7 +26,7 @@ func _skins(actor: ACTOR) -> Array:
 
 
 func _run() -> void:
-	for kind in ["wolf", "bat", "kiln_newt"]:
+	for kind in ["wolf", "bat", "kiln_newt", "reef_mantis"]:
 		var info := {
 			"id": "one",
 			"name": "Trial",
@@ -48,6 +48,30 @@ func _run() -> void:
 		second.spawn(other, true)
 		var plain := _skins(first)
 		_check(not plain.is_empty() and plain == _skins(second), kind + " shared base")
+		var grain := false
+		var shell := false
+		for skin in plain:
+			shell = shell or skin.get_shader_parameter("shell")
+			if skin.get_shader_parameter("newt"):
+				grain = true
+				_check(
+					skin.get_shader_parameter("texture_field") == preload("res://surfaces/hide.png"),
+					kind + " skin grain"
+				)
+		_check(grain == (kind == "kiln_newt"), kind + " newt skin")
+		_check(shell == (kind == "reef_mantis"), kind + " shell")
+		if shell:
+			for side in ["LensL", "LensR"]:
+				var lens := first.rig.find_child(side, true, false) as MeshInstance3D
+				var checked := 0
+				for index in lens.mesh.get_surface_count():
+					var eye := lens.get_active_material(index)
+					if eye is ShaderMaterial:
+						_check(not eye.get_shader_parameter("shell"), side + " shell on eye")
+						checked += 1
+					else:
+						_check(eye.emission_enabled, side + " missing glint")
+				_check(checked > 0, side + " missing lens")
 		first.update(info, true, 1., null)
 		var lit := _skins(first)
 		_check(

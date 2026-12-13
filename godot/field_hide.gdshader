@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D texture_field : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool pelt;
+uniform bool newt;
+uniform bool shell;
 uniform bool winter;
 uniform bool wing;
 uniform bool silk;
@@ -49,6 +51,7 @@ void fragment(){
 	vec3 w = pow(direction, vec3(4.));
 	w /= max(0.0001, dot(w,vec3(1.0)));
 	vec2 stretch = pelt ? vec2(2.7, 1.06) : vec2(1.68);
+	if (newt) stretch = vec2(1.48, 1.19);
 	vec4 detail = texture(texture_field, p.yz*stretch)*w.x
 		+ texture(texture_field, p.xz*stretch)*w.y
 		+ texture(texture_field, p.xy*stretch)*w.z;
@@ -62,6 +65,33 @@ void fragment(){
 	METALLIC = metal;
 	if (dot(NORMAL,VIEW)<0.) NORMAL=-NORMAL;
 	vec2 tilt = (detail.rg - 0.5) * (pelt ? 0.46 : 0.19);
+	// Both patterns use mesh space, so the markings turn with the limb.
+	// Attenuate at gameplay distances before the small bands alias.
+	if (newt || shell) {
+		float near_detail = 1.0 - smoothstep(.004, .019, length(fwidth(p)));
+		float fold = sin(31.0*p.z + 7.0*p.y + 1.4*sin(18.0*p.x));
+		float spots = sin(49.0*p.x + 3.0*fold) * sin(37.0*p.y + 29.0*p.z);
+		if (newt) {
+			// Raised skin islands bordered by darker grooves and russet flecks.
+			float ridge = smoothstep(.84, .99, detail.b);
+			float fleck = smoothstep(.51, .91, spots + variation) * near_detail;
+			ALBEDO *= mix(.48, 1.12, ridge) * (1.0 + .16 * fold);
+			ALBEDO += vec3(.25, .072, .016) * fleck * ridge;
+			tilt *= 5.2;
+			ROUGHNESS = clamp(detail.a - .14*ridge, .32, .79);
+		} else {
+			// Thin pale growth lines and bands of deep blue at the shell edge.
+			float stripe = sin(96.0*p.z + 29.0*p.y + 2.5*fold + 3.0*variation);
+			float rim = pow(1.0 - clamp(grazing, 0.0, 1.0), 2.);
+			float bead = smoothstep(.61, .9, spots + variation) * near_detail;
+			ALBEDO *= mix(vec3(.56,.67,.73), vec3(.98), smoothstep(-.95, .4, fold));
+			ALBEDO += vec3(.087,.14,.12) * bead;
+			ALBEDO *= 1.0 + .16 * stripe * near_detail;
+			ROUGHNESS = clamp(.36 + .09*stripe*near_detail - .48*variation, .22, .66);
+			tilt *= 1.85;
+			EMISSION += vec3(.012,.075,.084) * rim;
+		}
+	}
 	vec3 slope = vec3(0.,tilt)*w.x+vec3(tilt.x,0.,tilt.y)*w.y+vec3(tilt,0.)*w.z;
 	NORMAL = normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(slope,0.)).xyz);
 	if(gel){

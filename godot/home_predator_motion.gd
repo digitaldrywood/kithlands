@@ -6,6 +6,7 @@ var mantis := false
 var step := 0.
 var span := .77
 var limbs: Array[Limb] = []
+var _feet := PackedVector4Array()
 
 
 # Build straight from the two links in the imported rest pose. The toe
@@ -70,6 +71,7 @@ func bind(body: Node3D) -> void:
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		joint[str(node.name)] = node
 	mantis = joint.has("Fan")
+	_feet.resize(6)
 	span = .71 if mantis else .77
 	for side in ["L", "R"]:
 		for i in (3 if mantis else 2):
@@ -140,6 +142,28 @@ func advance(actor: Node3D, hit: float, opening: float, flinch: float, effort: f
 			joint["Gill" + side].rotation.y = s * (
 				.086 * sin(phase * 4.1) + .53 * opening + .18 * effort - .26 * flinch
 			)
+
+	_project(actor, size)
+
+
+func _project(actor: Node3D, size: float) -> void:
+	# Sample the final joints after reach limits and pad rotation, never
+	# the requested stride. The inverse includes the sampled bank.
+	var inverse: Transform3D = actor.shadow.global_transform.affine_inverse()
+	var mat := actor.shadow.material_override as ShaderMaterial
+	for i in limbs.size():
+		var limb := limbs[i]
+		var at := limb.lower.to_global(limb.end)
+		if limb.pad:
+			at = limb.pad.to_global(Vector3(0., -.05, .10))
+		var p := inverse * at
+		_feet[i] = Vector4(p.x, p.z, p.y + actor.PATCH_HEIGHT, size * (.081 if mantis else .135))
+	var chest: Vector3 = inverse * actor.body.global_position
+	var tip: Vector3 = chest if mantis else inverse * joint.Wake3.global_position
+	mat.set_shader_parameter(&"chest", Vector2(chest.x, chest.z))
+	mat.set_shader_parameter(&"tail", Vector2(tip.x, tip.z))
+	mat.set_shader_parameter(&"feet", _feet)
+	mat.set_shader_parameter(&"support", 1.)
 
 
 func fall(buckle: float, trail: float, slump: Callable) -> void:

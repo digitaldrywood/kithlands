@@ -33,6 +33,7 @@ func _run() -> void:
 		a.free()
 	for model in ACTOR.NATIVE_FAUNA:
 		_stride(model)
+		_deck(model)
 	quit(1 if failed else 0)
 
 
@@ -53,6 +54,8 @@ func _sequence(a: Node3D, parts: Dictionary, slope: Vector2) -> void:
 		var hit := smoothstep(0., .69, clock) * (1. - smoothstep(.69, 1., clock))
 		var recoil := maxf(0., 1. - (i % 9) * .117) if i >= 90 else 0.
 		a._creature.advance(a, path * .09 * a.motion, .03, hit, sin(PI * recoil) * recoil)
+		if a.kind in ACTOR.NATIVE_FAUNA:
+			_check_feet(a)
 		var floor_y := _height(parts, normal)
 		low = minf(low, floor_y)
 		high = maxf(high, floor_y)
@@ -87,6 +90,34 @@ func _height(parts: Dictionary, normal: Vector3) -> float:
 	return low
 
 
+func _check_feet(a: Node3D) -> void:
+	var mat := a.shadow.material_override as ShaderMaterial
+	var marks = mat.get_shader_parameter("feet")
+	if not marks is PackedVector4Array or marks.size() != 6 or mat.get_shader_parameter("support") != 1.:
+		if not failed:
+			push_error(a.kind + " missing independent foot shadows")
+		failed = true
+		return
+	var limbs: Array = a._creature._native.limbs
+	for i in marks.size():
+		var mark: Vector4 = marks[i]
+		if i >= limbs.size():
+			if mark != Vector4.ZERO:
+				push_error(a.kind + " stray shadow on unused leg")
+				failed = true
+			continue
+		var limb = limbs[i]
+		var toe: Vector3 = limb.lower.to_global(limb.end)
+		if limb.pad:
+			toe = limb.pad.to_global(Vector3(0., -.05, .10))
+		var point := Vector3(mark.x, mark.z - ACTOR.PATCH_HEIGHT, mark.y)
+		var projected: Vector3 = a.shadow.to_global(point)
+		if not mark.is_finite() or mark.w <= 0. or projected.distance_to(toe) > .002:
+			if not failed:
+				push_error("%s foot %d at %s but shadow at %s" % [a.kind, i, toe, projected])
+			failed = true
+
+
 # All sizes advance the same joint phase for a given body-relative trip.
 # Check the held toe against the ground as the body travels one cycle.
 func _stride(model: String) -> void:
@@ -101,15 +132,28 @@ func _stride(model: String) -> void:
 		a.phase = 0.
 		var driver = a._creature._native
 		var worst := 0.
+		var peak := PackedFloat32Array()
+		peak.resize(driver.limbs.size())
 		for i in range(1, 101):
 			var delta := Vector3.BACK * span * .01
 			a.position += delta * a._rest_scale
 			a.phase += .01
 			a._creature.advance(a, delta, .01, 0., 0.)
-			for limb in driver.limbs:
+			_check_feet(a)
+			if failed:
+				a.free()
+				return
+			var marks: PackedVector4Array = a.shadow.material_override.get_shader_parameter("feet")
+			for j in driver.limbs.size():
+				var limb = driver.limbs[j]
+				peak[j] = maxf(peak[j], marks[j].z)
 				var t := fposmod(i * .01 + limb.offset, 1.)
 				if t > .55:
 					continue
+				var rest_y: float = limb.foot.y - (.05 if limb.pad else 0.)
+				if absf(marks[j].z - rest_y * a._rest_scale.y) > .002:
+					push_error("%s %s foot %d floating in stance" % [model, variant, j])
+					failed = true
 				var mark: Vector3 = limb.foot + Vector3.BACK * (i * .01 + .28 - t) * span
 				var toe: Vector3 = limb.lower.to_global(limb.end)
 				worst = maxf(worst, toe.distance_to(mark * a._rest_scale))
@@ -117,4 +161,41 @@ func _stride(model: String) -> void:
 		if not is_finite(worst) or worst > .002:
 			failed = true
 			push_error("Slipping in support phase " + model + " " + variant)
+		for lift in peak:
+			if lift < .055 * a._rest_scale.y:
+				push_error("No shadow lift during swing " + model + " " + variant)
+				failed = true
+		for tick in 60:
+			if a._creature.fall(a, .02):
+				break
+		if a.shadow.material_override.get_shader_parameter("support") != 0.:
+			push_error("Foot shadows remained after collapse " + model + " " + variant)
+			failed = true
+		a._creature.revive(a.rig, a._rest_scale)
+		a._creature.advance(a, Vector3.ZERO, .01, 0., 0.)
+		_check_feet(a)
 		a.free()
+
+
+func _deck(model: String) -> void:
+	var a := ACTOR.new()
+	root.add_child(a)
+	a.set_process(false)
+	var grid := preload("res://field_footing.gd").new()
+	for x in range(-12, 13):
+		for z in range(-12, 13):
+			grid._land[Vector2i(x, z)] = .104
+	a.ground = grid
+	a.spawn({"id": "study", "kind": "slime", "model": model, "x": 0., "z": 0.}, true)
+	for tick in 3:
+		a._process(1. / 60.)
+		_check_feet(a)
+		if not is_equal_approx(a.shadow.global_position.y, .104 + ACTOR.PATCH_HEIGHT):
+			push_error(model + " contact buried in bridge")
+			failed = true
+	grid.unload()
+	a._process(1. / 60.)
+	if not is_equal_approx(a.shadow.global_position.y, ACTOR.PATCH_HEIGHT):
+		push_error(model + " retained bridge height")
+		failed = true
+	a.free()
