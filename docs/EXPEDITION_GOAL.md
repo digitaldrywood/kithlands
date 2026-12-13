@@ -462,6 +462,8 @@ being knocked down.
 
 Do not artificially inflate difficulty through health increases alone.
 
+- [ ] Balance follow-up · [Matched Vesper rematches and two-seed pressure tests](proofs/expedition-vesper-OGXRl91V/README.md) show an avoidable wipe. Check why late guardians never triggered aftershocks in the five completed Auto runs.
+
 ## 10. GATHERING, CRAFTING AND ECONOMY
 
 Build a connected, rewarding profession and economy system.

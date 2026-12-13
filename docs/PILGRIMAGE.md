@@ -1,5 +1,10 @@
 # Expedition pacing and restart gate
 
+[Compare the same party against Vesper](proofs/expedition-vesper-OGXRl91V/README.md)
+with and without active special abilities, including the camp rematch.
+Use the two saved starting points to separate the effect of player input
+from the benefit of restoring a downed tank.
+
 Run from the repository root. The first command after changing directories runs a quick regression for saving before the first objective. The longer test is opt-in. It uses separate temporary directories for each run and needs neither a running server nor a player's save.
 
 ```sh

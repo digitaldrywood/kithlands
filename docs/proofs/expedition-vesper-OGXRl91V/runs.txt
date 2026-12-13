@@ -1,0 +1,102 @@
+>>> profiles
+    pilgrimage_test.go:371: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:387: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:510: Amber Court (+112.5s) 667.2s / 117.9s combat, 32 encounters, 240 actions, 1925m walked, level 8 (734 XP), minimum HP 60%, 0 downs, 621 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:522: All nine origins (+556.2s) 1223.4s / 230.0s combat, 53 encounters, 453 actions, 3318m walked, level 10 (1312 XP), minimum HP 60%, 0 downs, 1140 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:598: All third contracts · Home (+748.8s) 6523.2s / 1795.8s combat, 326 encounters, 2270 actions, 17402m walked, level 15 (7977 XP), minimum HP 52%, 0 downs, 6521 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:263: TOTAL seed=9107 ticks=65232 wall=1m57.823s ticks/s=553.6 save_count=20 largest_save=138178 bytes save_total=130ms reload_total=3.092s combat=27.5%
+    pilgrimage_test.go:114: PRESSURE seed=9107 mode=profiles encounters=326 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (117.82s)
+    --- PASS: TestPilgrimage/seed_9107_profiles (117.82s)
+PASS
+>>> profiles-relaxed
+    pilgrimage_test.go:371: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:387: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:510: Amber Court (+118.5s) 677.7s / 119.3s combat, 33 encounters, 236 actions, 1929m walked, level 8 (750 XP), minimum HP 49%, 0 downs, 631 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:522: All nine origins (+557.1s) 1234.8s / 232.6s combat, 54 encounters, 444 actions, 3318m walked, level 10 (1328 XP), minimum HP 40%, 0 downs, 1150 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:598: All third contracts · Home (+792.0s) 6791.7s / 1951.2s combat, 331 encounters, 2124 actions, 17561m walked, level 15 (8053 XP), minimum HP 40%, 0 downs, 6569 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:263: TOTAL seed=9107 ticks=67917 wall=2m3.316s ticks/s=550.8 save_count=20 largest_save=140424 bytes save_total=71ms reload_total=2.912s combat=28.7%
+    pilgrimage_test.go:114: PRESSURE seed=9107 mode=profiles-relaxed encounters=331 downs=0 wipes=0 low=40 slow_turns=1298 skipped_interrupts=102
+--- PASS: TestPilgrimage (123.32s)
+    --- PASS: TestPilgrimage/seed_9107_profiles-relaxed (123.32s)
+PASS
+>>> profiles-only
+    pilgrimage_test.go:372: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:388: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:511: Amber Court (+144.0s) 738.3s / 188.9s combat, 35 encounters, 180 actions, 1931m walked, level 8 (775 XP), minimum HP 7%, 0 downs, 644 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:523: All nine origins (+568.8s) 1307.1s / 316.7s combat, 55 encounters, 374 actions, 3321m walked, level 10 (1340 XP), minimum HP 7%, 0 downs, 1156 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:599: All third contracts · Home (+969.3s) 7910.1s / 3184.6s combat, 335 encounters, 955 actions, 17578m walked, level 15 (8048 XP), minimum HP 7%, 0 downs, 6572 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:264: TOTAL seed=9107 ticks=79101 wall=2m3.727s ticks/s=639.3 save_count=20 largest_save=139340 bytes save_total=80ms reload_total=2.567s combat=40.3%
+    pilgrimage_test.go:115: PRESSURE seed=9107 mode=profiles-only encounters=335 downs=0 wipes=0 low=7 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (123.73s)
+    --- PASS: TestPilgrimage/seed_9107_profiles-only (123.73s)
+PASS
+>>> 7331-profiles
+    pilgrimage_test.go:372: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:388: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:511: Amber Court (+135.9s) 705.9s / 118.8s combat, 34 encounters, 245 actions, 2086m walked, level 8 (757 XP), minimum HP 61%, 0 downs, 631 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:523: All nine origins (+555.3s) 1261.2s / 231.0s combat, 55 encounters, 458 actions, 3478m walked, level 10 (1335 XP), minimum HP 61%, 0 downs, 1150 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:599: All third contracts · Home (+748.8s) 6573.6s / 1807.4s combat, 330 encounters, 2285 actions, 17542m walked, level 15 (8033 XP), minimum HP 52%, 0 downs, 6554 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:264: TOTAL seed=7331 ticks=65736 wall=1m43.954s ticks/s=632.4 save_count=20 largest_save=138950 bytes save_total=103ms reload_total=2.715s combat=27.5%
+    pilgrimage_test.go:115: PRESSURE seed=7331 mode=profiles encounters=330 downs=0 wipes=0 low=52 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (103.96s)
+    --- PASS: TestPilgrimage/seed_7331_profiles (103.96s)
+PASS
+>>> 7331-profiles-relaxed
+    pilgrimage_test.go:372: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:388: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:511: Amber Court (+150.3s) 729.0s / 128.9s combat, 36 encounters, 250 actions, 2085m walked, level 8 (792 XP), minimum HP 63%, 0 downs, 655 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:523: All nine origins (+557.4s) 1286.4s / 242.8s combat, 57 encounters, 459 actions, 3476m walked, level 10 (1370 XP), minimum HP 53%, 0 downs, 1174 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:599: All third contracts · Home (+792.9s) 6765.9s / 1965.2s combat, 320 encounters, 2108 actions, 17468m walked, level 15 (7867 XP), minimum HP 50%, 0 downs, 6458 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:264: TOTAL seed=7331 ticks=67659 wall=1m46.173s ticks/s=637.3 save_count=20 largest_save=137042 bytes save_total=72ms reload_total=2.681s combat=29.0%
+    pilgrimage_test.go:115: PRESSURE seed=7331 mode=profiles-relaxed encounters=320 downs=0 wipes=0 low=50 slow_turns=1291 skipped_interrupts=105
+--- PASS: TestPilgrimage (106.17s)
+    --- PASS: TestPilgrimage/seed_7331_profiles-relaxed (106.17s)
+PASS
+>>> 7331-profiles-only
+    pilgrimage_test.go:372: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:388: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=28 elapsed=676.1s location={293.7600000000002 0} objective="Watch enemy casts • Guard or interrupt" target="vault_belfry"
+    pilgrimage_test.go:511: Amber Court (+206.1s) 810.3s / 225.3s combat, 36 encounters, 186 actions, 2083m walked, level 8 (792 XP), minimum HP 0%, 1 downs, 655 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:80: WIPE encounter=37 elapsed=907.9s location={351.64048773235277 -39.64048773235279} objective="Watch enemy casts • Guard or interrupt" target="vault_hound"
+    pilgrimage_test.go:517: Vesper survived at 1084.8s {-5 0}, "Explore the valley and hunt for relics" / "Moonwell", target "", HP [77 67 70], pending
+    pilgrimage_test.go:115: PRESSURE seed=7331 mode=profiles-only encounters=37 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+--- FAIL: TestPilgrimage (13.90s)
+    --- FAIL: TestPilgrimage/seed_7331_profiles-only (13.90s)
+FAIL
+FAIL	github.com/digitaldrywood/kithlands/cmd/mill_preview	14.066s
+FAIL
+>>> repeat
+    pilgrimage_test.go:382: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:398: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=28 elapsed=676.1s location={293.7600000000002 0} objective="Watch enemy casts • Guard or interrupt" target="vault_belfry"
+    pilgrimage_test.go:521: Amber Court (+206.1s) 810.3s / 225.3s combat, 36 encounters, 186 actions, 2083m walked, level 8 (792 XP), minimum HP 0%, 1 downs, 655 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:566: CONTROL camp=false hp=[0 67 70] companions_only=false won=true downs=0 wipes=0 elapsed=57.6s
+    field_campaign_test.go:80: WIPE encounter=37 elapsed=907.9s location={351.64048773235277 -39.64048773235279} objective="Watch enemy casts • Guard or interrupt" target="vault_hound"
+    pilgrimage_test.go:579: Recovered at camp after Vesper (+98.1s) 908.4s / 319.2s combat, 37 encounters, 188 actions, 2097m walked, level 8 (792 XP), minimum HP 0%, 3 downs, 655 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:566: CONTROL camp=true hp=[77 67 70] companions_only=true won=true downs=0 wipes=0 elapsed=51.3s
+    pilgrimage_test.go:588: Vesper rematch won (+47.7s) 956.1s / 345.6s combat, 40 encounters, 200 actions, 2182m walked, level 8 (872 XP), minimum HP 0%, 3 downs, 743 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:122: PRESSURE seed=7331 mode=vesper-retry encounters=40 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (10.80s)
+    --- PASS: TestPilgrimage/seed_7331_vesper-retry (10.80s)
+--- PASS: TestPilgrimageProfilePacing (0.21s)
+    field_campaign_test.go:80: WIPE encounter=0 elapsed=0.2s location={-273.4 -1.6} objective="Silence the colony" target="origin_alden_1"
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=0 elapsed=0.2s location={-273.4 -1.6} objective="Silence the colony" target="origin_alden_1"
+--- PASS: TestVeteranWipeMetrics (0.09s)
+    pilgrimage_test.go:382: Founder (+83.7s) 83.7s / 12.2s combat, 3 encounters, 22 actions, 258m walked, level 2 (38 XP), minimum HP 94%, 0 downs, 20 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:398: Founding party (+174.9s) 258.6s / 38.2s combat, 9 encounters, 88 actions, 710m walked, level 4 (150 XP), minimum HP 68%, 0 downs, 94 gold, 0 aftershocks (0 hits)
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=28 elapsed=676.1s location={293.7600000000002 0} objective="Watch enemy casts • Guard or interrupt" target="vault_belfry"
+    pilgrimage_test.go:521: Amber Court (+206.1s) 810.3s / 225.3s combat, 36 encounters, 186 actions, 2083m walked, level 8 (792 XP), minimum HP 0%, 1 downs, 655 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:566: CONTROL camp=false hp=[0 67 70] companions_only=false won=true downs=0 wipes=0 elapsed=57.6s
+    field_campaign_test.go:80: WIPE encounter=37 elapsed=907.9s location={351.64048773235277 -39.64048773235279} objective="Watch enemy casts • Guard or interrupt" target="vault_hound"
+    pilgrimage_test.go:579: Recovered at camp after Vesper (+98.1s) 908.4s / 319.2s combat, 37 encounters, 188 actions, 2097m walked, level 8 (792 XP), minimum HP 0%, 3 downs, 655 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:566: CONTROL camp=true hp=[77 67 70] companions_only=true won=true downs=0 wipes=0 elapsed=51.3s
+    pilgrimage_test.go:588: Vesper rematch won (+47.7s) 956.1s / 345.6s combat, 40 encounters, 200 actions, 2182m walked, level 8 (872 XP), minimum HP 0%, 3 downs, 743 gold, 0 aftershocks (0 hits)
+    pilgrimage_test.go:122: PRESSURE seed=7331 mode=vesper-retry encounters=40 downs=3 wipes=1 low=0 slow_turns=0 skipped_interrupts=0
+--- PASS: TestPilgrimage (9.93s)
+    --- PASS: TestPilgrimage/seed_7331_vesper-retry (9.93s)
+--- PASS: TestPilgrimageProfilePacing (0.20s)
+    field_campaign_test.go:80: WIPE encounter=0 elapsed=0.2s location={-273.4 -1.6} objective="Silence the colony" target="origin_alden_1"
+    field_campaign_test.go:86: FIRST DOWN hero=alden encounter=0 elapsed=0.2s location={-273.4 -1.6} objective="Silence the colony" target="origin_alden_1"
+--- PASS: TestVeteranWipeMetrics (0.09s)
+PASS

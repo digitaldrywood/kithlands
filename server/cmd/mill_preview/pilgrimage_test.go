@@ -24,7 +24,12 @@ func TestPilgrimage(t *testing.T) {
 	}
 	for _, raw := range strings.Split(seeds, ",") {
 		option, mode, hasMode := strings.Cut(strings.TrimSpace(raw), "/")
-		if hasMode && !slices.Contains([]string{"profiles", "manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry", "techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works", "network", "toolsmith", "careers", "projects", "grand", "grand-alt"}, mode) {
+		if hasMode && !slices.Contains([]string{
+			"profiles", "profiles-relaxed", "profiles-only", "vesper-retry",
+			"manual", "bonds", "bonds-alt", "tempest", "tempest-mobile", "tempest-retry",
+			"techniques", "techniques-alt", "prepared", "fieldwork", "crossing", "works",
+			"network", "toolsmith", "careers", "projects", "grand", "grand-alt",
+		}, mode) {
 			t.Fatalf("unknown companion setting %q", mode)
 		}
 		seed, err := strconv.ParseInt(option, 10, 64)
@@ -52,6 +57,7 @@ type pilgrimage struct {
 	tempest     bool
 	manual      bool
 	profiles    bool
+	vesperRetry bool
 	bonds       int
 }
 
@@ -99,14 +105,22 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		}
 	}
 	p := &pilgrimage{
-		tempest:  strings.HasPrefix(mode, "tempest"),
-		mobile:   mode == "tempest-mobile",
-		prepared: mode == "tempest-mobile" || mode == "tempest" || mode == "prepared",
-		retry:    mode == "tempest-retry",
-		manual:   mode == "manual",
-		profiles: mode == "profiles",
-		campaign: &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
-		path:     path,
+		tempest:     strings.HasPrefix(mode, "tempest"),
+		mobile:      mode == "tempest-mobile",
+		prepared:    mode == "tempest-mobile" || mode == "tempest" || mode == "prepared",
+		retry:       mode == "tempest-retry",
+		manual:      mode == "manual",
+		profiles:    strings.HasPrefix(mode, "profiles") || mode == "vesper-retry",
+		vesperRetry: mode == "vesper-retry",
+		campaign:    &campaign{t: t, f: loaded, v: loaded.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100},
+		path:        path,
+	}
+	p.relaxedParty = mode == "profiles-relaxed"
+	p.companionsOnly = mode == "profiles-only" || p.vesperRetry
+	if p.profiles {
+		defer func() {
+			t.Logf("PRESSURE seed=%d mode=%s encounters=%d downs=%d wipes=%d low=%d slow_turns=%d skipped_interrupts=%d", seed, mode, p.encounters, p.downs, p.wipes, p.low, p.slowTurns, p.skippedInterrupts)
+		}()
 	}
 	switch mode {
 	case "techniques", "techniques-alt":
@@ -140,6 +154,9 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		return
 	}
 	p.vaults()
+	if p.vesperRetry {
+		return
+	}
 	if p.specialize > 0 {
 		p.visit("camp")
 		for _, h := range p.f.heroes[:3] {
@@ -286,8 +303,8 @@ func (p *pilgrimage) checkpoint(label string) {
 	if b.Tempest != a.Tempest || b.Seed != a.Seed || b.FounderName != a.FounderName || b.Lineup != a.Lineup || b.Leader != a.Leader || b.Formation != a.Formation || b.Members != a.Members || b.Progress.HP != a.Progress.HP || b.Progress.XP != a.Progress.XP || b.Gold != a.Gold || b.Elapsed != a.Elapsed {
 		p.t.Fatalf("%s changed party, position, growth or clock at reload: %v / %v, HP %v / %v", label, a.Members, b.Members, a.Progress.HP, b.Progress.HP)
 	}
-	if !maps.Equal(a.Prepared, b.Prepared) || !maps.Equal(a.Beds, b.Beds) {
-		p.t.Fatal(label, "lost fieldwork")
+	if !maps.Equal(a.Shelves, b.Shelves) || !maps.Equal(a.Prepared, b.Prepared) || !maps.Equal(a.Beds, b.Beds) {
+		p.t.Fatal(label, "lost material shelves or fieldwork")
 	}
 	if !maps.Equal(a.Chapters, b.Chapters) || !maps.Equal(a.Marks, b.Marks) || !maps.Equal(a.Priorities, b.Priorities) || !maps.Equal(a.Doctrine, b.Doctrine) || !maps.Equal(a.Masteries, b.Masteries) || !maps.Equal(a.Goods, b.Goods) || !maps.Equal(a.Trades, b.Trades) || !slices.Equal(a.Equipment, b.Equipment) {
 		p.t.Fatal(label, "lost progress on reload")
@@ -502,10 +519,11 @@ func (p *pilgrimage) vaults() {
 	}
 	p.refit()
 	p.checkpoint("Amber Court")
-	p.route("amber_arch", "engage:vault_hound")
-	for i := 0; i < 300 && p.f.Marks["kill:warden_hound"] == 0; i++ {
-		p.fight()
+	if p.vesperRetry {
+		p.vesperRematch()
+		return
 	}
+	p.fightVesper()
 	if p.f.Marks["kill:warden_hound"] == 0 {
 		p.fail("Vesper survived")
 	}
@@ -514,6 +532,60 @@ func (p *pilgrimage) vaults() {
 		p.recruit(h.ID)
 	}
 	p.checkpoint("All nine origins")
+}
+
+func (p *pilgrimage) fightVesper() {
+	wipes := p.wipes
+	p.route("amber_arch", "engage:vault_hound")
+	for i := 0; i < 300 && p.f.Marks["kill:warden_hound"] == 0 && p.wipes == wipes; i++ {
+		p.fight()
+	}
+}
+
+// Run the opposite policy from the same disk checkpoint without carrying
+// its progress, clocks, or casualties into the main journey.
+func (p *pilgrimage) vesperControl(fromCamp bool) {
+	g := testGame(p.t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, p.path)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	control := pilgrimage{campaign: &campaign{
+		t: p.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)),
+		low: 100, companionsOnly: !p.companionsOnly,
+	}}
+	if f.Progress.HP != p.f.Progress.HP || f.Elapsed != p.f.Elapsed || f.Members != p.f.Members {
+		p.t.Fatal("unmatched Vesper control")
+	}
+	if fromCamp {
+		control.visit("amber_gate")
+	}
+	control.fightVesper()
+	won := f.Marks["kill:warden_hound"] == 1
+	p.t.Logf("CONTROL camp=%t hp=%v companions_only=%t won=%t downs=%d wipes=%d elapsed=%.1fs", fromCamp, p.f.Progress.HP, control.companionsOnly, won, control.downs, control.wipes, f.Elapsed-p.f.Elapsed)
+	if !won || control.wipes != 0 {
+		control.fail("Vesper control failed to clear from the matched checkpoint")
+	}
+}
+
+func (p *pilgrimage) vesperRematch() {
+	before := p.wipes
+	p.vesperControl(false)
+	p.fightVesper()
+	if p.wipes != before+1 || p.f.Marks["kill:warden_hound"] != 0 {
+		p.fail("expected defeat against Vesper before rematch")
+	}
+	p.checkpoint("Recovered at camp after Vesper")
+	p.companionsOnly = false
+	p.vesperControl(true)
+	p.visit("amber_gate")
+	p.fightVesper()
+	if p.wipes != before+1 || p.f.Marks["kill:warden_hound"] != 1 {
+		p.fail("active rematch failed")
+	}
+	p.visit("amber_return")
+	p.checkpoint("Vesper rematch won")
 }
 
 func (p *pilgrimage) farRoads() {
@@ -878,5 +950,33 @@ func (p *pilgrimage) trainCareer(id string) {
 	p.turn(v.Techniques[p.specialize-1].Action)
 	if !p.f.talentFrame(id).Techniques[p.specialize-1].Learned {
 		p.fail("technique failed " + id)
+	}
+}
+
+func TestPilgrimageProfilePacing(t *testing.T) {
+	for _, slow := range []bool{false, true} {
+		f, i := veteranGuardian(t)
+		f.markCast(&f.Foes[i], "danger", 2.5, 4, f.anchor())
+		c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100, relaxedParty: slow, actions: 1}
+		if !c.v.Combat || c.v.Skills[4].ID != "interrupt" || c.v.Skills[4].Reason != "" {
+			t.Fatal("expected an interrupt window", c.v.Target, c.v.Skills[4])
+		}
+		c.fight()
+		if slow {
+			if c.ticks != 15 || c.slowTurns != 1 || c.skippedInterrupts != 1 {
+				t.Fatal("expected slower combat and one missed interrupt", c.ticks, c.slowTurns, c.skippedInterrupts)
+			}
+		} else if c.ticks != 9 || c.slowTurns != 0 || c.skippedInterrupts != 0 {
+			t.Fatal("baseline changed", c.ticks, c.slowTurns, c.skippedInterrupts)
+		}
+	}
+	c := campaign{relaxedParty: true, v: fieldFrame{Party: make([]fieldMember, 3)}}
+	if c.slowDecision() {
+		t.Fatal("full company travel slowed")
+	}
+	c.v.Combat = true
+	c.v.Party = c.v.Party[:2]
+	if c.slowDecision() {
+		t.Fatal("smaller party combat slowed")
 	}
 }

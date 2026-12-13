@@ -12,7 +12,8 @@ import (
 type campaign struct {
 	techniqueHits                             map[string]int
 	aidCasts                                  int
-	relaxed                                   bool
+	relaxed, relaxedParty, companionsOnly     bool
+	slowTurns, skippedInterrupts, wipes       int
 	t                                         *testing.T
 	f                                         *fieldSession
 	v                                         fieldFrame
@@ -75,29 +76,44 @@ func (c *campaign) tick(action string) {
 	// Count every previously living member once on that transition.
 	wiped := c.v.Combat && !v.Combat && v.Message == "Defeated • Recovered at camp."
 	if wiped {
+		c.wipes++
+		c.t.Logf("WIPE encounter=%d elapsed=%.1fs location=%v objective=%q target=%q", c.encounters, c.f.Elapsed, before, c.v.Objective, c.v.Target)
 		c.low = 0
 	}
 	for i, m := range v.Party {
 		if (m.HP == 0 || wiped) && i < len(c.v.Party) && c.v.Party[i].HP > 0 {
+			if c.downs == 0 {
+				c.t.Logf("FIRST DOWN hero=%s encounter=%d elapsed=%.1fs location=%v objective=%q target=%q", c.v.Party[i].HeroID, c.encounters, c.f.Elapsed, before, c.v.Objective, c.v.Target)
+			}
 			c.downs++
 		}
 		c.low = min(c.low, 100*m.HP/m.MaxHP)
 	}
 	c.v = v
 }
+
+// Sample before sending the command. Encounter entry, travel, and smaller
+// parties retain the baseline pacing in the paired profiles comparison.
+func (c *campaign) slowDecision() bool {
+	return c.relaxed || (c.relaxedParty && c.v.Combat && len(c.v.Party) == 3)
+}
+
 func (c *campaign) turn(action string) {
-	c.tick(action)
 	idle := 8
-	if c.relaxed {
+	if c.slowDecision() {
 		idle = 14
+		c.slowTurns++
 	}
+	c.tick(action)
 	for range idle {
 		c.tick("")
 	}
 }
 func (c *campaign) fight() {
 	v := c.v
-	if v.Remaining > 0 {
+	// Keep input cadence and auto-attacks, but leave special abilities to
+	// companions once the full party is together.
+	if v.Remaining > 0 || (c.companionsOnly && v.Combat && len(v.Party) == 3) {
 		c.turn("")
 		return
 	}
@@ -129,13 +145,14 @@ func (c *campaign) fight() {
 	}
 	for _, slot := range []int{4, 1, 3, 6, 8, 0, 2, 5} {
 		s := v.Skills[slot]
-		if c.relaxed && slot == 4 && c.actions%2 == 1 {
-			continue
-		}
 		if s.Locked || s.Reason != "" {
 			continue
 		}
 		if (slot == 4 || slot == 1) && !heavy {
+			continue
+		}
+		if c.slowDecision() && slot == 4 && c.actions%2 == 1 {
+			c.skippedInterrupts++
 			continue
 		}
 		if (slot == 3 || slot == 6) && !urgent {

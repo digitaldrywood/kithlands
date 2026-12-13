@@ -113,7 +113,7 @@ func TestVeteranWipeMetrics(t *testing.T) {
 	f.markCast(&f.Foes[i], "danger", .15, 4, f.anchor())
 	c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{}), low: 100}
 	c.tick("")
-	if c.downs != 3 || c.low != 0 || !f.canSwap() || f.Contract != nil {
+	if c.downs != 3 || c.wipes != 1 || c.low != 0 || !f.canSwap() || f.Contract != nil {
 		t.Fatal("failed to count a simultaneous wipe", c.downs, c.low, c.v.Message)
 	}
 }

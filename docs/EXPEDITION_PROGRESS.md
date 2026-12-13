@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Replay Vesper with and without player specials
+
+[Two seeds, six journeys and paired rematches](proofs/expedition-vesper-OGXRl91V/README.md)
+on the shelf build. Four active runs cleared without a down. With
+companion specials alone, one seed cleared at a minimum of 7% and
+another wiped after Alden fell. Replaying from the same injured party
+save with player skills won. Both approaches won after camp recovery.
+Late guardian pressure remains open.
+
 ## December 12 · Give shared ingredients a home
 
 [Trade shelf picker, browser reload, native smoke and commands](proofs/expedition-shelves-OGXRl91V/README.md)
