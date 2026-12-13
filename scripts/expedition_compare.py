@@ -15,10 +15,16 @@ def build():
                 f"--{platform}-{stage}", required=True, type=Path,
                 help="Path prefix before -fenn.png or a folder containing fenn.png",
             )
+    parser.add_argument("--orbit", action="store_true", help="Include four FIELD_ORBIT views per scene")
+    paths = vars(parser.parse_args())
+    orbit = paths.pop("orbit")
+    suffixes = ["", "-clean"]
+    if orbit:
+        suffixes.extend(f"-orbit{yaw}" for yaw in (-80, 120, 180, 0))
     sources = {}
-    for group, path in vars(parser.parse_args()).items():
+    for group, path in paths.items():
         for region in ["fenn", "rook"]:
-            for suffix in ["", "-clean"]:
+            for suffix in suffixes:
                 view = f"{region}{suffix}.png"
                 src = path / view if path.is_dir() else Path(f"{path}-{view}")
                 with src.open("rb") as f:
@@ -32,7 +38,10 @@ def build():
     dest = Path(mkdtemp(prefix="field-comparison-", dir=scratch))
     for name, src in sources.items():
         copyfile(src, dest / name)
-    copyfile(Path(__file__).with_suffix(".html"), dest / "index.html")
+    page = Path(__file__).with_suffix(".html").read_text()
+    if orbit:
+        page = page.replace('id="angle" hidden', 'id="angle"')
+    (dest / "index.html").write_text(page)
     print(dest / "index.html")
 
 

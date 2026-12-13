@@ -22,6 +22,10 @@ a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-si
 <header><div><b>KITHLANDS</b><h1>Terrain studies</h1></div>
 <nav><select id="land" aria-label="Region"><option value="fenn">Glasshouse Hollow</option><option value="rook">Ashfall Orchard</option></select>
 <select id="platform" aria-label="Renderer"><option value="mac">Mac · Metal</option><option value="web">Chrome · WebGL</option></select>
+<select id="angle" hidden aria-label="Camera">
+<option value="">Arrival</option><option value="-orbit-80">Turn −80°</option>
+<option value="-orbit120">Turn +120°</option><option value="-orbit180">Reverse</option>
+<option value="-orbit0">Overhead</option></select>
 <label><input id="hud" type="checkbox"> Show HUD</label></nav></header>
 <figure><img id="old" alt="Original terrain"><img id="new" alt="Revised terrain"><i></i>
 <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of original view"></figure>
@@ -30,15 +34,20 @@ a{color:#f5d69b}label{gap:5px}input{accent-color:#dcaa5e}p{color:#9eb6bf;font-si
 <script>
 const el=id=>document.getElementById(id)
 function loadViews(){
+ const angle=el('angle').value
+ const hud=el('hud')
+ hud.disabled=!!angle
+ hud.closest('label').style.display=angle?'none':'flex'
+ const suffix=angle || (hud.checked?'':'-clean')
  for(const [phase,id] of [['before','old'],['after','new']]){
-  const src=el('platform').value+'_'+phase+'-'+el('land').value+(el('hud').checked?'':'-clean')+'.png'
+  const src=el('platform').value+'_'+phase+'-'+el('land').value+suffix+'.png'
   el(id).src=src
   el(phase).href=src
  }
 }
 function adjust(){document.documentElement.style.setProperty('--split',el('wipe').value+'%')}
 el('wipe').oninput=adjust
-for(const id of ['land','platform','hud'])el(id).onchange=loadViews
+for(const id of ['land','platform','angle','hud'])el(id).onchange=loadViews
 loadViews();adjust()
 </script>
 </html>

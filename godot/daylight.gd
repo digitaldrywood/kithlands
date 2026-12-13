@@ -16,7 +16,7 @@ const LIGHT := {
 var key := []
 # The clear foreground moves with the party. Width controls how rapidly
 # the background is lost in mist after passing the camera focus.
-const HAZE_WIDTH := {"fenn": 15.5, "mira": 44., "kest": 39., "vara": 26.}
+const HAZE_WIDTH := {"fenn": 15.5, "rook": 23., "mira": 44., "kest": 39., "vara": 26.}
 var _front := ""
 
 

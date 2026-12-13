@@ -4,6 +4,16 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Keep shafts visible during a camera turn
+
+[Before, first pass, tuned shader and measurements](proofs/expedition-shafts-a54hbH4E/README.md)
+from 2fb6edbf. The old beam disappeared at 90 degrees. Both new GPU
+sweeps passed. Inspected paired HUD and clean views at 1280 × 720.
+Replayed the native comparison sequentially after two slow turns during
+builds. Local evidence includes shafts-a54hbH4E/wipe.png, the viewer in
+field-comparison-supor20h and battles in landmark-rook-vZVwJ7 and
+landmark-fenn-HMDTPL. The 880 client tests and build passed.
+
 ## December 12 · Pack spare gear for reserves at camp
 
 [Go rules, commands and Chrome captures](proofs/expedition-reserve-HKIuxk/README.md)

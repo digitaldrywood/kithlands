@@ -68,6 +68,12 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 	light.shader = preload("res://reef_light.gdshader")
 	var beam_mesh := QuadMesh.new()
 	beam_mesh.size = Vector2(5.8, 8.8)
+	# The shader rotates the diameter around (-.38, 1, -.12). Include its
+	# excursion on every axis, even when the source quad is edge-on.
+	var axis := Vector3(-.38, 1., -.12).normalized()
+	var extent := Vector3(.38, 1., .12) * beam_mesh.size.y * .5
+	for i in 3:
+		extent[i] += sqrt(1. - axis[i] * axis[i]) * beam_mesh.size.x * .5
 	for room in chapter.rooms:
 		if room.key not in ["refuge", "summit"] and not room.key.begins_with("room_"):
 			continue
@@ -112,6 +118,6 @@ func release(region: Node3D, chapter: Dictionary) -> void:
 			shaft.position = anchor + Vector3(-3.6 + j * 6.2, 3.74, rng.randf_range(-4., -.61))
 			shaft.material_override = light
 			shaft.visibility_range_end = 22.
-			shaft.extra_cull_margin = 1.
+			shaft.custom_aabb = AABB(-extent, extent * 2.)
 			shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			region._scenery(shaft)

@@ -87,6 +87,7 @@ func _tour() -> void:
 	game.curtain.hide()
 	await get_tree().create_timer(2.).timeout
 	var benchmark := OS.get_environment("FIELD_BENCHMARK") == "1"
+	var orbit := OS.get_environment("FIELD_ORBIT") == "1"
 	var garden := OS.get_environment("FIELD_GARDEN") == "1"
 	var hollow := OS.get_environment("FIELD_HOLLOW") == "1"
 	var crossing := OS.get_environment("FIELD_CROSSING") == "1"
@@ -96,6 +97,7 @@ func _tour() -> void:
 		var search := str(JavaScriptBridge.get_interface("window").location.search)
 		var flags := search.trim_prefix("?").split("&")
 		benchmark = "benchmark=1" in flags
+		orbit = "orbit=1" in flags
 		garden = "garden=1" in flags
 		hollow = "hollow=1" in flags
 		crossing = "crossing=1" in flags
@@ -174,6 +176,8 @@ func _tour() -> void:
 			game.hud.hide()
 			game.sky.hide()
 			await _window(place + "-clean", 1600)
+			if orbit:
+				await _orbit_study(place)
 			if visitor or hollow:
 				if visitor:
 					visitor.free()
@@ -189,6 +193,24 @@ func _tour() -> void:
 	print("PROFILE incomplete" if _failed else "PROFILE finished")
 	if not OS.has_feature("web"):
 		await game.shutdown(int(_failed))
+
+
+# Revisit the same focal point from both edges of the former light plane,
+# from behind and from above. Keep range and focus haze fixed throughout.
+func _orbit_study(place: String) -> void:
+	var camera: Camera3D = game.camera
+	var original := camera.transform
+	var focus: Vector3 = game.center + Vector3(0, .52, -.45)
+	var arm := original.origin - focus
+	for yaw in [-80, 120, 180, 0]:
+		var offset := arm.rotated(Vector3.UP, deg_to_rad(yaw))
+		if yaw == 0:
+			offset = Vector3(.38, 1, .15).normalized() * arm.length()
+		camera.position = focus + offset
+		camera.look_at(focus)
+		await get_tree().create_timer(.3).timeout
+		await _window(place + "-orbit" + str(yaw), 800)
+	camera.transform = original
 
 
 # Estimate contribution by toggling geometry after each timed sample.

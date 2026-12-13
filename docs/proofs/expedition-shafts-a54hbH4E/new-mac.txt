@@ -1,0 +1,16 @@
+PROFILE first_frame_ms 4984
+PROFILE transition fenn 1147 ms
+PROFILE fenn {"calls":472,"combat_frames":0,"fps":60.0,"frames":193,"gpu_bytes":417792000.0,"median_ms":16.672,"nodes":5203.0,"p95_ms":17.013,"primitives":343840,"slowest_ms":17.373,"static_bytes":184723558}
+PROFILE fenn-clean {"calls":379,"combat_frames":0,"fps":60.4,"frames":98,"gpu_bytes":417792000.0,"median_ms":16.657,"nodes":5203.0,"p95_ms":17.127,"primitives":342245,"slowest_ms":17.58,"static_bytes":184714234}
+PROFILE fenn-orbit-80 {"calls":332,"combat_frames":0,"fps":60.0,"frames":50,"gpu_bytes":417792000.0,"median_ms":16.615,"nodes":5203.0,"p95_ms":17.004,"primitives":320623,"slowest_ms":17.157,"static_bytes":184718806}
+PROFILE fenn-orbit120 {"calls":376,"combat_frames":0,"fps":60.0,"frames":50,"gpu_bytes":417792000.0,"median_ms":16.63,"nodes":5203.0,"p95_ms":17.053,"primitives":413206,"slowest_ms":17.184,"static_bytes":184848854}
+PROFILE fenn-orbit180 {"calls":366,"combat_frames":0,"fps":60.0,"frames":50,"gpu_bytes":417792000.0,"median_ms":16.62,"nodes":5203.0,"p95_ms":17.084,"primitives":372586,"slowest_ms":17.271,"static_bytes":184860790}
+PROFILE fenn-orbit0 {"calls":406,"combat_frames":0,"fps":60.0,"frames":50,"gpu_bytes":417792000.0,"median_ms":16.697,"nodes":5203.0,"p95_ms":17.052,"primitives":422854,"slowest_ms":17.075,"static_bytes":184870830}
+PROFILE transition rook 1044 ms
+PROFILE rook {"calls":385,"combat_frames":0,"fps":60.0,"frames":193,"gpu_bytes":416546816.0,"median_ms":16.655,"nodes":5299.0,"p95_ms":17.047,"primitives":387083,"slowest_ms":17.173,"static_bytes":190068535}
+PROFILE rook-clean {"calls":294,"combat_frames":0,"fps":60.0,"frames":98,"gpu_bytes":416546816.0,"median_ms":16.665,"nodes":5299.0,"p95_ms":16.992,"primitives":385568,"slowest_ms":18.559,"static_bytes":190059323}
+PROFILE rook-orbit-80 {"calls":266,"combat_frames":0,"fps":60.0,"frames":49,"gpu_bytes":416546816.0,"median_ms":16.676,"nodes":5299.0,"p95_ms":17.004,"primitives":347661,"slowest_ms":17.037,"static_bytes":190059335}
+PROFILE rook-orbit120 {"calls":254,"combat_frames":0,"fps":58.2,"frames":48,"gpu_bytes":416546816.0,"median_ms":16.653,"nodes":5299.0,"p95_ms":17.029,"primitives":323685,"slowest_ms":29.147,"static_bytes":190061143}
+PROFILE rook-orbit180 {"calls":222,"combat_frames":0,"fps":60.0,"frames":49,"gpu_bytes":416546816.0,"median_ms":16.674,"nodes":5299.0,"p95_ms":17.02,"primitives":303286,"slowest_ms":17.13,"static_bytes":190061079}
+PROFILE rook-orbit0 {"calls":250,"combat_frames":0,"fps":60.0,"frames":49,"gpu_bytes":416546816.0,"median_ms":16.72,"nodes":5299.0,"p95_ms":17.167,"primitives":324891,"slowest_ms":17.23,"static_bytes":190061327}
+PROFILE finished

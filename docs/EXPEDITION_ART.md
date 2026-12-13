@@ -6,6 +6,14 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Check a light shaft from the side
+
+Set `FIELD_ORBIT=1` on both the native benchmark command and the browser
+capture command. Pass `--orbit` to `scripts/expedition_compare.py` with
+the usual four paths. Inspect the two side angles for collapsing rays,
+turn around to check their relative positions and look down to check
+the hero silhouette. See the [reproduction and GPU sweep](proofs/expedition-shafts-a54hbH4E/README.md).
+
 ## Check the collar
 
 Use the [shoulder study](proofs/expedition-mantle-4eVFQWgr/README.md)

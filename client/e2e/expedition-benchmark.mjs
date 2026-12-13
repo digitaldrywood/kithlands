@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const orbit = process.env.FIELD_ORBIT === "1";
 const garden = process.env.FIELD_GARDEN === "1";
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
@@ -114,7 +115,7 @@ async function capture(dir) {
       evidence.push(line);
       console.log(line);
       const match = line.match(
-        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean)? (\{.*\})/,
+        /PROFILE (fenn|rook|sprout|apple|squash|terrace)(-clean|-orbit-?\d+)? (\{.*\})/,
       );
       if (!match) return;
       const key = match[1] + (match[2] || "");
@@ -135,6 +136,7 @@ async function capture(dir) {
     await page.goto(
       origin +
         "/?benchmark=1" +
+        (orbit ? "&orbit=1" : "") +
         crossing +
         wildlife +
         hollow +
@@ -167,7 +169,10 @@ async function capture(dir) {
       shader_waits_ms: window.shaderWaits,
       shader_totals: window.shaderTotals,
     }));
-    if (!finish.text().includes("finished") || shots.size !== (garden ? 8 : 4))
+    if (
+      !finish.text().includes("finished") ||
+      shots.size !== (garden ? 8 : orbit ? 12 : 4)
+    )
       errors.push("Missing complete benchmark windows");
     if (errors.length) throw Error(errors.join("\n"));
   } finally {

@@ -116,6 +116,10 @@ bonus intact.
   [shell and ember chests](docs/proofs/expedition-roots-lJnFbfMn/README.md).
   Both use the same lid. A different stain and a new carving above the lock
   tell you where each chest came from.
+- **Light and perspective** — Look at [one reef from three angles](docs/proofs/expedition-shafts-a54hbH4E/slits-detail.jpg).
+  A flat sheet disappears when you turn it sideways. In the
+  [reef shader](godot/reef_light.gdshader), find `span` to see how
+  the sheet follows your eye while the light keeps its direction.
 - **Making games run smoothly** — Watch the timer on a skill after you use
   it. The [HUD](godot/field_hud.gd) draws the timer on its own layer so
   the party portraits can stay in place. We [compared the same frames](docs/proofs/expedition-hud-CGkprO4Y/README.md)

@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 varying flat vec4 vent;
-varying float visibility;
+
 
 void vertex() {
 	vent = INSTANCE_CUSTOM;
@@ -10,14 +10,13 @@ void vertex() {
 	float t = TIME * (.47 + vent.y * .21) + vent.x * 24.;
 	float lift = (2.65 + vent.y * 1.32 + vent.z * 1.17) * mix(1., .8, vent.w);
 	vec3 world = MODEL_MATRIX[3].xyz;
-	float distance_to_eye = distance(world, CAMERA_POSITION_WORLD);
-	visibility = smoothstep(2.4, 6., distance_to_eye)
-		* (1. - smoothstep(17., 25., distance_to_eye));
+
 	// Anchor the bottom rim at the vent. The upper plume leans east,
 	// retaining its vertical axis when the camera swings around the bank.
 	world += INV_VIEW_MATRIX[0].xyz * (UV.x - .5) * lift * (.89 - .27 * vent.z);
 	world += vec3(.46 + .31 * sin(t), lift, .17 * cos(t * .76)) * h;
-	if (visibility <= .0) {
+	// Cull only when the entire displaced plume lies beyond the fade.
+	if (distance(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD) > 25. + lift + 1.) {
 		world = MODEL_MATRIX[3].xyz;
 	}
 	// Instance transforms are translations, so keep the regular view-space depth.
@@ -25,6 +24,10 @@ void vertex() {
 }
 
 void fragment() {
+	// A top-down camera may brush the plume while the vent is metres away.
+	// Fade the actual visible point, preserving smoke further down the bank.
+	float eye = length(VERTEX);
+	float visibility = smoothstep(2.4, 6., eye) * (1. - smoothstep(17., 25., eye));
 	float h = 1. - UV.y;
 	float x = UV.x - .5;
 	float soot = vent.z;
