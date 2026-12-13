@@ -308,6 +308,7 @@ Develop:
 - [x] Salvaging
 - [x] Appearance customization
 - [x] Equipment tooltips
+- [x] [Preview the remaining loot and recover a champion’s pouch after automatic travel](proofs/expedition-aidline-9rRsU4JI/README.md). Keep manual pickup as the default and remember Auto-loot per adventure.
 - [x] [Loot a glowing fallen enemy](proofs/expedition-fallen-SX2uFAaF/README.md) with a pouch fallback for respawn, travel and older saves.
 - [x] [Enemy loot inspection, partial pickup and optional Auto-loot](proofs/expedition-loot-vDg2eOYN/README.md) · [Proximity and visible remaining contents](proofs/expedition-loot-kZsY9G/README.md) · [Gold pickup indicator](proofs/expedition-coins-L1RA5Vpg/README.md)
 - [x] [Choosing among fallen enemies](proofs/expedition-piles-93bGkiGj/README.md) with Y or Next, including partial pickup and overlapping drops.
@@ -797,6 +798,7 @@ further progress.
 
 Added December 12 at the player's request. This work is part of the goal and must pass alongside the earlier acceptance checklist.
 
+- [x] [Check sight when choosing a patient and when direct healing lands](proofs/expedition-aidline-9rRsU4JI/README.md#healing-across-walls).
 - [x] Switch control instantly among the tank, healer and damage dealer by key or party frame. Keep fighting in real time. The newly controlled hero yields decisions to the player, and the hero relinquished resumes the saved behavior.
 - [x] Offer intuitive saved profiles per hero without requiring a scripting language. Start with understandable defaults. Allow prioritization, healing thresholds, mana reserves, threat safety, evasion and major cooldown rules.
 - [x] Switch automatically between ordinary fights and engaged bosses, with quick player overrides. Keep long cooldowns for important fights when requested. No resets or duplicate casts on handoff. [Delayed handoffs and immediate casts](proofs/expedition-handoff-gJd9L4TP/README.md) checked on desktop and emulated touch.

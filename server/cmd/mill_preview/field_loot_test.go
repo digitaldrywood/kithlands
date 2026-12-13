@@ -15,7 +15,9 @@ func TestLootFixture(t *testing.T) {
 		t.Skip("set KITHLANDS_LOOT_FIXTURE")
 	}
 	f := marchingTrio(t)
-	if os.Getenv("KITHLANDS_LOOT_BATTLE") == "1" {
+	if os.Getenv("KITHLANDS_LOOT_BATTLE") == "camp" {
+		f = finishLootContract(t, "alden", false)
+	} else if os.Getenv("KITHLANDS_LOOT_BATTLE") == "1" {
 		f.warp(f.foe("mill_bat").point.add(point{-1.5, 0}))
 	} else {
 		f.warp(f.rules.Spawn)
@@ -352,9 +354,9 @@ func TestLootLegacyPile(t *testing.T) {
 }
 
 func TestLootContractLink(t *testing.T) {
-	f := contractParty(t, "alden")
-	f.contractAction("alden")
-	for i, stage := range f.contract("alden").Stages {
+	f := contractParty(t, "mira")
+	f.contractAction("mira")
+	for i, stage := range f.contract("mira").Stages {
 		if stage.Elite == "" {
 			continue
 		}
@@ -470,5 +472,55 @@ func TestLootPreviewSetSwap(t *testing.T) {
 	}
 	if f.Equipment[len(f.Equipment)-1].GearDetails != nil {
 		t.Fatal("pickup persisted comparison data")
+	}
+}
+
+func finishLootContract(t *testing.T, id string, auto bool) *fieldSession {
+	t.Helper()
+	f := contractParty(t, id)
+	f.AutoLoot = auto
+	f.contractAction(id)
+	f.Contract.Index = len(f.contract(id).Stages) - 1
+	f.warp(f.contractGoal().point)
+	f.spawnWave()
+	f.Contract.Wave = max(1, f.contractStage().Waves)
+	for _, e := range f.contractEnemies() {
+		if f.Contract != nil && e.HP > 0 {
+			f.hit(e, tank, e.HP, "link")
+		}
+	}
+	if f.Contract != nil || f.anchor() != f.rules.Spawn {
+		t.Fatal("expected automatic return to camp")
+	}
+	return f
+}
+
+func TestLootChampionReturnsToCamp(t *testing.T) {
+	for _, d := range fresh(t).contractBook {
+		last := d.Stages[len(d.Stages)-1]
+		if last.Elite == "" {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := finishLootContract(t, d.ID, false)
+			ash := f.economy.Hunts.Ash.ID
+			if len(f.Drops) != 1 || !f.inReach(f.Drops[0].point) || f.count(ash) != 0 {
+				t.Fatal("expected a sealed pouch in reach at camp", f.Drops)
+			}
+			p := f.Drops[0]
+			if p.Name != last.Elite || len(p.Items) != 1 || p.Items[0].ID != ash {
+				t.Fatal(p)
+			}
+			f.takeLoot(p.ID + ":" + ash)
+			f.takeLoot(p.ID + ":all")
+			if len(f.Drops) != 0 || f.count(ash) != 1 {
+				t.Fatal("manual pickup failed")
+			}
+			g := finishLootContract(t, d.ID, true)
+			g.sweepLoot()
+			if len(g.Drops) != 0 || g.count(ash) != 1 {
+				t.Fatal("automatic pickup failed")
+			}
+		})
 	}
 }

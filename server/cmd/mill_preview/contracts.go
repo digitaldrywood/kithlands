@@ -318,7 +318,18 @@ func (f *fieldSession) contractKill(e *foeState) {
 		c.Delay = 2.5
 		f.Progress.Message = "Reinforcements approaching!"
 	} else {
+		// Completion restores the patrol in place and warps the party away.
+		// Bring only this champion's unclaimed drop along, still unopened.
+		dropID := e.LootID
 		f.nextContractStage()
+		if f.Contract == nil && dropID != "" {
+			for i := range f.Drops {
+				if f.Drops[i].ID == dropID {
+					f.Drops[i].point = f.anchor().add(point{1, 0})
+					break
+				}
+			}
+		}
 	}
 	f.dirty = true
 }

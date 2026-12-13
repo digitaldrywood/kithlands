@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · Choose your loot
+
+Press **Y** or tap a [glowing enemy](proofs/expedition-aidline-9rRsU4JI/bat.webp). Take one row, inspect gear with **i**, or choose **Loot all**. Auto-loot starts off. Toggle it here or in **B → Satchel**. If a contract sends you straight home, look for the [champion’s pouch at camp](proofs/expedition-aidline-9rRsU4JI/camp.webp).
+
+Direct healing now checks for walls before and during the cast. Move around the obstruction if Mend says **Blocked**. [Reproduce the loot and healing checks](proofs/expedition-aidline-9rRsU4JI/README.md).
+
 ## December 13 · Black Flood
 
 Open **Black Flood drill.command**. Once the Pilot begins casting and Wildfire is ready, press **3** then **5**. Rook keeps casting while Alden interrupts. Try **F8 → Retry fight** and set your companions to Auto through **T**. [See the opening camera, keyboard and touch runs and 28 matched fights](proofs/expedition-captain-jYrwE1SM/README.md).

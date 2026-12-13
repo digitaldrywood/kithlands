@@ -176,11 +176,16 @@ leaving, a leather pouch holds the remaining items and gold at the
 original spot. Saving and reloading preserves the roll.
 
 **Auto-loot** starts off. Turn it on in the loot window or **B → Satchel**.
-The prompt counts remaining gold and items, including units in stacks.
+The prompt shows gold and the name of a single item or stack when it fits.
+For longer names or multiple items it counts the remaining units.
 Auto-loot takes nearby drops as you approach. After a ranged kill, press
 **Y** or tap **Collect** to walk over. A wall or a downed leader blocks pickup.
 Each adventure remembers the setting. **Bag first** and **Packs first**
 choose where collected gear goes. [See the fight and pickup](docs/proofs/expedition-fallen-SX2uFAaF/README.md).
+
+If defeating a champion immediately sends you back to camp, look beside
+the party for a [glowing pouch](docs/proofs/expedition-aidline-9rRsU4JI/camp.webp).
+Your contract pay arrives immediately. The champion’s loot waits for pickup.
 
 To see how this works, open `server/cmd/mill_preview/field_loot.go`.
 Go rolls the item once and tracks what remains. The enemy's `loot_id`

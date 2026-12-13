@@ -25,6 +25,7 @@ const build = join(
 );
 const dir = mkdtempSync(join(root, "client/tmp/loot-"));
 console.log(dir);
+const camp = process.argv.includes("--camp");
 const battle = process.argv.includes("--battle");
 const save = join(dir, "fixture.json");
 execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
@@ -32,12 +33,12 @@ execFileSync("go", ["test", ".", "-run", "^TestLootFixture$", "-count=1"], {
   env: {
     ...process.env,
     KITHLANDS_LOOT_FIXTURE: save,
-    KITHLANDS_LOOT_BATTLE: battle ? "1" : "0",
+    KITHLANDS_LOOT_BATTLE: camp ? "camp" : battle ? "1" : "0",
   },
   stdio: "inherit",
 });
 assert(existsSync(save), "TestLootFixture did not produce a save");
-if (!battle && process.argv.includes("--long-name")) {
+if (!camp && !battle && process.argv.includes("--long-name")) {
   // Stretch only the generated test item's suffix. This save is disposable.
   const sample = JSON.parse(readFileSync(save, "utf8"));
   const item = sample.loot[0].items[0];
@@ -167,7 +168,27 @@ try {
 
   const start = await enter();
   assert.equal(start.auto_loot, false);
-  if (battle) {
+  if (camp) {
+    assert.equal(start.loot.length, 1);
+    const [pouch] = start.loot;
+    assert(pouch.near && !pouch.gold);
+    assert.equal(pouch.items.length, 1);
+    const [ash] = pouch.items;
+    const count = (f) =>
+      f.inventory.find((item) => item.id === ash.id)?.quantity ?? 0;
+    assert.equal(count(start), 0);
+    await shot("camp-return");
+    await page.keyboard.press("y");
+    await shot("camp-loot");
+    const taken = await choose(205, 101, (f) => !f.loot.length);
+    assert.equal(count(taken), ash.quantity);
+    assert.equal(taken.gold, start.gold);
+    await shot("camp-taken");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Champion loot waited at camp through reload and manual pickup.",
+    );
+  } else if (battle) {
     assert.equal(start.loot.length, 0);
     await shot("live-combat");
     const killed = await frame((f) => f.loot?.length > 0, 45000);

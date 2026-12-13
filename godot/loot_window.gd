@@ -134,16 +134,24 @@ func offer(origin: Vector2, touch: bool) -> void:
 	var scale_factor := clampf(screen.x / 520., 1., 1.7) if screen.y > screen.x else 1.
 	prompt.scale = Vector2.ONE * scale_factor
 	var bottom := 178. if screen.x > screen.y else 312.
-	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
 	var action := "Collect" if _automatic else "Loot"
 	var heading := ("" if touch else "Y   ") + action + "  " + str(pile.name).get_slice(",", 0)
+	# Keep room for the icon and the keyboard hint on longer titles.
+	var title_width := _text_width(heading) + prompt.size.y + 20
+	prompt.size.x = clampf(ceilf(title_width), prompt.custom_minimum_size.x, 360.)
+	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
 	var contents := _contents(pile)
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name
 	prompt.show()
+
+
+func _text_width(text: String) -> float:
+	var font := prompt.get_theme_font("font")
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, prompt.get_theme_font_size("font_size")).x
 
 
 # Count units in material stacks. Equipment may omit quantity.
@@ -156,7 +164,16 @@ func _contents(pile: Dictionary) -> String:
 		for item in pile.items:
 			count += maxi(1, int(item.get("quantity", 1)))
 	if count > 0:
-		parts.append("1 item" if count == 1 else "%d items" % count)
+		var summary := "1 item" if count == 1 else "%d items" % count
+		if pile.items.size() == 1 and pile.items[0].get("name"):
+			var named := str(pile.items[0].name)
+			if count > 1:
+				named += " ×%d" % count
+			var preview := " · ".join(parts + PackedStringArray([named]))
+			# Reserve a square for the chest icon plus padding on both sides.
+			if _text_width(preview) <= prompt.size.x - prompt.size.y - 20:
+				return preview
+		parts.append(summary)
 	return "   ·   ".join(parts)
 
 
