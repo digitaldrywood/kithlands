@@ -67,23 +67,44 @@ try {
   const page = context.pages()[0];
   const errors = [];
   const retry = process.argv.includes("--retry");
+  // Routing disables Chromium's HTTP cache. Keep timing runs unmodified.
+  const timing = process.argv.includes("--timing");
+  assert(!(timing && retry), "Use --retry separately from --timing");
   const region = JSON.parse(
     readFileSync(join(build, "game/world_index.json"), "utf8"),
   )[hero];
   const pack = base + "/packs/" + region.hash + ".zip";
   let requests = 0;
-  await page.route(pack, async (route) => {
-    requests++;
-    if (requests === 1 && retry)
-      return route.fulfill({ status: 200, body: Buffer.alloc(region.bytes) });
-    if (requests === 1) {
-      // Keep the first response pending beyond the previous 400 ms fade.
-      await page.waitForTimeout(750);
-      if (!(await page.locator("#arrival").isVisible()))
-        errors.push("Shell disappeared during landscape download");
-    }
-    await route.continue();
-  });
+  if (timing) {
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (document.getElementById("arrival")?.style.opacity !== "0") return;
+        performance.mark("field-reveal");
+        observer.disconnect();
+      });
+      observer.observe(document, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+    });
+    page.on("request", (r) => {
+      if (r.url() === pack) requests++;
+    });
+  } else {
+    await page.route(pack, async (route) => {
+      requests++;
+      if (requests === 1 && retry)
+        return route.fulfill({ status: 200, body: Buffer.alloc(region.bytes) });
+      if (requests === 1) {
+        // Keep the first response pending beyond the previous 400 ms fade.
+        await page.waitForTimeout(750);
+        if (!(await page.locator("#arrival").isVisible()))
+          errors.push("Shell disappeared during landscape download");
+      }
+      await route.continue();
+    });
+  }
   page.on("request", (r) => {
     if (r.url().endsWith("/kingfisher.webp"))
       errors.push("Incorrect startup landscape");
@@ -101,13 +122,14 @@ try {
   });
   for (const run of ["cold", "reload"]) {
     frames = [];
-    await cdp.send("Page.startScreencast", {
-      format: "jpeg",
-      quality: 78,
-      maxWidth: 640,
-      maxHeight: 360,
-      everyNthFrame: 1,
-    });
+    if (!timing)
+      await cdp.send("Page.startScreencast", {
+        format: "jpeg",
+        quality: 78,
+        maxWidth: 640,
+        maxHeight: 360,
+        everyNthFrame: 1,
+      });
     const started = Date.now();
     const first = page.waitForResponse(
       (r) => r.url().startsWith(base + "/step?") && r.ok(),
@@ -132,6 +154,48 @@ try {
     }
     assert.equal((await (await resumed).json()).story.id, hero);
     await page.screenshot({ path: join(dir, run + "-field.png") });
+    if (timing) {
+      const reveal = await page.evaluate(() =>
+        Math.round(performance.getEntriesByName("field-reveal")[0].startTime),
+      );
+      const resources = await page.evaluate(() =>
+        performance.getEntriesByType("resource").map((r) => ({
+          path: new URL(r.name).pathname,
+          start: Math.round(r.startTime),
+          end: Math.round(r.responseEnd),
+          transferred: r.transferSize,
+          decoded: r.decodedBodySize,
+        })),
+      );
+      writeFileSync(
+        join(dir, run + ".json"),
+        JSON.stringify({ reveal, handoff, resources }, null, 2),
+      );
+      for (const ext of [".js", ".wasm", ".pck"]) {
+        const core = resources.filter(
+          (r) =>
+            r.path.startsWith("/kith-") &&
+            r.path.endsWith(ext) &&
+            !r.path.includes("worklet"),
+        );
+        assert.equal(core.length, 1, ext);
+        assert(core[0].decoded > 0);
+        assert.equal(
+          core[0].transferred === 0,
+          run === "reload",
+          ext + " cache",
+        );
+      }
+      console.log(
+        run,
+        "reveal",
+        reveal,
+        "ms, arrival removed by",
+        handoff,
+        "ms",
+      );
+      continue;
+    }
     await cdp.send("Page.stopScreencast");
     assert(frames.length > 0);
     const timeline = frames.map(({ stamp, data }, i) => {

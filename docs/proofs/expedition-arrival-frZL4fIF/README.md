@@ -18,3 +18,21 @@ for check in arrival save_queue sections loot_order; do
 done
 (cd client && npx prettier --check e2e/expedition-{arrival,return}.mjs && npm test -- --maxWorkers=2 && npm run build)
 ```
+
+## Measuring a normal reload
+
+Playwright request routing turns off the HTTP cache. The delayed test above verifies the handoff and the in-game landscape cache. For launch timing, run the following commands without routing, injected delay or frame recording.
+
+```sh
+node client/e2e/expedition-return.mjs 20295 fenn --timing
+node client/e2e/expedition-return.mjs 20295 rook --timing
+```
+
+Local Chrome, M1 Max, build ec0fda31, one fresh profile per hero. Times are milliseconds from navigation until the first saved response finishes and until the compass begins fading. The 400 ms fade is excluded. Each run writes resource data and field screenshots in the printed temporary folder.
+
+| Destination | Cold response | Cold reveal | Reload response | Reload reveal | Landscape cache mount |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Glasshouse Hollow | 3252 | 9478 | 2279 | 6535 | 7 |
+| Ashfall Orchard | 3291 | 9977 | 2165 | 6179 | 4 |
+
+Both reloads transferred zero bytes for the versioned JavaScript, WebAssembly and core game pack. More than four seconds elapsed between the saved response and the reveal on each reload. These samples establish a baseline for profiling scene preparation and drawing. They do not establish a speedup.
