@@ -1,0 +1,28 @@
+=== RUN   TestCompanionSafeBasic
+=== RUN   TestCompanionSafeBasic/unclaimed
+=== RUN   TestCompanionSafeBasic/over-cap
+=== RUN   TestCompanionSafeBasic/focus
+=== RUN   TestCompanionSafeBasic/no-safe
+=== RUN   TestCompanionSafeBasic/reserve
+=== RUN   TestCompanionSafeBasic/support
+=== RUN   TestCompanionSafeBasic/unrestricted
+=== RUN   TestCompanionSafeBasic/nearest
+=== RUN   TestCompanionSafeBasic/caster
+=== RUN   TestCompanionSafeBasic/healer
+=== RUN   TestCompanionSafeBasic/triage
+--- PASS: TestCompanionSafeBasic (1.30s)
+    --- PASS: TestCompanionSafeBasic/unclaimed (0.13s)
+    --- PASS: TestCompanionSafeBasic/over-cap (0.12s)
+    --- PASS: TestCompanionSafeBasic/focus (0.13s)
+    --- PASS: TestCompanionSafeBasic/no-safe (0.11s)
+    --- PASS: TestCompanionSafeBasic/reserve (0.11s)
+    --- PASS: TestCompanionSafeBasic/support (0.12s)
+    --- PASS: TestCompanionSafeBasic/unrestricted (0.11s)
+    --- PASS: TestCompanionSafeBasic/nearest (0.12s)
+    --- PASS: TestCompanionSafeBasic/caster (0.11s)
+    --- PASS: TestCompanionSafeBasic/healer (0.12s)
+    --- PASS: TestCompanionSafeBasic/triage (0.12s)
+=== RUN   TestBasicRangeDoesNotLimitSkill
+--- PASS: TestBasicRangeDoesNotLimitSkill (0.35s)
+PASS
+ok  	github.com/digitaldrywood/kithlands/cmd/mill_preview	1.854s

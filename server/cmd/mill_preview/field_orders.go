@@ -105,6 +105,32 @@ func (f *fieldSession) priorityTarget(i int, focus *foeState) *foeState {
 }
 
 func (f *fieldSession) priorityInReach(i int, focus *foeState, advance bool) *foeState {
+	return f.rankTarget(i, focus, advance, nil)
+}
+
+// A basic attack can have a shorter reach than a skill. Rank only enemies
+// the companion can hit now without violating the current profile. Focus
+// orders and direct control still bypass ranking entirely.
+func (f *fieldSession) basicTarget(i int, focus *foeState, p tacticProfile, custom bool) *foeState {
+	reach := f.attackReach(i)
+	here := f.Members[i]
+	allowed := func(e *foeState) bool {
+		return here.dist(e.point) < reach && (!custom || f.allowBasic(i, e, p))
+	}
+	best := f.rankTarget(i, nil, false, allowed)
+	if best != nil {
+		if custom && i != f.roleIndex(tank) {
+			f.decisions[i] = "Attacking"
+		}
+		return best
+	}
+	if focus != nil && focus.HP > 0 && focus.Chasing && !focus.Returning && f.mesh.clear(here, focus.point) && allowed(focus) {
+		return focus
+	}
+	return nil
+}
+
+func (f *fieldSession) rankTarget(i int, focus *foeState, advance bool, allowed func(*foeState) bool) *foeState {
 	mode := f.targetPriority(i)
 	if mode != "nearest" && mode != "caster" && mode != "wounded" {
 		return focus
@@ -137,7 +163,7 @@ func (f *fieldSession) priorityInReach(i int, focus *foeState, advance bool) *fo
 		case "wounded":
 			cost = 100 * float64(e.HP) / float64(max(1, e.MaxHP))
 		}
-		if cost < score {
+		if cost < score && (allowed == nil || allowed(e)) {
 			best, score = e, cost
 		}
 	}

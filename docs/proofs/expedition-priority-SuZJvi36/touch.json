@@ -1,0 +1,192 @@
+[
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "elite": false,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      89,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        214
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "elite": false,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        214
+      ]
+    ],
+    "hits": [
+      [
+        "lock_scribe",
+        "hit",
+        "0",
+        14
+      ]
+    ]
+  },
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_scribe",
+    "elite": false,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_scribe",
+        17
+      ],
+      [
+        "1",
+        "spark",
+        "lock_scribe",
+        28
+      ]
+    ]
+  },
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_captain",
+    "elite": true,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        124
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": []
+  },
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_captain",
+    "elite": true,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        107
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": [
+      [
+        "0",
+        "attack",
+        "lock_captain",
+        17
+      ]
+    ]
+  },
+  {
+    "cast": "",
+    "striker": "rook",
+    "leader": 0,
+    "active": "boss",
+    "priority": "wounded",
+    "focus": "lock_captain",
+    "elite": true,
+    "objective": "Defeat the Iron Steward",
+    "hp": [
+      75,
+      79,
+      82
+    ],
+    "foes": [
+      [
+        "lock_captain",
+        79
+      ],
+      [
+        "lock_scribe",
+        169
+      ]
+    ],
+    "hits": [
+      [
+        "1",
+        "spark",
+        "lock_captain",
+        28
+      ]
+    ]
+  }
+]

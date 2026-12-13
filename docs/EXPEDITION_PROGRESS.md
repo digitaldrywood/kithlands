@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Companions in a mixed fight
+
+[Watch Rook change targets](proofs/expedition-priority-SuZJvi36/README.md). With Avoid aggro enabled, Rook can help on the Ink moth until Alden secures Scrip. Basic attacks now consider actual reach and threat during target selection. Focus orders, skill priorities and paid casts retain their own targeting. Checked in desktop Chrome and portrait touch emulation.
+
 ## December 13 · Preview a class in motion
 
 [Try a level-one skill](proofs/expedition-practice-q730d8wg/README.md). Press the play symbol beside the starting skill on **Choose your hero**. Turn the model to keep a preferred angle. Only **Begin adventure** creates the character.

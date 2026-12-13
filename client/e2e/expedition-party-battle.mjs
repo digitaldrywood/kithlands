@@ -4,7 +4,7 @@ import { closeProofBrowser } from "./expedition-cleanup.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -38,6 +38,16 @@ execFileSync("go", ["test", ".", "-run", `^${fixture}$`, "-count=1"], {
   env: { ...process.env, [destination]: save },
   stdio: "inherit",
 });
+const splitThreat = process.argv.includes("--split-threat");
+if (splitThreat) {
+  assert(!court && !detour);
+  // In this disposable save the tank has only tagged the moth. Scrip
+  // remains the most wounded enemy and the Boss profile stays in force.
+  const state = JSON.parse(readFileSync(save, "utf8"));
+  const boss = state.Foes.find((e) => e.id === "lock_captain");
+  boss.Threat = [0, 0, 0];
+  writeFileSync(save, JSON.stringify(state));
+}
 const server = spawn(
   join(build, "field"),
   [
@@ -283,7 +293,30 @@ try {
     });
   if (!court && !detour)
     await waitFor((f) => f.active === "boss" && f.leader === 0);
-  if (detour) {
+  if (splitThreat) {
+    await strike(0, "lock_scribe", "boss");
+    await shot("secured");
+    if (portrait) await page.touchscreen.tap(510, 35);
+    else await page.keyboard.press("Tab");
+    const onBoss = (f, slot) =>
+      f.hits.some(
+        ([actor, , target]) => actor === slot && target === "lock_captain",
+      );
+    const tag = await waitFor((f) => onBoss(f, "0") || onBoss(f, "1"));
+    assert(onBoss(tag, "0"), "Rook hit Scrip before the tank");
+    const resumed = onBoss(tag, "1")
+      ? tag
+      : await waitFor((f) => onBoss(f, "1"));
+    assert.equal(resumed.focus, "lock_captain");
+    assert.equal(resumed.leader, 0);
+    assert.equal(resumed.active, "boss");
+    assert.equal(resumed.priority, "wounded");
+    await shot("claimed");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Rook hit the secured moth and resumed on Scrip after the tank",
+    );
+  } else if (detour) {
     const first = await waitFor((f) => f.intercept.time > 0);
     assert(first.intercept.gap > 6);
     await waitFor((f) => f.intercept.time < first.intercept.time - 0.35);

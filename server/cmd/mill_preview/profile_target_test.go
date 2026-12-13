@@ -138,3 +138,96 @@ func TestProfileTargetEmergency(t *testing.T) {
 		t.Fatal("lost urgent interrupt")
 	}
 }
+
+// Exercise the attack loop, including the saved profile and its threat preview.
+func TestCompanionSafeBasic(t *testing.T) {
+	for _, tc := range []string{"unclaimed", "over-cap", "focus", "no-safe", "reserve", "support", "unrestricted", "nearest", "caster", "healer", "triage"} {
+		t.Run(tc, func(t *testing.T) {
+			f, focus := profileParty(t)
+			i := striker
+			if tc == "healer" || tc == "triage" {
+				i = healer
+			}
+			p := f.profilePair(i).Normal
+			p.Target, p.Damage, p.Avoid, p.Threat, p.Moves, p.Mana = "wounded", true, true, 80, []string{}, 0
+			other := &f.Foes[1]
+			other.point, other.HP, other.MaxHP, other.Chasing, other.Timer = focus.point, 100, 900, true, 20
+			f.Members[i] = focus.point
+			focus.Threat[tank] = 300
+			want := focus
+			switch tc {
+			case "over-cap":
+				other.Threat[tank], other.Threat[i] = 100, 100
+			case "focus":
+				p.Target = "focus"
+				focus.Threat[tank], other.Threat[tank] = 0, 300
+				want = nil
+			case "no-safe":
+				focus.Threat[tank] = 0
+				want = nil
+			case "reserve":
+				p.Mana = 99
+				want = nil
+			case "support":
+				p.Damage = false
+				want = nil
+			case "unrestricted":
+				p.Avoid = false
+				want = other
+			case "nearest":
+				p.Target = "nearest"
+				focus.X += .4
+			case "triage":
+				p.Heal = 80
+				f.Progress.HP[tank] = 5
+			case "caster":
+				focus.X += .4
+				p.Target = "caster"
+				f.markCast(other, "Bell", 1, 2, focus.point)
+				f.markCast(focus, "Bell", 1, 2, focus.point)
+			}
+			setProfile(t, f, i, "normal", p)
+			f.Attack[i] = 0
+			f.fight(.01)
+			if tc == "triage" {
+				if f.Progress.HP[tank] <= 5 || f.decisions[healer] != "Healing" || focus.HP != 900 || other.HP != 100 {
+					t.Fatal("missed basic heal", f.Progress.HP, f.decisions, focus.HP, other.HP)
+				}
+				return
+			}
+			if (focus.HP < 900) != (want == focus) || (other.HP < 100) != (want == other) || f.Target != focus.ID || (f.Attack[i] > 0) != (want != nil) {
+				t.Fatalf("focus %d other %d decision %q timer %g", focus.HP, other.HP, f.decisions[i], f.Attack[i])
+			}
+		})
+	}
+}
+
+func TestBasicRangeDoesNotLimitSkill(t *testing.T) {
+	for _, i := range []int{tank, striker, healer} {
+		f, focus := profileParty(t)
+		if i == tank {
+			f.handoff(healer)
+		}
+		f.command(fieldOrder{Mode: "wounded", Hero: f.Lineup[i]})
+		f.Members[i] = focus.point
+		other := &f.Foes[1]
+		other.HP, other.MaxHP, other.Chasing = 100, 900, true
+		reach := f.attackReach(i)
+		for _, dir := range []point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			other.point = focus.point.add(point{dir.X * reach, dir.Z * reach})
+			if f.mesh.clear(focus.point, other.point) && other.dist(focus.point) >= reach && other.dist(focus.point) <= 8 {
+				break
+			}
+		}
+		if f.priorityTarget(i, focus) != other {
+			t.Fatalf("slot %d lost preferred skill target at %g", i, other.dist(focus.point))
+		}
+		if f.basicTarget(i, focus, tacticProfile{}, false) != focus {
+			t.Fatalf("slot %d ignored reachable enemy", i)
+		}
+		other.point = focus.point
+		if f.basicTarget(i, focus, tacticProfile{}, false) != other {
+			t.Fatalf("slot %d failed to resume wounded priority", i)
+		}
+	}
+}

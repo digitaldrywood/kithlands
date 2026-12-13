@@ -759,11 +759,10 @@ func (f *fieldSession) fight(dt float64) {
 			continue
 		}
 		role := f.roleOrder(f.Company[i].Role)
-		target := f.priorityTarget(i, target)
-		canHit := target != nil && target.HP > 0 && target.Chasing && target.dist(f.Members[i]) < f.attackReach(i) && f.mesh.clear(f.Members[i], target.point)
 		profile, custom := f.activeProfile(i)
 		custom = custom && i != f.Leader
-		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, canHit) {
+		target := f.basicTarget(i, target, profile, custom)
+		if role == healer && f.Mana[i] >= 7 && f.prioritizeHeal(i, target, target != nil) {
 			if ally := f.triage(i); ally >= 0 && (!custom || closest == nil || f.Progress.HP[ally]*100 <= profile.Heal*f.member(f.Progress, ally).MaxHP) {
 				f.decisions[i] = "Healing"
 				f.heal(i, ally, 7+f.heroLevel(f.Lineup[i]))
@@ -776,7 +775,7 @@ func (f *fieldSession) fight(dt float64) {
 				continue
 			}
 		}
-		if !canHit || custom && !f.allowBasic(i, target, profile) {
+		if target == nil {
 			continue
 		}
 		hp := target.HP
