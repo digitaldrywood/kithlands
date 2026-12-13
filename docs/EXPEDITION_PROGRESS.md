@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Practice the first drop
+
+[Start beside the Mill Bat](../README.md#practice-the-first-drop) with a separate party. Collect just the gold and check the remaining drop. The browser package passed both manual and automatic pickup across a restart.
+
 ## December 13 · Aftershock drill
 
 [Compare Daze, Bulwark and a dodge](proofs/expedition-wounds-xnB84o82/README.md). In the Mac browser package, open **Aftershock drill.command** and press **Enter the fight** when ready. This starts a temporary party at the Nameless Pilot. If you take an unguarded blast, check the healing penalty in your party frame. Try **5** to stop the cast entirely.

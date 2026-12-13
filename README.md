@@ -146,7 +146,7 @@ The comparison uses the active hero whose role matches the item. You can
 see level or armor restrictions, gains, losses and set bonuses before you
 decide. **Back to loot** or **Esc** returns to the list. **Take item**
 collects only that piece. Selecting a row directly still takes it.
-Choose **Loot all** or close the panel to leave the rest for later.
+Choose **Loot all** to collect everything, or close the panel to leave the rest for later.
 XP arrives when the enemy falls. If it respawns or you return after
 leaving, a leather pouch holds the remaining items and gold at the
 original spot. Saving and reloading preserves the roll.
@@ -164,6 +164,24 @@ points to that specific drop until pickup or respawn. Godot holds the
 landing pose in `godot/field_creature_motion.gd`, draws sparks or a pouch
 in `godot/loot_lights.gd` and sends your selection from `godot/loot_window.gd`.
 Try changing the gold spark color in the shader and rebuilding the game.
+
+#### Practice the first drop
+
+From the repository root on Mac, run these commands after installing the
+development tools. Each run starts a separate adventure beside the Mill Bat.
+Use a free port and stop the preview with Control-C before repeating.
+
+```sh
+mkdir -p client/tmp &&
+trial=$(mktemp -d "$PWD/client/tmp/first-drop-XXXXXXXX") &&
+(cd server/cmd/mill_preview && KITHLANDS_LOOT_FIXTURE="$trial/party.json" KITHLANDS_LOOT_BATTLE=1 go test . -run '^TestLootFixture$' -count=1) &&
+FIELD_SAVE="$trial/party.json" FIELD_PORT=19716 scripts/expedition.command web
+```
+
+[Check the sequence](docs/proofs/expedition-entry-Bb9PcisH/loot.webp).
+Let the party defeat the bat, press **Y**, take only the coins and close
+the window. The gold sparks should remain. Open the drop again to see
+the same item, then choose **Loot all**. The sparks should disappear.
 
 ### Organize loot and learn a trade
 
