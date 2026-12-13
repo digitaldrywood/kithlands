@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Two hidden caches
+
+[High Pines roost and Splitstone lift](proofs/expedition-roost-jjXJabki/README.md). Look for three pale eggs above the High courier’s trunk and a suspended load of blue ore behind the Survey crew’s strongbox. The new scenery clears the walking routes in both regions.
+
 ## December 13 · Moonwell and Watch Cord
 
 [See the fight and the nine-hero gallery](proofs/expedition-handoff-gJd9L4TP/README.md#reading-the-floor-through-two-spells). Mira's petals and Alden's woven strands leave the center open. All nine heritage effects respect reduced motion and follow sloping ground. Enemy warnings draw above friendly effects.

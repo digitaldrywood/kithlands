@@ -28,6 +28,11 @@ func mount(region: Node3D, id: String, land: Dictionary, houses: Array[Vector2])
 	if chest == Vector2.ZERO:
 		return
 	var anchor := chest + (Vector2(-.75, -5.21) if id == "oren" else Vector2(1.3, -4.97))
+	# Leave room for the suspended ore skip in front of the winch.
+	if id == "brin":
+		anchor.y -= .74
+	elif id == "kest":
+		anchor.x -= 4.2
 	for j in [-4., -2., 0., 2., 4.]:
 		houses.append(anchor + Vector2(j, 0))
 	var model := MeshInstance3D.new()
@@ -195,7 +200,7 @@ func _house():
 
 
 func _quarry():
-	# Half buried lift, abandoned gear and spoil.
+	# A stalled winch still holds the last load of blue ore.
 	var slate := ["51454a", "594f49", "795f53", "988470"]
 	for i in range(-5, 6):
 		crag(X * .86 * i - Y * 1.5 - Z * .68, Vector3(.86, 3.09 + absf(i) * .6, 1.), slate)
@@ -204,34 +209,132 @@ func _quarry():
 		slab(post + Y, Vector3(.35, 6.74, .44), TIMBER[1])
 		beam(post + Y * 2., post - X * side + Y * 3.59, .2, TIMBER[2], .21, 4)
 	slab(Y * 3.65 + Z, Vector3(6., .44, .45), TIMBER[2])
-	for i in 5:
-		slab(Y * (.31 * i) + Z, Vector3(2.71, .29, .37), TIMBER[i % 3], 0., i * .025)
-	for i in 24:
-		var d := X.rotated(Z, TAU * i / 24.)
-		var p := Z * 1.55 + Y * 3.39 + X * 1.01
-		slab(p + d * 1.26, Vector3(.39, .237, .22), BRONZE, 0., TAU * i / 24.)
-		beam(p + d * 1.13, p + d.rotated(Z, TAU / 24.) * 1.13, .139, IRON)
+	for side: float in [-1., 1.]:
+		var post := X * 2.32 * side + Z
+		slab(post - Y * .2, Vector3(.58, 1.42, .65), slate[1])
+		for h: float in [.55, 3.65]:
+			var band := post + Y * h
+			slab(band, Vector3(.43, .25, .54), IRON)
+			beam(band + .25 * Z, band + .32 * Z, .082, BRONZE, .08, 6)
+
+	# Both shafts reach back into the frame. A few stripped teeth expose
+	# the iron ring on the idle side of the wheel.
+	var wheel := Vector3(-2.32, 1.72, 1.48)
+	arch(wheel, .68, .16, .21, [IRON, "55413c"], 18, TAU)
+	for i in 18:
+		var a := TAU * i / 18.
+		var d := X.rotated(Z, a)
+		if i not in [7, 8, 13]:
+			slab(wheel + d * .91, Vector3(.22, .17, .18), BRONZE, 0., a)
 		if i % 3 == 0:
-			beam(p, p + 1.11 * d, .092, IRON)
+			beam(wheel, wheel + d * .75, .093, IRON, .067, 5)
+	var drum := wheel + .35 * Z
+	var sheave := Vector3(-.28, 3.65, drum.z)
+	for hub: Vector3 in [drum, sheave]:
+		beam(hub - Z * .72, hub + Z * .11, .16, IRON, .16, 8)
+		beam(hub - Z * .19, hub + Z * .06, .28, "865739", .28, 12)
+		beam(hub + Z * .06, hub + Z * .12, .32, IRON, .32, 12)
+		beam(hub + Z * .12, hub + Z * .2, .14, BRONZE, .12, 6)
+	var tangent := drum.direction_to(sheave).rotated(Z, PI / 2.) * .28
+	beam(drum + tangent, sheave + tangent, .052, ROPE, .052, 5)
+	var hitch := Vector3(0., 2.32, drum.z)
+	beam(sheave + X * .28, hitch, .052, ROPE, .052, 5)
+	beam(hitch + Y * .08, hitch - Y * .12, .107, IRON)
+
+	# Four stays tie into iron straps on the front and back of the skip.
+	var skip := Vector3(0., .38, hitch.z)
+	slab(skip, Vector3(2.32, .16, .97), TIMBER[0])
+	for side: float in [-1., 1.]:
+		slab(skip + X * side * 1.09 + Y * .45, Vector3(.14, .86, .94), TIMBER[1])
+		var face := skip + Z * side * .48
+		for j in 3:
+			slab(face + Y * (.2 + .275 * j), Vector3(2.34, .26, .12), TIMBER[j])
+		for s: float in [-1., 1.]:
+			var strap := face + X * s * .91
+			slab(strap + Y * .42, Vector3(.153, 1., .165), IRON)
+			beam(strap + Y * .89, hitch, .047, ROPE, .047, 5)
+			beam(strap + Y * .75, strap + Y * .75 + Z * side * .12, .063, BRONZE, .025, 5)
+	for i in 5:
+		var ore := skip + X * ((i - 2) * .39) + Y * .48
+		crag(ore, Vector3(.31, .64 + .14 * sin(4. * i), .37), slate, 5)
+		if i % 2 == 0:
+			beam(ore, ore + Y * (.96 - .05 * i) + X * (i - 2) * .1, .18, "80cddd", .009, 5)
 
 
 func _nest():
-	# The deserted nest of a giant raptor. Broken stone flanks the old roost.
+	# A wind-scoured ledge. Roots find the joints between the columns.
+	var shale := ["504943", "685c50", "89715b", "a3845e"]
 	for i in range(-3, 4):
-		var h := 3.6 - .66 * absf(i)
-		crag(X * i * 1.3 - Y * 2., Vector3(1.21, h + 2., 1.46), ["5b4c45", "756455", "a3845e"])
-	for i in 52:
-		var a := TAU * i / 13. + rng.randf_range(-.27, .27)
-		var p := Y * (2.81 + i * .023)
-		var span := Vector3(2. + i * .011, 1., 1.34)
+		var high := 3.14 - .67 * maxf(0., absf(i) - 1.) + rng.randf_range(-.18, .13)
+		var p := X * i * 1.22 + Z * rng.randf_range(-.26, .26)
+		crag(p - Y * 2., Vector3(1.23, high + 2., 1.44), shale)
+		for j in 2:
+			var ledge := p + Vector3(.36 * (2 * j - 1), high - .68 - .36 * j, 1.)
+			crag(ledge - Y * 2.8, Vector3(.67, 2.8, .66), shale, 6, .83)
+			crag(ledge - Y * .21, Vector3(.64, .28, .51), ["384525", "606833", "838040"], 6)
+			var root := ledge - Z * .42 + Y * .18
+			for step in 4:
+				var end := ledge + Vector3(.17 * sin(i + 2 * step), -.54 * step, .39 + .095 * step)
+				beam(root, end, .073 - step * .016, BARK[j], .056 - step * .016, 4)
+				if step < 3 and end.y > .26:
+					for side: float in [-1., 1.]:
+						var bud := root.lerp(end, .42 + side * .26)
+						var mid := bud + Vector3(.13 * side, -.12, .087)
+						var tip := bud + Vector3(.22 * side, -.35, .16)
+						var width := Vector3(.078, .06 * side, 0.)
+						quad(bud, mid + width, tip, mid - width, "788231" if side > 0. else "485727")
+				root = end
+	# A dark bowl below the clutch prevents gaps between woven branches.
+	beam(Y * 2.61, Y * 3.31, 1.27, BARK[0], 1.68, 13)
+	for i in 24:
+		var a := TAU * i / 12. + rng.randf_range(-.13, .13)
+		var start := X.rotated(Y, a) * 1.63 + Y * rng.randf_range(2.55, 2.94)
+		var end := X.rotated(Y, a + .86) * 2.24 + Y * rng.randf_range(3.12, 3.61)
+		beam(start, end, .135, BARK[i % 4], .052, 5)
+	for i in 64:
+		var a := TAU * i / 13. + rng.randf_range(-.22, .22)
+		var p := Y * (2.76 + i * .018)
+		var span := Vector3(1.87 + i * .012, 1., 1.32 + i * .004)
 		var u := X.rotated(Y, a) * span
-		var v := X.rotated(Y, a + .77) * span
-		beam(p + u, p + v + Y * .21, .13, TIMBER[i % 4], .043, 5)
-		beam(p + u, p + u * 1.22 + Y * .45, .06, ROPE, .017, 4)
-	for i in 3:
-		var p := Vector3(i * 1.14 - 1, 3.17, .25 - .39 * (i % 2))
-		beam(p, p + Y * .93, .55, "cabf91", .48, 12)
-		crag(p + Y * .87, Vector3(.48, .52, .48), ["c2dacf", "a2c9c4", "d1d5bd"], 12, .24)
+		var v := X.rotated(Y, a + .82) * span
+		var start := p + u
+		var end := p + v + Y * rng.randf_range(-.12, .37)
+		beam(start, end, .14, BARK[i % 4], .057, 5)
+		var fork := start.lerp(end, .23)
+		beam(fork, start + u * .18 + Y * rng.randf_range(.12, .55), .062, TIMBER[i % 4], .015, 4)
+		if i % 3 == 0:
+			beam(fork, end + v * .21 + Y * .29, .045, ROPE, .009, 4)
+	_egg(Vector3(-1.03, 4., .19), .39, "88bfb5")
+	_egg(Vector3(.06, 4.18, -.48), -.12, "b7d9ce")
+	_egg(Vector3(.96, 3.98, .36), -.53, "90c5bb")
+
+
+func _egg(center: Vector3, lean: float, shell: String) -> void:
+	# Narrower toward the crown. Share the latitude rings for smooth lighting.
+	var first := _points.size()
+	const SIDES := 14
+	const RINGS := 10
+	for j in RINGS + 1:
+		var angle := PI * j / RINGS
+		var h := -cos(angle)
+		var radius := .61 * (1. - .17 * h)
+		var dr := radius * cos(angle) - .104 * sin(angle) * sin(angle)
+		for i in SIDES:
+			var spoke := X.rotated(Y, TAU * i / SIDES)
+			var local := spoke * radius * sin(angle) + Y * .99 * h
+			_points.append(center + local.rotated(Z, lean))
+			var normal := (spoke * .99 * sin(angle) - Y * dr).normalized()
+			_normals.append(normal.rotated(Z, lean))
+			var shade := smoothstep(-.66, .32, h)
+			_paint.append(paint("48382c").lerp(paint(shell), shade))
+			if j == 0:
+				continue
+			var a := first + (j - 1) * SIDES + i
+			var b := first + (j - 1) * SIDES + (i + 1) % SIDES
+			if j > 1:
+				_indices.append_array(PackedInt32Array([a, a + SIDES, b]))
+			if j < RINGS:
+				_indices.append_array(PackedInt32Array([b, a + SIDES, b + SIDES]))
 
 
 func _shell():
