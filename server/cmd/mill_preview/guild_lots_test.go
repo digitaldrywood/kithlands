@@ -119,6 +119,16 @@ func TestGuildPatrons(t *testing.T) {
 				cmd := v.Orders[i].Lot.Command
 				before := len(f.Equipment)
 				gold, seals := f.Gold, f.Marks["seals"]
+				if before == 0 {
+					buyer := f.Lineup[f.Leader]
+					f.commerce("bag:filter:" + buyer + ":manual")
+					cash, marks := f.Gold, f.Marks["seals"]
+					f.commerce(cmd)
+					if len(f.Equipment) != 0 || f.Gold != cash || f.Marks["seals"] != marks {
+						t.Fatal("accepted a stale pack destination")
+					}
+					f.commerce("bag:filter:" + buyer + ":any")
+				}
 				f.Leader = (lead + 1) % f.Progress.Size
 				f.commerce(cmd)
 				f.Leader = lead

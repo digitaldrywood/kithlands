@@ -82,9 +82,9 @@ func (f *fieldSession) patronCard(y guildYard, slot string, combat bool) orderCa
 		card.Progress = "Review commission"
 		card.Ready = true
 		cmd := fmt.Sprintf("order:%s:%s:%s:%d:%d:%d:%d:%d", card.ID, owner, item.ID, f.Serial, f.Gold, f.Marks["seals"], f.count(a), f.count(b))
-		_, destination := f.artifactDestination(owner, item)
+		pack, destination := f.artifactDestination(owner, item)
 		detail := fmt.Sprintf("Spend %d gold and %d guild seals.\nUse 1 × %s and 1 × %s.\n\n%s\nDelivered to %s.", price.Gold, price.Seals, f.material(a).Name, f.material(b).Name, card.Reward, destination)
-		card.Lot = &guildLot{Command: cmd, Label: "Commission", Detail: detail}
+		card.Lot = &guildLot{Command: fmt.Sprintf("%s:%d:%s", cmd, f.activeLevel(), pack), Label: "Commission", Detail: detail}
 	}
 	return card
 }

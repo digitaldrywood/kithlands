@@ -91,6 +91,16 @@ func TestCharterFitting(t *testing.T) {
 			f.give(id, n)
 		}
 		signed := f.orderQuote(q).Charter
+		if count == 0 {
+			buyer := f.Lineup[f.Leader]
+			f.commerce("bag:filter:" + buyer + ":manual")
+			cash, marks := f.Gold, f.Marks["seals"]
+			f.commerce(signed.Gear.Command)
+			if len(f.Equipment) != 0 || f.Gold != cash || f.Marks["seals"] != marks {
+				t.Fatal("accepted a stale pack destination")
+			}
+			f.commerce("bag:filter:" + buyer + ":any")
+		}
 		f.Leader = 1 - f.Leader
 		f.commerce(signed.Gear.Command)
 		if len(f.Equipment) != count {

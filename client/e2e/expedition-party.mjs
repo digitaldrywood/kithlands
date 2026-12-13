@@ -21,14 +21,15 @@ const dir = mkdtempSync(join(root, "client/tmp/party-orders-"));
 console.log(dir);
 const save = join(dir, "fixture.json");
 const reserve = process.argv.includes("--reserve");
-const workshop = reserve || process.argv.includes("--workshop");
+const tight = process.argv.includes("--tight");
+const workshop = tight || reserve || process.argv.includes("--workshop");
 const garden = process.argv.includes("--garden");
 execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
   cwd: join(root, "server/cmd/mill_preview"),
   env: {
     ...process.env,
     KITHLANDS_PARTY_FIXTURE: save,
-    KITHLANDS_PACK_FIXTURE: workshop ? "1" : "0",
+    KITHLANDS_PACK_FIXTURE: tight ? "tight" : workshop ? "1" : "0",
   },
   stdio: "inherit",
 });
@@ -112,11 +113,13 @@ try {
     await snapshot();
   }
   async function enter() {
+    // A previous adventure can still send a step during navigation. Wait
+    // for the new document before listening for its first inventory frame.
+    await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
     const initial =
       workshop || garden
         ? snapshot((f) => (garden ? !!f.seeds?.length : !!f.inventory), 120000)
         : null;
-    await page.goto("http://127.0.0.1:" + bound + "/");
     await page
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 120000 });
@@ -200,6 +203,34 @@ try {
     await shot("harvested");
     assert.deepEqual(errors, []);
     console.log("PASS · Apple planted, watered, saved, reloaded and harvested");
+  } else if (tight) {
+    const { packs } = start.storage;
+    assert.equal(packs.company.used, 2);
+    assert.equal(packs.brin.used, 3);
+    assert.equal(packs.alden.used, 1);
+    await page.keyboard.press("i");
+    await shot("equipment");
+    await click(677, 610);
+    await click(1043, 260);
+    await shot("two-spares");
+    await click(841, 610);
+    const packed = await snapshot((f) => f.storage?.packs?.company.used === 0);
+    assert.equal(packed.storage.packs.brin.used, 4);
+    assert.equal(packed.storage.packs.alden.used, 2);
+    await shot("both-packed");
+    await page.keyboard.press("Escape");
+    const restored = await reloadAdventure();
+    const slots = (hero) =>
+      restored.inventory
+        .filter((g) => g.pack_id === hero)
+        .map((g) => g.slot)
+        .sort();
+    assert.deepEqual(slots("alden"), ["feet", "head"]);
+    assert.deepEqual(slots("brin"), ["body", "feet", "hands", "waist"]);
+    await page.keyboard.press("b");
+    await shot("packed-after-reload");
+    assert.deepEqual(errors, []);
+    console.log("PASS · Alden took the helmet, Brin took the boots");
   } else if (reserve) {
     const packs = start.storage.packs;
     assert.equal(packs.company.used, 1);

@@ -38,7 +38,20 @@ func TestPartyFixture(t *testing.T) {
 	if practice {
 		f.command(fieldOrder{Mode: "party_profiles", Hero: f.Lineup[f.Leader], Switch: "auto"})
 	}
-	if os.Getenv("KITHLANDS_PACK_FIXTURE") == "1" {
+	switch os.Getenv("KITHLANDS_PACK_FIXTURE") {
+	case "tight":
+		f.unlock("brin")
+		f.commerce("bag:filter:brin:armor")
+		for i, slot := range []string{"hands", "body", "waist", "feet", "head", "feet"} {
+			f.rollGear(f.classPiece(f.hero("alden"), slot).ID, 1)
+			if i < 3 {
+				f.Equipment[i].PackID = "brin"
+			} else if i == 3 {
+				f.Equipment[i].PackID = "alden"
+			}
+		}
+		f.Equipment[4].Value, f.Equipment[5].Value = 20, 10
+	case "1":
 		// Two identical slots for the tank. Auto-pack should move just one.
 		for range 2 {
 			f.rollGear(f.classPiece(f.hero(f.Lineup[tank]), "head").ID, 1)

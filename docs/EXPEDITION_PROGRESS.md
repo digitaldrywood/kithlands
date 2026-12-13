@@ -4,6 +4,16 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Give the boots the last space
+
+[Original and revised bags, stacks, vault, tests and Mac tour](proofs/expedition-packing-wNZkHIZi/README.md)
+after ccac5841. Go now considers competing pack assignments. A comparison
+against all 4,096 eligibility combinations in the four-piece test caught
+no mismatches after correcting a cycle. A level-10 buyer's level-12 boots
+stay locked in the company bag. Both commission systems check the promised
+destination at confirmation. The reserve replay passed on repeat after a
+browser fetch error. The campaign suite exposed a separate Black Flood wipe.
+
 ## December 12 · Keep Wildfire on its caster
 
 [Before and after, handoff events, campaign evidence and commands](proofs/expedition-guardian-gdhV6vq2/README.md)

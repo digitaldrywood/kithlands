@@ -100,6 +100,10 @@ bonus intact.
   helmet and the active tank gets the next one. To keep a reserve pack
   private, choose **Manual** or leave it on **Any gear**. New drops and
   overflow during travel only go to the active party or company bag.
+- Try a packing puzzle. Brin has one space left. Alden already has spare
+  boots. Both can carry a helmet. Where would you put a new helmet and
+  boots? [Watch Auto-pack solve it](docs/proofs/expedition-packing-wNZkHIZi/README.md),
+  then look for `matchSpares` in `server/cmd/mill_preview/field_storage.go`.
 - Select **Expand** to buy more room from a merchant or craft a bag upgrade
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.

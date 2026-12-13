@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -187,5 +188,111 @@ func TestStorageReservePrivacy(t *testing.T) {
 	f.commerce("bag:sort")
 	if f.Equipment[0].PackID != "brin" || f.Equipment[1].PackID != "brin" {
 		t.Fatal("camp sort missed reserved armor slots")
+	}
+}
+
+func TestStorageAutoPackLeavesRoomForRestrictedSpares(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.unlock("brin")
+	f.warp(f.place("camp").point)
+	f.commerce("bag:filter:brin:armor")
+	for _, slot := range []string{"hands", "body", "waist", "feet", "head", "feet"} {
+		g := f.classPiece(f.hero("alden"), slot)
+		g.Minimum, g.Level = 1, 1
+		f.Equipment = append(f.Equipment, g)
+	}
+	// Brin has one space left. Alden already carries spare boots.
+	for i, id := range []string{"brin", "brin", "brin", "alden"} {
+		f.Equipment[i].PackID = id
+	}
+	f.Equipment[4].Value, f.Equipment[5].Value = 20, 10
+	for range 2 {
+		f.commerce("bag:sort")
+		for i, want := range []string{"brin", "brin", "brin", "alden", "alden", "brin"} {
+			if got := f.Equipment[i].PackID; got != want {
+				t.Fatalf("piece %d (%s) went to %q, want %q", i, f.Equipment[i].Slot, got, want)
+			}
+		}
+	}
+}
+
+func TestStorageCommissionAboveWearLevel(t *testing.T) {
+	f := fresh(t)
+	f.Progress.XP = f.rules.Levels[11]
+	piece := f.heroPrize("alden", "weirguard_feet")
+	pack, _ := f.artifactDestination("alden", piece)
+	f.deliverArtifact("alden", piece)
+	g := f.Equipment[len(f.Equipment)-1]
+	if g.Minimum <= f.heroLevel("alden") {
+		t.Fatal("fixture needs higher tier boots", g.Minimum)
+	}
+	if pack != "" || g.PackID != "" || !g.Locked {
+		t.Fatalf("tier %d boots for level %d hero: preview %q, pack %q, locked %t", g.Minimum, f.heroLevel("alden"), pack, g.PackID, g.Locked)
+	}
+}
+
+func TestStoragePackMatchingCycle(t *testing.T) {
+	gear := []fieldItem{{Slot: "hands"}, {Slot: "feet"}, {Slot: "head"}, {Slot: "head"}}
+	fits := map[int][]string{0: {"a", "b"}, 1: {"a", "c"}, 2: {"a", "b"}, 3: {"a"}}
+	// A starts with gloves and boots, B with a helmet. Moving gloves
+	// to B would send B's helmet back to A alongside the last helmet.
+	// Moving boots directly to C leaves A room for exactly one helmet.
+	plan := matchSpares(gear, []int{0, 1, 2, 3}, fits, map[string]int{"a": 2, "b": 1, "c": 1})
+	if len(plan) != 4 || plan[1] != "c" || plan[2] != "b" || plan[3] != "a" || plan[0] != "a" {
+		t.Fatal("expected one helmet per pack", plan)
+	}
+}
+
+// Compare the planner with every legal assignment for four loose pieces,
+// three packs, and all 2^12 combinations of eligibility. The first two
+// pieces compete for one slot. Earlier pieces win ties at equal volume.
+func TestStoragePackMatchingExhaustive(t *testing.T) {
+	gear := []fieldItem{{Slot: "head"}, {Slot: "head"}, {Slot: "hands"}, {Slot: "feet"}}
+	order := []int{0, 1, 2, 3}
+	packs := []string{"a", "b", "c"}
+	space := map[string]int{"a": 2, "b": 1, "c": 1}
+	for mask := 0; mask < 1<<12; mask++ {
+		fits := map[int][]string{}
+		for i := range gear {
+			for j, id := range packs {
+				if mask&(1<<(3*i+j)) != 0 {
+					fits[i] = append(fits[i], id)
+				}
+			}
+		}
+		plan := matchSpares(gear, order, fits, space)
+		used := map[string]int{}
+		var best, actual int
+		var enumerate func(int, int)
+		enumerate = func(i, score int) {
+			if i == len(gear) {
+				best = max(best, score)
+				return
+			}
+			enumerate(i+1, score)
+			for _, id := range fits[i] {
+				if used[id] >= space[id] {
+					continue
+				}
+				used[id]++
+				// A repeated head slot is illegal even in a two-space pack.
+				if i != 1 || used[id] == 1 {
+					enumerate(i+1, score+16+(8>>i))
+				}
+				used[id]--
+			}
+		}
+		enumerate(0, 0)
+		for i, id := range plan {
+			used[id]++
+			if !slices.Contains(fits[i], id) || used[id] > space[id] || (i == 1 && plan[0] == id) {
+				t.Fatalf("illegal assignment %v for %v", plan, fits)
+			}
+			actual += 16 + (8 >> i)
+		}
+		if actual != best {
+			t.Fatalf("score %d, want %d for %v with %v", actual, best, plan, fits)
+		}
 	}
 }

@@ -811,3 +811,4 @@ Added December 12 at the player's request.
 - [x] Limit animal and resource tracking to the controlled hero's capabilities.
 - [x] Give each homeland a taught and a discoverable [pattern](EXPEDITION_PATTERNS.md).
 - [x] Add [shared storage](EXPEDITION_STORAGE.md) within an adventure, personal packs, purchasable and craftable upgrades, material stacks, automatic sorting, per-hero pack filters and saved routing for new gear.
+- [x] [Resolve competing pack assignments](proofs/expedition-packing-wNZkHIZi/README.md) without moving existing gear. Protect commissions above the buyer’s level and reject stale delivery quotes.

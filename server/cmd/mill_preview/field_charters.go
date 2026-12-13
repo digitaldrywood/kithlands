@@ -67,10 +67,10 @@ func (f *fieldSession) offerCharter(q commission, card *orderCard) {
 	card.Reward = fmt.Sprintf("%s\n%s\nEither pays %d seals.", gear, freight, seals)
 	slices.Sort(supplies)
 	detail := fmt.Sprintf("\n\nUse %s.\nBoth choices return in %ds.", strings.Join(supplies, " and "), q.Interval)
-	_, destination := f.artifactDestination(owner, piece)
+	pack, destination := f.artifactDestination(owner, piece)
 	card.Charter = &charterQuote{
 		Gold:    cash,
-		Gear:    guildLot{Command: token + ":gear", Label: "Artifact", Detail: fmt.Sprintf("%s\n%d seals · Lv %d · Random affix\nStored in %s.", gear, seals, f.activeLevel(), destination) + detail},
+		Gear:    guildLot{Command: token + ":" + pack + ":gear", Label: "Artifact", Detail: fmt.Sprintf("%s\n%d seals · Lv %d · Random affix\nStored in %s.", gear, seals, f.activeLevel(), destination) + detail},
 		Freight: guildLot{Command: token + ":cash", Label: "Freight", Detail: fmt.Sprintf("%s\n%d seals · %dg more than the equipment offer.", freight, seals, cash-gold) + detail},
 	}
 }

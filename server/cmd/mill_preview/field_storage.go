@@ -212,14 +212,16 @@ func bagOwner(g fieldItem) string {
 	return companyBag
 }
 
-func (f *fieldSession) bagFull(id string) bool {
+func (f *fieldSession) bagFull(id string) bool { return f.freeSpaces(id) <= 0 }
+
+func (f *fieldSession) freeSpaces(id string) int {
 	available := f.bagLimit(id, f.BagTiers[id])
 	for _, g := range f.Equipment {
 		if bagOwner(g) == id {
 			available--
 		}
 	}
-	return available <= 0
+	return available
 }
 
 func (f *fieldSession) roomFor(id string) bool {
@@ -478,6 +480,8 @@ func (f *fieldSession) hasSpareSlot(id string, g fieldItem) bool {
 // Commissioned artifacts belong to the buyer. Never let general loot
 // routing send them to another party member or leave them open to bulk sale.
 func (f *fieldSession) artifactDestination(owner string, piece fieldItem) (pack, label string) {
+	// Quotes use templates. Apply the same minimum as the eventual roll.
+	piece.Minimum = f.wearTier(f.activeLevel()).Minimum
 	if f.spareFits(owner, piece) {
 		return owner, f.hero(owner).Name + "’s pack"
 	}
@@ -549,15 +553,12 @@ func (f *fieldSession) smartPack() {
 		}
 		return y.Value - x.Value
 	})
-	order := f.packingOrder()
-	moved := 0
+	plan := f.planPacks(indexes)
+	moved := len(plan)
 	var recipient string
-	for _, i := range indexes {
-		if id := f.firstSpare(order, f.Equipment[i]); id != "" {
-			f.Equipment[i].PackID = id
-			recipient = id
-			moved++
-		}
+	for i, id := range plan {
+		f.Equipment[i].PackID = id
+		recipient = id
 	}
 	if moved == 0 {
 		// Only blame a filter if there was an otherwise usable slot.
@@ -581,4 +582,87 @@ func (f *fieldSession) smartPack() {
 		return
 	}
 	f.Progress.Message = fmt.Sprintf("Packed %d spares for the party. Worn gear unchanged.", moved)
+}
+
+// Match loose pieces to free slots before changing the inventory. Prefer
+// direct fits. If a piece would be left behind, try moving an earlier pick
+// to another eligible pack. No path may evict a previous pick or touch gear
+// that was already packed before this click.
+func (f *fieldSession) planPacks(indexes []int) map[int]string {
+	order := f.packingOrder()
+	space := make(map[string]int)
+
+	for _, id := range order {
+		space[id] = f.freeSpaces(id)
+	}
+	fits := make(map[int][]string)
+	for _, i := range indexes {
+		for _, id := range order {
+			if f.spareFits(id, f.Equipment[i]) {
+				fits[i] = append(fits[i], id)
+			}
+		}
+	}
+
+	return matchSpares(f.Equipment, indexes, fits, space)
+}
+
+func matchSpares(gear []fieldItem, indexes []int, fits map[int][]string, space map[string]int) map[int]string {
+	picks := make(map[string][]int)
+	type replacement struct {
+		id  string
+		pos int
+	}
+	seen := make(map[int]bool)
+	expanded := make(map[string]bool)
+	var place func(int, string) bool
+	place = func(i int, from string) bool {
+		if seen[i] {
+			return false
+		}
+		seen[i] = true
+		var alternatives []replacement
+		for _, id := range fits[i] {
+			if id == from {
+				continue
+			}
+			bag := picks[id]
+			same := slices.IndexFunc(bag, func(j int) bool {
+				return gear[j].Slot == gear[i].Slot
+			})
+			if same >= 0 {
+				// Only replacing that slot can clear this conflict.
+				alternatives = append(alternatives, replacement{id, same})
+			} else if len(bag) < space[id] {
+				picks[id] = append(bag, i)
+				return true
+			} else if !expanded[id] {
+				// A full pack exposes all displacement choices at once.
+				// Revisiting it could promise the same new slot twice.
+				expanded[id] = true
+				for pos := range bag {
+					alternatives = append(alternatives, replacement{id, pos})
+				}
+			}
+		}
+		for _, alt := range alternatives {
+			if place(picks[alt.id][alt.pos], alt.id) {
+				picks[alt.id][alt.pos] = i
+				return true
+			}
+		}
+		return false
+	}
+	for _, i := range indexes {
+		clear(seen)
+		clear(expanded)
+		place(i, "")
+	}
+	plan := make(map[int]string)
+	for id, bag := range picks {
+		for _, i := range bag {
+			plan[i] = id
+		}
+	}
+	return plan
 }

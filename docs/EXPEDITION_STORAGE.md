@@ -47,6 +47,21 @@ The next goes to Alden. Choose Brin in the pack menu to see his helmet.
 If both choose Armor, active Alden gets the first helmet.
 [Follow the helmet through a reload and the vault](proofs/expedition-reserve-HKIuxk/README.md).
 
+### When two pieces compete for one space
+
+Auto-pack checks the whole batch before it moves anything. Suppose Brin
+can carry one more piece of armor. Alden already carries spare boots.
+Both can take the better helmet, but only Brin can take another pair
+of boots. Auto-pack sends the helmet to Alden and the boots to Brin.
+It only reconsiders loose pieces in this batch. If there is room for
+just one piece, the higher level wins, then the higher value.
+[See the bags before and after saving](proofs/expedition-packing-wNZkHIZi/README.md).
+
+For a commissioned artifact, the delivery preview checks the finished
+item's required level. If the buyer can't wear it yet, it goes into the
+company bag with a lock. Review the offer again if the destination changes
+before you confirm. The old offer won't spend anything.
+
 Reserve packs on Manual or Any gear stay out of automatic sorting.
 Outside camp, Auto-pack considers the active party alone. Even at camp,
 new drops and overflow never go straight to the bench. Existing packed,
