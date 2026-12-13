@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -18,6 +19,11 @@ func TestChronicleChoices(t *testing.T) {
 			c := frame.Council
 			if c == nil || len(c.Replies) != 2 || c.Name != d.Chronicle.Speaker || frame.Story.Name != d.Chronicle.Title {
 				t.Fatal("no choice", c, frame.Story)
+			}
+			for i, route := range d.Chronicle.Vows {
+				if c.Replies[i].Preview != route.Title+"  ·  "+route.Stops[0].Action {
+					t.Fatal("preview does not match chosen route", i)
+				}
 			}
 			first, second := d.Chronicle.Choices[0][2], d.Chronicle.Choices[1][2]
 			pulse(f, fieldCommand{Action: "reply:pledge:unknown:1"})
@@ -110,5 +116,33 @@ func TestHomecomingSpace(t *testing.T) {
 				t.Errorf("%s crowds %s", end.ID, prev.ID)
 			}
 		}
+	}
+}
+
+// Save just before the real council interaction. Never replace an existing file.
+func TestCouncilFixture(t *testing.T) {
+	path := os.Getenv("KITHLANDS_COUNCIL_FIXTURE")
+	if path == "" {
+		t.Skip("set KITHLANDS_COUNCIL_FIXTURE to a new file")
+	}
+	f := fresh(t)
+	id := os.Getenv("KITHLANDS_COUNCIL_HERO")
+	if !f.storyAction("story:" + id) {
+		t.Fatal("invalid origin", id)
+	}
+	d := f.story(id)
+	f.Chapters[id] = councilVisit
+	f.warp(f.place(d.stepID(councilVisit)).point)
+	dir, err := os.MkdirTemp(filepath.Dir(path), ".council-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	candidate := filepath.Join(dir, "fixture.json")
+	if err := f.save(candidate); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(candidate, path); err != nil {
+		t.Fatal(err)
 	}
 }

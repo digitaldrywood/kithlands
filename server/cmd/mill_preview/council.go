@@ -11,8 +11,9 @@ type councilDef struct {
 	Correct                  int
 }
 type answer struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	Preview string `json:"preview,omitempty"`
 }
 type councilCard struct {
 	Backdrop string   `json:"backdrop,omitempty"`

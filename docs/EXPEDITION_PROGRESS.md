@@ -1,5 +1,12 @@
 # Expedition production ledger
 
+[Promises at the council](proofs/expedition-tales-LQL9IEXH/README.md) ·
+All nine founders preview the two quest routes before committing. Chrome
+checked every council. Metal and Chrome checked both benchmark homelands.
+A full guided run followed the children's route through the orchard to
+Rook joining Alden at camp. The two-slot [preview](EXPEDITION_DELIVERY.md)
+uses separate staged saves.
+
 [Settings recovery](proofs/expedition-options-XThaI05i/README.md) ·
 A failed first read no longer enables a full write of temporary defaults.
 A compass edit waits for the read and sends only changed fields. Chrome

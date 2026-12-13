@@ -1,0 +1,135 @@
+// Play both halves of a permanent choice with an isolated server and save.
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const port = Number(process.argv[2]);
+assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
+const build = join(root, "client/tmp", "expedition-" + port);
+const hero = process.argv[3] ?? "rook";
+const keyboard = process.argv.includes("--keyboard");
+const dir = mkdtempSync(join(root, "client/tmp/council-"));
+console.log(dir);
+const save = join(dir, "fixture.json");
+execFileSync("go", ["test", ".", "-run", "^TestCouncilFixture$", "-count=1"], {
+  cwd: join(root, "server/cmd/mill_preview"),
+  env: {
+    ...process.env,
+    KITHLANDS_COUNCIL_FIXTURE: save,
+    KITHLANDS_COUNCIL_HERO: hero,
+  },
+  stdio: "inherit",
+});
+let context, page;
+const server = spawn(
+  join(build, "field"),
+  [
+    "-field",
+    "-create",
+    "-shared",
+    join(root, "shared"),
+    "-save",
+    save,
+    "-web",
+    join(build, "web"),
+    "-port",
+    "0",
+    "-report-port",
+  ],
+  { stdio: ["ignore", "pipe", "inherit"] },
+);
+try {
+  const [bound] = await Promise.race([
+    once(createInterface({ input: server.stdout }), "line"),
+    once(server, "exit").then(() => {
+      throw Error("Server exited during startup");
+    }),
+  ]);
+  assert(Number(bound) > 0);
+  const base = "http://127.0.0.1:" + bound;
+  context = await chromium.launchPersistentContext(join(dir, "profile"), {
+    viewport: { width: 1280, height: 720 },
+    hasTouch: !keyboard,
+    headless: true,
+    ...(process.platform === "darwin"
+      ? { channel: "chrome", args: ["--use-angle=metal"] }
+      : {}),
+  });
+  page = context.pages()[0];
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.text().includes("SCRIPT ERROR")) errors.push(m.text().slice(0, 240));
+  });
+  const frame = async (matches, timeout = 15000) => {
+    const response = await page.waitForResponse(
+      async (r) => {
+        if (!r.url().startsWith(base + "/step?") || !r.ok()) return false;
+        return matches(await r.json());
+      },
+      { timeout },
+    );
+    return response.json();
+  };
+  const shot = async (name) => {
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: join(dir, name + ".png") });
+    console.log(name);
+  };
+  const press = async (k) => {
+    await page.keyboard.press(k);
+    await page.waitForTimeout(240);
+  };
+  const open = async () => {
+    const arrived = frame((f) => f.events?.some((e) => e.kind === "council"));
+    await press("e");
+    return (await arrived).council;
+  };
+  await page.goto(base + "/", { waitUntil: "commit" });
+  await page
+    .locator("#arrival")
+    .waitFor({ state: "detached", timeout: 120000 });
+  await frame((f) => f.party?.length, 60000);
+  await press("Space");
+  await shot("arrival");
+  const card = await open();
+  assert.equal(card.hero_id, hero);
+  assert.equal(card.replies.length, 2);
+  assert(card.replies.every((r) => r.preview && r.id.startsWith("pledge:")));
+  await shot("paths");
+  await press("ArrowUp");
+  await shot("review");
+  await press("Escape");
+  assert.equal((await open()).solved, false);
+  await press("Enter");
+  assert.equal((await frame((f) => f.council)).council.solved, false);
+  await page.setViewportSize({ width: 840, height: 1080 });
+  await shot("portrait");
+  if (keyboard) await press("1");
+  else await page.touchscreen.tap(411, 712);
+  await shot("selected");
+  assert.equal((await frame((f) => f.council)).council.solved, false);
+  const done = frame((f) => f.council?.solved);
+  if (keyboard) await press("Enter");
+  else await page.touchscreen.tap(411, 808);
+  const result = (await done).council;
+  assert(card.replies[keyboard ? 0 : 1].label.endsWith(result.reward));
+  await shot("answered");
+  await press("Enter");
+  await shot("returned");
+  assert.deepEqual(errors, []);
+  console.log("PASS", hero, result.reward);
+} catch (error) {
+  await page?.screenshot({ path: join(dir, "failure.png") }).catch(() => {});
+  throw error;
+} finally {
+  server.kill();
+  await closeProofBrowser(context, dir);
+}

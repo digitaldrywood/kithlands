@@ -25,6 +25,7 @@ var close_button := Button.new()
 var farewell := Button.new()
 var confirm := Button.new()
 var selected := ""
+var cursor := -1
 var normal := _style(Color("172636"), Color("506575"))
 var hover := _style(Color("25394d"), MIST)
 var chosen := _style(Color("164445"), GOLD)
@@ -122,6 +123,7 @@ func refresh(data: Dictionary) -> void:
 	if card.get("hero_id", "") != update.hero_id:
 		handle_escape()
 	selected = ""
+	cursor = -1
 	card = update
 	hero = {}
 	for h in data.get("roster", []) if data.get("roster") else []:
@@ -157,14 +159,14 @@ func _present() -> void:
 		listening.text = "Training " + str(hero.get("name", ""))
 	confirm.visible = not card.replies.is_empty() and _path(card.replies[0].id)
 	if confirm.visible:
-		response.text = "Choose a path. Once confirmed, this choice is final."
+		response.text = "Select a path to review. Confirming makes it permanent."
 		response.add_theme_color_override("font_color", MIST)
 	while replies.size() < card.replies.size():
 		var b := Button.new()
 		_button(b, "", _choose.bind(replies.size()))
-		for color in [GOLD, PAPER, Color("9de5c2")]:
+		for color in [GOLD, PAPER, Color("9de5c2"), MIST]:
 			var line := Label.new()
-			_label(line, 19, color, -1)
+			_label(line, 16 if color == MIST else 19, color, -1)
 			line.reparent(b)
 		replies.append(b)
 	for i in replies.size():
@@ -173,7 +175,9 @@ func _present() -> void:
 		if b.visible:
 			b.disabled = pending > 0
 			var choice: String = card.replies[i].label
-			b.accessibility_name = choice
+			var preview: String = card.replies[i].get("preview", "")
+			b.get_child(3).text = preview
+			b.accessibility_name = choice + (". " + preview if preview else "")
 			b.get_child(0).text = str(i + 1)
 			# Permanent routes pair the answer and its named reward in the server label.
 			var cut := choice.rfind("·") if confirm.visible else -1
@@ -226,14 +230,21 @@ func _layout() -> void:
 			continue
 		var bonus: Label = b.get_child(2)
 		var side := 178.0 if bonus.text else 0.0
-		var row_h := maxf(54, _fit(b.get_child(1), 52, 0, text_width - 70 - side) + 18)
+		var detail: Label = b.get_child(3)
+		var title_h := _fit(b.get_child(1), 52, 0, text_width - 70 - side)
+		var row_h := maxf(54, title_h + 18)
 		if side:
 			row_h = maxf(row_h, _fit(bonus, text_width - side - 16, 0, side) + 18)
+		var header_h := row_h
+		detail.visible = not detail.text.is_empty()
+		if detail.visible:
+			# Keep the route caption below both columns even when a reward wraps.
+			row_h += _fit(detail, 52, header_h - 7, text_width - 70) + 5
 		_place(b, 35, y, text_width, row_h)
-		_place(b.get_child(0), 18, 0, 31, row_h)
-		_place(b.get_child(1), 52, 0, text_width - 70 - side, row_h)
+		_place(b.get_child(0), 18, 0, 31, header_h)
+		_place(b.get_child(1), 52, 0, text_width - 70 - side, header_h)
 		bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_place(bonus, text_width - side - 16, 0, side, row_h)
+		_place(bonus, text_width - side - 16, 0, side, header_h)
 		y += row_h + 9
 	if farewell.visible or confirm.visible:
 		_place(farewell if farewell.visible else confirm, 35, y, text_width, 52)
@@ -257,8 +268,9 @@ func _mark_choice() -> void:
 	confirm.disabled = selected.is_empty() or pending > 0
 	confirm.text = "Select a path above"
 	for i in card.replies.size():
-		var picked: bool = selected == card.replies[i].id
+		var picked: bool = i == cursor
 		var button := replies[i]
+		button.get_child(0).text = "›" if picked else str(i + 1)
 		button.add_theme_stylebox_override("normal", chosen if picked else normal)
 		button.add_theme_stylebox_override("hover", chosen if picked else hover)
 		if picked:
@@ -284,6 +296,7 @@ func _choose(i: int) -> void:
 		return
 	var id: String = card.replies[i].id
 	if _path(id):
+		cursor = i
 		selected = id
 		_mark_choice()
 		return
@@ -314,16 +327,32 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.echo:
 		return
-	if event.keycode in [KEY_ENTER, KEY_KP_ENTER] and confirm.visible:
-		_commit()
-	elif event.keycode == KEY_ESCAPE or (event.keycode == KEY_ENTER and card.solved):
+	if event.keycode == KEY_ESCAPE:
 		handle_escape()
+		return
+	if pending > 0:
+		return
+	var count: int = card.replies.size()
+	if count and event.keycode in [KEY_UP, KEY_DOWN]:
+		var step := 1 if event.keycode == KEY_DOWN else -1
+		cursor = posmod(cursor + step, count) if cursor >= 0 else (0 if step > 0 else count - 1)
+		if confirm.visible:
+			selected = card.replies[cursor].id
+		_mark_choice()
+	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if confirm.visible:
+			_commit()
+		elif cursor >= 0:
+			_choose(cursor)
+		elif farewell.visible:
+			handle_escape()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
 		_choose(event.keycode - KEY_1)
 
 
 func handle_escape() -> void:
 	selected = ""
+	cursor = -1
 	if visible:
 		hide()
 		set_process(false)

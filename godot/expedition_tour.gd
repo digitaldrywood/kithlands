@@ -135,6 +135,34 @@ func _tour() -> void:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_COUNCIL"):
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		await key(KEY_E)
+		if not await _await_snapshot(func(): return game.council.visible, "discussion"):
+			return
+		await shot("paths")
+		await key(KEY_UP)
+		await pause(.25)
+		await shot("review")
+		await key(KEY_ESCAPE)
+		await key(KEY_E)
+		if not await _await_snapshot(func(): return game.council.visible, "revisit"):
+			return
+		if game.council.selected or game.council.card.solved:
+			push_error("Escape retained or committed a choice")
+			get_tree().quit(1)
+			return
+		await key(KEY_DOWN)
+		await key(KEY_DOWN)
+		await key(KEY_ENTER)
+		if not await _await_snapshot(func(): return game.council.card.get("solved", false), "pledge"):
+			return
+		await pause(.6)
+		await shot("promised")
+		await key(KEY_ENTER)
+		await finish()
+		return
 	if OS.get_environment("FIELD_SETTINGS"):
 		var prefs = game.shelf.settings
 		if not await _await_snapshot(func(): return prefs.loaded and not prefs.busy, "preferences"):
@@ -398,6 +426,8 @@ func explore_origins() -> void:
 					var before: Dictionary = game.council.card
 					var result := id + "-" + scene + "-result"
 					await key(KEY_1)
+					if game.council.confirm.visible:
+						await key(KEY_ENTER)
 					if not await _await_snapshot(func(): return game.council.card != before, result):
 						return
 					await pause(.25)

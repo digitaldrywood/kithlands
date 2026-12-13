@@ -37,6 +37,11 @@ func check_layout() -> void:
 			check(y <= b.position.y, "overlapping replies")
 			check_copy(b.get_child(1))
 			check_copy(b.get_child(2))
+			var detail: Label = b.get_child(3)
+			if detail.visible:
+				check_copy(detail)
+				check(detail.get_rect().end.y <= b.size.y, "preview overflows row")
+				check(detail.position.y >= b.get_child(1).size.y - 7, "overlapping preview")
 			y = b.get_rect().end.y
 	for b in [panel.farewell, panel.confirm]:
 		if b.visible:
@@ -45,6 +50,13 @@ func check_layout() -> void:
 	check(y <= panel.gift.position.y, "overlapping footer")
 	var size := root.get_visible_rect().size
 	check(panel.panel.size.y * panel.panel.scale.y <= size.y, "panel taller than screen")
+
+
+func press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	panel._input(event)
 
 
 func _run() -> void:
@@ -56,7 +68,7 @@ func _run() -> void:
 		"question":"How will the lost patrol find the way back?",
 		"response":"", "reward":"Rare material + local quest", "solved":false,
 		"replies":[
-			{"id":"pledge:kest:0","label":"Hang white ribbons above the trail  ·  Sunfibre"},
+			{"id":"pledge:kest:0","preview":"Follow the winding trail through the old forest. ".repeat(3), "label":"Hang white ribbons above the trail  ·  Sunfibre"},
 			{"id":"pledge:kest:1","label":"Leave a scent trail for the hounds  ·  Dewheart"}
 		]
 	}
@@ -65,16 +77,22 @@ func _run() -> void:
 	await process_frame
 	check_layout()
 	check(panel.confirm.disabled, "wait for selection")
-	panel._choose(1)
-	panel._choose(0)
+	press(KEY_ENTER)
+	check(actions.is_empty() and panel.selected.is_empty(), "Enter requires a path")
+	press(KEY_UP)
+	check(panel.cursor == 1 and panel.selected == "pledge:kest:1", "wrap up")
+	press(KEY_DOWN)
+	check(panel.cursor == 0 and panel.selected == "pledge:kest:0", "wrap down")
 	check(actions.is_empty() and "Sunfibre" in panel.confirm.text, "change selection")
 	panel.handle_escape()
 	panel.show_dialogue()
 	panel._commit()
 	check(actions.is_empty() and panel.selected.is_empty(), "leave without choosing")
-	panel._choose(1)
-	panel._commit()
-	panel._commit()
+	press(KEY_UP)
+	press(KEY_KP_ENTER)
+	press(KEY_DOWN)
+	press(KEY_ENTER)
+	check(panel.cursor == 1, "held selection during pending request")
 	check(actions == PackedStringArray(["reply:pledge:kest:1"]), "confirm once")
 	panel.handle_escape()
 	card = card.duplicate(true)
@@ -97,7 +115,10 @@ func _run() -> void:
 	card.replies = [{"id":"lesson:kest:abc:1", "label":"Train the falcon"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue()
-	panel._choose(0)
+	press(KEY_ENTER)
+	check(panel.visible and panel.cursor == -1, "Enter does not dismiss offered lessons")
+	press(KEY_DOWN)
+	press(KEY_ENTER)
 	check(actions[-1] == "lesson:kest:abc:1", "lesson stays direct")
 	card = card.duplicate(true)
 	card.replies = []
@@ -106,6 +127,9 @@ func _run() -> void:
 	await process_frame
 	check_layout()
 	check(panel.farewell.visible and not panel.confirm.visible, "resolved state")
+	panel._process(.6)
+	press(KEY_KP_ENTER)
+	check(not panel.visible, "keypad farewell")
 	panel.queue_free()
 	await process_frame
 	print("Dialogue failures: ", failed)

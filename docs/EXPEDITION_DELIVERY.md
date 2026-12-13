@@ -1,5 +1,17 @@
 # Play the December 13 expedition
 
+## December 13 · Compare two promises
+
+[Open the two-council preview](http://127.0.0.1:20162/) · [Browser folder](../client/tmp/Kithlands-Browser-TQXVzye2) · [Local Mac app](../client/tmp/expedition-20161/Kithlands.app) · [Screenshots](proofs/expedition-tales-LQL9IEXH/README.md)
+
+Slot one starts Rook at Ashfall Orchard. Slot two starts Fenn at Glasshouse Hollow.
+Use **F8** to switch. Press **E** to talk, **↑** or **↓** to review and
+**Enter** to confirm. **Escape** leaves your options open. Each choice is
+permanent in that preview slot. These are staged QA saves under
+`tales-LQL9IEXH/adventure.json` in Kithlands Application Support. The app
+and portable launcher use their regular saves. Slot three is available for
+a fresh character.
+
 ## December 13 · Settings recovery
 
 [New adventure](http://127.0.0.1:20158/) · [Browser folder](../client/tmp/Kithlands-Browser-CLAwtvIb) · [Local Mac app](../client/tmp/expedition-20157/Kithlands.app) · [Recovery tests](proofs/expedition-options-XThaI05i/README.md)

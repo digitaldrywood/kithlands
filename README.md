@@ -99,6 +99,18 @@ normally. To see how this works, look for `manualCaster` in
 `server/cmd/mill_preview/field_combat.go`. Go sends the hero's ID and
 Godot uses it to choose whose hands to animate.
 
+### Make a promise
+
+At a homeland council, press **E** or tap **Talk to**. Read the material
+beside each answer and the later quest beneath it. Use **↑** and **↓** to
+compare routes or tap a row. **Confirm path** or **Enter** makes that choice
+permanent. **Escape** lets you leave without deciding. Ordinary dialogue
+answers still work with one tap or a number key.
+
+To see how the choices connect, compare one hero’s entry in
+`shared/field_chronicles.json` with the two routes in `shared/field_pledges.json`.
+[See both council scenes and how to test them](docs/proofs/expedition-tales-LQL9IEXH/README.md).
+
 ### Rest at an inn
 
 Move close to a camp, inn or starter cot and finish any fight. Open

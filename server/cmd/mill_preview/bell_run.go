@@ -96,7 +96,7 @@ func (f *fieldSession) bellCard() *councilCard {
 		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, p.XP, p.Bonus)
 		for i, w := range p.Routes {
 			room := p.Verses[f.nextBell(i).Verse]
-			c.Replies = append(c.Replies, answer{fmt.Sprintf("bell:%d:route:%d", f.Replays, i), w.Name + " · " + room.Name + " · " + f.bellReward(w)})
+			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: w.Name + " · " + room.Name + " · " + f.bellReward(w)})
 		}
 		return c
 	}
@@ -112,7 +112,7 @@ func (f *fieldSession) bellCard() *councilCard {
 	c.Question = "Strike the missing note on the " + w.Name + " bell."
 	c.Response = "A false note wakes the sentry."
 	for i, n := range p.Notes {
-		c.Replies = append(c.Replies, answer{fmt.Sprintf("bell:%d:note:%d", f.Replays, i), n})
+		c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:note:%d", f.Replays, i), Label: n})
 	}
 	return c
 }

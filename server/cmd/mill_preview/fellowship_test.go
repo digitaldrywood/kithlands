@@ -28,6 +28,9 @@ func TestFellowshipRoutes(t *testing.T) {
 				if c.v.Council == nil || len(c.v.Council.Replies) != 2 {
 					c.fail("missing conversation")
 				}
+				if c.v.Council.Replies[index].Preview != path.Stops[0].Action {
+					c.fail("guide preview does not match the first stop")
+				}
 				reply := "reply:" + c.v.Council.Replies[index].ID
 				c.turn(reply)
 				if c.v.Fellow == nil || !c.v.Fellow.Active {

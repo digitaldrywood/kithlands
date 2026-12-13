@@ -127,7 +127,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 		return c
 	}
 	for i, p := range v.Paths {
-		c.Replies = append(c.Replies, answer{ID: "aid:" + d.ID + ":" + strconv.Itoa(i), Label: p.Label + " · " + f.material(p.Gift).Name})
+		c.Replies = append(c.Replies, answer{ID: "aid:" + d.ID + ":" + strconv.Itoa(i), Label: p.Label + " · " + f.material(p.Gift).Name, Preview: p.Stops[0].Action})
 	}
 	return c
 }

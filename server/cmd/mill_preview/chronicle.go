@@ -225,7 +225,11 @@ func (f *fieldSession) chronicleCard(d storyDef) *councilCard {
 			card.Replies = []answer{}
 			return card
 		}
-		card.Replies = append(card.Replies, answer{ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name})
+		route := c.Vows[i]
+		card.Replies = append(card.Replies, answer{
+			ID: id, Label: choice[0] + "  ·  " + f.material(choice[2]).Name,
+			Preview: route.Title + "  ·  " + route.Stops[0].Action,
+		})
 	}
 	return card
 }
