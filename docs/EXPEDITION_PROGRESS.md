@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Braids and beards
+
+In **Choose Your Hero**, zoom in on Brin and turn him to the side. Look for three braided bundles passing over the collar. Try Mira and Vara with a different hair dye. [Compare the Metal portraits and all nine creator turns in Chrome](proofs/expedition-groom-frZL4fIF/README.md).
+
 ## December 13 · Choose your loot
 
 Press **Y** or tap a [glowing enemy](proofs/expedition-aidline-9rRsU4JI/bat.webp). Take one row, inspect gear with **i**, or choose **Loot all**. Auto-loot starts off. Toggle it here or in **B → Satchel**. If a contract sends you straight home, look for the [champion’s pouch at camp](proofs/expedition-aidline-9rRsU4JI/camp.webp).

@@ -4,6 +4,7 @@ extends RefCounted
 var _tips := SurfaceTool.new()
 var _pts: PackedVector3Array
 var _normals: PackedVector3Array
+var _tangents: PackedFloat32Array
 var _uv: PackedVector2Array
 var _color: PackedColorArray
 
@@ -13,6 +14,7 @@ func fit(head: MeshInstance3D, surface: int, hair: ShaderMaterial) -> void:
 	_pts = arrays[Mesh.ARRAY_VERTEX]
 	_normals = arrays[Mesh.ARRAY_NORMAL]
 	_uv = arrays[Mesh.ARRAY_TEX_UV]
+	_tangents = arrays[Mesh.ARRAY_TANGENT]
 	_color = arrays[Mesh.ARRAY_COLOR]
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var next := {}
@@ -22,7 +24,11 @@ func fit(head: MeshInstance3D, surface: int, hair: ShaderMaterial) -> void:
 			var a := index[i + j]
 			var b := index[i + (j + 1) % 3]
 			var line := _uv[a].x
-			if absf(line - .5) > .002 and absf(line) > .002:
+			# Opposite meridians on odd-sided locks sit at 2/5 or 3/7.
+			if (
+				absf(line) > .002 and absf(line - .5) > .002
+				and absf(line - .4) > .002 and absf(line - 3. / 7.) > .002
+			):
 				continue
 			if absf(line - _uv[b].x) > .002 or absf(_uv[a].y - _uv[b].y) < .002:
 				continue
@@ -45,6 +51,8 @@ func fit(head: MeshInstance3D, surface: int, hair: ShaderMaterial) -> void:
 			count += 1
 	if not count:
 		return
+	# Reuse each pair of edge vertices along the ribbon.
+	_tips.index()
 	var tuft := MeshInstance3D.new()
 	tuft.name = "Wisps"
 	tuft.mesh = _tips.commit()
@@ -85,6 +93,10 @@ func _lock(chain: PackedInt32Array) -> void:
 
 func _point(p: Vector3, i: int) -> void:
 	_tips.set_normal(_normals[i])
+	# Opposite edges share a UV. Carry the parent frame across both
+	# instead of deriving an arbitrary tangent from a zero-width UV.
+	var t := 4 * i
+	_tips.set_tangent(Plane(_tangents[t], _tangents[t + 1], _tangents[t + 2], _tangents[t + 3]))
 	_tips.set_uv(_uv[i])
 	_tips.set_color(_color[i])
 	_tips.add_vertex(p)

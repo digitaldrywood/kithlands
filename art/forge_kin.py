@@ -274,6 +274,18 @@ class Part(kit.Part):
                 items[0], items[pos] = items[pos], items[0]
         super().build()
 
+    def plait(self, col, path, widths, shadows):
+        """Shade the return under the next lock in linear vertex color."""
+        start = len(self.vertices)
+        sides = 6
+        self.thread(col, path, widths, sides)
+        # A ring of each strand has its own points, including the two caps.
+        assert len(self.vertices) - start == sides * len(shadows)
+        for i, occlusion in enumerate(shadows):
+            for idx in range(start + i * sides, start + (i + 1) * sides):
+                r, g, b, alpha = self.colors[idx]
+                self.colors[idx] = (r * occlusion, g * occlusion, b * occlusion, alpha)
+
     def sweep(self, col, path, radii, n=6, detail=3):
         """Smooth overlapping locks, roots and leather piping with tapered tips."""
         points = list(map(V, path))
@@ -865,11 +877,19 @@ def elf(h, point):
         # plait. The outer strand returns through the gap below the middle.
         for j in range(3):
             ribbon, widths = [], []
-            for i in range(34):
-                t = i / 33
-                a = i * 0.55 + j * tau / 3
+            # Vary the pitch and tension without changing the gathering
+            # point or the tie. Two depth crossings per turn need finer
+            # sampling than the loose locks behind the ear.
+            shadows = []
+            steps = 66
+            for i in range(steps + 1):
+                t = i / steps
+                envelope = sin(pi * t)
+                turn = 18.15 * t + 0.22 * sin(t * 8 + s) * envelope
+                a = turn + j * tau / 3
+                shadows.append(1 - 0.43 * max(0, -sin(2 * a)))
                 root = max(0.0, 1 - 5 * t) ** 2
-                taper = 0.014 - 0.005 * t
+                taper = (0.014 - 0.005 * t) * (1 + 0.10 * sin(3 * turn) * envelope)
                 ribbon.append(
                     (
                         s
@@ -884,11 +904,11 @@ def elf(h, point):
                         + 0.105 * t
                         + 0.012 * root
                         + 0.004 * cos(7 * t)
-                        + 0.58 * taper * sin(2 * a),
+                        + 0.68 * taper * sin(2 * a),
                     )
                 )
                 widths.append((0.0105 - 0.004 * t) * (1 - 0.74 * root))
-            h.thread(k.strand if j == 2 else k.hair, ribbon, widths, 5)
+            h.plait(k.strand if j == 2 else k.hair, ribbon, widths, shadows)
         for j in range(2):
             # Keep the loose temple curls tucked behind each plait.
             a = 0.009 * j
@@ -1201,7 +1221,7 @@ def braids(h, point):
             ],
             [0.004, 0.017, 0.019, 0.015, 0.018, 0.014, 0.0005],
             7,
-            2,
+            4,
         )
     # A wide broken hairline across the part, beneath the falling curl.
     for i in range(9):
@@ -1222,33 +1242,40 @@ def braids(h, point):
     kin_detail.whiskers(h)
     for s in [-1, 0, 1]:
         height = 0.164 - 0.041 * abs(s)
+        # The middle bundle hangs over the raised rim of the breastplate.
+        forward = 0.019 if s == 0 else 0.006
         for j in range(3):
-            path = []
-            for i in range(19):
-                t = i / 18
+            # Thread the beard over and under, pinching the three
+            # bundles together at the mouth of each brass clasp.
+            path, widths, shadows = [], [], []
+            for i in range(49):
+                t = i / 48
                 a = 5 * pi * t + tau * j / 3
+                gather = 1 - 0.48 * max(0, 5 * t - 4)
+                crossing = sin(2 * a)
+                # Bow around the centre clasp without shifting either endpoint.
+                bow = (0.024 if s == 0 else 0.009) * sin(pi * t)
                 path.append(
                     (
-                        s * (0.068 - 0.012 * t) + 0.013 * cos(a),
+                        s * (0.068 - 0.012 * t) + 0.015 * cos(a) * gather,
                         y - 0.035 - height * t,
-                        0.166 + 0.012 * sin(a) + 0.044 * t,
+                        0.156 + 0.009 * crossing * gather + (0.054 + forward) * t + bow,
                     )
                 )
-            h.thread(
-                [rust, k.hair, k.strand][j],
-                path,
-                [0.016 - 0.008 * t / 18 for t in range(19)],
-                6,
-            )
+                widths.append((0.016 - 0.007 * t) * gather)
+                shadows.append(1 - 0.38 * max(0, -crossing))
+            h.plait([rust, k.hair, k.strand][j], path, widths, shadows)
         h.loft(
             [brass, gold, brass],
             [
-                (0.058 * s, y - 0.022 - height + d, 0.207, 0.028, 0.026)
+                (0.058 * s, y - 0.022 - height + d, 0.207 + forward, 0.028, 0.026)
                 for d in [0, 0.008, 0.022, 0.029]
             ],
             12,
         )
-        h.ball(k.gem, 0.058 * s, y - height - 0.008, 0.233, 0.008, 0.009, 0.006, 7)
+        h.ball(
+            k.gem, 0.058 * s, y - height - 0.008, 0.233 + forward, 0.008, 0.009, 0.006, 7
+        )
 
 
 def ogre(h, point):

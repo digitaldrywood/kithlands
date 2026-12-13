@@ -77,11 +77,17 @@ render_mode cull_disabled;
 uniform sampler2D fibers : source_color, repeat_enable, filter_linear_mipmap;
 uniform vec3 wake = vec3(0.0);
 uniform vec3 ends = vec3(0.0);
+uniform bool bound_front = false;
 varying float growth;
 void vertex() {
 	// Blender unwraps each strand from root to tip at 4.6 UV units/metre.
 	growth = max(0.0, 1.0 - UV.y);
 	float tip = smoothstep(0.19, 1.82, growth);
+	// The ties on the temple braids and beard are fixed to the Cowl.
+	// Fade wind above those clasps, leaving the back of the head free.
+	if (bound_front) {
+		tip *= 1. - smoothstep(.045, .113, VERTEX.z) * (1. - smoothstep(-.066, .082, VERTEX.y));
+	}
 	vec3 air = mix(wake, ends, smoothstep(.57, 1.98, growth));
 	float wind = sin(TIME*3.1 + VERTEX.x*11.0 - growth*2.6);
 	float rear = 1.0 - smoothstep(-0.04, 0.07, VERTEX.z);
@@ -103,15 +109,26 @@ void fragment() {
 	vec2 strand = UV;
 	strand.x += 0.031 * sin(growth * 6.1) + 0.016 * sin(growth * 9.3);
 	vec3 pigment = texture(fibers, strand).rgb;
-	float grain = texture(fibers, strand * vec2(2.21,0.78)).r;
-	float soft = smoothstep(0.04, 0.78, growth);
-	ALBEDO = COLOR.rgb * pigment * (0.78 + 0.29 * grain) * (0.76 + soft * 0.28);
-	// Displace highlights across the comb direction. Follow the existing
-	// growth UV to avoid a fixed plastic highlight along every tube.
-	float variation = (grain-.58)*.42 + .06*sin(strand.x*43.982+growth*3.1);
-	NORMAL = normalize(NORMAL + TANGENT*variation);
-	ROUGHNESS = clamp(0.72 - grain * 0.25, 0.48, 0.73);
-	SPECULAR = 0.19 + 0.12*grain;
+	// U wraps at the back of each lock. All crosswise frequencies
+	// must complete whole cycles so both sides share a highlight.
+	float grain = texture(fibers, strand * vec2(2., .78)).r;
+	float soft = smoothstep(.025, .73, growth);
+	float comb = strand.x * TAU;
+	// Fade narrow ridges before they shrink below a pixel at party zoom.
+	float detail = 1. - smoothstep(.022, .091, fwidth(strand.x));
+	float wave = sin(comb * 7. + growth * 3.1) * detail;
+	float grooves = sin(comb * 13. + 1.4 * wave - growth * 2.3) * detail;
+	float variation = (grain - .58) * .54 + .075 * wave + .055 * grooves;
+	NORMAL = normalize(NORMAL + TANGENT * variation);
+	// Light scatters across the width of a lock. Subdue the shine
+	// along its length, particularly at a grazing camera angle.
+	float across = 1. - abs(dot(BINORMAL, VIEW));
+	float rim = 1. - clamp(dot(NORMAL, VIEW), 0., 1.);
+	float sheen = rim * rim * across * (.18 + .16 * grain);
+	float shade = (.65 + soft * .39) * (.73 + .36 * grain);
+	ALBEDO = COLOR.rgb * pigment * (shade + sheen + .052 * grooves);
+	ROUGHNESS = clamp(.76 - grain * .28 + .04 * wave, .46, .78);
+	SPECULAR = .115 + .15 * grain * across;
 }
 """
 # Authored plaits carry a separate gold ferrule. The UV length stays
@@ -216,7 +233,7 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 		_braid.shader = _braid_shader
 		plait.material_override = _braid
 	if kind != "oren":
-		_tresses(_head)
+		_tresses(_head, kind)
 	# Fin, feather and leaf fans retain the original pivot animation.
 	if kind not in ["fenn", "kest", "oren"]:
 		# One range for the entire garment. Measuring the piping or the
@@ -235,12 +252,13 @@ func bind(rig: Node3D, kind: String, embroidery: ShaderMaterial) -> void:
 			_mantle.set_surface_override_material(i, mat)
 
 
-func _tresses(head: MeshInstance3D) -> void:
+func _tresses(head: MeshInstance3D, kind: String) -> void:
 	for i in head.mesh.get_surface_count():
 		var source := head.mesh.surface_get_material(i) as StandardMaterial3D
 		if source.resource_name.ends_with("locks"):
 			_hair = ShaderMaterial.new()
 			_hair.shader = _hair_shader
+			_hair.set_shader_parameter("bound_front", kind in ["brin", "mira", "vara"])
 			_hair.set_shader_parameter("fibers", source.albedo_texture)
 			head.set_surface_override_material(i, _hair)
 			preload("res://field_wisps.gd").new().fit(head, i, _hair)

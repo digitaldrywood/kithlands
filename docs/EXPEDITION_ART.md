@@ -1,5 +1,11 @@
 # The Old Mill visual benchmark
 
+## How to weave a braid
+
+Start with [Brin’s beard](proofs/expedition-groom-frZL4fIF/weave.webp). The three columns show the previous beard, the revised braid and its side view. Look inside `braids` in `art/forge_kin.py`. One curve moves a strand left and right. A second moves it toward you and away twice as fast. Together they draw a figure eight. Start three strands a third of a turn apart and let them descend. As they approach the tie, bring the strands closer together.
+
+To experiment, change the number of turns in the formula for `a` and render the [same close-up](proofs/expedition-groom-frZL4fIF/README.md). Watch for the chest showing through as you turn the model. A straight line from the mouth to the tie can go through the armor. The bow in the middle leaves room for the clasp.
+
 ## How to make a cloak move
 
 [Compare the same nine backs](proofs/expedition-drape-pZ6PBEwn/cut.webp). Start in `godot/field_ornaments.gd` with a grid that narrows at the neck. Give neighboring triangles shared corners so the light rolls across a fold. In `field_drape.gd`, measure from the top to the bottom of the actual cloth. A point halfway down a short cloak can now react like a point halfway down a tall one. Keep the first eight percent still at the collar. Watch the [turn](proofs/expedition-drape-pZ6PBEwn/turn.webp) to see where the cloth catches up. The braid in `field_attire.gd` follows the fabric coordinates so it moves with the hem.
