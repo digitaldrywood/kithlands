@@ -116,7 +116,37 @@ main.drill section{overflow:auto;justify-content:safe center}
 // server caps its body at 8 KiB. Do not retry actions on the new page.
 const send = window.fetch.bind(window);
 const fieldURL = location.origin + '/step?';
+// Godot polls the Fetch reader once per frame. Group small network fragments
+// into the same 512 KiB blocks as the archive loaders, with backpressure.
+function packBlocks(response) {
+    if (response.status !== 200 || !response.body || typeof TransformStream !== 'function' || typeof response.body.pipeThrough !== 'function') return response;
+    const size = 512 * 1024;
+    let block, used = 0;
+    const stream = response.body.pipeThrough(new TransformStream({
+        transform(bytes, controller) {
+            for (let offset = 0; offset < bytes.length;) {
+                if (!used) block = new Uint8Array(size);
+                const count = Math.min(size - used, bytes.length - offset);
+                block.set(bytes.subarray(offset, offset + count), used);
+                offset += count;
+                used += count;
+                if (used === size) {
+                    controller.enqueue(block);
+                    used = 0;
+                }
+            }
+        },
+        flush(controller) {
+            if (used) controller.enqueue(block.subarray(0, used));
+        }
+    }));
+    return new Response(stream, {headers: response.headers, status: response.status});
+}
+const packURL = location.origin + '/packs/';
 window.fetch = (url, init) => {
+    if (init?.method === 'GET' && typeof url === 'string' && url.startsWith(packURL) && url.endsWith('.zip')) {
+        return send(url, init).then(packBlocks);
+    }
     if (init?.method === 'POST' && typeof url === 'string' && url.startsWith(fieldURL)) {
         return send(url, {...init, keepalive: true});
     }

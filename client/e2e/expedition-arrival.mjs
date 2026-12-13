@@ -47,6 +47,64 @@ class Engine {
   });
   await page.goto("http://localhost:" + port + "/");
   await page.waitForFunction(() => window.stage);
+  // Include an input larger than a block, two boundary crossings and a
+  // short tail. A broken connection must reject without flushing its tail.
+  const packs = await page.evaluate(async () => {
+    const size = 512 * 1024;
+    const input = Uint8Array.from({ length: size * 2 + 17 }, (_, i) => i % 251);
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(input.subarray(0, 37));
+        controller.enqueue(input.subarray(37, input.length - 3));
+        controller.enqueue(input.subarray(input.length - 3));
+        controller.close();
+      },
+    });
+    const response = window.packBlocks(
+      new Response(body, {
+        headers: { "Content-Length": String(input.length) },
+      }),
+    );
+    const reader = response.body.getReader();
+    const sizes = [];
+    let offset = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      sizes.push(value.length);
+      if (!value.every((v, i) => v === input[offset + i]))
+        throw Error("Archive changed");
+      offset += value.length;
+    }
+    const partial = new Response(input, { status: 206 });
+    const interrupted = new ReadableStream({
+      start(controller) {
+        controller.enqueue(input.subarray(0, 37));
+      },
+      pull(controller) {
+        controller.error(new Error("interrupted"));
+      },
+    });
+    const failed = await window
+      .packBlocks(new Response(interrupted))
+      .arrayBuffer()
+      .then(
+        () => false,
+        () => true,
+      );
+    return {
+      sizes,
+      length: Number(response.headers.get("content-length")),
+      bypassed: window.packBlocks(partial) === partial,
+      failed,
+    };
+  });
+  assert.deepEqual(packs, {
+    sizes: [524288, 524288, 17],
+    length: 1048593,
+    bypassed: true,
+    failed: true,
+  });
   const check = async (label) => {
     await page.evaluate(
       () =>
