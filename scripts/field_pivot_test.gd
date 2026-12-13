@@ -37,6 +37,10 @@ func _run() -> void:
 		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
 	)
 	for row in roster:
+		if OS.get_environment("STUDIO_SHORT"):
+			if row.id == OS.get_environment("STUDIO_SHORT"):
+				await _short(row)
+			continue
 		for hz in [30, 60]:
 			if not redirect:
 				await _route(row, hz)
@@ -239,4 +243,30 @@ func _redirect(row: Dictionary, hz: int) -> void:
 			"%s %d redirect contacts %d slip %.1f step %.1f change %.1f mm"
 			% [id, hz, contacts, slip * 1000, leap * 1000, kick * 1000]
 		)
+	hero.free()
+
+
+# Hold the camera still so the direction after a single command is clear.
+func _short(row: Dictionary) -> void:
+	var sample := {"hero_id": row.id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	hero.rotation.y = PI / 2.
+	var center := Vector3(-.15, .96 * hero.rig.scale.y, 0.)
+	camera.size = 2.62 * hero.rig.scale.y
+	camera.position = center + Vector3(.38, 1.1, 4.6)
+	camera.look_at(center)
+	for frame in range(-24, 61):
+		if frame == 0:
+			sample.x = -.3
+		if frame % 6 == 0:
+			hero.update(sample, true, 0., null)
+			hero.badge.hide()
+			hero.ring.hide()
+		hero._process(1. / 60.)
+		if out and frame in [-1, 6, 12, 18, 24, 30, 40, 60]:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var path := out.path_join("%s-%03d.png" % [row.id, frame + 1])
+			check(stage.get_texture().get_image().save_png(path) == OK, path)
+			print(frame, " x=", hero.position.x, " yaw=", rad_to_deg(hero.rotation.y))
 	hero.free()

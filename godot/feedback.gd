@@ -96,10 +96,6 @@ var garment := ""
 var decks := {}
 var calls := {}
 var windups := {}
-var footsteps := 0
-var leader_id := ""
-var last_point := Vector2.ZERO
-var stride := 0.0
 var voices := 0
 var _closing := false
 var scenery_at := 0
@@ -201,7 +197,6 @@ func observe(data: Dictionary, zone: String, weather: int) -> void:
 			play_effect(cue_id, at, -2.)
 	windups = active
 	score.follow(data, here, zone, weather, indoors)
-	footfalls(hero.id, here, zone, hero, data.get("inventory", []))
 	var now := Time.get_ticks_msec()
 	if now >= scenery_at and not data.combat:
 		scenery_at = now + variation.randi_range(7800, 15200)
@@ -256,20 +251,9 @@ func _clothing(hero: Dictionary, inventory: Variant) -> String:
 	return CLOTHING.get(armor, "")
 
 
-func footfalls(
-	id: String, here: Vector2, zone: String, hero := {}, inventory: Variant = []
+func footfall(
+	here: Vector2, zone: String, hero := {}, inventory: Variant = [], swimming := false
 ) -> void:
-	var moved := here.distance_to(last_point)
-	last_point = here
-	if id != leader_id or moved > 2.0:
-		leader_id = id
-		stride = 0
-		return
-	stride += moved
-	if stride < 1.12:
-		return
-	stride = fmod(stride, 1.12)
-	footsteps += 1
 	road = SURFACES.get(zone, "boot")
 	for deck: Rect2 in decks.get(zone, []):
 		if deck.has_point(here):
@@ -277,12 +261,13 @@ func footfalls(
 			break
 	if indoors or (zone in ["alden", ""] and absf(here.x) < 3. and absf(here.y) < .82):
 		road = "timber"
-	var side := .16 if footsteps % 2 else -.16
-	play_effect(road, here + Vector2(side, 0.))
+	if swimming:
+		road = "fin"
+	play_effect(road, here)
 	garment = _clothing(hero, inventory)
 	# Reserve voices for battle cues. Underwater, suppress bright transients.
 	if garment and voices < 8:
-		var gain := -20. if zone == "fenn" else -14.
+		var gain := -20. if road == "fin" else -14.
 		play_effect(garment, here, gain + variation.randf_range(-3., .0))
 
 

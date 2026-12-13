@@ -2,6 +2,9 @@ extends Skeleton3D
 ## Field characters only. Keep the imported scene's pivot hierarchy intact for
 ## attire. Bone attachments supply the evaluated rigid-part transforms, while
 ## boots use two-point skinning around the ankle so the sole can remain flat.
+# Emitted by the rendered stance, independent of snapshot cadence.
+signal footfall(at: Vector3, swimming: bool)
+
 # Includes the residual gait fade after the second sole lands.
 const SETTLE_TIME := .68
 const SIDES := ["L", "R"]
@@ -90,6 +93,7 @@ var _contact := 0.5
 var _stride := 1.24
 var _run := 0.0
 var _direction := Vector3.BACK
+var _swimming_forward := false
 var _swimmer: RefCounted
 var _moved := false
 var _eyes: MeshInstance3D
@@ -553,7 +557,9 @@ func _pace(dt: float, motion: float) -> void:
 	if not _moved:
 		delta = Vector3.BACK * motion * dt * 2.15
 	var target := delta / maxf(dt, .001)
-	if not _swimmer and _moved:
+	if _swimmer:
+		_swimming_forward = _moved and target.length_squared() > .001
+	elif _moved:
 		_settle(target, dt)
 	_brake = lerpf(_brake, clampf(_velocity.z - target.z, -1., 2.8), 1. - exp(-dt * 7.))
 	_velocity = _velocity.lerp(target, 1 - exp(-dt * 13))
@@ -618,6 +624,7 @@ func _settle(velocity: Vector3, dt: float) -> void:
 
 
 func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
+	var was_fixed: bool = leg.fixed
 	var t := fposmod(_phase + index * 0.5, 1)
 	# A slowing runner should not extend an already planted step just
 	# because the next stride will spend more time in contact.
@@ -756,6 +763,8 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	else:
 		leg.grade = Vector2.ZERO
 		leg.floor = 0.
+	if leg.fixed and not was_fixed and _flight and fallen == 0.:
+		footfall.emit(_rig.to_global(p), false)
 	return p
 
 
@@ -1055,7 +1064,10 @@ func animate(
 	var goal_l := Vector3.ZERO
 	var goal_r := Vector3.ZERO
 	if _swimmer:
+		var previous_half := floori(_swimmer.cycle / PI)
 		var wave: float = _swimmer.beat(dt, _move, _run, _bank, fallen)
+		if _swimming_forward and fallen == 0. and previous_half != floori(_swimmer.cycle / PI):
+			footfall.emit(_rig.global_position, true)
 		offset.y = job.hips.y * _work
 		offset.x += wave * .33
 		lean += (.212 + .089 * _run) * _move * (1. - _work)

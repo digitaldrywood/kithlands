@@ -90,11 +90,12 @@ func run() -> void:
 	var voice = fx.get_child(-1)
 	check(voice is AudioStreamPlayer3D and voice.global_position.x == -4, "world position")
 	check(voice.bus == &"Effects" and fx.listener.is_current(), "world routing")
-	fx.footfalls("0", Vector2(1.2, 0), "alden")
+	fx.footfall(Vector2(1.2, 0), "alden")
 	check(fx.road == "timber" and fx.voices == 2, "bridge footsteps")
-	fx.footfalls("0", Vector2(32, 0), "alden")
+	snapshot.party[0].x = 32.
+	fx.observe(snapshot, "alden", 0)
 	check(fx.voices == 2, "warp must not play steps")
-	fx.footfalls("0", Vector2(33.22, 0), "vara")
+	fx.footfall(Vector2(33.22, 0), "vara")
 	check(fx.road == "snow" and fx.voices == 3, "snow footsteps")
 	fx.calls["0"] = "Pine Hunter"
 	fx.impact({"kind": "attack", "actor": "0", "amount": 5}, Vector2(3, 1))
@@ -118,6 +119,7 @@ func run() -> void:
 	snapshot.erase("world")
 	walker.x += 1.2
 	fx.observe(snapshot, "rook", 0)
+	fx.footfall(Vector2(walker.x, walker.z), "rook", walker, snapshot.get("inventory"))
 	check(fx.road == "scoria" and fx.garment == "strap", "starter gear and ash")
 	check(fx.voices == 2 and fx.get_child(-1).bus == &"Effects", "armour layer")
 	var coat := {"role": "Tank", "slot": "body", "armor_type": "Mail", "equipped": true}
@@ -129,6 +131,7 @@ func run() -> void:
 	fx.observe(snapshot, "rook", 0)
 	walker.x += 1.2
 	fx.observe(snapshot, "rook", 0)
+	fx.footfall(Vector2(walker.x, walker.z), "rook", walker, snapshot.get("inventory"))
 	check(fx.road == "stone" and fx.garment == "rings", "slate crossing and worn mail")
 	coat.armor_type = "Plate"
 	check(fx._clothing(walker, snapshot.inventory) == "lames", "plate foley")
@@ -138,9 +141,13 @@ func run() -> void:
 	fx.observe(snapshot, "vara", 0)
 	walker.z += 1.2
 	fx.observe(snapshot, "vara", 0)
+	fx.footfall(Vector2(walker.x, walker.z), "vara", walker, snapshot.get("inventory"))
 	check(fx.road == "glaze", "ice bridge")
+	fx.footfall(Vector2(walker.x, walker.z), "vara", walker, snapshot.inventory, true)
+	check(fx.road == "fin", "swimming hero should not play boots over a deck")
 	walker.z += 1.2
 	fx.observe(snapshot, "fenn", 0)
+	fx.footfall(Vector2(walker.x, walker.z), "fenn", walker, snapshot.get("inventory"))
 	check(fx.road == "fin", "submerged stroke")
 	for cue in Feedback.REGIONAL.values():
 		fx.play_effect(cue, Vector2(-156, 2))

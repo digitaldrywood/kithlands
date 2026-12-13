@@ -83,6 +83,52 @@ func walk(id: String, ticks: int) -> void:
 	hero.free()
 
 
+# The last packet of a short reversal arrives while the hips still face
+# the old heading. The turn should finish in place, without another move.
+func short_turn(hz: int) -> void:
+	var hero := Actor.new()
+	root.add_child(hero)
+	hero.set_process(false)
+	var sample := {"hero_id": "alden", "id": "0", "hp": 12, "status": "", "x": 0., "z": 0.}
+	hero.spawn(sample, false)
+	var dt := 1. / hz
+	var label := "short reversal at %d Hz" % hz
+	hero._process(dt)
+	sample.x = -.3
+	var raised := false
+	for frame in hz:
+		if frame % (hz / 10) == 0:
+			hero.update(sample, true, 0., null)
+		var prior := hero.rotation.y
+		hero._process(dt)
+		check(absf(angle_difference(prior, hero.rotation.y)) <= 12.01 * dt, label + " snapped")
+		if frame >= hz / 5:
+			check(hero.position.is_equal_approx(hero.goal), label + " moved after arrival")
+			for leg in hero.bones._legs:
+				raised = raised or hero.bones.get_bone_global_pose(leg.foot).origin.y > .145
+	check(absf(angle_difference(hero.rotation.y, -PI / 2)) < .02, label + " stopped early")
+	check(raised, label + " dragged both feet")
+	# A target directly above a boot has no horizontal bearing.
+	hero.update(sample, true, 0., hero.position + Vector3.UP)
+	for frame in hz:
+		hero._process(dt)
+	check(absf(angle_difference(hero.rotation.y, -PI / 2)) < .02, label + " turned toward height")
+	# Let a target take over halfway through the next reversal. Losing
+	# the target should leave us facing it, not resume an old turn.
+	sample.x = 0.
+	hero.update(sample, true, 0., null)
+	for frame in range(ceili(hz * .12)):
+		hero._process(dt)
+	hero.update(sample, true, 0., hero.goal + Vector3.BACK)
+	for frame in hz:
+		hero._process(dt)
+	hero.update(sample, true, 0., null)
+	for frame in hz:
+		hero._process(dt)
+	check(absf(angle_difference(hero.rotation.y, 0.)) < .02, label + " resumed stale turn")
+	hero.free()
+
+
 func support(id: String) -> void:
 	var actor := Actor.new()
 	root.add_child(actor)
@@ -196,6 +242,11 @@ func deck(id: String) -> void:
 
 
 func run() -> void:
+	for founder in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren", "fenn"]:
+		for rate in [30, 60]:
+			contacts(founder, rate)
+	for hz in [30, 60, 120]:
+		short_turn(hz)
 	deck("fenn")
 	for id in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 		walk(id, 6)
@@ -207,3 +258,44 @@ func run() -> void:
 	if not failed:
 		print("Stride passed: foot support, cadence, pivots, six falls and respawn")
 	quit(int(failed))
+
+
+func contacts(id: String, hz: int) -> void:
+	var actor := Actor.new()
+	root.add_child(actor)
+	actor.set_process(false)
+	var sample := {"hero_id": id, "id": "0", "hp": 12, "x": 0., "z": 0.}
+	actor.spawn(sample, false)
+	var bones = actor.bones
+	var marks: Array[Vector3] = []
+	var swimmer := id == "fenn"
+	bones.footfall.connect(
+		func(at: Vector3, swimming: bool):
+			check(swimming == swimmer, id + " wrong locomotion cue")
+			if not swimming:
+				var touching := false
+				for leg in bones._legs:
+					if leg.fixed and leg.pivot.distance_to(at) < .06:
+						touching = true
+				check(touching, id + " sound away from supporting ankle")
+			marks.append(at)
+	)
+	var dt := 1. / hz
+	for frame in 4 * hz:
+		if frame % (hz / 10) == 0:
+			if frame >= hz and frame < hz * 3:
+				sample.x += .45
+			actor.update(sample, true, 0., null)
+		var before := marks.size()
+		actor._process(dt)
+		if frame < hz or frame >= 3 * hz:
+			check(before == marks.size(), id + " stationary step")
+	var count := marks.size()
+	check(count >= 4 and count <= 14, "%s %dHz unexpected contacts %d" % [id, hz, count])
+	sample.x += 50.
+	actor.update(sample, true, 0., null)
+	for tick in hz:
+		actor._process(dt)
+	check(marks.size() == count, id + " sounded during warp")
+	print(id, " at ", hz, " Hz, ", count, " contacts in nine metres")
+	actor.free()

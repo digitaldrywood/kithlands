@@ -1,5 +1,13 @@
 # Play the December 12 expedition
 
+## December 12 · Finish a short turn
+
+[Play locally in the browser](http://127.0.0.1:20031/) or launch the
+[local Mac app](../client/tmp/expedition-20032/Kithlands.app). The browser
+uses stride-GiQJiIiw.json. This Mac build is ad hoc signed for local use.
+Walk a few steps and briefly tap the opposite direction.
+[Compare the earlier and revised movement](proofs/expedition-turn-GiQJiIiw/README.md).
+
 ## December 12 · Sort a loaded satchel
 
 [Practice with a stocked party](http://127.0.0.1:20027/) or

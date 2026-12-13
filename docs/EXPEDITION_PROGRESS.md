@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Finish the turn and time each step
+
+[Mac before and after, Chrome founder checks and test commands](proofs/expedition-turn-GiQJiIiw/README.md)
+after 6b9487b1. A single short reverse step now finishes turning after
+arrival. Leader footfalls follow stance and moving tail beats. Verified
+all nine founders at 30 and 60 Hz, plus the short reverse at 120 Hz.
+Inspected the live Alden and Fenn routes and the Mac founder tour.
+The 880 client tests and build passed. No save format or combat rules changed.
+
 ## December 12 · Release hidden terrain and short sounds
 
 [Matched travel runs, tile re-entry and web audio](proofs/expedition-travel-64ivS2UX/README.md)

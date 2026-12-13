@@ -54,6 +54,7 @@ var _livery := ""
 var _marked := false
 var _identity := ""
 var _battle_stage := 1
+var _pending_heading := Vector3.ZERO
 var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
 var _observed := false
@@ -258,6 +259,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 	if not visible or goal.distance_to(position) > 4.8 or (was_down and hostile and not down):
 		position = goal
 		_stride.reset(goal)
+		_pending_heading = Vector3.ZERO
 		motion = 0.
 	if hostile and down:
 		if _marked:
@@ -411,8 +413,6 @@ func _process(dt: float) -> void:
 			_falling = false
 			hide()
 		return
-	var delta := goal - position
-	delta.y = 0.
 	var origin := position
 	position = _stride.advance(position, goal, dt)
 	if ground and (position.x < -150. or hostile):
@@ -423,7 +423,7 @@ func _process(dt: float) -> void:
 	var weight := smoothstep(.045, .94 if hostile else 1.6, speed)
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
-	var direction := aim - position if facing_target else delta
+	var direction := aim - position if facing_target else goal - origin
 	if not hostile:
 		var covered := is_instance_valid(_work_menu) and _work_menu.visible
 		# Arrival interpolation can lag behind a completed gather event.
@@ -437,13 +437,22 @@ func _process(dt: float) -> void:
 			direction = bones.job.focus - position
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
 		bones.charge = _wind
-	if direction.length_squared() > 0.0009 and not down:
+	# A short step can finish before the hips have turned. Keep the
+	# last walking bearing through arrival, until the pivot catches up.
+	direction.y = 0.
+	var walking := not hostile and not down and not facing_target and not working
+	if walking and direction.length_squared() <= .0009:
+		direction = _pending_heading
+	_pending_heading = Vector3.ZERO
+	if direction.length_squared() > .0009 and not down:
 		var facing := atan2(direction.x, direction.z)
 		var target := lerp_angle(rotation.y, facing, 1.0 - exp(-dt * 17))
 		if hostile or working or attack > 0.:
 			rotation.y = target
 		else:
 			rotation.y = rotate_toward(rotation.y, target, dt * (8. + 4. * motion))
+		if walking and absf(angle_difference(rotation.y, facing)) >= .002:
+			_pending_heading = direction
 	if ground:
 		_slope()
 	phase += dt * (1.0 + 0.33 * motion)

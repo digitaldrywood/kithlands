@@ -226,7 +226,7 @@ Implement convincing, smoothly blended animations for:
 - [x] Idle breathing and looking around
 - [ ] Walking
 - [ ] Running
-- [ ] Turning
+- [ ] Turning · [One-step reversals](proofs/expedition-turn-GiQJiIiw/README.md) reviewed on Mac and Chrome. Other founder and outfit combinations still need visual review.
 - [ ] Starting and stopping
 - [x] Basic attacks
 - [x] Class-specific attacks
@@ -571,7 +571,7 @@ Include:
 
 - [x] Region-specific ambient sound
 - [x] Dynamic environmental audio
-- [x] Footsteps appropriate to terrain
+- [x] Footsteps appropriate to terrain · [Ankle and tail timing](proofs/expedition-turn-GiQJiIiw/README.md)
 - [x] Equipment movement
 - [x] Combat impacts
 - [x] Spell effects

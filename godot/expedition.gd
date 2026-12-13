@@ -567,6 +567,7 @@ func receive(data: Dictionary) -> void:
 				actor.ring.layers = Sign.HUD_MASK
 				if not hostile:
 					actor.bones.footing = actor.shoe
+					actor.bones.footfall.connect(_footfall.bind(entity.id))
 				actor.set_meta("style", style)
 				actors[entity.id] = actor
 			var selected: bool = (
@@ -655,6 +656,12 @@ func receive(data: Dictionary) -> void:
 	draw_route(hero, data.path)
 	for hit in data.events:
 		play_event(hit)
+
+
+func _footfall(at: Vector3, swimming: bool, id: String) -> void:
+	var leader: Dictionary = state.party[int(state.leader)]
+	if leader.id == id and leader.hp > 0:
+		feedback.footfall(Vector2(at.x, at.z), climate.active, leader, state.get("inventory"), swimming)
 
 
 func draw_route(start: Vector3, route: Array) -> void:
