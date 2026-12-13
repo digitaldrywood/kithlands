@@ -523,7 +523,7 @@ Improve:
 - [x] [Action bars](proofs/expedition-actions/README.md)
 - [x] Party frames
 - [x] [Target frames](proofs/expedition-targets/README.md)
-- [ ] Inventory · [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
+- [x] Inventory · [Per-hero filters](proofs/expedition-filters-0Gs1y6/README.md), [Stacks, sorting, pack routing and protected overflow](proofs/expedition-packs-osfp7i/README.md) and [sort order across reloads](proofs/expedition-satchel-T8ll4E/README.md) verified.
 - [x] Equipment inspection
 - [x] [Talent selection](proofs/expedition-talents/README.md)
 - [x] [Spellbook](proofs/expedition-powers/README.md)
@@ -807,4 +807,4 @@ Added December 12 at the player's request.
 - [x] Give each hero two primary trades, related gathering skills and independent ranks. Leave common skills open to all.
 - [x] Limit animal and resource tracking to the controlled hero's capabilities.
 - [x] Give each homeland a taught and a discoverable [pattern](EXPEDITION_PATTERNS.md).
-- [x] Add [shared storage](EXPEDITION_STORAGE.md) within an adventure, personal packs, purchasable and craftable upgrades, material stacks, automatic sorting and saved routing for new gear.
+- [x] Add [shared storage](EXPEDITION_STORAGE.md) within an adventure, personal packs, purchasable and craftable upgrades, material stacks, automatic sorting, per-hero pack filters and saved routing for new gear.

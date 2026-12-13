@@ -88,6 +88,33 @@ func _run() -> void:
 	bags.refresh()
 	bags.route.pressed.emit()
 	_check(orders[-1] == "bag:route:off" and bags.route.text == "Packs first", "route active")
+	host.state = host.state.duplicate(true)
+	host.state.storage.filters = [
+		{"id": "any", "name": "Any gear", "description": "All slots"},
+		{"id": "manual", "name": "Manual", "description": "By hand only"}
+	]
+	bags.tabs[1].pressed.emit()
+	_check(bags.filter_button.visible, "pack filter missing")
+	bags.filter_button.pressed.emit()
+	await process_frame
+	await process_frame
+	var description: Label = bags.list.get_child(0).get_child(1)
+	_check(description.size.x >= 240 and description.size.y >= 44, "hidden filter description")
+	_check(bags.list.get_child(0).get_child(0).disabled, "missing default filter")
+	bags.list.get_child(1).get_child(0).pressed.emit()
+	_check(orders[-1] == "bag:filter:hero:manual", "wrong filter request")
+	_check(bags.filter_button.text == "Filter · Any gear", "premature change")
+	host.state = host.state.duplicate(true)
+	host.state.storage.packs.hero.filter = "manual"
+	bags.refresh()
+	_check(bags.filter_button.text == "Filter · Manual", "missing filter confirmation")
+	bags.filter_button.pressed.emit()
+	bags.tabs[2].pressed.emit()
+	_check(not bags.filtering and not bags.filter_button.visible, "filter leaked into Bag")
+	host.state = host.state.duplicate(true)
+	host.state.combat = true
+	bags.tabs[1].pressed.emit()
+	_check(bags.filter_button.disabled, "combat filter enabled")
 	host.queue_free()
 	await process_frame
 	print("Storage controls ", "failed" if failed else "passed")

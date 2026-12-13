@@ -4,6 +4,15 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Filter each personal pack
+
+[Desktop and portrait flow](proofs/expedition-filters-0Gs1y6/README.md)
+with five saved choices per hero. The first capture showed empty
+descriptions and a missing glyph. Corrected the label bounds and used
+a text marker. Inspected party-orders-0Gs1y6/filter-portrait.png,
+filter-held.png, packed.png and the reload. The Mac tour is in
+filters-CGkprO4Y/mac.jpg. Physical tablet testing remains open.
+
 ## December 12 · Remember the satchel order
 
 [Desktop and portrait Chrome run](proofs/expedition-satchel-T8ll4E/README.md)

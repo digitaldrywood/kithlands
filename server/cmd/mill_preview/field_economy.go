@@ -91,14 +91,15 @@ type profession struct {
 }
 
 type fieldBank struct {
-	BagOrder   string            `json:"bag_order,omitempty"`
-	Vault      []fieldItem       `json:"gear_vault,omitempty"`
-	RouteLoot  bool              `json:"route_loot,omitempty"`
-	BagTiers   map[string]int    `json:"bag_tiers,omitempty"`
-	Cuttings   map[string]string `json:"cuttings,omitempty"`
-	PackedMeal string            `json:"packed_meal,omitempty"`
-	Hunting    map[string]int    `json:"hunting,omitempty"`
-	Portable   kitLedger         `json:"portable,omitzero"`
+	PackFilters map[string]string `json:"pack_filters,omitempty"`
+	BagOrder    string            `json:"bag_order,omitempty"`
+	Vault       []fieldItem       `json:"gear_vault,omitempty"`
+	RouteLoot   bool              `json:"route_loot,omitempty"`
+	BagTiers    map[string]int    `json:"bag_tiers,omitempty"`
+	Cuttings    map[string]string `json:"cuttings,omitempty"`
+	PackedMeal  string            `json:"packed_meal,omitempty"`
+	Hunting     map[string]int    `json:"hunting,omitempty"`
+	Portable    kitLedger         `json:"portable,omitzero"`
 
 	Prospecting seamLedger          `json:"prospecting,omitzero"`
 	FarmTurn    int                 `json:"farm_turn,omitempty"`
@@ -752,6 +753,8 @@ func (f *fieldSession) commerce(command string) {
 			if f.RouteLoot {
 				f.Progress.Message = "New gear goes to matching party packs first."
 			}
+		} else if filter, ok := strings.CutPrefix(id, "filter:"); ok {
+			f.setPackFilter(filter)
 		} else if id == "sort" {
 			f.smartPack()
 		} else {

@@ -232,6 +232,27 @@ try {
     await shot("worn");
     await click(677, 610);
     await shot("packs");
+    const chooseFilter = async (id) => {
+      await click(937, 260);
+      const { storage } = await snapshot(
+        (f) => f.storage?.fitting === "alden" && f.storage.filters?.length,
+      );
+      await click(1015, 165);
+      await shot("filter-before-" + id);
+      if (id === "armor") {
+        await page.setViewportSize({ width: 840, height: 1020 });
+        await shot("filter-portrait");
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await snapshot();
+      }
+      const row = storage.filters.findIndex((r) => r.id === id);
+      assert(row >= 0);
+      const changed = snapshot((f) => f.storage?.packs?.alden?.filter === id);
+      await click(841, 322 + row * 55);
+      await changed;
+      await shot("filter-" + id);
+    };
+    await chooseFilter("manual");
     await click(1043, 260);
     await shot("company");
     await click(1015, 165);
@@ -239,6 +260,16 @@ try {
     await shot("routing");
     const before = await snapshot((f) => f.storage?.packs?.company?.used === 2);
     assert.equal(before.storage.packs.alden.used, 0);
+    await click(841, 610);
+    const held = await snapshot(
+      (f) => f.storage?.packs?.alden?.filter === "manual",
+    );
+    assert.match(held.message, /pack filter kept gear/);
+    assert.equal(held.storage.packs.company.used, 2);
+    assert.equal(held.storage.packs.alden.used, 0);
+    await shot("filter-held");
+    await chooseFilter("armor");
+    await click(1043, 260);
     await click(841, 610);
     const packed = await snapshot((f) => f.storage?.packs?.alden?.used === 1);
     assert.equal(packed.storage.packs.company.used, 1);
@@ -264,6 +295,7 @@ try {
     checkMaterialStacks(back.inventory);
     assert.equal(back.storage.route_loot, true);
     assert.equal(back.storage.bag_order, "newest");
+    assert.equal(back.storage.packs.alden.filter, "armor");
     await page.keyboard.press("b");
     await shot("sort-reloaded");
     assert.equal(back.storage.packs.company.used, 1);

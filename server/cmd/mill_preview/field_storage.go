@@ -16,7 +16,20 @@ const companyBag = "company"
 type storageRules struct {
 	Company, Personal int
 	Tiers             []bagTier
+	Filters           []packFilter
 }
+
+type packFilterChoice struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+type packFilter struct {
+	packFilterChoice
+	Slots []string `json:"slots"`
+}
+
 type bagTier struct {
 	ID         string         `json:"id"`
 	Name       string         `json:"name"`
@@ -38,12 +51,14 @@ type bagOffer struct {
 	CraftHint   string `json:"craft_hint"`
 }
 type bagStatus struct {
+	Filter   string    `json:"filter,omitempty"`
 	Used     int       `json:"used"`
 	Capacity int       `json:"capacity"`
 	Tier     int       `json:"tier"`
 	Next     *bagOffer `json:"next,omitempty"`
 }
 type storageView struct {
+	Filters    []packFilterChoice   `json:"filters,omitempty"`
 	BagOrder   string               `json:"bag_order"`
 	RouteLoot  bool                 `json:"route_loot"`
 	Fitting    string               `json:"fitting,omitempty"`
@@ -79,10 +94,49 @@ func (f *fieldSession) readStorage(dir string) error {
 		previous = t.Extra
 		seen[t.ID] = true
 	}
+	return rules.validateFilters(f.economy.GearSlots)
+}
+
+func (r *storageRules) validateFilters(slots []gearSlot) error {
+	seen := map[string]bool{}
+	assigned := map[string]bool{}
+	for _, rule := range r.Filters {
+		if rule.ID == "" || strings.Contains(rule.ID, ":") || seen[rule.ID] || rule.Name == "" || rule.Description == "" {
+			return fmt.Errorf("invalid pack filter %q", rule.ID)
+		}
+		seen[rule.ID] = true
+		// Only the two catch-all modes may omit a slot list.
+		if (rule.ID == "any" || rule.ID == "manual") != (len(rule.Slots) == 0) {
+			return fmt.Errorf("invalid slot list for pack filter %q", rule.ID)
+		}
+		for _, slot := range rule.Slots {
+			if assigned[slot] || !slices.ContainsFunc(slots, func(s gearSlot) bool { return s.ID == slot }) {
+				return fmt.Errorf("duplicate or unknown pack filter slot %q", slot)
+			}
+			assigned[slot] = true
+		}
+	}
+	if !seen["any"] || !seen["manual"] || len(assigned) != len(slots) {
+		return fmt.Errorf("incomplete pack filters")
+	}
 	return nil
 }
 
+func (r *storageRules) filter(id string) (packFilter, bool) {
+	for _, rule := range r.Filters {
+		if rule.ID == id {
+			return rule, true
+		}
+	}
+	return packFilter{}, false
+}
+
 func (f *fieldSession) checkStorage() error {
+	for id, filter := range f.PackFilters {
+		if _, ok := f.economy.Storage.filter(filter); !ok || id == "" || f.hero(id).ID == "" {
+			return fmt.Errorf("invalid pack filter %q for %q", filter, id)
+		}
+	}
 	for id, tier := range f.BagTiers {
 		if (id != companyBag && (id == "" || f.hero(id).ID == "")) || tier < 0 || tier > len(f.economy.Storage.Tiers) {
 			return fmt.Errorf("invalid bag for %q", id)
@@ -141,7 +195,11 @@ func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
 	packs := make(map[string]bagStatus, len(f.heroes)+1)
 	add := func(id string) {
 		tier := f.BagTiers[id]
-		packs[id] = bagStatus{Capacity: f.bagLimit(id, tier), Tier: tier}
+		bag := bagStatus{Capacity: f.bagLimit(id, tier), Tier: tier}
+		if id != companyBag {
+			bag.Filter = f.packFilter(id)
+		}
+		packs[id] = bag
 	}
 	add(companyBag)
 	for _, h := range f.heroes {
@@ -169,6 +227,9 @@ func (f *fieldSession) storageFitting(v *fieldFrame, id string) {
 		return
 	}
 	v.Storage.Fitting = id
+	for _, rule := range f.economy.Storage.Filters {
+		v.Storage.Filters = append(v.Storage.Filters, rule.packFilterChoice)
+	}
 	for _, dest := range []string{companyBag, id} {
 		b := v.Storage.Packs[dest]
 		b.Next = f.nextBag(dest, v.Station, v.Vendor, v.Combat)
@@ -324,9 +385,49 @@ func (f *fieldSession) moveVault(args string) {
 	}
 }
 
+func (f *fieldSession) packFilter(id string) string {
+	if filter := f.PackFilters[id]; filter != "" {
+		return filter
+	}
+	return "any"
+}
+
+func (f *fieldSession) setPackFilter(args string) {
+	id, filter, ok := strings.Cut(args, ":")
+	if !ok || id == companyBag || !f.canManageBag(id) {
+		return
+	}
+	rule, ok := f.economy.Storage.filter(filter)
+	if !ok {
+		return
+	}
+	if f.packFilter(id) != filter {
+		if filter == "any" {
+			delete(f.PackFilters, id)
+		} else {
+			if f.PackFilters == nil {
+				f.PackFilters = make(map[string]string)
+			}
+			f.PackFilters[id] = filter
+		}
+		f.dirty = true
+	}
+	f.Progress.Message = f.hero(id).Name + "’s pack · " + rule.Name
+}
+
 // Keep packed kit swaps usable. Automatic placement never duplicates a
 // slot, takes worn gear off a hero or silently rearranges an existing pack.
 func (f *fieldSession) spareFits(id string, g fieldItem) bool {
+	if filter := f.packFilter(id); filter != "any" {
+		rule, ok := f.economy.Storage.filter(filter)
+		if !ok || !slices.Contains(rule.Slots, g.Slot) {
+			return false
+		}
+	}
+	return f.hasSpareSlot(id, g)
+}
+
+func (f *fieldSession) hasSpareSlot(id string, g fieldItem) bool {
 	return f.proficiency(f.hero(id), g) == "" && !f.bagFull(id) && !slices.ContainsFunc(f.Equipment, func(other fieldItem) bool {
 		return other.PackID == id && other.Slot == g.Slot
 	})
@@ -388,6 +489,18 @@ func (f *fieldSession) smartPack() {
 		}
 	}
 	if moved == 0 {
+		// Only blame a filter if there was an otherwise usable slot.
+		for _, id := range f.Lineup[:f.Progress.Size] {
+			if f.packFilter(id) == "any" {
+				continue
+			}
+			for _, i := range indexes {
+				if f.hasSpareSlot(id, f.Equipment[i]) {
+					f.Progress.Message = f.hero(id).Name + "’s pack filter kept gear in the company bag."
+					return
+				}
+			}
+		}
 		f.Progress.Message = "No open matching slots in party packs."
 		return
 	}

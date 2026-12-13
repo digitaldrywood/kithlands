@@ -16,6 +16,8 @@ var roster: Array[String] = []
 var seen := []
 var expand := Button.new()
 var route := Button.new()
+var filter_button := Button.new()
+var filtering := false
 var sort_gear := Button.new()
 var upgrades := false
 var pending := ""
@@ -38,6 +40,8 @@ func setup(parent) -> void:
 	host._button(self, expand, Rect2(324, 46, 95, 42), "Expand", _expand, 15)
 	host._button(self, sort_gear, Rect2(15, 441, 110, 46), "Auto-pack", _sort_gear, 15)
 	host._button(self, route, Rect2(167, 2, 149, 40), "", _route, 15)
+	host._button(self, filter_button, Rect2(167, 2, 149, 40), "", _toggle_filters, 15)
+	filter_button.tooltip_text = "Choose which spares go into this hero’s pack automatically."
 	route.tooltip_text = "Choose where new gear goes first. Matching packs keep one spare per slot."
 	for i in 4:
 		var b := Button.new()
@@ -55,6 +59,7 @@ func setup(parent) -> void:
 
 func _tab(i: int) -> void:
 	category = i
+	filtering = false
 	upgrades = upgrades and i in [1, 2]
 	pending = ""
 	seen = []
@@ -70,6 +75,42 @@ func _expand() -> void:
 func _route() -> void:
 	var active: bool = host.state.storage.get("route_loot", false)
 	host.ordered.emit("bag:route:off" if active else "bag:route:on")
+
+
+func _toggle_filters() -> void:
+	filtering = not filtering
+	scroll.scroll_vertical = 0
+	seen = []
+	refresh()
+
+
+func _select_filter(hero: String, rule: String) -> void:
+	if hero != host.who or not filtering:
+		return
+	host.ordered.emit("bag:filter:%s:%s" % [hero, rule])
+	_toggle_filters()
+
+
+func _filter_choices(options: Array, active: String) -> void:
+	tip.text = "Applies to new gear and Auto-pack. Gear already in this pack stays here."
+	for rule in options:
+		var row := HBoxContainer.new()
+		list.add_child(row)
+		row.add_theme_constant_override("separation", 12)
+		var selected: bool = rule.id == active
+		var button := _action(row, rule.name, _select_filter.bind(host.who, rule.id), 126)
+		button.custom_minimum_size.y = 50
+		button.disabled = selected or host.state.get("combat", false)
+		if selected:
+			button.text = rule.name + "\nSelected"
+			button.add_theme_color_override("font_disabled_color", host.AQUA)
+			button.add_theme_stylebox_override("disabled", host._border(host.STUDY, host.AQUA))
+		var detail := Label.new()
+		host._label(row, detail, Rect2(0, 0, 250, 50), 15, host.BONE if selected else host.PALE)
+		detail.custom_minimum_size = Vector2(246, 50)
+		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail.text = rule.description
 
 
 func _sort_gear() -> void:
@@ -172,6 +213,7 @@ func refresh() -> void:
 	if snapshot == seen:
 		return
 	if seen and seen[0] != host.who:
+		filtering = false
 		scroll.scroll_vertical = 0
 		pending = ""
 	seen = snapshot
@@ -230,6 +272,16 @@ func refresh() -> void:
 	expand.disabled = storage.is_empty()
 	sort_gear.visible = category == 2 and not upgrades
 	route.visible = sort_gear.visible
+	var options: Array = storage.get("filters", []) if ready else []
+	var active: String = pack.get("filter", "any")
+	filter_button.visible = category == 1 and not upgrades and not options.is_empty()
+	filter_button.disabled = host.state.get("combat", false) and not filtering
+	filter_button.text = "View gear" if filtering else "Filter"
+	if not filtering:
+		for rule in options:
+			if rule.id == active:
+				filter_button.text = "Filter · " + rule.name
+				break
 	route.disabled = host.state.get("combat", false)
 	route.text = "Packs first" if storage.get("route_loot", false) else "Bag first"
 	sort_gear.disabled = groups[2].is_empty() or host.state.get("combat", false)
@@ -238,13 +290,17 @@ func refresh() -> void:
 	for old in list.get_children():
 		list.remove_child(old)
 		old.queue_free()
+	if filtering and filter_button.visible:
+		nameplate.text = "Pack filter"
+		_filter_choices(options, active)
+		return
 	if upgrades:
 		_upgrade(pack if category == 1 else company, ready)
 		return
 	tip.text = [
 		"Choose a piece to inspect or stow it. Worn gear uses no bag slots.",
 		"Spare gear stays with this hero. Packed gear cannot be sold or salvaged.",
-		"Auto-pack fills one spare per party slot. Locked pieces stay put.",
+		"Auto-pack respects pack filters and skips locked gear.",
 		"Use Bag for the whole company or Pack for the selected hero."
 	][category]
 	if category == 3 and not access:

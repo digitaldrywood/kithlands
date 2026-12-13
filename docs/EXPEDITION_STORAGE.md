@@ -12,6 +12,27 @@ This preference stays with your adventure across reloads. New drops try the
 first matching active hero with space and no spare in that slot. Other pieces
 go to the shared bag. Switch back at any time. Existing assignments stay put.
 
+### Reserve space for each hero
+
+In **Pack**, choose a hero and click **Filter**. The choice stays with
+that hero in this adventure, including when they move to the reserve.
+
+| Rule | What goes into the pack automatically |
+| --- | --- |
+| Any gear | All compatible slots. This is the default for existing saves. |
+| Armor | Wearable armor, including gloves and cloaks |
+| Hand slots | Main hand and off hand |
+| Jewelry | Necklaces, rings and trinkets |
+| Manual | Nothing. Choose pieces yourself. |
+
+For example, choose Armor for Alden and Manual for Mira. With Packs first,
+Alden can take a helmet while Mira keeps her free slots. A second helmet
+goes to another eligible party member or the company bag. Auto-pack and
+overflow use the same rules. You can still move compatible gear by hand.
+Changing a rule never empties an existing pack.
+
+### Shared supplies
+
 Press **B** for the satchel. Matching materials combine into one stack per
 type across the company. **Auto · by use** picks a trade from the recipes
 using each material, preferring the controlled hero's primary trades, then
@@ -27,7 +48,7 @@ Supplies, coins and quest items use no gear slots. When the company bag fills, n
 ## Collect a fitted artifact
 
 Workshop commissions and charter artifacts go to the buyer's personal
-pack when there is room and that slot has no spare. Check the destination
+pack when the filter accepts the piece, there is room and that slot has no spare. Check the destination
 in the confirmation. If the slot is taken or the pack is full, the reward
 stays locked in the company bag, even above capacity. This keeps it safe
 from Auto-pack, sale and salvage. Existing saves keep their original gear
@@ -59,6 +80,7 @@ Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, ca
 | --- | --- |
 | Set preferred loot destination | `bag:route:on` for packs or `bag:route:off` for bag |
 | Remember display order | `bag-order:<newest, name, rarity, value or auto>` |
+| Choose automatic pack contents | `bag:filter:<hero>:<rule>` using a rule ID from `storage.filters` |
 | Place matching loose spares | `bag:sort` |
 | Store with expected source | `vault:deposit:<instance>:<hero or company>` |
 | Move from the vault | `vault:withdraw:<instance>:<hero or company>` |

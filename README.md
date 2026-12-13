@@ -77,6 +77,10 @@ bonus intact.
   **Auto-pack** to organize gear you already have. Your worn gear stays put.
   See [two helmets move through the bags](docs/proofs/expedition-packs-osfp7i/README.md).
   If a commissioned item won't fit, look for a locked piece in the company bag.
+- To reserve a hero’s pack for armor, open **I → Bags & vault → Pack**,
+  pick the hero, then choose **Filter → Armor**. Try **Manual** to keep
+  that pack out of automatic sorting. Changing a filter leaves its
+  contents in place. Return to **Bag → Auto-pack** to try the new rules.
 - Select **Expand** to buy more room from a merchant or craft a bag upgrade
   with Weaving. At camp, **Store** puts a piece in the [company vault](docs/EXPEDITION_STORAGE.md)
   so another hero in the same adventure can take it.
