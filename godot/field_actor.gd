@@ -30,6 +30,7 @@ var kind: String
 var actor_id: String
 var hostile: bool
 var ground: RefCounted
+const PATCH_HEIGHT := .038
 var shadow := MeshInstance3D.new()
 var goal: Vector3
 var attack := 0.0
@@ -141,10 +142,13 @@ func spawn(info: Dictionary, enemy: bool) -> void:
 	add_child(shadow)
 	shadow.mesh = PlaneMesh.new()
 	shadow.mesh.size = Vector2(1.35, 1.68)
-	shadow.position.y = 0.038
+	shadow.position.y = PATCH_HEIGHT
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var dark := ShaderMaterial.new()
 	dark.shader = preload("res://contact.gdshader")
+	if not enemy:
+		shadow.mesh.size = Vector2(2.1, 2.6)
+		dark.shader = preload("res://sole.gdshader")
 	shadow.material_override = dark
 	add_child(ring)
 	var disk := PlaneMesh.new()
@@ -458,11 +462,15 @@ func _process(dt: float) -> void:
 	var was_fallen := _loss > 0.
 	_loss = move_toward(_loss, float(down), dt * 1.65)
 	var normal := Vector3.UP
+	# The deck skin can sit above the landscape used for the actor pivot.
+	# Always derive the height afresh, including on the first step off a span.
+	var deck := PATCH_HEIGHT + (float(ground.sample(position)) if ground else 0.)
+	shadow.position = Vector3.UP * deck
 	if _loss > 0.:
 		# The shadow holds the sampled terrain in actor space. Lay the rig on
 		# that plane without moving its authoritative position or selection.
 		var tipped := smoothstep(.29, 1., _loss)
-		shadow.position = Vector3.UP * .038 + shadow.basis.x * (.64 * _rest_scale.y * tipped)
+		shadow.position = Vector3.UP * deck + shadow.basis.x * (.64 * _rest_scale.y * tipped)
 		normal = Vector3(-shadow.basis.x.y, 1., -shadow.basis.z.y).normalized()
 		var bank := Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), smoothstep(.0, .5, _loss))
 		var roll := Basis.from_euler(Vector3(.46 * sin(_loss * PI), 0., -1.56 * tipped))
@@ -471,7 +479,6 @@ func _process(dt: float) -> void:
 			# The swimmer solves three points along the tail against terrain.
 			rig.position.y = .31 * smoothstep(.57, 1., _loss)
 	elif was_fallen:
-		shadow.position = Vector3.UP * .038
 		rig.basis = Basis.from_scale(_rest_scale)
 		rig.position.y = 0.
 	bones.fallen = smoothstep(.04, .87, _loss)
@@ -529,9 +536,46 @@ func _process(dt: float) -> void:
 			var neck: Vector3 = bones.get_bone_global_pose(bones._ids.Cowl).origin
 			var chest: Vector3 = rig.transform * tail.lerp(neck, .4)
 			var mark: Vector3 = shadow.basis.x * chest.x + shadow.basis.z * chest.z
-			shadow.position = Vector3.UP * .038 + mark * smoothstep(.18, .63, _loss)
+			shadow.position = Vector3.UP * deck + mark * smoothstep(.18, .63, _loss)
 		else:
 			rig.position.y = LANDING.height(self, normal)
+
+	_project_contacts()
+
+
+func _project_contacts() -> void:
+	var mat := shadow.material_override as ShaderMaterial
+	mat.set_shader_parameter(&"standing", 1. - bones.fallen)
+	if bones.fallen >= 1.:
+		return
+	# Work in the sloped plane's coordinates so pitch, bank and nonuniform
+	# body scale also apply to the shadow. Never move the selection ring.
+	var plane := shadow.transform.affine_inverse() * rig.transform
+	if kind == "fenn":
+		var tail: Transform3D = plane * bones.get_bone_global_pose(bones._ids.Tail)
+		var fin: Transform3D = plane * bones.get_bone_global_pose(bones._ids.Fluke)
+		for i in 2:
+			var side := -1. if i == 0 else 1.
+			var spur := tail * Vector3(.244 * side, -.681, -.224)
+			var tip := fin * Vector3(.318 * side, .186, -.297)
+			_patch(mat, i, spur, tip, .139)
+		return
+	for i in bones._legs.size():
+		var leg: Dictionary = bones._legs[i]
+		var foot: Transform3D = plane * bones.get_bone_global_pose(leg.foot)
+		var heel := foot * Vector3(0., -.112, -.089 * leg.size)
+		var toe := foot * Vector3(0., -.112, .198 * leg.size)
+		_patch(mat, i, heel, toe, .104 * leg.size * foot.basis.x.length())
+
+
+func _patch(mat: ShaderMaterial, i: int, heel: Vector3, toe: Vector3, width: float) -> void:
+	# The plane is raised for depth clearance, not part of the animation.
+	mat.set_shader_parameter(
+		&"heel_l" if i == 0 else &"heel_r", Vector4(heel.x, heel.z, heel.y + PATCH_HEIGHT, width)
+	)
+	mat.set_shader_parameter(
+		&"toe_l" if i == 0 else &"toe_r", Vector4(toe.x, toe.z, toe.y + PATCH_HEIGHT, width)
+	)
 
 
 # The 23 m visibility flag also controls hits and selection. Leave it alone.

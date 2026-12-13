@@ -148,6 +148,13 @@ func _route(row: Dictionary, slope: Vector2) -> void:
 			_fail(id + " displaced player")
 		if frame == 84 and (hero.bones.fallen < .99 or hero.attire.relics.hand.visible):
 			_fail(id + " did not settle")
+		if id == "fenn" and frame == 84:
+			# A single fluke touching the ground can mask a floating body.
+			var joint: Transform3D = hero.rig.transform * hero.bones.get_bone_global_pose(hero.bones._ids.WristR)
+			var palm := joint * Vector3(.2012, .061, -.0329)
+			var wrist_gap := palm.y - slope.dot(Vector2(palm.x, palm.z))
+			if wrist_gap > .13:
+				_fail("%s balanced on a fin, wrist clearance %.4f" % [label, wrist_gap])
 		if id == "fenn" and frame in [56, 65, 84, 99]:
 			var tail: Vector3 = hero.bones.get_bone_global_pose(hero.bones._ids.Tail).origin
 			var neck: Vector3 = hero.bones.get_bone_global_pose(hero.bones._ids.Cowl).origin

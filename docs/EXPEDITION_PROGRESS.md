@@ -4,6 +4,24 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Foot placement and swimmer recovery
+
+[Captures, limits and reproduction commands](proofs/expedition-contacts-nVP5wAZU/README.md)
+on `codex/old-mill-3d` from 5cec1720. Compared the lamp baseline with
+Alden at both crossings in `field-comparison-wkms27xo/index.html`.
+Reviewing the landing frames caught a Frostblade balancing on one fin.
+The correction passed 27,000 swimming samples, all 27 outfits in starter
+and upgraded gear, stride, contacts, pivot, knockdown and landing tests.
+The first native font import crashed. A separate retry passed and both
+release packages were rebuilt after the swimmer correction.
+
+Inspected 14 native app screens in `contacts-nVP5wAZU/smoke.jpg` and
+Chrome's `party-battle-jQUEc8/{healer,direct,resumed,normal}.jpg`.
+Rook returned to the boss profile after direct control and switched to
+normal after the Iron Steward fell. The signed local Mac build is
+`expedition-19914/Kithlands.app`. The browser launchers are in
+`Kithlands-Browser-YyN0plW7`. No save format or gameplay rules changed.
+
 ## December 12 · Check stacks after loading an adventure
 
 On `codex/old-mill-3d` after a7408cdb, ran

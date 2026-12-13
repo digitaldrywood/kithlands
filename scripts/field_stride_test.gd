@@ -26,6 +26,7 @@ func walk(id: String, ticks: int) -> void:
 	var worst := 0.
 	var max_change := 0.
 	var plants := 0
+	var lifted := 0
 	for frame in range(360):
 		if frame % ticks == 0:
 			if frame >= 60 and frame < 300:
@@ -36,7 +37,16 @@ func walk(id: String, ticks: int) -> void:
 		check(hero.position.x <= sample.x + .0001, id + " ran beyond waypoint")
 		if frame >= 120 and frame < 175:
 			max_change = maxf(max_change, absf((hero.position.x - before.x) * 60. - 4.6))
-		for leg in hero.bones._legs:
+		for i in hero.bones._legs.size():
+			var leg: Dictionary = hero.bones._legs[i]
+			var mat := hero.shadow.material_override as ShaderMaterial
+			var mark: Vector4 = mat.get_shader_parameter("toe_l" if i == 0 else "toe_r")
+			var boot := bones.global_transform * bones.get_bone_global_pose(leg.foot)
+			var toe := boot * Vector3(0., -.112, .198 * leg.size)
+			var cast := hero.shadow.to_global(Vector3(mark.x, mark.z - Actor.PATCH_HEIGHT, mark.y))
+			check(cast.distance_to(toe) < .001, id + " drifting toe shadow")
+			if mark.z > .06:
+				lifted += 1
 			if not leg.fixed:
 				rest.erase(leg.foot)
 				continue
@@ -45,6 +55,7 @@ func walk(id: String, ticks: int) -> void:
 				worst = maxf(worst, ankle.distance_to(rest[leg.foot]))
 				plants += 1
 			rest[leg.foot] = ankle
+	check(lifted > 8, id + " missing swing clearance")
 	check(plants > 55, id + " missing support steps")
 	check(worst < .016, id + " stance drift " + str(worst))
 	check(max_change < .54, id + " speed ripple " + str(max_change))
@@ -154,9 +165,41 @@ func creature(kind: String) -> void:
 	actor.free()
 
 
+func deck(id: String) -> void:
+	var actor := Actor.new()
+	var floor_grid := preload("res://field_footing.gd").new()
+	for x in range(-12, 13):
+		for z in range(-12, 13):
+			floor_grid._land[Vector2i(x, z)] = .104
+	actor.ground = floor_grid
+	root.add_child(actor)
+	actor.spawn({"hero_id": id, "id": "test", "x": 0., "z": 0.}, false)
+	actor.set_process(false)
+	actor.bones.footing = actor.shoe
+	var mat := actor.shadow.material_override as ShaderMaterial
+	for tick in 45:
+		actor._process(1. / 60.)
+	check(is_equal_approx(actor.shadow.position.y, .104 + Actor.PATCH_HEIGHT), id + " buried")
+	var left: Vector4 = mat.get_shader_parameter("heel_l")
+	var right: Vector4 = mat.get_shader_parameter("heel_r")
+	check(absf(left.x - right.x) > .07 and left.w > 0. and right.w > 0., id + " merged contacts")
+	if id != "fenn":
+		check(absf(left.z) < .012 and absf(right.z) < .012, id + " floating on deck")
+	floor_grid.unload()
+	actor._process(1. / 60.)
+	check(is_equal_approx(actor.shadow.position.y, Actor.PATCH_HEIGHT), id + " retained deck")
+	actor.down = true
+	for tick in 48:
+		actor._process(1. / 60.)
+	check(mat.get_shader_parameter("standing") == 0., id + " retained fallen soles")
+	actor.free()
+
+
 func run() -> void:
+	deck("fenn")
 	for id in ["alden", "brin", "sol", "kest", "mira", "rook", "vara", "oren"]:
 		walk(id, 6)
+		deck(id)
 		support(id)
 	walk("alden", 18)
 	for kind in ["wolf", "goblin", "slime", "bat", "boss", "archivist"]:

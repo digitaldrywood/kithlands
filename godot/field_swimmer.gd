@@ -53,7 +53,7 @@ func settle(
 	var world := _rig.global_transform
 	var hips := world * base
 	var joint := hips * Transform3D(Basis(tail), _tail)
-	var low := _clearance(bones.footing, joint, tip)
+	var low := _clearance(bones.footing, joint, tip, fallen)
 	# A reaching swimmer must stay anchored at the hands. Curl the tail
 	# up a rising bank, or let it trail lower when the ground drops away.
 	if work > 0.:
@@ -61,7 +61,7 @@ func settle(
 		var axis := base.basis.inverse() * Vector3.RIGHT
 		tail = Quaternion(axis.normalized(), bend) * tail
 		joint = hips * Transform3D(Basis(tail), _tail)
-		low = _clearance(bones.footing, joint, tip)
+		low = _clearance(bones.footing, joint, tip, fallen)
 	bones.set_bone_pose_rotation(bones._ids.Tail, tail)
 	bones.set_bone_pose_rotation(bones._ids.Fluke, tip)
 	var height: float = (
@@ -81,7 +81,7 @@ func settle(
 	return base
 
 
-func _clearance(footing: Callable, joint: Transform3D, tip: Quaternion) -> float:
+func _clearance(footing: Callable, joint: Transform3D, tip: Quaternion, fallen: float) -> float:
 	var fin := joint * Transform3D(Basis(tip), _fluke)
 	# Sample the path under the two lobes. Pitch and roll are both
 	# relevant on banks and when the entire rig falls on its side.
@@ -90,9 +90,12 @@ func _clearance(footing: Callable, joint: Transform3D, tip: Quaternion) -> float
 		_gap(footing, joint * Vector3(0., -.631, -.42), root) - .012,
 		_gap(footing, fin.origin, root) - .066
 	)
+	# Keep clearance through the roll, then let the outside spur bear
+	# the weight once the wide surface of the tail is on its side.
+	var pad := lerpf(.009, .002, smoothstep(.96, 1., fallen))
 	for side in [-1., 1.]:
 		var spur := joint * Vector3(.244 * side, -.681, -.224)
-		low = minf(low, _gap(footing, spur, root) - .009)
+		low = minf(low, _gap(footing, spur, root) - pad)
 		low = minf(low, _gap(footing, fin * Vector3(.318 * side, .186, -.297), root) - .001)
 	return low
 

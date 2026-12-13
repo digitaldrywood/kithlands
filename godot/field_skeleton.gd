@@ -1097,7 +1097,12 @@ func animate(
 		twist += .34 * push_up
 		roll += .044 * push_up
 		offset += Vector3(-.015, .043, .072) * push_up
-	var basis_pose := Basis.from_euler(Vector3(lean, twist, roll))
+	# Release the swimming combat stance as the body rolls onto its side.
+	# A twisted spine can otherwise balance the entire torso on one fin.
+	var angles := Vector3(lean, twist, roll)
+	if _swimmer and fallen > 0.:
+		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
+	var basis_pose := Basis.from_euler(angles)
 	var pivot := Vector3.UP * _hip
 	var base := Transform3D(basis_pose, offset + pivot - basis_pose * pivot)
 	if _swimmer:
