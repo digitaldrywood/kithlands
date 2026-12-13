@@ -244,7 +244,7 @@ func expectedDelivery(f *fieldSession, owner, slot string) string {
 
 func TestStorageBagOrder(t *testing.T) {
 	f := fresh(t)
-	for _, order := range []string{"newest", "name", "value", "auto", "rarity"} {
+	for _, order := range []string{"newest", "name", "value", "stacks", "auto", "rarity"} {
 		f.commerce("bag-order:" + order)
 		if f.BagOrder != order {
 			t.Fatal(order)

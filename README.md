@@ -77,8 +77,10 @@ bonus intact.
 - Press **B**. Gather seven flax and you'll see one stack of seven.
   Materials use no equipment slots. **Auto · by use** groups supplies by
   what you can make, favoring the selected hero's trades. Use the sort
-  button to switch to newest, name, rarity or value. Each adventure
-  remembers its own sort order.
+  button to find **Largest stacks** across all trades. **Sort by value**
+  ranks the whole pile. Nine ore worth three gold each come before a
+  26-gold helmet. [Compare the two views](docs/proofs/expedition-stacks-1OCOLe/README.md).
+  Each adventure remembers its own sort order.
 - Pick a shared ingredient like river mint and open **Shelf · Automatic**.
   Choose **Weaving** to keep the whole stack beside flax under **Auto · by use**.
   You can still cook with it. [See the shelf picker](docs/proofs/expedition-shelves-OGXRl91V/README.md).

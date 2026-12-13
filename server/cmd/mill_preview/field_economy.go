@@ -631,7 +631,7 @@ func (f *fieldSession) commerce(command string) {
 	}
 	if kind == "bag-order" {
 		switch id {
-		case "auto", "newest", "name", "rarity", "value":
+		case "auto", "newest", "name", "rarity", "value", "stacks":
 			if f.BagOrder != id {
 				f.BagOrder = id
 				f.dirty = true

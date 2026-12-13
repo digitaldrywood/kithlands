@@ -82,7 +82,11 @@ when you use the last unit and gather more later. Every recipe can still
 use the shared supply. Choose **Automatic** to follow the active hero again.
 
 Click the sort button to cycle through **Newest first**, **Name**, **Rarity**,
-**Value** and **Auto · by use**. Your adventure remembers this separately
+**Sort by value**, **Largest stacks** and **Auto · by use**.
+Largest stacks puts supplies first across all trades. A single remaining
+ingredient stays above individual gear. Value compares the entire quantity
+at the current unit price and shows its total beside the item. Selling one
+still trades only one unit. Your adventure remembers this order separately
 from **Packs first**. Older adventures start on Auto. Reordering the list
 leaves gear in its current bag.
 
@@ -123,7 +127,7 @@ Frames expose `storage.packs` keyed by hero ID or `company`, with used slots, ca
 | --- | --- |
 | Set preferred loot destination | `bag:route:on` for packs or `bag:route:off` for bag |
 | Choose the shelf for a shared ingredient | `bag-shelf:<material>:<trade>` or `bag-shelf:<material>:auto` |
-| Remember display order | `bag-order:<newest, name, rarity, value or auto>` |
+| Remember display order | `bag-order:<newest, name, rarity, value, stacks or auto>` |
 | Choose automatic pack contents | `bag:filter:<hero>:<rule>` using a rule ID from `storage.filters` |
 | Place matching loose spares | `bag:sort` |
 | Store with expected source | `vault:deposit:<instance>:<hero or company>` |

@@ -344,7 +344,14 @@ try {
       assert.equal(current.storage.packs.company.used, 2);
       await shot(enabled ? "packs-first" : "bag-first");
     }
-    for (const mode of ["newest", "name", "rarity", "value", "auto"]) {
+    for (const mode of [
+      "newest",
+      "name",
+      "rarity",
+      "value",
+      "stacks",
+      "auto",
+    ]) {
       const applied = snapshot((f) => f.storage?.bag_order === mode);
       await click(806, 69);
       await applied;

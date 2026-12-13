@@ -4,6 +4,14 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Compare gathered stacks
+
+[Chrome comparison, Go tests and Godot list check](proofs/expedition-stacks-1OCOLe/README.md)
+after a0993143. Added Largest stacks and switched Value to the total
+for each stack. All six sort choices passed in the workshop. Repeated
+packing preserved assigned gear and the adventure reloaded in portrait.
+The storage race tests, 880 client tests and Vite build passed.
+
 ## December 12 · Clear the kiln hub and vary sediment
 
 [48 matched frames, live puzzle and combat, timings and commands](proofs/expedition-kiln-8nIMRtfA/README.md)

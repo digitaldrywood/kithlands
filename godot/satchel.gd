@@ -21,9 +21,9 @@ var finds := preload("res://field_finds.gd").new()
 var sort_mode := Button.new()
 var auto_pack := Button.new()
 var loot_route := Button.new()
-const SORT_KEYS := ["newest", "name", "rarity", "value", "auto"]
-const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Auto · by use"]
-var sort_order := 4
+const SORT_KEYS := ["newest", "name", "rarity", "value", "stacks", "auto"]
+const SORT_LABELS := ["Newest first", "Sort by name", "Sort by rarity", "Sort by value", "Largest stacks", "Auto · by use"]
+var sort_order := SORT_KEYS.find("auto")
 var material_uses := {}
 var shelf := OptionButton.new()
 var shelf_item := ""
@@ -619,17 +619,27 @@ func _group(item: Dictionary) -> String:
 
 
 func _before(a: Dictionary, b: Dictionary) -> bool:
-	if sort_order == 4:
+	var mode: String = SORT_KEYS[sort_order]
+	if mode == "stacks":
+		# Single-unit supplies stay with stacks, ahead of unique equipment.
+		if (a.slot == "") != (b.slot == ""):
+			return not a.slot
+		if a.quantity != b.quantity:
+			return a.quantity > b.quantity
+	if mode == "auto":
 		var group_a := _group(a)
 		var group_b := _group(b)
 		if group_a != group_b:
 			return group_a < group_b
 		if a.quantity != b.quantity:
 			return a.quantity > b.quantity
-	if sort_order == 2 and a.rarity != b.rarity:
+	if mode == "rarity" and a.rarity != b.rarity:
 		return RARITY.keys().find(a.rarity) > RARITY.keys().find(b.rarity)
-	if sort_order == 3 and a.value != b.value:
-		return a.value > b.value
+	if mode == "value":
+		var total_a: int = a.quantity * a.value
+		var total_b: int = b.quantity * b.value
+		if total_a != total_b:
+			return total_a > total_b
 	return a.name.naturalnocasecmp_to(b.name) < 0
 
 
@@ -663,7 +673,7 @@ func _source() -> Array:
 	if page == "bag" and not sort_order:
 		return finds.newest_first(records)
 	if page == "bag" and sort_order:
-		if sort_order == 4:
+		if SORT_KEYS[sort_order] in ["auto", "stacks"]:
 			_group_supplies()
 		records = records.duplicate()
 		records.sort_custom(_before)
@@ -769,8 +779,11 @@ func _update() -> void:
 		row.add_theme_stylebox_override("normal", highlight if key == selection else resting)
 		var art := _art(entry)
 		var caption := _subtitle(entry)
-		if page == "bag" and sort_order == 4 and not entry.slot and not entry.get("serve"):
-			caption = "Stack ×%d    ·    %s" % [entry.quantity, material_uses.get(entry.id, "Supplies")]
+		if page == "bag":
+			if SORT_KEYS[sort_order] == "value":
+				caption = "%d gold    ·    %s" % [entry.quantity * entry.value, caption]
+			elif SORT_KEYS[sort_order] in ["auto", "stacks"] and not entry.slot and not entry.get("serve"):
+				caption = "Stack ×%d    ·    %s" % [entry.quantity, material_uses.get(entry.id, "Supplies")]
 		if page == "party" and category == 1:
 			caption = GUIDE.binding(entry, state.skills, action_keys) + caption
 		var color := _color(entry)
