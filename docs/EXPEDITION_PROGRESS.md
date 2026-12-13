@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 13 · Ranged handoffs
+
+[Inspect the before and after shots](proofs/expedition-range-tPoFbjGT/README.md). Once the tank engages,
+switch to Brin or Alden. The camera eases back to include the target, keeping
+your compass direction and zoom setting. Reduced motion skips this adjustment.
+
 ## December 13 · Reading a party fight
 
 [Mac and Chrome captures and test commands](proofs/expedition-cadence-vitei3pz/README.md)

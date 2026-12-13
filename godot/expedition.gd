@@ -39,6 +39,7 @@ var orbit := 0.0
 var tilt := 0.0
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
+var ranged_view := 0.
 var work_pull := 0.0
 var work_angle := 0.
 var study_site: Dictionary = {}
@@ -1120,6 +1121,28 @@ func _follow_party(dt: float) -> void:
 			(.56 + across) / (4.2 * maxf(.5, aspect))
 		)
 		view = lerpf(view, maxf(view, minf(1.28, span)), study_pull)
+	# Fit a ranged exchange between the side margins. Use the leader's
+	# actual feet so a handoff doesn't briefly measure from the former tank.
+	var other = actors.get(state.target) if fighting else null
+	var share := 0.
+	var line := Vector3.ZERO
+	var span_needed := 0.
+	if other and other.visible and not other.down:
+		var leader = actors[state.party[int(state.leader)].id]
+		line = other.position - leader.position
+		line.y = 0.
+		var distance := line.length()
+		share = smoothstep(2.1, 3.65, distance) * (1. - smoothstep(8., 11., distance))
+		var aspect := maxf(.5, get_viewport().get_visible_rect().size.aspect())
+		var width := absf(line.dot(toward_eye.cross(Vector3.UP)))
+		var along := absf(line.dot(toward_eye))
+		# Reserve a metre past each endpoint and allow for foreshortening.
+		span_needed = maxf((width * .5 + 1.) / (4.35 * aspect), .69 + .065 * along)
+	var required := lerpf(view, maxf(view, minf(1.52, span_needed)), share)
+	ranged_view = lerpf(ranged_view, required - view, 1. - exp(-dt * 6.))
+	if not hud.visible or reduced:
+		ranged_view = 0.
+	view += ranged_view
 	var close := 1.0 - smoothstep(0.315, 0.73, view)
 	close *= 1. - maxf(.53 * work_pull, .17 * travel_pull)
 	if optics and optics.dof_blur_far_enabled != (view < 0.4 and not reduced):
@@ -1127,7 +1150,6 @@ func _follow_party(dt: float) -> void:
 	# Share the close frame with a nearby opponent without turning the compass.
 	var bias := Vector3.ZERO
 	if fighting:
-		var other = actors.get(state.target)
 		if other and other.visible and not other.down:
 			var toward: Vector3 = other.position - center
 			# In the overhead view, bias only toward foes between us and
@@ -1135,6 +1157,7 @@ func _follow_party(dt: float) -> void:
 			var ahead := clampf(toward.dot(toward_eye) - .65, 0., 3.1)
 			var wide := toward_eye * ahead * .52
 			bias = (toward.limit_length(2.7) * .46).lerp(wide, smoothstep(.54, .73, view))
+			bias = bias.lerp(line * .5 + Vector3.UP * .35, share)
 			# Keep a tall opponent's face below the cast timer while the
 			# leader and the near edge of the danger circle stay in frame.
 			var tall := smoothstep(3.3, 5.1, float(other.anchor_height))
