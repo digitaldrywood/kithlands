@@ -400,6 +400,23 @@ def mail_weight(p, a, j):
     return (x + depth * sin(a), y - drape, z + depth * cos(a))
 
 
+def neckline(kind):
+    # Lower the front edge and turn the binding inward. Keep the loft's
+    # closing face below the lip so it cannot bridge the hollow at the throat.
+    drop = {"Cloth": 0.030, "Leather": 0.024, "Mail": 0.013, "Plate": 0.017}[kind]
+
+    def fit(p, a, j):
+        x, y, z = p
+        blend = min(1, max(0, (y - 1.538) / 0.032))
+        if kind == "Cloth":
+            x, y, z = fitted_bodice(p, a, j)
+        front = max(0, cos(a))
+        fold = 0.004 * sin(4 * a + 0.5) if kind == "Cloth" else 0
+        return x, y + blend * (fold - drop * front ** 3), z
+
+    return fit
+
+
 def hauberk(o):
     o.knit(
         [
@@ -423,14 +440,17 @@ def hauberk(o):
     )
     rim(o, umber, 0.63, 0.254, 0.219, 0.011)
     o.loft(
-        [wool, umber, hide],
+        [wool, umber, hide, russet, umber],
         [
             (0, 1.495, 0, 0.167, 0.142),
             (0, 1.53, 0, 0.146, 0.123),
             (0, 1.565, 0, 0.114, 0.103),
             (0, 1.575, 0, 0.113, 0.102),
+            (0, 1.579, 0, 0.103, 0.095),
+            (0, 1.55, 0, 0.080, 0.071),
         ],
         32,
+        neckline("Mail"),
     )
     # Quilted neck roll sits above the flexible linked coat.
     for j in range(3):
@@ -595,16 +615,23 @@ def tunic(kind):
             (0, 1.34, 0, 0.234, 0.174),
             (0, 1.47, 0, 0.243, 0.14),
             (0, 1.538, 0, 0.124, 0.112),
-            (0, 1.595, 0, 0.09, 0.092),
+            (0, 1.582, 0, 0.096, 0.096),
         ]
         if kind == "Cloth":
             fitted = []
             for start, end in itertools.pairwise(torso):
                 for t in (0, 0.25, 0.5, 0.75):
                     fitted.append(tuple(u + (v - u) * t for u, v in zip(start, end)))
-            o.loft(base, fitted + [torso[-1]], 64, fitted_bodice)
-        else:
-            o.loft(base, torso, 40)
+            torso = fitted + [torso[-1]]
+        edge = {"Cloth": [teal, seam, hem], "Leather": [russet, hide, umber],
+                "Plate": [steel, silver, shade]}[kind]
+        colors = [base] * (len(torso) - 1) + edge
+        torso.extend([
+            (0, 1.594, 0, 0.098, 0.098),
+            (0, 1.597, 0, 0.089, 0.089),
+            (0, 1.552, 0, 0.072, 0.069),
+        ])
+        o.loft(colors, torso, 64 if kind == "Cloth" else 40, neckline(kind))
     {"Cloth": robe, "Leather": jerkin, "Mail": hauberk, "Plate": cuirass}[kind](o)
     o.cut = CHEST
     if kind == "Cloth":

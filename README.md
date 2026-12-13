@@ -102,7 +102,10 @@ bonus intact.
 - **3D art and animation** — [Python recipes](art/forge_heroes.py) tell
   [Blender](https://www.blender.org/) how to build heroes. A
   [Godot script](godot/field_skeleton.gd) moves their bones. You only need
-  Blender if you want to rebuild the models.
+  Blender if you want to rebuild the models. Compare the
+  [four collar shapes](docs/proofs/expedition-mantle-4eVFQWgr/README.md).
+  Find `neckline` in [wardrobe.py](art/wardrobe.py) to see how lowering
+  the front edge makes space under a moving chin.
 - **Building shapes with code** — [The chest maker](godot/hollow_coffer.gd)
   bends eleven boards around an arch. Look for `_lid`, then compare the
   [shell and ember chests](docs/proofs/expedition-roots-lJnFbfMn/README.md).

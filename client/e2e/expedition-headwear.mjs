@@ -50,6 +50,7 @@ try {
       ? { width: 840, height: 1020 }
       : { width: 1280, height: 720 },
     hasTouch: touch,
+    headless: !process.argv.includes("--headed"),
     ...(process.platform === "darwin"
       ? { channel: "chrome", args: ["--use-angle=metal"] }
       : {}),

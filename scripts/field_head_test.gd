@@ -21,6 +21,11 @@ func _check(ok: bool, why: String) -> void:
 
 
 func _run() -> void:
+	var style := preload("res://lineage_style.gd").new()
+	var sample := Vector3(.06, -.08, .055)
+	for face in [2, 3]:
+		_check(style._contour(sample, -.24, face) == sample, "collar moved with jaw")
+		_check(style._contour(sample, -.13, face) != sample, "jaw lost its contour")
 	var shared := ProjectSettings.globalize_path("res://../shared/")
 	var roster: Array = JSON.parse_string(
 		FileAccess.get_file_as_string(shared + "field_roster.json")

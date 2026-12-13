@@ -140,7 +140,8 @@ func _bead(center: Vector3, size: Vector3, col: Color) -> void:
 
 
 func _contour(p: Vector3, height: float, face: int) -> Vector3:
-	var jaw := smoothstep(.01, .105, -height)
+	# Let the jaw taper into the throat without moving the collar attachment.
+	var jaw := smoothstep(.01, .105, -height) * (1. - smoothstep(.16, .23, -height))
 	var cheek := 1.0 - smoothstep(0, .06, absf(height + .04))
 	if face == 1:
 		p.x *= 1 + .18 * cheek

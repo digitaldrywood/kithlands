@@ -499,36 +499,56 @@ def mouth(h, point, kind):
 
 
 def neck(h, skin, y, dx=1.0, dz=1.0):
-    """Paired sternomastoid tendons from jaw to the base of the throat."""
+    """Shape the throat in chin-relative metres, preserving both attachment rings."""
+    # Width opens earlier at the sides into the upper trapezius. Hold the
+    # front close to the old pattern so it clears the collar when nodding.
+    # Keep nine rings of 28 points to preserve the seeded detail that follows.
     rows = [
-        (-0.112, -0.012, 0.09, 0.082),
-        (-0.079, -0.013, 0.068, 0.065),
-        (-0.051, -0.014, 0.054, 0.057),
-        (-0.021, -0.014, 0.051, 0.054),
-        (0.003, -0.013, 0.052, 0.056),
-        (0.026, -0.019, 0.059, 0.063),
-        (0.053, -0.020, 0.059, 0.063),
-        (0.075, -0.012, 0.061, 0.063),
-        (0.093, -0.006, 0.06, 0.06),
+        (-0.112, -0.012, 0.090, 0.082),
+        (-0.085, -0.013, 0.088, 0.068),
+        (-0.064, -0.014, 0.078, 0.061),
+        (-0.045, -0.015, 0.065, 0.057),
+        (-0.024, -0.015, 0.057, 0.055),
+        (0.001, -0.014, 0.056, 0.056),
+        (0.026, -0.019, 0.060, 0.063),
+        (0.053, -0.020, 0.061, 0.063),
+        (0.093, -0.006, 0.060, 0.060),
     ]
 
-    def tendon(p, a, j):
+    def throat(p, angle, row):
         x, height, z = p
-        t = (height - y + 0.112) / 0.205
-        ridge = exp(
-            -(((abs(a % tau if a < pi else a - tau) - 0.34 - 1.3 * t) / 0.24) ** 2)
+        v = rows[row][0]
+        a = min(angle, tau - angle)
+        # A paired ridge runs down from behind each ear toward the sternum.
+        # Leave a shallow hollow to either side of the larynx.
+        axis = 0.34 + 1.18 * min(1, max(0, (v + 0.080) / 0.113))
+        t = exp(-(((v + 0.030) / 0.053) ** 2))
+        tendon = exp(-(((a - axis) / 0.26) ** 2))
+        hollow = exp(-(((a - axis - 0.44) / 0.32) ** 2))
+        ridge = t * (0.008 * tendon - 0.0025 * hollow)
+        larynx = 0.005 * exp(-((a / 0.27) ** 2) - ((v + 0.023) / 0.017) ** 2)
+        notch = 0.005 * exp(-((a / 0.34) ** 2) - ((v + 0.066) / 0.017) ** 2)
+        # The back of the neck rises toward the base of the skull.
+        nape = 0.008 * exp(-(((a - 2.52) / 0.65) ** 2) - ((v + 0.041) / 0.036) ** 2)
+        if row == 0 or row == len(rows) - 1:
+            return p
+        return (
+            x + dx * (ridge + nape) * sin(angle),
+            height,
+            z + dz * ((ridge + nape) * cos(angle) + larynx - notch),
         )
-        bulge = 0.0055 * ridge * sin(t * pi)
-        return x + bulge * sin(a), height, z + bulge * cos(a)
 
     start = motion.mark(h)
-    h.loft(skin, [(0, y + v, z, w * dx, d * dz) for v, z, w, d in rows], 28, tendon)
-    # A soft contact band under the jaw prevents a brightly lit throat
-    # from visually merging with the chin in the frontal view.
+    h.loft(skin, [(0, y + v, z, w * dx, d * dz) for v, z, w, d in rows], 28, throat)
     for i in range(start, motion.mark(h)):
-        _, _, height = h.vertices[i] + h.pivot
-        dark = 0.44 * exp(-(((height - y + 0.005) / 0.034) ** 2)) + 0.16 * exp(
-            -(((height - y + 0.076) / 0.024) ** 2)
+        x, _, height = h.vertices[i] + h.pivot
+        v = height - y
+        # Ambient contact at the collar and under the jaw, with a soft
+        # central dip between the two clavicular insertions.
+        dark = (
+            0.46 * exp(-(((v + 0.005) / 0.030) ** 2))
+            + 0.22 * exp(-(((v + 0.078) / 0.019) ** 2))
+            + 0.19 * exp(-((x / (0.017 * dx)) ** 2) - ((v + 0.064) / 0.014) ** 2)
         )
         r, g, b, a = h.colors[i]
         h.colors[i] = (r * (1.0 - 0.83 * dark), g * (1.0 - dark), b * (1.0 - dark), a)

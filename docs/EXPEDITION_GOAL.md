@@ -186,7 +186,7 @@ Improve:
 - [ ] Skin, scales, bark, fur and other organic materials · [Shell growth bands and newt scales](proofs/expedition-tracks-uNxoUIJ6/README.md) checked in both renderers. Other families still need review.
 - [ ] Anatomically appropriate joints
 - [ ] Character silhouettes
-- [ ] Race-specific anatomy
+- [ ] Race-specific anatomy · [Throat and collar fitting](proofs/expedition-mantle-4eVFQWgr/README.md) reviewed across nine founders and 27 outfits.
 - [ ] Skeletal rigging
 - [ ] Skin weighting
 - [ ] Clothing deformation

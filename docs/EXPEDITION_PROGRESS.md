@@ -4,6 +4,13 @@
 
 Work continues on `codex/old-mill-3d`. The old release ledger covers the previous build. All proof files below are local to this checkout under `client/tmp/`. Use a new prefix and disposable save for every run.
 
+## December 12 · Fit collars and custom jaws
+
+[Model changes, commands and comparisons](proofs/expedition-mantle-4eVFQWgr/README.md)
+cover 27 starter looks and both browser aspect ratios. Checked the front
+and turn on each founder. The ten Blender outputs reproduced exactly.
+The signed local tour completed with 14 views in mantle-4eVFQWgr/release.jpg.
+
 ## December 12 · Draw the cooldown layer independently
 
 [Comparison, playtests and commands](proofs/expedition-hud-CGkprO4Y/README.md).

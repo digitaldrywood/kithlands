@@ -6,6 +6,14 @@ to turn. **Home** resets the angle and distance. The minimap and keyboard
 movement rotate with the camera. The expanded map stays north-up. Close framing eases back for running, work and combat. Reduced motion
 keeps the close distance steady. Hide the interface for the closest view.
 
+## Check the collar
+
+Use the [shoulder study](proofs/expedition-mantle-4eVFQWgr/README.md)
+after changing a jaw, binding or neck pivot. Hold both outer rings of
+the neck fixed. Keep the garment cap below the binding so a flat surface
+does not fill the space beneath the chin. Compare face codes 020000 and
+030000 during a turn. Test the live creation screen as well.
+
 ## Production choices
 
 - Use [Blender in background mode](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html)
