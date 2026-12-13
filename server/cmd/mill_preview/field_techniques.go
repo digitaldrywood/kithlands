@@ -200,7 +200,7 @@ func (f *fieldSession) startTechnique(id string, target *foeState, automatic boo
 			if k.Effect == "wave" && hp*2 <= capacity {
 				return techniqueCast{}
 			}
-			urgent = urgent || hp > 0 && hp*2 < capacity
+			urgent = urgent || hp > 0 && hp*2 < capacity && f.aidVisible(i, n)
 		}
 		if k.Effect == "revive" && !urgent {
 			return techniqueCast{}
@@ -363,7 +363,7 @@ func (f *fieldSession) shareHealth(source, amount int) bool {
 	target, deficit := -1, 0
 	for i := range f.Progress.Size {
 		missing := f.member(f.Progress, i).MaxHP - f.Progress.HP[i]
-		if i != source && f.Progress.HP[i] > 0 && missing > deficit {
+		if i != source && f.Progress.HP[i] > 0 && missing > deficit && f.aidVisible(source, i) {
 			target, deficit = i, missing
 		}
 	}
@@ -373,7 +373,7 @@ func (f *fieldSession) shareHealth(source, amount int) bool {
 // A technique bonus has already been scaled by its rank. Avoid multiplying
 // healing passives again on this second portion of the original cast.
 func (f *fieldSession) techniqueHeal(source, target, amount int) bool {
-	if amount <= 0 || f.Progress.HP[target] <= 0 {
+	if amount <= 0 || f.Progress.HP[target] <= 0 || !f.aidVisible(source, target) {
 		return false
 	}
 	event := f.aid(&f.Progress, source, target, amount)

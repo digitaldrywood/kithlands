@@ -80,7 +80,7 @@ func (f *fieldSession) triggerTrinkets(dodged, blocked uint8) {
 
 func (f *fieldSession) applyTrinket(i int, gem treatment) bool {
 	if gem.Mend > 0 {
-		target := f.injured(f.Progress)
+		target := f.visiblePatient(i, 0)
 		return target >= 0 && f.techniqueHeal(i, target, gem.Mend)
 	}
 	if gem.Recharge > 0 {

@@ -118,8 +118,8 @@ func (f *fieldSession) readinessAt(s fieldSkill, target *foeState, assistant boo
 		// Only instant defenses bypass the shared manual command slot.
 		case !assistant && f.Casting.Remaining > 0 && (s.Duration != 0 || (s.ID != "guard" && s.ID != "interrupt")):
 			s.Reason = "Finish casting first."
-		case s.Basic && s.ID == "mend" && f.injured(f.Progress) < 0:
-			s.Reason = "Everyone is healthy."
+		case s.ID == "mend":
+			f.mendReadiness(&s)
 		case s.Range > 0 && target == nil:
 			s.Reason = "Select an enemy first."
 		case s.Range > 0:

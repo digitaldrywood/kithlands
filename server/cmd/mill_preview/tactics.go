@@ -174,7 +174,7 @@ func (f *fieldSession) shouldAssist(move tacticMove, skill fieldSkill, enemy *fo
 	switch move.Trigger {
 	case "injury":
 		for i := range f.Progress.Size {
-			if injured(i) {
+			if injured(i) && f.aidVisible(skill.Owner, i) {
 				return true
 			}
 		}
@@ -302,20 +302,62 @@ func (f *fieldSession) assist(dt float64, focus *foeState) {
 	}
 }
 
-// Rescue the ally with the least health left before repairing the biggest
-// absolute deficit. The usual rule still applies to potion use and other plans.
+// A healing lane uses the same walls as a ranged attack. A hero can
+// always tend their own wounds, including on a portal edge.
+func (f *fieldSession) aidVisible(source, target int) bool {
+	return source == target || f.mesh.clear(f.Members[source], f.Members[target])
+}
+
+// Leave potions and self recovery independent of the healer's position.
+// Critical profiles prefer lowest health fraction, then largest deficit.
 func (f *fieldSession) triage(i int) int {
-	if _, plan := f.plan(i); i != f.Leader && plan.Critical > 0 {
-		worst, remaining, capacity := -1, plan.Critical, 100
-		for n := range f.Progress.Size {
-			hp, maxHP := f.Progress.HP[n], f.member(f.Progress, n).MaxHP
-			if hp > 0 && hp*capacity < remaining*maxHP {
-				worst, remaining, capacity = n, hp, maxHP
-			}
+	critical := 0
+	if i != f.Leader {
+		_, plan := f.plan(i)
+		critical = plan.Critical
+	}
+	return f.visiblePatient(i, critical)
+}
+
+func (f *fieldSession) visiblePatient(i, critical int) int {
+	stats := f.stats(f.Progress)
+	worst, remaining, capacity := -1, critical, 100
+	target, missing := -1, 0
+	for n := range f.Progress.Size {
+		hp := f.Progress.HP[n]
+		if hp <= 0 {
+			continue
 		}
-		if worst >= 0 {
-			return worst
+		maxHP := f.game.member(stats, n).MaxHP
+		if hp >= maxHP || !f.aidVisible(i, n) {
+			continue
+		}
+		if hp*capacity < remaining*maxHP {
+			worst, remaining, capacity = n, hp, maxHP
+		}
+		if maxHP-hp > missing {
+			target, missing = n, maxHP-hp
 		}
 	}
-	return f.injured(f.Progress)
+	if worst >= 0 {
+		return worst
+	}
+	return target
+}
+
+// Barrier and Bloom also have a shield or an offensive purpose. A full
+// health Springwell can prime Ripple before damage arrives.
+func (f *fieldSession) mendReadiness(s *fieldSkill) {
+	if !s.Basic && f.hero(f.Lineup[s.Owner]).Trait != "spring" {
+		return
+	}
+	if f.visiblePatient(s.Owner, 0) >= 0 {
+		return
+	}
+	if ally := f.injured(f.Progress); ally >= 0 {
+		s.Approach = "Blocked"
+		s.Reason = f.Company[s.Owner].Name + " needs a clear line to " + f.Company[ally].Name + "."
+	} else if s.Basic {
+		s.Reason = "Everyone is healthy."
+	}
 }

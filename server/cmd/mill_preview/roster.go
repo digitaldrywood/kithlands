@@ -522,8 +522,11 @@ func (f *fieldSession) castMend(level int, automatic bool) {
 			}
 		}
 	}
+	// Positions may have changed while the spell was channeling.
 	for j := range f.Progress.Size {
-		f.heal(i, j, amount)
+		if f.aidVisible(i, j) {
+			f.heal(i, j, amount)
+		}
 	}
 }
 func (f *fieldSession) sparkPower(i int, target *foeState, level int) int {

@@ -74,7 +74,7 @@ func (f *fieldSession) bloomTarget(i int, e *foeState) bool {
 func bloomPower(level int) int { return 10 + 2*level }
 
 // Recheck every affected enemy on impact. An add may have joined during
-// the cast. The heal always lands, even when the offensive portion is unsafe.
+// the cast. Visible allies still receive healing when damage is unsafe.
 func (f *fieldSession) safeBloom(i int, p tacticProfile) bool {
 	if !p.Damage {
 		return false

@@ -369,6 +369,9 @@ func (f *fieldSession) allowBasic(i int, e *foeState, p tacticProfile) bool {
 			limit := f.member(f.Progress, j).MaxHP
 			if hp*100 <= p.Heal*limit && hp < limit || f.blastAt(f.Members[j]) != nil {
 				f.decisions[i] = "Ready to heal"
+				if !f.aidVisible(i, j) {
+					f.decisions[i] = "Heal blocked"
+				}
 				return false
 			}
 		}
