@@ -688,7 +688,9 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	var pivot_phase := clampf((_pivot_step - step_start) * 2., .0, 1.)
 	var shuffle := sin(PI * pivot_phase)
 	shuffle *= (1. - _plant) * _pivot_weight * (1. - pace) * (1. - _work) * (1. - fallen)
-	p.x = side * maxf(.043, p.x * side)
+	# A sideways landing must start inside the support limits below.
+	# Leave a small margin for the round trip through world coordinates.
+	p.x = side * clampf(p.x * side, .045, absf(leg.hip.x) + .315)
 	if _stopping < SETTLE_TIME:
 		var first := index == _landing_leg
 		var u := clampf((_stopping - (.0 if first else .164)) / .16, 0., 1.)

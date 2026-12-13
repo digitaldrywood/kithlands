@@ -1,5 +1,9 @@
 # Play the December 13 expedition
 
+## December 13 · Movement and enemy loot
+
+[Replay the run and inspect the drops](proofs/expedition-tempo-GZph7wIz/README.md). All 120 movement timing cases passed. Tap the golden sparks or press **Y** to inspect a fallen enemy. Take one row or choose **Loot all**. **Auto-loot** starts off. Change it in the loot window or under **B → Satchel**.
+
 ## December 13 · Slow walking
 
 [Compare the planted steps](proofs/expedition-walk-Yeo7jA5K/README.md). Hold **Shift** with WASD or the arrows, or move the touch stick slightly. Eight walking rigs passed 96 slow travel and stopping cases. Fenn swims. Chrome tests covered keyboard speed changes and emulated touch. Physical tablet review remains open.

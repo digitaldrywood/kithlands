@@ -37,6 +37,10 @@ func _run() -> void:
 		FileAccess.get_file_as_string(shared.path_join("field_roster.json"))
 	)
 	for row in roster:
+		if out and OS.get_environment("STUDIO_TIMING"):
+			if row.id == take:
+				await _timing(row)
+			continue
 		var slow_only := OS.get_environment("STUDIO_AMBLE")
 		if slow_only or (not out and not redirect):
 			if row.id != "fenn" and (not take or row.id == take):
@@ -339,4 +343,28 @@ func _amble(row: Dictionary, hz: int, speed: float) -> void:
 	check(spans.min() >= 2 and contacts.size() >= 4, label + " lost steps")
 	check(drift < .016 and stop < .016, label + " skating")
 	check(hero.position.distance_to(hero.goal) < .001 and marks.size() == 2, label + " missed rest")
+	hero.free()
+
+
+# Follow an ideal steady path to make deviations from an even run visible.
+func _timing(row: Dictionary) -> void:
+	var sample := {"hero_id": row.id, "id": "0", "x": 0., "z": 0., "hp": 9}
+	var hero := _spawn(row, sample)
+	camera.size = 2.9
+	for frame in 270:
+		if frame % 12 in [0, 4]:
+			if frame < 240:
+				sample.z += .46
+			hero.update(sample, false, 0., null)
+			hero.badge.hide()
+		hero._process(1. / 60.)
+		if frame < 120:
+			continue
+		var center := Vector3(0., 1., mini(frame, 240) * 4.6 / 60.)
+		camera.position = center + Vector3(5., 1., 1.45)
+		camera.look_at(center)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var path := out.path_join("%03d.png" % frame)
+		check(stage.get_texture().get_image().save_png(path) == OK, path)
 	hero.free()
