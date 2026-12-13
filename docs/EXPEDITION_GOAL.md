@@ -346,7 +346,7 @@ Develop substantial, explorable regions containing:
 
 - [ ] Villages and settlements
 - [x] Roads and trails
-- [ ] Rivers and lakes
+- [ ] Rivers and lakes · [Mill current and spray](proofs/expedition-foam-5SV2cHV4/README.md) reviewed on Mac and Chrome. Wider shoreline and lake review remains open.
 - [ ] Mountains and valleys
 - [ ] Caves
 - [ ] Ruins · [Heartwood Den](proofs/expedition-crest-z4BuikK6/README.md#heartwood-den) has roots breaking through the two rear walls. Other chambers still need distinct landmarks.

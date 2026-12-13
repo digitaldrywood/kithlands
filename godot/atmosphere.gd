@@ -17,9 +17,13 @@ var mist := Node3D.new()
 
 
 func turn_wheel(wheel: Node3D, seconds: float) -> void:
-	wheel.rotate_x(seconds * .48)
+	# The undershot wheel travels downstream (+Z) at its lowest point.
+	wheel.rotate_x(-seconds * .48)
 	# The game can stop the wheel independently of the shader clock.
-	water.set_shader_parameter("axle", Vector2(wheel.basis.y.y, wheel.basis.y.z))
+	var axle := Vector2(wheel.basis.y.y, wheel.basis.y.z)
+	water.set_shader_parameter("axle", axle)
+	# One pressure crest per blade, including across the wrapped axle angle.
+	water.set_shader_parameter("paddle", Vector2.from_angle(-24. * axle.angle()))
 
 
 func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
@@ -64,7 +68,7 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 		var creek := MeshInstance3D.new()
 		creek.mesh = plane
 		creek.position = Vector3(0., -.30, (i - .5 * (spans - 1)) * plane.size.y)
-		creek.extra_cull_margin = .04
+		creek.extra_cull_margin = .15 if absf(creek.position.z + 4.) < 6. else .04
 		creek.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(creek)
 	sky.background_mode = Environment.BG_SKY
@@ -117,19 +121,32 @@ func setup(valley: Node3D, camera: Camera3D, extended := false) -> void:
 	# Spray coming off the river side of the paddle wheel.
 	var spray := CPUParticles3D.new()
 	add_child(spray)
-	spray.position = Vector3(1.12, 0.27, -2.91)
-	spray.direction = Vector3(-0.25, 0.3, 1)
+	spray.position = Vector3(1.17, .09, -3.13)
+	spray.direction = Vector3(-.19, .75, 1)
 	spray.spread = 36
-	spray.initial_velocity_min = 0.35
-	spray.initial_velocity_max = 1.3
+	spray.initial_velocity_min = .55
+	spray.initial_velocity_max = 1.65
 	spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	spray.emission_box_extents = Vector3(0.33, 0.12, 0.08)
 	spray.amount = 84
-	spray.lifetime = 0.55
+	spray.lifetime = .48
 	spray.mesh = QuadMesh.new()
-	spray.mesh.size = Vector2(0.014, 0.055)
+	spray.mesh.size = Vector2(.035, .058)
+	spray.scale_amount_min = .42
+	spray.scale_amount_max = 1.14
+	# A bright core and feathered edge keep the droplets round at close zoom.
+	var droplet := GradientTexture2D.new()
+	droplet.width = 16
+	droplet.height = 16
+	droplet.fill = GradientTexture2D.FILL_RADIAL
+	droplet.fill_from = Vector2(.5, .5)
+	droplet.fill_to = Vector2(1., .5)
+	droplet.gradient = Gradient.new()
+	droplet.gradient.colors = PackedColorArray([Color.WHITE, Color(1., 1., 1., 0.)])
 	var bead := StandardMaterial3D.new()
 	bead.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bead.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bead.albedo_texture = droplet
 	bead.albedo_color = Color("cdefff")
 	spray.mesh.material = bead
 	add_child(mist)

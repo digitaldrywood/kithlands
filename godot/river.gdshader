@@ -7,7 +7,9 @@ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D swell : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep : source_color;
 uniform vec3 crest : source_color;
+uniform vec2 paddle = vec2(1., 0.);
 varying vec2 stream;
+varying vec2 race;
 varying float height;
 
 void vertex(){
@@ -15,6 +17,22 @@ void vertex(){
 	stream = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
 	VERTEX.y += 0.018*sin(stream.y*9.0 - TIME*5.0 + 2.5*sin(stream.x*7.0))
 		+ 0.012*cos(stream.y*16.0 - TIME*8.0 + stream.x*9.0);
+	// Pressure builds on the upstream side of the rim. The 24 blades
+	// are ~0.37 m apart. Carry the ripple off each at the speed of the rim.
+	race = vec2(0.);
+	vec2 local = stream - vec2(1.2, -4.);
+	if (abs(local.y) < 3. && local.x > -1.9) {
+		float across = abs(local.x);
+		float head = (1. - smoothstep(.34, .77, across))
+			* (1. - smoothstep(.17, .98, abs(local.y + .1)));
+		float travel = local.y - .56 * across;
+		float fan = 1. - smoothstep(.28, .66 + .32 * max(0., local.y), across);
+		float trail = fan * smoothstep(-.48, .31, travel) * (1. - smoothstep(.5, 2.5, travel));
+		float wave = travel * 16.67;
+		float pulse = dot(paddle, vec2(cos(wave), sin(wave)));
+		VERTEX.y += .096 * head + .018 * trail * pulse;
+		race = vec2(head, trail);
+	}
 	height = (MODEL_MATRIX * vec4(VERTEX, 1.)).y;
 }
 
@@ -25,7 +43,7 @@ void fragment(){
 	float waves = texture(grain,flow*vec2(0.19,0.24)+vec2(eddy*0.23,TIME*0.19)).r;
 	float wave = waves*0.67 + eddy*0.33;
 	float banks = smoothstep(0.9,1.51,abs(stream.x)+0.13*sin(stream.y*5.0));
-	float churn = 1.0-smoothstep(0.1,1.15,length((stream-vec2(1.16,-2.94))*vec2(1.7,0.75)));
+	float churn = .48 * race.x + race.y;
 	// Short capillary waves trail the millrace. An opposing, slower wave
 	// breaks up the normals where the current returns from the banks.
 	vec4 ripple=texture(swell,flow.yx*vec2(.17,.26)+eddy*.04);
@@ -33,6 +51,15 @@ void fragment(){
 	float lip=smoothstep(.66,.94,banks+.18*(ripple.b-.5));
 	float white=smoothstep(.68,.87,wave+.1*banks+churn*.28+.12*(return_wave.a-.5));
 	white=max(white,lip*smoothstep(.46,.83,.62*ripple.a+.38*return_wave.b));
+	if (churn > .001) {
+		// Split the foam around pockets of clear water behind each blade.
+		float path = stream.y + 4. - .56 * abs(stream.x - 1.2) + .22 * (ripple.b - .5);
+		float phase = path * 16.67;
+		float cresting = dot(paddle, vec2(cos(phase), sin(phase)));
+		float froth = .59 * ripple.a + .41 * return_wave.b;
+		float bubbles = smoothstep(.43, .77, froth + .22 * cresting + .16 * race.x);
+		white = max(white, bubbles * min(1., churn * 1.45));
+	}
 	vec3 water=mix(deep,crest,smoothstep(.25,1.06,wave+.12*(ripple.b-.5)));
 	water=mix(water,water*vec3(1.25,1.35,1.06),banks);
 	vec2 slope=(ripple.gr-.5)*vec2(.43,.63)+(return_wave.rg-.5)*(.22+.26*banks);

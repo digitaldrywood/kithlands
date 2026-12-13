@@ -1,0 +1,13 @@
+driver,revision,camera,frames,fps,median_ms,p95_ms,calls
+Metal,9ad4ce80,low,77,60.1,16.682,18.118,127
+Metal,9ad4ce80,wheel,76,60.0,16.748,18.188,231
+Metal,9ad4ce80,play,77,60.0,16.627,18.47,247
+Metal,wake,low,77,60.0,16.693,18.339,125
+Metal,wake,wheel,76,60.0,16.641,18.399,228
+Metal,wake,play,77,60.0,16.615,18.785,246
+Chrome,9ad4ce80,low,149,117.5,8.3,10.1,75
+Chrome,9ad4ce80,wheel,151,119.9,8.3,9.8,113
+Chrome,9ad4ce80,play,152,120.0,8.3,10.1,183
+Chrome,wake,low,148,117.5,8.3,9.9,74
+Chrome,wake,wheel,151,120.0,8.3,9.9,112
+Chrome,wake,play,152,119.9,8.4,10.3,181

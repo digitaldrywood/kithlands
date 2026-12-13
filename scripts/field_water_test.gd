@@ -60,6 +60,7 @@ func _run() -> void:
 	root.add_child(camera)
 	root.add_child(region)
 	sky.setup(region, camera, true)
+	_check_race(sky)
 	region.setup(world, sky)
 	region.residents.configure(world)
 	for id in ["alden", "fenn", "rook", "oren", "sol"]:
@@ -101,3 +102,37 @@ func _run() -> void:
 		failed = true
 	await process_frame
 	quit(int(failed))
+
+
+func _check_race(sky: Node3D) -> void:
+	var valley: Node3D = load("res://assets/mill.glb").instantiate()
+	root.add_child(valley)
+	var wheel: Node3D = valley.find_child("MillWheel", true, false)
+	var hub := wheel.global_position
+	if hub.distance_to(Vector3(1.2, 1.14, -4.)) > .001:
+		push_error("Wheel no longer above the millrace")
+		failed = true
+	for hz in [30, 60, 120]:
+		wheel.rotation = Vector3.ZERO
+		var phase := Vector2.RIGHT
+		for tick in 14 * hz:
+			var before := wheel.basis.inverse() * Vector3.DOWN
+			sky.turn_wheel(wheel, 1. / hz)
+			var axle: Vector2 = sky.water.get_shader_parameter("axle")
+			var paddle: Vector2 = sky.water.get_shader_parameter("paddle")
+			var motion := wheel.basis * before
+			var reflected := Vector2(wheel.basis.y.y, wheel.basis.y.z)
+			if (
+				absf(motion.z * hz - .48) > .001
+				or axle.distance_to(reflected) > .0001
+				or absf(phase.angle_to(paddle) - 24. * .48 / hz) > .0001
+			):
+				push_error("Mill current, shaft or wake lost sync at %d Hz, tick %d" % [hz, tick])
+				failed = true
+				break
+			phase = paddle
+		sky.turn_wheel(wheel, 0.)
+		if phase != sky.water.get_shader_parameter("paddle"):
+			push_error("Paused mill advanced its wake")
+			failed = true
+	valley.free()

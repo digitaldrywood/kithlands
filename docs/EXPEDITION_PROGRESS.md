@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 13 · Mill current
+
+[Watch the wheel in motion](proofs/expedition-foam-5SV2cHV4/README.md). The lowest blade now moves downstream and the foam follows the paddles. Checked on Metal and Chrome, including a browser fight at the bridge.
+
 ## December 13 · Movement and enemy loot
 
 [Replay the run and inspect the drops](proofs/expedition-tempo-GZph7wIz/README.md). All 120 movement timing cases passed. Tap the golden sparks or press **Y** to inspect a fallen enemy. Take one row or choose **Loot all**. **Auto-loot** starts off. Change it in the loot window or under **B → Satchel**.
