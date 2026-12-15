@@ -35,10 +35,75 @@ var _paint := StandardMaterial3D.new()
 var _mesh_cache: Dictionary = {}
 var _work_hide := StandardMaterial3D.new()
 var _shadow := ShaderMaterial.new()
+var _halo := PlaneMesh.new()
+var _soles := PlaneMesh.new()
+
+
+class Contact:
+	extends MeshInstance3D
+	const HEIGHT := .047
+	var ink: ShaderMaterial
+	var feet: Array[MeshInstance3D] = []
+	var tail: Node3D
+	var fin: Node3D
+	var sampled := Vector3.INF
+	var gradient := Vector3.ZERO
+
+	func bind(body: Node3D) -> void:
+		ink = ShaderMaterial.new()
+		ink.shader = preload("res://sole.gdshader")
+		ink.set_shader_parameter(&"standing", 1.)
+		tail = body.get_node_or_null("Tail")
+		if tail:
+			fin = tail.get_node("Fluke")
+		else:
+			for side in ["L", "R"]:
+				var boot: MeshInstance3D = body.get_node("Thigh" + side + "/Boot" + side)
+				feet.append(boot if boot.mesh else boot.get_node("StreetShoe"))
+
+	func slope(rig: Node3D, elevation: Callable) -> void:
+		var at := rig.position
+		if sampled != at:
+			sampled = at
+			gradient = Vector3.ZERO
+			if elevation.is_valid():
+				for axis in [Vector3.RIGHT, Vector3.BACK]:
+					var a := float(elevation.call(at + axis * .4)) - at.y
+					var b := at.y - float(elevation.call(at - axis * .4))
+					if absf(a - b) < .05:
+						gradient += axis * ((a + b) / .8)
+		var bank := Basis.IDENTITY
+		bank.x.y = gradient.dot(rig.basis.x) / rig.scale.y
+		bank.z.y = gradient.dot(rig.basis.z) / rig.scale.y
+		basis = bank
+
+	func project() -> void:
+		var plane := global_transform.affine_inverse()
+		for i in 2:
+			var heel: Vector3
+			var toe: Vector3
+			var width: float
+			if tail:
+				var side := -1. if i == 0 else 1.
+				heel = plane * tail.to_global(Vector3(.244 * side, -.681, -.224))
+				toe = plane * fin.to_global(Vector3(.318 * side, .186, -.297))
+				width = .139
+			else:
+				var foot := feet[i]
+				var box := foot.get_aabb()
+				var local := plane * foot.global_transform
+				var base := Vector3(box.get_center().x, box.position.y, box.position.z)
+				heel = local * (base + Vector3.BACK * box.size.z * .12)
+				toe = local * (base + Vector3.BACK * box.size.z * .88)
+				width = box.size.x * .55 * local.basis.x.length()
+			ink.set_shader_parameter(&"heel_l" if i == 0 else &"heel_r", Vector4(heel.x, heel.z, heel.y + HEIGHT, width))
+			ink.set_shader_parameter(&"toe_l" if i == 0 else &"toe_r", Vector4(toe.x, toe.z, toe.y + HEIGHT, width))
 
 
 func _ready() -> void:
 	_shadow.shader = SHADOW
+	_halo.size = Vector2(1.14, 1.28)
+	_soles.size = Vector2(1.82, 2.7)
 	_paint.vertex_color_use_as_albedo = true
 	_paint.roughness = .88
 	_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -166,16 +231,16 @@ func _person(id: String, at: Vector3, variant: int, role: String, valley := fals
 	var portrait := _portrait(style, look)
 	preload("res://lineage_style.gd").new().sculpt(rig, file, portrait)
 	var carried := _clothe(body, style, file, look)
-	var contact := MeshInstance3D.new()
-	contact.mesh = PlaneMesh.new()
-	contact.mesh.size = Vector2(1.14, 1.28)
-	contact.position.y = 0.047
+	var contact := Contact.new()
+	contact.mesh = _halo
+	contact.position.y = Contact.HEIGHT
 	contact.material_override = _shadow
 	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rig.add_child(contact)
 	locals.append(
 		{
 			"template": template,
+			"contact": contact,
 			"origin": "" if valley else id,
 			"prop": carried,
 			"eyes": body.get_node("Cowl/Expression"),
@@ -356,6 +421,7 @@ func _footwear(body: Node3D, side: String, width: float) -> void:
 	shoe.scale = Vector3(
 		width if side == "R" else -width, (thigh.position.y - reach) / .47, sqrt(width)
 	)
+	shoe.name = "StreetShoe"
 	shoe.material_override = _work_hide
 
 
@@ -375,9 +441,26 @@ func _instructor(place: String) -> void:
 	entry.nameplate = tag
 
 
-func _ground(rig: Node3D) -> void:
-	if elevation.is_valid() and rig.visible:
+func _ground(entry: Dictionary, point: Vector3) -> void:
+	var rig: Node3D = entry.rig
+	if not rig.visible:
+		return
+	if elevation.is_valid():
 		rig.position.y = elevation.call(rig.position)
+	var contact: Contact = entry.contact
+	if rig.position.distance_squared_to(point) > 144.:
+		if contact.mesh != _halo:
+			contact.mesh = _halo
+			contact.material_override = _shadow
+			contact.basis = Basis.IDENTITY
+		return
+	if not contact.ink:
+		contact.bind(entry.body)
+	if contact.mesh != _soles:
+		contact.mesh = _soles
+		contact.material_override = contact.ink
+	contact.slope(rig, elevation)
+	contact.project()
 
 
 # An approaching companion catches the eyes before the shoulders turn.
@@ -416,10 +499,10 @@ func follow(point: Vector3, night := false) -> void:
 			_glance(entry, point, clock, blend)
 		if entry.has("duty"):
 			_round(entry, point, clock, blend)
-			_ground(rig)
+			_ground(entry, point)
 			continue
 		if entry.has("guide") and fellow.advance(entry, point, clock):
-			_ground(rig)
+			_ground(entry, point)
 			continue
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
@@ -433,11 +516,11 @@ func follow(point: Vector3, night := false) -> void:
 			Circle.advance(entry, point, clock, blend, report)
 			if entry.has("cue") and entry.cue.visible:
 				captions.append(entry.cue)
-			_ground(rig)
+			_ground(entry, point)
 			continue
 		if entry.walking:
 			_courier(entry, t, blend, int(report.get("watch", 3 if night else 1)))
-			_ground(rig)
+			_ground(entry, point)
 			continue
 		# One greeting on approach. Leave a dead band to avoid repeated waves.
 		if distance < 17.0 and not entry.close:
@@ -449,7 +532,7 @@ func follow(point: Vector3, night := false) -> void:
 			rig.rotation.y = lerp_angle(rig.rotation.y, yaw, blend)
 		Pose.pose(rig, t, false, 0.0, false)
 		_gesture(entry, t)
-		_ground(rig)
+		_ground(entry, point)
 
 
 func _courier(entry: Dictionary, t: float, blend: float, watch: int) -> void:

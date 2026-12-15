@@ -8,10 +8,30 @@ func (f *fieldSession) resumeMarch() {
 	if f.pending != "" {
 		f.gathering = ""
 		f.gatherCast = fieldCast{}
-		f.path = f.mesh.route(f.anchor(), f.place(f.pending).point)
+		f.path = f.siteRoute(f.place(f.pending))
 	} else if len(f.path) > 0 {
 		f.path = f.mesh.route(f.anchor(), f.path[len(f.path)-1])
 	}
+}
+
+func (f *fieldSession) siteRoute(site fieldSite) []point {
+	start := f.anchor()
+	path := f.mesh.route(start, site.point)
+	if site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {
+		return path
+	}
+	if f.near(site) {
+		return nil
+	}
+	last := len(path) - 1
+	if last < 0 || path[last] != site.point {
+		return path
+	}
+	if last > 0 {
+		start = path[last-1]
+	}
+	path[last] = site.point.toward(start, 1.65)
+	return path
 }
 
 func (f *fieldSession) canIntercept(e *foeState) bool {

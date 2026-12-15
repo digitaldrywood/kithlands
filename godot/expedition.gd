@@ -1066,7 +1066,7 @@ func play_event(hit: Dictionary) -> void:
 		feedback.play_effect("notice")
 		return
 	if hit.kind == "council":
-		council.show_dialogue()
+		council.show_dialogue(hit.get("target", ""), region.residents.locals, shelf.settings.values.motion > 0)
 		return
 	if hit.kind == "open":
 		for site in world.sites:

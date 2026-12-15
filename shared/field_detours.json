@@ -1,9 +1,11 @@
 {
   "alden": {
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":14,
-    "hook":"The flood cut off the three ovens beyond the southern mill. Toll baker Kit needs someone to row the last loaves out.",
+    "hook":"“The flood cut off all three ovens past the southern mill. Can you row my last loaves out while they’re warm?”",
+    "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",
+    "ready":"“Three baskets delivered and every shutter open! Come get your share of the day’s takings.”",
     "help":"Pick up a bread basket from Kit for each island. Deliver in any order and come back for another load.",
-    "carry":"Warm loaves aboard", "finish":"Every shutter opens at once. From here the islands look like one long table.",
+    "carry":"Warm loaves aboard", "finish":"“Look at all those open shutters. From my quay the islands look like one long supper table.”",
     "stops":[
       {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit folds a coat around the loaves to keep the rain off."},
       {"x":-28,"z":48,"name":"Gull oven","model":"Kettle","line":"The first crust goes to the gull that guided the boat."},
@@ -17,9 +19,11 @@
   },
   "rook": {
     "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "item":"amber", "gold":18,
-    "hook":"A ring of vents south of the orchard has fallen silent. Reedglass worker Evre is trying to let the mountain breathe.",
+    "hook":"“I know the hum of every vent south of the orchard. Today I can hear the glass cooling on my bench.”",
+    "active":"“I can hear the vents from here. We need all three humming together before I can open the kiln.”",
+    "ready":"“Hear that low chord? All three vents are clear. I’ve saved you some of our best amber.”",
     "help":"Open all three vents. Cinder and Garnet each reverse their own vent and the middle one. Crown reverses all three. Watch which vents glow.",
-    "finish":"For the first time in months the kiln workers can breathe without masks. The nursery windows fog with steam.",
+    "finish":"“I can finally take this mask off. Look, the little ones are drawing in the steam on the nursery windows.”",
     "stops":[
       {"x":1,"z":42,"name":"Evre’s cooling shelf","model":"Anvil","line":"The lava is low. The western vent is safe to approach."},
       {"x":-29,"z":45,"name":"Cinder vent","model":"Basalt","line":"Steam hisses through the western chimney."},
@@ -33,9 +37,11 @@
   },
   "mira": {
     "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":13,
-    "hook":"A moth keeper waits above the north garden. Her silkworms have spun their last cocoons, but no moth has emerged.",
+    "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
+    "active":"“I’ll keep the cocoons warm. A dusting of each kind of pollen should coax the moths out.”",
+    "ready":"“All three colors on one little brush. Let me give you your flowers before the moths wake.”",
     "help":"Gather a trace of pollen from each petal of Mothveil. A little is enough. Leave the flowers standing.",
-    "finish":"A tiny wing uncurls. The keeper opens her hands and a cloud of pale moths rises through the trees.",
+    "finish":"“I felt one wing tickle my thumb. By the time I opened my hands the whole garden was white with moths.”",
     "stops":[
       {"x":0,"z":-43,"name":"Lume’s garden","model":"Rosewood","line":"Lume hands you a brush made of her own hair."},
       {"x":-32,"z":-52,"name":"Sunset petal","model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
@@ -49,10 +55,12 @@
   },
   "brin": {
     "host":"Nell", "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15,
-    "hook":"An abandoned incline south of the mine still carries a cart. Nobody has seen the driver for six winters.",
+    "hook":"“Dad’s cart still runs on the old incline south of the mine. I’ve kept his stop key for six winters.”",
+    "active":"“I’m listening for the cart. If the brake catches again, start there and take it slow.”",
+    "ready":"“You caught it! I can hear Dad’s lunchbox rattling. Let me settle up with you first.”",
     "help":"Free the runaway cart in order. Release the brake, lower the cage, then catch the cart. A mistake returns the cart to the brake.",
     "sequence":[2,1,3],
-    "finish":"The cart holds a tin lunchbox, a pension book and six winters of back pay. The driver’s daughter signs for all three.",
+    "finish":"“I signed for Dad’s lunchbox, his pension book and six winters of back pay. I knew that rattle.”",
     "stops":[
       {"x":25,"z":41,"name":"Nell’s counting house","model":"Anvil","line":"Nell pulls her father’s stop key from her collar."},
       {"x":-28,"z":55,"name":"Lower the cage","model":"Ore","line":"The cage sinks into darkness. A cart rattles off it."},
@@ -66,9 +74,11 @@
   },
   "kest": {
     "host":"Tal", "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16,
-    "hook":"North of the high pines, a courier needs a new flight path. One of the high roosts has fallen to a rockslide.",
+    "hook":"“A rockslide took out a roost north of the high pines. I’ve got medicine to fly out and two ribbons left.”",
+    "active":"“I’ve packed the medicine. Once I see both ribbons I can chart the summer run.”",
+    "ready":"“Two ribbons snapping in the wind. I can fly that route. Your courier’s fee is here.”",
     "help":"Survey any two peaks. The first two you mark become the summer route. The third is left to the wild flocks.",
-    "finish":"The flight flags go up. A courier takes your route, carrying medicine in a basket no bigger than a fist.",
+    "finish":"“I’m flying your route with the first basket. All that medicine fits in the palm of my hand.”",
     "stops":[
       {"x":-26,"z":-44,"name":"Tal’s map tent","model":"Banner","line":"Tal gives you two ribbons. There will be no third."},
       {"x":-34,"z":-66,"name":"Heron tooth","model":"Fir","line":"Long updrafts rise above an empty nest."},
@@ -82,10 +92,12 @@
   },
   "fenn": {
     "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17,
-    "hook":"Three wreck buoys hang north of Glasshouse Hollow. Diver Inne can hear the oldest buoy singing in her sleep.",
+    "hook":"“Three wreck buoys hang north of Glasshouse Hollow. I hear the oldest singing in my sleep. Will you answer it?”",
+    "active":"“I still hear those four notes. Low, high, low, then the note between them.”",
+    "ready":"“Four clear notes and the buoy’s coming up! Take your share before I dive.”",
     "help":"Replay the call on the buoys. First a low note, then high, then low again and finally the middle note. A false note starts a new call.",
     "sequence":[3,1,3,2],
-    "finish":"The lost buoy breaks the surface. Under the salt are the names of all forty glass divers, including Inne’s grandmother.",
+    "finish":"“I scraped the salt off the buoy. All forty divers’ names are here. I found Gran’s just below the rim.”",
     "stops":[
       {"x":0,"z":-39,"name":"Inne’s dive raft","model":"Fan","line":"Inne sings four notes into a shell and places it in your hand."},
       {"x":-31,"z":-58,"name":"High buoy","model":"Bell","line":"A clear note leaps from the water."},
@@ -99,9 +111,11 @@
   },
   "vara": {
     "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "item":"crystal", "gold":18,
-    "hook":"Ice has swallowed the daylight at the southern court. A lampwright wants to bring the sunrise underground.",
+    "hook":"“Ice shut the sun out of the southern court. I promised the readers downstairs I’d bring them a sunrise.”",
+    "active":"“I’ve trimmed the library lamps. We’ll need them until all three mirrors catch the light.”",
+    "ready":"“All three mirrors are shining. Come take your crystal while the light’s on it.”",
     "help":"Light all three mirrors. Each side mirror reverses itself and the middle mirror. Noon reverses all three. Follow the reflected light.",
-    "finish":"Light pools on the library floor. Readers who have never seen their letters by daylight discover that the ink is blue.",
+    "finish":"“I’ve tended the library lamps for years. It took one shaft of sunlight to show me the ink was blue.”",
     "stops":[
       {"x":-24,"z":42,"name":"Io’s lantern room","model":"Silverleaf","line":"Io brushes the snow from your sleeves and opens the shutters."},
       {"x":-27,"z":64,"name":"Morning mirror","model":"Frost","line":"The ice catches a line of pale light."},
@@ -115,9 +129,11 @@
   },
   "oren": {
     "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":15,
-    "hook":"Alder mothers sleep standing up in the north marsh. A young treant is trying to keep their roots moist through the drought.",
+    "hook":"“The mothers sleep standing up in the north marsh. I can hear the dry earth cracking around their roots.”",
+    "active":"“I’ll keep the spring clear. One cup at the roots is enough to carry a mother through the drought.”",
+    "ready":"“All three mothers are stirring. I’ve put aside some honey for you.”",
     "help":"Fill one bark cup at Linn’s spring. Carry it to any sleeping tree, then return for the next cup.",
-    "carry":"One cup of spring water", "finish":"Three trees bend down to touch Linn’s brow. The oldest remembers his name.",
+    "carry":"One cup of spring water", "finish":"“All three bent down to brush my brow. The oldest still remembers my name.”",
     "stops":[
       {"x":0,"z":-45,"name":"Linn’s spring","model":"HeartSpring","line":"The cup closes like a bud. There is enough water for one tree."},
       {"x":-33,"z":-53,"name":"The alder mother","model":"Alder","line":"The roots drink first. A single leaf turns green."},
@@ -131,9 +147,11 @@
   },
   "sol": {
     "host":"Vael", "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16,
-    "hook":"Pilgrims north of the cloister have lost the low tide road. The keeper has oil for two lamps and three doors to mark.",
+    "hook":"“Our pilgrims lost the low tide road north of the cloister. I have three doors to mark and oil for two lamps.”",
+    "active":"“I’ll wait here for the pilgrims. Two lights will guide them and leave the birds a dark shore.”",
+    "ready":"“Both lamps are lit. I’ve set your payment aside here at the cloister.”",
     "help":"Choose two doors. Your decision determines which lamps are kept burning. Leave one stretch dark for the nesting birds.",
-    "finish":"Two golden doors open in the marsh. The first pilgrims through carry their shoes in their hands.",
+    "finish":"“I see two gold arches in the marsh. The first pilgrims are coming through with their shoes in their hands.”",
     "stops":[
       {"x":24,"z":-43,"name":"Keeper Vael","model":"Candles","line":"Vael divides the last oil between two small flasks."},
       {"x":34,"z":-64,"name":"Gate of the gull","model":"Column","line":"The island steps turn gold."},

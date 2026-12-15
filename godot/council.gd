@@ -13,7 +13,9 @@ const INK := Color("0b121c")
 var shade := ColorRect.new()
 var panel := Panel.new()
 var sky := TextureRect.new()
+var shadow := TextureRect.new()
 var portrait := TextureRect.new()
+var host := preload("res://speaker_portrait.gd").new()
 var speaker := Label.new()
 var location := Label.new()
 var clue := Label.new()
@@ -90,10 +92,16 @@ func _ready() -> void:
 	frame.shadow_size = 15
 	frame.set_border_width_all(2)
 	panel.add_theme_stylebox_override("panel", frame)
-	for rect in [sky, portrait]:
+	var fade := GradientTexture1D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0., .18, .7, 1.])
+	fade.gradient.colors = PackedColorArray([Color(INK, 0.), Color(INK, .35), Color(INK, .72), Color(INK, 0.)])
+	shadow.texture = fade
+	for rect in [sky, shadow, portrait]:
 		panel.add_child(rect)
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(host)
 	_label(location, 18, GOLD)
 	_label(speaker, 32, PAPER)
 	_label(clue, 19, MIST, 3)
@@ -134,9 +142,14 @@ func refresh(data: Dictionary) -> void:
 		_present()
 
 
-func show_dialogue() -> void:
+func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 	if card.is_empty() or visible:
 		return
+	if card.get("quest") and target:
+		for resident in residents:
+			if resident.get("talk_site") == target:
+				host.present(resident, still)
+				break
 	show()
 	_present()
 
@@ -191,7 +204,8 @@ func _present() -> void:
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
 	_mark_choice()
 	farewell.visible = not quest.is_empty() or (card.solved and not card.replies)
-	farewell.text = "Not now" if quest and not card.solved else "Farewell"
+	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
+	farewell.text = "Not now" if offered else "Farewell"
 	farewell.add_theme_stylebox_override("normal", normal if quest and not card.solved else chosen)
 	_layout()
 
@@ -224,11 +238,16 @@ func _layout() -> void:
 	var tall := view.y > view.x
 	var w := 680.0 if tall else 790.0
 	var text_width := w - 70
-	_place(sky, 3, 3, w - 6, 127)
-	_place(location, 35, 20, w - 110, 38)
-	_place(speaker, 34, 48, w - 110, 57)
+	var inset := 166. if host.visible else 35.
+	var banner := 150. if host.visible else 127.
+	_place(sky, 3, 3, w - 6, banner)
+	shadow.visible = host.visible
+	_place(shadow, 3, 3, w - 6, banner)
+	_place(host, 3, 3, 175, 150)
+	_place(location, inset, banner * .5 - 43, w - inset - 75, 38)
+	_place(speaker, inset, banner * .5 - 16, w - inset - 75, 57)
 	_place(close_button, w - 61, 16, 44, 44)
-	var y := 147.0
+	var y := banner + 20.
 	y += _fit(clue, 35, y, text_width) + 16
 	y += _fit(question, 35, y, text_width) + 16
 	if response.text:
@@ -362,6 +381,7 @@ func handle_escape() -> void:
 	selected = ""
 	cursor = -1
 	if visible:
+		host.clear()
 		hide()
 		set_process(false)
 		pending = 0

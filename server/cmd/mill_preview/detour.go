@@ -213,9 +213,12 @@ func (f *fieldSession) detourCard() *councilCard {
 	case "offer":
 		reply("accept", "Accept quest")
 	case "ready":
+		c.Clue = p.Ready
+		c.Question = ""
 		c.Response += " • Ready to turn in"
 		reply("complete", "Complete quest")
 	case "active":
+		c.Clue = p.Active
 		if t.next == 0 {
 			c.Response += " • Pick up another load"
 			reply("refill", "Pick up another load")

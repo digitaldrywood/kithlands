@@ -155,6 +155,33 @@ func TestDetourPin(t *testing.T) {
 	}
 }
 
+func TestDetourHostApproach(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			f.warp(host.add(point{1.6, 1.6}))
+			f.useSite(host.ID)
+			f.resumeMarch()
+			for range 20 {
+				f.walkLeader(.05)
+			}
+			f.interact()
+			at := f.anchor()
+			if f.conversation() == nil || at.dist(host.point) < 1.6 || !f.near(host) {
+				t.Fatalf("failed approach at %v to %v", at, host.point)
+			}
+			f.useSite(host.ID)
+			f.walkLeader(.25)
+			f.interact()
+			if f.anchor() != at || f.conversation() == nil {
+				t.Fatal("reopening moved the player")
+			}
+		})
+	}
+}
+
 func TestDetourHostConversation(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -178,6 +205,11 @@ func TestDetourHostConversation(t *testing.T) {
 				c := v.Council
 				if old != f.trail(d) || gold != f.Gold || v.Detour.Host != host.ID || v.Detour.Status != status || c == nil || c.Name != d.Detour.Host || c.Quest != d.Detour.Name || c.Reward == "" || c.Response == "" {
 					t.Fatalf("host %s, got %+v, %+v", status, v.Detour, c)
+				}
+				p := d.Detour
+				want := map[string]string{"offer": p.Hook, "active": p.Active, "ready": p.Ready, "done": p.Finish}
+				if c.Clue == "" || c.Clue != want[status] || (c.Question == "") != (status == "ready" || status == "done") {
+					t.Fatalf("unexpected dialogue for %s: %+v", status, c)
 				}
 				if len(f.events) != 1 || f.events[0].Kind != "council" || f.events[0].Target != host.ID {
 					t.Fatal(f.events)

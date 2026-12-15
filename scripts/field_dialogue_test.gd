@@ -130,6 +130,39 @@ func _run() -> void:
 	panel._process(.6)
 	press(KEY_KP_ENTER)
 	check(not panel.visible, "keypad farewell")
+	var people := preload("res://region_residents.gd").new()
+	root.add_child(people)
+	people.populate("kest", [{"id":"host","kind":"detour","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
+	var original: Node3D = people.locals[0].body.get_node("Cowl")
+	var field_pose := original.transform
+	card = card.duplicate(true)
+	card.quest = "The wind census"
+	card.solved = false
+	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
+	panel.refresh({"council":card})
+	for still in [false, true]:
+		panel.show_dialogue("host", people.locals, still)
+		await process_frame
+		check_layout()
+		check(panel.farewell.text == "Not now", "defer offer")
+		check(panel.host.visible and panel.host.is_processing() != still, "resident motion preference")
+		check(panel.host.head != original and panel.host.head.mesh == original.mesh, "resident geometry")
+		check(panel.host.get_rect().end.x - 12 <= panel.speaker.position.x, "speaker inset")
+		check(panel.host.get_rect().end.y <= panel.clue.position.y, "speaker bounds")
+		var view: WeakRef = weakref(panel.host.stage)
+		panel.handle_escape()
+		await process_frame
+		check(not view.get_ref() and not panel.host.texture, "resident viewport released")
+		check(original.transform == field_pose, "resident pose unchanged")
+	card = card.duplicate(true)
+	card.replies = [{"id":"detour:kest:follow", "label":"Follow"}]
+	panel.refresh({"council":card})
+	panel.show_dialogue("other", people.locals)
+	check(panel.farewell.text == "Farewell", "leave active quest")
+	check(not panel.host.visible and not panel.host.stage, "missing host uses plain banner")
+	panel.refresh({"combat":true})
+	check(not panel.visible, "combat dismisses conversation")
+	people.queue_free()
 	panel.queue_free()
 	await process_frame
 	print("Dialogue failures: ", failed)

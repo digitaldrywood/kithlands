@@ -63,6 +63,7 @@ func _inspect(id: String, role: String) -> void:
 			var shoe := boot.get_child(0) as MeshInstance3D
 			var low := shoe.to_global(shoe.mesh.get_aabb().position)
 			check(absf(low.y) < .002, label + " floating sole %.4f" % low.y)
+	_contacts(person, id, label)
 	person.greeted = 1.
 	POSE.pose(rig, 2., false, 0., false)
 	residents._gesture(person, 2.)
@@ -79,6 +80,41 @@ func _inspect(id: String, role: String) -> void:
 		check(absf(item.mesh.get_aabb().end.y) < .023, label + " detached lantern")
 		residents._shift(person, 12., 0, 0.)
 		check(item.mesh == scroll and item.position == grip, label + " failed morning swap")
+
+
+func _contacts(person: Dictionary, id: String, label: String) -> void:
+	var rig: Node3D = person.rig
+	var patch: WARDROBE.Contact = person.contact
+	residents._ground(person, Vector3.RIGHT * 15.)
+	check(patch.ink == null and patch.mesh == residents._halo, label + " distant detail allocated")
+	residents._ground(person, Vector3.ZERO)
+	check(patch.mesh == residents._soles and patch.material_override == patch.ink, label + " missing contact")
+	var left: Vector4 = patch.ink.get_shader_parameter("heel_l")
+	var right: Vector4 = patch.ink.get_shader_parameter("heel_r")
+	check(left.x < -.05 and right.x > .05, label + " crossed contacts")
+	if id != "fenn":
+		check(absf(left.z) < .01 and absf(right.z) < .01, label + " incorrect heel heights")
+	var toe: Vector4 = patch.ink.get_shader_parameter("toe_l")
+	POSE.pose(rig, .13, true, 0., false)
+	residents._ground(person, Vector3.ZERO)
+	var moved: Vector4 = patch.ink.get_shader_parameter("toe_l")
+	check(toe.distance_to(moved) > .04, label + " frozen foot shadow")
+	residents.elevation = func(at: Vector3) -> float: return .08 * at.x - .14 * at.z
+	rig.position = Vector3(1., 0., 2.)
+	for yaw in [.71, -1.2]:
+		rig.rotation.y = yaw
+		residents._ground(person, Vector3.ZERO)
+		var corner := patch.to_global(Vector3(.42, -patch.HEIGHT, -.36))
+		check(absf(corner.y - residents.elevation.call(corner)) < .001, label + " detached on bank")
+	residents.elevation = Callable()
+	rig.position = Vector3.ZERO
+	rig.rotation.y = 0.
+	residents._ground(person, Vector3.RIGHT * 15.)
+	check(patch.material_override == residents._shadow and patch.basis == Basis.IDENTITY, label + " fallback")
+	rig.hide()
+	residents._ground(person, Vector3.ZERO)
+	check(patch.mesh == residents._halo and not patch.is_visible_in_tree(), label + " hidden projection")
+	rig.show()
 
 
 func _flight(id: String) -> void:

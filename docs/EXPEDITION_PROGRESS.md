@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Faces at the quay
+
+[Kit’s offer, progress, return and payment](proofs/expedition-residents-xBmXw4RT/bread.webp) pair a native Mac offer with Chrome on a separate returning save. Kit asks about the ovens, describes the shutters to watch for, acknowledges all three deliveries and finally pays Alden. [Touch emulation](proofs/expedition-residents-xBmXw4RT/touch.webp) shows acceptance and the distance between the characters after closing. Approaches to errand hosts, NPC sites and merchants stop 1.65 metres short on a clear final stretch. A second interaction within reach leaves the party in place.
+
+[All nine headers on Metal](proofs/expedition-residents-xBmXw4RT/hosts.webp) use the residents’ own face and wardrobe meshes. The portrait looks around, blinks and nods unless reduced motion is enabled. The dialogue test checks pose isolation and release of the portrait viewport after closing. Ten consecutive F and Escape cycles on the same Chrome save produced ten interaction orders and no browser errors.
+
+[Native contact comparisons](proofs/expedition-residents-xBmXw4RT/contact.webp) show Kit, Inne and Linn with the contact plane hidden on the left and active on the right. The check uses a low camera and leaves idle motion running. The civic test covers all 54 combinations of ancestry and occupation on a slope. Nearby residents use one plane per visible rig and switch back to the simpler shadow beyond twelve metres.
+
 ## December 15 · Talking to Kit
 
 [Mac and Chrome](proofs/expedition-quest-FbQ9Wdth/talk.webp) show Kit at the quay, the offer, an existing load after restarting, the return for a second basket and the final turn-in. F opened the conversation on Mac. In Chrome a left click opened the offer, a right click reopened the active quest, and the tracker returned Alden after each of three deliveries. [Portrait touch emulation](proofs/expedition-quest-FbQ9Wdth/touch.webp) covered tapping Kit and accepting. All tests used separate saves.

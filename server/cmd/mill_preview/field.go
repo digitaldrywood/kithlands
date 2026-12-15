@@ -784,7 +784,7 @@ func (f *fieldSession) useSite(id string) {
 	for _, s := range f.world.Sites {
 		if s.ID == id {
 			f.pending = id
-			f.path = f.mesh.route(f.anchor(), s.point)
+			f.path = f.siteRoute(s)
 			break
 		}
 	}
