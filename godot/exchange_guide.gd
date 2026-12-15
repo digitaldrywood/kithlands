@@ -2,6 +2,7 @@ extends RefCounted
 ## Interpret the active station and merchant quotes supplied by the field.
 
 var notes: Dictionary = {}
+var gear: Dictionary = {}
 var expanded := ""
 var history: Array[Dictionary] = []
 
@@ -70,6 +71,47 @@ static func here(state: Dictionary, recipe: Dictionary) -> bool:
 	if station.is_empty():
 		station = state.get("workshop", {}).get("station", "")
 	return recipe.station == station
+
+
+func starters(recipes: Array, state: Dictionary) -> Array:
+	var wearers: Dictionary = state.get("craft_wearers", {})
+	if recipes.is_empty() or not wearers or int(state.level) > 3:
+		return recipes
+	var simple := {}
+	for recipe in recipes:
+		var piece: Dictionary = gear.get(recipe.get("output"), {})
+		if not piece or not wearers.has(piece.fit) or recipe.level != 1:
+			continue
+		if recipe.get("pattern") or recipe.get("project") or recipe.get("lesson_source"):
+			continue
+		if not simple.has(piece.role) or recipe.needs.size() < simple[piece.role].needs.size():
+			simple[piece.role] = recipe
+	var preferred := {recipes.front().id: recipes.front()}
+	for recipe in simple.values():
+		preferred[recipe.id] = recipe
+	var ordered := preferred.values()
+	for recipe in recipes:
+		if not preferred.has(recipe.id):
+			ordered.append(recipe)
+	return ordered
+
+
+func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray) -> void:
+	var slot: String = piece.slot.capitalize()
+	for entry in bag._array("gear_slots"):
+		if entry.id == piece.slot:
+			slot = entry.name
+			break
+	var name := ("%s %s" % [piece.get("armor_type", ""), slot]).strip_edges()
+	var line := "[color=#f3ce87]%s[/color]" % name
+	var wearer: String = bag.state.get("craft_wearers", {}).get(piece.fit, "")
+	if wearer:
+		var worn: Dictionary = bag._equipment(piece.role, piece.slot)
+		var current: String = worn.get("name", "Empty slot")
+		line += "    ·    [color=#9edebe]%s[/color]    ·    %s" % [wearer, current]
+	lines.append(line)
+	if piece.base:
+		lines.append("Base   %s   ·   Bonus varies" % piece.base)
 
 
 func ingredients(bag, e: Dictionary) -> String:
@@ -212,6 +254,8 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	if not history.is_empty():
 		lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
+	if gear.has(e.get("output")):
+		_gear_preview(bag, gear[e.output], lines)
 	if e.get("pattern"):
 		var learned := "Learned" if e.get("learned") else "Discover"
 		lines.append("[color=#f3ce87]%s[/color]   %s" % [learned, e.source])

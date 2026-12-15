@@ -589,6 +589,7 @@ func refresh(data: Dictionary) -> void:
 	if data.get("world") and data.world.get("sites"):
 		trails.cards = data.world.get("trails", [])
 		notebook.notes = data.world.get("material_notes", {})
+		notebook.gear = data.world.get("recipe_gear", {})
 		for site in data.world.sites:
 			site_names[site.id] = site.name
 			if not site.get("resource", false):
@@ -829,7 +830,8 @@ func _source() -> Array:
 			return _array(["seeds", "crops", "fieldwork", "angling", "channels", "seams"][category])
 		"craft":
 			if category in [0, 1]:
-				return finds.lessons_first(_array("recipes"))
+				var recipes := _array("recipes")
+				return finds.lessons_first(notebook.starters(recipes, state) if category == 0 else recipes)
 			if category == 7:
 				var patterns := _array("recipes").filter(func(r): return r.get("pattern", false))
 				patterns.sort_custom(_pattern_before)
@@ -965,6 +967,11 @@ func _update() -> void:
 		row.get_child(1).text = entry.name
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
+		if page == "craft" and category in [0, 1, 4] and notebook.gear.has(entry.get("output")):
+			var piece: Dictionary = notebook.gear[entry.output]
+			var wearer: String = state.get("craft_wearers", {}).get(piece.fit, "")
+			if wearer:
+				row.get_child(2).text = "%s  ·  Lv %d  ·  Fits %s" % [entry.profession, entry.level, wearer]
 		if page == "quests":
 			Journal.decorate(self, row, entry)
 		if page == "roster":
@@ -1072,6 +1079,16 @@ func _art(e: Dictionary) -> Texture2D:
 		return _quest_icon(e)
 	if page == "craft" or (page in ["shop", "garden"] and category >= 3):
 		var fallback := ART.get(e.get("icon", ""), ART.gem) as Texture2D
+		if page == "craft" and notebook.gear.has(e.get("output")):
+			var piece: Dictionary = notebook.gear[e.output]
+			if piece.slot == "main_hand":
+				for member in _array("party"):
+					if member.role == piece.role:
+						return HUD.RELICS.WORN.get(member.get("starter_prop", ""), fallback)
+				return fallback
+			if piece.slot in ["body", "charm"]:
+				return HUD.RELICS.gear_icon(piece, fallback)
+			return equipment.emblem(piece.slot)
 		return equipment.emblem(e.patron_slot) if e.get("patron_slot") else fallback
 	if e.get("slot", "") and e.slot not in ["body", "main_hand", "charm"]:
 		return equipment.emblem(e.slot)

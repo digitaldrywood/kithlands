@@ -119,16 +119,17 @@ type fieldBank struct {
 }
 
 type marketView struct {
-	Storage  *storageView         `json:"storage,omitempty"`
-	Services map[string]fieldSite `json:"services,omitempty"`
-	Workshop *workshopGuide       `json:"workshop,omitempty"`
-	Benefits []boonCard           `json:"benefits,omitempty"`
-	Kits     []kitCard            `json:"kits"`
-	Tools    []toolCard           `json:"tools,omitempty"`
-	Works    []worksCard          `json:"works,omitempty"`
-	Orders   []orderCard          `json:"orders,omitempty"`
-	Market   string               `json:"market,omitempty"`
-	Seals    int                  `json:"seals,omitempty"`
+	CraftWearers map[string]string    `json:"craft_wearers,omitempty"`
+	Storage      *storageView         `json:"storage,omitempty"`
+	Services     map[string]fieldSite `json:"services,omitempty"`
+	Workshop     *workshopGuide       `json:"workshop,omitempty"`
+	Benefits     []boonCard           `json:"benefits,omitempty"`
+	Kits         []kitCard            `json:"kits"`
+	Tools        []toolCard           `json:"tools,omitempty"`
+	Works        []worksCard          `json:"works,omitempty"`
+	Orders       []orderCard          `json:"orders,omitempty"`
+	Market       string               `json:"market,omitempty"`
+	Seals        int                  `json:"seals,omitempty"`
 
 	Rework      []affixChoice `json:"rework,omitempty"`
 	GearSlots   []gearSlot    `json:"gear_slots"`
@@ -480,7 +481,8 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		card.Choice = card.Choice && card.Learned
 		v.Professions = append(v.Professions, card)
 	}
-	fitNotes := map[[2]string]string{}
+	fitNotes := map[string]string{}
+	v.CraftWearers = map[string]string{}
 	for _, r := range f.economy.Recipes {
 		if r.Station == v.Station {
 			r.StationName = v.StationName
@@ -517,10 +519,15 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		f.projectView(&r, station)
 		if piece := r.fittedOutput; piece != nil {
-			key := [2]string{piece.Role, piece.ArmorType}
+			key := piece.craftFitKey()
 			note, seen := fitNotes[key]
 			if !seen {
-				note = f.craftFit(*piece)
+				item := *piece
+				item.Minimum = f.wearTier(f.activeLevel()).Minimum
+				note = f.craftFit(item)
+				if note == "" {
+					v.CraftWearers[key] = f.hero(f.wearer(item)).Name
+				}
 				fitNotes[key] = note
 			}
 			if note != "" {

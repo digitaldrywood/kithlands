@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Inspect the first crafted upgrade
+
+[Follow the River bindings from flax to equipped wrists](proofs/expedition-first-Xlwdq7iT/wrists.webp). At levels one through three, K → Recipes brings a simple wearable recipe for each active role near the top. The detail view shows the slot, armor class, eligible wearer, existing item and base stats before spending supplies. The roll can still change the bonus.
+
+In Chrome, `node client/e2e/expedition-gather.mjs 20505 --craft` grew two flax, learned Weaving and crafted and equipped a pair on a new Springkeeper. The server sends the recipe catalog once and updates the active wearers as the party changes. TestRecipeGearPreview and scripts/field_trade_test.gd cover the data and presentation.
+
 ## December 15 · Choose a hero
 
 [Compare the level-one kits for Alden](proofs/expedition-first-Xlwdq7iT/founders.webp). Choose a race to see its trait, then pick a class to compare the weapon, starting armor and highest armor proficiency. Preview plays the first ability. Its rank upgrade and the signature skill’s level and party requirements appear separately. The create button explains when a name or preview is missing.

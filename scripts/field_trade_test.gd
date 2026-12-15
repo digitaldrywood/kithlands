@@ -70,7 +70,47 @@ func _run() -> void:
 	state.gold = 4
 	bag.refresh(state)
 	check(bag.action.disabled and "Need 1 more gold" == bag.action.text, "insufficient gold")
+	_recipe_preview(bag)
 	bag.queue_free()
 	await process_frame
 	print("Trade review failures: ", failures)
 	quit(1 if failures else 0)
+
+
+func _recipe_preview(bag: Satchel) -> void:
+	var starter := {
+		"id": "bind", "name": "River bindings", "output": "wrap", "level": 1,
+		"needs": {"flax": 2}, "station": "craft", "station_name": "Camp workbench",
+		"profession": "Weaving", "can_make": false, "ingredients": "2 Flax"
+	}
+	var cloth := {"slot": "wrists", "armor_type": "Cloth", "role": "Healer", "fit": "Healer/Cloth", "base": "+1 armor"}
+	var harder := starter.duplicate(true)
+	harder.id = "second"
+	harder.needs.mint = 1
+	var first := starter.duplicate(true)
+	first.id = "first"
+	first.output = "broth"
+	var recipes := [first, harder, starter]
+	var state := {
+		"recipes": recipes, "craft_wearers": {"Healer/Cloth": "Alden"}, "level": 1,
+		"gold": 0, "message": "", "combat": false, "inventory": [],
+		"professions": [{"name": "Weaving", "level": 1, "learned": true}],
+		"world": {"sites": [{"id": "bench", "name": "Bench", "x": 0., "z": 0.}], "recipe_gear": {"wrap": cloth}}
+	}
+	bag.refresh(state)
+	bag.show_page("craft")
+	check(bag._source() == [first, starter, harder] and recipes[1] == harder, "simple wearable recipe first")
+	bag._select("craft/bind")
+	check("Cloth Wrists" in bag.lore.text and "Alden" in bag.lore.text, "armor type and wearer")
+	check("+1 armor" in bag.lore.text and "Empty slot" in bag.lore.text, "base stats and slot")
+	check(bag.illustration.texture.region == bag.equipment.emblem("wrists").region, "wrist recipe icon")
+	state.erase("world")
+	state.inventory = [{"equipped": true, "role": "Healer", "slot": "wrists", "name": "Old cuffs"}]
+	bag.refresh(state)
+	check("Old cuffs" in bag.lore.text and "Empty slot" not in bag.lore.text, "current equipment")
+	state.craft_wearers = {}
+	bag.refresh(state)
+	check("Alden" not in bag.lore.text and bag._source() == recipes, "no stale wearer after switching")
+	state.party = [{"role": "DPS", "starter_prop": "Longbow"}]
+	bag.notebook.gear["test"] = {"slot": "main_hand", "role": "DPS"}
+	check(bag._art({"output": "test"}) == bag.HUD.RELICS.WORN.Longbow, "class-specific recipe icon")

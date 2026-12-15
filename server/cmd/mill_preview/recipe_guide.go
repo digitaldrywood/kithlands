@@ -18,6 +18,16 @@ type materialNote struct {
 	Recipe string `json:"recipe,omitempty"`
 }
 
+type recipeGear struct {
+	Slot      string `json:"slot"`
+	ArmorType string `json:"armor_type,omitempty"`
+	Role      string `json:"role"`
+	Base      string `json:"base"`
+	Fit       string `json:"fit"`
+}
+
+func (g fieldItem) craftFitKey() string { return g.Role + "/" + g.ArmorType }
+
 func (f *fieldSession) recipeGuide() error {
 	var world map[string]json.RawMessage
 	if err := json.Unmarshal(f.raw, &world); err != nil {
@@ -25,9 +35,14 @@ func (f *fieldSession) recipeGuide() error {
 	}
 	notes := map[string]materialNote{}
 	e := &f.economy
+	gear := map[string]recipeGear{}
 	requirements := make([]map[string]int, 0, len(e.Recipes))
 	for _, r := range e.Recipes {
 		requirements = append(requirements, r.Needs)
+		if piece := r.fittedOutput; piece != nil {
+			stats := gearStats{Power: piece.Power, Armor: piece.Armor, Mana: piece.Mana}
+			gear[r.Output] = recipeGear{Slot: piece.Slot, ArmorType: piece.ArmorType, Role: piece.Role, Base: stats.label(), Fit: piece.craftFitKey()}
+		}
 	}
 	for _, d := range f.storyDefs {
 		requirements = append(requirements, d.localBill())
@@ -99,6 +114,9 @@ func (f *fieldSession) recipeGuide() error {
 		return err
 	}
 	world["material_notes"] = b
+	if world["recipe_gear"], err = json.Marshal(gear); err != nil {
+		return err
+	}
 	// The same wild material keeps its silhouette across regions. Aliases
 	// describe art only. Availability still comes from each field snapshot.
 	plates := make(map[string]string, len(f.wild.Resources)+len(f.storyDefs))

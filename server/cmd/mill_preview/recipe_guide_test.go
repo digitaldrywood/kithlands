@@ -90,3 +90,34 @@ func TestRecipeStockTracksConsumption(t *testing.T) {
 	f.commerce("make:guild_night")
 	check("guild_night", false)
 }
+
+func TestRecipeGearPreview(t *testing.T) {
+	f := fresh(t)
+	var catalog struct {
+		Gear map[string]recipeGear `json:"recipe_gear"`
+	}
+	if err := json.Unmarshal(f.raw, &catalog); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range f.economy.Recipes {
+		g, ok := catalog.Gear[r.Output]
+		if ok != (r.fittedOutput != nil) {
+			t.Fatal("wrong recipe type", r.ID)
+		}
+		if ok && (g.Slot != r.fittedOutput.Slot || g.Role != r.fittedOutput.Role || g.Fit != r.fittedOutput.craftFitKey()) {
+			t.Fatal("wrong gear preview", r.ID, g)
+		}
+	}
+	wrist := catalog.Gear["riverwrap"]
+	if wrist.Slot != "wrists" || wrist.ArmorType != "Cloth" || wrist.Base != "+1 power, +1 armor" {
+		t.Fatal(wrist)
+	}
+	if f.frame(false).CraftWearers[wrist.Fit] != "" {
+		t.Fatal("absent wearer")
+	}
+	f.unlock("mira")
+	v := f.frame(false)
+	if v.CraftWearers[wrist.Fit] != f.hero("mira").Name || len(v.World) != 0 {
+		t.Fatal("missing active wearer or repeated catalogue", v.CraftWearers)
+	}
+}
