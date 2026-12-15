@@ -12,6 +12,7 @@ const MIST := Color("bfced3")
 const INK := Color("0b121c")
 var shade := ColorRect.new()
 var panel := Panel.new()
+var sheet := preload("res://quest_sheet.gd").new()
 var sky := TextureRect.new()
 var shadow := TextureRect.new()
 var portrait := TextureRect.new()
@@ -86,6 +87,9 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_force_pass_scroll_events = false
 	shade.add_child(panel)
+	shade.add_child(sheet)
+	sheet.dismissed.connect(handle_escape)
+	sheet.submitted.connect(_choose.bind(0))
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	var frame := _style(INK, BRASS)
 	frame.shadow_color = Color("040609a8")
@@ -155,6 +159,13 @@ func show_dialogue(target := "", residents: Array = [], still := false) -> void:
 
 
 func _present() -> void:
+	panel.visible = not card.has("errand")
+	shade.color = Color("02050a9c") if panel.visible else Color.TRANSPARENT
+	if not panel.visible:
+		sheet.present(card, host.texture if host.visible else HUD.PORTRAITS.get(card.hero_id), pending > 0)
+		_layout()
+		return
+	sheet.hide()
 	sky.texture = SATCHEL.LAND.get(card.get("backdrop", card.hero_id))
 	portrait.texture = HUD.PORTRAITS.get(card.hero_id)
 	location.text = str(card.get("place", hero.get("homeland", ""))).to_upper()
@@ -235,6 +246,9 @@ func _layout() -> void:
 	if not visible or card.is_empty():
 		return
 	var view := get_viewport().get_visible_rect().size
+	if sheet.visible:
+		sheet.layout(view, touch)
+		return
 	var tall := view.y > view.x
 	var w := 680.0 if tall else 790.0
 	var text_width := w - 70
@@ -332,6 +346,7 @@ func _choose(i: int) -> void:
 
 func _submit(id: String) -> void:
 	pending = 0.48
+	sheet.accept.disabled = true
 	confirm.disabled = true
 	set_process(true)
 	for button in replies:
@@ -343,6 +358,9 @@ func _process(delta: float) -> void:
 	pending -= delta
 	if pending <= 0:
 		set_process(false)
+		if sheet.visible:
+			sheet.accept.disabled = false
+			return
 		for b in replies:
 			b.disabled = false
 		_mark_choice()
@@ -358,6 +376,13 @@ func _input(event: InputEvent) -> void:
 		handle_escape()
 		return
 	if pending > 0:
+		return
+	if sheet.visible:
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_1]:
+			if sheet.accept.visible:
+				_choose(0)
+			elif event.keycode != KEY_1:
+				handle_escape()
 		return
 	var count: int = card.replies.size()
 	if count and event.keycode in [KEY_UP, KEY_DOWN]:

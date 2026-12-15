@@ -76,7 +76,16 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 	for mask in [0, 2, 4, 3, 5, 1, 7, 0]:
 		stations.refresh({"lit": mask})
 		for i in 3:
-			check(stations.apparatus[i].engaged == bool(mask & (1 << i)), id + " wrong signal")
+			var active := bool(mask & (1 << i))
+			var station := stations.apparatus[i]
+			check(station.engaged == active, id + " wrong signal")
+			station._pose(float(active))
+			if id == "fenn":
+				check(station.buoy.get_parent() == station, "buoy detached from cage")
+				check(station.buoy.ripple.visible == active, "buoy ripple mismatched signal")
+			if id == "rook":
+				check(station.vent.get_parent() == station.get_parent(), "vent moves with cap")
+				check(station.vent.vapor.visible == active, "vent plume mismatched signal")
 	region.free()
 
 
@@ -86,6 +95,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		args.append(ProjectSettings.globalize_path("res://").path_join("../shared/field_detours.json"))
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	check(book.size() == 9, "Expected nine districts")
 	if args.size() == 1:

@@ -18,6 +18,13 @@ Take ownership of both implementation and visual quality. Be critical of
 your own work. If something looks mediocre, improve it before considering
 it complete.
 
+## December 15 priority · Fixed regions and manual questing
+
+- [x] Give regions, monsters, hunts and quests fixed levels. Show danger in the journal, tracker, atlas and target panel. Reduce XP as heroes outgrow content and give no kill XP for gray enemies.
+- [x] Keep quest travel manual. Show bearings, distance and a map when the player selects a tracked destination. Require a local interaction for acceptance and turn-in.
+- [x] Replace the nine homeland errand popups with a side panel that keeps the world visible. Give Kit a harvest, milling, baking and delivery loop. Add local hunts with earned gear in the Vale and wilderness.
+- [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. Extend the errand presentation to the remaining quest conversations.
+
 ## December 15 priority · Make the first session playable
 
 Finish and verify the following in ordinary play before expanding content. Keep the local browser preview at http://127.0.0.1:19728/ current as integrated changes pass testing. Use a separate development save and preserve it between updates. Preserve existing saves, Mac and browser support, touch access and the remaining goals below. Use an original Kithlands interface and encounters.

@@ -362,6 +362,54 @@ func silence() -> void:
 	voices = 0
 
 
+func _station_voice(bell: bool) -> AudioStreamWAV:
+	var wave := AudioStreamWAV.new()
+	wave.mix_rate = 12000
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	var frames := 13200 if bell else 10800
+	data.resize(frames * 2)
+	for i in frames:
+		var t := float(i) / wave.mix_rate
+		var phase := TAU * (440. if bell else 146.83) * t
+		var tone: float
+		if bell:
+			var shimmer := .085 * sin(26. * t)
+			tone = sin(phase + shimmer) + .42 * sin(phase * 2.006 - shimmer)
+			tone += exp(-7. * t) * (.32 * sin(phase * 2.742) + .26 * sin(phase * 4.17))
+			tone *= smoothstep(0., .004, t) * exp(-3.5 * t)
+		else:
+			phase += .7 * sin(t * 12.) * exp(-6. * t)
+			tone = sin(phase) + .57 * sin(phase * 2.) + .2 * sin(phase * 3.)
+			tone *= smoothstep(0., .095, t) * exp(-2.4 * t)
+		var tail := 1. - smoothstep(float(frames - 1800), float(frames), float(i))
+		data.encode_s16(i * 2, roundi(tone * tail * 12600.))
+	wave.data = data
+	return wave
+
+
+func signal_station(region_id: String, n: int, mask: int) -> void:
+	if n < 1 or n > 3 or region_id not in ["fenn", "rook"] or _closing or muted or voices >= 12:
+		return
+	var effects := AudioServer.get_bus_index(&"Effects")
+	if AudioServer.is_bus_mute(effects) or is_zero_approx(AudioServer.get_bus_volume_linear(effects)):
+		return
+	var bell := region_id == "fenn"
+	var key := "shell_bell" if bell else "kiln_pipe"
+	if not sounds.has(key):
+		sounds[key] = _station_voice(bell)
+	if bell:
+		play_effect(key, Vector2.INF, -1., [1.33484, 1., .66742][n - 1])
+		if mask == 0:
+			play_effect("tide", Vector2.INF, -4., .92)
+	else:
+		var opened := bool(mask & (1 << (n - 1)))
+		play_effect("hiss" if opened else "detent", Vector2.INF, -3., .81 if opened else .72)
+		for i in 3:
+			if mask & (1 << i):
+				play_effect(key, Vector2.INF, -4., [1., 1.18921, 1.49831][i])
+
+
 func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -> void:
 	if _closing or muted or voices >= 12:
 		return
@@ -377,6 +425,8 @@ func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -
 	# Keep the retuned voice independent of the source sample's cooldown.
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
+	if id in ["shell_bell", "kiln_pipe"]:
+		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110
 	if now - int(last_play.get(cooldown, -500)) < interval:

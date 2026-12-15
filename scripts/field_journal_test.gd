@@ -3,7 +3,91 @@ extends SceneTree
 const Journal := preload("res://field_journal.gd")
 
 
+class Tracker:
+	signal show_map
+	signal ordered(id: String)
+
+	var info := {"leader": 0, "party": [{"x": 1, "z": 2}], "combat": false}
+	var tracked := {"id": "one", "action": "use:inn", "done": false}
+	var sites := {"inn": {"x": -2, "z": 6}}
+	var collapsed := false
+
+	func _place(button: Button, _x, _y, _w, _h, _tip) -> void:
+		button.show()
+
+
+class Page:
+	var state := {}
+	var action := ""
+
+	func _action(id: String, _label: String) -> void:
+		action = id
+
+
+func _check_tracking() -> void:
+	var route := preload("res://quest_route.gd").new()
+	var hud := Tracker.new()
+	var events := []
+	hud.show_map.connect(func(): events.append("map"))
+	hud.ordered.connect(func(id): events.append(id))
+	route.refresh(hud, 10)
+	assert(route.caption == "SW  ·  5 m   ·   Show on map")
+	assert(route.bearing(Vector2.UP) == "N  ·  1 m")
+	assert(route.bearing(Vector2.RIGHT) == "E  ·  1 m")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["map"])
+	route.free()
+	var page := Page.new()
+	page.state = {"quests": [hud.tracked]}
+	Journal.objective_action(page, hud.tracked)
+	assert(page.action == "show_map")
+	page.action = ""
+	Journal.objective_action(page, {"id": "other", "action": "use:other"})
+	assert(page.action == "")
+	page.state.nearby = [{"id": "inn", "label": "Talk"}]
+	Journal.objective_action(page, hud.tracked)
+	assert(page.action == "use:inn")
+
+
+func _check_optional_tasks() -> void:
+	var page := Page.new()
+	page.state = {
+		"legacy": {"name": "Archive", "complete": false, "read": "book"},
+		"fellow": {"name": "Guide", "title": "Walk", "active": false, "paused": false, "visit": "camp"},
+		"town_work": {"title": "Project", "need": "Repair", "reward": "", "tasks": [
+			{"role": "Tank", "site": "Hall", "id": "alden:hall", "ready": true}
+		]}
+	}
+	const House := preload("res://heritage_house.gd")
+	const Fellow := preload("res://field_fellow.gd")
+	const Town := preload("res://homeland_guide.gd")
+	var lines := PackedStringArray()
+	House.describe(page.state, lines)
+	Fellow.describe(page.state, lines)
+	Town.project(page.state, lines)
+	assert(not "".join(lines).contains("[url="))
+	House.follow_link("legacy", page)
+	Fellow.follow_link("fellow", page)
+	Town.follow_project("story:work:alden:hall:go", page)
+	page.state.nearby = [{"id": "camp"}, {"id": "book"}]
+	House.describe(page.state, lines)
+	Fellow.describe(page.state, lines)
+	assert("".join(lines).contains("[url=legacy]") and "".join(lines).contains("[url=fellow]"))
+
+
 func _initialize() -> void:
+	_check_optional_tasks()
+	_check_tracking()
+	assert(Journal.ranked_name({"level": 3, "name": "Ford"}) == "Lv 3  ·  Ford")
+	assert(Journal.ranked_name({"name": "Field guide"}) == "Field guide")
+	assert(Journal.level_color(15, 10) == Color("ff8173"))
+	assert(Journal.level_color(13, 10) == Color("ffa456"))
+	assert(Journal.level_color(8, 10) == Color("ffe165"))
+	assert(Journal.level_color(7, 10) == Color("83df8d"))
+	assert(Journal.level_color(5, 10) == Color("83df8d"))
+	assert(Journal.level_color(4, 10) == Color("a6afb6"))
+	assert(Journal.level_color(1, 6) == Color("a6afb6"))
 	var open := {"id": "one", "done": false, "action": "use:inn", "ready": false}
 	var local := {"id": "two", "done": false, "local": true, "action": "use:inn", "ready": false}
 	var claim := {"id": "three", "done": false, "action": "quest:three", "ready": true}
@@ -34,7 +118,7 @@ func _initialize() -> void:
 		"journal_sites": {"inn": Vector2(3., 4.)}
 	}
 	open.progress = "1 / 2"
-	assert(Journal.heading(book, open, "").ends_with("5 m"))
+	assert(Journal.heading(book, open, "").ends_with("SE  ·  5 m"))
 	open.action = "use:unmarked"
 	assert(not Journal.heading(book, open, "").ends_with(" m"))
 	book.route_id = ""

@@ -5,6 +5,7 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 signal stable_requested
+signal show_map
 
 const MENU_KEYS := {
 	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
@@ -220,6 +221,9 @@ func _ready() -> void:
 
 func _perform(alternate: bool) -> void:
 	var id := secondary_id if alternate else action_id
+	if id == "show_map":
+		show_map.emit()
+		return
 	if page == "craft" and id.begins_with("notebook/"):
 		notebook.follow(id.trim_prefix("notebook/"), self)
 		return
@@ -971,7 +975,11 @@ func _update() -> void:
 			caption = GUIDE.binding(entry, state.skills, action_keys) + caption
 		var color := _color(entry)
 		row.get_child(0).texture = art
-		row.get_child(1).text = entry.name
+		var title: String = entry.name
+		if page == "quests" and entry.get("level", 0) > 0:
+			title = Journal.ranked_name(entry)
+			color = Journal.level_color(entry.level, state.level)
+		row.get_child(1).text = title
 		row.get_child(1).add_theme_color_override("font_color", color)
 		row.get_child(2).text = caption
 		if page == "craft" and category in [0, 1, 4] and notebook.gear.has(entry.get("output")):
@@ -989,10 +997,10 @@ func _update() -> void:
 		row.tooltip_text = (
 			""
 			if key == selection and (page == "quests" or (page == "bag" and entry.get("slot")))
-			else entry.name + "\n" + _hint(entry)
+			else title + "\n" + _hint(entry)
 		)
 		if key == selection:
-			heading.text = entry.name
+			heading.text = title
 			heading.tooltip_text = heading.text
 			heading.add_theme_color_override("font_color", color)
 			illustration.texture = art
@@ -1275,14 +1283,7 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 			_heritage(hero, lines)
 			break
 	if story.action and not story.action.ends_with(":leave"):
-		_action(
-			story.action,
-			(
-				"Follow route"
-				if story.action.begins_with("use:") and not state.get("visiting")
-				else story.label
-			)
-		)
+		Journal.objective_action(self, story)
 	_leave_mission()
 
 

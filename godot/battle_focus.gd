@@ -4,6 +4,8 @@ extends RefCounted
 
 
 static func refresh_notice(hud, data: Dictionary) -> void:
+	if not hud.info.get("party") and data.get("detour", {}).get("cargo"):
+		return
 	if data.get("message", "") != hud.info.get("message", ""):
 		var text: String = data.get("message", "")
 		# The server often combines a destination and its first objective.

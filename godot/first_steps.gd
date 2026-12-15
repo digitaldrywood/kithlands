@@ -67,9 +67,9 @@ func refresh(hud, at: Vector2) -> void:
 	if origin == Vector2.INF:
 		origin = here
 	advanced = advanced or here.distance_to(origin) >= .85
-	title.text = "2 / 2    Follow a lead" if advanced else "1 / 2    Take a few steps"
+	title.text = "2 / 2    Track a quest" if advanced else "1 / 2    Take a few steps"
 	if advanced:
-		text.text = "Tap a quest giver to talk. Follow leads in the journal." if hud.touch else "Click a quest giver to talk. Open J to follow a lead."
+		text.text = "Tap the objective for a map. Tap a quest giver to talk." if hud.touch else "Click the objective for a map. Click a quest giver to talk."
 		help.text = "Open journal" if hud.touch else "Open journal   J"
 	else:
 		text.text = (

@@ -183,6 +183,8 @@ static func describe(state: Dictionary, lines: PackedStringArray) -> void:
 	var legacy: Dictionary = state.legacy
 	if legacy.complete:
 		lines.append("[color=#badd99]" + legacy.name + " restored[/color]   " + legacy.hint)
+	elif not preload("res://field_journal.gd").nearby(state, legacy.read):
+		lines.append("[color=#f3ce87]Optional restoration[/color]   " + legacy.name)
 	else:
 		lines.append(
 			(
@@ -195,5 +197,7 @@ static func describe(state: Dictionary, lines: PackedStringArray) -> void:
 
 static func follow_link(meta: Variant, bag) -> void:
 	if meta == "legacy" and bag.state.has("legacy"):
+		if not preload("res://field_journal.gd").nearby(bag.state, bag.state.legacy.read):
+			return
 		bag.ordered.emit("use:" + bag.state.legacy.read)
 		bag.handle_escape()

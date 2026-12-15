@@ -134,24 +134,12 @@ static func _button(a, box: Rect2, site: Dictionary):
 		text = "Trade & stable"
 	var icon: String = a._badge(site.get("prop", site.kind))
 	if active:
-		var metres: float = a.compass.bearing.length()
-		text = "Visit" if metres < 1.9 else "Follow"
-		if a.frame.get("path"):
-			var dest: Vector2 = a.world_point(site)
-			if dest.distance_to(a.world_point(a.frame.path.back())) < 2:
-				text = "En route"
-				metres = 0.
-				var previous: Vector2 = a.center
-				for step in a.frame.path:
-					var next: Vector2 = a.world_point(step)
-					metres += previous.distance_to(next)
-					previous = next
-		text += "  ·  %d m" % ceili(metres)
+		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
 		icon = "quest"
-	if site.kind == "dial" and a.fog.known(a.world_point(site)):
+	if not active and site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:
-			text = tree + ("  ·  %d m" % ceili(a.compass.bearing.length()) if active else "")
+			text = tree
 	a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
 	_label(
 		a,
@@ -205,6 +193,33 @@ static func _legend(a, start: Vector2, height: float):
 		)
 
 
+static func _levels(a) -> String:
+	var low := 1000
+	var high := 0
+	for patrol in a.world.get("patrols", []):
+		var pos: Vector2 = a.world_point(patrol)
+		if a.story:
+			if absf(pos.x - a.story.x) >= 48:
+				continue
+		elif a.expedition:
+			var bounds: Dictionary = a.expedition
+			if bounds.get("quest") and a._district_at(pos.y) != bounds:
+				continue
+			var delta: Vector2 = (pos - a.world_point(bounds)).abs()
+			if delta.x > bounds.w * .5 or delta.y > bounds.d * .5:
+				continue
+		elif a.center.x > 150:
+			if pos.x <= 150 or a._in_frontier(pos) or a._dungeon(pos) != a._dungeon(a.center):
+				continue
+		elif absf(pos.x) > 150 or absf(pos.y) > 118:
+			continue
+		low = mini(low, int(patrol.level))
+		high = maxi(high, int(patrol.level))
+	if high <= 0:
+		return ""
+	return "Lv %d" % high if low == high else "Lv %d–%d" % [low, high]
+
+
 static func draw(a):
 	var below: bool = a.center.x > 150 and a.expedition.is_empty()
 	var rows := _rows(a, below)
@@ -218,6 +233,9 @@ static func draw(a):
 		place = "Party in " + str(a._district_at(a.center.y).name)
 	elif a.wide_chart:
 		place = "Select a district to inspect"
+	var levels := _levels(a)
+	if levels:
+		place = levels + ("  ·  " + place if place else "")
 	var wild: bool = a.expedition.get("id") == "wild"
 	a.chart_switch = Rect2()
 	if a.portrait:
@@ -230,7 +248,7 @@ static func draw(a):
 		_label(
 			a,
 			Vector2(x, y + 56),
-			place if place else "Tap a marker to travel",
+			place if place else "Tap open ground to move",
 			17,
 			a.window.size.x - 262,
 			a.AQUA
@@ -247,7 +265,7 @@ static func draw(a):
 		if wild:
 			slots = maxi(2, slots)
 			if rows.size() <= 2:
-				_label(a, Vector2(x, y + 188), "Tap a marker to travel", 17, a.map.size.x, a.AQUA)
+				_label(a, Vector2(x, y + 188), "Tap open ground to move", 17, a.map.size.x, a.AQUA)
 			a._switch_at(Rect2(a.map.position.x, y + 92 + 68 * slots, a.map.size.x, 59))
 		var footer := y + 92 + 68 * (slots + int(wild))
 		var free: float = a.window.end.y - footer - 12
@@ -261,7 +279,7 @@ static func draw(a):
 		a._compass(Vector2(x, y + 37), 26)
 		_label(a, Vector2(x, y + 86), title, 21, 204, a.IVORY)
 		_label(
-			a, Vector2(x, y + 110), place if place else "Select a marker to travel", 14, 204, a.AQUA
+			a, Vector2(x, y + 110), place if place else "Click open ground to move", 14, 204, a.AQUA
 		)
 		_card(a, Rect2(x - 100, y + 129, 200, 68))
 		var count := maxi(4, rows.size()) + 1 if wild else rows.size()
@@ -288,7 +306,7 @@ static func draw(a):
 static func _hint(a) -> String:
 	if a.hover:
 		if a.hover.id == a.compass.target_id and not a.fog.known(a.world_point(a.hover)):
-			return "Follow tracked quest"
+			return "Tracked objective"
 		return a.hover.name
 	if a.map.has_point(a.mouse) and not a.fog.known(a.unproject(a.mouse)):
 		return "Unexplored"

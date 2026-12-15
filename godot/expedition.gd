@@ -187,8 +187,15 @@ func _ready() -> void:
 		hud.connect("powers", show_bag.bind("powers"))
 	if hud.has_signal("journal"):
 		hud.connect("journal", show_bag.bind("quests"))
-	if atlas.has_signal("interact"):
-		atlas.connect("interact", func(id: String): order("use:" + id))
+	hud.show_map.connect(func():
+		if not atlas.expanded:
+			atlas.toggle()
+	)
+	bag.show_map.connect(func():
+		bag.handle_escape()
+		if not atlas.expanded:
+			atlas.toggle()
+	)
 	link.snapshot.connect(receive)
 	link.disconnected.connect(func():
 		hud.incoming_hero = ""
@@ -306,8 +313,21 @@ func order(id: String) -> void:
 	approaching = ""
 	if id.begins_with("use:") and sites.has(id.substr(4)):
 		var site: Dictionary = sites[id.substr(4)]
+		if state.get("party") and not shelf.drill:
+			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
+				hud._notice(hud.SCROLL, "Move closer", site.name)
+				return
 		atlas.waypoint = Vector2(site.x, site.z)
 	link.enqueue(id)
+
+
+func _quest_site(command: String, site: Dictionary) -> bool:
+	if site.kind in ["detour", "detour_work", "story", "search", "npc", "dial", "sigil"]:
+		return true
+	for entry in state.get("quests", []) if state.get("quests") else []:
+		if entry.get("action") == command:
+			return true
+	return state.get("story", {}).get("action") == command
 
 
 func _field_open() -> bool:
@@ -727,6 +747,8 @@ func make_marker(site: Dictionary) -> Label3D:
 	var marker := Sign.new()
 	marker.layers = Sign.HUD_MASK
 	marker.prepare(site)
+	if site.kind == "detour_work":
+		marker.position.y = 2.26
 	if site.has("work_spot"):
 		marker.position.x = site.work_spot.x
 		marker.position.z = site.work_spot.z
@@ -1061,6 +1083,16 @@ func play_event(hit: Dictionary) -> void:
 				nearest = gap
 				location = place
 		maker.handcraft(location, bag, hit.get("label", ""))
+	if hit.kind == "chime":
+		var site: Dictionary = sites.get(hit.get("target", ""), {})
+		if site.get("kind") == "detour" and site.story in ["fenn", "rook"] and site.index > 0:
+			var errand: Dictionary = state.detour if state.get("detour") else {}
+			feedback.signal_station(site.story, int(site.index), int(errand.get("lit", 0)))
+			for control in region._outposts.apparatus:
+				if is_instance_valid(control) and control.site_id == site.id and control.buoy:
+					control.buoy.strike()
+					break
+			return
 	if hit.kind in ["equip", "craft", "trade", "chime"]:
 		if hit.kind == "craft":
 			feedback.craft(state.get("station", ""))

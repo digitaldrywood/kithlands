@@ -180,7 +180,63 @@ func _check_inlays() -> void:
 				check(marks == {"outer":"dawn", "inner":"dawn", "pool":"dusk", "box":"coffer"}, "Seeded vault inlays")
 
 
+func _check_region_levels() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	var coast := {"id":"wild","quest":"brine","x":0,"z":160,"w":169,"d":158,"south":200}
+	var forest := {"id":"wild","quest":"rowan","x":0,"z":240,"w":169,"d":158,"south":280}
+	chart.world = {
+		"wilderness":{"charts":[coast,forest]},
+		"patrols":[
+			{"x":0,"z":0,"level":1}, {"x":50,"z":20,"level":5},
+			{"x":0,"z":160,"level":2}, {"x":2,"z":212,"level":4},
+			{"x":-300,"z":0,"level":1}, {"x":240,"z":0,"level":7}
+		]
+	}
+	check(PANEL._levels(chart) == "Lv 1–5", "Vale excludes neighboring regions")
+	chart.expedition = coast
+	check(PANEL._levels(chart) == "Lv 2", "Overlapping charts use district boundaries")
+	chart.expedition = forest
+	check(PANEL._levels(chart) == "Lv 4", "Preview uses district patrol levels")
+	chart.free()
+
+
+func _check_map_clicks() -> void:
+	var chart := ATLAS.new()
+	root.add_child(chart)
+	chart.expanded = true
+	chart.window = Rect2(0, 0, 600, 440)
+	chart.map = Rect2(0, 0, 440, 440)
+	var target := {"id": "inn", "name": "Inn", "x": 1, "z": 3}
+	chart.compass.target_id = target.id
+	chart.pins.append({"site": target, "at": Vector2(220, 220)})
+	chart.shortcuts[Rect2(450, 110, 140, 40)] = target
+	chart.guide_arrow = Vector2(190, 220)
+	var moves := []
+	chart.destination.connect(func(point): moves.append(point))
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	for point in [Vector2(220, 220), Vector2(470, 120), Vector2(190, 220)]:
+		click.position = point
+		chart.fog.clearings[Vector2i((chart.unproject(point) * .5).floor())] = true
+		chart._gui_input(click)
+		check(moves.is_empty() and chart.expanded, "Quest marks never move the party")
+	click.position = Vector2(260, 220)
+	var ground := chart.unproject(click.position)
+	chart.fog.clearings[Vector2i((ground * .5).floor())] = true
+	chart._gui_input(click)
+	check(moves == [ground] and not chart.expanded, "Open ground still accepts movement")
+	chart.free()
+
+
 func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_check_region_levels()
+	_check_map_clicks()
 	_check_vault()
 	_check_inlays()
 	_check_court()

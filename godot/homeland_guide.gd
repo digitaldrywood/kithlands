@@ -73,7 +73,7 @@ static func project(state: Dictionary, lines: PackedStringArray) -> void:
 		var label: String = task.role + "   ·   " + task.site
 		if task.get("ready"):
 			lines.append(
-				_project_link(task.id, "go", "Go to " + task.site) + "    " + _worker(task)
+				"[color=#f3ce87]%s[/color]    %s" % [task.site, _worker(task)]
 			)
 		else:
 			lines.append(label + "    " + task.status)
@@ -96,10 +96,7 @@ static func _project_link(id: String, step: String, label: String) -> String:
 
 static func follow_project(meta: Variant, book) -> void:
 	var cmd := str(meta)
-	if not cmd.begins_with("story:work:"):
+	if not cmd.begins_with("story:work:") or cmd.ends_with(":go"):
 		return
 	book.ordered.emit(cmd)
-	if cmd.ends_with(":go"):
-		book.handle_escape()
-	else:
-		book.lore.scroll_to_line(0)
+	book.lore.scroll_to_line(0)

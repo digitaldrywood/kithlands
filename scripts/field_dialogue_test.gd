@@ -155,7 +155,7 @@ func _run() -> void:
 		check(not view.get_ref() and not panel.host.texture, "resident viewport released")
 		check(original.transform == field_pose, "resident pose unchanged")
 	card = card.duplicate(true)
-	card.replies = [{"id":"detour:kest:follow", "label":"Follow"}]
+	card.replies = [{"id":"detour:kest:claim", "label":"Complete quest"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue("other", people.locals)
 	check(panel.farewell.text == "Farewell", "leave active quest")

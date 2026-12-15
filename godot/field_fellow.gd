@@ -102,8 +102,11 @@ static func describe(state: Dictionary, lines: PackedStringArray) -> void:
 		link = "Pause and return to the main story"
 	elif guide.paused:
 		link = "Resume with " + guide.name
-	else:
+	elif preload("res://field_journal.gd").nearby(state, guide.visit):
 		link = "Meet " + guide.name
+	else:
+		lines.append("[color=#f3ce87]%s[/color]   Find %s" % [guide.title, guide.name])
+		return
 	lines.append(
 		(
 			"[color=#f3ce87]"
@@ -124,5 +127,7 @@ static func follow_link(meta: Variant, bag) -> void:
 		action = "story:pause"
 	elif guide.paused:
 		action = "story:resume"
+	elif not preload("res://field_journal.gd").nearby(bag.state, guide.visit):
+		return
 	bag.ordered.emit(action)
 	bag.handle_escape()

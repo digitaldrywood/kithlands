@@ -1,0 +1,56 @@
+extends SceneTree
+
+const QuayWork := preload("res://quay_work.gd")
+const Outposts := preload("res://homeland_outposts.gd")
+var failed := false
+
+
+func check(ok: bool, reason: String) -> void:
+	if not ok:
+		push_error(reason)
+		failed = true
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var path := args[0] if args.size() else ProjectSettings.globalize_path("res://").path_join("../shared/field_detours.json")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var sites: Array = data.alden.bakery.sites
+	var posts := Outposts.new()
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	var target := camera.get_viewport().get_visible_rect().get_center()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	check(sites.size() == 4, "Expected two wheat stands, a mill and an oven")
+	for i in sites.size():
+		var site: Dictionary = sites[i].merged({"id": "detour_alden_work_%d" % i, "index": i})
+		var bench := QuayWork.new()
+		stage.add_child(bench)
+		bench.position = Vector3(site.x, 0., site.z)
+		bench.build(site)
+		posts.worksites[site.id] = bench
+		check(bench.stand.mesh != null, site.name + " has no geometry")
+		var bounds := bench.stand.get_aabb()
+		check(bounds.position.y <= 0. and bounds.end.y < 2.26, site.name + " misses ground or overlaps objective")
+	for id in posts.worksites:
+		var bench: QuayWork = posts.worksites[id]
+		var focus := bench.stand.to_global(bench.stand.get_aabb().get_center())
+		for angle in [-.9, 0., .84, PI]:
+			camera.position = focus + Vector3(0., 4., 7.).rotated(Vector3.UP, angle)
+			camera.look_at(focus)
+			for touch in [false, true]:
+				check(posts.pick(camera, target, posts.worksites.keys(), touch) == id, id + " missed")
+				check(posts.pick(camera, target, ["other"], touch) == "", id + " unavailable")
+				bench.hide()
+				check(posts.pick(camera, target, [id], touch) == "", id + " hidden")
+				bench.show()
+	stage.free()
+	check(posts.pick(camera, target, posts.worksites.keys(), false) == "", "Stale target after leaving Alden")
+	if not failed:
+		print("Quay stations checked from four angles with mouse and touch, disabled, hidden and unloaded")
+	quit(int(failed))

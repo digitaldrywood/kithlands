@@ -14,8 +14,8 @@ const NOTES := [
 			+ " action when you reach a person. Zoom cycles camera distance."
 		),
 		(
-			"Follow your gold journal objective. Open its entry and choose the route"
-			+ " button to approach the next stop."
+			"Pin a quest in the journal. Select the gold objective to see its map."
+			+ " Walk to the marker and click the quest giver to talk."
 		)
 	],
 	[
@@ -26,7 +26,7 @@ const NOTES := [
 			"Left-drag to look around while moving. Right-drag to steer. Scroll to zoom."
 			+ " Home or backslash resets the view. M opens the map, J the journal and / this guide."
 		),
-		"Tap the round map to expand it. Tap the objective below your portrait to open the journal.",
+		"Tap the round map to expand it. Tap the quest title to open the journal.",
 		(
 			"Select an open Vale quest and choose Pin quest. A campaign takes priority"
 			+ " until you leave it. Use the tracking switch to hide the objective. Compass"
@@ -256,8 +256,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			return
 	else:
 		_objective(e, lines)
-		if e.action:
-			book._action(e.action, e.label)
+		objective_action(book, e)
 		_connections(book, e, lines)
 	if e.done:
 		return
@@ -265,6 +264,27 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	if book._story() or book.state.get("frontier", {}).get("active"):
 		lines.append("Vale pins resume after this mission.")
 	book._alternate("pin:auto" if pinned else "pin:" + e.id, "Unpin" if pinned else "Pin quest")
+
+
+static func nearby(state: Dictionary, site_id: String) -> Dictionary:
+	for option in state.nearby if state.get("nearby") else []:
+		if option.id == site_id:
+			return option
+	return {}
+
+
+static func objective_action(book, entry: Dictionary) -> void:
+	if not entry.action:
+		return
+	if not entry.action.begins_with("use:"):
+		book._action(entry.action, entry.label)
+		return
+	var option := nearby(book.state, entry.action.trim_prefix("use:"))
+	if option:
+		book._action(entry.action, option.label)
+		return
+	if route_id(book.state) == entry.id:
+		book._action("show_map", "Show on map")
 
 
 static func direct_crew(meta: Variant, book) -> void:
@@ -315,8 +335,7 @@ static func _expedition(book, e: Dictionary, lines: PackedStringArray) -> void:
 		for id in e[field]:
 			places.append(book.site_names.get(id, id))
 		lines.append(field.capitalize() + "    " + ", ".join(places))
-	if e.action:
-		book._action(e.action, e.label)
+	objective_action(book, e)
 	if e.active and e.action != "frontier:leave":
 		book._leave_mission()
 
@@ -393,6 +412,25 @@ static func preferred(items: Dictionary, route: String, pin: String) -> String:
 	return first
 
 
+static func level_color(level: int, hero_level: int) -> Color:
+	var difference := level - hero_level
+	if difference >= 5:
+		return Color("ff8173")
+	if difference >= 3:
+		return Color("ffa456")
+	if difference >= -2:
+		return Color("ffe165")
+	if hero_level > 5 and difference <= -5 - floori(hero_level / 10.):
+		return Color("a6afb6")
+	return Color("83df8d")
+
+
+static func ranked_name(entry: Dictionary) -> String:
+	if entry.get("level", 0) > 0:
+		return "Lv %d  ·  %s" % [entry.level, entry.name]
+	return entry.name
+
+
 static func caption(e: Dictionary) -> String:
 	if e.done:
 		return "Complete"
@@ -462,8 +500,8 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	var site: String = str(e.action).trim_prefix("use:")
 	if e.action.begins_with("use:") and book.journal_sites.has(site):
 		var hero: Dictionary = book.state.party[int(book.state.leader)]
-		var distance := Vector2(hero.x, hero.z).distance_to(book.journal_sites[site])
-		details.append("%d m" % ceili(distance))
+		var offset: Vector2 = book.journal_sites[site] - Vector2(hero.x, hero.z)
+		details.append(preload("res://quest_route.gd").bearing(offset))
 	return "    ·    ".join(details)
 
 

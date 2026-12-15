@@ -3,6 +3,8 @@ extends RefCounted
 ## shares its homeland's streamed kit and the main settlement's render batches.
 
 const Apparatus := preload("res://homeland_apparatus.gd")
+const QuayWork := preload("res://quay_work.gd")
+var worksites: Dictionary = {}
 var apparatus: Array[Apparatus] = []
 var rows: Array
 var lights: Array[MeshInstance3D] = []
@@ -15,6 +17,7 @@ func chapter(story: Dictionary) -> Dictionary:
 		"residents": [],
 		"evidence": [],
 		"outposts": [],
+		"worksites": [],
 		"hollows": []
 	}
 
@@ -40,6 +43,7 @@ func auxiliary(key: String) -> bool:
 func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector2]) -> void:
 	lights.clear()
 	apparatus.clear()
+	worksites.clear()
 	rows = range(-21, 22)
 	if land.outposts.is_empty():
 		return
@@ -58,6 +62,18 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			or (id == "kest" and room.key == "terrace_3")
 		):
 			region.neighborhood(id, room, land.rooms, buildings)
+	for site in land.worksites:
+		var bench := QuayWork.new()
+		bench.position = Vector3(site.x, 0., site.z)
+		bench.position.y = region.footing.height(bench.position)
+		region._scenery(bench)
+		bench.build(site)
+		if not bench.stand.mesh:
+			push_warning("No quay geometry for " + str(site.model))
+			bench.queue_free()
+			continue
+		preload("res://harvest_contact.gd").attach(bench.stand, region.footing.grade(bench.position))
+		worksites[site.id] = bench
 	for site in land.outposts:
 		var p := Vector2(site.x, site.z)
 		var n := int(site.index)
@@ -81,12 +97,21 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 
 
 func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
-	if apparatus.is_empty() or not available:
+	if not available:
 		return ""
 	var origin := camera.project_ray_origin(mouse)
 	var ray := camera.project_ray_normal(mouse)
 	var nearest := 24.
 	var selected := ""
+	for id in worksites:
+		if id not in available or not is_instance_valid(worksites[id]):
+			continue
+		var bench: QuayWork = worksites[id]
+		if bench.hit(camera, mouse, touch):
+			var distance := origin.distance_to(bench.global_position)
+			if distance < nearest:
+				nearest = distance
+				selected = id
 	for control in apparatus:
 		if not is_instance_valid(control) or control.site_id not in available:
 			continue
@@ -127,9 +152,9 @@ func _dress(r: Node3D, id: String, p: Vector2, n: int) -> void:
 	var z := p.y
 	match id:
 		"alden":
-			if n == 0 or n == 3:
+			if n == 3:
 				r.place("Capstan", x + 3.8, z - 2.9, .87, .45)
-			for i in [3, 1, 8, 0][n]:
+			for i in [0, 1, 8, 0][n]:
 				r.place("Wheat", x - 3.1 - i % 2 * .58, z - 2.5 + (i / 2) * .64, 1.16, i * .45)
 			if n != 2:
 				r.place("Bushel", x - 2., z + .72, .91, -.32)

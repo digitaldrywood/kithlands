@@ -13,6 +13,7 @@ signal view_find(id: String)
 signal recruit
 signal party_help
 signal journal
+signal show_map
 signal manual
 signal powers
 signal cycle_target
@@ -952,8 +953,17 @@ func _guide() -> void:
 	_box(header, GOLD if journal_button.is_hovered() else BRASS)
 	_box(fold.get_rect(), GOLD if fold.is_hovered() else BRASS)
 	_text(fold.get_rect(), "+" if collapsed else "−", 20, GOLD)
-	var caption := "Journal" if tracked.is_empty() or collapsed else str(tracked.name)
-	_text(header.grow(-4), ("J  ·  " if not touch else "") + caption, 15, GOLD)
+	var caption := "Journal"
+	var tint := GOLD
+	if not tracked.is_empty() and not collapsed:
+		caption = preload("res://field_journal.gd").ranked_name(tracked)
+		if tracked.get("level", 0) > 0:
+			tint = preload("res://field_journal.gd").level_color(tracked.level, info.level)
+	var title := ("J  ·  " if not touch else "") + caption
+	var size := 15
+	while size > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > header.size.x - 8:
+		size -= 1
+	_text(header.grow(-4), title, size, tint)
 	if collapsed or info.get("hide_objective", false) or (info.combat and sheet.scale.x > 1):
 		return
 	var objective: String = info.objective
@@ -963,7 +973,7 @@ func _guide() -> void:
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
 	if route.visible:
 		guide_bottom = route.get_rect().end.y
-		route.draw_goal(self, _lines(objective, 225, 15))
+		route.draw_goal(self, objective)
 	else:
 		var lines := _lines(objective, area.size.x - 16, 15)
 		var box := Rect2(area.position, Vector2(276, 52 if lines[1] else 31))

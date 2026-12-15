@@ -224,6 +224,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
 			continue
+		if site.kind == "detour_work":
+			prologues[site.story].worksites.append(site)
+			continue
 		if site.kind == "detour":
 			prologues[site.story].outposts.append(site)
 			continue

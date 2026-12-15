@@ -6,7 +6,11 @@ var site_id := ""
 var engaged := false
 var still := false
 const Shutters := preload("res://oven_shutters.gd")
+const Buoy := preload("res://buoy_signal.gd")
+const Vent := preload("res://vent_signal.gd")
 var shutters: Shutters
+var buoy: Buoy
+var vent: Vent
 var _region := ""
 var _station := 0
 var _phase := 0.
@@ -47,6 +51,14 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	material_override = r.materials.Craft
 	visibility_range_end = stand.visibility_range_end
 	stand.add_child(self)
+	if id == "fenn":
+		buoy = Buoy.new()
+		add_child(buoy)
+		buoy.build(n)
+	if id == "rook":
+		vent = Vent.new()
+		stand.add_child(vent)
+		vent.build(n)
 	_pose(0.)
 	r.lamp(site.x + shift.x, site.y + shift.y, Color(r.BIOMES[id][2]), 2.2, 2.14)
 
@@ -95,6 +107,7 @@ func _pose(t: float) -> void:
 		"rook":
 			position.y = .806 + .59 * t
 			rotation.y = t * PI
+			vent.pose(t, _phase, still)
 		"mira":
 			position = Vector3(cos(_phase) * .48, 2.43 + .22 * wave - .44 * t, sin(_phase) * .43)
 			rotation = Vector3(.31, sin(_phase) * .88, .15 * sin(_phase * 14.))
@@ -114,6 +127,7 @@ func _pose(t: float) -> void:
 		"fenn":
 			position.y = 1.41 + .14 * (3 - _station) + .11 * wave + .18 * t
 			rotation.z = (.066 + t * .11) * cos(_phase * (1.63 + .24 * _station))
+			buoy.pose(t, _phase, still)
 		"vara":
 			position.y = 1.68
 			rotation.x = lerpf(-2.81, -.14, t)

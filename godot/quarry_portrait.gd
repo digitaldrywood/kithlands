@@ -13,8 +13,9 @@ static func draw(hud, origin: Vector2, foe: Dictionary) -> void:
 	if not medallion(hud.sheet, center, foe, hud.info.get("focus", {}).get("elite", false)):
 		hud._text(Rect2(center - Vector2.ONE * 20, Vector2.ONE * 40), "?", 22, Color("efb363"))
 	var level := Rect2(origin + Vector2(11, 51), Vector2(46, 22))
-	hud._box(level, Color("be8153"), Color("311623"), 5)
-	hud._text(level, "Lv %d" % foe.level, 13, hud.GOLD)
+	var tint := preload("res://field_journal.gd").level_color(foe.level, hud.info.level)
+	hud._box(level, tint, Color("311623"), 5)
+	hud._text(level, "Lv %d" % foe.level, 13, tint)
 
 
 static func medallion(sheet: CanvasItem, center: Vector2, foe: Dictionary, elite: bool) -> bool:

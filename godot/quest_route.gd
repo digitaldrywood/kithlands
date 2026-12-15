@@ -16,7 +16,7 @@ func _ready() -> void:
 
 func follow(hud) -> void:
 	if visible and order and pressed_order == order:
-		hud.ordered.emit(order)
+		hud.show_map.emit()
 		if hud.info.get("first_steps"):
 			hud.ordered.emit("guide:seen")
 
@@ -28,38 +28,42 @@ func refresh(hud, y: float) -> void:
 		hide()
 		return
 	var command: String = quest.get("action", "")
-	if not command.begins_with("use:"):
-		hide()
-		return
-	var site: Dictionary = hud.sites.get(command.substr(4), {})
+	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
+	var site: Dictionary = hud.sites.get(destination, {})
 	if not site or site.get("resource"):
 		hide()
 		return
 	var leader: Dictionary = hud.info.party[int(hud.info.leader)]
-	var distance := Vector2(leader.x, leader.z).distance_to(Vector2(site.x, site.z))
-	var prompt := "Follow" if distance > 1.9 else "Visit"
-	var path: Array = hud.info.path if hud.info.get("path") else []
-	if path:
-		var end: Dictionary = path.back()
-		if Vector2(end.x, end.z).distance_to(Vector2(site.x, site.z)) < 2:
-			prompt = "En route"
-	order = command
-	caption = "%s   ·   %d m" % [prompt, ceili(distance)]
-	hud._place(self, 17, y, 276, 54, "Follow this objective")
+	var offset := Vector2(site.x - leader.x, site.z - leader.z)
+	order = destination
+	caption = bearing(offset) + "   ·   Show on map"
+	hud._place(self, 17, y, 276, 54, caption)
 
 
-func draw_goal(hud, lines: PackedStringArray) -> void:
+static func bearing(offset: Vector2) -> String:
+	if offset.length_squared() < .01:
+		return "Here  ·  0 m"
+	var directions := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+	var index := posmod(roundi(offset.angle() / (PI * .25)), 8)
+	return "%s  ·  %d m" % [directions[index], ceili(offset.length())]
+
+
+func draw_goal(hud, objective: String) -> void:
 	var box := get_rect()
 	var shade := Color("193b41") if is_hovered() else Color("0b1b26ed")
 	hud._box(box, hud.GOLD if is_hovered() else hud.BRASS, shade)
 	hud.sheet.draw_texture_rect(BADGE, Rect2(box.position + Vector2(7, 11), Vector2(32, 32)), false)
 	var line := Rect2(box.position + Vector2(45, 4), Vector2(225, 22))
-	hud._text(line, lines[0], 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+	hud._text(line, objective, 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
 	line.position.y += 22
-	if lines[1]:
-		hud._text(line, lines[1], 14, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	else:
-		hud._text(line, caption, 13, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	hud._text(line, caption, 13, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+func _near_teacher(hud) -> bool:
+	for option in hud.options:
+		if "use:" + option.id == hud.tracked.get("instructor", ""):
+			return true
+	return false
 
 
 func training(hud, y: float) -> void:
@@ -72,7 +76,7 @@ func training(hud, y: float) -> void:
 	tutor.visible = (
 		visible
 		and not hud.steps.visible
-		and hud.tracked.has("instructor")
+		and _near_teacher(hud)
 		and (not hud.touch or y + 42 < hud.joystick.position.y)
 	)
 	if tutor.visible:
@@ -80,7 +84,7 @@ func training(hud, y: float) -> void:
 
 
 func _visit(hud) -> void:
-	if tutor.visible and teacher and teacher == hud.tracked.get("instructor", ""):
+	if tutor.visible and _near_teacher(hud) and teacher == hud.tracked.get("instructor", ""):
 		hud.ordered.emit(teacher)
 
 

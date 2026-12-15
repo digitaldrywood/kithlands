@@ -2,7 +2,6 @@ extends Control
 
 signal open_journal
 signal destination(point: Vector2)
-signal interact(id: String)
 
 const PANEL := preload("res://atlas_panel.gd")
 const DISTRICTS := {
@@ -299,7 +298,7 @@ func _hit(p: Vector2) -> Dictionary:
 		if box.has_point(p):
 			return shortcuts[box]
 	var pick: Dictionary = {}
-	var best := 21.0 if portrait else 13.0
+	var best := 23.0 if portrait else 17.0
 	for pin in pins:
 		var d := p.distance_to(pin.at)
 		if d < best:
@@ -366,13 +365,9 @@ func _gui_input(event: InputEvent) -> void:
 			elif selected.get("id", "") == "@coach":
 				coaches.opened = true
 				queue_redraw()
-			elif selected.get("id") == "@trail":
-				destination.emit(world_point(selected))
-				_close_chart(event)
-			elif not selected.is_empty():
-				waypoint = world_point(selected)
-				interact.emit(selected.id)
-				_close_chart(event)
+			elif not selected.is_empty() or p.distance_to(guide_arrow) < 18:
+				mouse = p
+				queue_redraw()
 			elif (
 				map.has_point(p)
 				and fog.known(unproject(p))

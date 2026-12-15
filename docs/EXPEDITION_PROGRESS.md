@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Fixed levels and manual quest travel
+
+[Kit’s offer, tracker, saved basket and map](proofs/expedition-questbook-TgPkSlOB/questbook.webp) show the Chrome build at 1087 × 843. Stand near Kit, click him or press F, then accept. Cut three sheaves at either patch, mill them, bake a basket and deliver it to one household. A basket carried in an earlier save still counts. Selecting the tracked destination opens the map. Open ground still supports deliberate click-to-move.
+
+After The night watch, ask Tess for The tainted shallows. The next two jobs lead to the wolf trails and the toll road. Each requires accepting the job in person, clearing specific patrols and returning for payment. Candlefen, Hartwood, Sootscar and Cloudbreak have separate optional hunts that pay once.
+
+Regions follow the [fixed zone model](https://warcraft.wiki.gg/wiki/Zones_by_level_%28Classic%29). The [vanilla server formula reference](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) informed the relative XP factors. Kithlands keeps its own 15-level curve, authored base rewards, company XP, individual rested reserves and integer rounding. Quests pay full XP through five levels above the quest, then 80%, 60%, 40%, 20% and finally 10%, with a one-point minimum for positive base rewards. Gray enemies pay zero and consume no rest. Existing summoned quarries retain their saved stats until defeated. Future summons use their patrol level. Contract tiers are fixed at 6, 8 and 10.
+
 ## December 15 · The last bread boat
 
 [Kit’s basket and Linn’s cup](proofs/expedition-cargo-YCi6pUoo/carry.webp) hang from the leading hero’s wrist on foot. The server reads the existing load and delivery marks. A save before handoff restores the item and a save after handoff restores the completed stop. Combat and riding put the load away without changing the quest or the player’s gear. The jump checks include stowing and restoring the basket across nine mounts.
