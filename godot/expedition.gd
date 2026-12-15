@@ -1,5 +1,6 @@
 extends Node3D
 
+const Pick = preload("res://field_pick.gd")
 const Sign = preload("res://field_sign.gd")
 const Actor = preload("res://field_actor.gd")
 const Lens = preload("res://atlas.gd")
@@ -552,7 +553,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 			if ground != null:
 				navigate(Vector2(ground.x, ground.z))
 		return
-	var target := preload("res://field_pick.gd").enemy(
+	var target := Pick.enemy(
 		camera, actors.values(), mouse, lens, hud.touch
 	)
 	if target:
@@ -604,6 +605,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)
+		if sites[id].kind == "dial":
+			var bit := preload("res://amber_court.gd").TREES.find(id)
+			var lit := (int(state.get("lights", 0)) & (1 << bit)) != 0
+			distance = minf(distance, Pick.dial(camera, mouse, point(sites[id]), id, lit, hud.touch))
 		if distance < nearest:
 			nearest = distance
 			site = id

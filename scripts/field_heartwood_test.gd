@@ -29,6 +29,41 @@ func _run() -> void:
 		assert(normal.is_normalized())
 	court.refresh(data)
 	assert(court.roots == roots, "Rebuilt the mesh on the next snapshot")
+	_check_trees(court, data)
 	court.free()
-	print("Den geometry, clearance and reuse passed")
+	print("Den clearance, tree geometry, lighting and reuse passed")
 	quit()
+
+
+func _check_trees(court, data: Dictionary) -> void:
+	for bit in Court.TREES.size():
+		var lamp := MeshInstance3D.new()
+		lamp.position = Vector3(328. + bit * 22., 1.32, -.36)
+		court.add_child(lamp)
+		court.lamps[bit] = lamp
+	court.refresh(data)
+	assert(court.shrines.is_empty(), "Distant shrines loaded inside the den")
+	for bit in Court.TREES.size():
+		data.party[0] = {"x":328. + bit * 22., "z":1.}
+		court.refresh(data)
+		assert(court.shrines.size() == bit + 1)
+		var mesh: ArrayMesh = court.shrines[bit].mesh
+		assert(mesh.get_surface_count() == (1 if Court.TREES[bit] == "ash_key" else 2))
+		assert(mesh.get_faces().size() <= 16000 * 3)
+		for surface in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(surface)
+			for point: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				assert(point.is_finite() and absf(point.x) < 3.6 and point.y < 4.8)
+				assert(point.y < .35 or point.z < -.25 or absf(point.x) > .44)
+			for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL]:
+				assert(normal.is_normalized())
+	var trees: Dictionary = court.shrines.duplicate()
+	for mask in 8:
+		data.lights = mask
+		court.refresh(data)
+		for bit in Court.TREES.size():
+			assert(court.shrines[bit] == trees[bit])
+			var active := (mask & (1 << bit)) != 0
+			var bark: ShaderMaterial = trees[bit].mesh.surface_get_material(0)
+			assert((bark.get_shader_parameter("glow") > 0.) == active)
+			assert(court.lamps[bit].visible == active)

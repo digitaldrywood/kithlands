@@ -13,6 +13,29 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 
+func _test_dials(camera: Camera3D) -> void:
+	var origin := Vector3(350., 0., -26.)
+	var focus := origin + Vector3.UP * 1.4
+	for angle: float in [0., 1.57, 3.14]:
+		camera.position = focus + Vector3(0, 2., 5.).rotated(Vector3.UP, angle)
+		camera.look_at(focus)
+		for tree: String in ["elm_key", "ash_key", "yew_key"]:
+			for touch in [false, true]:
+				for side: float in [-1., 1.]:
+					var curve := preload("res://heartwood.gd").trunk(tree, side)
+					var joint := curve[0].bezier_interpolate(curve[1], curve[2], curve[3], .71)
+					var click := camera.unproject_position(origin + joint)
+					assert(Pick.dial(camera, click, origin, tree, false, touch) < 4.)
+				var prism := camera.unproject_position(origin + Vector3(0, 1.1, -.36))
+				assert(Pick.dial(camera, prism, origin, tree, false, touch) < 1.)
+				var flame := camera.unproject_position(origin + Vector3(0, 2.1, -.36))
+				assert(Pick.dial(camera, flame, origin, tree, true, touch) < 1.)
+				var empty := camera.unproject_position(focus + camera.global_basis.x * 3.)
+				assert(Pick.dial(camera, empty, origin, tree, true, touch) == INF)
+	camera.look_at(camera.position + Vector3.BACK)
+	assert(Pick.dial(camera, Vector2.ZERO, origin, "elm_key", true, true) == INF)
+
+
 func _test() -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -45,5 +68,6 @@ func _test() -> void:
 		close.hostile = false
 		assert(Pick.enemy(camera, [close], spot, 1., false) == "")
 		close.hostile = true
+	_test_dials(camera)
 	print("Projected picking passed for desktop and touch across three camera angles")
 	quit()

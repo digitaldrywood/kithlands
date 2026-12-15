@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Three trees in Amber Court
+
+[Metal before and after](proofs/expedition-shrines-ZZM7iS2Z/trees.webp) shows the spreading elm, burned ash and arched yew. The glowing veins and light at the prism switch off together. The stone rings no longer cross the central inlays. The [Heartwood Den exit](proofs/expedition-shrines-ZZM7iS2Z/exit.webp) has a clear landing between the pillars.
+
+[Chrome interactions](proofs/expedition-shrines-ZZM7iS2Z/turn.webp) show the same starting pattern on three independent saves with enemies out of the way. One mouse click on Elm or Ash and one emulated tap on Yew each issued a single interaction with the intended tree. The server returned the corresponding lamp change. The picking test projects both trunks at three angles. The geometry test checks all eight lamp combinations, chamber clearance and reuse of the meshes.
+
 ## December 15 · Exploring the atlas
 
 [Native maps before and after](proofs/expedition-fog-vFVJjYVG/native.webp) compare the Amber Court entrance and Silent Door. The server saves a trail of four-metre cells with the adventure. A fresh map reveals roughly 18 metres outdoors or 10 metres underground. A quest bearing and Follow remain available without drawing the hidden path or destination. The round minimap keeps its previous range and tracking rules.

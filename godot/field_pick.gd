@@ -32,3 +32,31 @@ static func enemy(camera: Camera3D, actors: Array, mouse: Vector2, lens: float, 
 			front = depth
 			chosen = actor.actor_id
 	return chosen
+
+
+static func _gap(camera: Camera3D, mouse: Vector2, a: Vector3, b: Vector3, radius: float, touch: bool) -> float:
+	if camera.is_position_behind(a) or camera.is_position_behind(b):
+		return INF
+	var low := camera.unproject_position(a)
+	var high := camera.unproject_position(b)
+	var mid := a.lerp(b, .5)
+	var width := camera.unproject_position(mid).distance_to(
+		camera.unproject_position(mid + camera.global_basis.x * radius)
+	)
+	var nearest := Geometry2D.get_closest_point_to_segment(mouse, low, high)
+	var gap := mouse.distance_to(nearest)
+	return gap if gap <= width + (16. if touch else 7.) else INF
+
+
+static func dial(camera: Camera3D, mouse: Vector2, origin: Vector3, tree: String, lit: bool, touch: bool) -> float:
+	var prism := origin + Vector3(0., 0., -.36)
+	var best := _gap(camera, mouse, prism, prism + Vector3.UP * (2.2 if lit else 1.32), .24, touch)
+	for side: float in [-1., 1.]:
+		var curve := preload("res://heartwood.gd").trunk(tree, side)
+		var start := origin + curve[0]
+		for i in range(1, 9):
+			var t := i / 8.
+			var end := origin + curve[0].bezier_interpolate(curve[1], curve[2], curve[3], t)
+			best = minf(best, _gap(camera, mouse, start, end, .31 * (1. - .94 * t * t), touch))
+			start = end
+	return best

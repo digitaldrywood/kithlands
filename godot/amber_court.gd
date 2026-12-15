@@ -3,6 +3,7 @@ extends Node3D
 ## an unlit prism, so a player without colour vision can read the change.
 const TREES := ["elm_key", "ash_key", "yew_key"]
 var lamps := {}
+var shrines := {}
 var den: Vector3
 var roots: MeshInstance3D
 var fleet := preload("res://ninth_lock.gd").new()
@@ -25,15 +26,23 @@ func site(region: Node, s: Dictionary) -> void:
 		region.place("Prism", x, z - .36, .68, 0)
 		var beacon: MeshInstance3D = region.prop("Ember", x, z - .36)
 		beacon.material_override = null
-		beacon.position.y = 1.46
-		beacon.scale = Vector3.ONE * .85
+		beacon.position.y = 1.32
+		beacon.scale = Vector3.ONE * .52
+		var glow := OmniLight3D.new()
+		glow.light_color = Color("ffac42")
+		glow.light_energy = 3.2
+		glow.omni_range = 4.6
+		glow.position.y = 1.2
+		glow.distance_fade_enabled = true
+		glow.distance_fade_begin = 18
+		glow.distance_fade_length = 6
+		beacon.add_child(glow)
 		lamps[bit] = beacon
-		region.lamp(x, z, Color("e79736"), 2.2)
 	else:
 		for side in [-1, 1]:
 			region.place("Column", x + side * 1.4, z - .6, .9, 0)
 			region.place("Ember", x + side * 1.4, z - .6, .9, 0, 2.37)
-		region.place("Sun", x, z, 1.2, 0, .01)
+		region.place("Sun", x, z, .72 if s.id in ["amber_arch", "amber_exit"] else 1.2, 0, .01)
 		region.lamp(x, z, Color("f8bb61"), 4)
 
 
@@ -47,7 +56,22 @@ func refresh(state: Dictionary) -> void:
 			add_child(roots)
 	var mask := int(state.get("lights", 0))
 	for bit in lamps:
-		lamps[bit].visible = (mask & (1 << bit)) != 0
+		var lamp: MeshInstance3D = lamps[bit]
+		var lit: bool = (mask & (1 << bit)) != 0
+		var changed: bool = lamp.visible != lit
+		lamp.visible = lit
+		if not shrines.has(bit) and state.get("court", ""):
+			var leader: Dictionary = state.party[int(state.leader)]
+			var pos := Vector3(lamp.position.x, 0., lamp.position.z + .36)
+			if Vector2(leader.x - pos.x, leader.z - pos.z).length_squared() < 441.:
+				var shrine := preload("res://heartwood.gd").new().shrine(TREES[bit])
+				shrine.position = pos
+				add_child(shrine)
+				shrines[bit] = shrine
+				changed = true
+		if changed and shrines.has(bit):
+			var bark: ShaderMaterial = shrines[bit].mesh.surface_get_material(0)
+			bark.set_shader_parameter("glow", 3.4 if lit else 0.)
 
 
 func garden(region: Node, room: Dictionary) -> void:
@@ -59,15 +83,19 @@ func garden(region: Node, room: Dictionary) -> void:
 	var x: float = room.x
 	var z: float = room.z
 	region.lamp(x, z, Color("e27943") if ashen else Color("ffc065"), 2.7, 3.7)
-	region.place("Crown" if ashen else "Sun", x, z, 1.65, 0, .015)
+	var yew: bool = room.id == "yew"
+	var seal := "Tide" if yew else ("Crown" if ashen else "Sun")
+	region.place(seal, x, z, 1.65 if room.id == "hound" else .7, 0, .015)
 	for side in [-1, 1]:
 		for depth in [-1, 1]:
+			if room.id == "hound" and side < 0 and depth > 0:
+				continue
 			var px: float = x + side * 5.2
 			var pz: float = z + depth * 5.3
 			region.place("Honeycomb" if ashen else "Stone", px, pz, .96, side)
 			if depth < 0:
-				region.place("Pollard" if ashen else "Maple", px, pz, .96, side)
-			region.place("Ember", px, pz, .72, 0, 1.04)
+				region.place("Fir" if yew else ("Pollard" if ashen else "Maple"), px, pz, .96, side)
+			region.place("Spirit" if yew else "Ember", px, pz, .72, 0, 1.04)
 			region.lamp(px, pz, Color("ed7333") if ashen else Color("a6eca2"), 3)
 			for i in 14:
 				var vx: float = px + rng.randf_range(-1.4, 1.4)

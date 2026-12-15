@@ -41,6 +41,119 @@ func make() -> MeshInstance3D:
 			# Splayed side growth gripping the crown of the alcove.
 			_limb(wood, turn, fork, Vector3(x * .38, 2.94, -6.37),
 				Vector3(0., 3.3, -6.52), Vector3(-x * .52, 2.5, -7.28), .22, rng)
+	return _finish(wood)
+
+
+static func trunk(tree: String, side: float) -> PackedVector3Array:
+	var foot := Vector3(side * .78, -.12, -.88)
+	var start := Vector3(side * .85, 1.42, -.96)
+	var bend := Vector3(side * .34, 2.05, -1.32)
+	var top := Vector3(side * 1.94, 2.95, -.9)
+	match tree:
+		"ash_key":
+			start.x = side * .67
+			bend.x = side * 1.45
+			top = Vector3(side * .56, 3.84 if side > 0. else 3.26, -1.25)
+		"yew_key":
+			start.x = side * 1.62
+			bend.x = side * 1.16
+			top = Vector3(-side * .27, 3.09, -.92)
+	return PackedVector3Array([foot, start, bend, top])
+
+
+func shrine(tree: String) -> MeshInstance3D:
+	_vertices = 0
+	var wood := SurfaceTool.new()
+	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(tree)
+	var sprays: Array[Vector3] = []
+	for side: float in [-1., 1.]:
+		var curve := trunk(tree, side)
+		var foot := curve[0]
+		var knee := foot + Vector3(side * .11, .46, 0.)
+		for i in 5:
+			var angle := .58 * i - 1.1
+			var reach := Vector3(side * cos(angle), 0., sin(angle)) * rng.randf_range(.62, 1.38)
+			_limb(wood, Basis.IDENTITY, knee, foot + reach * .25, foot + reach * .67 + Vector3.UP * .34,
+				foot + reach, .14 - i * .012, rng)
+		var start := curve[1]
+		var bend := curve[2]
+		var top := curve[3]
+		_limb(wood, Basis.IDENTITY, foot, start, bend, top, .29, rng)
+		for i in 7:
+			var t := .36 + i * .085
+			var joint := foot.bezier_interpolate(start, bend, top, t)
+			var out := Vector3(side, 0., rng.randf_range(-.7, .72))
+			var elbow := joint + out * .56
+			var end := elbow + out * rng.randf_range(.25, .83)
+			match tree:
+				"elm_key":
+					elbow.y += .71
+					end.y = 2.42 + .47 * sin(i * 2.3)
+					end.x += side * .32
+				"ash_key":
+					elbow.y += .24
+					end.x -= side * .48
+					end.y += rng.randf_range(.77, 1.32)
+				"yew_key":
+					elbow.y += .34
+					end.y -= .42
+					end.x = side * (2.32 - i * .28)
+			var fork := elbow.lerp(end, .4) + Vector3.UP * .24
+			_limb(wood, Basis.IDENTITY, joint, elbow, fork, end, .115 - i * .009, rng)
+			var twig := joint.bezier_interpolate(elbow, fork, end, .53)
+			var tip := twig + Vector3(side * .32, .49 if tree != "yew_key" else -.37, .38)
+			_limb(wood, Basis.IDENTITY, twig, twig + out * .24, tip - out * .14, tip, .046, rng)
+			sprays.append(tip)
+			sprays.append(end)
+	var node := _finish(wood)
+	if tree != "ash_key":
+		_crown(node.mesh, sprays, tree == "yew_key", rng)
+	var paint := node.mesh.surface_get_material(0) as ShaderMaterial
+	paint.set_shader_parameter("tint", {
+		"elm_key": Vector3(1.15, 1.02, .81),
+		"ash_key": Vector3(.31, .29, .32),
+		"yew_key": Vector3(.47, .83, .91)
+	}[tree])
+	return node
+
+
+func _crown(mesh: ArrayMesh, sprays: Array[Vector3], yew: bool, rng: RandomNumberGenerator) -> void:
+	var leaves := SurfaceTool.new()
+	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pigment := StandardMaterial3D.new()
+	pigment.cull_mode = BaseMaterial3D.CULL_DISABLED
+	pigment.vertex_color_use_as_albedo = true
+	pigment.roughness = .71
+	leaves.set_material(pigment)
+	var dark := Color("094a43") if yew else Color("a8330b")
+	var pale := Color("48bd92") if yew else Color("ffc744")
+	for bud in sprays:
+		var phase := rng.randf() * TAU
+		for i in (24 if yew else 14):
+			var angle := phase + 2.4 * i
+			var axis := Vector3(cos(angle), rng.randf_range(-1.3, .5), sin(angle))
+			var side := axis.cross(Vector3.UP).normalized()
+			var start := bud - Vector3.UP * .006 * i
+			var tip := start + axis * rng.randf_range(.18, .4)
+			var vein := start.lerp(tip, .52) + Vector3.UP * .07
+			var width := side * rng.randf_range(.62, 1.) * (.036 if yew else .119)
+			var color := dark.lerp(pale, rng.randf())
+			for edge: float in [-1., 1.]:
+				var point := vein + width * edge - Vector3.UP * .045
+				var normal := (point - start).cross(tip - start).normalized() * edge
+				leaves.set_normal(normal)
+				var face := [start, vein, point, point, vein, tip]
+				if edge < 0.:
+					face.reverse()
+				for vertex: Vector3 in face:
+					leaves.set_color(color.darkened(.35) if vertex == start else color)
+					leaves.add_vertex(vertex)
+	leaves.commit(mesh)
+
+
+func _finish(wood: SurfaceTool) -> MeshInstance3D:
 	var paint := ShaderMaterial.new()
 	paint.shader = BARK
 	paint.set_shader_parameter("grain", load("res://surfaces/oak.png"))
