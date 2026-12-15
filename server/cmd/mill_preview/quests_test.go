@@ -7,6 +7,112 @@ import (
 	"testing"
 )
 
+func TestVillageCommission(t *testing.T) {
+	for _, id := range []string{"brew", "smith"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.openSchool()
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == id {
+					q = entry
+				}
+			}
+			r, ok := f.commissionRecipe(q)
+			if !ok {
+				t.Fatal("missing commission")
+			}
+			f.Gold = 100
+			f.warp(f.place("market").point)
+			for item, n := range r.Needs {
+				for range n {
+					pulse(f, fieldCommand{Action: "buy:" + item})
+				}
+			}
+			if !f.stocked(r) {
+				t.Fatal("cannot buy supplies")
+			}
+			f.warp(f.place(q.NPC).point)
+			f.openQuestHost(q.NPC)
+			f.reply("reply:topic:" + id)
+			cmd := "reply:commission:" + id + ":0"
+			gold := f.Gold
+			f.reply(cmd)
+			if f.Gold != gold {
+				t.Fatal("charge before acceptance")
+			}
+			f.reply("reply:accept:" + id)
+			c := f.conversation()
+			if c == nil || !strings.Contains(c.Question, r.Ingredients) {
+				t.Fatal("missing directions", c)
+			}
+			before := f.count(r.Output)
+			f.reply(cmd)
+			f.reply(cmd)
+			if f.Gold != gold-q.Commission || f.progress(q) != 1 || f.done(q.ID) || f.stocked(r) || f.count(r.Output) != before || f.Marks[q.Event] != 0 {
+				t.Fatal("wrong cost or credit", f.Progress.Message)
+			}
+			f.reply("reply:complete:" + id)
+			if !f.done(id) || f.Gold != gold-q.Commission+q.Gold {
+				t.Fatal("turn-in failed")
+			}
+		})
+	}
+}
+
+func TestValeSalvage(t *testing.T) {
+	for _, id := range []string{"nettle", "wick"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			if id == "wick" {
+				f = lockCampaign(t).f
+				f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
+				f.questItem("done:"+lockQuest, 1)
+				f.questItem("done:manifest", 1)
+			}
+			f.Studies = map[string]heroStudy{}
+			f.AutoLoot = false
+			f.warp(f.place("hermit").point)
+			e := f.foe("ruin")
+			var pile lootPile
+			f.salvageQuest(e, &pile)
+			if len(pile.Items) != 0 || !f.questAction("quest:accept:"+id) {
+				t.Fatal("acceptance required")
+			}
+			f.warp(e.point)
+			check := func(action, text string) {
+				t.Helper()
+				for _, q := range f.frame(false).Quests {
+					if q.ID == id {
+						if q.Action != action || !strings.Contains(q.Objective, text) {
+							t.Fatal(q)
+						}
+						return
+					}
+				}
+				t.Fatal("missing quest", id)
+			}
+			check("use:abbey", "slime")
+			f.salvageQuest(f.foe("bank"), &pile)
+			if len(pile.Items) > 0 {
+				t.Fatal("unrelated patrol supplied nettle")
+			}
+			f.hit(e, 0, e.HP+100, "attack")
+			check("use:abbey", "Loot")
+			f.salvageQuest(f.foe("shadeleaf"), &pile)
+			if len(pile.Items) > 0 {
+				t.Fatal("duplicate drop")
+			}
+			f.takeLoot(e.LootID + ":moss")
+			check("use:hermit", "nettle")
+			f.warp(f.place("hermit").point)
+			if !f.questAction("quest:"+id) || f.count("moss") != 0 || !f.done(id) || f.hasProfession("Herbalism") {
+				t.Fatal("failed to hand in")
+			}
+		})
+	}
+}
+
 func TestVillageJournal(t *testing.T) {
 	f := fresh(t)
 	w := f.place("warden")

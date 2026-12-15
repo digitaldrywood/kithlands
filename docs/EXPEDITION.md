@@ -20,6 +20,10 @@ Regional levels stay fixed. A quest pays full experience until you are more than
 
 The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a different hero, match its formation and listen for the bell order. Return to the Last Mooring after the Toll Collector. For a Bell Diver contract, take the lift after defeating the Queen and speak to Ys. In the Ninth Lock, release the counterweight and return to Senn’s chart. Leave through the exit when you’re ready.
 
+If a quest needs a gathering skill you lack, check the objective again. For Old Tor’s nettle, loot the wolves and slimes by the ruined abbey. In the Far Roads, hunt the local patrols until the material drops and loot it with Y. In Sunwash, follow the kiln stamp to the blue pot. If you spent its silver, take a market apple to the spring.
+
+For The blue bottles, A sharper edge, An empty bunk and The second shipment, a trained hero can make the order. Other heroes can buy the ingredients at the market and commission one batch at a time at the quest giver. Each costs two gold, except Linn’s order, which costs three. The worker keeps the finished goods for the quest. Only making the recipe yourself grants trade experience.
+
 ## Hidden routes
 
 Follow a side path out of the village. As you explore, press **M** or tap the minimap to see which stretches you’ve uncovered. A teal trail name appears once you’ve come within about 10 metres of its landing. Use the trail as a landmark and walk to the landing. Watch for local clues, then press **F** or tap **Open** beside the chest. Gathering still depends on your professions.

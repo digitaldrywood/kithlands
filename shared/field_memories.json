@@ -200,12 +200,13 @@
         "goal": 2,
         "to": "bench",
         "objective": "Grind iron ink twice at the Camp workbench",
-        "description": "Tor can read the faded abbey rolls with iron ink. Learn Enchanting and grind one iron ore with one wild sage per batch.",
+        "description": "Tor needs two batches of iron ink to read the faded abbey rolls. Enchanters can grind the ink. Otherwise, buy supplies at the market and Tor will hire an enchanter.",
         "coda": "Fern took a new name at the abbey. She sends the last verse back in her own hand.",
         "gold": 32,
         "xp": 34,
         "training": 46,
         "quality": 3,
+        "commission": 2,
         "event": "craft:guild_ironink"
       }
     ]
@@ -396,12 +397,13 @@
         "goal": 2,
         "to": "distillery",
         "objective": "Distill two batches of potions at Juniper Apothecary",
-        "description": "Tess needs six potions to replace the false doses. Learn Alchemy and combine one river mint with one wild sage for each batch of three.",
+        "description": "Tess needs six potions to replace the false doses. Alchemists can brew two batches of three. Otherwise, buy supplies at the market and Tess will hire an alchemist.",
         "coda": "An early patient remembers buying a blue bottle from a passing caravan.",
         "gold": 18,
         "xp": 17,
         "training": 24,
         "quality": 0,
+        "commission": 2,
         "event": "craft:brew"
       },
       {

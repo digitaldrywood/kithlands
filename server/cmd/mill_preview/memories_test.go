@@ -157,3 +157,114 @@ func TestMemoryResume(t *testing.T) {
 		t.Fatal("could not finish migrated hunt")
 	}
 }
+
+func TestMemoryCommission(t *testing.T) {
+	for _, id := range []string{"bond_mira_3", "bond_fenn_2"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			index := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+			if index < 0 {
+				t.Fatal("missing memory", id)
+			}
+			q := f.memories[index]
+			f.unlock(q.Companion)
+			f.openSchool()
+			f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+			f.questItem("done:"+memoryID(q.Companion, 0), 1)
+			if q.After != "opening" {
+				f.questItem("done:"+q.After, 1)
+			}
+			r, ok := f.commissionRecipe(q)
+			if !ok || q.Commission <= 0 || q.Goal != 2 {
+				t.Fatal("missing untrained commission", id)
+			}
+			visit := func() {
+				t.Helper()
+				f.warp(f.place(q.NPC).point)
+				use(t, f, q.NPC)
+				f.reply("reply:topic:" + q.ID)
+				if card := f.conversation(); card == nil || card.Selected != id {
+					t.Fatal("missing memory at host", id)
+				}
+			}
+			first := "reply:commission:" + id + ":0"
+			f.Gold = 100
+			visit()
+			f.reply(first)
+			if f.memoryAccepted(q) || f.Gold != 100 {
+				t.Fatal("commission before acceptance")
+			}
+			f.reply("reply:accept:" + id)
+			if c := f.conversation(); c == nil || !strings.Contains(c.Question, r.Ingredients) || !strings.Contains(c.Question, f.place(q.NPC).Name) {
+				t.Fatal("missing local commission directions", c)
+			}
+			f.reply(first)
+			if f.Gold != 100 || f.progress(q) != 0 {
+				t.Fatal("charged without supplies")
+			}
+			f.warp(f.place("market").point)
+			for item, n := range r.Needs {
+				for range n * q.Goal {
+					pulse(f, fieldCommand{Action: "buy:" + item})
+				}
+				if f.count(item) < n*q.Goal {
+					t.Fatal("untrained buyer cannot source", item)
+				}
+			}
+			gold := f.Gold
+			f.reply(first)
+			if f.Gold != gold || f.progress(q) != 0 {
+				t.Fatal("remote commission")
+			}
+			f.warp(f.place("camp").point)
+			pulse(f, fieldCommand{Action: "trade:learn:" + r.Profession})
+			visit()
+			f.reply(first)
+			if !f.hasProfession(r.Profession) || f.progress(q) != 0 || f.Gold != gold || f.conversation().Question != q.Objective {
+				t.Fatal("trained hero must use the original recipe", f.Progress.Message)
+			}
+			f.warp(f.place("camp").point)
+			pulse(f, fieldCommand{Action: "trade:forget:" + r.Profession})
+			visit()
+			f.Gold = q.Commission - 1
+			f.reply(first)
+			if f.progress(q) != 0 || !f.stocked(r) {
+				t.Fatal("commission without gold")
+			}
+			f.Gold = gold
+			before := f.count(r.Output)
+			practice := f.tradeXP(r.Profession)
+			f.reply(first)
+			f.reply(first)
+			if f.progress(q) != 1 || f.Gold != gold-q.Commission || !f.stocked(r) {
+				t.Fatal("expected exactly one paid batch", f.Progress.Message)
+			}
+			path := filepath.Join(t.TempDir(), "commission.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			next, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f = next
+			visit()
+			if f.progress(q) != 1 {
+				t.Fatal("lost paid batch")
+			}
+			f.reply("reply:commission:" + id + ":1")
+			if f.hostStatus(q) != "ready" || f.Gold != gold-q.Commission*q.Goal || f.count(r.Output) != before || f.tradeXP(r.Profession) != practice || f.Marks[q.Event] != 0 || f.done(q.ID) {
+				t.Fatal("commission leaked crafting, rewards or trade credit", f.Progress.Message)
+			}
+			for item := range r.Needs {
+				if f.count(item) != 0 {
+					t.Fatal("leftover supplies", item, f.count(item))
+				}
+			}
+			f.reply("reply:complete:" + id)
+			if !f.done(id) {
+				t.Fatal("explicit turn-in failed")
+			}
+		})
+	}
+}

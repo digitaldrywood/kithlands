@@ -9,13 +9,17 @@ import (
 	"strings"
 )
 
+const salvageRadius = 24
+
 type questDef struct {
 	LegacyCredit                                                  bool
+	Salvage                                                       []string
+	SearchArea, SearchTask                                        string
 	Chests                                                        []string
 	Patrols                                                       []string
 	Alternate                                                     string
 	Icon, Companion, Coda                                         string
-	Training                                                      int
+	Training, Commission                                          int
 	ID, Name, After, NPC, Description, Objective, Event, Item, To string
 	Level, Goal, XP, Gold, Quality                                int
 }
@@ -125,6 +129,21 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if len(q.Salvage) > 0 {
+		area := f.place(q.SearchArea)
+		if area.ID == "" || q.SearchTask == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item || q.Goal != 1 {
+			return false
+		}
+		for i, id := range q.Salvage {
+			e := f.foe(id)
+			if e == nil || slices.Contains(q.Salvage[:i], id) || e.dist(area.point) > salvageRadius {
+				return false
+			}
+		}
+	}
+	if q.Commission < 0 || q.Commission > 0 && (!strings.HasPrefix(q.Event, "craft:") || !f.memoryEvent(q.Event)) {
+		return false
+	}
 	if q.Event == "chest" {
 		if len(q.Chests) < q.Goal || q.Chests[0] != q.To {
 			return false
@@ -202,6 +221,29 @@ func (f *fieldSession) creditPatrol(q questDef, id, key string) {
 	}
 	f.Marks["first:"+q.ID] = first
 	f.questItem(key, 1)
+}
+
+func (f *fieldSession) salvageLoot(q questDef) *lootPile {
+	area := f.place(q.SearchArea)
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if area.dist(p.point) <= salvageRadius && slices.ContainsFunc(p.Items, func(item fieldItem) bool { return item.ID == q.Item }) {
+			return p
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
+	for _, q := range f.addHomecoming(slices.Clip(f.questBook)) {
+		if !slices.Contains(q.Salvage, e.ID) || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
+			continue
+		}
+		item := f.lootMaterial(q.Item, 1)
+		p.Items = append(p.Items, item)
+		f.Progress.Message += " • " + item.Name
+		return
+	}
 }
 
 func (f *fieldSession) questKill(e *foeState) {
@@ -292,6 +334,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		if !f.done(q.After) {
 			continue
 		}
+		q = f.questDirections(q)
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		q.XP = f.questXP(q.Level, q.XP)
@@ -410,7 +453,7 @@ func (f *fieldSession) questAction(action string) bool {
 		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
 			f.questItem("accepted:"+q.ID, 1)
 			f.Pinned = q.ID
-			f.Progress.Message = q.Objective
+			f.Progress.Message = f.questDirections(q).Objective
 			return true
 		}
 		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {

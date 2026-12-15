@@ -144,7 +144,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	if len(topics) == 0 {
 		return nil
 	}
-	q := selected
+	q := f.questDirections(selected)
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	var loot []string
 	if q.Quality > 0 {
@@ -185,7 +185,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "ready":
 		c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
 	case "active":
-		if f.Pinned != q.ID {
+		if a, ok := f.commissionOffer(q); ok {
+			c.Replies = append(c.Replies, a)
+		} else if f.Pinned != q.ID {
 			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
 		}
 	}
@@ -205,6 +207,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[0].ID, ":")
+	if verb == "commission" {
+		f.commissionQuest(m.host, id)
+		return
+	}
 	if verb == "track" {
 		if f.journalAction("pin:"+id) && c.Solved {
 			f.meeting = questMeeting{}
@@ -275,4 +281,74 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	c.Topics = nil
 	m.paid = c
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host})
+}
+
+func (f *fieldSession) questDirections(q questDef) questDef {
+	if len(q.Salvage) > 0 && !f.done(q.ID) && f.count(q.Item) < q.Goal && !f.hasProfession(f.economy.Nodes[q.To].Profession) {
+		q.To = q.SearchArea
+		q.Objective = q.SearchTask
+		if pile := f.salvageLoot(q); pile != nil {
+			q.Objective = "Loot " + f.material(q.Item).Name + " from " + pile.Name
+		}
+	}
+	if r, ok := f.commissionRecipe(q); ok && !f.done(q.ID) {
+		q.To = q.NPC
+		if f.progress(q) >= q.Goal {
+			q.Objective = "Order delivered to " + f.place(q.NPC).Name
+		} else {
+			q.Objective = fmt.Sprintf("Bring %s and %d gold per batch to %s.", r.Ingredients, q.Commission, f.place(q.NPC).Name)
+		}
+	}
+	return q
+}
+
+func (f *fieldSession) commissionRecipe(q questDef) (fieldRecipe, bool) {
+	if q.Commission <= 0 {
+		return fieldRecipe{}, false
+	}
+	id := strings.TrimPrefix(q.Event, "craft:")
+	for i := range f.economy.Recipes {
+		if r := &f.economy.Recipes[i]; r.ID == id {
+			return *r, !f.hasProfession(r.Profession)
+		}
+	}
+	return fieldRecipe{}, false
+}
+
+func (f *fieldSession) commissionOffer(q questDef) (answer, bool) {
+	r, ok := f.commissionRecipe(q)
+	if !ok || f.hostStatus(q) != "active" || q.Companion != "" && !f.memoryActive(q) || f.Gold < q.Commission || !f.stocked(r) {
+		return answer{}, false
+	}
+	return answer{
+		ID:    fmt.Sprintf("commission:%s:%d", q.ID, f.progress(q)),
+		Label: fmt.Sprintf("Commission · %d gold", q.Commission),
+	}, true
+}
+
+func (f *fieldSession) commissionQuest(host, token string) {
+	if f.meeting.host != host || f.inBattle() || !f.near(f.place(host)) {
+		return
+	}
+	for _, q := range f.openBook() {
+		if q.ID != f.meeting.selected || q.NPC != host || !f.done(q.After) {
+			continue
+		}
+		a, ok := f.commissionOffer(q)
+		if !ok || a.ID != "commission:"+token {
+			return
+		}
+		r, _ := f.commissionRecipe(q)
+		for item, amount := range r.Needs {
+			f.take(item, amount)
+		}
+		f.Gold -= q.Commission
+		key := "order:" + q.ID
+		if q.Companion != "" {
+			key = "memory:" + q.ID
+		}
+		f.questItem(key, 1)
+		f.Progress.Message = fmt.Sprintf("%s · %d / %d delivered", q.Name, f.progress(q), q.Goal)
+		return
+	}
 }

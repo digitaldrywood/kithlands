@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Working without a profession slot
+
+Players can [loot nettle near the abbey](proofs/expedition-workshop-5BSNXdfh/ruins.webp) for both deliveries to Old Tor. For [Tess](proofs/expedition-workshop-5BSNXdfh/brew.webp), [Linn](proofs/expedition-workshop-5BSNXdfh/smith.webp), [Mira](proofs/expedition-workshop-5BSNXdfh/mira.webp) and [Fenn](proofs/expedition-workshop-5BSNXdfh/fenn.webp), untrained leaders can provide ingredients and pay for work at the host. Each confirmation consumes one order. Replaying a stale response cannot spend the next batch. A hired worker gives no trade experience or spare item. The player still has to claim the reward.
+
+Mac above and Chrome below show isolated saves. The Chrome run for Mira had an incoming wolf after the reward. The tests exercise untrained purchases, learning and forgetting, replayed replies, insufficient funds, reloads, manual pickup and separate local claims.
+
 ## December 15 · Recovering supplies
 
 Characters without the right gathering profession can recover a missing quest supply from local patrols. [Candlefen and Hartwood](proofs/expedition-supplies-z2jUJnHn/brine.webp) require two and three kills, [Cloudbreak and Sootscar](proofs/expedition-supplies-z2jUJnHn/rime.webp) four and three. Chrome above and Mac below show saves one kill from the drop. The new founder test starts each counter at zero, checks reloads during the hunt and after the drop, then loots and delivers the item. Licensed gathering remains available.
