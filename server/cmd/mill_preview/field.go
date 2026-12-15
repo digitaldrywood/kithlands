@@ -120,6 +120,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		hp := spec.HP + 12*(p.Level-1)
 		if strings.HasPrefix(p.ID, "origin_") {
 			hp = max(1, int(float64(hp)*f.rules.Origin.Health))
+			if p.storyGuardian {
+				hp = max(hp, f.rules.Origin.GuardianHP)
+			}
 			if n := f.natives[p.ID]; n != nil {
 				spec.Name = n.Name
 			}

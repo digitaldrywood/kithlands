@@ -28,7 +28,8 @@ type fieldSite struct {
 }
 
 type patrol struct {
-	Group string `json:"group,omitempty"`
+	storyGuardian bool
+	Group         string `json:"group,omitempty"`
 	point
 	ID    string  `json:"id"`
 	Kind  string  `json:"kind"`
@@ -121,8 +122,12 @@ type fieldRules struct {
 	Levels          []int
 	Mastery         masteryRules
 	Ancestry        map[string]ancestralSkill
-	Origin          struct{ Health, Damage float64 }
-	Traits          map[string]struct {
+	Origin          struct {
+		Health, Damage float64
+		GuardianHP     int
+		Warning        string
+	}
+	Traits map[string]struct {
 		Aid               aidRule
 		Icon, Description string
 		Power             int

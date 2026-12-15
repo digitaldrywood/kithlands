@@ -238,7 +238,7 @@ func (f *fieldSession) initStories(dir string) error {
 			p := center.add(d.location(j))
 			prop := step[0]
 			if _, enemy := f.rules.Foes[prop]; enemy {
-				f.world.Patrols = append(f.world.Patrols, patrol{point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
+				f.world.Patrols = append(f.world.Patrols, patrol{storyGuardian: j == sentinel, point: p, ID: d.stepID(j), Kind: prop, Level: 1, ToX: p.X + 2, ToZ: p.Z + 1})
 				prop = "trail"
 			}
 			name := step[1]

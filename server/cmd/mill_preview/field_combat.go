@@ -679,12 +679,17 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if f.bellAttack(e) {
 			return
 		}
-		if native != nil && e.Hits == 0 && e.dist(pos) <= native.Reach && f.mesh.clear(e.point, pos) {
-			// Open with a dodgeable tell rather than a free melee hit.
-			e.Hits = 2
-			f.markCast(e, phase.Name, phase.Windup, phase.Radius, pos)
-			f.Progress.Message = native.habitat.Warning
-			return
+		if e.Hits == 0 && (native != nil || p.storyGuardian && f.Home != nil) {
+			reach, warning := spec.Aggro, e.Name+" • "+f.rules.Origin.Warning
+			if native != nil {
+				reach, warning = native.Reach, native.habitat.Warning
+			}
+			if e.dist(pos) <= reach && f.mesh.clear(e.point, pos) {
+				e.Hits = 2
+				f.markCast(e, phase.Name, phase.Windup, phase.Radius, pos)
+				f.Progress.Message = warning
+				return
+			}
 		}
 		// A shooter holds its ground once it has a clear shot. A melee
 		// party member can still close and pin it in place.

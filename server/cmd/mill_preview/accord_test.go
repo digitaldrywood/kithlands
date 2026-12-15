@@ -126,3 +126,41 @@ func TestGuardianPatrol(t *testing.T) {
 		t.Fatal("missing supplies")
 	}
 }
+
+func TestMoonfenGuardianOpener(t *testing.T) {
+	for _, dodge := range []bool{false, true} {
+		g := testGame(t)
+		g.chooseFounder = true
+		f, err := g.newField(fieldShared, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pulse(f, fieldCommand{Action: "create:oren:song:Willow"})
+		d := f.story("oren")
+		for step := range sentinel {
+			playChapter(t, f, d, step)
+		}
+		f.rollGear("starfall", 1)
+		f.Equipment[0].Power = 7
+		f.commerce("equip:" + f.Equipment[0].ID)
+		pulse(f, fieldCommand{Action: "reply:approach:oren:watch"})
+		v := pulse(f, fieldCommand{Action: "use:" + d.stepID(sentinel)})
+		e := f.foe(d.stepID(sentinel))
+		waitFor(t, f, func() bool { return e.Remaining > 0 })
+		before := f.Progress.HP[0]
+		t.Logf("level=%d power=%d before=%d guardian=%d/%d warning=%s", v.Level, v.Party[0].Power, before, e.HP, e.MaxHP, e.Cast)
+		center := point{e.AOEX, e.AOEZ}
+		for tick := 0; e.Remaining > 0 && tick < 50; tick++ {
+			cmd := fieldCommand{}
+			if dodge {
+				cmd.DX = 1
+			}
+			pulse(f, cmd)
+		}
+		lost := before - f.Progress.HP[0]
+		t.Logf("dodge=%t lost=%d distance=%.1f remaining=%d", dodge, lost, center.dist(f.anchor()), e.HP)
+		if e.Remaining > 0 || e.HP <= 0 || (lost == 0) != dodge || lost >= before/2 {
+			t.Fatal("guardian opener did not reward movement")
+		}
+	}
+}
