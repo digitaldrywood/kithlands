@@ -58,8 +58,6 @@ static func advance(
 		a.pin.material_override.emission = tint
 	a.exchange = false
 	var festival := preload("res://guest_watch.gd").tend(a, report, t, watch)
-	if side < 0 and a.cue.visible and a.cue.is_inside_tree():
-		preload("res://field_sign.gd").instructor(a.cue, a.cue.get_viewport().get_camera_3d())
 	var weather: String = report.get("weather", "")
 	var haste := 1.12 if weather in ["Rain", "Ash", "Snow"] else 1.
 	var act: String = "pass" if festival else c.hours[watch].act

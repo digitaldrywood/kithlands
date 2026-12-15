@@ -1426,6 +1426,9 @@ func _follow_party(dt: float) -> void:
 			if lift > 0.:
 				camera.position.y += lift / step
 	camera.look_at(focus)
+	if booted and hud.visible and not region.residents.captions.is_empty():
+		var leader: Node3D = actors[state.party[int(state.leader)].id]
+		Sign.arrange_captions(camera, region.residents.captions, leader)
 	# Ordinary names yield to the party panel as the camera moves. Cast
 	# warnings and the selected target have their own presentation.
 	if booted and not enemy_names.is_empty():

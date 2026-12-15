@@ -24,6 +24,7 @@ const CUTS := {
 var elevation: Callable
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
+var captions: Array[Label3D] = []
 var report: Dictionary = {}
 var circles: Dictionary = {}
 var traditions: Dictionary = {}
@@ -406,6 +407,7 @@ func follow(point: Vector3, night := false) -> void:
 	var blend := 1.0 - exp(-get_process_delta_time() * 5)
 	_wildlife.follow(point, clock, report)
 	_critters.follow(point, clock, report)
+	captions.clear()
 	for entry in locals:
 		var rig: Node3D = entry.rig
 		if rig.visible:
@@ -427,6 +429,8 @@ func follow(point: Vector3, night := false) -> void:
 		var t: float = clock + entry.phase
 		if entry.has("square"):
 			Circle.advance(entry, point, clock, blend, report)
+			if entry.has("cue") and entry.cue.visible:
+				captions.append(entry.cue)
 			_ground(rig)
 			continue
 		if entry.walking:
@@ -487,7 +491,7 @@ func _round(entry: Dictionary, player: Vector3, t: float, blend: float) -> void:
 	tag.visible = guide.active or (distance < (32. if guide.can else 14.) and guide.result == 0)
 	if tag.visible:
 		tag.text = str(guide.name).get_slice(" ", 0) + "  ·  Train" if guide.can else guide.name
-		preload("res://field_sign.gd").instructor(tag, get_viewport().get_camera_3d())
+		captions.append(tag)
 	var change := at - rig.position
 	var moving := change.length() > .025 and change.length() < 3.
 	if moving:

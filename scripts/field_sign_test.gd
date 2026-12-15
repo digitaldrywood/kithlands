@@ -66,6 +66,19 @@ func _run() -> void:
 	assert(Sign.resident_page([host], camera, cursor) == "circle")
 	host.exchange = true
 	assert(Sign.resident_page([host], camera, cursor) == "exchange")
+	var block := Rect2(cursor - Vector2(55, 45), Vector2(110, 90))
+	var reserved: Array[Rect2] = [block]
+	Sign.instructor(instructor, camera, reserved)
+	var moved := Sign.caption_bounds(camera, instructor)
+	assert(not moved.intersects(block) and instructor.no_depth_test)
+	assert(Sign.resident_page([host], camera, moved.get_center()) == "exchange")
+	assert(Sign.resident_page([host], camera, cursor) == "")
+	Sign.instructor(instructor, camera)
+	assert(instructor.offset.is_zero_approx() and not instructor.no_depth_test)
+	instructor.layers = Sign.HUD_MASK
+	camera.set_cull_mask_value(Sign.HUD_LAYER, false)
+	assert(Sign.resident_page([host], camera, cursor) == "")
+	camera.set_cull_mask_value(Sign.HUD_LAYER, true)
 	var lesson := {"nameplate": instructor}
 	assert(Sign.resident_page([lesson], camera, cursor) == "mentor")
 	assert(Sign.resident_page([lesson], camera, cursor + Vector2.DOWN * 55) == "")

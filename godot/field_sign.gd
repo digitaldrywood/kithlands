@@ -76,7 +76,9 @@ static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
 	var face: Font = tag.font if tag.font else ThemeDB.fallback_font
 	var size := face.get_string_size(tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.font_size)
 	size += Vector2.ONE * tag.outline_size * 2
-	size *= pixels * tag.pixel_size * tag.global_basis.y.length()
+	var scale := pixels * tag.pixel_size * tag.global_basis.y.length()
+	size *= scale
+	center += tag.offset * Vector2(1., -1.) * scale
 	return Rect2(center - size * .5, size)
 
 
@@ -118,7 +120,25 @@ static func _clear(bounds: Rect2, areas: Array[Rect2]) -> bool:
 
 # Hold a nearby instructor's name to the same scale as landmark labels.
 # Don't leave half a word above the viewport when the camera dips.
-static func instructor(tag: Label3D, camera: Camera3D) -> void:
+static func arrange_captions(camera: Camera3D, tags: Array[Label3D], leader: Node3D) -> void:
+	var areas: Array[Rect2] = []
+	var head := raised_head(camera, leader)
+	if head.has_area():
+		areas.append(head)
+	if leader.mount:
+		var muzzle: Vector3 = leader.mount._poll.global_position
+		var shoulder: Vector3 = leader.mount._barrel.global_position
+		if not camera.is_position_behind(muzzle) and not camera.is_position_behind(shoulder):
+			var center := camera.unproject_position(muzzle)
+			var ear := camera.unproject_position(muzzle + Vector3.UP * .68)
+			areas.append(Rect2(center, Vector2.ZERO).expand(camera.unproject_position(shoulder)).grow(maxf(18., center.distance_to(ear))))
+	for tag in tags:
+		instructor(tag, camera, areas)
+
+
+static func instructor(tag: Label3D, camera: Camera3D, areas: Array[Rect2] = []) -> void:
+	tag.offset = Vector2.ZERO
+	tag.no_depth_test = false
 	if not camera:
 		return
 	var depth := -camera.to_local(tag.global_position).z
@@ -130,9 +150,30 @@ static func instructor(tag: Label3D, camera: Camera3D) -> void:
 	var px := 2.0 * depth * tan(deg_to_rad(camera.fov * .5)) / screen.size.y
 	var scale_y := tag.global_basis.y.length()
 	tag.pixel_size = minf(.007, px * 18. / (tag.font_size * scale_y))
-	var glyph := tag.pixel_size * tag.font_size * scale_y / px
-	var half := Vector2((.34 * tag.text.length() + .27) * glyph, .8 * glyph)
-	tag.visible = screen.grow(-7).encloses(Rect2(point - half, 2. * half))
+	var bounds := caption_bounds(camera, tag)
+	var limit := screen.grow(-7.)
+	tag.visible = limit.encloses(bounds)
+	if not tag.visible:
+		return
+	var safe := bounds
+	if not _clear(bounds, areas):
+		var nearest := INF
+		for area in areas:
+			var gap := area.grow(5.)
+			for origin: Vector2 in [
+				Vector2(bounds.position.x, gap.position.y - bounds.size.y),
+				Vector2(gap.end.x, bounds.position.y),
+				Vector2(gap.position.x - bounds.size.x, bounds.position.y),
+			]:
+				var candidate := Rect2(origin, bounds.size)
+				var distance := origin.distance_squared_to(bounds.position)
+				if distance < nearest and limit.encloses(candidate) and _clear(candidate, areas):
+					safe = candidate
+					nearest = distance
+		var shift := safe.get_center() - point
+		tag.offset = shift * Vector2(1., -1.) * px / (tag.pixel_size * scale_y)
+		tag.no_depth_test = not tag.offset.is_zero_approx()
+	areas.append(safe)
 
 
 # Resolve the actual visible caption before nearby ground markers. Actor
@@ -142,12 +183,12 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 	var nearest := INF
 	for person in people:
 		var tag: Label3D = person.get("nameplate", person.get("cue"))
-		if not tag or not tag.is_visible_in_tree() or camera.is_position_behind(tag.global_position):
+		if not tag or not tag.is_visible_in_tree() or not (tag.layers & camera.cull_mask) or camera.is_position_behind(tag.global_position):
 			continue
-		var center := camera.unproject_position(tag.global_position)
-		var delta := (center - cursor).abs()
+		var caption := caption_bounds(camera, tag)
+		var delta := (caption.get_center() - cursor).abs()
 		var score := delta.length_squared()
-		if delta.y <= 22. and delta.x <= maxf(42., tag.text.length() * 5.4):
+		if delta.y <= 22. and delta.x <= maxf(42., caption.size.x * .5):
 			score = -1. / (1. + score)
 		else:
 			var rig: Node3D = person.get("rig")

@@ -9,8 +9,8 @@ var wallet := Label.new()
 var detail := Label.new()
 var back := Button.new()
 var action := Button.new()
-var figures := SubViewport.new()
-var camera := Camera3D.new()
+var figures: SubViewport
+var camera: Camera3D
 var portrait := TextureRect.new()
 var preview
 var load_failed := false
@@ -90,7 +90,9 @@ func _downloaded(id: String, success: bool) -> void:
 
 func _studio() -> void:
 	portrait.show()
-	if not figures.get_parent():
+	if not figures:
+		figures = SubViewport.new()
+		camera = Camera3D.new()
 		preload("res://hero_stage.gd").setup(self, figures, camera)
 		figures.size = Vector2i(840, 464)
 		portrait.texture = figures.get_texture()
@@ -224,7 +226,8 @@ func _close() -> void:
 	curtain.hide()
 	reviewing = false
 	pending = false
-	figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if figures:
+		figures.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if preview:
 		preview.queue_free()
 		preview = null

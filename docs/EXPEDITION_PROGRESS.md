@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Click a trainer while riding
+
+[Compare the label and open Pip’s lesson](proofs/expedition-first-Xlwdq7iT/pip.webp). The top pair shows the original and revised native views at the same angle. The bottom pair shows Chrome after restoring the HUD with H and clicking the shifted text. The test save placed Kest at Bram’s stall during Pip’s dawn stop. Eight native viewpoints covered the drake’s crest, the rider’s head and the awning. The same placement rules apply to the town circle. Check picking and hidden labels with `godot --headless --path godot --script "$PWD/scripts/field_sign_test.gd"`.
+
+Opening an adventure and riding without visiting the stable used to leave a preview camera and viewport outside the scene tree. The stable now allocates them on first preview. The same mounted trainer visit exited cleanly on Metal. Chrome recovered from a bad mount archive, completed a purchase and remounted after restart.
+
 ## December 15 · Inspect the first crafted upgrade
 
 [Follow the River bindings from flax to equipped wrists](proofs/expedition-first-Xlwdq7iT/wrists.webp). At levels one through three, K → Recipes brings a simple wearable recipe for each active role near the top. The detail view shows the slot, armor class, eligible wearer, existing item and base stats before spending supplies. The roll can still change the bonus.
@@ -42,7 +48,7 @@ The mount gathers its legs, pushes off, reaches forward after the apex and lands
 
 ## December 15 · First stable
 
-[Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. [Brin’s Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) has higher stirrups, a wider saddle and a shorter stride. Both mounts use single and paired hoof sounds. Roof cutaways now follow the rider through a jump. Nearby speaker labels can still cross the rider’s face.
+[Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. [Brin’s Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) has higher stirrups, a wider saddle and a shorter stride. Both mounts use single and paired hoof sounds. Roof cutaways now follow the rider through a jump. A later pass addressed overlapping instructor labels at the market.
 
 Use `node client/e2e/expedition-mount.mjs "$FIELD_PORT"` after a web build. The test creates a disposable save, cancels without spending, buys once, rides, jumps, dismounts and restarts the server. Set KITHLANDS_RIDER=brin for the ram. The native proof uses FIELD_FOUNDER=1, FIELD_MOUNT=1, FIELD_PROOF and a copy of the TestMountFixture save in FIELD_SCENARIO. Go tests cover insufficient funds, repeat purchases, speed, blocked areas and automatic dismounts.
 
