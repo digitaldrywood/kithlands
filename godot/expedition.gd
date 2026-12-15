@@ -938,7 +938,7 @@ func _hoofbeat(pair: bool, actor: Node3D) -> void:
 func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
 	var here := Vector2(actor.position.x, actor.position.z)
 	if actor.mount:
-		_hoofbeat(landing, actor)
+		feedback.mounted_jump(landing, here, climate.active, actor._mount_model, shelf.settings.values.motion > 0)
 	else:
 		feedback.jump(here, climate.active, origin, landing, shelf.settings.values.motion > 0)
 

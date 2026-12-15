@@ -18,6 +18,10 @@ The settings page has independent Master, Music, Ambience and Effects faders. Ea
 | UI | Enabled button clicks, keyboard activation, pages, trade, level, equipment and alerts have feedback. Actual directional or Tab focus changes play a soft detent. Puzzle confirmation uses Effects, so a near-simultaneous distant Sol chime on Ambience cannot suppress it. |
 | Score and transitions | `field_score.gd` synchronizes six exploration movements, pursuit and boss layers on matching 60-second loops. Region, shelter and night vary the exploration order. Combat raises pursuit, and the server climax flag raises the boss layer. A 1.5-second hold prevents rapid disengagement changes. Reading lowers music by 4.5 dB. Browser startup can play the opening loop while `score_pack.gd` verifies and retries the remaining layers. |
 
+## Mounted travel
+
+[Hear four steps, takeoff and landing on timber](proofs/expedition-stable-IeDwSbby/mounts.mp3) for the Nightfin, Lynx, Drake, Moonclaw and Groveback in that order. The mono listening copy adds 16 dB. In play, the Effects slider sets volume and reduced motion lowers jump cues by another 7 dB. Each launch pairs the footfall with fins, ice, wings, moving plates or leaves. Landings use the ground surface. The stable preview stays silent.
+
 ## Isolated verification
 
 Run in an isolated copy with Godot 4.7.2. These tests do not start the game service or read a player save.

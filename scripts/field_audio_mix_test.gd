@@ -50,6 +50,7 @@ func _jumps(fx: Feedback) -> void:
 	AudioServer.set_bus_volume_linear(effects, 0.)
 	fx.jump(here, "alden", "rook", false, false)
 	fx.hoofbeat(false, here, "alden")
+	fx.mounted_jump(false, here, "alden", "drake", false)
 	AudioServer.set_bus_volume_linear(effects, 1.)
 	_check(fx.voices == 0, "muted jump allocated voices")
 	for pair in [false, true]:
@@ -68,6 +69,20 @@ func _jumps(fx: Feedback) -> void:
 		_check(paw and paw.stream == fx.sounds[cue] and paw.bus == &"Effects", cue)
 		await _listen(cue, "Effects")
 		await _released(fx, cue)
+	var accents := {"nightfin": "fin", "lynx": "glaze", "drake": "wings", "moonclaw": "lames", "groveback": "sprig"}
+	for model in accents:
+		for landing in [false, true]:
+			var title: String = model + (" touchdown" if landing else " launch")
+			var expected: String = "timber" if landing else accents[model]
+			captures.Effects.clear_buffer()
+			fx.mounted_jump(landing, Vector2.ZERO, "alden", model, landing)
+			_check(fx.voices == 2, title + " contact and accent")
+			var accent := fx.get_child(-1) as AudioStreamPlayer3D
+			_check(accent and accent.stream == fx.sounds.get(expected), title + " wrong accent")
+			_check(accent and accent.bus == &"Effects", title + " bus")
+			_check(accent and is_equal_approx(accent.volume_db, -28. if landing else -21.), title + " trim")
+			await _listen(title, "Effects", .52)
+			await _released(fx, title)
 	var roster := preload("field_career_data.gd").roster()
 	_check(roster.size() == Feedback.JUMP_CUES.size(), "missing origin sounds")
 	for hero in roster:

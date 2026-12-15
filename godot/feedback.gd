@@ -28,6 +28,14 @@ const SURFACES := {
 	"vara": "snow",
 	"kest": "sand"
 }
+const MOUNT_PITCH := {"nightfin": .94, "lynx": 1.17, "drake": .88, "moonclaw": .78, "groveback": .74}
+const MOUNT_LIFT := {
+	"nightfin": "fin",
+	"lynx": "glaze",
+	"drake": "wings",
+	"moonclaw": "lames",
+	"groveback": "sprig",
+}
 const JUMP_CUES := {
 	"alden": ["strap", 1.12, .94],
 	"rook": ["scoria", 1.16, .87],
@@ -297,7 +305,7 @@ func _travel_audible() -> bool:
 	return not AudioServer.is_bus_mute(effects) and not is_zero_approx(AudioServer.get_bus_volume_linear(effects))
 
 
-func hoofbeat(pair: bool, here: Vector2, zone: String, model := "") -> void:
+func hoofbeat(pair: bool, here: Vector2, zone: String, model := "", trim := 0.) -> void:
 	if not _travel_audible():
 		return
 	var hard := _surface(here, zone) in ["timber", "stone", "glaze"]
@@ -305,9 +313,18 @@ func hoofbeat(pair: bool, here: Vector2, zone: String, model := "") -> void:
 	var pitch := (1.08 if hard else .91) * variation.randf_range(.95, 1.05)
 	if model in ["nightfin", "lynx", "groveback"]:
 		cue = "pads" if pair else "pad"
-	if model in ["moonclaw", "groveback"]:
-		pitch *= .78
-	play_effect(cue, here, -9. if pair else -12., pitch)
+	pitch *= MOUNT_PITCH.get(model, 1.)
+	play_effect(cue, here, trim + (-9. if pair else -12.), pitch)
+
+
+func mounted_jump(landing: bool, here: Vector2, zone: String, model: String, reduced: bool) -> void:
+	var trim := -7. if reduced else 0.
+	hoofbeat(landing, here, zone, model, trim)
+	if not MOUNT_LIFT.has(model) or not _travel_audible():
+		return
+	var accent: String = _surface(here, zone) if landing else MOUNT_LIFT[model]
+	var pitch: float = MOUNT_PITCH[model] * (.94 if landing else 1.)
+	play_effect(accent, here, trim - 21. - _effect_db(accent), pitch)
 
 
 func jump(here: Vector2, zone: String, origin: String, landing: bool, reduced: bool) -> void:
