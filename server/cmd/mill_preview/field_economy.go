@@ -667,6 +667,20 @@ func (f *fieldSession) storeGear(m fieldItem) {
 	f.dirty = true
 }
 
+func bagPreference(command string) bool {
+	kind, id, ok := strings.Cut(command, ":")
+	if !ok {
+		return false
+	}
+	switch kind {
+	case "bag-order", "bag-shelf", "lock":
+		return true
+	case "bag":
+		return id == "sort" || strings.HasPrefix(id, "filter:") || strings.HasPrefix(id, "route:")
+	}
+	return false
+}
+
 func (f *fieldSession) commerce(command string) {
 	kind, id, _ := strings.Cut(command, ":")
 	// Changing the display order is safe even while commerce is locked.

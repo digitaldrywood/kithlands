@@ -191,11 +191,11 @@ func TestMountMovement(t *testing.T) {
 	}
 	pulse(f, ride)
 	other := 1
-	if m := pulse(f, fieldCommand{Leader: &other}).Mount; m != nil || f.rider != "" || f.moveSpeed(1) != walk[0] {
+	if m := pulse(f, fieldCommand{Leader: &other}).Mount; f.rider != "" || f.moveSpeed(other) != walk[0] || m != nil && (m.Hero != f.Lineup[other] || m.Riding || m.Owned) {
 		t.Fatal("handoff", m)
 	}
-	if m := pulse(f, ride).Mount; m != nil || f.rider != "" {
-		t.Fatal("unsupported rider", m)
+	if m := pulse(f, ride).Mount; f.rider != "" || m != nil && m.Riding {
+		t.Fatal("stale ride command accepted", m)
 	}
 }
 
@@ -246,6 +246,150 @@ func TestMountDismount(t *testing.T) {
 				if v := f.step(ride, f.last); v.Mount != nil && v.Mount.Riding {
 					t.Fatal("mounted while blocked", v.Mount)
 				}
+			}
+		})
+	}
+}
+
+func TestMountTrail(t *testing.T) {
+	for _, route := range []struct{ from, to, formation string }{
+		{"market", "gateway", "wedge"},
+		{"brine_1", "rime_3", "column"},
+		{"sun_red", "sun_bones", "spread"},
+	} {
+		t.Run(route.from, func(t *testing.T) {
+			f := mountCompany(t)
+			pulse(f, fieldCommand{Action: "mount:buy:alden"})
+			f.Foes = nil
+			f.warp(f.place(route.from).point)
+			goal := f.place(route.to).point
+			f.step(fieldCommand{Action: "mount:ride:alden", Go: true, point: goal, Formation: route.formation}, f.last)
+			if len(f.path) < 2 || f.rider == "" || f.mesh.clear(f.anchor(), goal) {
+				t.Fatal("expected route around obstacles", f.path, f.anchor(), goal)
+			}
+			distance, peak := 0., 0.
+			steps := 0
+			for ; len(f.path) > 0 && steps < 3000; steps++ {
+				before := f.Members
+				f.move(combatStep)
+				distance += before[0].dist(f.anchor())
+				if f.rider == "" {
+					t.Fatal("unexpected dismount", f.anchor())
+				}
+				for i, at := range f.Members {
+					if at.dist(before[i]) > combatStep*f.moveSpeed(i)+1e-7 || at != before[i] && !f.mesh.clear(before[i], at) {
+						t.Fatal("invalid movement", i, before[i], at)
+					}
+					peak = max(peak, at.dist(f.anchor()))
+				}
+			}
+			t.Logf("%.1fm in %.1fs, peak follower gap %.2fm", distance, float64(steps)*combatStep, peak)
+			if f.anchor() != goal || len(f.path) > 0 || peak > 6 || distance < .95*float64(steps)*combatStep*f.moveSpeed(f.Leader) {
+				t.Fatal("unexpected finish", f.Members, goal)
+			}
+		})
+	}
+}
+
+func TestMountInventoryControls(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	pulse(f, fieldCommand{Action: "mount:ride:alden"})
+	f.rollGear("stonecut", 1)
+	for _, action := range []string{"tracking:off", "loot-auto:on", "bag-order:rarity", "bag-shelf:mint:auto", "bag:route:on", "bag:filter:alden:manual", "bag:sort", "lock:" + f.Equipment[0].ID + ":1"} {
+		if !pulse(f, fieldCommand{Action: action}).Mount.Riding {
+			t.Fatal("dismounted on", action)
+		}
+	}
+	if f.BagOrder != "rarity" || !f.RouteLoot || f.packFilter("alden") != "manual" || !f.Equipment[0].Locked {
+		t.Fatal("bag settings ignored")
+	}
+}
+
+func TestMountVaultEntry(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	f.Foes = nil
+	f.warp(f.place("iron").point)
+	ride := fieldCommand{Action: "mount:ride:alden"}
+	pulse(f, ride)
+	if !pulse(f, fieldCommand{Action: "use:gateway"}).Mount.Riding {
+		t.Fatal("dismounted before reaching the gate")
+	}
+	waitFor(t, f, func() bool { return f.pending == "" })
+	if f.rider != "" || f.anchor().dist(f.place("vault_exit").point) > 5 || pulse(f, ride).Mount.Riding {
+		t.Fatal("vault entry", f.anchor(), f.Progress.Message)
+	}
+	pulse(f, fieldCommand{Action: "use:vault_exit"})
+	waitFor(t, f, func() bool { return f.pending == "" })
+	if !f.near(f.place("gateway")) || !pulse(f, ride).Mount.Riding {
+		t.Fatal("cannot remount after exit", f.Progress.Message)
+	}
+}
+
+func TestMountWildernessBoundary(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	f.Foes = nil
+	f.warp(f.place("sun_pearl").point)
+	outside := f.anchor().add(point{45, 0})
+	edge, _ := f.mesh.project(outside)
+	if outside == edge || !f.wild.Wilderness.inside(edge) {
+		t.Fatal("invalid boundary", outside, edge)
+	}
+	pulse(f, fieldCommand{Go: true, point: outside, Action: "mount:ride:alden"})
+	waitFor(t, f, func() bool { return len(f.path) == 0 })
+	if f.anchor() != edge || f.rider == "" {
+		t.Fatal("incorrect edge stop", f.anchor(), edge)
+	}
+	pulse(f, fieldCommand{DX: 1})
+	if f.anchor() != edge || f.rider == "" {
+		t.Fatal("crossed edge", f.anchor())
+	}
+	pulse(f, fieldCommand{DX: -1})
+	if f.anchor() == edge || f.rider == "" {
+		t.Fatal("stuck at boundary")
+	}
+}
+
+func TestMountPatrolIntercept(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	f.warp(f.place("camp").point)
+	start := f.anchor()
+	bat := f.foe("mill_bat")
+	v := pulse(f, fieldCommand{Action: "mount:ride:alden", Go: true, point: bat.point})
+	if !v.Mount.Riding || len(f.path) == 0 {
+		t.Fatal("did not start riding", v.Message)
+	}
+	waitFor(t, f, func() bool { return bat.Chasing })
+	if f.anchor().dist(start) < 1 || f.rider != "" || len(f.path) > 0 || f.moveSpeed(f.Leader) != 4.6 {
+		t.Fatal("bad intercept", f.anchor(), f.rider, f.path)
+	}
+}
+
+func TestMountCatalog(t *testing.T) {
+	for id, offer := range fresh(t).economy.Mounts {
+		t.Run(id, func(t *testing.T) {
+			game := testGame(t)
+			game.chooseFounder = true
+			f, err := game.newField(fieldShared, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			pulse(f, fieldCommand{Action: "create:" + id + ":" + f.hero(id).Trait})
+			d := f.story(id)
+			for i := range d.Steps {
+				playChapter(t, f, d, i)
+			}
+			f.awardXP(f.rules.Levels[offer.Level-1] - f.Progress.XP)
+			f.Gold = offer.Cost
+			f.warp(f.place(offer.Vendor).point)
+			if v := pulse(f, fieldCommand{Action: "mount:buy:" + id}); v.Mount == nil || !v.Mount.Owned || v.Gold != 0 {
+				t.Fatal("purchase", v.Mount, v.Message)
+			}
+			if v := pulse(f, fieldCommand{Action: "mount:ride:" + id}); !v.Mount.Riding || v.Mount.Model != offer.Model || v.Mount.Hero != id {
+				t.Fatal("incorrect mount", v.Mount)
 			}
 		})
 	}

@@ -444,7 +444,10 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.dirty = true
 		c.Action = ""
 	}
-	if f.journalAction(c.Action) {
+	if bagPreference(c.Action) {
+		f.commerce(c.Action)
+		c.Action = ""
+	} else if f.journalAction(c.Action) {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}
 	f.events = []fieldEvent{}
