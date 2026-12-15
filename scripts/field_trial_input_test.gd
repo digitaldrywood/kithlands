@@ -1,0 +1,72 @@
+extends SceneTree
+
+var trial := preload("res://field_trial.gd").new()
+var commands: Array[String] = []
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failures += 1
+
+
+func key(code: Key) -> void:
+	for down in [true, false]:
+		var input := InputEventKey.new()
+		input.keycode = code
+		input.pressed = down
+		root.push_input(input)
+
+
+func snapshot(serial: int, needle: int = 0) -> void:
+	trial.refresh({
+		"story": {"id": "oren", "name": "Test"},
+		"trial": {
+			"serial": "trial:origin_oren_0:%d:" % serial, "kind": "signal",
+			"needle": needle, "manual": true, "goal": "421", "board": "", "count": 0,
+			"tint": "b5e38a", "title": "A woven cradle", "task": "Catch",
+			"note": "", "guided": false, "award": 3,
+		}
+	})
+
+
+func _run() -> void:
+	root.add_child(trial)
+	trial.ordered.connect(func(id: String): commands.append(id))
+	snapshot(1)
+	key(KEY_3)
+	await create_timer(.13).timeout
+	key(KEY_3)
+	await create_timer(.13).timeout
+	key(KEY_1)
+	snapshot(1, 1)
+	check(commands == ["trial:origin_oren_0:1:3"], "No early resend on clock update")
+	snapshot(2, 2)
+	snapshot(3, 3)
+	check(commands == ["trial:origin_oren_0:1:3", "trial:origin_oren_0:2:3", "trial:origin_oren_0:3:1"], "Keep manual inputs in order")
+	snapshot(4)
+	key(KEY_G)
+	key(KEY_G)
+	key(KEY_G)
+	snapshot(5)
+	snapshot(6)
+	check(commands.size() == 6 and commands.back().ends_with(":6:guide"), "Keep guided inputs")
+	key(KEY_G)
+	key(KEY_ESCAPE)
+	snapshot(7)
+	check(commands.size() == 7 and commands.back().ends_with(":7:close"), "Close supersedes pending inputs")
+	key(KEY_G)
+	trial.refresh({})
+	snapshot(8)
+	check(commands.size() == 7, "Drop pending inputs after completion")
+	key(KEY_3)
+	key(KEY_3)
+	snapshot(11)
+	check(commands.size() == 8, "Drop pending inputs after an unrelated board revision")
+	print("Trial input failures: ", failures)
+	quit(failures)

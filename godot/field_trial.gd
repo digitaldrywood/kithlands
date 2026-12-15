@@ -40,7 +40,8 @@ var reward := Label.new()
 var buttons: Array[Button] = []
 var data: Dictionary = {}
 var accent := BRASS
-var sent := 0
+var ack_deadline := 0
+var buffered: Array[String] = []
 var source := -1
 var last_tap := -200
 
@@ -133,10 +134,29 @@ func _fit() -> void:
 
 
 func _choose(key: String) -> void:
-	if not visible or sent > Time.get_ticks_msec():
+	if not visible or data.is_empty():
 		return
-	sent = Time.get_ticks_msec() + 1400
+	var now := Time.get_ticks_msec()
+	if ack_deadline > now:
+		if key == "close":
+			buffered.assign([key])
+		elif buffered.size() < 8 and not buffered.has("close"):
+			buffered.append(key)
+		return
+	buffered.clear()
+	_send(key)
+
+
+func _send(key: String) -> void:
+	ack_deadline = Time.get_ticks_msec() + 1400
 	ordered.emit(data.serial + key)
+
+
+func _acknowledged(serial: String) -> bool:
+	if ack_deadline <= Time.get_ticks_msec() or data.is_empty():
+		return false
+	var parts := str(data.serial).trim_suffix(":").rsplit(":", true, 1)
+	return parts.size() == 2 and serial == "%s:%d:" % [parts[0], int(parts[1]) + 1]
 
 
 func _board_input(event: InputEvent) -> void:
@@ -213,6 +233,9 @@ func _input(event: InputEvent) -> void:
 
 
 func refresh(frame: Dictionary) -> void:
+	if frame.has("world") or not frame.has("trial"):
+		buffered.clear()
+		ack_deadline = 0
 	if not frame.has("trial"):
 		data = {}
 		hide()
@@ -221,9 +244,13 @@ func refresh(frame: Dictionary) -> void:
 	if data == next:
 		return
 	if data.get("serial", "") != next.serial:
-		sent = 0
+		if not _acknowledged(next.serial):
+			buffered.clear()
+		ack_deadline = 0
 		source = -1
 	data = next
+	if not buffered.is_empty() and ack_deadline == 0:
+		_send(buffered.pop_front())
 	show()
 	accent = Color(data.tint)
 	land.texture = LAND.get(frame.story.id)
