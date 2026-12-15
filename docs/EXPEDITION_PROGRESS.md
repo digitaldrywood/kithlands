@@ -2,11 +2,11 @@
 
 ## December 15 · First stable
 
-[Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. The horse is the only available mount. Nearby roofs can obscure the rider during some camera orbits.
+[Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. [Brin’s Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) has higher stirrups, a wider saddle and a shorter stride. Both mounts use single and paired hoof sounds. Roof cutaways now follow the rider through a jump. Nearby speaker labels can still cross the rider’s face.
 
-Use `node client/e2e/expedition-mount.mjs "$FIELD_PORT"` after a web build. The test creates a disposable save, cancels without spending, buys once, rides, jumps, dismounts and restarts the server. The native proof uses FIELD_FOUNDER=1, FIELD_MOUNT=1, FIELD_PROOF and a copy of the TestMountFixture save in FIELD_SCENARIO. Go tests cover insufficient funds, repeat purchases, speed, blocked areas and automatic dismounts.
+Use `node client/e2e/expedition-mount.mjs "$FIELD_PORT"` after a web build. The test creates a disposable save, cancels without spending, buys once, rides, jumps, dismounts and restarts the server. Set KITHLANDS_RIDER=brin for the ram. The native proof uses FIELD_FOUNDER=1, FIELD_MOUNT=1, FIELD_PROOF and a copy of the TestMountFixture save in FIELD_SCENARIO. Go tests cover insufficient funds, repeat purchases, speed, blocked areas and automatic dismounts.
 
-Rebuild the horse with `python3 scripts/rebuild_field_art.py --only mounts`. The Blender source lives in art/mounts.py. Godot’s field_mount.gd animates the saddle, legs and hooves. The rider uses the saddle transform and solves each leg toward a stirrup. The mesh adds about 218 KiB gzipped.
+Rebuild both mounts with `python3 scripts/rebuild_field_art.py --only mounts`. The Blender source lives in art/mounts.py. Godot’s field_mount.gd animates the saddle, legs and hooves. The rider uses the saddle transform and solves each leg toward a stirrup. The bay adds about 218 KiB gzipped and the ram adds 250 KiB.
 
 ## December 15 · First session and recovery
 

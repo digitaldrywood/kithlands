@@ -338,6 +338,7 @@ appropriate equipment.
 ## 7. WORLD DEVELOPMENT
 
 - [x] [Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) for Alden. Verified Trade, F4, preview, confirmation, mounted travel, jumping, dismount and cold resume. See the production ledger for pricing and restrictions.
+- [x] [Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) for Brin. Verified separate ownership, shorter steps, the mounted camera and rider fit.
 - [ ] Add a distinct purchasable mount for each race after the first-session pass. Price mounts against actual quest and crafting income so players have a reason to save. Show previews and prices before purchase, persist ownership across saves, and test faster long-distance travel, dismounting, combat, indoor areas and insufficient funds. Keep pace and purchase checks on the server.
 
 Apply the approved benchmark rendering quality to every existing
