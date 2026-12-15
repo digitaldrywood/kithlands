@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"slices"
 	"strings"
 )
@@ -12,6 +13,7 @@ type surveyPrefs struct {
 	MutedTrades []string `json:"muted_trades,omitempty"`
 }
 type surveyFilter struct {
+	Hint    string `json:"hint,omitempty"`
 	Name    string `json:"name"`
 	Icon    string `json:"icon"`
 	Learned bool   `json:"learned"`
@@ -83,15 +85,57 @@ func (f *fieldSession) surveyFilters(frame *fieldFrame) {
 			}
 		}
 	}
+	home := f.story(f.errandID())
 	for _, name := range f.economy.Professions {
 		if f.economy.Specialties[name].Rare != "" {
-			frame.SurveyFilters = append(frame.SurveyFilters, surveyFilter{Name: name, Icon: f.economy.Icons[name], Learned: f.knowsTrade(name)})
+			filter := surveyFilter{Name: name, Icon: f.economy.Icons[name], Learned: f.knowsTrade(name)}
+			if home.ID != "" && filter.Learned && f.Survey && !slices.Contains(f.MutedTrades, name) {
+				filter.Hint = f.homelandSurvey(home, name)
+			}
+			frame.SurveyFilters = append(frame.SurveyFilters, filter)
 		}
 	}
 }
 
+func (f *fieldSession) homelandSurvey(home storyDef, trade string) string {
+	hollow := home.Detour.Hollow
+	hint := "No local sites · Try the Vale"
+	best := math.Inf(1)
+	for _, lane := range []struct{ id, name string }{
+		{hollowNode(home.ID), hollow.Name},
+		{branchNode(home.ID), hollow.Branch.Name},
+	} {
+		node := f.economy.Nodes[lane.id]
+		if node.Profession != trade && !(trade == f.economy.Woodlot.Trade && f.woodSource(node.Item)) {
+			continue
+		}
+		if f.Refill[lane.id] > f.Elapsed {
+			if math.IsInf(best, 1) {
+				hint = "Regrowing · " + lane.name
+			}
+			continue
+		}
+		at := f.place(lane.id).point
+		distance := f.anchor().dist(at)
+		if distance >= best {
+			continue
+		}
+		best = distance
+		direction := math.Atan2(at.X-f.anchor().X, f.anchor().Z-at.Z)
+		bearing := [...]string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[(int(math.Round(direction*4/math.Pi))+8)%8]
+		if distance < 9 {
+			bearing = "Nearby"
+		}
+		hint = bearing + " · " + lane.name
+	}
+	return hint
+}
+
 func (f *fieldSession) surveySite(frame *fieldFrame, site fieldSite) {
-	if f.Home != nil || f.Contract != nil || f.Rescue.Active {
+	if f.Contract != nil || f.Rescue.Active {
+		return
+	}
+	if home := f.errandID(); home != "" && site.ID != hollowNode(home) && site.ID != branchNode(home) {
 		return
 	}
 	node := f.economy.Nodes[site.ID]

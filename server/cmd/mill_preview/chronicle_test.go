@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -144,5 +145,47 @@ func TestCouncilFixture(t *testing.T) {
 	}
 	if err := os.Link(candidate, path); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestChronicleMoonfenFlax(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{Action: "create:oren:bloom"})
+	pulse(f, fieldCommand{Action: "trade:learn:Alchemy"})
+	d := f.story("oren")
+	for i := 0; i < fieldwork; i++ {
+		playChapter(t, f, d, i)
+	}
+	before := f.count("flax")
+	playChapter(t, f, d, fieldwork)
+	frame := f.frame(false)
+	if f.count("flax") != before+1 || !strings.Contains(frame.Message, "+1 Flax") {
+		t.Fatal(frame.Message, f.count("flax"), before, d.Chronicle.Resource)
+	}
+	held := 0
+	for _, item := range frame.Inventory {
+		if item.ID == "flax" {
+			held += item.Quantity
+		}
+	}
+	if held != before+1 {
+		t.Fatal("missing in bags", held)
+	}
+	path := filepath.Join(t.TempDir(), "moonfen.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored.chronicleStep(d, fieldwork)
+	if restored.count("flax") != held {
+		t.Fatal("harvest duplicated or missing")
 	}
 }

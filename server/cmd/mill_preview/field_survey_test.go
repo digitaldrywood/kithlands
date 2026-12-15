@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -95,4 +96,57 @@ func TestTrackingFollowsControlledHero(t *testing.T) {
 	if v.SurveyIcons["mint"] != "herb" || v.CanTrackEnemies || len(v.AnimalTracks) > 0 {
 		t.Fatal("stale filters after returning to the herbalist")
 	}
+}
+
+func TestSurveyMoonfen(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{Action: "create:oren:bloom"})
+	pulse(f, fieldCommand{Action: "trade:learn:Alchemy"})
+	branch := branchNode("oren")
+	survey := pulse(f, fieldCommand{Action: "survey:all:on"})
+	if !f.hasProfession("Herbalism") || survey.SurveyIcons[branch] != "herb" {
+		t.Fatal(survey.Message, survey.surveyView)
+	}
+	for _, site := range survey.Trackable {
+		if site != branch && site != hollowNode("oren") {
+			t.Fatal("foreign survey", site)
+		}
+	}
+	hint := func() string {
+		for _, filter := range f.frame(false).SurveyFilters {
+			if filter.Name == "Herbalism" {
+				return filter.Hint
+			}
+		}
+		return ""
+	}
+	if !strings.Contains(hint(), "Fallen Bough") {
+		t.Fatal(hint())
+	}
+	pulse(f, fieldCommand{Action: "survey:Herbalism:off"})
+	if hint() != "" || slices.Contains(f.frame(false).Trackable, branch) {
+		t.Fatal("muted lane still visible")
+	}
+	pulse(f, fieldCommand{Action: "survey:Herbalism:on"})
+	hp := f.Progress.HP[0]
+	use(t, f, branch)
+	if !f.near(f.place(branch)) || f.Progress.HP[0] != hp {
+		t.Fatal("unsafe approach", f.anchor(), f.Progress.HP)
+	}
+	if f.count("blossom") == 0 || !strings.Contains(hint(), "Regrowing") || slices.Contains(f.frame(false).Trackable, branch) {
+		t.Fatal(f.anchor(), f.Progress.Message, hint())
+	}
+
+	frame := pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	for _, filter := range frame.SurveyFilters {
+		if filter.Name == "Mining" && strings.Contains(filter.Hint, "No local sites") {
+			return
+		}
+	}
+	t.Fatal(frame.SurveyFilters)
 }

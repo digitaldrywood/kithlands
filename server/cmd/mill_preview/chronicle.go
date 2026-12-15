@@ -265,6 +265,7 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 				f.practice(c.Profession, 2)
 				f.give(c.Resource, 1)
 				f.discover(c.Profession, c.Resource)
+				f.Progress.Message = fmt.Sprintf("+1 %s · %d in bags • %s", f.material(c.Resource).Name, f.count(c.Resource), f.Progress.Message)
 			} else {
 				f.practice(c.Trade, 3)
 			}

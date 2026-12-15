@@ -244,6 +244,13 @@ func _filters() -> void:
 	_row(64, "leaf", "Gathering overlay", "Show nearby search areas", gathering)
 	for i in trades.size():
 		var trade: Dictionary = trades[i]
-		var detail := "Show on both maps" if gathering else "Saved while overlay is off"
+		var detail := "Saved while overlay is off"
+		if gathering:
+			detail = "Hidden on both maps" if trade.name in muted else trade.get("hint", "Show on both maps")
 		_row(128 + 64 * i, trade.icon, trade.name, detail, trade.name not in muted)
-	_label(0, 461, "Saved with this company", 14, MUTED, 392)
+	var hint := "Saved with this company"
+	if gathering:
+		hint = "Approach the area, then search by sight."
+		if trades.all(func(t): return t.name in muted):
+			hint = "Turn on a trade to show search areas."
+	_label(0, 461, hint, 14, MUTED, 392)
