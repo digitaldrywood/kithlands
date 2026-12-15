@@ -460,18 +460,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _field_open() or not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		lens = clampf(
-			(
-				lens
-				+ (
-					(-1 if shelf.settings.values.wheel else 1)
-					* (event.factor if event.factor > 0. else 1.)
-					* (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075)
-				)
-			),
-			0.315,
-			1.38
-		)
+		var direction := -1. if event.button_index == shelf.settings.zoom_in_button() else 1.
+		var steps: float = event.factor if event.factor > 0. else 1.
+		lens = clampf(lens + direction * steps * .075, .315, 1.38)
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
@@ -705,6 +696,7 @@ func receive(data: Dictionary) -> void:
 			hud.hide()
 			sky.hide()
 			curtain.refresh(data)
+		founding.zoom_in_button = shelf.settings.zoom_in_button()
 		founding.reduced_motion = shelf.settings.values.motion > 0
 		founding.refresh(data)
 		link.reveal()

@@ -63,6 +63,7 @@ var actor: Node3D
 var turn := .19
 var dragging := false
 var closeup := false
+var zoom_in_button := MOUSE_BUTTON_WHEEL_DOWN
 var left := Panel.new()
 var right := Panel.new()
 var plates := {}
@@ -295,7 +296,7 @@ func _rotate(event: InputEvent) -> void:
 		elif (
 			event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
 		):
-			closeup = event.button_index == MOUSE_BUTTON_WHEEL_UP
+			closeup = event.button_index == zoom_in_button
 			_frame()
 	if event is InputEventMouseMotion and dragging:
 		turn += event.relative.x * .013

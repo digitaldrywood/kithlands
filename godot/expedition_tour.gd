@@ -239,8 +239,18 @@ func _controls() -> bool:
 		if button == MOUSE_BUTTON_RIGHT and alignment > .90:
 			return false
 		await _pointer(button, false, at + delta)
-		await _pointer(MOUSE_BUTTON_WHEEL_UP, true, at)
-		await _pointer(MOUSE_BUTTON_WHEEL_UP, false, at)
+		var reverse: bool = button == MOUSE_BUTTON_RIGHT
+		game.shelf.settings.values.wheel = int(reverse)
+		var closer := MOUSE_BUTTON_WHEEL_UP if reverse else MOUSE_BUTTON_WHEEL_DOWN
+		var farther := MOUSE_BUTTON_WHEEL_DOWN if reverse else MOUSE_BUTTON_WHEEL_UP
+		await _pointer(farther, true, at)
+		await _pointer(farther, false, at)
+		if game.lens <= 1.:
+			return false
+		for i in 2:
+			await _pointer(closer, true, at)
+			await _pointer(closer, false, at)
+		game.shelf.settings.values.wheel = 0
 		await pause(.22)
 		await shot("look-" + str(button))
 		if game.looking or game.orbit == 0. or game.tilt == 0. or game.lens >= 1. or game.state.path:

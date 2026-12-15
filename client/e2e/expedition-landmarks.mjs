@@ -199,7 +199,7 @@ for (const [id, role] of battle
     }
     await page.keyboard.press("z");
     await page.mouse.move(684, 290);
-    await page.mouse.wheel(0, 101);
+    await page.mouse.wheel(0, -101);
     // Approach the return marker and first quest from the same side as the native study.
     for (const i of [-1, 0]) {
       const site = first.world.sites.find(

@@ -140,7 +140,9 @@ try {
       await page.mouse.down({ button: "left" });
       await page.mouse.move(802, 370, { steps: 12 });
       await page.mouse.up({ button: "left" });
-      await page.mouse.wheel(0, -160);
+      for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -160);
+      await shot("farther", 550);
+      for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 160);
       await shot("around", 550);
       await page.keyboard.press("Home");
       await shot("home", 550);

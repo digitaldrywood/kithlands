@@ -325,7 +325,14 @@ func _gain(key: String, n: int) -> void:
 	tween.tween_method(func(v: float): AudioServer.set_bus_volume_linear(bus, v), start, level, .09)
 
 
+func zoom_in_button() -> MouseButton:
+	return MOUSE_BUTTON_WHEEL_UP if values.wheel else MOUSE_BUTTON_WHEEL_DOWN
+
+
 func _apply() -> void:
+	game.bag.equipment.zoom_in_button = zoom_in_button()
+	if game.founding:
+		game.founding.zoom_in_button = zoom_in_button()
 	var letters := ""
 	for i in 9:
 		letters += bindings.KEYS[int(values["action_%d" % i])]

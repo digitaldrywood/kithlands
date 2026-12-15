@@ -75,6 +75,7 @@ var history := {}
 var height := 3.19
 var portrait_span := .78
 var zoom := 1.0
+var zoom_in_button := MOUSE_BUTTON_WHEEL_DOWN
 var studio_ambient := 0.0
 var preview := TextureRect.new()
 var arrival := Button.new()
@@ -350,10 +351,8 @@ func _rotate(event: InputEvent) -> void:
 	if event is InputEventMagnifyGesture:
 		_zoom(zoom * event.factor)
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_zoom(zoom + .22)
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom(zoom - .22)
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_zoom(zoom + (.22 if event.button_index == zoom_in_button else -.22))
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		drag = event.pressed
 	if event is InputEventMouseMotion and drag:

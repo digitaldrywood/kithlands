@@ -198,7 +198,7 @@ for (const [hero, skill] of analog
     await page.keyboard.press("h");
     await page.keyboard.press("z");
     await page.mouse.move(684, 290);
-    await page.mouse.wheel(0, 101);
+    await page.mouse.wheel(0, -101);
     await page.waitForTimeout(1500);
     const shot = (name) => page.screenshot({ path: join(dir, name + ".png") });
     const [x, z] = await position();
