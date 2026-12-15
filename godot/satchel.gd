@@ -290,7 +290,7 @@ func _place_actions() -> void:
 
 
 func _open_shortcut() -> void:
-	if page == "shop":
+	if page in ["shop", "party"]:
 		stable_requested.emit()
 	elif page == "bag":
 		show_page("equipment")
@@ -379,8 +379,13 @@ func _navigation(expanded: bool) -> void:
 			control.visible = not expanded
 	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
 	var stable_here: bool = page == "shop" and state.get("mount", {}).get("at_vendor", false)
-	shortcut.visible = compact_bag or not expanded and (page in ["bag", "craft"] or stable_here)
-	shortcut.text = "Stable" if stable_here else "Bags & vault" if page == "bag" else "Learn to gather"
+	var mount_preview: bool = page == "party" and not state.get("mount", {}).is_empty()
+	shortcut.visible = compact_bag or not expanded and (page in ["bag", "craft"] or stable_here or mount_preview)
+	shortcut.disabled = mount_preview and state.get("combat", false)
+	if mount_preview:
+		shortcut.text = "Leader’s mount"
+	else:
+		shortcut.text = "Stable" if stable_here else "Bags & vault" if page == "bag" else "Learn to gather"
 	_place_navigation()
 
 
@@ -582,6 +587,8 @@ func _filter(index: int, preferred := "") -> void:
 
 func refresh(data: Dictionary) -> void:
 	state = data
+	if visible and page == "party":
+		shortcut.disabled = data.get("combat", false)
 	if data.get("storage"):
 		var saved := SORT_KEYS.find(data.storage.get("bag_order", ""))
 		sort_order = saved if saved >= 0 else SORT_KEYS.find("auto")

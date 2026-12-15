@@ -121,6 +121,15 @@ try {
   const pack = packs[model];
   assert(pack, model);
   const archive = "**/packs/" + pack.hash + ".zip";
+  const party = process.argv.includes("--party");
+  if (party) {
+    await page.keyboard.press("m");
+    await shot("stable-map");
+    await page.keyboard.press("m");
+    await page.keyboard.press("c");
+    await shot("party");
+  }
+  const preview = () => (party ? press(925, 127) : toggle());
   if (process.argv.includes("--retry")) {
     await page.route(
       archive,
@@ -132,14 +141,14 @@ try {
       { times: 1 },
     );
     const corrupt = page.waitForResponse(archive);
-    await toggle();
+    await preview();
     await corrupt;
     await shot("retry", 650);
     assert.deepEqual(actions, []);
   }
   const ready = page.waitForResponse(archive);
   if (process.argv.includes("--retry")) await choose();
-  else await toggle();
+  else await preview();
   assert((await ready).ok());
   await shot("preview", 680);
   await press(635, 487);

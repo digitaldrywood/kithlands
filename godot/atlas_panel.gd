@@ -121,6 +121,8 @@ static func _button(a, box: Rect2, site: Dictionary):
 	var inset := 23 if a.portrait else 17
 	var ip := Vector2(box.position.x + inset, box.get_center().y)
 	var text: String = site.name
+	if site.id == a.frame.get("mount", {}).get("vendor", ""):
+		text = "Trade & stable"
 	var icon: String = a._badge(site.get("prop", site.kind))
 	if active:
 		var metres: float = a.compass.bearing.length()

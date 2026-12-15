@@ -2,6 +2,8 @@
 
 ## December 15 · Try a mount before buying
 
+[Find the stable from Party or the Vale map](proofs/expedition-stable-IeDwSbby/find.webp). The top pair shows Mac. The bottom pair shows Chrome with touch emulation. Close returns to Party when opened there. The map sends the existing merchant interaction to the server. The native keyboard tour checked that closing the preview returned to Party before entering Trade.
+
 [Compare all nine mounts on Mac](proofs/expedition-stable-IeDwSbby/stables.webp). Drag the model to rotate it. Choose Run and Jump to see how the creature moves. Stand ends the run. The stable uses the field rig, the current leader’s jump profile and the player’s reduced motion setting. The platform remains visible at the top of the jump. A preview never starts a ride or spends gold.
 
 [Compare Chrome and Mac](proofs/expedition-stable-IeDwSbby/preview.webp). Chrome rejected a damaged drake archive and accepted a retry. The lower pair shows purchase confirmation and the Mac keyboard jump. The native FIELD_MOUNT tour now checks gold and rider state before and after previewing. The Chrome expedition-mount.mjs run also records every mount order through purchase, riding, dismount and restart. [Listen to the five mythical mounts](EXPEDITION_AUDIO_AUDIT.md#mounted-travel).

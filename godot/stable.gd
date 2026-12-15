@@ -27,6 +27,7 @@ var studio_size := 0.
 var load_failed := false
 var game
 var offer := {}
+var from_party := false
 var reviewing := false
 var pending := false
 
@@ -207,6 +208,7 @@ func toggle() -> void:
 		if offer.riding or not offer.get("ride_blocked", ""):
 			game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)
 		return
+	from_party = game.bag.visible and game.bag.page == "party"
 	game.bag.handle_escape()
 	game.auto_run = false
 	trigger.hide()
@@ -276,6 +278,9 @@ func _back() -> void:
 		_describe()
 	else:
 		_close()
+		if from_party:
+			game.bag.show_page("party")
+			game.bag.shortcut.grab_focus()
 
 
 func _close() -> void:

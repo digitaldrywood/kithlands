@@ -219,6 +219,24 @@ func _hold(code: Key, down: bool) -> void:
 
 
 func _mount_check() -> bool:
+	await key(KEY_M)
+	await pause(.3)
+	await shot("stable-map")
+	await key(KEY_M)
+	await key(KEY_C)
+	await pause(.3)
+	await shot("mount-party")
+	if not game.bag.shortcut.is_visible_in_tree():
+		return false
+	game.bag.shortcut.grab_focus()
+	await key(KEY_ENTER)
+	await pause(.35)
+	if not game.stable.curtain.visible:
+		return false
+	await key(KEY_ESCAPE)
+	if not game.bag.visible or game.bag.page != "party":
+		return false
+	await key(KEY_ESCAPE)
 	var actor = game.actors[game.state.party[int(game.state.leader)].id]
 	await key(KEY_F)
 	if not await _await_snapshot(func(): return game.bag.visible, "trade"):
