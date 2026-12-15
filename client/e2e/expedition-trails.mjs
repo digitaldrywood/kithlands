@@ -46,16 +46,20 @@ try {
   const bound = Number((await lines[Symbol.asyncIterator]().next()).value);
   assert(bound > 0);
   const base = "http://127.0.0.1:" + bound;
-  const command = async (action) =>
-    (
-      await fetch(base + "/step?slot=1", {
-        method: "POST",
-        body: JSON.stringify({ action, init: true }),
-      })
-    ).json();
-  const first = await command("create:" + hero + ":" + skill);
+  const step = async (command) => {
+    const response = await fetch(base + "/step?slot=1", {
+      method: "POST",
+      body: JSON.stringify(command),
+    });
+    assert(response.ok);
+    return response.json();
+  };
+  const first = await step({
+    action: "create:" + hero + ":" + skill,
+    init: true,
+  });
   assert.equal(first.story.id, hero);
-  await command("guide:seen");
+  await step({ action: "guide:seen" });
   context = await chromium.launchPersistentContext(join(dir, "profile"), {
     headless: true,
     hasTouch: touch,
@@ -122,6 +126,66 @@ try {
     (f) => f.party?.length === 1 && f.available.includes(box),
   );
   await page.waitForTimeout(900);
+  await chart("unexplored");
+  const moves = [];
+  const captureMove = (request) => {
+    if (!request.url().includes("/step?") || !request.postData()) return;
+    const command = request.postDataJSON();
+    if (command.go || command.action?.startsWith("use:")) moves.push(command);
+  };
+  page.on("request", captureMove);
+  await press(label);
+  await shot("fog-click");
+  await frame(() => true);
+  page.off("request", captureMove);
+  assert.deepEqual(moves, [], "An undiscovered trail accepted a click");
+  if (touch) await press([665, 142]);
+  else await page.keyboard.press("m");
+
+  const fight = async (state) => {
+    let engaged = "";
+    while (state.combat && state.party[0].hp > 0) {
+      if (state.target && engaged !== state.target) {
+        engaged = state.target;
+        await step({ action: "engage:" + engaged });
+      }
+      const slot = state.skills.findIndex(
+        (s) => s.basic && s.learned && !s.locked && !s.remaining,
+      );
+      if (slot >= 0) await page.keyboard.press(String(slot + 1));
+      await page.waitForTimeout(340);
+      state = await frame(() => true);
+    }
+    assert(state.party[0].hp > 0, "Fell while scouting the trail");
+  };
+  const scout = async ({ x, z }) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await step({ go: true, x, z });
+      const state = await frame(
+        (f) =>
+          f.combat ||
+          (!f.path?.length &&
+            Math.hypot(f.party[0].x - x, f.party[0].z - z) < 0.4),
+      );
+      if (!state.combat) return state;
+      await fight(state);
+    }
+    assert.fail("Could not scout the trail");
+  };
+  const lookout = areas.slice(gate + 1).find((area) => {
+    const distance = Math.hypot(area.x - chest.x, area.z - chest.z);
+    return (
+      area.story === hero &&
+      area.name === areas[gate].name &&
+      distance >= 11 &&
+      distance <= 14
+    );
+  });
+  assert(lookout, "Need a trail stop outside chest discovery distance");
+  await scout(approach);
+  const explored = await scout(lookout);
+  assert(explored.survey_rev > start.survey_rev, "Exploration did not advance");
+  assert(explored.available.includes(box));
   await chart("map");
   const [request] = await Promise.all([
     page.waitForRequest(
@@ -144,7 +208,7 @@ try {
   );
   if (arrived.combat) {
     await shot("combat");
-    await frame((f) => !f.combat);
+    await fight(arrived);
     await chart("resume");
     await press(label);
     arrived = await frame((f) => dist(f) < 0.4 && !f.path?.length);

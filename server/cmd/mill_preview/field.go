@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -405,7 +406,34 @@ const combatStep = 0.05
 const maxFieldStep = 0.4
 
 func (f *fieldSession) anchor() point { return f.Members[f.Leader] }
-func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
+
+type mapCell [2]int16
+
+func (f *fieldSession) chartPosition(frame *fieldFrame, acknowledged int) {
+	if frame.Creating {
+		return
+	}
+	if f.explored == nil {
+		f.explored = make(map[mapCell]bool, len(f.Surveyed))
+		for _, cell := range f.Surveyed {
+			f.explored[cell] = true
+		}
+	}
+	p := f.anchor()
+	cell := mapCell{int16(math.Floor(p.X / 4)), int16(math.Floor(p.Z / 4))}
+	if !f.explored[cell] {
+		f.explored[cell] = true
+		f.Surveyed = append(f.Surveyed, cell)
+	}
+	if len(frame.World) != 0 || acknowledged < 0 || acknowledged > len(f.Surveyed) {
+		acknowledged = 0
+	}
+	frame.SurveyRev = len(f.Surveyed)
+	frame.Surveyed = f.Surveyed[acknowledged:]
+}
+
+func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
+	defer f.chartPosition(&result, c.SurveyRev)
 	dt := min(maxFieldStep, max(0.0, now.Sub(f.last).Seconds()))
 	if f.last.IsZero() {
 		dt = 0

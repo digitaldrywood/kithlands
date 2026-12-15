@@ -6,6 +6,7 @@ import (
 )
 
 type fieldCommand struct {
+	SurveyRev   int         `json:"survey_rev,omitempty"`
 	ResumeDrill bool        `json:"resume_drill,omitempty"`
 	Fitting     string      `json:"fitting,omitempty"`
 	Order       *fieldOrder `json:"order"`
@@ -225,6 +226,8 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	SurveyRev      int            `json:"survey_rev,omitempty"`
+	Surveyed       []mapCell      `json:"surveyed,omitempty"`
 	Mount          *mountCard     `json:"mount,omitempty"`
 	ReturningGrace float64        `json:"returning_grace,omitempty"`
 	Afterlife      *fieldRecovery `json:"recovery,omitempty"`
@@ -301,6 +304,7 @@ type foeState struct {
 }
 
 type expedition struct {
+	Surveyed       []mapCell              `json:"surveyed,omitempty"`
 	ReturningGrace float64                `json:"returning_grace,omitempty"`
 	Afterlife      *fieldRecovery         `json:"graveyard,omitempty"`
 	Drops          []lootPile             `json:"loot,omitempty"`
@@ -348,6 +352,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	explored          map[mapCell]bool
 	vale              []fieldRect
 	rider             string
 	graveyards        bool

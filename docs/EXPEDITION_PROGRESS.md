@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Exploring the atlas
+
+[Native maps before and after](proofs/expedition-fog-vFVJjYVG/native.webp) compare the Amber Court entrance and Silent Door. The server saves a trail of four-metre cells with the adventure. A fresh map reveals roughly 18 metres outdoors or 10 metres underground. A quest bearing and Follow remain available without drawing the hidden path or destination. The round minimap keeps its previous range and tracking rules.
+
+[Chrome save and return](proofs/expedition-fog-vFVJjYVG/return.webp) starts with only the stairs visible. The middle row compares the same map before and after restarting both browser page and server with 20 cells saved. Underground enemies were disabled on this disposable save. [Far Roads](proofs/expedition-fog-vFVJjYVG/districts.webp) uses a fixture with a short prior visit to Hartwood. The other three districts stay hidden when viewing the overview from Candlefen. [Alden touch controls](proofs/expedition-fog-vFVJjYVG/touch.webp) show the trail appearing after the first walk and the subsequent reward. [Oren and Vara](proofs/expedition-fog-vFVJjYVG/trails.webp) show the ten-metre scouting rule. A trail on the distant edge of visible terrain does not grant a shortcut. All nine founders reached their caches in Chrome on the final build, including Alden and Brin in touch emulation. The trail test issues server movement and engagement commands to scout the route, then uses mouse or touch for the map and chest.
+
+[The same journey with the map held open](proofs/expedition-fog-vFVJjYVG/continuous.webp) shows new terrain as the party walks. On an M1 Max, a headless Godot check with 1,920 surveyed cells averaged 32 ms to paint a 324 × 288 fog image and 0.052 ms to apply a new cell over eight updates. The first paint still runs when the map bounds change. These CPU measurements exclude GPU time.
+
 ## December 15 · Finding the way back
 
 [Native maps before and after](proofs/expedition-return-l4VFoOmf/routes.webp) show the next useful tree in Amber Court and the way back to the mine after defeating the Queen. The map dims the Heartwood Den while the party is outside it. Each tree shows whether its lamp is lit.

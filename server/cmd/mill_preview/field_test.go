@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -282,5 +283,70 @@ func TestFieldEngageInterruptedByPatrol(t *testing.T) {
 	pulse(f, fieldCommand{Action: "engage:" + e.ID})
 	if !other.Chasing || f.engaging != "" || len(f.path) != 0 {
 		t.Fatal("different patrol should interrupt approach")
+	}
+}
+
+func TestExplorationTrail(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := pulse(f, fieldCommand{Init: true}); !v.Creating || v.SurveyRev != 0 || len(f.Surveyed) != 0 {
+		t.Fatal("creator revealed camp")
+	}
+	v := pulse(f, fieldCommand{Action: "create:alden:cleave"})
+	if v.Creating || v.SurveyRev != 1 || len(v.Surveyed) != 1 || v.Surveyed[0][0] >= 0 {
+		t.Fatal("expected only founder's starting cell")
+	}
+	path := filepath.Join(t.TempDir(), "company.json")
+	if err = f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := g.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(restored.Surveyed, v.Surveyed) {
+		t.Fatal("missing trail on reload")
+	}
+	restored.warp(point{-.1, -4.1})
+	var frame fieldFrame
+	restored.chartPosition(&frame, 1)
+	if frame.SurveyRev != 2 || !slices.Equal(frame.Surveyed, []mapCell{{-1, -2}}) {
+		t.Fatalf("unexpected delta %v", frame.Surveyed)
+	}
+	restored.warp(point{350, 22})
+	restored.chartPosition(&frame, 1)
+	if frame.SurveyRev != 3 || !slices.Equal(frame.Surveyed, []mapCell{{-1, -2}, {87, 5}}) {
+		t.Fatalf("missed response or exposed skipped terrain %v", frame.Surveyed)
+	}
+	restored.warp(point{-3, -7})
+	restored.chartPosition(&frame, 3)
+	if frame.SurveyRev != 3 || len(frame.Surveyed) != 0 {
+		t.Fatal("resent cells on revisit")
+	}
+	for _, ack := range []int{-1, 0, 4} {
+		restored.chartPosition(&frame, ack)
+		if !slices.Equal(frame.Surveyed, restored.Surveyed) {
+			t.Fatal("invalid cursor failed to resync")
+		}
+	}
+	first := pulse(f, fieldCommand{Init: true, SurveyRev: 1})
+	if first.SurveyRev != 1 || !slices.Equal(first.Surveyed, v.Surveyed) {
+		t.Fatal("init missing full survey or leaked another session")
+	}
+	old := fresh(t)
+	old.Surveyed = nil
+	if err = old.save(path); err != nil {
+		t.Fatal(err)
+	}
+	migrated, err := old.game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pulse(migrated, fieldCommand{Init: true}).Surveyed) != 1 {
+		t.Fatal("old save did not start at current position")
 	}
 }

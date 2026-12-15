@@ -107,6 +107,40 @@ func _check_vault() -> void:
 	a.free()
 
 
+func _check_fog() -> void:
+	var a := ATLAS.new()
+	var gate := {"id":"gateway", "kind":"dungeon", "x":36., "z":2.}
+	a.world = {"areas":[], "sites":[gate]}
+	a.expanded = true
+	var data := {"leader":0, "party":[{"x":-1., "z":2.}], "survey_rev":1, "surveyed":[[-1, 0]]}
+	a.update_state(data)
+	check(a.fog.known(Vector2(-1, 2)), "Reveal the starting cell at negative coordinates")
+	check(a.fog.known(Vector2(14, 2)) and not a.fog.scouted(Vector2(14, 2)), "Distant terrain does not unlock a trail")
+	check(a.fog.scouted(Vector2(5, 2)), "Scouting a trail reveals the shortcut")
+	check(not a.fog.known(Vector2(36, 2)) and PANEL._rows(a, false).is_empty(), "Hide unexplored shortcut")
+	a.tracked = {"action":"use:gateway"}
+	a.compass.inspect(a)
+	check(a.compass.target_id == "gateway" and PANEL._rows(a, false) == [gate], "Allow quest guidance")
+	a.tracked = {}
+	a.compass.inspect(a)
+	a.fog.bounds = Rect2i(-30, -30, 60, 60)
+	a.fog.texture = a.fog._paint()
+	check(a.fog.canvas.get_pixel(48, 31).a == 1., "Unseen ground covered")
+	a.fog.receive({"survey_rev":2, "surveyed":[[9, 0]]})
+	check(a.fog.dirty and a.fog.canvas.get_pixel(48, 31).a == 0., "Exploration clears cached fog")
+	check(a.fog.canvas.get_pixel(39, 31).a == 1., "Unvisited gap stays covered")
+	check(a.fog.known(Vector2(-1, 2)) and PANEL._rows(a, false) == [gate], "Remember both stops")
+	check(not a.fog.known(Vector2(18, 2)), "Teleports leave unexplored space between stops")
+	a.fog.receive({"survey_rev":2, "surveyed":[[87, -8], [70, 0]]})
+	check(not a.fog.known(Vector2(-1, 2)) and not a.fog.texture, "A replacement survey clears another adventure")
+	check(not a.fog.known(Vector2(350, -36)), "Den stays hidden across the arch")
+	check(not a.fog.known(Vector2(288, 0)), "Belfry stays hidden across the seal")
+	a.fog.receive({"survey_rev":4, "surveyed":[[1, 1]]})
+	check(a.fog.revision == 0, "Request a complete survey after a gap")
+	a.options.free()
+	a.free()
+
+
 func _check_court() -> void:
 	var a := ATLAS.new()
 	var tree := {"id":"ash_key", "name":"Ash", "kind":"dial", "x":376., "z":0.}
@@ -150,6 +184,7 @@ func _initialize() -> void:
 	_check_vault()
 	_check_inlays()
 	_check_court()
+	_check_fog()
 	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

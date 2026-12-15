@@ -566,7 +566,7 @@ Improve:
 - [x] [Full item names in scrolling loot lists](proofs/expedition-panel-qIXYEKuk/README.md) at desktop and portrait sizes.
 - [x] [Loot windows](proofs/expedition-finds/README.md)
 - [x] [Dialogue](proofs/expedition-tales-LQL9IEXH/README.md) · Nine council previews, keyboard navigation, touch confirmation and Rook’s return to camp.
-- [x] World map
+- [x] World map · [Fog of war](proofs/expedition-fog-vFVJjYVG/native.webp) follows the party leader. [Reload](proofs/expedition-fog-vFVJjYVG/return.webp), [touch](proofs/expedition-fog-vFVJjYVG/touch.webp) and [regional overview](proofs/expedition-fog-vFVJjYVG/districts.webp) verified.
 - [ ] Tooltips · [Gear comparisons before pickup](proofs/expedition-compare-rdhUX9PM/README.md) verified with mouse, touch emulation and native inspection. [Skill hover after map travel](proofs/expedition-trails-ff7XRNb4/hover.webp) checked in Chrome. Other surfaces still need review.
 - [x] [Settings and action keys](proofs/expedition-settings/README.md) · [Preview, retry and recovery](proofs/expedition-options-XThaI05i/README.md)
 - [x] Loading screens

@@ -1,5 +1,5 @@
 extends Control
-## Two projections of the same server map. Only cosmetic discoveries live here.
+
 signal open_journal
 signal destination(point: Vector2)
 signal interact(id: String)
@@ -48,6 +48,7 @@ const PARCHMENTS := {
 	"oren": ["163d37", "356e68", "ae774b", "758342"],
 	"sol": ["402d44", "487e87", "d2a459", "937456"]
 }
+var fog := preload("res://atlas_fog.gd").new()
 var coaches := preload("res://coach_board.gd").new()
 var world: Dictionary = {}
 var frame: Dictionary = {}
@@ -76,6 +77,7 @@ var shortcuts: Dictionary = {}
 var close := Rect2()
 var hover: Dictionary = {}
 var tracked: Dictionary = {}
+var guide_arrow := Vector2.INF
 var compass := preload("res://wayfinder.gd").new()
 var options := preload("res://compass_options.gd").new()
 
@@ -247,6 +249,7 @@ func _switch_at(box: Rect2) -> void:
 
 func update_state(data: Dictionary) -> void:
 	frame = data
+	fog.receive(data)
 	options.permission(data.get("can_track_enemies", false))
 	options.surveys(data)
 	var old := origin()
@@ -372,6 +375,7 @@ func _gui_input(event: InputEvent) -> void:
 				_close_chart(event)
 			elif (
 				map.has_point(p)
+				and fog.known(unproject(p))
 				and not compass.in_region(p)
 				and not compass.is_resource_point(unproject(p))
 				and not _across_seal(unproject(p))
@@ -704,7 +708,7 @@ func _arrange() -> void:
 	for site in world.sites:
 		if (wide_chart or site.kind == "search") and site.id != compass.target_id:
 			continue
-		if _on_layer(site) and not compass.resource(site):
+		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:
 				visible_sites.push_front(site)
 			else:
@@ -789,6 +793,8 @@ func _titles() -> void:
 		PANEL.districts(self)
 		return
 	var used: Array[Rect2] = []
+	if guide_arrow != Vector2.INF:
+		used.append(Rect2(guide_arrow - Vector2.ONE * 15, Vector2.ONE * 30))
 	for pin in pins:
 		used.append(Rect2(pin.at - Vector2.ONE * 11, Vector2.ONE * 22))
 	used.append(Rect2(project(center) - Vector2.ONE * 10, Vector2.ONE * 20))
@@ -818,7 +824,7 @@ func _titles() -> void:
 		):
 			continue
 		var pos := project(world_point(area))
-		if not map.has_point(pos):
+		if not map.has_point(pos) or not fog.known(world_point(area)):
 			continue
 		var title: String = area.name if area.id != "vault" else "Sunken Vault"
 		var pt := 15 if portrait else clampi(roundi(factor * 3), 13, 16)
@@ -874,6 +880,17 @@ func _draw() -> void:
 	compass.gathering(self)
 	preload("res://atlas_route.gd").draw(self)
 	if expanded:
+		fog.draw(self)
+		guide_arrow = Vector2.INF
+		if compass.target_id and not preview and not fog.known(center + compass.bearing):
+			var dir := compass.bearing.normalized()
+			var arrow := project(center) + dir * clampf(factor * 7., 27., 44.)
+			if map.grow(-14).has_point(arrow):
+				guide_arrow = arrow
+				compass.destinations.append(arrow)
+				draw_set_transform(arrow, dir.angle() + PI * .5)
+				compass.icon(self, "route", Vector2.ZERO, 26)
+				draw_set_transform(Vector2.ZERO)
 		_arrange()
 		draw_rect(map, Color("b29a6e"), false, 1.5)
 		PANEL.draw(self)

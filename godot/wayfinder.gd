@@ -40,6 +40,8 @@ func inspect(a) -> void:
 	hostiles.clear()
 	if a.options.enemies and a.options.allowed and a.frame.get("enemies"):
 		for foe in a.frame.enemies:
+			if a.expanded and not a.fog.known(a.world_point(foe)):
+				continue
 			var location: Vector2 = a.project(a.world_point(foe))
 			if foe.hp > 0 and foe.id in a.frame.get("animal_tracks", []) and _visible(a, location, 9):
 				hostiles.append(location)
@@ -132,6 +134,8 @@ func gathering(a) -> void:
 			continue
 		# Fixed search cells stay put as the observer moves.
 		var cell: Vector2 = (point / 12).floor() * 12 + Vector2(6, 6)
+		if a.expanded and (not a.fog.known(point) or not a.fog.known(cell)):
+			continue
 		var symbol: String = a.frame.get("survey_icons", {}).get(site.id, "leaf")
 		if not visited.has(cell):
 			visited[cell] = []

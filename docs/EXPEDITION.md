@@ -14,11 +14,7 @@ supply reward. Instructors move with the watch.
 
 ## Hidden routes
 
-Press **M** or tap the minimap and choose one of the two teal trail names.
-The gold line takes you to the approach. If a fight stops the walk, select
-the trail again after combat. Continue exploring on foot or select another
-stretch of road. Watch for local clues, then press **F** or tap **Open**
-beside the chest. Gathering still depends on your professions.
+Follow a side path out of the village. As you explore, press **M** or tap the minimap to see which stretches you’ve uncovered. A teal trail name appears once you’ve come within about 10 metres of its landing. Select it to return there. If a fight stops the walk, select the trail again after combat. Watch for local clues, then press **F** or tap **Open** beside the chest. Gathering still depends on your professions.
 
 [See all nine routes from the starting villages](proofs/expedition-trails-ff7XRNb4/README.md).
 Each homeland has a renewable gathering spot and a single-use cache. The cache supplies
@@ -123,8 +119,7 @@ New gold appears briefly on the bag above your total.
    a companion and click ground within 10 metres. Regroup everyone brings
    the companions back into formation. R → Contracts returns to homelands
    with a group.
-4. M opens the travel atlas. Click a landmark or a walkable destination.
-   In the wilderness, switch between All Far Roads and Local map.
+4. M opens the travel atlas. Click a discovered landmark or a stretch of explored ground. Follow takes you toward the tracked quest even in fog. All Far Roads shows the districts you’ve visited.
    If a fight interrupts a trip to interact with a landmark, choose Resume
    after combat to continue. Moving elsewhere or recalling cancels the trip.
    Loose resources still require you to find them again.
@@ -400,6 +395,10 @@ Equip a trinket and inspect it with **I**. Look at **Enchant** to choose the tri
 
 In **Party orders**, choose the current leader's portrait to see the **Whole party** controls. **Auto for all** lets each member switch plans when an elite engages. **Pin Normal** and **Pin Boss** keep the whole lineup on that plan until you change it. These shortcuts change which plan is used, leaving custom priorities and reserves intact. The leader stays under your control and uses the chosen plan after a handoff.
 
+### Explore the map
+
+Each adventure remembers where its party has walked. The large map clears around the leader as you travel, with a shorter view inside dungeons. The round minimap still shows nearby terrain. If you load a save from before this change, your chart begins at your current location. You keep your quests, gear and progress.
+
 ### Read the minimap
 
 Open the sliders on the round map. Choose **Wide** to scout, **Normal** for travel or **Close** to separate icons in town. **Clear** hides the ground and keeps markers visible. Settings also lets you change the size of the entire compass. The full atlas keeps its original scale.
@@ -408,7 +407,7 @@ Use **Quest bearing** for the selected objective and **Party members** to locate
 
 ### Take a second route through the hollows
 
-Look along the outer rim of the full map for two named trails. One holds a harvest and a relic that teaches a crafting bonus. The other loops back toward town with a second harvest on the way. Each patch recovers independently. The place names stay on the atlas with tracking off, while finding the harvest is up to you. In Glasshouse Hollow, follow The Nautilus to the Pearling Shelf. In Ashfall Orchard, follow Sulfur Flume near the Ash Nursery.
+Explore the side paths to uncover two named trails on the full map. One holds a harvest and a relic that teaches a crafting bonus. The other loops back toward town with a second harvest on the way. Each patch recovers independently. The place names stay on the atlas with tracking off, while finding the harvest is up to you. In Glasshouse Hollow, follow The Nautilus to the Pearling Shelf. In Ashfall Orchard, follow Sulfur Flume near the Ash Nursery.
 
 ### Isolated party controls test
 

@@ -36,7 +36,8 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	var sites := {}
 	for site in a.world.sites:
 		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
-			sites[site.id] = site
+			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):
+				sites[site.id] = site
 	for id in ids:
 		if sites.has(id):
 			entries.append(sites[id])
@@ -147,7 +148,7 @@ static func _button(a, box: Rect2, site: Dictionary):
 					previous = next
 		text += "  ·  %d m" % ceili(metres)
 		icon = "quest"
-	if site.kind == "dial":
+	if site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:
 			text = tree + ("  ·  %d m" % ceili(a.compass.bearing.length()) if active else "")
@@ -277,18 +278,31 @@ static func draw(a):
 		_label(
 			a,
 			Vector2(x, a.map.end.y - 18),
-			a.hover.name if a.hover else ("Select map to travel" if place else "M  ·  Close map"),
+			_hint(a),
 			15,
 			202,
 			a.GOLD
 		)
 
 
+static func _hint(a) -> String:
+	if a.hover:
+		if a.hover.id == a.compass.target_id and not a.fog.known(a.world_point(a.hover)):
+			return "Follow tracked quest"
+		return a.hover.name
+	if a.map.has_point(a.mouse) and not a.fog.known(a.unproject(a.mouse)):
+		return "Unexplored"
+	return "Explore to reveal the map"
+
+
 static func districts(a):
 	var side := -1
 	var width: float = minf(a.map.size.x * .29, 183.)
 	var local: Dictionary = a._district_at(a.center.y)
+	var visited: Dictionary = a.fog.districts(a)
 	for sheet in a.world.wilderness.charts:
+		if sheet != local and not visited.has(sheet.name):
+			continue
 		var point: Vector2 = a.project(a.world_point(sheet))
 		var middle := point + Vector2(side * .335 * a.map.size.x, 0.)
 		var size := Vector2(width, 53 if a.portrait else 44)

@@ -949,6 +949,7 @@ func receive(data: Dictionary) -> void:
 
 	atlas.tracked = hud.tracked
 	atlas.update_state(data)
+	link.survey_revision = atlas.fog.revision
 	draw_route(hero, data.path)
 	for hit in data.events:
 		play_event(hit)

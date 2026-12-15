@@ -5,6 +5,7 @@ signal disconnected
 const SECTIONS := ["inventory", "recipes", "roster"]
 var endpoint := ""
 var initialized := false
+var survey_revision := 0
 var intent := {}
 var fitting := ""
 var axis := Vector2.ZERO
@@ -97,6 +98,8 @@ func _send(direction: Vector2) -> void:
 		payload.action = orders.pop_front()
 	_resuming_drill = payload.get("resume_drill", false)
 	payload.init = not initialized
+	if initialized and survey_revision:
+		payload.survey_rev = survey_revision
 	payload.dx = direction.x
 	payload.dz = direction.y
 	intent.clear()

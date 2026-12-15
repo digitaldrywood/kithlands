@@ -13,7 +13,11 @@ static func draw(chart, used: Array[Rect2]) -> void:
 		if area.get("story") != chart.story.id or not area.get("trail_label"):
 			continue
 		var stop := approach(areas, i)
-		if not stop.is_empty():
+		if (
+			not stop.is_empty()
+			and chart.fog.scouted(chart.world_point(area))
+			and chart.fog.known(chart.world_point(stop))
+		):
 			_trail(chart, used, stop)
 	for area in areas:
 		if area.get("story") != chart.story.id or area.name == chart.story.name:
@@ -27,7 +31,7 @@ static func draw(chart, used: Array[Rect2]) -> void:
 		):
 			continue
 		var point: Vector2 = chart.project(chart.world_point(area))
-		if chart.map.has_point(point):
+		if chart.map.has_point(point) and chart.fog.known(chart.world_point(area)):
 			_place(chart, used, point, area.name, chart.IVORY, false)
 
 
