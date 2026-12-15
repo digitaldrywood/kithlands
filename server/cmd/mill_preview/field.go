@@ -747,7 +747,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			if f.frontierBusy(site, frame.Focus) {
 				continue
 			}
-			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
+			if f.near(site) {
 				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label, MissingTrade: f.missingGatherTrade(site.ID)})
 			}
 		}

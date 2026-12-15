@@ -32,7 +32,7 @@ type bellPlan struct {
 type bellRun struct {
 	Route, Verse, Riddle int
 	Found                [2]bool
-	Tuned, Quiet         bool
+	Tuned, Quiet, Ready  bool
 }
 
 func (f *fieldSession) checkBells() error {
@@ -63,7 +63,7 @@ func (f *fieldSession) validBells(s *expedition) bool {
 		return false
 	}
 	r := s.Replay
-	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]))
+	return r == nil || (r.Route >= 0 && r.Route < len(f.reprise.Routes) && r.Verse >= 0 && r.Verse < len(f.reprise.Verses) && r.Riddle >= 0 && r.Riddle < len(f.reprise.Riddles) && (!r.Tuned || r.Found[r.Verse]) && (!r.Ready || r.Tuned))
 }
 
 func (f *fieldSession) bellReady() bool {
@@ -102,6 +102,13 @@ func (f *fieldSession) bellCard() *councilCard {
 	}
 	w := p.Routes[r.Route]
 	c.Reward = f.bellReward(w)
+	if chart && r.Ready {
+		c.Clue = "The choir is silent again. I’ll record your verses in the ledger."
+		c.Question = w.Name + " · Belfry Queen defeated"
+		c.Reward = f.bellTask().Reward
+		c.Replies = []answer{{ID: fmt.Sprintf("bell:%d:claim", f.Replays), Label: "Complete quest"}}
+		return c
+	}
 	if chart {
 		c.Solved = true
 		c.Response = f.bellTask().Objective
@@ -126,7 +133,12 @@ func (f *fieldSession) bellReply(c *councilCard, action string) {
 		return
 	}
 	p, r := &f.reprise, f.Replay
-	if r == nil {
+	if r != nil && r.Ready {
+		if !f.near(p.Chart) || action != fmt.Sprintf("reply:bell:%d:claim", f.Replays) {
+			return
+		}
+		f.claimBell()
+	} else if r == nil {
 		run := f.nextBell(i)
 		f.Replay = &run
 		for _, v := range p.Verses {
@@ -164,11 +176,18 @@ func (f *fieldSession) wakeDiverGuard(id string) {
 	}
 }
 
+func (f *fieldSession) bellLiftReady() bool {
+	if f.Replay != nil {
+		return f.Replay.Ready
+	}
+	return f.Replays > 0
+}
+
 func (f *fieldSession) bellSite(s fieldSite) bool {
 	p, r := &f.reprise, f.Replay
 	switch {
 	case s.ID == p.Lift.ID:
-		if f.Replays > 0 && r == nil {
+		if f.bellLiftReady() {
 			f.warp(p.Chart.point)
 			f.Progress.Message = p.Name
 		}
@@ -207,9 +226,16 @@ func (f *fieldSession) bellKill(id string) {
 		}
 		return
 	}
-	if id != p.Boss {
+	if id != p.Boss || r.Ready {
 		return
 	}
+	r.Ready = true
+	f.dirty = true
+	f.Progress.Message = f.bellTask().Objective + " · " + p.Lift.Name
+}
+
+func (f *fieldSession) claimBell() {
+	r, p := f.Replay, &f.reprise
 	w := p.Routes[r.Route]
 	gold := p.Gold
 	if r.Found[1-r.Verse] {
@@ -223,14 +249,14 @@ func (f *fieldSession) bellKill(id string) {
 	f.give(w.Material, 1)
 	f.give(w.Supply, 2)
 	f.receipt(p.Name+" · "+w.Name, xp, gold, f.bellReward(w))
-	f.Progress.Message = fmt.Sprintf("%s · %dg · %s · %s", w.Name, gold, f.bellReward(w), p.Lift.Name)
+	f.Progress.Message = fmt.Sprintf("%s · %dg · %s", w.Name, gold, f.bellReward(w))
 }
 
 // The first peal changes with the contract. The remaining phase attacks,
 // health thresholds and all existing rare quarry rewards remain in place.
 func (f *fieldSession) bellAttack(e *foeState) bool {
 	r := f.Replay
-	if r == nil || !r.Tuned || e.ID != f.reprise.Boss || e.Hits != 0 {
+	if r == nil || !r.Tuned || r.Ready || e.ID != f.reprise.Boss || e.Hits != 0 {
 		return false
 	}
 	w := f.reprise.Routes[r.Route]
@@ -273,7 +299,13 @@ func (f *fieldSession) bellTask() journalEntry {
 		} else if !r.Tuned {
 			q.Description = fmt.Sprintf("Optional · Defeat the %s guard before tuning for %dg extra.", p.Verses[1-r.Verse].Name, p.Bonus)
 		}
-		if r.Tuned {
+		if r.Ready {
+			q.Ready = true
+			q.Progress = "3 / 3"
+			q.Objective = "Return to " + p.Host
+			q.Description = "The Queen is silent. Record your verses at the ledger in the Sluice."
+			dest = p.Chart
+		} else if r.Tuned {
 			q.Progress = "2 / 3"
 			q.Description = w.Warning
 			q.Objective = "Defeat the Belfry Queen"
@@ -283,10 +315,10 @@ func (f *fieldSession) bellTask() journalEntry {
 	a := f.anchor()
 	switch {
 	case a.X >= 285 && a.X < 310 && a.Z > -75:
-		if r != nil && r.Tuned {
+		if r != nil && r.Tuned && !r.Ready {
 			return q
 		}
-		if r == nil && f.Replays > 0 {
+		if f.bellLiftReady() {
 			dest = p.Lift
 		} else {
 			dest = f.place("vault_return")

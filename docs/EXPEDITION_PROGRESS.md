@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Return to the quest giver
+
+The Fifth Crossing begins with a [local offer at Tidemark](proofs/expedition-claims-L7oKLpkK/near.webp). The party reads three shrines and plays their notes before fighting the Toll Collector. [The Last Mooring](proofs/expedition-claims-L7oKLpkK/toll.webp) pays after confirmation. The campaign passed three seeds. A browser run exposed a prompt at two metres that the server refused. Prompts now use the same visibility and distance checks as interaction.
+
+[Return to Ys](proofs/expedition-claims-L7oKLpkK/ys.webp) after the Queen or [report to Senn](proofs/expedition-claims-L7oKLpkK/dock.webp) after the counterweight. Reloading keeps unclaimed progress. Senn lets you leave under your own control. Images use isolated saves, with Mac above Chrome and the final Crossing receipt in Chrome. Tests include both Bell contracts and ordinary and regrouped Lock journeys.
+
+The [Classic zone progression guide](https://www.icy-veins.com/wow-classic/leveling-guide) and [quest XP reference](https://warcraft.wiki.gg/wiki/Exp) describe the fixed ranges and diminishing rewards behind the play guide. Kithlands retains its own level cap and reward amounts.
+
 ## December 15 · Linked stations
 
 Rook’s vents and Vara’s mirrors start dark on new journeys. Each station changes a different set of lights. Travel interrupts a turn, and the journal suggests a recoverable next step after a wrong move. The campaign drove all nine errands through reloads. Separate tests solved both puzzles from all eight saved configurations each. Godot checked the station visuals in source and packed scenes. The field suite passed 551 tests with 20 skipped. Go vet, other Go packages, data validation and balance simulation passed.

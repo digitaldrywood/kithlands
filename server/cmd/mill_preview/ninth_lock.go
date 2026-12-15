@@ -173,7 +173,7 @@ func (f *fieldSession) validLock(s *expedition) bool {
 		return false
 	}
 	if r.Leg == 3 {
-		return (r.Phase == "steward" || r.Phase == "done") && f.validDelegates(r, 3)
+		return (r.Phase == "steward" || r.Phase == "return" || r.Phase == "done") && f.validDelegates(r, 3)
 	}
 	if !slices.Contains([]string{"assign", "cross", "land", "tow", "winch", "report"}, r.Phase) {
 		return false

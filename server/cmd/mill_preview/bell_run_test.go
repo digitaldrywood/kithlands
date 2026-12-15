@@ -63,7 +63,7 @@ func TestBellReturn(t *testing.T) {
 		}
 		c.visit("vault_seal")
 		for range 100 {
-			if f.Replay == nil {
+			if r.Ready {
 				break
 			}
 			if c.v.Combat {
@@ -72,15 +72,23 @@ func TestBellReturn(t *testing.T) {
 				c.turn("engage:" + p.Boss)
 			}
 		}
+		if q := f.bellTask(); !q.Ready || q.Action != "use:"+p.Lift.ID || f.Replays != turn || c.v.Pinned != bellQuest {
+			t.Fatal("missing return to ledger", q, c.v.Pinned)
+		}
+		c.visit(p.Lift.ID)
+		if !f.near(p.Chart) {
+			t.Fatal("shortcut unavailable")
+		}
+		c.visit(p.Chart.ID)
+		if c.v.Council == nil || len(c.v.Council.Replies) != 1 || c.v.Council.Reward != f.bellTask().Reward {
+			t.Fatal("missing turn-in", c.v.Council)
+		}
+		c.turn("reply:" + c.v.Council.Replies[0].ID)
 		if f.Replay != nil || f.Replays != turn+1 || f.Marks["bells"] != 2 || c.v.Pinned != "bells" {
 			t.Fatal("lost replay or overwrote pin", f.Replay, c.v.Pinned)
 		}
 		if f.Recent[0].Gold != p.Gold+turn*p.Bonus || f.Recent[0].Loot != f.bellReward(w) {
 			t.Fatal("wrong payout", f.Recent[0])
-		}
-		c.visit(p.Lift.ID)
-		if !f.near(p.Chart) {
-			t.Fatal("shortcut unavailable")
 		}
 		c.report(w.Name)
 	}
@@ -120,10 +128,33 @@ func TestBellSaveAndAttack(t *testing.T) {
 		if want != (point{e.AOEX, e.AOEZ}) {
 			t.Fatal("wrong strike", w.Name)
 		}
+		xp, gold, supply, material := g.Progress.XP, g.Gold, g.count(w.Supply), g.count(w.Material)
 		g.bellKill(p.Boss)
-		gold := g.Gold
 		g.bellKill(p.Boss)
-		if g.Gold != gold || g.Replays != 1 {
+		claim := "reply:bell:0:claim"
+		g.reply(claim)
+		if g.Progress.XP != xp || g.Gold != gold || g.Replays != 0 || g.count(w.Supply) != supply || g.count(w.Material) != material {
+			t.Fatal("paid before meeting Ys")
+		}
+		if err := g.save(file); err != nil {
+			t.Fatal(err)
+		}
+		g, err = testGame(t).newField(fieldShared, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		g.warp(p.Chart.point)
+		if q := g.bellTask(); !q.Ready || q.Action != "use:"+p.Chart.ID {
+			t.Fatal("lost claim on reload", q)
+		}
+		g.reply("reply:bell:0:route:1")
+		g.reply("reply:bell:0:note:1")
+		if g.Replay == nil || !g.Replay.Ready || g.Replays != 0 {
+			t.Fatal("stale action replaced claim")
+		}
+		g.reply(claim)
+		g.reply(claim)
+		if g.Progress.XP != xp+g.questXP(p.Level, p.XP) || g.Gold != gold+p.Gold || g.Replays != 1 || g.count(w.Supply) != supply+2 || g.count(w.Material) != material+1 {
 			t.Fatal("duplicate payout")
 		}
 		if again := g.nextBell(route); again.Verse == next.Verse || again.Riddle == next.Riddle {
@@ -155,6 +186,11 @@ func TestBellGate(t *testing.T) {
 	if !f.near(f.place("gateway")) || f.bellTask().Action != "use:gateway" {
 		t.Fatal("lost return route")
 	}
+	f.Replay.Ready = true
+	if f.validBells(&f.expedition) {
+		t.Fatal("untuned claim accepted")
+	}
+	f.Replay.Ready = false
 	f.Replay.Verse = 10
 	if f.validBells(&f.expedition) {
 		t.Fatal("invalid room accepted")

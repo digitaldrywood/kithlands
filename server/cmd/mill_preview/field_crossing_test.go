@@ -14,6 +14,33 @@ func TestCrossingSequence(t *testing.T) {
 	}
 	f.unlock("rook")
 	f.unlock("mira")
+	first := title.Shrines[0]
+	for _, gap := range []float64{2, 1.8} {
+		f.warp(f.place(first.Site).point.add(point{0, gap}))
+		shown := slices.ContainsFunc(f.frame(false).Nearby, func(o fieldOption) bool { return o.ID == first.Site })
+		if shown != (gap < 1.9) || shown == f.remoteQuestAction("use:"+first.Site) {
+			t.Fatalf("interaction prompt at %.1f metres: %v", gap, shown)
+		}
+	}
+	pulse(f, fieldCommand{Formation: first.Formation})
+	use(t, f, first.Site)
+	if c := f.conversation(); c == nil || c.Selected != title.ID || c.Errand.Status != "offer" || f.Marks[readings] != 0 {
+		t.Fatal("missing shrine offer or credited without consent")
+	}
+	accept := "reply:accept:" + title.ID
+	f.reply("reply:complete:" + title.ID)
+	f.warp(f.place(title.Seal).point)
+	f.reply(accept)
+	if f.Marks["accepted:"+title.ID] != 0 || f.Marks[passage] != 0 {
+		t.Fatal("accepted remotely or completed at first shrine")
+	}
+	f.warp(f.place(first.Site).point)
+	use(t, f, first.Site)
+	pulse(f, fieldCommand{Action: accept})
+	f.reply(accept)
+	if f.Marks["accepted:"+title.ID] != 1 || f.Marks[readings] != 0 || f.Pinned != title.ID {
+		t.Fatal("accept must pin once without reading a shrine")
+	}
 	for i, s := range title.Shrines {
 		f.warp(f.place(s.Site).point)
 		if i > 0 {
@@ -72,7 +99,7 @@ func TestCrossingSequence(t *testing.T) {
 
 func (p *pilgrimage) crossingJourney() {
 	t := p.f.wild.Crossing
-	p.route("pin:"+t.ID, "roads")
+	p.route("pin:"+t.ID, "roads", t.Shrines[0].Site, "reply:accept:"+t.ID)
 	for i, s := range t.Shrines {
 		leader := i
 		p.v = pulse(p.f, fieldCommand{Leader: &leader, Formation: s.Formation})
@@ -92,6 +119,10 @@ func (p *pilgrimage) crossingJourney() {
 	}
 	p.route(song[0].Note, song[1].Note)
 	p.checkpoint("Second note")
+	lead := 0
+	p.v = pulse(p.f, fieldCommand{Leader: &lead, Formation: "spread"})
+	p.ticks++
+	p.actions++
 	p.visit(song[2].Note)
 	p.checkpoint("The Toll Collector")
 	p.visit(t.Seal)
@@ -111,6 +142,7 @@ func (p *pilgrimage) crossingJourney() {
 	if p.f.Marks[passage] == 0 {
 		p.visit(t.Seal)
 	}
+	p.turn("reply:complete:" + t.ID)
 	if p.f.Marks[passage] != 1 || p.f.Pinned != "" {
 		p.fail("seal still closed")
 	}
@@ -149,8 +181,22 @@ func TestCrossingLegacyAndPassage(t *testing.T) {
 	g.questItem(bells, 3)
 	g.questKill(g.tollKeeper())
 	before := g.Gold
-	g.visitCrossing(tDef.Seal)
-	g.visitCrossing(tDef.Seal)
+	complete := "reply:complete:" + tDef.ID
+	g.warp(g.place(tDef.Seal).point)
+	g.reply(complete)
+	use(t, g, tDef.Seal)
+	if c := g.conversation(); c == nil || c.Errand.Status != "ready" || g.Marks[passage] != 0 || g.Gold != before {
+		t.Fatal("missing local turn-in or automatic payment")
+	}
+	g.warp(g.place(tDef.Shrines[0].Site).point)
+	g.reply(complete)
+	if g.Marks[passage] != 0 || g.Gold != before {
+		t.Fatal("remote turn-in")
+	}
+	g.warp(g.place(tDef.Seal).point)
+	use(t, g, tDef.Seal)
+	pulse(g, fieldCommand{Action: complete})
+	g.reply(complete)
 	if g.Marks[passage] != 1 || g.Gold != before+tDef.Gold || len(g.Equipment) != 1 {
 		t.Fatal("bad ferry reward")
 	}

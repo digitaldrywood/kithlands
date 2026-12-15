@@ -67,6 +67,9 @@ func (f *fieldSession) questHosts() map[string]string {
 	if status := f.deltaStatus(); status != "done" {
 		hosts["sun_home"] = status
 	}
+	if host, status := f.crossingHost(); host != "" {
+		hosts[host] = status
+	}
 	return hosts
 }
 
@@ -129,6 +132,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	if m.host == "sun_home" && f.deltaStatus() != "done" {
 		consider(f.deltaOffer())
+	}
+	if host, status := f.crossingHost(); host != "" && host == m.host {
+		consider(f.crossingOffer(status))
 	}
 	if m.paid != nil {
 		receipt := *m.paid
@@ -210,6 +216,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		if !f.deltaReply(verb) {
 			return
 		}
+	} else if id == f.wild.Crossing.ID {
+		if !f.crossingReply(m.host, verb) {
+			return
+		}
 	} else if route >= 0 {
 		if !f.routeReply(f.wild.Regions[route], verb) {
 			return
@@ -232,6 +242,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	paid := f.Recent[0]
+	if id == f.wild.Crossing.ID {
+		c.Clue = f.wild.Crossing.Finish
+	}
 	details := *c.Errand
 	c.Replies = []answer{}
 	var leads []questDef

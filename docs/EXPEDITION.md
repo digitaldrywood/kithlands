@@ -12,9 +12,17 @@ then **Walk to guide** to follow the instructor. Once within speaking
 distance, reopen Guild rounds and choose trade experience or the listed
 supply reward. Instructors move with the watch.
 
+## Taking and finishing quests
+
+Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
+
+Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched.
+
+The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a different hero, match its formation and listen for the bell order. Return to the Last Mooring after the Toll Collector. For a Bell Diver contract, take the lift after defeating the Queen and speak to Ys. In the Ninth Lock, release the counterweight and return to Senn’s chart. Leave through the exit when you’re ready.
+
 ## Hidden routes
 
-Follow a side path out of the village. As you explore, press **M** or tap the minimap to see which stretches you’ve uncovered. A teal trail name appears once you’ve come within about 10 metres of its landing. Select it to return there. If a fight stops the walk, select the trail again after combat. Watch for local clues, then press **F** or tap **Open** beside the chest. Gathering still depends on your professions.
+Follow a side path out of the village. As you explore, press **M** or tap the minimap to see which stretches you’ve uncovered. A teal trail name appears once you’ve come within about 10 metres of its landing. Use the trail as a landmark and walk to the landing. Watch for local clues, then press **F** or tap **Open** beside the chest. Gathering still depends on your professions.
 
 [See all nine routes from the starting villages](proofs/expedition-trails-ff7XRNb4/README.md).
 Each homeland has a renewable gathering spot and a single-use cache. The cache supplies
@@ -119,7 +127,7 @@ New gold appears briefly on the bag above your total.
    a companion and click ground within 10 metres. Regroup everyone brings
    the companions back into formation. R → Contracts returns to homelands
    with a group.
-4. M opens the travel atlas. Click a discovered landmark or a stretch of explored ground. Follow takes you toward the tracked quest even in fog. All Far Roads shows the districts you’ve visited.
+4. M opens the travel atlas. Select a landmark to inspect it. Use the bearing to navigate toward a tracked quest. Clicking open ground in explored territory sets a walking destination. All Far Roads shows the districts you’ve visited.
    If a fight interrupts a trip to interact with a landmark, choose Resume
    after combat to continue. Moving elsewhere or recalling cancels the trip.
    Loose resources still require you to find them again.
@@ -131,7 +139,7 @@ New gold appears briefly on the bag above your total.
    go back. Stocked lists recipes with enough materials. You still need the
    listed trade level and station. Trade with Bram.
    Talk to Warden Elin west of the mill for the village story.
-6. Enter the Sunken Vault through the mine with a full company, equipment and potions. Follow the [gold sun to Dawn and the blue crescent to Dusk](proofs/expedition-inlays-xHCHBxWk/doors.webp). Ring both bells and return to the Silent Door to enter the Belfry. A green coffer marks a treasure wing. Dimmed rooms on the map require a transfer before you can walk there. Track a completed bell or Queen quest to find the way back to the mine. In Amber Court, press M to check the lamps. Select the highlighted tree to walk there and turn it.
+6. Enter the Sunken Vault through the mine with a full company, equipment and potions. Follow the [gold sun to Dawn and the blue crescent to Dusk](proofs/expedition-inlays-xHCHBxWk/doors.webp). Ring both bells and return to the Silent Door to enter the Belfry. A green coffer marks a treasure wing. Dimmed rooms on the map require a transfer before you can walk there. Track a completed bell or Queen quest to find the way back to the mine. In Amber Court, press M to check the lamps. Walk to each tree and press F to turn it. The map shows which lamps are lit.
 7. After the Queen, return to camp with all three roles. Press J and choose
    Crownwater Rescue. Track the signals, escort three crews, recover parts
    and repair the bridge. Defeat both wardens to break the Archivist’s shield.
@@ -180,7 +188,7 @@ After a founder’s first homecoming, **Choose a hero** suggests a missing
 role. The roster shows each story’s current level. The number beside an
 ancestry ability tells you when the hero can learn it.
 
-For **The night watch**, follow the quest button to the bridge. After the
+For **The night watch**, walk to the bridge using the quest bearing. After the
 first bat, follow the next lead east. These bearings alternate between
 search areas. Use Tab to select nearby enemies. Once both bats are down,
 return to Elin, claim the reward and choose a follow-up in the journal.

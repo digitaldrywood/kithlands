@@ -14,7 +14,7 @@ type crossingShrine struct {
 }
 type crossingTale struct {
 	ID, Title, Intro, Interlude, Showdown, Finish string
-	Map, Seal, Guardian                           string
+	Brief, Release, Map, Seal, Guardian           string
 	Level, XP, Gold, Quality                      int
 	Keeper                                        foeSpec
 	Shrines                                       []crossingShrine
@@ -50,7 +50,7 @@ func (f *fieldSession) tollKeeper() *foeState {
 
 func (f *fieldSession) checkCrossing() error {
 	t := f.wild.Crossing
-	if t.ID == "" || t.Title == "" || t.Level < 1 || t.XP <= 0 || t.Gold <= 0 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Shrines) != 3 || len(t.Gates) < 2 {
+	if t.ID == "" || t.Title == "" || t.Brief == "" || t.Release == "" || t.Level < 1 || t.XP <= 0 || t.Gold <= 0 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Shrines) != 3 || len(t.Gates) < 2 {
 		return fmt.Errorf("invalid crossing rules")
 	}
 	ids := []string{t.Map, t.Seal}
@@ -130,10 +130,57 @@ func (f *fieldSession) crossingAvailable(id string) bool {
 	return id == t.Seal
 }
 
+func (f *fieldSession) crossingHost() (string, string) {
+	t := f.wild.Crossing
+	if f.Progress.Size != 3 || f.Marks[passage] > 0 {
+		return "", ""
+	}
+	if f.Marks[readings] == 0 && f.Marks["accepted:"+t.ID] == 0 {
+		return t.Shrines[0].Site, "offer"
+	}
+	if f.Marks[readings] == len(t.Shrines) && f.Marks[bells] == len(t.Shrines) && f.Marks["guardian:"+t.Guardian] > 0 {
+		return t.Seal, "ready"
+	}
+	return "", ""
+}
+
+func (f *fieldSession) crossingOffer(status string) (questDef, string, int) {
+	t := f.wild.Crossing
+	q := questDef{ID: t.ID, Name: t.Title, Level: t.Level, Description: t.Intro, Objective: t.Brief, Goal: 2*len(t.Shrines) + 1, XP: t.XP, Gold: t.Gold, Quality: t.Quality}
+	if status == "ready" {
+		q.Description = t.Release
+		return q, status, q.Goal
+	}
+	return q, status, 0
+}
+
+func (f *fieldSession) crossingReply(host, verb string) bool {
+	site, status := f.crossingHost()
+	if site == "" || site != host || !f.near(f.place(site)) || f.inBattle() {
+		return false
+	}
+	t := f.wild.Crossing
+	switch {
+	case verb == "accept" && status == "offer":
+		f.questItem("accepted:"+t.ID, 1)
+		f.Progress.Message = t.Shrines[0].Line
+	case verb == "complete" && status == "ready":
+		f.questItem(passage, 1)
+		f.payWildQuest(t.ID, t.Title, t.Level, t.XP, t.Gold, t.Quality)
+	default:
+		return false
+	}
+	return true
+}
+
 func (f *fieldSession) visitCrossing(id string) {
 	t := f.wild.Crossing
 	if !f.crossingAvailable(id) {
 		f.Progress.Message = "Check " + t.Title + " in the journal."
+		return
+	}
+	if host, _ := f.crossingHost(); host == id {
+		f.openQuestHost(id)
 		return
 	}
 	if dest := t.Gates[id]; dest != "" {
@@ -167,20 +214,7 @@ func (f *fieldSession) visitCrossing(id string) {
 		return
 	}
 	if id == t.Seal {
-		if f.Marks["guardian:"+t.Guardian] < 1 {
-			f.Progress.Message = t.Showdown
-			return
-		}
-		f.questItem(passage, 1)
-		xp := f.questXP(t.Level, t.XP)
-		f.awardXP(xp)
-		f.Gold += t.Gold
-		prize := f.rewardGear("", t.Quality, t.Level)
-		f.receipt(t.Title, xp, t.Gold, prize)
-		f.Progress.Message = t.Finish + " • " + prize
-		if f.Pinned == t.ID {
-			f.Pinned = ""
-		}
+		f.Progress.Message = t.Showdown
 		return
 	}
 	i := f.Marks[bells]
@@ -212,11 +246,17 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
 	t := f.wild.Crossing
 	row := journalEntry{Level: t.Level, ID: t.ID, Name: t.Title, Description: t.Intro, Reward: fmt.Sprintf("%d XP · %d gold · %s gear · two shortcuts", f.questXP(t.Level, t.XP), t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[passage] > 0}
 	n := f.Marks[readings]
+	host, status := f.crossingHost()
 	destination := t.Map
 	switch {
 	case row.Done:
 		row.Description = t.Finish
 		row.Progress = "Complete"
+	case status == "offer":
+		destination = host
+		row.Description += "\n\n" + t.Brief
+		row.Progress = "Available"
+		row.Objective = t.Shrines[0].Region + " · " + f.place(host).Name
 	case n >= 0 && n < len(t.Shrines):
 		s := t.Shrines[n]
 		destination = s.Site
@@ -233,9 +273,10 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
 	default:
 		destination = t.Seal
 		row.Description = t.Showdown
-		row.Ready = f.Marks["guardian:"+t.Guardian] > 0
+		row.Ready = status == "ready"
 		row.Objective = "Defeat " + t.Keeper.Name
 		if row.Ready {
+			row.Description = t.Release
 			row.Objective = "Release the ferrymen"
 		}
 		row.Progress = "Last mooring"

@@ -151,6 +151,10 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 		f := c.f
 		r := f.Lock
 		if r.Phase == "done" {
+			if !seen["return"] || !f.inLock() || !f.near(f.place(dock)) {
+				t.Fatal("completion skipped captain or forced exit")
+			}
+			c.visit(surface)
 			break
 		}
 		if !f.inLock() {
@@ -179,6 +183,13 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 		}
 		if !seen[r.Phase] {
 			seen[r.Phase] = true
+			if r.Phase == "return" {
+				gold := f.Gold
+				f.reply("reply:lock:claim")
+				if f.Gold != gold || f.done(lockQuest) || f.near(f.place(dock)) || f.lockDest() != dock {
+					t.Fatal("remote claim or missing captain")
+				}
+			}
 			t.Log(i, r.Phase, f.anchor(), f.Progress.Message)
 			if err := f.save(save); err != nil {
 				t.Fatal(err)

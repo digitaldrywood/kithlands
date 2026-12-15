@@ -34,7 +34,10 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		next = f.place(f.lockDest())
 		q.Progress = fmt.Sprintf("%d / 3", r.Leg)
 		frame.Flotilla = &lockView{Phase: r.Phase, Barge: r.Barge, Arrived: r.Leg, Site: next.ID}
-		if r.Leg == 3 {
+		if r.Phase == "return" {
+			q.Description = p.Finish
+			q.Objective = "Return to " + p.Captain
+		} else if r.Leg == 3 {
 			q.Description = p.Finale
 			q.Objective = "Defeat the Iron Steward"
 			if defender := f.lockDefender(""); defender == nil {

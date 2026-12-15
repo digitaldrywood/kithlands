@@ -23,7 +23,7 @@ func (f *fieldSession) lockDest() string {
 		return lift
 	}
 	switch r.Phase {
-	case "assign", "report":
+	case "assign", "report", "return":
 		return dock
 	case "steward":
 		return steward
@@ -106,10 +106,21 @@ func (f *fieldSession) lockAid(id string, w lockWard) (int, bool) {
 }
 func (f *fieldSession) lockCard() *councilCard {
 	r := f.Lock
-	if r == nil || r.Leg == 3 || !f.inLock() || f.inBattle() {
+	if r == nil || !f.inLock() || f.inBattle() {
 		return nil
 	}
 	p := f.court.Dock
+	if r.Leg == 3 {
+		if r.Phase != "return" || !f.near(f.place(dock)) {
+			return nil
+		}
+		return &councilCard{
+			Place: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
+			Clue: p.Finish, Question: "Three crews home · Counterweight released",
+			Reward:  fmt.Sprintf("%d XP · %d gold · equipment", f.questXP(p.Level, p.XP), p.Gold),
+			Replies: []answer{{ID: "lock:claim", Label: "Complete quest"}},
+		}
+	}
 	w := f.wardAt(r.Leg)
 	c := &councilCard{Place: p.Name, HeroID: f.Lineup[f.Leader], Name: p.Captain, Clue: w.Offer, Replies: []answer{}}
 	switch {
@@ -150,7 +161,25 @@ func (f *fieldSession) lockCard() *councilCard {
 }
 func (f *fieldSession) lockReply(card *councilCard, action string) {
 	r := f.Lock
-	if r == nil || !f.inLock() || r.Leg >= 3 || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+	if r == nil || !f.inLock() || card == nil || f.inBattle() || !slices.ContainsFunc(card.Replies, func(a answer) bool { return action == "reply:"+a.ID }) {
+		return
+	}
+	if r.Leg == 3 {
+		if action != "reply:lock:claim" || r.Phase != "return" || !f.near(f.place(dock)) || f.done(lockQuest) {
+			return
+		}
+		p := &f.court.Dock
+		r.Phase = "done"
+		f.questItem("done:"+lockQuest, 1)
+		xp := f.questXP(p.Level, p.XP)
+		f.awardXP(xp)
+		f.Gold += p.Gold
+		prize := f.rewardGear("", p.Quality, p.Level)
+		f.receipt(p.Name, xp, p.Gold, prize)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
+		if f.Pinned == lockQuest {
+			f.Pinned = r.PreviousPin
+		}
 		return
 	}
 	w := f.wardAt(r.Leg)
@@ -254,7 +283,7 @@ func (f *fieldSession) visitLock(s fieldSite) {
 		f.Progress.Message = p.Gate.Name
 	case dock:
 		switch r.Phase {
-		case "assign":
+		case "assign", "return":
 			f.events = append(f.events, fieldEvent{Kind: "council", Target: dock})
 		case "report":
 			f.returnCrew()
@@ -271,18 +300,8 @@ func (f *fieldSession) visitLock(s fieldSite) {
 			f.Progress.Message = "Defeat " + defender.Name + " before releasing the counterweight."
 			return
 		}
-		r.Phase = "done"
-		f.questItem("done:"+lockQuest, 1)
-		xp := f.questXP(p.Level, p.XP)
-		f.awardXP(xp)
-		f.Gold += p.Gold
-		prize := f.rewardGear("", p.Quality, p.Level)
-		f.receipt(p.Name, xp, p.Gold, prize)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
-		f.warp(p.Gate.point)
-		if f.Pinned == lockQuest {
-			f.Pinned = r.PreviousPin
-		}
+		r.Phase = "return"
+		f.Progress.Message = "Return to " + p.Captain + " at " + p.Table + "."
 	default:
 		if r.Leg >= 3 {
 			return

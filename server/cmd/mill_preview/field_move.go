@@ -87,7 +87,7 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 		return option{ID: site.ID, Label: site.Name}, f.bellReady()
 	}
 	if site.ID == f.reprise.Lift.ID {
-		return option{ID: site.ID, Label: site.Name}, f.Replays > 0 && f.Replay == nil
+		return option{ID: site.ID, Label: site.Name}, f.bellLiftReady()
 	}
 	if site.Kind == "search" {
 		return option{}, false
@@ -206,7 +206,7 @@ func (f *fieldSession) interact() {
 		if site.ID != f.pending {
 			continue
 		}
-		if f.anchor().dist(site.point) > 1.9 || !f.mesh.clear(f.anchor(), site.point) {
+		if !f.near(site) {
 			if len(f.path) == 0 {
 				f.pending = ""
 				f.Progress.Message = "No path to that site."
