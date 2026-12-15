@@ -432,3 +432,51 @@ func TestMountCatalog(t *testing.T) {
 		})
 	}
 }
+
+func TestMountLootApproach(t *testing.T) {
+	for _, mode := range []string{"manual", "auto"} {
+		t.Run(mode, func(t *testing.T) {
+			f := mountCompany(t)
+			pulse(f, fieldCommand{Action: "mount:buy:alden"})
+			f.warp(f.place("camp").point)
+			at := f.foe("mill_bat").point
+			f.Foes = nil
+			f.AutoLoot = mode == "auto"
+			gold := f.Gold
+			id := f.drop(lootPile{point: at, Gold: 7})
+			pulse(f, fieldCommand{Action: "mount:ride:alden"})
+			for _, target := range []string{"loot:" + id + ":all", "approach-loot:gone", "approach-loot:" + id} {
+				v := pulse(f, fieldCommand{Action: target})
+				if !v.Mount.Riding || f.inReach(at) || f.Gold != gold {
+					t.Fatal("dismounted or looted from afar", target, v.Mount, f.Gold)
+				}
+			}
+			waitFor(t, f, func() bool { return f.inReach(at) })
+			if !f.AutoLoot {
+				pulse(f, fieldCommand{Action: "loot:" + id + ":gone"})
+				if f.rider != "alden" || f.Gold != gold {
+					t.Fatal("opening the pile should allow riding away")
+				}
+				pulse(f, fieldCommand{Action: "loot:" + id + ":all"})
+			}
+			if f.rider != "" || len(f.Drops) != 0 || f.Gold != gold+7 {
+				t.Fatal("expected dismount and payout on collection", f.rider, f.Gold)
+			}
+		})
+	}
+}
+
+func TestMountGatherApproach(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	f.Foes = nil
+	f.warp(f.place("gateway").point)
+	pulse(f, fieldCommand{Action: "mount:ride:alden"})
+	if !pulse(f, fieldCommand{Action: "use:iron"}).Mount.Riding {
+		t.Fatal("dismounted on the way to the ore")
+	}
+	waitFor(t, f, func() bool { return f.gathering == "iron" })
+	if f.rider != "" || !f.near(f.place("iron")) {
+		t.Fatal("expected dismount at the ore")
+	}
+}
