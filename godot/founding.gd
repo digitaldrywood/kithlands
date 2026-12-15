@@ -43,6 +43,7 @@ class PreviewActor extends "res://field_actor.gd":
 const HUD := preload("res://field_hud.gd")
 const CLASS_PICKER := preload("res://class_picker.gd")
 const STAGE := preload("res://hero_stage.gd")
+const ARMOR_VIEW := 2.4
 const FULL_VIEW := .91
 const GOLD := Color("f8cf88")
 const EDGE := Color("886e49")
@@ -63,6 +64,7 @@ var appearance := [0, 0, 0, 0, 0, 0]
 var editing := false
 var edit_button: Button
 var zoom_button: Button
+var armor_button: Button
 var homeland_button: Button
 var back_to_classes: Button
 var exploring := false
@@ -109,6 +111,7 @@ var regular: Font
 var tint := Color("80e2e8")
 var nickname := LineEdit.new()
 var _head: MeshInstance3D
+var crest_clearance := 0.
 var _format := RegEx.new()
 var _valid := true
 var _name_hint := ""
@@ -166,6 +169,7 @@ func _ready() -> void:
 	arrival.hide()
 	edit_button = _button(_toggle_style)
 	zoom_button = _button(_toggle_zoom)
+	armor_button = _button(_toggle_armor)
 	homeland_button = _button(_toggle_homeland)
 	homeland_button.accessibility_name = "Explore homeland"
 	back_to_classes = _button(_toggle_homeland)
@@ -192,7 +196,6 @@ func _ready() -> void:
 	begin = _button(_enter)
 	begin.accessibility_name = "Begin adventure"
 	nickname.accessibility_name = "Hero name"
-	zoom_button.accessibility_name = "Zoom hero"
 	for i in 2:
 		turns[i].accessibility_name = turns[i].tooltip_text
 		style_buttons[i].accessibility_name = "Previous headwear" if i == 0 else "Next headwear"
@@ -318,7 +321,15 @@ func _spin(direction: int) -> void:
 
 
 func _toggle_zoom() -> void:
-	_zoom((5. if editing else 2.4) if zoom < 1.4 else 1.0)
+	_zoom(1. if zoom > 3. else 5.)
+
+
+func _toggle_armor() -> void:
+	_zoom(1. if _inspecting_armor() else ARMOR_VIEW)
+
+
+func _inspecting_armor() -> bool:
+	return zoom >= 1.9 and zoom <= 3.
 
 
 func _camera_offset() -> Vector3:
@@ -329,9 +340,13 @@ func _camera_offset() -> Vector3:
 func _zoom(value: float) -> void:
 	resume_zoom = 0.
 	zoom = clampf(value, 1., 5.)
+	armor_button.accessibility_name = "Show full outfit" if _inspecting_armor() else "Inspect armor"
+	zoom_button.accessibility_name = "Show full outfit" if zoom > 3. else "Inspect face"
 	camera.size = maxf(
 		portrait_span, height / zoom * lerpf(FULL_VIEW, 1., smoothstep(1., 1.8, zoom))
 	)
+	var armor_weight := smoothstep(1., ARMOR_VIEW, zoom) * (1. - smoothstep(ARMOR_VIEW, 4., zoom))
+	camera.size += crest_clearance * armor_weight
 	var target := _focus()
 	camera.position = target + _camera_offset()
 	camera.look_at(target)
@@ -352,7 +367,10 @@ func _focus() -> Vector3:
 	if zoom <= 1. or not actor or not is_instance_valid(_head):
 		return center
 	var target := STAGE.inspection_center(_head, actor.kind)
-	return center.lerp(target, smoothstep(1., 2.4, zoom))
+	var chest := target - Vector3.UP * (height * .135 - crest_clearance * .5)
+	if zoom <= ARMOR_VIEW:
+		return center.lerp(chest, smoothstep(1., ARMOR_VIEW, zoom))
+	return chest.lerp(target, smoothstep(ARMOR_VIEW, 4., zoom))
 
 
 func _rotate(event: InputEvent) -> void:
@@ -530,6 +548,8 @@ func _arrived(id: String, success: bool) -> void:
 	var brow := _head.to_global(Vector3(0, fit.x, fit.z)).y
 	# Leave enough room to turn without cutting off ears or tall crests.
 	var box: AABB = _head.global_transform * _head.mesh.get_aabb()
+	var crown := box.end.y - STAGE.inspection_center(_head, actor.kind).y
+	crest_clearance = maxf(0., crown + .10 + height * (.135 - .5 / ARMOR_VIEW))
 	portrait_span = maxf(box.size.y * 1.54, (box.end.y - brow) * 3.26)
 	portrait_span = maxf(portrait_span, maxf(box.size.x * 1.26, 5.6 * fit.y))
 	_zoom(zoom)
@@ -642,8 +662,10 @@ func _layout() -> void:
 	crop.size = card.size - Vector2(0, 40)
 	preview.size = card.size
 	_layout_gallery()
-	zoom_button.position = card.position + Vector2(403, 8)
-	zoom_button.size = Vector2(46, 43)
+	armor_button.position = card.position + Vector2(9, 8)
+	armor_button.size = Vector2(78, 43)
+	zoom_button.position = card.position + Vector2(371, 8)
+	zoom_button.size = armor_button.size
 	for i in adjustments.size():
 		adjustments[i].size = Vector2(46, 52)
 		adjustments[i].position = Vector2(
@@ -930,16 +952,11 @@ func _draw_world(h: Dictionary) -> void:
 		for y in [top.y, card.end.y]:
 			_diamond(Vector2(x, y), 7, GOLD)
 			_diamond(Vector2(x, y), 3, INK)
-	var zoom_rect := _plate(zoom_button, false)
-	_text(
-		"−" if zoom >= 1.4 else "+",
-		zoom_rect.position.x,
-		zoom_rect.position.y + 30,
-		zoom_rect.size.x,
-		24,
-		GOLD,
-		true
-	)
+	for button in [armor_button, zoom_button]:
+		var active := _inspecting_armor() if button == armor_button else zoom > 3.
+		var rect := _plate(button, active)
+		var label := "Armor" if button == armor_button else "Face"
+		_text("Full" if active else label, rect.position.x, rect.position.y + 28, rect.size.x, 17, GOLD, true)
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 40, card.size.x - 2, 39), Color("0a121ef5"))
 	var loadout := _loadout(c)
@@ -947,16 +964,10 @@ func _draw_world(h: Dictionary) -> void:
 		loadout, top.x, card.end.y - 12, card.size.x,
 		_fit_size(bold, loadout, card.size.x - 20, 18), GOLD, true
 	)
-	_text(
-		h.homeland if _valid else _name_hint,
-		top.x,
-		top.y + 22,
-		card.size.x,
-		16,
-		DIM if _valid else Color("ffad92"),
-		true
-	)
-	_text("H E R O   N A M E", top.x, 561, card.size.x, 15, GOLD, true)
+	if zoom < 1.4:
+		_text(h.homeland, top.x, top.y + 22, card.size.x, 16, DIM, true)
+	var caption := "H E R O   N A M E" if _valid else _name_hint
+	_text(caption, top.x, 561, card.size.x, 15, GOLD if _valid else Color("ffad92"), true)
 	for i in 2:
 		var box := _plate(style_buttons[i], false)
 		_chevron(box, i == 1)

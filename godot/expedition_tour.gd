@@ -105,18 +105,29 @@ func _lessons(creator) -> bool:
 	settings.values.motion = 1
 	if not await _await_snapshot(func(): return creator.reduced_motion, "practice-motion"):
 		return false
-	creator._zoom(2.4)
+	creator.armor_button.pressed.emit()
+	if creator.zoom != creator.ARMOR_VIEW:
+		return false
+	creator._specialize(1)
+	if creator.zoom != creator.ARMOR_VIEW:
+		return false
+	creator._specialize(0)
 	creator.practice.pressed.emit()
 	await pause(.25)
 	if creator.zoom != 1. or creator.framing != 0.:
 		push_error("Reduced motion added an automatic turn")
 		return false
-	if not await _await_snapshot(func(): return creator.zoom == 2.4, "practice-zoom"):
+	if not await _await_snapshot(func(): return creator.zoom == creator.ARMOR_VIEW, "practice-zoom"):
 		return false
 	settings.values.motion = 0
 	if not await _await_snapshot(func(): return not creator.reduced_motion, "practice-normal"):
 		return false
-	creator._zoom(1.)
+	creator.zoom_button.pressed.emit()
+	if creator.zoom != 5.:
+		return false
+	creator.zoom_button.pressed.emit()
+	if creator.zoom != 1.:
+		return false
 	creator._spin(1)
 	await pause(.5)
 	creator.practice.pressed.emit()

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Comparing starter armor
+
+Choose Armor in the hero preview and change classes to [compare Alden’s four outfits in Chrome](proofs/expedition-armor-nqfKvqt4/classes.webp). Face moves in for a portrait. Full returns to the turntable. [The nine native previews](proofs/expedition-armor-nqfKvqt4/races.webp) show how the camera leaves room for crests and antlers. Name errors appear above the name field at every zoom.
+
+The Metal practice tour exercised all 38 combinations and checked class switching, reduced motion, zoom restoration and manual rotation. Chrome mouse and emulated touch runs switched Alden’s classes, opened Face, entered an invalid name and returned to Full. Both used disposable saves. Physical tablet review remains open. The web export, client build and 880 client tests passed.
+
 ## December 15 · Inspecting distant enemies
 
 [Hartwood trail](proofs/expedition-scan-ZjDqz2v2/target.webp) shows the same 19.94 m selection on Metal before and after the change. Chrome’s first and second taps follow in the middle row. The last pair shows the controlled healer behind the tank as the thief targets Rowan. This disposable party faced a stationary patrol, with its patrol pause extended to keep the starting distance constant. The server accepts deliberate selections up to the same 26 m limit as approach. Tab still cycles within 14 m. A selected enemy stays visible if it walks past the ordinary 23 m display limit while still in selection range.
