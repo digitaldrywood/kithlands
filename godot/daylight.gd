@@ -18,9 +18,28 @@ var key := []
 # the background is lost in mist after passing the camera focus.
 const HAZE_WIDTH := {"fenn": 25.5, "rook": 23., "mira": 44., "kest": 39., "vara": 26.}
 var _front := ""
+var moonlight: OmniLight3D
+var actor_fill: OmniLight3D
 
 
 func _ready() -> void:
+	moonlight = OmniLight3D.new()
+	moonlight.light_color = Color("d2e6ff")
+	moonlight.omni_range = 13.
+	moonlight.omni_attenuation = 1.1
+	moonlight.light_specular = .42
+	moonlight.light_bake_mode = Light3D.BAKE_DISABLED
+	moonlight.hide()
+	add_child(moonlight)
+	actor_fill = OmniLight3D.new()
+	actor_fill.light_cull_mask = 1 << (preload("res://bridge_lights.gd").ACTOR_LAYER - 1)
+	actor_fill.light_color = Color("ffe1c4")
+	actor_fill.light_specular = .62
+	actor_fill.light_bake_mode = Light3D.BAKE_DISABLED
+	actor_fill.omni_range = 12.
+	actor_fill.omni_attenuation = 1.1
+	moonlight.add_child(actor_fill)
+	actor_fill.position = Vector3(-4.5, -1.7, .9)
 	local_coords = false
 	emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	mesh = QuadMesh.new()
@@ -111,10 +130,13 @@ func render(
 		return
 	key = current
 	_precipitation(front)
+	moonlight.hide()
 	if front == "":
 		env.backdrop.set_shader_parameter("starlight", 0.)
 		return
 	var night := 1. - smoothstep(3.4, 7.3, hour) + smoothstep(15.3, 20., hour)
+	if front in ["Rain", "Storm"]:
+		color.a = lerpf(.67, .32, night) if front == "Storm" else lerpf(.56, .36, night)
 	var twilight := 4. * night * (1. - night)
 	var overcast := front in ["Rain", "Storm", "Snow", "Mist", "Ash", "Swell"]
 	var dim := .54 if front == "Storm" else .35 if overcast else 0.
@@ -129,6 +151,12 @@ func render(
 		fog = Color(base[2]).darkened(night * .5)
 	env.sun.light_color = glow.lerp(haze, dim)
 	env.sun.light_energy = lerpf(float(base[4]), .71, night) * (1. - dim)
+	if front in ["Mist", "Rain", "Storm"] and night > 0.:
+		env.sun.light_energy += night * (.49 + dim * .53)
+		moonlight.position = at - position + Vector3(2.1, 5., 2.2)
+		moonlight.light_energy = night * (3.4 + dim)
+		actor_fill.light_energy = night * 4.1
+		moonlight.show()
 	var arc := (hour - 12.) * TAU / 24.
 	var shaft: Vector2 = LIGHT.get(zone, Vector2.ZERO)
 	env.sun.rotation_degrees = Vector3(
