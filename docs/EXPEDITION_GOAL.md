@@ -26,6 +26,7 @@ it complete.
 - [x] Give the four Vale hosts and four wilderness hunters selectable offers, local turn-ins and status markers. Count new Night Watch kills only after acceptance at the two assigned sites. Preserve credit from older saves.
 - [x] Require both hunting grounds for Vale patrols and both species for wilderness hunts. Gate regional guardians on story progress and fix treasure levels before any new patrol spawns. Check partial saves and prevent remote quest commands in live play.
 - [x] Give Lio, Sable, Brann, Iria and Fen explicit offers, objective checks and reward conversations. Keep heroes still when they speak within range. Preserve prior story steps, completed ferries and pending rewards.
+- [x] Require in-person acceptance for all 36 companion chapters, count local patrols with the companion present, preserve partial progress, identify the next speaker and let the player track a lead without starting it. Play both pledge branches through the third contracts.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. Extend the errand presentation to the remaining quest conversations.
 
 ## December 15 priority · Make the first session playable

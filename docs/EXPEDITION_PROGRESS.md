@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Companion stories
+
+[Accept, deliver and track the next lead](proofs/expedition-bonds-LCM02gdg/lead.webp) shows Alden bringing three sage to Tess in Chrome. Even prepared goods need an explicit acceptance and a separate turn-in. Track next quest pins Warden Elin, leaves the hero in place and keeps the next quest available. The parchment shows the companion, personal outcome, actual gift and any remaining bonus mastery.
+
+[Two hunting grounds](proofs/expedition-bonds-LCM02gdg/patrol.webp) shows the offer and tracker in Chrome, then partial progress and turn-in on Mac. The six personal patrols require both named groups. Only the correct targets count while the companion is present. Earlier saves with positive personal deed credit keep their progress, distributed across the two grounds in the old alternating order. A pinned lead alone grants no credit. A companion outside the party cannot earn or claim a chapter.
+
+The two seed 2048 campaign runs used both pledges and covered all 36 distinct chapters. They completed the third contracts in 453 and 473 encounters with 29 save and reload checkpoints and one companion down each. The test driver learned the required professions, waited for patrols to return and trained Cooking before Sol’s pies. A separate check confirmed that Cooking ranks 2 and 3 skip the training. These command-driven tests check progression. The Mac and browser checks sampled Alden’s conversations. The Go field suite recorded 544 passes and 20 skips. The focused tests passed again after adding next-quest tracking.
+
 ## December 15 · Returning to the quest giver
 
 [Chrome at 1087 × 843](proofs/expedition-stories-RygnCuth/web.webp) shows Lio’s offer, declining it, accepting it and a separate save ready to collect payment. Two right-clicks and both button choices left the hero at exactly the same coordinates. Lio, Sable, Brann and Iria count the four field objectives between acceptance and turn-in. Existing routes retain their saved step. Talk to the same resident to check progress or collect the reward.

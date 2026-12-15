@@ -795,6 +795,7 @@ func (p *pilgrimage) recruit(id string) {
 func (p *pilgrimage) memories() {
 	for _, h := range p.f.heroes {
 		p.route("camp", "swap:"+h.ID)
+		p.study("Alchemy", "Enchanting")
 		if p.f.memoryBranch(h.ID) != p.bonds-1 || p.f.Marks[fmt.Sprintf("pledge:%s:%d", h.ID, p.bonds-1)] == 0 {
 			p.fail("pledge missing " + h.ID)
 		}
@@ -804,11 +805,27 @@ func (p *pilgrimage) memories() {
 				continue
 			}
 			p.t.Logf("Bond %s · %s", q.ID, q.Name)
+			p.visit(q.NPC)
+			p.turn("quest:accept:" + q.ID)
+			if p.f.Marks["accepted:"+q.ID] != 1 || p.f.Pinned != q.ID {
+				p.fail("did not accept " + q.ID)
+			}
 			switch {
 			case q.Item != "":
 				p.supply(q.Item, q.Goal)
 			case strings.HasPrefix(q.Event, "craft:"):
 				recipe := strings.TrimPrefix(q.Event, "craft:")
+				if recipe == "pie" {
+					for p.f.tradeLevel("Cooking") < 2 {
+						before := p.f.tradeXP("Cooking")
+						p.supply("mint", 1)
+						p.supply("brook", 1)
+						p.route("hearth", "make:broth")
+						if p.f.tradeXP("Cooking") <= before {
+							p.fail("could not train Cooking for " + q.ID)
+						}
+					}
+				}
 				for _, r := range p.f.economy.Recipes {
 					if r.ID != recipe {
 						continue
@@ -876,6 +893,33 @@ func (p *pilgrimage) supply(item string, goal int) {
 }
 
 func (p *pilgrimage) memoryHunt(q questDef) {
+	if len(q.Patrols) > 0 {
+		for range 1000 * q.Goal {
+			if p.v.Combat {
+				p.fight()
+				continue
+			}
+			if p.f.progress(q) >= q.Goal {
+				return
+			}
+			first, second := p.f.patrolCounts(q)
+			site, target := q.To, q.Patrols[0]
+			if first > second && second < q.Goal/2 {
+				site, target = q.Alternate, q.Patrols[1]
+			}
+			switch {
+			case p.f.engaging != "":
+				p.turn("")
+			case !p.f.near(p.f.place(site)):
+				p.visit(site)
+			case p.f.foe(target) != nil:
+				p.turn("engage:" + target)
+			default:
+				p.turn("")
+			}
+		}
+		p.fail("incomplete patrol " + q.ID)
+	}
 	kind := strings.TrimPrefix(q.Event, "kill:")
 	var exit string
 	switch kind {

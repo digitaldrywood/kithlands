@@ -54,8 +54,17 @@ func draw_goal(hud, objective: String) -> void:
 	hud._box(box, hud.GOLD if is_hovered() else hud.BRASS, shade)
 	hud.sheet.draw_texture_rect(BADGE, Rect2(box.position + Vector2(7, 11), Vector2(32, 32)), false)
 	var line := Rect2(box.position + Vector2(45, 4), Vector2(225, 22))
-	hud._text(line, objective, 15, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
-	line.position.y += 22
+	var size := 15
+	while size > 13 and hud.font.get_string_size(objective, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > line.size.x:
+		size -= 1
+	var lines: PackedStringArray = hud._lines(objective, line.size.x, size)
+	if lines[1]:
+		line.position.y = box.position.y + 2
+		line.size.y = 16
+	for text in lines:
+		if text:
+			hud._text(line, text, size, hud.LIGHT, HORIZONTAL_ALIGNMENT_LEFT)
+			line.position.y += line.size.y
 	hud._text(line, caption, 13, hud.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 
 

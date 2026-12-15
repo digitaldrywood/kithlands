@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 )
@@ -23,7 +24,7 @@ func (f *fieldSession) hostStatus(q questDef) string {
 		return "done"
 	case f.progress(q) >= q.Goal:
 		return "ready"
-	case f.Marks["accepted:"+q.ID] > 0:
+	case f.Marks["accepted:"+q.ID] > 0 || q.Companion != "" && f.memoryAccepted(q):
 		return "active"
 	default:
 		return "offer"
@@ -150,6 +151,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Companion != "" {
 		gift := f.material(f.memoryGift(q.Companion))
 		loot = append(loot, gift.Name)
+		if bonus := f.memoryBonus(q, details.XP); bonus > 0 {
+			loot = append(loot, fmt.Sprintf("+%d mastery", bonus))
+		}
 		details.Icon = gift.Icon
 	}
 	if len(loot) > 0 {
@@ -160,6 +164,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	clue := q.Description
 	if speaker, line, ok := strings.Cut(clue, " • "); ok && strings.Contains(site.Name, speaker) {
 		clue = line
+	}
+	if q.Companion != "" {
+		clue = f.hero(q.Companion).Name + " • " + clue
 	}
 	if len(q.Patrols) > 0 {
 		clue += " " + q.Objective + "."
@@ -193,7 +200,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	}
 	verb, id, _ := strings.Cut(c.Replies[0].ID, ":")
 	if verb == "track" {
-		f.journalAction("pin:" + id)
+		if f.journalAction("pin:"+id) && c.Solved {
+			f.meeting = questMeeting{}
+		}
 		return
 	}
 	route := slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.Steps[0].Site == m.host && r.ID == id })
@@ -224,12 +233,24 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	}
 	paid := f.Recent[0]
 	details := *c.Errand
+	c.Replies = []answer{}
+	for _, q := range f.openBook() {
+		if q.Companion == "" {
+			continue
+		}
+		if q.ID == id {
+			c.Clue = f.hero(q.Companion).Name + " • " + q.Coda
+		}
+		if q.After == id && !f.done(q.ID) {
+			details.Work = fmt.Sprintf("Ask %s about “%s”.", f.place(q.NPC).Name, q.Name)
+			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track next quest"})
+		}
+	}
 	details.Status = "done"
 	details.Count = details.Goal
 	details.XP, details.Gold = paid.XP, paid.Gold
 	details.Item, details.Description = paid.Loot, paid.Loot
 	c.Errand = &details
-	c.Replies = []answer{}
 	c.Solved = true
 	c.Topics = nil
 	m.paid = c

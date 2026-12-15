@@ -107,11 +107,19 @@ func (f *fieldSession) recordMemory(event string, n int) {
 		return
 	}
 	for _, q := range f.memories {
-		if q.Event == event && !f.done(q.ID) && f.memoryAvailable(q) {
+		if q.Event == event && len(q.Patrols) == 0 && f.memoryActive(q) {
 			key := "memory:" + q.ID
 			f.Marks[key] = min(q.Goal, f.Marks[key]+n)
 		}
 	}
+}
+
+func (f *fieldSession) memoryAccepted(q questDef) bool {
+	return f.Marks["accepted:"+q.ID] > 0 || f.Marks["memory:"+q.ID] > 0
+}
+
+func (f *fieldSession) memoryActive(q questDef) bool {
+	return f.Home == nil && f.Contract == nil && !f.done(q.ID) && f.memoryAccepted(q) && f.memoryAvailable(q)
 }
 
 func (f *fieldSession) memoryBranch(id string) int {
@@ -120,6 +128,11 @@ func (f *fieldSession) memoryBranch(id string) int {
 	}
 	return 0
 }
+func (f *fieldSession) memoryBonus(q questDef, pendingXP int) int {
+	ranks := f.rules.Mastery.Thresholds
+	return max(0, min(q.Training, ranks[len(ranks)-1]-f.Masteries[q.Companion].XP-pendingXP))
+}
+
 func (f *fieldSession) memoryGift(id string) string {
 	return f.story(id).Chronicle.Choices[f.memoryBranch(id)][2]
 }
