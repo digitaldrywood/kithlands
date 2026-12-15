@@ -192,7 +192,7 @@ Godot uses it to choose whose hands to animate.
 
 ### Make a promise
 
-At a homeland council, press **E** or tap **Talk to**. Read the material
+At a homeland council, press **F** or tap **Talk to**. Read the material
 beside each answer and the later quest beneath it. Use **↑** and **↓** to
 compare routes or tap a row. **Confirm path** or **Enter** makes that choice
 permanent. **Escape** lets you leave without deciding. Ordinary dialogue
@@ -230,7 +230,7 @@ XP arrives when the enemy falls. If it respawns or you return after
 leaving, a leather pouch holds the remaining items and gold at the
 original spot. Saving and reloading preserves the roll.
 
-**Auto-loot** starts off. Turn it on in the loot window or **B → Satchel**.
+**Auto-loot** starts off. Turn it on in the loot window or **B → Bags**.
 The prompt shows gold and the name of a single item or stack when it fits.
 For longer names or multiple items it counts the remaining units.
 Auto-loot takes nearby drops as you approach. After a ranged kill, press
@@ -295,7 +295,7 @@ changing the spray width and see how the pattern changes at soil level.
   **Packs first**. New gear will go to the first active hero who can use
   it and has room for that spare slot. Click again to switch back. Choose
   **Auto-pack** to organize gear you already have. Your worn gear stays put.
-  [Follow two helmets through the satchel](docs/proofs/expedition-satchel-1vyHHC/README.md).
+  [Follow two helmets through the bags](docs/proofs/expedition-satchel-1vyHHC/README.md).
   To see how it works, follow the button in `godot/satchel.gd` to
   `smartPack` in `server/cmd/mill_preview/field_storage.go`. Godot asks
   to move the spare. Go checks the rules and returns its new location.

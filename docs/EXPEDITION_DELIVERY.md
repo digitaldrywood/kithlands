@@ -1,4 +1,16 @@
-# Play the December 13 expedition
+# Play the December 15 expedition
+
+[Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
+
+## December 15 · First session
+
+W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
+
+Click a speaker or a resource, or use F for the first nearby prompt. At Kingfisher Camp, click the mint and choose Learn Herbalism if you have a free profession slot. Click the mint again and stand still until it appears in Bags. B opens Bags, K opens Crafting, I opens Equipment and Shift+F changes formation.
+
+Near merchants, open Town mailbox to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
+
+On an ordinary overworld or homeland wipe, choose Release spirit. Follow the arrow or use Walk to body, then Reclaim body. You have five seconds to move before enemies notice you. Targeting, skills and interactions end protection early. Revive at graveyard restores the party immediately with 20% less damage for 60 seconds. Contracts, rescues, drills and disconnected routes still use their original recovery rules.
 
 ## December 13 · Timing a guard
 
@@ -96,7 +108,7 @@ In **Choose Your Hero**, zoom in on Brin and turn him to the side. Look for thre
 
 ## December 13 · Choose your loot
 
-Press **Y** or tap a [glowing enemy](proofs/expedition-aidline-9rRsU4JI/bat.webp). Take one row, inspect gear with **i**, or choose **Loot all**. Auto-loot starts off. Toggle it here or in **B → Satchel**. If a contract sends you straight home, look for the [champion’s pouch at camp](proofs/expedition-aidline-9rRsU4JI/camp.webp).
+Press **Y** or tap a [glowing enemy](proofs/expedition-aidline-9rRsU4JI/bat.webp). Take one row, inspect gear with **i**, or choose **Loot all**. Auto-loot starts off. Toggle it here or in **B → Bags**. If a contract sends you straight home, look for the [champion’s pouch at camp](proofs/expedition-aidline-9rRsU4JI/camp.webp).
 
 Direct healing now checks for walls before and during the cast. Move around the obstruction if Mend says **Blocked**. [Reproduce the loot and healing checks](proofs/expedition-aidline-9rRsU4JI/README.md).
 
@@ -112,7 +124,7 @@ Auto tanks now save Bulwark when only a teammate is in danger and they have yet 
 
 ## December 13 · Loot and cloaks
 
-[Try the Mill Bat drop](proofs/expedition-drape-pZ6PBEwn/loot.webp). Tap the gold sparks or press **Y**. Take one row or use **Loot all**. For automatic pickup, check **Auto-loot** here or in **B → Satchel**. It starts off.
+[Try the Mill Bat drop](proofs/expedition-drape-pZ6PBEwn/loot.webp). Tap the gold sparks or press **Y**. Take one row or use **Loot all**. For automatic pickup, check **Auto-loot** here or in **B → Bags**. It starts off.
 
 [Compare the seven cloak cuts](proofs/expedition-drape-pZ6PBEwn/README.md). Press **Z** for close zoom, **H** to hide the HUD and drag with the middle mouse button to look from behind. Run, then stop to watch the hem settle.
 
@@ -144,7 +156,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · The first drop
 
-[Follow one drop through a restart](proofs/expedition-entry-Bb9PcisH/README.md). Tap the gold sparks or press **Y** to inspect the contents. Use **B → Satchel → Auto-loot** for automatic pickup. Eleven enemy models now download with the field, reducing the initial browser asset pack by 14.3%.
+[Follow one drop through a restart](proofs/expedition-entry-Bb9PcisH/README.md). Tap the gold sparks or press **Y** to inspect the contents. Use **B → Bags → Auto-loot** for automatic pickup. Eleven enemy models now download with the field, reducing the initial browser asset pack by 14.3%.
 
 ## December 13 · Shell beds and broken basalt
 
@@ -158,7 +170,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 [Compare the two sculpts](proofs/expedition-wood-VrufGAfJ/README.md) in the creator and in six eye poses. Kest has a layered feather bridge and Oren's bark now curves around a moving mouth. All nine playable faces pass both glance directions at four appearance settings.
 
-[Follow a Mill Bat drop through a restart](proofs/expedition-wood-VrufGAfJ/loot.webp). Select the glow or press **Y**. Take individual rows or **Loot all**. Auto-loot starts off and can also be changed in the Satchel.
+[Follow a Mill Bat drop through a restart](proofs/expedition-wood-VrufGAfJ/loot.webp). Select the glow or press **Y**. Take individual rows or **Loot all**. Auto-loot starts off and can also be changed in Bags.
 
 ## December 13 · Portraits and glances
 
@@ -166,7 +178,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · From cache to workshop
 
-[Follow the first craft](proofs/expedition-lessons-au6Nb2m4/README.md). Open Crafting with **K** or from the Satchel. New cache lessons appear first. Review a primary trade before spending a slot, then return to the recipe and visit the bench. All nine default founders earned the bonus in Chrome. A portrait map fix kept a tap on Fathom Quarry from activating the trainer underneath.
+[Follow the first craft](proofs/expedition-lessons-au6Nb2m4/README.md). Open Crafting with **K** or from Bags. New cache lessons appear first. Review a primary trade before spending a slot, then return to the recipe and visit the bench. All nine default founders earned the bonus in Chrome. A portrait map fix kept a tap on Fathom Quarry from activating the trainer underneath.
 
 ## December 13 · Preview a class in motion
 
@@ -198,7 +210,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · Movement and enemy loot
 
-[Replay the run and inspect the drops](proofs/expedition-tempo-GZph7wIz/README.md). All 120 movement timing cases passed. Tap the golden sparks or press **Y** to inspect a fallen enemy. Take one row or choose **Loot all**. **Auto-loot** starts off. Change it in the loot window or under **B → Satchel**.
+[Replay the run and inspect the drops](proofs/expedition-tempo-GZph7wIz/README.md). All 120 movement timing cases passed. Tap the golden sparks or press **Y** to inspect a fallen enemy. Take one row or choose **Loot all**. **Auto-loot** starts off. Change it in the loot window or under **B → Bags**.
 
 ## December 13 · Slow walking
 
@@ -206,11 +218,11 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 
 ## December 13 · Compare a drop before taking it
 
-[Inspect the same gear on the ground and in the satchel](proofs/expedition-compare-rdhUX9PM/README.md). Hover or choose **i** to see who can wear it, stat changes and set bonuses. **Esc** or **Back to loot** returns to the list. **Take item** collects that piece alone. Checked on Metal and Chrome with touch emulation.
+[Inspect the same gear on the ground and in the bags](proofs/expedition-compare-rdhUX9PM/README.md). Hover or choose **i** to see who can wear it, stat changes and set bonuses. **Esc** or **Back to loot** returns to the list. **Take item** collects that piece alone. Checked on Metal and Chrome with touch emulation.
 
 ## December 13 · Loot within reach
 
-[Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Satchel** to collect when you get close. Partial pickup, restart and collection checked in Chrome.
+[Inspect a fallen enemy](proofs/expedition-loot-kZsY9G/README.md). The prompt shows gold and remaining item counts. Tap the glow or press **Y**. Auto-loot starts off. Turn it on in the window or **B → Bags** to collect when you get close. Partial pickup, restart and collection checked in Chrome.
 
 ## December 13 · Ashfall kiln
 
@@ -221,7 +233,7 @@ Use the new Mac browser package. Open **Aftershock drill.command**, then press *
 [Open the two-council preview](http://127.0.0.1:20162/) · [Browser folder](../client/tmp/Kithlands-Browser-TQXVzye2) · [Local Mac app](../client/tmp/expedition-20161/Kithlands.app) · [Screenshots](proofs/expedition-tales-LQL9IEXH/README.md)
 
 Slot one starts Rook at Ashfall Orchard. Slot two starts Fenn at Glasshouse Hollow.
-Use **F8** to switch. Press **E** to talk, **↑** or **↓** to review and
+Use **F8** to switch. Press **F** to talk, **↑** or **↓** to review and
 **Enter** to confirm. **Escape** leaves your options open. Each choice is
 permanent in that preview slot. These are staged QA saves under
 `tales-LQL9IEXH/adventure.json` in Kithlands Application Support. The app
@@ -238,7 +250,7 @@ After entering the world, press **F9** or open **Settings** from Adventures. Tes
 
 [Start a separate adventure](http://127.0.0.1:20154/) · [Browser folder](../client/tmp/Kithlands-Browser-LyEa4XhY) · [Local Mac app](../client/tmp/expedition-20153/Kithlands.app) · [Screenshots](proofs/expedition-joint-lM2T5hBO/README.md)
 
-Follow the gold sparks after combat. Select the fallen enemy or press **Y**. Take one row or **Loot all**. Toggle **Auto-loot** here or in the satchel. This browser preview has its own save under Kithlands in Application Support, `joint-lM2T5hBO.json`.
+Follow the gold sparks after combat. Select the fallen enemy or press **Y**. Take one row or **Loot all**. Toggle **Auto-loot** here or in the bags. This browser preview has its own save under Kithlands in Application Support, `joint-lM2T5hBO.json`.
 
 ## December 13 · Switch between two saved parties
 
@@ -296,7 +308,7 @@ has its own save in `tiles-R9uk2EvM.json`. The Mac app is signed locally.
 [Play in Chrome](http://127.0.0.1:20104/) · [Mac app](../client/tmp/expedition-20108/Kithlands.app) · [Browser launchers](../client/tmp/Kithlands-Browser-ZpbQwIjK) · [Compare lighting](../client/tmp/field-comparison-jcdy5a8p/index.html) · [Proof](proofs/expedition-shelf-tiWuJxEL/README.md)
 
 Defeat an enemy and tap the gold sparks or press **Y**. Take one row
-or choose **Loot all**. Toggle Auto-loot in that window or the Satchel
+or choose **Loot all**. Toggle Auto-loot in that window or Bags
 (**B**). For the reef, choose Fenn and tilt the camera with the middle
 mouse button. The browser uses a separate local adventure in
 woods-tiWuJxEL.json. The Mac app is signed locally for testing.
@@ -359,7 +371,7 @@ The browser uses a separate metal-bn1hl8WZ.json save. The Mac app has
 a local ad hoc signature. [View the creator and pickup sequence](proofs/expedition-metal-bn1hl8WZ/README.md).
 
 Tap the glowing pouch or press Y. Choose an item, gold or Loot all.
-Auto-loot starts off. Toggle it in the window or press B for the Satchel.
+Auto-loot starts off. Toggle it in the window or press B for Bags.
 
 ## December 12 · Light on the reef and kiln
 
@@ -416,7 +428,7 @@ running. It uses pack-filter-preview.json. Choose **I → Bags & vault →
 Pack → Filter**. Set one hero to Manual, choose Armor for another and
 try **Bag → Auto-pack**. [See the test with two helmets](proofs/expedition-filters-0Gs1y6/README.md).
 
-## December 12 · Satchel and garden
+## December 12 · Bags and garden
 
 [Play this local preview](http://127.0.0.1:19958/) while its server is running.
 It has a separate satchel-preview.json save. Press **B**, choose a sort,

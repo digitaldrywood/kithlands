@@ -1,5 +1,27 @@
 # Expedition production ledger
 
+## December 15 · First session and recovery
+
+[Mac and Chrome controls](proofs/expedition-first-Xlwdq7iT/movement.webp) show the camera and compact desktop Bags window. The top row is the local Mac release and the lower row is Chrome. The browser test reads actual movement requests. With W held, left drag keeps the heading, right drag changes it. Resetting the view in the same frame as the right button no longer loses the drag.
+
+[First harvest](proofs/expedition-first-Xlwdq7iT/harvest.webp) shows Herbalism and the first mint. The playthrough clicked Mo, chose a conversation answer, clicked mint, learned the trade, then harvested one item. [First crafted upgrade](proofs/expedition-first-Xlwdq7iT/gear.webp) follows a level-one healer who grew two flax and equipped River bindings. [Mail and storage](proofs/expedition-first-Xlwdq7iT/town.webp) used a separate saved party, sent a helmet to Brin and moved a second piece through the inn vault. The test positioned the party at the merchant and inn separately. Check travel and both other hubs in ordinary play.
+
+[Patrol visibility](proofs/expedition-first-Xlwdq7iT/watch.webp) compares the approach and the selected Copper Thief. The warning uses current sight lines. The bat can briefly pass behind the journal. [Spirit return](proofs/expedition-first-Xlwdq7iT/return.webp) shows release and body retrieval after a wolf defeat. The graveyard uses the local start. Dedicated cemetery art, remote instances and a full unaided playthrough still need review.
+
+Reproduce from a build-only web export with the port in FIELD_PORT. These checks use disposable companies.
+
+```sh
+export FIELD_PORT=20487
+scripts/expedition.command build
+node client/e2e/expedition-work-camera.mjs "$FIELD_PORT" --controls
+node client/e2e/expedition-gather.mjs "$FIELD_PORT"
+node client/e2e/expedition-gather.mjs "$FIELD_PORT" --craft
+node client/e2e/expedition-storage.mjs "$FIELD_PORT"
+node client/e2e/expedition-party.mjs "$FIELD_PORT" --workshop --headless --mouse
+```
+
+For the Mac app, launch the executable with FIELD_PROOF set to a new local capture prefix and FIELD_CONTROLS=1 FIELD_FOUNDER=1. Run the server checks with make test, make validate-data and make balance-sim. The full Go suite passed during integration. The later patrol and control adjustments were checked separately.
+
 [December 13 pause, open issues and Mac/browser wave comparisons](EXPEDITION_HANDOFF.md)
 
 ## December 13 · Timing a guard

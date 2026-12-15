@@ -17,14 +17,14 @@ supply reward. Instructors move with the watch.
 Press **M** or tap the minimap and choose one of the two teal trail names.
 The gold line takes you to the approach. If a fight stops the walk, select
 the trail again after combat. Continue exploring on foot or select another
-stretch of road. Watch for local clues, then press **E** or tap **Open**
+stretch of road. Watch for local clues, then press **F** or tap **Open**
 beside the chest. Gathering still depends on your professions.
 
 [See all nine routes from the starting villages](proofs/expedition-trails-ff7XRNb4/README.md).
 Each homeland has a renewable gathering spot and a single-use cache. The cache supplies
 ingredients for a level-one recipe at a local workshop. Learning the recipe
 bonus awards one extra trade XP each time you make it. Press **K** or choose
-**Satchel → Crafting**. Look for **Cache lesson** at the top of Recipes.
+**Bags → Crafting**. Look for **Cache lesson** at the top of Recipes.
 If you see **Review trade**, check the gathering skills it includes before
 you spend a primary slot. **Back to recipe** returns without changing your
 selection. Choose **Visit bench**, then **Craft** at the workshop.
@@ -95,7 +95,7 @@ if the enemy has respawned or you return after reloading.
 
 New adventures start with **Auto-loot** off. Turn it on in the loot window
 to collect all drops within reach immediately
-and pick up future drops as you approach. Open the Satchel with **B** to
+and pick up future drops as you approach. Open Bags with **B** to
 switch it off again. The setting is saved with your adventure.
 New gold appears briefly on the bag above your total.
 
@@ -115,9 +115,9 @@ New gold appears briefly on the bag above your total.
    open Classes and start a recruitment story. Complete it to unlock the
    companion. A new role joins automatically. For an occupied role, choose
    Replace in the roster. Each named hero can join only once.
-3. Steer with WASD or the arrows, hold Shift to slow down, or click the ground. Enemies detect the company. Click or
+3. W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless Q is assigned to a skill. Hold the right mouse button to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Drag left to look around while moving. Scroll to zoom. Home or backslash restores the camera. Hold Shift to slow down, or click the ground. Enemies detect the company. Click or
    Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
-   ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. F changes formation and F1–F3
+   ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. Shift+F changes formation and F1–F3
    switch leader. Open **Orders** and select a portrait to set a skill
    plan and a target priority independently. For a guard position, choose
    a companion and click ground within 10 metres. Regroup everyone brings
@@ -128,7 +128,7 @@ New gold appears briefly on the bag above your total.
    If a fight interrupts a trip to interact with a landmark, choose Resume
    after combat to continue. Moving elsewhere or recalling cancels the trip.
    Loose resources still require you to find them again.
-   E uses the first nearby action. Click
+   F uses the first nearby action. Click
    a plant, planting bed, ore or fishing ripple to interact directly. Open B for the bag and C for the company.
 5. Gather mint, plant flax and return when it ripens. Use K to review
    recipes. Choose Trades to browse the recipes of a trade. Follow a
@@ -301,7 +301,7 @@ larger space of mixed class parties has not been exhaustively tested.
 
 Native Godot runs covered all origins, alternate class recruitment, gear,
 farming, cooking, gathering, treasure, both bosses and returning the compass.
-WebGL tests covered targeting, movement, cooldowns, the satchel and changing
+WebGL tests covered targeting, movement, cooldowns, the bags and changing
 Rook to Stonebreaker before entering Ashfall. The Mac OpenGL driver logged a
 one-time sampler warning without an identified missing texture.
 
