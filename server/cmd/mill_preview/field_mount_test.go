@@ -13,15 +13,28 @@ func TestMountFixture(t *testing.T) {
 	if target == "" {
 		t.Skip("set KITHLANDS_MOUNT_FIXTURE")
 	}
-	f, path := pilgrimWorld(t, 42, "alden")
+	rider := os.Getenv("KITHLANDS_RIDER")
+	if rider == "" {
+		rider = "alden"
+	}
+	roster := fresh(t)
+	offer, ok := roster.economy.Mounts[rider]
+	if !ok {
+		t.Fatal("missing mount", rider)
+	}
+	team := [3]string{"alden", "rook", "mira"}
+	slot := roster.roleOrder(roster.hero(rider).Role)
+	team[slot] = rider
+	f, path := pilgrimWorld(t, 42, team[0])
 	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
 	p.turn("guide:seen")
-	p.origins([3]string{"alden", "rook", "mira"})
+	p.origins(team)
 	f = p.f
-	f.Gold = 100
-	f.Leader = 0
-	f.warp(f.place("market").point)
-	f.Progress.Message = "Visit Bram's Provisions."
+	f.Gold = offer.Cost
+	f.Leader = slot
+	vendor := f.place(offer.Vendor)
+	f.warp(vendor.point)
+	f.Progress.Message = "Visit " + vendor.Name + "."
 	if err := f.save(path); err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +42,7 @@ func TestMountFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m := pulse(g, fieldCommand{}).Mount; m == nil || m.BuyBlocked != "" || !m.AtVendor {
+	if m := pulse(g, fieldCommand{}).Mount; m == nil || m.Hero != rider || m.BuyBlocked != "" || !m.AtVendor {
 		t.Fatal("invalid fixture", m)
 	}
 	dir, err := os.MkdirTemp(filepath.Dir(target), ".mount-")
