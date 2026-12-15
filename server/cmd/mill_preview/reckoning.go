@@ -150,10 +150,11 @@ func (f *fieldSession) finishReturn() {
 		}
 	}
 	f.exitFrontier()
-	f.awardXP(b.XP)
+	xp := f.questXP(10, b.XP)
+	f.awardXP(xp)
 	f.Gold += b.Gold
-	f.receipt(b.TierNames[tier], b.XP, b.Gold, g.Name)
-	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, b.XP, b.Gold)
+	f.receipt(b.TierNames[tier], xp, b.Gold, g.Name)
+	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, xp, b.Gold)
 	f.dirty = true
 }
 func (f *fieldSession) returnCard(r *rescueView) {
@@ -163,7 +164,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 	r.Name = b.Name
 	r.Stage = index + 1
 	r.Progress = fmt.Sprintf("%s · %d / %d", b.TierNames[tier], index, len(b.Stages))
-	r.Reward = fmt.Sprintf("%s · %d XP · %d gold", b.Rewards[f.Rescue.Clears%len(b.Rewards)].Name, b.XP, b.Gold)
+	r.Reward = fmt.Sprintf("%s · %d XP · %d gold", b.Rewards[f.Rescue.Clears%len(b.Rewards)].Name, f.questXP(10, b.XP), b.Gold)
 	if index == 0 {
 		r.Description = b.Intro
 		if tier > 0 {

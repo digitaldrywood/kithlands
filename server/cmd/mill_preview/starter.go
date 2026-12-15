@@ -62,6 +62,7 @@ type storyView struct {
 	Story    storyCard              `json:"story"`
 }
 type storyCard struct {
+	Level       int    `json:"level,omitempty"`
 	Instructor  string `json:"instructor,omitempty"`
 	Lesson      string `json:"lesson,omitempty"`
 	ID          string `json:"id"`
@@ -324,7 +325,7 @@ func (f *fieldSession) storyFrame(frame *fieldFrame) {
 	if step > 0 {
 		text = d.Steps[step-1][2]
 	}
-	frame.Story = storyCard{ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
+	frame.Story = storyCard{Level: 1, ID: d.ID, Name: d.Name, Description: text, Objective: d.Steps[step][1], Progress: fmt.Sprintf("%d / %d", step, len(d.Steps)), Action: "use:" + d.stepID(step), Label: "Track objective"}
 	frame.Story.Instructor = "use:" + d.stepID(-2)
 	frame.Story.Lesson = f.lesson(d.ID).Name
 	if step >= councilVisit {
@@ -475,10 +476,11 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		f.endSolo()
 		f.warp(f.rules.Spawn)
 		if first {
-			f.awardXP(12)
+			xp := f.questXP(1, 12)
+			f.awardXP(xp)
 			f.Gold += 10
 			f.receipt(d.Name, 12, 10, reward)
-			f.Progress.Message = f.hero(d.ID).Name + " joined the company  •  +12 XP  •  +10 gold"
+			f.Progress.Message = fmt.Sprintf("%s joined the company  •  +%d XP  •  +10 gold", f.hero(d.ID).Name, xp)
 		}
 		if !first && reward != "" {
 			f.receipt(d.Name, 0, 0, reward)

@@ -5,15 +5,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
 type questDef struct {
+	Patrols                                                       []string
 	Alternate                                                     string
 	Icon, Companion, Coda                                         string
 	Training                                                      int
 	ID, Name, After, NPC, Description, Objective, Event, Item, To string
-	Goal, XP, Gold, Quality                                       int
+	Level, Goal, XP, Gold, Quality                                int
 }
 type fieldQuests struct {
 	Replay  *bellRun       `json:"bell_run,omitempty"`
@@ -23,6 +25,7 @@ type fieldQuests struct {
 	Marks   map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Level       int    `json:"level,omitempty"`
 	Previous    string `json:"previous,omitempty"`
 	Icon        string `json:"icon,omitempty"`
 	Local       bool   `json:"local,omitempty"`
@@ -59,8 +62,14 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	known := map[string]bool{"": true}
 	for _, q := range f.questBook {
-		if known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
+		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		for _, id := range q.Patrols {
+			e := f.foe(id)
+			if e == nil || q.Event != "kill:"+e.Kind || e.Level < q.Level-1 || e.Level > q.Level+1 {
+				return fmt.Errorf("invalid patrol %q for quest %q", id, q.ID)
+			}
 		}
 		known[q.ID] = true
 	}
@@ -104,6 +113,11 @@ func (f *fieldSession) questItem(id string, amount int) {
 }
 func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
+	for _, q := range f.questBook {
+		if slices.Contains(q.Patrols, e.ID) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.progress(q) < q.Goal {
+			f.questItem("patrol:"+q.ID, 1)
+		}
+	}
 	if _, ok := f.wild.Foes[e.Kind]; ok {
 		f.questItem("guardian:"+e.ID, 1)
 	}
@@ -112,6 +126,9 @@ func (f *fieldSession) questKill(e *foeState) {
 }
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
 func (f *fieldSession) progress(q questDef) int {
+	if len(q.Patrols) > 0 {
+		return f.Marks["patrol:"+q.ID]
+	}
 	if q.Item != "" {
 		return f.count(q.Item)
 	}
@@ -143,7 +160,8 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		}
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
-		row := journalEntry{ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		q.XP = f.questXP(q.Level, q.XP)
+		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion
@@ -164,7 +182,13 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		if q.Alternate != "" && n%2 == 1 {
 			dest = f.place(q.Alternate)
 		}
-		if row.Ready {
+		offer := len(q.Patrols) > 0 && f.Marks["accepted:"+q.ID] == 0
+		if offer {
+			row.Description += " • " + q.Objective
+			row.Objective = "Speak to " + npc.Name
+			row.Progress = "Available"
+		}
+		if offer || row.Ready {
 			dest = npc
 		}
 		if inside {
@@ -213,7 +237,10 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 				if frame.Dialogue == "" || row.Ready {
 					frame.Dialogue = q.Description
 				}
-				if row.Ready {
+				if offer {
+					row.Action = "quest:accept:" + q.ID
+					row.Label = "Accept quest"
+				} else if row.Ready {
 					row.Action = "quest:" + q.ID
 					row.Label = "Claim from " + npc.Name
 				}
@@ -232,6 +259,12 @@ func (f *fieldSession) questAction(action string) bool {
 		}
 	}
 	for _, q := range f.openBook() {
+		if action == "quest:accept:"+q.ID && len(q.Patrols) > 0 && f.Marks["accepted:"+q.ID] == 0 && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+			f.questItem("accepted:"+q.ID, 1)
+			f.Pinned = q.ID
+			f.Progress.Message = q.Objective
+			return true
+		}
 		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {
 			continue
 		}
@@ -242,6 +275,7 @@ func (f *fieldSession) questAction(action string) bool {
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
+		q.XP = f.questXP(q.Level, q.XP)
 		f.awardXP(q.XP)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)

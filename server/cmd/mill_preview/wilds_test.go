@@ -22,7 +22,7 @@ func TestWildRoads(t *testing.T) {
 			t.Errorf("no road to %s", s.ID)
 		}
 	}
-	if count != 54+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
+	if count != 54+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
 		t.Fatal(count)
 	}
 	for _, p := range f.world.Patrols {

@@ -161,3 +161,34 @@ func (f *fieldSession) rest(s *state) {
 	}
 	s.HP, s.Picked = copyState.HP, copyState.Picked
 }
+
+func (f *fieldSession) questXP(level, base int) int {
+	return questRewardXP(f.activeLevel(), level, base)
+}
+
+func questRewardXP(hero, level, base int) int {
+	if base <= 0 {
+		return 0
+	}
+	percent := max(10, 100-20*max(0, hero-level-5))
+	return max(1, (base*percent+50)/100)
+}
+
+func killXP(hero, level, base int) int {
+	if base <= 0 || hero > 5 && level <= hero-5-hero/10 {
+		return 0
+	}
+	if level >= hero {
+		return (base*(20+min(4, level-hero)) + 10) / 20
+	}
+	span := 5
+	switch {
+	case hero >= 12:
+		span = 8
+	case hero >= 10:
+		span = 7
+	case hero >= 8:
+		span = 6
+	}
+	return max(1, base*(span+level-hero)/span)
+}

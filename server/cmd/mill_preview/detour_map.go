@@ -14,7 +14,23 @@ type detourStop struct {
 	point
 	Name, Model, Line string
 }
+type bakerySite struct {
+	point
+	Name, Model, Action string
+	Seconds             float64
+}
+type bakeryPlan struct {
+	Sheaves int
+	Sites   []bakerySite
+}
+type detourTask struct {
+	Action  string
+	Seconds float64
+}
 type detourPlan struct {
+	Tasks                                    []detourTask
+	Bakery                                   *bakeryPlan
+	XP, Level                                int
 	Hollow                                   hollowPlan
 	Host, Name, District, Role, Mode, Item   string
 	Hook, Help, Carry, Active, Ready, Finish string
@@ -47,6 +63,26 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	p := d.Detour
 	if p == nil || p.Host == "" || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Active == "" || p.Ready == "" || p.Finish == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
 		return nil, fmt.Errorf("invalid extension for %s", d.ID)
+	}
+	if p.XP < 1 || p.Level < 1 {
+		return nil, fmt.Errorf("invalid quest reward for %s", d.ID)
+	}
+	for _, task := range p.Tasks {
+		if task.Action == "" || task.Seconds <= 0 || p.Mode == "order" || p.Mode == "links" {
+			return nil, fmt.Errorf("invalid detour task for %s", d.ID)
+		}
+	}
+	if b := p.Bakery; b != nil {
+		if p.Mode != "ferry" || b.Sheaves < 1 || len(b.Sites) != 4 {
+			return nil, fmt.Errorf("invalid bakery for %s", d.ID)
+		}
+		for n, site := range b.Sites {
+			if site.Action == "" || site.Model == "" || site.Name == "" || site.Seconds <= 0 || math.Abs(site.X-p.Stops[0].X) > 7 || math.Abs(site.Z-p.Stops[0].Z) > 6 {
+				return nil, fmt.Errorf("invalid bakery site %d for %s", n, d.ID)
+			}
+			s, _ := json.Marshal(map[string]any{"id": workID(d.ID, n), "name": site.Name, "story": d.ID, "kind": "detour_work", "prop": site.Model, "model": site.Model, "index": n, "x": center.X + site.X, "z": site.Z})
+			*sites = append(*sites, s)
+		}
 	}
 	if p.Mode == "order" && (len(p.Sequence) < 3 || slices.ContainsFunc(p.Sequence, func(n int) bool { return n < 1 || n > 3 })) {
 		return nil, fmt.Errorf("invalid sequence for %s", d.ID)

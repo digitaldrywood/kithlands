@@ -95,6 +95,10 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if strings.HasPrefix(site.ID, lockPrefix) {
 		return f.lockOption(site)
 	}
+	if site.Kind == "detour_work" {
+		job, ok := f.bakerySite(site)
+		return option{ID: site.ID, Label: job.Action}, ok
+	}
 	if site.Kind == "detour" {
 		return f.detourOption(site)
 	}
@@ -219,10 +223,6 @@ func (f *fieldSession) interact() {
 				return
 			}
 		}
-		if site.Kind == "detour" {
-			f.visitDetour(site)
-			return
-		}
 		if site.Kind == "legacy" {
 			f.restoreHouse(site)
 			return
@@ -235,6 +235,21 @@ func (f *fieldSession) interact() {
 			return
 		}
 		duration := f.chapterChannel(site)
+		if site.Kind == "detour" {
+			if _, ok := f.detourOption(site); !ok {
+				f.gathering = ""
+				return
+			}
+			duration = f.detourTask(f.story(f.errandID()), site.ID).Seconds
+		}
+		if site.Kind == "detour_work" {
+			job, ok := f.bakerySite(site)
+			if !ok {
+				f.gathering = ""
+				return
+			}
+			duration = job.Seconds
+		}
 		if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" && f.Refill[site.ID] <= f.Elapsed {
 			duration = 1.1
 		}
@@ -246,7 +261,7 @@ func (f *fieldSession) interact() {
 			if f.gathering == "" {
 				f.gathering = site.ID
 				label := site.Name
-				if site.Kind == "story" || site.Kind == "aid" {
+				if site.Kind == "story" || site.Kind == "aid" || site.Kind == "detour" || site.Kind == "detour_work" {
 					if opt, ok := f.siteAction(site); ok {
 						label = opt.Label
 					}
@@ -258,6 +273,14 @@ func (f *fieldSession) interact() {
 				return
 			}
 			f.gathering = ""
+		}
+		if site.Kind == "detour" {
+			f.visitDetour(site)
+			return
+		}
+		if site.Kind == "detour_work" {
+			f.bake(site)
+			return
 		}
 		if site.Kind == "aid" {
 			f.visitFellow(site)

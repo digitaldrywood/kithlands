@@ -161,11 +161,11 @@ func TestHuntContractChampion(t *testing.T) {
 	t.Fatal("no champion")
 }
 
-func TestHuntScalingAndTiming(t *testing.T) {
+func TestHuntFixedLevelAndTiming(t *testing.T) {
 	f := marchingTrio(t)
 	f.AutoLoot = true
 	// Train the active heroes as well as the company so the crafted
-	// charm is wearable at the level used for the scaling check.
+	// charm is wearable at the level used for the quarry check.
 	f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
 	f.Trades["Alchemy"] = 5
 	f.warp(f.place("distillery").point)
@@ -173,8 +173,8 @@ func TestHuntScalingAndTiming(t *testing.T) {
 	f.give("bell_ash", 1)
 	f.commerce("make:call_mine")
 	e := f.foe("mine")
-	if e.Level != 12 || e.HP != 1070 {
-		t.Fatal("missing scale cap", e)
+	if e.Level != 4 || e.HP != 470 {
+		t.Fatal("quarry scaled to veteran", e)
 	}
 	f.warp(e.point)
 	f.hit(e, tank, e.HP, "link")

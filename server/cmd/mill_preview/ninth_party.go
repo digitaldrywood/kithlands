@@ -273,11 +273,12 @@ func (f *fieldSession) visitLock(s fieldSite) {
 		}
 		r.Phase = "done"
 		f.questItem("done:"+lockQuest, 1)
-		f.awardXP(p.XP)
+		xp := f.questXP(p.Level, p.XP)
+		f.awardXP(xp)
 		f.Gold += p.Gold
 		prize := f.rollGear("", p.Quality)
-		f.receipt(p.Name, p.XP, p.Gold, prize)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, p.XP, p.Gold, prize)
+		f.receipt(p.Name, xp, p.Gold, prize)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
 		f.warp(p.Gate.point)
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin

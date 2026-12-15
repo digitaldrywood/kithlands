@@ -23,7 +23,7 @@
     "name":"The Bell Diver’s Ledger",
     "chart":{"id":"bell_chart","name":"Read the diver’s ledger","kind":"sigil","x":211,"z":3},
     "lift":{"id":"bell_lift","name":"Ride the chain to the Sluice","kind":"dungeon","x":300,"z":4},
-    "boss":"vault_belfry","guardReach":7,
+    "level":7,"boss":"vault_belfry","guardReach":7,
     "host":"Bell diver Ys",
     "offer":"The Queen stole the notes of the drowned choir. Find a verse, ring its missing note, then silence her. A second verse earns a bonus.",
     "routes":[

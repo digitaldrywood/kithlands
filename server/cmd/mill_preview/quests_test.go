@@ -170,3 +170,43 @@ func TestHuntingGrounds(t *testing.T) {
 		}
 	}
 }
+
+func TestValePatrolChain(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:watch", 1)
+	completed := 0
+	for _, q := range f.questBook {
+		if len(q.Patrols) == 0 {
+			continue
+		}
+		accept := "quest:accept:" + q.ID
+		f.warp(f.place("camp").point)
+		if f.questAction(accept) {
+			t.Fatal("remote acceptance", q.ID)
+		}
+		f.questKill(f.foe(q.Patrols[0]))
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction(accept) || f.questAction(accept) || f.progress(q) != 0 {
+			t.Fatal("acceptance", q.ID)
+		}
+		f.questKill(f.foe("mill_bat"))
+		if f.progress(q) != 0 {
+			t.Fatal("unrelated credit", q.ID)
+		}
+		for i := range q.Goal {
+			if f.questAction("quest:" + q.ID) {
+				t.Fatal("premature claim", q.ID)
+			}
+			f.questKill(f.foe(q.Patrols[i%len(q.Patrols)]))
+		}
+		before := f.Progress.XP
+		xp := f.questXP(q.Level, q.XP)
+		if !f.questAction("quest:"+q.ID) || f.questAction("quest:"+q.ID) || f.Progress.XP != before+xp {
+			t.Fatal("reward", q.ID)
+		}
+		completed++
+	}
+	if completed != 3 {
+		t.Fatal(completed)
+	}
+}

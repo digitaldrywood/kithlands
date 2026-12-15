@@ -24,7 +24,7 @@ type bellPlan struct {
 	Verses                  []verseRoom
 	Riddles                 []bellRiddle
 	Notes                   []string
-	XP, Gold, Bonus         int
+	Level, XP, Gold, Bonus  int
 }
 
 // Permanent bells, chests and quest flags stay untouched. Only these
@@ -37,7 +37,7 @@ type bellRun struct {
 
 func (f *fieldSession) checkBells() error {
 	p := &f.reprise
-	if p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Gold, p.XP, p.Bonus) < 1 {
+	if p.GuardReach < 7 || p.Name == "" || p.Host == "" || p.Offer == "" || p.Chart.ID == "" || p.Lift.ID == "" || f.foe(p.Boss) == nil || len(p.Routes) != 2 || len(p.Verses) != 2 || len(p.Notes) != 3 || len(p.Riddles) < 3 || min(p.Level, p.Gold, p.XP, p.Bonus) < 1 {
 		return fmt.Errorf("invalid vault replay")
 	}
 	for _, w := range p.Routes {
@@ -93,7 +93,7 @@ func (f *fieldSession) bellCard() *councilCard {
 	c := &councilCard{Backdrop: "vault", Approach: true, Name: p.Host, Place: p.Name, HeroID: f.Lineup[f.Leader], Clue: p.Offer}
 	if r == nil {
 		c.Question = "Which contract will you take?"
-		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, p.XP, p.Bonus)
+		c.Reward = fmt.Sprintf("%dg · %d XP · Both verses add %dg", p.Gold, f.questXP(p.Level, p.XP), p.Bonus)
 		for i, w := range p.Routes {
 			room := p.Verses[f.nextBell(i).Verse]
 			c.Replies = append(c.Replies, answer{ID: fmt.Sprintf("bell:%d:route:%d", f.Replays, i), Label: w.Name + " · " + room.Name + " · " + f.bellReward(w)})
@@ -217,11 +217,12 @@ func (f *fieldSession) bellKill(id string) {
 	}
 	f.Replay = nil
 	f.Replays++
-	f.awardXP(p.XP)
+	xp := f.questXP(p.Level, p.XP)
+	f.awardXP(xp)
 	f.Gold += gold
 	f.give(w.Material, 1)
 	f.give(w.Supply, 2)
-	f.receipt(p.Name+" · "+w.Name, p.XP, gold, f.bellReward(w))
+	f.receipt(p.Name+" · "+w.Name, xp, gold, f.bellReward(w))
 	f.Progress.Message = fmt.Sprintf("%s · %dg · %s · %s", w.Name, gold, f.bellReward(w), p.Lift.Name)
 }
 
@@ -250,7 +251,7 @@ func (f *fieldSession) bellAttack(e *foeState) bool {
 
 func (f *fieldSession) bellTask() journalEntry {
 	p, r := &f.reprise, f.Replay
-	q := journalEntry{ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: fmt.Sprintf("%d XP · %dg", p.XP, p.Gold)}
+	q := journalEntry{Level: p.Level, ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: fmt.Sprintf("%d XP · %dg", f.questXP(p.Level, p.XP), p.Gold)}
 	dest := p.Chart
 	if r != nil {
 		w := p.Routes[r.Route]

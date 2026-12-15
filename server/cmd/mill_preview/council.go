@@ -16,18 +16,19 @@ type answer struct {
 	Preview string `json:"preview,omitempty"`
 }
 type councilCard struct {
-	Quest    string   `json:"quest,omitempty"`
-	Backdrop string   `json:"backdrop,omitempty"`
-	Approach bool     `json:"approach,omitempty"`
-	Place    string   `json:"place,omitempty"`
-	Name     string   `json:"name"`
-	HeroID   string   `json:"hero_id"`
-	Clue     string   `json:"clue"`
-	Question string   `json:"question"`
-	Replies  []answer `json:"replies"`
-	Response string   `json:"response"`
-	Solved   bool     `json:"solved"`
-	Reward   string   `json:"reward"`
+	Errand   *errandDetails `json:"errand,omitempty"`
+	Quest    string         `json:"quest,omitempty"`
+	Backdrop string         `json:"backdrop,omitempty"`
+	Approach bool           `json:"approach,omitempty"`
+	Place    string         `json:"place,omitempty"`
+	Name     string         `json:"name"`
+	HeroID   string         `json:"hero_id"`
+	Clue     string         `json:"clue"`
+	Question string         `json:"question"`
+	Replies  []answer       `json:"replies"`
+	Response string         `json:"response"`
+	Solved   bool           `json:"solved"`
+	Reward   string         `json:"reward"`
 }
 
 func (f *fieldSession) conversation() *councilCard {

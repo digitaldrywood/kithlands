@@ -3,6 +3,7 @@
     "companion": "alden",
     "openings": [
       {
+        "level": 2,
         "name": "Water on credit",
         "npc": "farmer",
         "goal": 3,
@@ -17,6 +18,7 @@
         "item": "sage"
       },
       {
+        "level": 2,
         "name": "The first silver fry",
         "npc": "farmer",
         "goal": 2,
@@ -33,6 +35,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "Wire in the reeds",
         "npc": "warden",
         "goal": 5,
@@ -48,6 +51,7 @@
         "event": "kill:goblin"
       },
       {
+        "level": 4,
         "name": "A seat at supper",
         "npc": "farmer",
         "goal": 2,
@@ -67,6 +71,7 @@
     "companion": "rook",
     "openings": [
       {
+        "level": 2,
         "name": "Ash in the schoolyard",
         "npc": "hermit",
         "goal": 4,
@@ -81,6 +86,7 @@
         "item": "apple"
       },
       {
+        "level": 2,
         "name": "The kiln wakes",
         "npc": "hermit",
         "goal": 4,
@@ -97,6 +103,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "A bark of glass",
         "npc": "shaft",
         "goal": 3,
@@ -111,6 +118,7 @@
         "item": "crystal"
       },
       {
+        "level": 4,
         "name": "The root remembers",
         "npc": "hermit",
         "goal": 1,
@@ -130,6 +138,7 @@
     "companion": "mira",
     "openings": [
       {
+        "level": 2,
         "name": "A garden of names",
         "npc": "farmer",
         "goal": 3,
@@ -144,6 +153,7 @@
         "item": "honey"
       },
       {
+        "level": 2,
         "name": "A verse for Fern",
         "npc": "farmer",
         "goal": 3,
@@ -160,6 +170,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "Green lanterns",
         "npc": "warden",
         "goal": 5,
@@ -175,6 +186,7 @@
         "event": "kill:slime"
       },
       {
+        "level": 4,
         "name": "An empty bunk",
         "npc": "hermit",
         "goal": 2,
@@ -194,6 +206,7 @@
     "companion": "brin",
     "openings": [
       {
+        "level": 2,
         "name": "Names under stone",
         "npc": "shaft",
         "goal": 3,
@@ -208,6 +221,7 @@
         "item": "silver"
       },
       {
+        "level": 2,
         "name": "An exit for the night shift",
         "npc": "shaft",
         "goal": 4,
@@ -224,6 +238,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "Air below",
         "npc": "warden",
         "goal": 6,
@@ -239,6 +254,7 @@
         "event": "kill:bat"
       },
       {
+        "level": 4,
         "name": "One more at roll call",
         "npc": "shaft",
         "goal": 1,
@@ -258,6 +274,7 @@
     "companion": "kest",
     "openings": [
       {
+        "level": 2,
         "name": "Knots of white",
         "npc": "warden",
         "goal": 4,
@@ -272,6 +289,7 @@
         "item": "flax"
       },
       {
+        "level": 2,
         "name": "The interrupted trail",
         "npc": "warden",
         "goal": 4,
@@ -288,6 +306,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "A whistle in the brush",
         "npc": "hermit",
         "goal": 5,
@@ -303,6 +322,7 @@
         "event": "kill:wolf"
       },
       {
+        "level": 4,
         "name": "The long way home",
         "npc": "warden",
         "goal": 2,
@@ -322,6 +342,7 @@
     "companion": "fenn",
     "openings": [
       {
+        "level": 2,
         "name": "A counterfeit shell",
         "npc": "hermit",
         "goal": 2,
@@ -336,6 +357,7 @@
         "item": "amber"
       },
       {
+        "level": 2,
         "name": "The wrong shade",
         "npc": "hermit",
         "goal": 3,
@@ -352,6 +374,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "The second shipment",
         "npc": "farmer",
         "goal": 2,
@@ -366,6 +389,7 @@
         "event": "craft:brew"
       },
       {
+        "level": 4,
         "name": "Blue glass at the ford",
         "npc": "warden",
         "goal": 6,
@@ -386,6 +410,7 @@
     "companion": "vara",
     "openings": [
       {
+        "level": 2,
         "name": "The family stole",
         "npc": "farmer",
         "goal": 5,
@@ -400,6 +425,7 @@
         "item": "flax"
       },
       {
+        "level": 2,
         "name": "An archive in rain",
         "npc": "farmer",
         "goal": 4,
@@ -416,6 +442,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "A ring without a hand",
         "npc": "shaft",
         "goal": 4,
@@ -430,6 +457,7 @@
         "item": "silver"
       },
       {
+        "level": 4,
         "name": "The keeper’s promise",
         "npc": "hermit",
         "goal": 1,
@@ -449,6 +477,7 @@
     "companion": "oren",
     "openings": [
       {
+        "level": 2,
         "name": "A narrow crossing",
         "npc": "farmer",
         "goal": 4,
@@ -463,6 +492,7 @@
         "item": "reed"
       },
       {
+        "level": 2,
         "name": "The wandering garden",
         "npc": "farmer",
         "goal": 4,
@@ -479,6 +509,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "A silent spring",
         "npc": "hermit",
         "goal": 6,
@@ -494,6 +525,7 @@
         "event": "kill:slime"
       },
       {
+        "level": 4,
         "name": "A lantern for each boat",
         "npc": "farmer",
         "goal": 4,
@@ -513,6 +545,7 @@
     "companion": "sol",
     "openings": [
       {
+        "level": 2,
         "name": "Doors in the fog",
         "npc": "warden",
         "goal": 4,
@@ -527,6 +560,7 @@
         "item": "honey"
       },
       {
+        "level": 2,
         "name": "A beam across the bay",
         "npc": "warden",
         "goal": 3,
@@ -543,6 +577,7 @@
     ],
     "chapters": [
       {
+        "level": 3,
         "name": "The mirror code",
         "npc": "hermit",
         "goal": 3,
@@ -557,6 +592,7 @@
         "item": "silver"
       },
       {
+        "level": 4,
         "name": "Food for the watch",
         "npc": "farmer",
         "goal": 2,

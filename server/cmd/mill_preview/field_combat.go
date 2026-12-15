@@ -360,6 +360,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	if spec.Boss {
 		s.BossWins++
 	}
+	spec.XP = killXP(f.activeLevel(), e.Level, spec.XP)
 	bonus := f.grantXP(spec.XP, true)
 	s.Picked = false
 	if s.Growth > 0 {
@@ -393,6 +394,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
 	e.LootID = f.enemyDrop(p)
 	f.questKill(e)
+	f.wildHuntKill(e)
 	f.dirty = true
 }
 
@@ -958,6 +960,9 @@ func (f *fieldSession) awardXP(n int) {
 }
 
 func (f *fieldSession) grantXP(n int, kill bool) int {
+	if n <= 0 {
+		return 0
+	}
 	s := &f.Progress
 	levels := f.heroLevels(f.Lineup, f.Masteries)
 	var homeLevels [3]int

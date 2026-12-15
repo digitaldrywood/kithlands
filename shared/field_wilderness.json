@@ -1241,6 +1241,16 @@
       "race": "oren"
     },
     {
+      "id": "brine_watch",
+      "name": "Tavi the net mender",
+      "x": 4,
+      "z": 159,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "fenn"
+    },
+    {
       "id": "brine_camp",
       "name": "Sailcloth Quay",
       "x": 5,
@@ -1361,6 +1371,16 @@
       "prop": "npc",
       "wild": true,
       "race": "mira"
+    },
+    {
+      "id": "rowan_watch",
+      "name": "Perrin the orchard guard",
+      "x": -25,
+      "z": 238,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "alden"
     },
     {
       "id": "rowan_camp",
@@ -1495,6 +1515,16 @@
       "race": "brin"
     },
     {
+      "id": "clinker_watch",
+      "name": "Enna the coal runner",
+      "x": 23,
+      "z": 322,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "rook"
+    },
+    {
       "id": "clinker_camp",
       "name": "Cinder Yard",
       "x": 15,
@@ -1625,6 +1655,16 @@
       "prop": "npc",
       "wild": true,
       "race": "sol"
+    },
+    {
+      "id": "rime_watch",
+      "name": "Neri the bell keeper",
+      "x": -2,
+      "z": 397,
+      "kind": "wild",
+      "prop": "npc",
+      "wild": true,
+      "race": "kest"
     },
     {
       "id": "rime_camp",
@@ -1960,6 +2000,23 @@
   "regions": [
     {
       "id": "brine",
+      "hunt": {
+        "host": "brine_watch",
+        "title": "Before the nets go out",
+        "story": "The night crews need a clear path between the split keel and the salt flats. Sweep the trails on both banks.",
+        "objective": "Wolves or bats in Candlefen",
+        "goal": 4,
+        "xp": 24,
+        "gold": 16,
+        "quality": 1,
+        "patrols": [
+          "brine_pack0",
+          "brine_pack1",
+          "brine_pack2",
+          "brine_pack3",
+          "brine_pack4"
+        ]
+      },
       "name": "Candlefen",
       "title": "Night of the Lanterns",
       "z": 160,
@@ -2010,6 +2067,23 @@
     },
     {
       "id": "rowan",
+      "hunt": {
+        "host": "rowan_watch",
+        "title": "Honey on the road",
+        "story": "A broken honey cart drew scavengers to both ends of the timber road. Keep the next wagon safe.",
+        "objective": "Goblins or wolves in Hartwood",
+        "goal": 5,
+        "xp": 36,
+        "gold": 25,
+        "quality": 2,
+        "patrols": [
+          "rowan_pack0",
+          "rowan_pack1",
+          "rowan_pack2",
+          "rowan_pack3",
+          "rowan_pack4"
+        ]
+      },
       "name": "Hartwood",
       "title": "The Last Blue Hive",
       "z": 240,
@@ -2060,6 +2134,23 @@
     },
     {
       "id": "clinker",
+      "hunt": {
+        "host": "clinker_watch",
+        "title": "The charcoal run",
+        "story": "Our kiln has one load of fuel left. Clear the mine tracks for the charcoal runners. Check the bends again on your way back.",
+        "objective": "Slimes or goblins in Sootscar",
+        "goal": 6,
+        "xp": 50,
+        "gold": 34,
+        "quality": 2,
+        "patrols": [
+          "clinker_pack0",
+          "clinker_pack1",
+          "clinker_pack2",
+          "clinker_pack3",
+          "clinker_pack4"
+        ]
+      },
       "name": "Sootscar",
       "title": "A Furnace for Winter",
       "z": 320,
@@ -2110,6 +2201,23 @@
     },
     {
       "id": "rime",
+      "hunt": {
+        "host": "rime_watch",
+        "title": "Silence on the ridge",
+        "story": "The bell crews are stranded above the snow line. Patrol both ridges until the way down stays clear.",
+        "objective": "Bats or slimes in Cloudbreak",
+        "goal": 7,
+        "xp": 66,
+        "gold": 44,
+        "quality": 3,
+        "patrols": [
+          "rime_pack0",
+          "rime_pack1",
+          "rime_pack2",
+          "rime_pack3",
+          "rime_pack4"
+        ]
+      },
       "name": "Cloudbreak",
       "title": "A Sky Without Stars",
       "z": 400,

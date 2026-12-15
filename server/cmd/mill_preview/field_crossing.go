@@ -15,7 +15,7 @@ type crossingShrine struct {
 type crossingTale struct {
 	ID, Title, Intro, Interlude, Showdown, Finish string
 	Map, Seal, Guardian                           string
-	XP, Gold, Quality                             int
+	Level, XP, Gold, Quality                      int
 	Keeper                                        foeSpec
 	Shrines                                       []crossingShrine
 	Gates, Voices                                 map[string]string
@@ -50,7 +50,7 @@ func (f *fieldSession) tollKeeper() *foeState {
 
 func (f *fieldSession) checkCrossing() error {
 	t := f.wild.Crossing
-	if t.ID == "" || t.Title == "" || t.XP <= 0 || t.Gold <= 0 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Shrines) != 3 || len(t.Gates) < 2 {
+	if t.ID == "" || t.Title == "" || t.Level < 1 || t.XP <= 0 || t.Gold <= 0 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Shrines) != 3 || len(t.Gates) < 2 {
 		return fmt.Errorf("invalid crossing rules")
 	}
 	ids := []string{t.Map, t.Seal}
@@ -172,10 +172,11 @@ func (f *fieldSession) visitCrossing(id string) {
 			return
 		}
 		f.questItem(passage, 1)
-		f.awardXP(t.XP)
+		xp := f.questXP(t.Level, t.XP)
+		f.awardXP(xp)
 		f.Gold += t.Gold
 		prize := f.rollGear("", t.Quality)
-		f.receipt(t.Title, t.XP, t.Gold, prize)
+		f.receipt(t.Title, xp, t.Gold, prize)
 		f.Progress.Message = t.Finish + " • " + prize
 		if f.Pinned == t.ID {
 			f.Pinned = ""
@@ -209,7 +210,7 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
 		return
 	}
 	t := f.wild.Crossing
-	row := journalEntry{ID: t.ID, Name: t.Title, Description: t.Intro, Reward: fmt.Sprintf("%d XP · %d gold · %s gear · two shortcuts", t.XP, t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[passage] > 0}
+	row := journalEntry{Level: t.Level, ID: t.ID, Name: t.Title, Description: t.Intro, Reward: fmt.Sprintf("%d XP · %d gold · %s gear · two shortcuts", f.questXP(t.Level, t.XP), t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[passage] > 0}
 	n := f.Marks[readings]
 	destination := t.Map
 	switch {

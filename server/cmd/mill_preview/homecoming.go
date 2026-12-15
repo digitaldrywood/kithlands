@@ -9,7 +9,7 @@ func (f *fieldSession) checkHomecoming(known map[string]bool) error {
 	}
 	known[lockQuest] = true
 	for _, q := range f.court.Dock.Homecoming {
-		if known[q.ID] || q.After != after || q.Name == "" || q.Description == "" || q.Coda == "" || q.Objective == "" || q.Goal <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" {
+		if q.Level != f.court.Dock.Level || known[q.ID] || q.After != after || q.Name == "" || q.Description == "" || q.Coda == "" || q.Objective == "" || q.Goal <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || f.place(q.To).ID == "" {
 			return fmt.Errorf("invalid homecoming chapter %q", q.ID)
 		}
 		if q.Item == "" && (q.Event != "done:"+after || q.Goal != 1) || q.Item != "" && (q.Event != "" || f.material(q.Item).ID == "") {

@@ -167,6 +167,11 @@ func TestDetourCargoReload(t *testing.T) {
 			f.warp(host.point)
 			f.visitDetour(host)
 			f.reply("reply:detour:" + d.ID + ":accept")
+			next := host.ID
+			if d.Detour.Bakery != nil {
+				f.Marks["load:"+detourID(d.ID)] = 1
+				next = workID(d.ID, 0)
+			}
 			path := filepath.Join(t.TempDir(), "delivery.json")
 			for _, want := range []string{d.ID, ""} {
 				if err := f.save(path); err != nil {
@@ -185,7 +190,7 @@ func TestDetourCargoReload(t *testing.T) {
 					stop := f.place(view.Destination)
 					f.warp(stop.point)
 					f.visitDetour(stop)
-				} else if view.Lit != 1 || view.Destination != host.ID {
+				} else if view.Lit != 1 || view.Destination != next {
 					t.Fatalf("lost first delivery after reload: %+v", view)
 				}
 			}
@@ -245,8 +250,15 @@ func TestDetourHostConversation(t *testing.T) {
 					t.Fatalf("host %s, got %+v, %+v", status, v.Detour, c)
 				}
 				p := d.Detour
+				info := c.Errand
+				if info == nil || info.Item != f.material(p.Item).Name || info.Icon == "" || info.Quantity != 2 || info.Gold != p.Gold || info.Status != status || info.Count != old.count || info.Goal != old.goal || info.Lit != old.mask {
+					t.Fatalf("wrong quest details %+v", info)
+				}
+				if (len(info.Steps) == 3) != (p.Mode == "ferry" || p.Mode == "gather") || (info.Cargo != "") != old.load {
+					t.Fatalf("wrong checklist %+v", info)
+				}
 				cargo := ""
-				if action == "follow" && p.Mode == "ferry" {
+				if old.load && p.Mode == "ferry" {
 					cargo = d.ID
 				}
 				if v.Detour.Cargo != cargo {
@@ -260,7 +272,7 @@ func TestDetourHostConversation(t *testing.T) {
 					t.Fatal(f.events)
 				}
 				if action == "" {
-					if !c.Solved || len(c.Replies) > 0 {
+					if c.Solved != (status == "done") || len(c.Replies) > 0 {
 						t.Fatal("reopened reward")
 					}
 				} else if c.Solved || len(c.Replies) != 1 || "reply:"+c.Replies[0].ID != prefix+action {
@@ -272,8 +284,8 @@ func TestDetourHostConversation(t *testing.T) {
 			f.reply(prefix + "refill")
 			talk("offer", "accept")
 			f.reply(prefix + "accept")
-			talk("active", "follow")
-			if d.Detour.Mode == "ferry" {
+			talk("active", "")
+			if d.Detour.Mode == "ferry" && d.Detour.Bakery == nil {
 				if !strings.Contains(f.conversation().Response, d.Detour.Carry) {
 					t.Fatal("missing cargo")
 				}
@@ -284,12 +296,12 @@ func TestDetourHostConversation(t *testing.T) {
 					t.Fatal("duplicate accept refilled cargo")
 				}
 				f.reply(prefix + "refill")
-				talk("active", "follow")
+				talk("active", "")
 			}
-			dest := stopID(d.ID, f.trail(d).next)
+			at := f.anchor()
 			f.reply(prefix + "follow")
-			if f.pending != dest || len(f.path) == 0 || f.conversation() != nil {
-				t.Fatal("follow did not leave host")
+			if f.pending != "" || len(f.path) != 0 || f.anchor() != at {
+				t.Fatal("dialogue moved player")
 			}
 			f.warp(host.point)
 			f.pending = ""
@@ -297,12 +309,149 @@ func TestDetourHostConversation(t *testing.T) {
 			f.Marks["order:"+key] = len(d.Detour.Sequence)
 			delete(f.Marks, "load:"+key)
 			gold := f.Gold
+			xp := f.Progress.XP
 			talk("ready", "complete")
+			reward := f.conversation().Errand.XP
+			if reward < 1 || reward > d.Detour.XP || f.conversation().Errand.Level != d.Detour.Level {
+				t.Fatal("invalid quest XP", reward)
+			}
 			f.reply(prefix + "complete")
 			talk("done", "")
 			f.reply(prefix + "complete")
-			if f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 {
+			if f.Progress.XP != xp+reward || f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 {
 				t.Fatal("incorrect payout")
+			}
+		})
+	}
+}
+
+func TestDetourBakery(t *testing.T) {
+	f := fresh(t)
+	const id = "alden"
+	f.storyAction("story:" + id)
+	host := f.place(stopID(id, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:alden:accept")
+	f.reply("reply:detour:alden:refill")
+	d := f.story(id)
+	if f.trail(d).load || f.detourCard().Errand.Work == "" || f.frame(false).Detour.Work == "" {
+		t.Fatal("accepted without work")
+	}
+	station := func(n int) fieldSite { return f.place(workID(id, n)) }
+	work := func(n int) {
+		t.Helper()
+		site := station(n)
+		f.warp(site.point)
+		pulse(f, fieldCommand{Action: "use:" + site.ID})
+		if f.gathering != site.ID {
+			t.Fatalf("no cast at %s", site.Name)
+		}
+		for range 100 {
+			pulse(f, fieldCommand{})
+			if f.gathering == "" {
+				return
+			}
+		}
+		t.Fatal("cast never finished")
+	}
+	for _, n := range []int{2, 3} {
+		if _, ok := f.siteAction(station(n)); ok {
+			t.Fatal("missing ingredients accepted")
+		}
+	}
+	f.warp(station(0).point)
+	pulse(f, fieldCommand{Action: "use:" + station(0).ID})
+	pulse(f, fieldCommand{DX: 1})
+	if f.gathering != "" || f.Marks["wheat:"+detourID(id)] != 0 {
+		t.Fatal("interrupted harvest counted")
+	}
+	work(0)
+	work(1)
+	path := filepath.Join(t.TempDir(), "wheat.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f = loaded
+	if f.Marks["wheat:"+detourID(id)] != 2 {
+		t.Fatal("lost wheat")
+	}
+	for range 7 {
+		work(1)
+	}
+	if _, ok := f.siteAction(station(0)); ok {
+		t.Fatal("excess wheat")
+	}
+	for range 3 {
+		work(2)
+	}
+	if _, ok := f.siteAction(station(2)); ok {
+		t.Fatal("reused wheat")
+	}
+	work(3)
+	if _, ok := f.siteAction(station(3)); ok || !f.trail(d).load || f.Marks["flour:"+detourID(id)] != 2 {
+		t.Fatal("invalid basket")
+	}
+}
+
+func TestDetourTaskChannels(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		if len(d.Detour.Tasks) == 0 {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply("reply:detour:" + d.ID + ":accept")
+			site := f.place(stopID(d.ID, 3))
+			f.warp(site.point)
+			useSite := fieldCommand{Action: "use:" + site.ID}
+			pulse(f, useSite)
+			pulse(f, fieldCommand{DX: 1})
+			if f.gathering != "" || f.Marks["work:"+site.ID] != 0 || f.trail(d).mask != 0 {
+				t.Fatal("movement did not interrupt work")
+			}
+			for n, task := range d.Detour.Tasks {
+				f.warp(site.point)
+				opt, ok := f.siteAction(site)
+				if !ok || opt.Label != task.Action {
+					t.Fatal("wrong action", n, opt)
+				}
+				pulse(f, useSite)
+				if f.gathering != site.ID || f.trail(d).mask != 0 {
+					t.Fatal("missing channel", n)
+				}
+				for range 100 {
+					pulse(f, fieldCommand{})
+					if f.gathering == "" {
+						break
+					}
+				}
+				if n+1 < len(d.Detour.Tasks) {
+					path := filepath.Join(t.TempDir(), "work.json")
+					if err := f.save(path); err != nil {
+						t.Fatal(err)
+					}
+					loaded, err := testGame(t).newField(fieldShared, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					f = loaded
+					v := f.frame(false).Detour
+					if f.Marks["work:"+site.ID] != n+1 || v.Destination != site.ID || !strings.Contains(v.Work, d.Detour.Tasks[n+1].Action) {
+						t.Fatalf("lost work %+v", v)
+					}
+				}
+			}
+			if _, ok := f.siteAction(site); ok || f.trail(d).mask != 4 || f.Marks["work:"+site.ID] != 0 {
+				t.Fatal("incorrect task completion")
 			}
 		})
 	}

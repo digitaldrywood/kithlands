@@ -13,7 +13,13 @@ import (
 type wildStep struct {
 	Site, Objective, Text, Item, Source, Guardian string
 }
+type wildHunt struct {
+	Host, Title, Story, Objective string
+	Goal, XP, Gold, Quality       int
+	Patrols                       []string
+}
 type wildRegion struct {
+	Hunt                     wildHunt
 	ID, Name, Title, Exit    string
 	Arrival                  point
 	Z                        float64
@@ -89,6 +95,17 @@ func (f *fieldSession) checkWild() error {
 		if p, _ := f.mesh.project(r.Arrival); p != r.Arrival || !w.Wilderness.inside(p) || w.Routes[r.Exit] == "" || len(r.Steps) < 2 || r.ID == "" || r.Quality < 1 || r.Quality >= len(f.economy.Rarities) {
 			return fmt.Errorf("invalid region %s", r.ID)
 		}
+		h := r.Hunt
+		host := f.place(h.Host)
+		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || h.Quality < 1 || h.Quality >= len(f.economy.Rarities) || len(h.Patrols) == 0 {
+			return fmt.Errorf("invalid wilderness hunt %s", r.ID)
+		}
+		for _, id := range h.Patrols {
+			e := f.foe(id)
+			if e == nil || !strings.HasPrefix(id, r.ID+"_pack") || f.rules.Foes[e.Kind].Boss {
+				return fmt.Errorf("invalid patrol %s for %s", id, r.ID)
+			}
+		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
 			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || w.Foes[s.Guardian].Name == "") || s.Item != "" && f.economy.Nodes[s.Source].Item != s.Item {
@@ -122,6 +139,18 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 		return o, f.deltaOption(s.ID)
 	}
 	for _, r := range f.wild.Regions {
+		if s.ID == r.Hunt.Host {
+			h := r.Hunt
+			switch {
+			case f.Marks[s.ID] == 0:
+				o.Label = "Accept " + h.Title
+			case f.Marks["hunt:"+s.ID] >= h.Goal:
+				o.Label = "Claim " + h.Title
+			default:
+				o.Label = "Check " + h.Title
+			}
+			return o, !f.done(s.ID)
+		}
 		i := f.wildStep(r)
 		if i < len(r.Steps) && r.Steps[i].Site == s.ID {
 			return option{ID: s.ID, Label: r.Steps[i].Objective}, true
@@ -181,6 +210,12 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		return true
 	}
 	for _, r := range f.wild.Regions {
+		if s.ID == r.Hunt.Host {
+			if f.near(s) && !f.inBattle() {
+				f.visitHunt(r)
+			}
+			return true
+		}
 		i := f.wildStep(r)
 		if i == len(r.Steps) || r.Steps[i].Site != s.ID {
 			continue
@@ -197,11 +232,12 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		f.questItem("route:"+r.ID, 1)
 		f.Progress.Message = step.Text
 		if i+1 == len(r.Steps) {
-			f.awardXP(r.XP)
+			xp := f.questXP(r.Level, r.XP)
+			f.awardXP(xp)
 			f.Gold += r.Gold
 			prize := f.rollGear("", r.Quality)
-			f.receipt(r.Title, r.XP, r.Gold, prize)
-			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", r.XP, r.Gold, prize)
+			f.receipt(r.Title, xp, r.Gold, prize)
+			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", xp, r.Gold, prize)
 			if f.Pinned == r.ID {
 				f.Pinned = ""
 			}
@@ -219,6 +255,9 @@ func (f *fieldSession) canPinWild(id string) bool {
 		return f.Progress.Size == 3 && f.Marks[passage] == 0
 	}
 	for _, r := range f.wild.Regions {
+		if r.Hunt.Host == id && !f.done(id) && (f.Marks[id] > 0 || f.inHuntDistrict(r, f.anchor())) {
+			return true
+		}
 		if r.ID == id && f.wildStep(r) < len(r.Steps) {
 			return true
 		}
@@ -251,7 +290,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {
 		i := f.wildStep(r)
-		row := journalEntry{ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", i, len(r.Steps)), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", r.XP, r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
+		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", i, len(r.Steps)), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", f.questXP(r.Level, r.XP), r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
 		if i > 0 {
@@ -283,6 +322,95 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	} else {
 		frame.Quests = append(frame.Quests, rows...)
 	}
+	for _, r := range regions {
+		if f.Marks[r.Hunt.Host] > 0 || f.inHuntDistrict(r, pos) || f.Pinned == r.Hunt.Host {
+			frame.Quests = append(frame.Quests, f.huntNotice(r))
+		}
+	}
 	f.crossingFrame(frame, inside)
 	f.deltaFrame(frame, inside)
+}
+
+func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {
+	if !f.wild.Wilderness.inside(p) || f.wild.Delta.Sunwash.inside(p) {
+		return false
+	}
+	for _, other := range f.wild.Regions {
+		if other.Z < r.Z && p.Z < (other.Z+r.Z)/2 || other.Z > r.Z && p.Z >= (other.Z+r.Z)/2 {
+			return false
+		}
+	}
+	return true
+}
+
+func (f *fieldSession) wildHuntKill(e *foeState) {
+	for _, r := range f.wild.Regions {
+		h := r.Hunt
+		key := "hunt:" + h.Host
+		if f.Marks[h.Host] == 0 || f.done(h.Host) || f.Marks[key] >= h.Goal || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
+			continue
+		}
+		f.questItem(key, 1)
+		f.Progress.Message += fmt.Sprintf(" • %s %d/%d", h.Title, f.Marks[key], h.Goal)
+		if f.Marks[key] == h.Goal {
+			f.Progress.Message += " • Return to " + f.place(h.Host).Name
+		}
+		return
+	}
+}
+
+func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
+	h := r.Hunt
+	n := f.Marks["hunt:"+h.Host]
+	host := f.place(h.Host)
+	xp := f.questXP(r.Level, h.XP)
+	row := journalEntry{ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s gear", xp, h.Gold, f.economy.Rarities[h.Quality]), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
+	switch {
+	case row.Done:
+		row.Progress = "Complete"
+		row.Action = ""
+	case f.Marks[h.Host] == 0:
+		row.Label = "Accept " + h.Title
+		row.Objective = "Meet " + host.Name
+		row.Description += " • " + h.Objective
+	case n >= h.Goal:
+		row.Ready = true
+		row.Label = "Return to " + host.Name
+		row.Objective = "Return to " + host.Name
+	default:
+		row.Label = h.Objective
+		row.Objective = h.Objective
+		if f.inHuntDistrict(r, f.anchor()) {
+			row.Action = ""
+		}
+	}
+	if !row.Done && !f.wild.Wilderness.inside(f.anchor()) {
+		row.Action = "use:roads"
+	}
+	return row
+}
+
+func (f *fieldSession) visitHunt(r wildRegion) {
+	h := r.Hunt
+	row := f.huntNotice(r)
+	switch {
+	case row.Done:
+		return
+	case row.Ready:
+		xp := f.questXP(r.Level, h.XP)
+		f.questItem("done:"+h.Host, 1)
+		f.Gold += h.Gold
+		f.awardXP(xp)
+		prize := f.rollGear("", h.Quality)
+		f.receipt(h.Title, xp, h.Gold, prize)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", h.Title, xp, h.Gold, prize)
+		if f.Pinned == h.Host {
+			f.Pinned = ""
+		}
+	case f.Marks[h.Host] == 0:
+		f.questItem(h.Host, 1)
+		f.Progress.Message = fmt.Sprintf("%s • %s 0/%d", h.Title, h.Objective, h.Goal)
+	default:
+		f.Progress.Message = h.Objective + " • " + row.Progress
+	}
 }

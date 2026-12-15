@@ -50,3 +50,42 @@ func TestFieldCurveMigration(t *testing.T) {
 		}
 	}
 }
+
+func TestFixedDifficultyExperience(t *testing.T) {
+	for gap, want := range []int{100, 100, 100, 100, 100, 100, 80, 60, 40, 20, 10, 10} {
+		if got := questRewardXP(2+gap, 2, 100); got != want {
+			t.Fatalf("quest gap %d: got %d, want %d", gap, got, want)
+		}
+	}
+	for _, c := range [][3]int{{1, 1, 100}, {1, 2, 105}, {1, 8, 120}, {5, 1, 20}, {6, 1, 0}, {8, 4, 33}, {9, 4, 0}, {10, 5, 28}, {10, 4, 0}, {12, 7, 37}, {15, 9, 0}, {15, 10, 37}} {
+		if got := killXP(c[0], c[1], 100); got != c[2] {
+			t.Fatalf("level %d vs %d: got %d, want %d", c[0], c[1], got, c[2])
+		}
+	}
+}
+
+func TestVeteranValeRewards(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[10])
+	e := f.foe("mill_bat")
+	f.warp(e.point)
+	before := f.Progress.XP
+	f.hit(e, 0, e.HP+100, "attack")
+	if e.HP > 0 || f.Progress.XP != before || e.Level != 1 {
+		t.Fatal("gray bat changed experience or level", e.Level, e.HP, f.Progress.XP-before)
+	}
+	w := f.place("warden")
+	f.warp(w.point)
+	f.questSite(w)
+	for _, q := range f.frame(false).Quests {
+		if q.Level <= 0 {
+			t.Fatal("missing fixed level", q.ID)
+		}
+		if q.ID == "letter" && (q.Level != 1 || q.Reward != "1 XP · 4 gold") {
+			t.Fatal("wrong preview", q)
+		}
+	}
+	if !f.questAction("quest:letter") || f.Progress.XP != before+1 {
+		t.Fatal("wrong veteran quest reward", f.Progress.XP-before)
+	}
+}

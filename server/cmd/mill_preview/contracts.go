@@ -200,7 +200,7 @@ func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
 		gold = f.tempestGold(gold)
 		quality += f.rules.Tempest.Rarity
 	}
-	return 24 + 12*tier, gold, quality
+	return f.questXP(contractLevel(tier), 24+12*tier), gold, quality
 }
 
 func (f *fieldSession) leaveContract(won bool) {
@@ -275,6 +275,8 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	f.dirty = true
 	return true
 }
+func contractLevel(tier int) int { return 4 + 2*tier }
+
 func (f *fieldSession) spawnWave() {
 	c := f.Contract
 	c.Wave++
@@ -287,7 +289,7 @@ func (f *fieldSession) spawnWave() {
 			continue
 		}
 		spec := f.rules.Foes[kind]
-		level := min(10, 2+c.Tier+f.level()/3)
+		level := contractLevel(c.Tier)
 		hp := spec.HP + 50 + level*11 + 25*(c.Tier-1)
 		name := spec.Name
 		if stage.Elite != "" {
@@ -371,7 +373,7 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if stage.Waves > 1 && c.Wave > 0 {
 			progress += fmt.Sprintf(" • Wave %d/%d", c.Wave, stage.Waves)
 		}
-		v.Story = storyCard{ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
+		v.Story = storyCard{Level: contractLevel(c.Tier), ID: d.ID, Name: d.Name, Description: d.Description + f.accordRecall(d.ID) + " " + d.Guardian.Warning, Objective: stage.Objective, Label: "Track objective", Action: "use:" + goal.ID, Progress: progress}
 		v.Objective = stage.Objective
 		if stage.Elite != "" {
 			v.Story.Description = d.Guardian.Warning
@@ -406,6 +408,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("%d XP • %d gold • %s", xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

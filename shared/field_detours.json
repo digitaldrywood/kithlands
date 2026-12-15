@@ -1,13 +1,19 @@
 {
   "alden": {
-    "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":14,
-    "hook":"“The flood cut off all three ovens past the southern mill. Can you row my last loaves out while they’re warm?”",
+    "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":14, "level":1, "xp":24,
+    "bakery":{"sheaves":3,"sites":[
+      {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
+      {"x":5,"z":45,"name":"East wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
+      {"x":-4,"z":38,"name":"Quay mill","model":"Bushel","action":"Grind flour","seconds":1.8},
+      {"x":4,"z":39,"name":"Bread oven","model":"Kettle","action":"Bake bread","seconds":2.4}
+    ]},
+    "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Will you bake for us?”",
     "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",
     "ready":"“Three baskets delivered and every shutter open! Come get your share of the day’s takings.”",
-    "help":"Pick up a bread basket from Kit for each island. Deliver in any order and come back for another load.",
+    "help":"Cut three sheaves at either wheat patch. Grind them at the quay mill, bake a basket at the bread oven and deliver it. Repeat for each island.",
     "carry":"Warm loaves aboard", "finish":"“Look at all those open shutters. From my quay the islands look like one long supper table.”",
     "stops":[
-      {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit folds a coat around the loaves to keep the rain off."},
+      {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit lends you a sickle and clears the mill."},
       {"x":-28,"z":48,"name":"Gull oven","model":"Kettle","line":"The first crust goes to the gull that guided the boat."},
       {"x":-4,"z":65,"name":"Driftwood kitchen","model":"Wheat","line":"Three generations split a loaf under an upturned hull."},
       {"x":30,"z":58,"name":"Little Lock","model":"Beacon","line":"The night watch has been eating raw flour. Today they can leave the sack shut."}
@@ -18,7 +24,7 @@
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
-    "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "item":"amber", "gold":18,
+    "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "item":"amber", "gold":18, "level":1, "xp":18,
     "hook":"“I know the hum of every vent south of the orchard. Today I can hear the glass cooling on my bench.”",
     "active":"“I can hear the vents from here. We need all three humming together before I can open the kiln.”",
     "ready":"“Hear that low chord? All three vents are clear. I’ve saved you some of our best amber.”",
@@ -36,11 +42,12 @@
     "paths":[[[-25,23],[-29,45],[-17,61],[0,66],[18,60],[28,45],[25,23]],[[28,45],[14,39],[1,42],[-13,39],[-29,45]],[[0,23],[1,42]]]
   },
   "mira": {
-    "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":13,
+    "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":13, "level":1, "xp":13,
     "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
     "active":"“I’ll keep the cocoons warm. A dusting of each kind of pollen should coax the moths out.”",
     "ready":"“All three colors on one little brush. Let me give you your flowers before the moths wake.”",
-    "help":"Gather a trace of pollen from each petal of Mothveil. A little is enough. Leave the flowers standing.",
+    "help":"Brush each of the three petals from edge to center. Take three samples per petal and leave the flowers standing.",
+    "tasks":[{"action":"Brush petal edge","seconds":1.1},{"action":"Brush petal veins","seconds":1.1},{"action":"Collect center pollen","seconds":1.4}],
     "finish":"“I felt one wing tickle my thumb. By the time I opened my hands the whole garden was white with moths.”",
     "stops":[
       {"x":0,"z":-43,"name":"Lume’s garden","model":"Rosewood","line":"Lume hands you a brush made of her own hair."},
@@ -54,7 +61,7 @@
     "paths":[[[0,-24],[0,-43],[-13,-33],[-32,-52],[-12,-55],[0,-43],[12,-55],[30,-51],[15,-34],[0,-43]], [[-12,-55],[0,-66],[12,-55]]]
   },
   "brin": {
-    "host":"Nell", "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15,
+    "host":"Nell", "name":"Under the counting house", "district":"The Hanging Cut", "role":"Miner", "mode":"order", "item":"silver", "gold":15, "level":1, "xp":15,
     "hook":"“Dad’s cart still runs on the old incline south of the mine. I’ve kept his stop key for six winters.”",
     "active":"“I’m listening for the cart. If the brake catches again, start there and take it slow.”",
     "ready":"“You caught it! I can hear Dad’s lunchbox rattling. Let me settle up with you first.”",
@@ -73,11 +80,12 @@
     "paths":[[[24,24],[25,41],[4,43],[-16,39],[-28,55],[-11,55],[3,65],[27,65],[34,55],[25,41]],[[0,24],[4,43]]]
   },
   "kest": {
-    "host":"Tal", "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16,
+    "host":"Tal", "name":"The wind census", "district":"Three Sisters", "role":"Courier", "mode":"survey", "item":"fern", "gold":16, "level":1, "xp":16,
     "hook":"“A rockslide took out a roost north of the high pines. I’ve got medicine to fly out and two ribbons left.”",
     "active":"“I’ve packed the medicine. Once I see both ribbons I can chart the summer run.”",
     "ready":"“Two ribbons snapping in the wind. I can fly that route. Your courier’s fee is here.”",
-    "help":"Survey any two peaks. The first two you mark become the summer route. The third is left to the wild flocks.",
+    "help":"Read the wind and tie a ribbon at each of two peaks. Your markers set the summer route. Leave the third peak to the wild flocks.",
+    "tasks":[{"action":"Read the wind","seconds":1.8},{"action":"Tie a ribbon","seconds":1.2}],
     "finish":"“I’m flying your route with the first basket. All that medicine fits in the palm of my hand.”",
     "stops":[
       {"x":-26,"z":-44,"name":"Tal’s map tent","model":"Banner","line":"Tal gives you two ribbons. There will be no third."},
@@ -91,7 +99,7 @@
     "paths":[[[-24,-24],[-26,-44],[-13,-51],[-34,-66]],[[-13,-51],[3,-58],[16,-45],[33,-65]],[[16,-45],[24,-24]]]
   },
   "fenn": {
-    "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17,
+    "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17, "level":1, "xp":17,
     "hook":"“Three wreck buoys hang north of Glasshouse Hollow. I hear the oldest singing in my sleep. Will you answer it?”",
     "active":"“I still hear those four notes. Low, high, low, then the note between them.”",
     "ready":"“Four clear notes and the buoy’s coming up! Take your share before I dive.”",
@@ -110,7 +118,7 @@
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
-    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "item":"crystal", "gold":18,
+    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "item":"crystal", "gold":18, "level":1, "xp":18,
     "hook":"“Ice shut the sun out of the southern court. I promised the readers downstairs I’d bring them a sunrise.”",
     "active":"“I’ve trimmed the library lamps. We’ll need them until all three mirrors catch the light.”",
     "ready":"“All three mirrors are shining. Come take your crystal while the light’s on it.”",
@@ -128,11 +136,12 @@
     "paths":[[[-24,24],[-24,42],[-35,53],[-27,64],[-6,67],[7,54],[23,60],[33,40],[12,39],[0,24]], [[-24,42],[-5,39],[7,54]]]
   },
   "oren": {
-    "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":15,
+    "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":15, "level":1, "xp":15,
     "hook":"“The mothers sleep standing up in the north marsh. I can hear the dry earth cracking around their roots.”",
     "active":"“I’ll keep the spring clear. One cup at the roots is enough to carry a mother through the drought.”",
     "ready":"“All three mothers are stirring. I’ve put aside some honey for you.”",
-    "help":"Fill one bark cup at Linn’s spring. Carry it to any sleeping tree, then return for the next cup.",
+    "help":"Fill one bark cup at Linn’s spring. Water the roots of any sleeping tree, then return for the next cup.",
+    "tasks":[{"action":"Water the roots","seconds":1.8}],
     "carry":"One cup of spring water", "finish":"“All three bent down to brush my brow. The oldest still remembers my name.”",
     "stops":[
       {"x":0,"z":-45,"name":"Linn’s spring","model":"HeartSpring","line":"The cup closes like a bud. There is enough water for one tree."},
@@ -146,11 +155,12 @@
     "paths":[[[0,-24],[-11,-35],[0,-45],[15,-42],[32,-42]],[[0,-45],[-8,-57],[-21,-46],[-33,-53]],[[-8,-57],[1,-68],[16,-66],[15,-42]], [[32,-42],[24,-24]]]
   },
   "sol": {
-    "host":"Vael", "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16,
+    "host":"Vael", "name":"On both sides of the tide", "district":"The Salt Cloisters", "role":"Warden", "mode":"survey", "item":"sage", "gold":16, "level":1, "xp":16,
     "hook":"“Our pilgrims lost the low tide road north of the cloister. I have three doors to mark and oil for two lamps.”",
     "active":"“I’ll wait here for the pilgrims. Two lights will guide them and leave the birds a dark shore.”",
     "ready":"“Both lamps are lit. I’ve set your payment aside here at the cloister.”",
-    "help":"Choose two doors. Your decision determines which lamps are kept burning. Leave one stretch dark for the nesting birds.",
+    "help":"Trim the wick and light the lamp at each of two gates. Leave one stretch dark for the nesting birds.",
+    "tasks":[{"action":"Trim the wick","seconds":1.2},{"action":"Light the lamp","seconds":1.6}],
     "finish":"“I see two gold arches in the marsh. The first pilgrims are coming through with their shoes in their hands.”",
     "stops":[
       {"x":24,"z":-43,"name":"Keeper Vael","model":"Candles","line":"Vael divides the last oil between two small flasks."},

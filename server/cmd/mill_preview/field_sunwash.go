@@ -179,14 +179,15 @@ func (f *fieldSession) visitDelta(id string) string {
 			return t.Release
 		}
 		f.questItem(deltaDone, 1)
-		f.awardXP(t.XP)
+		xp := f.questXP(t.Level, t.XP)
+		f.awardXP(xp)
 		f.Gold += t.Gold
 		prize := f.rollGear("", t.Quality)
-		f.receipt(t.Title, t.XP, t.Gold, prize)
+		f.receipt(t.Title, xp, t.Gold, prize)
 		if f.Pinned == t.ID {
 			f.Pinned = ""
 		}
-		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, t.XP, t.Gold, prize)
+		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, xp, t.Gold, prize)
 	case "sun_heart":
 		d := f.deltaState()
 		if i := d.hint(); i >= 0 {
@@ -224,7 +225,7 @@ func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
 	if local {
 		frame.Delta = &d
 	}
-	row := journalEntry{Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", t.XP, t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
+	row := journalEntry{Level: t.Level, Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", f.questXP(t.Level, t.XP), t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
 	dest := "sun_home"
 	switch {
 	case row.Done:

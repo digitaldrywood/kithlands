@@ -330,10 +330,11 @@ func (f *fieldSession) advanceFrontier() {
 	}
 	if !f.Rescue.Reckoning && f.Rescue.Index == f.rescue.Boundary {
 		f.exitFrontier()
-		f.awardXP(f.rescue.XP)
+		xp := f.questXP(10, f.rescue.XP)
+		f.awardXP(xp)
 		f.Gold += f.rescue.Gold
-		f.receipt(f.rescue.Name, f.rescue.XP, f.rescue.Gold, f.rescue.Reward.Name)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, f.rescue.XP, f.rescue.Gold)
+		f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name)
+		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
 	} else {
 		f.deployFrontier()
 		f.Progress.Message = s.Text
@@ -394,7 +395,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		v.Objective = r.Objective
 		r.Action = "use:" + s.ID
 		r.Label = "Track objective"
-		v.Story = storyCard{ID: "confluence", Name: r.Name, Objective: r.Objective, Description: r.Description, Progress: r.Progress, Label: r.Label, Action: r.Action}
+		v.Story = storyCard{Level: 10, ID: "confluence", Name: r.Name, Objective: r.Objective, Description: r.Description, Progress: r.Progress, Label: r.Label, Action: r.Action}
 	case !r.Available:
 		r.Objective = "Defeat the Belfry Queen and assemble three heroes."
 	case f.canSwap():

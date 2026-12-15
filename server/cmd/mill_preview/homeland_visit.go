@@ -87,7 +87,7 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 	f.detourFrame(d, frame)
 	f.projectFrame(d, frame)
 	frame.Visiting = d.ID
-	frame.Story = storyCard{
+	frame.Story = storyCard{Level: 1,
 		ID: d.ID, Name: f.hero(d.ID).Homeland, Progress: "Visit",
 		Description: fmt.Sprintf("%s • %s and %s. Visit %s for training or open the journal for your town project.", d.Workshop.Name, d.Workshop.Merchant, d.Workshop.Bench, d.Resident),
 		Objective:   d.Workshop.Name,

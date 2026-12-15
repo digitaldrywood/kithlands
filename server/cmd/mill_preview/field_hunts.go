@@ -140,9 +140,7 @@ func (f *fieldSession) quarryHint(id string) string {
 }
 
 func (f *fieldSession) callLevel(id string) int {
-	b := &f.economy.Hunts
-	base := b.bySite[id].baseLevel
-	return max(base, min(f.activeLevel(), base+b.MaxExtraLevels))
+	return f.economy.Hunts.bySite[id].baseLevel
 }
 
 func (b *huntBook) apply(e *foeState, level int) {

@@ -6,7 +6,25 @@ import (
 	"strings"
 )
 
+type errandDetails struct {
+	XP          int      `json:"xp,omitempty"`
+	Level       int      `json:"level,omitempty"`
+	Work        string   `json:"work,omitempty"`
+	Gold        int      `json:"gold"`
+	Item        string   `json:"item"`
+	Icon        string   `json:"icon"`
+	Description string   `json:"description"`
+	Quantity    int      `json:"quantity"`
+	Steps       []string `json:"steps,omitempty"`
+	Lit         int      `json:"lit"`
+	Count       int      `json:"count"`
+	Goal        int      `json:"goal"`
+	Status      string   `json:"status"`
+	Cargo       string   `json:"cargo,omitempty"`
+}
+
 type detourView struct {
+	Work        string `json:"work,omitempty"`
 	Cargo       string `json:"cargo,omitempty"`
 	Speaker     string `json:"speaker"`
 	Host        string `json:"host"`
@@ -63,6 +81,14 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	if p.Mode == "ferry" && !t.load {
 		return t
 	}
+	if len(p.Tasks) > 1 {
+		for n := 1; n <= 3; n++ {
+			if t.mask&(1<<(n-1)) == 0 && f.Marks["work:"+stopID(d.ID, n)] > 0 {
+				t.next = n
+				break
+			}
+		}
+	}
 	if t.next == 0 {
 		t.next = bits.TrailingZeros(uint((^t.mask)&7)) + 1
 	}
@@ -72,6 +98,22 @@ func (f *fieldSession) canPinDetour(id string) bool {
 	name := f.errandID()
 	return name != "" && id == detourID(name) && !f.done(id)
 }
+func (f *fieldSession) detourTask(d storyDef, siteID string) detourTask {
+	tasks := d.Detour.Tasks
+	if len(tasks) == 0 || siteID == stopID(d.ID, 0) {
+		return detourTask{}
+	}
+	return tasks[min(len(tasks)-1, max(0, f.Marks["work:"+siteID]))]
+}
+
+func (f *fieldSession) detourWork(d storyDef, t trailState) string {
+	if t.status() != "active" || t.next == 0 || len(d.Detour.Tasks) < 2 {
+		return ""
+	}
+	id := stopID(d.ID, t.next)
+	return fmt.Sprintf("%s · %d/%d", f.detourTask(d, id).Action, f.Marks["work:"+id], len(d.Detour.Tasks))
+}
+
 func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	o := option{ID: site.ID, Label: site.Name}
 	id := f.errandID()
@@ -89,6 +131,9 @@ func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	}
 	for n := 1; n <= 3; n++ {
 		if site.ID == stopID(id, n) {
+			if task := f.detourTask(d, site.ID); task.Action != "" {
+				o.Label = task.Action
+			}
 			return o, d.Detour.Mode == "links" || d.Detour.Mode == "order" || t.mask&(1<<(n-1)) == 0
 		}
 	}
@@ -116,6 +161,16 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		return
 	}
 	f.dirty = true
+	if len(p.Tasks) > 1 {
+		mark := "work:" + site.ID
+		f.Marks[mark]++
+		if f.Marks[mark] < len(p.Tasks) {
+			f.Progress.Message = site.Name + " • " + f.detourTask(d, site.ID).Action
+			f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
+			return
+		}
+		delete(f.Marks, mark)
+	}
 	line := p.Stops[n].Line
 	bit := 1 << (n - 1)
 	switch p.Mode {
@@ -140,18 +195,96 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
 }
 
+func workID(id string, n int) string {
+	return fmt.Sprintf("%s_work_%d", detourID(id), n)
+}
+
+func (f *fieldSession) bakerySite(site fieldSite) (bakerySite, bool) {
+	id := f.errandID()
+	if id == "" || site.Kind != "detour_work" {
+		return bakerySite{}, false
+	}
+	d := f.story(id)
+	b := d.Detour.Bakery
+	t := f.trail(d)
+	if b == nil || t.status() != "active" || t.load {
+		return bakerySite{}, false
+	}
+	key := detourID(id)
+	wheat, flour := f.Marks["wheat:"+key], f.Marks["flour:"+key]
+	for n, job := range b.Sites {
+		if site.ID != workID(id, n) {
+			continue
+		}
+		switch n {
+		case 2:
+			return job, wheat >= b.Sheaves
+		case 3:
+			return job, flour > 0
+		default:
+			return job, wheat < (t.goal-t.count-flour)*b.Sheaves
+		}
+	}
+	return bakerySite{}, false
+}
+
+func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
+	key := detourID(d.ID)
+	b := d.Detour.Bakery
+	wheat, flour := f.Marks["wheat:"+key], f.Marks["flour:"+key]
+	next := 0
+	switch {
+	case flour > 0:
+		next = 3
+	case wheat >= b.Sheaves:
+		next = 2
+	case f.anchor().dist(f.place(workID(d.ID, 1)).point) < f.anchor().dist(f.place(workID(d.ID, 0)).point):
+		next = 1
+	}
+	return next, fmt.Sprintf("Wheat %d/%d · Flour %d/1", wheat, b.Sheaves, flour)
+}
+
+func (f *fieldSession) bake(site fieldSite) {
+	job, ok := f.bakerySite(site)
+	if !ok || !f.near(site) || f.inBattle() {
+		return
+	}
+	d := f.story(f.errandID())
+	key := detourID(d.ID)
+	switch site.ID {
+	case workID(d.ID, 2):
+		f.Marks["wheat:"+key] -= d.Detour.Bakery.Sheaves
+		f.Marks["flour:"+key]++
+	case workID(d.ID, 3):
+		f.Marks["flour:"+key]--
+		f.Marks["load:"+key] = 1
+	default:
+		f.Marks["wheat:"+key]++
+	}
+	_, work := f.bakeryProgress(d)
+	f.Progress.Message = job.Action + " • " + work
+	if f.trail(d).load {
+		f.Progress.Message = d.Detour.Carry
+	}
+	f.dirty = true
+	f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
 	aim := p.Stops[t.next]
 	dest := stopID(d.ID, t.next)
-	frame.Detour = &detourView{Speaker: p.Host, Host: stopID(d.ID, 0), Status: t.status(), Destination: dest, Lit: t.mask, Complete: t.done}
+	frame.Detour = &detourView{Work: f.detourWork(d, t), Speaker: p.Host, Host: stopID(d.ID, 0), Status: t.status(), Destination: dest, Lit: t.mask, Complete: t.done}
 	if p.Mode == "ferry" && t.active && t.load && !t.done && !t.ready {
 		frame.Detour.Cargo = d.ID
 	}
-	row := journalEntry{ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Done: t.done}
+	row := journalEntry{Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Done: t.done}
 	if t.active {
 		row.Description = p.Help
+		if frame.Detour.Work != "" {
+			row.Description = frame.Detour.Work + " • " + p.Help
+		}
 	}
 	if t.load {
 		row.Description = p.Carry + ". " + row.Description
@@ -162,7 +295,15 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Progress = "Complete"
 		row.Objective = ""
 	} else {
-		row.Label = "Go to " + aim.Name
+		if p.Bakery != nil && t.status() == "active" && !t.load {
+			n, work := f.bakeryProgress(d)
+			dest = workID(d.ID, n)
+			frame.Detour.Work = work
+			frame.Detour.Destination = dest
+			row.Description = work + " • " + p.Help
+			row.Objective = p.Bakery.Sites[n].Name
+		}
+		row.Label = "Go to " + row.Objective
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 	}
@@ -194,7 +335,11 @@ func (t trailState) status() string {
 }
 
 func (f *fieldSession) detourReward(p *detourPlan) string {
-	return fmt.Sprintf("%d gold • %s ×2", p.Gold, f.material(p.Item).Name)
+	reward := fmt.Sprintf("%d gold • %s ×2", p.Gold, f.material(p.Item).Name)
+	if p.XP > 0 {
+		return fmt.Sprintf("%d XP • %s", f.questXP(p.Level, p.XP), reward)
+	}
+	return reward
 }
 
 func (f *fieldSession) detourCard() *councilCard {
@@ -206,6 +351,16 @@ func (f *fieldSession) detourCard() *councilCard {
 	p := d.Detour
 	t := f.trail(d)
 	c := &councilCard{Quest: p.Name, Name: p.Host, HeroID: id, Clue: p.Hook, Question: p.Help, Response: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Solved: t.done, Replies: []answer{}}
+	item := f.material(p.Item)
+	c.Errand = &errandDetails{Work: f.detourWork(d, t), XP: f.questXP(p.Level, p.XP), Level: p.Level, Gold: p.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: 2, Lit: t.mask, Count: t.count, Goal: t.goal, Status: t.status()}
+	if p.Mode == "ferry" || p.Mode == "gather" {
+		for _, stop := range p.Stops[1:] {
+			c.Errand.Steps = append(c.Errand.Steps, stop.Name)
+		}
+	}
+	if t.load {
+		c.Errand.Cargo = p.Carry
+	}
 	reply := func(action, label string) {
 		c.Replies = append(c.Replies, answer{ID: "detour:" + id + ":" + action, Label: label})
 	}
@@ -223,14 +378,15 @@ func (f *fieldSession) detourCard() *councilCard {
 		reply("complete", "Complete quest")
 	case "active":
 		c.Clue = p.Active
-		if t.next == 0 {
+		switch {
+		case t.load:
+			c.Response += " • " + p.Carry
+		case p.Bakery != nil:
+			_, c.Errand.Work = f.bakeryProgress(d)
+			c.Response += " • " + c.Errand.Work
+		case t.next == 0:
 			c.Response += " • Pick up another load"
 			reply("refill", "Pick up another load")
-		} else {
-			if t.load {
-				c.Response += " • " + p.Carry
-			}
-			reply("follow", "Go to "+p.Stops[t.next].Name)
 		}
 	}
 	return c
@@ -244,18 +400,14 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	key := detourID(d.ID)
 	p := d.Detour
 	switch action {
-	case "reply:detour:" + d.ID + ":follow":
-		f.detourHost = ""
-		f.interrupted = ""
-		f.engaging = ""
-		f.useSite(stopID(d.ID, f.trail(d).next))
-		return
 	case "reply:detour:" + d.ID + ":complete":
 		f.questItem("done:"+key, 1)
 		f.Gold += p.Gold
 		f.give(p.Item, 2)
 		delete(f.Marks, "track:"+key)
-		f.receipt(p.Name, 0, p.Gold, f.material(p.Item).Name+" ×2")
+		xp := f.questXP(p.Level, p.XP)
+		f.awardXP(xp)
+		f.receipt(p.Name, xp, p.Gold, f.material(p.Item).Name+" ×2")
 		f.Progress.Message = p.Finish + " • +" + c.Reward
 	case "reply:detour:" + d.ID + ":accept", "reply:detour:" + d.ID + ":refill":
 		if !f.trail(d).active {
@@ -265,7 +417,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 			}
 			f.Marks["track:"+key] = 1
 		}
-		if p.Mode == "ferry" {
+		if p.Mode == "ferry" && p.Bakery == nil {
 			f.Marks["load:"+key] = 1
 		}
 		f.Progress.Message = p.Stops[0].Line + " " + p.Help
