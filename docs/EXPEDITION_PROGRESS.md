@@ -12,9 +12,13 @@ The Moonfen shuttle trial dropped two of four fast inputs during a new Treant pl
 
 [Menu shortcuts](proofs/expedition-first-Xlwdq7iT/shortcuts.webp) show the Mac party and journal above the Chrome roster and map. Both tours also exercised Bags, Crafting and Equipment. [Gathering in Moonfen](proofs/expedition-first-Xlwdq7iT/moonfen.webp) shows search area guidance and the saved harvest. Clicking a visible Moonblossom from 5.8 m away walked Oren there and collected it. The flower and seed stack remained in Bags after a cold restart.
 
-A 923-second browser playthrough with a fresh Treant Skald reached level four, recruited Brin, survived the first ranged pack and wiped on another. The player released, traveled 49 m to reclaim, recalled and saved with 84 gold. [Handoff and saves](proofs/expedition-first-Xlwdq7iT/switch.webp) show the corrected quest destination and Brin returning to Auto after forced leader transfer. The bottom pair show Adventures while fallen on Mac and while a spirit on the web. [Night travel in Coldwater Reach](proofs/expedition-first-Xlwdq7iT/coldwater.webp) compares the same encounter before and after changing terrain light, armor highlights and rain visibility.
+[A 923-second browser playthrough](proofs/expedition-first-Xlwdq7iT/fresh.webp) with a fresh Treant Skald reached level four, recruited Brin, survived the first ranged pack and wiped on another. The player released, traveled 49 m to reclaim, recalled and saved with 84 gold. [Handoff and saves](proofs/expedition-first-Xlwdq7iT/switch.webp) show the corrected quest destination and Brin returning to Auto after forced leader transfer. The bottom pair show Adventures while fallen on Mac and while a spirit on the web. [Night travel in Coldwater Reach](proofs/expedition-first-Xlwdq7iT/coldwater.webp) compares the same encounter before and after changing terrain light, armor highlights and rain visibility.
 
 All 38 career simulations completed the origin route without a knockout. A level-two Skald with a +7 bow lost 4 of 36 HP to Hushwing’s opening circle and none when moving out. The level-three wolf defeated every idle build and lost to all 38 active builds. The ranged jelly lost both ways, with mean minimum health of 42.7% idle and 74.1% active. At the linked level-five watch, idle solo and duo parties wiped, while an idle trio fell to 25%. Active play kept the three groups above 37%, 66% and 66% respectively. These are scripted comparisons. The first browser playthrough preceded the Hushwing adjustment.
+
+[Native Moonfen](proofs/expedition-first-Xlwdq7iT/native.webp) covers the revised Hushwing opening and a second cold restart. The level-two Skald strafed 4.45 m clear of the 2.35 m warning circle and took no damage. Restarting preserved story step 8 of 10, position, 12 gold, the equipped bow and loose gear. Both first-session checks used automated inputs and isolated saves.
+
+[Compare all nine jumps](proofs/expedition-first-Xlwdq7iT/poses.webp) on Metal. The left half uses normal motion, the right half uses reduced motion. [Chrome close camera](proofs/expedition-first-Xlwdq7iT/travel.webp) shows a human and a merfolk before takeoff and in the air. A jump keeps the ground position and shadow under the hero. Tapping Space in the air cannot start a second jump.
 
 Reproduce from a build-only web export with the port in FIELD_PORT. These checks use disposable companies.
 
@@ -23,6 +27,8 @@ Reproduce from a build-only web export with the port in FIELD_PORT. These checks
 export FIELD_PORT=20487
 scripts/expedition.command build
 node client/e2e/expedition-work-camera.mjs "$FIELD_PORT" --controls
+node client/e2e/expedition-turn.mjs "$FIELD_PORT" --jump
+godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"
 node client/e2e/expedition-gather.mjs "$FIELD_PORT"
 node client/e2e/expedition-gather.mjs "$FIELD_PORT" --craft
 node client/e2e/expedition-storage.mjs "$FIELD_PORT"

@@ -4,13 +4,13 @@
 
 ## December 15 · First session
 
-W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
+W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Tap Space to jump in place or while moving. The jump follows the ground route and cannot skip collision. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
 
 Click a speaker or a resource, or use F for the first nearby prompt. At Kingfisher Camp, click the mint and choose Learn Herbalism if you have a free profession slot. Click the mint again and stand still until it appears in Bags. B opens Bags, K Crafting, I Equipment, J the journal, C the party, R the roster and M the map. Shift+F changes formation. F9 → Scroll zoom reverses wheel direction.
 
 Near merchants, open Town mailbox to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
 
-On an ordinary overworld or homeland wipe, choose Release spirit. Follow the arrow or use Walk to body, then Reclaim body. You have five seconds to move before enemies notice you. Targeting, skills and interactions end protection early. Revive at graveyard restores the party immediately with 20% less damage for 60 seconds. Contracts, rescues, drills and disconnected routes still use their original recovery rules.
+On a wipe, Esc or F8 opens Adventures without losing recovery progress. Choose Release spirit for a run back. Follow the arrow or use Walk to body, then Reclaim body. You have five seconds to move before enemies notice you. Targeting, skills and interactions end protection early. Revive at graveyard restores the party immediately with 20% less damage for 60 seconds. Contracts, rescues, drills and disconnected routes still use their original recovery rules.
 
 ## December 13 · Timing a guard
 

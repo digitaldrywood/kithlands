@@ -29,8 +29,8 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 - [x] Keep levels 1 and 2 gentle. Tune level 3 onward using passive and active play. Distinguish melee and ranged threats, dangerous linked pulls, avoidable damage and interrupts. Test solo, mixed parties, leader swaps and recovery.
 - [x] On a full wipe, offer release at a regional graveyard and a clear route back to the body. Offer instant graveyard revival with temporary weakness as an alternative to the spirit run. Verify saving, reloading, party recovery and no lost or duplicated items.
 - [x] Place shared vaults in major kingdoms. Add instant item mail between characters via town mailboxes. Verify both transfer methods, including full bags, equipment restrictions and save recovery.
-- [ ] Let Space jump during travel with a distinct takeoff, airborne pose and landing for each of the nine races. Preserve steering and normal collision, menu prompts and reduced motion. Verify on Mac and browser.
-- [ ] Repeat a clean first session and a returning player's session on both platforms. Record where players get lost and fix blocking friction before further expansion.
+- [x] Let Space jump during travel with a distinct takeoff, airborne pose and landing for each of the nine races. Preserve steering and normal collision, menu prompts and reduced motion. Verify on Mac and browser.
+- [x] Repeat a clean first session and a returning player's session on both platforms. Record where players get lost and fix blocking friction before further expansion.
 
 [December 15 verification and open gaps](EXPEDITION_PROGRESS.md#december-15--first-session-and-recovery)
 
