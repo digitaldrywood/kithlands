@@ -25,12 +25,12 @@ type wildHunt struct {
 	Patrols                       []string
 }
 type wildRegion struct {
-	Hunt                     wildHunt
-	ID, Name, Title, Exit    string
-	Arrival                  point
-	Z                        float64
-	Level, XP, Gold, Quality int
-	Steps                    []wildStep
+	Hunt                         wildHunt
+	ID, Name, Title, Exit, Brief string
+	Arrival                      point
+	Z                            float64
+	Level, XP, Gold, Quality     int
+	Steps                        []wildStep
 }
 type wildSecret struct {
 	Clue, Hint, Item string
@@ -98,7 +98,7 @@ func (f *fieldSession) checkWild() error {
 		return fmt.Errorf("no wilderness regions")
 	}
 	for _, r := range w.Regions {
-		if p, _ := f.mesh.project(r.Arrival); p != r.Arrival || !w.Wilderness.inside(p) || w.Routes[r.Exit] == "" || len(r.Steps) < 2 || r.ID == "" || r.Quality < 1 || r.Quality >= len(f.economy.Rarities) {
+		if p, _ := f.mesh.project(r.Arrival); p != r.Arrival || !w.Wilderness.inside(p) || w.Routes[r.Exit] == "" || len(r.Steps) < 3 || r.Steps[0].Site != r.Steps[len(r.Steps)-1].Site || r.Brief == "" || r.Level < 1 || r.Level > len(f.rules.Levels) || r.ID == "" || r.Quality < 1 || r.Quality >= len(f.economy.Rarities) {
 			return fmt.Errorf("invalid region %s", r.ID)
 		}
 		h := r.Hunt
@@ -155,9 +155,16 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 		}
 	}
 	if strings.HasPrefix(s.ID, "sun_") {
+		if s.ID == "sun_home" {
+			o.Label = "Talk to " + s.Name
+		}
 		return o, f.deltaOption(s.ID)
 	}
 	for _, r := range f.wild.Regions {
+		if s.ID == r.Steps[0].Site {
+			o.Label = "Talk to " + s.Name
+			return o, f.wildStep(r) < len(r.Steps)
+		}
 		if s.ID == r.Hunt.Host {
 			o.Label = "Talk to " + s.Name
 			return o, !f.done(s.ID)
@@ -221,8 +228,8 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		return true
 	}
 	for _, r := range f.wild.Regions {
-		if s.ID == r.Hunt.Host {
-			f.openQuestHost(r.Hunt.Host)
+		if s.ID == r.Hunt.Host || s.ID == r.Steps[0].Site {
+			f.openQuestHost(s.ID)
 			return true
 		}
 		i := f.wildStep(r)
@@ -240,18 +247,56 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		f.questItem("route:"+r.ID, 1)
 		f.Progress.Message = step.Text
-		if i+1 == len(r.Steps) {
-			xp := f.questXP(r.Level, r.XP)
-			f.awardXP(xp)
-			f.Gold += r.Gold
-			prize := f.rewardGear("", r.Quality, r.Level)
-			f.receipt(r.Title, xp, r.Gold, prize)
-			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", xp, r.Gold, prize)
-			if f.Pinned == r.ID {
-				f.Pinned = ""
-			}
-		}
 		return true
+	}
+	return true
+}
+
+func (f *fieldSession) routeStatus(r wildRegion) string {
+	switch f.wildStep(r) {
+	case 0:
+		return "offer"
+	case len(r.Steps) - 1:
+		return "ready"
+	case len(r.Steps):
+		return "done"
+	default:
+		return "active"
+	}
+}
+
+func (f *fieldSession) routeObjective(step wildStep) (fieldSite, string) {
+	if step.Item != "" && f.count(step.Item) < 1 {
+		source := f.place(step.Source)
+		return source, "Gather " + source.Name
+	}
+	return f.place(step.Site), step.Objective
+}
+
+func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
+	i := f.wildStep(r)
+	status := f.routeStatus(r)
+	q := questDef{ID: r.ID, Name: r.Title, Level: r.Level, Description: r.Steps[0].Text, Objective: r.Brief, Goal: len(r.Steps) - 2, XP: r.XP, Gold: r.Gold, Quality: r.Quality}
+	if status == "active" {
+		q.Description = r.Steps[i-1].Text
+		_, q.Objective = f.routeObjective(r.Steps[i])
+	} else if status == "ready" {
+		q.Description = r.Steps[i].Text
+	}
+	return q, status, max(0, i-1)
+}
+
+func (f *fieldSession) routeReply(r wildRegion, verb string) bool {
+	status := f.routeStatus(r)
+	switch {
+	case verb == "accept" && status == "offer":
+		f.questItem("route:"+r.ID, 1)
+		f.Progress.Message = r.Steps[1].Objective
+	case verb == "complete" && status == "ready":
+		f.questItem("route:"+r.ID, 1)
+		f.payWildQuest(r.ID, r.Title, r.Level, r.XP, r.Gold, r.Quality)
+	default:
+		return false
 	}
 	return true
 }
@@ -299,24 +344,22 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {
 		i := f.wildStep(r)
-		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", i, len(r.Steps)), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", f.questXP(r.Level, r.XP), r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
+		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", f.questXP(r.Level, r.XP), r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + r.Steps[i-1].Text
+		} else {
+			row.Progress = "Available"
+			row.Description += "  •  " + r.Brief
 		}
 		if row.Done {
 			row.Progress = "Complete"
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
-		step := r.Steps[i]
-		dest := f.place(step.Site)
-		row.Objective = step.Objective
-		if step.Item != "" && f.count(step.Item) < 1 {
-			dest = f.place(step.Source)
-			row.Objective = "Gather " + dest.Name
-		}
+		dest, objective := f.routeObjective(r.Steps[i])
+		row.Objective = objective
 		if !inside {
 			dest = f.place("roads")
 			row.Objective = "Take the Far Roads ferry at Kingfisher Camp"
@@ -454,18 +497,22 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 		f.questItem(host, 1)
 		f.Progress.Message = h.Title + " • " + f.huntObjective(h)
 	case action == "complete" && f.huntStatus(h) == "ready":
-		xp := f.questXP(r.Level, h.XP)
 		f.questItem("done:"+h.Host, 1)
-		f.Gold += h.Gold
-		f.awardXP(xp)
-		prize := f.rewardGear("", h.Quality, r.Level)
-		f.receipt(h.Title, xp, h.Gold, prize)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", h.Title, xp, h.Gold, prize)
-		if f.Pinned == h.Host {
-			f.Pinned = ""
-		}
+		f.payWildQuest(h.Host, h.Title, r.Level, h.XP, h.Gold, h.Quality)
 	default:
 		return false
 	}
 	return true
+}
+
+func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quality int) {
+	xp := f.questXP(level, baseXP)
+	f.awardXP(xp)
+	f.Gold += gold
+	prize := f.rewardGear("", quality, level)
+	f.receipt(title, xp, gold, prize)
+	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, prize)
+	if f.Pinned == id {
+		f.Pinned = ""
+	}
 }

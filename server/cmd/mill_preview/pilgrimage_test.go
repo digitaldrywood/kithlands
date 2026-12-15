@@ -641,6 +641,7 @@ func (p *pilgrimage) farRoads() {
 					p.visit(s.Source)
 				}
 				p.visit(s.Site)
+				p.answerWildStory(r, n)
 			}
 			if p.f.wildStep(r) != n+1 {
 				p.fail("wild story " + s.Site)

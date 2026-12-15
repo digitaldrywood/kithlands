@@ -13,10 +13,10 @@ import (
 // recovers a dial setting. Locks are coupled in a three-way ring.
 type deltaCrew struct{ Site, Source, Item, Objective, Story string }
 type deltaStory struct {
-	ID, Title, Guardian, Intro, Request, Instructions, Release, Ending string
-	Level, XP, Gold, Quality                                           int
-	Sections                                                           []deltaCrew
-	Ferries                                                            map[string]string
+	ID, Title, Guardian, Intro, Request, Instructions, Release, Ending, Brief, Return string
+	Level, XP, Gold, Quality                                                          int
+	Sections                                                                          []deltaCrew
+	Ferries                                                                           map[string]string
 }
 type deltaWorld struct {
 	Sunwash struct {
@@ -67,6 +67,7 @@ const (
 	deltaStart = "delta:started"
 	deltaFlow  = "delta:flowing"
 	deltaTurns = "delta:turns"
+	deltaGrate = "delta:grate"
 	deltaDone  = "delta:paid"
 )
 
@@ -76,7 +77,7 @@ func (f *fieldSession) checkDelta() error {
 	if p, _ := f.mesh.project(d.Sunwash.Landing); p != d.Sunwash.Landing || !d.Sunwash.inside(p) {
 		return fmt.Errorf("blocked Sunwash landing")
 	}
-	if t.ID == "" || t.Title == "" || t.Level < 1 || t.XP < 1 || t.Gold < 1 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Sections) != 3 || t.Guardian == "" || f.foe(t.Guardian) == nil || len(f.wild.Foes[t.Guardian].Phases) < 2 {
+	if t.ID == "" || t.Brief == "" || t.Return == "" || t.Title == "" || t.Level < 1 || t.XP < 1 || t.Gold < 1 || t.Quality < 1 || t.Quality >= len(f.economy.Rarities) || len(t.Sections) != 3 || t.Guardian == "" || f.foe(t.Guardian) == nil || len(f.wild.Foes[t.Guardian].Phases) < 2 {
 		return fmt.Errorf("invalid Sunwash tale")
 	}
 	for _, site := range d.Sites {
@@ -141,12 +142,15 @@ func (d deltaSnapshot) hint() int {
 	return -1
 }
 func (f *fieldSession) deltaOption(id string) bool {
-	if f.Marks[deltaStart] == 0 {
-		return id == "sun_home"
-	}
 	t := f.wild.Delta.Tale
 	if f.Marks[deltaDone] > 0 {
 		return t.Ferries[id] != ""
+	}
+	if id == "sun_home" {
+		return true
+	}
+	if f.Marks[deltaStart] == 0 || f.Marks[deltaGrate] > 0 {
+		return false
 	}
 	if f.Marks[deltaFlow] > 0 {
 		return id == "sun_gate"
@@ -172,22 +176,14 @@ func (f *fieldSession) visitDelta(id string) string {
 	}
 	switch id {
 	case "sun_home":
-		f.questItem(deltaStart, 1)
-		return t.Request
+		f.openQuestHost(id)
+		return f.place(id).Name
 	case "sun_gate":
 		if f.Marks["guardian:"+t.Guardian] == 0 {
 			return t.Release
 		}
-		f.questItem(deltaDone, 1)
-		xp := f.questXP(t.Level, t.XP)
-		f.awardXP(xp)
-		f.Gold += t.Gold
-		prize := f.rewardGear("", t.Quality, t.Level)
-		f.receipt(t.Title, xp, t.Gold, prize)
-		if f.Pinned == t.ID {
-			f.Pinned = ""
-		}
-		return fmt.Sprintf("%s • +%d XP • +%d gold • %s", t.Ending, xp, t.Gold, prize)
+		f.questItem(deltaGrate, 1)
+		return t.Return
 	case "sun_heart":
 		d := f.deltaState()
 		if i := d.hint(); i >= 0 {
@@ -218,26 +214,97 @@ func (f *fieldSession) visitDelta(id string) string {
 	return d.report()
 }
 
-func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
+func (f *fieldSession) deltaStatus() string {
+	switch {
+	case f.Marks[deltaDone] > 0:
+		return "done"
+	case f.Marks[deltaGrate] > 0:
+		return "ready"
+	case f.Marks[deltaStart] > 0:
+		return "active"
+	default:
+		return "offer"
+	}
+}
+
+func (f *fieldSession) deltaOffer() (questDef, string, int) {
 	t := f.wild.Delta.Tale
+	status := f.deltaStatus()
+	q := questDef{ID: t.ID, Name: t.Title, Level: t.Level, Description: t.Request, Objective: t.Brief, Goal: len(t.Sections) + 3, XP: t.XP, Gold: t.Gold, Quality: t.Quality}
+	count := 0
+	switch status {
+	case "ready":
+		q.Description = t.Ending
+		count = q.Goal
+	case "active":
+		d := f.deltaState()
+		for _, fixed := range d.Fixed {
+			if fixed {
+				count++
+			}
+		}
+		if d.Flowing {
+			count++
+			q.Description = t.Release
+			if f.Marks["guardian:"+t.Guardian] > 0 {
+				count++
+			}
+		} else if d.ready() {
+			q.Description = t.Instructions
+		}
+		q.Objective = f.deltaJournal(d, true, true).Objective
+	}
+	return q, status, count
+}
+
+func (f *fieldSession) deltaReply(verb string) bool {
+	t := f.wild.Delta.Tale
+	switch {
+	case verb == "accept" && f.deltaStatus() == "offer":
+		f.questItem(deltaStart, 1)
+		f.Progress.Message = t.Request
+	case verb == "complete" && f.deltaStatus() == "ready":
+		f.questItem(deltaDone, 1)
+		f.payWildQuest(t.ID, t.Title, t.Level, t.XP, t.Gold, t.Quality)
+	default:
+		return false
+	}
+	return true
+}
+
+func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
 	local := f.wild.Delta.Sunwash.inside(f.anchor())
 	d := f.deltaState()
 	if local {
 		frame.Delta = &d
 	}
+	row := f.deltaJournal(d, local, inside)
+	if local && !row.Done {
+		frame.Quests = append([]journalEntry{row}, frame.Quests...)
+	} else {
+		frame.Quests = append(frame.Quests, row)
+	}
+}
+
+func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journalEntry {
+	t := f.wild.Delta.Tale
 	row := journalEntry{Level: t.Level, Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("Sunwash Delta · Level %d\n%s", t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s gear · packet boats", f.questXP(t.Level, t.XP), t.Gold, f.economy.Rarities[t.Quality]), Done: f.Marks[deltaDone] > 0}
 	dest := "sun_home"
 	switch {
 	case row.Done:
 		row.Description = t.Ending
 		row.Progress = "Complete"
+	case f.Marks[deltaGrate] > 0:
+		row.Ready = true
+		row.Progress = "Ready"
+		row.Objective = t.Return
+		row.Description = t.Ending
 	case d.Flowing:
 		dest = "sun_gate"
 		row.Description = t.Release
 		row.Progress = "Final grate"
 		row.Objective = "Defeat " + f.wild.Foes[t.Guardian].Name
-		row.Ready = f.Marks["guardian:"+t.Guardian] > 0
-		if row.Ready {
+		if f.Marks["guardian:"+t.Guardian] > 0 {
 			row.Objective = f.place(dest).Name
 		}
 	case d.ready():
@@ -285,9 +352,5 @@ func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
 		row.Action = "use:" + dest
 		row.Label = f.place(dest).Name
 	}
-	if local && !row.Done {
-		frame.Quests = append([]journalEntry{row}, frame.Quests...)
-	} else {
-		frame.Quests = append(frame.Quests, row)
-	}
+	return row
 }

@@ -44,11 +44,18 @@ func _run() -> void:
 			hosts[site.id] = site
 	for district in wild.regions:
 		for site in wild.sites:
-			if site.id == district.hunt.host:
+			if site.id in [district.hunt.host, district.steps[0].site]:
 				site.resource = false
 				roads._station(site)
 				hosts[site.id] = site
-	check(hosts.size() == 8, "Expected four Vale and four hunt hosts")
+	var delta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_sunwash.json")))
+	for site in delta.sites:
+		if site.id == "sun_home":
+			site.resource = false
+			roads._station(site)
+			hosts[site.id] = site
+	check(hosts.size() == 13, "Expected four Vale, four hunt, four story and one Sunwash host")
+	check(town.locals.size() + roads.residents.locals.size() == hosts.size(), "Missing resident")
 	for people in [town, roads.residents]:
 		for person in people.locals:
 			check(person.has("talk_site"), "Missing body binding")
@@ -58,13 +65,14 @@ func _run() -> void:
 	town.free()
 	portrait.free()
 	if not failed:
-		print("Eight quest hosts checked for body picks, cues, portrait and visibility")
+		print("Thirteen quest hosts checked for body picks, cues, portrait and visibility")
 	quit(int(failed))
 
 
 func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: String) -> void:
 	var rig: Node3D = person.rig
 	var feet := rig.global_position
+	check(Vector2(feet.x, feet.z).distance_to(Vector2(site.x, site.z)) < 1.9, site.id + " outside interaction range")
 	people.follow(feet + Vector3.BACK * 2.)
 	portrait.present(person, true)
 	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
@@ -74,6 +82,11 @@ func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: Strin
 	tag.show()
 	QuestHosts.align(tag, site.id, people.locals, camera)
 	check(is_equal_approx(tag.global_position.z, feet.z), site.id + " anchor")
+	var head: MeshInstance3D = person.body.get_node("Cowl")
+	check(tag.global_position.y > (head.global_transform * head.get_aabb()).end.y, site.id + " marker intersects head")
+	for piece in head.get_children():
+		if piece is MeshInstance3D and piece.visible:
+			check(tag.global_position.y > (piece.global_transform * piece.get_aabb()).end.y, site.id + " marker intersects headwear")
 	var focus := feet + Vector3.UP * 1.26
 	for angle: float in [-1.6, 3.14, 0.]:
 		camera.position = focus + Vector3(0., 2.6, 5.8).rotated(Vector3.UP, angle)

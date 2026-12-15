@@ -56,9 +56,15 @@ func (f *fieldSession) questHosts() map[string]string {
 		}
 	}
 	for _, r := range f.wild.Regions {
+		if status := f.routeStatus(r); status != "done" {
+			hosts[r.Steps[0].Site] = status
+		}
 		if !f.done(r.Hunt.Host) {
 			hosts[r.Hunt.Host] = f.huntStatus(r.Hunt)
 		}
+	}
+	if status := f.deltaStatus(); status != "done" {
+		hosts["sun_home"] = status
 	}
 	return hosts
 }
@@ -111,9 +117,17 @@ func (f *fieldSession) hostCard() *councilCard {
 			consider(q, f.hostStatus(q), f.progress(q))
 		}
 	}
+	for _, r := range f.wild.Regions {
+		if r.Steps[0].Site == m.host && f.routeStatus(r) != "done" {
+			consider(f.routeOffer(r))
+		}
+	}
 	if r, ok := f.nearbyHunt(m.host); ok && !f.done(m.host) {
 		h := r.Hunt
 		consider(questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: f.huntObjective(h), Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}, f.huntStatus(h), f.Marks["hunt:"+m.host])
+	}
+	if m.host == "sun_home" && f.deltaStatus() != "done" {
+		consider(f.deltaOffer())
 	}
 	if m.paid != nil {
 		receipt := *m.paid
@@ -129,6 +143,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Quality > 0 {
 		loot = append(loot, f.economy.Rarities[q.Quality]+" equipment")
 		details.Icon = "coffer"
+	}
+	if q.ID == f.wild.Delta.Tale.ID {
+		loot = append(loot, "packet boats")
 	}
 	if q.Companion != "" {
 		gift := f.material(f.memoryGift(q.Companion))
@@ -179,7 +196,16 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		f.journalAction("pin:" + id)
 		return
 	}
-	if _, wild := f.nearbyHunt(m.host); wild {
+	route := slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.Steps[0].Site == m.host && r.ID == id })
+	if m.host == "sun_home" && id == f.wild.Delta.Tale.ID {
+		if !f.deltaReply(verb) {
+			return
+		}
+	} else if route >= 0 {
+		if !f.routeReply(f.wild.Regions[route], verb) {
+			return
+		}
+	} else if _, wild := f.nearbyHunt(m.host); wild {
 		if !f.wildHostReply(m.host, verb) {
 			return
 		}

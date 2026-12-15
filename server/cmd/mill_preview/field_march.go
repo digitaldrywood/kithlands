@@ -15,6 +15,9 @@ func (f *fieldSession) resumeMarch() {
 }
 
 func (f *fieldSession) siteRoute(site fieldSite) []point {
+	if site.Kind == "wild" && f.near(site) {
+		return nil
+	}
 	start := f.anchor()
 	path := f.mesh.route(start, site.point)
 	if site.Kind != "npc" && site.Kind != "merchant" && (site.Kind != "detour" || site.ID != stopID(f.errandID(), 0)) {

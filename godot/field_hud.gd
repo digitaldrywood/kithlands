@@ -968,8 +968,7 @@ func _guide() -> void:
 		return
 	var objective: String = info.objective
 	if not tracked.is_empty():
-		objective = tracked.label if tracked.get("ready", false) else tracked.objective
-		objective = str(tracked.progress).replace(" ", "") + "    " + objective
+		objective = preload("res://field_journal.gd").tracker_line(tracked)
 	area = Rect2(area.position + Vector2(0, 44), Vector2(276, 22))
 	if route.visible:
 		guide_bottom = route.get_rect().end.y

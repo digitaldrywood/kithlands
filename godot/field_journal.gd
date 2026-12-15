@@ -431,6 +431,15 @@ static func ranked_name(entry: Dictionary) -> String:
 	return entry.name
 
 
+static func tracker_line(entry: Dictionary) -> String:
+	var objective: String = entry.label if entry.get("ready", false) else entry.objective
+	var progress := str(entry.get("progress", "")).replace(" / ", "/")
+	var count := progress.get_slice(" ", 0)
+	if count.get_slice_count("/") == 2 and count.get_slice("/", 0).is_valid_int() and count.get_slice("/", 1).is_valid_int():
+		return count + "    " + objective
+	return objective if objective else progress
+
+
 static func caption(e: Dictionary) -> String:
 	if e.done:
 		return "Complete"

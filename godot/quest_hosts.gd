@@ -35,7 +35,11 @@ static func align(marker: Label3D, id: String, residents: Array, camera: Camera3
 		if not rig.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
 			marker.hide()
 			return
-		var head := eyes.to_global(eyes.get_aabb().get_center())
+		var head: MeshInstance3D = eyes.get_parent()
+		var crown := (head.global_transform * head.get_aabb()).end.y
+		for child in head.get_children():
+			if child is MeshInstance3D and child.visible:
+				crown = maxf(crown, (child.global_transform * child.get_aabb()).end.y)
 		marker.global_position = rig.global_position
-		marker.global_position.y = maxf(head.y + .52, rig.global_position.y + 2.25)
+		marker.global_position.y = crown + .35
 		return

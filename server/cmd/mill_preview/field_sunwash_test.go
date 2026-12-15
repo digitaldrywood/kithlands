@@ -46,10 +46,13 @@ func TestSunwashJourney(t *testing.T) {
 	for _, id := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road", "sun_home"} {
 		c.visit(id)
 	}
+	if f.Marks[deltaStart] != 0 || c.v.Council == nil || c.v.Council.Errand.Status != "offer" {
+		c.fail("chart handed out without acceptance")
+	}
+	c.turn("reply:accept:sunwash")
 	if f.Marks[deltaStart] == 0 {
 		c.fail("no chart")
 	}
-	f.journalAction("pin:sunwash")
 	if f.Pinned != "sunwash" {
 		c.fail("no pin")
 	}
@@ -83,22 +86,73 @@ func TestSunwashJourney(t *testing.T) {
 		c.visit(deltaLocks[f.deltaState().hint()])
 	}
 	c.visit("sun_gate")
-	if f.Marks[deltaDone] == 0 {
+	if f.Marks[deltaGrate] == 0 {
 		c.visit("sun_gate")
 	}
-	if f.Marks[deltaDone] != 1 || f.Pinned != "" {
-		c.fail("did not unseal grate")
+	if f.Marks[deltaGrate] != 1 || f.Marks[deltaDone] != 0 || f.Pinned != "sunwash" || f.deltaOption("sun_hive") {
+		c.fail("wrong grate or ferry state before payment")
+	}
+	c.visit("sun_home")
+	if c.v.Council == nil || c.v.Council.Errand.Status != "ready" || f.Marks[deltaDone] != 0 {
+		c.fail("missing turn-in")
 	}
 	gold := f.Gold
-	c.visit("sun_gate")
-	if gold != f.Gold {
-		c.fail("paid twice")
+	c.turn("reply:complete:sunwash")
+	c.turn("reply:complete:sunwash")
+	if f.Gold != gold+f.wild.Delta.Tale.Gold || f.Marks[deltaDone] != 1 || f.Pinned != "" {
+		c.fail("wrong payment")
 	}
 	c.visit("sun_hive")
 	if !f.near(f.place("rowan_home")) {
 		c.fail("no ferry")
 	}
 	c.report("sunwash")
+}
+
+func TestSunwashPaymentReload(t *testing.T) {
+	for _, paid := range []bool{false, true} {
+		f := fresh(t)
+		f.warp(f.place("sun_home").point)
+		f.questItem(deltaStart, 1)
+		f.questItem(deltaFlow, 1)
+		f.questItem("guardian:"+f.wild.Delta.Tale.Guardian, 1)
+		if paid {
+			f.questItem(deltaDone, 1)
+		} else {
+			f.questItem(deltaGrate, 1)
+		}
+		file := filepath.Join(t.TempDir(), "river.json")
+		if err := f.save(file); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gold := g.Gold
+		if g.deltaOption("sun_coast") != paid || g.deltaOption("sun_home") == paid {
+			t.Fatal("wrong ferry or host after reload", paid)
+		}
+		g.visitDelta("sun_home")
+		if !paid {
+			card := g.conversation()
+			if card == nil || card.Errand.Status != "ready" || card.Errand.Count != card.Errand.Goal {
+				t.Fatal("missing payment after lifting grate")
+			}
+			g.warp(g.place("camp").point)
+			g.reply("reply:complete:sunwash")
+			if g.Gold != gold || g.deltaOption("sun_coast") {
+				t.Fatal("paid away from Fen")
+			}
+			g.warp(g.place("sun_home").point)
+			g.visitDelta("sun_home")
+			gold += g.wild.Delta.Tale.Gold
+		}
+		g.reply("reply:complete:sunwash")
+		if g.Gold != gold || !g.deltaOption("sun_coast") || g.deltaOption("sun_home") {
+			t.Fatal("missing or duplicate payment", paid)
+		}
+	}
 }
 
 func TestSunwashGates(t *testing.T) {
@@ -115,8 +169,13 @@ func TestSunwashGates(t *testing.T) {
 			t.Fatal("didn't offer the local return boat")
 		}
 	}
+	f.warp(f.place("sun_home").point)
 	here := f.anchor()
 	f.visitDelta("sun_home")
+	f.reply("reply:accept:sunwash")
+	if f.Marks[deltaStart] != 1 {
+		t.Fatal("missing chart")
+	}
 	for _, s := range f.wild.Delta.Tale.Sections {
 		f.visitDelta(s.Site)
 		if f.Marks[s.Site] > 0 {

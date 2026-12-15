@@ -48,16 +48,53 @@ func TestWildRoads(t *testing.T) {
 	}
 }
 
+func TestWildHostConversationStaysPut(t *testing.T) {
+	f := fresh(t)
+	hosts := []string{"sun_home"}
+	for _, r := range f.wild.Regions {
+		hosts = append(hosts, r.Hunt.Host, r.Steps[0].Site)
+	}
+	for _, id := range hosts {
+		site := f.place(id)
+		f.warp(site.point.add(point{.8, 1.45}))
+		start := f.anchor()
+		for range 2 {
+			v := pulse(f, fieldCommand{Action: "use:" + id})
+			if v.Council == nil || f.anchor() != start || len(v.Path) != 0 {
+				t.Fatal("talking moved the company or failed to open", id, start, f.anchor())
+			}
+		}
+	}
+}
+
 func TestWildStories(t *testing.T) {
 	f := fresh(t)
 	file := filepath.Join(t.TempDir(), "expedition.json")
 	for _, r := range f.wild.Regions {
-		f.warp(f.place(r.Steps[0].Site).point)
-		f.journalAction("pin:" + r.ID)
-		if f.Pinned != r.ID {
-			t.Fatal("can't pin", r.ID)
+		host := f.place(r.Steps[0].Site)
+		gold, xp, serial := f.Gold, f.Progress.XP, f.Serial
+		reward := f.questXP(r.Level, r.XP)
+		accept, complete := "reply:accept:"+r.ID, "reply:complete:"+r.ID
+		check := func(status string) {
+			t.Helper()
+			c := f.conversation()
+			if c == nil || c.Selected != r.ID || c.Name != host.Name || c.Quest != r.Title || c.Errand == nil || c.Errand.Status != status || c.Errand.Level != r.Level || c.Errand.XP != reward || c.Errand.Gold != r.Gold {
+				t.Fatalf("%s expected %s, got %+v", r.ID, status, c)
+			}
+			goal := len(r.Steps) - 2
+			if c.Errand.Goal != goal || c.Errand.Count != min(goal, max(0, f.wildStep(r)-1)) {
+				t.Fatal("conversation counted as fieldwork", r.ID, c.Errand)
+			}
+			marker := f.questHosts()[host.ID]
+			if status == "done" {
+				if marker != "" || !c.Solved || c.Errand.Item == "" || c.Errand.Item != f.Recent[0].Loot {
+					t.Fatal("incorrect completion receipt", r.ID, marker, c.Errand)
+				}
+			} else if marker != status {
+				t.Fatal("marker disagrees with dialogue", r.ID, marker, status)
+			}
 		}
-		gold := f.Gold
+		f.warp(host.point)
 		for i, step := range r.Steps {
 			var frame fieldFrame
 			f.wildFrame(&frame)
@@ -84,6 +121,37 @@ func TestWildStories(t *testing.T) {
 				f.questKill(f.foe(step.Guardian))
 			}
 			f.wildSite(site)
+			switch i {
+			case 0:
+				check("offer")
+				f.reply(complete)
+				f.warp(f.place("camp").point)
+				f.reply(accept)
+				if f.wildStep(r) != 0 || f.Pinned != "" {
+					t.Fatal("automatic or remote acceptance", r.ID)
+				}
+				f.warp(host.point)
+				f.wildSite(host)
+				f.reply(accept)
+				f.reply(accept)
+				f.reply(complete)
+				check("active")
+				if f.Pinned != r.ID {
+					t.Fatal("missing pin", r.ID)
+				}
+			case len(r.Steps) - 1:
+				check("ready")
+				f.warp(f.place("camp").point)
+				f.reply(complete)
+				if f.wildStep(r) != i || f.Gold != gold || f.Progress.XP != xp || f.Serial != serial {
+					t.Fatal("automatic or remote payment", r.ID)
+				}
+				f.warp(host.point)
+				f.wildSite(host)
+				f.reply(complete)
+				check("done")
+				f.reply(complete)
+			}
 			if f.wildStep(r) != i+1 {
 				t.Fatal("blocked", step)
 			}
@@ -99,13 +167,21 @@ func TestWildStories(t *testing.T) {
 				if f.wildStep(r) != i+1 || !f.near(site) || f.Pinned != r.ID {
 					t.Fatal("lost route on save")
 				}
+				f.warp(host.point)
+				f.wildSite(host)
+				check("active")
+				f.reply(complete)
+				if f.wildStep(r) != i+1 || f.Gold != gold {
+					t.Fatal("premature payment after reload", r.ID)
+				}
 			}
 		}
-		if f.Gold != gold+r.Gold || f.Pinned != "" {
+		if f.Gold != gold+r.Gold || f.Progress.XP != xp+reward || f.Serial != serial+1 || f.Pinned != "" {
 			t.Fatal("bad reward", r.ID)
 		}
-		f.wildSite(f.place(r.Steps[0].Site))
-		if f.Gold != gold+r.Gold {
+		f.wildSite(host)
+		f.reply(complete)
+		if f.Gold != gold+r.Gold || f.Progress.XP != xp+reward || f.Serial != serial+1 {
 			t.Fatal("claimed twice")
 		}
 	}
@@ -156,6 +232,7 @@ func TestWildJourney(t *testing.T) {
 				c.visit(step.Source)
 			}
 			c.visit(step.Site)
+			c.answerWildStory(r, i)
 			if f.wildStep(r) != i+1 {
 				c.fail("stage did not advance " + step.Site)
 			}
@@ -171,6 +248,24 @@ func TestWildJourney(t *testing.T) {
 	c.visit("rime_back")
 	if !f.near(f.place("roads")) {
 		c.fail("return failed")
+	}
+}
+
+func (c *campaign) answerWildStory(r wildRegion, stage int) {
+	c.t.Helper()
+	if stage != 0 && stage != len(r.Steps)-1 {
+		return
+	}
+	if c.f.wildStep(r) != stage {
+		c.fail("advanced without a reply " + r.ID)
+	}
+	if c.v.Council == nil || c.v.Council.Selected != r.ID {
+		return
+	}
+	if stage == 0 {
+		c.turn("reply:accept:" + r.ID)
+	} else {
+		c.turn("reply:complete:" + r.ID)
 	}
 }
 
@@ -197,6 +292,8 @@ func TestJournalDistrict(t *testing.T) {
 	use(t, f, "roads")
 	check("brine", 0)
 	use(t, f, "brine_home")
+	check("brine", 0)
+	pulse(f, fieldCommand{Action: "reply:accept:brine"})
 	check("brine", 1)
 	use(t, f, "brine_down")
 	check("rowan", 0)

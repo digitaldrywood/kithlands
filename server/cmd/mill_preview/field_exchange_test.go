@@ -233,11 +233,13 @@ func TestExchangeMiningJourney(t *testing.T) {
 	c.visit("roads")
 	c.visit("brine_down")
 	c.visit("rowan_down")
-	for _, step := range f.wild.Regions[2].Steps {
+	region := f.wild.Regions[2]
+	for i, step := range region.Steps {
 		if step.Source != "" {
 			c.visit(step.Source)
 		}
 		c.visit(step.Site)
+		c.answerWildStory(region, i)
 	}
 	c.visit("clinker_trade")
 	c.turn("order:export_cargo_sky_alloy")

@@ -25,6 +25,10 @@ class Page:
 
 
 func _check_tracking() -> void:
+	assert(Journal.tracker_line({"progress": "Find the keeper", "objective": "Find Fen at Saffron Quay"}) == "Find Fen at Saffron Quay")
+	assert(Journal.tracker_line({"progress": "0 / 3 intakes", "objective": "Gather Silver"}) == "0/3    Gather Silver")
+	assert(Journal.tracker_line({"progress": "2 / 2", "ready": true, "label": "Return to Lio"}) == "2/2    Return to Lio")
+	assert(Journal.tracker_line({"progress": "Set the locks", "objective": ""}) == "Set the locks")
 	var route := preload("res://quest_route.gd").new()
 	var hud := Tracker.new()
 	var events := []

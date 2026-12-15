@@ -150,6 +150,8 @@
   "tale": {
     "id": "sunwash",
     "title": "A River Divided",
+    "brief": "Repair three intakes, solve the locks, defeat Lockjaw and lift the bronze grate.",
+    "return": "Return to Fen at Saffron Quay.",
     "level": 8,
     "guardian": "sun_lockjaw",
     "xp": 196,

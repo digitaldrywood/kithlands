@@ -25,6 +25,7 @@ it complete.
 - [x] Replace the nine homeland errand popups with a side panel that keeps the world visible. Give Kit a harvest, milling, baking and delivery loop. Add local hunts with earned gear in the Vale and wilderness.
 - [x] Give the four Vale hosts and four wilderness hunters selectable offers, local turn-ins and status markers. Count new Night Watch kills only after acceptance at the two assigned sites. Preserve credit from older saves.
 - [x] Require both hunting grounds for Vale patrols and both species for wilderness hunts. Gate regional guardians on story progress and fix treasure levels before any new patrol spawns. Check partial saves and prevent remote quest commands in live play.
+- [x] Give Lio, Sable, Brann, Iria and Fen explicit offers, objective checks and reward conversations. Keep heroes still when they speak within range. Preserve prior story steps, completed ferries and pending rewards.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. Extend the errand presentation to the remaining quest conversations.
 
 ## December 15 priority · Make the first session playable

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Returning to the quest giver
+
+[Chrome at 1087 × 843](proofs/expedition-stories-RygnCuth/web.webp) shows Lio’s offer, declining it, accepting it and a separate save ready to collect payment. Two right-clicks and both button choices left the hero at exactly the same coordinates. Lio, Sable, Brann and Iria count the four field objectives between acceptance and turn-in. Existing routes retain their saved step. Talk to the same resident to check progress or collect the reward.
+
+[Native Mac](proofs/expedition-stories-RygnCuth/mac.webp) shows the offers at Candlefen and Cloudbreak and Fen’s payment at Saffron Quay. [Portrait Chrome](proofs/expedition-stories-RygnCuth/portrait.webp) shows the Sunwash offer and first objective. After repairing the intakes, setting the locks, defeating Lockjaw and lifting the grate, return to Fen. Completing the quest opens the packet boats. Saves from the previous version that already unlocked them keep access.
+
+The four-road campaign completed 34 encounters with no downs. Sunwash completed 13 with no downs. The mining journey needed explicit acceptance and turn-in at Brann to unlock local trade. It passed after the command sequence changed. The seven Go test groups and targeted reruns covered 544 passing tests with 20 skips. Seven Godot suites passed, including desktop and touch picking for 13 hosts. Go vet, other Go packages, data validation and the balance simulator passed.
+
 ## December 15 · Hunting grounds and treasure
 
 [The Night Watch and Candlefen](proofs/expedition-hunts-kZO8b9NE/hunts.webp) show Chrome offers and Mac saves partway through each hunt. [Portrait browser](proofs/expedition-hunts-kZO8b9NE/touch.webp) shows Tavi’s two quotas at 720 × 1280. Kill one Mill Bat at the bridge and another at the east road bend, in either order. The tracker points to an unfinished ground. The journal and dialogue list both counts. All four Vale patrols and four wilderness hunts cap credit separately for each target. Old Vale counts follow the previous alternating route. Old wilderness counts fill the first quota before the second because those saves lack species history.

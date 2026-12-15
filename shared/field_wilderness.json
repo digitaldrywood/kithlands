@@ -2023,6 +2023,7 @@
       },
       "name": "Candlefen",
       "title": "Night of the Lanterns",
+      "brief": "Find the wreck, float a night reed and ring the bell after defeating Saltmaw.",
       "z": 160,
       "level": 2,
       "steps": [
@@ -2094,6 +2095,7 @@
       },
       "name": "Hartwood",
       "title": "The Last Blue Hive",
+      "brief": "Follow the petals, line the hive with nettle and defeat the Hart to replant the grove.",
       "z": 240,
       "level": 4,
       "steps": [
@@ -2165,6 +2167,7 @@
       },
       "name": "Sootscar",
       "title": "A Furnace for Winter",
+      "brief": "Repair the regulator with iron and defeat the Slag King to relight the furnace.",
       "z": 320,
       "level": 6,
       "steps": [
@@ -2236,6 +2239,7 @@
       },
       "name": "Cloudbreak",
       "title": "A Sky Without Stars",
+      "brief": "Find the choir, mend the lens with silver and defeat the White Howl to light the stair.",
       "z": 400,
       "level": 8,
       "steps": [
