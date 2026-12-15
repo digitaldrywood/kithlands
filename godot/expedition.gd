@@ -10,6 +10,7 @@ var link := Link.new()
 var arrival
 var landscapes := preload("res://world_packs.gd").new()
 var atlas := Lens.new()
+var stable := preload("res://stable.gd").new()
 var tactics := preload("res://party_orders.gd").new()
 var shelf := preload("res://company_shelf.gd").new()
 var weather := Atmosphere.new()
@@ -194,6 +195,8 @@ func _ready() -> void:
 	add_child(link)
 	add_child(shelf)
 	add_child(tactics)
+	add_child(stable)
+	bag.stable_requested.connect(stable.toggle)
 	if OS.get_environment("FIELD_PROOF"):
 		var tour = load("res://expedition_tour.gd").new()
 		add_child(tour)
@@ -306,7 +309,7 @@ func _field_open() -> bool:
 	return (
 		booted and not founding and not shelf.veil.visible and not bag.visible
 		and not atlas.expanded and not curtain.visible and not almanac.visible
-		and not trial.visible and not council.visible and not tactics.curtain.visible
+		and not trial.visible and not council.visible and not tactics.curtain.visible and not stable.curtain.visible
 	)
 
 
@@ -366,6 +369,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if (
 		shelf.veil.visible
+		or stable.curtain.visible
 		or not booted
 		or founding
 		or almanac.visible
@@ -399,6 +403,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				spirits.advance()
 			elif event.keycode == KEY_ESCAPE and shelf.trigger.visible:
 				shelf.trigger.pressed.emit()
+			return
+		if event.keycode == KEY_F4 and _field_open() and not spoils.visible and not tactics.pending:
+			stable.toggle()
 			return
 		if event.keycode == KEY_SPACE and _field_open() and not spoils.visible and not tactics.pending:
 			var leader: Dictionary = state.party[int(state.leader)]
@@ -814,6 +821,9 @@ func receive(data: Dictionary) -> void:
 			if not hostile and data.combat:
 				focus = enemy_focus
 			actors[entity.id].update(entity, selected, dist, focus)
+			if not hostile:
+				var ride: Dictionary = data.get("mount", {})
+				actors[entity.id].set_mount(ride.model if selected and ride.get("riding", false) else "")
 			preload("res://signature_aura.gd").sync(
 				actors[entity.id], entity, shelf.settings.values.motion > 0
 			)
@@ -1270,6 +1280,9 @@ func _follow_party(dt: float) -> void:
 		minimum += .031
 	var framed := maxf(lens, minimum) if hud.visible else lens
 	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
+	var riding: bool = state.get("mount", {}).get("riding", false)
+	if riding:
+		view = maxf(view, .52)
 	# Leave room below the working hands for the skill bar. Looking down
 	# over the bench also clears foreground workers at close zoom.
 	work_pull = lerpf(work_pull, working, 1. - exp(-dt * 7.))
@@ -1373,6 +1386,8 @@ func _follow_party(dt: float) -> void:
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
 	focus = focus.lerp(shared_center, study_pull)
+	if riding:
+		focus.y += .65
 	focus.y += airborne * .85 * (1. - smoothstep(.33, .58, view))
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)

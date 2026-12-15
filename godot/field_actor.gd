@@ -26,6 +26,7 @@ const HEIGHTS = {
 	"goblin": 1.94
 }
 var rig: Node3D
+var mount
 var body: Node3D
 var kind: String
 var actor_id: String
@@ -446,6 +447,23 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 	bones.job.handcraft(site.get("kind", "craft"), _site_position(site), trade, panel.visible)
 
 
+func set_mount(model: String) -> void:
+	if model.is_empty() == (mount == null):
+		return
+	if mount:
+		mount.queue_free()
+		mount = null
+		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
+	else:
+		mount = preload("res://field_mount.gd").new()
+		add_child(mount)
+		if not mount.setup(model):
+			mount.queue_free()
+			mount = null
+	bones.riding = mount != null
+	shadow.visible = not bones.riding
+
+
 func _process(dt: float) -> void:
 	if jumping:
 		rig.position.y = 0.
@@ -561,8 +579,15 @@ func _process(dt: float) -> void:
 	var contact: bool = bones.sample_swing(previous, attack)
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
-	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
-	if jumping:
+	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+	if mount:
+		mount.position.y = deck - PATCH_HEIGHT
+		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
+		mount.basis = Basis(Quaternion(Vector3.UP, up))
+		mount.advance(dt, basis.inverse() * travel, bones.leap.lift if jumping else 0.)
+		var seat_height: float = .115 - bones._hip * _rest_scale.y
+		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * seat_height)
+	elif jumping:
 		rig.position.y = bones.leap.lift
 	if was_fallen or _loss > 0.:
 		# Gather the cloak around the spine as the shoulder rolls under it.
@@ -577,7 +602,7 @@ func _process(dt: float) -> void:
 	if kind == "fenn" and attire.relics.volley.active:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
-	attire.relics.animate(dt, phase, motion, hit, working or _loss > stow, bones.flourish)
+	attire.relics.animate(dt, phase, motion, hit, working or mount != null or _loss > stow, bones.flourish)
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)

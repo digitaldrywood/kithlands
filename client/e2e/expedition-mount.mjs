@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { copyFileSync, mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const port = Number(process.argv[2]);
+assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
+const build = join(root, "client/tmp", "expedition-" + port);
+const dir = mkdtempSync(join(root, "client/tmp/expedition-mount-"));
+console.log(dir);
+const save = join(dir, "company.json");
+if (process.argv[3]) copyFileSync(process.argv[3], save);
+else
+  execFileSync("go", ["test", ".", "-run", "^TestMountFixture$", "-count=1"], {
+    cwd: join(root, "server/cmd/mill_preview"),
+    env: { ...process.env, KITHLANDS_MOUNT_FIXTURE: save },
+    stdio: "inherit",
+  });
+
+const errors = [];
+const actions = [];
+const context = await chromium.launchPersistentContext(join(dir, "profile"), {
+  viewport: { width: 1280, height: 720 },
+  headless: true,
+  ...(process.platform === "darwin"
+    ? { channel: "chrome", args: ["--use-angle=metal"] }
+    : {}),
+});
+let server, page;
+async function openAdventure() {
+  server = spawn(
+    join(build, "field"),
+    [
+      "-port",
+      "0",
+      "-report-port",
+      "-field",
+      "-create",
+      "-save",
+      save,
+      "-shared",
+      join(root, "shared"),
+      "-web",
+      join(build, "web"),
+    ],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const [bound] = await Promise.race([
+    once(createInterface({ input: server.stdout }), "line"),
+    once(server, "exit").then(() => {
+      throw Error("Mount server stopped");
+    }),
+  ]);
+  assert(Number(bound) > 0);
+  page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.text().includes("SCRIPT ERROR"))
+      errors.push(message.text().slice(0, 220));
+  });
+  page.on("request", (request) => {
+    if (!request.url().includes("/step?")) return;
+    const action = request.postDataJSON()?.action;
+    if (action?.startsWith("mount:")) actions.push(action);
+  });
+  await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
+  await page
+    .locator("#arrival")
+    .waitFor({ state: "detached", timeout: 120000 });
+  return frame(() => true, 30000);
+}
+
+async function frame(predicate, timeout = 8000) {
+  const response = await page.waitForResponse(
+    async (r) => {
+      if (!r.ok() || !r.url().includes("/step?")) return false;
+      const state = await r.json();
+      return state.mount && predicate(state);
+    },
+    { timeout },
+  );
+  return response.json();
+}
+async function shot(name, delay = 360) {
+  await page.waitForTimeout(delay);
+  await page.screenshot({ path: join(dir, name + ".png") });
+}
+const choose = () => page.mouse.click(737, 635);
+try {
+  const first = await openAdventure();
+  const { hero, cost, name } = first.mount;
+  assert(
+    first.mount.at_vendor && !first.mount.owned && !first.mount.buy_blocked,
+  );
+  assert(first.gold >= cost);
+  await shot("vendor");
+  await page.keyboard.press("F4");
+  await shot("preview");
+  await choose();
+  await shot("review");
+  await page.mouse.click(435, 635);
+  await shot("cancelled");
+  const cancelled = await frame(() => true);
+  assert(!cancelled.mount.owned);
+  assert.equal(cancelled.gold, first.gold);
+  assert.deepEqual(actions, []);
+  await choose();
+  await page.waitForTimeout(250);
+  await choose();
+  const purchased = await frame((f) => f.mount.owned);
+  assert.equal(purchased.gold, first.gold - cost);
+  assert(!purchased.mount.riding);
+  await shot("purchased");
+  await choose();
+  const mounted = await frame((f) => f.mount.riding);
+  await shot("mounted", 650);
+  const vendor = mounted.party[mounted.leader];
+  await page.keyboard.down("s");
+  try {
+    await frame((f) => {
+      const rider = f.party[f.leader];
+      return (
+        f.mount.riding &&
+        Math.hypot(rider.x - vendor.x, rider.z - vendor.z) >= 9
+      );
+    });
+  } finally {
+    await page.keyboard.up("s");
+  }
+  await page.mouse.move(820, 350);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(650);
+  const road = await frame((f) => f.mount.riding);
+  const start = road.party[road.leader];
+  await page.mouse.down();
+  await page.mouse.move(558, 265, { steps: 16 });
+  await page.keyboard.down("w");
+  try {
+    await shot("side", 380);
+    await page.keyboard.press("Space");
+    await shot("jump", 300);
+  } finally {
+    await page.keyboard.up("w");
+    await page.mouse.up();
+  }
+  await shot("landed", 900);
+  const moved = await frame((f) => f.mount.riding);
+  const end = moved.party[moved.leader];
+  const distance = Math.hypot(end.x - start.x, end.z - start.z);
+  assert(distance > 0.5, "Mounted hero did not move");
+  await page.keyboard.press("F4");
+  await frame((f) => !f.mount.riding);
+  await shot("dismounted");
+  assert.deepEqual(actions, [
+    "mount:buy:" + hero,
+    "mount:ride:" + hero,
+    "mount:off",
+  ]);
+  await page.close();
+  const stopped = once(server, "exit");
+  server.kill();
+  await stopped;
+  const resumed = await openAdventure();
+  assert(resumed.mount.owned && !resumed.mount.riding);
+  assert.equal(resumed.mount.hero, hero);
+  assert.equal(resumed.gold, first.gold - cost);
+  await page.keyboard.press("F4");
+  await frame((f) => f.mount.riding);
+  await shot("remounted", 650);
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS",
+    name,
+    "cost",
+    cost,
+    "distance",
+    distance.toFixed(2),
+    actions,
+  );
+} catch (error) {
+  if (page && !page.isClosed()) await shot("failed", 0);
+  console.error(errors, actions);
+  throw error;
+} finally {
+  server?.kill();
+  await closeProofBrowser(context, dir);
+}

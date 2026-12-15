@@ -208,7 +208,7 @@ func _layout() -> void:
 
 func _process(_dt: float) -> void:
 	trigger.visible = (
-		not veil.visible
+		not veil.visible and not game.stable.curtain.visible
 		and (
 			game.founding != null
 			or (

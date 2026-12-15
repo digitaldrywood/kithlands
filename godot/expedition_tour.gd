@@ -218,6 +218,56 @@ func _hold(code: Key, down: bool) -> void:
 	await get_tree().process_frame
 
 
+func _mount_check() -> bool:
+	var actor = game.actors[game.state.party[int(game.state.leader)].id]
+	await key(KEY_F)
+	if not await _await_snapshot(func(): return game.bag.visible, "trade"):
+		return false
+	await pause(.3)
+	await shot("merchant")
+	if not game.bag.shortcut.is_visible_in_tree() or game.bag.page != "shop":
+		return false
+	game.bag.shortcut.grab_focus()
+	await key(KEY_ENTER)
+	await pause(.5)
+	await shot("stable")
+	if not game.stable.curtain.visible or game.stable.action.disabled:
+		return false
+	game.stable.action.grab_focus()
+	await key(KEY_ENTER)
+	await shot("price")
+	await key(KEY_ESCAPE)
+	if game.stable.reviewing or game.state.mount.owned:
+		return false
+	for i in 2:
+		game.stable.action.grab_focus()
+		await key(KEY_ENTER)
+	if not await _await_snapshot(func(): return game.state.mount.owned, "owned"):
+		return false
+	await pause(.25)
+	await shot("owned")
+	game.stable.action.grab_focus()
+	await key(KEY_ENTER)
+	if not await _await_snapshot(func(): return actor.mount != null, "saddle"):
+		return false
+	game.lens = .42
+	game.orbit = actor.rotation.y + 1.6
+	await pause(.8)
+	await shot("ride")
+	await _hold(KEY_W, true)
+	await key(KEY_SPACE)
+	await pause(.29)
+	await shot("leap")
+	await _hold(KEY_W, false)
+	await pause(1.)
+	await key(KEY_F4)
+	if not await _await_snapshot(func(): return actor.mount == null, "dismount"):
+		return false
+	await pause(.4)
+	await shot("walk")
+	return not actor.mount and not actor.jumping and absf(actor.rig.position.y) < .15
+
+
 func _jump_check() -> bool:
 	var hero: Dictionary = game.state.party[int(game.state.leader)]
 	var actor = game.actors[hero.id]
@@ -358,6 +408,14 @@ func _tour() -> void:
 				return
 			await shot("alive")
 		await game.shutdown()
+		return
+	if OS.get_environment("FIELD_MOUNT"):
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		var passed := await _mount_check()
+		if not passed:
+			push_error("Field riding failed")
+		await game.shutdown(0 if passed else 1)
 		return
 	if OS.get_environment("FIELD_JUMP"):
 		if game.curtain.visible:

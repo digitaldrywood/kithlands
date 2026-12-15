@@ -4,6 +4,7 @@ extends "res://satchel_theme.gd"
 ## Reuse row controls across simulation ticks so scrolling and presses survive refresh.
 signal ordered(id: String)
 signal closed
+signal stable_requested
 
 const MENU_KEYS := {
 	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
@@ -289,7 +290,9 @@ func _place_actions() -> void:
 
 
 func _open_shortcut() -> void:
-	if page == "bag":
+	if page == "shop":
+		stable_requested.emit()
+	elif page == "bag":
 		show_page("equipment")
 		equipment._packs()
 	elif page == "craft":
@@ -375,8 +378,9 @@ func _navigation(expanded: bool) -> void:
 		for control in [filters, auto_loot, loot_route, auto_pack, sort_mode]:
 			control.visible = not expanded
 	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
-	shortcut.visible = compact_bag or not expanded and page in ["bag", "craft"]
-	shortcut.text = "Bags & vault" if page == "bag" else "Learn to gather"
+	var stable_here: bool = page == "shop" and state.get("mount", {}).get("at_vendor", false)
+	shortcut.visible = compact_bag or not expanded and (page in ["bag", "craft"] or stable_here)
+	shortcut.text = "Stable" if stable_here else "Bags & vault" if page == "bag" else "Learn to gather"
 	_place_navigation()
 
 

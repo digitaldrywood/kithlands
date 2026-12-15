@@ -29,6 +29,7 @@ var robed := false:
 
 var footing := Callable()
 var leap: JUMP
+var riding := false
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
@@ -510,6 +511,8 @@ func _pace(dt: float, motion: float) -> void:
 	var change := pose.origin - _last
 	_last = pose.origin
 	change.y = 0
+	if riding:
+		change = Vector3.ZERO
 	if change.length_squared() > 2.25:
 		change = Vector3.ZERO
 		for leg in _legs:
@@ -779,7 +782,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	else:
 		leg.grade = Vector2.ZERO
 		leg.floor = 0.
-	if leg.fixed and not was_fixed and _flight and fallen == 0. and not leap:
+	if leg.fixed and not was_fixed and _flight and fallen == 0. and not leap and not riding:
 		footfall.emit(_rig.to_global(p), false)
 	return p
 
@@ -861,7 +864,7 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var b: float = leg.lower.length()
 	var length := clampf(chain.length(), absf(a - b) + 0.001, a + b - 0.0001)
 	var axis := chain.normalized()
-	var pole := Vector3((-1. if index == 0 else 1.) * (.092 + _work * .33), 0., 1.)
+	var pole := Vector3((-1. if index == 0 else 1.) * (.55 if riding else .092 + _work * .33), 0., 1.)
 	var bend := (pole - axis * axis.dot(pole)).normalized()
 	var offset := (a * a - b * b + length * length) / (2 * length)
 	var upper := axis * offset + bend * sqrt(maxf(0.0, a * a - offset * offset))
@@ -872,7 +875,9 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := _yaw(leg, index)
 	var pitch: float = leg.roll + leg.grade.x
-	if leap:
+	if riding:
+		pitch = -.1
+	elif leap:
 		pitch = lerpf(pitch, .46, leap.tuck)
 	var foot := Quaternion.from_euler(Vector3(pitch, outward, leg.grade.y))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
@@ -956,7 +961,7 @@ func animate(
 	var alert := _guard * rest * (1. - fallen) * (1. - charge)
 	var relaxed := (1. - _guard) * rest * (1. - fallen) * (1. - charge)
 	# Idle gestures yield to movement, work, combat and injury.
-	if leap or engaged or gathering or fallen > 0. or motion > .18 or hit > 0. or _hurt > 0.:
+	if riding or leap or engaged or gathering or fallen > 0. or motion > .18 or hit > 0. or _hurt > 0.:
 		_greeting = minf(_greeting, .22)
 	_greeting = maxf(0., _greeting - dt)
 	var elapsed := 1.85 - _greeting
@@ -1132,7 +1137,13 @@ func animate(
 	# A twisted spine can otherwise balance the entire torso on one fin.
 	var angles := Vector3(lean, twist, roll)
 	var balance_arms := leap != null and swing_clock <= 0. and charge < .01 and support.weight < .01
-	if leap:
+	if riding:
+		balance_arms = false
+		angles = Vector3(.14 + (.18 * leap.tuck if leap else 0.), 0., 0.)
+		offset = Vector3.ZERO
+		goal_l = Vector3(-.43, _hip - .60, .14)
+		goal_r = Vector3(.43, _hip - .60, .14)
+	elif leap:
 		if balance_arms:
 			angles += leap.torso
 		if not _swimmer:
@@ -1199,6 +1210,8 @@ func animate(
 		stride * .093 - _bank * .89 - twist * .16,
 		sway * .104 + shift * .044 - roll * .43
 	)
+	if riding:
+		fabric.x = .19
 	_trail = _trail.lerp(fabric, 1. - exp(-dt * 9.))
 	_rotation("Mantle", _trail)
 	for side in SIDES:
@@ -1320,6 +1333,12 @@ func animate(
 			spread = lerpf(spread, arm_pose.z, support.weight)
 			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
+		if riding:
+			arm = -.46
+			elbow = -.82
+			spread = .14
+			rotation = -.34 * sign_side
+			grip = 0.
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		var wrist := Vector3(elbow, sign_side * attack * .21, grip)
 		if not lead and support.weight > 0.:
