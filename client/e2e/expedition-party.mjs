@@ -188,7 +188,8 @@ try {
     async function openGarden(crops = false) {
       await page.keyboard.press("b");
       await snapshot();
-      await click(820, 126);
+      await click(1130, 46);
+      await click(917, 144);
       if (crops) await click(272, 183);
     }
     assert.equal(start.plot, "plot");
@@ -381,7 +382,7 @@ try {
     await shot("supplies");
     for (const enabled of [true, false]) {
       const routed = snapshot((f) => !!f.storage?.route_loot === enabled);
-      await click(515, 69);
+      await click(916, 99);
       const current = await routed;
       assert.equal(current.storage.packs.company.used, 2);
       await shot(enabled ? "packs-first" : "bag-first");
@@ -395,20 +396,20 @@ try {
       "auto",
     ]) {
       const applied = snapshot((f) => f.storage?.bag_order === mode);
-      await click(806, 69);
+      await click(1168, 99);
       await applied;
       await shot("sort-" + mode);
     }
-    await click(323, 399);
+    await click(900, 356);
     await shot("shelf-auto");
-    await click(870, 581);
+    await click(980, 613);
     await shot("shelf-choices");
     const assigned = snapshot((f) => f.storage?.shelves?.mint === "Weaving");
     await click(850, 693);
     await assigned;
     await shot("shelf-weaving");
     const newest = snapshot((f) => f.storage?.bag_order === "newest");
-    await click(806, 69);
+    await click(1168, 99);
     await newest;
     await page.keyboard.press("Escape");
     await page.keyboard.press("i");
@@ -458,13 +459,13 @@ try {
     const moved = snapshot(
       (f) => f.storage?.packs?.alden?.used === 1 && !!f.inventory,
     );
-    await click(654, 69);
+    await click(1032, 99);
     const packed = await moved;
     assert.equal(packed.storage.packs.company.used, 1);
     checkMaterialStacks(packed.inventory);
     assert.equal(packed.storage.bag_order, "newest");
     await shot("packed");
-    await click(654, 69);
+    await click(1032, 99);
     await shot("packed-twice");
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 840, height: 1020 });
@@ -481,7 +482,7 @@ try {
     await shot("sort-reloaded");
     await page.setViewportSize({ width: 1280, height: 720 });
     await snapshot();
-    await click(875, 582);
+    await click(980, 613);
     await shot("shelf-reset-menu");
     const resetShelf = snapshot((f) => f.storage && !f.storage.shelves?.mint);
     await click(854, 484);

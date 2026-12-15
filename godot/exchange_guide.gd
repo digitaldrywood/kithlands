@@ -9,6 +9,18 @@ var history: Array[Dictionary] = []
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
 		return
+	if str(meta).begins_with("garden/"):
+		var seed := str(meta).trim_prefix("garden/")
+		var plot := ""
+		for crop in bag._array("crops"):
+			if crop.id == seed:
+				plot = crop.plot
+				if crop.ripe:
+					break
+		bag.show_page("garden")
+		bag._filter(1 if plot else 0, "garden/" + (plot if plot else seed))
+		bag.call_deferred("_reveal_selection")
+		return
 	if str(meta).begins_with("release/"):
 		var trade := str(meta).trim_prefix("release/")
 		if bag.category == 2 and bag.items.get(bag.selection, {}).get("name") == trade:
@@ -72,11 +84,7 @@ func ingredients(bag, e: Dictionary) -> String:
 	ids.sort()
 	for id in ids:
 		var note: Dictionary = notes[id]
-		var held := 0
-		for item in bag._array("inventory"):
-			if item.id == id:
-				held = int(item.quantity)
-				break
+		var held := _held(bag, id)
 		var enough: bool = held >= e.needs[id]
 		var tint := "9edebe" if enough else "ffb485"
 		var line := "[color=#%s]%d / %d[/color]   %s" % [tint, held, e.needs[id], note.name]
@@ -95,7 +103,14 @@ func ingredients(bag, e: Dictionary) -> String:
 			var verb := "Hunt" if str(note.recipe).begins_with("call_") else "Recipe"
 			line += "   [color=#8dd9ec][url=%s]%s[/url][/color]" % [note.recipe, verb]
 		elif not enough and expanded != note.get("plate"):
-			line += "   [color=#bbcada]%s[/color]" % note.hint
+			var hint: String = note.hint
+			if bag._array("seeds").any(func(seed): return seed.id == id):
+				hint = hint.replace("Garden", "[color=#8dd9ec][url=garden/%s]Garden[/url][/color]" % id)
+			for trade in [note.get("trade"), note.get("also")]:
+				if trade and hint.contains(trade):
+					var link := "[color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade, trade]
+					hint = hint.replace(trade, link)
+			line += "   [color=#bbcada]%s[/color]" % hint
 		if not enough and not prices.has(id):
 			outside = true
 		parts.append(line)
@@ -130,7 +145,7 @@ func _samples(e: Dictionary, lines: PackedStringArray) -> void:
 			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
-		lines.append("Compass → Gathering filters → Gathering overlay. Select a nearby resource and stay still to gather.")
+		lines.append("Open Gathering filters on the compass. Turn on the overlay, then find the resource by sight and stay still to gather.")
 		lines.append("\n".join(samples))
 
 

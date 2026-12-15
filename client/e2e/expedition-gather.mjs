@@ -15,6 +15,7 @@ const viewport = { width: 1280, height: 720 };
 const dir = mkdtempSync(join(root, "client/tmp/first-harvest-"));
 console.log(dir);
 const build = join(root, "client/tmp/expedition-" + port);
+const craft = process.argv.includes("--craft");
 const fallen = process.env.KITHLANDS_FALLEN_SAVE;
 if (fallen) copyFileSync(fallen, join(dir, "company.json"));
 const server = spawn(
@@ -54,7 +55,9 @@ try {
     return r.json();
   }
   if (!fallen) {
-    const first = await step({ action: "create:alden:cleave" });
+    const first = await step({
+      action: craft ? "create:alden:spring" : "create:alden:cleave",
+    });
     assert.equal(first.story.id, "alden");
     await step({ action: "guide:seen" });
     const camp = await step({ action: "story:leave" });
@@ -105,6 +108,89 @@ try {
     await shot("returned");
     assert.deepEqual(errors, []);
     console.log("PASS · release, spirit walk and reclaim");
+  } else if (craft) {
+    const click = async (x, y) => {
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(360);
+    };
+    const key = async (name) => {
+      await page.keyboard.press(name);
+      await page.waitForTimeout(360);
+    };
+    const plot = (f) => f.crops?.find((c) => c.plot === "plot");
+    const inventory = async () => (await step({ init: true })).inventory;
+    assert.equal(start.party[0].role, "Healer");
+    assert.deepEqual(start.party[0].primaries, []);
+    assert(
+      !(await inventory()).some((i) => i.id === "flax" || i.slot === "wrists"),
+    );
+    await page.waitForTimeout(1500);
+    await key("k");
+    await shot("sources");
+    await click(775, 398);
+    await shot("seed");
+    await click(865, 583);
+    await frame((f) => plot(f)?.id === "flax");
+    await key("Escape");
+    await key("k");
+    await click(747, 578);
+    await click(761, 576);
+    await frame((f) => f.party[0].primaries.includes("Weaving"));
+    await shot("weaving");
+    await click(952, 582);
+    await click(777, 368);
+    await shot("growing");
+    await click(860, 580);
+    for (const n of [1, 2]) {
+      if (n === 2) {
+        await key("f");
+        await frame((f) => plot(f)?.id === "flax");
+        await key("f");
+      }
+      await frame((f) => plot(f)?.watered);
+      await frame((f) => plot(f)?.ripe && f.nearby[0]?.id === "plot", 65000);
+      await key("f");
+      await frame((f) => !plot(f));
+      assert.equal(
+        (await inventory()).find((i) => i.id === "flax")?.quantity,
+        n,
+      );
+    }
+    await key("k");
+    await click(706, 183);
+    await shot("stocked");
+    await click(965, 580);
+    await frame((f) => f.station === "craft" && !f.path?.length);
+    await shot("bench");
+    await click(859, 580);
+    await frame(
+      (f) =>
+        f.inventory?.some((i) => i.template_id === "riverwrap") ||
+        f.message.startsWith("Crafted "),
+    );
+    const gear = (await inventory()).find((i) => i.template_id === "riverwrap");
+    assert(gear && !gear.equipped && gear.power + gear.armor > 0);
+    await key("Escape");
+    await key("b");
+    await shot("crafted");
+    await click(857, 609);
+    await frame(
+      (f) =>
+        f.inventory?.some((i) => i.id === gear.id && i.equipped) ||
+        f.message.startsWith("Equipped "),
+    );
+    const equipped = await inventory();
+    assert(
+      equipped.some(
+        (i) => i.id === gear.id && i.equipped && i.slot === "wrists",
+      ),
+    );
+    assert(!equipped.some((i) => i.id === "flax"));
+    await shot("worn");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS · Grow two flax, weave River bindings and equip the first wrist upgrade",
+    );
   } else {
     assert(start.sky.gather);
     const mint = (f) => f.nearby.find((o) => o.id === "mint");

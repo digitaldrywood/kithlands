@@ -101,7 +101,7 @@ async function visit(company, siteID, run) {
     await shot(siteID);
     await page.keyboard.press("b");
     await shot(siteID + "-bags");
-    await click(905, 126);
+    await click(1010, 46);
     const opened = await frame((f) => f.storage?.fitting === "alden");
     await shot(siteID + "-open");
     await run({ opened, frame, click, shot });

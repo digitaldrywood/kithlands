@@ -367,7 +367,7 @@ try {
     await shot("desktop-bag");
     await Promise.all([
       frame((f) => f.auto_loot === false),
-      page.mouse.click(382, 70),
+      page.mouse.click(798, 99),
     ]);
     await shot("desktop-disabled");
     assert.deepEqual(errors, []);

@@ -49,7 +49,8 @@ var reclaim := ""
 var salvage_review := false
 var shade := ColorRect.new()
 var frame := Panel.new()
-var tabs := HBoxContainer.new()
+var tabs := GridContainer.new()
+var compact_bag := false
 var more := Button.new()
 var expanded_navigation := false
 var shortcut := Button.new()
@@ -137,9 +138,11 @@ func _ready() -> void:
 		var b := Button.new()
 		_button(b, PAGES[id], show_page.bind(id))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_tab_mark(b, tabs.get_child_count())
 		tabs.add_child(b)
-	tabs.add_theme_constant_override("separation", 6)
+	tabs.add_theme_constant_override("h_separation", 6)
+	tabs.add_theme_constant_override("v_separation", 6)
 	frame.add_child(more)
 	_button(more, "More", _toggle_navigation)
 	more.focus_mode = Control.FOCUS_ALL
@@ -202,6 +205,8 @@ func _ready() -> void:
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
+	for control in [sort_mode, auto_pack, loot_route, action, secondary, compare]:
+		control.focus_mode = Control.FOCUS_ALL
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -265,6 +270,8 @@ func _place_actions() -> void:
 	if shelf.visible:
 		_place(shelf, 21, details.size.y - 68, details.size.x - 42, 47)
 		lore.size.y = details.size.y - 201
+	if compact_bag:
+		lore.size.y += 40
 	if items.get(selection, {}).get("slot"):
 		if compare.visible:
 			var width := floorf((details.size.x - 62) / 3.)
@@ -318,17 +325,27 @@ func _navigation(expanded: bool) -> void:
 	for i in PAGES.size():
 		var tab := tabs.get_child(i) as Button
 		var id: String = PAGES.keys()[i]
-		tab.visible = (id in section) != expanded
+		tab.visible = compact_bag or (id in section) != expanded
 		tab.add_theme_stylebox_override("normal", _tab_style(highlight if id == page else resting))
 		tab.focus_mode = Control.FOCUS_ALL
-	more.text = "Back" if expanded else "More"
-	shortcut.visible = not expanded and page in ["bag", "craft"]
+	tabs.columns = 4 if compact_bag else PAGES.size() - section.size() if expanded else section.size()
+	tabs.visible = not compact_bag or expanded
+	if compact_bag:
+		for control in [filters, auto_loot, loot_route, auto_pack, sort_mode]:
+			control.visible = not expanded
+	more.text = "Back" if expanded else "Menus" if compact_bag else "More"
+	shortcut.visible = compact_bag or not expanded and page in ["bag", "craft"]
 	shortcut.text = "Bags & vault" if page == "bag" else "Learn to gather"
 	_place_navigation()
 
 
 func _place_navigation() -> void:
 	var w := frame.size.x
+	if compact_bag:
+		_place(tabs, 14, 60, w - 28, 96)
+		_place(shortcut, 210, 10, 148, 42)
+		_place(more, 364, 10, 98, 42)
+		return
 	var width := minf(204, w * .24) if shortcut.visible else 0.
 	_place(tabs, 20, 65, w - 144 - width, 48)
 	_place(shortcut, w - 118 - width, 65, maxf(0, width - 6), 48)
@@ -342,6 +359,35 @@ func handle_escape() -> void:
 	if visible:
 		hide()
 		closed.emit()
+
+
+func _compact_layout(viewport: Vector2) -> void:
+	var w := 536
+	var h := 690
+	frame.size = Vector2(w, h)
+	frame.position = Vector2(viewport.x - w - 18, (viewport.y - h) * .5).round()
+	title.show()
+	coins.show()
+	_place(title, 15, 9, 88, 43)
+	_place(coins, 98, 9, 104, 43)
+	_place(close_button, w - 66, 10, 50, 42)
+	var left := 14
+	for button in [auto_loot, loot_route, auto_pack, sort_mode]:
+		button.add_theme_font_size_override("font_size", 15)
+		var width := 148 if button == sort_mode else 114
+		_place(button, left, 61, width, 42)
+		left += width + 6
+	_place(filters, 14, 110, w - 28, 43)
+	_place(scroll, 14, 163, w - 28, 217)
+	_place(details, 14, 389, w - 28, 254)
+	_place(illustration, 12, 10, 54, 54)
+	_place(heading, 78, 1, w - 120, 46)
+	_place(subtitle, 78, 45, w - 120, 24)
+	_place(lore, 16, 72, w - 60, 93)
+	notice.add_theme_font_size_override("font_size", 14)
+	_place(notice, 14, h - 45, w - 28, 42)
+	_place_actions()
+	_navigation(expanded_navigation)
 
 
 func _layout() -> void:
@@ -370,9 +416,17 @@ func _layout() -> void:
 	filters.visible = not paper
 	scroll.visible = not paper
 	details.visible = not paper
+	compact_bag = page == "bag" and not tall
+	shade.color = Color("03070c36" if compact_bag else "03070ca3")
+	heading.add_theme_font_size_override("font_size", 17 if compact_bag else 20)
+	subtitle.add_theme_font_size_override("font_size", 15 if compact_bag else 17)
+	tracking.visible = page == "quests"
+	ornament.visible = page != "bag"
+	if compact_bag:
+		_compact_layout(viewport)
+		return
 	sort_mode.visible = page == "bag"
 	title.visible = not sort_mode.visible or w >= 984
-	ornament.visible = not sort_mode.visible
 	auto_loot.visible = sort_mode.visible
 	auto_pack.visible = sort_mode.visible
 	loot_route.visible = sort_mode.visible
@@ -385,7 +439,6 @@ func _layout() -> void:
 	_place(auto_loot, w - edge - sort_width - 3 * slot, 13, slot - 8, 40)
 	_place(loot_route, w - edge - sort_width - 2 * slot, 13, slot - 8, 40)
 	_place(auto_pack, w - edge - sort_width - slot, 13, slot - 8, 40)
-	tracking.visible = page == "quests"
 	_place(tracking, w - 404, 13, 160, 40)
 	_place(sort_mode, w - edge - sort_width, 13, sort_width, 40)
 	frame.size = Vector2(w, h)
@@ -397,7 +450,7 @@ func _layout() -> void:
 		_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
-	_place_navigation()
+	_navigation(expanded_navigation)
 	_place(filters, 20, 125, w - 40 if tall or page == "craft" else 440, 42)
 	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests", "party"] else 380.0
 	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
@@ -414,6 +467,7 @@ func _layout() -> void:
 	_place(subtitle, 108, 68, dw - 122, 26)
 	_place(lore, 22, 112, dw - 40, dh - 201)
 	_place_actions()
+	notice.add_theme_font_size_override("font_size", 17)
 	_place(notice, 20, h - 48, w - 40, 36)
 	if page == "craft" and notebook.expanded:
 		notebook.reveal.call_deferred(self)
@@ -443,17 +497,17 @@ func show_page(id: String, destination := "") -> void:
 		pair.clear()
 	page = id
 	list.columns = 3 if page == "roster" else 1
+	expanded_navigation = false
 	show()
 	_layout()
 	title.text = PAGES[page]
-	_navigation(false)
 	for old in filters.get_children():
 		filters.remove_child(old)
 		old.queue_free()
 	for name in FILTERS.get(page, []):
 		var b := Button.new()
 		_button(b, name, _filter.bind(filters.get_child_count()))
-		if page == "party":
+		if page in ["party", "bag", "craft"]:
 			b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if page in ["bag", "craft", "garden"]:
@@ -811,9 +865,9 @@ func _update() -> void:
 		loot_route.text = "Packs first" if state.storage.get("route_loot", false) else "Bag first"
 		var pack: Dictionary = state.storage.packs.company
 		auto_pack.disabled = loot_route.disabled or pack.used == 0
-		notice.text = "Bags %d/%d   ·   Materials stack separately   ·   %s" % [
-			pack.used, pack.capacity, state.message
-		]
+		notice.text = "Bags %d/%d   ·   Materials stack separately" % [pack.used, pack.capacity]
+		if state.message:
+			notice.text += ("\n" if compact_bag else "   ·   ") + state.message
 	notice.tooltip_text = notice.text
 	if page == "equipment":
 		equipment.refresh(state)
@@ -857,6 +911,8 @@ func _update() -> void:
 		var entry: Dictionary = items[key]
 		if not rows.has(key):
 			rows[key] = _row(list, _select.bind(key), page == "roster")
+			if page == "bag":
+				rows[key].focus_mode = Control.FOCUS_ALL
 		var row: Button = rows[key]
 		if row.get_index() != index:
 			list.move_child(row, index)
