@@ -295,7 +295,7 @@ func update(info: Dictionary, selected: bool, dist: float, focus: Variant) -> vo
 		if _cast_light:
 			_cast_light.hide()
 		return
-	visible = dist < 23
+	visible = dist < 23 or (hostile and selected)
 	if hostile:
 		if was_down:
 			_creature.revive(rig, _rest_scale)

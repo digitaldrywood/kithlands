@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Inspecting distant enemies
+
+[Hartwood trail](proofs/expedition-scan-ZjDqz2v2/target.webp) shows the same 19.94 m selection on Metal before and after the change. Chrome’s first and second taps follow in the middle row. The last pair shows the controlled healer behind the tank as the thief targets Rowan. This disposable party faced a stationary patrol, with its patrol pause extended to keep the starting distance constant. The server accepts deliberate selections up to the same 26 m limit as approach. Tab still cycles within 14 m. A selected enemy stays visible if it walks past the ordinary 23 m display limit while still in selection range.
+
+[Chrome touch emulation](proofs/expedition-scan-ZjDqz2v2/orbit.webp) shows Alden and Rook looking around while moving and again after releasing the stick. Run `node client/e2e/expedition-turn.mjs 20523 --analog` to check heading stability and unwanted movement orders. The separate `node client/e2e/expedition-party-battle.mjs 20523 --lane` drill recorded attacks in both directions at 5.4 m. Physical tablet input still needs verification.
+
+The Godot travel camera, notice, projected picking, reticle and cast impact checks passed. The target gallery covered 26 records across ten families. Three passes over 169 enemy positions returned to 4,332 scene nodes and zero orphans. The Go regression `TestFocusDistantInspection` covers the selection limit and verifies that inspecting a distant enemy alone leaves the party in place.
+
 ## December 15 · Gathering from Crafting
 
 [Missing ingredients and trade filters](proofs/expedition-finder-l46Khwgp/tracking.webp) show Mint Broth on Mac and Fishing with Chrome touch emulation. Each eligible trade appears once per recipe, even if several missing materials come from it. Enabling a trade also restores the gathering overlay. Muted trades stay muted until selected.

@@ -44,6 +44,7 @@ var orbit := 0.0
 var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
 var view_start := Vector2.ZERO
+var orbit_finger := -1
 var running_with_mouse := false
 var auto_run := false
 var looking := false
@@ -317,6 +318,7 @@ func _field_open() -> bool:
 
 
 func _end_look() -> void:
+	orbit_finger = -1
 	view_button = MOUSE_BUTTON_NONE
 	running_with_mouse = false
 	looking = false
@@ -329,22 +331,37 @@ func _notification(what: int) -> void:
 		travel_bearing = INF
 
 
+func _drag_view(at: Vector2) -> void:
+	var delta := at - view_start
+	if not looking:
+		if delta.length_squared() < _drag_threshold_squared():
+			return
+		looking = true
+		travel_bearing = atlas.bearing if view_button == MOUSE_BUTTON_LEFT or orbit_finger >= 0 else INF
+	view_start = at
+	_turn_view(-delta.x * .006, delta.y * .004)
+	get_viewport().set_input_as_handled()
+
+
+func _drag_threshold_squared() -> float:
+	return 144. if hud.touch else 36.
+
+
 func _input(event: InputEvent) -> void:
-	if view_button == MOUSE_BUTTON_NONE:
+	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
 		return
 	if not _field_open():
 		_end_look()
 		return
+	if orbit_finger >= 0:
+		if event is InputEventScreenDrag and event.index == orbit_finger:
+			_drag_view(event.position)
+		elif event is InputEventScreenTouch and event.index == orbit_finger and not event.pressed:
+			_end_look()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
-		var delta: Vector2 = event.relative
-		if not looking:
-			delta = event.position - view_start
-			if delta.length_squared() < 36.:
-				return
-			looking = true
-			travel_bearing = atlas.bearing if view_button == MOUSE_BUTTON_LEFT else INF
-		_turn_view(-delta.x * .006, delta.y * .004)
-		get_viewport().set_input_as_handled()
+		_drag_view(event.position)
 	elif event is InputEventMouseButton and view_button == MOUSE_BUTTON_MIDDLE:
 		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
 			if not looking:
@@ -362,7 +379,10 @@ func _input(event: InputEvent) -> void:
 			if view_button == MOUSE_BUTTON_LEFT:
 				travel_bearing = atlas.bearing
 		elif not event.pressed and event.button_index == view_button:
-			var click: bool = not looking and event.position.distance_squared_to(view_start) < 36.
+			var click: bool = (
+				not looking and not event.canceled
+				and event.position.distance_squared_to(view_start) < _drag_threshold_squared()
+			)
 			_end_look()
 			if click:
 				handle_click(event)
@@ -381,6 +401,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		return
 	if _field_open():
+		if event is InputEventScreenTouch and event.pressed and hud.finger >= 0:
+			if event.index != hud.finger and orbit_finger < 0 and view_button == MOUSE_BUTTON_NONE:
+				orbit_finger = event.index
+				view_start = event.position
+				get_viewport().set_input_as_handled()
+			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 			if event.pressed and view_button == MOUSE_BUTTON_NONE:
 				view_button = MOUSE_BUTTON_MIDDLE
@@ -484,9 +510,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
-	if hud.touch:
-		handle_click(event)
-	elif view_button == MOUSE_BUTTON_NONE:
+	if view_button == MOUSE_BUTTON_NONE and orbit_finger < 0:
 		view_button = event.button_index
 		view_start = event.position
 

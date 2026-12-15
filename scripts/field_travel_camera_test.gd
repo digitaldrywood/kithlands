@@ -55,5 +55,46 @@ func _run() -> void:
 	await create_timer(.3).timeout
 	_check(ally.rig.visible and ally.shadow.visible, "New leader remained hidden")
 	_check(game.lens == .315 and game.orbit == align, "Changed manual camera controls")
+	_touch_view(game)
 	print("Travel sightline checks complete")
 	quit(int(failed))
+
+
+func _touch_view(game) -> void:
+	game.hud.touch = true
+	game.tilt = 0.
+	game.orbit = 0.
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = Vector2(530, 427)
+	press.pressed = true
+	game._unhandled_input(press)
+	_check(game.view_button == MOUSE_BUTTON_LEFT and not game.link.intent.has("go"), "Touch moved on press")
+	var drag := InputEventMouseMotion.new()
+	drag.position = press.position + Vector2(8, 0)
+	game._input(drag)
+	_check(not game.looking, "Small tap jitter moved the camera")
+	drag.position = press.position + Vector2(202, -162)
+	drag.relative = Vector2(404, -324)
+	game._input(drag)
+	game._input(drag)
+	press.position = drag.position
+	press.pressed = false
+	game._input(press)
+	_check(is_equal_approx(game.orbit, -1.212) and game.tilt == -.4, "Drag did not follow pointer")
+	_check(not game.looking and not game.link.intent.has("go"), "Orbit became a movement order")
+	game.hud.finger = 0
+	var second := InputEventScreenTouch.new()
+	second.index = 1
+	second.pressed = true
+	second.position = Vector2(510, 360)
+	game._unhandled_input(second)
+	var swipe := InputEventScreenDrag.new()
+	swipe.index = 1
+	swipe.position = second.position + Vector2(-202, 100)
+	game._input(swipe)
+	_check(game.looking and is_zero_approx(game.orbit), "Second finger failed to look around")
+	second.pressed = false
+	game._input(second)
+	_check(game.hud.finger == 0 and game.orbit_finger == -1, "Camera release took the stick")
+	game.hud._release_stick()

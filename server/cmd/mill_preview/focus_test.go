@@ -182,3 +182,42 @@ func TestFrontlineFallback(t *testing.T) {
 		t.Fatal("heal emitted a hostile projectile")
 	}
 }
+
+func TestFocusDistantInspection(t *testing.T) {
+	f := marchingTrio(t)
+	f.Leader = striker
+	f.mesh = makeMesh([]fieldRect{{W: 64, D: 64}}, nil)
+	f.warp(point{})
+	f.Foes = f.Foes[:1]
+	e := &f.Foes[0]
+	start := f.anchor()
+	e.point, e.Pause = start.add(point{X: 22}), 10
+	if v := pulse(f, fieldCommand{Target: "next"}); v.Target != "" {
+		t.Fatal("Tab selected a distant enemy")
+	}
+	hp := e.HP
+	for _, target := range []string{e.ID, ""} {
+		v := pulse(f, fieldCommand{Target: target})
+		if v.Target != e.ID || v.Focus == nil || v.Focus.Distance != 22 || v.Focus.Reach != 8 || v.Focus.Closing || len(v.Enemies) != 1 || v.Enemies[0].ID != e.ID {
+			t.Fatal("missing distant inspection", v.Target, v.Focus)
+		}
+		if v.Combat || e.HP != hp || f.anchor() != start || len(f.path) != 0 {
+			t.Fatal("inspection moved the party or opened combat")
+		}
+	}
+	e.point = start.add(point{X: 26.1})
+	if v := pulse(f, fieldCommand{}); v.Target != "" || v.Focus != nil {
+		t.Fatal("retained a target outside engagement range")
+	}
+	if v := pulse(f, fieldCommand{Target: e.ID}); v.Target != "" {
+		t.Fatal("selected a target outside engagement range")
+	}
+	e.point = start.add(point{X: 26})
+	if v := pulse(f, fieldCommand{Target: e.ID}); v.Target != e.ID || v.Combat {
+		t.Fatal("inspection failed at the engagement limit")
+	}
+	v := pulse(f, fieldCommand{Target: e.ID, Action: "engage:" + e.ID})
+	if v.Focus == nil || !v.Focus.Closing || f.anchor() == start || v.Combat || e.HP != hp {
+		t.Fatal("expected a deliberate approach without firing early", v.Focus)
+	}
+}

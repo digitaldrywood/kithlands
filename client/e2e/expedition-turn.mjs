@@ -191,21 +191,43 @@ for (const [hero, skill] of analog
       await shot("idle");
       const [x, z] = await position();
       const samples = [];
+      const headings = [];
+      const moves = [];
+      const stick = { x: 106, y: 601, id: 0 };
+      const orbit = async (holding) => {
+        const send = (type, x, y) =>
+          touch.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: [
+              ...(holding ? [stick] : []),
+              { x, y, id: holding ? 1 : 0 },
+            ],
+          });
+        await send("touchStart", 550, 350);
+        for (let i = 1; i <= 8; i++) {
+          await send("touchMove", 550 + i * 18, 350 - i * 8);
+          await page.waitForTimeout(65);
+        }
+      };
       const listen = (request) => {
         if (!request.url().includes("/step?") || !request.postData()) return;
-        const { dx, dz } = request.postDataJSON();
+        const { dx, dz, go } = request.postDataJSON();
+        if (go) moves.push(go);
+        if (dx || dz) headings.push(Math.atan2(dx, dz));
         samples.push(Math.hypot(dx, dz));
       };
       page.on("request", listen);
       await touch.send("Input.dispatchTouchEvent", {
         type: "touchStart",
-        touchPoints: [{ x: 106, y: 601 }],
+        touchPoints: [stick],
       });
       try {
         for (let i = 0; i < 6; i++) {
           await page.waitForTimeout(145);
           await shot("step-" + i);
         }
+        await orbit(true);
+        await shot("scan");
       } finally {
         await touch.send("Input.dispatchTouchEvent", {
           type: "touchEnd",
@@ -215,7 +237,16 @@ for (const [hero, skill] of analog
       await page.waitForTimeout(850);
       const [a, b] = await position();
       await shot("rest");
+      await orbit(false);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await page.waitForTimeout(450);
+      await shot("orbit");
       const [u, v] = await position();
+      assert.deepEqual(moves, []);
+      assert(Math.max(...headings) - Math.min(...headings) < 0.01);
       page.off("request", listen);
       const distance = Math.hypot(a - x, b - z);
       console.log(hero, "travel", distance, "input", Math.max(...samples));

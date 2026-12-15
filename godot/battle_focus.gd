@@ -35,12 +35,27 @@ static func refresh_notice(hud, data: Dictionary) -> void:
 			return
 
 
+static func attack_style(aim: Dictionary) -> String:
+	var reach := float(aim.get("shot_reach", 0.))
+	return "Ranged %s m" % str(reach).trim_suffix(".0") if reach > 0. else "Melee"
+
+
+static func preview(aim: Dictionary, count: int) -> String:
+	var style := attack_style(aim)
+	if count > 0:
+		return "%s  ·  %d may join" % [style, count]
+	return "%s  ·  Your reach %s m" % [style, str(aim.reach).trim_suffix(".0")]
+
+
 static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
 	if active:
 		var tip := "Approach " + str(hud.foe.name)
-		if hud.info.get("focus", {}).get("elite", false):
+		var aim: Dictionary = hud.info.get("focus", {})
+		if aim:
+			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
+		if aim.get("elite", false):
 			tip += "\nCrowned enemy · Activates Boss orders in combat"
 		hud._place(hud.pursue, x, y, 266, 79, tip)
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
@@ -94,25 +109,24 @@ static func draw(hud) -> void:
 		if foe.phase > 1:
 			status += " · Phase %d" % foe.phase
 		elif aim.distance >= aim.reach:
-			status += " / %.1f m" % aim.reach
+			if hud.info.get("combat") or foe.cast or foe.get("assist_count", 0) > 0:
+				status += " / %s m" % str(aim.reach).trim_suffix(".0")
 		else:
 			status += " · " + str(foe.status)
 	hud._text(Rect2(x + 64, y + 50, 195, 25), status, 14, tone)
 	var alert := Rect2(x + 24, y + 84, 296, 27)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
-	elif not hud.info.combat and foe.get("assist_count", 0) > 0:
-		var count := int(foe.assist_count)
-		var warning := "1 nearby enemy may join" if count == 1 else "%d nearby enemies may join" % count
-		hud._box(alert, Color("d49c4d"), Color("291921ed"), 4)
-		hud._text(alert, warning, 15, Color("ffd494"))
+	elif aim and not hud.info.get("combat", false):
+		var count := int(foe.get("assist_count", 0))
+		var accent: Color = Color("ffd494") if count > 0 else hud.LIGHT
+		hud._box(alert, Color("d49c4d") if count > 0 else hud.BRASS, Color("291921ed"), 4)
+		hud._text(alert, preview(aim, count), 15, accent)
 	elif aim.get("pursued", ""):
 		for member in hud.info.party:
 			if member.id == aim.pursued:
 				hud._box(alert, Color("cf8055"), Color("291921ed"), 4)
-				var reach := float(aim.get("shot_reach", 0.0))
-				var mode := "Ranged %.1f m" % reach if reach > 0.0 else "Melee"
-				var line := "%s  ·  Targeting %s" % [mode, member.name]
+				var line := "%s  ·  Targeting %s" % [attack_style(aim), member.name]
 				var size := 15
 				while size > 11 and hud.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 284:
 					size -= 1

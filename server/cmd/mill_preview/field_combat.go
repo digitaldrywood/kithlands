@@ -9,7 +9,10 @@ import (
 	"strings"
 )
 
-const patrolAssistRange = 8
+const (
+	patrolAssistRange = 8
+	engageRange       = 26
+)
 
 func (f *fieldSession) patrolAssistCount(i int) int {
 	e := &f.Foes[i]
@@ -63,7 +66,7 @@ func (f *fieldSession) selectTarget(id string) {
 			f.Target = choices[(index+1)%len(choices)].ID
 		}
 	default:
-		if e := f.foe(id); e != nil && e.dist(f.anchor()) <= 18 {
+		if e := f.foe(id); e != nil && e.dist(f.anchor()) <= engageRange {
 			f.Target = e.ID
 		}
 	}
@@ -871,7 +874,7 @@ func (f *fieldSession) fight(dt float64) {
 		closest = nil
 	}
 	target := f.foe(f.Target)
-	if target == nil || (target.dist(f.anchor()) > 18 && f.engaging != f.Target) {
+	if target == nil || (target.dist(f.anchor()) > engageRange && f.engaging != f.Target) {
 		f.Target = ""
 		if closest != nil {
 			f.Target = closest.ID

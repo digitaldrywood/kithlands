@@ -111,6 +111,13 @@ func _boundaries(base: Dictionary, here: Vector3) -> void:
 	await _step(packet)
 	check(game.actors.size() == party_size + 1, "Missing IDs remained in the scene")
 	var original: int = game.actors[enemy.id].get_instance_id()
+	check(not game.actors[enemy.id].visible, "Unselected distant patrol exposed")
+	packet.target = enemy.id
+	await _step(packet)
+	check(game.actors[enemy.id].visible, "Lost selected patrol at the pursuit boundary")
+	packet.target = ""
+	await _step(packet)
+	check(not game.actors[enemy.id].visible, "Cleared target remained visible")
 	for distance in [29., 35., 26., 24.]:
 		enemy.x = here.x + distance
 		await _step(packet)

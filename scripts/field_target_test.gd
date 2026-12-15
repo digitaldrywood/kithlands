@@ -44,6 +44,9 @@ func run() -> void:
 	for child in hud.get_children():
 		if child.get_script() == preload("res://field_reticle.gd"):
 			child.free()
+	for child in hud.sheet.get_children():
+		if child is CanvasItem:
+			child.hide()
 	hud.sheet.draw.disconnect(hud._paint)
 	hud.sheet.draw.connect(plate)
 	hud.sheet.size = stage.size
@@ -68,6 +71,10 @@ func plate() -> void:
 			"hp": 654, "max_hp": 1200, "status": "Attacking", "cast": ""
 		}
 		hud.info = {"focus": {"distance": 2., "reach": 3., "clear": true, "closing": false}}
+		if i % 3 == 0:
+			hud.info.focus.shot_reach = 5.75
+		if i in [2, 3]:
+			hud.foe.assist_count = i - 1
 		hud.info.focus.elite = i % 2 == 0
 		if i > 5:
 			hud.info.focus.distance = 19.8

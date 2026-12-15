@@ -337,7 +337,7 @@ func (f *fieldSession) patrol(i int, dt float64) {
 // cycling targets must never move the party into a fight.
 func (f *fieldSession) engage(id string) {
 	e := f.foe(id)
-	if e == nil || e.dist(f.anchor()) > 26 {
+	if e == nil || e.dist(f.anchor()) > engageRange {
 		f.Progress.Message = "Target out of reach."
 		return
 	}

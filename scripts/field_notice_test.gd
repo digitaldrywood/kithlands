@@ -14,6 +14,11 @@ func notify(value: String) -> void:
 
 
 func _initialize() -> void:
+	var aim := {"reach": 7., "shot_reach": 5.75}
+	assert(FOCUS.preview(aim, 0) == "Ranged 5.75 m  ·  Your reach 7 m")
+	assert(FOCUS.preview(aim, 2) == "Ranged 5.75 m  ·  2 may join")
+	assert(FOCUS.preview({"reach": 2.55}, 1) == "Melee  ·  1 may join")
+	assert(FOCUS.preview({"reach": 2.55}, 0) == "Melee  ·  Your reach 2.55 m")
 	var closer := {"id": "a", "approach": "1 m", "reason": "Advance one"}
 	var update := {"message": "Advance two", "target": "fox", "skills": [closer]}
 	FOCUS.refresh_notice(self, update)
