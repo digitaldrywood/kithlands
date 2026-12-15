@@ -377,6 +377,10 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 			f.last = time.Time{}
 		}
 		f.graveyards = attempt == 0
+		if attempt == 0 && !f.creating && f.remoteQuestAction(cmd.Action) {
+			cmd.Action = ""
+			f.Progress.Message = "Move closer to interact."
+		}
 		frame := f.step(cmd, now)
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
@@ -781,6 +785,22 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	return frame
+}
+
+func (f *fieldSession) remoteQuestAction(action string) bool {
+	if strings.HasPrefix(action, "story:work:") && strings.HasSuffix(action, ":go") {
+		return true
+	}
+	id, ok := strings.CutPrefix(action, "use:")
+	if !ok {
+		return false
+	}
+	site := f.place(id)
+	switch site.Kind {
+	case "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon":
+		return !f.near(site)
+	}
+	return false
 }
 
 func (f *fieldSession) useSite(id string) {

@@ -68,6 +68,9 @@ func (f *fieldSession) initQuests(dir string) error {
 		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
+		if len(q.Patrols) > 0 && (len(q.Patrols) != 2 || q.Patrols[0] == q.Patrols[1] || q.Alternate == "" || q.Goal < 2) {
+			return fmt.Errorf("invalid hunting grounds for quest %q", q.ID)
+		}
 		for _, id := range q.Patrols {
 			e := f.foe(id)
 			if e == nil || q.Event != "kill:"+e.Kind || e.Level < q.Level-1 || e.Level > q.Level+1 {
@@ -130,19 +133,60 @@ func (f *fieldSession) questItem(id string, amount int) {
 	f.recordMemory(id, amount)
 	f.dirty = true
 }
+func (f *fieldSession) patrolCounts(q questDef) (int, int) {
+	total := f.progress(q)
+	first, ok := f.Marks["first:"+q.ID]
+	if !ok {
+		first = (total + 1) / 2
+	}
+	return first, total - first
+}
+
+func (f *fieldSession) patrolObjective(q questDef) string {
+	first, second := f.patrolCounts(q)
+	return fmt.Sprintf("%s %d/%d · %s %d/%d", f.place(q.To).Name, first, (q.Goal+1)/2, f.place(q.Alternate).Name, second, q.Goal/2)
+}
+
 func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
 	for _, q := range f.questBook {
-		if slices.Contains(q.Patrols, e.ID) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.progress(q) < q.Goal {
-			f.questItem("patrol:"+q.ID, 1)
+		if !slices.Contains(q.Patrols, e.ID) || f.Marks["accepted:"+q.ID] == 0 || f.done(q.ID) || f.progress(q) >= q.Goal {
+			continue
 		}
+		first, second := f.patrolCounts(q)
+		if e.ID == q.Patrols[0] {
+			if first >= (q.Goal+1)/2 {
+				continue
+			}
+			first++
+		} else if second >= q.Goal/2 {
+			continue
+		}
+		f.Marks["first:"+q.ID] = first
+		f.questItem("patrol:"+q.ID, 1)
 	}
-	if _, ok := f.wild.Foes[e.Kind]; ok {
+	if _, ok := f.wild.Foes[e.Kind]; ok && f.guardianObjective(e.ID) && f.Marks["guardian:"+e.ID] == 0 {
 		f.questItem("guardian:"+e.ID, 1)
 	}
 	f.advanceStory(e.ID, true)
 	f.bellKill(e.ID)
 }
+func (f *fieldSession) guardianObjective(id string) bool {
+	if id == f.wild.Crossing.Guardian {
+		return f.Marks[bells] == len(f.wild.Crossing.Shrines) && f.Marks[passage] == 0
+	}
+	if id == f.wild.Delta.Tale.Guardian {
+		return f.Marks[deltaFlow] > 0 && f.Marks[deltaDone] == 0
+	}
+	for _, r := range f.wild.Regions {
+		i := f.wildStep(r)
+		if i < len(r.Steps) && r.Steps[i].Guardian == id {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
 func (f *fieldSession) progress(q questDef) int {
 	if len(q.Patrols) > 0 {
@@ -198,13 +242,19 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Reward += " · equipment"
 		}
 		dest := f.place(q.To)
-		// Rotate on credited kills, never on a hidden creature's live position.
-		if q.Alternate != "" && n%2 == 1 {
+		if len(q.Patrols) > 0 {
+			first, second := f.patrolCounts(q)
+			if second < q.Goal/2 && first > second {
+				dest = f.place(q.Alternate)
+			}
+			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
+			row.Objective = f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name + " · " + dest.Name
+		} else if q.Alternate != "" && n%2 == 1 {
 			dest = f.place(q.Alternate)
 		}
-		offer := len(q.Patrols) > 0 && f.Marks["accepted:"+q.ID] == 0
+		offer := f.hostStatus(q) == "offer" && q.Companion == "" && n == 0 && !inside
 		if offer {
-			row.Description += " • " + q.Objective
+			row.Description += " • " + row.Objective
 			row.Objective = "Speak to " + npc.Name
 			row.Progress = "Available"
 		}

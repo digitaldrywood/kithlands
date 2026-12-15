@@ -139,7 +139,7 @@ func TestShelfReadyQuest(t *testing.T) {
 			t.Fatalf("resume card %q / %q, want %q", title, action, want)
 		}
 	}
-	check("Defeat two Mill Bats")
+	check("Mill Bat · Mill bridge")
 	f.questKill(f.foe("mill_bat"))
 	f.questKill(f.foe("stalker"))
 	check("Go to Warden Elin")

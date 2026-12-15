@@ -13,7 +13,13 @@ import (
 type wildStep struct {
 	Site, Objective, Text, Item, Source, Guardian string
 }
+type wildHuntTarget struct {
+	Kind, Name string
+	Count      int
+}
+
 type wildHunt struct {
+	Targets                       []wildHuntTarget
 	Host, Title, Story, Objective string
 	Goal, XP, Gold, Quality       int
 	Patrols                       []string
@@ -100,11 +106,24 @@ func (f *fieldSession) checkWild() error {
 		if host.Kind != "wild" || !f.inHuntDistrict(r, host.point) || h.Title == "" || h.Story == "" || h.Objective == "" || h.Goal < 1 || h.XP < 1 || h.Gold < 1 || h.Quality < 1 || h.Quality >= len(f.economy.Rarities) || len(h.Patrols) == 0 {
 			return fmt.Errorf("invalid wilderness hunt %s", r.ID)
 		}
+		kinds := make(map[string]bool)
 		for _, id := range h.Patrols {
 			e := f.foe(id)
 			if e == nil || !strings.HasPrefix(id, r.ID+"_pack") || f.rules.Foes[e.Kind].Boss {
 				return fmt.Errorf("invalid patrol %s for %s", id, r.ID)
 			}
+			kinds[e.Kind] = true
+		}
+		total := 0
+		for _, target := range h.Targets {
+			if !kinds[target.Kind] || target.Count <= 0 || target.Name == "" {
+				return fmt.Errorf("invalid hunt target %s in %s", target.Kind, r.ID)
+			}
+			delete(kinds, target.Kind)
+			total += target.Count
+		}
+		if len(kinds) != 0 || total != h.Goal {
+			return fmt.Errorf("hunt quotas do not match patrols in %s", r.ID)
 		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
@@ -193,7 +212,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		if s.ID == id {
 			f.questItem("cache:"+id, 1)
 			f.give(secret.Item, 2)
-			f.Progress.Message = s.Name + "  •  " + f.rollGear("", secret.Quality) + "  •  " + f.material(secret.Item).Name + " ×2"
+			f.Progress.Message = s.Name + "  •  " + f.treasureGear(s, secret.Quality) + "  •  " + f.material(secret.Item).Name + " ×2"
 			return true
 		}
 	}
@@ -333,6 +352,34 @@ func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {
 	return true
 }
 
+func (f *fieldSession) huntCounts(h wildHunt) []int {
+	key := "hunt:" + h.Host
+	counts := make([]int, len(h.Targets))
+	legacy := f.Marks[key]
+	for i, target := range h.Targets {
+		counts[i] = f.Marks[key+":"+target.Kind]
+		legacy -= counts[i]
+	}
+	for i, target := range h.Targets {
+		if legacy <= 0 {
+			break
+		}
+		credit := min(legacy, target.Count-counts[i])
+		counts[i] += credit
+		legacy -= credit
+	}
+	return counts
+}
+
+func (f *fieldSession) huntObjective(h wildHunt) string {
+	counts := f.huntCounts(h)
+	parts := make([]string, len(h.Targets))
+	for i, target := range h.Targets {
+		parts[i] = fmt.Sprintf("%s %d/%d", target.Name, counts[i], target.Count)
+	}
+	return strings.Join(parts, " · ")
+}
+
 func (f *fieldSession) wildHuntKill(e *foeState) {
 	for _, r := range f.wild.Regions {
 		h := r.Hunt
@@ -340,8 +387,14 @@ func (f *fieldSession) wildHuntKill(e *foeState) {
 		if f.Marks[h.Host] == 0 || f.done(h.Host) || f.Marks[key] >= h.Goal || !slices.Contains(h.Patrols, e.ID) || !f.inHuntDistrict(r, e.point) {
 			continue
 		}
+		counts := f.huntCounts(h)
+		i := slices.IndexFunc(h.Targets, func(t wildHuntTarget) bool { return t.Kind == e.Kind })
+		if i < 0 || counts[i] >= h.Targets[i].Count {
+			return
+		}
+		f.Marks[key+":"+e.Kind]++
 		f.questItem(key, 1)
-		f.Progress.Message += fmt.Sprintf(" • %s %d/%d", h.Title, f.Marks[key], h.Goal)
+		f.Progress.Message += " • " + f.huntObjective(h)
 		if f.Marks[key] == h.Goal {
 			f.Progress.Message += " • Return to " + f.place(h.Host).Name
 		}
@@ -362,14 +415,15 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	case f.Marks[h.Host] == 0:
 		row.Label = "Talk to " + host.Name
 		row.Objective = "Meet " + host.Name
-		row.Description += " • " + h.Objective
+		row.Description += " • " + h.Objective + " • " + f.huntObjective(h)
 	case n >= h.Goal:
 		row.Ready = true
 		row.Label = "Return to " + host.Name
 		row.Objective = "Return to " + host.Name
 	default:
 		row.Label = h.Objective
-		row.Objective = h.Objective
+		row.Objective = f.huntObjective(h)
+		row.Description += " • " + h.Objective
 		if f.inHuntDistrict(r, f.anchor()) {
 			row.Action = ""
 		}
@@ -398,7 +452,7 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 	switch {
 	case action == "accept" && f.huntStatus(h) == "offer":
 		f.questItem(host, 1)
-		f.Progress.Message = fmt.Sprintf("%s • %s 0/%d", h.Title, h.Objective, h.Goal)
+		f.Progress.Message = h.Title + " • " + f.huntObjective(h)
 	case action == "complete" && f.huntStatus(h) == "ready":
 		xp := f.questXP(r.Level, h.XP)
 		f.questItem("done:"+h.Host, 1)

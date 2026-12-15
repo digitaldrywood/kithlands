@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Hunting grounds and treasure
+
+[The Night Watch and Candlefen](proofs/expedition-hunts-kZO8b9NE/hunts.webp) show Chrome offers and Mac saves partway through each hunt. [Portrait browser](proofs/expedition-hunts-kZO8b9NE/touch.webp) shows Tavi’s two quotas at 720 × 1280. Kill one Mill Bat at the bridge and another at the east road bend, in either order. The tracker points to an unfinished ground. The journal and dialogue list both counts. All four Vale patrols and four wilderness hunts cap credit separately for each target. Old Vale counts follow the previous alternating route. Old wilderness counts fill the first quota before the second because those saves lack species history.
+
+The four wilderness guardians, Lockjaw and the toll keeper grant new quest credit only at their respective story steps. Existing credit survives. Live play rejects distant quest-site commands and the former town work travel shortcut. Explicit ground movement and practice drills retain their routes.
+
+The 19 treasure locations use their district, homeland detour or nearest original patrol level. TestFixedTreasureLevels opens each at company levels 1 and 15 after removing live enemies and adding a level 12 patrol at the chest. The separate test for early guardian credit uses the dormant toll keeper directly because living target lookup excludes it before the bell puzzle.
+
 ## December 15 · Choosing work in person
 
 [Elin’s quest list and follow-up](proofs/expedition-vale-HTu3cQ72/hosts.webp) show native Mac and Chrome at 1087 × 843. Right-click Elin or press F nearby. Selecting a title previews it. Complete the letter and select The night watch on the receipt, then accept it before clearing the bridge and east cut. Return to Elin for payment. Prepared goods and completed deeds can still be handed in directly. Existing patrol credit migrates once.

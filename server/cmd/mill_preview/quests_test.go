@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -152,7 +153,12 @@ func TestHuntingGrounds(t *testing.T) {
 		if got != want {
 			t.Fatalf("after %d kills routed to %q, want %q", i, got, want)
 		}
-		f.questKill(f.foe("mill_bat"))
+		if i == 0 {
+			f.questKill(f.foe("mill_bat"))
+			f.questKill(f.foe("mill_bat"))
+		} else if i == 1 {
+			f.questKill(f.foe("stalker"))
+		}
 	}
 	for _, q := range append(f.questBook[:len(f.questBook):len(f.questBook)], f.memories...) {
 		if q.Alternate == "" {
@@ -292,6 +298,62 @@ func TestValeConversation(t *testing.T) {
 	if len(f.Equipment) == 0 || v.Council.Errand.Item != f.Recent[0].Loot || v.Council.Errand.Item == "" {
 		t.Fatal("actual reward missing")
 	}
+}
+
+func TestPatrolSplitSave(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:letter", 1)
+	f.questItem("accepted:watch", 1)
+	f.questKill(f.foe("stalker"))
+	file := filepath.Join(t.TempDir(), "split.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	f, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.questKill(f.foe("stalker"))
+	for _, q := range f.frame(false).Quests {
+		if q.ID == "watch" {
+			if q.Ready || q.Action != "use:mill_span" || q.Objective != "Mill Bat · Mill bridge" || !strings.Contains(q.Description, "Mill bridge 0/1 · East road bend 1/1") {
+				t.Fatal(q)
+			}
+			f.questKill(f.foe("mill_bat"))
+			if f.Marks["patrol:watch"] != 2 {
+				t.Fatal("missing bridge credit")
+			}
+			return
+		}
+	}
+	t.Fatal("missing patrol")
+}
+
+func TestRegionalGuardianCredit(t *testing.T) {
+	f := fresh(t)
+	check := func(e *foeState, key string, stage int) {
+		t.Helper()
+		id := e.ID
+		f.questKill(e)
+		if f.Marks["guardian:"+id] != 0 {
+			t.Fatal("early credit", id)
+		}
+		f.questItem(key, stage)
+		f.questKill(e)
+		f.questKill(e)
+		if f.Marks["guardian:"+id] != 1 {
+			t.Fatal("expected one credit", id)
+		}
+	}
+	for _, r := range f.wild.Regions {
+		for i, step := range r.Steps {
+			if step.Guardian != "" {
+				check(f.foe(step.Guardian), "route:"+r.ID, i)
+			}
+		}
+	}
+	check(f.foe(f.wild.Delta.Tale.Guardian), deltaFlow, 1)
+	check(f.tollKeeper(), bells, 3)
 }
 
 func TestLocalPatrolMigration(t *testing.T) {

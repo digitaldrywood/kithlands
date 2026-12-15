@@ -202,6 +202,25 @@ func TestFieldHTTP(t *testing.T) {
 	}
 }
 
+func TestRemoteQuestAction(t *testing.T) {
+	h, err := testGame(t).fieldHandler(fieldShared, filepath.Join(t.TempDir(), "session.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"use:warden", "use:mill_span", "use:brine_watch", "story:work:alden:hall:go"} {
+		req := httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(`{"action":"`+action+`"}`))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		var frame fieldFrame
+		if err := json.Unmarshal(w.Body.Bytes(), &frame); err != nil {
+			t.Fatal(err)
+		}
+		if len(frame.Path) != 0 || frame.Council != nil || frame.Message != "Move closer to interact." {
+			t.Fatal(action, frame.Path, frame.Message)
+		}
+	}
+}
+
 func TestFieldEngageOrder(t *testing.T) {
 	f := fresh(t)
 	id := f.Foes[0].ID

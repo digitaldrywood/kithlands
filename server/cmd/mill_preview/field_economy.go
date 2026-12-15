@@ -197,6 +197,7 @@ type starterRewards struct {
 }
 
 type economyRules struct {
+	treasureLevels       map[string]int
 	Mounts               map[string]mountOffer
 	StarterRewards       starterRewards `json:"starter_rewards"`
 	Storage              storageRules   `json:"-"`
@@ -245,6 +246,16 @@ func (f *fieldSession) initEconomy(dir string) error {
 	e := &f.economy
 	if err = json.Unmarshal(b, e); err != nil {
 		return err
+	}
+	e.treasureLevels = make(map[string]int)
+	for _, site := range f.world.Sites {
+		if site.Kind == "chest" || site.Kind == "secret" {
+			level := f.treasureLevel(site)
+			if level < 1 || level > len(f.rules.Levels) {
+				return fmt.Errorf("invalid treasure level for %s", site.ID)
+			}
+			e.treasureLevels[site.ID] = level
+		}
 	}
 	if err := f.initProfessions(dir); err != nil {
 		return err
@@ -601,6 +612,28 @@ func (f *fieldSession) gearValue(quality int) int { return gearPrice(quality, f.
 func gearPrice(quality, level int) int            { return 6 + quality*7 + level }
 func (f *fieldSession) rollGear(base string, quality int) string {
 	return f.rewardGear(base, quality, f.activeLevel())
+}
+func (f *fieldSession) treasureLevel(site fieldSite) int {
+	for _, region := range f.wild.Regions {
+		if f.inHuntDistrict(region, site.point) {
+			return region.Level
+		}
+	}
+	for _, d := range f.storyDefs {
+		if site.ID == hollowChest(d.ID) {
+			return d.Detour.Level
+		}
+	}
+	level, nearest := 0, -1.0
+	for _, guard := range f.world.Patrols {
+		if distance := site.dist(guard.point); nearest < 0 || distance < nearest {
+			level, nearest = guard.Level, distance
+		}
+	}
+	return level
+}
+func (f *fieldSession) treasureGear(site fieldSite, quality int) string {
+	return f.rewardGear("", quality, f.economy.treasureLevels[site.ID])
 }
 func (f *fieldSession) rewardGear(base string, quality, level int) string {
 	m := f.rewardItem(base, quality, level)
@@ -985,7 +1018,7 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		}
 		f.Refill[site.ID] = 1
 		f.Gold += 18
-		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.rollGear("", 2)
+		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.treasureGear(site, 2)
 		f.questItem("chest", 1)
 	case site.Kind == "merchant":
 		s.Message = site.Name + " • Trade here or open the town mailbox."

@@ -113,7 +113,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	}
 	if r, ok := f.nearbyHunt(m.host); ok && !f.done(m.host) {
 		h := r.Hunt
-		consider(questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: h.Objective, Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}, f.huntStatus(h), f.Marks["hunt:"+m.host])
+		consider(questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: f.huntObjective(h), Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}, f.huntStatus(h), f.Marks["hunt:"+m.host])
 	}
 	if m.paid != nil {
 		receipt := *m.paid
@@ -143,6 +143,10 @@ func (f *fieldSession) hostCard() *councilCard {
 	clue := q.Description
 	if speaker, line, ok := strings.Cut(clue, " • "); ok && strings.Contains(site.Name, speaker) {
 		clue = line
+	}
+	if len(q.Patrols) > 0 {
+		clue += " " + q.Objective + "."
+		q.Objective = f.patrolObjective(q)
 	}
 	c := &councilCard{Topics: topics, Selected: q.ID, Name: site.Name, Quest: q.Name, Question: q.Objective, Clue: clue, Errand: details, Replies: []answer{}}
 	switch status {

@@ -145,6 +145,38 @@ func TestFieldTreasures(t *testing.T) {
 	}
 }
 
+func TestFixedTreasureLevels(t *testing.T) {
+	for _, company := range []int{1, 15} {
+		f := fresh(t)
+		f.Progress.XP = f.rules.Levels[company-1]
+		f.Foes = nil
+		levels := map[string]int{
+			"abbey": 3, "crown": 5, "cache": 5, "altar": 6,
+			"strongbox": 5, "reliquary": 6,
+			"brine_cache": 2, "rowan_cache": 4, "clinker_cache": 6, "rime_cache": 8,
+		}
+		for _, d := range f.storyDefs {
+			levels[hollowChest(d.ID)] = d.Detour.Level
+		}
+		for id, level := range levels {
+			site := f.place(id)
+			f.world.Patrols = append(f.world.Patrols, patrol{point: site.point, Level: 12})
+			f.warp(site.point)
+			n := len(f.Equipment)
+			if secret, ok := f.wild.Secrets[id]; ok {
+				f.wildSite(f.place(secret.Clue))
+				f.wildSite(site)
+				f.wildSite(site)
+			} else {
+				f.useFacility(site, "")
+			}
+			if len(f.Equipment) != n+1 || f.Equipment[n].Level != level {
+				t.Errorf("company %d chest %s want one level %d reward, got %+v", company, id, level, f.Equipment[n:])
+			}
+		}
+	}
+}
+
 func TestRecipeReadinessTracksCraftingCommand(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("bench").point)

@@ -79,7 +79,7 @@ func TestWildDistrictHunts(t *testing.T) {
 				t.Fatal("foreign kill")
 			}
 			for n := 0; n < h.Goal; n++ {
-				id := h.Patrols[n%len(h.Patrols)]
+				id := h.Patrols[n%2]
 				for j := range f.Foes {
 					if f.Foes[j].ID == id {
 						e = &f.Foes[j]
@@ -127,6 +127,47 @@ func TestWildDistrictHunts(t *testing.T) {
 			f.reply(complete)
 			if !f.done(host.ID) || f.Pinned != "" || f.Gold != gold+h.Gold || f.Progress.XP != xp+award || len(f.Equipment) != gear+1 || f.wildStep(r) != 0 {
 				t.Fatal("incorrect payout", f.Progress.Message, f.Gold, gold, f.Progress.XP, xp, len(f.Equipment), gear)
+			}
+		})
+	}
+}
+
+func TestWildHuntSpecies(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f := fresh(t)
+			h := r.Hunt
+			host := f.place(h.Host)
+			f.warp(host.point)
+			f.wildSite(host)
+			f.reply("reply:accept:" + host.ID)
+			key := "hunt:" + h.Host
+			first, second := h.Targets[0], h.Targets[1]
+			for range h.Goal {
+				f.wildHuntKill(f.foe(h.Patrols[0]))
+			}
+			want := fmt.Sprintf("%s %d/%d · %s 0/%d", first.Name, first.Count, first.Count, second.Name, second.Count)
+			if row := f.huntNotice(r); row.Ready || row.StepsDone != first.Count || row.Objective != want || f.Marks[key] != first.Count || f.wildHostReply(host.ID, "complete") {
+				t.Fatal("single species bypassed quota", row)
+			}
+			if c := f.conversation(); c == nil || c.Question != want {
+				t.Fatal("dialogue quota mismatch", c)
+			}
+			f.Marks = map[string]int{h.Host: 1, key: h.Goal - 1}
+			path := filepath.Join(t.TempDir(), "legacy.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			loaded, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if row := loaded.huntNotice(r); row.Ready || row.StepsDone != h.Goal-1 {
+				t.Fatal("lost legacy credit", row)
+			}
+			loaded.wildHuntKill(loaded.foe(h.Patrols[1]))
+			if row := loaded.huntNotice(r); !row.Ready || row.StepsDone != h.Goal {
+				t.Fatal("legacy hunt incomplete", row)
 			}
 		})
 	}
