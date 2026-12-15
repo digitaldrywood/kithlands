@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Closing the gap
+
+[Keyboard and native Mac](proofs/expedition-pursuit-8jBcVgVM/pursue.webp) and [portrait touch emulation](proofs/expedition-pursuit-8jBcVgVM/tap.webp) show Vara facing a Copper Thief. A gold arc marks basic attack reach when there’s a clear approach and no enemy is casting. Enter and the target panel use the same pursuit order. Both Chrome runs defeated the thief with 15 health left. The Mac check also opened the map and verified that Enter there kept the party stationary.
+
 ## December 15 · Three trees in Amber Court
 
 [Metal before and after](proofs/expedition-shrines-ZZM7iS2Z/trees.webp) shows the spreading elm, burned ash and arched yew. The glowing veins and light at the prism switch off together. The stone rings no longer cross the central inlays. The [Heartwood Den exit](proofs/expedition-shrines-ZZM7iS2Z/exit.webp) has a clear landing between the pillars.

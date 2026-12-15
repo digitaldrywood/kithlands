@@ -434,6 +434,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.keycode == KEY_ESCAPE and shelf.trigger.visible:
 				shelf.trigger.pressed.emit()
 			return
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			if (
+				_field_open() and hud.foe and not spoils.visible and not tactics.pending
+				and not event.get_modifiers_mask() and not get_viewport().gui_get_focus_owner()
+			):
+				hud.pursue_target()
+				get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_F4 and _field_open() and not spoils.visible and not tactics.pending:
 			stable.toggle()
 			return

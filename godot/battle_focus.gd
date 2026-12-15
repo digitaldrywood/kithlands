@@ -51,7 +51,7 @@ static func layout(hud, x: float, y: float) -> void:
 	var active: bool = not hud.foe.is_empty()
 	hud.pursue.visible = active
 	if active:
-		var tip := "Approach " + str(hud.foe.name)
+		var tip := "Pursue " + str(hud.foe.name) + ("" if hud.touch else "  [Enter]")
 		var aim: Dictionary = hud.info.get("focus", {})
 		if aim:
 			tip += "\n%s  ·  Your basic attack reaches %s m" % [attack_style(aim), str(aim.reach).trim_suffix(".0")]
@@ -61,6 +61,38 @@ static func layout(hud, x: float, y: float) -> void:
 		hud._place(hud.target, x + 270, y, 74, 79, "Cycle nearby enemies  [Tab]")
 	else:
 		hud._place(hud.target, x, y, 344, 39, "Cycle nearby enemies  [Tab]")
+
+
+static func needs_approach(aim: Dictionary) -> bool:
+	return not aim.is_empty() and not aim.closing and (not aim.clear or aim.distance >= aim.reach)
+
+
+static func shortfall(aim: Dictionary) -> String:
+	if not aim.clear:
+		return "Blocked"
+	var gap := maxf(.1, ceilf((aim.distance - aim.reach) * 10.) * .1)
+	return "%.1f m short" % gap
+
+
+static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
+	var phase: int = hud.foe.phase
+	var status: String = hud.foe.status
+	var tone: Color = hud.GOLD
+	if needs_approach(aim):
+		var key := Rect2(row.position + Vector2(0, 1), Vector2(104, 23))
+		hud._box(key, hud.GOLD, Color("654421") if hud.pursue.is_hovered() else Color("432a13"), 4)
+		hud._text(key, "Tap to pursue" if hud.touch else "Enter  ›  Pursue", 13, hud.LIGHT)
+		row = row.grow_side(SIDE_LEFT, -105.)
+		status = shortfall(aim) if phase <= 1 else "Phase %d" % phase
+	elif aim:
+		status = ("Closing" if aim.closing else "In range") + " · %.1f m" % aim.distance
+		if not aim.closing:
+			tone = Color("90e0bd")
+		if phase > 1:
+			status += " · Phase %d" % phase
+		elif not aim.closing:
+			status += " · " + str(hud.foe.status)
+	hud._text(row, status, 14, tone)
 
 
 static func draw(hud) -> void:
@@ -93,27 +125,8 @@ static func draw(hud) -> void:
 	var bar := Rect2(x + 66, y + 30, 191, 18)
 	hud._bar(bar, foe.hp, foe.max_hp, Color("ac303b"))
 	hud._text(bar, "%d / %d" % [foe.hp, foe.max_hp], 14, Color.WHITE)
-	var status: String = foe.status
-	var tone: Color = hud.GOLD
 	var aim: Dictionary = hud.info.get("focus", {})
-	if aim:
-		var verb := "Pursue"
-		if aim.closing:
-			verb = "Closing"
-		elif not aim.clear:
-			verb = "Find path"
-		elif aim.distance < aim.reach:
-			verb = "In range"
-			tone = Color("90e0bd")
-		status = "%s · %.1f m" % [verb, aim.distance]
-		if foe.phase > 1:
-			status += " · Phase %d" % foe.phase
-		elif aim.distance >= aim.reach:
-			if hud.info.get("combat") or foe.cast or foe.get("assist_count", 0) > 0:
-				status += " / %s m" % str(aim.reach).trim_suffix(".0")
-		else:
-			status += " · " + str(foe.status)
-	hud._text(Rect2(x + 64, y + 50, 195, 25), status, 14, tone)
+	_range_row(hud, Rect2(x + 64, y + 50, 195, 25), aim)
 	var alert := Rect2(x + 24, y + 84, 296, 27)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))

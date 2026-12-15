@@ -19,6 +19,18 @@ func _initialize() -> void:
 	assert(FOCUS.preview(aim, 2) == "Ranged 5.75 m  ·  2 may join")
 	assert(FOCUS.preview({"reach": 2.55}, 1) == "Melee  ·  1 may join")
 	assert(FOCUS.preview({"reach": 2.55}, 0) == "Melee  ·  Your reach 2.55 m")
+	var aim_at_foe := {"distance":4.9, "reach":2.55, "clear":true, "closing":false}
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "2.4 m short")
+	aim_at_foe.closing = true
+	assert(not FOCUS.needs_approach(aim_at_foe))
+	aim_at_foe.closing = false
+	aim_at_foe.distance = 2.55
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "0.1 m short")
+	aim_at_foe.reach = 7.
+	assert(not FOCUS.needs_approach(aim_at_foe))
+	aim_at_foe.clear = false
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "Blocked")
+	assert(not FOCUS.needs_approach({}))
 	var closer := {"id": "a", "approach": "1 m", "reason": "Advance one"}
 	var update := {"message": "Advance two", "target": "fox", "skills": [closer]}
 	FOCUS.refresh_notice(self, update)

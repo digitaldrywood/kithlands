@@ -70,6 +70,7 @@ func _draw() -> void:
 		draw_polyline(arrow, INK, 5, true)
 		draw_polyline(arrow, GOLD, 2, true)
 		return
+	_attack_edge(camera, enemy.global_position, scale_ui)
 	var area := marker_rect(game)
 	if area.has_area():
 		_draw_marker(area)
@@ -92,6 +93,45 @@ func _draw() -> void:
 		draw_polyline(bracket, GOLD, 3 * scale_ui, true)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 3.5 * scale_ui, INK)
 		Frames.roundel(self, ends + dir * 3 * scale_ui, 2.5 * scale_ui, SCARLET)
+
+
+func _attack_edge(camera: Camera3D, target: Vector3, unit: float) -> void:
+	var aim: Dictionary = hud.info.get("focus", {})
+	if not hud.info.get("combat") or not aim.get("clear") or not aim.get("pursued"):
+		return
+	if aim.closing or aim.distance < aim.reach + .9 or hud.info.get("path"):
+		return
+	for foe in hud.info.enemies:
+		if foe.get("cast"):
+			return
+	var member: Dictionary = hud.info.party[int(hud.info.leader)]
+	var actor = game.actors.get(member.id)
+	if not actor or actor.down or not actor.visible or camera.is_position_behind(actor.global_position):
+		return
+	var radial: Vector3 = actor.global_position - target
+	radial.y = 0.
+	if radial.length() < aim.reach + .9:
+		return
+	radial = radial.normalized() * aim.reach
+	var arc := PackedVector2Array()
+	for i in range(-5, 6):
+		var p := target + radial.rotated(Vector3.UP, i * .13 / aim.reach)
+		p.y = game.region.footing.height(p) + .06
+		if camera.is_position_behind(p):
+			return
+		arc.append(camera.unproject_position(p))
+	var from := camera.unproject_position(actor.global_position)
+	var end := arc[5]
+	if end.distance_to(from) < 44. * unit or not get_viewport_rect().grow(-18 * unit).has_point(end):
+		return
+	var dir := from.direction_to(end)
+	var tip := end - dir * 5. * unit
+	var wing := dir.orthogonal() * 6. * unit
+	var base := tip - dir * 8. * unit
+	var arrow := PackedVector2Array([base - wing, tip, base + wing])
+	for line in [arc, arrow]:
+		draw_polyline(line, INK, 5. * unit, true)
+		draw_polyline(line, GOLD, 2.5 * unit, true)
 
 
 static func guide_edge(overlay) -> float:

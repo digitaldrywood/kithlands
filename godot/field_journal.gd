@@ -38,11 +38,11 @@ const NOTES := [
 		"Read a battle",
 		"Targets, skills and cooldowns",
 		(
-			"Click to select, right-click to pursue. Tab cycles targets. Press an action key to use"
-			+ " its skill. Hover over an icon for details."
+			"Click or press Tab to select an enemy. Press Enter or right-click to pursue."
+			+ " Hover over a skill for details."
 		),
 		(
-			"Tap to target, then tap the same enemy to pursue. Hold a skill to read its"
+			"Tap a foe to select it. Tap again or tap its portrait to pursue. Hold a skill to read its"
 			+ " effects and unlock conditions."
 		),
 		(

@@ -112,7 +112,7 @@ New gold appears briefly on the bag above your total.
    companion. A new role joins automatically. For an occupied role, choose
    Replace in the roster. Each named hero can join only once.
 3. W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless Q is assigned to a skill. Hold the right mouse button to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Drag left to look around while moving. Scroll to zoom. Home or backslash restores the camera. Hold Shift to slow down, or click the ground. Enemies detect the company. Click or
-   Tab to target. Right-click to engage. Use 1–8 for abilities and 9 for
+   Tab to target. Press Enter or right-click to pursue. On touch, tap the target panel to close the distance. Use 1–8 for abilities and 9 for
    ancestry. Reassign slots under F9 → Action keys. Move out of warning circles. Shift+F changes formation and F1–F3
    switch leader. Open **Orders** and select a portrait to set a skill
    plan and a target priority independently. For a guard position, choose

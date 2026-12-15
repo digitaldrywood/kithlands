@@ -221,7 +221,7 @@ func _ready() -> void:
 		_button(b, b.handoff.bind(self, i))
 		b.button_down.connect(b.begin.bind(self, i))
 	_button(target, cycle_target.emit)
-	_button(pursue, _pursue)
+	_button(pursue, pursue_target)
 	_button(light, cycle_light.emit)
 	_button(zoom, cycle_zoom.emit)
 	zoom.visible = touch
@@ -870,7 +870,7 @@ func _cast(r: Rect2, from: Dictionary, fill: Color) -> void:
 	_text(r, "%s    %ss" % [from.cast, BAR.countdown(remaining)], 15)
 
 
-func _pursue() -> void:
+func pursue_target() -> void:
 	if foe:
 		ordered.emit("engage:" + foe.id)
 
