@@ -479,7 +479,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 			xp := f.questXP(1, 12)
 			f.awardXP(xp)
 			f.Gold += 10
-			f.receipt(d.Name, 12, 10, reward)
+			f.receipt(d.Name, xp, 10, reward)
 			f.Progress.Message = fmt.Sprintf("%s joined the company  •  +%d XP  •  +10 gold", f.hero(d.ID).Name, xp)
 		}
 		if !first && reward != "" {

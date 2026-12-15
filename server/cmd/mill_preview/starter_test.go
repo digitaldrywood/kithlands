@@ -32,6 +32,25 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	}
 	t.Fatalf("stuck in %s step %d by %v destination %v, %s, party HP %v", d.ID, step, f.anchor(), s.point, f.Progress.Message, f.Progress.HP)
 }
+func TestVeteranOriginReceipt(t *testing.T) {
+	f := fresh(t)
+	f.awardXP(f.rules.Levels[10])
+	for _, d := range f.storyDefs {
+		if f.unlocked(d.ID) {
+			continue
+		}
+		pulse(f, fieldCommand{Action: "story:" + d.ID})
+		for i := range d.Steps {
+			playChapter(t, f, d, i)
+		}
+		if len(f.Recent) == 0 || f.Recent[0].XP != 1 {
+			t.Fatal("expected reduced origin XP in journal", f.Recent)
+		}
+		return
+	}
+	t.Fatal("missing recruit")
+}
+
 func TestOriginsAsFirstUnlock(t *testing.T) {
 	for _, story := range fresh(t).storyDefs {
 		t.Run(story.ID, func(t *testing.T) {
