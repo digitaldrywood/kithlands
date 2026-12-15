@@ -10,9 +10,16 @@
 
 The Moonfen shuttle trial dropped two of four fast inputs during a new Treant playthrough. The browser replay used 130 ms between keys and 320 ms of simulated latency. All eight actions reached the server in order. Bags navigation also passed Tab, Shift+Tab, Escape and portrait emulation. Physical tablet play remains unverified.
 
+[Menu shortcuts](proofs/expedition-first-Xlwdq7iT/shortcuts.webp) show the Mac party and journal above the Chrome roster and map. Both tours also exercised Bags, Crafting and Equipment. [Gathering in Moonfen](proofs/expedition-first-Xlwdq7iT/moonfen.webp) shows search area guidance and the saved harvest. Clicking a visible Moonblossom from 5.8 m away walked Oren there and collected it. The flower and seed stack remained in Bags after a cold restart.
+
+A 923-second browser playthrough with a fresh Treant Skald reached level four, recruited Brin, survived the first ranged pack and wiped on another. The player released, traveled 49 m to reclaim, recalled and saved with 84 gold. [Handoff and saves](proofs/expedition-first-Xlwdq7iT/switch.webp) show the corrected quest destination and Brin returning to Auto after forced leader transfer. The bottom pair show Adventures while fallen on Mac and while a spirit on the web. [Night travel in Coldwater Reach](proofs/expedition-first-Xlwdq7iT/coldwater.webp) compares the same encounter before and after changing terrain light, armor highlights and rain visibility.
+
+All 38 career simulations completed the origin route without a knockout. A level-two Skald with a +7 bow lost 4 of 36 HP to Hushwing’s opening circle and none when moving out. The level-three wolf defeated every idle build and lost to all 38 active builds. The ranged jelly lost both ways, with mean minimum health of 42.7% idle and 74.1% active. At the linked level-five watch, idle solo and duo parties wiped, while an idle trio fell to 25%. Active play kept the three groups above 37%, 66% and 66% respectively. These are scripted comparisons. The first browser playthrough preceded the Hushwing adjustment.
+
 Reproduce from a build-only web export with the port in FIELD_PORT. These checks use disposable companies.
 
 ```sh
+(cd server && KITHLANDS_CAREERS=1 KITHLANDS_FOUNDER_PRESSURE=1 go test ./cmd/mill_preview -run '^Test(CareerOrigins|ThirdLevelPressure|ReedWatch.*|GuardianSwaps|MoonfenGuardianOpener)$' -v -count=1)
 export FIELD_PORT=20487
 scripts/expedition.command build
 node client/e2e/expedition-work-camera.mjs "$FIELD_PORT" --controls
