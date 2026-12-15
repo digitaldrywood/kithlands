@@ -50,7 +50,9 @@ var salvage_review := false
 var shade := ColorRect.new()
 var frame := Panel.new()
 var tabs := GridContainer.new()
-var compact_bag := false
+var compact_bag: bool:
+	get:
+		return page == "bag"
 var more := Button.new()
 var expanded_navigation := false
 var shortcut := Button.new()
@@ -74,8 +76,8 @@ var secondary := Button.new()
 var secondary_id := ""
 var compare := Button.new()
 var pair := {}
-var inspected_key := ""
-var inspected_filter := 0
+var bag_selection := ""
+var bag_filter := 0
 var rows: Dictionary = {}
 var items: Dictionary = {}
 
@@ -205,7 +207,7 @@ func _ready() -> void:
 	_button(secondary, "", _perform.bind(true))
 	_button(action, "", _perform.bind(false))
 	action.add_theme_stylebox_override("normal", highlight)
-	for control in [sort_mode, auto_pack, loot_route, action, secondary, compare]:
+	for control in [sort_mode, auto_pack, loot_route, action, secondary, compare, close_button]:
 		control.focus_mode = Control.FOCUS_ALL
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -222,10 +224,7 @@ func _perform(alternate: bool) -> void:
 		return
 	if id == "inspect" and items.has(selection):
 		var record: Dictionary = items[selection]
-		var index := category
 		show_page("equipment")
-		inspected_key = "bag/" + record.id
-		inspected_filter = index
 		equipment.open_item(record)
 		return
 	if id == "review" or id == "review_scrap":
@@ -311,8 +310,37 @@ func _focus_trade(trade: String) -> void:
 	call_deferred("_reveal_selection")
 
 
+func _input(event: InputEvent) -> void:
+	if not visible or not compact_bag or not event is InputEventKey or not event.pressed:
+		return
+	if event.keycode == KEY_ESCAPE and expanded_navigation:
+		_toggle_navigation()
+		more.grab_focus()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_TAB:
+		var controls := []
+		if expanded_navigation:
+			controls.append_array(tabs.get_children())
+		else:
+			controls.append_array(filters.get_children())
+			controls.append_array(list.get_children())
+			controls.append_array([action, compare, secondary, shelf, auto_loot, loot_route, auto_pack, sort_mode])
+		controls.append_array([shortcut, more, close_button])
+		controls = controls.filter(func(c): return c.is_visible_in_tree() and not c.disabled)
+		var index := controls.find(get_viewport().gui_get_focus_owner())
+		if index < 0:
+			index = 0 if event.shift_pressed else -1
+		var next: Control = controls[posmod(index + (-1 if event.shift_pressed else 1), controls.size())]
+		next.grab_focus()
+		if next.get_parent() == list:
+			scroll.ensure_control_visible(next)
+		get_viewport().set_input_as_handled()
+
+
 func _toggle_navigation() -> void:
 	_navigation(not expanded_navigation)
+	if compact_bag and expanded_navigation:
+		tabs.get_child(0).grab_focus()
 
 
 func _navigation(expanded: bool) -> void:
@@ -363,9 +391,16 @@ func handle_escape() -> void:
 
 func _compact_layout(viewport: Vector2) -> void:
 	var w := 536
-	var h := 690
+	var portrait := viewport.y > viewport.x
+	if portrait:
+		frame.scale = Vector2.ONE * minf(viewport.x / (w + 24.), viewport.y / 720.)
+	var h := clampi(floori(viewport.y / frame.scale.y) - 30, 690, 1050) if portrait else 690
+	var extra_rows := mini(3, floori((h - 690) / 100.))
+	var list_height := 217 + extra_rows * 74
 	frame.size = Vector2(w, h)
-	frame.position = Vector2(viewport.x - w - 18, (viewport.y - h) * .5).round()
+	frame.position = ((viewport - frame.size * frame.scale) * .5).round()
+	if not portrait:
+		frame.position.x = viewport.x - w - 18
 	title.show()
 	coins.show()
 	_place(title, 15, 9, 88, 43)
@@ -378,8 +413,8 @@ func _compact_layout(viewport: Vector2) -> void:
 		_place(button, left, 61, width, 42)
 		left += width + 6
 	_place(filters, 14, 110, w - 28, 43)
-	_place(scroll, 14, 163, w - 28, 217)
-	_place(details, 14, 389, w - 28, 254)
+	_place(scroll, 14, 163, w - 28, list_height)
+	_place(details, 14, 172 + list_height, w - 28, h - list_height - 219)
 	_place(illustration, 12, 10, 54, 54)
 	_place(heading, 78, 1, w - 120, 46)
 	_place(subtitle, 78, 45, w - 120, 24)
@@ -388,15 +423,16 @@ func _compact_layout(viewport: Vector2) -> void:
 	_place(notice, 14, h - 45, w - 28, 42)
 	_place_actions()
 	_navigation(expanded_navigation)
+	call_deferred("_reveal_selection")
 
 
 func _layout() -> void:
 	if not visible:
 		return
 	var viewport := get_viewport().get_visible_rect().size
-	var tall := viewport.y > viewport.x * (1.10 if page in ["party", "equipment", "craft", "bag"] else 1.22)
+	var tall := viewport.y > viewport.x * (1.10 if page in ["party", "equipment", "craft"] else 1.22)
 	frame.scale = Vector2.ONE * (1.82 if tall else 1.0)
-	if tall and page in ["party", "craft", "bag"]:
+	if tall and page in ["party", "craft"]:
 		# Near-square tablet screens need space for the selected spell and
 		# its details even when the viewport is only slightly taller.
 		frame.scale = Vector2.ONE * minf(1.82, viewport.y / 982.)
@@ -416,7 +452,6 @@ func _layout() -> void:
 	filters.visible = not paper
 	scroll.visible = not paper
 	details.visible = not paper
-	compact_bag = page == "bag" and not tall
 	shade.color = Color("03070c36" if compact_bag else "03070ca3")
 	heading.add_theme_font_size_override("font_size", 17 if compact_bag else 20)
 	subtitle.add_theme_font_size_override("font_size", 15 if compact_bag else 17)
@@ -425,29 +460,13 @@ func _layout() -> void:
 	if compact_bag:
 		_compact_layout(viewport)
 		return
-	sort_mode.visible = page == "bag"
-	title.visible = not sort_mode.visible or w >= 984
-	auto_loot.visible = sort_mode.visible
-	auto_pack.visible = sort_mode.visible
-	loot_route.visible = sort_mode.visible
-	coins.visible = not sort_mode.visible or w >= 840
-	var edge := 244 if coins.visible else 77
-	var sort_width := minf(160, (w - edge - 16) * 0.4)
-	var slot := minf(140, (w - edge - sort_width - 16) / 3.0)
-	for button in [auto_loot, loot_route, auto_pack, sort_mode]:
-		button.add_theme_font_size_override("font_size", 14 if slot < 110 else 17)
-	_place(auto_loot, w - edge - sort_width - 3 * slot, 13, slot - 8, 40)
-	_place(loot_route, w - edge - sort_width - 2 * slot, 13, slot - 8, 40)
-	_place(auto_pack, w - edge - sort_width - slot, 13, slot - 8, 40)
+	for control in [auto_loot, loot_route, auto_pack, sort_mode]:
+		control.hide()
 	_place(tracking, w - 404, 13, 160, 40)
-	_place(sort_mode, w - edge - sort_width, 13, sort_width, 40)
 	frame.size = Vector2(w, h)
 	frame.position = ((viewport - frame.size * frame.scale) * 0.5).round()
 	_place(ornament, 20, 10, 46, 46)
-	if sort_mode.visible:
-		_place(title, 20, 12, 140, 43)
-	else:
-		_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
+	_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
 	_navigation(expanded_navigation)
@@ -490,9 +509,9 @@ func show_page(id: String, destination := "") -> void:
 	picker.refresh({}, state)
 	if not PAGES.has(id):
 		return
-	var restore := visible and page == "equipment" and id == "bag" and not inspected_key.is_empty()
-	if not restore:
-		inspected_key = ""
+	if compact_bag:
+		bag_selection = selection
+		bag_filter = category
 	if not visible or id not in ["bag", "equipment"]:
 		pair.clear()
 	page = id
@@ -516,10 +535,9 @@ func show_page(id: String, destination := "") -> void:
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
 	var mission: bool = page == "roster" and state.get("contract_id", "") != ""
 	var visit: bool = page == "roster" and state.get("visiting", "") != ""
-	if restore:
-		_filter(inspected_filter, inspected_key)
-		_focus_gear(inspected_key)
-		inspected_key = ""
+	if compact_bag and not bag_selection.is_empty():
+		_filter(bag_filter, bag_selection)
+		_focus_gear(bag_selection)
 	else:
 		_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
 	if at_station and destination == bench_target and items.has(planned_recipe):
@@ -610,8 +628,7 @@ func show_find(id: String) -> void:
 	if id not in finds.recent or state.get("combat", false):
 		return
 	show_page("bag")
-	_select("bag/" + id)
-	call_deferred("_reveal_selection")
+	_focus_gear("bag/" + id)
 
 
 func _focus_gear(key: String, reset_filter := false) -> void:
