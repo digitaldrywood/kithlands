@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Talking to Kit
+
+[Mac and Chrome](proofs/expedition-quest-FbQ9Wdth/talk.webp) show Kit at the quay, the offer, an existing load after restarting, the return for a second basket and the final turn-in. F opened the conversation on Mac. In Chrome a left click opened the offer, a right click reopened the active quest, and the tracker returned Alden after each of three deliveries. [Portrait touch emulation](proofs/expedition-quest-FbQ9Wdth/touch.webp) covered tapping Kit and accepting. All tests used separate saves.
+
+[All nine homeland offers](proofs/expedition-quest-FbQ9Wdth/offers.webp) opened with F on Mac and accepted with 1. A gold exclamation mark means an offer, a silver question mark means work remains and a gold question mark means the reward is ready. Talking again after completion shows the outcome. The server checks each reply against current progress and proximity.
+
 ## December 15 · Closing the gap
 
 [Keyboard and native Mac](proofs/expedition-pursuit-8jBcVgVM/pursue.webp) and [portrait touch emulation](proofs/expedition-pursuit-8jBcVgVM/tap.webp) show Vara facing a Copper Thief. A gold arc marks basic attack reach when there’s a clear approach and no enemy is casting. Enter and the target panel use the same pursuit order. Both Chrome runs defeated the thief with 15 health left. The Mac check also opened the map and verified that Enter there kept the party stationary.

@@ -146,12 +146,18 @@ func _present() -> void:
 	portrait.texture = HUD.PORTRAITS.get(card.hero_id)
 	location.text = str(card.get("place", hero.get("homeland", ""))).to_upper()
 	speaker.text = card.name
+	var quest: String = card.get("quest", "")
+	if quest:
+		location.text = card.name.to_upper()
+		speaker.text = quest
 	clue.text = card.clue
 	question.text = card.question
 	response.text = card.response
 	response.add_theme_color_override("font_color", Color("99e7bd") if card.solved else PAPER)
 	listening.text = ("Answered as " if card.solved else "Reply as ") + str(hero.get("name", ""))
 	gift.text = ("Received   " if card.solved else "Reward   ") + card.reward
+	if quest:
+		listening.text = hero.get("name", "")
 	if card.get("approach"):
 		gift.text = card.reward
 		listening.text = "Plan for " + str(hero.get("name", ""))
@@ -184,7 +190,9 @@ func _present() -> void:
 			b.get_child(1).text = choice.left(cut).strip_edges() if cut >= 0 else choice
 			b.get_child(2).text = choice.substr(cut + 1).strip_edges() if cut >= 0 else ""
 	_mark_choice()
-	farewell.visible = card.solved and not card.replies
+	farewell.visible = not quest.is_empty() or (card.solved and not card.replies)
+	farewell.text = "Not now" if quest and not card.solved else "Farewell"
+	farewell.add_theme_stylebox_override("normal", normal if quest and not card.solved else chosen)
 	_layout()
 
 
@@ -271,7 +279,7 @@ func _mark_choice() -> void:
 		var picked: bool = i == cursor
 		var button := replies[i]
 		button.get_child(0).text = "›" if picked else str(i + 1)
-		button.add_theme_stylebox_override("normal", chosen if picked else normal)
+		button.add_theme_stylebox_override("normal", chosen if picked or card.get("quest") else normal)
 		button.add_theme_stylebox_override("hover", chosen if picked else hover)
 		if picked:
 			confirm.text = "Confirm path %d" % (i + 1)

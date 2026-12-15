@@ -48,6 +48,30 @@ static func _gap(camera: Camera3D, mouse: Vector2, a: Vector3, b: Vector3, radiu
 	return gap if gap <= width + (16. if touch else 7.) else INF
 
 
+static func host(camera: Camera3D, residents: Array, mouse: Vector2, touch: bool) -> String:
+	var chosen := ""
+	var best := INF
+	var front := INF
+	for resident in residents:
+		if not resident.has("talk_site"):
+			continue
+		var rig: Node3D = resident.rig
+		var eyes: MeshInstance3D = resident.eyes
+		if not rig.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
+			continue
+		var head := eyes.to_global(eyes.get_aabb().get_center())
+		var feet := rig.global_position
+		var gap := _gap(camera, mouse, feet.lerp(head, .12), head, .39 * rig.global_basis.x.length(), touch)
+		if gap == INF:
+			continue
+		var depth := -camera.to_local(feet.lerp(head, .5)).z
+		if gap < best or (is_equal_approx(gap, best) and depth < front):
+			best = gap
+			front = depth
+			chosen = resident.talk_site
+	return chosen
+
+
 static func dial(camera: Camera3D, mouse: Vector2, origin: Vector3, tree: String, lit: bool, touch: bool) -> float:
 	var prism := origin + Vector3(0., 0., -.36)
 	var best := _gap(camera, mouse, prism, prism + Vector3.UP * (2.2 if lit else 1.32), .24, touch)

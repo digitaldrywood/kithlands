@@ -510,6 +510,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	}
 	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") {
 		f.interrupted = ""
+		f.detourHost = ""
 	}
 	if f.direction != (point{}) {
 		f.path = nil
@@ -540,13 +541,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	} else if id, ok := strings.CutPrefix(c.Action, "engage:"); ok {
 		f.engage(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "use:"); ok {
-		for _, s := range f.world.Sites {
-			if s.ID == id {
-				f.pending = id
-				f.path = f.mesh.route(f.anchor(), s.point)
-				break
-			}
-		}
+		f.useSite(id)
 	} else if ticket, ok := strings.CutPrefix(c.Action, "coach:"); ok {
 		f.boardCoach(ticket)
 	} else if mode, ok := strings.CutPrefix(c.Action, "difficulty:"); ok {
@@ -783,4 +778,14 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)
 	return frame
+}
+
+func (f *fieldSession) useSite(id string) {
+	for _, s := range f.world.Sites {
+		if s.ID == id {
+			f.pending = id
+			f.path = f.mesh.route(f.anchor(), s.point)
+			break
+		}
+	}
 }

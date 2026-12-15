@@ -24,6 +24,7 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 
 - [x] Use familiar MMO defaults. W/S move, A/D turn, Q/E strafe, right drag steers and enables A/D strafing, left drag looks without changing course, both buttons run forward. Support wheel zoom and easy camera reset. Keep clicks separate from drags and prevent world input through menus. Test on Mac and in the browser.
 - [x] Separate Bags (B), character gear, journal, map, crafting and party controls. Match key hints to the actual bindings and keep secondary actions out of the main bag view.
+- [x] Give all nine homeland errand hosts [repeat conversations](proofs/expedition-quest-FbQ9Wdth/talk.webp), visible quest status and explicit acceptance and turn-in. Keep the current delivery on reload and let the player ask for directions.
 - [x] Let players click an NPC's body or label. Make the first harvest discoverable without permanent resource labels, including the required trade, learning it, gathering and receiving the item.
 - [x] Make crafting show known recipes, materials on hand, missing ingredients, required stations and the next useful action. Verify a fresh character can make and equip an upgrade unaided.
 - [x] Keep levels 1 and 2 gentle. Tune level 3 onward using passive and active play. Distinguish melee and ranged threats, dangerous linked pulls, avoidable damage and interrupts. Test solo, mixed parties, leader swaps and recovery.

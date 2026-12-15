@@ -219,7 +219,7 @@ func click_point() -> Vector3:
 
 func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
-	areas: Array[Rect2] = [], head := Rect2()
+	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}
 ) -> void:
 	var depth := -camera.to_local(position).z
 	if depth <= camera.near:
@@ -242,13 +242,25 @@ func present(
 	if over and not objective and site.kind == "merchant":
 		caption += "   ·   Mailbox"
 	pixel_size = minf(.007, world_height * .025 / font_size)
+	if errand:
+		var symbol: String = {"offer": "!  ", "active": "?  ", "ready": "?  "}.get(errand.status, "")
+		caption = symbol + ("Tap to talk to " if touch else "Talk to ") + errand.speaker
+		pixel_size = px * (22. if touch else 18.) / font_size
 	var glyph := pixel_size * font_size / px
 	var half := Vector2((.34 * caption.length() + .27) * glyph, glyph * .8)
 	var bounds := Rect2(point - half, half * 2.)
+	offset = Vector2.ZERO
+	if errand:
+		for area in areas:
+			if area.intersects(bounds):
+				bounds.position.y = area.position.y - bounds.size.y - 4.
+		offset.y = (point.y - bounds.get_center().y) * px / pixel_size
 	if caption and screen.encloses(bounds) and _clear(bounds, areas):
 		areas.append(bounds)
 		text = caption
 		modulate = Color("ffe189" if objective else "ffedc8")
+		if errand:
+			modulate = Color("ceddea" if errand.status == "active" else "ffd35a")
 		if badge:
 			badge.hide()
 		return

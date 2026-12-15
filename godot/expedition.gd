@@ -574,6 +574,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 		_choose_loot(pile)
 		return
 	if not state.combat:
+		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
+		if host:
+			order("use:" + host)
+			return
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
 		if page:
 			almanac.open(page)
@@ -609,6 +613,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 			camera.unproject_position(marker.click_point()).distance_to(mouse),
 			camera.unproject_position(marker.position - Vector3.UP * 1.2).distance_to(mouse)
 		)
+		if marker.visible and marker.text and Sign.caption_bounds(camera, marker).has_point(mouse):
+			distance = 0.
 		if not marker.visible:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
@@ -909,10 +915,12 @@ func receive(data: Dictionary) -> void:
 			areas.append(head)
 	study_site = {}
 	sign_index.follow(hero, self)
+	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
-		marker.visible = not data.combat and marker.position.distance_to(hero) < 7.4
+		var host: bool = id == errand.get("host")
+		marker.visible = not data.combat and marker.position.distance_to(hero) < (16. if host else 7.4)
 		if not marker.visible:
 			continue
 		var objective: String = ""
@@ -947,7 +955,7 @@ func receive(data: Dictionary) -> void:
 				and site.prop in ["flower", "ore", "altar", "treasure"]
 			):
 				study_site = site
-			marker.present(camera, site, objective, hud.touch, areas, head)
+			marker.present(camera, site, objective, hud.touch, areas, head, errand if host else {})
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data)

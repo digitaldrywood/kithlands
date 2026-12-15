@@ -54,6 +54,16 @@ func _run() -> void:
 	# Another landmark in the same place should not layer text on text.
 	marker.present(camera, site, objective, true, areas)
 	assert(marker.text == "" and marker.badge.visible)
+	var errand := {"speaker": "Kit", "status": "offer"}
+	marker.present(camera, site, "", false, areas, Rect2(), errand)
+	assert(marker.text == "!  Talk to Kit" and marker.offset.y > 0.)
+	errand.status = "active"
+	marker.present(camera, site, "", true, [], Rect2(), errand)
+	assert(marker.text == "?  Tap to talk to Kit" and marker.offset.is_zero_approx())
+	var active_color := marker.modulate
+	errand.status = "ready"
+	marker.present(camera, site, "", false, [], Rect2(), errand)
+	assert(marker.text == "?  Talk to Kit" and marker.modulate != active_color)
 	var instructor := Label3D.new()
 	root.add_child(instructor)
 	instructor.font_size = 32
@@ -101,5 +111,7 @@ func _run() -> void:
 	assert(site_prompt.describe(option, deposit) == "Mine Silver")
 	option.missing_trade = "Mining"
 	assert(site_prompt.describe(option, deposit) == "Review Mining\nSilver")
+	var quay := {"host": {"kind": "detour", "prop": "npc", "name": "Quay"}}
+	assert(site_prompt.describe({"id": "host", "label": "Talk to Kit"}, quay) == "Talk to Kit")
 	print("Landmark captions, resident picking and gathering prompts passed")
 	quit()

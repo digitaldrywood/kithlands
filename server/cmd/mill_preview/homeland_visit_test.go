@@ -54,6 +54,11 @@ func TestHomelandVisit(t *testing.T) {
 			c := campaign{t: t, f: g, low: 100}
 			c.tick("")
 			c.visit(stopID(d.ID, 0))
+			offer := g.conversation()
+			if g.trail(d).active || offer == nil || offer.Quest != d.Detour.Name || len(offer.Replies) != 1 || offer.Replies[0].ID != "detour:"+d.ID+":accept" {
+				t.Fatalf("expected an unaccepted errand on return, got %+v", offer)
+			}
+			c.turn("reply:" + offer.Replies[0].ID)
 			if !g.trail(d).active {
 				t.Fatal("could not start errand", g.Progress.Message)
 			}

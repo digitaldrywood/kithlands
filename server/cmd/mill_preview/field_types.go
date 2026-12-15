@@ -389,6 +389,7 @@ type fieldSession struct {
 	path        []point
 	direction   point
 	pending     string
+	detourHost  string
 	interrupted string
 	events      []fieldEvent
 	dirty       bool

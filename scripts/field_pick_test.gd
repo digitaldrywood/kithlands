@@ -36,6 +36,33 @@ func _test_dials(camera: Camera3D) -> void:
 	assert(Pick.dial(camera, Vector2.ZERO, origin, "elm_key", true, true) == INF)
 
 
+func _test_host(camera: Camera3D) -> void:
+	var town := preload("res://region_residents.gd").new()
+	root.add_child(town)
+	for race in ["alden", "brin", "sol"]:
+		var host := {"id": "host", "kind": "detour", "prop": "npc", "x": 4., "z": 9.}
+		town.populate(race, [host], [])
+		var person := town.locals.back() as Dictionary
+		var rig: Node3D = person.rig
+		rig.position.y = 1.4
+		var feet := rig.global_position
+		var center := feet + Vector3.UP
+		for angle: float in [0., 1.57, 3.14]:
+			for distance: float in [3., 14.]:
+				camera.position = center + Vector3(0, 2., distance).rotated(Vector3.UP, angle)
+				camera.look_at(center)
+				for touch in [false, true]:
+					for height: float in [.1, .55, 1.05, 1.72]:
+						var click := camera.unproject_position(feet + rig.global_basis.y * height)
+						assert(Pick.host(camera, town.locals, click, touch) == host.id)
+					var empty := camera.unproject_position(center + camera.global_basis.x * 2.)
+					assert(Pick.host(camera, town.locals, empty, touch) == "")
+		rig.hide()
+		assert(Pick.host(camera, town.locals, camera.unproject_position(center), true) == "")
+		town.unload(race)
+	town.free()
+
+
 func _test() -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -69,5 +96,6 @@ func _test() -> void:
 		assert(Pick.enemy(camera, [close], spot, 1., false) == "")
 		close.hostile = true
 	_test_dials(camera)
+	_test_host(camera)
 	print("Projected picking passed for desktop and touch across three camera angles")
 	quit()

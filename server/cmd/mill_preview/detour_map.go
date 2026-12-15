@@ -15,12 +15,12 @@ type detourStop struct {
 	Name, Model, Line string
 }
 type detourPlan struct {
-	Hollow                                                      hollowPlan
-	Name, District, Role, Mode, Item, Hook, Help, Carry, Finish string
-	Gold                                                        int
-	Sequence                                                    []int
-	Stops                                                       []detourStop
-	Paths                                                       [][][2]float64
+	Hollow                                                            hollowPlan
+	Host, Name, District, Role, Mode, Item, Hook, Help, Carry, Finish string
+	Gold                                                              int
+	Sequence                                                          []int
+	Stops                                                             []detourStop
+	Paths                                                             [][][2]float64
 }
 
 func readDetours(dir string) (map[string]*detourPlan, error) {
@@ -44,7 +44,7 @@ func stopID(id string, index int) string { return detourID(id) + "_" + strconv.I
 // rectangular navigation contract used by walls, casting and party members.
 func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json.RawMessage, error) {
 	p := d.Detour
-	if p == nil || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Finish == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
+	if p == nil || p.Host == "" || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Finish == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
 		return nil, fmt.Errorf("invalid extension for %s", d.ID)
 	}
 	if p.Mode == "order" && (len(p.Sequence) < 3 || slices.ContainsFunc(p.Sequence, func(n int) bool { return n < 1 || n > 3 })) {
