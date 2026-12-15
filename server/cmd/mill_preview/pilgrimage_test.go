@@ -124,7 +124,7 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 	p.skipCounters = mode == "profiles-open"
 	p.holdBoss = mode == "profiles-hold"
 	p.relaxedParty = mode == "profiles-relaxed"
-	p.companionsOnly = mode == "profiles-only" || mode == "profiles-archivist" || p.vesperRetry
+	p.companionsOnly = mode == "profiles-only" || p.vesperRetry
 	if p.profiles {
 		defer func() {
 			t.Logf("IMPACTS seed=%d mode=%s guardian_targets=%d damage=%d peak=%d two_or_less=%d tank_damage=%d tank_healed=%d skipped_counters=%d", seed, mode, p.guardianHits, p.guardianDamage, p.guardianPeak, p.guardianSmall, p.tankHits, p.tankHeals, p.skippedCounters)
@@ -182,6 +182,8 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		return
 	}
 	if mode == "profiles-archivist" {
+		p.t.Log("Switching to basic attacks and Auto at the Confluence approach")
+		p.companionsOnly = true
 		p.archivistReplay()
 		return
 	}
@@ -1020,8 +1022,8 @@ func (p *pilgrimage) archivistReplay() {
 		p.fail("did not reach the Archivist")
 	}
 	p.checkpoint("Archivist")
-	if os.Getenv("KITHLANDS_WARNING_DELAYS") == "1" {
-		p.warningDelays()
+	if mode := os.Getenv("KITHLANDS_WARNING_DELAYS"); mode == "1" || mode == "single" {
+		p.warningDelays(mode == "single")
 	}
 	downs := map[string]int{}
 	for _, style := range []string{"previous", "basic", "open", "regular"} {
@@ -1043,6 +1045,9 @@ func (p *pilgrimage) archivistReplay() {
 				break
 			}
 			c.fight()
+		}
+		if c.companionsOnly && c.tankBasics == 0 {
+			c.fail("no tank basic attacks in Archivist replay")
 		}
 		downs[style] = c.downs
 		won := c.wipes == 0 && f.Rescue.Secured["cf_boss"]

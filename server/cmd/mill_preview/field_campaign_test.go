@@ -13,7 +13,7 @@ type campaign struct {
 	techniqueHits                             map[string]int
 	onlySkill                                 string
 	counters                                  int
-	tankHits, tankHeals                       int
+	tankHits, tankHeals, tankBasics           int
 	aidCasts                                  int
 	relaxed, relaxedParty, companionsOnly     bool
 	slowTurns, skippedInterrupts, wipes       int
@@ -44,6 +44,9 @@ func (c *campaign) tick(action string) {
 	}
 	for _, hit := range v.Events {
 		// The court matrix keeps the tank in party slot zero.
+		if hit.Actor == "0" && hit.Kind == "attack" {
+			c.tankBasics++
+		}
 		if hit.Actor == "0" && (hit.Kind == "guard" || hit.Kind == "interrupt") {
 			c.counters++
 		}
@@ -145,14 +148,19 @@ func (c *campaign) fight() {
 	v := c.v
 	// Keep input cadence and auto-attacks, but leave special abilities to
 	// companions once the full party is together.
-	if v.Remaining > 0 || (c.companionsOnly && v.Combat && len(v.Party) == 3) {
+	basicsOnly := c.companionsOnly && v.Combat && len(v.Party) == 3
+	if v.Remaining > 0 {
 		c.turn("")
 		return
 	}
 	// A stationary shooter will not walk into melee. Use the same explicit
 	// pursuit command as a player after a ground-click route is interrupted.
-	if aim := v.Focus; len(v.Party) == 1 && aim != nil && aim.ShotReach > 0 && !aim.Closing && aim.Distance > aim.Reach && aim.Clear {
+	if aim := v.Focus; (len(v.Party) == 1 || basicsOnly) && aim != nil && aim.ShotReach > 0 && !aim.Closing && aim.Distance >= aim.Reach && aim.Clear {
 		c.turn("engage:" + v.Target)
+		return
+	}
+	if basicsOnly {
+		c.turn("")
 		return
 	}
 	heavy := false

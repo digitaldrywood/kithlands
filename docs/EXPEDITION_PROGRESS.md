@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Archivist counter timing
+
+[Compare the 648 fights](proofs/expedition-response-Ad8po01R/README.md). Basic attacks and Auto won 18 of 54 matched fights. Active play without manual counters won 53. Active play with counters won all 54. The test now moves the tank into range and requires an actual basic hit in passive replays. We still need to see where players struggle before changing the encounter.
+
 ## December 15 · Check a counter during practice
 
 [Mac and desktop Chrome](proofs/expedition-response-Ad8po01R/timing.webp) show Alden interrupting the Nameless Pilot while Rook casts Wildfire. The menu preserves the warning clock at the last highlighted counter input, including on [emulated touch](proofs/expedition-response-Ad8po01R/portrait.webp). The reading measures the displayed time left. It cannot confirm that the server accepted the order. Regular adventures have no drill control.

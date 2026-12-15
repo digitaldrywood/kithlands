@@ -14,7 +14,7 @@ type warningClock struct {
 	delay, first, warnings, unavailable int
 	target, cast                        string
 	remaining                           float64
-	answered, tried                     bool
+	answered, tried, single             bool
 }
 
 func (w *warningClock) counter(v fieldFrame, tick int) string {
@@ -36,6 +36,16 @@ func (w *warningClock) counter(v fieldFrame, tick int) string {
 	}
 	w.target, w.cast, w.remaining = mark.ID, mark.Cast, mark.Remaining
 	if w.delay < 0 || w.answered || tick-w.first < w.delay {
+		return ""
+	}
+	if w.single {
+		w.answered = true
+		for _, s := range v.Skills {
+			if s.Counter {
+				return s.ID
+			}
+		}
+		w.unavailable++
 		return ""
 	}
 	for _, slot := range []int{4, 1} {
@@ -76,8 +86,12 @@ func rotationWithoutCounters(v fieldFrame) string {
 }
 
 // KITHLANDS_WARNING_DELAYS=1 KITHLANDS_PILGRIMAGE=2048/profiles-archivist,9107/profiles-archivist go test . -run '^TestPilgrimage$' -count=1 -v
-func (p *pilgrimage) warningDelays() {
-	p.t.Log("REACTION seed,team,delay_ms,warnings,first_blocked,interrupts,guards,aftershocks,hits,damage,low_pct,downs,wipes,won,seconds")
+func (p *pilgrimage) warningDelays(single bool) {
+	if single {
+		p.t.Log("SINGLE seed,team,delay_ms,warnings,no_hint,interrupts,guards,during_cast,damage,low_pct,downs,wipes,won")
+	} else {
+		p.t.Log("REACTION seed,team,delay_ms,warnings,first_blocked,interrupts,guards,aftershocks,hits,damage,low_pct,downs,wipes,won,seconds")
+	}
 	for _, delay := range []int{-1, 0, 3, 7, 11, 15, 19, 23} {
 		g := testGame(p.t)
 		g.chooseFounder = true
@@ -89,10 +103,13 @@ func (p *pilgrimage) warningDelays() {
 			p.t.Fatal("unmatched warning replay")
 		}
 		c := campaign{t: p.t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}
-		w := warningClock{delay: delay}
-		interrupts, guards := 0, 0
+		w := warningClock{delay: delay, single: single}
+		interrupts, guards, overlapping := 0, 0, 0
 		for c.ticks < 3600 && c.wipes == 0 && f.foe("cf_boss") != nil {
 			action := w.counter(c.v, c.ticks)
+			if action != "" && c.v.Remaining > 0 {
+				overlapping++
+			}
 			switch action {
 			case "interrupt":
 				interrupts++
@@ -108,7 +125,11 @@ func (p *pilgrimage) warningDelays() {
 			c.tick(action)
 		}
 		won := c.wipes == 0 && f.Rescue.Secured["cf_boss"]
-		p.t.Logf("REACTION %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t,%.1f", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, c.aftershocks, c.guardianHits, c.guardianDamage, c.low, c.downs, c.wipes, won, f.Elapsed-p.f.Elapsed)
+		if single {
+			p.t.Logf("SINGLE %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, overlapping, c.guardianDamage, c.low, c.downs, c.wipes, won)
+		} else {
+			p.t.Logf("REACTION %d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%t,%.1f", f.Seed, strings.Join(f.Lineup[:], "-"), delay*100, w.warnings, w.unavailable, interrupts, guards, c.aftershocks, c.guardianHits, c.guardianDamage, c.low, c.downs, c.wipes, won, f.Elapsed-p.f.Elapsed)
+		}
 		if !won && c.wipes == 0 || w.warnings == 0 || c.counters != interrupts+guards {
 			c.fail("incomplete warning replay or unconfirmed input")
 		}
@@ -203,5 +224,25 @@ func TestAftershockDelay(t *testing.T) {
 				t.Fatal("expected both avoidable and late responses")
 			}
 		})
+	}
+}
+
+func TestSingleWarningPress(t *testing.T) {
+	v := fieldFrame{Target: "boss", Skills: []fieldSkill{{ID: "interrupt"}}, Enemies: []fieldEnemy{{ID: "boss", fieldCast: fieldCast{Cast: "Primary", Remaining: 2}}}}
+	w := warningClock{single: true, delay: 1}
+	for tick, want := range []string{"", "", "", "", "interrupt", ""} {
+		switch tick {
+		case 2:
+			v.Skills[0].Counter = true
+		case 3:
+			v.Enemies[0].Cast = "Echo"
+			v.Remaining = .5
+		}
+		if got := w.counter(v, tick); got != want {
+			t.Fatalf("tick %d got %q, want %q", tick, got, want)
+		}
+	}
+	if w.warnings != 2 || w.unavailable != 1 {
+		t.Fatal(w)
 	}
 }
