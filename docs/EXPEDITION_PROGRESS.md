@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Check a counter during practice
+
+[Mac and desktop Chrome](proofs/expedition-response-Ad8po01R/timing.webp) show Alden interrupting the Nameless Pilot while Rook casts Wildfire. The menu preserves the warning clock at the last highlighted counter input, including on [emulated touch](proofs/expedition-response-Ad8po01R/portrait.webp). The reading measures the displayed time left. It cannot confirm that the server accepted the order. Regular adventures have no drill control.
+
+Run scripts/field_flood_capture.gd on the Mac drill and client/e2e/expedition-flood.mjs against the staged browser folder with and without --touch. The native run checks the displayed value and the interrupt event separately. Browser runs confirmed the interrupt, damage, retry and unchanged fixture.
+
 ## December 15 · Click a trainer while riding
 
 [Compare the label and open Pip’s lesson](proofs/expedition-first-Xlwdq7iT/pip.webp). The top pair shows the original and revised native views at the same angle. The bottom pair shows Chrome after restoring the HUD with H and clicking the shifted text. The test save placed Kest at Bram’s stall during Pip’s dawn stop. Eight native viewpoints covered the drake’s crest, the rider’s head and the awning. The same placement rules apply to the town circle. Check picking and hidden labels with `godot --headless --path godot --script "$PWD/scripts/field_sign_test.gd"`.

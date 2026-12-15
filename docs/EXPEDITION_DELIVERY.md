@@ -114,6 +114,10 @@ Press **Y** or tap a [glowing enemy](proofs/expedition-aidline-9rRsU4JI/bat.webp
 
 Direct healing now checks for walls before and during the cast. Move around the obstruction if Mend says **Blocked**. [Reproduce the loot and healing checks](proofs/expedition-aidline-9rRsU4JI/README.md).
 
+## December 15 · Counter timing
+
+During a practice fight, press **F8** or tap **Drill** after using a highlighted counter. The menu shows how much of the warning was left on your screen when you pressed the button. Check the fight itself to see whether the interrupt landed. Retry starts a fresh attempt and clears the reading.
+
 ## December 13 · Black Flood
 
 Open **Black Flood drill.command**. Once the Pilot begins casting and Wildfire is ready, press **3** then **5**. Rook keeps casting while Alden interrupts. Try **F8 → Retry fight** and set your companions to Auto through **T**. [See the opening camera, keyboard and touch runs and 28 matched fights](proofs/expedition-captain-jYrwE1SM/README.md).

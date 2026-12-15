@@ -3,6 +3,7 @@ extends Control
 ## persistent save or a copy destination. Report the last server snapshot.
 const Folio := preload("res://folio.gd")
 var heading := Label.new()
+var timing := Label.new()
 var distance := Label.new()
 var reach := Label.new()
 var names: Array[Label] = []
@@ -58,8 +59,12 @@ func setup(shelf: Node) -> void:
 		health.append(value)
 	_label(distance, 157, 18, "", "b5eadc")
 	_label(reach, 191, 16, "", "fff1d6")
-	_label(Label.new(), 237, 16, "Retry restores the original party and encounter.", "e2d4b9")
-	_label(Label.new(), 261, 16, "Your adventures stay untouched.", "e2d4b9")
+	_label(timing, 237, 16, "Retry restores the original party and encounter.", "e2d4b9")
+	timing.clip_text = true
+	timing.position.x = 20
+	timing.size.x -= 40
+	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_label(Label.new(), 261, 16, "Retry leaves your saved adventures untouched.", "e2d4b9")
 	var controls := [resume, options, retry]
 	for i in 3:
 		var button: Button = controls[i]
@@ -78,6 +83,18 @@ func _layout() -> void:
 	var screen := get_viewport_rect().size
 	scale = Vector2.ONE * minf(2.35 if screen.y > screen.x else 1., minf(screen.x / 494., screen.y / 414.))
 	position = (screen - size * scale) * .5
+
+
+func record_input(id: String, hud: Node) -> void:
+	var remaining := float(hud.foe.get("remaining", 0.)) - float(hud.age)
+	if remaining <= 0.:
+		return
+	for skill in hud.skills:
+		if skill.id == id and skill.get("counter", false):
+			var clock := preload("res://field_action_bar.gd").countdown(remaining)
+			timing.text = "Last counter input    ·    %s    ·    %s s left" % [skill.name, clock]
+			timing.add_theme_color_override("font_color", Color("89ead5"))
+			return
 
 
 func refresh(frame: Dictionary) -> void:

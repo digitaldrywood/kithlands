@@ -38,7 +38,15 @@ func _run() -> void:
 	while not game.state.get("caster", "") == game.state.party[1].hero_id:
 		await process_frame
 	await _shot("wildfire")
+	var left: float = game.hud.foe.remaining - game.hud.age
+	var expected := preload("res://field_action_bar.gd").countdown(left)
 	game.order("interrupt")
+	var timing = game.shelf.drill.timing
+	if left <= 0. or not timing.text.contains(expected + " s left") or not timing.text.contains(game.hud.skills[4].name):
+		push_error("Missing counter input timing")
+		quit(1)
+		return
+	var recorded: String = timing.text
 	while not game.state.get("events", []).any(func(e): return e.kind == "interrupt" and e.target == target):
 		await process_frame
 	if game.state.get("caster", "") != game.state.party[1].hero_id or game.state.remaining <= 0.:
@@ -59,5 +67,11 @@ func _run() -> void:
 		quit(1)
 		return
 	await _shot("reset")
+	game.shelf._open()
+	await create_timer(.35).timeout
+	if timing.text != recorded or not timing.is_visible_in_tree():
+		quit(1)
+		return
+	await _shot("timing")
 	print("Black Flood passed, opening angle ", rad_to_deg(start), " degrees")
 	quit()

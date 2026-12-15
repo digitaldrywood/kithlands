@@ -298,6 +298,8 @@ func _select_member(slot: int) -> void:
 
 
 func order(id: String) -> void:
+	if shelf.drill:
+		shelf.drill.record_input(id, hud)
 	auto_run = false
 	approaching = ""
 	if id.begins_with("use:") and sites.has(id.substr(4)):
