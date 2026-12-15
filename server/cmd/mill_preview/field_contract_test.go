@@ -146,9 +146,8 @@ func TestEliteLivery(t *testing.T) {
 	}
 }
 
-// Late contracts used to collapse all three tiers to level eight.
 func TestVeteranWaveLevels(t *testing.T) {
-	for _, tc := range []struct{ company, tier, want int }{{6, 1, 5}, {10, 3, 8}, {15, 1, 8}, {15, 2, 9}, {15, 3, 10}} {
+	for _, tc := range []struct{ company, tier, want int }{{6, 1, 6}, {6, 2, 8}, {6, 3, 10}, {10, 3, 10}, {15, 1, 6}, {15, 2, 8}, {15, 3, 10}} {
 		f := contractParty(t, "alden")
 		f.Progress.XP = f.rules.Levels[tc.company-1]
 		f.questItem("contract:alden", tc.tier-1)

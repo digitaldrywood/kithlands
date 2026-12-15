@@ -205,6 +205,8 @@ func TestLegacyPartyResumesPlay(t *testing.T) {
 				}
 				leader := 0
 				c.v = pulse(f, fieldCommand{Leader: &leader})
+				bat := f.foe("mill_bat")
+				expected := xp + killXP(f.activeLevel(), bat.Level, f.rules.Foes[bat.Kind].XP)
 				c.turn("engage:mill_bat")
 				for i := 0; i < 80 && f.Progress.Wins == old.Wins; i++ {
 					if c.v.Combat {
@@ -213,7 +215,7 @@ func TestLegacyPartyResumesPlay(t *testing.T) {
 						c.turn("")
 					}
 				}
-				if f.Progress.Wins <= old.Wins || f.Progress.XP <= xp {
+				if f.Progress.Wins <= old.Wins || f.Progress.XP != expected {
 					c.fail("no progress after migration")
 				}
 				if err := f.save(file); err != nil {

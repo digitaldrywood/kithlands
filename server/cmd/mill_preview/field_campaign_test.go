@@ -248,7 +248,7 @@ func (c *campaign) visit(id string) {
 			c.turn("")
 			continue
 		}
-		if issued && !dial {
+		if issued && !dial && c.f.interrupted != id {
 			if c.v.Message == "No path to that site." {
 				c.fail("unreachable " + id)
 			}
@@ -299,7 +299,7 @@ func (c *campaign) claim(id string) {
 	c.t.Helper()
 	// A brief skirmish can cancel the last leg before the next tick.
 	for _, q := range c.f.questBook {
-		if q.ID == id && !c.f.near(c.f.place(q.NPC)) {
+		if q.ID == id && (c.v.Combat || !c.f.near(c.f.place(q.NPC))) {
 			c.visit(q.NPC)
 		}
 	}
@@ -308,6 +308,39 @@ func (c *campaign) claim(id string) {
 		c.fail("unclaimed " + id)
 	}
 }
+func (c *campaign) patrolQuest(q questDef) {
+	c.t.Helper()
+	c.visit(q.NPC)
+	c.turn("quest:accept:" + q.ID)
+	if c.f.Marks["accepted:"+q.ID] == 0 {
+		c.fail("did not accept " + q.ID)
+	}
+	if len(q.Patrols) != 2 || q.Alternate == "" {
+		c.fail("expected two marked hunting grounds for " + q.ID)
+	}
+	for pass := 0; pass < 12*q.Goal && c.f.progress(q) < q.Goal; pass++ {
+		index := pass % 2
+		site := q.To
+		if index == 1 {
+			site = q.Alternate
+		}
+		c.visit(site)
+		if c.f.progress(q) >= q.Goal {
+			break
+		}
+		for _, enemy := range c.v.Enemies {
+			if enemy.ID == q.Patrols[index] && enemy.HP > 0 {
+				c.turn("engage:" + enemy.ID)
+				break
+			}
+		}
+	}
+	if c.f.progress(q) != q.Goal {
+		c.fail("incomplete patrol " + q.ID)
+	}
+	c.claim(q.ID)
+}
+
 func (c *campaign) report(label string) {
 	c.t.Helper()
 	c.t.Logf("%s %.1fs / %.1fs combat, %d encounters, %d actions, %.0fm walked, level %d (%d XP), minimum HP %d%%, %d downs, %d gold, %d aftershocks (%d hits)", label, c.f.Elapsed, float64(c.combat)/10, c.encounters, c.actions, c.walked, c.v.Level, c.v.XP, c.low, c.downs, c.v.Gold, c.aftershocks, c.echoHits)
@@ -455,6 +488,12 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.turn("buy:flax")
 	c.visit("farmer")
 	c.claim("cloth")
+	for _, q := range f.questBook {
+		if len(q.Patrols) > 0 {
+			c.patrolQuest(q)
+		}
+	}
+	c.report("Valley patrols")
 	c.visit("camp")
 	for _, h := range f.heroes[3:] {
 		c.mission("story", h.ID)

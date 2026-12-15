@@ -8,8 +8,13 @@ import (
 
 func veteranGuardian(t *testing.T) (*fieldSession, int) {
 	t.Helper()
+	return guardianAtTier(t, 3)
+}
+
+func guardianAtTier(t *testing.T, tier int) (*fieldSession, int) {
+	t.Helper()
 	f := contractParty(t, "alden")
-	f.questItem("contract:alden", 2)
+	f.questItem("contract:alden", tier-1)
 	f.Progress.XP = f.rules.Levels[9]
 	f.Progress.Weave = 4
 	f.rest(&f.Progress)
@@ -29,7 +34,7 @@ func veteranGuardian(t *testing.T) (*fieldSession, int) {
 func TestResonanceCounterplay(t *testing.T) {
 	for _, mode := range []string{"stack", "guard", "roll", "interrupt", "early", "spread", "reload"} {
 		t.Run(mode, func(t *testing.T) {
-			f, i := veteranGuardian(t)
+			f, i := guardianAtTier(t, 2)
 			e := &f.Foes[i]
 			if mode == "early" {
 				e.Level = f.rules.Resonance.Level - 1
