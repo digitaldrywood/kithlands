@@ -101,6 +101,11 @@ static func draw(hud) -> void:
 	var alert := Rect2(x + 24, y + 84, 296, 27)
 	if foe.cast:
 		hud._cast(alert, foe, Color("d76224"))
+	elif not hud.info.combat and foe.get("assist_count", 0) > 0:
+		var count := int(foe.assist_count)
+		var warning := "1 nearby enemy may join" if count == 1 else "%d nearby enemies may join" % count
+		hud._box(alert, Color("d49c4d"), Color("291921ed"), 4)
+		hud._text(alert, warning, 15, Color("ffd494"))
 	elif aim.get("pursued", ""):
 		for member in hud.info.party:
 			if member.id == aim.pursued:

@@ -627,7 +627,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 			frame.Party[i].HealLoss = f.rules.Resonance.WoundPercent
 		}
 	}
-	for _, e := range f.Foes {
+	for i, e := range f.Foes {
 		// Once called, keep sending the zero-HP state for the client to
 		// finish its death animation, including across dropped snapshots.
 		if e.HP == 0 && e.Status == "" && strings.HasPrefix(e.ID, rarePrefix) {
@@ -650,6 +650,10 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 		}
 		if f.bellGuard(e.ID) {
 			e.Aggro = max(e.Aggro, f.reprise.GuardReach)
+		}
+		e.AssistCount = 0
+		if e.ID == f.Target {
+			e.AssistCount = f.patrolAssistCount(i)
 		}
 		frame.Enemies = append(frame.Enemies, e.fieldEnemy)
 		frame.Combat = frame.Combat || e.Chasing

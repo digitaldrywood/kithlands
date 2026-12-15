@@ -1,0 +1,199 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func reedWatch(t *testing.T, size int) (*fieldSession, *foeState, *foeState) {
+	t.Helper()
+	f := fresh(t)
+	if size >= 2 {
+		f.unlock("rook")
+	}
+	if size >= 3 {
+		f.unlock("mira")
+	}
+	f.Progress.XP = f.rules.Levels[4]
+	f.rest(&f.Progress)
+	f.warp(point{50, 42})
+	bat, thief := f.foe("shade"), f.foe("wild")
+	for range 1200 {
+		if f.inBattle() {
+			t.Fatal("ambushed at lookout")
+		}
+		if bat.dist(f.anchor()) < 6.5 && thief.dist(f.anchor()) < 10.6 && f.mesh.clear(bat.point, f.anchor()) && f.mesh.clear(thief.point, f.anchor()) {
+			return f, bat, thief
+		}
+		f.fight(combatStep)
+	}
+	t.Fatal("no chance to spot both patrols from the marsh")
+	return nil, nil, nil
+}
+
+func pullReeds(t *testing.T, size int) (*fieldSession, *foeState, *foeState) {
+	t.Helper()
+	f, bat, thief := reedWatch(t, size)
+	for range 12 {
+		pulse(f, fieldCommand{DZ: -1})
+		if bat.Chasing && thief.Chasing {
+			if thief.dist(f.anchor()) <= f.rules.Foes[thief.Kind].Aggro {
+				t.Fatal("not a linked pull")
+			}
+			return f, bat, thief
+		}
+	}
+	t.Fatal("failed to draw both", bat.point, thief.point, f.anchor())
+	return nil, nil, nil
+}
+
+func TestReedWatchRetreat(t *testing.T) {
+	f, bat, thief := pullReeds(t, 1)
+	for range 70 {
+		pulse(f, fieldCommand{DX: -1})
+		if f.anchor() == f.rules.Spawn {
+			t.Fatal("party wiped while retreating")
+		}
+		if !bat.Chasing && !thief.Chasing && bat.HP > 0 && thief.HP > 0 {
+			return
+		}
+	}
+	t.Fatal("could not escape", f.anchor(), bat.point, thief.point)
+}
+
+func TestReedWatchSplit(t *testing.T) {
+	f := fresh(t)
+	f.warp(point{34, 37})
+	bat, thief := f.foe("shade"), f.foe("wild")
+	for range 15 {
+		pulse(f, fieldCommand{DX: 1})
+		if bat.Chasing && !thief.Chasing {
+			return
+		}
+	}
+	t.Fatal("cannot split pull")
+}
+
+func TestReedWatchCombat(t *testing.T) {
+	for size := 1; size <= 3; size++ {
+		passiveLow := 100
+		for _, active := range []bool{false, true} {
+			f, bat, thief := pullReeds(t, size)
+			c := &campaign{t: t, f: f, v: pulse(f, fieldCommand{Action: "engage:wild"}), low: 100}
+			for c.ticks < 500 && c.v.Combat {
+				if active {
+					c.fight()
+				} else {
+					c.tick("")
+				}
+			}
+			if active {
+				if bat.HP > 0 || thief.HP > 0 || c.wipes != 0 || c.counters == 0 || c.low <= passiveLow {
+					t.Errorf("active play failed to improve the outcome at size %d", size)
+				}
+			} else {
+				passiveLow = c.low
+				if size == 1 && c.wipes != 1 {
+					t.Error("idle solo survived the pair")
+				}
+			}
+			t.Logf("size=%d active=%t bat=%d thief=%d party=%v low=%d downs=%d counters=%d ticks=%d", size, active, bat.HP, thief.HP, f.Progress.HP, c.low, c.downs, c.counters, c.ticks)
+		}
+	}
+}
+
+func TestReedWatchInterrupt(t *testing.T) {
+	f, _, thief := pullReeds(t, 1)
+	pulse(f, fieldCommand{Action: "engage:wild"})
+	waitFor(t, f, func() bool { return thief.Remaining > 0 })
+	if thief.Remaining < 1 {
+		t.Fatal("no time to react", thief.Remaining)
+	}
+	for range 6 {
+		pulse(f, fieldCommand{})
+	}
+	pulse(f, fieldCommand{Target: "wild", Action: "interrupt"})
+	if thief.Stun <= 0 || thief.Remaining != 0 {
+		t.Fatal("could not interrupt", f.Progress.Message)
+	}
+}
+
+func TestReedWatchLookout(t *testing.T) {
+	f, _, _ := reedWatch(t, 1)
+	dir := t.TempDir()
+	if parent := os.Getenv("KITHLANDS_REED_DIR"); parent != "" {
+		out, err := os.MkdirTemp(parent, "reed-watch-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		dir = out
+		t.Log(dir)
+	}
+	path := filepath.Join(dir, "lookout.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := f.game.newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.inBattle() || next.anchor() != f.anchor() || next.foe("shade").point != f.foe("shade").point || next.foe("wild").point != f.foe("wild").point {
+		t.Fatal("lookout changed on reload")
+	}
+}
+
+func TestReedWatchAssistWarning(t *testing.T) {
+	f := fresh(t)
+	f.warp(point{52.8, 40.4})
+	bat, thief := f.foe("shade"), f.foe("wild")
+	for range 1200 {
+		if bat.dist(f.anchor()) < 5 && thief.dist(f.anchor()) < 7.8 {
+			break
+		}
+		f.fight(combatStep)
+	}
+	if f.inBattle() || bat.dist(f.anchor()) >= 5 || thief.dist(f.anchor()) >= 7.8 {
+		t.Fatal("no safe overlook", bat.point, thief.point)
+	}
+	f.selectTarget(bat.ID)
+	check := func(want int) {
+		t.Helper()
+		found := false
+		for _, e := range f.frame(false).Enemies {
+			if e.ID == bat.ID {
+				found = true
+				if e.AssistCount != want {
+					t.Fatalf("assist count %d, want %d", e.AssistCount, want)
+				}
+			} else if e.AssistCount != 0 {
+				t.Fatal("unselected enemy revealed patrol")
+			}
+		}
+		if !found || bat.AssistCount != 0 {
+			t.Fatal("warning leaked into patrol state")
+		}
+	}
+	check(1)
+	saved := *thief
+	thief.Returning = true
+	check(0)
+	*thief = saved
+	thief.HP = 0
+	check(0)
+	*thief = saved
+	thief.Chasing = true
+	check(0)
+	*thief = saved
+	thief.point = point{63, 34}
+	check(0)
+	*thief = saved
+	thief.point = point{59, 37}
+	if thief.dist(f.anchor()) > 8 || f.mesh.clear(f.anchor(), thief.point) {
+		t.Fatal("expected an obstructed line")
+	}
+	check(0)
+	*thief = saved
+	f.Target = ""
+	check(0)
+}

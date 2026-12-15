@@ -9,6 +9,31 @@ import (
 	"strings"
 )
 
+const patrolAssistRange = 8
+
+func (f *fieldSession) patrolAssistCount(i int) int {
+	e := &f.Foes[i]
+	group := f.world.Patrols[i].Group
+	here := f.anchor()
+	if group == "" || e.HP <= 0 || e.Returning || e.Chasing || f.wardedPatrol(e) || !f.mesh.clear(e.point, here) {
+		return 0
+	}
+	count := 0
+	for j := range f.Foes {
+		if i == j || f.world.Patrols[j].Group != group {
+			continue
+		}
+		ally := &f.Foes[j]
+		if ally.HP <= 0 || ally.Returning || ally.Chasing || f.wardedPatrol(ally) {
+			continue
+		}
+		if ally.dist(here) <= max(patrolAssistRange, ally.Aggro) && f.mesh.clear(ally.point, here) {
+			count++
+		}
+	}
+	return count
+}
+
 func (f *fieldSession) foe(id string) *foeState {
 	for i := range f.Foes {
 		if f.Foes[i].ID == id && f.Foes[i].HP > 0 && !f.Foes[i].Returning {
@@ -494,7 +519,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		if p.Group != "" {
 			for j, ally := range f.Foes {
 				if ally.Chasing && f.world.Patrols[j].Group == p.Group {
-					spec.Aggro = max(8, spec.Aggro)
+					spec.Aggro = max(patrolAssistRange, spec.Aggro)
 					break
 				}
 			}
