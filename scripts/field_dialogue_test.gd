@@ -41,15 +41,18 @@ func check_layout() -> void:
 			if detail.visible:
 				check_copy(detail)
 				check(detail.get_rect().end.y <= b.size.y, "preview overflows row")
-				check(detail.position.y >= b.get_child(1).size.y - 7, "overlapping preview")
+				check(detail.position.y >= b.get_child(1).get_rect().end.y, "overlapping preview")
 			y = b.get_rect().end.y
-	for b in [panel.farewell, panel.confirm]:
-		if b.visible:
-			check(y <= b.position.y, "overlapping action")
-			y = b.get_rect().end.y
-	check(y <= panel.gift.position.y, "overlapping footer")
+	if panel.gift.visible:
+		check(y <= panel.gift.position.y, "overlapping reward")
+		y = panel.gift.get_rect().end.y
+	check(y <= panel.panel.custom_minimum_size.y, "missing scroll range")
+	var footer = panel.confirm if panel.confirm.visible else panel.farewell
+	check(panel.scroll.get_rect().end.y <= footer.position.y, "overlapping action")
+	check(footer.get_rect().end.y <= panel.sheet.height, "action outside frame")
 	var size := root.get_visible_rect().size
-	check(panel.panel.size.y * panel.panel.scale.y <= size.y, "panel taller than screen")
+	check(panel.sheet.size.y * panel.sheet.scale.y <= size.y, "panel taller than screen")
+	check(panel.shade.color.a == 0 and panel.sheet.visible, "conversation blocks world")
 
 
 func press(code: Key) -> void:
@@ -121,22 +124,22 @@ func _run() -> void:
 	press(KEY_ENTER)
 	check(actions[-1] == "lesson:kest:abc:1", "lesson stays direct")
 	card = card.duplicate(true)
-	card.replies = []
+	card.replies = null
 	card.response = "The route is safe. ".repeat(8)
 	panel.refresh({"council":card})
 	await process_frame
 	check_layout()
-	check(panel.farewell.visible and not panel.confirm.visible, "resolved state")
+	check(panel.farewell.visible and not panel.confirm.visible and panel.card.replies.is_empty(), "resolved state")
 	panel._process(.6)
 	press(KEY_KP_ENTER)
 	check(not panel.visible, "keypad farewell")
 	var people := preload("res://region_residents.gd").new()
 	root.add_child(people)
-	people.populate("kest", [{"id":"host","kind":"detour","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
+	people.populate("kest", [{"id":"host","kind":"story","prop":"npc","model":"Courier","x":2.,"z":0.}], [])
 	var original: Node3D = people.locals[0].body.get_node("Cowl")
 	var field_pose := original.transform
 	card = card.duplicate(true)
-	card.quest = "The wind census"
+	card.erase("quest")
 	card.solved = false
 	card.replies = [{"id":"detour:kest:accept", "label":"Accept quest"}]
 	panel.refresh({"council":card})
@@ -144,17 +147,17 @@ func _run() -> void:
 		panel.show_dialogue("host", people.locals, still)
 		await process_frame
 		check_layout()
-		check(panel.farewell.text == "Not now", "defer offer")
+		check(panel.farewell.text == "Farewell", "leave a conversation")
 		check(panel.host.visible and panel.host.is_processing() != still, "resident motion preference")
 		check(panel.host.head != original and panel.host.head.mesh == original.mesh, "resident geometry")
-		check(panel.host.get_rect().end.x - 12 <= panel.speaker.position.x, "speaker inset")
-		check(panel.host.get_rect().end.y <= panel.clue.position.y, "speaker bounds")
+		check(panel.sheet.face.texture == panel.host.texture, "live speaker portrait")
 		var view: WeakRef = weakref(panel.host.stage)
 		panel.handle_escape()
 		await process_frame
 		check(not view.get_ref() and not panel.host.texture, "resident viewport released")
 		check(original.transform == field_pose, "resident pose unchanged")
 	card = card.duplicate(true)
+	card.quest = "The wind census"
 	card.replies = [{"id":"detour:kest:claim", "label":"Complete quest"}]
 	panel.refresh({"council":card})
 	panel.show_dialogue("other", people.locals)

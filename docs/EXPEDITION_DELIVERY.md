@@ -2,6 +2,10 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 15 · Talking to residents
+
+[Right-click Ada](proofs/expedition-council-yVrdDfv9/pledge.webp), [tap Ulla](proofs/expedition-council-yVrdDfv9/ulla.webp) or press F when the speaker is your nearby prompt. Read the choices and click a reply or press its number. For a permanent path, review the highlighted choice and its reward, then click Confirm path or press Enter. Escape leaves without committing a preview. Ordinary answers take effect immediately.
+
 ## December 15 · Paying for workshop tools
 
 At a merchant, open Trade → Tools. If you meet the skill requirement but need gold, the tool shows [how much you lack and the best paying order you can fill here](proofs/expedition-orders-iJK4wcxX/funding.webp). Open Orders to check the ingredients and choose whether to trade. For a master charter, choose freight to get the quoted cash instead of equipment.

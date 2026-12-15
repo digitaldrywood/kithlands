@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Conversations in the world
+
+[Chrome at 1087 × 843](proofs/expedition-council-yVrdDfv9/pledge.webp) shows a right-click on Ada, a preview with no reply sent and a single confirmed pledge. [Touch emulation at 720 × 1280](proofs/expedition-council-yVrdDfv9/ulla.webp) shows a tap on Ulla, a tap on the third reply and the reward. A separate run chose the first reply to check the correction. The Vale offer at Elin still accepts a quest without moving the party.
+
+[Mac Metal](proofs/expedition-council-yVrdDfv9/voices.webp) shows Keeper Luce, Cartwright Ulla, the bell ledger and the reed whistle. Residents use their own live portraits. A scroll marks conversations without a matching resident. A traveling guide stops taking clicks for the starting location while accompanying the party.
+
+Godot checks covered dialogue at 390 × 844, 844 × 390, 1087 × 843 and 720 × 1280, plus quest sheets, picking, quest hosts, signs and journal behavior. The dialogue tests include leaving a permanent choice uncommitted, rapid duplicate input, lesson commands, absent reply lists, combat dismissal, reduced motion and releasing portrait viewports. Mac and Chrome used separate copies of scene fixtures. The browser build used FIELD_PORT=20696 bash scripts/expedition.command build.
+
 ## December 15 · Workshop funding
 
 [The press at Bram’s](proofs/expedition-orders-iJK4wcxX/funding.webp) shows the native Mac offer and order, then the Chrome exchange and installation review. With 493 gold, the 500 gold press showed a shortfall of 7. Bram paid 26 gold and one seal for Weir brocade, leaving 519 gold. The suggestion disappeared during cooldown. A separate test gave the same leader a choice of two orders and checked that a mining broker could collect the displayed 60 gold without spending the brocade. Master charters use the freight payout. Hints compare single order payouts at this merchant, without deducting the value of ingredients.

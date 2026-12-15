@@ -171,7 +171,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
 		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
-		if site.get("kind") in ["detour", "wild"] and site.get("prop") == "npc":
+		if site.get("kind") in ["detour", "wild", "story", "aid"] and site.get("prop") == "npc":
 			locals.back().talk_site = site.id
 		if site.get("kind", "") == "aid":
 			locals.back().guide = site.id
@@ -503,9 +503,12 @@ func follow(point: Vector3, night := false) -> void:
 			_round(entry, point, clock, blend)
 			_ground(entry, point)
 			continue
-		if entry.has("guide") and fellow.advance(entry, point, clock):
-			_ground(entry, point)
-			continue
+		if entry.has("guide"):
+			if fellow.advance(entry, point, clock):
+				entry.erase("talk_site")
+				_ground(entry, point)
+				continue
+			entry.talk_site = entry.guide
 		var p: Vector3 = entry.home
 		var distance := p.distance_squared_to(point)
 		rig.visible = distance < 450.0

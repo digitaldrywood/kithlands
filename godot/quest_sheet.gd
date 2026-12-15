@@ -186,7 +186,7 @@ func _section(caption: String, y: float) -> float:
 	return _write(caption, y + 9, 20, RUST, MARGIN, BODY, true) + 6
 
 
-func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
+func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String) -> void:
 	for child in writing.get_children():
 		child.free()
 	rules.clear()
@@ -197,13 +197,22 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var index := topics.find_custom(func(t): return t.id == selected)
 	page = floori(float(maxi(0, index)) / PAGE_SIZE)
 	set_pending(pending)
-	var data: Dictionary = card.errand
-	var level := "Level %d" % int(data.get("level", 1))
+	item.hide()
+	accept.hide()
+	back.hide()
 	var font_size := 23
 	while font_size > 14 and TITLE.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 263:
 		font_size -= 1
 	_write(card.name, 22, font_size, CREAM, 124, 263, true)
-	_write("%s   ·   %s" % [level, STATES.get(data.status, "")], 58, 16, GOLD, 124, 270)
+	_write(subtitle, 58, 16, GOLD, 124, 270)
+	show()
+	queue_redraw()
+
+
+func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
+	var data: Dictionary = card.errand
+	begin(card, portrait, pending, "Level %d   ·   %s" % [data.get("level", 1), STATES.get(data.status, "")])
+	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * 48
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15

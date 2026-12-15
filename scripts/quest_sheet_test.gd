@@ -28,7 +28,7 @@ func _run() -> void:
 	council.refresh({"council": card.duplicate(true)})
 	council.show_dialogue()
 	var sheet := council.sheet
-	assert(sheet.visible and not council.panel.visible and council.shade.color.a == 0)
+	assert(sheet.visible and not council.scroll.visible and council.shade.color.a == 0)
 	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
@@ -71,9 +71,9 @@ func _run() -> void:
 	card.replies = []
 	council.refresh({"council": card})
 	council.show_dialogue()
-	assert(council.panel.visible and not sheet.visible and council.shade.color.a > 0)
+	assert(council.scroll.visible and sheet.visible and council.shade.color.a == 0)
 	council.free()
-	print("Quest sheet sizing, paging, selection, rewards, turn-in, dismissal and legacy council passed")
+	print("Quest sheet sizing, paging, selection, rewards, turn-in, dismissal and conversation switching passed")
 	quit()
 
 
