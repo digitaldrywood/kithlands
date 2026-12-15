@@ -58,6 +58,7 @@ const STUDY_VIEW := {
 
 var figures := SubViewport.new()
 var camera := Camera3D.new()
+var studio_ambient := 0.
 var view := TextureRect.new()
 var actor: Node3D
 var turn := .19
@@ -204,6 +205,7 @@ func fit(tall: bool) -> void:
 
 func _build_stage() -> void:
 	STAGE.setup(self, figures, camera)
+	studio_ambient = camera.environment.ambient_light_energy
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	backdrop.modulate = Color(.52, .61, .68, .47)
@@ -315,8 +317,12 @@ func _process(dt: float) -> void:
 		if is_instance_valid(_tracking) and _tracking.mesh and _tracking.visible:
 			# Keep a small moving accessory in frame as the player turns.
 			var center := _study_center()
-			var goal := center + Vector3(0, 1.22, 7)
+			var goal := center + _camera_offset()
 			camera.position = camera.position.lerp(goal, 1. - exp(-dt * 18.))
+
+
+func _camera_offset() -> Vector3:
+	return Vector3(0, .23 if closeup and stylist.visible else 1.22, 7)
 
 
 func _study_center() -> Vector3:
@@ -347,7 +353,12 @@ func _frame() -> void:
 		actor.attire.relics.inspect_hands = (
 			not stylist.visible and slot in ["wrists", "hands", "ring_1", "ring_2"]
 		)
-	if closeup and actor and not stylist.visible and STUDY_VIEW.has(slot):
+	var portrait := closeup and stylist.visible
+	camera.environment.ambient_light_energy = studio_ambient * (1.36 if portrait else 1.)
+	if portrait and actor:
+		_tracking = actor.rig.find_child("Cowl", true, false)
+		camera.size = STAGE.portrait_span(actor.kind) * actor.rig.scale.y
+	elif closeup and actor and STUDY_VIEW.has(slot):
 		var focus: Vector2 = STUDY_VIEW[slot]
 		if who == "fenn":
 			if slot in ["feet", "legs"]:
@@ -377,13 +388,15 @@ func _frame() -> void:
 	var center := Vector3.UP * y
 	if _tracking and _tracking.mesh:
 		center = _study_center()
-	camera.position = center + Vector3(0, 1.22, 7)
+	camera.position = center + _camera_offset()
 	camera.look_at(center)
-	zoom.text = "Full view" if closeup else "Zoom in"
+	zoom.text = "Full view" if closeup else "Face" if stylist.visible else "Zoom in"
 
 
 func _spawn() -> void:
 	worn_style = current.get("appearance", "") + "/" + current.get("headwear", "")
+	if not actor or actor.actor_id != who:
+		turn = PI - .23 if slot == "cloak" else .55 if who == "fenn" else .19
 	if actor:
 		actor.queue_free()
 	_last_kit = []
@@ -402,7 +415,6 @@ func _spawn() -> void:
 	)
 	actor.badge.hide()
 	actor.ring.hide()
-	turn = PI - .23 if slot == "cloak" else .55 if who == "fenn" else .19
 	actor.rotation.y = turn
 	backdrop.texture = load("res://gallery/%s.webp" % who)
 	_frame()
@@ -703,17 +715,25 @@ func refresh(snapshot: Dictionary) -> void:
 		_cancel()
 	var row: Dictionary = members[who]
 	reserve = not row.has("hero_id")
+	appearance_button.disabled = reserve or state.get("combat", false)
+	appearance_button.tooltip_text = (
+		"Join the party to change appearance." if reserve
+		else "Finish the fight to change appearance." if appearance_button.disabled
+		else ""
+	)
+	stylist.commit.disabled = appearance_button.disabled
 	busy.visible = reserve and not row.has("locker")
 	if busy.visible:
 		return
 	current = row.locker.hero if reserve else row
-	appearance_button.disabled = reserve
 	inventory = row.locker.items if reserve else state.inventory
 	var identity: String = current.get("appearance", "") + "/" + current.get("headwear", "")
 	if not actor or who != current.hero_id or worn_style != identity:
 		if stylist.visible:
 			stylist.hide()
 			closeup = stylist.was_close
+			if actor:
+				turn = stylist.previous_turn
 		who = current.hero_id
 		_spawn()
 		_cancel()
@@ -742,6 +762,8 @@ func refresh(snapshot: Dictionary) -> void:
 		compare = false
 		_cancel()
 	change_kit.refresh(inventory, who, slot_names)
+	if stylist.visible:
+		change_kit.hide()
 	personal.refresh()
 	note.visible = not change_kit.visible
 	if prompt and (quote != _terms() or (prompt == "release" and not _reserve(inspected))):

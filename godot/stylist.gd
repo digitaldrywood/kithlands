@@ -9,6 +9,7 @@ var title := Label.new()
 var commit := Button.new()
 var member := ""
 var was_close := false
+var previous_turn := 0.
 
 
 func setup(host) -> void:
@@ -37,11 +38,13 @@ func catalog(data: Dictionary) -> void:
 
 
 func open() -> void:
-	if not traits or visible or kit.modal.visible:
+	if not traits or visible or kit.modal.visible or kit.appearance_button.disabled or not kit.actor:
 		return
-	kit.compare = false
 	member = kit.who
 	was_close = kit.closeup
+	previous_turn = kit.turn
+	kit.closeup = true
+	kit.turn = .12
 	var code: String = kit.current.get("appearance", "")
 	selected.clear()
 	for i in traits.size():
@@ -82,10 +85,7 @@ func preview() -> void:
 		var choices: Array = t.get("lineage", {}).get(member, t.choices)
 		captions[i].text = t.label + "\n" + choices[selected[i]]
 	captions.back().text = "Headwear\n" + hats[selected.back()].name
-	var angle: float = kit.turn
 	kit._spawn()
-	kit.turn = angle
-	kit.actor.rotation.y = angle
 	kit._show_gear()
 
 
@@ -93,11 +93,14 @@ func cancel() -> void:
 	if visible:
 		hide()
 		kit.closeup = was_close
+		kit.turn = previous_turn
 		kit._spawn()
 		kit._show_gear()
 
 
 func _apply() -> void:
+	if kit.appearance_button.disabled:
+		return
 	if member == kit.who:
 		kit.ordered.emit("style:%s:%s:%s" % [member, code(), hat_id()])
 	cancel()

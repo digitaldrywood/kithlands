@@ -24,6 +24,10 @@ func _run() -> void:
 	panel.set_process(false)
 	var shared: String = get_script().resource_path.get_base_dir().get_base_dir().path_join("shared")
 	var roster: Array = JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_roster.json")))
+	panel.stylist.catalog({
+		"customization": JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_appearance.json"))),
+		"headwear": JSON.parse_string(FileAccess.get_file_as_string(shared.path_join("field_headwear.json")))
+	})
 	for row in roster:
 		row.hero_id = row.id
 		row.starter_armor = row.get("starter_armor", row.armor_type)
@@ -47,9 +51,30 @@ func _run() -> void:
 			await _pose(panel, slot)
 		panel.actor.bones.study = null
 		_survey(panel.actor, row.id)
+		_mirror(panel, row)
 		print("Checked ", row.id, " inspections and object poses")
 	panel.free()
 	quit(int(failed))
+
+
+func _mirror(panel: Control, row: Dictionary) -> void:
+	panel.current = row.duplicate()
+	panel.current.merge({"class_name": row.title, "level": 1, "armor": 0, "power": 0})
+	panel.closeup = false
+	panel._point_at("cloak")
+	panel.turn += .23
+	var original: float = panel.turn
+	panel.stylist.open()
+	check(panel.stylist.visible and absf(panel.turn) < .3, row.id + " mirror facing away")
+	panel.stylist._step(0, 1)
+	check(not panel.closeup, row.id + " cropped build")
+	panel.turn = .46
+	panel.stylist._step(6, 1)
+	check(panel._tracking == panel.actor.rig.find_child("Cowl", true, false), row.id + " lost head")
+	check(panel.closeup and is_equal_approx(panel.turn, .46), row.id + " lost rotation")
+	panel.stylist.cancel()
+	check(not panel.closeup and is_equal_approx(panel.turn, original), row.id + " lost cloak view")
+	check(panel._tracking == null, row.id + " retained portrait")
 
 
 func _pose(panel: Control, slot: String) -> void:

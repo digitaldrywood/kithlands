@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Checking a new look from Equipment
+
+Press I, select Cloak, then choose Appearance. [Fenn on Metal before and after](proofs/expedition-mirror-izUmP0KE/headwear.webp) shows the same swept crest and laurel. Build shows the whole figure. Changing a face or headpiece follows the head and keeps your chosen rotation. Closing the editor restores the prior gear angle and zoom.
+
+[Two Chrome runs on disposable saves](proofs/expedition-mirror-izUmP0KE/choices.webp) checked Cancel and Apply. Cancel issued no style command. Apply issued one for Fenn and reopening showed the saved laurel and swept crest. A separate native check with simulated combat and a pending reserve locker blocked editing until an active party member was available.
+
+The inspection test checked nine races. Head, gear and storage tests passed, including 38 headgear fittings. The Godot export, client build and 880 client tests passed.
+
 ## December 15 · Comparing starter armor
 
 Choose Armor in the hero preview and change classes to [compare Alden’s four outfits in Chrome](proofs/expedition-armor-nqfKvqt4/classes.webp). Face moves in for a portrait. Full returns to the turntable. [The nine native previews](proofs/expedition-armor-nqfKvqt4/races.webp) show how the camera leaves room for crests and antlers. Name errors appear above the name field at every zoom.
