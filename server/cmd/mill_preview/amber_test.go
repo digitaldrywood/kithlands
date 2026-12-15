@@ -55,6 +55,10 @@ func TestCourtJournalRoute(t *testing.T) {
 	for initial := range 7 {
 		f := fresh(t)
 		f.questItem("done:watch", 1)
+		f.warp(f.place("hermit").point)
+		if !f.questAction("quest:accept:orchard") {
+			t.Fatal("Tor did not offer the orchard quest")
+		}
 		f.questSite(f.court.Gate)
 		for i := range f.Foes {
 			f.Foes[i].HP = 0

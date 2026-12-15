@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · The Vale and Homecoming
+
+[Elin and Linn](proofs/expedition-vale-L8Srxix9/vale.webp) shows the right-click offer and stationary tracker in Chrome at 1087 × 843, then Elin’s reward and Linn’s patrol on native Mac. The level 1 patrol takes one Moss Jelly at each of two sites. The level 4 patrol takes two Copper Thieves at each of two sites. A lead pins the next speaker without accepting the quest. Where several quests open together, the journal lists them.
+
+The 16 Vale quests and three Homecoming quests require acceptance before turn-in. Carried goods and permanent discoveries count once accepted. New orders count only crafting done after acceptance. Tor’s treasure hunt counts six eligible chests in the Vale and Sunken Vault and points past opened chests. Earlier saves keep prior credit for visits, crafting and treasure.
+
+Both field campaigns passed with no downs. The assisted pilgrimage reached Home at level 15 with 356 encounters, one down and 20 save checks. Quest migration tests reload each visit and craft order twice. Chrome also covered the older turn-in and a portrait viewport at the mine. The seven Godot checks covered quest hosts, journal, quest sheet, dialogue, atlas, picking and signs. Go vet, the other server packages, make validate-data and make balance-sim passed.
+
 ## December 15 · Companion stories
 
 [Accept, deliver and track the next lead](proofs/expedition-bonds-LCM02gdg/lead.webp) shows Alden bringing three sage to Tess in Chrome. Even prepared goods need an explicit acceptance and a separate turn-in. Track next quest pins Warden Elin, leaves the hero in place and keeps the next quest available. The parchment shows the companion, personal outcome, actual gift and any remaining bonus mastery.

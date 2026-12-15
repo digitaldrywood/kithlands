@@ -295,6 +295,28 @@ func (c *campaign) attemptMission(kind, id string) bool {
 	c.fail("timeout in " + kind + " " + id)
 	return false
 }
+func (c *campaign) acceptQuest(id string) {
+	c.t.Helper()
+	for _, q := range c.f.openBook() {
+		if q.ID != id {
+			continue
+		}
+		host := c.f.place(q.NPC)
+		for range 5 {
+			if c.v.Combat || !c.f.near(host) {
+				c.visit(q.NPC)
+				continue
+			}
+			c.turn("quest:accept:" + id)
+			if c.f.Marks["accepted:"+id] == 1 && c.f.Pinned == id {
+				return
+			}
+		}
+		break
+	}
+	c.fail("did not accept " + id)
+}
+
 func (c *campaign) claim(id string) {
 	c.t.Helper()
 	// A brief skirmish can cancel the last leg before the next tick.
@@ -322,11 +344,7 @@ func (c *campaign) patrolQuests(only string) {
 
 func (c *campaign) patrolQuest(q questDef) {
 	c.t.Helper()
-	c.visit(q.NPC)
-	c.turn("quest:accept:" + q.ID)
-	if c.f.Marks["accepted:"+q.ID] == 0 {
-		c.fail("did not accept " + q.ID)
-	}
+	c.acceptQuest(q.ID)
 	if len(q.Patrols) != 2 || q.Alternate == "" {
 		c.fail("expected two marked hunting grounds for " + q.ID)
 	}
@@ -397,13 +415,15 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	}
 	c.visit("mint")
 	c.visit("millrace")
-	c.visit("warden")
-	c.claim("letter")
+	c.patrolQuests("letter")
 	c.patrolQuests("watch")
+	c.acceptQuest("soup")
 	c.visit("hearth")
 	c.turn("make:broth")
 	c.visit("warden")
 	c.claim("soup")
+	c.acceptQuest("smith")
+	c.acceptQuest("brew")
 	c.visit("market")
 	c.turn("buy:mint")
 	c.turn("buy:sage")
@@ -423,6 +443,10 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("herbbed")
 	c.visit("farmer")
 	c.claim("brew")
+	c.acceptQuest("cloth")
+	c.acceptQuest("nettle")
+	c.acceptQuest("cache")
+	c.acceptQuest("orchard")
 	c.visit("apiary")
 	c.visit("apple")
 	c.visit("moss")
@@ -435,8 +459,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.claim("nettle")
 	c.visit("crossing")
 	c.visit("iron")
-	c.visit("shaft")
-	c.claim("mine")
+	c.patrolQuests("mine")
+	c.acceptQuest("bells")
 	c.claim("smith")
 	c.visit("silver")
 	c.visit("crystal")
@@ -492,9 +516,10 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("amber_return")
 	c.visit("hermit")
 	c.claim("orchard")
+	c.acceptQuest("vesper")
 	c.claim("vesper")
 	c.report("Amber Court")
-	c.visit("warden")
+	c.acceptQuest("queen")
 	c.claim("queen")
 	c.visit("market")
 	c.turn("buy:flax")

@@ -234,17 +234,24 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	paid := f.Recent[0]
 	details := *c.Errand
 	c.Replies = []answer{}
+	var leads []questDef
 	for _, q := range f.openBook() {
-		if q.Companion == "" {
-			continue
-		}
-		if q.ID == id {
-			c.Clue = f.hero(q.Companion).Name + " • " + q.Coda
+		if q.ID == id && q.Coda != "" {
+			c.Clue = q.Coda
+			if q.Companion != "" {
+				c.Clue = f.hero(q.Companion).Name + " • " + q.Coda
+			}
 		}
 		if q.After == id && !f.done(q.ID) {
-			details.Work = fmt.Sprintf("Ask %s about “%s”.", f.place(q.NPC).Name, q.Name)
-			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track next quest"})
+			leads = append(leads, q)
 		}
+	}
+	if len(leads) == 1 {
+		next := leads[0]
+		details.Work = fmt.Sprintf("Ask %s about “%s”.", f.place(next.NPC).Name, next.Name)
+		c.Replies = append(c.Replies, answer{ID: "track:" + next.ID, Label: "Track next quest"})
+	} else if len(leads) > 1 {
+		details.Work = fmt.Sprintf("%d new quests available in your journal.", len(leads))
 	}
 	details.Status = "done"
 	details.Count = details.Goal

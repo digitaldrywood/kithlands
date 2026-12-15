@@ -81,6 +81,8 @@ func (p *pilgrimage) lastLock() {
 	sailLock(p.t, p.campaign, p.path)
 	p.checkpoint("Iron Steward")
 	for _, q := range p.f.court.Dock.Homecoming {
+		p.visit(q.NPC)
+		p.turn("quest:accept:" + q.ID)
 		if q.Item != "" && p.f.count(q.Item) < q.Goal {
 			p.visit(q.To)
 		}
@@ -354,6 +356,9 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 			t.Fatal("payout away from homecoming host", q.ID)
 		}
 		f.warp(f.place(q.NPC).point)
+		if f.questAction(action) || !f.questAction("quest:accept:"+q.ID) {
+			t.Fatal("missing homecoming offer", q.ID)
+		}
 		if q.Item != "" {
 			if f.questAction(action) {
 				t.Fatal("delivery without goods")

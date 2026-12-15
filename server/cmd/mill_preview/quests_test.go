@@ -15,6 +15,11 @@ func TestVillageJournal(t *testing.T) {
 		t.Fatal("remote claim")
 	}
 	f.warp(w.point)
+	if f.questAction("quest:letter") || !f.questAction("quest:accept:letter") {
+		t.Fatal("letter requires acceptance")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
 	if !f.questAction("quest:letter") || f.questAction("quest:letter") || f.questAction("quest:watch") {
 		t.Fatal("invalid quest chain")
 	}
@@ -28,7 +33,7 @@ func TestVillageJournal(t *testing.T) {
 	}
 	f.warp(f.place("farmer").point)
 	f.give("flax", 1)
-	if f.questAction("quest:cloth") {
+	if !f.questAction("quest:accept:cloth") || f.questAction("quest:cloth") {
 		t.Fatal("short delivery")
 	}
 	f.give("flax", 1)
@@ -106,7 +111,16 @@ func TestVaultRewardDirections(t *testing.T) {
 					t.Fatalf("expected one reward for %s", id)
 				}
 			}
+			accept := func(id, host string) {
+				t.Helper()
+				f.warp(f.place(host).point)
+				check(id, "quest:accept:"+id, false)
+				if f.questAction("quest:"+id) || !f.questAction("quest:accept:"+id) {
+					t.Fatal("missing offer", id)
+				}
+			}
 			f.questItem("done:mine", 1)
+			accept("bells", "shaft")
 			f.questSite(f.place("gateway"))
 			check("bells", "use:dawn", false)
 			f.questSite(f.place("dusk"))
@@ -117,6 +131,7 @@ func TestVaultRewardDirections(t *testing.T) {
 			if order == "bells first" {
 				f.questSite(f.place("vault_exit"))
 				claim("bells", "shaft")
+				accept("queen", "warden")
 				f.questSite(f.place("gateway"))
 				check("queen", "use:vault_seal", false)
 			}
@@ -126,6 +141,7 @@ func TestVaultRewardDirections(t *testing.T) {
 				check("bells", "use:vault_return", true)
 				f.questSite(f.place("vault_return"))
 				claim("bells", "shaft")
+				accept("queen", "warden")
 			} else {
 				check("queen", "use:vault_return", true)
 				f.questSite(f.place("vault_return"))
@@ -184,7 +200,6 @@ func TestHuntingGrounds(t *testing.T) {
 
 func TestValePatrolChain(t *testing.T) {
 	f := fresh(t)
-	f.questItem("done:letter", 1)
 	completed := 0
 	for _, q := range f.questBook {
 		if len(q.Patrols) == 0 {
@@ -217,7 +232,7 @@ func TestValePatrolChain(t *testing.T) {
 		}
 		completed++
 	}
-	if completed != 4 {
+	if completed != 6 {
 		t.Fatal(completed)
 	}
 }
@@ -249,9 +264,9 @@ func TestValeConversation(t *testing.T) {
 		t.Fatal("missing offer badge")
 	}
 	v := step("use:warden")
-	check(v, "letter", "ready")
-	if v.QuestHosts["warden"] != "ready" || len(v.Council.Topics) != 2 {
-		t.Fatal("ready priority", v.QuestHosts, v.Council.Topics)
+	check(v, "letter", "offer")
+	if v.QuestHosts["warden"] != "offer" || len(v.Council.Topics) != 2 {
+		t.Fatal("offer priority", v.QuestHosts, v.Council.Topics)
 	}
 	check(step("reply:topic:soup"), "soup", "offer")
 	step("reply:complete:letter")
@@ -259,10 +274,14 @@ func TestValeConversation(t *testing.T) {
 	if f.done("letter") || f.Pinned != "" || f.Marks["accepted:soup"] > 0 {
 		t.Fatal("preview committed an action")
 	}
-	check(step("reply:topic:letter"), "letter", "ready")
+	check(step("reply:topic:letter"), "letter", "offer")
+	check(step("reply:accept:letter"), "letter", "active")
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	check(step("use:warden"), "letter", "ready")
 	v = step("reply:complete:letter")
 	check(v, "letter", "done")
-	if len(v.Council.Topics) != 3 || v.Council.Errand.XP != 5 {
+	if len(v.Council.Topics) != 3 || v.Council.Errand.XP != 12 {
 		t.Fatal("missing receipt or follow-up")
 	}
 	before := f.Gold
@@ -270,6 +289,10 @@ func TestValeConversation(t *testing.T) {
 	if f.Gold != before {
 		t.Fatal("duplicate reward")
 	}
+	if step("reply:track:watch").Council != nil || f.Pinned != "watch" || f.Marks["accepted:watch"] != 0 {
+		t.Fatal("tracking a follow-up should only pin it and dismiss the conversation")
+	}
+	step("use:warden")
 	check(step("reply:topic:watch"), "watch", "offer")
 	f.questKill(f.foe("mill_bat"))
 	if f.Marks["patrol:watch"] != 0 {
@@ -384,4 +407,93 @@ func TestLocalPatrolMigration(t *testing.T) {
 			f.questItem("kill:bat", 1)
 		}
 	}
+}
+
+func TestOfferMigration(t *testing.T) {
+	for _, legacy := range []bool{true, false} {
+		for _, id := range []string{"letter", "mine", "brew", "smith", "soup"} {
+			f := fresh(t)
+			f.ExplicitOffers = !legacy
+			for _, q := range f.questBook {
+				if q.ID != id {
+					continue
+				}
+				if q.After != "" {
+					f.questItem("done:"+q.After, 1)
+				}
+				event := q.Event
+				if len(q.Patrols) > 0 {
+					event = "visit:" + q.NPC
+				}
+				f.questItem(event, 1)
+				path := filepath.Join(t.TempDir(), "offers.json")
+				for range 2 {
+					if err := f.save(path); err != nil {
+						t.Fatal(err)
+					}
+					var err error
+					f, err = testGame(t).newField(fieldShared, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !f.ExplicitOffers || (f.progress(q) == q.Goal) != legacy {
+						t.Fatal(id, legacy, f.Marks)
+					}
+				}
+				f.warp(f.place(q.NPC).point)
+				if !legacy {
+					if f.questAction("quest:"+id) || !f.questAction("quest:accept:"+id) || f.progress(q) != 0 {
+						t.Fatal(id, f.Marks)
+					}
+					f.questItem(event, 1)
+					if len(q.Patrols) > 0 {
+						if f.progress(q) != 0 {
+							t.Fatal(id, "visit earned patrol credit")
+						}
+						continue
+					}
+				}
+				if !f.questAction("quest:"+id) || f.questAction("quest:"+id) {
+					t.Fatal(id, legacy, f.Marks)
+				}
+			}
+		}
+	}
+}
+
+func TestValePreparedDelivery(t *testing.T) {
+	f := fresh(t)
+	f.give("flax", 2)
+	f.warp(f.place("farmer").point)
+	if f.questAction("quest:cloth") || f.count("flax") != 2 || !f.questAction("quest:accept:cloth") {
+		t.Fatal("prepared goods bypassed acceptance")
+	}
+	f.warp(f.place("warden").point)
+	if f.questAction("quest:cloth") || f.count("flax") != 2 {
+		t.Fatal("remote delivery")
+	}
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:cloth") || f.count("flax") != 0 {
+		t.Fatal("prepared goods refused")
+	}
+}
+
+func TestValeChests(t *testing.T) {
+	f := fresh(t)
+	f.questItem("chest", 3)
+	f.Refill["abbey"] = 1
+	f.questItem("accepted:cache", 1)
+	for _, q := range f.questBook {
+		if q.ID == "cache" && f.progress(q) != 1 {
+			t.Fatal("unrelated treasures counted")
+		}
+	}
+	var frame fieldFrame
+	f.questFrame(&frame)
+	for _, q := range frame.Quests {
+		if q.ID == "cache" && q.Action == "use:cache" {
+			return
+		}
+	}
+	t.Fatal("no trackable unopened chest")
 }

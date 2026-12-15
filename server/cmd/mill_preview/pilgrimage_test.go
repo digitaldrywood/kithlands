@@ -495,9 +495,13 @@ func (p *pilgrimage) vale() {
 	if p.f.Progress.Weave < 1 {
 		p.fail("first weave")
 	}
-	p.route("mint", "millrace", "warden", "quest:letter")
+	p.route("mint", "millrace")
+	p.patrolQuests("letter")
 	p.patrolQuests("watch")
+	p.acceptQuest("soup")
 	p.route("hearth", "make:broth", "warden", "quest:soup")
+	p.acceptQuest("smith")
+	p.acceptQuest("brew")
 	p.route("market", "buy:mint", "buy:sage", "buy:iron", "buy:iron", "smith", "make:oreblade")
 	if p.f.Trades["Blacksmithing"] == 0 || len(p.f.Equipment) == 0 {
 		p.fail("first smithing")
@@ -506,7 +510,14 @@ func (p *pilgrimage) vale() {
 	p.study("Alchemy", "Blacksmithing")
 	p.route("distillery", "make:brew", "well")
 	p.study("Leatherworking", "Blacksmithing")
-	p.route("farm", "orchard", "herbbed", "farmer", "quest:brew", "apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron", "shaft", "quest:mine", "quest:smith", "silver", "crystal")
+	p.route("farm", "orchard", "herbbed", "farmer", "quest:brew")
+	for _, id := range []string{"cloth", "nettle", "cache", "orchard"} {
+		p.acceptQuest(id)
+	}
+	p.route("apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron")
+	p.patrolQuests("mine")
+	p.acceptQuest("bells")
+	p.route("quest:smith", "silver", "crystal")
 	p.refit()
 	p.checkpoint("Valley trades")
 }
@@ -552,7 +563,11 @@ func (p *pilgrimage) vaults() {
 	if p.f.Marks["kill:warden_hound"] == 0 {
 		p.fail("Vesper survived")
 	}
-	p.route("amber_return", "hermit", "quest:orchard", "quest:vesper", "warden", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
+	p.route("amber_return", "hermit", "quest:orchard")
+	p.acceptQuest("vesper")
+	p.claim("vesper")
+	p.acceptQuest("queen")
+	p.route("quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
 	p.patrolQuests("")
 	p.visit("camp")
 	for _, h := range p.f.heroes[3:] {

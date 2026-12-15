@@ -163,6 +163,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	f.indexServices()
 	if b == nil {
+		f.ExplicitOffers = true
 		f.LocalPatrols = true
 		return f.startField()
 	}
@@ -259,6 +260,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}
+	f.migrateOffers()
 	f.migratePatrols()
 	f.migrateMastery()
 	if f.Studies == nil && (f.chooseFounder || f.Founder != "") {

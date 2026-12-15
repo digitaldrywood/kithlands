@@ -11,6 +11,7 @@ import (
 
 type questDef struct {
 	LegacyCredit                                                  bool
+	Chests                                                        []string
 	Patrols                                                       []string
 	Alternate                                                     string
 	Icon, Companion, Coda                                         string
@@ -19,12 +20,13 @@ type questDef struct {
 	Level, Goal, XP, Gold, Quality                                int
 }
 type fieldQuests struct {
-	LocalPatrols bool           `json:"local_patrols,omitempty"`
-	Replay       *bellRun       `json:"bell_run,omitempty"`
-	Replays      int            `json:"bell_runs,omitempty"`
-	Lock         *lockRun       `json:"ninth_lock,omitempty"`
-	Seed         int64          `json:"seed"`
-	Marks        map[string]int `json:"marks,omitempty"`
+	ExplicitOffers bool           `json:"explicit_offers,omitempty"`
+	LocalPatrols   bool           `json:"local_patrols,omitempty"`
+	Replay         *bellRun       `json:"bell_run,omitempty"`
+	Replays        int            `json:"bell_runs,omitempty"`
+	Lock           *lockRun       `json:"ninth_lock,omitempty"`
+	Seed           int64          `json:"seed"`
+	Marks          map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
 	Level       int    `json:"level,omitempty"`
@@ -81,6 +83,30 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	return f.initMemories(dir, known)
 }
+func (f *fieldSession) migrateOffers() {
+	if f.ExplicitOffers {
+		return
+	}
+	f.ExplicitOffers = true
+	for _, q := range f.questBook {
+		if f.done(q.ID) || !f.done(q.After) {
+			continue
+		}
+		switch {
+		case len(q.Chests) > 0 && f.Marks[q.Event] > 0:
+			if extra := min(q.Goal, f.Marks[q.Event]) - f.openedChests(q); extra > 0 {
+				f.questItem("legacy:"+q.ID, extra)
+			}
+		case (q.ID == "letter" || q.ID == "mine") && f.Marks["visit:"+q.NPC] > 0:
+			f.Marks["accepted:"+q.ID] = 1
+			f.Marks["patrol:"+q.ID] = q.Goal
+		case strings.HasPrefix(q.Event, "craft:") && f.Marks[q.Event] > 0:
+			f.Marks["accepted:"+q.ID] = 1
+			f.Marks["order:"+q.ID] = min(q.Goal, f.Marks[q.Event])
+		}
+	}
+}
+
 func (f *fieldSession) migratePatrols() {
 	if f.LocalPatrols {
 		return
@@ -99,6 +125,16 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if q.Event == "chest" {
+		if len(q.Chests) < q.Goal || q.Chests[0] != q.To {
+			return false
+		}
+		for i, id := range q.Chests {
+			if slices.Contains(q.Chests[:i], id) || f.place(id).Kind != "chest" {
+				return false
+			}
+		}
+	}
 	if q.Alternate == "" {
 		return len(q.Patrols) == 0 && dest.ID != "" && dest.Kind != "search"
 	}
@@ -130,6 +166,13 @@ func (f *fieldSession) questItem(id string, amount int) {
 		f.Marks = map[string]int{}
 	}
 	f.Marks[id] += amount
+	if amount > 0 && strings.HasPrefix(id, "craft:") {
+		for _, q := range f.questBook {
+			if q.Event == id && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
+				f.Marks["order:"+q.ID] = min(q.Goal, f.Marks["order:"+q.ID]+amount)
+			}
+		}
+	}
 	f.recordMemory(id, amount)
 	f.dirty = true
 }
@@ -196,8 +239,18 @@ func (f *fieldSession) guardianObjective(id string) bool {
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
+func (f *fieldSession) openedChests(q questDef) int {
+	n := 0
+	for _, id := range q.Chests {
+		if f.Refill[id] != 0 {
+			n++
+		}
+	}
+	return n
+}
+
 func (f *fieldSession) progress(q questDef) int {
-	if q.Companion != "" && !f.memoryAccepted(q) {
+	if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && (q.Companion == "" || !f.memoryAccepted(q)) {
 		return 0
 	}
 	if q.Item != "" {
@@ -208,6 +261,12 @@ func (f *fieldSession) progress(q questDef) int {
 	}
 	if len(q.Patrols) > 0 {
 		return f.Marks["patrol:"+q.ID]
+	}
+	if strings.HasPrefix(q.Event, "craft:") {
+		return f.Marks["order:"+q.ID]
+	}
+	if len(q.Chests) > 0 {
+		return min(q.Goal, f.openedChests(q)+f.Marks["legacy:"+q.ID])
 	}
 	return f.Marks[q.Event]
 }
@@ -261,7 +320,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
 			row.Objective = f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Name + " · " + dest.Name
 		}
-		offer := f.hostStatus(q) == "offer" && n == 0 && (!inside || q.Companion != "")
+		offer := f.hostStatus(q) == "offer"
 		if offer {
 			row.Description += " • " + row.Objective
 			row.Objective = "Speak to " + npc.Name
@@ -296,6 +355,16 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 					tree := f.court.nextTree[f.lights()]
 					dest = f.place(f.court.Wings[tree].Site.ID)
 					row.Objective = f.court.Inscription
+				}
+			}
+		}
+		if !offer && !row.Ready && !court && (!inside || f.anchor().X <= 285) {
+			for _, id := range q.Chests {
+				site := f.place(id)
+				if f.Refill[id] == 0 && inside == (site.X > 150) {
+					dest = site
+					row.Objective = q.Objective + " · " + site.Name
+					break
 				}
 			}
 		}

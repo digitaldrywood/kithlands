@@ -81,10 +81,15 @@ func TestVeteranValeRewards(t *testing.T) {
 		if q.Level <= 0 {
 			t.Fatal("missing fixed level", q.ID)
 		}
-		if q.ID == "letter" && (q.Level != 1 || q.Reward != "1 XP · 4 gold") {
+		if q.ID == "letter" && (q.Level != 1 || q.Reward != "1 XP · 8 gold") {
 			t.Fatal("wrong preview", q)
 		}
 	}
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing letter offer")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
 	if !f.questAction("quest:letter") || f.Progress.XP != before+1 {
 		t.Fatal("wrong veteran quest reward", f.Progress.XP-before)
 	}
