@@ -35,7 +35,7 @@ func prepare(scatter: Array) -> void:
 			_sites[cell] = []
 		_sites[cell].append(kind)
 		var tunnel := kind in TUNNELS
-		var extent := Vector2(10., 5.4) if tunnel else Vector2(6.4, 3.37)
+		var extent := Vector2(10., 7.25) if tunnel else Vector2(6.4, 3.37)
 		scatter.append(Rect2(p - extent, extent * 2))
 		if tunnel:
 			continue
@@ -76,7 +76,9 @@ func mount(region: Node3D, corner: Vector2) -> void:
 		var relic := MeshInstance3D.new()
 		relic.name = "Wayside_" + kind
 		relic.mesh = _cache[kind]
-		relic.material_override = region.materials.Rock
+		relic.set_surface_override_material(0, region.materials.Rock)
+		if kind == "mine":
+			relic.set_surface_override_material(1, region.materials.Wood)
 		relic.position = Vector3(p.x, 0, p.y)
 		relic.visibility_range_end = 33
 		region.add_child(relic)

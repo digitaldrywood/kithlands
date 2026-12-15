@@ -33,7 +33,11 @@ func compose(kind: String) -> ArrayMesh:
 			_hoist()
 		"thaw":
 			_sluice()
-	return finish()
+	var mesh := finish()
+	if kind == "mine":
+		var fittings := preload("res://mine_fittings.gd").new("mine_fittings").compose()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fittings.surface_get_arrays(0))
+	return mesh
 
 
 func _light(p: Vector3, color := LAMP) -> void:
@@ -56,6 +60,8 @@ func _pass(kind: String) -> void:
 			var z := (j - 3) * 1.23
 			var h := rng.randf_range(4.02, 6.01) + 1.53 * cos(.65 * j - 2)
 			var p := dir * rng.randf_range(5.84, 6.31) + Z * z
+			if (mining or ice) and j in [0, 6]:
+				p += dir * 1.13
 			crag(p - Y * 1.68, Vector3(1.91, h + 1.68, 1.61), rock)
 			crag(p + dir * 2.23 - Y * 1.58, Vector3(2.6, h + 2.8, 2.14), rock)
 			for i in 3:
@@ -89,6 +95,11 @@ func _pass(kind: String) -> void:
 					.017,
 					5
 				)
+	if kind == "cave":
+		_root_gallery()
+		return
+	if ice:
+		_glacier()
 	for j in 3:
 		var p := Z * (j * 1.96 - 2.17)
 		if mining:
@@ -118,6 +129,71 @@ func _pass(kind: String) -> void:
 			beam(p, p + Y * .87, .067, TIMBER)
 			if x < 3.8:
 				rope(p + Y * .82, p + Y * .82 + X * 1.92, .153, .039, "c0935d")
+
+
+func _root_gallery() -> void:
+	var shale := ["353a38", "45483e", "585749", "786e5d"]
+	for side in [-1., 1.]:
+		for j in 6:
+			var bank := Vector3(side * 4.74, -.46, j * 1.55 - 3.9)
+			for k in 5:
+				var width := .78 if k < 4 else 1.26
+				crag(bank, Vector3(width, 1.09, 1.32), MOSS if k == 4 else shale, 7, .89)
+				bank.y += .85
+	for j in 6:
+		for i in 5:
+			var x := (i - 2) * 1.91
+			var y := 4.75 - .116 * x * x + rng.randf_range(-.28, .25)
+			var ledge := Vector3(x, y, j * 1.35 - 3.42)
+			crag(ledge, Vector3(1.84, 1.56, 1.49), shale, 8, .94)
+			crag(ledge + Y * 1.26, Vector3(1.88, .46, 1.47), MOSS, 7, .78)
+	for end in [-1., 1.]:
+		for j in 14:
+			var x := rng.randf_range(-4.2, 4.2)
+			var root := Vector3(x, 6.12 - .098 * x * x, end * 4.19)
+			var clearance := 3.96 if absf(x) < 2. else 2.89
+			var reach := minf(root.y - clearance, rng.randf_range(1.36, 3.02))
+			var radius := rng.randf_range(.045, .128)
+			for k in 7:
+				var next := root + Vector3(.13 * sin(k + x), -reach / 7., end * (.14 - k * .033))
+				beam(root, next, radius, TAR, radius * .79, 5)
+				radius *= .79
+				root = next
+				if k > 1:
+					var blade := X * (.12 if k % 2 else -.12)
+					var tip := root + blade * 1.46 - Y * .21
+					var mid: Vector3 = root.lerp(tip, .5) + Z * end * .08
+					quad(root, mid - blade, tip, mid + blade, MOSS[2 + k % 2])
+		for sign_x: float in [-1., 1.]:
+			var foot := Vector3(sign_x * 4.43, -.28, end * 4.61)
+			var fork := foot + Vector3(sign_x * .25, 2.66, -end * .23)
+			beam(foot, fork, .45, TAR, .32, 9)
+			beam(fork, fork + Vector3(-sign_x * .44, 1.51, -end * .95), .32, TAR, .17)
+			for k in 5:
+				var stalk := foot.lerp(fork, rng.randf_range(.21, .78))
+				var p := stalk + Vector3(-sign_x * rng.randf_range(.12, .32), .04, end * .374)
+				var radius := rng.randf_range(.13, .29)
+				beam(stalk, p, .08, "ad7642", .062, 6)
+				beam(p, p + Y * .04, radius, "f4d1a5", radius, 8)
+				beam(p + Y * .04, p + Y * .125, radius, "984825", radius * .36, 8)
+
+
+func _glacier() -> void:
+	var facets := ["24517b", "4285ac", "559db6", "92d2e8", "5bbdd2", "34678c"]
+	for side in [-1., 1.]:
+		for end in [-1., 1.]:
+			for j in 8:
+				var foot := Vector3(side * (4.12 + j * .24), -.38, end * rng.randf_range(4.02, 4.72))
+				var height := rng.randf_range(1.42, 3.15) + .31 * j
+				var lean := Vector3(side * rng.randf_range(.03, .76), height, end * .31)
+				var radius := rng.randf_range(.23, .45)
+				for i in 6:
+					var a := X.rotated(Y, i * TAU / 6.) * radius
+					var b := a.rotated(Y, TAU / 6.)
+					var u := foot + lean + a * .76
+					var v := foot + lean + b * .76
+					quad(foot + a, u, v, foot + b, facets[i])
+					quad(u, foot + lean * 1.19, v, u, facets[2 + i % 3])
 
 
 func _cascade(kind: String) -> void:

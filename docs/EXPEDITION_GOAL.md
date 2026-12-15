@@ -372,7 +372,7 @@ Develop substantial, explorable regions containing:
 - [x] Roads and trails · [18 map shortcuts and nine level-one journeys](proofs/expedition-trails-ff7XRNb4/README.md).
 - [ ] Rivers and lakes · [Mill current and spray](proofs/expedition-foam-5SV2cHV4/README.md) reviewed on Mac and Chrome. Wider shoreline and lake review remains open.
 - [ ] Mountains and valleys · [Terrain edges and ridgelines](proofs/expedition-horizon-QarEUsVA/README.md) checked in the Far Roads.
-- [ ] Caves
+- [ ] Caves · [Three Far Roads crossings](proofs/expedition-passages-neq8lQu8/entrances.webp) have distinct forest, mining and glacier entrances. Larger underground exploration remains open.
 - [ ] Ruins · [Heartwood Den](proofs/expedition-crest-z4BuikK6/README.md#heartwood-den) has roots breaking through the two rear walls. [High Pines roost and Splitstone lift](proofs/expedition-roost-jjXJabki/README.md) reviewed at the chest on Mac and Chrome. Other chambers remain open.
 - [x] Hidden paths
 - [x] Treasure

@@ -30,10 +30,13 @@ func _initialize() -> void:
 		var duration := Time.get_ticks_usec() - start
 		elapsed += duration
 		heaviest = maxi(heaviest, duration)
+		if kind == "mine" and mesh.get_surface_count() != 2:
+			push_error("Mine fittings need a separate timber surface")
+			failures += 1
 		var faces := mesh.get_faces()
 		var p: Vector2 = PASSAGES.ANCHORS[kind]
 		total += faces.size() / 3
-		if faces.is_empty() or not _clear(faces, p):
+		if faces.is_empty() or not _clear(faces, p, kind in PASSAGES.TUNNELS):
 			push_error(kind + " missing or obstructing a road")
 			failures += 1
 	print(
@@ -45,7 +48,7 @@ func _initialize() -> void:
 	quit(1 if failures else 0)
 
 
-func _clear(faces: PackedVector3Array, p: Vector2) -> bool:
+func _clear(faces: PackedVector3Array, p: Vector2, tunnel: bool) -> bool:
 	var nearby: Array[Rect2] = []
 	for area in _lanes:
 		if area.grow(14).has_point(p):
@@ -54,7 +57,13 @@ func _clear(faces: PackedVector3Array, p: Vector2) -> bool:
 		var a := faces[i]
 		var b := faces[i + 1]
 		var c := faces[i + 2]
-		if minf(a.y, minf(b.y, c.y)) > 2.51 or maxf(a.y, maxf(b.y, c.y)) < -.08:
+		var low := minf(a.y, minf(b.y, c.y))
+		var high := maxf(a.y, maxf(b.y, c.y))
+		if tunnel and low < 3.4 and high >= -.08:
+			if minf(a.x, minf(b.x, c.x)) < 1. and maxf(a.x, maxf(b.x, c.x)) > -1.:
+				print("Low ceiling over the mounted centerline at ", p, " height ", low)
+				return false
+		if low > 2.51 or high < -.08:
 			continue
 		var box := Rect2(Vector2(a.x, a.z) + p, Vector2.ZERO)
 		box = box.expand(Vector2(b.x, b.z) + p).expand(Vector2(c.x, c.z) + p)

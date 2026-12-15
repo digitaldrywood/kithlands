@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Three ways through the Far Roads
+
+[Metal before and after](proofs/expedition-passages-neq8lQu8/entrances.webp) and [the night approaches](proofs/expedition-passages-neq8lQu8/moonlight.webp) show the three Smugglers’ passes. Look for roots and shelf fungi in the grove at (66, 209), a loaded cart opposite a rope winch in the ember district at (−66, 279), and split blue ice in the archive at (72, 362). The cart and winch are scenery. These crossings use the existing seven-metre roads.
+
+[Mounted crossings in Chrome](proofs/expedition-passages-neq8lQu8/ride.webp) used a disposable party, mouse orbit and W. Each row shows the approach, crossing and departure. The server recorded Fenn moving from z 217 to 202.30, 287 to 272.59 and 370 to 355.30. The forest run was repeated after shortening the central vines.
+
+The clearance test checks every face against 106 lane rectangles and requires 3.4 m of headroom over the middle two metres of each passage. It caught an encroaching rock, a pulley rope and a low vine. Run scripts/field_passages_test.gd against a disposable field init frame. The nine-homeland terrain check, client build and 880 client tests also passed.
+
 ## December 15 · Checking a new look from Equipment
 
 Press I, select Cloak, then choose Appearance. [Fenn on Metal before and after](proofs/expedition-mirror-izUmP0KE/headwear.webp) shows the same swept crest and laurel. Build shows the whole figure. Changing a face or headpiece follows the head and keeps your chosen rotation. Closing the editor restores the prior gear angle and zoom.
