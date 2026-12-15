@@ -136,8 +136,7 @@ New gold appears briefly on the bag above your total.
    go back. Stocked lists recipes with enough materials. You still need the
    listed trade level and station. Trade with Bram.
    Talk to Warden Elin west of the mill for the village story.
-6. Visit the mine and enter the Sunken Vault. Ring Dawn and Dusk to open
-   the belfry. Bring a full company, equipment and potions.
+6. Enter the Sunken Vault through the mine with a full company, equipment and potions. Follow the [gold sun to Dawn and the blue crescent to Dusk](proofs/expedition-inlays-xHCHBxWk/doors.webp). Ring both bells and return to the Silent Door to enter the Belfry. A green coffer marks a treasure wing. Dimmed rooms on the map require a transfer before you can walk there.
 7. After the Queen, return to camp with all three roles. Press J and choose
    Crownwater Rescue. Track the signals, escort three crews, recover parts
    and repair the bridge. Defeat both wardens to break the Archivist’s shield.

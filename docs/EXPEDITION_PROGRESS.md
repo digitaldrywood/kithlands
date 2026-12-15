@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Following the bells underground
+
+[Metal before and after](proofs/expedition-inlays-xHCHBxWk/doors.webp) shows the Silent Door, the opposite arch and the treasure branch. The game reads the bell locations from the server layout. The same symbol appears on the floor and above the doorway so changing the camera angle keeps the route visible. Underground scenes now use a rock ceiling on the horizon instead of outdoor clouds.
+
+[Chrome map and compass](proofs/expedition-inlays-xHCHBxWk/chart.webp) shows a disposable Bell Diver replay at the Sluice. A click in the disconnected Belfry left the map open. Follow started movement toward the Tollhouse guard from 36 m away. The lower row compares the accessible destinations on each side of the seal. The ordinary chest icon disappears on payout. Tracking a replay guard uses the quest icon.
+
+The atlas regression covers 18 synthetic bell layouts, discovery, quest tracking and the disconnected map. The Godot grade check, Go Bell and Vault tests, web export, client build and 880 client tests passed.
+
 ## December 15 · Three ways through the Far Roads
 
 [Metal before and after](proofs/expedition-passages-neq8lQu8/entrances.webp) and [the night approaches](proofs/expedition-passages-neq8lQu8/moonlight.webp) show the three Smugglers’ passes. Look for roots and shelf fungi in the grove at (66, 209), a loaded cart opposite a rope winch in the ember district at (−66, 279), and split blue ice in the archive at (72, 362). The cart and winch are scenery. These crossings use the existing seven-metre roads.

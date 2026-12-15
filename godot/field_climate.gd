@@ -218,6 +218,7 @@ func change() -> void:
 	_grade(sky)
 	var layered: bool = on_road or active in daylight.HAZE_WIDTH
 	environment.backdrop.set_shader_parameter("highlands", on_road)
+	environment.backdrop.set_shader_parameter("cavern", active in ["vault", "court"])
 	sky.fog_mode = Environment.FOG_MODE_DEPTH if layered else Environment.FOG_MODE_EXPONENTIAL
 	if on_road:
 		sky.fog_depth_curve = 1.55

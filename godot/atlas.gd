@@ -150,10 +150,27 @@ func _dungeon(at: Vector2) -> String:
 	return "Ninth Lock" if at.x > 150 and at.y < -75 else "Sunken Vault"
 
 
+func _across_seal(at: Vector2) -> bool:
+	return (
+		center.x > 150 and _dungeon(center) == "Sunken Vault"
+		and (at.x >= 285) != (center.x >= 285)
+	)
+
+
+func _verse_guard(site: Dictionary) -> bool:
+	return (
+		site.kind == "chest"
+		and options.objective
+		and tracked.get("local", false)
+		and tracked.get("id") == "bell_diver"
+		and tracked.get("action") == "use:" + site.id
+	)
+
+
 func _on_layer(site: Dictionary) -> bool:
 	if (
 		site.kind == "secret"
-		or (site.kind == "chest" and not found.has(site.id))
+		or (site.kind == "chest" and not found.has(site.id) and not _verse_guard(site))
 		or (site.kind == "frontier" and not expedition)
 	):
 		return false
@@ -168,7 +185,9 @@ func _on_layer(site: Dictionary) -> bool:
 	if story:
 		return site.get("story", "") == story.id and site.id in frame.available
 	if site.x > 150 or center.x > 150:
-		return site.x > 150 and center.x > 150 and _dungeon(world_point(site)) == _dungeon(center)
+		if site.x <= 150 or center.x <= 150 or _dungeon(world_point(site)) != _dungeon(center):
+			return false
+		return not _across_seal(world_point(site))
 	return not site.get("story", "") and (site.x > 150) == (center.x > 150)
 
 
@@ -257,9 +276,14 @@ func update_state(data: Dictionary) -> void:
 		if area.name and d.x <= area.w * 0.5 and d.y <= area.d * 0.5:
 			heading = area.name
 			break
-	for site in world.sites:
-		if site.kind == "chest" and center.distance_to(world_point(site)) < 10:
-			found[site.id] = true
+	if data.get("available") is Array:
+		for site in world.sites:
+			if site.kind != "chest":
+				continue
+			if site.id not in data.available:
+				found.erase(site.id)
+			elif center.distance_to(world_point(site)) < 10:
+				found[site.id] = true
 	if waypoint != null and center.distance_to(waypoint) < 0.85:
 		waypoint = null
 	queue_redraw()
@@ -348,6 +372,7 @@ func _gui_input(event: InputEvent) -> void:
 				map.has_point(p)
 				and not compass.in_region(p)
 				and not compass.is_resource_point(unproject(p))
+				and not _across_seal(unproject(p))
 			):
 				destination.emit(unproject(p))
 				_close_chart(event)
@@ -473,12 +498,11 @@ func _backdrop() -> void:
 				if _dungeon(world_point(area)) != _dungeon(center):
 					continue
 				var extent := Vector2(area.w, area.d) * factor
-				draw_rect(
-					Rect2(project(world_point(area)) - extent / 2, extent),
-					Color("96b5b487"),
-					false,
-					1.25
-				)
+				var floor_box := Rect2(project(world_point(area)) - extent / 2, extent)
+				if _across_seal(world_point(area)):
+					draw_rect(floor_box, Color("06111bc4"))
+				else:
+					draw_rect(floor_box, Color("96b5b487"), false, 1.25)
 		return
 	if expanded:
 		_woodlands()
@@ -607,6 +631,10 @@ func _woodlands() -> void:
 				),
 				Color("ffc147" if culture == "rook" else "e1dcc9")
 			)
+
+
+func _site_badge(site: Dictionary) -> String:
+	return "quest" if _verse_guard(site) else _badge(site.get("prop", site.kind))
 
 
 func _badge(kind: String) -> String:
@@ -806,7 +834,8 @@ func _titles() -> void:
 					break
 			if clear:
 				used.append(box)
-				_caption(p + Vector2.DOWN * 5, title, pt, IVORY, 5)
+				var tint := Color("8a9ba6") if _across_seal(world_point(area)) else IVORY
+				_caption(p + Vector2.DOWN * 5, title, pt, tint, 5)
 				break
 
 
@@ -850,7 +879,7 @@ func _draw() -> void:
 		for pin in pins:
 			if pin.site == hover:
 				draw_circle(pin.at, 13, IVORY, false, 2, true)
-			_symbol(pin.at, _badge(pin.site.get("prop", pin.site.kind)))
+			_symbol(pin.at, _site_badge(pin.site))
 	else:
 		compass.local(self)
 	for spot in compass.hostiles:

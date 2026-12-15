@@ -68,7 +68,68 @@ func _check_trail() -> void:
 	check(Labels.approach(tiles, 2).is_empty(), "Do not cross a homeland boundary")
 
 
+func _check_vault() -> void:
+	var a := ATLAS.new()
+	var chest := {"id": "strongbox", "kind": "chest", "x": 233., "z": 22.}
+	var other := {"id": "reliquary", "kind": "chest", "x": 271., "z": -22.}
+	var exit := {"id": "vault_return", "kind": "dungeon", "x": 289., "z": 5.}
+	var dawn := {"id": "dawn", "kind": "sigil", "x": 274., "z": 41.}
+	var dusk := {"id": "dusk", "kind": "sigil", "x": 230., "z": -41.}
+	a.world = {"areas": [], "sites": [chest, other, exit, dawn, dusk]}
+	var frame := {"leader": 0, "party": [{"x": 208., "z": 0.}], "available": ["reliquary"]}
+	a.update_state(frame)
+	a.tracked = {"id": "bell_diver", "local": true, "action": "use:strongbox"}
+	a.compass.inspect(a)
+	check(a.compass.target_id == chest.id and a.compass.bearing == Vector2(25, 22), "Replay finds the guard at a spent chest on cold start")
+	check(a._site_badge(chest) == "quest" and not a._on_layer(other), "Only the requested guard is marked")
+	check(PANEL._rows(a, true) == [chest, dawn, dusk], "No unreachable belfry shortcut")
+	a.options.objective = false
+	a.compass.inspect(a)
+	check(not a.compass.target_id and not a._on_layer(chest), "Replay does not discover the chest")
+	a.options.objective = true
+	a.tracked = {"id": "bells", "action": "use:dusk"}
+	a.compass.inspect(a)
+	check(a.compass.bearing == Vector2(22, -41), "Dusk follows the seeded room")
+	frame.party[0] = {"x": 271., "z": -21.}
+	a.update_state(frame)
+	check(a._on_layer(other), "Nearby available treasure is discovered")
+	frame.erase("available")
+	a.update_state(frame)
+	check(a._on_layer(other), "Partial frame does not forget available treasure")
+	frame.available = []
+	a.update_state(frame)
+	check(not a._on_layer(other), "Opened chest removed from the map")
+	frame.party[0] = {"x": 296., "z": 0.}
+	a.update_state(frame)
+	a.compass.inspect(a)
+	check(not a.compass.target_id and PANEL._rows(a, true) == [exit], "Belfry points only to its own exit")
+	a.options.free()
+	a.free()
+
+
+func _check_inlays() -> void:
+	var vault := preload("res://buried.gd")
+	for side: int in [-1, 1]:
+		for dawn in [230, 252, 274]:
+			for dusk in [230, 252, 274]:
+				var rooms := [
+					{"id":"dawn", "kind":"shrine", "x":dawn, "z":44 * side},
+					{"id":"dusk", "kind":"shrine", "x":dusk, "z":-44 * side},
+					{"id":"toll", "kind":"forge", "x":dawn + 22, "z":22 * side},
+					{"id":"box", "kind":"passage", "x":dawn + 22, "z":11 * side},
+					{"id":"outer", "kind":"passage", "x":dawn, "z":11 * side},
+					{"id":"inner", "kind":"passage", "x":dawn, "z":33 * side},
+					{"id":"pool", "kind":"passage", "x":dusk, "z":-11 * side},
+					{"id":"spine", "kind":"passage", "x":dusk, "z":0},
+					{"id":"lock", "kind":"passage", "x":dawn, "z":-139}
+				]
+				var marks := vault.branch_marks(rooms)
+				check(marks == {"outer":"dawn", "inner":"dawn", "pool":"dusk", "box":"coffer"}, "Seeded vault inlays")
+
+
 func _initialize() -> void:
+	_check_vault()
+	_check_inlays()
 	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

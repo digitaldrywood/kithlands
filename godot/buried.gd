@@ -11,6 +11,7 @@ static func build(region: Node, pieces: Array) -> void:
 		region.library[str(mesh.name)] = mesh.mesh
 	templates.free()
 	region.orchard.fleet.furnish(region)
+	var marks := branch_marks(pieces)
 	var tiles := {}
 	var bounds := {}
 	var ledges := {}
@@ -26,6 +27,8 @@ static func build(region: Node, pieces: Array) -> void:
 		_pave(region, room, corner, style)
 		if room.kind == "passage":
 			region.arcade(room)
+			if marks.has(room.id):
+				_mark(region, room, marks[room.id])
 		else:
 			region.chamber(room)
 			_corners(region, rect, style)
@@ -88,6 +91,43 @@ static func build(region: Node, pieces: Array) -> void:
 				bed.size.x = bed.end.x - divide
 				bed.position.x = divide
 		_sink(region, bed, key == "Resin")
+
+
+static func branch_marks(pieces: Array) -> Dictionary:
+	var marks := {}
+	for end in pieces:
+		if end.id not in ["dawn", "dusk", "toll", "choir"]:
+			continue
+		for lane in pieces:
+			if lane.kind != "passage" or lane.x != end.x or lane.z * end.z <= 0.:
+				continue
+			if absf(lane.z) < absf(end.z):
+				marks[lane.id] = end.id if end.kind == "shrine" else "coffer"
+	return marks
+
+
+static func _mark(region: Node, room: Dictionary, mark: String) -> void:
+	var direction := signf(room.z)
+	var start := Vector3(room.x, 0., room.z - direction * room.d * .5)
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://bell_inlay.gdshader")
+	ink.set_shader_parameter("symbol", ["dawn", "dusk", "coffer"].find(mark))
+	ink.set_shader_parameter("grain", region.materials.Rock.get_shader_parameter("grain"))
+	for arch in [false, true]:
+		var seal := MeshInstance3D.new()
+		var disk := QuadMesh.new()
+		disk.size = Vector2.ONE * (1.18 if arch else 2.46)
+		seal.mesh = disk
+		seal.material_override = ink
+		seal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		seal.visibility_range_end = 32.
+		seal.rotation.y = PI if direction > 0. else 0.
+		if arch:
+			seal.position = start + Vector3(0., 3.48, -.17 * direction)
+		else:
+			seal.rotation.x = -PI * .5
+			seal.position = start + Vector3(0., .018, -1.52 * direction)
+		region.add_child(seal)
 
 
 static func _corners(region: Node, rect: Rect2, style: String) -> void:

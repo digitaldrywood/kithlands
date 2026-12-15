@@ -185,7 +185,7 @@ func local(a) -> void:
 		var pos: Vector2 = a.project(a.world_point(site))
 		if not _visible(a, pos, 8):
 			continue
-		var badge: String = a._badge(site.get("prop", site.kind))
+		var badge: String = a._site_badge(site)
 		# The round map indicates a cluster of stores with one house. The
 		# expanded map still exposes every individual destination.
 		if badge == "house" and site.id != target_id:

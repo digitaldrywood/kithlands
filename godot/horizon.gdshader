@@ -2,6 +2,7 @@ shader_type sky;
 // Sunlit cloud banks and two ridgelines, also reflected in polished surfaces.
 uniform float starlight = 0.;
 uniform vec3 relief = vec3(1.,0.,0.);
+uniform bool cavern = false;
 uniform bool submerged = false;
 uniform bool kiln = false;
 uniform bool highlands = false;
@@ -76,6 +77,22 @@ void sky(){
 	// The bottom of the reflection probe sees the seabed or the kiln,
 	// while the background keeps the distant horizon. Fixed world-space
 	// bands break up polished surfaces as their normals turn.
+	if (cavern) {
+		float angle=atan(bearing.y,bearing.x)*.15915494;
+		vec2 wall=vec2(angle*12.,y*.84);
+		float fluting=texture(grain,wall+.06*ridge).r;
+		float rock=texture(grain,wall*3.+.11*fluting).r;
+		float tooth=abs(fract(angle*143.+ridge)-.5);
+		float edge=.22+.18*(n-.5)-.19*fluting-.08*rock+.11*tooth;
+		float ceiling=smoothstep(edge-.007,edge+.007,y);
+		float band=1.-smoothstep(.0,.2,abs(y+.05+.04*ridge));
+		vec3 depth=horizon*(.47+band*(.38+.54*fluting));
+		vec3 stone=horizon*(.25+.64*fluting+.47*rock);
+		COLOR=mix(depth,stone,ceiling);
+		if (AT_CUBEMAP_PASS) {
+			COLOR+=zenith*.44*smoothstep(.39,.82,y)*rock;
+		}
+	}
 	if (AT_CUBEMAP_PASS && (submerged || kiln)) {
 		float lower = smoothstep(-.11, .55, -y);
 		float band = smoothstep(.29, .67, ridge) * (.58 + .42 * n);
