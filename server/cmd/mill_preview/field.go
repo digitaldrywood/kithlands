@@ -32,6 +32,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if err = json.Unmarshal(raw, &f.world); err != nil {
 		return nil, err
 	}
+	f.vale = slices.Clone(f.world.Areas)
 	rules, err := os.ReadFile(filepath.Join(dir, "field_combat.json"))
 	if err != nil {
 		return nil, err
@@ -460,6 +461,12 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	}
 	if c.Formation == "wedge" || c.Formation == "column" || c.Formation == "spread" {
 		f.Formation = c.Formation
+	}
+	if request, ok := strings.CutPrefix(c.Action, "mount:"); ok {
+		f.mountAction(request)
+		c.Action = ""
+	} else if c.Action != "" && !strings.HasPrefix(c.Action, "use:") {
+		f.rider = ""
 	}
 	if c.Action == "use:open_bed" {
 		c.Action = ""

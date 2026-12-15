@@ -305,6 +305,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		f.Progress.Message = "Defeat the guardians first."
 		return
 	}
+	f.rider = ""
 	e.Chasing = true
 	if kind != "link" {
 		power, _, _ := f.bonus(actor)
@@ -528,6 +529,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 			f.patrol(i, dt)
 			return
 		}
+		f.rider = ""
 		e.Chasing = true
 		e.Timer = 1.25
 		// Hold the choice through a second pull. Never start travel on the player's behalf.

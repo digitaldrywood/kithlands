@@ -21,10 +21,14 @@ func (f *fieldSession) moveSpeed(i int) float64 {
 	if f.channeling(i) {
 		return 2.2
 	}
+	speed := 5.65
 	if i == f.Leader {
-		return 4.6
+		speed = 4.6
 	}
-	return 5.65
+	if f.rider != "" {
+		speed *= f.economy.Mounts[f.rider].Speed
+	}
+	return speed
 }
 
 func (f *fieldSession) walkLeader(dt float64) {
@@ -42,6 +46,9 @@ func (f *fieldSession) walkLeader(dt float64) {
 	if next != a {
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
+		if f.rider != "" && !f.ridingGround() {
+			f.rider = ""
+		}
 	}
 }
 
@@ -201,6 +208,7 @@ func (f *fieldSession) interact() {
 		}
 		f.path = nil
 		f.pending = ""
+		f.rider = ""
 		if site.Kind == "search" {
 			f.Progress.Message = site.Name + " • Search the surrounding area."
 			return

@@ -196,6 +196,7 @@ type starterRewards struct {
 }
 
 type economyRules struct {
+	Mounts               map[string]mountOffer
 	StarterRewards       starterRewards `json:"starter_rewards"`
 	Storage              storageRules   `json:"-"`
 	WearTiers            []wearTier     `json:"wear_tiers"`
@@ -258,6 +259,9 @@ func (f *fieldSession) initEconomy(dir string) error {
 		if max(a.Power, a.Armor) >= r.StatCap {
 			return errors.New("starter stat cap leaves no room for base stats")
 		}
+	}
+	if err := f.checkMounts(); err != nil {
+		return err
 	}
 	if err := f.readStorage(dir); err != nil {
 		return err
@@ -390,6 +394,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	station, vendor := f.facilities()
 	v.Station, v.StationName = station.Kind, station.Name
 	v.Vendor = vendor != ""
+	v.Mount = f.mountCard(vendor, v.Combat)
 	v.Rework = f.reworkChoices(v.Station, v.Combat)
 	f.packedMealCard(v)
 	market := f.economy.Exchange.Markets[vendor]

@@ -225,6 +225,7 @@ type fieldOption struct {
 }
 
 type fieldFrame struct {
+	Mount          *mountCard     `json:"mount,omitempty"`
 	ReturningGrace float64        `json:"returning_grace,omitempty"`
 	Afterlife      *fieldRecovery `json:"recovery,omitempty"`
 	StepLimit      float64        `json:"step_limit"`
@@ -347,6 +348,8 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	vale              []fieldRect
+	rider             string
 	graveyards        bool
 	school            tradeSchool
 	restedBonus       int

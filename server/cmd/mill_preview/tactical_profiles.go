@@ -239,6 +239,7 @@ func (f *fieldSession) handoff(next int) {
 }
 
 func (f *fieldSession) transferLeadership(next int) {
+	f.rider = ""
 	old := f.Leader
 	id := f.Lineup[old]
 	_, preset := f.Doctrine[id]

@@ -273,6 +273,7 @@ func (f *fieldSession) swap(id string) {
 	f.dirty = true
 }
 func (f *fieldSession) resetActions() {
+	f.rider = ""
 	f.clearRhythms()
 	f.clearIntercede()
 	f.posts = nil

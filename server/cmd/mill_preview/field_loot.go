@@ -87,6 +87,7 @@ func (f *fieldSession) drop(p lootPile) string {
 }
 
 func (f *fieldSession) collect(p *lootPile, what string) {
+	f.rider = ""
 	if (what == "all" || what == "gold") && p.Gold > 0 {
 		f.Gold += p.Gold
 		p.Gold = 0

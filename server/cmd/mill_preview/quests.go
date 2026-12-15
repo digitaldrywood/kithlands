@@ -264,6 +264,7 @@ func (f *fieldSession) questAction(action string) bool {
 	return false
 }
 func (f *fieldSession) warp(p point) {
+	f.rider = ""
 	f.interrupted = ""
 	f.posts = nil
 	for i := range f.Members {
