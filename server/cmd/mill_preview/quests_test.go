@@ -17,7 +17,11 @@ func TestVillageJournal(t *testing.T) {
 	if !f.questAction("quest:letter") || f.questAction("quest:letter") || f.questAction("quest:watch") {
 		t.Fatal("invalid quest chain")
 	}
-	f.questItem("kill:bat", 2)
+	if !f.questAction("quest:accept:watch") {
+		t.Fatal("watch offer")
+	}
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
 	if !f.questAction("quest:watch") {
 		t.Fatal("missing watch reward")
 	}
@@ -137,6 +141,7 @@ func TestVaultRewardDirections(t *testing.T) {
 func TestHuntingGrounds(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)
+	f.questItem("accepted:watch", 1)
 	for i, want := range []string{"use:mill_span", "use:east_cut", "use:warden"} {
 		got := ""
 		for _, q := range f.frame(false).Quests {
@@ -147,7 +152,7 @@ func TestHuntingGrounds(t *testing.T) {
 		if got != want {
 			t.Fatalf("after %d kills routed to %q, want %q", i, got, want)
 		}
-		f.questItem("kill:bat", 1)
+		f.questKill(f.foe("mill_bat"))
 	}
 	for _, q := range append(f.questBook[:len(f.questBook):len(f.questBook)], f.memories...) {
 		if q.Alternate == "" {
@@ -173,7 +178,7 @@ func TestHuntingGrounds(t *testing.T) {
 
 func TestValePatrolChain(t *testing.T) {
 	f := fresh(t)
-	f.questItem("done:watch", 1)
+	f.questItem("done:letter", 1)
 	completed := 0
 	for _, q := range f.questBook {
 		if len(q.Patrols) == 0 {
@@ -189,7 +194,7 @@ func TestValePatrolChain(t *testing.T) {
 		if !f.questAction(accept) || f.questAction(accept) || f.progress(q) != 0 {
 			t.Fatal("acceptance", q.ID)
 		}
-		f.questKill(f.foe("mill_bat"))
+		f.questKill(f.foe("shade"))
 		if f.progress(q) != 0 {
 			t.Fatal("unrelated credit", q.ID)
 		}
@@ -206,7 +211,115 @@ func TestValePatrolChain(t *testing.T) {
 		}
 		completed++
 	}
-	if completed != 3 {
+	if completed != 4 {
 		t.Fatal(completed)
+	}
+}
+
+func TestValeConversation(t *testing.T) {
+	f := fresh(t)
+	at := f.place("warden").point
+	f.warp(at)
+	step := func(action string) fieldFrame {
+		t.Helper()
+		frame := pulse(f, fieldCommand{Action: action})
+		if f.anchor() != at || len(f.path) > 0 || f.pending != "" {
+			t.Fatal("conversation moved company", action)
+		}
+		for _, event := range frame.Events {
+			if event.Kind == "open" {
+				t.Fatal("opened journal behind dialogue")
+			}
+		}
+		return frame
+	}
+	check := func(v fieldFrame, id, status string) {
+		t.Helper()
+		if v.Council == nil || v.Council.Selected != id || v.Council.Errand == nil || v.Council.Errand.Status != status {
+			t.Fatalf("expected %s %s, got %+v", id, status, v.Council)
+		}
+	}
+	if f.frame(false).QuestHosts["warden"] != "offer" {
+		t.Fatal("missing offer badge")
+	}
+	v := step("use:warden")
+	check(v, "letter", "ready")
+	if v.QuestHosts["warden"] != "ready" || len(v.Council.Topics) != 2 {
+		t.Fatal("ready priority", v.QuestHosts, v.Council.Topics)
+	}
+	check(step("reply:topic:soup"), "soup", "offer")
+	step("reply:complete:letter")
+	step("reply:topic:cloth")
+	if f.done("letter") || f.Pinned != "" || f.Marks["accepted:soup"] > 0 {
+		t.Fatal("preview committed an action")
+	}
+	check(step("reply:topic:letter"), "letter", "ready")
+	v = step("reply:complete:letter")
+	check(v, "letter", "done")
+	if len(v.Council.Topics) != 3 || v.Council.Errand.XP != 5 {
+		t.Fatal("missing receipt or follow-up")
+	}
+	before := f.Gold
+	step("reply:complete:letter")
+	if f.Gold != before {
+		t.Fatal("duplicate reward")
+	}
+	check(step("reply:topic:watch"), "watch", "offer")
+	f.questKill(f.foe("mill_bat"))
+	if f.Marks["patrol:watch"] != 0 {
+		t.Fatal("credit before accepting")
+	}
+	check(step("reply:accept:watch"), "watch", "active")
+	if f.Pinned != "watch" {
+		t.Fatal("accepted quest was not pinned")
+	}
+	f.questKill(f.foe("shade"))
+	if f.Marks["patrol:watch"] != 0 {
+		t.Fatal("wrong district")
+	}
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
+	check(step("use:warden"), "watch", "ready")
+	f.warp(f.place("camp").point)
+	f.reply("reply:complete:watch")
+	if f.done("watch") || f.conversation() != nil {
+		t.Fatal("remote turn-in")
+	}
+	f.warp(at)
+	check(step("use:warden"), "watch", "ready")
+	v = step("reply:complete:watch")
+	check(v, "watch", "done")
+	if len(f.Equipment) == 0 || v.Council.Errand.Item != f.Recent[0].Loot || v.Council.Errand.Item == "" {
+		t.Fatal("actual reward missing")
+	}
+}
+
+func TestLocalPatrolMigration(t *testing.T) {
+	for _, legacy := range []bool{false, true} {
+		f := fresh(t)
+		f.questItem("done:letter", 1)
+		f.questItem("kill:bat", 1)
+		if legacy {
+			f.LocalPatrols = false
+		}
+		file := filepath.Join(t.TempDir(), "watch.json")
+		for i := range 2 {
+			if err := f.save(file); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			f, err = testGame(t).newField(fieldShared, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := 0
+			if legacy {
+				want = 1
+			}
+			if !f.LocalPatrols || f.Marks["patrol:watch"] != want || f.Marks["accepted:watch"] != want {
+				t.Fatal("wrong migrated patrol credit", legacy, i, f.Marks)
+			}
+			f.questItem("kill:bat", 1)
+		}
 	}
 }

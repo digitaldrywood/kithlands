@@ -9,6 +9,8 @@ const TRAVEL := preload("res://compass/portal.svg")
 const TRADER := preload("res://compass/chest.svg")
 const OBJECTIVE := preload("res://compass/quest.svg")
 
+const QuestMark := preload("res://quest_hosts.gd")
+var quest_mark: QuestMark
 var badge: Sprite3D
 
 
@@ -214,6 +216,8 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 
 
 func click_point() -> Vector3:
+	if quest_mark and quest_mark.visible:
+		return quest_mark.global_position
 	return badge.global_position if badge and badge.visible else global_position
 
 
@@ -221,6 +225,8 @@ func present(
 	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
 	areas: Array[Rect2] = [], head := Rect2(), errand: Dictionary = {}
 ) -> void:
+	if quest_mark:
+		quest_mark.hide()
 	var depth := -camera.to_local(position).z
 	if depth <= camera.near:
 		hide()
@@ -242,10 +248,31 @@ func present(
 	if over and not objective and site.kind == "merchant":
 		caption += "   ·   Mailbox"
 	pixel_size = minf(.007, world_height * .025 / font_size)
+	var mark := Rect2()
 	if errand:
-		var symbol: String = {"offer": "!  ", "active": "?  ", "ready": "?  "}.get(errand.status, "")
-		caption = symbol + ("Tap to talk to " if touch else "Talk to ") + errand.speaker
+		caption = ("Tap to talk to " if touch else "Talk to ") + errand.speaker
 		pixel_size = px * (22. if touch else 18.) / font_size
+		if errand.get("local"):
+			if not quest_mark:
+				quest_mark = QuestMark.new()
+				add_child(quest_mark)
+			mark = Rect2(point, Vector2.ZERO).grow(22. if touch else 19.)
+			for area in areas:
+				if area.intersects(mark):
+					mark.position.y = area.position.y - mark.size.y - 4.
+			if screen.encloses(mark) and _clear(mark, areas):
+				areas.append(mark)
+				quest_mark.global_position = camera.project_position(mark.get_center(), depth)
+				quest_mark.stamp(errand.status, px, touch)
+				if depth >= 15. and not over:
+					caption = ""
+				elif errand.status == "active":
+					caption = errand.speaker + "  ·  In progress"
+			else:
+				mark = Rect2()
+		if not mark.has_area():
+			var symbol: String = {"offer": "!  ", "active": "?  ", "ready": "?  "}.get(errand.status, "")
+			caption = symbol + caption
 	var glyph := pixel_size * font_size / px
 	var half := Vector2((.34 * caption.length() + .27) * glyph, glyph * .8)
 	var bounds := Rect2(point - half, half * 2.)
@@ -265,6 +292,10 @@ func present(
 			badge.hide()
 		return
 	text = ""
+	if mark.has_area():
+		if badge:
+			badge.hide()
+		return
 	if not badge:
 		badge = Sprite3D.new()
 		badge.layers = layers

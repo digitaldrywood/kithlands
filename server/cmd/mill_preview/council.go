@@ -16,6 +16,8 @@ type answer struct {
 	Preview string `json:"preview,omitempty"`
 }
 type councilCard struct {
+	Topics   []questTopic   `json:"topics,omitempty"`
+	Selected string         `json:"selected,omitempty"`
 	Errand   *errandDetails `json:"errand,omitempty"`
 	Quest    string         `json:"quest,omitempty"`
 	Backdrop string         `json:"backdrop,omitempty"`
@@ -36,6 +38,9 @@ func (f *fieldSession) conversation() *councilCard {
 	// offer that resident’s answers. interact clears pending on arrival.
 	if f.pending != "" {
 		return nil
+	}
+	if f.meeting.host != "" {
+		return f.hostCard()
 	}
 	if f.detourHost != "" {
 		return f.detourCard()
@@ -90,6 +95,10 @@ func (f *fieldSession) reply(action string) {
 		}
 	}
 	c := f.conversation()
+	if c != nil && c.Selected != "" {
+		f.hostReply(c, action)
+		return
+	}
 	if c == nil || c.Solved {
 		return
 	}

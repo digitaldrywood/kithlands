@@ -130,6 +130,7 @@ func TestShelfMatchesDisplayedHero(t *testing.T) {
 func TestShelfReadyQuest(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)
+	f.questItem("accepted:watch", 1)
 	f.Pinned = "watch"
 	check := func(want string) {
 		t.Helper()
@@ -139,7 +140,8 @@ func TestShelfReadyQuest(t *testing.T) {
 		}
 	}
 	check("Defeat two Mill Bats")
-	f.questItem("kill:bat", 2)
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
 	check("Go to Warden Elin")
 	f.Pinned = ""
 	check("Go to Warden Elin")

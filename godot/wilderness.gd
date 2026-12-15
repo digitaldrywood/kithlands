@@ -91,6 +91,8 @@ func _station(site: Dictionary) -> void:
 	elif site.prop == "npc":
 		var actor := {
 			"id": site.id,
+			"kind": site.kind,
+			"prop": site.prop,
 			"x": site.x,
 			"z": site.z - 0.87,
 			"model": "Trader" if site.kind == "merchant" else "Warden"

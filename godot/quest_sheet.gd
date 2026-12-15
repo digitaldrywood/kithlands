@@ -1,5 +1,6 @@
 extends Control
 
+signal topic_selected(id: String)
 signal submitted
 signal dismissed
 
@@ -15,6 +16,18 @@ const BODY := WIDTH - 2 * MARGIN
 const FACE := Vector2(64, 56)
 const STATES := {"offer": "Quest available", "active": "In progress", "ready": "Ready to turn in", "done": "Quest complete"}
 
+const PAGE_SIZE := 3
+const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
+
+var topics: Array = []
+var selected := ""
+var page := 0
+var rows: Array[Button] = []
+var previous := Button.new()
+var next := Button.new()
+var counter := Label.new()
+var selected_style := _style(RUST, Color("562111"), 7)
+var other_style := _style(Color("503425"), Color("986539"), 7)
 var accept := Button.new()
 var back := Button.new()
 var close := Button.new()
@@ -83,6 +96,72 @@ func _ready() -> void:
 	close.add_theme_font_size_override("font_size", 25)
 	close.position = Vector2(WIDTH - 63, 24)
 	close.size = Vector2(42, 42)
+	for i in PAGE_SIZE:
+		var row := Button.new()
+		_button(row, _select.bind(i), RUST)
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.clip_text = true
+		row.add_theme_font_size_override("font_size", 16)
+		row.add_theme_color_override("font_disabled_color", CREAM)
+		row.position = Vector2(MARGIN - 6, 111 + i * 48)
+		rows.append(row)
+	_button(previous, _turn.bind(-1), INK)
+	_button(next, _turn.bind(1), INK)
+	previous.text = "‹"
+	next.text = "›"
+	previous.accessibility_name = "Previous quests"
+	next.accessibility_name = "More quests"
+	for arrow in [previous, next]:
+		arrow.add_theme_font_size_override("font_size", 26)
+		arrow.position = Vector2(WIDTH - MARGIN - 42, 111 if arrow == previous else 207)
+		arrow.size = Vector2(48, 44)
+	add_child(counter)
+	counter.position = Vector2(WIDTH - MARGIN - 42, 155)
+	counter.size = Vector2(48, 52)
+	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	counter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	counter.add_theme_color_override("font_color", INK)
+
+
+func _select(i: int) -> void:
+	var index := page * PAGE_SIZE + i
+	if index < topics.size() and not rows[i].disabled:
+		topic_selected.emit(topics[index].id)
+
+
+func _turn(step: int) -> void:
+	var pages := ceili(float(topics.size()) / PAGE_SIZE)
+	page = clampi(page + step, 0, maxi(0, pages - 1))
+	var paging := pages > 1
+	counter.visible = paging
+	counter.text = "%d/%d" % [page + 1, pages]
+	previous.visible = paging
+	next.visible = paging
+	previous.disabled = page == 0
+	next.disabled = page + 1 >= pages
+	for i in PAGE_SIZE:
+		var row := rows[i]
+		var index := page * PAGE_SIZE + i
+		row.visible = topics.size() > 1 and index < topics.size()
+		if not row.visible:
+			continue
+		var topic: Dictionary = topics[index]
+		var current: bool = topic.id == selected
+		var style := selected_style if current else other_style
+		row.size = Vector2(BODY + 12 - (56 if paging else 0), 44)
+		row.text = "   %s    Lv %d   ·   %s" % [MARKS.get(topic.status, "•"), topic.level, topic.name]
+		row.tooltip_text = "%s   ·   %s" % [topic.name, STATES.get(topic.status, "")]
+		row.accessibility_name = row.tooltip_text
+		row.add_theme_stylebox_override("normal", style)
+		row.add_theme_stylebox_override("disabled", style)
+		row.add_theme_color_override("font_color", GOLD if topic.status in ["offer", "ready"] else CREAM)
+		row.disabled = current or topic.status == "done" or accept.disabled
+
+
+func set_pending(value: bool) -> void:
+	accept.disabled = value
+	_turn(0)
 
 
 func _write(message: String, y: float, pt: int, ink := INK, x := MARGIN, width := BODY, title := false) -> float:
@@ -112,15 +191,25 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		child.free()
 	rules.clear()
 	checks.clear()
-	face.texture = portrait
+	face.texture = portrait if portrait else HUD.SCROLL
+	topics = card.topics if card.get("topics") else []
+	selected = card.get("selected", "")
+	var index := topics.find_custom(func(t): return t.id == selected)
+	page = floori(float(maxi(0, index)) / PAGE_SIZE)
+	set_pending(pending)
 	var data: Dictionary = card.errand
 	var level := "Level %d" % int(data.get("level", 1))
-	_write(card.name, 22, 23, CREAM, 124, 263, true)
+	var font_size := 23
+	while font_size > 14 and TITLE.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 263:
+		font_size -= 1
+	_write(card.name, 22, font_size, CREAM, 124, 263, true)
 	_write("%s   ·   %s" % [level, STATES.get(data.status, "")], 58, 16, GOLD, 124, 270)
-	var y := _write(card.quest, 116, 26, INK, MARGIN, BODY, true) + 8
+	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * 48
+	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
 	y = _section("Objectives", y)
-	_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 94, 64)
+	if data.get("goal", 0) > 0:
+		_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
 	if card.question:
 		y = _write(card.question, y, 17) + 6
 	for i in data.get("steps", []).size():
@@ -132,17 +221,28 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 			y = _write(data[detail], y + 4, 17, RUST) + 4
 	y = _section("Rewards collected" if data.status == "done" else "Rewards", y + 8)
 	prize_y = y
-	item.position = Vector2(MARGIN + 2, y + 2)
-	item.texture = HUD.ART.get(data.icon, HUD.ICONS.get(data.icon, HUD.COMPASS_ICON))
-	item.tooltip_text = data.description
-	y = _write("%s  × %d" % [data.item, data.quantity], y, 18, INK, MARGIN + 70, BODY - 70)
-	var prize := "%d gold" % data.gold
-	if data.get("xp", 0):
-		prize += "     ·     %d XP" % data.xp
-	y = _write(prize, y + 3, 17, RUST, MARGIN + 70, BODY - 70)
-	y = maxf(y, prize_y + 56) + 26
-	accept.visible = not card.replies.is_empty()
-	accept.disabled = pending
+	item.visible = not str(data.get("item", "")).is_empty() and data.get("quantity", 0) > 0
+	var rewards := PackedStringArray()
+	if data.get("gold", 0) > 0:
+		rewards.append("%d gold" % data.gold)
+	if data.get("xp", 0) > 0:
+		rewards.append("%d XP" % data.xp)
+	var prize := "     ·     ".join(rewards)
+	if item.visible:
+		item.position = Vector2(MARGIN + 2, y + 2)
+		var icon: String = data.get("icon", "")
+		item.texture = HUD.ART.get(icon, HUD.ICONS.get(icon, HUD.ART.armor))
+		item.tooltip_text = data.get("description", "")
+		var title: String = data.item
+		if data.quantity > 1:
+			title += "  × %d" % data.quantity
+		y = _write(title, y, 18, INK, MARGIN + 70, BODY - 70)
+		y = _write(prize, y + 3, 17, RUST, MARGIN + 70, BODY - 70)
+		y = maxf(y, prize_y + 56)
+	else:
+		y = _write(prize, y, 18, INK)
+	y += 26
+	accept.visible = card.get("replies") is Array and not card.replies.is_empty()
 	if accept.visible:
 		accept.text = card.replies[0].label
 		accept.position = Vector2(22, y)
@@ -186,7 +286,8 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2.ONE * 8, Vector2.ONE * 16), Color("80552e"), false, 1.5)
 		if point.y:
 			draw_polyline([p + Vector2(-6, -1), p + Vector2(-1, 5), p + Vector2(10, -8)], Color("275537"), 3, true)
-	draw_style_box(_style(INK, Color("ac7231"), 7), Rect2(MARGIN - 2, prize_y - 2, 60, 60))
+	if item.visible:
+		draw_style_box(_style(INK, Color("ac7231"), 7), Rect2(MARGIN - 2, prize_y - 2, 60, 60))
 	draw_circle(FACE, 48, INK, true, -1, true)
 	draw_circle(FACE, 45, GOLD, false, 3, true)
 	draw_circle(FACE, 41, Color("bc894b"), false, 2, true)

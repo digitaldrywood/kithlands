@@ -496,14 +496,8 @@ func (p *pilgrimage) vale() {
 		p.fail("first weave")
 	}
 	p.route("mint", "millrace", "warden", "quest:letter")
-	// Faster starter routes can reach Elin before two bat patrols have
-	// crossed the party. Follow her directions instead of claiming early.
-	for _, site := range []string{"mill_span", "east_cut"} {
-		if p.f.Marks["kill:bat"] < 2 {
-			p.visit(site)
-		}
-	}
-	p.route("quest:watch", "hearth", "make:broth", "warden", "quest:soup")
+	p.patrolQuests("watch")
+	p.route("hearth", "make:broth", "warden", "quest:soup")
 	p.route("market", "buy:mint", "buy:sage", "buy:iron", "buy:iron", "smith", "make:oreblade")
 	if p.f.Trades["Blacksmithing"] == 0 || len(p.f.Equipment) == 0 {
 		p.fail("first smithing")
@@ -558,7 +552,9 @@ func (p *pilgrimage) vaults() {
 	if p.f.Marks["kill:warden_hound"] == 0 {
 		p.fail("Vesper survived")
 	}
-	p.route("amber_return", "hermit", "quest:orchard", "quest:vesper", "warden", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth", "camp")
+	p.route("amber_return", "hermit", "quest:orchard", "quest:vesper", "warden", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
+	p.patrolQuests("")
+	p.visit("camp")
 	for _, h := range p.f.heroes[3:] {
 		p.recruit(h.ID)
 	}

@@ -1,0 +1,100 @@
+extends SceneTree
+
+const QuestHosts := preload("res://quest_hosts.gd")
+const Pick := preload("res://field_pick.gd")
+const Sign := preload("res://field_sign.gd")
+const Region := preload("res://region.gd")
+var camera := Camera3D.new()
+var portrait := preload("res://speaker_portrait.gd").new()
+var failed := false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(ok: bool, issue: String) -> void:
+	if not ok:
+		push_error(issue)
+		failed = true
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var valley: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_world.json")))
+	var wild: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0].path_join("field_wilderness.json")))
+	root.add_child(camera)
+	camera.current = true
+	camera.fov = 37.
+	root.add_child(portrait)
+	portrait.position = Vector2(16., 16.)
+	portrait.size = Vector2(220., 188.)
+	var light := DirectionalLight3D.new()
+	root.add_child(light)
+	light.rotation_degrees = Vector3(-40., -35., 0.)
+	var town := preload("res://region_residents.gd").new()
+	root.add_child(town)
+	var roads := preload("res://wilderness.gd").new()
+	root.add_child(roads)
+	roads.add_child(roads.residents)
+	var hosts := {}
+	for site in valley.sites:
+		if site.kind == "npc":
+			town.townsfolk(Region.PEOPLE[site.id], Vector3(site.x, 0., site.z), site.id)
+			hosts[site.id] = site
+	for district in wild.regions:
+		for site in wild.sites:
+			if site.id == district.hunt.host:
+				site.resource = false
+				roads._station(site)
+				hosts[site.id] = site
+	check(hosts.size() == 8, "Expected four Vale and four hunt hosts")
+	for people in [town, roads.residents]:
+		for person in people.locals:
+			check(person.has("talk_site"), "Missing body binding")
+			if person.has("talk_site"):
+				await _inspect(people, person, hosts[person.talk_site], args[1] if args.size() > 1 else "")
+	roads.free()
+	town.free()
+	portrait.free()
+	if not failed:
+		print("Eight quest hosts checked for body picks, cues, portrait and visibility")
+	quit(int(failed))
+
+
+func _inspect(people: Node3D, person: Dictionary, site: Dictionary, proof: String) -> void:
+	var rig: Node3D = person.rig
+	var feet := rig.global_position
+	people.follow(feet + Vector3.BACK * 2.)
+	portrait.present(person, true)
+	check(portrait.visible and portrait.head.mesh == person.body.get_node("Cowl").mesh, site.id + " portrait")
+	var tag := Sign.new()
+	root.add_child(tag)
+	tag.prepare(site)
+	tag.show()
+	QuestHosts.align(tag, site.id, people.locals, camera)
+	check(is_equal_approx(tag.global_position.z, feet.z), site.id + " anchor")
+	var focus := feet + Vector3.UP * 1.26
+	for angle: float in [-1.6, 3.14, 0.]:
+		camera.position = focus + Vector3(0., 2.6, 5.8).rotated(Vector3.UP, angle)
+		camera.look_at(focus)
+		for touch in [false, true]:
+			for height: float in [.12, .9, 1.67]:
+				var click := camera.unproject_position(feet + rig.global_basis.y * height)
+				check(Pick.host(camera, people.locals, click, touch) == site.id, site.id + " missed")
+	for status in ["offer", "active", "ready"]:
+		var cue := QuestHosts.cue(site, {site.id: status})
+		tag.present(camera, site, "", false, [], Rect2(), cue)
+		var sign: String = {"offer": "!", "ready": "?", "active": "In progress"}[status]
+		check(tag.visible and tag.quest_mark.visible and (tag.quest_mark.text + tag.text).contains(sign), site.id + " " + status)
+		if proof and (status == "offer" or site.id == "warden"):
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(proof.path_join(site.id + "-" + status + ".png"))
+	check(QuestHosts.cue(site, null).is_empty() and QuestHosts.cue(site, {}).is_empty(), "Absent state")
+	tag.present(camera, site, "", true)
+	check(not tag.quest_mark.visible and tag.text.is_empty() and tag.badge.visible and tag.badge.texture == Sign.PERSON, "No quest remaining")
+	rig.hide()
+	QuestHosts.align(tag, site.id, people.locals, camera)
+	check(not tag.visible and Pick.host(camera, people.locals, camera.unproject_position(focus), false).is_empty(), "Hidden host")
+	portrait.clear()
+	tag.free()

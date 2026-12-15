@@ -65,6 +65,7 @@ func _run() -> void:
 	council._input(key)
 	assert(orders.back() == "reply:detour:alden:complete")
 	council.handle_escape()
+	await _topics(council, orders)
 	card.erase("errand")
 	card.erase("quest")
 	card.replies = []
@@ -72,8 +73,68 @@ func _run() -> void:
 	council.show_dialogue()
 	assert(council.panel.visible and not sheet.visible and council.shade.color.a > 0)
 	council.free()
-	print("Quest sheet sizing, status, acceptance, turn-in, dismissal and legacy council passed")
+	print("Quest sheet sizing, paging, selection, rewards, turn-in, dismissal and legacy council passed")
 	quit()
+
+
+func _topics(council, orders: Array) -> void:
+	var quests: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_quests.json"))
+	var first: Dictionary = quests[0]
+	var topics := []
+	var statuses := ["offer", "active", "ready", "done"]
+	for i in 7:
+		var quest: Dictionary = quests[i]
+		topics.append({
+			"id": quest.id, "name": quest.name, "status": statuses[i % 4], "level": quest.level
+		})
+	var card := {
+		"hero_id": "", "name": "Warden Elin", "selected": first.id, "topics": topics,
+		"quest": first.name, "clue": first.description.get_slice(" • ", 1), "question": first.objective,
+		"errand": {"status": "offer", "level": first.level, "count": 0, "goal": first.goal, "xp": first.xp, "gold": first.gold},
+		"replies": [{"id": "accept:" + first.id, "label": "Accept quest"}]
+	}
+	council.refresh({"council": card.duplicate(true)})
+	council.show_dialogue()
+	var sheet = council.sheet
+	assert(sheet.rows[0].disabled and sheet.rows[1].visible and sheet.rows[2].visible)
+	assert(sheet.face.texture == Council.HUD.SCROLL and not sheet.item.visible)
+	assert(sheet.next.visible and not sheet.next.disabled and sheet.previous.disabled)
+	await _proof("topics")
+	var before := orders.size()
+	sheet.next.pressed.emit()
+	assert(sheet.page == 1 and not sheet.previous.disabled)
+	sheet.next.pressed.emit()
+	assert(sheet.page == 2 and not sheet.rows[1].visible and sheet.next.disabled)
+	sheet.previous.pressed.emit()
+	sheet.rows[1].pressed.emit()
+	sheet.accept.pressed.emit()
+	assert(orders.size() == before + 1 and orders.back() == "reply:topic:" + topics[4].id)
+	var quest: Dictionary = quests[4]
+	card.selected = quest.id
+	card.quest = quest.name
+	card.clue = quest.description
+	card.question = quest.objective
+	card.errand.merge({"level": quest.level, "item": "Equipment", "quantity": 1, "icon": "armor"}, true)
+	card.replies[0].id = "accept:" + quest.id
+	council.refresh({"council": card.duplicate(true)})
+	council._process(1.)
+	assert(sheet.page == 1 and sheet.rows[1].disabled and not sheet.rows[2].disabled)
+	assert(sheet.rows[0].disabled)
+	assert(sheet.item.visible and sheet.item.texture == Council.HUD.ART.armor)
+	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
+		sheet.layout(view, view.x < 1000)
+		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+	council._layout()
+	await _proof("equipment")
+	sheet.accept.pressed.emit()
+	assert(orders.back() == "reply:accept:" + quest.id)
+	card.topics = [topics[4]]
+	card.errand.quantity = 0
+	card.replies = null
+	council.refresh({"council": card.duplicate(true)})
+	assert(not sheet.item.visible and not sheet.rows[0].visible and not sheet.next.visible)
+	assert(not sheet.accept.visible)
+	council.handle_escape()
 
 
 func _proof(tag: String) -> void:

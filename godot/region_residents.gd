@@ -171,7 +171,7 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	for site in sites:
 		var variant := 0 if site.id.ends_with("_-2") else 1
 		_person(id, Vector3(site.x, 0, site.z), variant, site.get("model", "Warden"))
-		if site.get("kind") == "detour" and site.get("prop") == "npc":
+		if site.get("kind") in ["detour", "wild"] and site.get("prop") == "npc":
 			locals.back().talk_site = site.id
 		if site.get("kind", "") == "aid":
 			locals.back().guide = site.id
@@ -206,8 +206,10 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 	return lanes
 
 
-func townsfolk(role: String, at: Vector3) -> void:
+func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
 	_person("alden", at, 0, role, true)
+	if talk_site:
+		locals.back().talk_site = talk_site
 	if role in ["Weaver", "Hermit", "Miner"]:
 		_critters.populate("", Vector2(at.x, at.z), "Newt" if role == "Miner" else "Hare")
 

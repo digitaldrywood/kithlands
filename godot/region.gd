@@ -258,7 +258,7 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.id == "mint":
 			continue
 		if PEOPLE.has(site.id):
-			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z))
+			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id if site.kind == "npc" else "")
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
 		if site.get("resource") and library.has(site.id):
 			kind = site.id

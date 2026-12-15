@@ -28,18 +28,45 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			other := f.wild.Regions[(i+1)%len(f.wild.Regions)]
 			e := f.foe(h.Patrols[0])
+			accept, complete := "reply:accept:"+host.ID, "reply:complete:"+host.ID
+			card := func(status string) *councilCard {
+				t.Helper()
+				c := f.conversation()
+				if c == nil || c.Selected != host.ID || c.Name != host.Name || c.Quest != h.Title || c.Errand == nil || c.Errand.Level != r.Level || c.Errand.Status != status || c.Errand.Goal != h.Goal || c.Errand.Gold != h.Gold || c.Errand.Item == "" {
+					t.Fatalf("expected %s, got %+v", status, c)
+				}
+				return c
+			}
 			f.wildHuntKill(e)
 			f.wildSite(host)
-			if f.Marks[h.Host] != 0 || f.Marks[key] != 0 {
+			f.reply(accept)
+			if f.conversation() != nil || f.Marks[h.Host] != 0 || f.Marks[key] != 0 {
 				t.Fatal("remote acceptance or early credit")
 			}
 			f.warp(host.point)
+			e.Chasing = true
+			f.wildSite(host)
+			f.reply(accept)
+			if f.conversation() != nil || f.Marks[host.ID] != 0 {
+				t.Fatal("hunt accepted in combat")
+			}
+			e.Chasing = false
 			row := f.huntNotice(r)
 			if row.Level != r.Level || row.Action != "use:"+host.ID || !strings.Contains(row.Reward, fmt.Sprintf("%d XP", f.questXP(r.Level, h.XP))) {
 				t.Fatal("missing reward preview", row)
 			}
-			use(t, f, host.ID)
-			f.journalAction("pin:" + host.ID)
+			f.reply(accept)
+			f.wildSite(host)
+			offer := card("offer")
+			f.reply(complete)
+			f.reply("reply:follow:" + host.ID)
+			if offer.Errand.XP != f.questXP(r.Level, h.XP) || len(offer.Replies) != 1 || "reply:"+offer.Replies[0].ID != accept || f.Marks[host.ID] != 0 || f.questAction("quest:accept:"+host.ID) {
+				t.Fatal("invalid offer", offer)
+			}
+			f.reply(accept)
+			f.reply(accept)
+			f.reply(complete)
+			card("active")
 			if f.Pinned != host.ID || f.Marks[host.ID] != 1 || f.wildStep(r) != 0 {
 				t.Fatal("acceptance or pin failed")
 			}
@@ -76,6 +103,7 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.wildHuntKill(e)
 			f.wildSite(host)
+			f.reply(complete)
 			if row := f.huntNotice(r); !row.Ready || row.StepsDone != h.Goal || row.Done || row.Action != "use:"+host.ID {
 				t.Fatal("unexpected claim state", row)
 			}
@@ -83,8 +111,20 @@ func TestWildDistrictHunts(t *testing.T) {
 			gold, xp, gear := f.Gold, f.Progress.XP, len(f.Equipment)
 			award := f.questXP(r.Level, h.XP)
 			use(t, f, host.ID)
+			ready := card("ready")
+			f.reply(accept)
+			if ready.Errand.Count != h.Goal || len(ready.Replies) != 1 || "reply:"+ready.Replies[0].ID != complete || f.Gold != gold || f.done(host.ID) || f.questAction("quest:"+host.ID) {
+				t.Fatal("unexpected automatic claim", ready)
+			}
+			f.reply(complete)
+			paid := card("done")
+			if !paid.Solved || len(paid.Replies) > 0 || paid.Errand.XP != award {
+				t.Fatal("missing receipt", paid)
+			}
+			f.reply(complete)
 			reload()
 			f.wildSite(host)
+			f.reply(complete)
 			if !f.done(host.ID) || f.Pinned != "" || f.Gold != gold+h.Gold || f.Progress.XP != xp+award || len(f.Equipment) != gear+1 || f.wildStep(r) != 0 {
 				t.Fatal("incorrect payout", f.Progress.Message, f.Gold, gold, f.Progress.XP, xp, len(f.Equipment), gear)
 			}

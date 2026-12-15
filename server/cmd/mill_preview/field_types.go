@@ -390,6 +390,7 @@ type fieldSession struct {
 	direction   point
 	pending     string
 	detourHost  string
+	meeting     questMeeting
 	interrupted string
 	events      []fieldEvent
 	dirty       bool

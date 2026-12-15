@@ -10,6 +10,7 @@ import (
 )
 
 type questDef struct {
+	LegacyCredit                                                  bool
 	Patrols                                                       []string
 	Alternate                                                     string
 	Icon, Companion, Coda                                         string
@@ -18,11 +19,12 @@ type questDef struct {
 	Level, Goal, XP, Gold, Quality                                int
 }
 type fieldQuests struct {
-	Replay  *bellRun       `json:"bell_run,omitempty"`
-	Replays int            `json:"bell_runs,omitempty"`
-	Lock    *lockRun       `json:"ninth_lock,omitempty"`
-	Seed    int64          `json:"seed"`
-	Marks   map[string]int `json:"marks,omitempty"`
+	LocalPatrols bool           `json:"local_patrols,omitempty"`
+	Replay       *bellRun       `json:"bell_run,omitempty"`
+	Replays      int            `json:"bell_runs,omitempty"`
+	Lock         *lockRun       `json:"ninth_lock,omitempty"`
+	Seed         int64          `json:"seed"`
+	Marks        map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
 	Level       int    `json:"level,omitempty"`
@@ -43,13 +45,14 @@ type journalEntry struct {
 	Done        bool   `json:"done"`
 }
 type questView struct {
-	Boats    int            `json:"paper_boats,omitempty"`
-	Flotilla *lockView      `json:"flotilla,omitempty"`
-	Court    string         `json:"court,omitempty"`
-	Lights   int            `json:"lights,omitempty"`
-	Council  *councilCard   `json:"council,omitempty"`
-	Quests   []journalEntry `json:"quests"`
-	Dialogue string         `json:"dialogue"`
+	QuestHosts map[string]string `json:"quest_hosts,omitempty"`
+	Boats      int               `json:"paper_boats,omitempty"`
+	Flotilla   *lockView         `json:"flotilla,omitempty"`
+	Court      string            `json:"court,omitempty"`
+	Lights     int               `json:"lights,omitempty"`
+	Council    *councilCard      `json:"council,omitempty"`
+	Quests     []journalEntry    `json:"quests"`
+	Dialogue   string            `json:"dialogue"`
 }
 
 func (f *fieldSession) initQuests(dir string) error {
@@ -84,6 +87,22 @@ func (f *fieldSession) initQuests(dir string) error {
 	}
 	return f.initMemories(dir, known)
 }
+func (f *fieldSession) migratePatrols() {
+	if f.LocalPatrols {
+		return
+	}
+	for _, q := range f.questBook {
+		if !q.LegacyCredit || len(q.Patrols) == 0 || !f.done(q.After) || f.done(q.ID) || f.Marks["accepted:"+q.ID] > 0 {
+			continue
+		}
+		if credit := min(f.Marks[q.Event], q.Goal); credit > 0 {
+			f.Marks["accepted:"+q.ID] = 1
+			f.Marks["patrol:"+q.ID] = credit
+		}
+	}
+	f.LocalPatrols = true
+}
+
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
 	if q.Alternate == "" {
@@ -140,6 +159,7 @@ func (f *fieldSession) progress(q questDef) int {
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	defer f.bellFrame(frame)
 	defer f.lockFrame(frame)
+	frame.QuestHosts = f.questHosts()
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)
 	inside := f.anchor().X > 150 && f.anchor().X < 400
@@ -259,7 +279,7 @@ func (f *fieldSession) questAction(action string) bool {
 		}
 	}
 	for _, q := range f.openBook() {
-		if action == "quest:accept:"+q.ID && len(q.Patrols) > 0 && f.Marks["accepted:"+q.ID] == 0 && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
 			f.questItem("accepted:"+q.ID, 1)
 			f.Pinned = q.ID
 			f.Progress.Message = q.Objective
@@ -300,6 +320,7 @@ func (f *fieldSession) questAction(action string) bool {
 }
 func (f *fieldSession) warp(p point) {
 	f.detourHost = ""
+	f.meeting = questMeeting{}
 	f.rider = ""
 	f.interrupted = ""
 	f.posts = nil
@@ -326,13 +347,10 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 		return true
 	case "npc":
 		f.questItem(key, 1)
-		f.Progress.Message = s.Name + "  •  J for the journal"
-		for _, q := range f.openBook() {
-			if q.NPC == s.ID && f.done(q.After) && !f.done(q.ID) {
-				f.Progress.Message = strings.Split(q.Description, ". ")[0] + "  •  J"
-				break
-			}
+		if f.openQuestHost(s.ID) {
+			return true
 		}
+		f.Progress.Message = s.Name + "  •  No new work available."
 	case "sigil":
 		if f.Marks[key] == 0 {
 			f.questItem("bells", 1)

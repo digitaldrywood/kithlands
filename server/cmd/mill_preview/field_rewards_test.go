@@ -203,7 +203,9 @@ func TestVeteranCannotUpscaleValeGear(t *testing.T) {
 		t.Fatal("starter loot changed with company level", original, got)
 	}
 	f.questItem("done:letter", 1)
-	f.questItem("kill:bat", 2)
+	f.questItem("accepted:watch", 1)
+	f.questKill(bat)
+	f.questKill(f.foe("stalker"))
 	f.warp(f.place("warden").point)
 	if !f.questAction("quest:watch") {
 		t.Fatal("quest turn-in")

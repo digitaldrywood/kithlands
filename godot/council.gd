@@ -90,6 +90,7 @@ func _ready() -> void:
 	shade.add_child(sheet)
 	sheet.dismissed.connect(handle_escape)
 	sheet.submitted.connect(_choose.bind(0))
+	sheet.topic_selected.connect(_select_topic)
 	panel.oversampling_with_scale = Control.OVERSAMPLING_WITH_SCALE_ENABLED
 	var frame := _style(INK, BRASS)
 	frame.shadow_color = Color("040609a8")
@@ -344,9 +345,18 @@ func _choose(i: int) -> void:
 	_submit(id)
 
 
+func _select_topic(id: String) -> void:
+	if not visible or not sheet.visible or pending > 0 or id == card.get("selected", ""):
+		return
+	for topic in card.get("topics", []):
+		if topic.id == id and topic.status != "done":
+			_submit("topic:" + id)
+			return
+
+
 func _submit(id: String) -> void:
 	pending = 0.48
-	sheet.accept.disabled = true
+	sheet.set_pending(true)
 	confirm.disabled = true
 	set_process(true)
 	for button in replies:
@@ -359,7 +369,7 @@ func _process(delta: float) -> void:
 	if pending <= 0:
 		set_process(false)
 		if sheet.visible:
-			sheet.accept.disabled = false
+			sheet.set_pending(false)
 			return
 		for b in replies:
 			b.disabled = false
@@ -378,7 +388,9 @@ func _input(event: InputEvent) -> void:
 	if pending > 0:
 		return
 	if sheet.visible:
-		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_1]:
+		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+			sheet._turn(-1 if event.keycode == KEY_PAGEUP else 1)
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_1]:
 			if sheet.accept.visible:
 				_choose(0)
 			elif event.keycode != KEY_1:

@@ -1,0 +1,207 @@
+package main
+
+import (
+	"slices"
+	"strings"
+)
+
+type questTopic struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Level  int    `json:"level"`
+	Status string `json:"status"`
+}
+
+type questMeeting struct {
+	host, selected string
+	paid           *councilCard
+}
+
+func (f *fieldSession) hostStatus(q questDef) string {
+	switch {
+	case f.done(q.ID):
+		return "done"
+	case f.progress(q) >= q.Goal:
+		return "ready"
+	case f.Marks["accepted:"+q.ID] > 0:
+		return "active"
+	default:
+		return "offer"
+	}
+}
+
+func (f *fieldSession) huntStatus(h wildHunt) string {
+	switch {
+	case f.done(h.Host):
+		return "done"
+	case f.Marks[h.Host] == 0:
+		return "offer"
+	case f.Marks["hunt:"+h.Host] >= h.Goal:
+		return "ready"
+	default:
+		return "active"
+	}
+}
+
+func (f *fieldSession) questHosts() map[string]string {
+	hosts := make(map[string]string)
+	for _, q := range f.openBook() {
+		if !f.done(q.After) || f.done(q.ID) {
+			continue
+		}
+		status := f.hostStatus(q)
+		old := hosts[q.NPC]
+		if old == "" || old == "active" || status == "ready" {
+			hosts[q.NPC] = status
+		}
+	}
+	for _, r := range f.wild.Regions {
+		if !f.done(r.Hunt.Host) {
+			hosts[r.Hunt.Host] = f.huntStatus(r.Hunt)
+		}
+	}
+	return hosts
+}
+
+func (f *fieldSession) openQuestHost(id string) bool {
+	if f.inBattle() || !f.near(f.place(id)) {
+		return false
+	}
+	f.meeting = questMeeting{host: id}
+	card := f.hostCard()
+	if card == nil {
+		f.meeting = questMeeting{}
+		return false
+	}
+	f.meeting.selected = card.Selected
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+	return true
+}
+
+func (f *fieldSession) hostCard() *councilCard {
+	m := f.meeting
+	site := f.place(m.host)
+	if site.ID == "" || !f.near(site) || f.inBattle() {
+		return nil
+	}
+	var topics []questTopic
+	var selected questDef
+	var count int
+	var status string
+	best := -1
+	consider := func(q questDef, s string, n int) {
+		topics = append(topics, questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: s})
+		rank := 0
+		switch {
+		case q.ID == m.selected:
+			rank = 4
+		case s == "ready":
+			rank = 3
+		case q.ID == f.Pinned:
+			rank = 2
+		case s == "active":
+			rank = 1
+		}
+		if rank > best {
+			selected, status, count, best = q, s, n, rank
+		}
+	}
+	for _, q := range f.openBook() {
+		if q.NPC == m.host && f.done(q.After) && !f.done(q.ID) {
+			consider(q, f.hostStatus(q), f.progress(q))
+		}
+	}
+	if r, ok := f.nearbyHunt(m.host); ok && !f.done(m.host) {
+		h := r.Hunt
+		consider(questDef{ID: h.Host, Name: h.Title, Level: r.Level, Description: h.Story, Objective: h.Objective, Goal: h.Goal, XP: h.XP, Gold: h.Gold, Quality: h.Quality}, f.huntStatus(h), f.Marks["hunt:"+m.host])
+	}
+	if m.paid != nil {
+		receipt := *m.paid
+		receipt.Topics = append([]questTopic{{ID: receipt.Selected, Name: receipt.Quest, Level: receipt.Errand.Level, Status: "done"}}, topics...)
+		return &receipt
+	}
+	if len(topics) == 0 {
+		return nil
+	}
+	q := selected
+	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	var loot []string
+	if q.Quality > 0 {
+		loot = append(loot, f.economy.Rarities[q.Quality]+" equipment")
+		details.Icon = "coffer"
+	}
+	if q.Companion != "" {
+		gift := f.material(f.memoryGift(q.Companion))
+		loot = append(loot, gift.Name)
+		details.Icon = gift.Icon
+	}
+	if len(loot) > 0 {
+		details.Item = strings.Join(loot, " • ")
+		details.Quantity = 1
+		details.Description = details.Item
+	}
+	clue := q.Description
+	if speaker, line, ok := strings.Cut(clue, " • "); ok && strings.Contains(site.Name, speaker) {
+		clue = line
+	}
+	c := &councilCard{Topics: topics, Selected: q.ID, Name: site.Name, Quest: q.Name, Question: q.Objective, Clue: clue, Errand: details, Replies: []answer{}}
+	switch status {
+	case "offer":
+		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
+	case "ready":
+		c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
+	case "active":
+		if f.Pinned != q.ID {
+			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
+		}
+	}
+	return c
+}
+
+func (f *fieldSession) hostReply(c *councilCard, action string) {
+	m := &f.meeting
+	if id, ok := strings.CutPrefix(action, "reply:topic:"); ok {
+		if slices.ContainsFunc(c.Topics, func(t questTopic) bool { return t.ID == id && t.Status != "done" }) {
+			m.selected = id
+			m.paid = nil
+		}
+		return
+	}
+	if len(c.Replies) != 1 || action != "reply:"+c.Replies[0].ID {
+		return
+	}
+	verb, id, _ := strings.Cut(c.Replies[0].ID, ":")
+	if verb == "track" {
+		f.journalAction("pin:" + id)
+		return
+	}
+	if _, wild := f.nearbyHunt(m.host); wild {
+		if !f.wildHostReply(m.host, verb) {
+			return
+		}
+	} else {
+		cmd := "quest:" + id
+		if verb == "accept" {
+			cmd = "quest:accept:" + id
+		}
+		if !f.questAction(cmd) {
+			return
+		}
+	}
+	if verb == "accept" {
+		f.journalAction("pin:" + id)
+		return
+	}
+	paid := f.Recent[0]
+	details := *c.Errand
+	details.Status = "done"
+	details.Count = details.Goal
+	details.XP, details.Gold = paid.XP, paid.Gold
+	details.Item, details.Description = paid.Loot, paid.Loot
+	c.Errand = &details
+	c.Replies = []answer{}
+	c.Solved = true
+	c.Topics = nil
+	m.paid = c
+	f.events = append(f.events, fieldEvent{Kind: "chime", Target: m.host})
+}

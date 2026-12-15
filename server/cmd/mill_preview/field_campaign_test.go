@@ -308,6 +308,18 @@ func (c *campaign) claim(id string) {
 		c.fail("unclaimed " + id)
 	}
 }
+func (c *campaign) patrolQuests(only string) {
+	c.t.Helper()
+	for _, q := range c.f.questBook {
+		if len(q.Patrols) > 0 && !c.f.done(q.ID) && (only == "" || q.ID == only) {
+			c.patrolQuest(q)
+		}
+	}
+	if only != "" && !c.f.done(only) {
+		c.fail("missing patrol " + only)
+	}
+}
+
 func (c *campaign) patrolQuest(q questDef) {
 	c.t.Helper()
 	c.visit(q.NPC)
@@ -387,7 +399,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("millrace")
 	c.visit("warden")
 	c.claim("letter")
-	c.claim("watch")
+	c.patrolQuests("watch")
 	c.visit("hearth")
 	c.turn("make:broth")
 	c.visit("warden")
@@ -488,11 +500,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.turn("buy:flax")
 	c.visit("farmer")
 	c.claim("cloth")
-	for _, q := range f.questBook {
-		if len(q.Patrols) > 0 {
-			c.patrolQuest(q)
-		}
-	}
+	c.patrolQuests("")
 	c.report("Valley patrols")
 	c.visit("camp")
 	for _, h := range f.heroes[3:] {

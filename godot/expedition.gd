@@ -1,6 +1,7 @@
 extends Node3D
 
 const Pick = preload("res://field_pick.gd")
+const QuestHosts := preload("res://quest_hosts.gd")
 const Sign = preload("res://field_sign.gd")
 const Actor = preload("res://field_actor.gd")
 const Lens = preload("res://atlas.gd")
@@ -595,6 +596,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 		return
 	if not state.combat:
 		var host := Pick.host(camera, region.residents.locals, mouse, hud.touch)
+		if not host and wilderness.visible:
+			host = Pick.host(camera, wilderness.residents.locals, mouse, hud.touch)
 		if host:
 			order("use:" + host)
 			return
@@ -947,8 +950,8 @@ func receive(data: Dictionary) -> void:
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]
-		var host: bool = id == errand.get("host")
-		marker.visible = not data.combat and marker.position.distance_to(hero) < (16. if host else 7.4)
+		var cue := errand if id == errand.get("host") else QuestHosts.cue(site, data.get("quest_hosts"))
+		marker.visible = not data.combat and marker.position.distance_to(hero) < (16. if cue else 7.4)
 		if not marker.visible:
 			continue
 		var objective: String = ""
@@ -975,6 +978,8 @@ func receive(data: Dictionary) -> void:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
+			if site.kind in ["npc", "wild"]:
+				QuestHosts.align(marker, id, wilderness.residents.locals if site.get("wild") else region.residents.locals, camera)
 		if marker.visible:
 			# Only a visible, tracked story prop can invite an approach.
 			# Hidden gathering nodes never steer the camera.
@@ -983,7 +988,7 @@ func receive(data: Dictionary) -> void:
 				and site.prop in ["flower", "ore", "altar", "treasure"]
 			):
 				study_site = site
-			marker.present(camera, site, objective, hud.touch, areas, head, errand if host else {})
+			marker.present(camera, site, objective, hud.touch, areas, head, cue)
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data)
@@ -1104,7 +1109,11 @@ func play_event(hit: Dictionary) -> void:
 		feedback.play_effect("notice")
 		return
 	if hit.kind == "council":
-		council.show_dialogue(hit.get("target", ""), region.residents.locals, shelf.settings.values.motion > 0)
+		if bag.visible:
+			bag.handle_escape()
+		var target: String = hit.get("target", "")
+		var locals: Array = wilderness.residents.locals if sites.get(target, {}).get("wild", false) else region.residents.locals
+		council.show_dialogue(target, locals, shelf.settings.values.motion > 0)
 		return
 	if hit.kind == "open":
 		for site in world.sites:

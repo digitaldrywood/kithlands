@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Choosing work in person
+
+[Elin’s quest list and follow-up](proofs/expedition-vale-HTu3cQ72/hosts.webp) show native Mac and Chrome at 1087 × 843. Right-click Elin or press F nearby. Selecting a title previews it. Complete the letter and select The night watch on the receipt, then accept it before clearing the bridge and east cut. Return to Elin for payment. Prepared goods and completed deeds can still be handed in directly. Existing patrol credit migrates once.
+
+All seven Go test groups passed with 537 passes and 20 skips. The separate seed 2048 pilgrimage cleared the third contracts across 348 encounters and 20 reloads. Seven Godot suites covered the hosts, quest sheet, dialogue, atlas, journal, picking and signs. Native Mac checks covered Elin, Tess and Tavi. Chrome also showed Tavi’s offer and accepted hunt in a 720 × 1280 touch viewport.
+
 ## December 15 · Fixed levels and manual quest travel
 
 [Kit’s offer, tracker, saved basket and map](proofs/expedition-questbook-TgPkSlOB/questbook.webp) show the Chrome build at 1087 × 843. Stand near Kit, click him or press F, then accept. Cut three sheaves at either patch, mill them, bake a basket and deliver it to one household. A basket carried in an earlier save still counts. Selecting the tracked destination opens the map. Open ground still supports deliberate click-to-move.

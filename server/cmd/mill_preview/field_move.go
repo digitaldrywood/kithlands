@@ -170,7 +170,10 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "dial" {
 		return option{ID: site.ID, Label: "Turn " + site.Name}, f.lights() != 7
 	}
-	if site.Kind == "recruit" || site.Kind == "npc" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
+	if site.Kind == "npc" {
+		return option{ID: site.ID, Label: "Talk to " + site.Name}, true
+	}
+	if site.Kind == "recruit" || site.Kind == "dungeon" || site.Kind == "sigil" || site.Kind == "merchant" || f.economy.Stations[site.Kind] != "" {
 		return option{ID: site.ID, Label: site.Name}, true
 	}
 	action := site.Kind
@@ -287,7 +290,7 @@ func (f *fieldSession) interact() {
 			return
 		}
 		switch site.Kind {
-		case "recruit", "merchant", "npc", "forge", "alchemy", "cook", "craft":
+		case "recruit", "merchant", "forge", "alchemy", "cook", "craft":
 			f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(f.Leader), Target: site.ID, Kind: "open"})
 		}
 		if site.Kind == "recruit" {

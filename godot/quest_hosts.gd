@@ -1,0 +1,41 @@
+extends Label3D
+
+
+func _ready() -> void:
+	layers = get_parent().layers
+	billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	font_size = 54
+	outline_size = 12
+	outline_modulate = Color("201516")
+	no_depth_test = true
+
+
+func stamp(status: String, px: float, touch: bool) -> void:
+	text = "!" if status == "offer" else "?"
+	modulate = Color("c1d0df" if status == "active" else "ffdb55")
+	pixel_size = px * (48. if touch else 42.) / font_size
+	show()
+
+
+static func cue(site: Dictionary, hosts: Variant) -> Dictionary:
+	if not hosts or not hosts.has(site.id):
+		return {}
+	var status: String = hosts[site.id]
+	if status not in ["offer", "ready", "active"]:
+		return {}
+	return {"status": status, "speaker": site.name, "local": true}
+
+
+static func align(marker: Label3D, id: String, residents: Array, camera: Camera3D) -> void:
+	for person in residents:
+		if person.get("talk_site") != id:
+			continue
+		var rig: Node3D = person.rig
+		var eyes: MeshInstance3D = person.eyes
+		if not rig.is_visible_in_tree() or not (eyes.layers & camera.cull_mask):
+			marker.hide()
+			return
+		var head := eyes.to_global(eyes.get_aabb().get_center())
+		marker.global_position = rig.global_position
+		marker.global_position.y = maxf(head.y + .52, rig.global_position.y + 2.25)
+		return

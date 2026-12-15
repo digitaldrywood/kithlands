@@ -40,7 +40,7 @@ func present(resident: Dictionary, still: bool) -> void:
 	elapsed = 0.
 	next_frame = 0.
 	_pose()
-	var kind: String = "hero" if resident.origin == "alden" else resident.origin
+	var kind: String = "hero" if resident.origin in ["", "alden"] else resident.origin
 	camera.size = Studio.portrait_span(kind) * .91
 	camera.position = Studio.inspection_center(head, kind) + Vector3(0., -.065, 3.)
 	texture = stage.get_texture()

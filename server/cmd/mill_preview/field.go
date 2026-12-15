@@ -163,6 +163,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	}
 	f.indexServices()
 	if b == nil {
+		f.LocalPatrols = true
 		return f.startField()
 	}
 	saved := expedition{fieldBank: f.fieldBank, fieldQuests: f.fieldQuests}
@@ -258,6 +259,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}
+	f.migratePatrols()
 	f.migrateMastery()
 	if f.Studies == nil && (f.chooseFounder || f.Founder != "") {
 		f.openSchool()
@@ -511,6 +513,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if f.direction != (point{}) || c.Go || strings.HasPrefix(c.Action, "use:") {
 		f.interrupted = ""
 		f.detourHost = ""
+		f.meeting = questMeeting{}
 	}
 	if f.direction != (point{}) {
 		f.path = nil

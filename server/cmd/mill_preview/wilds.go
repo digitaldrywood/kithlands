@@ -140,15 +140,7 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 	}
 	for _, r := range f.wild.Regions {
 		if s.ID == r.Hunt.Host {
-			h := r.Hunt
-			switch {
-			case f.Marks[s.ID] == 0:
-				o.Label = "Accept " + h.Title
-			case f.Marks["hunt:"+s.ID] >= h.Goal:
-				o.Label = "Claim " + h.Title
-			default:
-				o.Label = "Check " + h.Title
-			}
+			o.Label = "Talk to " + s.Name
 			return o, !f.done(s.ID)
 		}
 		i := f.wildStep(r)
@@ -211,9 +203,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 	}
 	for _, r := range f.wild.Regions {
 		if s.ID == r.Hunt.Host {
-			if f.near(s) && !f.inBattle() {
-				f.visitHunt(r)
-			}
+			f.openQuestHost(r.Hunt.Host)
 			return true
 		}
 		i := f.wildStep(r)
@@ -370,7 +360,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 		row.Progress = "Complete"
 		row.Action = ""
 	case f.Marks[h.Host] == 0:
-		row.Label = "Accept " + h.Title
+		row.Label = "Talk to " + host.Name
 		row.Objective = "Meet " + host.Name
 		row.Description += " • " + h.Objective
 	case n >= h.Goal:
@@ -390,13 +380,26 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	return row
 }
 
-func (f *fieldSession) visitHunt(r wildRegion) {
+func (f *fieldSession) nearbyHunt(id string) (wildRegion, bool) {
+	for _, r := range f.wild.Regions {
+		if r.Hunt.Host == id && f.near(f.place(id)) && !f.inBattle() {
+			return r, true
+		}
+	}
+	return wildRegion{}, false
+}
+
+func (f *fieldSession) wildHostReply(host, action string) bool {
+	r, ok := f.nearbyHunt(host)
+	if !ok {
+		return false
+	}
 	h := r.Hunt
-	row := f.huntNotice(r)
 	switch {
-	case row.Done:
-		return
-	case row.Ready:
+	case action == "accept" && f.huntStatus(h) == "offer":
+		f.questItem(host, 1)
+		f.Progress.Message = fmt.Sprintf("%s • %s 0/%d", h.Title, h.Objective, h.Goal)
+	case action == "complete" && f.huntStatus(h) == "ready":
 		xp := f.questXP(r.Level, h.XP)
 		f.questItem("done:"+h.Host, 1)
 		f.Gold += h.Gold
@@ -407,10 +410,8 @@ func (f *fieldSession) visitHunt(r wildRegion) {
 		if f.Pinned == h.Host {
 			f.Pinned = ""
 		}
-	case f.Marks[h.Host] == 0:
-		f.questItem(h.Host, 1)
-		f.Progress.Message = fmt.Sprintf("%s • %s 0/%d", h.Title, h.Objective, h.Goal)
 	default:
-		f.Progress.Message = h.Objective + " • " + row.Progress
+		return false
 	}
+	return true
 }
