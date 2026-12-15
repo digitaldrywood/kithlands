@@ -1,6 +1,8 @@
 extends "res://satchel_theme.gd"
 
 signal ordered(action: String)
+const Cairn := preload("res://return_cairn.gd")
+var cairn: Cairn
 var shade := ColorRect.new()
 var panel := Panel.new()
 var title := Label.new()
@@ -74,6 +76,9 @@ func refresh(data: Dictionary) -> void:
 	stage = info.get("stage", "")
 	if data.get("returning_grace", 0.) > 0.:
 		stage = "protected"
+	if stage != "spirit" and cairn:
+		cairn.queue_free()
+		cairn = null
 	if prior != departed():
 		if departed():
 			previous_hud = game.hud.visible
@@ -109,12 +114,18 @@ func refresh(data: Dictionary) -> void:
 		shade.color = Color("427e9c42")
 		var hero: Dictionary = data.party[int(data.leader)]
 		destination = Vector2(info.x - hero.x, info.z - hero.z)
+		if not cairn:
+			cairn = Cairn.new()
+			game.add_child(cairn)
+			cairn.mark(info, game.region)
+		cairn.follow(hero, game.actors[hero.id], info, game.region.footing, destination.length())
 		title.text = "Spirit walk   ·   %d m to your body" % ceili(destination.length())
 		if info.can_reclaim:
 			detail.text = "Your company can rise here without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
+		else:
+			detail.text = "Follow the arrow or choose Walk to body.\nGraveyard revival costs 20% damage for 60 seconds."
 		action = "reclaim" if info.can_reclaim else "walk"
 		primary.text = "Reclaim body" if info.can_reclaim else "Walk to body"
-		detail.text = "Follow the arrow or choose Walk to body.\nGraveyard revival costs 20% damage for 60 seconds."
 		shade.queue_redraw()
 
 

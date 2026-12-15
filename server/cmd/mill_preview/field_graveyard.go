@@ -18,14 +18,34 @@ func (f *fieldSession) departed() bool {
 	return f.Afterlife != nil && f.Afterlife.Stage != "weak"
 }
 
-func (f *fieldSession) graveyard() point {
+func (f *fieldSession) graveyard(body point) (point, bool) {
 	grave := f.rules.Spawn
 	if id := f.soloID(); id != "" {
 		grave = f.story(id).Start
 	} else if f.Visiting != "" {
 		grave = f.story(f.Visiting).Start
 	}
-	return grave
+	if len(f.mesh.route(grave, body)) > 0 {
+		return grave, true
+	}
+	if f.Home != nil || f.Visiting != "" || f.inLock() {
+		return grave, false
+	}
+	for _, id := range []string{"vault_exit", "vault_return", f.court.Entry.Site.ID, f.court.Throne.Site.ID} {
+		site := f.place(id)
+		if site.ID == "" {
+			continue
+		}
+		at := site.point
+		if id == f.court.Throne.Site.ID {
+			outward := point{}.toward(f.court.Throne.Site.point, 1)
+			at, _ = f.mesh.project(at.add(outward))
+		}
+		if len(f.mesh.route(at, body)) > 0 {
+			return at, true
+		}
+	}
+	return grave, false
 }
 
 func (f *fieldSession) restoreGraveyard() bool {
@@ -43,10 +63,10 @@ func (f *fieldSession) restoreGraveyard() bool {
 		if f.Contract != nil || f.Rescue.Active {
 			return false
 		}
-		grave := f.graveyard()
-		r.GraveX, r.GraveZ = grave.X, grave.Z
 		r.point, _ = f.mesh.project(r.point)
-		if len(f.mesh.route(grave, r.point)) == 0 {
+		grave, ok := f.graveyard(r.point)
+		r.GraveX, r.GraveZ = grave.X, grave.Z
+		if !ok {
 			f.recoverStep(fieldCommand{Action: "recovery:revive"}, 0)
 		}
 		return true
@@ -58,9 +78,9 @@ func (f *fieldSession) fall() bool {
 	if !f.graveyards || f.Contract != nil || f.Rescue.Active {
 		return false
 	}
-	grave := f.graveyard()
 	body := f.anchor()
-	if len(f.mesh.route(grave, body)) == 0 {
+	grave, ok := f.graveyard(body)
+	if !ok {
 		return false
 	}
 	f.Afterlife = &fieldRecovery{Stage: "fallen", point: body, GraveX: grave.X, GraveZ: grave.Z}

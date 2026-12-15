@@ -1,8 +1,10 @@
 package main
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -156,14 +158,117 @@ func TestGraveyardParty(t *testing.T) {
 	}
 }
 
-func TestGraveyardDisconnected(t *testing.T) {
-	f, e := belfryTrial(t, 6)
+func TestGraveyardLockCheckpoint(t *testing.T) {
+	f := lockCampaign(t).f
+	f.graveyards = true
+	enemy := &f.Foes[0]
+	for range 3 {
+		f.hurt(enemy, f.Leader, 5000, true)
+	}
+	if f.departed() || f.anchor() != f.rules.Spawn || f.Progress.HP[f.Leader] == 0 || f.Lock == nil {
+		t.Fatal("lost the lock checkpoint")
+	}
+}
+
+func TestGraveyardContractDefeat(t *testing.T) {
+	f, i := veteranGuardian(t)
 	f.graveyards = true
 	for range 3 {
-		f.hurt(e, f.Leader, 5000, true)
+		f.hurt(&f.Foes[i], f.Leader, 5000, true)
 	}
-	if f.departed() || f.anchor() != f.rules.Spawn || f.Progress.HP[f.Leader] == 0 {
-		t.Fatal("stranded after an instance wipe")
+	if f.departed() || f.Contract != nil || f.anchor() != f.rules.Spawn || f.Marks["contract:alden"] != 2 {
+		t.Fatal("failed contract did not end at camp")
+	}
+}
+
+func TestGraveyardRescueDefeat(t *testing.T) {
+	f := fresh(t)
+	f.graveyards = true
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Progress.Battles = 2
+	f.Progress.Wins = 2
+	f.Progress.BossWins = 1
+	f.awardXP(1100)
+	f.Rescue = rescueState{Index: 5, Secured: map[string]bool{"cf_pat03": true}}
+	f.frontierAction("frontier:go")
+	if !f.Rescue.Active {
+		t.Fatal("rescue did not start")
+	}
+	for range 3 {
+		f.hurt(&f.Foes[0], f.Leader, 5000, true)
+	}
+	if f.departed() || f.Rescue.Active || f.anchor() != f.rules.Spawn || f.Rescue.Index != 5 || !f.Rescue.Secured["cf_pat03"] {
+		t.Fatal("rescue progress lost")
+	}
+}
+
+func TestGraveyardDungeon(t *testing.T) {
+	for _, tc := range []struct{ enemy, exit string }{
+		{"vault_dawn", "vault_exit"},
+		{"vault_belfry", "vault_return"},
+		{"vault_ash", "amber_exit"},
+		{"vault_hound", "amber_return"},
+	} {
+		t.Run(tc.enemy, func(t *testing.T) {
+			f := fresh(t)
+			f.graveyards = true
+			f.unlock("rook")
+			f.unlock("mira")
+			f.awardXP(f.rules.Levels[6])
+			f.rest(&f.Progress)
+			enemy := f.foe(tc.enemy)
+			body := enemy.point
+			f.warp(body)
+			enemy.Chasing = true
+			for range 3 {
+				f.hurt(enemy, f.Leader, 5000, true)
+			}
+			v := f.frame(false)
+			if v.Afterlife == nil || v.Afterlife.Stage != "fallen" || v.Afterlife.point != body {
+				t.Fatal("no local release", v.Message)
+			}
+			grave := point{v.Afterlife.GraveX, v.Afterlife.GraveZ}
+			if grave.dist(f.place(tc.exit).point) > 1.1 {
+				t.Fatal("wrong grave", grave)
+			}
+			reload := func() *fieldSession {
+				t.Helper()
+				path := filepath.Join(t.TempDir(), "party.json")
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				loaded, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				loaded.graveyards = true
+				return loaded
+			}
+			f = reload()
+			spirit := pulse(f, fieldCommand{Action: "recovery:release"})
+			if spirit.Afterlife == nil || spirit.Afterlife.Stage != "spirit" || f.anchor() != grave || spirit.Afterlife.GraveX != grave.X || spirit.Afterlife.GraveZ != grave.Z {
+				t.Fatal("wrong spirit location", f.anchor())
+			}
+			revived := reload()
+			pulse(revived, fieldCommand{Action: "recovery:revive"})
+			if revived.anchor() != grave || !revived.near(revived.place(tc.exit)) {
+				t.Fatal("revival out of reach", revived.anchor())
+			}
+			for range 320 {
+				revived.fight(combatStep)
+				if revived.inBattle() || revived.departed() {
+					t.Fatal("graveyard in patrol range", grave)
+				}
+			}
+			f = reload()
+			pulse(f, fieldCommand{Action: "recovery:walk"})
+			waitFor(t, f, f.canReclaim)
+			v = pulse(f, fieldCommand{Action: "recovery:reclaim"})
+			if v.ReturningGrace != 5 || v.Afterlife != nil || f.anchor().dist(body) > 3 {
+				t.Fatal("failed to reclaim", v.Message)
+			}
+		})
 	}
 }
 
@@ -225,5 +330,40 @@ func TestGraveyardGrace(t *testing.T) {
 	}
 	if _, err = f.game.newField(fieldShared, path); err == nil {
 		t.Fatal("invalid timer accepted")
+	}
+}
+
+func TestGraveyardPossessions(t *testing.T) {
+	for _, choice := range []string{"reclaim", "revive"} {
+		t.Run(choice, func(t *testing.T) {
+			f := fallenCompany(t)
+			f.Gold = 43
+			f.Goods["mint"] = 9
+			f.rollGear("weirguard_head", 1)
+			gear, goods := slices.Clone(f.Equipment), maps.Clone(f.Goods)
+			path := filepath.Join(t.TempDir(), "fallen.json")
+			for _, action := range []string{"release", choice, choice} {
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				next, err := f.game.newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = next
+				f.graveyards = true
+				if action == "reclaim" && f.departed() {
+					pulse(f, fieldCommand{Action: "recovery:walk"})
+					waitFor(t, f, f.canReclaim)
+				}
+				pulse(f, fieldCommand{Action: "recovery:" + action})
+				if f.Gold != 43 || !maps.Equal(goods, f.Goods) || !slices.Equal(gear, f.Equipment) {
+					t.Fatalf("possessions changed on %s: %d %v %v", action, f.Gold, f.Goods, f.Equipment)
+				}
+			}
+			if f.departed() {
+				t.Fatal("failed to recover")
+			}
+		})
 	}
 }
