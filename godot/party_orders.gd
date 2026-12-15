@@ -53,7 +53,7 @@ func layout() -> void:
 
 
 func _process(delta: float) -> void:
-	var allowed: bool = game.booted and not game.founding and game.shelf.trigger.visible
+	var allowed: bool = game.booted and not game.founding and not game.spirits.departed() and game.shelf.trigger.visible
 	if not allowed:
 		cancel()
 		curtain.hide()

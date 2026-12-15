@@ -213,7 +213,7 @@ func _process(_dt: float) -> void:
 			game.founding != null
 			or (
 				game.booted
-				and game.hud.visible
+				and (game.hud.visible or game.spirits.departed())
 				and not game.bag.visible
 				and not game.curtain.visible
 				and not game.atlas.expanded
@@ -464,6 +464,8 @@ func _draw_cards() -> void:
 
 
 func _rest_note() -> String:
+	if game.spirits.departed():
+		return "Your recovery is saved. Resume here to return to your body or revive at the graveyard."
 	var state: Dictionary = game.state
 	if not state.get("party"):
 		return "Each adventure has its own party, quests and inventory."

@@ -100,6 +100,14 @@ try {
     await page.mouse.click(516, 401);
     await frame((f) => f.recovery?.stage === "spirit");
     await shot("spirit");
+    const saves = page.waitForResponse(
+      (r) => r.ok() && r.url().includes("list=1"),
+    );
+    await page.keyboard.press("F8");
+    await saves;
+    await shot("spirit-saves");
+    await page.keyboard.press("Escape");
+    await frame((f) => f.recovery?.stage === "spirit");
     await page.mouse.click(516, 133);
     await frame((f) => f.recovery?.can_reclaim, 30000);
     await shot("reclaim");

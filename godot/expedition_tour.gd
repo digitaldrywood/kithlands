@@ -291,6 +291,12 @@ func _tour() -> void:
 		if not await _await_snapshot(func(): return game.spirits.stage == "fallen", "fall"):
 			return
 		await shot("fallen")
+		await key(KEY_ESCAPE)
+		if not await _await_snapshot(func(): return not game.shelf.cards.is_empty(), "fallen saves"):
+			return
+		await shot("fallen-saves")
+		await key(KEY_ESCAPE)
+		await pause(.3)
 		if OS.get_environment("FIELD_GRAVEYARD") == "revive":
 			game.spirits.revive.pressed.emit()
 			if not await _await_snapshot(func(): return game.spirits.stage == "weak", "weak"):

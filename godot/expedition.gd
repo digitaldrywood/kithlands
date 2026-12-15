@@ -397,6 +397,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spirits.departed():
 			if event.keycode == KEY_F:
 				spirits.advance()
+			elif event.keycode == KEY_ESCAPE and shelf.trigger.visible:
+				shelf.trigger.pressed.emit()
 			return
 		if event.keycode == KEY_ESCAPE and auto_run:
 			auto_run = false
