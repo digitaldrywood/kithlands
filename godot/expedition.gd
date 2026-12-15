@@ -1240,6 +1240,39 @@ func _clearance(at: Vector3, toward_eye: Vector3, skip: Node3D = null) -> float:
 	return elevation
 
 
+static func _blocks_view(eye: Vector3, anchor: Vector3, feet: Vector3, size: Vector3, hidden: bool) -> bool:
+	var line := Vector2(eye.x - anchor.x, eye.z - anchor.z)
+	var length := line.length()
+	if length < .01:
+		return false
+	var offset := Vector2(feet.x - anchor.x, feet.z - anchor.z)
+	var along := offset.dot(line) / length
+	var margin := .16 if hidden else 0.
+	if along < .4 - margin or along > length + .28 + margin:
+		return false
+	if absf(offset.cross(line)) / length > .48 * size.x + margin:
+		return false
+	var height := lerpf(anchor.y, eye.y, minf(along / length, 1.)) - feet.y
+	return height > -.15 - margin and height < 1.98 * size.y + margin
+
+
+func _clear_travel_view() -> void:
+	var leader = actors[state.party[int(state.leader)].id]
+	var anchor: Vector3 = leader.position + Vector3.UP * (.84 * leader.rig.scale.y + .24 * riding_pull)
+	var traveling: bool = not state.get("combat", false) and not leader.down
+	for member in state.party:
+		var ally = actors.get(member.id)
+		if not ally:
+			continue
+		var covered: bool = traveling and ally != leader and not ally.down and not ally.mount and _blocks_view(
+			camera.position, anchor, ally.position + Vector3.UP * ally.rig.position.y,
+			ally.rig.scale, not ally.rig.visible
+		)
+		if ally.rig.visible == covered:
+			ally.rig.visible = not covered
+			ally.shadow.visible = not covered and not ally.mount
+
+
 func _follow_party(dt: float) -> void:
 	var reduced: bool = shelf.settings.values.motion > 0
 	var working := 0.
@@ -1429,6 +1462,8 @@ func _follow_party(dt: float) -> void:
 			if lift > 0.:
 				camera.position.y += lift / step
 	camera.look_at(focus)
+	if booted:
+		_clear_travel_view()
 	if booted and hud.visible and not region.residents.captions.is_empty():
 		var leader: Node3D = actors[state.party[int(state.leader)].id]
 		Sign.arrange_captions(camera, region.residents.captions, leader)

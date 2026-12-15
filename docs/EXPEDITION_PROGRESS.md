@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Keeping the rider in view
+
+[Mounted approach to Sunwash](proofs/expedition-sight-IOoO2WL9/travel.webp). The first pair shows the same Mac camera before and after clearing the two companions from the line of sight. Chrome shows the close view and a side view with the companions back in frame. The last pair isolates the gateway cutoff on Metal at lens 0.625. The earlier comparison used different zoom levels. The pillars were being culled by distance before the fog hid them.
+
+Run `scripts/field_travel_camera_test.gd` with Godot on the imported native stage and FIELD_PORT pointing at a disposable three-member party with an owned mount. At the meltwater road, the test checked orbit, dismount, shadow restoration and leader handoff. Companions switch visibility immediately with a small margin to avoid flicker. They retain their positions and remain visible in combat. The separate `scripts/field_ranged_camera.gd` drill on Metal kept the healer and target in frame at all four angles on an 840 × 1020 viewport.
+
 ## December 15 · Return trips and the Sunwash gateway
 
 [The meltwater road at Z 426](proofs/expedition-gates-FQDRG888/entry.webp) shows the first view on Mac before and after loading the Sunwash pillars with their approach tile. The lower pair shows Chrome with the HUD on and off. At this distance the browser fog still obscures most of the pillars. A clean Chrome profile fetched the frontier pack followed by Sunwash once each. The rider mounted, jumped and dismounted.
