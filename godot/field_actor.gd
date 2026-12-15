@@ -378,6 +378,8 @@ func jump(profile: Dictionary, reduced: bool) -> bool:
 	if not profile.get("style") or profile.get("height", 0.) <= 0. or profile.get("duration", 0.) <= 0.:
 		return false
 	bones.leap = preload("res://field_jump.gd").new(profile, reduced)
+	if mount:
+		bones.leap.saddle()
 	return true
 
 
@@ -452,6 +454,9 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 func set_mount(model: String) -> void:
 	if model == _mount_model:
 		return
+	if jumping:
+		bones.leap = null
+		rig.position.y = 0.
 	if mount:
 		mount.hide()
 		mount.queue_free()
@@ -591,7 +596,7 @@ func _process(dt: float) -> void:
 		mount.position.y = deck - PATCH_HEIGHT
 		var up := shadow.basis.z.cross(shadow.basis.x).normalized()
 		mount.basis = Basis(Quaternion(Vector3.UP, up))
-		mount.advance(dt, basis.inverse() * travel, bones.leap.lift if jumping else 0.)
+		mount.advance(dt, basis.inverse() * travel, bones.leap)
 		var seat_height: float = .115 - bones._hip * _rest_scale.y
 		rig.transform = mount.transform * mount.seat * Transform3D(Basis.from_scale(_rest_scale), Vector3.UP * seat_height)
 	elif jumping:

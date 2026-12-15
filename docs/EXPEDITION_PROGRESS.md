@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Mounted jumps
+
+[Watch the old jump on the left and the revised jump on the right](proofs/expedition-first-Xlwdq7iT/landing.mp4). Both are in-engine side views of Alden’s horse at the same playback rate. The earlier 0.77 m arc took 0.496 seconds of flight, equivalent to 25 m/s². The new arc starts and ends 0.09 m above the resting saddle, reaches the same peak and uses 9.81 m/s² in flight. Reduced motion scales the height and acceleration together to preserve timing.
+
+The mount gathers its legs, pushes off, reaches forward after the apex and lands on the front feet first. The rider folds forward and the mount bends under the landing load. The phase sequence follows the [rider and horse biomechanics review](https://pmc.ncbi.nlm.nih.gov/articles/PMC13663439/) and [animation principles for anticipation and follow-through](https://learn.microsoft.com/en-us/windows/win32/lwef/animation-principles). The poses and timing are artistic choices. The test in scripts/field_jump_test.gd recorded 83–100 ms from front contact to rear contact across the first four mounts at 30, 60 and 120 Hz. Collision and ground movement remain authoritative in Go.
+
 ## December 15 · First stable
 
 [Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. [Brin’s Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) has higher stirrups, a wider saddle and a shorter stride. Both mounts use single and paired hoof sounds. Roof cutaways now follow the rider through a jump. Nearby speaker labels can still cross the rider’s face.

@@ -273,10 +273,17 @@ func _mount_check() -> bool:
 	await pause(.45)
 	await _hold(KEY_W, true)
 	await key(KEY_SPACE)
-	await pause(.29)
+	if not actor.jumping:
+		return false
+	var bound = actor.bones.leap
+	while actor.jumping and bound.flight < .48:
+		await get_tree().process_frame
 	await shot("leap")
+	while actor.jumping and bound.flight < .82:
+		await get_tree().process_frame
+	await shot("reach")
 	await _hold(KEY_W, false)
-	await pause(1.)
+	await pause(.75)
 	await key(KEY_F4)
 	if not await _await_snapshot(func(): return actor.mount == null, "dismount"):
 		return false

@@ -150,7 +150,8 @@ try {
   try {
     await shot("side", 380);
     await page.keyboard.press("Space");
-    await shot("jump", 300);
+    await shot("jump", 495);
+    await shot("reach", 155);
   } finally {
     await page.keyboard.up("w");
     await page.mouse.up();

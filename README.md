@@ -58,7 +58,7 @@ little way from its center to walk, or farther to run.
 
 Tap **Space** to jump, even while running. [Compare all nine jumps](docs/proofs/expedition-first-Xlwdq7iT/poses.webp). Scroll to zoom, drag with the left mouse button to look around and press **Home** to reset the view.
 
-Alden can ride the Riverfolk Bay and Brin can ride the Cragborn Ram. Put the rider in the lead and press **F4** to preview their mount. Finish that rider’s origin and reach company level 4. At Bram’s Provisions, choose **Trade → Stable**. Each mount costs 100 gold. Use **F4** or **Ride** to travel 45% faster with your party in the Vale and wilderness.
+Alden rides the Riverfolk Bay, Brin the Cragborn Ram, Rook the Ashfall Boar and Mira the Brightleaf Stag. Put the rider in the lead and press **F4** to preview their mount. Finish that rider’s origin and reach company level 4. At Bram’s Provisions, choose **Trade → Stable**. Each mount costs 100 gold. Use **F4** or **Ride** to travel 45% faster with your party in the Vale and wilderness.
 
 To see how it works, open [the Blender models](art/mounts.py), [the Godot gait animation](godot/field_mount.gd) and [the Go purchase rules](server/cmd/mill_preview/field_mount.go). Try changing a mount’s price in [the economy data](shared/field_economy.json) and restarting a test game.
 

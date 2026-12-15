@@ -5,6 +5,16 @@ signal contact(landing: bool)
 const TAKEOFF := .145
 const TOUCHDOWN := .825
 
+var mounted := false
+var flight := 0.
+var pitch := 0.
+var blend := 0.
+var fore := Vector3.ZERO
+var hind := Vector3.ZERO
+var _launch := 0.
+var airtime := 0.
+var _absorb := 0.
+var _clearance := 0.
 var lift := 0.
 var tuck := 0.
 var compression := 0.
@@ -84,7 +94,58 @@ func _init(profile: Dictionary, reduced: bool) -> void:
 			_swing = .46
 
 
+func saddle() -> void:
+	mounted = true
+	_clearance = .09 * _amount
+	airtime = 2. * sqrt(2. * (_height - _clearance) / (9.81 * _amount))
+	var speed := 4. * (_height - _clearance) / airtime
+	_launch = .10 + 2. * (_clearance + .10 * _amount) / speed
+	_absorb = 2. * (_clearance + .14 * _amount) / speed
+	_duration = _launch + airtime + _absorb + .18
+
+
+func _bound(dt: float) -> bool:
+	var before := _elapsed
+	_elapsed += dt
+	var landing := _launch + airtime
+	if before < _launch and _elapsed >= _launch:
+		contact.emit(false)
+	if before < landing and _elapsed >= landing:
+		contact.emit(true)
+	flight = (_elapsed - _launch) / airtime
+	var recovery := smoothstep(landing + _absorb, _duration, _elapsed)
+	blend = smoothstep(0., _launch, _elapsed) * (1. - recovery)
+	if _elapsed < .10:
+		lift = -.10 * _amount * smoothstep(0., .10, _elapsed)
+	elif _elapsed < _launch:
+		var thrust := inverse_lerp(.10, _launch, _elapsed)
+		lift = _amount * (.19 * thrust * thrust - .10)
+	elif _elapsed < landing:
+		lift = _clearance + 4. * (_height - _clearance) * flight * (1. - flight)
+	elif _elapsed < landing + _absorb:
+		var remaining := 1. - (_elapsed - landing) / _absorb
+		lift = _amount * (.23 * remaining * remaining - .14)
+	else:
+		lift = -.14 * _amount * (1. - recovery)
+	compression = maxf(0., -lift)
+	var reach := smoothstep(.40, .83, flight)
+	var trailing := smoothstep(.68, 1. + .10 / airtime, flight)
+	var push := smoothstep(.06, _launch + .15, _elapsed)
+	tuck = _amount * push * (1. - smoothstep(.55, 1.12, flight))
+	pitch = _amount * (-.16 * push + .29 * smoothstep(.24, .91, flight)) * (1. - recovery)
+	var fold := push * (1. - reach)
+	var gather := smoothstep(.03, .57, flight) * (1. - trailing)
+	var front_y := maxf(0., lift - _clearance * reach) + .38 * _amount * fold
+	var rear_y := maxf(0., lift - _clearance * (1. - gather)) + .34 * _amount * gather
+	var extension := .57 - .16 * smoothstep(.84, 1., flight)
+	fore = Vector3(0., front_y, extension * reach - .20 * fold)
+	hind = Vector3(0., rear_y, -.43 * (1. - trailing) + .23 * trailing)
+	return _elapsed < _duration
+
+
 func advance(dt: float) -> bool:
+	if mounted:
+		return _bound(dt)
 	var previous := _elapsed / _duration
 	_elapsed += dt
 	var t := _elapsed / _duration
@@ -92,7 +153,7 @@ func advance(dt: float) -> bool:
 		contact.emit(false)
 	if previous < TOUCHDOWN and t >= TOUCHDOWN:
 		contact.emit(true)
-	var flight := clampf(inverse_lerp(TAKEOFF, TOUCHDOWN, t), 0., 1.)
+	flight = clampf(inverse_lerp(TAKEOFF, TOUCHDOWN, t), 0., 1.)
 	lift = _height * 4. * flight * (1. - flight)
 	tuck = _amount * smoothstep(0., .43, flight) * smoothstep(0., .49, 1. - flight)
 	var load := smoothstep(0., .08, t) * (1. - smoothstep(.08, TAKEOFF, t))

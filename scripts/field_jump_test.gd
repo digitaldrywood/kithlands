@@ -68,18 +68,69 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	for reduced in [false, true]:
 		check(actor.jump(profile, reduced), model + " blocked jump")
 		var peak := 0.
-		for tick in 65:
-			actor._process(profile.duration / 64.)
+		var arc = actor.bones.leap
+		var events := []
+		arc.contact.connect(func(landed: bool): events.append(landed))
+		var earlier := false
+		var staggered := false
+		var lowest := 0.
+		var gravity := 0.
+		var last_height := 0.
+		var last_velocity := 0.
+		var dt: float = arc._duration / 144.
+		for tick in 145:
+			actor._process(dt)
+			var velocity: float = (arc.lift - last_height) / dt
+			if arc.flight > .2 and arc.flight < .8:
+				gravity = (last_velocity - velocity) / dt
+			last_height = arc.lift
+			last_velocity = velocity
+			if arc.flight >= .75 and arc.flight <= .82:
+				earlier = arc.fore.z > .32 and arc.fore.y < arc.hind.y
+			if arc.flight > 1. and arc.flight < 1.10:
+				staggered = arc.fore.y < .001 and arc.hind.y > .001
+			if arc.flight > 1.:
+				lowest = minf(lowest, arc.lift)
 			peak = maxf(peak, actor.rig.position.y - seated_height)
 			var pose: Transform3D = saddle.seat.affine_inverse() * actor.rig.transform
 			check(pose.is_equal_approx(seated), model + " rider left saddle")
+		check(earlier and staggered, model + " missed front leg extension or landing order")
+		check(events == [false, true] and lowest < -.045, model + " missing impact absorption")
+		check(absf(gravity - 9.81 * (.44 if reduced else 1.)) < .01, model + " incorrect acceleration")
 		var expected: float = profile.height * (.44 if reduced else 1.)
 		check(absf(peak - expected) < .02, model + " wrong clearance")
 		check(not actor.jumping and absf(actor.rig.position.y - seated_height) < .02, model + " bad landing")
+	for rate in [30, 60, 120]:
+		_canter(actor, profile, model, rate)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.shadow.visible and not actor.bones.riding, model + " failed dismount")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
+
+
+func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int) -> void:
+	var dt := 1. / rate
+	var saddle = actor.mount
+	var arc := preload("res://field_jump.gd").new(profile, false)
+	arc.saddle()
+	var front := 0.
+	var rear := 0.
+	var speed := 0.
+	var last: float = saddle.seat.origin.y
+	while arc.advance(dt):
+		saddle.advance(dt, Vector3.FORWARD * 6.67 * dt, arc)
+		speed = maxf(speed, absf(saddle.seat.origin.y - last) / dt)
+		last = saddle.seat.origin.y
+		for leg in saddle._legs:
+			check(leg.contact.y > -.001, model + " underground hoof")
+			if arc.flight > .89 and leg.contact.y < .002:
+				if leg.fore and front == 0.:
+					front = arc._elapsed
+				elif not leg.fore and rear == 0.:
+					rear = arc._elapsed
+	check(front > 0. and rear - front > .055 and rear - front < .22, model + " landing order")
+	check(speed < 4.9, model + " saddle speed spike")
+	print("%s %d Hz: %.3f s between contacts, peak seat speed %.2f m/s" % [model, rate, rear - front, speed])
 
 
 func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:

@@ -1139,7 +1139,7 @@ func animate(
 	var balance_arms := leap != null and swing_clock <= 0. and charge < .01 and support.weight < .01
 	if riding:
 		balance_arms = false
-		angles = Vector3(.14 + (.18 * leap.tuck if leap else 0.), 0., 0.)
+		angles = Vector3(.14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.), 0., 0.)
 		offset = Vector3.ZERO
 		goal_l = Vector3(-.43, _hip - .60, .14)
 		goal_r = Vector3(.43, _hip - .60, .14)

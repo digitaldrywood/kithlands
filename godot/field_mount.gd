@@ -2,6 +2,8 @@ extends Node3D
 
 signal hoofbeat(pair: bool)
 
+const Jump := preload("res://field_jump.gd")
+
 const GAITS := {
 	"bay": {"spacing": .21, "stride": 1., "limb": 1., "rise": .067, "phase": .88, "drop": .047},
 	"ram": {"spacing": .177, "stride": .84, "limb": .8, "rise": .082, "phase": .62, "drop": .043},
@@ -61,6 +63,7 @@ class Leg:
 	var start: float
 	var fore: bool
 	var limb_scale := 1.
+	var leading := false
 	var a: float
 	var b: float
 	var upper: float
@@ -68,6 +71,7 @@ class Leg:
 
 	func _init(body: Node3D, side: String, front: bool, phase: float) -> void:
 		fore = front
+		leading = side == "L"
 		start = phase
 		hip = body.get_node(("Shoulder" if fore else "Haunch") + side)
 		thigh = hip if fore else hip.get_node("Stifle" + side)
@@ -82,7 +86,7 @@ class Leg:
 		upper = atan2(-shin.position.z, -shin.position.y)
 		lower = atan2(-foot.position.z, -foot.position.y)
 
-	func pose(body: Transform3D, cycle: float, weight: float, lift: float, stride: float) -> void:
+	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float) -> void:
 		var step := fposmod(cycle - start, 1.)
 		var stance := .29
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
@@ -90,10 +94,27 @@ class Leg:
 		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
 		var curl := flex * flex * (.33 if fore else .25) * limb_scale
 		var goal := rest + Vector3(0., curl, reach) * weight
-		var tuck := smoothstep(0., .78, lift)
-		var jump := Vector3(0., .42, -.22) if fore else Vector3(0., .22, -.32)
-		goal = goal.lerp(rest + jump * limb_scale, tuck)
-		goal.y += lift
+		var tuck := 0.
+		if leap:
+			var target := leap.fore if fore else leap.hind
+			target.z *= limb_scale
+			var elapsed := (leap.flight - 1.) * leap.airtime
+			var split := smoothstep(.46, .84, leap.flight) * (1. - smoothstep(.0, .085, elapsed))
+			if fore and not leading:
+				target.z -= .16 * split
+				target.y += .09 * split
+			if fore and elapsed > 0.:
+				target.z -= minf(.82 * limb_scale, elapsed * stride * 1.9) * weight
+			elif not fore and elapsed > .1:
+				target.z -= minf(.55 * limb_scale, (elapsed - .1) * stride * 1.9) * weight
+			var blend := leap.blend
+			if fore:
+				blend *= 1. - smoothstep(.10, .26, elapsed)
+			tuck = (1. - smoothstep(.40, .83, leap.flight)) if fore else smoothstep(.05, .54, leap.flight) * (1. - smoothstep(.68, 1. + .10 / leap.airtime, leap.flight))
+			tuck *= blend
+			goal = goal.lerp(rest + target, blend)
+			flex *= 1. - blend
+			reach = lerpf(reach, target.z, blend)
 		contact = goal + Vector3(0., -rest.y, .063)
 		var swivel := 0.
 		hip.position = socket
@@ -159,7 +180,7 @@ func setup(model: String) -> bool:
 	return true
 
 
-func advance(dt: float, travel: Vector3, lift := 0.) -> void:
+func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	if not _barrel:
 		return
 	_time += dt
@@ -171,17 +192,20 @@ func advance(dt: float, travel: Vector3, lift := 0.) -> void:
 	var progress := minf(distance, .95) / stride
 	var previous := _cycle
 	_cycle = fposmod(_cycle + progress, 1.)
+	if leap and leap.flight >= 1. and (leap.flight - 1.) * leap.airtime < dt:
+		_cycle = _strikes[2]
 	var beat := TAU * _cycle
-	var air := smoothstep(0., .76, lift)
+	var air := leap.blend if leap else 0.
+	var lift := leap.lift if leap else 0.
 	var gait := _weight * (1. - air)
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
 	var rise: float = gait * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
 	_barrel.position.y = _back.y + breath + rise + lift
-	_barrel.rotation.x = .066 * sin(beat - 1.) * gait - air * .088
+	_barrel.rotation.x = .066 * sin(beat - 1.) * gait + (leap.pitch if leap else 0.)
 	seat = _barrel.transform * _saddle.transform
 	for i in _legs.size():
 		var leg := _legs[i]
-		leg.pose(_barrel.transform, _cycle, _weight, lift, stride)
+		leg.pose(_barrel.transform, _cycle, _weight, leap, stride)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
@@ -193,7 +217,7 @@ func advance(dt: float, travel: Vector3, lift := 0.) -> void:
 	_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
 	_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
 	_shade.set_shader_parameter(&"lift", lift)
-	if lift <= 0. and speed > .2 and distance <= .95:
+	if not leap and speed > .2 and distance <= .95:
 		for i in _strikes.size():
 			if fposmod(previous - _strikes[i], 1.) + progress >= 1.:
 				hoofbeat.emit(i == 1)
