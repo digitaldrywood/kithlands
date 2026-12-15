@@ -293,3 +293,21 @@ sound(
         for at, hz in zip(spray.uniform(0.04, 0.44, 28), spray.uniform(740, 3100, 28))
     ],
 )
+
+
+def hoof(shift):
+    return [
+        (0, pulse(106 * shift, 0.19, sweep=-190), 0.82),
+        (0.001, pulse(375 * shift, 0.112, 68, 0.00075), 0.51),
+        (0.003, pulse(1710 * shift, 0.038, 615, 0.0005), 0.34),
+        (0.009, pulse(645 * shift, 0.067, 118), 0.26),
+        (0.018, pulse(213, 0.14, 130), 0.38),
+    ]
+
+
+sound("hoof", 0.2, hoof(1))
+sound(
+    "hooves",
+    0.22,
+    hoof(0.91) + [(t + 0.023, y, gain * 0.8) for t, y, gain in hoof(1.12)],
+)

@@ -290,11 +290,24 @@ func _effect_db(id: String) -> float:
 	return -16. if id in QUIET else -8.
 
 
-func jump(here: Vector2, zone: String, origin: String, landing: bool, reduced: bool) -> void:
-	if voices >= 8 or not JUMP_CUES.has(origin) or muted or _closing:
-		return
+func _travel_audible() -> bool:
+	if voices >= 8 or muted or _closing:
+		return false
 	var effects := AudioServer.get_bus_index(&"Effects")
-	if AudioServer.is_bus_mute(effects) or is_zero_approx(AudioServer.get_bus_volume_linear(effects)):
+	return not AudioServer.is_bus_mute(effects) and not is_zero_approx(AudioServer.get_bus_volume_linear(effects))
+
+
+func hoofbeat(pair: bool, here: Vector2, zone: String) -> void:
+	if not _travel_audible():
+		return
+	var hard := _surface(here, zone) in ["timber", "stone", "glaze"]
+	var cue := "hooves" if pair else "hoof"
+	var pitch := (1.08 if hard else .91) * variation.randf_range(.95, 1.05)
+	play_effect(cue, here, -9. if pair else -12., pitch)
+
+
+func jump(here: Vector2, zone: String, origin: String, landing: bool, reduced: bool) -> void:
+	if not JUMP_CUES.has(origin) or not _travel_audible():
 		return
 	var cue: Array = JUMP_CUES[origin]
 	var surface := _surface(here, zone)
@@ -344,7 +357,8 @@ func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
 	var now := Time.get_ticks_msec()
-	if now - int(last_play.get(cooldown, -500)) < 110:
+	var interval := 55 if id in ["hoof", "hooves"] else 110
+	if now - int(last_play.get(cooldown, -500)) < interval:
 		return
 	last_play[cooldown] = now
 	if not sounds.has(id):
