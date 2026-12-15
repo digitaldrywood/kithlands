@@ -1,0 +1,175 @@
+extends Node3D
+
+const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
+const PATCH := """
+shader_type spatial;
+render_mode blend_mix, unshaded, depth_draw_never, cull_disabled;
+uniform float lift;
+uniform vec3 hoof0;
+uniform vec3 hoof1;
+uniform vec3 hoof2;
+uniform vec3 hoof3;
+float print_at(vec2 point, vec3 foot) {
+	vec2 offset = (point - foot.xz) * vec2(6.5, 4.75);
+	return (1.0 - smoothstep(.0, 1.0, dot(offset,offset))) * (1.0 - smoothstep(.0, .20, foot.y));
+}
+void fragment(){
+	vec2 p = UV - vec2(.5);
+	float r = dot(p,p);
+	ALBEDO = vec3(.014,.008,.006);
+	vec2 at = p * vec2(1.78, 3.25);
+	float prints = print_at(at, hoof0) + print_at(at, hoof1)
+		+ print_at(at, hoof2) + print_at(at, hoof3);
+	ALPHA = .38 * (1.0 - smoothstep(.0, .225, r)) * (1.0 - .38 * lift) + .49 * min(1.,prints);
+}
+"""
+
+var seat := Transform3D.IDENTITY
+var _barrel: Node3D
+var _saddle: Node3D
+var _crest: Node3D
+var _poll: Node3D
+var _dock: Node3D
+var _switch: Node3D
+var _ears: Array[Node3D] = []
+var _back: Vector3
+var _legs: Array[Leg] = []
+var _shade := ShaderMaterial.new()
+var _time := 0.
+var _cycle := 0.
+var _weight := 0.
+
+
+class Leg:
+	var hip: Node3D
+	var thigh: Node3D
+	var shin: Node3D
+	var foot: Node3D
+	var rest: Vector3
+	var socket: Vector3
+	var contact: Vector3
+	var start: float
+	var fore: bool
+	var a: float
+	var b: float
+	var upper: float
+	var lower: float
+
+	func _init(body: Node3D, side: String, front: bool, phase: float) -> void:
+		fore = front
+		start = phase
+		hip = body.get_node(("Shoulder" if fore else "Haunch") + side)
+		thigh = hip if fore else hip.get_node("Stifle" + side)
+		shin = thigh.get_node(("Knee" if fore else "Hock") + side)
+		foot = shin.get_node(("Front" if fore else "Hind") + side)
+		socket = hip.position
+		rest = body.position + hip.position + shin.position + foot.position
+		if not fore:
+			rest += thigh.position
+		a = shin.position.length()
+		b = foot.position.length()
+		upper = atan2(-shin.position.z, -shin.position.y)
+		lower = atan2(-foot.position.z, -foot.position.y)
+
+	func pose(body: Transform3D, cycle: float, weight: float, lift: float, stride: float) -> void:
+		var step := fposmod(cycle - start, 1.)
+		var stance := .29
+		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
+		var flex := sin(PI * recovery)
+		var reach := stride * (stance * .5 - step + smoothstep(0., 1., recovery))
+		var goal := rest + Vector3(0., flex * flex * (.33 if fore else .25), reach) * weight
+		var tuck := smoothstep(0., .78, lift)
+		var jump := Vector3(0., .42, -.22) if fore else Vector3(0., .22, -.32)
+		goal = goal.lerp(rest + jump, tuck)
+		goal.y += lift
+		contact = goal + Vector3(0., -rest.y, .063)
+		var swivel := 0.
+		hip.position = socket
+		if not fore:
+			swivel = clampf((rest.z - goal.z) * .95 - .26 * flex * weight, -.61, .78)
+			hip.rotation.x = swivel
+		if fore:
+			hip.position.z += reach * .25 * weight * (1. - tuck)
+		var base := body * hip.transform
+		var root := base.origin if fore else base * thigh.position
+		var delta := goal - root
+		var extension := sqrt(maxf(0., (a + b - .001) * (a + b - .001) - delta.z * delta.z))
+		var drop := maxf(0., -delta.y - extension)
+		hip.position += body.basis.inverse() * Vector3.DOWN * drop
+		delta.y += drop
+		var length := clampf(delta.length(), absf(a - b) + .0001, a + b - .0001)
+		var aim := atan2(-delta.z, -delta.y)
+		var bend := acos(clampf((a * a + length * length - b * b) / (2. * length * a), -1., 1.))
+		var angle := aim + (-bend if fore else bend)
+		var calf := atan2(-delta.z - a * sin(angle), -delta.y - a * cos(angle))
+		thigh.rotation.x = angle - upper - body.basis.get_euler().x - swivel
+		shin.rotation.x = calf - lower - (angle - upper)
+		foot.rotation.x = (
+			(1.02 if fore else .68) * maxf(tuck, flex * flex * weight) - (calf - lower)
+		)
+
+
+func setup(model: String) -> bool:
+	if model != "bay" or _barrel:
+		return false
+	var asset := load("res://assets/mount_bay.glb") as PackedScene
+	if not asset:
+		return false
+	var rig := asset.instantiate()
+	add_child(rig)
+	_barrel = rig.get_node("Barrel")
+	_back = _barrel.position
+	_saddle = _barrel.get_node("Saddle")
+	_crest = _barrel.get_node("Crest")
+	_poll = _crest.get_node("Poll")
+	_dock = _barrel.get_node("Dock")
+	_switch = _dock.get_node("Switch")
+	for side in ["L", "R"]:
+		_ears.append(_poll.get_node("Ear" + side))
+		_legs.append(Leg.new(_barrel, side, false, .0 if side == "L" else .21))
+		_legs.append(Leg.new(_barrel, side, true, .21 if side == "L" else .42))
+	var patch := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1.78, 3.25)
+	patch.mesh = plane
+	patch.position.y = .041
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shade.shader = Shader.new()
+	_shade.shader.code = PATCH
+	patch.material_override = _shade
+	add_child(patch)
+	advance(0., Vector3.ZERO)
+	return true
+
+
+func advance(dt: float, travel: Vector3, lift := 0.) -> void:
+	if not _barrel:
+		return
+	_time += dt
+	var distance := Vector2(travel.x, travel.z).length()
+	var speed := distance / maxf(dt, .001)
+	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
+	_weight = lerpf(_weight, smoothstep(.06, 1.32, speed), 1. - exp(-dt * 18.))
+	_cycle = fposmod(_cycle + minf(distance, .95) / stride, 1.)
+	var beat := TAU * _cycle
+	var air := smoothstep(0., .76, lift)
+	var gait := _weight * (1. - air)
+	var breath := .005 * sin(2.1 * _time) * (1. - gait)
+	var rise := gait * (.067 * cos(beat + .88) - .047)
+	_barrel.position.y = _back.y + breath + rise + lift
+	_barrel.rotation.x = .066 * sin(beat - 1.) * gait - air * .088
+	seat = _barrel.transform * _saddle.transform
+	for i in _legs.size():
+		var leg := _legs[i]
+		leg.pose(_barrel.transform, _cycle, _weight, lift, stride)
+		_shade.set_shader_parameter(HOOVES[i], leg.contact)
+	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
+	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait
+	_poll.rotation.y = .061 * sin(_time * 1.04) * (1. - _weight)
+	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
+	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
+	_dock.rotation.x = .32 * _weight + .1 * sin(beat) * gait
+	_dock.rotation.z = .18 * sin(_time * 2.1)
+	_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
+	_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
+	_shade.set_shader_parameter(&"lift", lift)
