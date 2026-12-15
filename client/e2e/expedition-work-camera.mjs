@@ -158,6 +158,64 @@ try {
       assert.equal(still.party[0].x, point.party[0].x);
       assert.equal(still.party[0].z, point.party[0].z);
       assert(!still.path?.length);
+      const requests = [];
+      page.on("request", (request) => {
+        if (request.url().includes("/step?") && request.method() === "POST") {
+          const { dx, dz } = request.postDataJSON();
+          const sample = [dx, dz].map((v) => v.toFixed(3)).join(",");
+          if (sample !== requests.at(-1)) requests.push(sample);
+        }
+      });
+      const motion = async (match) => {
+        const event = await page
+          .waitForRequest(
+            (r) =>
+              r.url().includes("/step?") &&
+              r.method() === "POST" &&
+              match(r.postDataJSON()),
+            { timeout: 4000 },
+          )
+          .catch(async (error) => {
+            console.log("Movement requests", requests);
+            await shot("movement-failure", 100);
+            throw error;
+          });
+        return event.postDataJSON();
+      };
+      const moving = ({ dx, dz }) => Math.hypot(dx, dz) > 0.9;
+      const stopped = ({ dx, dz }) => dx === 0 && dz === 0;
+      await page.mouse.move(502, 336);
+      await page.keyboard.down("w");
+      const axis = await motion(moving);
+      const dot = ({ dx, dz }) => axis.dx * dx + axis.dz * dz;
+      await page.mouse.down({ button: "left" });
+      await page.mouse.move(683, 351, { steps: 5 });
+      assert(dot(await motion(moving)) > 0.99);
+      await page.mouse.up({ button: "left" });
+      await page.keyboard.up("w");
+      await motion(stopped);
+      await page.keyboard.press("Home");
+      await page.mouse.down({ button: "right" });
+      await page.keyboard.down("w");
+      await motion(moving);
+      await page.mouse.move(488, 342, { steps: 5 });
+      await motion((v) => moving(v) && dot(v) < 0.65);
+      await page.keyboard.up("w");
+      await page.mouse.up({ button: "right" });
+      await motion(stopped);
+      await page.keyboard.press("Home");
+      await page.keyboard.down("q");
+      const left = await motion(moving);
+      await page.keyboard.up("q");
+      await page.keyboard.down("e");
+      await motion(({ dx, dz }) => dx * left.dx + dz * left.dz < -0.99);
+      await page.keyboard.up("e");
+      await motion(stopped);
+      await page.mouse.click(515, 335, { button: "middle" });
+      await motion(moving);
+      await page.keyboard.press("Escape");
+      await motion(stopped);
+      await shot("steered", 350);
     }
     await page.keyboard.press("z");
     await shot("approach");

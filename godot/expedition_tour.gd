@@ -209,10 +209,21 @@ func _pointer(button: MouseButton, down: bool, at: Vector2) -> void:
 	await get_tree().process_frame
 
 
+func _hold(code: Key, down: bool) -> void:
+	var input := InputEventKey.new()
+	input.keycode = code
+	input.pressed = down
+	Input.parse_input_event(input)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
 func _controls() -> bool:
 	var at := get_viewport().get_visible_rect().size * .5
 	var delta := Vector2(144, 40)
 	for button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		await _hold(KEY_W, true)
+		var forward: Vector2 = game.link.axis
 		await _pointer(button, true, at)
 		var move := InputEventMouseMotion.new()
 		move.position = at + delta
@@ -220,6 +231,12 @@ func _controls() -> bool:
 		Input.parse_input_event(move)
 		await pause(.22)
 		if not game.looking or is_finite(game.travel_bearing) != (button == MOUSE_BUTTON_LEFT):
+			return false
+		var alignment: float = forward.dot(game.link.axis)
+		await _hold(KEY_W, false)
+		if button == MOUSE_BUTTON_LEFT and alignment < .99:
+			return false
+		if button == MOUSE_BUTTON_RIGHT and alignment > .90:
 			return false
 		await _pointer(button, false, at + delta)
 		await _pointer(MOUSE_BUTTON_WHEEL_UP, true, at)
@@ -238,6 +255,14 @@ func _controls() -> bool:
 	await _pointer(MOUSE_BUTTON_LEFT, false, at)
 	await _pointer(MOUSE_BUTTON_RIGHT, false, at)
 	if not game.link.axis.is_zero_approx():
+		return false
+	await _pointer(MOUSE_BUTTON_MIDDLE, true, at)
+	await _pointer(MOUSE_BUTTON_MIDDLE, false, at)
+	if not game.auto_run or game.link.axis.length() < .9:
+		return false
+	await _hold(KEY_S, true)
+	await _hold(KEY_S, false)
+	if game.auto_run:
 		return false
 	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"]]:
 		await key(item[0])

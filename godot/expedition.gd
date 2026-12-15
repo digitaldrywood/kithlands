@@ -44,6 +44,7 @@ var tilt := 0.0
 var view_button := MOUSE_BUTTON_NONE
 var view_start := Vector2.ZERO
 var running_with_mouse := false
+var auto_run := false
 var looking := false
 var travel_bearing := INF
 var dueling := Vector3.ZERO
@@ -278,6 +279,7 @@ func _refresh_loot(data: Dictionary) -> void:
 
 
 func navigate(p: Vector2) -> void:
+	auto_run = false
 	approaching = ""
 	atlas.waypoint = p
 	link.navigate(p)
@@ -292,6 +294,7 @@ func _select_member(slot: int) -> void:
 
 
 func order(id: String) -> void:
+	auto_run = false
 	approaching = ""
 	if id.begins_with("use:") and sites.has(id.substr(4)):
 		var site: Dictionary = sites[id.substr(4)]
@@ -315,6 +318,7 @@ func _end_look() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		auto_run = false
 		_end_look()
 		travel_bearing = INF
 
@@ -335,6 +339,12 @@ func _input(event: InputEvent) -> void:
 			travel_bearing = atlas.bearing if view_button == MOUSE_BUTTON_LEFT else INF
 		_turn_view(-delta.x * .006, delta.y * .004)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and view_button == MOUSE_BUTTON_MIDDLE:
+		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
+			if not looking:
+				auto_run = not auto_run
+			_end_look()
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if event.pressed and event.button_index != view_button:
 			running_with_mouse = true
@@ -364,24 +374,32 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		return
 	if _field_open():
-		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-			_turn_view(-event.relative.x * .006, event.relative.y * .004)
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+			if event.pressed and view_button == MOUSE_BUTTON_NONE:
+				view_button = MOUSE_BUTTON_MIDDLE
+				view_start = event.position
 			return
 		if event is InputEventKey and event.pressed:
 			match event.keycode:
 				KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
 					_turn_view(.14 if event.keycode == KEY_BRACKETLEFT else -.14, 0.)
 					return
+				KEY_NUMLOCK:
+					if not event.echo:
+						auto_run = not auto_run
+					return
 				KEY_HOME, KEY_BACKSLASH:
-					_end_look()
-					travel_bearing = INF
 					_turn_view(-orbit, -tilt)
+					travel_bearing = atlas.bearing if looking and view_button == MOUSE_BUTTON_LEFT else INF
 					lens = 1.
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if spirits.departed():
 			if event.keycode == KEY_F:
 				spirits.advance()
+			return
+		if event.keycode == KEY_ESCAPE and auto_run:
+			auto_run = false
 			return
 		if event.keycode == KEY_ESCAPE and (spoils.visible or approaching != ""):
 			if spoils.back():
@@ -1121,17 +1139,17 @@ func _process(dt: float) -> void:
 	var turning := false
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
-	if mode < 2:
+	if mode != 2:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not _field_open():
 		_end_look()
 		travel_bearing = INF
-	if mode == 0 and _field_open():
+	if mode in [0, 3] and _field_open():
 		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 		var strafe := float(Input.is_key_pressed(KEY_E))
 		if not hud.action_keys.contains("Q"):
 			strafe -= float(Input.is_key_pressed(KEY_Q))
-		if view_button == MOUSE_BUTTON_RIGHT or running_with_mouse:
+		if view_button == MOUSE_BUTTON_RIGHT or running_with_mouse or mode == 3:
 			strafe += horizontal
 		elif horizontal != 0.:
 			turning = true
@@ -1143,7 +1161,9 @@ func _process(dt: float) -> void:
 			strafe,
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
-	if running_with_mouse:
+	if not _field_open() or spirits.stage == "fallen" or link.axis.y != 0. or running_with_mouse:
+		auto_run = false
+	if running_with_mouse or auto_run:
 		link.axis.y = -1.
 	# A short stick throw for precision movement on the keyboard. Clamp
 	# diagonals before scaling. The server still sets each hero's speed.

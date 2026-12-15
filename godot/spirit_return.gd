@@ -58,7 +58,7 @@ func _layout() -> void:
 	panel.scale = Vector2.ONE * factor
 	var height := 160 if departed() else 38
 	var y := 14. if stage == "spirit" else screen.y * .5 - height * factor * .5
-	if stage == "weak":
+	if stage in ["weak", "protected"]:
 		y = screen.y - 165. * factor
 	_place(panel, (screen.x - 510. * factor) * .5, y, 510, height)
 	_place(title, 8, 0 if stage == "weak" else 10, 494, 38)
@@ -72,6 +72,8 @@ func refresh(data: Dictionary) -> void:
 	var prior := departed()
 	var info: Dictionary = data.get("recovery", {})
 	stage = info.get("stage", "")
+	if data.get("returning_grace", 0.) > 0.:
+		stage = "protected"
 	if prior != departed():
 		if departed():
 			previous_hud = game.hud.visible
@@ -91,6 +93,9 @@ func refresh(data: Dictionary) -> void:
 	revive.visible = departed()
 	detail.visible = departed()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP if departed() else Control.MOUSE_FILTER_IGNORE
+	if stage == "protected":
+		title.text = "Protected   ·   Move to safety   ·   %ds" % ceili(data.returning_grace)
+		return
 	if stage == "weak":
 		title.text = "Graveyard weakness   ·   −20%% damage   ·   %ds" % ceili(info.remaining)
 		return

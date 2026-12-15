@@ -5,7 +5,7 @@ const CHOICES := {
 	"shadows": ["Sun shadows", "On", "Off"],
 	"motion": ["Motion", "Standard", "Reduced"],
 	"numbers": ["Combat text", "Standard", "Large"],
-	"movement": ["Movement", "WASD + arrows", "Arrows", "Pointer only"],
+	"movement": ["Movement", "A/D turn", "Arrows", "Pointer only", "A/D strafe"],
 	"wheel": ["Scroll zoom", "Standard", "Reversed"],
 	"danger": ["Area warnings", "Party", "Prominent", "Off"],
 	"contrast": ["HUD contrast", "Standard", "High"],

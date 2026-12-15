@@ -21,6 +21,8 @@ func TestPresentationPreferences(t *testing.T) {
 		return w.Body.String()
 	}
 	post(`{"Music":50,"motion":1,"contrast":1,"danger":2}`, 200)
+	post(`{"movement":3}`, 200)
+	post(`{"movement":4}`, 400)
 	post(`{"graphics":0}`, 200)
 	post(`{"graphics":1}`, 200)
 	post(`{"graphics":2}`, 200)
@@ -40,7 +42,7 @@ func TestPresentationPreferences(t *testing.T) {
 	post(`{"map_zoom":2}`, 200)
 	post(`{"map_zoom":3}`, 400)
 	h = preferences(path)
-	if got := post("{}", 200); got != `{"Music":50,"action_0":1,"action_1":0,"action_2":17,"contrast":1,"danger":2,"graphics":2,"map_objective":0,"map_opacity":0,"map_party":0,"map_tracks":1,"map_zoom":2,"motion":1}` {
+	if got := post("{}", 200); got != `{"Music":50,"action_0":1,"action_1":0,"action_2":17,"contrast":1,"danger":2,"graphics":2,"map_objective":0,"map_opacity":0,"map_party":0,"map_tracks":1,"map_zoom":2,"motion":1,"movement":3}` {
 		t.Fatal(got)
 	}
 }
