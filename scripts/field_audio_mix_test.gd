@@ -31,6 +31,13 @@ func _listen(label: String, bus: String, seconds := .36) -> void:
 	_check(n > 0 and rms > .0001 and peak < 1., label + " silent, stalled or clipped")
 
 
+func _released(fx: Feedback, label: String) -> void:
+	var deadline := Time.get_ticks_msec() + 350
+	while fx.voices > 0 and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(fx.voices == 0, label + " voice not released")
+
+
 func _jumps(fx: Feedback) -> void:
 	var here := Vector2(1., -2.)
 	var effects := AudioServer.get_bus_index(&"Effects")
@@ -52,7 +59,15 @@ func _jumps(fx: Feedback) -> void:
 		var hoof := fx.get_child(-1) as AudioStreamPlayer3D
 		_check(hoof and hoof.stream == fx.sounds[cue] and hoof.bus == &"Effects", cue)
 		await _listen(cue, "Effects")
-		_check(fx.voices == 0, cue + " voice not released")
+		await _released(fx, cue)
+	for pair in [false, true]:
+		captures.Effects.clear_buffer()
+		fx.hoofbeat(pair, here, "alden", "nightfin")
+		var cue := "pads" if pair else "pad"
+		var paw := fx.get_child(-1) as AudioStreamPlayer3D
+		_check(paw and paw.stream == fx.sounds[cue] and paw.bus == &"Effects", cue)
+		await _listen(cue, "Effects")
+		await _released(fx, cue)
 	var roster := preload("field_career_data.gd").roster()
 	_check(roster.size() == Feedback.JUMP_CUES.size(), "missing origin sounds")
 	for hero in roster:
@@ -69,7 +84,7 @@ func _jumps(fx: Feedback) -> void:
 				if landing:
 					_check(voice.stream == fx.sounds.get("boot"), label + " wrong trail")
 			await _listen(label, "Effects", .58)
-			_check(fx.voices == 0, label + " voice not released")
+			await _released(fx, label)
 	fx.jump(here, "fenn", "kest", false, true)
 	var launch := fx.get_child(-1) as AudioStreamPlayer3D
 	_check(launch and launch.stream == fx.sounds.get("fin"), "submerged jump")

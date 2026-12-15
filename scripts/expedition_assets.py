@@ -53,7 +53,7 @@ GROUPS = [
         "audio/sfx",
         "wav",
         "art/field_foley.py",
-        "anvil breaker clack crackle detent fin fracture glaze hiss hoof hooves lames loam rings scoria shoal sleeve sprig strap vent vial",
+        "anvil breaker clack crackle detent fin fracture glaze hiss hoof hooves lames loam pad pads rings scoria shoal sleeve sprig strap vent vial",
     ),
     (
         "audio/sfx",

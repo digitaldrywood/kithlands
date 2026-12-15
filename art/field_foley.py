@@ -311,3 +311,19 @@ sound(
     0.22,
     hoof(0.91) + [(t + 0.023, y, gain * 0.8) for t, y, gain in hoof(1.12)],
 )
+
+
+def pad(scale):
+    return [
+        (0, pulse(96 * scale, 0.182, 42, 0.007), 0.91),
+        (0.008, pulse(237 * scale, 0.15, 128, 0.009), 0.6),
+        (0.026, pulse(1090, 0.114, 544, 0.011), 0.24),
+    ]
+
+
+sound("pad", 0.21, pad(1))
+sound(
+    "pads",
+    0.26,
+    pad(0.93) + [(t + 0.041, y, gain * 0.9) for t, y, gain in pad(1.1)],
+)

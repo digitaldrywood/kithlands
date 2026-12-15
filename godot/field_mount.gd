@@ -5,6 +5,8 @@ signal hoofbeat(pair: bool)
 const Jump := preload("res://field_jump.gd")
 
 const GAITS := {
+	"nightfin": {"spacing": .17, "stride": 1.07, "limb": 1.01, "rise": .067, "phase": .83, "drop": .046},
+	"moonclaw": {"spacing": .187, "stride": .94, "limb": .86, "rise": .052, "phase": .74, "drop": .044},
 	"bay": {"spacing": .21, "stride": 1., "limb": 1., "rise": .067, "phase": .88, "drop": .047},
 	"ram": {"spacing": .177, "stride": .84, "limb": .8, "rise": .082, "phase": .62, "drop": .043},
 	"boar": {"spacing": .192, "stride": .89, "limb": .82, "rise": .048, "phase": .77, "drop": .046},
@@ -50,6 +52,10 @@ var _cycle := 0.
 var _weight := 0.
 var _gait: Dictionary
 var _strikes := PackedFloat64Array()
+var _tail: Array[Node3D] = []
+var _tendrils: Array[Node3D] = []
+var _bearing := 0.
+var _bend := 0.
 
 
 class Leg:
@@ -138,7 +144,7 @@ class Leg:
 		thigh.rotation.x = angle - upper - body.basis.get_euler().x - swivel
 		shin.rotation.x = calf - lower - (angle - upper)
 		foot.rotation.x = (
-			(1.02 if fore else .68) * maxf(tuck, flex * flex * weight) - (calf - lower)
+			(1.02 if fore else .68) * maxf(tuck, flex * flex * weight) * smoothstep(0., .05, contact.y) - (calf - lower)
 		)
 
 
@@ -150,6 +156,12 @@ func setup(model: String) -> bool:
 		return false
 	var rig := asset.instantiate()
 	add_child(rig)
+	for item in rig.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = item.mesh
+		for i in mesh.get_surface_count():
+			var material := mesh.surface_get_material(i) as StandardMaterial3D
+			if material and mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+				material.vertex_color_use_as_albedo = true
 	_barrel = rig.get_node("Barrel")
 	_back = _barrel.position
 	_saddle = _barrel.get_node("Saddle")
@@ -157,6 +169,14 @@ func setup(model: String) -> bool:
 	_poll = _crest.get_node("Poll")
 	_dock = _barrel.get_node("Dock")
 	_switch = _dock.get_node("Switch")
+	if model == "moonclaw":
+		var arch := _switch.get_node("Arch")
+		_tail.assign([_dock, _switch, arch, arch.get_node("Sickle")])
+	elif model == "nightfin":
+		for i in 6:
+			var root := _barrel.get_node("Tendril%d" % i)
+			var wave := root.get_node("Wave%d" % i)
+			_tendrils.append_array([root, wave, wave.get_node("Tip%d" % i)])
 	_gait = GAITS[model]
 	var spacing: float = _gait.spacing
 	_strikes = PackedFloat64Array([0., spacing, 2. * spacing])
@@ -186,6 +206,10 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_time += dt
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
+	var facing := global_rotation.y
+	var turn := angle_difference(_bearing, facing) / maxf(dt, .001) if dt > 0. else 0.
+	_bend = lerpf(_bend, clampf(-turn * .055, -.24, .24), 1. - exp(-dt * 5.))
+	_bearing = facing
 	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
 	stride *= _gait.stride
 	_weight = lerpf(_weight, smoothstep(.06, 1.32, speed), 1. - exp(-dt * 18.))
@@ -212,10 +236,22 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_poll.rotation.y = .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
-	_dock.rotation.x = .32 * _weight + .1 * sin(beat) * gait
-	_dock.rotation.z = .18 * sin(_time * 2.1)
-	_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
-	_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
+	if _tail:
+		_tail[0].rotation = Vector3(-.09 * _weight - .05 * air, _bend * .6, .072 * sin(_time * 2.1))
+		_tail[1].rotation = Vector3(-.054 * air + .034 * sin(beat) * gait, _bend * .3, .04 * sin(_time * 2.1 - .8))
+		_tail[2].rotation.x = -.067 * air
+		_tail[3].rotation.x = .09 * sin(_time * 2.3)
+	else:
+		_dock.rotation.x = .32 * _weight + .1 * sin(beat) * gait
+		_dock.rotation.z = .18 * sin(_time * 2.1)
+		_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
+		_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
+	for i in _tendrils.size():
+		var joint := i % 3
+		var wave := _time * 2.4 - joint * .95 - floori(i / 3.) * 1.24
+		var trail := sin(beat - joint * .84) * gait
+		var curl := .066 * sin(wave) + .04 * trail + .075 * air
+		_tendrils[i].rotation = Vector3(curl, .077 * cos(wave) + _bend * .42, 0.)
 	_shade.set_shader_parameter(&"lift", lift)
 	if not leap and speed > .2 and distance <= .95:
 		for i in _strikes.size():

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Mythical mounts
+
+[See Fenn and Sol in the saddle](proofs/expedition-first-Xlwdq7iT/mythical.webp). The upper views show the mounted actors in Godot on Metal. The lower views show the jumps in Chrome. Fenn sits sideways on the Tideglass Nightfin. Its six tendrils trail through turns. Sol’s Moonclaw Behemoth swings its segmented tail clear of the rider during jumps. Both have soft paw sounds.
+
+Rebuild each model with `python3 scripts/rebuild_field_art.py --only mount_nightfin` or `python3 scripts/rebuild_field_art.py --only mount_moonclaw`. The six mounts passed field_jump_test.gd at 30, 60 and 120 Hz. Both new riders passed the native purchase and riding checks and the browser expedition-mount.mjs flow through a server restart. Each purchase cost 100 gold.
+
 ## December 15 · Mounted jumps
 
 [Watch the old jump on the left and the revised jump on the right](proofs/expedition-first-Xlwdq7iT/landing.mp4). Both are in-engine side views of Alden’s horse at the same playback rate. The earlier 0.77 m arc took 0.496 seconds of flight, equivalent to 25 m/s². The new arc starts and ends 0.09 m above the resting saddle, reaches the same peak and uses 9.81 m/s² in flight. Reduced motion scales the height and acceleration together to preserve timing.

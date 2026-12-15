@@ -1090,7 +1090,7 @@ func animate(
 	if _swimmer:
 		var previous_half := floori(_swimmer.cycle / PI)
 		var wave: float = _swimmer.beat(dt, _move, _run, _bank, fallen)
-		if _swimming_forward and fallen == 0. and not leap and previous_half != floori(_swimmer.cycle / PI):
+		if not riding and _swimming_forward and fallen == 0. and not leap and previous_half != floori(_swimmer.cycle / PI):
 			footfall.emit(_rig.global_position, true)
 		offset.y = job.hips.y * _work
 		offset.x += wave * .33
@@ -1334,8 +1334,9 @@ func animate(
 			rotation = lerpf(rotation, support.swivel * (-.4 if lead else 1.), support.weight)
 			grip = lerpf(grip, support.grip * (-.35 if lead else 1.), support.weight)
 		if riding:
-			arm = -.46
-			elbow = -.82
+			var brace := leap.tuck if leap else 0.
+			arm = -.46 + .11 * brace
+			elbow = -.82 - .54 * brace
 			spread = .14
 			rotation = -.34 * sign_side
 			grip = 0.

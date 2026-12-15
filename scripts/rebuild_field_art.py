@@ -17,6 +17,8 @@ RECIPES = {
     "mounts": "mount_bay mount_ram",
     "mount_stag": "mount_stag",
     "mount_boar": "mount_boar",
+    "mount_moonclaw": "mount_moonclaw",
+    "mount_nightfin": "mount_nightfin",
     "nocturnes": "wolf bat",
     "reliquary": "goblin slime boss archivist",
     "home_predators": "reef_mantis kiln_newt",

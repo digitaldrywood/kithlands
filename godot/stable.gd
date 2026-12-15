@@ -82,7 +82,7 @@ func _studio() -> void:
 	if not preview.setup(offer.model):
 		_close()
 		return
-	var tall: bool = offer.model == "stag"
+	var tall: bool = offer.model in ["stag", "moonclaw"]
 	var center := 1.57 if tall else 1.05
 	camera.size = 3.55 if tall else 2.8
 	camera.position = Vector3(0., center + .85, 6.)

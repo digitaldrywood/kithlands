@@ -26,6 +26,13 @@ func beat(dt: float, move: float, run: float, turn: float, fallen: float) -> flo
 func settle(
 	bones, base: Transform3D, dt: float, work: float, load: float, flinch: float
 ) -> Transform3D:
+	if bones.riding:
+		var side := Quaternion.from_euler(Vector3(-.16, .21, -1.21 + .04 * sin(cycle)))
+		var fin := Quaternion.from_euler(Vector3(.12 * sin(cycle - .72), -.11, .14 * cos(cycle)))
+		bones.set_bone_pose_rotation(bones._ids.Tail, base.basis.get_rotation_quaternion().inverse() * side)
+		bones.set_bone_pose_rotation(bones._ids.Fluke, fin)
+		_ready = false
+		return base
 	var move: float = bones._move
 	var fallen: float = bones.fallen
 	var sweep: float = (1. - .66 * work) * (1. - fallen)

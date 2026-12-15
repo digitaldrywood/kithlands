@@ -100,15 +100,20 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		var expected: float = profile.height * (.44 if reduced else 1.)
 		check(absf(peak - expected) < .02, model + " wrong clearance")
 		check(not actor.jumping and absf(actor.rig.position.y - seated_height) < .02, model + " bad landing")
+	var soles := {}
+	for leg in saddle._legs:
+		soles[leg] = leg.contact - leg.rest
 	for rate in [30, 60, 120]:
-		_canter(actor, profile, model, rate)
+		_canter(actor, profile, model, rate, soles)
+		if model in ["moonclaw", "nightfin"]:
+			_turn(model, rate)
 	actor.set_mount("")
 	actor._process(.016)
 	check(actor.shadow.visible and not actor.bones.riding, model + " failed dismount")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 
-func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int) -> void:
+func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int, soles: Dictionary) -> void:
 	var dt := 1. / rate
 	var saddle = actor.mount
 	var arc := preload("res://field_jump.gd").new(profile, false)
@@ -116,21 +121,102 @@ func _canter(actor: ACTOR, profile: Dictionary, model: String, rate: int) -> voi
 	var front := 0.
 	var rear := 0.
 	var speed := 0.
-	var last: float = saddle.seat.origin.y
-	while arc.advance(dt):
-		saddle.advance(dt, Vector3.FORWARD * 6.67 * dt, arc)
+	var travel := Vector3.BACK * 6.67 * dt
+	var previous := {}
+	var planted := {}
+	var stance := {}
+	var landed := {}
+	var max_error := 0.
+	var max_slide := 0.
+	var max_speed := 0.
+	var max_turn := 0.
+	var lowest := 0.
+	var label := "%s %d Hz" % [model, rate]
+	for tick in range(-rate, ceili(arc._duration * rate) + rate / 2):
+		var jumping := tick >= 0 and tick * dt < arc._duration and arc.advance(dt)
+		var last: float = saddle.seat.origin.y
+		saddle.advance(dt, travel, arc if jumping else null)
 		speed = maxf(speed, absf(saddle.seat.origin.y - last) / dt)
-		last = saddle.seat.origin.y
 		for leg in saddle._legs:
-			check(leg.contact.y > -.001, model + " underground hoof")
-			if arc.flight > .89 and leg.contact.y < .002:
+			var foot: Transform3D = saddle.global_transform.affine_inverse() * leg.foot.global_transform
+			var sole: Vector3 = foot * soles[leg]
+			var down: bool = absf(leg.contact.y) < .00001
+			lowest = minf(lowest, sole.y)
+			if down:
+				max_error = maxf(max_error, sole.distance_to(leg.contact))
+				if tick < 0:
+					stance[leg] = true
+			if jumping and arc.flight > .89 and sole.y < .002:
+				landed[leg] = true
 				if leg.fore and front == 0.:
 					front = arc._elapsed
 				elif not leg.fore and rear == 0.:
 					rear = arc._elapsed
-	check(front > 0. and rear - front > .055 and rear - front < .22, model + " landing order")
-	check(speed < 4.9, model + " saddle speed spike")
-	print("%s %d Hz: %.3f s between contacts, peak seat speed %.2f m/s" % [model, rate, rear - front, speed])
+			if previous.has(leg):
+				var before: Transform3D = previous[leg]
+				max_speed = maxf(max_speed, foot.origin.distance_to(before.origin) / dt)
+				max_turn = maxf(max_turn, foot.basis.get_rotation_quaternion().angle_to(before.basis.get_rotation_quaternion()) / dt)
+				if tick < 0 and tick > -rate / 2 and down and planted[leg]:
+					max_slide = maxf(max_slide, (sole + travel).distance_to(before * soles[leg]) / dt)
+			previous[leg] = foot
+			planted[leg] = down
+	check(stance.size() == 4 and landed.size() == 4, label + " missing foot contacts")
+	check(front > 0. and rear - front > .055 and rear - front < .22, label + " landing order")
+	check(speed < 4.9, label + " saddle speed spike")
+	check(max_error < .005 and lowest > -.005, label + " sole missed the ground")
+	check(max_slide < .08, label + " sliding through stance")
+	check(max_speed < 16. and max_turn < 40. and max_turn * dt < 1., label + " hoof snapped")
+	print("%s: %.3f s between contacts, peak seat speed %.2f m/s, planted error %.2f mm, slide %.3f m/s" % [label, rear - front, speed, max_error * 1000., max_slide])
+
+
+func _turn(model: String, rate: int) -> void:
+	var dt := 1. / rate
+	var label := "%s %d Hz" % [model, rate]
+	var tips := ["Dock/Switch/Arch/Sickle"]
+	if model == "nightfin":
+		tips.clear()
+		for i in 6:
+			tips.append("Tendril%d/Wave%d/Tip%d" % [i, i, i])
+	var traces := []
+	for direction in [-1., 1.]:
+		var mount := preload("res://field_mount.gd").new()
+		root.add_child(mount)
+		mount.rotation.y = PI - .1
+		if not mount.setup(model):
+			check(false, label + " missing turn rig")
+			mount.free()
+			return
+		var nodes: Array[Node3D] = []
+		for path in tips:
+			var tip := mount._barrel.get_node_or_null(path) as Node3D
+			if not tip:
+				check(false, label + " missing " + path)
+				mount.free()
+				return
+			nodes.append(tip)
+		var trace := []
+		for tick in 2 * rate:
+			if tick < rate:
+				mount.rotate_y(direction * 2. * dt)
+			mount.advance(dt, Vector3.BACK * 6.67 * dt)
+			var sample := []
+			for tip in nodes:
+				var local := mount._barrel.global_basis.inverse() * tip.global_basis
+				sample.append(local.get_rotation_quaternion())
+			trace.append(sample)
+		traces.append(trace)
+		mount.free()
+	for i in tips.size():
+		var left: Quaternion = traces[0][rate - 1][i]
+		var right: Quaternion = traces[1][rate - 1][i]
+		var bend := left.angle_to(right)
+		var residual: float = traces[0][-1][i].angle_to(traces[1][-1][i])
+		check(bend > .04 and residual < .01, label + " turn response " + tips[i])
+		for trace in traces:
+			var peak := 0.
+			for tick in range(1, trace.size()):
+				peak = maxf(peak, trace[tick][i].angle_to(trace[tick - 1][i]) / dt)
+			check(peak < 8., label + " snapped " + tips[i])
 
 
 func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
