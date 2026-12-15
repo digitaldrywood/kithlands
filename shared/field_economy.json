@@ -1,6 +1,13 @@
 {
   "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {"opening":["main_hand","body"],"party_chance":80},
+  "starter_rewards": {
+    "ordinary_through": 3,
+    "max_rarity": "uncommon",
+    "stat_cap_through": 2,
+    "stat_cap": 3,
+    "heirloom": "rare"
+  },
   "wear_tiers": [
     {"level":1, "minimum":1, "primary":0},
     {"level":3, "minimum":3, "primary":1},

@@ -283,13 +283,16 @@ func (f *fieldSession) chronicleReward(d storyDef) string {
 	if f.Marks[key] > 0 {
 		return ""
 	}
-	for _, g := range f.economy.Equipment {
-		if g.Slot == d.Chronicle.Reward && g.Role == f.hero(d.ID).Role {
-			f.questItem(key, 1)
-			return f.rollGear(g.ID, 2)
-		}
+	hero := f.hero(d.ID)
+	piece := f.classPiece(hero, d.Chronicle.Reward)
+	if piece.ID == "" {
+		return ""
 	}
-	return ""
+	quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
+	item := f.rollLimitedItem(piece.ID, quality, quality)
+	f.questItem(key, 1)
+	f.storeGear(item)
+	return f.fittedFor(item, hero).Name
 }
 
 // Leaving midway through a replay must not lock previously earned contracts.

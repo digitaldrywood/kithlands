@@ -31,6 +31,15 @@ func TestCareerRewards(t *testing.T) {
 						t.Fatal("opening armor", item, h)
 					}
 				}
+				story := f.story(h.ID)
+				n := len(f.Equipment)
+				if f.chronicleReward(story) == "" || len(f.Equipment) != n+1 || f.chronicleReward(story) != "" {
+					t.Fatal("expected exactly one heirloom")
+				}
+				heirloom := f.Equipment[n]
+				if heirloom.Slot != story.Chronicle.Reward || heirloom.Rarity != "rare" || f.proficiency(h, heirloom) != "" {
+					t.Fatal("wrong heirloom", heirloom)
+				}
 				for _, id := range []string{f.story(h.ID).Council.Item, f.contract(h.ID).Relic} {
 					shown := f.heroPrize(h.ID, id)
 					got := f.awardHeroPrize(h.ID, id, 1)
@@ -125,5 +134,59 @@ func TestDropFillsPartyGapBeforeDuplicate(t *testing.T) {
 	f.rollGear("linden", 1)
 	if f.partyDrop(template, 0).ID != template.ID {
 		t.Fatal("fully supplied party should receive upgrades")
+	}
+}
+
+func TestStarterCreatureRewards(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 42
+	bat := f.foe("mill_bat")
+	for _, level := range []int{1, 2, 3, 4} {
+		bat.Level = level
+		f.Serial = 0
+		counts := map[string]int{}
+		peak := 0
+		for range 2000 {
+			item := f.creatureDrop(bat)
+			counts[item.Rarity]++
+			peak = max(peak, item.Power, item.Armor)
+			if level <= 3 && item.Rarity != "common" && item.Rarity != "uncommon" {
+				t.Fatal("excessive starter rarity", level, item)
+			}
+			if level <= 2 && peak > 3 {
+				t.Fatal("excessive starter stats", level, item)
+			}
+			if level == 4 {
+				f.Serial--
+				if item != f.rollItem("", 0) {
+					t.Fatal("higher level drop changed")
+				}
+			}
+		}
+		if counts["common"] == 0 || counts["uncommon"] == 0 || level == 4 && counts["rare"] == 0 || level >= 3 && peak <= 3 {
+			t.Fatal("missing reward tier", level, counts, peak)
+		}
+		t.Logf("level %d peak %d %v", level, peak, counts)
+	}
+	bat.Level = 1
+	f.Hunting = map[string]int{bat.ID: 1}
+	for range 100 {
+		item := f.creatureDrop(bat)
+		f.Serial--
+		if item != f.rollItem("", 0) {
+			t.Fatal("elite drop changed")
+		}
+	}
+}
+
+func TestStarterKillReward(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 42
+	f.Serial = 1
+	bat := f.foe("mill_bat")
+	f.hit(bat, 0, bat.HP, "link")
+	item := f.Drops[0].Items[0]
+	if item.Rarity != "uncommon" || max(item.Power, item.Armor) > 3 || item.Value != f.gearValue(1) {
+		t.Fatal("opening kill reward", item)
 	}
 }

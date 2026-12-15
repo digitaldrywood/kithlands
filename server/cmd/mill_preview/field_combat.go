@@ -383,7 +383,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		}
 		p.Items = append(p.Items, f.rollItem("", quality))
 	} else if s.Wins%2 == 1 {
-		p.Items = append(p.Items, f.rollItem("", 0))
+		p.Items = append(p.Items, f.creatureDrop(e))
 	}
 	stage := f.frontierStage()
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)

@@ -187,9 +187,18 @@ func (f *fieldSession) give(id string, count int) {
 	f.questItem(id, count)
 }
 
+type starterRewards struct {
+	OrdinaryThrough int    `json:"ordinary_through"`
+	MaxRarity       string `json:"max_rarity"`
+	StatCapThrough  int    `json:"stat_cap_through"`
+	StatCap         int    `json:"stat_cap"`
+	Heirloom        string
+}
+
 type economyRules struct {
-	Storage              storageRules `json:"-"`
-	WearTiers            []wearTier   `json:"wear_tiers"`
+	StarterRewards       starterRewards `json:"starter_rewards"`
+	Storage              storageRules   `json:"-"`
+	WearTiers            []wearTier     `json:"wear_tiers"`
 	Woodlot              woodlotRules
 	Nursery              nurseryRules
 	LegacyNames          map[string]string `json:"legacy_names"`
@@ -240,6 +249,15 @@ func (f *fieldSession) initEconomy(dir string) error {
 	}
 	if len(e.Equipment) == 0 || len(e.Rarities) == 0 || len(e.Affixes) == 0 {
 		return errors.New("no equipment")
+	}
+	r := e.StarterRewards
+	if r.StatCapThrough < 1 || r.OrdinaryThrough < r.StatCapThrough || r.StatCap < 1 || slices.Index(e.Rarities, r.MaxRarity) < 0 || slices.Index(e.Rarities, r.Heirloom) <= slices.Index(e.Rarities, r.MaxRarity) {
+		return errors.New("invalid starter rewards")
+	}
+	for _, a := range e.Affixes {
+		if max(a.Power, a.Armor) >= r.StatCap {
+			return errors.New("starter stat cap leaves no room for base stats")
+		}
 	}
 	if err := f.readStorage(dir); err != nil {
 		return err
@@ -573,7 +591,24 @@ func (f *fieldSession) rollGear(base string, quality int) string {
 	f.storeGear(m)
 	return f.fitted(m).Name
 }
+func (f *fieldSession) creatureDrop(enemy *foeState) fieldItem {
+	r := f.economy.StarterRewards
+	if enemy.Level < 1 || enemy.Level > r.OrdinaryThrough || f.elite(enemy) {
+		return f.rollItem("", 0)
+	}
+	item := f.rollLimitedItem("", 0, slices.Index(f.economy.Rarities, r.MaxRarity))
+	if enemy.Level <= r.StatCapThrough {
+		item.Power = min(item.Power, r.StatCap)
+		item.Armor = min(item.Armor, r.StatCap)
+	}
+	return item
+}
+
 func (f *fieldSession) rollItem(base string, quality int) fieldItem {
+	return f.rollLimitedItem(base, quality, len(f.economy.Rarities)-1)
+}
+
+func (f *fieldSession) rollLimitedItem(base string, quality, ceiling int) fieldItem {
 	e := f.economy
 	f.Serial++
 	roll := rand.New(rand.NewPCG(uint64(f.Serial), uint64(f.Seed)))
@@ -590,10 +625,10 @@ func (f *fieldSession) rollItem(base string, quality int) fieldItem {
 		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(f.Serial)))
 		m = f.partyDrop(m, pick.IntN(600))
 	}
-	for quality < len(e.Rarities)-1 && roll.IntN(3) == 0 {
+	for quality < ceiling && roll.IntN(3) == 0 {
 		quality++
 	}
-	quality = min(quality, len(e.Rarities)-1)
+	quality = min(quality, ceiling)
 	m.Rarity = e.Rarities[quality]
 	m.Level = f.activeLevel()
 	m.Quantity = 1
