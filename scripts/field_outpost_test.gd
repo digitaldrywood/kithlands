@@ -73,7 +73,7 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			check(station.shutters.panes.visible, "served oven")
 		check(station.visible and station.transform.is_finite(), id + " invalid active model")
 		check(not parked.is_equal_approx(station.transform), id + " missing state change")
-	for mask in [0, 2, 4, 3, 5, 1, 7, 0]:
+	for mask in [0, 3, 5, 7, 0, 5, 3, 7, 2, 4, 6, 1, 0]:
 		stations.refresh({"lit": mask})
 		for i in 3:
 			var active := bool(mask & (1 << i))
@@ -83,6 +83,8 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			if id == "fenn":
 				check(station.buoy.get_parent() == station, "buoy detached from cage")
 				check(station.buoy.ripple.visible == active, "buoy ripple mismatched signal")
+			if id == "vara":
+				check(is_equal_approx(station.rotation.x, -.14 if active else -2.81), "mirror tilt mismatched signal")
 			if id == "rook":
 				check(station.vent.get_parent() == station.get_parent(), "vent moves with cap")
 				check(station.vent.vapor.visible == active, "vent plume mismatched signal")
@@ -115,5 +117,5 @@ func _run() -> void:
 			inspect(id, book[id], library)
 			library.free()
 	if not failed:
-		print("9 outposts and 27 reactive apparatuses checked across 8 progress transitions")
+		print("9 outposts and 27 reactive apparatuses checked across all eight lighting states")
 	quit(1 if failed else 0)

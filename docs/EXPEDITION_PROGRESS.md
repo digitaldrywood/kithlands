@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Linked stations
+
+Rook’s vents and Vara’s mirrors start dark on new journeys. Each station changes a different set of lights. Travel interrupts a turn, and the journal suggests a recoverable next step after a wrong move. The campaign drove all nine errands through reloads. Separate tests solved both puzzles from all eight saved configurations each. Godot checked the station visuals in source and packed scenes. The field suite passed 551 tests with 20 skipped. Go vet, other Go packages, data validation and balance simulation passed.
+
+Native and browser views used isolated saves at the stations and hosts. See [Rook’s vents](proofs/expedition-links-g6Dud61o/vents.webp) and [Vara’s mirrors](proofs/expedition-links-g6Dud61o/mirrors.webp).
+
 ## December 15 · Conversations in the world
 
 [Chrome at 1087 × 843](proofs/expedition-council-yVrdDfv9/pledge.webp) shows a right-click on Ada, a preview with no reply sent and a single confirmed pledge. [Touch emulation at 720 × 1280](proofs/expedition-council-yVrdDfv9/ulla.webp) shows a tap on Ulla, a tap on the third reply and the reward. A separate run chose the first reply to check the correction. The Vale offer at Elin still accepts a quest without moving the party.

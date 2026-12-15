@@ -24,17 +24,17 @@
     "paths":[[[0,25],[0,42],[-13,39],[-28,48],[-19,58],[-4,65],[8,57],[30,58],[36,43],[25,25]],[[0,42],[8,57]]]
   },
   "rook": {
-    "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "item":"amber", "gold":18, "level":1, "xp":18,
+    "host":"Evre", "name":"Breath of the caldera", "district":"Red Lung", "role":"Miner", "mode":"links", "links":[3,2,6], "litLabel":"open", "darkLabel":"closed", "tasks":[{"action":"Turn the valve","seconds":1.4}], "item":"amber", "gold":18, "level":1, "xp":18,
     "hook":"“I know the hum of every vent south of the orchard. Today I can hear the glass cooling on my bench.”",
     "active":"“I can hear the vents from here. We need all three humming together before I can open the kiln.”",
     "ready":"“Hear that low chord? All three vents are clear. I’ve saved you some of our best amber.”",
-    "help":"Open all three vents. Cinder and Garnet each reverse their own vent and the middle one. Crown reverses all three. Watch which vents glow.",
+    "help":"Open all three vents. The Cinder and Garnet valves each switch their own vent and Crown. The Crown valve controls only Crown. Look for steam.",
     "finish":"“I can finally take this mask off. Look, the little ones are drawing in the steam on the nursery windows.”",
     "stops":[
       {"x":1,"z":42,"name":"Evre’s cooling shelf","model":"Anvil","line":"The lava is low. The western vent is safe to approach."},
-      {"x":-29,"z":45,"name":"Cinder vent","model":"Basalt","line":"Steam hisses through the western chimney."},
+      {"x":-29,"z":45,"name":"Cinder vent","model":"Basalt","line":"The western valve rattles in its seat."},
       {"x":0,"z":66,"name":"Crown vent","model":"Cinder","line":"The mountain heaves beneath the glass."},
-      {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"A red seam opens in the eastern ridge."}
+      {"x":28,"z":45,"name":"Garnet vent","model":"Ore","line":"The eastern pipe knocks twice."}
     ],
     "hollow":{"name":"Caldera Orchard","seed":"pumpkin","cache":"Kiln watcher’s coffer","lesson":{"recipe":"reedplate","label":"Bracken mail","note":"Kiln watchers press fern ribs into hot links to leave vents for the orchard heat."},
       "branch":{"name":"Sulfur Flume","start":5,"end":6,"source":"barrow","via":[[-17,-35],[-27,-55],[-18,-61]]},
@@ -118,16 +118,16 @@
     "paths":[[[-24,-24],[-33,-36],[-31,-58],[-13,-63],[2,-65],[19,-60],[31,-53],[33,-38],[24,-24]],[[0,-24],[0,-39],[-12,-48],[-31,-58]],[[0,-39],[17,-43],[31,-53]]]
   },
   "vara": {
-    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "item":"crystal", "gold":18, "level":1, "xp":18,
+    "host":"Io", "name":"The second sunrise", "district":"Mirror Sound", "role":"Hermit", "mode":"links", "links":[5,6,4], "litLabel":"shining", "darkLabel":"dark", "tasks":[{"action":"Tilt the mirror","seconds":1.2}], "item":"crystal", "gold":18, "level":1, "xp":18,
     "hook":"“Ice shut the sun out of the southern court. I promised the readers downstairs I’d bring them a sunrise.”",
     "active":"“I’ve trimmed the library lamps. We’ll need them until all three mirrors catch the light.”",
     "ready":"“All three mirrors are shining. Come take your crystal while the light’s on it.”",
-    "help":"Light all three mirrors. Each side mirror reverses itself and the middle mirror. Noon reverses all three. Follow the reflected light.",
+    "help":"Light all three mirrors. Tilting Morning or Noon also flips Evening. Tilt Evening to change only its own reflection.",
     "finish":"“I’ve tended the library lamps for years. It took one shaft of sunlight to show me the ink was blue.”",
     "stops":[
       {"x":-24,"z":42,"name":"Io’s lantern room","model":"Silverleaf","line":"Io brushes the snow from your sleeves and opens the shutters."},
-      {"x":-27,"z":64,"name":"Morning mirror","model":"Frost","line":"The ice catches a line of pale light."},
-      {"x":7,"z":54,"name":"Noon mirror","model":"Prism","line":"Three shafts of light cross in the glass."},
+      {"x":-27,"z":64,"name":"Morning mirror","model":"Frost","line":"Frost flakes off the hinge."},
+      {"x":7,"z":54,"name":"Noon mirror","model":"Prism","line":"The prism clicks into its next notch."},
       {"x":33,"z":40,"name":"Evening mirror","model":"Column","line":"Mist clears above the court."}
     ],
     "hollow":{"name":"The Blue Chasm","seed":"sunroot","cache":"Ice reader’s case","lesson":{"recipe":"guild_flaxlinen","label":"Flax linen","note":"Ice readers spin a green thread along the edge so a dropped line shows against snow."},

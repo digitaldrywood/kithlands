@@ -35,9 +35,27 @@ type detourPlan struct {
 	Host, Name, District, Role, Mode, Item   string
 	Hook, Help, Carry, Active, Ready, Finish string
 	Gold                                     int
-	Sequence                                 []int
+	Sequence, Links                          []int
+	LitLabel, DarkLabel                      string
 	Stops                                    []detourStop
 	Paths                                    [][][2]float64
+}
+
+func (p *detourPlan) validLinks() bool {
+	if p.Mode != "links" {
+		return len(p.Links) == 0
+	}
+	if len(p.Links) != 3 || len(p.Tasks) != 1 || p.LitLabel == "" || p.DarkLabel == "" {
+		return false
+	}
+	all := 0
+	for i, mask := range p.Links {
+		if mask < 1 || mask >= 7 || mask&(1<<i) == 0 {
+			return false
+		}
+		all ^= mask
+	}
+	return all == 7
 }
 
 func readDetours(dir string) (map[string]*detourPlan, error) {
@@ -67,8 +85,11 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	if p.XP < 1 || p.Level < 1 {
 		return nil, fmt.Errorf("invalid quest reward for %s", d.ID)
 	}
+	if !p.validLinks() {
+		return nil, fmt.Errorf("invalid linked stations for %s", d.ID)
+	}
 	for _, task := range p.Tasks {
-		if task.Action == "" || task.Seconds <= 0 || p.Mode == "order" || p.Mode == "links" {
+		if task.Action == "" || task.Seconds <= 0 || p.Mode == "order" {
 			return nil, fmt.Errorf("invalid detour task for %s", d.ID)
 		}
 	}

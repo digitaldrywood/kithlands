@@ -62,13 +62,19 @@ func (f *fieldSession) trail(d storyDef) trailState {
 		// move reverses a set of lights. The three masks are independent.
 		for keys := 1; keys < 8; keys++ {
 			v := t.mask
-			for i, m := range []int{3, 7, 6} {
+			for i, m := range p.Links {
 				if keys&(1<<i) != 0 {
 					v ^= m
 				}
 			}
 			if v == 7 {
-				t.next = bits.TrailingZeros(uint(keys)) + 1
+				best := -1
+				for i, mask := range p.Links {
+					lit := bits.OnesCount(uint(t.mask ^ mask))
+					if keys&(1<<i) != 0 && lit > best {
+						t.next, best = i+1, lit
+					}
+				}
 				break
 			}
 		}
@@ -175,7 +181,20 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 	bit := 1 << (n - 1)
 	switch p.Mode {
 	case "links":
-		f.Marks["lit:"+key] ^= [3]int{3, 7, 6}[n-1]
+		changed := p.Links[n-1]
+		f.Marks["lit:"+key] ^= changed
+		var signals []string
+		for i, stop := range p.Stops[1:] {
+			if changed&(1<<i) == 0 {
+				continue
+			}
+			state := p.DarkLabel
+			if f.Marks["lit:"+key]&(1<<i) != 0 {
+				state = p.LitLabel
+			}
+			signals = append(signals, stop.Name+" "+state)
+		}
+		line = strings.Join(signals, " · ")
 	case "order":
 		if n != t.next {
 			f.Marks["order:"+key] = 0
@@ -353,7 +372,7 @@ func (f *fieldSession) detourCard() *councilCard {
 	c := &councilCard{Quest: p.Name, Name: p.Host, HeroID: id, Clue: p.Hook, Question: p.Help, Response: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Solved: t.done, Replies: []answer{}}
 	item := f.material(p.Item)
 	c.Errand = &errandDetails{Work: f.detourWork(d, t), XP: f.questXP(p.Level, p.XP), Level: p.Level, Gold: p.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: 2, Lit: t.mask, Count: t.count, Goal: t.goal, Status: t.status()}
-	if p.Mode == "ferry" || p.Mode == "gather" {
+	if p.Mode == "ferry" || p.Mode == "gather" || p.Mode == "links" {
 		for _, stop := range p.Stops[1:] {
 			c.Errand.Steps = append(c.Errand.Steps, stop.Name)
 		}
@@ -412,9 +431,6 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 	case "reply:detour:" + d.ID + ":accept", "reply:detour:" + d.ID + ":refill":
 		if !f.trail(d).active {
 			f.questItem(key, 1)
-			if p.Mode == "links" {
-				f.Marks["lit:"+key] = 2
-			}
 			f.Marks["track:"+key] = 1
 		}
 		if p.Mode == "ferry" && p.Bakery == nil {

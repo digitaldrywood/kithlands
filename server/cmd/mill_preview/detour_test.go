@@ -254,7 +254,7 @@ func TestDetourHostConversation(t *testing.T) {
 				if info == nil || info.Item != f.material(p.Item).Name || info.Icon == "" || info.Quantity != 2 || info.Gold != p.Gold || info.Status != status || info.Count != old.count || info.Goal != old.goal || info.Lit != old.mask {
 					t.Fatalf("wrong quest details %+v", info)
 				}
-				if (len(info.Steps) == 3) != (p.Mode == "ferry" || p.Mode == "gather") || (info.Cargo != "") != old.load {
+				if (len(info.Steps) == 3) != (p.Mode == "ferry" || p.Mode == "gather" || p.Mode == "links") || (info.Cargo != "") != old.load {
 					t.Fatalf("wrong checklist %+v", info)
 				}
 				cargo := ""
@@ -450,8 +450,77 @@ func TestDetourTaskChannels(t *testing.T) {
 					}
 				}
 			}
-			if _, ok := f.siteAction(site); ok || f.trail(d).mask != 4 || f.Marks["work:"+site.ID] != 0 {
+			want, reversible := 4, d.Detour.Mode == "links"
+			if reversible {
+				want = d.Detour.Links[2]
+			}
+			if _, ok := f.siteAction(site); ok != reversible || f.trail(d).mask != want || f.Marks["work:"+site.ID] != 0 {
 				t.Fatal("incorrect task completion")
+			}
+		})
+	}
+}
+
+func TestLinkedStationRecovery(t *testing.T) {
+	for _, id := range []string{"rook", "vara"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			host := f.place(stopID(id, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply("reply:detour:" + id + ":accept")
+			if state := f.trail(d); !state.active || state.mask != 0 {
+				t.Fatal("new puzzle must start dark", state)
+			}
+			key := "lit:" + detourID(id)
+			path := filepath.Join(t.TempDir(), "puzzle.json")
+			for initial := range 8 {
+				f.Marks[key] = initial
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if g.trail(d).mask != initial {
+					t.Fatal("lost signal", initial)
+				}
+				visited := 0
+				for range 3 {
+					state := g.trail(d)
+					if state.ready {
+						break
+					}
+					if state.next < 1 || state.next > 3 || visited&(1<<state.next) != 0 {
+						t.Fatal("bad hint", initial, state)
+					}
+					visited |= 1 << state.next
+					s := g.place(stopID(id, state.next))
+					g.warp(s.point)
+					g.visitDetour(s)
+					next := g.trail(d)
+					if next.mask != state.mask^d.Detour.Links[state.next-1] || !strings.Contains(g.Progress.Message, s.Name) {
+						t.Fatal("wrong feedback", state, next, g.Progress.Message)
+					}
+				}
+				if !g.trail(d).ready || g.trail(d).next != 0 || initial == 0 && visited != 14 {
+					t.Fatal("incomplete route", initial, visited, g.trail(d))
+				}
+				g.warp(host.point)
+				g.visitDetour(host)
+				if c := g.conversation(); c == nil || c.Errand.Lit != 7 || c.Errand.Status != "ready" {
+					t.Fatal("missing reward", initial)
+				}
+			}
+			for _, bad := range [][]int{nil, {3, 7, 6}, {3, 2, 4}, {1, 1, 5}, {-1, 2, 6}, {3, 2, 14}} {
+				p := *d.Detour
+				p.Links = bad
+				if p.validLinks() {
+					t.Fatal("invalid puzzle", bad)
+				}
 			}
 		})
 	}
