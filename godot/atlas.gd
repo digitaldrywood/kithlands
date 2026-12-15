@@ -151,6 +151,8 @@ func _dungeon(at: Vector2) -> String:
 
 
 func _across_seal(at: Vector2) -> bool:
+	if center.x > 310 and center.x < 400:
+		return (at.y < -34) != (center.y < -34)
 	return (
 		center.x > 150 and _dungeon(center) == "Sunken Vault"
 		and (at.x >= 285) != (center.x >= 285)

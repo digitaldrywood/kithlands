@@ -16,6 +16,7 @@ type amberPlan struct {
 	Wings                []vaultRoom
 	Links                []int
 	Inscription          string
+	nextTree             [8]int
 }
 
 func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, int), room func(vaultRoom, point)) error {
@@ -31,7 +32,7 @@ func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, 
 		return fmt.Errorf("invalid amber court")
 	}
 	seen := map[int]bool{0: true}
-	for _, mask := range a.Links {
+	for tree, mask := range a.Links {
 		if mask < 1 || mask > 7 || seen[mask] {
 			return fmt.Errorf("unreachable amber puzzle")
 		}
@@ -41,6 +42,7 @@ func (f *fieldSession) buildCourt(dir string, floor func(vaultRoom, point, int, 
 		}
 		for _, n := range add {
 			seen[n] = true
+			a.nextTree[7^n] = tree
 		}
 	}
 	f.world.Sites = append(f.world.Sites, a.Gate)

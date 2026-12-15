@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Finding the way back
+
+[Native maps before and after](proofs/expedition-return-l4VFoOmf/routes.webp) show the next useful tree in Amber Court and the way back to the mine after defeating the Queen. The map dims the Heartwood Den while the party is outside it. Each tree shows whether its lamp is lit.
+
+[Chrome playthrough](proofs/expedition-return-l4VFoOmf/walk.webp) follows Yew, Ash and Elm to open the arch, then takes the stairs back to the Hermit’s area. The last row follows the completed Queen quest from the Silent Door into the mine. Both runs used disposable saves with underground enemies disabled to isolate navigation. Server tests cover all seven unsolved lamp patterns across a save and reload, both reward orders and duplicate claims.
+
 ## December 15 · Following the bells underground
 
 [Metal before and after](proofs/expedition-inlays-xHCHBxWk/doors.webp) shows the Silent Door, the opposite arch and the treasure branch. The game reads the bell locations from the server layout. The same symbol appears on the floor and above the doorway so changing the camera angle keeps the route visible. Underground scenes now use a rock ceiling on the horizon instead of outdoor clouds.

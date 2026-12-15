@@ -107,6 +107,25 @@ func _check_vault() -> void:
 	a.free()
 
 
+func _check_court() -> void:
+	var a := ATLAS.new()
+	var tree := {"id":"ash_key", "name":"Ash", "kind":"dial", "x":376., "z":0.}
+	var exit := {"id":"amber_return", "kind":"dungeon", "x":345., "z":-44.}
+	a.world = {"areas": [], "sites": [tree, exit]}
+	var frame := {"leader":0, "party":[{"x":350., "z":22.}], "available":["ash_key","amber_return"]}
+	a.update_state(frame)
+	check(a._on_layer(tree) and not a._on_layer(exit), "Court hides the den exit")
+	check(a._across_seal(Vector2(350, -44)), "Court blocks clicks into den")
+	check(PANEL._tree_status(tree, 5).ends_with("Off"), "Ash off between two lit trees")
+	check(PANEL._tree_status(tree, 2).ends_with("Lit"), "Only Ash lit")
+	frame.party[0].z = -40.
+	a.update_state(frame)
+	check(a._on_layer(exit) and not a._on_layer(tree), "Den hides court switches")
+	check(not a._across_seal(Vector2(350, -44)), "Den floor available")
+	a.options.free()
+	a.free()
+
+
 func _check_inlays() -> void:
 	var vault := preload("res://buried.gd")
 	for side: int in [-1, 1]:
@@ -130,6 +149,7 @@ func _check_inlays() -> void:
 func _initialize() -> void:
 	_check_vault()
 	_check_inlays()
+	_check_court()
 	_check_trail()
 	_check_companions()
 	var box := Rect2(-5, -5, 10, 10)

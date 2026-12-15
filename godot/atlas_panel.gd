@@ -111,6 +111,14 @@ static func _card(a, rect: Rect2):
 			_label(a, Vector2(pos.x, y + i * (body + 2)), lines[i], body, width, a.IVORY)
 
 
+static func _tree_status(site: Dictionary, lights: int) -> String:
+	var bit := preload("res://amber_court.gd").TREES.find(site.id)
+	if bit < 0:
+		return ""
+	var status := "Lit" if lights & (1 << bit) else "Off"
+	return "%s  ·  %s" % [site.name, status]
+
+
 static func _button(a, box: Rect2, site: Dictionary):
 	a.shortcuts[box] = site
 	var active: bool = site.id == a.compass.target_id
@@ -139,6 +147,10 @@ static func _button(a, box: Rect2, site: Dictionary):
 					previous = next
 		text += "  ·  %d m" % ceili(metres)
 		icon = "quest"
+	if site.kind == "dial":
+		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
+		if tree:
+			text = tree + ("  ·  %d m" % ceili(a.compass.bearing.length()) if active else "")
 	a.compass.icon(a, icon, ip, 29 if a.portrait else 22)
 	_label(
 		a,

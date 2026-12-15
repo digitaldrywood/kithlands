@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -46,6 +47,56 @@ func TestCourtLayout(t *testing.T) {
 		g.questSite(g.place("amber_return"))
 		if !g.near(g.court.Gate) {
 			t.Fatal("stranded")
+		}
+	}
+}
+
+func TestCourtJournalRoute(t *testing.T) {
+	for initial := range 7 {
+		f := fresh(t)
+		f.questItem("done:watch", 1)
+		f.questSite(f.court.Gate)
+		for i := range f.Foes {
+			f.Foes[i].HP = 0
+			f.Foes[i].Respawn = 600
+		}
+		f.Marks["amber:turns"] = int(f.Seed%7) ^ initial
+		for step := 0; step <= len(f.court.Wings); step++ {
+			var task journalEntry
+			for _, q := range f.frame(false).Quests {
+				if q.ID == "orchard" {
+					task = q
+					break
+				}
+			}
+			if task.Ready {
+				if task.Action != "use:amber_exit" || f.lights() != 7 {
+					t.Fatalf("lights %03b: wrong exit %s", initial, task.Action)
+				}
+				break
+			}
+			tree := f.place(strings.TrimPrefix(task.Action, "use:"))
+			if tree.Kind != "dial" || step == len(f.court.Wings) {
+				t.Fatalf("lights %03b: stuck at %03b following %q", initial, f.lights(), task.Action)
+			}
+			f.warp(tree.point)
+			before := f.lights()
+			v := pulse(f, fieldCommand{Action: task.Action})
+			if before == f.lights() {
+				t.Fatalf("%s did not toggle: %s", task.Action, v.Message)
+			}
+			if step == 0 {
+				path := filepath.Join(t.TempDir(), "court.json")
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = g
+				f.step(fieldCommand{}, f.last)
+			}
 		}
 	}
 }

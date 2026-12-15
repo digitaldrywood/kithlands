@@ -77,6 +77,63 @@ func TestVaultAssembly(t *testing.T) {
 	}
 }
 
+func TestVaultRewardDirections(t *testing.T) {
+	for _, order := range []string{"bells first", "queen first"} {
+		t.Run(order, func(t *testing.T) {
+			f := fresh(t)
+			check := func(id, action string, ready bool) {
+				t.Helper()
+				for _, q := range f.frame(false).Quests {
+					if q.ID == id {
+						if q.Action != action || q.Ready != ready {
+							t.Fatalf("%s at %v got %s ready=%v, want %s ready=%v", id, f.anchor(), q.Action, q.Ready, action, ready)
+						}
+						return
+					}
+				}
+				t.Fatalf("missing %s", id)
+			}
+			claim := func(id, npc string) {
+				t.Helper()
+				f.warp(f.place(npc).point)
+				check(id, "quest:"+id, true)
+				if !f.questAction("quest:"+id) || f.questAction("quest:"+id) {
+					t.Fatalf("expected one reward for %s", id)
+				}
+			}
+			f.questItem("done:mine", 1)
+			f.questSite(f.place("gateway"))
+			check("bells", "use:dawn", false)
+			f.questSite(f.place("dusk"))
+			f.questSite(f.place("dusk"))
+			check("bells", "use:dawn", false)
+			f.questSite(f.place("dawn"))
+			check("bells", "use:vault_exit", true)
+			if order == "bells first" {
+				f.questSite(f.place("vault_exit"))
+				claim("bells", "shaft")
+				f.questSite(f.place("gateway"))
+				check("queen", "use:vault_seal", false)
+			}
+			f.questSite(f.place("vault_seal"))
+			f.questKill(f.foe("vault_belfry"))
+			if order == "queen first" {
+				check("bells", "use:vault_return", true)
+				f.questSite(f.place("vault_return"))
+				claim("bells", "shaft")
+			} else {
+				check("queen", "use:vault_return", true)
+				f.questSite(f.place("vault_return"))
+			}
+			f.questSite(f.place("gateway"))
+			check("queen", "use:vault_exit", true)
+			f.questSite(f.place("vault_exit"))
+			check("queen", "use:warden", true)
+			claim("queen", "warden")
+		})
+	}
+}
+
 func TestHuntingGrounds(t *testing.T) {
 	f := fresh(t)
 	f.questItem("done:letter", 1)

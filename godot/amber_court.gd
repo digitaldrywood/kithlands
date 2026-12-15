@@ -1,6 +1,7 @@
 extends Node3D
 ## Living amber lamps follow the server puzzle mask. Dormant trees still have
 ## an unlit prism, so a player without colour vision can read the change.
+const TREES := ["elm_key", "ash_key", "yew_key"]
 var lamps := {}
 var den: Vector3
 var roots: MeshInstance3D
@@ -19,7 +20,7 @@ func site(region: Node, s: Dictionary) -> void:
 	var x: float = s.x
 	var z: float = s.z
 	if s.kind == "dial":
-		var bit := ["elm_key", "ash_key", "yew_key"].find(s.id)
+		var bit := TREES.find(s.id)
 		region.place("Seal", x, z, .72, 0, .015)
 		region.place("Prism", x, z - .36, .68, 0)
 		var beacon: MeshInstance3D = region.prop("Ember", x, z - .36)

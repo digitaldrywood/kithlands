@@ -690,7 +690,7 @@ Test real gameplay flows including:
 - [x] Gathering
 - [x] Crafting
 - [x] Equipping upgrades
-- [x] Exploring dungeons · [Seeded branch symbols](proofs/expedition-inlays-xHCHBxWk/doors.webp) and [Sunken Vault navigation](proofs/expedition-inlays-xHCHBxWk/chart.webp)
+- [x] Exploring dungeons · [Amber Court puzzle and quest returns](proofs/expedition-return-l4VFoOmf/walk.webp), [Seeded branch symbols](proofs/expedition-inlays-xHCHBxWk/doors.webp) and [Sunken Vault navigation](proofs/expedition-inlays-xHCHBxWk/chart.webp)
 - [x] Trading
 - [x] Saving
 - [x] Reloading

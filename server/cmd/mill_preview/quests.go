@@ -171,7 +171,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			dest = f.place("vault_exit")
 			if f.anchor().X > 285 {
 				dest = f.place("vault_return")
-			} else if q.ID == "bells" || q.ID == "queen" || q.Event == "kill:boss" && !row.Ready {
+			} else if !row.Ready && (q.ID == "bells" || q.ID == "queen" || q.Event == "kill:boss") {
 				dest = f.place("vault_seal")
 				for _, bell := range []string{"dawn", "dusk"} {
 					if f.Marks["visit:"+bell] == 0 {
@@ -190,7 +190,8 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 					dest = f.place("amber_arch")
 				}
 				if q.ID == "orchard" {
-					dest = f.place(f.court.Wings[0].Site.ID)
+					tree := f.court.nextTree[f.lights()]
+					dest = f.place(f.court.Wings[tree].Site.ID)
 					row.Objective = f.court.Inscription
 				}
 			}
