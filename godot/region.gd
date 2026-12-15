@@ -122,6 +122,7 @@ var renewal: MeshInstance3D
 var _season := -1
 var _landscape_root: Node3D
 var _heritage: Node3D
+var still_apparatus := false
 var _outposts := preload("res://homeland_outposts.gd").new()
 var _hall: Node3D
 var _workshop: Node3D
@@ -573,7 +574,7 @@ func refresh(data: Dictionary) -> void:
 	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
-		_outposts.refresh(data.get("detour", {}))
+		_outposts.refresh(data.get("detour", {}), still_apparatus)
 	var active: Array = data.get("available", [])
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]

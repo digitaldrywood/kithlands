@@ -155,6 +155,44 @@ func TestDetourPin(t *testing.T) {
 	}
 }
 
+func TestDetourCargoReload(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		if d.Detour.Mode != "ferry" {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			host := f.place(stopID(d.ID, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			f.reply("reply:detour:" + d.ID + ":accept")
+			path := filepath.Join(t.TempDir(), "delivery.json")
+			for _, want := range []string{d.ID, ""} {
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				loaded, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = loaded
+				view := f.frame(false).Detour
+				if view == nil || view.Cargo != want {
+					t.Fatalf("expected cargo %q after reload, got %+v", want, view)
+				}
+				if want != "" {
+					stop := f.place(view.Destination)
+					f.warp(stop.point)
+					f.visitDetour(stop)
+				} else if view.Lit != 1 || view.Destination != host.ID {
+					t.Fatalf("lost first delivery after reload: %+v", view)
+				}
+			}
+		})
+	}
+}
+
 func TestDetourHostApproach(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		t.Run(d.ID, func(t *testing.T) {
@@ -207,6 +245,13 @@ func TestDetourHostConversation(t *testing.T) {
 					t.Fatalf("host %s, got %+v, %+v", status, v.Detour, c)
 				}
 				p := d.Detour
+				cargo := ""
+				if action == "follow" && p.Mode == "ferry" {
+					cargo = d.ID
+				}
+				if v.Detour.Cargo != cargo {
+					t.Fatalf("cargo on %s: got %q, want %q", action, v.Detour.Cargo, cargo)
+				}
 				want := map[string]string{"offer": p.Hook, "active": p.Active, "ready": p.Ready, "done": p.Finish}
 				if c.Clue == "" || c.Clue != want[status] || (c.Question == "") != (status == "ready" || status == "done") {
 					t.Fatalf("unexpected dialogue for %s: %+v", status, c)

@@ -24,6 +24,7 @@ Finish and verify the following in ordinary play before expanding content. Keep 
 
 - [x] Use familiar MMO defaults. W/S move, A/D turn, Q/E strafe, right drag steers and enables A/D strafing, left drag looks without changing course, both buttons run forward. Support wheel zoom and easy camera reset. Keep clicks separate from drags and prevent world input through menus. Test on Mac and in the browser.
 - [x] Separate Bags (B), character gear, journal, map, crafting and party controls. Match key hints to the actual bindings and keep secondary actions out of the main bag view.
+- [x] Make [delivery items](proofs/expedition-cargo-YCi6pUoo/carry.webp) visible between pickup and handoff. Allow direct interaction with available errand fixtures.
 - [x] Give all nine homeland errand hosts [repeat conversations](proofs/expedition-quest-FbQ9Wdth/talk.webp), visible quest status and explicit acceptance and turn-in. Keep the current delivery on reload and let the player ask for directions.
 - [x] Let players click an NPC's body or label. Make the first harvest discoverable without permanent resource labels, including the required trade, learning it, gathering and receiving the item.
 - [x] Make crafting show known recipes, materials on hand, missing ingredients, required stations and the next useful action. Verify a fresh character can make and equip an upgrade unaided.
@@ -353,7 +354,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Geography
 - [ ] Climate · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
 - [ ] Lighting
-- [ ] Architecture
+- [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
 - [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources

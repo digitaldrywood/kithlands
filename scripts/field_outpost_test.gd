@@ -10,7 +10,7 @@ class Region:
 	extends Node3D
 	const BIOMES := preload("res://region.gd").BIOMES
 	var library: Dictionary
-	var materials := {"Craft": StandardMaterial3D.new()}
+	var materials := {"Craft": StandardMaterial3D.new(), "Thicket": StandardMaterial3D.new()}
 
 	func prop(key: String, x: float, z: float) -> MeshInstance3D:
 		var node := MeshInstance3D.new()
@@ -35,10 +35,13 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 	for mesh in scene.get_children():
 		region.library[str(mesh.name)] = mesh.mesh
 	check(region.library.has(id + "Booth"), id + " booth")
+	var camera := Camera3D.new()
+	region.add_child(camera)
 	var stations := Stations.new()
 	check(data.stops.size() == 4, id + " outpost count")
 	for i in range(1, 4):
 		var station := Mechanism.new()
+		station.site_id = str(i)
 		var spot: Dictionary = data.stops[i]
 		var at := Vector2(spot.x, spot.z)
 		station.install(region, id, i, at, [])
@@ -49,7 +52,25 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 		check(shift.length() > 1.86, id + " stand too near interaction point")
 		station._pose(0.)
 		var parked := station.transform
+		var focus := base.to_global(base.get_aabb().get_center())
+		var target := camera.get_viewport().get_visible_rect().get_center()
+		for angle in [-.9, 0., .84]:
+			camera.position = focus + Vector3(0, 4., 7.).rotated(Vector3.UP, angle)
+			camera.look_at(focus)
+			for touch in [false, true]:
+				check(stations.pick(camera, target, [station.site_id], touch) == station.site_id, id + " station miss")
+				check(stations.pick(camera, target, [], touch) == "", id + " unavailable station")
+				check(stations.pick(camera, Vector2.ZERO, [station.site_id], touch) == "", id + " empty corner")
+		if id == "alden":
+			var pane := station.shutters.to_global(Vector3(0, 2.89, -.6))
+			camera.position = pane + base.global_basis.z * 7.
+			camera.look_at(pane)
+			check(stations.pick(camera, target, [station.site_id], false) == station.site_id, "shutter miss")
+		if id == "alden":
+			check(not station.shutters.panes.visible, "unserved oven")
 		station._pose(1.)
+		if id == "alden":
+			check(station.shutters.panes.visible, "served oven")
 		check(station.visible and station.transform.is_finite(), id + " invalid active model")
 		check(not parked.is_equal_approx(station.transform), id + " missing state change")
 	for mask in [0, 2, 4, 3, 5, 1, 7, 0]:
@@ -60,6 +81,10 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 
 
 func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	check(book.size() == 9, "Expected nine districts")

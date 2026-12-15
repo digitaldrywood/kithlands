@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · The last bread boat
+
+[Kit’s basket and Linn’s cup](proofs/expedition-cargo-YCi6pUoo/carry.webp) hang from the leading hero’s wrist on foot. The server reads the existing load and delivery marks. A save before handoff restores the item and a save after handoff restores the completed stop. Combat and riding put the load away without changing the quest or the player’s gear. The jump checks include stowing and restoring the basket across nine mounts.
+
+[The three ovens on Mac](proofs/expedition-cargo-YCi6pUoo/ovens.webp) have shutters painted with a gull, wheat or a star. Each pair follows the server’s corresponding delivery bit. The close camera shows the oven before and after handoff. [Chrome mouse clicks](proofs/expedition-cargo-YCi6pUoo/deliver.webp) on the first window and third oven and [an emulated tap](proofs/expedition-cargo-YCi6pUoo/tap.webp) on the second oven each sent one interaction and removed the load. These runs used isolated saves staged near each stop. A [continuous Chrome run](proofs/expedition-cargo-YCi6pUoo/route.webp) from a loaded basket at the quay covered all three stops, both refills and the reward. The projection checks cover the 27 mechanisms at three camera angles with both native and streamed assets. The hit areas use local mesh bounds, so gaps inside a mechanism can also register a click.
+
 ## December 15 · Faces at the quay
 
 [Kit’s offer, progress, return and payment](proofs/expedition-residents-xBmXw4RT/bread.webp) pair a native Mac offer with Chrome on a separate returning save. Kit asks about the ovens, describes the shutters to watch for, acknowledges all three deliveries and finally pays Alden. [Touch emulation](proofs/expedition-residents-xBmXw4RT/touch.webp) shows acceptance and the distance between the characters after closing. Approaches to errand hosts, NPC sites and merchants stop 1.65 metres short on a clear final stretch. A second interaction within reach leaves the party in place.

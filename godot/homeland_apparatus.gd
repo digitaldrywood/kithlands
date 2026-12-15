@@ -2,7 +2,11 @@ extends MeshInstance3D
 ## The fixed stand and moving part share one parent. A socket transform
 ## (metres in origin_yards.py) animates from the actual survey/errand mask.
 ## No progress is inferred from motion or proximity.
+var site_id := ""
 var engaged := false
+var still := false
+const Shutters := preload("res://oven_shutters.gd")
+var shutters: Shutters
 var _region := ""
 var _station := 0
 var _phase := 0.
@@ -31,6 +35,10 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	if id == "fenn":
 		stand.scale *= 1.0 + .16 * (2 - n)
 	stand.material_override = r.materials.Craft
+	if id == "alden":
+		shutters = Shutters.new()
+		stand.add_child(shutters)
+		shutters.build(n)
 	if id == "oren":
 		preload("res://moonfen_mothers.gd").new("mother-" + str(n)).mount(
 			stand, n, r.materials.Thicket
@@ -66,14 +74,15 @@ func _backdrop(site: Vector2, rooms: Array) -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if not _ready_for_motion:
+	if still or not _ready_for_motion:
 		_amount = float(engaged)
 		_ready_for_motion = true
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
 		return
-	_phase += delta
+	if not still:
+		_phase += delta
 	_pose(smoothstep(0., 1., _amount))
 
 
@@ -81,7 +90,8 @@ func _pose(t: float) -> void:
 	var wave := sin(_phase * 1.72)
 	match _region:
 		"alden":
-			position = Vector3(0, 1., .62 + .49 * t)
+			position = Vector3(0, 1., .7 + .41 * t)
+			shutters.pose(t)
 		"rook":
 			position.y = .806 + .59 * t
 			rotation.y = t * PI

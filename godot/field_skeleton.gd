@@ -16,6 +16,8 @@ var career := "":
 			job.career = value
 			_style = _stance_for(value)
 
+var delivering := false
+var cargo_phase := 0.
 var robed := false:
 	set(value):
 		if robed == value:
@@ -1342,6 +1344,13 @@ func animate(
 			spread = .14
 			rotation = -.34 * sign_side
 			grip = 0.
+		if lead and delivering:
+			cargo_phase = beat
+			arm = -.17 + .18 * stride + .018 * breath
+			elbow = -.32 - .08 * _move
+			spread = .35 + .04 * _move
+			rotation = -.06
+			grip = -.11
 		_rotation("Glove" + side, Vector3(arm, rotation, sign_side * spread))
 		var wrist := Vector3(elbow, sign_side * attack * .21, grip)
 		if not lead and support.weight > 0.:

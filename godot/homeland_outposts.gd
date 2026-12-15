@@ -68,6 +68,7 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			region.lamp(p.x, p.y - 1.86, Color(region.BIOMES[id][2]), 2.62, 1.67)
 		else:
 			var control := Apparatus.new()
+			control.site_id = site.id
 			control.install(region, id, n, p, land.rooms)
 			apparatus.append(control)
 		_dress(region, id, p, n)
@@ -79,8 +80,39 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 		lights.append(light)
 
 
-func refresh(state: Dictionary) -> void:
+func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> String:
+	if apparatus.is_empty() or not available:
+		return ""
+	var origin := camera.project_ray_origin(mouse)
+	var ray := camera.project_ray_normal(mouse)
+	var nearest := 24.
+	var selected := ""
+	for control in apparatus:
+		if not is_instance_valid(control) or control.site_id not in available:
+			continue
+		var base := control.get_parent() as MeshInstance3D
+		var parts: Array[MeshInstance3D] = [base, control]
+		if control.shutters:
+			for part in control.shutters.get_children():
+				parts.append(part)
+		for part in parts:
+			if not part.is_visible_in_tree() or not (part.layers & camera.cull_mask):
+				continue
+			var local := part.global_transform.affine_inverse()
+			var bounds := part.get_aabb().grow(.15 if touch else .04)
+			var hit: Variant = bounds.intersects_ray(local * origin, local.basis * ray)
+			if hit == null:
+				continue
+			var distance := origin.distance_to(part.to_global(hit))
+			if distance < nearest and (not part.visibility_range_end or distance < part.visibility_range_end):
+				nearest = distance
+				selected = control.site_id
+	return selected
+
+
+func refresh(state: Dictionary, still := false) -> void:
 	for n in apparatus.size():
+		apparatus[n].still = still
 		apparatus[n].engaged = bool(int(state.get("lit", 0)) & (1 << n))
 	for i in lights.size():
 		lights[i].visible = (

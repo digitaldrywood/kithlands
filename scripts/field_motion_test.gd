@@ -32,6 +32,25 @@ func run() -> void:
 	actor.attire.refresh(
 		[], "Tank", "Mill Warden", {"starter_armor": "Mail", "starter_prop": "Stonecut"}
 	)
+	for parcel in ["alden", "oren"]:
+		actor.carry(parcel, false)
+		actor.goal = actor.position + Vector3.FORWARD
+		for frame in 34:
+			advance(actor, 1)
+			var wrist: Transform3D = actor.bones.get_bone_global_pose(actor.bones._ids.WristR)
+			var grip: Vector3 = actor.cargo.transform * (Vector3.UP * (.38 if parcel == "alden" else .29))
+			check(grip.distance_to(wrist * actor.attire.relics.hand.position) < .001, "cargo left hand")
+			check(actor.cargo.basis.y.dot(Vector3.UP) > .99, "cargo tilted")
+		check(actor.cargo.visible and not actor.attire.relics.hand.visible, "carry replaces held item")
+		actor.carry(parcel, true)
+		advance(actor, 1)
+		check(actor.cargo.basis.y.is_equal_approx(Vector3.UP), "still cargo")
+		actor.carry("", true)
+		advance(actor, 1)
+		check(not actor.cargo and actor.attire.relics.hand.visible, "delivered")
+	actor.position = Vector3.ZERO
+	actor.goal = actor.position
+	advance(actor, 60)
 	for library in ["menagerie", "sovereigns", "sentinels"]:
 		check(not ResourceLoader.has_cached("res://assets/" + library + ".glb"), "eager " + library)
 	if "--vault-first" in OS.get_cmdline_user_args():

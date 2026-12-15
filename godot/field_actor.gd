@@ -5,6 +5,10 @@ signal melee_contact(edge: Vector3)
 signal spell_release(point: Vector3, tint: Color)
 signal mend_release(point: Vector3, tint: Color)
 
+const Cargo := preload("res://errand_cargo.gd")
+var cargo: Cargo
+var _parcel := ""
+var _quiet_cargo := false
 var signature: MeshInstance3D
 var weave: RefCounted
 
@@ -451,6 +455,31 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 	bones.job.handcraft(site.get("kind", "craft"), _site_position(site), trade, panel.visible)
 
 
+func carry(parcel: String, quiet: bool) -> void:
+	_quiet_cargo = quiet
+	if _parcel == parcel:
+		return
+	_parcel = parcel
+	if parcel.is_empty():
+		cargo.queue_free()
+		cargo = null
+		return
+	if not cargo:
+		cargo = Cargo.new()
+		rig.add_child(cargo)
+		cargo.hide()
+	cargo.build(parcel)
+
+
+func _hang_cargo() -> void:
+	var wrist: Transform3D = bones.get_bone_global_pose(bones._ids.WristR)
+	var grip: Vector3 = wrist * attire.relics.hand.position
+	var height := .38 if _parcel == "alden" else .29
+	var sway := 0. if _quiet_cargo else .105 * motion * sin(bones.cargo_phase - .6)
+	var turn := Basis(Vector3.UP, PI * .5) * Basis(Vector3.BACK, sway)
+	cargo.transform = Transform3D(turn, grip - turn.y * height)
+
+
 func set_mount(model: String) -> void:
 	if model == _mount_model:
 		return
@@ -593,6 +622,7 @@ func _process(dt: float) -> void:
 	var contact: bool = bones.sample_swing(previous, attack)
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
+	bones.delivering = cargo != null and not (working or mount or down or _loss > 0. or attack > 0. or _charge or bones.support.weight > 0.)
 	bones.animate(dt, 0. if mount else motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
 	if mount:
 		mount.position.y = deck - PATCH_HEIGHT
@@ -617,6 +647,11 @@ func _process(dt: float) -> void:
 		# The swimmer plants a hand lower than the walking rigs on recovery.
 		stow = .11
 	attire.relics.animate(dt, phase, motion, hit, working or mount != null or _loss > stow, bones.flourish)
+	if cargo:
+		cargo.visible = bones.delivering
+		if cargo.visible:
+			attire.relics.hand.hide()
+			_hang_cargo()
 	if bones.salute_pitch > 0. and attire.relics.hand.mesh:
 		attire.relics.hand.rotation.x += bones.salute_pitch
 	var casting: bool = bones.swing_clock > 0. and (attire.relics.caster or bones.sun_cast)

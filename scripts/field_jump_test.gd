@@ -62,6 +62,7 @@ func _run() -> void:
 
 func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	var rest := actor.rig.transform
+	actor.carry("alden", false)
 	actor.set_mount(model)
 	if not actor.mount:
 		check(false, model + " missing")
@@ -70,6 +71,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 	actor.set_mount(model)
 	check(actor.mount == saddle and not actor.shadow.visible, model + " unstable mount")
 	actor._process(.016)
+	check(not actor.cargo.visible and not actor.bones.delivering, model + " cargo not stowed")
 	var seated: Transform3D = saddle.seat.affine_inverse() * actor.rig.transform
 	var seated_height := actor.rig.position.y
 	for reduced in [false, true]:
@@ -139,6 +141,8 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 			_turn(model, rate)
 	actor.set_mount("")
 	actor._process(.016)
+	check(actor.cargo.visible and actor.bones.delivering, model + " missing cargo after dismount")
+	actor.carry("", false)
 	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 

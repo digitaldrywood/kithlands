@@ -578,6 +578,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if host:
 			order("use:" + host)
 			return
+		var station: String = region._outposts.pick(camera, mouse, state.available, hud.touch)
+		if station:
+			order("use:" + station)
+			return
 		var page := Sign.resident_page(region.residents.locals, camera, mouse)
 		if page:
 			almanac.open(page)
@@ -795,6 +799,7 @@ func receive(data: Dictionary) -> void:
 	var arriving := state.is_empty()
 	var was_fighting: bool = state.get("combat", false)
 	state = data
+	region.still_apparatus = shelf.settings.values.motion > 0
 	region.refresh(data)
 	frontier.refresh(data)
 	wilderness.refresh(data)
@@ -881,6 +886,7 @@ func receive(data: Dictionary) -> void:
 			elif hostile and entity.cast.is_empty() and actors[entity.id].badge.is_visible_in_tree():
 				enemy_names.append(actors[entity.id].badge)
 	_refresh_loot(data)
+	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for i in data.party.size():
 		actors[data.party[i].id].attire.refresh(
 			data.inventory, data.party[i].role, data.party[i].class_name, data.party[i]
@@ -888,6 +894,7 @@ func receive(data: Dictionary) -> void:
 		var player = actors[data.party[i].id]
 		player.watch_hazards(data.enemies)
 		var leading: bool = i == int(data.leader)
+		player.carry(errand.get("cargo", "") if leading and not data.combat else "", shelf.settings.values.motion > 0)
 		var gather: String = data.get("gathering", "") if leading else ""
 		var helping: bool = data.party[i].tactic.has("channel")
 		# Rituals have no spell owner and still belong to the leader.
@@ -915,7 +922,6 @@ func receive(data: Dictionary) -> void:
 			areas.append(head)
 	study_site = {}
 	sign_index.follow(hero, self)
-	var errand: Dictionary = data.get("detour") if data.get("detour") else {}
 	for id in markers:
 		var marker = markers[id]
 		var site: Dictionary = sites[id]

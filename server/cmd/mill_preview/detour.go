@@ -7,6 +7,7 @@ import (
 )
 
 type detourView struct {
+	Cargo       string `json:"cargo,omitempty"`
 	Speaker     string `json:"speaker"`
 	Host        string `json:"host"`
 	Status      string `json:"status"`
@@ -145,6 +146,9 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	aim := p.Stops[t.next]
 	dest := stopID(d.ID, t.next)
 	frame.Detour = &detourView{Speaker: p.Host, Host: stopID(d.ID, 0), Status: t.status(), Destination: dest, Lit: t.mask, Complete: t.done}
+	if p.Mode == "ferry" && t.active && t.load && !t.done && !t.ready {
+		frame.Detour.Cargo = d.ID
+	}
 	row := journalEntry{ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Done: t.done}
 	if t.active {
 		row.Description = p.Help
