@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 15 · Riding across Sailcloth Quay
+
+[Compare the ferry approach on Metal](proofs/expedition-quay-LP2oe4ws/quay.webp). The upper pair shows the skiff across the walkway and then moored to the side. Both overhead captures include the new foot placement. The lower pair uses a close inspection camera and a fill light to show how the hull intersected the Nightfin. Normal play keeps the original lighting.
+
+[Chrome at the same quay](proofs/expedition-quay-LP2oe4ws/chrome.webp) shows the approach and a stationary jump from a low camera. The far path ends abruptly against the background at that angle. Horizon coverage remains open.
+
+At x −7 and z 164.82, the actor originally read zero height on all four paws. The local deck measured 39, 39, 9.15 and 24.86 mm above that plane. The wilderness now registers decks with the same terrain sampler used by the party. Each planted ankle matched its local sample to within 1 mm in the stationary replay. The test covers the ankle pivot. It does not guarantee that every claw or toe clears every board.
+
+Run scripts/field_jump_test.gd with a staged Godot project and shared data beside it. Each of the nine mounts stands across a 39 mm transition at three headings. The separate gallop tests check takeoff and landing at 30, 60 and 120 Hz.
+
 ## December 15 · Try a mount before buying
 
 [Find the stable from Party or the Vale map](proofs/expedition-stable-IeDwSbby/find.webp). The top pair shows Mac. The bottom pair shows Chrome with touch emulation. Close returns to Party when opened there. The map sends the existing merchant interaction to the server. The native keyboard tour checked that closing the preview returned to Party before entering Trade.

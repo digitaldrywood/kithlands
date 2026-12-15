@@ -119,9 +119,9 @@ func _station(site: Dictionary) -> void:
 		for sign_x in [-1, 1]:
 			place("Spirit", site.x + 1.78 * sign_x, site.z - 1, 1, 0)
 	elif site.prop == "Skiff":
-		place("Skiff", site.x, site.z - 1.7, 1, 1.31)
+		place("Skiff", site.x - 3.1, site.z - 1.7, 1, PI * .5, -.11)
 		place("Planks", site.x, site.z - 0.42, 1, 0, -0.08)
-		place("Banner", site.x - 1.68, site.z, 0.84, 0.11)
+		place("Banner", site.x - 2.2, site.z + .55, 0.84, 0.11)
 	elif site.kind == "rest":
 		place("Kettle", site.x, site.z - 1.6, 1, 0)
 		place("Ember", site.x, site.z - 1, 0.82, 0)

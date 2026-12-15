@@ -5,6 +5,13 @@ const CAREERS := preload("field_career_data.gd")
 var failed := false
 
 
+class DockEdge:
+	extends RefCounted
+
+	func sample(at: Vector3) -> float:
+		return .039 * smoothstep(-.3, .3, at.z)
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -109,6 +116,20 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		var expected: float = profile.height * (.44 if reduced else 1.)
 		check(absf(peak - expected) < .02, model + " wrong clearance")
 		check(not actor.jumping and absf(actor.rig.position.y - seated_height) < .02, model + " bad landing")
+	var deck := DockEdge.new()
+	saddle.ground = deck
+	saddle.position.y = deck.sample(saddle.global_position)
+	for angle in [0., PI * .5, PI]:
+		saddle.rotation.y = angle
+		saddle.advance(.016, Vector3.ZERO)
+		for leg in saddle._legs:
+			var ankle: Vector3 = leg.foot.global_position
+			var error := ankle.y - float(leg.rest.y) - deck.sample(ankle)
+			check(absf(error) < .001, model + " missed the dock by " + str(error))
+	saddle.rotation.y = 0.
+	saddle.position.y = 0.
+	saddle.ground = null
+	saddle.advance(.016, Vector3.ZERO)
 	var soles := {}
 	for leg in saddle._legs:
 		soles[leg] = leg.contact - leg.rest

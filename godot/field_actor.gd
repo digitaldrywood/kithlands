@@ -466,6 +466,7 @@ func set_mount(model: String) -> void:
 	if not model.is_empty():
 		mount = preload("res://field_mount.gd").new()
 		add_child(mount)
+		mount.ground = ground
 		if mount.setup(model):
 			_mount_model = model
 			mount.hoofbeat.connect(hoofbeat.emit)

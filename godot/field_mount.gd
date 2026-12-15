@@ -40,6 +40,7 @@ void fragment(){
 }
 """
 
+var ground: RefCounted
 var seat := Transform3D.IDENTITY
 var _barrel: Node3D
 var _saddle: Node3D
@@ -100,7 +101,7 @@ class Leg:
 		upper = atan2(-shin.position.z, -shin.position.y)
 		lower = atan2(-foot.position.z, -foot.position.y)
 
-	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float) -> void:
+	func pose(body: Transform3D, cycle: float, weight: float, leap: Jump, stride: float, mount: Node3D) -> void:
 		var step := fposmod(cycle - start, 1.)
 		var stance := .29
 		var recovery := clampf((step - stance) / (1. - stance), 0., 1.)
@@ -130,6 +131,11 @@ class Leg:
 			flex *= 1. - blend
 			reach = lerpf(reach, target.z, blend)
 		contact = goal + Vector3(0., -rest.y, .063)
+		if mount.ground:
+			var weight_on_ground := 1. - smoothstep(.01, .19, contact.y)
+			if weight_on_ground > 0.:
+				var deck: float = mount.ground.sample(mount.to_global(goal))
+				goal.y += (deck - mount.position.y) * weight_on_ground
 		var swivel := 0.
 		hip.position = socket
 		if not fore:
@@ -248,7 +254,7 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	seat = _barrel.transform * _saddle.transform
 	for i in _legs.size():
 		var leg := _legs[i]
-		leg.pose(_barrel.transform, _cycle, _weight, leap, stride)
+		leg.pose(_barrel.transform, _cycle, _weight, leap, stride, self)
 		_shade.set_shader_parameter(HOOVES[i], leg.contact)
 	_crest.rotation.x = .015 * sin(_time * 1.9) + .09 * sin(beat - .86) * gait + .11 * air
 	_poll.rotation.x = -.026 * sin(_time * 1.9) - .045 * sin(beat - 1.66) * gait

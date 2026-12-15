@@ -645,6 +645,7 @@ func prepare_world(data: Dictionary) -> void:
 	wilderness = load("res://wilderness.gd").new()
 	add_child(wilderness)
 	wilderness.specimens = region.library
+	wilderness.footing = region.footing
 	wilderness.setup(world, weather)
 	for site in world.sites:
 		sites[site.id] = site
