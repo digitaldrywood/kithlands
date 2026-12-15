@@ -144,6 +144,12 @@ func runPilgrimage(t *testing.T, seed int64, mode string) {
 		p.bonds = 2
 	}
 	p.turn("guide:seen")
+	if mode == "grand" {
+		p.turn("loot-auto:on")
+		if !p.v.AutoLoot {
+			p.fail("could not enable auto-loot")
+		}
+	}
 	p.origins([3]string{"alden", "rook", "mira"})
 	if mode == "crossing" {
 		p.crossingJourney()

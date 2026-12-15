@@ -23,6 +23,7 @@ type calibration struct {
 	Command string `json:"command,omitempty"`
 }
 type toolCard struct {
+	shortfall   int
 	ID          string        `json:"id"`
 	Name        string        `json:"name"`
 	Description string        `json:"description"`
@@ -119,7 +120,8 @@ func (f *fieldSession) toolFrame(y guildYard, merchant string, combat bool) tool
 		case max(f.tradeLevel(a), f.tradeLevel(b)) < t.Level:
 			card.Progress = fmt.Sprintf("%s or %s Lv %d", a, b, t.Level)
 		case f.Gold < t.Price:
-			card.Progress = fmt.Sprintf("Need %d gold", t.Price)
+			card.shortfall = t.Price - f.Gold
+			card.Progress = fmt.Sprintf("%d gold short", card.shortfall)
 		default:
 			card.Progress = fmt.Sprintf("Install · %d gold", t.Price)
 			card.Ready = true

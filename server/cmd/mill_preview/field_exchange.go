@@ -387,6 +387,8 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 	if notes := x.Markets[merchant].Notes; notes != "" {
 		v.Market += "  ·  " + notes
 	}
+	var bestOrder string
+	bestGold := 0
 	for _, q := range x.Orders {
 		if q.Merchant != merchant {
 			continue
@@ -397,6 +399,24 @@ func (f *fieldSession) exchangeFrame(v *fieldFrame, merchant string) {
 			card.Progress = "Leave combat"
 		}
 		v.Orders = append(v.Orders, card)
+		if card.Ready && q.Cost == 0 {
+			gold, _ := f.delivery(q)
+			name := card.Name
+			if card.Charter != nil {
+				gold = card.Charter.Gold
+				name += " (freight)"
+			}
+			if gold > bestGold {
+				bestGold, bestOrder = gold, name
+			}
+		}
+	}
+	if bestGold > 0 {
+		for i := range v.Tools {
+			if v.Tools[i].shortfall > 0 {
+				v.Tools[i].Description += fmt.Sprintf("\nOrders · %s · %d gold", bestOrder, bestGold)
+			}
+		}
 	}
 }
 func (f *fieldSession) deliver(id, merchant string) {

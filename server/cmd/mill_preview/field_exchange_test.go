@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -251,4 +252,85 @@ func TestExchangeMiningJourney(t *testing.T) {
 		c.fail("no exchange")
 	}
 	c.report("delivered")
+}
+
+func TestWorkshopFundingOrder(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("market").point)
+	f.Trades["Weaving"] = 10
+	f.Trades["Farming"] = 5
+	f.Gold = 493
+	f.give("weircloth", 1)
+	tool := func(combat bool) toolCard {
+		var v fieldFrame
+		v.Combat = combat
+		f.exchangeFrame(&v, "market")
+		return v.Tools[0]
+	}
+	c := tool(false)
+	if c.Progress != "7 gold short" || !strings.Contains(c.Description, "The ferryman’s sash · 26 gold") || c.Lot != nil {
+		t.Fatal(c)
+	}
+	if strings.Contains(tool(true).Description, "Orders") {
+		t.Fatal("offered during combat")
+	}
+	f.commerce("order:market_brocade")
+	if f.Gold != 519 || tool(false).Lot == nil || strings.Contains(tool(false).Description, "Orders") {
+		t.Fatal("stale offer", f.Gold, tool(false))
+	}
+	f.Gold = 493
+	f.give("weircloth", 1)
+	if strings.Contains(tool(false).Description, "Orders") {
+		t.Fatal("offered during cooldown")
+	}
+	f.Elapsed = f.Refill["order:market_brocade"]
+	if !strings.Contains(tool(false).Description, "Orders") {
+		t.Fatal("missing restocked order")
+	}
+	f.Trades["Mining"] = 45
+	f.warp(f.place("camp").point)
+	f.commerce("school:Mining:broker")
+	f.warp(f.place("market").point)
+	f.give("starslate", 1)
+	f.give("silver", 1)
+	if !strings.Contains(tool(false).Description, "Mining supplies · 60 gold") {
+		t.Fatal("missing higher broker payout", tool(false))
+	}
+	f.commerce("order:local_cargo_sky_alloy")
+	if f.Gold != 553 || f.count("weircloth") != 1 {
+		t.Fatal("incorrect broker payout or unrelated materials consumed", f.Gold, f.Goods)
+	}
+}
+
+func TestWorkshopCharterFunding(t *testing.T) {
+	f := fresh(t)
+	f.Gold = 0
+	f.Marks = map[string]int{}
+	x := &f.economy.Exchange
+	for _, name := range f.economy.Professions {
+		f.Trades[name] = 5 * (x.MasterLevel - 1)
+	}
+	tested := 0
+	for _, q := range x.Orders {
+		if q.Level != x.MasterLevel {
+			continue
+		}
+		f.Marks["route:"+x.Markets[q.Merchant].Region] = 6
+		for id, n := range q.Needs {
+			f.give(id, n)
+		}
+		var v fieldFrame
+		f.exchangeFrame(&v, q.Merchant)
+		card := f.orderQuote(q)
+		if !card.Ready || card.Charter == nil || !strings.Contains(v.Tools[0].Description, card.Name+" (freight) · "+strconv.Itoa(card.Charter.Gold)+" gold") {
+			t.Fatal(q.ID, v.Tools[0].Description, card.Progress)
+		}
+		for id, n := range q.Needs {
+			f.take(id, n)
+		}
+		tested++
+	}
+	if tested != len(f.economy.Professions) {
+		t.Fatal("missing charter", tested)
+	}
 }

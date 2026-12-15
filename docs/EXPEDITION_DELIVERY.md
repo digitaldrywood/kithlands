@@ -2,6 +2,12 @@
 
 [Open the local development build](http://127.0.0.1:19728/). Refresh after an update. The browser preview uses expedition-dev.json under Kithlands in Application Support. Mac and browser saves stay separate.
 
+## December 15 · Paying for workshop tools
+
+At a merchant, open Trade → Tools. If you meet the skill requirement but need gold, the tool shows [how much you lack and the best paying order you can fill here](proofs/expedition-orders-iJK4wcxX/funding.webp). Open Orders to check the ingredients and choose whether to trade. For a master charter, choose freight to get the quoted cash instead of equipment.
+
+Press Y near a fallen enemy to inspect its loot. If you prefer to collect as you walk, switch on Auto-loot in Bags (B). You still need to walk close to the drop. At a merchant, review Surplus for spare gear you can sell.
+
 ## December 15 · First session
 
 W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Tap Space to jump in place or while moving. The jump follows the ground route and cannot skip collision. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Workshop funding
+
+[The press at Bram’s](proofs/expedition-orders-iJK4wcxX/funding.webp) shows the native Mac offer and order, then the Chrome exchange and installation review. With 493 gold, the 500 gold press showed a shortfall of 7. Bram paid 26 gold and one seal for Weir brocade, leaving 519 gold. The suggestion disappeared during cooldown. A separate test gave the same leader a choice of two orders and checked that a mining broker could collect the displayed 60 gold without spending the brocade. Master charters use the freight payout. Hints compare single order payouts at this merchant, without deducting the value of ingredients.
+
+The seed 2048 Grand route originally ignored corpses. It reached Paper boats with 2,142 gold and no surplus proceeds. With Auto-loot enabled by player command, the same 356 encounters left 5,566 gold plus 491 from surplus. The five tools cost 3,880 gold. After supplies, workshops and commissions the party had 1,125 gold left without any extra mining laps. The test still gathers the materials required for production. Manual pickup remains the game default.
+
+Other tested options include 3,788 gold from 52 extra mining laps on the original route, 720 gold for the nine second contracts, and 26 gold from the garden, angling and brocade route. The mining and export journey reached Sootscar with 172 gold after local sales, story work and delivery. Those figures describe different routes and starting supplies. The 40 cooperative shifts alone paid 44 gold less than opening fees and stock purchases, before tool and commission costs.
+
 ## December 15 · The Vale and Homecoming
 
 [Elin and Linn](proofs/expedition-vale-L8Srxix9/vale.webp) shows the right-click offer and stationary tracker in Chrome at 1087 × 843, then Elin’s reward and Linn’s patrol on native Mac. The level 1 patrol takes one Moss Jelly at each of two sites. The level 4 patrol takes two Copper Thieves at each of two sites. A lead pins the next speaker without accepting the quest. Where several quests open together, the journal lists them.
