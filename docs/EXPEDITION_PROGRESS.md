@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Choose a hero
+
+[Compare the level-one kits for Alden](proofs/expedition-first-Xlwdq7iT/founders.webp). Choose a race to see its trait, then pick a class to compare the weapon, starting armor and highest armor proficiency. Preview plays the first ability. Its rank upgrade and the signature skill’s level and party requirements appear separately. The create button explains when a name or preview is missing.
+
+The native preview exercised 38 combinations across nine races at 1280 × 720 and 840 × 1020. Chrome desktop and emulated touch covered creation and restoring an adventure. Run `godot --headless --path godot --script "$PWD/scripts/field_class_picker_test.gd"` to check class and camp selection.
+
 ## December 15 · Mounted formations
 
 [Compare Kest at the market](proofs/expedition-first-Xlwdq7iT/formation.webp). The left column shows the old walking distances. On the right, both companions have 2.35 m of clearance beside the drake when the stall blocks a column. The top row is native Metal. The bottom row is Chrome.

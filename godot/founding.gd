@@ -93,6 +93,7 @@ var index := -1
 var path := 0
 var homes := {}
 var heroes: Array[Button] = []
+var race_names: Array[String] = []
 var classes: Array[Button] = []
 var headwear: Array = [{"id": "", "name": "None"}]
 var accessory := 0
@@ -189,6 +190,12 @@ func _ready() -> void:
 	style_buttons.append(_button(_cycle.bind(-1)))
 	style_buttons.append(_button(_cycle.bind(1)))
 	begin = _button(_enter)
+	begin.accessibility_name = "Begin adventure"
+	nickname.accessibility_name = "Hero name"
+	zoom_button.accessibility_name = "Zoom hero"
+	for i in 2:
+		turns[i].accessibility_name = turns[i].tooltip_text
+		style_buttons[i].accessibility_name = "Previous headwear" if i == 0 else "Next headwear"
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	hide()
@@ -293,6 +300,7 @@ func _toggle_style() -> void:
 		b.visible = not editing
 	for b in adjustments + tools:
 		b.visible = editing
+	_layout_gallery()
 	_zoom(5. if editing else 1.0)
 	_refresh_face()
 
@@ -424,6 +432,7 @@ func refresh(data: Dictionary) -> void:
 		palette = data.customization
 		headwear.append_array(data.get("headwear", []))
 		roster = data.roster
+		race_names = _race_names(roster)
 		# Only the first frame carries the world. Keep two labels per town.
 		for site in data.get("world", {}).get("sites", []):
 			if not site.get("workshop", false):
@@ -433,6 +442,17 @@ func refresh(data: Dictionary) -> void:
 			elif site.kind == "merchant":
 				artisans[site.story] = site.name
 		_choose(0)
+
+
+func _race_names(choices: Array) -> Array[String]:
+	var labels: Array[String] = []
+	for hero in choices:
+		labels.append(hero.ancestry.rsplit(" ", true, 1)[-1])
+	var species := labels.duplicate()
+	for i in species.size():
+		if species.count(species[i]) > 1:
+			labels[i] = choices[i].ancestry
+	return labels
 
 
 func _choose(i: int) -> void:
@@ -461,7 +481,10 @@ func _choose(i: int) -> void:
 		heroes[j].visible = not editing and j < roster.size()
 		if heroes[j].visible:
 			heroes[j].tooltip_text = roster[j].ancestry
-			heroes[j].accessibility_name = roster[j].name + ", " + roster[j].ancestry
+			heroes[j].accessibility_name = "%s%s, %s, %d classes" % [
+				"Selected, " if j == index else "", roster[j].name,
+				roster[j].ancestry, roster[j].classes.size()
+			]
 	_layout_classes()
 	_specialize(homes.get(h.id, 0))
 	_request_hero()
@@ -539,13 +562,16 @@ func _specialize(i: int) -> void:
 	_cancel_practice()
 	path = i
 	for j in h.classes.size():
-		classes[j].accessibility_name = CLASS_PICKER.describe(h.classes[j], j == path)
+		var option: Dictionary = h.classes[j]
+		classes[j].accessibility_name = "%s. %s. %s" % [
+			CLASS_PICKER.describe(option, j == path), option.starter_prop, option.lesson.name
+		]
 	homes[h.id] = path
 	var c: Dictionary = h.classes[i]
 	if actor:
 		actor.attire.refresh([], c.role, c.title, c)
 	practice.disabled = not actor
-	practice.accessibility_name = "Preview " + c.lesson.name
+	practice.accessibility_name = "Preview " + c.lesson.name + ". " + c.lesson.description
 	practice.tooltip_text = "Preview " + c.lesson.name
 	tint = Color(ROLE[c.role])
 	practice.queue_redraw()
@@ -615,8 +641,7 @@ func _layout() -> void:
 	crop.position = card.position
 	crop.size = card.size - Vector2(0, 40)
 	preview.size = card.size
-	edit_button.position = Vector2(20 if portrait else 47, 87)
-	edit_button.size = Vector2(332, 46)
+	_layout_gallery()
 	zoom_button.position = card.position + Vector2(403, 8)
 	zoom_button.size = Vector2(46, 43)
 	for i in adjustments.size():
@@ -634,19 +659,25 @@ func _layout() -> void:
 		style_buttons[i].size = Vector2(48, 44)
 	for i in heroes.size():
 		var b := heroes[i]
-		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 143 + 111 * floori(i / 3.0))
+		b.position = Vector2((20 if portrait else 47) + 112 * (i % 3), 121 + 111 * floori(i / 3.0))
 		b.size = Vector2(108, 107)
 	if index >= 0:
 		_layout_classes()
-	practice.position = Vector2(20, 860) if portrait else Vector2(896, 436)
+	practice.position = Vector2(20, 868) if portrait else Vector2(896, 436)
 	practice.size = Vector2(411 if portrait else 338, 58)
-	begin.position = Vector2(472, 875) if portrait else Vector2(896, 583)
+	begin.position = Vector2(472, 864) if portrait else Vector2(896, 601)
 	begin.size = Vector2(338, 66)
 	homeland_button.position = Vector2(edit_button.position.x, 634)
 	homeland_button.size = Vector2(332, 44)
 	back_to_classes.position = Vector2(581, 882) if portrait else Vector2(913, 611)
 	back_to_classes.size = Vector2(220 if portrait else 304, 50)
 	panel.queue_redraw()
+
+
+func _layout_gallery() -> void:
+	edit_button.position = Vector2(20 if portrait else 47, 87 if editing else 580)
+	edit_button.size = Vector2(332, 46)
+	edit_button.accessibility_name = "Back to races" if editing else "Customize appearance"
 
 
 # Reuse controls across ancestry changes, keeping keyboard traversal between
@@ -768,7 +799,7 @@ func _draw_screen() -> void:
 	)
 	var tab := _plate(edit_button, editing)
 	_text(
-		"Back to ancestries" if editing else "Customize appearance",
+		edit_button.accessibility_name,
 		tab.position.x,
 		tab.position.y + 30,
 		332,
@@ -815,33 +846,33 @@ func _draw_style() -> void:
 
 func _draw_gallery(h: Dictionary) -> void:
 	var x := heroes[0].position.x
+	panel.draw_string(
+		display, Vector2(x, 108), "Choose a race", HORIZONTAL_ALIGNMENT_CENTER, 332, 22, GOLD
+	)
 	for i in roster.size():
 		var b := heroes[i]
 		var info: Dictionary = roster[i]
 		var box := _plate(b, index == i)
-		var face: Vector2 = box.position + Vector2(54, 42)
-		panel.draw_circle(face, 35.5, GOLD if index == i else EDGE)
+		var face: Vector2 = box.position + Vector2(54, 34)
+		panel.draw_circle(face, 28.5, GOLD if index == i else EDGE)
 		panel.draw_texture_rect(
 			studio.drafts.get(info.id, HUD.PORTRAITS[info.id]),
-			Rect2(face - Vector2.ONE * 34, Vector2.ONE * 68),
+			Rect2(face - Vector2.ONE * 27, Vector2.ONE * 54),
 			false
 		)
 		_text(
-			info.name,
-			box.position.x,
-			box.end.y - 10,
-			box.size.x,
-			17,
-			GOLD if i == index else MILK,
-			true
+			info.name, box.position.x, box.end.y - 27, box.size.x,
+			17, GOLD if i == index else MILK, true
 		)
-	_rule(x + 4, 495, 324)
+		var size := _fit_size(regular, race_names[i], box.size.x - 10., 15)
+		_text(race_names[i], box.position.x, box.end.y - 9, box.size.x, size, DIM)
+	_rule(x + 4, 461, 324)
 	panel.draw_string(
-		display, Vector2(x, 526), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 22, MILK
+		display, Vector2(x, 487), h.ancestry, HORIZONTAL_ALIGNMENT_CENTER, 332, 21, MILK
 	)
-	_text("Passive    ·    " + h.passive.name, x, 557, 332, 18, GOLD, true)
-	_text(h.passive.description, x, 584, 332, 18, DIM)
-	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 614, 332, 16, DIM, true)
+	_text("Passive   ·   " + h.passive.name, x, 512, 332, 17, GOLD, true)
+	_text(h.passive.description, x, 535, 332, 17, DIM)
+	_text("%s unlocks at level %d" % [h.lineage_skill, h.lineage_level], x, 560, 332, 16, DIM, true)
 	var rect := _plate(homeland_button, exploring)
 	_text(homeland_button.accessibility_name, x, rect.position.y + 29, rect.size.x, 18, GOLD, true)
 
@@ -911,14 +942,10 @@ func _draw_world(h: Dictionary) -> void:
 	)
 	var c: Dictionary = h.classes[path]
 	panel.draw_rect(Rect2(top.x + 1, card.end.y - 40, card.size.x - 2, 39), Color("0a121ef5"))
+	var loadout := _loadout(c)
 	_text(
-		"Level %d   ·   %s   ·   %s" % [starting_level, c.starter_prop, c.starter_armor],
-		top.x,
-		card.end.y - 12,
-		card.size.x,
-		18,
-		GOLD,
-		true
+		loadout, top.x, card.end.y - 12, card.size.x,
+		_fit_size(bold, loadout, card.size.x - 20, 18), GOLD, true
 	)
 	_text(
 		h.homeland if _valid else _name_hint,
@@ -934,6 +961,13 @@ func _draw_world(h: Dictionary) -> void:
 		var box := _plate(style_buttons[i], false)
 		_chevron(box, i == 1)
 	_text("Headwear   ·   " + headwear[accessory].name, top.x, 662, card.size.x, 16, MILK, true)
+
+
+func _loadout(c: Dictionary) -> String:
+	var text := "Level %d   ·   %s   ·   %s armor" % [starting_level, c.starter_prop, c.starter_armor]
+	if c.get("armor_type") and c.armor_type != c.starter_armor:
+		text += " (up to " + c.armor_type + ")"
+	return text
 
 
 func _draw_play() -> void:
@@ -977,13 +1011,15 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		var color := GOLD if i == path else MILK
 		var role := "%s  ·  %s" % [option.role, option.starter_armor]
 		var accent := Color(ROLE[option.role])
+		if not portrait:
+			role += "  ·  " + option.starter_prop
 		if portrait and h.classes.size() > 3:
 			var mid := box.get_center().x
 			panel.draw_texture_rect(glyph, Rect2(mid - 14, p.y + 6, 28, 28), false)
 			var width := box.size.x - 14.
 			var pt := _fit_size(bold, option.title, width, 18)
 			_text(option.title, p.x + 7, p.y + 52, width, pt, color, true)
-			_text(role, p.x + 7, p.y + 72, width, 16, accent)
+			_text(role, p.x + 7, p.y + 72, width, _fit_size(regular, role, width, 16), accent)
 			continue
 		var compact := box.size.y < 70.
 		var side := 36. if compact else 51.
@@ -993,36 +1029,43 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 		panel.draw_texture_rect(glyph, Rect2(p.x + 14, mid - side / 2., side, side), false)
 		_text(
 			option.title, left, mid - (2 if compact else 6), width,
-			19 if portrait or compact else 21, color, true, HORIZONTAL_ALIGNMENT_LEFT
+			_fit_size(bold, option.title, width, 19 if portrait or compact else 21),
+			color, true, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		_text(
 			role, left, mid + (17 if compact else 20), width,
-			16 if compact else 17, accent, false, HORIZONTAL_ALIGNMENT_LEFT
+			_fit_size(regular, role, width, 16 if compact else 17),
+			accent, false, HORIZONTAL_ALIGNMENT_LEFT
 		)
 		if not portrait and i == path:
 			_diamond(Vector2(box.end.x - 24, mid), 7, GOLD)
 	var guide := "%s   ·   %s" % [c.difficulty, c.playstyle]
 	var w := practice.size.x
-	_text(guide, x, 852 if portrait else 135, w, _fit_size(regular, guide, w, 16), DIM)
-	var y := 878 if portrait else 458
+	var detail_width := 800. if portrait else w
+	_text(
+		guide, x, 854 if portrait else 135, detail_width,
+		_fit_size(regular, guide, detail_width, 16), DIM
+	)
 	var first: Dictionary = c.lesson
 	var lesson := _plate(practice, false)
-	var label := "Lv 1  %s   ›   Lv %d  %s" % [first.name, first.rank_level, first.rank_name]
-	var label_size := _fit_size(bold, label, w - 46, 16)
-	_text(label, x + 39, lesson.position.y + 23, w - 46, label_size, GOLD, true)
-	var size := _fit_size(regular, first.description, w - 46, 16)
-	_text(first.description, x + 39, lesson.position.y + 45, w - 46, size, MILK)
-	_text(
-		"Lv %d   ·   %d heroes   ·   %s" % [first.level, first.party, c.signature],
-		x,
-		y + 59,
-		w,
-		17,
-		GOLD,
-		true
-	)
+	var label := "Preview %s   ·   Lv 1" % first.name
+	var label_size := _fit_size(bold, label, w - 52, 17)
+	_text(label, x + 43, lesson.position.y + 23, w - 52, label_size, tint, true)
+	var size := _fit_size(regular, first.description, w - 52, 16)
+	_text(first.description, x + 43, lesson.position.y + 45, w - 52, size, MILK)
+	var rank := "Lv %d   ·   %s" % [first.rank_level, first.rank_name]
+	var signature := "Lv %d   ·   %s   ·   %d heroes" % [first.level, c.signature, first.party]
+	var y := lesson.end.y + 22
+	if portrait:
+		y += 5.
+		_text(rank + "      ›      " + signature, x, y, detail_width, 17, GOLD, true)
+	else:
+		_text(rank, x, y, w, 16, MILK, true)
+		y += 23.
+		_text(signature, x, y, w, 17, GOLD, true)
 	panel.draw_multiline_string(
-		regular, Vector2(x, y + 81), c.description, HORIZONTAL_ALIGNMENT_CENTER, w - 1, 16, 2, DIM
+		regular, Vector2(x, y + 21), c.description, HORIZONTAL_ALIGNMENT_CENTER,
+		detail_width - 1, 16, 2, DIM
 	)
 	var box := begin.get_rect()
 	var hot := begin.is_hovered() or begin.has_focus()
@@ -1030,12 +1073,16 @@ func _draw_classes(h: Dictionary, c: Dictionary) -> void:
 	var fill := Color("f9d388") if hot else Color("e2ae60")
 	panel.draw_style_box(_style(fill if ready else Color("665c50"), MILK if hot else GOLD, 8), box)
 	panel.draw_style_box(_style(Color.TRANSPARENT, Color("775328"), 5), box.grow(-5))
+	var action := "Begin adventure"
+	if not actor:
+		action = "Preview pending"
+	elif not _valid:
+		action = "Check hero name"
+	elif begin.disabled:
+		action = "Entering…"
+	begin.accessibility_name = action
 	_text(
-		(
-			"Preview pending"
-			if not actor
-			else "Begin adventure" if not begin.disabled else "Entering…"
-		),
+		action,
 		box.position.x,
 		box.position.y + 41,
 		box.size.x,

@@ -35,9 +35,20 @@ func _run() -> void:
 			"id": info[0], "title": info[1], "role": info[2],
 			"starter_armor": info[3], "armor_type": info[3],
 			"difficulty": "Easy", "playstyle": "Hold the front line",
-			"lesson": {"name": "Lesson"}, "signature": "Signature",
+			"lesson": {"name": "Lesson", "description": "Preview an ability."},
+			"signature": "Signature", "starter_prop": "Equipment",
 			"description": "A sweeping strike keeps packs at bay."
 		})
+	var names := gallery._race_names([
+		{"ancestry": "Riverfolk Human"}, {"ancestry": "Brightleaf Elf"},
+		{"ancestry": "Rime Elf"}, {"ancestry": "Tideglass Merfolk"}
+	])
+	assert(names == ["Human", "Brightleaf Elf", "Rime Elf", "Merfolk"])
+	gallery.starting_level = 1
+	assert(gallery._loadout(options[0]) == "Level 1   ·   Equipment   ·   Mail armor")
+	var hunter: Dictionary = options[0].duplicate()
+	hunter.starter_armor = "Leather"
+	assert(gallery._loadout(hunter).ends_with("Leather armor (up to Mail)"))
 	gallery.roster = [hero]
 	gallery.index = 0
 	var data := {"party": [], "can_swap": true}
@@ -60,7 +71,9 @@ func _run() -> void:
 				button.pressed.emit()
 				assert(gallery.path == i)
 				var option: Dictionary = hero.classes[i]
-				for key in ["title", "role", "starter_armor", "playstyle"]:
+				assert(button.accessibility_name.contains(option.lesson.name))
+				assert(gallery.practice.accessibility_name.contains(option.lesson.description))
+				for key in ["title", "role", "starter_armor", "playstyle", "starter_prop"]:
 					assert(button.accessibility_name.contains(option[key]))
 			gallery.show()
 			gallery.classes[0].grab_focus()

@@ -196,7 +196,7 @@ try {
         await choosePath(0, choices.length);
       }
       if (faces) {
-        await press(160, 110);
+        await press(160, 603);
         await shot(id + "-front");
         await press(touch ? 782 : 831, 408);
         await shot(id + "-profile");
@@ -206,7 +206,7 @@ try {
     await press(101, 196);
     await page.waitForTimeout(650);
   }
-  await press(160, 110);
+  await press(160, 603);
   await shot("close");
   for (const style of styles) {
     await press(touch ? 736 : 782, 656);
@@ -266,7 +266,7 @@ try {
     : null;
   if (practice) assert.deepEqual(creations, [], "Created before confirmation");
   const begin = performance.now();
-  await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 613)]);
+  await Promise.all([hero(), press(touch ? 620 : 1040, touch ? 903 : 641)]);
   if (practice) {
     assert.equal(creations.length, 1);
     assert(creations[0].startsWith("create:alden:" + chosen.id + ":"));
