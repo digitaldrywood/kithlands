@@ -31,12 +31,56 @@ func _listen(label: String, bus: String, seconds := .36) -> void:
 	_check(n > 0 and rms > .0001 and peak < 1., label + " silent, stalled or clipped")
 
 
+func _jumps(fx: Feedback) -> void:
+	var here := Vector2(1., -2.)
+	var effects := AudioServer.get_bus_index(&"Effects")
+	fx.muted = true
+	fx.jump(here, "alden", "alden", false, false)
+	fx.muted = false
+	AudioServer.set_bus_mute(effects, true)
+	fx.jump(here, "alden", "alden", true, false)
+	AudioServer.set_bus_mute(effects, false)
+	AudioServer.set_bus_volume_linear(effects, 0.)
+	fx.jump(here, "alden", "rook", false, false)
+	AudioServer.set_bus_volume_linear(effects, 1.)
+	_check(fx.voices == 0, "muted jump allocated voices")
+	var roster := preload("field_career_data.gd").roster()
+	_check(roster.size() == Feedback.JUMP_CUES.size(), "missing origin sounds")
+	for hero in roster:
+		for landing in [false, true]:
+			var label: String = hero.id + (" landing" if landing else " takeoff")
+			captures.Effects.clear_buffer()
+			fx.jump(here, "mira", hero.id, landing, false)
+			_check(fx.voices == 1, label + " must use a single voice")
+			var voice := fx.get_child(-1) as AudioStreamPlayer3D
+			_check(voice and voice.bus == &"Effects", label + " effects routing")
+			if voice:
+				_check(voice.global_position == Vector3(1, 1, -2), label + " position")
+				_check(voice.stream != fx.sounds.get("fin"), label + " water on a dry trail")
+				if landing:
+					_check(voice.stream == fx.sounds.get("boot"), label + " wrong trail")
+			await _listen(label, "Effects", .58)
+			_check(fx.voices == 0, label + " voice not released")
+	fx.jump(here, "fenn", "kest", false, true)
+	var launch := fx.get_child(-1) as AudioStreamPlayer3D
+	_check(launch and launch.stream == fx.sounds.get("fin"), "submerged jump")
+	_check(launch and launch.volume_db < -21., "reduced jump")
+	fx.indoors = true
+	fx.jump(here, "fenn", "fenn", true, true)
+	var land := fx.get_child(-1) as AudioStreamPlayer3D
+	_check(land and land.stream == fx.sounds.get("timber"), "sheltered landing")
+	_check(land and land.volume_db < -14., "reduced landing")
+	fx.indoors = false
+	await create_timer(.5).timeout
+
+
 func _signatures(fx: Feedback) -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	fx.listener = AudioListener3D.new()
 	fx.add_child(fx.listener)
 	fx.listener.make_current()
+	await _jumps(fx)
 	var caster := Vector3(2, 0, -3)
 	fx.play_signature("spring", caster)
 	fx.muted = true

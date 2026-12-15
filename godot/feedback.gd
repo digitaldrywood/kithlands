@@ -28,6 +28,17 @@ const SURFACES := {
 	"vara": "snow",
 	"kest": "sand"
 }
+const JUMP_CUES := {
+	"alden": ["strap", 1.12, .94],
+	"rook": ["scoria", 1.16, .87],
+	"mira": ["sleeve", 1.34, 1.11],
+	"brin": ["lames", 1.08, .80],
+	"kest": ["wings", 1.22, 1.21],
+	"fenn": ["sleeve", .91, 1.04],
+	"vara": ["glaze", 1.27, 1.08],
+	"oren": ["sprig", 1.23, .82],
+	"sol": ["stone", .94, .72],
+}
 const TRADES := {
 	"fish": "splash",
 	"mine": "quarry",
@@ -266,18 +277,37 @@ func _clothing(hero: Dictionary, inventory: Variant) -> String:
 	return CLOTHING.get(armor, "")
 
 
+func _surface(here: Vector2, zone: String) -> String:
+	if indoors or (zone in ["alden", ""] and absf(here.x) < 3. and absf(here.y) < .82):
+		return "timber"
+	for deck: Rect2 in decks.get(zone, []):
+		if deck.has_point(here):
+			return DECK[zone]
+	return SURFACES.get(zone, "boot")
+
+
+func _effect_db(id: String) -> float:
+	return -16. if id in QUIET else -8.
+
+
+func jump(here: Vector2, zone: String, origin: String, landing: bool, reduced: bool) -> void:
+	if voices >= 8 or not JUMP_CUES.has(origin) or muted or _closing:
+		return
+	var effects := AudioServer.get_bus_index(&"Effects")
+	if AudioServer.is_bus_mute(effects) or is_zero_approx(AudioServer.get_bus_volume_linear(effects)):
+		return
+	var cue: Array = JUMP_CUES[origin]
+	var surface := _surface(here, zone)
+	var sound: String = surface if landing or surface == "fin" else cue[0]
+	var pitch: float = cue[2] if landing else cue[1]
+	var level := (-14. if landing else -21.) - (7. if reduced else 0.)
+	play_effect(sound, here, level - _effect_db(sound), pitch)
+
+
 func footfall(
 	here: Vector2, zone: String, hero := {}, inventory: Variant = [], swimming := false
 ) -> void:
-	road = SURFACES.get(zone, "boot")
-	for deck: Rect2 in decks.get(zone, []):
-		if deck.has_point(here):
-			road = DECK[zone]
-			break
-	if indoors or (zone in ["alden", ""] and absf(here.x) < 3. and absf(here.y) < .82):
-		road = "timber"
-	if swimming:
-		road = "fin"
+	road = "fin" if swimming else _surface(here, zone)
 	play_effect(road, here)
 	garment = _clothing(hero, inventory)
 	# Reserve voices for battle cues. Underwater, suppress bright transients.
@@ -333,7 +363,7 @@ func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -
 	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.stream = sounds[id]
 	player.bus = &"Ambience" if ambient else &"Effects"
-	player.volume_db = (-15. if ambient else (-16. if id in QUIET else -8.)) + trim
+	player.volume_db = (-15. if ambient else _effect_db(id)) + trim
 	if player is AudioStreamPlayer3D:
 		player.max_db = player.volume_db
 	if fixed_pitch > 0.:

@@ -57,6 +57,8 @@ func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
 	var peak := 0.
 	check(actor.jump(profile, reduced), label + " did not start")
 	check(not actor.jump(profile, reduced), label + " restarted in flight")
+	var contacts := []
+	actor.bones.leap.contact.connect(func(landed: bool): contacts.append(landed))
 	for tick in 101:
 		actor._process(profile.duration / 100.)
 		peak = maxf(peak, actor.rig.position.y)
@@ -68,6 +70,7 @@ func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
 			check(actor.rig.position.y > 0., label + " grounded at midpoint")
 			check(not actor.jump(profile, reduced), label + " double jumped")
 	check(not actor.jumping and actor.rig.position.y == 0., label + " failed to land")
+	check(contacts == [false, true], label + " missing or duplicate jump sound")
 	return peak
 
 

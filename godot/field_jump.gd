@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal contact(landing: bool)
+
 const TAKEOFF := .145
 const TOUCHDOWN := .825
 
@@ -83,8 +85,13 @@ func _init(profile: Dictionary, reduced: bool) -> void:
 
 
 func advance(dt: float) -> bool:
+	var previous := _elapsed / _duration
 	_elapsed += dt
 	var t := _elapsed / _duration
+	if previous < TAKEOFF and t >= TAKEOFF:
+		contact.emit(false)
+	if previous < TOUCHDOWN and t >= TOUCHDOWN:
+		contact.emit(true)
 	var flight := clampf(inverse_lerp(TAKEOFF, TOUCHDOWN, t), 0., 1.)
 	lift = _height * 4. * flight * (1. - flight)
 	tuck = _amount * smoothstep(0., .43, flight) * smoothstep(0., .49, 1. - flight)

@@ -7,7 +7,7 @@ const NOTES := [
 		"Travel and speak to a local",
 		(
 			"Click the ground to travel or a person to interact. Press F for the nearest action."
-			+ " Use WASD to move and Q or E to strafe. Hold Shift to walk."
+			+ " Move with WASD. Q/E strafe, Shift walks and Space jumps."
 		),
 		(
 			"Tap the ground to follow a path. Drag the stick lightly to walk. Tap the nearby"

@@ -403,7 +403,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_SPACE and _field_open() and not spoils.visible and not tactics.pending:
 			var leader: Dictionary = state.party[int(state.leader)]
 			var actor = actors.get(leader.id)
-			if actor and actor.jump(world.get("jumps", {}).get(leader.hero_id, {}), shelf.settings.values.motion > 0):
+			var profile: Dictionary = world.get("jumps", {}).get(leader.hero_id, {})
+			if actor and actor.jump(profile, shelf.settings.values.motion > 0):
+				actor.bones.leap.contact.connect(_jump_contact.bind(actor, leader.hero_id))
 				get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and auto_run:
@@ -909,6 +911,11 @@ func receive(data: Dictionary) -> void:
 		play_event(hit)
 	if arriving:
 		link.reveal()
+
+
+func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
+	var here := Vector2(actor.position.x, actor.position.z)
+	feedback.jump(here, climate.active, origin, landing, shelf.settings.values.motion > 0)
 
 
 func _footfall(at: Vector3, swimming: bool, id: String) -> void:
