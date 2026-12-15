@@ -800,7 +800,7 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	}
 	for j := range f.Progress.Size {
 		if f.Progress.HP[j] > 0 {
-			f.Leader = j
+			f.transferLeadership(j)
 			f.path = nil
 			f.pending = ""
 			f.engaging = ""

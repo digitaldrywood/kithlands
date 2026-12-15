@@ -126,3 +126,23 @@ func TestShelfMatchesDisplayedHero(t *testing.T) {
 	f.FounderHeadwear = "wings"
 	check(heroStyle{Look: "010000", Hat: "wings"})
 }
+
+func TestShelfReadyQuest(t *testing.T) {
+	f := fresh(t)
+	f.questItem("done:letter", 1)
+	f.Pinned = "watch"
+	check := func(want string) {
+		t.Helper()
+		title, action := f.resumeNote()
+		if title != "The night watch" || action != want {
+			t.Fatalf("resume card %q / %q, want %q", title, action, want)
+		}
+	}
+	check("Defeat two Mill Bats")
+	f.questItem("kill:bat", 2)
+	check("Go to Warden Elin")
+	f.Pinned = ""
+	check("Go to Warden Elin")
+	f.warp(f.place("warden").point)
+	check("Claim from Warden Elin")
+}

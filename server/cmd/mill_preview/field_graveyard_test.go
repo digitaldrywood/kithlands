@@ -140,6 +140,14 @@ func TestGraveyardHomeland(t *testing.T) {
 
 func TestGraveyardParty(t *testing.T) {
 	f, _ := belfryTrial(t, 6)
+	first := f.Leader
+	second := 0
+	if first == second {
+		second++
+	}
+	delete(f.Doctrine, f.Lineup[first])
+	delete(f.Profiles, f.Lineup[first])
+	f.assignPlan(second, 0)
 	e := f.foe("ravens")
 	f.warp(e.point)
 	f.graveyards = true
@@ -155,6 +163,12 @@ func TestGraveyardParty(t *testing.T) {
 		if m.HP != m.MaxHP || m.point != f.rules.Spawn {
 			t.Fatal("failed to restore party", m)
 		}
+	}
+	if v.Leader == first || v.Party[first].Tactic.Switch != "auto" {
+		t.Fatal("no automatic fallback for the original leader", v.Party[first].Tactic)
+	}
+	if v.Leader == second || v.Party[second].Tactic.Switch != "preset" || v.Party[second].Tactic.Mode != 0 {
+		t.Fatal("explicit manual orders were lost", v.Party[second].Tactic)
 	}
 }
 

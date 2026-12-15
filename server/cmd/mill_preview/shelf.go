@@ -146,7 +146,7 @@ func (f *fieldSession) resumeNote() (string, string) {
 	v := f.frame(false)
 	for _, q := range v.Quests {
 		if !q.Done && q.ID == v.Pinned && (v.Story.ID == "" || strings.HasPrefix(q.ID, "detour_")) {
-			return q.Name, q.Objective
+			return q.resumeNote()
 		}
 	}
 	if v.Story.ID != "" {
@@ -154,13 +154,20 @@ func (f *fieldSession) resumeNote() (string, string) {
 	}
 	for _, q := range v.Quests {
 		if !q.Done && (q.Local || q.Ready) {
-			return q.Name, q.Objective
+			return q.resumeNote()
 		}
 	}
 	for _, q := range v.Quests {
 		if !q.Done {
-			return q.Name, q.Objective
+			return q.resumeNote()
 		}
 	}
 	return v.Formation, v.Objective
+}
+
+func (q journalEntry) resumeNote() (string, string) {
+	if q.Ready && q.Label != "" {
+		return q.Name, q.Label
+	}
+	return q.Name, q.Objective
 }
