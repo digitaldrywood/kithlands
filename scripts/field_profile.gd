@@ -79,6 +79,22 @@ func _window(label: String, ms: int) -> void:
 		image.save_png(OS.get_environment("PROFILE_OUT") + "-" + label + ".png")
 
 
+func _stage_region(snapshot: Dictionary, zone: Dictionary) -> void:
+	snapshot.story.id = zone.id
+	snapshot.story.name = zone.name
+	snapshot.sky.place = zone.id
+	snapshot.events = []
+	snapshot.combat = false
+	snapshot.nearby = []
+	snapshot.can_swap = false
+	snapshot.hide_objective = true
+	snapshot.erase("interrupted")
+	snapshot.erase("mount")
+	if snapshot.has("storage"):
+		snapshot.storage.mailbox = false
+		snapshot.storage.accessible = false
+
+
 func _tour() -> void:
 	while not game.booted:
 		await get_tree().process_frame
@@ -160,8 +176,7 @@ func _tour() -> void:
 		var landmark := Vector3.ZERO
 		for zone in game.world.origins:
 			if zone.id == place:
-				snapshot.story.id = zone.id
-				snapshot.story.name = zone.name
+				_stage_region(snapshot, zone)
 				# The square's center is a patrol waypoint in Fenn and a
 				# gathering node in Rook. Keep those visible in the study.
 				landmark = Vector3(zone.x, 0., zone.z)
@@ -169,8 +184,6 @@ func _tour() -> void:
 				for member in snapshot.party:
 					member.x = zone.x + offset + 1.2 * int(member.id)
 					member.z = zone.z + offset
-		snapshot.events = []
-		snapshot.combat = false
 		game.receive(snapshot)
 		while game.region._active_land != place:
 			await get_tree().process_frame
@@ -410,12 +423,8 @@ func _travel(laps: int) -> void:
 		for zone in game.world.origins:
 			var start := Time.get_ticks_msec()
 			var packet := baseline.duplicate(true)
-			packet.story.id = zone.id
-			packet.story.name = zone.name
-			packet.sky.place = zone.id
+			_stage_region(packet, zone)
 			packet.sky.look = ""
-			packet.events = []
-			packet.combat = false
 			for actor in packet.party:
 				actor.x = zone.x + 1.2 * int(actor.id)
 				actor.z = zone.z
