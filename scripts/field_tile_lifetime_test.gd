@@ -31,6 +31,20 @@ func _run() -> void:
 		land.setup(frame.world, sky)
 	await _visit(frontier, Vector3(480, 0, -120))
 	await _visit(roads, Vector3(0, 0, 271))
+	roads.follow(Vector3(0, 0, 419))
+	if roads._sunwash:
+		push_error("Delta loaded before its first visible tile")
+		failed = true
+	roads.follow(Vector3(0, 0, 420))
+	if not roads._sunwash:
+		push_error("Delta gateway missing on the meltwater road")
+		failed = true
+	for z in range(440, 601, roads.TILE):
+		roads.follow(Vector3(0, 0, z))
+		await process_frame
+	if roads._terrain_cache.size() > roads.TERRAIN_CACHE_LIMIT:
+		push_error("Terrain cache exceeded its limit")
+		failed = true
 	frontier.free()
 	roads.free()
 	sky.free()
@@ -40,6 +54,7 @@ func _run() -> void:
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
 	var old: Array = land._tiles.values()
+	var surface: Mesh = old[0].get_child(0).mesh
 	var rim: Array = land._outskirts.values()
 	if rim.size() != 16 or rim.any(func(tile): return tile.get_child_count() != 2):
 		push_error("Missing distant ground or duplicate dressing at " + str(point))
@@ -59,6 +74,9 @@ func _visit(land, point: Vector3) -> void:
 	land.follow(point)
 	print(point, " tiles on return: ", land._tiles.size(), ", us: ", Time.get_ticks_usec() - start)
 	var restored: int = land.find_children("*", "", true, false).size()
+	if land._tiles.values()[0].get_child(0).mesh != surface:
+		push_error("Rebuilt cached terrain on return at " + str(point))
+		failed = true
 	if not land.visible or land._tiles.size() != 9 or count != restored:
 		push_error("Terrain or fixed landmarks changed on re-entry at " + str(point))
 		failed = true

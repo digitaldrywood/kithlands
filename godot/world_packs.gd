@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Request only the landscape reached by an authoritative expedition snapshot.
 ## Native builds and ordinary editor exports have all meshes on disk.
+const TERRAIN_TILE := 20
 const INDEX := "res://world_index.json"
 const CACHE := "user://landscapes/"
 var index: Dictionary = {}
@@ -105,6 +106,11 @@ static func inside(at: Dictionary, area: Dictionary) -> bool:
 	return bounds.has_point(Vector2(at.x, at.z))
 
 
+static func sunwash_entry(area: Dictionary) -> float:
+	var edge: float = area.z - area.d * .5
+	return (floorf(edge / TERRAIN_TILE) - 1) * TERRAIN_TILE
+
+
 func _region(at: Dictionary, map: Dictionary) -> String:
 	if at.x < -150:
 		for land in map.get("origins", []):
@@ -114,7 +120,7 @@ func _region(at: Dictionary, map: Dictionary) -> String:
 		# Saves can load directly inside the delta. Mount its shared kit first.
 		if (
 			map.has("sunwash")
-			and at.z >= map.sunwash.z - map.sunwash.d / 2 - 18
+			and at.z >= sunwash_entry(map.sunwash) - 2.0
 			and FileAccess.file_exists("res://homelands/frontier.scn")
 		):
 			return "sunwash"

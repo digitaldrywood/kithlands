@@ -154,7 +154,7 @@ func follow(point: Vector3) -> void:
 		return
 	if not _initialized:
 		_initialize_land()
-	if not _sunwash and _world.has("sunwash") and point.z >= 432.:
+	if not _sunwash and _world.has("sunwash") and point.z >= WorldPacks.sunwash_entry(_world.sunwash):
 		_sunwash = preload("res://sunwash.gd").new()
 		add_child(_sunwash)
 		_sunwash.setup(self, _world)

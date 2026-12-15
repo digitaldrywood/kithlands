@@ -1,7 +1,9 @@
 extends "res://region.gd"
 ## The Confluence shares the valley's Blender library and occlusion materials.
 ## Terrain and incidental dressing stream around the party in 20 metre tiles.
-const TILE := 20
+const WorldPacks := preload("res://world_packs.gd")
+const TILE := WorldPacks.TERRAIN_TILE
+const TERRAIN_CACHE_LIMIT := 48
 const HOUSES := {
 	"reef": ["Glasshouse", "Lodge", "Stilthouse", "Kiln", "Watch"],
 	"grove": ["Bower", "Foundry", "Nesthouse", "Ranger", "Apothecary"],
@@ -44,6 +46,7 @@ var _tiles: Dictionary = {}
 var _outskirts: Dictionary = {}
 var _stream_center := Vector2i.ZERO
 var _tile_indices := PackedInt32Array()
+var _terrain_cache: Dictionary[Vector2, ArrayMesh] = {}
 var _progress: Dictionary = {}
 var _markers: Dictionary = {}
 var _globes: Array[Node3D] = []
@@ -226,10 +229,10 @@ func _stream(p: Vector2) -> void:
 			if _tiles.has(cell) or distant and _outskirts.has(cell):
 				continue
 			var pos := Vector2(cell) * TILE
-			var bounds := Rect2(pos, Vector2.ONE * TILE)
+			var bounds := Rect2(pos, Vector2.ONE * TILE).grow(14)
 			var nearby: Array[Rect2] = []
 			for area in _areas:
-				if bounds.grow(14).intersects(area):
+				if bounds.intersects(area):
 					nearby.append(area)
 			if distant:
 				_outskirts[cell] = _landscape(cell, nearby)
@@ -280,7 +283,7 @@ func _blend(z: float) -> float:
 	return clampf((z + 160) / 80 - 0.5, 0, 3)
 
 
-func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+func _terrain_mesh(corner: Vector2, nearby: Array[Rect2]) -> ArrayMesh:
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
@@ -336,9 +339,18 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = _tile_indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> void:
+	if not _terrain_cache.has(corner):
+		if _terrain_cache.size() >= TERRAIN_CACHE_LIMIT:
+			_terrain_cache.erase(_terrain_cache.keys()[0])
+		_terrain_cache[corner] = _terrain_mesh(corner, nearby)
 	var earth := MeshInstance3D.new()
-	earth.mesh = ArrayMesh.new()
-	earth.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	earth.mesh = _terrain_cache[corner]
 	earth.material_override = materials.Reef if band == 0 else materials.Ground
 	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(earth)

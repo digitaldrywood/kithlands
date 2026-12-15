@@ -631,7 +631,7 @@ Research and implement appropriate optimization techniques including:
 - [x] [Frustum culling](proofs/expedition-motion/README.md#patrols-outside-the-camera) for off-camera enemy poses alongside engine mesh culling
 - [x] Shader optimization
 - [x] Asset streaming
-- [x] Region-based loading
+- [x] Region-based loading · [Sunwash gateway and bounded terrain reuse](EXPEDITION_PROGRESS.md#december-15--return-trips-and-the-sunwash-gateway)
 - [x] Lazy loading
 - [x] Compressed web delivery
 - [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)

@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Return trips and the Sunwash gateway
+
+[The meltwater road at Z 426](proofs/expedition-gates-FQDRG888/entry.webp) shows the first view on Mac before and after loading the Sunwash pillars with their approach tile. The lower pair shows Chrome with the HUD on and off. At this distance the browser fog still obscures most of the pillars. A clean Chrome profile fetched the frontier pack followed by Sunwash once each. The rider mounted, jumped and dismounted.
+
+Each streamed region keeps up to 48 ground meshes. Leaving still releases the tile nodes. Across seven repeat visits, median headless terrain work fell from 49.0 to 20.3 ms at Sailcloth Quay and from 22.6 to 8.7 ms in the Confluence. The first uncached visit at the quay still cost 47.1 ms. These measurements exclude drawing and network transfers.
+
+Run `godot --headless --path "$stage" --script "$PWD/scripts/field_tile_lifetime_test.gd" -- "$frame"` with the imported native stage and a disposable field init frame. The test checks mesh reuse, node release, the gateway boundary and cache eviction. The tile normals, road rigs and pack barrier checks also passed.
+
 ## December 15 · Far Roads horizons
 
 [Compare Sailcloth Quay on Mac and in Chrome](proofs/expedition-horizon-QarEUsVA/README.md). The extra ground and water continue beyond the closest nine tiles. Slopes keep consistent lighting across tile boundaries. The five Far Roads districts have separate atmospheric colors and ridgelines. Median Far Roads terrain re-entry rose from 29.4 to 46.3 ms in the three-run headless check. Further profiling on tablets remains open.
