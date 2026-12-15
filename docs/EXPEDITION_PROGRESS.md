@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · First stable
+
+[Riverfolk Bay](proofs/expedition-first-Xlwdq7iT/riverfolk.webp) shows the Mac preview and saddle fit above the Chrome jump and remount after a server restart. Alden’s horse costs 100 gold after his origin and company level four. A sample company had 80 gold at level four and 261 after trading at level six. The first bag upgrade costs 32 gold. Pricing is provisional. The horse is the only available mount. Nearby roofs can obscure the rider during some camera orbits.
+
+Use `node client/e2e/expedition-mount.mjs "$FIELD_PORT"` after a web build. The test creates a disposable save, cancels without spending, buys once, rides, jumps, dismounts and restarts the server. The native proof uses FIELD_FOUNDER=1, FIELD_MOUNT=1, FIELD_PROOF and a copy of the TestMountFixture save in FIELD_SCENARIO. Go tests cover insufficient funds, repeat purchases, speed, blocked areas and automatic dismounts.
+
+Rebuild the horse with `python3 scripts/rebuild_field_art.py --only mounts`. The Blender source lives in art/mounts.py. Godot’s field_mount.gd animates the saddle, legs and hooves. The rider uses the saddle transform and solves each leg toward a stirrup. The mesh adds about 218 KiB gzipped.
+
 ## December 15 · First session and recovery
 
 [Mac and Chrome controls](proofs/expedition-first-Xlwdq7iT/movement.webp) show the camera and compact desktop Bags window. The top row is the local Mac release and the lower row is Chrome. The browser test reads actual movement requests. With W held, left drag keeps the heading, right drag changes it. Resetting the view in the same frame as the right button no longer loses the drag.

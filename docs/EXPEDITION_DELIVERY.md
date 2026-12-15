@@ -6,6 +6,8 @@
 
 W/S move forward and back. A/D turn by default. F9 → Movement also offers A/D strafe. Q/E strafe unless you assigned Q to a skill. Left-drag to look around while moving. Hold right to steer and strafe with A/D. Hold both buttons to run forward. Click the wheel or press Num Lock to toggle auto-run. Tap Space to jump in place or while moving. The jump follows the ground route and cannot skip collision. Scroll to zoom. Home or backslash restores the camera. Esc clears a target or opens Adventures when nothing is selected.
 
+With Alden leading, press F4 to preview the Riverfolk Bay. Finish his origin and reach company level 4, then visit Bram’s Provisions in the Vale. Open Trade → Stable and confirm the 100 gold purchase. Press F4 or click Ride to mount and dismount. The company moves 45% faster in the Vale and wilderness. Space jumps while riding. Combat, gathering and switching leaders dismount you. The other eight mounts are still in development.
+
 Click a speaker or a resource, or use F for the first nearby prompt. At Kingfisher Camp, click the mint and choose Learn Herbalism if you have a free profession slot. Click the mint again and stand still until it appears in Bags. B opens Bags, K Crafting, I Equipment, J the journal, C the party, R the roster and M the map. Shift+F changes formation. F9 → Scroll zoom reverses wheel direction.
 
 Near merchants, open Town mailbox to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
