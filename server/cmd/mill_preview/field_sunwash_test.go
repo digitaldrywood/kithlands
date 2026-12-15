@@ -192,3 +192,94 @@ func TestSunwashGates(t *testing.T) {
 		t.Fatal("bypassed Lockjaw")
 	}
 }
+
+func sunwashFounder(t *testing.T) *fieldSession {
+	t.Helper()
+	g := testGame(t)
+	g.chooseFounder = true
+	f, err := g.newField(fieldShared, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pulse(f, fieldCommand{Action: "create:alden:cleave"})
+	pulse(f, fieldCommand{Action: "story:leave"})
+	if f.Studies == nil || f.hasProfession("Mining") || f.Home != nil {
+		t.Fatal("expected a new founder without Mining")
+	}
+	f.awardXP(f.rules.Levels[7])
+	f.rest(&f.Progress)
+	f.warp(f.place("sun_home").point)
+	use(t, f, "sun_home")
+	pulse(f, fieldCommand{Action: "reply:accept:sunwash"})
+	if f.Marks[deltaStart] == 0 {
+		t.Fatal("missing accepted quest")
+	}
+	return f
+}
+
+func TestSunwashWithoutMining(t *testing.T) {
+	f := sunwashFounder(t)
+	tracked := func(id string) {
+		t.Helper()
+		q := f.deltaJournal(f.deltaState(), true, true)
+		if q.Action != "use:"+id || q.Label != f.place(id).Name {
+			t.Fatal("wrong destination", q)
+		}
+	}
+	visit := func(id string) {
+		t.Helper()
+		f.warp(f.place(id).point)
+		use(t, f, id)
+		waitFor(t, f, func() bool { return f.gathering == "" })
+	}
+	tracked("sun_red")
+	visit("sun_spring")
+	tracked("sun_red")
+	visit("sun_red")
+	tracked("sun_bones")
+	visit("sun_bones")
+	tracked("sun_spring")
+	if f.count("silver") != 2 || f.Marks["sun_spring"] != 0 {
+		t.Fatal("lost cache or premature repair")
+	}
+	file := filepath.Join(t.TempDir(), "cache.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	visit("sun_spring")
+	if f.count("silver") != 1 || f.Marks["sun_spring"] != 1 {
+		t.Fatal("missing silver repair")
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !f.take("silver", 2) {
+		t.Fatal("missing cache on reload")
+	}
+	tracked("sun_apples")
+	visit("sun_apples")
+	tracked("sun_spring")
+	if !f.take("apple", f.count("apple")) {
+		t.Fatal("expected apples")
+	}
+	tracked("sun_apples")
+	f.Elapsed = f.Refill["sun_apples"] + 1
+	visit("sun_apples")
+	before := f.count("apple")
+	visit("sun_spring")
+	visit("sun_spring")
+	if f.Marks["sun_spring"] != 1 || f.count("apple") != before-1 || f.count("silver") != 0 || f.tradeXP("Mining") != 0 {
+		t.Fatal("incorrect barter")
+	}
+	tracked("sun_basin")
+}
+
+func TestSunwashLicensedRoute(t *testing.T) {
+	f := sunwashFounder(t)
+	pulse(f, fieldCommand{Action: "trade:learn:Blacksmithing"})
+	if q := f.deltaJournal(f.deltaState(), true, true); q.Action != "use:sun_ore" {
+		t.Fatal("licensed route", q)
+	}
+}

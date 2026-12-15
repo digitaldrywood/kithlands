@@ -110,6 +110,7 @@
     {"id": "sun_sun", "name": "Sun lock", "x": -6, "z": 533, "kind": "wild", "prop": "Wheel", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_moon", "name": "Moon lock", "x": 0, "z": 529, "kind": "wild", "prop": "Wheel", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_wave", "name": "Wave lock", "x": 6, "z": 533, "kind": "wild", "prop": "Wheel", "wild": true, "delta": true, "crossing": true},
+    {"id": "sun_apples", "name": "Saltglass apples", "x": -52, "z": 479, "kind": "gather", "prop": "Bushel", "wild": true, "delta": true},
     {"id": "sun_ore", "name": "Silver", "x": -48, "z": 477, "kind": "mine", "prop": "Ore", "wild": true, "delta": true},
     {"id": "sun_reed", "name": "Night reed", "x": 69, "z": 542, "kind": "herbs", "prop": "Reeds", "wild": true, "delta": true},
     {"id": "sun_moss", "name": "Lantern nettle", "x": -71, "z": 532, "kind": "herbs", "prop": "Fern", "wild": true, "delta": true},
@@ -159,7 +160,7 @@
     "quality": 3,
     "intro": "Meltwater from Cloudbreak used to fill three branches of the delta. Now every lock holds dust. Fen is keeping watch at Saffron Quay.",
     "request": "Fen unrolls a water-stained chart. Repair the three outposts in any order. Each holds part of the pattern for the great lock.",
-    "sections": [{"site": "sun_spring", "source": "sun_ore", "item": "silver", "objective": "Silver the vane at Saltglass Spring", "story": "The spring remembers Iria’s silver mirrors. A sun mark burns through the crust."}, {"site": "sun_garden", "source": "sun_basin", "objective": "Fit the clay seal at the Floating Nursery", "story": "The date palms drink. Between the roots a moon tile rises."}, {"site": "sun_loom", "source": "sun_bronze", "objective": "Fit the bronze share at Dhow Anchorage", "story": "The pulley catches. Fen’s lost packet boat rises to the surface, bearing a wave seal."}],
+    "sections": [{"site": "sun_spring", "source": "sun_ore", "item": "silver", "cache": "sun_bones", "barter": "sun_apples", "clueTask": "Read the kiln stamp at the Red Cistern", "cacheTask": "Recover silver from the blue pot on Bone Strand", "barterTask": "Trade an apple for silver at Saltglass Spring", "objective": "Silver the vane at Saltglass Spring", "story": "The spring remembers Iria’s silver mirrors. A sun mark burns through the crust."}, {"site": "sun_garden", "source": "sun_basin", "objective": "Fit the clay seal at the Floating Nursery", "story": "The date palms drink. Between the roots a moon tile rises."}, {"site": "sun_loom", "source": "sun_bronze", "objective": "Fit the bronze share at Dhow Anchorage", "story": "The pulley catches. Fen’s lost packet boat rises to the surface, bearing a wave seal."}],
     "instructions": "Each turn advances a pair of dials by one, wrapping from 2 to 0. Sun moves Sun and Moon. Moon moves Moon and Wave. Wave moves Wave and Sun.",
     "release": "The bronze grate strains against the river. Drive Lockjaw off the bottom sill, then lift the grate.",
     "ending": "Water finds the old channels. The reed boats are running to Hartwood and Candlefen once again.",
@@ -174,6 +175,7 @@
     "sun_back": "roads"
   },
   "resources": {
+    "sun_apples": "apple",
     "sun_ore": "silver",
     "sun_moss": "moss",
     "sun_reed": "marsh",

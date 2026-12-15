@@ -391,6 +391,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		p.Items = append(p.Items, f.creatureDrop(e))
 	}
 	stage := f.frontierStage()
+	f.recoverSupply(e, &p)
 	f.huntLoot(e, spec.Boss || (f.Rescue.Active && stage.Elite && stage.Patrol == e.ID), &p)
 	e.LootID = f.enemyDrop(p)
 	f.questKill(e)

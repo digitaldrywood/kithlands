@@ -12,6 +12,7 @@ import (
 
 type wildStep struct {
 	Site, Objective, Text, Item, Source, Guardian string
+	Recovery                                      int
 }
 type wildHuntTarget struct {
 	Kind, Name string
@@ -127,7 +128,7 @@ func (f *fieldSession) checkWild() error {
 		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
-			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || w.Foes[s.Guardian].Name == "") || s.Item != "" && f.economy.Nodes[s.Source].Item != s.Item {
+			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
 				return fmt.Errorf("invalid wilderness stage %s", s.Site)
 			}
 		}
@@ -242,7 +243,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			return true
 		}
 		if step.Item != "" && !f.take(step.Item, 1) {
-			f.Progress.Message = "Gather " + f.place(step.Source).Name + " first."
+			_, f.Progress.Message = f.routeObjective(r, step)
 			return true
 		}
 		f.questItem("route:"+r.ID, 1)
@@ -265,12 +266,62 @@ func (f *fieldSession) routeStatus(r wildRegion) string {
 	}
 }
 
-func (f *fieldSession) routeObjective(step wildStep) (fieldSite, string) {
-	if step.Item != "" && f.count(step.Item) < 1 {
+func (f *fieldSession) lostSupply(r wildRegion, item string) *lootPile {
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if slices.ContainsFunc(p.Items, func(m fieldItem) bool { return m.ID == item }) && f.inHuntDistrict(r, p.point) {
+			return p
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) {
+	for _, r := range f.wild.Regions {
+		i := f.wildStep(r)
+		if i == 0 || i >= len(r.Steps) || !slices.Contains(r.Hunt.Patrols, e.ID) {
+			continue
+		}
+		step := r.Steps[i]
+		if step.Item == "" || f.count(step.Item) > 0 || !f.inHuntDistrict(r, e.point) || f.lostSupply(r, step.Item) != nil {
+			return
+		}
+		key := "recovery:" + step.Site
+		f.questItem(key, 1)
+		if f.Marks[key] >= step.Recovery {
+			delete(f.Marks, key)
+			item := f.lootMaterial(step.Item, 1)
+			pile.Items = append(pile.Items, item)
+			f.Progress.Message += " • " + item.Name
+		}
+		return
+	}
+}
+
+func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, string) {
+	if step.Item == "" || f.count(step.Item) > 0 {
+		return f.place(step.Site), step.Objective
+	}
+	pile := f.lostSupply(r, step.Item)
+	if pile == nil && f.hasProfession(f.economy.Nodes[step.Source].Profession) {
 		source := f.place(step.Source)
 		return source, "Gather " + source.Name
 	}
-	return f.place(step.Site), step.Objective
+	dest := fieldSite{}
+	if !f.inHuntDistrict(r, f.anchor()) {
+		dest = f.place(r.Hunt.Host)
+	}
+	name := f.material(step.Item).Name
+	if pile == nil {
+		return dest, fmt.Sprintf("%s · %d/%d for %s", r.Hunt.Objective, f.Marks["recovery:"+step.Site], step.Recovery, name)
+	}
+	if f.inReach(pile.point) {
+		return dest, "Loot " + name + " from " + pile.Name
+	}
+	offset := pile.point.sub(f.anchor())
+	index := int(math.Round(math.Atan2(offset.Z, offset.X) * 4 / math.Pi))
+	direction := []string{"E", "SE", "S", "SW", "W", "NW", "N", "NE"}[(index+8)%8]
+	return dest, fmt.Sprintf("Loot %s · %s %.0f m", name, direction, f.anchor().dist(pile.point))
 }
 
 func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
@@ -279,7 +330,7 @@ func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
 	q := questDef{ID: r.ID, Name: r.Title, Level: r.Level, Description: r.Steps[0].Text, Objective: r.Brief, Goal: len(r.Steps) - 2, XP: r.XP, Gold: r.Gold, Quality: r.Quality}
 	if status == "active" {
 		q.Description = r.Steps[i-1].Text
-		_, q.Objective = f.routeObjective(r.Steps[i])
+		_, q.Objective = f.routeObjective(r, r.Steps[i])
 	} else if status == "ready" {
 		q.Description = r.Steps[i].Text
 	}
@@ -358,14 +409,16 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
-		dest, objective := f.routeObjective(r.Steps[i])
+		dest, objective := f.routeObjective(r, r.Steps[i])
 		row.Objective = objective
 		if !inside {
 			dest = f.place("roads")
 			row.Objective = "Take the Far Roads ferry at Kingfisher Camp"
 		}
-		row.Action = "use:" + dest.ID
-		row.Label = dest.Name
+		if dest.ID != "" {
+			row.Action = "use:" + dest.ID
+			row.Label = dest.Name
+		}
 		row.Ready = i == len(r.Steps)-1
 		rows = append(rows, row)
 	}

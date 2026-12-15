@@ -11,7 +11,10 @@ import (
 
 // The work crews can be helped in any order. Each repaired intake
 // recovers a dial setting. Locks are coupled in a three-way ring.
-type deltaCrew struct{ Site, Source, Item, Objective, Story string }
+type deltaCrew struct {
+	Site, Source, Item, Objective, Story           string
+	Cache, Barter, ClueTask, CacheTask, BarterTask string
+}
 type deltaStory struct {
 	ID, Title, Guardian, Intro, Request, Instructions, Release, Ending, Brief, Return string
 	Level, XP, Gold, Quality                                                          int
@@ -96,6 +99,11 @@ func (f *fieldSession) checkDelta() error {
 			ids = append(ids, s.Source)
 		} else if f.economy.Nodes[s.Source].Item != s.Item {
 			return fmt.Errorf("invalid Sunwash material %s", s.Source)
+		} else {
+			b := f.economy.Nodes[s.Barter]
+			if f.wild.Secrets[s.Cache].Item != s.Item || !slices.Contains(f.school.Common, b.Profession) || s.ClueTask == "" || s.CacheTask == "" || s.BarterTask == "" {
+				return fmt.Errorf("invalid Sunwash alternative for %s", s.Site)
+			}
 		}
 	}
 	for id, target := range t.Ferries {
@@ -165,6 +173,32 @@ func (f *fieldSession) deltaOption(id string) bool {
 	}
 	return false
 }
+func (f *fieldSession) intakeTarget(s deltaCrew) (dest, objective, cost string) {
+	if s.Item == "" {
+		if f.Marks[s.Source] == 0 {
+			return s.Source, f.place(s.Source).Name, ""
+		}
+		return s.Site, s.Objective, ""
+	}
+	if f.count(s.Item) > 0 {
+		return s.Site, s.Objective, s.Item
+	}
+	if f.missingGatherTrade(s.Source) == "" {
+		return s.Source, "Gather " + f.place(s.Source).Name, ""
+	}
+	if f.Marks["cache:"+s.Cache] == 0 {
+		if f.Marks["clue:"+s.Cache] == 0 {
+			return f.wild.Secrets[s.Cache].Clue, s.ClueTask, ""
+		}
+		return s.Cache, s.CacheTask, ""
+	}
+	item := f.economy.Nodes[s.Barter].Item
+	if f.count(item) == 0 {
+		return s.Barter, "Gather " + f.place(s.Barter).Name, ""
+	}
+	return s.Site, s.BarterTask, item
+}
+
 func (f *fieldSession) visitDelta(id string) string {
 	t := f.wild.Delta.Tale
 	if !f.deltaOption(id) {
@@ -197,8 +231,9 @@ func (f *fieldSession) visitDelta(id string) string {
 			return f.place(id).Name + " • " + s.Objective
 		}
 		if s.Site == id {
-			if (s.Item == "" && f.Marks[s.Source] == 0) || (s.Item != "" && !f.take(s.Item, 1)) {
-				return "First: " + f.place(s.Source).Name
+			dest, objective, cost := f.intakeTarget(s)
+			if dest != id || cost != "" && !f.take(cost, 1) {
+				return "First: " + objective
 			}
 			f.questItem(id, 1)
 			return fmt.Sprintf("%s • %s %d", s.Story, f.place(deltaLocks[i]).Name, f.deltaState().Goal[i])
@@ -327,14 +362,11 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 			if dest != "sun_home" {
 				continue
 			}
-			dest = s.Site
-			row.Objective = s.Objective
-			if s.Item == "" && f.Marks[s.Source] == 0 || s.Item != "" && f.count(s.Item) == 0 {
-				dest = s.Source
-				row.Objective = f.place(dest).Name
-				if s.Item != "" {
-					row.Objective = "Gather " + row.Objective
-				}
+			dest, row.Objective, _ = f.intakeTarget(s)
+			if dest == s.Cache {
+				row.Description += "\n" + f.wild.Secrets[s.Cache].Hint
+			} else if dest == s.Barter {
+				row.Description += "\n" + s.BarterTask
 			}
 		}
 		row.Progress = fmt.Sprintf("%d / 3 intakes", n)

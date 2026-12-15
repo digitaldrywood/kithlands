@@ -2040,13 +2040,14 @@
         {
           "site": "brine_1",
           "objective": "Read the tide marks",
-          "text": "Reed wicks float even in a storm. Pick a night reed just southwest of the wreck. Float it at the shell font northeast of the keel."
+          "text": "Reed wicks float even in a storm. Pick a night reed southwest of the wreck or recover one from the wolves and bats that raided the skiffs. Float it at the shell font northeast of the keel."
         },
         {
           "site": "brine_2",
           "objective": "Float a night reed at the shell font",
           "item": "reed",
           "source": "brine_ore0",
+          "recovery": 2,
           "text": "The wick draws a line of light across the water. A dark fin turns under the eastern bell."
         },
         {
@@ -2112,13 +2113,14 @@
         {
           "site": "rowan_1",
           "objective": "Lift the waxpress",
-          "text": "The bees need a soft lining. Pick Lantern nettle in Red Antler Ring, east of Hind’s Rest. The hollow hive lies northeast of the nettle."
+          "text": "The bees need a soft lining. Gather Lantern nettle east of Hind’s Rest or recover stolen lining from the goblins and wolves. The hollow hive lies northeast of the nettle."
         },
         {
           "site": "rowan_2",
           "objective": "Line the old hive with Lantern nettle",
           "item": "moss",
           "source": "rowan_ore0",
+          "recovery": 3,
           "text": "Bees settle into the branch. Across the valley to the west, smoke rises from the roots of the Orphan Oak."
         },
         {
@@ -2184,13 +2186,14 @@
         {
           "site": "clinker_1",
           "objective": "Release the regulator",
-          "text": "Mine one Iron ore southwest of Flue No. 6. The split anvil lies northeast of the seam."
+          "text": "Mine iron southwest of Flue No. 6 or recover ore from the slimes and goblins in the works. The split anvil lies northeast of the seam."
         },
         {
           "site": "clinker_2",
           "objective": "Forge a pin from one Iron ore",
           "item": "iron",
           "source": "clinker_ore0",
+          "recovery": 3,
           "text": "The pin cools into place. Claws scrape inside the furnace across the valley to the east."
         },
         {
@@ -2256,13 +2259,14 @@
         {
           "site": "rime_1",
           "objective": "Sound the tuning fork",
-          "text": "Mine one Silver ore just southwest of the abandoned harp. The lens northeast of the harp needs a new backing."
+          "text": "Mine silver southwest of the harp or hunt the bats and slimes that scattered the choir’s supplies. The lens northeast of the harp needs a new backing."
         },
         {
           "site": "rime_2",
           "objective": "Back the lens with one Silver ore",
           "item": "silver",
           "source": "rime_ore0",
+          "recovery": 4,
           "text": "One star becomes two. A trail of blue lanterns leads down the western stair."
         },
         {

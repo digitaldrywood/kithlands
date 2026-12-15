@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -215,6 +216,98 @@ func TestWildSecrets(t *testing.T) {
 
 // Begin at camp with the first two companions recruited, then rely exclusively
 // on player commands, including all cross-region walks, casts and harvesting.
+func TestWildSupplyRecovery(t *testing.T) {
+	g := testGame(t)
+	g.chooseFounder = true
+	save := founderCamp(t, g, "alden")
+	base, err := g.newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range base.wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f, err := g.newField(fieldShared, save)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file := filepath.Join(t.TempDir(), "supply.json")
+			reload := func() {
+				t.Helper()
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				f, err = g.newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			for i, s := range r.Steps {
+				if s.Item == "" {
+					continue
+				}
+				if f.hasProfession(f.economy.Nodes[s.Source].Profession) || f.count(s.Item) != 0 {
+					t.Fatal("expected untrained founder without supplies")
+				}
+				f.AutoLoot = false
+				f.warp(f.place(s.Site).point)
+				e := f.foe(r.Hunt.Patrols[0])
+				var pile lootPile
+				f.recoverSupply(e, &pile)
+				key := "recovery:" + s.Site
+				if f.Marks[key] != 0 || len(pile.Items) != 0 {
+					t.Fatal("pre-credited recovery")
+				}
+				f.Marks["route:"+r.ID] = i
+				away := *e
+				away.point = f.place("camp").point
+				f.recoverSupply(&away, &pile)
+				if f.Marks[key] != 0 {
+					t.Fatal("credited a distant kill")
+				}
+				for j := 0; j < s.Recovery; j++ {
+					e = f.foe(r.Hunt.Patrols[j])
+					f.warp(e.point)
+					dest, text := f.routeObjective(r, s)
+					if dest.ID != "" || !strings.Contains(text, r.Hunt.Objective) || f.Marks[key] != j {
+						t.Fatal("missing patrol guidance", text, j)
+					}
+					f.hit(e, 0, e.HP+100, "attack")
+					if j+1 < s.Recovery && f.lostSupply(r, s.Item) != nil {
+						t.Fatal("early supply")
+					}
+					if j == 0 {
+						reload()
+					}
+				}
+				reload()
+				p := f.lostSupply(r, s.Item)
+				if p == nil || f.count(s.Item) != 0 {
+					t.Fatal("missing manual drop")
+				}
+				f.warp(p.point)
+				_, text := f.routeObjective(r, s)
+				if !strings.HasPrefix(text, "Loot ") {
+					t.Fatal(text)
+				}
+				f.recoverSupply(e, &pile)
+				if len(pile.Items) > 0 || f.Marks[key] != 0 {
+					t.Fatal("duplicate while unlooted")
+				}
+				f.takeLoot(p.ID + ":" + s.Item)
+				dest, _ := f.routeObjective(r, s)
+				if f.count(s.Item) != 1 || dest.ID != s.Site {
+					t.Fatal("pickup did not redirect to handoff")
+				}
+				f.warp(dest.point)
+				f.wildSite(dest)
+				if f.wildStep(r) != i+1 || f.count(s.Item) != 0 {
+					t.Fatal("handoff failed")
+				}
+			}
+		})
+	}
+}
+
 func TestWildJourney(t *testing.T) {
 	if testing.Short() {
 		t.Skip("full field journey")

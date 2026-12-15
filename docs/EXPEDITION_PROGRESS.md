@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Recovering supplies
+
+Characters without the right gathering profession can recover a missing quest supply from local patrols. [Candlefen and Hartwood](proofs/expedition-supplies-z2jUJnHn/brine.webp) require two and three kills, [Cloudbreak and Sootscar](proofs/expedition-supplies-z2jUJnHn/rime.webp) four and three. Chrome above and Mac below show saves one kill from the drop. The new founder test starts each counter at zero, checks reloads during the hunt and after the drop, then loots and delivers the item. Licensed gathering remains available.
+
+[Sunwash market](proofs/expedition-supplies-z2jUJnHn/sun.webp) shows a fallback after the silver cache was spent, in Mac and Chrome. The initial alternative to mining follows a kiln stamp to the blue pot. After that, one market apple pays for replacement silver. The field suite passed 555 tests with 20 skips before the later Vale changes.
+
 ## December 15 · Leaving a homeland
 
 All nine final stations offer a choice. [Alden at the cart](proofs/expedition-origin-XOVBilVJ/return.webp) shows the choice and the result on Mac and in Chrome from an isolated save. Farewell leaves the hero in the village. Completion grants the heirloom and returns the hero to camp. The origin tests cover leaving, reload, an incorrect hero, a distant reply and repeated claims.
