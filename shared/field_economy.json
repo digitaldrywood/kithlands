@@ -2,7 +2,8 @@
   "legacy_names": {"feather":"Goldfinch seal"},
   "drops": {"opening":["main_hand","body"],"party_chance":80},
   "mounts": {
-    "alden": {"model":"bay","name":"Riverfolk Bay","cost":100,"level":4,"vendor":"market","speed":1.45}
+    "alden": {"model":"bay","name":"Riverfolk Bay","cost":100,"level":4,"vendor":"market","speed":1.45},
+    "brin": {"model":"ram","name":"Cragborn Ram","cost":100,"level":4,"vendor":"market","speed":1.45}
   },
   "starter_rewards": {
     "ordinary_through": 3,

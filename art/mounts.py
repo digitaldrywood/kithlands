@@ -724,5 +724,587 @@ def bay():
     emit("mount_bay")
 
 
+fleece, wool, ash, root = "e2d2ad", "bca27d", "776557", "4e4543"
+flint, slate, hoof_black = "38383d", "545057", "171725"
+umber, amber, ivory = "613e2c", "b5814a", "f8ddab"
+claret, ruby, trim = "631e28", "a43a31", "f2bb62"
+
+
+def wool_tone(j, a, p):
+    light = (
+        0.44 + 0.82 * (p.y - 1.08) + 0.13 * sin(5 * a + j * 0.82) + 0.054 * sin(13 * a)
+    )
+    return blend(ash, fleece, light) * rng.uniform(0.91, 1.07)
+
+
+def fleece_layers(part, rows):
+    for z, y, w, h, length in rows:
+        for i in range(19):
+            angle = (i + 0.27) * tau / 19
+            x = w * cos(angle)
+            outside = V((cos(angle), sin(angle), -0.25))
+            start = V((x, y + h * sin(angle), z))
+            direction = V(
+                (0.021 * cos(angle), -length * (0.4 - 0.25 * sin(angle)), -length)
+            )
+            direction *= rng.uniform(0.76, 1.15)
+            color = blend(
+                ash, fleece, 0.62 + 0.28 * sin(angle) + rng.uniform(-0.16, 0.23)
+            )
+            part.lock(start, direction, outside, rng.uniform(0.051, 0.084), color, ash)
+
+
+def ram_body():
+    body = Piece("Barrel", (0, 0.939, 0))
+    body.sweep(
+        [
+            ((0, y, z), w, h)
+            for z, y, w, h in [
+                (-0.822, 1.011, 0.085, 0.141),
+                (-0.778, 1.005, 0.217, 0.248),
+                (-0.673, 0.987, 0.34, 0.326),
+                (-0.541, 0.972, 0.396, 0.372),
+                (-0.415, 0.955, 0.392, 0.353),
+                (-0.309, 0.933, 0.375, 0.326),
+                (-0.156, 0.91, 0.379, 0.331),
+                (0.009, 0.889, 0.399, 0.36),
+                (0.156, 0.91, 0.408, 0.388),
+                (0.275, 0.951, 0.395, 0.404),
+                (0.415, 0.976, 0.359, 0.433),
+                (0.52, 1.023, 0.345, 0.416),
+                (0.616, 1.053, 0.301, 0.326),
+                (0.717, 1.103, 0.232, 0.234),
+                (0.803, 1.16, 0.148, 0.122),
+            ]
+        ],
+        wool_tone,
+        24,
+        0,
+        Z,
+    )
+    fleece_layers(
+        body,
+        [
+            (-0.486, 0.958, 0.39, 0.377, 0.165),
+            (-0.564, 0.965, 0.385, 0.374, 0.171),
+            (-0.655, 0.981, 0.359, 0.341, 0.162),
+            (-0.726, 0.973, 0.301, 0.287, 0.128),
+        ],
+    )
+    dock = Piece("Dock", (0, 1.161, -0.738), body)
+    dock.sweep(
+        [
+            ((0, y, z), w, d)
+            for y, z, w, d in [
+                (1.22, -0.722, 0.066, 0.07),
+                (1.165, -0.806, 0.093, 0.087),
+                (1.076, -0.857, 0.117, 0.084),
+                (0.989, -0.884, 0.092, 0.082),
+            ]
+        ],
+        wool_tone,
+        12,
+    )
+    tuft = Piece("Switch", (0, 1.02, -0.863), dock)
+    for i in range(14):
+        a = i * tau / 14
+        tuft.lock(
+            (0.071 * cos(a), 1.078, -0.881 + 0.061 * sin(a)),
+            (0.044 * cos(a), rng.uniform(-0.27, -0.165), -0.043 + 0.047 * sin(a)),
+            (cos(a), 0.15, sin(a)),
+            0.059,
+            blend(linen, wool, rng.random()),
+            ash,
+        )
+    return body
+
+
+def ram_horn(head, side):
+    previous = None
+    for j in range(83):
+        t = j / 82
+        angle = -0.55 + t * 5.61
+        radius = 0.312 - 0.092 * t + 0.026 * sin(pi * t)
+        x = 0.134 + 0.396 * t**0.58
+        y = 1.468 + cos(angle) * radius
+        z = 0.994 - sin(angle) * radius
+        center = V((side * x, y, z))
+        radial = V((0, cos(angle), -sin(angle)))
+        girth = (0.138 - 0.068 * t - 0.066 * t**5) * (0.918 if j % 3 == 0 else 1.0)
+        row = []
+        band = j in [20, 21, 22, 59, 60]
+        for k in range(14):
+            a = tau * k / 14
+            ridge = 1.0 + 0.055 * cos(a * 3)
+            section = (
+                (V((side * 0.91, 0, 0)) * cos(a) + radial * sin(a)) * girth * ridge
+            )
+            shade = blend(umber, ivory, 0.18 + 0.61 * t + 0.084 * sin(a * 4))
+            if j % 3 == 0:
+                shade *= 0.67
+            if band:
+                shade = blend(amber, trim, 0.45 + 0.38 * cos(a * 7))
+                section *= 1.04
+            row.append(head.vert(center + section, shade))
+        if previous:
+            for k in range(14):
+                quad = (previous[k - 1], previous[k], row[k], row[k - 1])
+                head.face(1 if band else 3, *(reversed(quad) if side > 0 else quad))
+        previous = row
+
+
+def ram_head(body):
+    neck = Piece("Crest", (0, 1.171, 0.43), body)
+    neck.sweep(
+        [
+            ((0, y, z), w, d)
+            for z, y, w, d in [
+                (0.24, 1.127, 0.215, 0.235),
+                (0.354, 1.141, 0.315, 0.279),
+                (0.463, 1.159, 0.402, 0.383),
+                (0.578, 1.183, 0.411, 0.43),
+                (0.666, 1.221, 0.372, 0.409),
+                (0.769, 1.268, 0.332, 0.356),
+                (0.853, 1.334, 0.276, 0.264),
+                (0.95, 1.418, 0.204, 0.213),
+            ]
+        ],
+        wool_tone,
+        22,
+        0,
+        Z,
+    )
+    fleece_layers(
+        neck,
+        [
+            (0.499, 1.141, 0.412, 0.413, 0.183),
+            (0.584, 1.187, 0.434, 0.452, 0.196),
+            (0.683, 1.217, 0.412, 0.439, 0.18),
+            (0.775, 1.256, 0.363, 0.387, 0.154),
+            (0.845, 1.31, 0.301, 0.327, 0.146),
+        ],
+    )
+    for i in range(19):
+        angle = tau * (0.31 + 0.38 * i / 18)
+        start = V((0.342 * cos(angle), 1.201 + 0.18 * sin(angle), 0.78))
+        flow = (0.017 * cos(angle), rng.uniform(-0.21, -0.36), -0.049)
+        neck.lock(
+            start,
+            flow,
+            (cos(angle), 0, 1),
+            0.082,
+            blend(cream, wool, rng.random()),
+            ash,
+        )
+    head = Piece("Poll", (0, 1.408, 0.908), neck)
+    rows = [
+        (0.827, 1.47, 0.149, 0.147),
+        (0.902, 1.48, 0.224, 0.236),
+        (0.991, 1.495, 0.257, 0.275),
+        (1.082, 1.501, 0.251, 0.261),
+        (1.16, 1.465, 0.228, 0.235),
+        (1.217, 1.429, 0.202, 0.217),
+        (1.298, 1.348, 0.155, 0.188),
+        (1.355, 1.294, 0.134, 0.158),
+        (1.412, 1.245, 0.119, 0.116),
+        (1.45, 1.243, 0.098, 0.073),
+        (1.471, 1.238, 0.054, 0.051),
+    ]
+
+    def mask(j, a, p):
+        if j >= 8:
+            return blend(flint, black, 0.23 + 0.38 * cos(a * 3))
+        if sin(a) > 0.19 and abs(p.x) < 0.046 + 0.018 * sin(j * 3):
+            return cream
+        return blend(flint, ash, 0.35 + 0.27 * sin(a) + 0.194 * cos(a * 4))
+
+    head.sweep([((0, y, z), w, d) for z, y, w, d in rows], mask, 24, 0, Z)
+    head.oval(flint, (0, 1.173, 1.359), 0.116, 0.064, 0.111, 14)
+    for s, label in sides:
+        ram_horn(head, s)
+        ear = Piece("Ear" + label, (s * 0.221, 1.526, 1.009), head)
+        ear.sweep(
+            [
+                ((s * x, y, z), w, d)
+                for x, y, z, w, d in [
+                    (0.191, 1.541, 1.033, 0.056, 0.052),
+                    (0.303, 1.54, 1.10, 0.086, 0.072),
+                    (0.385, 1.519, 1.166, 0.08, 0.058),
+                    (0.455, 1.517, 1.213, 0.044, 0.027),
+                    (0.49, 1.521, 1.22, 0.006, 0.004),
+                ]
+            ],
+            ash,
+            11,
+        )
+        ear.oval("af7359", (s * 0.373, 1.532, 1.213), 0.047, 0.031, 0.019, 8)
+        head.oval(ash, (s * 0.188, 1.543, 1.181), 0.06, 0.068, 0.079, 12)
+        head.oval(hoof_black, (s * 0.202, 1.531, 1.212), 0.053, 0.043, 0.052, 12)
+        head.oval("d9a153", (s * 0.24, 1.536, 1.232), 0.018, 0.026, 0.037, 11)
+        head.oval(black, (s * 0.256, 1.537, 1.238), 0.008, 0.009, 0.031, 10)
+        bead(head, cream, (s * 0.258, 1.547, 1.252), 0.006)
+        cord(
+            head,
+            wool,
+            [
+                (s * 0.204, 1.583, 1.121),
+                (s * 0.242, 1.583, 1.20),
+                (s * 0.193, 1.576, 1.257),
+            ],
+            0.018,
+            0,
+        )
+        head.oval(black, (s * 0.066, 1.258, 1.448), 0.038, 0.023, 0.021, 11)
+        cord(
+            head,
+            black,
+            [(0, 1.215, 1.469), (s * 0.077, 1.202, 1.434), (s * 0.117, 1.198, 1.362)],
+            0.007,
+            0,
+        )
+        for k in range(10):
+            x = 0.025 + 0.131 * k / 10
+            head.lock(
+                (s * x, 1.712, 1.085),
+                (s * 0.044, -rng.uniform(0.078, 0.123), 0.109),
+                (s * 0.23, 0.72, 1.0),
+                0.036,
+                cream,
+                wool,
+            )
+        for k in range(13):
+            x = rng.uniform(0.007, 0.146)
+            head.lock(
+                (s * x, 1.252, 1.253 + (0.141 - x) * 0.53),
+                (s * 0.026, -0.279 + x * 0.93 + rng.uniform(-0.053, 0.04), -0.117),
+                (s * 0.34, -0.16, 1.0),
+                0.049,
+                blend(wool, cream, rng.random()),
+                root,
+            )
+        cord(
+            head,
+            leather,
+            [
+                (0, 1.484, 1.335),
+                (s * 0.124, 1.443, 1.341),
+                (s * 0.152, 1.36, 1.317),
+                (s * 0.167, 1.28, 1.277),
+                (s * 0.107, 1.18, 1.269),
+                (0, 1.144, 1.271),
+            ],
+            0.021,
+        )
+        cord(
+            head,
+            amber,
+            [
+                (s * 0.159, 1.313, 1.311),
+                (s * 0.227, 1.366, 1.178),
+                (s * 0.242, 1.452, 1.077),
+                (s * 0.211, 1.593, 1.013),
+            ],
+            0.021,
+        )
+        ring(head, (s * 0.174, 1.298, 1.283), 0.046, 0.01)
+        cord(
+            neck,
+            leather,
+            [
+                (s * 0.181, 1.3, 1.277),
+                (s * 0.277, 1.297, 1.098),
+                (s * 0.375, 1.372, 0.872),
+                (s * 0.366, 1.523, 0.615),
+                (s * 0.246, 1.657, 0.47),
+                (s * 0.137, 1.418, 0.175),
+            ],
+            0.014,
+        )
+    return neck
+
+
+def ram_leg(body, s, side, fore):
+    x = s * 0.226
+    if fore:
+        hip = Piece("Shoulder" + side, (x, 1.013, 0.429), body)
+        rows = [
+            (0.427, 0.454, 0.063, 0.071),
+            (0.529, 0.439, 0.085, 0.095),
+            (0.633, 0.409, 0.117, 0.118),
+            (0.728, 0.381, 0.131, 0.161),
+            (0.86, 0.39, 0.165, 0.19),
+            (0.963, 0.436, 0.182, 0.212),
+            (1.166, 0.398, 0.141, 0.181),
+        ]
+        upper = hip
+        pivot = (x, 0.476, 0.452)
+        ankle = 0.421
+    else:
+        hip = Piece("Haunch" + side, (x, 1.017, -0.519), body)
+        rows = [
+            (0.627, -0.369, 0.094, 0.101),
+            (0.756, -0.407, 0.143, 0.184),
+            (0.861, -0.46, 0.179, 0.226),
+            (0.986, -0.531, 0.19, 0.241),
+            (1.086, -0.54, 0.185, 0.227),
+            (1.194, -0.539, 0.139, 0.177),
+        ]
+        upper = Piece("Stifle" + side, (x, 0.737, -0.37), hip)
+        upper.sweep(
+            [
+                ((x, y, z), w, d)
+                for y, z, w, d in [
+                    (0.387, -0.588, 0.061, 0.066),
+                    (0.44, -0.581, 0.083, 0.081),
+                    (0.541, -0.501, 0.1, 0.134),
+                    (0.654, -0.402, 0.131, 0.147),
+                    (0.765, -0.371, 0.103, 0.121),
+                ]
+            ],
+            lambda j, a, p: blend(flint, ash, j * 0.22),
+            12,
+            0,
+            Y,
+        )
+        pivot = (x, 0.441, -0.588)
+        ankle = -0.537
+    hip.sweep([((x, y, z), w, d) for y, z, w, d in rows], wool_tone, 15, 0, Y)
+    for i in range(13):
+        a = tau * i / 13
+        hip.lock(
+            (x + 0.139 * cos(a), 0.842, rows[3][1] + 0.174 * sin(a)),
+            (0.033 * cos(a), rng.uniform(-0.252, -0.176), 0.028 * sin(a) - 0.025),
+            (cos(a), 0, sin(a)),
+            0.053,
+            blend(wool, linen, rng.random()),
+            ash,
+        )
+    shin = Piece(("Knee" if fore else "Hock") + side, pivot, upper)
+    shin.sweep(
+        [
+            ((x, y, ankle + (pivot[2] - ankle) * k), w, d)
+            for y, k, w, d in [
+                (0.10, 0, 0.041, 0.04),
+                (0.15, 0, 0.054, 0.066),
+                (0.208, 0.22, 0.049, 0.06),
+                (0.29, 0.5, 0.047, 0.054),
+                (pivot[1] - 0.069, 0.86, 0.058, 0.072),
+                (pivot[1], 1.0, 0.071, 0.08),
+                (pivot[1] + 0.039, 1.0, 0.055, 0.06),
+            ]
+        ],
+        lambda j, a, p: blend(hoof_black, slate, 0.19 + j * 0.079 + 0.21 * cos(3 * a)),
+        13,
+        0,
+        Y,
+    )
+    foot = Piece(("Front" if fore else "Hind") + side, (x, 0.14, ankle), shin)
+    foot.oval(flint, (x, 0.121, ankle + 0.018), 0.061, 0.049, 0.069, 10)
+    for digit in (-1, 1):
+        foot.sweep(
+            [
+                ((x + digit * lateral, y, ankle + z), w, d)
+                for y, z, lateral, w, d in [
+                    (0.0, 0.051, 0.046, 0.044, 0.087),
+                    (0.016, 0.057, 0.048, 0.045, 0.091),
+                    (0.067, 0.039, 0.04, 0.043, 0.076),
+                    (0.089, 0.02, 0.031, 0.032, 0.059),
+                    (0.118, 0.009, 0.028, 0.022, 0.041),
+                ]
+            ],
+            lambda j, a, p: [black, "655649", "524739", hoof_black, slate][j],
+            10,
+            3,
+            Y,
+        )
+
+
+def ram_tack(body):
+    seat = Piece("Saddle", (0, 1.35, -0.12), body)
+
+    def point(s, u, v):
+        angle = v * 1.887
+        tip = (1.0 - abs(u * 2 - 1)) * 0.118 * v * v
+        return V(
+            (
+                s * (0.415 + 0.014 * u) * sin(angle),
+                0.937 + 0.376 * cos(angle) - tip + 0.036 * abs(u * 2 - 1),
+                -0.497 + 0.682 * u,
+            )
+        )
+
+    for s, _ in sides:
+        previous = []
+        for j in range(16):
+            v = j / 15
+            row = []
+            for i in range(21):
+                p = point(s, i / 20, v)
+                color = blend(
+                    claret,
+                    ruby,
+                    0.36
+                    + 0.26 * cos((i + j) * pi * 0.6)
+                    + 0.24 * cos((j - i) * pi * 0.6),
+                )
+                if j in [12, 15] or i in [0, 20]:
+                    color = trim
+                row.append(seat.vert(p, color))
+            if j:
+                for i in range(1, len(row)):
+                    quad = (previous[i - 1], previous[i], row[i], row[i - 1])
+                    seat.face(0, *(quad if s > 0 else reversed(quad)))
+            previous = row
+        cord(
+            seat,
+            umber,
+            [point(s, 0, i / 15) for i in range(16)]
+            + [point(s, i / 20, 1) for i in range(1, 21)]
+            + [point(s, 1, i / 15) for i in reversed(range(15))],
+            0.014,
+        )
+        for i in range(9):
+            x = 0.1 + i * 0.1
+            cord(
+                seat,
+                linen,
+                [
+                    point(s, x + dx, y) + V((s * 0.009, 0, 0))
+                    for dx, y in [(-0.05, 0.876), (0, 0.963), (0.05, 0.876)]
+                ],
+                0.008,
+                0,
+                5,
+            )
+        for z in [-0.404, -0.185]:
+            cord(
+                seat,
+                leather,
+                [
+                    (s * 0.33, 1.25, z),
+                    (s * 0.421, 1.112, z),
+                    (s * 0.437, 0.952, z),
+                    (s * 0.341, 0.719, z),
+                    (s * 0.188, 0.627, z),
+                    (0, 0.59, z),
+                ],
+                0.031,
+            )
+        pack = (s * 0.428, 1.041, -0.352)
+        seat.sweep(
+            [
+                ((pack[0], y, pack[2]), w, d)
+                for y, w, d in [
+                    (0.878, 0.063, 0.101),
+                    (0.91, 0.094, 0.115),
+                    (1.136, 0.097, 0.131),
+                    (1.193, 0.072, 0.119),
+                ]
+            ],
+            leather,
+            8,
+            3,
+            Y,
+        )
+        for y in [0.935, 1.113]:
+            cord(
+                seat,
+                brass,
+                [
+                    (s * 0.407, y, -0.477),
+                    (s * 0.501, y, -0.45),
+                    (s * 0.53, y, -0.353),
+                    (s * 0.501, y, -0.253),
+                    (s * 0.403, y, -0.231),
+                ],
+                0.014,
+                1,
+            )
+        bead(seat, trim, (s * 0.531, 1.033, -0.361), 0.038)
+        for delta in [-0.017, 0.017]:
+            cord(
+                seat,
+                umber,
+                [
+                    (s * 0.14, 1.347, -0.084 + delta),
+                    (s * 0.327, 1.244, 0.027 + delta),
+                    (s * 0.435, 1.162, 0.079 + delta),
+                    (s * 0.514, 1.067, 0.148 + delta),
+                ],
+                0.018,
+            )
+        ring(seat, (s * 0.516, 1.059, 0.149), 0.034, 0.009)
+        cord(
+            seat,
+            brass,
+            [
+                (s * 0.516, 1.044, 0.149),
+                (s * 0.403, 1.002, 0.149),
+                (s * 0.402, 0.864, 0.149),
+                (s * 0.633, 0.864, 0.149),
+                (s * 0.632, 1.002, 0.149),
+                (s * 0.516, 1.044, 0.149),
+            ],
+            0.014,
+            1,
+        )
+        seat.oval(amber, (s * 0.517, 0.865, 0.149), 0.119, 0.013, 0.062, 10, 3)
+        cord(
+            seat,
+            leather,
+            [
+                (s * 0.19, 1.31, -0.304),
+                (s * 0.318, 1.209, -0.389),
+                (s * 0.402, 1.049, -0.472),
+                (s * 0.391, 0.974, -0.64),
+                (s * 0.25, 1.006, -0.817),
+                (0, 1.052, -0.859),
+            ],
+            0.025,
+        )
+        for z in [-0.496, -0.66, -0.765]:
+            bead(seat, brass, (s * (0.411 if z > -0.75 else 0.329), 0.985, z), 0.014)
+    seat.sweep(
+        [
+            ((0, y, z), w, d)
+            for z, y, w, d in [
+                (-0.421, 1.338, 0.239, 0.074),
+                (-0.358, 1.349, 0.267, 0.086),
+                (-0.24, 1.316, 0.232, 0.055),
+                (-0.119, 1.294, 0.221, 0.056),
+                (0.028, 1.313, 0.211, 0.069),
+                (0.135, 1.378, 0.182, 0.082),
+            ]
+        ],
+        lambda j, a, p: blend(umber, amber, 0.13 + 0.26 * sin(a)),
+        16,
+        3,
+        Z,
+    )
+    for z, y, w in [(-0.39, 1.431, 0.28), (0.119, 1.456, 0.217)]:
+        cord(
+            seat,
+            brass,
+            [
+                (w * sin(i * 0.128), y - 0.16 * (1 - cos(i * 0.128)), z)
+                for i in range(-11, 12)
+            ],
+            0.019,
+            1,
+        )
+
+
+def ram():
+    palette[0].name = "Cragborn fleece"
+    body = ram_body()
+    ram_head(body)
+    for s, side in sides:
+        ram_leg(body, s, side, True)
+        ram_leg(body, s, side, False)
+    ram_tack(body)
+    emit("mount_ram")
+
+
 if __name__ == "__main__":
     bay()
+    ram()

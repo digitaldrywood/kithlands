@@ -1,5 +1,6 @@
 extends Node3D
 ## Interpolate the authoritative pose. No movement, hits or casts are decided here.
+signal hoofbeat(pair: bool)
 signal melee_contact(edge: Vector3)
 signal spell_release(point: Vector3, tint: Color)
 signal mend_release(point: Vector3, tint: Color)
@@ -27,6 +28,7 @@ const HEIGHTS = {
 }
 var rig: Node3D
 var mount
+var _mount_model := ""
 var body: Node3D
 var kind: String
 var actor_id: String
@@ -448,16 +450,21 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 
 
 func set_mount(model: String) -> void:
-	if model.is_empty() == (mount == null):
+	if model == _mount_model:
 		return
 	if mount:
+		mount.hide()
 		mount.queue_free()
 		mount = null
+		_mount_model = ""
 		rig.transform = Transform3D(Basis.from_scale(_rest_scale), Vector3.ZERO)
-	else:
+	if not model.is_empty():
 		mount = preload("res://field_mount.gd").new()
 		add_child(mount)
-		if not mount.setup(model):
+		if mount.setup(model):
+			_mount_model = model
+			mount.hoofbeat.connect(hoofbeat.emit)
+		else:
 			mount.queue_free()
 			mount = null
 	bones.riding = mount != null

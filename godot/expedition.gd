@@ -808,6 +808,7 @@ func receive(data: Dictionary) -> void:
 				if not hostile:
 					actor.bones.footing = actor.shoe
 					actor.bones.footfall.connect(_footfall.bind(entity.id))
+					actor.hoofbeat.connect(_hoofbeat.bind(actor))
 				actor.set_meta("style", style)
 				actors[entity.id] = actor
 			var selected: bool = (
@@ -923,9 +924,16 @@ func receive(data: Dictionary) -> void:
 		link.reveal()
 
 
+func _hoofbeat(pair: bool, actor: Node3D) -> void:
+	feedback.hoofbeat(pair, Vector2(actor.position.x, actor.position.z), climate.active)
+
+
 func _jump_contact(landing: bool, actor: Node3D, origin: String) -> void:
 	var here := Vector2(actor.position.x, actor.position.z)
-	feedback.jump(here, climate.active, origin, landing, shelf.settings.values.motion > 0)
+	if actor.mount:
+		feedback.hoofbeat(landing, here, climate.active)
+	else:
+		feedback.jump(here, climate.active, origin, landing, shelf.settings.values.motion > 0)
 
 
 func _footfall(at: Vector3, swimming: bool, id: String) -> void:

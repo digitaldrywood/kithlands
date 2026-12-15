@@ -140,6 +140,34 @@ func TestMountStable(t *testing.T) {
 	}
 }
 
+func TestMountOwnershipFollowsRider(t *testing.T) {
+	f := mountCompany(t)
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	f.warp(f.place("camp").point)
+	f.unlock("brin")
+	f.questItem("completed_origin:brin", 1)
+	f.changeClass("alden:chain")
+	f.warp(f.place("market").point)
+	brin, alden := 0, 1
+	v := pulse(f, fieldCommand{Leader: &brin})
+	if v.Mount == nil || v.Mount.Model != "ram" || v.Mount.Owned || v.Mount.BuyBlocked != "" {
+		t.Fatal("expected a separate ram purchase", v.Mount)
+	}
+	if v = pulse(f, fieldCommand{Action: "mount:ride:alden"}); v.Mount.Riding {
+		t.Fatal("wrong rider")
+	}
+	if v = pulse(f, fieldCommand{Action: "mount:buy:brin"}); !v.Mount.Owned || v.Gold != 20 {
+		t.Fatal("missing ram", v.Mount, v.Gold)
+	}
+	if !pulse(f, fieldCommand{Action: "mount:ride:brin"}).Mount.Riding {
+		t.Fatal("could not ride ram")
+	}
+	v = pulse(f, fieldCommand{Leader: &alden})
+	if v.Mount == nil || v.Mount.Model != "bay" || !v.Mount.Owned || v.Mount.Riding {
+		t.Fatal("wrong mount after handoff", v.Mount)
+	}
+}
+
 func TestMountMovement(t *testing.T) {
 	f := mountCompany(t)
 	pulse(f, fieldCommand{Action: "mount:buy:alden"})

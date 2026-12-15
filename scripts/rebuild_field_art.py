@@ -14,7 +14,7 @@ LEGACY = {"dps.glb", "healer.glb"}
 RECIPES = {
     "forge_heroes": "hero rook",
     "forge_kin": "brin fenn kest mira oren sol vara",
-    "mounts": "mount_bay",
+    "mounts": "mount_bay mount_ram",
     "nocturnes": "wolf bat",
     "reliquary": "goblin slime boss archivist",
     "home_predators": "reef_mantis kiln_newt",

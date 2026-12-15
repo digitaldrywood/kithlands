@@ -22,6 +22,7 @@ func _run() -> void:
 		push_error("Missing field origins")
 		quit(1)
 		return
+	var economy = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field_economy.json")))
 	var profiles := {}
 	for story in data.stories:
 		profiles[story.id] = story.get("jump", {})
@@ -44,10 +45,41 @@ func _run() -> void:
 		var reduced := _arc(actor, profile, true)
 		check(absf(normal - profile.height) < .002, card.id + " missed configured height")
 		check(reduced > 0. and reduced < normal, card.id + " ignored reduced motion")
+		if economy.mounts.has(card.id):
+			_ride(actor, profile, economy.mounts[card.id].model)
 		_interruptions(actor, profile)
 		actor.free()
 		print("%s jump %.3f m, reduced %.3f m" % [card.id, normal, reduced])
 	quit(1 if failed else 0)
+
+
+func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
+	var rest := actor.rig.transform
+	actor.set_mount(model)
+	if not actor.mount:
+		check(false, model + " missing")
+		return
+	var saddle = actor.mount
+	actor.set_mount(model)
+	check(actor.mount == saddle and not actor.shadow.visible, model + " unstable mount")
+	actor._process(.016)
+	var seated: Transform3D = saddle.seat.affine_inverse() * actor.rig.transform
+	var seated_height := actor.rig.position.y
+	for reduced in [false, true]:
+		check(actor.jump(profile, reduced), model + " blocked jump")
+		var peak := 0.
+		for tick in 65:
+			actor._process(profile.duration / 64.)
+			peak = maxf(peak, actor.rig.position.y - seated_height)
+			var pose: Transform3D = saddle.seat.affine_inverse() * actor.rig.transform
+			check(pose.is_equal_approx(seated), model + " rider left saddle")
+		var expected: float = profile.height * (.44 if reduced else 1.)
+		check(absf(peak - expected) < .02, model + " wrong clearance")
+		check(not actor.jumping and absf(actor.rig.position.y - seated_height) < .02, model + " bad landing")
+	actor.set_mount("")
+	actor._process(.016)
+	check(actor.shadow.visible and not actor.bones.riding, model + " failed dismount")
+	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 
 func _arc(actor: ACTOR, profile: Dictionary, reduced: bool) -> float:
