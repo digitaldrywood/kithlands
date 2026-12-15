@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { copyFileSync, mkdtempSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -15,8 +15,8 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/expedition-mount-"));
 console.log(dir);
 const save = join(dir, "company.json");
-if (process.argv[3] && process.argv[3] !== "--touch")
-  copyFileSync(process.argv[3], save);
+const fixture = process.argv.slice(3).find((arg) => !arg.startsWith("--"));
+if (fixture) copyFileSync(fixture, save);
 else
   execFileSync("go", ["test", ".", "-run", "^TestMountFixture$", "-count=1"], {
     cwd: join(root, "server/cmd/mill_preview"),
@@ -27,6 +27,14 @@ else
 const errors = [];
 const actions = [];
 const touch = process.argv.includes("--touch");
+const indexPath = join(build, "game/hero_index.json");
+const packs = JSON.parse(readFileSync(indexPath, "utf8"));
+const mounts = new Map(
+  Object.entries(packs)
+    .filter(([key]) => key.startsWith("mount_"))
+    .map(([key, value]) => [value.hash + ".zip", key]),
+);
+const downloads = [];
 const context = await chromium.launchPersistentContext(join(dir, "profile"), {
   viewport: { width: 1280, height: 720 },
   hasTouch: touch,
@@ -68,6 +76,8 @@ async function openAdventure() {
       errors.push(message.text().slice(0, 220));
   });
   page.on("request", (request) => {
+    const file = new URL(request.url()).pathname.split("/").pop();
+    if (mounts.has(file)) downloads.push(mounts.get(file));
     if (!request.url().includes("/step?")) return;
     const action = request.postDataJSON()?.action;
     if (action?.startsWith("mount:")) actions.push(action);
@@ -106,8 +116,36 @@ try {
   );
   assert(first.gold >= cost);
   await shot("vendor");
-  await toggle();
-  await shot("preview");
+  assert.deepEqual(downloads, []);
+  const model = "mount_" + first.mount.model;
+  const pack = packs[model];
+  assert(pack, model);
+  const archive = "**/packs/" + pack.hash + ".zip";
+  if (process.argv.includes("--retry")) {
+    await page.route(
+      archive,
+      (route) =>
+        route.fulfill({
+          contentType: "application/zip",
+          body: Buffer.alloc(pack.bytes),
+        }),
+      { times: 1 },
+    );
+    const corrupt = page.waitForResponse(archive);
+    await toggle();
+    await corrupt;
+    await shot("retry", 650);
+    assert.deepEqual(actions, []);
+  }
+  const ready = page.waitForResponse(archive);
+  if (process.argv.includes("--retry")) await choose();
+  else await toggle();
+  assert((await ready).ok());
+  await shot("preview", 680);
+  assert.deepEqual(
+    downloads,
+    process.argv.includes("--retry") ? [model, model] : [model],
+  );
   await choose();
   await shot("review");
   await press(435, 635);
@@ -180,6 +218,7 @@ try {
   await toggle();
   await frame((f) => f.mount.riding);
   await shot("remounted", 650);
+  assert(downloads.every((key) => key === model));
   assert.deepEqual(errors, []);
   console.log(
     "PASS",

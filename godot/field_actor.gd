@@ -473,6 +473,7 @@ func set_mount(model: String) -> void:
 			mount.queue_free()
 			mount = null
 	bones.riding = mount != null
+	bones.wide_saddle = _mount_model == "groveback"
 	shadow.visible = not bones.riding
 
 

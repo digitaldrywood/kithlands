@@ -4,7 +4,11 @@ signal hoofbeat(pair: bool)
 
 const Jump := preload("res://field_jump.gd")
 
+const TALL := ["stag", "moonclaw", "groveback", "drake", "lynx"]
 const GAITS := {
+	"drake": {"spacing": .192, "stride": 1.02, "limb": .98, "rise": .078, "phase": .81, "drop": .046},
+	"lynx": {"spacing": .164, "stride": 1.025, "limb": .98, "rise": .074, "phase": .93, "drop": .052},
+	"groveback": {"spacing": .205, "stride": .78, "limb": .69, "rise": .039, "phase": .78, "drop": .031},
 	"nightfin": {"spacing": .17, "stride": 1.07, "limb": 1.01, "rise": .067, "phase": .83, "drop": .046},
 	"moonclaw": {"spacing": .187, "stride": .94, "limb": .86, "rise": .052, "phase": .74, "drop": .044},
 	"bay": {"spacing": .21, "stride": 1., "limb": 1., "rise": .067, "phase": .88, "drop": .047},
@@ -52,6 +56,10 @@ var _cycle := 0.
 var _weight := 0.
 var _gait: Dictionary
 var _strikes := PackedFloat64Array()
+var _wings: Array[Node3D] = []
+var _fronds: Array[Node3D] = []
+var _sapling: Node3D
+var _plumes: Array[Node3D] = []
 var _tail: Array[Node3D] = []
 var _tendrils: Array[Node3D] = []
 var _bearing := 0.
@@ -169,7 +177,18 @@ func setup(model: String) -> bool:
 	_poll = _crest.get_node("Poll")
 	_dock = _barrel.get_node("Dock")
 	_switch = _dock.get_node("Switch")
-	if model == "moonclaw":
+	if model == "drake":
+		_wings.assign([_barrel.get_node("WingL"), _barrel.get_node("WingR")])
+	elif model == "groveback":
+		for i in 6:
+			_fronds.append(_barrel.get_node("Frond%d" % i))
+		_sapling = _barrel.get_node("Sapling")
+	elif model == "lynx":
+		for suffix in ["", "L", "R"]:
+			var dock := _barrel.get_node("Dock" + suffix)
+			var sweep := dock.get_node("Switch" + suffix)
+			_plumes.append_array([dock, sweep, sweep.get_node("Veil" + suffix)])
+	elif model == "moonclaw":
 		var arch := _switch.get_node("Arch")
 		_tail.assign([_dock, _switch, arch, arch.get_node("Sickle")])
 	elif model == "nightfin":
@@ -236,7 +255,24 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 	_poll.rotation.y = .061 * sin(_time * 1.04) * (1. - _weight)
 	_ears[0].rotation.z = .26 * pow(maxf(.0, sin(_time * 2.82)), 12.)
 	_ears[1].rotation.z = -.35 * pow(maxf(.0, sin(_time * 1.71)), 16.)
-	if _tail:
+	if _wings:
+		var flight := leap.flight if leap else -1.
+		var spread := smoothstep(-.17, .42, flight) * (1. - smoothstep(.63, 1.31, flight))
+		var stroke := .31 * sin((flight + .17) * TAU) * spread
+		for i in 2:
+			var side := -1. if i == 0 else 1.
+			var feather := .018 * sin(2.1 * _time) + .037 * sin(beat - .65) * gait
+			var bank := _bend * side * (.32 - spread * .14)
+			_wings[i].rotation = Vector3(.18 * spread + stroke + feather + bank, -side * (1.05 * spread + .08 * gait), 0.)
+		_dock.rotation = Vector3(.09 * _weight, _bend * .65 + .085 * sin(_time * 1.6), 0.)
+		_switch.rotation = Vector3(.065 * sin(beat - .8) * gait, _bend * .53 + .14 * sin(_time * 1.6 - .9), 0.)
+	elif _plumes:
+		for i in _plumes.size():
+			var joint := i % 3
+			var phase := _time * 2.04 - joint * .85 - floori(i / 3.) * 1.5
+			var lift_tail := .055 * sin(phase) + .035 * air + .042 * sin(beat - joint * .76) * gait
+			_plumes[i].rotation = Vector3(lift_tail, .092 * cos(phase) + _bend * .4, 0.)
+	elif _tail:
 		_tail[0].rotation = Vector3(-.09 * _weight - .05 * air, _bend * .6, .072 * sin(_time * 2.1))
 		_tail[1].rotation = Vector3(-.054 * air + .034 * sin(beat) * gait, _bend * .3, .04 * sin(_time * 2.1 - .8))
 		_tail[2].rotation.x = -.067 * air
@@ -246,6 +282,12 @@ func advance(dt: float, travel: Vector3, leap: Jump = null) -> void:
 		_dock.rotation.z = .18 * sin(_time * 2.1)
 		_switch.rotation.x = .24 * _weight + .13 * sin(beat - .89) * gait
 		_switch.rotation.z = .23 * sin(_time * 2.1 - 1.)
+	if _sapling:
+		_sapling.rotation = Vector3(.018 * sin(_time * 1.55) - .025 * air, 0., _bend * .14)
+		for i in _fronds.size():
+			var sway := _time * 2.18 - i * 1.24
+			var nod := .04 * sin(sway) + .045 * sin(beat - .62 * i) * gait + .062 * air
+			_fronds[i].rotation = Vector3(nod, 0., .048 * cos(sway) + _bend * .26)
 	for i in _tendrils.size():
 		var joint := i % 3
 		var wave := _time * 2.4 - joint * .95 - floori(i / 3.) * 1.24

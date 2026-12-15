@@ -63,6 +63,10 @@ def export(root: Path, origins: Path) -> None:
     # The first hero, also used by the Vale townsfolk, always ships in core.
     stories = json.loads(origins.read_text())["stories"]
     packs = {story["id"]: [f"assets/{story['id']}.glb"] for story in stories[1:]}
+    mounts = json.loads(origins.with_name("field_economy.json").read_text())["mounts"]
+    for offer in mounts.values():
+        model = "mount_" + offer["model"]
+        packs[model] = [f"assets/{model}.glb"]
     packs["region"] = FIELD
     for name, names in packs.items():
         body = bundle(game, names)

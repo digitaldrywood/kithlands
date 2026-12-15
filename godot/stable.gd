@@ -13,6 +13,7 @@ var figures := SubViewport.new()
 var camera := Camera3D.new()
 var portrait := TextureRect.new()
 var preview
+var load_failed := false
 var game
 var offer := {}
 var reviewing := false
@@ -69,7 +70,26 @@ func _rotate(event: InputEvent) -> void:
 		preview.rotation.y += event.relative.x * .012
 
 
+func _request_preview() -> void:
+	load_failed = false
+	portrait.hide()
+	var packs = get_tree().get_first_node_in_group("hero_packs")
+	if not packs or packs.ensure("mount_" + offer.model, _downloaded):
+		_studio()
+	_describe()
+
+
+func _downloaded(id: String, success: bool) -> void:
+	if not curtain.visible or id != "mount_" + offer.model:
+		return
+	load_failed = not success
+	if success:
+		_studio()
+	_describe()
+
+
 func _studio() -> void:
+	portrait.show()
 	if not figures.get_parent():
 		preload("res://hero_stage.gd").setup(self, figures, camera)
 		figures.size = Vector2i(840, 464)
@@ -82,7 +102,7 @@ func _studio() -> void:
 	if not preview.setup(offer.model):
 		_close()
 		return
-	var tall: bool = offer.model in ["stag", "moonclaw"]
+	var tall: bool = offer.model in preload("res://field_mount.gd").TALL
 	var center := 1.57 if tall else 1.05
 	camera.size = 3.55 if tall else 2.8
 	camera.position = Vector3(0., center + .85, 6.)
@@ -100,7 +120,8 @@ func _process(dt: float) -> void:
 		var screen := get_viewport().get_visible_rect().size
 		page.scale = Vector2.ONE * minf(1.2, minf(screen.x / 560., screen.y / 574.))
 		page.position = (screen - page.size * page.scale) * .5
-		preview.advance(dt, Vector3.ZERO)
+		if preview:
+			preview.advance(dt, Vector3.ZERO)
 		if current != offer or pending and not game.link.in_flight and game.link.orders.is_empty():
 			pending = false
 			offer = current
@@ -136,8 +157,7 @@ func toggle() -> void:
 	game.auto_run = false
 	trigger.hide()
 	curtain.show()
-	_studio()
-	_describe()
+	_request_preview()
 	if curtain.visible:
 		back.grab_focus()
 
@@ -147,6 +167,12 @@ func _describe() -> void:
 	subtitle.text = "%s    ·    Level %d" % [offer.vendor_name, offer.level]
 	var speed := roundi((float(offer.speed) - 1.) * 100.)
 	wallet.text = "%d gold    ·    You have %d" % [offer.cost, game.state.gold]
+	if not preview:
+		back.text = "Close"
+		action.disabled = not load_failed
+		action.text = "Retry preview" if load_failed else "Loading…"
+		detail.text = "Couldn’t load the mount. Check your connection and try again." if load_failed else "Preparing your mount…"
+		return
 	var blocked: String = offer.get("buy_blocked", "")
 	if offer.owned:
 		pending = false
@@ -169,6 +195,9 @@ func _describe() -> void:
 
 func _choose() -> void:
 	if action.disabled:
+		return
+	if not preview:
+		_request_preview()
 		return
 	if offer.owned:
 		game.order("mount:off" if offer.riding else "mount:ride:" + offer.hero)

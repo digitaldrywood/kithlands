@@ -303,9 +303,9 @@ func hoofbeat(pair: bool, here: Vector2, zone: String, model := "") -> void:
 	var hard := _surface(here, zone) in ["timber", "stone", "glaze"]
 	var cue := "hooves" if pair else "hoof"
 	var pitch := (1.08 if hard else .91) * variation.randf_range(.95, 1.05)
-	if model == "nightfin":
+	if model in ["nightfin", "lynx", "groveback"]:
 		cue = "pads" if pair else "pad"
-	elif model == "moonclaw":
+	if model in ["moonclaw", "groveback"]:
 		pitch *= .78
 	play_effect(cue, here, -9. if pair else -12., pitch)
 

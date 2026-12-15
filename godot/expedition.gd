@@ -1295,7 +1295,7 @@ func _follow_party(dt: float) -> void:
 	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
 	var ride: Dictionary = state.get("mount", {})
 	var riding: bool = ride.get("riding", false)
-	var tall_mount: bool = riding and ride.model in ["stag", "moonclaw"]
+	var tall_mount: bool = riding and ride.model in preload("res://field_mount.gd").TALL
 	var ride_ease := 1. if reduced or dt == 0. else 1. - exp(-dt * 11.)
 	riding_pull = lerpf(riding_pull, float(riding), ride_ease)
 	var riding_lens := .605 if tall_mount else .52

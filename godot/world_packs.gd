@@ -205,6 +205,9 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 		# The same verified archive loader handles the shared terrain and
 		# the individual hero packs. The creator never needs the terrain.
 		_assemble("region")
+		var ride: Dictionary = data.get("mount", {})
+		if ride.get("riding", false):
+			_assemble("mount_" + ride.model)
 		# The Confluence and Far Roads instantiate their full town populations
 		# when first entered. A cold save can have none of their rigs mounted.
 		if (
@@ -218,7 +221,8 @@ func waiting(data: Dictionary, world: Dictionary) -> bool:
 				_assemble(id)
 		elif key in ["frontier", "sunwash"]:
 			for id in heroes.missing.keys():
-				_assemble(id)
+				if not id.begins_with("mount_"):
+					_assemble(id)
 		else:
 			_assemble(key)
 		for member in data.party:

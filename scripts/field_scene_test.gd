@@ -40,6 +40,8 @@ func _initialize() -> void:
 			]:
 				_check(not FileAccess.file_exists("res://" + file), "Still in core " + file)
 		for id in index:
+			if id.begins_with("mount_"):
+				_check(not FileAccess.file_exists("res://assets/%s.glb.import" % id), "Still in core " + id)
 			var archive := args[0].path_join(str(index[id].hash) + ".zip")
 			_check(FileAccess.get_sha256(archive) == index[id].hash, archive)
 			_check(ProjectSettings.load_resource_pack(archive, false), "Cannot mount " + id)

@@ -6,6 +6,12 @@ The exporter follows [Godot's resource pack workflow](https://docs.godotengine.o
 
 The browser checks the party location returned by Go. When a landscape is missing, it holds that snapshot, pauses outgoing gameplay requests and displays a retryable loader. It verifies the archive size and SHA-256 against a manifest inside the base PCK before mounting it. The archive cannot replace existing resources. No progress or saves are stored in the browser. Cached asset files in `user://landscapes/` are checked on reuse and removed when the manifest no longer references them. HTTP responses use [immutable caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) for hash-named archives. Upload the new packs before switching the main PCK. Keep old pack URLs available for existing clients during deployment.
 
+## Mount previews and riding
+
+Each mount in shared/field_economy.json has a separate archive in hero_index.json. Opening the stable requests the leader’s model. A bad download leaves the purchase disabled until the preview loads. Riding after a restart uses the same verified archive. The project’s nine mount bundles range from 136,156 to 434,256 bytes. The December 15 Web build reduced index.pck.br from 11,857,556 bytes with six bundled mounts to 10,438,593 with nine on demand. With index.wasm.br and index.js.br the initial three files total 17,405,701 bytes.
+
+After a packed build, run `KITHLANDS_RIDER=vara node client/e2e/expedition-mount.mjs "$FIELD_PORT" --retry` to replace the first preview download with an invalid body of the correct length. The test checks for no mount downloads before opening the stable, retries the preview, cancels a purchase and checks spending and ownership after a restart.
+
 ## Shared field archive
 
 The hero manifest also carries a `region` entry. The browser waits for its

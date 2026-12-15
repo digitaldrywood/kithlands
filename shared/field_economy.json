@@ -5,6 +5,9 @@
     "alden": {"model":"bay","name":"Riverfolk Bay","cost":100,"level":4,"vendor":"market","speed":1.45},
     "rook": {"model":"boar","name":"Ashfall Boar","cost":100,"level":4,"vendor":"market","speed":1.45},
     "mira": {"model":"stag","name":"Brightleaf Stag","cost":100,"level":4,"vendor":"market","speed":1.45},
+    "kest": {"model":"drake","name":"Cloudbreak Drake","cost":100,"level":4,"vendor":"market","speed":1.45},
+    "vara": {"model":"lynx","name":"Aurora Lynx","cost":100,"level":4,"vendor":"market","speed":1.45},
+    "oren": {"model":"groveback","name":"Elder Groveback","cost":100,"level":4,"vendor":"market","speed":1.45},
     "fenn": {"model":"nightfin","name":"Tideglass Nightfin","cost":100,"level":4,"vendor":"market","speed":1.45},
     "sol": {"model":"moonclaw","name":"Moonclaw Behemoth","cost":100,"level":4,"vendor":"market","speed":1.45},
     "brin": {"model":"ram","name":"Cragborn Ram","cost":100,"level":4,"vendor":"market","speed":1.45}

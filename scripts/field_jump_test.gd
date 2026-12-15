@@ -71,6 +71,7 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		var arc = actor.bones.leap
 		var events := []
 		arc.contact.connect(func(landed: bool): events.append(landed))
+		var wings_open := false
 		var earlier := false
 		var staggered := false
 		var lowest := 0.
@@ -85,15 +86,23 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 				gravity = (last_velocity - velocity) / dt
 			last_height = arc.lift
 			last_velocity = velocity
+			if model == "drake" and absf(arc.flight - .5) < .03:
+				wings_open = saddle._wings[0].rotation.y > 1. and saddle._wings[1].rotation.y < -1.
 			if arc.flight >= .75 and arc.flight <= .82:
 				earlier = arc.fore.z > .32 and arc.fore.y < arc.hind.y
-			if arc.flight > 1. and arc.flight < 1.10:
-				staggered = arc.fore.y < .001 and arc.hind.y > .001
+			var after_contact: float = (arc.flight - 1.) * arc.airtime
+			if after_contact > 0. and after_contact <= .055:
+				staggered = true
+				check(arc.fore.y < .001 and arc.hind.y > .001, model + " hind feet landed early")
 			if arc.flight > 1.:
 				lowest = minf(lowest, arc.lift)
 			peak = maxf(peak, actor.rig.position.y - seated_height)
 			var pose: Transform3D = saddle.seat.affine_inverse() * actor.rig.transform
 			check(pose.is_equal_approx(seated), model + " rider left saddle")
+		if model == "drake":
+			check(wings_open, "Drake did not spread both wings")
+			for wing in saddle._wings:
+				check(absf(wing.rotation.y) < .001, "Drake wing stayed open after landing")
 		check(earlier and staggered, model + " missed front leg extension or landing order")
 		check(events == [false, true] and lowest < -.045, model + " missing impact absorption")
 		check(absf(gravity - 9.81 * (.44 if reduced else 1.)) < .01, model + " incorrect acceleration")
@@ -105,11 +114,11 @@ func _ride(actor: ACTOR, profile: Dictionary, model: String) -> void:
 		soles[leg] = leg.contact - leg.rest
 	for rate in [30, 60, 120]:
 		_canter(actor, profile, model, rate, soles)
-		if model in ["moonclaw", "nightfin"]:
+		if model in ["moonclaw", "nightfin", "lynx", "groveback", "drake"]:
 			_turn(model, rate)
 	actor.set_mount("")
 	actor._process(.016)
-	check(actor.shadow.visible and not actor.bones.riding, model + " failed dismount")
+	check(actor.shadow.visible and not actor.bones.riding and not actor.bones.wide_saddle, model + " failed dismount")
 	check(actor.rig.transform.is_equal_approx(rest), model + " dismount shifted pose")
 
 
@@ -173,7 +182,13 @@ func _turn(model: String, rate: int) -> void:
 	var dt := 1. / rate
 	var label := "%s %d Hz" % [model, rate]
 	var tips := ["Dock/Switch/Arch/Sickle"]
-	if model == "nightfin":
+	if model == "lynx":
+		tips = ["Dock/Switch/Veil", "DockL/SwitchL/VeilL", "DockR/SwitchR/VeilR"]
+	elif model == "drake":
+		tips = ["WingL", "WingR", "Dock/Switch"]
+	elif model == "groveback":
+		tips = ["Frond0", "Frond1", "Frond2", "Frond3", "Frond4", "Frond5"]
+	elif model == "nightfin":
 		tips.clear()
 		for i in 6:
 			tips.append("Tendril%d/Wave%d/Tip%d" % [i, i, i])

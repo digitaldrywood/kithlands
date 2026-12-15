@@ -30,6 +30,7 @@ var robed := false:
 var footing := Callable()
 var leap: JUMP
 var riding := false
+var wide_saddle := false
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
@@ -864,7 +865,8 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	var b: float = leg.lower.length()
 	var length := clampf(chain.length(), absf(a - b) + 0.001, a + b - 0.0001)
 	var axis := chain.normalized()
-	var pole := Vector3((-1. if index == 0 else 1.) * (.55 if riding else .092 + _work * .33), 0., 1.)
+	var spread := .79 if wide_saddle else .55
+	var pole := Vector3((-1. if index == 0 else 1.) * (spread if riding else .092 + _work * .33), 0., 1.)
 	var bend := (pole - axis * axis.dot(pole)).normalized()
 	var offset := (a * a - b * b + length * length) / (2 * length)
 	var upper := axis * offset + bend * sqrt(maxf(0.0, a * a - offset * offset))
@@ -1141,8 +1143,8 @@ func animate(
 		balance_arms = false
 		angles = Vector3(.14 + (.43 * leap.tuck + .85 * leap.compression if leap else 0.), 0., 0.)
 		offset = Vector3.ZERO
-		goal_l = Vector3(-.43, _hip - .60, .14)
-		goal_r = Vector3(.43, _hip - .60, .14)
+		goal_r = Vector3(.66, _hip - .475, .14) if wide_saddle else Vector3(.43, _hip - .60, .14)
+		goal_l = Vector3(-goal_r.x, goal_r.y, goal_r.z)
 	elif leap:
 		if balance_arms:
 			angles += leap.torso

@@ -65,19 +65,22 @@ func check_heroes(directory: String) -> void:
 		check(field.open(path) == OK, path)
 		var files := field.get_files()
 		var models := [
-			"region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
+			"mill", "camp", "herbs", "region", "civic", "specimens", "hedgerow", "artisan", "archivist", "bat",
 			"boss", "goblin", "kiln_newt", "menagerie", "reef_mantis", "sentinels",
 			"slime", "sovereigns", "wolf", "buried", "region_vault", "verge", "crop", "plot"
 		]
-		var surfaces := ["lithic", "sward", "strandline", "leaflets"]
+		var surfaces := ["lithic", "sward", "strandline", "leaflets", "oak", "cleft", "moraine", "millrace", "swell"]
+		var tracks := ["river", "grove", "reef", "cavern", "caldera", "drizzle", "wind", "night"]
 		var scenes := ["origin_base", "valley_tiles"]
 		for model in models:
 			check(files.has("assets/%s.glb.import" % model), "Missing field model " + model)
 		for surface in surfaces:
 			check(files.has("surfaces/%s.png.import" % surface), "Missing texture " + surface)
+		for track in tracks:
+			check(files.has("audio/%s.ogg.import" % track), "Missing sound " + track)
 		for scene in scenes:
 			check(files.has("assets/%s.scn" % scene), "Missing scene " + scene)
-		var expected := 2 * (models.size() + surfaces.size()) + scenes.size()
+		var expected := 2 * (models.size() + surfaces.size() + tracks.size()) + scenes.size()
 		check(files.size() == expected, "Unexpected shared field archive entries")
 		for file in files:
 			var body := field.read_file(file)
@@ -93,7 +96,9 @@ func check_heroes(directory: String) -> void:
 		field.close()
 		index.erase("region")
 		print("Verified ", files.size(), " shared field entries byte for byte")
-	check(index.size() == 8, "Expected eight optional hero rigs")
+	var mounts := index.keys().filter(func(id): return id.begins_with("mount_"))
+	check(mounts.size() == 9, "Expected nine mount rigs")
+	check(index.size() - mounts.size() == 8, "Expected eight optional hero rigs")
 	for id in index:
 		var path := directory.path_join(str(index[id].hash) + ".zip")
 		check(FileAccess.get_sha256(path) == index[id].hash, path)
@@ -111,7 +116,7 @@ func check_heroes(directory: String) -> void:
 		check(not mesh.is_empty() and mesh == FileAccess.get_file_as_bytes(scene), scene)
 		check(archive.get_files().size() == 2, "Unexpected dependency: " + id)
 		archive.close()
-	print("Verified ", index.size(), " imported hero scenes byte for byte")
+	print("Verified ", index.size(), " imported hero and mount scenes byte for byte")
 
 
 func check_houses() -> void:

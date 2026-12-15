@@ -368,8 +368,46 @@ func TestMountPatrolIntercept(t *testing.T) {
 	}
 }
 
+func TestMountSavings(t *testing.T) {
+	f, path := pilgrimWorld(t, 42, "alden")
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: f.step(fieldCommand{Init: true}, time.Unix(1, 0)), low: 100}, path: path}
+	p.turn("guide:seen")
+	p.origins([3]string{"alden", "rook", "mira"})
+	start := p.f.Gold
+	price := p.f.economy.Mounts["alden"].Cost
+	t.Log("after recruitment", p.f.level(), start)
+	p.vale()
+	p.visit("market")
+	before := p.f.Gold
+	p.turn("sell:potion")
+	purse := p.f.Gold
+	t.Log("after Vale trades", p.f.level(), before, "potion sale", purse-before)
+	if start >= price || purse < price || purse <= before {
+		t.Fatalf("mount costs %d, earned %d before trades, %d with trades", price, start, purse)
+	}
+	p.turn("mount:buy:alden")
+	if p.f.Gold != purse-price || !p.v.Mount.Owned {
+		t.Fatal("mount purchase failed", p.v.Message)
+	}
+	p.checkpoint("Saved for a mount")
+	if p.f.Marks["mount:alden"] != 1 || p.f.Gold != purse-price {
+		t.Fatal("mount purchase lost on reload")
+	}
+}
+
 func TestMountCatalog(t *testing.T) {
-	for id, offer := range fresh(t).economy.Mounts {
+	roster := fresh(t)
+	models := make(map[string]string)
+	for _, hero := range roster.heroes {
+		id := hero.ID
+		offer, ok := roster.economy.Mounts[id]
+		if !ok {
+			t.Fatalf("missing mount for %s", id)
+		}
+		if other, exists := models[offer.Model]; exists {
+			t.Fatalf("%s and %s share mount %s", id, other, offer.Model)
+		}
+		models[offer.Model] = id
 		t.Run(id, func(t *testing.T) {
 			game := testGame(t)
 			game.chooseFounder = true

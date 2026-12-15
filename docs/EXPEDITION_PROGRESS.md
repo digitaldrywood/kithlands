@@ -1,5 +1,15 @@
 # Expedition production ledger
 
+## December 15 · Nine racial mounts
+
+[Watch Kest, Vara and Oren jump](proofs/expedition-first-Xlwdq7iT/steeds.mp4). This studio capture uses the field rigs at 6.66 m/s and 30 frames per second. [Compare native stable previews and Chrome](proofs/expedition-first-Xlwdq7iT/stables.webp). The Cloudbreak Drake spreads and folds both wings, the Aurora Lynx trails three independent plumes and the Elder Groveback carries a sapling and six moving clusters of mushrooms. Oren’s knees and feet spread further apart to clear the shell.
+
+All nine leaders completed preview, cancellation, purchase, movement, jump, dismount and remount after server restart in Chrome. Oren used emulated touch for the stable controls. Vara retried a deliberately damaged preview. The browser fetched only the selected leader’s mount. [Archive sizing and retry check](EXPEDITION_WORLD_PACKS.md#mount-previews-and-riding).
+
+The 100 gold price leaves room for a first purchase during the Vale quests. TestMountSavings used seed 42, recruited Alden, Rook and Mira, and played without adding gold or teleporting. The party had 20 gold at level four and 137 at level six after gathering, crafting, buying supplies and completing quests. Selling a potion earned 3 more gold. The purchase and remaining 40 gold survived a cold reload. The earlier 80 and 261 gold sample below followed a different route. TestMountCatalog now checks every roster entry and rejects duplicate models.
+
+Use `go test ./cmd/mill_preview -run '^TestMount' -count=1` from server and `godot --headless --path godot --script "$PWD/scripts/field_jump_test.gd"` from the repository root. Across all nine models at 30, 60 and 120 Hz the first front foot landed 67–100 ms before the first rear foot. The jump test checks for at least 55 ms of stagger in real time because each rider has different airtime.
+
 ## December 15 · Mythical mounts
 
 [See Fenn and Sol in the saddle](proofs/expedition-first-Xlwdq7iT/mythical.webp). The upper views show the mounted actors in Godot on Metal. The lower views show the jumps in Chrome. Fenn sits sideways on the Tideglass Nightfin. Its six tendrils trail through turns. Sol’s Moonclaw Behemoth swings its segmented tail clear of the rider during jumps. Both have soft paw sounds.
