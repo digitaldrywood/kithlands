@@ -235,7 +235,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			xp := f.questXP(r.Level, r.XP)
 			f.awardXP(xp)
 			f.Gold += r.Gold
-			prize := f.rollGear("", r.Quality)
+			prize := f.rewardGear("", r.Quality, r.Level)
 			f.receipt(r.Title, xp, r.Gold, prize)
 			f.Progress.Message += fmt.Sprintf("  •  +%d XP  •  +%d gold  •  %s", xp, r.Gold, prize)
 			if f.Pinned == r.ID {
@@ -401,7 +401,7 @@ func (f *fieldSession) visitHunt(r wildRegion) {
 		f.questItem("done:"+h.Host, 1)
 		f.Gold += h.Gold
 		f.awardXP(xp)
-		prize := f.rollGear("", h.Quality)
+		prize := f.rewardGear("", h.Quality, r.Level)
 		f.receipt(h.Title, xp, h.Gold, prize)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", h.Title, xp, h.Gold, prize)
 		if f.Pinned == h.Host {

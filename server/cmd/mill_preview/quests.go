@@ -289,7 +289,7 @@ func (f *fieldSession) questAction(action string) bool {
 			f.Progress.Message = q.Coda
 		}
 		if q.Quality > 0 {
-			gear := f.rollGear("", q.Quality)
+			gear := f.rewardGear("", q.Quality, q.Level)
 			loot = append(loot, gear)
 			f.Progress.Message += "  •  " + gear
 		}

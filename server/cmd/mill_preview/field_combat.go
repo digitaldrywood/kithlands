@@ -386,7 +386,7 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 			p.Items = append(p.Items, f.lootMaterial(r.Material, r.Amount))
 			s.Message += " • " + strconv.Itoa(r.Amount) + " " + f.material(r.Material).Name
 		}
-		p.Items = append(p.Items, f.rollItem("", quality))
+		p.Items = append(p.Items, f.rewardItem("", quality, e.Level))
 	} else if s.Wins%2 == 1 {
 		p.Items = append(p.Items, f.creatureDrop(e))
 	}

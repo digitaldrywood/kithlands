@@ -276,7 +276,7 @@ func (f *fieldSession) visitLock(s fieldSite) {
 		xp := f.questXP(p.Level, p.XP)
 		f.awardXP(xp)
 		f.Gold += p.Gold
-		prize := f.rollGear("", p.Quality)
+		prize := f.rewardGear("", p.Quality, p.Level)
 		f.receipt(p.Name, xp, p.Gold, prize)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
 		f.warp(p.Gate.point)

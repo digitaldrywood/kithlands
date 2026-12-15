@@ -289,7 +289,7 @@ func (f *fieldSession) chronicleReward(d storyDef) string {
 		return ""
 	}
 	quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
-	item := f.rollLimitedItem(piece.ID, quality, quality)
+	item := f.rollLimitedItem(piece.ID, quality, quality, 1)
 	f.questItem(key, 1)
 	f.storeGear(item)
 	return f.fittedFor(item, hero).Name

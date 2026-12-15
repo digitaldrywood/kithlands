@@ -131,7 +131,7 @@ func (f *fieldSession) reply(action string) {
 			return
 		}
 		f.questItem("council:"+c.HeroID, 1)
-		f.Progress.Message = c.Name + " • " + f.awardHeroPrize(c.HeroID, cfg.Item, 1)
+		f.Progress.Message = c.Name + " • " + f.heroRewardAt(c.HeroID, cfg.Item, 1, 1)
 		return
 	}
 }

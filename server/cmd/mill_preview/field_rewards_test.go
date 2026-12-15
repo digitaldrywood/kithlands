@@ -158,7 +158,7 @@ func TestStarterCreatureRewards(t *testing.T) {
 			}
 			if level == 4 {
 				f.Serial--
-				if item != f.rollItem("", 0) {
+				if item != f.rewardItem("", 0, level) || item.Level != level {
 					t.Fatal("higher level drop changed")
 				}
 			}
@@ -188,5 +188,28 @@ func TestStarterKillReward(t *testing.T) {
 	item := f.Drops[0].Items[0]
 	if item.Rarity != "uncommon" || max(item.Power, item.Armor) > 3 || item.Value != f.gearValue(1) {
 		t.Fatal("opening kill reward", item)
+	}
+}
+
+func TestVeteranCannotUpscaleValeGear(t *testing.T) {
+	f := fresh(t)
+	f.Seed = 42
+	f.Serial = 1
+	bat := f.foe("mill_bat")
+	original := f.creatureDrop(bat)
+	f.awardXP(f.rules.Levels[14])
+	f.Serial = 1
+	if got := f.creatureDrop(bat); got != original || got.Level != 1 {
+		t.Fatal("starter loot changed with company level", original, got)
+	}
+	f.questItem("done:letter", 1)
+	f.questItem("kill:bat", 2)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:watch") {
+		t.Fatal("quest turn-in")
+	}
+	item := f.Equipment[len(f.Equipment)-1]
+	if item.Level != 1 || item.Minimum != 1 {
+		t.Fatal("starter reward scaled to veteran", item)
 	}
 }

@@ -597,18 +597,22 @@ func (f *fieldSession) memberBonuses(member int) (power, armor, mana, haste, war
 	}
 	return power, armor, mana, kit.haste, kit.ward
 }
-func (f *fieldSession) gearValue(quality int) int { return 6 + quality*7 + f.level() }
+func (f *fieldSession) gearValue(quality int) int { return gearPrice(quality, f.level()) }
+func gearPrice(quality, level int) int            { return 6 + quality*7 + level }
 func (f *fieldSession) rollGear(base string, quality int) string {
-	m := f.rollItem(base, quality)
+	return f.rewardGear(base, quality, f.activeLevel())
+}
+func (f *fieldSession) rewardGear(base string, quality, level int) string {
+	m := f.rewardItem(base, quality, level)
 	f.storeGear(m)
 	return f.fitted(m).Name
 }
 func (f *fieldSession) creatureDrop(enemy *foeState) fieldItem {
 	r := f.economy.StarterRewards
 	if enemy.Level < 1 || enemy.Level > r.OrdinaryThrough || f.elite(enemy) {
-		return f.rollItem("", 0)
+		return f.rewardItem("", 0, max(1, enemy.Level))
 	}
-	item := f.rollLimitedItem("", 0, slices.Index(f.economy.Rarities, r.MaxRarity))
+	item := f.rollLimitedItem("", 0, slices.Index(f.economy.Rarities, r.MaxRarity), enemy.Level)
 	if enemy.Level <= r.StatCapThrough {
 		item.Power = min(item.Power, r.StatCap)
 		item.Armor = min(item.Armor, r.StatCap)
@@ -617,10 +621,13 @@ func (f *fieldSession) creatureDrop(enemy *foeState) fieldItem {
 }
 
 func (f *fieldSession) rollItem(base string, quality int) fieldItem {
-	return f.rollLimitedItem(base, quality, len(f.economy.Rarities)-1)
+	return f.rewardItem(base, quality, f.activeLevel())
+}
+func (f *fieldSession) rewardItem(base string, quality, level int) fieldItem {
+	return f.rollLimitedItem(base, quality, len(f.economy.Rarities)-1, level)
 }
 
-func (f *fieldSession) rollLimitedItem(base string, quality, ceiling int) fieldItem {
+func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int) fieldItem {
 	e := f.economy
 	f.Serial++
 	roll := rand.New(rand.NewPCG(uint64(f.Serial), uint64(f.Seed)))
@@ -642,11 +649,11 @@ func (f *fieldSession) rollLimitedItem(base string, quality, ceiling int) fieldI
 	}
 	quality = min(quality, ceiling)
 	m.Rarity = e.Rarities[quality]
-	m.Level = f.activeLevel()
+	m.Level = level
 	m.Quantity = 1
 	m.TemplateID = m.ID
 	m.ID = fmt.Sprintf("gear-%d", f.Serial)
-	m.Value = f.gearValue(quality)
+	m.Value = gearPrice(quality, level)
 	offensive := m.Power > 0
 	if offensive {
 		m.Power += quality

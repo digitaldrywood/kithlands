@@ -135,7 +135,7 @@ func (f *fieldSession) finishReturn() {
 	b := f.rescue.Return
 	tier := f.tideIndex(f.Rescue)
 	item := b.Rewards[f.Rescue.Clears%len(b.Rewards)]
-	f.rollGear(item.Base, min(5, 4+tier))
+	f.rewardGear(item.Base, min(5, 4+tier), 10)
 	g := &f.Equipment[len(f.Equipment)-1]
 	g.Name = item.Name + " of the " + g.Affix
 	g.Power += item.Power

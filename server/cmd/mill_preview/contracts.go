@@ -223,7 +223,7 @@ func (f *fieldSession) leaveContract(won bool) {
 	f.questItem("contract:"+d.ID, 1)
 	f.awardXP(xp)
 	f.Gold += gold
-	reward := f.awardHeroPrize(d.ID, d.Relic, quality)
+	reward := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
 	if extra := f.watchSupplies(d.ID); extra != "" {
 		f.give(extra, 1)
 		reward += " • " + f.material(extra).Name

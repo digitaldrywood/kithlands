@@ -39,8 +39,11 @@ func (f *fieldSession) heroPrize(id, base string) fieldItem {
 }
 
 func (f *fieldSession) awardHeroPrize(id, base string, quality int) string {
+	return f.heroRewardAt(id, base, quality, f.activeLevel())
+}
+func (f *fieldSession) heroRewardAt(id, base string, quality, level int) string {
 	prize := f.heroPrize(id, base)
-	f.rollGear(prize.ID, quality)
+	f.rewardGear(prize.ID, quality, level)
 	piece := f.Equipment[len(f.Equipment)-1]
 	piece.OwnerID = id
 	return f.fitted(piece).Name
