@@ -15,7 +15,14 @@ type councilHall struct {
 	Name       string
 }
 
+type jumpProfile struct {
+	Style    string  `json:"style"`
+	Height   float64 `json:"height"`
+	Duration float64 `json:"duration"`
+}
+
 type storyDef struct {
+	Jump                      jumpProfile
 	Technique                 regionalTechnique
 	Habitat                   *storyHabitat
 	Project                   *townProject `json:"-"`
@@ -132,12 +139,17 @@ func (f *fieldSession) initStories(dir string) error {
 		return err
 	}
 	var cards []trailCard
+	jumps := make(map[string]jumpProfile)
 	f.StoryEdition = 1
 	seen := map[string]bool{}
 	for i, d := range book.Stories {
 		if seen[d.ID] || f.hero(d.ID).ID == "" || len(d.Steps) != 5 || len(d.Points) < 5 {
 			return fmt.Errorf("invalid origin %q", d.ID)
 		}
+		if d.Jump.Style != d.ID || d.Jump.Height <= 0 || d.Jump.Duration <= 0 {
+			return fmt.Errorf("invalid jump profile for %q", d.ID)
+		}
+		jumps[d.ID] = d.Jump
 		seen[d.ID] = true
 		if err = f.extendStory(&d, chronicles[d.ID]); err != nil {
 			return err
@@ -252,7 +264,7 @@ func (f *fieldSession) initStories(dir string) error {
 	if len(seen) != len(f.heroes) {
 		return fmt.Errorf("each hero requires an origin")
 	}
-	for k, v := range map[string]any{"trails": cards, "plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
+	for k, v := range map[string]any{"jumps": jumps, "trails": cards, "plans": f.planGuide(), "areas": areas, "sites": sites, "origins": origins, "patrols": f.world.Patrols} {
 		raw[k], err = json.Marshal(v)
 		if err != nil {
 			return err

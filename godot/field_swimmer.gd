@@ -50,6 +50,10 @@ func settle(
 			* sweep
 		)
 	)
+	if bones.leap:
+		var curl: float = bones.leap.tuck
+		tail *= Quaternion.from_euler(Vector3(.44, -.33, .11) * curl)
+		tip *= Quaternion.from_euler(Vector3(.51, .62, -.18) * curl)
 	var world := _rig.global_transform
 	var hips := world * base
 	var joint := hips * Transform3D(Basis(tail), _tail)
@@ -67,6 +71,8 @@ func settle(
 	var height: float = (
 		(.103 + .032 * sin(cycle - .39) + .029 * move - .041 * load - .033 * flinch) * (1. - fallen)
 	)
+	if bones.leap:
+		height -= .39 * bones.leap.compression
 	var fix := height - low
 	if not _ready:
 		_floor = fix

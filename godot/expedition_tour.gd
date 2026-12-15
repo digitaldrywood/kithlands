@@ -218,6 +218,36 @@ func _hold(code: Key, down: bool) -> void:
 	await get_tree().process_frame
 
 
+func _jump_check() -> bool:
+	var hero: Dictionary = game.state.party[int(game.state.leader)]
+	var actor = game.actors[hero.id]
+	var start: Vector3 = actor.position
+	await key(KEY_B)
+	await key(KEY_SPACE)
+	if actor.jumping:
+		return false
+	await key(KEY_ESCAPE)
+	await key(KEY_HOME)
+	await key(KEY_SPACE)
+	if not actor.jumping:
+		return false
+	await pause(.32)
+	await shot("jump")
+	if actor.rig.position.y < .25 or actor.position.distance_to(start) > .05:
+		return false
+	await pause(.8)
+	if actor.jumping or absf(actor.rig.position.y) > .15:
+		return false
+	await shot("land")
+	await _hold(KEY_W, true)
+	await key(KEY_SPACE)
+	await pause(.31)
+	await shot("stride")
+	await _hold(KEY_W, false)
+	await pause(.9)
+	return not actor.jumping and actor.position.distance_to(start) > .5
+
+
 func _controls() -> bool:
 	var at := get_viewport().get_visible_rect().size * .5
 	var delta := Vector2(144, 40)
@@ -328,6 +358,14 @@ func _tour() -> void:
 				return
 			await shot("alive")
 		await game.shutdown()
+		return
+	if OS.get_environment("FIELD_JUMP"):
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		var passed := await _jump_check()
+		if not passed:
+			push_error("Field jump failed")
+		await game.shutdown(0 if passed else 1)
 		return
 	if OS.get_environment("FIELD_CONTROLS"):
 		if game.curtain.visible:

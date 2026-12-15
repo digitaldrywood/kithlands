@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const build = join(root, "client/tmp", "expedition-" + port);
 
 const analog = process.argv.includes("--analog");
+const jump = process.argv.includes("--jump");
 const walk = process.argv.includes("--walk");
 for (const [hero, skill] of analog
   ? [
@@ -86,6 +87,36 @@ for (const [hero, skill] of analog
       .locator("#arrival")
       .waitFor({ state: "detached", timeout: 90000 });
     await position();
+    if (jump) {
+      const shot = (name) =>
+        page.screenshot({ path: join(dir, name + ".png") });
+      await page.waitForTimeout(850);
+      await page.keyboard.press("z");
+      await page.waitForTimeout(850);
+      await shot("ground");
+      const start = await position();
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(300);
+      await shot("airborne");
+      await page.waitForTimeout(850);
+      await shot("land");
+      assert.deepEqual(await position(), start);
+      await page.keyboard.down("w");
+      try {
+        await page.waitForTimeout(250);
+        await page.keyboard.press("Space");
+        await page.waitForTimeout(320);
+        await shot("leap");
+      } finally {
+        await page.keyboard.up("w");
+      }
+      await page.waitForTimeout(900);
+      const [x, z] = await position();
+      assert(Math.hypot(x - start[0], z - start[1]) > 0.5);
+      assert.deepEqual(errors, []);
+      console.log("PASS", hero, "jump and travel");
+      continue;
+    }
     if (walk) {
       const key = hero === "alden" ? "s" : "ArrowDown";
       const side = hero === "alden" ? "d" : "ArrowRight";

@@ -8,6 +8,7 @@ signal footfall(at: Vector3, swimming: bool)
 # Includes the residual gait fade after the second sole lands.
 const SETTLE_TIME := .68
 const SIDES := ["L", "R"]
+const JUMP := preload("res://field_jump.gd")
 var career := "":
 	set(value):
 		if career != value:
@@ -27,6 +28,7 @@ var robed := false:
 			leg.shoe.mesh = leg.slim_boot if value else leg.full_boot
 
 var footing := Callable()
+var leap: JUMP
 var job := preload("res://field_labor.gd").new()
 var support := preload("res://field_support.gd").new()
 var engaged := false
@@ -777,7 +779,7 @@ func _foot_target(leg: Dictionary, index: int, dt: float) -> Vector3:
 	else:
 		leg.grade = Vector2.ZERO
 		leg.floor = 0.
-	if leg.fixed and not was_fixed and _flight and fallen == 0.:
+	if leg.fixed and not was_fixed and _flight and fallen == 0. and not leap:
 		footfall.emit(_rig.to_global(p), false)
 	return p
 
@@ -869,7 +871,10 @@ func _anchor(leg: Dictionary, goal: Vector3, base: Transform3D, index: int) -> v
 	# Toe-off precedes the swing, then the heel leads the landing. A small
 	# outward turn comes from the ankle while the planted heel stays fixed.
 	var outward := _yaw(leg, index)
-	var foot := Quaternion.from_euler(Vector3(leg.roll + leg.grade.x, outward, leg.grade.y))
+	var pitch: float = leg.roll + leg.grade.x
+	if leap:
+		pitch = lerpf(pitch, .46, leap.tuck)
+	var foot := Quaternion.from_euler(Vector3(pitch, outward, leg.grade.y))
 	set_bone_pose_rotation(leg.thigh, base.basis.get_rotation_quaternion().inverse() * thigh)
 	set_bone_pose_rotation(leg.shin, thigh.inverse() * calf)
 	set_bone_pose_rotation(leg.foot, calf.inverse() * foot)
@@ -951,7 +956,7 @@ func animate(
 	var alert := _guard * rest * (1. - fallen) * (1. - charge)
 	var relaxed := (1. - _guard) * rest * (1. - fallen) * (1. - charge)
 	# Idle gestures yield to movement, work, combat and injury.
-	if engaged or gathering or fallen > 0. or motion > .18 or hit > 0. or _hurt > 0.:
+	if leap or engaged or gathering or fallen > 0. or motion > .18 or hit > 0. or _hurt > 0.:
 		_greeting = minf(_greeting, .22)
 	_greeting = maxf(0., _greeting - dt)
 	var elapsed := 1.85 - _greeting
@@ -1080,7 +1085,7 @@ func animate(
 	if _swimmer:
 		var previous_half := floori(_swimmer.cycle / PI)
 		var wave: float = _swimmer.beat(dt, _move, _run, _bank, fallen)
-		if _swimming_forward and fallen == 0. and previous_half != floori(_swimmer.cycle / PI):
+		if _swimming_forward and fallen == 0. and not leap and previous_half != floori(_swimmer.cycle / PI):
 			footfall.emit(_rig.global_position, true)
 		offset.y = job.hips.y * _work
 		offset.x += wave * .33
@@ -1126,6 +1131,14 @@ func animate(
 	# Release the swimming combat stance as the body rolls onto its side.
 	# A twisted spine can otherwise balance the entire torso on one fin.
 	var angles := Vector3(lean, twist, roll)
+	var balance_arms := leap != null and swing_clock <= 0. and charge < .01 and support.weight < .01
+	if leap:
+		if balance_arms:
+			angles += leap.torso
+		if not _swimmer:
+			offset.y -= leap.compression * (.65 if robed else 1.)
+			goal_l = leap.ankle(_legs[0], -1., goal_l, robed)
+			goal_r = leap.ankle(_legs[1], 1., goal_r, robed)
 	if _swimmer and fallen > 0.:
 		angles = angles.lerp(Vector3(.57, -.15, .062), smoothstep(.18, .98, fallen))
 	var basis_pose := Basis.from_euler(angles)
@@ -1266,6 +1279,11 @@ func animate(
 			arm = lerpf(arm, -.72 + 1.12 * reach, slip)
 			elbow = lerpf(elbow, -1.04 + .52 * reach, slip)
 			spread = lerpf(spread, .24 + .55 * reach, slip)
+		if balance_arms:
+			var airborne := leap.arm(sign_side, carrying and lead)
+			arm = lerpf(arm + 2. * leap.compression, airborne.x, leap.tuck)
+			elbow = lerpf(elbow, airborne.y, leap.tuck)
+			spread = lerpf(spread, airborne.z, leap.tuck)
 		var job_arm := job.lead if lead else job.free
 		arm = lerpf(arm, job_arm.x, _work)
 		elbow = lerpf(elbow, job_arm.y, _work)

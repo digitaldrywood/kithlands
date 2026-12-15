@@ -400,6 +400,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.keycode == KEY_ESCAPE and shelf.trigger.visible:
 				shelf.trigger.pressed.emit()
 			return
+		if event.keycode == KEY_SPACE and _field_open() and not spoils.visible and not tactics.pending:
+			var leader: Dictionary = state.party[int(state.leader)]
+			var actor = actors.get(leader.id)
+			if actor and actor.jump(world.get("jumps", {}).get(leader.hero_id, {}), shelf.settings.values.motion > 0):
+				get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_ESCAPE and auto_run:
 			auto_run = false
 			return
@@ -1206,11 +1212,14 @@ func _follow_party(dt: float) -> void:
 	var working := 0.
 	var traveling := 0.
 	var attention := 0.
+	var airborne := 0.
 	var toward_eye := Vector3(-4.4, 0., 11.65).normalized().rotated(Vector3.UP, orbit)
 	var clearance := 0.
 	var subject := Vector3.ZERO
 	if booted:
 		var actor: Node3D = actors[state.party[int(state.leader)].id]
+		if actor.jumping and not reduced:
+			airborne = actor.bones.leap.lift
 		# At portrait zoom a normal tracking delay can push a descending
 		# hero behind the journal or the skill bar. Keep the compass fixed.
 		var near := 0.
@@ -1357,6 +1366,7 @@ func _follow_party(dt: float) -> void:
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
 	focus = focus.lerp(shared_center, study_pull)
+	focus.y += airborne * .85 * (1. - smoothstep(.33, .58, view))
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
 	var pitch := clampf(elevation + tilt, .12, 1.24)

@@ -48,6 +48,9 @@ var aim: Vector3
 var facing_target := false
 var anchor_height := 2.36
 var gathering := false
+var jumping: bool:
+	get:
+		return bones != null and bones.leap != null
 var bones
 var attire: Node3D
 var _cast_light: OmniLight3D
@@ -364,6 +367,17 @@ func casts(event: String, projectile: String) -> bool:
 	return attire.relics.caster or (attire.casting and (event == "mend" or projectile != ""))
 
 
+func jump(profile: Dictionary, reduced: bool) -> bool:
+	if not bones or jumping or down or _loss > 0. or not visible:
+		return false
+	if gathering or _charge or bones.job.weight > 0. or bones.job._tail > 0.:
+		return false
+	if not profile.get("style") or profile.get("height", 0.) <= 0. or profile.get("duration", 0.) <= 0.:
+		return false
+	bones.leap = preload("res://field_jump.gd").new(profile, reduced)
+	return true
+
+
 func gesture(event: String, projectile := "") -> void:
 	if event == "technique":
 		# Secondary combat labels arrive alongside the actual action.
@@ -433,6 +447,10 @@ func handcraft(site: Dictionary, panel: CanvasLayer, trade := "") -> void:
 
 
 func _process(dt: float) -> void:
+	if jumping:
+		rig.position.y = 0.
+		if down or not visible or gathering or _charge or not bones.leap.advance(dt):
+			bones.leap = null
 	if not visible:
 		# Retire a pending impact if a scene transition hides its source.
 		if bones and (attack > 0. or mend_release.has_connections()):
@@ -474,6 +492,7 @@ func _process(dt: float) -> void:
 		var arrived := position.distance_squared_to(_work_origin) <= .0225
 		working = bones.job.advance(dt, gathering, covered, down or attack > 0. or moved, arrived)
 		if working and not down:
+			bones.leap = null
 			direction = bones.job.focus - position
 		_wind = lerpf(_wind, float(_charge and not down), 1. - exp(-dt * 8.5))
 		bones.charge = _wind
@@ -543,6 +562,8 @@ func _process(dt: float) -> void:
 	var hit: float = bones.effort(bones.swing_clock)
 	bones.robed = attire._armor == "Cloth"
 	bones.animate(dt, motion, hit, working, attire.casting, attire.relics.hand.mesh != null)
+	if jumping:
+		rig.position.y = bones.leap.lift
 	if was_fallen or _loss > 0.:
 		# Gather the cloak around the spine as the shoulder rolls under it.
 		var mantle: int = bones._ids.Mantle
