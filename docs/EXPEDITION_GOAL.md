@@ -28,6 +28,7 @@ it complete.
 - [x] Give Lio, Sable, Brann, Iria and Fen explicit offers, objective checks and reward conversations. Keep heroes still when they speak within range. Preserve prior story steps, completed ferries and pending rewards.
 - [x] Require in-person acceptance for all 36 companion chapters, count local patrols with the companion present, preserve partial progress, identify the next speaker and let the player track a lead without starting it. Play both pledge branches through the third contracts.
 - [x] Require local acceptance for the 16 Vale quests and Homecoming. Replace visit credit with two [Vale patrols](proofs/expedition-vale-L8Srxix9/vale.webp), count commissioned crafts and local treasure, and preserve earned credit from older saves.
+- [ ] Compare workshop funding through mining, contracts, gathering and crafted sales. The Grand test party needed 52 mining laps to finance all five workshops.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves. Extend the errand presentation to the remaining quest conversations.
 
 ## December 15 priority · Make the first session playable

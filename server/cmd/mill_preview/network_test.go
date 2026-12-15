@@ -28,6 +28,7 @@ func (p *pilgrimage) network(tools bool) {
 	}
 	c.lead(0)
 	c.prepare()
+	c.fundWorkshops()
 	if tools {
 		c.installTools()
 	}
@@ -310,6 +311,60 @@ func (c *tradeCircuit) commission(y guildYard) {
 	}
 	c.fail("commission unavailable " + y.Name)
 }
+func (c *tradeCircuit) fundWorkshops() {
+	budget := 0
+	for _, yard := range c.f.economy.Exchange.Works.Yards {
+		if c.tools {
+			budget += yard.Tool.Price
+		}
+		budget += yard.Patron.Gold
+		if c.f.Marks[yard.key()] == 0 {
+			budget += yard.Gold - 3*yard.Export.Gold
+		}
+	}
+	if c.f.Gold >= budget {
+		return
+	}
+
+	start := c.f.Gold
+	c.lead(1)
+	sites := []string{"silver", "crystal", "barrow"}
+	reserve := maps.Clone(c.f.Goods)
+	laps := 0
+	for c.f.Gold < budget {
+		before := c.f.Gold
+		for range 4 {
+			for _, site := range sites {
+				c.wait(c.f.Refill[site])
+				c.visit(site)
+			}
+			laps++
+		}
+		c.visit("market")
+		for _, site := range sites {
+			id := c.f.economy.Nodes[site].Item
+			for c.f.count(id) > reserve[id] && c.f.Gold < budget {
+				count := c.f.count(id)
+				cmd := "sell:" + id
+				for _, item := range c.v.Inventory {
+					if item.ID == id && item.Lot != nil && item.Lot.quantity <= count-reserve[id] {
+						cmd = item.Lot.Command
+						break
+					}
+				}
+				c.turn(cmd)
+				if c.f.count(id) >= count {
+					c.fail("cannot sell " + id)
+				}
+			}
+		}
+		if c.f.Gold <= before {
+			c.fail("no earnings from mining circuit")
+		}
+	}
+	c.t.Logf("Workshop funding: %d mining laps, %d gold earned, %d gold budget", laps, c.f.Gold-start, budget)
+}
+
 func (c *tradeCircuit) installTools() {
 	for _, yard := range c.f.economy.Exchange.Works.Yards {
 		c.yardLeader(yard)

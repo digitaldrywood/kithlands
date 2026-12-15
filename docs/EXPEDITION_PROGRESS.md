@@ -8,6 +8,10 @@ The 16 Vale quests and three Homecoming quests require acceptance before turn-in
 
 Both field campaigns passed with no downs. The assisted pilgrimage reached Home at level 15 with 356 encounters, one down and 20 save checks. Quest migration tests reload each visit and craft order twice. Chrome also covered the older turn-in and a portrait viewport at the mine. The seven Godot checks covered quest hosts, journal, quest sheet, dialogue, atlas, picking and signs. Go vet, the other server packages, make validate-data and make balance-sim passed.
 
+The Grand playthrough initially ran out of gold before purchasing all five workshop tools. The test party now mines and sells new stock at Bram’s while preserving its existing materials. The seed 2048 run earned 3,788 gold on 52 mining laps, completed all five commissions and finished the third contracts at level 15 with 862 encounters, one down and 45 save and reload checks. The route proves the workshops are affordable, but repeating the same circuit 52 times warrants a review of other ways to earn gold. Prices and payouts are unchanged.
+
+Run from server/cmd/mill_preview with `KITHLANDS_PILGRIMAGE=2048/grand go test . -count=1 -run '^TestPilgrimage$' -v`.
+
 ## December 15 · Companion stories
 
 [Accept, deliver and track the next lead](proofs/expedition-bonds-LCM02gdg/lead.webp) shows Alden bringing three sage to Tess in Chrome. Even prepared goods need an explicit acceptance and a separate turn-in. Track next quest pins Warden Elin, leaves the hero in place and keeps the next quest available. The parchment shows the companion, personal outcome, actual gift and any remaining bonus mastery.
