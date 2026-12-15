@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestFormationTurns(t *testing.T) {
 	for _, shape := range []string{"wedge", "spread", "column"} {
@@ -74,6 +77,79 @@ func TestFormationDoorway(t *testing.T) {
 	}
 	if f.Members[1].dist(f.Members[2]) < 5.3 {
 		t.Fatal("spread did not reopen", f.Members)
+	}
+}
+
+func TestMountedFormation(t *testing.T) {
+	for _, shape := range []string{"column", "wedge", "spread"} {
+		t.Run(shape, func(t *testing.T) {
+			f := mountCompany(t)
+			f.Foes = nil
+			f.Formation = shape
+			f.Facing = point{Z: 1}
+			pulse(f, fieldCommand{Action: "mount:buy:alden"})
+			pulse(f, fieldCommand{Action: "mount:ride:alden"})
+			for _, heading := range []point{{Z: 1}, {Z: -1}, {X: 1}, {X: -1}} {
+				f.Facing = heading
+				for tick := range 48 {
+					before := f.Members
+					f.move(combatStep)
+					for i, at := range f.Members {
+						if at.dist(before[i]) > combatStep*f.moveSpeed(i)+1e-7 || !f.mesh.clear(before[i], at) {
+							t.Fatal("invalid step", i, before, f.Members)
+						}
+					}
+					if tick > 42 && f.Members != before {
+						t.Fatal("formation did not settle", before, f.Members)
+					}
+				}
+				t.Logf("%v spacing %.2f, %.2f, rear gap %.2f", heading, f.Members[1].dist(f.anchor()), f.Members[2].dist(f.anchor()), f.Members[1].dist(f.Members[2]))
+				for _, at := range f.Members[1:] {
+					if at.dist(f.anchor()) < 2.2 {
+						t.Error("mounted leader crowded", f.Members)
+					}
+				}
+				if f.Members[1].dist(f.Members[2]) < .9 {
+					t.Error("companions stacked", f.Members)
+				}
+			}
+		})
+	}
+}
+
+func TestMountedNarrowPass(t *testing.T) {
+	f := mountCompany(t)
+	f.Foes = nil
+	f.Formation = "column"
+	f.Facing = point{X: 1}
+	pulse(f, fieldCommand{Action: "mount:buy:alden"})
+	pulse(f, fieldCommand{Action: "mount:ride:alden"})
+	start := f.anchor()
+	f.mesh = makeMesh([]fieldRect{{start.add(point{X: 2.35}), 10, 1.6}}, nil)
+	f.Members = [3]point{start, start.add(point{X: -1}), start.add(point{X: -2})}
+	for range 24 {
+		f.move(combatStep)
+	}
+	if f.Members[1].dist(f.Members[2]) < .9 {
+		t.Fatal("rear rank stacked in narrow passage", f.Members)
+	}
+	f.direction = point{X: 1}
+	for range 14 {
+		f.move(combatStep)
+	}
+	f.direction = point{}
+	for range 24 {
+		f.move(combatStep)
+	}
+	if f.Members[1].dist(f.anchor()) < 2.2 || f.Members[2].dist(f.Members[1]) < .9 {
+		t.Fatal("column failed to reopen", f.Members)
+	}
+	pulse(f, fieldCommand{Action: "mount:off"})
+	for range 24 {
+		f.move(combatStep)
+	}
+	if math.Abs(f.Members[1].dist(f.anchor())-1.25) > .001 {
+		t.Fatal("dismount did not restore normal spacing", f.Members)
 	}
 }
 

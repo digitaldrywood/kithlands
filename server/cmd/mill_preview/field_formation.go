@@ -28,6 +28,29 @@ func (f *fieldSession) formationGoal(rank int, wing point) point {
 	case "wedge":
 		offset = f.Facing.mul(-1.18).add(wing.mul(.94))
 	}
+	if f.rider != "" {
+		rear := f.Facing.mul(-1.25 * float64(rank+1))
+		flank := wing.mul(2.35)
+		if f.Formation != "column" {
+			mounted := offset
+			if f.Formation == "wedge" {
+				mounted = f.Facing.mul(-1.95).add(wing.mul(1.55))
+			}
+			if p := lead.add(mounted); f.mesh.clear(lead, p) {
+				return p
+			}
+		}
+		columnEnd := lead.add(f.Facing.mul(-1.25 * float64(f.Progress.Size)))
+		if f.mesh.clear(lead, columnEnd) {
+			return lead.add(rear)
+		}
+		for _, slot := range []point{flank, flank.add(f.Facing.mul(.85))} {
+			if p := lead.add(slot); f.mesh.clear(lead, p) {
+				return p
+			}
+		}
+		offset = f.Facing.mul(-1.25 * float64(rank))
+	}
 	goal, _ := f.mesh.project(lead.add(offset))
 	space := .7
 	if f.Formation == "column" && rank == 2 {

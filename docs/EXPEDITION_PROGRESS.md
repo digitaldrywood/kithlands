@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Mounted formations
+
+[Compare Kest at the market](proofs/expedition-first-Xlwdq7iT/formation.webp). The left column shows the old walking distances. On the right, both companions have 2.35 m of clearance beside the drake when the stall blocks a column. The top row is native Metal. The bottom row is Chrome.
+
+The mounted column normally trails by 2.5 m and 3.75 m. The wedge opens to 1.55 m on each side. A narrow passage without room behind or beside the mount allows the party to close ranks. Dismounting restores walking spacing. Run `go test ./cmd/mill_preview -run '^Test(Mount.*|Formation.*)$' -count=1 -v` in server. The 141, 440 and 272 m routes took 21.5, 66.2 and 41.2 seconds. Each stayed within the movement budget and the largest gap to a companion was 4.32 m.
+
 ## December 15 · Nine racial mounts
 
 [Watch Kest, Vara and Oren jump](proofs/expedition-first-Xlwdq7iT/steeds.mp4). This studio capture uses the field rigs at 6.66 m/s and 30 frames per second. [Compare native stable previews and Chrome](proofs/expedition-first-Xlwdq7iT/stables.webp). The Cloudbreak Drake spreads and folds both wings, the Aurora Lynx trails three independent plumes and the Elder Groveback carries a sapling and six moving clusters of mushrooms. Oren’s knees and feet spread further apart to clear the shell.
