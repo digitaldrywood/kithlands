@@ -264,14 +264,20 @@ func _controls() -> bool:
 	await _hold(KEY_S, false)
 	if game.auto_run:
 		return false
-	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"]]:
+	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"], [KEY_J, "quests"], [KEY_C, "party"], [KEY_R, "roster"]]:
 		await key(item[0])
 		await pause(.25)
 		await shot(item[1])
 		if not game.bag.visible or game.bag.page != item[1]:
 			return false
 		await key(KEY_ESCAPE)
-	return not game.bag.visible
+	await key(KEY_M)
+	await pause(.25)
+	await shot("atlas")
+	if not game.atlas.expanded or game.bag.visible:
+		return false
+	await key(KEY_ESCAPE)
+	return not game.atlas.expanded and not game.bag.visible
 
 
 func _tour() -> void:

@@ -5,6 +5,10 @@ extends "res://satchel_theme.gd"
 signal ordered(id: String)
 signal closed
 
+const MENU_KEYS := {
+	KEY_B: "bag", KEY_I: "equipment", KEY_K: "craft",
+	KEY_C: "party", KEY_R: "roster", KEY_J: "quests"
+}
 const Folio := preload("res://folio.gd")
 const FELLOW := preload("res://field_fellow.gd")
 const Roster := preload("res://homeland_guide.gd")
@@ -354,6 +358,15 @@ func _navigation(expanded: bool) -> void:
 		var tab := tabs.get_child(i) as Button
 		var id: String = PAGES.keys()[i]
 		tab.visible = compact_bag or (id in section) != expanded
+		tab.text = PAGES[id]
+		if MENU_KEYS.values().has(id):
+			var key := String.chr(MENU_KEYS.find_key(id))
+			if not action_keys.contains(key):
+				tab.tooltip_text = "%s  [%s]" % [PAGES[id], key]
+				if not compact_bag and not expanded:
+					tab.text = tab.tooltip_text
+			else:
+				tab.tooltip_text = ""
 		tab.add_theme_stylebox_override("normal", _tab_style(highlight if id == page else resting))
 		tab.focus_mode = Control.FOCUS_ALL
 	tabs.columns = 4 if compact_bag else PAGES.size() - section.size() if expanded else section.size()

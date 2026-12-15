@@ -421,6 +421,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if index >= 0 and index < state.skills.size():
 			hud.use_slot(index)
 			return
+		if bag.MENU_KEYS.has(event.keycode):
+			show_bag(bag.MENU_KEYS[event.keycode])
+			return
 		match event.keycode:
 			KEY_F1, KEY_F2, KEY_F3:
 				_select_member(event.keycode - KEY_F1)
@@ -438,18 +441,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				atlas.toggle()
 			KEY_SLASH, KEY_QUESTION:
 				show_bag("guide")
-			KEY_J:
-				show_bag("quests")
-			KEY_R:
-				show_bag("roster")
-			KEY_C:
-				show_bag("party")
-			KEY_K:
-				show_bag("craft")
-			KEY_I:
-				show_bag("equipment")
-			KEY_B:
-				show_bag()
 			KEY_L:
 				change_light()
 			KEY_F:

@@ -148,6 +148,10 @@ try {
         ["b", "bags"],
         ["k", "craft"],
         ["i", "equipment"],
+        ["j", "quests"],
+        ["c", "party"],
+        ["r", "roster"],
+        ["m", "atlas"],
       ]) {
         await page.keyboard.press(key);
         await shot(name, 420);
