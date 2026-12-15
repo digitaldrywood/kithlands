@@ -39,5 +39,37 @@ func _run() -> void:
 	bag.state.leader = 1
 	bag._group_supplies()
 	assert(bag.material_uses.leaf == "Alchemy")
+	var commands: Array[String] = []
+	bag.ordered.connect(func(command): commands.append(command))
+	bag.page = "craft"
+	bag.notebook.notes = {
+		"leaf": {"name": "Leaf", "hint": "Herbalism", "trade": "Herbalism"},
+		"root": {"name": "Root", "hint": "Herbalism", "trade": "Herbalism", "also": "Mining"}
+	}
+	var recipe := {"needs": {"leaf": 2, "root": 1}}
+	bag.state.survey_filters = [herb, ore]
+	var text := bag.notebook.ingredients(bag, recipe)
+	assert(text.count("survey/Herbalism/track") == 1 and not "survey/Mining" in text)
+	bag.state.professions = [{"name": "Herbalism", "learned": false}]
+	assert("Learn Herbalism to gather" in bag.notebook.ingredients(bag, recipe))
+	bag.state.professions[0].learned = true
+	assert(not "Learn Herbalism to gather" in bag.notebook.ingredients(bag, recipe))
+	bag.notebook.follow("survey/Herbalism/track", bag)
+	assert(commands == ["survey:Herbalism:track"])
+	bag.state.survey = true
+	assert("survey/Herbalism/off" in bag.notebook.ingredients(bag, recipe))
+	bag.notebook.follow("survey/Herbalism/track", bag)
+	bag.notebook.follow("survey/Mining/track", bag)
+	assert(commands.size() == 1)
+	bag.notebook.follow("survey/Herbalism/off", bag)
+	assert(commands.back() == "survey:Herbalism:off")
+	bag.state.muted_trades = ["Herbalism"]
+	assert("survey/Herbalism/track" in bag.notebook.ingredients(bag, recipe))
+	bag.state.inventory = [{"id": "leaf", "quantity": 2}, {"id": "root", "quantity": 1}]
+	assert(not "survey/" in bag.notebook.ingredients(bag, recipe))
+	bag.state.survey_filters = [ore]
+	bag.notebook.follow("survey/Herbalism/track", bag)
+	assert(commands.size() == 2)
+	print("Recipe tracking and stale actions passed")
 	print("Handoff filters, stale input and shared ingredient grouping passed")
 	quit()

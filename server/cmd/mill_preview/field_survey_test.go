@@ -150,3 +150,47 @@ func TestSurveyMoonfen(t *testing.T) {
 	}
 	t.Fatal(frame.SurveyFilters)
 }
+
+func TestSurveyTrack(t *testing.T) {
+	f := fresh(t)
+	use(t, f, "mint")
+	pulse(f, fieldCommand{Action: "survey:Herbalism:off"})
+	before := pulse(f, fieldCommand{Action: "survey:Farming:off"})
+	for _, action := range []string{"all:track", "Mining:track", "Unknown:track", "Herbalism:track:off"} {
+		v := pulse(f, fieldCommand{Action: "survey:" + action})
+		if v.Survey || !slices.Equal(v.MutedTrades, []string{"Herbalism", "Farming"}) {
+			t.Fatal("invalid tracking request changed preferences", action, v.surveyPrefs)
+		}
+	}
+	f.dirty = false
+	v := pulse(f, fieldCommand{Action: "survey:Herbalism:track"})
+	if !v.Survey || !f.dirty || v.SurveyIcons["well"] != "herb" || v.SurveyIcons["apple"] != "" || !slices.Equal(v.MutedTrades, []string{"Farming"}) {
+		t.Fatal("expected immediate herb tracking only", v.surveyPrefs, v.SurveyIcons)
+	}
+	if before.Survey || !slices.Equal(before.MutedTrades, []string{"Herbalism", "Farming"}) {
+		t.Fatal("tracking rewrote an earlier frame")
+	}
+	save := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(save); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v = loaded.frame(false)
+	if !v.Survey || v.SurveyIcons["well"] != "herb" || !slices.Equal(v.MutedTrades, []string{"Farming"}) {
+		t.Fatal("tracking lost on reload", v.surveyPrefs)
+	}
+	loaded.dirty = false
+	loaded.surveyCommand("Herbalism:track")
+	if loaded.dirty {
+		t.Fatal("repeated request triggered a save")
+	}
+	loaded.surveyCommand("all:off")
+	loaded.dirty = false
+	loaded.surveyCommand("Herbalism:track")
+	if !loaded.Survey || !loaded.dirty || !slices.Equal(loaded.MutedTrades, []string{"Farming"}) {
+		t.Fatal("already unmuted trade did not restore the overlay")
+	}
+}

@@ -340,7 +340,7 @@ func _input(event: InputEvent) -> void:
 		var next: Control = controls[posmod(index + (-1 if event.shift_pressed else 1), controls.size())]
 		next.grab_focus()
 		if next.get_parent() == list:
-			scroll.ensure_control_visible(next)
+			_show_row(next)
 		get_viewport().set_input_as_handled()
 
 
@@ -1040,7 +1040,13 @@ func _update() -> void:
 func _reveal_selection() -> void:
 	await get_tree().process_frame  # Wait for the filtered rows to move before scrolling.
 	if rows.has(selection):
-		scroll.ensure_control_visible(rows[selection])
+		_show_row(rows[selection])
+
+
+func _show_row(row: Control) -> void:
+	var top := floori(row.position.y)
+	var bottom := ceili(row.position.y + row.size.y - scroll.size.y)
+	scroll.scroll_vertical = clampi(scroll.scroll_vertical, mini(top, bottom), top)
 
 
 func _quest_icon(e: Dictionary) -> Texture2D:

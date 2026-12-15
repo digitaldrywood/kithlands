@@ -145,6 +145,16 @@ try {
     await click(761, 576);
     await frame((f) => f.party[0].primaries.includes("Weaving"));
     await shot("weaving");
+    await click(703, 431);
+    await frame((f) => f.survey && f.survey_icons?.mint === "herb");
+    await shot("tracking-herbs");
+    await click(703, 431);
+    await frame(
+      (f) =>
+        f.survey &&
+        f.muted_trades?.includes("Herbalism") &&
+        !f.survey_icons?.mint,
+    );
     await click(952, 582);
     await click(777, 368);
     await shot("growing");

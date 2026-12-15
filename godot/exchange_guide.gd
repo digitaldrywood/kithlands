@@ -10,6 +10,14 @@ var history: Array[Dictionary] = []
 func follow(meta: Variant, bag) -> void:
 	if bag.page != "craft":
 		return
+	if str(meta).begins_with("survey/"):
+		var command := str(meta).trim_prefix("survey/")
+		var trade := command.get_slice("/", 0)
+		for filter in bag._array("survey_filters"):
+			if filter.name == trade and filter.learned and command == trade + "/" + _survey_mode(bag, trade):
+				bag.ordered.emit("survey:" + command.replace("/", ":"))
+				return
+		return
 	if str(meta).begins_with("garden/"):
 		var seed := str(meta).trim_prefix("garden/")
 		var plot := ""
@@ -114,6 +122,26 @@ func _gear_preview(bag, piece: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Base   %s   ·   Bonus varies" % piece.base)
 
 
+static func _survey_mode(bag, trade: String) -> String:
+	return "off" if bag.state.get("survey") and trade not in bag.state.get("muted_trades", []) else "track"
+
+
+static func _tracking(bag, trades: Array, lines: PackedStringArray) -> void:
+	for filter in bag._array("survey_filters"):
+		if not filter.learned or filter.name not in trades:
+			continue
+		var mode := _survey_mode(bag, filter.name)
+		var active := mode == "off"
+		var verb := "Hide" if active else "Track"
+		var link := "[color=#8dd9ec][url=survey/%s/%s]%s %s[/url][/color]" % [filter.name, mode, verb, filter.name]
+		var hint: String = filter.get("hint", "On both maps") if active else "Show search areas"
+		lines.append(link + "    ·    " + hint)
+		for profession in bag._array("professions"):
+			if profession.name == filter.name and not profession.get("learned", true):
+				lines.append("Your ancestry lets you track. Learn %s to gather." % filter.name)
+				break
+
+
 func ingredients(bag, e: Dictionary) -> String:
 	if notes.is_empty():
 		return e.get("ingredients", "")
@@ -122,6 +150,7 @@ func ingredients(bag, e: Dictionary) -> String:
 	var prices: Dictionary = local.get("prices", {})
 	var bill := 0
 	var outside := false
+	var missing := []
 	var ids: Array = e.needs.keys()
 	ids.sort()
 	for id in ids:
@@ -153,9 +182,13 @@ func ingredients(bag, e: Dictionary) -> String:
 					var link := "[color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade, trade]
 					hint = hint.replace(trade, link)
 			line += "   [color=#bbcada]%s[/color]" % hint
-		if not enough and not prices.has(id):
-			outside = true
+		if not enough:
+			missing.append(note.get("trade"))
+			missing.append(note.get("also"))
+			if not prices.has(id):
+				outside = true
 		parts.append(line)
+	_tracking(bag, missing, parts)
 	if bill > 0:
 		var label := "Partial cost" if outside else "Cost"
 		var tip := "%s at %s   ·   %dg" % [label, local.merchant, bill]
@@ -178,7 +211,7 @@ func _sample(note: Dictionary, side: int, label: String) -> String:
 	return link + "   " + label
 
 
-func _samples(e: Dictionary, lines: PackedStringArray) -> void:
+func _samples(bag, e: Dictionary, lines: PackedStringArray) -> void:
 	var trades: Array = [e.name]
 	trades.append_array(e.get("supports", []))
 	var samples := PackedStringArray()
@@ -187,7 +220,11 @@ func _samples(e: Dictionary, lines: PackedStringArray) -> void:
 			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
-		lines.append("Open Gathering filters on the compass. Turn on the overlay, then find the resource by sight and stay still to gather.")
+		var before := lines.size()
+		_tracking(bag, trades, lines)
+		if before == lines.size() and e.get("common"):
+			lines.append("Gather once to unlock map tracking.")
+		lines.append("Find a resource by sight. Right-click or tap it, then stand still to gather.")
 		lines.append("\n".join(samples))
 
 
@@ -229,7 +266,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			for trade in bag._array("professions"):
 				if e.name in trade.get("supports", []):
 					lines.append("Included with [color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade.name, trade.name])
-		_samples(e, lines)
+		_samples(bag, e, lines)
 		lines.append(e.specialty)
 		if e.get("choice") and (direct or not e.get("editable")):
 			var prefix: String = "school:" + e.name + ":"

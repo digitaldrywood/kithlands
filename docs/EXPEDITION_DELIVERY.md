@@ -10,6 +10,10 @@ Open Party with C and choose [Leader’s mount](proofs/expedition-stable-IeDwSbb
 
 Click a speaker or a resource, or use F for the first nearby prompt. At Kingfisher Camp, click the mint and choose Learn Herbalism if you have a free profession slot. Click the mint again and stand still until it appears in Bags. B opens Bags, K Crafting, I Equipment, J the journal, C the party, R the roster and M the map. Shift+F changes formation. F9 → Scroll zoom reverses wheel direction.
 
+Missing an ingredient? Press K, open a recipe and choose [Track under the ingredient list](proofs/expedition-finder-l46Khwgp/tracking.webp). This turns on the gathering overlay with your saved filters. Hide removes just that trade from both maps. Inspect shows what to look for in the search area.
+
+Under Trades, check which gathering skills come with a profession before spending either primary slot. Weaving includes Herbalism. [Oren can spot herbs by ancestry](proofs/expedition-finder-l46Khwgp/ancestry.webp) and still needs training to pick them. Common skills like Fishing take no primary slot. Catch a fish to unlock tracking if your hero cannot already track fish.
+
 Near merchants, open Town mailbox to deliver spare gear instantly to an eligible hero in the same adventure. Company vaults are at the Blue Kettle, Sailcloth Quay and Cinder Yard. A copied adventure has separate storage.
 
 On a wipe, Esc or F8 opens Adventures without losing recovery progress. Choose Release spirit for a run back. Follow the arrow or use Walk to body, then Reclaim body. You have five seconds to move before enemies notice you. Targeting, skills and interactions end protection early. Revive at graveyard restores the party immediately with 20% less damage for 60 seconds. Contracts, rescues, drills and disconnected routes still use their original recovery rules.

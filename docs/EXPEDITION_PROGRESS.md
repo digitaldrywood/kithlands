@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Gathering from Crafting
+
+[Missing ingredients and trade filters](proofs/expedition-finder-l46Khwgp/tracking.webp) show Mint Broth on Mac and Fishing with Chrome touch emulation. Each eligible trade appears once per recipe, even if several missing materials come from it. Enabling a trade also restores the gathering overlay. Muted trades stay muted until selected.
+
+[Oren at level one](proofs/expedition-finder-l46Khwgp/ancestry.webp) can spot herbs on the way to Fallen Bough with both primary slots open. Training changes the gathering instructions and spends one slot. The first pair shows Metal and the second shows Chrome. [Portrait selection](proofs/expedition-finder-l46Khwgp/portrait.webp) shows the list before and after accounting for panel scale.
+
+The Godot tracking and trade tests cover stale clicks, duplicate sources, missing supplies, ancestry and scrolling. The Go survey tests check save and reload, eligibility and other filters. In Chrome, `node client/e2e/expedition-gather.mjs 20519` tests [the first mint harvest](proofs/expedition-finder-l46Khwgp/first.webp). Adding `--craft` exercises tracking through Weaving, growing two flax, crafting River bindings and equipping them.
+
 ## December 15 · Keeping the rider in view
 
 [Mounted approach to Sunwash](proofs/expedition-sight-IOoO2WL9/travel.webp). The first pair shows the same Mac camera before and after clearing the two companions from the line of sight. Chrome shows the close view and a side view with the companions back in frame. The last pair isolates the gateway cutoff on Metal at lens 0.625. The earlier comparison used different zoom levels. The pillars were being culled by distance before the fog hid them.

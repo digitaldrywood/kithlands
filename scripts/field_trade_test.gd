@@ -71,10 +71,30 @@ func _run() -> void:
 	bag.refresh(state)
 	check(bag.action.disabled and "Need 1 more gold" == bag.action.text, "insufficient gold")
 	_recipe_preview(bag)
+	await _scaled_list(bag)
 	bag.queue_free()
 	await process_frame
 	print("Trade review failures: ", failures)
 	quit(1 if failures else 0)
+
+
+func _scaled_list(bag: Satchel) -> void:
+	for i in 12:
+		var recipe: Dictionary = bag.state.recipes[0].duplicate(true)
+		recipe.id = "example%d" % i
+		bag.state.recipes.append(recipe)
+	bag._update()
+	bag.frame.scale = Vector2.ONE * 1.7
+	bag.scroll.size.y = 220
+	await process_frame
+	await process_frame
+	for key in ["craft/example5", "craft/example2", "craft/example11", "craft/first"]:
+		bag._select(key)
+		await bag._reveal_selection()
+		await process_frame
+		var row: Rect2 = bag.rows[key].get_global_rect()
+		var clip := bag.scroll.get_global_rect().grow(1.)
+		check(row.position.y >= clip.position.y and row.end.y <= clip.end.y, "clipped choice " + key)
 
 
 func _recipe_preview(bag: Satchel) -> void:

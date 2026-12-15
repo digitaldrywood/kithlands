@@ -44,10 +44,11 @@ func (f *fieldSession) knowsTrade(trade string) bool {
 
 func (f *fieldSession) surveyCommand(command string) {
 	name, mode, ok := strings.Cut(command, ":")
-	if !ok || mode != "on" && mode != "off" {
+	track := mode == "track" && name != "all"
+	if !ok || mode != "on" && mode != "off" && !track {
 		return
 	}
-	enable := mode == "on"
+	enable := mode == "on" || track
 	if name == "all" {
 		if f.Survey != enable {
 			f.Survey = enable
@@ -57,6 +58,10 @@ func (f *fieldSession) surveyCommand(command string) {
 	}
 	if !f.knowsTrade(name) {
 		return
+	}
+	if track && !f.Survey {
+		f.Survey = true
+		f.dirty = true
 	}
 	// Avoid mutating arrays already referenced by a prior HTTP snapshot.
 	next := slices.Clone(f.MutedTrades)
