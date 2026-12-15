@@ -1442,7 +1442,7 @@ func _follow_party(dt: float) -> void:
 			if is_instance_valid(tag):
 				tag.visible = not panel.intersects(Sign.caption_bounds(camera, tag))
 	if booted:
-		climate.camera_depth(camera.position.distance_to(focus))
+		climate.camera_depth(camera.position.distance_to(focus), camera.far)
 	# Reuse the portrait light for diffuse reef and lava bounce. Keep
 	# the source near shoulder height as the camera pitches overhead.
 	var reef: bool = climate.active == "fenn"

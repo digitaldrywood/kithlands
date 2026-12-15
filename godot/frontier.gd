@@ -41,6 +41,9 @@ var _weather: Node3D
 var _boundary: Rect2
 var _areas: Array[Rect2] = []
 var _tiles: Dictionary = {}
+var _outskirts: Dictionary = {}
+var _stream_center := Vector2i.ZERO
+var _tile_indices := PackedInt32Array()
 var _progress: Dictionary = {}
 var _markers: Dictionary = {}
 var _globes: Array[Node3D] = []
@@ -151,6 +154,9 @@ func _show_region(p: Vector2) -> bool:
 		for tile: Node3D in _tiles.values():
 			tile.queue_free()
 		_tiles.clear()
+		for tile: Node3D in _outskirts.values():
+			tile.queue_free()
+		_outskirts.clear()
 	return visible
 
 
@@ -209,11 +215,15 @@ func _district(z: float) -> int:
 
 func _stream(p: Vector2) -> void:
 	var key := Vector2i((p / TILE).floor())
+	if key == _stream_center and not _tiles.is_empty():
+		return
+	_stream_center = key
 	# Load the nearby cells before they can enter the camera frustum.
-	for x in range(key.x - 1, key.x + 2):
-		for z in range(key.y - 1, key.y + 2):
+	for x in range(key.x - 2, key.x + 3):
+		for z in range(key.y - 2, key.y + 3):
 			var cell := Vector2i(x, z)
-			if _tiles.has(cell):
+			var distant := maxi(absi(key.x - x), absi(key.y - z)) == 2
+			if _tiles.has(cell) or distant and _outskirts.has(cell):
 				continue
 			var pos := Vector2(cell) * TILE
 			var bounds := Rect2(pos, Vector2.ONE * TILE)
@@ -221,19 +231,37 @@ func _stream(p: Vector2) -> void:
 			for area in _areas:
 				if bounds.grow(14).intersects(area):
 					nearby.append(area)
-			_tiles[cell] = _tile(cell, nearby)
+			if distant:
+				_outskirts[cell] = _landscape(cell, nearby)
+			else:
+				_tiles[cell] = _tile(cell, nearby)
+	for cell: Vector2i in _outskirts.keys():
+		if (cell - key).length_squared() > 8:
+			_outskirts[cell].queue_free()
+			_outskirts.erase(cell)
 	for cell: Vector2i in _tiles.keys():
 		if (cell - key).length_squared() >= 13:
 			_tiles[cell].queue_free()
 			_tiles.erase(cell)
 
 
-func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
+func _landscape(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
 	var corner := Vector2(cell) * TILE
 	var band := _district(corner.y + TILE / 2)
 	var root := Node3D.new()
 	add_child(root)
 	_ground(root, corner, band, nearby)
+	return root
+
+
+func _tile(cell: Vector2i, nearby: Array[Rect2]) -> Node3D:
+	var corner := Vector2(cell) * TILE
+	var band := _district(corner.y + TILE / 2)
+	var root: Node3D = _outskirts.get(cell)
+	if root:
+		_outskirts.erase(cell)
+	else:
+		root = _landscape(cell, nearby)
 	var start := get_child_count()
 	rng.seed = hash(cell)
 	_wilds(corner, band, nearby)
@@ -256,9 +284,22 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 	var points := PackedVector3Array()
 	var colors := PackedColorArray()
 	var normals := PackedVector3Array()
-	var tris := PackedInt32Array()
-	for j in TILE + 1:
-		for i in TILE + 1:
+	if _tile_indices.is_empty():
+		for j in range(1, TILE + 1):
+			for i in range(1, TILE + 1):
+				var n := j * (TILE + 1) + i
+				_tile_indices.append_array(
+					PackedInt32Array([n - TILE - 2, n - TILE - 1, n, n - TILE - 2, n, n - 1])
+				)
+	var heights := PackedFloat32Array()
+	for j in range(-1, TILE + 2):
+		var blend := _blend(corner.y + j)
+		var a := floori(blend)
+		var b := mini(a + 1, _soil.size() - 1)
+		var weight := smoothstep(0.29, 0.71, blend - a)
+		var soil := _soil[a].lerp(_soil[b], weight)
+		var road := _roads[a].lerp(_roads[b], weight)
+		for i in range(-1, TILE + 2):
 			var p := corner + Vector2(i, j)
 			var bank := 100.0
 			var lane := 100.0
@@ -275,34 +316,26 @@ func _ground(root: Node3D, corner: Vector2, band: int, nearby: Array[Rect2]) -> 
 			var wave := sin(p.x * 0.82) * cos(p.y * 0.62) + 0.31 * sin(p.y * 2.4 + p.x)
 			var shore := clampf((bank - 0.42 + wave * 0.24) * 0.78, 0, 1)
 			var height := _elevation(p, shore, bank)
+			heights.append(height)
+			if i < 0 or i > TILE or j < 0 or j > TILE:
+				continue
 			var trail := smoothstep(3.21, 0.43, lane + wave * 0.62)
-			var blend := _blend(p.y)
-			var a := floori(blend)
-			var b := mini(a + 1, _soil.size() - 1)
-			var weight := smoothstep(0.29, 0.71, blend - a)
-			var color := _soil[a].lerp(_soil[b], weight).lerp(
-				_roads[a].lerp(_roads[b], weight), trail
-			)
+			var color := soil.lerp(road, trail)
 			var light := clampf(0.92 + wave * 0.21 - shore * 0.48, 0.39, 1.26)
 			points.append(Vector3(p.x, height, p.y))
 			colors.append(Color(color.r * light, color.g * light, color.b * light))
-			normals.append(Vector3.UP)
-			if i > 0 and j > 0:
-				var n := j * (TILE + 1) + i
-				tris.append_array(
-					PackedInt32Array([n - TILE - 2, n - TILE - 1, n, n - TILE - 2, n, n - 1])
-				)
-	for j in range(1, TILE):
-		for i in range(1, TILE):
-			var n := j * (TILE + 1) + i
-			var north := points[n - TILE - 1] - points[n + TILE + 1]
-			normals[n] = (points[n + 1] - points[n - 1]).cross(north).normalized()
+	for j in TILE + 1:
+		for i in TILE + 1:
+			var n := (j + 1) * (TILE + 3) + i + 1
+			var dx := heights[n - 1] - heights[n + 1]
+			var dz := heights[n - TILE - 3] - heights[n + TILE + 3]
+			normals.append(Vector3(dx, 2., dz).normalized())
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = tris
+	arrays[Mesh.ARRAY_INDEX] = _tile_indices
 	var earth := MeshInstance3D.new()
 	earth.mesh = ArrayMesh.new()
 	earth.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

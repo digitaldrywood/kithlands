@@ -350,7 +350,7 @@ starter region.
 Each region must feel like a distinct civilization with its own:
 
 - [ ] Geography
-- [ ] Climate
+- [ ] Climate · [Sun, rain and moonlight](proofs/expedition-horizon-QarEUsVA/skies.webp) compared at five Far Roads stops.
 - [ ] Lighting
 - [ ] Architecture
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
@@ -371,7 +371,7 @@ Develop substantial, explorable regions containing:
 - [ ] Villages and settlements
 - [x] Roads and trails · [18 map shortcuts and nine level-one journeys](proofs/expedition-trails-ff7XRNb4/README.md).
 - [ ] Rivers and lakes · [Mill current and spray](proofs/expedition-foam-5SV2cHV4/README.md) reviewed on Mac and Chrome. Wider shoreline and lake review remains open.
-- [ ] Mountains and valleys
+- [ ] Mountains and valleys · [Terrain edges and ridgelines](proofs/expedition-horizon-QarEUsVA/README.md) checked in the Far Roads.
 - [ ] Caves
 - [ ] Ruins · [Heartwood Den](proofs/expedition-crest-z4BuikK6/README.md#heartwood-den) has roots breaking through the two rear walls. [High Pines roost and Splitstone lift](proofs/expedition-roost-jjXJabki/README.md) reviewed at the chest on Mac and Chrome. Other chambers remain open.
 - [x] Hidden paths

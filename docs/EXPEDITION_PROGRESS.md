@@ -1,10 +1,14 @@
 # Expedition production ledger
 
+## December 15 · Far Roads horizons
+
+[Compare Sailcloth Quay on Mac and in Chrome](proofs/expedition-horizon-QarEUsVA/README.md). The extra ground and water continue beyond the closest nine tiles. Slopes keep consistent lighting across tile boundaries. The five Far Roads districts have separate atmospheric colors and ridgelines. Median Far Roads terrain re-entry rose from 29.4 to 46.3 ms in the three-run headless check. Further profiling on tablets remains open.
+
 ## December 15 · Riding across Sailcloth Quay
 
 [Compare the ferry approach on Metal](proofs/expedition-quay-LP2oe4ws/quay.webp). The upper pair shows the skiff across the walkway and then moored to the side. Both overhead captures include the new foot placement. The lower pair uses a close inspection camera and a fill light to show how the hull intersected the Nightfin. Normal play keeps the original lighting.
 
-[Chrome at the same quay](proofs/expedition-quay-LP2oe4ws/chrome.webp) shows the approach and a stationary jump from a low camera. The far path ends abruptly against the background at that angle. Horizon coverage remains open.
+[Chrome at the same quay](proofs/expedition-quay-LP2oe4ws/chrome.webp) shows the approach and a stationary jump from a low camera. The far path ends abruptly against the background at that angle. The [later camera check](proofs/expedition-horizon-QarEUsVA/browser.webp) repeats this position after extending the terrain.
 
 At x −7 and z 164.82, the actor originally read zero height on all four paws. The local deck measured 39, 39, 9.15 and 24.86 mm above that plane. The wilderness now registers decks with the same terrain sampler used by the party. Each planted ankle matched its local sample to within 1 mm in the stationary replay. The test covers the ankle pivot. It does not guarantee that every claw or toe clears every board.
 

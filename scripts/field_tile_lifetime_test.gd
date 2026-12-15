@@ -40,6 +40,10 @@ func _run() -> void:
 func _visit(land, point: Vector3) -> void:
 	land.follow(point)
 	var old: Array = land._tiles.values()
+	var rim: Array = land._outskirts.values()
+	if rim.size() != 16 or rim.any(func(tile): return tile.get_child_count() != 2):
+		push_error("Missing distant ground or duplicate dressing at " + str(point))
+		failed = true
 	var count: int = land.find_children("*", "", true, false).size()
 	if not land.visible or old.size() != 9:
 		push_error("Missing initial terrain ring at " + str(point))
@@ -48,7 +52,7 @@ func _visit(land, point: Vector3) -> void:
 	await process_frame
 	var released: int = count - land.find_children("*", "", true, false).size()
 	print(point, " descendants released: ", released)
-	if land.visible or not land._tiles.is_empty() or old.any(is_instance_valid):
+	if land.visible or not land._tiles.is_empty() or not land._outskirts.is_empty() or old.any(is_instance_valid) or rim.any(is_instance_valid):
 		push_error("Retained hidden tiles at " + str(point))
 		failed = true
 	var start := Time.get_ticks_usec()
@@ -57,4 +61,17 @@ func _visit(land, point: Vector3) -> void:
 	var restored: int = land.find_children("*", "", true, false).size()
 	if not land.visible or land._tiles.size() != 9 or count != restored:
 		push_error("Terrain or fixed landmarks changed on re-entry at " + str(point))
+		failed = true
+	var key := Vector2i((Vector2(point.x, point.z) / land.TILE).floor())
+	var east := key + Vector2i.RIGHT * 2
+	var outer: Node3D = land._outskirts[east]
+	var ground: Node3D = outer.get_child(0)
+	land.follow(point + Vector3.RIGHT * land.TILE)
+	if land._tiles.get(east) != outer or land._outskirts.has(east) or outer.get_child(0) != ground:
+		push_error("Distant ground was not reused at " + str(point))
+		failed = true
+	land.follow(Vector3.ZERO)
+	await process_frame
+	if is_instance_valid(outer) or is_instance_valid(ground):
+		push_error("Promoted ground survived departure")
 		failed = true

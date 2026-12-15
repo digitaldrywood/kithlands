@@ -54,6 +54,33 @@ func _study() -> void:
 	climate.update(Vector3.ZERO, "alden", true, false, {"minute": 720, "weather": "Fair", "look": "sun"})
 	_check(not weather.shelf.visible, "Reef leaked into valley")
 	_check(sky.fog_mode == Environment.FOG_MODE_EXPONENTIAL, "Valley fog did not reset")
+	var clear := {"minute": 720, "weather": "Fair", "look": "sun"}
+	climate.update(Vector3.ZERO, "", true, false, clear)
+	var valley_density: float = sky.fog_density
+	var colors := {}
+	var relief := {}
+	for region in ["brine", "rowan", "clinker", "rime", "delta"]:
+		var day := clear.duplicate()
+		day.place = region
+		climate.update(Vector3.ZERO, "", true, false, day)
+		colors[sky.fog_light_color] = true
+		relief[weather.backdrop.get_shader_parameter("relief")] = true
+		_check(weather.backdrop.get_shader_parameter("horizon") == sky.fog_light_color, "Road palette mismatch")
+	_check(colors.size() == 5 and relief.size() == 5, "Road landscape did not change with district")
+	climate.update(Vector3.ZERO, "", true, false, clear)
+	_check(is_equal_approx(sky.fog_density, valley_density), "Vale density changed at the same hour")
+	for front in ["Fair", "Rain", "Mist", "Storm"]:
+		var report := {"minute": 760, "weather": front, "look": "", "place": "brine"}
+		climate.update(Vector3(0, 0, 160), "", true, false, report)
+		_check(sky.fog_mode == Environment.FOG_MODE_DEPTH and sky.fog_density == 1., "Road horizon exposed")
+		_check(weather.backdrop.get_shader_parameter("highlands"), "Missing road backdrop")
+		for far_plane in [36., 42., 112.]:
+			for arm in [5., 12., 20.7]:
+				climate.camera_depth(arm, far_plane)
+				_check(sky.fog_depth_begin >= arm and sky.fog_depth_end < far_plane, "Road camera clips before horizon")
+	climate.update(Vector3.ZERO, "", true, false, clear)
+	_check(not weather.backdrop.get_shader_parameter("highlands"), "Road backdrop leaked into Vale")
+	_check(sky.fog_mode == Environment.FOG_MODE_EXPONENTIAL and is_equal_approx(sky.fog_density, valley_density), "Vale density not restored")
 	climate.free()
 	weather.free()
 	print("Reef fog checks, failures ", failures)

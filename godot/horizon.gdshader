@@ -4,6 +4,7 @@ uniform float starlight = 0.;
 uniform vec3 relief = vec3(1.,0.,0.);
 uniform bool submerged = false;
 uniform bool kiln = false;
+uniform bool highlands = false;
 uniform vec3 horizon : source_color;
 uniform vec3 zenith : source_color;
 uniform vec3 haze : source_color;
@@ -64,6 +65,13 @@ void sky(){
 		}
 	} else {
 		COLOR=mix(air,vec3(.075,.061,.05),smoothstep(.06,.61,-y));
+		if (highlands && !AT_CUBEMAP_PASS) {
+			float veil = smoothstep(-.048, .114, y + .024 * (cloud - .5));
+			float bank = -.027 + .029 * (n - .42) + .016 * (ridge - .45) + .006 * fine;
+			vec3 foothill = mix(horizon, mountain, .38 + .22 * fine);
+			air = mix(foothill, air, smoothstep(bank - .005, bank + .005, y));
+			COLOR = mix(horizon, air, veil);
+		}
 	}
 	// The bottom of the reflection probe sees the seabed or the kiln,
 	// while the background keeps the distant horizon. Fixed world-space
