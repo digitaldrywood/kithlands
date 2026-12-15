@@ -1,5 +1,8 @@
 extends "res://satchel_theme.gd"
 
+const Jump := preload("res://field_jump.gd")
+const PREVIEW_RUN_SPEED := 6.66
+
 var trigger := Button.new()
 var curtain := ColorRect.new()
 var page := Panel.new()
@@ -13,6 +16,14 @@ var figures: SubViewport
 var camera: Camera3D
 var portrait := TextureRect.new()
 var preview
+var gait := Button.new()
+var jump := Button.new()
+var turn := Label.new()
+var status := Label.new()
+var leap: Jump
+var running := false
+var studio_height := 0.
+var studio_size := 0.
 var load_failed := false
 var game
 var offer := {}
@@ -45,8 +56,27 @@ func _ready() -> void:
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_place(title, 14, 12, 504, 38)
 	_place(subtitle, 14, 50, 504, 28)
-	_place(wallet, 14, 358, 504, 34)
-	_place(detail, 24, 394, 484, 76)
+	_place(wallet, 14, 402, 504, 28)
+	_place(detail, 20, 430, 492, 44)
+	page.add_child(status)
+	_label(status, 20, PAPER)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_place(status, 16, 80, 500, 276)
+	page.add_child(turn)
+	_label(turn, 16, MUTED)
+	turn.text = "Drag to rotate"
+	turn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	turn.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_place(turn, 20, 358, 160, 42)
+	page.add_child(gait)
+	page.add_child(jump)
+	_button(gait, "Run", _toggle_run)
+	_button(jump, "Jump", _jump)
+	gait.focus_mode = Control.FOCUS_ALL
+	jump.focus_mode = Control.FOCUS_ALL
+	_place(gait, 182, 358, 160, 42)
+	_place(jump, 352, 358, 160, 42)
 	page.add_child(back)
 	page.add_child(action)
 	_button(back, "Close", _back)
@@ -61,6 +91,20 @@ func _ready() -> void:
 	portrait.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	portrait.gui_input.connect(_rotate)
 	_place(portrait, 16, 80, 500, 276)
+
+
+func _toggle_run() -> void:
+	running = not running
+	gait.text = "Stand" if running else "Run"
+
+
+func _jump() -> void:
+	if not preview or leap:
+		return
+	var profile: Dictionary = game.world.get("jumps", {}).get(offer.hero, {})
+	if profile:
+		leap = Jump.new(profile, game.shelf.settings.values.motion > 0)
+		leap.saddle()
 
 
 func _rotate(event: InputEvent) -> void:
@@ -105,10 +149,12 @@ func _studio() -> void:
 		_close()
 		return
 	var tall: bool = offer.model in preload("res://field_mount.gd").TALL
-	var center := 1.57 if tall else 1.05
-	camera.size = 3.55 if tall else 2.8
+	var center := 1.46 if tall else 1.05
+	studio_size = 3.72 if tall else 2.86
+	camera.size = studio_size
 	camera.position = Vector3(0., center + .85, 6.)
 	camera.look_at(Vector3.UP * center)
+	studio_height = camera.position.y
 	preview.rotation.y = -1.02
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -123,7 +169,13 @@ func _process(dt: float) -> void:
 		page.scale = Vector2.ONE * minf(1.2, minf(screen.x / 560., screen.y / 574.))
 		page.position = (screen - page.size * page.scale) * .5
 		if preview:
-			preview.advance(dt, Vector3.ZERO)
+			if leap and not leap.advance(dt):
+				leap = null
+			var clearance := maxf(0., leap.lift) * .85 if leap else 0.
+			camera.size = studio_size + clearance
+			camera.position.y = studio_height + clearance * .5
+			var travel := Vector3.FORWARD * dt * PREVIEW_RUN_SPEED if running else Vector3.ZERO
+			preview.advance(dt, travel, leap)
 		if current != offer or pending and not game.link.in_flight and game.link.orders.is_empty():
 			pending = false
 			offer = current
@@ -165,6 +217,9 @@ func toggle() -> void:
 
 
 func _describe() -> void:
+	status.visible = preview == null
+	for control in [gait, jump, turn]:
+		control.visible = preview != null
 	title.text = offer.name
 	subtitle.text = "%s    ·    Level %d" % [offer.vendor_name, offer.level]
 	var speed := roundi((float(offer.speed) - 1.) * 100.)
@@ -173,7 +228,8 @@ func _describe() -> void:
 		back.text = "Close"
 		action.disabled = not load_failed
 		action.text = "Retry preview" if load_failed else "Loading…"
-		detail.text = "Couldn’t load the mount. Check your connection and try again." if load_failed else "Preparing your mount…"
+		status.text = "Couldn’t load the preview" if load_failed else "Preparing your mount…"
+		detail.text = "Check your connection and try again." if load_failed else "Drag to rotate once the mount appears."
 		return
 	var blocked: String = offer.get("buy_blocked", "")
 	if offer.owned:
@@ -187,11 +243,11 @@ func _describe() -> void:
 	else:
 		action.text = "Buy for %d gold" % offer.cost
 	back.text = "Cancel" if reviewing else "Close"
-	detail.text = "Travel %d%% faster outside combat. Your companions keep pace." % speed
+	detail.text = "Ride %d%% faster outside combat. Allies keep pace." % speed
 	if blocked:
 		detail.text = "Travel %d%% faster. %s" % [speed, blocked]
 	elif reviewing:
-		detail.text = "Buy %s for %d gold? You’ll have %d gold left." % [offer.name, offer.cost, game.state.gold - offer.cost]
+		detail.text = "Buy this mount? You’ll have %d gold left." % [game.state.gold - offer.cost]
 	action.disabled = pending or not blocked.is_empty()
 
 
@@ -223,6 +279,9 @@ func _back() -> void:
 
 
 func _close() -> void:
+	running = false
+	gait.text = "Run"
+	leap = null
 	curtain.hide()
 	reviewing = false
 	pending = false

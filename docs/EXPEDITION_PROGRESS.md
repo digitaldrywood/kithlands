@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Try a mount before buying
+
+[Compare all nine mounts on Mac](proofs/expedition-stable-IeDwSbby/stables.webp). Drag the model to rotate it. Choose Run and Jump to see how the creature moves. Stand ends the run. The stable uses the field rig, the current leader’s jump profile and the player’s reduced motion setting. The platform remains visible at the top of the jump. A preview never starts a ride or spends gold.
+
+[Compare Chrome and Mac](proofs/expedition-stable-IeDwSbby/preview.webp). Chrome rejected a damaged drake archive and accepted a retry. The lower pair shows purchase confirmation and the Mac keyboard jump. The native FIELD_MOUNT tour now checks gold and rider state before and after previewing. The Chrome expedition-mount.mjs run also records every mount order through purchase, riding, dismount and restart. [Listen to the five mythical mounts](EXPEDITION_AUDIO_AUDIT.md#mounted-travel).
+
+Riders now stay in the saddle when approaching a loot pile, inspecting it or clicking a missing item. Taking gold or an item dismounts them. Auto-loot collects on arrival. Run go test ./cmd/mill_preview -run '^Test(Mount|Loot|Formation|Gather|AutoLoot)' -count=1 from server.
+
 ## December 15 · Archivist counter timing
 
 [Compare the 648 fights](proofs/expedition-response-Ad8po01R/README.md). Basic attacks and Auto won 18 of 54 matched fights. Active play without manual counters won 53. Active play with counters won all 54. The test now moves the tank into range and requires an actual basic hit in passive replays. We still need to see where players struggle before changing the encounter.

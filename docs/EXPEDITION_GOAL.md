@@ -341,6 +341,7 @@ appropriate equipment.
 - [x] [Cragborn Ram](proofs/expedition-first-Xlwdq7iT/cragborn.webp) for Brin. Verified separate ownership, shorter steps, the mounted camera and rider fit.
 - [x] Add Rook’s Ashfall Boar and Mira’s Brightleaf Stag. Check the [mounted takeoff and landing](proofs/expedition-first-Xlwdq7iT/landing.mp4), front legs reaching first and hind legs following, at 30, 60 and 120 Hz.
 - [x] Give exotic lineages [mythical creatures](proofs/expedition-first-Xlwdq7iT/mythical.webp) with moving anatomy, including a tentacled reef panther for Fenn and a scorpion-tailed behemoth for Sol. Verify rider fit, turning, takeoff, landing, price, purchase and ownership after reloading.
+- [x] [Try running and jumping before purchase](proofs/expedition-stable-IeDwSbby/stables.webp). Verify that previewing spends no gold and the player can [retry a failed download](proofs/expedition-stable-IeDwSbby/preview.webp).
 - [x] Add a distinct purchasable mount for each race after the first-session pass. [Nine races](EXPEDITION_PROGRESS.md#december-15--nine-racial-mounts) now have separate models and ownership. Price mounts against actual quest and crafting income so players have a reason to save. Show previews and prices before purchase, persist ownership across saves, and test faster long-distance travel, dismounting, combat, indoor areas and insufficient funds. Keep pace and purchase checks on the server.
 
 Apply the approved benchmark rendering quality to every existing

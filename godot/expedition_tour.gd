@@ -233,6 +233,25 @@ func _mount_check() -> bool:
 	await shot("stable")
 	if not game.stable.curtain.visible or game.stable.action.disabled:
 		return false
+	var gold: int = game.state.gold
+	game.stable.gait.grab_focus()
+	await key(KEY_ENTER)
+	await pause(.35)
+	if not game.stable.running:
+		return false
+	game.stable.jump.grab_focus()
+	await key(KEY_ENTER)
+	if not game.stable.leap:
+		return false
+	while game.stable.leap and game.stable.leap.flight < .48:
+		await get_tree().process_frame
+	await shot("stable-jump")
+	while game.stable.leap:
+		await get_tree().process_frame
+	game.stable.gait.grab_focus()
+	await key(KEY_ENTER)
+	if game.stable.running or game.stable.reviewing or game.state.gold != gold or actor.mount:
+		return false
 	game.stable.action.grab_focus()
 	await key(KEY_ENTER)
 	await shot("price")

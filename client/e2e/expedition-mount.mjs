@@ -142,6 +142,13 @@ try {
   else await toggle();
   assert((await ready).ok());
   await shot("preview", 680);
+  await press(635, 487);
+  await shot("running", 360);
+  await press(838, 487);
+  await shot("airborne", 505);
+  await press(635, 487);
+  await shot("standing", 850);
+  assert.deepEqual(actions, []);
   assert.deepEqual(
     downloads,
     process.argv.includes("--retry") ? [model, model] : [model],
