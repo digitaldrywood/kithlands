@@ -115,6 +115,23 @@ func _run() -> void:
 	host.state.combat = true
 	bags.tabs[1].pressed.emit()
 	_check(bags.filter_button.disabled, "combat filter enabled")
+	host.state = host.state.duplicate(true)
+	host.state.combat = false
+	host.state.storage.mailbox = true
+	host.state.storage.mail = {"helm": ["reserve"]}
+	host.state.roster = [{"id": "reserve", "name": "Test reserve", "title": "Test class"}]
+	host.state.inventory = [piece]
+	host.inventory = [piece]
+	bags.open()
+	_check(bags.category == 2, "merchant mailbox tab")
+	bags.list.get_child(0).get_child(1).pressed.emit()
+	_check(bags.mailing == "helm", "address mail")
+	bags.list.get_child(1).pressed.emit()
+	_check(bags.mailing.is_empty() and orders[-1] == "bag:filter:hero:manual", "cancel mail")
+	bags.list.get_child(0).get_child(1).pressed.emit()
+	bags.list.get_child(2).pressed.emit()
+	_check(orders[-1] == "outfit:reserve:mail:helm", "recipient command")
+	_check(not piece.has("pack_id"), "premature delivery")
 	host.queue_free()
 	await process_frame
 	print("Storage controls ", "failed" if failed else "passed")

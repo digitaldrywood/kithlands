@@ -39,7 +39,7 @@ static func boons(benefits: Array) -> Array:
 			"seconds": -1,
 			"source": "Preparing the party",
 			"description":
-			"Try a kitchen or apothecary. Serve travel meals from the Satchel between fights.",
+			"Try a kitchen or apothecary. Serve travel meals from Bags between fights.",
 		}
 	]
 

@@ -159,7 +159,7 @@ try {
   assert.equal(near.gold, start.gold);
   await shot("chest");
   if (touch) await press([560, 1016]);
-  else await page.keyboard.press("e");
+  else await page.keyboard.press("f");
   const receipt = await frame(
     (f) => f.gold === start.gold + 18 && !f.available.includes(box),
   );

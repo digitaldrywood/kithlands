@@ -268,6 +268,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 			f.Progress.Message = "Journey complete. Your company is back at camp."
 		}
 	}
+	if !f.restoreGraveyard() {
+		return nil, errors.New("invalid graveyard state")
+	}
 	if f.Progress.HP[f.Leader] == 0 {
 		for i := range f.Progress.Size {
 			if f.Progress.HP[i] > 0 {
@@ -366,6 +369,7 @@ func (g *game) fieldHandler(sharedDir, savePath string) (http.Handler, error) {
 		if attempt > 0 && cmd.ResumeDrill {
 			f.last = time.Time{}
 		}
+		f.graveyards = attempt == 0
 		frame := f.step(cmd, now)
 		frame.DrillAttempt = attempt
 		frame.StepLimit = maxFieldStep
@@ -412,6 +416,13 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		return frame
 	}
 	f.settleRest(now)
+	if f.departed() {
+		f.recoverStep(c, dt)
+		return f.frame(c.Init)
+	}
+	if strings.HasPrefix(c.Action, "recovery:") {
+		c.Action = ""
+	}
 	if strings.HasPrefix(c.Action, "create:") {
 		c = fieldCommand{Init: true}
 	}
@@ -433,6 +444,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}
 	f.events = []fieldEvent{}
+	if f.ReturningGrace > 0 && (c.Action != "" || c.Target != "" && c.Target != "clear" || c.Order != nil) {
+		f.endGrace()
+	}
 	if c.Leader != nil && *c.Leader >= 0 && *c.Leader < f.Progress.Size && f.Progress.HP[*c.Leader] > 0 && f.Leader != *c.Leader {
 		f.handoff(*c.Leader)
 		delete(f.posts, f.Lineup[f.Leader])
@@ -528,6 +542,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 		f.approachTarget()
 		f.move(h)
 		f.fight(h)
+		if f.departed() {
+			return f.frame(c.Init)
+		}
 		f.contractTick(h)
 		f.frontierTick(h)
 		dt -= h
@@ -542,7 +559,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) fieldFrame {
 	f.grow()
 	f.interact()
 	f.grow()
-	f.sweepLoot()
+	if f.ReturningGrace <= 0 {
+		f.sweepLoot()
+	}
 	frame := f.frame(c.Init)
 	f.fittingFrame(&frame, c.Fitting)
 	return frame
@@ -679,7 +698,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 				continue
 			}
 			if f.anchor().dist(site.point) <= 2.3 && f.mesh.clear(f.anchor(), site.point) {
-				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label})
+				frame.Nearby = append(frame.Nearby, fieldOption{ID: site.ID, Label: action.Label, MissingTrade: f.missingGatherTrade(site.ID)})
 			}
 		}
 	}
@@ -716,5 +735,6 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.frontierFrame(&frame)
 	frame.fieldJournal = f.journalView()
 	f.surveyFilters(&frame)
+	f.recoveryFrame(&frame)
 	return frame
 }

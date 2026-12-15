@@ -50,6 +50,9 @@ var salvage_review := false
 var shade := ColorRect.new()
 var frame := Panel.new()
 var tabs := HBoxContainer.new()
+var more := Button.new()
+var expanded_navigation := false
+var shortcut := Button.new()
 var filters := HBoxContainer.new()
 var ornament := TextureRect.new()
 var title := Label.new()
@@ -137,6 +140,12 @@ func _ready() -> void:
 		_tab_mark(b, tabs.get_child_count())
 		tabs.add_child(b)
 	tabs.add_theme_constant_override("separation", 6)
+	frame.add_child(more)
+	_button(more, "More", _toggle_navigation)
+	more.focus_mode = Control.FOCUS_ALL
+	frame.add_child(shortcut)
+	_button(shortcut, "", _open_shortcut)
+	shortcut.focus_mode = Control.FOCUS_ALL
 	scroll.add_child(list)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -269,6 +278,63 @@ func _place_actions() -> void:
 		lore.size.y = floorf(lore.size.y / 25.0) * 25.0
 
 
+func _open_shortcut() -> void:
+	if page == "bag":
+		show_page("equipment")
+		equipment._packs()
+	elif page == "craft":
+		var preferred := ""
+		for trade in _array("professions"):
+			if trade.get("supports"):
+				if preferred.is_empty() or trade.get("learned"):
+					preferred = trade.name
+				if trade.get("learned"):
+					break
+		_focus_trade(preferred)
+
+
+func show_trade(trade: String) -> void:
+	show_page("craft")
+	_focus_trade(trade)
+
+
+func _focus_trade(trade: String) -> void:
+	_filter(2, "craft/" + trade)
+	lore.scroll_to_line(0)
+	call_deferred("_reveal_selection")
+
+
+func _toggle_navigation() -> void:
+	_navigation(not expanded_navigation)
+
+
+func _navigation(expanded: bool) -> void:
+	expanded_navigation = expanded
+	var section: Array = SECTIONS[0]
+	for group in SECTIONS:
+		if page in group:
+			section = group
+			break
+	for i in PAGES.size():
+		var tab := tabs.get_child(i) as Button
+		var id: String = PAGES.keys()[i]
+		tab.visible = (id in section) != expanded
+		tab.add_theme_stylebox_override("normal", _tab_style(highlight if id == page else resting))
+		tab.focus_mode = Control.FOCUS_ALL
+	more.text = "Back" if expanded else "More"
+	shortcut.visible = not expanded and page in ["bag", "craft"]
+	shortcut.text = "Bags & vault" if page == "bag" else "Learn to gather"
+	_place_navigation()
+
+
+func _place_navigation() -> void:
+	var w := frame.size.x
+	var width := minf(204, w * .24) if shortcut.visible else 0.
+	_place(tabs, 20, 65, w - 144 - width, 48)
+	_place(shortcut, w - 118 - width, 65, maxf(0, width - 6), 48)
+	_place(more, w - 118, 65, 98, 48)
+
+
 func handle_escape() -> void:
 	if picker.visible and picker.body.visible:
 		picker._expand(false)
@@ -331,7 +397,7 @@ func _layout() -> void:
 		_place(title, 75, 12, w - (490 if tracking.visible else 300), 43)
 	_place(coins, w - 221, 12, 137, 43)
 	_place(close_button, w - 67, 11, 49, 44)
-	_place(tabs, 20, 65, w - 40, 48)
+	_place_navigation()
 	_place(filters, 20, 125, w - 40 if tall or page == "craft" else 440, 42)
 	var list_height := clampf(h - 748, 218, 380) if page in ["craft", "quests", "party"] else 380.0
 	_place(scroll, 20, 180, w - 40 if tall else 440, list_height if tall else h - 238)
@@ -380,11 +446,7 @@ func show_page(id: String, destination := "") -> void:
 	show()
 	_layout()
 	title.text = PAGES[page]
-	for i in tabs.get_child_count():
-		var tab := tabs.get_child(i)
-		tab.add_theme_stylebox_override(
-			"normal", _tab_style(highlight if PAGES.keys()[i] == id else resting)
-		)
+	_navigation(false)
 	for old in filters.get_children():
 		filters.remove_child(old)
 		old.queue_free()
@@ -749,7 +811,7 @@ func _update() -> void:
 		loot_route.text = "Packs first" if state.storage.get("route_loot", false) else "Bag first"
 		var pack: Dictionary = state.storage.packs.company
 		auto_pack.disabled = loot_route.disabled or pack.used == 0
-		notice.text = "Bag %d/%d   ·   Materials stack separately   ·   %s" % [
+		notice.text = "Bags %d/%d   ·   Materials stack separately   ·   %s" % [
 			pack.used, pack.capacity, state.message
 		]
 	notice.tooltip_text = notice.text
@@ -1276,7 +1338,7 @@ func _detail(e: Dictionary) -> void:
 		(
 			(
 				"\n"
-				if hero_page or e.get("slot") or page == "party" and category in [0, 1]
+				if hero_page or e.get("slot") or page == "party" and category in [0, 1] or page == "craft"
 				else "\n\n"
 			)
 			. join(lines)

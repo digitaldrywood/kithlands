@@ -321,11 +321,11 @@ try {
     // Carry that same helmet beyond the camp boundary. Reserve gear
     // should no longer be a candidate, even with a matching filter.
     await page.keyboard.press("Escape");
-    await page.keyboard.down("d");
+    await page.keyboard.down("e");
     try {
       await snapshot((f) => f.storage && !f.storage.accessible && !f.combat);
     } finally {
-      await page.keyboard.up("d");
+      await page.keyboard.up("e");
     }
     await shot("trail");
     await page.keyboard.press("i");

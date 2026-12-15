@@ -41,6 +41,11 @@ var center := Vector3(-5, 0, 0)
 var lens := 1.0
 var orbit := 0.0
 var tilt := 0.0
+var view_button := MOUSE_BUTTON_NONE
+var view_start := Vector2.ZERO
+var running_with_mouse := false
+var looking := false
+var travel_bearing := INF
 var dueling := Vector3.ZERO
 var combat_pull := 0.0
 var ranged_view := 0.
@@ -55,6 +60,7 @@ var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
 var notice := Label.new()
 var drops := preload("res://loot_lights.gd").new()
+var spirits := preload("res://spirit_return.gd").new()
 var spoils := preload("res://loot_window.gd").new()
 var approaching := ""
 var bag := preload("res://satchel.gd").new()
@@ -132,6 +138,12 @@ func _ready() -> void:
 	hud.select_member.connect(_select_member)
 	hud.cycle_target.connect(func(): link.intent.target = "next")
 	hud.formation.connect(formation)
+	hud.craft.connect(bag.show_trade)
+	hud.storage_requested.connect(func(category: int):
+		bag.show_page("equipment")
+		bag.equipment._packs()
+		bag.equipment.personal._tab(category)
+	)
 	hud.cycle_light.connect(change_light)
 	hud.cycle_zoom.connect(func(): lens = .63 if lens > .8 else .315 if lens > .5 else 1.)
 	hud.bag.connect(show_bag)
@@ -152,6 +164,8 @@ func _ready() -> void:
 	add_child(bag)
 	add_child(drops)
 	add_child(spoils)
+	add_child(spirits)
+	spirits.ordered.connect(order)
 	spoils.prompt.reparent(hud, false)
 	spoils.inspect.connect(_choose_loot)
 	spoils.ordered.connect(order)
@@ -285,6 +299,60 @@ func order(id: String) -> void:
 	link.enqueue(id)
 
 
+func _field_open() -> bool:
+	return (
+		booted and not founding and not shelf.veil.visible and not bag.visible
+		and not atlas.expanded and not curtain.visible and not almanac.visible
+		and not trial.visible and not council.visible and not tactics.curtain.visible
+	)
+
+
+func _end_look() -> void:
+	view_button = MOUSE_BUTTON_NONE
+	running_with_mouse = false
+	looking = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_end_look()
+		travel_bearing = INF
+
+
+func _input(event: InputEvent) -> void:
+	if view_button == MOUSE_BUTTON_NONE:
+		return
+	if not _field_open():
+		_end_look()
+		return
+	if event is InputEventMouseMotion:
+		var delta: Vector2 = event.relative
+		if not looking:
+			delta = event.position - view_start
+			if delta.length_squared() < 36.:
+				return
+			looking = true
+			travel_bearing = atlas.bearing if view_button == MOUSE_BUTTON_LEFT else INF
+		_turn_view(-delta.x * .006, delta.y * .004)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if event.pressed and event.button_index != view_button:
+			running_with_mouse = true
+			travel_bearing = INF
+			looking = true
+		elif not event.pressed and running_with_mouse:
+			running_with_mouse = false
+			view_button = MOUSE_BUTTON_RIGHT if event.button_index == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_LEFT
+			if view_button == MOUSE_BUTTON_LEFT:
+				travel_bearing = atlas.bearing
+		elif not event.pressed and event.button_index == view_button:
+			var click: bool = not looking and event.position.distance_squared_to(view_start) < 36.
+			_end_look()
+			if click:
+				handle_click(event)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if (
 		shelf.veil.visible
@@ -295,7 +363,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		or council.visible
 	):
 		return
-	if not bag.visible and not atlas.expanded and not curtain.visible:
+	if _field_open():
 		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			_turn_view(-event.relative.x * .006, event.relative.y * .004)
 			return
@@ -304,16 +372,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
 					_turn_view(.14 if event.keycode == KEY_BRACKETLEFT else -.14, 0.)
 					return
-				KEY_HOME:
+				KEY_HOME, KEY_BACKSLASH:
+					_end_look()
+					travel_bearing = INF
 					_turn_view(-orbit, -tilt)
 					lens = 1.
 					return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if spirits.departed():
+			if event.keycode == KEY_F:
+				spirits.advance()
+			return
 		if event.keycode == KEY_ESCAPE and (spoils.visible or approaching != ""):
 			if spoils.back():
 				return
 			spoils.dismiss()
 			approaching = ""
+			return
+		if event.keycode == KEY_ESCAPE and not tactics.pending and _field_open() and not state.get("target") and shelf.trigger.visible:
+			shelf.trigger.pressed.emit()
 			return
 		if event.keycode == KEY_Y and not bag.visible and not atlas.expanded:
 			_choose_loot()
@@ -358,17 +435,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_L:
 				change_light()
 			KEY_F:
-				formation()
+				if event.shift_pressed:
+					formation()
+				else:
+					hud.interact_first()
 			KEY_Z:
 				lens = 0.315 if lens > 0.52 else 1.0
 			KEY_H:
 				hud.visible = not hud.visible
 				sky.visible = hud.visible
-			KEY_E:
-				hud.interact_first()
 			KEY_V:
 				feedback.muted = not feedback.muted
-	if bag.visible or atlas.expanded or not event is InputEventMouseButton or not event.pressed:
+	if not _field_open() or not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		lens = clampf(
@@ -376,6 +454,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				lens
 				+ (
 					(-1 if shelf.settings.values.wheel else 1)
+					* (event.factor if event.factor > 0. else 1.)
 					* (-0.075 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.075)
 				)
 			),
@@ -385,7 +464,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
-	handle_click(event)
+	if hud.touch:
+		handle_click(event)
+	elif view_button == MOUSE_BUTTON_NONE:
+		view_button = event.button_index
+		view_start = event.position
 
 
 # A large opponent near the lens can cover the whole party on a combat
@@ -419,6 +502,12 @@ func handle_click(event: InputEventMouseButton) -> void:
 	var prior := spoils.selection()
 	spoils.dismiss()
 	var mouse: Vector2 = event.position
+	if spirits.departed():
+		if spirits.stage == "spirit":
+			var ground = region.footing.pick(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+			if ground != null:
+				navigate(Vector2(ground.x, ground.z))
+		return
 	var target := preload("res://field_pick.gd").enemy(
 		camera, actors.values(), mouse, lens, hud.touch
 	)
@@ -475,6 +564,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 			nearest = distance
 			site = id
 	if site:
+		for option in hud.options:
+			if option.id == site and option.get("missing_trade"):
+				bag.show_trade(option.missing_trade)
+				return
 		order("use:" + site)
 		return
 	var point = region.footing.pick(
@@ -798,6 +891,7 @@ func receive(data: Dictionary) -> void:
 	if data.combat and not was_fighting and bag.visible:
 		bag.handle_escape()
 	hud.refresh(data)
+	spirits.refresh(data)
 
 	atlas.tracked = hud.tracked
 	atlas.update_state(data)
@@ -1024,15 +1118,33 @@ func _process(dt: float) -> void:
 			bag.visible or almanac.visible or trial.visible or council.visible or shelf.veil.visible
 		)
 	var mode := int(shelf.settings.values.movement)
+	var turning := false
 	link.fitting = bag.equipment.who if bag.equipment.is_visible_in_tree() else ""
 	link.axis = Vector2.ZERO
 	if mode < 2:
 		link.axis = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if mode == 0:
+	if not _field_open():
+		_end_look()
+		travel_bearing = INF
+	if mode == 0 and _field_open():
+		var horizontal := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+		var strafe := float(Input.is_key_pressed(KEY_E))
+		if not hud.action_keys.contains("Q"):
+			strafe -= float(Input.is_key_pressed(KEY_Q))
+		if view_button == MOUSE_BUTTON_RIGHT or running_with_mouse:
+			strafe += horizontal
+		elif horizontal != 0.:
+			turning = true
+			if is_finite(travel_bearing):
+				travel_bearing -= horizontal * dt * 2.4
+			else:
+				_turn_view(-horizontal * dt * 2.4, 0.)
 		link.axis += Vector2(
-			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+			strafe,
 			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 		)
+	if running_with_mouse:
+		link.axis.y = -1.
 	# A short stick throw for precision movement on the keyboard. Clamp
 	# diagonals before scaling. The server still sets each hero's speed.
 	if Input.is_key_pressed(KEY_SHIFT):
@@ -1041,20 +1153,24 @@ func _process(dt: float) -> void:
 		link.axis += hud.stick
 	if link.axis != Vector2.ZERO:
 		approaching = ""
-	if (
-		shelf.veil.visible
-		or not booted
-		or founding
-		or bag.visible
-		or atlas.expanded
-		or almanac.visible
-		or trial.visible
-		or council.visible
-	):
+	if not _field_open() or spirits.stage == "fallen":
 		link.axis = Vector2.ZERO
-	if tactics.curtain.visible:
-		link.axis = Vector2.ZERO
-	link.axis = link.axis.rotated(-atlas.bearing).limit_length()
+	if is_finite(travel_bearing) and not looking:
+		var offset := angle_difference(atlas.bearing, travel_bearing)
+		if link.axis == Vector2.ZERO:
+			travel_bearing = INF
+		elif absf(offset) < .002 or shelf.settings.values.motion > 0:
+			_turn_view(offset, 0.)
+			travel_bearing = INF
+		else:
+			_turn_view(offset * (1. - exp(-dt * 8.)), 0.)
+	var heading := travel_bearing if is_finite(travel_bearing) else atlas.bearing
+	var manual := link.axis != Vector2.ZERO or turning or view_button == MOUSE_BUTTON_RIGHT
+	if manual and _field_open() and state.get("party"):
+		var controlled = actors.get(state.party[int(state.leader)].id)
+		if controlled:
+			controlled.manual_heading = Vector3.FORWARD.rotated(Vector3.UP, heading)
+	link.axis = link.axis.rotated(-heading).limit_length()
 	_follow_party(dt)
 
 

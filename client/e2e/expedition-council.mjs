@@ -89,7 +89,7 @@ try {
   };
   const open = async () => {
     const arrived = frame((f) => f.events?.some((e) => e.kind === "council"));
-    await press("e");
+    await press("f");
     return (await arrived).council;
   };
   await page.goto(base + "/", { waitUntil: "commit" });

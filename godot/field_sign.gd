@@ -134,11 +134,26 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 			continue
 		var center := camera.unproject_position(tag.global_position)
 		var delta := (center - cursor).abs()
-		if delta.y > 22. or delta.x > maxf(42., tag.text.length() * 5.4):
+		var score := delta.length_squared()
+		if delta.y <= 22. and delta.x <= maxf(42., tag.text.length() * 5.4):
+			score = -1. / (1. + score)
+		else:
+			var rig: Node3D = person.get("rig")
+			if not rig or not rig.is_visible_in_tree():
+				continue
+			var feet := rig.global_position
+			var height := tag.global_position - feet
+			if camera.is_position_behind(feet):
+				continue
+			var low := camera.unproject_position(feet + height * .08)
+			var high := camera.unproject_position(feet + height * .74)
+			var radius := clampf(low.distance_to(high) * .23, 14., 54.)
+			score = cursor.distance_squared_to(Geometry2D.get_closest_point_to_segment(cursor, low, high))
+			if score > radius * radius:
+				continue
+		if score >= nearest:
 			continue
-		if delta.length_squared() >= nearest:
-			continue
-		nearest = delta.length_squared()
+		nearest = score
 		page = "mentor" if person.has("nameplate") else "circle"
 		if person.get("exchange", false):
 			page = "exchange"
@@ -166,6 +181,8 @@ func present(
 		var body := camera.unproject_position(position - Vector3.UP * 1.2)
 		over = cursor.distance_to(body) < 26
 	var caption: String = objective if objective else site.name if over else ""
+	if over and not objective and site.kind == "merchant":
+		caption += "   ·   Mailbox"
 	pixel_size = minf(.007, world_height * .025 / font_size)
 	var glyph := pixel_size * font_size / px
 	var half := Vector2((.34 * caption.length() + .27) * glyph, glyph * .8)

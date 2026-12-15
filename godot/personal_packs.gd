@@ -21,6 +21,7 @@ var filtering := false
 var sort_gear := Button.new()
 var upgrades := false
 var pending := ""
+var mailing := ""
 
 
 func setup(parent) -> void:
@@ -59,6 +60,7 @@ func setup(parent) -> void:
 
 func _tab(i: int) -> void:
 	category = i
+	mailing = ""
 	filtering = false
 	upgrades = upgrades and i in [1, 2]
 	pending = ""
@@ -120,7 +122,8 @@ func _sort_gear() -> void:
 func open() -> void:
 	show()
 	upgrades = false
-	_tab(category)
+	var storage: Dictionary = host.state.get("storage", {})
+	_tab(2 if storage.get("mailbox") else 3 if storage.get("accessible") else category)
 
 
 func _capacity(bag: Dictionary) -> String:
@@ -300,12 +303,16 @@ func refresh() -> void:
 	tip.text = [
 		"Choose a piece to inspect or stow it. Worn gear uses no bag slots.",
 		"Spare gear stays with this hero. Packed gear cannot be sold or salvaged.",
-		("Auto-pack tries matching filters first, including reserves." if access
+		("Auto-pack tries matching filters first, including reserves." if host.state.get("can_swap")
 		else "Auto-pack uses active heroes only. Return to camp for reserves."),
 		"Use Bag for the whole company or Pack for the selected hero."
 	][category]
 	if category == 3 and not access:
-		_line("Return to camp to open the company vault.", host.PALE, 55)
+		_line("Visit a kingdom vault outside combat.", host.PALE, 55)
+		for site in storage.get("vault_sites", []):
+			_line(site.name, host.OCHRE)
+		if host.state.get("story", {}).get("id") and not host.state.get("visiting"):
+			_line("Finish your opening story to reach the Vale.", host.PALE, 55)
 		tip.text = "Your company shares this vault. Each adventure save has its own."
 		return
 	if category == 3 and not ready:
@@ -313,7 +320,15 @@ func refresh() -> void:
 		return
 	var bag: Dictionary = company if category == 2 else pack
 	if category in [1, 2] and bag and bag.used >= bag.capacity:
-		tip.text = "Bag full. Extra loot is safe. Expand or store spares at camp."
+		tip.text = "Bag full. Extra loot is safe. Try a kingdom vault."
+	if category == 2 and storage.get("mailbox"):
+		tip.text = "Mail delivers gear instantly to another hero’s pack."
+		if not mailing.is_empty():
+			for item in groups[2]:
+				if item.id == mailing:
+					_recipients(item, storage.get("mail", {}).get(item.id, []))
+					return
+	mailing = ""
 	var rows: Array = groups[category].duplicate()
 	rows.sort_custom(host._choice_before)
 	for item in rows:
@@ -324,11 +339,39 @@ func refresh() -> void:
 				"Only starter gear. Choose Bag to fit a piece from the company.",
 				"Choose Worn or Bag, inspect a piece and store it here.",
 				"Loose gear goes here. Materials stack separately.",
-				"Use Store on a piece in Bag or Pack to keep it safe at camp."
+				"Use Store on a piece in Bag or Pack to keep it safe in the vault."
 			][category],
 			host.PALE,
 			65
 		)
+
+
+func _address(id: String) -> void:
+	mailing = id
+	scroll.scroll_vertical = 0
+	seen = []
+	refresh()
+
+
+func _send(command: String) -> void:
+	_address("")
+	_submit(command)
+
+
+func _recipients(item: Dictionary, eligible: Array) -> void:
+	nameplate.text = "Town mailbox"
+	sort_gear.hide()
+	route.hide()
+	tip.position.x = 15
+	tip.size.x = 404
+	_line(item.name, host.OCHRE, 48)
+	_action(list, "Cancel", _address.bind(""))
+	if eligible.is_empty():
+		_line("No other recruited hero can wear this piece and has room for it.", host.PALE, 70)
+	for hero in host.state.get("roster", []):
+		if hero.id in eligible:
+			var command: String = "outfit:%s:mail:%s" % [hero.id, item.id]
+			_action(list, "Send to %s   ·   %s" % [hero.name, hero.title], _send.bind(command))
 
 
 func _piece(item: Dictionary, access: bool, pack: Dictionary, company: Dictionary) -> void:
@@ -364,6 +407,8 @@ func _piece(item: Dictionary, access: bool, pack: Dictionary, company: Dictionar
 			to_pack.text = "No fit" if item.get("requirement") else "Full"
 		if to_bag.disabled:
 			to_bag.text = "Full"
+	elif category == 2 and host.state.get("storage", {}).get("mailbox"):
+		_action(row, "Mail", _address.bind(item.id), 74)
 	elif category in [1, 2] and access:
 		var owner: String = host.who if category == 1 else "company"
 		_action(row, "Store", _submit.bind("vault:deposit:%s:%s" % [item.id, owner]), 74)

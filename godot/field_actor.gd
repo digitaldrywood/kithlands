@@ -58,6 +58,7 @@ var _marked := false
 var _identity := ""
 var _battle_stage := 1
 var _pending_heading := Vector3.ZERO
+var manual_heading := Vector3.ZERO
 var _stride := preload("res://field_stride.gd").new()
 var _creature: RefCounted
 var _observed := false
@@ -460,6 +461,9 @@ func _process(dt: float) -> void:
 	motion = lerpf(motion, weight, 1. - exp(-dt * (17. if weight > motion else 11.)))
 	var working := false
 	var direction := aim - position if facing_target else goal - origin
+	if not facing_target and manual_heading != Vector3.ZERO:
+		direction = manual_heading
+	manual_heading = Vector3.ZERO
 	if not hostile:
 		var covered := is_instance_valid(_work_menu) and _work_menu.visible
 		# Arrival interpolation can lag behind a completed gather event.

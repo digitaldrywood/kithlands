@@ -10,7 +10,7 @@ import (
 func TestStoragePersonalAndCompany(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil
-	f.warp(f.place("camp").point)
+	f.warp(f.place("inn").point)
 	f.unlock("brin")
 	f.rollGear("weirguard_head", 1)
 	f.Equipment[0].Locked = true
@@ -26,7 +26,7 @@ func TestStoragePersonalAndCompany(t *testing.T) {
 	}
 	v := pulse(f, fieldCommand{Fitting: "brin"})
 	if v.Storage.Count != 1 || !v.Storage.Accessible || len(v.Storage.Vault) != 1 || v.Storage.Vault[0].ID != g.ID {
-		t.Fatal("camp fitting did not expose vault")
+		t.Fatal("kingdom fitting did not expose vault")
 	}
 	path := filepath.Join(t.TempDir(), "company.json")
 	if err := f.save(path); err != nil {
@@ -42,7 +42,7 @@ func TestStoragePersonalAndCompany(t *testing.T) {
 	if len(loaded.Vault) != 1 {
 		t.Fatal("remote withdrawal")
 	}
-	loaded.warp(loaded.place("camp").point)
+	loaded.warp(loaded.place("brine_camp").point)
 	for _, dest := range []string{"", "unknown", "mira", "brin:extra"} {
 		loaded.commerce("vault:withdraw:" + g.ID + ":" + dest)
 	}
@@ -133,7 +133,7 @@ func TestStorageTiers(t *testing.T) {
 func TestStorageOverflow(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil
-	f.warp(f.place("camp").point)
+	f.warp(f.place("inn").point)
 	for range f.economy.Storage.Company + 2 {
 		f.rollGear("weirguard_head", 1)
 	}
@@ -300,5 +300,68 @@ func TestStorageMaterialShelves(t *testing.T) {
 	loaded.commerce("bag-shelf:mint:auto")
 	if len(loaded.frame(false).Storage.Shelves) != 0 || loaded.count("mint") != 3 {
 		t.Fatal("reset failed")
+	}
+}
+
+func TestStorageTownMail(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	f.warp(f.place("camp").point)
+	f.rollGear("weirguard_head", 1)
+	f.Equipment[0].Locked = true
+	original := f.Equipment[0]
+	cmd := "outfit:brin:mail:" + original.ID
+	f.commerce("vault:deposit:" + original.ID)
+	f.commerce(cmd)
+	if len(f.Vault) != 0 || len(f.Equipment) != 1 || f.Equipment[0] != original {
+		t.Fatal("camp unexpectedly provided vault or mail")
+	}
+	f.warp(f.place("market").point)
+	for _, id := range []string{"brin", "alden", "company", "missing"} {
+		f.commerce("outfit:" + id + ":mail:" + original.ID)
+	}
+	if f.Equipment[0] != original {
+		t.Fatal("delivered to ineligible hero")
+	}
+	f.unlock("brin")
+	f.warp(f.place("bench").point)
+	f.commerce(cmd)
+	if f.Equipment[0] != original {
+		t.Fatal("remote delivery")
+	}
+	f.warp(f.place("market").point)
+	v := pulse(f, fieldCommand{Fitting: "alden"})
+	if !v.Storage.Mailbox || v.Storage.Accessible || !slices.Contains(v.Storage.Mail[original.ID], "brin") {
+		t.Fatal("missing reserve delivery", v.Storage)
+	}
+	pulse(f, fieldCommand{Action: cmd})
+	f.commerce(cmd)
+	original.PackID = "brin"
+	if len(f.Equipment) != 1 || f.Equipment[0] != original {
+		t.Fatal("delivery changed gear or replayed", f.Equipment)
+	}
+	path := filepath.Join(t.TempDir(), "mail.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Equipment) != 1 || loaded.Equipment[0] != original {
+		t.Fatal("mail lost on resume")
+	}
+	for f.freeSpaces("brin") > 0 {
+		f.rollGear("weirguard_head", 1)
+		f.commerce("outfit:brin:mail:" + f.Equipment[len(f.Equipment)-1].ID)
+		if len(f.Equipment) > 10 {
+			t.Fatal("delivery failed")
+		}
+	}
+	f.rollGear("weirguard_head", 1)
+	id := f.Equipment[len(f.Equipment)-1].ID
+	f.commerce("outfit:brin:mail:" + id)
+	if f.Equipment[len(f.Equipment)-1].PackID != "" || slices.Contains(pulse(f, fieldCommand{Fitting: "alden"}).Storage.Mail[id], "brin") {
+		t.Fatal("delivery into full pack")
 	}
 }

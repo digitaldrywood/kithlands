@@ -73,7 +73,7 @@ func (f *fieldSession) recipeLot(r fieldRecipe, bench string) *guildLot {
 	return &guildLot{
 		quantity: n, Label: fmt.Sprintf("Craft ×%d", n),
 		Command: fmt.Sprintf("lot:make:%s:%s:%d:%d:%d:%s", r.ID, bench, f.Marks["craft:"+r.ID], n, yield, strings.Join(held, ",")),
-		Detail:  fmt.Sprintf("Make %d × %s in %d batches.\n\nUse from the company satchel\n%s", yield*n, m.Name, n, strings.Join(parts, "\n")) + bonus,
+		Detail:  fmt.Sprintf("Make %d × %s in %d batches.\n\nUse from company bags\n%s", yield*n, m.Name, n, strings.Join(parts, "\n")) + bonus,
 	}
 }
 func (f *fieldSession) tradeLot(id string, bench fieldSite, vendor string) {

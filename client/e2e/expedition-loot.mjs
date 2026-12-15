@@ -284,11 +284,11 @@ try {
     if (process.argv.includes("--return")) {
       await page.keyboard.press("Escape");
       await shot("closed");
-      await page.keyboard.down("d");
+      await page.keyboard.down("e");
       try {
         await frame((f) => f.loot.length === 2 && f.loot.every((p) => !p.near));
       } finally {
-        await page.keyboard.up("d");
+        await page.keyboard.up("e");
       }
       await shot("away");
       const resumed = await restart();

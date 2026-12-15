@@ -27,9 +27,7 @@ func (f *fieldSession) moveSpeed(i int) float64 {
 	return 5.65
 }
 
-func (f *fieldSession) move(dt float64) {
-	f.escort(dt)
-	f.lockTick(dt)
+func (f *fieldSession) walkLeader(dt float64) {
 	a := f.anchor()
 	next := a
 	speed := f.moveSpeed(f.Leader)
@@ -44,6 +42,16 @@ func (f *fieldSession) move(dt float64) {
 	if next != a {
 		f.Facing = next.sub(a).mul(1 / next.dist(a))
 		f.Members[f.Leader] = next
+	}
+}
+
+func (f *fieldSession) move(dt float64) {
+	f.escort(dt)
+	f.lockTick(dt)
+	before := f.anchor()
+	f.walkLeader(dt)
+	next := f.anchor()
+	if before != next {
 		f.visitWayside(next)
 	}
 	side := f.wingAxis()
@@ -169,6 +177,13 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	return option{}, false
 }
 
+func (f *fieldSession) missingGatherTrade(id string) string {
+	if node, ok := f.economy.Nodes[id]; ok && !f.hasProfession(node.Profession) && !f.canLog(node.Item) {
+		return node.Profession
+	}
+	return ""
+}
+
 func (f *fieldSession) interact() {
 	if f.pending == "" {
 		return
@@ -206,9 +221,9 @@ func (f *fieldSession) interact() {
 		}
 		// Recheck at completion as well as at the start of a channel. A
 		// handoff cannot spend the previous leader's gathering license.
-		if node, ok := f.economy.Nodes[site.ID]; ok && !f.hasProfession(node.Profession) && !f.canLog(node.Item) {
+		if trade := f.missingGatherTrade(site.ID); trade != "" {
 			f.gathering = ""
-			f.Progress.Message = "Learn " + node.Profession + " in Crafting › Trades to gather here."
+			f.Progress.Message = "Learn " + trade + " in Crafting › Trades to gather here."
 			return
 		}
 		duration := f.chapterChannel(site)

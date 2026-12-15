@@ -474,7 +474,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 		}
 		if r.Provision {
 			r.Full = f.PackedMeal != ""
-			r.Description = "Pack for later · Serve from Satchel. " + r.Description
+			r.Description = "Pack for later · Serve from Bags. " + r.Description
 			if r.Full {
 				r.Description += " Already carrying " + f.economy.Provisions[f.PackedMeal].Name + "."
 			}
@@ -647,7 +647,7 @@ func (f *fieldSession) commerce(command string) {
 	s := &f.Progress
 	for _, e := range f.Foes {
 		if e.Chasing {
-			s.Message = "Leave combat to use the satchel."
+			s.Message = "Leave combat to use Bags."
 			return
 		}
 	}
@@ -871,7 +871,7 @@ func (f *fieldSession) makeBatch(r fieldRecipe) bool {
 		default:
 			if r.Provision {
 				f.PackedMeal = r.ID
-				s.Message = "Packed " + r.Name + " · Serve from Satchel between fights."
+				s.Message = "Packed " + r.Name + " · Serve from Bags between fights."
 			} else if effect, ok := f.economy.Effects[r.Output]; ok {
 				f.Buffs[r.Output] = f.Elapsed + f.boonDuration(r.Profession, effect)
 			} else if m := f.material(r.Output); m.ID != "" {
@@ -920,9 +920,9 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.rollGear("", 2)
 		f.questItem("chest", 1)
 	case site.Kind == "merchant":
-		s.Message = site.Name + " • Open your satchel to trade."
+		s.Message = site.Name + " • Trade here or open the town mailbox."
 	case f.economy.Stations[site.Kind] != "":
-		s.Message = site.Name + " • Open your satchel for recipes."
+		s.Message = site.Name + " • Open Crafting for recipes."
 	default:
 		n, ok := f.economy.Nodes[site.ID]
 		if !ok || action == "gather" {

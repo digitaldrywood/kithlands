@@ -26,6 +26,6 @@ func refresh(inventory: Array, who: String, names: Dictionary) -> void:
 	if problem:
 		detail = problem + "\nReturn incompatible spares to the company before switching."
 	elif blocked:
-		detail = "Two or more spares share a slot. Return extras to the company satchel before switching."
+		detail = "Two or more spares share a slot. Return extras to the company bags before switching."
 	detail += "\n\n" + ", ".join(slots.values())
 	tooltip_text = detail

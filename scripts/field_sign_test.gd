@@ -50,9 +50,24 @@ func _run() -> void:
 	var lesson := {"nameplate": instructor}
 	assert(Sign.resident_page([lesson], camera, cursor) == "mentor")
 	assert(Sign.resident_page([lesson], camera, cursor + Vector2.DOWN * 55) == "")
+	actor.position = Vector3(0., 0., 2.)
+	lesson.rig = actor
+	var body := camera.unproject_position(actor.position + Vector3.UP * .9)
+	assert(Sign.resident_page([lesson], camera, body) == "mentor")
+	assert(Sign.resident_page([lesson], camera, body + Vector2.RIGHT * 90) == "")
+	actor.hide()
+	assert(Sign.resident_page([lesson], camera, body) == "")
+	actor.show()
 	instructor.position.y = 4.
 	Sign.instructor(instructor, camera)
 	assert(not instructor.visible)
 	assert(Sign.resident_page([lesson], camera, cursor) == "")
-	print("Landmark captions clear actors and labels, instructor size and cropping passed")
+	assert(Sign.resident_page([lesson], camera, body) == "")
+	var site_prompt := preload("res://site_prompt.gd")
+	var deposit := {"node": {"kind": "mine", "name": "Silver"}}
+	var option := {"id": "node", "label": "Silver"}
+	assert(site_prompt.describe(option, deposit) == "Mine Silver")
+	option.missing_trade = "Mining"
+	assert(site_prompt.describe(option, deposit) == "Review Mining\nSilver")
+	print("Landmark captions, resident picking and gathering prompts passed")
 	quit()

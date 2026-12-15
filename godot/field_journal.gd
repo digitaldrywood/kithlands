@@ -6,15 +6,15 @@ const NOTES := [
 		"Your first steps",
 		"Travel and speak to a local",
 		(
-			"Click the ground to follow a path. Steer with WASD or the"
-			+ " arrow keys. Hold Shift to walk slowly. Press E to interact."
+			"Click the ground to travel or a person to interact. Press F for the nearest action."
+			+ " Use WASD to move and Q or E to strafe. Hold Shift to walk."
 		),
 		(
 			"Tap the ground to follow a path. Drag the stick lightly to walk. Tap the nearby"
 			+ " action when you reach a person. Zoom cycles camera distance."
 		),
 		(
-			"Start with your gold journal objective. Open its entry and choose the route"
+			"Follow your gold journal objective. Open its entry and choose the route"
 			+ " button to approach the next stop."
 		)
 	],
@@ -22,7 +22,10 @@ const NOTES := [
 		"charm",
 		"Find your way",
 		"Compass, missions and pins",
-		"Press M for the map and J for your journal. Press / to return to this guide.",
+		(
+			"Left-drag to look around while moving. Right-drag to steer. Scroll to zoom."
+			+ " Home or backslash resets the view. M opens the map, J the journal and / this guide."
+		),
 		"Tap the round map to expand it. Tap the objective below your portrait to open the journal.",
 		(
 			"Select an open Vale quest and choose Pin quest. A campaign takes priority"
@@ -54,7 +57,7 @@ const NOTES := [
 		"Recruit, equip and lead",
 		(
 			"R opens the roster. C shows character sheets. F1 to F3 change leaders. Press"
-			+ " T for party orders."
+			+ " T for party orders or Shift+F to change formation."
 		),
 		(
 			"Tap the bag to open your roster or party. Tap a portrait to lead with that"
@@ -98,7 +101,7 @@ const NOTES := [
 		(
 			"Take a row or choose Loot all. A pouch holds leftovers if the enemy"
 			+ " returns. Auto-loot collects nearby loot and"
-			+ " future drops. Switch it off in the Satchel."
+			+ " future drops. Switch it off in Bags."
 		)
 	],
 	[
@@ -117,12 +120,12 @@ const NOTES := [
 		"herb",
 		"Gather and make",
 		"Wild plants, crops and recipes",
-		"Click a plant or ore deposit to approach and gather. K opens Crafting.",
-		"Tap a plant or ore deposit to approach and gather. Open the bag and choose Crafting.",
+		"Click a plant or ore deposit, or press F beside it. Use K to review trades.",
+		"Tap a plant or ore deposit, or use its nearby action. Tap Review to see the trade.",
 		(
-			"Stay still while gathering. After learning a trade, enable Gathering in"
-			+ " compass options. Search the shaded area by sight. Visit a crafting station to"
-			+ " make the recipes shown there."
+			"Stand still to gather. In Crafting, open Trades to learn a profession."
+			+ " Turn on Gathering in compass options, then search the shaded area by sight."
+			+ " Take ingredients to the station shown on the recipe."
 		)
 	],
 	[

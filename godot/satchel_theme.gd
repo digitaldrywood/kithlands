@@ -7,7 +7,7 @@ const MUTED := Color("b7c4cb")
 const BRASS := Color("94693b")
 const DEEP := Color("101821")
 const PAGES := {
-	"bag": "Satchel",
+	"bag": "Bags",
 	"equipment": "Equipment",
 	"party": "Party",
 	"roster": "Roster",
@@ -16,6 +16,11 @@ const PAGES := {
 	"shop": "Trade",
 	"quests": "Journal"
 }
+const SECTIONS := [
+	["bag", "equipment", "craft"],
+	["party", "roster", "quests"],
+	["garden", "shop", "craft"]
+]
 const HUD := preload("res://field_hud.gd")
 const ART := HUD.ART
 const RARITY := HUD.RARITY

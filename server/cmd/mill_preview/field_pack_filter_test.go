@@ -131,6 +131,7 @@ func TestStoragePackFilterOverflowAndManualMoves(t *testing.T) {
 	if f.Equipment[0].PackID != "alden" {
 		t.Fatal("filter blocked manual packing", f.Progress.Message)
 	}
+	f.warp(f.place("inn").point)
 	f.commerce("vault:deposit:" + id + ":alden")
 	f.commerce("vault:withdraw:" + id + ":alden")
 	if g := f.Equipment[len(f.Equipment)-1]; g.ID != id || g.PackID != "alden" || len(f.Vault) != 0 {

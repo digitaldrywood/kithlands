@@ -213,26 +213,29 @@ type fieldEvent struct {
 }
 
 type fieldOption struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	MissingTrade string `json:"missing_trade,omitempty"`
+	ID           string `json:"id"`
+	Label        string `json:"label"`
 }
 
 type fieldFrame struct {
-	StepLimit    float64        `json:"step_limit"`
-	DrillAttempt int            `json:"drill_attempt,omitempty"`
-	Loot         []lootView     `json:"loot"`
-	AutoLoot     bool           `json:"auto_loot"`
-	Caster       string         `json:"caster,omitempty"`
-	PrimaryLimit int            `json:"primary_limit"`
-	RestArea     string         `json:"rest_area"`
-	RestedBonus  int            `json:"rested_bonus"`
-	Coaches      []coachRoute   `json:"coaches,omitempty"`
-	Interrupted  *fieldOption   `json:"interrupted,omitempty"`
-	Climax       bool           `json:"climax,omitempty"`
-	Delta        *deltaSnapshot `json:"delta,omitempty"`
-	Sky          skyReport      `json:"sky"`
-	Difficulty   difficultyCard `json:"difficulty"`
-	Focus        *focusReadout  `json:"focus,omitempty"`
+	ReturningGrace float64        `json:"returning_grace,omitempty"`
+	Afterlife      *fieldRecovery `json:"recovery,omitempty"`
+	StepLimit      float64        `json:"step_limit"`
+	DrillAttempt   int            `json:"drill_attempt,omitempty"`
+	Loot           []lootView     `json:"loot"`
+	AutoLoot       bool           `json:"auto_loot"`
+	Caster         string         `json:"caster,omitempty"`
+	PrimaryLimit   int            `json:"primary_limit"`
+	RestArea       string         `json:"rest_area"`
+	RestedBonus    int            `json:"rested_bonus"`
+	Coaches        []coachRoute   `json:"coaches,omitempty"`
+	Interrupted    *fieldOption   `json:"interrupted,omitempty"`
+	Climax         bool           `json:"climax,omitempty"`
+	Delta          *deltaSnapshot `json:"delta,omitempty"`
+	Sky            skyReport      `json:"sky"`
+	Difficulty     difficultyCard `json:"difficulty"`
+	Focus          *focusReadout  `json:"focus,omitempty"`
 	fieldJournal
 	Customization []appearanceOption `json:"customization,omitempty"`
 	Headwear      []headwearOption   `json:"headwear,omitempty"`
@@ -291,12 +294,14 @@ type foeState struct {
 }
 
 type expedition struct {
-	Drops      []lootPile             `json:"loot,omitempty"`
-	LootSerial int                    `json:"loot_serial,omitempty"`
-	AutoLoot   bool                   `json:"auto_loot,omitempty"`
-	Studies    map[string]heroStudy   `json:"studies,omitempty"`
-	RestedAt   int64                  `json:"rested_at,omitempty"`
-	Profiles   map[string]profilePair `json:",omitempty"`
+	ReturningGrace float64                `json:"returning_grace,omitempty"`
+	Afterlife      *fieldRecovery         `json:"graveyard,omitempty"`
+	Drops          []lootPile             `json:"loot,omitempty"`
+	LootSerial     int                    `json:"loot_serial,omitempty"`
+	AutoLoot       bool                   `json:"auto_loot,omitempty"`
+	Studies        map[string]heroStudy   `json:"studies,omitempty"`
+	RestedAt       int64                  `json:"rested_at,omitempty"`
+	Profiles       map[string]profilePair `json:",omitempty"`
 	calendar
 	Tempest  bool `json:",omitempty"`
 	Support  [3]supportCast
@@ -336,6 +341,7 @@ type expedition struct {
 // A single user's input drives the simulated clock. There is no client
 // timestamp, and idle browser tabs cannot run years of catch-up ticks.
 type fieldSession struct {
+	graveyards        bool
 	school            tradeSchool
 	restedBonus       int
 	natives           map[string]*nativeEncounter

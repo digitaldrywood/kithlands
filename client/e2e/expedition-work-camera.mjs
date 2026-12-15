@@ -134,6 +134,31 @@ try {
       await page.screenshot({ path: join(dir, name + ".png") });
     };
     await page.waitForTimeout(1000);
+    if (process.argv.includes("--controls")) {
+      const point = await step();
+      await page.mouse.move(610, 330);
+      await page.mouse.down({ button: "left" });
+      await page.mouse.move(802, 370, { steps: 12 });
+      await page.mouse.up({ button: "left" });
+      await page.mouse.wheel(0, -160);
+      await shot("around", 550);
+      await page.keyboard.press("Home");
+      await shot("home", 550);
+      for (const [key, name] of [
+        ["b", "bags"],
+        ["k", "craft"],
+        ["i", "equipment"],
+      ]) {
+        await page.keyboard.press(key);
+        await shot(name, 420);
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(220);
+      }
+      const still = await step();
+      assert.equal(still.party[0].x, point.party[0].x);
+      assert.equal(still.party[0].z, point.party[0].z);
+      assert(!still.path?.length);
+    }
     await page.keyboard.press("z");
     await shot("approach");
     await page.keyboard.press("h");
@@ -141,7 +166,7 @@ try {
     await page.keyboard.press("h");
     await step({ go: true, x: bed.x, z: bed.z });
     await shot("arrival", 2700);
-    await page.keyboard.press("e");
+    await page.keyboard.press("f");
     await shot("trial", 550);
     assert((await step()).trial);
     for (let i = 0; i < 12 && (await step()).trial; i++) {

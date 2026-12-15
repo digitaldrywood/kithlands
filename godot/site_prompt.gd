@@ -5,10 +5,16 @@ static func describe(option: Dictionary, sites: Dictionary) -> String:
 	var site: Dictionary = sites.get(option.id, {})
 	if site.is_empty():
 		return option.label
+	if option.get("missing_trade"):
+		return "Review %s\n%s" % [option.missing_trade, site.name]
 	if site.get("prop", "") == "npc":
 		return "Talk to " + site.name
 	var verb: String = (
 		{
+			"gather": "Gather",
+			"herbs": "Gather",
+			"mine": "Mine",
+			"fish": "Fish for",
 			"npc": "Talk to",
 			"council": "Talk to",
 			"merchant": "Trade at",

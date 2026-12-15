@@ -14,7 +14,14 @@ import (
 // stay separate. Each company save owns its own vault and bag improvements.
 const companyBag = "company"
 
+type vaultSite struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type storageRules struct {
+	VaultIDs          []string `json:"vault_sites"`
+	vaultSites        []vaultSite
 	Company, Personal int
 	Tiers             []bagTier
 	Filters           []packFilter
@@ -59,6 +66,9 @@ type bagStatus struct {
 	Next     *bagOffer `json:"next,omitempty"`
 }
 type storageView struct {
+	VaultSites []vaultSite          `json:"vault_sites"`
+	Mailbox    bool                 `json:"mailbox"`
+	Mail       map[string][]string  `json:"mail,omitempty"`
 	Shelves    map[string]string    `json:"shelves,omitempty"`
 	Filters    []packFilterChoice   `json:"filters,omitempty"`
 	BagOrder   string               `json:"bag_order"`
@@ -83,6 +93,18 @@ func (f *fieldSession) readStorage(dir string) error {
 		return fmt.Errorf("invalid bag capacities")
 	}
 	seen := map[string]bool{}
+	if len(rules.VaultIDs) == 0 {
+		return fmt.Errorf("no kingdom vault sites")
+	}
+	for _, id := range rules.VaultIDs {
+		site := f.place(id)
+		if site.Kind != "rest" || seen[id] {
+			return fmt.Errorf("invalid kingdom vault site %q", id)
+		}
+		rules.vaultSites = append(rules.vaultSites, vaultSite{id, site.Name})
+		seen[id] = true
+	}
+	clear(seen)
 	previous := 0
 	for _, t := range rules.Tiers {
 		if t.ID == "" || strings.Contains(t.ID, ":") || seen[t.ID] || t.Name == "" || t.Extra <= previous || t.Price < 1 || t.Level < 1 || !slices.Contains(f.economy.Professions, t.Profession) || f.economy.Stations[t.Station] == "" || len(t.Needs) == 0 {
@@ -228,8 +250,21 @@ func (f *fieldSession) roomFor(id string) bool {
 	if !f.bagFull(id) {
 		return true
 	}
-	f.Progress.Message = "Bag full. Stash a spare at camp or expand this bag."
+	f.Progress.Message = "Bag full. Store a spare at a kingdom vault or expand this bag."
 	return false
+}
+
+func (f *fieldSession) nearVault() bool {
+	for _, id := range f.economy.Storage.VaultIDs {
+		if f.near(f.place(id)) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) mailboxOpen(vendor bool) bool {
+	return vendor && f.Casting.Remaining <= 0 && f.Contract == nil
 }
 
 func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
@@ -257,7 +292,9 @@ func (f *fieldSession) storageFrame(v *fieldFrame, camp bool) {
 	}
 	v.Storage = &storageView{
 		Shelves: maps.Clone(f.Shelves), BagOrder: f.BagOrder, RouteLoot: f.RouteLoot,
-		Accessible: camp && !v.Combat, Count: len(f.Vault), Packs: packs,
+		VaultSites: f.economy.Storage.vaultSites,
+		Mailbox:    !v.Combat && f.mailboxOpen(v.Vendor),
+		Accessible: camp && !v.Combat && f.nearVault(), Count: len(f.Vault), Packs: packs,
 	}
 }
 
@@ -278,6 +315,20 @@ func (f *fieldSession) storageFitting(v *fieldFrame, id string) {
 		b := v.Storage.Packs[dest]
 		b.Next = f.nextBag(dest, v.Station, v.Vendor, v.Combat)
 		v.Storage.Packs[dest] = b
+	}
+	if v.Storage.Mailbox {
+		v.Storage.Mail = map[string][]string{}
+		for _, piece := range f.Equipment {
+			if bagOwner(piece) != companyBag {
+				continue
+			}
+			for _, h := range f.heroes {
+				bag, ok := v.Storage.Packs[h.ID]
+				if ok && bag.Used < bag.Capacity && f.canReceive(h.ID, piece) {
+					v.Storage.Mail[piece.ID] = append(v.Storage.Mail[piece.ID], h.ID)
+				}
+			}
+		}
 	}
 	if !v.Storage.Accessible {
 		return
@@ -373,8 +424,8 @@ func (f *fieldSession) extendBag(args, station string, vendor bool) {
 }
 
 func (f *fieldSession) moveVault(args string) {
-	if !f.canSwap() {
-		f.Progress.Message = "Return to camp to use the company vault."
+	if !f.canSwap() || !f.nearVault() {
+		f.Progress.Message = "Visit a kingdom vault. Check Bags for locations."
 		return
 	}
 	verb, rest, ok := strings.Cut(args, ":")

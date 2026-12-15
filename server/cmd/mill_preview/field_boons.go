@@ -55,7 +55,7 @@ func (f *fieldSession) boonCards() []boonCard {
 			}
 			source := r.Profession + " · " + f.economy.Stations[r.Station]
 			if r.Provision {
-				source = "Travel meal · Satchel"
+				source = "Travel meal · Bags"
 			}
 			desc := "Party gains " + (gearStats{effect.Power, effect.Armor, effect.Mana}).label() + "."
 			if effect.Mana > 0 {

@@ -121,14 +121,16 @@ func _sample(note: Dictionary, side: int, label: String) -> String:
 	return link + "   " + label
 
 
-func _samples(trade: String, lines: PackedStringArray) -> void:
+func _samples(e: Dictionary, lines: PackedStringArray) -> void:
+	var trades: Array = [e.name]
+	trades.append_array(e.get("supports", []))
 	var samples := PackedStringArray()
 	for note in notes.values():
-		if note.get("trade") == trade or note.get("also") == trade:
+		if note.get("trade") in trades or note.get("also") in trades:
 			samples.append(_sample(note, 70, note.name))
 	if not samples.is_empty():
 		lines.append("[color=#f3ce87]In the field[/color]")
-		lines.append("Use the gathering filter on your compass to search by sight.")
+		lines.append("Compass → Gathering filters → Gathering overlay. Select a nearby resource and stay still to gather.")
 		lines.append("\n".join(samples))
 
 
@@ -166,6 +168,11 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 					bag._action("trade:forget:" + e.name, "Release " + e.name)
 			else:
 				bag._action("trade:learn:" + e.name, "Learn " + e.name)
+		if not e.get("learned") and e.get("primary"):
+			for trade in bag._array("professions"):
+				if e.name in trade.get("supports", []):
+					lines.append("Included with [color=#8dd9ec][url=trade/%s]%s[/url][/color]" % [trade.name, trade.name])
+		_samples(e, lines)
 		lines.append(e.specialty)
 		if e.get("choice") and (direct or not e.get("editable")):
 			var prefix: String = "school:" + e.name + ":"
@@ -175,10 +182,9 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				bag._alternate(prefix + "broker", "Train Broker")
 		if not history.is_empty():
 			if bag.secondary_id.is_empty():
-				bag._alternate("notebook/back", "Back to recipe")
+				bag._alternate("notebook/back", "Back to trade" if history.back().filter == 2 else "Back to recipe")
 			else:
 				lines.append("[color=#8dd9ec][url=back]‹  %s[/url][/color]" % history.back().title)
-		_samples(e.name, lines)
 		lines.append("[color=#f3ce87]Recipes[/color]")
 		for recipe in bag._array("recipes"):
 			if recipe.profession == e.name:
@@ -238,7 +244,7 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				% [intro, p.partner_id, p.partner, bill]
 			)
 		)
-	lines.append("[color=#f3ce87]In satchel   /   needed[/color]\n" + ingredients(bag, e))
+	lines.append("[color=#f3ce87]In bags   /   needed[/color]\n" + ingredients(bag, e))
 	if e.has("technique"):
 		lines.append(e.technique.source)
 	var review_trade := false
@@ -531,6 +537,8 @@ static func caption(e: Dictionary, category: int) -> String:
 			% [e.profession, "Perk active" if e.project.complete else "Lv %d" % e.level]
 		)
 	if category == 2:
+		if e.get("supports") and not e.get("learned"):
+			return "Includes " + " and ".join(e.supports)
 		var tag := "Common" if e.get("common") else ("Active" if e.get("learned") else "Primary")
 		return "%s  ·  Lv %d  ·  %d/5 XP" % [tag, e.level, e.xp]
 	if e.get("pattern"):

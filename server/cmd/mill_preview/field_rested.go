@@ -33,7 +33,7 @@ func (f *fieldSession) checkRest(s *expedition) error {
 }
 
 func (f *fieldSession) restArea() string {
-	if f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
+	if f.departed() || f.Contract != nil || f.Casting.Remaining > 0 || f.gathering != "" {
 		return ""
 	}
 	for _, s := range f.world.Sites {

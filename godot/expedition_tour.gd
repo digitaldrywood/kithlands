@@ -199,15 +199,101 @@ func run(parent: Node, file: String) -> void:
 	await _tour()
 
 
+func _pointer(button: MouseButton, down: bool, at: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = at
+	event.button_index = button
+	event.pressed = down
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _controls() -> bool:
+	var at := get_viewport().get_visible_rect().size * .5
+	var delta := Vector2(144, 40)
+	for button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		await _pointer(button, true, at)
+		var move := InputEventMouseMotion.new()
+		move.position = at + delta
+		move.relative = delta
+		Input.parse_input_event(move)
+		await pause(.22)
+		if not game.looking or is_finite(game.travel_bearing) != (button == MOUSE_BUTTON_LEFT):
+			return false
+		await _pointer(button, false, at + delta)
+		await _pointer(MOUSE_BUTTON_WHEEL_UP, true, at)
+		await _pointer(MOUSE_BUTTON_WHEEL_UP, false, at)
+		await pause(.22)
+		await shot("look-" + str(button))
+		if game.looking or game.orbit == 0. or game.tilt == 0. or game.lens >= 1. or game.state.path:
+			return false
+		await key(KEY_BACKSLASH)
+		if absf(game.orbit) > .001 or game.tilt != 0. or game.lens != 1.:
+			return false
+	await _pointer(MOUSE_BUTTON_LEFT, true, at)
+	await _pointer(MOUSE_BUTTON_RIGHT, true, at)
+	if game.link.axis.length() < .9:
+		return false
+	await _pointer(MOUSE_BUTTON_LEFT, false, at)
+	await _pointer(MOUSE_BUTTON_RIGHT, false, at)
+	if not game.link.axis.is_zero_approx():
+		return false
+	for item in [[KEY_B, "bag"], [KEY_K, "craft"], [KEY_I, "equipment"]]:
+		await key(item[0])
+		await pause(.25)
+		await shot(item[1])
+		if not game.bag.visible or game.bag.page != item[1]:
+			return false
+		await key(KEY_ESCAPE)
+	return not game.bag.visible
+
+
 func _tour() -> void:
 	if not game.booted:
 		await shot("failed")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("FIELD_GRAVEYARD"):
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		if not await _await_snapshot(func(): return game.spirits.stage == "fallen", "fall"):
+			return
+		await shot("fallen")
+		if OS.get_environment("FIELD_GRAVEYARD") == "revive":
+			game.spirits.revive.pressed.emit()
+			if not await _await_snapshot(func(): return game.spirits.stage == "weak", "weak"):
+				return
+			await pause(.6)
+			await shot("weak")
+		else:
+			await key(KEY_F)
+			if not await _await_snapshot(func(): return game.spirits.stage == "spirit", "spirit"):
+				return
+			await pause(.6)
+			await shot("spirit")
+			await key(KEY_F)
+			if not await _await_snapshot(func(): return game.spirits.action == "reclaim", "reclaim"):
+				return
+			await shot("body")
+			await key(KEY_F)
+			if not await _await_snapshot(func(): return not game.spirits.visible, "alive"):
+				return
+			await shot("alive")
+		await game.shutdown()
+		return
+	if OS.get_environment("FIELD_CONTROLS"):
+		if game.curtain.visible:
+			await key(KEY_SPACE)
+		var passed := await _controls()
+		if not passed:
+			push_error("Field controls failed")
+		await game.shutdown(0 if passed else 1)
+		return
 	if OS.get_environment("FIELD_COUNCIL"):
 		if game.curtain.visible:
 			await key(KEY_SPACE)
-		await key(KEY_E)
+		await key(KEY_F)
 		if not await _await_snapshot(func(): return game.council.visible, "discussion"):
 			return
 		await shot("paths")
@@ -215,7 +301,7 @@ func _tour() -> void:
 		await pause(.25)
 		await shot("review")
 		await key(KEY_ESCAPE)
-		await key(KEY_E)
+		await key(KEY_F)
 		if not await _await_snapshot(func(): return game.council.visible, "revisit"):
 			return
 		if game.council.selected or game.council.card.solved:

@@ -7,6 +7,8 @@ signal formation
 signal cycle_light
 signal cycle_zoom
 signal bag
+signal craft(trade: String)
+signal storage_requested(category: int)
 signal view_find(id: String)
 signal recruit
 signal party_help
@@ -367,11 +369,16 @@ func use_slot(i: int, check_lock := false) -> void:
 
 func interact_first() -> void:
 	if options:
-		_interact_id(options[0].id)
+		_interact_option(options[0])
 
 
-func _interact_id(id: String) -> void:
-	if id == "@roster":
+func _interact_option(option: Dictionary) -> void:
+	var id: String = option.id
+	if option.get("missing_trade"):
+		craft.emit(option.missing_trade)
+	elif id in ["@mail", "@vault"]:
+		storage_requested.emit(2 if id == "@mail" else 3)
+	elif id == "@roster":
 		recruit.emit()
 	else:
 		ordered.emit("use:" + id.trim_prefix("@resume:"))
@@ -382,7 +389,7 @@ func _interact(i: int) -> void:
 	var pressed_id: String = nearby[i].get_meta("pressed_id", "")
 	for option in options:
 		if option.id == pressed_id:
-			_interact_id(pressed_id)
+			_interact_option(option)
 			break
 
 
@@ -473,12 +480,12 @@ func _gain(data: Dictionary) -> void:
 	if feature:
 		var rarity: String = feature.rarity
 		var caption: String = (
-			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your satchel"
+			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your bags"
 		)
 		if rank:
 			caption = rank
 		if finds.new_lesson:
-			caption = "Lesson   ·   " + ("Satchel › Crafting" if touch else "K   Crafting")
+			caption = "Lesson   ·   " + ("Bags › Crafting" if touch else "K   Crafting")
 		elif names.size() > 1:
 			caption += "   ·   +%d more" % (names.size() - 1)
 		_notice(
@@ -543,8 +550,15 @@ func refresh(data: Dictionary) -> void:
 	skills = data.skills
 	options = []
 	for option in data.nearby if data.nearby else []:
-		if not sites.get(option.id, {}).get("resource", false):
+		if not sites.get(option.id, {}).get("resource", false) or (
+			not data.combat and not data.get("gathering")
+		):
 			options.append(option)
+	var storage: Dictionary = data.get("storage", {})
+	if storage.get("mailbox"):
+		options.append({"id": "@mail", "label": "Town mailbox"})
+	if storage.get("accessible"):
+		options.append({"id": "@vault", "label": "Company vault"})
 	if data.get("can_swap", false):
 		options.append(
 			{"id": "@roster", "label": "+   Add hero" if data.party.size() < 3 else "Manage party"}
@@ -592,7 +606,7 @@ func _layout() -> void:
 		if touch:
 			members[i].tooltip_text = ""
 	_place(power_button, 14, 58 + info.party.size() * 70, 251, 32, "Review abilities and unlocks")
-	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [F]")
+	_place(march, 18, 16 + info.party.size() * 70, 152, 39, "Change formation  [Shift+F]")
 	_place(light, 175, march.position.y, 118, 39, "Almanac, weather and field notes  [L]")
 	if touch:
 		_place(march, 18, march.position.y, 113, 44, "Change formation")
@@ -631,7 +645,7 @@ func _layout() -> void:
 			skills[i].name + "  [" + action_keys[i] + "] " + _requirement(skills[i])
 		)
 		x += pitch
-	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "Backpack  [B]")
+	_place(pack, x + 4, h - 104, pitch - 6, pitch - 6, "Bags  [B]")
 	var base := h - 226 if portrait else h - 18
 	for i in nearby.size():
 		if i >= options.size():
@@ -639,6 +653,7 @@ func _layout() -> void:
 		else:
 			nearby[i].set_meta("site_id", options[i].id)
 			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, "")
+			nearby[i].accessibility_name = preload("res://site_prompt.gd").describe(options[i], sites)
 	_redraw()
 
 
@@ -1017,7 +1032,7 @@ func _guide() -> void:
 		else:
 			hint.append("Tap the map or bag to explore.")
 	else:
-		hint.append("M   Map    ·    B   Bag    ·    /   Guide")
+		hint.append("M  Map   ·   B  Bags   ·   /  Guide")
 	# A single scrim under the visible lines keeps bright terrain from
 	# obscuring the lesson without adding another outlined control.
 	var rows := hint.size()
@@ -1103,16 +1118,15 @@ func _prompt(i: int) -> void:
 	_box(r, GOLD if b.is_hovered() else BRASS)
 	if i == 0 and not touch:
 		_box(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), BRASS)
-		_text(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), "E", 15, GOLD)
+		_text(Rect2(r.position + Vector2(8, 9), Vector2(27, 27)), "F", 15, GOLD)
 		r.position.x += 35
 		r.size.x -= 35
-	var lines := _lines(
-		preload("res://site_prompt.gd").describe(options[i], sites), r.size.x - 10, 15
-	)
+	var label := b.accessibility_name
+	var lines := label.split("\n", true, 1) if label.contains("\n") else _lines(label, r.size.x - 10, 15)
 	var line := Rect2(r.position + Vector2(5, 2), Vector2(r.size.x - 10, 20))
 	if lines[1].is_empty():
 		line.position.y += 10
-	_text(line, lines[0], 15, LIGHT)
+	_text(line, lines[0], 15, GOLD if options[i].get("missing_trade") else LIGHT)
 	line.position.y += 20
 	_text(line, lines[1], 15, LIGHT)
 
@@ -1126,7 +1140,7 @@ func _paint() -> void:
 		_member(i)
 	for b in [march, light]:
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-	_text(march.get_rect(), ("" if touch else "F   ·   ") + str(info.formation).capitalize(), 15)
+	_text(march.get_rect(), ("" if touch else "⇧F  ·  ") + str(info.formation).capitalize(), 15)
 	_text(light.get_rect(), "Almanac" if touch else "L  ·  Almanac", 15)
 	if touch:
 		_box(zoom.get_rect(), BRASS)

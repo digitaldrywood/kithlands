@@ -45,7 +45,7 @@ func (f *fieldSession) prepareGathering(id string) {
 	} else {
 		delete(f.Prepared, name)
 		f.setCount(m.ID, f.count(m.ID)+1)
-		f.Progress.Message = m.Name + " returned to the satchel."
+		f.Progress.Message = m.Name + " returned to your bags."
 	}
 }
 

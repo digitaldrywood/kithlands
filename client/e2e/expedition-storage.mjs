@@ -1,0 +1,162 @@
+import { closeProofBrowser } from "./expedition-cleanup.mjs";
+import { chromium } from "@playwright/test";
+import { execFileSync, spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { once } from "node:events";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const port = Number(process.argv[2]);
+assert(Number.isInteger(port) && port >= 1024 && port <= 65535);
+const build = join(root, "client/tmp", "expedition-" + port);
+const dir = mkdtempSync(join(root, "client/tmp/expedition-mail-"));
+console.log(dir);
+const save = join(dir, "fixture.json");
+const load = () => JSON.parse(readFileSync(save, "utf8"));
+const { sites } = JSON.parse(
+  readFileSync(join(root, "shared/field_world.json"), "utf8"),
+);
+execFileSync("go", ["test", ".", "-run", "^TestPartyFixture$", "-count=1"], {
+  cwd: join(root, "server/cmd/mill_preview"),
+  env: {
+    ...process.env,
+    KITHLANDS_PARTY_FIXTURE: save,
+    KITHLANDS_PACK_FIXTURE: "1",
+  },
+  stdio: "inherit",
+});
+const fixture = load();
+fixture.Unlocked.brin = true;
+const errors = [];
+const context = await chromium.launchPersistentContext(join(dir, "profile"), {
+  viewport: { width: 1280, height: 720 },
+  headless: true,
+  ...(process.platform === "darwin"
+    ? { channel: "chrome", args: ["--use-angle=metal"] }
+    : {}),
+});
+async function visit(company, siteID, run) {
+  const { x, z } = sites.find((site) => site.id === siteID);
+  company.Members = company.Members.map(() => ({ x, z }));
+  writeFileSync(save, JSON.stringify(company));
+  const server = spawn(
+    join(build, "field"),
+    [
+      "-field",
+      "-create",
+      "-shared",
+      join(root, "shared"),
+      "-save",
+      save,
+      "-web",
+      join(build, "web"),
+      "-port",
+      "0",
+      "-report-port",
+    ],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+  let page;
+  try {
+    const lines = createInterface({ input: server.stdout });
+    const [bound] = await Promise.race([
+      once(lines, "line"),
+      once(server, "exit").then(() => {
+        throw Error("Server failed");
+      }),
+    ]);
+    assert(Number(bound) > 0);
+    page = await context.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error" || m.text().includes("SCRIPT ERROR"))
+        errors.push(m.text().slice(0, 240));
+    });
+    async function frame(test = () => true, timeout = 7000) {
+      return (
+        await page.waitForResponse(
+          async (r) =>
+            r.ok() && r.url().includes("/step?") && test(await r.json()),
+          { timeout },
+        )
+      ).json();
+    }
+    async function shot(name) {
+      await frame();
+      await page.screenshot({ path: join(dir, name + ".png") });
+      console.log(name);
+    }
+    async function click(x, y) {
+      await page.mouse.click(x, y);
+      await frame();
+    }
+    await page.goto("http://127.0.0.1:" + bound + "/", { waitUntil: "commit" });
+    await page
+      .locator("#arrival")
+      .waitFor({ state: "detached", timeout: 120000 });
+    await frame((f) => f.storage, 90000);
+    await shot(siteID);
+    await page.keyboard.press("b");
+    await shot(siteID + "-bags");
+    await click(905, 126);
+    const opened = await frame((f) => f.storage?.fitting === "alden");
+    await shot(siteID + "-open");
+    await run({ opened, frame, click, shot });
+    assert.deepEqual(errors, []);
+  } catch (e) {
+    console.log(errors);
+    if (page)
+      await page
+        .screenshot({ path: join(dir, siteID + "-failure.png") })
+        .catch(() => {});
+    throw e;
+  } finally {
+    await page?.close();
+    server.kill();
+    if (server.exitCode === null && !server.signalCode)
+      await once(server, "exit");
+  }
+}
+try {
+  await visit(fixture, "market", async ({ opened, click, shot, frame }) => {
+    assert(opened.storage.mailbox && !opened.storage.accessible);
+    assert.deepEqual(opened.storage.mail["gear-1"], ["brin"]);
+    await click(1130, 323);
+    await shot("recipient");
+    await click(960, 417);
+    await frame((f) => f.storage.packs.brin.used === 1);
+    await shot("delivered");
+  });
+  const delivered = load();
+  assert.equal(
+    delivered.Equipment.find((g) => g.id === "gear-1").pack_id,
+    "brin",
+  );
+  await visit(delivered, "inn", async ({ opened, click, shot, frame }) => {
+    assert(opened.storage.accessible && !opened.storage.mailbox);
+    assert.equal(opened.storage.packs.brin.used, 1);
+    await click(1043, 260);
+    await shot("company");
+    await click(1130, 323);
+    await frame((f) => f.storage.count === 1);
+    await click(1140, 260);
+    await shot("deposited");
+    assert.equal((await frame()).storage.vault[0].id, "gear-2");
+    await click(1130, 323);
+    await frame((f) => f.storage.count === 0);
+    await shot("withdrawn");
+  });
+  const result = load();
+  assert.equal(result.Equipment.length, 2);
+  assert.equal(
+    result.Equipment.find((g) => g.id === "gear-2").pack_id,
+    undefined,
+  );
+  assert.equal(result.Equipment.find((g) => g.id === "gear-1").pack_id, "brin");
+  console.log("PASS · merchant mail, reserve persistence and vault round trip");
+} finally {
+  await closeProofBrowser(context, dir);
+}

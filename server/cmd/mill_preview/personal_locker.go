@@ -68,6 +68,10 @@ func (f *fieldSession) dressHero(args string) {
 	if !ok || !hasItem || item == "" || id == "" {
 		return
 	}
+	if verb == "mail" {
+		f.mailGear(id, item)
+		return
+	}
 	active := slices.Contains(f.Lineup[:f.Progress.Size], id)
 	if !active && (!f.unlocked(id) || !f.canSwap()) {
 		f.Progress.Message = "Visit camp to manage reserve equipment."
@@ -129,6 +133,30 @@ func (f *fieldSession) dressHero(args string) {
 		}
 		f.tradeEvent("equip")
 		f.dirty = true
+		return
+	}
+}
+
+func (f *fieldSession) canReceive(id string, piece fieldItem) bool {
+	return id != companyBag && id != f.Lineup[f.Leader] && f.canManageBag(id) && f.proficiency(f.hero(id), piece) == ""
+}
+
+func (f *fieldSession) mailGear(id, item string) {
+	_, vendor := f.facilities()
+	if !f.mailboxOpen(vendor != "") {
+		f.Progress.Message = "Visit a merchant mailbox to send gear."
+		return
+	}
+	for i, g := range f.Equipment {
+		if g.ID != item {
+			continue
+		}
+		if bagOwner(g) != companyBag || !f.canReceive(id, g) || !f.roomFor(id) {
+			return
+		}
+		f.Equipment[i].PackID = id
+		f.dirty = true
+		f.Progress.Message = "Delivered " + f.fittedFor(g, f.hero(id)).Name + " to " + f.hero(id).Name + "’s pack."
 		return
 	}
 }

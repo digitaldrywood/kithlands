@@ -285,6 +285,9 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		power, _, _ := f.bonus(actor)
 		amount = f.attackImpact(e, actor, amount+power+f.huntImpact(e, actor), kind)
 	}
+	if f.Afterlife != nil && f.Afterlife.Stage == "weak" && amount > 0 {
+		amount = max(1, (amount*4+2)/5)
+	}
 	amount = min(e.HP, amount)
 	e.HP -= amount
 	f.events = append(f.events, fieldEvent{Actor: strconv.Itoa(actor), Target: e.ID, Amount: amount, Kind: kind, Projectile: f.shotStyle(actor, kind)})
@@ -723,9 +726,15 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 	if f.Home != nil {
 		power = int(float64(power) * f.rules.Origin.Damage)
 	}
-	amount := max(1, power-(m.ArmorAbsorb+armor)/3-f.crewCover(e, victim))
+	absorb := (m.ArmorAbsorb + armor) / 3
+	cover := f.crewCover(e, victim)
+	amount := max(1, power-absorb-cover)
 	if heavy {
 		amount *= 2
+		if f.Progress.Size == 1 && e.Level >= 3 && f.heroLevel(f.Lineup[victim]) >= 3 &&
+			!f.guarded(victim) && !f.elite(e) {
+			amount = max(2, 2*(power-cover)-absorb)
+		}
 		amount -= (amount*ward + 50) / 100
 	}
 	if f.guarded(victim) {
@@ -768,12 +777,28 @@ func (f *fieldSession) hurt(e *foeState, victim, power int, heavy bool) bool {
 			return false
 		}
 	}
+	if f.fall() {
+		return true
+	}
 	f.recall()
 	f.Progress.Message = "Defeated • Recovered at camp."
 	return true
 }
 
 func (f *fieldSession) fight(dt float64) {
+	if f.departed() {
+		return
+	}
+	if r := f.Afterlife; r != nil {
+		r.Remaining -= dt
+		if r.Remaining <= 0 {
+			f.Afterlife = nil
+			if f.Progress.Message == weaknessMessage {
+				f.Progress.Message = "Graveyard weakness has faded."
+			}
+			f.dirty = true
+		}
+	}
 	f.Elapsed += dt
 	f.Haste = max(0, f.Haste-dt)
 	f.emberTick(dt)
@@ -785,6 +810,13 @@ func (f *fieldSession) fight(dt float64) {
 	for id, t := range f.Cooldowns {
 		f.Cooldowns[id] = max(0, t-dt)
 	}
+	if f.ReturningGrace > 0 {
+		f.ReturningGrace -= dt
+		if f.ReturningGrace <= 1e-9 {
+			f.endGrace()
+		}
+		return
+	}
 	if f.Casting.Remaining > 0 {
 		f.Casting.Remaining -= dt
 		if f.Casting.Remaining <= 0 {
@@ -794,6 +826,9 @@ func (f *fieldSession) fight(dt float64) {
 	var closest *foeState
 	for i := range f.Foes {
 		f.advanceFoe(i, dt)
+		if f.departed() {
+			return
+		}
 		e := &f.Foes[i]
 		if e.Chasing && (closest == nil || e.dist(f.anchor()) < closest.dist(f.anchor())) {
 			closest = e

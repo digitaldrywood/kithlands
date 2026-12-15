@@ -639,7 +639,7 @@ func _terms() -> String:
 		return (
 			"Remove this piece from "
 			+ inspected.get("owner_name", "reserve")
-			+ " and return it to the satchel."
+			+ " and return it to the bags."
 		)
 	return inspected.get(prompt + "_hint", "")
 
@@ -867,7 +867,7 @@ func _detail() -> void:
 	tip.size.x = 396 if empty else 254
 	if pack.visible:
 		var packed := inspected.has("pack_id")
-		pack.text = ("Return to company satchel" if packed else "Store in %s’s pack" % current.name)
+		pack.text = ("Return to company bags" if packed else "Store in %s’s pack" % current.name)
 		pack.tooltip_text = (
 			"Make this item available to other heroes and merchants."
 			if packed
@@ -876,7 +876,7 @@ func _detail() -> void:
 		pack.disabled = personal.full("company" if packed else who)
 		if pack.disabled:
 			pack.text = "Company bag full" if packed else "Personal pack full"
-			pack.tooltip_text = "Open Bags & vault to expand or store a spare at camp."
+			pack.tooltip_text = "Open Bags & vault to expand, mail at a merchant or store gear at a kingdom vault."
 	try_on.visible = not empty
 	equip.disabled = false
 	equip.position.x = 17 if empty else 222

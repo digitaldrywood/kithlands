@@ -70,12 +70,26 @@ func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
 	f.Foes = nil
 	act := func(a string) fieldFrame { return pulse(f, fieldCommand{Action: a}) }
 	switchTo := func(n int) { pulse(f, fieldCommand{Leader: &n}) }
+	checkPrompt := func(id, missing string) {
+		t.Helper()
+		for _, o := range f.frame(false).Nearby {
+			if o.ID == id {
+				if o.MissingTrade != missing {
+					t.Fatalf("prompt for %s needs %q, want %q", id, o.MissingTrade, missing)
+				}
+				return
+			}
+		}
+		t.Fatalf("missing nearby prompt for %s", id)
+	}
 	f.warp(f.place("iron").point)
+	checkPrompt("iron", "Mining")
 	use(t, f, "iron")
 	if f.count("iron") != 0 || f.Refill["iron"] > 0 || !strings.Contains(f.Progress.Message, "Mining") {
 		t.Fatal("unlicensed mining", f.Progress.Message)
 	}
 	act("trade:learn:Blacksmithing")
+	checkPrompt("iron", "")
 	act("use:iron")
 	if f.gathering != "iron" {
 		t.Fatal("no channel")
@@ -85,6 +99,7 @@ func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
 	if f.count("iron") != 0 || f.Refill["iron"] > 0 || f.hasProfession("Mining") {
 		t.Fatal("mined with previous leader")
 	}
+	checkPrompt("iron", "Mining")
 	switchTo(0)
 	use(t, f, "iron")
 	if f.count("iron") == 0 || f.tradeXP("Mining") == 0 {
@@ -98,11 +113,13 @@ func TestPrimarySchoolHandoffAndGathering(t *testing.T) {
 		t.Fatal("practice leaked through handoff")
 	}
 	f.warp(f.place("redcap").point)
+	checkPrompt("redcap", "")
 	use(t, f, "redcap")
 	if f.count("redcap") != 0 || f.count("deadfall") == 0 || f.tradeXP("Herbalism") > 0 || f.tradeXP("Logging") == 0 {
 		t.Fatal("mixed-site gate", f.Goods)
 	}
 	f.warp(f.place("jetty").point)
+	checkPrompt("jetty", "")
 	use(t, f, "jetty")
 	if f.count("pike") == 0 || f.tradeXP("Fishing") == 0 || len(f.primaries("rook")) != 2 {
 		t.Fatal("common skill blocked at two primaries")
