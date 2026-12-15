@@ -5,6 +5,13 @@ import (
 	"testing"
 )
 
+func homecomingAction(id string, card *councilCard) string {
+	if card != nil && len(card.Replies) == 1 && card.Replies[0].ID == "homecoming:"+id {
+		return "reply:" + card.Replies[0].ID
+	}
+	return ""
+}
+
 func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 	t.Helper()
 	s := f.place(d.stepID(step))
@@ -16,6 +23,8 @@ func playChapter(t *testing.T, f *fieldSession, d storyDef, step int) {
 		var cmd fieldCommand
 		if trial := f.trialView(d); trial != nil {
 			cmd.Action = trial.Serial + "guide"
+		} else if step == homecoming && f.near(s) && f.pending == "" && !f.inBattle() {
+			cmd.Action = homecomingAction(d.ID, f.conversation())
 		} else if tick%6 == 0 {
 			if f.frame(false).Combat {
 				for _, skill := range f.frame(false).Skills {
@@ -94,5 +103,64 @@ func TestOriginsAsFirstUnlock(t *testing.T) {
 				t.Fatal("new recruit missing")
 			}
 		})
+	}
+}
+
+func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
+	f := fresh(t)
+	d := f.story("rook")
+	pulse(f, fieldCommand{Action: "story:" + d.ID})
+	for i := 0; i < homecoming; i++ {
+		playChapter(t, f, d, i)
+	}
+	site := d.stepID(homecoming)
+	action := "reply:homecoming:" + d.ID
+	gold, xp, gear, receipts := f.Gold, f.Progress.XP, len(f.Equipment), len(f.Recent)
+	checkPending := func() {
+		t.Helper()
+		if f.soloID() != d.ID || f.Chapters[d.ID] != homecoming || f.unlocked(d.ID) || f.completedOrigin(d.ID) || f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear || len(f.Recent) != receipts {
+			t.Fatal("origin closed or paid before confirmation", f.Progress.Message)
+		}
+	}
+	use(t, f, site)
+	if c := f.frame(false).Council; homecomingAction(d.ID, c) != action {
+		t.Fatal("missing local homecoming reply", c)
+	}
+	pulse(f, fieldCommand{Action: "reply:homecoming:alden"})
+	checkPending()
+	path := filepath.Join(t.TempDir(), "pending.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f = next
+	if v := pulse(f, fieldCommand{Init: true}); homecomingAction(d.ID, v.Council) != action {
+		t.Fatal("missing pending homecoming after reload")
+	}
+	checkPending()
+	pulse(f, fieldCommand{Action: "story:leave"})
+	pulse(f, fieldCommand{Action: action})
+	if f.unlocked(d.ID) || f.soloID() != "" || f.Chapters[d.ID] != homecoming {
+		t.Fatal("stale homecoming reply after leaving")
+	}
+	pulse(f, fieldCommand{Action: "story:" + d.ID})
+	f.warp(f.place(d.stepID(fieldwork)).point)
+	if f.near(f.place(site)) {
+		t.Fatal("expected fieldwork to be away from the homecoming site")
+	}
+	pulse(f, fieldCommand{Action: action})
+	checkPending()
+	use(t, f, site)
+	pulse(f, fieldCommand{Action: action})
+	if !f.completedOrigin(d.ID) || !f.unlocked(d.ID) || f.soloID() != "" || f.anchor() != f.rules.Spawn || len(f.Recent) != receipts+1 || f.Gold <= gold || f.Marks["heirloom:"+d.ID] != 1 {
+		t.Fatal("confirmed homecoming did not recruit and pay", f.Progress.Message)
+	}
+	gold, xp, gear = f.Gold, f.Progress.XP, len(f.Equipment)
+	pulse(f, fieldCommand{Action: action})
+	if f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear || len(f.Recent) != receipts+1 {
+		t.Fatal("duplicate homecoming payout")
 	}
 }

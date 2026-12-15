@@ -457,6 +457,11 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 		f.beginTrial(d, q)
 		return
 	}
+	if i == homecoming {
+		f.events = append(f.events, fieldEvent{Kind: "council", Target: id})
+		f.Progress.Message = d.Steps[i][1]
+		return
+	}
 	f.finishChapter(d, i, kill)
 }
 func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {

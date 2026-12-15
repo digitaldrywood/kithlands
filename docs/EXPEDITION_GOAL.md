@@ -31,6 +31,7 @@ it complete.
 - [x] Compare workshop funding through mining, contracts, gathering and crafted sales. [Show the gold shortfall and a local order](proofs/expedition-orders-iJK4wcxX/funding.webp). On seed 2048 the Grand party could buy all five tools with collected loot and surplus sales, skipping all 52 extra mining laps.
 - [x] Extend parchment conversations to [origin choices](proofs/expedition-council-yVrdDfv9/pledge.webp), training, [local challenges and dungeon decisions](proofs/expedition-council-yVrdDfv9/voices.webp). Verify resident picking, decision previews, separate confirmation and [touch replies](proofs/expedition-council-yVrdDfv9/ulla.webp).
 - [x] Require all three stations on fresh vent and mirror errands. Check all saved configurations for a playable solution.
+- [x] Require local choices at Tidemark, the Last Mooring, Ys, Senn and the final station in all nine origins. Check the interaction prompt at both sides of the range limit.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

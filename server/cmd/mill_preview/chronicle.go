@@ -278,6 +278,25 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 	}
 }
 
+func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
+	hero := f.hero(d.ID)
+	var rewards []string
+	if !f.unlocked(d.ID) {
+		rewards = append(rewards, hero.Name+" joins the company", fmt.Sprintf("%d XP · 10 gold", questRewardXP(f.level(), 1, 12)))
+	}
+	if f.Marks["heirloom:"+d.ID] == 0 {
+		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {
+			rewards = append(rewards, f.fittedFor(piece, hero).Name)
+		}
+	}
+	return &councilCard{
+		HeroID: d.ID, Name: d.Chronicle.Speaker, Place: d.Chronicle.Title,
+		Clue: d.Steps[restoration][2], Question: d.Steps[homecoming][1],
+		Reward:  strings.Join(rewards, " · "),
+		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Complete and return to camp"}},
+	}
+}
+
 func (f *fieldSession) chronicleReward(d storyDef) string {
 	key := "heirloom:" + d.ID
 	if f.Marks[key] > 0 {

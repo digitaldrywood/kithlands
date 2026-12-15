@@ -806,7 +806,7 @@ func (p *pilgrimage) recruit(id string) {
 				}
 				p.turn("reply:" + c.Replies[answer].ID)
 			} else {
-				p.turn(p.v.Story.Action)
+				p.turn(p.storyCommand())
 			}
 		}
 	}

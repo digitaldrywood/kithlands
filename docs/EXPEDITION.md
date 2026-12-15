@@ -184,6 +184,8 @@ The ferry and walking routes remain free.
 
 ## Following a lead
 
+At the final station of an origin story, choose Complete and return to camp to finish. Farewell keeps you in the village so you can gather or craft before leaving.
+
 After a founder’s first homecoming, **Choose a hero** suggests a missing
 role. The roster shows each story’s current level. The number beside an
 ancestry ability tells you when the hero can learn it.

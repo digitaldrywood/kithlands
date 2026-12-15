@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Leaving a homeland
+
+All nine final stations offer a choice. [Alden at the cart](proofs/expedition-origin-XOVBilVJ/return.webp) shows the choice and the result on Mac and in Chrome from an isolated save. Farewell leaves the hero in the village. Completion grants the heirloom and returns the hero to camp. The origin tests cover leaving, reload, an incorrect hero, a distant reply and repeated claims.
+
+Before this last confirmation change the field suite passed 551 tests and skipped 20. The seed 2048 Grand campaign completed 537 encounters with 45 save checks and one down. After the confirmation change the origin, field campaign and seed 2048 Crossing tests exercised the new reply.
+
 ## December 15 · Return to the quest giver
 
 The Fifth Crossing begins with a [local offer at Tidemark](proofs/expedition-claims-L7oKLpkK/near.webp). The party reads three shrines and plays their notes before fighting the Toll Collector. [The Last Mooring](proofs/expedition-claims-L7oKLpkK/toll.webp) pays after confirmation. The campaign passed three seeds. A browser run exposed a prompt at two metres that the server refused. Prompts now use the same visibility and distance checks as interaction.

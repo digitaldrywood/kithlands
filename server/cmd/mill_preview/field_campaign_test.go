@@ -259,6 +259,13 @@ func (c *campaign) visit(id string) {
 	}
 	c.fail("timeout visiting " + id)
 }
+func (c *campaign) storyCommand() string {
+	if reply := homecomingAction(c.v.Story.ID, c.v.Council); reply != "" {
+		return reply
+	}
+	return c.v.Story.Action
+}
+
 func (c *campaign) mission(kind, id string) {
 	c.t.Helper()
 	if !c.attemptMission(kind, id) {
@@ -289,7 +296,7 @@ func (c *campaign) attemptMission(kind, id string) bool {
 		case c.v.Trial != nil:
 			c.turn(c.v.Trial.Serial + "guide")
 		default:
-			c.turn(c.v.Story.Action)
+			c.turn(c.storyCommand())
 		}
 	}
 	c.fail("timeout in " + kind + " " + id)
