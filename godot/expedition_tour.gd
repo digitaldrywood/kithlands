@@ -254,6 +254,23 @@ func _mount_check() -> bool:
 	game.orbit = actor.rotation.y + 1.6
 	await pause(.8)
 	await shot("ride")
+	var marker = game.markers[game.state.mount.vendor]
+	if not marker.is_visible_in_tree() or not marker.badge or not marker.badge.visible:
+		return false
+	var click: Vector2 = game.camera.unproject_position(marker.click_point())
+	if preload("res://field_sign.gd").raised_head(game.camera, actor).has_point(click):
+		return false
+	await _pointer(MOUSE_BUTTON_LEFT, true, click)
+	await _pointer(MOUSE_BUTTON_LEFT, false, click)
+	if not await _await_snapshot(func(): return game.bag.visible, "mounted-trade"):
+		return false
+	if game.bag.page != "shop" or actor.mount:
+		return false
+	await key(KEY_ESCAPE)
+	await key(KEY_F4)
+	if not await _await_snapshot(func(): return actor.mount != null, "remount"):
+		return false
+	await pause(.45)
 	await _hold(KEY_W, true)
 	await key(KEY_SPACE)
 	await pause(.29)

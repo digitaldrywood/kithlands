@@ -5,6 +5,9 @@ const Sign := preload("res://field_sign.gd")
 class Member:
 	extends Node3D
 	var anchor_height := 2.4
+	var mount := false
+	var jumping := false
+	var rig := Node3D.new()
 
 
 func _initialize() -> void:
@@ -28,6 +31,22 @@ func _run() -> void:
 	var areas := Sign.clearances(camera, party, actors)
 	marker.present(camera, site, objective, true, areas)
 	assert(marker.text == "" and marker.badge.visible and not marker.badge.no_depth_test)
+	actor.add_child(actor.rig)
+	actor.rig.position.y = .8
+	actor.mount = true
+	marker.position.y = 2.75
+	var head := Sign.raised_head(camera, actor)
+	areas = Sign.clearances(camera, party, actors)
+	areas.append(head)
+	marker.present(camera, site, objective, true, areas, head)
+	assert(marker.badge.visible and marker.text.is_empty())
+	assert(not head.has_point(camera.unproject_position(marker.click_point())))
+	actor.mount = false
+	actor.jumping = true
+	assert(Sign.raised_head(camera, actor) == head)
+	actor.jumping = false
+	marker.position.y = 1.5
+	assert(not Sign.raised_head(camera, actor).has_area())
 	actor.position.x = 3.
 	areas = Sign.clearances(camera, party, actors)
 	marker.present(camera, site, objective, true, areas)

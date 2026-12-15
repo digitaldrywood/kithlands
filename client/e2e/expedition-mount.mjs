@@ -15,7 +15,8 @@ const build = join(root, "client/tmp", "expedition-" + port);
 const dir = mkdtempSync(join(root, "client/tmp/expedition-mount-"));
 console.log(dir);
 const save = join(dir, "company.json");
-if (process.argv[3]) copyFileSync(process.argv[3], save);
+if (process.argv[3] && process.argv[3] !== "--touch")
+  copyFileSync(process.argv[3], save);
 else
   execFileSync("go", ["test", ".", "-run", "^TestMountFixture$", "-count=1"], {
     cwd: join(root, "server/cmd/mill_preview"),
@@ -25,8 +26,10 @@ else
 
 const errors = [];
 const actions = [];
+const touch = process.argv.includes("--touch");
 const context = await chromium.launchPersistentContext(join(dir, "profile"), {
   viewport: { width: 1280, height: 720 },
+  hasTouch: touch,
   headless: true,
   ...(process.platform === "darwin"
     ? { channel: "chrome", args: ["--use-angle=metal"] }
@@ -91,7 +94,10 @@ async function shot(name, delay = 360) {
   await page.waitForTimeout(delay);
   await page.screenshot({ path: join(dir, name + ".png") });
 }
-const choose = () => page.mouse.click(737, 635);
+const press = (x, y) =>
+  touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+const choose = () => press(737, 635);
+const toggle = () => (touch ? press(220, 641) : page.keyboard.press("F4"));
 try {
   const first = await openAdventure();
   const { hero, cost, name } = first.mount;
@@ -100,11 +106,11 @@ try {
   );
   assert(first.gold >= cost);
   await shot("vendor");
-  await page.keyboard.press("F4");
+  await toggle();
   await shot("preview");
   await choose();
   await shot("review");
-  await page.mouse.click(435, 635);
+  await press(435, 635);
   await shot("cancelled");
   const cancelled = await frame(() => true);
   assert(!cancelled.mount.owned);
@@ -154,7 +160,7 @@ try {
   const end = moved.party[moved.leader];
   const distance = Math.hypot(end.x - start.x, end.z - start.z);
   assert(distance > 0.5, "Mounted hero did not move");
-  await page.keyboard.press("F4");
+  await toggle();
   await frame((f) => !f.mount.riding);
   await shot("dismounted");
   assert.deepEqual(actions, [
@@ -170,7 +176,7 @@ try {
   assert(resumed.mount.owned && !resumed.mount.riding);
   assert.equal(resumed.mount.hero, hero);
   assert.equal(resumed.gold, first.gold - cost);
-  await page.keyboard.press("F4");
+  await toggle();
   await frame((f) => f.mount.riding);
   await shot("remounted", 650);
   assert.deepEqual(errors, []);

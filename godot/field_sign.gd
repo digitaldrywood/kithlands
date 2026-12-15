@@ -82,6 +82,18 @@ static func caption_bounds(camera: Camera3D, tag: Label3D) -> Rect2:
 
 # Project one loose silhouette per active member. Reuse it across
 # nearby signs, avoiding per-pixel tests or scene searches.
+static func raised_head(camera: Camera3D, actor: Node3D) -> Rect2:
+	if not actor.visible or not (actor.mount or actor.jumping):
+		return Rect2()
+	var crown: Vector3 = actor.rig.global_position + Vector3.UP * actor.anchor_height
+	if camera.is_position_behind(crown):
+		return Rect2()
+	var top := camera.unproject_position(crown)
+	var shoulders := camera.unproject_position(crown - Vector3.UP * .92)
+	var width := maxf(14., top.distance_to(shoulders) * .56)
+	return Rect2(top, Vector2.ZERO).expand(shoulders).grow_individual(width, 5., width, 5.)
+
+
 static func clearances(camera: Camera3D, party: Array, actors: Dictionary) -> Array[Rect2]:
 	var areas: Array[Rect2] = []
 	for member in party:
@@ -160,8 +172,13 @@ static func resident_page(people: Array, camera: Camera3D, cursor: Vector2) -> S
 	return page
 
 
+func click_point() -> Vector3:
+	return badge.global_position if badge and badge.visible else global_position
+
+
 func present(
-	camera: Camera3D, site: Dictionary, objective: String, touch: bool, areas: Array[Rect2] = []
+	camera: Camera3D, site: Dictionary, objective: String, touch: bool,
+	areas: Array[Rect2] = [], head := Rect2()
 ) -> void:
 	var depth := -camera.to_local(position).z
 	if depth <= camera.near:
@@ -176,7 +193,7 @@ func present(
 		return
 	var px := world_height / screen.size.y
 	var cursor := viewport.get_mouse_position()
-	var over := not touch and cursor.distance_to(point) < 28
+	var over := not touch and cursor.distance_to(camera.unproject_position(click_point())) < 28
 	if not touch and not over:
 		var body := camera.unproject_position(position - Vector3.UP * 1.2)
 		over = cursor.distance_to(body) < 26
@@ -203,10 +220,28 @@ func present(
 		add_child(badge)
 	badge.texture = OBJECTIVE if objective else _icon(site)
 	badge.pixel_size = minf(.0065, px * (30 if touch else 24) / badge.texture.get_width())
-	# Keep the badge at the actual click target. Let intervening
-	# geometry mask a badge if the whole party is right on top of it.
 	var radius := badge.pixel_size * badge.texture.get_width() * .5 / px
 	var box := Rect2(point, Vector2.ZERO).grow(radius)
+	badge.position = Vector3.ZERO
+	if head.intersects(box):
+		var gap := radius + 5.
+		var above := Vector2(point.x, head.position.y - gap)
+		var left := Vector2(head.position.x - gap, point.y)
+		var right := Vector2(head.end.x + gap, point.y)
+		var choices := [left, right] if point.x <= head.get_center().x else [right, left]
+		if above.y < screen.size.y * .18:
+			choices.append(above)
+		else:
+			choices.push_front(above)
+		for candidate: Vector2 in choices:
+			var shifted := Rect2(candidate, Vector2.ZERO).grow(radius)
+			if screen.grow(-4.).encloses(shifted) and _clear(shifted, areas):
+				badge.global_position = camera.project_position(candidate, depth)
+				box = shifted
+				break
+		if head.intersects(box):
+			badge.hide()
+			return
 	badge.no_depth_test = _clear(box, areas)
 	areas.append(box)
 	badge.show()

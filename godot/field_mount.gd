@@ -2,7 +2,12 @@ extends Node3D
 
 signal hoofbeat(pair: bool)
 
-const MODELS := {"bay": "res://assets/mount_bay.glb", "ram": "res://assets/mount_ram.glb"}
+const GAITS := {
+	"bay": {"spacing": .21, "stride": 1., "limb": 1., "rise": .067, "phase": .88, "drop": .047},
+	"ram": {"spacing": .177, "stride": .84, "limb": .8, "rise": .082, "phase": .62, "drop": .043},
+	"boar": {"spacing": .192, "stride": .89, "limb": .82, "rise": .048, "phase": .77, "drop": .046},
+	"stag": {"spacing": .19, "stride": 1.04, "limb": 1.04, "rise": .09, "phase": .74, "drop": .05},
+}
 const HOOVES := [&"hoof0", &"hoof1", &"hoof2", &"hoof3"]
 const PATCH := """
 shader_type spatial;
@@ -41,7 +46,7 @@ var _shade := ShaderMaterial.new()
 var _time := 0.
 var _cycle := 0.
 var _weight := 0.
-var _ram := false
+var _gait: Dictionary
 var _strikes := PackedFloat64Array()
 
 
@@ -117,9 +122,9 @@ class Leg:
 
 
 func setup(model: String) -> bool:
-	if not MODELS.has(model) or _barrel:
+	if not GAITS.has(model) or _barrel:
 		return false
-	var asset := load(MODELS[model]) as PackedScene
+	var asset := load("res://assets/mount_%s.glb" % model) as PackedScene
 	if not asset:
 		return false
 	var rig := asset.instantiate()
@@ -131,16 +136,15 @@ func setup(model: String) -> bool:
 	_poll = _crest.get_node("Poll")
 	_dock = _barrel.get_node("Dock")
 	_switch = _dock.get_node("Switch")
-	_ram = model == "ram"
-	var spacing := .177 if _ram else .21
+	_gait = GAITS[model]
+	var spacing: float = _gait.spacing
 	_strikes = PackedFloat64Array([0., spacing, 2. * spacing])
 	for side in ["L", "R"]:
 		_ears.append(_poll.get_node("Ear" + side))
 		_legs.append(Leg.new(_barrel, side, false, _strikes[0 if side == "L" else 1]))
 		_legs.append(Leg.new(_barrel, side, true, _strikes[1 if side == "L" else 2]))
-	if _ram:
-		for leg in _legs:
-			leg.limb_scale = .8
+	for leg in _legs:
+		leg.limb_scale = _gait.limb
 	var patch := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.78, 3.25)
@@ -162,8 +166,7 @@ func advance(dt: float, travel: Vector3, lift := 0.) -> void:
 	var distance := Vector2(travel.x, travel.z).length()
 	var speed := distance / maxf(dt, .001)
 	var stride := lerpf(2.28, 3.48, smoothstep(2., 6.2, speed))
-	if _ram:
-		stride *= .84
+	stride *= _gait.stride
 	_weight = lerpf(_weight, smoothstep(.06, 1.32, speed), 1. - exp(-dt * 18.))
 	var progress := minf(distance, .95) / stride
 	var previous := _cycle
@@ -172,9 +175,7 @@ func advance(dt: float, travel: Vector3, lift := 0.) -> void:
 	var air := smoothstep(0., .76, lift)
 	var gait := _weight * (1. - air)
 	var breath := .005 * sin(2.1 * _time) * (1. - gait)
-	var rise := gait * (.067 * cos(beat + .88) - .047)
-	if _ram:
-		rise = gait * (.082 * cos(beat + .62) - .043)
+	var rise: float = gait * (_gait.rise * cos(beat + _gait.phase) - _gait.drop)
 	_barrel.position.y = _back.y + breath + rise + lift
 	_barrel.rotation.x = .066 * sin(beat - 1.) * gait - air * .088
 	seat = _barrel.transform * _saddle.transform

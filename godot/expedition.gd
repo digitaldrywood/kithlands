@@ -57,6 +57,7 @@ var study_site: Dictionary = {}
 var study_pull := 0.
 var study_bias := Vector3.ZERO
 var travel_pull := 0.0
+var riding_pull := 0.
 var portrait_fill := OmniLight3D.new()
 var optics: CameraAttributesPractical
 var sky := CanvasLayer.new()
@@ -561,7 +562,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 			nearest = d
 			site = id
 	for id in markers:
-		var marker: Label3D = markers[id]
+		var marker: Sign = markers[id]
 		if (
 			not marker.visible
 			and (id not in state.available or marker.position.distance_to(center) > 7.4)
@@ -570,7 +571,7 @@ func handle_click(event: InputEventMouseButton) -> void:
 		if camera.is_position_behind(marker.position):
 			continue
 		var distance := minf(
-			camera.unproject_position(marker.position).distance_to(mouse),
+			camera.unproject_position(marker.click_point()).distance_to(mouse),
 			camera.unproject_position(marker.position - Vector3.UP * 1.2).distance_to(mouse)
 		)
 		if not marker.visible:
@@ -860,8 +861,12 @@ func receive(data: Dictionary) -> void:
 	var tracked := preload("res://field_journal.gd").tracked(data)
 	var destination: String = tracked.get("action", "")
 	var areas: Array[Rect2] = []
+	var head := Rect2()
 	if not data.combat:
 		areas = Sign.clearances(camera, data.party, actors)
+		head = Sign.raised_head(camera, actors[data.party[int(data.leader)].id])
+		if head.has_area():
+			areas.append(head)
 	study_site = {}
 	sign_index.follow(hero, self)
 	for id in markers:
@@ -902,7 +907,7 @@ func receive(data: Dictionary) -> void:
 				and site.prop in ["flower", "ore", "altar", "treasure"]
 			):
 				study_site = site
-			marker.present(camera, site, objective, hud.touch, areas)
+			marker.present(camera, site, objective, hud.touch, areas, head)
 	herbs.visible = data.herbs
 	bag.refresh(data)
 	trial.refresh(data)
@@ -1288,9 +1293,13 @@ func _follow_party(dt: float) -> void:
 		minimum += .031
 	var framed := maxf(lens, minimum) if hud.visible else lens
 	var view := lerpf(framed, maxf(framed, floor_lens), combat_pull)
-	var riding: bool = state.get("mount", {}).get("riding", false)
-	if riding:
-		view = maxf(view, .52)
+	var ride: Dictionary = state.get("mount", {})
+	var riding: bool = ride.get("riding", false)
+	var tall_mount: bool = riding and ride.model == "stag"
+	var ride_ease := 1. if reduced or dt == 0. else 1. - exp(-dt * 11.)
+	riding_pull = lerpf(riding_pull, float(riding), ride_ease)
+	var riding_lens := .605 if tall_mount else .52
+	view = lerpf(view, maxf(view, riding_lens), riding_pull)
 	# Leave room below the working hands for the skill bar. Looking down
 	# over the bench also clears foreground workers at close zoom.
 	work_pull = lerpf(work_pull, working, 1. - exp(-dt * 7.))
@@ -1394,9 +1403,11 @@ func _follow_party(dt: float) -> void:
 	var focus := center + dueling + Vector3(0, 0.52, -0.45).lerp(Vector3.UP * 1.05, close)
 	var shared_center := center + study_bias + toward_eye * (.21 * depth) + Vector3.UP * .93
 	focus = focus.lerp(shared_center, study_pull)
+	focus.y += riding_pull * (.82 if tall_mount else .65)
+	var jump_follow := 1. - smoothstep(.33, .58, view)
 	if riding:
-		focus.y += .65
-	focus.y += airborne * .85 * (1. - smoothstep(.33, .58, view))
+		jump_follow = .55 * (1. - smoothstep(.56, .85, view))
+	focus.y += airborne * .85 * jump_follow
 	var arm := Vector3(-4.4, lerpf(8.25, 1.95, close), 11.65).rotated(Vector3.UP, orbit)
 	var elevation := asin(arm.normalized().y)
 	var pitch := clampf(elevation + tilt, .12, 1.24)

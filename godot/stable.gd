@@ -74,9 +74,6 @@ func _studio() -> void:
 		preload("res://hero_stage.gd").setup(self, figures, camera)
 		figures.size = Vector2i(840, 464)
 		portrait.texture = figures.get_texture()
-		camera.size = 2.8
-		camera.position = Vector3(0., 1.9, 6.)
-		camera.look_at(Vector3.UP * 1.05)
 		for disk in figures.get_children():
 			if disk is MeshInstance3D:
 				disk.scale = Vector3(1.58, 1., 1.58)
@@ -85,6 +82,11 @@ func _studio() -> void:
 	if not preview.setup(offer.model):
 		_close()
 		return
+	var tall: bool = offer.model == "stag"
+	var center := 1.57 if tall else 1.05
+	camera.size = 3.55 if tall else 2.8
+	camera.position = Vector3(0., center + .85, 6.)
+	camera.look_at(Vector3.UP * center)
 	preview.rotation.y = -1.02
 	figures.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
