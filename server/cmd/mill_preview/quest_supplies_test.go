@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -172,8 +173,15 @@ func TestCompanionSupplyJournal(t *testing.T) {
 		}
 		t.Fatal("missing sage quest")
 	}
-	check("use:market", false)
+	var away fieldFrame
+	f.questRows(&away)
+	if !slices.ContainsFunc(away.Quests, func(row journalEntry) bool {
+		return row.ID == id && row.Action == "use:barley_ford" && strings.Contains(row.Description, f.place("market").Name) && row.Supply == ""
+	}) {
+		t.Fatal("missing free sage route or shop alternative")
+	}
 	f.warp(f.place("market").point)
+	check("use:market", false)
 	f.Gold = 100
 	f.commerce("buy:sage")
 	f.commerce("buy:sage")

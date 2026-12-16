@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Supplies without a trade
+
+Alden can recover sage at Barley ford, Kest can collect mint at Reed bend, and Rook and Brin can recover iron on Quarry road. [Tess’s offer on Mac](proofs/expedition-sage-2dMhOZq0/mac.webp) and [accepted quest in Chrome touch emulation](proofs/expedition-sage-2dMhOZq0/web.webp) show the hunt and optional purchase price. Approaching Bram brings up the cost for the missing quantity. A dropped quest item takes precedence over shopping.
+
+Ran KITHLANDS_INVESTIGATIONS=untrained go test . -run '^TestFounderInvestigations$' -count=1 -v -timeout 45m in server/cmd/mill_preview and repeated with mixed. The 18 fresh runs in each mode reached turn-in. Without training, 14 routes needed 43 marked pickups. The mixed group used 22 pickups on 13 routes. Fishing and farming remained available to all.
+
+Ran make validate-data, make balance-sim, go vet . and go test -race . -run '^Test(MemoryDeliverySalvage|CompanionSupplyJournal|CompanionSupplyDirections|GathererRecovery|PinnedSupply|AftershockDelay|MemoryTrainingPreview|MemoryBranches)$' -count=1. The previous full test loaded a draft apple hunt during a combat replay. That draft was removed and the replay passed.
+
 ## December 16 · Training on quest receipts
 
 Elin showed 2 company XP and 3 XP for Brin in the [preview](proofs/expedition-training-fKnZoouz/mac-after.webp) and [receipt](proofs/expedition-training-fKnZoouz/mac-paid.webp). Chrome showed the same [offer](proofs/expedition-training-fKnZoouz/web-after.webp) and [payment](proofs/expedition-training-fKnZoouz/web-paid.webp). After a reload, [Recent rewards](proofs/expedition-training-fKnZoouz/history.webp) retained the original split. Older receipts without a breakdown keep their existing values.

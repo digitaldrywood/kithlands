@@ -86,7 +86,7 @@ func (f *fieldSession) harvestHint(site fieldSite, item string, missing int) str
 }
 
 func (f *fieldSession) supplyDirections(q questDef) questDef {
-	if q.Companion == "" || q.Item == "" || len(q.Salvage) > 0 || f.done(q.ID) {
+	if q.Companion == "" || q.Item == "" || f.done(q.ID) {
 		return q
 	}
 	node, ok := f.economy.Nodes[q.To]
@@ -102,9 +102,18 @@ func (f *fieldSession) supplyDirections(q questDef) questDef {
 	if shop.Kind != "merchant" || !stocked {
 		return q
 	}
+	purchase := fmt.Sprintf("Buy %s ×%d at %s for %d gold", f.material(q.Item).Name, need, shop.Name, price*need)
+	if len(q.Salvage) > 0 {
+		if !f.near(shop) || f.hostStatus(q) != "active" || f.salvageLoot(q) != nil {
+			q.Description += fmt.Sprintf(" You can also gather with %s or buy from %s for %d gold each.", node.Profession, shop.Name, price)
+			return q
+		}
+		q.Description += " " + q.SearchTask + "."
+		q.Salvage = nil
+	}
 	q.To = shop.ID
 	q.Description += " " + q.Objective + ". Gathering requires " + node.Profession + "."
-	q.Objective = fmt.Sprintf("Buy %s ×%d at %s for %d gold", f.material(q.Item).Name, need, shop.Name, price*need)
+	q.Objective = purchase
 	return q
 }
 

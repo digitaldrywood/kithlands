@@ -18,7 +18,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "sage"
+        "item": "sage",
+        "salvage": ["barley"],
+        "searchArea": "barley_ford",
+        "searchTask": "Loot wild sage from Moss Jellies at Barley ford"
       },
       {
         "level": 3,
@@ -115,7 +118,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "iron"
+        "item": "iron",
+        "salvage": ["mine"],
+        "searchArea": "quarry_road",
+        "searchTask": "Loot iron ore from Copper Thieves on Quarry road"
       }
     ],
     "chapters": [
@@ -284,7 +290,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "iron"
+        "item": "iron",
+        "salvage": ["mine"],
+        "searchArea": "quarry_road",
+        "searchTask": "Loot iron ore from Copper Thieves on Quarry road"
       }
     ],
     "chapters": [
@@ -363,7 +372,10 @@
         "xp": 10,
         "training": 12,
         "quality": 0,
-        "item": "mint"
+        "item": "mint",
+        "salvage": ["reedling"],
+        "searchArea": "reed_bend",
+        "searchTask": "Loot river mint from Moss Jellies at Reed bend"
       }
     ],
     "chapters": [

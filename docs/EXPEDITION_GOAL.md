@@ -126,6 +126,7 @@ it complete.
 - [x] Walk [all 38 starting combinations](EXPEDITION_PROGRESS.md#december-16--local-recruitment-and-quest-travel) as both founders and recruits. Check the return to camp after reloading.
 - [x] Let the tracker offer [nearby work and deliveries](EXPEDITION_PROGRESS.md#december-16--working-from-the-tracker) and show the map outside interaction range. Check all four bakery actions on Mac and Chrome.
 - [x] Show [personal training and remaining mastery](EXPEDITION_PROGRESS.md#december-16--training-on-quest-receipts) when the party earns different amounts. Check the saved receipt and a portrait touch acceptance.
+- [x] Complete [every companion opening](EXPEDITION_PROGRESS.md#december-16--supplies-without-a-trade) without buying quest materials or learning a primary profession. Check shop and gathering alternatives.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

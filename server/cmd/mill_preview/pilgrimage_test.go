@@ -1064,10 +1064,10 @@ func (p *pilgrimage) trainCareer(id string) {
 func TestFounderInvestigations(t *testing.T) {
 	mode := os.Getenv("KITHLANDS_INVESTIGATIONS")
 	if mode == "" {
-		t.Skip("set KITHLANDS_INVESTIGATIONS to solo, guided or mixed")
+		t.Skip("set KITHLANDS_INVESTIGATIONS to solo, guided, mixed or untrained")
 	}
-	if mode != "solo" && mode != "guided" && mode != "mixed" {
-		t.Fatal("expected solo, guided or mixed")
+	if mode != "solo" && mode != "guided" && mode != "mixed" && mode != "untrained" {
+		t.Fatal("expected solo, guided, mixed or untrained")
 	}
 	for _, story := range fresh(t).memories {
 		if story.After != "" {
@@ -1080,7 +1080,7 @@ func TestFounderInvestigations(t *testing.T) {
 				p.bonds = 2
 			}
 			p.recruit(story.Companion)
-			if mode == "guided" || mode == "mixed" {
+			if mode != "solo" {
 				for _, id := range f.world.Approaches[story.NPC].Practice {
 					if f.approachAdvice(f.place(story.NPC)) == "" {
 						break
@@ -1101,7 +1101,7 @@ func TestFounderInvestigations(t *testing.T) {
 			p.visit(story.NPC)
 			p.acceptQuest(story.ID)
 			start, level := f.Elapsed, f.level()
-			p.harvestInvestigation(story, mode == "mixed")
+			p.harvestInvestigation(story, mode)
 			p.approachQuest("use:" + story.To)
 			p.visit(story.To)
 			if f.hostStatus(story) != "ready" {
@@ -1113,10 +1113,10 @@ func TestFounderInvestigations(t *testing.T) {
 	}
 }
 
-func (p *pilgrimage) harvestInvestigation(q questDef, mixed bool) {
+func (p *pilgrimage) harvestInvestigation(q questDef, mode string) {
 	f := p.f
 	trade := f.economy.Nodes[q.To].Profession
-	if trade != "" && !f.hasProfession(trade) {
+	if mode != "untrained" && trade != "" && !f.hasProfession(trade) {
 		for _, name := range slices.Sorted(maps.Keys(f.school.Primary)) {
 			if name == trade || slices.Contains(f.school.Primary[name], trade) {
 				p.turn("trade:learn:" + name)
@@ -1131,8 +1131,10 @@ func (p *pilgrimage) harvestInvestigation(q questDef, mixed bool) {
 			return
 		case p.v.Combat:
 			p.fight()
-		case mixed && len(q.Salvage) > 0 && p.followSupplyLead(q):
+		case (mode == "mixed" || mode == "untrained") && len(q.Salvage) > 0 && p.followSupplyLead(q):
 			continue
+		case mode == "untrained" && trade != "" && !f.hasProfession(trade):
+			p.fail("no local supply route for " + q.ID)
 		case f.Refill[q.To] > f.Elapsed || bed.Watered && bed.Due > f.Elapsed:
 			p.turn("")
 		default:

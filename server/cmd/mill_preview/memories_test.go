@@ -436,7 +436,7 @@ func TestMemoryCommission(t *testing.T) {
 }
 
 func TestMemoryDeliverySalvage(t *testing.T) {
-	for _, id := range []string{"bond_rook_2", "bond_mira_1", "bond_brin_0", "bond_fenn_0", "bond_fenn_1", "bond_vara_1", "bond_vara_2", "bond_oren_0", "bond_oren_1", "bond_oren_3", "bond_sol_1", "bond_sol_2"} {
+	for _, id := range []string{"bond_alden_0", "bond_rook_1", "bond_brin_1", "bond_kest_1", "bond_rook_2", "bond_mira_1", "bond_brin_0", "bond_fenn_0", "bond_fenn_1", "bond_vara_1", "bond_vara_2", "bond_oren_0", "bond_oren_1", "bond_oren_3", "bond_sol_1", "bond_sol_2"} {
 		t.Run(id, func(t *testing.T) {
 			f := fresh(t)
 			index := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })

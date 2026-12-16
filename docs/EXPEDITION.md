@@ -32,6 +32,8 @@ For equipment rewards, check the slot and rarity in J. Talk to the quest giver t
 
 For companion deliveries, keep that hero in the party. If the leader lacks the gathering trade, the journal names a local patrol and search area. Loot the marked supplies from fallen enemies with Y. They count toward the delivery immediately. Bring any remaining ordinary materials to the quest giver.
 
+For [Water on credit](proofs/expedition-sage-2dMhOZq0/web.webp), take Tess’s quest, loot three wild sage from Moss Jellies at Barley ford and dip the leaves at the well before returning. Herbalists can gather sage directly. Bram sells it if you want to buy the last few sprigs. For Kest’s mint, hunt at Reed bend. For Brin’s and Rook’s iron, look for Copper Thieves on Quarry road.
+
 Before fighting the Belfry Queen, report the bells to Linn and accept The inverted belfry from Elin. Before fighting Vesper, report the orchard lights to Tor and accept A collar of thorns. If you already defeated either boss, accepting the hunt brings that boss back. Only a victory during the hunt counts.
 
 Both Sunken Vault exits and the Ninth Lock lift bring you to [Lantern Descent](proofs/expedition-landing-KTxPiJOx/descent.webp). You can check your journal here. The level 5 patrol still guards the gate 12 m north. Walk back to the lift to resume an unfinished rescue.
