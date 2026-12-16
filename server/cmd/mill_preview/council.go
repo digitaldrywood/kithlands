@@ -158,7 +158,7 @@ func (f *fieldSession) reply(action string) {
 		}
 		return
 	}
-	if f.meeting.liftOffer && strings.HasPrefix(action, "reply:lock:") {
+	if strings.HasPrefix(action, "reply:lock:") {
 		f.lockReply(c, action)
 		return
 	}
@@ -182,10 +182,6 @@ func (f *fieldSession) reply(action string) {
 	}
 	if strings.HasPrefix(action, "reply:approach:") {
 		f.approachReply(c, action)
-		return
-	}
-	if strings.HasPrefix(action, "reply:lock:") {
-		f.lockReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:vow:") {

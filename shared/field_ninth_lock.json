@@ -1,5 +1,6 @@
 {
   "name": "The Ninth Lock",
+  "after": "queen",
   "intro": "The Queen’s final toll opened a sluice under the quarry. Three boats are trapped between the vault and the sea. Take three heroes to the blue lift east of the vault gate.",
   "request": "I can hear three crews knocking on the pipes below the quarry. The Queen’s bell opened the sluice. If we wait for the tide to turn, we’ll lose them.",
   "mission": "Ride the lift to Senn’s chart. Send a different hero to lead each boat home, then defeat the Iron Steward and free the counterweight.",

@@ -335,7 +335,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	if data.get("choices"):
 		y = _rewards(data, y, pending)
 	y += 26
-	accept.visible = card.get("replies") is Array and not card.replies.is_empty()
+	accept.visible = card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	if accept.visible:
 		accept.text = "Select a reward" if picking else card.replies[0].label
 		accept.position = Vector2(22, y)

@@ -9,6 +9,21 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	p := &f.court.Dock
 	r := f.Lock
 	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · equipment", f.questXP(p.Level, p.XP), p.Gold)}
+	next := f.place(lift)
+	inside := f.inLock() && r != nil
+	if inside {
+		for i, e := range frame.Quests {
+			if !e.Done {
+				frame.Quests[i].Action = "use:" + surface
+				frame.Quests[i].Label = p.Exit
+				if e.Previous == lockQuest && e.Offer {
+					frame.Quests[i].Objective = "Take the " + p.Exit + " · " + e.Objective
+				}
+			}
+		}
+		next = f.place(f.lockDest())
+		frame.Flotilla = &lockView{Phase: r.Phase, Barge: r.Barge, Arrived: r.Leg, Site: next.ID}
+	}
 	if f.done(lockQuest) {
 		q.Description = p.Finish
 		frame.Boats = f.paperBoats()
@@ -23,17 +38,8 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		frame.Quests = append(frame.Quests, q)
 		return
 	}
-	next := f.place(lift)
-	if f.inLock() && r != nil {
-		for i, e := range frame.Quests {
-			if !e.Done {
-				frame.Quests[i].Action = "use:" + surface
-				frame.Quests[i].Label = p.Exit
-			}
-		}
-		next = f.place(f.lockDest())
+	if inside {
 		q.Progress = fmt.Sprintf("%d / 3", r.Leg)
-		frame.Flotilla = &lockView{Phase: r.Phase, Barge: r.Barge, Arrived: r.Leg, Site: next.ID}
 		if r.Phase == "return" {
 			q.Description = p.Finish
 			q.Objective = "Return to " + p.Captain
@@ -80,15 +86,19 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 				q.Objective = "Report to " + p.Captain
 			}
 		}
-	} else if f.Progress.Size != 3 || f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
+	} else if f.soloID() != "" || f.Contract != nil || f.anchor().X > 150 {
 		next = fieldSite{}
 		q.Label = "Bring three heroes from the Vale"
+	} else if f.Progress.Size < 3 {
+		next = f.place("recruit")
+		q.Objective = f.lockRecruitment()
+		q.Progress = fmt.Sprintf("%d / 3 heroes", f.Progress.Size)
 	}
 	if next.ID != "" {
 		q.Action = "use:" + next.ID
 		q.Label = "Go to " + next.Name
 	}
-	if f.inLock() {
+	if inside {
 		frame.Quests = append([]journalEntry{q}, frame.Quests...)
 	} else {
 		frame.Quests = append(frame.Quests, q)

@@ -528,8 +528,8 @@ func (f *fieldSession) startHunt(q questDef) {
 }
 
 func (f *fieldSession) questFrame(frame *fieldFrame) {
-	defer f.bellFrame(frame)
 	defer f.lockFrame(frame)
+	defer f.bellFrame(frame)
 	frame.QuestHosts = f.questHosts()
 	frame.Council = f.conversation()
 	f.lessonCard(frame.Council)

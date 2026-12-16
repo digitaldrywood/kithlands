@@ -817,7 +817,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	if f.near(site) {
 		return false
 	}
-	if site.questSite() || f.Marks["inspect:"+id] > 0 {
+	if site.questSite() || f.Marks["inspect:"+id] > 0 || site.Kind == "recruit" && f.lockReady() && f.Progress.Size < 3 {
 		return true
 	}
 	var journal fieldFrame

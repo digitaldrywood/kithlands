@@ -25,14 +25,14 @@ type lockWard struct {
 	Wave                                               []string
 }
 type lockPlan struct {
-	Homecoming                                                                       []questDef
-	Name, Intro, Request, Mission, Captain, Table, Exit, Final, Finale, Finish, Sill string
-	Gate, Base                                                                       fieldSite
-	Level, XP, Gold, Quality                                                         int
-	Wards                                                                            []lockWard
-	Boats, Clues                                                                     []string
-	Allies                                                                           map[string][][3]string
-	Foes                                                                             map[string]foeSpec
+	Homecoming                                                                              []questDef
+	Name, Intro, Request, Mission, Captain, Table, Exit, Final, Finale, Finish, Sill, After string
+	Gate, Base                                                                              fieldSite
+	Level, XP, Gold, Quality                                                                int
+	Wards                                                                                   []lockWard
+	Boats, Clues                                                                            []string
+	Allies                                                                                  map[string][][3]string
+	Foes                                                                                    map[string]foeSpec
 }
 type lockRun struct {
 	Leg         int
@@ -86,7 +86,7 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 	center := p.Base.point
 	site(lift, p.Gate.Name, p.Gate.point)
 	site(surface, p.Exit, center.add(point{-4, 4}))
-	site(dock, p.Table, center)
+	site(dock, p.Captain, center)
 	room("pier", p.Base.Name, "entrance", center)
 	order := rand.New(rand.NewPCG(uint64(f.Seed), 529)).Perm(3)
 	for i, axis := range []point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
@@ -133,6 +133,9 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 }
 func (f *fieldSession) checkLock() error {
 	p := &f.court.Dock
+	if !slices.ContainsFunc(f.questBook, func(q questDef) bool { return q.ID == p.After }) {
+		return fmt.Errorf("unknown ninth lock prerequisite %q", p.After)
+	}
 	if p.Quality < 1 || p.Quality >= len(f.economy.Rarities) {
 		return fmt.Errorf("invalid ninth lock reward")
 	}

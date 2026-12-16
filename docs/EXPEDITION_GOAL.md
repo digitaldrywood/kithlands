@@ -60,6 +60,7 @@ it complete.
 - [x] Give Tess a level 4 follow-up hunt with separate local quotas and a permanent [two-way ferry](proofs/expedition-ferry-8nmbBez7/passage.webp). Require in-person acceptance, turn-in and boarding.
 - [x] Require [fresh work after early exploration](proofs/expedition-revisit-5cwbhFga/inspections.webp) in the Sunken Vault, Amber Court and watch chests. Preserve accepted saves and keep gates open. Show [available supplies](proofs/expedition-revisit-5cwbhFga/ingredients.webp) for untrained companion deliveries and focus the right shop item.
 - [x] Order [local offers by difficulty](proofs/expedition-leads-qKr8HYxr/difficulty.webp), keep turn-ins and pins accessible, and suggest [optional follow-ups](proofs/expedition-leads-qKr8HYxr/routes.webp) after Night Watch and in both directions across four wilderness districts. Keep search markers separate from physical landmarks.
+- [x] Connect Elin’s level 7 turn-in to the [level 8 rescue](proofs/expedition-lock-liiFkbKd/lift.webp). Check missing roles, [Senn’s dock turn-in](proofs/expedition-lock-liiFkbKd/dock.webp), the three returned crews and manual exit before tracking Linn.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

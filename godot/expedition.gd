@@ -963,7 +963,7 @@ func receive(data: Dictionary) -> void:
 		var objective: String = ""
 		if destination == "use:" + id and not data.get("hide_objective"):
 			objective = tracked.get("objective", site.name)
-		var resident: bool = site.kind in ["npc", "merchant"] or site.get("prop") == "npc"
+		var resident: bool = site.kind in ["npc", "merchant"] or site.get("prop") == "npc" or (site.kind == "dungeon" and not cue.is_empty())
 		match site.kind:
 			"aid":
 				marker.visible = id in data.available and (resident or not objective.is_empty())
@@ -984,7 +984,7 @@ func receive(data: Dictionary) -> void:
 				marker.visible = resident or (not objective.is_empty() and id in data.available)
 		if resident:
 			marker.position.y = 2.46 + region.footing.height(marker.position)
-			if site.kind in ["npc", "wild"]:
+			if site.kind in ["npc", "wild", "dungeon"]:
 				QuestHosts.align(marker, id, wilderness.residents.locals if site.get("wild") else region.residents.locals, camera)
 		if marker.visible:
 			# Only a visible, tracked story prop can invite an approach.

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · From the Belfry to the Quarry
+
+[Elin and the lift](proofs/expedition-lock-liiFkbKd/lift.webp) show a fixed level 7 quest leading to level 8 work. A short company can review the rescue and see its missing roles. Three heroes must accept in person and choose when to ride. The [Classic leveling guide](https://www.wowhead.com/classic/guide/classic-wow-leveling) informed the regional progression and the [VMaNGOS XP reference](https://vmangos.github.io/wiki/XP-and-Leveling/) informed the relative rewards. Kithlands uses its own level range and XP budget.
+
+[At the dock](proofs/expedition-lock-liiFkbKd/dock.webp), the Mac preview names the leader’s gear and the receipt shows the rolled item. In Chromium, clicking Senn sent use:amber_lock_dock. Completing the rescue sent reply:lock:claim. Tracking Linn sent reply:track:manifest. All three boats remained visible. The party had to walk to the lift and ride up. TestNinthDockCompass checks the exit, the restored pin, duplicate claims and the change of destination. These screen checks used isolated saves at the handoffs. The full route audit remains open.
+
 ## December 15 · Choosing a road
 
 [Tor’s offers](proofs/expedition-leads-qKr8HYxr/difficulty.webp) put the nettle job first for a new hero and the watch chests first at level 5. The lower pair shows a pinned level 6 offer at level 1 on Mac and in Chrome. Both the offer and the journal warn about difficult work. Levels and rewards follow the existing rules.

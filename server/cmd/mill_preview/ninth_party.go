@@ -12,7 +12,7 @@ func (f *fieldSession) inLock() bool {
 	return a.X > 150 && a.X < 310 && a.Z < -75
 }
 func (f *fieldSession) lockReady() bool {
-	return f.Lock != nil || f.Marks["kill:boss"] > 0 || f.done("queen")
+	return f.Lock != nil || f.Marks["kill:boss"] > 0 || f.done(f.court.Dock.After)
 }
 func (f *fieldSession) wardAt(leg int) lockWard {
 	return f.court.Dock.Wards[(leg+int(uint64(f.Seed)%3))%3]
@@ -42,6 +42,19 @@ func (f *fieldSession) lockDest() string {
 		return lockPrefix + f.wardAt(r.Leg).ID
 	}
 }
+func (f *fieldSession) lockRecruitment() string {
+	var roles []string
+	for i, h := range f.heroes[:3] {
+		if f.roleIndex(i) < 0 {
+			roles = append(roles, h.Role)
+		}
+	}
+	if len(roles) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Missing %s. Visit the company banner at camp and finish a story for each missing role.", strings.Join(roles, " and "))
+}
+
 func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 	o := option{ID: s.ID, Label: s.Name}
 	if s.ID == lift {
@@ -49,7 +62,10 @@ func (f *fieldSession) lockOption(s fieldSite) (option, bool) {
 		if f.Lock != nil {
 			o.Label = "Ride lift"
 		}
-		return o, !f.done(lockQuest) && f.lockReady() && f.Progress.Size == 3 && f.soloID() == "" && f.Contract == nil
+		return o, !f.done(lockQuest) && f.lockReady() && (f.Lock == nil || f.Progress.Size == 3) && f.soloID() == "" && f.Contract == nil
+	}
+	if s.ID == dock {
+		o.Label = "Talk to " + s.Name
 	}
 	return o, f.Lock != nil && (s.ID == surface || s.ID == f.lockDest() || s.ID == dock)
 }
@@ -117,11 +133,16 @@ func (f *fieldSession) lockCard() *councilCard {
 		}
 		p := &f.court.Dock
 		piece := f.questPiece(lockQuest, "")
-		return &councilCard{
+		card := &councilCard{
 			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader], Clue: p.Request, Question: p.Mission,
 			Errand:  &errandDetails{Status: "offer", Level: p.Level, Goal: len(p.Wards), XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
 			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
 		}
+		if f.Progress.Size < 3 {
+			card.Errand.Work = f.lockRecruitment()
+			card.Replies = card.Replies[1:]
+		}
+		return card
 	}
 	if r == nil || !f.inLock() || f.inBattle() {
 		return nil
@@ -131,10 +152,11 @@ func (f *fieldSession) lockCard() *councilCard {
 		if r.Phase != "return" || !f.near(f.place(dock)) {
 			return nil
 		}
+		piece := f.questPiece(lockQuest, "")
 		return &councilCard{
-			Place: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
+			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
 			Clue: p.Finish, Question: "Three crews home · Counterweight released",
-			Reward:  fmt.Sprintf("%d XP · %d gold · %s", f.questXP(p.Level, p.XP), p.Gold, f.questGearLabel(lockQuest, p.Quality)),
+			Errand:  &errandDetails{Status: "ready", Level: p.Level, Goal: len(p.Wards), Count: r.Leg, XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
 			Replies: []answer{{ID: "lock:claim", Label: "Complete quest"}},
 		}
 	}
@@ -186,7 +208,7 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 			return
 		}
 		f.meeting = questMeeting{}
-		if action == "reply:lock:accept" {
+		if action == "reply:lock:accept" && f.Progress.Size == 3 {
 			f.Lock = &lockRun{Phase: "assign"}
 			if f.Pinned != lockQuest {
 				f.Lock.PreviousPin = f.Pinned
@@ -216,6 +238,15 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin
 		}
+		next := p.Homecoming[0]
+		card.Selected = lockQuest
+		card.Solved = true
+		card.Errand.Status = "done"
+		card.Errand.Item = prize
+		card.Errand.Work = fmt.Sprintf("Take the %s, then ask %s about “%s” (level %d).", p.Exit, f.place(next.NPC).Name, next.Name, next.Level)
+		card.Replies = []answer{{ID: "track:" + next.ID, Label: "Track next quest"}}
+		f.meeting = questMeeting{host: dock, selected: lockQuest, paid: card}
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: dock})
 		return
 	}
 	w := f.wardAt(r.Leg)

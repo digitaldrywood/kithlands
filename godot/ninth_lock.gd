@@ -35,7 +35,7 @@ func furnish(region: Node) -> void:
 			"dock":
 				center = Vector3(x, 0, z)
 				region.place("Manifest", x, z - .67, 1, 0)
-				region.residents.townsfolk("Warden", Vector3(x - .41, 0, z - 1.57))
+				region.residents.townsfolk("Warden", Vector3(x - .41, 0, z - 1.57), site.id)
 				for n in 3:
 					var boat: MeshInstance3D = region.prop("Lifeboat", x + 5.57, z + (n - 1) * 3.87)
 					boat.hide()

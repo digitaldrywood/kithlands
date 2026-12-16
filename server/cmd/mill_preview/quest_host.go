@@ -79,6 +79,9 @@ func (f *fieldSession) huntStatus(h wildHunt) string {
 
 func (f *fieldSession) questHosts() map[string]string {
 	hosts := make(map[string]string)
+	if f.inLock() && f.Lock != nil && f.Lock.Phase == "return" {
+		hosts[dock] = "ready"
+	}
 	if id := f.soloID(); id != "" {
 		if run := f.Fellows[id]; run == nil {
 			hosts[fellowID(id, 0)] = "offer"
@@ -360,6 +363,15 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	}
 	if q, ok := f.wildLead(id); ok {
 		leads = append(leads, q)
+	}
+	if id == f.court.Dock.After && f.Lock == nil && !f.done(lockQuest) {
+		p := f.court.Dock
+		details.Work = fmt.Sprintf("%s · Level %d · %s", p.Name, p.Level, p.Gate.Name)
+		if f.Progress.Size == 3 {
+			c.Replies = append(c.Replies, answer{ID: "track:" + lockQuest, Label: "Track the lift"})
+		} else {
+			details.Work += "\n" + f.lockRecruitment()
+		}
 	}
 	if len(leads) > 0 {
 		level := f.activeLevel()
