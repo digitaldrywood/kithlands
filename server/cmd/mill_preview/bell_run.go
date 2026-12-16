@@ -277,7 +277,7 @@ func (f *fieldSession) bellAttack(e *foeState) bool {
 
 func (f *fieldSession) bellTask() journalEntry {
 	p, r := &f.reprise, f.Replay
-	q := journalEntry{Level: p.Level, ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: fmt.Sprintf("%d XP · %dg", f.questXP(p.Level, p.XP), p.Gold)}
+	q := journalEntry{Offer: r == nil, Region: f.place("gateway").Name, Level: p.Level, ID: bellQuest, Name: p.Name, Description: p.Offer, Progress: fmt.Sprintf("Clears · %d", f.Replays), Objective: p.Chart.Name, Reward: fmt.Sprintf("%d XP · %dg", f.questXP(p.Level, p.XP), p.Gold)}
 	dest := p.Chart
 	if r != nil {
 		w := p.Routes[r.Route]

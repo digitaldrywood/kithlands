@@ -90,3 +90,62 @@ func TestRecruitmentGuide(t *testing.T) {
 		t.Fatal("dismissal lost on reload")
 	}
 }
+
+func TestJournalOfferRegions(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.questItem("kill:boss", 1)
+	f.questItem("bells", 2)
+	check := func(rows []journalEntry, id, region string, offer, ready bool) {
+		t.Helper()
+		for _, row := range rows {
+			if row.Region == "" || row.Offer && (row.Ready || row.Done) {
+				t.Fatal("inconsistent journal state", row)
+			}
+			if row.ID == id {
+				if row.Region != region || row.Offer != offer || row.Ready != ready {
+					t.Fatal("wrong region or offer state", row)
+				}
+				return
+			}
+		}
+		t.Fatal("missing quest", id)
+	}
+	rows := f.frame(false).Quests
+	check(rows, "letter", "Kingfisher Vale", true, false)
+	check(rows, lockQuest, "The Ninth Lock", true, false)
+	check(rows, bellQuest, "The Sunken Vault", true, false)
+	check(rows, f.wild.Crossing.ID, "The Far Roads", true, false)
+	check(rows, f.wild.Delta.Tale.ID, "Sunwash Delta", true, false)
+	for _, r := range f.wild.Regions {
+		check(rows, r.ID, r.Name, true, false)
+		check([]journalEntry{f.huntNotice(r)}, r.Hunt.Host, r.Name, true, false)
+		f.questItem("route:"+r.ID, 1)
+		f.questItem(r.Hunt.Host, 1)
+	}
+	f.questItem(deltaStart, 1)
+	f.questItem("accepted:"+f.wild.Crossing.ID, 1)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing offer")
+	}
+	rows = f.frame(false).Quests
+	check(rows, "letter", "Kingfisher Vale", false, false)
+	check(rows, f.wild.Crossing.ID, "The Far Roads", false, false)
+	check(rows, f.wild.Delta.Tale.ID, "Sunwash Delta", false, false)
+	for _, r := range f.wild.Regions {
+		check(rows, r.ID, r.Name, false, false)
+		check(rows, r.Hunt.Host, r.Name, false, false)
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	check(f.frame(false).Quests, "letter", "Kingfisher Vale", false, true)
+	f.questItem("done:watch", 1)
+	check(f.frame(false).Quests, "orchard", "Amber Court", true, false)
+	for _, d := range f.storyDefs {
+		var frame fieldFrame
+		f.detourFrame(d, &frame)
+		check(frame.Quests, detourID(d.ID), f.almanac.Places[d.ID].Name, true, false)
+	}
+}

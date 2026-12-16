@@ -33,6 +33,8 @@ type fieldQuests struct {
 	Marks          map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Offer       bool   `json:"offer,omitempty"`
+	Region      string `json:"region,omitempty"`
 	Level       int    `json:"level,omitempty"`
 	Previous    string `json:"previous,omitempty"`
 	Icon        string `json:"icon,omitempty"`
@@ -355,6 +357,13 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 			row.Reward += " · equipment"
 		}
 		dest := f.place(q.To)
+		row.Region = f.almanac.Places["vale"].Name
+		switch q.To {
+		case "gateway":
+			row.Region = dest.Name
+		case "amber_gate":
+			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
+		}
 		if len(q.Patrols) > 0 {
 			first, second := f.patrolCounts(q)
 			if second < q.Goal/2 && first > second {
@@ -365,6 +374,7 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		}
 		offer := f.hostStatus(q) == "offer"
 		if offer {
+			row.Offer = true
 			row.Description += " • " + row.Objective
 			row.Objective = "Speak to " + npc.Name
 			row.Progress = "Available"
@@ -372,11 +382,31 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 		if offer || row.Ready {
 			dest = npc
 		}
-		if inside {
-			dest = f.place("vault_exit")
-			if f.anchor().X > 285 {
+		active := !offer && !row.Ready && !row.Done
+		if court {
+			switch {
+			case f.anchor().Z < -34:
+				dest = f.place("amber_return")
+				if active && q.Event == "kill:warden_hound" {
+					dest = fieldSite{}
+				}
+			case active && q.Event == "kill:warden_hound" && f.Marks["amber:opened"] > 0:
+				dest = f.place("amber_arch")
+			case active && (q.ID == "orchard" || q.Event == "kill:warden_hound"):
+				tree := f.court.nextTree[f.lights()]
+				dest = f.place(f.court.Wings[tree].Site.ID)
+				row.Objective = f.court.Inscription
+			default:
+				dest = f.place("amber_exit")
+			}
+		} else if inside {
+			switch {
+			case f.anchor().X > 285:
 				dest = f.place("vault_return")
-			} else if !offer && !row.Ready && (q.ID == "bells" || q.ID == "queen" || q.Event == "kill:boss") {
+				if active && q.Event == "kill:boss" {
+					dest = fieldSite{}
+				}
+			case active && (q.ID == "bells" || q.Event == "kill:boss"):
 				dest = f.place("vault_seal")
 				for _, bell := range []string{"dawn", "dusk"} {
 					if f.Marks["visit:"+bell] == 0 {
@@ -384,24 +414,11 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 						break
 					}
 				}
+			default:
+				dest = f.place("vault_exit")
 			}
 		}
-		if court {
-			dest = f.place("amber_exit")
-			if f.anchor().Z < -34 {
-				dest = f.place("amber_return")
-			} else if !offer && !row.Ready {
-				if q.Event == "kill:warden_hound" {
-					dest = f.place("amber_arch")
-				}
-				if q.ID == "orchard" {
-					tree := f.court.nextTree[f.lights()]
-					dest = f.place(f.court.Wings[tree].Site.ID)
-					row.Objective = f.court.Inscription
-				}
-			}
-		}
-		if !offer && !row.Ready && !court && (!inside || f.anchor().X <= 285) {
+		if active && !court && (!inside || f.anchor().X <= 285) {
 			for _, id := range q.Chests {
 				site := f.place(id)
 				if f.Refill[id] == 0 && inside == (site.X > 150) {
@@ -411,7 +428,10 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 				}
 			}
 		}
-		if !row.Done {
+		if row.Done {
+			row.Progress = "Complete"
+			row.Ready = false
+		} else if dest.ID != "" {
 			row.Action = "use:" + dest.ID
 			row.Label = "Go to " + dest.Name
 			if dest.Kind == "search" {
@@ -436,9 +456,6 @@ func (f *fieldSession) questFrame(frame *fieldFrame) {
 					row.Label = "Claim from " + npc.Name
 				}
 			}
-		} else {
-			row.Progress = "Complete"
-			row.Ready = false
 		}
 		frame.Quests = append(frame.Quests, row)
 	}

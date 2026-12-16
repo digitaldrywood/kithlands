@@ -242,6 +242,9 @@ func TestVaultRewardDirections(t *testing.T) {
 				check("queen", "use:vault_seal", false)
 			}
 			f.questSite(f.place("vault_seal"))
+			if order == "bells first" {
+				check("queen", "", false)
+			}
 			f.questKill(f.foe("vault_belfry"))
 			if order == "queen first" {
 				check("bells", "use:vault_return", true)
@@ -602,4 +605,78 @@ func TestValeChests(t *testing.T) {
 		}
 	}
 	t.Fatal("no trackable unopened chest")
+}
+
+func TestVaultGateDifficulty(t *testing.T) {
+	f := fresh(t)
+	e := f.foe("drowned")
+	if e == nil || e.dist(f.place("gateway").point) > e.Aggro || e.Level != 5 || f.rules.Foes[e.Kind].Boss {
+		t.Fatal("the vault gate needs a level-five ordinary guard", e)
+	}
+	if boss := f.foe("vault_belfry"); boss == nil || boss.Level != 7 {
+		t.Fatal("unexpected belfry difficulty", boss)
+	}
+}
+
+func TestBondBossDirections(t *testing.T) {
+	for _, companion := range []string{"rook", "vara", "brin"} {
+		t.Run(companion, func(t *testing.T) {
+			f := fresh(t)
+			f.unlock(companion)
+			f.swap(companion)
+			f.Chapters = map[string]int{companion: len(f.story(companion).Steps)}
+			f.questItem("done:"+memoryID(companion, 2), 1)
+			id := memoryID(companion, 3)
+			quest := func() journalEntry {
+				t.Helper()
+				for _, q := range f.frame(false).Quests {
+					if q.ID == id {
+						return q
+					}
+				}
+				t.Fatal("missing bond", id)
+				return journalEntry{}
+			}
+			host := f.place(strings.TrimPrefix(quest().Action, "use:"))
+			f.warp(host.point)
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("missing bond offer", id)
+			}
+			gate := strings.TrimPrefix(quest().Action, "use:")
+			f.questSite(f.place(gate))
+			target, exit := "vault_hound", "amber_return"
+			if gate == "gateway" {
+				target, exit = "vault_belfry", "vault_return"
+				for _, step := range []string{"dawn", "dusk", "vault_seal"} {
+					if got := quest().Action; got != "use:"+step {
+						t.Fatal("wrong bell or seal", got)
+					}
+					f.questSite(f.place(step))
+				}
+			} else {
+				for range len(f.court.Wings) {
+					if f.Marks["amber:opened"] > 0 {
+						break
+					}
+					q := quest()
+					tree := f.place(strings.TrimPrefix(q.Action, "use:"))
+					if tree.Kind != "dial" || q.Objective != f.court.Inscription {
+						t.Fatal("expected tree before arch", q)
+					}
+					f.questSite(tree)
+				}
+				if got := quest().Action; got != "use:amber_arch" || f.Marks["amber:opened"] == 0 {
+					t.Fatal("missing open arch", got)
+				}
+				f.questSite(f.place("amber_arch"))
+			}
+			if q := quest(); q.Action != "" || q.Ready || !strings.Contains(q.Objective, "Defeat") {
+				t.Fatal("premature exit", q)
+			}
+			f.questKill(f.foe(target))
+			if q := quest(); q.Action != "use:"+exit || !q.Ready {
+				t.Fatal("missing return after boss", q)
+			}
+		})
+	}
 }

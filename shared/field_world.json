@@ -153,7 +153,7 @@
     {"id":"mine","kind":"goblin","x":28,"z":-35,"to_x":34,"to_z":-35,"level":4},
     {"id":"quarry","kind":"bat","x":49,"z":-34,"to_x":56,"to_z":-36,"level":5},
     {"id":"saddle","kind":"slime","x":32,"z":-55,"to_x":22,"to_z":-54,"level":4},
-    {"id":"drowned","kind":"boss","x":62,"z":-51,"to_x":57,"to_z":-52,"level":7}
+    {"id":"drowned","kind":"boss","x":62,"z":-51,"to_x":57,"to_z":-52,"level":5}
   ],
   "decor": [
     {"kind":"Crossing","x":0,"z":-36},

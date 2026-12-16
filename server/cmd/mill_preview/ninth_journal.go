@@ -8,7 +8,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	}
 	p := &f.court.Dock
 	r := f.Lock
-	q := journalEntry{Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · equipment", f.questXP(p.Level, p.XP), p.Gold)}
+	q := journalEntry{Offer: r == nil && !f.done(lockQuest), Region: p.Name, Level: p.Level, ID: lockQuest, Name: p.Name, Description: p.Intro, Objective: "Take the lift with three heroes", Progress: "0 / 3", Reward: fmt.Sprintf("%d XP · %d gold · equipment", f.questXP(p.Level, p.XP), p.Gold)}
 	if f.done(lockQuest) {
 		q.Description = p.Finish
 		frame.Boats = f.paperBoats()

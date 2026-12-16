@@ -39,11 +39,14 @@ type wildSecret struct {
 	Quality          int
 }
 type wildRoads struct {
-	coats             map[string]wildHuntTarget
-	Coaches           []coachRoute
-	Delta             deltaWorld
-	Crossing          *crossingTale
-	Wilderness        fieldRect
+	coats      map[string]wildHuntTarget
+	Coaches    []coachRoute
+	Delta      deltaWorld
+	Crossing   *crossingTale
+	Wilderness struct {
+		fieldRect
+		Name string
+	}
 	Regions           []wildRegion
 	Foes              map[string]foeSpec
 	Routes, Resources map[string]string
@@ -406,11 +409,13 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	for _, r := range regions {
 		i := f.wildStep(r)
 		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: fmt.Sprintf("%d XP · %d gold · %s gear", f.questXP(r.Level, r.XP), r.Gold, f.economy.Rarities[r.Quality]), Done: i == len(r.Steps)}
+		row.Region = r.Name
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
 		if i > 0 {
 			row.Description += "  •  " + r.Steps[i-1].Text
 		} else {
+			row.Offer = true
 			row.Progress = "Available"
 			row.Description += "  •  " + r.Brief
 		}
@@ -513,12 +518,13 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	n := f.Marks["hunt:"+h.Host]
 	host := f.place(h.Host)
 	xp := f.questXP(r.Level, h.XP)
-	row := journalEntry{ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s gear", xp, h.Gold, f.economy.Rarities[h.Quality]), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
+	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s gear", xp, h.Gold, f.economy.Rarities[h.Quality]), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
 	switch {
 	case row.Done:
 		row.Progress = "Complete"
 		row.Action = ""
 	case f.Marks[h.Host] == 0:
+		row.Offer = true
 		row.Label = "Talk to " + host.Name
 		row.Objective = "Meet " + host.Name
 		row.Description += " • " + h.Objective + " • " + f.huntObjective(h)

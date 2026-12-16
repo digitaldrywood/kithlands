@@ -298,7 +298,7 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if p.Mode == "ferry" && t.active && t.load && !t.done && !t.ready {
 		frame.Detour.Cargo = d.ID
 	}
-	row := journalEntry{Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Done: t.done}
+	row := journalEntry{Offer: t.status() == "offer", Region: f.almanac.Places[d.ID].Name, Level: p.Level, ID: detourID(d.ID), Name: p.Name, Description: p.Hook, Objective: aim.Name, Progress: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(p), Done: t.done}
 	if t.active {
 		row.Description = p.Help
 		if frame.Detour.Work != "" {
