@@ -231,6 +231,7 @@ type fieldEvent struct {
 }
 
 type fieldOption struct {
+	Mark         *point `json:"mark,omitempty"`
 	MissingTrade string `json:"missing_trade,omitempty"`
 	ID           string `json:"id"`
 	Label        string `json:"label"`

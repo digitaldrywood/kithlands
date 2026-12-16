@@ -88,29 +88,45 @@ func (f *fieldSession) checkWaysides() error {
 	return nil
 }
 
-func (f *fieldSession) visitWayside(p point) {
-	if f.Home == nil && f.Contract == nil && f.Visiting == "" {
-		return
+func (f *fieldSession) waysideClue() (string, int, trailStop) {
+	id := f.homelandID()
+	if id == "" || f.Progress.HP[f.Leader] <= 0 || f.gathering != "" {
+		return "", 0, trailStop{}
 	}
-	d := f.heritageStory()
-	if d.Wayside == nil || f.Progress.HP[f.Leader] <= 0 {
-		return
+	w := f.story(id).Wayside
+	if w == nil {
+		return "", 0, trailStop{}
 	}
-	key := "trail:" + d.ID
-	seen := f.Marks[key]
-	for i, stop := range d.Wayside.stops {
-		if seen&(1<<i) != 0 || p.dist(stop.point) > 1.9 {
+	seen := f.Marks["trail:"+id]
+	for i, stop := range w.stops {
+		if seen&(1<<i) != 0 || f.anchor().dist(stop.point) > 1.9 {
 			continue
 		}
-		f.questItem(key, 1<<i)
-		f.Progress.Message = stop.Name + "   ·   Clue in Journal → Trails"
+		for _, e := range f.Foes {
+			if e.Chasing {
+				return "", 0, trailStop{}
+			}
+		}
+		return "examine:" + id + ":" + strconv.Itoa(i), 1 << i, stop
+	}
+	return "", 0, trailStop{}
+}
+
+func (f *fieldSession) examineWayside(command string) {
+	action, bit, stop := f.waysideClue()
+	if action == "" || action != command {
 		return
 	}
+	f.questItem("trail:"+f.homelandID(), bit)
+	f.Progress.Message = stop.Name + "   ·   Clue in Journal → Trails"
 }
 
 func (w *wayside) full() int { return (1 << len(w.stops)) - 1 }
 
 func (f *fieldSession) trailFrame(frame *fieldFrame) {
+	if action, _, stop := f.waysideClue(); action != "" {
+		frame.Nearby = append(frame.Nearby, fieldOption{ID: action, Label: "Examine " + stop.Name, Mark: &stop.point})
+	}
 	for i := range f.storyDefs {
 		d := &f.storyDefs[i]
 		visits := f.Marks["trail:"+d.ID]

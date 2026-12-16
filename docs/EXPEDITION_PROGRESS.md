@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Examine the trail marks
+
+Crossing a mark no longer adds a clue. Stand within 1.9 metres and press F when Examine is the first prompt, tap the prompt, click the mark or open Journal → Trails and select Examine. Already collected clues stay in the journal. The server checks the party’s current homeland, distance, leader health, gathering and combat before recording a clue. The first interaction at another nearby quest or gathering site keeps priority.
+
+TestWaysideWalk walked the 26 stops in all nine homelands, tried remote and wrong-region inputs, checked combat and repeated presses, saved and reloaded after every clue and answered each mystery. These were navigation tests with combat isolated. Mac Metal captured [Willow Bank](proofs/expedition-examine-7iJMsRP8/mac-before.webp) and [the first finding](proofs/expedition-examine-7iJMsRP8/mac-journal.webp) with F and completed [Nursery Shoal](proofs/expedition-examine-7iJMsRP8/shoal.webp) with a click. Chromium used [Examine in the journal](proofs/expedition-examine-7iJMsRP8/web-inside.webp) to [read the evidence](proofs/expedition-examine-7iJMsRP8/web-after.webp). A portrait touch test at [Cinder Saddle](proofs/expedition-examine-7iJMsRP8/touch-before.webp) sent [one command](proofs/expedition-examine-7iJMsRP8/touch-after.webp). The first automated tap hit the ground below the prompt and earned nothing.
+
+Ran go test . -run '^TestWaysideWalk$' -count=1 and go vet . in server/cmd/mill_preview, make balance-sim and FIELD_PORT=21014 bash scripts/expedition.command build.
+
 ## December 16 · Honeyhill between harvests
 
 Rowan can follow the honey lead back to the shelter even when the hive is gone. The empty stand marks the point where the hive returns. The three smaller hives on the shelf are scenery. The shelter shares one mesh and the bees use the same instancing code as the road quest. Inspected [Mac empty](proofs/expedition-honeyhill-C8csmP5r/mac-empty.webp), [Mac full](proofs/expedition-honeyhill-C8csmP5r/mac-full.webp), [Web empty](proofs/expedition-honeyhill-C8csmP5r/web-empty.webp) and [Web full](proofs/expedition-honeyhill-C8csmP5r/web-full.webp) after manually looting the first and second marked drops from separate copies of a fresh campaign.

@@ -55,12 +55,8 @@ func (f *fieldSession) walkLeader(dt float64) {
 func (f *fieldSession) move(dt float64) {
 	f.escort(dt)
 	f.lockTick(dt)
-	before := f.anchor()
 	f.walkLeader(dt)
 	next := f.anchor()
-	if before != next {
-		f.visitWayside(next)
-	}
 	side := f.wingAxis()
 	focus := f.formationTarget()
 	for j := 1; j < f.Progress.Size; j++ {

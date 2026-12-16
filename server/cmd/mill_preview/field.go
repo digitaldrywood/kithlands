@@ -498,6 +498,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if bagPreference(c.Action) {
 		f.commerce(c.Action)
 		c.Action = ""
+	} else if strings.HasPrefix(c.Action, "examine:") {
+		f.examineWayside(c.Action)
+		c.Action = ""
 	} else if f.journalAction(c.Action) {
 		c.Action = "" // Changing display preferences must not interrupt gathering.
 	}

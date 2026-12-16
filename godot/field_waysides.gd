@@ -44,7 +44,7 @@ static func _bearing(state: Dictionary, stop: Dictionary) -> String:
 	var hero: Dictionary = state.party[int(state.leader)]
 	var offset := Vector2(stop.x - hero.x, stop.z - hero.z)
 	if offset.length() <= 1.9:
-		return "Step across the mark"
+		return "Examine the mark nearby"
 	var index := posmod(roundi(offset.angle() / (PI / 4.0)), 8)
 	return (
 		"%d m %s" % [roundi(offset.length()), ["E", "SE", "S", "SW", "W", "NW", "N", "NE"][index]]
@@ -67,8 +67,12 @@ func describe(book, entry: Dictionary, lines: PackedStringArray) -> void:
 		book._alternate(command + "2", card.answers[1])
 	else:
 		var where := "" if entry.local else "Open Roster → Hero stories to visit %s. " % card.region
-		lines.append(where + "Find the %s marks. Walk across them in any order." % card.emblem)
+		lines.append(where + "Find the %s marks. Select Examine beside each one, in any order." % card.emblem)
+		for option in book.state.nearby:
+			if option.id.begins_with("examine:%s:" % card.id):
+				book._action(option.id, option.label)
 	lines.append(card.lead)
+	var missing := PackedStringArray()
 	for i in card.stops.size():
 		var stop: Dictionary = card.stops[i]
 		var found := bool(int(record.get("seen", 0)) & (1 << i))
@@ -77,7 +81,10 @@ func describe(book, entry: Dictionary, lines: PackedStringArray) -> void:
 			label += "   ·   " + _bearing(book.state, stop)
 		var line := "[color=#%s]%s[/color]" % ["f3ce87" if found else "aabed0", label]
 		if found:
-			line += "\n" + stop.note
-		lines.append(line)
+			lines.append(line + "\n" + stop.note)
+		else:
+			missing.append(line)
+	if not missing.is_empty():
+		lines.append("\n".join(missing))
 	if not entry.done:
 		lines.append("Company reward   ·   " + title)

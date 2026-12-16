@@ -663,6 +663,13 @@ func handle_click(event: InputEventMouseButton) -> void:
 				base.y = region.footing.height(base)
 				if camera.global_position.distance_to(base) < 40.:
 					supplies[source.id] = base
+		for option in state.nearby:
+			if option.has("mark"):
+				var mark := point(option.mark)
+				mark.y = region.footing.height(mark)
+				if Pick._gap(camera, mouse, mark, mark + Vector3.UP * .12, .5, hud.touch) < INF:
+					order(option.id)
+					return
 		var supply := pick_supply(camera, mouse, supplies, hud.touch)
 		if supply:
 			order("use:" + supply)

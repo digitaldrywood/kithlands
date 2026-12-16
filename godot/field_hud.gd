@@ -392,6 +392,8 @@ func _interact_option(option: Dictionary) -> void:
 		craft.emit(option.missing_trade)
 	elif id in ["@mail", "@vault"]:
 		storage_requested.emit(2 if id == "@mail" else 3)
+	elif id.begins_with("examine:"):
+		ordered.emit(id)
 	elif id == "@roster":
 		recruit.emit()
 	else:
