@@ -6,6 +6,15 @@ const ANGLE := -.38
 var props: Array[Dictionary] = []
 var swarm: MultiMesh
 var basin: ShaderMaterial
+var glass: ShaderMaterial
+
+
+func window(region: Node, item: Array) -> void:
+	var rack := preload("res://lantern_window.gd").new("Candlefen")
+	var window_mesh := rack.mount(region, Vector3(item[1], item[5], item[2]), item[4])
+	window_mesh.scale *= float(item[3])
+	glass = rack.glass
+	_lantern(window_mesh, Vector3(0, 1.62, .34), Color("ffae48"))
 
 
 func mount(region: Node, site: Dictionary) -> void:
@@ -76,6 +85,8 @@ func sync(quests: Array) -> void:
 			if prop.route != quest.id:
 				continue
 			var finished: bool = progress >= prop.index
+			if glass and prop.kind == "RoadBell" and (not prop.known or finished != prop.finished):
+				glass.set_shader_parameter("returned", finished)
 			if not prop.known:
 				prop.amount = float(finished)
 			if finished and not prop.finished:

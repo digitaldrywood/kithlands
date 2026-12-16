@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The seventh light
+
+[Quay comparison](proofs/expedition-lio-vVmg4PSp/quay.webp) and [lantern detail](proofs/expedition-lio-vVmg4PSp/window.webp) on Metal show a continuous boardwalk and six small lamps around the Cricket’s larger lantern. The central glass stays dark until the bell rings. [Chrome](proofs/expedition-lio-vVmg4PSp/chrome.webp) shows the return, explicit claim and reload. The browser sent only use:brine_home and reply:complete:brine. Alden stayed at the quay. His receipt and save held 52 XP, 40 gold and Weir vambraces of the Fox. Repeating the reply after reload paid nothing.
+
+Passed `make validate-data`, `FIELD_PORT=20979 bash scripts/expedition.command build` and `godot --headless --path godot --script "$PWD/scripts/field_road_test.gd" -- "$PWD/shared/field_wilderness.json"` with source meshes and the exported frontier pack. The test checks the lamp before and after the bell, after turn-in and on a fresh quest.
+
 ## December 16 · Fractional quest payouts
 
 The [Classic server quest calculation](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190) rounds reduced XP up. A level 8 hero turning in a level 1 quest worth 12 XP now receives 8 instead of 7. Kithlands uses its own base rewards and level curve. Completed receipts remain unchanged.

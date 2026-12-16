@@ -61,6 +61,14 @@ func verify() -> void:
 	check(
 		view.props.size() == 16 and host.placed.size() == 32, "Each station needs two unique meshes"
 	)
+	for item in world.wilderness.decor:
+		if item[0] == "LanternWindow":
+			view.window(host, item)
+	check(view.glass != null, "Missing lamplighter window")
+	if view.glass:
+		for progress in [4, 5, 6, 0]:
+			view.sync([{"id": "brine", "steps_done": progress}])
+			check(view.glass.get_shader_parameter("returned") == (progress >= 5), "Wrong seventh light")
 	var wreck := host.get_node_or_null("Cricket") as MeshInstance3D
 	check(wreck != null and wreck.visible and wreck.mesh != null, "Missing wreck and fishing net")
 	if wreck:

@@ -63,7 +63,10 @@ func _elevation(p: Vector2, shore: float, bank: float) -> float:
 func _initialize_land() -> void:
 	_terrain_kit()
 	for item in _world.wilderness.decor + _world.get("crossing", {}).get("decor", []):
-		place(item[0], item[1], item[2], item[3], item[4], item[5])
+		if item[0] == "LanternWindow":
+			evidence.window(self, item)
+		else:
+			place(item[0], item[1], item[2], item[3], item[4], item[5])
 		scatter.append(Rect2(item[1] - 0.64, item[2] - 0.64, 1.28, 1.28))
 	for block in _world.blocks:
 		if not block.get("wild") or block.get("delta"):
