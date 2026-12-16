@@ -221,6 +221,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		if err = f.checkExpedition(&saved); err != nil {
 			return nil, err
 		}
+		f.migrateHunts(&saved)
 		// Prologues gate recruiting, not the legacy battle count.
 		check := saved.Progress
 		check.Wins = max(check.Wins, check.Size-1)
@@ -239,8 +240,8 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 					old.point, _ = f.mesh.project(old.point)
 					old.Level, old.Name, old.Aggro = next.Level, next.Name, next.Aggro
 					old.MaxHP = f.tideMax(next, saved.Rescue)
-					if level := saved.Hunting[old.ID]; level > 0 {
-						f.economy.Hunts.apply(&old, level)
+					if saved.Hunting[old.ID] > 0 {
+						f.economy.Hunts.apply(&old)
 					}
 					old.HP = min(old.HP, old.MaxHP)
 					f.Foes[i] = old

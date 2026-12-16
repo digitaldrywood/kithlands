@@ -20,6 +20,10 @@ The regression tests for both conditions run in the regular Go suite. The archiv
 
 The corrected archive run completed in 555.565 seconds. Local logs are `client/tmp/archive-repaired-1797097167.log`, `client/tmp/archive-veteran-1797096801.log` and `client/tmp/archive-tempest-1797096873.log`.
 
+## December 16 rare hunt migration
+
+The first full archive run stopped at an active level 12 Aurik in a level 4 region. A fresh hunt at the same site appeared at level 4. After migration all 856 snapshots passed TestSaveArchive and all 57 quest IDs present in those saves retained consistent levels. The resumed set included 170 in combat, 14 in contracts and 57 on voyages. These counts overlap. [The same saved hunt in Metal and Chrome](proofs/expedition-aurik-jpO3HRMK/hunt.webp) shows the level 15 company with a level 4 target. TestLegacyScaledHunts separately exercised partial damage across all 14 targets and a one-HP survivor.
+
 ## December 15 quest and movement checks
 
 At 495a99bf all 856 snapshots passed the load, save, reload, play and reload checks. Six disjoint groups of copied files covered the archive. Counts overlap. There were 333 solo runs, 442 trios, 14 contracts, 57 voyages and 172 in combat. After resuming, 716 moved and 431 used skills. TestResumeArchivedStories also finished 64 distinct starter checkpoints using the whole archive.

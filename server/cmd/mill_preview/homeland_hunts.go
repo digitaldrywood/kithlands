@@ -83,15 +83,12 @@ type huntPreview struct {
 
 func (f *fieldSession) huntPreview(id string) *huntPreview {
 	h := f.economy.Hunts.Homelands[id]
-	v := &huntPreview{Name: h.Name, Level: f.quarryLevel(h.ID), Trophy: h.Trophy.Name, Active: f.Hunting[h.ID] > 0}
+	v := &huntPreview{Name: h.Name, Level: h.baseLevel, Trophy: h.Trophy.Name, Active: f.Hunting[h.ID] > 0}
 	if v.Active {
 		v.Lead = h.Trail
 	} else if p := f.trophyPile(&h.huntTarget); p != nil {
 		v.Unclaimed = true
 		v.Lead = "Return to collect your trophy. Open the journal to track it."
-		if p.HuntLevel > 0 {
-			v.Level = p.HuntLevel
-		}
 	} else {
 		r := f.rareCall(f.story(id))
 		v.Lead = r.StationName + " · " + r.Ingredients

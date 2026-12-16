@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Older rare hunts
+
+The archive test found a level 12 Aurik in a level 4 district. Four historical files had the numeric level 12 active and four used the older boolean. [Mac Metal and Chrome](proofs/expedition-aurik-jpO3HRMK/hunt.webp) show the tracker and journal after loading a copy of the first failing file. Both reported level 4 and 470 maximum HP for the hunt with the company at level 15. The test for all 14 legacy summons checks health, progression and paid calls across two loads and verifies an unclaimed trophy still points to the body. The migration keeps the fraction of remaining health to the nearest whole point and keeps living enemies alive.
+
+Passed `go vet ./cmd/mill_preview` and `go test -race ./cmd/mill_preview -run '^Test(LegacyScaledHunts|OldHuntLevel|HomelandHuntGuide|EveryQuarryAcrossLevels|HuntFromBoss|SunwashGuardianReturn|SunwashOldLoot|FixedWorldAcrossLevels|EveryJournalLevel)$' -count=1 -v`. A copy of the current development save also passed TestSaveArchive with nine quest levels.
+
 ## December 16 · Sunwash sluice
 
 A delayed return to Lockjaw reproduced a second fight after credit. The tracker now counts down a prior kill before credit. After credit the patrol waits for the player to open the grate. [Mac Metal](proofs/expedition-sluice-979rXfXu/metal.webp) and [Chrome](proofs/expedition-sluice-979rXfXu/chrome.webp) show the closed gate, lift, current and reload. The gate click sent one site action, left the party still and made Fen the turn-in. [Portrait Chrome](proofs/expedition-sluice-979rXfXu/touch.webp) shows separate interactions. A tap on Loot sent one approach command. The leader detoured 2.45 m sideways around the wall, reaching Lockjaw’s 64 gold. An older drop under the structure moved onto reachable ground and could only pay once.
@@ -176,7 +182,7 @@ Passed `KITHLANDS_PILOT_STUDY=1 KITHLANDS_PILOT_SAVE="$out/flood.json" go test .
 
 ## December 16 · Fixed regional difficulty audit
 
-The [Classic zone list](https://warcraft.wiki.gg/wiki/Zones_by_level_%28Classic%29) shows overlapping level ranges. The [vanilla server reference](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) describes yellow enemies within two levels and the gray cutoff. The [quest XP reference](https://warcraft.wiki.gg/wiki/Experience_point) describes reduced returns for older work. Kithlands uses its own 15 levels, base awards, shared company progression and personal training. Candlefen, Hartwood, Sootscar and Cloudbreak have level 2, 4, 6 and 8 work respectively. Older saved summons retain their rolled level until defeated.
+The [Classic zone list](https://warcraft.wiki.gg/wiki/Zones_by_level_%28Classic%29) shows overlapping level ranges. The [vanilla server reference](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) describes yellow enemies within two levels and the gray cutoff. The [quest XP reference](https://warcraft.wiki.gg/wiki/Experience_point) describes reduced returns for older work. Kithlands uses its own 15 levels, base awards, shared company progression and personal training. Candlefen, Hartwood, Sootscar and Cloudbreak have level 2, 4, 6 and 8 work respectively. This check originally missed [older summoned enemies](#december-16--older-rare-hunts).
 
 TestRegionalQuestDifficulty checks authored patrols, including dormant guardians, against quest and district levels. TestEveryQuarryAcrossLevels calls all 14 rare hunts at each level and checks journal level, health, power and base XP. These checks exercise combat data directly without bypassing prerequisites in play. The existing checks covered 178 patrols and 86 journal entries. The full `make test` run passed before adding these two tests. Passed `go test ./cmd/mill_preview -run '^Test(RegionalQuestDifficulty|EveryQuarryAcrossLevels|FixedDifficultyExperience|FixedWorldAcrossLevels|EveryJournalLevel|VeteranWaveLevels|ContractKillExperience|RemoteQuestAction|QuarryJournal|HomelandHuntGuide)$' -count=1 -v`, `go vet ./cmd/mill_preview` and `make balance-sim`. No runtime changes were needed for these checks.
 

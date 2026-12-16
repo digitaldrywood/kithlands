@@ -153,15 +153,12 @@ func (f *fieldSession) huntEntry(h *huntTarget, region, ground string) journalEn
 	landmark, _, _ := strings.Cut(h.Trail, ".")
 	q := journalEntry{
 		ID: h.ID, Local: true, Hunt: true, Name: h.Name, Region: region,
-		Level: f.quarryLevel(h.ID), Reward: h.Trophy.Name, Icon: h.Trophy.Icon,
+		Level: h.baseLevel, Reward: h.Trophy.Name, Icon: h.Trophy.Icon,
 		Description: h.Trail, Objective: landmark,
 		Progress: "Rare hunt", NextSite: ground,
 	}
 	if f.Hunting[h.ID] == 0 {
 		if p := f.trophyPile(h); p != nil {
-			if p.HuntLevel > 0 {
-				q.Level = p.HuntLevel
-			}
 			q.Objective = "Loot " + h.Trophy.Name
 			q.Progress = "Defeated"
 			q.Description = "Return to the fallen " + h.Name + " and collect the trophy."
@@ -215,28 +212,16 @@ func (f *fieldSession) quarryRows(frame *fieldFrame, home fieldSite) {
 	}
 }
 
-func (f *fieldSession) quarryLevel(id string) int {
-	if level := f.Hunting[id]; level > 0 {
-		return level
-	}
-	return f.callLevel(id)
-}
-
 func (f *fieldSession) quarryHint(id string) string {
 	t := f.economy.Hunts.bySite[id]
-	level := f.quarryLevel(id)
-	return fmt.Sprintf("Lv %d · %s Trophy · %s", level, t.Trail, t.Trophy.Name)
+	return fmt.Sprintf("Lv %d · %s Trophy · %s", t.baseLevel, t.Trail, t.Trophy.Name)
 }
 
-func (f *fieldSession) callLevel(id string) int {
-	return f.economy.Hunts.bySite[id].baseLevel
-}
-
-func (b *huntBook) apply(e *foeState, level int) {
+func (b *huntBook) apply(e *foeState) {
 	t := b.bySite[e.ID]
-	e.Level = level
+	e.Level = t.baseLevel
 	e.Name = t.Name
-	e.MaxHP = t.Health + (level-t.baseLevel)*b.HealthPerLevel
+	e.MaxHP = t.Health
 	e.Livery = t.Livery
 }
 
@@ -245,15 +230,13 @@ func (f *fieldSession) callQuarry(id string) {
 	if f.Hunting == nil {
 		f.Hunting = map[string]int{}
 	}
-	if f.Hunting[id] == 0 {
-		f.Hunting[id] = f.callLevel(id)
-	}
+	f.Hunting[id] = t.baseLevel
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID != id {
 			continue
 		}
-		f.economy.Hunts.apply(e, f.Hunting[id])
+		f.economy.Hunts.apply(e)
 		e.disengage()
 		e.Returning = false
 		e.Respawn = 0

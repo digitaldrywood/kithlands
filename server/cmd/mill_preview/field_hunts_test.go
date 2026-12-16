@@ -328,6 +328,52 @@ func TestHuntFixedLevelAndTiming(t *testing.T) {
 	}
 }
 
+func TestLegacyScaledHunts(t *testing.T) {
+	f := marchingTrio(t)
+	book := &f.economy.Hunts
+	for id, target := range book.bySite {
+		f.callQuarry(id)
+		e := f.foe(id)
+		e.Level = target.baseLevel + book.MaxExtraLevels
+		f.Hunting[id] = e.Level
+		e.MaxHP += book.MaxExtraLevels * book.HealthPerLevel
+		e.HP = e.MaxHP / 2
+	}
+	f.foe("mine").HP = 1
+	gold, xp := f.Gold, f.Progress.XP
+	path := filepath.Join(t.TempDir(), "scaled.json")
+	for range 2 {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		next, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for id, target := range book.bySite {
+			e := next.foe(id)
+			want := target.Health / 2
+			if id == "mine" {
+				want = 1
+			}
+			if e == nil || e.Level != target.baseLevel || e.MaxHP != target.Health || e.HP != want || next.Hunting[id] != target.baseLevel {
+				t.Fatalf("%s expected level %d at %d/%d HP, got %+v", id, target.baseLevel, want, target.Health, e)
+			}
+		}
+		if next.Gold != gold || next.Progress.XP != xp {
+			t.Fatal("migrating a paid hunt changed progression")
+		}
+		f = next
+	}
+	target := book.bySite["mine"]
+	delete(f.Hunting, target.ID)
+	f.AutoLoot = false
+	f.drop(lootPile{Name: target.Name, HuntLevel: 12, Items: []fieldItem{target.Trophy}})
+	if row := f.huntEntry(target, "", target.Ground); row.Level != target.baseLevel || row.TrophySite == nil {
+		t.Fatal("legacy trophy changed the quest level or disappeared", row)
+	}
+}
+
 func TestOldHuntLevel(t *testing.T) {
 	f := marchingTrio(t)
 	f.callQuarry("mine")

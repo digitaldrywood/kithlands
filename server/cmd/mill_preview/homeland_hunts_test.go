@@ -43,8 +43,8 @@ func TestHomelandHuntGuide(t *testing.T) {
 				t.Fatal("missing paid trail", v)
 			}
 			f.Hunting[h.ID]++
-			if v = preview(); v.Level != h.Level+1 {
-				t.Fatal("lost legacy hunt level", v)
+			if v = preview(); v.Level != h.Level {
+				t.Fatal("legacy hunt changed the homeland level", v)
 			}
 		})
 	}

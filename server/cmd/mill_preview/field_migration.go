@@ -40,3 +40,19 @@ func (f *fieldSession) decodeExpedition(data []byte, s *expedition) error {
 	}
 	return nil
 }
+
+func (f *fieldSession) migrateHunts(s *expedition) {
+	for id, level := range s.Hunting {
+		target := f.economy.Hunts.bySite[id]
+		if target.baseLevel == level {
+			continue
+		}
+		s.Hunting[id] = target.baseLevel
+		for i := range s.Foes {
+			e := &s.Foes[i]
+			if e.ID == id && !s.Contract.owns(id) && e.HP > 0 && e.MaxHP > 0 {
+				e.HP = max(1, (min(e.HP, e.MaxHP)*target.Health+e.MaxHP/2)/e.MaxHP)
+			}
+		}
+	}
+}
