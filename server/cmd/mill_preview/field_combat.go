@@ -500,7 +500,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		e.Chasing = false
 		return
 	}
-	if e.HP == 0 && f.Contract.owns(e.ID) {
+	if e.HP == 0 && (f.Contract.owns(e.ID) || f.regionalGuardianHeld(e.ID)) {
 		return
 	}
 	spec := f.combatSpec(e.fieldEnemy)

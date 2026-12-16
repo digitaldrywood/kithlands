@@ -253,6 +253,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		}
 		saved.Foes = f.Foes
 		f.expedition = saved
+		f.restoreRegionalGuardians()
 		f.preserveLegacyOrders()
 		if err = f.restoreArmor(); err != nil {
 			return nil, err

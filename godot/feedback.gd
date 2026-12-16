@@ -362,6 +362,13 @@ func silence() -> void:
 	voices = 0
 
 
+func chapel_bell(at: Vector2) -> void:
+	if not sounds.has("shell_bell"):
+		sounds["shell_bell"] = _station_voice(true)
+	play_effect("shell_bell", at, 1., .375)
+	play_effect("shell_bell", at, -6., .752)
+
+
 func _station_voice(bell: bool) -> AudioStreamWAV:
 	var wave := AudioStreamWAV.new()
 	wave.mix_rate = 12000

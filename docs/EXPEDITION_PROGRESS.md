@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · A guardian kill survives the trip home
+
+[Metal](proofs/expedition-bell-AC7vYlK2/metal.webp) and [Chrome](proofs/expedition-bell-AC7vYlK2/chrome.webp) show the chapel bell before and after F. From the font, a solo Alden walked 132 m, survived three encounters with a low of 34% health and saved after Saltmaw. Chrome issued only use:brine_3. Alden stayed at (69, 160) while the tracker switched to Lio. The bell played two pitched voices on Metal.
+
+All four regional stories hold a credited guardian until the site action. Before credit, the objective shows the remaining respawn time if the guardian is already down. TestRegionalGuardianReturn reproduced the extra fight in all four regions before the fix. Passed `go test -race ./cmd/mill_preview -run '^Test(WildStories|RegionalGuardian.*|EveryJournalLevel)$' -count=1`, `go vet ./cmd/mill_preview`, `make validate-data`, `make balance-sim`, `FIELD_PORT=20975 bash scripts/expedition.command build` and field_road_test.gd against source and exported assets.
+
 ## December 16 · The shell font at Candlefen
 
 [Mac Metal](proofs/expedition-font-FqKmwPj9/metal.webp) shows the old and new finishes, then an empty basin and a restored lantern. The water follows the floating raft, and a broken gold reflection extends east toward the bell. A staged copy of Alden’s harvest consumed one night reed and moved route:brine from 3 to 4. On reload the supply count stayed at zero and the light followed the raft in three samples. [Chromium](proofs/expedition-font-FqKmwPj9/web.webp) recorded one use of brine_2. The next action was brine_3 at the eastern bell. The leader stayed at (−63.1, 154.4) through a camera turn.

@@ -120,13 +120,29 @@ func TestWildStories(t *testing.T) {
 				f.give(step.Item, 1)
 			}
 			if step.Guardian != "" {
+				enemy := f.foe(step.Guardian)
+				hp := enemy.HP
+				enemy.HP, enemy.Respawn = 0, 12.5
 				f.wildSite(site)
-				if f.wildStep(r) != i {
-					t.Fatal("bypassed guardian")
+				if f.wildStep(r) != i || !strings.HasSuffix(f.Progress.Message, "13s") {
+					t.Fatal("early guardian defeat", f.Progress.Message)
 				}
-				f.questKill(f.foe(step.Guardian))
+				enemy.HP, enemy.Respawn = hp, 0
+				f.questKill(enemy)
+				o, ok := f.wildOption(site)
+				dest, goal := f.routeObjective(r, step)
+				if !ok || dest.ID != site.ID || goal != step.Cleared || o.Label != goal {
+					t.Fatal("missing guardian follow-up", r.ID, o, goal)
+				}
 			}
+			before := len(f.events)
 			f.wildSite(site)
+			if step.Guardian != "" {
+				f.wildSite(site)
+				if len(f.events) != before+1 || f.events[before].Kind != "chime" || f.events[before].Target != site.ID {
+					t.Fatal("expected a single signal", r.ID, f.events[before:])
+				}
+			}
 			switch i {
 			case 0:
 				check("offer")

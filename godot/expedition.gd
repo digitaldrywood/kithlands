@@ -1141,6 +1141,9 @@ func play_event(hit: Dictionary) -> void:
 		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
+		if site.get("prop") == "RoadBell":
+			feedback.chapel_bell(Vector2(site.x, site.z))
+			return
 		if site.get("kind") == "detour" and site.story in ["fenn", "rook", "vara", "brin"] and site.index > 0:
 			var errand: Dictionary = state.detour if state.get("detour") else {}
 			feedback.signal_station(

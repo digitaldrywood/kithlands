@@ -13,8 +13,8 @@ import (
 )
 
 type wildStep struct {
-	Site, Objective, Text, Item, Source, Guardian string
-	Recovery                                      int
+	Site, Objective, Text, Item, Source, Guardian, Cleared string
+	Recovery                                               int
 }
 type wildHuntTarget struct {
 	Kind, Name, Creature, Livery string
@@ -146,7 +146,7 @@ func (f *fieldSession) checkWild() error {
 		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
-			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || f.foe(s.Guardian).Level != r.Level || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
+			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (s.Cleared == "" || f.foe(s.Guardian) == nil || f.foe(s.Guardian).Level != r.Level || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
 				return fmt.Errorf("invalid wilderness stage %s", s.Site)
 			}
 		}
@@ -190,7 +190,11 @@ func (f *fieldSession) wildOption(s fieldSite) (option, bool) {
 		}
 		i := f.wildStep(r)
 		if i < len(r.Steps) && r.Steps[i].Site == s.ID {
-			return option{ID: s.ID, Label: r.Steps[i].Objective}, true
+			label := r.Steps[i].Objective
+			if r.Steps[i].Guardian != "" {
+				_, label = f.routeObjective(r, r.Steps[i])
+			}
+			return option{ID: s.ID, Label: label}, true
 		}
 	}
 	return o, false
@@ -257,7 +261,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 		}
 		step := r.Steps[i]
 		if step.Guardian != "" && f.Marks["guardian:"+step.Guardian] == 0 {
-			f.Progress.Message = "First defeat " + f.wild.Foes[step.Guardian].Name
+			_, f.Progress.Message = f.routeObjective(r, step)
 			return true
 		}
 		if step.Item != "" && !f.take(step.Item, 1) {
@@ -265,6 +269,9 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			return true
 		}
 		f.questItem("route:"+r.ID, 1)
+		if step.Guardian != "" {
+			f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
+		}
 		f.Progress.Message = step.Text
 		return true
 	}
@@ -336,6 +343,17 @@ func (f *fieldSession) recoverSupply(e *foeState, pile *lootPile) {
 }
 
 func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, string) {
+	if step.Guardian != "" {
+		if f.Marks["guardian:"+step.Guardian] > 0 {
+			return f.place(step.Site), step.Cleared
+		}
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.ID == step.Guardian && e.HP == 0 && e.Respawn > 0 {
+				return f.place(step.Site), fmt.Sprintf("%s returns in %ds", f.wild.Foes[step.Guardian].Name, int(math.Ceil(e.Respawn)))
+			}
+		}
+	}
 	if step.Item == "" || f.count(step.Item) > 0 {
 		return f.place(step.Site), step.Objective
 	}
@@ -537,6 +555,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if dest.ID != "" {
 			row.Action = "use:" + dest.ID
 			row.Label = dest.Name
+			if r.Steps[i].Guardian != "" {
+				row.Label = objective
+			}
 		}
 		row.Ready = i == len(r.Steps)-1
 		if row.Ready {

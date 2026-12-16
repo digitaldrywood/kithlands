@@ -46,6 +46,7 @@ it complete.
 - [x] Tie the [wreck of the Cricket](proofs/expedition-cricket-iSdTeUtf/cricket.webp) to the Pearl Cut clue. Check its lamp, sail and manual continuation on Metal and Chrome.
 - [x] Give night reeds a distinct silhouette beside ordinary rushes. Update the guide illustration and verify [harvesting in Candlefen](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) on Mac and Chrome.
 - [x] Direct trained gatherers to [local patrols while a node regrows](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp). Keep already dropped quest items ahead of both options.
+- [x] Keep guardian credit through delayed returns and reloads across all four regional stories. Check the [manual bell interaction](proofs/expedition-bell-AC7vYlK2/chrome.webp) after Saltmaw.
 - [x] Cover all 20 Far Roads hunting grounds with local search guidance, [respawn timing](proofs/expedition-stations-eqpGWPHX/grounds.webp) and guardian and patrol level checks.
 - [x] Show the [rolled item and equipped stat changes](proofs/expedition-comparison-UfThXdy4/metal.webp) before claiming gear in quest host conversations. Verify an upgrade and an equivalent item against actual equipment.
 - [x] Let players compare and [choose one of two pieces of equipment](proofs/expedition-prize-Yd8tsI4b/prize.webp) on all nine homeland errands. Check all 38 starting careers and [portrait touch controls](proofs/expedition-prize-Yd8tsI4b/touch.webp).

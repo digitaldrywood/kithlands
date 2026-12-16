@@ -435,6 +435,28 @@ func (f *fieldSession) guardianObjective(id string) bool {
 	if id == f.wild.Delta.Tale.Guardian {
 		return f.Marks[deltaFlow] > 0 && f.Marks[deltaDone] == 0
 	}
+	return f.regionalGuardianObjective(id)
+}
+
+func (f *fieldSession) regionalGuardianHeld(id string) bool {
+	return f.Marks["guardian:"+id] > 0 && f.regionalGuardianObjective(id)
+}
+
+func (f *fieldSession) restoreRegionalGuardians() {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if f.regionalGuardianHeld(e.ID) {
+			e.Chasing, e.Returning = false, false
+			e.endWindup()
+			e.HP, e.Status, e.Respawn = 0, "Defeated", f.rules.Foes[e.Kind].Respawn
+			if f.Target == e.ID {
+				f.Target = ""
+			}
+		}
+	}
+}
+
+func (f *fieldSession) regionalGuardianObjective(id string) bool {
 	for _, r := range f.wild.Regions {
 		i := f.wildStep(r)
 		if i < len(r.Steps) && r.Steps[i].Guardian == id {

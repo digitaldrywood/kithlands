@@ -79,7 +79,7 @@ func sync(quests: Array) -> void:
 			if not prop.known:
 				prop.amount = float(finished)
 			if finished and not prop.finished:
-				prop.since = Time.get_ticks_msec() * .001
+				prop.since = Time.get_ticks_msec() * .001 if prop.known else -30.
 			if prop.kind == "RoadFont" and not finished and prop.finished:
 				basin.set_shader_parameter("wick", Vector3.ZERO)
 			prop.finished = finished

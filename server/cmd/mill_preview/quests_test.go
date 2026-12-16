@@ -940,6 +940,87 @@ func TestPatrolSplitSave(t *testing.T) {
 	t.Fatal("missing patrol")
 }
 
+func TestRegionalGuardianReturn(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f := fresh(t)
+			i := slices.IndexFunc(r.Steps, func(s wildStep) bool { return s.Guardian != "" })
+			stage := r.Steps[i]
+			f.questItem("route:"+r.ID, i)
+			e := f.foe(stage.Guardian)
+			e.HP = 1
+			f.warp(e.point)
+			pulse(f, fieldCommand{Action: "engage:" + e.ID})
+			waitFor(t, f, func() bool { return e.HP == 0 })
+			if f.Marks["guardian:"+e.ID] != 1 {
+				t.Fatal("missing kill credit")
+			}
+			f.warp(f.place("camp").point)
+			for ticks := int(e.Respawn*10) + 5; ticks > 0; ticks-- {
+				f.fight(.1)
+			}
+			if e.HP != 0 || e.Chasing {
+				t.Fatal("credited guardian returned before interaction")
+			}
+			path := filepath.Join(t.TempDir(), "guardian.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			f, err := testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if f.foe(stage.Guardian) != nil || f.Marks["guardian:"+stage.Guardian] != 1 {
+				t.Fatal("lost guardian credit on reload")
+			}
+			approach := f.place(stage.Site).point
+			approach.X -= 10
+			f.warp(approach)
+			use(t, f, stage.Site)
+			if f.wildStep(r) != i+1 {
+				t.Fatalf("return blocked by %s, battle=%t, message=%q", e.Name, f.inBattle(), f.Progress.Message)
+			}
+			f.warp(f.place("camp").point)
+			for ticks := int(f.rules.Foes[e.Kind].Respawn*10) + 5; ticks > 0; ticks-- {
+				f.fight(.1)
+			}
+			if f.foe(stage.Guardian) == nil {
+				t.Fatal("guardian did not resume patrol after interaction")
+			}
+		})
+	}
+}
+
+func TestRegionalGuardianLegacyRespawn(t *testing.T) {
+	f := fresh(t)
+	r := f.wild.Regions[0]
+	i := slices.IndexFunc(r.Steps, func(s wildStep) bool { return s.Guardian != "" })
+	id := r.Steps[i].Guardian
+	f.questItem("route:"+r.ID, i)
+	f.questItem("guardian:"+id, 1)
+	e := f.foe(id)
+	f.warp(e.point)
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	if !e.Chasing {
+		t.Fatal("expected old save during repeated guardian fight")
+	}
+	path := filepath.Join(t.TempDir(), "legacy.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.inBattle() || next.foe(id) != nil || next.Target == id || next.Progress.XP != f.Progress.XP || len(next.Drops) != len(f.Drops) {
+		t.Fatal("restoring a credited guardian left combat active or paid another kill")
+	}
+	use(t, next, r.Steps[i].Site)
+	if next.wildStep(r) != i+1 {
+		t.Fatal(next.Progress.Message)
+	}
+}
+
 func TestRegionalGuardianCredit(t *testing.T) {
 	f := fresh(t)
 	check := func(e *foeState, key string, stage int) {

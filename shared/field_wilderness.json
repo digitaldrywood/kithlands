@@ -2074,6 +2074,7 @@
           "site": "brine_3",
           "objective": "Silence Saltmaw and ring the bell",
           "guardian": "brine_boss",
+          "cleared": "Ring the chapel bell",
           "text": "The bell answers from deep below. A child lifts a lantern from the seventh skiff."
         },
         {
@@ -2147,6 +2148,7 @@
           "site": "rowan_3",
           "objective": "Defeat the Hart and plant a new tree",
           "guardian": "rowan_boss",
+          "cleared": "Plant a new tree",
           "text": "Fresh green shoots pierce the ash. Return to Sable before the bees wake."
         },
         {
@@ -2220,6 +2222,7 @@
           "site": "clinker_3",
           "objective": "Break the Slag King’s hold and stoke the fire",
           "guardian": "clinker_boss",
+          "cleared": "Stoke the fire",
           "text": "Heat shimmers above the ward. A row of slippers appears on the windowsill."
         },
         {
@@ -2293,6 +2296,7 @@
           "site": "rime_3",
           "objective": "Drive away the White Howl and light the stair",
           "guardian": "rime_boss",
+          "cleared": "Light the stair",
           "text": "Beneath the wind you hear the choir. Their voices carry across the pass."
         },
         {
