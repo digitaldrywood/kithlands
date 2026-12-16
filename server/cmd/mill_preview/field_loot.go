@@ -18,15 +18,42 @@ type lootPile struct {
 
 type lootView struct {
 	lootPile
-	Near bool `json:"near"`
+	Near       bool              `json:"near"`
+	QuestItems map[string]string `json:"quest_items,omitempty"`
 }
 
 func (f *fieldSession) inReach(p point) bool {
 	return f.Progress.HP[f.Leader] > 0 && f.anchor().dist(p) <= 2.5 && f.mesh.clear(f.anchor(), p)
 }
 
+func (f *fieldSession) neededLoot(items []fieldItem, book []questDef) map[string]string {
+	var needed map[string]string
+	for _, item := range items {
+		for _, q := range book {
+			if q.Item == "" || q.Item != item.ID {
+				continue
+			}
+			if item.Delivery != "" && item.Delivery != q.ID || item.Delivery == "" && len(q.Sources) > 0 {
+				continue
+			}
+			if f.hostStatus(q) != "active" || f.deliveryCount(q) >= q.Goal {
+				continue
+			}
+			if needed == nil {
+				needed = map[string]string{}
+			}
+			needed[item.ID] = q.Name
+			if f.Pinned == q.ID {
+				break
+			}
+		}
+	}
+	return needed
+}
+
 func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 	out := []lootView{}
+	var book []questDef
 	for _, p := range f.Drops {
 		if f.anchor().dist(p.point) <= lootSight {
 			// Keep the saved template untouched. Use the same class form and
@@ -47,7 +74,14 @@ func (f *fieldSession) nearbyLoot(kits map[string]*gearLoadout) []lootView {
 				items[i] = f.fitted(m).ratedView()
 			}
 			p.Items = items
-			out = append(out, lootView{p, near})
+			view := lootView{lootPile: p, Near: near}
+			if !f.HideObjective && len(items) > 0 {
+				if book == nil {
+					book = f.openBook()
+				}
+				view.QuestItems = f.neededLoot(items, book)
+			}
+			out = append(out, view)
 		}
 	}
 	return out

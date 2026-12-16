@@ -139,10 +139,10 @@ func offer(origin: Vector2, touch: bool) -> void:
 	var action := "Collect" if _automatic else "Loot"
 	var heading := ("" if touch else "Y   ") + action + "  " + str(pile.name).get_slice(",", 0)
 	# Keep room for the icon and the keyboard hint on longer titles.
-	var title_width := _text_width(heading) + prompt.size.y + 20
+	var contents := _contents(pile)
+	var title_width := maxf(_text_width(heading), _text_width(contents)) + prompt.size.y + 20
 	prompt.size.x = clampf(ceilf(title_width), prompt.custom_minimum_size.x, 360.)
 	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
-	var contents := _contents(pile)
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name
@@ -156,6 +156,11 @@ func _text_width(text: String) -> float:
 
 # Count units in material stacks. Equipment may omit quantity.
 func _contents(pile: Dictionary) -> String:
+	if pile.has("quest_items"):
+		for item in pile.items:
+			if pile.quest_items.has(item.id):
+				var label := "Quest · " + str(item.name).get_slice(" · ", 0)
+				return label if _text_width(label) <= 275 else "Quest item"
 	var parts := PackedStringArray()
 	if pile.get("gold", 0) > 0:
 		parts.append("%d gold" % pile.gold)
@@ -376,14 +381,17 @@ func _present(pile: Dictionary) -> void:
 		return
 	for item in pile.items:
 		var detail := str(item.rarity).capitalize()
-		if item.get("delivery"):
+		var needed: String = pile.get("quest_items", {}).get(item.id, "")
+		if needed:
+			detail = "Quest · " + needed
+		elif item.get("delivery"):
 			detail = item.description
 		elif item.slot:
 			detail += " · Lv %d · %s" % [item.level, str(item.slot).capitalize()]
 		elif item.quantity > 1:
 			detail += "   ·   ×%d" % item.quantity
 		var art: Texture2D = HUD.RELICS.gear_icon(item, ART.get(item.icon, ART.bag))
-		var row := _line(item.id, art, item.name, detail, _color(item))
+		var row := _line(item.id, art, item.name, detail, GOLD if needed else _color(item))
 		if item.slot:
 			_inspector(row, item)
 		elif item.get("description") and not item.get("delivery"):

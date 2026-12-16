@@ -240,14 +240,33 @@ func TestValeSalvage(t *testing.T) {
 			if len(pile.Items) > 0 {
 				t.Fatal("unrelated patrol supplied nettle")
 			}
+			f.Target = target
+			credit := f.focusReadout().Quest
+			if credit == nil || credit.Name != "Loot · "+f.material("moss").Name || credit.Count != 0 {
+				t.Fatal("missing quest drop preview", credit)
+			}
 			f.hit(e, 0, e.HP+100, "attack")
 			check("use:"+site, "Loot")
+			if f.focusCredit(e) != nil {
+				t.Fatal("preview offered a duplicate")
+			}
+			if piles := f.frame(false).Loot; len(piles) != 1 || piles[0].QuestItems["moss"] == "" {
+				t.Fatal("missing quest item on body", piles)
+			}
+			f.HideObjective = true
+			if f.frame(false).Loot[0].QuestItems != nil {
+				t.Fatal("hidden objective on body")
+			}
+			f.HideObjective = false
 			f.salvageQuest(e, &pile)
 			if len(pile.Items) > 0 {
 				t.Fatal("duplicate drop")
 			}
 			f.takeLoot(e.LootID + ":moss")
 			if id == "wick" {
+				if len(f.neededLoot([]fieldItem{f.material("moss")}, f.openBook())) != 0 {
+					t.Fatal("ordinary moss claimed site credit")
+				}
 				for _, pair := range [][2]string{{"sun_moss_bend", "sun_patrol11"}, {"sun_moss_basin", "sun_patrol13"}} {
 					check("use:"+pair[0], hint)
 					wolf := f.foe(pair[1])

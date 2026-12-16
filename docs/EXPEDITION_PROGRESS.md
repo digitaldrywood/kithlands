@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Lantern nettle on a Moss Jelly
+
+[Mac target and body prompt](proofs/expedition-nettle-SWMjwKcP/target.webp) and [Chromium before and after pickup](proofs/expedition-nettle-SWMjwKcP/pickup.webp) used separate test saves for the approach and the fallen enemy. With automatic loot disabled, Y opened the body. Taking only the nettle advanced A light in the ruins to 1/1 and left seven gold and the Stonecut edge of the Fox. The trigger for a guaranteed quest drop now also supplies the target preview. Loot labels use the active journal and disappear once enough materials are collected.
+
+Passed go test ./cmd/mill_preview -run '^Test(ValeSalvage|Loot|Homecoming|Focus|Patrol|Quest|Memory|WildHunt|EveryJournalLevel|FixedWorldAcrossLevels|HuntFixedLevel|ValePatrol)' -count=1, go vet ./..., go build ./... and FIELD_PORT=20877 bash scripts/expedition.command build with the final Go server rebuilt before client checks. Tested regular and site-specific nettle, hidden objectives, duplicate prevention and twelve companion deliveries. The earlier full make test for 82809ded passed.
+
 ## December 16 · Which enemy counts?
 
 [The second toll on Mac and Chromium](proofs/expedition-targets-zeNbaNAz/patrol.webp) shows three Copper Thieves needed at this patrol and six across the quest. Tab selected the enemy without moving the hero. The first capture revealed a combat notice covering the count. The new layout leaves room for both and gives cast warnings priority.

@@ -49,6 +49,9 @@ func (f *fieldSession) focusCredit(e *foeState) *focusQuest {
 			}
 		}
 	}
+	if q, item := f.salvageReward(e); item.ID != "" && (match == nil || f.Pinned == q.ID) {
+		return &focusQuest{"Loot · " + f.material(item.ID).Name, f.deliveryCount(q), q.Goal}
+	}
 	for _, r := range f.wild.Regions {
 		if count, goal := f.huntQuota(r, e); count < goal && (match == nil || f.Pinned == r.Hunt.Host) {
 			return &focusQuest{r.Hunt.Title, count, goal}

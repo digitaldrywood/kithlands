@@ -326,6 +326,10 @@ func TestMemoryDeliverySalvage(t *testing.T) {
 			for _, patrol := range q.Salvage {
 				foe := f.foe(patrol)
 				var p lootPile
+				credit := f.focusCredit(foe)
+				if credit == nil || credit.Count != 0 || credit.Goal != q.Goal || credit.Name != "Loot · "+f.material(q.Item).Name {
+					t.Fatal("incorrect companion item preview", credit)
+				}
 				f.salvageQuest(foe, &p)
 				if foe.Level < q.Level-1 || foe.Level > q.Level+1 || len(p.Items) != 1 || p.Items[0].Delivery != q.ID || p.Items[0].Value != 0 {
 					t.Fatal("invalid local salvage", patrol, p.Items)

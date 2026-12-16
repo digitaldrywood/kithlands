@@ -358,21 +358,17 @@ func (f *fieldSession) salvageLoot(q questDef) *lootPile {
 	return nil
 }
 
-func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
+func (f *fieldSession) salvageReward(e *foeState) (questDef, fieldItem) {
 	for _, q := range f.openBook() {
-		if len(q.Sources) > 0 && f.hostStatus(q) == "active" {
-			for _, source := range q.Sources {
-				if source.Foe == e.ID && !f.sourceTaken(q, source) && f.sourcePile(q, source) == nil {
-					item := f.lootMaterial(q.Item, 1)
-					item.Delivery = q.ID
-					item.Source = source.Site
-					item.Value = 0
-					item.Name += " · " + source.Name
-					item.Description = "Reserved for " + q.Name
-					p.Items = append(p.Items, item)
-					f.Progress.Message += " • " + item.Name
-					return
-				}
+		for _, source := range q.Sources {
+			if source.Foe == e.ID && f.hostStatus(q) == "active" && !f.sourceTaken(q, source) && f.sourcePile(q, source) == nil {
+				item := f.lootMaterial(q.Item, 1)
+				item.Delivery = q.ID
+				item.Source = source.Site
+				item.Value = 0
+				item.Name += " · " + source.Name
+				item.Description = "Reserved for " + q.Name
+				return q, item
 			}
 		}
 		if !slices.Contains(q.Salvage, e.ID) || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
@@ -388,9 +384,15 @@ func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
 			item.Name += " · Quest"
 			item.Description = "Reserved for " + q.Name
 		}
+		return q, item
+	}
+	return questDef{}, fieldItem{}
+}
+
+func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
+	if _, item := f.salvageReward(e); item.ID != "" {
 		p.Items = append(p.Items, item)
 		f.Progress.Message += " • " + item.Name
-		return
 	}
 }
 
