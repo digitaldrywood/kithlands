@@ -365,7 +365,8 @@
   ],
   "fishingIncome":[
     {"site":"millrace","landmark":"camp"},
-    {"site":"crossing","landmark":"pine_trail"}
+    {"site":"crossing","landmark":"pine_trail"},
+    {"site":"jetty","landmark":"sedge_boat"}
   ],
   "nodes":{
     "mint":{"item":"mint","profession":"Herbalism","delay":25},

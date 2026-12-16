@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Selling spare fish
+
+The journal now checks the bag before sending anyone fishing. It sets aside fish for accepted deliveries and unfinished cooking batches when suggesting a sale. The player can still choose what to sell. TestCommissionSpareCatch covers a mixed sale, saving a Brook trout for Elin, selling a spare and using a Silver pike to cover the entire shortfall.
+
+TestSoloFishingCommission starts with an empty roster and reloads before selling and after payment. Alden sold the Brown trout from home, walked 563 m and finished with 21 gold. Brin caught a Brook trout, walked 575 m and finished with 20 gold. Both reached level three solo without falling. The earlier Alden fishing example below remains an optional route. In headless Chrome, [selling the Brown trout](proofs/expedition-catch-VB1ELBn2/sell.webp) took the balance from ten to fourteen gold. [View in Buy](proofs/expedition-catch-VB1ELBn2/sold.webp) previewed the next ingredient without purchasing it.
+
+TestRemoteQuestChests checks all six watch chests during Hoard of the lost watch, including alternatives away from the journal marker. Players must approach a chest before inspecting it. TestWatchChestInspections covers previously opened chests and older accepted orders.
+
 ## December 16 · Fishing in clear water
 
 A ferry covered the Brook trout and a [foreground fir](proofs/expedition-shoals-Z7CG5BAA/obstructed.webp) hid the Brown trout. Look for overlapping ripples and flashes of scales. Walk to the bank and click the ripples to cast toward the shoal.

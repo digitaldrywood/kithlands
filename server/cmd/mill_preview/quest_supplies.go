@@ -137,6 +137,31 @@ type craftFunding struct {
 	text, objective, destination, sale string
 }
 
+func (f *fieldSession) reservedIngredients(r fieldRecipe) map[string]int {
+	keep := make(map[string]int)
+	for _, q := range f.openBook() {
+		if f.done(q.ID) || !f.memoryAccepted(q) {
+			continue
+		}
+		if q.Item != "" {
+			keep[q.Item] += max(0, q.Goal-f.Marks["delivery:"+q.ID])
+		}
+		if strings.HasPrefix(q.Event, "craft:") {
+			recipe, ok := f.questRecipe(q)
+			if !ok {
+				continue
+			}
+			for id, n := range recipe.Needs {
+				keep[id] += n * max(0, q.Goal-f.progress(q))
+			}
+		}
+	}
+	for id, n := range r.Needs {
+		keep[id] = max(keep[id], n)
+	}
+	return keep
+}
+
 func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 	shop := f.place("market")
 	market := f.economy.Exchange.Markets[shop.ID]
@@ -170,22 +195,43 @@ func (f *fieldSession) craftBudget(r fieldRecipe, fee int) craftFunding {
 		return craftFunding{text: line + "\n"}
 	}
 	line += fmt.Sprintf(" · %d short\n", short)
+	keep := f.reservedIngredients(r)
+	var plan craftFunding
+	remaining := short
+	for _, tip := range f.economy.FishingIncome {
+		fish := f.material(f.economy.Nodes[tip.Site].Item)
+		available := f.count(fish.ID) - keep[fish.ID]
+		price := f.localBid(fish, shop.ID)
+		if available <= 0 || price <= 0 {
+			continue
+		}
+		if available*price >= short {
+			remaining = short
+			plan = craftFunding{}
+		}
+		quantity := min(available, (remaining+price-1)/price)
+		if plan.sale == "" {
+			plan = craftFunding{
+				text: line + "At " + shop.Name + ", choose Sell. ", destination: shop.ID, sale: fish.ID,
+				objective: fmt.Sprintf("Sell %s ×%d at %s", fish.Name, quantity, shop.Name),
+			}
+		}
+		plan.text += fmt.Sprintf("Sell %s ×%d for %d gold.\n", fish.Name, quantity, quantity*price)
+		remaining -= quantity * price
+		if remaining <= 0 {
+			return plan
+		}
+	}
 	for _, tip := range f.economy.FishingIncome {
 		node := f.economy.Nodes[tip.Site]
 		fish := f.material(node.Item)
 		price := f.localBid(fish, shop.ID)
-		if r.Needs[fish.ID] != 0 || !f.hasProfession(node.Profession) || price <= 0 {
+		if keep[fish.ID] != 0 || !f.hasProfession(node.Profession) || price <= 0 {
 			continue
 		}
 		quantity := (short + price - 1) / price
 		sale := fmt.Sprintf("At %s, choose Sell. Sell %s ×%d for %d gold.\n", shop.Name, fish.Name, quantity, quantity*price)
 		missing := quantity - f.count(fish.ID)
-		if missing <= 0 {
-			return craftFunding{
-				text: line + sale, destination: shop.ID, sale: fish.ID,
-				objective: fmt.Sprintf("Sell %s ×%d at %s", fish.Name, quantity, shop.Name),
-			}
-		}
 		landmark := f.place(tip.Landmark)
 		hint := fmt.Sprintf("Catch %s ×%d near %s. Look for ripples at the bank.\n", fish.Name, missing, landmark.Name)
 		objective := fmt.Sprintf("Fish for gold · %s ×%d", fish.Name, missing)

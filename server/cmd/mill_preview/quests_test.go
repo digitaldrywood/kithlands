@@ -28,6 +28,49 @@ func TestCraftBudgetReservesIngredients(t *testing.T) {
 	}
 }
 
+func TestCommissionSpareCatch(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 7
+	for _, id := range []string{"mint", "sage", "brook", "trout", "pike"} {
+		f.setCount(id, 0)
+	}
+	r, ok := f.questRecipe(questDef{Event: "craft:brew"})
+	if !ok {
+		t.Fatal("missing brew recipe")
+	}
+	f.setCount("brook", 1)
+	f.setCount("trout", 1)
+	if b := f.craftBudget(r, 2); b.sale != "brook" || !strings.Contains(b.text, "Brown trout") {
+		t.Fatal("both fish together cover the six gold", b)
+	}
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:soup") {
+		t.Fatal("could not accept the kitchen order")
+	}
+	if b := f.craftBudget(r, 2); b.sale != "" || !strings.Contains(b.text, "Catch Brown trout ×1") {
+		t.Fatal("keep the brook trout for soup", b)
+	}
+	f.setCount("pike", 1)
+	if b := f.craftBudget(r, 2); b.sale != "pike" || b.destination != "market" || strings.Contains(b.text, "Catch ") {
+		t.Fatal("the pike covers the entire shortfall", b)
+	}
+	f.setCount("pike", 0)
+	f.setCount("brook", 2)
+	if b := f.craftBudget(r, 2); b.sale != "brook" || !strings.Contains(b.text, "Brook trout ×1") {
+		t.Fatal("sell only the extra brook trout", b)
+	}
+	f.warp(f.place("market").point)
+	pulse(f, fieldCommand{Action: "sell:brook"})
+	if b := f.craftBudget(r, 2); b.sale != "trout" || f.count("brook") != 1 {
+		t.Fatal("switch to brown trout after selling the extra brook trout", b)
+	}
+	pulse(f, fieldCommand{Action: "sell:trout"})
+	if b := f.craftBudget(r, 2); b.sale != "" || b.destination != "" || f.Gold != 14 || f.count("brook") != 1 {
+		t.Fatal("stop after covering the cost", b)
+	}
+}
+
 func TestCommissionBudget(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
