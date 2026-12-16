@@ -1,6 +1,8 @@
 package main
 
 import (
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -55,6 +57,70 @@ func TestCareerRewards(t *testing.T) {
 					if item.Rarity != f.economy.Rarities[1] || !strings.HasPrefix(got, shown.Name) || item.TemplateID != shown.ID || f.proficiency(h, item) != "" || item.OwnerID != "" {
 						t.Fatal("class reward mismatch", id, got, item)
 					}
+				}
+			})
+		}
+	}
+}
+
+func TestErrandGearAcrossCareers(t *testing.T) {
+	game := testGame(t)
+	game.chooseFounder = true
+	for _, lineage := range fresh(t).heroes {
+		for _, path := range lineage.Paths {
+			t.Run(lineage.ID+"/"+path, func(t *testing.T) {
+				f, err := game.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				pulse(f, fieldCommand{Action: "create:" + lineage.ID + ":" + path})
+				h := f.hero(lineage.ID)
+				for _, d := range f.storyDefs {
+					choices := f.errandChoices(d)
+					for i, option := range d.Detour.Rewards {
+						g := f.errandGear(d, h, option)
+						if g.Name != choices[i].Name || g.Icon != choices[i].Icon || g.Level != d.Detour.Level || g.Rarity != "uncommon" || g.Slot != option.Slot || g.Affix != option.Affix || f.proficiency(h, g) != "" || !strings.Contains(choices[i].Comparison, "+") {
+							t.Fatal("bad reward", d.ID, g, choices[i])
+						}
+					}
+				}
+				d := f.story(h.ID)
+				key := detourID(h.ID)
+				host := f.place(stopID(h.ID, 0))
+				f.warp(host.point)
+				f.visitDetour(host)
+				offer := f.conversation().Errand.Choices
+				f.reply("reply:detour:" + h.ID + ":accept")
+				f.Marks["lit:"+key] = 7
+				if d.Detour.Mode == "order" {
+					f.Marks["order:"+key] = len(d.Detour.Sequence)
+				}
+				ready := f.conversation()
+				if !slices.Equal(ready.Errand.Choices, offer) || f.Serial != 0 {
+					t.Fatal("offer changed", ready)
+				}
+				f.reply("reply:" + ready.Replies[0].ID)
+				if f.Serial != 0 || len(f.Equipment) != 1 || f.Equipment[0].Name != offer[0].Name {
+					t.Fatal("payout mismatch", f.Equipment)
+				}
+				f.commerce("equip:" + f.Equipment[0].ID)
+				if !f.Equipment[0].Equipped || f.Equipment[0].OwnerID != h.ID || f.errandChoices(d)[0].Comparison != "No stat change" {
+					t.Fatal("equip failed", f.Progress.Message)
+				}
+				file := filepath.Join(t.TempDir(), "errand.json")
+				if err := f.save(file); err != nil {
+					t.Fatal(err)
+				}
+				g, err := game.newField(fieldShared, file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !g.done(key) || len(g.Equipment) != 1 || !g.Equipment[0].Equipped || g.Equipment[0].Name != offer[0].Name {
+					t.Fatal("lost reward on reload")
+				}
+				g.rollGear("", 1)
+				if g.Equipment[1].Slot != "main_hand" || g.Equipment[1].ID == g.Equipment[0].ID {
+					t.Fatal("changed opening drop")
 				}
 			})
 		}

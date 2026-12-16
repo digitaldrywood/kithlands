@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Preserve a reward's slot and prefer the class's own armor material. Some
 // sets omit one slot, so allow a wearable lighter piece as a fallback.
@@ -76,6 +79,17 @@ func (f *fieldSession) checkQuestRewards() error {
 	for _, slot := range f.economy.GearSlots {
 		valid[slot.ID] = true
 	}
+	for _, d := range f.storyDefs {
+		rewards := d.Detour.Rewards
+		if len(rewards) != 2 || rewards[0].Slot == rewards[1].Slot {
+			return fmt.Errorf("expected two distinct rewards for %s", d.ID)
+		}
+		for _, prize := range rewards {
+			if !valid[prize.Slot] || f.errandGear(d, f.hero(d.ID), prize).Affix == "" {
+				return fmt.Errorf("invalid %s reward for %s", prize.Slot, d.ID)
+			}
+		}
+	}
 	for id := range expected {
 		if !valid[slots[id]] {
 			return fmt.Errorf("invalid equipment slot for quest %q", id)
@@ -87,6 +101,69 @@ func (f *fieldSession) checkQuestRewards() error {
 		}
 	}
 	return nil
+}
+
+type errandChoice struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Icon       string `json:"icon"`
+	Summary    string `json:"summary"`
+	Comparison string `json:"comparison"`
+}
+
+func (f *fieldSession) errandGear(d storyDef, hero fieldHero, prize errandPrize) fieldItem {
+	base := f.classPiece(hero, prize.Slot)
+	for _, affix := range f.economy.Affixes {
+		if affix.Name == prize.Affix && base.ID != "" {
+			return f.buildGear(base, "gear-"+detourID(d.ID), 1, d.Detour.Level, affix, false)
+		}
+	}
+	return fieldItem{}
+}
+
+func (f *fieldSession) slotLabel(id string) string {
+	for _, slot := range f.economy.GearSlots {
+		if slot.ID == id {
+			return slot.Name
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
+	hero := f.hero(f.Lineup[f.Leader])
+	kit := gearLoadout{worn: map[string]fieldItem{}}
+	for _, g := range f.Equipment {
+		if g.Equipped && g.OwnerID == hero.ID {
+			kit.add(g)
+			kit.worn[g.Slot] = g
+		}
+	}
+	var choices []errandChoice
+	for _, prize := range d.Detour.Rewards {
+		g := f.errandGear(d, hero, prize)
+		change := f.comparison(g, &kit)
+		var stats []string
+		for _, stat := range []struct {
+			name  string
+			value int
+		}{
+			{"power", change.Power}, {"armor", change.Armor}, {"mana/s", change.Mana}, {"haste", change.Haste}, {"ward", change.Ward},
+		} {
+			if stat.value != 0 {
+				stats = append(stats, fmt.Sprintf("%+d %s", stat.value, stat.name))
+			}
+		}
+		if len(stats) == 0 {
+			stats = append(stats, "No stat change")
+		}
+		choices = append(choices, errandChoice{
+			ID: g.Slot, Name: g.Name, Icon: g.Icon,
+			Summary:    strings.Join([]string{g.Rarity, g.ArmorType, f.slotLabel(g.Slot)}, " · "),
+			Comparison: strings.Join(stats, "  "),
+		})
+	}
+	return choices
 }
 
 func (f *fieldSession) questGearLabel(id string, quality int) string {

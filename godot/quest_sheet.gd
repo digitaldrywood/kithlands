@@ -19,6 +19,9 @@ const STATES := {"offer": "Quest available", "active": "In progress", "ready": "
 const PAGE_SIZE := 3
 const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 
+var reward_buttons: Array[Button] = []
+var picking := false
+var reward_index := -1
 var hero_level := 1
 var topics: Array = []
 var selected := ""
@@ -51,8 +54,8 @@ func _style(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
 	return box
 
 
-func _button(b: Button, call: Callable, fill: Color) -> void:
-	add_child(b)
+func _button(b: Button, call: Callable, fill: Color, parent: Control = self) -> void:
+	parent.add_child(b)
 	b.pressed.connect(call)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -165,8 +168,71 @@ func _turn(step: int) -> void:
 
 
 func set_pending(value: bool) -> void:
-	accept.disabled = value
+	accept.disabled = value or (picking and reward_index < 0)
+	for button in reward_buttons:
+		button.disabled = value or not picking
 	_turn(0)
+
+
+func pick_reward(index: int) -> void:
+	if not picking or index < 0 or index >= reward_buttons.size() or reward_buttons[index].disabled:
+		return
+	reward_index = index
+	for i in reward_buttons.size():
+		var button := reward_buttons[i]
+		var style := _style(Color("20554b"), GOLD, 7) if i == index else other_style
+		button.add_theme_stylebox_override("normal", style)
+		button.add_theme_stylebox_override("hover", style if i == index else selected_style)
+		button.get_child(0).text = "✓" if i == index else str(i + 1)
+	accept.disabled = false
+	accept.text = "Claim reward %d" % (index + 1)
+
+
+func _reward_text(button: Button, text: String, x: float, y: float, width: float, pt: int, tint: Color) -> float:
+	var label := Label.new()
+	button.add_child(label)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", tint)
+	label.add_theme_font_size_override("font_size", pt)
+	label.text = text
+	label.position = Vector2(x, y)
+	label.size = Vector2(width, 0)
+	return y + label.get_minimum_size().y
+
+
+func _rewards(data: Dictionary, y: float, pending: bool) -> float:
+	picking = data.status == "ready"
+	y = _write("Choose one" if picking else "Choose one at turn-in", y + 7, 17, RUST) + 4
+	for i in data.choices.size():
+		var reward: Dictionary = data.choices[i]
+		var button := Button.new()
+		_button(button, pick_reward.bind(i), INK, writing)
+		button.position = Vector2(MARGIN - 5, y)
+		button.accessibility_name = "%s  %s  %s" % [reward.name, reward.summary, reward.comparison]
+		button.add_theme_stylebox_override("normal", other_style)
+		button.add_theme_stylebox_override("hover", selected_style)
+		button.add_theme_stylebox_override("disabled", other_style)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if picking else Control.CURSOR_ARROW
+		reward_buttons.append(button)
+		_reward_text(button, str(i + 1) if picking else "", 9, 0, 24, 18, GOLD)
+		var art := TextureRect.new()
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.texture = HUD.ART.get(reward.icon, HUD.ICONS.get(reward.icon, HUD.ART.armor))
+		art.size = Vector2.ONE * 46
+		button.add_child(art)
+		var x := 86. if picking else 66.
+		var w := BODY - x
+		var bottom := _reward_text(button, reward.name, x, 5, w, 17, CREAM)
+		bottom = _reward_text(button, reward.summary, x, bottom, w, 15, GOLD)
+		bottom = _reward_text(button, reward.comparison, x, bottom, w, 15, Color("c4ebe4"))
+		button.size = Vector2(BODY + 10, maxf(65, bottom + 6))
+		art.position = Vector2(x - 55, (button.size.y - 46) * .5)
+		button.get_child(0).position.y = (button.size.y - 24) * .5
+		y += button.size.y + 5
+	set_pending(pending)
+	return y
 
 
 func _write(message: String, y: float, pt: int, ink := INK, x := MARGIN, width := BODY, title := false) -> float:
@@ -194,6 +260,9 @@ func _section(caption: String, y: float) -> float:
 func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String) -> void:
 	for child in writing.get_children():
 		child.free()
+	reward_buttons.clear()
+	reward_index = -1
+	picking = false
 	rules.clear()
 	checks.clear()
 	face.texture = portrait if portrait else HUD.SCROLL
@@ -255,10 +324,14 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = maxf(y, prize_y + 56)
 	else:
 		y = _write(prize, y, 18, INK)
+	if data.get("received"):
+		y = _write(data.received, y + 6, 18, Color("31553d"))
+	if data.get("choices"):
+		y = _rewards(data, y, pending)
 	y += 26
 	accept.visible = card.get("replies") is Array and not card.replies.is_empty()
 	if accept.visible:
-		accept.text = card.replies[0].label
+		accept.text = "Select a reward" if picking else card.replies[0].label
 		accept.position = Vector2(22, y)
 		accept.size = Vector2(246, 50)
 	back.text = "Not now" if data.status == "offer" else "Farewell"

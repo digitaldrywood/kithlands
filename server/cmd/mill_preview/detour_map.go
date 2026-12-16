@@ -27,7 +27,12 @@ type detourTask struct {
 	Action  string
 	Seconds float64
 }
+type errandPrize struct {
+	Slot, Affix string
+}
+
 type detourPlan struct {
+	Rewards                                  []errandPrize
 	Puzzle                                   string
 	Tasks                                    []detourTask
 	Bakery                                   *bakeryPlan

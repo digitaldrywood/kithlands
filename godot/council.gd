@@ -80,7 +80,7 @@ func _ready() -> void:
 	shade.mouse_force_pass_scroll_events = false
 	shade.add_child(sheet)
 	sheet.dismissed.connect(handle_escape)
-	sheet.submitted.connect(_choose.bind(0))
+	sheet.submitted.connect(_submit_sheet)
 	sheet.topic_selected.connect(_select_topic)
 	sheet.add_child(scroll)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -297,8 +297,13 @@ func _commit() -> void:
 			return
 
 
+func _submit_sheet() -> void:
+	if sheet.accept.visible and not sheet.accept.disabled:
+		_choose(sheet.reward_index if sheet.picking else 0)
+
+
 func _choose(i: int) -> void:
-	if not visible or pending > 0 or card.is_empty() or i >= card.replies.size():
+	if not visible or pending > 0 or card.is_empty() or i < 0 or i >= card.replies.size():
 		return
 	var id: String = card.replies[i].id
 	if _path(id):
@@ -354,9 +359,11 @@ func _input(event: InputEvent) -> void:
 	if not scroll.visible:
 		if event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 			sheet._turn(-1 if event.keycode == KEY_PAGEUP else 1)
+		elif sheet.picking and event.keycode in [KEY_1, KEY_2]:
+			sheet.pick_reward(event.keycode - KEY_1)
 		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_1]:
 			if sheet.accept.visible:
-				_choose(0)
+				_submit_sheet()
 			elif event.keycode != KEY_1:
 				handle_escape()
 		return

@@ -65,6 +65,7 @@ func _run() -> void:
 	council._input(key)
 	assert(orders.back() == "reply:detour:alden:complete")
 	council.handle_escape()
+	await _rewards(council, orders, card.duplicate(true))
 	await _topics(council, orders)
 	card.erase("errand")
 	card.erase("quest")
@@ -75,6 +76,77 @@ func _run() -> void:
 	council.free()
 	print("Quest sheet sizing, paging, selection, rewards, turn-in, dismissal and conversation switching passed")
 	quit()
+
+
+func _click(button: Button) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = root.get_final_transform() * button.get_global_rect().get_center()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		Input.parse_input_event(event)
+		await process_frame
+
+
+func _rewards(council, orders: Array, card: Dictionary) -> void:
+	var sheet = council.sheet
+	var start := orders.size()
+	card.errand.choices = [
+		{"id":"feet", "name":"Barley Narrows Trail Boots of the Rising Dawn", "icon":"armor", "summary":"Uncommon · Feet · Mail", "comparison":"+2 armor  ·  +1 power"},
+		{"id":"hands", "name":"Rivermill gloves", "icon":"armor", "summary":"Uncommon · Hands · Mail", "comparison":"+1 armor  ·  +2 power"}
+	]
+	var offer := card.duplicate(true)
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_detours.json")).alden
+	offer.clue = plan.hook
+	offer.question = plan.help
+	offer.errand.status = "offer"
+	offer.errand.lit = 0
+	offer.errand.count = 0
+	offer.replies = [{"id":"detour:alden:accept","label":"Accept quest"}]
+	council.refresh({"council":offer})
+	council.show_dialogue()
+	assert(not sheet.picking and sheet.reward_buttons[0].disabled and not sheet.accept.disabled)
+	await _proof("preview")
+	card.replies = [
+		{"id":"detour:alden:complete:feet","label":"Boots"},
+		{"id":"detour:alden:complete:hands","label":"Gloves"}
+	]
+	council.refresh({"council":card})
+	assert(sheet.picking and sheet.accept.disabled and sheet.reward_index == -1)
+	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
+		sheet.layout(view, view.x < 1000)
+		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))
+		assert(sheet.reward_buttons[0].get_rect().end.y < sheet.reward_buttons[1].position.y)
+		assert(sheet.reward_buttons[1].get_rect().end.y < sheet.accept.position.y)
+	council._layout()
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_ENTER
+	council._input(key)
+	sheet.accept.pressed.emit()
+	assert(orders.size() == start)
+	key.keycode = KEY_1
+	council._input(key)
+	assert(sheet.reward_index == 0 and orders.size() == start)
+	sheet.back.pressed.emit()
+	council.show_dialogue()
+	assert(sheet.reward_index == -1 and sheet.accept.disabled)
+	sheet.reward_buttons[0].pressed.emit()
+	assert(sheet.reward_index == 0 and not sheet.accept.disabled)
+	key.keycode = KEY_2
+	council._input(key)
+	assert(sheet.reward_index == 1 and orders.size() == start)
+	await _proof("choice")
+	key.keycode = KEY_ENTER
+	council._input(key)
+	sheet.accept.pressed.emit()
+	assert(orders.size() == start + 1 and orders.back() == "reply:detour:alden:complete:hands")
+	council.handle_escape()
+	council.show_dialogue()
+	await _click(sheet.reward_buttons[0])
+	await _click(sheet.accept)
+	assert(orders.back() == "reply:detour:alden:complete:feet")
+	council.handle_escape()
 
 
 func _topics(council, orders: Array) -> void:

@@ -97,7 +97,7 @@ func TestDetourCampaign(t *testing.T) {
 					}
 					reloaded = true
 				}
-				if card := c.f.conversation(); card != nil && card.Quest != "" && len(card.Replies) == 1 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
+				if card := c.f.conversation(); card != nil && card.Quest == d.Detour.Name && len(card.Replies) > 0 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
 					c.turn("reply:" + card.Replies[0].ID)
 				} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
 					c.input(fieldCommand{Go: true, point: site.point})
@@ -319,7 +319,28 @@ func TestDetourHostConversation(t *testing.T) {
 				if len(f.events) != 1 || f.events[0].Kind != "council" || f.events[0].Target != host.ID {
 					t.Fatal(f.events)
 				}
-				if action == "" {
+				if status == "offer" || status == "ready" {
+					if len(info.Choices) != 2 || info.Choices[0].ID == info.Choices[1].ID {
+						t.Fatal("expected two distinct rewards", info.Choices)
+					}
+					for _, choice := range info.Choices {
+						if choice.ID == "" || choice.Name == "" || choice.Icon == "" || choice.Summary == "" || choice.Comparison == "" {
+							t.Fatal("incomplete reward preview", choice)
+						}
+					}
+				} else if len(info.Choices) != 0 {
+					t.Fatal("unexpected reward selection", status)
+				}
+				if status == "ready" {
+					if c.Solved || len(c.Replies) != len(info.Choices) {
+						t.Fatal("missing reward replies", c.Replies)
+					}
+					for i, choice := range info.Choices {
+						if "reply:"+c.Replies[i].ID != prefix+action+":"+choice.ID {
+							t.Fatal("mismatched choice", choice.ID, c.Replies[i])
+						}
+					}
+				} else if action == "" {
 					if c.Solved != (status == "done") || len(c.Replies) > 0 {
 						t.Fatal("reopened reward")
 					}
@@ -328,6 +349,7 @@ func TestDetourHostConversation(t *testing.T) {
 				}
 			}
 			talk("offer", "accept")
+			f.reply(prefix + "complete:" + f.conversation().Errand.Choices[0].ID)
 			f.reply(prefix + "complete")
 			f.reply(prefix + "refill")
 			talk("offer", "accept")
@@ -378,10 +400,27 @@ func TestDetourHostConversation(t *testing.T) {
 			if reward < 1 || reward > d.Detour.XP || f.conversation().Errand.Level != d.Detour.Level {
 				t.Fatal("invalid quest XP", reward)
 			}
-			f.reply(prefix + "complete")
+			choices := f.conversation().Errand.Choices
+			gear := len(f.Equipment)
+			goods := f.count(d.Detour.Item)
+			for _, action := range []string{"complete", "complete:", "complete:unknown"} {
+				f.reply(prefix + action)
+				if f.Progress.XP != xp || f.Gold != gold || f.done(key) || len(f.Equipment) != gear || f.count(d.Detour.Item) != goods {
+					t.Fatal("paid without a valid choice", action)
+				}
+			}
+			f.reply(prefix + "complete:" + choices[1].ID)
 			talk("done", "")
-			f.reply(prefix + "complete")
-			if f.Progress.XP != xp+reward || f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 {
+			if got := f.conversation().Errand; got.XP != reward || got.Received != choices[1].Name {
+				t.Fatal("incorrect receipt", got)
+			}
+			for _, choice := range choices {
+				f.reply(prefix + "complete:" + choice.ID)
+			}
+			if len(f.Equipment) != gear+1 || f.Equipment[gear].Slot != choices[1].ID {
+				t.Fatal("expected the selected piece exactly once", choices[1].ID)
+			}
+			if f.Progress.XP != xp+reward || f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 || f.count(d.Detour.Item) != goods+2 {
 				t.Fatal("incorrect payout")
 			}
 		})

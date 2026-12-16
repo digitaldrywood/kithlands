@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Homeland equipment choices
+
+[Inne on Metal and Kit in Chrome](proofs/expedition-prize-Yd8tsI4b/prize.webp) and [Io in touch emulation](proofs/expedition-prize-Yd8tsI4b/touch.webp) show selection and confirmation from staged turn-in saves. Only confirmation pays. Each errand offers two fixed slots and affixes for the current leader. Already completed errands stay closed. The journal retains the selected slot after the detailed receipt leaves recent history.
+
+The field suite passed 577 tests with 20 optional skips before the receipt layout change. Afterward the focused run covered TestDetour, TestLinkedStationRecovery, TestFixed, TestVeteranValeRewards, TestCareerRewards, TestErrandGearAcrossCareers, TestQuestRewardSlots and TestFieldLootDistribution. TestFixedWorldAcrossLevels checked 178 patrols and 12 journal entries across all 15 levels. TestSaveArchive resumed 14 older files containing homeland errand data. Godot’s quest_sheet_test.gd, shared data validation, balance simulation, Go vet, build and other Go packages passed.
+
 ## December 15 · The mine cart and the second sunrise
 
 [Mirror Sound on Metal and Chrome](proofs/expedition-clockwork-TUZOJhso/mirrors.webp) shows the dark and lit faces of the Morning mirror. Its sky is procedural, with a view-dependent ridge, hour-dependent sun and a warm light on nearby snow. The glass chord plays one note per shining mirror. [Brin’s mine](proofs/expedition-clockwork-TUZOJhso/mine.webp) shows the brake and cage on Metal and the final catch in Chrome. The cable pays out as the cage drops, the wheels roll with the cart, and Nell’s lunchbox hangs from the rim. The ratchet slows on a reset.

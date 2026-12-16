@@ -682,11 +682,19 @@ func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int)
 		quality++
 	}
 	quality = min(quality, ceiling)
-	m.Rarity = e.Rarities[quality]
+	var affix itemAffix
+	if quality > 0 {
+		affix = e.Affixes[roll.IntN(len(e.Affixes))]
+	}
+	return f.buildGear(m, fmt.Sprintf("gear-%d", f.Serial), quality, level, affix, roll.IntN(2) == 0)
+}
+
+func (f *fieldSession) buildGear(m fieldItem, id string, quality, level int, affix itemAffix, haste bool) fieldItem {
+	m.Rarity = f.economy.Rarities[quality]
 	m.Level = level
 	m.Quantity = 1
 	m.TemplateID = m.ID
-	m.ID = fmt.Sprintf("gear-%d", f.Serial)
+	m.ID = id
 	m.Value = gearPrice(quality, level)
 	offensive := m.Power > 0
 	if offensive {
@@ -695,15 +703,13 @@ func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int)
 		m.Armor += quality
 	}
 	if quality > 0 {
-		affix := e.Affixes[roll.IntN(len(e.Affixes))]
 		m.Affix = affix.Name
 		m.Power += affix.Power
 		m.Armor += affix.Armor
 		m.Mana += affix.Mana
 		m.Name += " of the " + affix.Name
 	}
-	// Roll after the affix so old seeds retain the same rewards.
-	f.assignAttributes(&m, offensive, roll.IntN(2) == 0)
+	f.assignAttributes(&m, offensive, haste)
 	return m
 }
 func (f *fieldSession) storeGear(m fieldItem) {

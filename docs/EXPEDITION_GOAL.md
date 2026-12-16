@@ -43,6 +43,7 @@ it complete.
 - [x] Require explicit acceptance for both starter conversations. Check [Alden on Mac and Vara in Chrome](proofs/expedition-opening-CGsNXewa/first.webp), all 38 founder paths and 64 archived story checkpoints.
 - [x] Give the four homeland puzzles clues and optional hints. Keep unexplored stations hidden and [mark explored stations equally](proofs/expedition-stations-eqpGWPHX/stations.webp). Verify every saved light pattern remains solvable.
 - [x] Cover all 20 Far Roads hunting grounds with local search guidance, [respawn timing](proofs/expedition-stations-eqpGWPHX/grounds.webp) and guardian and patrol level checks.
+- [x] Let players compare and [choose one of two pieces of equipment](proofs/expedition-prize-Yd8tsI4b/prize.webp) on all nine homeland errands. Check all 38 starting careers and [portrait touch controls](proofs/expedition-prize-Yd8tsI4b/touch.webp).
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
