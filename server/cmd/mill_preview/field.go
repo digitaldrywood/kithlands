@@ -746,6 +746,9 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	for _, site := range f.world.Sites {
 		if action, ok := f.siteAction(site); ok {
 			frame.Available = append(frame.Available, site.ID)
+			if site.Kind == "ferry" && f.done(site.Requires) {
+				frame.OpenFerries = append(frame.OpenFerries, site.ID)
+			}
 			f.surveySite(&frame, site)
 			if site.ID == f.interrupted && !frame.Combat && f.pending == "" && len(f.path) == 0 && f.anchor().dist(site.point) > 2.3 {
 				if _, resource := f.economy.Nodes[site.ID]; !resource && site.Kind != "secret" {
@@ -829,7 +832,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ferry", "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false
@@ -841,6 +844,10 @@ func (f *fieldSession) useSite(id string) {
 	}
 	for _, s := range f.world.Sites {
 		if s.ID == id {
+			if s.Kind == "ferry" && !f.near(s) {
+				f.Progress.Message = "Move closer to board."
+				return
+			}
 			f.pending = id
 			f.path = f.siteRoute(s)
 			break

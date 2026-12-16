@@ -318,14 +318,15 @@ func order(id: String) -> void:
 			if _quest_site(id, site) and not state.nearby.any(func(option): return option.id == site.id):
 				hud._notice(hud.SCROLL, "Move closer", site.name)
 				return
-		atlas.waypoint = Vector2(site.x, site.z)
+		if site.kind != "ferry":
+			atlas.waypoint = Vector2(site.x, site.z)
 	link.enqueue(id)
 
 
 func _quest_site(command: String, site: Dictionary) -> bool:
 	if site.kind in [
 		"detour", "detour_work", "story", "search", "npc", "dial", "sigil",
-		"legacy", "aid", "frontier", "wild", "secret", "dungeon"
+		"legacy", "aid", "frontier", "wild", "secret", "dungeon", "ferry"
 	]:
 		return true
 	for entry in state.get("quests", []) if state.get("quests") else []:
@@ -649,6 +650,8 @@ func handle_click(event: InputEventMouseButton) -> void:
 			distance = camera.unproject_position(marker.position - Vector3.UP * 0.92).distance_to(
 				mouse
 			)
+		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
+			distance = 0.
 		if sites[id].kind == "dial":
 			var bit := preload("res://amber_court.gd").TREES.find(id)
 			var lit := (int(state.get("lights", 0)) & (1 << bit)) != 0

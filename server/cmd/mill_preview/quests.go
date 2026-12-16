@@ -24,7 +24,7 @@ type questDef struct {
 	Chests                                                        []string
 	Patrols                                                       []string
 	Alternate                                                     string
-	Icon, Companion, Coda                                         string
+	Icon, Companion, Coda, Benefit                                string
 	Training, Commission                                          int
 	ID, Name, After, NPC, Description, Objective, Event, Item, To string
 	Level, Goal, XP, Gold, Quality                                int
@@ -86,6 +86,15 @@ func (f *fieldSession) initQuests(dir string) error {
 			return fmt.Errorf("invalid quest %q", q.ID)
 		}
 		known[q.ID] = true
+	}
+	for _, site := range f.world.Sites {
+		if site.Kind != "ferry" {
+			continue
+		}
+		dest := f.place(site.Destination)
+		if site.Requires == "" || !known[site.Requires] || dest.Kind != "ferry" || dest.point == site.point || dest.Destination != site.ID || dest.Requires != site.Requires {
+			return fmt.Errorf("invalid ferry %q", site.ID)
+		}
 	}
 	if err = f.checkBells(); err != nil {
 		return err
@@ -439,6 +448,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		npc := f.place(q.NPC)
 		q.XP = f.questXP(q.Level, q.XP)
 		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		if q.Benefit != "" {
+			row.Reward += " · " + q.Benefit
+		}
 		if q.Companion != "" {
 			name := f.hero(q.Companion).Name
 			row.Companion = q.Companion
@@ -587,6 +599,9 @@ func (f *fieldSession) questAction(action string) bool {
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
 		var loot []string
+		if q.Benefit != "" {
+			loot = append(loot, q.Benefit)
+		}
 		if q.Companion != "" {
 			loot = append(loot, f.material(f.memoryGift(q.Companion)).Name)
 			if bonus := f.memoryBonus(q, 0); bonus > 0 {

@@ -83,6 +83,17 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.Kind == "ferry" {
+		if f.done(site.Requires) {
+			return option{ID: site.ID, Label: "Sail to " + f.place(site.Destination).Name}, true
+		}
+		for _, q := range f.questBook {
+			if q.ID == site.Requires {
+				return option{ID: site.ID, Label: "Ferry closed · Ask " + f.place(q.NPC).Name}, true
+			}
+		}
+		return option{}, false
+	}
 	if site.ID == f.reprise.Chart.ID {
 		return option{ID: site.ID, Label: site.Name}, f.bellReady()
 	}
@@ -239,6 +250,17 @@ func (f *fieldSession) interact() {
 				f.Progress.Message = "Leave combat to interact."
 				return
 			}
+		}
+		if site.Kind == "ferry" {
+			if !f.done(site.Requires) {
+				opt, _ := f.siteAction(site)
+				f.Progress.Message = opt.Label
+				return
+			}
+			dest := f.place(site.Destination)
+			f.warp(dest.point)
+			f.Progress.Message = "Arrived at " + dest.Name + " · Free passage"
+			return
 		}
 		if site.Kind == "legacy" {
 			f.restoreHouse(site)

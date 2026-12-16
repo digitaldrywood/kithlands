@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Tess and the river ferry
+
+[Closed ferry and turn-in on Mac, outbound crossing in Chrome](proofs/expedition-ferry-8nmbBez7/passage.webp). The level 4 follow-up to Tess’s flax delivery requires two level 4 Mill Bats at Ferry Landing and two level 5 Mill Bats in Briarwild. The offer, journal and receipt include free passage. Turn-in repairs both boats and leaves the party beside Tess. Click the boat or press F at the bank for an instant crossing. Screen checks used prepared saves. Chrome registered a click each way and returned to Wheelhouse Landing.
+
+TestFerryPassage checks pre-acceptance kills, partial quotas, in-person turn-in, reload, duplicate payment, range and combat. TestEveryJournalLevel covers 77 entries at each of 15 hero levels. Both field campaigns completed. The final field run passed 592 tests with 20 optional skips. The seed 2048 grand pilgrimage completed all three voyages and 45 save checkpoints during development, before the final reward label and direct command guard. The final build passed archived save checks, Go vet and build, non-field tests, data validation, balance simulation and the Godot journal checks. The served web pack, executable and shared data matched the staged export.
+
 ## December 15 · Leave camp when ready
 
 [Crownwater Rescue on Mac and Second Tide in Chrome](proofs/expedition-departure-k0lg3MCy/rescue.webp) show acceptance, cancellation, a second acceptance and departure from prepared camp saves. [The Journal on Mac](proofs/expedition-departure-k0lg3MCy/journal.webp) shows the voyage under Offers and then Active. The first Mac check caught Pin quest replacing Cancel trip. The journal test now protects that second button.

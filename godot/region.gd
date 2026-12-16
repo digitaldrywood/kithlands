@@ -129,6 +129,7 @@ var _workshop: Node3D
 var _sky: Node3D
 var _building_land := false
 var _broad_scatter := false
+var _ferries := {}
 var _toll_site := Vector3.INF
 var _watch_gate := Vector3.INF
 
@@ -190,6 +191,13 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		)
 	for site in world.sites:
 		if site.get("wild", false):
+			continue
+		if site.kind == "ferry":
+			var ferry := preload("res://vale_ferry.gd").new()
+			ferry.position = Vector3(0, 0, site.z)
+			ferry.setup(false)
+			_scenery(ferry)
+			_ferries[site.id] = ferry
 			continue
 		if site.id == "toll_road":
 			_toll_site = Vector3(site.x, 0., site.z)
@@ -573,8 +581,14 @@ func prop(kind: String, x: float, z: float) -> MeshInstance3D:
 	return item
 
 
+func ferry_hit(id: String, camera: Camera3D, mouse: Vector2) -> bool:
+	return _ferries.has(id) and _ferries[id].hit(camera, mouse)
+
+
 func refresh(data: Dictionary) -> void:
 	orchard.refresh(data)
+	for id in _ferries:
+		_ferries[id].set_open(id in data.get("open_ferries", []))
 	if renewal:
 		restore_site(int(data.get("renewal", 0)))
 	residents.fellow.refresh(data, indoors())

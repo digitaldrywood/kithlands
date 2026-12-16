@@ -22,6 +22,8 @@ type fieldCommand struct {
 }
 
 type fieldSite struct {
+	Destination string `json:"destination,omitempty"`
+	Requires    string `json:"requires,omitempty"`
 	point
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -266,30 +268,31 @@ type fieldFrame struct {
 	marketView
 	questView
 	fieldCast
-	Party     []fieldMember   `json:"party"`
-	Enemies   []fieldEnemy    `json:"enemies"`
-	Leader    int             `json:"leader"`
-	Formation string          `json:"formation"`
-	Target    string          `json:"target"`
-	Skills    []fieldSkill    `json:"skills"`
-	Events    []fieldEvent    `json:"events"`
-	Nearby    []fieldOption   `json:"nearby"`
-	World     json.RawMessage `json:"world,omitempty"`
-	Level     int             `json:"level"`
-	XP        int             `json:"xp"`
-	Gold      int             `json:"gold"`
-	Gear      string          `json:"gear"`
-	GearRank  int             `json:"gear_rank"`
-	Bag       string          `json:"bag"`
-	Message   string          `json:"message"`
-	Objective string          `json:"objective"`
-	Planted   bool            `json:"planted"`
-	Ripe      bool            `json:"ripe"`
-	Herbs     bool            `json:"herbs"`
-	Boons     []string        `json:"boons"`
-	Available []string        `json:"available"`
-	Combat    bool            `json:"combat"`
-	Path      []point         `json:"path"`
+	Party       []fieldMember   `json:"party"`
+	Enemies     []fieldEnemy    `json:"enemies"`
+	Leader      int             `json:"leader"`
+	Formation   string          `json:"formation"`
+	Target      string          `json:"target"`
+	Skills      []fieldSkill    `json:"skills"`
+	Events      []fieldEvent    `json:"events"`
+	Nearby      []fieldOption   `json:"nearby"`
+	World       json.RawMessage `json:"world,omitempty"`
+	Level       int             `json:"level"`
+	XP          int             `json:"xp"`
+	Gold        int             `json:"gold"`
+	Gear        string          `json:"gear"`
+	GearRank    int             `json:"gear_rank"`
+	Bag         string          `json:"bag"`
+	Message     string          `json:"message"`
+	Objective   string          `json:"objective"`
+	Planted     bool            `json:"planted"`
+	Ripe        bool            `json:"ripe"`
+	Herbs       bool            `json:"herbs"`
+	Boons       []string        `json:"boons"`
+	OpenFerries []string        `json:"open_ferries,omitempty"`
+	Available   []string        `json:"available"`
+	Combat      bool            `json:"combat"`
+	Path        []point         `json:"path"`
 }
 
 type foeState struct {

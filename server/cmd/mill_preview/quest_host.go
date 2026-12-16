@@ -198,6 +198,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	q := f.questDirections(selected)
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	var loot []string
+	if q.Benefit != "" {
+		loot = append(loot, q.Benefit)
+	}
 	if q.Quality > 0 {
 		piece := f.questPiece(q.ID, q.Companion)
 		loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)

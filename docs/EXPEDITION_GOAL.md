@@ -27,7 +27,7 @@ it complete.
 - [x] Require both hunting grounds for Vale patrols and both species for wilderness hunts. Gate regional guardians on story progress and fix treasure levels before any new patrol spawns. Check partial saves and prevent remote quest commands in live play.
 - [x] Give Lio, Sable, Brann, Iria and Fen explicit offers, objective checks and reward conversations. Keep heroes still when they speak within range. Preserve prior story steps, completed ferries and pending rewards.
 - [x] Require in-person acceptance for all 36 companion chapters, count local patrols with the companion present, preserve partial progress, identify the next speaker and let the player track a lead without starting it. Play both pledge branches through the third contracts.
-- [x] Require local acceptance for the 16 Vale quests and Homecoming. Replace visit credit with two [Vale patrols](proofs/expedition-vale-L8Srxix9/vale.webp), count commissioned crafts and local treasure, and preserve earned credit from older saves.
+- [x] Require local acceptance for the 17 Vale quests and Homecoming. Replace visit credit with two [Vale patrols](proofs/expedition-vale-L8Srxix9/vale.webp), count commissioned crafts and local treasure, and preserve earned credit from older saves.
 - [x] Compare workshop funding through mining, contracts, gathering and crafted sales. [Show the gold shortfall and a local order](proofs/expedition-orders-iJK4wcxX/funding.webp). On seed 2048 the Grand party could buy all five tools with collected loot and surplus sales, skipping all 52 extra mining laps.
 - [x] Extend parchment conversations to [origin choices](proofs/expedition-council-yVrdDfv9/pledge.webp), training, [local challenges and dungeon decisions](proofs/expedition-council-yVrdDfv9/voices.webp). Verify resident picking, decision previews, separate confirmation and [touch replies](proofs/expedition-council-yVrdDfv9/ulla.webp).
 - [x] Require all three stations on fresh vent and mirror errands. Check all saved configurations for a playable solution.
@@ -48,7 +48,7 @@ it complete.
 - [x] Show [cloth ribbons and working lanterns](proofs/expedition-lamps-8DLXbGul/signals.webp) on the selected survey sites. Verify darkness at the spared gate and restore both selected sites after loading.
 - [x] Replace repeated brush strokes with [three observations and collection decisions](proofs/expedition-garden-SrNrVw7F/blooms.webp). Verify wrong answers, interruptions, partial saves, animated moths and [portrait touch input](proofs/expedition-garden-SrNrVw7F/dawn.webp).
 - [x] Let Oren [refill the cup at awakened trees](proofs/expedition-springs-BzAa4dHP/springs.webp). Check saved refills, [herbalist harvests](proofs/expedition-springs-BzAa4dHP/herbs.webp) and regrowth after turn-in.
-- [x] Check 76 journal levels and XP previews at every hero level. Verify fixed level, health and power for 178 patrols.
+- [x] Check 77 journal levels and XP previews at every hero level. Verify fixed level, health and power for 178 patrols.
 - [x] Separate [review, acceptance and riding the Ninth Lock lift](proofs/expedition-lift-oKZczAGZ/lift.webp). Verify [declining on touch](proofs/expedition-lift-oKZczAGZ/touch.webp), reloading before descent and returning to an existing rescue.
 - [x] Require [local turn-in on all nine contracts](proofs/expedition-contracts-dmRgIaHI/return.webp). Check [touch controls](proofs/expedition-contracts-dmRgIaHI/touch.webp), saved rewards, [exit protection](proofs/expedition-contracts-dmRgIaHI/gate.webp) and uncollected champion loot.
 - [x] Require an explicit claim at the [Return beacon](proofs/expedition-tide-HYoS3hZx/beacon.webp) and on all three return voyages. Save pending rewards and show the exact ring stats on [Mac and Chrome](proofs/expedition-tide-HYoS3hZx/rings.webp) and [portrait touch emulation](proofs/expedition-tide-HYoS3hZx/touch.webp).
@@ -57,6 +57,7 @@ it complete.
 - [x] Award [kill XP in contract fights](proofs/expedition-contract-xp-9aogRSzu/rested.webp) using the regional XP curve and rested reserves. Verify patrols and guardians at fixed levels 6, 8 and 10 and keep the turn-in reward separate.
 - [x] Walk all 18 guide routes from the solo spawn. Require [route confirmation](proofs/expedition-guides-KbDpFpME/choice.webp) and [in-person turn-in](proofs/expedition-guides-KbDpFpME/rewards.webp), apply level-one XP and preserve earlier completions.
 - [x] Keep the party at camp during [rescue and return voyage acceptance](proofs/expedition-departure-k0lg3MCy/rescue.webp). Move accepted trips from [Offers to Active](proofs/expedition-departure-k0lg3MCy/journal.webp), remember them on reload and resume existing runs at their checkpoint.
+- [x] Give Tess a level 4 follow-up hunt with separate local quotas and a permanent [two-way ferry](proofs/expedition-ferry-8nmbBez7/passage.webp). Require in-person acceptance, turn-in and boarding.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

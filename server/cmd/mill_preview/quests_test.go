@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -387,6 +388,11 @@ func TestHuntingGrounds(t *testing.T) {
 
 func TestValePatrolChain(t *testing.T) {
 	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	f.give("flax", 2)
+	if !f.questAction("quest:accept:cloth") || !f.questAction("quest:cloth") {
+		t.Fatal("cloth prerequisite")
+	}
 	completed := 0
 	for _, q := range f.questBook {
 		if len(q.Patrols) == 0 {
@@ -402,7 +408,11 @@ func TestValePatrolChain(t *testing.T) {
 		if !f.questAction(accept) || f.questAction(accept) || f.progress(q) != 0 {
 			t.Fatal("acceptance", q.ID)
 		}
-		f.questKill(f.foe("shade"))
+		other := "shade"
+		if slices.Contains(q.Patrols, other) {
+			other = "mill_bat"
+		}
+		f.questKill(f.foe(other))
 		if f.progress(q) != 0 {
 			t.Fatal("unrelated credit", q.ID)
 		}
@@ -419,7 +429,7 @@ func TestValePatrolChain(t *testing.T) {
 		}
 		completed++
 	}
-	if completed != 6 {
+	if completed != 7 {
 		t.Fatal(completed)
 	}
 }

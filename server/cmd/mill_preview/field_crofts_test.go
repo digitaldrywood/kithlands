@@ -157,8 +157,8 @@ func TestGardenWalkAcrossGap(t *testing.T) {
 	f.Foes = nil
 	f.mesh = makeMesh([]fieldRect{{point{0, 0}, 20, 10}, {point{0, 11}, 20, 10}}, nil)
 	f.world.Sites = []fieldSite{
-		{point{0, 7}, "across", "Across", "plant"},
-		{point{9, 0}, "same", "Same", "plant"},
+		{point: point{0, 7}, ID: "across", Name: "Across", Kind: "plant"},
+		{point: point{9, 0}, ID: "same", Name: "Same", Kind: "plant"},
 	}
 	f.indexServices()
 	f.Members[f.Leader] = point{0, 4}
