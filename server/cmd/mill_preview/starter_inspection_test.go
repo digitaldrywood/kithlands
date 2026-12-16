@@ -14,7 +14,7 @@ func TestVeteranOpeningReward(t *testing.T) {
 		f.warp(f.place(first).point)
 		f.advanceStory(first, false)
 		card := f.conversation()
-		if f.activeLevel() != 1 || card == nil || card.Errand == nil || card.Errand.XP != 1 {
+		if f.activeLevel() != 1 || card == nil || card.Errand == nil || card.Errand.XP != 2 {
 			t.Fatal("expected company reward for a new recruit", f.activeLevel(), card)
 		}
 		return

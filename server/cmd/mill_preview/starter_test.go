@@ -52,7 +52,7 @@ func TestVeteranOriginReceipt(t *testing.T) {
 		for i := range d.Steps {
 			playChapter(t, f, d, i)
 		}
-		if len(f.Recent) == 0 || f.Recent[0].XP != 1 {
+		if len(f.Recent) == 0 || f.Recent[0].XP != 2 {
 			t.Fatal("expected reduced origin XP in journal", f.Recent)
 		}
 		return

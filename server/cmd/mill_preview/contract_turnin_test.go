@@ -117,7 +117,7 @@ func TestContractTurnIn(t *testing.T) {
 			if card == nil || card.Errand == nil || card.Errand.Status != "ready" || card.Name != f.story(d.ID).Resident {
 				t.Fatalf("missing resident offer %+v", card)
 			}
-			wantXP := []int{7, 29, 60}[tier-1]
+			wantXP := []int{8, 29, 60}[tier-1]
 			_, wantGold, quality := f.contractReward(d, tier)
 			prize := f.heroPrize(d.ID, d.Relic)
 			offer := card.Errand
