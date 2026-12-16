@@ -14,6 +14,23 @@ const ACCENTS := {
 	"vault": "spring",
 	"court": "chime"
 }
+const ROAD_SOUNDS := {
+	"RoadKeel": "timber",
+	"RoadMarks": "splash",
+	"RoadFont": "tide",
+	"RoadAntlers": "wings",
+	"RoadPress": "clack",
+	"RoadHive": "sprig",
+	"RoadSeed": "briar",
+	"RoadFlue": "hiss",
+	"RoadValve": "detent",
+	"RoadPin": "anvil",
+	"RoadHearth": "crackle",
+	"RoadChoir": "page",
+	"RoadFork": "tuning_fork",
+	"RoadLens": "spark",
+	"RoadStair": "pass_choir",
+}
 const REGIONAL := {"fenn": "shoal", "rook": "vent"}
 const CLOTHING := {"Cloth": "sleeve", "Leather": "strap", "Mail": "rings", "Plate": "lames"}
 const DECK := {"alden": "timber", "oren": "timber", "rook": "stone", "vara": "glaze"}

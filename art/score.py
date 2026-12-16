@@ -792,3 +792,30 @@ foley(
         (step + 0.013, dust(410, 0.36), 0.24),
     ],
 )
+
+rng = np.random.default_rng(4247)
+foley(
+    "tuning_fork",
+    2.12,
+    [
+        (0, dust(1810, 0.076), 0.12),
+        (0, glass(74, 2.1), 0.44),
+        (0.034, glass(62, 1.84), 0.14),
+        (0.29, glass(74, 1.64), 0.07),
+    ],
+)
+choir = [(0, glass(74, 2.56), 0.18)]
+for start, note, beats, bright, volume in [
+    (0.02, 50, 5, False, 0.93),
+    (0.12, 57, 6, False, 0.71),
+    (0.46, 62, 3, True, 0.68),
+    (1.51, 65, 3, True, 0.63),
+    (2.48, 69, 4, True, 0.44),
+    (2.88, 53, 4, False, 0.73),
+    (3.31, 62, 4, False, 0.79),
+]:
+    phrase = vowel(note, beats * BEAT, bright)
+    choir.append((start, phrase, volume))
+    choir.append((start + 0.196, phrase, volume * 0.18))
+    choir.append((start + 0.413, phrase, volume * 0.08))
+foley("pass_choir", 6.34, choir)

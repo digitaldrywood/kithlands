@@ -137,7 +137,7 @@ func TestWildStories(t *testing.T) {
 			}
 			before := len(f.events)
 			f.wildSite(site)
-			if step.Guardian != "" {
+			if i > 0 && i < len(r.Steps)-1 {
 				f.wildSite(site)
 				if len(f.events) != before+1 || f.events[before].Kind != "chime" || f.events[before].Target != site.ID {
 					t.Fatal("expected a single signal", r.ID, f.events[before:])

@@ -154,6 +154,7 @@ func run() -> void:
 		check(fx.get_child(-1).bus == &"Ambience", cue + " soundscape")
 	for sound in (
 		Feedback.ACCENTS.values()
+		+ Feedback.ROAD_SOUNDS.values()
 		+ Feedback.TRADES.values()
 		+ Feedback.VOICES.values()
 		+ Feedback.SURFACES.values()

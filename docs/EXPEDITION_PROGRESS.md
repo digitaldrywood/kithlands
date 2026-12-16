@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The choir at Cloudbreak
+
+[Mac Metal](proofs/expedition-cloudbreak-jupiCeAT/metal.webp) compares the old lens and stair with the restored constellation and arch. [Chrome](proofs/expedition-cloudbreak-jupiCeAT/chrome.webp) shows the fork, lens and stair before and after pressing F on separate saves. Each interaction emitted one site cue and left the hero in place. The fork leads to the west stair hunting ground before the lens. The first browser test incorrectly expected to skip that hunt. The corrected test passed. The last interaction leaves the reward with Iria.
+
+Passed `go vet ./cmd/mill_preview`, `go test -race ./cmd/mill_preview -run '^Test(WildStories|RegionalGuardian.*|WildSupplyRecovery)$' -count=1`, `make validate-data`, `python3 scripts/expedition_assets.py`, the headless field_road_test.gd and field_audio_test.gd checks and `FIELD_PORT=20999 bash scripts/expedition.command build`. Verified cue selection and audio levels programmatically. Listening review remains open.
+
 ## December 16 · The pipe to Flue No. 6
 
 [Metal](proofs/expedition-sootscar-lorrGO4Y/metal.webp) shows the glass column at Brann before and after heating, the foundry connection and the relit furnace. [Chrome](proofs/expedition-sootscar-lorrGO4Y/chrome.webp) shows the cold pipe from two camera angles, the furnace and the return to Brann. The first browser run hid the pipe when the camera was far from its midpoint. The visibility distance now includes half its span. All three site interactions kept Alden in place. Chrome paid once and kept the glass hot after reload. [Weather samples](proofs/expedition-sootscar-lorrGO4Y/weather.webp) show the softened particle edges in rain, storm, ash and snow.

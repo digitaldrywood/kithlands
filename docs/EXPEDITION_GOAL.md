@@ -47,6 +47,7 @@ it complete.
 - [x] Give night reeds a distinct silhouette beside ordinary rushes. Update the guide illustration and verify [harvesting in Candlefen](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) on Mac and Chrome.
 - [x] Direct trained gatherers to [local patrols while a node regrows](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp). Keep already dropped quest items ahead of both options.
 - [x] Give both Bell Diver routes [time to read the riddle](EXPEDITION_PROGRESS.md#december-16--time-to-read-the-bells) without losing the false note penalty.
+- [x] Restore the choir’s [five stars](proofs/expedition-cloudbreak-jupiCeAT/metal.webp) on the lens and stair. Check [three local interactions](proofs/expedition-cloudbreak-jupiCeAT/chrome.webp) for single cues and manual travel.
 - [x] Walk Sootscar without Mining. Verify [the pipe and furnace](proofs/expedition-sootscar-lorrGO4Y/chrome.webp) and the restored glass column after turn-in and reload. Compare the Cloudbreak solo route before and after equipping earned gear.
 - [x] Walk Hartwood’s hive quest from Candlefen, gather the lining, defeat the Hart and turn in to Sable. Check [the petals and oak](proofs/expedition-hartwood-z2w99YxN/chrome.webp) before and after interaction.
 - [x] Restore [the seventh light](proofs/expedition-lio-vVmg4PSp/window.webp) on the quay and check the turn-in and reload on Chrome.

@@ -1141,6 +1141,9 @@ func play_event(hit: Dictionary) -> void:
 		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
+		if site.get("prop") in feedback.ROAD_SOUNDS:
+			feedback.play_effect(feedback.ROAD_SOUNDS[site.prop], Vector2(site.x, site.z), 0., 1.)
+			return
 		if site.get("prop") == "RoadBell":
 			feedback.chapel_bell(Vector2(site.x, site.z))
 			return

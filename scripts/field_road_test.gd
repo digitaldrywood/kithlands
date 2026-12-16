@@ -107,13 +107,19 @@ func verify() -> void:
 				check(view.basin.get_shader_parameter("wick") == Vector3.ZERO, "Light before reed")
 			if entry.kind == "RoadSeed":
 				check(view.smoke.visible, "Cold roots before restoring the oak")
+			if entry.kind in ["RoadLens", "RoadStair"]:
+				check(entry.chart.get_shader_parameter("reveal") == 0., "Early stars at " + site)
 			var first := part.transform
 			var shown := part.visible
 			check(not entry.finished, site + " completed too soon")
 			view.sync([{"id": district.id, "steps_done": index + 1}])
-			entry.since -= 2.0
+			entry.since -= 3.0
 			view.follow(entry.pivot)
 			check(entry.finished and part.visible, site + " missing restoration")
+			if entry.kind in ["RoadLens", "RoadStair"]:
+				check(entry.chart.get_shader_parameter("reveal") == 1., "Missing stars at " + site)
+			if entry.kind == "RoadStair":
+				check(part.get_node("ChoirLights").multimesh.instance_count == 6, "Missing stair lights")
 			if entry.kind == "RoadSeed":
 				check(not view.smoke.visible, "Burning roots after planting")
 			if entry.kind == "RoadFont":

@@ -59,7 +59,7 @@ GROUPS = [
         "audio/sfx",
         "wav",
         "art/score.py",
-        "anchor bark boot bow briar bubbles cart chime coins craft embers equip forge frog gather guard hawk hit ice level mend notice oath owl page quarry rime sand snow song spark splash spring stir stone strike sunder tap tide timber warbler wings",
+        "anchor bark boot bow briar bubbles cart chime coins craft embers equip forge frog gather guard hawk hit ice level mend notice oath owl page pass_choir quarry rime sand snow song spark splash spring stir stone strike sunder tap tide timber tuning_fork warbler wings",
     ),
     (
         "compass",
@@ -84,7 +84,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal",
+        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal shell_font choir_chart",
     ),
 ]
 

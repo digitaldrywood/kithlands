@@ -79,6 +79,11 @@ func mount(region: Node, site: Dictionary) -> void:
 			detail.position = pivot + Vector3(0, 1.176, .706).rotated(Vector3.UP, ANGLE)
 		"RoadLens":
 			detail.position.y = 1.847
+			var silver := preload("res://wild_carving.gd").new("Silver backing")
+			silver.beam(Vector3(0, 0, -.12), Vector3(0, 0, .07), .72, "456684", .719, 48)
+			detail.mesh = silver.finish()
+			detail.material_override = region.materials.Craft
+			props.back().chart = _chart(detail, true)
 		"RoadFont":
 			var lantern := ShaderMaterial.new()
 			lantern.shader = basin.shader
@@ -100,6 +105,8 @@ func mount(region: Node, site: Dictionary) -> void:
 			preload("res://soot_furnace.gd").new().mount(region, detail)
 			_lantern(detail, Vector3(.62, .62, .92), Color("ff6412"))
 		"RoadStair":
+			preload("res://blue_stair.gd").new().mount(region, pivot, ANGLE, detail)
+			props.back().chart = _chart(detail, false)
 			_lantern(detail, Vector3(0, 1.48, -.68), Color("2a9aff"))
 		"RoadHive":
 			_honeybees(detail)
@@ -120,6 +127,9 @@ func sync(quests: Array) -> void:
 				smoke.visible = not finished
 			if glass and prop.kind == "RoadBell" and (not prop.known or finished != prop.finished):
 				glass.set_shader_parameter("returned", finished)
+			if prop.has("chart") and (not prop.known or finished != prop.finished):
+				prop.revealed = finished and not prop.known
+				prop.chart.set_shader_parameter("reveal", float(prop.revealed))
 			if not prop.known:
 				prop.amount = float(finished)
 			if finished and not prop.finished:
@@ -141,6 +151,9 @@ func follow(point: Vector3) -> void:
 		var opening := smoothstep(0., 1.31, seconds)
 		var fraction: float = maxf(prop.amount, opening) if prop.finished else 0.
 		prop.amount = fraction
+		if prop.has("chart") and not prop.revealed:
+			prop.chart.set_shader_parameter("reveal", smoothstep(0., 2.87, seconds))
+			prop.revealed = seconds >= 2.87
 		match prop.kind:
 			"RoadMarks":
 				part.position.y = .48 + 1.12 * fraction
@@ -175,6 +188,24 @@ func follow(point: Vector3) -> void:
 				part.scale.x = 1. + .123 * sin(t * 6.5)
 			"RoadLens":
 				part.rotation.x = .177 * sin(t * .708)
+
+
+func _chart(holder: MeshInstance3D, lens: bool) -> ShaderMaterial:
+	var chart := MeshInstance3D.new()
+	chart.name = "StarChart"
+	var plate := QuadMesh.new()
+	plate.size = Vector2.ONE * (1.56 if lens else 2.46)
+	chart.mesh = plate
+	chart.position = Vector3(0, 0, .078) if lens else Vector3(0, 2.69, -2.33)
+	chart.rotation.x = 0. if lens else -.37
+	var stars := ShaderMaterial.new()
+	stars.shader = preload("res://choir_chart.gdshader")
+	stars.set_shader_parameter("lens", lens)
+	chart.material_override = stars
+	chart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chart.visibility_range_end = 35.
+	holder.add_child(chart)
+	return stars
 
 
 func _lantern(holder: Node3D, at: Vector3, tint: Color) -> void:

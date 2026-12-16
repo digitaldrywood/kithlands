@@ -269,9 +269,7 @@ func (f *fieldSession) wildSite(s fieldSite) bool {
 			return true
 		}
 		f.questItem("route:"+r.ID, 1)
-		if step.Guardian != "" {
-			f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
-		}
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
 		f.Progress.Message = step.Text
 		return true
 	}
