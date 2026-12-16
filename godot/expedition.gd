@@ -678,9 +678,10 @@ func handle_click(event: InputEventMouseButton) -> void:
 	var nearest := 47.0 / lens
 	for id in resources:
 		var spot: Vector3 = resources[id]
+		var approach := point(sites[id]) if sites[id].kind == "fish" else spot
 		if (
 			id not in state.available
-			or spot.distance_to(center) > 9
+			or approach.distance_to(center) > 9
 			or camera.is_position_behind(spot)
 		):
 			continue
@@ -796,10 +797,7 @@ func prepare_world(data: Dictionary) -> void:
 			elif site.id == "mint":
 				spot = herbs.position + Vector3.UP * 0.45
 			elif site.kind == "fish":
-				spot = point(site)
-				spot.x = signf(spot.x) * 0.35
-				spot.y = -0.243
-				region.add_fishing_pool(site.id, spot)
+				spot = region.add_fishing_pool(site.id, point(site))
 			if site.kind in ["plant", "fish", "herbs"] or site.id == "mint":
 				site.work_spot = Vector3(
 					spot.x,

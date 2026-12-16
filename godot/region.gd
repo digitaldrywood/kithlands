@@ -115,6 +115,7 @@ const SILK := preload("res://ash_silk.gd")
 var silkmoths: SILK
 var rng := RandomNumberGenerator.new()
 var masks: Array[Rect2] = []
+var _fishing_banks: Array[Rect2] = []
 var scatter: Array[Rect2] = []
 
 var footing := preload("res://field_footing.gd").new()
@@ -195,6 +196,8 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 	for site in world.sites:
 		if site.get("wild", false):
 			continue
+		if site.kind == "fish":
+			_fishing_banks.append(Rect2(-4.8, site.z - 3.5, 9.6, 9.5))
 		if site.kind == "ferry":
 			var ferry := preload("res://vale_ferry.gd").new()
 			ferry.position = Vector3(0, 0, site.z)
@@ -444,6 +447,8 @@ func woods() -> void:
 					tree = "Fir"
 				if x < -12 and z < -10:
 					tree = "Maple"
+				if contains(_fishing_banks, Vector2(x, z)):
+					tree = "Fern"
 				place(tree, x, z, scale_factor, yaw)
 			var herb: String = "Fern" if n > 0.44 else "Foxglove" if n < 0.2 else "Daisy"
 			place(herb, x + 0.43, z + 0.13, scale_factor, yaw)
@@ -1169,7 +1174,12 @@ func neighborhood(id: String, room: Dictionary, rooms: Array, buildings: Array[V
 				)
 
 
-func add_fishing_pool(id: String, at: Vector3) -> void:
+func add_fishing_pool(id: String, bank: Vector3) -> Vector3:
+	var at := Vector3(signf(bank.x) * .45, -.255, bank.z)
+	for ferry: Node3D in _ferries.values():
+		var gap := at.z - ferry.position.z
+		if absf(gap) < 3.2:
+			at.z = ferry.position.z + (-3.2 if gap <= 0. else 3.2)
 	var pool := MeshInstance3D.new()
 	var surface := PlaneMesh.new()
 	surface.size = Vector2(1.58, 1.58)
@@ -1182,6 +1192,7 @@ func add_fishing_pool(id: String, at: Vector3) -> void:
 	pool.visibility_range_end = 25
 	add_child(pool)
 	harvest[id] = pool
+	return at
 
 
 # The landscape owns the prop. Rebuild only on a chapter change. A loaded

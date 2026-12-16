@@ -62,6 +62,7 @@ func _run() -> void:
 	sky.setup(region, camera, true)
 	_check_race(sky)
 	region.setup(world, sky)
+	_check_fishing(region, world)
 	region.residents.configure(world)
 	for id in ["alden", "fenn", "rook", "oren", "sol"]:
 		var lean: bool = id == "sol"
@@ -114,6 +115,35 @@ func _run() -> void:
 		failed = true
 	await process_frame
 	quit(int(failed))
+
+
+func _check_fishing(region: Shore, world: Dictionary) -> void:
+	var count := 0
+	for site in world.sites:
+		if site.kind != "fish":
+			continue
+		count += 1
+		var bank := Vector3(site.x, 0, site.z)
+		var spot := region.add_fishing_pool(site.id, bank)
+		var pool: MeshInstance3D = region.harvest[site.id]
+		var radius := pool.mesh.get_aabb().size.z / 2.0
+		if (
+			spot != pool.position
+			or absf(spot.x) + radius > 1.65
+			or not is_equal_approx(spot.y, -.255)
+			or spot.distance_to(bank) > 3.0
+			or absf(spot.z) < radius + 1.25
+		):
+			push_error("Fishing target outside clear water at " + site.id)
+			failed = true
+		for boat in world.sites:
+			if boat.kind == "ferry" and absf(boat.z - spot.z) < radius + 2.1:
+				push_error("Ferry covers fishing target at " + site.id)
+				failed = true
+	if count == 0:
+		push_error("No fishing banks tested")
+		failed = true
+	print(count, " fishing banks checked")
 
 
 func _check_race(sky: Node3D) -> void:

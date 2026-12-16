@@ -222,6 +222,7 @@ Create a breathtaking aquatic fantasy environment featuring:
 - [x] Animated water caustics
 - [x] Bioluminescent vegetation
 - [x] Schools of moving fish
+- [x] Keep [three fishing pools](EXPEDITION_PROGRESS.md#december-16--fishing-in-clear-water) clear of ferries and foreground trees. Check each catch by clicking the ripples in Chrome.
 - [x] Floating organic particles
 - [x] Light shafts penetrating the water
 - [x] Atmospheric depth and underwater scattering

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Fishing in clear water
+
+A ferry covered the Brook trout and a [foreground fir](proofs/expedition-shoals-Z7CG5BAA/obstructed.webp) hid the Brown trout. Look for overlapping ripples and flashes of scales. Walk to the bank and click the ripples to cast toward the shoal.
+
+In isolated headless Chrome sessions, one click caught one [Brook trout](proofs/expedition-shoals-Z7CG5BAA/shore.webp), [Brown trout](proofs/expedition-shoals-Z7CG5BAA/crossing.webp) or [Silver pike](proofs/expedition-shoals-Z7CG5BAA/jetty.webp) and raised Fishing by one. Each pool then went inactive. Headless Godot checked three banks for ferry and bridge clearance, compared seven woodland seeds and loaded all 46 exported scenes. Earlier Metal captures confirmed all three catches. The final foliage and approach changes still need native visual review.
+
 ## December 16 · Trading after the last fish
 
 Selling the last item used to select the next row and offer it for sale under the cursor. The Sell tab now waits for a selection. When selling a fish suggested by the tracked quest, the offer clears immediately, even before the next server frame. [After the sale](proofs/expedition-sales-WAQKYPqV/mac-sold.webp), View in Buy opens [the next ingredient](proofs/expedition-sales-WAQKYPqV/mac-preview.webp). In Chrome, [selling one Brook trout](proofs/expedition-sales-WAQKYPqV/web-sold.webp) and [opening the River mint preview](proofs/expedition-sales-WAQKYPqV/web-preview.webp) sent only use:market and sell:brook. The balance stayed at 13 gold and Brown trout stayed in the bag. Trade tests covered repeated activation, a depleted stack and another merchant. Field journal and all 46 exported scenes passed.
