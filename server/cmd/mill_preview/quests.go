@@ -57,6 +57,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Hunt        bool          `json:"hunt,omitempty"`
 	NextSite    string        `json:"next_site,omitempty"`
 	TrophySite  *fieldSite    `json:"trophy_site,omitempty"`
 	Prize       *journalPrize `json:"prize,omitempty"`

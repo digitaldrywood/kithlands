@@ -563,7 +563,7 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	if f.Studies != nil {
 		for i := range v.Recipes {
 			r := &v.Recipes[i]
-			if !f.hasProfession(r.Profession) {
+			if !r.Hunting && !f.hasProfession(r.Profession) {
 				r.Description = "Learn " + r.Profession + " in Crafting › Trades. " + r.Description
 			}
 		}

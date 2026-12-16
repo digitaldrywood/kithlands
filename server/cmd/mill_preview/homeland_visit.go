@@ -101,7 +101,9 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		frame.Story.Action = "use:" + d.stepID(councilVisit)
 	}
 	if f.visitingHunt() != "" {
-		frame.Quests = append([]journalEntry{f.huntEntry(d)}, frame.Quests...)
+		hunt := &f.economy.Hunts.Homelands[d.ID].huntTarget
+		row := f.huntEntry(hunt, frame.Story.Name, d.stepID(councilVisit))
+		frame.Quests = append([]journalEntry{row}, frame.Quests...)
 	}
 	if !frame.Combat {
 		frame.Objective = frame.Story.Objective

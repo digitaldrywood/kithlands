@@ -167,6 +167,9 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 		f.dirty = true
 	}
 	p.Items = keep
+	if strings.HasPrefix(f.Pinned, "hunt_") && !f.canPinQuarry(f.Pinned) {
+		f.Pinned = ""
+	}
 	if p.ID != "" && p.Gold == 0 && len(p.Items) == 0 {
 		// Contracts temporarily replace patrols. A pickup must not let a
 		// restored patrol point at a pile that has already been emptied.

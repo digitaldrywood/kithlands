@@ -137,6 +137,126 @@ func TestHuntCatalogue(t *testing.T) {
 	}
 }
 
+func TestQuarryCrossings(t *testing.T) {
+	f := marchingTrio(t)
+	f.Trades["Alchemy"] = 5
+	f.awardXP(f.rules.Levels[9])
+	f.warp(f.place("distillery").point)
+	f.give("bell_ash", 2)
+	f.give("sage", 2)
+	c := campaign{t: t, f: f, low: 100, walkQuests: true}
+	c.turn("make:call_mine")
+	c.turn("make:call_rime_pack2")
+	c.turn("pin:hunt_rime_pack2")
+	check := func(id, action, ground string) {
+		t.Helper()
+		for _, q := range c.v.Quests {
+			if q.ID == id {
+				if q.Action != action || q.NextSite != ground || q.Local != (action == "") || q.TrophySite != nil {
+					t.Fatalf("wrong route at %v: %+v", f.anchor(), q)
+				}
+				return
+			}
+		}
+		t.Fatalf("missing %s at %v", id, f.anchor())
+	}
+	check("hunt_mine", "", "quarry_road")
+	for _, crossing := range []string{"roads", "brine_down", "rowan_down", "clinker_down"} {
+		check("hunt_rime_pack2", "use:"+crossing, "")
+		at := f.anchor()
+		c.tick("pin:hunt_rime_pack2")
+		if c.v.Pinned != "hunt_rime_pack2" || f.anchor() != at || len(c.v.Path) != 0 {
+			t.Fatal("pin moved party", crossing)
+		}
+		c.visit(crossing)
+	}
+	check("hunt_rime_pack2", "", "rime_pack2_ground")
+	check("hunt_mine", "use:rime_back", "")
+	c.visit("rime_back")
+	check("hunt_mine", "", "quarry_road")
+	check("hunt_rime_pack2", "use:roads", "")
+}
+
+func TestQuarryJournal(t *testing.T) {
+	for _, target := range fresh(t).economy.Hunts.Targets {
+		t.Run(target.ID, func(t *testing.T) {
+			f := marchingTrio(t)
+			f.awardXP(f.rules.Levels[len(f.rules.Levels)-1])
+			f.Trades["Alchemy"] = 5
+			f.warp(f.place("distillery").point)
+			id := "hunt_" + target.ID
+			entry := func(v fieldFrame, want bool) journalEntry {
+				t.Helper()
+				var row journalEntry
+				for _, q := range v.Quests {
+					if q.ID != id {
+						continue
+					}
+					if row.ID != "" || q.Level != target.baseLevel || q.Done || q.Offer {
+						t.Fatalf("unexpected quarry entry %+v", q)
+					}
+					row = q
+				}
+				if (row.ID != "") != want {
+					t.Fatalf("expected %s visible=%t", id, want)
+				}
+				return row
+			}
+			entry(f.frame(false), false)
+			f.give("bell_ash", 1)
+			f.give("sage", 1)
+			f.commerce("make:call_" + target.ID)
+			row := entry(f.frame(false), true)
+			if row.TrophySite != nil || f.foe(target.ID).Level != target.baseLevel {
+				t.Fatal("wrong quarry at summon", row)
+			}
+			at := f.anchor()
+			checkPin := func(v fieldFrame) {
+				t.Helper()
+				entry(v, true)
+				if v.Pinned != id || f.anchor() != at || len(v.Path) > 0 || f.pending != "" {
+					t.Fatal("missing pin or automatic travel", v.Pinned, f.anchor(), v.Path, f.pending)
+				}
+			}
+			checkPin(pulse(f, fieldCommand{Action: "pin:" + id}))
+			path := filepath.Join(t.TempDir(), "quarry.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reloaded := f.frame(false)
+			checkPin(reloaded)
+			for _, recipe := range reloaded.Recipes {
+				if recipe.Quarry == target.ID && (!recipe.Hunting || strings.Contains(recipe.Description, "Learn Alchemy")) {
+					t.Fatal("tracking a paid call must not require learning Alchemy", recipe.Description)
+				}
+			}
+			e := f.foe(target.ID)
+			f.warp(e.point)
+			f.hit(e, tank, e.HP, "link")
+			if len(f.Drops) == 0 || f.count(target.Trophy.ID) != 0 || f.Hunting[target.ID] != 0 {
+				t.Fatal("expected unclaimed trophy")
+			}
+			pile := f.Drops[len(f.Drops)-1]
+			v := f.frame(false)
+			row = entry(v, true)
+			if v.Pinned != id || row.TrophySite == nil || row.TrophySite.point != pile.point || row.NextSite != pile.ID || !strings.Contains(strings.ToLower(row.Objective), "loot") {
+				t.Fatal("lost trophy location", row, v.Pinned)
+			}
+			f.takeLoot(pile.ID + ":" + target.Trophy.ID)
+			v = f.frame(false)
+			entry(v, false)
+			if v.Pinned == id || f.Pinned == id || f.count(target.Trophy.ID) != 1 {
+				t.Fatal("quest did not clear on trophy pickup", v.Pinned, f.Pinned)
+			}
+		})
+	}
+}
+
 func TestHuntContractChampion(t *testing.T) {
 	f := contractParty(t, "alden")
 	f.AutoLoot = true

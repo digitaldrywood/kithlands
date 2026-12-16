@@ -437,8 +437,11 @@ func (f *fieldSession) wildWaypoint(row *journalEntry) {
 	if !ok || row.Done {
 		return
 	}
+	f.routeToWildSite(row, f.place(id))
+}
+
+func (f *fieldSession) routeToWildSite(row *journalEntry, target fieldSite) {
 	pos := f.anchor()
-	target := f.place(id)
 	if target.ID == "" || !f.wild.Wilderness.inside(target.point) {
 		return
 	}
@@ -557,6 +560,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	}
 	f.crossingFrame(frame)
 	f.deltaFrame(frame, inside)
+	f.quarryRows(frame, home)
 }
 
 func (f *fieldSession) inHuntDistrict(r wildRegion, p point) bool {

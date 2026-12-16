@@ -7,16 +7,17 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // A call changes a single existing patrol, preserving its route, combat
 // identity and quest credit. It ends only when that quarry is slain.
 type huntTarget struct {
-	baseLevel               int
-	ID, Name, Livery, Trail string
-	Health, Power           int
-	Trophy                  fieldItem
-	Phases                  []fieldPhase
+	baseLevel                       int
+	ID, Name, Livery, Trail, Ground string
+	Health, Power                   int
+	Trophy                          fieldItem
+	Phases                          []fieldPhase
 }
 
 func (t *huntTarget) checkPhases() error {
@@ -96,6 +97,9 @@ func (f *fieldSession) readHunts(dir string) error {
 		if err := t.checkPhases(); err != nil {
 			return err
 		}
+		if ground := f.place(t.Ground); ground.Kind != "search" || ground.dist(enemy.point) > 8 {
+			return fmt.Errorf("invalid search ground for %s", t.ID)
+		}
 		t.baseLevel = enemy.Level
 		b.bySite[t.ID] = t
 		known[r.ID] = true
@@ -128,6 +132,88 @@ func (f *fieldSession) readHunts(dir string) error {
 		return fmt.Errorf("unused hunt trophy")
 	}
 	return f.installHomelandHunts()
+}
+
+func (f *fieldSession) trophyPile(h *huntTarget) *lootPile {
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if p.Name != h.Name {
+			continue
+		}
+		for _, item := range p.Items {
+			if item.ID == h.Trophy.ID {
+				return p
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) huntEntry(h *huntTarget, region, ground string) journalEntry {
+	landmark, _, _ := strings.Cut(h.Trail, ".")
+	q := journalEntry{
+		ID: h.ID, Local: true, Hunt: true, Name: h.Name, Region: region,
+		Level: f.quarryLevel(h.ID), Reward: h.Trophy.Name, Icon: h.Trophy.Icon,
+		Description: h.Trail, Objective: landmark,
+		Progress: "Rare hunt", NextSite: ground,
+	}
+	if f.Hunting[h.ID] == 0 {
+		if p := f.trophyPile(h); p != nil {
+			if p.HuntLevel > 0 {
+				q.Level = p.HuntLevel
+			}
+			q.Objective = "Loot " + h.Trophy.Name
+			q.Progress = "Defeated"
+			q.Description = "Return to the fallen " + h.Name + " and collect the trophy."
+			q.NextSite = p.ID
+			q.TrophySite = &fieldSite{point: p.point, ID: p.ID, Name: h.Trophy.Name, Kind: "chest"}
+		}
+	}
+	return q
+}
+
+func (f *fieldSession) canPinQuarry(id string) bool {
+	key, ok := strings.CutPrefix(id, "hunt_")
+	if !ok {
+		return false
+	}
+	t := f.economy.Hunts.bySite[key]
+	return t != nil && t.Ground != "" && (f.Hunting[key] > 0 || f.trophyPile(t) != nil)
+}
+
+func (f *fieldSession) quarryRows(frame *fieldFrame, home fieldSite) {
+	inside := f.wild.Wilderness.inside(f.anchor())
+	for i := range f.economy.Hunts.Targets {
+		h := &f.economy.Hunts.Targets[i]
+		if f.Hunting[h.ID] == 0 && f.trophyPile(h) == nil {
+			continue
+		}
+		ground := f.place(h.Ground)
+		q := f.huntEntry(h, ground.Name, ground.ID)
+		q.ID = "hunt_" + h.ID
+		if q.TrophySite == nil {
+			q.Objective = "Search " + ground.Name
+		}
+		if f.wild.Wilderness.inside(ground.point) {
+			for _, r := range f.wild.Regions {
+				if f.inHuntDistrict(r, ground.point) {
+					q.Region = r.Name
+					break
+				}
+			}
+			f.routeToWildSite(&q, ground)
+		} else if inside {
+			q.Action = "use:" + home.ID
+			q.Label = home.Name
+			q.Objective = home.Name + " · " + q.Objective
+		}
+		if q.Action != "" {
+			q.Local = false
+			q.TrophySite = nil
+			q.NextSite = ""
+		}
+		frame.Quests = append(frame.Quests, q)
+	}
 }
 
 func (f *fieldSession) quarryLevel(id string) int {

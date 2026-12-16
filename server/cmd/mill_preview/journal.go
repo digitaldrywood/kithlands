@@ -202,7 +202,7 @@ func (f *fieldSession) journalAction(action string) bool {
 			return true
 		}
 	default:
-		valid := hunt != "" && id == hunt || f.canPinWild(id) || f.canPinDetour(id) || id == f.guideOffer()
+		valid := hunt != "" && id == hunt || f.canPinQuarry(id) || f.canPinWild(id) || f.canPinDetour(id) || id == f.guideOffer()
 		for _, q := range f.openBook() {
 			if q.ID == id && f.done(q.After) && !f.done(id) {
 				valid = true

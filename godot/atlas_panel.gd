@@ -72,7 +72,7 @@ static func _card(a, rect: Rect2):
 	var heading := "Journal"
 	var task := ""
 	if active:
-		if str(a.tracked.get("id", "")).begins_with("rare_"):
+		if a.tracked.get("hunt"):
 			heading = "Lv %d" % a.tracked.level
 		var progress: String = str(a.tracked.get("progress", ""))
 		if progress:

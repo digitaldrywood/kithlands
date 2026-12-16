@@ -212,7 +212,7 @@ func _on_layer(site: Dictionary) -> bool:
 		return (
 			site.get("wild", false)
 			and expedition.get("id") == "wild"
-			and site.id in frame.available
+			and (site.id in frame.available or site.kind == "search" and site.id == tracked.get("next_site"))
 		)
 	if expedition:
 		return site.kind == "frontier" or _in_frontier(world_point(site))

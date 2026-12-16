@@ -90,6 +90,7 @@ it complete.
 - [x] Keep the spared survey site visible after turn-in for Kest and Sol. [All six outcomes](proofs/expedition-roost-PxrtIqRe/stations.webp)
 - [x] Preview [rare hunt costs, levels and paid leads](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) before travel. Verify [both survey homecomings](proofs/expedition-homecoming-HfyfMcG8/return.webp) with full parties after recruitment and reload.
 - [x] Keep [rare hunt leads](proofs/expedition-trophy-Q1ViorDE/pin.webp) local to the visit and [recover unclaimed trophies](proofs/expedition-trophy-Q1ViorDE/return.webp) after a return to camp and reload. Verify all nine homelands and preserve Vale pins.
+- [x] Extend [hunt tracking from Crafting](proofs/expedition-quarry-y663pG6g/craft.webp) to both Vale quarries and three Far Roads quarries. Verify [crossings, search grounds and trophy recovery](proofs/expedition-quarry-y663pG6g/route.webp).
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

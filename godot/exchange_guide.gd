@@ -318,7 +318,12 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append("Craft   [color=#8dd9ec]%s[/color]" % "  /  ".join(rewards))
 		if e.get("hunting"):
 			lines.append("Already called. The quarry stays until defeated.")
-			bag._action("", "Hunt active", false)
+			var lead: String = e.quarry if e.quarry.begins_with("rare_") else "hunt_" + e.quarry
+			if bag._array("quests").any(func(q): return q.id == lead):
+				var pinned: bool = bag.state.get("pinned") == lead and not bag.state.get("hide_objective")
+				bag._action("show_map" if pinned else "pin:" + lead, "Show on map" if pinned else "Pin hunt")
+			else:
+				bag._action("", "Hunt active", false)
 			return
 	if e.has("project"):
 		var p: Dictionary = e.project

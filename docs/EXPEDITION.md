@@ -50,6 +50,8 @@ Press M in the Far Roads and choose All Far Roads. Select a revealed district to
 
 When the job is ready, press J. Turn in names the person or place that pays you. Next stop shows the passage to take first. On [Tavi’s return route](proofs/expedition-handoff-XEvfhwL9/roads.webp), leave Sootscar for Hartwood and take the next passage to Candlefen. Walk to each passage and press F to travel. Opening the journal leaves you where you are.
 
+For a rare hunt, bring Bell ash and sage to Juniper Apothecary. After calling a creature, press K, choose Here, select the call and choose [Pin hunt](proofs/expedition-quarry-y663pG6g/craft.webp). You can also pin it in J. Follow the [crossings](proofs/expedition-quarry-y663pG6g/route.webp) on foot, then search the marked ground. Pick up the trophy to clear the lead. Other hunts you called stay in the journal.
+
 On a Far Roads hunt, check the two species counts in your tracker. Follow the bearing to a hunting ground and look around for your quarry. If all the remaining patrols are down, you’ll see a countdown within 12 metres of the marked ground. You can also search these grounds for supplies when you lack the gathering trade.
 
 Near Moonrush Marsh, watch for the Mill Bat’s [Diving strike and the Copper Thief’s Rockfall](proofs/expedition-patrol-MNmX6LCH/guard.webp). Step clear of the circle or guard before impact. Against ordinary level 3 and higher patrols, an unguarded heavy hit applies armor once to the whole attack. Recruiting companions won’t change how much your own armor blocks.

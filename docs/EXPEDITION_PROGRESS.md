@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Five apothecary hunts
+
+All five calls use authored search grounds. The journal preserves multiple active hunts and tracks the current crossing until the party reaches the right region. [Mac and Chrome maps](proofs/expedition-quarry-y663pG6g/route.webp) show Quarry road, the Far Roads ferry, the West stair trail and the Ice crown drop from staged saves. [Crafting](proofs/expedition-quarry-y663pG6g/craft.webp) lets the party track a paid call even after a leader change. Chrome selected the Crown of Sleet call and opened its map. The only command issued was `pin:hunt_rime_pack2`.
+
+TestQuarryCrossings traversed the ferry and three district crossings using campaign controls, then returned to the Vale. TestQuarryJournal verified each call with a veteran party, a reload and a trophy pickup. Passed `go test ./cmd/mill_preview -run '^Test(Quarry|Hunt|HomelandQuarries|HomelandHuntGuide|TravelForRareHunts|Wild|EveryJournalLevel|RemoteQuestAction|Loot)' -count=1 -timeout=25m -v`, `go vet ./...`, `go build ./...`, `make validate-data`, `make balance-sim` and `FIELD_PORT=20919 bash scripts/expedition.command build`. Rebuilt the Go executable after correcting a misleading profession prompt and repeated the crafting check.
+
 ## December 16 · Returning for a hunt trophy
 
 The journal tracks a hunt landmark, then the fallen creature’s actual loot pile. Pinning a hunt preserves the Vale pin. All nine tests left the trophy behind, saved at camp, reloaded and returned without paying again. A staged Miller’s Ghost fight used party commands to reach the workshop, call the creature and win. Inspected [explored ground on Mac and Chrome](proofs/expedition-trophy-Q1ViorDE/return.webp) and [fog on Chrome](proofs/expedition-trophy-Q1ViorDE/pin.webp). Chrome used Y and [took only the Hush membrane](proofs/expedition-trophy-Q1ViorDE/pickup.webp). The six gold remained while the journal lead cleared.
