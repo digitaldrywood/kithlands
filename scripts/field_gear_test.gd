@@ -54,8 +54,37 @@ func geometry(part: String, item: Dictionary, grade: int) -> int:
 	return hash(vertices)
 
 
+func test_keepsakes(root: String) -> void:
+	var path := root.path_join("shared/field_memories.json")
+	var stories: Array = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var relics := preload("res://field_relics.gd")
+	var hud := preload("res://field_hud.gd")
+	var shapes := {}
+	var icons := {}
+	for story in stories:
+		var key: String = story.chapters.back().keepsake.icon
+		var icon := relics.gear_icon({"slot": "charm", "role": "Tank", "icon": key}, null)
+		check(icon != null and icon == hud.ART.get(key) and not icons.has(icon), key + " icon")
+		icons[icon] = true
+		var mesh := relics.KEEPSAKE_MESH.for_icon(key)
+		if not mesh:
+			check(false, key + " missing model")
+			continue
+		check(mesh == relics.KEEPSAKE_MESH.for_icon(key), key + " rebuilt on every fit")
+		check(mesh.get_surface_count() == 1, key + " extra draw calls")
+		var bounds := mesh.get_aabb()
+		check(bounds.is_finite() and bounds.size.y < .36 and bounds.size.y > .14, key + " belt fit")
+		var shape := hash(mesh.get_faces())
+		check(not shapes.has(shape), key + " repeated model")
+		shapes[shape] = true
+	check(shapes.size() == relics.KEEPSAKES.size(), "unassigned keepsake")
+	check(relics.KEEPSAKE_MESH.for_icon("charm") == null, "ordinary trinket replaced")
+	print(shapes.size(), " companion keepsakes")
+
+
 func _initialize() -> void:
 	var root: String = get_script().resource_path.get_base_dir().get_base_dir()
+	test_keepsakes(root)
 	var path := root.path_join("shared/field_economy.json")
 	var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var rows: Array = library.equipment

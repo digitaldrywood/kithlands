@@ -38,6 +38,9 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 	}
 	g := f.Equipment[count]
 	selected := card.Errand.Choices[index]
+	if selected.Icon != q.Keepsake.Icon || g.Icon != selected.Icon || f.conversation().Errand.Icon != selected.Icon {
+		t.Fatal("keepsake icon mismatch", q.ID)
+	}
 	if g.Name != selected.Name || g.Affix != selected.ID || g.Role != f.hero(q.Companion).Role || !strings.Contains(f.Recent[0].Loot, g.Name) || len(f.conversation().Errand.Choices) != 0 {
 		t.Fatal("incorrect keepsake receipt", q.ID, g)
 	}
@@ -184,6 +187,11 @@ func TestKeepsakeDelivery(t *testing.T) {
 	if f.Equipment[0] != earned {
 		t.Fatal("mail changed keepsake", f.Progress.Message)
 	}
+	base, ok := f.equipmentTemplate(earned)
+	if !ok || earned.Icon == base.Icon {
+		t.Fatal("expected a distinct keepsake")
+	}
+	f.Equipment[0].Icon = base.Icon
 	path := filepath.Join(t.TempDir(), "keepsake.json")
 	if err := f.save(path); err != nil {
 		t.Fatal(err)

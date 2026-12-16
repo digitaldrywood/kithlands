@@ -19,8 +19,8 @@ type memoryStory struct {
 }
 
 type memoryKeepsake struct {
-	Name    string
-	Affixes []string
+	Name, Icon string
+	Affixes    []string
 }
 
 func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
@@ -47,7 +47,7 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 			q.ID = memoryID(id, i)
 			if i == len(story.Chapters)+1 {
 				k := q.Keepsake
-				if k == nil || strings.TrimSpace(k.Name) == "" || len(k.Affixes) != 2 || k.Affixes[0] == k.Affixes[1] || q.Quality == 0 || f.economy.Drops.QuestSlots[q.ID] != "charm" {
+				if k == nil || k.Icon != "keepsake_"+id || strings.TrimSpace(k.Name) == "" || len(k.Affixes) != 2 || k.Affixes[0] == k.Affixes[1] || q.Quality == 0 || f.economy.Drops.QuestSlots[q.ID] != "charm" {
 					return fmt.Errorf("invalid keepsake for %s", id)
 				}
 				for _, name := range k.Affixes {

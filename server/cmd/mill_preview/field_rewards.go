@@ -231,7 +231,7 @@ func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
 	for _, affix := range f.economy.Affixes {
 		if affix.Name == choice {
 			base := f.questPiece(q.ID, q.Companion)
-			base.Name = q.Keepsake.Name
+			base.Name, base.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, false)
 		}
 	}

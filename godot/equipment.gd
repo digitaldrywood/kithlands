@@ -376,12 +376,16 @@ func _frame() -> void:
 			if _tracking.mesh:
 				var span := _tracking.mesh.get_aabb().size.length()
 				camera.size = maxf(.64, span * actor.rig.scale[actor.rig.scale.max_axis_index()] * 1.17)
-		elif slot in ["ring_1", "ring_2", "charm", "off_hand"]:
+		elif slot == "charm":
+			_tracking = actor.attire.relics.charm
+			if _tracking.mesh and HUD.RELICS.KEEPSAKES.has(_tracking.mesh.resource_name):
+				camera.size = .48 * actor.rig.scale.y
+		elif slot in ["ring_1", "ring_2", "off_hand"]:
 			for pin in actor.attire.relics.harness._anchors:
 				if pin.slot == slot and pin.node.mesh:
 					_tracking = pin.node
 					break
-			if not _tracking and slot != "charm":
+			if not _tracking:
 				var arm := "WristR" if slot == "ring_2" else "WristL"
 				_tracking = actor.rig.find_child(arm, true, false)
 				camera.size = .61 * actor.rig.scale.y
@@ -843,6 +847,8 @@ func _draw_slots() -> void:
 		if key in ["body", "main_hand"]:
 			var icon_key: String = entry.get("form", entry.get("armor_type", base))
 			box.get_child(0).texture = HUD.RELICS.WORN.get(icon_key, emblem(key))
+		elif key == "charm":
+			box.get_child(0).texture = HUD.RELICS.gear_icon(entry, emblem(key))
 		box.get_child(0).modulate = Color.WHITE if entry or base else Color("9dbbccb4")
 		box.get_child(2).text = rank.capitalize() if rank else base if base else "Empty"
 		box.get_child(2).add_theme_color_override("font_color", tint)

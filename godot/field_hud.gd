@@ -28,6 +28,7 @@ const RARITY := {
 	"artifact": "ffdc67"
 }
 const COMPASS_ICON := preload("res://icons/compass.svg")
+const RELICS := preload("res://field_relics.gd")
 const ART := {
 	"belfry": preload("res://items/belfry.svg"),
 	"beacon": preload("res://items/beacon.svg"),
@@ -39,6 +40,15 @@ const ART := {
 	"robe": preload("res://items/robe.svg"),
 	"potion": preload("res://items/potion.svg"),
 	"charm": preload("res://items/charm.svg"),
+	"keepsake_alden": RELICS.KEEPSAKES.keepsake_alden,
+	"keepsake_rook": RELICS.KEEPSAKES.keepsake_rook,
+	"keepsake_mira": RELICS.KEEPSAKES.keepsake_mira,
+	"keepsake_brin": RELICS.KEEPSAKES.keepsake_brin,
+	"keepsake_kest": RELICS.KEEPSAKES.keepsake_kest,
+	"keepsake_fenn": RELICS.KEEPSAKES.keepsake_fenn,
+	"keepsake_vara": RELICS.KEEPSAKES.keepsake_vara,
+	"keepsake_oren": RELICS.KEEPSAKES.keepsake_oren,
+	"keepsake_sol": RELICS.KEEPSAKES.keepsake_sol,
 	"ore": preload("res://items/ore.svg"),
 	"gem": preload("res://items/gem.svg"),
 	"breakwater": preload("res://items/breakwater.svg"),
@@ -90,7 +100,6 @@ const CRESTS := [
 	preload("res://icons/ember.svg"),
 	preload("res://icons/sage.svg")
 ]
-const RELICS := preload("res://field_relics.gd")
 const PARTY_FRAME := preload("res://party_frame.gd")
 const BAR := preload("res://field_action_bar.gd")
 const FOCUS := preload("res://battle_focus.gd")

@@ -187,6 +187,8 @@ func fit(items: Dictionary, armor: String, role: String, tints: Dictionary, acce
 		pin.mesh = null
 		if item.is_empty():
 			continue
+		if anchor.slot == "charm" and item.get("icon", "").begins_with("keepsake_"):
+			continue
 		if (
 			(anchor.part == "apron" and (not robed or _root.has_node("Tail")))
 			or (robed and anchor.part == "legs")

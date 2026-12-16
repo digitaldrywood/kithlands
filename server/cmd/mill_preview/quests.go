@@ -722,7 +722,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
 			f.previewQuestGear(&row, q.Quality)
 			if q.Keepsake != nil && row.Prize != nil {
-				row.Prize.Name = q.Keepsake.Name
+				row.Prize.Name, row.Prize.Icon = q.Keepsake.Name, q.Keepsake.Icon
 			}
 		}
 		dest := f.place(q.To)

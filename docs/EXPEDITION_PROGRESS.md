@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Nine belt trinkets
+
+[Tess’s reward and the fitted Supper Token](proofs/expedition-keepsake-art-rHTeiUDn/tess.webp) show the same bowl and steam from the offer to the equipment slot. The first close-up revealed that the bottom of the disc sank into mail. The new models hang farther forward and tilt away from the coat. Zoom follows the pendant as the wearer moves. Ordinary trinkets retain their existing role medals.
+
+Inspected the nine worn models on [Mac Metal](proofs/expedition-keepsake-art-rHTeiUDn/metal.webp) and [Chrome](proofs/expedition-keepsake-art-rHTeiUDn/chrome.webp) in party order by row. Alden, Rook and Mira wear the token, apple and verse. Brin, Kest and Fenn wear the bell, ribbon and seal. Vara, Oren and Sol wear the ring, lantern and chart. Used earned companion saves on Metal and opened those equipped saves in a clean Chrome profile per hero. The new trinkets share the forged surface texture. Each model uses one cached mesh with one surface. The compressed starting pack grew from 10,892,656 to 11,076,176 bytes between local builds 21004 and 21006.
+
+Passed `FIELD_PORT=21006 bash scripts/expedition.command build`, `python3 scripts/expedition_assets.py`, `make validate-data`, `go vet .` in mill_preview, `go test -race . -run '^Test(Memory.*|KeepsakeDelivery|QuestTopic|ValeConversation|ReadyQuestGearPreview|QuestRewardSlots|EveryJournalLevel|StorageTownMail|ReworkInvestment)$' -count=1 -v` and `godot --headless --path godot --script "$PWD/scripts/${i}_test.gd"` for field_gear, quest_sheet, field_satchel_compare, gear_tooltip and field_journal. The mail test loads a trinket with its earlier generic icon and verifies its saved identity, affix and receipt.
+
 ## December 16 · Companion keepsakes
 
 Each of the nine companion finales offers two versions of a named trinket. Tess gives the Supper Token and Tor returns Fern’s Last Verse. [Mac Metal](proofs/expedition-keepsakes-gPZG0h20/metal.webp) uses 1 or 2 then Enter. [Chrome](proofs/expedition-keepsakes-gPZG0h20/chrome.webp) chooses the opposite versions by mouse. [Portrait touch](proofs/expedition-keepsakes-gPZG0h20/touch.webp) shows the Black Apple before selection, after selection and on the receipt. These are earned checkpoints from the first companion campaign. The item uses the companion’s class set and the existing affix budget. Already awarded gear stays unchanged.

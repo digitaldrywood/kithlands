@@ -71,7 +71,7 @@ GROUPS = [
         "items",
         "svg",
         None,
-        "armor beacon belfry blade breakwater charm coffer crop fish food gem herb ore pearl_return potion robe slots staff sunken_star timber",
+        "armor beacon belfry blade breakwater charm coffer crop fish food gem herb keepsake_alden keepsake_brin keepsake_fenn keepsake_kest keepsake_mira keepsake_oren keepsake_rook keepsake_sol keepsake_vara ore pearl_return potion robe slots staff sunken_star timber",
     ),
     (
         "icons",

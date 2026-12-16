@@ -111,6 +111,7 @@ it complete.
 - [x] Compare solo and recruited routes to [the Queen and Vesper](EXPEDITION_PROGRESS.md#december-16--preparing-for-the-queen-and-vesper). Recommend missing roles for all five quests involving these bosses while preserving solo attempts.
 - [x] Route old quest commands through the resident’s conversation and verify [explicit acceptance and payment](EXPEDITION_PROGRESS.md#december-16--elins-hand-in) on archived Elin saves, the Vale campaign, homecomings and the first companion route.
 - [x] Give each companion finale a named trinket and a choice of stats. [Both paths through all nine stories](EXPEDITION_PROGRESS.md#december-16--companion-keepsakes) reached Black Flood. Verify selected gear by mouse, touch and keyboard, including a mailed item after reload.
+- [x] Match the nine companion trinkets to individual inventory icons and [worn models on Mac and Chrome](EXPEDITION_PROGRESS.md#december-16--nine-belt-trinkets). Preserve old trinkets and normal role medals.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

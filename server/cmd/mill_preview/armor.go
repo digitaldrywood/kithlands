@@ -152,6 +152,15 @@ func (f *fieldSession) restoreItems(items []fieldItem) error {
 		if !ok {
 			return fmt.Errorf("unknown equipment %q", g.Name)
 		}
+		if g.Slot == "charm" && g.Icon == base.Icon && g.Affix != "" {
+			for _, q := range f.memories {
+				if k := q.Keepsake; k != nil && g.Name == k.Name+" of the "+g.Affix {
+					g.Icon = k.Icon
+					f.dirty = true
+					break
+				}
+			}
+		}
 		if !f.validAttributes(*g, base) {
 			return fmt.Errorf("invalid ratings for %s", g.ID)
 		}

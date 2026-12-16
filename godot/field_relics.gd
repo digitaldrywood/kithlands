@@ -3,6 +3,18 @@ extends Node3D
 const FINISH := preload("res://field_finish.gd")
 const KIT := preload("res://assets/relics.glb")
 const IN_HAND := {"Tank": "Stonecut", "DPS": "Starfall", "Healer": "Linden"}
+const KEEPSAKE_MESH := preload("res://keepsake_mesh.gd")
+const KEEPSAKES := {
+	"keepsake_alden": preload("res://items/keepsake_alden.svg"),
+	"keepsake_rook": preload("res://items/keepsake_rook.svg"),
+	"keepsake_mira": preload("res://items/keepsake_mira.svg"),
+	"keepsake_brin": preload("res://items/keepsake_brin.svg"),
+	"keepsake_kest": preload("res://items/keepsake_kest.svg"),
+	"keepsake_fenn": preload("res://items/keepsake_fenn.svg"),
+	"keepsake_vara": preload("res://items/keepsake_vara.svg"),
+	"keepsake_oren": preload("res://items/keepsake_oren.svg"),
+	"keepsake_sol": preload("res://items/keepsake_sol.svg"),
+}
 const MEDALS := {"Tank": "Sunrise", "DPS": "Smolder", "Healer": "Springtide"}
 
 const WORN := {
@@ -48,6 +60,8 @@ static func gear_icon(item: Dictionary, fallback: Texture2D) -> Texture2D:
 		"main_hand":
 			key = item.get("form", IN_HAND.get(item.get("role", ""), ""))
 		"charm":
+			if KEEPSAKES.has(item.get("icon", "")):
+				return KEEPSAKES[item.icon]
 			key = MEDALS.get(item.get("role", ""), "")
 	return WORN.get(key, fallback)
 
@@ -95,7 +109,12 @@ func fit(equipped: Dictionary, role: String) -> void:
 	hand.mesh = library.get(prop)
 	caster = prop in ["Linden", "Starfall", "Tideflask", "Briarhook", "Longbow"]
 	hand.visible = hand.mesh != null
-	charm.mesh = library.get(MEDALS.get(role, "")) if equipped.has("charm") else null
+	var token: String = equipped.get("details", {}).get("charm", {}).get("icon", "")
+	var keepsake := KEEPSAKE_MESH.for_icon(token)
+	charm.mesh = keepsake
+	if equipped.has("charm") and not keepsake:
+		charm.mesh = library.get(MEDALS.get(role, ""))
+	charm.position.z = .202 if keepsake else .157
 	charm.visible = charm.mesh != null
 
 
@@ -171,4 +190,5 @@ func animate(
 	if charm.visible:
 		_swing = lerpf(_swing, moving, 1.0 - exp(-dt * 9.0))
 		charm.rotation.z = sin(phase * 9.0) * _swing * .19 + _lag.y * 1.65 - _lag.z * .57
-		charm.rotation.x = -.13 - _swing * .19 * absf(cos(phase * 9.0)) - hit * .29
+		var rest_angle := -.25 if KEEPSAKES.has(charm.mesh.resource_name) else -.13
+		charm.rotation.x = rest_angle - _swing * .19 * absf(cos(phase * 9.0)) - hit * .29

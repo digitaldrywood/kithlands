@@ -66,7 +66,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Supper Token", "affixes": ["Oak", "Minnow"]},
+        "keepsake": {"name": "Supper Token", "affixes": ["Oak", "Minnow"], "icon": "keepsake_alden"},
         "quality": 3,
         "event": "craft:broth"
       }
@@ -137,7 +137,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Black Apple", "affixes": ["Fox", "Oak"]},
+        "keepsake": {"name": "Black Apple", "affixes": ["Fox", "Oak"], "icon": "keepsake_rook"},
         "quality": 3,
         "event": "kill:warden_hound"
       }
@@ -213,7 +213,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Fern’s Last Verse", "affixes": ["Heron", "Minnow"]},
+        "keepsake": {"name": "Fern’s Last Verse", "affixes": ["Heron", "Minnow"], "icon": "keepsake_mira"},
         "quality": 3,
         "commission": 2,
         "event": "craft:guild_ironink"
@@ -290,7 +290,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Miner’s Bell", "affixes": ["Oak", "Fox"]},
+        "keepsake": {"name": "Miner’s Bell", "affixes": ["Oak", "Fox"], "icon": "keepsake_brin"},
         "quality": 3,
         "event": "kill:boss"
       }
@@ -363,7 +363,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "White Ribbon", "affixes": ["Kingfisher", "Fox"]},
+        "keepsake": {"name": "White Ribbon", "affixes": ["Kingfisher", "Fox"], "icon": "keepsake_kest"},
         "quality": 3,
         "event": "craft:fish"
       }
@@ -439,7 +439,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Blue Glass Seal", "affixes": ["Minnow", "Kingfisher"]},
+        "keepsake": {"name": "Blue Glass Seal", "affixes": ["Minnow", "Kingfisher"], "icon": "keepsake_fenn"},
         "quality": 3,
         "event": "kill:goblin",
         "patrols": [
@@ -517,7 +517,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Keeper’s Ring", "affixes": ["Heron", "Oak"]},
+        "keepsake": {"name": "Keeper’s Ring", "affixes": ["Heron", "Oak"], "icon": "keepsake_vara"},
         "quality": 3,
         "event": "kill:warden_hound"
       }
@@ -596,7 +596,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Ferryman’s Light", "affixes": ["Heron", "Fox"]},
+        "keepsake": {"name": "Ferryman’s Light", "affixes": ["Heron", "Fox"], "icon": "keepsake_oren"},
         "quality": 3,
         "item": "moss",
         "salvage": ["ruin", "shadeleaf"],
@@ -673,7 +673,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
-        "keepsake": {"name": "Pilot’s Chart", "affixes": ["Kingfisher", "Minnow"]},
+        "keepsake": {"name": "Pilot’s Chart", "affixes": ["Kingfisher", "Minnow"], "icon": "keepsake_sol"},
         "quality": 3,
         "event": "craft:pie"
       }

@@ -435,6 +435,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 	}
 	details.Status = "done"
+	if choice != "" {
+		details.Icon = details.Choices[index].Icon
+	}
 	details.Choices = nil
 	details.Count = details.Goal
 	details.XP, details.Gold = paid.XP, paid.Gold

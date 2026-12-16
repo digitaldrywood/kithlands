@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="sky" cx=".5" cy=".46" r=".66"><stop stop-color="#135ba6"/><stop offset=".72" stop-color="#20213d"/><stop offset="1" stop-color="#080b19"/></radialGradient>
+<linearGradient id="gold" x2=".34" y2="1"><stop offset="0.00" stop-color="#fffacf"/><stop offset="0.25" stop-color="#f9c052"/><stop offset="0.50" stop-color="#ad531d"/><stop offset="0.75" stop-color="#ffe88b"/><stop offset="1.00" stop-color="#903511"/></linearGradient>
+<linearGradient id="jewel" x2=".34" y2="1"><stop offset="0.00" stop-color="#dbffff"/><stop offset="0.25" stop-color="#19cfff"/><stop offset="0.50" stop-color="#254fef"/><stop offset="0.75" stop-color="#0b206f"/><stop offset="1.00" stop-color="#3dc9ff"/></linearGradient>
+</defs>
+<rect width="100" height="100" rx="9" fill="url(#sky)"/>
+<path opacity=".16" fill="#ffe19b" d="M46 54 0 32 0 47ZM45 54 8 88 0 72ZM54 44 28 0 13 0ZM52 53 81 0 67 0ZM52 52 100 29 100 42ZM56 55 100 79 95 93ZM52 54 31 100 46 100Z"/>
+<path fill="#ffe5ad" d="M10 54 12 60 16 62 12 63 10 69 9 63 4 62 9 60ZM85 13 86 17 90 19 86 20 85 25 84 20 79 19 84 17ZM78 86 79 89 82 90 79 91 78 94 77 91 74 90 77 89Z"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M34 51 17 91 34 84 43 94 55 58 64 92 72 79 87 84 66 45Z" fill="#ac3654" stroke="#251429" stroke-width="2.3"/>
+<path d="M51 8 62 14 75 15 80 27 89 37 85 50 84 60 72 66 64 77 51 75 40 80 29 74 17 68 15 55 9 45 15 32 16 21 30 17 39 9Z" fill="url(#jewel)" stroke="#251429" stroke-width="2.3"/>
+<path d="M49 15 70 24 79 42 70 61 50 71 29 63 20 43 28 24Z" fill="#103fa6" stroke="#c8fcff" stroke-width="3"/>
+<path d="M49 17 43 43 21 43 29 25Z" fill="#1f87eb"/>
+<path d="M27 45 43 41 50 22 57 41 73 45 57 51 50 65 42 51Z" fill="url(#gold)" stroke="#251429" stroke-width="2.3"/>
+<path d="M41 45 50 34 58 45 50 56Z" fill="#8bffff"/>
+<path transform="translate(26 24)" fill="#fffde9" d="M0-11 2-2 10 0 2 2 0 11-2 2-10 0-2-2Z"/>
+</g>
+</svg>
