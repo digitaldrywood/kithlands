@@ -2,7 +2,7 @@
 
 ## December 15 · The missing names
 
-[Old Tor on Mac and Chrome](proofs/expedition-roll-AJHOXuWQ/tor.webp) records Ned’s name at 1/2 and sends the party to Tess. The final roll call brings the families and quarry shift to the bridge. Each response requires a conversation in person. Older accepted roll calls remain ready. Both TestNinthLockParty routes passed the save, reload and duplicate checks. The Grand expedition reached seven boats using normal inputs.
+[Old Tor on Mac and Chrome](proofs/expedition-roll-AJHOXuWQ/tor.webp) records Ned’s name at 1/2 and sends the party to Tess. The final roll call brings the families and quarry shift to the bridge. Each response requires a conversation in person. Older accepted roll calls remain ready. Both TestNinthLockParty routes passed the save, reload and duplicate checks. The Grand expedition reached seven boats using normal inputs and finished all three return voyages. The run covered 122,630 simulation ticks and 45 saves. Reproduce from server with `KITHLANDS_PILGRIMAGE=2048/grand go test ./cmd/mill_preview -run '^TestPilgrimage$' -v -count=1`.
 
 TestFixedWorldAcrossLevels compared 178 patrols and 12 journal entries through all 15 levels and a reload. TestSaveArchive resumed all 188 historical snapshots containing the affected quests. The field suite passed 568 tests with 20 optional skips before adding the level comparison, which passed separately. Other Go packages, go vet, go build, make validate-data and make balance-sim passed.
 
