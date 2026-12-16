@@ -570,6 +570,13 @@ func (f *fieldSession) economyFrame(v *fieldFrame) {
 	}
 	v.Services = f.serviceRoutes()
 	f.prioritizeHunts(v)
+	if station.Kind == "craft" {
+		for _, q := range f.questBook {
+			if r, ok := f.preparationRecipe(q, station); ok {
+				v.Recipes = slices.Insert(v.Recipes, 0, r)
+			}
+		}
+	}
 	for key, due := range f.Buffs {
 		if due > f.Elapsed {
 			v.Boons = append(v.Boons, fmt.Sprintf("%s %.0fs", key, due-f.Elapsed))
@@ -796,6 +803,10 @@ func (f *fieldSession) commerce(command string) {
 	case "finish":
 		f.finishProject(command, facility)
 	case "make":
+		if strings.HasPrefix(id, "quest_") {
+			f.prepareDelivery(id, facility)
+			return
+		}
 		if strings.HasPrefix(id, "call_"+rarePrefix) {
 			f.callHomelandHunt(id, facility)
 			return

@@ -302,6 +302,7 @@ func TestVillageJournal(t *testing.T) {
 		t.Fatal("short delivery")
 	}
 	f.give("flax", 1)
+	weavePatch(t, f)
 	if !f.questAction("quest:cloth") || f.count("flax") != 0 || f.questAction("quest:cloth") {
 		t.Fatal("duplicate delivery")
 	}
@@ -525,7 +526,11 @@ func TestValePatrolChain(t *testing.T) {
 	f := fresh(t)
 	f.warp(f.place("farmer").point)
 	f.give("flax", 2)
-	if !f.questAction("quest:accept:cloth") || !f.questAction("quest:cloth") {
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("cloth offer")
+	}
+	weavePatch(t, f)
+	if !f.questAction("quest:cloth") {
 		t.Fatal("cloth prerequisite")
 	}
 	completed := 0
@@ -903,6 +908,80 @@ func TestOfferMigration(t *testing.T) {
 	}
 }
 
+func weavePatch(t *testing.T, f *fieldSession) {
+	t.Helper()
+	f.warp(f.place("bench").point)
+	v := pulse(f, fieldCommand{Action: "use:bench"})
+	if len(v.Recipes) < 2 || v.Recipes[0].ID != "quest_cloth" || !v.Recipes[0].CanMake {
+		t.Fatal("missing workbench recipe", v.Station, v.Message)
+	}
+	v = pulse(f, fieldCommand{Action: "make:quest_cloth"})
+	if f.Marks["delivery:cloth"] != 2 || v.Recipes[0].ID == "quest_cloth" {
+		t.Fatal("patch not woven", v.Message)
+	}
+	f.warp(f.place("farmer").point)
+}
+
+func TestValePatch(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:cloth") {
+		t.Fatal("missing offer")
+	}
+	f.give("flax", 1)
+	f.warp(f.place("bench").point)
+	f.commerce("make:quest_cloth")
+	if f.count("flax") != 1 {
+		t.Fatal("short recipe consumed flax")
+	}
+	f.warp(f.place("market").point)
+	f.Gold += 30
+	f.commerce("buy:flax")
+	f.warp(f.place("farmer").point)
+	f.commerce("make:quest_cloth")
+	if f.count("flax") != 2 || f.questAction("quest:cloth") {
+		t.Fatal("prepared goods skipped weaving")
+	}
+	row := func() journalEntry {
+		for _, q := range f.frame(false).Quests {
+			if q.ID == "cloth" {
+				return q
+			}
+		}
+		t.Fatal("missing cloth")
+		return journalEntry{}
+	}
+	if q := row(); q.Ready || q.Action != "use:bench" || q.Progress != "0 / 1" {
+		t.Fatal("missing bench directions", q)
+	}
+	weavePatch(t, f)
+	if f.count("flax") != 0 {
+		t.Fatal("unspent flax")
+	}
+	f.give("flax", 2)
+	f.warp(f.place("bench").point)
+	f.commerce("make:quest_cloth")
+	if f.count("flax") != 2 || f.questAction("quest:cloth") {
+		t.Fatal("duplicate weaving or remote reward")
+	}
+	path := filepath.Join(t.TempDir(), "patch.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q := row(); !q.Ready || q.Action != "use:farmer" || !strings.Contains(q.Objective, "awning patch") || strings.Contains(q.Description, "Grow two flax") {
+		t.Fatal("lost patch", q)
+	}
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:cloth") || f.count("flax") != 2 || f.questAction("quest:cloth") {
+		t.Fatal("bad handoff")
+	}
+}
+
 func TestValePreparedDelivery(t *testing.T) {
 	f := fresh(t)
 	f.give("flax", 2)
@@ -910,6 +989,7 @@ func TestValePreparedDelivery(t *testing.T) {
 	if f.questAction("quest:cloth") || f.count("flax") != 2 || !f.questAction("quest:accept:cloth") {
 		t.Fatal("prepared goods bypassed acceptance")
 	}
+	delete(f.Marks, "prepare:cloth")
 	f.warp(f.place("warden").point)
 	if f.questAction("quest:cloth") || f.count("flax") != 2 {
 		t.Fatal("remote delivery")

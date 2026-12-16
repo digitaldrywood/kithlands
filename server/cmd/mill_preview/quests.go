@@ -24,7 +24,12 @@ type questRevisit struct {
 type questSource struct {
 	Site, Foe, Name, Kind string
 }
+type questPreparation struct {
+	Site, Product, Action, Trade, Description, Ready string
+}
+
 type questDef struct {
+	Prepare                                                       *questPreparation
 	Ceremony                                                      string
 	Sources                                                       []questSource
 	LegacyObjective, LegacyDescription                            string
@@ -190,6 +195,11 @@ func (f *fieldSession) migratePatrols() {
 
 func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
+	if p := q.Prepare; p != nil {
+		if f.place(p.Site).Kind != "craft" || p.Product == "" || p.Ready == "" || p.Action == "" || p.Description == "" || !slices.Contains(f.economy.Professions, p.Trade) || q.Item == "" || q.Goal <= 0 || q.LegacyDescription == "" || q.LegacyObjective == "" || len(q.Sources)+len(q.Salvage) > 0 {
+			return false
+		}
+	}
 	if len(q.Sources) > 0 {
 		if len(q.Sources) != q.Goal || q.Sources[0].Site != q.To || q.Item == "" || q.LegacyObjective == "" || q.LegacyDescription == "" || len(q.Salvage) > 0 {
 			return false
@@ -490,6 +500,39 @@ func (f *fieldSession) openedChests(q questDef) int {
 	return n
 }
 
+func (f *fieldSession) needsPreparation(q questDef) bool {
+	return q.Prepare != nil && f.Marks["prepare:"+q.ID] > 0 && f.Marks["delivery:"+q.ID] < q.Goal
+}
+
+func (f *fieldSession) preparationRecipe(q questDef, site fieldSite) (fieldRecipe, bool) {
+	p := q.Prepare
+	if p == nil || site.ID != p.Site || !f.needsPreparation(q) || f.done(q.ID) || f.Marks["accepted:"+q.ID] == 0 || f.count(q.Item) < q.Goal {
+		return fieldRecipe{}, false
+	}
+	return fieldRecipe{
+		ID: "quest_" + q.ID, Name: p.Product, Level: q.Level, Profession: "Quest",
+		Station: site.Kind, StationName: site.Name, Icon: q.Icon, Description: p.Description,
+		Ingredients: fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Goal),
+		Needs:       map[string]int{q.Item: q.Goal}, Stocked: true, CanMake: !f.inBattle(),
+	}, true
+}
+
+func (f *fieldSession) prepareDelivery(id string, site fieldSite) {
+	for _, q := range f.questBook {
+		if id != "quest_"+q.ID {
+			continue
+		}
+		r, ok := f.preparationRecipe(q, site)
+		if !ok || !r.CanMake || !f.take(q.Item, q.Goal) {
+			return
+		}
+		f.questItem("delivery:"+q.ID, q.Goal)
+		f.craftEvent(q.Prepare.Trade)
+		f.Progress.Message = r.Name + " • Return to " + f.place(q.NPC).Name
+		return
+	}
+}
+
 func (f *fieldSession) deliveryCount(q questDef) int {
 	if len(q.Sources) > 0 {
 		return f.Marks["delivery:"+q.ID]
@@ -600,7 +643,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		n := min(q.Goal, f.progress(q))
 		npc := f.place(q.NPC)
 		q.XP = f.questXP(q.Level, q.XP)
-		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal, Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
+		row := journalEntry{Level: q.Level, ID: q.ID, Previous: q.After, Icon: q.Icon, Name: q.Name, Description: q.Description, Objective: q.Objective, Progress: fmt.Sprintf("%d / %d", n, q.Goal), Ready: n == q.Goal && !f.needsPreparation(q), Done: f.done(q.ID), Reward: fmt.Sprintf("%d XP · %d gold", q.XP, q.Gold)}
 		if q.Benefit != "" {
 			row.Reward += " · " + q.Benefit
 		}
@@ -634,10 +677,16 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
+		if f.needsPreparation(q) && n == q.Goal {
+			row.Progress = "0 / 1"
+		}
 		if row.Ready {
 			row.TurnIn = npc.Name
 			row.Objective = "Return to " + npc.Name
-			if q.Item != "" {
+			if q.Prepare != nil && f.Marks["prepare:"+q.ID] > 0 {
+				row.Objective = q.Objective
+				row.Progress = "1 / 1"
+			} else if q.Item != "" {
 				item := fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Goal)
 				row.Objective = "Bring " + item + " to " + npc.Name
 				row.Description = item + " • " + q.Description
@@ -755,6 +804,9 @@ func (f *fieldSession) questAction(action string) bool {
 			if len(q.Sources) > 0 {
 				f.questItem("fresh:"+q.ID, 1)
 			}
+			if q.Prepare != nil {
+				f.questItem("prepare:"+q.ID, 1)
+			}
 			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)
 			f.startHunt(q)
@@ -768,7 +820,7 @@ func (f *fieldSession) questAction(action string) bool {
 			f.Progress.Message = f.questDirections(q).Objective
 			return true
 		}
-		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {
+		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
 			continue
 		}
 		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {

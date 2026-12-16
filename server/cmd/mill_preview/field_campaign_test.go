@@ -557,6 +557,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.claim("queen")
 	c.visit("market")
 	c.turn("buy:flax")
+	c.visit("bench")
+	c.turn("make:quest_cloth")
 	c.visit("farmer")
 	c.claim("cloth")
 	c.patrolQuests("")

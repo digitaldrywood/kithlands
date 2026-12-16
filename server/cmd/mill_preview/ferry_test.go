@@ -42,6 +42,7 @@ func TestFerryPassage(t *testing.T) {
 		t.Fatal("wrong offer before cloth")
 	}
 	f.give("flax", 2)
+	weavePatch(t, f)
 	if !f.questAction("quest:cloth") {
 		t.Fatal("cloth turn-in failed")
 	}

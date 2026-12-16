@@ -584,7 +584,7 @@ func (p *pilgrimage) vaults() {
 	if p.f.Marks["kill:warden_hound"] == 0 {
 		p.fail("Vesper survived")
 	}
-	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
+	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "bench", "make:quest_cloth", "farmer", "quest:cloth")
 	p.patrolQuests("")
 	p.visit("camp")
 	for _, h := range p.f.heroes[3:] {

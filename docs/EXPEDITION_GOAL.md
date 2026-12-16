@@ -71,7 +71,7 @@ it complete.
 - [x] Record successful steps in [Nell’s mine and Inne’s reef](proofs/expedition-sequence-h0lz0o14/journal.webp). Verify repeat notes, reloads, incorrect moves and the host’s recollection.
 - [x] Compare all nine level 1 errands against [travel, work and bonus materials](EXPEDITION_PROGRESS.md#december-15--homeland-rewards). Rebalance four payouts, verify historical receipts and compare actual rewards with offers on all 38 starting builds.
 - [ ] Check browser glyphs for arrows in crafting, trails, trade, class selection and bag upgrades.
-- [ ] Have new orders for Cloth for the ferryman use the two flax at the camp workbench. Support stored and purchased flax, avoid a profession requirement, preserve accepted deliveries and verify the ferry follow-up.
+- [x] Weave two flax into a [patch at the camp workbench](proofs/expedition-awning-vS6N5cNd/bench.webp) without a profession. Verify stored and bought flax, [older orders](proofs/expedition-awning-vS6N5cNd/orders.webp) and the [ferry follow-up](proofs/expedition-awning-vS6N5cNd/paid.webp).
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

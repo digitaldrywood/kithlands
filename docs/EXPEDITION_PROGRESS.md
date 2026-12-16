@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Tess’s awning
+
+For new orders of Cloth for the ferryman, two flax reveal a [one-time recipe at the camp workbench](proofs/expedition-awning-vS6N5cNd/bench.webp). In Mac Metal and Chrome, F opened Here, clicking Craft consumed the flax and J showed the return to Tess. The server holds the finished patch as quest progress. It takes no bag space, teaches no profession and survives reloading. [Tess’s new dialogue and older orders](proofs/expedition-awning-vS6N5cNd/orders.webp) show the two handoff paths. [Chrome turn-in](proofs/expedition-awning-vS6N5cNd/paid.webp) paid a cloak, 18 gold and 15 XP at level 1. A roof for the crossing remained optional.
+
+On codex/old-mill-3d the field suite passed 616 tests with 20 skips. TestValePatch covered purchased and stored materials, too little flax, duplicate requests, remote actions, persistence and spending materials exactly once. TestValePreparedDelivery covered earlier orders and TestFerryPassage checked the follow-up. After adjusting the handoff copy, go test ./cmd/mill_preview -run '^Test(Vale|Ferry|Village|Quest|Wick)' -count=1 -v, make validate-data, make balance-sim, go vet ./..., go build ./..., other server packages, TestSaveArchive and TestResumeArchivedStories passed. KITHLANDS_PILGRIMAGE=2048/profiles go test ./cmd/mill_preview -timeout 25m -run '^TestPilgrimage$' -count=1 -v completed all nine origins, the Vale quest book, the roads, contracts and return voyages. The party survived 382 encounters with no downs, no wipes and a minimum of 34% HP. This run used optimal interrupts, so it does not establish difficulty for a new player.
+
 ## December 15 · Homeland rewards
 
 [Kit’s bread run](proofs/expedition-wages-fjYSmDXP/aldenOffer.webp) takes 37 commands, nearly twice the next highest count. Its 24 XP already covers the first level, so Kit pays eight more gold. [Mira’s garden](proofs/expedition-wages-fjYSmDXP/miraOffer.webp) asks for three observations and three brush choices. Raising the reward from 13 to 20 XP brings a known route from 11 to 17 XP per minute, close to the 18 XP per minute from Vara’s mirrors. [Inne and Linn](proofs/expedition-wages-fjYSmDXP/water.webp) pay more for a long return trip and multiple refills.

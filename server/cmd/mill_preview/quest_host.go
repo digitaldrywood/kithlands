@@ -55,7 +55,7 @@ func (f *fieldSession) hostStatus(q questDef) string {
 	switch {
 	case f.done(q.ID):
 		return "done"
-	case f.progress(q) >= q.Goal:
+	case f.progress(q) >= q.Goal && !f.needsPreparation(q):
 		return "ready"
 	case f.Marks["accepted:"+q.ID] > 0 || q.Companion != "" && f.memoryAccepted(q):
 		return "active"
@@ -221,6 +221,12 @@ func (f *fieldSession) hostCard() *councilCard {
 		count = f.progress(q)
 	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	if q.Prepare != nil && f.Marks["prepare:"+q.ID] > 0 && count >= q.Goal {
+		details.Count, details.Goal = 0, 1
+		if !f.needsPreparation(q) {
+			details.Count = 1
+		}
+	}
 	var loot []string
 	if q.Benefit != "" {
 		loot = append(loot, q.Benefit)
@@ -398,6 +404,17 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 func (f *fieldSession) questDirections(q questDef) questDef {
 	if len(q.Sources) > 0 {
 		return f.sourceDirections(q)
+	}
+	if p := q.Prepare; p != nil && f.Marks["accepted:"+q.ID] > 0 {
+		switch {
+		case f.Marks["prepare:"+q.ID] == 0:
+			q.Description, q.Objective = q.LegacyDescription, q.LegacyObjective
+		case !f.needsPreparation(q):
+			q.Description = p.Ready
+			q.Objective = "Bring the " + strings.ToLower(p.Product) + " to " + f.place(q.NPC).Name
+		case f.count(q.Item) >= q.Goal:
+			q.To, q.Objective = p.Site, p.Action
+		}
 	}
 	q = f.supplyDirections(q)
 	if f.revisiting(q) {
