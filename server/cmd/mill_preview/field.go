@@ -274,6 +274,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}
+	f.retirePickedDrops()
 	f.restorePayouts()
 	f.migrateOffers()
 	f.migratePatrols()

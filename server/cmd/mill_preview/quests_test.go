@@ -306,6 +306,53 @@ func TestHarvestAfterQuestDrop(t *testing.T) {
 	}
 }
 
+func TestLegacySprigDrops(t *testing.T) {
+	f := fresh(t)
+	f.AutoLoot = false
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:accept:nettle") {
+		t.Fatal("missing order")
+	}
+	for _, id := range []string{"ruin", "shadeleaf"} {
+		e := f.foe(id)
+		f.warp(e.point)
+		f.hit(e, 0, e.HP+100, "attack")
+	}
+	if len(f.Drops) != 2 {
+		t.Fatal("expected a drop at each source")
+	}
+	first, second := f.Drops[0], f.Drops[1]
+	linked := func(id, drop string) bool {
+		return slices.ContainsFunc(f.Foes, func(e foeState) bool { return e.ID == id && e.LootID == drop })
+	}
+	f.Marks["picked:nettle:moss"] = 1
+	f.Marks["delivery:nettle"] = 1
+	gold, xp := f.Gold, f.Progress.XP
+	path := filepath.Join(t.TempDir(), "sprigs.json")
+	for range 2 {
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		f, err = testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(f.Drops) != 2 || f.Drops[0].Gold != first.Gold || len(f.Drops[0].Items) != len(first.Items)-1 || !linked("ruin", first.ID) {
+			t.Fatal("expected only ordinary loot at the harvested source")
+		}
+		if len(f.Drops[1].Items) != len(second.Items) || !linked("shadeleaf", second.ID) || f.Marks["delivery:nettle"] != 1 || f.Gold != gold || f.Progress.XP != xp {
+			t.Fatal("loading changed rewards or the other source")
+		}
+	}
+	f.warp(second.point)
+	f.takeLoot(second.ID + ":moss")
+	f.warp(f.place("hermit").point)
+	if !f.questAction("quest:nettle") || f.questAction("quest:nettle") {
+		t.Fatal("expected one turn-in after looting the second source")
+	}
+}
+
 func TestValeSalvage(t *testing.T) {
 	for _, id := range []string{"nettle", "wick"} {
 		t.Run(id, func(t *testing.T) {

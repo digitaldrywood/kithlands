@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Loading an older gathering order
+
+The loader now checks each reserved drop against its quest and patch. TestLegacySprigDrops saved both sprigs with only Lantern Ruins harvested, reloaded twice, picked up the Long Road sprig and verified a single turn-in. The archive test resumed 14 historical saves and one reconstructed stale save across 30 fixed quest levels. In the reconstructed save [Metal](proofs/expedition-reload-bwmqs6O6/mac.webp) and [Chrome](proofs/expedition-reload-bwmqs6O6/web.webp) showed 2/2, the route to Old Tor, ten gold and a Stonecut edge. No quest marker remained on the ordinary loot. Go vet and targeted loot and gathering tests passed.
+
 ## December 16 · One sprig per patch
 
 On the Long Road, the [wolf's unclaimed sprig](proofs/expedition-sprig-Ersc4Jsx/web-before.webp) carried a quest marker. Pressing F at the plant gave the second sprig, sent the tracker back to Old Tor and [left the wolf's ten gold and Stonecut edge](proofs/expedition-sprig-Ersc4Jsx/web-after.webp) for manual pickup. Matched [before](proofs/expedition-sprig-Ersc4Jsx/mac-before.webp) and [after](proofs/expedition-sprig-Ersc4Jsx/mac-after.webp) on Metal. TestHarvestAfterQuestDrop reproduced the stale drop at Lantern Ruins before the fix. It now covers a mixed pile and a body with only a sprig left. Vale salvage, nettle, loot and memory delivery tests and make balance-sim passed.
