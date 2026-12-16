@@ -7,9 +7,10 @@ var failed := false
 
 class Display:
 	extends Node3D
+	var scatter: Array[Rect2] = []
 	var meshes := {}
 	var placed := {}
-	var materials := {"Craft": StandardMaterial3D.new()}
+	var materials := {"Craft": StandardMaterial3D.new(), "Rock": ShaderMaterial.new()}
 
 	func place(key: String, x: float, z: float, amount: float, yaw: float) -> void:
 		var model := prop(key, x, z)
@@ -69,6 +70,15 @@ func verify() -> void:
 		for progress in [4, 5, 6, 0]:
 			view.sync([{"id": "brine", "steps_done": progress}])
 			check(view.glass.get_shader_parameter("returned") == (progress >= 5), "Wrong seventh light")
+	view.connect_foundry(host, world.blocks)
+	check(view.pipes != null, "Missing glass heat line")
+	if view.pipes:
+		for progress in [4, 5, 6, 0]:
+			view.sync([{"id": "clinker", "steps_done": progress}])
+			var heated: bool = progress >= 5
+			check(view.pipes.get_shader_parameter("heated") == heated, "Wrong heat in glass line")
+			var chimney := host.placed.RoadHearthAct.get_node("Chimney") as MultiMeshInstance3D
+			check(chimney.is_visible_in_tree() == heated, "Wrong chimney state")
 	var flowers := host.get_node_or_null("HartwoodWindflowers") as MeshInstance3D
 	check(flowers != null and flowers.mesh != null, "Missing Hartwood flowers")
 	var wreck := host.get_node_or_null("Cricket") as MeshInstance3D

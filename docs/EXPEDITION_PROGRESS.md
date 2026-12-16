@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · The pipe to Flue No. 6
+
+[Metal](proofs/expedition-sootscar-lorrGO4Y/metal.webp) shows the glass column at Brann before and after heating, the foundry connection and the relit furnace. [Chrome](proofs/expedition-sootscar-lorrGO4Y/chrome.webp) shows the cold pipe from two camera angles, the furnace and the return to Brann. The first browser run hid the pipe when the camera was far from its midpoint. The visibility distance now includes half its span. All three site interactions kept Alden in place. Chrome paid once and kept the glass hot after reload. [Weather samples](proofs/expedition-sootscar-lorrGO4Y/weather.webp) show the softened particle edges in rain, storm, ash and snow.
+
+Starting from Sable’s turn-in, a solo level 5 Alden walked 594 m through eight encounters. Without Mining he recovered iron from patrols. He reached 13% health during the run and finished at level 7 with 100 quest XP, 78 gold and Stonecut edge of the Minnow. A separate Cloudbreak run ended in defeat at the White Howl. Retrying from Brann with seven earned upgrades equipped cleared ten encounters in 696 m, with a low of 35% health. No encounter stats changed.
+
+Passed `make validate-data`, `go test ./cmd/mill_preview -run '^Test(Wild|EveryJournalLevel|JournalDistrict|RegionalGuardian)' -count=1`, `FIELD_PORT=20992 bash scripts/expedition.command build`, field_ground_weather_test.gd and field_road_test.gd on source and exported assets. The route runs used temporary Go campaign fixtures. Chrome checked three isolated Sootscar saves.
+
 ## December 16 · The Last Blue Hive
 
 [Hartwood on Metal](proofs/expedition-hartwood-z2w99YxN/metal.webp) compares the old and new antler stones and Orphan Oak. [Chrome](proofs/expedition-hartwood-z2w99YxN/chrome.webp) shows both interactions. Pale flowers and drifting petals mark the stones. Searching reveals a single blue wing. Charred roots smoke until planting, then shoots grow around an oak sapling. Recovery clues now name each district’s enemies. The Cloudbreak clue points to the unlit stair.

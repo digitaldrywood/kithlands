@@ -79,6 +79,7 @@ func _initialize_land() -> void:
 	for site in _world.sites:
 		if site.get("wild") and not site.get("delta"):
 			_station(site)
+	evidence.connect_foundry(self, _world.blocks)
 	flush()
 	_sync()
 

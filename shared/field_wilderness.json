@@ -246,7 +246,7 @@
       [
         "Azurite",
         13.6,
-        315.3,
+        313.52,
         0.93,
         0.0,
         -0.22
@@ -270,7 +270,7 @@
       [
         "Azurite",
         14.54,
-        315.3,
+        313.94,
         0.93,
         0.93,
         -0.22
@@ -294,7 +294,7 @@
       [
         "Azurite",
         15.48,
-        315.3,
+        313.69,
         0.93,
         1.86,
         -0.22
@@ -318,7 +318,7 @@
       [
         "Azurite",
         16.42,
-        315.3,
+        313.14,
         0.93,
         2.79,
         -0.22
@@ -2101,7 +2101,7 @@
           "objective": "Break the Slag King’s hold and stoke the fire",
           "guardian": "clinker_boss",
           "cleared": "Stoke the fire",
-          "text": "Heat shimmers above the ward. A row of slippers appears on the windowsill."
+          "text": "Heat rolls through the pipes. Look for the glow in the glass column beside Brann."
         },
         {
           "site": "clinker_home",

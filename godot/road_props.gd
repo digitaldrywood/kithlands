@@ -8,6 +8,20 @@ var swarm: MultiMesh
 var basin: ShaderMaterial
 var glass: ShaderMaterial
 var smoke: MultiMeshInstance3D
+var pipes: ShaderMaterial
+
+
+func connect_foundry(region: Node, blocks: Array) -> void:
+	for block in blocks:
+		if not block.get("wild") or block.get("house") != "Foundry":
+			continue
+		for prop in props:
+			if prop.kind == "RoadFlue":
+				var works := Vector3(block.x, 0, block.z)
+				var line := preload("res://soot_line.gd").new("Sootscar")
+				pipes = line.build(region, prop.pivot, ANGLE, works)
+				region.scatter.append(line.verge)
+				return
 
 
 func window(region: Node, item: Array) -> void:
@@ -83,6 +97,7 @@ func mount(region: Node, site: Dictionary) -> void:
 			preload("res://cricket_wreck.gd").new("Cricket").mount(region, pivot, ANGLE)
 			_lantern(detail, Vector3(-.41, .83, .198), Color("ffb34d"))
 		"RoadHearth":
+			preload("res://soot_furnace.gd").new().mount(region, detail)
 			_lantern(detail, Vector3(.62, .62, .92), Color("ff6412"))
 		"RoadStair":
 			_lantern(detail, Vector3(0, 1.48, -.68), Color("2a9aff"))
@@ -99,6 +114,8 @@ func sync(quests: Array) -> void:
 			if prop.route != quest.id:
 				continue
 			var finished: bool = progress >= prop.index
+			if pipes and prop.kind == "RoadHearth" and (not prop.known or finished != prop.finished):
+				pipes.set_shader_parameter("heated", finished)
 			if prop.kind == "RoadSeed":
 				smoke.visible = not finished
 			if glass and prop.kind == "RoadBell" and (not prop.known or finished != prop.finished):
@@ -154,8 +171,6 @@ func follow(point: Vector3) -> void:
 					_pollinate(t)
 			"RoadValve":
 				part.rotation.z = -TAU * 1.42 * fraction
-			"RoadHearth":
-				part.scale.y = 1. + .081 * sin(t * 5.6) + .047 * sin(t * 13.2)
 			"RoadFork":
 				part.scale.x = 1. + .123 * sin(t * 6.5)
 			"RoadLens":

@@ -48,6 +48,19 @@ func _ready() -> void:
 	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var softness := GradientTexture2D.new()
+	softness.width = 32
+	softness.height = 32
+	softness.fill = GradientTexture2D.FILL_RADIAL
+	softness.fill_from = Vector2(.5, .5)
+	softness.fill_to = Vector2(1., .5)
+	softness.gradient = Gradient.new()
+	softness.gradient.offsets = PackedFloat32Array([0., .37, 1.])
+	softness.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, .82), Color(1, 1, 1, 0)])
+	surface.albedo_texture = softness
+	surface.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	surface.distance_fade_min_distance = .55
+	surface.distance_fade_max_distance = 1.8
 	surface.vertex_color_use_as_albedo = true
 	surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mesh.material = surface
@@ -68,7 +81,7 @@ func _precipitation(front: String) -> void:
 	preprocess = lifetime
 	amount = 720 if storm else 460 if rain else 196
 	emission_box_extents = Vector3(8., .6 if rain else 1.5, 7.)
-	mesh.size = Vector2(.021, .52) if storm else Vector2(.012, .28) if rain else Vector2.ONE * .036
+	mesh.size = Vector2(.021, .52) if storm else Vector2(.012, .28) if rain else Vector2.ONE * .047
 	color = {
 		"Storm": Color("c1d7f9ab"),
 		"Rain": Color("adcbe18f"),
