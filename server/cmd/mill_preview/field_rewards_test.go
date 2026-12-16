@@ -35,6 +35,12 @@ func TestCareerRewards(t *testing.T) {
 				}
 				for quest, slot := range f.economy.Drops.QuestSlots {
 					shown := f.questPiece(quest, "")
+					row := journalEntry{ID: quest, Level: 1}
+					serial := f.Serial
+					f.previewQuestGear(&row, 1)
+					if f.Serial != serial || row.Prize == nil || row.Prize.Name != shown.Name || row.Prize.Wearer != h.Name || row.Prize.Slot != slot || row.Prize.Rarity != "uncommon" || row.Prize.Minimum != 1 {
+						t.Fatal("incorrect journal preview", quest, h.Title, row.Prize)
+					}
 					name := f.questGear(quest, "", 1, 1)
 					item := f.Equipment[len(f.Equipment)-1]
 					if item.Slot != slot || item.Rarity != "uncommon" || item.TemplateID != shown.ID || !strings.HasPrefix(name, shown.Name) || f.proficiency(h, item) != "" {
@@ -141,6 +147,11 @@ func TestQuestRewardSlots(t *testing.T) {
 					wearer = companion
 				}
 				shown := f.questPiece(quest, companion)
+				row := journalEntry{ID: quest, Companion: companion, Level: 8}
+				f.previewQuestGear(&row, 1)
+				if row.Prize == nil || row.Prize.Wearer != f.hero(wearer).Name || row.Prize.Name != shown.Name || row.Prize.Minimum != 6 {
+					t.Fatal("wrong recipient or level", row.Prize)
+				}
 				before := len(f.Equipment)
 				name := f.questGear(quest, companion, 1, 1)
 				g := f.Equipment[before]

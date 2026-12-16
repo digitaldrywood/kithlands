@@ -57,27 +57,28 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
-	TurnIn      string `json:"turn_in,omitempty"`
-	Subtask     bool   `json:"subtask,omitempty"`
-	Supply      string `json:"supply,omitempty"`
-	Offer       bool   `json:"offer,omitempty"`
-	Region      string `json:"region,omitempty"`
-	Level       int    `json:"level,omitempty"`
-	Previous    string `json:"previous,omitempty"`
-	Icon        string `json:"icon,omitempty"`
-	Local       bool   `json:"local,omitempty"`
-	StepsDone   int    `json:"steps_done,omitempty"`
-	Companion   string `json:"companion,omitempty"`
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Objective   string `json:"objective"`
-	Progress    string `json:"progress"`
-	Reward      string `json:"reward"`
-	Action      string `json:"action"`
-	Label       string `json:"label"`
-	Ready       bool   `json:"ready"`
-	Done        bool   `json:"done"`
+	Prize       *journalPrize `json:"prize,omitempty"`
+	TurnIn      string        `json:"turn_in,omitempty"`
+	Subtask     bool          `json:"subtask,omitempty"`
+	Supply      string        `json:"supply,omitempty"`
+	Offer       bool          `json:"offer,omitempty"`
+	Region      string        `json:"region,omitempty"`
+	Level       int           `json:"level,omitempty"`
+	Previous    string        `json:"previous,omitempty"`
+	Icon        string        `json:"icon,omitempty"`
+	Local       bool          `json:"local,omitempty"`
+	StepsDone   int           `json:"steps_done,omitempty"`
+	Companion   string        `json:"companion,omitempty"`
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Description string        `json:"description"`
+	Objective   string        `json:"objective"`
+	Progress    string        `json:"progress"`
+	Reward      string        `json:"reward"`
+	Action      string        `json:"action"`
+	Label       string        `json:"label"`
+	Ready       bool          `json:"ready"`
+	Done        bool          `json:"done"`
 }
 type questView struct {
 	QuestHosts map[string]string `json:"quest_hosts,omitempty"`
@@ -673,6 +674,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if q.Quality > 0 {
 			row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
+			f.previewQuestGear(&row, q.Quality)
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name

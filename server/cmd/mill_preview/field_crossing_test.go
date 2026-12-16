@@ -3,8 +3,37 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
+
+func checkTravelReward(t *testing.T, f *fieldSession, id, benefit, status string) {
+	t.Helper()
+	c := f.conversation()
+	if c == nil || c.Errand == nil || c.Errand.Status != status || strings.Count(c.Errand.Item, benefit) != 1 {
+		t.Fatalf("missing or repeated %s on %s", benefit, id)
+	}
+	if status != "done" {
+		return
+	}
+	paid := f.PaidQuests[id]
+	if paid.Loot != c.Errand.Item || len(f.Recent) == 0 || f.Recent[0] != paid {
+		t.Fatalf("travel receipt %v differs from %s", paid, c.Errand.Item)
+	}
+	rows := []journalEntry{{ID: id, Done: true}}
+	f.paidRewards(rows)
+	if rows[0].Reward != paid.summary() {
+		t.Fatalf("journal %q differs from receipt %q", rows[0].Reward, paid.summary())
+	}
+	old := paid
+	old.Loot = "Legacy prize"
+	f.PaidQuests[id] = old
+	f.paidRewards(rows)
+	if !strings.Contains(rows[0].Reward, old.Loot) || strings.Count(rows[0].Reward, benefit) != 1 || f.PaidQuests[id] != old {
+		t.Fatalf("lost historical reward %s", rows[0].Reward)
+	}
+	f.PaidQuests[id] = paid
+}
 
 func TestCrossingSequence(t *testing.T) {
 	f := fresh(t)
@@ -27,6 +56,7 @@ func TestCrossingSequence(t *testing.T) {
 	if c := f.conversation(); c == nil || c.Selected != title.ID || c.Errand.Status != "offer" || f.Marks[readings] != 0 {
 		t.Fatal("missing shrine offer or credited without consent")
 	}
+	checkTravelReward(t, f, title.ID, "two shortcuts", "offer")
 	accept := "reply:accept:" + title.ID
 	f.reply("reply:complete:" + title.ID)
 	f.warp(f.place(title.Seal).point)
@@ -195,7 +225,9 @@ func TestCrossingLegacyAndPassage(t *testing.T) {
 	}
 	g.warp(g.place(tDef.Seal).point)
 	use(t, g, tDef.Seal)
+	checkTravelReward(t, g, tDef.ID, "two shortcuts", "ready")
 	pulse(g, fieldCommand{Action: complete})
+	checkTravelReward(t, g, tDef.ID, "two shortcuts", "done")
 	g.reply(complete)
 	if g.Marks[passage] != 1 || g.Gold != before+tDef.Gold || len(g.Equipment) != 1 {
 		t.Fatal("bad ferry reward")

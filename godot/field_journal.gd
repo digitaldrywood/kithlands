@@ -298,7 +298,7 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			var hint := level_warning(level, hero)
 			if hint:
 				lines.append("[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint])
-		_objective(e, lines)
+		_objective(e, lines, book._quest_prize(e.prize) if e.get("prize") else "")
 		if e.get("action") == "story:resume":
 			book._action(e.action, e.label, not book.state.get("combat", false))
 			return
@@ -606,7 +606,7 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	return "    ·    ".join(details)
 
 
-static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
+static func _objective(e: Dictionary, lines: PackedStringArray, prize := "") -> void:
 	if e.done:
 		if e.reward:
 			lines.append("[color=#8de0b2]Earned[/color]   " + e.reward)
@@ -631,4 +631,6 @@ static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		if e.reward:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+	if prize:
+		lines.append(prize)
 	lines.append("[color=#becbd6]" + e.description + "[/color]")

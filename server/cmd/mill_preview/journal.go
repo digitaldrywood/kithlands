@@ -29,8 +29,27 @@ func (f *fieldSession) recordPayout(id string, paid questPayout) {
 	f.PaidQuests[id] = paid
 }
 
+func (f *fieldSession) travelReward(id, loot string) string {
+	var benefit string
+	switch id {
+	case f.wild.Crossing.ID:
+		benefit = "two shortcuts"
+	case f.wild.Delta.Tale.ID:
+		benefit = "packet boats"
+	default:
+		return loot
+	}
+	if loot == "" {
+		return benefit
+	}
+	if strings.Contains(loot, benefit) {
+		return loot
+	}
+	return loot + " · " + benefit
+}
+
 func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot string) {
-	f.receipt(name, xp, gold, loot)
+	f.receipt(name, xp, gold, f.travelReward(id, loot))
 	f.recordPayout(id, f.Recent[0])
 }
 
@@ -81,13 +100,8 @@ func (f *fieldSession) paidRewards(rows []journalEntry) {
 			}
 			continue
 		}
+		paid.Loot = f.travelReward(row.ID, paid.Loot)
 		row.Reward = paid.summary()
-		switch row.ID {
-		case f.wild.Crossing.ID:
-			row.Reward += " · two shortcuts"
-		case f.wild.Delta.Tale.ID:
-			row.Reward += " · packet boats"
-		}
 	}
 }
 

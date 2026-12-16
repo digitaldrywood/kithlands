@@ -1078,6 +1078,16 @@ func _show_row(row: Control) -> void:
 	scroll.scroll_vertical = clampi(scroll.scroll_vertical, mini(top, bottom), top)
 
 
+func _quest_prize(piece: Dictionary) -> String:
+	var icon := HUD.RELICS.gear_icon(piece, ART.get(piece.icon, ART.bag))
+	var color: String = RARITY.get(piece.rarity, "eee5d0")
+	var material := "  ·  " + str(piece.armor_type) if piece.get("armor_type") else ""
+	return (
+		"[img=30x30]%s[/img]  [color=#%s]%s[/color]%s\n"
+		+ "[color=#a8cbe1]%s   ·   Requires level %d   ·   Random affix[/color]"
+	) % [icon.resource_path, color, piece.name, material, str(piece.wearer).replace("[", "[lb]"), piece.minimum]
+
+
 func _quest_icon(e: Dictionary) -> Texture2D:
 	if e.has("trail"):
 		return HUD.portrait(e.trail.id, ART.charm)

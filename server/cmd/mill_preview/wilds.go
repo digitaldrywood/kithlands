@@ -516,6 +516,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 	for _, r := range regions {
 		i := f.wildStep(r)
 		row := journalEntry{Level: r.Level, ID: r.ID, Name: r.Title, Description: fmt.Sprintf("%s · Level %d", r.Name, r.Level), Progress: fmt.Sprintf("%d / %d", max(0, i-1), len(r.Steps)-2), Reward: fmt.Sprintf("%d XP · %d gold · %s", f.questXP(r.Level, r.XP), r.Gold, f.questGearLabel(r.ID, r.Quality)), Done: i == len(r.Steps)}
+		f.previewQuestGear(&row, r.Quality)
 		row.Region = r.Name
 		row.Local = inside && r.ID == regions[0].ID && !f.wild.Delta.Sunwash.inside(pos)
 		row.StepsDone = i
@@ -668,6 +669,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	host := f.place(h.Host)
 	xp := f.questXP(r.Level, h.XP)
 	row := journalEntry{Region: r.Name, ID: h.Host, Level: r.Level, Name: h.Title, Description: h.Story, Reward: fmt.Sprintf("%d XP · %d gold · %s", xp, h.Gold, f.questGearLabel(h.Host, h.Quality)), StepsDone: n, Progress: fmt.Sprintf("%d / %d", n, h.Goal), Done: f.done(h.Host), Action: "use:" + h.Host}
+	f.previewQuestGear(&row, h.Quality)
 	switch {
 	case row.Done:
 		row.Progress = "Complete"

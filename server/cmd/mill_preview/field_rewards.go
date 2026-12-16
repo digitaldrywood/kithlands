@@ -177,10 +177,41 @@ func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
 	return choices
 }
 
+type journalPrize struct {
+	Name      string `json:"name"`
+	Wearer    string `json:"wearer"`
+	Minimum   int    `json:"minimum"`
+	Rarity    string `json:"rarity"`
+	Icon      string `json:"icon"`
+	Slot      string `json:"slot"`
+	ArmorType string `json:"armor_type,omitempty"`
+	Form      string `json:"form,omitempty"`
+	Role      string `json:"role"`
+}
+
+func (f *fieldSession) previewQuestGear(row *journalEntry, quality int) {
+	if row.Done || quality <= 0 {
+		return
+	}
+	id := row.Companion
+	if id == "" {
+		id = f.Lineup[f.Leader]
+	}
+	piece := f.questPiece(row.ID, id)
+	if piece.ID == "" {
+		return
+	}
+	row.Prize = &journalPrize{
+		Name: piece.Name, Wearer: f.hero(id).Name, Minimum: f.wearTier(row.Level).Minimum,
+		Rarity: f.economy.Rarities[quality], Icon: piece.Icon, Slot: piece.Slot,
+		ArmorType: piece.ArmorType, Form: piece.Form, Role: piece.Role,
+	}
+}
+
 func (f *fieldSession) questGearLabel(id string, quality int) string {
 	for _, slot := range f.economy.GearSlots {
 		if slot.ID == f.economy.Drops.QuestSlots[id] {
-			return f.economy.Rarities[quality] + " " + slot.Name
+			return slot.Name + " (" + f.economy.Rarities[quality] + ")"
 		}
 	}
 	return ""

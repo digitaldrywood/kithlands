@@ -154,9 +154,13 @@ func TestSunwashPaymentReload(t *testing.T) {
 			}
 			g.warp(g.place("sun_home").point)
 			g.visitDelta("sun_home")
+			checkTravelReward(t, g, g.wild.Delta.Tale.ID, "packet boats", "ready")
 			gold += g.wild.Delta.Tale.Gold
 		}
 		g.reply("reply:complete:sunwash")
+		if !paid {
+			checkTravelReward(t, g, g.wild.Delta.Tale.ID, "packet boats", "done")
+		}
 		if g.Gold != gold || !g.deltaOption("sun_coast") || g.deltaOption("sun_home") {
 			t.Fatal("missing or duplicate payment", paid)
 		}
@@ -180,6 +184,7 @@ func TestSunwashGates(t *testing.T) {
 	f.warp(f.place("sun_home").point)
 	here := f.anchor()
 	f.visitDelta("sun_home")
+	checkTravelReward(t, f, f.wild.Delta.Tale.ID, "packet boats", "offer")
 	f.reply("reply:accept:sunwash")
 	if f.Marks[deltaStart] != 1 {
 		t.Fatal("missing chart")

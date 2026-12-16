@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Gear previews and travel receipts
+
+Checked the Ninth Lock from the journal to the final reward on [Mac](proofs/expedition-prize-j6X107Z1/lock-mac.webp), [Chrome](proofs/expedition-prize-j6X107Z1/lock-web.webp) and [portrait Chrome](proofs/expedition-prize-j6X107Z1/portrait.webp) using keyboard input on staged save copies. Alden’s level 8 quest preview showed an epic mail helm wearable at level 6. The final receipt named the rolled Kingfisher affix. The journal shows the current recipient before turn-in and the saved payout afterwards. Previewing does not roll a new item.
+
+The Fifth Crossing promises and records both shortcuts on [Mac](proofs/expedition-prize-j6X107Z1/crossing-mac.webp) and [Chrome](proofs/expedition-prize-j6X107Z1/crossing-web.webp). A River Divided shows packet boats on [Mac](proofs/expedition-prize-j6X107Z1/river-mac.webp) and [Chrome](proofs/expedition-prize-j6X107Z1/river-web.webp). Older journal receipts retain their original loot and show the unlock once.
+
+Passed godot --headless --path godot --quit-after 400 --script "$PWD/scripts/field_journal_test.gd" and FIELD_PORT=20897 bash scripts/expedition.command build. Paired the export with the final Go build on 20898. From server, passed go test ./cmd/mill_preview -run '^Test(CareerRewards|QuestRewardSlots|EveryJournalLevel|Journal.*|PaidQuestJournal|WildDistrictHunts|NinthLockOffer|Crossing.*|Sunwash.*|MemoryBranches|VillageJournal|QuestTopic|FixedWorldAcrossLevels)$' -count=1 -timeout=25m -v, including all 38 careers, plus go vet ./... and go build ./.... The prior make test for a3a0f148 passed.
+
 ## December 16 · Contract totals
 
 Inspected the Roster → Contracts screen on [Mac](proofs/expedition-bonus-rrPTepqD/native.webp) and [Chromium](proofs/expedition-bonus-rrPTepqD/browser.webp). The level 10 Tempest offer for Alden showed 143 gold including 26 for bringing him, with artifact gear at the cap. Brin’s level 6 offer showed 39 gold and epic gear without him, with an extra 26 gold and legendary gear available for bringing him. The browser proof harness needed the world index copied into its test build. A new preview test initially tried to populate an uninitialized marks map and now constructs it explicitly.

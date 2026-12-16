@@ -323,7 +323,8 @@ func (f *fieldSession) deltaFrame(frame *fieldFrame, inside bool) {
 
 func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journalEntry {
 	t := f.wild.Delta.Tale
-	row := journalEntry{Offer: f.deltaStatus() == "offer", Region: f.almanac.Places["delta"].Name, Level: t.Level, Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("%s · Level %d\n%s", f.almanac.Places["delta"].Name, t.Level, t.Intro), Progress: "Find the keeper", Reward: fmt.Sprintf("%d XP · %d gold · %s · packet boats", f.questXP(t.Level, t.XP), t.Gold, f.questGearLabel(t.ID, t.Quality)), Done: f.Marks[deltaDone] > 0}
+	row := journalEntry{Offer: f.deltaStatus() == "offer", Region: f.almanac.Places["delta"].Name, Level: t.Level, Local: local, ID: t.ID, Name: t.Title, Description: fmt.Sprintf("%s · Level %d\n%s", f.almanac.Places["delta"].Name, t.Level, t.Intro), Progress: "Find the keeper", Reward: f.travelReward(t.ID, fmt.Sprintf("%d XP · %d gold · %s", f.questXP(t.Level, t.XP), t.Gold, f.questGearLabel(t.ID, t.Quality))), Done: f.Marks[deltaDone] > 0}
+	f.previewQuestGear(&row, t.Quality)
 	dest := "sun_home"
 	switch {
 	case row.Done:

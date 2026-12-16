@@ -236,9 +236,6 @@ func (f *fieldSession) hostCard() *councilCard {
 		loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
 		details.Icon = piece.Icon
 	}
-	if q.ID == f.wild.Delta.Tale.ID {
-		loot = append(loot, "packet boats")
-	}
 	if q.Companion != "" {
 		gift := f.material(f.memoryGift(q.Companion))
 		loot = append(loot, gift.Name)
@@ -249,8 +246,8 @@ func (f *fieldSession) hostCard() *councilCard {
 			details.Icon = gift.Icon
 		}
 	}
-	if len(loot) > 0 {
-		details.Item = strings.Join(loot, " • ")
+	if reward := f.travelReward(q.ID, strings.Join(loot, " • ")); reward != "" {
+		details.Item = reward
 		details.Quantity = 1
 		details.Description = details.Item
 	}
