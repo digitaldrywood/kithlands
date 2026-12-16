@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Time to read the bells
+
+Dawn and Dusk previously let the sentry return during the riddle, so combat could swallow the answer while the puzzle was still on screen. The selected sentry stays down until the bell is tuned. A false note still brings it back immediately. Old saves that recorded a returning sentry while the bell was quiet now restore the cleared approach without awarding another kill.
+
+Passed `go test -race ./cmd/mill_preview -run '^Test(Bell|RegionalGuardian|WildStories)' -count=1`, `go vet ./cmd/mill_preview` and `make balance-sim`. The test advances combat beyond each respawn, tries a false note, fights the sentry again, waits a second time and answers correctly. It checks that the patrol returns after tuning.
+
 ## December 16 · The seventh light
 
 [Quay comparison](proofs/expedition-lio-vVmg4PSp/quay.webp) and [lantern detail](proofs/expedition-lio-vVmg4PSp/window.webp) on Metal show a continuous boardwalk and six small lamps around the Cricket’s larger lantern. The central glass stays dark until the bell rings. [Chrome](proofs/expedition-lio-vVmg4PSp/chrome.webp) shows the return, explicit claim and reload. The browser sent only use:brine_home and reply:complete:brine. Alden stayed at the quay. His receipt and save held 52 XP, 40 gold and Weir vambraces of the Fox. Repeating the reply after reload paid nothing.

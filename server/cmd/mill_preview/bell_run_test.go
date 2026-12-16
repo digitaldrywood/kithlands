@@ -94,6 +94,66 @@ func TestBellReturn(t *testing.T) {
 	}
 }
 
+func TestBellSentryWaitsForAnswer(t *testing.T) {
+	for route, w := range diverCrew(t).reprise.Routes {
+		t.Run(w.Name, func(t *testing.T) {
+			f := diverCrew(t)
+			pulse(f, fieldCommand{Action: fmt.Sprintf("reply:bell:0:route:%d", route)})
+			r := f.Replay
+			if r == nil || r.Route != route {
+				t.Fatal("missing bell contract", w.Name)
+			}
+			defeat := func(id string) float64 {
+				t.Helper()
+				e := f.foe(id)
+				if e == nil {
+					t.Fatal("missing guard", id)
+				}
+				e.HP = 1
+				f.warp(e.point)
+				pulse(f, fieldCommand{Action: "engage:" + id})
+				waitFor(t, f, func() bool { return e.HP == 0 })
+				return e.Respawn
+			}
+			defeat(f.reprise.Verses[r.Verse].Guard)
+			delay := defeat(w.Watch)
+			waitPastRespawn := func() {
+				for range int(delay*10) + 10 {
+					f.fight(.1)
+				}
+			}
+			open := func() *councilCard {
+				t.Helper()
+				f.warp(f.place(w.Bell).point)
+				use(t, f, w.Bell)
+				waitPastRespawn()
+				v := pulse(f, fieldCommand{})
+				if v.Combat || v.Council == nil || len(v.Council.Replies) != 3 || f.foe(w.Watch) != nil {
+					t.Fatal("sentry interrupted puzzle", v.Message)
+				}
+				return v.Council
+			}
+			card := open()
+			answer := f.reprise.Riddles[r.Riddle].Answer
+			pulse(f, fieldCommand{Action: "reply:" + card.Replies[(answer+1)%3].ID})
+			if r.Quiet || r.Tuned || f.foe(w.Watch) == nil {
+				t.Fatal("false note did not revive the sentry")
+			}
+			defeat(w.Watch)
+			card = open()
+			pulse(f, fieldCommand{Action: "reply:" + card.Replies[answer].ID})
+			if !r.Tuned {
+				t.Fatal("correct answer rejected", f.Progress.Message)
+			}
+			f.warp(f.reprise.Chart.point)
+			waitPastRespawn()
+			if f.foe(w.Watch) == nil {
+				t.Fatal("sentry did not resume patrol after tuning")
+			}
+		})
+	}
+}
+
 func TestBellSaveAndAttack(t *testing.T) {
 	f := diverCrew(t)
 	p := &f.reprise
@@ -102,14 +162,19 @@ func TestBellSaveAndAttack(t *testing.T) {
 		f.Replay = &next
 		next.Found[next.Verse] = true
 		next.Quiet = true
+		f.foe(w.Watch).Chasing = true
 		f.warp(f.place(w.Bell).point)
 		file := filepath.Join(t.TempDir(), "puzzle.json")
 		if err := f.save(file); err != nil {
 			t.Fatal(err)
 		}
+		f.foe(w.Watch).Chasing = false
 		g, err := testGame(t).newField(fieldShared, file)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if g.foe(w.Watch) != nil || g.inBattle() {
+			t.Fatal("puzzle reload restored the defeated sentry")
 		}
 		if g.Replay == nil || *g.Replay != next || g.conversation().Clue != p.Riddles[next.Riddle].Clue {
 			t.Fatal("puzzle reset")

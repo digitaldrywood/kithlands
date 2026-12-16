@@ -438,14 +438,17 @@ func (f *fieldSession) guardianObjective(id string) bool {
 	return f.regionalGuardianObjective(id)
 }
 
-func (f *fieldSession) regionalGuardianHeld(id string) bool {
+func (f *fieldSession) questGuardianHeld(id string) bool {
+	if r := f.Replay; r != nil && r.Quiet && !r.Tuned && id == f.reprise.Routes[r.Route].Watch {
+		return true
+	}
 	return f.Marks["guardian:"+id] > 0 && f.regionalGuardianObjective(id)
 }
 
-func (f *fieldSession) restoreRegionalGuardians() {
+func (f *fieldSession) restoreQuestGuardians() {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if f.regionalGuardianHeld(e.ID) {
+		if f.questGuardianHeld(e.ID) {
 			e.Chasing, e.Returning = false, false
 			e.endWindup()
 			e.HP, e.Status, e.Respawn = 0, "Defeated", f.rules.Foes[e.Kind].Respawn
