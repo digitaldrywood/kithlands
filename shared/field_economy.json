@@ -379,7 +379,6 @@
     "marsh":{"item":"reed","profession":"Herbalism","delay":45},
     "barrow":{"item":"amber","profession":"Mining","delay":75},
     "moss":{"item":"moss","profession":"Herbalism","delay":45},
-    "moss_east":{"item":"moss","profession":"Herbalism","delay":45},
     "millrace":{"item":"brook","profession":"Fishing","delay":25}
   },
   "icons":{"Mining":"ore","Herbalism":"herb","Farming":"crop","Blacksmithing":"armor","Alchemy":"potion","Cooking":"food","Fishing":"fish","Weaving":"robe"},

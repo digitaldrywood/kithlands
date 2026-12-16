@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · One nettle species, two patches
+
+The full suite caught a missing Herbalism illustration in TestRecipeGuide. The Long Road now references the Lantern Ruins specimen. The initial world response maps both to the moss illustration. The Vale renderer resolves the same specimen reference when it picks a mesh.
+
+[Gather on Mac and Chrome](proofs/expedition-sprig-U1PJf2Ek/gather.webp) shows staged level 3 saves with one sprig already collected. F at the Long Road advanced Tor’s order to 2/2 and left the other plant available. Native Metal also checked mesh identity and independent visibility. Chrome sent only `use:moss_east`. Passed `go test ./cmd/mill_preview -run '^Test(RecipeGuide|Nettle.*|ValeSalvage|SoloAbbeyRoute|WildSupplyRecovery|MemoryDeliverySalvage|QuarryJournal)$' -count=1 -v`, `make validate-data`, `make balance-sim` and `FIELD_PORT=20934 bash scripts/expedition.command build`.
+
 ## December 16 · Returning for quest loot
 
 [Lantern Ruins](proofs/expedition-unclaimed-qRj2Qs7B/abbey.webp), [Sunwash Delta](proofs/expedition-unclaimed-qRj2Qs7B/delta.webp) and [Candlefen](proofs/expedition-unclaimed-qRj2Qs7B/reed.webp) show staged unlooted enemies on Mac Metal and Chrome. The map points at the body in the current district and uses the regular crossings when the party is away. The Far Roads tracker now shows the enemy name and a single distance.

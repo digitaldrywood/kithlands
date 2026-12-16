@@ -2493,6 +2493,7 @@
     }
   },
   "resources": {
+    "moss_east": "moss",
     "brine_ore0": "marsh",
     "brine_ore1": "well",
     "rowan_ore0": "moss",

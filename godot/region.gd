@@ -272,8 +272,10 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if PEOPLE.has(site.id):
 			residents.townsfolk(PEOPLE[site.id], Vector3(site.x, 0, site.z), site.id if site.kind == "npc" else "")
 		var kind: String = SPECIAL.get(site.id, LANDMARKS.get(site.kind, ""))
-		if site.get("resource") and library.has(site.id):
-			kind = site.id
+		if site.get("resource"):
+			var specimen: String = world.get("specimens", {}).get(site.id, site.id)
+			if library.has(specimen):
+				kind = specimen
 		if kind.is_empty():
 			continue
 		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:
