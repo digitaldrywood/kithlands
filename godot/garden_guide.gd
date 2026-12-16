@@ -66,7 +66,10 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 			bag._action("seed:" + e.id, "Plant", e.can_plant)
 		else:
 			guide.append(bag.state.get("bed_hint", "Stand near an open plot to sow seeds."))
-			bag._action("use:open_bed", "Walk to plot", bag.state.get("walk_bed", false))
+			var landmark: String = bag.state.get("bed_landmark", "")
+			if landmark:
+				guide.append("Walk to the soil, then choose Plant.")
+				bag._action("locate:" + landmark, "Map landmark")
 		if e.get("source"):
 			guide.append(e.source)
 		lines.append("\n".join(guide))
@@ -88,14 +91,16 @@ func describe(bag, e: Dictionary, lines: PackedStringArray) -> void:
 				else ("Growing" if fed else "Watered" if watered else "Water for faster growth.")
 			)
 		)
+		if e.get("hint"):
+			lines.append(e.hint)
 		if e.get("treatment"):
 			lines.append(e.treatment)
 		if e.get("can_feed"):
 			bag._alternate("compost:" + e.plot, "Add compost")
-		bag._action(
-			"use:" + e.plot,
-			"Harvest" if e.ripe else ("Visit plot" if watered or fed else "Water crop")
-		)
+		if e.get("landmark"):
+			bag._action("locate:" + e.landmark, "Map landmark")
+		elif e.get("tend"):
+			bag._action(e.tend, "Harvest" if e.ripe else "Water crop")
 
 
 func _cut(gate: Button, cut: Dictionary) -> void:

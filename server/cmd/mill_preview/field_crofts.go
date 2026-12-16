@@ -45,82 +45,51 @@ func (f *fieldSession) localBeds() []fieldSite {
 	return f.services.plots[f.services.cell[i]]
 }
 
-func (f *fieldSession) bedGuide(combat bool) (string, bool) {
+func (f *fieldSession) plotDirections(site fieldSite) (string, string) {
+	for _, bed := range f.localBeds() {
+		if site.ID == bed.ID {
+			guide := f.economy.PlotGuides[bed.ID]
+			return guide.Hint, guide.Landmark
+		}
+	}
+	return "Return to the valley to tend this crop.", ""
+}
+
+func (f *fieldSession) bedGuide(combat bool) (string, string) {
 	if combat || f.Casting.Remaining > 0 || f.gathering != "" {
-		return "Finish your current action before gardening.", false
+		return "Finish your current action before gardening.", ""
 	}
 	beds := f.localBeds()
 	if len(beds) == 0 {
-		return "Return to the valley to plant.", false
-	}
-	for _, bed := range beds {
-		if _, taken := f.Beds[bed.ID]; !taken {
-			return "Walk there, then choose a seed in Garden.", true
-		}
-	}
-	return "All local plots planted. Check Crops.", false
-}
-
-// Only run pathfinding on request. Travel is a plain move with no pending
-// site interaction, so arrival never plants a default or tends a changed bed.
-func (f *fieldSession) walkToBed() (point, bool) {
-	combat := false
-	for _, e := range f.Foes {
-		combat = combat || e.Chasing
-	}
-	if hint, ok := f.bedGuide(combat); !ok {
-		f.Progress.Message = hint
-		return point{}, false
+		return "Return to the valley to plant.", ""
 	}
 	best := math.Inf(1)
 	var target fieldSite
-	for _, bed := range f.localBeds() {
+	hint := "All local plots planted. Check Crops."
+	for _, bed := range beds {
 		if _, taken := f.Beds[bed.ID]; taken {
 			continue
 		}
-		at := f.anchor()
-		distance := 0.0
-		for _, next := range f.mesh.route(at, bed.point) {
-			if !f.mesh.clear(at, next) || !f.safeGardenLeg(at, next) {
-				distance = math.Inf(1)
-				break
-			}
-			distance += at.dist(next)
-			at = next
+		if f.guardedBed(bed) {
+			hint = "Patrols are near the open plots."
+			continue
 		}
-		if distance < best && at.dist(bed.point) <= bedReach && f.mesh.clear(at, bed.point) {
+		if distance := f.anchor().dist(bed.point); distance < best {
 			best, target = distance, bed
 		}
 	}
 	if target.ID == "" {
-		f.Progress.Message = "No clear path to an open plot. Try from closer by."
-		return point{}, false
+		return hint, ""
 	}
-	f.Progress.Message = target.Name + " • Choose a seed in Garden when you arrive."
-	return target.point, true
+	return f.plotDirections(target)
 }
 
-// Refuse routes through visible patrol reach at dispatch. Moving patrols
-// can still intercept later, just as on an ordinary click-to-move route.
-func (f *fieldSession) safeGardenLeg(a, b point) bool {
-	line := b.sub(a)
+func (f *fieldSession) guardedBed(bed fieldSite) bool {
 	for i := range f.Foes {
 		e := &f.Foes[i]
-		if e.HP <= 0 {
-			continue
-		}
-		reach := f.rules.Foes[e.Kind].Aggro
-		if f.Target == e.ID {
-			reach = max(reach, f.attackReach(f.Leader))
-		}
-		near := a
-		if d := line.X*line.X + line.Z*line.Z; d > 0 {
-			v := e.point.sub(a)
-			near = a.add(line.mul(min(1, max(0, (v.X*line.X+v.Z*line.Z)/d))))
-		}
-		if near.dist(e.point) <= reach && f.mesh.clear(near, e.point) {
-			return false
+		if e.HP > 0 && e.dist(bed.point) <= f.rules.Foes[e.Kind].Aggro && f.mesh.clear(e.point, bed.point) {
+			return true
 		}
 	}
-	return true
+	return false
 }

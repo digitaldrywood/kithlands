@@ -224,6 +224,7 @@ type economyRules struct {
 	ArmorTypes           []string `json:"armor_types"`
 	Seeds                []seedKind
 	Plots                map[string]string
+	PlotGuides           map[string]struct{ Landmark, Hint string }
 	Icons                map[string]string
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
@@ -810,6 +811,17 @@ func (f *fieldSession) commerce(command string) {
 		f.farmAction(id)
 	case "compost":
 		f.feedBed(id)
+	case "water", "harvest":
+		plot, _, _ := strings.Cut(id, ":")
+		if !f.nearBed(f.place(plot)) {
+			s.Message = "Stand by the plot to tend it."
+		} else if command != f.tendCommand(plot) {
+			s.Message = "The crop has changed. Check Garden."
+		} else if f.Casting.Remaining > 0 || f.gathering != "" {
+			s.Message = "Finish your current action before gardening."
+		} else {
+			f.tend(plot)
+		}
 	case "pair":
 		f.pairSeed(id)
 	case "seed":

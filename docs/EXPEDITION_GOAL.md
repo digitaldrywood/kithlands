@@ -672,6 +672,7 @@ Implement:
 - [x] Selling and buying
 - [x] Resource storage · [Stack count and total value](proofs/expedition-stacks-1OCOLe/README.md) · [Shared stacks and saved trade shelves](proofs/expedition-shelves-OGXRl91V/README.md)
 - [x] Farming plots
+- [x] Guide players by [nearby landmarks](proofs/expedition-garden-6OPtIfxr/plot-landmark.webp) and require a return to the soil for watering and harvest.
 - [x] Plant growth and harvesting · [Six species and apple save test](proofs/expedition-croplight-RQENFIt1/README.md)
 
 Gathering resources must be visually recognizable in the world without

@@ -530,10 +530,6 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
 		c.Action = "talk:" + strings.TrimPrefix(id, "accept:")
 	}
-	if c.Action == "use:open_bed" {
-		c.Action = ""
-		c.point, c.Go = f.walkToBed()
-	}
 	f.direction = point{c.DX, c.DZ}
 	if f.direction.dist(point{}) > 1 {
 		f.direction = point{}.toward(f.direction, 1)

@@ -82,20 +82,31 @@ func TestCroftInterrupted(t *testing.T) {
 	}
 }
 
-func TestGardenWalk(t *testing.T) {
+func TestGardenLandmarks(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil
 	f.give("pumpkin_seed", 4)
 	f.warp(f.place("market").point)
 	seen := map[string]bool{}
 	for range f.economy.Plots {
-		if !f.frame(false).WalkBed {
-			t.Fatal("missing walk", f.anchor(), f.frame(false).BedHint)
+		start := f.anchor()
+		v := pulse(f, fieldCommand{Action: "use:open_bed"})
+		if v.BedLandmark == "" || v.BedHint == "" || len(f.path) != 0 || start != f.anchor() || f.pending != "" {
+			t.Fatal("expected directions only", v.BedHint, f.path, f.pending)
 		}
-		pulse(f, fieldCommand{Action: "use:open_bed"})
+		target := ""
+		for plot, guide := range f.economy.PlotGuides {
+			if v.BedHint == guide.Hint && v.BedLandmark == guide.Landmark {
+				target = plot
+			}
+		}
+		if target == "" {
+			t.Fatal("unknown directions", v.BedHint)
+		}
+		pulse(f, fieldCommand{Go: true, point: f.place(target).point})
 		waitFor(t, f, func() bool { return len(f.path) == 0 })
 		id := f.freeBed()
-		if id == "" || seen[id] || f.pending != "" || len(f.Beds) != len(seen) || f.count("pumpkin_seed") != 4-len(seen) {
+		if id != target || seen[id] || f.pending != "" || len(f.Beds) != len(seen) || f.count("pumpkin_seed") != 4-len(seen) {
 			t.Fatal("walk should only position", id, f.anchor(), f.Progress.Message)
 		}
 		seen[id] = true
@@ -105,7 +116,7 @@ func TestGardenWalk(t *testing.T) {
 		}
 	}
 	v := pulse(f, fieldCommand{Action: "use:open_bed"})
-	if v.WalkBed || len(f.path) > 0 || f.count("pumpkin_seed") != 0 || len(seen) != 4 {
+	if v.BedLandmark != "" || len(f.path) > 0 || f.count("pumpkin_seed") != 0 || len(seen) != 4 {
 		t.Fatal(v.BedHint)
 	}
 	for id, b := range f.Beds {
@@ -115,18 +126,15 @@ func TestGardenWalk(t *testing.T) {
 	}
 }
 
-func TestGardenWalkRefusals(t *testing.T) {
+func TestGardenLandmarkRefusals(t *testing.T) {
 	f := fresh(t)
 	v := pulse(f, fieldCommand{Action: "story:alden"})
-	if v.WalkBed {
-		t.Fatal("off-map route")
-	}
-	if _, ok := f.walkToBed(); ok {
-		t.Fatal("walk from homeland")
+	if v.BedLandmark != "" {
+		t.Fatal("off-map landmark")
 	}
 	f = fresh(t)
 	f.Foes[0].Chasing = true
-	if _, ok := f.walkToBed(); ok {
+	if _, marker := f.bedGuide(true); marker != "" {
 		t.Fatal("walk in combat")
 	}
 	f.Foes = f.Foes[:1]
@@ -137,13 +145,14 @@ func TestGardenWalkRefusals(t *testing.T) {
 			f.Beds[id] = farmBed{ID: seed, Due: 90}
 		}
 	}
-	if _, ok := f.walkToBed(); ok {
+	if _, marker := f.bedGuide(false); marker != "" {
 		t.Fatal("walk to defended bed")
 	}
 	f.Foes = nil
+	f.warp(f.place("market").point)
 	pulse(f, fieldCommand{Action: "use:open_bed"})
-	if len(f.path) == 0 {
-		t.Fatal("no route", f.Progress.Message)
+	if len(f.path) != 0 || f.frame(false).BedLandmark != "camp" {
+		t.Fatal("expected camp directions", f.Progress.Message)
 	}
 	f.Beds["plot"] = farmBed{ID: "flax", Due: 55}
 	waitFor(t, f, func() bool { return len(f.path) == 0 })
@@ -152,7 +161,7 @@ func TestGardenWalkRefusals(t *testing.T) {
 	}
 }
 
-func TestGardenWalkAcrossGap(t *testing.T) {
+func TestGardenLandmarksAcrossGap(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil
 	f.mesh = makeMesh([]fieldRect{{point{0, 0}, 20, 10}, {point{0, 11}, 20, 10}}, nil)
@@ -162,12 +171,56 @@ func TestGardenWalkAcrossGap(t *testing.T) {
 	}
 	f.indexServices()
 	f.Members[f.Leader] = point{0, 4}
-	if target, ok := f.walkToBed(); !ok || target != f.world.Sites[1].point {
+	f.economy.PlotGuides["across"] = f.economy.PlotGuides["plot"]
+	f.economy.PlotGuides["same"] = f.economy.PlotGuides["farm"]
+	if _, target := f.bedGuide(false); target != "farmer" {
 		t.Fatal("must skip closer island", target)
 	}
 	f.Beds["same"] = farmBed{ID: "flax", Due: 20}
-	if _, ok := f.walkToBed(); ok {
+	if _, marker := f.bedGuide(false); marker != "" {
 		t.Fatal("walk to other island")
+	}
+}
+
+func TestGardenManualCare(t *testing.T) {
+	f := fresh(t)
+	f.Foes = nil
+	plot := f.place("plot").point
+	f.warp(plot)
+	f.sow("plot", "apple")
+	initial := f.Beds["plot"]
+	water := fieldCommand{Action: "water:plot:apple"}
+	if f.frame(false).Crops[0].Tend != water.Action {
+		t.Fatal("missing water action")
+	}
+	f.warp(f.place("market").point)
+	v := pulse(f, water)
+	if c := v.Crops[0]; c.Landmark != "camp" || c.Hint == "" || c.Tend != "" || f.Beds["plot"].Watered || len(f.path) > 0 {
+		t.Fatal(c)
+	}
+	f.warp(plot)
+	pulse(f, water)
+	b := f.Beds["plot"]
+	if !b.Watered || b.Due >= initial.Due {
+		t.Fatal(b)
+	}
+	f.Elapsed = b.Due + 1
+	harvest := fieldCommand{Action: "harvest:plot:apple"}
+	if c := pulse(f, water).Crops[0]; c.Tend != harvest.Action {
+		t.Fatal(c)
+	}
+	f.warp(f.place("market").point)
+	pulse(f, harvest)
+	if f.Beds["plot"].ID != "apple" || len(f.path) > 0 {
+		t.Fatal("remote harvest")
+	}
+	f.warp(plot)
+	before := f.count("apple")
+	pulse(f, harvest)
+	after := f.count("apple")
+	pulse(f, harvest)
+	if after <= before || after != f.count("apple") || len(f.Beds) > 0 {
+		t.Fatal("stale harvest", f.Beds, f.Progress.Message)
 	}
 }
 

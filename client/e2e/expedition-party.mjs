@@ -182,17 +182,39 @@ try {
   if (garden) {
     const close = process.argv.includes("--close");
     if (close) await page.keyboard.press("z");
-    const crop = (f) => f.crops.find((c) => c.plot === "plot");
+    const crop = (f) => f.crops?.find((c) => c.plot === "plot");
     const apples = (f) =>
       f.inventory?.find((item) => item.id === "apple")?.quantity ?? 0;
     async function openGarden(crops = false) {
       await page.keyboard.press("b");
       await snapshot();
-      await click(1130, 46);
-      await click(917, 144);
+      await click(1139, 46);
+      await click(929, 145);
       if (crops) await click(272, 183);
     }
+    async function walk(x, z) {
+      const response = await fetch(
+        "http://127.0.0.1:" + bound + "/step?slot=1",
+        {
+          method: "POST",
+          body: JSON.stringify({ go: true, x, z }),
+        },
+      );
+      assert(response.ok);
+      return snapshot((f) => {
+        const hero = f.party[f.leader];
+        return !f.path?.length && Math.hypot(hero.x - x, hero.z - z) < 0.35;
+      });
+    }
+    const mapCloseIcon = () =>
+      page.screenshot({ clip: { x: 1101, y: 39, width: 20, height: 20 } });
     assert.equal(start.plot, "plot");
+    await page.keyboard.press("m");
+    await shot("garden-map");
+    const mapIcon = await mapCloseIcon();
+    await page.keyboard.press("Escape");
+    await snapshot();
+    assert(!(await mapCloseIcon()).equals(mapIcon));
     const index = start.seeds.findIndex((s) => s.id === "apple");
     assert(index >= 0 && start.seeds[index].can_plant);
     await shot("empty");
@@ -205,6 +227,36 @@ try {
     await page.keyboard.press("Escape");
     if (close) await page.waitForTimeout(480);
     await shot("dry");
+    const origin = start.party[start.leader];
+    const away = await walk(origin.x - 5, origin.z);
+    assert.equal(crop(away)?.landmark, "camp");
+    assert(!crop(away).tend);
+    await openGarden(true);
+    await shot("remote-crop");
+    const orders = [];
+    const watch = (request) => {
+      if (!request.url().includes("/step?") || !request.postData()) return;
+      const cmd = request.postDataJSON();
+      if (cmd.go || cmd.action || cmd.dx || cmd.dz) orders.push(cmd);
+    };
+    page.on("request", watch);
+    await click(760, 580);
+    await shot("plot-landmark");
+    assert((await mapCloseIcon()).equals(mapIcon), "Missing landmark map");
+    await page.keyboard.press("Escape");
+    const preview = await snapshot();
+    page.off("request", watch);
+    assert(!(await mapCloseIcon()).equals(mapIcon), "Map stayed open");
+    assert.deepEqual(orders, []);
+    assert(!preview.path?.length);
+    assert.equal(preview.pinned, away.pinned);
+    assert.equal(preview.survey_rev, away.survey_rev);
+    assert.equal(preview.party[away.leader].x, away.party[away.leader].x);
+    assert.equal(preview.party[away.leader].z, away.party[away.leader].z);
+    assert.equal(crop(preview)?.id, "apple");
+    assert(!crop(preview).watered);
+    const returned = await walk(origin.x, origin.z);
+    assert.equal(crop(returned)?.tend, "water:plot:apple");
     await openGarden(true);
     await shot("water-action");
     await click(760, 580);

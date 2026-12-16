@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Find the soil
+
+Open Bags → Menus → Garden. The [crop description](proofs/expedition-garden-6OPtIfxr/remote-crop.webp) tells you what to look for near [camp or Tess](proofs/expedition-garden-6OPtIfxr/plot-landmark.webp). Walk back to [water](proofs/expedition-garden-6OPtIfxr/water-action.webp) or [harvest](proofs/expedition-garden-6OPtIfxr/harvested.webp). A late water request cannot harvest a newly ripe crop.
+
+Ran targeted Garden, croft and regional seed Go tests, make validate-data balance-sim, headless Godot trade, journal, atlas and scene tests, the client build and 22 client tests. Inspected the headless browser run of node client/e2e/expedition-party.mjs 21037 --garden --headless --mouse. The preview preserved fog, quest pin and party position. Watering persisted through a reload. Native visual verification remains pending while desktop windows are off limits.
+
 ## December 16 · Directions from a recipe
 
 Press K or choose Bags → Menus → Crafting. Choose [Map station](proofs/expedition-services-ev6Ay9SQ/alden-recipe.webp) to see the [station and bearing](proofs/expedition-services-ev6Ay9SQ/alden-bench-map.webp). Close the map, walk there, then press F or tap the nearby action. The bench remembers the recipe. When [ingredients run low](proofs/expedition-services-ev6Ay9SQ/alden-crafted.webp), [Map merchant](proofs/expedition-services-ev6Ay9SQ/alden-merchant-map.webp) shows where to restock. The preview ends when the map closes. Nearby services open directly.

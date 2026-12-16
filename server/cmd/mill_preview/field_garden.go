@@ -29,6 +29,9 @@ type farmBed struct {
 	Fed       bool
 }
 type cropView struct {
+	Landmark  string  `json:"landmark,omitempty"`
+	Hint      string  `json:"hint,omitempty"`
+	Tend      string  `json:"tend,omitempty"`
 	Forecast  string  `json:"forecast"`
 	Fed       bool    `json:"fed,omitempty"`
 	Treatment string  `json:"treatment,omitempty"`
@@ -43,15 +46,15 @@ type cropView struct {
 	Watered   bool    `json:"watered"`
 }
 type gardenView struct {
-	BedHint   string            `json:"bed_hint,omitempty"`
-	WalkBed   bool              `json:"walk_bed,omitempty"`
-	Seams     []seamView        `json:"seams"`
-	Angling   []farmPlay        `json:"angling"`
-	Channels  []farmPlay        `json:"channels"`
-	Fieldwork []preparationCard `json:"fieldwork"`
-	Plot      string            `json:"plot"`
-	Crops     []cropView        `json:"crops"`
-	Seeds     []seedKind        `json:"seeds"`
+	BedHint     string            `json:"bed_hint,omitempty"`
+	BedLandmark string            `json:"bed_landmark,omitempty"`
+	Seams       []seamView        `json:"seams"`
+	Angling     []farmPlay        `json:"angling"`
+	Channels    []farmPlay        `json:"channels"`
+	Fieldwork   []preparationCard `json:"fieldwork"`
+	Plot        string            `json:"plot"`
+	Crops       []cropView        `json:"crops"`
+	Seeds       []seedKind        `json:"seeds"`
 }
 
 func (f *fieldSession) seed(id string) seedKind {
@@ -70,6 +73,11 @@ func (f *fieldSession) checkGarden() error {
 	}
 	for _, site := range f.world.Sites {
 		if site.Kind == "plant" {
+			guide := f.economy.PlotGuides[site.ID]
+			landmark := f.place(guide.Landmark)
+			if guide.Hint == "" || (landmark.Kind != "npc" && landmark.Kind != "rest") || site.dist(landmark.point) > 20 {
+				return fmt.Errorf("invalid garden landmark for %q", site.ID)
+			}
 			s := f.seed(f.economy.Plots[site.ID])
 			if s.ID == "" || s.Level != 1 || s.Stock != "" {
 				return fmt.Errorf("invalid default seed for %q", site.ID)
@@ -125,7 +133,7 @@ func (f *fieldSession) freeBed() string {
 func (f *fieldSession) gardenFrame(v *fieldFrame) {
 	v.gardenView = gardenView{Plot: f.freeBed(), Seeds: []seedKind{}, Crops: []cropView{}}
 	if v.Plot == "" {
-		v.BedHint, v.WalkBed = f.bedGuide(v.Combat)
+		v.BedHint, v.BedLandmark = f.bedGuide(v.Combat)
 	}
 	f.preparationFrame(v)
 	f.husbandryFrame(v)
@@ -147,6 +155,11 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 		}
 		s := f.seed(b.ID)
 		c := cropView{ID: s.ID, Plot: site.ID, Name: s.Name, Icon: s.Icon, Duration: s.Duration, Remaining: max(0, b.Due-f.Elapsed), Ripe: b.Due <= f.Elapsed, Watered: b.Watered, Fed: b.Fed}
+		if !f.nearBed(site) {
+			c.Hint, c.Landmark = f.plotDirections(site)
+		} else if !v.Combat {
+			c.Tend = f.tendCommand(site.ID)
+		}
 		c.Forecast = f.harvestForecast(s, b)
 		f.treatment(&c, site, v.Combat)
 		if b.Flow.Turn > 0 {
@@ -158,6 +171,20 @@ func (f *fieldSession) gardenFrame(v *fieldFrame) {
 		v.Crops = append(v.Crops, c)
 	}
 }
+func (f *fieldSession) tendCommand(plot string) string {
+	b, planted := f.Beds[plot]
+	if !planted {
+		return ""
+	}
+	if b.Due <= f.Elapsed {
+		return "harvest:" + plot + ":" + b.ID
+	}
+	if !b.Fed && !b.Watered {
+		return "water:" + plot + ":" + b.ID
+	}
+	return ""
+}
+
 func (f *fieldSession) bedLabel(plot string) string {
 	b, ok := f.Beds[plot]
 	if !ok {
