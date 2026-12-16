@@ -345,11 +345,8 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 		if f.Marks["guardian:"+step.Guardian] > 0 {
 			return f.place(step.Site), step.Cleared
 		}
-		for i := range f.Foes {
-			e := &f.Foes[i]
-			if e.ID == step.Guardian && e.HP == 0 && e.Respawn > 0 {
-				return f.place(step.Site), fmt.Sprintf("%s returns in %ds", f.wild.Foes[step.Guardian].Name, int(math.Ceil(e.Respawn)))
-			}
+		if wait := f.patrolReturn(step.Guardian); wait != "" {
+			return f.place(step.Site), wait
 		}
 	}
 	if step.Item == "" || f.count(step.Item) > 0 {

@@ -315,14 +315,21 @@ func (f *fieldSession) patrolHint(q questDef, site fieldSite) string {
 		if site.ID == q.Alternate {
 			id = q.Patrols[1]
 		}
-		for i := range f.Foes {
-			e := &f.Foes[i]
-			if e.ID == id && e.HP == 0 && e.Respawn > 0 {
-				return fmt.Sprintf("%s returns in %ds", name, int(math.Ceil(e.Respawn)))
-			}
+		if wait := f.patrolReturn(id); wait != "" {
+			return wait
 		}
 	}
 	return name + " · " + site.Name
+}
+
+func (f *fieldSession) patrolReturn(id string) string {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.ID == id && e.HP == 0 && e.Respawn > 0 {
+			return fmt.Sprintf("%s returns in %ds", f.rules.Foes[e.Kind].Name, int(math.Ceil(e.Respawn)))
+		}
+	}
+	return ""
 }
 
 func (f *fieldSession) patrolQuota(q questDef, id string) (int, int) {
@@ -433,7 +440,7 @@ func (f *fieldSession) guardianObjective(id string) bool {
 		return f.Marks[bells] == len(f.wild.Crossing.Shrines) && f.Marks[passage] == 0
 	}
 	if id == f.wild.Delta.Tale.Guardian {
-		return f.Marks[deltaFlow] > 0 && f.Marks[deltaDone] == 0
+		return f.Marks[deltaFlow] > 0 && f.Marks[deltaGrate] == 0 && f.Marks[deltaDone] == 0
 	}
 	return f.regionalGuardianObjective(id)
 }
@@ -442,7 +449,7 @@ func (f *fieldSession) questGuardianHeld(id string) bool {
 	if r := f.Replay; r != nil && r.Quiet && !r.Tuned && id == f.reprise.Routes[r.Route].Watch {
 		return true
 	}
-	return f.Marks["guardian:"+id] > 0 && f.regionalGuardianObjective(id)
+	return f.Marks["guardian:"+id] > 0 && f.guardianObjective(id)
 }
 
 func (f *fieldSession) restoreQuestGuardians() {

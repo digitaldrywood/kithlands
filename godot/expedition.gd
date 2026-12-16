@@ -185,6 +185,7 @@ func _ready() -> void:
 	add_child(spirits)
 	spirits.ordered.connect(order)
 	spoils.prompt.reparent(hud, false)
+	hud.loot_button = spoils.prompt
 	spoils.inspect.connect(_choose_loot)
 	spoils.ordered.connect(order)
 	add_child(curtain)
@@ -695,6 +696,9 @@ func handle_click(event: InputEventMouseButton) -> void:
 			)
 		if sites[id].kind == "ferry" and region.ferry_hit(id, camera, mouse):
 			distance = 0.
+		if sites[id].get("prop") == "Sluice" and id in state.available and wilderness._sunwash:
+			if wilderness._sunwash.grate_hit(camera, mouse):
+				distance = 0.
 		if sites[id].kind == "dial":
 			var bit := preload("res://amber_court.gd").TREES.find(id)
 			var lit := (int(state.get("lights", 0)) & (1 << bit)) != 0
@@ -1143,6 +1147,11 @@ func play_event(hit: Dictionary) -> void:
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
 		if site.get("prop") in feedback.ROAD_SOUNDS:
 			feedback.play_effect(feedback.ROAD_SOUNDS[site.prop], Vector2(site.x, site.z), 0., 1.)
+			return
+		if site.get("prop") == "Sluice":
+			var at := Vector2(site.x, site.z)
+			feedback.play_effect("anchor", at, 0., .72)
+			feedback.play_effect("breaker", at, -3., .84)
 			return
 		if site.get("prop") == "RoadBell":
 			feedback.chapel_bell(Vector2(site.x, site.z))

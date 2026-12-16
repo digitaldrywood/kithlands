@@ -34,6 +34,7 @@ type deltaSnapshot struct {
 	Goal     [3]int  `json:"goal"`
 	Fixed    [3]bool `json:"fixed"`
 	Flowing  bool    `json:"flowing"`
+	Opened   bool    `json:"opened"`
 }
 
 func (f *fieldSession) initDelta(dir string) (realmLayer, error) {
@@ -128,6 +129,7 @@ func (f *fieldSession) deltaState() deltaSnapshot {
 		d.Settings[i] = (f.Marks[deltaLocks[i]] + f.Marks[deltaLocks[(i+2)%3]]) % 3
 	}
 	d.Flowing = f.Marks[deltaFlow] > 0
+	d.Opened = f.Marks[deltaGrate] > 0 || f.Marks[deltaDone] > 0
 	return d
 }
 func (d deltaSnapshot) ready() bool { return d.Fixed == [3]bool{true, true, true} }
@@ -217,6 +219,7 @@ func (f *fieldSession) visitDelta(id string) string {
 			return t.Release
 		}
 		f.questItem(deltaGrate, 1)
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: id})
 		return t.Return
 	case "sun_heart":
 		d := f.deltaState()
@@ -236,11 +239,13 @@ func (f *fieldSession) visitDelta(id string) string {
 				return "First: " + objective
 			}
 			f.questItem(id, 1)
+			f.events = append(f.events, fieldEvent{Kind: "chime", Target: id})
 			return fmt.Sprintf("%s • %s %d", s.Story, f.place(deltaLocks[i]).Name, f.deltaState().Goal[i])
 		}
 	}
 	f.questItem(id, 1)
 	f.questItem(deltaTurns, 1)
+	f.events = append(f.events, fieldEvent{Kind: "chime", Target: id})
 	d := f.deltaState()
 	if d.Goal == d.Settings {
 		f.questItem(deltaFlow, 1)
@@ -343,6 +348,8 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 		row.Objective = "Defeat " + f.wild.Foes[t.Guardian].Name
 		if f.Marks["guardian:"+t.Guardian] > 0 {
 			row.Objective = f.place(dest).Name
+		} else if wait := f.patrolReturn(t.Guardian); wait != "" {
+			row.Objective = wait
 		}
 	case d.ready():
 		dest = "sun_heart"

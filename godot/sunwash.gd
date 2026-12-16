@@ -10,6 +10,7 @@ var _flock := preload("res://plaza_fauna.gd").new()
 var _machines: Array[Dictionary] = []
 var _fountains: Array[Dictionary] = []
 var _state: Dictionary
+var _grate := preload("res://bronze_grate.gd").new()
 
 
 func setup(land, world: Dictionary) -> void:
@@ -26,6 +27,12 @@ func setup(land, world: Dictionary) -> void:
 	for block in world.blocks:
 		if not block.get("delta"):
 			continue
+		if block.house == "Sluice":
+			add_child(_grate)
+			_grate.position = Vector3(block.x, 0., block.z)
+			_grate.setup()
+			land.scatter.append(land._rectangle(block).grow(.9))
+			continue
 		land.place(block.house, block.x, block.z, .85, block.yaw)
 		land.lamp(block.x, block.z + 2.6, Color("ffb65c"), 3.2)
 		land.scatter.append(Rect2(block.x - 3.5, block.z - 3.5, 7, 7))
@@ -41,6 +48,8 @@ func setup(land, world: Dictionary) -> void:
 		if site.id in FEEDS:
 			_flock.populate("delta", p, Color("faac6f"))
 			_wildlife.populate("delta", p, "Crab")
+		if site.prop == "Sluice":
+			continue
 		if site.prop not in ["Gauge", "Wheel"]:
 			land._station(site)
 			continue
@@ -113,9 +122,16 @@ func _font(land, p: Vector2, branch: int) -> void:
 	_fountains.append({"spray": spray, "branch": branch, "flow": false})
 
 
+func grate_hit(camera: Camera3D, mouse: Vector2) -> bool:
+	var bounds := AABB(_grate.global_position - Vector3(2.1, 0., 1.), Vector3(4.2, 3.6, 2.2))
+	return bounds.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse)) != null
+
+
 func _set_state(d: Dictionary) -> void:
 	if not d or _state == d:
 		return
+	if _state.is_empty() or d.get("opened", false) != _state.get("opened", false):
+		_grate.set_open(d.get("opened", false), _state.is_empty())
 	_state = d
 	for font in _fountains:
 		font.flow = d.fixed[font.branch] if font.branch >= 0 else d.flowing

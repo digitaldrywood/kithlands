@@ -39,6 +39,7 @@ func _ready() -> void:
 	prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	prompt.custom_minimum_size = Vector2(268, 58)
 	prompt.size = prompt.custom_minimum_size
+	prompt.position = -prompt.size
 	add_child(_page)
 	_page.size = Vector2(410, 396)
 	_page.mouse_force_pass_scroll_events = false
@@ -130,10 +131,6 @@ func offer(origin: Vector2, touch: bool) -> void:
 	if not pile.near and origin.distance_squared_to(Vector2(pile.x, pile.z)) > 144.:
 		prompt.hide()
 		return
-	var screen := get_viewport().get_visible_rect().size
-	var scale_factor := clampf(screen.x / 520., 1., 1.7) if screen.y > screen.x else 1.
-	prompt.scale = Vector2.ONE * scale_factor
-	var bottom := 178. if screen.x > screen.y else 312.
 	prompt.set_meta("pile", pile.id)
 	# Keep the epithet in the tooltip and full inventory heading.
 	var action := "Collect" if _automatic else "Loot"
@@ -142,7 +139,6 @@ func offer(origin: Vector2, touch: bool) -> void:
 	var contents := _contents(pile)
 	var title_width := maxf(_text_width(heading), _text_width(contents)) + prompt.size.y + 20
 	prompt.size.x = clampf(ceilf(title_width), prompt.custom_minimum_size.x, 360.)
-	prompt.position = Vector2((screen.x - prompt.size.x * scale_factor) / 2., screen.y - bottom * scale_factor).round()
 	prompt.text = heading + "\n" + contents
 	prompt.accessibility_name = action + " " + pile.name + ", " + contents
 	prompt.tooltip_text = ("Walk over to collect " if _automatic else "Inspect ") + pile.name

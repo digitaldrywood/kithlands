@@ -15,6 +15,8 @@ const ACCENTS := {
 	"court": "chime"
 }
 const ROAD_SOUNDS := {
+	"Gauge": "splash",
+	"Wheel": "detent",
 	"RoadKeel": "timber",
 	"RoadMarks": "splash",
 	"RoadFont": "tide",

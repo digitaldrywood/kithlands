@@ -261,6 +261,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		for i, p := range f.Members {
 			f.Members[i], _ = f.mesh.project(p)
 		}
+		for i, drop := range f.Drops {
+			f.Drops[i].point, _ = f.mesh.project(drop.point)
+		}
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}

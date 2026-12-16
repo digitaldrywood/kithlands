@@ -13,6 +13,32 @@ func _check(ok: bool, message: String) -> void:
 		errors += 1
 
 
+func _check_layout(prompt: Button) -> void:
+	var hud := preload("res://field_hud.gd").new()
+	root.add_child(hud)
+	hud.loot_button = prompt
+	for i in 3:
+		var button := Button.new()
+		hud.sheet.add_child(button)
+		hud.nearby.append(button)
+	for view in [Vector2(672, 1195), Vector2(860, 620), Vector2(1280, 960)]:
+		hud.sheet.size = view
+		hud.sheet.scale = Vector2.ONE * (1.6 if view.x == 672 else 1.)
+		for count in 4:
+			for i in hud.nearby.size():
+				var button := hud.nearby[i]
+				button.visible = i < count
+				button.size = Vector2(265, 45)
+				button.position = view - Vector2(283, (226 if view.x == 672 else 18) + (i + 1) * 49)
+			hud._layout_loot()
+			var bounds := Rect2(prompt.position / hud.sheet.scale, prompt.size)
+			_check(bounds.end.y <= view.y - 104., "Loot overlaps the action bar")
+			for button in hud.nearby:
+				if button.visible:
+					_check(not bounds.intersects(button.get_rect()), "Loot covers an interaction")
+	hud.free()
+
+
 func _run() -> void:
 	var window := preload("res://loot_window.gd").new()
 	root.add_child(window)
@@ -28,6 +54,7 @@ func _run() -> void:
 		and window.prompt.tooltip_text.ends_with("Orchard"),
 		"Missing loot shortcut"
 	)
+	_check_layout(window.prompt)
 	_check(window._contents({"items": [{}]}) == "1 item", "Gear without quantity")
 	_check(window._contents({"gold": 4, "items": [{}, {"quantity": 3}]}) == "4 gold   ·   4 items", "Stack count")
 	_check(window._contents({"gold": 6, "items": [{"name": "Stonecut edge"}]}) == "6 gold · Stonecut edge", "Hidden single item")

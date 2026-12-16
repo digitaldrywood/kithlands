@@ -230,6 +230,108 @@ func sunwashFounder(t *testing.T) *fieldSession {
 	return f
 }
 
+func TestSunwashOldLoot(t *testing.T) {
+	f := sunwashFounder(t)
+	f.questItem(deltaFlow, 1)
+	f.questItem("guardian:"+f.wild.Delta.Tale.Guardian, 1)
+	gate := f.place("sun_gate")
+	f.warp(gate.point)
+	f.AutoLoot = false
+	inside := gate.point.add(point{0, -4})
+	behind := gate.point.add(point{0, -9})
+	if f.mesh.clear(gate.point, behind) || len(f.mesh.route(gate.point, behind)) < 2 {
+		t.Fatal("party needs a route around the sluice")
+	}
+	id := f.drop(lootPile{point: inside, Name: "Old drop", Gold: 17})
+	file := filepath.Join(t.TempDir(), "old-delta.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	next, err := testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(next.Drops) != 1 || next.Drops[0].ID != id || next.Drops[0].point == inside {
+		t.Fatal("old loot still inside the gate", next.Drops)
+	}
+	next.approachLoot(id)
+	waitFor(t, next, func() bool { return next.inReach(next.Drops[0].point) })
+	before := next.Gold
+	next.takeLoot(id + ":all")
+	next.takeLoot(id + ":all")
+	if next.Gold != before+17 || len(next.Drops) != 0 {
+		t.Fatal("old loot was lost or paid twice")
+	}
+}
+
+func TestSunwashGuardianReturn(t *testing.T) {
+	f := sunwashFounder(t)
+	id := f.wild.Delta.Tale.Guardian
+	e := f.foe(id)
+	e.HP, e.Respawn = 0, 12.3
+	f.questItem(deltaFlow, 1)
+	if got := f.deltaJournal(f.deltaState(), true, true).Objective; got != e.Name+" returns in 13s" {
+		t.Errorf("missing wait before credit: %q", got)
+	}
+	e.disengage()
+	e.HP = 1
+	f.warp(e.point)
+	pulse(f, fieldCommand{Action: "engage:" + id})
+	waitFor(t, f, func() bool { return e.HP == 0 })
+	if f.Marks["guardian:"+id] != 1 {
+		t.Fatal("missing Lockjaw credit")
+	}
+	f.warp(f.place("sun_home").point)
+	for ticks := int(e.Respawn*10) + 5; ticks > 0; ticks-- {
+		f.fight(.1)
+	}
+	if e.HP != 0 {
+		t.Error("Lockjaw returned before the grate was lifted")
+	}
+	path := filepath.Join(t.TempDir(), "lockjaw.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.foe(id) != nil || next.deltaJournal(next.deltaState(), true, true).Objective != next.place("sun_gate").Name {
+		t.Fatal("reload lost the clear path to the grate")
+	}
+	next.warp(next.place("sun_gate").point)
+	if next.deltaState().Opened {
+		t.Fatal("grate opened on defeat without an interaction")
+	}
+	v := pulse(next, fieldCommand{Action: "use:sun_gate"})
+	if v.Delta == nil || !v.Delta.Opened || len(v.Events) != 1 || v.Events[0].Kind != "chime" || v.Events[0].Target != "sun_gate" {
+		t.Fatalf("missing grate feedback: %+v %+v", v.Delta, v.Events)
+	}
+	if next.deltaOption("sun_gate") {
+		t.Fatal("grate can be opened twice")
+	}
+	if next.Marks[deltaGrate] != 1 || next.Marks[deltaDone] != 0 {
+		t.Fatal("grate interaction should leave payment with Fen")
+	}
+	if err := next.save(path); err != nil {
+		t.Fatal(err)
+	}
+	next, err = testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !next.deltaState().Opened || next.deltaStatus() != "ready" {
+		t.Fatal("reload closed the grate or lost the hand-in")
+	}
+	next.warp(next.place("sun_home").point)
+	for ticks := int(next.rules.Foes[id].Respawn*10) + 5; ticks > 0; ticks-- {
+		next.fight(.1)
+	}
+	if next.foe(id) == nil {
+		t.Fatal("Lockjaw did not return after the grate opened")
+	}
+}
+
 func TestSunwashWithoutMining(t *testing.T) {
 	f := sunwashFounder(t)
 	tracked := func(id string) {

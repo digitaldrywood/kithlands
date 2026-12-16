@@ -216,6 +216,8 @@ static func draw_notice(hud) -> void:
 		bottom -= 128 + hud.options.size() * 49
 	elif hud.reward_left > 0 and not hud.touch:
 		width = minf(width, size.x - 710.)
+	if not above and hud.loot_button and hud.loot_button.visible:
+		bottom = minf(bottom, hud.loot_button.position.y / hud.sheet.scale.y - 10.)
 	var font: Font = hud.font
 	var text: String = hud.toast
 	var lines := PackedStringArray()

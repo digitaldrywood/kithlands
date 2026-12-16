@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Sunwash sluice
+
+A delayed return to Lockjaw reproduced a second fight after credit. The tracker now counts down a prior kill before credit. After credit the patrol waits for the player to open the grate. [Mac Metal](proofs/expedition-sluice-979rXfXu/metal.webp) and [Chrome](proofs/expedition-sluice-979rXfXu/chrome.webp) show the closed gate, lift, current and reload. The gate click sent one site action, left the party still and made Fen the turn-in. [Portrait Chrome](proofs/expedition-sluice-979rXfXu/touch.webp) shows separate interactions. A tap on Loot sent one approach command. The leader detoured 2.45 m sideways around the wall, reaching Lockjaw’s 64 gold. An older drop under the structure moved onto reachable ground and could only pay once.
+
+Ran `make test` through the initial guardian fix and `make balance-sim`. After the navigation change, passed `make validate-data`, `go vet ./cmd/mill_preview`, `go test ./cmd/mill_preview -run '^Test(Sunwash.*|FieldRoutes|FieldNavigation|WildJourney)$' -count=1 -v` and `go test -race ./cmd/mill_preview -run '^Test(Sunwash.*|Loot.*|FieldRoutes|RegionalGuardian.*|Crossing.*)$' -count=1 -v`. Headless field_loot_select, field_loot_window, field_finds, field_notice and field_action_tip checks passed. One export crashed during font import. A fresh `FIELD_PORT=21004 bash scripts/expedition.command build` completed and supplied the browser proof.
+
 ## December 16 · Fixed contract waves
 
 TestVeteranWaveLevels now checks every combat stage and wave in the nine homelands. It compares 180 enemy slots, including partners and champions, at company levels 6 through 15. The three tiers stay at 6, 8 and 10 with the same monster type, health, power and base XP. The test calls the wave spawner directly. The [play guide](EXPEDITION_DELIVERY.md#december-16--choosing-a-region) explains how to unlock each tier.

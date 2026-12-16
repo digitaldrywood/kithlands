@@ -120,6 +120,7 @@ var hotkeys: Array[Button] = []
 var bar_start := 0.0
 var members: Array[PARTY_FRAME] = []
 var nearby: Array[Button] = []
+var loot_button: Button
 var target := Button.new()
 var pursue := Button.new()
 var zoom := Button.new()
@@ -658,7 +659,23 @@ func _layout() -> void:
 			nearby[i].set_meta("site_id", options[i].id)
 			_place(nearby[i], w - 283, base - (i + 1) * 49, 265, 45, "")
 			nearby[i].accessibility_name = preload("res://site_prompt.gd").describe(options[i], sites)
+	_layout_loot()
 	_redraw()
+
+
+func _layout_loot() -> void:
+	if not loot_button or not loot_button.visible:
+		return
+	var size := loot_button.size
+	var x := (sheet.size.x - size.x) * .5
+	var bottom := sheet.size.y - 120.
+	if sheet.size.y > sheet.size.x * 1.25:
+		bottom = sheet.size.y - 304.
+	for button in nearby:
+		if button.visible and x + size.x > button.position.x - 10.:
+			bottom = minf(bottom, button.position.y - 10.)
+	loot_button.scale = sheet.scale
+	loot_button.position = (Vector2(x, bottom - size.y) * sheet.scale).round()
 
 
 func _redraw() -> void:

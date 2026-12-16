@@ -75,6 +75,7 @@
     {"id": "sun_pearl3", "name": "The pearl banks", "x": 69.0, "z": 586.0, "w": 33, "d": 7, "kind": "road", "wild": true, "district": "delta"}
   ],
   "blocks": [
+    {"x": 0, "z": 607, "w": 4.9, "d": 3.1, "house": "Sluice", "yaw": 0, "wild": true, "delta": true},
     {"x": -10, "z": 472, "w": 6, "d": 6, "house": "SunHouse", "yaw": 0, "wild": true, "delta": true},
     {"x": 11, "z": 472, "w": 6, "d": 6, "house": "SunHouse", "yaw": 0, "wild": true, "delta": true},
     {"x": 1, "z": 471, "w": 6, "d": 6, "house": "SunTower", "yaw": 0, "wild": true, "delta": true},
@@ -104,7 +105,7 @@
     {"id": "sun_loom", "name": "Mend the rope lift", "x": 78, "z": 534, "kind": "wild", "prop": "Gauge", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_garden", "name": "Clean the root strainer", "x": -78, "z": 536, "kind": "wild", "prop": "Gauge", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_heart", "name": "Master gauge", "x": 0, "z": 538, "kind": "wild", "prop": "Gauge", "wild": true, "delta": true, "crossing": true},
-    {"id": "sun_gate", "name": "Lift the bronze grate", "x": 0, "z": 611, "kind": "wild", "prop": "Gauge", "wild": true, "delta": true, "crossing": true},
+    {"id": "sun_gate", "name": "Lift the bronze grate", "x": 0, "z": 611, "kind": "wild", "prop": "Sluice", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_bronze", "name": "Lost bronze share", "x": 64, "z": 482, "kind": "wild", "prop": "Prism", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_basin", "name": "Find the clay seal", "x": -52, "z": 585, "kind": "wild", "prop": "Rune", "wild": true, "delta": true, "crossing": true},
     {"id": "sun_sun", "name": "Sun lock", "x": -6, "z": 533, "kind": "wild", "prop": "Wheel", "wild": true, "delta": true, "crossing": true},
