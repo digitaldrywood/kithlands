@@ -255,6 +255,7 @@ func (f *fieldSession) hostCard() *councilCard {
 		} else {
 			loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
 			details.Icon = piece.Icon
+			details.rewardArt = piece.rewardArt()
 		}
 	}
 	if q.Companion != "" {
@@ -429,6 +430,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	details.Status = "done"
 	if choice != "" {
 		details.Icon = details.Choices[index].Icon
+		details.rewardArt = details.Choices[index].rewardArt
 	}
 	details.Choices = nil
 	details.Count = details.Goal

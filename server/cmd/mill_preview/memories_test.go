@@ -27,6 +27,9 @@ func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
 		t.Fatal("paid without choosing", q.ID)
 	}
 	for i, choice := range card.Errand.Choices {
+		if choice.Slot != "charm" || choice.Icon != q.Keepsake.Icon {
+			t.Fatal("wrong keepsake artwork", q.ID, choice)
+		}
 		if choice.Comparison == "" || choice.ID != q.Keepsake.Affixes[i] || card.Replies[i].ID != "complete:"+q.ID+":"+choice.ID {
 			t.Fatal("choice mismatch", q.ID, choice)
 		}
@@ -120,6 +123,9 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("boss reward did not open the Ninth Lock")
 					}
 					row := frame.Quests[pos]
+					if q.Keepsake != nil && (row.Prize == nil || !slices.Equal(row.Prize.Affixes, q.Keepsake.Affixes)) {
+						t.Fatal("missing journal affix choices", id)
+					}
 					if row.Previous != previous {
 						t.Fatal("wrong personal story link", row.ID, row.Previous, previous)
 					}
@@ -138,6 +144,9 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("claim or duplicate", id)
 					}
 					if chapter == 3 {
+						if card.Errand.Slot != "charm" || card.Errand.Icon != q.Keepsake.Icon {
+							t.Fatal("missing keepsake artwork on receipt", id)
+						}
 						if card.Errand.Work != "" || len(card.Replies) != 0 {
 							t.Fatal("unexpected follow-up after last chapter")
 						}

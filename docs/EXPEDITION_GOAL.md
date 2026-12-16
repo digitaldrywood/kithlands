@@ -114,6 +114,7 @@ it complete.
 - [x] Match the nine companion trinkets to individual inventory icons and [worn models on Mac and Chrome](EXPEDITION_PROGRESS.md#december-16--nine-belt-trinkets). Preserve old trinkets and normal role medals.
 - [x] Preview the exact gear roll and wearer at [Senn and nine homeland contract hosts](EXPEDITION_PROGRESS.md#december-16--reading-the-reward-before-claiming). Check roster changes, extra supplies and portrait layout.
 - [x] Verify the Ninth Lock approach on foot across 60 layouts. Give unlearned regional techniques [directions at the workshop](proofs/expedition-turnin-5vgwOUHF/workshop.webp) and let players [read the clue at the entrance](proofs/expedition-turnin-5vgwOUHF/clue.webp).
+- [x] Match turn-in icons to the equipment slot, material or named keepsake. Show both [available affixes](proofs/expedition-prizes-Rm4rwajG/journal-web.webp) in the journal and verify [touch selection](proofs/expedition-prizes-Rm4rwajG/selected.webp) before payment.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

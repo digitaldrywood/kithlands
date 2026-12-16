@@ -135,7 +135,7 @@ func (f *fieldSession) lockCard() *councilCard {
 		piece := f.questPiece(lockQuest, "")
 		card := &councilCard{
 			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader], Clue: p.Request, Question: p.Mission,
-			Errand:  &errandDetails{Status: "offer", Level: p.Level, Goal: len(p.Wards), XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
+			Errand:  &errandDetails{rewardArt: piece.rewardArt(), Status: "offer", Level: p.Level, Goal: len(p.Wards), XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
 			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
 		}
 		if f.Progress.Size < 3 {

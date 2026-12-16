@@ -115,7 +115,19 @@ func (f *fieldSession) checkQuestRewards() error {
 	return nil
 }
 
+type rewardArt struct {
+	Slot      string `json:"slot,omitempty"`
+	ArmorType string `json:"armor_type,omitempty"`
+	Form      string `json:"form,omitempty"`
+	Role      string `json:"role,omitempty"`
+}
+
+func (g fieldItem) rewardArt() rewardArt {
+	return rewardArt{Slot: g.Slot, ArmorType: g.ArmorType, Form: g.Form, Role: g.Role}
+}
+
 type errandChoice struct {
+	rewardArt
 	ID         string `json:"id"`
 	Name       string `json:"name"`
 	Icon       string `json:"icon"`
@@ -185,7 +197,7 @@ func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
 		g := f.errandGear(d, hero, prize)
 		change := f.comparison(g, &kit)
 		choices = append(choices, errandChoice{
-			ID: g.Slot, Name: g.Name, Icon: g.Icon,
+			ID: g.Slot, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(),
 			Summary:    strings.Join([]string{g.Rarity, g.ArmorType, f.slotLabel(g.Slot)}, " · "),
 			Comparison: rewardComparison(change),
 		})
@@ -194,15 +206,16 @@ func (f *fieldSession) errandChoices(d storyDef) []errandChoice {
 }
 
 type journalPrize struct {
-	Name      string `json:"name"`
-	Wearer    string `json:"wearer"`
-	Minimum   int    `json:"minimum"`
-	Rarity    string `json:"rarity"`
-	Icon      string `json:"icon"`
-	Slot      string `json:"slot"`
-	ArmorType string `json:"armor_type,omitempty"`
-	Form      string `json:"form,omitempty"`
-	Role      string `json:"role"`
+	Affixes   []string `json:"affixes,omitempty"`
+	Name      string   `json:"name"`
+	Wearer    string   `json:"wearer"`
+	Minimum   int      `json:"minimum"`
+	Rarity    string   `json:"rarity"`
+	Icon      string   `json:"icon"`
+	Slot      string   `json:"slot"`
+	ArmorType string   `json:"armor_type,omitempty"`
+	Form      string   `json:"form,omitempty"`
+	Role      string   `json:"role"`
 }
 
 func (f *fieldSession) previewTurnIn(details *errandDetails, base fieldItem, id string, quality int) {
@@ -216,6 +229,7 @@ func (f *fieldSession) previewTurnIn(details *errandDetails, base fieldItem, id 
 	details.Item = piece.Rarity + " " + piece.Name
 	details.Quantity = 1
 	details.Icon = piece.Icon
+	details.rewardArt = piece.rewardArt()
 	details.Bonus = fmt.Sprintf("%s · %s · %s", hero.Name, f.slotLabel(piece.Slot), rewardComparison(f.comparison(piece, &kit)))
 	if piece.Minimum > 1 {
 		details.Bonus += fmt.Sprintf(" · Requires Lv %d", piece.Minimum)
@@ -265,7 +279,7 @@ func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
 		if g.Minimum > 1 {
 			summary += fmt.Sprintf(" · Lv %d", g.Minimum)
 		}
-		choices = append(choices, errandChoice{ID: affix, Name: g.Name, Icon: g.Icon, Summary: summary, Comparison: rewardComparison(f.comparison(g, &kit))})
+		choices = append(choices, errandChoice{ID: affix, Name: g.Name, Icon: g.Icon, rewardArt: g.rewardArt(), Summary: summary, Comparison: rewardComparison(f.comparison(g, &kit))})
 	}
 	return choices
 }

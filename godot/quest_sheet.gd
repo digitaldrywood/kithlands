@@ -5,6 +5,7 @@ signal lead_selected(index: int)
 signal submitted
 signal dismissed
 
+const Equipment := preload("res://equipment.gd")
 const Journal := preload("res://field_journal.gd")
 const HUD := preload("res://field_hud.gd")
 const TITLE := preload("res://type/Cinzel.ttf")
@@ -46,6 +47,13 @@ var rules: Array[float] = []
 var checks: Array[Vector2] = []
 var prize_y := 0.
 var height := 0.
+
+
+static func _reward_icon(reward: Dictionary) -> Texture2D:
+	var icon: String = reward.get("icon", "")
+	if reward.get("slot") in Equipment.SLOT_ART:
+		return HUD.RELICS.gear_icon(reward, Equipment.emblem(reward.slot))
+	return HUD.ART.get(icon, HUD.ICONS.get(icon, HUD.ART.armor))
 
 
 func _style(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
@@ -242,7 +250,7 @@ func _rewards(data: Dictionary, y: float, pending: bool) -> float:
 		var art := TextureRect.new()
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.texture = HUD.ART.get(reward.icon, HUD.ICONS.get(reward.icon, HUD.ART.armor))
+		art.texture = _reward_icon(reward)
 		art.size = Vector2.ONE * 46
 		button.add_child(art)
 		var x := 86. if picking else 66.
@@ -342,8 +350,7 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var prize := "     ·     ".join(rewards)
 	if item.visible:
 		item.position = Vector2(MARGIN + 2, y + 2)
-		var icon: String = data.get("icon", "")
-		item.texture = HUD.ART.get(icon, HUD.ICONS.get(icon, HUD.ART.armor))
+		item.texture = _reward_icon(data)
 		item.tooltip_text = data.get("description", "")
 		var title: String = data.item
 		if data.quantity > 1:

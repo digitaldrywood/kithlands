@@ -7,6 +7,7 @@ import (
 )
 
 type errandDetails struct {
+	rewardArt
 	Bonus       string         `json:"bonus,omitempty"`
 	Received    string         `json:"received,omitempty"`
 	Choices     []errandChoice `json:"choices,omitempty"`

@@ -11,6 +11,9 @@ func checkTurnInGear(t *testing.T, f *fieldSession, offer *errandDetails, id str
 	hero := f.hero(id)
 	gear := f.fittedFor(awarded, hero)
 	kit := f.rewardLoadout(hero)
+	if offer.Slot != gear.Slot || offer.ArmorType != gear.ArmorType || offer.Form != gear.Form || offer.Role != gear.Role {
+		t.Fatal("preview doesn't match awarded gear type", offer.Item)
+	}
 	if gear.Affix == "" || offer.Item != gear.Rarity+" "+gear.Name || offer.Icon != gear.Icon {
 		t.Fatalf("preview %q differs from awarded %s %s", offer.Item, gear.Rarity, gear.Name)
 	}

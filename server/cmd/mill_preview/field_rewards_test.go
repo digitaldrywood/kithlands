@@ -86,6 +86,9 @@ func TestErrandGearAcrossCareers(t *testing.T) {
 					choices := f.errandChoices(d)
 					for i, option := range d.Detour.Rewards {
 						g := f.errandGear(d, h, option)
+						if choices[i].Slot != g.Slot || choices[i].ArmorType != g.ArmorType || choices[i].Role != g.Role || choices[i].Form != g.Form {
+							t.Fatal("wrong reward artwork", d.ID, choices[i])
+						}
 						if g.Name != choices[i].Name || g.Icon != choices[i].Icon || g.Level != d.Detour.Level || g.Rarity != "uncommon" || g.Slot != option.Slot || g.Affix != option.Affix || f.proficiency(h, g) != "" || !strings.Contains(choices[i].Comparison, "+") {
 							t.Fatal("bad reward", d.ID, g, choices[i])
 						}

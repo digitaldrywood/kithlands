@@ -1082,10 +1082,11 @@ func _quest_prize(piece: Dictionary) -> String:
 	var icon := HUD.RELICS.gear_icon(piece, ART.get(piece.icon, ART.bag))
 	var color: String = RARITY.get(piece.rarity, "eee5d0")
 	var material := "  ·  " + str(piece.armor_type) if piece.get("armor_type") else ""
+	var affix := "Choose " + " or ".join(piece.affixes) if piece.get("affixes") else "Random affix"
 	return (
 		"[img=30x30]%s[/img]  [color=#%s]%s[/color]%s\n"
-		+ "[color=#a8cbe1]%s   ·   Requires level %d   ·   Random affix[/color]"
-	) % [icon.resource_path, color, piece.name, material, str(piece.wearer).replace("[", "[lb]"), piece.minimum]
+		+ "[color=#a8cbe1]%s   ·   Requires level %d   ·   %s[/color]"
+	) % [icon.resource_path, color, piece.name, material, str(piece.wearer).replace("[", "[lb]"), piece.minimum, affix]
 
 
 func _quest_icon(e: Dictionary) -> Texture2D:
