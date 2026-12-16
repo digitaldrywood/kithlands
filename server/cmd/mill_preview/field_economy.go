@@ -662,9 +662,12 @@ func (f *fieldSession) rewardItem(base string, quality, level int) fieldItem {
 }
 
 func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int) fieldItem {
-	e := f.economy
 	f.Serial++
-	roll := rand.New(rand.NewPCG(uint64(f.Serial), uint64(f.Seed)))
+	return f.gearAtSerial(base, quality, ceiling, level, f.Serial)
+}
+func (f *fieldSession) gearAtSerial(base string, quality, ceiling, level, serial int) fieldItem {
+	e := f.economy
+	roll := rand.New(rand.NewPCG(uint64(serial), uint64(f.Seed)))
 	m := e.Equipment[roll.IntN(len(e.Equipment))]
 	if base != "" {
 		for _, b := range e.Equipment {
@@ -675,7 +678,7 @@ func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int)
 		}
 	} else {
 		// A separate stream keeps the rarity and affix sequence stable.
-		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(f.Serial)))
+		pick := rand.New(rand.NewPCG(uint64(f.Seed), uint64(serial)))
 		m = f.partyDrop(m, pick.IntN(600))
 	}
 	for quality < ceiling && roll.IntN(3) == 0 {
@@ -686,7 +689,7 @@ func (f *fieldSession) rollLimitedItem(base string, quality, ceiling, level int)
 	if quality > 0 {
 		affix = e.Affixes[roll.IntN(len(e.Affixes))]
 	}
-	return f.buildGear(m, fmt.Sprintf("gear-%d", f.Serial), quality, level, affix, roll.IntN(2) == 0)
+	return f.buildGear(m, fmt.Sprintf("gear-%d", serial), quality, level, affix, roll.IntN(2) == 0)
 }
 
 func (f *fieldSession) buildGear(m fieldItem, id string, quality, level int, affix itemAffix, haste bool) fieldItem {

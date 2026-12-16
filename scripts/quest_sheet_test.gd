@@ -148,6 +148,27 @@ func _rewards(council, orders: Array, card: Dictionary) -> void:
 	assert(orders.back() == "reply:detour:alden:complete:feet")
 	council.handle_escape()
 
+	var voyage: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_reckoning.json"))
+	var landing := card.duplicate(true)
+	landing.replies = []
+	landing.errand.choices = []
+	landing.quest = voyage.tierNames[0]
+	landing.clue = voyage.stages.back().text
+	for ring in voyage.rewards:
+		landing.errand.choices.append({"id":ring.base, "name":ring.name, "icon":ring.icon, "summary":"Level 10", "comparison":""})
+		landing.replies.append({"id":"frontier:claim:" + ring.base, "label":"Claim"})
+		assert(Council.HUD.ART.has(ring.icon))
+	council.refresh({"council":landing})
+	council.show_dialogue()
+	start = orders.size()
+	key.keycode = KEY_3
+	council._input(key)
+	assert(sheet.reward_index == 2 and orders.size() == start)
+	key.keycode = KEY_ENTER
+	council._input(key)
+	assert(orders.size() == start + 1 and orders.back() == "reply:frontier:claim:" + voyage.rewards[2].base)
+	council.handle_escape()
+
 
 func _topics(council, orders: Array) -> void:
 	var quests: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/field_quests.json"))

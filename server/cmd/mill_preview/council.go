@@ -61,6 +61,9 @@ func (f *fieldSession) conversation() *councilCard {
 	if f.pending != "" {
 		return nil
 	}
+	if f.meeting.landing {
+		return f.landingCard()
+	}
 	if f.meeting.contract != "" {
 		return f.contractCard()
 	}
@@ -143,6 +146,10 @@ func (f *fieldSession) reply(action string) {
 	if f.meeting.opening != "" && c.HeroID == f.meeting.opening && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
 		f.meeting = questMeeting{}
 		f.finishChapter(f.story(c.HeroID), 0, false)
+		return
+	}
+	if f.meeting.landing {
+		f.claimLanding(action)
 		return
 	}
 	if f.meeting.contract != "" {

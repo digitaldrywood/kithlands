@@ -4,9 +4,9 @@
   "tierNames":["Second Tide","High Water","Black Flood"],
   "tiers":[{"health":1.0,"power":0,"haste":1.0},{"health":1.28,"power":1,"haste":1.08},{"health":1.55,"power":2,"haste":1.15}],
   "rewards":[
-    {"base":"weirguard_ring_2","name":"Breakwater Signet","armor":4},
-    {"base":"ashwing_ring_2","name":"Sunken Star","power":4},
-    {"base":"moondrop_ring_2","name":"Pearl of Return","mana":2}
+    {"base":"weirguard_ring_2","name":"Breakwater Signet","icon":"breakwater","armor":4},
+    {"base":"ashwing_ring_2","name":"Sunken Star","icon":"sunken_star","power":4},
+    {"base":"moondrop_ring_2","name":"Pearl of Return","icon":"pearl_return","mana":2}
   ],
   "gold":165,"xp":185,
   "foes":{

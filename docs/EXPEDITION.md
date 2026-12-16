@@ -185,7 +185,8 @@ New gold appears briefly on the bag above your total.
    damage to allies within six metres and in sight. You can switch to hauling
    supplies instead. Orders lock on engagement and persist through reloads.
    Bring the crew within five metres of the destination to complete the leg.
-   Finish the compass and bring it home for permanent mana recovery.
+   Craft the reefglass compass at the archive for permanent mana recovery. At the Return beacon, press F to [claim the rescue reward and return to camp](proofs/expedition-tide-HYoS3hZx/beacon.webp).
+8. On each return voyage, finish at Saltwind landing. [Compare the three rings](proofs/expedition-tide-HYoS3hZx/rings.webp) and pick one with 1–3 or by tapping its row. Check the role and stats because the order changes. Confirm to collect the ring, gold and XP and return to camp. Farewell leaves the reward waiting at the landing, even after saving and quitting.
 
 Use L for the Almanac. Review the local forecast, wait for a time of day
 when safe, and record wildlife. The outdoor light override changes the view

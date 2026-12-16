@@ -1199,7 +1199,11 @@ func rescue() -> bool:
 			return true
 		if game.curtain.visible:
 			await key(KEY_SPACE)
-		if not mission.active:
+		if game.council.visible and state.get("council") and state.council.replies.any(func(r): return r.id.begins_with("frontier:claim")):
+			if game.council.sheet.picking:
+				await key(KEY_1)
+			await key(KEY_ENTER)
+		elif not mission.active:
 			if tick % 10 == 0:
 				game.order(mission.action)
 		elif state.combat:
@@ -1229,9 +1233,12 @@ func rescue() -> bool:
 					await pause(.35)
 					await shot("rescue-map")
 					await key(KEY_M)
-				game.order(mission.action)
-			elif not state.path and tick % 4 == 0:
-				game.order(mission.action)
+			if not state.path and tick % 4 == 0:
+				if state.nearby.any(func(o): return o.id == mission.next_site):
+					game.order(mission.action)
+				elif game.sites.has(mission.next_site):
+					var site: Dictionary = game.sites[mission.next_site]
+					game.navigate(Vector2(site.x, site.z))
 		elif not seen.has(state.gathering):
 			seen[state.gathering] = true
 			await shot("work-" + state.gathering)

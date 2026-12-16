@@ -125,6 +125,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 			return option{ID: site.ID, Label: site.Name}, f.Rescue.Active
 		}
 		s := f.frontierStage()
+		if f.Rescue.Ready {
+			return option{ID: site.ID, Label: "Review reward"}, site.ID == s.ID
+		}
 		return option{ID: site.ID, Label: f.archiveObjective(s)}, f.Rescue.Active && site.ID == s.ID
 	}
 	if site.Kind == "story" {

@@ -30,6 +30,7 @@ type rescuePlan struct {
 	Stages      []frontierStep
 }
 type rescueState struct {
+	Ready     bool
 	Follower  crewPlace
 	Reckoning bool
 	Clears    int
@@ -271,6 +272,10 @@ func (f *fieldSession) frontierSite(s fieldSite) bool {
 		f.engage(id)
 		return true
 	}
+	if f.Rescue.Ready {
+		f.openLanding()
+		return true
+	}
 	if goal.Escort && f.Rescue.Follower.Stage == goal.ID && (f.Rescue.Follower.dist(s.point) > 5 || !f.mesh.clear(f.Rescue.Follower.point, s.point)) {
 		f.Progress.Message = "Wait for your escort to arrive."
 		return true
@@ -304,6 +309,17 @@ func (f *fieldSession) frontierTick(dt float64) {
 }
 func (f *fieldSession) advanceFrontier() {
 	s := f.frontierStage()
+	if f.Rescue.Ready || s.ID == "" {
+		return
+	}
+	if f.Rescue.Index+1 == len(f.rescue.Stages) || !f.Rescue.Reckoning && f.Rescue.Index+1 == f.rescue.Boundary {
+		f.Rescue.Channel = 0
+		f.Rescue.Ready = true
+		f.Progress.Message = s.Text
+		f.openLanding()
+		f.dirty = true
+		return
+	}
 	f.Rescue.Index++
 	f.Rescue.Channel = 0
 	// Story supplies come from the preceding objectives. No vendor purchases
@@ -324,28 +340,84 @@ func (f *fieldSession) advanceFrontier() {
 			f.Members[i] = f.anchor()
 		}
 	}
-	if f.Rescue.Index >= len(f.rescue.Stages) {
-		f.finishReturn()
-		return
-	}
-	if !f.Rescue.Reckoning && f.Rescue.Index == f.rescue.Boundary {
-		f.exitFrontier()
-		xp := f.questXP(10, f.rescue.XP)
-		f.awardXP(xp)
-		f.Gold += f.rescue.Gold
-		f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name)
-		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
-	} else {
-		f.deployFrontier()
-		f.Progress.Message = s.Text
-		if s.Escort && f.Marks["haul:"+s.ID] > 0 {
-			f.give(s.Cargo, 1)
-			prize := f.material(s.Cargo).Name
-			f.receipt(s.Objective, 0, 0, prize)
-			f.Progress.Message += " • " + prize
-		}
+	f.deployFrontier()
+	f.Progress.Message = s.Text
+	if s.Escort && f.Marks["haul:"+s.ID] > 0 {
+		f.give(s.Cargo, 1)
+		prize := f.material(s.Cargo).Name
+		f.receipt(s.Objective, 0, 0, prize)
+		f.Progress.Message += " • " + prize
 	}
 	f.dirty = true
+}
+
+func (f *fieldSession) landingObjective() string {
+	return "Claim at " + f.place(f.frontierStage().ID).Name
+}
+
+func (f *fieldSession) openLanding() {
+	site := f.place(f.frontierStage().ID)
+	if !f.Rescue.Active || !f.Rescue.Ready || !f.near(site) || f.inBattle() {
+		return
+	}
+	f.meeting = questMeeting{landing: true}
+	f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+}
+
+func (f *fieldSession) landingCard() *councilCard {
+	s := f.frontierStage()
+	if !f.meeting.landing || !f.Rescue.Active || !f.Rescue.Ready || f.inBattle() || !f.near(f.place(s.ID)) {
+		return nil
+	}
+	plan := &f.rescue
+	details := &errandDetails{Status: "ready", Level: 10, XP: f.questXP(10, plan.XP), Gold: plan.Gold, Count: plan.Boundary, Goal: plan.Boundary}
+	card := &councilCard{HeroID: f.Lineup[f.Leader], Name: f.place(s.ID).Name, Quest: plan.Name, Clue: s.Text, Question: "Collect your reward and return to camp.", Errand: details}
+	if !f.Rescue.Reckoning {
+		details.Bonus = plan.Reward.Name + " • +1 mana/s for every hero"
+		card.Replies = []answer{{ID: "frontier:claim", Label: "Claim & return to camp"}}
+		return card
+	}
+	b := &plan.Return
+	card.Quest = b.TierNames[f.tideIndex(f.Rescue)]
+	card.Question = "Choose a ring, then claim it to return to camp."
+	details.XP, details.Gold = f.questXP(10, b.XP), b.Gold
+	details.Count, details.Goal = len(b.Stages), len(b.Stages)
+	for i := range b.Rewards {
+		prize := b.Rewards[(f.Rescue.Clears+i)%len(b.Rewards)]
+		g := f.tideRing(prize)
+		stats := gearStats{Armor: g.Armor, Mana: g.Mana, Power: g.Power}
+		details.Choices = append(details.Choices, errandChoice{ID: prize.Base, Name: g.Name, Icon: g.Icon, Summary: g.Role + " · " + g.Rarity + " · " + f.slotLabel(g.Slot), Comparison: stats.label()})
+		card.Replies = append(card.Replies, answer{ID: "frontier:claim:" + prize.Base, Label: "Claim & return to camp"})
+	}
+	return card
+}
+
+func (f *fieldSession) claimLanding(action string) {
+	if f.landingCard() == nil {
+		return
+	}
+	if f.Rescue.Reckoning {
+		for _, prize := range f.rescue.Return.Rewards {
+			if action == "reply:frontier:claim:"+prize.Base {
+				f.Rescue.Ready = false
+				f.finishReturn(prize)
+				return
+			}
+		}
+		return
+	}
+	if action != "reply:frontier:claim" {
+		return
+	}
+	s := f.frontierStage()
+	f.Rescue.Ready = false
+	f.Rescue.Index++
+	f.exitFrontier()
+	xp := f.questXP(10, f.rescue.XP)
+	f.awardXP(xp)
+	f.Gold += f.rescue.Gold
+	f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name)
+	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)
 }
 
 func (f *fieldSession) frontierFrame(v *fieldFrame) {
@@ -354,7 +426,7 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 	r := rescueView{
 		Active: f.Rescue.Active, Available: f.frontierAvailable(), Done: s.ID == "",
 		Stage: min(len(plan.Stages), f.Rescue.Index+1), Name: plan.Name,
-		Description: plan.Intro, Objective: s.Objective, Reward: plan.Reward.Name + " • +1 mana/sec",
+		Description: plan.Intro, Objective: s.Objective, Reward: fmt.Sprintf("%s • +1 mana/sec • %d XP • %d gold", plan.Reward.Name, f.questXP(10, plan.XP), plan.Gold),
 		NextSite: s.ID, Checkpoint: f.frontierCheckpoint(), Rescued: []string{}, Repaired: []string{},
 		Progress: fmt.Sprintf("%d / %d", f.Rescue.Index, plan.Boundary),
 	}
@@ -391,6 +463,11 @@ func (f *fieldSession) frontierFrame(v *fieldFrame) {
 		if f.Rescue.Channel > 0 {
 			v.fieldCast = fieldCast{s.Objective, f.Rescue.Channel, s.Seconds}
 			v.Gathering = s.ID
+		}
+		if f.Rescue.Ready {
+			r.Objective = f.landingObjective()
+			r.Description = s.Text
+			r.Progress = "Ready to turn in"
 		}
 		v.Objective = r.Objective
 		r.Action = "use:" + s.ID

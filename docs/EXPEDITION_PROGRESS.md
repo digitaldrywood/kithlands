@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Saltwind landing
+
+The [first rescue](proofs/expedition-tide-HYoS3hZx/beacon.webp) and [return voyages](proofs/expedition-tide-HYoS3hZx/rings.webp) now wait for a claim before sending the party home. The Mac run selected Pearl of Return on Second Tide. Chrome selected it in a different row on High Water. [Black Flood in portrait Chrome](proofs/expedition-tide-HYoS3hZx/touch.webp) used simulated taps for Sunken Star. These screen checks began at the final station with prepared saves.
+
+TestFrontierClaim checks pending saves, combat, distance, duplicate replies and previewed gear against the award. The seven field test groups passed 586 cases with 20 optional skips. The separate grand pilgrimage driver completed three return voyages and 45 save checkpoints. Go vet, build, other server packages, data validation, balance simulation and the Godot quest sheet, dialogue and bag checks passed. The local preview on port 19728 matched the tested pack, server and shared files.
+
 ## December 15 · Returning to the contract giver
 
 [Kingfisher Weir on Mac and Ashfall Orchard in Chrome](proofs/expedition-contracts-dmRgIaHI/return.webp) show the resident, reward and payment. [Briarwell Garden on portrait Chrome](proofs/expedition-contracts-dmRgIaHI/touch.webp) uses taps for both dialogue and claim. [Sol’s gate](proofs/expedition-contracts-dmRgIaHI/gate.webp) points back to the speaker when a reward is pending. These screen checks start from prepared saves at the end of the contract.

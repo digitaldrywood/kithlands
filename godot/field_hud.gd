@@ -41,6 +41,9 @@ const ART := {
 	"charm": preload("res://items/charm.svg"),
 	"ore": preload("res://items/ore.svg"),
 	"gem": preload("res://items/gem.svg"),
+	"breakwater": preload("res://items/breakwater.svg"),
+	"sunken_star": preload("res://items/sunken_star.svg"),
+	"pearl_return": preload("res://items/pearl_return.svg"),
 	"food": preload("res://items/food.svg"),
 	"fish": preload("res://items/fish.svg"),
 	"herb": preload("res://items/herb.svg"),
@@ -484,7 +487,7 @@ func _gain(data: Dictionary) -> void:
 			rarity.capitalize() + "   ·   " + feature.role if feature.slot else "In your bags"
 		)
 		if rank:
-			caption = rank
+			caption = "Party reached level %d" % data.level
 		if finds.new_lesson:
 			caption = "Lesson   ·   " + ("Bags › Crafting" if touch else "K   Crafting")
 		elif names.size() > 1:

@@ -215,6 +215,14 @@ func (f *fieldSession) equipmentTemplate(g fieldItem) (fieldItem, bool) {
 // A set piece is shared within a role. Its displayed form follows its wearer.
 // Keep the template and affixes in the save so changing careers never rerolls it.
 func (f *fieldSession) fitted(item fieldItem) fieldItem {
+	if item.Slot == "ring_2" {
+		for _, prize := range f.rescue.Return.Rewards {
+			if item.TemplateID == prize.Base && item.Name == prize.Name+" of the "+item.Affix {
+				item.Icon = prize.Icon
+				break
+			}
+		}
+	}
 	if item.Slot != "main_hand" && item.Slot != "off_hand" {
 		return item
 	}

@@ -149,7 +149,7 @@ func returnVoyage(t *testing.T, seed int64, proactive, recoverPilot bool) {
 			} else if c.v.Remaining > 0 || c.f.pending != "" || c.f.engaging != "" {
 				c.turn("")
 			} else {
-				c.turn(c.v.Frontier.Action)
+				c.followFrontier()
 			}
 		}
 		if !resumed || c.f.Rescue.Clears != tier+1 || c.f.Rescue.Active || c.f.Rescue.Reckoning || c.f.count("reefglass") != 1 {

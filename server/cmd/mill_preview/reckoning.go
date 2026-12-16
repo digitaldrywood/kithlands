@@ -19,7 +19,7 @@ type tideEffect struct {
 	Farthest    bool
 }
 type tidePrize struct {
-	Base, Name         string
+	Base, Name, Icon   string
 	Power, Armor, Mana int
 }
 type reckoningPlan struct {
@@ -103,6 +103,9 @@ func (f *fieldSession) initReckoning(dir string) error {
 }
 func (f *fieldSession) checkTide(s *expedition) error {
 	r := s.Rescue
+	if r.Ready && (r.Channel != 0 || r.Reckoning && r.Index != len(f.rescue.Stages)-1 || !r.Reckoning && r.Index != f.rescue.Boundary-1) {
+		return fmt.Errorf("invalid pending rescue")
+	}
 	if r.Clears < 0 || r.Index < 0 || r.Index > len(f.rescue.Stages) || r.Index > f.rescue.Boundary && !r.Reckoning || r.Index < f.rescue.Boundary && (r.Reckoning || r.Clears > 0) {
 		return fmt.Errorf("invalid expedition stage")
 	}
@@ -131,16 +134,22 @@ func (f *fieldSession) beginReturn() bool {
 	f.Rescue.Reckoning = true
 	return true
 }
-func (f *fieldSession) finishReturn() {
-	b := f.rescue.Return
+func (f *fieldSession) tideRing(item tidePrize) fieldItem {
 	tier := f.tideIndex(f.Rescue)
-	item := b.Rewards[f.Rescue.Clears%len(b.Rewards)]
-	f.rewardGear(item.Base, min(5, 4+tier), 10)
-	g := &f.Equipment[len(f.Equipment)-1]
+	g := f.gearAtSerial(item.Base, min(5, 4+tier), len(f.economy.Rarities)-1, 10, f.Serial+1)
 	g.Name = item.Name + " of the " + g.Affix
+	g.Icon = item.Icon
 	g.Power += item.Power
 	g.Armor += item.Armor
 	g.Mana += item.Mana
+	return g
+}
+func (f *fieldSession) finishReturn(item tidePrize) {
+	b := f.rescue.Return
+	tier := f.tideIndex(f.Rescue)
+	g := f.tideRing(item)
+	f.Serial++
+	f.storeGear(g)
 	f.Rescue.Clears++
 	f.Rescue.Index = f.rescue.Boundary
 	f.Rescue.Reckoning = false
@@ -164,7 +173,7 @@ func (f *fieldSession) returnCard(r *rescueView) {
 	r.Name = b.Name
 	r.Stage = index + 1
 	r.Progress = fmt.Sprintf("%s · %d / %d", b.TierNames[tier], index, len(b.Stages))
-	r.Reward = fmt.Sprintf("%s · %d XP · %d gold", b.Rewards[f.Rescue.Clears%len(b.Rewards)].Name, f.questXP(10, b.XP), b.Gold)
+	r.Reward = fmt.Sprintf("Choice of ring · %d XP · %d gold", f.questXP(10, b.XP), b.Gold)
 	if index == 0 {
 		r.Description = b.Intro
 		if tier > 0 {
@@ -200,8 +209,13 @@ func (f *fieldSession) returnCard(r *rescueView) {
 }
 
 func (f *fieldSession) checkTidePrizes() error {
+	seen := map[string]bool{}
 	for _, p := range f.rescue.Return.Rewards {
-		if p.Name == "" || !slices.ContainsFunc(f.economy.Equipment, func(g fieldItem) bool { return g.ID == p.Base }) {
+		if seen[p.Base] {
+			return fmt.Errorf("duplicate tide prize %s", p.Base)
+		}
+		seen[p.Base] = true
+		if p.Name == "" || p.Icon == "" || !slices.ContainsFunc(f.economy.Equipment, func(g fieldItem) bool { return g.ID == p.Base }) {
 			return fmt.Errorf("invalid tide prize %s", p.Base)
 		}
 	}

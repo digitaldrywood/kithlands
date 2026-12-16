@@ -16,6 +16,37 @@ func (c *campaign) rescue() {
 	c.rescueRoute(false)
 }
 
+func (c *campaign) followFrontier() {
+	c.t.Helper()
+	if !c.f.Rescue.Ready {
+		c.turn(c.v.Frontier.Action)
+		return
+	}
+	site := c.f.frontierStage().ID
+	if c.v.Frontier.Action != "use:"+site {
+		c.fail("missing voyage turn-in site")
+	}
+	if c.v.Council == nil {
+		c.turn(c.v.Frontier.Action)
+	}
+	if !c.f.near(c.f.place(site)) || c.v.Council == nil || len(c.v.Council.Replies) == 0 {
+		c.fail("missing voyage reward dialogue")
+	}
+	reply := c.v.Council.Replies[0].ID
+	expected := "frontier:claim"
+	if c.f.Rescue.Reckoning {
+		prizes := c.f.rescue.Return.Rewards
+		expected += ":" + prizes[c.f.Rescue.Clears%len(prizes)].Base
+	}
+	if reply != expected {
+		c.fail("unexpected voyage reward reply")
+	}
+	c.turn("reply:" + reply)
+	if c.f.Rescue.Active || c.f.Rescue.Ready || c.f.anchor() != c.f.rules.Spawn {
+		c.fail("voyage claim did not return the party to camp")
+	}
+}
+
 func (c *campaign) rescueRoute(stopAtBoss bool) {
 	for range 750 {
 		if stopAtBoss && c.v.Combat && c.f.Target == "cf_boss" && c.f.frontierWard() == "" {
@@ -35,7 +66,7 @@ func (c *campaign) rescueRoute(stopAtBoss bool) {
 		case c.f.pending != "" || c.v.Remaining > 0 || c.f.engaging != "":
 			c.turn("")
 		default:
-			c.turn(c.v.Frontier.Action)
+			c.followFrontier()
 		}
 	}
 	c.fail("Confluence timeout")
@@ -66,7 +97,7 @@ func TestFieldConfluenceGate(t *testing.T) {
 		} else if f.pending != "" || c.v.Remaining > 0 {
 			c.turn("")
 		} else {
-			c.turn(c.v.Frontier.Action)
+			c.followFrontier()
 		}
 	}
 	if f.Rescue.Index != 5 || c.v.Frontier.Checkpoint != "cf05" {
@@ -224,7 +255,7 @@ func resumeStations(t *testing.T, proactive, recovery bool) {
 			}
 			saved[cp] = true
 		}
-		c.turn(c.v.Frontier.Action)
+		c.followFrontier()
 	}
 	if recovery != retried || (!recovery && c.wipes != 0) {
 		c.fail("expected a checkpoint recovery against the Archivist")

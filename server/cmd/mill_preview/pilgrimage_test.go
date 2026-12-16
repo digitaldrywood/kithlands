@@ -340,7 +340,7 @@ func (p *pilgrimage) checkpoint(label string) {
 	if !reflect.DeepEqual(a.Studies, b.Studies) {
 		p.t.Fatal(label, "lost profession choices or personal practice")
 	}
-	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
+	if a.Rescue.Index != b.Rescue.Index || a.Rescue.Ready != b.Rescue.Ready || a.Rescue.Active != b.Rescue.Active || a.Rescue.Clears != b.Rescue.Clears || !maps.Equal(a.Rescue.Secured, b.Rescue.Secured) {
 		p.t.Fatal(label, "lost rescue")
 	}
 	p.f = b
@@ -772,7 +772,7 @@ func (p *pilgrimage) returnVoyage(tier int) {
 		case p.v.Remaining > 0 || p.f.pending != "" || p.f.engaging != "":
 			p.turn("")
 		default:
-			p.turn(p.v.Frontier.Action)
+			p.followFrontier()
 		}
 	}
 	if !resumed || p.f.Rescue.Clears != tier+1 || p.f.Rescue.Active {
