@@ -221,6 +221,9 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 			elif site.kind != "rest":
 				chapter.bench = site
 			continue
+		if site.has("spring"):
+			prologues[site.story].springs.append(site)
+			continue
 		if site.has("hollow"):
 			prologues[site.story].hollows.append(site)
 			continue
@@ -492,7 +495,7 @@ func _stream_homeland(point: Vector3) -> void:
 		materials.LitSpan.set_shader_parameter("canopy_or_bed", null)
 		footing.unload()
 		residents.unload(_active_land)
-		for site in prologues[_active_land].hollows:
+		for site in prologues[_active_land].hollows + prologues[_active_land].springs:
 			harvest.erase(site.id)
 		millwheels.clear()
 		renewal = null

@@ -108,6 +108,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	if site.Kind == "legacy" {
 		return f.heritageOption(site)
 	}
+	if strings.HasPrefix(site.ID, "rootbed_") && !f.springOpen(site.ID) {
+		return option{}, false
+	}
 	if _, ok := f.economy.Nodes[site.ID]; ok && site.ID != "mint" {
 		return option{ID: site.ID, Label: site.Name}, f.Refill[site.ID] <= f.Elapsed
 	}

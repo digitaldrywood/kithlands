@@ -89,6 +89,16 @@ func (f *fieldSession) trail(d storyDef) trailState {
 		return t
 	}
 	if p.Mode == "ferry" && !t.load {
+		if p.Spring != nil && t.count > 0 {
+			best := f.anchor().dist(f.place(stopID(d.ID, 0)).point)
+			for n := 1; n <= 3; n++ {
+				if t.mask&(1<<(n-1)) != 0 {
+					if dist := f.anchor().dist(f.place(stopID(d.ID, n)).point); dist < best {
+						t.next, best = n, dist
+					}
+				}
+			}
+		}
 		return t
 	}
 	if len(p.Tasks) > 1 {
@@ -116,10 +126,16 @@ func (f *fieldSession) detourTask(d storyDef, siteID string) detourTask {
 	if len(tasks) == 0 || siteID == stopID(d.ID, 0) {
 		return detourTask{}
 	}
+	if d.Detour.Spring != nil && f.Marks["load:"+detourID(d.ID)] == 0 {
+		return *d.Detour.Spring
+	}
 	return tasks[min(len(tasks)-1, max(0, f.Marks["work:"+siteID]))]
 }
 
 func (f *fieldSession) detourWork(d storyDef, t trailState) string {
+	if t.status() == "active" && d.Detour.Spring != nil && !t.load {
+		return d.Detour.Spring.Action
+	}
 	if t.status() != "active" || t.next == 0 || len(d.Detour.Tasks) < 2 {
 		return ""
 	}
@@ -139,13 +155,16 @@ func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 		o.Label = "Talk to " + d.Detour.Host
 		return o, true
 	}
-	if t.done || !t.active || t.ready || d.Detour.Mode == "ferry" && !t.load {
+	if t.done || !t.active || t.ready {
 		return o, false
 	}
 	for n := 1; n <= 3; n++ {
 		if site.ID == stopID(id, n) {
 			if task := f.detourTask(d, site.ID); task.Action != "" {
 				o.Label = task.Action
+			}
+			if d.Detour.Mode == "ferry" && !t.load {
+				return o, d.Detour.Spring != nil && t.mask&(1<<(n-1)) != 0
 			}
 			return o, d.Detour.Mode == "links" || d.Detour.Mode == "order" || t.mask&(1<<(n-1)) == 0
 		}
@@ -210,6 +229,12 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		return
 	}
 	f.dirty = true
+	if p.Spring != nil && !t.load {
+		f.Marks["load:"+key] = 1
+		f.Progress.Message = p.Carry + " • " + p.Tasks[0].Action
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
+		return
+	}
 	if len(p.Tasks) > 1 {
 		mark := "work:" + site.ID
 		if p.Stops[n].Brush != nil && f.Marks[mark] < 2 {
@@ -264,6 +289,9 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		f.Marks["lit:"+key] |= bit
 		if p.Mode == "ferry" {
 			delete(f.Marks, "load:"+key)
+			if p.Spring != nil && t.count+1 < t.goal {
+				line += " • " + p.Spring.Action
+			}
 		}
 	}
 	f.Progress.Message = line
@@ -421,6 +449,9 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			row.Description = work + " • " + p.Help
 			row.Objective = p.Bakery.Sites[n].Name
 		}
+		if p.Spring != nil && t.status() == "active" && !t.load {
+			row.Objective = p.Spring.Action + " · " + aim.Name
+		}
 		row.Label = "Go to " + row.Objective
 		row.Action = "use:" + dest
 		row.Ready = t.ready
@@ -542,6 +573,8 @@ func (f *fieldSession) detourCard() *councilCard {
 		case p.Bakery != nil:
 			_, c.Errand.Work = f.bakeryProgress(d)
 			c.Response += " • " + c.Errand.Work
+		case p.Spring != nil:
+			reply("refill", p.Spring.Action)
 		case t.next == 0:
 			c.Response += " • Pick up another load"
 			reply("refill", "Pick up another load")

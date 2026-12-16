@@ -10,11 +10,15 @@ import (
 func TestFieldGathering(t *testing.T) {
 	f := fresh(t)
 	f.Foes = nil
+	f.questItem("done:"+detourID("oren"), 1)
 	for id, n := range f.economy.Nodes {
 		if id == "mint" {
 			continue
 		}
 		// A mineral or herb may occur in more than one region.
+		if strings.HasPrefix(id, "rootbed_") {
+			f.Visiting = "oren"
+		}
 		initial := f.count(n.Item)
 		f.warp(f.place(id).point)
 		got := pulse(f, fieldCommand{Action: "use:" + id})
@@ -39,6 +43,7 @@ func TestFieldGathering(t *testing.T) {
 		if f.count(n.Item) == before {
 			t.Fatal("missing regeneration", id)
 		}
+		f.Visiting = ""
 	}
 }
 func TestFieldShopAndEquipment(t *testing.T) {

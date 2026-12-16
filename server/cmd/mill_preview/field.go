@@ -823,6 +823,9 @@ func (site fieldSite) questSite() bool {
 }
 
 func (f *fieldSession) useSite(id string) {
+	if strings.HasPrefix(id, "rootbed_") && !f.springOpen(id) {
+		return
+	}
 	for _, s := range f.world.Sites {
 		if s.ID == id {
 			f.pending = id

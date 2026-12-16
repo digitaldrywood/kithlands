@@ -18,6 +18,7 @@ func chapter(story: Dictionary) -> Dictionary:
 		"evidence": [],
 		"outposts": [],
 		"worksites": [],
+		"springs": [],
 		"hollows": []
 	}
 
@@ -74,6 +75,13 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			continue
 		preload("res://harvest_contact.gd").attach(bench.stand, region.footing.grade(bench.position))
 		worksites[site.id] = bench
+	for site in land.springs:
+		var plant: MeshInstance3D = region.prop(site.spring, site.x, site.z - .46)
+		plant.scale = Vector3.ONE * 1.25
+		plant.material_override = region.materials.Craft
+		plant.hide()
+		region.harvest[site.id] = plant
+		preload("res://harvest_contact.gd").attach(plant, region.footing.grade(plant.position))
 	for site in land.outposts:
 		var p := Vector2(site.x, site.z)
 		var n := int(site.index)
@@ -88,7 +96,7 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			control.install(region, id, n, p, land.rooms)
 			apparatus.append(control)
 		_dress(region, id, p, n)
-		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira"]:
+		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira", "oren"]:
 			continue
 		var light: MeshInstance3D = region.prop(
 			"Ember" if id in ["rook", "kest", "alden"] else "Spirit", p.x + 1.44, p.y - .45

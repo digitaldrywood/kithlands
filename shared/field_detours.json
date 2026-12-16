@@ -153,14 +153,15 @@
     "hook":"“The mothers sleep standing up in the north marsh. I can hear the dry earth cracking around their roots.”",
     "active":"“I’ll keep the spring clear. One cup at the roots is enough to carry a mother through the drought.”",
     "ready":"“All three mothers are stirring. I’ve put aside some honey for you.”",
-    "help":"Fill one bark cup at Linn’s spring. Water the roots of any sleeping tree, then return for the next cup.",
+    "help":"Water each sleeping tree. Refill your cup at any tree you wake or return to Linn. After turn-in, herbalists can gather at the springs.",
+    "spring":{"action":"Refill bark cup","seconds":1.6},
     "tasks":[{"action":"Water the roots","seconds":1.8}],
-    "carry":"One cup of spring water", "finish":"“All three bent down to brush my brow. The oldest still remembers my name.”",
+    "carry":"One cup of spring water", "finish":"“The oldest still remembers my name. Look for fern by the alder, moonblossom by the willow and sage by the hazel.”",
     "stops":[
       {"x":0,"z":-45,"name":"Linn’s spring","model":"HeartSpring","line":"The cup closes like a bud. There is enough water for one tree."},
-      {"x":-33,"z":-53,"name":"The alder mother","model":"Alder","line":"The roots drink first. A single leaf turns green."},
-      {"x":16,"z":-66,"name":"The willow mother","model":"Glowcaps","line":"The old tree hums a song from the first spring."},
-      {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","line":"A little rain falls under the branches."}
+      {"x":-33,"z":-53,"name":"The alder mother","model":"Alder","herb":"fern","line":"The roots drink first. A single leaf turns green."},
+      {"x":16,"z":-66,"name":"The willow mother","model":"Glowcaps","herb":"blossom","line":"The old tree hums a song from the first spring."},
+      {"x":32,"z":-42,"name":"The hazel mother","model":"Reeds","herb":"well","line":"A little rain falls under the branches."}
     ],
     "hollow":{"name":"Cathedral of Roots","cache":"Sap keeper’s casket","lesson":{"recipe":"field_compost","label":"Leaf compost","note":"Sap keepers lay bruised windfalls under mint to feed the oldest roots."},
       "branch":{"name":"Fallen Bough","seed":"blossom","start":0,"end":5,"source":"blossom","via":[[1,36],[30,53],[19,65],[11,53]]},

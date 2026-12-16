@@ -349,7 +349,9 @@ func TestDetourCargoReload(t *testing.T) {
 			f.visitDetour(host)
 			f.reply("reply:detour:" + d.ID + ":accept")
 			next := host.ID
-			if d.Detour.Bakery != nil {
+			if d.Detour.Spring != nil {
+				next = stopID(d.ID, 1)
+			} else if d.Detour.Bakery != nil {
 				f.Marks["load:"+detourID(d.ID)] = 1
 				next = workID(d.ID, 0)
 			}
@@ -376,6 +378,174 @@ func TestDetourCargoReload(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDetourRootSprings(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:oren")
+	d := f.story("oren")
+	host := f.place(stopID(d.ID, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:oren:accept")
+	if !f.trail(d).load {
+		t.Fatal("Linn did not fill the first cup")
+	}
+	reload := func() {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), "springs.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		f, err = testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	fill := func(n, count int) {
+		t.Helper()
+		site := f.place(stopID(d.ID, n))
+		f.warp(site.point)
+		old := f.trail(d)
+		if old.count != count || old.load || f.frame(false).Detour.Destination != site.ID {
+			t.Fatal("missing local refill", site.ID, old)
+		}
+		pulse(f, fieldCommand{Action: "use:" + site.ID})
+		if f.gathering != site.ID || f.trail(d).load {
+			t.Fatal("refill should take time", site.ID)
+		}
+		pulse(f, fieldCommand{DX: 1})
+		if f.gathering != "" || f.trail(d).load {
+			t.Fatal("moving did not cancel refill")
+		}
+		f.warp(site.point)
+		reload()
+		use(t, f, site.ID)
+		reload()
+		if got := f.trail(d); !got.load || got.mask != old.mask || got.count != count || f.frame(false).Detour.Cargo != d.ID {
+			t.Fatal("lost refill or duplicate watering", got)
+		}
+		if _, ok := f.siteAction(site); ok {
+			t.Fatal("offered a second cup", site.ID)
+		}
+	}
+	for n := 1; n <= 3; n++ {
+		tree := f.place(stopID(d.ID, n))
+		f.warp(tree.point)
+		use(t, f, tree.ID)
+		if got := f.trail(d); got.count != n || got.load {
+			t.Fatal("tree did not consume one cup", got)
+		}
+		if n < 3 {
+			if _, ok := f.siteAction(f.place(stopID(d.ID, n+1))); ok {
+				t.Fatal("dry tree offered water")
+			}
+			f.warp(host.point)
+			if f.frame(false).Detour.Destination != host.ID {
+				t.Fatal("Linn should be closest at the spring")
+			}
+			fill(1, n)
+		}
+	}
+	if !f.trail(d).ready || f.frame(false).Detour.Destination != host.ID {
+		t.Fatal("all trees watered without return to Linn")
+	}
+	for n := 1; n <= 3; n++ {
+		if _, ok := f.siteAction(f.place(stopID(d.ID, n))); ok {
+			t.Fatal("offered refill after final watering")
+		}
+	}
+	blocked := func(n int) {
+		t.Helper()
+		id := springNode(d.ID, n)
+		site := f.place(id)
+		node := f.economy.Nodes[id]
+		if site.ID != id || node.Profession != "Herbalism" || node.Delay <= 0 {
+			t.Fatal("missing herb patch", id, node)
+		}
+		f.warp(site.point)
+		if !f.done(detourID(d.ID)) {
+			var v fieldFrame
+			f.surveySite(&v, site)
+			if _, ok := f.siteAction(site); ok || slices.Contains(v.Trackable, id) || v.SurveyIcons[id] != "" || strings.Contains(f.homelandSurvey(d, "Herbalism"), d.Detour.Stops[n].Name) {
+				t.Fatal("herbs visible before turn-in", id)
+			}
+		}
+		before := f.count(node.Item)
+		use(t, f, id)
+		if f.count(node.Item) != before || f.Refill[id] != 0 {
+			t.Fatal("gathered locked herb", id)
+		}
+	}
+	f.practice("Herbalism", 1)
+	f.Survey = true
+	if !f.hasProfession("Herbalism") || !f.knowsTrade("Herbalism") {
+		t.Fatal("expected trained herb tracker")
+	}
+	for n := 1; n <= 3; n++ {
+		blocked(n)
+	}
+	f.warp(host.point)
+	f.visitDetour(host)
+	card := f.conversation()
+	if card == nil || card.Errand == nil || len(card.Errand.Choices) != 2 {
+		t.Fatal("missing spring rewards", card)
+	}
+	claim := "reply:detour:oren:complete:" + card.Errand.Choices[0].ID
+	f.reply(claim)
+	if !f.done(detourID(d.ID)) {
+		t.Fatal("missing turn-in")
+	}
+	gold, xp, gear := f.Gold, f.Progress.XP, len(f.Equipment)
+	f.openSchool()
+	if f.hasProfession("Herbalism") {
+		t.Fatal("expected untrained hero")
+	}
+	for n := 1; n <= 3; n++ {
+		blocked(n)
+	}
+	pulse(f, fieldCommand{Action: "trade:learn:Herbalism"})
+	if !f.hasProfession("Herbalism") {
+		t.Fatal("missing trained hero")
+	}
+	for n := 1; n <= 3; n++ {
+		id := springNode(d.ID, n)
+		site := f.place(id)
+		item := f.economy.Nodes[id].Item
+		f.warp(site.point)
+		if _, ok := f.siteAction(site); !ok {
+			t.Fatal("no harvest after turn-in", id)
+		}
+		v := f.frame(false)
+		if !slices.Contains(v.Trackable, id) || v.SurveyIcons[id] != f.economy.Icons["Herbalism"] || !strings.Contains(f.homelandSurvey(d, "Herbalism"), d.Detour.Stops[n].Name) {
+			t.Fatal("missing spring herb guidance", id, v.SurveyIcons, f.homelandSurvey(d, "Herbalism"))
+		}
+		before, practice := f.count(item), f.tradeXP("Herbalism")
+		use(t, f, id)
+		due, after := f.Refill[id], f.count(item)
+		if due <= f.Elapsed || after <= before || f.tradeXP("Herbalism") <= practice {
+			t.Fatal("missing herb harvest", id)
+		}
+		reload()
+		if f.Refill[id] != due || f.count(item) != after || f.frame(false).SurveyIcons[id] != "" {
+			t.Fatal("lost harvest on reload", id)
+		}
+		use(t, f, id)
+		if f.Refill[id] != due || f.count(item) != after {
+			t.Fatal("duplicate herb harvest", id)
+		}
+		f.Elapsed = due
+		if _, ok := f.siteAction(site); !ok {
+			t.Fatal("herb did not regrow", id)
+		}
+	}
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply(claim)
+	if f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear {
+		t.Fatal("replayed spring reward")
 	}
 }
 
@@ -797,7 +967,7 @@ func TestDetourTaskChannels(t *testing.T) {
 			if reversible {
 				want = d.Detour.Links[2]
 			}
-			if _, ok := f.siteAction(site); ok != reversible || f.trail(d).mask != want || f.Marks["work:"+site.ID] != 0 {
+			if _, ok := f.siteAction(site); ok != (reversible || d.Detour.Spring != nil) || f.trail(d).mask != want || f.Marks["work:"+site.ID] != 0 {
 				t.Fatal("incorrect task completion")
 			}
 		})

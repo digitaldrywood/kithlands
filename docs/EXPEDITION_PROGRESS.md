@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Underleaf springs
+
+[Watering and refilling](proofs/expedition-springs-BzAa4dHP/springs.webp) show the alder on Mac and the hazel in Chrome. The first cup comes from Linn. After each watering, choose a working spring to refill at. Turning in the level-one errand opens [three herb patches](proofs/expedition-springs-BzAa4dHP/herbs.webp) for trained herbalists. The images show Moonblossom on Mac and Rusted fern in Chrome. Existing progress determines which springs flow.
+
+TestDetourRootSprings checks interrupted refills, saved progress and herb availability. TestRecipeGuide and TestFieldGathering cover the new plants. TestSaveArchive loaded 14 historical saves. The native and packed outpost checks covered nine outposts, 27 devices and all eight lighting states.
+
 ## December 15 · Lume’s pollen brush
 
 [Sunset on Metal and Midnight in Chrome](proofs/expedition-garden-SrNrVw7F/blooms.webp) show inspection, a failed stroke with a hint, and moths after collection. [Dawn in Chrome touch emulation](proofs/expedition-garden-SrNrVw7F/dawn.webp) shows tapping through the last flower and the return to Lume. These captures use staged saves. On the server, TestDetourFounders starts from character creation, walks the routes, reloads after the first objective and returns for payment. Its driver knows the puzzle answers. It does not test how quickly a new player understands them.

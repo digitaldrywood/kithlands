@@ -82,10 +82,12 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			var station := stations.apparatus[i]
 			check(station.engaged == active, id + " wrong signal")
 			station.still = true
-			if id in ["sol", "kest", "mira"]:
+			if id in ["sol", "kest", "mira", "oren"]:
 				station._process(.016)
 			else:
 				station._pose(float(active))
+			if id == "oren":
+				check(station.spring.visible == active and station.spring.get_parent() == station.get_parent(), "root spring")
 			if id == "mira":
 				check(station.moths.visible == active and station.moths.get_parent() == station.get_parent(), "garden pollinators")
 			if id == "sol":

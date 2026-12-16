@@ -50,6 +50,8 @@ Tal and Vael each ask you to mark two of three sites. Check the seed list before
 
 Inspect a flower to open your field notes. Read how the bloom reacts, then choose a brush stroke by clicking, tapping or pressing 1, 2 or 3. A wrong stroke gives you a clue. If you step away, interact again at that flower to continue. Once the pollen comes loose, use Collect pollen and stay still until the moths take flight. Bring all three colors back to Lume.
 
+In Underleaf, ask Linn for A gift for the sleepers. Each cup waters one tree. Once you wake a tree, stand by its pool and press F to refill the cup. You can visit the three trees in any order. Return to Linn for your reward. Herbalists can then harvest the plants beside the springs.
+
 ## Homeland puzzles
 
 Ask Evre, Nell, Inne or Io about the local problem. Their directions and clues stay in the journal. Explore the paths yourself. When you pin the quest, the map highlights each station you’ve found. Return to the speaker and choose Ask for a hint to see one move from your current position in the puzzle. You can still finish it yourself and collect the full reward.

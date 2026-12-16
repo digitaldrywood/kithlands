@@ -14,7 +14,18 @@ func TestRecipeGuide(t *testing.T) {
 	if err := json.Unmarshal(f.raw, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Specimens) == 0 || len(w.Specimens) != len(f.wild.Resources)+2*len(f.storyDefs) {
+	expected := len(f.wild.Resources) + 2*len(f.storyDefs)
+	for _, d := range f.storyDefs {
+		for n, stop := range d.Detour.Stops {
+			if stop.Herb != "" {
+				expected++
+				if w.Specimens[springNode(d.ID, n)] != stop.Herb {
+					t.Errorf("missing %s spring specimen", stop.Name)
+				}
+			}
+		}
+	}
+	if len(w.Specimens) == 0 || len(w.Specimens) != expected {
 		t.Fatal("missing wilderness harvest art")
 	}
 	farmSeeds := make(map[string]string)

@@ -14,6 +14,8 @@ var lamp: Lamp
 var ribbon: Ribbon
 const Moths := preload("res://garden_moths.gd")
 var moths: Moths
+const Spring := preload("res://root_spring.gd")
+var spring: Spring
 var shutters: Shutters
 var buoy: Buoy
 var vent: Vent
@@ -54,6 +56,9 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 		stand.add_child(shutters)
 		shutters.build(n)
 	if id == "oren":
+		spring = Spring.new()
+		stand.add_child(spring)
+		spring.build(n)
 		preload("res://moonfen_mothers.gd").new("mother-" + str(n)).mount(
 			stand, n, r.materials.Thicket
 		)
@@ -125,7 +130,7 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
-		if previous != _amount and (ribbon or lamp or moths):
+		if previous != _amount and (ribbon or lamp or moths or spring):
 			_pose(smoothstep(0., 1., _amount))
 		return
 	if not still:
@@ -171,6 +176,7 @@ func _pose(t: float) -> void:
 			rotation.x = lerpf(-2.81, -.14, t)
 			mirror.pose(t)
 		"oren":
+			spring.pose(t, _phase, still)
 			scale = Vector3.ONE * maxf(.001, t)
 			visible = t > .01
 		"sol":

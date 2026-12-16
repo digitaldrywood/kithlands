@@ -25,6 +25,8 @@ type hollowPlan struct {
 	Path                      [][2]float64
 }
 
+func springNode(id string, n int) string { return fmt.Sprintf("rootbed_%s_%d", id, n) }
+
 func branchNode(id string) string  { return "byway_" + id }
 func hollowNode(id string) string  { return "upland_" + id }
 func hollowChest(id string) string { return "relic_" + id }
@@ -32,6 +34,21 @@ func hollowChest(id string) string { return "relic_" + id }
 // Keep the ordinary rectangular floors. Narrow, overlapping landings
 // trace the bends on the opposite shore from each inhabited district.
 func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.RawMessage) error {
+	for n, stop := range d.Detour.Stops {
+		if stop.Herb == "" {
+			continue
+		}
+		source := f.place(stop.Herb)
+		if source.Kind != "herbs" {
+			return fmt.Errorf("unknown herb for %s", stop.Name)
+		}
+		spot := center.add(stop.point).add(point{X: 2.3, Z: 1.8})
+		site, err := json.Marshal(map[string]any{"story": d.ID, "id": springNode(d.ID, n), "name": source.Name, "kind": source.Kind, "spring": stop.Herb, "x": spot.X, "z": spot.Z})
+		if err != nil {
+			return err
+		}
+		*sites = append(*sites, site)
+	}
 	h := d.Detour.Hollow
 	plant := f.place(h.Source)
 	if h.Name == "" || h.Cache == "" || h.Stop <= 0 || h.Stop >= len(h.Path)-1 || (plant.Kind != "gather" && plant.Kind != "herbs") {
@@ -117,6 +134,15 @@ func (f *fieldSession) hollowMap(d storyDef, center point, areas, sites *[]json.
 func (f *fieldSession) checkHollows() error {
 	for i := range f.storyDefs {
 		d := &f.storyDefs[i]
+		for n, stop := range d.Detour.Stops {
+			if stop.Herb != "" {
+				source, ok := f.economy.Nodes[stop.Herb]
+				if !ok || source.Profession != "Herbalism" {
+					return fmt.Errorf("invalid spring harvest for %s", stop.Name)
+				}
+				f.economy.Nodes[springNode(d.ID, n)] = source
+			}
+		}
 		lesson := &d.Detour.Hollow.Lesson
 		if err := f.bindLesson(d, lesson); err != nil {
 			return err

@@ -19,7 +19,7 @@ type brushPuzzle struct {
 type detourStop struct {
 	Brush *brushPuzzle
 	point
-	Name, Model, Line, Refuge string
+	Name, Model, Line, Refuge, Herb string
 }
 type bakerySite struct {
 	point
@@ -43,6 +43,7 @@ type detourPlan struct {
 	Puzzle, Survey                           string
 	Tasks                                    []detourTask
 	Bakery                                   *bakeryPlan
+	Spring                                   *detourTask
 	XP, Level                                int
 	Hollow                                   hollowPlan
 	Host, Name, District, Role, Mode, Item   string
@@ -120,6 +121,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 			return nil, fmt.Errorf("invalid detour task for %s", d.ID)
 		}
 	}
+	if s := p.Spring; s != nil && (p.Mode != "ferry" || p.Bakery != nil || s.Action == "" || s.Seconds <= 0 || len(p.Tasks) != 1) {
+		return nil, fmt.Errorf("invalid spring for %s", d.ID)
+	}
 	if b := p.Bakery; b != nil {
 		if p.Mode != "ferry" || b.Sheaves < 1 || len(b.Sites) != 4 {
 			return nil, fmt.Errorf("invalid bakery for %s", d.ID)
@@ -142,6 +146,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	for n, stop := range p.Stops {
 		if math.Abs(stop.X) > 35 || math.Abs(stop.Z) > 68 || math.Abs(stop.Z) < 37 || stop.Model == "" || stop.Name == "" || stop.Line == "" {
 			return nil, fmt.Errorf("invalid stop %d for %s", n, d.ID)
+		}
+		if (n > 0 && p.Spring != nil) != (stop.Herb != "") {
+			return nil, fmt.Errorf("invalid spring herb for %s", stop.Name)
 		}
 		b := stop.Brush
 		if (p.Mode == "gather" && n > 0) != (b != nil) {

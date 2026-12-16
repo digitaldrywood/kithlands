@@ -102,14 +102,28 @@ func (f *fieldSession) surveyFilters(frame *fieldFrame) {
 	}
 }
 
+func (f *fieldSession) springOpen(site string) bool {
+	id := f.errandID()
+	return id != "" && strings.HasPrefix(site, "rootbed_"+id+"_") && f.done(detourID(id))
+}
+
 func (f *fieldSession) homelandSurvey(home storyDef, trade string) string {
 	hollow := home.Detour.Hollow
 	hint := "No local sites · Try the Vale"
 	best := math.Inf(1)
-	for _, lane := range []struct{ id, name string }{
+	type location struct{ id, name string }
+	lanes := []location{
 		{hollowNode(home.ID), hollow.Name},
 		{branchNode(home.ID), hollow.Branch.Name},
-	} {
+	}
+	if home.Detour.Spring != nil && f.done(detourID(home.ID)) {
+		for n, stop := range home.Detour.Stops {
+			if stop.Herb != "" {
+				lanes = append(lanes, location{springNode(home.ID, n), stop.Name})
+			}
+		}
+	}
+	for _, lane := range lanes {
 		node := f.economy.Nodes[lane.id]
 		if node.Profession != trade && !(trade == f.economy.Woodlot.Trade && f.woodSource(node.Item)) {
 			continue
@@ -140,7 +154,7 @@ func (f *fieldSession) surveySite(frame *fieldFrame, site fieldSite) {
 	if f.Contract != nil || f.Rescue.Active {
 		return
 	}
-	if home := f.errandID(); home != "" && site.ID != hollowNode(home) && site.ID != branchNode(home) {
+	if home := f.errandID(); home != "" && site.ID != hollowNode(home) && site.ID != branchNode(home) && !f.springOpen(site.ID) {
 		return
 	}
 	node := f.economy.Nodes[site.ID]

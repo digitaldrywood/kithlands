@@ -741,7 +741,7 @@ func prepare_world(data: Dictionary) -> void:
 					spot.y if site.kind == "fish" else .143 if site.id == "plot" else 0.,
 					spot.z
 				)
-			if site.has("hollow"):
+			if site.has("hollow") or site.has("spring"):
 				spot.y += region.footing.height(spot)
 				site.work_spot = spot - Vector3.UP * .38
 			resources[site.id] = spot

@@ -122,6 +122,11 @@ func (f *fieldSession) recipeGuide() error {
 	plates := make(map[string]string, len(f.wild.Resources)+len(f.storyDefs))
 	maps.Copy(plates, f.wild.Resources)
 	for _, d := range f.storyDefs {
+		for n, stop := range d.Detour.Stops {
+			if stop.Herb != "" {
+				plates[springNode(d.ID, n)] = stop.Herb
+			}
+		}
 		plates[hollowNode(d.ID)] = d.Detour.Hollow.Source
 		plates[branchNode(d.ID)] = d.Detour.Hollow.Branch.Source
 	}
