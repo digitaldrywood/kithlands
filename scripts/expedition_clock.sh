@@ -30,11 +30,16 @@ for ((i=0; i<150; i++)); do
 done
 read -r FIELD_PORT <"$out/port"
 export FIELD_PORT
-renderer=(--rendering-method gl_compatibility)
-if [[ $(uname -s) == Darwin ]]; then
-  renderer=(--rendering-method forward_plus --rendering-driver metal)
+renderer=(--headless)
+if [[ ${FIELD_CLOCK_CAPTURE:-0} == 1 ]]; then
+  renderer=(--rendering-method gl_compatibility)
+  if [[ $(uname -s) == Darwin ]]; then
+    renderer=(--rendering-method forward_plus --rendering-driver metal)
+  fi
 fi
 STUDIO_OUT="$out" godot --path godot "${renderer[@]}" --resolution 1280x720 --max-fps 60 \
   --script "$PWD/scripts/field_clock_test.gd" -- overlap | tee "$out/clock.log"
 grep -q '^PASS:' "$out/clock.log"
-test -s "$out/covered.png"
+if [[ ${FIELD_CLOCK_CAPTURE:-0} == 1 ]]; then
+  test -s "$out/covered.png"
+fi

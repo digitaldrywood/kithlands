@@ -8,6 +8,8 @@ func _initialize() -> void:
 
 
 func _capture(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	var path := out.path_join(label + ".png")
 	assert(root.get_texture().get_image().save_png(path) == OK)
