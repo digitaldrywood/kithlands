@@ -121,6 +121,30 @@ func lockCampaign(t *testing.T) *campaign {
 	return &campaign{t: t, f: f, v: v, low: 100}
 }
 
+func TestNinthLockVanguard(t *testing.T) {
+	f := lockCampaign(t).f
+	f.Lock = &lockRun{Phase: "steward", Leg: 3, Captains: f.Lineup}
+	f.warp(f.court.Dock.Base.point)
+	for _, id := range []string{"captain", "scribe", "hound"} {
+		f.wakeLock(id)
+	}
+	pulse(f, fieldCommand{Action: "use:" + steward})
+	waitFor(t, f, func() bool { return f.Target != "" })
+	if f.Target != "lock_hound" {
+		t.Fatal("expected the hound to intercept the party", f.Target)
+	}
+	for _, id := range []string{"lock_captain", "lock_scribe", "lock_hound"} {
+		i := slices.IndexFunc(f.world.Patrols, func(p patrol) bool { return p.ID == id })
+		if e := f.foe(id); e == nil || e.Level != f.court.Dock.Level || i < 0 || f.world.Patrols[i].Group != "lock_last" {
+			t.Fatal("missing fixed-level defender", id)
+		}
+	}
+	pulse(f, fieldCommand{Target: "lock_captain"})
+	if v := pulse(f, fieldCommand{}); v.Target != "lock_captain" {
+		t.Fatal("lost manual target", v.Target)
+	}
+}
+
 func TestNinthLockParty(t *testing.T) {
 	t.Run("ordinary", func(t *testing.T) { lockPassage(t, false) })
 	t.Run("regroup", func(t *testing.T) { lockPassage(t, true) })

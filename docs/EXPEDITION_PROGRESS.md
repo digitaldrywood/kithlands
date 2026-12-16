@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · The Steward’s vanguard
+
+The Keel runner met the party behind the Iron Steward. With both escorts alive, lightly equipped heroes could spend the entire fight on the Steward while the runner and moth attacked. Moving the runner to the approach gives the party a shorter first fight. The three defenders retain the same patrol group, level, damage and health. The player can select the Steward at any point.
+
+The ordinary Ninth Lock campaign ran on seeds 1 through 60 using a local Go test overlay that saved and reloaded each world before assembly. Seeds 24, 27, 51, 57 and 60 exhausted their retries with the original formation. All 60 cleared with no defeats after the change. All five old checkpoints also cleared on replay. The [Metal](proofs/expedition-vanguard-9B9VXftP/native.webp) and [Chrome](proofs/expedition-vanguard-9B9VXftP/web.webp) captures show the same seed 24 fight with a level 10 party targeting the level 8 runner.
+
+Verified with `make validate-data`, `make balance-sim`, `go vet ./cmd/mill_preview`, `go test . -run '^TestNinthLockVanguard$' -count=5` in the preview package and both ordinary and forced-defeat runs of `TestNinthLockParty` under the race detector. The journal, regional difficulty, fixed XP, reduced quest rewards, legacy dialogue, mixed parties, contracts and hunts passed eight targeted tests. The [VMaNGOS reference](https://vmangos.github.io/wiki/XP-and-Leveling/) documents the relative XP rules used here. Kithlands has its own base rewards and fifteen levels.
+
 ## December 16 · Nine belt trinkets
 
 [Tess’s reward and the fitted Supper Token](proofs/expedition-keepsake-art-rHTeiUDn/tess.webp) show the same bowl and steam from the offer to the equipment slot. The first close-up revealed that the bottom of the disc sank into mail. The new models hang farther forward and tilt away from the coat. Zoom follows the pendant as the wearer moves. Ordinary trinkets retain their existing role medals.

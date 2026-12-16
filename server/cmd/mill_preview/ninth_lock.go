@@ -25,6 +25,7 @@ type lockWard struct {
 	Wave                                               []string
 }
 type lockPlan struct {
+	HoundPost                                                                               point `json:"hound_post"`
 	Homecoming                                                                              []questDef
 	Name, Intro, Request, Mission, Captain, Table, Exit, Final, Finale, Finish, Sill, After string
 	Gate, Base                                                                              fieldSite
@@ -68,6 +69,9 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 	if len(p.Wards) != 3 || len(p.Boats) != 3 || len(p.Clues) != 3 || p.Name == "" || p.Request == "" || p.Mission == "" || p.Level <= 0 || p.XP < 0 || p.Gold < 0 || p.Base.X <= 150 || p.Base.X >= 310 || p.Base.Z > -115 {
 		return fmt.Errorf("invalid ninth lock")
 	}
+	if at := p.HoundPost; at.X < -6 || at.X > 5 || at.Z < -6 || at.Z >= 0 {
+		return fmt.Errorf("invalid ninth lock hound post")
+	}
 	for k, s := range p.Foes {
 		if _, dup := f.rules.Foes[k]; dup || !strings.HasPrefix(k, lockGuard) || s.Name == "" || s.Model == "" || s.Aggro <= 0 || s.Boss {
 			return fmt.Errorf("invalid lock watch %s", k)
@@ -104,7 +108,7 @@ func (f *fieldSession) buildLock(dir string, floor func(vaultRoom, point, int, i
 			site(steward, p.Final, far)
 			post("captain", "lock_last", "lock_steward", far)
 			post("scribe", "lock_last", "lock_moth", far.add(point{3, 1}))
-			post("hound", "lock_last", "lock_biter", far.add(point{-3, 1}))
+			post("hound", "lock_last", "lock_biter", far.add(p.HoundPost))
 			continue
 		}
 		ward := p.Wards[order[i]]
