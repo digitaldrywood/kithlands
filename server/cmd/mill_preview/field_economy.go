@@ -14,6 +14,7 @@ import (
 
 type fieldItem struct {
 	itemAttributes
+	Delivery string    `json:"delivery,omitempty"`
 	Serve    string    `json:"serve,omitempty"`
 	Relic    string    `json:"relic,omitempty"`
 	Design   string    `json:"design,omitempty"`

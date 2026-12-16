@@ -133,7 +133,7 @@ func (f *fieldSession) validDestination(q questDef) bool {
 	dest := f.place(q.To)
 	if len(q.Salvage) > 0 {
 		area := f.place(q.SearchArea)
-		if area.ID == "" || q.SearchTask == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item || q.Goal != 1 {
+		if area.ID == "" || q.SearchTask == "" || q.Item == "" || f.economy.Nodes[q.To].Item != q.Item || q.Goal < 1 || q.Companion == "" && q.Goal != 1 {
 			return false
 		}
 		for i, id := range q.Salvage {
@@ -229,7 +229,7 @@ func (f *fieldSession) salvageLoot(q questDef) *lootPile {
 	area := f.place(q.SearchArea)
 	for i := range f.Drops {
 		p := &f.Drops[i]
-		if area.dist(p.point) <= salvageRadius && slices.ContainsFunc(p.Items, func(item fieldItem) bool { return item.ID == q.Item }) {
+		if area.dist(p.point) <= salvageRadius && slices.ContainsFunc(p.Items, func(item fieldItem) bool { return item.ID == q.Item && (item.Delivery == "" || item.Delivery == q.ID) }) {
 			return p
 		}
 	}
@@ -237,11 +237,20 @@ func (f *fieldSession) salvageLoot(q questDef) *lootPile {
 }
 
 func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
-	for _, q := range f.addHomecoming(slices.Clip(f.questBook)) {
+	for _, q := range f.openBook() {
 		if !slices.Contains(q.Salvage, e.ID) || !f.done(q.After) || f.hostStatus(q) != "active" || f.hasProfession(f.economy.Nodes[q.To].Profession) || f.place(q.SearchArea).dist(e.point) > salvageRadius || f.salvageLoot(q) != nil {
 			continue
 		}
 		item := f.lootMaterial(q.Item, 1)
+		if q.Companion != "" {
+			if !f.memoryActive(q) {
+				continue
+			}
+			item.Delivery = q.ID
+			item.Value = 0
+			item.Name += " · Quest"
+			item.Description = "Reserved for " + q.Name
+		}
 		p.Items = append(p.Items, item)
 		f.Progress.Message += " • " + item.Name
 		return
@@ -293,12 +302,16 @@ func (f *fieldSession) openedChests(q questDef) int {
 	return n
 }
 
+func (f *fieldSession) deliveryCount(q questDef) int {
+	return f.count(q.Item) + f.Marks["delivery:"+q.ID]
+}
+
 func (f *fieldSession) progress(q questDef) int {
 	if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && (q.Companion == "" || !f.memoryAccepted(q)) {
 		return 0
 	}
 	if q.Item != "" {
-		return f.count(q.Item)
+		return f.deliveryCount(q)
 	}
 	if q.Companion != "" {
 		return f.Marks["memory:"+q.ID]
@@ -476,7 +489,7 @@ func (f *fieldSession) questAction(action string) bool {
 		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.progress(q) < q.Goal {
 			continue
 		}
-		if q.Item != "" && !f.take(q.Item, q.Goal) {
+		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {
 			return false
 		}
 		f.questItem("done:"+q.ID, 1)

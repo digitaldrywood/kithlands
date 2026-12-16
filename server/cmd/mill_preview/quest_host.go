@@ -284,7 +284,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
-	if len(q.Salvage) > 0 && !f.done(q.ID) && f.count(q.Item) < q.Goal && !f.hasProfession(f.economy.Nodes[q.To].Profession) {
+	if len(q.Salvage) > 0 && !f.done(q.ID) && f.deliveryCount(q) < q.Goal && !f.hasProfession(f.economy.Nodes[q.To].Profession) {
 		q.To = q.SearchArea
 		q.Objective = q.SearchTask
 		if pile := f.salvageLoot(q); pile != nil {

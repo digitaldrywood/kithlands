@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Companion deliveries without a gathering trade
+
+Twelve companion deliveries support a second route. Bring the companion, accept the job, then fight the specified local patrol and loot its supplies. Quest supplies count only toward that delivery. Ordinary gathered materials cover the remaining amount at turn-in. Trained leaders retain their original directions.
+
+[Starfall Cut on Mac and Chrome](proofs/expedition-leads-xZaz2cUH/crystal.webp) shows Rook’s quest at 0/3 before pickup and 1/3 afterward. The browser sent one loot request for the crystal and left six gold. TestMemoryDeliverySalvage covers all 12 branches, including a reload, automatic pickup, party presence, matching patrols, hand-in and duplicate prevention. The combined Go field run passed 567 tests with 20 opt-in skips. The loot panel layout test passed on the Compatibility renderer.
+
 ## December 15 · Choosing work by level
 
 The journal separates [offers](proofs/expedition-leads-xZaz2cUH/new.webp) and [accepted work](proofs/expedition-leads-xZaz2cUH/old.webp) on Mac above and Chrome below. The [portrait browser](proofs/expedition-leads-xZaz2cUH/touch.webp) shows both tabs from a level-one save. The current mission and pins take precedence. Within ordinary leads, the tracker prefers local work, turn-ins, then accepted quests and offers close to the player's level. This ordering leaves eligibility, levels and XP unchanged.

@@ -98,8 +98,16 @@ func _run() -> void:
 	last.pressed.emit()
 	_check(orders == PackedStringArray(["loot:d:gear-3"]), "incorrect loot selection")
 	pile.name = "Mill Bat"
+	pile.items = [{
+		"id": "crystal", "slot": "", "rarity": "", "icon": "bag", "name": "Crystal · Quest",
+		"delivery": "chapter", "description": "Reserved for the village", "quantity": 1
+	}]
 	window.refresh({"loot": [pile]})
 	await process_frame
 	_check(window._title.text == "Mill Bat" and window._title.get_theme_font_size("font_size") == 20, "short title not restored")
+	var delivery := window._rows.get_child(-1)
+	_check(delivery.get_child(2).text == pile.items[0].description, "quest destination missing")
+	delivery.pressed.emit()
+	_check(orders[-1] == "loot:d:crystal", "delivery did not request pickup")
 	print("Loot panel layout and final row selection, failures ", errors)
 	quit(1 if errors else 0)

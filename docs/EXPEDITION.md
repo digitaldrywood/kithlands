@@ -14,6 +14,8 @@ Press J and choose Offers to find work near your level. Active shows accepted qu
 
 Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
 
+For companion deliveries, keep that hero in the party. If the leader lacks the gathering trade, the journal names a local patrol and search area. Loot the marked supplies from fallen enemies with Y. They count toward the delivery immediately. Bring any remaining ordinary materials to the quest giver.
+
 Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched.
 
 The Fifth Crossing starts at Tidemark with three heroes. Lead each shrine with a different hero, match its formation and listen for the bell order. Return to the Last Mooring after the Toll Collector. For a Bell Diver contract, take the lift after defeating the Queen and speak to Ys. In the Ninth Lock, release the counterweight and return to Senn’s chart. Leave through the exit when you’re ready.

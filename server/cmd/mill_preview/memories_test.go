@@ -268,3 +268,109 @@ func TestMemoryCommission(t *testing.T) {
 		})
 	}
 }
+
+func TestMemoryDeliverySalvage(t *testing.T) {
+	for _, id := range []string{"bond_rook_2", "bond_mira_1", "bond_brin_0", "bond_fenn_0", "bond_fenn_1", "bond_vara_1", "bond_vara_2", "bond_oren_0", "bond_oren_1", "bond_oren_3", "bond_sol_1", "bond_sol_2"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			index := slices.IndexFunc(f.memories, func(q questDef) bool { return q.ID == id })
+			if index < 0 {
+				t.Fatal("missing memory")
+			}
+			q := f.memories[index]
+			f.unlock(q.Companion)
+			f.swap(q.Companion)
+			f.Chapters = map[string]int{q.Companion: len(f.story(q.Companion).Steps)}
+			if id == memoryID(q.Companion, 1) {
+				f.questItem("pledge:"+q.Companion+":1", 1)
+			}
+			if q.After != "" {
+				f.questItem("done:"+memoryID(q.Companion, 0), 1)
+				if q.After != "opening" {
+					f.questItem("done:"+q.After, 1)
+				}
+			}
+			if len(q.Salvage) == 0 || f.questDirections(q).To != q.To {
+				t.Fatal("missing hunt or lost original gathering directions")
+			}
+			f.warp(f.place(q.NPC).point)
+			checkEmpty := func(e *foeState) {
+				t.Helper()
+				var p lootPile
+				f.salvageQuest(e, &p)
+				if len(p.Items) != 0 {
+					t.Fatal("unexpected delivery", p.Items)
+				}
+			}
+			e := f.foe(q.Salvage[0])
+			f.openSchool()
+			checkEmpty(e)
+			if !f.questAction("quest:accept:"+id) || f.questDirections(q).To != q.SearchArea {
+				t.Fatal("missing untrained directions", f.Progress.Message)
+			}
+			studies := f.Studies
+			f.Studies = nil
+			checkEmpty(e)
+			f.Studies = studies
+			checkEmpty(f.foe("bank"))
+			away := *e
+			away.point = f.place("camp").point
+			checkEmpty(&away)
+			party := f.Lineup
+			clear(f.Lineup[:])
+			checkEmpty(e)
+			f.Lineup = party
+			for _, patrol := range q.Salvage {
+				foe := f.foe(patrol)
+				var p lootPile
+				f.salvageQuest(foe, &p)
+				if foe.Level < q.Level-1 || foe.Level > q.Level+1 || len(p.Items) != 1 || p.Items[0].Delivery != q.ID || p.Items[0].Value != 0 {
+					t.Fatal("invalid local salvage", patrol, p.Items)
+				}
+			}
+			f.AutoLoot = false
+			f.warp(e.point)
+			f.hit(e, 0, e.HP+100, "attack")
+			if f.progress(q) != 0 || !strings.Contains(f.questDirections(q).Objective, "Loot "+f.material(q.Item).Name+" from") {
+				t.Fatal("missing pickup directions", f.questDirections(q))
+			}
+			checkEmpty(e)
+			if id == "bond_rook_2" {
+				path := filepath.Join(t.TempDir(), "delivery.json")
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				reloaded, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = reloaded
+				checkEmpty(e)
+			}
+			f.takeLoot(e.LootID + ":" + q.Item)
+			if f.progress(q) != 1 || f.count(q.Item) != 0 || f.salvageLoot(q) != nil {
+				t.Fatal("pickup did not credit only this delivery", f.progress(q), f.count(q.Item))
+			}
+			if q.Goal > 2 {
+				f.give(q.Item, 1)
+			}
+			f.AutoLoot = true
+			for i := f.progress(q); i < q.Goal; i++ {
+				p := lootPile{point: e.point}
+				f.salvageQuest(e, &p)
+				if f.drop(p) != "" || f.progress(q) != i+1 {
+					t.Fatal("auto-loot failed")
+				}
+			}
+			checkEmpty(e)
+			if f.hostStatus(q) != "ready" || f.questAction("quest:"+id) {
+				t.Fatal("expected local turn-in")
+			}
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:"+id) || f.questAction("quest:"+id) || f.count(q.Item) != 0 {
+				t.Fatal("incorrect hand-in", f.Progress.Message)
+			}
+			checkEmpty(e)
+		})
+	}
+}

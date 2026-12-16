@@ -376,7 +376,9 @@ func _present(pile: Dictionary) -> void:
 		return
 	for item in pile.items:
 		var detail := str(item.rarity).capitalize()
-		if item.slot:
+		if item.get("delivery"):
+			detail = item.description
+		elif item.slot:
 			detail += " · Lv %d · %s" % [item.level, str(item.slot).capitalize()]
 		elif item.quantity > 1:
 			detail += "   ·   ×%d" % item.quantity
@@ -384,7 +386,7 @@ func _present(pile: Dictionary) -> void:
 		var row := _line(item.id, art, item.name, detail, _color(item))
 		if item.slot:
 			_inspector(row, item)
-		elif item.get("description"):
+		elif item.get("description") and not item.get("delivery"):
 			row.tooltip_text += "\n" + item.description
 	if _reading:
 		_read(_reading)

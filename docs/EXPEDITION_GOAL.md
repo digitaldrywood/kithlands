@@ -35,6 +35,7 @@ it complete.
 - [x] Test untrained heroes on the four Far Roads supply steps, Sunwash, both nettle deliveries and the four village and companion commissions. Preserve the trained routes and separate payment from turn-in.
 - [x] Walk all nine starter errands from fresh saves with manual movement and reload during each. Check [Kit at range and nearby](proofs/expedition-ecology-60D37F0O/distance.webp), guild lessons and town assignments on Mac and Chrome.
 - [x] Resume [856 prior saves and 64 distinct story checkpoints](SAVE_MIGRATION_SOAK.md#december-15-quest-and-movement-checks) and test all 38 current combinations as founders and recruits.
+- [x] Provide a local [quest loot route](proofs/expedition-leads-xZaz2cUH/crystal.webp) for all 12 gathering-dependent companion deliveries. Verify manual pickup and auto-loot.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
