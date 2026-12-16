@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Choosing work by level
+
+The journal separates [offers](proofs/expedition-leads-xZaz2cUH/new.webp) and [accepted work](proofs/expedition-leads-xZaz2cUH/old.webp) on Mac above and Chrome below. The [portrait browser](proofs/expedition-leads-xZaz2cUH/touch.webp) shows both tabs from a level-one save. The current mission and pins take precedence. Within ordinary leads, the tracker prefers local work, turn-ins, then accepted quests and offers close to the player's level. This ordering leaves eligibility, levels and XP unchanged.
+
+The [minimap fixture](proofs/expedition-leads-xZaz2cUH/minimap.webp) shows a gold exclamation mark for offers and silver and gold question marks for active and ready quests. Map guidance respects fog and tracking. The level-five gate patrol now matches the bell quest. The Queen remains level seven. Rook and Vara get tree directions until the Amber arch opens. Reaching a boss room no longer points to the exit before victory.
+
+Field journal, atlas and quest sheet scripts passed, along with TestJournalOfferRegions, TestVaultGateDifficulty, TestBondBossDirections and TestVaultRewardDirections. The local preview used a copy of the shared data from a4e4f5db.
+
 ## December 15 · Quest interaction range
 
 [Kit at the quay on Mac and Chrome](proofs/expedition-ecology-60D37F0O/distance.webp) uses an older offer save. A distant click shows Move closer. Ground input followed by F opens the offer. The field now applies the same rule to fellowship, heritage and frontier objectives. In range, asking to interact does not queue a path. TestQuestSiteReach checks the world sites and TestRemoteQuestAction covers the live request boundary.

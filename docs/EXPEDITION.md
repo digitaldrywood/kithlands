@@ -10,6 +10,8 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 ## Taking and finishing quests
 
+Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.
+
 Walk up to a resident and press F or click them. Pick a quest and choose Accept quest. Tracking in J shows the direction on your map. Walk there, do the work and return to the marked host to collect the reward. Use Farewell to leave without committing.
 
 Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched.

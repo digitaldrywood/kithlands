@@ -1,5 +1,6 @@
 extends RefCounted
 ## Route selection and field notes use the same snapshot as the journal.
+enum Tab { ALL, ACTIVE, OFFERS, DONE, RESCUE, GUIDE, BONDS, TRAILS }
 const NOTES := [
 	[
 		"compass",
@@ -149,9 +150,9 @@ const NOTES := [
 
 
 static func entries(book) -> Array:
-	if book.category == 4:
+	if book.category == Tab.GUIDE:
 		return notes()
-	if book.category == 6:
+	if book.category == Tab.TRAILS:
 		return book.trails.entries(book.state)
 	return book._journal()
 
@@ -171,6 +172,46 @@ static func notes() -> Array:
 				"tip": topic[5]
 			}
 		)
+	return rows
+
+
+static func priority(q: Dictionary, level: int) -> int:
+	if q.done:
+		return 9
+	if q.get("local", false):
+		return 0
+	if q.ready:
+		return 1 if q.get("action", "").begins_with("quest:") else 2
+	var gap := int(q.get("level", level)) - level
+	var offer := int(q.get("offer", false))
+	if gap >= 3:
+		return 7 + offer
+	if gap < -2:
+		return 5 + offer
+	return 3 + offer
+
+
+static func before(a: Dictionary, b: Dictionary, level: int) -> bool:
+	var left := priority(a, level)
+	var right := priority(b, level)
+	if left != right:
+		return left < right
+	if left <= 2 or a.done:
+		return false
+	var delta_a := int(a.get("level", level)) - level
+	var delta_b := int(b.get("level", level)) - level
+	if absi(delta_a) != absi(delta_b):
+		return absi(delta_a) < absi(delta_b)
+	if delta_a != delta_b:
+		return delta_a < delta_b
+	return a.get("action", "").begins_with("quest:") and not b.get("action", "").begins_with("quest:")
+
+
+static func ordered(quests: Array, level: int) -> Array:
+	var rows := []
+	var less := before.bind(level)
+	for quest in quests:
+		rows.insert(rows.bsearch_custom(quest, less, false), quest)
 	return rows
 
 
@@ -194,19 +235,15 @@ static func tracked(info: Dictionary) -> Dictionary:
 		for quest in info.quests:
 			if quest.done:
 				continue
-			if id == quest.id or (id.is_empty() and quest.get("local", false)):
+			if id == quest.id:
 				return quest
-			if (
-				pick.is_empty()
-				or (quest.ready and not pick.ready)
-				or quest.action.begins_with("quest:")
-			):
+			if pick.is_empty() or before(quest, pick, info.get("level", 1)):
 				pick = quest
 	if (
 		frontier
 		and frontier.available
 		and (not frontier.done or frontier.get("next_expedition"))
-		and (id == "confluence" or not pick.get("ready", false))
+		and (id == "confluence" or (not pick.get("local") and not pick.get("ready") and (pick.is_empty() or pick.get("offer"))))
 	):
 		return frontier
 	return pick
@@ -402,7 +439,7 @@ static func preferred(items: Dictionary, route: String, pin: String) -> String:
 	var first := ""
 	for key in items:
 		var q: Dictionary = items[key]
-		if q.get("active") or q.get("prologue") or q.get("action", "").begins_with("quest:"):
+		if q.get("active") or q.get("prologue") or (q.ready and q.get("action", "").begins_with("quest:")):
 			return key
 		if (
 			first.is_empty()
@@ -480,6 +517,9 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 	elif tracked_now:
 		status = "Tracking"
 		tint = book.GOLD
+	elif entry.get("offer"):
+		status = "Offer"
+		tint = book.GOLD
 	elif entry.ready:
 		status = "Ready"
 		tint = Color("8de0b2")
@@ -498,13 +538,16 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
 		return caption_text
-	var state := "In progress"
+	var state := "Offer" if e.get("offer") else "In progress"
 	if e.id == book.state.get("pinned", ""):
 		state = "Pinned" if book.route_id == e.id else "Pin paused"
 	elif book.route_id == e.id:
 		state = "Tracking"
 	var details := PackedStringArray([state])
-	if e.progress:
+	if e.get("offer"):
+		if state != "Offer":
+			details.append("Offer")
+	elif e.progress:
 		details.append(str(e.progress))
 	var site: String = str(e.action).trim_prefix("use:")
 	if e.action.begins_with("use:") and book.journal_sites.has(site):
@@ -520,12 +563,13 @@ static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
 		if e.reward:
 			lines.append("[color=#9aafbc]Reward[/color]   " + e.reward)
 		return
+	var place := "[color=#a8cbe1]%s[/color]   ·   " % e.region if e.get("region") else ""
 	if e.ready:
-		lines.append("[color=#8de0b2]Ready to claim[/color]    " + e.reward)
+		lines.append(place + "[color=#8de0b2]Ready to claim[/color]    " + e.reward)
 		if not e.action and e.label:
 			lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
-		lines.append("[color=#f3ce87]%s[/color]" % e.objective)
+		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		if e.reward:
 			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
 	lines.append("[color=#becbd6]" + e.description + "[/color]")

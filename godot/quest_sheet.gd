@@ -19,6 +19,7 @@ const STATES := {"offer": "Quest available", "active": "In progress", "ready": "
 const PAGE_SIZE := 3
 const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 
+var hero_level := 1
 var topics: Array = []
 var selected := ""
 var page := 0
@@ -155,7 +156,11 @@ func _turn(step: int) -> void:
 		row.accessibility_name = row.tooltip_text
 		row.add_theme_stylebox_override("normal", style)
 		row.add_theme_stylebox_override("disabled", style)
-		row.add_theme_color_override("font_color", GOLD if topic.status in ["offer", "ready"] else CREAM)
+		var color := GOLD if topic.status == "ready" else CREAM
+		if topic.status == "offer":
+			color = preload("res://field_journal.gd").level_color(topic.level, hero_level)
+		row.add_theme_color_override("font_color", color)
+		row.add_theme_color_override("font_disabled_color", color if current else CREAM.darkened(.35))
 		row.disabled = current or topic.status == "done" or accept.disabled
 
 

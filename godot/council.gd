@@ -109,8 +109,10 @@ func refresh(data: Dictionary) -> void:
 	if not update.get("replies") is Array:
 		update = update.duplicate()
 		update.replies = []
-	if card == update:
+	var level := int(data.get("level", 1))
+	if card == update and sheet.hero_level == level:
 		return
+	sheet.hero_level = level
 	if card.get("hero_id", "") != update.hero_id:
 		handle_escape()
 	selected = ""

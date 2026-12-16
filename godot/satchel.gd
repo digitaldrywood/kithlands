@@ -555,7 +555,7 @@ func show_page(id: String, destination := "") -> void:
 		if page in ["party", "bag", "craft"]:
 			b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if page in ["bag", "craft", "garden"]:
+		if page in ["bag", "craft", "garden", "quests"]:
 			b.add_theme_font_size_override("font_size", 15)
 		filters.add_child(b)
 	var at_station: bool = page == "craft" and state.get("station", "") != ""
@@ -565,7 +565,7 @@ func show_page(id: String, destination := "") -> void:
 		_filter(bag_filter, bag_selection)
 		_focus_gear(bag_selection)
 	else:
-		_filter(3 if visit else 4 if help else 1 if at_station or mission or powers else 0)
+		_filter(3 if visit else Journal.Tab.GUIDE if help else 1 if at_station or mission or powers else 0)
 	if at_station and destination == bench_target and items.has(planned_recipe):
 		_select(planned_recipe)
 		call_deferred("_reveal_selection")
@@ -628,10 +628,10 @@ func _story() -> Dictionary:
 
 
 func _journal() -> Array:
-	var quests := _array("quests")
-	if category == 2 and state.get("recent"):
+	var quests := Journal.ordered(_array("quests"), state.get("level", 1))
+	if category == Journal.Tab.DONE and state.get("recent"):
 		quests = [Journal.rewards(state.recent)] + quests
-	if category == 5:
+	if category == Journal.Tab.BONDS:
 		return quests.filter(func(q): return q.has("companion"))
 	var entry: Dictionary = {}
 	if state.get("frontier") and state.frontier.get("name", ""):
@@ -639,7 +639,7 @@ func _journal() -> Array:
 		if entry.get("next_expedition"):
 			entry.done = false
 		entry.merge({"ready": false, "id": "confluence", "expedition": true})
-	if category == 3:
+	if category == Journal.Tab.RESCUE:
 		return [entry] if entry else []
 	if entry and entry.active:
 		return [entry] + quests
@@ -875,8 +875,12 @@ func _include(record: Dictionary) -> bool:
 					and (category == 1 or record.id in _array("surplus"))
 				)
 		"quests":
-			if category in [1, 2]:
-				return record.done == (category == 2)
+			if category == Journal.Tab.DONE:
+				return record.done
+			if category == Journal.Tab.ACTIVE:
+				return not record.done and not record.get("offer") and (not record.get("expedition") or record.get("active"))
+			if category == Journal.Tab.OFFERS:
+				return record.get("offer", false) and not record.done
 		"craft":
 			return (
 				(category != 1 or Exchange.here(state, record))
@@ -945,7 +949,7 @@ func _update() -> void:
 			call_deferred("_reveal_selection")
 		if page == "roster" and _story() and items.has("roster/" + _story().id):
 			selection = "roster/" + _story().id
-		if page == "quests" and category not in [2, 4, 6]:
+		if page == "quests" and category not in [Journal.Tab.DONE, Journal.Tab.GUIDE, Journal.Tab.TRAILS]:
 			selection = Journal.preferred(items, route_id, state.get("pinned", ""))
 			call_deferred("_reveal_selection")
 	for key in rows.keys():
@@ -1020,7 +1024,13 @@ func _update() -> void:
 		var message := "Nothing here yet. Explore the Vale or change the filter."
 		if page == "garden":
 			message = "Choose a seed near an open plot to start a crop."
-		if page == "quests" and category == 5:
+		if page == "quests" and category == Journal.Tab.ACTIVE:
+			heading.text = "No active quests"
+			message = "Open Offers to find a quest, then speak to its giver in person."
+		if page == "quests" and category == Journal.Tab.OFFERS:
+			heading.text = "No open offers"
+			message = "Finish an active quest or visit another region to find more work."
+		if page == "quests" and category == Journal.Tab.BONDS:
 			heading.text = "Homeland bonds"
 			message = (
 				"Finish a homeland story and bring its hero to the Vale. Their council choice "

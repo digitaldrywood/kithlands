@@ -81,7 +81,32 @@ func _check_optional_tasks() -> void:
 	assert("".join(lines).contains("[url=legacy]") and "".join(lines).contains("[url=fellow]"))
 
 
+func _check_offers() -> void:
+	var easy := {"id": "easy", "level": 1, "done": false, "ready": false, "offer": true, "action": "quest:accept:easy", "progress": "Available"}
+	var hard := easy.duplicate()
+	hard.merge({"id": "hard", "level": 8, "action": "quest:accept:hard"}, true)
+	var active := easy.duplicate()
+	active.merge({"id": "active", "level": 4, "offer": false, "action": "use:abbey"}, true)
+	var ready := active.duplicate()
+	ready.merge({"id": "claim", "ready": true, "action": "quest:claim"}, true)
+	var info := {"level": 1, "quests": [hard, active, easy]}
+	assert(Journal.route_id(info) == "easy")
+	info.level = 4
+	assert(Journal.route_id(info) == "active")
+	info.level = 8
+	assert(Journal.route_id(info) == "hard")
+	info.quests = [ready, hard, easy]
+	assert(Journal.route_id(info) == "claim")
+	info.pinned = "easy"
+	assert(Journal.route_id(info) == "easy")
+	var rows := Journal.ordered(info.quests, 1)
+	assert(rows == [ready, easy, hard] and info.quests == [ready, hard, easy])
+	var book := {"state": info, "route_id": "easy", "journal_sites": {}}
+	assert(Journal.heading(book, hard, "") == "Offer")
+
+
 func _initialize() -> void:
+	_check_offers()
 	_check_optional_tasks()
 	_check_tracking()
 	assert(Journal.ranked_name({"level": 3, "name": "Ford"}) == "Lv 3  ·  Ford")

@@ -201,6 +201,70 @@ func _check_region_levels() -> void:
 	chart.free()
 
 
+func _check_hosts() -> void:
+	var a := ATLAS.new()
+	var host := {"id":"warden", "kind":"npc", "name":"Elin", "x":1., "z":3.}
+	a.world = {"areas":[], "sites":[host]}
+	var data := {"leader":0, "party":[{"x":1., "z":2.}], "quest_hosts":{"warden":"offer"}}
+	a.update_state(data)
+	a.hover = host
+	for expanded in [false, true]:
+		a.expanded = expanded
+		check(a._site_badge(host) == "folk", "No status through unexplored fog")
+	data.survey_rev = 1
+	data.surveyed = [[0,0]]
+	a.update_state(data)
+	for expanded in [false, true]:
+		a.expanded = expanded
+		for status in ["offer", "active", "ready"]:
+			data.quest_hosts.warden = status
+			check(a._site_badge(host) == status, "Current quest status")
+			check(PANEL._hint(a).contains(ATLAS.HOST_LABELS[status]), "Host hover status")
+		data.hide_objective = true
+		check(a._site_badge(host) == "folk", "Journal tracking off")
+		data.hide_objective = false
+		a.options.objective = false
+		check(a._site_badge(host) == "folk", "Compass tracking off")
+		a.options.objective = true
+	data.erase("quest_hosts")
+	check(a._site_badge(host) == "folk", "No stale quest marker")
+	data.detour = {"host":"warden", "status":"offer"}
+	check(a._site_badge(host) == "offer", "Starter errand host")
+	data.detour.status = "done"
+	check(a._site_badge(host) == "folk", "Finished errand")
+	a.options.free()
+	a.free()
+
+
+func _host_proof(out: String) -> void:
+	var stage := SubViewport.new()
+	stage.size = Vector2i(1088, 842)
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(stage)
+	var chart := ATLAS.new()
+	stage.add_child(chart)
+	var path := ProjectSettings.globalize_path("res://../shared/field_world.json")
+	chart.world = JSON.parse_string(FileAccess.get_file_as_string(path))
+	chart.options.magnification = 0
+	var cells := [[-7,-1], [-14,-9], [-5,-14], [-9,-8]]
+	chart.update_state({
+		"leader":0, "party":[{"x":-34., "z":-30.}], "available":[],
+		"survey_rev":cells.size(), "surveyed":cells,
+		"quest_hosts":{"warden":"offer", "farmer":"ready", "hermit":"active", "shaft":"offer"}
+	})
+	for expanded in [false, true]:
+		chart.expanded = expanded
+		chart.layout()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var image := stage.get_texture().get_image()
+		if not expanded:
+			image = image.get_region(Rect2i(chart.position, chart.size))
+		var file := "atlas.png" if expanded else "minimap.png"
+		check(image.save_png(out.path_join(file)) == OK, "Atlas host proof")
+	stage.free()
+
+
 func _check_map_clicks() -> void:
 	var chart := ATLAS.new()
 	root.add_child(chart)
@@ -235,6 +299,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_check_hosts()
+	var out := OS.get_environment("STUDIO_OUT")
+	if out and DisplayServer.get_name() != "headless":
+		await _host_proof(out)
 	_check_region_levels()
 	_check_map_clicks()
 	_check_vault()

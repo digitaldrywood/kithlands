@@ -56,12 +56,24 @@ func inspect(a) -> void:
 			continue
 		if resource(site):
 			resource_points.append(a.world_point(site))
-		elif a.options.objective and next and next == site.id:
+		elif a.options.objective and not a.frame.get("hide_objective") and next and next == site.id:
 			target_id = next
 			bearing = a.world_point(site) - a.center
 
 
 func icon(a, kind: String, p: Vector2, d: float, tint := Color.WHITE) -> void:
+	if kind in ["offer", "active", "ready"]:
+		var ink := Color("c1d0df") if kind == "active" else Color("ffdb55")
+		var radius := d * .5
+		a.draw_circle(p, radius, INK, true, -1, true)
+		a.draw_circle(p, radius * .86, ink, false, maxf(1., d * .06), true)
+		var mark := "!" if kind == "offer" else "?"
+		var font := ThemeDB.fallback_font
+		var pt := roundi(d * .79)
+		var offset := Vector2(-radius, pt * .36)
+		a.draw_string_outline(font, p + offset, mark, HORIZONTAL_ALIGNMENT_CENTER, d, pt, 1, ink)
+		a.draw_string(font, p + offset, mark, HORIZONTAL_ALIGNMENT_CENTER, d, pt, ink)
+		return
 	a.draw_texture_rect(
 		ASSETS.get(kind, ASSETS.quest), Rect2(p - Vector2.ONE * d / 2, Vector2.ONE * d), false, tint
 	)
@@ -181,6 +193,8 @@ func gathering(a) -> void:
 
 func local(a) -> void:
 	var houses: Array[Vector2] = []
+	var ordinary: Array[Dictionary] = []
+	var hosts: Array[Dictionary] = []
 	for site in a.world.sites:
 		if site.kind == "search" and site.id != target_id:
 			continue
@@ -189,6 +203,12 @@ func local(a) -> void:
 		var pos: Vector2 = a.project(a.world_point(site))
 		if not _visible(a, pos, 8):
 			continue
+		if a._host_status(site):
+			hosts.append(site)
+		else:
+			ordinary.append(site)
+	for site in hosts + ordinary:
+		var pos: Vector2 = a.project(a.world_point(site))
 		var badge: String = a._site_badge(site)
 		# The round map indicates a cluster of stores with one house. The
 		# expanded map still exposes every individual destination.

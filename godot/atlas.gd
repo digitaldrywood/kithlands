@@ -12,6 +12,7 @@ const DISTRICTS := {
 	"delta": Color("f2b473")
 }
 
+const HOST_LABELS := {"offer": "Quest available", "active": "In progress", "ready": "Turn in"}
 const GOLD := Color("eac17b")
 const INK := Color("101c21")
 const IVORY := Color("ffedc8")
@@ -634,7 +635,23 @@ func _woodlands() -> void:
 			)
 
 
+func _host_status(site: Dictionary) -> String:
+	if not options.objective or frame.get("hide_objective") or not site.has("x"):
+		return ""
+	var hosts = frame.get("quest_hosts")
+	var status: String = hosts.get(site.id, "") if hosts else ""
+	var detour = frame.get("detour")
+	if detour and detour.get("host") == site.id:
+		status = detour.get("status", "")
+	if status in HOST_LABELS and fog.known(world_point(site)):
+		return status
+	return ""
+
+
 func _site_badge(site: Dictionary) -> String:
+	var status := _host_status(site)
+	if status:
+		return status
 	return "quest" if _verse_guard(site) else _badge(site.get("prop", site.kind))
 
 
@@ -700,15 +717,18 @@ func _arrange() -> void:
 	pins.clear()
 	shortcuts.clear()
 	var visible_sites: Array = []
+	var hosts: Array = []
 	for site in world.sites:
 		if (wide_chart or site.kind == "search") and site.id != compass.target_id:
 			continue
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:
-				visible_sites.push_front(site)
+				hosts.push_front(site)
+			elif _host_status(site):
+				hosts.append(site)
 			else:
 				visible_sites.append(site)
-	for site in visible_sites:
+	for site in hosts + visible_sites:
 		var pos := project(world_point(site))
 		if not map.grow(-5).has_point(pos):
 			continue

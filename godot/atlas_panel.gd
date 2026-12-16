@@ -132,10 +132,11 @@ static func _button(a, box: Rect2, site: Dictionary):
 	var text: String = site.name
 	if site.id == a.frame.get("mount", {}).get("vendor", ""):
 		text = "Trade & stable"
-	var icon: String = a._badge(site.get("prop", site.kind))
+	var icon: String = a._site_badge(site)
 	if active:
 		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
-		icon = "quest"
+		if icon not in a.HOST_LABELS:
+			icon = "quest"
 	if not active and site.kind == "dial" and a.fog.known(a.world_point(site)):
 		var tree := _tree_status(site, int(a.frame.get("lights", 0)))
 		if tree:
@@ -161,6 +162,13 @@ static func _legend(a, start: Vector2, height: float):
 	if a.story:
 		keys[4] = "heritage"
 		labels[4] = "Heritage puzzle"
+	if a.pins.any(func(pin): return not a._host_status(pin.site).is_empty()):
+		if a.portrait or height < 214:
+			keys = ["folk", "leader", "portal"]
+			labels = ["People", "Party leader", "Gates & bells"]
+		for status in a.HOST_LABELS:
+			keys.append(status)
+			labels.append(a.HOST_LABELS[status])
 	if a.portrait:
 		var columns := 2 if height > 102 else 3
 		var stride := minf(40., height / ceilf(6. / columns))
@@ -178,7 +186,7 @@ static func _legend(a, start: Vector2, height: float):
 		return
 	a.draw_line(start - Vector2(96, 0), start + Vector2(96, 0), Color("886936"), 1)
 	a._caption(start + Vector2.DOWN * 18, "M A P   K E Y", 12, a.GOLD)
-	var stride := minf(29., (height - 25.) / 6.)
+	var stride := minf(29., (height - 25.) / keys.size())
 	for i in keys.size():
 		var p := start + Vector2.DOWN * (25. + (i + .5) * stride)
 		a.compass.icon(a, keys[i], p - Vector2(76, 0), minf(23., stride - 1.))
@@ -307,6 +315,9 @@ static func _hint(a) -> String:
 	if a.hover:
 		if a.hover.id == a.compass.target_id and not a.fog.known(a.world_point(a.hover)):
 			return "Tracked objective"
+		var status: String = a._host_status(a.hover)
+		if status:
+			return a.hover.name + " · " + a.HOST_LABELS[status]
 		return a.hover.name
 	if a.map.has_point(a.mouse) and not a.fog.known(a.unproject(a.mouse)):
 		return "Unexplored"

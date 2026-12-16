@@ -93,9 +93,12 @@ func _topics(council, orders: Array) -> void:
 		"errand": {"status": "offer", "level": first.level, "count": 0, "goal": first.goal, "xp": first.xp, "gold": first.gold},
 		"replies": [{"id": "accept:" + first.id, "label": "Accept quest"}]
 	}
-	council.refresh({"council": card.duplicate(true)})
+	council.refresh({"council": card.duplicate(true), "level": 9})
 	council.show_dialogue()
 	var sheet = council.sheet
+	assert(sheet.rows[0].get_theme_color("font_disabled_color") == Color("a6afb6"))
+	council.refresh({"council": card.duplicate(true), "level": 1})
+	assert(sheet.rows[0].get_theme_color("font_disabled_color") == Color("ffe165"))
 	assert(sheet.rows[0].disabled and sheet.rows[1].visible and sheet.rows[2].visible)
 	assert(sheet.face.texture == Council.HUD.SCROLL and not sheet.item.visible)
 	assert(sheet.next.visible and not sheet.next.disabled and sheet.previous.disabled)
