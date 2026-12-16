@@ -237,6 +237,25 @@ func run() -> void:
 		check(bell.global_position == Vector3(298., 1., 1.15), "bell position")
 	await create_timer(3.7).timeout
 	check(fx.voices == 0, "toll cleanup")
+	var longest := 0.
+	for row in [
+		["flood", "breaker", 1.16], ["drain", "mend", .86],
+		["undertow", "tide", .66], ["undertow_echo", "splash", .81],
+	]:
+		var event := {"label": row[0], "x": 483., "z": 123.}
+		var before := fx.voices
+		fx.rupture(event)
+		fx.rupture(event)
+		check(fx.voices == before + 1, row[0] + " duplicate wave")
+		var wave := fx.get_child(-1) as AudioStreamPlayer3D
+		check(wave.stream == fx.sounds[row[1]] and wave.bus == &"Effects", "wave routing")
+		check(is_equal_approx(wave.pitch_scale, row[2]), row[0] + " wrong pitch")
+		check(wave.max_db == wave.volume_db and wave.volume_db <= -11., "wave gain")
+		check(wave.global_position == Vector3(483., 1., 123.), "wave position")
+		longest = maxf(longest, wave.stream.get_length() / wave.pitch_scale)
+	check(longest < 1.9, "wave overlaps the aftershock")
+	await create_timer(longest + .55).timeout
+	check(fx.voices == 0, "wave cleanup")
 	climate.queue_free()
 	sky.motes.free()
 	sky.sun.free()

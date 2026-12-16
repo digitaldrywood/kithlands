@@ -1242,6 +1242,15 @@ func play_event(hit: Dictionary) -> void:
 		source.gesture(hit.kind, hit.get("projectile", ""))
 	if not target or target.position.distance_to(center) > 18:
 		return
+	if hit.get("drained_from"):
+		var victim = actors.get(hit.drained_from)
+		if victim and victim.visible and target.visible:
+			feedback.spell(
+				victim.position + Vector3.UP * victim.anchor_height * .6,
+				target.position + Vector3.UP * target.anchor_height * .52,
+				Color("ffd782"), true, false, Callable(), target, "", true,
+				shelf.settings.values.motion > 0
+			)
 	if (
 		source and source.bones and source.visible
 		and source.casts(hit.kind, hit.get("projectile", ""))

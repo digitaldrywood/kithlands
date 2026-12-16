@@ -59,6 +59,18 @@ func TestQueenRelease(t *testing.T) {
 	})
 }
 
+func TestArchivistRelease(t *testing.T) {
+	testBossRelease(t, "archivist", "undertow_echo", []releaseCase{
+		{"flood", "Flood pulse", "flood", 100, 100},
+		{"drain", "Memory drain", "drain", 50, 50},
+		{"undertow", "Undertow", "undertow", 20, 20},
+		{"flood_to_drain", "Flood pulse", "flood", 100, 50},
+		{"drain_to_undertow", "Memory drain", "drain", 50, 20},
+		{"escape", "Undertow", "undertow", 20, 20},
+		{"interrupt", "Memory drain", "", 50, 50},
+	})
+}
+
 func TestVesperRelease(t *testing.T) {
 	testBossRelease(t, "warden_hound", "briar", []releaseCase{
 		{"briar", "Briar circle", "briar", 100, 100},
@@ -86,7 +98,18 @@ func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
 			}
 			e := &f.Foes[i]
 			// Raise only the encounter level to exercise the follow-up cast.
-			e.Level = f.rules.Resonance.Level
+			e.Level = max(e.Level, f.rules.Resonance.Level)
+			if kind == "archivist" {
+				index := slices.IndexFunc(f.rescue.Stages, func(s frontierStep) bool { return s.Patrol == e.ID })
+				if index < 0 {
+					t.Fatal("missing archive stage")
+				}
+				f.Rescue = rescueState{Index: index, Active: true, Secured: map[string]bool{}}
+				for _, id := range f.frontierStage().Wardens {
+					f.Rescue.Secured[id] = true
+				}
+				f.deployFrontier()
+			}
 			f.warp(e.point)
 			for j := range f.Members {
 				f.Members[j] = e.add(point{0, 1})
@@ -111,6 +134,7 @@ func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
 				if label == "" {
 					f.resolveCast("interrupt", e)
 				}
+				enemyHP := e.HP
 				f.advanceFoe(i, duration)
 				f.advanceFoe(i, .01)
 				var impacts []fieldEvent
@@ -126,7 +150,10 @@ func testBossRelease(t *testing.T, kind, echo string, cases []releaseCase) {
 				} else if len(impacts) != 1 || impacts[0] != want {
 					t.Fatalf("wanted one %+v, got %+v", want, impacts)
 				}
-				if (evade || label == "") && (f.Progress.HP != hp || liveBlast(e)) {
+				if !evade && label != "" && f.Progress.HP == hp {
+					t.Fatal("release missed a party standing inside the mark")
+				}
+				if (evade || label == "") && (f.Progress.HP != hp || e.HP != enemyHP || liveBlast(e)) {
 					t.Fatal("avoided cast damaged the party or left a warning")
 				}
 			}

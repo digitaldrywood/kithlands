@@ -217,17 +217,18 @@ type fieldEnemy struct {
 }
 
 type fieldEvent struct {
-	Projectile string  `json:"projectile,omitempty"`
-	Passive    bool    `json:"passive,omitempty"`
-	Label      string  `json:"label,omitempty"`
-	X          float64 `json:"x"`
-	Z          float64 `json:"z"`
-	Radius     float64 `json:"radius,omitempty"`
-	Duration   float64 `json:"duration,omitempty"`
-	Actor      string  `json:"actor"`
-	Target     string  `json:"target"`
-	Amount     int     `json:"amount"`
-	Kind       string  `json:"kind"`
+	DrainedFrom string  `json:"drained_from,omitempty"`
+	Projectile  string  `json:"projectile,omitempty"`
+	Passive     bool    `json:"passive,omitempty"`
+	Label       string  `json:"label,omitempty"`
+	X           float64 `json:"x"`
+	Z           float64 `json:"z"`
+	Radius      float64 `json:"radius,omitempty"`
+	Duration    float64 `json:"duration,omitempty"`
+	Actor       string  `json:"actor"`
+	Target      string  `json:"target"`
+	Amount      int     `json:"amount"`
+	Kind        string  `json:"kind"`
 }
 
 type fieldOption struct {

@@ -184,6 +184,26 @@ func TestFieldArchiveWard(t *testing.T) {
 	if e.HP <= hp {
 		t.Fatal("missing memory drain")
 	}
+	found := 0
+	for _, event := range f.events {
+		if event.DrainedFrom != "" {
+			found++
+			if event.DrainedFrom != "0" || event.Actor != e.ID || event.Target != e.ID || event.Kind != "mend" || event.Amount != hp-e.HP {
+				t.Fatal("incorrect drain source or amount", event)
+			}
+		}
+	}
+	if found != 1 {
+		t.Fatal("expected a single drain", found)
+	}
+	f.events = nil
+	e.HP = e.MaxHP
+	f.hurt(e, 0, 5, true)
+	for _, event := range f.events {
+		if event.DrainedFrom != "" {
+			t.Fatal("full health drain", event)
+		}
+	}
 }
 
 func TestFieldConfluenceResumeEveryStation(t *testing.T) {

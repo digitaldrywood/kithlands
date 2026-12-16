@@ -814,7 +814,7 @@ func (f *fieldSession) hurtBy(e *foeState, victim, power int, heavy bool, cast s
 		drained := min(amount, e.MaxHP-e.HP)
 		e.HP += drained
 		if drained > 0 {
-			f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -drained, Kind: "mend"})
+			f.events = append(f.events, fieldEvent{Actor: e.ID, Target: e.ID, Amount: -drained, Kind: "mend", DrainedFrom: strconv.Itoa(victim)})
 		}
 	}
 	impact := fieldEvent{Actor: e.ID, Target: strconv.Itoa(victim), Amount: amount, Kind: "hit"}

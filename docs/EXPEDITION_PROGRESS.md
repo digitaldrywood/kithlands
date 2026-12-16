@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The Undertow Archivist
+
+The Archivist opens with a [breaker](proofs/expedition-undertow-yLNbItaR/web-0.webp), draws [golden script](proofs/expedition-undertow-yLNbItaR/web-1.webp) into the current and finishes with a [whirlpool](proofs/expedition-undertow-yLNbItaR/web-2.webp). The [aftershock](proofs/expedition-undertow-yLNbItaR/echo.webp) lands separately. Only health actually restored draws a trail from a hero. The drain cue ends before the second impact.
+
+Inspected [flood](proofs/expedition-undertow-yLNbItaR/mac-0.webp), [drain](proofs/expedition-undertow-yLNbItaR/mac-1.webp), [undertow](proofs/expedition-undertow-yLNbItaR/mac-2.webp) and [reduced motion](proofs/expedition-undertow-yLNbItaR/quiet.webp) on Metal. Isolated saves controlled health and positions before a server windup. Chromium recorded zero, two and two drains. Ran go test -race . -run '^Test(FieldArchiveWard|ArchivistRelease|QueenRelease|VesperRelease)$' -count=1 in server/cmd/mill_preview, make validate-data, make balance-sim, scripts/field_rupture_test.gd, godot --headless --path godot --script "$PWD/scripts/field_audio_test.gd" and FIELD_PORT=21021 bash scripts/expedition.command build. The final audio change was checked again in the second phase on Chromium.
+
 ## December 16 · Bells in the Inverted Belfry
 
 Each cast resolves at its original warning center and radius even if the Queen changes phase. Bell of dusk rings in brass on [Mac](proofs/expedition-toll-6vbsL64y/mac-0.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-0.webp). Shattered chime breaks into blue fragments on [Mac](proofs/expedition-toll-6vbsL64y/mac-1.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-1.webp). Final toll rises into eight points on [Mac](proofs/expedition-toll-6vbsL64y/mac-2.webp) and [Chrome](proofs/expedition-toll-6vbsL64y/web-2.webp). Compare the [warning](proofs/expedition-toll-6vbsL64y/warning.webp) to the [reduced-motion release](proofs/expedition-toll-6vbsL64y/quiet.webp). One shared mesh uses 3,024 triangles and one surface. The low-motion version holds the rim near the floor and removes airborne fragments. Frontier elites that borrow the Queen’s timings keep their own effects.

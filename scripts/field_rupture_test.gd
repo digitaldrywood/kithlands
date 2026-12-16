@@ -95,6 +95,7 @@ func _run() -> void:
 			break
 	var labels := ["choir", "forge", "keel", "briar", "briar_fire", "briar_frost", "vent", "surge"]
 	labels.append_array(Wave.TOLL.TYPES.keys())
+	labels.append_array(Wave.WAVES.keys())
 	for label in labels:
 		for quiet in [false, true]:
 			var release := Wave.new()
@@ -104,6 +105,10 @@ func _run() -> void:
 			if label.begins_with("briar"):
 				check(release.mesh == collar, "Extra collar for " + label)
 				check(paint.get_shader_parameter("season") == labels.find(label) - 3, "Wrong season")
+			elif Wave.WAVES.has(label):
+				check(release.mesh == original, "Redundant current mesh")
+				check(paint.shader == Wave.CURRENT, "Missing Archivist effect")
+				check(paint.get_shader_parameter("current") == Wave.WAVES[label], "Wrong current")
 			elif Wave.TOLL.TYPES.has(label):
 				check(release.mesh == Wave.TOLL.bell(), "Redundant bell mesh")
 				check(release.mesh.get_surface_count() == 1, "Extra bell draw")
