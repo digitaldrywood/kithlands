@@ -3,8 +3,83 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
+
+func TestPaidQuestJournal(t *testing.T) {
+	for _, mode := range []string{"current", "legacy", "missing"} {
+		t.Run(mode, func(t *testing.T) {
+			f := fresh(t)
+			f.warp(f.place("warden").point)
+			for _, id := range []string{"letter", "watch"} {
+				if !f.questAction("quest:accept:" + id) {
+					t.Fatal("missing offer", id)
+				}
+				for _, q := range f.questBook {
+					if q.ID == id {
+						for _, patrol := range q.Patrols {
+							f.questKill(f.foe(patrol))
+						}
+					}
+				}
+				if !f.questAction("quest:"+id) || f.questAction("quest:"+id) {
+					t.Fatal("invalid claim", id)
+				}
+			}
+			gear := f.Recent[0].Loot
+			if gear == "" || f.Recent[0].XP != 16 {
+				t.Fatal(f.Recent)
+			}
+			if mode != "current" {
+				f.PaidQuests = nil
+			}
+			if mode == "missing" {
+				f.Recent = nil
+			}
+			path := filepath.Join(t.TempDir(), "journal.json")
+			reload := func() {
+				t.Helper()
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				var err error
+				f, err = testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			reload()
+			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
+			f.Equipment = nil
+			for i := range 10 {
+				f.receipt("Later adventure", i, i, "")
+			}
+			reload()
+			if len(f.Recent) != 8 || f.Recent[7].Name != "Later adventure" || f.Progress.XP != f.rules.Levels[14] {
+				t.Fatal("invalid history", f.Recent)
+			}
+			want := map[string]string{"letter": "12 XP · 8 gold", "watch": "16 XP · 12 gold · " + gear}
+			for _, q := range f.frame(false).Quests {
+				if reward, ok := want[q.ID]; ok {
+					if mode == "missing" {
+						reward = ""
+					}
+					if !q.Done || q.Reward != reward || q.Action != "" || q.Objective != "" || strings.Contains(q.Description, "1/1") {
+						t.Errorf("%s reward %q, want %q", q.ID, q.Reward, reward)
+					}
+					delete(want, q.ID)
+				}
+				if q.ID == "mine" && !strings.HasPrefix(q.Reward, "4 XP · ") {
+					t.Errorf("open offer did not update %s", q.Reward)
+				}
+			}
+			if len(want) != 0 {
+				t.Fatal("missing finished chapters", want)
+			}
+		})
+	}
+}
 
 func TestContractReceipts(t *testing.T) {
 	f := contractParty(t, "alden")

@@ -260,6 +260,7 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	default:
 		return nil, errors.New("unknown expedition save version")
 	}
+	f.restorePayouts()
 	f.migrateOffers()
 	f.migratePatrols()
 	f.migrateMastery()
@@ -799,6 +800,7 @@ func (f *fieldSession) frame(init bool) fieldFrame {
 	f.storyFrame(&frame)
 	f.contractFrame(&frame)
 	f.frontierFrame(&frame)
+	f.paidRewards(frame.Quests)
 	frame.fieldJournal = f.journalView()
 	f.surveyFilters(&frame)
 	f.recoveryFrame(&frame)

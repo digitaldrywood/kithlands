@@ -233,7 +233,7 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		f.awardXP(xp)
 		f.Gold += p.Gold
 		prize := f.questGear(lockQuest, "", p.Quality, p.Level)
-		f.receipt(p.Name, xp, p.Gold, prize)
+		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", p.Name, xp, p.Gold, prize)
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin

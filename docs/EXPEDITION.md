@@ -283,9 +283,9 @@ benefits. The Counterweight adds damage during an enemy windup.
 
 ## Tracking
 
-Choose Journal → Done → Recent rewards to review the last eight recorded
-quest payouts, including the rolled equipment name. Existing saves begin
-recording on the next completion. Abandoned contracts are excluded.
+Press J and choose Done. Open a [finished quest](proofs/expedition-receipts-cwYkDpl5/earnings.webp) to see what you earned at turn-in. The amount stays the same as you level up. The equipment name stays on the page after you sell the item. Follow Read to revisit a finished chapter or Continue to inspect the next offer.
+
+Recent rewards lists the last eight payouts, including repeat trips. Abandoned contracts are excluded. Older saves can recover matching receipts still in that list. A quest without a surviving record can still be read.
 
 Use the minimap settings to change transparency and quest guidance.
 The cyan diamond marks your current hero. When party tracking is on, a blue

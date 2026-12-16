@@ -29,6 +29,12 @@ class Page:
 
 
 func _check_tracking() -> void:
+	var paid := PackedStringArray()
+	Journal._objective({"done": true, "reward": "16 XP · 12 gold · Gloves", "description": "Dusk"}, paid)
+	assert(paid.size() == 2 and paid[0].contains("Earned") and paid[0].ends_with("Gloves") and paid[1] == "Dusk")
+	var legacy := PackedStringArray()
+	Journal._objective({"done": true, "reward": "", "description": "Night"}, legacy)
+	assert(legacy == PackedStringArray(["Night"]))
 	var accepted := Page.new()
 	Journal.describe(accepted, {
 		"id": "confluence", "expedition": true, "available": true, "active": false,

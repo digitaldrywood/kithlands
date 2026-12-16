@@ -509,13 +509,11 @@ func (f *fieldSession) detourPayout(d storyDef) (int, string) {
 		return f.questXP(p.Level, p.XP), ""
 	}
 	name := f.slotLabel(p.Rewards[prize-1].Slot)
-	for _, receipt := range f.Recent {
-		if receipt.Name == p.Name {
-			if _, gear, ok := strings.Cut(receipt.Loot, " • "); ok {
-				name = gear
-			}
-			break
+	if paid, ok := f.PaidQuests[key]; ok {
+		if _, gear, found := strings.Cut(paid.Loot, " • "); found {
+			name = gear
 		}
+		return paid.XP, name
 	}
 	return f.Marks["paid_xp:"+key], name
 }
@@ -641,7 +639,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.Marks["prize:"+key] = selected + 1
 		f.Marks["paid_xp:"+key] = xp
 		f.awardXP(xp)
-		f.receipt(p.Name, xp, p.Gold, loot+" • "+gear.Name)
+		f.questReceipt(key, p.Name, xp, p.Gold, loot+" • "+gear.Name)
 		f.Progress.Message = p.Finish + " • +" + c.Reward + " • " + gear.Name
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {

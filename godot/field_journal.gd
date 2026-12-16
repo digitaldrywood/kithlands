@@ -598,9 +598,9 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 
 static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
 	if e.done:
-		lines.append(e.description)
 		if e.reward:
-			lines.append("[color=#9aafbc]Reward[/color]   " + e.reward)
+			lines.append("[color=#8de0b2]Earned[/color]   " + e.reward)
+		lines.append(e.description)
 		return
 	var place := "[color=#a8cbe1]%s[/color]   ·   " % e.region if e.get("region") else ""
 	if e.ready:

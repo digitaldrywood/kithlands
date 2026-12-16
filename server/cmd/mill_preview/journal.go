@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 // Keep a short company history. The item name is the actual roll, even after
 // the player sells, equips or upgrades the original item.
@@ -9,6 +12,77 @@ type questPayout struct {
 	Loot string `json:"loot,omitempty"`
 	XP   int    `json:"xp,omitempty"`
 	Gold int    `json:"gold,omitempty"`
+}
+
+func (f *fieldSession) recordPayout(id string, paid questPayout) {
+	if f.PaidQuests == nil {
+		f.PaidQuests = make(map[string]questPayout)
+	}
+	f.PaidQuests[id] = paid
+}
+
+func (f *fieldSession) questReceipt(id, name string, xp, gold int, loot string) {
+	f.receipt(name, xp, gold, loot)
+	f.recordPayout(id, f.Recent[0])
+}
+
+func (f *fieldSession) restorePayouts() {
+	if len(f.Recent) == 0 {
+		return
+	}
+	restore := func(id, name string, done bool) {
+		if _, ok := f.PaidQuests[id]; ok || !done {
+			return
+		}
+		for _, paid := range f.Recent {
+			if paid.Name == name {
+				f.recordPayout(id, paid)
+				return
+			}
+		}
+	}
+	for _, book := range [][]questDef{f.questBook, f.court.Dock.Homecoming, f.memories} {
+		for _, q := range book {
+			restore(q.ID, q.Name, f.done(q.ID))
+		}
+	}
+	for _, d := range f.storyDefs {
+		key := detourID(d.ID)
+		restore(key, d.Detour.Name, f.done(key))
+	}
+	for _, r := range f.wild.Regions {
+		restore(r.ID, r.Title, f.wildStep(r) == len(r.Steps))
+		restore(r.Hunt.Host, r.Hunt.Title, f.done(r.Hunt.Host))
+	}
+	restore(lockQuest, f.court.Dock.Name, f.done(lockQuest))
+	restore(f.wild.Crossing.ID, f.wild.Crossing.Title, f.Marks[passage] > 0)
+	restore(f.wild.Delta.Tale.ID, f.wild.Delta.Tale.Title, f.Marks[deltaDone] > 0)
+}
+
+func (f *fieldSession) paidRewards(rows []journalEntry) {
+	for i := range rows {
+		row := &rows[i]
+		if !row.Done {
+			continue
+		}
+		paid, ok := f.PaidQuests[row.ID]
+		if !ok {
+			if f.Marks["paid_xp:"+row.ID] == 0 {
+				row.Reward = ""
+			}
+			continue
+		}
+		row.Reward = fmt.Sprintf("%d XP · %d gold", paid.XP, paid.Gold)
+		if paid.Loot != "" {
+			row.Reward += " · " + paid.Loot
+		}
+		switch row.ID {
+		case f.wild.Crossing.ID:
+			row.Reward += " · two shortcuts"
+		case f.wild.Delta.Tale.ID:
+			row.Reward += " · packet boats"
+		}
+	}
 }
 
 func (f *fieldSession) receipt(name string, xp, gold int, loot string) {

@@ -666,7 +666,7 @@ func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quali
 	f.awardXP(xp)
 	f.Gold += gold
 	prize := f.questGear(id, "", quality, level)
-	f.receipt(title, xp, gold, prize)
+	f.questReceipt(id, title, xp, gold, prize)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", title, xp, gold, prize)
 	if f.Pinned == id {
 		f.Pinned = ""

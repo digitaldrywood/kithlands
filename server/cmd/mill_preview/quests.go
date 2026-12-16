@@ -42,13 +42,14 @@ type questDef struct {
 	Level, Goal, XP, Gold, Quality                                int
 }
 type fieldQuests struct {
-	ExplicitOffers bool           `json:"explicit_offers,omitempty"`
-	LocalPatrols   bool           `json:"local_patrols,omitempty"`
-	Replay         *bellRun       `json:"bell_run,omitempty"`
-	Replays        int            `json:"bell_runs,omitempty"`
-	Lock           *lockRun       `json:"ninth_lock,omitempty"`
-	Seed           int64          `json:"seed"`
-	Marks          map[string]int `json:"marks,omitempty"`
+	PaidQuests     map[string]questPayout `json:"paid_quests,omitempty"`
+	ExplicitOffers bool                   `json:"explicit_offers,omitempty"`
+	LocalPatrols   bool                   `json:"local_patrols,omitempty"`
+	Replay         *bellRun               `json:"bell_run,omitempty"`
+	Replays        int                    `json:"bell_runs,omitempty"`
+	Lock           *lockRun               `json:"ninth_lock,omitempty"`
+	Seed           int64                  `json:"seed"`
+	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
 	Subtask     bool   `json:"subtask,omitempty"`
@@ -625,6 +626,13 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		case "amber_gate":
 			row.Region = strings.TrimPrefix(dest.Name, "Descend into the ")
 		}
+		if row.Done {
+			row.Progress = "Complete"
+			row.Objective = ""
+			row.Ready = false
+			frame.Quests = append(frame.Quests, row)
+			continue
+		}
 		if len(q.Patrols) > 0 {
 			dest = f.patrolDestination(q)
 			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
@@ -640,7 +648,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if offer || row.Ready {
 			dest = npc
 		}
-		active := !offer && !row.Ready && !row.Done
+		active := !offer && !row.Ready
 		if active && dest.Kind == "merchant" {
 			row.Supply = q.Item
 		}
@@ -698,10 +706,7 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 			}
 		}
-		if row.Done {
-			row.Progress = "Complete"
-			row.Ready = false
-		} else if dest.ID != "" {
+		if dest.ID != "" {
 			row.Action = "use:" + dest.ID
 			row.Label = "Go to " + dest.Name
 			if dest.Kind == "search" {
@@ -791,7 +796,7 @@ func (f *fieldSession) questAction(action string) bool {
 			loot = append(loot, gear)
 			f.Progress.Message += "  •  " + gear
 		}
-		f.receipt(q.Name, q.XP, q.Gold, strings.Join(loot, " • "))
+		f.questReceipt(q.ID, q.Name, q.XP, q.Gold, strings.Join(loot, " • "))
 		return true
 	}
 	return false

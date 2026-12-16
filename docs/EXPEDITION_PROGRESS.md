@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · What Elin actually paid
+
+[Mac and Chrome journal pages](proofs/expedition-receipts-cwYkDpl5/earnings.webp) show a level-15 hero revisiting two level-one quests with an empty recent list and no remaining equipment. The Night Watch retains 16 XP, 12 gold and its named gauntlets. The next unclaimed offer shows 4 XP. Reading both chapters and the next offer in Chrome sent no actions and left the party in place.
+
+The first native view repeated the old patrol instructions and pushed the equipment below the fold. Completed Vale and companion rows now skip directions, and the receipt comes before the ending. The save keeps one payout per completed journal quest alongside eight recent payouts. Legacy saves recover matching receipts where available. Missing records do not turn into current-level estimates.
+
+The field suite passed 610 tests with 20 skips before the final layout change. Afterward 29 focused journal, receipt, Vale and companion tests passed. Rechecked 14 historical saves, archived origin journeys, nine errand hosts and receipts after eviction. Godot journal, host picking, quest sheet and road tests passed, as did Go vet, build, the other server packages, data validation and balance simulation.
+
 ## December 15 · Mixed parties and returning patrols
 
 On [Mac and Chrome](proofs/expedition-training-Eq8w2aIN/target.webp) F2 moved control from level-14 Alden to level-10 Rook during an isolated tier-two contract. The target stayed level eight and its level badge changed from gray to yellow. In a [second Chrome fight](proofs/expedition-training-Eq8w2aIN/kill.webp), Rook and Mira gained eight training each. Alden and the company stayed at 3,920 XP. Rest follows the individual. Shared kill credit uses company level and at most one matching bonus. Quest turn-ins retain their shared reward.
