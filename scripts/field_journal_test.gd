@@ -60,7 +60,7 @@ func _check_optional_tasks() -> void:
 		"legacy": {"name": "Archive", "complete": false, "read": "book"},
 		"fellow": {"name": "Guide", "title": "Walk", "active": false, "paused": false, "visit": "camp"},
 		"town_work": {"title": "Project", "need": "Repair", "reward": "", "tasks": [
-			{"role": "Tank", "site": "Hall", "id": "alden:hall", "ready": true}
+			{"role": "Tank", "site": "Hall", "id": "alden:hall", "ready": true, "dx": -7, "dz": 0}
 		]}
 	}
 	const House := preload("res://heritage_house.gd")
@@ -70,6 +70,7 @@ func _check_optional_tasks() -> void:
 	House.describe(page.state, lines)
 	Fellow.describe(page.state, lines)
 	Town.project(page.state, lines)
+	assert("".join(lines).contains("Hall   ·   W  ·  7 m"))
 	assert(not "".join(lines).contains("[url="))
 	House.follow_link("legacy", page)
 	Fellow.follow_link("fellow", page)

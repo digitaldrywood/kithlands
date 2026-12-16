@@ -72,9 +72,8 @@ static func project(state: Dictionary, lines: PackedStringArray) -> void:
 			continue
 		var label: String = task.role + "   ·   " + task.site
 		if task.get("ready"):
-			lines.append(
-				"[color=#f3ce87]%s[/color]    %s" % [task.site, _worker(task)]
-			)
+			var bearing := preload("res://quest_route.gd").bearing(Vector2(task.dx, task.dz))
+			lines.append("[color=#f3ce87]%s   ·   %s[/color]    %s" % [task.site, bearing, _worker(task)])
 		else:
 			lines.append(label + "    " + task.status)
 	for task in tasks:

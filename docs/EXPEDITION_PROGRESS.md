@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Town projects on foot
+
+[The floating bakehouse on Mac and Chrome](proofs/expedition-ecology-60D37F0O/town.webp) shows bearings to three assignments at once. TestTownProjects uses ground input in all nine towns. The old movement command is rejected both at the HTTP boundary and inside the project handler. The journal check covers distance, direction and unavailable links.
+
+The preceding field suite passed 562 tests with 20 skipped. Seed 2048 grand reached level 15 after 532 encounters and 45 saves, with a largest save of 192,204 bytes. This campaign included the Vale patrol and regional enemy changes and preceded the guild and town navigation changes.
+
 ## December 15 · Guild lessons on foot
 
 The [Emberforge lesson on Mac and in Chrome](proofs/expedition-ecology-60D37F0O/lesson.webp) shows the bearing to the final stop as Pip walks ahead. Checking the almanac leaves the party in place. Old follow actions have no effect. TestGuildRounds walks all 40 town and watch combinations using ground input and checks local claims. Pattern and migration tests also passed.

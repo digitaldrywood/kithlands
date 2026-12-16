@@ -16,15 +16,29 @@ func visitAssignment(c *campaign, key string) {
 		if c.v.TownWork == nil {
 			c.fail("lost town project")
 		}
+		var order workOrder
 		for _, w := range c.v.TownWork.Tasks {
-			if w.ID == key && len(w.Options) == 2 {
-				return
+			if w.ID == key {
+				order = w
+				break
 			}
+		}
+		if order.ID != key {
+			c.fail("missing assignment " + key)
+		}
+		goal := c.f.anchor().add(point{order.DX, order.DZ})
+		if goal.dist(order.place.point) > .001 {
+			c.fail("incorrect work site bearing " + key)
+		}
+		if len(order.Options) == 2 {
+			return
 		}
 		if len(c.f.path) > 0 || c.v.Remaining > 0 {
 			c.turn("")
 		} else {
-			c.turn("story:work:" + key + ":go")
+			c.v = pulse(c.f, fieldCommand{Go: true, point: goal})
+			c.ticks++
+			c.actions++
 			if !c.v.Combat && len(c.f.path) > 0 && c.v.TownWork.Route == nil {
 				c.t.Fatalf("missing project route to %s", key)
 			}
@@ -39,6 +53,15 @@ func TestTownProjects(t *testing.T) {
 			c := &campaign{t: t, f: contractParty(t, d.ID), low: 100}
 			c.tick("story:visit:" + d.ID)
 			first := d.Project.Tasks[0]
+			retired := d.ID + ":" + first.At + ":go"
+			start := c.f.anchor()
+			if c.f.projectAction(retired) {
+				t.Fatal("obsolete project command still recognized")
+			}
+			c.tick("story:work:" + retired)
+			if c.f.anchor() != start || len(c.f.path) != 0 || c.f.pending != "" {
+				t.Fatal("obsolete project command started travel")
+			}
 			if c.f.storyAction("story:work:"+d.ID+":"+first.At+":1") || c.f.storyAction("story:work:"+d.ID+":bench:1") {
 				t.Fatal("accepted remote assignment")
 			}
@@ -112,7 +135,7 @@ func TestTownProjectSolo(t *testing.T) {
 			if !f.done("town:" + w.ID) {
 				t.Fatal("solo specialist could not work")
 			}
-		} else if w.Ready || f.storyAction("story:work:"+w.ID+":go") {
+		} else if w.Ready || f.storyAction("story:work:"+w.ID+":1") {
 			t.Fatal("missing specialist accepted")
 		}
 	}

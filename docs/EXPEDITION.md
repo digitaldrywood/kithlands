@@ -6,11 +6,7 @@ The Phaser game remains in place.
 
 ## Guild rounds
 
-Select a nearby instructor’s **Train** caption, or press L to open the
-Almanac and choose **Guild rounds**. Select **Join round**,
-then **Walk to guide** to follow the instructor. Once within speaking
-distance, reopen Guild rounds and choose trade experience or the listed
-supply reward. Instructors move with the watch.
+Select a nearby instructor’s **Train** caption or press L to open the Almanac and choose **Guild rounds**. Select **Join round** and walk with the instructor. Press L to check the direction and distance to the stop. Once you both arrive, reopen Guild rounds to choose trade experience or supplies. Instructors move with the watch.
 
 ## Taking and finishing quests
 
@@ -166,10 +162,7 @@ You can take on a local errand, train or visit a workshop. Return through
 the gate to resume your earlier Vale lead. **Play story** is the separate
 solo replay.
 
-Bring a tank, damage dealer and healer to contribute to the local project.
-Use the Homelands page to follow the directions, read the problem and
-choose the matching job. Return to the bench together when all three are
-done to choose payment.
+Bring a tank, damage dealer and healer to contribute to the local project. The Homelands page shows a compass direction and distance for each available job. Walk to each site, read the problem and choose the matching job. Return to the bench together when all three are done to choose payment.
 
 ## Identifying materials
 

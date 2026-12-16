@@ -36,6 +36,8 @@ type projectView struct {
 }
 type workOrder struct {
 	place   fieldSite
+	DX      float64  `json:"dx"`
+	DZ      float64  `json:"dz"`
 	ID      string   `json:"id"`
 	Role    string   `json:"role"`
 	Site    string   `json:"site"`
@@ -134,7 +136,8 @@ func (f *fieldSession) crewStatus(role string, site fieldSite, here bool) (strin
 
 func (f *fieldSession) projectOrder(d storyDef, role, at string) workOrder {
 	site := f.place(d.projectSite(at))
-	w := workOrder{place: site, ID: d.ID + ":" + at, Role: role, Site: site.Name}
+	delta := site.point.sub(f.anchor())
+	w := workOrder{place: site, DX: delta.X, DZ: delta.Z, ID: d.ID + ":" + at, Role: role, Site: site.Name}
 	if role == "" {
 		w.Role = "Team"
 	}
@@ -197,8 +200,6 @@ func (f *fieldSession) projectFrame(d storyDef, frame *fieldFrame) {
 	}
 }
 
-// Route to a real interaction point without firing the site's normal action.
-// Opening a commission must never mutate a puzzle or take a detour step.
 func (f *fieldSession) projectAction(action string) bool {
 	key, verb, ok := strings.Cut(action, ":")
 	if !ok || key == "" || key != f.Visiting {
@@ -206,25 +207,14 @@ func (f *fieldSession) projectAction(action string) bool {
 	}
 	d := f.story(key)
 	at, choice, ok := strings.Cut(verb, ":")
-	if !ok || d.Project == nil {
+	if !ok || d.Project == nil || (choice != "1" && choice != "2") {
 		return false
 	}
 	var frame fieldFrame
 	f.projectFrame(d, &frame)
 	for _, w := range frame.TownWork.Tasks {
-		if w.ID != key+":"+at || !w.Ready || w.Done {
+		if w.ID != key+":"+at || !w.Ready || w.Done || len(w.Options) != 2 {
 			continue
-		}
-		site := f.place(d.projectSite(at))
-		if choice == "go" {
-			f.path = f.mesh.route(f.anchor(), site.point)
-			f.pending, f.engaging, f.interrupted = "", "", ""
-			f.Target = ""
-			f.Progress.Message = w.Site + " • Open Homelands on arrival to work together."
-			return true
-		}
-		if len(w.Options) != 2 || (choice != "1" && choice != "2") {
-			return false
 		}
 		n := int(choice[0] - '0')
 		if at == "bench" {
@@ -248,7 +238,7 @@ func (f *fieldSession) projectAction(action string) bool {
 			}
 		}
 		f.questItem("done:town:"+w.ID, 1)
-		f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: w.place.ID})
 		return true
 	}
 	return false
