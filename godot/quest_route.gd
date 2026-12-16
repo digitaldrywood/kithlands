@@ -53,7 +53,8 @@ func refresh(hud, y: float) -> void:
 	var nearby := Journal.nearby(hud.info, destination)
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
-	if command.begins_with("use:") and nearby and (
+	var can_use: bool = command.begins_with("use:") and not nearby.is_empty() and not nearby.get("missing_trade")
+	if can_use and (
 		site.get("kind") in ["npc", "council"]
 		or site.get("prop") == "npc"
 		or (hosts and hosts.has(destination))
@@ -64,6 +65,9 @@ func refresh(hud, y: float) -> void:
 			caption = "Inspect  ›"
 		else:
 			caption = "Talk to %s  ›" % (errand.speaker if errand and errand.host == destination else site.name)
+	elif can_use and site.get("kind") in ["detour_work", "detour"] and nearby.get("label"):
+		order = command
+		caption = nearby.label + "  ›"
 	else:
 		order = "map:" + destination
 		caption = bearing(offset) + "   ·   Show on map"

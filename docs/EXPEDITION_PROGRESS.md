@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Working from the tracker
+
+Kit’s tracker offers [Cut wheat](proofs/expedition-bakery-5tzCyDBf/web-wheat-before.webp), [Grind flour](proofs/expedition-bakery-5tzCyDBf/web-mill-before.webp), [Bake bread](proofs/expedition-bakery-5tzCyDBf/web-oven-before.webp) and [Deliver bread](proofs/expedition-bakery-5tzCyDBf/web-deliver-before.webp) when the server lists those actions nearby. Movement between stations is manual. If the action changes between press and release, the click is ignored.
+
+Isolated saves placed Alden beside each station. On Metal the first click left [four sheaves](proofs/expedition-bakery-5tzCyDBf/mac-wheat-after.webp). The mill used three for [one flour](proofs/expedition-bakery-5tzCyDBf/mac-mill-after.webp). The [loaded basket](proofs/expedition-bakery-5tzCyDBf/mac-oven-after.webp) pointed to Gull oven. Delivery earned [one of three](proofs/expedition-bakery-5tzCyDBf/mac-deliver-after.webp) and restored map guidance. Chrome sent a single use command for each click. Ran godot --headless --path godot --script "$PWD/scripts/field_journal_test.gd" --quit-after 220 and godot --path godot --script "$PWD/scripts/field_quest_hosts_test.gd" -- "$PWD/shared".
+
 ## December 16 · High Water at Ilyra's span
 
 The first knockdown on both companion routes came when Rook and Mira stood together. On Mac, Shift+F moved the party from [Column](proofs/expedition-ilyra-P42a6qdZ/mac-column.webp) into [Spread](proofs/expedition-ilyra-P42a6qdZ/mac-spread.webp). Chrome showed the same [starting formation](proofs/expedition-ilyra-P42a6qdZ/web-column.webp) and [separation](proofs/expedition-ilyra-P42a6qdZ/web-spread.webp). Both checks used a copy of the seed 2048 in-combat checkpoint.

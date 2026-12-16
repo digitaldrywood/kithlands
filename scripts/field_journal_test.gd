@@ -126,6 +126,41 @@ func _check_tracking() -> void:
 		assert(page.action == "talk:one")
 
 
+func _check_local_errands() -> void:
+	var route := preload("res://quest_route.gd").new()
+	var hud := Tracker.new()
+	var events := []
+	hud.show_map.connect(func(): events.append("map"))
+	hud.ordered.connect(func(id): events.append(id))
+	hud.info.detour = {"host": "one_0", "speaker": "Kit"}
+	hud.sites.inn.kind = "detour_work"
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	route.pressed_order = route.order
+	hud.info.nearby = [{"id": "inn", "label": "Cut wheat · 3 left"}]
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events.is_empty() and route.caption == "Cut wheat · 3 left  ›")
+	route.pressed_order = route.order
+	route.follow(hud)
+	assert(events == ["use:inn"])
+	hud.info.nearby = [{"id": "other", "label": "Grind flour"}]
+	route.refresh(hud, 10)
+	route.follow(hud)
+	assert(events.size() == 1 and route.order == "map:inn")
+	hud.info.nearby = [{"id": "inn", "label": "Bake bread", "missing_trade": "Cooking"}]
+	route.refresh(hud, 10)
+	assert(route.order == "map:inn")
+	hud.sites.inn.kind = "detour"
+	hud.info.nearby = [{"id": "inn", "label": "Deliver bread"}]
+	route.refresh(hud, 10)
+	assert(route.order == "use:inn" and route.caption == "Deliver bread  ›")
+	hud.info.detour.stations = ["inn"]
+	route.refresh(hud, 10)
+	assert(route.order == "map:one" and route.caption == "Map explored stations")
+	route.free()
+
+
 func _check_optional_tasks() -> void:
 	var page := Page.new()
 	page.state = {
@@ -188,6 +223,7 @@ func _initialize() -> void:
 	_check_offers()
 	_check_optional_tasks()
 	_check_tracking()
+	_check_local_errands()
 	assert(Journal.ranked_name({"level": 3, "name": "Ford"}) == "Lv 3  ·  Ford")
 	assert(Journal.ranked_name({"name": "Field guide"}) == "Field guide")
 	assert(Journal.level_warning(6, 1) == "Dangerous at level 1")

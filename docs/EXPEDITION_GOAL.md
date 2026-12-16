@@ -124,6 +124,7 @@ it complete.
 - [x] Require local examination at all 26 wayside clues. Preserve partial sets, correct answers and trade bonuses. Check [keyboard](proofs/expedition-examine-7iJMsRP8/mac-before.webp), [journal](proofs/expedition-examine-7iJMsRP8/web-inside.webp), [mouse](proofs/expedition-examine-7iJMsRP8/shoal.webp) and [touch](proofs/expedition-examine-7iJMsRP8/touch-before.webp).
 - [x] Guide the three Vale and five companion crafting orders through missing materials, practice, crafting or commission and local return. Check the [shop](proofs/expedition-orders-TkSQOSjW/shop-after.webp) and [kitchen](proofs/expedition-orders-TkSQOSjW/web-station.webp) with the quest tracked.
 - [x] Walk [all 38 starting combinations](EXPEDITION_PROGRESS.md#december-16--local-recruitment-and-quest-travel) as both founders and recruits. Check the return to camp after reloading.
+- [x] Let the tracker offer [nearby work and deliveries](EXPEDITION_PROGRESS.md#december-16--working-from-the-tracker) and show the map outside interaction range. Check all four bakery actions on Mac and Chrome.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
