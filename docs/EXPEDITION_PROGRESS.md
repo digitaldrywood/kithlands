@@ -1,6 +1,12 @@
 # Expedition production ledger
 
-## December 15 · Clues at the four stations
+## December 15 · Hunting grounds on the Far Roads
+
+[Chrome at Sootscar](proofs/expedition-stations-eqpGWPHX/grounds.webp) shows a level-six hero with the Cinder Ooze quota met and both Flue Thief patrols down. The local timer changes while the ground stays fixed. The test used a staged save with a 45-second wait. Twenty search areas now cover the four districts. Each hunt points to a relevant ground and moves on when a quota fills. These markers do not follow individual creatures.
+
+The field suite passed 576 tests with 20 optional skips. The final targeted run included TestWildHuntingGrounds, TestWildHuntingGroundValidation, TestWildSupplyRecovery, TestQuestSiteReach, TestFixedWorldAcrossLevels and the detour tests. Shared data validation, the balance simulator, Go vet, build and other server packages passed.
+
+## December 15 · Clues for four homeland puzzles
 
 [Vara on Metal and Fenn in Chrome](proofs/expedition-stations-eqpGWPHX/stations.webp) compare explored and unexplored paths. The tracker, journal and atlas no longer identify the correct next station. Ask the speaker for one move. The reply changes neither position nor puzzle progress. Vara’s mirrors now affect their neighbors differently from Rook’s vents. Every saved combination remains solvable.
 

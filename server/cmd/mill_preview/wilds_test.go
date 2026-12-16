@@ -23,7 +23,11 @@ func TestWildRoads(t *testing.T) {
 			t.Errorf("no road to %s", s.ID)
 		}
 	}
-	if count != 54+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
+	grounds := 0
+	for _, r := range f.wild.Regions {
+		grounds += len(r.Hunt.Patrols)
+	}
+	if count != grounds+54+len(f.wild.Regions)+len(f.wild.Delta.Sites)+2*len(f.wild.Crossing.Shrines)+len(f.wild.Crossing.Gates)+2 {
 		t.Fatal(count)
 	}
 	for _, p := range f.world.Patrols {
@@ -268,7 +272,7 @@ func TestWildSupplyRecovery(t *testing.T) {
 					e = f.foe(r.Hunt.Patrols[j])
 					f.warp(e.point)
 					dest, text := f.routeObjective(r, s)
-					if dest.ID != "" || !strings.Contains(text, r.Hunt.Objective) || f.Marks[key] != j {
+					if dest.ID != e.ID+"_ground" || !strings.Contains(text, r.Hunt.Objective) || f.Marks[key] != j {
 						t.Fatal("missing patrol guidance", text, j)
 					}
 					f.hit(e, 0, e.HP+100, "attack")
@@ -398,4 +402,75 @@ func TestJournalDistrict(t *testing.T) {
 	check("sunwash", 0)
 	use(t, f, "sun_back")
 	check("", 0)
+}
+
+func TestWildHuntingGrounds(t *testing.T) {
+	for _, r := range fresh(t).wild.Regions {
+		t.Run(r.ID, func(t *testing.T) {
+			f := fresh(t)
+			h := r.Hunt
+			host := f.place(h.Host)
+			f.warp(host.point)
+			f.wildSite(host)
+			f.reply("reply:accept:" + h.Host)
+			first, second := h.Targets[0], h.Targets[1]
+			id := h.Patrols[1]
+			e := f.foe(id)
+			ground := f.place(id + "_ground")
+			f.warp(ground.point)
+			check := func(want string) journalEntry {
+				t.Helper()
+				row := f.huntNotice(r)
+				if row.Action != "use:"+want || row.Ready || row.Done || !strings.Contains(row.Objective, first.Name) || !strings.Contains(row.Objective, second.Name) {
+					t.Fatalf("want %s with quotas, got %+v", want, row)
+				}
+				return row
+			}
+			check(ground.ID)
+			e.point = host.point
+			check(ground.ID)
+			for range first.Count {
+				f.wildHuntKill(f.foe(h.Patrols[0]))
+			}
+			e.HP, e.Respawn = 0, 8.2
+			check(h.Patrols[3] + "_ground")
+			other := f.foe(h.Patrols[3])
+			other.HP, other.Respawn = 0, 17
+			if row := check(ground.ID); !strings.Contains(row.Objective, "9s") {
+				t.Fatal("missing countdown", row)
+			}
+			e.Respawn = 3
+			if row := check(ground.ID); !strings.Contains(row.Objective, "3s") {
+				t.Fatal("countdown did not update", row)
+			}
+			f.warp(host.point)
+			if row := f.huntNotice(r); strings.Contains(row.Objective, "Returns") {
+				t.Fatal("remote timer", row)
+			}
+			f.warp(f.place("camp").point)
+			check("roads")
+		})
+	}
+}
+
+func TestWildHuntingGroundValidation(t *testing.T) {
+	f := fresh(t)
+	r := f.wild.Regions[0]
+	e := f.foe(r.Hunt.Patrols[0])
+	e.Level++
+	if err := f.checkWild(); err == nil || !strings.Contains(err.Error(), "invalid patrol") {
+		t.Fatal("accepted mismatched patrol", err)
+	}
+	e.Level--
+	for _, step := range r.Steps {
+		if step.Guardian == "" {
+			continue
+		}
+		f.foe(step.Guardian).Level++
+		if err := f.checkWild(); err == nil || !strings.Contains(err.Error(), "invalid wilderness stage") {
+			t.Fatal("accepted mismatched guardian", err)
+		}
+		return
+	}
+	t.Fatal("missing guardian")
 }

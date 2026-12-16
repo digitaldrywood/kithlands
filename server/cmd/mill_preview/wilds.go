@@ -116,8 +116,12 @@ func (f *fieldSession) checkWild() error {
 		kinds := make(map[string]bool)
 		for _, id := range h.Patrols {
 			e := f.foe(id)
-			if e == nil || !strings.HasPrefix(id, r.ID+"_pack") || f.rules.Foes[e.Kind].Boss {
+			if e == nil || e.Level != r.Level || !strings.HasPrefix(id, r.ID+"_pack") || f.rules.Foes[e.Kind].Boss {
 				return fmt.Errorf("invalid patrol %s for %s", id, r.ID)
+			}
+			ground := f.place(id + "_ground")
+			if ground.Kind != "search" || ground.Name == "" || !f.inHuntDistrict(r, ground.point) || ground.dist(e.point) > 8 {
+				return fmt.Errorf("invalid hunting ground for %s", id)
 			}
 			kinds[e.Kind] = true
 		}
@@ -141,7 +145,7 @@ func (f *fieldSession) checkWild() error {
 		}
 		for _, s := range r.Steps {
 			target := f.place(s.Site)
-			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
+			if target.Kind != "wild" || !w.Wilderness.inside(target.point) || s.Text == "" || s.Objective == "" || s.Guardian != "" && (f.foe(s.Guardian) == nil || f.foe(s.Guardian).Level != r.Level || w.Foes[s.Guardian].Name == "") || s.Item != "" && (f.economy.Nodes[s.Source].Item != s.Item || s.Recovery < 1 || s.Recovery > len(h.Patrols)) || s.Item == "" && s.Recovery != 0 {
 				return fmt.Errorf("invalid wilderness stage %s", s.Site)
 			}
 		}
@@ -326,7 +330,15 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 	}
 	name := f.material(step.Item).Name
 	if pile == nil {
-		return dest, fmt.Sprintf("%s · %d/%d for %s", r.Hunt.Objective, f.Marks["recovery:"+step.Site], step.Recovery, name)
+		hint := r.Hunt.Objective
+		if dest.ID == "" {
+			var wait string
+			dest, wait = f.huntingGround(r.Hunt, nil)
+			if wait != "" {
+				hint = wait
+			}
+		}
+		return dest, fmt.Sprintf("%s · %d/%d for %s", hint, f.Marks["recovery:"+step.Site], step.Recovery, name)
 	}
 	if f.inReach(pile.point) {
 		return dest, "Loot " + name + " from " + pile.Name
@@ -532,6 +544,39 @@ func (f *fieldSession) wildHuntKill(e *foeState) {
 	}
 }
 
+func (f *fieldSession) huntingGround(h wildHunt, counts []int) (fieldSite, string) {
+	var best fieldSite
+	var wait float64
+	here := f.anchor()
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if !slices.Contains(h.Patrols, e.ID) {
+			continue
+		}
+		if counts != nil {
+			j := slices.IndexFunc(h.Targets, func(t wildHuntTarget) bool { return t.Kind == e.Kind })
+			if j < 0 || counts[j] >= h.Targets[j].Count {
+				continue
+			}
+		}
+		ground := f.place(e.ID + "_ground")
+		if best.ID != "" {
+			if wait == 0 && e.Respawn > 0 {
+				continue
+			}
+			if (wait > 0) == (e.Respawn > 0) && ground.dist(here) >= best.dist(here) {
+				continue
+			}
+		}
+		best = ground
+		wait = e.Respawn
+	}
+	if wait > 0 && best.dist(here) <= 12 {
+		return best, fmt.Sprintf("Returns in %ds", int(math.Ceil(wait)))
+	}
+	return best, ""
+}
+
 func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 	h := r.Hunt
 	n := f.Marks["hunt:"+h.Host]
@@ -556,7 +601,13 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 		row.Objective = f.huntObjective(h)
 		row.Description += " • " + h.Objective
 		if f.inHuntDistrict(r, f.anchor()) {
-			row.Action = ""
+			ground, wait := f.huntingGround(h, f.huntCounts(h))
+			row.Label = ground.Name
+			row.Action = "use:" + ground.ID
+			if wait != "" {
+				row.Objective = wait + " · " + row.Objective
+				row.Progress = wait
+			}
 		}
 	}
 	if !row.Done && !f.wild.Wilderness.inside(f.anchor()) {
