@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Party travel and fixed quest levels
+
+The server now looks first in the map strips under a moving party member. Off-road points still use the nearest walkable cell. The same cell and coordinates matched the full search on 4,389 points across blocked ground, boundaries and separate islands. On an M1 Max, two runs of `go test ./cmd/mill_preview -run '^$' -bench '^BenchmarkFieldFrame$/^simulate$' -benchmem -benchtime=3s -count=2` with CPU and memory profiles averaged 0.962 ms per simulation step before and 0.842 ms after. Allocation counts stayed at 3,021 per step.
+
+Checked the [vanilla XP formulas](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) again. No leveling changes were needed. Passed `go test -race ./cmd/mill_preview -run '^Test(ProjectionMatchesNearest|FieldRoutes|SpiritDetour|FixedDifficultyExperience|FixedWorldAcrossLevels|RegionalQuestDifficulty|EveryQuarryAcrossLevels|EveryJournalLevel|HomelandDamageAcrossVisits|MixedVeteranKillXP|VeteranValeRewards|FarRoadsTurnInWaypoints|GuidePinResume)$' -count=1 -v` and `go vet ./cmd/mill_preview` from server. The tests covered 86 journal entries, 178 patrols, summoned quarries, veteran rewards, manual waypoints and spirit recovery.
+
 ## December 16 · Retreat after reclaiming
 
 [Mac Metal](proofs/expedition-retreat-6ozZ0DHs/metal.webp) shows the blue spirit bearing and gold retreat bearing. Walk to body stops just inside the three-metre reclaim radius when the final stretch is clear. Direct movement still works inside that radius. The on-screen distance follows the walkable route and the arrow points to its next turn. While protected and in patrol range, the gold bearing points back toward the graveyard. Movement remains manual. The arrow does not predict where roaming patrols will be later.

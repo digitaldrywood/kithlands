@@ -38,6 +38,19 @@ func TestSpiritDetour(t *testing.T) {
 	}
 }
 
+func TestProjectionMatchesNearest(t *testing.T) {
+	mesh := makeMesh([]fieldRect{{W: 24, D: 24}, {point: point{18, 0}, W: 8, D: 6}}, []fieldRect{{W: 4, D: 12}, {point: point{-7, -3}, W: 2, D: 4}})
+	for x := -14.0; x <= 24; x += .5 {
+		for z := -14.0; z <= 14; z += .5 {
+			p := point{x, z}
+			want, cell := mesh.nearest(p)
+			if got, i := mesh.project(p); got != want || i != cell {
+				t.Fatalf("%v projected to %v cell %d, want %v cell %d", p, got, i, want, cell)
+			}
+		}
+	}
+}
+
 func TestFieldRoutes(t *testing.T) {
 	b, err := os.ReadFile("../../../shared/field_world.json")
 	if err != nil {

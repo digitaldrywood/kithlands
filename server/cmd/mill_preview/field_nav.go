@@ -121,6 +121,16 @@ func makeMesh(areas, blocks []fieldRect) navMesh {
 }
 
 func (m navMesh) project(p point) (point, int) {
+	first := sort.Search(len(m), func(i int) bool { return m[i].hi.X >= p.X })
+	for i := first; i < len(m) && m[i].lo.X <= p.X; i++ {
+		if m[i].lo.Z <= p.Z && p.Z <= m[i].hi.Z {
+			return p, i
+		}
+	}
+	return m.nearest(p)
+}
+
+func (m navMesh) nearest(p point) (point, int) {
 	best := math.Inf(1)
 	var q point
 	index := -1
