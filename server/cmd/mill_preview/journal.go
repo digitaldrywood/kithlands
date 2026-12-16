@@ -14,6 +14,14 @@ type questPayout struct {
 	Gold int    `json:"gold,omitempty"`
 }
 
+func (paid questPayout) summary() string {
+	text := fmt.Sprintf("%d XP · %d gold", paid.XP, paid.Gold)
+	if paid.Loot != "" {
+		text += " · " + paid.Loot
+	}
+	return text
+}
+
 func (f *fieldSession) recordPayout(id string, paid questPayout) {
 	if f.PaidQuests == nil {
 		f.PaidQuests = make(map[string]questPayout)
@@ -49,6 +57,7 @@ func (f *fieldSession) restorePayouts() {
 	for _, d := range f.storyDefs {
 		key := detourID(d.ID)
 		restore(key, d.Detour.Name, f.done(key))
+		restore(fellowID(d.ID, 0), d.Fellow.Title, f.fellowGift(d.ID) != "")
 	}
 	for _, r := range f.wild.Regions {
 		restore(r.ID, r.Title, f.wildStep(r) == len(r.Steps))
@@ -72,10 +81,7 @@ func (f *fieldSession) paidRewards(rows []journalEntry) {
 			}
 			continue
 		}
-		row.Reward = fmt.Sprintf("%d XP · %d gold", paid.XP, paid.Gold)
-		if paid.Loot != "" {
-			row.Reward += " · " + paid.Loot
-		}
+		row.Reward = paid.summary()
 		switch row.ID {
 		case f.wild.Crossing.ID:
 			row.Reward += " · two shortcuts"

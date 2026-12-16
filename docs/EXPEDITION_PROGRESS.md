@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Returning to the guide
+
+[Lockhand Bren on Mac and Chrome](proofs/expedition-guides-mbyU0QDL/bren.webp) shows the chosen route, its outcome and the supply earned on future local contracts. The top row has a permanent receipt but no recent history. The lower row simulates an older save with neither record. F opened both conversations at 1087 × 843. Older saves with a matching recent receipt keep the original amount.
+
+TestFellowshipRoutes walked both paths with each of nine guides. It checked the live distance rule before using each site, moved with ground commands and returned to the guide for confirmation. All 18 paths paid once, including after reloading and repeating the reply. These runs took 61.6 to 88.7 seconds of simulation with 29 to 38 inputs, including pauses, retries, saves and repeat visits. They include zero to two encounters. The sealed route through Vara’s homeland avoided combat. The test uses a fresh solo company for each route and does not cover every class.
+
+On codex/old-mill-3d, go test ./cmd/mill_preview -run '^Test(Fellowship|PaidQuest|DetourBakery|DetourCampaign|SaveArchive|ResumeArchivedStories)' -v -count=1 passed with KITHLANDS_SAVE_ARCHIVE pointing to 14 historical solo saves. The archive check found 16 fixed quest levels. All nine local errands passed in the same run, including Kit’s bakery.
+
 ## December 16 · Quest directions and keyboard hints
 
 [Bag and class comparisons](proofs/expedition-symbols-Z0rhJiWR/arrows.webp) show the browser upgrade before and after the font fix, then the class panel in Mac Metal and Chrome. [Quest and crafting directions](proofs/expedition-symbols-Z0rhJiWR/directions.webp) cover Trails, Trade orders and the completed quest. The formation button spells out Shift+F. The four missing symbols take 1,008 bytes before import.

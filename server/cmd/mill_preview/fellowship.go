@@ -134,9 +134,13 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			return nil
 		}
 		c.Solved = true
-		c.Reward = "Contract supply · " + f.material(path.Gift).Name
+		c.Clue = v.Title
+		c.Reward = ""
+		if paid, ok := f.PaidQuests[fellowID(d.ID, 0)]; ok {
+			c.Reward = paid.summary()
+		}
 		c.Question = path.Label
-		c.Response = path.Outcome
+		c.Response = path.Outcome + "\nLocal contract bonus · " + f.material(path.Gift).Name + " ×1"
 		return c
 	}
 	for i, p := range v.Paths {
@@ -164,7 +168,7 @@ func (f *fieldSession) fellowReply(action string) {
 		f.Gold += c.Errand.Gold
 		f.awardXP(c.Errand.XP)
 		loot := fmt.Sprintf("%s ×%d", c.Errand.Item, c.Errand.Quantity)
-		f.receipt(c.Quest, c.Errand.XP, c.Errand.Gold, loot)
+		f.questReceipt(fellowID(id, 0), c.Quest, c.Errand.XP, c.Errand.Gold, loot)
 		f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold • %s", c.Quest, c.Errand.XP, c.Errand.Gold, loot)
 		return
 	}

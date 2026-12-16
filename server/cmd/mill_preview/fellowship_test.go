@@ -18,14 +18,32 @@ func TestFellowshipRoutes(t *testing.T) {
 				if c.v.Fellow == nil || c.v.Fellow.Active {
 					t.Fatal("unexpected mission")
 				}
-				visitGuide := func() {
-					c.turn("use:" + c.v.Fellow.Visit)
-					for range 15 {
-						if c.v.Council != nil {
-							break
-						}
-						c.turn("")
+				interact := func(action string) {
+					site := c.f.place(strings.TrimPrefix(action, "use:"))
+					if site.Kind != "aid" || c.f.remoteQuestAction(action) == c.f.near(site) {
+						c.fail("unexpected fellowship interaction range for " + action)
 					}
+					if !c.f.near(site) {
+						c.input(fieldCommand{Go: true, point: site.point})
+						return
+					}
+					c.turn(action)
+				}
+				visitGuide := func() {
+					for range 150 {
+						if c.v.Council != nil {
+							return
+						}
+						switch {
+						case c.v.Combat:
+							c.fight()
+						case len(c.f.path) > 0 || c.v.Remaining > 0:
+							c.turn("")
+						default:
+							interact("use:" + c.v.Fellow.Visit)
+						}
+					}
+					c.fail("could not reach fellowship guide")
 				}
 				visitGuide()
 				if c.v.Council == nil || len(c.v.Council.Replies) != 2 {
@@ -96,19 +114,20 @@ func TestFellowshipRoutes(t *testing.T) {
 						}
 						reload()
 					}
-					if c.f.pending != "" || c.v.Remaining > 0 {
+					if len(c.f.path) > 0 || c.f.pending != "" || c.v.Remaining > 0 {
 						c.turn("")
 						continue
 					}
 					if !strings.HasPrefix(c.v.Story.Action, "use:aid_") {
 						c.fail("wrong objective")
 					}
-					c.turn(c.v.Story.Action)
+					interact(c.v.Story.Action)
 				}
 				if !checkpoint || c.v.Fellow.Mode != "claim" {
 					c.fail("missing fellowship turn-in")
 				}
 				checkPending := func() {
+					t.Helper()
 					if c.v.Fellow == nil || c.v.Fellow.Mode != "claim" || c.v.Fellow.Result != "" || c.f.fellowGift(d.ID) != "" || c.f.count(path.Gift) != start || c.f.Gold != gold || c.f.Progress.XP != xp {
 						c.fail("lost turn-in or paid before confirmation")
 					}
@@ -133,6 +152,7 @@ func TestFellowshipRoutes(t *testing.T) {
 				}
 				c.turn("reply:" + claim)
 				checkPending()
+				c.input(fieldCommand{Go: true, point: guide.point})
 				visitGuide()
 				card := c.v.Council
 				rewardXP := c.f.questXP(d.Fellow.Level, d.Fellow.XP)
@@ -158,6 +178,30 @@ func TestFellowshipRoutes(t *testing.T) {
 				reload()
 				c.turn(reply)
 				c.turn("reply:" + claim)
+				checkPaid()
+				key := fellowID(d.ID, 0)
+				want := questPayout{Name: d.Fellow.Title, XP: rewardXP, Gold: 12, Loot: card.Errand.Item + " ×3"}
+				if c.f.PaidQuests[key] != want {
+					c.fail("missing fellowship payout")
+				}
+				delete(c.f.PaidQuests, key)
+				reload()
+				if c.f.PaidQuests[key] != want {
+					c.fail("lost recent payment from an older save")
+				}
+				c.f.Recent = nil
+				reload()
+				visitGuide()
+				if !c.v.Council.Solved || c.v.Council.Reward != want.summary() || !strings.Contains(c.v.Council.Response, card.Errand.Item) {
+					c.fail("missing permanent receipt or contract supply")
+				}
+				checkPaid()
+				delete(c.f.PaidQuests, key)
+				reload()
+				visitGuide()
+				if c.v.Council.Reward != "" || !strings.Contains(c.v.Council.Response, card.Errand.Item) {
+					c.fail("unknown historic payment or missing supply")
+				}
 				checkPaid()
 				c.turn("story:leave")
 				if c.v.Fellow != nil || c.f.fellowGift(d.ID) != path.Gift {
