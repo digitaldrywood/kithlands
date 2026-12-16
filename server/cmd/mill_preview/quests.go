@@ -298,15 +298,49 @@ func (f *fieldSession) questItem(id string, amount int) {
 	}
 	f.Marks[id] += amount
 	if amount > 0 && strings.HasPrefix(id, "craft:") {
-		for _, q := range f.questBook {
-			if q.Event == id && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
-				f.Marks["order:"+q.ID] = min(q.Goal, f.Marks["order:"+q.ID]+amount)
-			}
-		}
+		f.creditCraftOrders(id, amount)
+	} else {
+		f.recordMemory(id, amount)
 	}
-	f.recordMemory(id, amount)
 	f.dirty = true
 }
+
+func (f *fieldSession) craftOrders(event string) []*questDef {
+	var orders []*questDef
+	for i := range f.questBook {
+		q := &f.questBook[i]
+		if q.Event == event && f.hostStatus(*q) == "active" {
+			orders = append(orders, q)
+		}
+	}
+	for i := range f.memories {
+		q := &f.memories[i]
+		if q.Event == event && f.memoryActive(*q) && f.progress(*q) < q.Goal {
+			orders = append(orders, q)
+		}
+	}
+	for i, q := range orders {
+		if q.ID == f.Pinned && i > 0 {
+			copy(orders[1:i+1], orders[:i])
+			orders[0] = q
+			break
+		}
+	}
+	return orders
+}
+
+func (f *fieldSession) creditCraftOrders(event string, batches int) {
+	for _, q := range f.craftOrders(event) {
+		key := q.craftOrderKey()
+		n := min(batches, q.Goal-f.Marks[key])
+		f.Marks[key] += n
+		batches -= n
+		if batches == 0 {
+			break
+		}
+	}
+}
+
 func (f *fieldSession) patrolCounts(q questDef) (int, int) {
 	total := f.progress(q)
 	first, ok := f.Marks["first:"+q.ID]
@@ -734,6 +768,28 @@ func (f *fieldSession) startHunt(q questDef) {
 	}
 }
 
+func (f *fieldSession) describeCraftOrder(frame *fieldFrame, row *journalEntry) {
+	orders := f.craftOrders("craft:" + row.Recipe)
+	if len(orders) == 0 {
+		return
+	}
+	hint := "Next batch for " + orders[0].Name + "."
+	if row.ID == orders[0].ID {
+		for i := range frame.Recipes {
+			r := &frame.Recipes[i]
+			if r.ID == row.Recipe {
+				r.Description = strings.TrimSpace(hint + "\n" + r.Description)
+				break
+			}
+		}
+	} else {
+		hint += " Pin this quest to fill it first."
+	}
+	if len(orders) > 1 {
+		row.Description = hint + "\n" + row.Description
+	}
+}
+
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	defer f.lockFrame(frame)
 	defer f.bellFrame(frame)
@@ -851,6 +907,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		}
 		if active && !inside && strings.HasPrefix(q.Event, "craft:") {
 			dest = f.craftLead(q, &row, dest)
+			if row.Recipe != "" {
+				f.describeCraftOrder(frame, &row)
+			}
 		}
 		if court {
 			switch {

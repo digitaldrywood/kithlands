@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · One batch per order
+
+When two quests need the same recipe, [pin one in the journal](proofs/expedition-orders-XT9GpLdl/journal.webp) to choose who gets the next batch. With neither pinned, village orders take priority. At [Hearthvale Kitchen](proofs/expedition-orders-XT9GpLdl/kitchen.webp), making one pot for Elin filled Something warm and left A seat at supper at zero of two. The [recipe panel](proofs/expedition-orders-XT9GpLdl/served.webp) switched to Alden’s order. [Pinning Alden’s quest first](proofs/expedition-orders-XT9GpLdl/companion.webp) instead credited one of two for Alden and zero of one for Elin. Both headless Chrome runs consumed one Brook trout and one River mint. Neither paid a quest reward.
+
+TestOverlappingOrders reproduced double credit on the previous server for broth and potions. Both now pass with a reload between batches and a change of pin. TestCraftOrderPriority, TestCraftOrderCommission and TestCraftOrderOverflow cover the kitchen label, a paused companion, explicit payment for a different order, excess production and the lifetime craft count. The targeted run also passed offer migration, companion branches, keepsakes and both solo commission routes. The balance simulator completed through level 20. The full Go run for the preceding spare fish and chest changes passed.
+
 ## December 16 · Selling spare fish
 
 The journal now checks the bag before sending anyone fishing. It sets aside fish for accepted deliveries and unfinished cooking batches when suggesting a sale. The player can still choose what to sell. TestCommissionSpareCatch covers a mixed sale, saving a Brook trout for Elin, selling a spare and using a Silver pike to cover the entire shortfall.

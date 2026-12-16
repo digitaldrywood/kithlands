@@ -34,6 +34,7 @@ it complete.
 - [x] Require in-person acceptance for all 36 companion chapters, count local patrols with the companion present, preserve partial progress, identify the next speaker and let the player track a lead without starting it. Play both pledge branches through the third contracts.
 - [x] Require local acceptance for the 17 Vale quests and Homecoming. Replace visit credit with two [Vale patrols](proofs/expedition-vale-L8Srxix9/vale.webp), count commissioned crafts and local treasure, and preserve earned credit from older saves.
 - [x] Follow [The blue bottles from a fresh solo save](EXPEDITION_PROGRESS.md#december-16--from-the-riverbank-to-tess). Check gathering, a manual sale, commission, turn-in and reloading.
+- [x] Credit [one order per crafted batch](EXPEDITION_PROGRESS.md#december-16--one-batch-per-order). Respect quest pins, preserve credit across saves and show the next recipient at the station.
 - [x] Account for [spare catches and reserved ingredients](EXPEDITION_PROGRESS.md#december-16--selling-spare-fish) when funding commissions. Check Alden and Brin from character creation through payment.
 - [x] Require a local interaction at all six watch chests during the investigation, including alternatives to the tracked chest.
 - [x] Show [crafting costs, commissions and fishing income](proofs/expedition-budget-aSqMWfvz/web.webp) in the journal. Exclude ingredients the active character can gather from the shopping cost.

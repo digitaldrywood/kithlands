@@ -592,6 +592,13 @@ func (f *fieldSession) commissionOffer(q questDef) (answer, bool) {
 	}, true
 }
 
+func (q questDef) craftOrderKey() string {
+	if q.Companion != "" {
+		return "memory:" + q.ID
+	}
+	return "order:" + q.ID
+}
+
 func (f *fieldSession) commissionQuest(host, token string) {
 	if f.meeting.host != host || f.inBattle() || !f.near(f.place(host)) {
 		return
@@ -609,11 +616,7 @@ func (f *fieldSession) commissionQuest(host, token string) {
 			f.take(item, amount)
 		}
 		f.Gold -= q.Commission
-		key := "order:" + q.ID
-		if q.Companion != "" {
-			key = "memory:" + q.ID
-		}
-		f.questItem(key, 1)
+		f.questItem(q.craftOrderKey(), 1)
 		f.Progress.Message = fmt.Sprintf("%s · %d / %d delivered", q.Name, f.progress(q), q.Goal)
 		return
 	}

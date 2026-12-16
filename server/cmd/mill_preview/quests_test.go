@@ -9,6 +9,152 @@ import (
 	"testing"
 )
 
+func overlappingOrders(t *testing.T, village, companion string) (*fieldSession, questDef, questDef) {
+	t.Helper()
+	f := fresh(t)
+	var local, personal questDef
+	for _, q := range f.questBook {
+		if q.ID == village {
+			local = q
+		}
+	}
+	for _, q := range f.memories {
+		if q.ID == companion {
+			personal = q
+		}
+	}
+	if local.Event == "" || personal.Event != local.Event {
+		t.Fatal("expected two orders for the same recipe")
+	}
+	id := personal.Companion
+	f.unlock(id)
+	f.Chapters = map[string]int{id: len(f.story(id).Steps)}
+	f.questItem("done:"+memoryID(id, 0), 1)
+	if personal.After != "opening" {
+		f.questItem("done:"+personal.After, 1)
+	}
+	for _, q := range []questDef{local, personal} {
+		f.warp(f.place(q.NPC).point)
+		if !f.questAction("quest:accept:" + q.ID) {
+			t.Fatal("could not accept", q.ID)
+		}
+	}
+	return f, local, personal
+}
+
+func TestOverlappingOrders(t *testing.T) {
+	for _, tc := range []struct{ village, companion string }{
+		{"soup", "bond_alden_3"}, {"brew", "bond_fenn_2"},
+	} {
+		t.Run(tc.village, func(t *testing.T) {
+			f, local, personal := overlappingOrders(t, tc.village, tc.companion)
+			r, ok := f.questRecipe(local)
+			if !ok {
+				t.Fatal("missing recipe")
+			}
+			for item, n := range r.Needs {
+				f.setCount(item, n*3)
+			}
+			makeOne := func(village, memory int) {
+				t.Helper()
+				f.warp(f.place(local.To).point)
+				pulse(f, fieldCommand{Action: "make:" + r.ID})
+				if f.progress(local) != village || f.progress(personal) != memory || f.Marks[local.Event] != village+memory {
+					t.Fatalf("wanted %d/%d batches, got %d/%d after %s", village, memory, f.progress(local), f.progress(personal), f.Progress.Message)
+				}
+				for item, n := range r.Needs {
+					if f.count(item) != n*(3-village-memory) {
+						t.Fatal("incorrect material cost", item)
+					}
+				}
+			}
+			makeOne(0, 1)
+			f = reloadOrders(t, f)
+			if f.Pinned != personal.ID || f.progress(local) != 0 || f.progress(personal) != 1 {
+				t.Fatal("reload reassigned a batch")
+			}
+			pulse(f, fieldCommand{Action: "pin:" + local.ID})
+			makeOne(1, 1)
+			view := pulse(f, fieldCommand{})
+			if !slices.ContainsFunc(view.Recipes, func(recipe fieldRecipe) bool {
+				return recipe.ID == r.ID && strings.HasPrefix(recipe.Description, "Next batch for "+personal.Name)
+			}) {
+				t.Fatal("missing next recipient after village order filled")
+			}
+			makeOne(1, 2)
+			if f.done(local.ID) || f.done(personal.ID) {
+				t.Fatal("crafting must leave both rewards with their hosts")
+			}
+		})
+	}
+}
+
+func TestCraftOrderPriority(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "soup", "bond_alden_3")
+	r, _ := f.questRecipe(local)
+	for id, n := range r.Needs {
+		f.setCount(id, n*3)
+	}
+	f.warp(f.place(local.To).point)
+	check := func(first, second questDef) {
+		t.Helper()
+		view := pulse(f, fieldCommand{Action: "pin:" + first.ID})
+		hint := "Next batch for " + first.Name
+		if !slices.ContainsFunc(view.Recipes, func(recipe fieldRecipe) bool {
+			return recipe.ID == r.ID && strings.HasPrefix(recipe.Description, hint)
+		}) {
+			t.Fatal("missing workshop priority", hint)
+		}
+		if !slices.ContainsFunc(view.Quests, func(q journalEntry) bool {
+			return q.ID == second.ID && strings.Contains(q.Description, hint) && strings.Contains(q.Description, "Pin this quest")
+		}) {
+			t.Fatal("missing journal priority", hint)
+		}
+	}
+	check(local, personal)
+	check(personal, local)
+	f.Home = &homeTeam{}
+	f.questItem(local.Event, 1)
+	if f.progress(personal) != 0 || f.progress(local) != 1 {
+		t.Fatal("paused companion received the batch")
+	}
+}
+
+func TestCraftOrderCommission(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "brew", "bond_fenn_2")
+	f.openSchool()
+	r, ok := f.commissionRecipe(local)
+	if !ok || f.Pinned != personal.ID {
+		t.Fatal("expected untrained village order and pinned companion")
+	}
+	f.Gold = local.Commission
+	for id, n := range r.Needs {
+		f.setCount(id, n)
+	}
+	f.warp(f.place(local.NPC).point)
+	if !f.openQuestHost(local.NPC) {
+		t.Fatal("missing village host")
+	}
+	f.reply("reply:topic:" + local.ID)
+	f.reply("reply:commission:" + local.ID + ":0")
+	if f.progress(local) != 1 || f.progress(personal) != 0 || f.Gold != 0 || f.Marks[local.Event] != 0 {
+		t.Fatal("commission must pay only the chosen order")
+	}
+}
+
+func TestCraftOrderOverflow(t *testing.T) {
+	f, local, personal := overlappingOrders(t, "soup", "bond_alden_3")
+	f.journalAction("pin:auto")
+	f.questItem(local.Event, 2)
+	if f.progress(local) != 1 || f.progress(personal) != 1 {
+		t.Fatal("expected one batch per order")
+	}
+	f.questItem(local.Event, 3)
+	if f.progress(personal) != 2 || f.Marks[local.Event] != 5 {
+		t.Fatal("craft history must include extra batches")
+	}
+}
+
 func TestCraftBudgetReservesIngredients(t *testing.T) {
 	f := fresh(t)
 	f.openSchool()
