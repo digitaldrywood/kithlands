@@ -45,6 +45,8 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 		if sites.has(id):
 			entries.append(sites[id])
 			sites.erase(id)
+	if a.preview:
+		entries.push_front({"id": "@local", "name": "Show my party", "kind": "gate"})
 	if a.frame.get("coaches"):
 		entries = entries.filter(func(s): return s.id != "camp")
 		entries.push_front({"id": "@coach", "name": "Far Roads coaches", "kind": "gate"})
@@ -138,7 +140,7 @@ static func _button(a, box: Rect2, site: Dictionary):
 		text = "Track " + supply
 	if site.id == a.frame.get("mount", {}).get("vendor", ""):
 		text = "Trade & stable"
-	var icon: String = a._site_badge(site)
+	var icon: String = "leader" if site.id == "@local" else a._site_badge(site)
 	if active:
 		text = preload("res://quest_route.gd").bearing(a.compass.bearing)
 		if icon not in a.HOST_LABELS:
@@ -308,7 +310,12 @@ static func draw(a):
 		if wild:
 			slots = maxi(2, slots)
 			if rows.size() <= 2:
-				_label(a, Vector2(x, y + 188), "Tap open ground to move", 17, a.map.size.x, a.AQUA)
+				var hint := "Tap open ground to move"
+				if a.wide_chart:
+					hint = "Tap a district to inspect"
+				elif a.preview:
+					hint = "District preview"
+				_label(a, Vector2(x, y + 188), hint, 17, a.map.size.x, a.AQUA)
 			a._switch_at(Rect2(a.map.position.x, y + 92 + 68 * slots, a.map.size.x, 59))
 		var footer := y + 92 + 68 * (slots + int(wild))
 		var free: float = a.window.end.y - footer - 12
@@ -359,6 +366,10 @@ static func _hint(a) -> String:
 		return a.hover.name
 	if a.map.has_point(a.mouse) and not a.fog.known(a.unproject(a.mouse)):
 		return "Unexplored"
+	if a.preview:
+		return "District preview"
+	if a.wide_chart:
+		return "Choose a district"
 	return "Explore to reveal the map"
 
 

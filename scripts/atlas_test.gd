@@ -356,6 +356,31 @@ func _check_map_clicks() -> void:
 	chart.fog.clearings[Vector2i((ground * .5).floor())] = true
 	chart._gui_input(click)
 	check(moves == [ground] and not chart.expanded, "Open ground still accepts movement")
+	moves.clear()
+	chart.expanded = true
+	chart.window = Rect2(0, 0, 600, 440)
+	chart.map = Rect2(0, 0, 440, 440)
+	var local := {"x":0, "z":160, "id":"wild", "south":200}
+	var remote := {"x":0, "z":240, "id":"wild", "south":280}
+	chart.world = {"wilderness":{"id":"wild", "x":0, "z":200, "charts":[local, remote]}}
+	chart.center = Vector2(0,160)
+	chart.wide_chart = true
+	chart.expedition = chart.world.wilderness
+	chart.district_tabs[Rect2(10, 10, 40, 40)] = remote
+	chart.factor = 2.
+	click.position = chart.project(Vector2(20,240))
+	chart._gui_input(click)
+	check(chart.wide_chart and moves.is_empty(), "Unexplored ground opened a chart")
+	chart.fog.clearings[Vector2i(10,120)] = true
+	chart._gui_input(click)
+	check(chart.preview == remote and moves.is_empty(), "Revealed ground should preview its district")
+	click.position = chart.project(Vector2(20,240))
+	chart._gui_input(click)
+	check(chart.expanded and moves.is_empty(), "Distant ground moved the party")
+	chart.shortcuts[Rect2(450, 190, 140, 40)] = {"id":"@local"}
+	click.position = Vector2(470, 210)
+	chart._gui_input(click)
+	check(chart.preview.is_empty() and chart.expedition == local and moves.is_empty(), "Lost local chart")
 	chart.free()
 
 

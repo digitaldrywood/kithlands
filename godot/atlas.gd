@@ -347,9 +347,11 @@ func _hit(p: Vector2) -> Dictionary:
 
 func _inspect_district(at: Vector2) -> bool:
 	if wide_chart and expedition.get("id") == "wild":
+		var ground := unproject(at)
+		var revealed := map.has_point(at) and fog.known(ground)
 		for rect: Rect2 in district_tabs:
-			if rect.has_point(at):
-				var sheet: Dictionary = district_tabs[rect]
+			var sheet: Dictionary = district_tabs[rect]
+			if rect.has_point(at) or (revealed and _district_at(ground.y) == sheet):
 				preview = {} if sheet == _district_at(center.y) else sheet
 				wide_chart = false
 				expedition = _wild_chart()
@@ -400,6 +402,10 @@ func _gui_input(event: InputEvent) -> void:
 				wide_chart = not wide_chart
 				expedition = _wild_chart()
 				queue_redraw()
+			elif selected.get("id", "") == "@local":
+				preview = {}
+				expedition = _wild_chart()
+				queue_redraw()
 			elif selected.get("id", "") == "@coach":
 				coaches.opened = true
 				queue_redraw()
@@ -411,8 +417,10 @@ func _gui_input(event: InputEvent) -> void:
 				mouse = p
 				queue_redraw()
 			elif (
-				map.has_point(p)
+				not wide_chart and preview.is_empty()
+				and map.has_point(p)
 				and fog.known(unproject(p))
+				and (expedition.get("id") != "wild" or _district_at(unproject(p).y) == expedition)
 				and not compass.in_region(p)
 				and not compass.is_resource_point(unproject(p))
 				and not _across_seal(unproject(p))

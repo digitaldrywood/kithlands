@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Read-only district inspection
+
+On [Mac](proofs/expedition-preview-tVYP07Rc/native.webp), [Chromium](proofs/expedition-preview-tVYP07Rc/desktop.webp) and [portrait touch emulation](proofs/expedition-preview-tVYP07Rc/touch.webp), selecting explored terrain in the overview opened Sunwash Delta. The party stayed in Candlefen. Show my party restored the local chart. Preview ground cannot issue movement. The chart still accepts movement on known local ground.
+
+Passed godot --headless --path godot --quit-after 300 --script "$PWD/scripts/atlas_test.gd" and FIELD_PORT=20884 bash scripts/expedition.command build. The map test checks local travel, fog, remote ground, preview and return. The earlier make test run for bf8ababf passed.
+
 ## December 16 · Comparing Far Roads districts
 
 [Mac survey comparison](proofs/expedition-districts-2lojWQVM/survey.webp) shows the same party in Candlefen with only its current district visible and with all five landings surveyed. The overview reports the hero's level. Each visible district reports the same fixed patrol range as its local chart. Unlocked coaches identify the district from the actual landing, including the Sunwash connection. Colors follow the closest level in each range.
