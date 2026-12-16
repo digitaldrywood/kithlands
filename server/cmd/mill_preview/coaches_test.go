@@ -26,8 +26,12 @@ func TestCoachTickets(t *testing.T) {
 		} else {
 			f.questItem("route:"+r.Region, 99)
 		}
-		if got := len(f.frame(false).Coaches); got != i+1 {
+		routes := f.frame(false).Coaches
+		if got := len(routes); got != i+1 {
 			t.Fatal("missing coach", r.Region, got)
+		}
+		if routes[i].LandingZ != dest.Z {
+			t.Fatal("wrong destination chart", routes[i])
 		}
 		f.boardCoach(fare + "0")
 		f.Foes[0].Chasing = true

@@ -73,7 +73,7 @@ func draw(a) -> void:
 	var y := top + 98
 	for row in a.frame.coaches:
 		var id: String = row.region
-		PanelStyle._label(a, Vector2(x + 92, y + 26), row.name, 18, 184, a.IVORY)
+		PanelStyle.destination(a, Vector2(x + 92, y + 26), row.name, 184, a.IVORY, a._district_at(row.landing_z))
 		var span := width - 244
 		if row.get("paid"):
 			var key := id + ":ride"
@@ -102,11 +102,21 @@ func _review(a, box: Rect2) -> void:
 	var text := "Permanent route pass including this trip" if pass_offer else "Single trip"
 	if chosen.ends_with(":ride"):
 		text = "Covered by your permanent pass"
-	var at := box.get_center() - Vector2(0, 84)
+	var at := box.get_center() - Vector2(0, 106)
 	PanelStyle._label(a, at, route, 26, box.size.x - 28, a.IVORY)
-	PanelStyle._label(a, at + Vector2(0, 51), text, 18, box.size.x - 28, a.AQUA)
+	for row in a.frame.coaches:
+		if row.region != chosen.get_slice(":", 0):
+			continue
+		var span := PanelStyle.district_range(a, a._district_at(row.landing_z))
+		if span.y:
+			var hero := int(a.frame.get("level", 1))
+			var tint := preload("res://field_journal.gd").level_color(clampi(hero, span.x, span.y), hero)
+			var levels := "Patrols %s    ·    You Lv %d" % [PanelStyle._range_text(span), hero]
+			PanelStyle._label(a, at + Vector2(0, 40), levels, 18, box.size.x - 28, tint)
+		break
+	PanelStyle._label(a, at + Vector2(0, 88), text, 18, box.size.x - 28, a.AQUA)
 	var remaining := "%d gold now    ·    %d left" % [cost, int(a.frame.gold) - cost]
-	PanelStyle._label(a, at + Vector2(0, 101), remaining, 18, box.size.x - 28, a.GOLD)
+	PanelStyle._label(a, at + Vector2(0, 134), remaining, 18, box.size.x - 28, a.GOLD)
 	var confirm := "Buy pass and travel" if pass_offer else "Travel now"
 	var rect := Rect2(box.position + Vector2(22, 356), Vector2(box.size.x - 44, 55))
 	_button(a, rect, "confirm" if a.frame.gold >= cost else "", confirm, true)

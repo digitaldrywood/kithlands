@@ -208,15 +208,33 @@ static func _legend(a, start: Vector2, height: float):
 
 
 static func _levels(a) -> String:
+	return _range_text(_patrol_range(a, a.expedition))
+
+
+static func _range_text(span: Vector2i) -> String:
+	if span.y <= 0:
+		return ""
+	return "Lv %d" % span.y if span.x == span.y else "Lv %d–%d" % [span.x, span.y]
+
+
+static func district_range(a, sheet: Dictionary) -> Vector2i:
+	var id: String = sheet.get("quest", "")
+	if not id:
+		return Vector2i.ZERO
+	if not a.patrol_ranges.has(id):
+		a.patrol_ranges[id] = _patrol_range(a, sheet)
+	return a.patrol_ranges[id]
+
+
+static func _patrol_range(a, bounds: Dictionary) -> Vector2i:
 	var low := 1000
 	var high := 0
 	for patrol in a.world.get("patrols", []):
 		var pos: Vector2 = a.world_point(patrol)
-		if a.story:
+		if a.story and not bounds:
 			if absf(pos.x - a.story.x) >= 48:
 				continue
-		elif a.expedition:
-			var bounds: Dictionary = a.expedition
+		elif bounds:
 			if bounds.get("quest") and a._district_at(pos.y) != bounds:
 				continue
 			var delta: Vector2 = (pos - a.world_point(bounds)).abs()
@@ -229,9 +247,20 @@ static func _levels(a) -> String:
 			continue
 		low = mini(low, int(patrol.level))
 		high = maxi(high, int(patrol.level))
-	if high <= 0:
-		return ""
-	return "Lv %d" % high if low == high else "Lv %d–%d" % [low, high]
+	return Vector2i(low, high) if high else Vector2i.ZERO
+
+
+static func destination(a, middle: Vector2, title: String, width: float, ink: Color, sheet: Dictionary) -> void:
+	var span := district_range(a, sheet)
+	var pt := 18 if a.portrait else 16
+	if span.y == 0:
+		_label(a, middle, title, pt, width, ink)
+		return
+	var hero := int(a.frame.get("level", 1))
+	var nearest := clampi(hero, span.x, span.y)
+	var tint := preload("res://field_journal.gd").level_color(nearest, hero)
+	_label(a, middle - Vector2(0, 10), title, pt, width, ink)
+	_label(a, middle + Vector2(0, 10), _range_text(span), pt - 1, width, tint)
 
 
 static func draw(a):
@@ -247,7 +276,7 @@ static func draw(a):
 		place = "Party in " + str(a._district_at(a.center.y).name)
 	elif a.wide_chart:
 		place = "Select a district to inspect"
-	var levels := _levels(a)
+	var levels := "You · Lv %d" % a.frame.get("level", 1) if a.wide_chart else _levels(a)
 	if levels:
 		place = levels + ("  ·  " + place if place else "")
 	var wild: bool = a.expedition.get("id") == "wild"
@@ -353,5 +382,5 @@ static func districts(a):
 		a.draw_rect(box, Color("375650") if box.has_point(a.mouse) else Color("13232cf2"))
 		a.draw_rect(box, a.GOLD if current else Color("7e9490"), false, 1.5)
 		a._diamond(edge, 3, a.GOLD)
-		_label(a, middle, sheet.name + "   ›", 18 if a.portrait else 16, width - 12, ink)
+		destination(a, middle, sheet.name + "   ›", width - 12, ink, sheet)
 		side *= -1

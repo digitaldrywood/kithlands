@@ -51,7 +51,11 @@ const PARCHMENTS := {
 }
 var fog := preload("res://atlas_fog.gd").new()
 var coaches := preload("res://coach_board.gd").new()
-var world: Dictionary = {}
+var patrol_ranges := {}
+var world: Dictionary = {}:
+	set(value):
+		world = value
+		patrol_ranges.clear()
 var frame: Dictionary = {}
 var center := Vector2.ZERO
 var wide_chart := false

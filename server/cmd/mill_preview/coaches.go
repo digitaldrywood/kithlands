@@ -3,11 +3,12 @@ package main
 import "fmt"
 
 type coachRoute struct {
-	Region string `json:"region"`
-	Name   string `json:"name"`
-	Fare   int    `json:"fare"`
-	Pass   int    `json:"pass"`
-	Paid   bool   `json:"paid,omitempty"`
+	LandingZ float64 `json:"landing_z,omitempty"`
+	Region   string  `json:"region"`
+	Name     string  `json:"name"`
+	Fare     int     `json:"fare"`
+	Pass     int     `json:"pass"`
+	Paid     bool    `json:"paid,omitempty"`
 }
 
 func (f *fieldSession) coachDestination(id string) (point, bool) {
@@ -51,6 +52,8 @@ func (f *fieldSession) coachFrame(v *fieldFrame) {
 			if !f.roadCleared(r.Region) && (r.Region != "sun" || f.Marks[deltaDone] <= 0) {
 				continue
 			}
+			landing, _ := f.coachDestination(r.Region)
+			r.LandingZ = landing.Z
 			r.Paid = f.Marks["coach:"+r.Region] > 0
 			v.Coaches = append(v.Coaches, r)
 		}

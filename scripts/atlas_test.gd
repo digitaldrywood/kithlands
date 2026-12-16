@@ -254,10 +254,15 @@ func _check_region_levels() -> void:
 		]
 	}
 	check(PANEL._levels(chart) == "Lv 1–5", "Vale excludes neighboring regions")
+	check(PANEL.district_range(chart, forest) == Vector2i(4, 4), "Remote chart used local levels")
+	check(PANEL.district_range(chart, coast) == Vector2i(2, 2), "District range lost northern patrol")
+	check(chart.expedition.is_empty(), "Comparing routes changed the open map")
 	chart.expedition = coast
 	check(PANEL._levels(chart) == "Lv 2", "Overlapping charts use district boundaries")
 	chart.expedition = forest
 	check(PANEL._levels(chart) == "Lv 4", "Preview uses district patrol levels")
+	chart.world = {"wilderness": chart.world.wilderness, "patrols": []}
+	check(PANEL.district_range(chart, forest) == Vector2i.ZERO, "Old district levels survived reload")
 	chart.free()
 
 

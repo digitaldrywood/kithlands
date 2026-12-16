@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Comparing Far Roads districts
+
+[Mac survey comparison](proofs/expedition-districts-2lojWQVM/survey.webp) shows the same party in Candlefen with only its current district visible and with all five landings surveyed. The overview reports the hero's level. Each visible district reports the same fixed patrol range as its local chart. Unlocked coaches identify the district from the actual landing, including the Sunwash connection. Colors follow the closest level in each range.
+
+[Chromium district preview](proofs/expedition-districts-2lojWQVM/road.webp) and [fare review](proofs/expedition-districts-2lojWQVM/coach.webp) left both position and gold unchanged and sent no action. Fixture saves simulated unlocks and survey history. The Sunwash fare preview compared patrol levels 7–9 to a level 1 hero. Mac and Chromium both showed the preview before travel.
+
+Passed godot --headless --path godot --quit-after 300 --script "$PWD/scripts/atlas_test.gd", go test ./cmd/mill_preview -run '^Test(Coach|WildRoads|FarRoads|Survey|FixedWorldAcrossLevels)' -count=1, go vet ./..., go build ./... and FIELD_PORT=20883 bash scripts/expedition.command build.
+
 ## December 16 · Two drops within reach
 
 A [nearby pouch and Moss Jelly](proofs/expedition-loot-uJmMmlch/priority.webp) shared the same interaction radius on Mac. Y opened the farther quest drop first. In [Chromium](proofs/expedition-loot-uJmMmlch/cycle.webp), Y cycled to the pouch and back. Taking the nettle removed the badge and left both piles. [Portrait Chromium](proofs/expedition-loot-uJmMmlch/touch.webp) opened the Moss Jelly from a tap on the badge. These were copied fixture saves, with a synthetic pouch at the hero’s feet.
