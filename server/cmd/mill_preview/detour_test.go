@@ -308,6 +308,47 @@ func TestDetourMistakes(t *testing.T) {
 	}
 }
 
+func TestDetourSequenceRecord(t *testing.T) {
+	for id, record := range map[string]string{"fenn": "Low · High · Low", "brin": "Brake released · Cage lowered"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + id)
+			d := f.story(id)
+			visit := func(n int) {
+				s := f.place(stopID(id, n))
+				f.warp(s.point)
+				f.visitDetour(s)
+			}
+			visit(0)
+			f.reply("reply:detour:" + id + ":accept")
+			for _, n := range d.Detour.Sequence[:len(d.Detour.Sequence)-1] {
+				visit(n)
+			}
+			path := filepath.Join(t.TempDir(), "sequence.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v := f.frame(false)
+			if v.Detour.Work != record || !strings.HasPrefix(v.Quests[0].Description, record+"\n") || v.Detour.Destination != "" {
+				t.Fatal("lost sequence or revealed answer", v.Detour, v.Quests[0])
+			}
+			visit(0)
+			if card := f.detourCard(); card == nil || card.Errand.Work != record {
+				t.Fatal("host forgot sequence")
+			}
+			visit(1 + f.trail(d).next%3)
+			if v := f.frame(false); v.Detour.Work != "" || strings.Contains(v.Quests[0].Description, record) || v.Detour.Lit != 0 {
+				t.Fatal("stale sequence", v.Detour)
+			}
+		})
+	}
+}
+
 func TestDetourPin(t *testing.T) {
 	f := fresh(t)
 	home := f.frame(false).Quests[0].ID

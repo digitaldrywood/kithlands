@@ -133,6 +133,13 @@ func (f *fieldSession) detourTask(d storyDef, siteID string) detourTask {
 }
 
 func (f *fieldSession) detourWork(d storyDef, t trailState) string {
+	if t.active && !t.done && d.Detour.Mode == "order" && t.count > 0 {
+		var steps []string
+		for _, n := range d.Detour.Sequence[:min(t.count, t.goal)] {
+			steps = append(steps, d.Detour.Stops[n].Record)
+		}
+		return strings.Join(steps, " · ")
+	}
 	if t.status() == "active" && d.Detour.Spring != nil && !t.load {
 		return d.Detour.Spring.Action
 	}
@@ -283,7 +290,7 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		if n != t.next {
 			f.Marks["order:"+key] = 0
 			f.Marks["lit:"+key] = 0
-			line = "The sequence resets. " + p.Help
+			line = site.Name + " • Sequence reset. Check the journal for the clue."
 		} else {
 			f.Marks["order:"+key]++
 			f.Marks["lit:"+key] |= bit
@@ -428,7 +435,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	if t.active {
 		row.Description = p.Help
 		if frame.Detour.Work != "" {
-			row.Description = frame.Detour.Work + " • " + p.Help
+			separator := " • "
+			if p.Mode == "order" {
+				separator = "\n"
+				if t.ready {
+					row.Description = p.Ready
+				}
+			}
+			row.Description = frame.Detour.Work + separator + row.Description
 		}
 	}
 	if t.load {

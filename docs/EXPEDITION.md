@@ -78,7 +78,7 @@ In Underleaf, ask Linn for A gift for the sleepers. Each cup waters one tree. On
 
 ## Homeland puzzles
 
-Ask Evre, Nell, Inne or Io about the local problem. Their directions and clues stay in the journal. Explore the paths yourself. When you pin the quest, the map highlights each station you’ve found. Return to the speaker and choose Ask for a hint to see one move from your current position in the puzzle. You can still finish it yourself and collect the full reward.
+Ask Evre, Nell, Inne or Io about the local problem. Their directions and clues stay in the journal. For Nell’s mine cart and Inne’s buoys, the journal [records each successful step](proofs/expedition-sequence-h0lz0o14/journal.webp) in order, including repeated notes. A wrong move clears the sequence. Leaving the game preserves it. Explore the paths yourself. When you pin the quest, the map highlights each station you’ve found. Return to the speaker and choose Ask for a hint to see one move from your current position in the puzzle. You can still finish it yourself and collect the full reward.
 
 ## Hidden routes
 

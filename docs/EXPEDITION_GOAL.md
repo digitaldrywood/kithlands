@@ -68,6 +68,9 @@ it complete.
 - [x] Make [lighting the boats](proofs/expedition-river-DD8FtwNq/river.webp) an explicit action at the bridge. Verify witnesses, waiting families, permanent lights, [Elin’s local reward](proofs/expedition-river-DD8FtwNq/elin.webp), recovery before and after lighting, and the original two-witness turn-in.
 - [x] Make Kit’s wheat, flour, bread and delivery steps visible in the tracker and at the workstations. Check [native poses and stock](proofs/expedition-quay-1JFMSvOL/work.webp) and [browser interactions](proofs/expedition-quay-1JFMSvOL/bread.webp).
 - [x] Check arrival safety at 44 destinations. [Lantern Descent](proofs/expedition-landing-KTxPiJOx/descent.webp) gives solo heroes and parties room to regroup while the level 5 patrol guards the gate.
+- [x] Record successful steps in [Nell’s mine and Inne’s reef](proofs/expedition-sequence-h0lz0o14/journal.webp). Verify repeat notes, reloads, incorrect moves and the host’s recollection.
+- [ ] Compare the nine level 1 errand rewards against measured travel and work, including Mira’s pollen choices, Vara’s mirrors and the value of the bonus materials.
+- [ ] Check browser glyphs for arrows in crafting, trails, trade, class selection and bag upgrades.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

@@ -1,5 +1,25 @@
 # Expedition production ledger
 
+## December 15 · Remembering the divers’ call
+
+[The journal on Mac and Chrome](proofs/expedition-sequence-h0lz0o14/journal.webp) shows Nell’s brake and cage, and Inne’s repeated low note. In each capture a saved attempt resumed at the station, F performed one step and J opened the journal. The first browser pass showed broken arrows. The final pass uses middle dots and fits each clue at 1087 × 843. TestDetourSequenceRecord reloads both attempts, checks the journal and host, then breaks the sequence and verifies the record clears.
+
+TestDetourCampaign took each local errand from acceptance through one reload and a return to the host. TestDetourFounders repeated the routes across all 38 race and class choices. These times count 100 ms server ticks on a known route, excluding reading and puzzle solving. Inputs include movement commands. Base XP and gold exclude equipment, materials and seeds.
+
+| Errand | Seconds | Inputs | Metres | XP | Gold |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The last bread boat | 106.8 | 37 | 288.0 | 24 | 14 |
+| Breath of the caldera | 72.7 | 15 | 260.0 | 18 | 18 |
+| A garden after dark | 70.0 | 20 | 207.8 | 13 | 13 |
+| Under the counting house | 51.0 | 13 | 195.9 | 15 | 15 |
+| The wind census | 58.2 | 16 | 175.2 | 16 | 16 |
+| Names in the glass | 76.3 | 15 | 299.8 | 17 | 17 |
+| The second sunrise | 59.9 | 11 | 235.6 | 18 | 18 |
+| A gift for the sleepers | 69.9 | 15 | 239.5 | 15 | 15 |
+| On both sides of the tide | 47.3 | 13 | 157.1 | 16 | 16 |
+
+On codex/old-mill-3d the field suite ran in seven groups with 614 passing and 20 skipped. After revising the separator and clues, go test ./cmd/mill_preview -run '^TestDetour' -count=1 -v passed along with make validate-data, make balance-sim, go vet ./..., go build ./..., the other Go packages, TestSaveArchive and TestResumeArchivedStories.
+
 ## December 15 · Returning to Lantern Descent
 
 The patrol attacked within a tenth of a second at both quarry arrivals. [Compare the original pursuit with the new landing](proofs/expedition-landing-KTxPiJOx/descent.webp). On Mac Metal and Chrome, a level 1 solo hero left the vault, a level 6 trio returned from the belfry and a level 10 trio surfaced during a rescue. Each used F once and opened the journal with J outside combat. TestDungeonReturnSafety checks 30 seconds of idle time, a route home and renewed danger at the gate. TestNinthLockCrews covers reentry.

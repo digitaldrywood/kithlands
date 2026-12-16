@@ -19,7 +19,7 @@ type brushPuzzle struct {
 type detourStop struct {
 	Brush *brushPuzzle
 	point
-	Name, Model, Line, Refuge, Herb string
+	Name, Model, Line, Refuge, Herb, Record string
 }
 type bakerySite struct {
 	point
@@ -146,6 +146,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	for n, stop := range p.Stops {
 		if math.Abs(stop.X) > 35 || math.Abs(stop.Z) > 68 || math.Abs(stop.Z) < 37 || stop.Model == "" || stop.Name == "" || stop.Line == "" {
 			return nil, fmt.Errorf("invalid stop %d for %s", n, d.ID)
+		}
+		if (p.Mode == "order" && n > 0) != (stop.Record != "") {
+			return nil, fmt.Errorf("invalid sequence record for %s", stop.Name)
 		}
 		if (n > 0 && p.Spring != nil) != (stop.Herb != "") {
 			return nil, fmt.Errorf("invalid spring herb for %s", stop.Name)
