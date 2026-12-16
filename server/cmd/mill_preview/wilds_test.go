@@ -2,10 +2,66 @@ package main
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestWildPursuit(t *testing.T) {
+	for _, id := range []string{"brine_boss", "rowan_boss", "clinker_boss", "rime_boss"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			f.awardXP(f.rules.Levels[9])
+			i := slices.IndexFunc(f.Foes, func(e foeState) bool { return e.ID == id })
+			e := &f.Foes[i]
+			origin := e.point
+			for n, phase := range f.rules.Foes[e.Kind].Phases {
+				unguarded := 0
+				for _, mode := range []string{"stay", "guard", "dodge"} {
+					f.rest(&f.Progress)
+					e.disengage()
+					e.point = origin
+					e.Returning, e.Chasing, e.Timer = false, true, 0
+					e.HP = int(float64(e.MaxHP) * phase.Threshold / 100)
+					mark := origin.add(point{0, 5})
+					f.Members[0] = mark
+					f.Shield = 0
+					f.events = nil
+					before := f.Progress.HP[0]
+					f.advanceFoe(i, .1)
+					if id == "brine_boss" {
+						if liveBlast(e) || e.dist(mark) >= 5 {
+							t.Fatal("starter guardian should close to melee")
+						}
+						continue
+					}
+					if e.Cast != phase.Name || e.Remaining != phase.Windup || e.AOEX != mark.X || e.AOEZ != mark.Z || e.Phase != n+1 {
+						t.Fatalf("missing ranged warning %s: %+v", phase.Name, e)
+					}
+					if mode == "dodge" {
+						f.Members[0] = origin
+					} else if mode == "guard" {
+						f.Shield = 5
+					}
+					f.advanceFoe(i, e.Remaining)
+					loss := before - f.Progress.HP[0]
+					if mode == "stay" {
+						unguarded = loss
+					}
+					if (loss == 0) != (mode == "dodge") || mode == "guard" && loss >= unguarded {
+						t.Fatalf("%s %s lost %d", phase.Name, mode, loss)
+					}
+					if !slices.ContainsFunc(f.events, func(hit fieldEvent) bool {
+						return hit.Kind == "rupture" && hit.Label == phase.Release && hit.X == mark.X && hit.Z == mark.Z
+					}) {
+						t.Fatalf("%s impact moved or disappeared", phase.Name)
+					}
+				}
+			}
+		})
+	}
+}
 
 func TestWildRoads(t *testing.T) {
 	f := fresh(t)

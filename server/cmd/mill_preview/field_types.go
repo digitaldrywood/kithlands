@@ -51,7 +51,8 @@ type fieldWorld struct {
 type fieldPhase struct {
 	Name, Release                       string
 	Threshold, Windup, Radius, Interval float64
-	Power, Frequency                    int
+	Power, Frequency, Impact            int
+	Pursuit                             float64
 }
 type foeSpec struct {
 	Projectile                      string

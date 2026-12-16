@@ -66,6 +66,11 @@ func (f *fieldSession) initWild(dir string) error {
 		if _, dup := f.rules.Foes[id]; dup {
 			return fmt.Errorf("duplicate guardian %s", id)
 		}
+		for _, phase := range monster.Phases {
+			if phase.Impact < 0 || phase.Pursuit < 0 || phase.Pursuit > pursuitRange || phase.Pursuit > 0 && (phase.Windup <= 0 || phase.Radius <= 0 || phase.Interval <= 0) {
+				return fmt.Errorf("invalid pursuit phase %s for %s", phase.Name, id)
+			}
+		}
 		f.rules.Foes[id] = monster
 	}
 	crossing, err := f.initCrossing(dir)

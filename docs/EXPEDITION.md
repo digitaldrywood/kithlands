@@ -52,6 +52,8 @@ Press M in the Far Roads and choose All Far Roads. Select a revealed district to
 
 When the job is ready, press J. Turn in names the person or place that pays you. Next stop shows the passage to take first. On [Tavi’s return route](proofs/expedition-handoff-XEvfhwL9/roads.webp), leave Sootscar for Hartwood and take the next passage to Candlefen. Walk to each passage and press F to travel. Opening the journal leaves you where you are.
 
+The Hart of Ash, Slag King and White Howl can strike at range. Once the circle appears, move out of it or interrupt the cast. The strike lands where the circle first appeared.
+
 For a rare hunt, bring Bell ash and sage to Juniper Apothecary. After calling a creature, press K, choose Here, select the call and choose [Pin hunt](proofs/expedition-quarry-y663pG6g/craft.webp). You can also pin it in J. Follow the [crossings](proofs/expedition-quarry-y663pG6g/route.webp) on foot, then search the marked ground. Pick up the trophy to clear the lead. Other hunts you called stay in the journal. Older saves now use the same level as fresh hunts. For example, [Aurik stays level 4](proofs/expedition-aurik-jpO3HRMK/hunt.webp) even for a level-15 company. A wounded quarry keeps the same fraction of health, rounded to the nearest point with a minimum of 1 HP. You keep the call you already paid for.
 
 On a Far Roads hunt, check the two species counts in your tracker. Follow the bearing to a hunting ground and look around for your quarry. If all the remaining patrols are down, you’ll see a countdown within 12 metres of the marked ground. You can also search these grounds for supplies when you lack the gathering trade.

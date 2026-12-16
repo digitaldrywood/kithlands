@@ -2246,6 +2246,9 @@
       "phases": [
         {
           "name": "Stag rush",
+          "release": "briar",
+          "pursuit": 8,
+          "impact": 3,
           "threshold": 100,
           "radius": 2.5,
           "windup": 1.8,
@@ -2255,6 +2258,9 @@
         },
         {
           "name": "Runaway swarm",
+          "release": "briar",
+          "pursuit": 10,
+          "impact": 5,
           "threshold": 40,
           "radius": 3.95,
           "windup": 2.6,
@@ -2281,6 +2287,9 @@
       "phases": [
         {
           "name": "Furnace breath",
+          "release": "forge",
+          "pursuit": 9,
+          "impact": 4,
           "threshold": 100,
           "radius": 2.8000000000000003,
           "windup": 1.8,
@@ -2290,6 +2299,9 @@
         },
         {
           "name": "Scalding air",
+          "release": "vent",
+          "pursuit": 10,
+          "impact": 5,
           "threshold": 40,
           "radius": 4.3,
           "windup": 2.6,
@@ -2316,6 +2328,8 @@
       "phases": [
         {
           "name": "Rime choir",
+          "release": "choir",
+          "pursuit": 10,
           "threshold": 100,
           "radius": 3.1,
           "windup": 1.8,
@@ -2325,6 +2339,8 @@
         },
         {
           "name": "Whiteout",
+          "release": "briar_frost",
+          "pursuit": 11,
           "threshold": 40,
           "radius": 4.65,
           "windup": 2.6,

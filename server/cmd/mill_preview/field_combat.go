@@ -643,8 +643,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		// Resolve the announced cast even if damage crossed a health
 		// threshold mid-windup. Follow-ups keep the encounter default.
 		for _, announced := range spec.Phases {
-			if announced.Name == cast && announced.Release != "" {
-				release = announced.Release
+			if announced.Name == cast {
+				phase.Power += announced.Impact
+				if announced.Release != "" {
+					release = announced.Release
+				}
 				break
 			}
 		}
@@ -708,6 +711,11 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		distance := e.dist(pos)
 		visible := f.mesh.clear(e.point, pos)
 		if distance > reach || !visible {
+			if visible && distance <= phase.Pursuit && e.Timer <= 0 && e.Bind <= 0 {
+				e.Hits = 2
+				f.markCast(e, phase.Name, phase.Windup, phase.Radius, f.windupPoint(e, phase.Name, pos))
+				return
+			}
 			if e.Bind > 0 {
 				e.Status = "Rooted"
 				return

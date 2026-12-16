@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Distant guardian attacks
+
+[Mac Metal](proofs/expedition-pursuit-3QsMn2f3/metal.webp) and [Chrome](proofs/expedition-pursuit-3QsMn2f3/chrome.webp) show the Hart, Slag King and White Howl marking an exposed target and striking that patch of ground. In [Chrome](proofs/expedition-pursuit-3QsMn2f3/counter.webp), pressing 5 for Daze stopped Stag rush before impact. Saltmaw keeps its level 2 opening.
+
+In matched replays of one party, lowest health without player commands went from 90%, 73% and 18% to 38%, 34% and 8%. Active play kept those lows at 100%, 84% and 83%. Solo Alden survived all three road sections with lows of 13%, 10% and 35%. These are samples from local replay fixtures. TestWildPursuit covers both phases, evasion, guard and the low-level exception.
+
+Passed `make validate-data`, `make balance-sim`, `go vet ./cmd/mill_preview`, `go test ./cmd/mill_preview -run '^Test(Wild.*|RegionalGuardian.*|Guardian.*|Sunwash.*|FixedWorldAcrossLevels|EveryQuarryAcrossLevels|Resonance.*)$' -count=1 -v` and `go test -race ./cmd/mill_preview -run '^Test(WildPursuit|WildRoads|WildStories|RegionalQuestDifficulty|RegionalGuardianReturn|GuardianResonanceUsesCreatureLevel|ResonanceCounterplay|FixedWorldAcrossLevels)$' -count=1 -v`.
+
 ## December 16 · Older rare hunts
 
 The archive test found a level 12 Aurik in a level 4 district. Four historical files had the numeric level 12 active and four used the older boolean. [Mac Metal and Chrome](proofs/expedition-aurik-jpO3HRMK/hunt.webp) show the tracker and journal after loading a copy of the first failing file. Both reported level 4 and 470 maximum HP for the hunt with the company at level 15. The test for all 14 legacy summons checks health, progression and paid calls across two loads and verifies an unclaimed trophy still points to the body. The migration keeps the fraction of remaining health to the nearest whole point and keeps living enemies alive.
