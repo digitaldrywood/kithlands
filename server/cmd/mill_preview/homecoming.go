@@ -21,25 +21,18 @@ func (f *fieldSession) sourcePile(q questDef, s questSource) *lootPile {
 }
 
 func (f *fieldSession) harvestSource(site string) {
-	for _, q := range f.court.Dock.Homecoming {
-		if len(q.Sources) > 0 {
-			f.collectSource(q.ID, site)
-		}
-	}
+	f.collectSource("", site)
 }
 
 func (f *fieldSession) collectSource(id, site string) {
-	if f.Marks["fresh:"+id] == 0 || f.done(id) {
-		return
-	}
-	for _, q := range f.court.Dock.Homecoming {
-		if q.ID != id || f.hostStatus(q) != "active" {
+	for _, q := range f.openBook() {
+		if len(q.Sources) == 0 || id != "" && q.ID != id || f.Marks["fresh:"+q.ID] == 0 || f.hostStatus(q) != "active" {
 			continue
 		}
 		for _, s := range q.Sources {
 			if s.Site == site && !f.sourceTaken(q, s) {
-				f.questItem("picked:"+id+":"+site, 1)
-				f.questItem("delivery:"+id, 1)
+				f.questItem("picked:"+q.ID+":"+site, 1)
+				f.questItem("delivery:"+q.ID, 1)
 				if !strings.HasSuffix(f.Progress.Message, " · "+s.Name) {
 					f.Progress.Message += " • " + s.Name
 				}
@@ -125,6 +118,19 @@ func (f *fieldSession) checkHomecoming(known map[string]bool) error {
 	return nil
 }
 
+func (f *fieldSession) legacySource(q questDef) questDef {
+	q.Goal = 1
+	q.Objective, q.Description = q.LegacyObjective, q.LegacyDescription
+	q.Salvage = q.LegacySalvage
+	if len(q.Salvage) == 0 {
+		q.Salvage = []string{q.Sources[0].Foe}
+		q.SearchArea = q.To
+		q.SearchTask = "Loot " + f.material(q.Item).Name + " from the " + strings.ToLower(f.rules.Foes[q.Sources[0].Kind].Name) + " at " + q.Sources[0].Name
+	}
+	q.Sources = nil
+	return q
+}
+
 func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 	if !f.done(lockQuest) || f.Lock == nil {
 		return book
@@ -137,14 +143,6 @@ func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 			q.Goal = len(q.Witnesses)
 			q.Objective = q.LegacyObjective
 			q.Ceremony = ""
-		}
-		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
-			q.Goal = 1
-			q.Objective, q.Description = q.LegacyObjective, q.LegacyDescription
-			q.Salvage = []string{q.Sources[0].Foe}
-			q.SearchArea = q.To
-			q.SearchTask = "Loot " + f.material(q.Item).Name + " from the " + strings.ToLower(f.rules.Foes[q.Sources[0].Kind].Name) + " at " + q.Sources[0].Name
-			q.Sources = nil
 		}
 		id := f.Lock.Captains[i]
 		crew := f.court.Dock.Allies[id][f.Lock.Choices[i]]

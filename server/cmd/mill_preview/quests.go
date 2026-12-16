@@ -36,7 +36,7 @@ type questDef struct {
 	Revisit                                                       *questRevisit
 	Witnesses                                                     []questWitness
 	LegacyCredit                                                  bool
-	Salvage                                                       []string
+	Salvage, LegacySalvage                                        []string
 	SearchArea, SearchTask                                        string
 	Chests                                                        []string
 	Patrols                                                       []string
@@ -205,6 +205,9 @@ func (f *fieldSession) validDestination(q questDef) bool {
 		}
 	}
 	if len(q.Sources) > 0 {
+		if len(q.LegacySalvage) > 0 && !f.validDestination(f.legacySource(q)) {
+			return false
+		}
 		if len(q.Sources) != q.Goal || q.Sources[0].Site != q.To || q.Item == "" || q.LegacyObjective == "" || q.LegacyDescription == "" || len(q.Salvage) > 0 {
 			return false
 		}

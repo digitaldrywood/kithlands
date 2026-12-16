@@ -98,7 +98,8 @@ func TestTorTurnInStaysPeaceful(t *testing.T) {
 	use(t, f, "hermit")
 	f.reply("reply:topic:nettle")
 	f.reply("reply:accept:nettle")
-	f.give("moss", 1)
+	f.harvestSource("moss")
+	f.harvestSource("moss_east")
 	f.reply("reply:complete:nettle")
 	for tick := range 200 {
 		if c := f.conversation(); f.inBattle() || c == nil || !c.Solved || c.Selected != "nettle" {

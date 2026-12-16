@@ -524,7 +524,9 @@ func (p *pilgrimage) vale() {
 	for _, id := range []string{"cloth", "nettle", "cache", "orchard"} {
 		p.acceptQuest(id)
 	}
-	p.route("apiary", "apple", "moss", "abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron")
+	p.route("apiary", "apple")
+	p.collectAbbeyNettle()
+	p.route("abbey", "cache", "farm", "orchard", "herbbed", "hermit", "quest:nettle", "crossing", "iron")
 	p.patrolQuests("mine")
 	p.acceptQuest("bells")
 	p.route("quest:smith", "silver", "crystal")

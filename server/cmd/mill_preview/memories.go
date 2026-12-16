@@ -89,6 +89,14 @@ func (f *fieldSession) memoryAvailable(q questDef) bool {
 func (f *fieldSession) openBook() []questDef {
 	book := slices.Clip(f.questBook)
 	book = f.addHomecoming(book)
+	for i, q := range book {
+		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
+			if i < len(f.questBook) {
+				book = slices.Clone(book)
+			}
+			book[i] = f.legacySource(q)
+		}
+	}
 	for _, q := range f.memories {
 		if f.memoryAvailable(q) {
 			if q.After == "opening" {

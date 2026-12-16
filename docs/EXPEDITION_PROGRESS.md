@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · A light in the ruins
+
+Old Tor needs one sprig from the Lantern Ruins and one from the Long Road. Pick each plant with Herbalism or loot the local moss jelly and briar wolf. The order counts each source once, in either order, after acceptance. [Native Metal](proofs/expedition-abbey-C7JH4vpV/native.webp) and [Chrome](proofs/expedition-abbey-C7JH4vpV/web.webp) show staged level 3 saves at the offer, second patrol and turn-in. The 22 XP, 19 gold and rare necklace are unchanged at level 3.
+
+[Earlier orders](proofs/expedition-abbey-C7JH4vpV/old.webp) still accept one ordinary nettle. On a separate copy with three sprigs already in the bag, the previous server accepted the quest at 1/1. The updated server retained 1/1, paid 19 gold and reported Complete with 19 gold after a second reload. In the fresh solo campaign, the first two patrol jobs took a level 1 hero to level 3. The hero completed Tor’s order at level 4 after 506.4 m and eight encounters across the three jobs. Lowest health was 57%.
+
+Passed `KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/fieldwork go test -count=1 -timeout=25m -v ./cmd/mill_preview -run '^(TestFieldCampaign|TestFieldCampaignRelaxed|TestPilgrimage)$'` and `go test ./cmd/mill_preview -run '^Test(SoloAbbeyRoute|TorTurnInStaysPeaceful|QuestTopicPriority|Wick.*|Nettle.*|Vale.*|HomecomingWick|FieldRoutes|QuestSiteReach|EveryJournalLevel|FixedWorldAcrossLevels|RegionalQuestDifficulty|OfferMigration|LocalPatrolMigration)$' -count=1 -v` from server. Also passed `go vet ./...`, `go build ./...`, `make validate-data`, `make balance-sim` and `FIELD_PORT=20929 bash scripts/expedition.command build`.
+
 ## December 16 · Compare counter inputs across retries
 
 [Native Metal](proofs/expedition-retry-uUUASk7W/native.webp), [Chrome keyboard](proofs/expedition-retry-uUUASk7W/browser.webp) and [portrait touch emulation](proofs/expedition-retry-uUUASk7W/touch.webp) show the last highlighted input of two attempts. Try Daze during Wildfire and then as soon as the warning appears. F8 shows the time remaining on each press. Only the previous attempt survives a retry. No timing information goes into saves.

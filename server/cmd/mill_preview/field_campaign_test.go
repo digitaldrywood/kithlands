@@ -381,6 +381,73 @@ func (c *campaign) claim(id string) {
 		c.fail("unclaimed " + id)
 	}
 }
+
+func TestSoloAbbeyRoute(t *testing.T) {
+	f := fresh(t)
+	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}
+	c.patrolQuests("letter")
+	c.patrolQuests("watch")
+	if f.level() != 3 || f.Progress.Size != 1 {
+		t.Fatalf("expected a solo level three start, got level %d with %d heroes", f.level(), f.Progress.Size)
+	}
+	c.approachQuest("use:hermit")
+	c.acceptQuest("nettle")
+	c.collectAbbeyNettle()
+	c.approachQuest("use:hermit")
+	c.claim("nettle")
+	if c.downs > 0 || c.wipes > 0 || f.Progress.Size != 1 {
+		c.fail("solo route required assistance or recovery")
+	}
+	t.Logf("%.1f m, %d encounters, minimum HP %d%%, finished level %d", c.walked, c.encounters, c.low, f.level())
+}
+
+func (c *campaign) collectAbbeyNettle() {
+	c.t.Helper()
+	var order questDef
+	for _, q := range c.f.openBook() {
+		if q.ID == "nettle" {
+			order = q
+			break
+		}
+	}
+	if len(order.Sources) != 2 || order.Goal != 2 {
+		c.fail("missing two-patch nettle order")
+	}
+	for _, source := range order.Sources {
+		c.approachQuest("use:" + source.Site)
+		for range 180 {
+			if c.v.Combat {
+				c.fight()
+				continue
+			}
+			if c.f.sourceTaken(order, source) {
+				break
+			}
+			if pile := c.f.sourcePile(order, source); pile != nil {
+				if c.f.inReach(pile.point) {
+					c.turn("loot:" + pile.ID + ":" + order.Item)
+				} else {
+					c.turn("approach-loot:" + pile.ID)
+				}
+			} else if c.f.engaging != "" || c.f.gathering != "" {
+				c.turn("")
+			} else if c.f.hasProfession(c.f.economy.Nodes[source.Site].Profession) && c.f.Refill[source.Site] <= c.f.Elapsed && c.f.near(c.f.place(source.Site)) {
+				c.turn("use:" + source.Site)
+			} else if c.f.foe(source.Foe) != nil {
+				c.turn("engage:" + source.Foe)
+			} else {
+				c.turn("")
+			}
+		}
+		if !c.f.sourceTaken(order, source) {
+			c.fail("missing nettle from " + source.Site)
+		}
+	}
+	if c.f.progress(order) != order.Goal {
+		c.fail("incomplete abbey nettle delivery")
+	}
+}
+
 func (c *campaign) patrolQuests(only string) {
 	c.t.Helper()
 	for _, q := range c.f.questBook {
@@ -512,7 +579,7 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.acceptQuest("orchard")
 	c.visit("apiary")
 	c.visit("apple")
-	c.visit("moss")
+	c.collectAbbeyNettle()
 	c.visit("abbey")
 	c.visit("cache")
 	c.visit("farm")

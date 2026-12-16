@@ -166,8 +166,18 @@ func TestWickEarlyHunt(t *testing.T) {
 }
 
 func TestWickLegacyOrder(t *testing.T) {
-	f := wickParty(t)
-	f.questItem("accepted:wick", 1)
+	checkLegacyNettle(t, wickParty(t), "wick")
+}
+
+func TestNettleLegacyOrder(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("hermit").point)
+	checkLegacyNettle(t, f, "nettle")
+}
+
+func checkLegacyNettle(t *testing.T, f *fieldSession, id string) {
+	t.Helper()
+	f.questItem("accepted:"+id, 1)
 	f.give("moss", 2)
 	file := filepath.Join(t.TempDir(), "company.json")
 	if err := f.save(file); err != nil {
@@ -178,8 +188,8 @@ func TestWickLegacyOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, q := range g.openBook() {
-		if q.ID == "wick" {
-			if q.Goal != 1 || g.hostStatus(q) != "ready" || !g.questAction("quest:wick") || g.count("moss") != 1 {
+		if q.ID == id {
+			if q.Goal != 1 || len(q.Sources) != 0 || g.hostStatus(q) != "ready" || !g.questAction("quest:"+id) || g.count("moss") != 1 || g.questAction("quest:"+id) {
 				t.Fatal("existing one-nettle order changed", q)
 			}
 			return
@@ -188,11 +198,70 @@ func TestWickLegacyOrder(t *testing.T) {
 	t.Fatal("lost existing order")
 }
 
+func TestNettleHarvest(t *testing.T) {
+	f := fresh(t)
+	f.Studies = map[string]heroStudy{}
+	f.schoolAction("learn:Herbalism")
+	f.give("moss", 4)
+	f.warp(f.place("hermit").point)
+	if !f.hasProfession("Herbalism") || !f.questAction("quest:accept:nettle") || f.questAction("quest:nettle") {
+		t.Fatal("stockpiled nettle must not fill Tor’s new order")
+	}
+	order := func() questDef {
+		t.Helper()
+		for _, q := range f.openBook() {
+			if q.ID == "nettle" {
+				if q.Level != 3 || q.Goal != 2 || len(q.Sources) != 2 || f.Marks["fresh:nettle"] == 0 {
+					t.Fatal("expected two fresh level 3 sources", q)
+				}
+				return q
+			}
+		}
+		t.Fatal("missing nettle order")
+		return questDef{}
+	}
+	harvest := func(id string, want int) {
+		t.Helper()
+		site := f.place(id)
+		f.warp(site.point)
+		delete(f.Refill, id)
+		if !f.useFacility(site, id) || f.Refill[id] <= f.Elapsed || f.progress(order()) != want {
+			t.Fatalf("%s gave %d/2, wanted %d", id, f.progress(order()), want)
+		}
+	}
+	harvest("moss_east", 1)
+	file := filepath.Join(t.TempDir(), "nettle.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := order()
+	if f.progress(q) != 1 || f.questDirections(q).To != "moss" {
+		t.Fatal("lost east patch progress after reload")
+	}
+	harvest("moss_east", 1)
+	var pile lootPile
+	f.salvageQuest(f.foe("shadeleaf"), &pile)
+	if len(pile.Items) != 0 {
+		t.Fatal("wolf duplicated credit from east patch")
+	}
+	harvest("moss", 2)
+	stash := f.count("moss")
+	f.warp(f.place("hermit").point)
+	if stash < 4 || !f.questAction("quest:nettle") || f.count("moss") != stash || f.questAction("quest:nettle") {
+		t.Fatal("turn-in should use only the two quest sprigs, once")
+	}
+}
+
 func TestValeSalvage(t *testing.T) {
 	for _, id := range []string{"nettle", "wick"} {
 		t.Run(id, func(t *testing.T) {
 			f := fresh(t)
-			target, site, hint := "ruin", "abbey", "slime"
+			target, site, hint := "ruin", "moss", "moss jelly"
 			if id == "wick" {
 				target, site, hint = "sun_patrol6", "sun_moss", "wolf"
 				f = wickParty(t)
@@ -263,21 +332,27 @@ func TestValeSalvage(t *testing.T) {
 				t.Fatal("duplicate drop")
 			}
 			f.takeLoot(e.LootID + ":moss")
+			if len(f.neededLoot([]fieldItem{f.material("moss")}, f.openBook())) != 0 {
+				t.Fatal("ordinary moss claimed site credit")
+			}
+			remaining := [][2]string{{"moss_east", "shadeleaf"}}
+			level := 3
 			if id == "wick" {
-				if len(f.neededLoot([]fieldItem{f.material("moss")}, f.openBook())) != 0 {
-					t.Fatal("ordinary moss claimed site credit")
+				remaining = [][2]string{{"sun_moss_bend", "sun_patrol11"}, {"sun_moss_basin", "sun_patrol13"}}
+				level = 8
+			}
+			for _, pair := range remaining {
+				check("use:"+pair[0], "wolf")
+				wolf := f.foe(pair[1])
+				if wolf == nil || wolf.Level != level || f.economy.Nodes[pair[0]].Item != "moss" {
+					t.Fatal("wrong wolf or patch", pair)
 				}
-				for _, pair := range [][2]string{{"sun_moss_bend", "sun_patrol11"}, {"sun_moss_basin", "sun_patrol13"}} {
-					check("use:"+pair[0], hint)
-					wolf := f.foe(pair[1])
-					if wolf == nil || wolf.Level != 8 || f.economy.Nodes[pair[0]].Item != "moss" {
-						t.Fatal("missing level 8 wolf or patch", pair)
-					}
-					f.warp(wolf.point)
-					f.hit(wolf, 0, wolf.HP+100, "attack")
-					check("use:"+pair[0], "Loot")
-					f.takeLoot(wolf.LootID + ":moss")
-				}
+				f.warp(wolf.point)
+				f.hit(wolf, 0, wolf.HP+100, "attack")
+				check("use:"+pair[0], "Loot")
+				f.takeLoot(wolf.LootID + ":moss")
+			}
+			if id == "wick" {
 				check("use:sun_back", "nettle")
 				f.warp(f.place("sun_back").point)
 				f.wildSite(f.place("sun_back"))

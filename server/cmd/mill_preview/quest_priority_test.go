@@ -31,7 +31,8 @@ func TestQuestTopicPriority(t *testing.T) {
 				if !f.questAction("quest:accept:nettle") {
 					t.Fatal("cannot prepare turn-in")
 				}
-				f.give("moss", 1)
+				f.harvestSource("moss")
+				f.harvestSource("moss_east")
 				f.journalAction("pin:auto")
 				status = "ready"
 			}
