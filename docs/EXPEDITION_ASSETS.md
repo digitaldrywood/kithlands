@@ -1,6 +1,6 @@
 # Expedition source media and notices
 
-Audit dated 2026-12-12. The inventory covers the Godot project, including shared Old Mill assets. The preserved Phaser client and generated build directories have separate pipelines. The counts below measure files in the source tree. They include duplicate texture data and cannot predict a player's download size.
+Audit dated 2026-12-15. The inventory covers the Godot project, including shared Old Mill assets. The preserved Phaser client and generated build directories have separate pipelines. The counts below measure files in the source tree. They include duplicate texture data and cannot predict a player's download size.
 
 ## Run the audit
 
@@ -18,21 +18,23 @@ godot --headless --path godot --script "$PWD/scripts/field_credits_test.gd"
 
 | Media | Files | Provenance and review |
 |---|---:|---|
-| Expedition models | 44 GLB | [Blender recipe map](../scripts/rebuild_field_art.py) under `art/`, including character anatomy, equipment, enemies, world architecture and props. Use the [art rebuild instructions](EXPEDITION_ART.md) for independent off-tree comparisons. |
+| Expedition models | 53 GLB | [Blender recipe map](../scripts/rebuild_field_art.py) under `art/`, including character anatomy, equipment, enemies, world architecture and props. Use the [art rebuild instructions](EXPEDITION_ART.md) for independent off-tree comparisons. |
 | Historic companions | 2 GLB | `art/companions.py` exports `dps` and `healer`. These stand-ins are outside the expedition rebuild comparison. |
 | Extracted textures | 53 PNG | Every texture in `godot/assets/` matched the corresponding embedded PNG byte for byte, including handworked skin and clothing, woven links and relief. The staged export shares duplicate images through `scripts/expedition_mesh.py`. |
 | Material data | 15 PNG | `art/surface_maps.py` oak and moraine, `riparian_maps.py` vegetation and swell, `finish_maps.py` five character finishes, `weathered_stone.py` cleft, `geology.py` fractures and ripples, `lithic.py` masonry, `strandline.py` shell fragments and basalt scree. `art/mill_reflections.gd` captures the millrace. |
-| Runtime shader source | 38 shaders, 4 includes | Editable Godot source. `stream_bed.gdshaderinc` traces refracted rays against an approximate bed and reuses the local moraine surface. `selection.gdshader` draws outlined, notched targeting rings. `caldera.gd` stages lava and heat shimmer using `caldera.gdshader` and `caldera_air.gdshader`. `caldera_smoke.gdshader` animates the bank vapor and vent soot. `reef_current.gd` models swimming fish and light shafts. `shoal.gd` generates kelp animated by `ribbon_kelp.gdshader`. These effects use project geometry, procedural noise and existing maps. |
-| Portraits | 25 PNG | `art/studio.gd` renders characters and equipment from the game rigs. |
+| Runtime shader source | 48 shaders, 4 includes | Editable Godot source. `stream_bed.gdshaderinc` traces refracted rays against an approximate bed and reuses the local moraine surface. `selection.gdshader` draws outlined, notched targeting rings. `caldera.gd` stages lava and heat shimmer using `caldera.gdshader` and `caldera_air.gdshader`. `caldera_smoke.gdshader` animates the bank vapor and vent soot. `reef_current.gd` models swimming fish and light shafts. `shoal.gd` generates kelp animated by `ribbon_kelp.gdshader`. These effects use project geometry, procedural noise and existing maps. |
+| Portraits | 25 PNG, 2 WebP | `art/creature_studies.gd` renders quarry and patrol portraits. `art/studio.gd` renders characters and equipment from the game rigs. |
 | Browser loading screen | 1 WebP | Native Alden orbit, captured in the Mac app with FIELD_FOUNDER=1 FIELD_ORIGINS=alden FIELD_SHORT=1 FIELD_ORBIT=1 and a new FIELD_PROOF prefix. The local source was arrival-1797100998810-alden-orbit.png, encoded at WebP quality 87. The project owns the scene. |
 | Settlement backgrounds | 9 WebP | `godot/expedition_tour.gd` captures each homeland via `FIELD_GALLERY`. |
 | Identification plates | 16 WebP | `scripts/field_specimens.gd` crops the in-game study captures. [Capture workflows](EXPEDITION_ART.md#homeland-portraits) include manual review. |
-| Interface artwork | 83 SVG | 49 icons, 17 compass glyphs and 17 item drawings. The Sunken Vault bell panorama is an original project vector in `icons/vault_land.svg`. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
+| Interface artwork | 89 SVG | 52 icons, 17 compass glyphs and 20 item drawings. The Sunken Vault bell panorama is an original project vector in `icons/vault_land.svg`. The Logging glyph is the project’s original cut branch and growth rings in `items/timber.svg`. Editable vectors in the repository. No external SVG links or embedded image elements found. Original upstream authorship beyond repository history remains unverified. |
 | Score and ambience | 16 Ogg | `art/score.py` produces eight synchronized movements and three weather layers. `art/soundscapes.py` synthesizes five regional beds. [Music notes](EXPEDITION_AUDIO.md) describe the mixer. |
-| Effects | 58 WAV | `art/score.py` generates 39 effects. `uv run art/field_foley.py` generates nineteen more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish, thermal vents, three native creature warnings, focus navigation, herbs, gardening, smithing, alchemy and the wave and fracture sounds for enemy attacks. The five trade and UI additions cost 30,643 bytes as imported Godot samples before archive compression. See the [audio audit](EXPEDITION_AUDIO_AUDIT.md) for playback tests. |
-| Typeface and license | 1 TTF, 1 TXT | Cinzel variable font and SIL Open Font License 1.1. Details below. |
+| Effects | 65 WAV | `art/score.py` generates 42 effects. `uv run art/field_foley.py` generates twenty-three more from oscillators and filtered noise. These cover four garments, ash, ice, swimming, passing fish, thermal vents, three native creature warnings, focus navigation, herbs, gardening, smithing, alchemy and the wave and fracture sounds for enemy attacks. The five trade and UI additions cost 30,643 bytes as imported Godot samples before archive compression. See the [audio audit](EXPEDITION_AUDIO_AUDIT.md) for playback tests. |
+| Typeface and license | 2 TTF, 1 TXT | Kithlands Symbols and the Cinzel variable font with its SIL Open Font License 1.1. |
 
-The audit counted 367 files. All 46 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
+Kithlands Symbols supplies →, ✓, ● and ○ when the default font lacks them. Edit the outlines in `scripts/field_symbols.py` and run `uv run --with fonttools==4.69.1 python scripts/field_symbols.py` to rebuild the font. After importing it in Godot, run `godot --headless --path godot --script "$PWD/scripts/field_symbols_test.gd"` to check the characters without relying on system fonts.
+
+The audit counted 401 files. All 55 GLB headers reported Khronos glTF Blender I/O v4.2.69. Metadata alone does not establish a reproducible rebuild. The checks above inspected the stored outputs without rerunning Blender or packaging the game.
 
 ## Third-party distribution notices
 

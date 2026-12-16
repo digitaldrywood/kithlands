@@ -20,7 +20,7 @@ HOMES = "alden brin fenn kest mira oren rook sol vara"
 # Enumerate expected names deliberately. A new download needs its own review.
 GROUPS = [
     ("gallery", "webp", "godot/expedition_tour.gd", HOMES),
-    ("portraits", "webp", "art/creature_studies.gd", "quarry"),
+    ("portraits", "webp", "art/creature_studies.gd", "patrols quarry"),
     (
         "portraits",
         "png",
@@ -71,7 +71,7 @@ GROUPS = [
         "items",
         "svg",
         None,
-        "armor beacon belfry blade charm coffer crop fish food gem herb ore potion robe slots staff timber",
+        "armor beacon belfry blade breakwater charm coffer crop fish food gem herb ore pearl_return potion robe slots staff sunken_star timber",
     ),
     (
         "icons",
@@ -84,7 +84,7 @@ GROUPS = [
         "",
         "gdshader",
         None,
-        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom",
+        "ancestry_hall basic_shot briar buried caldera caldera_air caldera_smoke cameo camp_surface contact danger field_hide field_motes field_release glass halo horizon mist patina portrait_studio reckoning reef_current reef_light region ribbon_kelp river rupture selection shoal signature_aura surge turntable wild_falls span_glow harvest_contact reef_shelf garden_soil heartwood cast_impact predator_contact sole support_bloom bell_inlay buoy_signal court_mirror tide_lamp tide_pool vent_signal",
     ),
 ]
 
@@ -160,6 +160,7 @@ def inventory():
         add(path, source)
         for image in embedded(path):
             add(image, str(path.relative_to(ROOT)))
+    add(GAME / "type/KithlandsSymbols.ttf", "scripts/field_symbols.py")
     add(GAME / "type/Cinzel.ttf", license_name=EXTERNAL, expected_hash=FONT)
     add(GAME / "type/OFL.txt", license_name=EXTERNAL, expected_hash=OFL)
     if (GAME / "type/OFL.txt").read_text() not in (

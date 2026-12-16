@@ -1152,7 +1152,7 @@ func _paint() -> void:
 		_member(i)
 	for b in [march, light]:
 		_box(b.get_rect(), GOLD if b.is_hovered() else BRASS)
-	_text(march.get_rect(), ("" if touch else "⇧F  ·  ") + str(info.formation).capitalize(), 15)
+	_text(march.get_rect(), ("" if touch else "Shift+F · ") + str(info.formation).capitalize(), 15)
 	_text(light.get_rect(), "Almanac" if touch else "L  ·  Almanac", 15)
 	if touch:
 		_box(zoom.get_rect(), BRASS)

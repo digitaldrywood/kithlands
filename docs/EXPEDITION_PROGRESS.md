@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Quest directions and keyboard hints
+
+[Bag and class comparisons](proofs/expedition-symbols-Z0rhJiWR/arrows.webp) show the browser upgrade before and after the font fix, then the class panel in Mac Metal and Chrome. [Quest and crafting directions](proofs/expedition-symbols-Z0rhJiWR/directions.webp) cover Trails, Trade orders and the completed quest. The formation button spells out Shift+F. The four missing symbols take 1,008 bytes before import.
+
+At 1087 × 843 the two clients used isolated saves. The symbols, class_picker, bag_navigation, bag_order and credits Godot checks passed. The asset audit covered 401 files. A second font build matched byte for byte. The Go checks for fixed world levels, journal levels, XP and experience passed again.
+
 ## December 15 · Patrol armor and party size
 
 Adding Rook to Alden reduced an ordinary level 3 patrol’s heavy hit from 19 to 18 under identical gear. The party calculation subtracted armor twice. TestSoloPatrolArmor now checks solo, duo and trio outcomes, plus guard and level 2 protection. The change only affects unguarded heavy hits from ordinary level 3 and higher enemies. The enemy’s level, damage rating and health stay fixed. No elite or boss formula changed.

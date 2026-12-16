@@ -90,6 +90,17 @@ func prop(file: String, point := Vector3.ZERO) -> Node3D:
 	return model
 
 
+static func install_symbols() -> void:
+	var font := ThemeDB.fallback_font
+	var symbols := preload("res://type/KithlandsSymbols.ttf")
+	if symbols not in font.fallbacks:
+		font.fallbacks = font.fallbacks + [symbols]
+
+
+func _enter_tree() -> void:
+	install_symbols()
+
+
 func _ready() -> void:
 	if OS.has_feature("macos"):
 		get_tree().auto_accept_quit = false
