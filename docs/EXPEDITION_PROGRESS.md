@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Honeyhill between harvests
+
+Rowan can follow the honey lead back to the shelter even when the hive is gone. The empty stand marks the point where the hive returns. The three smaller hives on the shelf are scenery. The shelter shares one mesh and the bees use the same instancing code as the road quest. Inspected [Mac empty](proofs/expedition-honeyhill-C8csmP5r/mac-empty.webp), [Mac full](proofs/expedition-honeyhill-C8csmP5r/mac-full.webp), [Web empty](proofs/expedition-honeyhill-C8csmP5r/web-empty.webp) and [Web full](proofs/expedition-honeyhill-C8csmP5r/web-full.webp) after manually looting the first and second marked drops from separate copies of a fresh campaign.
+
+Ran FIELD_PORT=21012 bash scripts/expedition.command build, field_labor_test.gd and field_contacts_test.gd under headless Godot, plus the Mac Metal and browser pickup and journal flows. Rechecked all journal levels, regional difficulty, quarry levels, kill and quest XP, veteran rewards and homeland revisits with targeted go test -race runs in server/cmd/mill_preview. The full make test run started at 6b3609ea also passed.
+
 ## December 16 · Harvest and hunt
 
 Fourteen companion deliveries now support a local hunt while a trained gatherer’s node replenishes. Near the site the journal compares actual timers. Check [the next source on Mac](proofs/expedition-supply-tSe8IpqB/mac-wait.webp) and [Chrome](proofs/expedition-supply-tSe8IpqB/web-wait.webp). A marked [Mac](proofs/expedition-supply-tSe8IpqB/mac-loot.webp) or [browser](proofs/expedition-supply-tSe8IpqB/web-loot.webp) drop takes priority until collected. The [final honey pickup on Mac](proofs/expedition-supply-tSe8IpqB/mac-next.webp) and [Chrome](proofs/expedition-supply-tSe8IpqB/web-next.webp) returns Mira to her investigation. A shared patrol supplies the pinned quest first. Reserved goods have no sale value.

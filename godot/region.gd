@@ -104,6 +104,7 @@ var beds: Dictionary = {}
 var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var harvest: Dictionary = {}
+var _apiary: Node3D
 var _inspection_until := {}
 var library: Dictionary = {}
 var materials: Dictionary = {}
@@ -281,6 +282,11 @@ func setup(world: Dictionary, weather: Node3D) -> void:
 		if site.kind in ["mine", "chest", "herbs", "gather", "plant"]:
 			harvest[site.id] = prop(kind, site.x, site.z - 0.46)
 			preload("res://harvest_contact.gd").attach(harvest[site.id])
+			if site.id == "apiary":
+				_apiary = preload("res://honeyhill.gd").new()
+				_scenery(_apiary)
+				_apiary.position = harvest[site.id].position
+				_apiary.build(materials.Wood)
 		else:
 			place(kind, site.x, site.z - 0.46, 1, 0)
 	rng.seed = 507
@@ -556,6 +562,8 @@ func follow(point: Vector3) -> void:
 		preload("res://broken_watch.gd").new("Raven crossing").build(self, _toll_site, _watch_gate)
 		_toll_site = Vector3.INF
 		flush()
+	if _apiary and point.distance_squared_to(_apiary.position) < 20. * 20.:
+		_apiary.swarm.pollinate(Time.get_ticks_msec() * .001)
 	residents.follow(point, _sky.current == 2)
 	if _active_land and is_instance_valid(_hall):
 		_hall.follow(point)

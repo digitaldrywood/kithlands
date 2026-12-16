@@ -4,7 +4,7 @@ extends RefCounted
 const MOVING := ["RoadMarks", "RoadBell", "RoadPress", "RoadValve"]
 const ANGLE := -.38
 var props: Array[Dictionary] = []
-var swarm: MultiMesh
+var swarm := preload("res://pollinators.gd").new()
 var basin: ShaderMaterial
 var glass: ShaderMaterial
 var smoke: MultiMeshInstance3D
@@ -109,7 +109,7 @@ func mount(region: Node, site: Dictionary) -> void:
 			props.back().chart = _chart(detail, false)
 			_lantern(detail, Vector3(0, 1.48, -.68), Color("2a9aff"))
 		"RoadHive":
-			_honeybees(detail)
+			swarm.mount(detail, Color("69d5ff"))
 
 
 func sync(quests: Array) -> void:
@@ -181,7 +181,7 @@ func follow(point: Vector3) -> void:
 			"RoadHive", "RoadSeed":
 				part.scale = Vector3.ONE * maxf(.03, fraction)
 				if prop.kind == "RoadHive":
-					_pollinate(t)
+					swarm.pollinate(t)
 			"RoadValve":
 				part.rotation.z = -TAU * 1.42 * fraction
 			"RoadFork":
@@ -219,48 +219,3 @@ func _lantern(holder: Node3D, at: Vector3, tint: Color) -> void:
 	glow.distance_fade_begin = 15.
 	glow.distance_fade_length = 5.
 	holder.add_child(glow)
-
-
-# The returned blue bees share one mesh and one draw call. Each body and
-# pair of wings follows a separate loop between the honeycomb and the leaves.
-func _honeybees(holder: Node3D) -> void:
-	var hive := MultiMeshInstance3D.new()
-	hive.visibility_range_end = 19.
-	hive.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var shape := SphereMesh.new()
-	shape.rings = 3
-	shape.radial_segments = 7
-	var wax := StandardMaterial3D.new()
-	wax.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wax.vertex_color_use_as_albedo = true
-	shape.material = wax
-	swarm = MultiMesh.new()
-	swarm.transform_format = MultiMesh.TRANSFORM_3D
-	swarm.use_colors = true
-	swarm.mesh = shape
-	swarm.instance_count = 21
-	for i in swarm.instance_count:
-		swarm.set_instance_color(i, Color("ffc454") if i % 3 == 0 else Color("69d5ff"))
-	hive.multimesh = swarm
-	holder.add_child(hive)
-	_pollinate(0.)
-
-
-func _pollinate(t: float) -> void:
-	for i in 7:
-		var a := t * (1.34 + i * .076) + i * 2.399
-		var radius := .86 + .43 * cos(a)
-		var bee := Vector3(
-			radius * sin(a * 2.), .91 + .54 * sin(a * 3.0), .75 + .57 * sin(a) * sin(a)
-		)
-		var yaw := Basis(Vector3.UP, a * 2.)
-		swarm.set_instance_transform(
-			i * 3, Transform3D(yaw.scaled_local(Vector3(.072, .08, .138)), bee)
-		)
-		for side in 2:
-			var sign_x := side * 2 - 1
-			var wings := yaw * Basis(Vector3.FORWARD, sign_x * (.43 + .68 * sin(a * 29.)))
-			var wing := bee + wings * Vector3(.059 * sign_x, .039, 0)
-			swarm.set_instance_transform(
-				i * 3 + 1 + side, Transform3D(wings.scaled_local(Vector3(.104, .019, .055)), wing)
-			)
