@@ -11,6 +11,10 @@ const Vent := preload("res://vent_signal.gd")
 var shutters: Shutters
 var buoy: Buoy
 var vent: Vent
+const Mirror := preload("res://court_mirror.gd")
+const Mine := preload("res://mine_signal.gd")
+var mirror: Mirror
+var mine: Mine
 var _region := ""
 var _station := 0
 var _phase := 0.
@@ -59,7 +63,17 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 		vent = Vent.new()
 		stand.add_child(vent)
 		vent.build(n)
+	if id == "brin":
+		mine = Mine.new()
+		stand.add_child(mine)
+		mine.build(n)
+	if id == "vara":
+		mirror = Mirror.new()
+		add_child(mirror)
+		mirror.build(n)
 	_pose(0.)
+	if mirror:
+		return
 	r.lamp(site.x + shift.x, site.y + shift.y, Color(r.BIOMES[id][2]), 2.2, 2.14)
 
 
@@ -112,6 +126,7 @@ func _pose(t: float) -> void:
 			position = Vector3(cos(_phase) * .48, 2.43 + .22 * wave - .44 * t, sin(_phase) * .43)
 			rotation = Vector3(.31, sin(_phase) * .88, .15 * sin(_phase * 14.))
 		"brin":
+			mine.set_state(t, still)
 			match _station:
 				1:
 					position.y = 1.28 - 1.17 * t
@@ -131,6 +146,7 @@ func _pose(t: float) -> void:
 		"vara":
 			position.y = 1.68
 			rotation.x = lerpf(-2.81, -.14, t)
+			mirror.pose(t)
 		"oren":
 			scale = Vector3.ONE * maxf(.001, t)
 			visible = t > .01

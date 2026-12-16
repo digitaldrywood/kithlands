@@ -188,6 +188,11 @@ func _run() -> void:
 	await _listen("puzzle", "Effects")
 	await _listen("distant chime", "Ambience")
 	await create_timer(1.6).timeout
+	for region in ["vara", "brin"]:
+		captures.Effects.clear_buffer()
+		fx.signal_station(region, 3, 7, Vector2(-1., 1.))
+		await _listen(region + " mechanism", "Effects", 1.4)
+		await _released(fx, region + " mechanism")
 	for kind in ["attack", "frost", "hit"]:
 		captures.Effects.clear_buffer()
 		fx.impact({"kind": kind, "actor": "a", "amount": 2})

@@ -388,11 +388,59 @@ func _station_voice(bell: bool) -> AudioStreamWAV:
 	return wave
 
 
-func signal_station(region_id: String, n: int, mask: int) -> void:
-	if n < 1 or n > 3 or region_id not in ["fenn", "rook"] or _closing or muted or voices >= 12:
+func _apparatus_voice(glass: bool) -> AudioStreamWAV:
+	var wave := AudioStreamWAV.new()
+	wave.mix_rate = 16000
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	var frames := 16000 if glass else 9600
+	data.resize(frames * 2)
+	for i in frames:
+		var t := float(i) / wave.mix_rate
+		var tone: float
+		if glass:
+			var phase := TAU * 523.25 * t
+			tone = sin(phase) + .53 * sin(phase * 1.005)
+			tone += (.4 * sin(phase * 2.69) + .18 * sin(phase * 4.83)) * exp(-6. * t)
+			tone *= smoothstep(0., .028, t) * exp(-3.3 * t)
+		else:
+			var phase := TAU * 118. * t
+			tone = (sin(phase) + .65 * sin(phase * 2.17)) * exp(-9. * t)
+			for strike: float in [0., .043, .104, .186, .297]:
+				var age := t - strike
+				if age >= 0. and age < .1:
+					var tooth := TAU * (694. - 300. * strike) * age
+					var click := sin(tooth) + .46 * sin(2.41 * tooth) + .32 * sin(4.13 * tooth)
+					tone += click * exp(-62. * age) * (1. - 1.7 * strike)
+		var tail := 1. - smoothstep(float(frames - 1200), float(frames), float(i))
+		data.encode_s16(i * 2, roundi(tone * tail * (11200. if glass else 9100.)))
+	wave.data = data
+	return wave
+
+
+func signal_station(
+	region_id: String, n: int, mask: int, at := Vector2.INF, reduced := false
+) -> void:
+	if n < 1 or n > 3 or region_id not in ["fenn", "rook", "vara", "brin"] or _closing or muted or voices >= 12:
 		return
 	var effects := AudioServer.get_bus_index(&"Effects")
 	if AudioServer.is_bus_mute(effects) or is_zero_approx(AudioServer.get_bus_volume_linear(effects)):
+		return
+	var trim := -7. if reduced else 0.
+	if region_id == "vara":
+		if not sounds.has("mirror"):
+			sounds.mirror = _apparatus_voice(true)
+		play_effect("detent", at, trim - 5., .85)
+		for i in 3:
+			if mask & (1 << i):
+				play_effect("mirror", at, trim - 4., [1., 1.25992, 1.49831][i])
+		return
+	if region_id == "brin":
+		if not sounds.has("ratchet"):
+			sounds.ratchet = _apparatus_voice(false)
+		play_effect("ratchet", at, trim, [.83, 1.3, .69][n - 1] if mask else .57)
+		if mask == 7:
+			play_effect("rings", at, trim - 2., .72)
 		return
 	var bell := region_id == "fenn"
 	var key := "shell_bell" if bell else "kiln_pipe"
@@ -425,7 +473,7 @@ func play_effect(id: String, at := Vector2.INF, trim := 0., fixed_pitch := 0.) -
 	# Keep the retuned voice independent of the source sample's cooldown.
 	if fixed_pitch > 0.:
 		cooldown = "retuned:" + id
-	if id in ["shell_bell", "kiln_pipe"]:
+	if id in ["shell_bell", "kiln_pipe", "mirror"]:
 		cooldown += str(fixed_pitch)
 	var now := Time.get_ticks_msec()
 	var interval := 55 if id in ["hoof", "hooves", "pad", "pads"] else 110

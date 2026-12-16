@@ -1093,9 +1093,12 @@ func play_event(hit: Dictionary) -> void:
 		maker.handcraft(location, bag, hit.get("label", ""))
 	if hit.kind == "chime":
 		var site: Dictionary = sites.get(hit.get("target", ""), {})
-		if site.get("kind") == "detour" and site.story in ["fenn", "rook"] and site.index > 0:
+		if site.get("kind") == "detour" and site.story in ["fenn", "rook", "vara", "brin"] and site.index > 0:
 			var errand: Dictionary = state.detour if state.get("detour") else {}
-			feedback.signal_station(site.story, int(site.index), int(errand.get("lit", 0)))
+			feedback.signal_station(
+				site.story, int(site.index), int(errand.get("lit", 0)),
+				Vector2(site.x, site.z), shelf.settings.values.motion > 0
+			)
 			for control in region._outposts.apparatus:
 				if is_instance_valid(control) and control.site_id == site.id and control.buoy:
 					control.buoy.strike()

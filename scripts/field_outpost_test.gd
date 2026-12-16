@@ -83,7 +83,12 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			if id == "fenn":
 				check(station.buoy.get_parent() == station, "buoy detached from cage")
 				check(station.buoy.ripple.visible == active, "buoy ripple mismatched signal")
+			if id == "brin":
+				check(station.mine.get_parent() == station.get_parent(), "detached mechanism")
+				check(station.mine.station == i + 1, "incorrect mine mechanism")
 			if id == "vara":
+				check(station.mirror.get_parent() == station, "mirror detached from axle")
+				check(station.mirror.reflected.visible == active, "incorrect reflected light")
 				check(is_equal_approx(station.rotation.x, -.14 if active else -2.81), "mirror tilt mismatched signal")
 			if id == "rook":
 				check(station.vent.get_parent() == station.get_parent(), "vent moves with cap")

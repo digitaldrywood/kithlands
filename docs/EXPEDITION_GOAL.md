@@ -182,7 +182,7 @@ Develop a reusable rendering and shader library covering:
 - [ ] Wetness, weathering, erosion and surface accumulation · [Shell grit and cool ash pockets](proofs/expedition-kiln-8nIMRtfA/README.md) inspected in both benchmarks. [Ashfall kiln](proofs/expedition-kiln-hHPq2mw9/README.md) checked on Metal and Chrome. Other regions remain open.
 - [x] Dynamic lighting
 - [ ] Selective bloom and emissive materials · [Depth-tested bridge halos](proofs/expedition-lights-g714VZux/README.md) verified in both benchmarks. Other sources need review.
-- [ ] Local illumination from magical objects and environmental sources · [Pearls, basalt bands and rail lamps](proofs/expedition-lights-g714VZux/README.md) light fixed terrain and crossings. [Bridge lamps](proofs/expedition-lamplight-K39q6Y8r/README.md) also light field characters in both benchmarks. Other regions and magical objects remain open.
+- [ ] Local illumination from magical objects and environmental sources · [Pearls, basalt bands and rail lamps](proofs/expedition-lights-g714VZux/README.md) light fixed terrain and crossings. [Bridge lamps](proofs/expedition-lamplight-K39q6Y8r/README.md) also light field characters in both benchmarks. [Vara’s mirrors](proofs/expedition-clockwork-TUZOJhso/mirrors.webp) cast warm light when they turn toward the sun. Other regions and magical objects remain open.
 - [ ] Contact shadows · [Animated boots, fins and sloped decks](proofs/expedition-contacts-nVP5wAZU/README.md) verified for heroes. [Reef mantis and kiln newt](proofs/expedition-tracks-uNxoUIJ6/README.md) now have independent foot shadows. [Eight more enemy rigs](proofs/expedition-footfall-eJcLNDfP/README.md) now follow paws, soles, stilts, wings and body height. [Gathering nodes and caches](proofs/expedition-roots-lJnFbfMn/README.md) follow harvest visibility and shelf elevation. [Raised beds](proofs/expedition-croplight-RQENFIt1/README.md) · [Garden gestures and close camera](proofs/expedition-canopy-fsQfRq66/README.md) follow crop growth and harvest. [Residents’ shoes, roots and fins](proofs/expedition-residents-xBmXw4RT/contact.webp) follow the nearby ground. Other scenery and abrupt ledges remain open.
 - [ ] Ambient occlusion · [Sand troughs and basalt fissures](proofs/expedition-relief-Iw40VgBu/README.md) verified in both benchmarks. Other regions and dynamic objects still need review.
 - [x] Atmospheric perspective
@@ -630,7 +630,7 @@ original or procedurally generated audio.
 Include:
 
 - [x] Region-specific ambient sound
-- [x] Dynamic environmental audio
+- [x] Dynamic environmental audio · [Mine mechanisms](proofs/expedition-clockwork-TUZOJhso/mine.webp) and mirror chords follow puzzle state.
 - [x] Footsteps appropriate to terrain · [Ankle and tail timing](proofs/expedition-turn-GiQJiIiw/README.md)
 - [x] Equipment movement
 - [x] Combat impacts

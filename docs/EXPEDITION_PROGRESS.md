@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · The mine cart and the second sunrise
+
+[Mirror Sound on Metal and Chrome](proofs/expedition-clockwork-TUZOJhso/mirrors.webp) shows the dark and lit faces of the Morning mirror. Its sky is procedural, with a view-dependent ridge, hour-dependent sun and a warm light on nearby snow. The glass chord plays one note per shining mirror. [Brin’s mine](proofs/expedition-clockwork-TUZOJhso/mine.webp) shows the brake and cage on Metal and the final catch in Chrome. The cable pays out as the cage drops, the wheels roll with the cart, and Nell’s lunchbox hangs from the rim. The ratchet slows on a reset.
+
+I used isolated saves beside the controls and pressed F. The station checks covered 27 mechanisms and all eight light patterns in native assets and streamed packs. Mine, mirror, station audio and full mixer tests passed. The Effects bus peaked at 0.389 for the glass chord and 0.274 for the cart in the dummy mixer. This measures routing and levels, not speaker playback. The Brotli pack grew from 10,650,663 to 10,661,043 bytes.
+
 ## December 15 · Hunting grounds on the Far Roads
 
 [Chrome at Sootscar](proofs/expedition-stations-eqpGWPHX/grounds.webp) shows a level-six hero with the Cinder Ooze quota met and both Flue Thief patrols down. The local timer changes while the ground stays fixed. The test used a staged save with a 45-second wait. Twenty search areas now cover the four districts. Each hunt points to a relevant ground and moves on when a quota fills. These markers do not follow individual creatures.

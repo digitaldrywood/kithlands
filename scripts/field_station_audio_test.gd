@@ -23,12 +23,17 @@ func _run() -> void:
 	fx.muted = false
 	AudioServer.set_bus_mute(bus, true)
 	fx.signal_station("fenn", 3, 4)
+	fx.signal_station("vara", 1, 7, Vector2.ZERO)
+	fx.signal_station("brin", 3, 7, Vector2.ZERO)
 	AudioServer.set_bus_mute(bus, false)
 	fx.signal_station("rook", 0, 0)
 	check(fx.voices == 0 and fx.sounds.is_empty(), "muted station")
-	for id in ["shell_bell", "kiln_pipe"]:
+	for id in ["shell_bell", "kiln_pipe", "mirror", "ratchet"]:
 		var start := Time.get_ticks_usec()
-		var sound := fx._station_voice(id == "shell_bell")
+		var sound := (
+			fx._apparatus_voice(id == "mirror")
+			if id in ["mirror", "ratchet"] else fx._station_voice(id == "shell_bell")
+		)
 		var cost := Time.get_ticks_usec() - start
 		var samples := sound.data
 		var peak := 0
@@ -64,6 +69,32 @@ func _run() -> void:
 	check(fx.get_child(-1).stream == fx.sounds.detent, "vent close")
 	await create_timer(1.5).timeout
 	check(fx.voices == 0, "vent cleanup")
+	fx.listener = AudioListener3D.new()
+	fx.add_child(fx.listener)
+	fx.listener.make_current()
+	var station := Vector2(-1.5, 1.)
+	fx.signal_station("vara", 3, 7, station)
+	check(fx.voices == 4, "mirror lock and three reflections")
+	for i in 3:
+		var reflection := fx.get_child(i - 3) as AudioStreamPlayer3D
+		check(reflection.bus == &"Effects" and reflection.stream == fx.sounds.mirror, "mirror routing")
+		check(reflection.global_position == Vector3(-1.5, 1., 1.), "station position")
+		check(absf(reflection.pitch_scale * 523.25 - [523.25, 659.25, 783.99][i]) < .1, "mirror pitch")
+	fx.last_play.clear()
+	fx.signal_station("vara", 1, 0, station)
+	check(fx.voices == 5 and fx.get_child(-1).stream == fx.sounds.detent, "dark mirrors")
+	fx.signal_station("brin", 2, 2, station)
+	var brake := fx.get_child(-1) as AudioStreamPlayer3D
+	check(brake.stream == fx.sounds.ratchet and brake.bus == &"Effects", "brake routing")
+	fx.last_play.clear()
+	fx.signal_station("brin", 1, 0, station, true)
+	var reset := fx.get_child(-1) as AudioStreamPlayer3D
+	check(reset.pitch_scale < brake.pitch_scale and reset.volume_db == brake.volume_db - 7., "reset and reduced motion")
+	fx.last_play.clear()
+	fx.signal_station("brin", 3, 7, station)
+	check(fx.get_child(-1).stream == fx.sounds.rings, "lunchbox caught")
+	await create_timer(1.6).timeout
+	check(fx.voices == 0, "apparatus cleanup")
 	fx.silence()
 	fx.free()
 	quit(1 if failed else 0)
