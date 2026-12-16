@@ -69,8 +69,9 @@ it complete.
 - [x] Make Kit’s wheat, flour, bread and delivery steps visible in the tracker and at the workstations. Check [native poses and stock](proofs/expedition-quay-1JFMSvOL/work.webp) and [browser interactions](proofs/expedition-quay-1JFMSvOL/bread.webp).
 - [x] Check arrival safety at 44 destinations. [Lantern Descent](proofs/expedition-landing-KTxPiJOx/descent.webp) gives solo heroes and parties room to regroup while the level 5 patrol guards the gate.
 - [x] Record successful steps in [Nell’s mine and Inne’s reef](proofs/expedition-sequence-h0lz0o14/journal.webp). Verify repeat notes, reloads, incorrect moves and the host’s recollection.
-- [ ] Compare the nine level 1 errand rewards against measured travel and work, including Mira’s pollen choices, Vara’s mirrors and the value of the bonus materials.
+- [x] Compare all nine level 1 errands against [travel, work and bonus materials](EXPEDITION_PROGRESS.md#december-15--homeland-rewards). Rebalance four payouts, verify historical receipts and compare actual rewards with offers on all 38 starting builds.
 - [ ] Check browser glyphs for arrows in crafting, trails, trade, class selection and bag upgrades.
+- [ ] Have new orders for Cloth for the ferryman use the two flax at the camp workbench. Support stored and purchased flax, avoid a profession requirement, preserve accepted deliveries and verify the ferry follow-up.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

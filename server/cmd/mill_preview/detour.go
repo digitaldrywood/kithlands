@@ -519,27 +519,31 @@ func (t trailState) status() string {
 	}
 }
 
-func (f *fieldSession) detourPayout(d storyDef) (int, string) {
+func (f *fieldSession) detourPayout(d storyDef) (int, int, string) {
 	p := d.Detour
 	key := detourID(d.ID)
 	prize := f.Marks["prize:"+key]
 	if prize < 1 || prize > len(p.Rewards) {
-		return f.questXP(p.Level, p.XP), ""
+		return f.questXP(p.Level, p.XP), p.Gold, ""
 	}
 	name := f.slotLabel(p.Rewards[prize-1].Slot)
 	if paid, ok := f.PaidQuests[key]; ok {
 		if _, gear, found := strings.Cut(paid.Loot, " • "); found {
 			name = gear
 		}
-		return paid.XP, name
+		return paid.XP, paid.Gold, name
 	}
-	return f.Marks["paid_xp:"+key], name
+	gold := p.LegacyGold
+	if gold == 0 {
+		gold = p.Gold
+	}
+	return f.Marks["paid_xp:"+key], gold, name
 }
 
 func (f *fieldSession) detourReward(d storyDef) string {
 	p := d.Detour
-	xp, gear := f.detourPayout(d)
-	reward := fmt.Sprintf("%d gold • %s ×2", p.Gold, f.material(p.Item).Name)
+	xp, gold, gear := f.detourPayout(d)
+	reward := fmt.Sprintf("%d gold • %s ×2", gold, f.material(p.Item).Name)
 	if item, _ := f.refugeReward(d, f.trail(d)); item != "" {
 		reward += " + " + f.material(item).Name
 	}
@@ -580,7 +584,7 @@ func (f *fieldSession) detourCard() *councilCard {
 	}
 	switch t.status() {
 	case "done":
-		c.Errand.XP, c.Errand.Received = f.detourPayout(d)
+		c.Errand.XP, c.Errand.Gold, c.Errand.Received = f.detourPayout(d)
 		c.Clue = p.Finish
 		c.Question = ""
 		c.Response = "Quest complete • Reward collected"

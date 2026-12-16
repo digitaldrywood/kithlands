@@ -48,7 +48,7 @@ type detourPlan struct {
 	Hollow                                   hollowPlan
 	Host, Name, District, Role, Mode, Item   string
 	Hook, Help, Carry, Active, Ready, Finish string
-	Gold                                     int
+	Gold, LegacyGold                         int
 	Sequence, Links                          []int
 	LitLabel, DarkLabel                      string
 	Stops                                    []detourStop
@@ -100,7 +100,7 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	if p == nil || p.Host == "" || p.Name == "" || len(p.Stops) != 4 || len(p.Paths) == 0 || p.Gold < 0 || p.Hook == "" || p.Active == "" || p.Ready == "" || p.Finish == "" || p.Help == "" || p.Item == "" || !slices.Contains([]string{"gather", "links", "order", "survey", "ferry"}, p.Mode) {
 		return nil, fmt.Errorf("invalid extension for %s", d.ID)
 	}
-	if p.XP < 1 || p.Level < 1 {
+	if p.XP < 1 || p.Level < 1 || p.LegacyGold < 0 {
 		return nil, fmt.Errorf("invalid quest reward for %s", d.ID)
 	}
 	if (p.Mode == "order" || p.Mode == "links") != (p.Puzzle != "") {

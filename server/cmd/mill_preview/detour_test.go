@@ -130,7 +130,14 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 			reloaded = true
 		}
 		if card := c.f.conversation(); card != nil && card.Quest == d.Detour.Name && len(card.Replies) > 0 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
+			xp, gold := c.f.Progress.XP, c.f.Gold
 			c.turn("reply:" + card.Replies[0].ID)
+			if card.Errand != nil && card.Errand.Status == "ready" {
+				paid := c.f.PaidQuests[key]
+				if paid.Gold != card.Errand.Gold || paid.XP != card.Errand.XP || c.f.Gold-gold != paid.Gold || c.f.Progress.XP-xp != paid.XP {
+					t.Fatalf("offered %+v, recorded %+v, received %d XP and %d gold", card.Errand, paid, c.f.Progress.XP-xp, c.f.Gold-gold)
+				}
+			}
 		} else if card != nil && card.Brush {
 			c.turn(brushReply(t, d, c.f.trail(d).next, card))
 		} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
@@ -144,7 +151,7 @@ func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
 	}
 	gold := c.f.Gold
 	c.f.visitDetour(host)
-	if c.f.Gold != gold || gold < d.Detour.Gold || c.f.material(d.Detour.Item).Name == "" {
+	if c.f.Gold != gold || c.f.PaidQuests[key].Gold != d.Detour.Gold || c.f.material(d.Detour.Item).Name == "" {
 		t.Fatal("bad reward", gold, d.Detour.Item)
 	}
 	t.Logf("%s completed in %d ticks, %d actions, %.1fm", d.Detour.Name, c.ticks, c.actions, c.walked)
@@ -770,6 +777,41 @@ func TestDetourHostConversation(t *testing.T) {
 			if f.Progress.XP != xp+reward || f.Gold != gold+d.Detour.Gold || f.Marks["done:"+key] != 1 || f.count(d.Detour.Item) != goods+2 {
 				t.Fatal("incorrect payout")
 			}
+		})
+	}
+}
+
+func TestDetourHistoricalRewards(t *testing.T) {
+	for _, d := range fresh(t).storyDefs {
+		p := d.Detour
+		if p.LegacyGold == 0 {
+			continue
+		}
+		t.Run(d.ID, func(t *testing.T) {
+			f := fresh(t)
+			f.storyAction("story:" + d.ID)
+			key := detourID(d.ID)
+			host := f.place(stopID(d.ID, 0))
+			f.warp(host.point)
+			f.visitDetour(host)
+			if offer := f.detourCard().Errand; offer.Gold != p.Gold || offer.XP != p.XP {
+				t.Fatal("stale offer", offer)
+			}
+			f.questItem(key, 1)
+			f.questItem("done:"+key, 1)
+			f.Marks["prize:"+key] = 1
+			f.Marks["paid_xp:"+key] = 3
+			check := func(xp, gold int) {
+				t.Helper()
+				card := f.detourCard()
+				label := fmt.Sprintf("%d XP • %d gold", xp, gold)
+				if card.Errand.Status != "done" || card.Errand.XP != xp || card.Errand.Gold != gold || !strings.HasPrefix(card.Reward, label) {
+					t.Fatalf("wanted %s, got %+v and %s", label, card.Errand, card.Reward)
+				}
+			}
+			check(3, p.LegacyGold)
+			f.questReceipt(key, p.Name, 5, 7, "")
+			check(5, 7)
 		})
 	}
 }

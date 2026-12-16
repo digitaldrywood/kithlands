@@ -64,7 +64,7 @@ For The blue bottles, A sharper edge, An empty bunk and The second shipment, a t
 
 ## Homeland rewards
 
-Talk to the local quest giver to see both equipment choices before you accept. Return after finishing the work. Compare the bonuses against your leader’s gear, select one piece with a click, tap or the 1 or 2 key, then press Enter or Claim reward. You can change your selection or leave before confirming. Gold, XP and the two listed materials come with either piece. Open Bags to equip it.
+Talk to the local quest giver to see both equipment choices before you accept. Return after finishing the work. Compare the bonuses against your leader’s gear, select one piece with a click, tap or the 1 or 2 key, then press Enter or Claim reward. You can change your selection or leave before confirming. Gold, XP and the two listed materials come with either piece. Open Bags to equip it. If you return after an errand’s reward changes, the host remembers [what you collected](proofs/expedition-wages-fjYSmDXP/miraPaid.webp). An unfinished errand pays the amount shown when you turn it in.
 
 ## Choosing a refuge
 

@@ -1,7 +1,7 @@
 {
   "alden": {
     "rewards":[{"slot":"hands","affix":"Fox"},{"slot":"feet","affix":"Oak"}],
-    "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":14, "level":1, "xp":24,
+    "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
     "bakery":{"sheaves":3,"sites":[
       {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
       {"x":5,"z":45,"name":"East wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
@@ -46,7 +46,7 @@
   },
   "mira": {
     "rewards":[{"slot":"waist","affix":"Minnow"},{"slot":"hands","affix":"Heron"}],
-    "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":13, "level":1, "xp":13,
+    "host":"Lume", "name":"A garden after dark", "district":"Mothveil", "role":"Weaver", "mode":"gather", "item":"blossom", "gold":16, "legacyGold":13, "level":1, "xp":20,
     "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
     "active":"“I’ll keep the cocoons warm. A dusting of each kind of pollen should coax the moths out.”",
     "ready":"“All three colors on one little brush. Let me give you your flowers before the moths wake.”",
@@ -109,7 +109,7 @@
   "fenn": {
     "rewards":[{"slot":"hands","affix":"Minnow"},{"slot":"waist","affix":"Oak"}],
     "puzzle":"Play the four-note call",
-    "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":17, "level":1, "xp":17,
+    "host":"Inne", "name":"Names in the glass", "district":"The Sounding Banks", "role":"Weaver", "mode":"order", "item":"reed", "gold":20, "legacyGold":17, "level":1, "xp":19,
     "hook":"“Three wreck buoys hang north of Glasshouse Hollow. I hear the oldest singing in my sleep. Will you answer it?”",
     "active":"“Gran sang it on every dive. The deepest bell was her favorite. She rang it twice in every call.”",
     "ready":"“Four clear notes and the buoy’s coming up! Take your share before I dive.”",
@@ -149,7 +149,7 @@
   },
   "oren": {
     "rewards":[{"slot":"wrists","affix":"Minnow"},{"slot":"feet","affix":"Oak"}],
-    "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":15, "level":1, "xp":15,
+    "host":"Linn", "name":"A gift for the sleepers", "district":"Underleaf", "role":"Hermit", "mode":"ferry", "item":"honey", "gold":18, "legacyGold":15, "level":1, "xp":18,
     "hook":"“The mothers sleep standing up in the north marsh. I can hear the dry earth cracking around their roots.”",
     "active":"“I’ll keep the spring clear. One cup at the roots is enough to carry a mother through the drought.”",
     "ready":"“All three mothers are stirring. I’ve put aside some honey for you.”",

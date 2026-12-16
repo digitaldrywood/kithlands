@@ -1,5 +1,27 @@
 # Expedition production ledger
 
+## December 15 · Homeland rewards
+
+[Kit’s bread run](proofs/expedition-wages-fjYSmDXP/aldenOffer.webp) takes 37 commands, nearly twice the next highest count. Its 24 XP already covers the first level, so Kit pays eight more gold. [Mira’s garden](proofs/expedition-wages-fjYSmDXP/miraOffer.webp) asks for three observations and three brush choices. Raising the reward from 13 to 20 XP brings a known route from 11 to 17 XP per minute, close to the 18 XP per minute from Vara’s mirrors. [Inne and Linn](proofs/expedition-wages-fjYSmDXP/water.webp) pay more for a long return trip and multiple refills.
+
+| Host | Base XP | Gold | Materials at base value | Gold plus materials |
+| --- | ---: | ---: | ---: | ---: |
+| Kit | 24 | 14 to 22 | 8 | 30 |
+| Evre | 18 | 18 | 20 | 38 |
+| Lume | 13 to 20 | 13 to 16 | 14 | 30 |
+| Nell | 15 | 15 | 14 | 29 |
+| Tal | 16 | 16 | 6 plus 2–4 for seeds | 24–26 |
+| Inne | 17 to 19 | 17 to 20 | 8 | 28 |
+| Io | 18 | 18 | 18 | 36 |
+| Linn | 15 to 18 | 15 to 18 | 10 | 28 |
+| Vael | 16 | 16 | 4 plus 2–4 for seeds | 22–24 |
+
+The comparison uses the route measurements below and base material values. Merchant bids vary. The shorter surveys also let the player choose a seed by leaving one site alone. Each errand adds a choice of two uncommon level 1 pieces. The table excludes that common gear value. No payout depends on the time taken, number of inputs or distance walked.
+
+TestFourPayouts used a temporary Go overlay with twelve pre-change saves across four errands. Each had an offer, a paid receipt and a copy with only the older quest markers. Checks covered journal and host amounts and rejected a second claim. Compare [Mira’s recorded payment](proofs/expedition-wages-fjYSmDXP/miraPaid.webp) and [Kit’s older completion markers](proofs/expedition-wages-fjYSmDXP/aldenOld.webp) on Mac and Chrome.
+
+On codex/old-mill-3d, 615 field tests passed and 20 skipped. After adding checks against actual balances, go test ./cmd/mill_preview -run '^TestDetour(Campaign|Founders|HistoricalRewards)$' -v -count=1 passed for all nine routes, 38 starts and four historical payouts. Also passed make validate-data, make balance-sim, go vet ./..., go build ./..., the remaining Go packages, TestSaveArchive and TestResumeArchivedStories.
+
 ## December 15 · Remembering the divers’ call
 
 [The journal on Mac and Chrome](proofs/expedition-sequence-h0lz0o14/journal.webp) shows Nell’s brake and cage, and Inne’s repeated low note. In each capture a saved attempt resumed at the station, F performed one step and J opened the journal. The first browser pass showed broken arrows. The final pass uses middle dots and fits each clue at 1087 × 843. TestDetourSequenceRecord reloads both attempts, checks the journal and host, then breaks the sequence and verifies the record clears.
