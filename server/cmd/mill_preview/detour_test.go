@@ -12,7 +12,7 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 	t.Helper()
 	view := v.Detour
 	p := d.Detour
-	if view.Status != "active" || p.Mode != "order" && p.Mode != "links" {
+	if view.Status != "active" || p.Mode != "order" && p.Mode != "links" && p.Mode != "survey" {
 		if len(view.Stations) != 0 {
 			t.Fatal("unexpected puzzle stations", view)
 		}
@@ -20,7 +20,11 @@ func puzzleStation(t *testing.T, d storyDef, v fieldFrame) string {
 	}
 	stations := []string{stopID(d.ID, 1), stopID(d.ID, 2), stopID(d.ID, 3)}
 	q := v.Quests[0]
-	if view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != p.Puzzle || p.Puzzle == "" || !strings.Contains(q.Description, p.Help) {
+	objective := p.Puzzle
+	if p.Mode == "survey" {
+		objective = p.Survey
+	}
+	if view.Destination != "" || !slices.Equal(view.Stations, stations) || q.ID != detourID(d.ID) || q.Action != "" || q.Objective != objective || objective == "" || !strings.Contains(q.Description, p.Help) {
 		t.Fatalf("expected a clue and all three stations, got %+v and %+v", view, q)
 	}
 	if p.Mode == "order" {
@@ -140,6 +144,107 @@ func TestDetourPaths(t *testing.T) {
 					t.Errorf("%s unreachable from %v", s.ID, pair[0])
 				}
 			}
+		}
+	}
+}
+
+func TestDetourSurveyRefuges(t *testing.T) {
+	for _, id := range []string{"kest", "sol"} {
+		for spared := 1; spared <= 3; spared++ {
+			t.Run(fmt.Sprintf("%s/spare_%d", id, spared), func(t *testing.T) {
+				f := fresh(t)
+				f.storyAction("story:" + id)
+				d := f.story(id)
+				p := d.Detour
+				host := f.place(stopID(id, 0))
+				prefix := "reply:detour:" + id + ":"
+				before := map[string]int{}
+				for _, stop := range p.Stops[1:] {
+					if _, exists := before[stop.Refuge]; exists || stop.Refuge == "" || stop.Refuge == p.Item {
+						t.Fatalf("expected distinct refuge materials, got %+v", p.Stops)
+					}
+					before[stop.Refuge] = f.count(stop.Refuge)
+				}
+				reload := func() {
+					t.Helper()
+					path := filepath.Join(t.TempDir(), "survey.json")
+					if err := f.save(path); err != nil {
+						t.Fatal(err)
+					}
+					loaded, err := testGame(t).newField(fieldShared, path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					f = loaded
+				}
+				bonus := p.Stops[spared].Refuge
+				check := func(paid bool) {
+					t.Helper()
+					for item, want := range before {
+						if paid && item == bonus {
+							want++
+						}
+						if got := f.count(item); got != want {
+							t.Fatalf("%s count %d, want %d with %s spared and paid=%t", item, got, want, p.Stops[spared].Name, paid)
+						}
+					}
+				}
+				f.warp(host.point)
+				f.visitDetour(host)
+				f.reply(prefix + "accept")
+				for _, n := range []int{spared%3 + 1, (spared+1)%3 + 1} {
+					puzzleStation(t, d, f.frame(false))
+					site := f.place(stopID(id, n))
+					f.warp(site.point)
+					for i := range p.Tasks {
+						f.visitDetour(site)
+						if i == 0 && f.trail(d).count == 1 && (!strings.Contains(f.Progress.Message, p.Stops[spared].Name) || !strings.Contains(f.Progress.Message, f.material(bonus).Name)) {
+							t.Fatal("missing last choice preview", f.Progress.Message)
+						}
+					}
+					check(false)
+				}
+				reload()
+				if v := f.frame(false).Detour; v.Status != "ready" || v.Lit != 7^(1<<(spared-1)) || v.Destination != host.ID || len(v.Stations) != 0 {
+					t.Fatalf("wrong return route %+v", v)
+				}
+				if _, ok := f.siteAction(f.place(stopID(id, spared))); ok {
+					t.Fatal("third stop still usable")
+				}
+				f.warp(host.point)
+				f.visitDetour(host)
+				check(false)
+				c := f.conversation()
+				if c == nil || c.Errand == nil || len(c.Errand.Choices) != 2 {
+					t.Fatal("missing survey turn-in", c)
+				}
+				name := f.material(bonus).Name
+				if !strings.Contains(c.Errand.Bonus, name) || !strings.Contains(c.Errand.Bonus, p.Stops[spared].Name) {
+					t.Fatal("wrong refuge preview", c.Errand.Bonus)
+				}
+				claim := prefix + "complete:" + c.Errand.Choices[0].ID
+				f.reply(claim)
+				check(true)
+				reload()
+				check(true)
+				f.warp(host.point)
+				f.visitDetour(host)
+				if got := f.conversation().Errand; got.Status != "done" || got.Bonus != c.Errand.Bonus || !strings.Contains(f.Recent[0].Loot, name) {
+					t.Fatal("incorrect refuge receipt", got)
+				}
+				f.reply(claim)
+				check(true)
+				delete(f.Marks, "refuge:"+detourID(id))
+				if got := f.conversation().Errand; got.Bonus != "" {
+					t.Fatal("old turn-in shows an unearned bonus", got)
+				}
+				seed := f.refugeSeed(bonus)
+				f.Trades["Farming"] = 5 * (seed.Level - 1)
+				f.sow("plot", seed.ID)
+				if seed.ID == "" || f.Beds["plot"].ID != seed.ID || f.count(bonus) != before[bonus] {
+					t.Fatal("could not plant survey seeds", seed, f.Progress.Message)
+				}
+			})
 		}
 	}
 }
@@ -546,8 +651,14 @@ func TestDetourTaskChannels(t *testing.T) {
 						t.Fatal(err)
 					}
 					f = loaded
-					v := f.frame(false).Detour
-					if f.Marks["work:"+site.ID] != n+1 || v.Destination != site.ID || !strings.Contains(v.Work, d.Detour.Tasks[n+1].Action) {
+					frame := f.frame(false)
+					v := frame.Detour
+					dest := site.ID
+					if d.Detour.Mode == "survey" {
+						puzzleStation(t, d, frame)
+						dest = ""
+					}
+					if f.Marks["work:"+site.ID] != n+1 || v.Destination != dest || !strings.Contains(v.Work, d.Detour.Tasks[n+1].Action) {
 						t.Fatalf("lost work %+v", v)
 					}
 				}

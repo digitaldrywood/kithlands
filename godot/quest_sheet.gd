@@ -324,6 +324,8 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = maxf(y, prize_y + 56)
 	else:
 		y = _write(prize, y, 18, INK)
+	if data.get("bonus"):
+		y = _write(data.bonus, y + 6, 17, Color("31553d"))
 	if data.get("received"):
 		y = _write(data.received, y + 6, 18, Color("31553d"))
 	if data.get("choices"):

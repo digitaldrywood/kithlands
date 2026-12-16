@@ -91,14 +91,15 @@
     "hook":"“A rockslide took out a roost north of the high pines. I’ve got medicine to fly out and two ribbons left.”",
     "active":"“I’ve packed the medicine. Once I see both ribbons I can chart the summer run.”",
     "ready":"“Two ribbons snapping in the wind. I can fly that route. Your courier’s fee is here.”",
-    "help":"Read the wind and tie a ribbon at each of two peaks. Your markers set the summer route. Leave the third peak to the wild flocks.",
+    "survey":"Mark any two peaks",
+    "help":"Read the wind and tie ribbons on two peaks north of camp. Leave one for the birds. Tal gives you seeds from the peak you spare.",
     "tasks":[{"action":"Read the wind","seconds":1.8},{"action":"Tie a ribbon","seconds":1.2}],
     "finish":"“I’m flying your route with the first basket. All that medicine fits in the palm of my hand.”",
     "stops":[
       {"x":-26,"z":-44,"name":"Tal’s map tent","model":"Banner","line":"Tal gives you two ribbons. There will be no third."},
-      {"x":-34,"z":-66,"name":"Heron tooth","model":"Fir","line":"Long updrafts rise above an empty nest."},
-      {"x":3,"z":-58,"name":"Shrike tooth","model":"Mews","line":"Small fast birds dip below the clouds."},
-      {"x":33,"z":-65,"name":"Kite tooth","model":"Beacon","line":"A white kite keeps pace with its own shadow."}
+      {"x":-34,"z":-66,"name":"Heron tooth","refuge":"pumpkin_seed","model":"Fir","line":"Long updrafts rise above an empty nest."},
+      {"x":3,"z":-58,"name":"Shrike tooth","refuge":"blossom_seed","model":"Mews","line":"Small fast birds dip below the clouds."},
+      {"x":33,"z":-65,"name":"Kite tooth","refuge":"sunroot_seed","model":"Beacon","line":"A white kite keeps pace with its own shadow."}
     ],
     "hollow":{"name":"Sisters’ Eyrie","cache":"High courier’s trunk","lesson":{"recipe":"guild_riverhide","label":"River hide","note":"Couriers cure hides in the updraft to keep their mailbags light and dry."},
       "branch":{"name":"Falcon Perch","seed":"blossom","start":0,"end":7,"source":"apiary","via":[[-35,44],[-25,63],[-8,67]]},
@@ -172,14 +173,15 @@
     "hook":"“Our pilgrims lost the low tide road north of the cloister. I have three doors to mark and oil for two lamps.”",
     "active":"“I’ll wait here for the pilgrims. Two lights will guide them and leave the birds a dark shore.”",
     "ready":"“Both lamps are lit. I’ve set your payment aside here at the cloister.”",
-    "help":"Trim the wick and light the lamp at each of two gates. Leave one stretch dark for the nesting birds.",
+    "survey":"Light any two gates",
+    "help":"Trim the wicks and light two gates along the north shore. Leave one dark for nesting birds. Vael gives you seeds from the dark shore.",
     "tasks":[{"action":"Trim the wick","seconds":1.2},{"action":"Light the lamp","seconds":1.6}],
     "finish":"“I see two gold arches in the marsh. The first pilgrims are coming through with their shoes in their hands.”",
     "stops":[
       {"x":24,"z":-43,"name":"Keeper Vael","model":"Candles","line":"Vael divides the last oil between two small flasks."},
-      {"x":34,"z":-64,"name":"Gate of the gull","model":"Column","line":"The island steps turn gold."},
-      {"x":-2,"z":-59,"name":"Gate of the seal","model":"Prism","line":"A seal watches the flame without blinking."},
-      {"x":-32,"z":-42,"name":"Gate of the heron","model":"Bell","line":"A shallow channel glitters under the arch."}
+      {"x":34,"z":-64,"name":"Gate of the gull","refuge":"sunroot_seed","model":"Column","line":"The island steps turn gold."},
+      {"x":-2,"z":-59,"name":"Gate of the seal","refuge":"pumpkin_seed","model":"Prism","line":"A seal watches the flame without blinking."},
+      {"x":-32,"z":-42,"name":"Gate of the heron","refuge":"blossom_seed","model":"Bell","line":"A shallow channel glitters under the arch."}
     ],
     "hollow":{"name":"The Broken Tideway","seed":"sunroot","cache":"Bell founder’s offerings","lesson":{"recipe":"broth","label":"Mint broth","note":"Tideway cooks serve broth in shifts so the bell crew never leaves a mold unattended."},
       "branch":{"name":"Saltwind Stair","start":0,"end":7,"source":"barrow","via":[[36,42],[28,47],[13,42],[7,51]]},

@@ -7,6 +7,7 @@ import (
 )
 
 type errandDetails struct {
+	Bonus       string         `json:"bonus,omitempty"`
 	Received    string         `json:"received,omitempty"`
 	Choices     []errandChoice `json:"choices,omitempty"`
 	XP          int            `json:"xp,omitempty"`
@@ -174,7 +175,14 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 		mark := "work:" + site.ID
 		f.Marks[mark]++
 		if f.Marks[mark] < len(p.Tasks) {
-			f.Progress.Message = site.Name + " • " + f.detourTask(d, site.ID).Action
+			action := f.detourTask(d, site.ID).Action
+			f.Progress.Message = site.Name + " • " + action
+			if p.Mode == "survey" && t.count == 1 {
+				t.mask |= 1 << (n - 1)
+				t.ready = true
+				item, preview := f.refugeReward(d, t)
+				f.Progress.Message = fmt.Sprintf("%s here to spare %s (Farming %d)", action, preview, f.refugeSeed(item).Level)
+			}
 			f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
 			return
 		}
@@ -292,6 +300,33 @@ func (f *fieldSession) bake(site fieldSite) {
 	f.events = append(f.events, fieldEvent{Kind: "chime", Target: site.ID})
 }
 
+func (f *fieldSession) refugeSeed(stock string) seedKind {
+	for _, seed := range f.economy.Seeds {
+		if seed.Stock != "" && seed.Stock == stock {
+			return seed
+		}
+	}
+	return seedKind{}
+}
+
+func (f *fieldSession) refugeReward(d storyDef, t trailState) (string, string) {
+	if d.Detour.Mode != "survey" || t.done && f.Marks["refuge:"+detourID(d.ID)] == 0 {
+		return "", ""
+	}
+	var options []string
+	var item string
+	for i, stop := range d.Detour.Stops[1:] {
+		if t.mask&(1<<i) == 0 {
+			item = stop.Refuge
+			options = append(options, stop.Name+" · "+f.material(item).Name)
+		}
+	}
+	if len(options) == 1 && t.ready {
+		return item, options[0]
+	}
+	return "", strings.Join(options, "\n")
+}
+
 func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	t := f.trail(d)
 	p := d.Detour
@@ -319,13 +354,19 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		row.Description = p.Finish
 		row.Progress = "Complete"
 		row.Objective = ""
-	} else if p.Puzzle != "" && t.status() == "active" {
+	} else if (p.Puzzle != "" || p.Survey != "") && t.status() == "active" {
 		frame.Detour.Destination = ""
 		for n := 1; n <= 3; n++ {
 			frame.Detour.Stations = append(frame.Detour.Stations, stopID(d.ID, n))
 		}
-		row.Objective = p.Puzzle
-		row.Description += " • Ask " + p.Host + " for a hint."
+		if p.Survey != "" {
+			row.Objective = p.Survey
+			_, options := f.refugeReward(d, t)
+			row.Description += "\n" + options
+		} else {
+			row.Objective = p.Puzzle
+			row.Description += " • Ask " + p.Host + " for a hint."
+		}
 	} else {
 		if p.Bakery != nil && t.status() == "active" && !t.load {
 			n, work := f.bakeryProgress(d)
@@ -389,6 +430,9 @@ func (f *fieldSession) detourReward(d storyDef) string {
 	p := d.Detour
 	xp, gear := f.detourPayout(d)
 	reward := fmt.Sprintf("%d gold • %s ×2", p.Gold, f.material(p.Item).Name)
+	if item, _ := f.refugeReward(d, f.trail(d)); item != "" {
+		reward += " + " + f.material(item).Name
+	}
 	if gear != "" {
 		reward += " • " + gear
 	}
@@ -409,6 +453,7 @@ func (f *fieldSession) detourCard() *councilCard {
 	c := &councilCard{Quest: p.Name, Name: p.Host, HeroID: id, Clue: p.Hook, Question: p.Help, Response: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Solved: t.done, Replies: []answer{}}
 	item := f.material(p.Item)
 	c.Errand = &errandDetails{Work: f.detourWork(d, t), XP: f.questXP(p.Level, p.XP), Level: p.Level, Gold: p.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: 2, Lit: t.mask, Count: t.count, Goal: t.goal, Status: t.status()}
+	_, c.Errand.Bonus = f.refugeReward(d, t)
 	if t.status() == "offer" || t.status() == "ready" {
 		c.Errand.Choices = f.errandChoices(d)
 	}
@@ -483,6 +528,12 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.Progress.Message = p.Host + " • " + f.meeting.puzzleHint
 	case c.Errand.Status == "ready" && selected < len(p.Rewards) && f.trail(d).status() == "ready":
 		gear := f.errandGear(d, f.hero(f.Lineup[f.Leader]), p.Rewards[selected])
+		loot := f.material(p.Item).Name + " ×2"
+		if item, _ := f.refugeReward(d, f.trail(d)); item != "" {
+			f.give(item, 1)
+			f.Marks["refuge:"+key] = 1
+			loot += " + " + f.material(item).Name
+		}
 		f.storeGear(gear)
 		f.questItem("done:"+key, 1)
 		f.Gold += p.Gold
@@ -492,7 +543,7 @@ func (f *fieldSession) detourReply(c *councilCard, action string) {
 		f.Marks["prize:"+key] = selected + 1
 		f.Marks["paid_xp:"+key] = xp
 		f.awardXP(xp)
-		f.receipt(p.Name, xp, p.Gold, f.material(p.Item).Name+" ×2 • "+gear.Name)
+		f.receipt(p.Name, xp, p.Gold, loot+" • "+gear.Name)
 		f.Progress.Message = p.Finish + " • +" + c.Reward + " • " + gear.Name
 	case action == "reply:detour:"+d.ID+":accept" || action == "reply:detour:"+d.ID+":refill":
 		if !f.trail(d).active {

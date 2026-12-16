@@ -80,6 +80,17 @@ func (f *fieldSession) checkQuestRewards() error {
 		valid[slot.ID] = true
 	}
 	for _, d := range f.storyDefs {
+		refuges := map[string]bool{}
+		for i, stop := range d.Detour.Stops {
+			if i > 0 && d.Detour.Mode == "survey" {
+				if stop.Refuge == d.Detour.Item || refuges[stop.Refuge] || f.refugeSeed(stop.Refuge).ID == "" {
+					return fmt.Errorf("invalid refuge reward for %s at %s", d.ID, stop.Name)
+				}
+				refuges[stop.Refuge] = true
+			} else if stop.Refuge != "" {
+				return fmt.Errorf("unexpected refuge reward at %s", stop.Name)
+			}
+		}
 		rewards := d.Detour.Rewards
 		if len(rewards) != 2 || rewards[0].Slot == rewards[1].Slot {
 			return fmt.Errorf("expected two distinct rewards for %s", d.ID)

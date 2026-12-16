@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · The unmarked peak and the dark shore
+
+[Survey offers, second-site previews and receipts](proofs/expedition-survey-yUHj67Q8/refuges.webp) from staged saves on Metal and Chrome. The journal lists the remaining seed choices. The tracker opens explored stations until two are marked, then points back to the host. Prior completed surveys stay closed.
+
+The field suite passed 578 tests with 20 optional skips. Shared data validation, balance simulation, Go vet, build and other packages passed. After the final preview change, reran Godot quest_sheet_test.gd, Go vet and the detour, linked station, career gear, fixed world and quest slot tests. TestDetourSurveyRefuges covers six outcomes, reloads around payout, duplicate claims, historical receipts and planting at the required Farming level.
+
 ## December 15 · Homeland equipment choices
 
 [Inne on Metal and Kit in Chrome](proofs/expedition-prize-Yd8tsI4b/prize.webp) and [Io in touch emulation](proofs/expedition-prize-Yd8tsI4b/touch.webp) show selection and confirmation from staged turn-in saves. Only confirmation pays. Each errand offers two fixed slots and affixes for the current leader. Already completed errands stay closed. The journal retains the selected slot after the detailed receipt leaves recent history.

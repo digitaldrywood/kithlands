@@ -12,7 +12,7 @@ import (
 
 type detourStop struct {
 	point
-	Name, Model, Line string
+	Name, Model, Line, Refuge string
 }
 type bakerySite struct {
 	point
@@ -33,7 +33,7 @@ type errandPrize struct {
 
 type detourPlan struct {
 	Rewards                                  []errandPrize
-	Puzzle                                   string
+	Puzzle, Survey                           string
 	Tasks                                    []detourTask
 	Bakery                                   *bakeryPlan
 	XP, Level                                int
@@ -97,6 +97,9 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	}
 	if (p.Mode == "order" || p.Mode == "links") != (p.Puzzle != "") {
 		return nil, fmt.Errorf("invalid puzzle objective for %s", d.ID)
+	}
+	if (p.Mode == "survey") != (p.Survey != "") {
+		return nil, fmt.Errorf("invalid survey objective for %s", d.ID)
 	}
 	if !p.validLinks() {
 		return nil, fmt.Errorf("invalid linked stations for %s", d.ID)
