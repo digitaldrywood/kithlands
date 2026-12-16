@@ -45,6 +45,7 @@ func mount(region: Node, site: Dictionary) -> void:
 		"RoadAntlers":
 			detail.position.z += .81
 		"RoadKeel":
+			preload("res://cricket_wreck.gd").new("Cricket").mount(region, pivot, ANGLE)
 			_lantern(detail, Vector3(-.41, .83, .198), Color("ffb34d"))
 		"RoadHearth":
 			_lantern(detail, Vector3(.62, .62, .92), Color("ff6412"))

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The Cricket at Candlefen
+
+[Mac Metal](proofs/expedition-cricket-iSdTeUtf/cricket.webp) shows the wreck before and after, then from two other angles. The torn sail streams north toward Pearl Cut. Cork floats, a torn fishing net, a coil of line and tide debris remain when the lantern lights. [Chrome](proofs/expedition-cricket-iSdTeUtf/lantern.webp) recorded one use of brine_0 and a new objective to read the tide marks. The hero remained at (−69.1, 160.4) after the interaction and a camera turn. Both clients used isolated copies of an accepted quest. The Brotli browser package grew by 4,763 bytes.
+
+Passed `FIELD_PORT=20970 bash scripts/expedition.command build` and `godot --headless --path godot --script "$PWD/scripts/field_road_test.gd" -- "$PWD/shared/field_wilderness.json"` against the source and with the exported frontier zip as the second argument. The test checks all sixteen landmarks, alignment of the net with the hull and presence of the sail. The full `make test` through the quest preview and regrowth changes passed with mill_preview at 648.102 seconds.
+
 ## December 16 · Night reed
 
 [Metal before and after, then Chrome harvesting](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) shows the Candlefen patch beside ordinary rushes. The [pale wicks and folded leaves](proofs/expedition-reedbed-uu1EC8e9/wick.webp) distinguish it without labels. A new 144 × 144 recipe image uses the same plant. Both clients collected a reed with F, gained Herbalism and switched to the shell font on separate copies of a trained Alden save.

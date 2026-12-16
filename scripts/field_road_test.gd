@@ -9,6 +9,7 @@ class Display:
 	extends Node3D
 	var meshes := {}
 	var placed := {}
+	var materials := {"Craft": StandardMaterial3D.new()}
 
 	func place(key: String, x: float, z: float, amount: float, yaw: float) -> void:
 		var model := prop(key, x, z)
@@ -60,6 +61,12 @@ func verify() -> void:
 	check(
 		view.props.size() == 16 and host.placed.size() == 32, "Each station needs two unique meshes"
 	)
+	var wreck := host.get_node_or_null("Cricket") as MeshInstance3D
+	check(wreck != null and wreck.visible and wreck.mesh != null, "Missing wreck and fishing net")
+	if wreck:
+		var cloth := wreck.get_node_or_null("Sail") as MeshInstance3D
+		check(cloth != null and cloth.material_override is ShaderMaterial, "Missing torn sail")
+		check(wreck.transform.is_equal_approx(host.placed.RoadKeel.transform), "Net detached from hull")
 	for key in host.placed:
 		var mesh: Mesh = host.placed[key].mesh
 		check(mesh != null and mesh.get_aabb().size.length() > .15, "Missing or tiny model " + key)
