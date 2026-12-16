@@ -167,6 +167,7 @@ func (f *fieldSession) fellowCard(d storyDef) *councilCard {
 			c.Clue = path.Outcome
 			c.Question = "Collect your reward. Your guide will also send supplies on local contracts."
 			c.Errand = &errandDetails{Level: v.Level, Status: "ready", XP: f.questXP(v.Level, v.XP), Gold: v.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: run.quantity(v), Count: len(path.Stops), Goal: len(path.Stops)}
+			c.Errand.Training = f.questTraining(v.Level, v.XP)
 			c.Replies = []answer{{ID: "aid:claim:" + d.ID, Label: "Complete quest"}}
 			return c
 		}

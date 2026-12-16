@@ -591,6 +591,11 @@ func (f *fieldSession) detourCard() *councilCard {
 	c := &councilCard{Quest: p.Name, Name: p.Host, HeroID: id, Clue: p.Hook, Question: p.Help, Response: fmt.Sprintf("%d / %d", t.count, t.goal), Reward: f.detourReward(d), Solved: t.done, Replies: []answer{}}
 	item := f.material(p.Item)
 	c.Errand = &errandDetails{Work: f.detourWork(d, t), XP: f.questXP(p.Level, p.XP), Level: p.Level, Gold: p.Gold, Item: item.Name, Icon: item.Icon, Description: item.Description, Quantity: 2, Lit: t.mask, Count: t.count, Goal: t.goal, Status: t.status()}
+	if t.done {
+		c.Errand.Training = f.PaidQuests[detourID(id)].Training
+	} else {
+		c.Errand.Training = f.questTraining(p.Level, p.XP)
+	}
 	_, c.Errand.Bonus = f.refugeReward(d, t)
 	if t.status() == "offer" || t.status() == "ready" {
 		c.Errand.Choices = f.errandChoices(d)

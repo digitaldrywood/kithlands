@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Homeland training previews
+
+A level 10 Alden replayed two level 1 turn-ins with a level 15 company. [Kit on Mac](proofs/expedition-home-training-Gf40LSjp/mac-kit.webp) and [Kit on Chrome](proofs/expedition-home-training-Gf40LSjp/web-kit-offer.webp) showed 5 training XP and 3 company XP. The [paid receipt](proofs/expedition-home-training-Gf40LSjp/web-kit-paid.webp) kept the same values after selecting gloves. [Bren on Mac](proofs/expedition-home-training-Gf40LSjp/mac-bren.webp) and [Bren on Chrome](proofs/expedition-home-training-Gf40LSjp/web-bren-offer.webp) showed 2 and 1. The Chrome test checked both paid values in Recent rewards after [claiming the flax](proofs/expedition-home-training-Gf40LSjp/web-bren-paid.webp).
+
+Ran go vet . and go test -race . -run '^Test(HomelandTrainingReceipt|PersonalTrainingReceipt|MemoryTrainingPreview|BakeryHarvest|Fellowship)$' -count=1 -v in server/cmd/mill_preview. Ran go test . -run '^Test(FellowshipRoutes|FellowshipSaveValidation|HomelandVisit|GuidePinResume)$' -count=1 separately. Chrome used 720 × 1280 touch emulation.
+
 ## December 16 · Signs of a lost shipment
 
 The three supply patrols now have permanent landmarks. Compare Barley ford’s drying rack on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-barley_ford.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-barley_ford.webp), Reed bend’s mint baskets on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-reed_bend.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-reed_bend.webp), and the spilled ore on Quarry road on [Metal](proofs/expedition-patrol-cargo-liwrcOaT/mac-quarry_road.webp) and [Chrome](proofs/expedition-patrol-cargo-liwrcOaT/web-quarry_road.webp). Defeat the local patrol and collect the drop. The scenery has no interaction or collision.

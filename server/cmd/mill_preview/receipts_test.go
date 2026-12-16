@@ -111,6 +111,46 @@ func TestContractReceipts(t *testing.T) {
 	}
 }
 
+func TestHomelandTrainingReceipt(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	f.awardXP(f.rules.Levels[14])
+	d := f.story("alden")
+	track := f.Masteries[d.ID]
+	track.Training = f.rules.Levels[9]
+	f.Masteries[d.ID] = track
+	f.warp(f.place(stopID(d.ID, 0)).point)
+	f.detourHost = d.ID
+	key := detourID(d.ID)
+	f.Marks = map[string]int{key: 1, "lit:" + key: 7}
+	card := f.detourCard()
+	if card == nil || card.Errand.Training != "Alden 5 XP" || card.Errand.XP != 3 {
+		t.Fatal("delivery preview", card)
+	}
+	f.reply("reply:" + card.Replies[0].ID)
+	if paid := f.PaidQuests[key]; paid.Training != card.Errand.Training || paid.XP != card.Errand.XP {
+		t.Fatal("delivery payment", paid)
+	}
+	f.warp(f.place(fellowID(d.ID, 0)).point)
+	f.meeting.fellow = d.ID
+	f.Fellows = map[string]*fellowshipRun{d.ID: {Pending: true, Stage: len(d.Fellow.Paths[0].Stops) - 1}}
+	guide := f.fellowCard(d)
+	if guide == nil || guide.Errand.Training != "Alden 2 XP" || guide.Errand.XP != 1 {
+		t.Fatal("guide preview", guide)
+	}
+	f.fellowReply("reply:" + guide.Replies[0].ID)
+	if paid := f.PaidQuests[fellowID(d.ID, 0)]; paid.Training != guide.Errand.Training || paid.XP != guide.Errand.XP {
+		t.Fatal("guide payment", paid)
+	}
+	track.Training = f.Progress.XP
+	f.Masteries[d.ID] = track
+	f.warp(f.place(stopID(d.ID, 0)).point)
+	f.detourHost = d.ID
+	if got := f.detourCard().Errand.Training; got != card.Errand.Training {
+		t.Fatal("historical training", got)
+	}
+}
+
 func TestPersonalTrainingReceipt(t *testing.T) {
 	f := mentoringParty(t)
 	f.awardXP(f.rules.Levels[14])
