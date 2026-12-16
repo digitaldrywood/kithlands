@@ -20,6 +20,12 @@ The regression tests for both conditions run in the regular Go suite. The archiv
 
 The corrected archive run completed in 555.565 seconds. Local logs are `client/tmp/archive-repaired-1797097167.log`, `client/tmp/archive-veteran-1797096801.log` and `client/tmp/archive-tempest-1797096873.log`.
 
+## December 15 quest and movement checks
+
+At 495a99bf all 856 snapshots passed the load, save, reload, play and reload checks. Six disjoint groups of copied files covered the archive. Counts overlap. There were 333 solo runs, 442 trios, 14 contracts, 57 voyages and 172 in combat. After resuming, 716 moved and 431 used skills. TestResumeArchivedStories also finished 64 distinct starter checkpoints using the whole archive.
+
+The current class list has 38 valid combinations. TestCareerOrigins verified level-one creation, completion and camp reload for each combination. TestRecruitAcrossCareers tested each one as a recruit. Run both from server/cmd/mill_preview with `KITHLANDS_CAREERS=1 go test . -count=1 -run '^(TestCareerOrigins|TestRecruitAcrossCareers)$'`. The veteran contract results above cover the earlier class list.
+
 ## Reproduction
 
 Run from `server/cmd/mill_preview`. The archive directory is flat and contains only expedition JSON snapshots. The career input needs a completed company eligible for veteran play on all nine boards. These optional inputs were local to this run.
