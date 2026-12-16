@@ -69,6 +69,79 @@ func TestCombatPositionRoles(t *testing.T) {
 	}
 }
 
+func TestCombatPositionStrafe(t *testing.T) {
+	for _, shape := range []string{"wedge", "spread", "column"} {
+		for _, click := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/click=%t", shape, click), func(t *testing.T) {
+				f := marchingTrio(t)
+				f.Formation = shape
+				e := positionParty(f, point{X: 1.6})
+				settleParty(t, f)
+				closest := 10.
+				start := f.Members
+				for _, z := range []float64{1.15, -1.15, 1.15, 0} {
+					dest := point{Z: z}
+					if click {
+						f.path = []point{dest}
+					} else {
+						f.direction = point{Z: math.Copysign(1, z-f.anchor().Z)}
+					}
+					for tick := 0; f.anchor().dist(dest) > .001; tick++ {
+						if tick > 12 {
+							t.Fatal("leader missed destination", f.Members)
+						}
+						before := f.Members
+						f.move(.05)
+						if f.anchor().dist(dest) >= before[tank].dist(dest) {
+							t.Fatal("leader movement interrupted", f.Members)
+						}
+						for _, i := range []int{striker, healer} {
+							if before[i].dist(f.Members[i]) > f.moveSpeed(i)*.05+1e-6 {
+								t.Fatal("exceeded step budget", i, f.Members)
+							}
+							closest = min(closest, e.dist(f.Members[i]))
+							if f.Members[healer].dist(f.Members[striker]) < .65 {
+								t.Fatal("back line crossed", f.Members)
+							}
+						}
+					}
+				}
+				t.Logf("nearest back line %.2fm", closest)
+				if shape != "column" && (start[healer].Z-start[striker].Z)*(f.Members[healer].Z-f.Members[striker].Z) < 0 {
+					t.Fatal("swapped sides", start, f.Members)
+				}
+				if closest < 4.5 {
+					t.Fatal("strafing dragged ranged allies toward the fight", f.Members)
+				}
+			})
+		}
+	}
+}
+
+func TestCombatPositionMovingCaster(t *testing.T) {
+	for _, lead := range []int{healer, striker} {
+		for _, speed := range []float64{.22, 1} {
+			f := marchingTrio(t)
+			f.Leader = lead
+			e := positionParty(f, point{X: 5.8})
+			settleParty(t, f)
+			f.direction = point{Z: speed}
+			for range 6 {
+				f.move(.05)
+				if e.dist(f.Members[tank]) >= f.attackReach(tank) {
+					t.Fatal("sidestep recalled tank", lead, speed, f.Members)
+				}
+			}
+			before := f.Members[tank]
+			f.direction = point{X: -speed}
+			f.move(.05)
+			if f.Members[tank].X >= before.X {
+				t.Fatal("retreat left tank behind", lead, speed, f.Members)
+			}
+		}
+	}
+}
+
 func TestCombatPositionEngage(t *testing.T) {
 	for _, lead := range []int{striker, healer, tank} {
 		f := marchingTrio(t)

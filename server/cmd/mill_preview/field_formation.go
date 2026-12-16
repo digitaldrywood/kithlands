@@ -7,7 +7,11 @@ func along(axis, offset point) float64 {
 // Choose the nearer wings after a change of heading. The assignment depends only
 // on current positions, so a reload midway through a reversal needs no new state.
 func (f *fieldSession) wingAxis() point {
-	side := point{-f.Facing.Z, f.Facing.X}
+	return f.wings(f.Facing)
+}
+
+func (f *fieldSession) wings(forward point) point {
+	side := point{-forward.Z, forward.X}
 	if f.Progress.Size < 2 || f.Formation == "column" {
 		return side
 	}

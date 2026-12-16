@@ -42,11 +42,11 @@ func (f *fieldSession) canIntercept(e *foeState) bool {
 // A move order brings the company along, even when retreating from a fight.
 // Inspecting an idle enemy does not cause the party to abandon an attacker.
 func (f *fieldSession) formationTarget() *foeState {
-	if f.Progress.Size < 2 || f.direction != (point{}) || len(f.path) > 0 && f.engaging == "" {
+	if f.Progress.Size < 2 {
 		return nil
 	}
 	if focus := f.foe(f.Target); f.canIntercept(focus) {
-		return focus
+		return f.marchingTarget(focus)
 	}
 	var closest *foeState
 	for i := range f.Foes {
@@ -55,7 +55,24 @@ func (f *fieldSession) formationTarget() *foeState {
 			closest = e
 		}
 	}
-	return closest
+	return f.marchingTarget(closest)
+}
+
+func (f *fieldSession) marchingTarget(e *foeState) *foeState {
+	if e == nil || f.engaging != "" || f.direction == (point{}) && len(f.path) == 0 {
+		return e
+	}
+	reach := f.attackReach(f.Leader)
+	if e.dist(f.anchor()) > reach {
+		return nil
+	}
+	if len(f.path) > 0 && e.dist(f.path[len(f.path)-1]) > reach {
+		return nil
+	}
+	if reach > 3 && along(f.direction, e.point.sub(f.anchor())) < -.5*e.dist(f.anchor())*f.direction.dist(point{}) {
+		return nil
+	}
+	return e
 }
 
 // Positioning is independent of the profile's permission to dodge. A held

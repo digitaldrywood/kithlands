@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Strafing under pressure
+
+Moving Alden sideways used to recall both companions into melee. In the [old Chrome run](proofs/expedition-strafe-VXrfKOZb/old.webp) the closest sampled distance was 1.39 m from Scrip. In the [new run](proofs/expedition-strafe-VXrfKOZb/web-strafe.webp) Rook and Mira stayed at least 6.37 m away and [finished on their original sides](proofs/expedition-strafe-VXrfKOZb/web-after.webp). The [Mac run](proofs/expedition-strafe-VXrfKOZb/mac-strafe.webp) reached 5.99 m with [no wing swap](proofs/expedition-strafe-VXrfKOZb/mac-after.webp). Both runs used Shift and E, Q, E in spread formation, with the Steward and scribe stunned and attacks delayed. These measurements isolate movement. They do not measure dodging an active boss.
+
+TestCombatPositionStrafe checks keyboard and click movement at 50 ms intervals. In wedge, spread and column the old minimum gaps were 0.68, 0.12 and 1.61 m by keyboard. The revised gaps were 5.61, 6.03 and 5.51 m with either input. TestCombatPositionMovingCaster checks the tank keeps fighting during a caster’s sidestep and follows a retreat at walking or running speed. A move ordered beyond attack range still recalls the party.
+
+Ran make balance-sim and go vet . plus go test -race . -run '^Test(CombatPosition|Formation|Backline|Tactics|GuardPost|IncomingMend|ProfileTarget|EnemyRange|StormbreakInterception|SupportShield|Aid|Graveyard)' -count=1 -v in server/cmd/mill_preview. All 64 top-level tests passed.
+
 ## December 16 · Rescue and Sustain
 
 With Alden at 16/35 and Rook at 11/25, only Rook was under Rescue’s 45% threshold. Mira used to choose Alden because he lacked 19 health to Rook’s 14. In a saved Barley ford encounter [before](proofs/expedition-rescue-6T4HgQrM/mac-before.webp) and [after](proofs/expedition-rescue-6T4HgQrM/mac-after.webp) on Mac, Mira healed Rook to 23/25. [Chrome](proofs/expedition-rescue-6T4HgQrM/web-before.webp) showed the [same result](proofs/expedition-rescue-6T4HgQrM/web-after.webp). The patrol was stunned to isolate the heal. The party uses the regular instant basic Mend. Manual casts still choose the biggest visible deficit.

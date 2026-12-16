@@ -57,8 +57,12 @@ func (f *fieldSession) move(dt float64) {
 	f.lockTick(dt)
 	f.walkLeader(dt)
 	next := f.anchor()
-	side := f.wingAxis()
 	focus := f.formationTarget()
+	forward := f.Facing
+	if focus != nil && focus.dist(next) > .1 {
+		forward = focus.point.sub(next).mul(1 / focus.dist(next))
+	}
+	side := f.wings(forward)
 	for j := 1; j < f.Progress.Size; j++ {
 		i := (f.Leader + j) % f.Progress.Size
 		step := dt * f.moveSpeed(i)
