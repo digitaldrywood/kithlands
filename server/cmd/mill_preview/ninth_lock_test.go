@@ -580,7 +580,7 @@ func TestNinthLockCrews(t *testing.T) {
 	if f.inLock() || f.Pinned == lockQuest {
 		t.Fatal("exit did not restore original journal")
 	}
-	c.turn("use:" + lift)
+	c.visit(lift)
 	if !f.inLock() || f.lockDest() != lockPrefix+w.ID+"_cross" {
 		t.Fatal("lost the rescue on re-entry")
 	}

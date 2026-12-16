@@ -824,6 +824,11 @@ func (f *fieldSession) warp(p point) {
 	f.pending = ""
 	f.dirty = true
 }
+func (f *fieldSession) returnToQuarry() {
+	f.warp(f.quarryLanding.point)
+	f.Progress.Message = f.quarryLanding.Name
+}
+
 func (f *fieldSession) questSite(s fieldSite) bool {
 	if strings.HasPrefix(s.ID, lockPrefix) {
 		f.visitLock(s)
@@ -862,8 +867,7 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 			f.warp(point{208, 0})
 			f.Progress.Message = "Ring both bells to unseal the belfry."
 		case "vault_exit", "vault_return":
-			f.warp(f.place("gateway").point)
-			f.Progress.Message = "Back in the mine"
+			f.returnToQuarry()
 		case "vault_seal":
 			if f.Marks["bells"] < 2 {
 				f.Progress.Message = "Ring the Dawn and Dusk bells first."

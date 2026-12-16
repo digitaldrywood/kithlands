@@ -74,7 +74,7 @@ func TestNinthDockCompass(t *testing.T) {
 		t.Fatal("local lift unavailable")
 	}
 	v = pulse(f, fieldCommand{Action: "use:" + surface})
-	if f.anchor() != f.place(lift).point || v.Flotilla != nil || f.inLock() {
+	if f.anchor() != f.quarryLanding.point || v.Combat || v.Flotilla != nil || f.inLock() {
 		t.Fatal("manual exit did not return to the quarry")
 	}
 	check(next.NPC)

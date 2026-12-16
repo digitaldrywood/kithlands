@@ -30,6 +30,8 @@ For companion deliveries, keep that hero in the party. If the leader lacks the g
 
 Before fighting the Belfry Queen, report the bells to Linn and accept The inverted belfry from Elin. Before fighting Vesper, report the orchard lights to Tor and accept A collar of thorns. If you already defeated either boss, accepting the hunt brings that boss back. Only a victory during the hunt counts.
 
+Both Sunken Vault exits and the Ninth Lock lift bring you to [Lantern Descent](proofs/expedition-landing-KTxPiJOx/descent.webp). You can check your journal here. The level 5 patrol still guards the gate 12 m north. Walk back to the lift to resume an unfinished rescue.
+
 After defeating the Belfry Queen, turn in The Inverted Belfry to Elin. Choose Track the lift for directions to the blue lift east of the vault gate. You can [review the rescue](proofs/expedition-lock-liiFkbKd/lift.webp) with any party size. If Senn lists missing roles, visit the company banner at camp and finish a recruit’s story for each role. Choose Not now to leave without taking the quest. Accept quest adds it to your journal. Use Ride lift when you’re ready to go down. You can save before riding and return without accepting again.
 
 Bring all three boats home and click [Quaymaster Senn](proofs/expedition-lock-liiFkbKd/dock.webp) at the chart table. Choose Complete quest to collect the reward. Track next quest points to the Quarry lift. Ride it back up and the marker will switch to Linn at the mine. Follow each name in the tracker and select the resident’s reply to record it. Return to Linn at 2/2 to finish the roll call.

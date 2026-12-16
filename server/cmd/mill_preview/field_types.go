@@ -365,6 +365,7 @@ type fieldSession struct {
 	natives           map[string]*nativeEncounter
 	decisions         [3]string
 	almanac           almanac
+	quarryLanding     fieldSite
 	reprise           bellPlan
 	court             amberPlan
 	posts             map[string]point

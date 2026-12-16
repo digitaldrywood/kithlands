@@ -100,6 +100,9 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 	if len(f.mesh) == 0 || len(f.rules.Skills) == 0 {
 		return nil, errors.New("empty field")
 	}
+	if f.quarryLanding.Name == "" || !f.mesh.clear(f.quarryLanding.point, f.place("gateway").point) || !f.mesh.clear(f.quarryLanding.point, f.place(lift).point) {
+		return nil, errors.New("invalid quarry return landing")
+	}
 	if spawn, _ := f.mesh.project(f.rules.Spawn); spawn != f.rules.Spawn {
 		return nil, errors.New("blocked spawn")
 	}

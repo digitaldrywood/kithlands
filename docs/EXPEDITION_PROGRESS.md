@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Returning to Lantern Descent
+
+The patrol attacked within a tenth of a second at both quarry arrivals. [Compare the original pursuit with the new landing](proofs/expedition-landing-KTxPiJOx/descent.webp). On Mac Metal and Chrome, a level 1 solo hero left the vault, a level 6 trio returned from the belfry and a level 10 trio surfaced during a rescue. Each used F once and opened the journal with J outside combat. TestDungeonReturnSafety checks 30 seconds of idle time, a route home and renewed danger at the gate. TestNinthLockCrews covers reentry.
+
+On codex/old-mill-3d, make validate-data, make balance-sim, go vet ./..., go build ./..., the other server packages and archived save checks passed. The field suite ran in seven groups with 613 passing and 20 skipped. FIELD_PORT=20823 bash scripts/expedition.command built the preview.
+
 ## December 15 · Finding the person who pays
 
 [Across the Far Roads](proofs/expedition-handoff-XEvfhwL9/roads.webp), the journal keeps Tavi’s name while the tracker points to Hartwood, then Candlefen. A native capture initially labeled the passage with Tavi’s name. The world marker now identifies the passage. [Elin and the ferry](proofs/expedition-handoff-XEvfhwL9/contacts.webp) show the final contact beside the route out of the vault and after a ferry crossing. Senn’s final dock report now counts as a ready turn-in. Delivery entries retain their material and quantity.

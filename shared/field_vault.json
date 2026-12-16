@@ -1,4 +1,5 @@
 {
+  "quarryLanding": {"name":"Lantern Descent","x":62,"z":-43},
   "entrance": {"id":"foyer","kind":"entrance","name":"The Sluice","site":{"id":"vault_exit","name":"Return to the mine","kind":"dungeon","x":-4}},
   "spine":[
     {"id":"nave","kind":"hall","name":"Hall of Ropes","enemy":"bat","level":4},

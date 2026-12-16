@@ -322,7 +322,7 @@ func TestMountVaultEntry(t *testing.T) {
 	}
 	pulse(f, fieldCommand{Action: "use:vault_exit"})
 	waitFor(t, f, func() bool { return f.pending == "" })
-	if !f.near(f.place("gateway")) || !pulse(f, ride).Mount.Riding {
+	if f.anchor() != f.quarryLanding.point || !pulse(f, ride).Mount.Riding {
 		t.Fatal("cannot remount after exit", f.Progress.Message)
 	}
 }

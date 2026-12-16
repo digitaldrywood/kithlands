@@ -183,7 +183,7 @@ func TestBellGate(t *testing.T) {
 		t.Fatal("double booking")
 	}
 	f.questSite(f.place("vault_exit"))
-	if !f.near(f.place("gateway")) || f.bellTask().Action != "use:gateway" {
+	if f.anchor() != f.quarryLanding.point || f.bellTask().Action != "use:gateway" {
 		t.Fatal("lost return route")
 	}
 	f.Replay.Ready = true

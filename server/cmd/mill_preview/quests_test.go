@@ -343,7 +343,7 @@ func TestVaultAssembly(t *testing.T) {
 			t.Fatal("failed to open vault")
 		}
 		g.questSite(g.place("vault_return"))
-		if g.anchor() != g.place("gateway").point {
+		if g.anchor() != g.quarryLanding.point {
 			t.Fatal("failed exit")
 		}
 	}
@@ -938,6 +938,60 @@ func TestValeChests(t *testing.T) {
 		}
 	}
 	t.Fatal("no trackable unopened chest")
+}
+
+func TestDungeonReturnSafety(t *testing.T) {
+	for _, exit := range []string{"vault_exit", "vault_return", "amber_exit", "amber_return", surface} {
+		for _, party := range []string{"solo", "trio"} {
+			if exit == surface && party == "solo" {
+				continue
+			}
+			t.Run(exit+"/"+party, func(t *testing.T) {
+				f := fresh(t)
+				if party == "trio" {
+					f.unlock("rook")
+					f.unlock("mira")
+					f.awardXP(f.rules.Levels[5])
+				}
+				if exit == surface {
+					f.awardXP(f.rules.Levels[f.court.Dock.Level-1] - f.Progress.XP)
+					f.Lock = &lockRun{Phase: "assign", PreviousPin: "letter"}
+					f.Pinned = lockQuest
+				}
+				f.warp(f.place(exit).point)
+				frame := pulse(f, fieldCommand{Action: "use:" + exit})
+				at := f.anchor()
+				if at.X > 150 || len(f.mesh.route(at, f.place("camp").point)) == 0 {
+					t.Fatal("unreachable return", at)
+				}
+				if exit == surface && (f.Pinned != "letter" || f.inLock()) {
+					t.Fatal("surface lost prior quest")
+				}
+				for tick := range 300 {
+					if frame.Combat || f.inBattle() || f.Target != "" || f.ReturningGrace != 0 || f.anchor() != at {
+						t.Fatalf("level %d at %v after %d ticks target %q: %s", f.level(), at, tick, f.Target, frame.Message)
+					}
+					frame = pulse(f, fieldCommand{})
+				}
+				t.Logf("level %d idle at %v", f.level(), at)
+				if !strings.HasPrefix(exit, "amber_") {
+					if at != f.quarryLanding.point || !f.mesh.clear(at, f.place("gateway").point) {
+						t.Fatal("lost path to gate", at)
+					}
+					f.warp(f.place("gateway").point)
+					for range 120 {
+						f.fight(.1)
+						if f.inBattle() {
+							break
+						}
+					}
+					if !f.foe("drowned").Chasing {
+						t.Fatal("gate patrol no longer challenges returning heroes")
+					}
+				}
+			})
+		}
+	}
 }
 
 func TestVaultGateDifficulty(t *testing.T) {

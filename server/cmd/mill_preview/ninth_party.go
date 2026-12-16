@@ -345,11 +345,10 @@ func (f *fieldSession) visitLock(s fieldSite) {
 	r := f.Lock
 	switch s.ID {
 	case surface:
-		f.warp(p.Gate.point)
+		f.returnToQuarry()
 		if f.Pinned == lockQuest {
 			f.Pinned = r.PreviousPin
 		}
-		f.Progress.Message = p.Gate.Name
 	case dock:
 		switch r.Phase {
 		case "assign", "return":
