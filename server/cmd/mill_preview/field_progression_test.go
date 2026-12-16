@@ -148,12 +148,10 @@ func TestEveryJournalLevel(t *testing.T) {
 		}
 		view := fieldFrame{}
 		checkReach := func(rows []journalEntry) {
-			if i != 0 {
-				return
-			}
+			t.Helper()
 			for _, q := range rows {
 				if id, ok := strings.CutPrefix(q.Action, "use:"); ok && !f.near(f.place(id)) && !f.remoteQuestAction(q.Action) {
-					t.Fatalf("%s allowed travel to %s", q.ID, id)
+					t.Fatalf("level %d, %s allowed travel to %s", i+1, q.ID, id)
 				}
 			}
 		}
@@ -162,9 +160,10 @@ func TestEveryJournalLevel(t *testing.T) {
 		checkReach(view.Quests)
 		leader := f.Lineup[0]
 		for _, d := range f.storyDefs {
+			before := len(view.Quests)
 			f.detourFrame(d, &view)
 			f.fellowEntry(d, &view)
-			checkReach(view.Quests[len(view.Quests)-1:])
+			checkReach(view.Quests[before:])
 			f.Lineup[0] = d.ID
 			f.Marks["completed_origin:"+d.ID] = 1
 			for branch := range 2 {
