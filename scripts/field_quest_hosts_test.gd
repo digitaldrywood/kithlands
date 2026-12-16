@@ -42,6 +42,13 @@ func _run() -> void:
 		if site.kind == "npc":
 			town.townsfolk(Region.PEOPLE[site.id], Vector3(site.x, 0., site.z), site.id)
 			hosts[site.id] = site
+	var before := roads.scatter.size()
+	var grounds := 0
+	for site in wild.sites:
+		if site.kind == "search":
+			roads._station(site)
+			grounds += 1
+	check(grounds > 0 and roads.scatter.size() == before, "Hunting grounds must leave scenery intact")
 	for district in wild.regions:
 		for site in wild.sites:
 			if site.id in [district.hunt.host, district.steps[0].site]:

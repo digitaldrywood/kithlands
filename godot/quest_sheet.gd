@@ -4,6 +4,7 @@ signal topic_selected(id: String)
 signal submitted
 signal dismissed
 
+const Journal := preload("res://field_journal.gd")
 const HUD := preload("res://field_hud.gd")
 const TITLE := preload("res://type/Cinzel.ttf")
 const INK := Color("3d2416")
@@ -161,7 +162,7 @@ func _turn(step: int) -> void:
 		row.add_theme_stylebox_override("disabled", style)
 		var color := GOLD if topic.status == "ready" else CREAM
 		if topic.status == "offer":
-			color = preload("res://field_journal.gd").level_color(topic.level, hero_level)
+			color = Journal.level_color(topic.level, hero_level)
 		row.add_theme_color_override("font_color", color)
 		row.add_theme_color_override("font_disabled_color", color if current else CREAM.darkened(.35))
 		row.disabled = current or topic.status == "done" or accept.disabled
@@ -257,7 +258,7 @@ func _section(caption: String, y: float) -> float:
 	return _write(caption, y + 9, 20, RUST, MARGIN, BODY, true) + 6
 
 
-func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String) -> void:
+func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String, tint := GOLD) -> void:
 	for child in writing.get_children():
 		child.free()
 	reward_buttons.clear()
@@ -278,14 +279,17 @@ func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: Strin
 	while font_size > 14 and TITLE.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 263:
 		font_size -= 1
 	_write(card.name, 22, font_size, CREAM, 124, 263, true)
-	_write(subtitle, 58, 16, GOLD, 124, 270)
+	_write(subtitle, 58, 16, tint, 124, 270)
 	show()
 	queue_redraw()
 
 
 func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var data: Dictionary = card.errand
-	begin(card, portrait, pending, "Level %d   ·   %s" % [data.get("level", 1), STATES.get(data.status, "")])
+	var level := int(data.get("level", 1))
+	var warning := Journal.level_warning(level, hero_level) if data.status == "offer" else ""
+	var subtitle := "Level %d   ·   %s" % [level, warning if warning else STATES.get(data.status, "")]
+	begin(card, portrait, pending, subtitle, Journal.level_color(level, hero_level) if warning else GOLD)
 	back.show()
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * 48
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8

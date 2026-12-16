@@ -55,7 +55,7 @@ func verify() -> void:
 	scene.free()
 	var view := EXHIBITS.new()
 	for site in world.sites:
-		if site.prop.begins_with("Road"):
+		if site.kind != "search" and site.prop.begins_with("Road"):
 			view.mount(host, site)
 	check(
 		view.props.size() == 16 and host.placed.size() == 32, "Each station needs two unique meshes"

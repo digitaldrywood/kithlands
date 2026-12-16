@@ -377,6 +377,23 @@ func (f *fieldSession) routeReply(r wildRegion, verb string) bool {
 	return true
 }
 
+func (f *fieldSession) wildLead(completedID string) (questDef, bool) {
+	for _, r := range f.wild.Regions {
+		h := r.Hunt
+		switch completedID {
+		case r.ID:
+			if f.routeStatus(r) == "done" && f.huntStatus(h) == "offer" && f.canPinWild(h.Host) {
+				return questDef{ID: h.Host, NPC: h.Host, Level: r.Level, Name: h.Title}, true
+			}
+		case h.Host:
+			if f.huntStatus(h) == "done" && f.routeStatus(r) == "offer" {
+				return questDef{ID: r.ID, NPC: r.Steps[0].Site, Level: r.Level, Name: r.Title}, true
+			}
+		}
+	}
+	return questDef{}, false
+}
+
 func (f *fieldSession) canPinWild(id string) bool {
 	if id == f.wild.Delta.Tale.ID {
 		return f.Marks[deltaDone] == 0

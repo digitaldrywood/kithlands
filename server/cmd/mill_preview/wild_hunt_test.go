@@ -172,7 +172,7 @@ func TestWildDistrictHunts(t *testing.T) {
 			}
 			f.reply(complete)
 			paid := card("done")
-			if !paid.Solved || len(paid.Replies) > 0 || paid.Errand.XP != award {
+			if !paid.Solved || len(paid.Replies) != 1 || paid.Replies[0].ID != "track:"+r.ID || paid.Errand.XP != award {
 				t.Fatal("missing receipt", paid)
 			}
 			f.reply(complete)

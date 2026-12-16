@@ -217,6 +217,7 @@ func _topics(council, orders: Array) -> void:
 	assert(sheet.page == 1 and sheet.rows[1].disabled and not sheet.rows[2].disabled)
 	assert(sheet.rows[0].disabled)
 	assert(sheet.item.visible and sheet.item.texture == Council.HUD.ART.armor)
+	assert(sheet.writing.get_children().any(func(label): return label.text.contains("Dangerous at level 1")))
 	for view in [Vector2(1087, 843), Vector2(390, 844), Vector2(844, 390)]:
 		sheet.layout(view, view.x < 1000)
 		assert(Rect2(Vector2.ZERO, view).encloses(Rect2(sheet.position, sheet.size * sheet.scale)))

@@ -292,6 +292,12 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 		if e.active or not e.available or e.get("cancel", ""):
 			return
 	else:
+		if not e.ready and not e.done:
+			var level := int(e.get("level", 0))
+			var hero := int(book.state.get("level", 1))
+			var hint := level_warning(level, hero)
+			if hint:
+				lines.append("[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint])
 		_objective(e, lines)
 		objective_action(book, e)
 		_connections(book, e, lines)
@@ -470,6 +476,14 @@ static func preferred(items: Dictionary, route: String, pin: String) -> String:
 		):
 			first = key
 	return first
+
+
+static func level_warning(level: int, hero_level: int) -> String:
+	if level >= hero_level + 5:
+		return "Dangerous at level %d" % hero_level
+	if level >= hero_level + 3:
+		return "Hard at level %d" % hero_level
+	return ""
 
 
 static func level_color(level: int, hero_level: int) -> Color:

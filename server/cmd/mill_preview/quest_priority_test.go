@@ -1,0 +1,102 @@
+package main
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestQuestTopicPriority(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		level         int
+		pin           string
+		ready         bool
+		first, second string
+	}{
+		{"starting hero", 1, "", false, "nettle", "cache"},
+		{"level match", 5, "", false, "cache", "nettle"},
+		{"explicit pin", 1, "cache", false, "cache", "nettle"},
+		{"turn in before offer", 5, "", true, "nettle", "cache"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			f.awardXP(f.rules.Levels[tc.level-1])
+			if f.activeLevel() != tc.level {
+				t.Fatal("wrong starting level", f.activeLevel())
+			}
+			at := f.place("hermit").point
+			f.warp(at)
+			status := "offer"
+			if tc.ready {
+				if !f.questAction("quest:accept:nettle") {
+					t.Fatal("cannot prepare turn-in")
+				}
+				f.give("moss", 1)
+				f.journalAction("pin:auto")
+				status = "ready"
+			}
+			if tc.pin != "" {
+				f.journalAction("pin:" + tc.pin)
+			}
+			card := pulse(f, fieldCommand{Action: "use:hermit"}).Council
+			if card == nil || card.Selected != tc.first || card.Errand == nil || card.Errand.Status != status {
+				t.Fatalf("expected %s %s, got %+v", tc.first, status, card)
+			}
+			if len(card.Topics) < 2 || card.Topics[0].ID != tc.first || card.Topics[0].Status != status || card.Topics[1].ID != tc.second || card.Topics[1].Status != "offer" {
+				t.Fatalf("expected %s before %s, got %+v", tc.first, tc.second, card.Topics)
+			}
+			card = pulse(f, fieldCommand{Action: "reply:topic:" + tc.second}).Council
+			if card == nil || card.Selected != tc.second || card.Errand == nil || card.Errand.Status != "offer" {
+				t.Fatalf("manual topic did not override %s: %+v", tc.first, card)
+			}
+			if f.Pinned != tc.pin || f.Marks["accepted:"+tc.second] != 0 || f.done(tc.first) || f.anchor() != at || len(f.path) != 0 || f.pending != "" {
+				t.Fatal("preview changed tracking, progress or movement")
+			}
+		})
+	}
+}
+
+func TestWatchFollowupPriority(t *testing.T) {
+	f := fresh(t)
+	at := f.place("warden").point
+	f.warp(at)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing letter offer")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	if !f.questAction("quest:letter") || !f.questAction("quest:accept:watch") {
+		t.Fatal("could not start watch")
+	}
+	f.questKill(f.foe("mill_bat"))
+	f.questKill(f.foe("stalker"))
+	pulse(f, fieldCommand{Action: "use:warden"})
+	card := pulse(f, fieldCommand{Action: "reply:complete:watch"}).Council
+	if f.activeLevel() != 2 || !f.done("watch") || card == nil || card.Selected != "watch" || card.Errand == nil || card.Errand.Status != "done" {
+		t.Fatalf("expected level 2 watch receipt, got level %d and %+v", f.activeLevel(), card)
+	}
+	if len(card.Replies) != 1 || card.Replies[0].ID != "track:waterline" {
+		t.Fatalf("expected optional level 2 follow-up, got %+v", card.Replies)
+	}
+	check := func(pin string) {
+		t.Helper()
+		if f.Pinned != pin || f.anchor() != at || len(f.path) != 0 || f.pending != "" {
+			t.Fatalf("wanted pin %q without travel, got %q at %v", pin, f.Pinned, f.anchor())
+		}
+		var frame fieldFrame
+		f.questRows(&frame)
+		for _, id := range []string{"mine", "orchard", "waterline"} {
+			if !slices.ContainsFunc(frame.Quests, func(q journalEntry) bool { return q.ID == id && q.Offer && q.Previous == "watch" }) {
+				t.Fatal("missing follow-up offer", id)
+			}
+			if f.Marks["accepted:"+id] != 0 || f.done(id) {
+				t.Fatal("follow-up committed without acceptance", id)
+			}
+		}
+	}
+	check("")
+	if pulse(f, fieldCommand{Action: "reply:track:waterline"}).Council != nil {
+		t.Fatal("tracking did not dismiss receipt")
+	}
+	check("waterline")
+}

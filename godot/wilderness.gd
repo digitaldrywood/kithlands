@@ -81,6 +81,8 @@ func _initialize_land() -> void:
 
 
 func _station(site: Dictionary) -> void:
+	if site.kind == "search":
+		return
 	var p := Vector2(site.x, site.z)
 	var band := 1 if site.get("delta") else _district(site.z)
 	scatter.append(Rect2(p - Vector2(2, 2), Vector2(4, 4)))

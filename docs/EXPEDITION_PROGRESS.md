@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Choosing a road
+
+[Tor’s offers](proofs/expedition-leads-qKr8HYxr/difficulty.webp) put the nettle job first for a new hero and the watch chests first at level 5. The lower pair shows a pinned level 6 offer at level 1 on Mac and in Chrome. Both the offer and the journal warn about difficult work. Levels and rewards follow the existing rules.
+
+[Elin and Tavi](proofs/expedition-leads-qKr8HYxr/routes.webp) show optional leads. Completing Night Watch at level 2 suggests Tess and leaves two other offers in the journal. All four Far Roads districts now pair their local story with the hunt in either direction. Screen checks used prepared saves. Chrome sent separate completion and tracking commands, with no travel or acceptance. TestQuestTopicPriority, TestWatchFollowupPriority and TestWildLead exercise the ordering, turn-ins, pins and all eight wilderness directions.
+
+The native district run exposed 20 script errors when the renderer treated search areas as objects. The corrected scene and host test skip scenery placement for search areas. Both source and browser packs passed the 16 landmark and 32 mesh checks. The field suite passed 599 tests with 20 optional skips. After revising Elin’s closing line, the targeted tests, shared data validation and balance simulation passed again. Go vet, build, non-field tests, save archives, Godot sheet, journal and host checks passed. The served pack, executable and shared files matched the staged build.
+
 ## December 15 · Work after early exploration
 
 [Mac at Dawn and Elm, Chrome at the Reliquary](proofs/expedition-revisit-5cwbhFga/inspections.webp). Players who ring a bell before accepting Linn’s job must now strike both with her tuning fork. A restored Amber Court offers three sap samples in place of the switch puzzle. Tor’s watch quest accepts three distinct chests, including inspections of emptied chests. These visits leave the gates open and never pay treasure twice. Three completed but unclaimed fixtures written with server code from 64499130 still paid once. TestRevisitSolvedSites and TestWatchChestInspections cover early visits, reverse order, reloads, range and partial credit.

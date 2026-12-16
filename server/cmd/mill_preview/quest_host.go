@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -11,6 +12,30 @@ type questTopic struct {
 	Name   string `json:"name"`
 	Level  int    `json:"level"`
 	Status string `json:"status"`
+}
+
+func (q questTopic) priority(level int, pinned string) int {
+	switch {
+	case q.Status == "ready":
+		return 0
+	case q.ID == pinned:
+		return 1
+	}
+	rank := 2
+	if q.Level > level+2 {
+		rank = 6
+	} else if q.Level < level-2 {
+		rank = 4
+	}
+	if q.Status == "offer" {
+		rank++
+	}
+	return rank
+}
+
+func compareTopics(a, b questTopic, level int, pinned string) int {
+	left, right := a.Level-level, b.Level-level
+	return cmp.Or(cmp.Compare(a.priority(level, pinned), b.priority(level, pinned)), cmp.Compare(max(left, -left), max(right, -right)), cmp.Compare(a.Level, b.Level))
 }
 
 type questMeeting struct {
@@ -147,22 +172,14 @@ func (f *fieldSession) hostCard() *councilCard {
 	var selected questDef
 	var count int
 	var status string
-	best := -1
+	level := f.activeLevel()
+	compare := func(a, b questTopic) int { return compareTopics(a, b, level, f.Pinned) }
+	var best questTopic
 	consider := func(q questDef, s string, n int) {
-		topics = append(topics, questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: s})
-		rank := 0
-		switch {
-		case q.ID == m.selected:
-			rank = 4
-		case s == "ready":
-			rank = 3
-		case q.ID == f.Pinned:
-			rank = 2
-		case s == "active":
-			rank = 1
-		}
-		if rank > best {
-			selected, status, count, best = q, s, n, rank
+		topic := questTopic{ID: q.ID, Name: q.Name, Level: q.Level, Status: s}
+		topics = append(topics, topic)
+		if best.ID == "" || q.ID == m.selected || best.ID != m.selected && compare(topic, best) < 0 {
+			selected, status, count, best = q, s, n, topic
 		}
 	}
 	for _, q := range f.openBook() {
@@ -187,6 +204,7 @@ func (f *fieldSession) hostCard() *councilCard {
 	if host, status := f.crossingHost(); host != "" && host == m.host {
 		consider(f.crossingOffer(status))
 	}
+	slices.SortStableFunc(topics, compare)
 	if m.paid != nil {
 		receipt := *m.paid
 		receipt.Topics = append([]questTopic{{ID: receipt.Selected, Name: receipt.Quest, Level: receipt.Errand.Level, Status: "done"}}, topics...)
@@ -340,12 +358,19 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			leads = append(leads, q)
 		}
 	}
-	if len(leads) == 1 {
-		next := leads[0]
-		details.Work = fmt.Sprintf("Ask %s about “%s”.", f.place(next.NPC).Name, next.Name)
+	if q, ok := f.wildLead(id); ok {
+		leads = append(leads, q)
+	}
+	if len(leads) > 0 {
+		level := f.activeLevel()
+		next := slices.MinFunc(leads, func(a, b questDef) int {
+			return compareTopics(questTopic{ID: a.ID, Level: a.Level, Status: "offer"}, questTopic{ID: b.ID, Level: b.Level, Status: "offer"}, level, "")
+		})
+		details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, f.place(next.NPC).Name, next.Name)
+		if len(leads) > 1 {
+			details.Work += fmt.Sprintf(" %d more in the journal.", len(leads)-1)
+		}
 		c.Replies = append(c.Replies, answer{ID: "track:" + next.ID, Label: "Track next quest"})
-	} else if len(leads) > 1 {
-		details.Work = fmt.Sprintf("%d new quests available in your journal.", len(leads))
 	}
 	details.Status = "done"
 	details.Count = details.Goal
