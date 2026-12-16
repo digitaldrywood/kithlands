@@ -737,7 +737,7 @@ func _arrange() -> void:
 	var visible_sites: Array = []
 	var hosts: Array = []
 	for site in world.sites:
-		if (wide_chart or site.kind == "search") and site.id != compass.target_id:
+		if (wide_chart or site.kind in ["search", "ceremony"]) and site.id != compass.target_id:
 			continue
 		if _on_layer(site) and fog.known(world_point(site)) and not compass.resource(site):
 			if site.id == compass.target_id:

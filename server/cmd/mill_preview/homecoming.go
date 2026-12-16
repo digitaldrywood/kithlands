@@ -102,7 +102,14 @@ func (f *fieldSession) checkHomecoming(known map[string]bool) error {
 		if q.Level != f.court.Dock.Level || known[q.ID] || q.After != after || q.Name == "" || q.Description == "" || q.Coda == "" || q.Objective == "" || q.Goal <= 0 || q.Gold < 0 || q.XP < 0 || q.Quality < 0 || q.Quality >= len(f.economy.Rarities) || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) {
 			return fmt.Errorf("invalid homecoming chapter %q", q.ID)
 		}
-		if q.Event != "" || q.Item == "" && (len(q.Witnesses) != q.Goal || q.To != q.Witnesses[0].NPC) || q.Item != "" && (len(q.Witnesses) > 0 || f.material(q.Item).ID == "") {
+		steps := len(q.Witnesses)
+		if q.Ceremony != "" {
+			if steps == 0 || f.place(q.Ceremony).Kind != "ceremony" || q.LegacyObjective == "" {
+				return fmt.Errorf("invalid ceremony for %q", q.ID)
+			}
+			steps++
+		}
+		if q.Event != "" || q.Item == "" && (steps != q.Goal || q.To != q.Witnesses[0].NPC) || q.Item != "" && (len(q.Witnesses) > 0 || f.material(q.Item).ID == "") {
 			return fmt.Errorf("unreachable homecoming objective %q", q.ID)
 		}
 		seen := map[string]bool{q.NPC: true}
@@ -125,6 +132,11 @@ func (f *fieldSession) addHomecoming(book []questDef) []questDef {
 	for i, q := range f.court.Dock.Homecoming {
 		if !f.done(q.After) {
 			break
+		}
+		if _, ok := f.Marks["ceremony:"+q.ID]; q.Ceremony != "" && !ok && f.Marks["accepted:"+q.ID] > 0 {
+			q.Goal = len(q.Witnesses)
+			q.Objective = q.LegacyObjective
+			q.Ceremony = ""
 		}
 		if len(q.Sources) > 0 && f.Marks["accepted:"+q.ID] > 0 && f.Marks["fresh:"+q.ID] == 0 {
 			q.Goal = 1
@@ -152,13 +164,24 @@ func (f *fieldSession) nextWitness(q questDef) (questWitness, bool) {
 	return questWitness{}, false
 }
 
+func (f *fieldSession) readyCeremony(site fieldSite) (questDef, bool) {
+	for _, q := range f.court.Dock.Homecoming {
+		if q.Ceremony == site.ID && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) && f.Marks["witness:"+q.ID] == len(q.Witnesses) {
+			if lit, ok := f.Marks["ceremony:"+q.ID]; ok && lit == 0 {
+				return q, true
+			}
+		}
+	}
+	return questDef{}, false
+}
+
 func (f *fieldSession) paperBoats() int {
 	if f.Lock == nil {
 		return 0
 	}
 	n := 1
 	for _, q := range f.court.Dock.Homecoming {
-		if !f.done(q.ID) {
+		if !f.done(q.ID) && f.Marks["ceremony:"+q.ID] == 0 {
 			break
 		}
 		n += 2

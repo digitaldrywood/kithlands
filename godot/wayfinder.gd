@@ -196,7 +196,7 @@ func local(a) -> void:
 	var ordinary: Array[Dictionary] = []
 	var hosts: Array[Dictionary] = []
 	for site in a.world.sites:
-		if site.kind == "search" and site.id != target_id:
+		if site.kind in ["search", "ceremony"] and site.id != target_id:
 			continue
 		if not a._on_layer(site) or resource(site):
 			continue

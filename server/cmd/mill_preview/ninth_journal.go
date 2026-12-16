@@ -27,6 +27,12 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	if f.done(lockQuest) {
 		q.Description = p.Finish
 		frame.Boats = f.paperBoats()
+		frame.BoatsLit = frame.Boats == 1+2*len(p.Homecoming)
+		for _, chapter := range p.Homecoming {
+			if _, started := f.Marks["ceremony:"+chapter.ID]; started && !f.done(chapter.ID) && f.Marks["witness:"+chapter.ID] == len(chapter.Witnesses) {
+				frame.RiverCrowd = true
+			}
+		}
 		if r != nil {
 			for i, h := range r.Captains {
 				q.Description += " " + f.hero(h).Name + " • " + p.Allies[h][r.Choices[i]][1] + "."

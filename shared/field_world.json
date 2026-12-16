@@ -81,6 +81,7 @@
     {"id":"mint","kind":"gather","name":"River mint","x":-3.4,"z":1.35},
     {"id":"bench","kind":"craft","name":"Camp workbench","x":-7.5,"z":-0.35},
     {"id":"recruit","kind":"recruit","name":"Company banner","x":-9,"z":-2},
+    {"id":"river_lights","kind":"ceremony","name":"Light boats at Kingfisher Bridge","x":0,"z":0.42},
     {"id":"warden","kind":"npc","name":"Warden Elin","x":-28,"z":-3},
     {"id":"market","kind":"merchant","name":"Bram's Provisions","x":-33,"z":-4.5},
     {"id":"inn","kind":"rest","name":"The Blue Kettle","x":-41,"z":-4.6},

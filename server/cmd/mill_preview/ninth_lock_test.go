@@ -181,6 +181,9 @@ func (p *pilgrimage) lastLock() {
 			p.turn("reply:topic:" + q.ID)
 			p.turn("reply:witness:" + q.ID)
 		}
+		if q.Ceremony != "" {
+			p.lightBoats(q)
+		}
 		p.visit(q.NPC)
 		p.claim(q.ID)
 	}
@@ -189,6 +192,115 @@ func (p *pilgrimage) lastLock() {
 	}
 	p.visit("camp")
 	p.checkpoint("Paper boats")
+}
+
+func (c *campaign) lightBoats(q questDef) {
+	c.t.Helper()
+	site := c.f.place(q.Ceremony)
+	for range 120 {
+		switch {
+		case c.v.Combat:
+			c.fight()
+		case len(c.f.path) > 0:
+			c.turn("")
+		case !c.f.near(site):
+			c.input(fieldCommand{Go: true, point: site.point})
+		default:
+			if c.f.Marks["ceremony:"+q.ID] != 0 || c.f.remoteQuestAction("use:"+site.ID) {
+				c.fail("expected an unlit flotilla within reach")
+			}
+			c.turn("use:" + site.ID)
+			if c.f.Marks["ceremony:"+q.ID] != 1 || c.f.paperBoats() != 7 || c.f.done(q.ID) {
+				c.fail("missing ceremony before turn-in")
+			}
+			return
+		}
+	}
+	c.fail("could not walk to " + site.ID)
+}
+
+func TestHomecomingCeremony(t *testing.T) {
+	f := wickParty(t)
+	f.questItem("done:wick", 1)
+	for i := range f.Foes {
+		f.Foes[i].HP, f.Foes[i].Respawn = 0, 600
+	}
+	q := f.court.Dock.Homecoming[2]
+	if q.ID != "launch" || q.Ceremony == "" {
+		t.Fatal("missing river ceremony")
+	}
+	site := f.place(q.Ceremony)
+	use := "use:" + site.ID
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:accept:" + q.ID) {
+		t.Fatal("missing final chapter")
+	}
+	key := "ceremony:" + q.ID
+	if n, ok := f.Marks[key]; !ok || n != 0 {
+		t.Fatal("missing ceremony state")
+	}
+	gold, xp, gear := f.Gold, f.Progress.XP, len(f.Equipment)
+	f.warp(site.point)
+	pulse(f, fieldCommand{Action: use})
+	if v := f.frame(false); f.progress(q) != 0 || v.Boats != 5 || v.RiverCrowd || v.BoatsLit {
+		t.Fatal("early launch")
+	}
+	f.warp(f.place(q.NPC).point)
+	f.questItem("witness:"+q.ID, 2)
+	if f.questAction("quest:" + q.ID) {
+		t.Fatal("early turn-in")
+	}
+	reload := func() *fieldSession {
+		t.Helper()
+		file := filepath.Join(t.TempDir(), "company.json")
+		if err := f.save(file); err != nil {
+			t.Fatal(err)
+		}
+		next, err := testGame(t).newField(fieldShared, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return next
+	}
+	f = reload()
+	at := f.anchor()
+	v := pulse(f, fieldCommand{Action: "pin:" + q.ID})
+	if !v.RiverCrowd || v.BoatsLit || v.Pinned != q.ID || !f.remoteQuestAction(use) || f.anchor() != at || f.pending != "" || len(v.Path) != 0 ||
+		!slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+			return row.ID == q.ID && !row.Ready && row.Progress == "2 / 3" && row.Action == use
+		}) {
+		t.Fatal("tracking must point to the bridge without starting travel")
+	}
+	delete(f.Marks, key)
+	legacy := reload()
+	if !legacy.questAction("quest:"+q.ID) || legacy.paperBoats() != 7 {
+		t.Fatal("old order should remain ready after both witnesses")
+	}
+	f.Marks[key] = 0
+	c := campaign{t: t, f: f, v: v, low: 100}
+	c.lightBoats(q)
+	pulse(f, fieldCommand{Action: use})
+	f = reload()
+	if f.questAction("quest:"+q.ID) || f.done(q.ID) || f.Gold != gold || f.Progress.XP != xp || len(f.Equipment) != gear || f.progress(q) != 3 || f.paperBoats() != 7 {
+		t.Fatal("ceremony must survive reload without payout")
+	}
+	v = f.frame(false)
+	if !v.BoatsLit || !v.RiverCrowd || slices.Contains(v.Available, site.ID) {
+		t.Fatal("reloaded lights or guests missing, or ceremony still offered")
+	}
+	if !slices.ContainsFunc(v.Quests, func(row journalEntry) bool {
+		return row.ID == q.ID && row.Ready && row.Progress == "3 / 3" && row.Action == "use:"+q.NPC
+	}) {
+		t.Fatal("missing route back to Elin")
+	}
+	f.warp(f.place(q.NPC).point)
+	if !f.questAction("quest:"+q.ID) || f.Gold != gold+q.Gold || f.questAction("quest:"+q.ID) {
+		t.Fatal("expected one local reward")
+	}
+	v = f.frame(false)
+	if v.RiverCrowd || !v.BoatsLit || v.Boats != 7 {
+		t.Fatal("families should leave after the ceremony and lights should remain")
+	}
 }
 
 func (c *campaign) collectWick(q questDef, harvest bool) {
@@ -603,6 +715,11 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 			}
 			f = next
 			f.warp(f.place(q.NPC).point)
+		}
+		if q.Ceremony != "" {
+			c := campaign{t: t, f: f, v: f.frame(false), low: 100}
+			c.lightBoats(q)
+			c.visit(q.NPC)
 		}
 		f.journalAction("pin:" + q.ID)
 		if f.Pinned != q.ID || !f.questAction(action) || f.Pinned != "" || f.questAction(action) {

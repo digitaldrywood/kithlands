@@ -408,6 +408,9 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 	if w, ok := f.nextWitness(q); ok {
 		q.To = w.NPC
 		q.Objective = "Speak to " + f.place(w.NPC).Name
+	} else if q.Ceremony != "" && f.hostStatus(q) == "active" {
+		q.To = q.Ceremony
+		q.Objective = f.place(q.To).Name
 	} else if len(q.Witnesses) > 0 && f.hostStatus(q) == "ready" {
 		q.Objective = "Return to " + f.place(q.NPC).Name
 	}

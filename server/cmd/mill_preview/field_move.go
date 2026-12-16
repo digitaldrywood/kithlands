@@ -83,6 +83,10 @@ func (f *fieldSession) move(dt float64) {
 }
 
 func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
+	if site.Kind == "ceremony" {
+		_, ready := f.readyCeremony(site)
+		return option{ID: site.ID, Label: site.Name}, ready
+	}
 	if f.Marks["inspect:"+site.ID] > 0 {
 		return option{ID: site.ID, Label: f.inspectionLabel(site)}, true
 	}

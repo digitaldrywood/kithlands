@@ -25,6 +25,7 @@ type questSource struct {
 	Site, Foe, Name, Kind string
 }
 type questDef struct {
+	Ceremony                                                      string
 	Sources                                                       []questSource
 	LegacyObjective, LegacyDescription                            string
 	Revisit                                                       *questRevisit
@@ -73,6 +74,8 @@ type journalEntry struct {
 type questView struct {
 	QuestHosts map[string]string `json:"quest_hosts,omitempty"`
 	Boats      int               `json:"paper_boats,omitempty"`
+	RiverCrowd bool              `json:"river_crowd,omitempty"`
+	BoatsLit   bool              `json:"boats_lit,omitempty"`
 	Flotilla   *lockView         `json:"flotilla,omitempty"`
 	Court      string            `json:"court,omitempty"`
 	Lights     int               `json:"lights,omitempty"`
@@ -509,6 +512,9 @@ func (f *fieldSession) progress(q questDef) int {
 	}
 	if len(q.Witnesses) > 0 {
 		if count, ok := f.Marks["witness:"+q.ID]; ok {
+			if q.Ceremony != "" {
+				count += f.Marks["ceremony:"+q.ID]
+			}
 			return count
 		}
 		return q.Goal
@@ -739,6 +745,9 @@ func (f *fieldSession) questAction(action string) bool {
 			f.startHunt(q)
 			if len(q.Witnesses) > 0 {
 				f.Marks["witness:"+q.ID] = 0
+				if q.Ceremony != "" {
+					f.Marks["ceremony:"+q.ID] = 0
+				}
 			}
 			f.Pinned = q.ID
 			f.Progress.Message = f.questDirections(q).Objective
@@ -810,6 +819,13 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 	}
 	key := "visit:" + s.ID
 	switch s.Kind {
+	case "ceremony":
+		if q, ok := f.readyCeremony(s); ok && f.near(s) && !f.inBattle() {
+			f.questItem("ceremony:"+q.ID, 1)
+			f.events = append(f.events, fieldEvent{Kind: "chime", Target: s.ID})
+			f.Progress.Message = q.Coda + " • Return to " + f.place(q.NPC).Name
+		}
+		return true
 	case "story":
 		f.advanceStory(s.ID, false)
 		return true

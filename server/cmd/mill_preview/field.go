@@ -832,7 +832,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 
 func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "ferry", "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+	case "ceremony", "ferry", "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
 		return true
 	}
 	return false
@@ -844,7 +844,7 @@ func (f *fieldSession) useSite(id string) {
 	}
 	for _, s := range f.world.Sites {
 		if s.ID == id {
-			if (s.Kind == "ferry" || f.Marks["inspect:"+id] > 0) && !f.near(s) {
+			if (s.Kind == "ceremony" || s.Kind == "ferry" || f.Marks["inspect:"+id] > 0) && !f.near(s) {
 				f.Progress.Message = "Move closer to interact."
 				return
 			}

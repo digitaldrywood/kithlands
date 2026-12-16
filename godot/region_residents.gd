@@ -24,6 +24,8 @@ const CUTS := {
 var elevation: Callable
 var fellow := preload("res://field_fellow.gd").new()
 var locals: Array[Dictionary] = []
+var _at_bridge := false
+var _onlookers := false
 var captions: Array[Label3D] = []
 var report: Dictionary = {}
 var circles: Dictionary = {}
@@ -204,6 +206,21 @@ func populate(id: String, sites: Array, rooms: Array) -> Array[Vector2]:
 		_wildlife.populate(id, plaza)
 
 	return lanes
+
+
+func river_gathering(active: bool) -> void:
+	_at_bridge = active
+	if not active or _onlookers:
+		return
+	_onlookers = true
+	var banks := [Vector3(2.95, 0, 1.86), Vector3(2.58, 0, 2.92), Vector3(-2.55, 0, 2.24), Vector3(-2.81, 0, 3.26)]
+	for i in banks.size():
+		_person("alden", banks[i], 0, ["Miner", "Trader", "Weaver", "Courier"][i], true)
+		var guest := locals.back() as Dictionary
+		guest.prop.hide()
+		guest.river = true
+		guest.rig.rotation.y = atan2(-banks[i].x, 2.32 - banks[i].z)
+		guest.rig.scale *= [1.03, .9, .94, .85][i]
 
 
 func townsfolk(role: String, at: Vector3, talk_site := "") -> void:
@@ -497,6 +514,15 @@ func follow(point: Vector3, night := false) -> void:
 	captions.clear()
 	for entry in locals:
 		var rig: Node3D = entry.rig
+		if entry.has("river"):
+			rig.visible = _at_bridge and rig.position.distance_squared_to(point) < 400.
+			if rig.visible:
+				var watch: float = clock + entry.phase
+				Pose.pose(rig, watch, false, 0., false)
+				var face: Node3D = entry.body.get_node("Cowl")
+				face.rotation = Vector3(.24 + .05 * sin(watch), .28 * sin(watch * .58), 0)
+				_ground(entry, point)
+			continue
 		if rig.visible:
 			_glance(entry, point, clock, blend)
 		if entry.has("duty"):

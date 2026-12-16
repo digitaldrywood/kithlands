@@ -326,7 +326,7 @@ func order(id: String) -> void:
 func _quest_site(command: String, site: Dictionary) -> bool:
 	if site.kind in [
 		"detour", "detour_work", "story", "search", "npc", "dial", "sigil",
-		"legacy", "aid", "frontier", "wild", "secret", "dungeon", "ferry"
+		"legacy", "aid", "frontier", "wild", "secret", "dungeon", "ferry", "ceremony"
 	]:
 		return true
 	for entry in state.get("quests", []) if state.get("quests") else []:
@@ -1260,7 +1260,7 @@ func _land(edge: Vector3, hit: Dictionary, source, target, launched := false) ->
 func _process(dt: float) -> void:
 	if wheel:
 		weather.turn_wheel(wheel, dt)
-	memorial.drift(state.get("paper_boats", 0), center, dt)
+	memorial.drift(state.get("paper_boats", 0), center, dt, state.get("boats_lit", false))
 	if feedback.score:
 		feedback.score.reading = (
 			bag.visible or almanac.visible or trial.visible or council.visible or shelf.veil.visible
@@ -1417,6 +1417,7 @@ func _follow_party(dt: float) -> void:
 			if center.distance_to(actor.position) < 10
 			else actor.position
 		)
+		region.residents.river_gathering(memorial.visible and state.get("river_crowd", false))
 		region.follow(center)
 		frontier.follow(center)
 		wilderness.follow(center)

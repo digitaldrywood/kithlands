@@ -62,6 +62,7 @@ it complete.
 - [x] Order [local offers by difficulty](proofs/expedition-leads-qKr8HYxr/difficulty.webp), keep turn-ins and pins accessible, and suggest [optional follow-ups](proofs/expedition-leads-qKr8HYxr/routes.webp) after Night Watch and in both directions across four wilderness districts. Keep search markers separate from physical landmarks.
 - [x] Connect Elin’s level 7 turn-in to the [level 8 rescue](proofs/expedition-lock-liiFkbKd/lift.webp). Check missing roles, [Senn’s dock turn-in](proofs/expedition-lock-liiFkbKd/dock.webp), the three returned crews and manual exit before tracking Linn.
 - [x] Require [three fresh Sunwash tips](proofs/expedition-sunwash-2XhHjU5x/light.webp) for new orders. Check both [gathering and loot](proofs/expedition-sunwash-2XhHjU5x/river.webp), late arrival, duplicate attempts, mixed methods, saves and the previous one-nettle turn-in.
+- [x] Make [lighting the boats](proofs/expedition-river-DD8FtwNq/river.webp) an explicit action at the bridge. Verify witnesses, waiting families, permanent lights, [Elin’s local reward](proofs/expedition-river-DD8FtwNq/elin.webp), recovery before and after lighting, and the original two-witness turn-in.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Kingfisher Bridge
+
+[The names we carried](proofs/expedition-river-DD8FtwNq/elin.webp) asks new parties to invite the households and miners, then light their paper boats on the bridge. Two witnesses remain sufficient on already accepted saves. TestHomecomingCeremony checks early use, remote tracking, both save boundaries, guest arrival and departure, the seven persistent lights and one local payout. TestNinthLockParty and the seed 2048 Grand campaign walked from the last witness to the ceremony. The campaign reached level 15 and reloaded at 45 checkpoints.
+
+[Chrome and Mac](proofs/expedition-river-DD8FtwNq/river.webp) show the same eddy from opposite sides. The ferry covered several boats in the first render. The shorter orbit keeps the folded hulls between bridge and ferry. Some lights can still be behind a railing or a companion depending on camera angle. Separate prepared saves checked the initial offer, the F key on Mac, clicking Light boats in Chrome, reloading after the lighting and claiming the ring. The browser sent only use:river_lights at the bridge. No camera movement or travel is scripted.
+
 ## December 15 · Three riverbanks
 
 [Tor’s new order](proofs/expedition-sunwash-2XhHjU5x/light.webp) needs one tip from each of three Sunwash banks. At level 10 with auto-loot disabled, the Herbalism party walked 480 metres and fought eight encounters. The company without a gathering profession walked 489 metres, fought nine encounters and looted each wolf. Both returned to Tor. On the first walk the clay basin plant was beyond the navigable ground. Moving it two metres west made both routes pass.
