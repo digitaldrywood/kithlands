@@ -1,6 +1,7 @@
 extends Control
 
 signal topic_selected(id: String)
+signal lead_selected(index: int)
 signal submitted
 signal dismissed
 
@@ -20,6 +21,7 @@ const STATES := {"offer": "Quest available", "active": "In progress", "ready": "
 const PAGE_SIZE := 3
 const MARKS := {"offer": "!", "active": "•", "ready": "?", "done": "✓"}
 
+var lead_buttons: Array[Button] = []
 var reward_buttons: Array[Button] = []
 var picking := false
 var reward_index := -1
@@ -170,6 +172,8 @@ func _turn(step: int) -> void:
 
 func set_pending(value: bool) -> void:
 	accept.disabled = value or (picking and reward_index < 0)
+	for button in lead_buttons:
+		button.disabled = value
 	for button in reward_buttons:
 		button.disabled = value or not picking
 	_turn(0)
@@ -200,6 +204,24 @@ func _reward_text(button: Button, text: String, x: float, y: float, width: float
 	label.position = Vector2(x, y)
 	label.size = Vector2(width, 0)
 	return y + label.get_minimum_size().y
+
+
+func _leads(replies: Array, y: float, pending: bool) -> float:
+	y = _section("Track a lead", y + 6)
+	for i in replies.size():
+		var reply: Dictionary = replies[i]
+		var button := Button.new()
+		_button(button, lead_selected.emit.bind(i), INK, writing)
+		button.disabled = pending
+		button.position = Vector2(MARGIN - 5, y)
+		button.accessibility_name = reply.label + " " + reply.preview
+		lead_buttons.append(button)
+		_reward_text(button, str(i + 1), 12, 12, 26, 18, GOLD)
+		var bottom := _reward_text(button, reply.label, 42, 4, BODY - 46, 17, CREAM)
+		bottom = _reward_text(button, reply.preview, 42, bottom, BODY - 46, 15, GOLD)
+		button.size = Vector2(BODY + 10, bottom + 5)
+		y += button.size.y + 4
+	return y
 
 
 func _rewards(data: Dictionary, y: float, pending: bool) -> float:
@@ -261,6 +283,7 @@ func _section(caption: String, y: float) -> float:
 func begin(card: Dictionary, portrait: Texture2D, pending: bool, subtitle: String, tint := GOLD) -> void:
 	for child in writing.get_children():
 		child.free()
+	lead_buttons.clear()
 	reward_buttons.clear()
 	reward_index = -1
 	picking = false
@@ -294,10 +317,12 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 	var start := 116 if topics.size() <= 1 else 116 + mini(topics.size(), PAGE_SIZE) * 48
 	var y := _write(card.quest, start, 26, INK, MARGIN, BODY, true) + 8
 	y = _write(card.clue, y, 18) + 15
-	y = _section("Objectives", y)
-	if data.get("goal", 0) > 0:
+	var branching: bool = data.status == "done" and card.get("replies") is Array and card.replies.size() > 1 and card.replies.all(func(a): return a.id.begins_with("track:"))
+	if not branching:
+		y = _section("Objectives", y)
+	if not branching and data.get("goal", 0) > 0:
 		_write("%d / %d" % [data.count, data.goal], y - 33, 18, RUST, WIDTH - 122, 96)
-	if card.question:
+	if not branching and card.question:
 		y = _write(card.question, y, 17) + 6
 	for i in data.get("steps", []).size():
 		var done: bool = (int(data.lit) & (1 << i)) != 0
@@ -334,8 +359,10 @@ func present(card: Dictionary, portrait: Texture2D, pending: bool) -> void:
 		y = _write(data.received, y + 6, 18, Color("31553d"))
 	if data.get("choices"):
 		y = _rewards(data, y, pending)
-	y += 26
-	accept.visible = card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
+	if branching:
+		y = _leads(card.replies, y, pending)
+	y += 12 if branching else 26
+	accept.visible = not branching and card.get("replies") is Array and not card.replies.is_empty() and not card.replies[0].id.ends_with(":decline")
 	if accept.visible:
 		accept.text = "Select a reward" if picking else card.replies[0].label
 		accept.position = Vector2(22, y)

@@ -290,10 +290,11 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		return
 	}
-	if len(c.Replies) != 1 || action != "reply:"+c.Replies[0].ID {
+	index := slices.IndexFunc(c.Replies, func(a answer) bool { return action == "reply:"+a.ID })
+	if index < 0 {
 		return
 	}
-	verb, id, _ := strings.Cut(c.Replies[0].ID, ":")
+	verb, id, _ := strings.Cut(c.Replies[index].ID, ":")
 	if verb == "witness" {
 		for _, q := range f.openBook() {
 			if w, ok := f.nextWitness(q); ok && q.ID == id && w.NPC == m.host && f.near(f.place(w.NPC)) && !f.inBattle() {
@@ -378,14 +379,18 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 	}
 	if len(leads) > 0 {
 		level := f.activeLevel()
-		next := slices.MinFunc(leads, func(a, b questDef) int {
+		slices.SortStableFunc(leads, func(a, b questDef) int {
 			return compareTopics(questTopic{ID: a.ID, Level: a.Level, Status: "offer"}, questTopic{ID: b.ID, Level: b.Level, Status: "offer"}, level, "")
 		})
-		details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, f.place(next.NPC).Name, next.Name)
-		if len(leads) > 1 {
-			details.Work += fmt.Sprintf(" %d more in the journal.", len(leads)-1)
+		for _, next := range leads {
+			host := f.place(next.NPC).Name
+			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host)}
+			if len(leads) == 1 {
+				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host, next.Name)
+				a.Label = "Track next quest"
+			}
+			c.Replies = append(c.Replies, a)
 		}
-		c.Replies = append(c.Replies, answer{ID: "track:" + next.ID, Label: "Track next quest"})
 	}
 	details.Status = "done"
 	details.Count = details.Goal

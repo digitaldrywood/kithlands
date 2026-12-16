@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Three roads from the night watch
+
+Elin now names each available quest, its level and the person to ask. [Metal and Chrome](proofs/expedition-fork-54KhzHPp/roads.webp) show the level 2, 4 and 6 leads on a prepared turn-in. Pressing 2 selected Miner Linn on Mac. A mouse click selected Old Tor in Chrome. A [portrait touch](proofs/expedition-fork-54KhzHPp/touch.webp) selected Tess. Each closed the page and changed the tracker. The player must still walk to the quest giver and accept.
+
+TestSoloDroverRoad started a fresh solo Vale session, completed Elin’s first two assignments, selected Tess, saved and reloaded beside Elin with no path or acceptance. The character finished The tainted shallows, A road for the flock, The missing shift and The second toll in order. The run covered 1,033.5 m and 34 fights, reaching level 7 with a low of 49% HP. This automated route uses the campaign skill cadence. TestWatchFollowupPriority checks that a locked contract cannot be selected and the second offered lead works without travel.
+
+Passed `go test ./cmd/mill_preview -run '^TestSoloDroverRoad$' -count=1 -v`, `go test -race ./cmd/mill_preview -run '^Test(WatchFollowupPriority|ValeConversation|QuestTopicPriority|QuestTopic|RemoteQuestAction|Wild.*Lead.*|QuestSiteReach)$' -count=1`, `go vet ./cmd/mill_preview`, `make balance-sim` and `FIELD_PORT=20938 bash scripts/expedition.command build`. The full suite passed before the lead changes and is rerunning.
+
 ## December 16 · Lantern nettle in bloom
 
 [Before and after on Metal, then gathering in Chrome](proofs/expedition-lantern-lkkmcQb5/bells.webp) shows the hanging flowers, hooked stems and folded, toothed leaves. The recipe illustration uses the Long Road patch photographed in the game. Both patches were inspected at field distance and up close. In separate staged saves, pressing F at the Long Road advanced Tor’s quest from 1/2 to 2/2 and left Lantern Ruins available.

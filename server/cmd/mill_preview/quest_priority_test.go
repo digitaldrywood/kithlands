@@ -76,8 +76,13 @@ func TestWatchFollowupPriority(t *testing.T) {
 	if f.activeLevel() != 2 || !f.done("watch") || card == nil || card.Selected != "watch" || card.Errand == nil || card.Errand.Status != "done" {
 		t.Fatalf("expected level 2 watch receipt, got level %d and %+v", f.activeLevel(), card)
 	}
-	if len(card.Replies) != 1 || card.Replies[0].ID != "track:waterline" {
-		t.Fatalf("expected optional level 2 follow-up, got %+v", card.Replies)
+	if len(card.Replies) != 3 {
+		t.Fatalf("expected three follow-ups, got %+v", card.Replies)
+	}
+	for i, id := range []string{"waterline", "mine", "orchard"} {
+		if a := card.Replies[i]; a.ID != "track:"+id || a.Label == "" || a.Preview == "" {
+			t.Fatalf("expected %s in slot %d, got %+v", id, i, a)
+		}
 	}
 	check := func(pin string) {
 		t.Helper()
@@ -96,8 +101,12 @@ func TestWatchFollowupPriority(t *testing.T) {
 		}
 	}
 	check("")
-	if pulse(f, fieldCommand{Action: "reply:track:waterline"}).Council != nil {
+	if pulse(f, fieldCommand{Action: "reply:track:levy"}).Council == nil {
+		t.Fatal("accepted an unavailable follow-up")
+	}
+	check("")
+	if pulse(f, fieldCommand{Action: "reply:track:mine"}).Council != nil {
 		t.Fatal("tracking did not dismiss receipt")
 	}
-	check("waterline")
+	check("mine")
 }

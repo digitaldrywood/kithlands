@@ -382,6 +382,47 @@ func (c *campaign) claim(id string) {
 	}
 }
 
+func TestSoloDroverRoad(t *testing.T) {
+	f := fresh(t)
+	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}
+	c.patrolQuests("letter")
+	c.acceptQuest("watch")
+	for _, q := range f.questBook {
+		if q.ID == "watch" {
+			c.followPatrol(q)
+		}
+	}
+	c.approachQuest("use:warden")
+	c.turn("use:warden")
+	c.turn("reply:complete:watch")
+	at := f.anchor()
+	c.turn("reply:track:waterline")
+	if !f.done("watch") || f.Pinned != "waterline" || f.Marks["accepted:waterline"] != 0 || at != f.anchor() || len(f.path) != 0 {
+		c.fail("expected an unaccepted lead at the warden")
+	}
+	file := filepath.Join(t.TempDir(), "roads.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.f = f
+	c.v = f.step(fieldCommand{Init: true}, time.Unix(1, 0))
+	if f.Pinned != "waterline" || f.Marks["accepted:waterline"] != 0 || at != f.anchor() || len(f.path) != 0 {
+		c.fail("lead changed on reload")
+	}
+	for _, id := range []string{"waterline", "drovers", "mine", "levy"} {
+		c.patrolQuests(id)
+		t.Logf("%s: level %d, %d fights, minimum HP %d%%, %.1f m", id, f.level(), c.encounters, c.low, c.walked)
+	}
+	if c.downs > 0 || c.wipes > 0 || f.Progress.Size != 1 {
+		c.fail("solo drover route required assistance or recovery")
+	}
+}
+
 func TestSoloAbbeyRoute(t *testing.T) {
 	f := fresh(t)
 	c := campaign{t: t, f: f, v: pulse(f, fieldCommand{}), walkQuests: true, low: 100}
