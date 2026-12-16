@@ -250,20 +250,12 @@ func (f *fieldSession) hostCard() *councilCard {
 	} else if q.Quality > 0 {
 		piece := f.questPiece(q.ID, q.Companion)
 		if status == "ready" {
-			id := q.Companion
-			if id == "" {
-				id = f.Lineup[f.Leader]
-			}
-			hero := f.hero(id)
-			piece = f.fittedFor(f.gearAtSerial(piece.ID, q.Quality, q.Quality, q.Level, f.Serial+1), hero)
-			kit := f.rewardLoadout(hero)
-			details.Bonus = fmt.Sprintf("%s · %s · %s", hero.Name, f.slotLabel(piece.Slot), rewardComparison(f.comparison(piece, &kit)))
-			if piece.Minimum > 1 {
-				details.Bonus += fmt.Sprintf(" · Requires Lv %d", piece.Minimum)
-			}
+			f.previewTurnIn(details, piece, q.Companion, q.Quality)
+			loot = append(loot, details.Item)
+		} else {
+			loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
+			details.Icon = piece.Icon
 		}
-		loot = append(loot, f.economy.Rarities[q.Quality]+" "+piece.Name)
-		details.Icon = piece.Icon
 	}
 	if q.Companion != "" {
 		gift := f.material(f.memoryGift(q.Companion))

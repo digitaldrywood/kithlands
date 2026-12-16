@@ -339,10 +339,11 @@ func (f *fieldSession) contractCard() *councilCard {
 	xp, gold, quality := f.contractReward(d, c.Tier)
 	prize := f.heroPrize(c.ID, d.Relic)
 	count := len(d.Stages)
-	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold, Item: f.economy.Rarities[min(quality, len(f.economy.Rarities)-1)] + " " + prize.Name, Icon: prize.Icon, Quantity: 1}
+	details := &errandDetails{Status: "ready", Level: contractLevel(c.Tier), Count: count, Goal: count, XP: xp, Gold: gold}
+	f.previewTurnIn(details, prize, c.ID, quality)
 	for _, gift := range []string{f.watchSupplies(c.ID), f.fellowGift(c.ID)} {
 		if gift != "" {
-			details.Bonus += f.material(gift).Name + " ×1  "
+			details.Bonus += "  •  " + f.material(gift).Name + " ×1"
 		}
 	}
 	return &councilCard{HeroID: c.ID, Quest: d.Name, Name: f.story(c.ID).Resident, Clue: d.Thanks, Question: "Collect your reward and return to camp.", Errand: details, Replies: []answer{{ID: "contract:claim", Label: "Claim & return to camp"}}}

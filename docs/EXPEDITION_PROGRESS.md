@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Reading the reward before claiming
+
+[Quaymaster Senn on Mac](proofs/expedition-turnin-5vgwOUHF/senn.webp) and [in Chrome](proofs/expedition-turnin-5vgwOUHF/senn-web.webp) preview the exact headpiece for the current leader. Changing the leader before claiming can change the item. Homeland contracts instead compare the relic against the contracted hero’s gear, even when another hero leads. Check Mira’s Lantern vestment of the Kingfisher and the Moonblossom in [Metal](proofs/expedition-turnin-5vgwOUHF/relic.webp), [desktop Chrome](proofs/expedition-turnin-5vgwOUHF/relic-web.webp), [portrait Chrome](proofs/expedition-turnin-5vgwOUHF/portrait.webp) and the [payment receipt](proofs/expedition-turnin-5vgwOUHF/paid.webp). Previewing a reward leaves the item roll untouched. Before the fix all ten comparisons against awarded items failed.
+
+The old Crafting link sent a distant interaction that the server rejected. In Ashfall Orchard the [Mac](proofs/expedition-turnin-5vgwOUHF/workshop-mac.webp) and [Chrome](proofs/expedition-turnin-5vgwOUHF/workshop.webp) workshops now point east toward the Ash Nursery. Selecting the technique at the workshop sent no action. At the [entrance](proofs/expedition-turnin-5vgwOUHF/nearby.webp), clicking Read restoration clue sent one local interaction and displayed [the ash, soil and coal instructions](proofs/expedition-turnin-5vgwOUHF/clue.webp).
+
+The regular Ninth Lock campaign test now walks to each distant objective before interacting. A local overlay saved and reloaded seeds 1 through 60 before assembling the party. All 60 completed without a wipe, with 13 or 15 separate approaches per run. The deliberate defeat case still tests returning through the lift after saving and reloading. Preview tests ran in the Go preview package with `go test . -run '^Test(NinthDockCompass|ContractTurnIn)$' -count=1`. Exported with `FIELD_PORT=21007 bash scripts/expedition.command build`. Inspected the same isolated saves in Godot 4.7.2 Metal and the exported WebGL game. The portrait check used keyboard controls in a touch-enabled browser viewport.
+
 ## December 16 · The Steward’s vanguard
 
 The Keel runner met the party behind the Iron Steward. With both escorts alive, lightly equipped heroes could spend the entire fight on the Steward while the runner and moth attacked. Moving the runner to the approach gives the party a shorter first fight. The three defenders retain the same patrol group, level, damage and health. The player can select the Steward at any point.

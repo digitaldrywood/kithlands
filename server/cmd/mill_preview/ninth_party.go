@@ -152,11 +152,12 @@ func (f *fieldSession) lockCard() *councilCard {
 		if r.Phase != "return" || !f.near(f.place(dock)) {
 			return nil
 		}
-		piece := f.questPiece(lockQuest, "")
+		details := &errandDetails{Status: "ready", Level: p.Level, Goal: len(p.Wards), Count: r.Leg, XP: f.questXP(p.Level, p.XP), Gold: p.Gold}
+		f.previewTurnIn(details, f.questPiece(lockQuest, ""), "", p.Quality)
 		return &councilCard{
 			Quest: p.Name, Name: p.Captain, HeroID: f.Lineup[f.Leader],
 			Clue: p.Finish, Question: "Three crews home · Counterweight released",
-			Errand:  &errandDetails{Status: "ready", Level: p.Level, Goal: len(p.Wards), Count: r.Leg, XP: f.questXP(p.Level, p.XP), Gold: p.Gold, Item: f.economy.Rarities[p.Quality] + " " + piece.Name, Icon: piece.Icon, Quantity: 1},
+			Errand:  details,
 			Replies: []answer{{ID: "lock:claim", Label: "Complete quest"}},
 		}
 	}

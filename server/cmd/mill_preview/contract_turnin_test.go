@@ -113,6 +113,8 @@ func TestContractTurnIn(t *testing.T) {
 			f.warp(site.point)
 			pulse(f, claim)
 			unpaid()
+			serial := f.Serial
+			f.Marks["settled:"+d.ID] = standWatch
 			card := pulse(f, talk).Council
 			if card == nil || card.Errand == nil || card.Errand.Status != "ready" || card.Name != f.story(d.ID).Resident {
 				t.Fatalf("missing resident offer %+v", card)
@@ -123,6 +125,15 @@ func TestContractTurnIn(t *testing.T) {
 			offer := card.Errand
 			if offer.Level != contractLevel(tier) || offer.XP != wantXP || offer.Gold != wantGold || !strings.Contains(offer.Item, prize.Name) || offer.Icon != prize.Icon {
 				t.Fatalf("incorrect preview %+v for %s", offer, prize.Name)
+			}
+			leader := (f.Leader + 1) % f.Progress.Size
+			pulse(f, fieldCommand{Leader: &leader})
+			again := pulse(f, talk).Council
+			if again == nil || again.Errand == nil || f.Leader != leader || again.Errand.Item != offer.Item || again.Errand.Bonus != offer.Bonus || f.Serial != serial {
+				t.Fatal("changing leaders must preserve the contracted hero's preview without rolling loot")
+			}
+			if gift := f.material(f.watchSupplies(d.ID)).Name; gift == "" || !strings.Contains(offer.Bonus, gift+" ×1") {
+				t.Fatalf("missing watch gift %q in %q", gift, offer.Bonus)
 			}
 			f.Members[f.Leader] = end.point
 			pulse(f, claim)
@@ -135,6 +146,10 @@ func TestContractTurnIn(t *testing.T) {
 				t.Fatal("claim must pay once and return to camp")
 			}
 			gear := f.Equipment[count]
+			if f.Serial != serial+1 {
+				t.Fatal("expected one contract prize")
+			}
+			checkTurnInGear(t, f, offer, d.ID, gear)
 			if gear.Level != offer.Level || gear.TemplateID != prize.ID || gear.Rarity != f.economy.Rarities[min(quality, len(f.economy.Rarities)-1)] {
 				t.Fatalf("unexpected reward %s level %d %s", gear.TemplateID, gear.Level, gear.Rarity)
 			}

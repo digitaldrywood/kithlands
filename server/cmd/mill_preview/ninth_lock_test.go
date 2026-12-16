@@ -128,7 +128,7 @@ func TestNinthLockVanguard(t *testing.T) {
 	for _, id := range []string{"captain", "scribe", "hound"} {
 		f.wakeLock(id)
 	}
-	pulse(f, fieldCommand{Action: "use:" + steward})
+	pulse(f, fieldCommand{Go: true, point: f.place(steward).point})
 	waitFor(t, f, func() bool { return f.Target != "" })
 	if f.Target != "lock_hound" {
 		t.Fatal("expected the hound to intercept the party", f.Target)
@@ -153,6 +153,7 @@ func TestNinthLockParty(t *testing.T) {
 func lockPassage(t *testing.T, exerciseDefeat bool) {
 	t.Helper()
 	c := lockCampaign(t)
+	c.walkQuests = true
 	// Keep the lightly equipped party mobile through the Steward’s blasts.
 	for _, id := range c.f.Lineup[1:] {
 		mobile := slices.IndexFunc(c.f.rules.Tactics[c.f.hero(id).Role], func(plan tacticPlan) bool { return plan.Evade })
@@ -542,6 +543,9 @@ func sailLockWithRetry(t *testing.T, c *campaign, save string, exerciseDefeat bo
 			for _, id := range f.Lineup[1:] {
 				c.v = pulse(f, fieldCommand{Formation: "wedge", Order: &fieldOrder{Hero: id, Mode: "plan", Plan: &manual}})
 			}
+			c.input(fieldCommand{Go: true, point: f.place(steward).point})
+			c.turn("")
+			continue
 		}
 		c.turn(c.v.Quests[0].Action)
 	}

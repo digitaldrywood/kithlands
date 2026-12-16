@@ -1,6 +1,6 @@
 # Regional techniques
 
-Open **Crafting** with **K** while in a homeland. Choose **Here**, then the recipe marked **Local**. **Visit heritage site** starts the walk to the local puzzle. Restore the site to learn the technique. Bring one of each listed ingredient to the named bench. The puzzle and the local side trip pay out those materials, but gathered, purchased and gifted equivalents also work.
+Open **Crafting** with **K** while in a homeland. Choose **Here**, then the recipe marked **Local**. Follow the [compass direction and distance](../expedition-turnin-5vgwOUHF/workshop.webp) to the entrance. Choose [Read restoration clue](../expedition-turnin-5vgwOUHF/nearby.webp) there. Restore the site to learn the technique. Bring one of each listed ingredient to the named bench. The puzzle and the local side trip pay out those materials, but gathered, purchased and gifted equivalents also work.
 
 Each batch trains its listed profession and makes one intermediate material. Completing the town project adds one byproduct to every future batch, regardless of which project reward the party chose. A finished fellowship that supplies a relevant ingredient also reveals its repeatable contract source. Revisit via **Roster → Homelands** after recruitment. Existing restoration and project marks count automatically.
 

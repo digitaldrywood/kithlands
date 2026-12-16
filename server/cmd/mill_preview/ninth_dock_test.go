@@ -6,6 +6,21 @@ import (
 	"testing"
 )
 
+func checkTurnInGear(t *testing.T, f *fieldSession, offer *errandDetails, id string, awarded fieldItem) {
+	t.Helper()
+	hero := f.hero(id)
+	gear := f.fittedFor(awarded, hero)
+	kit := f.rewardLoadout(hero)
+	if gear.Affix == "" || offer.Item != gear.Rarity+" "+gear.Name || offer.Icon != gear.Icon {
+		t.Fatalf("preview %q differs from awarded %s %s", offer.Item, gear.Rarity, gear.Name)
+	}
+	for _, detail := range []string{hero.Name, f.slotLabel(gear.Slot), rewardComparison(f.comparison(gear, &kit))} {
+		if !strings.Contains(offer.Bonus, detail) {
+			t.Fatalf("missing %q in %q", detail, offer.Bonus)
+		}
+	}
+}
+
 func TestNinthDockCompass(t *testing.T) {
 	f := partyAtLift(t)
 	f.questItem("bells", 2)
@@ -18,7 +33,14 @@ func TestNinthDockCompass(t *testing.T) {
 	}) {
 		t.Fatal("journal missing captain at final turn-in")
 	}
+	serial, count := f.Serial, len(f.Equipment)
+	original := f.lockCard()
+	leader := (f.Leader + 1) % f.Progress.Size
+	pulse(f, fieldCommand{Leader: &leader})
 	ready := f.lockCard()
+	if original == nil || original.Errand == nil || ready == nil || ready.Errand == nil || f.Leader != leader || ready.Errand.Item == original.Errand.Item || f.Serial != serial || len(f.Equipment) != count {
+		t.Fatal("changing leaders must update the dock preview without rolling loot")
+	}
 	piece := f.questPiece(lockQuest, "")
 	if f.questHosts()[dock] != "ready" || ready == nil || ready.Errand == nil || ready.Errand.Status != "ready" || ready.Errand.Icon != piece.Icon || !strings.Contains(ready.Errand.Item, piece.Name) {
 		t.Fatalf("missing dock reward preview %+v", ready)
@@ -28,6 +50,10 @@ func TestNinthDockCompass(t *testing.T) {
 	if !f.done(lockQuest) || v.Pinned != "nettle" || f.anchor() != at || !f.inLock() {
 		t.Fatal("claim must restore the previous pin and leave the party at the dock")
 	}
+	if f.Serial != serial+1 || len(f.Equipment) != count+1 {
+		t.Fatal("expected one dock prize")
+	}
+	checkTurnInGear(t, f, ready.Errand, f.Lineup[leader], f.Equipment[count])
 	next := f.court.Dock.Homecoming[0]
 	card := v.Council
 	if card == nil || !card.Solved || card.Selected != lockQuest || card.Errand == nil || card.Errand.Status != "done" || !strings.Contains(card.Errand.Work, next.Name) || len(card.Replies) != 1 || card.Replies[0].ID != "track:"+next.ID {

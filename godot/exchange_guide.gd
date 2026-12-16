@@ -302,10 +302,16 @@ func workshop(bag, e: Dictionary, lines: PackedStringArray) -> void:
 		var benefit := "[color=#9edebe]%s[/color]" % art.benefit
 		if not art.learned:
 			var house: Dictionary = bag.state.legacy
-			lines.append("[color=#f3ce87]Restore %s to learn this technique.[/color]" % house.name)
+			var hint := "Restore %s to learn this technique." % house.name
+			if preload("res://field_journal.gd").nearby(bag.state, house.read):
+				bag._action("use:" + house.read, "Read restoration clue", not bag.state.combat)
+			elif bag.journal_sites.has(house.read):
+				var hero: Dictionary = bag.state.party[int(bag.state.leader)]
+				var offset: Vector2 = bag.journal_sites[house.read] - Vector2(hero.x, hero.z)
+				hint += "\nWalk to the entrance   ·   " + preload("res://quest_route.gd").bearing(offset)
+			lines.append("[color=#f3ce87]%s[/color]" % hint)
 			lines.append(benefit + "\n" + e.description)
 			lines.append(e.ingredients + "\n" + art.source)
-			bag._action("use:" + house.read, "Visit heritage site", not bag.state.combat)
 			return
 		lines.append(benefit + "\n" + e.description)
 	elif e.get("description"):

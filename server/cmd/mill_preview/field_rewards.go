@@ -205,6 +205,23 @@ type journalPrize struct {
 	Role      string `json:"role"`
 }
 
+func (f *fieldSession) previewTurnIn(details *errandDetails, base fieldItem, id string, quality int) {
+	if id == "" {
+		id = f.Lineup[f.Leader]
+	}
+	hero := f.hero(id)
+	quality = min(quality, len(f.economy.Rarities)-1)
+	piece := f.fittedFor(f.gearAtSerial(base.ID, quality, quality, details.Level, f.Serial+1), hero)
+	kit := f.rewardLoadout(hero)
+	details.Item = piece.Rarity + " " + piece.Name
+	details.Quantity = 1
+	details.Icon = piece.Icon
+	details.Bonus = fmt.Sprintf("%s · %s · %s", hero.Name, f.slotLabel(piece.Slot), rewardComparison(f.comparison(piece, &kit)))
+	if piece.Minimum > 1 {
+		details.Bonus += fmt.Sprintf(" · Requires Lv %d", piece.Minimum)
+	}
+}
+
 func (f *fieldSession) previewQuestGear(row *journalEntry, quality int) {
 	if row.Done || quality <= 0 {
 		return
