@@ -714,6 +714,32 @@ func TestValePatrolChain(t *testing.T) {
 	}
 }
 
+func TestLegacyQuestActionsOpenDialogue(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("warden").point)
+	open := func(action, status string) {
+		t.Helper()
+		xp, gold, pin := f.Progress.XP, f.Gold, f.Pinned
+		card := pulse(f, fieldCommand{Action: action}).Council
+		if card == nil || card.Selected != "letter" || card.Errand == nil || card.Errand.Status != status {
+			t.Fatalf("%s did not open %s", action, status)
+		}
+		if f.Progress.XP != xp || f.Gold != gold || f.Pinned != pin || f.done("letter") {
+			t.Fatal("legacy action committed quest", action)
+		}
+	}
+	open("quest:accept:letter", "offer")
+	f.reply("reply:accept:letter")
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	open("quest:letter", "ready")
+	open("quest:letter", "ready")
+	f.reply("reply:complete:letter")
+	if !f.done("letter") {
+		t.Fatal("explicit reply did not complete quest")
+	}
+}
+
 func TestQuestTopic(t *testing.T) {
 	f := fresh(t)
 	talk := func(id, status string) {

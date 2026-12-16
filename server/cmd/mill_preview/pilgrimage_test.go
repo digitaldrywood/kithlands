@@ -395,7 +395,7 @@ func (p *pilgrimage) claim(id string) {
 				p.visit(q.NPC)
 				continue
 			}
-			p.turn("quest:" + id)
+			p.questReply(id, "complete")
 			if p.f.done(id) {
 				return
 			}
@@ -841,7 +841,7 @@ func (p *pilgrimage) memories() {
 			}
 			p.t.Logf("Bond %s · %s", q.ID, q.Name)
 			p.visit(q.NPC)
-			p.turn("quest:accept:" + q.ID)
+			p.acceptQuest(q.ID)
 			if p.f.Marks["accepted:"+q.ID] != 1 || p.f.Pinned != q.ID {
 				p.fail("did not accept " + q.ID)
 			}

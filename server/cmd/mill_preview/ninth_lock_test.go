@@ -172,7 +172,7 @@ func (p *pilgrimage) lastLock() {
 	p.checkpoint("Iron Steward")
 	for _, q := range p.f.court.Dock.Homecoming {
 		p.visit(q.NPC)
-		p.turn("quest:accept:" + q.ID)
+		p.acceptQuest(q.ID)
 		if q.Item != "" && p.f.progress(q) < q.Goal {
 			p.collectWick(q, false)
 		}
@@ -374,7 +374,7 @@ func TestHomecomingWick(t *testing.T) {
 			}
 			f.AutoLoot = true
 			f.warp(f.place("hermit").point)
-			c.turn("quest:accept:wick")
+			c.acceptQuest("wick")
 			q := f.court.Dock.Homecoming[1]
 			c.collectWick(q, trade == "Herbalism")
 			c.visit(q.NPC)

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Elin’s hand-in
+
+The older quest commands now open a nearby resident’s conversation. The server only accepts the choice shown for the selected topic. In Chrome, two archived saves showed [the offer and acceptance](proofs/expedition-elin-29bGvoR3/letter132.webp) and [the return and receipt](proofs/expedition-elin-29bGvoR3/warden219.webp). The journal sent `talk:letter` in both cases. Only the second click sent `reply:accept:letter` or `reply:complete:letter`. Acceptance paid nothing. The finished job took the second company from zero to 12 XP and 8 gold. [Mac Metal](proofs/expedition-elin-29bGvoR3/metal.webp) exercised the legacy command and selected the completion reply without moving the hero.
+
+Campaigns now read the available replies and compare the offered XP and gold to the signed-off job. Passed `go vet .`, `go test -race . -run '^Test(LegacyQuestActionsOpenDialogue|QuestTopic|ValeConversation|SoloPatrolArmor|HomecomingCeremony)$' -count=1`, `go test . -count=1 -run '^Test(LegacyQuestActionsOpenDialogue|QuestTopic|ValeConversation|Homecoming.*|SoloDroverRoad|SoloAbbeyRoute|FieldCampaign.*|NinthLockParty|WildJourney)$' -v` and `KITHLANDS_PILGRIMAGE=2048/bonds go test . -run '^TestPilgrimage$' -count=1 -v`. The last replay covered 27 companion jobs and 29 save cycles. It reached level 15 with one down by Black Flood. The alternate companion choices remain a separate check.
+
 ## December 16 · Heavy hits against armor
 
 Equal raw power against an armored solo hero produced 18 damage from a guardian and 19 from a patrol. The same protection now applies to both. TestSoloPatrolArmor reproduces this across party sizes one to three, guard on and off, basic and heavy attacks, and enemy levels 2, 3, 4 and 10. Guard still protects the full armor contribution. Level 1 and 2 attacks are unchanged.

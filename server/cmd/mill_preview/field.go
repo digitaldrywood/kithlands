@@ -517,6 +517,9 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		!strings.HasPrefix(c.Action, "approach-loot:") && !strings.HasPrefix(c.Action, "loot:") {
 		f.rider = ""
 	}
+	if id, ok := strings.CutPrefix(c.Action, "quest:"); ok {
+		c.Action = "talk:" + strings.TrimPrefix(id, "accept:")
+	}
 	if c.Action == "use:open_bed" {
 		c.Action = ""
 		c.point, c.Go = f.walkToBed()
@@ -593,8 +596,6 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 		f.study(c.Action)
 	} else if strings.HasPrefix(c.Action, "reply:") {
 		f.reply(c.Action)
-	} else if strings.HasPrefix(c.Action, "quest:") {
-		f.questAction(c.Action)
 	} else if strings.Contains(c.Action, ":") {
 		f.commerce(c.Action)
 	} else if c.Action != "" {

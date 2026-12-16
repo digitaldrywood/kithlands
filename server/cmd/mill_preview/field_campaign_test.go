@@ -346,6 +346,32 @@ func (c *campaign) attemptMission(kind, id string) bool {
 	c.fail("timeout in " + kind + " " + id)
 	return false
 }
+func (c *campaign) questReply(id, verb string) {
+	c.t.Helper()
+	c.tick("talk:" + id)
+	card := c.v.Council
+	if card == nil || card.Selected != id || card.Errand == nil {
+		if c.v.Combat {
+			return
+		}
+		c.fail("missing conversation for " + id)
+	}
+	for _, reply := range card.Replies {
+		if reply.ID != verb+":"+id {
+			continue
+		}
+		c.turn("reply:" + reply.ID)
+		if verb == "complete" && c.f.done(id) {
+			paid := c.v.Council
+			if paid == nil || paid.Selected != id || paid.Errand == nil || paid.Errand.Status != "done" || paid.Errand.XP != card.Errand.XP || paid.Errand.Gold != card.Errand.Gold {
+				c.fail("missing or mismatched receipt for " + id)
+			}
+		}
+		return
+	}
+	c.fail("missing " + verb + " reply for " + id)
+}
+
 func (c *campaign) acceptQuest(id string) {
 	c.t.Helper()
 	for _, q := range c.f.openBook() {
@@ -358,7 +384,7 @@ func (c *campaign) acceptQuest(id string) {
 				c.visit(q.NPC)
 				continue
 			}
-			c.turn("quest:accept:" + id)
+			c.questReply(id, "accept")
 			if c.f.Marks["accepted:"+id] == 1 && c.f.Pinned == id {
 				return
 			}
@@ -376,7 +402,7 @@ func (c *campaign) claim(id string) {
 			c.visit(q.NPC)
 		}
 	}
-	c.turn("quest:" + id)
+	c.questReply(id, "complete")
 	if !c.f.done(id) {
 		c.fail("unclaimed " + id)
 	}

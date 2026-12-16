@@ -1054,15 +1054,19 @@ func adventure() -> void:
 				return
 		if ":" in id:
 			var reply := await acknowledged(id)
-			if (
-				id.begins_with("quest:")
-				and not reply.quests.any(
-					func(q): return q.id == id.trim_prefix("quest:") and q.done
-				)
-			):
-				push_error("Turn-in failed for " + id + "  " + reply.message)
-				get_tree().quit(1)
-				return
+			if id.begins_with("quest:"):
+				var quest := id.trim_prefix("quest:")
+				var choice := "complete:" + quest
+				var card: Dictionary = reply.get("council", {})
+				if card.get("selected") != quest or not card.replies.any(func(a): return a.id == choice):
+					push_error("Missing turn-in choice for " + id)
+					get_tree().quit(1)
+					return
+				reply = await acknowledged("reply:" + choice)
+				if not reply.quests.any(func(q): return q.id == quest and q.done):
+					push_error("Turn-in failed for " + id + "  " + reply.message)
+					get_tree().quit(1)
+					return
 			if id.begins_with("make:") and not reply.events.any(func(e): return e.kind == "craft"):
 				push_error("Craft failed for " + id + "  " + reply.message)
 				get_tree().quit(1)
