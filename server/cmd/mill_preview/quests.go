@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	pickup                                                        *lootPile
 	Prepare                                                       *questPreparation
 	Ceremony                                                      string
 	Sources                                                       []questSource
@@ -352,6 +353,12 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
 	}
 	f.Marks["first:"+q.ID] = first
 	f.questItem(key, 1)
+}
+
+func (row *journalEntry) trackPickup(p *lootPile, name string) {
+	row.Action, row.Label = "", ""
+	row.NextSite = p.ID
+	row.TrophySite = &fieldSite{point: p.point, ID: p.ID, Name: name, Kind: "chest"}
 }
 
 func (f *fieldSession) salvageLoot(q questDef) *lootPile {
@@ -808,6 +815,17 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 					row.Action = "quest:" + q.ID
 					row.Label = "Claim from " + npc.Name
 				}
+			}
+		}
+		if active && q.pickup != nil && row.Action == "use:"+q.To {
+			pos := f.anchor()
+			delta := f.wild.Delta.Sunwash
+			if delta.inside(pos) && delta.inside(q.pickup.point) {
+				row.Local = true
+				row.Region = f.almanac.Places["delta"].Name
+				row.trackPickup(q.pickup, f.material(q.Item).Name)
+			} else if !f.wild.Wilderness.inside(pos) && !f.wild.Wilderness.inside(q.pickup.point) {
+				row.trackPickup(q.pickup, f.material(q.Item).Name)
 			}
 		}
 		frame.Quests = append(frame.Quests, row)

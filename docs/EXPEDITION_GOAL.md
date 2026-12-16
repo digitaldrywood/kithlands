@@ -92,6 +92,7 @@ it complete.
 - [x] Keep [rare hunt leads](proofs/expedition-trophy-Q1ViorDE/pin.webp) local to the visit and [recover unclaimed trophies](proofs/expedition-trophy-Q1ViorDE/return.webp) after a return to camp and reload. Verify all nine homelands and preserve Vale pins.
 - [x] Extend [hunt tracking from Crafting](proofs/expedition-quarry-y663pG6g/craft.webp) to both Vale quarries and three Far Roads quarries. Verify [crossings, search grounds and trophy recovery](proofs/expedition-quarry-y663pG6g/route.webp).
 - [x] Give Old Tor’s [level 3 lamp quest](proofs/expedition-abbey-C7JH4vpV/web.webp) two fresh sources. Check the solo route from level 1, both harvest orders, loot, mid-quest reload and [older single-sprig orders](proofs/expedition-abbey-C7JH4vpV/old.webp).
+- [x] Mark the [actual unclaimed quest item](proofs/expedition-unclaimed-qRj2Qs7B/click.webp) in the current district. Check twelve companion deliveries, both nettle quests and four Far Roads recovery routes. Preserve travel directions abroad and [remove the marker on item pickup](proofs/expedition-unclaimed-qRj2Qs7B/item.webp).
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

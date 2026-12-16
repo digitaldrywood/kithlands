@@ -354,7 +354,21 @@ func TestMemoryDeliverySalvage(t *testing.T) {
 				f = reloaded
 				checkEmpty(e)
 			}
-			f.takeLoot(e.LootID + ":" + q.Item)
+			pile := f.salvageLoot(q)
+			if pile == nil || pile.ID != e.LootID {
+				t.Fatal("missing companion drop")
+			}
+			checkPickupMarker(t, f, id, pile, "")
+			f.warp(f.place("brine_back").point)
+			checkPickupMarker(t, f, id, nil, "use:brine_back")
+			f.warp(pile.point)
+			checkPickupMarker(t, f, id, pile, "")
+			f.takeLoot(pile.ID + ":" + q.Item)
+			next := q.SearchArea
+			if q.Goal == 1 {
+				next = q.NPC
+			}
+			checkPickupMarker(t, f, id, nil, "use:"+next)
 			if f.progress(q) != 1 || f.count(q.Item) != 0 || f.salvageLoot(q) != nil {
 				t.Fatal("pickup did not credit only this delivery", f.progress(q), f.count(q.Item))
 			}

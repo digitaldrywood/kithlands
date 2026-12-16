@@ -58,6 +58,7 @@ func (f *fieldSession) sourceDirections(q questDef) questDef {
 			continue
 		}
 		if pile := f.sourcePile(q, s); pile != nil {
+			q.pickup = pile
 			q.To = s.Site
 			q.Objective = "Loot " + f.material(q.Item).Name + " from " + pile.Name + " · " + s.Name
 			return q

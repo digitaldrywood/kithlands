@@ -428,11 +428,14 @@ func (f *fieldSession) questDirections(q questDef) questDef {
 	} else if len(q.Witnesses) > 0 && f.hostStatus(q) == "ready" {
 		q.Objective = "Return to " + f.place(q.NPC).Name
 	}
-	if len(q.Salvage) > 0 && !f.done(q.ID) && f.deliveryCount(q) < q.Goal && !f.hasProfession(f.economy.Nodes[q.To].Profession) {
-		q.To = q.SearchArea
-		q.Objective = q.SearchTask
-		if pile := f.salvageLoot(q); pile != nil {
+	if len(q.Salvage) > 0 && !f.done(q.ID) && f.deliveryCount(q) < q.Goal {
+		if pile := f.salvageLoot(q); pile != nil && f.hostStatus(q) == "active" {
+			q.To = q.SearchArea
+			q.pickup = pile
 			q.Objective = "Loot " + f.material(q.Item).Name + " from " + pile.Name
+		} else if !f.hasProfession(f.economy.Nodes[q.To].Profession) {
+			q.To = q.SearchArea
+			q.Objective = q.SearchTask
 		}
 	}
 	if r, ok := f.commissionRecipe(q); ok && !f.done(q.ID) {

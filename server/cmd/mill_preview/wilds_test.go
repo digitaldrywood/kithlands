@@ -221,6 +221,29 @@ func TestWildSecrets(t *testing.T) {
 
 // Begin at camp with the first two companions recruited, then rely exclusively
 // on player commands, including all cross-region walks, casts and harvesting.
+func checkPickupMarker(t *testing.T, f *fieldSession, id string, pile *lootPile, action string) {
+	t.Helper()
+	for _, row := range f.frame(false).Quests {
+		if row.ID != id {
+			continue
+		}
+		if row.Action != action {
+			t.Fatalf("%s expected action %q, got %+v", id, action, row)
+		}
+		if pile == nil {
+			if row.TrophySite != nil || row.NextSite != "" {
+				t.Fatalf("%s retained a local loot marker %+v", id, row)
+			}
+			return
+		}
+		if pile.ID == "" || row.NextSite != pile.ID || row.TrophySite == nil || row.TrophySite.ID != pile.ID || row.TrophySite.point != pile.point || !strings.HasPrefix(row.Objective, "Loot ") {
+			t.Fatalf("%s expected loot marker %s at %v, got %+v", id, pile.ID, pile.point, row)
+		}
+		return
+	}
+	t.Fatalf("missing journal entry %s", id)
+}
+
 func TestWildSupplyRecovery(t *testing.T) {
 	g := testGame(t)
 	g.chooseFounder = true
@@ -312,7 +335,15 @@ func TestWildSupplyRecovery(t *testing.T) {
 				if len(pile.Items) > 0 || f.Marks[key] != 0 {
 					t.Fatal("duplicate while unlooted")
 				}
+				checkPickupMarker(t, f, r.ID, p, "")
+				f.warp(f.place("camp").point)
+				checkPickupMarker(t, f, r.ID, nil, "use:roads")
+				f.warp(f.place("sun_peak").point)
+				checkPickupMarker(t, f, r.ID, nil, "use:sun_peak")
+				f.warp(p.point)
+				checkPickupMarker(t, f, r.ID, p, "")
 				f.takeLoot(p.ID + ":" + s.Item)
+				checkPickupMarker(t, f, r.ID, nil, "use:"+s.Site)
 				dest, _ := f.routeObjective(r, s)
 				if f.count(s.Item) != 1 || dest.ID != s.Site {
 					t.Fatal("pickup did not redirect to handoff")

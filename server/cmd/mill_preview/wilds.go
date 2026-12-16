@@ -360,13 +360,7 @@ func (f *fieldSession) routeObjective(r wildRegion, step wildStep) (fieldSite, s
 		}
 		return dest, fmt.Sprintf("%s · %d/%d for %s", hint, f.Marks["recovery:"+step.Site], step.Recovery, name)
 	}
-	if f.inReach(pile.point) {
-		return dest, "Loot " + name + " from " + pile.Name
-	}
-	offset := pile.point.sub(f.anchor())
-	index := int(math.Round(math.Atan2(offset.Z, offset.X) * 4 / math.Pi))
-	direction := []string{"E", "SE", "S", "SW", "W", "NW", "N", "NE"}[(index+8)%8]
-	return dest, fmt.Sprintf("Loot %s · %s %.0f m", name, direction, f.anchor().dist(pile.point))
+	return dest, "Loot " + name + " from " + pile.Name
 }
 
 func (f *fieldSession) routeOffer(r wildRegion) (questDef, string, int) {
@@ -504,6 +498,9 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.Done {
 			continue
 		}
+		if q.TrophySite != nil {
+			continue
+		}
 		if strings.HasPrefix(q.Action, "use:sun_") {
 			q.Region = f.almanac.Places["delta"].Name
 			q.Local = local
@@ -546,6 +543,11 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			row.TurnIn = dest.Name
 		}
 		f.wildWaypoint(&row)
+		if step := r.Steps[i]; row.Local && step.Item != "" && f.count(step.Item) == 0 {
+			if pile := f.lostSupply(r, step.Item); pile != nil {
+				row.trackPickup(pile, f.material(step.Item).Name)
+			}
+		}
 		rows = append(rows, row)
 	}
 	if inside {

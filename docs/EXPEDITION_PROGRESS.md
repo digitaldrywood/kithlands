@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Returning for quest loot
+
+[Lantern Ruins](proofs/expedition-unclaimed-qRj2Qs7B/abbey.webp), [Sunwash Delta](proofs/expedition-unclaimed-qRj2Qs7B/delta.webp) and [Candlefen](proofs/expedition-unclaimed-qRj2Qs7B/reed.webp) show staged unlooted enemies on Mac Metal and Chrome. The map points at the body in the current district and uses the regular crossings when the party is away. The Far Roads tracker now shows the enemy name and a single distance.
+
+[Clicking the tracker](proofs/expedition-unclaimed-qRj2Qs7B/click.webp) opened the map in Chrome. The party stayed at (−49, 29) and the drop at (−49, 39) remained intact. In a [nearby pickup](proofs/expedition-unclaimed-qRj2Qs7B/item.webp) the only action was `loot:drop-1:moss`. The map marker cleared and the journal advanced to the Long Road with the gold and equipment still on the body.
+
+Passed `go test ./cmd/mill_preview -run '^Test(ValeSalvage|Nettle.*|Wick.*|HomecomingWick|MemoryDeliverySalvage|Wild.*|QuarryJournal|HomelandQuarries|EveryJournalLevel|SoloAbbeyRoute)$' -count=1 -timeout=25m -v`, `go test -race ./cmd/mill_preview -run '^Test(ValeSalvage|MemoryDeliverySalvage|WildSupplyRecovery|QuarryJournal)$' -count=1 -timeout=25m`, `go vet ./...`, `go build ./...` and `make balance-sim`. After `FIELD_PORT=20932 bash scripts/expedition.command build`, rebuilt the Go server and repeated Candlefen on both renderers to verify the distance correction.
+
 ## December 16 · A light in the ruins
 
 Old Tor needs one sprig from the Lantern Ruins and one from the Long Road. Pick each plant with Herbalism or loot the local moss jelly and briar wolf. The order counts each source once, in either order, after acceptance. [Native Metal](proofs/expedition-abbey-C7JH4vpV/native.webp) and [Chrome](proofs/expedition-abbey-C7JH4vpV/web.webp) show staged level 3 saves at the offer, second patrol and turn-in. The 22 XP, 19 gold and rare necklace are unchanged at level 3.

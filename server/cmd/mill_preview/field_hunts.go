@@ -165,8 +165,7 @@ func (f *fieldSession) huntEntry(h *huntTarget, region, ground string) journalEn
 			q.Objective = "Loot " + h.Trophy.Name
 			q.Progress = "Defeated"
 			q.Description = "Return to the fallen " + h.Name + " and collect the trophy."
-			q.NextSite = p.ID
-			q.TrophySite = &fieldSite{point: p.point, ID: p.ID, Name: h.Trophy.Name, Kind: "chest"}
+			q.trackPickup(p, h.Trophy.Name)
 		}
 	}
 	return q

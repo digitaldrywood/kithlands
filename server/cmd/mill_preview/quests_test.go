@@ -266,7 +266,7 @@ func TestValeSalvage(t *testing.T) {
 				target, site, hint = "sun_patrol6", "sun_moss", "wolf"
 				f = wickParty(t)
 			}
-			f.Studies = map[string]heroStudy{}
+			f.openSchool()
 			f.AutoLoot = false
 			f.warp(f.place("hermit").point)
 			e := f.foe(target)
@@ -275,28 +275,45 @@ func TestValeSalvage(t *testing.T) {
 			if len(pile.Items) != 0 || !f.questAction("quest:accept:"+id) {
 				t.Fatal("acceptance required")
 			}
-			check := func(action, text string) {
+			entry := func() journalEntry {
 				t.Helper()
 				for _, q := range f.frame(false).Quests {
 					if q.ID == id {
-						if q.Action != action || !strings.Contains(q.Objective, text) {
-							t.Fatal(q)
-						}
-						return
+						return q
 					}
 				}
 				t.Fatal("missing quest", id)
+				return journalEntry{}
 			}
+			check := func(action, text string) {
+				t.Helper()
+				q := entry()
+				if q.Action != action || !strings.Contains(q.Objective, text) || q.TrophySite != nil || q.NextSite != "" {
+					t.Fatalf("expected %s and %q without a loot pin, got %+v", action, text, q)
+				}
+			}
+			checkPile := func(drop lootPile) {
+				t.Helper()
+				q := entry()
+				if q.Action != "" || q.NextSite != drop.ID || q.TrophySite == nil || q.TrophySite.ID != drop.ID || q.TrophySite.point != drop.point || !strings.HasPrefix(q.Objective, "Loot") {
+					t.Fatalf("expected a local lead to %s at %v, got %+v", drop.ID, drop.point, q)
+				}
+			}
+			travel := func(stop string) {
+				t.Helper()
+				f.warp(f.place(stop).point)
+				if !f.wildSite(f.place(stop)) {
+					t.Fatal("missing route", stop)
+				}
+			}
+			toSunwash := []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"}
 			if id == "wick" {
 				if e.Level != 8 || f.economy.Nodes[site].Item != "moss" {
 					t.Fatal("wrong Sunwash wolf or nettle patch")
 				}
-				for _, stop := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"} {
+				for _, stop := range toSunwash {
 					check("use:"+stop, hint)
-					f.warp(f.place(stop).point)
-					if !f.wildSite(f.place(stop)) {
-						t.Fatal("missing route", stop)
-					}
+					travel(stop)
 				}
 				f.salvageQuest(f.foe("ruin"), &pile)
 				if len(pile.Items) > 0 {
@@ -315,7 +332,11 @@ func TestValeSalvage(t *testing.T) {
 				t.Fatal("missing quest drop preview", credit)
 			}
 			f.hit(e, 0, e.HP+100, "attack")
-			check("use:"+site, "Loot")
+			if len(f.Drops) != 1 || f.Drops[0].ID != e.LootID {
+				t.Fatal("missing first quest drop")
+			}
+			drop := f.Drops[0]
+			checkPile(drop)
 			if f.focusCredit(e) != nil {
 				t.Fatal("preview offered a duplicate")
 			}
@@ -331,7 +352,30 @@ func TestValeSalvage(t *testing.T) {
 			if len(pile.Items) > 0 {
 				t.Fatal("duplicate drop")
 			}
-			f.takeLoot(e.LootID + ":moss")
+			path := filepath.Join(t.TempDir(), "unclaimed.json")
+			if err := f.save(path); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			f, err = testGame(t).newField(fieldShared, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkPile(drop)
+			if id == "wick" {
+				travel("sun_back")
+				for _, stop := range toSunwash {
+					check("use:"+stop, "")
+					travel(stop)
+				}
+			} else {
+				travel("roads")
+				check("use:brine_back", "")
+				travel("brine_back")
+			}
+			checkPile(drop)
+			f.warp(drop.point)
+			f.takeLoot(drop.ID + ":moss")
 			if len(f.neededLoot([]fieldItem{f.material("moss")}, f.openBook())) != 0 {
 				t.Fatal("ordinary moss claimed site credit")
 			}
@@ -349,13 +393,15 @@ func TestValeSalvage(t *testing.T) {
 				}
 				f.warp(wolf.point)
 				f.hit(wolf, 0, wolf.HP+100, "attack")
-				check("use:"+pair[0], "Loot")
+				if len(f.Drops) == 0 || f.Drops[len(f.Drops)-1].ID != wolf.LootID {
+					t.Fatal("missing wolf drop", pair)
+				}
+				checkPile(f.Drops[len(f.Drops)-1])
 				f.takeLoot(wolf.LootID + ":moss")
 			}
 			if id == "wick" {
 				check("use:sun_back", "nettle")
-				f.warp(f.place("sun_back").point)
-				f.wildSite(f.place("sun_back"))
+				travel("sun_back")
 			}
 			check("use:hermit", "nettle")
 			f.warp(f.place("hermit").point)
