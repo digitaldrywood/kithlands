@@ -3,6 +3,7 @@ extends Node3D
 static var models := {}
 var stand := MeshInstance3D.new()
 var moving: MeshInstance3D
+var wheat_rows: MultiMeshInstance3D
 var plume: CPUParticles3D
 var hearth: OmniLight3D
 var running := false
@@ -32,6 +33,12 @@ func build(site: Dictionary) -> void:
 		finish.roughness = .83
 		mesh.surface_set_material(0, finish)
 		models[key] = mesh
+		if site.model == "Wheat":
+			var crop := Workshop.new(key)
+			crop.stalks(int(site.index) == 0)
+			var strip := crop.finish()
+			strip.surface_set_material(0, finish)
+			models[key + "_row"] = strip
 		if site.model in ["Bushel", "Kettle"]:
 			var detail := Workshop.new(key)
 			if site.model == "Bushel":
@@ -51,6 +58,18 @@ func build(site: Dictionary) -> void:
 	stand.visibility_range_end = 38.
 	stand.rotation.y = .27 if int(site.index) % 2 == 0 else -.27
 	set_process(false)
+	if site.model == "Wheat" and not wheat_rows:
+		var rows := MultiMesh.new()
+		rows.transform_format = MultiMesh.TRANSFORM_3D
+		rows.mesh = models[key + "_row"]
+		rows.instance_count = Workshop.ROWS
+		for i in Workshop.ROWS:
+			rows.set_instance_transform(i, Workshop.row_transform(i, int(site.index) == 0))
+		rows.visible_instance_count = Workshop.ROWS
+		wheat_rows = MultiMeshInstance3D.new()
+		wheat_rows.multimesh = rows
+		wheat_rows.visibility_range_end = stand.visibility_range_end
+		stand.add_child(wheat_rows)
 	if models.has(key + "_moving") and not moving:
 		moving = MeshInstance3D.new()
 		moving.mesh = models[key + "_moving"]
@@ -67,6 +86,17 @@ func build(site: Dictionary) -> void:
 			hearth.hide()
 			stand.add_child(hearth)
 		_plume()
+
+
+func harvest(cut: int, capacity: int) -> void:
+	if not wheat_rows:
+		return
+	var rows := wheat_rows.multimesh
+	var remaining := Workshop.ROWS
+	if capacity > 0:
+		remaining -= floori(Workshop.ROWS * clampi(cut, 0, capacity) / float(capacity))
+	if rows.visible_instance_count != remaining:
+		rows.visible_instance_count = remaining
 
 
 func _plume() -> void:
@@ -147,10 +177,30 @@ func hit(camera: Camera3D, mouse: Vector2, touch: bool) -> bool:
 	var bounds := stand.get_aabb()
 	if moving and not hearth:
 		bounds = bounds.merge(moving.get_aabb())
-	return bounds.grow(.16 if touch else .04).intersects_ray(origin, ray) != null
+	var padding := .16 if touch else .04
+	if bounds.grow(padding).intersects_ray(origin, ray) != null:
+		return true
+	if wheat_rows:
+		var rows := wheat_rows.multimesh
+		for i in rows.visible_instance_count:
+			var volume := rows.get_instance_transform(i) * rows.mesh.get_aabb()
+			if volume.grow(padding).intersects_ray(origin, ray) != null:
+				return true
+	return false
 
 
 class Workshop extends "res://errand_cargo.gd".Carrier:
+	const ROWS := 5
+
+	static func row_transform(i: int, west: bool) -> Transform3D:
+		var x := (i - 2) * (.338 if west else -.338)
+		var basis := Basis(Y, PI if i % 2 else 0.)
+		basis.y *= 1. + .052 * sin(i * 2.4)
+		return Transform3D(basis, Vector3(x, .16, .017 * cos(i * 3.)))
+
+	static func stalk_base(i: int) -> Vector3:
+		return Vector3((i % 2 - .5) * .169 + .025 * sin(i * 7.), 0., (floorf(i / 2.) - 2.5) * .19 + .03 * cos(i * 4.))
+
 	func wheat(west: bool) -> void:
 		slab(Y * .03, Vector3(1.79, .28, 1.26), "503929")
 		for side: float in [-1., 1.]:
@@ -160,12 +210,25 @@ class Workshop extends "res://errand_cargo.gd".Carrier:
 				var post := Vector3(.89 * edge, 0, side * .65)
 				slab(post + .13 * Y, Vector3(.13, .48, .13), "61402e")
 				slab(post + .28 * Y, Vector3(.14, .07, .14), "327685" if west else "ae4931")
-		for i in 60:
-			var root := Vector3((i % 10 - 4.5) * .169 + rng.randf_range(-.055, .055), .16, (i / 10 - 2.5) * .19 + rng.randf_range(-.07, .07))
+		for row in ROWS:
+			var transform := row_transform(row, west)
+			for i in 12:
+				var root := transform * stalk_base(i)
+				var end := root + Y * rng.randf_range(.116, .205)
+				beam(root, end, .022, "b08836", .016, 4)
+				quad(end - X * .019, end - Z * .019, end + X * .019, end + Z * .019, "ffde8b")
+				var straw := root + .023 * Y
+				var bend := straw + Z * .063 + .02 * Y
+				quad(straw, bend + X * .016, bend + Z * .077 - .016 * Y, bend - X * .016, "c99b47")
+
+
+	func stalks(west: bool) -> void:
+		for i in 12:
+			var root := stalk_base(i)
 			var dir := X.rotated(Y, rng.randf_range(0., TAU))
 			var stem := Y + .17 * dir + (.09 if west else -.10) * X
 			var ear := root + stem * rng.randf_range(.66, 1.06)
-			beam(root, ear, .016, "b08836", .009, 3)
+			beam(root + Y * .098, ear, .016, "b08836", .009, 3)
 			for side: float in [-1., 1.]:
 				var leaf := root.lerp(ear, rng.randf_range(.2, .65))
 				var bend := leaf + .21 * Y + dir * side * .10

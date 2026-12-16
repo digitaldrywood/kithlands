@@ -2,7 +2,7 @@
   "alden": {
     "rewards":[{"slot":"hands","affix":"Fox"},{"slot":"feet","affix":"Oak"}],
     "host":"Kit", "name":"The last bread boat", "district":"Barley Narrows", "role":"Trader", "mode":"ferry", "item":"trout", "gold":22, "legacyGold":14, "level":1, "xp":24,
-    "bakery":{"sheaves":3,"sites":[
+    "bakery":{"sheaves":3,"capacity":5,"sites":[
       {"x":-5,"z":44,"name":"West wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
       {"x":5,"z":45,"name":"East wheat","model":"Wheat","action":"Cut wheat","seconds":1.2},
       {"x":-4,"z":38,"name":"Quay mill","model":"Bushel","action":"Grind flour","seconds":1.8},
@@ -11,7 +11,7 @@
     "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Will you bake for us?”",
     "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",
     "ready":"“Three baskets delivered and every shutter open! Come get your share of the day’s takings.”",
-    "help":"Cut three sheaves per basket at either patch. Grind them at the quay mill and bake at the oven. You can mill ahead, but carry just one basket at a time.",
+    "help":"Cut nine sheaves across both wheat beds. Each has five. Grind three at the quay mill for each basket. You can mill ahead, but bake and deliver one basket at a time.",
     "carry":"Warm loaves aboard", "finish":"“Look at all those open shutters. From my quay the islands look like one long supper table.”",
     "stops":[
       {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit lends you a sickle and clears the mill."},

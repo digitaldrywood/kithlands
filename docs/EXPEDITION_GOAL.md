@@ -86,6 +86,7 @@ it complete.
 - [x] Show [recovery progress](proofs/expedition-reed-eIhIMupJ/native.webp) on local Far Roads patrols and label the resulting quest item until pickup.
 - [x] Check all 27 contract routes at their fixed tiers and show [actual roster bonuses](proofs/expedition-bonus-rrPTepqD/browser.webp), including Tempest and the artifact cap.
 - [x] Preview the fitted gear, recipient and wear level in the [quest journal](proofs/expedition-prize-j6X107Z1/portrait.webp). Match [shortcuts](proofs/expedition-prize-j6X107Z1/crossing-web.webp) and [packet boats](proofs/expedition-prize-j6X107Z1/river-mac.webp) to their travel rewards on completion.
+- [x] Require both wheat plots for Kit’s nine sheaves. Check [cut rows and stubble](proofs/expedition-wheat-pDIU7DmE/native.webp), depletion, interrupted work, saved stock and tracker handoff.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

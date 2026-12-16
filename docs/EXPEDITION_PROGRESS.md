@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Harvesting both sides of Kit’s quay
+
+Each wheat bed holds five sheaves. The quest uses nine. Cutting changes one row to stubble, the prompt counts down, and the tracker skips spent beds. Historical saves keep their stock, flour, loaded basket and delivered loaves. Since those saves have no per-bed history, both beds start visually full and the old stock still counts toward the nine-sheaf limit.
+
+Inspected five cuts on [Mac](proofs/expedition-wheat-pDIU7DmE/native.webp) and [Chrome](proofs/expedition-wheat-pDIU7DmE/browser.webp) using an isolated pre-change save. Chrome began with a click and continued with F. The hero stayed in place, the mill became the objective after three cuts, and the prompt disappeared after five. The first close camera check showed a caption under the minimap. The second export reserved the map bounds and kept the caption clear.
+
+Passed make validate-data and make balance-sim. From server, passed go test ./cmd/mill_preview -timeout=25m -run '^Test(BakeryHarvest|Detour.*)$' -count=1 -v including all 38 founder paths, go test ./cmd/mill_preview -run '^Test(Bakery.*|DetourBakery|DetourCargoReload)$' -count=1 -v, go vet ./... and go build ./.... Passed godot --headless --path godot --quit-after 300 --script "$PWD/scripts/${scene}_test.gd" for field_quay, field_outpost, quest_sheet, field_sign and atlas, then FIELD_PORT=20901 bash scripts/expedition.command build.
+
 ## December 16 · Gear previews and travel receipts
 
 Checked the Ninth Lock from the journal to the final reward on [Mac](proofs/expedition-prize-j6X107Z1/lock-mac.webp), [Chrome](proofs/expedition-prize-j6X107Z1/lock-web.webp) and [portrait Chrome](proofs/expedition-prize-j6X107Z1/portrait.webp) using keyboard input on staged save copies. Alden’s level 8 quest preview showed an epic mail helm wearable at level 6. The final receipt named the rolled Kingfisher affix. The journal shows the current recipient before turn-in and the saved payout afterwards. Previewing does not roll a new item.

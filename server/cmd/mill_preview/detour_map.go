@@ -23,12 +23,13 @@ type detourStop struct {
 }
 type bakerySite struct {
 	point
+	Remaining           int `json:"-"`
 	Name, Model, Action string
 	Seconds             float64
 }
 type bakeryPlan struct {
-	Sheaves int
-	Sites   []bakerySite
+	Sheaves, Capacity int
+	Sites             []bakerySite
 }
 type detourTask struct {
 	Action  string
@@ -125,7 +126,7 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 		return nil, fmt.Errorf("invalid spring for %s", d.ID)
 	}
 	if b := p.Bakery; b != nil {
-		if p.Mode != "ferry" || b.Sheaves < 1 || len(b.Sites) != 4 {
+		if p.Mode != "ferry" || b.Sheaves < 1 || b.Capacity*2 < b.Sheaves*3 || b.Capacity >= b.Sheaves*3 || len(b.Sites) != 4 {
 			return nil, fmt.Errorf("invalid bakery for %s", d.ID)
 		}
 		for n, site := range b.Sites {

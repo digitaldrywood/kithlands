@@ -991,6 +991,8 @@ func receive(data: Dictionary) -> void:
 	var head := Rect2()
 	if not data.combat:
 		areas = Sign.clearances(camera, data.party, actors)
+		if atlas.is_visible_in_tree() and not atlas.expanded:
+			areas.append((atlas.get_global_transform_with_canvas() * atlas.window).grow(4.))
 		head = Sign.raised_head(camera, actors[data.party[int(data.leader)].id])
 		if head.has_area():
 			areas.append(head)

@@ -115,6 +115,9 @@ func (f *fieldSession) siteAction(site fieldSite) (option, bool) {
 	}
 	if site.Kind == "detour_work" {
 		job, ok := f.bakerySite(site)
+		if ok && job.Remaining > 0 {
+			job.Action += " · " + strconv.Itoa(job.Remaining) + " left"
+		}
 		return option{ID: site.ID, Label: job.Action}, ok
 	}
 	if site.Kind == "detour" {

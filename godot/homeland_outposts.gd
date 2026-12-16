@@ -149,6 +149,8 @@ func refresh(state: Dictionary, still := false, gathering := "") -> void:
 	for id in worksites:
 		var bench: QuayWork = worksites[id]
 		if is_instance_valid(bench):
+			if state.get("harvest", {}).has(id):
+				bench.harvest(int(state.harvest[id]), int(state.capacity))
 			bench.activity(id == gathering, still)
 	for n in apparatus.size():
 		apparatus[n].still = still

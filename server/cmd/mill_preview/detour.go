@@ -27,15 +27,17 @@ type errandDetails struct {
 }
 
 type detourView struct {
-	Stations    []string `json:"stations,omitempty"`
-	Work        string   `json:"work,omitempty"`
-	Cargo       string   `json:"cargo,omitempty"`
-	Speaker     string   `json:"speaker"`
-	Host        string   `json:"host"`
-	Status      string   `json:"status"`
-	Destination string   `json:"destination"`
-	Lit         int      `json:"lit"`
-	Complete    bool     `json:"complete"`
+	Capacity    int            `json:"capacity,omitempty"`
+	Harvest     map[string]int `json:"harvest,omitempty"`
+	Stations    []string       `json:"stations,omitempty"`
+	Work        string         `json:"work,omitempty"`
+	Cargo       string         `json:"cargo,omitempty"`
+	Speaker     string         `json:"speaker"`
+	Host        string         `json:"host"`
+	Status      string         `json:"status"`
+	Destination string         `json:"destination"`
+	Lit         int            `json:"lit"`
+	Complete    bool           `json:"complete"`
 }
 type trailState struct {
 	active, ready, done, load bool
@@ -335,7 +337,9 @@ func (f *fieldSession) bakerySite(site fieldSite) (bakerySite, bool) {
 		case 3:
 			return job, flour > 0
 		default:
-			return job, wheat < (t.goal-t.count-flour)*b.Sheaves
+			left := b.Capacity - f.Marks["cut:"+site.ID]
+			job.Remaining = left
+			return job, left > 0 && wheat < (t.goal-t.count-flour)*b.Sheaves
 		}
 	}
 	return bakerySite{}, false
@@ -351,7 +355,9 @@ func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
 		next = 3
 	case wheat >= b.Sheaves:
 		next = 2
-	case f.anchor().dist(f.place(workID(d.ID, 1)).point) < f.anchor().dist(f.place(workID(d.ID, 0)).point):
+	case f.Marks["cut:"+workID(d.ID, 0)] >= b.Capacity:
+		next = 1
+	case f.Marks["cut:"+workID(d.ID, 1)] < b.Capacity && f.anchor().dist(f.place(workID(d.ID, 1)).point) < f.anchor().dist(f.place(workID(d.ID, 0)).point):
 		next = 1
 	}
 	return next, fmt.Sprintf("Wheat %d · Flour %d", wheat, flour)
@@ -381,7 +387,9 @@ func (f *fieldSession) bake(site fieldSite) {
 		f.Marks["flour:"+key]--
 		f.Marks["load:"+key] = 1
 	default:
+		f.Marks["cut:"+site.ID]++
 		f.Marks["wheat:"+key]++
+		job.Action = fmt.Sprintf("%s · %d left", site.Name, job.Remaining-1)
 	}
 	_, work := f.bakeryProgress(d)
 	f.Progress.Message = job.Action + " • " + work
@@ -425,6 +433,14 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 	aim := p.Stops[t.next]
 	dest := stopID(d.ID, t.next)
 	frame.Detour = &detourView{Work: f.detourWork(d, t), Speaker: p.Host, Host: stopID(d.ID, 0), Status: t.status(), Destination: dest, Lit: t.mask, Complete: t.done}
+	if b := p.Bakery; b != nil {
+		frame.Detour.Capacity = b.Capacity
+		frame.Detour.Harvest = make(map[string]int, 2)
+		for i := range 2 {
+			id := workID(d.ID, i)
+			frame.Detour.Harvest[id] = f.Marks["cut:"+id]
+		}
+	}
 	if p.Mode == "ferry" && t.active && t.load && !t.done && !t.ready {
 		frame.Detour.Cargo = d.ID
 	}

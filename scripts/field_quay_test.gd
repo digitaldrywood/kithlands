@@ -49,6 +49,16 @@ func _run() -> void:
 				bench.hide()
 				check(posts.pick(camera, target, [id], touch) == "", id + " hidden")
 				bench.show()
+	var west: QuayWork = posts.worksites.detour_alden_work_0
+	var east: QuayWork = posts.worksites.detour_alden_work_1
+	var rows := west.wheat_rows.multimesh
+	var capacity := int(data.alden.bakery.capacity)
+	for cut in range(capacity + 1):
+		posts.refresh({"capacity": capacity, "harvest": {"detour_alden_work_0": cut, "detour_alden_work_1": 0}})
+		check(rows.visible_instance_count == capacity - cut, "Harvest should remove one row at a time")
+		check(east.wheat_rows.multimesh.visible_instance_count == capacity, "West harvest changed east bed")
+	posts.refresh({"capacity": capacity, "harvest": {"detour_alden_work_0": 0}})
+	check(west.wheat_rows.multimesh == rows and rows.visible_instance_count == capacity, "Restore a full plot without rebuilding")
 	var mill: QuayWork = posts.worksites.detour_alden_work_2
 	var oven: QuayWork = posts.worksites.detour_alden_work_3
 	posts.refresh({}, false, "detour_alden_work_2")

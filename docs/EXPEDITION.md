@@ -12,7 +12,7 @@ Select a nearby instructor’s **Train** caption or press L to open the Almanac 
 
 Every origin starts with a level-one offer. Follow the gold ! and press F nearby or click the marked person or object. Alden talks to Warden Elin and Vara to the court informant. The others inspect a clue, such as Rook’s ember jar or Fenn’s discarded vials. Not now leaves the offer open. Accept quest reveals the first enemy’s location. The heirloom comes after the final chapter.
 
-At Kit’s bread quay in Alden, talk to Kit and accept The last bread boat. Stand by either wheat bed and click the wheat or press F. Cut three sheaves for one basket or nine for all three. Grind each batch of three at the mill. Bake one basket at a time and take it to any unserved island. Return to Kit after the third delivery to choose your gear.
+At Kit’s bread quay in Alden, talk to Kit and accept The last bread boat. Stand by either wheat bed and click the wheat or press F. Each bed holds five sheaves. Cut three for one basket or nine across both beds for all three. The remaining stalks show how much is left. Grind each batch of three at the mill. Bake one basket at a time and take it to any unserved island. Return to Kit after the third delivery to choose your gear.
 
 Each homeland has a guide with [two routes](proofs/expedition-guides-KbDpFpME/choice.webp). Pick one and confirm to start. The choice is permanent for that hero. Finish the route, return to the guide and choose [Complete quest](proofs/expedition-guides-KbDpFpME/rewards.webp). You earn up to 8 XP, 12 gold and three supplies. Later contracts in that homeland include one more of that supply. Farewell keeps the reward waiting. You can save and return without repeating the trip.
 

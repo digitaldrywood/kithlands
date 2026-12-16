@@ -816,6 +816,87 @@ func TestDetourHistoricalRewards(t *testing.T) {
 	}
 }
 
+func TestBakeryLegacyStock(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:alden")
+	d := f.story("alden")
+	key := detourID(d.ID)
+	f.questItem(key, 1)
+	f.questItem("lit:"+key, 1)
+	f.questItem("flour:"+key, 1)
+	f.questItem("wheat:"+key, 2)
+	plot := f.place(workID(d.ID, 1))
+	f.warp(plot.point)
+	path := filepath.Join(t.TempDir(), "old-bakery.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	g, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := g.frame(false).Detour
+	if v.Work != "Wheat 2 · Flour 1" || v.Lit != 1 || v.Destination != workID(d.ID, 3) {
+		t.Fatal("lost old stock or delivery", v)
+	}
+	g.bake(plot)
+	g.bake(plot)
+	if g.Marks["wheat:"+key] != 3 || g.Marks["cut:"+plot.ID] != 1 {
+		t.Fatal("historical crop must count toward the nine sheaves")
+	}
+}
+
+func TestBakeryHarvest(t *testing.T) {
+	for first := range 2 {
+		f := fresh(t)
+		f.storyAction("story:alden")
+		d := f.story("alden")
+		host := f.place(stopID(d.ID, 0))
+		f.warp(host.point)
+		f.visitDetour(host)
+		f.reply("reply:detour:alden:accept")
+		plot := f.place(workID(d.ID, first))
+		other := workID(d.ID, 1-first)
+		f.warp(plot.point)
+		for i := range 5 {
+			op, ok := f.siteAction(plot)
+			if !ok || !strings.Contains(op.Label, fmt.Sprintf("%d left", 5-i)) {
+				t.Fatal("incorrect standing crop", op)
+			}
+			f.bake(plot)
+		}
+		f.bake(plot)
+		key := detourID(d.ID)
+		if f.Marks["wheat:"+key] != 5 {
+			t.Fatal("cut depleted plot")
+		}
+		for _, n := range []int{2, 3} {
+			site := f.place(workID(d.ID, n))
+			f.warp(site.point)
+			f.bake(site)
+		}
+		stop := f.place(stopID(d.ID, 1))
+		f.warp(stop.point)
+		f.visitDetour(stop)
+		f.warp(plot.point)
+		path := filepath.Join(t.TempDir(), "harvest.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := g.frame(false).Detour
+		if v.Capacity != 5 || v.Harvest[plot.ID] != 5 || v.Harvest[other] != 0 || v.Destination != other || g.Marks["wheat:"+key] != 2 {
+			t.Fatalf("lost harvest or pointed to empty bed: %+v", v)
+		}
+		if _, ok := g.siteAction(plot); ok {
+			t.Fatal("depleted plot still available")
+		}
+	}
+}
+
 func TestDetourBakery(t *testing.T) {
 	f := fresh(t)
 	const id = "alden"
@@ -854,7 +935,7 @@ func TestDetourBakery(t *testing.T) {
 	f.warp(station(0).point)
 	pulse(f, fieldCommand{Action: "use:" + station(0).ID})
 	pulse(f, fieldCommand{DX: 1})
-	if f.gathering != "" || f.Marks["wheat:"+detourID(id)] != 0 {
+	if f.gathering != "" || f.Marks["wheat:"+detourID(id)] != 0 || f.Marks["cut:"+station(0).ID] != 0 {
 		t.Fatal("interrupted harvest counted")
 	}
 	tracker := func(delivered int, destination, objective, stock string) {
