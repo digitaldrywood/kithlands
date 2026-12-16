@@ -571,6 +571,12 @@ func show_page(id: String, destination := "") -> void:
 		_focus_gear(bag_selection)
 	else:
 		_filter(3 if visit else Journal.Tab.GUIDE if help else 1 if at_station or mission or powers else 0)
+	if page == "shop" and destination:
+		var task := Journal.tracked(state)
+		var supply := "shop/" + str(task.get("supply", ""))
+		if task.get("action") == "use:" + destination and items.has(supply):
+			_select(supply)
+			call_deferred("_reveal_selection")
 	if at_station and destination == bench_target and items.has(planned_recipe):
 		_select(planned_recipe)
 		call_deferred("_reveal_selection")

@@ -104,6 +104,7 @@ var beds: Dictionary = {}
 var _garden := GARDEN.new()
 var prologues: Dictionary = {}
 var harvest: Dictionary = {}
+var _inspection_until := {}
 var library: Dictionary = {}
 var materials: Dictionary = {}
 var batches: Dictionary = {}
@@ -596,9 +597,16 @@ func refresh(data: Dictionary) -> void:
 		_heritage.refresh(data.get("legacy", {}), data.combat)
 		_outposts.refresh(data.get("detour", {}), still_apparatus)
 	var active: Array = data.get("available", [])
+	var now := Time.get_ticks_msec()
+	for hit in data.get("events", []):
+		if hit.kind == "inspect" and harvest.has(hit.target):
+			_inspection_until[hit.target] = now + 1500
+	for id in _inspection_until.keys():
+		if now >= _inspection_until[id]:
+			_inspection_until.erase(id)
 	for id in harvest:
 		var item: MeshInstance3D = harvest[id]
-		item.visible = id in active
+		item.visible = id in active or _inspection_until.has(id)
 	_garden.refresh(beds, library, materials, data)
 
 

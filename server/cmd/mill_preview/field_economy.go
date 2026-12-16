@@ -1030,6 +1030,9 @@ func (f *fieldSession) useFacility(site fieldSite, action string) bool {
 		f.Gold += 18
 		s.Message = f.hollowSupplies(site.ID) + "+18 gold • " + f.treasureGear(site, 2)
 		f.questItem("chest", 1)
+		for _, q := range f.questBook {
+			f.finishInspections(q)
+		}
 	case site.Kind == "merchant":
 		s.Message = site.Name + " • Trade here or open the town mailbox."
 	case f.economy.Stations[site.Kind] != "":

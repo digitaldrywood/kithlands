@@ -1,0 +1,132 @@
+package main
+
+import (
+	"maps"
+	"strings"
+	"testing"
+)
+
+func TestWatchChestInspections(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		offset, opened int
+		legacy         bool
+	}{
+		{"mixed", 1, 1, false},
+		{"three opened", 0, 3, false},
+		{"all opened", 0, 6, false},
+		{"previously accepted", 0, 2, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fresh(t)
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == "cache" {
+					q = entry
+					break
+				}
+			}
+			if len(q.Chests) != 6 || q.Goal != 3 {
+				t.Fatal("expected six watch chests and three required sites")
+			}
+			openedSites := q.Chests[tc.offset : tc.offset+tc.opened]
+			for _, id := range openedSites {
+				if !f.useFacility(f.place(id), id) || f.Refill[id] != 1 {
+					t.Fatal("missing initial chest loot", id)
+				}
+			}
+			f.warp(f.place(q.NPC).point)
+			start := 0
+			if tc.legacy {
+				f.questItem("accepted:"+q.ID, 1)
+				start = tc.opened
+			} else if !f.questAction("quest:accept:" + q.ID) {
+				t.Fatal("missing quest offer")
+			}
+			check := func(want int) {
+				t.Helper()
+				if got := f.progress(q); got != want || f.done(q.ID) || (f.hostStatus(q) == "ready") != (want == q.Goal) {
+					t.Fatalf("expected %d distinct sites, got %d (%s)", want, got, f.hostStatus(q))
+				}
+			}
+			check(start)
+			f = reloadOrders(t, f)
+			check(start)
+			if !tc.legacy {
+				at := f.anchor()
+				v := pulse(f, fieldCommand{Action: "use:" + openedSites[0]})
+				if f.anchor() != at || len(v.Path) != 0 || f.pending != "" {
+					t.Fatal("remote inspection started travel")
+				}
+				check(0)
+			}
+			for i := start; i < q.Goal; i++ {
+				id := q.Chests[i]
+				site := f.place(id)
+				var frame fieldFrame
+				f.questFrame(&frame)
+				next := ""
+				for _, row := range frame.Quests {
+					if row.ID == q.ID {
+						next = row.Action
+					}
+				}
+				if next != "use:"+id {
+					t.Fatalf("journal pointed to %q instead of %s", next, id)
+				}
+				approach := site.point.add(point{Z: 1.1})
+				f.warp(approach)
+				if !f.near(site) {
+					t.Fatal("bad approach", id)
+				}
+				for j := range f.Foes {
+					enemy := &f.Foes[j]
+					if enemy.point.dist(site.point) < 12 {
+						enemy.HP, enemy.Respawn = 0, 600
+					}
+				}
+				verb := "Open"
+				loot := 1
+				if i >= tc.offset && i < tc.offset+tc.opened {
+					verb, loot = "Inspect", 0
+				}
+				if opt, ok := f.siteAction(site); !ok || !strings.HasPrefix(opt.Label, verb) {
+					t.Fatalf("expected %s for %s, got %+v", verb, id, opt)
+				}
+				gold, serial, gear, opened := f.Gold, f.Serial, len(f.Equipment), f.Marks["chest"]
+				goods := maps.Clone(f.Goods)
+				for attempt := range 2 {
+					v := pulse(f, fieldCommand{Action: "use:" + id})
+					check(i + 1)
+					if f.anchor() != approach || len(v.Path) != 0 {
+						t.Fatal("moved to check chest", id)
+					}
+					if f.Refill[id] != 1 || f.Gold != gold+18*loot || f.Serial != serial+loot || len(f.Equipment) != gear+loot || f.Marks["chest"] != opened+loot || !maps.Equal(f.Goods, goods) {
+						t.Fatalf("%s attempt %d changed chest loot incorrectly: %s", id, attempt, v.Message)
+					}
+					if _, ok := f.siteAction(site); ok {
+						t.Fatal("credited chest can still be inspected", id)
+					}
+					if attempt == 0 {
+						f = reloadOrders(t, f)
+						check(i + 1)
+					}
+				}
+			}
+			for _, id := range openedSites {
+				if _, ok := f.siteAction(f.place(id)); ok {
+					t.Fatal("unneeded inspection", id)
+				}
+			}
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:"+q.ID) || f.questAction("quest:"+q.ID) {
+				t.Fatal("expected exactly one watch quest reward")
+			}
+			for _, id := range openedSites {
+				if _, ok := f.siteAction(f.place(id)); ok {
+					t.Fatal("inspection remained available after turn-in", id)
+				}
+			}
+		})
+	}
+}

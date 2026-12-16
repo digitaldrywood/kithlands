@@ -16,7 +16,13 @@ type questWitness struct {
 	NPC, Line, Reply string
 }
 
+type questRevisit struct {
+	Sites                        []string
+	Verb, Description, Objective string
+}
+
 type questDef struct {
+	Revisit                                                       *questRevisit
 	Witnesses                                                     []questWitness
 	LegacyCredit                                                  bool
 	Salvage                                                       []string
@@ -39,6 +45,7 @@ type fieldQuests struct {
 	Marks          map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Supply      string `json:"supply,omitempty"`
 	Offer       bool   `json:"offer,omitempty"`
 	Region      string `json:"region,omitempty"`
 	Level       int    `json:"level,omitempty"`
@@ -81,9 +88,29 @@ func (f *fieldSession) initQuests(dir string) error {
 		return err
 	}
 	known := map[string]bool{"": true}
+	inspections := map[string]bool{}
 	for _, q := range f.questBook {
 		if q.Level < 1 || q.Level > len(f.rules.Levels) || known[q.ID] || !known[q.After] || q.Goal <= 0 || f.place(q.NPC).Kind != "npc" || !f.validDestination(q) || (q.Event == "") == (q.Item == "") {
 			return fmt.Errorf("invalid quest %q", q.ID)
+		}
+		sites := q.Chests
+		if r := q.Revisit; r != nil {
+			if len(sites) > 0 || len(r.Sites) < 2 || r.Verb == "" || r.Description == "" || r.Objective == "" {
+				return fmt.Errorf("invalid revisit %q", q.ID)
+			}
+			sites = r.Sites
+			for _, id := range sites {
+				kind := f.place(id).Kind
+				if kind != "dial" && kind != "sigil" {
+					return fmt.Errorf("invalid revisit site %q", id)
+				}
+			}
+		}
+		for _, id := range sites {
+			if inspections[id] {
+				return fmt.Errorf("duplicate inspection site %q", id)
+			}
+			inspections[id] = true
 		}
 		known[q.ID] = true
 	}
@@ -345,10 +372,81 @@ func (f *fieldSession) guardianObjective(id string) bool {
 }
 
 func (f *fieldSession) done(id string) bool { return id == "" || f.Marks["done:"+id] > 0 }
+func (f *fieldSession) revisiting(q questDef) bool {
+	return q.Revisit != nil && (f.Marks["revisit:"+q.ID] > 0 || f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && f.Marks[q.Event] > 0)
+}
+
+func (f *fieldSession) beginInspection(q questDef) {
+	for _, id := range q.Chests {
+		if f.Refill[id] != 0 {
+			f.questItem("inspect:"+id, 1)
+		}
+	}
+	if f.revisiting(q) {
+		f.questItem("revisit:"+q.ID, 1)
+		for _, id := range q.Revisit.Sites {
+			f.questItem("inspect:"+id, 1)
+		}
+	}
+}
+
+func (f *fieldSession) nextInspection(q questDef) fieldSite {
+	for _, id := range q.Revisit.Sites {
+		if f.Marks["inspect:"+id] > 0 {
+			return f.place(id)
+		}
+	}
+	return fieldSite{}
+}
+
+func (f *fieldSession) inspectionLabel(s fieldSite) string {
+	for _, q := range f.questBook {
+		if q.Revisit != nil && slices.Contains(q.Revisit.Sites, s.ID) {
+			return q.Revisit.Verb + " " + s.Name
+		}
+	}
+	return "Inspect " + s.Name
+}
+
+func (f *fieldSession) finishInspections(q questDef) {
+	if len(q.Chests) > 0 && f.progress(q) >= q.Goal {
+		for _, id := range q.Chests {
+			delete(f.Marks, "inspect:"+id)
+		}
+	}
+}
+
+func (f *fieldSession) inspectSite(s fieldSite) bool {
+	key := "inspect:" + s.ID
+	if f.Marks[key] == 0 {
+		return false
+	}
+	delete(f.Marks, key)
+	f.events = append(f.events, fieldEvent{Kind: "inspect", Actor: fmt.Sprint(f.Leader), Target: s.ID})
+	f.dirty = true
+	if s.Kind == "sigil" && f.Marks["visit:"+s.ID] == 0 {
+		f.questItem("visit:"+s.ID, 1)
+		f.questItem("bells", 1)
+	}
+	for _, q := range f.questBook {
+		if slices.Contains(q.Chests, s.ID) || q.Revisit != nil && slices.Contains(q.Revisit.Sites, s.ID) {
+			q = f.questDirections(q)
+			n := min(f.progress(q), q.Goal)
+			f.Progress.Message = fmt.Sprintf("%s · %d / %d", s.Name, n, q.Goal)
+			if n == q.Goal {
+				f.finishInspections(q)
+				f.Progress.Message += " · Return to " + f.place(q.NPC).Name
+			}
+			break
+		}
+	}
+	return true
+}
+
 func (f *fieldSession) openedChests(q questDef) int {
 	n := 0
 	for _, id := range q.Chests {
-		if f.Refill[id] != 0 {
+		if f.Refill[id] != 0 && f.Marks["inspect:"+id] == 0 {
 			n++
 		}
 	}
@@ -362,6 +460,18 @@ func (f *fieldSession) deliveryCount(q questDef) int {
 func (f *fieldSession) progress(q questDef) int {
 	if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && (q.Companion == "" || !f.memoryAccepted(q)) {
 		return 0
+	}
+	if f.revisiting(q) {
+		n := 0
+		for _, id := range q.Revisit.Sites {
+			if f.Marks["inspect:"+id] == 0 {
+				n++
+			}
+		}
+		if q.Goal < len(q.Revisit.Sites) && n < len(q.Revisit.Sites) {
+			return 0
+		}
+		return min(n, q.Goal)
 	}
 	if len(q.Witnesses) > 0 {
 		if count, ok := f.Marks["witness:"+q.ID]; ok {
@@ -490,6 +600,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			dest = npc
 		}
 		active := !offer && !row.Ready && !row.Done
+		if active && dest.Kind == "merchant" {
+			row.Supply = q.Item
+		}
 		if court {
 			switch {
 			case f.anchor().Z < -34:
@@ -499,6 +612,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				}
 			case active && q.Event == "kill:warden_hound" && f.Marks["amber:opened"] > 0:
 				dest = f.place("amber_arch")
+			case active && f.revisiting(q) && q.To == "amber_gate":
+				dest = f.nextInspection(q)
+				row.Objective = q.Revisit.Verb + " " + dest.Name
 			case active && (q.ID == "orchard" || q.Event == "kill:warden_hound"):
 				tree := f.court.nextTree[f.lights()]
 				dest = f.place(f.court.Wings[tree].Site.ID)
@@ -513,6 +629,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 				if active && q.Event == "kill:boss" {
 					dest = fieldSite{}
 				}
+			case active && f.revisiting(q) && q.To == "gateway":
+				dest = f.nextInspection(q)
+				row.Objective = q.Revisit.Verb + " " + dest.Name
 			case active && (q.ID == "bells" || q.Event == "kill:boss"):
 				dest = f.place("vault_seal")
 				for _, bell := range []string{"dawn", "dusk"} {
@@ -528,9 +647,12 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if active && !court && (!inside || f.anchor().X <= 285) {
 			for _, id := range q.Chests {
 				site := f.place(id)
-				if f.Refill[id] == 0 && inside == (site.X > 150) {
+				if (f.Refill[id] == 0 || f.Marks["inspect:"+id] > 0) && inside == (site.X > 150) {
 					dest = site
 					row.Objective = q.Objective + " · " + site.Name
+					if f.Marks["inspect:"+id] > 0 {
+						row.Objective = "Inspect " + site.Name
+					}
 					break
 				}
 			}
@@ -575,6 +697,7 @@ func (f *fieldSession) questAction(action string) bool {
 	}
 	for _, q := range f.openBook() {
 		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
+			f.beginInspection(q)
 			f.questItem("accepted:"+q.ID, 1)
 			f.startHunt(q)
 			if len(q.Witnesses) > 0 {
@@ -591,6 +714,9 @@ func (f *fieldSession) questAction(action string) bool {
 			return false
 		}
 		f.questItem("done:"+q.ID, 1)
+		for _, id := range q.Chests {
+			delete(f.Marks, "inspect:"+id)
+		}
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
@@ -642,7 +768,7 @@ func (f *fieldSession) questSite(s fieldSite) bool {
 		f.visitLock(s)
 		return true
 	}
-	if f.bellSite(s) || f.courtSite(s) {
+	if f.bellSite(s) || f.inspectSite(s) || f.courtSite(s) {
 		return true
 	}
 	key := "visit:" + s.ID

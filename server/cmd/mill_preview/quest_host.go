@@ -196,6 +196,9 @@ func (f *fieldSession) hostCard() *councilCard {
 		return nil
 	}
 	q := f.questDirections(selected)
+	if f.revisiting(q) {
+		count = f.progress(q)
+	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
 	var loot []string
 	if q.Benefit != "" {
@@ -356,6 +359,12 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
+	q = f.supplyDirections(q)
+	if f.revisiting(q) {
+		q.Description = q.Revisit.Description
+		q.Objective = q.Revisit.Objective
+		q.Goal = len(q.Revisit.Sites)
+	}
 	if w, ok := f.nextWitness(q); ok {
 		q.To = w.NPC
 		q.Objective = "Speak to " + f.place(w.NPC).Name

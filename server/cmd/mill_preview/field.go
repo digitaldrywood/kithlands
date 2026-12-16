@@ -817,7 +817,7 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 	if f.near(site) {
 		return false
 	}
-	if site.questSite() {
+	if site.questSite() || f.Marks["inspect:"+id] > 0 {
 		return true
 	}
 	var journal fieldFrame
@@ -844,8 +844,8 @@ func (f *fieldSession) useSite(id string) {
 	}
 	for _, s := range f.world.Sites {
 		if s.ID == id {
-			if s.Kind == "ferry" && !f.near(s) {
-				f.Progress.Message = "Move closer to board."
+			if (s.Kind == "ferry" || f.Marks["inspect:"+id] > 0) && !f.near(s) {
+				f.Progress.Message = "Move closer to interact."
 				return
 			}
 			f.pending = id

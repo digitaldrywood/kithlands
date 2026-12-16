@@ -1145,7 +1145,11 @@ func play_event(hit: Dictionary) -> void:
 	var target = actors.get(hit.target)
 	if hit.kind == "inspect":
 		if source and source.visible and sites.has(hit.target):
-			source.study_object(sites[hit.target])
+			var subject: Dictionary = sites[hit.target]
+			if subject.kind in ["dial", "sigil", "chest"]:
+				subject = subject.duplicate()
+				subject.prop = "treasure" if subject.kind == "chest" else "gate"
+			source.study_object(subject)
 		return
 	if hit.kind == "gather":
 		if source and source.visible:

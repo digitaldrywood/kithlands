@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Work after early exploration
+
+[Mac at Dawn and Elm, Chrome at the Reliquary](proofs/expedition-revisit-5cwbhFga/inspections.webp). Players who ring a bell before accepting Linn’s job must now strike both with her tuning fork. A restored Amber Court offers three sap samples in place of the switch puzzle. Tor’s watch quest accepts three distinct chests, including inspections of emptied chests. These visits leave the gates open and never pay treasure twice. Three completed but unclaimed fixtures written with server code from 64499130 still paid once. TestRevisitSolvedSites and TestWatchChestInspections cover early visits, reverse order, reloads, range and partial credit.
+
+[Water on credit](proofs/expedition-revisit-5cwbhFga/ingredients.webp) shows the tracked merchant fallback for a leader without Herbalism. With one sage already packed, Chrome selected sage at Bram’s, confirmed two purchases and pointed back to Tess with three sage and nine gold left. TestCompanionSupplyDirections checked available alternatives across the companion deliveries. Shop selection changes no inventory on its own.
+
+Screen checks used prepared saves. The final field suite passed 596 tests with 20 optional skips. The separate seed 2048 grand pilgrimage passed 45 checkpoints before the last animation and shop refinements. Archived saves, data checks, balance simulation, Go vet, build, non-field tests and the journal, quest host, quest sheet, inspection, trade and satchel checks passed. The local preview matched the final export and shared data.
+
 ## December 15 · Tess and the river ferry
 
 [Closed ferry and turn-in on Mac, outbound crossing in Chrome](proofs/expedition-ferry-8nmbBez7/passage.webp). The level 4 follow-up to Tess’s flax delivery requires two level 4 Mill Bats at Ferry Landing and two level 5 Mill Bats in Briarwild. The offer, journal and receipt include free passage. Turn-in repairs both boats and leaves the party beside Tess. Click the boat or press F at the bank for an instant crossing. Screen checks used prepared saves. Chrome registered a click each way and returned to Wheelhouse Landing.

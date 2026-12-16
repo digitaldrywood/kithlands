@@ -58,6 +58,7 @@ it complete.
 - [x] Walk all 18 guide routes from the solo spawn. Require [route confirmation](proofs/expedition-guides-KbDpFpME/choice.webp) and [in-person turn-in](proofs/expedition-guides-KbDpFpME/rewards.webp), apply level-one XP and preserve earlier completions.
 - [x] Keep the party at camp during [rescue and return voyage acceptance](proofs/expedition-departure-k0lg3MCy/rescue.webp). Move accepted trips from [Offers to Active](proofs/expedition-departure-k0lg3MCy/journal.webp), remember them on reload and resume existing runs at their checkpoint.
 - [x] Give Tess a level 4 follow-up hunt with separate local quotas and a permanent [two-way ferry](proofs/expedition-ferry-8nmbBez7/passage.webp). Require in-person acceptance, turn-in and boarding.
+- [x] Require [fresh work after early exploration](proofs/expedition-revisit-5cwbhFga/inspections.webp) in the Sunken Vault, Amber Court and watch chests. Preserve accepted saves and keep gates open. Show [available supplies](proofs/expedition-revisit-5cwbhFga/ingredients.webp) for untrained companion deliveries and focus the right shop item.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
