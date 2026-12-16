@@ -49,6 +49,9 @@ func verify() -> void:
 		check(ResourceLoader.exists(source), "Frontier scene absent from pack")
 	else:
 		source = "res://assets/region_origins.glb"
+	if failed:
+		quit(1)
+		return
 	var scene: Node = load(source).instantiate()
 	var host := Display.new()
 	root.add_child(host)
