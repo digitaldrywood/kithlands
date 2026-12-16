@@ -9,6 +9,77 @@ import (
 	"testing"
 )
 
+func TestCraftBudgetReservesIngredients(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 0
+	f.setCount("mint", 0)
+	r, ok := f.questRecipe(questDef{Event: "craft:broth"})
+	if !ok {
+		t.Fatal("missing broth recipe")
+	}
+	hint := f.craftBudget(r, 0)
+	if !strings.Contains(hint, "5 short") || !strings.Contains(hint, "Brown trout near Pine Trail") || strings.Contains(hint, "Brook trout") {
+		t.Fatal("expected to keep the fish needed for cooking", hint)
+	}
+	f.schoolAction("learn:Herbalism")
+	if hint := f.craftBudget(r, 0); hint != "" {
+		t.Fatal("herbalists can gather both ingredients", hint)
+	}
+}
+
+func TestCommissionBudget(t *testing.T) {
+	f := fresh(t)
+	f.openSchool()
+	f.Gold = 7
+	f.setCount("mint", 0)
+	f.setCount("sage", 0)
+	f.warp(f.place("farmer").point)
+	if !f.questAction("quest:accept:brew") {
+		t.Fatal("missing order")
+	}
+	check := func(want string, fishing bool) {
+		t.Helper()
+		var view fieldFrame
+		f.questRows(&view)
+		for _, row := range view.Quests {
+			if row.ID == "brew" {
+				if !strings.Contains(row.Description, want) || strings.Contains(row.Description, "Catch Brook trout near Kingfisher Camp") != fishing {
+					t.Fatalf("wanted %q, fishing=%t, got %s", want, fishing, row.Description)
+				}
+				return
+			}
+		}
+		t.Fatal("lost order")
+	}
+	check("Next batch · 13 gold (11 supplies + 2 fee) · 6 short", true)
+	check("Sell 2 at "+f.place("market").Name+" for 6 gold", true)
+	spot := f.place("millrace")
+	f.warp(spot.point)
+	for range 2 {
+		f.Elapsed = max(f.Elapsed, f.Refill[spot.ID])
+		if !f.useFacility(spot, spot.ID) {
+			t.Fatal("could not fish at camp")
+		}
+	}
+	f.warp(f.place("market").point)
+	pulse(f, fieldCommand{Action: "sell:brook"})
+	check("3 short", true)
+	pulse(f, fieldCommand{Action: "sell:brook"})
+	check("13 gold (11 supplies + 2 fee)", false)
+	pulse(f, fieldCommand{Action: "buy:mint"})
+	check("8 gold (6 supplies + 2 fee)", false)
+	pulse(f, fieldCommand{Action: "buy:sage"})
+	check("Commission fee · 2 gold", false)
+	f.warp(f.place("farmer").point)
+	f.openQuestHost("farmer")
+	f.reply("reply:topic:brew")
+	f.reply("reply:commission:brew:0")
+	if f.Gold != 0 || f.Marks["order:brew"] != 1 {
+		t.Fatal("wrong commission expense", f.Gold, f.Progress.Message)
+	}
+}
+
 func TestVillageCommission(t *testing.T) {
 	for _, id := range []string{"brew", "smith"} {
 		t.Run(id, func(t *testing.T) {

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Paying for a crafting order
+
+Press J after accepting The blue bottles from Tess. A novice with seven gold needs eleven for herbs and two for the commission. Two Brook trout sold at Bram’s cover the six-gold gap. Inspected the [Mac journal](proofs/expedition-budget-aSqMWfvz/mac.webp) and [Chrome journal](proofs/expedition-budget-aSqMWfvz/web.webp) at 1087 × 843. The quote uses the current bag, professions and market prices. The fishing suggestion skips the recipe’s own fish. TestCommissionBudget caught and sold both fish, bought the herbs and paid the fee. TestCraftBudgetReservesIngredients checked the alternative fish for broth and the gatherer’s zero-cost route. The quest supply, solo patrol, abbey, orchard and commission tests passed, along with go vet ./cmd/mill_preview, make validate-data and make balance-sim.
+
 ## December 16 · Loading an older gathering order
 
 The loader now checks each reserved drop against its quest and patch. TestLegacySprigDrops saved both sprigs with only Lantern Ruins harvested, reloaded twice, picked up the Long Road sprig and verified a single turn-in. The archive test resumed 14 historical saves and one reconstructed stale save across 30 fixed quest levels. In the reconstructed save [Metal](proofs/expedition-reload-bwmqs6O6/mac.webp) and [Chrome](proofs/expedition-reload-bwmqs6O6/web.webp) showed 2/2, the route to Old Tor, ten gold and a Stonecut edge. No quest marker remained on the ordinary loot. Go vet and targeted loot and gathering tests passed.

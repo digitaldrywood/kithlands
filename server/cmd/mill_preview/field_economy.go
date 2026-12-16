@@ -227,6 +227,7 @@ type economyRules struct {
 	Icons                map[string]string
 	Materials, Equipment []fieldItem
 	Vendor               map[string]int
+	FishingIncome        []struct{ Site, Landmark string }
 	Nodes                map[string]struct {
 		Item, Profession string
 		Seed             string `json:"-"`
@@ -319,6 +320,12 @@ func (f *fieldSession) initEconomy(dir string) error {
 	for id, node := range e.Nodes {
 		if !slices.Contains(e.Professions, node.Profession) || f.material(node.Item).ID == "" || node.Delay <= 0 {
 			return fmt.Errorf("invalid gathering node %s", id)
+		}
+	}
+	for _, tip := range e.FishingIncome {
+		spot, landmark := f.place(tip.Site), f.place(tip.Landmark)
+		if spot.Kind != "fish" || e.Nodes[tip.Site].Item == "" || landmark.Name == "" || spot.dist(landmark.point) > 15 {
+			return fmt.Errorf("invalid fishing directions at %s", tip.Site)
 		}
 	}
 	if err := f.readPatterns(dir); err != nil {

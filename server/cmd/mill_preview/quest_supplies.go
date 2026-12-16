@@ -133,6 +133,52 @@ func (f *fieldSession) practiceRecipe(goal fieldRecipe) (fieldRecipe, bool) {
 	return fallback, fallback.ID != ""
 }
 
+func (f *fieldSession) craftBudget(r fieldRecipe, fee int) string {
+	shop := f.place("market")
+	market := f.economy.Exchange.Markets[shop.ID]
+	cost := 0
+	for id, n := range r.Needs {
+		missing := n - f.count(id)
+		if missing <= 0 {
+			continue
+		}
+		if node, ok := f.economy.Nodes[f.economy.valeSources[id]]; ok && f.hasProfession(node.Profession) {
+			continue
+		}
+		price, sold := f.ask(market, id)
+		if !sold {
+			return ""
+		}
+		cost += price * missing
+	}
+	total := cost + fee
+	if total == 0 {
+		return ""
+	}
+	line := fmt.Sprintf("Next batch · %d gold", total)
+	if cost == 0 {
+		line = fmt.Sprintf("Commission fee · %d gold", fee)
+	} else if fee > 0 {
+		line += fmt.Sprintf(" (%d supplies + %d fee)", cost, fee)
+	}
+	short := total - f.Gold
+	if short <= 0 {
+		return line + "\n"
+	}
+	line += fmt.Sprintf(" · %d short\n", short)
+	for _, tip := range f.economy.FishingIncome {
+		node := f.economy.Nodes[tip.Site]
+		fish := f.material(node.Item)
+		price := f.localBid(fish, shop.ID)
+		if r.Needs[fish.ID] != 0 || !f.hasProfession(node.Profession) || price <= 0 {
+			continue
+		}
+		quantity := (short + price - 1) / price
+		return line + fmt.Sprintf("Catch %s near %s. Sell %d at %s for %d gold.\n", fish.Name, f.place(tip.Landmark).Name, quantity, shop.Name, quantity*price)
+	}
+	return line
+}
+
 func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSite) fieldSite {
 	r, ok := f.questRecipe(q)
 	if !ok {
@@ -152,7 +198,13 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 		row.Objective = fmt.Sprintf("Practice %s to rank %d · %s", r.Profession, r.Level, name)
 		r, batches = lesson, 1
 	}
+	fee := 0
+	if !trained {
+		fee = q.Commission
+	}
+	budget := f.craftBudget(r, fee)
 	if f.stocked(r) {
+		row.Description = budget + row.Description
 		if trained {
 			row.Recipe = r.ID
 		} else if f.Gold < q.Commission {
@@ -167,7 +219,11 @@ func (f *fieldSession) craftLead(q questDef, row *journalEntry, station fieldSit
 			list = append(list, fmt.Sprintf("%s ×%d", f.material(id).Name, n))
 		}
 	}
-	row.Description = row.Objective + "\nStill needed · " + strings.Join(list, ", ") + "\n" + row.Description
+	task := row.Objective + "\n"
+	if fee > 0 {
+		task = "Commission from " + station.Name + "\n"
+	}
+	row.Description = budget + "Still needed · " + strings.Join(list, ", ") + "\n" + task + row.Description
 	for _, id := range items {
 		missing := r.Needs[id] - f.count(id)
 		if missing <= 0 {

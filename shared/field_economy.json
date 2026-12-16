@@ -363,6 +363,10 @@
     {"id":"blossom","name":"Moonblossom","icon":"herb","description":"Grow flowers for enchanting. Seeds sold at market.","stock":"blossom_seed","duration":60,"level":2,"yield":2},
     {"id":"sunroot","name":"Sunroot","icon":"herb","description":"Seeds sold at market.","stock":"sunroot_seed","duration":80,"level":3,"yield":2}
   ],
+  "fishingIncome":[
+    {"site":"millrace","landmark":"camp"},
+    {"site":"crossing","landmark":"pine_trail"}
+  ],
   "nodes":{
     "mint":{"item":"mint","profession":"Herbalism","delay":25},
     "apiary":{"item":"honey","profession":"Farming","delay":65},
