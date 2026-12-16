@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -103,6 +105,85 @@ func TestFixedWorldAcrossLevels(t *testing.T) {
 	}
 	check()
 	t.Logf("%d patrols and %d journal entries across %d levels", len(patrols), len(quests), len(f.rules.Levels))
+}
+
+func TestEveryJournalLevel(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	f.Lock = &lockRun{Phase: "done", Leg: 3, Captains: f.Lineup}
+	f.questItem("done:"+lockQuest, 1)
+	f.questItem("bells", 2)
+	f.questItem("kill:boss", 1)
+	type reward struct{ level, xp int }
+	crossing, delta := f.wild.Crossing, f.wild.Delta.Tale
+	expected := map[string]reward{
+		lockQuest:   {f.court.Dock.Level, f.court.Dock.XP},
+		bellQuest:   {f.reprise.Level, f.reprise.XP},
+		crossing.ID: {crossing.Level, crossing.XP},
+		delta.ID:    {delta.Level, delta.XP},
+	}
+	for _, book := range [][]questDef{f.questBook, f.court.Dock.Homecoming, f.memories} {
+		for _, q := range book {
+			expected[q.ID] = reward{q.Level, q.XP}
+			if q.Companion == "" && q.After != "" {
+				f.questItem("done:"+q.After, 1)
+			}
+		}
+	}
+	for _, r := range f.wild.Regions {
+		expected[r.ID] = reward{r.Level, r.XP}
+		expected[r.Hunt.Host] = reward{r.Level, r.Hunt.XP}
+		f.questItem(r.Hunt.Host, 1)
+	}
+	for _, d := range f.storyDefs {
+		expected[detourID(d.ID)] = reward{d.Detour.Level, d.Detour.XP}
+	}
+	for i, threshold := range f.rules.Levels {
+		f.awardXP(threshold - f.Progress.XP)
+		if f.activeLevel() != i+1 {
+			t.Fatalf("expected hero level %d", i+1)
+		}
+		view := fieldFrame{}
+		f.questFrame(&view)
+		f.wildFrame(&view)
+		leader := f.Lineup[0]
+		for _, d := range f.storyDefs {
+			f.detourFrame(d, &view)
+			f.Lineup[0] = d.ID
+			f.Marks["completed_origin:"+d.ID] = 1
+			for branch := range 2 {
+				f.Marks["done:"+memoryID(d.ID, branch)] = 1
+				f.Marks["done:"+memoryID(d.ID, 2)] = 1
+				f.questFrame(&view)
+				delete(f.Marks, "done:"+memoryID(d.ID, branch))
+				delete(f.Marks, "done:"+memoryID(d.ID, 2))
+			}
+			delete(f.Marks, "completed_origin:"+d.ID)
+		}
+		f.Lineup[0] = leader
+		seen := make(map[string]bool)
+		for _, q := range view.Quests {
+			want := expected[q.ID]
+			if q.Level < 1 || q.Level > len(f.rules.Levels) || q.Level != want.level {
+				t.Fatalf("hero %d, %s level %d, expected %d", i+1, q.ID, q.Level, want.level)
+			}
+			xp := questRewardXP(i+1, want.level, want.xp)
+			if !strings.HasPrefix(q.Reward, fmt.Sprintf("%d XP", xp)) {
+				t.Fatalf("hero %d, %s expected %d XP, got %q", i+1, q.ID, xp, q.Reward)
+			}
+			seen[q.ID] = true
+		}
+		for id := range expected {
+			if !seen[id] {
+				t.Errorf("hero %d missing %s", i+1, id)
+			}
+		}
+		if t.Failed() {
+			return
+		}
+	}
+	t.Logf("%d journal entries across %d levels", len(expected), len(f.rules.Levels))
 }
 
 func TestVeteranValeRewards(t *testing.T) {

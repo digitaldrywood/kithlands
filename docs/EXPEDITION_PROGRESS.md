@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Fixed quest levels and XP previews
+
+TestEveryJournalLevel checks 76 journal entries across all 15 hero levels, including both branches of each companion story. It sets prerequisites directly so that every entry appears. It compares each level and XP preview with the authored reward and the XP curve. TestFixedWorldAcrossLevels checks 178 patrols for changes in level, health and power. The [vanilla XP formulas](https://github.com/vmangos/wiki/blob/master/docs/XP-and-Leveling.md) and [quest XP reference](https://warcraft.wiki.gg/wiki/Exp) describe the relative rewards. Kithlands keeps its own base amounts and rounds to whole XP. Walking each route and judging its objectives remain separate checks.
+
 ## December 15 · Underleaf springs
 
 [Watering and refilling](proofs/expedition-springs-BzAa4dHP/springs.webp) show the alder on Mac and the hazel in Chrome. The first cup comes from Linn. After each watering, choose a working spring to refill at. Turning in the level-one errand opens [three herb patches](proofs/expedition-springs-BzAa4dHP/herbs.webp) for trained herbalists. The images show Moonblossom on Mac and Rusted fern in Chrome. Existing progress determines which springs flow.

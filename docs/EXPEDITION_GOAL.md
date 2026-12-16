@@ -48,6 +48,7 @@ it complete.
 - [x] Show [cloth ribbons and working lanterns](proofs/expedition-lamps-8DLXbGul/signals.webp) on the selected survey sites. Verify darkness at the spared gate and restore both selected sites after loading.
 - [x] Replace repeated brush strokes with [three observations and collection decisions](proofs/expedition-garden-SrNrVw7F/blooms.webp). Verify wrong answers, interruptions, partial saves, animated moths and [portrait touch input](proofs/expedition-garden-SrNrVw7F/dawn.webp).
 - [x] Let Oren [refill the cup at awakened trees](proofs/expedition-springs-BzAa4dHP/springs.webp). Check saved refills, [herbalist harvests](proofs/expedition-springs-BzAa4dHP/herbs.webp) and regrowth after turn-in.
+- [x] Check 76 journal levels and XP previews at every hero level. Verify fixed level, health and power for 178 patrols.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
