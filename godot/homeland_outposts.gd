@@ -145,7 +145,11 @@ func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> 
 	return selected
 
 
-func refresh(state: Dictionary, still := false) -> void:
+func refresh(state: Dictionary, still := false, gathering := "") -> void:
+	for id in worksites:
+		var bench: QuayWork = worksites[id]
+		if is_instance_valid(bench):
+			bench.activity(id == gathering, still)
 	for n in apparatus.size():
 		apparatus[n].still = still
 		apparatus[n].engaged = bool(int(state.get("lit", 0)) & (1 << n))

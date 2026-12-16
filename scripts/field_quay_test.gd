@@ -49,6 +49,19 @@ func _run() -> void:
 				bench.hide()
 				check(posts.pick(camera, target, [id], touch) == "", id + " hidden")
 				bench.show()
+	var mill: QuayWork = posts.worksites.detour_alden_work_2
+	var oven: QuayWork = posts.worksites.detour_alden_work_3
+	posts.refresh({}, false, "detour_alden_work_2")
+	mill._process(.1)
+	check(mill.plume.emitting and mill.moving.rotation.y > 0. and not oven.hearth.visible, "Grinding should animate only the mill")
+	posts.refresh({}, false, "detour_alden_work_3")
+	mill._process(.5)
+	check(not mill.plume.emitting and not mill.is_processing(), "Idle mill must coast to rest")
+	check(oven.hearth.visible and oven.moving.visible and oven.plume.emitting, "Oven did not ignite")
+	posts.refresh({}, true, "detour_alden_work_3")
+	check(oven.hearth.visible and not oven.is_processing() and not oven.plume.emitting, "Reduced motion oven must stay still")
+	posts.refresh({}, true, "detour_alden_work_2")
+	check(not mill.is_processing() and not mill.plume.emitting and not oven.hearth.visible, "Interrupted or reduced motion work left effects active")
 	stage.free()
 	check(posts.pick(camera, target, posts.worksites.keys(), false) == "", "Stale target after leaving Alden")
 	if not failed:

@@ -21,6 +21,9 @@ const WORK := [
 	"herbs",
 	"apple",
 	"apiary",
+	"wheat",
+	"grind",
+	"bake",
 	"redcap",
 	"weave",
 	"stitch",
@@ -207,7 +210,7 @@ func _contact(actor: Node3D, kind: String) -> void:
 	if kind in LABOR.HARVEST:
 		var hand: Node3D = job._ik.left
 		var reach := rig.to_local(hand.to_global(job._ik.LEFT))
-		if kind == "apiary":
+		if kind in ["apiary", "wheat"]:
 			_check(reach.y > .62 and reach.y < .9, actor, kind, "missed the hive")
 		else:
 			_check(reach.y < .36, actor, kind, "plant out of reach")
@@ -228,6 +231,11 @@ func _contact(actor: Node3D, kind: String) -> void:
 			var end: Vector3 = start + stream.speeds[i] * sqrt(maxf(0., height / 4.905))
 			end.y -= height + .02
 			_check(height > 0. and end.distance_to(job.focus) < .45, actor, kind, "missed bed")
+		return
+	if kind in ["grind", "bake"]:
+		var hand := rig.to_local(tool.global_position)
+		_check(hand.y > .78 and hand.y < 1.65, actor, kind, "missed work surface")
+		_check(not kit.visible, actor, kind, "duplicate workstation")
 		return
 	if kind == "fish":
 		var tip := tool.to_global(Vector3(0, -.27, 1.53))

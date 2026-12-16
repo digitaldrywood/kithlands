@@ -2,6 +2,12 @@ extends Node3D
 
 static var models := {}
 var stand := MeshInstance3D.new()
+var moving: MeshInstance3D
+var plume: CPUParticles3D
+var hearth: OmniLight3D
+var running := false
+var speed := 0.
+var clock := 0.
 
 
 func build(site: Dictionary) -> void:
@@ -26,10 +32,110 @@ func build(site: Dictionary) -> void:
 		finish.roughness = .83
 		mesh.surface_set_material(0, finish)
 		models[key] = mesh
+		if site.model in ["Bushel", "Kettle"]:
+			var detail := Workshop.new(key)
+			if site.model == "Bushel":
+				detail.runner()
+			else:
+				detail.flames()
+				finish = StandardMaterial3D.new()
+				finish.vertex_color_use_as_albedo = true
+				finish.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				finish.emission_enabled = true
+				finish.emission = Color("ff6b0a")
+				finish.emission_energy_multiplier = .91
+			var part := detail.finish()
+			part.surface_set_material(0, finish)
+			models[key + "_moving"] = part
 	stand.mesh = models[key]
 	stand.visibility_range_end = 38.
 	stand.rotation.y = .27 if int(site.index) % 2 == 0 else -.27
+	set_process(false)
+	if models.has(key + "_moving") and not moving:
+		moving = MeshInstance3D.new()
+		moving.mesh = models[key + "_moving"]
+		moving.visibility_range_end = stand.visibility_range_end
+		stand.add_child(moving)
+		if site.model == "Kettle":
+			moving.position = Vector3(0., .858, .866)
+			moving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			moving.hide()
+			hearth = OmniLight3D.new()
+			hearth.position = Vector3(0., 1.01, 1.04)
+			hearth.omni_range = 1.42
+			hearth.light_color = Color("ff9e40")
+			hearth.hide()
+			stand.add_child(hearth)
+		_plume()
 
+
+func _plume() -> void:
+	var soft := GradientTexture2D.new()
+	soft.width = 32
+	soft.height = 32
+	soft.gradient = Gradient.new()
+	soft.gradient.colors = PackedColorArray([Color.WHITE, Color.TRANSPARENT])
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(.5, .5)
+	soft.fill_to = Vector2(.5, 0.)
+	var surface := StandardMaterial3D.new()
+	surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	surface.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	surface.billboard_keep_scale = true
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	surface.vertex_color_use_as_albedo = true
+	surface.albedo_texture = soft
+	var puff := QuadMesh.new()
+	puff.size = Vector2.ONE * (.49 if hearth else .21)
+	puff.material = surface
+	plume = CPUParticles3D.new()
+	plume.emitting = false
+	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plume.mesh = puff
+	plume.amount = 15
+	plume.position = Vector3(.28, 1.94, -.26) if hearth else Vector3(.16, .75, .89)
+	plume.direction = Vector3.UP if hearth else Vector3.DOWN
+	plume.gravity = Vector3(.32, .11, 0.) if hearth else Vector3(.12, -.53, .06)
+	plume.initial_velocity_min = .38
+	plume.initial_velocity_max = .65
+	plume.spread = 14. if hearth else 33.
+	plume.lifetime = 1.55 if hearth else .41
+	plume.color = Color("c9b8a5") if hearth else Color("fff6d8")
+	plume.color_ramp = Gradient.new()
+	plume.color_ramp.offsets = PackedFloat32Array([0., .18, 1.])
+	plume.color_ramp.colors = PackedColorArray([Color(1., 1., 1., 0.), Color(1., 1., 1., .35 if hearth else .68), Color(1., 1., 1., 0.)])
+	stand.add_child(plume)
+
+
+func activity(working: bool, still: bool) -> void:
+	if not moving:
+		return
+	running = working and not still
+	if plume.emitting != running:
+		plume.emitting = running
+	plume.visible = not still
+	if hearth:
+		hearth.visible = working
+		moving.visible = working
+		if still:
+			moving.scale.y = 1.
+			hearth.light_energy = 1.22
+	if still:
+		speed = 0.
+	set_process(running or speed > 0.)
+
+
+func _process(delta: float) -> void:
+	if hearth:
+		clock = fmod(clock + delta, TAU)
+		var heat := .13 * sin(17. * clock) + .09 * sin(29. * clock)
+		moving.scale.y = 1. + heat
+		hearth.light_energy = 1.22 + heat * 1.64
+	else:
+		speed = move_toward(speed, 4.1 if running else 0., delta * 14.)
+		moving.rotation.y += speed * delta
+		if speed <= 0.:
+			set_process(false)
 
 
 func hit(camera: Camera3D, mouse: Vector2, touch: bool) -> bool:
@@ -38,7 +144,10 @@ func hit(camera: Camera3D, mouse: Vector2, touch: bool) -> bool:
 	var local := stand.global_transform.affine_inverse()
 	var origin := local * camera.project_ray_origin(mouse)
 	var ray := local.basis * camera.project_ray_normal(mouse)
-	return stand.get_aabb().grow(.16 if touch else .04).intersects_ray(origin, ray) != null
+	var bounds := stand.get_aabb()
+	if moving and not hearth:
+		bounds = bounds.merge(moving.get_aabb())
+	return bounds.grow(.16 if touch else .04).intersects_ray(origin, ray) != null
 
 
 class Workshop extends "res://errand_cargo.gd".Carrier:
@@ -82,20 +191,9 @@ class Workshop extends "res://errand_cargo.gd".Carrier:
 			slab(Vector3(.293 * (i-2), .706, 0), Vector3(.288, .119, 1.19), "b17a4b")
 		beam(Y * .76, Y * .93, .584, "827764", .6, 24)
 		beam(Y * .93, Y * .965, .55, "493931", .55, 24)
-		beam(Y * .965, Y * 1.14, .556, "a69a88", .556, 24)
-		beam(Y * 1.14, Y * 1.178, .556, "cdc3ac", .52, 24)
-		for i in 24:
-			var a := TAU * i / 24.
-			slab(Y * 1.18 + X.rotated(Y, a) * .357, Vector3(.31, .006, .012), "85765f", a + .29)
-		beam(Y * 1.175, Y * 1.21, .159, "4c3931", .16, 16)
-		beam(Y * 1.21, Y * 1.24, .134, "c68e38", .105, 12)
 		for i in 16:
 			var grain := Vector3(.16 + rng.randf_range(-.133, .133), .718, rng.randf_range(.626, .848))
 			slab(grain, Vector3(.027, .011, .031), "f4d397", rng.randf_range(-.9, .9))
-		var grip := Vector3(-.41, 1.18, -.16)
-		beam(grip, grip + .1 * Y, .087, "544032")
-		beam(grip + .1 * Y, grip + .415 * Y, .051, "945732", .068)
-		beam(grip + .415 * Y, grip + .45 * Y, .078, "cf983e")
 		slab(Vector3(.16, .683, .687), Vector3(.37, .055, .38), "986136", 0., -.05)
 		for side: float in [-1., 1.]:
 			slab(Vector3(.16 + .17 * side, .74, .687), Vector3(.035, .13, .38), "c59053")
@@ -104,6 +202,28 @@ class Workshop extends "res://errand_cargo.gd".Carrier:
 		beam(p + .345 * Y, p + .5 * Y, .278, "d3b78b", .202, 11)
 		beam(p + .5 * Y, p + .56 * Y, .215, "f5dcb2", .23, 11)
 		beam(p + .56 * Y, p + .61 * Y, .204, "ffeed8", .043, 11)
+
+
+	func runner() -> void:
+		beam(Y * .965, Y * 1.14, .556, "a69a88", .556, 24)
+		beam(Y * 1.14, Y * 1.178, .556, "cdc3ac", .52, 24)
+		for i in 24:
+			var a := TAU * i / 24.
+			slab(Y * 1.18 + X.rotated(Y, a) * .357, Vector3(.31, .006, .012), "85765f", a + .29)
+		beam(Y * 1.175, Y * 1.21, .159, "4c3931", .16, 16)
+		beam(Y * 1.21, Y * 1.24, .134, "c68e38", .105, 12)
+		var grip := Vector3(-.41, 1.18, -.16)
+		beam(grip, grip + .1 * Y, .087, "544032")
+		beam(grip + .1 * Y, grip + .415 * Y, .051, "945732", .068)
+		beam(grip + .415 * Y, grip + .45 * Y, .078, "cf983e")
+
+
+	func flames() -> void:
+		for i in 7:
+			var root := Vector3((i - 3) * .075, 0., 0.)
+			var top := root + Vector3(.036, .14 + rng.randf_range(.01, .11) - absf(root.x) * .3, 0.)
+			beam(root, top, .057, "ff6f18", .002, 6)
+			beam(root + Z * .036, top.lerp(root, .39) + Z * .036, .035, "ffe285", .002, 6)
 
 
 	func oven() -> void:

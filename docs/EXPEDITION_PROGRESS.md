@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · A working bread quay
+
+Kit’s tracker follows the current batch and names the destination when the basket is ready. The mill turns, flour falls into the sack and the oven lights up during work. Tested interrupted batches, saved supplies, three deliveries and the return to Kit. The preview suite passed 606 tests with 20 skips. Data validation, balance simulation, archived saves and 5,846 rig checks passed. Inspected [native work poses](proofs/expedition-quay-1JFMSvOL/work.webp) and [browser play](proofs/expedition-quay-1JFMSvOL/bread.webp) with isolated level-one saves positioned at each station. Browser clicks on wheat, mill and oven and F at Gull each sent one action without moving the hero. These checks cover individual interactions, not a fresh run across every homeland.
+
 ## December 15 · Kingfisher Bridge
 
 [The names we carried](proofs/expedition-river-DD8FtwNq/elin.webp) asks new parties to invite the households and miners, then light their paper boats on the bridge. Two witnesses remain sufficient on already accepted saves. TestHomecomingCeremony checks early use, remote tracking, both save boundaries, guest arrival and departure, the seven persistent lights and one local payout. TestNinthLockParty and the seed 2048 Grand campaign walked from the last witness to the ceremony. The campaign reached level 15 and reloaded at 45 checkpoints.

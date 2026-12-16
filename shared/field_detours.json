@@ -11,7 +11,7 @@
     "hook":"“The flood took our flour. I’ve got grain on both sides of the quay and three hungry islands. Will you bake for us?”",
     "active":"“Watch the shutters across the water. I’ve told each family to open theirs when the bread arrives.”",
     "ready":"“Three baskets delivered and every shutter open! Come get your share of the day’s takings.”",
-    "help":"Cut three sheaves at either wheat patch. Grind them at the quay mill, bake a basket at the bread oven and deliver it. Repeat for each island.",
+    "help":"Cut three sheaves per basket at either patch. Grind them at the quay mill and bake at the oven. You can mill ahead, but carry just one basket at a time.",
     "carry":"Warm loaves aboard", "finish":"“Look at all those open shutters. From my quay the islands look like one long supper table.”",
     "stops":[
       {"x":0,"z":42,"name":"Kit’s bread quay","model":"Bushel","line":"Kit lends you a sickle and clears the mill."},

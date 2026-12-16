@@ -5,7 +5,7 @@ const WOOD := Color("815135")
 const STEEL := Color("81919a")
 const BRASS := Color("cc9550")
 const WATER := preload("res://field_watering.gd")
-const HARVEST := ["herbs", "apple", "redcap", "apiary", "pumpkin", "sunroot", "flax", "sage", "blossom"]
+const HARVEST := ["wheat", "herbs", "apple", "redcap", "apiary", "pumpkin", "sunroot", "flax", "sage", "blossom"]
 var _pour: WATER
 const SEW := ["weave", "stitch", "leather", "inscribe"]
 static var _library := {}
@@ -184,6 +184,14 @@ func line_after_pose(footing: Callable) -> void:
 		_stand.position.y = _surface
 	var at := _stand.position
 	match _mode:
+		"grind", "bake":
+			var bake := _mode == "bake"
+			var height := .99 if bake else 1.43
+			var feed := Vector3(.13, height + .045 * _stroke, .29 + .30 * _stroke)
+			_ik.reach(_ik.right, feed + _carry * .25, blend)
+			var aim := Vector3(-.04, height + .1 - .16 * _stroke, 1.29)
+			_ik.strike(_tool, Vector3.BACK, aim, blend)
+			_ik.reach(_ik.left, Vector3(-.245, height - .12, .41 + .09 * _stroke) + _guide, blend)
 		"mine", "forge", "craft", "plant":
 			var deep := _mode in ["mine", "plant"]
 			var planting := _mode == "plant"
@@ -230,7 +238,7 @@ func line_after_pose(footing: Callable) -> void:
 		_:
 			var touch := Vector3(-.092, .185, .652)
 			var support := Vector3(.294, .517, .293)
-			if _mode == "apiary":
+			if _mode in ["apiary", "wheat"]:
 				touch = Vector3(-.095, .783, .70)
 				support = Vector3(.224, .813, .677)
 			elif _mode == "apple":
@@ -391,6 +399,14 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 		_inspect_posture(t)
 		return true
 	match _mode:
+		"grind", "bake":
+			_stroke = .5 - .5 * cos(TAU * t * (.82 if _mode == "bake" else 1.09))
+			spine = Vector3(.095 + .23 * _stroke, -.08 + .18 * _stroke, -.047)
+			hips = Vector3(.032, -.049 - .045 * _stroke, .028)
+			lead = Vector3(-1.01, -.42, .13)
+			free = Vector3(-.82, -.58, -.14)
+			look = .33
+			opening = .18
 		"water":
 			_stroke = smoothstep(.09, .39, t) * (1. - smoothstep(.69, .98, t))
 			spine = Vector3(.14 + .24 * _stroke, -.12 + .18 * _stroke, -.06)
@@ -480,7 +496,7 @@ func advance(dt: float, channel: bool, menu: bool, cancel: bool, arrived := true
 			if _mode in HARVEST:
 				look += .216 * smoothstep(.56, .83, t)
 				opening *= 1. - .74 * smoothstep(.51, .693, t)
-			if _mode == "apiary":
+			if _mode in ["apiary", "wheat"]:
 				spine = Vector3(.17 + .171 * reach, .143 * reach, .026)
 				hips = Vector3(.02, -.068 - .105 * reach, .039)
 				look = .377
@@ -690,7 +706,7 @@ func _model(mode: String) -> ArrayMesh:
 	if mode == "water":
 		return WATER.can()
 	if (
-		mode not in ["mine", "forge", "craft", "fish", "cook", "alchemy", "plant"]
+		mode not in ["grind", "bake", "mine", "forge", "craft", "fish", "cook", "alchemy", "plant"]
 		and mode not in SEW
 	):
 		return null
@@ -699,6 +715,18 @@ func _model(mode: String) -> ArrayMesh:
 	var y := Vector3.UP
 	if mode in SEW:
 		_needle(mode)
+		return _finish()
+	if mode in ["grind", "bake"]:
+		var length := .64 if mode == "bake" else .32
+		_shaft(-z * .137, z * length, .026, .019, WOOD)
+		_shaft(z * .13, z * .158, .031, .031, BRASS)
+		if mode == "bake":
+			for i in 9:
+				var side := Vector3.RIGHT * (i - 4) * .031
+				_shaft(side + z * (.54 + .013 * absf(i - 4)), side + z * .85, .022, .016, Color("c99a60"))
+		else:
+			_shaft(z * .26, z * .43, .032, .088, Color("ab7039"))
+			_shaft(z * .422, z * .436, .076, .075, Color("eac47e"))
 		return _finish()
 	var tip := z * (.59 if mode == "mine" else .656 if mode == "plant" else .39)
 	_shaft(-z * .16, tip, .027, .021, WOOD)
@@ -739,6 +767,14 @@ func _crop(kind: String) -> ArrayMesh:
 	_part.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var root := Vector3.BACK * .068
 	match kind:
+		"wheat":
+			for i in 8:
+				var dir := Vector3.UP.rotated(Vector3.BACK, i * 2.4)
+				var stalk := root * (3.4 + .35 * (i % 3)) + dir * .072
+				_shaft(-stalk * .43, stalk, .009, .007, Color("b89042"))
+				_shaft(stalk, stalk + root, .011, .024, Color("d9942c"))
+				_shaft(stalk + root, stalk + root * 2.1, .024, .002, Color("ffdd82"))
+			_shaft(-root * .2, root * .24, .031, .031, Color("6f4329"))
 		"apiary":
 			for i in 7:
 				var angle := TAU * i / 6

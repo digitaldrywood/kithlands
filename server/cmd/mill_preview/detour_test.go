@@ -771,36 +771,76 @@ func TestDetourBakery(t *testing.T) {
 	if f.gathering != "" || f.Marks["wheat:"+detourID(id)] != 0 {
 		t.Fatal("interrupted harvest counted")
 	}
+	tracker := func(delivered int, destination, objective, stock string) {
+		t.Helper()
+		v := f.frame(false)
+		if v.Detour == nil || v.Detour.Destination != destination || len(v.Quests) == 0 {
+			t.Fatalf("missing destination %s in %+v", destination, v.Detour)
+		}
+		row := v.Quests[0]
+		if row.ID != detourID(id) || row.Action != "use:"+destination || row.Progress != fmt.Sprintf("%d / 3", delivered) || !strings.Contains(row.Objective, objective) || row.Ready != (delivered == 3) {
+			t.Fatalf("expected %q after %d deliveries, got %+v", objective, delivered, row)
+		}
+		if stock != "" && v.Detour.Work != stock {
+			t.Fatalf("wanted stock %q, got %q", stock, v.Detour.Work)
+		}
+	}
+	path := filepath.Join(t.TempDir(), "bakery.json")
+	reload := func() {
+		t.Helper()
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		loaded, err := testGame(t).newField(fieldShared, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f = loaded
+	}
 	work(0)
+	tracker(0, station(0).ID, "Cut wheat 1/3", "Wheat 1 · Flour 0")
 	work(1)
-	path := filepath.Join(t.TempDir(), "wheat.json")
-	if err := f.save(path); err != nil {
-		t.Fatal(err)
+	reload()
+	tracker(0, station(1).ID, "Cut wheat 2/3", "Wheat 2 · Flour 0")
+	for i := range 7 {
+		work(i % 2)
 	}
-	loaded, err := testGame(t).newField(fieldShared, path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f = loaded
-	if f.Marks["wheat:"+detourID(id)] != 2 {
-		t.Fatal("lost wheat")
-	}
-	for range 7 {
-		work(1)
-	}
-	if _, ok := f.siteAction(station(0)); ok {
-		t.Fatal("excess wheat")
-	}
-	for range 3 {
+	tracker(0, station(2).ID, "Grind flour", "Wheat 9 · Flour 0")
+	for flour := range 3 {
+		for field := range 2 {
+			if _, ok := f.siteAction(station(field)); ok {
+				t.Fatalf("excess wheat with %d flour", flour)
+			}
+		}
 		work(2)
 	}
+	reload()
 	if _, ok := f.siteAction(station(2)); ok {
 		t.Fatal("reused wheat")
 	}
-	work(3)
-	if _, ok := f.siteAction(station(3)); ok || !f.trail(d).load || f.Marks["flour:"+detourID(id)] != 2 {
-		t.Fatal("invalid basket")
+	for delivered := range 3 {
+		tracker(delivered, station(3).ID, "Bake bread", fmt.Sprintf("Wheat 0 · Flour %d", 3-delivered))
+		work(3)
+		if delivered == 1 {
+			reload()
+		}
+		for n := range 4 {
+			if _, ok := f.siteAction(station(n)); ok {
+				t.Fatal("work allowed with loaded basket", n)
+			}
+		}
+		if !f.trail(d).load || f.Marks["flour:"+detourID(id)] != 2-delivered {
+			t.Fatal("invalid basket")
+		}
+		stop := f.place(stopID(id, delivered+1))
+		tracker(delivered, stop.ID, "Deliver to "+stop.Name, "")
+		f.warp(stop.point)
+		f.visitDetour(stop)
+		if f.trail(d).load || f.trail(d).count != delivered+1 {
+			t.Fatal("delivery did not consume one basket")
+		}
 	}
+	tracker(3, host.ID, "Kit", "")
 }
 
 func brushReply(t *testing.T, d storyDef, n int, card *councilCard) string {

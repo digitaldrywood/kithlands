@@ -413,6 +413,8 @@ func channel(id: String, site: Dictionary, casting: bool) -> void:
 
 
 func _work_kind(site: Dictionary) -> String:
+	if site.get("kind") == "detour_work":
+		return {"Wheat": "wheat", "Bushel": "grind", "Kettle": "bake"}.get(site.get("model", ""), "gather")
 	var specimen: String = site.get("hollow", site.get("id", ""))
 	match specimen:
 		"mint":

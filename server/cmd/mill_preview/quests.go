@@ -51,6 +51,7 @@ type fieldQuests struct {
 	Marks          map[string]int `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	Subtask     bool   `json:"subtask,omitempty"`
 	Supply      string `json:"supply,omitempty"`
 	Offer       bool   `json:"offer,omitempty"`
 	Region      string `json:"region,omitempty"`

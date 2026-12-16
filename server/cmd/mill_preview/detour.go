@@ -163,6 +163,9 @@ func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 			if task := f.detourTask(d, site.ID); task.Action != "" {
 				o.Label = task.Action
 			}
+			if d.Detour.Bakery != nil && t.load {
+				o.Label = "Deliver bread"
+			}
 			if d.Detour.Mode == "ferry" && !t.load {
 				return o, d.Detour.Spring != nil && t.mask&(1<<(n-1)) != 0
 			}
@@ -344,7 +347,16 @@ func (f *fieldSession) bakeryProgress(d storyDef) (int, string) {
 	case f.anchor().dist(f.place(workID(d.ID, 1)).point) < f.anchor().dist(f.place(workID(d.ID, 0)).point):
 		next = 1
 	}
-	return next, fmt.Sprintf("Wheat %d/%d · Flour %d/1", wheat, b.Sheaves, flour)
+	return next, fmt.Sprintf("Wheat %d · Flour %d", wheat, flour)
+}
+
+func (f *fieldSession) bakeryObjective(d storyDef, n int) string {
+	b := d.Detour.Bakery
+	site := b.Sites[n]
+	if n < 2 {
+		return fmt.Sprintf("%s %d/%d · %s", site.Action, f.Marks["wheat:"+detourID(d.ID)], b.Sheaves, site.Name)
+	}
+	return site.Action + " · " + site.Name
 }
 
 func (f *fieldSession) bake(site fieldSite) {
@@ -447,12 +459,18 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 			frame.Detour.Work = work
 			frame.Detour.Destination = dest
 			row.Description = work + " • " + p.Help
-			row.Objective = p.Bakery.Sites[n].Name
+			row.Subtask = true
+			row.Objective = f.bakeryObjective(d, n)
+		} else if p.Bakery != nil && t.load && !t.ready {
+			row.Objective = "Deliver to " + aim.Name
 		}
 		if p.Spring != nil && t.status() == "active" && !t.load {
 			row.Objective = p.Spring.Action + " · " + aim.Name
 		}
 		row.Label = "Go to " + row.Objective
+		if p.Bakery != nil && t.active && !t.ready {
+			row.Label = row.Objective
+		}
 		row.Action = "use:" + dest
 		row.Ready = t.ready
 	}
@@ -571,7 +589,9 @@ func (f *fieldSession) detourCard() *councilCard {
 		case t.load:
 			c.Response += " • " + p.Carry
 		case p.Bakery != nil:
-			_, c.Errand.Work = f.bakeryProgress(d)
+			n, work := f.bakeryProgress(d)
+			c.Errand.Work = work
+			c.Question = f.bakeryObjective(d, n)
 			c.Response += " • " + c.Errand.Work
 		case p.Spring != nil:
 			reply("refill", p.Spring.Action)

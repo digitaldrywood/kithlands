@@ -39,6 +39,7 @@ func _check_tracking() -> void:
 	assert(accepted.action == "frontier:go" and accepted.alternate == "frontier:cancel:rescue")
 	assert(Journal.tracker_line({"progress": "Find the keeper", "objective": "Find Fen at Saffron Quay"}) == "Find Fen at Saffron Quay")
 	assert(Journal.tracker_line({"progress": "0 / 3 intakes", "objective": "Gather Silver"}) == "0/3    Gather Silver")
+	assert(Journal.tracker_line({"progress": "0 / 3", "subtask": true, "objective": "Cut wheat 1/3"}) == "Cut wheat 1/3")
 	assert(Journal.tracker_line({"progress": "2 / 2", "ready": true, "label": "Return to Lio"}) == "2/2    Return to Lio")
 	assert(Journal.tracker_line({"progress": "Set the locks", "objective": ""}) == "Set the locks")
 	var route := preload("res://quest_route.gd").new()
