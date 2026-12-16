@@ -243,8 +243,7 @@ func (f *fieldSession) claimBell() {
 	}
 	f.Replay = nil
 	f.Replays++
-	xp := f.questXP(p.Level, p.XP)
-	f.awardXP(xp)
+	xp := f.awardQuestXP(p.Level, p.XP)
 	f.Gold += gold
 	f.give(w.Material, 1)
 	f.give(w.Supply, 2)

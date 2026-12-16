@@ -230,8 +230,7 @@ func (f *fieldSession) lockReply(card *councilCard, action string) {
 		p := &f.court.Dock
 		r.Phase = "done"
 		f.questItem("done:"+lockQuest, 1)
-		xp := f.questXP(p.Level, p.XP)
-		f.awardXP(xp)
+		xp := f.awardQuestXP(p.Level, p.XP)
 		f.Gold += p.Gold
 		prize := f.questGear(lockQuest, "", p.Quality, p.Level)
 		f.questReceipt(lockQuest, p.Name, xp, p.Gold, prize)

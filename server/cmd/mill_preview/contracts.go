@@ -246,7 +246,7 @@ func (f *fieldSession) contractAction(id string) {
 }
 func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
 	gold, quality := f.contractPrize(tier, slices.Contains(f.Lineup[:], d.ID))
-	return f.questXP(contractLevel(tier), 24+12*tier), gold, quality
+	return f.questXP(contractLevel(tier), contractBaseXP(tier)), gold, quality
 }
 
 func (f *fieldSession) contractPrize(tier int, companion bool) (int, int) {
@@ -300,9 +300,9 @@ func (f *fieldSession) leaveContract(won bool) {
 		return
 	}
 	d := f.contract(c.ID)
-	xp, gold, quality := f.contractReward(d, c.Tier)
+	_, gold, quality := f.contractReward(d, c.Tier)
 	f.questItem("contract:"+d.ID, 1)
-	f.awardXP(xp)
+	xp := f.awardQuestXP(contractLevel(c.Tier), contractBaseXP(c.Tier))
 	f.Gold += gold
 	reward := f.heroRewardAt(d.ID, d.Relic, quality, contractLevel(c.Tier))
 	if extra := f.watchSupplies(d.ID); extra != "" {
@@ -384,7 +384,8 @@ func (f *fieldSession) contractSite(s fieldSite) bool {
 	f.dirty = true
 	return true
 }
-func contractLevel(tier int) int { return 4 + 2*tier }
+func contractLevel(tier int) int  { return 4 + 2*tier }
+func contractBaseXP(tier int) int { return 24 + 12*tier }
 
 func (f *fieldSession) spawnWave() {
 	c := f.Contract

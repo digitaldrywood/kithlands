@@ -23,6 +23,7 @@ it complete.
 - [x] Give regions, monsters, hunts and quests fixed levels. Show danger in the journal, tracker, atlas and target panel. Reduce XP as heroes outgrow content and give no kill XP for gray enemies. [Regional and rare hunt checks](EXPEDITION_PROGRESS.md#december-16--fixed-regional-difficulty-audit).
 - [x] Migrate older boosted hunts to authored difficulty, preserve partial damage and keep unclaimed trophies at the regional level. Compare [Aurik at company level 15](proofs/expedition-aurik-jpO3HRMK/hunt.webp) on Mac and Chrome.
 - [x] Compare all 180 contract spawns across company levels 6–15. Verify both enemy slots in every wave, all three tiers and all nine homelands. [Contract levels](EXPEDITION_DELIVERY.md#december-16--choosing-a-region).
+- [x] Calculate each active hero’s [quest training](EXPEDITION_PROGRESS.md#december-16--quest-training-in-mixed-parties) from their level and preserve the company reward shown at turn-in.
 - [x] Keep quest travel manual. Show bearings, distance and a map when the player selects a tracked destination. Require a local interaction for acceptance and turn-in.
 - [x] Replace the nine homeland errand popups with a side panel that keeps the world visible. Give Kit a harvest, milling, baking and delivery loop. Add local hunts with earned gear in the Vale and wilderness.
 - [x] Give the four Vale hosts and four wilderness hunters selectable offers, local turn-ins and status markers. Count new Night Watch kills only after acceptance at the two assigned sites. Preserve credit from older saves.

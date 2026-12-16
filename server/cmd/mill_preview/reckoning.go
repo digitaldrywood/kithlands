@@ -159,8 +159,7 @@ func (f *fieldSession) finishReturn(item tidePrize) {
 		}
 	}
 	f.exitFrontier()
-	xp := f.questXP(10, b.XP)
-	f.awardXP(xp)
+	xp := f.awardQuestXP(10, b.XP)
 	f.Gold += b.Gold
 	f.receipt(b.TierNames[tier], xp, b.Gold, g.Name)
 	f.Progress.Message = fmt.Sprintf("%s • %s • +%d XP • +%d gold", b.TierNames[tier], g.Name, xp, b.Gold)

@@ -347,6 +347,49 @@ func TestMixedVeteranKillXP(t *testing.T) {
 	}
 }
 
+func TestMixedVeteranQuestXP(t *testing.T) {
+	for _, leader := range []int{0, 1} {
+		f := mentoringParty(t)
+		f.awardXP(f.rules.Levels[14])
+		f.swap("brin")
+		f.Leader = leader
+		track := f.Masteries["brin"]
+		track.Rested = 50 * restUnit
+		f.Masteries["brin"] = track
+		before, senior := f.Progress.XP, f.Masteries["mira"].Training
+		if f.heroLevel("brin") != 10 || f.heroLevel("mira") != 15 {
+			t.Fatal(f.Lineup, f.Masteries)
+		}
+		if xp := f.awardQuestXP(6, 10); xp != 2 || f.Progress.XP != before+2 || f.Masteries["mira"].Training != senior+2 {
+			t.Fatal("company reward", xp, f.Progress.XP-before, f.Masteries["mira"])
+		}
+		if f.Masteries["brin"].Training != track.Training+10 || f.Masteries["brin"].Rested != track.Rested {
+			t.Fatal("personal training", f.Masteries["brin"])
+		}
+		f.warp(f.place("warden").point)
+		f.questSite(f.place("warden"))
+		if !f.questAction("quest:accept:letter") {
+			t.Fatal("missing letter offer")
+		}
+		f.questKill(f.foe("barley"))
+		f.questKill(f.foe("bank"))
+		if !f.questAction("quest:letter") || f.Progress.XP != before+4 || f.Recent[0].XP != 2 {
+			t.Fatal("company receipt", f.Recent)
+		}
+		if f.Masteries["brin"].Training != track.Training+13 || f.Masteries["brin"].Rested != track.Rested {
+			t.Fatal("letter training", f.Masteries["brin"])
+		}
+		path := filepath.Join(t.TempDir(), "party.json")
+		if err := f.save(path); err != nil {
+			t.Fatal(err)
+		}
+		g, err := f.newField(fieldShared, path)
+		if err != nil || g.Masteries["brin"] != f.Masteries["brin"] || g.Progress.XP != f.Progress.XP || g.questAction("quest:letter") {
+			t.Fatal("mixed quest reload", err)
+		}
+	}
+}
+
 func TestVeteranCatchUpLimit(t *testing.T) {
 	f := mentoringParty(t)
 	f.awardXP(f.rules.Levels[13])

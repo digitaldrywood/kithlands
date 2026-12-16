@@ -971,8 +971,7 @@ func (f *fieldSession) questChoice(action, choice string) bool {
 		if f.Pinned == q.ID {
 			f.Pinned = ""
 		}
-		q.XP = f.questXP(q.Level, q.XP)
-		f.awardXP(q.XP)
+		q.XP = f.awardQuestXP(q.Level, q.XP)
 		f.Gold += q.Gold
 		f.Progress.Message = fmt.Sprintf("%s  •  +%d XP  •  +%d gold", q.Name, q.XP, q.Gold)
 		var loot []string

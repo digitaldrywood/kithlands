@@ -109,7 +109,7 @@ func (f *fieldSession) resolveAccord(d storyDef) {
 		// teaches as much as the corresponding encounter, including guided play.
 		if f.Marks["rescueXP:"+d.ID] == 0 {
 			f.questItem("rescueXP:"+d.ID, 1)
-			f.awardXP(f.questXP(1, f.rules.Foes[d.Chronicle.Foe].XP))
+			f.awardQuestXP(1, f.rules.Foes[d.Chronicle.Foe].XP)
 		}
 		f.Marks[key] = offerAid
 		f.Progress.Message = d.Chronicle.Accord.Result

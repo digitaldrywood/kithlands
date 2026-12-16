@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Quest training in mixed parties
+
+The [Classic quest reward curve](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190) applies independently to active heroes. The shared company track and the cap on catch-up training are specific to Kithlands. A level 10 companion can earn all 10 training XP on a level 6 quest even when the level 15 company earns 2. Rest stays available for kills. The [play guide](EXPEDITION.md) explains the distinction.
+
+TestMixedVeteranQuestXP used both leaders, completed Elin’s quest, saved, reloaded and checked a repeat claim. Ran go vet . and go test -race . -run '^Test(MixedVeteranQuestXP|MixedVeteranKillXP|VeteranCatchUpLimit|VeteranValeRewards|ContractKillExperience|EveryJournalLevel|RegionalQuestDifficulty|FixedWorldAcrossLevels|EveryQuarryAcrossLevels|FixedDifficultyExperience|VeteranWaveLevels|ReducedQuestXPRoundsUp)$' -count=1 in server/cmd/mill_preview and make balance-sim. Additional checks covered 13 turn-in, dialogue, route and equipment cases. The previous full make test passed before these changes.
+
 ## December 16 · The Undertow Archivist
 
 The Archivist opens with a [breaker](proofs/expedition-undertow-yLNbItaR/web-0.webp), draws [golden script](proofs/expedition-undertow-yLNbItaR/web-1.webp) into the current and finishes with a [whirlpool](proofs/expedition-undertow-yLNbItaR/web-2.webp). The [aftershock](proofs/expedition-undertow-yLNbItaR/echo.webp) lands separately. Only health actually restored draws a trail from a hero. The drain cue ends before the second impact.

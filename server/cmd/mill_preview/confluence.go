@@ -456,8 +456,7 @@ func (f *fieldSession) claimLanding(action string) {
 	f.Rescue.Ready = false
 	f.Rescue.Index++
 	f.exitFrontier()
-	xp := f.questXP(10, f.rescue.XP)
-	f.awardXP(xp)
+	xp := f.awardQuestXP(10, f.rescue.XP)
 	f.Gold += f.rescue.Gold
 	f.receipt(f.rescue.Name, xp, f.rescue.Gold, f.rescue.Reward.Name)
 	f.Progress.Message = fmt.Sprintf("%s • +%d XP • +%d gold", s.Text, xp, f.rescue.Gold)

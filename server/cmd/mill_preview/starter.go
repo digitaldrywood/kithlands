@@ -478,8 +478,11 @@ func (f *fieldSession) advanceStory(id string, kill bool) {
 	}
 	f.finishChapter(d, i, kill)
 }
+
+const originBaseXP = 12
+
 func (f *fieldSession) originRewardXP() int {
-	return questRewardXP(f.level(), 1, 12)
+	return questRewardXP(f.level(), 1, originBaseXP)
 }
 
 func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
@@ -502,8 +505,7 @@ func (f *fieldSession) finishChapter(d storyDef, i int, kill bool) {
 		f.endSolo()
 		f.warp(f.rules.Spawn)
 		if first {
-			xp := f.originRewardXP()
-			f.awardXP(xp)
+			xp := f.awardQuestXP(1, originBaseXP)
 			f.Gold += 10
 			f.receipt(d.Name, xp, 10, reward)
 			f.Progress.Message = fmt.Sprintf("%s joined the company  •  +%d XP  •  +10 gold", f.hero(d.ID).Name, xp)

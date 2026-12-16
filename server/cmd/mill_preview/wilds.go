@@ -758,8 +758,7 @@ func (f *fieldSession) wildHostReply(host, action string) bool {
 }
 
 func (f *fieldSession) payWildQuest(id, title string, level, baseXP, gold, quality int) {
-	xp := f.questXP(level, baseXP)
-	f.awardXP(xp)
+	xp := f.awardQuestXP(level, baseXP)
 	f.Gold += gold
 	prize := f.questGear(id, "", quality, level)
 	f.questReceipt(id, title, xp, gold, prize)
