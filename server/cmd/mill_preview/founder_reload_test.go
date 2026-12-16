@@ -48,12 +48,16 @@ func TestFounderFirstReload(t *testing.T) {
 	}
 	use(t, f, d.stepID(homecoming))
 	card := f.conversation()
-	if card == nil || !strings.Contains(card.Reward, "12 XP · 10 gold") || strings.Contains(card.Reward, "joins") {
+	if card == nil || card.Quest != d.Name || card.Errand == nil || card.Errand.Status != "ready" || card.Errand.XP != originBaseXP || card.Errand.Gold != 10 || card.Errand.Work != "" || card.Errand.Bonus == "" {
 		t.Fatal("wrong founder reward preview", card)
+	}
+	serial := f.Serial
+	if f.homecomingCard(d).Errand.Item != card.Errand.Item || f.Serial != serial {
+		t.Fatal("preview rerolled the heirloom")
 	}
 	xp, gold := f.Progress.XP, f.Gold
 	pulse(f, fieldCommand{Action: chapterReply(d.ID, card)})
-	if f.Progress.XP != xp+originBaseXP || f.Gold != gold+10 || len(f.Recent) == 0 || f.Recent[0].XP != originBaseXP || f.Recent[0].Gold != 10 || f.Recent[0].Loot == "" {
+	if f.Progress.XP != xp+originBaseXP || f.Gold != gold+10 || len(f.Recent) == 0 || f.Recent[0].XP != originBaseXP || f.Recent[0].Gold != 10 || f.Recent[0].Loot == "" || !strings.HasSuffix(card.Errand.Item, f.Recent[0].Loot) {
 		t.Fatal("missing founder homecoming reward", f.Recent)
 	}
 	if err := f.save(path); err != nil {
@@ -68,7 +72,7 @@ func TestFounderFirstReload(t *testing.T) {
 		playChapter(t, f, d, i)
 	}
 	xp, gold, receipts := f.Progress.XP, f.Gold, len(f.Recent)
-	if reward := f.homecomingCard(d).Reward; reward != "" {
+	if reward := f.homecomingCard(d).Errand; reward == nil || reward.XP != 0 || reward.Gold != 0 || reward.Item != "" || reward.Received == "" {
 		t.Fatal("replay promised another reward", reward)
 	}
 	playChapter(t, f, d, homecoming)

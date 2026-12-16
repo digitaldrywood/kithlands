@@ -130,6 +130,7 @@ it complete.
 - [x] Mark three supply patrols with [local cargo](EXPEDITION_PROGRESS.md#december-16--signs-of-a-lost-shipment) and compare the scenery on Metal and WebGL.
 - [x] Check [homeland training previews](EXPEDITION_PROGRESS.md#december-16--homeland-training-previews) against personal and company payments at Kit and Bren.
 - [x] Verify first [homecoming rewards](EXPEDITION_PROGRESS.md#december-16--first-homecoming) on all 38 founder routes and [champion loot](EXPEDITION_PROGRESS.md#december-16--champion-pouches-after-reinforcements) across all nine contract regions.
+- [x] Show the exact heirloom and stat changes at [homecoming](EXPEDITION_PROGRESS.md#december-16--return-to-camp), keep Escape reversible and let the first movement input work on return.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

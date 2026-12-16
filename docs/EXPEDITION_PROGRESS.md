@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Return to camp
+
+The last starter conversation now uses the quest sheet. [Ada on Mac](proofs/expedition-return-hUMa7E3G/mac-preview.webp) showed the exact rare ring, +2 power and +3 armor before confirmation. [Closing the sheet in Chrome](proofs/expedition-return-hUMa7E3G/web-declined.webp) left the hero at the mill. Reopening and pressing Enter submitted one reply, awarded 10 gold and returned the hero to [camp](proofs/expedition-return-hUMa7E3G/web-ready.webp). One W press [moved Rowan](proofs/expedition-return-hUMa7E3G/web-moved.webp) 1.11 metres. Story and contract introductions remain. Exiting either no longer puts a second panel over camp.
+
+TestFounderFirstReload matched the preview against the saved reward and verified that replaying shows a collected reward. TestOriginHomecomingRequiresLocalConfirmation covered recruiting, leaving and stale replies. TestCareerOrigins and TestOriginsAsFirstUnlock passed for 38 founder choices and nine recruit stories. Godot field_dialogue_test.gd and quest_sheet_test.gd passed, and field_scene_test.gd decoded 46 exported scenes.
+
 ## December 16 · First homecoming
 
 The founder already belongs to the company, so the old recruitment check skipped XP and gold. The [opening offer in Chrome](proofs/expedition-homecoming-9yw68hFn/web-preview.webp) and the [return conversation on Mac](proofs/expedition-homecoming-9yw68hFn/mac-preview.webp) now show the heirloom, level-adjusted XP and 10 gold for the first completion. Declining in Chrome and reopening left the quest untouched until [acceptance](proofs/expedition-homecoming-9yw68hFn/web-ready.webp). Both the mouse and the 1 key completed the [Mac handoff](proofs/expedition-homecoming-9yw68hFn/mac-ready.webp) in separate saves.

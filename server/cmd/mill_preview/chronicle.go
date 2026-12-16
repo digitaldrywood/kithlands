@@ -280,23 +280,27 @@ func (f *fieldSession) chronicleStep(d storyDef, i int) {
 
 func (f *fieldSession) homecomingCard(d storyDef) *councilCard {
 	hero := f.hero(d.ID)
-	var rewards []string
+	details := &errandDetails{Status: "ready", Level: 1}
 	if !f.unlocked(d.ID) {
-		rewards = append(rewards, hero.Name+" joins the company")
+		details.Work = hero.Name + " joins the company."
 	}
 	if f.earnsOriginReward(d.ID) {
-		rewards = append(rewards, fmt.Sprintf("%d XP · 10 gold", f.originRewardXP()))
+		details.XP, details.Gold = f.originRewardXP(), 10
 	}
 	if f.Marks["heirloom:"+d.ID] == 0 {
 		if piece := f.classPiece(hero, d.Chronicle.Reward); piece.ID != "" {
-			rewards = append(rewards, f.fittedFor(piece, hero).Name)
+			quality := slices.Index(f.economy.Rarities, f.economy.StarterRewards.Heirloom)
+			f.previewTurnIn(details, piece, d.ID, quality)
 		}
 	}
+	if details.Item == "" && details.XP == 0 && details.Gold == 0 {
+		details.Received = "Already collected on your first journey."
+	}
 	return &councilCard{
-		HeroID: d.ID, Name: d.Chronicle.Speaker, Place: d.Chronicle.Title,
+		HeroID: d.ID, Name: d.Chronicle.Speaker, Place: d.Chronicle.Title, Quest: d.Name,
 		Clue: d.Steps[restoration][2], Question: d.Steps[homecoming][1],
-		Reward:  strings.Join(rewards, " · "),
-		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Complete and return to camp"}},
+		Errand:  details,
+		Replies: []answer{{ID: "homecoming:" + d.ID, Label: "Finish & return to camp"}},
 	}
 }
 

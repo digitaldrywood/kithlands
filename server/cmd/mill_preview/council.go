@@ -166,14 +166,14 @@ func (f *fieldSession) reply(action string) {
 		f.fellowReply(action)
 		return
 	}
-	if c.Quest != "" {
-		f.detourReply(c, action)
-		return
-	}
-	if strings.HasPrefix(action, "reply:homecoming:") {
-		if len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {
+	if len(c.Replies) == 1 && c.Replies[0].ID == "homecoming:"+c.HeroID {
+		if action == "reply:"+c.Replies[0].ID {
 			f.finishChapter(f.story(c.HeroID), homecoming, false)
 		}
+		return
+	}
+	if c.Quest != "" {
+		f.detourReply(c, action)
 		return
 	}
 	if strings.HasPrefix(action, "reply:bell:") {

@@ -166,6 +166,23 @@ func _run() -> void:
 	check(not panel.host.visible and not panel.host.stage, "missing host uses plain banner")
 	panel.refresh({"combat":true})
 	check(not panel.visible, "combat dismisses conversation")
+	var curtain := preload("res://story_curtain.gd").new()
+	root.add_child(curtain)
+	var camp := {"roster":[{"id":"alden", "name":"Rowan", "title":"Warden"}]}
+	var start := camp.duplicate(true)
+	start.story = {"id":"alden", "name":"The First Watch", "description":"At the mill.", "objective":"Meet Elin"}
+	curtain.refresh(camp)
+	curtain.refresh(start)
+	check(curtain.visible, "chapter introduction")
+	curtain.refresh(camp)
+	check(not curtain.visible, "return to camp dismisses introduction")
+	start.contract_id = "alden"
+	curtain.refresh(start)
+	check(curtain.visible, "contract introduction")
+	curtain._dismiss()
+	curtain.refresh(camp)
+	check(not curtain.visible, "return to camp keeps controls available")
+	curtain.queue_free()
 	people.queue_free()
 	panel.queue_free()
 	await process_frame

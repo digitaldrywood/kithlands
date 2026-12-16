@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -125,6 +126,8 @@ func TestOriginHomecomingRequiresLocalConfirmation(t *testing.T) {
 	use(t, f, site)
 	if c := f.frame(false).Council; chapterReply(d.ID, c) != action {
 		t.Fatal("missing local homecoming reply", c)
+	} else if c.Errand == nil || !strings.Contains(c.Errand.Work, f.hero(d.ID).Name) || c.Errand.Item == "" {
+		t.Fatal("missing recruit or heirloom", c.Errand)
 	}
 	pulse(f, fieldCommand{Action: "reply:homecoming:alden"})
 	checkPending()

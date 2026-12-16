@@ -21,10 +21,8 @@ var prose := Label.new()
 var objective := Label.new()
 var skip := Button.new()
 var last_key := ""
-var last_story: Dictionary = {}
 var first := true
 var elapsed := 0.0
-var duration := LENGTH
 var portrait: Texture2D
 var face := Vector2.ZERO
 var horizon := 210.0
@@ -97,26 +95,18 @@ func refresh(data: Dictionary) -> void:
 	var id: String = story.get("id", "")
 	var contract: bool = data.get("contract_id", "") != ""
 	var key := ("contract/" if contract else "story/") + id if id else ""
-	if not first and key != last_key:
-		var ending := key.is_empty()
-		var entry := last_story if ending else story
-		var hero: Dictionary = {}
-		for h in data.get("roster", []) if data.get("roster") else []:
-			if h.id == entry.get("id", ""):
-				hero = h
+	if not first and key != last_key and SATCHEL.LAND.has(id):
+		for hero in data.get("roster", []) if data.get("roster") else []:
+			if hero.id == id:
+				_present(story, hero, contract)
 				break
-		if hero and SATCHEL.LAND.has(hero.id):
-			_present(entry, hero, contract, data.get("message", "") if ending else "", ending)
 	first = false
 	last_key = key
-	last_story = story
-	if visible and data.get("combat", false):
+	if visible and (key.is_empty() or data.get("combat", false)):
 		_dismiss()
 
 
-func _present(
-	story: Dictionary, hero: Dictionary, contract: bool, message: String, ending: bool
-) -> void:
+func _present(story: Dictionary, hero: Dictionary, contract: bool) -> void:
 	panorama.texture = SATCHEL.LAND[hero.id]
 	portrait = HUD.PORTRAITS[hero.id]
 	headline.text = story.name
@@ -126,12 +116,9 @@ func _present(
 		chapter.text = hero.title
 	if contract:
 		chapter.text = "Company contract    ·    " + chapter.text
-	prose.text = message if ending else story.description
-	if ending and prose.text.is_empty():
-		prose.text = hero.get("culture", "")
-	objective.text = "Back at camp" if ending else story.objective
+	prose.text = story.description
+	objective.text = story.objective
 	elapsed = 0.0
-	duration = 3.1 if ending else LENGTH
 	stage.modulate.a = 0.0
 	show()
 	_layout()
@@ -173,11 +160,11 @@ func _layout() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	if elapsed >= duration:
+	if elapsed >= LENGTH:
 		_dismiss()
 		return
-	stage.modulate.a = clampf(minf(elapsed / 0.23, (duration - elapsed) / 0.35), 0, 1)
-	panorama.position.x = -4 - 40 * elapsed / duration
+	stage.modulate.a = clampf(minf(elapsed / 0.23, (LENGTH - elapsed) / 0.35), 0, 1)
+	panorama.position.x = -4 - 40 * elapsed / LENGTH
 	ornament.queue_redraw()
 
 
@@ -213,5 +200,5 @@ func _paint() -> void:
 		GOLD
 	)
 	ornament.draw_line(
-		Vector2(8, h - 6), Vector2(8 + (w - 16) * (1.0 - elapsed / duration), h - 6), GOLD, 3
+		Vector2(8, h - 6), Vector2(8 + (w - 16) * (1.0 - elapsed / LENGTH), h - 6), GOLD, 3
 	)
