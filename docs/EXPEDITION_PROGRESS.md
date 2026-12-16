@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · The Last Blue Hive
+
+[Hartwood on Metal](proofs/expedition-hartwood-z2w99YxN/metal.webp) compares the old and new antler stones and Orphan Oak. [Chrome](proofs/expedition-hartwood-z2w99YxN/chrome.webp) shows both interactions. Pale flowers and drifting petals mark the stones. Searching reveals a single blue wing. Charred roots smoke until planting, then shoots grow around an oak sapling. Recovery clues now name each district’s enemies. The Cloudbreak clue points to the unlit stair.
+
+From Lio’s completed save a solo Alden walked 421 m through Sable’s turn-in, fought five encounters, gathered Lantern nettle, reached 37% health at the lowest point and earned 76 XP, 59 gold and Bracken mail of the Fox. Chrome issued only use:rowan_0 and use:rowan_3 in the two isolated checkpoint runs and kept both positions unchanged.
+
+Passed `make validate-data`, `go test ./cmd/mill_preview -run '^Test(Wild|EveryJournalLevel|JournalDistrict|RegionalGuardian)' -count=1`, `FIELD_PORT=20984 bash scripts/expedition.command build` and field_road_test.gd with source meshes and the exported frontier pack. The full XP run caught four stale expectations in veteran receipts, previews and turn-ins. After updating them, `go test ./cmd/mill_preview -run '^Test(ContractTurnIn|Veteran.*|ReducedQuestXPRoundsUp)$' -count=1` passed.
+
 ## December 16 · Time to read the bells
 
 Dawn and Dusk previously let the sentry return during the riddle, so combat could swallow the answer while the puzzle was still on screen. The selected sentry stays down until the bell is tuned. A false note still brings it back immediately. Old saves that recorded a returning sentry while the bell was quiet now restore the cleared approach without awarding another kill.

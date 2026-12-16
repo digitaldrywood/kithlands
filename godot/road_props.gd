@@ -7,6 +7,7 @@ var props: Array[Dictionary] = []
 var swarm: MultiMesh
 var basin: ShaderMaterial
 var glass: ShaderMaterial
+var smoke: MultiMeshInstance3D
 
 
 func window(region: Node, item: Array) -> void:
@@ -20,7 +21,15 @@ func window(region: Node, item: Array) -> void:
 func mount(region: Node, site: Dictionary) -> void:
 	var kind: String = site.prop
 	var pivot := Vector3(site.x, 0, site.z - 1.74)
-	if kind == "RoadFont":
+	if kind == "RoadAntlers":
+		var stones: MeshInstance3D = region.prop(kind, pivot.x, pivot.z)
+		stones.rotation.y = ANGLE
+		stones.mesh = preload("res://antler_stones.gd").new("Hind’s Rest").carve()
+		preload("res://hart_petals.gd").new().mount(region, pivot, ANGLE)
+	elif kind == "RoadSeed":
+		var stump: MeshInstance3D = region.prop(kind, pivot.x, pivot.z)
+		smoke = preload("res://orphan_oak.gd").new("Orphan Oak").stump(stump)
+	elif kind == "RoadFont":
 		var font: MeshInstance3D = region.prop(kind, pivot.x, pivot.z)
 		font.rotation.y = ANGLE
 		basin = ShaderMaterial.new()
@@ -63,7 +72,12 @@ func mount(region: Node, site: Dictionary) -> void:
 			detail.material_override = lantern
 			detail.position.y = .561
 			_lantern(detail, Vector3(0, .399, .07), Color("ffad36"))
+		"RoadSeed":
+			detail.mesh = preload("res://orphan_oak.gd").new("Hartwood").sprout()
+			detail.material_override = region.materials.get("Plant", region.materials.Craft)
 		"RoadAntlers":
+			detail.mesh = preload("res://antler_stones.gd").new("Queen").wing()
+			detail.material_override = region.materials.Craft
 			detail.position.z += .81
 		"RoadKeel":
 			preload("res://cricket_wreck.gd").new("Cricket").mount(region, pivot, ANGLE)
@@ -85,6 +99,8 @@ func sync(quests: Array) -> void:
 			if prop.route != quest.id:
 				continue
 			var finished: bool = progress >= prop.index
+			if prop.kind == "RoadSeed":
+				smoke.visible = not finished
 			if glass and prop.kind == "RoadBell" and (not prop.known or finished != prop.finished):
 				glass.set_shader_parameter("returned", finished)
 			if not prop.known:
@@ -126,8 +142,9 @@ func follow(point: Vector3) -> void:
 					.047 * sin(t) + fraction * .532 * sin(seconds * 6.) * exp(-.46 * seconds)
 				)
 			"RoadAntlers":
-				part.position.y = .21 + .19 * sin(t * 1.76)
-				part.rotation.z = .49 * sin(t * 8.)
+				part.position.x = prop.pivot.x - .33 + .12 * sin(t * 1.76)
+				part.position.y = .68 + .17 * sin(t * 1.76)
+				part.rotation.z = .32 * sin(t * 4.6)
 			"RoadPress":
 				part.position.y = .841 + .586 * fraction
 				part.rotation.y = ANGLE + TAU * fraction

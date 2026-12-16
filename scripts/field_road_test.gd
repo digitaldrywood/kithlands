@@ -69,6 +69,8 @@ func verify() -> void:
 		for progress in [4, 5, 6, 0]:
 			view.sync([{"id": "brine", "steps_done": progress}])
 			check(view.glass.get_shader_parameter("returned") == (progress >= 5), "Wrong seventh light")
+	var flowers := host.get_node_or_null("HartwoodWindflowers") as MeshInstance3D
+	check(flowers != null and flowers.mesh != null, "Missing Hartwood flowers")
 	var wreck := host.get_node_or_null("Cricket") as MeshInstance3D
 	check(wreck != null and wreck.visible and wreck.mesh != null, "Missing wreck and fishing net")
 	if wreck:
@@ -93,6 +95,8 @@ func verify() -> void:
 			view.follow(entry.pivot)
 			if entry.kind == "RoadFont":
 				check(view.basin.get_shader_parameter("wick") == Vector3.ZERO, "Light before reed")
+			if entry.kind == "RoadSeed":
+				check(view.smoke.visible, "Cold roots before restoring the oak")
 			var first := part.transform
 			var shown := part.visible
 			check(not entry.finished, site + " completed too soon")
@@ -100,6 +104,8 @@ func verify() -> void:
 			entry.since -= 2.0
 			view.follow(entry.pivot)
 			check(entry.finished and part.visible, site + " missing restoration")
+			if entry.kind == "RoadSeed":
+				check(not view.smoke.visible, "Burning roots after planting")
 			if entry.kind == "RoadFont":
 				var drift: Vector3 = part.position - entry.pivot
 				var wick: Vector3 = view.basin.get_shader_parameter("wick")

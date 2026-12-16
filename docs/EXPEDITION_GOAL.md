@@ -47,6 +47,7 @@ it complete.
 - [x] Give night reeds a distinct silhouette beside ordinary rushes. Update the guide illustration and verify [harvesting in Candlefen](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) on Mac and Chrome.
 - [x] Direct trained gatherers to [local patrols while a node regrows](proofs/expedition-regrowth-1V1sQ5D2/tracker.webp). Keep already dropped quest items ahead of both options.
 - [x] Give both Bell Diver routes [time to read the riddle](EXPEDITION_PROGRESS.md#december-16--time-to-read-the-bells) without losing the false note penalty.
+- [x] Walk Hartwood’s hive quest from Candlefen, gather the lining, defeat the Hart and turn in to Sable. Check [the petals and oak](proofs/expedition-hartwood-z2w99YxN/chrome.webp) before and after interaction.
 - [x] Restore [the seventh light](proofs/expedition-lio-vVmg4PSp/window.webp) on the quay and check the turn-in and reload on Chrome.
 - [x] Keep guardian credit through delayed returns and reloads across all four regional stories. Check the [manual bell interaction](proofs/expedition-bell-AC7vYlK2/chrome.webp) after Saltmaw.
 - [x] Cover all 20 Far Roads hunting grounds with local search guidance, [respawn timing](proofs/expedition-stations-eqpGWPHX/grounds.webp) and guardian and patrol level checks.

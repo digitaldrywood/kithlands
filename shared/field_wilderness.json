@@ -1938,7 +1938,7 @@
         {
           "site": "brine_1",
           "objective": "Read the tide marks",
-          "text": "Reed wicks float even in a storm. Pick a night reed southwest of the wreck or recover one from the wolves and bats that raided the skiffs. Float it at the shell font northeast of the keel."
+          "text": "Reed wicks float even in a storm. Pick a night reed southwest of the wreck or recover one from the Brine Wolves and Tide Bats that raided the skiffs. Float it at the shell font northeast of the keel."
         },
         {
           "site": "brine_2",
@@ -2012,7 +2012,7 @@
         {
           "site": "rowan_1",
           "objective": "Lift the waxpress",
-          "text": "The bees need a soft lining. Gather Lantern nettle east of Hind’s Rest or recover stolen lining from the goblins and wolves. The hollow hive lies northeast of the nettle."
+          "text": "The bees need a soft lining. Gather Lantern nettle east of Hind’s Rest or recover stolen lining from Hive Raiders and Burr Wolves. The hollow hive lies northeast of the nettle."
         },
         {
           "site": "rowan_2",
@@ -2086,7 +2086,7 @@
         {
           "site": "clinker_1",
           "objective": "Release the regulator",
-          "text": "Mine iron southwest of Flue No. 6 or recover ore from the slimes and goblins in the works. The split anvil lies northeast of the seam."
+          "text": "Mine iron southwest of Flue No. 6 or recover ore from Cinder Oozes and Flue Thieves in the works. The split anvil lies northeast of the seam."
         },
         {
           "site": "clinker_2",
@@ -2160,7 +2160,7 @@
         {
           "site": "rime_1",
           "objective": "Sound the tuning fork",
-          "text": "Mine silver southwest of the harp or hunt the bats and slimes that scattered the choir’s supplies. The lens northeast of the harp needs a new backing."
+          "text": "Mine silver southwest of the choir’s abandoned harp or hunt the Rime Bats and Ice Floe Oozes that scattered the choir’s supplies. The lens northeast of the harp needs a new backing."
         },
         {
           "site": "rime_2",
@@ -2168,7 +2168,7 @@
           "item": "silver",
           "source": "rime_ore0",
           "recovery": 4,
-          "text": "One star becomes two. A trail of blue lanterns leads down the western stair."
+          "text": "One star becomes two. Head west to light the lanterns on the Blue Stair."
         },
         {
           "site": "rime_3",
