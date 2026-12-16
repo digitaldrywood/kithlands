@@ -9,6 +9,7 @@ var failed := false
 class Region:
 	extends Node3D
 	const BIOMES := preload("res://region.gd").BIOMES
+	var footing := preload("res://field_footing.gd").new()
 	var library: Dictionary
 	var materials := {"Craft": StandardMaterial3D.new(), "Thicket": StandardMaterial3D.new()}
 
@@ -73,13 +74,24 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			check(station.shutters.panes.visible, "served oven")
 		check(station.visible and station.transform.is_finite(), id + " invalid active model")
 		check(not parked.is_equal_approx(station.transform), id + " missing state change")
+	camera.position = Vector3(0., 200., 0.)
 	for mask in [0, 3, 5, 7, 0, 5, 3, 7, 2, 4, 6, 1, 0]:
 		stations.refresh({"lit": mask})
 		for i in 3:
 			var active := bool(mask & (1 << i))
 			var station := stations.apparatus[i]
 			check(station.engaged == active, id + " wrong signal")
-			station._pose(float(active))
+			station.still = true
+			if id in ["sol", "kest"]:
+				station._process(.016)
+			else:
+				station._pose(float(active))
+			if id == "sol":
+				check(station.visible, "missing lantern housing")
+				check(station.lamp.spill.visible == active and station.lamp.halo.visible == active and station.lamp.pool.visible == active, "gate illumination")
+				check(is_equal_approx(station.lamp.spill.light_energy, 4.6 * float(active)), "gate brightness")
+			if id == "kest":
+				check(station.ribbon.visible == active and station.ribbon.get_parent() == station, "ribbon attachment")
 			if id == "fenn":
 				check(station.buoy.get_parent() == station, "buoy detached from cage")
 				check(station.buoy.ripple.visible == active, "buoy ripple mismatched signal")

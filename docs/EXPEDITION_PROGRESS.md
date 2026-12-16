@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Survey lights and wind ribbons
+
+[Metal on the left and Chrome on the right](proofs/expedition-lamps-8DLXbGul/signals.webp) show the Gate of the Heron at night and Kite tooth in rain before and after the second interaction. The lamp housing stays mounted when dark. Its lit panes cast light on nearby surfaces, with a separate projection over the path. The ribbon attaches to the rotating vane. Both effects follow the server’s saved station bits. The browser shows less spill on the stone than Metal.
+
+Ran scripts/field_outpost_test.gd against local geometry and the exported web packs. All 27 mechanisms passed across eight masks. Started from staged saves, used F twice at each site on both platforms, then reopened both native saves and checked all three sites per save, including distant ones. Reopened the night save in Chrome. Verified the live pack, executable and shared files against the tested export.
+
 ## December 15 · The unmarked peak and the dark shore
 
 [Survey offers, second-site previews and receipts](proofs/expedition-survey-yUHj67Q8/refuges.webp) from staged saves on Metal and Chrome. The journal lists the remaining seed choices. The tracker opens explored stations until two are marked, then points back to the host. Prior completed surveys stay closed.

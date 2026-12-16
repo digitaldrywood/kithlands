@@ -8,6 +8,10 @@ var still := false
 const Shutters := preload("res://oven_shutters.gd")
 const Buoy := preload("res://buoy_signal.gd")
 const Vent := preload("res://vent_signal.gd")
+const Lamp := preload("res://tide_lamp.gd")
+const Ribbon := preload("res://courier_ribbon.gd")
+var lamp: Lamp
+var ribbon: Ribbon
 var shutters: Shutters
 var buoy: Buoy
 var vent: Vent
@@ -55,6 +59,14 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	material_override = r.materials.Craft
 	visibility_range_end = stand.visibility_range_end
 	stand.add_child(self)
+	if id == "sol":
+		lamp = Lamp.new()
+		add_child(lamp)
+		lamp.build(n, r.footing.grade(stand.position))
+	if id == "kest":
+		ribbon = Ribbon.new()
+		add_child(ribbon)
+		ribbon.build(n)
 	if id == "fenn":
 		buoy = Buoy.new()
 		add_child(buoy)
@@ -72,7 +84,7 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 		add_child(mirror)
 		mirror.build(n)
 	_pose(0.)
-	if mirror:
+	if mirror or lamp or ribbon:
 		return
 	r.lamp(site.x + shift.x, site.y + shift.y, Color(r.BIOMES[id][2]), 2.2, 2.14)
 
@@ -100,12 +112,15 @@ func _backdrop(site: Vector2, rooms: Array) -> Vector2:
 
 
 func _process(delta: float) -> void:
+	var previous := _amount if _ready_for_motion else -1.
 	if still or not _ready_for_motion:
 		_amount = float(engaged)
 		_ready_for_motion = true
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
+		if previous != _amount and (ribbon or lamp):
+			_pose(smoothstep(0., 1., _amount))
 		return
 	if not still:
 		_phase += delta
@@ -139,6 +154,7 @@ func _pose(t: float) -> void:
 			position.y = 1.97
 			rotation.z = .14 + .08 * float(_station - 1) + .21 * t
 			rotation.y = -.29 + .13 * _station + .78 * t
+			ribbon.pose(t, _phase, still)
 		"fenn":
 			position.y = 1.41 + .14 * (3 - _station) + .11 * wave + .18 * t
 			rotation.z = (.066 + t * .11) * cos(_phase * (1.63 + .24 * _station))
@@ -152,6 +168,6 @@ func _pose(t: float) -> void:
 			visible = t > .01
 		"sol":
 			position.y = 2.19
-			rotation.z = .06 * wave
-			scale = Vector3.ONE * maxf(t, .001)
-			visible = t > .01
+			rotation.y = t * PI * .5
+			rotation.z = 0. if still else .044 * wave
+			lamp.pose(t, _phase, still)
