@@ -185,11 +185,11 @@ func TestSoloPatrolArmor(t *testing.T) {
 		f.hurt(e, 0, 10, heavy)
 		return 100 - f.Progress.HP[0]
 	}
-	for _, pair := range [][2]int{{1, 3}, {2, 3}, {3, 1}, {3, 2}, {3, 3}} {
+	for _, pair := range [][2]int{{1, 1}, {2, 2}, {1, 3}, {2, 3}, {3, 1}, {3, 2}, {3, 3}, {10, 3}} {
 		level, enemyLevel := pair[0], pair[1]
 		basic := damage(level, enemyLevel, false)
 		want := basic * 2
-		if level >= 3 && enemyLevel >= 3 {
+		if enemyLevel >= 3 {
 			want += absorb
 		}
 		if got := damage(level, enemyLevel, true); got != want {

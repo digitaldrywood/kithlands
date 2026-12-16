@@ -31,6 +31,24 @@ func guardianAtTier(t *testing.T, tier int) (*fieldSession, int) {
 	return f, i
 }
 
+func TestGuardianResonanceUsesCreatureLevel(t *testing.T) {
+	for _, company := range []int{1, 3, 4, 10} {
+		f, i := guardianAtTier(t, 2)
+		f.Progress.XP = f.rules.Levels[company-1]
+		e := &f.Foes[i]
+		e.Hits, e.Timer = 1, 0
+		f.advanceFoe(i, .01)
+		if !liveBlast(e) {
+			t.Fatal("missing guardian windup", company)
+		}
+		f.advanceFoe(i, e.Remaining)
+		r := f.rules.Resonance
+		if !e.Aftershock || e.Timer > r.Interval || f.Cooldowns["wound:"+f.Lineup[0]] != r.WoundSeconds {
+			t.Fatalf("company level %d changed level %d guardian mechanics", company, e.Level)
+		}
+	}
+}
+
 func TestResonanceCounterplay(t *testing.T) {
 	for _, mode := range []string{"stack", "guard", "roll", "interrupt", "early", "spread", "reload"} {
 		t.Run(mode, func(t *testing.T) {

@@ -22,7 +22,7 @@ func (f *fieldSession) checkResonance() error {
 }
 
 func (f *fieldSession) resonant(e *foeState, spec foeSpec) bool {
-	return len(spec.Phases) > 1 && e.Level >= f.rules.Resonance.Level && f.signatures()
+	return len(spec.Phases) > 1 && e.Level >= f.rules.Resonance.Level
 }
 
 // A shared hit resonates toward the furthest living ally. Freeze the mark

@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Fixed creature abilities
+
+The combined supply and commission run passed 558 field tests with 20 skips. The subsequent direction fix passed the focused quest suite. Two separate combat checks failed before the difficulty fix. Guardian resonance used to depend on a full party unlocking signature abilities. Solo patrol damage also depended on the hero reaching level three. The thresholds now use creature levels alone. The two level-three patrols were cleared with active abilities across 38 builds. Basic attacks alone lost against the ravens. The two field campaigns and seed 2048 Crossing run passed.
+
 ## December 15 · Working without a profession slot
 
 Players can [loot nettle near the abbey](proofs/expedition-workshop-5BSNXdfh/ruins.webp) for both deliveries to Old Tor. For [Tess](proofs/expedition-workshop-5BSNXdfh/brew.webp), [Linn](proofs/expedition-workshop-5BSNXdfh/smith.webp), [Mira](proofs/expedition-workshop-5BSNXdfh/mira.webp) and [Fenn](proofs/expedition-workshop-5BSNXdfh/fenn.webp), untrained leaders can provide ingredients and pay for work at the host. Each confirmation consumes one order. Replaying a stale response cannot spend the next batch. A hired worker gives no trade experience or spare item. The player still has to claim the reward.
