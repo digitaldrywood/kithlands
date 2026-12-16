@@ -17,15 +17,18 @@ class Tracker:
 
 
 class Page:
+	var route_id := ""
 	var state := {}
 	var action := ""
 	var alternate := ""
+	var enabled := true
 
 	func _alternate(id: String, _label: String) -> void:
 		alternate = id
 
-	func _action(id: String, _label: String) -> void:
+	func _action(id: String, _label: String, available := true) -> void:
 		action = id
+		enabled = available
 
 
 func _check_tracking() -> void:
@@ -172,6 +175,13 @@ func _check_offers() -> void:
 
 
 func _initialize() -> void:
+	var paused := {"id": "aid_alden_0", "action": "story:resume", "label": "Resume quest", "done": false, "ready": false, "objective": "Meet the guide", "reward": "8 XP", "description": "Guide", "progress": "2 / 5"}
+	var guide_book := Page.new()
+	assert(Journal.heading(guide_book, paused, "").begins_with("Paused"))
+	for fighting in [true, false]:
+		guide_book.state.combat = fighting
+		Journal.describe(guide_book, paused, PackedStringArray())
+		assert(guide_book.action == "story:resume" and guide_book.alternate == "" and guide_book.enabled != fighting)
 	_check_offers()
 	_check_optional_tasks()
 	_check_tracking()

@@ -38,6 +38,7 @@ type fellowshipView struct {
 	Title  string `json:"title"`
 	Visit  string `json:"visit"`
 	Result string `json:"result,omitempty"`
+	Reward string `json:"reward,omitempty"`
 	Active bool   `json:"active"`
 	Paused bool   `json:"paused"`
 	Mode   string `json:"mode,omitempty"`
@@ -231,6 +232,7 @@ func (f *fieldSession) switchFellow(action string) bool {
 		}
 		f.Progress.Message = "Journey paused. Resume it from the journal."
 	} else {
+		delete(f.Marks, "track:"+detourID(id))
 		f.Progress.Message = r.target(path).Action
 	}
 	f.dirty = true
@@ -373,6 +375,10 @@ func (f *fieldSession) guideOffer() string {
 	return fellowID(id, 0)
 }
 
+func (f *fieldSession) guideReward(v *fellowshipDef, path fellowPath) string {
+	return fmt.Sprintf("%d XP · %d gold · %s ×%d", f.questXP(v.Level, v.XP), v.Gold, f.material(path.Gift).Name, v.Quantity)
+}
+
 func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 	v := d.Fellow
 	id := fellowID(d.ID, 0)
@@ -380,6 +386,25 @@ func (f *fieldSession) fellowEntry(d storyDef, frame *fieldFrame) {
 	if r := f.Fellows[d.ID]; r != nil {
 		path := v.Paths[r.Path]
 		if r.Stage < len(path.Stops) {
+			if !r.Paused {
+				return
+			}
+			row.Local = true
+			row.Action = "story:resume"
+			row.Label = "Resume quest"
+			row.Objective = r.target(path).Action
+			count := r.Stage
+			if r.Pending {
+				count++
+				row.Objective = "Return to " + v.Name
+			}
+			row.Progress = fmt.Sprintf("%d / %d", count, len(path.Stops))
+			row.Description = path.Label + " · " + v.Name
+			if r.Retry {
+				row.Description += "\nThe previous stop has a fresh parcel. The clock starts when you collect it."
+			}
+			row.Reward = f.guideReward(v, path)
+			frame.Quests = append(frame.Quests, row)
 			return
 		}
 		row.Done = true
@@ -415,6 +440,7 @@ func (f *fieldSession) fellowFrame(d storyDef, frame *fieldFrame) {
 		card.Result = path.Outcome
 		return
 	}
+	card.Reward = f.guideReward(v, path)
 	if r.Paused {
 		card.Paused = true
 		return

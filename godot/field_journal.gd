@@ -299,6 +299,9 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 			if hint:
 				lines.append("[color=#%s]%s[/color]" % [level_color(level, hero).to_html(false), hint])
 		_objective(e, lines)
+		if e.get("action") == "story:resume":
+			book._action(e.action, e.label, not book.state.get("combat", false))
+			return
 		objective_action(book, e)
 		_connections(book, e, lines)
 	if e.done:
@@ -550,6 +553,9 @@ static func decorate(book, row: Button, entry: Dictionary) -> void:
 	var tint: Color = book.MUTED
 	if entry.done:
 		status = ""
+	elif entry.get("action") == "story:resume":
+		status = "Paused"
+		tint = book.GOLD
 	elif pinned:
 		status = "Pinned"
 		tint = book.GOLD if tracked_now else book.MUTED
@@ -578,7 +584,9 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
 		return caption_text
 	var state := "Offer" if e.get("offer") else "In progress"
-	if e.get("ready"):
+	if e.get("action") == "story:resume":
+		state = "Paused"
+	elif e.get("ready"):
 		state = "Ready"
 	if e.id == book.state.get("pinned", ""):
 		state = "Pinned" if book.route_id == e.id else "Pin paused"

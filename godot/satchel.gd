@@ -1089,6 +1089,8 @@ func _quest_icon(e: Dictionary) -> Texture2D:
 
 
 func _quest_caption(e: Dictionary) -> String:
+	if e.get("prologue") and state.get("fellow", {}).get("active"):
+		return "Guide quest   ·   " + str(e.progress)
 	if e.get("prologue") and state.get("visiting"):
 		return "Homeland visit"
 	if e.get("help"):
@@ -1301,6 +1303,16 @@ func _story_choices(story: Dictionary, lines: PackedStringArray) -> void:
 	Roster.project(state, lines)
 	lines.append(story.description)
 	lines.append("[color=#f3ce87]" + story.objective + "[/color]   " + str(story.progress))
+	var guide: Dictionary = state.get("fellow", {})
+	if page == "quests" and guide.get("active"):
+		if guide.get("reward"):
+			lines.append("[color=#8de0b2]Reward[/color]   " + guide.reward)
+		if guide.get("mode") == "rush":
+			lines.append("Pausing returns your parcel. Collect another when you resume.")
+		Journal.objective_action(self, story)
+		_alternate("story:pause", "Pause quest")
+		secondary.disabled = state.get("combat", false)
+		return
 	if not state.get("contract_id", ""):
 		lines.append("You keep your progress if you leave.")
 	else:

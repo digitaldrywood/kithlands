@@ -88,10 +88,18 @@ func TestFellowshipRoutes(t *testing.T) {
 					c.fail("guide did not join")
 				}
 				c.turn("story:pause")
+				paused := offer(c.v)
+				if paused.Action != "story:resume" || paused.Reward != c.v.Fellow.Reward || paused.Offer || paused.Done || !strings.Contains(paused.Reward, c.f.material(path.Gift).Name) {
+					c.fail("paused journey missing from journal")
+				}
 				if !c.v.Fellow.Paused || strings.HasPrefix(c.v.Story.Action, "use:aid_") {
 					c.fail("lost campaign")
 				}
-				c.turn("story:resume")
+				c.tick("pin:" + detourID(d.ID))
+				c.turn(paused.Action)
+				if c.v.Pinned != homePin || offer(c.v).ID != "" || c.v.Fellow.Paused {
+					c.fail("resumed journey still hidden")
+				}
 				start := c.f.count(path.Gift)
 				file := filepath.Join(t.TempDir(), "checkpoint.json")
 				reload := func() {
@@ -126,7 +134,11 @@ func TestFellowshipRoutes(t *testing.T) {
 						checkpoint = true
 						if d.ID == "mira" && index == 0 {
 							c.turn("story:pause")
-							c.turn("story:resume")
+							reload()
+							if pending := offer(c.v); pending.Action != "story:resume" || !strings.Contains(pending.Description, "fresh parcel") {
+								c.fail("lost parcel recovery instructions after reload")
+							}
+							c.turn(offer(c.v).Action)
 							if c.v.Fellow.Mode != "retry" {
 								c.fail("paused parcel retained")
 							}
@@ -163,7 +175,13 @@ func TestFellowshipRoutes(t *testing.T) {
 					}
 				}
 				checkPending()
+				c.tick("story:pause")
 				reload()
+				unpaid := offer(c.v)
+				if unpaid.Action != "story:resume" || unpaid.Objective != "Return to "+d.Fellow.Name || unpaid.Progress != fmt.Sprintf("%d / %d", len(path.Stops), len(path.Stops)) {
+					c.fail("paused turn-in missing from journal")
+				}
+				c.tick(unpaid.Action)
 				checkPending()
 				claim := "aid:claim:" + d.ID
 				c.turn("reply:" + claim)

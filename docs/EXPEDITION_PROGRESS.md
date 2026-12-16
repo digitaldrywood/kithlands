@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Taking a break from an escort
+
+[Mac Metal and Chrome at 1087 × 843](proofs/expedition-resume-D6PHKIhZ/escort.webp) show Bren’s escort before and after pausing. J → Active keeps the chosen supply, payout and objective visible. Resume quest follows the guide again, even if a local errand was pinned during the break. The roster still provides Leave story. [Two resumed saves](proofs/expedition-resume-D6PHKIhZ/parcel.webp) show Mira at 3/5 with instructions for a new parcel and Alden at 5/5 with the reward still waiting. After clicking Resume quest, the three browser sessions reported lead, retry and claim respectively.
+
+TestFellowshipRoutes checked the pause and resume controls through all 18 routes, including a reload before each pending claim. TestGuidePinResume, TestEveryJournalLevel, TestDetourPin, TestJournal, TestShelf, TestSaveArchive and TestResumeArchivedStories passed using the 14 historical solo files for the archive checks. The journal, quest hosts, bag navigation, satchel comparison and class picker Godot scripts passed, along with go vet ./..., go build ./... and FIELD_PORT=20864 bash scripts/expedition.command build. The earlier make test passed on 6ff63e19. A separate run covers the new journal changes.
+
 ## December 16 · Finding the guides
 
 [The Last Dry Boat on Mac and Chrome](proofs/expedition-offers-UaeXLneF/guides.webp) shows the two supplies and the recurring bonus in the journal. At Kit’s quay the player pressed J, selected Bren’s offer and clicked Pin quest. The only action Chrome sent was pin:aid_alden_0. The HUD and map showed northwest at 53 metres. Pinning leaves the hero in place. The guide takes a decision only in person. Finished routes appear under Done. The nine offers have the same escort and timed delivery structure, with different paths and local outcomes.
