@@ -20,17 +20,31 @@ func _initialize() -> void:
 	assert(FOCUS.preview({"reach": 2.55}, 1) == "Melee  ·  1 may join")
 	assert(FOCUS.preview({"reach": 2.55}, 0) == "Melee  ·  Your reach 2.55 m")
 	var aim_at_foe := {"distance":4.9, "reach":2.55, "clear":true, "closing":false}
-	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "2.4 m short")
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.proximity(aim_at_foe) == "4.9 m away")
 	aim_at_foe.closing = true
 	assert(not FOCUS.needs_approach(aim_at_foe))
 	aim_at_foe.closing = false
 	aim_at_foe.distance = 2.55
-	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "0.1 m short")
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.proximity(aim_at_foe).ends_with(" m away"))
 	aim_at_foe.reach = 7.
 	assert(not FOCUS.needs_approach(aim_at_foe))
 	aim_at_foe.clear = false
-	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.shortfall(aim_at_foe) == "Blocked")
+	assert(FOCUS.needs_approach(aim_at_foe) and FOCUS.proximity(aim_at_foe) == "Blocked")
 	assert(not FOCUS.needs_approach({}))
+	var skill := {"id":"slash", "approach":"2 m", "reason":"Advance two", "owner":0, "range":2.55, "name":"Strike"}
+	var state := {"leader":0, "focus":{"clear":true, "closing":false, "distance":4.55, "reach":2.3}}
+	assert(FOCUS.approach_hint(state, [skill], skill.reason, false).begins_with("Enter"))
+	assert(FOCUS.approach_hint(state, [skill], skill.reason, true).begins_with("Tap the target"))
+	assert(FOCUS.approach_hint(state, [skill], "Victory", false).is_empty())
+	state.focus.closing = true
+	assert(FOCUS.approach_hint(state, [skill], skill.reason, false) == "Approaching target")
+	state.leader = 1
+	assert(FOCUS.approach_hint(state, [skill], skill.reason, false).begins_with("F1"))
+	assert(FOCUS.approach_hint(state, [skill], skill.reason, true).begins_with("Tap their"))
+	state.leader = 0
+	state.focus.closing = false
+	state.focus.reach = 7.
+	assert(not FOCUS.approach_hint(state, [skill], skill.reason, false).contains("Enter"))
 	var closer := {"id": "a", "approach": "1 m", "reason": "Advance one"}
 	var update := {"message": "Advance two", "target": "fox", "skills": [closer]}
 	FOCUS.refresh_notice(self, update)

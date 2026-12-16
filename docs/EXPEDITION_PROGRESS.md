@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 16 · Closing distance on a patrol
+
+The target frame shows the distance to the enemy. Strike shows how much closer to move. On [Mac](proofs/expedition-approach-WGykVc8v/mac-short.webp) and [Chrome](proofs/expedition-approach-WGykVc8v/web-short.webp), Alden tried Strike from 3.9 m away. He stayed put until Enter ordered an [approach](proofs/expedition-approach-WGykVc8v/web-engaged.webp). Both runs ended with [Barley ford credit](proofs/expedition-approach-WGykVc8v/mac-after.webp) and a pointer to Lower spring. Chrome recorded no mana or cooldown cost on the failed attempt. The field notice and party lesson tests, 46 exported scenes and make test passed.
+
 ## December 16 · Patrol credit after combat
 
 A qualifying kill now shows the count at that hunting ground alongside XP and loot. [Barley ford on Mac](proofs/expedition-patrol-credit-EUbnMJBd/mac-0.webp) and [Chrome](proofs/expedition-patrol-credit-EUbnMJBd/web-0.webp) led to Lower spring. The [second kill](proofs/expedition-patrol-credit-EUbnMJBd/web-1.webp) directed the player to Elin. [The tainted shallows](proofs/expedition-patrol-credit-EUbnMJBd/waterline.webp) showed 1/2 locally and 1/4 overall while the patrol returned. Both clients used a click on the target portrait to close to melee range against a ranged jelly.

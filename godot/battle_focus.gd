@@ -69,11 +69,8 @@ static func needs_approach(aim: Dictionary) -> bool:
 	return not aim.is_empty() and not aim.closing and (not aim.clear or aim.distance >= aim.reach)
 
 
-static func shortfall(aim: Dictionary) -> String:
-	if not aim.clear:
-		return "Blocked"
-	var gap := maxf(.1, ceilf((aim.distance - aim.reach) * 10.) * .1)
-	return "%.1f m short" % gap
+static func proximity(aim: Dictionary) -> String:
+	return "%.1f m away" % aim.distance if aim.clear else "Blocked"
 
 
 static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
@@ -85,7 +82,7 @@ static func _range_row(hud, row: Rect2, aim: Dictionary) -> void:
 		hud._box(key, hud.GOLD, Color("654421") if hud.pursue.is_hovered() else Color("432a13"), 4)
 		hud._text(key, "Tap to pursue" if hud.touch else "Enter  ›  Pursue", 13, hud.LIGHT)
 		row = row.grow_side(SIDE_LEFT, -105.)
-		status = shortfall(aim) if phase <= 1 else "Phase %d" % phase
+		status = proximity(aim) if phase <= 1 else "Phase %d" % phase
 	elif aim:
 		status = ("Closing" if aim.closing else "In range") + " · %.1f m" % aim.distance
 		if not aim.closing:
@@ -203,6 +200,24 @@ static func condition(hud, m: Dictionary, x: float, y: float, accent: Color) -> 
 
 # Leave the centre of a fight clear. In landscape a second reward panel
 # occupies the lower left, while portrait stacks the action buttons below.
+static func approach_hint(info: Dictionary, skills: Array, message: String, touch: bool) -> String:
+	var aim: Dictionary = info.get("focus", {})
+	if aim.is_empty() or not message:
+		return ""
+	for skill in skills:
+		if not skill.get("approach") or skill.reason != message:
+			continue
+		var owner := int(skill.owner)
+		if owner != int(info.leader):
+			return "Tap their portrait to take control" if touch else "F%d  ·  Take control" % (owner + 1)
+		if aim.closing:
+			return "Approaching target"
+		if not needs_approach(aim) or skill.range < aim.reach:
+			return "Find a clear line of sight" if not aim.clear else "Move closer to use " + str(skill.name)
+		return "Tap the target portrait to approach" if touch else "Enter  ·  Approach target"
+	return ""
+
+
 static func draw_notice(hud) -> void:
 	var size: Vector2 = hud.sheet.size
 	var bottom := size.y - 162.
@@ -228,6 +243,10 @@ static func draw_notice(hud) -> void:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
 		lines.append(line)
 		text = pair[1]
+	var hint := approach_hint(hud.info, hud.skills, hud.toast, hud.touch)
+	if hint and lines.size() < 3:
+		widest = maxf(widest, font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
+		lines.append(hint)
 	var extent := Vector2(minf(width, ceilf(widest) + 2.) + 28, 12 + 21 * lines.size())
 	var rect := Rect2((size.x - extent.x) * .5, bottom - extent.y, extent.x, extent.y)
 	if above:
@@ -238,5 +257,5 @@ static func draw_notice(hud) -> void:
 	hud._box(rect, Color("9c7848"), Color("0b111aea"), 5)
 	var row := Rect2(rect.position + Vector2(14, 6), Vector2(extent.x - 28, 21))
 	for line in lines:
-		hud._text(row, line, 16, hud.GOLD)
+		hud._text(row, line, 16, hud.LIGHT if line == hint else hud.GOLD)
 		row.position.y += 21

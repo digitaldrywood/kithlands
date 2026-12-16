@@ -378,6 +378,8 @@ func use_slot(i: int, check_lock := false) -> void:
 	if check_lock and skill.locked:
 		notify(_requirement(skill))
 	else:
+		if skill.get("approach") and skill.reason == info.get("message"):
+			notify(skill.reason)
 		ordered.emit(skill.id)
 
 

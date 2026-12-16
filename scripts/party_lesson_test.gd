@@ -92,3 +92,11 @@ func _check_handoff(hud: HUD) -> void:
 	hud.incoming_hero = "removed"
 	hud.use_slot(8)
 	assert(sent.size() == 3)
+	hud.incoming_hero = ""
+	hud.info.message = "Move Alden 1.4 m closer."
+	hud.skills[0].reason = hud.info.message
+	hud.skills[0].approach = "1.4 m"
+	hud.toast_left = 0.
+	hud.use_slot(0)
+	assert(hud.toast_left > 0. and hud.toast == hud.info.message)
+	assert(sent.size() == 4 and sent.back() == "slash")
