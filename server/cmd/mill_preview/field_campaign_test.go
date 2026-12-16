@@ -286,6 +286,9 @@ func (c *campaign) attemptMission(kind, id string) bool {
 	c.t.Helper()
 	before := c.f.Marks["contract:"+id]
 	c.turn(kind + ":" + id)
+	if kind == "contract" {
+		c.turn("contract:depart:" + id)
+	}
 	if c.v.Story.ID != id {
 		c.fail("cannot enter " + id)
 	}

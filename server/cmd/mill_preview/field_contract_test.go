@@ -85,7 +85,8 @@ func playContract(t *testing.T, f *fieldSession, d contractDef, tier int) {
 		}
 	}
 	count := len(f.Equipment)
-	v := pulse(f, fieldCommand{Action: "contract:" + d.ID})
+	pulse(f, fieldCommand{Action: "contract:" + d.ID})
+	v := pulse(f, fieldCommand{Action: "contract:depart:" + d.ID})
 	if v.ContractID != d.ID || v.Story.ID != d.ID || v.CanSwap {
 		t.Fatal("failed to start", v.Message)
 	}
@@ -169,6 +170,7 @@ func TestEliteLivery(t *testing.T) {
 	for _, d := range fresh(t).contractBook {
 		f := contractParty(t, d.ID)
 		pulse(f, fieldCommand{Action: "contract:" + d.ID})
+		pulse(f, fieldCommand{Action: "contract:depart:" + d.ID})
 		for i, stage := range d.Stages {
 			if stage.Kind == "" {
 				continue

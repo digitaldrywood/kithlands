@@ -256,7 +256,7 @@ with a cast timer. Move out of the marked area even if you change who
 holds the enemy's attention. Check **Roster → Contracts** for how each
 local guardian fights, especially before a return trip on Tempest.
 
-At camp, open Roster → Contracts and choose Accept & travel with three heroes. The first run is level 6, the second level 8 and later runs level 10. The party can outlevel the job. After the last objective, loot the champion and walk back to the resident marked with a gold question mark. Check the reward and choose Claim & return to camp. Farewell leaves the reward pending, even if you save and quit. Abandon contract forfeits it.
+At camp with three heroes, press R, open Contracts and choose Accept contract. You can keep one accepted contract while changing heroes or saving and quitting. Choose Depart to travel or Cancel contract to free the slot. The first run is level 6, the second level 8 and later runs level 10. The party can outlevel the job. After the last objective, loot the champion and walk back to the resident marked with a gold question mark. Check the reward and choose Claim & return to camp. Farewell leaves the reward pending, even if you save and quit. Abandon contract forfeits it.
 
 Bosses and contract champions drop Bell ash. Combine it with sage at an
 apothecary to call one of five rare opponents. Read the recipe for its

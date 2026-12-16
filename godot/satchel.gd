@@ -268,7 +268,8 @@ func _perform(alternate: bool) -> void:
 			id.begins_with("use:")
 			or id.begins_with("talk:")
 			or id.begins_with("story:")
-			or id.begins_with("contract:")
+			or id.begins_with("contract:depart:")
+			or id == "contract:leave"
 			or id.begins_with("frontier:")
 		):
 			handle_escape()
@@ -1151,6 +1152,8 @@ func _subtitle(e: Dictionary) -> String:
 func _goods_subtitle(e: Dictionary) -> String:
 	if page == "roster":
 		if category == 1:
+			if e.get("booked", false):
+				return "Accepted   ·   Tier %d" % e.tier
 			return "Tier %d   ·   %d cleared" % [e.tier, e.clears]
 		return (
 			e.homeland
@@ -1271,7 +1274,11 @@ func _contract_details(e: Dictionary, lines: PackedStringArray) -> void:
 	if _story():
 		_leave_mission()
 		return
-	_action("contract:" + e.id, "Accept & travel", e.available and state.get("can_swap", false))
+	if e.get("booked", false):
+		_action("contract:depart:" + e.id, "Depart", e.available)
+		_alternate("contract:cancel:" + e.id, "Cancel contract")
+	else:
+		_action("contract:" + e.id, "Accept contract", e.available)
 
 
 func _heritage(hero: Dictionary, lines: PackedStringArray) -> void:

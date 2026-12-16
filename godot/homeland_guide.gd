@@ -15,10 +15,12 @@ static func roster_row(book, row: Button, entry: Dictionary, category: int) -> v
 		)
 	elif category == 1:
 		row.get_child(1).text = book._hero(entry.id).get("name", entry.name)
-		row.get_child(2).text = (
-			"Tier %d  ·  %s"
-			% [entry.tier, "Active" if entry.active else ("Ready" if entry.available else "Locked")]
-		)
+		var status := "Ready" if entry.available else "Locked"
+		if entry.active:
+			status = "Active"
+		elif entry.get("booked", false):
+			status = "Accepted"
+		row.get_child(2).text = "Lv %d · %s" % [entry.level, status]
 	else:
 		row.get_child(2).text = (
 			entry.role

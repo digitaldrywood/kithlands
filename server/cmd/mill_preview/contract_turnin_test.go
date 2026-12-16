@@ -19,6 +19,7 @@ func TestContractTurnIn(t *testing.T) {
 			f.questItem(key, tier-1)
 			f.awardXP(f.rules.Levels[14] - f.Progress.XP)
 			pulse(f, fieldCommand{Action: key})
+			pulse(f, fieldCommand{Action: "contract:depart:" + d.ID})
 			if f.Contract == nil || f.Contract.Tier != tier {
 				t.Fatal("contract not started")
 			}

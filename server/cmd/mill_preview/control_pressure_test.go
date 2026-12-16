@@ -50,6 +50,7 @@ func TestControlPressure(t *testing.T) {
 					}
 					if veteran {
 						p.turn("contract:" + d.ID)
+						p.turn("contract:depart:" + d.ID)
 					} else {
 						h := f.economy.Hunts.Homelands[d.ID]
 						f.give(f.economy.Hunts.Ash.ID, 1)

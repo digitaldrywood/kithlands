@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 type contractStage struct {
@@ -33,10 +34,12 @@ type contractCard struct {
 	Objective   string `json:"objective"`
 	Bonus       string `json:"bonus"`
 	Reward      string `json:"reward"`
+	Level       int    `json:"level"`
 	Tier        int    `json:"tier"`
 	Clears      int    `json:"clears"`
 	Available   bool   `json:"available"`
 	Active      bool   `json:"active"`
+	Booked      bool   `json:"booked,omitempty"`
 }
 type contractView struct {
 	Contracts  []contractCard `json:"contracts"`
@@ -158,6 +161,51 @@ func (f *fieldSession) validateContract(s *expedition) error {
 func (f *fieldSession) contractReady(d contractDef) bool {
 	return f.unlocked(d.ID) && f.completedOrigin(d.ID) && f.Progress.Size == 3 && f.canSwap()
 }
+func (f *fieldSession) bookedContract() string {
+	for _, d := range f.contractBook {
+		if f.Marks["booked:"+d.ID] > 0 {
+			return d.ID
+		}
+	}
+	return ""
+}
+
+func (f *fieldSession) contractCommand(command string) {
+	if command == "leave" {
+		f.contractAction(command)
+		return
+	}
+	booked := f.bookedContract()
+	if id, cancel := strings.CutPrefix(command, "cancel:"); cancel {
+		if booked != "" && booked == id {
+			delete(f.Marks, "booked:"+id)
+			f.dirty = true
+			f.Progress.Message = "Contract cancelled."
+		}
+		return
+	}
+	id, depart := strings.CutPrefix(command, "depart:")
+	d := f.contract(id)
+	if d.ID == "" || !f.contractReady(d) {
+		f.Progress.Message = "Complete this story, then bring three heroes to camp."
+		return
+	}
+	if depart {
+		if booked == id {
+			f.contractAction(id)
+			delete(f.Marks, "booked:"+id)
+			f.dirty = true
+		}
+		return
+	}
+	if booked != "" {
+		f.Progress.Message = "You already have a contract. Check your roster."
+		return
+	}
+	f.questItem("booked:"+id, 1)
+	f.Progress.Message = d.Name + " accepted. Depart from Contracts when ready."
+}
+
 func (f *fieldSession) contractAction(id string) {
 	if id == "leave" {
 		if f.Contract == nil {
@@ -391,6 +439,7 @@ func (f *fieldSession) contractTick(dt float64) {
 }
 func (f *fieldSession) contractFrame(v *fieldFrame) {
 	v.Contracts = []contractCard{}
+	booked := f.bookedContract()
 	c := f.Contract
 	if c != nil {
 		v.ContractID = c.ID
@@ -436,6 +485,11 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if !f.completedOrigin(d.ID) {
 			objective = "Finish " + f.hero(d.ID).Name + "’s story."
 		}
+		if booked == d.ID {
+			objective = "Accepted. Bring three heroes to camp to depart."
+		} else if booked != "" && f.contractReady(d) {
+			objective = "Finish or cancel " + f.contract(booked).Name + " first."
+		}
 		if v.ContractID == d.ID {
 			objective = v.Objective
 		}
@@ -443,6 +497,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Tier: tier, Clears: clears, Available: f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: (booked == "" || booked == d.ID) && f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

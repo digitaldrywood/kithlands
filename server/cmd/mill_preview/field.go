@@ -569,7 +569,7 @@ func (f *fieldSession) step(c fieldCommand, now time.Time) (result fieldFrame) {
 	} else if id, ok := strings.CutPrefix(c.Action, "swap:"); ok {
 		f.swap(id)
 	} else if id, ok := strings.CutPrefix(c.Action, "contract:"); ok {
-		f.contractAction(id)
+		f.contractCommand(id)
 	} else if strings.HasPrefix(c.Action, "trial:") {
 		f.trialAction(c.Action)
 	} else if strings.HasPrefix(c.Action, "story:") {

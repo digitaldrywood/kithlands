@@ -946,6 +946,7 @@ func return_contract(hero: String) -> bool:
 	if not game.state.party.any(func(member): return member.hero_id == hero):
 		return false
 	await acknowledged("contract:" + hero)
+	await acknowledged("contract:depart:" + hero)
 	await pause(.8)
 	var seen := {}
 	var label := hero + "-trip-" + str(initial + 1)

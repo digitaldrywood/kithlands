@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · A contract at camp
+
+[Mac and Chrome at Kingfisher Camp](proofs/expedition-depart-ZK9U12xl/contract.webp) show the offer, acceptance, cancellation and later departure for The cracked sluice. Both used a prepared level-six trio. Browser requests confirmed that the first three actions left the party in camp. Depart loaded Kingfisher Weir.
+
+TestContractDeparture covers all nine bookings, save and reload, remote departure and stale replies. TestOneContractBooking checks an unfinished origin and replacing a cancelled contract. The seven groups passed 588 field tests with 20 optional skips. The level and accepted tile assertions passed separately after the visual check. Go vet, build, balance simulation and the Godot journal, bag and quest sheet tests passed.
+
 ## December 15 · Saltwind landing
 
 The [first rescue](proofs/expedition-tide-HYoS3hZx/beacon.webp) and [return voyages](proofs/expedition-tide-HYoS3hZx/rings.webp) now wait for a claim before sending the party home. The Mac run selected Pearl of Return on Second Tide. Chrome selected it in a different row on High Water. [Black Flood in portrait Chrome](proofs/expedition-tide-HYoS3hZx/touch.webp) used simulated taps for Sunken Star. These screen checks began at the final station with prepared saves.
