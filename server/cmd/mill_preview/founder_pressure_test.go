@@ -178,7 +178,7 @@ func TestSoloPatrolArmor(t *testing.T) {
 	if e == nil || ward != 0 || absorb < 1 || f.Progress.Size != 1 {
 		t.Fatal("invalid armored solo fixture", absorb, ward)
 	}
-	damage := func(level, enemyLevel int, heavy bool) int {
+	damage := func(e *foeState, level, enemyLevel int, heavy bool) int {
 		f.Progress.XP = f.rules.Levels[level-1]
 		e.Level = enemyLevel
 		f.Progress.HP[0] = 100
@@ -187,14 +187,18 @@ func TestSoloPatrolArmor(t *testing.T) {
 	}
 	for _, pair := range [][2]int{{1, 1}, {2, 2}, {1, 3}, {2, 3}, {3, 1}, {3, 2}, {3, 3}, {10, 3}} {
 		level, enemyLevel := pair[0], pair[1]
-		basic := damage(level, enemyLevel, false)
+		basic := damage(e, level, enemyLevel, false)
 		want := basic * 2
 		if enemyLevel >= 3 {
 			want += absorb
 		}
-		if got := damage(level, enemyLevel, true); got != want {
+		if got := damage(e, level, enemyLevel, true); got != want {
 			t.Errorf("levels %v heavy damage %d, want %d", pair, got, want)
 		}
+	}
+	guardian := f.foe("rowan_boss")
+	if guardian == nil || !f.elite(guardian) || f.elite(e) {
+		t.Fatal("expected one patrol and one guardian")
 	}
 	for _, pair := range []struct {
 		size int
@@ -207,16 +211,27 @@ func TestSoloPatrolArmor(t *testing.T) {
 			t.Fatal("unexpected group", f.Lineup)
 		}
 		f.Shield = 0
-		basic := damage(3, 3, false)
-		if got := damage(3, 3, true); got != basic*2+absorb {
+		basic := damage(e, 3, 3, false)
+		if got := damage(e, 3, 3, true); got != basic*2+absorb {
 			t.Errorf("size %d patrol heavy hit %d, want %d", pair.size, got, basic*2+absorb)
 		}
-		if damage(3, 2, true) != basic*2 {
+		if damage(e, 3, 2, true) != basic*2 {
 			t.Error("starter patrol lost armor protection", pair.size)
 		}
 		f.Shield = 1
-		if damage(3, 3, true) != damage(3, 2, true) {
+		if damage(e, 3, 3, true) != damage(e, 3, 2, true) {
 			t.Error("guard lost armor protection", pair.size)
+		}
+		for _, shield := range []float64{0, 1} {
+			f.Shield = shield
+			for _, level := range []int{2, 3, 4, 10} {
+				for _, heavy := range []bool{false, true} {
+					got := damage(guardian, 3, level, heavy)
+					if want := damage(e, 3, level, heavy); got != want {
+						t.Errorf("size %d shield %g level %d heavy %t: guardian damage %d, patrol %d", pair.size, shield, level, heavy, got, want)
+					}
+				}
+			}
 		}
 	}
 }

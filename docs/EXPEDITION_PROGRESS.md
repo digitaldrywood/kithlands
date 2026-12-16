@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Heavy hits against armor
+
+Equal raw power against an armored solo hero produced 18 damage from a guardian and 19 from a patrol. The same protection now applies to both. TestSoloPatrolArmor reproduces this across party sizes one to three, guard on and off, basic and heavy attacks, and enemy levels 2, 3, 4 and 10. Guard still protects the full armor contribution. Level 1 and 2 attacks are unchanged.
+
+Passed `make balance-sim`, `go vet .` and `go test . -run '^Test(SoloPatrolArmor|FieldBelfryBalance|FieldTelegraphDodge|Guardian.*|WildPursuit|WildJourney|Tempest.*|Resonance.*|FixedDifficultyExperience|ContractGuardianPhases)$' -count=1 -v` in mill_preview. The Sunwash journey ended with 67 encounters and zero downs. All 54 runs cleared in `KITHLANDS_VETERAN_PRESSURE=1 go test . -run '^TestVeteranPressureMatrix$/./^(normal|mobile)$' -count=1 -v` covering nine boards and three seeds on normal and mobile Tempest tactics.
+
 ## December 16 · Distant guardian attacks
 
 [Mac Metal](proofs/expedition-pursuit-3QsMn2f3/metal.webp) and [Chrome](proofs/expedition-pursuit-3QsMn2f3/chrome.webp) show the Hart, Slag King and White Howl marking an exposed target and striking that patch of ground. In [Chrome](proofs/expedition-pursuit-3QsMn2f3/counter.webp), pressing 5 for Daze stopped Stag rush before impact. Saltmaw keeps its level 2 opening.
