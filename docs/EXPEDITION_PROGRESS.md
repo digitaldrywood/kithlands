@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Patrol credit after combat
+
+A qualifying kill now shows the count at that hunting ground alongside XP and loot. [Barley ford on Mac](proofs/expedition-patrol-credit-EUbnMJBd/mac-0.webp) and [Chrome](proofs/expedition-patrol-credit-EUbnMJBd/web-0.webp) led to Lower spring. The [second kill](proofs/expedition-patrol-credit-EUbnMJBd/web-1.webp) directed the player to Elin. [The tainted shallows](proofs/expedition-patrol-credit-EUbnMJBd/waterline.webp) showed 1/2 locally and 1/4 overall while the patrol returned. Both clients used a click on the target portrait to close to melee range against a ranged jelly.
+
+The race-enabled TestSoloDroverRoad completed 33 fights and 1,034 metres on foot without a knockout. TestValePatrolChain covered all seven Vale patrol quests. TestMemoryBranches covered both branches for every companion. TestSharedPatrolNotice confirmed a single kill advances both Mira’s and Tess’s quests while displaying the pinned quota. TestHiddenPatrolNotice checked credit with tracking disabled. The balance simulator and go vet passed.
+
 ## December 16 · First Vale leads
 
 The level 2 founder used to see a [crafting commission](proofs/expedition-return-hUMa7E3G/mac-ready.webp) before meeting Warden Elin. The [Mac](proofs/expedition-vale-offers-krbSG3uI/mac.webp) and [Chrome](proofs/expedition-vale-offers-krbSG3uI/web.webp) tracker now lead to her patrol offer. The same save showed one recommended offer and no pin or automatic acceptance. Movement remained manual.

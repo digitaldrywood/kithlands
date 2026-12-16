@@ -182,6 +182,9 @@ func TestMemoryBranches(t *testing.T) {
 							}
 						}
 						work()
+						if len(q.Patrols) > 0 && !strings.HasSuffix(f.Progress.Message, "Return to "+f.place(q.NPC).Name) {
+							t.Fatal("missing companion return directions", id, f.Progress.Message)
+						}
 					}
 					var frame fieldFrame
 					f.questFrame(&frame)

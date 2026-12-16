@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -700,7 +701,30 @@ func TestValePatrolChain(t *testing.T) {
 			if f.questAction("quest:" + q.ID) {
 				t.Fatal("premature claim", q.ID)
 			}
-			f.questKill(f.foe(q.Patrols[i%len(q.Patrols)]))
+			e := f.foe(q.Patrols[i%len(q.Patrols)])
+			f.Progress.Message = "Victory"
+			f.questKill(e)
+			count, goal := f.patrolQuota(q, e.ID)
+			at, next := q.To, q.Alternate
+			if e.ID == q.Patrols[1] {
+				at, next = next, at
+			}
+			want := fmt.Sprintf("Victory • %s %d/%d", f.place(at).Name, count, goal)
+			if i+1 == q.Goal {
+				want += " • Return to " + f.place(q.NPC).Name
+			} else if count == goal {
+				want += " • Next up at " + f.place(next).Name
+			}
+			if f.Progress.Message != want {
+				t.Fatalf("%s got %q, expected %q", q.ID, f.Progress.Message, want)
+			}
+			if count == goal {
+				f.Progress.Message = "Victory"
+				f.questKill(e)
+				if f.Progress.Message != "Victory" {
+					t.Fatal("extra kill suggested more progress", q.ID)
+				}
+			}
 		}
 		before := f.Progress.XP
 		xp := f.questXP(q.Level, q.XP)
@@ -934,6 +958,43 @@ func TestPatrolRelief(t *testing.T) {
 		if f.progress(q) != 3 || f.patrolDestination(q).ID != b.ID || e.Respawn != normal {
 			t.Fatal("patrol failed to return to normal", a.ID)
 		}
+	}
+}
+
+func TestSharedPatrolNotice(t *testing.T) {
+	for _, pin := range []string{"waterline", memoryID("mira", 2)} {
+		f := fresh(t)
+		f.Lineup[0] = "mira"
+		f.Unlocked["mira"] = true
+		f.Chapters = map[string]int{"mira": len(f.story("mira").Steps)}
+		f.questItem("done:"+memoryID("mira", 0), 1)
+		f.questItem("done:watch", 1)
+		f.questItem("accepted:waterline", 1)
+		f.questItem("accepted:"+memoryID("mira", 2), 1)
+		f.Pinned = pin
+		f.Progress.Message = "Victory"
+		f.questKill(f.foe("reedling"))
+		goal := 2
+		if pin != "waterline" {
+			goal = 3
+		}
+		if f.Marks["patrol:waterline"] != 1 || f.Marks["memory:"+memoryID("mira", 2)] != 1 || f.Progress.Message != fmt.Sprintf("Victory • Reed bend 1/%d", goal) {
+			t.Fatal("expected both credits and only the pinned quota", pin, f.Progress.Message)
+		}
+	}
+}
+
+func TestHiddenPatrolNotice(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("warden").point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing patrol")
+	}
+	f.HideObjective = true
+	e := f.foe("barley")
+	f.hit(e, tank, e.HP, "attack")
+	if f.Marks["patrol:letter"] != 1 || !strings.Contains(f.Progress.Message, "XP") || strings.Contains(f.Progress.Message, "1/1") {
+		t.Fatal("hidden objective changed credit or exposed directions", f.Progress.Message)
 	}
 }
 

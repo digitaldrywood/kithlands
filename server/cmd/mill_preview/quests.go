@@ -367,10 +367,10 @@ func (f *fieldSession) patrolQuota(q questDef, id string) (int, int) {
 	return 0, 0
 }
 
-func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
+func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) bool {
 	count, goal := f.patrolQuota(q, e.ID)
 	if count >= goal {
-		return
+		return false
 	}
 	first, _ := f.patrolCounts(q)
 	if e.ID == q.Patrols[0] {
@@ -381,6 +381,23 @@ func (f *fieldSession) creditPatrol(q questDef, e *foeState, key string) {
 	}
 	f.Marks["first:"+q.ID] = first
 	f.questItem(key, 1)
+	return true
+}
+
+func (f *fieldSession) patrolNotice(q questDef, id string) string {
+	count, goal := f.patrolQuota(q, id)
+	site, next := q.To, q.Alternate
+	if id == q.Patrols[1] {
+		site, next = next, site
+	}
+	text := fmt.Sprintf("%s %d/%d", f.place(site).Name, count, goal)
+	if f.progress(q) == q.Goal {
+		return text + " • Return to " + f.place(q.NPC).Name
+	}
+	if count == goal {
+		return text + " • Next up at " + f.place(next).Name
+	}
+	return text
 }
 
 func (row *journalEntry) trackPickup(p *lootPile, name string) {
@@ -454,15 +471,25 @@ func (f *fieldSession) salvageQuest(e *foeState, p *lootPile) {
 
 func (f *fieldSession) questKill(e *foeState) {
 	f.questItem("kill:"+e.Kind, 1)
-	for _, q := range f.questBook {
+	var credited *questDef
+	for i := range f.questBook {
+		q := &f.questBook[i]
 		if slices.Contains(q.Patrols, e.ID) && f.Marks["accepted:"+q.ID] > 0 && !f.done(q.ID) {
-			f.creditPatrol(q, e, "patrol:"+q.ID)
+			if f.creditPatrol(*q, e, "patrol:"+q.ID) && (credited == nil || q.ID == f.Pinned) {
+				credited = q
+			}
 		}
 	}
-	for _, q := range f.memories {
-		if slices.Contains(q.Patrols, e.ID) && f.memoryActive(q) {
-			f.creditPatrol(q, e, "memory:"+q.ID)
+	for i := range f.memories {
+		q := &f.memories[i]
+		if slices.Contains(q.Patrols, e.ID) && f.memoryActive(*q) {
+			if f.creditPatrol(*q, e, "memory:"+q.ID) && (credited == nil || q.ID == f.Pinned) {
+				credited = q
+			}
 		}
+	}
+	if credited != nil && !f.HideObjective {
+		f.Progress.Message += " • " + f.patrolNotice(*credited, e.ID)
 	}
 	if _, ok := f.wild.Foes[e.Kind]; ok && f.guardianObjective(e.ID) && f.Marks["guardian:"+e.ID] == 0 {
 		f.questItem("guardian:"+e.ID, 1)
