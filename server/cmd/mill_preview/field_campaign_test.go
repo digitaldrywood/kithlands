@@ -237,10 +237,13 @@ func (c *campaign) visit(id string) {
 		if dial && c.f.lights() == 7 {
 			return
 		}
-		if (id == "amber_arch" && c.f.anchor().Z < -34 && c.f.anchor().X > 310) || (id == "amber_return" && c.f.anchor().X < 150) || (id == "amber_gate" && c.f.anchor().X > 310) {
+		if id == surface && !c.f.inLock() || id == lift && c.f.inLock() {
 			return
 		}
-		if (id == "vault_seal" && c.f.anchor().X > 285) || (id == "vault_return" && c.f.anchor().X < 150) || (id == "gateway" && c.f.anchor().X > 150) {
+		if (id == "amber_arch" && c.f.anchor().Z < -34 && c.f.anchor().X > 310) || ((id == "amber_return" || id == "amber_exit") && c.f.anchor().X < 150) || (id == "amber_gate" && c.f.anchor().X > 310) {
+			return
+		}
+		if (id == "vault_seal" && c.f.anchor().X > 285) || ((id == "vault_return" || id == "vault_exit") && c.f.anchor().X < 150) || (id == "gateway" && c.f.anchor().X > 150) {
 			return
 		}
 		if c.v.Combat {
@@ -481,6 +484,10 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	c.visit("strongbox")
 	c.visit("dusk")
 	c.visit("reliquary")
+	c.visit("vault_exit")
+	c.claim("bells")
+	c.acceptQuest("queen")
+	c.visit("gateway")
 	c.visit("vault_seal")
 	for _, e := range c.v.Enemies {
 		if e.Kind == "boss" {
@@ -503,8 +510,6 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	}
 	c.report("Belfry")
 	c.visit("vault_return")
-	c.visit("shaft")
-	c.claim("bells")
 	c.visit("hermit")
 	c.claim("cache")
 	c.visit("amber_gate")
@@ -516,6 +521,10 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 		}
 		c.visit(f.court.Wings[j].Site.ID)
 	}
+	c.visit("amber_exit")
+	c.claim("orchard")
+	c.acceptQuest("vesper")
+	c.visit("amber_gate")
 	c.visit("amber_arch")
 	c.turn("engage:vault_hound")
 	for i := 0; i < 300 && f.Marks["kill:warden_hound"] == 0; i++ {
@@ -526,11 +535,8 @@ func runFieldCampaign(t *testing.T, relaxed bool) {
 	}
 	c.visit("amber_return")
 	c.visit("hermit")
-	c.claim("orchard")
-	c.acceptQuest("vesper")
 	c.claim("vesper")
 	c.report("Amber Court")
-	c.acceptQuest("queen")
 	c.claim("queen")
 	c.visit("market")
 	c.turn("buy:flax")

@@ -142,26 +142,26 @@ func (f *fieldSession) bellReply(c *councilCard, action string) {
 		run := f.nextBell(i)
 		f.Replay = &run
 		for _, v := range p.Verses {
-			f.wakeDiverGuard(v.Guard)
+			f.revivePatrol(v.Guard)
 		}
-		f.wakeDiverGuard(p.Routes[i].Watch)
+		f.revivePatrol(p.Routes[i].Watch)
 		f.Progress.Message = f.bellTask().Objective
 	} else {
 		w := p.Routes[r.Route]
 		if i != p.Riddles[r.Riddle].Answer {
 			r.Quiet = false
-			f.wakeDiverGuard(w.Watch)
+			f.revivePatrol(w.Watch)
 			f.Progress.Message = "False note! Defeat the sentry and try again."
 		} else {
 			r.Tuned = true
-			f.wakeDiverGuard(p.Boss)
+			f.revivePatrol(p.Boss)
 			f.Progress.Message = w.Warning
 		}
 	}
 	f.dirty = true
 }
 
-func (f *fieldSession) wakeDiverGuard(id string) {
+func (f *fieldSession) revivePatrol(id string) {
 	for i := range f.Foes {
 		e := &f.Foes[i]
 		if e.ID != id {

@@ -245,21 +245,76 @@ func TestVaultRewardDirections(t *testing.T) {
 			if order == "bells first" {
 				check("queen", "", false)
 			}
-			f.questKill(f.foe("vault_belfry"))
+			queen := f.foe("vault_belfry")
+			f.hit(queen, 0, queen.HP+100, "attack")
 			if order == "queen first" {
 				check("bells", "use:vault_return", true)
 				f.questSite(f.place("vault_return"))
 				claim("bells", "shaft")
 				accept("queen", "warden")
-			} else {
-				check("queen", "use:vault_return", true)
-				f.questSite(f.place("vault_return"))
+				f.questSite(f.place("gateway"))
+				check("queen", "use:vault_seal", false)
+				f.questSite(f.place("vault_seal"))
+				check("queen", "", false)
+				f.hit(queen, 0, queen.HP+100, "attack")
 			}
+			check("queen", "use:vault_return", true)
+			f.questSite(f.place("vault_return"))
 			f.questSite(f.place("gateway"))
 			check("queen", "use:vault_exit", true)
 			f.questSite(f.place("vault_exit"))
 			check("queen", "use:warden", true)
 			claim("queen", "warden")
+		})
+	}
+}
+
+func TestBossHuntCredit(t *testing.T) {
+	for _, tc := range []struct{ id, target string }{{"queen", "vault_belfry"}, {"vesper", "vault_hound"}} {
+		t.Run(tc.id, func(t *testing.T) {
+			f := fresh(t)
+			var q questDef
+			for _, entry := range f.questBook {
+				if entry.ID == tc.id {
+					q = entry
+				}
+			}
+			f.questItem("done:"+q.After, 1)
+			e := f.foe(tc.target)
+			f.hit(e, 0, e.HP+100, "attack")
+			drops := len(f.Drops)
+			f.warp(f.place(q.NPC).point)
+			if !f.questAction("quest:accept:"+q.ID) || f.questAction("quest:"+q.ID) || f.foe(tc.target) == nil || f.Marks[q.Event] != 1 || len(f.Drops) != drops {
+				t.Fatal("prior win must remain in world history and leave a fresh hunt available")
+			}
+			reload := func() {
+				t.Helper()
+				path := filepath.Join(t.TempDir(), "save.json")
+				if err := f.save(path); err != nil {
+					t.Fatal(err)
+				}
+				g, err := testGame(t).newField(fieldShared, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				f = g
+				f.warp(f.place(q.NPC).point)
+			}
+			reload()
+			if f.progress(q) != 0 || f.questAction("quest:accept:"+q.ID) || f.questAction("quest:"+q.ID) {
+				t.Fatal("reload credited an earlier kill")
+			}
+			e = f.foe(tc.target)
+			f.hit(e, 0, e.HP+100, "attack")
+			reload()
+			if f.progress(q) != 1 || f.Marks[q.Event] != 2 {
+				t.Fatal("missing new kill")
+			}
+			delete(f.Marks, "start:"+q.ID)
+			reload()
+			if !f.questAction("quest:"+q.ID) || f.questAction("quest:"+q.ID) {
+				t.Fatal("existing saves must retain exactly one reward")
+			}
 		})
 	}
 }

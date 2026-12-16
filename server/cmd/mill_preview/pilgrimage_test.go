@@ -529,15 +529,21 @@ func (p *pilgrimage) vale() {
 }
 
 func (p *pilgrimage) reachCourt() {
-	p.route("gateway", "dawn", "strongbox", "dusk", "reliquary")
+	p.route("gateway", "dawn", "strongbox", "dusk", "reliquary", "vault_exit", "shaft", "quest:bells")
+	p.acceptQuest("queen")
+	p.visit("gateway")
 	p.refit()
 	p.checkpoint("Both bells")
+	if p.retry {
+		p.companionsOnly = true
+	}
 	p.queenFight()
 	if p.retry {
 		if p.f.Progress.BossWins != 0 || !p.f.canSwap() || !p.f.tempestActive() {
 			p.fail("expected the unsupported party to wipe and regroup")
 		}
 		p.checkpoint("Queen defeat and recall")
+		p.companionsOnly = false
 		p.prepared = true
 		p.orders()
 		p.refit()
@@ -547,7 +553,7 @@ func (p *pilgrimage) reachCourt() {
 	if p.f.Progress.BossWins != 1 {
 		p.fail("queen survived")
 	}
-	p.route("vault_return", "shaft", "quest:bells", "hermit", "quest:cache", "amber_gate")
+	p.route("vault_return", "hermit", "quest:cache", "amber_gate")
 	for i := 1; i <= 7 && p.f.lights() != 7; i++ {
 		j := 0
 		for n := i; n%2 == 0; n /= 2 {
@@ -555,6 +561,15 @@ func (p *pilgrimage) reachCourt() {
 		}
 		p.visit(p.f.court.Wings[j].Site.ID)
 	}
+	p.route("amber_exit", "hermit", "quest:orchard")
+	p.acceptQuest("vesper")
+	if p.vesperRetry {
+		p.route("camp", "difficulty:tempest")
+		if !p.f.tempestActive() {
+			p.fail("could not enable Tempest for the Vesper rematch")
+		}
+	}
+	p.visit("amber_gate")
 	p.refit()
 	p.checkpoint("Amber Court")
 }
@@ -569,11 +584,7 @@ func (p *pilgrimage) vaults() {
 	if p.f.Marks["kill:warden_hound"] == 0 {
 		p.fail("Vesper survived")
 	}
-	p.route("amber_return", "hermit", "quest:orchard")
-	p.acceptQuest("vesper")
-	p.claim("vesper")
-	p.acceptQuest("queen")
-	p.route("quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
+	p.route("amber_return", "hermit", "quest:vesper", "quest:queen", "market", "buy:flax", "farmer", "quest:cloth")
 	p.patrolQuests("")
 	p.visit("camp")
 	for _, h := range p.f.heroes[3:] {

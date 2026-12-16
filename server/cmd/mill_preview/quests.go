@@ -325,8 +325,30 @@ func (f *fieldSession) progress(q questDef) int {
 	if len(q.Chests) > 0 {
 		return min(q.Goal, f.openedChests(q)+f.Marks["legacy:"+q.ID])
 	}
+	if strings.HasPrefix(q.Event, "kill:") {
+		return max(0, f.Marks[q.Event]-f.Marks["start:"+q.ID])
+	}
 	return f.Marks[q.Event]
 }
+
+func (f *fieldSession) startHunt(q questDef) {
+	kind, hunt := strings.CutPrefix(q.Event, "kill:")
+	if !hunt || len(q.Patrols) > 0 {
+		return
+	}
+	if q.Companion == "" {
+		f.Marks["start:"+q.ID] = f.Marks[q.Event]
+	}
+	if f.rules.Foes[kind].Boss {
+		for i := range f.Foes {
+			e := &f.Foes[i]
+			if e.Kind == kind && e.HP == 0 {
+				f.revivePatrol(e.ID)
+			}
+		}
+	}
+}
+
 func (f *fieldSession) questFrame(frame *fieldFrame) {
 	defer f.bellFrame(frame)
 	defer f.lockFrame(frame)
@@ -482,6 +504,7 @@ func (f *fieldSession) questAction(action string) bool {
 	for _, q := range f.openBook() {
 		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
 			f.questItem("accepted:"+q.ID, 1)
+			f.startHunt(q)
 			f.Pinned = q.ID
 			f.Progress.Message = f.questDirections(q).Objective
 			return true

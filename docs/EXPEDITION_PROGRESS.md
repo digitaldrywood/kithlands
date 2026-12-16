@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Dungeon hunt credit
+
+[Elin before and after acceptance on Mac and Chrome](proofs/expedition-hunts-tY5OMq8M/queen.webp) shows a previous Queen victory and a new 0/1 hunt. The Queen and Vesper return immediately if already defeated when the hunt starts. Older accepted hunts keep their credit. TestBossHuntCredit and TestVaultRewardDirections passed, including reloads and both orders of the bell and Queen objectives. The campaign drivers now return to the quest giver before beginning each boss hunt.
+
 ## December 15 · Companion deliveries without a gathering trade
 
 Twelve companion deliveries support a second route. Bring the companion, accept the job, then fight the specified local patrol and loot its supplies. Quest supplies count only toward that delivery. Ordinary gathered materials cover the remaining amount at turn-in. Trained leaders retain their original directions.
