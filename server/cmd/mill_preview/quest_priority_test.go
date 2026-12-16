@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -52,6 +53,50 @@ func TestQuestTopicPriority(t *testing.T) {
 			}
 			if f.Pinned != tc.pin || f.Marks["accepted:"+tc.second] != 0 || f.done(tc.first) || f.anchor() != at || len(f.path) != 0 || f.pending != "" {
 				t.Fatal("preview changed tracking, progress or movement")
+			}
+		})
+	}
+}
+
+func TestBossQuestAdvice(t *testing.T) {
+	for _, id := range []string{"queen", "vesper"} {
+		t.Run(id, func(t *testing.T) {
+			f := fresh(t)
+			index := slices.IndexFunc(f.questBook, func(q questDef) bool { return q.ID == id })
+			if index < 0 {
+				t.Fatal("missing quest", id)
+			}
+			q := f.questBook[index]
+			f.questItem("done:"+q.After, 1)
+			f.warp(f.place(q.NPC).point)
+			if !f.openQuestTopic(id) {
+				t.Fatal("missing boss offer")
+			}
+			check := func(status, want string) {
+				t.Helper()
+				card := f.hostCard()
+				if card == nil || card.Selected != id || card.Errand.Status != status || !strings.Contains(card.Errand.Work, want) {
+					t.Fatalf("expected %s with %q, got %+v", status, want, card)
+				}
+				var frame fieldFrame
+				f.questRows(&frame)
+				if !slices.ContainsFunc(frame.Quests, func(r journalEntry) bool {
+					return r.ID == id && strings.Contains(r.Description, card.Errand.Work)
+				}) {
+					t.Fatal("journal and speaker disagree")
+				}
+			}
+			check("offer", "Three heroes recommended")
+			if !f.questAction("quest:accept:" + id) {
+				t.Fatal("solo acceptance blocked")
+			}
+			f.unlock("rook")
+			check("active", "Missing "+f.heroes[2].Role+".")
+			f.unlock("mira")
+			check("active", f.rules.Foes[strings.TrimPrefix(q.Event, "kill:")].Cast)
+			f.questItem(q.Event, 1)
+			if c := f.hostCard(); c == nil || c.Errand.Status != "ready" || c.Errand.Work != "" {
+				t.Fatal("boss advice persisted after the kill", c)
 			}
 		})
 	}

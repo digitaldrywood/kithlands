@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Preparing for the Queen and Vesper
+
+[Elin on Mac and Tor in Chrome](proofs/expedition-boss-party-B2RVzkRY/advice.webp) show a solo offer and a party returning with the quest active. Boss advice follows the current lineup in dialogue and in the journal. The offer stays open to solo heroes. TestBossQuestAdvice covers both bosses, a second recruit, full strength and post-kill turn-in. TestBondBossDirections checks the three companion versions.
+
+Two isolated command simulations started from the same level 7 solo save made after The second toll. The hero completed the orchard puzzle and the two bells on separate routes but fell to both bosses. Replaying each route with Rook and Mira recruited through their stories before the boss fight ended at level 8 with no knockdowns. The lowest health across the orchard route was 68%, and the vault route reached 9%. The campaign driver used regular skill inputs and default equipment. Recruitment added experience. These runs do not isolate party size or test graveyard recovery.
+
+Passed `go test ./cmd/mill_preview -run '^Test(BossQuestAdvice|BondBossDirections|WatchFollowupPriority|EveryJournalLevel|NinthLockOffer|BossHuntCredit)$' -count=1 -v`, `go test -race ./cmd/mill_preview -run '^Test(BossQuestAdvice|WatchFollowupPriority|QuestTopicPriority|NinthLockOffer|NinthLockParty|BondBossDirections|BossHuntCredit|CourtJournalRoute)$' -count=1`, `go vet ./cmd/mill_preview` and `make balance-sim`.
+
 ## December 16 · Three roads from the night watch
 
 Elin now names each available quest, its level and the person to ask. [Metal and Chrome](proofs/expedition-fork-54KhzHPp/roads.webp) show the level 2, 4 and 6 leads on a prepared turn-in. Pressing 2 selected Miner Linn on Mac. A mouse click selected Old Tor in Chrome. A [portrait touch](proofs/expedition-fork-54KhzHPp/touch.webp) selected Tess. Each closed the page and changed the tracker. The player must still walk to the quest giver and accept.

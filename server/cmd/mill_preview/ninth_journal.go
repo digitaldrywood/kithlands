@@ -100,7 +100,7 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 		q.Label = "Bring three heroes from the Vale"
 	} else if f.Progress.Size < 3 {
 		next = f.place("recruit")
-		q.Objective = f.lockRecruitment()
+		q.Objective = f.recruitmentHint()
 		q.Progress = fmt.Sprintf("%d / 3 heroes", f.Progress.Size)
 	}
 	if next.ID != "" {

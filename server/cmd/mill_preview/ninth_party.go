@@ -42,7 +42,7 @@ func (f *fieldSession) lockDest() string {
 		return lockPrefix + f.wardAt(r.Leg).ID
 	}
 }
-func (f *fieldSession) lockRecruitment() string {
+func (f *fieldSession) recruitmentHint() string {
 	var roles []string
 	for i, h := range f.heroes[:3] {
 		if f.roleIndex(i) < 0 {
@@ -139,7 +139,7 @@ func (f *fieldSession) lockCard() *councilCard {
 			Replies: []answer{{ID: "lock:accept", Label: "Accept quest"}, {ID: "lock:decline", Label: "Not now"}},
 		}
 		if f.Progress.Size < 3 {
-			card.Errand.Work = f.lockRecruitment()
+			card.Errand.Work = f.recruitmentHint()
 			card.Replies = card.Replies[1:]
 		}
 		return card

@@ -1244,7 +1244,11 @@ func TestBondBossDirections(t *testing.T) {
 				t.Fatal("missing bond", id)
 				return journalEntry{}
 			}
-			host := f.place(strings.TrimPrefix(quest().Action, "use:"))
+			offer := quest()
+			if !strings.Contains(offer.Description, "Three heroes recommended") {
+				t.Fatal("missing boss warning", offer)
+			}
+			host := f.place(strings.TrimPrefix(offer.Action, "use:"))
 			f.warp(host.point)
 			if !f.questAction("quest:accept:" + id) {
 				t.Fatal("missing bond offer", id)
@@ -1281,7 +1285,7 @@ func TestBondBossDirections(t *testing.T) {
 				t.Fatal("premature exit", q)
 			}
 			f.questKill(f.foe(target))
-			if q := quest(); q.Action != "use:"+exit || !q.Ready {
+			if q := quest(); q.Action != "use:"+exit || !q.Ready || strings.Contains(q.Description, "Three heroes recommended") {
 				t.Fatal("missing return after boss", q)
 			}
 		})

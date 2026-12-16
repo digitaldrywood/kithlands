@@ -704,6 +704,11 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
+		if !row.Ready {
+			if hint := f.bossAdvice(q); hint != "" {
+				row.Description += "\n" + hint
+			}
+		}
 		if f.needsPreparation(q) && n == q.Goal {
 			row.Progress = "0 / 1"
 		}

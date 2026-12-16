@@ -51,6 +51,17 @@ type questMeeting struct {
 	paid           *councilCard
 }
 
+func (f *fieldSession) bossAdvice(q questDef) string {
+	kind, ok := strings.CutPrefix(q.Event, "kill:")
+	if !ok || !f.rules.Foes[kind].Boss {
+		return ""
+	}
+	if hint := f.recruitmentHint(); hint != "" {
+		return "Boss · Three heroes recommended\n" + hint
+	}
+	return "Boss · Watch for " + f.rules.Foes[kind].Cast + "."
+}
+
 func (f *fieldSession) hostStatus(q questDef) string {
 	switch {
 	case f.done(q.ID):
@@ -221,6 +232,9 @@ func (f *fieldSession) hostCard() *councilCard {
 		count = f.progress(q)
 	}
 	details := &errandDetails{Status: status, Level: q.Level, Count: min(count, q.Goal), Goal: q.Goal, XP: f.questXP(q.Level, q.XP), Gold: q.Gold}
+	if status == "offer" || status == "active" {
+		details.Work = f.bossAdvice(q)
+	}
 	if q.Prepare != nil && f.Marks["prepare:"+q.ID] > 0 && count >= q.Goal {
 		details.Count, details.Goal = 0, 1
 		if !f.needsPreparation(q) {
@@ -374,7 +388,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		if f.Progress.Size == 3 {
 			c.Replies = append(c.Replies, answer{ID: "track:" + lockQuest, Label: "Track the lift"})
 		} else {
-			details.Work += "\n" + f.lockRecruitment()
+			details.Work += "\n" + f.recruitmentHint()
 		}
 	}
 	if len(leads) > 0 {
@@ -387,6 +401,9 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 			a := answer{ID: "track:" + next.ID, Label: next.Name, Preview: fmt.Sprintf("Lv %d · %s", next.Level, host)}
 			if len(leads) == 1 {
 				details.Work = fmt.Sprintf("Level %d · Ask %s about “%s”.", next.Level, host, next.Name)
+				if hint := f.bossAdvice(next); hint != "" {
+					details.Work += "\n" + hint
+				}
 				a.Label = "Track next quest"
 			}
 			c.Replies = append(c.Replies, a)
