@@ -54,6 +54,7 @@ it complete.
 - [x] Require an explicit claim at the [Return beacon](proofs/expedition-tide-HYoS3hZx/beacon.webp) and on all three return voyages. Save pending rewards and show the exact ring stats on [Mac and Chrome](proofs/expedition-tide-HYoS3hZx/rings.webp) and [portrait touch emulation](proofs/expedition-tide-HYoS3hZx/touch.webp).
 - [x] Separate [acceptance from travel for all nine contracts](proofs/expedition-depart-ZK9U12xl/contract.webp). Show the level and accepted status, preserve one pending trip per company and recheck departure eligibility at camp.
 - [x] Offer every origin story before progress. Verify the seven opening clues on [Mac](proofs/expedition-openings-vFvPQGdj/native.webp) and [Chrome](proofs/expedition-openings-vFvPQGdj/browser.webp), including dismissal and acceptance.
+- [x] Award [kill XP in contract fights](proofs/expedition-contract-xp-9aogRSzu/rested.webp) using the regional XP curve and rested reserves. Verify patrols and guardians at fixed levels 6, 8 and 10 and keep the turn-in reward separate.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

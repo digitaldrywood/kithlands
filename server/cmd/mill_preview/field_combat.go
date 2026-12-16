@@ -337,6 +337,13 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		f.Rescue.Secured[e.ID] = true
 		e.Respawn = 0
 	}
+	xp := killXP(f.activeLevel(), e.Level, spec.XP)
+	bonus := f.grantXP(xp, true)
+	s := &f.Progress
+	s.Message = e.Name + " defeated • +" + strconv.Itoa(xp+bonus) + " XP"
+	if bonus > 0 {
+		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
+	}
 	if f.Contract.owns(e.ID) {
 		elite := f.contractStage().Elite != ""
 		for _, other := range f.contractEnemies() {
@@ -352,14 +359,11 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		f.contractKill(e)
 		return
 	}
-	s := &f.Progress
 	s.Wins++
 	s.Battles++
 	if spec.Boss {
 		s.BossWins++
 	}
-	spec.XP = killXP(f.activeLevel(), e.Level, spec.XP)
-	bonus := f.grantXP(spec.XP, true)
 	s.Picked = false
 	if s.Growth > 0 {
 		s.Growth = ripe
@@ -368,10 +372,6 @@ func (f *fieldSession) hit(e *foeState, actor, amount int, kind string) {
 		spec.Gold = f.tempestGold(spec.Gold)
 	}
 	p := lootPile{point: e.point, Name: e.Name, Gold: spec.Gold}
-	s.Message = e.Name + " defeated • +" + strconv.Itoa(spec.XP+bonus) + " XP"
-	if bonus > 0 {
-		s.Message += " • Includes " + strconv.Itoa(bonus) + " rested XP"
-	}
 	if s.Wins%3 == 0 {
 		p.Items = append(p.Items, f.lootMaterial("potion", 1))
 		s.Message += " • Potion"

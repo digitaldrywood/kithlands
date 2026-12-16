@@ -203,3 +203,62 @@ func TestVeteranWaveLevels(t *testing.T) {
 		}
 	}
 }
+
+func TestContractKillExperience(t *testing.T) {
+	type strength struct{ level, hp, power int }
+	for tier, wantLevel := range []int{6, 8, 10} {
+		for _, champion := range []bool{false, true} {
+			var expected strength
+			for _, company := range []int{6, 10, 15} {
+				f := contractParty(t, "alden")
+				f.Progress.XP = f.rules.Levels[company-1]
+				f.questItem("contract:alden", tier)
+				f.contractAction("alden")
+				if f.Contract == nil || f.Contract.Tier != tier+1 {
+					t.Fatal("missing contract", tier+1)
+				}
+				stages := f.contract("alden").Stages
+				if champion {
+					f.Contract.Index = len(stages) - 1
+				} else {
+					for f.contractStage().Kind == "" {
+						f.Contract.Index++
+					}
+				}
+				if (f.contractStage().Elite != "") != champion {
+					t.Fatal("unexpected stage")
+				}
+				f.warp(f.contractGoal().point)
+				f.spawnWave()
+				e := f.contractEnemies()[0]
+				spec := f.combatSpec(e.fieldEnemy)
+				got := strength{e.Level, e.MaxHP, spec.Power}
+				if company == 6 {
+					expected = got
+				}
+				if got.level != wantLevel || got != expected || got.hp <= 0 || got.power <= 0 {
+					t.Fatalf("tier %d champion %t company %d got %+v, expected %+v", tier+1, champion, company, got, expected)
+				}
+				id := f.Lineup[0]
+				track := f.Masteries[id]
+				track.Rested = 3 * restUnit
+				f.Masteries[id] = track
+				before, gold := f.Progress.XP, f.Gold
+				xp := killXP(company, wantLevel, spec.XP)
+				gray := company == 15 && wantLevel <= 8
+				if (xp == 0) != gray {
+					t.Fatal("unexpected kill XP", company, wantLevel, xp)
+				}
+				bonus := min(xp, 3)
+				f.hit(e, 0, e.HP, "link")
+				f.reply("reply:contract:claim")
+				if e.HP != 0 || f.Contract == nil || f.Contract.Ready != champion || f.Marks["contract:alden"] != tier || f.Gold != gold {
+					t.Fatalf("defeat paid a turn-in or failed to advance, tier %d champion %t", tier+1, champion)
+				}
+				if f.Progress.XP != before+xp+bonus || f.Masteries[id].Rested != track.Rested-int64(bonus)*restUnit {
+					t.Errorf("tier %d champion %t company %d got %d XP with %d rest left, want %d + %d XP and %d rest left", tier+1, champion, company, f.Progress.XP-before, f.Masteries[id].Rested/restUnit, xp, bonus, 3-bonus)
+				}
+			}
+		}
+	}
+}

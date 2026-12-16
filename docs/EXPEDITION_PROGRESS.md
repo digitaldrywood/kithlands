@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Experience from contract fights
+
+[Mac and Chrome at the sluice](proofs/expedition-contract-xp-9aogRSzu/rested.webp) show a prepared level-six party fighting a level-six Mill Bat. The first kill raised XP from 350 to 374 including 12 rested points. TestContractKillExperience covers eighteen combinations of company level, contract tier and opponent. Four gray cases awarded zero and preserved the reserve. Fourteen others now pay kill XP independently of the resident’s reward. The [vanilla level factors](https://vmangos.github.io/wiki/XP-and-Leveling/) apply to Kithlands’ own base amounts.
+
+The field suite passed 589 tests with 20 optional skips. Separate TestCareerOrigins runs completed all 38 career starts from empty creation through saving and restoring at camp. The grand campaign on seed 2048 passed all three voyages and 45 save checkpoints. Black Flood ended at level 15 with 5,789 XP compared with 5,567 in the preceding run. Both runs had a single down by then. Go vet, build, other server packages and balance simulation passed. The live preview matched the tested executable, web pack and shared files.
+
 ## December 15 · Offers at the first clue
 
 [Mac](proofs/expedition-openings-vFvPQGdj/native.webp) shows Rook, Brin and Fenn. [Chrome](proofs/expedition-openings-vFvPQGdj/browser.webp) shows Mira, Kest, Oren and Sol. Each prepared hero inspected the clue, dismissed the offer, reopened it and accepted. The first Chrome run for Kest sent Enter too soon. The rerun waited for the sheet to render and confirmed one acceptance.
