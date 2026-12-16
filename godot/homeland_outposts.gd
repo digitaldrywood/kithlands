@@ -88,7 +88,7 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			control.install(region, id, n, p, land.rooms)
 			apparatus.append(control)
 		_dress(region, id, p, n)
-		if n > 0 and id in ["vara", "brin", "sol", "kest"]:
+		if n > 0 and id in ["vara", "brin", "sol", "kest", "mira"]:
 			continue
 		var light: MeshInstance3D = region.prop(
 			"Ember" if id in ["rook", "kest", "alden"] else "Spirit", p.x + 1.44, p.y - .45

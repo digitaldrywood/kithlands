@@ -63,63 +63,91 @@ func TestDetourCampaign(t *testing.T) {
 		t.Run(d.ID, func(t *testing.T) {
 			c := campaign{t: t, f: fresh(t), low: 100}
 			c.tick("story:" + d.ID)
-			key := detourID(d.ID)
-			host := c.f.place(stopID(d.ID, 0))
-			c.f.visitDetour(host)
-			if c.f.Marks[key] != 0 {
-				t.Fatal("remote visit accepted")
-			}
-			reloaded := false
-			for range 240 {
-				if c.v.Detour == nil {
-					t.Fatal("lost mission", c.v.Message)
-				}
-				if c.v.Detour.Complete {
-					break
-				}
-				if c.v.Combat {
-					c.fight()
-					continue
-				}
-				if len(c.f.path) > 0 || c.f.pending != "" || c.v.Remaining > 0 {
-					c.turn("")
-					continue
-				}
-				if !reloaded && c.f.trail(d).count > 0 {
-					s := filepath.Join(t.TempDir(), "checkpoint.json")
-					if err := c.f.save(s); err != nil {
-						t.Fatal(err)
-					}
-					old := c.f.trail(d)
-					var err error
-					c.f, err = testGame(t).newField(fieldShared, s)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if got := c.f.trail(d); got != old {
-						t.Fatalf("reload %+v -> %+v", old, got)
-					}
-					reloaded = true
-				}
-				if card := c.f.conversation(); card != nil && card.Quest == d.Detour.Name && len(card.Replies) > 0 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
-					c.turn("reply:" + card.Replies[0].ID)
-				} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
-					c.input(fieldCommand{Go: true, point: site.point})
-				} else {
-					c.turn("use:" + site.ID)
-				}
-			}
-			if !reloaded || !c.v.Detour.Complete || c.f.Chapters[d.ID] != 0 || c.v.Pinned == key {
-				t.Fatalf("blocked %+v by %v after %d ticks %s, quest %+v", c.f.trail(d), c.f.anchor(), c.ticks, c.v.Message, c.v.Quests[0])
-			}
-			gold := c.f.Gold
-			c.f.visitDetour(host)
-			if c.f.Gold != gold || gold < d.Detour.Gold || c.f.material(d.Detour.Item).Name == "" {
-				t.Fatal("bad reward", gold, d.Detour.Item)
-			}
-			t.Logf("%s completed in %d ticks, %d actions, %.1fm", d.Detour.Name, c.ticks, c.actions, c.walked)
+			runErrand(t, testGame(t), d, &c)
 		})
 	}
+}
+
+func TestDetourFounders(t *testing.T) {
+	for _, hero := range fresh(t).heroes {
+		for _, path := range hero.Paths {
+			t.Run(hero.ID+"_"+path, func(t *testing.T) {
+				g := testGame(t)
+				g.chooseFounder = true
+				f, err := g.newField(fieldShared, "")
+				if err != nil {
+					t.Fatal(err)
+				}
+				c := campaign{t: t, f: f, low: 100}
+				c.tick("create:" + hero.ID + ":" + path)
+				if c.v.Creating || c.v.Level != 1 || f.hero(hero.ID).ClassID != path {
+					t.Fatal("incorrect starting career", c.v.Message)
+				}
+				runErrand(t, g, f.story(hero.ID), &c)
+			})
+		}
+	}
+}
+
+func runErrand(t *testing.T, g *game, d storyDef, c *campaign) {
+	t.Helper()
+	key := detourID(d.ID)
+	host := c.f.place(stopID(d.ID, 0))
+	c.f.visitDetour(host)
+	if c.f.Marks[key] != 0 {
+		t.Fatal("remote visit accepted")
+	}
+	reloaded := false
+	for range 240 {
+		if c.v.Detour == nil {
+			t.Fatal("lost mission", c.v.Message)
+		}
+		if c.v.Detour.Complete {
+			break
+		}
+		if c.v.Combat {
+			c.fight()
+			continue
+		}
+		if len(c.f.path) > 0 || c.f.pending != "" || c.v.Remaining > 0 {
+			c.turn("")
+			continue
+		}
+		if !reloaded && c.f.trail(d).count > 0 {
+			s := filepath.Join(t.TempDir(), "checkpoint.json")
+			if err := c.f.save(s); err != nil {
+				t.Fatal(err)
+			}
+			old := c.f.trail(d)
+			var err error
+			c.f, err = g.newField(fieldShared, s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := c.f.trail(d); got != old {
+				t.Fatalf("reload %+v -> %+v", old, got)
+			}
+			reloaded = true
+		}
+		if card := c.f.conversation(); card != nil && card.Quest == d.Detour.Name && len(card.Replies) > 0 && !strings.HasSuffix(card.Replies[0].ID, ":hint") {
+			c.turn("reply:" + card.Replies[0].ID)
+		} else if card != nil && card.Brush {
+			c.turn(brushReply(t, d, c.f.trail(d).next, card))
+		} else if site := c.f.place(puzzleStation(t, d, c.v)); !c.f.near(site) {
+			c.input(fieldCommand{Go: true, point: site.point})
+		} else {
+			c.turn("use:" + site.ID)
+		}
+	}
+	if !reloaded || !c.v.Detour.Complete || c.f.Chapters[d.ID] != 0 || c.v.Pinned == key {
+		t.Fatalf("blocked %+v by %v after %d ticks %s, quest %+v", c.f.trail(d), c.f.anchor(), c.ticks, c.v.Message, c.v.Quests[0])
+	}
+	gold := c.f.Gold
+	c.f.visitDetour(host)
+	if c.f.Gold != gold || gold < d.Detour.Gold || c.f.material(d.Detour.Item).Name == "" {
+		t.Fatal("bad reward", gold, d.Detour.Item)
+	}
+	t.Logf("%s completed in %d ticks, %d actions, %.1fm", d.Detour.Name, c.ticks, c.actions, c.walked)
 }
 
 // Also cover the unchosen survey branches and the return trip from each
@@ -605,6 +633,103 @@ func TestDetourBakery(t *testing.T) {
 	}
 }
 
+func brushReply(t *testing.T, d storyDef, n int, card *councilCard) string {
+	t.Helper()
+	stop := d.Detour.Stops[n]
+	if card == nil || !card.Brush || card.HeroID != d.ID || card.Place != stop.Name || card.Quest != "" || len(card.Replies) != 3 || stop.Brush == nil {
+		t.Fatalf("missing brush choices at %s: %+v", stop.Name, card)
+	}
+	return "reply:" + card.Replies[stop.Brush.Correct].ID
+}
+
+func TestDetourUnfinishedBlooms(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:mira")
+	d := f.story("mira")
+	host := f.place(stopID(d.ID, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:" + d.ID + ":accept")
+	for _, n := range []int{1, 3, 2, 1} {
+		site := f.place(stopID(d.ID, n))
+		f.warp(site.point)
+		f.visitDetour(site)
+		if n == 3 {
+			f.reply(brushReply(t, d, n, f.conversation()))
+		}
+		v := f.frame(false).Detour
+		if v.Destination != site.ID || !strings.Contains(v.Work, f.detourTask(d, site.ID).Action) {
+			t.Fatal("tracker lost current bloom", site.ID, v)
+		}
+	}
+}
+
+func TestDetourPollenDecisions(t *testing.T) {
+	f := fresh(t)
+	f.storyAction("story:mira")
+	d := f.story("mira")
+	host := f.place(stopID(d.ID, 0))
+	f.warp(host.point)
+	f.visitDetour(host)
+	f.reply("reply:detour:" + d.ID + ":accept")
+	var previous string
+	for n := 1; n <= 3; n++ {
+		site := f.place(stopID(d.ID, n))
+		work := "work:" + site.ID
+		use := fieldCommand{Action: "use:" + site.ID}
+		f.warp(site.point)
+		pulse(f, use)
+		waitFor(t, f, func() bool { return f.gathering == "" })
+		card := f.conversation()
+		correct := brushReply(t, d, n, card)
+		if previous != "" {
+			f.reply(previous)
+		}
+		for _, choice := range card.Replies {
+			action := "reply:" + choice.ID
+			if action == correct {
+				continue
+			}
+			f.reply(action)
+			feedback := f.conversation()
+			if feedback == nil || feedback.Response == "" || f.Marks[work] != 1 || f.trail(d).count != n-1 {
+				t.Fatal("wrong brush should give a clue without taking pollen", choice, feedback)
+			}
+		}
+		f.warp(host.point)
+		f.reply(correct)
+		if f.Marks[work] != 1 {
+			t.Fatal("remote answer advanced the brush")
+		}
+		f.warp(site.point)
+		pulse(f, use)
+		if brushReply(t, d, n, f.conversation()) != correct {
+			t.Fatal("wrong petal reopened")
+		}
+		f.reply(correct)
+		f.reply(correct)
+		if f.Marks[work] != 2 || f.conversation() != nil || f.trail(d).count != n-1 {
+			t.Fatal("answer must unlock collection exactly once", site.Name)
+		}
+		pulse(f, use)
+		pulse(f, fieldCommand{DX: 1})
+		if f.gathering != "" || f.Marks[work] != 2 || f.trail(d).count != n-1 {
+			t.Fatal("interrupted brush lost its answer or collected pollen")
+		}
+		f.warp(site.point)
+		pulse(f, use)
+		waitFor(t, f, func() bool { return f.gathering == "" })
+		f.reply(correct)
+		if f.Marks[work] != 0 || f.trail(d).count != n {
+			t.Fatal("stale answer changed the collected petal")
+		}
+		previous = correct
+	}
+	if !f.trail(d).ready || f.done(detourID(d.ID)) {
+		t.Fatal("pollen still needs an in-person turn-in")
+	}
+}
+
 func TestDetourTaskChannels(t *testing.T) {
 	for _, d := range fresh(t).storyDefs {
 		if len(d.Detour.Tasks) == 0 {
@@ -632,7 +757,12 @@ func TestDetourTaskChannels(t *testing.T) {
 					t.Fatal("wrong action", n, opt)
 				}
 				pulse(f, useSite)
-				if f.gathering != site.ID || f.trail(d).mask != 0 {
+				if n == 1 && d.Detour.Stops[3].Brush != nil {
+					if f.gathering != "" || f.Marks["work:"+site.ID] != 1 {
+						t.Fatal("reopening a petal must wait for the choice")
+					}
+					pulse(f, fieldCommand{Action: brushReply(t, d, 3, f.conversation())})
+				} else if f.gathering != site.ID || f.trail(d).mask != 0 {
 					t.Fatal("missing channel", n)
 				}
 				for range 100 {

@@ -22,6 +22,7 @@ type councilCard struct {
 	Quest    string         `json:"quest,omitempty"`
 	Backdrop string         `json:"backdrop,omitempty"`
 	Approach bool           `json:"approach,omitempty"`
+	Brush    bool           `json:"brush,omitempty"`
 	Place    string         `json:"place,omitempty"`
 	Name     string         `json:"name"`
 	HeroID   string         `json:"hero_id"`
@@ -59,6 +60,9 @@ func (f *fieldSession) conversation() *councilCard {
 	// offer that resident’s answers. interact clears pending on arrival.
 	if f.pending != "" {
 		return nil
+	}
+	if f.meeting.brush != nil {
+		return f.brushCard()
 	}
 	if f.meeting.host != "" {
 		return f.hostCard()
@@ -127,6 +131,10 @@ func (f *fieldSession) reply(action string) {
 		return
 	}
 	if c == nil || c.Solved {
+		return
+	}
+	if c.Brush {
+		f.brushReply(c, action)
 		return
 	}
 	if f.meeting.opening != "" && c.HeroID == f.meeting.opening && action == "reply:opening:"+c.HeroID && len(c.Replies) == 1 && action == "reply:"+c.Replies[0].ID {

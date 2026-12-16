@@ -14,6 +14,8 @@ type questTopic struct {
 }
 
 type questMeeting struct {
+	brushSite      string
+	brush          *brushPuzzle
 	puzzleHint     string
 	opening        string
 	host, selected string

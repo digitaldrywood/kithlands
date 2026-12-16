@@ -46,6 +46,10 @@ Talk to the local quest giver to see both equipment choices before you accept. R
 
 Tal and Vael each ask you to mark two of three sites. Check the seed list before accepting. Read the wind or trim a wick at your second site to see which seeds you’ll earn and what Farming level they need. You can still walk away. Tying the second ribbon or lighting the second lamp fixes your choice. Return to the quest giver for seeds from the site you spared and your choice of gear.
 
+## Lume’s garden
+
+Inspect a flower to open your field notes. Read how the bloom reacts, then choose a brush stroke by clicking, tapping or pressing 1, 2 or 3. A wrong stroke gives you a clue. If you step away, interact again at that flower to continue. Once the pollen comes loose, use Collect pollen and stay still until the moths take flight. Bring all three colors back to Lume.
+
 ## Homeland puzzles
 
 Ask Evre, Nell, Inne or Io about the local problem. Their directions and clues stay in the journal. Explore the paths yourself. When you pin the quest, the map highlights each station you’ve found. Return to the speaker and choose Ask for a hint to see one move from your current position in the puzzle. You can still finish it yourself and collect the full reward.

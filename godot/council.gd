@@ -155,7 +155,8 @@ func _present() -> void:
 		role = "Plan for "
 	if card.solved and card.replies:
 		role = "Training "
-	sheet.begin(card, face, pending > 0, role + listener if listener else "Conversation")
+	var subtitle := role + listener if listener else "Conversation"
+	sheet.begin(card, face, pending > 0, "Field notes" if card.get("brush") else subtitle)
 	location.text = quest if quest else str(card.get("place", hero.get("homeland", "")))
 	clue.text = card.clue
 	question.text = card.question
@@ -195,7 +196,7 @@ func _present() -> void:
 	_mark_choice()
 	farewell.visible = not confirm.visible
 	var offered: bool = quest and card.replies and card.replies[0].id.ends_with(":accept")
-	farewell.text = "Not now" if offered else "Farewell"
+	farewell.text = "Step away" if card.get("brush") else ("Not now" if offered else "Farewell")
 	farewell.add_theme_stylebox_override("normal", normal if card.replies else chosen)
 	_layout()
 

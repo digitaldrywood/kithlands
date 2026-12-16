@@ -93,9 +93,12 @@ func (f *fieldSession) trail(d storyDef) trailState {
 	}
 	if len(p.Tasks) > 1 {
 		for n := 1; n <= 3; n++ {
-			if t.mask&(1<<(n-1)) == 0 && f.Marks["work:"+stopID(d.ID, n)] > 0 {
+			id := stopID(d.ID, n)
+			if t.mask&(1<<(n-1)) != 0 || f.Marks["work:"+id] == 0 {
+				continue
+			}
+			if t.next == 0 || f.near(f.place(id)) {
 				t.next = n
-				break
 			}
 		}
 	}
@@ -150,6 +153,42 @@ func (f *fieldSession) detourOption(site fieldSite) (option, bool) {
 	return o, false
 }
 
+func (f *fieldSession) brushCard() *councilCard {
+	id := f.errandID()
+	site := f.place(f.meeting.brushSite)
+	if id == "" || !f.near(site) || f.inBattle() || f.Marks["work:"+site.ID] != 1 {
+		return nil
+	}
+	if _, ok := f.detourOption(site); !ok {
+		return nil
+	}
+	b := f.meeting.brush
+	card := &councilCard{Brush: true, HeroID: id, Name: f.story(id).Detour.Name, Place: site.Name, Clue: b.Clue, Question: b.Question, Response: f.meeting.puzzleHint}
+	for i, choice := range b.Choices {
+		card.Replies = append(card.Replies, answer{ID: fmt.Sprintf("brush:%s:%d", site.ID, i), Label: choice})
+	}
+	return card
+}
+
+func (f *fieldSession) brushReply(c *councilCard, action string) {
+	site, b := f.meeting.brushSite, f.meeting.brush
+	for i, choice := range c.Replies {
+		if "reply:"+choice.ID != action {
+			continue
+		}
+		if i != b.Correct {
+			f.meeting.puzzleHint = b.Hint
+			return
+		}
+		f.Marks["work:"+site] = 2
+		f.meeting = questMeeting{}
+		f.Progress.Message = b.Success + " • " + f.detourTask(f.story(c.HeroID), site).Action
+		f.events = append(f.events, fieldEvent{Kind: "chime", Target: site})
+		f.dirty = true
+		return
+	}
+}
+
 func (f *fieldSession) visitDetour(site fieldSite) {
 	if _, ok := f.detourOption(site); !ok || !f.near(site) || f.inBattle() {
 		return
@@ -173,6 +212,12 @@ func (f *fieldSession) visitDetour(site fieldSite) {
 	f.dirty = true
 	if len(p.Tasks) > 1 {
 		mark := "work:" + site.ID
+		if p.Stops[n].Brush != nil && f.Marks[mark] < 2 {
+			f.Marks[mark] = 1
+			f.meeting = questMeeting{brushSite: site.ID, brush: p.Stops[n].Brush}
+			f.events = append(f.events, fieldEvent{Kind: "council", Target: site.ID})
+			return
+		}
 		f.Marks[mark]++
 		if f.Marks[mark] < len(p.Tasks) {
 			action := f.detourTask(d, site.ID).Action

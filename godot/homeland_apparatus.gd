@@ -12,6 +12,8 @@ const Lamp := preload("res://tide_lamp.gd")
 const Ribbon := preload("res://courier_ribbon.gd")
 var lamp: Lamp
 var ribbon: Ribbon
+const Moths := preload("res://garden_moths.gd")
+var moths: Moths
 var shutters: Shutters
 var buoy: Buoy
 var vent: Vent
@@ -59,6 +61,10 @@ func install(r: Node3D, id: String, n: int, site: Vector2, rooms: Array) -> void
 	material_override = r.materials.Craft
 	visibility_range_end = stand.visibility_range_end
 	stand.add_child(self)
+	if id == "mira":
+		moths = Moths.new()
+		stand.add_child(moths)
+		moths.build(n)
 	if id == "sol":
 		lamp = Lamp.new()
 		add_child(lamp)
@@ -119,7 +125,7 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, float(engaged), delta * 1.24)
 	var camera := get_viewport().get_camera_3d()
 	if not camera or camera.global_position.distance_squared_to(global_position) > 38. * 38.:
-		if previous != _amount and (ribbon or lamp):
+		if previous != _amount and (ribbon or lamp or moths):
 			_pose(smoothstep(0., 1., _amount))
 		return
 	if not still:
@@ -138,6 +144,7 @@ func _pose(t: float) -> void:
 			rotation.y = t * PI
 			vent.pose(t, _phase, still)
 		"mira":
+			moths.pose(t, _phase, still)
 			position = Vector3(cos(_phase) * .48, 2.43 + .22 * wave - .44 * t, sin(_phase) * .43)
 			rotation = Vector3(.31, sin(_phase) * .88, .15 * sin(_phase * 14.))
 		"brin":

@@ -50,14 +50,14 @@
     "hook":"“I’ve spent three nights in the north garden with my ear to the silk. Why won’t the moths come out?”",
     "active":"“I’ll keep the cocoons warm. A dusting of each kind of pollen should coax the moths out.”",
     "ready":"“All three colors on one little brush. Let me give you your flowers before the moths wake.”",
-    "help":"Brush each of the three petals from edge to center. Take three samples per petal and leave the flowers standing.",
-    "tasks":[{"action":"Brush petal edge","seconds":1.1},{"action":"Brush petal veins","seconds":1.1},{"action":"Collect center pollen","seconds":1.4}],
+    "help":"Inspect Sunset to the west, Midnight to the north and Dawn to the east. Choose a gentle stroke for each bloom, then collect its pollen.",
+    "tasks":[{"action":"Inspect bloom","seconds":1.1},{"action":"Choose a stroke","seconds":0},{"action":"Collect pollen","seconds":1.4}],
     "finish":"“I felt one wing tickle my thumb. By the time I opened my hands the whole garden was white with moths.”",
     "stops":[
       {"x":0,"z":-43,"name":"Lume’s garden","model":"Rosewood","line":"Lume hands you a brush made of her own hair."},
-      {"x":-32,"z":-52,"name":"Sunset petal","model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
-      {"x":0,"z":-66,"name":"Midnight petal","model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
-      {"x":30,"z":-51,"name":"Dawn petal","model":"Daisy","line":"A drop of nectar turns the brush bright gold."}
+      {"x":-32,"z":-52,"name":"Sunset petal","brush":{"clue":"The red petals snap shut when a moth lands in the middle. A second moth walks the outer rim without disturbing them.","question":"Where do you start?","choices":["Press into the center","Sweep the outer rim","Tap the stem"],"correct":1,"hint":"The flower snaps shut. Wait for it to open and follow the second moth.","success":"Red dust clings to the tips of the bristles."},"model":"Foxglove","line":"The red flowers close around the brush, then slowly let go."},
+      {"x":0,"z":-66,"name":"Midnight petal","brush":{"clue":"A silver cocoon hangs under the flower. Each crosswise stroke pulls at its threads. The threads run from the stem to the tips.","question":"How do you free the silver dust?","choices":["Brush along the threads","Sweep across the threads","Shake the whole flower"],"correct":0,"hint":"The cocoon shakes. Keep the brush parallel to the silk.","success":"The silk slips between the bristles."},"model":"Moon","line":"You hear a moth beating inside its silver cocoon."},
+      {"x":30,"z":-51,"name":"Dawn petal","brush":{"clue":"The gold dust sits on dry ridges above a pool of nectar. A wet clump slips off the brush.","question":"How do you keep the pollen loose?","choices":["Dip the brush in nectar","Stir the pool","Skim the dry ridges"],"correct":2,"hint":"The bristles stick together. Wipe them dry and stay above the nectar.","success":"A fine gold powder lifts from the ridges."},"model":"Daisy","line":"A drop of nectar turns the brush bright gold."}
     ],
     "hollow":{"name":"Orchard of Glass","cache":"Seed keeper’s reliquary","lesson":{"recipe":"brew","label":"Potions","note":"Seed keepers strain mint through the fine mesh they use for sorting orchid seeds."},
       "branch":{"name":"Moonwell Walk","seed":"blossom","start":0,"end":6,"source":"well","via":[[12,36],[18,54],[16,66]]},

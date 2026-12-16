@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Lume’s pollen brush
+
+[Sunset on Metal and Midnight in Chrome](proofs/expedition-garden-SrNrVw7F/blooms.webp) show inspection, a failed stroke with a hint, and moths after collection. [Dawn in Chrome touch emulation](proofs/expedition-garden-SrNrVw7F/dawn.webp) shows tapping through the last flower and the return to Lume. These captures use staged saves. On the server, TestDetourFounders starts from character creation, walks the routes, reloads after the first objective and returns for payment. Its driver knows the puzzle answers. It does not test how quickly a new player understands them.
+
+The field suite passed 579 tests with 20 optional skips before the tracker change. The focused run covered unfinished blooms, leaving and resuming, wrong and stale replies, interrupted collection, all starting careers and the nine existing campaign paths. Fourteen historical saves with errand data resumed. Shared validation, balance simulation, Go vet, build and other packages passed. Godot’s quest sheet and native and streamed outpost tests passed. Verified the local server executable, web pack and shared files against the tested build.
+
 ## December 15 · Survey lights and wind ribbons
 
 [Metal on the left and Chrome on the right](proofs/expedition-lamps-8DLXbGul/signals.webp) show the Gate of the Heron at night and Kite tooth in rain before and after the second interaction. The lamp housing stays mounted when dark. Its lit panes cast light on nearby surfaces, with a separate projection over the path. The ribbon attaches to the rotating vane. Both effects follow the server’s saved station bits. The browser shows less spill on the stone than Metal.

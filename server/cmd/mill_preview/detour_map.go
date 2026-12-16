@@ -10,7 +10,14 @@ import (
 	"strconv"
 )
 
+type brushPuzzle struct {
+	Clue, Question, Hint, Success string
+	Choices                       []string
+	Correct                       int
+}
+
 type detourStop struct {
+	Brush *brushPuzzle
 	point
 	Name, Model, Line, Refuge string
 }
@@ -104,8 +111,12 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	if !p.validLinks() {
 		return nil, fmt.Errorf("invalid linked stations for %s", d.ID)
 	}
-	for _, task := range p.Tasks {
-		if task.Action == "" || task.Seconds <= 0 || p.Mode == "order" {
+	if p.Mode == "gather" && len(p.Tasks) != 3 {
+		return nil, fmt.Errorf("expected observation, brush and collection for %s", d.ID)
+	}
+	for i, task := range p.Tasks {
+		decision := p.Mode == "gather" && i == 1
+		if task.Action == "" || task.Seconds < 0 || decision != (task.Seconds == 0) || p.Mode == "order" {
 			return nil, fmt.Errorf("invalid detour task for %s", d.ID)
 		}
 	}
@@ -131,6 +142,20 @@ func (d storyDef) expandMap(center point, areas, sites *[]json.RawMessage) (json
 	for n, stop := range p.Stops {
 		if math.Abs(stop.X) > 35 || math.Abs(stop.Z) > 68 || math.Abs(stop.Z) < 37 || stop.Model == "" || stop.Name == "" || stop.Line == "" {
 			return nil, fmt.Errorf("invalid stop %d for %s", n, d.ID)
+		}
+		b := stop.Brush
+		if (p.Mode == "gather" && n > 0) != (b != nil) {
+			return nil, fmt.Errorf("unexpected brush step at %s", stop.Name)
+		}
+		if b != nil {
+			if len(b.Choices) != 3 || b.Correct < 0 || b.Correct >= len(b.Choices) || b.Clue == "" || b.Question == "" || b.Hint == "" || b.Success == "" {
+				return nil, fmt.Errorf("invalid brush puzzle at %s", stop.Name)
+			}
+			for i, label := range b.Choices {
+				if label == "" || slices.Contains(b.Choices[:i], label) {
+					return nil, fmt.Errorf("invalid brush choice at %s", stop.Name)
+				}
+			}
 		}
 		width, depth := 12., 10.
 		if n == 0 {

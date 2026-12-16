@@ -46,6 +46,7 @@ it complete.
 - [x] Let players compare and [choose one of two pieces of equipment](proofs/expedition-prize-Yd8tsI4b/prize.webp) on all nine homeland errands. Check all 38 starting careers and [portrait touch controls](proofs/expedition-prize-Yd8tsI4b/touch.webp).
 - [x] Give [Tal and Vael’s surveys](proofs/expedition-survey-yUHj67Q8/refuges.webp) six planting outcomes. Let the player choose which sites to visit and preview the result before committing.
 - [x] Show [cloth ribbons and working lanterns](proofs/expedition-lamps-8DLXbGul/signals.webp) on the selected survey sites. Verify darkness at the spared gate and restore both selected sites after loading.
+- [x] Replace repeated brush strokes with [three observations and collection decisions](proofs/expedition-garden-SrNrVw7F/blooms.webp). Verify wrong answers, interruptions, partial saves, animated moths and [portrait touch input](proofs/expedition-garden-SrNrVw7F/dawn.webp).
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
