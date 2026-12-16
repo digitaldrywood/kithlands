@@ -66,7 +66,7 @@ def make_mesh(name, coords, faces, colors):
     # Stacked solids may share an end cap. Reconcile coincident faces
     # before assigning point colours and exporting the mesh.
     mesh.validate(verbose=False)
-    if name in {"Terrain", "moss", "Shrooms", "redcap", "apple", "apiary", "Fan", "Coral", "Kelp"}:
+    if name in {"Terrain", "moss", "marsh", "Shrooms", "redcap", "apple", "apiary", "Fan", "Coral", "Kelp"}:
         for poly in mesh.polygons:
             poly.use_smooth = True
     attr = mesh.color_attributes.new(name="Color", type="FLOAT_COLOR", domain="POINT")

@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Night reed
+
+[Metal before and after, then Chrome harvesting](proofs/expedition-reedbed-uu1EC8e9/harvest.webp) shows the Candlefen patch beside ordinary rushes. The [pale wicks and folded leaves](proofs/expedition-reedbed-uu1EC8e9/wick.webp) distinguish it without labels. A new 144 × 144 recipe image uses the same plant. Both clients collected a reed with F, gained Herbalism and switched to the shell font on separate copies of a trained Alden save.
+
+Ran `/Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --factory-startup --python-exit-code 1 -P art/specimens.py`, `godot --headless --path godot --import`, `FIELD_PORT=20965 bash scripts/expedition.command build` and `go test ./cmd/mill_preview -run '^Test(RecipeGuide|WildSupplyRegrowth)$' -count=1` from server for the tests. Compared index and attribute buffers for twelve meshes. Only marsh changed, from 1,056 to 3,278 triangles. Smooth normals kept the GLB increase to 35,512 bytes. The exported specimen scene in the browser pack grew by 27,125 bytes.
+
 ## December 16 · Quest gear comparisons
 
 [Elin’s turn-in on Mac](proofs/expedition-comparison-UfThXdy4/metal.webp) shows Alden’s gloves, +2 power and +2 armor before and after payment. [Chrome at 720 × 1280](proofs/expedition-comparison-UfThXdy4/touch.webp) used touch to speak, claim and pin Old Tor without travel. The preview uses the next equipment roll without consuming it. Leaving and collecting other gear before returning can change the next roll. The comparison includes set thresholds, the intended wearer, slot and any level minimum above one.

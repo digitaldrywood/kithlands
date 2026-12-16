@@ -160,14 +160,74 @@ def fern():
     bake("fern")
 
 
+def wick(root, direction, height, size, turn):
+    shoulder = root + direction * 0.07 + up * (height - 0.29 * size)
+    joint = root + up * height * 0.34 + direction * 0.012
+    shaft(root, joint, 0.017, "3b5745", 5, 0.014)
+    shaft(joint, shoulder, 0.014, "89995b", 5, 0.011)
+    layers = []
+    for y, width, tint in [
+        (0, 0.012, "424339"),
+        (0.024, 0.048, "461c49"),
+        (0.079, 0.055, "722051"),
+        (0.19, 0.05, "a22c66"),
+        (0.245, 0.045, "d45b86"),
+        (0.265, 0.044, "ffe3a8"),
+        (0.308, 0.034, "fff5da"),
+        (0.335, 0.009, "ffcb78"),
+    ]:
+        center = shoulder + (up * y + direction * (0.13 * y + 0.53 * y * y)) * size
+        row = []
+        for j in range(10):
+            rib = j * tau / 10 + turn + y
+            flare = 0.006 if j % 2 and y > 0.24 else 0
+            row.append((center + (radial(rib) * (width + flare) + up * flare) * size, tint))
+        layers.append(row)
+    graded_skin(layers)
+    shaft(center, center + (up * 0.074 + direction * 0.03) * size, 0.008, "edaf42", 5, 0.002)
+    for j in range(5):
+        side = radial(j * tau / 5 + turn)
+        across = side.cross(up) * 0.014 * size
+        base = layers[4][2 * j][0]
+        fold = base + (up * 0.031 + side * 0.027) * size
+        tip = fold + (up * (0.042 + 0.018 * sin(j + turn)) + side * 0.015) * size
+        face(("c04a63", "ffd486", "fff6db", "ffda97"), base, fold - across, tip, fold + across)
+
+
+def reed_blade(root, angle, height, reach):
+    forward = radial(angle)
+    last = [root] * 3
+    for i in range(1, 9):
+        t = i / 8
+        arch = sin(t * pi)
+        center = root + up * (height * t + 0.19 * arch) + forward * reach * t**1.7
+        width = 0.056 * sin(t * pi) ** 0.65
+        side = radial(angle + pi / 2 + 0.65 * t) * width
+        fold = center - forward * width * 0.48
+        row = [center - side, fold, center + side]
+        if i < 4:
+            colors = ("133b40", "246253")
+        elif i < 7:
+            colors = ("287263", "6fa870")
+        else:
+            colors = ("7eb076", "c9d58a")
+        for j, tint in enumerate(colors):
+            if i == 1:
+                face(tint, root, row[j + 1], row[j])
+            elif i == 8:
+                face(tint, last[j], last[j + 1], center)
+            else:
+                face(tint, last[j], last[j + 1], row[j + 1], row[j])
+        last = row
+
+
 def reeds():
     for p, a in clump(11, 0.45):
-        top = p + up * u(0.65, 1.03) + radial(a) * 0.12
-        shaft(p, top, 0.014, "938653", 5, 0.009)
-        shaft(top - up * 0.21, top, 0.038, "703852", 7, 0.029)
-        shaft(top, top + up * 0.065, 0.012, "f7da99", 5, 0.004)
+        height = u(0.81, 1.22)
+        wick(p, radial(a), height, height * 0.92, a)
         for angle in (a, a + pi):
-            leaf(p, angle, 0.25, u(0.28, 0.66), 0.038, ("507269", "93ac76"), 0.11)
+            reed_blade(p, angle, u(0.30, 0.79), 0.36)
+        reed_blade(p, a + 1.7, height * 0.76, 0.23)
     bake("marsh")
 
 
