@@ -31,7 +31,7 @@ func TestDetourCampaign(t *testing.T) {
 					c.fight()
 					continue
 				}
-				if c.f.pending != "" || c.v.Remaining > 0 {
+				if len(c.f.path) > 0 || c.f.pending != "" || c.v.Remaining > 0 {
 					c.turn("")
 					continue
 				}
@@ -53,8 +53,10 @@ func TestDetourCampaign(t *testing.T) {
 				}
 				if card := c.f.conversation(); card != nil && card.Quest != "" && len(card.Replies) == 1 {
 					c.turn("reply:" + card.Replies[0].ID)
+				} else if site := c.f.place(c.v.Detour.Destination); !c.f.near(site) {
+					c.input(fieldCommand{Go: true, point: site.point})
 				} else {
-					c.turn("use:" + c.v.Detour.Destination)
+					c.turn("use:" + site.ID)
 				}
 			}
 			if !reloaded || !c.v.Detour.Complete || c.f.Chapters[d.ID] != 0 || c.v.Pinned == key {

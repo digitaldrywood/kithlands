@@ -802,9 +802,13 @@ func (f *fieldSession) remoteQuestAction(action string) bool {
 		return false
 	}
 	site := f.place(id)
+	return site.questSite() && !f.near(site)
+}
+
+func (site fieldSite) questSite() bool {
 	switch site.Kind {
-	case "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon":
-		return !f.near(site)
+	case "npc", "search", "wild", "secret", "story", "detour", "detour_work", "sigil", "dial", "dungeon", "legacy", "aid", "frontier":
+		return true
 	}
 	return false
 }

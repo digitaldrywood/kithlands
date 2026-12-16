@@ -323,7 +323,10 @@ func order(id: String) -> void:
 
 
 func _quest_site(command: String, site: Dictionary) -> bool:
-	if site.kind in ["detour", "detour_work", "story", "search", "npc", "dial", "sigil"]:
+	if site.kind in [
+		"detour", "detour_work", "story", "search", "npc", "dial", "sigil",
+		"legacy", "aid", "frontier", "wild", "secret", "dungeon"
+	]:
 		return true
 	for entry in state.get("quests", []) if state.get("quests") else []:
 		if entry.get("action") == command:

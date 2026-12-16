@@ -33,6 +33,7 @@ it complete.
 - [x] Require all three stations on fresh vent and mirror errands. Check all saved configurations for a playable solution.
 - [x] Require local choices at Tidemark, the Last Mooring, Ys, Senn and the final station in all nine origins. Check the interaction prompt at both sides of the range limit.
 - [x] Test untrained heroes on the four Far Roads supply steps, Sunwash, both nettle deliveries and the four village and companion commissions. Preserve the trained routes and separate payment from turn-in.
+- [x] Walk all nine starter errands from fresh saves with manual movement and reload during each. Check [Kit at range and nearby](proofs/expedition-ecology-60D37F0O/distance.webp), guild lessons and town assignments on Mac and Chrome.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

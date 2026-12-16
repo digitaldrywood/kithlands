@@ -207,7 +207,7 @@ func TestRemoteQuestAction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, action := range []string{"use:warden", "use:mill_span", "use:brine_watch", "story:work:alden:hall:go"} {
+	for _, action := range []string{"use:warden", "use:mill_span", "use:brine_watch", "use:legacy_alden_3", "use:aid_alden_0", "use:cf00", "story:work:alden:hall:go"} {
 		req := httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(`{"action":"`+action+`"}`))
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, req)
@@ -217,6 +217,24 @@ func TestRemoteQuestAction(t *testing.T) {
 		}
 		if len(frame.Path) != 0 || frame.Council != nil || frame.Message != "Move closer to interact." {
 			t.Fatal(action, frame.Path, frame.Message)
+		}
+	}
+}
+
+func TestQuestSiteReach(t *testing.T) {
+	f := fresh(t)
+	for _, site := range f.world.Sites {
+		switch site.Kind {
+		case "legacy", "aid", "frontier", "detour", "detour_work", "story", "wild", "secret", "npc", "sigil", "dial", "dungeon":
+			action := "use:" + site.ID
+			f.warp(site.point.add(point{2.5, 0}))
+			if !f.remoteQuestAction(action) {
+				t.Fatalf("remote interaction at %s", site.ID)
+			}
+			f.warp(site.point)
+			if f.remoteQuestAction(action) || len(f.siteRoute(site)) != 0 {
+				t.Fatalf("local interaction requires movement at %s", site.ID)
+			}
 		}
 	}
 }

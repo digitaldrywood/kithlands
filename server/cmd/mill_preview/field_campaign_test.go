@@ -31,8 +31,12 @@ type campaign struct {
 }
 
 func (c *campaign) tick(action string) {
+	c.input(fieldCommand{Action: action})
+}
+
+func (c *campaign) input(cmd fieldCommand) {
 	before := c.f.anchor()
-	v := pulse(c.f, fieldCommand{Action: action})
+	v := pulse(c.f, cmd)
 	// Count each new windup once, even if it spans many snapshots.
 	for i, next := range v.Enemies {
 		if next.Cast != c.f.rules.Resonance.Name {
@@ -95,7 +99,7 @@ func (c *campaign) tick(action string) {
 		}
 	}
 	c.ticks++
-	if action != "" {
+	if cmd.Action != "" || cmd.Go {
 		c.actions++
 	}
 	if v.Combat {

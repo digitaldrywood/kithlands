@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 15 · Quest interaction range
+
+[Kit at the quay on Mac and Chrome](proofs/expedition-ecology-60D37F0O/distance.webp) uses an older offer save. A distant click shows Move closer. Ground input followed by F opens the offer. The field now applies the same rule to fellowship, heritage and frontier objectives. In range, asking to interact does not queue a path. TestQuestSiteReach checks the world sites and TestRemoteQuestAction covers the live request boundary.
+
+TestDetourCampaign starts each of the nine optional errands fresh, walks with ground commands, interacts locally, saves midway and reloads before finishing. The routes took 13 to 37 actions over 157 to 300 m. Kit’s three deliveries took 37 actions and 288 m. The two ordinary campaigns also reached the Confluence.
+
+The seed 2048 alternate Grand run before the final interaction changes completed all third contracts at level 15 after 878 encounters, one down and 45 saves. Auto-loot stayed off, the party left corpses behind and spent extra time mining to buy workshop tools. This is a different economy path from the 532-encounter run. Both started fresh and exercised different pledge branches. Full coverage of older saves remains open.
+
 ## December 15 · Town projects on foot
 
 [The floating bakehouse on Mac and Chrome](proofs/expedition-ecology-60D37F0O/town.webp) shows bearings to three assignments at once. TestTownProjects uses ground input in all nine towns. The old movement command is rejected both at the HTTP boundary and inside the project handler. The journal check covers distance, direction and unavailable links.
