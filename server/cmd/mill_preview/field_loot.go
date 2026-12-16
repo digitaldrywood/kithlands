@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"math"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -117,6 +120,23 @@ func (f *fieldSession) enemyDrop(p lootPile) string {
 	return id
 }
 
+func (f *fieldSession) nextLootID() string {
+	if f.LootSerial < math.MaxInt {
+		f.LootSerial++
+		return "drop-" + strconv.Itoa(f.LootSerial)
+	}
+	used := make(map[string]bool, len(f.Drops))
+	for _, pile := range f.Drops {
+		used[pile.ID] = true
+	}
+	for serial := 1; ; serial++ {
+		id := "drop-" + strconv.Itoa(serial)
+		if !used[id] {
+			return id
+		}
+	}
+}
+
 // Only a persistent, nonempty pile can keep its fallen actor on screen.
 func (f *fieldSession) drop(p lootPile) string {
 	if p.Gold == 0 && len(p.Items) == 0 {
@@ -127,8 +147,7 @@ func (f *fieldSession) drop(p lootPile) string {
 		f.collect(&p, "all")
 		return ""
 	}
-	f.LootSerial++
-	p.ID = fmt.Sprintf("drop-%d", f.LootSerial)
+	p.ID = f.nextLootID()
 	if p.Items == nil {
 		p.Items = []fieldItem{}
 	}
@@ -166,6 +185,7 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 		}
 		f.dirty = true
 	}
+	clear(p.Items[len(keep):])
 	p.Items = keep
 	if strings.HasPrefix(f.Pinned, "hunt_") && !f.canPinQuarry(f.Pinned) {
 		f.Pinned = ""
@@ -214,7 +234,7 @@ func (f *fieldSession) takeLoot(request string) {
 		}
 		f.collect(p, what)
 		if p.Gold == 0 && len(p.Items) == 0 {
-			f.Drops = append(f.Drops[:i], f.Drops[i+1:]...)
+			f.Drops = slices.Delete(f.Drops, i, i+1)
 		}
 		return
 	}
@@ -232,6 +252,7 @@ func (f *fieldSession) sweepLoot() {
 			keep = append(keep, p)
 		}
 	}
+	clear(f.Drops[len(keep):])
 	f.Drops = keep
 }
 

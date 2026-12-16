@@ -2,7 +2,7 @@ extends HTTPRequest
 ## One request in flight. One-shot inputs are consumed once, never replayed on timeout.
 signal snapshot(data: Dictionary)
 signal disconnected
-const SECTIONS := ["inventory", "recipes", "roster"]
+const SECTIONS := ["inventory", "recipes", "roster", "loot"]
 var endpoint := ""
 var initialized := false
 var survey_revision := 0
@@ -106,8 +106,8 @@ func _send(direction: Vector2) -> void:
 	in_flight = true
 	delay = 0.095 if orders.is_empty() else 0.0
 	var request_headers := headers.duplicate()
-	var version := "1"
-	if initialized and _tags.size() == SECTIONS.size():
+	var version := "2"
+	if initialized and not _tags.is_empty():
 		version += "/" + "/".join(_tags)
 	request_headers.append("X-Field-Sections: " + version)
 	var err := request(endpoint, request_headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
@@ -161,24 +161,27 @@ func _complete(data: Dictionary) -> bool:
 		_tags.clear()
 		_tables.clear()
 		return true
-	if not tags is Array or tags.size() != SECTIONS.size():
+	if not tags is Array or tags.size() not in [3, SECTIONS.size()]:
 		return false
-	for i in SECTIONS.size():
+	if tags.size() < SECTIONS.size():
+		_tables.erase("loot")
+	for i in tags.size():
 		var key: String = SECTIONS[i]
 		var tag = tags[i]
 		if not tag is String or tag.length() != 32 or not tag.is_valid_hex_number():
 			return false
+		var immutable := key == "recipes" or key == "loot"
 		if data.has(key):
 			if data[key] != null and not data[key] is Array:
 				return false
-			if key == "recipes" or data[key] == null:
+			if immutable or data[key] == null:
 				_freeze(data[key])
 				_tables[key] = data[key]
 			else:
 				_tables[key] = data[key].duplicate(true)
 		elif i < _tags.size() and _tags[i] == tag and _tables.has(key):
 			var cached = _tables[key]
-			data[key] = cached if key == "recipes" or cached == null else cached.duplicate(true)
+			data[key] = cached if immutable or cached == null else cached.duplicate(true)
 		else:
 			return false
 	_tags = PackedStringArray(tags)

@@ -30,6 +30,15 @@ func _initialize() -> void:
 	var replacement := {"section_tags": tags, "recipes": [{"can_make": false}]}
 	assert(link._complete(replacement))
 	assert(hit.recipes[0].can_make and not replacement.recipes[0].can_make)
+	var large := tags + ["c".repeat(32)]
+	var looted := {"section_tags": large, "loot": [{"id": "drop-1", "items": [{"id": "mint"}]}]}
+	assert(link._complete(looted))
+	var reuse := {"section_tags": large}
+	assert(link._complete(reuse))
+	assert(is_same(reuse.loot, looted.loot) and reuse.loot[0].items[0].is_read_only())
+	var fewer := {"section_tags": tags, "loot": []}
+	assert(link._complete(fewer) and not link._tables.has("loot") and fewer.loot.is_empty())
+	assert(not link._complete({"section_tags": large}))
 	assert(not link._complete({"section_tags": changed}))
 	assert(not link._complete({"section_tags": [a, a]}))
 	assert(not link._complete({"section_tags": [a, "x".repeat(32), a]}))

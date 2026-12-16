@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -329,6 +331,86 @@ func TestLootNoLink(t *testing.T) {
 	checkLootLink(t, f, bat.ID, "")
 	if len(f.Drops) != 0 || f.Gold == 0 {
 		t.Fatal("automatic collection left a pile or missed the payout")
+	}
+}
+
+func TestLootSerialRecovery(t *testing.T) {
+	f := fresh(t)
+	save := filepath.Join(t.TempDir(), "piles.json")
+	reload := func() {
+		t.Helper()
+		if err := f.save(save); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		f, err = testGame(t).newField(fieldShared, save)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	pile := lootPile{point: f.anchor(), Gold: 2}
+	for _, id := range []string{"drop-1", "drop-9", "drop-3", "gear-55", "drop-+23", "drop-098", "drop-9999999999999999999999"} {
+		p := pile
+		p.ID = id
+		f.Drops = append(f.Drops, p)
+	}
+	f.LootSerial = 0
+	reload()
+	if got := f.drop(pile); got != "drop-10" {
+		t.Fatal("missing counter", got)
+	}
+	f.LootSerial = 2
+	reload()
+	if got := f.drop(pile); got != "drop-11" {
+		t.Fatal("stale counter", got)
+	}
+	f.LootSerial = math.MaxInt - 1
+	reload()
+	last := "drop-" + strconv.Itoa(math.MaxInt)
+	if got := f.drop(pile); got != last {
+		t.Fatal("advanced counter", got)
+	}
+	saved := slices.Clone(f.Drops)
+	f.LootSerial = -1
+	reload()
+	if got := f.drop(pile); got != "drop-2" {
+		t.Fatal("first free ID", got)
+	}
+	reload()
+	if got := f.drop(pile); got != "drop-4" || len(f.Drops) != len(saved)+2 || !slices.EqualFunc(saved, f.Drops[:len(saved)], func(a, b lootPile) bool { return a.ID == b.ID }) {
+		t.Fatal("lost saved IDs or order", got)
+	}
+}
+
+func TestLootReleasesCollectedItems(t *testing.T) {
+	f := fresh(t)
+	here := f.anchor()
+	away := here.add(point{8, 0})
+	first := f.drop(lootPile{point: here, Items: []fieldItem{f.lootMaterial("potion", 1), f.rollItem("stonecut", 1)}})
+	second := f.drop(lootPile{point: away, Gold: 3})
+	f.drop(lootPile{point: here, Gold: 5})
+	fourth := f.drop(lootPile{point: away, Gold: 7})
+	f.drop(lootPile{point: here, Gold: 11})
+	items, piles := f.Drops[0].Items, f.Drops
+	gear := items[1]
+	f.takeLoot(first + ":potion")
+	if len(f.Drops[0].Items) != 1 || items[0] != gear || items[1] != (fieldItem{}) {
+		t.Fatal("partial collection retained the discarded item or changed the gear")
+	}
+	f.takeLoot(first + ":all")
+	if len(f.Drops) != 4 || piles[4].ID != "" || items[0] != (fieldItem{}) {
+		t.Fatal("single collection retained references")
+	}
+	gold := f.Gold
+	f.AutoLoot = true
+	f.sweepLoot()
+	if len(f.Drops) != 2 || f.Drops[0].ID != second || f.Drops[1].ID != fourth || f.Gold != gold+16 {
+		t.Fatal("automatic collection changed order or payout")
+	}
+	for _, p := range piles[len(f.Drops):] {
+		if p.ID != "" || p.Items != nil {
+			t.Fatal("automatic collection retained a pile")
+		}
 	}
 }
 

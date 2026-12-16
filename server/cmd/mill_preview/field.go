@@ -262,8 +262,14 @@ func (g *game) newField(dir, path string) (*fieldSession, error) {
 		for i, p := range f.Members {
 			f.Members[i], _ = f.mesh.project(p)
 		}
+		f.LootSerial = max(0, f.LootSerial)
 		for i, drop := range f.Drops {
 			f.Drops[i].point, _ = f.mesh.project(drop.point)
+			if suffix, ok := strings.CutPrefix(drop.ID, "drop-"); ok {
+				if serial, err := strconv.Atoi(suffix); err == nil && serial > f.LootSerial && suffix == strconv.Itoa(serial) {
+					f.LootSerial = serial
+				}
+			}
 		}
 	default:
 		return nil, errors.New("unknown expedition save version")

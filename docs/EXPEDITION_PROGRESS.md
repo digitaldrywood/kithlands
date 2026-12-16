@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Returning to a crowded market
+
+A level 15 party from seed 57 grand-alt left 888 piles on the ground with quest-only pickup. For the same stationary frame with 268 nearby piles, a warm response fell from 183,860 to 95,858 bytes uncompressed and from 37,125 to 23,985 bytes compressed. This measures response bodies only. Saves retain every unclaimed pile. Loading repairs stale drop counters, and collecting clears unused slice entries.
+
+Both [Mac before](proofs/expedition-lootcache-d28LLgOL/mac-open.webp) and [Chrome before](proofs/expedition-lootcache-d28LLgOL/web-open.webp) show Bell ash. Shift+Y took drop-326 and left 267 nearby piles in [Mac after](proofs/expedition-lootcache-d28LLgOL/mac-taken.webp) and [Chrome after](proofs/expedition-lootcache-d28LLgOL/web-taken.webp). Chrome resumed reusing the list after refreshing the pickup.
+
+Verified with `go vet .`, `go test -race . -run '^Test(FieldSection.*|Loot.*|FieldWire.*|QuestLoot.*|OldHuntLevel|RegionalGuardian.*)$' -count=1 -v` in server/cmd/mill_preview, `godot --headless --path godot --script "$PWD/scripts/field_sections_test.gd"` and `FIELD_PORT=21010 bash scripts/expedition.command build`. The full `make test` passed on 00a970c2 before this cache change.
+
 ## December 16 · One pile at a time
 
 Press Y to inspect [the wolf](proofs/expedition-quickloot-feP3y2uH/wolf.webp), Y again to select [the bat](proofs/expedition-quickloot-feP3y2uH/bat.webp), then Shift+Y to take [only the bat’s seven gold](proofs/expedition-quickloot-feP3y2uH/single.webp). Shift-clicking the wolf brings the total to [18 gold and one item](proofs/expedition-quickloot-feP3y2uH/both.webp). Neither pickup changes Auto-loot. [A distant attempt](proofs/expedition-quickloot-feP3y2uH/range.webp) sent no command and left both the hero and the drops in place. [Metal](proofs/expedition-quickloot-feP3y2uH/mac.webp) took the wolf first and left the bat available.

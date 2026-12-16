@@ -743,6 +743,7 @@ Research and implement appropriate optimization techniques including:
 - [x] Lazy loading
 - [x] Compressed web delivery
 - [x] [Efficient animation storage](proofs/expedition-motion/STORAGE.md)
+- [x] Reuse unchanged loot in long campaigns and verify [native](proofs/expedition-lootcache-d28LLgOL/mac-open.webp) and [browser](proofs/expedition-lootcache-d28LLgOL/web-open.webp) pickup with 888 saved drops.
 - [ ] Memory management · [Distant enemy cleanup and WebGL heap checks](proofs/expedition-tempo-bjxnkK83/README.md). [Reuse unchanged recipe tables](proofs/expedition-recipe-cache-CGkprO4Y/README.md). [Twenty travel circuits and terrain cleanup](proofs/expedition-travel-64ivS2UX/README.md). [First hero startup](proofs/expedition-arrival-MqJ3fRVV/README.md) reduced static memory at scene entry by 4.52 MiB. Full process memory remains open.
 - [x] [Shader prewarming](proofs/expedition-shaders/README.md) for seven WebGL combat programs
 

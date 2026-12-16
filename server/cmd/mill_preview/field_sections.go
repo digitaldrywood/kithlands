@@ -7,13 +7,12 @@ import (
 	"strings"
 )
 
-// Three large tables change infrequently during a fight. Hash their actual
-// wire representation, including every dynamic cost, cooldown and unlock.
 // Every request is independent. The client can only omit a matching section
 // from its own response, never change the authoritative frame.
 const (
-	sectionHeader = "X-Field-Sections"
-	tagLength     = 16
+	sectionHeader      = "X-Field-Sections"
+	tagLength          = 16
+	lootCacheThreshold = 8
 )
 
 type fieldSections struct {
@@ -21,16 +20,21 @@ type fieldSections struct {
 	Inventory json.RawMessage `json:"inventory,omitempty"`
 	Recipes   json.RawMessage `json:"recipes,omitempty"`
 	Roster    json.RawMessage `json:"roster,omitempty"`
-	Tags      [3]string       `json:"section_tags"`
+	Tags      []string        `json:"section_tags"`
 }
 
-func parseSectionTags(header string) [3]string {
-	var tags [3]string
-	if !strings.HasPrefix(header, "1/") || len(header) != 1+len(tags)*(1+2*tagLength) {
+type fieldLootSections struct {
+	fieldSections
+	Loot json.RawMessage `json:"loot,omitempty"`
+}
+
+func parseSectionTags(version, validators string) [4]string {
+	var tags [4]string
+	if validators == "" || len(validators) > len(tags)*(1+2*tagLength)-1 {
 		return tags
 	}
-	parts := strings.Split(header[2:], "/")
-	if len(parts) != len(tags) {
+	parts := strings.Split(validators, "/")
+	if len(parts) != 3 && !(version == "2" && len(parts) == 4) {
 		return tags
 	}
 	for _, tag := range parts {
@@ -45,24 +49,32 @@ func parseSectionTags(header string) [3]string {
 	return tags
 }
 
-func encodeSections(f fieldFrame, header string) (fieldSections, error) {
-	packet := fieldSections{fieldFrame: f}
-	var previous [3]string
+func encodeSections(f fieldFrame, version, validators string) (any, error) {
+	packet := fieldLootSections{fieldSections: fieldSections{fieldFrame: f}}
+	var previous [4]string
 	if len(f.World) == 0 {
-		previous = parseSectionTags(header)
+		previous = parseSectionTags(version, validators)
 	}
-	payload := [...]any{f.Inventory, f.Recipes, f.Roster}
-	output := [...]*json.RawMessage{&packet.Inventory, &packet.Recipes, &packet.Roster}
-	for i, rows := range payload {
+	count := 3
+	if version == "2" && len(f.Loot) >= lootCacheThreshold {
+		count++
+	}
+	payload := [...]any{f.Inventory, f.Recipes, f.Roster, f.Loot}
+	output := [...]*json.RawMessage{&packet.Inventory, &packet.Recipes, &packet.Roster, &packet.Loot}
+	packet.Tags = make([]string, count)
+	for i, rows := range payload[:count] {
 		data, err := json.Marshal(rows)
 		if err != nil {
-			return fieldSections{}, err
+			return nil, err
 		}
 		sum := sha256.Sum256(data)
 		packet.Tags[i] = hex.EncodeToString(sum[:tagLength])
 		if packet.Tags[i] != previous[i] {
 			*output[i] = data
 		}
+	}
+	if count == 3 {
+		return packet.fieldSections, nil
 	}
 	return packet, nil
 }

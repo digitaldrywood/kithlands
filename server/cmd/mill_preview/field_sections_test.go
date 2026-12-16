@@ -42,7 +42,72 @@ func sectionsReply(t *testing.T, frame fieldFrame, validator string, compressed 
 		}
 		delete(reply, "section_tags")
 	}
-	return reply, "1/" + strings.Join(tags, "/")
+	version, _, _ := strings.Cut(validator, "/")
+	return reply, version + "/" + strings.Join(tags, "/")
+}
+
+func TestLootSectionInvalidation(t *testing.T) {
+	t.Parallel()
+	f := fresh(t)
+	for i := range lootCacheThreshold {
+		f.drop(lootPile{point: f.anchor(), Name: "Cache", Gold: i + 1, Items: []fieldItem{{ID: "mint", Name: "Mint", Quantity: 1}}})
+	}
+	frame := f.frame(false)
+	frame.World = nil
+	legacy, _ := sectionsReply(t, frame, "", false)
+	v1, old := sectionsReply(t, frame, "1", false)
+	unchanged, _ := sectionsReply(t, frame, old, false)
+	if !reflect.DeepEqual(legacy, v1) || !reflect.DeepEqual(unchanged["loot"], legacy["loot"]) {
+		t.Fatal("older clients need complete loot")
+	}
+	full, tag := sectionsReply(t, frame, "2", true)
+	if !reflect.DeepEqual(legacy, full) || len(strings.Split(tag, "/")) != 5 {
+		t.Fatal("missing initial loot or validator")
+	}
+	check := func(omit bool) {
+		t.Helper()
+		got, next := sectionsReply(t, frame, tag, true)
+		_, sent := got["loot"]
+		if sent == omit {
+			t.Fatalf("unexpected loot transfer with %d piles, sent %v", len(frame.Loot), sent)
+		}
+		for _, key := range []string{"inventory", "recipes", "roster", "loot"} {
+			if _, ok := got[key]; !ok {
+				got[key] = full[key]
+			}
+		}
+		want, _ := sectionsReply(t, frame, "", false)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatal("reconstructed frame differs from full response")
+		}
+		full, tag = got, next
+	}
+	check(true)
+	frame.Gold++
+	check(true)
+	frame.Loot[0].Near = false
+	check(false)
+	frame.Loot[1].QuestItems = map[string]string{"mint": "Lantern"}
+	check(false)
+	frame.Loot[1].Items[0].Quantity++
+	check(false)
+	frame.Loot[2].Items[0].GearDetails = &GearDetails{LootWearer: "Mira"}
+	check(false)
+	check(true)
+	tag = tag[:len(tag)-1] + "!"
+	check(false)
+	frame.World = json.RawMessage(`{}`)
+	check(false)
+	frame.World = nil
+	before := frame.Loot
+	frame.Loot = before[1:]
+	check(false)
+	check(false)
+	frame.Loot = before
+	check(false)
+	check(true)
+	frame.Loot = []lootView{}
+	check(false)
 }
 
 func TestFieldSectionInvalidation(t *testing.T) {
@@ -55,7 +120,7 @@ func TestFieldSectionInvalidation(t *testing.T) {
 	if !reflect.DeepEqual(full, legacy) || len(tag) != 100 {
 		t.Fatal("initial response is not a full frame")
 	}
-	for _, header := range []string{"", "2", "1/short", tag[0:3] + "!" + tag[4:], tag + "unused"} {
+	for _, header := range []string{"", "3", "1/short", tag[0:3] + "!" + tag[4:], tag + "unused"} {
 		got, _ := sectionsReply(t, frame, header, false)
 		if !reflect.DeepEqual(got, legacy) {
 			t.Fatalf("partial reply to invalid tag %q", header)
