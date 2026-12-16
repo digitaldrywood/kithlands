@@ -404,6 +404,69 @@ func TestJournalDistrict(t *testing.T) {
 	check("", 0)
 }
 
+func TestFarRoadsTurnInWaypoints(t *testing.T) {
+	f := fresh(t)
+	f.unlock("rook")
+	f.unlock("mira")
+	for _, r := range f.wild.Regions {
+		f.questItem("route:"+r.ID, len(r.Steps)-1)
+		f.questItem(r.Hunt.Host, 1)
+		f.questItem("hunt:"+r.Hunt.Host, r.Hunt.Goal)
+	}
+	cross := f.wild.Crossing
+	f.questItem(readings, len(cross.Shrines))
+	f.questItem(bells, len(cross.Shrines))
+	f.questItem("guardian:"+cross.Guardian, 1)
+	f.questItem(deltaGrate, 1)
+	check := func(id, target, next string) {
+		t.Helper()
+		var v fieldFrame
+		at := f.anchor()
+		f.wildFrame(&v)
+		for _, q := range v.Quests {
+			if q.ID != id {
+				continue
+			}
+			if !q.Ready || q.TurnIn != f.place(target).Name || q.Action != "use:"+next || !strings.Contains(q.Label, f.place(next).Name) {
+				t.Fatal(id, target, next, q)
+			}
+			if !f.near(f.place(next)) && !f.remoteQuestAction(q.Action) {
+				t.Fatal("remote action", q)
+			}
+			if at != f.anchor() || len(f.path) > 0 || f.pending != "" {
+				t.Fatal("reading triggered travel", q)
+			}
+			return
+		}
+		t.Fatal("missing quest", id)
+	}
+	travel := func(id string) {
+		t.Helper()
+		stop := f.place(id)
+		f.warp(stop.point)
+		if !f.wildSite(stop) {
+			t.Fatal(id)
+		}
+	}
+	for _, stop := range []string{"roads", "brine_down", "rowan_down", "clinker_down", "sun_road"} {
+		check(f.wild.Delta.Tale.ID, "sun_home", stop)
+		target := stop
+		if stop == "sun_road" {
+			target = cross.Seal
+		}
+		check(cross.ID, cross.Seal, target)
+		travel(stop)
+	}
+	check(f.wild.Delta.Tale.ID, "sun_home", "sun_home")
+	for _, stop := range []string{"sun_peak", "rime_up", "clinker_up", "rowan_up"} {
+		check("brine", "brine_home", stop)
+		check("brine_watch", "brine_watch", stop)
+		travel(stop)
+	}
+	check("brine", "brine_home", "brine_home")
+	check("brine_watch", "brine_watch", "brine_watch")
+}
+
 func TestWildHuntingGrounds(t *testing.T) {
 	for _, r := range fresh(t).wild.Regions {
 		t.Run(r.ID, func(t *testing.T) {

@@ -13,6 +13,11 @@ func TestNinthDockCompass(t *testing.T) {
 	f.Pinned = lockQuest
 	at := f.place(dock).point
 	f.warp(at)
+	if !slices.ContainsFunc(f.frame(false).Quests, func(q journalEntry) bool {
+		return q.ID == lockQuest && q.Ready && q.TurnIn == f.court.Dock.Captain && q.Action == "use:"+dock
+	}) {
+		t.Fatal("journal missing captain at final turn-in")
+	}
 	ready := f.lockCard()
 	piece := f.questPiece(lockQuest, "")
 	if f.questHosts()[dock] != "ready" || ready == nil || ready.Errand == nil || ready.Errand.Status != "ready" || ready.Errand.Icon != piece.Icon || !strings.Contains(ready.Errand.Item, piece.Name) {

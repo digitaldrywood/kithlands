@@ -6,6 +6,56 @@ import (
 	"time"
 )
 
+func TestTurnInAcrossVault(t *testing.T) {
+	f := fresh(t)
+	host := f.place("warden")
+	f.warp(host.point)
+	if !f.questAction("quest:accept:letter") {
+		t.Fatal("missing Elin offer")
+	}
+	f.questKill(f.foe("barley"))
+	f.questKill(f.foe("bank"))
+	f.journalAction("pin:letter")
+	path := filepath.Join(t.TempDir(), "vault.json")
+	f.warp(f.place("vault_exit").point)
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	f, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(action string) {
+		t.Helper()
+		v := f.frame(false)
+		for _, q := range v.Quests {
+			if q.ID == "letter" {
+				if !q.Ready || q.TurnIn != host.Name || q.Action != action || q.Objective != "Return to "+host.Name || len(v.Path) > 0 || v.Pinned != q.ID {
+					t.Fatalf("want %s to %s, got %+v", action, host.Name, q)
+				}
+				return
+			}
+		}
+		t.Fatal("missing ready quest")
+	}
+	check("use:vault_exit")
+	if f.questAction("quest:letter") {
+		t.Fatal("remote turn-in")
+	}
+	f.warp(f.place("camp").point)
+	check("use:warden")
+	f.warp(host.point)
+	check("quest:letter")
+	if !f.questAction("quest:letter") {
+		t.Fatal("missing local hand-in")
+	}
+	for _, q := range f.frame(false).Quests {
+		if q.TurnIn != "" {
+			t.Fatalf("unexpected turn-in on %s", q.ID)
+		}
+	}
+}
+
 func TestJournalPreferences(t *testing.T) {
 	game := testGame(t)
 	game.chooseFounder = true

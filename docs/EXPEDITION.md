@@ -40,6 +40,8 @@ For The names we carried, invite the families through Tess and the miners throug
 
 For level-one patrols, start with Elin’s A bell beneath the river and The night watch. The Far Roads offer Candlefen at level 2, Hartwood at 4, Sootscar at 6 and Cloudbreak at 8. These numbers describe the quests. Check the target’s level before taking on a patrol.
 
+When the job is ready, press J. Turn in names the person or place that pays you. Next stop shows the passage to take first. On [Tavi’s return route](proofs/expedition-handoff-XEvfhwL9/roads.webp), leave Sootscar for Hartwood and take the next passage to Candlefen. Walk to each passage and press F to travel. Opening the journal leaves you where you are.
+
 On a Far Roads hunt, check the two species counts in your tracker. Follow the bearing to a hunting ground and look around for your quarry. If all the remaining patrols are down, you’ll see a countdown within 12 metres of the marked ground. You can also search these grounds for supplies when you lack the gathering trade.
 
 Regional levels stay fixed. A quest pays full experience until you are more than five levels above it. Older quests then pay 80%, 60%, 40%, 20% and finally 10%. Gray enemies give no experience and leave rested experience untouched. Contract enemies follow the same rules. For example, a level-six Mill Bat gives a level-six party 12 XP, or [24 XP with enough rest](proofs/expedition-contract-xp-9aogRSzu/rested.webp). The same bat is gray at level 12. The contract itself still pays a reduced reward when you turn it in. A new recruit earns personal experience while fighting alone. The final recruitment bonus goes to the company, so its level determines the XP shown in the offer.

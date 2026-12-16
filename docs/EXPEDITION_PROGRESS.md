@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · Finding the person who pays
+
+[Across the Far Roads](proofs/expedition-handoff-XEvfhwL9/roads.webp), the journal keeps Tavi’s name while the tracker points to Hartwood, then Candlefen. A native capture initially labeled the passage with Tavi’s name. The world marker now identifies the passage. [Elin and the ferry](proofs/expedition-handoff-XEvfhwL9/contacts.webp) show the final contact beside the route out of the vault and after a ferry crossing. Senn’s final dock report now counts as a ready turn-in. Delivery entries retain their material and quantity.
+
+TestFarRoadsTurnInWaypoints followed the outbound passages to Sunwash and the way back to Candlefen. The field suite passed 612 tests with 20 skips. Data validation, balance simulation, vet, build, the other server packages, archived journeys and Godot host, sheet, journal and road tests passed. Inspected native and Chrome captures in prepared saves. In three browser runs, J and Escape left the party still. F sent one use action at each of the Hartwood passage, the Vale ferry and the vault exit. The vault exit put the staged level-one hero in sight of a level-five Copper Thief. The tracker changed to Elin, and combat prevented reopening the journal in that last capture. Review arrival safety separately.
+
 ## December 15 · What Elin actually paid
 
 [Mac and Chrome journal pages](proofs/expedition-receipts-cwYkDpl5/earnings.webp) show a level-15 hero revisiting two level-one quests with an empty recent list and no remaining equipment. The Night Watch retains 16 XP, 12 gold and its named gauntlets. The next unclaimed offer shows 4 XP. Reading both chapters and the next offer in Chrome sent no actions and left the party in place.

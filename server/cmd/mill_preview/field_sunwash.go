@@ -331,6 +331,7 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 		row.Progress = "Complete"
 	case f.Marks[deltaGrate] > 0:
 		row.Ready = true
+		row.TurnIn = f.place(dest).Name
 		row.Progress = "Ready"
 		row.Objective = t.Return
 		row.Description = t.Ending
@@ -374,15 +375,11 @@ func (f *fieldSession) deltaJournal(d deltaSnapshot, local, inside bool) journal
 		row.Objective = "Find Fen at Saffron Quay"
 	}
 	if !row.Done {
-		if !inside {
-			dest = "roads"
-			row.Objective = "Board the Far Roads ferry"
-		} else if !local && f.anchor().Z < f.place("sun_road").Z {
-			dest = "sun_road"
-			row.Objective = "Take the Sunwash passage at Cloudbreak"
-		}
 		row.Action = "use:" + dest
 		row.Label = f.place(dest).Name
+		if !local || !inside {
+			f.wildWaypoint(&row)
+		}
 	}
 	return row
 }

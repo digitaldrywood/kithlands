@@ -578,6 +578,8 @@ static func heading(book, e: Dictionary, caption_text: String) -> String:
 	if e.get("help") or e.get("prologue") or e.get("expedition") or e.has("trail") or e.get("done"):
 		return caption_text
 	var state := "Offer" if e.get("offer") else "In progress"
+	if e.get("ready"):
+		state = "Ready"
 	if e.id == book.state.get("pinned", ""):
 		state = "Pinned" if book.route_id == e.id else "Pin paused"
 	elif book.route_id == e.id:
@@ -604,9 +606,19 @@ static func _objective(e: Dictionary, lines: PackedStringArray) -> void:
 		return
 	var place := "[color=#a8cbe1]%s[/color]   ·   " % e.region if e.get("region") else ""
 	if e.ready:
-		lines.append(place + "[color=#8de0b2]Ready to claim[/color]    " + e.reward)
-		if not e.action and e.label:
-			lines.append("[color=#f3ce87]%s[/color]" % e.label)
+		var contact := str(e.get("turn_in", ""))
+		if contact:
+			lines.append("[color=#8de0b2]Turn in[/color]   " + contact)
+			var stop := str(e.label).trim_prefix("Go to ").trim_prefix("To ")
+			if e.action.begins_with("use:") and stop and stop.trim_prefix("Return to ") != contact:
+				lines.append("[color=#f3ce87]Next stop[/color]   " + stop)
+			elif not e.action and e.label:
+				lines.append("[color=#f3ce87]%s[/color]" % e.label)
+			lines.append("[color=#8de0b2]Reward[/color]   " + e.reward)
+		else:
+			lines.append(place + "[color=#8de0b2]Ready to claim[/color]    " + e.reward)
+			if not e.action and e.label:
+				lines.append("[color=#f3ce87]%s[/color]" % e.label)
 	else:
 		lines.append(place + "[color=#f3ce87]%s[/color]" % e.objective)
 		if e.reward:

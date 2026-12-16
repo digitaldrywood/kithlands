@@ -47,6 +47,8 @@ func (f *fieldSession) lockFrame(frame *fieldFrame) {
 	if inside {
 		q.Progress = fmt.Sprintf("%d / 3", r.Leg)
 		if r.Phase == "return" {
+			q.Ready = true
+			q.TurnIn = p.Captain
 			q.Description = p.Finish
 			q.Objective = "Return to " + p.Captain
 		} else if r.Leg == 3 {

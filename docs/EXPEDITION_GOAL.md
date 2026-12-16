@@ -50,6 +50,7 @@ it complete.
 - [x] Let Oren [refill the cup at awakened trees](proofs/expedition-springs-BzAa4dHP/springs.webp). Check saved refills, [herbalist harvests](proofs/expedition-springs-BzAa4dHP/herbs.webp) and regrowth after turn-in.
 - [x] Match the target’s color and personal kill XP to [the controlled hero](proofs/expedition-training-Eq8w2aIN/target.webp). Check mixed parties with rest, swaps and reloads. Keep homeland damage fixed across visits and show the quarry’s actual level on the hunt.
 - [x] Retain [completed quest payouts](proofs/expedition-receipts-cwYkDpl5/earnings.webp) after leveling, unloading gear, rotating the recent list and reopening a save. Recover surviving receipts on older saves without guessing missing XP.
+- [x] Keep the final contact visible on [ready quests](proofs/expedition-handoff-XEvfhwL9/roads.webp) while tracking the next local passage. Check the route from the Vale to Sunwash and back, including hunts and the final mooring.
 - [x] Check 77 journal levels and XP previews at every hero level. Verify fixed level, health and power for 178 patrols.
 - [x] Separate [review, acceptance and riding the Ninth Lock lift](proofs/expedition-lift-oKZczAGZ/lift.webp). Verify [declining on touch](proofs/expedition-lift-oKZczAGZ/touch.webp), reloading before descent and returning to an existing rescue.
 - [x] Require [local turn-in on all nine contracts](proofs/expedition-contracts-dmRgIaHI/return.webp). Check [touch controls](proofs/expedition-contracts-dmRgIaHI/touch.webp), saved rewards, [exit protection](proofs/expedition-contracts-dmRgIaHI/gate.webp) and uncollected champion loot.
@@ -66,6 +67,7 @@ it complete.
 - [x] Require [three fresh Sunwash tips](proofs/expedition-sunwash-2XhHjU5x/light.webp) for new orders. Check both [gathering and loot](proofs/expedition-sunwash-2XhHjU5x/river.webp), late arrival, duplicate attempts, mixed methods, saves and the previous one-nettle turn-in.
 - [x] Make [lighting the boats](proofs/expedition-river-DD8FtwNq/river.webp) an explicit action at the bridge. Verify witnesses, waiting families, permanent lights, [Elin’s local reward](proofs/expedition-river-DD8FtwNq/elin.webp), recovery before and after lighting, and the original two-witness turn-in.
 - [x] Make Kit’s wheat, flour, bread and delivery steps visible in the tracker and at the workstations. Check [native poses and stock](proofs/expedition-quay-1JFMSvOL/work.webp) and [browser interactions](proofs/expedition-quay-1JFMSvOL/bread.webp).
+- [ ] Review arrival safety at the Sunken Vault exit and other return passages. Check immediate aggro on a low-level solo hero and an appropriately leveled party without changing fixed patrol levels.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

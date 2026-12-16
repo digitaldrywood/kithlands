@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -412,6 +413,50 @@ func (f *fieldSession) canPinWild(id string) bool {
 	return false
 }
 
+func (f *fieldSession) wildWaypoint(row *journalEntry) {
+	id, ok := strings.CutPrefix(row.Action, "use:")
+	if !ok || row.Done {
+		return
+	}
+	pos := f.anchor()
+	target := f.place(id)
+	if target.ID == "" || !f.wild.Wilderness.inside(target.point) {
+		return
+	}
+	next := ""
+	switch {
+	case !f.wild.Wilderness.inside(pos):
+		next = "roads"
+	case f.wild.Delta.Sunwash.inside(pos):
+		if !f.wild.Delta.Sunwash.inside(target.point) {
+			next = "sun_peak"
+		}
+	default:
+		for _, r := range f.wild.Regions {
+			if !f.inHuntDistrict(r, pos) || f.inHuntDistrict(r, target.point) {
+				continue
+			}
+			if target.Z < pos.Z {
+				next = r.ID + "_up"
+			} else {
+				next = r.ID + "_down"
+				if f.wild.Routes[next] == "" {
+					next = "sun_road"
+				}
+			}
+			break
+		}
+	}
+	if next == "" || f.wild.Routes[next] == "" {
+		return
+	}
+	row.Action = "use:" + next
+	row.Label = f.place(next).Name
+	if !row.Ready {
+		row.Objective = row.Label + " · " + row.Objective
+	}
+}
+
 // Keep the local tale above other unpinned contracts, and send navigation
 // through the ferry whenever target and party are on different landmasses.
 func (f *fieldSession) wildFrame(frame *fieldFrame) {
@@ -421,7 +466,12 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		return
 	}
 	regions := slices.Clone(f.wild.Regions)
-	slices.SortStableFunc(regions, func(a, b wildRegion) int { return int(math.Abs(a.Z-pos.Z) - math.Abs(b.Z-pos.Z)) })
+	slices.SortStableFunc(regions, func(a, b wildRegion) int {
+		if diff := cmp.Compare(math.Abs(a.Z-pos.Z), math.Abs(b.Z-pos.Z)); diff != 0 {
+			return diff
+		}
+		return cmp.Compare(b.Z, a.Z)
+	})
 	local := f.wild.Delta.Sunwash.inside(pos)
 	home := f.place(regions[0].Exit)
 	if local {
@@ -432,26 +482,16 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		if q.Done {
 			continue
 		}
-		dest := home
 		if strings.HasPrefix(q.Action, "use:sun_") {
 			q.Region = f.almanac.Places["delta"].Name
 			q.Local = local
-			if local {
-				continue
-			}
-			if !inside {
-				dest = f.place("roads")
-			} else {
-				dest = f.place(regions[0].ID + "_down")
-				if dest.ID == "" {
-					dest = f.place("sun_road")
-				}
-			}
+			f.wildWaypoint(q)
+			continue
 		} else if !inside {
 			continue
 		}
-		q.Action = "use:" + dest.ID
-		q.Label = dest.Name
+		q.Action = "use:" + home.ID
+		q.Label = home.Name
 	}
 	rows := make([]journalEntry, 0, len(regions))
 	for _, r := range regions {
@@ -474,15 +514,15 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 		}
 		dest, objective := f.routeObjective(r, r.Steps[i])
 		row.Objective = objective
-		if !inside {
-			dest = f.place("roads")
-			row.Objective = "Take the Far Roads ferry at Kingfisher Camp"
-		}
 		if dest.ID != "" {
 			row.Action = "use:" + dest.ID
 			row.Label = dest.Name
 		}
 		row.Ready = i == len(r.Steps)-1
+		if row.Ready {
+			row.TurnIn = dest.Name
+		}
+		f.wildWaypoint(&row)
 		rows = append(rows, row)
 	}
 	if inside {
@@ -495,7 +535,7 @@ func (f *fieldSession) wildFrame(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, f.huntNotice(r))
 		}
 	}
-	f.crossingFrame(frame, inside)
+	f.crossingFrame(frame)
 	f.deltaFrame(frame, inside)
 }
 
@@ -611,6 +651,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 		row.Description += " • " + h.Objective + " • " + f.huntObjective(h)
 	case n >= h.Goal:
 		row.Ready = true
+		row.TurnIn = host.Name
 		row.Label = "Return to " + host.Name
 		row.Objective = "Return to " + host.Name
 	default:
@@ -627,9 +668,7 @@ func (f *fieldSession) huntNotice(r wildRegion) journalEntry {
 			}
 		}
 	}
-	if !row.Done && !f.wild.Wilderness.inside(f.anchor()) {
-		row.Action = "use:roads"
-	}
+	f.wildWaypoint(&row)
 	return row
 }
 

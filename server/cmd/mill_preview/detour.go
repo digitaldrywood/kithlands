@@ -473,6 +473,10 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		}
 		row.Action = "use:" + dest
 		row.Ready = t.ready
+		if t.ready {
+			row.TurnIn = p.Host
+			row.Label = "Return to " + p.Host
+		}
 	}
 	if t.active && (p.Mode == "links" || p.Mode == "survey" || p.Mode == "gather" || p.Mode == "ferry") {
 		var names []string

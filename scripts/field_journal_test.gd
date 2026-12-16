@@ -29,6 +29,16 @@ class Page:
 
 
 func _check_tracking() -> void:
+	var finish := {"done": false, "ready": true, "turn_in": "Elin", "description": "A new shift", "reward": "16 XP", "label": "Go to Vale ferry", "action": "use:ferry"}
+	var remote := PackedStringArray()
+	Journal._objective(finish, remote)
+	assert(remote[0].ends_with("Elin") and remote[1].ends_with("Vale ferry") and remote[2].ends_with("16 XP"))
+	for route in [["use:warden", "Go to Elin"], ["quest:watch", "Claim from Elin"], ["use:warden", "Return to Elin"]]:
+		finish.action = route[0]
+		finish.label = route[1]
+		var local := PackedStringArray()
+		Journal._objective(finish, local)
+		assert(local.size() == 3 and local[0].ends_with("Elin") and local[1].ends_with("16 XP"))
 	var paid := PackedStringArray()
 	Journal._objective({"done": true, "reward": "16 XP · 12 gold · Gloves", "description": "Dusk"}, paid)
 	assert(paid.size() == 2 and paid[0].contains("Earned") and paid[0].ends_with("Gloves") and paid[1] == "Dusk")

@@ -52,6 +52,7 @@ type fieldQuests struct {
 	Marks          map[string]int         `json:"marks,omitempty"`
 }
 type journalEntry struct {
+	TurnIn      string `json:"turn_in,omitempty"`
 	Subtask     bool   `json:"subtask,omitempty"`
 	Supply      string `json:"supply,omitempty"`
 	Offer       bool   `json:"offer,omitempty"`
@@ -633,7 +634,15 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 			frame.Quests = append(frame.Quests, row)
 			continue
 		}
-		if len(q.Patrols) > 0 {
+		if row.Ready {
+			row.TurnIn = npc.Name
+			row.Objective = "Return to " + npc.Name
+			if q.Item != "" {
+				item := fmt.Sprintf("%s ×%d", f.material(q.Item).Name, q.Goal)
+				row.Objective = "Bring " + item + " to " + npc.Name
+				row.Description = item + " • " + q.Description
+			}
+		} else if len(q.Patrols) > 0 {
 			dest = f.patrolDestination(q)
 			row.Description += " • " + q.Objective + " • " + f.patrolObjective(q)
 			row.Objective = f.patrolHint(q, dest)

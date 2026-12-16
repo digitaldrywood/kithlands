@@ -239,7 +239,7 @@ func (f *fieldSession) visitCrossing(id string) {
 	}
 }
 
-func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
+func (f *fieldSession) crossingFrame(frame *fieldFrame) {
 	if f.Progress.Size != 3 && f.Marks[passage] == 0 {
 		return
 	}
@@ -278,6 +278,7 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
 		row.Objective = "Defeat " + t.Keeper.Name
 		if row.Ready {
 			row.Description = t.Release
+			row.TurnIn = f.place(t.Seal).Name
 			row.Objective = "Release the ferrymen"
 		}
 		row.Progress = "Last mooring"
@@ -290,12 +291,9 @@ func (f *fieldSession) crossingFrame(frame *fieldFrame, inside bool) {
 				}
 			}
 		}
-		if !inside {
-			destination = "roads"
-			row.Objective = "Take the Far Roads ferry"
-		}
 		row.Action = "use:" + destination
 		row.Label = f.place(destination).Name
+		f.wildWaypoint(&row)
 	}
 	frame.Quests = append(frame.Quests, row)
 }

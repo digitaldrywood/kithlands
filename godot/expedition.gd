@@ -962,7 +962,7 @@ func receive(data: Dictionary) -> void:
 			continue
 		var objective: String = ""
 		if destination == "use:" + id and not data.get("hide_objective"):
-			objective = tracked.get("objective", site.name)
+			objective = tracked.get("label", site.name) if tracked.get("turn_in") else tracked.get("objective", site.name)
 		var resident: bool = site.kind in ["npc", "merchant"] or site.get("prop") == "npc" or (site.kind == "dungeon" and not cue.is_empty())
 		match site.kind:
 			"aid":

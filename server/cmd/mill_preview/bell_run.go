@@ -301,6 +301,7 @@ func (f *fieldSession) bellTask() journalEntry {
 		}
 		if r.Ready {
 			q.Ready = true
+			q.TurnIn = p.Host
 			q.Progress = "3 / 3"
 			q.Objective = "Return to " + p.Host
 			q.Description = "The Queen is silent. Record your verses at the ledger in the Sluice."

@@ -72,7 +72,7 @@ func TestBellReturn(t *testing.T) {
 				c.turn("engage:" + p.Boss)
 			}
 		}
-		if q := f.bellTask(); !q.Ready || q.Action != "use:"+p.Lift.ID || f.Replays != turn || c.v.Pinned != bellQuest {
+		if q := f.bellTask(); !q.Ready || q.TurnIn != p.Host || q.Action != "use:"+p.Lift.ID || f.Replays != turn || c.v.Pinned != bellQuest {
 			t.Fatal("missing return to ledger", q, c.v.Pinned)
 		}
 		c.visit(p.Lift.ID)
