@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Companion keepsakes
+
+Each of the nine companion finales offers two versions of a named trinket. Tess gives the Supper Token and Tor returns Fern’s Last Verse. [Mac Metal](proofs/expedition-keepsakes-gPZG0h20/metal.webp) uses 1 or 2 then Enter. [Chrome](proofs/expedition-keepsakes-gPZG0h20/chrome.webp) chooses the opposite versions by mouse. [Portrait touch](proofs/expedition-keepsakes-gPZG0h20/touch.webp) shows the Black Apple before selection, after selection and on the receipt. These are earned checkpoints from the first companion campaign. The item uses the companion’s class set and the existing affix budget. Already awarded gear stays unchanged.
+
+Both `KITHLANDS_PILGRIMAGE=2048/bonds` and `KITHLANDS_PILGRIMAGE=2048/bonds-alt` passed `go test . -run '^TestPilgrimage$' -count=1 -v` with a local overlay saving extra pre-claim checkpoints. Each completed 27 personal quests, reloaded 29 times and reached level 15. At Black Flood the routes recorded 450 and 464 encounters with one down each. TestMemoryBranches exercises both options and rejects missing, invalid and duplicate claims. TestKeepsakeDelivery checks a mailed trinket and receipt after reload.
+
+Passed `make validate-data`, `make balance-sim`, `go vet .` and `go test -race . -run '^Test(Memory.*|KeepsakeDelivery|QuestTopic|ValeConversation|ReadyQuestGearPreview|QuestRewardSlots|EveryJournalLevel|StorageTownMail|ReworkInvestment)$' -count=1 -v`. The full `make test` pass covered the previous dialogue and armor changes. A fresh run started for the trinkets.
+
 ## December 16 · Elin’s hand-in
 
 The older quest commands now open a nearby resident’s conversation. The server only accepts the choice shown for the selected topic. In Chrome, two archived saves showed [the offer and acceptance](proofs/expedition-elin-29bGvoR3/letter132.webp) and [the return and receipt](proofs/expedition-elin-29bGvoR3/warden219.webp). The journal sent `talk:letter` in both cases. Only the second click sent `reply:accept:letter` or `reply:complete:letter`. Acceptance paid nothing. The finished job took the second company from zero to 12 XP and 8 gold. [Mac Metal](proofs/expedition-elin-29bGvoR3/metal.webp) exercised the legacy command and selected the completion reply without moving the hero.

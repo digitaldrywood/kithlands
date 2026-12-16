@@ -18,6 +18,11 @@ type memoryStory struct {
 	Chapters  []questDef
 }
 
+type memoryKeepsake struct {
+	Name    string
+	Affixes []string
+}
+
 func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 	raw, err := os.ReadFile(filepath.Join(dir, "field_memories.json"))
 	if err != nil {
@@ -40,6 +45,19 @@ func (f *fieldSession) initMemories(dir string, known map[string]bool) error {
 				return fmt.Errorf("invalid memory %s chapter %d (%s)", id, i, q.Name)
 			}
 			q.ID = memoryID(id, i)
+			if i == len(story.Chapters)+1 {
+				k := q.Keepsake
+				if k == nil || strings.TrimSpace(k.Name) == "" || len(k.Affixes) != 2 || k.Affixes[0] == k.Affixes[1] || q.Quality == 0 || f.economy.Drops.QuestSlots[q.ID] != "charm" {
+					return fmt.Errorf("invalid keepsake for %s", id)
+				}
+				for _, name := range k.Affixes {
+					if !slices.ContainsFunc(f.economy.Affixes, func(a itemAffix) bool { return a.Name == name }) {
+						return fmt.Errorf("unknown keepsake affix %q for %s", name, id)
+					}
+				}
+			} else if q.Keepsake != nil {
+				return fmt.Errorf("premature keepsake for %s", id)
+			}
 			if i == 2 {
 				q.After = "opening"
 			} else if i > 2 {

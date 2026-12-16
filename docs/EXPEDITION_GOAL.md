@@ -110,6 +110,7 @@ it complete.
 - [x] Let players choose between [all three leads after The night watch](proofs/expedition-fork-54KhzHPp/roads.webp). Save and resume a lead before acceptance and walk the solo drover and quarry contracts through The second toll.
 - [x] Compare solo and recruited routes to [the Queen and Vesper](EXPEDITION_PROGRESS.md#december-16--preparing-for-the-queen-and-vesper). Recommend missing roles for all five quests involving these bosses while preserving solo attempts.
 - [x] Route old quest commands through the resident’s conversation and verify [explicit acceptance and payment](EXPEDITION_PROGRESS.md#december-16--elins-hand-in) on archived Elin saves, the Vale campaign, homecomings and the first companion route.
+- [x] Give each companion finale a named trinket and a choice of stats. [Both paths through all nine stories](EXPEDITION_PROGRESS.md#december-16--companion-keepsakes) reached Black Flood. Verify selected gear by mouse, touch and keyboard, including a mailed item after reload.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -221,6 +222,35 @@ func (f *fieldSession) previewQuestGear(row *journalEntry, quality int) {
 		Rarity: f.economy.Rarities[quality], Icon: piece.Icon, Slot: piece.Slot,
 		ArmorType: piece.ArmorType, Form: piece.Form, Role: piece.Role,
 	}
+}
+
+func (f *fieldSession) keepsakeGear(q questDef, choice string) fieldItem {
+	if q.Keepsake == nil || !slices.Contains(q.Keepsake.Affixes, choice) {
+		return fieldItem{}
+	}
+	for _, affix := range f.economy.Affixes {
+		if affix.Name == choice {
+			base := f.questPiece(q.ID, q.Companion)
+			base.Name = q.Keepsake.Name
+			return f.buildGear(base, fmt.Sprintf("gear-%d", f.Serial+1), q.Quality, q.Level, affix, false)
+		}
+	}
+	return fieldItem{}
+}
+
+func (f *fieldSession) keepsakeChoices(q questDef) []errandChoice {
+	hero := f.hero(q.Companion)
+	kit := f.rewardLoadout(hero)
+	var choices []errandChoice
+	for _, affix := range q.Keepsake.Affixes {
+		g := f.keepsakeGear(q, affix)
+		summary := fmt.Sprintf("%s · %s · %s", hero.Name, g.Rarity, f.slotLabel(g.Slot))
+		if g.Minimum > 1 {
+			summary += fmt.Sprintf(" · Lv %d", g.Minimum)
+		}
+		choices = append(choices, errandChoice{ID: affix, Name: g.Name, Icon: g.Icon, Summary: summary, Comparison: rewardComparison(f.comparison(g, &kit))})
+	}
+	return choices
 }
 
 func (f *fieldSession) questGearLabel(id string, quality int) string {

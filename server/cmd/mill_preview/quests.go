@@ -29,6 +29,7 @@ type questPreparation struct {
 }
 
 type questDef struct {
+	Keepsake                                                      *memoryKeepsake
 	pickup                                                        *lootPile
 	Prepare                                                       *questPreparation
 	Ceremony                                                      string
@@ -720,6 +721,9 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 		if q.Quality > 0 {
 			row.Reward += " · " + f.questGearLabel(q.ID, q.Quality)
 			f.previewQuestGear(&row, q.Quality)
+			if q.Keepsake != nil && row.Prize != nil {
+				row.Prize.Name = q.Keepsake.Name
+			}
 		}
 		dest := f.place(q.To)
 		row.Region = f.almanac.Places["vale"].Name
@@ -869,6 +873,10 @@ func (f *fieldSession) questRows(frame *fieldFrame) {
 	}
 }
 func (f *fieldSession) questAction(action string) bool {
+	return f.questChoice(action, "")
+}
+
+func (f *fieldSession) questChoice(action, choice string) bool {
 	for _, e := range f.Foes {
 		if e.Chasing {
 			return false
@@ -897,6 +905,15 @@ func (f *fieldSession) questAction(action string) bool {
 		}
 		if action != "quest:"+q.ID || f.done(q.ID) || !f.done(q.After) || !f.near(f.place(q.NPC)) || f.hostStatus(q) != "ready" {
 			continue
+		}
+		var keepsake fieldItem
+		if q.Keepsake != nil {
+			keepsake = f.keepsakeGear(q, choice)
+			if keepsake.ID == "" {
+				return false
+			}
+		} else if choice != "" {
+			return false
 		}
 		if need := q.Goal - f.Marks["delivery:"+q.ID]; q.Item != "" && need > 0 && !f.take(q.Item, need) {
 			return false
@@ -928,7 +945,14 @@ func (f *fieldSession) questAction(action string) bool {
 			f.Progress.Message = q.Coda
 		}
 		if q.Quality > 0 {
-			gear := f.questGear(q.ID, q.Companion, q.Quality, q.Level)
+			var gear string
+			if q.Keepsake != nil {
+				f.Serial++
+				f.storeGear(keepsake)
+				gear = keepsake.Name
+			} else {
+				gear = f.questGear(q.ID, q.Companion, q.Quality, q.Level)
+			}
 			loot = append(loot, gear)
 			f.Progress.Message += "  •  " + gear
 		}

@@ -66,6 +66,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Supper Token", "affixes": ["Oak", "Minnow"]},
         "quality": 3,
         "event": "craft:broth"
       }
@@ -136,6 +137,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Black Apple", "affixes": ["Fox", "Oak"]},
         "quality": 3,
         "event": "kill:warden_hound"
       }
@@ -211,6 +213,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Fern’s Last Verse", "affixes": ["Heron", "Minnow"]},
         "quality": 3,
         "commission": 2,
         "event": "craft:guild_ironink"
@@ -287,6 +290,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Miner’s Bell", "affixes": ["Oak", "Fox"]},
         "quality": 3,
         "event": "kill:boss"
       }
@@ -359,6 +363,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "White Ribbon", "affixes": ["Kingfisher", "Fox"]},
         "quality": 3,
         "event": "craft:fish"
       }
@@ -434,6 +439,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Blue Glass Seal", "affixes": ["Minnow", "Kingfisher"]},
         "quality": 3,
         "event": "kill:goblin",
         "patrols": [
@@ -511,6 +517,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Keeper’s Ring", "affixes": ["Heron", "Oak"]},
         "quality": 3,
         "event": "kill:warden_hound"
       }
@@ -589,6 +596,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Ferryman’s Light", "affixes": ["Heron", "Fox"]},
         "quality": 3,
         "item": "moss",
         "salvage": ["ruin", "shadeleaf"],
@@ -665,6 +673,7 @@
         "gold": 32,
         "xp": 34,
         "training": 46,
+        "keepsake": {"name": "Pilot’s Chart", "affixes": ["Kingfisher", "Minnow"]},
         "quality": 3,
         "event": "craft:pie"
       }

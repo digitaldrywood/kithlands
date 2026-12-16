@@ -24,6 +24,8 @@ Walk up to a resident and press F or click them. Pick a quest and choose Accept 
 
 Residents put ready turn-ins and pinned jobs first. Other offers favor work near your level. Orange means the job is three or four levels higher, red means five or more. The quest level stays fixed. When several jobs open together, [Track next quest](proofs/expedition-leads-qKr8HYxr/routes.webp) marks a suggested contact. To pick another, open J and choose Offers. On the Far Roads, each district’s hunter and storyteller can point you to one another.
 
+At the end of a companion’s story, choose one of two trinkets. The numbers compare each choice with what that companion wears. [Click or tap a reward](proofs/expedition-keepsakes-gPZG0h20/touch.webp), then choose Claim reward. On a keyboard, [press 1 or 2, then Enter](proofs/expedition-keepsakes-gPZG0h20/metal.webp). You can leave with Farewell and decide later.
+
 On patrol quests, each hunting ground has its own count. You can start at either one. Near the site the tracker shows when the next enemy will arrive. Once you finish there, the marker points to the other site. Defeating extra enemies at the first site won’t fill the second count.
 
 For equipment rewards, check the slot and rarity in J. Talk to the quest giver to see the piece for your current leader. Switch leaders before turning in the quest to change whose class it fits. Personal stories give gear for the companion instead. The quest sets the level and rarity. The bonus on the item can vary.

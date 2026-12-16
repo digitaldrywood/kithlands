@@ -7,6 +7,42 @@ import (
 	"testing"
 )
 
+func claimMemory(t *testing.T, f *fieldSession, q questDef, index int) {
+	t.Helper()
+	if !f.openQuestTopic(q.ID) {
+		t.Fatal("missing turn-in", q.ID)
+	}
+	card := f.conversation()
+	if q.Keepsake == nil {
+		f.reply("reply:complete:" + q.ID)
+		return
+	}
+	if len(card.Errand.Choices) != 2 || len(card.Replies) != 2 {
+		t.Fatal("missing keepsakes", q.ID)
+	}
+	serial, gold, xp, count := f.Serial, f.Gold, f.Progress.XP, len(f.Equipment)
+	f.reply("reply:complete:" + q.ID)
+	f.reply("reply:complete:" + q.ID + ":unknown")
+	if f.questAction("quest:"+q.ID) || f.done(q.ID) || serial != f.Serial || gold != f.Gold || xp != f.Progress.XP {
+		t.Fatal("paid without choosing", q.ID)
+	}
+	for i, choice := range card.Errand.Choices {
+		if choice.Comparison == "" || choice.ID != q.Keepsake.Affixes[i] || card.Replies[i].ID != "complete:"+q.ID+":"+choice.ID {
+			t.Fatal("choice mismatch", q.ID, choice)
+		}
+	}
+	f.reply("reply:" + card.Replies[index].ID)
+	f.reply("reply:" + card.Replies[1-index].ID)
+	if len(f.Equipment) != count+1 || f.Serial != serial+1 || !f.done(q.ID) {
+		t.Fatal("expected exactly one reward", q.ID)
+	}
+	g := f.Equipment[count]
+	selected := card.Errand.Choices[index]
+	if g.Name != selected.Name || g.Affix != selected.ID || g.Role != f.hero(q.Companion).Role || !strings.Contains(f.Recent[0].Loot, g.Name) || len(f.conversation().Errand.Choices) != 0 {
+		t.Fatal("incorrect keepsake receipt", q.ID, g)
+	}
+}
+
 func TestMemoryBranches(t *testing.T) {
 	for _, h := range fresh(t).heroes {
 		for branch := range 2 {
@@ -93,7 +129,7 @@ func TestMemoryBranches(t *testing.T) {
 						t.Fatal("claimed without companion")
 					}
 					f.Lineup[0] = h.ID
-					f.reply("reply:complete:" + id)
+					claimMemory(t, f, q, branch)
 					card := f.conversation()
 					if card == nil || !card.Solved || !strings.Contains(card.Clue, q.Coda) || card.Errand.Item != f.Recent[0].Loot || f.questAction(row.Action) || f.Pinned != "" {
 						t.Fatal("claim or duplicate", id)
@@ -120,6 +156,44 @@ func TestMemoryBranches(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestKeepsakeDelivery(t *testing.T) {
+	f := fresh(t)
+	f.Chapters = map[string]int{"alden": len(f.story("alden").Steps)}
+	f.questItem("done:bond_alden_2", 1)
+	book := f.openBook()
+	q := book[len(book)-1]
+	if q.ID != "bond_alden_3" {
+		t.Fatal("missing finale")
+	}
+	f.warp(f.place(q.NPC).point)
+	if !f.openQuestTopic(q.ID) {
+		t.Fatal("missing offer")
+	}
+	f.reply("reply:accept:" + q.ID)
+	f.questItem(q.Event, q.Goal)
+	claimMemory(t, f, q, 1)
+	earned := f.Equipment[0]
+	f.unlock("brin")
+	f.awardXP(f.rules.Levels[earned.Minimum-1])
+	f.warp(f.place("market").point)
+	f.commerce("outfit:brin:mail:" + earned.ID)
+	earned.PackID = "brin"
+	if f.Equipment[0] != earned {
+		t.Fatal("mail changed keepsake", f.Progress.Message)
+	}
+	path := filepath.Join(t.TempDir(), "keepsake.json")
+	if err := f.save(path); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := testGame(t).newField(fieldShared, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Equipment) != 1 || loaded.Equipment[0] != earned || !strings.Contains(loaded.PaidQuests[q.ID].Loot, earned.Name) {
+		t.Fatal("lost mailed keepsake or receipt", loaded.Equipment)
 	}
 }
 
@@ -264,7 +338,7 @@ func TestMemoryCommission(t *testing.T) {
 					t.Fatal("leftover supplies", item, f.count(item))
 				}
 			}
-			f.reply("reply:complete:" + id)
+			claimMemory(t, f, q, 0)
 			if !f.done(id) {
 				t.Fatal("explicit turn-in failed")
 			}
@@ -388,7 +462,8 @@ func TestMemoryDeliverySalvage(t *testing.T) {
 				t.Fatal("expected local turn-in")
 			}
 			f.warp(f.place(q.NPC).point)
-			if !f.questAction("quest:"+id) || f.questAction("quest:"+id) || f.count(q.Item) != 0 {
+			claimMemory(t, f, q, 1)
+			if !f.done(id) || f.questAction("quest:"+id) || f.count(q.Item) != 0 {
 				t.Fatal("incorrect hand-in", f.Progress.Message)
 			}
 			checkEmpty(e)

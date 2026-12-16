@@ -356,8 +356,17 @@ func (c *campaign) questReply(id, verb string) {
 		}
 		c.fail("missing conversation for " + id)
 	}
+	wanted := verb + ":" + id
+	if verb == "complete" && len(card.Errand.Choices) > 0 {
+		for _, q := range c.f.memories {
+			if q.ID == id {
+				wanted += ":" + card.Errand.Choices[c.f.memoryBranch(q.Companion)].ID
+				break
+			}
+		}
+	}
 	for _, reply := range card.Replies {
-		if reply.ID != verb+":"+id {
+		if reply.ID != wanted {
 			continue
 		}
 		c.turn("reply:" + reply.ID)

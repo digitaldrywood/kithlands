@@ -245,7 +245,9 @@ func (f *fieldSession) hostCard() *councilCard {
 	if q.Benefit != "" {
 		loot = append(loot, q.Benefit)
 	}
-	if q.Quality > 0 {
+	if q.Keepsake != nil {
+		details.Choices = f.keepsakeChoices(q)
+	} else if q.Quality > 0 {
 		piece := f.questPiece(q.ID, q.Companion)
 		if status == "ready" {
 			id := q.Companion
@@ -294,7 +296,13 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "offer":
 		c.Replies = append(c.Replies, answer{ID: "accept:" + q.ID, Label: "Accept quest"})
 	case "ready":
-		c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
+		if q.Keepsake != nil {
+			for _, choice := range details.Choices {
+				c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID + ":" + choice.ID, Label: choice.Name})
+			}
+		} else {
+			c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
+		}
 	case "active":
 		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
 			c.Clue = w.Line
@@ -344,6 +352,10 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 		return
 	}
+	var choice string
+	if verb == "complete" && len(c.Errand.Choices) > 0 {
+		id, choice, _ = strings.Cut(id, ":")
+	}
 	route := slices.IndexFunc(f.wild.Regions, func(r wildRegion) bool { return r.Steps[0].Site == m.host && r.ID == id })
 	if m.host == "sun_home" && id == f.wild.Delta.Tale.ID {
 		if !f.deltaReply(verb) {
@@ -366,7 +378,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		if verb == "accept" {
 			cmd = "quest:accept:" + id
 		}
-		if !f.questAction(cmd) {
+		if !f.questChoice(cmd, choice) {
 			return
 		}
 	}
@@ -423,6 +435,7 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		}
 	}
 	details.Status = "done"
+	details.Choices = nil
 	details.Count = details.Goal
 	details.XP, details.Gold = paid.XP, paid.Gold
 	details.Item, details.Description = paid.Loot, paid.Loot

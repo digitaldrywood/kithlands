@@ -1053,16 +1053,28 @@ func adventure() -> void:
 				get_tree().quit(1)
 				return
 		if ":" in id:
-			var reply := await acknowledged(id)
-			if id.begins_with("quest:"):
-				var quest := id.trim_prefix("quest:")
-				var choice := "complete:" + quest
+			var turn_in := id.begins_with("quest:")
+			var quest := id.get_slice(":", 1)
+			var reply := await acknowledged("quest:" + quest if turn_in else id)
+			if turn_in:
+				var choice := "complete:" + id.trim_prefix("quest:")
 				var card: Dictionary = reply.get("council", {})
 				if card.get("selected") != quest or not card.replies.any(func(a): return a.id == choice):
 					push_error("Missing turn-in choice for " + id)
 					get_tree().quit(1)
 					return
-				reply = await acknowledged("reply:" + choice)
+				if card.errand.get("choices"):
+					var selected: int = card.replies.find_custom(func(a): return a.id == choice)
+					await pause(.4)
+					await key(KEY_1 if selected == 0 else KEY_2)
+					await pause(.25)
+					await shot("choice-" + quest)
+					await key(KEY_ENTER)
+					if not await _await_snapshot(func(): return game.state.quests.any(func(q): return q.id == quest and q.done), quest):
+						return
+					reply = game.state
+				else:
+					reply = await acknowledged("reply:" + choice)
 				if not reply.quests.any(func(q): return q.id == quest and q.done):
 					push_error("Turn-in failed for " + id + "  " + reply.message)
 					get_tree().quit(1)
