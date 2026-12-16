@@ -11,7 +11,12 @@ import (
 
 const salvageRadius = 24
 
+type questWitness struct {
+	NPC, Line, Reply string
+}
+
 type questDef struct {
+	Witnesses                                                     []questWitness
 	LegacyCredit                                                  bool
 	Salvage                                                       []string
 	SearchArea, SearchTask                                        string
@@ -310,6 +315,12 @@ func (f *fieldSession) progress(q questDef) int {
 	if f.Marks["accepted:"+q.ID] == 0 && !f.done(q.ID) && (q.Companion == "" || !f.memoryAccepted(q)) {
 		return 0
 	}
+	if len(q.Witnesses) > 0 {
+		if count, ok := f.Marks["witness:"+q.ID]; ok {
+			return count
+		}
+		return q.Goal
+	}
 	if q.Item != "" {
 		return f.deliveryCount(q)
 	}
@@ -505,6 +516,9 @@ func (f *fieldSession) questAction(action string) bool {
 		if action == "quest:accept:"+q.ID && f.hostStatus(q) == "offer" && f.done(q.After) && !f.done(q.ID) && f.near(f.place(q.NPC)) {
 			f.questItem("accepted:"+q.ID, 1)
 			f.startHunt(q)
+			if len(q.Witnesses) > 0 {
+				f.Marks["witness:"+q.ID] = 0
+			}
 			f.Pinned = q.ID
 			f.Progress.Message = f.questDirections(q).Objective
 			return true

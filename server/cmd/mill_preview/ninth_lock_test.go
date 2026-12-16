@@ -86,6 +86,12 @@ func (p *pilgrimage) lastLock() {
 		if q.Item != "" && p.f.count(q.Item) < q.Goal {
 			p.visit(q.To)
 		}
+		for _, w := range q.Witnesses {
+			p.visit(w.NPC)
+			p.turn("reply:topic:" + q.ID)
+			p.turn("reply:witness:" + q.ID)
+		}
+		p.visit(q.NPC)
 		p.claim(q.ID)
 	}
 	if p.f.paperBoats() != 7 {
@@ -375,6 +381,36 @@ func testHomecoming(t *testing.T, f *fieldSession, save string) {
 				t.Fatal("delivery without goods")
 			}
 			f.give(q.Item, q.Goal)
+		}
+		for n, w := range q.Witnesses {
+			if f.progress(q) != n || f.questAction(action) || f.questDirections(q).To != w.NPC {
+				t.Fatal("incorrect roll call", q.ID, n)
+			}
+			f.reply("reply:witness:" + q.ID)
+			if f.progress(q) != n {
+				t.Fatal("remote witness credit")
+			}
+			f.warp(f.place(w.NPC).point)
+			f.questSite(f.place(w.NPC))
+			f.reply("reply:topic:" + q.ID)
+			card := f.hostCard()
+			if card == nil || card.Clue != w.Line || len(card.Replies) != 1 || card.Replies[0].Label != w.Reply {
+				t.Fatal("missing witness", q.ID, w.NPC, card)
+			}
+			f.reply("reply:witness:" + q.ID)
+			f.reply("reply:witness:" + q.ID)
+			if f.progress(q) != n+1 {
+				t.Fatal("witness must count once")
+			}
+			if err := f.save(save); err != nil {
+				t.Fatal(err)
+			}
+			next, err := testGame(t).newField(fieldShared, save)
+			if err != nil || next.progress(q) != n+1 {
+				t.Fatal("lost roll call", err)
+			}
+			f = next
+			f.warp(f.place(q.NPC).point)
 		}
 		f.journalAction("pin:" + q.ID)
 		if f.Pinned != q.ID || !f.questAction(action) || f.Pinned != "" || f.questAction(action) {

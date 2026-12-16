@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 15 · The missing names
+
+[Old Tor on Mac and Chrome](proofs/expedition-roll-AJHOXuWQ/tor.webp) records Ned’s name at 1/2 and sends the party to Tess. The final roll call brings the families and quarry shift to the bridge. Each response requires a conversation in person. Older accepted roll calls remain ready. Both TestNinthLockParty routes passed the save, reload and duplicate checks. The Grand expedition reached seven boats using normal inputs.
+
+TestFixedWorldAcrossLevels compared 178 patrols and 12 journal entries through all 15 levels and a reload. TestSaveArchive resumed all 188 historical snapshots containing the affected quests. The field suite passed 568 tests with 20 optional skips before adding the level comparison, which passed separately. Other Go packages, go vet, go build, make validate-data and make balance-sim passed.
+
 ## December 15 · Dungeon hunt credit
 
 [Elin before and after acceptance on Mac and Chrome](proofs/expedition-hunts-tY5OMq8M/queen.webp) shows a previous Queen victory and a new 0/1 hunt. The Queen and Vesper return immediately if already defeated when the hunt starts. Older accepted hunts keep their credit. TestBossHuntCredit and TestVaultRewardDirections passed, including reloads and both orders of the bell and Queen objectives. The campaign drivers now return to the quest giver before beginning each boss hunt.

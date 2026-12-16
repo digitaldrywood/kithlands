@@ -51,6 +51,9 @@ func (f *fieldSession) questHosts() map[string]string {
 			continue
 		}
 		status := f.hostStatus(q)
+		if w, ok := f.nextWitness(q); ok && hosts[w.NPC] == "" {
+			hosts[w.NPC] = "active"
+		}
 		old := hosts[q.NPC]
 		if old == "" || old == "active" || status == "ready" {
 			hosts[q.NPC] = status
@@ -119,6 +122,8 @@ func (f *fieldSession) hostCard() *councilCard {
 	for _, q := range f.openBook() {
 		if q.NPC == m.host && f.done(q.After) && !f.done(q.ID) {
 			consider(q, f.hostStatus(q), f.progress(q))
+		} else if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
+			consider(q, "active", f.progress(q))
 		}
 	}
 	for _, r := range f.wild.Regions {
@@ -185,7 +190,10 @@ func (f *fieldSession) hostCard() *councilCard {
 	case "ready":
 		c.Replies = append(c.Replies, answer{ID: "complete:" + q.ID, Label: "Complete quest"})
 	case "active":
-		if a, ok := f.commissionOffer(q); ok {
+		if w, ok := f.nextWitness(q); ok && w.NPC == m.host {
+			c.Clue = w.Line
+			c.Replies = append(c.Replies, answer{ID: "witness:" + q.ID, Label: w.Reply})
+		} else if a, ok := f.commissionOffer(q); ok {
 			c.Replies = append(c.Replies, a)
 		} else if f.Pinned != q.ID {
 			c.Replies = append(c.Replies, answer{ID: "track:" + q.ID, Label: "Track quest"})
@@ -207,6 +215,18 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 		return
 	}
 	verb, id, _ := strings.Cut(c.Replies[0].ID, ":")
+	if verb == "witness" {
+		for _, q := range f.openBook() {
+			if w, ok := f.nextWitness(q); ok && q.ID == id && w.NPC == m.host && f.near(f.place(w.NPC)) && !f.inBattle() {
+				f.questItem("witness:"+id, 1)
+				f.Pinned = id
+				f.Progress.Message = f.questDirections(q).Objective
+				f.meeting = questMeeting{}
+				return
+			}
+		}
+		return
+	}
 	if verb == "commission" {
 		f.commissionQuest(m.host, id)
 		return
@@ -284,6 +304,12 @@ func (f *fieldSession) hostReply(c *councilCard, action string) {
 }
 
 func (f *fieldSession) questDirections(q questDef) questDef {
+	if w, ok := f.nextWitness(q); ok {
+		q.To = w.NPC
+		q.Objective = "Speak to " + f.place(w.NPC).Name
+	} else if len(q.Witnesses) > 0 && f.hostStatus(q) == "ready" {
+		q.Objective = "Return to " + f.place(q.NPC).Name
+	}
 	if len(q.Salvage) > 0 && !f.done(q.ID) && f.deliveryCount(q) < q.Goal && !f.hasProfession(f.economy.Nodes[q.To].Profession) {
 		q.To = q.SearchArea
 		q.Objective = q.SearchTask

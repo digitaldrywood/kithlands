@@ -36,6 +36,7 @@ it complete.
 - [x] Walk all nine starter errands from fresh saves with manual movement and reload during each. Check [Kit at range and nearby](proofs/expedition-ecology-60D37F0O/distance.webp), guild lessons and town assignments on Mac and Chrome.
 - [x] Resume [856 prior saves and 64 distinct story checkpoints](SAVE_MIGRATION_SOAK.md#december-15-quest-and-movement-checks) and test all 38 current combinations as founders and recruits.
 - [x] Provide a local [quest loot route](proofs/expedition-leads-xZaz2cUH/crystal.webp) for all 12 gathering-dependent companion deliveries. Verify manual pickup and auto-loot.
+- [x] Require fresh [dungeon victories](proofs/expedition-hunts-tY5OMq8M/queen.webp) and [local witness replies](proofs/expedition-roll-AJHOXuWQ/tor.webp) for the two roll calls. Check all 178 initial patrols across 15 levels and reload affected historical saves.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

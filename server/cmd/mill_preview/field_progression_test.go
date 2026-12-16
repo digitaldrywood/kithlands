@@ -64,6 +64,47 @@ func TestFixedDifficultyExperience(t *testing.T) {
 	}
 }
 
+func TestFixedWorldAcrossLevels(t *testing.T) {
+	f := fresh(t)
+	type difficulty struct{ level, health, power int }
+	patrols := make(map[string]difficulty)
+	quests := make(map[string]int)
+	check := func() {
+		t.Helper()
+		for _, e := range f.Foes {
+			d := difficulty{e.Level, e.MaxHP, f.combatSpec(e.fieldEnemy).Power}
+			if previous, ok := patrols[e.ID]; d.level < 1 || ok && d != previous {
+				t.Fatalf("hero %d, patrol %s: got %v, expected %v", f.activeLevel(), e.ID, d, patrols[e.ID])
+			}
+			patrols[e.ID] = d
+		}
+		for _, q := range f.frame(false).Quests {
+			if level, ok := quests[q.ID]; q.Level < 1 || ok && level != q.Level {
+				t.Fatalf("hero %d, quest %s: got level %d, expected %d", f.activeLevel(), q.ID, q.Level, level)
+			}
+			quests[q.ID] = q.Level
+		}
+	}
+	for i, threshold := range f.rules.Levels {
+		f.awardXP(threshold - f.Progress.XP)
+		if f.activeLevel() != i+1 {
+			t.Fatalf("expected level %d, got %d", i+1, f.activeLevel())
+		}
+		check()
+	}
+	file := filepath.Join(t.TempDir(), "company.json")
+	if err := f.save(file); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	f, err = testGame(t).newField(fieldShared, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check()
+	t.Logf("%d patrols and %d journal entries across %d levels", len(patrols), len(quests), len(f.rules.Levels))
+}
+
 func TestVeteranValeRewards(t *testing.T) {
 	f := fresh(t)
 	f.awardXP(f.rules.Levels[10])
