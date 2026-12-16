@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Keeping companion gifts
+
+All nine companion finales offer two keepsake choices. An ordinary charm with the same stats could put the chosen keepsake on the merchant’s surplus list. Bulk sale and salvage now skip the gift. Individual [sale review](proofs/expedition-candlefen-E1r8XyKd/sale.webp) and salvage still work and warn that the reward is unique. The rule uses the same names as save restoration, so existing gifts qualify.
+
+TestCompanionKeepsakesSurviveBulkDisposal failed against a640c9b3 and passed for both choices on each companion after the fix. Tested stale approvals, normal duplicates, individual warnings, mail and save restoration. In headless Chrome I selected the Supper Token at Bram’s shop on an isolated company and checked the confirmation without selling it.
+
 ## December 16 · Find the soil
 
 Open Bags → Menus → Garden. The [crop description](proofs/expedition-garden-6OPtIfxr/remote-crop.webp) tells you what to look for near [camp or Tess](proofs/expedition-garden-6OPtIfxr/plot-landmark.webp). Walk back to [water](proofs/expedition-garden-6OPtIfxr/water-action.webp) or [harvest](proofs/expedition-garden-6OPtIfxr/harvested.webp). A late water request cannot harvest a newly ripe crop.

@@ -7,6 +7,63 @@ import (
 	"testing"
 )
 
+func TestCompanionKeepsakesSurviveBulkDisposal(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("market").point)
+	finales := 0
+	for _, q := range f.memories {
+		if q.Keepsake == nil {
+			continue
+		}
+		finales++
+		for index, affix := range q.Keepsake.Affixes {
+			t.Run(q.ID+"/"+affix, func(t *testing.T) {
+				gift := f.keepsakeGear(q, affix)
+				base, ok := f.equipmentTemplate(gift)
+				if !ok {
+					t.Fatal("missing charm template")
+				}
+				var ordinary fieldItem
+				for _, mod := range f.economy.Affixes {
+					if mod.Name == affix {
+						ordinary = f.buildGear(base, "gear-ordinary", q.Quality, q.Level, mod, false)
+					}
+				}
+				if !ordinary.covers(gift) {
+					t.Fatal("expected an equivalent ordinary charm")
+				}
+				duplicate := ordinary
+				duplicate.ID = "gear-duplicate"
+				f.Equipment = []fieldItem{ordinary, gift, duplicate}
+				review := f.frame(false)
+				if !slices.Equal(review.Surplus, []string{duplicate.ID}) {
+					t.Fatal("bulk review should list only the ordinary duplicate", review.Surplus)
+				}
+				action := []string{"surplus:", "reclaim:"}[index]
+				f.commerce(action + gift.ID + "," + duplicate.ID)
+				if len(f.Equipment) != 3 {
+					t.Fatal("accepted a stale review")
+				}
+				f.commerce(action + duplicate.ID)
+				if len(f.Equipment) != 2 || f.Equipment[1] != gift {
+					t.Fatal("lost companion reward")
+				}
+				offer := f.gearOffer(gift, "market")
+				if offer == nil || !strings.Contains(offer.Detail, "one-time") {
+					t.Fatal("individual sale warning missing", offer)
+				}
+				info := f.describeGear(gift, &review, nil, gearBills{})
+				if info.SalvageBlocked != "" || !strings.Contains(info.SalvageHint, "one-time") {
+					t.Fatal("individual salvage warning missing", info.SalvageHint)
+				}
+			})
+		}
+	}
+	if finales != len(f.heroes) {
+		t.Fatal("expected a keepsake for every companion", finales)
+	}
+}
+
 func TestFieldSurplus(t *testing.T) {
 	f := fresh(t)
 	f.Progress.XP = f.rules.Levels[9]

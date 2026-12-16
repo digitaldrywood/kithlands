@@ -137,6 +137,17 @@ func (f *fieldSession) restoreArmor() error {
 	return nil
 }
 
+func (f *fieldSession) companionKeepsake(g fieldItem) *memoryKeepsake {
+	if g.Slot == "charm" && g.Affix != "" {
+		for i := range f.memories {
+			if k := f.memories[i].Keepsake; k != nil && g.Name == k.Name+" of the "+g.Affix {
+				return k
+			}
+		}
+	}
+	return nil
+}
+
 func (f *fieldSession) restoreItems(items []fieldItem) error {
 	worn := map[[2]string]bool{}
 	rules := f.economy.Artifice
@@ -152,14 +163,9 @@ func (f *fieldSession) restoreItems(items []fieldItem) error {
 		if !ok {
 			return fmt.Errorf("unknown equipment %q", g.Name)
 		}
-		if g.Slot == "charm" && g.Icon == base.Icon && g.Affix != "" {
-			for _, q := range f.memories {
-				if k := q.Keepsake; k != nil && g.Name == k.Name+" of the "+g.Affix {
-					g.Icon = k.Icon
-					f.dirty = true
-					break
-				}
-			}
+		if k := f.companionKeepsake(*g); k != nil && g.Icon == base.Icon {
+			g.Icon = k.Icon
+			f.dirty = true
 		}
 		if !f.validAttributes(*g, base) {
 			return fmt.Errorf("invalid ratings for %s", g.ID)

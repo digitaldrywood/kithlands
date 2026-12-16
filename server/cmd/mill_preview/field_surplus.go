@@ -26,7 +26,8 @@ func (f *fieldSession) surplus() []string {
 	best := map[group][]fieldItem{}
 	keep := map[string]bool{}
 	for _, g := range f.Equipment {
-		if g.protected() {
+		if g.protected() || f.companionKeepsake(g) != nil {
+			keep[g.ID] = true
 			continue
 		}
 		k := group{g.Role, g.Slot, g.ArmorType, g.SetName}
@@ -46,7 +47,7 @@ func (f *fieldSession) surplus() []string {
 	}
 	ids := []string{}
 	for _, g := range f.Equipment {
-		if g.protected() || keep[g.ID] {
+		if keep[g.ID] {
 			continue
 		}
 		switch g.Rarity {

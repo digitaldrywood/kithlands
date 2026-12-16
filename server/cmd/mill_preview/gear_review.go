@@ -41,6 +41,9 @@ func (f *fieldSession) gearOffer(g fieldItem, vendor string) *guildLot {
 	if g.protected() {
 		warning = "All improvements will be lost. You cannot buy this piece back."
 	}
+	if f.companionKeepsake(g) != nil {
+		warning = "This is a one-time companion reward. Selling it is permanent."
+	}
 	if g.SetName != "" {
 		warning += "\nPart of the " + g.SetName + " set."
 	}
