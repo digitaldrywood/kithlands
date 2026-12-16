@@ -100,6 +100,9 @@ func (f *fieldSession) visitFrame(d storyDef, frame *fieldFrame) {
 		frame.Story.Label = "Search the trail"
 		frame.Story.Action = "use:" + d.stepID(councilVisit)
 	}
+	if f.visitingHunt() != "" {
+		frame.Quests = append([]journalEntry{f.huntEntry(d)}, frame.Quests...)
+	}
 	if !frame.Combat {
 		frame.Objective = frame.Story.Objective
 	}

@@ -10,10 +10,11 @@ const lootSight = 36
 // Persist the actual rolls. Opening a pile never consumes another gear roll.
 type lootPile struct {
 	point
-	ID    string      `json:"id"`
-	Name  string      `json:"name"`
-	Gold  int         `json:"gold"`
-	Items []fieldItem `json:"items"`
+	HuntLevel int         `json:"hunt_level,omitempty"`
+	ID        string      `json:"id"`
+	Name      string      `json:"name"`
+	Gold      int         `json:"gold"`
+	Items     []fieldItem `json:"items"`
 }
 
 type lootView struct {
@@ -149,6 +150,9 @@ func (f *fieldSession) collect(p *lootPile, what string) {
 			continue
 		}
 		f.rider = ""
+		if h := f.economy.Hunts.Homelands[f.Visiting]; h != nil && p.Name == h.Name && m.ID == h.Claim && f.Hunting[h.ID] == 0 {
+			delete(f.Marks, "track:"+h.ID)
+		}
 		if m.Delivery != "" {
 			if m.Source != "" {
 				f.collectSource(m.Delivery, m.Source)

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // Only a return visit can host one of these hunts. The paid call persists
@@ -64,12 +65,60 @@ func (f *fieldSession) installHomelandHunts() error {
 	return nil
 }
 
+func (f *fieldSession) trophyPile(h *homelandHunt) *lootPile {
+	for i := range f.Drops {
+		p := &f.Drops[i]
+		if p.Name != h.Name {
+			continue
+		}
+		for _, item := range p.Items {
+			if item.ID == h.Claim {
+				return p
+			}
+		}
+	}
+	return nil
+}
+
+func (f *fieldSession) visitingHunt() string {
+	h := f.economy.Hunts.Homelands[f.Visiting]
+	if h != nil && (f.Hunting[h.ID] > 0 || f.trophyPile(h) != nil) {
+		return h.ID
+	}
+	return ""
+}
+
+func (f *fieldSession) huntEntry(d storyDef) journalEntry {
+	h := f.economy.Hunts.Homelands[d.ID]
+	landmark, _, _ := strings.Cut(h.Trail, ".")
+	q := journalEntry{
+		ID: h.ID, Local: true, Name: h.Name, Region: f.hero(d.ID).Homeland,
+		Level: f.quarryLevel(h.ID), Reward: h.Trophy.Name, Icon: h.Trophy.Icon,
+		Description: h.Trail, Objective: landmark,
+		Progress: "Rare hunt", NextSite: d.stepID(councilVisit),
+	}
+	if f.Hunting[h.ID] == 0 {
+		if p := f.trophyPile(h); p != nil {
+			if p.HuntLevel > 0 {
+				q.Level = p.HuntLevel
+			}
+			q.Objective = "Loot " + h.Trophy.Name
+			q.Progress = "Defeated"
+			q.Description = "Return to the fallen " + h.Name + " and collect the trophy."
+			q.NextSite = p.ID
+			q.TrophySite = &fieldSite{point: p.point, ID: p.ID, Name: h.Trophy.Name, Kind: "chest"}
+		}
+	}
+	return q
+}
+
 type huntPreview struct {
-	Name   string `json:"name"`
-	Level  int    `json:"level"`
-	Trophy string `json:"trophy"`
-	Lead   string `json:"lead"`
-	Active bool   `json:"active,omitempty"`
+	Unclaimed bool   `json:"unclaimed,omitempty"`
+	Name      string `json:"name"`
+	Level     int    `json:"level"`
+	Trophy    string `json:"trophy"`
+	Lead      string `json:"lead"`
+	Active    bool   `json:"active,omitempty"`
 }
 
 func (f *fieldSession) huntPreview(id string) *huntPreview {
@@ -77,6 +126,12 @@ func (f *fieldSession) huntPreview(id string) *huntPreview {
 	v := &huntPreview{Name: h.Name, Level: f.quarryLevel(h.ID), Trophy: h.Trophy.Name, Active: f.Hunting[h.ID] > 0}
 	if v.Active {
 		v.Lead = h.Trail
+	} else if p := f.trophyPile(h); p != nil {
+		v.Unclaimed = true
+		v.Lead = "Return to collect your trophy. Open the journal to track it."
+		if p.HuntLevel > 0 {
+			v.Level = p.HuntLevel
+		}
 	} else {
 		r := f.rareCall(f.story(id))
 		v.Lead = r.StationName + " · " + r.Ingredients

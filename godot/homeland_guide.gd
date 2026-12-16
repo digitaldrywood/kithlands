@@ -52,6 +52,8 @@ static func describe(book, e: Dictionary, lines: PackedStringArray) -> void:
 	var hunt: Dictionary = e.get("hunt", {})
 	if hunt:
 		var heading := "On the trail" if hunt.get("active") else "Rare hunt"
+		if hunt.get("unclaimed"):
+			heading = "Unclaimed"
 		lines.append("[color=#f3ce87]%s   ·   Lv %d   %s[/color]" % [heading, hunt.level, hunt.name])
 		lines.append(hunt.lead)
 		lines.append("Trophy   ·   " + hunt.trophy)

@@ -223,6 +223,10 @@ static func tracked(info: Dictionary) -> Dictionary:
 	if frontier and frontier.active:
 		return frontier
 	if info.get("story") and info.story.id:
+		if id.begins_with("rare_"):
+			for quest in info.get("quests", []):
+				if quest.id == id:
+					return quest
 		if info.get("town_work", {}).get("route"):
 			return info.town_work.route
 		if id.begins_with("detour_") or id.begins_with("aid_"):
@@ -334,7 +338,9 @@ static func has_stations(state: Dictionary, entry: Dictionary) -> bool:
 
 static func objective_action(book, entry: Dictionary) -> void:
 	if not entry.action:
-		if has_stations(book.state, entry) and route_id(book.state) == entry.id:
+		if entry.get("next_site") and route_id(book.state) == entry.id:
+			book._action("show_map", "Show on map")
+		elif has_stations(book.state, entry) and route_id(book.state) == entry.id:
 			book._action("show_map", "Map explored stations")
 		return
 	var talk := conversation(entry)

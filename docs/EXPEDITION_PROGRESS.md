@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Returning for a hunt trophy
+
+The journal tracks a hunt landmark, then the fallen creature’s actual loot pile. Pinning a hunt preserves the Vale pin. All nine tests left the trophy behind, saved at camp, reloaded and returned without paying again. A staged Miller’s Ghost fight used party commands to reach the workshop, call the creature and win. Inspected [explored ground on Mac and Chrome](proofs/expedition-trophy-Q1ViorDE/return.webp) and [fog on Chrome](proofs/expedition-trophy-Q1ViorDE/pin.webp). Chrome used Y and [took only the Hush membrane](proofs/expedition-trophy-Q1ViorDE/pickup.webp). The six gold remained while the journal lead cleared.
+
+Passed `go test ./cmd/mill_preview -run '^Test(Homeland|SurveyHomecoming|Loot|EveryJournalLevel|TravelForRareHunts|GuidePinResume|DetourPin|RemoteQuestAction)' -count=1 -v`, `go vet ./...`, `go build ./...` in server, `make balance-sim` and `FIELD_PORT=20913 bash scripts/expedition.command build`. The fixture-only loot generator skips without an output path.
+
 ## December 16 · Planning the return trip
 
 R → Homelands shows [the call ingredients and the paid trail](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) on Mac and Chrome. Chrome selected Visit homeland in both states and arrived with three members at Kingfisher Weir. New hunts stay at level five across all nine homelands. An older paid call displays its saved level. The [survey return trips](proofs/expedition-homecoming-HfyfMcG8/return.webp) used Chrome copies of two campaign saves made by walking to the stations, claiming the reward, recruiting heroes and travelling back with a full party.

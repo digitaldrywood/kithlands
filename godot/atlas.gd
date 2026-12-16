@@ -698,6 +698,8 @@ func _host_status(site: Dictionary) -> String:
 
 
 func _site_badge(site: Dictionary) -> String:
+	if site.id == compass.target_id and tracked.get("next_site") == site.id:
+		return "quest"
 	var status := _host_status(site)
 	if status:
 		return status
@@ -771,6 +773,8 @@ func _arrange() -> void:
 	shortcuts.clear()
 	var visible_sites: Array = []
 	var hosts: Array = []
+	if compass.trophy and fog.known(world_point(compass.trophy)):
+		hosts.append(compass.trophy)
 	for site in world.sites:
 		if (wide_chart or site.kind in ["search", "ceremony"]) and site.id != compass.target_id:
 			continue

@@ -44,7 +44,7 @@ func refresh(hud, y: float) -> void:
 		return
 	var command: String = quest.get("action", "")
 	var destination: String = command.substr(4) if command.begins_with("use:") else quest.get("next_site", "")
-	var site: Dictionary = hud.sites.get(destination, {})
+	var site: Dictionary = quest.get("trophy_site", hud.sites.get(destination, {}))
 	if not site or site.get("resource"):
 		hide()
 		return
@@ -53,7 +53,7 @@ func refresh(hud, y: float) -> void:
 	var nearby := Journal.nearby(hud.info, destination)
 	var hosts = hud.info.get("quest_hosts")
 	var errand = hud.info.get("detour")
-	if nearby and (
+	if command.begins_with("use:") and nearby and (
 		site.get("kind") in ["npc", "council"]
 		or site.get("prop") == "npc"
 		or (hosts and hosts.has(destination))

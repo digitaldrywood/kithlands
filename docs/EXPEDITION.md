@@ -233,6 +233,8 @@ solo replay.
 
 Before leaving camp, press R and open Homelands. The [rare hunt](proofs/expedition-homecoming-HfyfMcG8/hunts.webp) lists the creature’s level, trophy and supplies. Bring those ingredients to the named workshop and craft the call. If you leave before the kill, check On the trail for a clue when you return. You only pay once per hunt.
 
+While visiting, press J, select the creature and choose [Pin quest](proofs/expedition-trophy-Q1ViorDE/pin.webp). The arrow points to a landmark. Search nearby for the creature. After the kill, the arrow points to the [unclaimed trophy](proofs/expedition-trophy-Q1ViorDE/return.webp). Press Y near the drop to loot it. Your Vale pin returns at camp. If you left a trophy behind, look for Unclaimed under R → Homelands.
+
 Bring a tank, damage dealer and healer to contribute to the local project. The Homelands page shows a compass direction and distance for each available job. Walk to each site, read the problem and choose the matching job. Return to the bench together when all three are done to choose payment.
 
 ## Identifying materials

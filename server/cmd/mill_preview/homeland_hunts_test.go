@@ -58,6 +58,23 @@ func TestHomelandQuarries(t *testing.T) {
 			seen := func(v fieldFrame) bool {
 				return slices.ContainsFunc(v.Enemies, func(e fieldEnemy) bool { return e.ID == h.ID && e.HP > 0 })
 			}
+			huntRow := func(v fieldFrame, want bool) journalEntry {
+				t.Helper()
+				var row journalEntry
+				for _, q := range v.Quests {
+					if q.ID != h.ID {
+						continue
+					}
+					if row.ID != "" || q.Level != h.Level || q.Done || q.Offer {
+						t.Fatalf("unexpected hunt entry %+v", q)
+					}
+					row = q
+				}
+				if (row.ID != "") != want {
+					t.Fatalf("expected hunt %s visible=%t, got %+v", h.ID, want, row)
+				}
+				return row
+			}
 			card := func(v fieldFrame) fieldRecipe {
 				for _, r := range v.Recipes {
 					if r.Quarry == h.ID {
@@ -83,7 +100,11 @@ func TestHomelandQuarries(t *testing.T) {
 			}
 			call := fieldCommand{Action: "make:call_" + h.ID}
 			visit := fieldCommand{Action: "story:visit:" + d.ID}
+			if pulse(f, fieldCommand{Action: "pin:letter"}).Pinned != "letter" {
+				t.Fatal("missing Vale pin")
+			}
 			v := pulse(f, visit)
+			huntRow(v, false)
 			visitLevel := v.Story.Level
 			if card(v).CanMake || !strings.Contains(card(v).Description, h.Trail) || seen(v) {
 				t.Fatal("missing clue or premature summon", v.Message)
@@ -111,6 +132,12 @@ func TestHomelandQuarries(t *testing.T) {
 			if !seen(v) || !card(v).Hunting || card(v).CanMake || !strings.Contains(v.Story.Description, h.Trail) {
 				t.Fatal("no lead", v.Message, v.Story)
 			}
+			huntRow(v, true)
+			at := f.anchor()
+			v = pulse(f, fieldCommand{Action: "pin:" + h.ID})
+			if v.Pinned != h.ID || f.anchor() != at || len(v.Path) != 0 || f.pending != "" {
+				t.Fatal("hunt pin missing or moved party", v.Pinned)
+			}
 			pulse(f, call)
 			if f.count(ash) != 1 || f.count(bait) != 1 {
 				t.Fatal("duplicate call")
@@ -119,8 +146,17 @@ func TestHomelandQuarries(t *testing.T) {
 			if !f.returnFromVisit() || seen(f.frame(false)) {
 				t.Fatal("quarry followed party home")
 			}
+			v = f.frame(false)
+			huntRow(v, false)
+			if v.Pinned != "letter" {
+				t.Fatal("lost Vale pin on return", v.Pinned)
+			}
 			reload()
 			v = pulse(f, visit)
+			huntRow(v, true)
+			if v.Pinned != h.ID {
+				t.Fatal("lost hunt pin on reentry", v.Pinned)
+			}
 			if !seen(v) || level == 0 || f.Hunting[h.ID] != level || f.count(ash) != 1 {
 				t.Fatal("lost paid call")
 			}
@@ -152,7 +188,35 @@ func TestHomelandQuarries(t *testing.T) {
 			if f.count(h.Claim) != before || len(f.Drops) == 0 {
 				t.Fatal("trophy must wait for pickup")
 			}
-			f.takeLoot(f.Drops[len(f.Drops)-1].ID + ":all")
+			v = f.frame(false)
+			row := huntRow(v, true)
+			if v.Pinned != h.ID || !strings.Contains(strings.ToLower(row.Objective), "loot") {
+				t.Fatalf("missing trophy lead after defeat: %+v, pin %s", row, v.Pinned)
+			}
+			pile := f.Drops[len(f.Drops)-1]
+			if row.TrophySite == nil || row.TrophySite.point != pile.point || row.NextSite != pile.ID {
+				t.Fatal("trophy route does not match the pile", row)
+			}
+			if !f.returnFromVisit() || !f.huntPreview(d.ID).Unclaimed {
+				t.Fatal("no reminder at camp")
+			}
+			reload()
+			if !f.travelHome(d.ID) {
+				t.Fatal(f.Progress.Message)
+			}
+			e = &f.Foes[i]
+			v = f.frame(false)
+			row = huntRow(v, true)
+			if v.Pinned != h.ID || row.TrophySite == nil || row.TrophySite.point != pile.point || seen(v) {
+				t.Fatal("lost trophy after leaving the homeland", row)
+			}
+			f.warp(pile.point)
+			f.takeLoot(pile.ID + ":" + h.Claim)
+			v = f.frame(false)
+			huntRow(v, false)
+			if v.Pinned == h.ID || f.Marks["track:"+h.ID] > 0 || f.huntPreview(d.ID).Unclaimed {
+				t.Fatal("hunt still pinned after trophy pickup")
+			}
 			f.advanceFoe(i, 100)
 			if f.count(h.Claim) != before+1 || f.Hunting[h.ID] != 0 || e.HP != 0 || seen(f.frame(false)) {
 				t.Fatal("trophy or despawn", f.Progress.Message)
@@ -161,6 +225,7 @@ func TestHomelandQuarries(t *testing.T) {
 			if f.count(h.Claim) != before+1 || seen(f.frame(false)) {
 				t.Fatal("lost trophy")
 			}
+			huntRow(f.frame(false), false)
 			if got := f.frame(false).Story.Level; got != visitLevel {
 				t.Fatalf("visit level after hunt %d, want %d", got, visitLevel)
 			}

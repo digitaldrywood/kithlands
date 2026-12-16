@@ -182,6 +182,7 @@ func (f *fieldSession) callQuarry(id string) {
 func (f *fieldSession) huntLoot(e *foeState, elite bool, p *lootPile) {
 	if f.Hunting[e.ID] > 0 {
 		t := f.economy.Hunts.bySite[e.ID]
+		p.HuntLevel = e.Level
 		delete(f.Hunting, e.ID)
 		p.Items = append(p.Items, f.lootMaterial(t.Trophy.ID, 1))
 		f.Progress.Message += " • " + t.Trophy.Name + " • Craft a hunt charm"

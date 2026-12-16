@@ -37,6 +37,8 @@ static func _rows(a, below: bool) -> Array[Dictionary]:
 	if not a.preview:
 		ids.push_front(a.compass.target_id)
 	var sites := {}
+	if a.compass.trophy and not a.preview:
+		sites[a.compass.trophy.id] = a.compass.trophy
 	for site in a.world.sites:
 		if site.id in ids and a._on_layer(site) and not a.compass.resource(site):
 			if not a.expanded or site.id == a.compass.target_id or a.fog.known(a.world_point(site)):
@@ -70,6 +72,8 @@ static func _card(a, rect: Rect2):
 	var heading := "Journal"
 	var task := ""
 	if active:
+		if str(a.tracked.get("id", "")).begins_with("rare_"):
+			heading = "Lv %d" % a.tracked.level
 		var progress: String = str(a.tracked.get("progress", ""))
 		if progress:
 			heading += "   ·   " + progress
@@ -273,6 +277,8 @@ static func draw(a):
 		if a.expedition
 		else (a.story.name if a.story else (a._dungeon(a.center) if below else "Kingfisher Vale"))
 	)
+	if a.frame.get("visiting") and a.story:
+		title = a.frame.story.name
 	var place: String = a.heading if a.heading != title else ""
 	if a.preview:
 		place = "Party in " + str(a._district_at(a.center.y).name)
