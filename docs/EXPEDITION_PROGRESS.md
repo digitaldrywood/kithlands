@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Local recruitment and quest travel
+
+The recruitment simulation now checks the same distance rule as the live server before sending each interaction. All 38 recruits walked up to ten objectives each, returned to camp and rejoined after a reload. The same 38 choices finished from empty founder slots. Neither set recorded a knockdown.
+
+From server/cmd/mill_preview, ran KITHLANDS_CAREERS=1 go test . -run '^TestCareerOrigins$' -count=1 -v -timeout 45m and KITHLANDS_CAREERS=1 go test . -run '^Test(RecruitAcrossCareers|WildSupplyRegrowth|WildSupplyRecovery|RemoteQuestAction|QuestSiteReach)$' -count=1 -v -timeout 45m. Fourteen separate legacy, migration and turn-in tests passed, including partial patrol credit, boosted hunts and an in-progress recruit.
+
+Ran KITHLANDS_WALK_QUESTS=1 KITHLANDS_PILGRIMAGE=2048/bonds go test . -run '^TestPilgrimage$' -count=1 -v -timeout 45m and repeated with 2048/bonds-alt. Both fresh companies cleared all 17 Vale quests, Black Flood and the third contract for every homeland, with 29 save and reload checks each. The branches required 578 and 591 local approaches. Both lost Rook at Ilyra’s span in High Water and recovered. These server simulations use scripted input. They do not measure how easily a new player can find each objective.
+
 ## December 16 · Quest training in mixed parties
 
 The [Classic quest reward curve](https://github.com/cmangos/mangos-classic/blob/master/src/game/Quests/QuestDef.cpp#L158-L190) applies independently to active heroes. The shared company track and the cap on catch-up training are specific to Kithlands. A level 10 companion can earn all 10 training XP on a level 6 quest even when the level 15 company earns 2. Rest stays available for kills. The [play guide](EXPEDITION.md) explains the distinction.

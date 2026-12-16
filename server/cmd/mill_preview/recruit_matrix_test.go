@@ -21,8 +21,11 @@ func founderCamp(t *testing.T, g *game, id string) string {
 		t.Fatal("missing empty company")
 	}
 	v = pulse(f, fieldCommand{Action: "create:" + id + ":" + f.hero(id).Trait})
-	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
+	p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true}}
 	p.recruit(id)
+	if p.approaches == 0 {
+		t.Fatal("founder skipped local quest approaches")
+	}
 	if !f.unlocked(id) || !f.completedOrigin(id) || f.anchor() != f.rules.Spawn || f.soloID() != "" || f.Progress.Size != 1 || f.Lineup[0] != id || !p.v.CanSwap {
 		t.Fatal("founder handoff", f.Lineup, p.v.Message)
 	}
@@ -61,8 +64,11 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				if len(v.Party) != 1 || v.Party[0].HeroID != h.ID || v.Party[0].Level != 1 || v.Story.ID != h.ID || f.unlocked(h.ID) {
 					t.Fatal("incorrect recruit start", v.Party, v.Message)
 				}
-				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100}}
+				p := &pilgrimage{campaign: &campaign{t: t, f: f, v: v, low: 100, walkQuests: true}}
 				p.recruit(h.ID)
+				if p.approaches == 0 {
+					t.Fatal("recruit skipped local quest approaches")
+				}
 				if !f.unlocked(h.ID) || !f.completedOrigin(h.ID) || f.Chapters[h.ID] != len(f.story(h.ID).Steps) || f.soloID() != "" || f.anchor() != f.rules.Spawn || !p.v.CanSwap || p.encounters < 3 {
 					t.Fatal("missing unlock", f.Chapters, p.encounters, p.v.Message)
 				}
@@ -84,7 +90,7 @@ func TestRecruitAcrossCareers(t *testing.T) {
 				if i < 0 || !r.unlocked(h.ID) || !r.unlocked(founder) || !r.completedOrigin(h.ID) || r.hero(h.ID).ClassID != path || r.Lineup != f.Lineup || view.Party[i].Level < 2 || view.Party[i].ClassName != f.hero(h.ID).Title || !view.CanSwap {
 					t.Fatal("recruit failed to rejoin after reload", r.Lineup, view.Message)
 				}
-				t.Logf("RECRUIT %s %s role=%s founder=%s auto=%t encounters=%d downs=%d low=%d level=%d", h.ID, path, r.hero(h.ID).Role, founder, active, p.encounters, p.downs, p.low, view.Party[i].Level)
+				t.Logf("RECRUIT %s %s role=%s founder=%s auto=%t approaches=%d encounters=%d downs=%d low=%d level=%d", h.ID, path, r.hero(h.ID).Role, founder, active, p.approaches, p.encounters, p.downs, p.low, view.Party[i].Level)
 			})
 		}
 	}
