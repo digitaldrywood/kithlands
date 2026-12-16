@@ -27,6 +27,7 @@ type errandDetails struct {
 }
 
 type detourView struct {
+	Roost       string         `json:"roost,omitempty"`
 	Capacity    int            `json:"capacity,omitempty"`
 	Harvest     map[string]int `json:"harvest,omitempty"`
 	Stations    []string       `json:"stations,omitempty"`
@@ -518,6 +519,11 @@ func (f *fieldSession) detourFrame(d storyDef, frame *fieldFrame) {
 		if len(names) > 0 {
 			row.Description += "  •  " + strings.Join(names, ", ")
 		}
+	}
+	if p.Mode == "survey" && t.ready && t.count == t.goal {
+		n := bits.TrailingZeros(uint(7^t.mask)) + 1
+		frame.Detour.Roost = stopID(d.ID, n)
+		row.Description = p.Nest + " " + p.Stops[n].Name + ". " + row.Description
 	}
 	frame.Quests = append([]journalEntry{row}, frame.Quests...)
 }

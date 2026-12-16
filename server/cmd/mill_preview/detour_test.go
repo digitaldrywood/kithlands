@@ -228,7 +228,11 @@ func TestDetourSurveyRefuges(t *testing.T) {
 				f.visitDetour(host)
 				f.reply(prefix + "accept")
 				for _, n := range []int{spared%3 + 1, (spared+1)%3 + 1} {
-					puzzleStation(t, d, f.frame(false))
+					frame := f.frame(false)
+					if frame.Detour.Roost != "" {
+						t.Fatal("nest before the second station was marked")
+					}
+					puzzleStation(t, d, frame)
 					site := f.place(stopID(id, n))
 					f.warp(site.point)
 					for i := range p.Tasks {
@@ -240,6 +244,14 @@ func TestDetourSurveyRefuges(t *testing.T) {
 					check(false)
 				}
 				reload()
+				checkNest := func() {
+					t.Helper()
+					v := f.frame(false)
+					if v.Detour.Roost != stopID(id, spared) || !strings.Contains(v.Quests[0].Description, p.Nest+" "+p.Stops[spared].Name) {
+						t.Fatal("wrong nest after reload", v.Detour, v.Quests[0])
+					}
+				}
+				checkNest()
 				if v := f.frame(false).Detour; v.Status != "ready" || v.Lit != 7^(1<<(spared-1)) || v.Destination != host.ID || len(v.Stations) != 0 {
 					t.Fatalf("wrong return route %+v", v)
 				}
@@ -262,6 +274,7 @@ func TestDetourSurveyRefuges(t *testing.T) {
 				check(true)
 				reload()
 				check(true)
+				checkNest()
 				f.warp(host.point)
 				f.visitDetour(host)
 				if got := f.conversation().Errand; got.Status != "done" || got.Bonus != c.Errand.Bonus || !strings.Contains(f.Recent[0].Loot, name) {

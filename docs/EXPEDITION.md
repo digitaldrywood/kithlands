@@ -14,6 +14,8 @@ Every origin starts with a level-one offer. Follow the gold ! and press F nearby
 
 At Kit’s bread quay in Alden, talk to Kit and accept The last bread boat. Stand by either wheat bed and click the wheat or press F. Each bed holds five sheaves. Cut three for one basket or nine across both beds for all three. The remaining stalks show how much is left. Grind each batch of three at the mill. Bake one basket at a time and take it to any unserved island. Return to Kit after the third delivery to choose your gear.
 
+In The wind census, choose two peaks to mark. A kestrel nests at the third. In On both sides of the tide, a gull settles by the gate you leave dark. Check the journal for the [nesting site](proofs/expedition-roost-PxrtIqRe/stations.webp) before you turn in the quest.
+
 Each homeland has a guide with [two routes](proofs/expedition-guides-KbDpFpME/choice.webp). Pick one and confirm to start. The choice is permanent for that hero. Finish the route, return to the guide and choose [Complete quest](proofs/expedition-guides-KbDpFpME/rewards.webp). You earn up to 8 XP, 12 gold and three supplies. Later contracts in that homeland include one more of that supply. Farewell keeps the reward waiting. You can save and return without repeating the trip.
 
 Press J and choose Offers to find work near your level. Active shows accepted quests and pending turn-ins. On explored ground, a gold exclamation mark means a resident has work. A silver question mark means the job is underway. A gold question mark means you can turn it in.

@@ -595,7 +595,7 @@ func refresh(data: Dictionary) -> void:
 	residents.fellow.refresh(data, indoors())
 	if _active_land and is_instance_valid(_heritage):
 		_heritage.refresh(data.get("legacy", {}), data.combat)
-		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""))
+		_outposts.refresh(data.get("detour", {}), still_apparatus, data.get("gathering", ""), data.party)
 	var active: Array = data.get("available", [])
 	var now := Time.get_ticks_msec()
 	for hit in data.get("events", []):

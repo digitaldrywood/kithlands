@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · The peak and gate you leave alone
+
+The saved survey marks determine which of three sites the birds occupy. The remaining site appears in the journal when the second mark is placed. No change to XP or rewards. Verified [all six sites](proofs/expedition-roost-PxrtIqRe/stations.webp) with staged saves on Mac. Native close views used simulated approaches for the [kestrel](proofs/expedition-roost-PxrtIqRe/kest2-native.webp) and [gull](proofs/expedition-roost-PxrtIqRe/sol2-native.webp). In Chromium, W and Q triggered takeoff and both birds returned to their eggs. See the [peak](proofs/expedition-roost-PxrtIqRe/kest2-web.webp) and [gate](proofs/expedition-roost-PxrtIqRe/sol2-web.webp). The birds stay perched with reduced motion.
+
+Passed `go test ./cmd/mill_preview -run '^TestDetour' -count=1 -timeout=25m -v`, `go vet ./...`, `go build ./...` from server, `make validate-data`, `make balance-sim`, `FIELD_PORT=20903 bash scripts/expedition.command` and `godot --headless --path godot --quit-after 300 --script "$PWD/scripts/field_outpost_test.gd"`. Repeated the outpost test on the staged game with exported packs.
+
 ## December 16 · Harvesting both sides of Kit’s quay
 
 Each wheat bed holds five sheaves. The quest uses nine. Cutting changes one row to stubble, the prompt counts down, and the tracker skips spent beds. Historical saves keep their stock, flour, loaded basket and delivered loaves. Since those saves have no per-bed history, both beds start visually full and the old stock still counts toward the nine-sheaf limit.

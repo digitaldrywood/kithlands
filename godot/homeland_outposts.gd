@@ -3,6 +3,8 @@ extends RefCounted
 ## shares its homeland's streamed kit and the main settlement's render batches.
 
 const Apparatus := preload("res://homeland_apparatus.gd")
+const Roost := preload("res://survey_roost.gd")
+var roost: Roost
 const QuayWork := preload("res://quay_work.gd")
 var worksites: Dictionary = {}
 var apparatus: Array[Apparatus] = []
@@ -42,6 +44,7 @@ func auxiliary(key: String) -> bool:
 
 
 func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector2]) -> void:
+	roost = null
 	lights.clear()
 	apparatus.clear()
 	worksites.clear()
@@ -63,6 +66,10 @@ func build(region: Node3D, id: String, land: Dictionary, buildings: Array[Vector
 			or (id == "kest" and room.key == "terrace_3")
 		):
 			region.neighborhood(id, room, land.rooms, buildings)
+	if id in ["kest", "sol"]:
+		roost = Roost.new()
+		region._scenery(roost)
+		roost.prepare(land, region.footing, id == "sol")
 	for site in land.worksites:
 		var bench := QuayWork.new()
 		bench.position = Vector3(site.x, 0., site.z)
@@ -145,7 +152,9 @@ func pick(camera: Camera3D, mouse: Vector2, available: Variant, touch: bool) -> 
 	return selected
 
 
-func refresh(state: Dictionary, still := false, gathering := "") -> void:
+func refresh(state: Dictionary, still := false, gathering := "", party: Array = []) -> void:
+	if is_instance_valid(roost):
+		roost.refresh(state.get("roost", ""), party, still)
 	for id in worksites:
 		var bench: QuayWork = worksites[id]
 		if is_instance_valid(bench):
@@ -198,7 +207,7 @@ func _dress(r: Node3D, id: String, p: Vector2, n: int) -> void:
 			if n == 0:
 				r.place("Cache", x + 2.76, z + .69, .92, -.46)
 		"kest":
-			if n in [0, 1]:
+			if n == 0:
 				r.place("Roost", x + 3.76, z - 2., 1, .37)
 			r.place("Fence", x - 3.15, z - 2.86, .94, .24)
 			if n == 0:

@@ -109,7 +109,38 @@ func inspect(id: String, data: Dictionary, scene: Node) -> void:
 			if id == "rook":
 				check(station.vent.get_parent() == station.get_parent(), "vent moves with cap")
 				check(station.vent.vapor.visible == active, "vent plume mismatched signal")
+	if id in ["kest", "sol"]:
+		check_roost(region, stations, data, id == "sol")
 	region.free()
+
+
+func check_roost(region: Region, stations: Stations, data: Dictionary, coastal: bool) -> void:
+	var nest := preload("res://survey_roost.gd").new()
+	region.add_child(nest)
+	stations.roost = nest
+	var stops := []
+	for i in 4:
+		stops.append(data.stops[i].merged({"index": i, "id": str(i)}))
+	nest.prepare({"outposts": stops}, region.footing, coastal)
+	stations.refresh({"lit": 1})
+	check(not nest.visible and not nest.bird, "No roost before survey commitment")
+	for i in range(1, 4):
+		var state := {"roost": str(i)}
+		var site: Vector3 = nest.sites[str(i)].at
+		var party := [{"x": site.x, "z": site.z}]
+		stations.refresh(state, true, "", party)
+		check(nest.visible and nest.position == site and not nest.is_processing(), "Still nest at spare stop")
+		check(nest.bird.position.is_equal_approx(nest.bed), "Bird must stand on nest")
+		stations.refresh(state, false, "", party)
+		nest._process(nest.CIRCUIT * .5)
+		check(nest.bird.position.y > 3. and nest.bird.transform.is_finite(), "Bird did not rise")
+		nest._process(nest.CIRCUIT * .5)
+		stations.refresh(state, false, "", party)
+		check(nest.flight == 0. and nest.bird.position.is_equal_approx(nest.bed), "Bird must settle without repeated launches")
+		stations.refresh(state, false, "", [{"x": site.x + 40., "z": site.z}])
+		check(not nest.visible and not nest.is_processing(), "Distant nest still active")
+		stations.refresh({})
+		check(not nest.visible and not nest.is_processing(), "Old save retained a nest")
 
 
 func _initialize() -> void:

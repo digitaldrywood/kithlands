@@ -87,6 +87,7 @@ it complete.
 - [x] Check all 27 contract routes at their fixed tiers and show [actual roster bonuses](proofs/expedition-bonus-rrPTepqD/browser.webp), including Tempest and the artifact cap.
 - [x] Preview the fitted gear, recipient and wear level in the [quest journal](proofs/expedition-prize-j6X107Z1/portrait.webp). Match [shortcuts](proofs/expedition-prize-j6X107Z1/crossing-web.webp) and [packet boats](proofs/expedition-prize-j6X107Z1/river-mac.webp) to their travel rewards on completion.
 - [x] Require both wheat plots for Kit’s nine sheaves. Check [cut rows and stubble](proofs/expedition-wheat-pDIU7DmE/native.webp), depletion, interrupted work, saved stock and tracker handoff.
+- [x] Keep the spared survey site visible after turn-in for Kest and Sol. [All six outcomes](proofs/expedition-roost-PxrtIqRe/stations.webp)
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable
@@ -428,7 +429,7 @@ Each region must feel like a distinct civilization with its own:
 - [ ] Lighting
 - [ ] Architecture · [Barley Narrows bakehouses](proofs/expedition-cargo-YCi6pUoo/ovens.webp) now open painted shutters over warm panes as each delivery arrives. Other settlements remain under review.
 - [ ] Vegetation · [Reef and orchard comparisons](proofs/expedition-botany-93bGkiGj/README.md) cover the first two homelands.
-- [ ] Wildlife · [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
+- [ ] Wildlife · [Kest and Sol’s nesting sites](proofs/expedition-roost-PxrtIqRe/stations.webp), [Glasshouse pennantfish and school spacing](proofs/expedition-pennant-XYZcws7V/README.md) and [Ashfall silkmoths responding to the party](proofs/expedition-silk-7moOeHik/README.md)
 - [x] Resources
 - [ ] Economy
 - [ ] Settlements
