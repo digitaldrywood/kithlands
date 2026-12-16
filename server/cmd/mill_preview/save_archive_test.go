@@ -28,6 +28,7 @@ func TestSaveArchive(t *testing.T) {
 	tmp := filepath.Join(t.TempDir(), "journey.json")
 	n := 0
 	var counts archiveActivity
+	questLevels := make(map[string]int)
 	for _, entry := range entries {
 		if !entry.Type().IsRegular() || filepath.Ext(entry.Name()) != ".json" {
 			continue
@@ -76,6 +77,12 @@ func TestSaveArchive(t *testing.T) {
 			t.Errorf("%s: broken resume frame: %v", name, err)
 			continue
 		}
+		for _, q := range view.Quests {
+			if previous, seen := questLevels[q.ID]; q.Level < 1 || q.Level > len(resumed.rules.Levels) || seen && previous != q.Level {
+				t.Fatalf("%s: quest %s at hero level %d has level %d, previous level %d", name, q.ID, resumed.activeLevel(), q.Level, previous)
+			}
+			questLevels[q.ID] = q.Level
+		}
 		counts.Resumed++
 		if n%100 == 0 {
 			t.Logf("Checked %d, %+v", n, counts)
@@ -84,7 +91,7 @@ func TestSaveArchive(t *testing.T) {
 	if n == 0 {
 		t.Fatal("no save files")
 	}
-	t.Logf("Checked %d historical saves, %+v", n, counts)
+	t.Logf("Checked %d historical saves and %d fixed quest levels, %+v", n, len(questLevels), counts)
 }
 
 func archiveDelta(a, b *fieldSession) string {

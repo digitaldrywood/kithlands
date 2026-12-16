@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Historical quest levels
+
+TestSaveArchive loaded, saved, played and resumed 856 historical expeditions on temporary copies. The 46 distinct journal quests represented in those saves each retained one level across the archive. The check now fails on a missing, out-of-range or inconsistent level. TestCareerOrigins and TestRecruitAcrossCareers both passed all 38 paths after the XP correction.
+
 ## December 15 · Recruitment rewards
 
 [Vara’s veteran offer in Chrome](proofs/expedition-opening-CGsNXewa/veteran.webp) shows 1 XP and 10 gold for a level 11 company, even though Vara starts at level one. Opening, homecoming and payment now use the same company calculation. TestVeteranOpeningReward, TestVeteranOriginReceipt, TestStarterInspection, TestOriginHomecomingRequiresLocalConfirmation, TestFixedDifficultyExperience and TestFixedWorldAcrossLevels passed. The [vanilla XP tables](https://vmangos.github.io/wiki/XP-and-Leveling/) informed the percentages. Company XP and the 15-level curve remain specific to Kithlands.
