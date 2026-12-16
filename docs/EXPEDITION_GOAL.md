@@ -84,6 +84,7 @@ it complete.
 - [x] Keep [district previews](proofs/expedition-preview-tVYP07Rc/desktop.webp) read-only and let [touch players](proofs/expedition-preview-tVYP07Rc/touch.webp) return to their local chart without traveling.
 - [x] Walk all 38 founder starts and a fresh company through four Far Roads stories, their hunts, caches and Sunwash with local interaction checks. Resume nine distinct archived starter checkpoints.
 - [x] Show [recovery progress](proofs/expedition-reed-eIhIMupJ/native.webp) on local Far Roads patrols and label the resulting quest item until pickup.
+- [x] Check all 27 contract routes at their fixed tiers and show [actual roster bonuses](proofs/expedition-bonus-rrPTepqD/browser.webp), including Tempest and the artifact cap.
 - [ ] Audit every story and side quest for meaningful work, clear opt-in, regional pacing, return visits and appropriate rewards. Play through each route from a fresh save and check older saves.
 
 ## December 15 priority · Make the first session playable

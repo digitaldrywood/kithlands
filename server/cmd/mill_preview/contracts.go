@@ -245,9 +245,14 @@ func (f *fieldSession) contractAction(id string) {
 	f.Progress.Message = d.Name + " • " + f.contractStage().Objective
 }
 func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
+	gold, quality := f.contractPrize(tier, slices.Contains(f.Lineup[:], d.ID))
+	return f.questXP(contractLevel(tier), 24+12*tier), gold, quality
+}
+
+func (f *fieldSession) contractPrize(tier int, companion bool) (int, int) {
 	gold := 30 * tier
 	quality := tier + 1
-	if slices.Contains(f.Lineup[:], d.ID) {
+	if companion {
 		gold += 20
 		quality++
 	}
@@ -255,7 +260,20 @@ func (f *fieldSession) contractReward(d contractDef, tier int) (int, int, int) {
 		gold = f.tempestGold(gold)
 		quality += f.rules.Tempest.Rarity
 	}
-	return f.questXP(contractLevel(tier), 24+12*tier), gold, quality
+	return gold, min(quality, len(f.economy.Rarities)-1)
+}
+
+func (f *fieldSession) contractBonus(id string, tier int) string {
+	base, ordinary := f.contractPrize(tier, false)
+	total, boosted := f.contractPrize(tier, true)
+	benefit := fmt.Sprintf("+%d gold", total-base)
+	if boosted > ordinary {
+		benefit += " and " + f.economy.Rarities[boosted] + " gear"
+	}
+	if slices.Contains(f.Lineup[:], id) {
+		return f.hero(id).Name + " · " + benefit + " included above"
+	}
+	return "Bring " + f.hero(id).Name + " for " + benefit
 }
 
 func (f *fieldSession) leaveContract(won bool) {
@@ -473,8 +491,8 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 	for _, d := range f.contractBook {
 		clears := f.Marks["contract:"+d.ID]
 		tier := min(3, clears+1)
-		xp, gold, _ := f.contractReward(d, tier)
-		name := f.heroPrize(d.ID, d.Relic).Name
+		xp, gold, quality := f.contractReward(d, tier)
+		name := f.economy.Rarities[quality] + " " + f.heroPrize(d.ID, d.Relic).Name
 		if extra := f.watchSupplies(d.ID); extra != "" {
 			name += " • " + f.material(extra).Name
 		}
@@ -497,6 +515,6 @@ func (f *fieldSession) contractFrame(v *fieldFrame) {
 		if f.tempestActive() && tier >= f.rules.Tempest.Opening.Tier {
 			description = f.rules.Tempest.Opening.Warning + " " + description
 		}
-		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.hero(d.ID).Name + " • +20 gold and higher rarity", Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: (booked == "" || booked == d.ID) && f.contractReady(d), Active: v.ContractID == d.ID})
+		v.Contracts = append(v.Contracts, contractCard{ID: d.ID, Name: d.Name, Description: description, Objective: objective, Reward: fmt.Sprintf("Lv %d · %d XP • %d gold • %s", contractLevel(tier), xp, gold, name), Bonus: f.contractBonus(d.ID, tier), Level: contractLevel(tier), Tier: tier, Clears: clears, Booked: booked == d.ID, Available: (booked == "" || booked == d.ID) && f.contractReady(d), Active: v.ContractID == d.ID})
 	}
 }

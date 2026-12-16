@@ -1,5 +1,11 @@
 # Expedition production ledger
 
+## December 16 · Contract totals
+
+Inspected the Roster → Contracts screen on [Mac](proofs/expedition-bonus-rrPTepqD/native.webp) and [Chromium](proofs/expedition-bonus-rrPTepqD/browser.webp). The level 10 Tempest offer for Alden showed 143 gold including 26 for bringing him, with artifact gear at the cap. Brin’s level 6 offer showed 39 gold and epic gear without him, with an extra 26 gold and legendary gear available for bringing him. The browser proof harness needed the world index copied into its test build. A new preview test initially tried to populate an uninitialized marks map and now constructs it explicitly.
+
+Passed go test ./cmd/mill_preview -run '^Test(ContractBonusPreview|ContractTurnIn|ContractDeparture|Tempest.*|FellowshipContractSupply)$' -v -count=1, go vet ./... and go build ./... from server.
+
 ## December 16 · Contract and bell approaches
 
 Both ordinary and relaxed TestFieldCampaign now walk to remote quest sites. They reached Confluence at level 11 after 165 and 162 encounters respectively, with no downs. TestBellReturn walked both routes from a post-Queen fixture. All nine contracts passed on each of three tiers with parties starting at levels 6, 8 and 10, using explicit ground movement, local actions and a mid-combat reload. These are simulated runs.

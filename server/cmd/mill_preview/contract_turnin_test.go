@@ -6,6 +6,43 @@ import (
 	"testing"
 )
 
+func TestContractBonusPreview(t *testing.T) {
+	f := contractParty(t, "alden")
+	for _, tc := range []struct {
+		tempest                          bool
+		tier                             int
+		base, boosted, recruit, included string
+	}{
+		{false, 1, "30 gold • rare", "50 gold • epic", "Bring Brin for +20 gold and epic gear", "Alden · +20 gold and epic gear included above"},
+		{true, 2, "78 gold • legendary", "104 gold • artifact", "Bring Brin for +26 gold and artifact gear", "Alden · +26 gold and artifact gear included above"},
+		{true, 3, "117 gold • artifact", "143 gold • artifact", "Bring Brin for +26 gold", "Alden · +26 gold included above"},
+	} {
+		f.Tempest = tc.tempest
+		f.Marks = map[string]int{"contract:alden": tc.tier - 1, "contract:brin": tc.tier - 1}
+		var v fieldFrame
+		f.contractFrame(&v)
+		seen := 0
+		for _, entry := range v.Contracts {
+			switch entry.ID {
+			case "alden":
+				if !strings.Contains(entry.Reward, tc.boosted) || entry.Bonus != tc.included {
+					t.Fatal(entry.Reward, entry.Bonus)
+				}
+			case "brin":
+				if !strings.Contains(entry.Reward, tc.base) || entry.Bonus != tc.recruit {
+					t.Fatal(entry.Reward, entry.Bonus)
+				}
+			default:
+				continue
+			}
+			seen++
+		}
+		if seen != 2 {
+			t.Fatal("missing contract preview")
+		}
+	}
+}
+
 func TestContractTurnIn(t *testing.T) {
 	book := fresh(t).contractBook
 	if len(book) != 9 {
