@@ -479,6 +479,13 @@ func (f *fieldSession) combatSpec(e fieldEnemy) foeSpec {
 
 const foeMeleeReach = 1.55
 
+func (f *fieldSession) patrolReach(id string, base float64) float64 {
+	if f.bellGuard(id) {
+		return max(base, f.reprise.GuardReach)
+	}
+	return base
+}
+
 func (f *fieldSession) advanceFoe(i int, dt float64) {
 	e := &f.Foes[i]
 	if strings.HasPrefix(e.ID, "origin_") && f.chapterEncounter(e) {
@@ -513,9 +520,7 @@ func (f *fieldSession) advanceFoe(i int, dt float64) {
 		return
 	}
 	if !e.Chasing {
-		if f.bellGuard(e.ID) {
-			spec.Aggro = max(spec.Aggro, f.reprise.GuardReach)
-		}
+		spec.Aggro = f.patrolReach(e.ID, spec.Aggro)
 		// Ranged leaders can open on the selected foe from outside its
 		// normal detection radius. Other patrols keep their usual behavior.
 		if e.ID == f.Target && e.dist(f.anchor()) < f.attackReach(f.Leader) {

@@ -232,6 +232,7 @@ type fieldFrame struct {
 	SurveyRev      int            `json:"survey_rev,omitempty"`
 	Surveyed       []mapCell      `json:"surveyed,omitempty"`
 	Mount          *mountCard     `json:"mount,omitempty"`
+	Escape         *point         `json:"escape,omitempty"`
 	ReturningGrace float64        `json:"returning_grace,omitempty"`
 	Afterlife      *fieldRecovery `json:"recovery,omitempty"`
 	StepLimit      float64        `json:"step_limit"`

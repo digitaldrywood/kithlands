@@ -1,5 +1,13 @@
 # Expedition production ledger
 
+## December 16 · Retreat after reclaiming
+
+[Mac Metal](proofs/expedition-retreat-6ozZ0DHs/metal.webp) shows the blue spirit bearing and gold retreat bearing. Walk to body stops just inside the three-metre reclaim radius when the final stretch is clear. Direct movement still works inside that radius. The on-screen distance follows the walkable route and the arrow points to its next turn. While protected and in patrol range, the gold bearing points back toward the graveyard. Movement remains manual. The arrow does not predict where roaming patrols will be later.
+
+[Chrome at 412 × 915](proofs/expedition-retreat-6ozZ0DHs/escape.webp) shows touch release, return and reclaim on a staged trio save. The party stayed still until Q and S were pressed. They left the Queen’s range with 2.9 seconds of protection remaining. The arrow cleared and the party stayed out of combat after protection expired with the Queen quest pinned. TestGraveyardDungeon checks four reclaim points and both boss withdrawals. TestSpiritDetour checks an obstructed return and manual control inside reclaim range.
+
+Passed `go test ./cmd/mill_preview -run '^Test(Graveyard.*|SpiritDetour|FieldRoutes)$' -count=1 -v`, `go test -race ./cmd/mill_preview -run '^Test(GraveyardDungeon|GraveyardGrace|SpiritDetour|FieldRoutes)$' -count=1`, `go vet ./cmd/mill_preview`, `make balance-sim` and `FIELD_PORT=20951 bash scripts/expedition.command build`.
+
 ## December 16 · One cast, three heroes
 
 [Chrome at 412 × 915](proofs/expedition-shared-cast-BkCh5ZWi/portrait.webp) shows the previous recap, the updated card, the spirit return and five seconds of protection. In a staged low-health group the Queen’s Bell of dusk removed 11, 8 and 13 HP from Alden, Rook and Mira in one cast. The recap keeps separate damage amounts under one heading. The buttons grew from about 15 to 48 pixels high. Three taps sent release, walk and reclaim. [Mac Metal](proofs/expedition-shared-cast-BkCh5ZWi/metal.webp) shows the same saved defeat before and after using F. The Queen quest stayed pinned.

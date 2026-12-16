@@ -161,13 +161,20 @@ func refresh(data: Dictionary) -> void:
 	if not visible:
 		return
 	_layout()
-	shade.visible = departed()
+	shade.visible = departed() or (stage == "protected" and data.has("escape"))
 	primary.visible = departed()
 	revive.visible = departed()
 	detail.visible = departed()
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP if departed() else Control.MOUSE_FILTER_IGNORE
 	if stage == "protected":
-		title.text = "Protected   ·   Move to safety   ·   %ds" % ceili(data.returning_grace)
+		var prompt := "Protected"
+		if data.has("escape"):
+			var leader: Dictionary = data.party[int(data.leader)]
+			destination = Vector2(data.escape.x - leader.x, data.escape.z - leader.z)
+			shade.color = Color.TRANSPARENT
+			shade.queue_redraw()
+			prompt = "Retreat along the arrow"
+		title.text = "%s   ·   %ds" % [prompt, ceili(data.returning_grace)]
 		return
 	if stage == "weak":
 		title.text = "Graveyard weakness   ·   −20%% damage   ·   %ds" % ceili(info.remaining)
@@ -181,13 +188,15 @@ func refresh(data: Dictionary) -> void:
 	else:
 		shade.color = Color("427e9c42")
 		var hero: Dictionary = data.party[int(data.leader)]
-		destination = Vector2(info.x - hero.x, info.z - hero.z)
+		var body_distance := Vector2(info.x - hero.x, info.z - hero.z).length()
+		var waypoint: Dictionary = info.get("next", info)
+		destination = Vector2(waypoint.x - hero.x, waypoint.z - hero.z)
 		if not cairn:
 			cairn = Cairn.new()
 			game.add_child(cairn)
 			cairn.mark(info, game.region)
-		cairn.follow(hero, game.actors[hero.id], info, game.region.footing, destination.length())
-		title.text = "Spirit walk   ·   %d m to your body" % ceili(destination.length())
+		cairn.follow(hero, game.actors[hero.id], info, game.region.footing, body_distance)
+		title.text = "Spirit walk   ·   %d m to your body" % ceili(info.get("distance", body_distance))
 		if info.can_reclaim:
 			detail.text = "Your company can rise here without penalty.\nGraveyard revival costs 20% damage for 60 seconds."
 		else:
@@ -198,17 +207,22 @@ func refresh(data: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	if stage == "spirit":
+	if shade.visible and stage in ["spirit", "protected"]:
 		shade.queue_redraw()
 
 
 func _bearing() -> void:
-	if stage != "spirit" or action == "reclaim":
+	if stage != "protected" and (stage != "spirit" or action == "reclaim"):
 		return
 	var axis := destination.normalized().rotated(get_parent().atlas.bearing)
+	var scale_factor := panel.scale.x
 	var side := axis.orthogonal() * 11.
-	var at := shade.size * .5 + axis * minf(104., shade.size.y * .14)
-	var points := PackedVector2Array([at + axis * 18., at + side - axis * 9., at - axis * 4., at - side - axis * 9.])
-	shade.draw_colored_polygon(points, Color("b9fff6"))
+	var offset := minf(104. * scale_factor, minf(shade.size.x * .22, shade.size.y * .14))
+	shade.draw_set_transform(shade.size * .5 + axis * offset, 0., Vector2.ONE * scale_factor)
+	var tint := Color("ffce64") if stage == "protected" else Color("b9fff6")
+	shade.draw_circle(Vector2.ZERO, 24., Color("081523ed"), true, -1., true)
+	shade.draw_circle(Vector2.ZERO, 23., tint, false, 1.5, true)
+	var points := PackedVector2Array([axis * 18., side - axis * 9., -axis * 4., -side - axis * 9.])
+	shade.draw_colored_polygon(points, tint)
 	points.append(points[0])
 	shade.draw_polyline(points, Color("103f50"), 2., true)

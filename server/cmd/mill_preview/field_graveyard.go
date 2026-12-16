@@ -1,6 +1,7 @@
 package main
 
 const reclaimProtection = 5
+const reclaimReach = 3
 const graceMessage = "Protected for 5 seconds • Move to safety. Targeting, skills or interaction end protection."
 const weaknessDuration = 60
 const weaknessMessage = "Graveyard weakness • Deal 20% less damage for 60 seconds."
@@ -24,6 +25,8 @@ type fieldRecovery struct {
 	GraveZ     float64 `json:"grave_z"`
 	Remaining  float64 `json:"remaining"`
 	CanReclaim bool    `json:"can_reclaim"`
+	Next       *point  `json:"next,omitempty"`
+	Distance   float64 `json:"distance,omitempty"`
 }
 
 func (f *fieldSession) departed() bool {
@@ -129,7 +132,57 @@ func (f *fieldSession) fall() bool {
 
 func (f *fieldSession) canReclaim() bool {
 	r := f.Afterlife
-	return r.Stage == "spirit" && f.anchor().dist(r.point) <= 3 && f.mesh.clear(f.anchor(), r.point)
+	return r.Stage == "spirit" && f.anchor().dist(r.point) <= reclaimReach && f.mesh.clear(f.anchor(), r.point)
+}
+
+func (f *fieldSession) bodyApproach() []point {
+	if f.canReclaim() {
+		return nil
+	}
+	body := f.Afterlife.point
+	path := f.mesh.route(f.anchor(), body)
+	if len(path) == 0 {
+		return nil
+	}
+	last := len(path) - 1
+	from := f.anchor()
+	if last > 0 {
+		from = path[last-1]
+	}
+	path[last] = body.toward(from, reclaimReach-0.1)
+	return path
+}
+
+func (f *fieldSession) inPatrolRange(at point) bool {
+	for i := range f.Foes {
+		e := &f.Foes[i]
+		if e.HP <= 0 || e.Returning {
+			continue
+		}
+		reach := f.patrolReach(e.ID, f.rules.Foes[e.Kind].Aggro)
+		if e.dist(at) <= reach && f.mesh.clear(e.point, at) {
+			return true
+		}
+	}
+	return false
+}
+
+func (f *fieldSession) retreatBearing() *point {
+	at := f.anchor()
+	if !f.inPatrolRange(at) {
+		return nil
+	}
+	grave, ok := f.graveyard(at)
+	if !ok {
+		return nil
+	}
+	route := f.mesh.route(at, grave)
+	for _, p := range route {
+		if at.dist(p) > 0.05 {
+			return &p
+		}
+	}
+	return nil
 }
 
 func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
@@ -175,7 +228,7 @@ func (f *fieldSession) recoverStep(c fieldCommand, dt float64) {
 		f.direction = point{}.toward(f.direction, 1)
 		f.path = nil
 	} else if c.Action == "recovery:walk" {
-		f.path = f.mesh.route(f.anchor(), r.point)
+		f.path = f.bodyApproach()
 	} else if c.Go {
 		f.path = f.mesh.route(f.anchor(), c.point)
 	}
@@ -196,6 +249,9 @@ func (f *fieldSession) endGrace() {
 
 func (f *fieldSession) recoveryFrame(v *fieldFrame) {
 	v.ReturningGrace = f.ReturningGrace
+	if f.ReturningGrace > 0 {
+		v.Escape = f.retreatBearing()
+	}
 	if f.Afterlife == nil {
 		return
 	}
@@ -205,6 +261,17 @@ func (f *fieldSession) recoveryFrame(v *fieldFrame) {
 		return
 	}
 	r.CanReclaim = f.canReclaim()
+	if r.Stage == "spirit" && !r.CanReclaim {
+		at := f.anchor()
+		for _, p := range f.mesh.route(at, r.point) {
+			d := at.dist(p)
+			if r.Next == nil && d > 0.05 {
+				r.Next = &p
+			}
+			r.Distance += d
+			at = p
+		}
+	}
 	v.Available = []string{}
 	v.Nearby = []fieldOption{}
 	v.Loot = []lootView{}

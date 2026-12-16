@@ -7,6 +7,37 @@ import (
 	"testing"
 )
 
+func TestSpiritDetour(t *testing.T) {
+	f := fresh(t)
+	f.mesh = makeMesh([]fieldRect{{W: 24, D: 24}}, []fieldRect{{W: 4, D: 12}})
+	start, body := point{-9, 0}, point{9, 0}
+	f.warp(start)
+	f.Afterlife = &fieldRecovery{Stage: "spirit", point: body}
+	var frame fieldFrame
+	f.recoveryFrame(&frame)
+	r := frame.Afterlife
+	if r.Next == nil || !f.mesh.clear(start, *r.Next) || r.Distance <= start.dist(body) || len(f.path) > 0 {
+		t.Fatal("unreachable turn, straight-line distance or unsolicited walk", r)
+	}
+	f.recoverStep(fieldCommand{Action: "recovery:walk"}, 0)
+	if len(f.path) < 2 || *r.Next != f.path[0] {
+		t.Fatal("arrow disagrees with first turn", r.Next, f.path)
+	}
+	for range 100 {
+		f.recoverStep(fieldCommand{}, .1)
+		if len(f.path) == 0 {
+			break
+		}
+	}
+	if !f.canReclaim() || f.anchor().dist(body) < 2.5 {
+		t.Fatal("wrong reclaim position", f.anchor())
+	}
+	f.recoverStep(fieldCommand{Go: true, point: body}, 1)
+	if f.anchor() != body {
+		t.Fatal("manual movement inside reclaim range was blocked", f.anchor())
+	}
+}
+
 func TestFieldRoutes(t *testing.T) {
 	b, err := os.ReadFile("../../../shared/field_world.json")
 	if err != nil {

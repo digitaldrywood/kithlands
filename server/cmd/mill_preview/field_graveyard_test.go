@@ -412,10 +412,52 @@ func TestGraveyardDungeon(t *testing.T) {
 			}
 			f = reload()
 			pulse(f, fieldCommand{Action: "recovery:walk"})
-			waitFor(t, f, f.canReclaim)
+			waitFor(t, f, func() bool { return len(f.path) == 0 })
+			stop := f.anchor()
+			if !f.canReclaim() || stop.dist(body) < 2.5 {
+				t.Fatalf("spirit stopped %.2fm from body %v at %v", stop.dist(body), body, stop)
+			}
 			v = pulse(f, fieldCommand{Action: "recovery:reclaim"})
-			if v.ReturningGrace != 5 || v.Afterlife != nil || f.anchor().dist(body) > 3 {
-				t.Fatal("failed to reclaim", v.Message)
+			if v.ReturningGrace != 5 || v.Afterlife != nil || f.anchor() != stop || len(v.Path) != 0 {
+				t.Fatal("failed to reclaim in place", v.Message, f.anchor(), stop)
+			}
+			v = pulse(f, fieldCommand{})
+			if f.anchor() != stop || len(v.Path) != 0 {
+				t.Fatal("party moved without a command", f.anchor(), stop)
+			}
+			if tc.enemy != "vault_belfry" && tc.enemy != "vault_hound" {
+				return
+			}
+			if v.Escape == nil {
+				t.Fatal("no escape direction beside boss", stop, grave)
+			}
+			safeDuringGrace := false
+			for range 60 {
+				var cmd fieldCommand
+				if v.Escape != nil && len(v.Path) == 0 {
+					if v.Escape.dist(grave) >= f.anchor().dist(grave) {
+						t.Fatal("escape points away from grave", f.anchor(), *v.Escape, grave)
+					}
+					cmd = fieldCommand{Go: true, point: *v.Escape}
+				}
+				v = pulse(f, cmd)
+				if v.Combat || v.Afterlife != nil {
+					t.Fatal("escape drew patrol", f.anchor(), v.Message)
+				}
+				if v.ReturningGrace > 0 && !f.inPatrolRange(f.anchor()) {
+					if v.Escape != nil {
+						t.Fatal("escape marker remained in safety", f.anchor())
+					}
+					safeDuringGrace = true
+				}
+			}
+			if !safeDuringGrace || v.ReturningGrace != 0 || v.Escape != nil || f.anchor().dist(grave) >= stop.dist(grave) || len(v.Party) != 3 {
+				t.Fatal("failed to reach safety", f.anchor(), grave, v.ReturningGrace, v.Escape)
+			}
+			for _, member := range v.Party {
+				if member.HP != member.MaxHP {
+					t.Fatal("party injured during escape", member)
+				}
 			}
 		})
 	}
