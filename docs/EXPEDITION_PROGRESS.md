@@ -1,5 +1,9 @@
 # Expedition production ledger
 
+## December 15 · Vale quest counters
+
+The falls wolf interrupted Tor after 4.2 seconds. Three patrol routes now keep clear of Tor and Linn. The roads remain guarded. [Mira’s receipt in Chrome](proofs/expedition-ecology-60D37F0O/tor.webp) shows both orders and the separate claim. TestValePatrolClearance checks every point along the patrol segments near Vale services. TestTorTurnInStaysPeaceful checks 20 seconds at Tor and engagement on the road. A resumed patrol may still start from its old saved position.
+
 ## December 15 · Fixed creature abilities
 
 The combined supply and commission run passed 558 field tests with 20 skips. The subsequent direction fix passed the focused quest suite. Two separate combat checks failed before the difficulty fix. Guardian resonance used to depend on a full party unlocking signature abilities. Solo patrol damage also depended on the hero reaching level three. The thresholds now use creature levels alone. The two level-three patrols were cleared with active abilities across 38 builds. Basic attacks alone lost against the ravens. The two field campaigns and seed 2048 Crossing run passed.

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -59,5 +60,54 @@ func TestFieldCollision(t *testing.T) {
 	}
 	if len(makeMesh([]fieldRect{{point{-1, -1}, 2, 2}, {point{1, 1}, 2, 2}}, nil).route(point{-1, -1}, point{1, 1})) > 0 {
 		t.Fatal("squeezed through touching corners")
+	}
+}
+
+func TestValePatrolClearance(t *testing.T) {
+	f := fresh(t)
+	for _, site := range f.world.Sites {
+		if !slices.ContainsFunc(f.vale, func(area fieldRect) bool { return area.inside(site.point) }) {
+			continue
+		}
+		switch site.Kind {
+		case "npc", "merchant", "rest", "recruit":
+		default:
+			if f.economy.Stations[site.Kind] == "" {
+				continue
+			}
+		}
+		for _, p := range f.world.Patrols {
+			line := point{p.ToX, p.ToZ}.sub(p.point)
+			near := p.point
+			if lengthSquared := line.X*line.X + line.Z*line.Z; lengthSquared > 0 {
+				offset := site.point.sub(p.point)
+				toward := (offset.X*line.X + offset.Z*line.Z) / lengthSquared
+				near = near.add(line.mul(min(1, max(0, toward))))
+			}
+			margin := site.point.dist(near) - f.rules.Foes[p.Kind].Aggro
+			if margin <= f.rules.Rested.Radius {
+				t.Errorf("%s patrol leaves %.2fm around %s, need more than %.2fm", p.ID, margin, site.Name, f.rules.Rested.Radius)
+			}
+		}
+	}
+}
+
+func TestTorTurnInStaysPeaceful(t *testing.T) {
+	f := fresh(t)
+	f.warp(f.place("hermit").point)
+	use(t, f, "hermit")
+	f.reply("reply:topic:nettle")
+	f.reply("reply:accept:nettle")
+	f.give("moss", 1)
+	f.reply("reply:complete:nettle")
+	for tick := range 200 {
+		if c := f.conversation(); f.inBattle() || c == nil || !c.Solved || c.Selected != "nettle" {
+			t.Fatalf("receipt interrupted after %.1fs by %q", float64(tick)/10, f.Target)
+		}
+		pulse(f, fieldCommand{})
+	}
+	f.warp(f.foe("stag").point)
+	if !pulse(f, fieldCommand{}).Combat {
+		t.Fatal("the road to Tor must remain guarded")
 	}
 }
